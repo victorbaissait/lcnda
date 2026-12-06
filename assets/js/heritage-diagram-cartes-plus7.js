@@ -159,11 +159,16 @@
     P7.dotsIn = (z, n, seed) => { const R = P7.rng(seed), b = z.bbox, out = []; let tries = 0;
         while (out.length < n && tries < n * 400 + 2000) { tries++; const lo = b[0] + (b[2] - b[0]) * R(), la = b[1] + (b[3] - b[1]) * R(); if (GC.inZone(z, lo, la)) out.push([lo, la]); }
         return out; };
+    /** ＋ plusieurs données (« Partir des données » → ＋ Ajouter une donnée ; heritage-diagram-options.js, MAP_ALL) : spec.series et r.ser posés
+     * par la lecture de la base (o.__multi) → ⁘ une couleur par donnée, ▦ une barre par donnée ; sinon null (rien ne change) */
+    const SER_PAL = ['#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#b07aa1', '#76b7b2', '#edc948', '#9c755f'];
+    const serList = spec => (Number(spec.o?.__multi) > 1 && Array.isArray(spec.series) && spec.series.length > 1 ? spec.series.slice(0, 10).map((x, j) => ({key: 's' + j, name: str(x?.name, 60) || String.fromCharCode(65 + j), color: color(x?.color, SER_PAL[j % SER_PAL.length])})) : null);
     function dotdensity(spec, W, fs) {
         const o = spec.o || {}, lvl = lvlOf(o), B0 = bases(spec, W); if (B0.wait) return B0.wait;
         const w0 = needZones(spec, W, lvl); if (w0) return w0;
+        const SER = serList(spec), SC = SER ? Object.fromEntries(SER.map(x => [x.key, [x.name, x.color]])) : EVC, catOf = SER ? (r => 's' + (Number(r.ser) || 0)) : evOf;
         const all = locate(spec, B0.list), zOf = zoneFinder(lvl), Z = new Map(); let out = 0;
-        all.pts.forEach(p => { const z = zOf(p); if (!z) { out++; return; } let e = Z.get(z.id); if (!e) Z.set(z.id, e = {z, n: 0, by: {}, pids: []}); const c = evOf(p.r); e.n++; e.by[c] = (e.by[c] || 0) + 1; if (p.pid) e.pids.push(p.pid); });
+        all.pts.forEach(p => { const z = zOf(p); if (!z) { out++; return; } let e = Z.get(z.id); if (!e) Z.set(z.id, e = {z, n: 0, by: {}, pids: []}); const c = catOf(p.r); e.n++; e.by[c] = (e.by[c] || 0) + 1; if (p.pid) e.pids.push(p.pid); });
         const zs = [...Z.values()].sort((a, b) => b.n - a.n), total = zs.reduce((a, z) => a + z.n, 0);
         const unit = String(o.unit ?? '').trim() && num(o.unit) >= 1 ? Math.round(clamp(num(o.unit), 1, 1e6)) : P7.autoUnit(total, Math.round(optN(o, 'target', 800, 50, 6000)));
         const land = color(o.zoneColor, GC.LAND), byId = new Map(zs.map(e => [e.z.id, e]));
@@ -175,14 +180,14 @@
             Object.entries(A0.by).forEach(([c, n]) => { for (let i = 0; i < n; i++) cats.push(c); });
             const R = P7.rng(`${e.z.id}|mix`); for (let i = cats.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cats[i], cats[j]] = [cats[j], cats[i]]; } // les couleurs mêlées
             svg += `<g class="p7-dots" data-p7-zone="${esc(e.z.id)}" data-p7-n="${e.n}" data-p7-dots="${P.length}" data-c2-pids="${pidsAttr(e.pids)}">${tip(`${e.z.name} : ${pl(e.n, 'événement')} → ${pl(A0.total, 'point')}`)}`;
-            P.forEach(([lo, la], i) => { const [x, y] = pr.p(lo, la); if (!Number.isFinite(x)) return; used.add(cats[i]); svg += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r2(r)}" fill="${EVC[cats[i]][1]}" fill-opacity=".9"/>`; });
+            P.forEach(([lo, la], i) => { const [x, y] = pr.p(lo, la); if (!Number.isFinite(x)) return; used.add(cats[i]); svg += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r2(r)}" fill="${(SC[cats[i]] || EVC.o)[1]}" fill-opacity=".9"/>`; });
             svg += '</g>'; dots += P.length;
         });
         svg += F.close;
         const ft = foot(F, spec, fs, all, [['sum', all.pts.length ? i18n('{a} · {b} · 1 point = {u}', {a: pl(total, 'événement'), b: pl(dots, 'point'), u: fmt(unit)}) + (out ? ' · ' + i18n('{n} hors des zones', {n: String(out)}) : '') : ''],
             ['note', all.pts.length ? i18n('Les points sont posés au hasard dans leur zone : un point ne montre pas un lieu précis, seulement combien il y a d’événements dans la zone.') : '']]);
         svg += ft.svg; if (!all.pts.length) svg += emptyMsg(w, F.h, fs, 'Prends les événements de ta généalogie (« Depuis l’app »).');
-        const legend = [{label: i18n('1 point = {n}', {n: pl(unit, 'événement')}), color: '#8880'}, ...['b', 'm', 'd', 'r', 'o'].filter(c => used.has(c)).map(c => ({label: i18n(EVC[c][0]), color: EVC[c][1]}))];
+        const legend = [{label: i18n('1 point = {n}', {n: pl(unit, 'événement')}), color: '#8880'}, ...(SER ? SER.filter(x => used.has(x.key)).map(x => ({label: x.name, color: x.color})) : ['b', 'm', 'd', 'r', 'o'].filter(c => used.has(c)).map(c => ({label: i18n(EVC[c][0]), color: EVC[c][1]})))];
         return {h: ft.h, svg, legend, geo: F.geo, desc: i18n('Semis de points : {n}, 1 point = {u}.', {n: pl(total, 'événement'), u: fmt(unit)})};
     }
     P2.add('dotdensity', {icon: '⁘', label: 'Semis de points (1 point = N événements, dans sa zone)', render: GC.remember(dotdensity), legend: 'bottom', resolve: resolveWith(['label'], true),
@@ -430,6 +435,10 @@
                 const k = `${fold7(place)}|${r2(lon)}|${r2(lat)}`; let e = G.get(k);
                 if (!e) G.set(k, e = {k, name: place, lon, lat, vals: new Array(cats.length).fill(0), n: 0, size: 0, pids: [], r: {zone: ''}});
                 e.vals[i] += v; e.n += v; const sz = num(r.size); if (Number.isFinite(sz) && sz > e.size) e.size = sz; });
+        } else if (serList(spec)) { // ＋ plusieurs données : une catégorie (une barre) par donnée
+            const all = locate(spec, list), S = serList(spec); all.unknown.forEach(u => unknown.add(u)); cats = S.map(x => ({key: x.key, name: x.name, color: x.color}));
+            all.pts.forEach(p => { const k = `${r2(p.lon)}|${r2(p.lat)}`; let e = G.get(k); if (!e) G.set(k, e = {k, name: p.place, lon: p.lon, lat: p.lat, vals: new Array(cats.length).fill(0), n: 0, size: 0, pids: [], r: p.r});
+                const j = clamp(Number(p.r.ser) || 0, 0, cats.length - 1); e.vals[j] += Number(p.r.w ?? 1); e.n += Number(p.r.w ?? 1); if (p.pid) e.pids.push(p.pid); });
         } else {
             const all = locate(spec, list), ys = all.pts.map(p => p.y).filter(y => y !== null), from = ys.length ? Math.min(...ys) : 1800, to = ys.length ? Math.max(...ys) : 1900;
             all.unknown.forEach(u => unknown.add(u));
@@ -458,7 +467,7 @@
     const CHARTS = ['spark', 'bars', 'stack', 'pct', 'pie', 'donut', 'hist'];
     const MARK = (x, y, kind) => (kind === 'none' ? '' : kind === 'dot' ? `<circle class="p7-mark" cx="${r1(x)}" cy="${r1(y)}" r="2" fill="#1d1d1f"/>` : `<path class="p7-mark" d="M${r1(x)} ${r1(y - 3)}l3 3-3 3-3-3z" fill="#1d1d1f"/>`);
     function minichartmap(spec, W, fs) {
-        const o = spec.o || {}, mine = o.data === 'mine', chart = CHARTS.includes(o.chart) ? o.chart : o.chart === 'bars' ? 'bars' : 'spark', byZone = o.groupBy === 'zone', lvl = lvlOf(o), B0 = bases(spec, W); if (B0.wait) return B0.wait;
+        const o = spec.o || {}, mine = o.data === 'mine', chart0 = CHARTS.includes(o.chart) ? o.chart : o.chart === 'bars' ? 'bars' : 'spark', chart = !mine && serList(spec) && chart0 === 'spark' ? 'bars' : chart0, byZone = o.groupBy === 'zone', lvl = lvlOf(o), B0 = bases(spec, W); if (B0.wait) return B0.wait;
         if (byZone) { const w0 = needZones(spec, W, lvl); if (w0) return w0; }
         const {cats, groups: G0, unknown} = miniGroups(spec, o, B0.list, byZone ? zoneFinder(lvl) : null), minN = optN(o, 'minN', mine ? 0 : 2, 0, 1e12);
         const groups = G0.filter(e => e.n > 0 && e.n >= minN).sort((a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name)));

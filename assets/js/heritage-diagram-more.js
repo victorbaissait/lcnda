@@ -136,15 +136,17 @@
     const CRISES = [['1693', '1694', 'Grande famine', '#b07aa1'], ['1709', '1710', 'Grand hiver', '#76b7b2'], ['1740', '1741', 'Disette', '#b07aa1'], ['1832', '', 'Choléra', '#f28e2b'], ['1849', '', 'Choléra', '#f28e2b'], ['1854', '', 'Choléra', '#f28e2b'],
         ['1870', '1871', 'Guerre de 1870', '#e15759'], ['1914', '1918', 'Grande Guerre', '#e15759'], ['1918', '1919', 'Grippe espagnole', '#edc948'], ['1939', '1945', 'Seconde Guerre mondiale', '#e15759']];
     const smooth = (a, k) => k < 2 ? a : a.map((_, i) => { let s = 0, n = 0; for (let j = i - Math.floor(k / 2); j <= i + Math.floor(k / 2); j++) if (j >= 0 && j < a.length) { s += a[j]; n++; } return s / n; });
+    /** ＋ les données en plus (« Partir des données » → ＋ Ajouter une donnée) : spec.o.multi et spec.series, une courbe de plus chacune (colonnes m0, m1…) */
+    const crisesSer = spec => (spec.o?.multi && Array.isArray(spec.series) && spec.series.length ? spec.series.slice(0, 4).map((x, j) => ({name: str(x?.name, 60) || `${String.fromCharCode(66 + j)}`, color: pick(spec, j + 2, x?.color), k: 'm' + j})) : null);
     function crises(spec, W, fs) {
-        const o = spec.o || {};
-        const pts = rows(spec, 'rows', 3000).map(r => ({y: when(r.year), b: Math.max(0, num(r.births)), d: Math.max(0, num(r.deaths))})).filter(p => p.y !== null).sort((a, b) => a.y - b.y);
+        const o = spec.o || {}, ser = crisesSer(spec);
+        const pts = rows(spec, 'rows', 3000).map(r => ({y: when(r.year), b: Math.max(0, num(r.births)), d: Math.max(0, num(r.deaths)), ...(ser ? {x: ser.map(x => Math.max(0, num(r[x.k])) || 0)} : {})})).filter(p => p.y !== null).sort((a, b) => a.y - b.y);
         if (!pts.length) return empty(W, fs, 'Ajoute des années avec leurs naissances et leurs décès.');
-        const k = clamp(Math.round(num(o.smooth)), 0, 25), B = smooth(pts.map(p => p.b), k), D = smooth(pts.map(p => p.d), k);
+        const k = clamp(Math.round(num(o.smooth)), 0, 25), B = smooth(pts.map(p => p.b), k), D = smooth(pts.map(p => p.d), k), XS = ser ? ser.map((_, j) => smooth(pts.map(p => p.x[j]), k)) : [];
         const from = when(o.from) ?? pts[0].y, to = Math.max(from + 1, when(o.to) ?? pts[pts.length - 1].y);
         const cr = o.crises === false ? [] : rows(spec, 'crises', 80).map(c => { const a = when(c.start), b = when(c.end); return a === null ? null : {a, b: (b === null ? a : Math.max(a, b)) + 1, label: str(c.label, 60), col: color(c.color, '#f28e2b')}; }).filter(c => c && c.b > from && c.a <= to);
         const lanes = []; cr.forEach(c => { const w = textW(c.label, fs * .78) + 8; let l = lanes.findIndex(e => e < c.a - 1e-9); c.w = w; c.l = l; });
-        const H = clamp(num(o.height) || W * .45, 140, 2400), yl = Math.max(...[0, ...pts.map(p => Math.max(p.b, p.d))]), tk = R.ticks(0, Math.max(1, yl), 5);
+        const H = clamp(num(o.height) || W * .45, 140, 2400), yl = Math.max(...[0, ...pts.map(p => Math.max(p.b, p.d, ...(p.x || [])))]), tk = R.ticks(0, Math.max(1, yl), 5);
         const labW = Math.max(...tk.ticks.map(v => textW(fmt(v), fs * .85))) + 10, pw = W - labW - 8, X = v => labW + (clamp(v, from, to) - from) / (to - from || 1) * pw;
         // étiquettes des crises sur des étages, sans chevauchement
         const ends = []; cr.forEach(c => { const x = X(c.a); let l = 0; while (l < 6 && (ends[l] ?? -1e9) > x - 2) l++; c.l = Math.min(l, 5); ends[c.l] = x + c.w; });
@@ -162,11 +164,12 @@
         }
         const cb = color(o.birthColor, '#59a14f'), cd = color(o.deathColor, '#5f6b7a');
         svg += `<path d="${line(B)}" fill="none" stroke="${cb}" stroke-width="2.2" stroke-linejoin="round" data-dmo-line="births"/><path d="${line(D)}" fill="none" stroke="${cd}" stroke-width="2.2" stroke-linejoin="round" data-dmo-line="deaths"/>`;
+        if (ser) ser.forEach((x, j) => { svg += `<path d="${line(XS[j])}" fill="none" stroke="${x.color}" stroke-width="2" stroke-dasharray="${['7 3', '2 3', '9 3 2 3', '4 4'][j]}" stroke-linejoin="round" data-dmo-line="more" data-dg-ser="${j}"/>`; }); // une courbe de plus, en pointillés (lisible aussi en noir et blanc)
         // une bulle par année (ou période) : naissances et décès
         const step = pts.length > 1 ? (pts[pts.length - 1].y - pts[0].y) / (pts.length - 1) : 1;
-        pts.forEach((p, i) => { if (p.y < from || p.y > to) return; const xa = X(p.y - step / 2), xb = X(p.y + step / 2); svg += `<rect x="${r2(xa)}" y="${r2(top)}" width="${r2(Math.max(.5, xb - xa))}" height="${r2(H)}" fill="#fff" fill-opacity="0">${tip(`${Math.round(p.y)}${step > 1.5 ? '–' + Math.round(p.y + step - 1) : ''} : ${fmt(p.b, 0)} naissance${p.b > 1 ? 's' : ''}, ${fmt(p.d, 0)} décès`)}</rect>`; });
+        pts.forEach((p, i) => { if (p.y < from || p.y > to) return; const xa = X(p.y - step / 2), xb = X(p.y + step / 2); svg += `<rect x="${r2(xa)}" y="${r2(top)}" width="${r2(Math.max(.5, xb - xa))}" height="${r2(H)}" fill="#fff" fill-opacity="0">${tip(`${Math.round(p.y)}${step > 1.5 ? '–' + Math.round(p.y + step - 1) : ''} : ${fmt(p.b, 0)} naissance${p.b > 1 ? 's' : ''}, ${fmt(p.d, 0)} décès${ser ? ser.map((x, j) => `, ${x.name} ${fmt(p.x[j], 0)}`).join('') : ''}`)}</rect>`; });
         if (o.yLabel) svg += T(labW, top - 2, o.yLabel, {size: fs * .8, fill: '#667', baseline: 'auto'});
-        const legend = [{label: 'Naissances', color: cb, type: 'line', width: 3}, {label: 'Décès', color: cd, type: 'line', width: 3}, ...(o.excess !== false ? [{label: 'Plus de décès que de naissances', color: '#e1575966'}] : []),
+        const legend = [{label: 'Naissances', color: cb, type: 'line', width: 3}, {label: 'Décès', color: cd, type: 'line', width: 3}, ...(ser ? ser.map(x => ({label: x.name, color: x.color, type: 'dash', width: 3})) : []), ...(o.excess !== false ? [{label: 'Plus de décès que de naissances', color: '#e1575966'}] : []),
             ...[...new Map(cr.map(c => [c.label, c.col])).entries()].slice(0, 8).map(([label, c]) => ({label, color: c + '55'}))];
         const tb = pts.reduce((s, p) => s + p.b, 0), td = pts.reduce((s, p) => s + p.d, 0);
         return {h: top + H + fs * 1.6, svg, legend: legend.map(l => ({...l, color: /^#[0-9a-f]{8}$/i.test(l.color) ? l.color : l.color})), desc: i18n(cr.length > 1 ? '{b} naissances et {d} décès de {from} à {to}, {c} crises marquées.' : '{b} naissances et {d} décès de {from} à {to}, {c} crise marquée.', {b: fmt(tb, 0), d: fmt(td, 0), from: String(Math.round(from)), to: String(Math.round(to)), c: cr.length})};
@@ -720,7 +723,13 @@
         bind: (pane, io) => bindApp(pane, async () => {
             const q = {what: 'crises', step: val(pane, 'step'), place: Number(pane.querySelector('[name="dm_place"]')?.value) || ''}; const f = val(pane, 'from'), t = val(pane, 'to'); if (/^\d{3,4}$/.test(f)) q.from = f; if (/^\d{3,4}$/.test(t)) q.to = t;
             const r = await getM(q); if (!r.rows?.length) throw new Error(r.place ? i18n('Aucune naissance ni aucun décès daté à {place}.', {place: r.place}) : i18n('Aucune naissance ni aucun décès daté.'));
-            const s = io.spec(); s.rows = r.rows; if (!rows(s, 'crises').length) s.crises = r.crises?.length ? r.crises.map(c => ({start: c.start, end: c.end, label: c.label, color: CRISIS_COLOR[c.cat] || '#999'})) : CRISES.map(([start, end, label, c]) => ({start, end, label, color: c})); // la liste unique du 🌍 Monde autour
+            const s = io.spec(); s.rows = r.rows;
+            // ＋ des données en plus (« Partir des données » → ＋ Ajouter une donnée) : comptées par année (ou par 5, 10 ans), une courbe de plus chacune
+            const D = window.LCNDA_EXT?.diagramAppOpts, extra = (await D?.moreDates?.('crises')) || [], step = Number(r.step) || Number(q.step) || 1;
+            if (extra.length) { extra.slice(0, 4).forEach((x, j) => { const Y = new Map(); x.dates.forEach(([d, n]) => { const p = D.dateParts(d); if (p && p.y) { const b = Math.floor(p.y / step) * step; Y.set(b, (Y.get(b) || 0) + (Number(n) || 0)); } });
+                s.rows.forEach(row => { row['m' + j] = Y.get(Number(row.year)) || 0; }); }); s.series = extra.slice(0, 4).map(x => ({name: x.name, color: x.color})); s.o = {...s.o, multi: 1}; }
+            else { delete s.series; if (s.o) delete s.o.multi; }
+            if (!rows(s, 'crises').length) s.crises = r.crises?.length ? r.crises.map(c => ({start: c.start, end: c.end, label: c.label, color: CRISIS_COLOR[c.cat] || '#999'})) : CRISES.map(([start, end, label, c]) => ({start, end, label, color: c})); // la liste unique du 🌍 Monde autour
             s.o = {...s.o, smooth: Number(q.step) > 1 ? 0 : s.o.smooth}; titleIf(s, K.crises.sample(), `Naissances et décès${r.place ? ' à ' + r.place : ''}`); io.apply(s);
             return Number(q.step) > 1 ? i18n('{n} périodes prises dans ta base.', {n: r.rows.length}) : i18n('{n} années prises dans ta base.', {n: r.rows.length});
         }),
@@ -841,7 +850,8 @@
                 C('uncStyle', 'Dessin de la fourchette', 'select', {choices: [['', 'Dégradé'], ['dash', 'Pointillés']], when: s => !!s.o?.uncertain}), C('uncDiamond', 'Losange pour les dates exactes', 'check', {def: true, when: s => !!s.o?.uncertain})],
             sample: () => ({o: {title: 'Les vies de mes ancêtres', colorBy: 'branch'}, rows: sampleGen(), events: EVENTS_FR.map(([start, end, label]) => ({start, end, label}))})},
         crises: {icon: '📉', label: 'Naissances, décès et crises', group: 'Frises', render: crises, legend: 'bottom', fromApp: crisesApp,
-            grids: [{key: 'rows', label: 'Les années', cols: [C('year', 'Année'), C('births', 'Naissances', 'number'), C('deaths', 'Décès', 'number')]},
+            grids: [{key: 'rows', label: 'Les années', cols: [C('year', 'Année'), C('births', 'Naissances', 'number'), C('deaths', 'Décès', 'number'),
+                ...['Donnée en plus B', 'Donnée en plus C', 'Donnée en plus D', 'Donnée en plus E'].map((l, j) => C('m' + j, l, 'number', {when: s => !!s.o?.multi && (s.series || []).length > j}))]}, // ＋ les données en plus (une colonne chacune)
                 {key: 'crises', label: 'Les crises (à changer ou compléter)', cols: [C('start', 'Début'), C('end', 'Fin (vide = une année)'), C('label', 'Nom'), C('color', 'Couleur', 'color')]}],
             options: [C('smooth', 'Lisser les courbes (moyenne sur … ans)', 'select', {choices: [['0', 'Non'], ['3', '3 ans'], ['5', '5 ans'], ['9', '9 ans']], def: '0'}), C('crises', 'Montrer les crises', 'check', {def: true}), C('excess', 'Colorer quand les décès dépassent les naissances', 'check', {def: true}),
                 C('birthColor', 'Couleur des naissances', 'color', {def: '#59a14f'}), C('deathColor', 'Couleur des décès', 'color', {def: '#5f6b7a'}), C('from', 'Début (année, vide = auto)'), C('to', 'Fin (année, vide = auto)'), C('yLabel', 'Nom de l’axe des valeurs'), C('height', 'Hauteur du dessin', 'number', {unit: 'px', min: 140, max: 2400})],

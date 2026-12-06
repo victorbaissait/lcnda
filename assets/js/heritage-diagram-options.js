@@ -680,7 +680,7 @@
     /* ─── Les panneaux propres à chaque type : quels réglages communs, et où sont leurs anciens champs ─── */
     const GEO = {go: '[data-dgm-go]', hide: ['[data-dgm-anc]', '.dgm-period'], own: ['[data-dgm-from]', '[data-dgm-to]'], period: 'own', live: '[data-dgm-live]'};
     const C2 = {go: '[data-c2-go]', hide: ['[data-c2="anc"]', '.c2-period'], own: ['[data-c2="from"]', '[data-c2="to"]'], period: 'own'};
-    const GN = {go: '[data-gn-go]', hide: ['[data-gn="scope"]', 'gn_root'], period: 'event'};
+    const GN = {go: '[data-gn-go]', hide: ['[data-gn="scope"]', 'gn_root'], period: 'event', more: true}; // more : « ＋ Ajouter une donnée » (moreDates)
     const FAM = {go: '[data-dfa-go]', hide: ['[data-dfa="scope"]', 'dfa_root'], root: 'dfa_root'};
     const CUSTOM = {
         choropleth: GEO, flowmap: GEO, bubblemap: GEO, cartogram: GEO,
@@ -688,7 +688,7 @@
         calendar: GN, monthrose: GN, spiral: GN,
         fasurvie: {...FAM, period: 'birth'}, fametiers: {...FAM, period: false}, famariages: {...FAM, period: false},
         famois: {...FAM, hide: [...FAM.hide, '.dfa-period'], own: ['[data-dfa="from"]', '[data-dfa="to"]'], period: 'own'},
-        crises: {go: '[data-dm-go]', hide: ['.dmo-period'], own: ['[data-dm="from"]', '[data-dm="to"]'], period: 'own'},
+        crises: {go: '[data-dm-go]', hide: ['.dmo-period'], own: ['[data-dm="from"]', '[data-dm="to"]'], period: 'own', more: true},
         alivepyr: {go: '[data-dm-go]', period: false}, chord: {go: '[data-dm-go]', period: false}, violin: {go: '[data-dm-go]', period: 'birth'},
         // D23–D31 (heritage-diagram-vie.js) : même bouton que D1–D8, leurs propres « Personnes comptées » et personne de départ cachés
         ...Object.fromEntries([['vieenfants', 'birth'], ['viefratries', 'event'], ['viesaisons', 'event'], ['vieveuvage', 'event'], ['viedurees', 'event'], ['vieparents', 'birth'], ['vieavant', 'event'], ['vieecart', 'event']]
@@ -698,11 +698,11 @@
     const TREE = new Set(['bump', 'stream', 'histogram', 'boxplot', 'dumbbell', 'slope', 'waterfall', 'beeswarm', 'smallmult', 'ridgeline', 'marimekko', 'dotplot', 'nightingale', 'mobility']);
     const treeFields = kind => TREE.has(kind) ? ['pop', 'rules', 'period', 'live'] : [];
     /** les champs communs d'un type à panneau propre (rien = le type n'en a pas l'usage) */
-    const customFields = kind => { const c = CUSTOM[kind]; return c ? ['pop', 'rules', ...(c.period ? ['period'] : [])] : []; };
+    const customFields = kind => { const c = CUSTOM[kind]; return c ? ['pop', 'rules', ...(c.period ? ['period'] : []), ...(c.more ? ['more'] : [])] : []; };
 
     /** le bloc ajouté au panneau propre d'un type ; les anciens champs (« Seulement mes ancêtres », années) cachés et tenus à jour */
     /** ce qu'un panneau propre garde dans le diagramme (spec.dgq) : groupe, critères, période — relu à la réouverture */
-    const KEEP_Q = ['pop', 'root', 'gens', 'label', 'list', 'search', 'ids', 'from', 'to', 'rules', 'match'];
+    const KEEP_Q = ['pop', 'root', 'gens', 'label', 'list', 'search', 'ids', 'from', 'to', 'rules', 'match', 'more'];
     const keepQ = q => { const out = {}; KEEP_Q.forEach(k => { const v = q?.[k]; if (v !== undefined && v !== DEF[k] && !(Array.isArray(v) && !v.length) && v !== '') out[k] = clone(v); }); return out; };
     function adopt(pane, kind, {onChange = null, q: q0 = null} = {}) {
         const c = CUSTOM[kind]; if (!c || !pane) return null;
@@ -716,6 +716,7 @@
         const host = document.createElement('div'); host.className = 'h-dgo-host'; host.innerHTML = html({...DEF, limit: 0, ...(q0 && typeof q0 === 'object' ? keepQ(q0) : {})}, cfg);
         go.before(host);
         const box = host.querySelector('[data-dgo-box]');
+        if (c.more) host.querySelectorAll('[data-dgo-addcalc]').forEach(b => { b.hidden = true; }); // des dates, pas des nombres par catégorie : pas de calcul ici
         const liveEl = c.live ? pane.querySelector(c.live)?.closest('label') : null; if (liveEl) box.append(liveEl); // « Tenir à jour » en dernier, comme partout
         const sync = () => {
             const q = read(box);
@@ -728,6 +729,30 @@
         current = box; sync();
         return box;
     }
+
+    /* ─── ＋ Plusieurs données dans un panneau propre (🗓 calendrier, 🌸 rose des mois, 🌀 spirale, 📉 crises : CUSTOM[…].more) ───
+     * Chaque donnée en plus est lue par ses dates (api diagram_app_count&out=dates : [« année-mois-jour », nombre], mois et jour à 00
+     * quand ils manquent), avec le groupe, les critères et la période du bloc commun ; le type la dessine à part (sa couleur, sa légende). */
+    const datesMem = new Map();
+    function dates(what, q0 = {}) {
+        const key = String(what || ''), saved = key.startsWith('saved:');
+        const p = saved ? {...savedParams(key), out: 'dates'} : {...params({...q0, what: key, more: [], series: '', limit: 0, unit: 'count', value: ''}), out: 'dates'};
+        const k = JSON.stringify(p) + (ext.criteriaPanelKey?.() || ''), hit = datesMem.get(k); if (hit) return hit;
+        const pr = Promise.resolve(A().api('diagram_app_count', p)).then(r => { if (r?.error) throw new Error(r.error); return r; }).catch(e => { datesMem.delete(k); throw e; });
+        datesMem.set(k, pr); if (datesMem.size > 40) datesMem.delete(datesMem.keys().next().value);
+        return pr;
+    }
+    /** les données en plus du bloc ouvert (celui du bouton qu'on vient de cliquer) → [{what, name, color, dates}] ; [] sans donnée en plus */
+    async function moreDates(kind, box0 = null) {
+        const box = box0 || (current?.isConnected ? current : null); if (!box || !CUSTOM[kind]?.more) return [];
+        const q = read(box), seen = new Set();
+        const list = (q.more || []).map((m, i) => ({m, i})).filter(x => !x.m.op);
+        const got = await Promise.all(list.map(({m}) => dates(m.what, q)));
+        return list.map(({m, i}, j) => { let name = String(m.label || sumOf(realWhat(m.what)) || m.what).slice(0, 60); while (seen.has(name)) name += ` (${letter(i + 1)})`; seen.add(name);
+            return {what: m.what, name, color: m.color || PAL[(i + 1) % PAL.length], dates: Array.isArray(got[j]?.dates) ? got[j].dates : [], noDate: Number(got[j]?.no_date) || 0}; });
+    }
+    /** « 1850-05-07 » → {y, m, d} (m, d : 0 quand inconnus) ; null sinon */
+    const dateParts = t => { const x = String(t || '').match(/^(-?\d{1,4})-(\d{2})-(\d{2})$/); return x ? {y: Number(x[1]), m: Number(x[2]), d: Number(x[3])} : null; };
 
     /* ─── 🗺️ Les cartes : le même catalogue dans « Ce qui est compté » (⚙️ Réglages) et le même bloc dans « Depuis l'app » ───
      * Une mesure choisie est lue dans ta base (api diagram_app_count&out=items : chaque chose comptée avec son lieu), gardée en
@@ -791,6 +816,9 @@
         ['minichartmap', ['mesure'], '', ['count']], ['animmap', ['mesure'], '', ['count']], ['map3d', ['mesure'], '', MAP_UNITS, 'agg'],
         ['seasonsmap', ['ev'], null, ['count'], 'rows', {months: true}]]; // 🌸 saisons : la date avec le mois (les choses comptées sans mois connu sont laissées de côté par la carte)
     const MAP_CFG = {};
+    // les cartes qui dessinent TOUTES les données ajoutées (pas de « Donnée montrée ») : une petite carte, une barre, une couleur par donnée
+    const MAP_ALL = new Set(['smallmaps', 'minichartmap', 'dotdensity']);
+    const ALL_HINT = {smallmaps: 'Chaque donnée ajoutée a sa petite carte (même cadrage ; échelle commune ou une par carte : Réglages).', minichartmap: 'Chaque donnée ajoutée a sa barre dans chaque petit graphique, avec sa couleur.', dotdensity: 'Chaque donnée ajoutée a sa couleur de points, dans la légende.'};
     const isPicked = v => isMeasure(realWhat(v)) && (isMeasure(v) || String(v).startsWith('saved:'));
     /** brancher une carte : le menu rangé par groupe (ses choix d'avant en tête), les filtres communs, la lecture avant le dessin */
     function wireMap(kind, keys, all, units, shape = 'rows', more = {}) {
@@ -826,6 +854,17 @@
             catch (e) { s.o.__merr = String(e?.message || e).slice(0, 160); }
             if (all !== null) keys.forEach(k => { if (used.includes(o[k])) s.o[k] = all; });
             s.o.__mesure = Object.fromEntries(keys.filter(k => used.includes(o[k])).map(k => [k, {key: o[k], label: mLabel(o[k]), unit: unitOfOpt(o[k])}]));
+            // ＋ plusieurs données, toutes dessinées (▦ une petite carte, ▦ une barre, ⁘ une couleur par donnée) : chaque ligne dit sa donnée (r.ser), spec.series leurs noms et couleurs
+            const allM = MAP_ALL.has(kind) && used.length === 1 && keys.length === 1 ? mapMore(spec, used[0]).map((m, i) => ({m, i})).filter(x => !x.m.op) : [];
+            if (allM.length) {
+                try { const got = await Promise.all(allM.map(({m}) => items(m.what, f).then(r => mapRows(r, m.what, {agg: shape === 'agg'}))));
+                    s.rows = s.rows.map(r => ({...r, ser: 0})); got.forEach((g, j) => { s.rows.push(...g.rows.map(r => ({...r, ser: j + 1}))); Object.assign(s.places, g.places); });
+                    s.series = [{name: mLabel(used[0])}, ...allM.map(({m, i}) => ({name: String(m.label || mLabel(m.what)).slice(0, 60), color: m.color || PAL[(i + 1) % PAL.length]}))];
+                    s.o.__multi = s.series.length; }
+                catch (e) { s.o.__merr = String(e?.message || e).slice(0, 160); }
+                if (!s.o.title || s.o.title === spec.o?.__mt) s.o.title = (s.series || []).map(x => x.name).join(' · ') || mLabel(used[0]);
+                return r0 ? r0(s) : s;
+            }
             // ＋ plusieurs données (spec.mq.more) : « Donnée montrée » (o.mShow) — une autre donnée, ou un calcul par lieu (A ÷ B…) montré comme une valeur par lieu
             try { const sh = await moreShown(spec, kind, used, keys, f, shape); if (sh) { s.rows = sh.rows; Object.assign(s.places, sh.places); s.o.__mesure[keys[0]] = sh.mesure; if (!o.title || o.title === spec.o?.__mt) s.o.title = sh.mesure.label; } }
             catch (e) { s.o.__merr = String(e?.message || e).slice(0, 160); }
@@ -875,8 +914,9 @@
         const box = host.querySelector('[data-dgo-box]');
         const w = box.querySelector('[data-dgo="what"]'); if (w && !isPicked(cur)) { const d = cur ?? kOpt?.def; w.value = ownVal(d) ? String(d ?? '') : (own[0]?.[0] ?? ''); }
         if (!calcOk(kind)) host.querySelectorAll('[data-dgo-addcalc]').forEach(b => { b.hidden = true; }); // une carte qui ne compte que des événements : pas de calcul par lieu
+        if (MAP_ALL.has(kind)) host.querySelector('[data-dgo-row="more"]')?.insertAdjacentHTML('beforeend', `<p class="ui-hint" data-dgo-allhint>${esc(i18n(ALL_HINT[kind]))}</p>`); // toutes dessinées : pas de « Donnée montrée »
         // « Donnée montrée » : A (la première), B, C… ou un calcul — un bouton pour passer de l'une à l'autre (règle de l'interface)
-        const paintShow = () => { host.querySelector('[data-dgo-mshow]')?.remove(); const sp = io?.spec?.() || {}, names = isPicked(cur) ? mapMoreNames(sp, kind, cur) : []; if (names.length < 2) return;
+        const paintShow = () => { host.querySelector('[data-dgo-mshow]')?.remove(); const sp = io?.spec?.() || {}, names = isPicked(cur) && !MAP_ALL.has(kind) ? mapMoreNames(sp, kind, cur) : []; if (names.length < 2) return;
             const l = document.createElement('label'); l.className = 'h-dgo-row'; l.dataset.dgoMshow = '';
             l.innerHTML = `<span class="h-dgo-lab">${esc(i18n('Donnée montrée'))}</span><select data-dgo-mshowsel>${names.map((n, i) => `<option value="${i}" ${Number(sp.o?.mShow || 0) === i ? 'selected' : ''}>${String.fromCharCode(65 + i)} · ${esc(n)}</option>`).join('')}</select>`;
             box.append(l); l.querySelector('select').addEventListener('change', e => { const s = io.spec(); s.o = {...(s.o || {}), mShow: Number(e.target.value) || 0}; (io.set || io.apply)(s); }); };
@@ -992,5 +1032,5 @@
     ext.diagramAppOpts = {MESURES, MG, OPS, CERT, SKEY, isMeasure, isPicked, mGroups, mLabel, byFor, unitsFor, loadMeta, combine, calcName, savedList, savedAdd, savedRename, savedDelete, savedGet, applyQ,
         items, mapRows, mapFilters, savedParams, groupsHtml, aggBy, aggValue, unitOfOpt, realWhat, wireMap, wireMaps, adoptMap, wirePeople, adoptPeople, personMeasure, countBlock, countSeries, COUNT_FIELDS, PEOPLE_MAPS, PEOPLE_CFG, MAPS, MAP_CFG, NO_FIG, get META() { return META; },
         DEF, ORDER, PRESETS, FITS, fits, ruleText, rulesText, keepQ, FROM_APPSTAT, WHAT, BY, POP, HELP, FAQ, norm, html, bind, read, check, refresh, summary, popText, periodText, params, dgParams, post, postOf, count, toSpec, extra, setCurrent, adopt,
-        customFields, treeFields, multiSeries, yearsOf, fromYear, toYear, CUSTOM, TREE, get current() { return current; }};
+        customFields, treeFields, multiSeries, MAP_ALL, PAL, dates, moreDates, dateParts, yearsOf, fromYear, toYear, CUSTOM, TREE, get current() { return current; }};
 })();

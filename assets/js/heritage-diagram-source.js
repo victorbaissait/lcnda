@@ -142,7 +142,11 @@
     // 'map'   : une carte (plusieurs données, un calcul par lieu ou par zone, « Donnée montrée ») ; 'types' : plusieurs sortes d'événements cochées ensemble.
     const COUNT = ['n1horizon', 'radialstack', 'sunhier', 'dplbarline', 'dplhills', 'circlepack', 'radialbar', 'rings'];
     const MAP_MORE = ['choropleth', 'bubblemap', 'cartogram'];
-    const TYPES = ['calendar', 'spiral', 'monthrose'];
+    const TYPES = []; // (avant : calendrier, spirale, rose des mois — plusieurs sortes d'événements cochées ensemble ; maintenant MORE_OWN)
+    // 'more' dans leur panneau propre : « ＋ Ajouter une donnée » du bloc commun de « Partir des données », chaque donnée dessinée à part
+    // (🗓 cases partagées, 🌀 une piste de plus, 📉 une courbe de plus, 🌸 un pétale de plus) ; ▦ petites cartes, ▦ petits graphiques,
+    // ⁘ semis de points : une carte, une barre ou une couleur par donnée (MAP_ALL, heritage-diagram-options.js)
+    const MORE_OWN = ['calendar', 'spiral', 'crises', 'monthrose'];
     // pourquoi un type garde une seule donnée (dit dans l'essai et à qui le demande)
     const WHY = {
         one: 'Un seul chiffre montré (jauge, compteur, carte de score) : une donnée de plus n’aurait pas de place.',
@@ -161,7 +165,7 @@
     const EXEMPT = {gauge: 'one', kpi: 'one', bullet: 'one', parliament: 'one', proparea: 'one', ternary: 'own', unitdots: 'one', tally: 'one', stemleaf: 'one', density: 'heat', violin: 'own', fasurvie: 'own',
         dumbbell: 'own', slope: 'own', pyramid: 'own', dpldiv: 'own', dplpar: 'own', dplstep: 'own', errorbars: 'own', ohlc: 'own', candles: 'own', kagi: 'own', pnf: 'own', splom: 'own', pareto: 'own', lorenz: 'own', scatter: 'own', boxplot: 'own', beeswarm: 'own', histogram: 'own', ridgeline: 'own', dotplot: 'own', mobility: 'own', waterfall: 'own', lollipop: 'own', lollipop_v: 'own', radialcol: 'own',
         purchase: 'lot17', genlength: 'lot17', lands: 'lot17', dowries: 'lot17', barrace: 'lot17', bubblemove: 'lot17', stackarea: 'own',
-        timeline: 'people', chrono: 'people', genbars: 'people', crises: 'own', siblings: 'people', alivepyr: 'own', faknown: 'people', famois: 'own', fanaiss: 'people', falieux: 'people', gantt: 'people', uncertain: 'people', lifespans: 'people', timetable: 'people', dplwheel: 'people', n1history: 'people',
+        timeline: 'people', chrono: 'people', genbars: 'people', siblings: 'people', alivepyr: 'own', faknown: 'people', famois: 'own', fanaiss: 'people', falieux: 'people', gantt: 'people', uncertain: 'people', lifespans: 'people', timetable: 'people', dplwheel: 'people', n1history: 'people',
         lifeweeks: 'lot17', liferiver: 'lot17', marey: 'lot17', twotier: 'lot17', daymonth: 'lot17', barcode: 'lot17', weekmonth: 'lot17', career: 'lot17', treerings: 'lot17', agealign: 'lot17',
         circlepack0: 'own', sunburst: 'tree', nightingale0: 'own', marimekko: 'own',
         vieenfants: 'own', viefratries: 'own', viesaisons: 'own', lexis: 'heat', vieveuvage: 'own', viedurees: 'own', vieparents: 'own', vieavant: 'own', vieecart: 'own', n1famsize: 'own', n1compare: 'own', blended: 'tree',
@@ -172,7 +176,7 @@
     const isTableKind = k => { const t = ext.diagramStatKinds?.() || {}; return (t.TABLE_KINDS || []).includes(k) || (t.STAT_KINDS || []).includes(k) || !!kindOf(k)?.pairs; };
     const seriesKind = k => { const g = kindOf(k)?.grids?.[0]; return !!g && g.key === 'rows' && (g.series === true || Number(g.series) >= 2); };
     /** un type à séries sans bloc commun : l'éditeur lui ajoute « 🧮 Ou compter dans ma base » (plusieurs données, calculs) */
-    const autoCount = k => !!kindOf(k) && seriesKind(k) && !isTableKind(k) && !COUNT.includes(k) && !O()?.MAP_CFG?.[k] && !(EXEMPT[k] && kindOf(k)?.multi === false);
+    const autoCount = k => !!kindOf(k) && !MORE_OWN.includes(k) && seriesKind(k) && !isTableKind(k) && !COUNT.includes(k) && !O()?.MAP_CFG?.[k] && !(EXEMPT[k] && kindOf(k)?.multi === false);
     /** comment un type prend plusieurs données → {how, why} ; how = '' : ni moyen ni raison (l'essai échoue) */
     function multiOf(k) {
         const K = kindOf(k); if (!K) return {how: '', why: ''};
@@ -180,6 +184,7 @@
         if (K.multi === false && K.multiWhy) return {how: 'exempt', why: String(K.multiWhy)};
         if (isTableKind(k)) return {how: 'more', why: ''};
         if (COUNT.includes(k)) return {how: 'count', why: ''};
+        if (MORE_OWN.includes(k)) return {how: 'more', why: ''};
         if (O()?.MAP_CFG?.[k] || MAP_MORE.includes(k)) return {how: 'map', why: ''};
         if (TYPES.includes(k)) return {how: 'types', why: ''};
         if (autoCount(k)) return {how: 'count', why: ''};
@@ -187,5 +192,5 @@
         return why ? {how: 'exempt', why: WHY[why] || why} : {how: '', why: ''};
     }
 
-    ext.diagramSource = {dgoOwned, presPlace, MAP_LEGEND, multiOf, autoCount, COUNT, MAP_MORE, TYPES, EXEMPT, WHY,role, migrated, srcOptions, settingsOptions, ownPresentation, PRESENTATION, PER_KIND, GENERIC, MIGRATED, DGO_YEARS, migrate, summary, sumHtml, blockHtml, syncYears, audit, hasSource};
+    ext.diagramSource = {dgoOwned, presPlace, MAP_LEGEND, multiOf, autoCount, COUNT, MAP_MORE, TYPES, MORE_OWN, EXEMPT, WHY,role, migrated, srcOptions, settingsOptions, ownPresentation, PRESENTATION, PER_KIND, GENERIC, MIGRATED, DGO_YEARS, migrate, summary, sumHtml, blockHtml, syncYears, audit, hasSource};
 })();

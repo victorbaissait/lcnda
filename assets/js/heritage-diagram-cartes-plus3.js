@@ -185,27 +185,38 @@
         const keys = [...g.keys()].sort((a, b) => (by === 'gen' ? b - a : a - b)).slice(0, 16);
         return keys.map(k => ({k, pts: g.get(k), label: by === 'gen' ? i18n('Gén. {g}', {g: String(k)}) : step === 100 ? siecle(k) : `${k}–${k + step - 1}`}));
     }
+    /** ＋ plusieurs données (« Partir des données » → ＋ Ajouter une donnée ; heritage-diagram-options.js, MAP_ALL) : spec.series et r.ser posés
+     * par la lecture de la base (o.__multi) → une petite carte par donnée ; o.mScale : la même échelle (ou les mêmes classes) pour toutes, ou une par carte */
+    const multiOf = spec => (Number(spec.o?.__multi) > 1 && Array.isArray(spec.series) && spec.series.length > 1 ? spec.series.slice(0, 12) : null);
     function smallmaps(spec, W, fs) {
         const o = spec.o || {}, B0 = bases(spec, W); if (B0.wait) return B0.wait;
         const deps = opt(o, 'draw', '') === 'deps'; if (deps) { const w0 = GC.needBases(spec, W, [DEP_BASE]); if (w0) return w0; }
-        const E = events(spec, B0.list), what = opt(o, 'what', 'births'), all = pick(E.pts, what), list = groupsOf(spec, all);
+        const SER = multiOf(spec), own = SER && o.mScale === 'each', SC = ['#b5461b', '#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#b07aa1', '#76b7b2', '#edc948', '#9c755f'];
+        const E = events(spec, B0.list), what = opt(o, 'what', 'births'), all = SER ? E.pts.filter(p => Number(p.r.ser) >= 0 && p.r.ms) : pick(E.pts, what);
+        const list = SER ? SER.map((x, j) => ({k: 'ser' + j, j, pts: all.filter(p => (Number(p.r.ser) || 0) === j), label: str(x?.name, 60) || String.fromCharCode(65 + j), col: color(x?.color, j ? SC[j % SC.length] : color(o.dotColor, '#b5461b'))})) : groupsOf(spec, all);
         const n = list.length, cols = clamp(Math.round(optN(o, 'cols', 0, 0, 6)) || (W < 520 ? 2 : W < 900 ? 3 : 4), 1, 6), gap = fs * .8, pw = (W - gap * (cols - 1)) / cols, ph = Math.round(pw * .92), fsm = clamp(fs * Math.sqrt(pw / 300), 7, fs);
         const framePts = (all.length ? all : E.pts).map(p => [p.lon, p.lat]);
         const G = list.map(x => byPlace(x.pts)), maxN = Math.max(1, ...G.flat().map(x => x.n)), rMax = clamp(pw / 16, 3, 22) * clamp(num(o.dotSize) || 1, .3, 3);
         const Z = list.map(x => countBy(x.pts, depOf)), th = breaks(Z.flatMap(m => [...m.values()])), colsR = rampOf(th.length + 1), dotCol = color(o.dotColor, '#b5461b');
+        const thOf = j => (own ? breaks([...Z[j].values()]) : th), colsOf = j => (own ? rampOf(thOf(j).length + 1) : colsR), maxOf = j => (own ? Math.max(1, ...G[j].map(x => x.n)) : maxN); // ＋ une échelle par carte
         let svg = `<g data-c2-total="${all.length}"></g>`, H = 0;
         for (let j = 0; j < n; j++) {
             const c = j % cols, rIdx = Math.floor(j / cols), x = c * (pw + gap), y = rIdx * (ph + fsm * 1.8 + gap);
-            const R = panel(spec, pw, ph, fsm, framePts, deps ? {fillOf: z => { const v = Z[j].get(z.id) || 0; return {fill: v ? colsR[classOf(v, th)] : color(o.zoneColor, ZERO), title: `${z.name} (${z.id}) : ${v}`}; }} : {inside: F => dots(F, G[j], maxN, rMax, dotCol, fsm, 0)});
+            const R = SER ? panel(spec, pw, ph, fsm, framePts, deps ? {fillOf: z => { const v = Z[j].get(z.id) || 0; return {fill: v ? colsOf(j)[classOf(v, thOf(j))] : color(o.zoneColor, ZERO), title: `${list[j].label} · ${z.name} (${z.id}) : ${v}`}; }} : {inside: F => dots(F, G[j], maxOf(j), rMax, list[j].col, fsm, 0)})
+                : panel(spec, pw, ph, fsm, framePts, deps ? {fillOf: z => { const v = Z[j].get(z.id) || 0; return {fill: v ? colsR[classOf(v, th)] : color(o.zoneColor, ZERO), title: `${z.name} (${z.id}) : ${v}`}; }} : {inside: F => dots(F, G[j], maxN, rMax, dotCol, fsm, 0)});
             if (R.wait) return R.wait;
-            svg += T(x + pw / 2, y + fsm * .7, `${list[j].label} · ${nInt(list[j].pts.length)}`, {size: fsm * 1.05, weight: 800, anchor: 'middle'});
+            svg += T(x + pw / 2, y + fsm * .7, `${list[j].label} · ${nInt(list[j].pts.length)}${own ? ` (${i18n('max. {n}', {n: nInt(deps ? Math.max(0, ...Z[j].values()) : maxOf(j))})})` : ''}`, {size: fsm * 1.05, weight: 800, anchor: 'middle', ...(SER && !deps ? {fill: list[j].col} : {})});
             svg += `<g class="cq3-panel" data-cq3-panel="${j}" data-cq3-key="${esc(list[j].k)}" data-cq3-proj="${esc(R.proj)}" data-cq3-n="${list[j].pts.length}" transform="translate(${r1(x)} ${r1(y + fsm * 1.6)})">${R.svg}</g>`;
             H = Math.max(H, y + fsm * 1.6 + R.F.h);
         }
         let y = H + fs * .6;
-        if (!deps && all.length) { const k = sizeKey(0, y, maxN, rMax, fs, dotCol); svg += k.svg; y += k.h + fs * .4; }
+        if (!deps && all.length && !own) { const k = sizeKey(0, y, maxN, rMax, fs, SER ? '#888' : dotCol); svg += k.svg; y += k.h + fs * .4; }
         svg += srcLine(spec, y, fs, ownSrc(spec, all.length)); y += spec.o?.source ? 0 : fs * 1.5;
         if (E.unknown.length && o.showMissing !== false) { svg += missing(E.unknown, y, fs, spec); y += fs * 1.5; }
+        if (SER) { const legend = deps ? (own ? [{label: i18n('Classes propres à chaque carte (de pâle à foncé)'), color: RAMP[3]}] : [{label: '0', color: color(o.zoneColor, ZERO)}, ...classLegend(th, colsR, true, Math.max(0, ...Z.flatMap(m => [...m.values()])))])
+            : list.map(x => ({label: x.label, color: x.col}));
+            if (!all.length) { svg += emptyMsg(W, 150, fs, 'Prends les événements de ta généalogie (« Depuis l’app »).'); y = Math.max(y, 300); }
+            return {h: y, svg, legend, desc: i18n('Petites cartes, une par donnée : {list}.', {list: list.map(x => `${x.label} ${nInt(x.pts.length)}`).join(' ; ')})}; }
         if (!n) { svg += emptyMsg(W, 150, fs, opt(o, 'by', '') === 'gen' && all.length ? 'Pas de génération : prends les ancêtres d’une personne (« Depuis l’app »).' : 'Prends les événements de ta généalogie (« Depuis l’app »).'); y = Math.max(y, 300); }
         const legend = deps ? [{label: '0', color: color(o.zoneColor, ZERO)}, ...classLegend(th, colsR, true, Math.max(0, ...Z.flatMap(m => [...m.values()])))] : [];
         return {h: y, svg, legend, desc: i18n('Petites cartes en série : {n}, {what}.', {n: pl(n, 'petite carte', 'petites cartes'), what: whatWord(what).toLowerCase()})};
@@ -1105,7 +1116,8 @@
         animParams: [{key: 'mix', label: 'Fondu entre les deux périodes', min: 0, max: 1, step: .02, default: 0, get: () => NaN, apply: (s, v) => ({...s, o: {...(s.o || {}), __mix: v}})}]});
     add('smallmaps', {icon: '▦', label: 'Petites cartes en série (une par siècle ou par génération)', render: GC.remember(smallmaps), legend: 'bottom',
         options: [REC, WHAT_OPT, C('by', 'Une petite carte par', 'select', {choices: [['', 'Siècle'], ['half', 'Demi-siècle (50 ans)'], ['quarter', 'Quart de siècle (25 ans)'], ['decade', 'Décennie'], ['gen', 'Génération (ancêtres)']]}), DRAW_OPT,
-            C('cols', 'Cartes par rangée (0 = selon la largeur)', 'number', {min: 0, max: 6, def: 0}), C('dotColor', 'Couleur des ronds', 'color', {def: '#b5461b'}), C('dotSize', 'Taille des ronds', 'range', {min: .3, max: 3, step: .1, def: 1}), ...mapOpts, ...COMMON],
+            C('cols', 'Cartes par rangée (0 = selon la largeur)', 'number', {min: 0, max: 6, def: 0}),
+            C('mScale', 'Plusieurs données : échelle des petites cartes', 'select', {choices: [['', 'La même pour toutes (comparer)'], ['each', 'Une par carte (voir chaque forme)']], when: s => (s.mq?.more || []).some(m => m && !m.op)}), C('dotColor', 'Couleur des ronds', 'color', {def: '#b5461b'}), C('dotSize', 'Taille des ronds', 'range', {min: .3, max: 3, step: .1, def: 1}), ...mapOpts, ...COMMON],
         sample: sampleOf('smallmaps')});
     add('spikemap', {icon: '📍', label: 'Carte en pics (un pic par lieu)', render: GC.remember(spikemap), noLegend: true,
         options: [REC, WHAT_OPT, C('from', 'De l’année (vide = toutes)', 'text', {ph: '1700'}), C('to', 'À l’année', 'text', {ph: '1900'}), C('spikeH', 'Hauteur des pics', 'range', {min: .3, max: 3, step: .1, def: 1}), C('spikeW', 'Largeur des pics', 'range', {min: .3, max: 3, step: .1, def: 1}),

@@ -240,6 +240,10 @@ const serverPart = async () => {
         await t('serveur : out=items pour les cartes, et les zones de diagram_geo (somme, moyenne)', async () => {
             const r = await S.api('diagram_app_count', {what: 'age_death', out: 'items'});
             assert.equal(r.items.length, 6); assert.ok(r.items.every(x => x.length === 5)); assert.ok(r.places[1] && r.places[1][0] === 'Tulle'); assert.doesNotMatch(JSON.stringify(r), /VIVANT|SECRET/);
+            // 🗓 out=dates (calendrier, rose des mois, spirale, crises : « ＋ Ajouter une donnée ») : chaque chose comptée par sa date, sans lieu
+            const dd = await S.api('diagram_app_count', {what: 'p_death', out: 'dates'}); assert.equal(dd.dates.reduce((a, x) => a + x[1], 0), 6, 'sans Paul (vivant) ni Rose (confidentielle)');
+            assert.ok(dd.dates.every(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0])), JSON.stringify(dd.dates)); assert.deepEqual(dd.dates.map(x => x[0]), [...dd.dates.map(x => x[0])].sort());
+            const db = await S.api('diagram_app_count', {what: 'births', out: 'dates', dg_from: 1850, dg_to: 1880}); assert.ok(db.dates.length > 0 && db.dates.every(x => +x[0].slice(0, 4) >= 1850 && +x[0].slice(0, 4) <= 1880), 'la période du bloc commun');
             const g = await S.api('diagram_geo', {what: 'age_death_med'}); assert.equal(g.avg, true); assert.equal(g.unit, 'ans'); assert.equal(g.places.find(x => x.name === 'Tulle').n, 70); assert.equal(g.places.find(x => x.name === 'Tulle').w, 3, 'sans Rose (confidentielle)');
             const k = await S.api('diagram_geo', {what: 'fam_kids'}); assert.equal(k.unit, 'enfants'); assert.equal(k.places.find(x => x.name === 'Tulle').n, 2);
             const n = await S.api('diagram_geo', {what: 'mv_net'}); assert.equal(n.places.find(x => x.name === 'Brive').n, -1);

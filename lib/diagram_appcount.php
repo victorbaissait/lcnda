@@ -94,7 +94,7 @@ function dac_clean(array $q): array
     return ['what' => $what, 'by' => $by, 'series' => $series, 'unit' => $unit, 'value' => $value, 'limit' => $limit, 'rules' => $rules, 'match' => dgo_scalar($q, 'match') === 'any' ? 'any' : 'all',
         'sort' => dac_enum($q, 'sort', ['', 'big', 'small', 'az', 'za', 'natural'], '', 'Tri inconnu.'),
         'others' => dac_bool($q, 'others', true), 'empty' => dac_bool($q, 'empty', false), 'distinct' => dac_bool($q, 'distinct', false),
-        'mval' => trim($mval), 'cert' => $cert, 'out' => dac_enum($q, 'out', ['', 'items', 'ids', 'count'], '', 'Sortie inconnue.'),
+        'mval' => trim($mval), 'cert' => $cert, 'out' => dac_enum($q, 'out', ['', 'items', 'ids', 'count', 'dates'], '', 'Sortie inconnue.'),
         'opts' => dgo_clean($q)];
 }
 
@@ -295,6 +295,16 @@ function diagram_app_count(PDO $pdo, array $q): array
             if (!$inYear($d)) { continue; }
             $add($who, $d, 0, $who[0] ?? 0, ['mtype' => DAC_MEDIA_TYPES[(string) $m['media_type']] ?? 'Autres médias']);
         }
+    }
+
+    // 🗓 out=dates (calendrier, rose des mois, spirale, crises : « ＋ Ajouter une donnée ») : chaque chose comptée par sa date,
+    // sans lieu ni regroupement — [« année-mois-jour », nombre] (mois et jour à 00 quand ils ne sont pas connus) ; mêmes filtres, jamais un vivant caché
+    if ($c['out'] === 'dates') {
+        $days = []; $none = 0;
+        foreach ($items as $it) { $d = $it['d']; if (!$d) { $none++; continue; } $k = sprintf('%d-%02d-%02d', $d[0], $d[1], $d[2]); $days[$k] = ($days[$k] ?? 0) + ($it['x']['w'] ?? 1); }
+        $out = []; foreach ($days as $k => $n) { $out[] = [(string) $k, $n]; }
+        usort($out, static fn($a, $b) => strnatcmp($a[0], $b[0]));
+        return ['dates' => array_slice($out, 0, 40000), 'no_date' => $none, 'counted' => count($items), 'what' => $what, 'ms' => (int) round((microtime(true) - $t0) * 1000)];
     }
 
     // la valeur d'une chose pour un regroupement

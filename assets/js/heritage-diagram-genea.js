@@ -588,7 +588,56 @@
     const monthL = i => { const t = i18n(MN[i]); return window.LCNDA_I18N?.lang === 'de' ? t : t.toLowerCase(); };
     const MS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     function yearsWanted(text) { const out = new Set(); String(text || '').split(/[,;\s]+/).forEach(p => { const m = p.match(/^(\d{3,4})(?:-(\d{3,4}))?$/); if (!m) return; const a = +m[1], b = m[2] ? +m[2] : a; for (let y = Math.min(a, b); y <= Math.max(a, b) && out.size < 30; y++) out.add(y); }); return [...out].sort((a, b) => a - b).slice(0, 12); }
+    /* ─── ＋ Plusieurs données (« Partir des données » → ＋ Ajouter une donnée) : spec.o.multi et spec.series (≥ 2), une série par nom
+     * (la colonne « Quoi » du calendrier, « Sorte » de la spirale) ; sans o.multi, rien ne change (les anciens diagrammes, à l'octet près) ─── */
+    const DGO = () => window.LCNDA_EXT?.diagramAppOpts || null;
+    const serOf = spec => (spec.o?.multi && Array.isArray(spec.series) && spec.series.length > 1 ? spec.series.slice(0, 8).map((x, j) => ({name: str(x?.name, 60) || i18n('Série {num}', {num: j + 1}), color: j === 0 && !x?.color && spec.kind === 'calendar' ? color(spec.o?.highColor, '#1e4fd8') : pick(spec, j, x?.color)})) : null);
+    /** les données en plus du bloc ouvert, lues par leurs dates ; [] sans donnée en plus */
+    const moreOf = async kind => { try { return (await DGO()?.moreDates?.(kind)) || []; } catch (e) { throw new Error(e.message || String(e)); } };
+    /** la liste des séries gardée dans le diagramme : la première (ce que le panneau prend) puis chaque donnée en plus */
+    const putSeries = (s, first, extra) => { if (!extra.length) { delete s.series; if (s.o) delete s.o.multi; return; }
+        s.series = [{name: first, ...(s.series?.[0]?.color && s.o?.multi ? {color: s.series[0].color} : {})}, ...extra.map(x => ({name: x.name, color: x.color}))]; s.o = {...(s.o || {}), multi: 1}; };
+    /** 🗓 plusieurs séries : chaque case partagée en bandes, une par série (sa couleur, plus foncée quand plus nombreuse) */
+    function calendarMulti(spec, W, fs, ser) {
+        const o = spec.o || {}, list = rows(spec).slice(0, 100000), layout = o.layout === 'year' ? 'year' : 'months', n = ser.length, idx = new Map(ser.map((x, j) => [fold(x.name), j]));
+        const byDay = new Map(), perYear = new Map(), tot = ser.map(() => 0); let noDay = 0, all = 0;
+        for (const r of list) { const d = parseDay(r.date); const v = r.value === '' || r.value == null ? 1 : num(r.value); if (!(v > 0)) continue; all += v; const j = idx.get(fold(str(r.label, 60))) ?? 0;
+            if (!d || !d.m || !d.d) { noDay += v; continue; }
+            const k = `${d.y ?? 0}-${d.m}-${d.d}`; let a = byDay.get(k); if (!a) byDay.set(k, a = new Array(n).fill(0)); a[j] += v; if (d.y != null) perYear.set(d.y, (perYear.get(d.y) || 0) + v); }
+        if (!byDay.size) return empty(W, fs, all ? 'Aucune date avec le jour et le mois (ex. : 7 mai 1925, 08/12/1960).' : 'Ajoute des dates (7 mai 1925, 08/12/1960, 12 thermidor an II…) et, si tu veux, un nombre.');
+        let years = yearsWanted(o.years);
+        const none = '#8881', pale = '#f2f3f5', t = (v, max) => (o.scale === 'linear' ? v / max : Math.sqrt(v / max));
+        const cell = (x, y, w, h, a, max, label) => { const sw = w / n; if (!a || !a.some(v => v > 0)) return `<rect x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" fill="${none}"><title>${esc(label + ' : 0')}</title></rect>`;
+            a.forEach((v, j) => { tot[j] += v; });
+            return `<g class="dg-cal-split" data-dg-cal="${a.join(',')}"><title>${esc(label + ' : ' + ser.map((x, j) => `${x.name} ${fmt(a[j])}`).join(' · '))}</title>${a.map((v, j) => `<rect x="${r2(x + j * sw)}" y="${r2(y)}" width="${r2(sw)}" height="${r2(h)}" fill="${v ? mix(pale, ser[j].color, .2 + .8 * t(v, max)) : none}" data-dg-ser="${j}"/>`).join('')}</g>`; };
+        let svg = '', H = 0, max = 1;
+        if (layout === 'year') {
+            if (!years.length) years = [...perYear.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([y]) => y).sort((a, b) => a - b);
+            years.forEach(y => { for (let m = 1; m <= 12; m++) for (let d = 1; d <= dim(m, y); d++) (byDay.get(`${y}-${m}-${d}`) || []).forEach(v => { if (v > max) max = v; }); });
+            const lab = fs * 3.2, cs = clamp((W - lab) / 54, 4, 26), gap = cs > 8 ? 1.5 : .6;
+            years.forEach((y, yi) => { const top = yi * (cs * 7 + fs * 2.6), off = (new Date(Date.UTC(y, 0, 1)).getUTCDay() + 6) % 7;
+                svg += T(0, top + fs * 1.5 + cs * 3.5, String(y), {size: fs * 1.05, weight: 700});
+                let doy = 0;
+                for (let m = 1; m <= 12; m++) { for (let d = 1; d <= dim(m, y); d++, doy++) { const idx2 = doy + off, wk = Math.floor(idx2 / 7), wd = idx2 % 7;
+                        svg += cell(lab + wk * cs, top + fs * 1.5 + wd * cs, cs - gap, cs - gap, byDay.get(`${y}-${m}-${d}`), max, i18n('{d} {month} {y}', {d: d === 1 ? i18n('1er', {ctx: 'jour'}) : String(d), month: monthL(m - 1), y: String(y)}));
+                        if (d === 1 && cs * 4.3 > textW(MS[m - 1], fs * .8)) svg += T(lab + wk * cs, top + fs * .8, MS[m - 1], {size: fs * .8, fill: '#777'}); } }
+                if (cs > fs * .7) ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach((tx, i) => { if (i % 2 === 0) svg += T(lab - 4, top + fs * 1.5 + i * cs + cs / 2, tx, {size: Math.min(fs * .7, cs), anchor: 'end', fill: '#999'}); });
+                H = top + fs * 1.5 + cs * 7; });
+        } else {
+            const sum = new Map(); byDay.forEach((a, k) => { const [y, m, d] = k.split('-').map(Number); if (years.length && !years.includes(y)) return; const kk = `${m}-${d}`; let b = sum.get(kk); if (!b) sum.set(kk, b = new Array(n).fill(0)); a.forEach((v, j) => { b[j] += v; }); });
+            sum.forEach(a => a.forEach(v => { if (v > max) max = v; }));
+            const lab = Math.max(...MS.map(x => textW(x, fs * .9))) + 8, cs = clamp((W - lab) / 31, 6, 44), gap = cs > 10 ? 2 : 1;
+            for (let d = 1; d <= 31; d++) if (cs > fs * 1.1 || d % 5 === 0 || d === 1) svg += T(lab + (d - .5) * cs, fs * .7, String(d), {size: Math.min(fs * .75, cs * .8), anchor: 'middle', fill: '#888'});
+            for (let m = 1; m <= 12; m++) { const y0 = fs * 1.5 + (m - 1) * cs; svg += T(lab - 6, y0 + cs / 2, MS[m - 1], {size: Math.min(fs * .9, cs * .9), anchor: 'end'});
+                for (let d = 1; d <= dim(m, null); d++) svg += cell(lab + (d - 1) * cs, y0, cs - gap, cs - gap, sum.get(`${m}-${d}`), max, i18n('{d} {month}', {d: d === 1 ? i18n('1er', {ctx: 'jour'}) : String(d), month: monthL(m - 1)})); }
+            H = fs * 1.5 + 12 * cs;
+        }
+        if (noDay && o.noDayNote !== false) { svg += T(0, H + fs * 1.2, i18n(noDay > 1 ? '{n} dates sans jour précis (non montrées)' : '{n} date sans jour précis (non montrée)', {n: fmt(noDay, 0)}), {size: fs * .8, fill: '#888', style: 'italic'}); H += fs * 1.8; }
+        const legend = [...ser.map(x => ({label: x.name, color: x.color})), {label: i18n('Une bande par donnée, plus foncée quand plus nombreuse'), color: '#8880'}];
+        return {h: H, svg, legend, desc: i18n('Calendrier, une bande par donnée : {list}.', {list: ser.map((x, j) => `${x.name} ${fmt(tot[j], 0)}`).join(' ; ')})};
+    }
     function calendar(spec, W, fs) {
+        const ser0 = serOf(spec); if (ser0) return calendarMulti(spec, W, fs, ser0);
         const o = spec.o || {}, list = rows(spec).slice(0, 100000), layout = o.layout === 'year' ? 'year' : 'months';
         const byDay = new Map(), perYear = new Map(); let noDay = 0, all = 0;
         for (const r of list) { const d = parseDay(r.date); const v = r.value === '' || r.value == null ? 1 : num(r.value); if (!(v > 0)) continue; all += v;
@@ -643,8 +692,12 @@
             const types = typesOf(pane); if (!types.length) throw new Error('Coche au moins une sorte d’événement.');
             const r = await get({what: 'dates', types: types.join(','), scope: val(pane, 'scope'), root: rootOf(pane)});
             if (!r.days?.length) throw new Error('Aucune date complète (jour, mois, année) pour ces événements.');
-            const s = io.spec(), year = s.o?.layout === 'year', wanted = yearsWanted(s.o?.years);
+            const s = io.spec(), year = s.o?.layout === 'year', wanted = yearsWanted(s.o?.years), extra = await moreOf('calendar');
             let days = r.days;
+            // ＋ des données en plus : une série chacune (leurs dates complètes), la première garde le nom des événements cochés
+            const first = types.map(t => i18n(TYPE_FR[t])).join(', '); putSeries(s, first, extra);
+            if (extra.length) { const D = DGO(); days = [...r.days.map(([d, , n]) => [d, first, n]), ...extra.flatMap(x => x.dates.map(([d, n]) => [D.dateParts(d), n]).filter(([p]) => p && p.y > 0 && p.m > 0 && p.d > 0)
+                .map(([p, n]) => [`${String(p.y).padStart(4, '0')}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`, x.name, n]))]; }
             // assez peu de jours : les dates complètes (les deux présentations marchent) ; sinon, l'essentiel pour la présentation choisie
             if (days.length <= 15000 && !wanted.length) { s.rows = days.map(([d, t, n]) => ({date: d.split('-').reverse().join('/'), value: String(n), label: TYPE_FR[t] ? i18n(TYPE_FR[t]) : t})); s.o = {...s.o, title: i18n('{what} jour par jour', {what: types.map(t => i18n(TYPE_FR[t])).join(', ')})}; io.apply(s); return i18n('{n} dates complètes prises ({k} sans jour précis laissées de côté).', {n: fmt(r.total - r.no_day, 0), k: fmt(r.no_day, 0)}); }
             if (year) { const per = new Map(); days.forEach(([d, , n]) => { const y = +d.slice(0, 4); per.set(y, (per.get(y) || 0) + n); }); const keep = new Set(wanted.length ? wanted : [...per.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([y]) => y)); days = days.filter(([d]) => keep.has(+d.slice(0, 4))); }
@@ -692,14 +745,18 @@
             const types2 = (r.types || types).filter(t => r.months?.[t]); if (!types2.some(t => r.months[t].some(Boolean))) throw new Error('Aucune date avec le mois pour ces événements.');
             const s = io.spec(); s.series = types2.map((t, j) => ({name: TYPE_FR[t], ...(s.series?.[j]?.color ? {color: s.series[j].color} : {})}));
             s.rows = MN.map((label, m) => { const row = {label}; types2.forEach((t, j) => { row['s' + j] = r.months[t][m]; }); return row; });
+            // ＋ des données en plus : un pétale de plus par mois (côte à côte, empilés ou superposés : « Plusieurs séries »)
+            (await moreOf('monthrose')).forEach(x => { const j = s.series.length, M = new Array(12).fill(0); if (j >= 8) return; s.series.push({name: x.name, color: x.color});
+                x.dates.forEach(([d, n]) => { const p = DGO().dateParts(d); if (p && p.m >= 1 && p.m <= 12) M[p.m - 1] += Number(n) || 0; }); s.rows.forEach((row, m) => { row['s' + j] = M[m]; }); });
             s.o = {...s.o, title: `${types2.map(t => TYPE_FR[t]).join(', ')} par mois`}; io.apply(s); return 'Chiffres pris dans l’app.';
         }),
     };
 
     /* ═════════ 🌀 Spirale du temps ═════════ */
     function spiral(spec, W, fs) {
-        const o = spec.o || {}, list = [];
-        for (const r of rows(spec).slice(0, 3000)) { const a = yearDec(parseDay(r.start)) ?? (r.start !== '' && r.start != null && isNumText(r.start) ? num(r.start) : null); if (a == null) continue; let b = yearDec(parseDay(r.end)); if (b != null && b < a) b = null; list.push({a, b, label: str(r.label, 100), kind: str(r.kind, 60), color: color(r.color, '')}); }
+        const o = spec.o || {}, list = [], ser = serOf(spec), sIdx = new Map((ser || []).slice(1).map((x, j) => [fold(x.name), j + 1])), sj = r => sIdx.get(fold(str(r.kind, 60))) || 0;
+        const src = ser ? [...rows(spec).filter(r => !sj(r)).slice(0, 3000), ...rows(spec).filter(r => sj(r)).slice(0, 4000)] : rows(spec).slice(0, 3000); // ＋ les données en plus : à part, sans pousser les autres dehors
+        for (const r of src) { const a = yearDec(parseDay(r.start)) ?? (r.start !== '' && r.start != null && isNumText(r.start) ? num(r.start) : null); if (a == null) continue; let b = yearDec(parseDay(r.end)); if (b != null && b < a) b = null; list.push({a, b, label: str(r.label, 100), kind: str(r.kind, 60), color: color(r.color, ''), ...(ser ? {j: sj(r), v: Math.max(0, num(r.value)) || 1} : {})}); }
         if (!list.length) return empty(W, fs, 'Ajoute des événements : une date (ou un début et une fin) et un nom.');
         let per = o.turn === 'decade' ? 10 : o.turn === 'custom' ? clamp(num(o.years) || 50, 1, 1000) : 100;
         const lo = num(o.from) || Math.min(...list.map(x => x.a)), hi = num(o.to) || Math.max(...list.map(x => x.b ?? x.a));
@@ -709,27 +766,33 @@
         const r0 = Rm * .14, gap = (Rm - r0) / (turns + .3);
         const ang = t => -Math.PI / 2 + TAU * ((t - t0) / per), rad = t => r0 + gap * ((t - t0) / per);
         const at = (t, off = 0) => P(cx, cy, rad(t) + off, ang(t));
-        const kinds = [...new Set(list.map(x => x.kind).filter(Boolean))], kcol = new Map(kinds.map((k, i) => [k, KNOWN[fold(k)] || pick(spec, i)]));
+        const kinds = [...new Set(list.filter(x => !x.j).map(x => x.kind).filter(Boolean))], kcol = new Map(kinds.map((k, i) => [k, KNOWN[fold(k)] || pick(spec, i)]));
         let svg = '';
         // la spirale : un trait fin, une spire par période
         const pts = []; for (let t = t0, end = t0 + turns * per, stp = per / 120; t <= end + 1e-9; t += stp) { const [x, y] = at(t); pts.push(`${r2(x)} ${r2(y)}`); }
         svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1"/>`;
+        // ＋ les données en plus : une piste chacune, entre deux spires (pointillés de sa couleur), un point par année
+        const nS = ser ? ser.length : 1, offS = j => j * gap / nS;
+        if (ser) ser.slice(1).forEach((x, i) => { const j = i + 1, p = []; for (let t = t0, end = t0 + turns * per, stp = per / 120; t <= end + 1e-9; t += stp) { const [px, py] = at(t, offS(j)); p.push(`${r2(px)} ${r2(py)}`); }
+            svg += `<polyline class="dg-spiral-track" data-dg-ser="${j}" points="${p.join(' ')}" fill="none" stroke="${x.color}" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 2"/>`; });
         // repères : les années de début de spire (en haut), et les fractions de la période autour
         for (let k = 0; k <= turns; k++) { const t = t0 + k * per, [x, y] = at(t); svg += `<circle cx="${r2(x)}" cy="${r2(y)}" r="2" fill="currentColor" fill-opacity=".45"/>`; if (gap > fs * .9 || k % Math.ceil(fs / gap) === 0) svg += T(x + 4, y - 1, String(Math.round(t)), {size: fs * .75, fill: '#777', baseline: 'auto'}); }
         for (let q = 1; q < 10; q++) { if (per % 10 && q % 5) continue; const a = -Math.PI / 2 + TAU * q / 10, [x, y] = P(cx, cy, Rm + fs * .9, a); svg += T(x, y, `+${fmt(per * q / 10, 0)}`, {size: fs * .7, anchor: 'middle', fill: '#999'}); }
         // les segments (vies, périodes) puis les points
-        const segs = list.filter(x => x.b != null && x.b > x.a).sort((x, y) => x.a - y.a).slice(0, 1500), lanes = [], laneOf = new Map(), maxL = clamp(Math.floor(gap / 4), 1, 6);
+        const segs = list.filter(x => x.b != null && x.b > x.a).sort((x, y) => x.a - y.a).slice(0, 1500), lanes = [], laneOf = new Map(), maxL = clamp(Math.floor(gap / nS / 4), 1, 6);
         segs.forEach(s => { let l = lanes.findIndex(e => e <= s.a); if (l < 0) { l = lanes.length < maxL ? lanes.length : lanes.indexOf(Math.min(...lanes)); } lanes[l] = s.b; laneOf.set(s, l); });
-        const nL = Math.max(1, Math.min(maxL, lanes.length)), lw = Math.max(1.2, Math.min(clamp(num(o.segWidth) || 6, 1, 30), gap * .8 / nL));
+        const nL = Math.max(1, Math.min(maxL, lanes.length)), lw = Math.max(1.2, Math.min(clamp(num(o.segWidth) || 6, 1, 30), gap / nS * .8 / nL));
         segs.forEach(s => { const off = (laneOf.get(s) - (nL - 1) / 2) * lw * 1.1, c = s.color || (s.kind ? kcol.get(s.kind) : pick(spec, 0)), p = [];
             for (let t = s.a, stp = Math.max(per / (segs.length > 300 ? 60 : 240), (s.b - s.a) / (segs.length > 300 ? 20 : 200)); t <= s.b + 1e-9; t += stp) { const [x, y] = at(Math.min(t, s.b), off); p.push(`${r2(x)} ${r2(y)}`); }
             svg += `<polyline points="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="${r2(lw)}" stroke-linecap="round" stroke-opacity=".8"><title>${esc(`${s.label}${s.kind ? ' · ' + s.kind : ''} : ${fmt(s.a, 0)} – ${fmt(s.b, 0)}`)}</title></polyline>`; });
-        const pts2 = list.filter(x => x.b == null || x.b <= x.a), placed = [], maxLab = o.labels === 'none' ? 0 : o.labels === 'all' ? 400 : 40;
+        const pts2 = list.filter(x => (x.b == null || x.b <= x.a) && !x.j), placed = [], maxLab = o.labels === 'none' ? 0 : o.labels === 'all' ? 400 : 40;
+        if (ser) ser.slice(1).forEach((x, i) => { const j = i + 1, own = list.filter(p => p.j === j), vmax = Math.max(1, ...own.map(p => p.v)), d0 = clamp(num(o.dot) || 4.5, 1.5, 14);
+            svg += `<g class="dg-spiral-ser" data-dg-ser="${j}">` + own.map(p => { const [px, py] = at(p.a, offS(j)); return `<circle cx="${r2(px)}" cy="${r2(py)}" r="${r2(d0 * (.4 + .9 * Math.sqrt(p.v / vmax)))}" fill="${x.color}" fill-opacity=".85"><title>${esc(`${x.name} · ${fmt(p.a, 0)} : ${fmt(p.v, 0)}`)}</title></circle>`; }).join('') + '</g>'; });
         pts2.forEach(p => { const c = p.color || (p.kind ? kcol.get(p.kind) : pick(spec, 1)), [x, y] = at(p.a); svg += `<circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(clamp(num(o.dot) || 4.5, 1.5, 14))}" fill="${c}" stroke="#fff" stroke-width="1"><title>${esc(`${p.label}${p.kind ? ' · ' + p.kind : ''} : ${fmt(p.a, 1)}`)}</title></circle>`; });
         if (maxLab) [...pts2, ...segs].slice(0, 2000).forEach(p => { if (placed.length >= maxLab || !p.label) return; const a = ang(p.a), [x, y] = at(p.a, gap * .35), f = fs * .78, w = textW(p.label, f), right = Math.cos(a) >= 0, bx = right ? x + 4 : x - 4 - w, box = [bx, y - f * .6, w, f * 1.2];
             if (placed.some(b => box[0] < b[0] + b[2] && box[0] + box[2] > b[0] && box[1] < b[1] + b[3] && box[1] + box[3] > b[1]) || bx < -fs * 1.5 || bx + w > W + fs * 1.5) return; placed.push(box);
             svg += T(right ? x + 4 : x - 4, y, cut(p.label, fs * 14, f), {size: f, anchor: right ? 'start' : 'end'}); });
-        return {h: cy + Rm + fs * 2, svg, legend: kinds.slice(0, 16).map(k => ({label: k, color: kcol.get(k)})), desc: i18n('Spirale du temps de {a} à {b}, {per} ans par tour : {n}.', {a: String(Math.round(t0)), b: String(Math.round(t0 + turns * per)), per, n: plural(list.length, 'événement')})};
+        return {h: cy + Rm + fs * 2, svg, legend: [...kinds.slice(0, 16).map(k => ({label: k, color: kcol.get(k)})), ...(ser ? ser.slice(1).map(x => ({label: x.name, color: x.color})) : [])], desc: i18n('Spirale du temps de {a} à {b}, {per} ans par tour : {n}.', {a: String(Math.round(t0)), b: String(Math.round(t0 + turns * per)), per, n: plural(list.length, 'événement')})};
     }
     const sampleSpiral = () => [['1715', '', 'Mort de Louis XIV', i18n('Histoire')], ['1789', '', 'Révolution', i18n('Histoire')], ['1804', '', 'Code civil', i18n('Histoire')], ['1870', '', 'Guerre de 1870', i18n('Histoire')], ['1914', '1918', 'Grande Guerre', i18n('Histoire')], ['1939', '1945', 'Seconde Guerre mondiale', i18n('Histoire')],
         ['1742', '1801', 'Jean MARTIN', i18n('Vie')], ['1768', '1832', 'Pierre MARTIN', i18n('Vie')], ['1801', '1867', 'Louis MARTIN', i18n('Vie')], ['1830', '1899', 'Rose MARTIN', i18n('Vie')], ['1862', '1931', 'Joseph MARTIN', i18n('Vie')], ['1895', '1972', 'Marie MARTIN', i18n('Vie')], ['1921', '2004', 'René MARTIN', i18n('Vie')],
@@ -742,6 +805,10 @@
             const r = await get({what, types: types.join(','), scope: val(pane, 'scope'), root: rootOf(pane)}), s = io.spec();
             if (what === 'lives') { if (!r.people?.length) throw new Error('Aucune personne avec une date de naissance ou de décès.'); s.rows = r.people.map(p => ({start: p.birth || p.death, end: p.birth && p.death ? p.death : '', label: p.name, kind: {male: 'Homme', female: 'Femme'}[p.gender] || 'Personne'})); s.o = {...s.o, title: 'Vies de la famille'}; }
             else { if (!r.events?.length) throw new Error(i18n('Aucun événement daté.')); s.rows = r.events.map(e => ({start: e.date, end: '', label: e.label, kind: e.kind})); s.o = {...s.o, title: i18n('Les événements de la famille')}; }
+            // ＋ des données en plus : une piste de plus chacune (un point par année, plus gros quand plus nombreux)
+            const extra = await moreOf('spiral'); putSeries(s, s.o.title, extra);
+            extra.forEach(x => { const Y = new Map(); x.dates.forEach(([d, n]) => { const p = DGO().dateParts(d); if (p && p.y) Y.set(p.y, (Y.get(p.y) || 0) + (Number(n) || 0)); });
+                [...Y].sort((a, b) => a[0] - b[0]).forEach(([y, n]) => { if (n > 0) s.rows.push({start: String(y), end: '', label: '', kind: x.name, value: String(n)}); }); });
             io.apply(s); return i18n(s.rows.length > 1 ? '{n} lignes prises dans l’app.' : '{n} ligne prise dans l’app.', {n: s.rows.length});
         }),
     };

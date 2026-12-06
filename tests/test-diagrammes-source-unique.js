@@ -142,6 +142,7 @@ const DATA_LABEL = /^Qui$|^Qui est compté|^Qui \(pour|Ce qui est compté|Ce qu�
         assert.deepEqual(none, []);
         // ceux que la règle cite : déjà faits, ou faits maintenant
         for (const k of ['columns', 'line', 'n1horizon', 'radialstack', 'sunhier', 'dplbarline', 'dplhills', 'radialbar', 'circlepack', 'rings', 'monthrose']) assert.ok(['more', 'count', 'types'].includes(DS.multiOf(k).how), k);
+        for (const k of ['calendar', 'spiral', 'crises', 'monthrose']) assert.equal(DS.multiOf(k).how, 'more', k + ' : « ＋ Ajouter une donnée », dessinée à part (tests/test-diagrammes-series-plus.js)');
         for (const k of ['choropleth', 'bubblemap', 'cartogram', 'tilegrid', 'spikemap', 'ratemap', 'bivarmap', 'smallmaps', 'beforeafter', 'minichartmap', 'dotdensity', 'map3d']) assert.equal(DS.multiOf(k).how, 'map', k);
         for (const k of ['kpi', 'sankey', 'metro', 'flowmap', 'flowsmap', 'flagmap', 'fan', 'lifeweeks'].filter(x => R.KINDS[x])) assert.equal(DS.multiOf(k).how, 'exempt', k);
         // le code suit ce que la liste promet
