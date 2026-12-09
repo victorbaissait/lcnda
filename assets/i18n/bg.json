@@ -22978,6 +22978,7 @@
  "Exception mise sur {what} :": "Изключение, зададено за {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Изключение за {commune}; границата на департамента не се променя.",
  "Exception pour {nm}": "Изключение за {nm}",
+ "Exception pour la fiche ouverte": "Изключение за отворения картон",
  "Exception pour une personne": "Изключение за един човек",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Изключението е премахнато: картонът следва настройката за всички картони.",
  "Exception supprimée.": "Изключението е изтрито.",

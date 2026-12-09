@@ -35,6 +35,7 @@ Ouvrir les {n} sites cochés ¦ Otvori označene lokacije ({n}) ¦ Odpri označe
 Ouvrir le site coché ¦ Otvori označenu lokaciju ¦ Odpri označeno lokacijo
 Ouvrir les sites cochés ¦ Otvori označene lokacije ¦ Odpri označene lokacije
 Exception pour {nm} ¦ Iznimka za {nm} ¦ Izjema za {nm}
+Exception pour la fiche ouverte ¦ Iznimka za otvoreni zapis ¦ Izjema za odprti zapis
 Personne #{n} ¦ Osoba #{n} ¦ Oseba #{n}
 Exception mise sur {what} : ¦ Iznimka postavljena na {what}: ¦ Izjema nastavljena na {what}:
 Fiche n° {n} ¦ Zapis br. {n} ¦ Zapis št. {n}

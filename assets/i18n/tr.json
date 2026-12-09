@@ -22978,6 +22978,7 @@
  "Exception mise sur {what} :": "İstisna konuldu: {what}",
  "Exception pour {commune}, la limite du département ne bouge pas.": "{commune} için istisna; département sınırı değişmez.",
  "Exception pour {nm}": "İstisna: {nm}",
+ "Exception pour la fiche ouverte": "İstisna: açık kart",
  "Exception pour une personne": "Bir kişi için istisna",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "İstisna çıkarıldı: kart tüm kartların ayarını izliyor.",
  "Exception supprimée.": "İstisna silindi.",

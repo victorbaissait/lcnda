@@ -35,6 +35,7 @@ Ouvrir les {n} sites cochés ¦ Avaa {n} valittua sivustoa ¦ A(z) {n} bejelölt
 Ouvrir le site coché ¦ Avaa valittu sivusto ¦ A bejelölt oldal megnyitása
 Ouvrir les sites cochés ¦ Avaa valitut sivustot ¦ A bejelölt oldalak megnyitása
 Exception pour {nm} ¦ Poikkeus: {nm} ¦ Kivétel: {nm}
+Exception pour la fiche ouverte ¦ Poikkeus: avattu kortti ¦ Kivétel: a megnyitott adatlap
 Personne #{n} ¦ Henkilö nro {n} ¦ {n}. személy
 Exception mise sur {what} : ¦ Poikkeus asetettu kohteelle {what}: ¦ Kivétel beállítva ehhez: {what}:
 Fiche n° {n} ¦ Kortti nro {n} ¦ {n}. számú adatlap

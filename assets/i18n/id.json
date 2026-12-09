@@ -22695,6 +22695,7 @@
  "Exception mise sur {what} :": "Pengecualian untuk {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Pengecualian untuk {commune}; batas departemen tidak berubah.",
  "Exception pour {nm}": "Pengecualian untuk {nm}",
+ "Exception pour la fiche ouverte": "Pengecualian untuk profil yang sedang dibuka",
  "Exception pour une personne": "Pengecualian untuk satu orang",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Pengecualian dilepas: profil mengikuti pengaturan semua profil.",
  "Exception supprimée.": "Pengecualian dihapus.",

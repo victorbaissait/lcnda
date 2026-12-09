@@ -23544,6 +23544,7 @@
  "Exception mise sur {what} :": "Výnimka nastavená na {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Výnimka pre {commune}; hranica departementu sa nemení.",
  "Exception pour {nm}": "Výnimka pre {nm}",
+ "Exception pour la fiche ouverte": "Výnimka pre otvorenú kartu",
  "Exception pour une personne": "Výnimka pre osobu",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Výnimka odobratá: karta sa riadi nastavením všetkých kariet.",
  "Exception supprimée.": "Výnimka vymazaná.",

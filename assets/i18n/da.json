@@ -22978,6 +22978,7 @@
  "Exception mise sur {what} :": "Undtagelse sat på {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Undtagelse for {commune}; departementets grænse ændres ikke.",
  "Exception pour {nm}": "Undtagelse for {nm}",
+ "Exception pour la fiche ouverte": "Undtagelse for den åbne post",
  "Exception pour une personne": "Undtagelse for en person",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Undtagelsen er fjernet: posten følger indstillingen for alle poster.",
  "Exception supprimée.": "Undtagelsen slettet.",

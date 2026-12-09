@@ -35,6 +35,7 @@ Ouvrir les {n} sites cochés ¦ Atidaryti pažymėtas svetaines ({n}) ¦ Atvērt
 Ouvrir le site coché ¦ Atidaryti pažymėtą svetainę ¦ Atvērt atzīmēto vietni ¦ Ava märgitud sait
 Ouvrir les sites cochés ¦ Atidaryti pažymėtas svetaines ¦ Atvērt atzīmētās vietnes ¦ Ava märgitud saidid
 Exception pour {nm} ¦ Išimtis: {nm} ¦ Izņēmums: {nm} ¦ Erand: {nm}
+Exception pour la fiche ouverte ¦ Išimtis: atverta kortelė ¦ Izņēmums: atvērtā kartīte ¦ Erand: avatud kaart
 Personne #{n} ¦ Asmuo #{n} ¦ Persona #{n} ¦ Isik #{n}
 Exception mise sur {what} : ¦ Išimtis nustatyta {what}: ¦ Izņēmums iestatīts {what}: ¦ Erand määratud {what}:
 Fiche n° {n} ¦ Kortelė Nr. {n} ¦ Kartīte Nr. {n} ¦ Kaart nr {n}

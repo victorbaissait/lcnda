@@ -22978,6 +22978,7 @@
  "Exception mise sur {what} :": "Εξαίρεση ορίστηκε σε {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Εξαίρεση για {commune}· το όριο του νομού δεν αλλάζει.",
  "Exception pour {nm}": "Εξαίρεση για {nm}",
+ "Exception pour la fiche ouverte": "Εξαίρεση για την ανοιχτή καρτέλα",
  "Exception pour une personne": "Εξαίρεση για ένα άτομο",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Η εξαίρεση αφαιρέθηκε: η καρτέλα ακολουθεί τη ρύθμιση όλων των καρτελών.",
  "Exception supprimée.": "Η εξαίρεση διαγράφηκε.",

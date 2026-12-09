@@ -34817,6 +34817,7 @@
  "Exception mise sur {what} :": "Excepción puesta en {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Excepción para {commune}; el límite del departamento no cambia.",
  "Exception pour {nm}": "Excepción para {nm}",
+ "Exception pour la fiche ouverte": "Excepción para la ficha abierta",
  "Exception pour une personne": "Excepción para una persona",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Excepción quitada: la ficha sigue el ajuste de todas las fichas.",
  "Exception supprimée.": "Excepción eliminada.",

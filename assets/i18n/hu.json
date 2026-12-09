@@ -22978,6 +22978,7 @@
  "Exception mise sur {what} :": "Kivétel beállítva ehhez: {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Kivétel: {commune}; a megye határa nem változik.",
  "Exception pour {nm}": "Kivétel: {nm}",
+ "Exception pour la fiche ouverte": "Kivétel: a megnyitott adatlap",
  "Exception pour une personne": "Kivétel egy személyre",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Kivétel eltávolítva: az adatlap a közös beállítást követi.",
  "Exception supprimée.": "Kivétel törölve.",

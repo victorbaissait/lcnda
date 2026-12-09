@@ -38,6 +38,7 @@ Ouvrir les {n} sites cochés ¦ Open the {n} ticked sites ¦ Abrir los {n} sitio
 Ouvrir le site coché ¦ Open the ticked site ¦ Abrir el sitio marcado ¦ Die angekreuzte Seite öffnen ¦ Apri il sito selezionato ¦ Abrir o site assinalado ¦ Otwórz zaznaczoną stronę ¦ De aangevinkte site openen
 Ouvrir les sites cochés ¦ Open the ticked sites ¦ Abrir los sitios marcados ¦ Angekreuzte Seiten öffnen ¦ Apri i siti selezionati ¦ Abrir os sites assinalados ¦ Otwórz zaznaczone strony ¦ Aangevinkte sites openen
 Exception pour {nm} ¦ Exception for {nm} ¦ Excepción para {nm} ¦ Ausnahme für {nm} ¦ Eccezione per {nm} ¦ Exceção para {nm} ¦ Wyjątek dla: {nm} ¦ Uitzondering voor {nm}
+Exception pour la fiche ouverte ¦ Exception for the open record ¦ Excepción para la ficha abierta ¦ Ausnahme für den geöffneten Eintrag ¦ Eccezione per la scheda aperta ¦ Exceção para a ficha aberta ¦ Wyjątek dla otwartej karty ¦ Uitzondering voor het geopende profiel
 Personne #{n} ¦ Person #{n} ¦ Persona n.º {n} ¦ Person Nr. {n} ¦ Persona n. {n} ¦ Pessoa n.º {n} ¦ Osoba nr {n} ¦ Persoon #{n}
 Exception mise sur {what} : ¦ Exception set on {what}: ¦ Excepción puesta en {what}: ¦ Ausnahme bei {what}: ¦ Eccezione impostata su {what}: ¦ Exceção definida em {what}: ¦ Wyjątek ustawiony dla: {what} ¦ Uitzondering ingesteld op {what}:
 Fiche n° {n} ¦ Record no. {n} ¦ Ficha n.º {n} ¦ Eintrag Nr. {n} ¦ Scheda n. {n} ¦ Ficha n.º {n} ¦ Karta nr {n} ¦ Profiel nr. {n}

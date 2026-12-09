@@ -22978,6 +22978,7 @@
  "Exception mise sur {what} :": "Përjashtim i vendosur për {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Përjashtim për {commune}; kufiri i departamentit nuk ndryshon.",
  "Exception pour {nm}": "Përjashtim për {nm}",
+ "Exception pour la fiche ouverte": "Përjashtim për kartelën e hapur",
  "Exception pour une personne": "Përjashtim për një person",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Përjashtimi u hoq: kartela ndjek cilësimin e të gjitha kartelave.",
  "Exception supprimée.": "Përjashtimi u fshi.",

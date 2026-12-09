@@ -35103,6 +35103,7 @@
  "Exception mise sur {what} :": "Wyjątek ustawiony dla: {what}",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Wyjątek dla {commune}; granica departamentu się nie zmienia.",
  "Exception pour {nm}": "Wyjątek dla: {nm}",
+ "Exception pour la fiche ouverte": "Wyjątek dla otwartej karty",
  "Exception pour une personne": "Wyjątek dla jednej osoby",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Usunięto wyjątek: karta stosuje ustawienie wszystkich kart.",
  "Exception supprimée.": "Usunięto wyjątek.",

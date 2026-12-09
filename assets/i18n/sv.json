@@ -22978,6 +22978,7 @@
  "Exception mise sur {what} :": "Undantag satt på {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Undantag för {commune}; departementets gräns ändras inte.",
  "Exception pour {nm}": "Undantag för {nm}",
+ "Exception pour la fiche ouverte": "Undantag för den öppna posten",
  "Exception pour une personne": "Undantag för en person",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Undantaget har tagits bort: posten följer inställningen för alla poster.",
  "Exception supprimée.": "Undantaget raderat.",

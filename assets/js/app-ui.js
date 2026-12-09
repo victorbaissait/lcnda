@@ -1232,7 +1232,8 @@
     const autoKey = d => {
         let ctx = '', el = d.parentElement;
         for (; el && el !== document.body; el = el.parentElement) {
-            if (el.id) { ctx = '#' + el.id.replace(/\d+/g, '#'); break; }
+            // getAttribute : dans un <form>, el.id peut être un champ nommé « id » (un élément, pas un texte) → plantage
+            const id = el.getAttribute('id'); if (id) { ctx = '#' + id.replace(/\d+/g, '#'); break; }
             if (el.matches('dialog')) { ctx = 'dialog.' + (el.classList[0] || ''); break; }
         }
         const txt = autoText(d.querySelector(':scope > summary')?.textContent);

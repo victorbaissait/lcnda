@@ -23261,6 +23261,7 @@
  "Exception mise sur {what} :": "Iznimka postavljena na {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Iznimka za {commune}; granica departmana se ne mijenja.",
  "Exception pour {nm}": "Iznimka za {nm}",
+ "Exception pour la fiche ouverte": "Iznimka za otvoreni zapis",
  "Exception pour une personne": "Iznimka za jednu osobu",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Iznimka uklonjena: zapis slijedi postavku svih zapisa.",
  "Exception supprimée.": "Iznimka je izbrisana.",

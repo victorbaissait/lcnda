@@ -22695,6 +22695,7 @@
  "Exception mise sur {what} :": "Ngoại lệ đặt cho {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Ngoại lệ cho {commune}; giới hạn của tỉnh không đổi.",
  "Exception pour {nm}": "Ngoại lệ cho {nm}",
+ "Exception pour la fiche ouverte": "Ngoại lệ cho hồ sơ đang mở",
  "Exception pour une personne": "Ngoại lệ cho một người",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Đã gỡ ngoại lệ: hồ sơ theo cài đặt chung của mọi hồ sơ.",
  "Exception supprimée.": "Đã xoá ngoại lệ.",

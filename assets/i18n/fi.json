@@ -22978,6 +22978,7 @@
  "Exception mise sur {what} :": "Poikkeus asetettu kohteelle {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Poikkeus: {commune}; departementin raja ei muutu.",
  "Exception pour {nm}": "Poikkeus: {nm}",
+ "Exception pour la fiche ouverte": "Poikkeus: avattu kortti",
  "Exception pour une personne": "Poikkeus yhdelle henkilölle",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Poikkeus irrotettu: kortti noudattaa kaikkien korttien asetusta.",
  "Exception supprimée.": "Poikkeus poistettu.",

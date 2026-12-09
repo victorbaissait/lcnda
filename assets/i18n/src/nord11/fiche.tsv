@@ -35,6 +35,7 @@ Ouvrir les {n} sites cochés ¦ Mở {n} trang đã chọn ¦ Buka {n} situs yan
 Ouvrir le site coché ¦ Mở trang đã chọn ¦ Buka situs yang dicentang
 Ouvrir les sites cochés ¦ Mở các trang đã chọn ¦ Buka situs-situs yang dicentang
 Exception pour {nm} ¦ Ngoại lệ cho {nm} ¦ Pengecualian untuk {nm}
+Exception pour la fiche ouverte ¦ Ngoại lệ cho hồ sơ đang mở ¦ Pengecualian untuk profil yang sedang dibuka
 Personne #{n} ¦ Người #{n} ¦ Orang #{n}
 Exception mise sur {what} : ¦ Ngoại lệ đặt cho {what}: ¦ Pengecualian untuk {what}:
 Fiche n° {n} ¦ Hồ sơ số {n} ¦ Profil no. {n}

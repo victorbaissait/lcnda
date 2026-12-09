@@ -35,6 +35,7 @@ Ouvrir les {n} sites cochés ¦ Άνοιγμα των {n} επιλεγμένων
 Ouvrir le site coché ¦ Άνοιγμα της επιλεγμένης τοποθεσίας ¦ Отвори отметнатия сайт
 Ouvrir les sites cochés ¦ Άνοιγμα των επιλεγμένων τοποθεσιών ¦ Отвори отметнатите сайтове
 Exception pour {nm} ¦ Εξαίρεση για {nm} ¦ Изключение за {nm}
+Exception pour la fiche ouverte ¦ Εξαίρεση για την ανοιχτή καρτέλα ¦ Изключение за отворения картон
 Personne #{n} ¦ Άτομο #{n} ¦ Човек #{n}
 Exception mise sur {what} : ¦ Εξαίρεση ορίστηκε σε {what}: ¦ Изключение, зададено за {what}:
 Fiche n° {n} ¦ Καρτέλα αρ. {n} ¦ Картон № {n}

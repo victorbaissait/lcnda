@@ -23261,6 +23261,7 @@
  "Exception mise sur {what} :": "Izņēmums iestatīts {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Izņēmums: {commune}; departamenta robeža nemainās.",
  "Exception pour {nm}": "Izņēmums: {nm}",
+ "Exception pour la fiche ouverte": "Izņēmums: atvērtā kartīte",
  "Exception pour une personne": "Izņēmums vienai personai",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Izņēmums noņemts: kartīte ievēro visu kartīšu iestatījumu.",
  "Exception supprimée.": "Izņēmums dzēsts.",

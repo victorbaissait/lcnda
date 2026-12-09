@@ -34531,6 +34531,7 @@
  "Exception mise sur {what} :": "Exception set on {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Exception for {commune}; the département’s limit stays the same.",
  "Exception pour {nm}": "Exception for {nm}",
+ "Exception pour la fiche ouverte": "Exception for the open record",
  "Exception pour une personne": "Exception for one person",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Exception removed: the record follows the setting for all records.",
  "Exception supprimée.": "Exception deleted.",

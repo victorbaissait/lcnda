@@ -22978,6 +22978,7 @@
  "Exception mise sur {what} :": "Unntak satt på {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Unntak for {commune}; departementets grense endres ikke.",
  "Exception pour {nm}": "Unntak for {nm}",
+ "Exception pour la fiche ouverte": "Unntak for den åpne oppføringen",
  "Exception pour une personne": "Unntak for én person",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Unntak fjernet: oppføringen følger innstillingen for alle oppføringer.",
  "Exception supprimée.": "Unntaket er slettet.",

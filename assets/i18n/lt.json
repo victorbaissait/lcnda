@@ -23544,6 +23544,7 @@
  "Exception mise sur {what} :": "Išimtis nustatyta {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Išimtis: {commune}; departamento riba nesikeičia.",
  "Exception pour {nm}": "Išimtis: {nm}",
+ "Exception pour la fiche ouverte": "Išimtis: atverta kortelė",
  "Exception pour une personne": "Išimtis vienam asmeniui",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Išimtis pašalinta: kortelė laikosi visų kortelių nustatymo.",
  "Exception supprimée.": "Išimtis ištrinta.",

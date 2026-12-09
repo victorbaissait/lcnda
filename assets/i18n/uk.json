@@ -23544,6 +23544,7 @@
  "Exception mise sur {what} :": "Виняток поставлено на {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Виняток для {commune}; межа департаменту не змінюється.",
  "Exception pour {nm}": "Виняток для {nm}",
+ "Exception pour la fiche ouverte": "Виняток для відкритої картки",
  "Exception pour une personne": "Виняток для однієї людини",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Виняток прибрано: картка дотримується налаштування для всіх карток.",
  "Exception supprimée.": "Виняток видалено.",

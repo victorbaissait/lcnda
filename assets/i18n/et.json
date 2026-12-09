@@ -22978,6 +22978,7 @@
  "Exception mise sur {what} :": "Erand määratud {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Erand: {commune}; departemangu piir ei muutu.",
  "Exception pour {nm}": "Erand: {nm}",
+ "Exception pour la fiche ouverte": "Erand: avatud kaart",
  "Exception pour une personne": "Erand ühele isikule",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Erand eemaldatud: kaart järgib kõigi kaartide seadet.",
  "Exception supprimée.": "Erand kustutatud.",

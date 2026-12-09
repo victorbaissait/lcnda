@@ -34531,6 +34531,7 @@
  "Exception mise sur {what} :": "Uitzondering ingesteld op {what}:",
  "Exception pour {commune}, la limite du département ne bouge pas.": "Uitzondering voor {commune}; de grens van het departement blijft.",
  "Exception pour {nm}": "Uitzondering voor {nm}",
+ "Exception pour la fiche ouverte": "Uitzondering voor het geopende profiel",
  "Exception pour une personne": "Uitzondering voor één persoon",
  "Exception retirée : la fiche suit le réglage de toutes les fiches.": "Uitzondering weggehaald: het profiel volgt de instelling van alle profielen.",
  "Exception supprimée.": "Uitzondering verwijderd.",
