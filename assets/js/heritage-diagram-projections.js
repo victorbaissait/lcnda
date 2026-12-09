@@ -22,7 +22,7 @@
     const GC = () => ext.diagramCartes;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const kiosk = () => typeof document !== 'undefined' && !!document.body?.classList.contains('is-kiosk');
-    const NO_PROJ = new Set(['tilegrid']); // la carte en grille : des carrés abstraits, sans fond ni projection
+    const NO_PROJ = new Set(['tilegrid', 'azimuthal', 'globe']); // la carte en grille : des carrés abstraits, sans fond ni projection ; le monde vu de mon village et le globe : leur projection est la leur (heritage-diagram-plus40b.js)
     const isGeo = s => R()?.KINDS?.[s?.kind]?.group === 'Cartes' && !NO_PROJ.has(s?.kind) && !!GC()?.PROJS;
     const KEYS = ['proj', 'projCentre', 'projLon', 'projLat', 'projPlace', 'projRot'];
     const fmt = v => (Math.round(v * 100) / 100).toLocaleString('fr-FR');
