@@ -241,6 +241,10 @@ function diagram_lot17_data(PDO $pdo, array $q): array
         require_once __DIR__ . '/diagram_nouveaux5.php';
         return diagram_nouveaux5_data($pdo, $what, $q);
     }
+    if ($what === 'ppmeteo') { // 🌱 diagrammes « pousses » : la station 🌦 la plus proche d'un lieu (lib/diagram_pousses.php)
+        require_once __DIR__ . '/diagram_pousses.php';
+        return diagram_pousses_data($pdo, $what, $q);
+    }
     if (!in_array($what, DL17_WHAT, true)) { throw new LcndaBadInput('Donnée inconnue.'); }
     foreach (['root', 'gens'] as $k) { if (($q[$k] ?? '') !== '' && !preg_match('/^\d{1,9}$/', $q[$k])) { throw new LcndaBadInput('Valeur incorrecte : ' . $k . '.'); } }
     $mask = ($q['share'] ?? '') === '1' || dl17_kiosk();
