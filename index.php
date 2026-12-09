@@ -1263,7 +1263,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=147"></script>
+<script src="assets/js/app-i18n.js?v=148"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1307,7 +1307,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-menus.js?v=1" defer></script><!-- ⚙ menus d’actions à la carte : « ⚙ Réorganiser ce menu… » au bout de tout ⋯ et clic droit -->
 <script src="assets/js/heritage-cadres.js?v=13" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=3" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
-<script src="assets/js/heritage-cadres-pages.js?v=19" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
+<script src="assets/js/heritage-cadres-pages.js?v=20" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
 <script src="assets/js/app-tableur-engine.js?v=11" defer></script>
 <script src="assets/js/app-aide-lecture.js?v=5" defer></script>
 <!-- aide-langues : une langue = un fichier (assets/js/aide-langues/README-format.md) -->
@@ -1504,7 +1504,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-widgets.js?v=5" defer></script>
 <script src="assets/js/heritage-tresors-listes.js?v=7" defer></script>
 <script src="assets/js/heritage-tresors-epoque.js?v=3" defer></script>
-<script src="assets/js/heritage-tresors-jeux2.js?v=4" defer></script>
+<script src="assets/js/heritage-tresors-jeux2.js?v=5" defer></script>
 <script src="assets/js/heritage-tresors-lot21.js?v=2" defer></script><!-- ✨ Trésors lot 21 : créer, jouer (aides communes ext.L21) -->
 <script src="assets/js/heritage-tresors-lot21b.js?v=1" defer></script><!-- ✨ Trésors lot 21 : découvrir, garder (toise, dessins, boîte à secrets…) -->
 <script src="assets/js/heritage-tresors-lot21c.js?v=1" defer></script><!-- ✨ Trésors lot 21 bis : arbres plantés, avant/après, 3D, podcast… -->
@@ -1681,7 +1681,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-successoral-audit.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-onglets.js?v=1" defer></script><!-- 🗂 Successions : Organiser les onglets, onglets à moi -->
 <script src="assets/js/heritage-complements-core.js?v=3" defer></script>
-<script src="assets/js/heritage-complements.js?v=3" defer></script>
+<script src="assets/js/heritage-complements.js?v=4" defer></script>
 <script src="assets/js/heritage-complements-2.js?v=5" defer></script>
 <script src="assets/js/heritage-blocs-school.js?v=4" defer></script>
 <script src="assets/js/heritage-creations.js?v=5" defer></script>
@@ -1895,7 +1895,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-gedcom-rapport.js?v=3" defer></script>
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
 <script src="assets/js/app-apparence.js?v=38" defer></script>
-<script src="assets/js/app-designs.js?v=30" defer></script>
+<script src="assets/js/app-designs.js?v=31" defer></script>
 <script src="assets/js/app-sections.js?v=23" defer></script>
 
 <script src="assets/js/app-premier.js?v=8" defer></script>

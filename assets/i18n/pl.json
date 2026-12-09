@@ -34554,7 +34554,12 @@
  "établissement thermal": "zakład termalny",
  "Établissements": "Placówki",
  "Établissements pénitentiaires : prisons": "Zakłady karne: więzienia",
- "étage": "piętro",
+ "étage": {
+  "one": "piętro",
+  "few": "piętra",
+  "many": "pięter",
+  "other": "piętra"
+ },
  "Étage": "Piętro",
  "Étage « {name} » supprimé": "Piętro „{name}” usunięte",
  "étage −{f} · encore {h} h": "piętro −{f} · jeszcze {h} h",
@@ -54261,7 +54266,9 @@
  "maison|Genre": "Rodzaj",
  "maison|Mur": "Ściana",
  "maison|Ouverture": "Otwór",
+ "maison|pièce": "pokój",
  "maison|Pièce": "Pomieszczenie",
+ "maison|pièces": "pokoje",
  "maison|Poser": "Umieść",
  "maison|Vide": "Pustka",
  "Maisonnée et recensements": "Gospodarstwo i spisy",
@@ -64086,7 +64093,12 @@
  "Pictogramme mis à jour.": "Ikona zaktualizowana.",
  "Pictogrammes (symboles répétés)": "Piktogramy (powtarzane symbole)",
  "Pictogrammes des tableaux": "Piktogramy tablic",
- "pièce": "pokój",
+ "pièce": {
+  "one": "wyrób",
+  "few": "wyroby",
+  "many": "wyrobów",
+  "other": "wyroby"
+ },
  "Pièce": "Pomieszczenie",
  "PIÈCE": "DOKUMENT",
  "Pièce : {s}": "Dokument: {s}",

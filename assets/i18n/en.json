@@ -34002,7 +34002,10 @@
  "établissement thermal": "thermal baths",
  "Établissements": "Institutions",
  "Établissements pénitentiaires : prisons": "Penal institutions: prisons",
- "étage": "floor",
+ "étage": {
+  "one": "floor",
+  "other": "floors"
+ },
  "Étage": "Floor",
  "Étage « {name} » supprimé": "Floor “{name}” deleted",
  "étage −{f} · encore {h} h": "floor −{f} · {h} h left",
@@ -53353,7 +53356,9 @@
  "maison|Genre": "Type",
  "maison|Mur": "Wall",
  "maison|Ouverture": "Opening",
+ "maison|pièce": "room",
  "maison|Pièce": "Room",
+ "maison|pièces": "rooms",
  "maison|Poser": "Place",
  "maison|Vide": "Open space",
  "Maisonnée et recensements": "Household and censuses",
@@ -62900,7 +62905,10 @@
  "Pictogramme mis à jour.": "Icon updated.",
  "Pictogrammes (symboles répétés)": "Pictograms (repeated symbols)",
  "Pictogrammes des tableaux": "Board pictograms",
- "pièce": "room",
+ "pièce": {
+  "one": "piece",
+  "other": "pieces"
+ },
  "Pièce": "Room",
  "PIÈCE": "DOCUMENT",
  "Pièce : {s}": "Document: {s}",

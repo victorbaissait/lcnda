@@ -34278,7 +34278,11 @@
  "établissement thermal": "establecimiento termal",
  "Établissements": "Centros",
  "Établissements pénitentiaires : prisons": "Establecimientos penitenciarios: cárceles",
- "étage": "planta",
+ "étage": {
+  "one": "planta",
+  "other": "plantas",
+  "many": "plantas"
+ },
  "Étage": "Piso",
  "Étage « {name} » supprimé": "Planta «{name}» eliminada",
  "étage −{f} · encore {h} h": "planta −{f} · faltan {h} h",
@@ -53807,7 +53811,9 @@
  "maison|Genre": "Tipo",
  "maison|Mur": "Muro",
  "maison|Ouverture": "Abertura",
+ "maison|pièce": "habitación",
  "maison|Pièce": "Habitación",
+ "maison|pièces": "habitaciones",
  "maison|Poser": "Colocar",
  "maison|Vide": "Vacío",
  "Maisonnée et recensements": "Hogar y censos",
@@ -63493,7 +63499,11 @@
  "Pictogramme mis à jour.": "Pictograma actualizado.",
  "Pictogrammes (symboles répétés)": "Pictogramas (símbolos repetidos)",
  "Pictogrammes des tableaux": "Pictogramas de los tableros",
- "pièce": "habitación",
+ "pièce": {
+  "one": "pieza",
+  "other": "piezas",
+  "many": "piezas"
+ },
  "Pièce": "Habitación",
  "PIÈCE": "DOCUMENTO",
  "Pièce : {s}": "Documento: {s}",

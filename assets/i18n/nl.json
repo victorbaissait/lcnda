@@ -34002,7 +34002,10 @@
  "établissement thermal": "kuurbad",
  "Établissements": "Instellingen",
  "Établissements pénitentiaires : prisons": "Strafinrichtingen: gevangenissen",
- "étage": "verdieping",
+ "étage": {
+  "one": "verdieping",
+  "other": "verdiepingen"
+ },
  "Étage": "Verdieping",
  "Étage « {name} » supprimé": "Verdieping ‘{name}’ verwijderd",
  "étage −{f} · encore {h} h": "verdieping −{f} · nog {h} u",
@@ -53353,7 +53356,9 @@
  "maison|Genre": "Soort",
  "maison|Mur": "Muur",
  "maison|Ouverture": "Opening",
+ "maison|pièce": "kamer",
  "maison|Pièce": "Kamer",
+ "maison|pièces": "kamers",
  "maison|Poser": "Plaatsen",
  "maison|Vide": "Vide",
  "Maisonnée et recensements": "Huishouden en volkstellingen",
@@ -62900,7 +62905,10 @@
  "Pictogramme mis à jour.": "Pictogram bijgewerkt.",
  "Pictogrammes (symboles répétés)": "Pictogrammen (herhaalde symbolen)",
  "Pictogrammes des tableaux": "Pictogrammen van de borden",
- "pièce": "kamer",
+ "pièce": {
+  "one": "stuk",
+  "other": "stukken"
+ },
  "Pièce": "Kamer",
  "PIÈCE": "STUK",
  "Pièce : {s}": "Stuk: {s}",

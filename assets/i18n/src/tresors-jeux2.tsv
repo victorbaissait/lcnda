@@ -113,9 +113,9 @@ Parcelle {ref} ¦ Plot {ref} ¦ Parcela {ref} ¦ Flurstück {ref} ¦ Particella 
 🏛️ Monuments de {place} (Mérimée) ¦ 🏛️ Monuments of {place} (Mérimée) ¦ 🏛️ Monumentos de {place} (Mérimée) ¦ 🏛️ Denkmäler von {place} (Mérimée) ¦ 🏛️ Monumenti di {place} (Mérimée) ¦ 🏛️ Monumentos de {place} (Mérimée) ¦ 🏛️ Zabytki: {place} (Mérimée) ¦ 🏛️ Monumenten van {place} (Mérimée)
 habitant noté dans la maison ¦ inhabitant recorded in the house ¦ habitante anotado en la casa ¦ im Haus eingetragener Bewohner ¦ abitante annotato nella casa ¦ habitante registado na casa ¦ mieszkaniec zapisany w domu ¦ bewoner genoteerd in het huis
 habitants notés dans la maison ¦ inhabitants recorded in the house ¦ habitantes anotados en la casa ¦ im Haus eingetragene Bewohner ¦ abitanti annotati nella casa ¦ habitantes registados na casa ¦ mieszkańcy zapisani w domu ¦ bewoners genoteerd in het huis
-étage ¦ floor ¦ planta ¦ Stockwerk ¦ piano ¦ piso ¦ piętro ¦ verdieping
 étages ¦ floors ¦ plantas ¦ Stockwerke ¦ piani ¦ pisos ¦ piętra ¦ verdiepingen
-pièce ¦ room ¦ habitación ¦ Raum ¦ stanza ¦ divisão ¦ pokój ¦ kamer
+maison|pièce ¦ room ¦ habitación ¦ Raum ¦ stanza ¦ divisão ¦ pokój ¦ kamer
+maison|pièces ¦ rooms ¦ habitaciones ¦ Räume ¦ stanze ¦ divisões ¦ pokoje ¦ kamers
 époque ¦ period ¦ época ¦ Epoche ¦ epoca ¦ época ¦ epoka ¦ periode
 époques ¦ periods ¦ épocas ¦ Epochen ¦ epoche ¦ épocas ¦ epoki ¦ periodes
 Les époques du plan : {list} ¦ The plan’s periods: {list} ¦ Las épocas del plano: {list} ¦ Die Epochen des Grundrisses: {list} ¦ Le epoche della pianta: {list} ¦ As épocas da planta: {list} ¦ Epoki planu: {list} ¦ De periodes van de plattegrond: {list}

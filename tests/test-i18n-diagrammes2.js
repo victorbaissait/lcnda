@@ -99,7 +99,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
         await new Promise(r => setTimeout(r, 900));
         return !!document.querySelector('dialog.h-dg-dlg[open]');
     }, kind);
-    const tab = (page, k) => page.evaluate(async k => { const b = document.querySelector(`dialog.h-dg-dlg[open] [data-dg-tab="${k}"]`); if (!b) return false; b.click(); await new Promise(r => setTimeout(r, 700)); return true; }, k);
+    const tab = (page, k) => page.evaluate(async k => { const b = document.querySelector(`dialog.h-dg-dlg[open] [data-dg-tab="${k}"]`); if (!b) return false; b.click(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))); return true; }, k); // le changement d'onglet est synchrone (paint) : 2 images + la traduction du DOM suffisent (700 ms × 4 onglets × 23 types × 3 langues = la lenteur du test)
     // les textes de la fenêtre (hors données, champs de saisie et tableau) et ceux du dessin (titres, phrases, légendes)
     const texts = page => page.evaluate(() => {
         const out = new Set(), el = document.querySelector('dialog.h-dg-dlg[open]'); if (!el) return [];

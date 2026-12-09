@@ -563,8 +563,8 @@
         }
         if (d.v === 'acte') {
             add('<div class="lc-acte-orn lc-dz" aria-hidden="true">— ❦ —</div>', 'afterbegin');
-            const grp = p.surname_group ? ` · Groupe ${esc(p.surname_group)}` : '';
-            nm?.querySelector('h2, h1')?.insertAdjacentHTML('beforebegin', `<div class="lc-acte-k lc-dz">Extrait de la fiche n° ${esc(p.id)}${grp}</div>`);
+            const grp = p.surname_group ? ` · Groupe ${esc(p.surname_group)}` : ''; const pn = [p.first_name, p.last_name].filter(Boolean).join(' ');
+            nm?.querySelector('h2, h1')?.insertAdjacentHTML('beforebegin', `<div class="lc-acte-k lc-dz">Extrait de la fiche${pn ? ` de ${esc(pn)}` : ''}${grp}</div>`);
             add(`<p class="lc-acte-txt lc-dz">${acteText(detail, d.under)}</p>`);
             const sosa = hero.querySelector('.ui-badge.is-sosa');
             if (sosa) { const n = (sosa.textContent.match(/[\d&\s]+$/) || [''])[0].trim(); sosa.classList.add('lc-dz-hide'); sosa.insertAdjacentHTML('beforebegin', `<span class="lc-acte-stamp lc-dz" title="${esc(sosa.title || 'Numéro Sosa')}"><span>SOSA<b>${esc(n)}</b></span></span>`); }

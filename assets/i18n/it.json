@@ -34278,7 +34278,11 @@
  "établissement thermal": "stabilimento termale",
  "Établissements": "Istituti",
  "Établissements pénitentiaires : prisons": "Istituti penitenziari: carceri",
- "étage": "piano",
+ "étage": {
+  "one": "piano",
+  "other": "piani",
+  "many": "piani"
+ },
  "Étage": "Piano",
  "Étage « {name} » supprimé": "Piano «{name}» eliminato",
  "étage −{f} · encore {h} h": "piano −{f} · ancora {h} h",
@@ -53807,7 +53811,9 @@
  "maison|Genre": "Tipo",
  "maison|Mur": "Muro",
  "maison|Ouverture": "Apertura",
+ "maison|pièce": "stanza",
  "maison|Pièce": "Stanza",
+ "maison|pièces": "stanze",
  "maison|Poser": "Posa",
  "maison|Vide": "Vuoto",
  "Maisonnée et recensements": "Nucleo familiare e censimenti",
@@ -63493,7 +63499,11 @@
  "Pictogramme mis à jour.": "Pittogramma aggiornato.",
  "Pictogrammes (symboles répétés)": "Pittogrammi (simboli ripetuti)",
  "Pictogrammes des tableaux": "Pittogrammi delle lavagne",
- "pièce": "stanza",
+ "pièce": {
+  "one": "pezzo",
+  "other": "pezzi",
+  "many": "pezzi"
+ },
  "Pièce": "Stanza",
  "PIÈCE": "DOCUMENTO",
  "Pièce : {s}": "Documento: {s}",

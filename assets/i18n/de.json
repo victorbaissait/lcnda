@@ -34002,7 +34002,10 @@
  "établissement thermal": "Thermalbad",
  "Établissements": "Einrichtungen",
  "Établissements pénitentiaires : prisons": "Strafanstalten: Gefängnisse",
- "étage": "Stockwerk",
+ "étage": {
+  "one": "Stockwerk",
+  "other": "Stockwerke"
+ },
  "Étage": "Stockwerk",
  "Étage « {name} » supprimé": "Stockwerk „{name}“ gelöscht",
  "étage −{f} · encore {h} h": "Stockwerk −{f} · noch {h} h",
@@ -53353,7 +53356,9 @@
  "maison|Genre": "Art",
  "maison|Mur": "Wand",
  "maison|Ouverture": "Öffnung",
+ "maison|pièce": "Raum",
  "maison|Pièce": "Raum",
+ "maison|pièces": "Räume",
  "maison|Poser": "Setzen",
  "maison|Vide": "Luftraum",
  "Maisonnée et recensements": "Haushalt und Volkszählungen",
@@ -62900,7 +62905,10 @@
  "Pictogramme mis à jour.": "Symbol aktualisiert.",
  "Pictogrammes (symboles répétés)": "Piktogramme (wiederholte Symbole)",
  "Pictogrammes des tableaux": "Piktogramme der Tafeln",
- "pièce": "Raum",
+ "pièce": {
+  "one": "Stück",
+  "other": "Stücke"
+ },
  "Pièce": "Raum",
  "PIÈCE": "UNTERLAGE",
  "Pièce : {s}": "Nachweis: {s}",

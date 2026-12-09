@@ -198,6 +198,7 @@ try {
             'reseau_settings' => (static function () { require_once __DIR__ . '/lib/relations_reseau.php'; return ['settings' => ['fiche' => true, 'listes' => true, 'diagramme' => true, 'genogramme' => true], 'types' => rs_type_list()]; })(),
             'cx_count' => ['count' => 0, 'total' => 0, 'baskets' => 0],
             'ulist_index' => ['lists' => []], // 📑 Mes listes (lib/listes_perso.php) : aucune encore
+            'tresors_mes' => isset($_GET['versions']) ? ['versions' => []] : (isset($_GET['bloc']) ? null : ['items' => []]), // 🪄 Mes trésors : aucun encore
             default => null,
         };
         if ($emptyRead !== null) json_response($emptyRead + ['ready' => false]);

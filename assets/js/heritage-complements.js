@@ -294,7 +294,7 @@
     /* ═════ B ⚠️ Homonyme avant de contacter ═════ */
     const yearsOf = x => (x?.year ? String(x.year) : '');
     const born = x => { const f = x.gender === 'female'; return x.place && x.year ? i18n(f ? 'née à {place} en {y}' : 'né à {place} en {y}', {place: x.place, y: x.year}) : x.year ? i18n(f ? 'née en {y}' : 'né en {y}', {y: x.year}) : x.place ? i18n(f ? 'née à {place}, date inconnue' : 'né à {place}, date inconnue', {place: x.place}) : i18n('date inconnue'); };
-    const otherLine = o => (o.private ? i18n('fiche n° {n} (confidentielle)', {n: o.id}) : [o.name, born(o), i18n('fiche n° {n}', {n: o.id})].filter(Boolean).join(', '));
+    const otherLine = o => (o.private ? i18n('Fiche confidentielle') : [o.name, born(o)].filter(Boolean).join(', '));
     const closeness = (me, o) => [o.unknown_date ? i18n('naissance : date inconnue') : o.dy === 0 ? i18n('même année de naissance') : i18n('naissance à {n} an(s) près', {n: o.dy}), o.same_commune ? i18n('même commune') : o.same_dept ? i18n('même département') : ''].filter(Boolean).join(', ');
     function compareHtml(it, o) {
         const me = it.person;
@@ -303,7 +303,7 @@
             [i18n('Parents'), me.parents || i18n('inconnus'), o.private ? '—' : o.parents || i18n('inconnus'), mark(me.parents, o.parents)], [i18n('Adresse'), me.city || '—', o.private ? '—' : o.city || '—', mark(me.city, o.city)],
             [i18n('Ailleurs'), '', o.cases.length ? o.cases.map(c => c.number).join(', ') : o.added ? i18n('arbre seulement · ajouté le {d}', {d: fmtDate(o.added)}) : i18n('arbre seulement'), '']];
         return `<div class="compl-hom-cmp"><table class="data-table"><thead><tr><th>${esc(i18n('Critère'))}</th><th>${esc(i18n('Celui du dossier'))}</th><th>${esc(i18n('L’autre fiche'))}</th><th></th></tr></thead><tbody data-i18n-off>${rows.map(r => `<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="compl-hom-mk">${esc(r[3])}</td></tr>`).join('')}</tbody></table>
-            <p class="compl-hom-acts"><button type="button" class="button small secondary" data-h-person="${o.id}">${esc(i18n('↗ Ouvrir la fiche n° {n}', {n: o.id}))}</button><button type="button" class="button small secondary" data-compl-hom-merge>${esc(i18n('👥 Peut-être les mêmes : ouvrir la fusion'))}</button></p></div>`;
+            <p class="compl-hom-acts"><button type="button" class="button small secondary" data-h-person="${o.id}">${esc(o.private || !o.name ? i18n('↗ Ouvrir cette fiche') : `↗ ${i18n('Ouvrir la fiche de {name}', {name: o.name})}`)}</button><button type="button" class="button small secondary" data-compl-hom-merge>${esc(i18n('👥 Peut-être les mêmes : ouvrir la fusion'))}</button></p></div>`;
     }
     function bannerHtml(it, i, small) {
         const o = it.others[0], me = it.person, more = it.others.length - 1;

@@ -330,7 +330,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await page.evaluate(() => document.querySelector('.td-editor').close());
             assert.deepEqual(await page.evaluate(() => window.LCNDA_DESIGNS.DEFS.a5.variants.map(v => v.k)), ['avant', 'genre', 'photo', 'mini', 'parchemin', 'medaillon', 'ecusson', 'postale', 'timbre', 'polaroid', 'musee', 'pastel', 'trait', 'nuit'], 'les anciens choix restent lisibles');
             const had = await page.evaluate(() => localStorage.getItem('genealogie-tree-design'));
-            const checks = {parchemin: d => d.font === 'palatino' && d.border.style === 'double', pastel: d => d.box.fill === 'gen', medaillon: d => d.box.shape === 'oval', nuit: d => d.start === 'lcnda',
+            const checks = {parchemin: d => ['name', 'dates', 'title', 'band'].every(k => d.font?.[k]?.f === 'palatino') && d.border.style === 'double', pastel: d => d.box.fill === 'gen', medaillon: d => d.box.shape === 'oval', nuit: d => d.start === 'lcnda',
                 genre: d => d.box.fill === 'sex' && d.box.male !== '#ffffff', photo: d => d.fields[0].k === 'photo' && d.fields[0].on, mini: d => d.fields.filter(f => f.on).map(f => f.k).join() === 'first,last'};
             for (const [v, ok] of Object.entries(checks)) {
                 await setDesigns(page, {ver: 2, a5: {v}});
