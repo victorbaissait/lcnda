@@ -249,6 +249,10 @@ function diagram_lot17_data(PDO $pdo, array $q): array
         require_once __DIR__ . '/diagram_plus40b.php';
         return diagram_plus40b_texts($pdo, $q);
     }
+    if (str_starts_with($what, 'p25')) { // ➕ « plus 25 » : délais, parrains, mères, noms dits, signatures, propriétaires, fiches, sources, cités, photos, lettres, ADN (lib/diagram_plus25.php)
+        require_once __DIR__ . '/diagram_plus25.php';
+        return diagram_plus25_data($pdo, $what, $q);
+    }
     if (!in_array($what, DL17_WHAT, true)) { throw new LcndaBadInput('Donnée inconnue.'); }
     foreach (['root', 'gens'] as $k) { if (($q[$k] ?? '') !== '' && !preg_match('/^\d{1,9}$/', $q[$k])) { throw new LcndaBadInput('Valeur incorrecte : ' . $k . '.'); } }
     $mask = ($q['share'] ?? '') === '1' || dl17_kiosk();
