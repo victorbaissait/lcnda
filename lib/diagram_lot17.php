@@ -15,6 +15,7 @@ declare(strict_types=1);
  *  - heights        : 📏 tailles des conscrits — « taille 1,65 m », « 1 m 65 », « 165 cm » lus dans les événements (titre, description) ;
  *  - heritages      : 💰 Lorenz — la valeur des biens de chaque dossier de succession (la monnaie la plus fréquente).
  *  - dates, households, deeds, dowries, careers, blended, weather : 📊 lot 17 ter (lib/diagram_lot17ter.php).
+ *  - n5events, n5census, n5ages, n5filiation : 📊 douze diagrammes de plus (lib/diagram_nouveaux5.php).
  * Confidentialité : une fiche confidentielle n'est jamais prise ; en mode consultation 🔒 ou avec share=1, un vivant devient
  * « Personne vivante » (et son portrait n'est jamais donné, ni dans un cas ni dans l'autre).
  */
@@ -235,6 +236,10 @@ function diagram_lot17_data(PDO $pdo, array $q): array
         if (($q['which'] ?? '') !== '' && !in_array($q['which'], ['marr', 'bapt', 'birt'], true)) { throw new LcndaBadInput('Valeur incorrecte : which.'); }
         require_once __DIR__ . '/diagram_lot17ter.php';
         return diagram_lot17ter_data($pdo, $what, $q, ($q['share'] ?? '') === '1' || dl17_kiosk());
+    }
+    if (in_array($what, ['n5events', 'n5census', 'n5ages', 'n5filiation'], true)) { // 📊 douze diagrammes de plus (lib/diagram_nouveaux5.php)
+        require_once __DIR__ . '/diagram_nouveaux5.php';
+        return diagram_nouveaux5_data($pdo, $what, $q);
     }
     if (!in_array($what, DL17_WHAT, true)) { throw new LcndaBadInput('Donnée inconnue.'); }
     foreach (['root', 'gens'] as $k) { if (($q[$k] ?? '') !== '' && !preg_match('/^\d{1,9}$/', $q[$k])) { throw new LcndaBadInput('Valeur incorrecte : ' . $k . '.'); } }
