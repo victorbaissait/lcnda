@@ -10,6 +10,7 @@
  *  (en mode consultation ou sur un appareil invité du wifi : seulement regarder). Tout est gardé dans spec.o (hb…) comme les
  *  autres réglages du diagramme. Activé sur « Carte à symboles proportionnels » (bubblemap) et « Carte en points » (dotmap),
  *  et sur « Loin de… » (heritage-diagram-loin-de.js). Rien en ligne. Essai : tests/test-carte-loin-de.js.
+ *  Le crédit du fond (« Fond : IGN… ») reste hors de la loupe.
  *  API : LCNDA_EXT.mapHabillage = {options, decorate, enable, bind, register, kiosk, wrapText, fmt}
  */
 (() => {
@@ -117,7 +118,9 @@
         }
         // l'ensemble : la carte (avec son id pour la loupe), puis ce qui est posé dessus
         const resBelow = res.h - mh;
-        let body = `<g id="${id}">${res.svg}</g>${over}`;
+        // le crédit du fond (« Fond : IGN… », en bas à droite de la carte) : hors du groupe que la loupe grossit
+        let credit = ''; const mapSvg = String(res.svg).replace(new RegExp(`<text x="${r1(w - 4)}" y="${r1(mh - 4)}"[^>]*>[^<]*</text>`, 'g'), m => { credit += m; return ''; });
+        let body = `<g id="${id}">${mapSvg}</g>${credit}${over}`;
         let y = Math.max(mh + bh, res.h) + (bh ? fs * .4 : 0);
         if (PHR && a.phrase) { const s = clamp(fs * 1.05, 11, 16); wrapText(a.phrase, w - 4, s).forEach((l, i) => { below += `<g class="hb-phrase">${T(0, y + s * .9 + i * s * 1.3, l, {size: s, weight: 600, fill: POST ? ink : 'currentColor'})}</g>`; }); y += wrapText(a.phrase, w - 4, s).length * s * 1.3 + s * .6; }
         if (a.scale) { below += a.scale.svg(0, y + 4, w, dark); y += a.scale.h + 8; }

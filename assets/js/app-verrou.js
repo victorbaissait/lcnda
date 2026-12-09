@@ -236,6 +236,8 @@
         map_dotdensity: 'Carte en semis de points', map_contourmap: 'Carte en courbes de niveau', map_surfacemap: 'Carte en surface lissée', map_minichartmap: 'Petits graphiques sur la carte', map_ternarymap: 'Carte à trois chiffres', map_voronoimap: 'Carte des zones d’influence', map_hotspotmap: 'Carte « plus présent qu’attendu »', // 🗺️ vague 7
         map_precisionmap: 'Carte de la précision des lieux', map_variantsmap: 'Variantes d’un nom sur la carte', map_archivesmap: 'Carte des archives disponibles', map_mediamap: 'Documents et photos sur la carte', map_map3d: 'Carte en 3D', map_flowanim: 'Flux animés', // 🗺️ vague 8
         map_flagmap: 'Carte aux drapeaux', map_gpstrack: 'Parcours GPS', map_loindist: 'Carte « Loin de… » (distance au plus proche)', // 🗺️ vague 9
+        map_seekmap: 'Carte « Où chercher cet ancêtre ? »', map_gravitymap: 'Centre de gravité de la famille', map_basinmap: 'Bassin de vie d’une lignée', map_timecarto: 'Carte déformée par le temps de trajet', map_sidesdiff: 'Côté père contre côté mère', // 🗺️ vague 10
+        map_outliermap: 'Zones qui sortent de l’ordinaire', map_viewshed: 'Ce que l’on voyait depuis la maison', map_dnaorigin: 'Cousins ADN : où vivait l’ancêtre commun', map_spreadanim: 'La famille qui se répand (animation)',
         map_layers: 'Carte en couches', // 🗂 heritage-diagram-couches.js
         succ_move: 'Dossier déplacé vers une autre généalogie', succ_journal_csv: 'Journal du dossier (CSV)', succ_pdf: 'Tableau, arbre ou parts imprimés',
         // ⚖️ outils de plus (lib/successoral_plus2.php)

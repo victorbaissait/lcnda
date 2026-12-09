@@ -425,10 +425,13 @@
     if (typeof document !== 'undefined') {
         const css = `.ld-app .ld-kinds{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.ld-app .ld-kind{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink,#111);border-radius:0;padding:4px 8px;background:var(--white,#fff);box-shadow:2px 2px 0 var(--blue,#2b59c3);max-width:100%;cursor:pointer}
 .ld-app .ld-kind:has(input:checked){background:var(--blue-soft,#e6edfb)}.ld-app [data-ld-picker]{max-height:340px;overflow:auto;border:2px solid var(--ink,#111);padding:6px;margin-bottom:6px}
+.ld-year .ui-num.is-auto>input.ui-num-input.ui-num-input,.cx-year .ui-num.is-auto>input.ui-num-input.ui-num-input{width:6.4ch;min-width:52px}
 .ld-tag{display:inline-block;border:1.5px solid var(--ink,#111);padding:0 6px;background:#ffe9a8;color:#111;font-size:.85em}.ld-inst{overflow-wrap:anywhere}.ld-year output{font-weight:800}
 [data-theme="dark"] .ld-app .ld-kind{background:var(--card-bg,#1c1f24)}`;
         const put = () => { if (document.getElementById('ld-css') || !document.head) return; const st = document.createElement('style'); st.id = 'ld-css'; st.textContent = css; document.head.appendChild(st); };
         if (document.head) put(); else document.addEventListener?.('DOMContentLoaded', put);
     }
-    ext.diagramLoinDe = {core, sample, loadSource, geoLists, famRows, basketRows, ptsOf, KIND: 'loindist'};
+    // les outils du dessin, repris par les cartes complexes (heritage-diagram-cartes-plus10.js) : fond, zone, toile, relief, couleurs
+    const kit = {frame, maskOf, rasterHref, rasterRects, ringsPath, zoneRef, zoneObj, zoneBox, padBox, bboxOf, inFrance, groupsZone, reliefState, reliefFor, reliefKey, RELIEF, stopsOf, hexRgb, nameAt, famContext, fmtKm, fmtMin, listRows, E};
+    ext.diagramLoinDe = {core, kit, sample, loadSource, geoLists, famRows, basketRows, ptsOf, KIND: 'loindist'};
 })();

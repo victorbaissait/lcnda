@@ -340,7 +340,7 @@ const sandbox = async () => {
     });
     await t('chargé par l’app (index.php après la dernière vague, ?v=), données par api.php, export noté', () => {
         const idx = src('index.php'); assert.match(idx, /heritage-diagram-cartes-plus9\.js\?v=\d+/);
-        const last = Math.max(...[...idx.matchAll(/heritage-diagram-cartes-plus(\d*)\.js/g)].filter(m => m[1] !== '9').map(m => m.index)); assert.ok(idx.indexOf('heritage-diagram-cartes-plus9.js') > last, 'après les autres vagues');
+        const last = Math.max(...[...idx.matchAll(/heritage-diagram-cartes-plus(\d*)\.js/g)].filter(m => Number(m[1] || 1) < 9).map(m => m.index)); assert.ok(idx.indexOf('heritage-diagram-cartes-plus9.js') > last, 'après les autres vagues');
         assert.match(src('api.php'), /'cartes_plus9' =>/); assert.match(src('lib/verrou.php'), /'flagmap', 'gpstrack'/); assert.match(src('assets/js/app-verrou.js'), /map_gpstrack:/);
     });
 };
