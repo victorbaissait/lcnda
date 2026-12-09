@@ -5,8 +5,8 @@
  *       v2 (les choix d'avant restent, les nouveaux s'ajoutent ; un design v1 est relu et dessiné exactement comme avant) :
  *         layout.band {on, kind (band|stripes|label|ruler, dessins de la boîte à formes, 'custom', 'mine:<id>'), names (num|word|sosa,
  *                      'preset:<k>', 'custom'), custom[5 textes], num (none|roman|arabic|ordinal|alpha), numPos (before|after), color, mk}
- *         link {shape (les 5 d'avant + ceux de la boîte à formes), dash (solid|dashed|dotted, comme avant), style ('' = dash ; sinon un
- *               trait de la boîte à formes, 'custom', 'mine:<id>'), mk, …}
+ *         link {shape (les 5 d'avant + ceux de la boîte à formes, 'custom' = ✎ ma forme de lien (shapeMk), 'mine:<id>' = Mes formes de liens),
+ *               dash (solid|dashed|dotted, comme avant), style ('' = dash ; sinon un trait de la boîte à formes, 'custom', 'mine:<id>'), mk, shapeMk, …}
  *         box {shape (les 5 d'avant + ceux de la boîte à formes, 'custom', 'mine:<id>'), mk, …}
  *         ns {style (les 7 d'avant, relu aussi par app-graphiques.js), kind ('' = style ; sinon un dessin de la boîte, 'custom', 'mine:<id>'), mk, …}
  *         bg {kind (plain|grad|paper|grid, ceux de la boîte, 'fond:<k>' de LCNDA_FOND, 'perso:<id>', 'custom', 'mine:<id>'), c1, c2, layers, img {media, id, fit, pos, opacity}}
@@ -65,7 +65,8 @@
         ns: ['dashed', 'outline', 'hatch', 'dot', 'color', 'fade', 'text'], bg: ['plain', 'grad', 'paper', 'grid'], band: ['band', 'stripes', 'label', 'ruler'], names: ['num', 'word', 'sosa'],
     };
     const SH_LIST = {linkShape: 'LINK_SHAPES', linkStyle: 'LINK_STYLES', box: 'BOX_SHAPES', ns: 'NS_KINDS', bg: 'BG_KINDS', band: 'BAND_DRAW'};
-    const MINE_CAT = {band: 'band', linkStyle: 'link', box: 'box', ns: 'ns', bg: 'bg'}; // la catégorie de « Mes … »
+    const MINE_CAT = {band: 'band', linkStyle: 'link', linkShape: 'linkShape', box: 'box', ns: 'ns', bg: 'bg'}; // la catégorie de « Mes … »
+    const MK_PATH = {band: 'layout.band.mk', linkStyle: 'link.mk', linkShape: 'link.shapeMk', box: 'box.mk', ns: 'ns.mk'}; // où vont les réglages de « ✎ Créer »
     const MINE_RE = /^mine:([a-z0-9]{4,24})$/;
     /** les nouveaux choix d'une catégorie (sans ceux d'avant) */
     const newOf = cat => {
@@ -146,7 +147,7 @@
     const blank = () => ({
         v: VER, name: '', start: 'blank', theme: '',
         layout: {orient: 'up', gapX: 16, gapY: 46, band: {on: false, kind: 'band', names: 'word', custom: ['', '', '', '', ''], num: 'none', numPos: 'before', color: '', mk: {}}},
-        link: {shape: 'elbow', curve: 50, width: 2, dash: 'solid', style: '', color: '', bySex: false, mk: {}},
+        link: {shape: 'elbow', curve: 50, width: 2, dash: 'solid', style: '', color: '', bySex: false, mk: {}, shapeMk: {}},
         box: {shape: 'rect', mk: {}, radius: 0, radiusExact: false, radiusAll: 8, radiusEach: false, rTL: 8, rTR: 8, rBR: 8, rBL: 8, width: 150, minH: 0, pad: 7, fill: 'one', male: '#ffffff', female: '#ffffff', other: '#ffffff', text: '#111111', shadow: false, lineGap: 2},
         border: {width: 2, style: 'solid', color: ''},
         rules: {sex: false, male: '#1c7ed6', female: '#d6336c', gen: false, genStep: 0.5, genColor: '', branch: false, pat: '#1971c2', mat: '#c2255c', status: false, deadStyle: 'solid', deadColor: '', checkStyle: 'dotted', checkColor: '', root: false, rootWidth: 4, rootColor: ''},
@@ -194,7 +195,7 @@
     };
     // les choix qui s'étendent avec la boîte à formes : [catégorie, '' permis (= le choix d'avant)]
     const KINDS = {'layout.band.kind': ['band'], 'layout.band.names': ['names'], 'link.shape': ['linkShape'], 'link.style': ['linkStyle', true], 'box.shape': ['box'], 'ns.kind': ['ns', true], 'bg.kind': ['bg']};
-    const MK = {'layout.band.mk': 'band', 'link.mk': 'link', 'box.mk': 'box', 'ns.mk': 'ns'}; // les réglages « ✎ Créer le mien »
+    const MK = {'layout.band.mk': 'band', 'link.mk': 'link', 'link.shapeMk': 'linkShape', 'box.mk': 'box', 'ns.mk': 'ns'}; // les réglages « ✎ Créer le mien »
     const FENUMS = {abbr: ['sym', 'word', 'none'], date: ['asis', 'full', 'num', 'my', 'year'], cond: ['filled', 'always', 'gen2', 'root']};
     const RANGES = {
         v: [VER, VER], 'layout.gapX': [0, 80], 'layout.gapY': [8, 160], 'link.curve': [0, 100], 'link.width': [0, 10], 'box.radius': [0, 40], 'box.width': [60, 320], 'box.minH': [0, 200],
@@ -575,13 +576,13 @@
         const color = L.color || 'var(--ink)', layers = linkLayers(d, color);
         const dasharray = layers ? dashOf(layers[0].dash) : L.dash === 'dashed' ? '6 4' : L.dash === 'dotted' ? '2 3' : '';
         const dash = layers ? (!dasharray ? 'solid' : Number(dasharray.split(' ')[0]) <= 2 ? 'dotted' : 'dashed') : L.dash;
-        return {shape: L.shape, curve: L.curve, width: L.width, dash, dasharray, color, bySex: L.bySex, male: d.rules.male, female: d.rules.female, style: L.style || L.dash, layers, mk: mkFor('link', L.style, L.mk),
+        return {shape: L.shape, curve: L.curve, width: L.width, dash, dasharray, color, bySex: L.bySex, male: d.rules.male, female: d.rules.female, style: L.style || L.dash, layers, mk: mkFor('link', L.style, L.mk), shapeMk: mkFor('linkShape', L.shape, L.shapeMk),
             colorFor: parent => { if (!L.bySex || !parent) return color; const s = sexOf(parent); return s === 'm' ? d.rules.male : s === 'f' ? d.rules.female : color; },
             path: (x1, y1, x2, y2, horiz = false) => linkPath(L, x1, y1, x2, y2, horiz)};
     }
     function linkPath(L, x1, y1, x2, y2, horiz) {
         const k = L.curve / 100;
-        if (isNew('linkShape', L.shape) && SH()?.linkGeo) { const g = shTry(() => SH().linkGeo(L.shape, x1, y1, x2, y2, {horiz, horizontal: horiz, curve: L.curve, radius: Number(L.mk?.radius) || 0}), ''); if (typeof g === 'string' && /^[MLHVCSQTAZmlhvcsqtaz0-9.,\s+-]*$/.test(g)) return g; }
+        if (isNew('linkShape', L.shape) && SH()?.linkGeo) { const g = shTry(() => SH().linkGeo(L.shape, x1, y1, x2, y2, {horiz, horizontal: horiz, curve: L.curve, radius: Number(L.mk?.radius) || 0, shapeMk: mkFor('linkShape', L.shape, L.shapeMk)}), ''); if (typeof g === 'string' && /^[MLHVCSQTAZmlhvcsqtaz0-9.,\s+-]*$/.test(g)) return g; }
         if (L.shape === 'none') return '';
         if (L.shape === 'straight') return `M${x1} ${y1} L${x2} ${y2}`;
         if (L.shape === 'curve') return !horiz ? `M${x1} ${y1} C${x1} ${y1 + (y2 - y1) * k} ${x2} ${y2 - (y2 - y1) * k} ${x2} ${y2}` : `M${x1} ${y1} C${x1 + (x2 - x1) * k} ${y1} ${x2 - (x2 - x1) * k} ${y2} ${x2} ${y2}`;
@@ -731,7 +732,7 @@
                 const c = pos[s >> 1], p = pos[s]; let x1, y1, x2, y2;
                 if (!horiz) { x1 = c.x + bw / 2; x2 = p.x + bw / 2; const up = d.layout.orient !== 'down'; y1 = up ? c.y : c.y + bh; y2 = up ? p.y + bh : p.y; }
                 else { y1 = c.y + bh / 2; y2 = p.y + bh / 2; x1 = c.x + bw; x2 = p.x; }
-                if ((L.layers || isNew('linkShape', d.link.shape)) && SH()?.linksSvg) { const col = L.colorFor(DEMO[s]); links += String(shTry(() => SH().linksSvg([[x1, y1, x2, y2]], {shape: d.link.shape, style: d.link.style || d.link.dash, color: HEX.test(col) ? col : '#080808', width: d.link.width, mk: L.mk, curve: d.link.curve, horiz, bh, uid: `tdpv${s}`, inner: true}), '') || ''); }
+                if ((L.layers || isNew('linkShape', d.link.shape)) && SH()?.linksSvg) { const col = L.colorFor(DEMO[s]); links += String(shTry(() => SH().linksSvg([[x1, y1, x2, y2]], {shape: d.link.shape, shapeMk: L.shapeMk, style: d.link.style || d.link.dash, color: HEX.test(col) ? col : '#080808', width: d.link.width, mk: L.mk, curve: d.link.curve, horiz, bh, uid: `tdpv${s}`, inner: true}), '') || ''); }
                 else if (L.layers) { const dd = L.path(x1, y1, x2, y2, horiz), col = L.colorFor(DEMO[s]); links += linkLayerPaths(dd, L, col, d); }
                 else links += `<path d="${L.path(x1, y1, x2, y2, horiz)}" fill="none" stroke="${L.colorFor(DEMO[s])}" stroke-width="${L.width}"${L.dasharray ? ` stroke-dasharray="${L.dasharray}"` : ''}/>`;
             }
@@ -797,13 +798,13 @@
     const TILES = {
         names: {path: 'layout.band.names', old: o2(['num', N('Génération 1, 2, 3…')], ['word', N('Parents, Grands-parents…')], ['sosa', N('Sosa 2–3, 4–7…')]), make: N('✎ Mes propres noms')},
         band: {path: 'layout.band.kind', old: o2(['band', N('Bande')], ['stripes', N('Rayures alternées')], ['label', N('Étiquette seule')], ['ruler', N('Règle avec années')]), make: N('✎ Créer la mienne')},
-        linkShape: {path: 'link.shape', old: o2(['elbow', N('Coudés (équerre)')], ['straight', N('Droits')], ['curve', N('Courbes')], ['bracket', N('Accolade')], ['none', N('Aucun lien')])},
+        linkShape: {path: 'link.shape', old: o2(['elbow', N('Coudés (équerre)')], ['straight', N('Droits')], ['curve', N('Courbes')], ['bracket', N('Accolade')], ['none', N('Aucun lien')]), make: N('✎ Créer la mienne')},
         linkStyle: {path: 'link.style', old: o2(['solid', N('Plein')], ['dashed', N('Tirets')], ['dotted', N('Pointillé')]), cur: d => d.link.style || d.link.dash, make: N('✎ Créer le mien')},
         box: {path: 'box.shape', old: o2(['rect', N('Rectangle')], ['round', N('Arrondi')], ['pill', N('Pilule')], ['cut', N('Coins coupés')], ['oval', N('Médaillon ovale')]), make: N('✎ Créer la mienne')},
         ns: {path: 'ns.kind', old: NS_STYLES, cur: d => d.ns.kind || d.ns.style, make: N('✎ Créer le mien')},
         bg: {path: 'bg.kind', old: o2(['plain', N('Uni')], ['grad', N('Dégradé')], ['paper', N('Papier ancien')], ['grid', N('Quadrillage')]), make: N('✎ Créer le mien')},
     };
-    const MINE_LABEL = {band: N('Mes bandes'), link: N('Mes liens'), box: N('Mes formes'), ns: N('Mes repères'), bg: N('Mes fonds')};
+    const MINE_LABEL = {band: N('Mes bandes'), link: N('Mes liens'), linkShape: N('Mes formes de liens'), box: N('Mes formes'), ns: N('Mes repères'), bg: N('Mes fonds')};
     const SH_TILE = {names: 'bandName', band: 'band', linkShape: 'linkShape', linkStyle: 'link', box: 'box', ns: 'ns', bg: 'bg'}; // la catégorie de tile() dans la boîte
     const PANES = {
         layout: [
@@ -823,7 +824,7 @@
         links: [
             {type: 'head', label: N('Forme')},
             {type: 'tiles', cat: 'linkShape'},
-            {k: 'link.curve', type: 'range', label: N('Courbure'), min: 0, max: 100, step: 5, unit: '%', show: d => d.link.shape === 'curve' || d.link.shape === 'bracket' || isNew('linkShape', d.link.shape)},
+            {k: 'link.curve', type: 'range', label: N('Courbure'), min: 0, max: 100, step: 5, unit: '%', show: d => d.link.shape === 'curve' || d.link.shape === 'bracket' || (isNew('linkShape', d.link.shape) && d.link.shape !== 'custom' && !MINE_RE.test(d.link.shape))},
             {type: 'head', label: N('Style du trait'), show: d => d.link.shape !== 'none'},
             {type: 'tiles', cat: 'linkStyle', show: d => d.link.shape !== 'none'},
             {k: 'link.width', type: 'range', label: N('Épaisseur'), min: 0.5, max: 10, step: 0.5, unit: 'px', show: d => d.link.shape !== 'none'},
@@ -963,17 +964,24 @@
                     <div class="td-preview" data-td-preview></div>
                     <div class="td-namebar"><label class="td-name">${esc(t('Nom du design'))}<input type="text" maxlength="60" data-td-name></label><span class="td-dirty" data-td-dirty aria-live="polite"></span></div>
                     <div class="td-actions">
-                        <button type="button" class="button small" data-td-save>${esc(t('💾 Enregistrer'))}</button>
+                        <button type="button" class="button small" data-td-save>${esc(t('💾 Enregistrer sous ce nom'))}</button>
                         <button type="button" class="button small secondary" data-td-dup>${esc(t('⧉ Dupliquer'))}</button>
                         <button type="button" class="button small secondary" data-td-export>${esc(t('⤓ Envoyer en fichier'))}</button>
                         <button type="button" class="button small secondary" data-td-import>${esc(t('⤒ Ouvrir un fichier'))}</button>
                         <button type="button" class="button small secondary" data-td-reset>${esc(t('↺ Comme au départ'))}</button>
                     </div>
+                    <section class="td-designs" data-td-designs aria-label="${esc(t('Mes designs'))}"></section>
                     <div class="td-presets" data-td-presets></div>
-                    <p class="muted td-help">${esc(t('Chaque réglage est gardé tout de suite dans la base (le design en cours). « 💾 Enregistrer » le garde aussi sous son nom, pour le retrouver plus tard.'))}</p>
+                    <p class="muted td-help">${esc(t('Chaque réglage est gardé tout de suite dans la base (le design en cours). « 💾 Enregistrer mon design » le garde aussi sous un nom, dans « 📂 Mes designs », pour le retrouver plus tard.'))}</p>
                 </div>
             </div>
-            <div class="modal-actions"><button type="button" class="button secondary" data-td-undo disabled title="${esc(t('Revenir en arrière (Ctrl+Z)'))}">${esc(t('↶ Annuler'))}</button><span class="spacer"></span><button type="button" class="button" data-td-x>${esc(t('Fermer'))}</button></div>`;
+            <div class="modal-actions td-foot">
+                <div class="td-savebar" data-td-savebar hidden><label class="td-savebar-l"><span>${esc(t('Nom de ce design'))}</span><input type="text" maxlength="60" data-td-savename placeholder="${esc(t('Par exemple : Arbre du salon'))}"></label><span class="td-savebar-b"><button type="button" class="button" data-td-saveok>${esc(t('✓ Enregistrer'))}</button><button type="button" class="button secondary" data-td-savecancel>${esc(t('Annuler'))}</button></span><small class="td-savebar-h" data-td-savehint></small></div>
+                <button type="button" class="button secondary" data-td-undo disabled title="${esc(t('Revenir en arrière (Ctrl+Z)'))}">${esc(t('↶ Annuler'))}</button>
+                <button type="button" class="button secondary td-mylist" data-td-mylist title="${esc(t('Les designs que tu as enregistrés'))}">${esc(t('📂 Mes designs'))} <span data-td-mycount></span></button>
+                <span class="td-foot-state" data-td-footstate aria-live="polite"></span><span class="spacer"></span>
+                <button type="button" class="button td-savemain" data-td-savemain>${esc(t('💾 Enregistrer mon design'))}</button>
+                <button type="button" class="button secondary" data-td-x>${esc(t('Fermer'))}</button></div>`;
         document.body.appendChild(dlg);
         const q = s => dlg.querySelector(s), qa = s => [...dlg.querySelectorAll(s)];
 
@@ -994,6 +1002,9 @@
             const st = readList(), s = savedId && st[savedId];
             const same = s && JSON.stringify(clean(s.design)) === JSON.stringify(clean({...cfg, name: s.name}));
             q('[data-td-dirty]').textContent = same ? t('✓ enregistré sous ce nom') : t('● pas encore enregistré sous un nom');
+            const fs = q('[data-td-footstate]');
+            if (fs) { fs.textContent = same ? t('✓ Enregistré : « {nm} »', {nm: s.name}) : s ? t('● Changé depuis « {nm} »', {nm: s.name}) : t('● Pas encore enregistré'); fs.classList.toggle('is-ok', !!same); }
+            const n = rows().length, mc = q('[data-td-mycount]'); if (mc) mc.textContent = `(${n})`;
             q('[data-td-undo]').disabled = !undoStack.length;
         };
         const save = () => { persist(cfg); paintDirty(); };
@@ -1018,7 +1029,7 @@
             return UI().segmented ? UI().segmented({items, label, cls: 'td-seg'}) : `<span class="segmented td-seg" role="group"${label ? ` aria-label="${esc(label)}"` : ''}>${items.map(x => `<button type="button"${x.on ? ' class="is-active"' : ''} ${x.attrs} aria-pressed="${x.on}">${x.html}</button>`).join('')}</span>`;
         };
         const curKind = cat => (TILES[cat].cur ? TILES[cat].cur(cfg) : getP(cfg, TILES[cat].path));
-        const mkOf = cat => (cat === 'bg' ? {layers: clone(cfg.bg.layers), img: cfg.bg.img ? clone(cfg.bg.img) : null} : clone(getP(cfg, {band: 'layout.band.mk', linkStyle: 'link.mk', box: 'box.mk', ns: 'ns.mk'}[cat]) || {}));
+        const mkOf = cat => (cat === 'bg' ? {layers: clone(cfg.bg.layers), img: cfg.bg.img ? clone(cfg.bg.img) : null} : clone(getP(cfg, MK_PATH[cat]) || {}));
         const tile = (cat, k, label, pv, on, extra = '') => `<span class="td-tile-wrap"><button type="button" class="td-tile${on ? ' is-active' : ''}${k === 'custom' ? ' td-tile-new' : ''}" data-tile="${cat}" data-tv="${esc(k)}"${cat === 'ns' ? ` data-td-ns="${esc(k)}"` : ''} aria-pressed="${on}" title="${esc(label)}"><span class="td-tile-pv" aria-hidden="true">${pv}</span><span class="td-tile-l">${esc(label)}</span></button>${extra}</span>`;
         function tilesHtml(cat) {
             const T = TILES[cat], cur = curKind(cat), mc = MINE_CAT[cat], A2 = SH();
@@ -1095,12 +1106,14 @@
         /** ✎ Créer le mien : l'atelier de la boîte à formes, monté sous les tuiles */
         const mountMakers = host => host.querySelectorAll('[data-td-maker]').forEach(m => {
             const cat = m.dataset.tdMaker, mc = MINE_CAT[cat], fn = SH()?.makers?.[mc]; if (typeof fn !== 'function') return;
+            // le lien tel qu'il est dans le design (épaisseur, couleur, forme, trait) : les grands aperçus de ✎ Mon trait et ✎ Ma forme de lien
+            const linkCtx = () => { const L = cfg.link, c = L.color && HEX.test(L.color) ? L.color : '#080808'; return {width: L.width, color: c, shape: L.shape, shapeMk: mkFor('linkShape', L.shape, L.shapeMk), style: L.style || L.dash, mk: mkFor('link', L.style, L.mk)}; };
             shTry(() => fn(m, mkOf(cat), mk => {
                 if (!mk || typeof mk !== 'object') return;
                 snapshot();
-                if (cat === 'bg') { cfg.bg.layers = Array.isArray(mk.layers) ? mk.layers : []; if ('img' in mk) cfg.bg.img = mk.img; } else setP(cfg, {band: 'layout.band.mk', linkStyle: 'link.mk', box: 'box.mk', ns: 'ns.mk'}[cat], mk);
+                if (cat === 'bg') { cfg.bg.layers = Array.isArray(mk.layers) ? mk.layers : []; if ('img' in mk) cfg.bg.img = mk.img; } else setP(cfg, MK_PATH[cat], mk);
                 commit(t('✎ Mon dessin')); schedule();
-            }));
+            }, linkCtx));
         });
         const paintPane = () => {
             const pane = q('[data-td-pane]');
@@ -1194,6 +1207,11 @@
             if (b.matches('[data-td-undo]')) { undo(); return; }
             if (b.matches('[data-td-reset]')) { const n = fromStart(cfg.start === 'custom' ? 'lcnda' : cfg.start); n.name = cfg.name; replaceCfg(n, t('↺ Remis comme au départ'), {toastUndo: true}); return; }
             if (b.matches('[data-td-save]')) { saveNamed(); return; }
+            if (b.matches('[data-td-savemain]')) { openSaveBar(); return; }
+            if (b.matches('[data-td-saveok]')) { confirmSaveBar(); return; }
+            if (b.matches('[data-td-savecancel]')) { closeSaveBar(); q('[data-td-savemain]')?.focus(); return; }
+            if (b.matches('[data-td-mylist]')) { showDesigns(); return; }
+            if (b.dataset.md) { designAction(b.dataset.md, b.closest('[data-md-id]')?.dataset.mdId || ''); return; }
             if (b.matches('[data-td-dup]')) { duplicateCurrent(); return; }
             if (b.matches('[data-td-export]')) { download(cfg); toast(t('⤓ Fichier prêt : « {f} »', {f: fileName(cfg.name)})); return; }
             if (b.matches('[data-td-import]')) { await importFile(); }
@@ -1244,7 +1262,7 @@
             withUndo(t('« {nm} » supprimé', {nm}), () => {
                 shTry(() => M.remove(mc, id));
                 const fix = (path, dflt) => { if (getP(cfg, path) === ref) setP(cfg, path, dflt); };
-                ({band: () => fix('layout.band.kind', 'band'), link: () => fix('link.style', ''), box: () => fix('box.shape', 'rect'), ns: () => fix('ns.kind', ''), bg: () => fix('bg.kind', 'plain')})[mc]?.();
+                ({band: () => fix('layout.band.kind', 'band'), link: () => fix('link.style', ''), linkShape: () => fix('link.shape', 'elbow'), box: () => fix('box.shape', 'rect'), ns: () => fix('ns.kind', ''), bg: () => fix('bg.kind', 'plain')})[mc]?.();
                 persist(cfg);
             });
         }
@@ -1255,16 +1273,81 @@
         dlg.addEventListener('dragend', () => { dragI = null; qa('[data-td-fields] li').forEach(l => l.classList.remove('is-over')); });
         dlg.addEventListener('keydown', e => {
             if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.matches('input[type=text], textarea')) { e.preventDefault(); undo(); }
+            if (e.target.matches('[data-td-savename]')) { if (e.key === 'Enter') { e.preventDefault(); confirmSaveBar(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSaveBar(); q('[data-td-savemain]')?.focus(); } }
+            if (e.target.matches('[data-md-newname]')) { if (e.key === 'Enter') { e.preventDefault(); designAction('renameok', e.target.closest('[data-md-id]')?.dataset.mdId || ''); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); renamingId = ''; paintDesigns(); } }
         });
 
-        /* designs gardés */
-        const after = () => { if (frame?.isConnected) frame.refresh(); paintDirty(); };
-        const undoKey = (msg, change) => (A().undoLocalChange ? A().undoLocalChange(msg, [KEY_LIST], change, after) : (change(), toast(msg)));
+        /* designs gardés : « 💾 Enregistrer mon design » (en bas, toujours visible), « 📂 Mes designs » et « 💾 Réglages enregistrés » */
+        const after = () => { if (frame?.isConnected) frame.refresh(); paintDesigns(); paintDirty(); };
+        const undoKey = (msg, change) => { const r = A().undoLocalChange ? A().undoLocalChange(msg, [KEY_LIST], change, after) : (change(), toast(msg)); after(); return r; };
+        const today = () => new Date().toISOString().slice(0, 10);
         function saveNamed() {
             const name = cleanText(q('[data-td-name]').value, 60) || t('Mon arbre de famille'); cfg.name = name;
             const st = readList(), same = savedId && st[savedId] ? savedId : Object.keys(st).find(k => st[k]?.name === name);
-            undoKey(t('💾 Design « {nm} » enregistré', {nm: name}), () => { const s = readList(), id = same || freshId(s); s[id] = {name, date: new Date().toISOString().slice(0, 10), design: clean(cfg)}; writeList(s); savedId = id; });
+            undoKey(t('💾 Design « {nm} » enregistré', {nm: name}), () => { const s = readList(), id = same || freshId(s); s[id] = {name, date: today(), design: clean(cfg)}; writeList(s); savedId = id; });
             save();
+        }
+        /** le nom est demandé sur place, en bas (jamais de fenêtre du navigateur) */
+        const openSaveBar = () => {
+            const bar = q('[data-td-savebar]'), inp = q('[data-td-savename]'), st = readList();
+            bar.hidden = false; q('[data-td-savemain]').hidden = true;
+            inp.value = savedId && st[savedId] ? st[savedId].name : cfg.name || t('Mon arbre de famille');
+            q('[data-td-savehint]').textContent = savedId && st[savedId] ? t('Garde le même nom pour mettre à jour « {nm} », ou écris un autre nom pour en faire un nouveau.', {nm: st[savedId].name}) : t('Il sera dans « 📂 Mes designs » et dans « 💾 Réglages enregistrés ».');
+            inp.focus(); inp.select();
+        };
+        const closeSaveBar = () => { q('[data-td-savebar]').hidden = true; q('[data-td-savemain]').hidden = false; };
+        let flashId = '';
+        function confirmSaveBar() {
+            const inp = q('[data-td-savename]'), name = cleanText(inp.value, 60);
+            if (!name) { if (UI().fail) UI().fail(inp, t('Donne un nom à ce design.')); else toast(t('Donne un nom à ce design.'), 'error'); inp.focus(); return; }
+            const st = readList(), same = Object.keys(st).find(k => st[k]?.name === name) || '';
+            cfg.name = name; q('[data-td-name]').value = name;
+            flashId = '';
+            undoKey(same ? t('💾 Design « {nm} » mis à jour', {nm: name}) : t('💾 Design « {nm} » enregistré', {nm: name}), () => {
+                const s = readList(), id = same && s[same] ? same : freshId(s); s[id] = {name, date: today(), design: clean(cfg)}; writeList(s); savedId = id; flashId = id;
+            });
+            closeSaveBar(); save(); designsOpen = true; paintDesigns(); paintDirty();
+            q('[data-td-designs]')?.scrollIntoView({block: 'nearest'});
+        }
+        /* 📂 Mes designs : une ligne par design, ses boutons en clair */
+        let designsOpen = true, renamingId = '';
+        const swatchesOf = d => [d.bg.c1 || '#ffffff', d.box.male, d.box.fill === 'sex' ? d.box.female : d.box.male, d.border.color || '#080808'];
+        function paintDesigns() {
+            const host = q('[data-td-designs]'); if (!host) return;
+            const list = rows();
+            host.innerHTML = `<button type="button" class="td-designs-head" data-md="toggle" aria-expanded="${designsOpen}"><span>${esc(t('📂 Mes designs'))} <span class="td-designs-n">(${list.length})</span></span><span aria-hidden="true">${designsOpen ? '▾' : '▸'}</span></button>`
+                + (!designsOpen ? '' : list.length ? `<ul class="td-designs-list">${list.map(([id, x]) => {
+                    const d = clean(x.design), cur = id === savedId, nm = String(x.name);
+                    return `<li data-md-id="${esc(id)}" class="${cur ? 'is-current' : ''}${id === flashId ? ' is-flash' : ''}"><span class="td-sw" aria-hidden="true">${swatchesOf(d).map(c => `<i style="background:${esc(c)}"></i>`).join('')}</span>`
+                        + (renamingId === id ? `<span class="td-md-edit"><input type="text" maxlength="60" data-md-newname value="${esc(nm)}" aria-label="${esc(t('Nouveau nom'))}"><button type="button" class="button small" data-md="renameok">${esc(t('✓ OK'))}</button><button type="button" class="button small secondary" data-md="renamecancel">${esc(t('Annuler'))}</button></span>`
+                            : `<span class="td-md-name"><b>${esc(nm)}</b><small>${x.date ? String(UI().when?.(x.date) || esc(x.date)) : ''}${cur ? ` · ${esc(t('✓ celui à l’écran'))}` : ''}</small></span>`
+                            + `<span class="td-md-acts"><button type="button" class="button small" data-md="apply" title="${esc(t('Mettre ce design à l’écran (et sur les arbres)'))}">${esc(t('Appliquer'))}</button><button type="button" class="button small secondary" data-md="rename">${esc(t('✎ Renommer'))}</button><button type="button" class="button small secondary" data-md="replace" title="${esc(t('Ce design prend ce qui est à l’écran maintenant'))}">${esc(t('↻ Remplacer par le design actuel'))}</button><button type="button" class="button small secondary" data-md="dup">${esc(t('⧉ Dupliquer'))}</button><button type="button" class="button small secondary td-md-del" data-md="del" aria-label="${esc(t('Supprimer « {nm} »', {nm}))}">${esc(t('🗑 Supprimer'))}</button></span>`)
+                        + '</li>';
+                }).join('')}</ul>` : `<p class="muted td-help">${esc(t('Aucun design enregistré pour l’instant. « 💾 Enregistrer mon design », en bas, le garde ici sous un nom.'))}</p>`);
+            const ni = host.querySelector('[data-md-newname]'); if (ni) { ni.focus(); ni.select(); }
+            if (flashId) setTimeout(() => { flashId = ''; host.querySelector('.is-flash')?.classList.remove('is-flash'); }, 1600);
+        }
+        const showDesigns = () => { designsOpen = true; paintDesigns(); const h = q('[data-td-designs]'); h?.scrollIntoView({block: 'start', behavior: 'smooth'}); h?.querySelector('.td-designs-head')?.focus({preventScroll: true}); };
+        function designAction(act, id) {
+            if (act === 'toggle') { designsOpen = !designsOpen; renamingId = ''; paintDesigns(); return; }
+            const st = readList(), x = st[id]; if (!x) return;
+            const nm = String(x.name);
+            if (act === 'apply') { const d = clean(x.design); d.name = nm; savedId = id; replaceCfg(d, t('Design « {nm} » appliqué', {nm}), {toastUndo: true}); paintDesigns(); return; }
+            if (act === 'rename') { renamingId = id; paintDesigns(); return; }
+            if (act === 'renamecancel') { renamingId = ''; paintDesigns(); return; }
+            if (act === 'renameok') {
+                const inp = q(`[data-md-id="${id}"] [data-md-newname]`), name = cleanText(inp?.value || '', 60);
+                if (!name) { inp && UI().fail ? UI().fail(inp, t('Donne un nom à ce design.')) : toast(t('Donne un nom à ce design.'), 'error'); return; }
+                if (name !== nm && rows().some(([k, r]) => k !== id && r.name === name)) { toast(t('Un design « {nm} » existe déjà.', {nm: name}), 'error'); inp?.focus(); return; }
+                renamingId = '';
+                if (name === nm) { paintDesigns(); return; }
+                undoKey(t('✎ Renommé en « {nm} »', {nm: name}), () => { const s = readList(); if (s[id]) { s[id].name = name; s[id].design = clean({...s[id].design, name}); writeList(s); } });
+                if (id === savedId) { cfg.name = name; q('[data-td-name]').value = name; save(); }
+                return;
+            }
+            if (act === 'replace') { undoKey(t('↻ « {nm} » remplacé par le design actuel', {nm}), () => { const s = readList(); if (s[id]) { s[id] = {...s[id], date: today(), design: clean({...cfg, name: nm})}; writeList(s); } savedId = id; }); if (cfg.name !== nm) { cfg.name = nm; q('[data-td-name]').value = nm; save(); } return; }
+            if (act === 'dup') { const copy = UI().freeName ? UI().freeName(nm, rows().map(([, r]) => r.name)) : `${nm} (2)`; undoKey(t('⧉ Copie « {nm} » créée', {nm: copy}), () => { const s = readList(), k = freshId(s); s[k] = {name: copy, date: today(), design: clean({...x.design, name: copy})}; writeList(s); flashId = k; }); return; }
+            if (act === 'del') { undoKey(t('🗑 Design « {nm} » supprimé', {nm}), () => { const s = readList(); delete s[id]; writeList(s); if (savedId === id) savedId = ''; }); }
         }
         function duplicateCurrent() {
             const names = rows().map(([, x]) => x.name), nm = UI().freeName ? UI().freeName(cfg.name || t('Mon design'), names) : `${cfg.name} (2)`;
@@ -1293,9 +1376,9 @@
             frame = UI().presetsFrame({id: 'arbre-design', title: t('Réglages enregistrés'), what: t('ce design d’arbre'), quietApply: false,
                 list: () => rows().map(([, x]) => ({name: x.name, date: typeof x.date === 'string' ? x.date : ''})),
                 defaultName: () => cfg.name,
-                apply: i => { const r = rows()[i]; if (!r) return false; const d = clean(r[1].design); d.name = r[1].name; savedId = r[0]; replaceCfg(d, t('Design « {nm} »', {nm: r[1].name})); },
-                save: name => { const st = readList(), same = Object.keys(st).find(k => st[k]?.name === name) || freshId(st); cfg.name = name; st[same] = {name, date: new Date().toISOString().slice(0, 10), design: clean(cfg)}; writeList(st); savedId = same; save(); q('[data-td-name]').value = name; },
-                replace: i => { const r = rows()[i]; if (!r) return false; const st = readList(); st[r[0]] = {...st[r[0]], date: new Date().toISOString().slice(0, 10), design: clean({...cfg, name: r[1].name})}; writeList(st); paintDirty(); },
+                apply: i => { const r = rows()[i]; if (!r) return false; const d = clean(r[1].design); d.name = r[1].name; savedId = r[0]; replaceCfg(d, t('Design « {nm} »', {nm: r[1].name})); paintDesigns(); },
+                save: name => { const st = readList(), same = Object.keys(st).find(k => st[k]?.name === name) || freshId(st); cfg.name = name; st[same] = {name, date: new Date().toISOString().slice(0, 10), design: clean(cfg)}; writeList(st); savedId = same; save(); q('[data-td-name]').value = name; paintDesigns(); paintDirty(); },
+                replace: i => { const r = rows()[i]; if (!r) return false; const st = readList(); st[r[0]] = {...st[r[0]], date: new Date().toISOString().slice(0, 10), design: clean({...cfg, name: r[1].name})}; writeList(st); paintDesigns(); paintDirty(); },
                 rename: (i, name) => { const r = rows()[i]; if (!r) return false; undoKey(t('✎ Renommé en « {nm} »', {nm: name}), () => { const st = readList(); if (st[r[0]]) { st[r[0]].name = name; st[r[0]].design = clean({...st[r[0]].design, name}); writeList(st); } }); if (r[0] === savedId) { cfg.name = name; q('[data-td-name]').value = name; save(); } },
                 duplicate: i => { const r = rows()[i]; if (!r) return false; const nm = UI().freeName(r[1].name, rows().map(([, x]) => x.name)); undoKey(t('⧉ Copie « {nm} » créée', {nm}), () => { const st = readList(); st[freshId(st)] = {name: nm, date: new Date().toISOString().slice(0, 10), design: clean({...r[1].design, name: nm})}; writeList(st); }); },
                 exportOne: i => { const r = rows()[i]; if (r) download({...clean(r[1].design), name: r[1].name}); return false; },
@@ -1305,9 +1388,12 @@
             q('[data-td-presets]').appendChild(frame);
         }
 
+        // le design à l'écran est-il un des designs gardés ? (après un rechargement de la page aussi)
+        { const now = JSON.stringify(clean(cfg)), hit = rows().find(([, x]) => JSON.stringify(clean({...x.design, name: x.name})) === now); if (hit) savedId = hit[0]; }
+        designsOpen = rows().length > 0;
         const close = () => { if (dlg.open) dlg.close(); };
         dlg.addEventListener('close', () => { ro?.disconnect(); cancelAnimationFrame(pvTimer); dlg.remove(); if (openDlg === dlg) openDlg = null; try { opts.onClose?.(clone(cur())); } catch (err) { console.error(err); } });
-        paintAll();
+        paintAll(); paintDesigns();
         dlg.showModal();
         schedule();
         return {dialog: dlg, close};

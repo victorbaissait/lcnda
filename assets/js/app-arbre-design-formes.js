@@ -49,7 +49,11 @@
  *   mine.list(cat) → [{id, ref: 'mine:<id>', name, mk, date}] ; mine.get(cat, id) ; mine.add(cat, name, mk) → id ('' si refusé) ;
  *   mine.remove(cat, id) → données pour défaire (ou null) ; mine.undo(données) ; mine.rename(cat, id, name) ;
  *   mine.removeUndoable(cat, id, after) / mine.addUndoable(cat, name, mk, after) → avec le toast « ↶ Annuler » de l'app.
- *   cat = band | link | box | ns | bg
+ *   cat = band | link | box | ns | bg | linkShape (« Mes formes de liens » : la clé n'est écrite que s'il y en a au moins une)
+ *  ── Ma forme de lien (✎ Créer la mienne) ──
+ *   linkMeta('custom', …, {shapeMk}) / linkMeta('mine:<id>', …) : shapeMk = {from (droit|courbe|diag : le départ des parents), bar (0–100 :
+ *               la barre, 0 = contre les parents, 100 = contre l'enfant), corner (carre|rond|coupe), size (0–30 px), to (droit|courbe|diag :
+ *               l'arrivée à l'enfant), dot (none|dot|ring|diamond : le point de rencontre)} ; linksSvg et linkGeo prennent aussi opts.shapeMk
  *  ── Outils ──
  *   clean.color(v, allowNone), clean.id, clean.name, clean.path(d), clean.band(mk), clean.link(mk), clean.box(mk), clean.ns(mk),
  *   clean.bg(mk), clean.media(m), clean.img(i), clean.store(raw), clean.ref(cat, kind) : tout ce qui n'est pas sûr est jeté.
@@ -71,6 +75,7 @@
     const HEX = /^#[0-9a-f]{6}$/i;
     const KEY = 'genealogie-tree-design-mine';
     const CATS = ['band', 'link', 'box', 'ns', 'bg'];
+    const MCATS = [...CATS, 'linkShape']; // « Mes formes de liens » (✎ Créer la mienne, tâche 77-3) : rangées à part, gardées seulement quand il y en a
     const ID_RE = /^[a-z0-9]{4,24}$/;
     const D_RE = /^[MLHVCSQTAZmlhvcsqtaz0-9.,\s+-]+$/;
     const PATH_MAX = 16384;
@@ -184,6 +189,11 @@
         const m = (v1 + v2) / 2, su = Math.sign(u2 - u1) || 1, sv = Math.sign(v2 - v1) || -1, dv = v2 - v1;
         const rounded = r => { r = Math.max(0, Math.min(r, Math.abs(u2 - u1) / 2, Math.abs(m - v1))); if (!r) return oldElbow();
             return `M${P(u1, v1)}L${P(u1, m - sv * r)}Q${P(u1, m)} ${P(u1 + su * r, m)}L${P(u2 - su * r, m)}Q${P(u2, m)} ${P(u2, m + sv * r)}L${P(u2, v2)}`; };
+        if (shape === 'custom' || MINE_RE.test(shape || '')) {
+            const x = shape === 'custom' ? null : mine.get('linkShape', String(shape).slice(5));
+            if (shape !== 'custom' && !x) return {d: [rad ? rounded(rad) : oldElbow()], j: J(u1, m)};
+            return ownLink(u1, v1, u2, v2, cleanLinkShape(x ? x.mk : o.shapeMk), P, J);
+        }
         switch (shape) {
             case 'organic': return {d: [`M${P(u1, v1)}C${P(u1, v1 + dv * .75)} ${P(u2 + (u1 - u2) * .4, v2 - dv * .55)} ${P(u2, v2)}`]};
             case 'arc': { const sw = ((u2 < u1) !== (sv > 0)) !== horiz ? 1 : 0; return {d: [`M${P(u1, v1)}A${r2(horiz ? Math.abs(dv) || 1 : Math.abs(u2 - u1) || 1)} ${r2(horiz ? Math.abs(u2 - u1) || 1 : Math.abs(dv) || 1)} 0 0 ${sw} ${P(u2, v2)}`]}; }
@@ -195,6 +205,27 @@
             case 'chamfer': { const c = Math.min(8, Math.abs(u2 - u1) / 2, Math.abs(dv) / 2); return {d: [`M${P(u1, v1)}L${P(u1, m - sv * c)}L${P(u1 + su * c, m)}L${P(u2 - su * c, m)}L${P(u2, m + sv * c)}L${P(u2, v2)}`], j: J(u1, m)}; }
             default: return {d: [rad ? rounded(rad) : oldElbow()], j: J(u1, m)}; // elbow (d'avant si l'arrondi est 0)
         }
+    }
+    const MINE_RE = /^mine:[a-z0-9]{4,24}$/;
+    /** ✎ Ma forme de lien : enfant (u1, v1) → barre (à bar % des parents vers l'enfant) → parent (u2, v2) ; chaque bout : droit (coin carré,
+     *  arrondi ou coupé), en biais ou arrondi ; le point de rencontre est là où la barre touche le bout partagé (comme les coudés) */
+    function ownLink(u1, v1, u2, v2, m, P, J) {
+        const vb = v2 + (v1 - v2) * m.bar / 100, du = u2 - u1, half = Math.abs(du) / 2, su = Math.sign(du) || 1;
+        if (!half) return {d: [`M${P(u1, v1)}L${P(u2, v2)}`], j: J(u1, vb), dot: m.dot};
+        let d = `M${P(u1, v1)}`;
+        // côté enfant : de (u1, v1) jusqu'à la barre
+        const a1 = Math.abs(v1 - vb), s1 = Math.sign(vb - v1) || 1;
+        if (m.to === 'droit') {
+            const r = m.corner === 'carre' ? 0 : Math.min(m.size, a1, half);
+            d += r ? `L${P(u1, vb - s1 * r)}${m.corner === 'rond' ? `Q${P(u1, vb)} ` : 'L'}${P(u1 + su * r, vb)}` : `L${P(u1, vb)}`;
+        } else { const k = Math.min(a1, half); d += m.to === 'courbe' ? `Q${P(u1, vb)} ${P(u1 + su * k, vb)}` : `L${P(u1 + su * k, vb)}`; }
+        // côté parents : la barre jusqu'à (u2, vb), puis jusqu'au parent
+        const a2 = Math.abs(v2 - vb), s2 = Math.sign(v2 - vb) || 1;
+        if (m.from === 'droit') {
+            const r = m.corner === 'carre' ? 0 : Math.min(m.size, a2, half);
+            d += r ? `L${P(u2 - su * r, vb)}${m.corner === 'rond' ? `Q${P(u2, vb)} ` : 'L'}${P(u2, vb + s2 * r)}L${P(u2, v2)}` : `L${P(u2, vb)}L${P(u2, v2)}`;
+        } else { const k = Math.min(a2, half); d += `L${P(u2 - su * k, vb)}${m.from === 'courbe' ? `Q${P(u2, vb)} ` : 'L'}${P(u2, v2)}`; }
+        return {d: [d], j: J(u1, vb), dot: m.dot};
     }
     const linkGeo = (shape, x1, y1, x2, y2, o) => linkMeta(shape, x1, y1, x2, y2, o).d.join('');
     function strokeLayers(style, color, width, mk, bg) {
@@ -233,7 +264,7 @@
         let under = '', over = '', joints = ''; const seen = new Set();
         (Array.isArray(pairs) ? pairs : []).forEach(pr => {
             const [x1, y1, x2, y2] = (pr || []).map(Number); if (![x1, y1, x2, y2].every(Number.isFinite)) return;
-            const g = linkMeta(o.shape || 'elbow', x1, y1, x2, y2, {curve: o.curve, horiz: o.horiz, radius: r, bh: o.bh});
+            const g = linkMeta(o.shape || 'elbow', x1, y1, x2, y2, {curve: o.curve, horiz: o.horiz, radius: r, bh: o.bh, shapeMk: o.shapeMk});
             g.d.forEach(d => {
                 (g.rail ? [-2.2, 2.2] : [0]).forEach(off => L.forEach(l => {
                     const dx = (l.dx || 0) + off, dy = (l.dy || 0) + off, tr = dx || dy ? ` transform="translate(${dx} ${dy})"` : '';
@@ -243,7 +274,7 @@
                 }));
             });
             if (g.leaf) { const [lx, ly, a] = g.leaf; over += `<ellipse cx="${lx}" cy="${r2(ly - 4)}" rx="5" ry="2.4" fill="#5f8a3a" transform="rotate(${a} ${lx} ${r2(ly - 4)})"/><ellipse cx="${r2(lx + 6)}" cy="${r2(ly + 3)}" rx="4" ry="2" fill="#7aa64f" transform="rotate(${-a} ${r2(lx + 6)} ${r2(ly + 3)})"/>`; }
-            const jn = m?.junction || 'none';
+            const jn = m?.junction && m.junction !== 'none' ? m.junction : g.dot || 'none'; // le point du trait, sinon celui de ma forme de lien
             if (g.j && jn !== 'none') {
                 const [jx, jy] = g.j, key = `${r2(jx)},${r2(jy)}`; if (seen.has(key)) return; seen.add(key);
                 joints += jn === 'dot' ? `<circle cx="${jx}" cy="${jy}" r="${r2(w + 1.6)}" fill="${c}"/>` : jn === 'ring' ? `<circle cx="${jx}" cy="${jy}" r="${r2(w + 2.4)}" fill="${bg}" stroke="${c}" stroke-width="${w}"/>`
@@ -491,6 +522,7 @@
     const DEF = {
         band: () => ({fill: '#eaf2ff', alt: '#ffffff', border: '#0066cc', width: 1, opacity: 90, text: '#0b4f99', pos: 'left', radius: 0, pattern: 'none'}),
         link: () => ({dash: [8, 4, 2, 4], cap: 'round', start: 'none', end: 'none', junction: 'dot', radius: 8}),
+        linkShape: () => ({from: 'droit', bar: 50, corner: 'rond', size: 8, to: 'droit', dot: 'dot'}),
         box: () => ({mode: 'corners', corners: [{t: 'rond', s: 10}, {t: 'coupe', s: 10}, {t: 'rond', s: 10}, {t: 'coupe', s: 10}], points: [[.08, 0], [.92, 0], [1, .5], [.92, 1], [.08, 1], [0, .5]], path: '', double: false, inner: false}),
         ns: () => ({contour: 'tirets', pattern: 'none', badge: 'warn', pos: 'hd', text: '', opacity: 100}),
         bg: () => ({layers: [{t: 'color', c: '#f7f1e3', op: 100}, {t: 'pattern', m: 'points', c: '#6b4a2b', op: 25, size: 16}], img: null}),
@@ -509,6 +541,12 @@
         if (dash.length && dash.every(n => n === 0)) dash = [];
         return {dash, cap: pick(m.cap, ['butt', 'round', 'square'], d.cap), start: pick(m.start, MARKS, d.start), end: pick(m.end, MARKS, d.end),
             junction: pick(m.junction, ['none', 'dot', 'ring', 'diamond'], d.junction), radius: Math.round(num(m.radius, 0, 20, d.radius))};
+    }
+    const SIDES = ['droit', 'courbe', 'diag'];
+    function cleanLinkShape(mk) {
+        const m = obj(mk), d = DEF.linkShape();
+        return {from: pick(m.from, SIDES, d.from), bar: Math.round(num(m.bar, 0, 100, d.bar)), corner: pick(m.corner, ['carre', 'rond', 'coupe'], d.corner), size: Math.round(num(m.size, 0, 30, d.size)),
+            to: pick(m.to, SIDES, d.to), dot: pick(m.dot, ['none', 'dot', 'ring', 'diamond'], d.dot)};
     }
     function cleanBox(mk) {
         const m = obj(mk), d = DEF.box();
@@ -543,28 +581,29 @@
         return null;
     }
     const cleanBgMk = mk => { const m = obj(mk); return {layers: (Array.isArray(m.layers) ? m.layers : []).slice(0, 8).map(cleanLayer).filter(Boolean), img: cleanImg(m.img)}; };
-    const CLEAN_MK = {band: cleanBand, link: cleanLink, box: cleanBox, ns: cleanNs, bg: cleanBgMk};
+    const CLEAN_MK = {band: cleanBand, link: cleanLink, linkShape: cleanLinkShape, box: cleanBox, ns: cleanNs, bg: cleanBgMk};
     const CAT_LIST = {band: () => BAND_DRAW, link: () => LINK_STYLES, linkShape: () => LINK_SHAPES, box: () => BOX_SHAPES, ns: () => NS_KINDS, bg: () => BG_KINDS, bandName: () => BAND_NAMES};
     /** une référence de catalogue sûre : clé connue, 'custom', 'mine:<id>' (qui existe), 'fond:<k>' ou 'perso:<id>' (fonds) ; sinon '' */
     function cleanRef(c, kind) {
         const k = String(kind ?? '');
         if ((CAT_LIST[c]?.() || []).some(x => x.k === k)) return k;
-        if (k === 'custom' && c !== 'linkShape' && c !== 'bandName') return k;
-        if (CATS.includes(c) && /^mine:[a-z0-9]{4,24}$/.test(k) && mine.get(c, k.slice(5))) return k;
+        if (k === 'custom' && c !== 'bandName') return k;
+        if (MCATS.includes(c) && /^mine:[a-z0-9]{4,24}$/.test(k) && mine.get(c, k.slice(5))) return k;
         if (c === 'bg' && (/^fond:[a-z]{2,20}$/.test(k) || /^perso:[a-z0-9]{4,24}$/.test(k))) return k;
         return '';
     }
     function cleanStore(raw) {
         const out = {band: {}, link: {}, box: {}, ns: {}, bg: {}}, r = obj(raw);
-        CATS.forEach(c => {
+        MCATS.forEach(c => {
             Object.entries(obj(r[c])).slice(0, 60).forEach(([id, it]) => {
                 if (!ID_RE.test(id) || id === '__proto__') return; const x = obj(it);
-                out[c][id] = {name: cleanName(x.name) || t('Sans nom'), mk: CLEAN_MK[c](x.mk), date: typeof x.date === 'string' && /^\d{4}-\d\d-\d\d/.test(x.date) ? x.date.slice(0, 10) : ''};
+                (out[c] = out[c] || {})[id] = {name: cleanName(x.name) || t('Sans nom'), mk: CLEAN_MK[c](x.mk), date: typeof x.date === 'string' && /^\d{4}-\d\d-\d\d/.test(x.date) ? x.date.slice(0, 10) : ''};
             });
         });
+        if (out.linkShape && !Object.keys(out.linkShape).length) delete out.linkShape;
         return out;
     }
-    const clean = {color: cleanColor, id: cleanId, name: cleanName, path: cleanPath, band: cleanBand, link: cleanLink, box: cleanBox, ns: cleanNs, bg: cleanBgMk, media: cleanMedia, img: cleanImg, layer: cleanLayer, store: cleanStore, ref: cleanRef};
+    const clean = {color: cleanColor, id: cleanId, name: cleanName, path: cleanPath, band: cleanBand, link: cleanLink, linkShape: cleanLinkShape, box: cleanBox, ns: cleanNs, bg: cleanBgMk, media: cleanMedia, img: cleanImg, layer: cleanLayer, store: cleanStore, ref: cleanRef};
 
     /* ═════════════ 7. « Mes … » ═════════════ */
     let memo = {raw: undefined, val: null};
@@ -575,31 +614,31 @@
     };
     const writeStore = st => { try { localStorage.setItem(KEY, JSON.stringify(cleanStore(st))); return true; } catch (_) { A().toast?.(t('Enregistrement impossible : la place du navigateur est pleine ?'), 'error'); return false; } };
     const newId = st => { let id; do { id = (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).replace(/[^a-z0-9]/g, '').slice(0, 14); } while (Object.values(st).some(o => o[id])); return id; };
-    const CAT_NOUN = {band: N('Mes bandes'), link: N('Mes liens'), box: N('Mes formes'), ns: N('Mes repères'), bg: N('Mes fonds')};
+    const CAT_NOUN = {band: N('Mes bandes'), link: N('Mes liens'), box: N('Mes formes'), ns: N('Mes repères'), bg: N('Mes fonds'), linkShape: N('Mes formes de liens')};
     const mine = {
-        KEY, CATS, LABEL: CAT_NOUN,
-        list(c) { if (!CATS.includes(c)) return []; return Object.entries(readStore()[c]).map(([id, x]) => ({id, ref: 'mine:' + id, ...x})); },
-        get(c, id) { if (!CATS.includes(c) || !ID_RE.test(String(id || ''))) return null; const x = readStore()[c][id]; return x ? {id, ref: 'mine:' + id, ...x} : null; },
+        KEY, CATS: MCATS, LABEL: CAT_NOUN,
+        list(c) { if (!MCATS.includes(c)) return []; return Object.entries(readStore()[c] || {}).map(([id, x]) => ({id, ref: 'mine:' + id, ...x})); },
+        get(c, id) { if (!MCATS.includes(c) || !ID_RE.test(String(id || ''))) return null; const x = (readStore()[c] || {})[id]; return x ? {id, ref: 'mine:' + id, ...x} : null; },
         add(c, name, mk) {
-            if (!CATS.includes(c)) return '';
-            const st = readStore(); if (Object.keys(st[c]).length >= 60) return '';
+            if (!MCATS.includes(c)) return '';
+            const st = readStore(); st[c] = st[c] || {}; if (Object.keys(st[c]).length >= 60) return '';
             const id = newId(st);
             st[c][id] = {name: cleanName(name) || `${t(CAT_NOUN[c])} ${Object.keys(st[c]).length + 1}`, mk: CLEAN_MK[c](mk), date: new Date().toISOString().slice(0, 10)};
             return writeStore(st) ? id : '';
         },
         remove(c, id) {
-            if (!CATS.includes(c)) return null;
-            const st = readStore(), keys = Object.keys(st[c]), index = keys.indexOf(id); if (index < 0) return null;
+            if (!MCATS.includes(c)) return null;
+            const st = readStore(), keys = Object.keys(st[c] || {}), index = keys.indexOf(id); if (index < 0) return null;
             const item = st[c][id]; delete st[c][id]; writeStore(st);
             return {cat: c, id, index, item};
         },
         undo(u) {
-            if (!u || !CATS.includes(u.cat) || !ID_RE.test(u.id || '') || !u.item) return false;
-            const st = readStore(), ent = Object.entries(st[u.cat]).filter(([k]) => k !== u.id);
+            if (!u || !MCATS.includes(u.cat) || !ID_RE.test(u.id || '') || !u.item) return false;
+            const st = readStore(), ent = Object.entries(st[u.cat] || {}).filter(([k]) => k !== u.id);
             ent.splice(Math.min(Math.max(0, u.index | 0), ent.length), 0, [u.id, u.item]); st[u.cat] = Object.fromEntries(ent);
             return writeStore(st);
         },
-        rename(c, id, name) { const st = readStore(); if (!CATS.includes(c) || !st[c][id] || !cleanName(name)) return false; st[c][id].name = cleanName(name); return writeStore(st); },
+        rename(c, id, name) { const st = readStore(); if (!MCATS.includes(c) || !st[c]?.[id] || !cleanName(name)) return false; st[c][id].name = cleanName(name); return writeStore(st); },
         removeUndoable(c, id, after) {
             const x = mine.get(c, id); if (!x) return false;
             const msg = t('« {nm} » supprimé de « {what} ».', {nm: x.name, what: t(CAT_NOUN[c])});
@@ -680,7 +719,7 @@
             }
             case 'band': return `<span class="tds-pv tds-pv-band">${[2, 1, 0].map((g, i) => { const L = bandLook(key, g, mk, {color: '#0066cc', label: t(DEMO_BAND[g])});
                 return `<span class="tds-pv-row" style="top:${i * 13}px;${L.css.replace(/border-left:22px/, 'border-left:8px')}">${L.html.replace(/margin-left:-24px/, 'margin-left:-8px')}</span>`; }).join('')}</span>`;
-            case 'linkShape': return `<svg class="tds-pv" viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="2" width="20" height="7" class="tds-pv-box"/><rect x="42" y="2" width="20" height="7" class="tds-pv-box"/><rect x="22" y="33" width="20" height="6" class="tds-pv-box"/>${linksSvg([[32, 33, 12, 9], [32, 33, 52, 9]], {shape: key, style: 'solid', width: 1.6, color: '#080808', bh: 8, inner: true, mk: {junction: 'none'}})}</svg>`;
+            case 'linkShape': return `<svg class="tds-pv" viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="2" width="20" height="7" class="tds-pv-box"/><rect x="42" y="2" width="20" height="7" class="tds-pv-box"/><rect x="22" y="33" width="20" height="6" class="tds-pv-box"/>${linksSvg([[32, 33, 12, 9], [32, 33, 52, 9]], {shape: key, shapeMk: mk, style: 'solid', width: 1.6, color: '#080808', bh: 8, inner: true, mk: {junction: 'none'}})}</svg>`;
             case 'link': return `<svg class="tds-pv" viewBox="0 0 64 40" aria-hidden="true">${linksSvg([[6, 30, 58, 10]], {shape: 'curve', style: key, width: 2, color: '#080808', mk, inner: true})}</svg>`;
             case 'box': { const sh = shapeOf(key, 60, 36, 1.6, mk, {fill: '#ffffff', line: '#080808', radius: 10}); return `<span class="tds-pv tds-pv-boxw">${sh.svg}</span>`; }
             case 'ns': { const L = nsLook(key, '#d6336c', {w: 56, h: 28, text: t('sans source')}, mk);
@@ -702,7 +741,7 @@
         let st = CLEAN_MK[kind](mk0 && typeof mk0 === 'object' ? mk0 : DEF[kind]()), dead = false;
         const el = document.createElement('div'); el.className = `tds-maker tds-maker-${kind}`;
         root.appendChild(el);
-        const emit = () => { st = CLEAN_MK[kind](st); try { onChange?.(clone(st)); } catch (e) { console.warn(e); } };
+        const emit = () => { const c = CLEAN_MK[kind](st); Object.keys(st).forEach(k => { delete st[k]; }); Object.assign(st, c); try { onChange?.(clone(st)); } catch (e) { console.warn(e); } try { extra.emitted?.(st, el); } catch (e) { console.warn(e); } };
         const paint = () => {
             if (dead) return;
             el.innerHTML = html(st);
@@ -739,6 +778,52 @@
         return {el, get: () => clone(st), set: mk => { st = CLEAN_MK[kind](mk); paint(); }, destroy: () => { dead = true; el.remove(); }};
     }
     const cf = (k, compact) => `<span data-tds-cf="${esc(k)}"${compact ? ' data-compact' : ''}></span>`;
+    /** des boutons segmentés avec un petit dessin : opts = [[valeur, libellé, svg]] */
+    const segI = (k, v, opts) => {
+        const items = opts.map(([x, l, ico]) => ({on: String(v) === String(x), attrs: `data-v="${esc(String(x))}" title="${esc(t(l))}"`, html: `${ico || ''}<span>${esc(t(l))}</span>`}));
+        return UI().segmented ? UI().segmented({cls: 'tds-seg tds-seg-ico', attrs: `data-tds-seg="${esc(k)}"`, items})
+            : `<span class="segmented tds-seg tds-seg-ico" role="group" data-tds-seg="${esc(k)}">${items.map(x => `<button type="button" ${x.attrs} class="${x.on ? 'is-active' : ''}" aria-pressed="${x.on}">${x.html}</button>`).join('')}</span>`;
+    };
+    const ICO = inner => `<svg class="tds-ico" viewBox="0 0 28 18" aria-hidden="true" focusable="false">${inner}</svg>`;
+    const icoCap = c => ICO(`<path d="M7 9H21" stroke="currentColor" stroke-width="7" stroke-linecap="${c}" opacity=".85"/><path d="M7 3V15M21 3V15" stroke="#0066cc" stroke-width="1" stroke-dasharray="1.5 1.5"/>`);
+    const icoMark = (k, child) => { const x = child ? 6 : 22, dir = child ? -1 : 1;
+        const mk = {arrow: `<path d="M${x} 9L${x - dir * 7} 4.5V13.5Z" fill="currentColor"/>`, dot: `<circle cx="${x}" cy="9" r="3.6" fill="currentColor"/>`, diamond: `<path d="M${x} 4.5L${x + 4.5} 9L${x} 13.5L${x - 4.5} 9Z" fill="currentColor"/>`, bar: `<path d="M${x} 3.5V14.5" stroke="currentColor" stroke-width="2.4"/>`}[k] || '';
+        return ICO(`<path d="M5 9H23" stroke="currentColor" stroke-width="1.8"/>${mk}`); };
+    const icoJunc = k => ICO(`<path d="M4 15V9H24V15M14 9V3" fill="none" stroke="currentColor" stroke-width="1.6"/>${{dot: '<circle cx="14" cy="9" r="3.4" fill="currentColor"/>', ring: '<circle cx="14" cy="9" r="3.4" fill="#fff" stroke="currentColor" stroke-width="1.6"/>', diamond: '<path d="M14 5L18 9L14 13L10 9Z" fill="currentColor"/>'}[k] || ''}`);
+    const icoCorner = k => ICO(`<path d="${{carre: 'M5 16V4H24', rond: 'M5 16V11Q5 4 12 4H24', coupe: 'M5 16V10L11 4H24'}[k]}" fill="none" stroke="currentColor" stroke-width="2"/>`);
+    const icoSide = (k, up) => { const y0 = up ? 2 : 16, y1 = up ? 12 : 6; // up : le parent en haut, la barre en dessous ; sinon : la barre en haut, l'enfant en bas
+        return ICO(`<path d="${k === 'droit' ? `M8 ${y0}V${y1}H24` : k === 'diag' ? `M8 ${y0}L16 ${y1}H24` : `M8 ${y0}Q8 ${y1} 16 ${y1}H24`}" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="${up ? 0 : 14}" width="10" height="4" fill="currentColor" opacity=".35"/>`); };
+    const MARK_OPTS = [['none', N('Rien')], ['arrow', N('Flèche')], ['dot', N('Rond')], ['diamond', N('Losange')], ['bar', N('Barre')]];
+    const JUNC_OPTS = [['none', N('Rien')], ['dot', N('Point')], ['ring', N('Anneau')], ['diamond', N('Losange')]];
+    /** les motifs tout faits du trait (en épaisseurs du trait : les mêmes nombres qu'avant, mk.dash) */
+    const DASHES = [['', N('Plein')], ['8 4', N('Tirets')], ['14 5', N('Tirets longs')], ['2 3', N('Pointillés')], ['1 6', N('Points espacés')], ['12 3 2 3', N('Trait-point')], ['16 4 4 4 4 4', N('Tiret-point-point')]];
+    const dashName = dash => { const ds = (dash || []).join(' '), x = DASHES.find(([v]) => v === ds); return x ? t(x[1]) : t('Motif à moi'); };
+    /** le contexte de l'éditeur (épaisseur, forme, couleur du lien) : un objet ou une fonction */
+    const linkCtx = ctx => { let c = {}; try { c = (typeof ctx === 'function' ? ctx() : ctx) || {}; } catch (_) { c = {}; } return {width: num(c.width, .5, 10, 2), shape: typeof c.shape === 'string' && c.shape && c.shape !== 'none' ? c.shape : 'elbow', shapeMk: c.shapeMk, style: typeof c.style === 'string' ? c.style : 'solid', mk: c.mk, color: col(c.color, '#080808')}; };
+    /** longueur et espace en pixels, lus du motif (les valeurs de départ pour « Plein ») */
+    const dashAB = (dash, c) => { const w = c.width, d = dash || []; return d.length ? [Math.max(1, Math.min(40, Math.round(d[0] * w))), Math.max(1, Math.min(40, Math.round((d.length > 1 ? d[1] : d[0]) * w)))] : [Math.round(8 * w), Math.round(4 * w)]; };
+    /** « Longueur des traits » : tous les traits grandissent ensemble (le motif garde sa forme) ; « Espace » : tous les espaces */
+    function setDash(dash, k, v) {
+        v = r2(Math.max(.1, Math.min(50, v)));
+        let d = (dash || []).slice(); if (!d.length) d = [8, 4];
+        if (d.length % 2) d = d.concat(d);
+        if (k === 'dl') { const f = d[0] > 0 ? v / d[0] : 1; d = d.map((n, i) => (i % 2 ? n : r2(Math.min(50, i === 0 ? v : n * f)))); }
+        else d = d.map((n, i) => (i % 2 ? v : n));
+        return d;
+    }
+    const PV_BOX = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#080808" stroke-width="1.5"/>`;
+    /** le grand aperçu de ✎ Mon trait : un enfant et ses deux parents, avec la forme du lien choisie */
+    function bigLink(m, c) {
+        const pairs = [[140, 86, 60, 34], [140, 86, 220, 34]];
+        return `<svg viewBox="0 0 280 110" aria-hidden="true" focusable="false">${PV_BOX(20, 10, 80, 24)}${PV_BOX(180, 10, 80, 24)}${PV_BOX(100, 86, 80, 20)}`
+            + `${linksSvg(pairs, {shape: c.shape, shapeMk: c.shapeMk, style: 'custom', mk: m, width: c.width, color: c.color, bh: 22, uid: uid('tdbig'), inner: true})}</svg>`;
+    }
+    /** le grand aperçu de ✎ Ma forme de lien : l'arbre de bas en haut, et de gauche à droite */
+    function bigShape(m, c) {
+        const o = {shape: 'custom', shapeMk: m, style: c.style, mk: c.mk, width: c.width, color: c.color, bh: 22, inner: true};
+        return `<figure><svg viewBox="0 0 200 110" aria-hidden="true" focusable="false">${PV_BOX(10, 8, 70, 22)}${PV_BOX(120, 8, 70, 22)}${PV_BOX(65, 82, 70, 22)}${linksSvg([[100, 82, 45, 30], [100, 82, 155, 30]], {...o, uid: uid('tdbs')})}</svg><figcaption>${esc(t('Arbre de bas en haut'))}</figcaption></figure>`
+            + `<figure><svg viewBox="0 0 200 110" aria-hidden="true" focusable="false">${PV_BOX(8, 44, 58, 22)}${PV_BOX(134, 8, 58, 22)}${PV_BOX(134, 80, 58, 22)}${linksSvg([[66, 55, 134, 19], [66, 55, 134, 91]], {...o, horiz: true, uid: uid('tdbs')})}</svg><figcaption>${esc(t('De gauche à droite'))}</figcaption></figure>`;
+    }
     const rg = (k, lo, hi, step, unit, aria) => `<span data-tds-rg="${esc(k)}" data-r="${lo},${hi},${step}" data-unit="${esc(unit)}" data-aria="${esc(t(aria))}"></span>`;
 
     const makers = {
@@ -749,21 +834,64 @@
             + row(N('Arrondi des coins'), rg('radius', 0, 20, 1, 'px', N('Arrondi des coins')))
             + row(N('Motif'), segH('pattern', m.pattern, [['none', N('Aucun')], ['rayures', N('Rayures')], ['points', N('Points')], ['quadrillage', N('Quadrillage')], ['lignes', N('Lignes')]]))),
 
-        link: (root, mk, onChange) => mountMaker('link', root, mk, onChange, m => {
-            const ds = m.dash.join(' ');
-            return `<h4 class="tds-h">${esc(t('✎ Mon trait'))}</h4>`
-                + row(N('Pointillé à moi'), `<input type="text" class="tds-dash" data-tds-txt="dash" value="${esc(ds)}" maxlength="40" inputmode="decimal" aria-label="${esc(t('Pointillé à moi'))}" placeholder="8 4">`)
-                + `<p class="tds-help">${esc(t('trait espace trait espace… (en fois l’épaisseur)'))}</p>`
-                + `<div class="tds-chips">${[['', N('Plein')], ['8 4', '8 4'], ['2 3', '2 3'], ['12 3 2 3', '12 3 2 3'], ['1 6', '1 6'], ['16 4 4 4 4 4', '16 4 4 4 4 4']].map(([v, l]) => `<button type="button" class="tds-chip${ds === v ? ' is-active' : ''}" data-tds-dash="${esc(v)}" aria-pressed="${ds === v}">${esc(t(l))}</button>`).join('')}</div>`
-                + row(N('Bouts du trait'), segH('cap', m.cap, [['butt', N('Nets')], ['round', N('Ronds')], ['square', N('Carrés')]]))
-                + row(N('Côté enfant'), segH('start', m.start, [['none', N('Rien')], ['arrow', '➤'], ['dot', '●'], ['diamond', '◆'], ['bar', '┃']]))
-                + row(N('Côté parents'), segH('end', m.end, [['none', N('Rien')], ['arrow', '➤'], ['dot', '●'], ['diamond', '◆'], ['bar', '┃']]))
-                + row(N('Point de rencontre'), segH('junction', m.junction, [['none', N('Rien')], ['dot', '●'], ['ring', '○'], ['diamond', '◆']]))
-                + row(N('Arrondi des coins'), rg('radius', 0, 20, 1, 'px', N('Arrondi des coins')));
-        }, {
-            text: (i, st) => { st.dash = i.value.trim().split(/[\s,]+/).filter(Boolean).map(Number).filter(n => Number.isFinite(n) && n >= 0 && n <= 50).slice(0, 12); },
-            click: (e, st, {emit, paint}) => { const b = e.target.closest('[data-tds-dash]'); if (!b) return; st.dash = b.dataset.tdsDash ? b.dataset.tdsDash.split(' ').map(Number) : []; emit(); paint(); },
-        }),
+        link: (root, mk, onChange, ctx) => {
+            const C = () => linkCtx(ctx);
+            const sync = (st, el) => {
+                const big = el.querySelector('[data-tds-big]'); if (big) big.innerHTML = bigLink(st, C());
+                const ds = st.dash.join(' ');
+                el.querySelectorAll('[data-tds-dash]').forEach(b => { const on = b.dataset.tdsDash === ds; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); });
+                const adv = el.querySelector('[data-tds-txt="dash"]'); if (adv && document.activeElement !== adv) adv.value = ds;
+                const name = el.querySelector('[data-tds-dashname]'); if (name) name.textContent = dashName(st.dash);
+                const [a, b] = dashAB(st.dash, C());
+                [['dl', a], ['dg', b]].forEach(([k, v]) => { const i = el.querySelector(`[data-tds-dk="${k}"]`); if (i && document.activeElement !== i && Number(i.value) !== v) i.value = v; });
+            };
+            return mountMaker('link', root, mk, onChange, m => {
+                const ds = m.dash.join(' ');
+                return `<h4 class="tds-h">${esc(t('✎ Mon trait'))}</h4>`
+                    + `<div class="tds-big" data-tds-big role="img" aria-label="${esc(t('Aperçu de mon trait'))}">${bigLink(m, C())}</div>`
+                    + `<div class="tds-sec"><span class="tds-lab">${esc(t('Motif du trait'))} <small data-tds-dashname>${esc(dashName(m.dash))}</small></span>`
+                    + `<div class="tds-dashes" role="group" aria-label="${esc(t('Motif du trait'))}">${DASHES.map(([v, l]) => `<button type="button" class="tds-dashbtn${ds === v ? ' is-active' : ''}" data-tds-dash="${esc(v)}" aria-pressed="${ds === v}" title="${esc(t(l))}"><svg viewBox="0 0 72 12" aria-hidden="true"><path d="M5 6H67" stroke="currentColor" stroke-width="2.4"${v ? ` stroke-dasharray="${v.split(' ').map(n => r2(Number(n) * 2.4)).join(' ')}"` : ''} stroke-linecap="${m.cap}"/></svg><span>${esc(t(l))}</span></button>`).join('')}</div></div>`
+                    + row(N('Longueur des traits'), `<span data-tds-dl></span>`, 'dl') + row(N('Espace entre les traits'), `<span data-tds-dg></span>`, 'dg')
+                    + `<details class="tds-adv"${DASHES.some(([v]) => v === ds) ? '' : ' open'}><summary>${esc(t('Motif avancé'))}</summary>`
+                    + row(N('Motif en nombres'), `<input type="text" class="tds-dash" data-tds-txt="dash" value="${esc(ds)}" maxlength="40" inputmode="decimal" aria-label="${esc(t('Motif en nombres'))}" placeholder="8 4">`)
+                    + `<p class="tds-help">${esc(t('Des nombres séparés par des espaces : trait, espace, trait, espace… comptés en épaisseurs du trait (« 8 4 » : un trait de 8 épaisseurs, un espace de 4). Vide : trait plein.'))}</p></details>`
+                    + row(N('Bouts du trait'), segI('cap', m.cap, [['butt', N('Nets'), icoCap('butt')], ['round', N('Ronds'), icoCap('round')], ['square', N('Carrés'), icoCap('square')]]))
+                    + row(N('Côté enfant'), segI('start', m.start, MARK_OPTS.map(([k, l]) => [k, l, icoMark(k, true)])))
+                    + row(N('Côté parents'), segI('end', m.end, MARK_OPTS.map(([k, l]) => [k, l, icoMark(k, false)])))
+                    + row(N('Point de rencontre'), segI('junction', m.junction, JUNC_OPTS.map(([k, l]) => [k, l, icoJunc(k)])))
+                    + `<p class="tds-help">${esc(t('Le point de rencontre : là où les liens des deux parents se rejoignent.'))}</p>`
+                    + row(N('Arrondi des coins'), rg('radius', 0, 20, 1, 'px', N('Arrondi des coins'))) + `<p class="tds-help">${esc(t('Pour les liens coudés : 0 = coins carrés.'))}</p>`;
+            }, {
+                text: (i, st) => { st.dash = i.value.trim().split(/[\s,]+/).filter(Boolean).map(Number).filter(n => Number.isFinite(n) && n >= 0 && n <= 50).slice(0, 12); },
+                click: (e, st, {emit, paint}) => { const b = e.target.closest('[data-tds-dash]'); if (!b) return; st.dash = b.dataset.tdsDash ? b.dataset.tdsDash.split(' ').map(Number) : []; emit(); paint(); },
+                emitted: sync,
+                after: (st, el, {emit}) => {
+                    const [a, b] = dashAB(st.dash, C());
+                    [['dl', a, N('Longueur des traits')], ['dg', b, N('Espace entre les traits')]].forEach(([k, v, lab]) => {
+                        const ph = el.querySelector(`[data-tds-${k}]`); if (!ph) return;
+                        const U = UI(), f = U.rangeField ? U.rangeField({min: 1, max: 40, step: 1, value: v, unit: 'px', label: ''}) : Object.assign(document.createElement('input'), {type: 'range', min: 1, max: 40, step: 1, value: v});
+                        const inp = f.input || f; inp.dataset.tdsDk = k; inp.setAttribute('aria-label', t(lab)); ph.replaceWith(f);
+                        inp.addEventListener('input', () => { st.dash = setDash(st.dash, k, Number(inp.value) / C().width); emit(); });
+                    });
+                },
+            });
+        },
+
+        linkShape: (root, mk, onChange, ctx) => {
+            const C = () => linkCtx(ctx);
+            const SIDE = up => [['droit', N('Tout droit'), icoSide('droit', up)], ['courbe', N('Arrondi'), icoSide('courbe', up)], ['diag', N('En biais'), icoSide('diag', up)]];
+            return mountMaker('linkShape', root, mk, onChange, m => `<h4 class="tds-h">${esc(t('✎ Ma forme de lien'))}</h4>`
+                + `<p class="tds-help">${esc(t('Le lien part des parents, passe par une barre, puis arrive à l’enfant. Règle chaque morceau : l’aperçu change tout de suite.'))}</p>`
+                + `<div class="tds-big tds-big2" data-tds-big>${bigShape(m, C())}</div>`
+                + row(N('Départ des parents'), segI('from', m.from, SIDE(true)))
+                + row(N('Place de la barre'), rg('bar', 0, 100, 5, '%', N('Place de la barre'))) + `<p class="tds-help">${esc(t('0 % : la barre touche les parents · 50 % : au milieu · 100 % : elle touche l’enfant.'))}</p>`
+                + row(N('Coins'), segI('corner', m.corner, [['carre', N('Carrés'), icoCorner('carre')], ['rond', N('Arrondis'), icoCorner('rond')], ['coupe', N('Coupés'), icoCorner('coupe')]]))
+                + (m.corner !== 'carre' ? row(N('Taille des coins'), rg('size', 0, 30, 1, 'px', N('Taille des coins'))) : '')
+                + row(N('Arrivée à l’enfant'), segI('to', m.to, SIDE(false)))
+                + row(N('Point de rencontre'), segI('dot', m.dot, JUNC_OPTS.map(([k, l]) => [k, l, icoJunc(k)]))), {
+                emitted: (st, el) => { const big = el.querySelector('[data-tds-big]'); if (big) big.innerHTML = bigShape(st, C()); },
+            });
+        },
 
         box: (root, mk, onChange) => {
             const C_LAB = [N('Haut gauche'), N('Haut droit'), N('Bas droit'), N('Bas gauche')];

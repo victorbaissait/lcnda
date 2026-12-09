@@ -159,6 +159,39 @@ dialog.td-editor .td-tabs.ui-tabs > button:focus-visible { outline: 3px solid va
     :root:not([data-theme="light"]) .td-tile, :root:not([data-theme="light"]) .td-tile-x { background: #232323; }
     :root:not([data-theme="light"]) .td-tile.is-active, :root:not([data-theme="light"]) .td-maker { background: #1f2c3d; }
 }
+/* 💾 Enregistrer mon design (en bas, toujours visible), le nom demandé sur place, et 📂 Mes designs */
+.td-foot { flex-wrap: wrap; gap: 8px; align-items: center; }
+.td-foot .button { max-width: 100%; white-space: normal; }
+.td-savemain { font-weight: 800; }
+.td-foot-state { font-size: 12.5px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.td-foot-state.is-ok { color: var(--ok, #2b8a3e); font-weight: 600; }
+.td-savebar { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: end; padding: 8px 10px; border: 2px solid var(--blue); background: var(--soft, #eef4ff); box-shadow: var(--shadow-small); min-width: 0; box-sizing: border-box; }
+.td-savebar[hidden] { display: none; }
+.td-savebar-l { display: grid; gap: 4px; flex: 1 1 220px; min-width: 0; font-size: 13px; font-weight: 700; }
+.td-savebar-l input { width: 100%; min-width: 0; box-sizing: border-box; }
+.td-savebar-b { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.td-savebar-h { flex: 1 1 100%; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.td-designs { margin: 0 0 10px; border: 2px solid var(--ink); background: var(--white); box-shadow: var(--shadow-small); min-width: 0; }
+.td-designs-head { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--ink); padding: 8px 10px; font: 700 15px/1.2 inherit; cursor: pointer; text-align: left; border-radius: 0; }
+.td-designs-head:hover { background: var(--soft, #eef4ff); }
+.td-designs-n { font-weight: 400; color: var(--muted); }
+.td-designs > .td-help { margin: 0; padding: 0 10px 10px; }
+.td-designs-list { list-style: none; margin: 0; padding: 0 8px 8px; display: grid; gap: 6px; }
+.td-designs-list li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; border: 1px solid var(--ink); padding: 6px 8px; min-width: 0; background: var(--white); }
+.td-designs-list li.is-current { outline: 3px solid var(--blue); outline-offset: -1px; }
+.td-designs-list li.is-flash { animation: td-flash 1.4s ease-out; }
+@keyframes td-flash { from { background: #d3f9d8; } to { background: var(--white); } }
+.td-designs-list .td-sw { margin: 0; flex: 0 0 auto; }
+.td-md-name { display: grid; gap: 1px; flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+.td-md-name small { color: var(--muted); font-size: 11.5px; }
+.td-md-acts, .td-md-edit { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; max-width: 100%; }
+.td-md-edit { flex: 1 1 100%; }
+.td-md-edit input { flex: 1 1 160px; min-width: 0; box-sizing: border-box; }
+.td-md-acts .button { white-space: normal; max-width: 100%; }
+.td-md-del:hover { background: var(--danger, #c92a2a); color: #fff; }
+:root[data-theme="dark"] .td-designs, :root[data-theme="dark"] .td-designs-list li { background: #232323; }
+:root[data-theme="dark"] .td-savebar { background: #1f2c3d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .td-designs, :root:not([data-theme="light"]) .td-designs-list li { background: #232323; } :root:not([data-theme="light"]) .td-savebar { background: #1f2c3d; } }
 @media (max-width: 900px) {
     .td-body { grid-template-columns: minmax(0, 1fr); padding: 12px; }
     .td-main { order: -1; }
@@ -173,4 +206,9 @@ dialog.td-editor .td-tabs.ui-tabs > button:focus-visible { outline: 3px solid va
     .td-name-row, .td-font-row { grid-template-columns: minmax(0, 1fr); }
     .td-editor .modal-head { padding: 12px; }
     .td-editor .modal-head h2 { font-size: 20px; }
+    .td-foot { gap: 6px; padding: 8px 10px; }
+    .td-foot .button { padding: 7px 10px; font-size: 13px; }
+    .td-savemain { order: -1; flex: 1 1 100%; }
+    .td-foot-state, .td-foot .spacer { display: none; }
+    .td-md-acts .button { flex: 1 1 auto; }
 }

@@ -1,5 +1,5 @@
 /* 🎨 Design des arbres : les deux calques des vrais arbres de Graphiques (ascendants, descendants, sablier, comparaison).
- *  1. les liens en SVG : la forme, le trait, les flèches et pastilles, la couleur (ou celle du sexe du parent) et l'épaisseur du design,
+ *  1. les liens en SVG : la forme (aussi ✎ ma forme de lien, 'custom' + shapeMk, et « Mes formes de liens », 'mine:<id>'), le trait, les flèches et pastilles, la couleur (ou celle du sexe du parent) et l'épaisseur du design,
  *     dessinés par la boîte à formes (LCNDA_EXT.treeDesignShapes.linksSvg) dans UN SVG sous les cases ; les liens CSS (.tree li::before…)
  *     sont alors cachés (classe gp-svg-links sur .tree) ;
  *  2. la bande des générations (layout.band) : une bande par rangée derrière l'arbre, nom (bandLabel : préréglages, ✎ mes propres
@@ -113,7 +113,7 @@
         const uid = `gpl${(++seq).toString(36)}`, style = L.style || L.dash || 'solid';
         let i = 0, inner = '';
         groups.forEach(g => {
-            const s = String(sh.linksSvg(g.pairs, {shape: L.shape, style, color: g.c, width: w, mk: LS?.mk || L.mk || {}, curve: L.curve, horiz: false, bh: nb ? bh / nb : 60, uid: `${uid}g${i++}`, inner: true}) || '');
+            const s = String(sh.linksSvg(g.pairs, {shape: L.shape, shapeMk: LS?.shapeMk || L.shapeMk || {}, style, color: g.c, width: w, mk: LS?.mk || L.mk || {}, curve: L.curve, horiz: false, bh: nb ? bh / nb : 60, uid: `${uid}g${i++}`, inner: true}) || '');
             inner += `<g${g.unk ? ' class="gp-l-unk"' : ''}>${s}</g>`;
         });
         inner = inner.split(SENT).join('currentColor');
