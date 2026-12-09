@@ -47,7 +47,7 @@
         return `<small class="sacte-ex${e.cited ? ' is-cited' : ''}" title="${esc(e.cited ? T('déjà cité avec cet acte') : T('existe déjà : la citation y sera ajoutée'))}">${e.cited ? '✓ ' + esc(T('cité')) : '↪ ' + esc(T('existe'))}</small>`;
     };
 
-    async function openGrid(q) {
+    async function openGrid(q, extra = {}) {
         if (readOnly()) return;
         let d;
         try { d = await get({op: 'grid', ...q}); } catch (e) { toast(e.message, 'error'); return; }
@@ -77,7 +77,10 @@
                 <label>${esc(T('Ou une nouvelle source : titre'))}<input type="text" data-sacte-src-title maxlength="500"></label>
                 <label>${esc(T('Page, vue, n° d’acte'))}<input type="text" data-sacte-src-page maxlength="500"></label></div>`;
         const actLine = [T(act.label || ''), act.date, act.place].filter(Boolean).join(' · ');
-        const body = `<p class="form-help">${esc(actLine)}</p>${srcBlock}
+        // 📜 depuis l'Atelier de transcription : le texte transcrit, à lire à côté de la grille (repliable)
+        const txText = String(extra.text || '').trim();
+        const txBlock = txText ? `<details class="sacte-tx" open><summary>📜 ${esc(T('Le texte transcrit'))}</summary><div class="sacte-tx-text" tabindex="0" role="region" aria-label="${esc(T('Le texte transcrit'))}">${esc(txText.slice(0, 50000))}</div></details>` : '';
+        const body = `<p class="form-help">${esc(actLine)}</p>${srcBlock}${txBlock}
             <div class="sacte-grid" role="table" aria-label="${esc(T('Les gens de l’acte et ce qu’on y lit'))}"><div class="sacte-head" role="row" aria-hidden="true"><span>${esc(T('Personne'))}</span>${COLS.map(c => `<span>${c[1]} ${esc(T(c[2]))}</span>`).join('')}</div><div class="sacte-rows"></div></div>
             <div class="sacte-shared" hidden></div>
             <div class="sacte-add"><button type="button" class="button small secondary" data-sacte-add>＋ ${esc(T('une personne'))}</button>
@@ -121,7 +124,7 @@
             return {i, person_id: p.person_id || 0, ...(p.isNew ? {new: p.newData} : {}), role: p.addRole || '', cells};
         }).filter(Boolean);
         const addRow = p => { keep(); rows.push(p); draw(); refresh(); dlg.querySelector('.sacte-rows').lastElementChild?.querySelector('input')?.focus(); };
-        dlg = ext.openDialog?.({eyebrow: T('🧾 SAISIR DEPUIS L’ACTE'), title: d.source?.title || T(act.label || 'Acte'), wide: true, submitLabel: T('✓ Enregistrer'), body,
+        dlg = ext.openDialog?.({eyebrow: T('🧾 SAISIR DEPUIS L’ACTE'), title: d.source?.title || d.tx?.title || T(act.label || 'Acte'), wide: true, submitLabel: T('✓ Enregistrer'), body,
             onOpen: dl => {
                 dl.classList.add('sacte-dialog');
                 dl.addEventListener('input', e => { if (e.target.closest('[data-row]')) { if (e.target.dataset.k === 'residence') shared(); refresh(); } });
@@ -187,30 +190,86 @@
         let lab = form.querySelector('.sacte-media-field');
         if (!lab) {
             lab = document.createElement('div'); lab.className = 'sacte-media-field span-2';
-            lab.innerHTML = `<label>${esc(T('Image de l’acte'))}<select name="citation_media_id"><option value="">${esc(T('Aucune'))}</option></select></label><span class="sacte-media-thumb" aria-hidden="true"></span><button type="button" class="button small secondary" data-sacte-media-pick>🖼 ${esc(T('Choisir une image…'))}</button>`;
+            lab.innerHTML = `<label>${esc(T('Image de l’acte'))}<select name="citation_media_id"><option value="">${esc(T('Aucune'))}</option></select></label><span class="sacte-media-thumb" aria-hidden="true"></span>
+                <span class="sacte-media-acts"><button type="button" class="button small secondary" data-sacte-media-pick>🖼 ${esc(T('Choisir une image…'))}</button><button type="button" class="button small secondary" data-sacte-media-upload>⤒ ${esc(T('Envoyer un fichier'))}</button><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden data-sacte-media-file aria-label="${esc(T('Envoyer un fichier'))}"><button type="button" class="button small secondary" data-sacte-media-undo hidden>↶ ${esc(T('Annuler'))}</button></span>`;
             const after = form.querySelector('.sp-quality') || form.elements.page?.closest('label');
             if (after) after.insertAdjacentElement('afterend', lab); else form.querySelector('.form-grid')?.appendChild(lab);
             const sel = lab.querySelector('select');
-            sel.addEventListener('change', () => thumbOf(lab));
+            sel.addEventListener('change', () => { remember(lab); thumbOf(lab); });
             lab.querySelector('[data-sacte-media-pick]').addEventListener('click', async () => {
                 const it = await ext.pickImage?.({eyebrow: T('IMAGE DE L’ACTE'), title: T('Choisir l’image de l’acte'), filters: false});
                 if (!it || !it.id) return;
+                remember(lab);
                 addOption(sel, {id: it.id, title: it.title || it.filename || '', thumb: it.thumbnail || it.filename ? 'media/' + encodeURIComponent(it.thumbnail || it.filename) : ''});
                 sel.value = String(it.id); thumbOf(lab);
             });
+            const file = lab.querySelector('[data-sacte-media-file]');
+            lab.querySelector('[data-sacte-media-upload]').addEventListener('click', () => {
+                if (readOnly()) return;
+                if (!sourceIdOf(dialog)) { toast(T('Enregistre d’abord la source : l’image y sera reliée.'), 'error'); return; }
+                file.value = ''; file.click();
+            });
+            file.addEventListener('change', () => { const f = file.files?.[0]; file.value = ''; if (f) uploadImage(dialog, lab, f); });
+            lab.querySelector('[data-sacte-media-undo]').addEventListener('click', () => undoMedia(dialog, lab));
         }
+        lab._sacte = null; lab.querySelector('[data-sacte-media-undo]').hidden = true;
         lab.hidden = readOnly();
         const sel = lab.querySelector('select');
         const seq = ++mediaSeq;
         const linkId = Number(form.elements.link_id?.value) || 0, sourceId = Number(form.elements.source_id?.value || form.elements.id?.value) || 0;
         const eventId = form.elements.entity_type?.value === 'event' ? Number(form.elements.event_id?.value) || 0 : 0;
-        sel.innerHTML = `<option value="">${esc(T('Aucune'))}</option>`; thumbOf(lab);
+        sel.innerHTML = `<option value="">${esc(T('Aucune'))}</option>`; sel.dataset.sacteNow = ''; thumbOf(lab);
         if (!linkId && !sourceId && !eventId) return;
         let r; try { r = await get({op: 'media', link_id: linkId, source_id: sourceId, event_id: eventId}); } catch (_) { return; }
         if (seq !== mediaSeq) return;
         (r.items || []).forEach(it => addOption(sel, it));
         sel.value = r.current ? String(r.current) : '';
+        sel.dataset.sacteNow = sel.value;
         thumbOf(lab);
+    }
+    /* ⤒ Envoyer un fichier : le même envoi que les Médias (upload.php : jeton CSRF, consultation et invité refusés, formats et
+     * tailles vérifiés), relié à la source ; « ↶ Annuler » retire le choix, et le média s'il vient de cet envoi. */
+    const sourceIdOf = dialog => { const f = dialog.querySelector('form'); return Number(f?.elements.source_id?.value || f?.elements.id?.value || dialog.querySelector('[data-sp-chosen-id]')?.dataset.spChosenId) || 0; };
+    function remember(lab) {
+        const sel = lab.querySelector('select');
+        if (!lab._sacte) lab._sacte = {prev: sel.dataset.sacteNow ?? sel.value, created: 0};
+        sel.dataset.sacteNow = sel.value;
+        lab.querySelector('[data-sacte-media-undo]').hidden = false;
+    }
+    async function uploadImage(dialog, lab, f) {
+        const sid = sourceIdOf(dialog), sel = lab.querySelector('select'), btn = lab.querySelector('[data-sacte-media-upload]');
+        const tooBig = A().mediaLimits?.fileError?.(f, 'image');
+        if (tooBig) { toast(tooBig, 'error'); return; }
+        const fd = new FormData();
+        fd.append('source_id', String(sid)); fd.append('title', f.name.replace(/\.[^.]+$/, '')); fd.append('files[]', f, f.name); fd.append('csrf', S().csrf || '');
+        btn.disabled = true;
+        try {
+            const r = await fetch('upload.php', {method: 'POST', body: fd, headers: {'X-CSRF-Token': S().csrf || ''}});
+            const j = await r.json().catch(() => ({error: T('Réponse illisible du serveur')}));
+            if (!r.ok || j.error) throw new Error(j.error || T('Envoi impossible'));
+            const id = Number((j.media || [])[0]) || 0;
+            if (!id) throw new Error(T('Envoi impossible'));
+            const was = lab._sacte?.created || 0;
+            remember(lab);
+            lab._sacte.created = id;
+            if (was && was !== id) post({op: 'media_drop', media_id: was, source_id: sid}).catch(() => {});
+            let it = null; try { it = ((await get({op: 'media', source_id: sid})).items || []).find(x => Number(x.id) === id); } catch (_) {}
+            addOption(sel, it || {id, title: f.name, thumb: ''});
+            sel.value = String(id); sel.dataset.sacteNow = sel.value; thumbOf(lab);
+            toast(T('Image envoyée et reliée à la source.'));
+        } catch (e) { toast(e.message, 'error'); }
+        finally { btn.disabled = false; }
+    }
+    async function undoMedia(dialog, lab) {
+        const st = lab._sacte, sel = lab.querySelector('select');
+        lab._sacte = null; lab.querySelector('[data-sacte-media-undo]').hidden = true;
+        if (!st) return;
+        sel.value = st.prev || ''; if (sel.value !== (st.prev || '')) sel.value = '';
+        sel.dataset.sacteNow = sel.value; thumbOf(lab);
+        if (!st.created) return;
+        sel.querySelector(`option[value="${st.created}"]`)?.remove();
+        try { await post({op: 'media_drop', media_id: st.created, source_id: sourceIdOf(dialog)}); ext.mediaChanged?.({action: 'delete', ids: [st.created]}); }
+        catch (e) { toast(e.message, 'error'); }
     }
     const WHY = {source: 'déjà reliée à la source', citation: 'image d’une autre citation', event: 'image de l’événement', census: 'image du recensement', current: 'image de cette citation'};
     function addOption(sel, it) {
@@ -268,6 +327,14 @@
             const owner = Number(e.evp_owner_id || e.person_id) || 0;
             if (tag === 'RESI' && e.scope !== 'family' && !Number(e.family_id) && owner === pid) btn('data-sacte-share', '👥＋', T('👥 Partager avec…'), T('Partager avec…'));
         });
+        // 📜 l'Atelier de transcription : « 🧾 Saisir depuis l'acte » à l'étape « Ajouter à la généalogie »
+        root.querySelectorAll('dialog.h-tx-dlg [data-tx-pane="add"]:not([data-sacte])').forEach(pane => {
+            pane.dataset.sacte = '1';
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'sacte-tx-btn'; b.dataset.sacteTx = '1';
+            b.title = T('Les gens de l’acte et ce qu’on y lit, avec la même source'); b.textContent = '🧾 ' + T('Saisir depuis l’acte');
+            const at = pane.querySelector('.h-tx-addbtn');
+            if (at) at.insertAdjacentElement('afterend', b); else pane.prepend(b);
+        });
         // 🏠 la fenêtre d'un recensement : « 🧾 Saisir depuis l'acte » sous le foyer
         root.querySelectorAll('.rcf-panel[data-census-id]').forEach(panel => {
             const cid = Number(panel.dataset.censusId) || 0;
@@ -280,9 +347,10 @@
     let queued = false;
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; decorate(document); }); } }).observe(document.documentElement, {childList: true, subtree: true});
     document.addEventListener('click', async e => {
-        const t = e.target.closest?.('[data-sacte-link],[data-sacte-event],[data-sacte-census],[data-sacte-census-from],[data-sacte-share]');
+        const t = e.target.closest?.('[data-sacte-tx],[data-sacte-link],[data-sacte-event],[data-sacte-census],[data-sacte-census-from],[data-sacte-share]');
         if (!t || readOnly()) return;
         e.preventDefault(); e.stopPropagation();
+        if (t.dataset.sacteTx) return fromTranscription(t.closest('dialog.h-tx-dlg'));
         if (t.dataset.sacteLink) return openGrid({link_id: Number(t.dataset.sacteLink)});
         if (t.dataset.sacteEvent) return openGrid({event_id: Number(t.dataset.sacteEvent)});
         if (t.dataset.sacteCensus) return openGrid({census_id: Number(t.dataset.sacteCensus)});
@@ -291,6 +359,14 @@
     }, true);
 
     /* ═════════════ ↪ Recensement → foyer ; 👥 Partager avec… ═════════════ */
+    /** 📜 la transcription ouverte : son image mène à l'acte (citation, événement, recensement) ou à la source ; sinon la source est demandée */
+    function fromTranscription(dlg) {
+        const tx = dlg?.txApi?.get?.() || {};
+        const val = k => dlg?.querySelector(`[data-tx="${k}"]`)?.value ?? tx[k] ?? '';
+        return openGrid({tx: 1, transcription_id: Number(tx.id) || 0, media_id: Number(tx.media_id) || 0, date_text: val('date_text'), place: val('place')},
+            {text: dlg?.querySelector('[data-tx-body]')?.value ?? tx.body ?? ''});
+    }
+
     async function censusFromEvent(eventId) {
         try {
             const r = await post({op: 'census_from_event', event_id: eventId});
@@ -321,5 +397,5 @@
 
     const start = () => { watchSourceDialog(); decorate(document); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-    ext.saisieActe = {openGrid, censusFromEvent, shareDialog, mediaField, last: null};
+    ext.saisieActe = {openGrid, fromTranscription, censusFromEvent, shareDialog, mediaField, last: null};
 })();

@@ -20,7 +20,9 @@ try {
     $collectionType=safe_text($_POST['collection_type']??'');$collectionId=safe_int($_POST['collection_id']??0);
     if(!in_array($collectionType,HERITAGE_COLLECTION_TYPES,true)){$collectionType='';$collectionId=0;}$collectionRole=mb_substr(safe_text($_POST['collection_role']??''),0,40);
     if($collectionType&&!$collectionId)throw new RuntimeException('Objet ou souvenir manquant');
-    if(!$personId&&!$battueItemId&&!$archiveDigestId&&!$collectionType)throw new RuntimeException('Personne, annotation de battue ou dépouillement manquant');
+    // 🖼 l'image de l'acte d'une citation (lib/saisie_acte.php) : un fichier envoyé depuis la fenêtre de source, relié à la source
+    $sourceId=(!$personId&&!$battueItemId&&!$archiveDigestId&&!$collectionType)?safe_int($_POST['source_id']??0):0;
+    if(!$personId&&!$battueItemId&&!$archiveDigestId&&!$collectionType&&!$sourceId)throw new RuntimeException('Personne, annotation de battue ou dépouillement manquant');
     if(empty($_FILES['files']))throw new RuntimeException('Aucun fichier reçu');
     $files=$_FILES['files'];$count=is_array($files['name'])?count($files['name']):1;$allowed=[
         'image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/gif'=>'gif','application/pdf'=>'pdf',
@@ -49,6 +51,12 @@ try {
             $eventId=0;
             $censusId=0;
             $investigationId=0;
+        }
+        $sourceTitle='';
+        if($sourceId){
+            $checkSource=$pdo->prepare('SELECT title FROM sources WHERE id=?');$checkSource->execute([$sourceId]);$sourceTitle=$checkSource->fetchColumn();
+            if($sourceTitle===false)throw new RuntimeException('Source introuvable : elle a peut-être été supprimée ou fusionnée.');
+            $sourceTitle=(string)$sourceTitle;$eventId=0;$censusId=0;$investigationId=0;
         }
         if(!$investigationId&&!$censusId&&!$battueItemId&&!$archiveDigestId&&!$collectionType&&$personId&&($_POST['create_event']??'')==='1'){
             $typeId=safe_int($_POST['create_event_type_id']??0);
@@ -99,13 +107,15 @@ try {
             }elseif($archiveDigestId){
                 $pdo->prepare('INSERT INTO archive_digest_media(archive_digest_id,media_id,page_number) VALUES(?,?,?)')->execute([$archiveDigestId,$mediaId,$archiveDigestPageNumber]);
             }else{
-                $entityType=$battueItemId?'battue_item':($entityTypeOverride&&in_array($entityTypeOverride,$allowedOverrides,true)?'person':($censusId?'census':($eventId?'event':'person')));$entityId=$battueItemId?:($entityTypeOverride==='military'?$personId:($censusId?:($eventId?:$personId)));$pdo->prepare('INSERT INTO media_links(media_id,entity_type,entity_id,position) VALUES(?,?,?,?)')->execute([$mediaId,$entityType,$entityId,microtime(true)]);
+                $entityType=$sourceId?'source':($battueItemId?'battue_item':($entityTypeOverride&&in_array($entityTypeOverride,$allowedOverrides,true)?'person':($censusId?'census':($eventId?'event':'person'))));$entityId=$sourceId?:($battueItemId?:($entityTypeOverride==='military'?$personId:($censusId?:($eventId?:$personId))));$pdo->prepare('INSERT INTO media_links(media_id,entity_type,entity_id,position) VALUES(?,?,?,?)')->execute([$mediaId,$entityType,$entityId,microtime(true)]);
             }
+            if($sourceId)log_change($pdo,'media',$mediaId,'upload','Image de l’acte envoyée pour la source « '.$sourceTitle.' »',null,['source_id'=>$sourceId]);
             $created[]=$mediaId;
             if($investigationId){$pdo->prepare('INSERT INTO investigation_media(investigation_id,media_id,verdict,reason,folder_id) VALUES(?,?,?,?,?)')->execute([$investigationId,$mediaId,($_POST['investigation_verdict']??'interesting')==='rejected'?'rejected':'interesting',safe_text($_POST['investigation_reason']??''),$investigationFolderId]);$linkId=(int)$pdo->lastInsertId();$checkItem=$pdo->prepare('SELECT 1 FROM investigation_items WHERE id=? AND investigation_id=?');$linkItem=$pdo->prepare('INSERT OR IGNORE INTO investigation_media_items(investigation_media_id,investigation_item_id) VALUES(?,?)');foreach((array)($_POST['investigation_item_ids']??[]) as $itemId){$itemId=safe_int($itemId);$checkItem->execute([$itemId,$investigationId]);if($itemId&&$checkItem->fetchColumn())$linkItem->execute([$linkId,$itemId]);}}
         }
         if($collectionType)log_change($pdo,$collectionType,$collectionId,'upload',count($created).' média(s) ajouté(s)');
         else if($battueItemId)log_change($pdo,'battue_item',$battueItemId,'upload',count($created).' média(s) ajouté(s)');
+        else if($sourceId)log_change($pdo,'source',$sourceId,'upload',count($created).' média(s) ajouté(s)');
         else if($archiveDigestId)log_change($pdo,'archive_digest',$archiveDigestId,'upload',count($created).' média(s) ajouté(s)');
         else log_change($pdo,'person',$personId,'upload',count($created).' média(s) ajouté(s)');
         $pdo->commit();json_response(['ok'=>true,'media'=>$created]+(!empty($bigNotices)?['notice'=>implode("\n",array_map(fn($n,$m)=>"{$n} : {$m}",array_keys($bigNotices),$bigNotices))]:[]));

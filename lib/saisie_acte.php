@@ -15,7 +15,9 @@ declare(strict_types=1);
  *  GET  api.php?action=sacte_get&op=grid&(link_id|event_id|census_id)=…   la grille
  *  GET  api.php?action=sacte_get&op=media&link_id=&source_id=&event_id=&census_id=   les images proposées pour une citation
  *  GET  api.php?action=sacte_get&op=share&event_id=…                         « 👥 Partager avec… » : le foyer et les mêmes domiciles
- *  POST api.php?action=sacte_post {op: save | undo | census_from_event | resi_share | undo_log}
+ *  POST api.php?action=sacte_post {op: save | undo | census_from_event | resi_share | undo_log | media_drop}
+ *  🖼 « ⤒ Envoyer un fichier » (image de l'acte) : upload.php avec source_id (mêmes vérifications : CSRF, consultation, invité,
+ *  formats et tailles) ; « ↶ Annuler » : media_drop supprime le média seulement s'il vient de cet envoi et n'est relié à rien d'autre.
  * Mode consultation et appareil invité : les écritures sont refusées avant d'arriver ici (kiosk_guard, lib/reseau_local.php) ;
  * le jeton CSRF est vérifié par api.php ; chaque fiche touchée passe par assert_person_unlocked / assert_event_unlocked.
  * Écran : assets/js/app-saisie-acte.js. Essai : tests/test-sources-partagees-e.js.
@@ -49,6 +51,7 @@ function sacte_post(PDO $pdo, array $d): array
         'census_from_event' => sacte_census_from_event($pdo, safe_int($d['event_id'] ?? 0)),
         'resi_share' => sacte_resi_share($pdo, $d),
         'undo_log' => sacte_undo_log($pdo, safe_int($d['undo_id'] ?? 0)),
+        'media_drop' => sacte_media_drop($pdo, safe_int($d['media_id'] ?? 0), safe_int($d['source_id'] ?? 0)),
         default => throw new LcndaBadInput('Action inconnue'),
     };
 }
@@ -96,6 +99,8 @@ function sacte_context(PDO $pdo, array $q): array
         $census = rcf_record($pdo, $cid);
         $s = $pdo->prepare("SELECT id FROM source_links WHERE entity_type='census' AND entity_id=? ORDER BY id LIMIT 1"); $s->execute([$cid]);
         if ($l = (int) $s->fetchColumn()) { $link = spart_link($pdo, $l); }
+    } elseif (!empty($q['tx'])) {
+        return sacte_tx_context($pdo, $q);
     } else {
         throw new LcndaBadInput('Choisis l’acte (une citation, un événement ou un recensement).');
     }
@@ -111,6 +116,61 @@ function sacte_context(PDO $pdo, array $q): array
         $act = ['kind' => 'person', 'id' => $person, 'tag' => '', 'label' => 'Fiche', 'date' => '', 'year' => null, 'place_id' => null, 'place' => ''];
     }
     return ['link' => $link, 'event' => $event, 'census' => $census, 'act' => $act];
+}
+
+/**
+ * 📜 depuis l'Atelier de transcription (tx=1, transcription_id ou media_id) : l'acte se retrouve par l'image transcrite —
+ * une citation dont c'est l'image de l'acte (citation_json.media_id), sinon l'événement ou le recensement qui a cette image,
+ * sinon la source qui l'a (la grille cite alors cette source sur chaque fait, sans acte), sinon rien : la source est demandée.
+ * Les personnes reliées dans la transcription sont ajoutées aux gens de l'acte.
+ */
+function sacte_tx_context(PDO $pdo, array $q): array
+{
+    $tx = ['id' => 0, 'title' => '', 'media_id' => safe_int($q['media_id'] ?? 0), 'date' => sacte_txt($q['date_text'] ?? '', 120), 'place' => sacte_txt($q['place'] ?? '', 160), 'people' => []];
+    if ($tid = safe_int($q['transcription_id'] ?? 0)) {
+        require_once __DIR__ . '/transcriptions.php';
+        act_transcriptions_ensure($pdo);
+        $s = $pdo->prepare('SELECT id, title, media_id, date_text, place, data_json FROM act_transcriptions WHERE id=?'); $s->execute([$tid]);
+        $r = $s->fetch(PDO::FETCH_ASSOC);
+        if (!$r) { throw new RuntimeException('Transcription introuvable.'); }
+        $data = json_decode((string) $r['data_json'], true) ?: [];
+        $tx = ['id' => (int) $r['id'], 'title' => (string) $r['title'], 'media_id' => (int) $r['media_id'], 'date' => (string) $r['date_text'], 'place' => (string) $r['place'], 'people' => []];
+        foreach (array_slice(is_array($data['people'] ?? null) ? $data['people'] : [], 0, SACTE_MAX_ROWS) as $p) {
+            if (is_array($p) && ($pid = safe_int($p['person_id'] ?? 0)) && person_exists($pdo, $pid)) { $tx['people'][$pid] ??= sacte_txt($p['role'] ?? '', 60); }
+        }
+    }
+    if ($tx['media_id'] && !record_exists($pdo, 'media', $tx['media_id'])) { $tx['media_id'] = 0; }
+    $mid = $tx['media_id']; $ctx = null; $sourceId = 0;
+    if ($mid) {
+        if (srcm_has_col($pdo, 'source_links', 'citation_json')) {
+            $s = $pdo->prepare("SELECT id FROM source_links WHERE json_valid(citation_json) AND CAST(json_extract(citation_json,'$.media_id') AS INTEGER)=? AND entity_type IN ('event','census') ORDER BY id LIMIT 1");
+            $s->execute([$mid]);
+            if ($l = (int) $s->fetchColumn()) { $ctx = sacte_context($pdo, ['link_id' => $l]); }
+        }
+        foreach (['event' => 'event_id', 'census' => 'census_id'] as $type => $key) {
+            if ($ctx) { break; }
+            $s = $pdo->prepare('SELECT entity_id FROM media_links WHERE media_id=? AND entity_type=? ORDER BY position, id LIMIT 1'); $s->execute([$mid, $type]);
+            if ($id = (int) $s->fetchColumn()) { try { $ctx = sacte_context($pdo, [$key => $id]); } catch (Throwable) { $ctx = null; } }
+        }
+        if (!$ctx) {
+            $s = $pdo->prepare("SELECT ml.entity_id FROM media_links ml JOIN sources s ON s.id=ml.entity_id WHERE ml.media_id=? AND ml.entity_type='source' ORDER BY ml.position, ml.id LIMIT 1"); $s->execute([$mid]);
+            $sourceId = (int) $s->fetchColumn();
+        }
+    }
+    if (!$ctx) {
+        $year = preg_match('/(?<!\d)(1[0-9]{3}|20[0-9]{2})(?!\d)/', $tx['date'], $m) ? (int) $m[1] : null;
+        $ctx = ['link' => null, 'event' => null, 'census' => null,
+            'act' => ['kind' => 'free', 'id' => 0, 'tag' => '', 'label' => 'Transcription', 'date' => $tx['date'], 'year' => $year, 'place_id' => null, 'place' => $tx['place']]];
+        if ($sourceId) {
+            $s = $pdo->prepare('SELECT id, title FROM sources WHERE id=?'); $s->execute([$sourceId]);
+            $src = $s->fetch(PDO::FETCH_ASSOC);
+            // la citation de chaque fait : cette source, et l'image transcrite comme image de l'acte
+            $ctx['link'] = ['id' => 0, 'entity_type' => 'free', 'entity_id' => 0, 'source_record_id' => (int) $src['id'], 'title' => (string) $src['title'], 'page' => '', 'quality' => '', 'note' => '',
+                'citation_json' => json_encode(['media_id' => $mid])];
+        }
+    }
+    $ctx['tx'] = $tx;
+    return $ctx;
 }
 
 /**
@@ -160,9 +220,11 @@ function sacte_people(PDO $pdo, array $ctx): array
     } elseif ($act['kind'] === 'family') {
         $f = $pdo->prepare('SELECT partner1_id, partner2_id FROM families WHERE id=?'); $f->execute([(int) $act['id']]);
         foreach ($f->fetch(PDO::FETCH_NUM) ?: [] as $x) { if ($x) { $add((int) $x, 'spouse', 'époux'); } }
-    } elseif ($act['id']) {
+    } elseif ($act['kind'] !== 'free' && $act['id']) {
         $add((int) $act['id'], 'principal', 'principal');
     }
+    // 📜 les personnes reliées dans la transcription
+    foreach ($ctx['tx']['people'] ?? [] as $pid => $role) { $add((int) $pid, 'participant', (string) $role); }
     return array_slice($out, 0, SACTE_MAX_ROWS, true);
 }
 
@@ -243,7 +305,8 @@ function sacte_grid(PDO $pdo, array $q): array
         $c = json_decode((string) ($link['citation_json'] ?? ''), true);
         $source = ['link_id' => (int) $link['id'], 'source_id' => $srcId, 'title' => (string) $link['title'], 'page' => (string) $link['page'], 'reference' => is_array($c) ? citation_reference($c) : ''];
     }
-    return ['act' => $act, 'source' => $source, 'people' => $rows, 'roles' => $act['kind'] === 'census' ? evp_roles() : SACTE_EVENT_ROLES, 'read_only' => $kiosk];
+    $tx = isset($ctx['tx']) ? ['id' => (int) $ctx['tx']['id'], 'title' => (string) $ctx['tx']['title'], 'media_id' => (int) $ctx['tx']['media_id']] : null;
+    return ['act' => $act, 'source' => $source, 'people' => $rows, 'roles' => $act['kind'] === 'census' ? evp_roles() : ($act['kind'] === 'free' ? new stdClass() : SACTE_EVENT_ROLES), 'read_only' => $kiosk] + ($tx ? ['tx' => $tx] : []);
 }
 
 // ─── 2. enregistrer la grille ────────────────────────────────────────────────────────────
@@ -294,7 +357,7 @@ function sacte_save(PDO $pdo, array $d): array
         $sid = safe_int($nc['source_id'] ?? 0); $title = sacte_txt($nc['title'] ?? '', 500);
         if ($sid && !record_exists($pdo, 'sources', $sid)) { throw new RuntimeException('Source introuvable : elle a peut-être été supprimée ou fusionnée.'); }
         if (!$sid && $title === '') { throw new LcndaBadInput('Choisis d’abord la source de l’acte (ou donne son titre).'); }
-        if (!in_array($act['kind'], ['event', 'census'], true)) { throw new LcndaBadInput('Choisis d’abord la source de l’acte.'); }
+        if (!in_array($act['kind'], ['event', 'census', 'free'], true)) { throw new LcndaBadInput('Choisis d’abord la source de l’acte.'); }
         $newCite = ['source_id' => $sid, 'title' => $title, 'page' => sacte_txt($nc['page'] ?? '', 500), 'note' => sacte_txt($nc['note'] ?? '', 5000)];
     }
     if ($act['kind'] === 'event') { assert_event_unlocked($pdo, (int) $act['id']); }
@@ -340,9 +403,16 @@ function sacte_save(PDO $pdo, array $d): array
             $pdo->prepare("INSERT INTO sources(source_type,title,author,agency,publication,url,text) VALUES('archive',?,'','','','','')")->execute([$newCite['title']]);
             $sid = (int) $pdo->lastInsertId();
         }
-        $pdo->prepare('INSERT INTO source_links(entity_type,entity_id,source_record_id,page,quality,note) VALUES(?,?,?,?,?,?)')->execute([$act['kind'], (int) $act['id'], $sid, $newCite['page'], '', $newCite['note']]);
-        $l = spart_link($pdo, (int) $pdo->lastInsertId());
-        $count['citations']++;
+        if ($act['kind'] === 'free') {
+            // 📜 depuis une transcription sans acte : pas de citation sur un acte, seulement sur chaque fait (avec l'image transcrite)
+            $t = $pdo->prepare('SELECT title FROM sources WHERE id=?'); $t->execute([$sid]);
+            $mid = (int) ($ctx['tx']['media_id'] ?? 0);
+            $l = ['id' => 0, 'source_record_id' => $sid, 'title' => (string) $t->fetchColumn(), 'page' => $newCite['page'], 'quality' => '', 'note' => $newCite['note'], 'citation_json' => $mid ? json_encode(['media_id' => $mid]) : ''];
+        } else {
+            $pdo->prepare('INSERT INTO source_links(entity_type,entity_id,source_record_id,page,quality,note) VALUES(?,?,?,?,?,?)')->execute([$act['kind'], (int) $act['id'], $sid, $newCite['page'], '', $newCite['note']]);
+            $l = spart_link($pdo, (int) $pdo->lastInsertId());
+            $count['citations']++;
+        }
     }
     $src = (int) $l['source_record_id'];
     $date = (string) $act['date']; $placeId = $act['place_id'];
@@ -546,6 +616,31 @@ function sacte_media_options(PDO $pdo, array $q): array
         }
     }
     return ['current' => $current && isset($ids[$current]) ? $current : 0, 'items' => $items];
+}
+
+/**
+ * ↶ Annuler un « ⤒ Envoyer un fichier » de la fenêtre de source : le média part (dans le journal, restaurable) seulement s'il a
+ * été envoyé pour cette source (upload.php, journal) et n'est relié à rien d'autre ; sinon il est gardé. La citation de cette
+ * source qui l'aurait déjà pris comme image de l'acte le perd.
+ */
+function sacte_media_drop(PDO $pdo, int $mediaId, int $sourceId): array
+{
+    if (!$mediaId || !$sourceId) { throw new LcndaBadInput('Image ou source manquante.'); }
+    if (!record_exists($pdo, 'media', $mediaId)) { return ['deleted' => false, 'kept' => false]; }
+    $s = $pdo->prepare("SELECT 1 FROM change_log WHERE entity_type='media' AND entity_id=? AND action='upload' AND json_valid(after_json) AND CAST(json_extract(after_json,'$.source_id') AS INTEGER)=? LIMIT 1");
+    $s->execute([$mediaId, $sourceId]);
+    $mine = (bool) $s->fetchColumn();
+    $o = $pdo->prepare("SELECT count(*) FROM media_links WHERE media_id=? AND NOT (entity_type='source' AND entity_id=?)"); $o->execute([$mediaId, $sourceId]);
+    $elsewhere = (int) $o->fetchColumn() > 0;
+    $hasJson = srcm_has_col($pdo, 'source_links', 'citation_json');
+    if ($hasJson) {
+        $c = $pdo->prepare("SELECT count(*) FROM source_links WHERE source_record_id<>? AND json_valid(citation_json) AND CAST(json_extract(citation_json,'$.media_id') AS INTEGER)=?"); $c->execute([$sourceId, $mediaId]);
+        $elsewhere = $elsewhere || (int) $c->fetchColumn() > 0;
+    }
+    if (!$mine || $elsewhere || (function_exists('media_dependent_rows') && ($dep = media_dependent_rows($pdo, $mediaId)) && (!empty($dep['rows']) || !empty($dep['nulls'])))) { return ['deleted' => false, 'kept' => true]; }
+    if ($hasJson) { $pdo->prepare("UPDATE source_links SET citation_json=json_remove(citation_json,'$.media_id') WHERE source_record_id=? AND json_valid(citation_json) AND CAST(json_extract(citation_json,'$.media_id') AS INTEGER)=?")->execute([$sourceId, $mediaId]); }
+    delete_media($pdo, ['media_id' => $mediaId]);
+    return ['deleted' => true, 'kept' => false];
 }
 
 /** la fiche : chaque citation reçoit son image de l'acte {id, title, thumb} (une requête pour toutes) */
