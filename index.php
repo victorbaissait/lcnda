@@ -51,7 +51,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/museum.css?v=1">
     <link rel="stylesheet" href="assets/css/tresors.css?v=18">
     <link rel="stylesheet" href="assets/css/tresors-design.css?v=1"><!-- 🎨 Design de chaque trésor -->
-    <link rel="stylesheet" href="assets/css/tresors-mes.css?v=2"><!-- 🪄 Créer son trésor -->
+    <link rel="stylesheet" href="assets/css/tresors-mes.css?v=3"><!-- 🪄 Créer son trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
     <link rel="stylesheet" href="assets/css/ui.css?v=42">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">

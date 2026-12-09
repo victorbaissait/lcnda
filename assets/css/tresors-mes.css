@@ -2,7 +2,7 @@
    Style de l'app : bords noirs nets, coins carrés, ombre bleue décalée ; le thème sombre suit les variables de app.css. */
 
 /* ── Accueil des trésors : bouton, carte « ＋ Créer », étiquette « À MOI » ── */
-.h-tr-mine-tag { justify-self: start; display: inline-block; padding: 1px 6px; border: 2px solid var(--ink); background: var(--blue-soft); color: var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+.h-tr-mine-tag { justify-self: start; margin-top: 8px; display: inline-block; padding: 1px 6px; border: 2px solid var(--ink); background: var(--blue-soft); color: var(--ink); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
 .h-tr-card.is-mine { border-color: var(--blue); }
 .h-tr-create { display: grid; place-items: center; align-content: center; gap: 4px; min-height: 96px; padding: 14px 16px; border: 2px dashed var(--blue); background: var(--blue-soft); color: var(--blue); font: inherit; font-weight: 700; cursor: pointer; text-align: center; }
 .h-tr-create:hover, .h-tr-create:focus-visible { box-shadow: var(--shadow-small); outline: none; }
