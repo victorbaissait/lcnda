@@ -9,7 +9,8 @@ declare(strict_types=1);
  * Ce qui part : personnes (noms, autres noms, surnom, sexe), familles (parents, enfants avec adoption…), événements (dates
  * avec « vers / avant / après / entre », calendriers julien et républicain), lieux en hiérarchie (pays → région →
  * département → commune) avec coordonnées, sources et dépôts, citations (page, confiance), notes, médias (nom du fichier),
- * étiquettes (tags) et témoins (rôle « Witness » ou le rôle noté). Les fichiers des médias ne sont pas dans le .gramps.
+ * étiquettes (tags) et témoins (rôle « Witness » ou le rôle noté), 👥 événements partagés (eventref de chaque participant, avec son
+ * rôle) et 🏠 recensements du foyer (un événement Census, ses membres, sa source citée une fois). Les fichiers des médias ne sont pas dans le .gramps.
  */
 
 /** Type d'événement de Gramps (noms anglais du XML) d'après la balise GEDCOM ; sinon le libellé (type personnalisé). */
@@ -141,7 +142,27 @@ function export_gramps(PDO $pdo, ?array &$capture = null): void
         foreach ($tagRefs('event:' . $eid) as $h) { $el('tagref', null, ['hlink' => $h]); }
         $w->endElement();
     }
+    // 🏠 un recensement du foyer = un seul événement Census, partagé par ses membres (eventref avec leur rôle), sa source citée une fois
+    foreach ($d['census'] ?? [] as $cid => $c) {
+        $w->startElement('event');
+        foreach ($obj('_K' . $cid, 'K' . $cid) as $k => $v) { $w->writeAttribute($k, $v); }
+        $el('type', 'Census');
+        $dateEl(echanges_event_gedcom_date(['date_text' => (string) ($c['date_text'] ?? ''), 'year' => (int) $c['year']]));
+        if ((int) ($c['place_id'] ?? 0) && isset($d['places'][(int) $c['place_id']])) { $el('place', null, ['hlink' => '_P' . (int) $c['place_id']]); }
+        if (trim((string) ($c['address'] ?? '')) !== '') { $el('description', trim((string) $c['address'])); }
+        foreach ($citeRefs('census:' . $cid) as $h) { $el('citationref', null, ['hlink' => $h]); }
+        $w->endElement();
+    }
     $w->endElement();
+    $sharedOf = []; // 👥 personne → [[handle d'événement, rôle]] : événements partagés et recensements du foyer
+    foreach ($d['participants'] ?? [] as $eid => $list) { foreach ($list as $pa) { $sharedOf[(int) $pa['person_id']][] = ['_E' . $eid, trim((string) $pa['role_label']) ?: 'Participant']; } }
+    foreach ($d['census'] ?? [] as $cid => $c) {
+        foreach ($c['members'] as $m) {
+            $rk = (string) ($m['role'] ?? '');
+            $role = $rk === 'head' || ($rk === '' && (int) $m['is_primary']) ? 'Primary' : (($rk !== '' && $rk !== 'other' && function_exists('evp_role_label') ? evp_role_label($rk) : '') ?: 'Participant'); // le rôle de la liste (la position écrite à la main peut nommer quelqu'un)
+            $sharedOf[(int) $m['person_id']][] = ['_K' . $cid, $role];
+        }
+    }
 
     // Personnes
     $witnessOf = [];
@@ -183,6 +204,7 @@ function export_gramps(PDO $pdo, ?array &$capture = null): void
             }
             foreach ($d['byPerson'][$pid] ?? [] as $eid) { $el('eventref', null, ['hlink' => '_E' . $eid, 'role' => 'Primary']); }
             foreach ($witnessOf[$pid] ?? [] as [$eid, $note]) { $el('eventref', null, ['hlink' => '_E' . $eid, 'role' => gramps_out_role($note)]); }
+            foreach ($sharedOf[$pid] ?? [] as [$h, $role]) { $el('eventref', null, ['hlink' => $h, 'role' => $role]); }
             foreach ($objRefs('person:' . $pid) as $h) { $el('objref', null, ['hlink' => $h]); }
             if (trim((string) ($p['occupation'] ?? '')) !== '' && !array_filter($d['byPerson'][$pid] ?? [], static fn($e) => ($d['events'][$e]['gedcom_tag'] ?? '') === 'OCCU')) { $el('attribute', null, ['type' => 'Occupation', 'value' => trim((string) $p['occupation'])]); }
             if (trim((string) ($p['nationality'] ?? '')) !== '') { $el('attribute', null, ['type' => 'Nationality', 'value' => trim((string) $p['nationality'])]); }

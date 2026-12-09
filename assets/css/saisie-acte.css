@@ -1,0 +1,70 @@
+/* 🧾 « Saisir depuis l'acte », 🖼 image de l'acte d'une citation, 👥 « Partager avec… » (assets/js/app-saisie-acte.js).
+   Bords noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. */
+.sacte-dialog .h-dialog-body { display: grid; gap: .65rem; min-width: 0; }
+.sacte-src { display: grid; gap: .2rem; border: 2px solid var(--blue); background: var(--blue-soft); padding: .45rem .6rem; overflow-wrap: anywhere; min-width: 0; }
+.sacte-src small { color: var(--muted, #555); }
+.sacte-src.is-missing { border-color: var(--ink); background: #fff1a8; color: #111; }
+.sacte-src.is-missing p { margin: 0; }
+.sacte-src label { display: grid; gap: .15rem; min-width: 0; }
+.sacte-src input { width: 100%; min-width: 0; box-sizing: border-box; }
+.sacte-src-pick { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.sacte-chosen { border: 1.5px solid var(--ink); padding: .05rem .4rem; font-weight: 700; overflow-wrap: anywhere; }
+.sacte-grid { border: 2px solid var(--ink); box-shadow: var(--shadow-small, 4px 4px 0 var(--blue)); background: var(--white, #fff); min-width: 0; }
+.sacte-head, .sacte-row { display: grid; grid-template-columns: minmax(8rem, 1.1fr) minmax(0, 6fr); min-width: 0; }
+.sacte-head { grid-template-columns: minmax(8rem, 1.1fr) repeat(6, minmax(0, 1fr)); border-bottom: 2px solid var(--ink); font-size: .8rem; font-weight: 700; }
+.sacte-head > span { padding: .3rem .35rem; overflow-wrap: anywhere; }
+.sacte-row { border-bottom: 1px solid var(--line-color, #e3e5ea); }
+.sacte-row:last-child { border-bottom: 0; }
+.sacte-row.is-locked { opacity: .6; }
+.sacte-who { display: grid; align-content: start; gap: .1rem; padding: .35rem; overflow-wrap: anywhere; min-width: 0; position: relative; }
+.sacte-who small { color: var(--muted, #555); font-size: .78rem; }
+.sacte-who .icon-button { justify-self: start; }
+.sacte-new { font-weight: 700; }
+.sacte-cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); min-width: 0; }
+.sacte-cell { display: grid; align-content: start; gap: .15rem; padding: .3rem .25rem; min-width: 0; }
+.sacte-cell input, .sacte-cell select { width: 100%; min-width: 0; box-sizing: border-box; font-size: .88rem; }
+.sacte-lab { display: none; font-size: .78rem; font-weight: 700; }
+.sacte-ex, .sacte-known { font-size: .74rem; color: var(--muted, #555); overflow-wrap: anywhere; }
+.sacte-ex.is-cited { color: var(--green, #1d7a36); font-weight: 700; }
+.sacte-shared { display: grid; gap: .3rem; }
+.sacte-shared[hidden] { display: none; }
+.sacte-share { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem; align-items: start; border: 2px solid var(--blue); background: var(--blue-soft); padding: .4rem .55rem; font-weight: 400; overflow-wrap: anywhere; }
+.sacte-share small { display: block; color: var(--muted, #555); }
+.sacte-share input { accent-color: var(--blue); }
+.sacte-add { display: grid; gap: .4rem; justify-items: start; min-width: 0; }
+.sacte-add-form { display: grid; gap: .4rem; border: 2px solid var(--ink); padding: .5rem .6rem; width: 100%; box-sizing: border-box; min-width: 0; }
+.sacte-add-form[hidden] { display: none; }
+.sacte-add-new { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .4rem; align-items: end; min-width: 0; }
+.sacte-add-new label { display: grid; gap: .15rem; min-width: 0; }
+.sacte-add-new input, .sacte-add-new select { width: 100%; min-width: 0; box-sizing: border-box; }
+.sacte-or { margin: 0; font-size: .85rem; color: var(--muted, #555); }
+.sacte-btn { font-size: .85rem; }
+.sacte-census-btn { justify-self: start; }
+/* 🖼 l'image de l'acte : dans la fenêtre de source et sous la citation */
+.sacte-media-field { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: end; min-width: 0; }
+.sacte-media-field[hidden] { display: none; }
+.sacte-media-field label { display: grid; gap: .15rem; flex: 1 1 14rem; min-width: 0; }
+.sacte-media-field select { width: 100%; min-width: 0; }
+.sacte-media-thumb img, .sacte-cite-thumb img { display: block; width: 52px; height: 52px; object-fit: cover; border: 2px solid var(--ink); }
+.sacte-cite-thumb { border: 0; background: none; padding: 0; margin: 0 .3rem; cursor: zoom-in; flex: none; box-shadow: 2px 2px 0 var(--blue); }
+.sacte-cite-thumb img { width: 36px; height: 36px; }
+.sacte-share-dialog .sacte-share-list { display: grid; gap: .1rem; }
+.sacte-same { color: var(--blue) !important; font-style: normal; font-weight: 700; }
+:root[data-theme="dark"] .sacte-grid { background: #242424; color: #e8e8e8; }
+:root[data-theme="dark"] .sacte-src { background: #1a2a3d; color: #e8e8e8; }
+:root[data-theme="dark"] .sacte-src.is-missing { background: #4a4114; color: #e8e8e8; border-color: #e8e8e8; }
+:root[data-theme="dark"] .sacte-share { background: #1a2a3d; }
+:root[data-theme="dark"] .sacte-ex.is-cited { color: #7fd99a; }
+/* écran étroit : une carte par personne, chaque case avec son titre */
+@media (max-width: 900px) {
+    .sacte-head { display: none; }
+    .sacte-row { grid-template-columns: minmax(0, 1fr); }
+    .sacte-who { border-bottom: 1px dashed var(--line-color, #e3e5ea); grid-template-columns: minmax(0, 1fr) auto; }
+    .sacte-who .icon-button { grid-column: 2; grid-row: 1; }
+    .sacte-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sacte-lab { display: block; }
+}
+@media (max-width: 560px) {
+    .sacte-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sacte-cell[data-col="birth"], .sacte-cell[data-col="note"] { grid-column: 1 / -1; }
+}

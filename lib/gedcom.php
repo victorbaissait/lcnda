@@ -740,6 +740,9 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             if (trim((string) ($c['note'] ?? '')) !== '') { $text($level + 1, 'NOTE', (string) $c['note']); }
             // la citation détaillée (acte, cote, folio… : citation_json) : pour le retour dans LCNDA
             $cj = trim((string) ($c['citation_json'] ?? ''));
+            if (str_contains($cj, '"media_id"') && is_array($cjd = json_decode($cj, true))) { // 🖼 l'image de l'acte : un numéro de cette base seulement, il ne part pas
+                unset($cjd['media_id']); $cj = $cjd ? (string) json_encode($cjd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : ''; $c['citation_json'] = $cj;
+            }
             if ($cj !== '' && $cj !== '{}' && $cj !== '[]') { $lcnda($level + 1, $c, ['citation_json']); }
         }
     };

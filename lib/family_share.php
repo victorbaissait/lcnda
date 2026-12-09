@@ -156,6 +156,28 @@ function family_share_build(PDO $pdo, array $o): array
         if ($pid && $open($pid)) { $evByPerson[$pid][] = $row; $evOk[(int) $e['id']] = true; }
         elseif ($fid && $famOpen($fid)) { $evByFam[$fid][] = $row; $evOk[(int) $e['id']] = true; }
     }
+    // 👥 un événement partagé paraît aussi sur la fiche de chaque participant qui part en entier (s'il part lui-même) ;
+    // 🏠 un recensement du foyer, sur la fiche de chaque membre qui part en entier (lib/evenements_partages.php, lib/recensements_foyer.php)
+    if (function_exists('evp_ready') && evp_ready($pdo)) {
+        $evById = []; foreach ($events as $e) { $evById[(int) $e['id']] = $e; }
+        foreach ($pdo->query('SELECT event_id, person_id, role, role_label FROM event_participants ORDER BY event_id, position, id') as $r) {
+            $e = $evById[(int) $r['event_id']] ?? null; $pid = (int) $r['person_id'];
+            if (!$e || !isset($evOk[(int) $e['id']]) || !$open($pid)) { continue; }
+            $role = trim((string) $r['role_label']) !== '' ? trim((string) $r['role_label']) : evp_role_label((string) $r['role']);
+            $evByPerson[$pid][] = ['t' => (string) ($e['type_label'] ?: 'Événement') . ($role !== '' ? ' (' . $role . ')' : ''), 'd' => trim((string) $e['date_text']), 'p' => fs_place($e)];
+        }
+    }
+    try {
+        $hasRole = in_array('role', array_column($pdo->query('PRAGMA table_info(census_members)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true);
+        foreach ($pdo->query("SELECT cr.year, cr.date_text, cm.person_id, cm.household_position" . ($hasRole ? ', cm.role' : ", '' AS role") . ", pl.name AS place_name, pl.county, pl.country
+            FROM census_members cm JOIN census_records cr ON cr.id=cm.census_id LEFT JOIN places pl ON pl.id=cr.place_id
+            WHERE cm.person_id IS NOT NULL AND cr.status='found' ORDER BY cr.year, cr.id") as $c) {
+            $pid = (int) $c['person_id'];
+            if (!$open($pid)) { continue; }
+            $role = (string) $c['role'] !== '' && function_exists('evp_role_label') ? evp_role_label((string) $c['role']) : ''; // le rôle de la liste, jamais la position écrite à la main (elle peut nommer quelqu'un)
+            $evByPerson[$pid][] = ['t' => 'Recensement' . ($role !== '' ? ' (' . $role . ')' : ''), 'd' => trim((string) $c['date_text']) !== '' ? trim((string) $c['date_text']) : (string) $c['year'], 'p' => fs_place($c)];
+        }
+    } catch (Throwable) { /* pas de recensements */ }
 
     // familles : les partenaires et enfants qui partent ; on garde la famille si elle relie au moins deux fiches de la copie
     $kids = [];

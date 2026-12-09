@@ -623,6 +623,26 @@ function website_events(PDO $pdo, int $pid): array
         $out[] = ['t' => (string) ($e['type_label'] ?: 'Événement'), 'tag' => (string) $e['gedcom_tag'], 'd' => trim((string) $e['date_text']), 'y' => $e['year'] !== null ? (int) $e['year'] : null, 'p' => $place,
             'lat' => is_numeric($e['latitude']) ? (float) $e['latitude'] : null, 'lng' => is_numeric($e['longitude']) ? (float) $e['longitude'] : null];
     }
+    // 👥 les événements partagés où elle participe (si la personne principale paraît aussi) et 🏠 ses recensements du foyer
+    $more = [];
+    if (function_exists('evp_ready') && evp_ready($pdo)) {
+        $s = $pdo->prepare("SELECT e.date_text, e.year, e.sort_date, e.person_id, t.label AS type_label, t.gedcom_tag, pl.name AS place, pl.county, pl.latitude, pl.longitude, ep.role, ep.role_label
+            FROM event_participants ep JOIN events e ON e.id=ep.event_id JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id WHERE ep.person_id=?");
+        $s->execute([$pid]);
+        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $e) { if ((int) $e['person_id'] && website_open($pdo, (int) $e['person_id'])) { $more[] = $e; } }
+    }
+    try {
+        $s = $pdo->prepare("SELECT COALESCE(NULLIF(cr.date_text,''), cr.year) AS date_text, cr.year, '' AS sort_date, 'Recensement' AS type_label, 'CENS' AS gedcom_tag, pl.name AS place, pl.county, pl.latitude, pl.longitude, cm.role, '' AS role_label
+            FROM census_members cm JOIN census_records cr ON cr.id=cm.census_id LEFT JOIN places pl ON pl.id=cr.place_id WHERE cm.person_id=? AND cr.status='found'");
+        $s->execute([$pid]);
+        $more = array_merge($more, $s->fetchAll(PDO::FETCH_ASSOC));
+    } catch (Throwable) { /* colonne role absente : pas encore de foyer */ }
+    foreach ($more as $e) {
+        $role = trim((string) $e['role_label']) !== '' ? trim((string) $e['role_label']) : ((string) ($e['role'] ?? '') !== '' && function_exists('evp_role_label') ? evp_role_label((string) $e['role']) : '');
+        $out[] = ['t' => (string) ($e['type_label'] ?: 'Événement') . ($role !== '' ? ' (' . $role . ')' : ''), 'tag' => (string) $e['gedcom_tag'], 'd' => trim((string) $e['date_text']), 'y' => $e['year'] !== null ? (int) $e['year'] : null,
+            'p' => implode(', ', array_values(array_filter([trim((string) $e['place']), trim((string) $e['county'])]))), 'lat' => is_numeric($e['latitude']) ? (float) $e['latitude'] : null, 'lng' => is_numeric($e['longitude']) ? (float) $e['longitude'] : null];
+    }
+    if ($more) { usort($out, static fn($a, $b) => ($a['y'] ?? 9999) <=> ($b['y'] ?? 9999)); }
     return $out;
 }
 

@@ -117,6 +117,31 @@ function echanges_dataset(PDO $pdo, bool $shareDefault = true): array
         $citations[$l['entity_type'] . ':' . (int) $l['entity_id']][] = $l;
         $cited[(int) $l['source_record_id']] = true;
     }
+    // 🏠 recensements du foyer (lib/recensements_foyer.php) : seulement les membres qui partent en entier ; la source du foyer suit
+    $census = [];
+    try {
+        $hasRole = in_array('role', array_column($pdo->query('PRAGMA table_info(census_members)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true);
+        $mem = [];
+        foreach ($pdo->query('SELECT census_id, person_id, household_position, age_text, occupation, is_primary' . ($hasRole ? ', role' : ", '' AS role") . ' FROM census_members WHERE person_id IS NOT NULL ORDER BY census_id, is_primary DESC, id') as $m) {
+            if ($isOpen((int) $m['person_id'])) { $mem[(int) $m['census_id']][] = $m; }
+        }
+        if ($mem) {
+            foreach ($pdo->query("SELECT * FROM census_records WHERE status='found' ORDER BY year, id") as $c) {
+                $cid = (int) $c['id'];
+                if (empty($mem[$cid])) { continue; }
+                $c['members'] = $mem[$cid];
+                $census[$cid] = $c;
+                if ((int) ($c['place_id'] ?? 0) && !isset($places[(int) $c['place_id']])) { $s = $pdo->prepare('SELECT * FROM places WHERE id=?'); $s->execute([(int) $c['place_id']]); if ($pl = $s->fetch()) { $places[(int) $pl['id']] = $pl; } }
+            }
+            if ($census) {
+                foreach ($pdo->query("SELECT * FROM source_links WHERE entity_type='census' AND source_record_id IS NOT NULL ORDER BY id") as $l) {
+                    if (!isset($census[(int) $l['entity_id']], $sources[(int) $l['source_record_id']])) { continue; }
+                    $citations['census:' . (int) $l['entity_id']][] = $l;
+                    $cited[(int) $l['source_record_id']] = true;
+                }
+            }
+        }
+    } catch (Throwable) { $census = []; }
     if ($share && $hidden) { // une source citée seulement par des fiches masquées ne part pas
         $anyCite = array_fill_keys(array_map('intval', $pdo->query('SELECT DISTINCT source_record_id FROM source_links WHERE source_record_id IS NOT NULL')->fetchAll(PDO::FETCH_COLUMN)), true);
         foreach (array_keys($sources) as $sid) { if (isset($anyCite[$sid]) && !isset($cited[$sid])) { unset($sources[$sid]); } }
@@ -151,7 +176,16 @@ function echanges_dataset(PDO $pdo, bool $shareDefault = true): array
             if (isset($events[(int) $w['event_id']]) && $isOpen((int) $w['person_id'])) { $witnesses[(int) $w['event_id']][] = $w; }
         }
     } catch (Throwable) {}
-    return ['share' => $share, 'mode' => $mode, 'persons' => $persons, 'hidden' => array_intersect_key($hidden, $persons), 'families' => $fams, 'children' => $children,
+    // 👥 événements partagés (lib/evenements_partages.php) : les participants qui partent en entier, sur un événement qui part
+    $participants = [];
+    if (function_exists('evp_ready') && evp_ready($pdo)) {
+        foreach ($pdo->query('SELECT event_id, person_id, role, role_label FROM event_participants ORDER BY event_id, position, id') as $r) {
+            if (!isset($events[(int) $r['event_id']]) || !$isOpen((int) $r['person_id'])) { continue; }
+            $r['role_label'] = trim((string) $r['role_label']) !== '' ? (string) $r['role_label'] : evp_role_label((string) $r['role']);
+            $participants[(int) $r['event_id']][] = $r;
+        }
+    }
+    return ['participants' => $participants, 'census' => $census, 'share' => $share, 'mode' => $mode, 'persons' => $persons, 'hidden' => array_intersect_key($hidden, $persons), 'families' => $fams, 'children' => $children,
         'events' => $events, 'byPerson' => $byPerson, 'byFamily' => $byFamily, 'places' => $places, 'sources' => $sources, 'citations' => $citations,
         'notes' => $notes, 'media' => $media, 'mediaBy' => $mediaBy, 'labels' => $labels, 'labelList' => $labelList, 'variants' => $variants, 'witnesses' => $witnesses];
 }

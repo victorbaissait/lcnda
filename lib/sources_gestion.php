@@ -144,12 +144,24 @@ function srcm_link_target(PDO $pdo, string $type, int $id): array
         case 'person': $p = $person($id); return ['kind' => 'Fiche', 'label' => $name($p), 'person_id' => (int) ($p['id'] ?? 0)];
         case 'event':
             $s = $pdo->prepare('SELECT e.person_id, e.family_id, e.date_text, t.label FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.id=?'); $s->execute([$id]); $e = $s->fetch(PDO::FETCH_ASSOC);
-            if (!$e) { return ['kind' => 'Événement', 'label' => '#' . $id, 'person_id' => 0]; }
+            if (!$e) { return ['kind' => 'Événement', 'label' => 'Événement supprimé', 'person_id' => 0]; }
             [$who, $pid] = $e['person_id'] ? [$name($person((int) $e['person_id'])), (int) $e['person_id']] : $family((int) $e['family_id']);
             return ['kind' => 'Événement', 'label' => trim($e['label'] . ($e['date_text'] !== '' ? ' (' . $e['date_text'] . ')' : '') . ' — ' . $who), 'person_id' => $pid];
         case 'family': [$who, $pid] = $family($id); return ['kind' => 'Couple', 'label' => $who, 'person_id' => $pid];
-        case 'media': $s = $pdo->prepare('SELECT title FROM media WHERE id=?'); $s->execute([$id]); return ['kind' => 'Média', 'label' => (string) ($s->fetchColumn() ?: '#' . $id), 'person_id' => 0, 'media_id' => $id];
-        default: return ['kind' => $type, 'label' => '#' . $id, 'person_id' => 0];
+        case 'media': $s = $pdo->prepare('SELECT title FROM media WHERE id=?'); $s->execute([$id]); return ['kind' => 'Média', 'label' => (string) ($s->fetchColumn() ?: 'Média sans titre'), 'person_id' => 0, 'media_id' => $id];
+        case 'census': // 🏠 la source du foyer recensé : « Recensement 1906 — foyer de Jean MAZAUD (4 personnes) »
+            $s = $pdo->prepare('SELECT cr.year, pl.name AS place FROM census_records cr LEFT JOIN places pl ON pl.id=cr.place_id WHERE cr.id=?'); $s->execute([$id]); $c = $s->fetch(PDO::FETCH_ASSOC);
+            if (!$c) { return ['kind' => 'Recensement', 'label' => 'Recensement supprimé', 'person_id' => 0]; }
+            $m = $pdo->prepare('SELECT person_id FROM census_members WHERE census_id=? AND person_id IS NOT NULL ORDER BY is_primary DESC, ' . (srcm_has_col($pdo, 'census_members', 'role') ? "CASE role WHEN 'head' THEN 0 ELSE 1 END, " : '') . 'id'); $m->execute([$id]);
+            $ids = array_map('intval', $m->fetchAll(PDO::FETCH_COLUMN));
+            $head = $ids ? $person($ids[0]) : null;
+            return ['kind' => 'Recensement', 'label' => trim('Recensement ' . $c['year'] . ($c['place'] ? ', ' . $c['place'] : '') . ($head ? ' — foyer de ' . $name($head) : '') . (count($ids) > 1 ? ' (' . count($ids) . ' personnes)' : '')), 'person_id' => $ids[0] ?? 0, 'census_id' => $id];
+        case 'note': // 📝 une note libre lue sur l'acte (« Saisir depuis l'acte », transcription d'actes)
+            $s = $pdo->prepare('SELECT entity_type, entity_id, title FROM notes WHERE id=?'); $s->execute([$id]); $n = $s->fetch(PDO::FETCH_ASSOC);
+            if (!$n) { return ['kind' => 'Note', 'label' => 'Note supprimée', 'person_id' => 0]; }
+            $p = $n['entity_type'] === 'person' ? $person((int) $n['entity_id']) : null;
+            return ['kind' => 'Note', 'label' => trim('Note' . (trim((string) $n['title']) !== '' ? ' « ' . mb_substr(trim((string) $n['title']), 0, 60) . ' »' : '') . ($p ? ' — ' . $name($p) : '')), 'person_id' => (int) ($p['id'] ?? 0)];
+        default: return ['kind' => $type, 'label' => 'Élément supprimé ou inconnu', 'person_id' => 0];
     }
 }
 
@@ -167,7 +179,9 @@ function srcm_list(PDO $pdo): array
         " . (srcm_has_col($pdo, 'source_links', 'citation_json') ? "(SELECT CASE WHEN count(DISTINCT json_extract(sl.citation_json,'$.act'))=1 THEN max(json_extract(sl.citation_json,'$.act')) END FROM source_links sl WHERE sl.source_record_id=s.id AND json_valid(sl.citation_json) AND COALESCE(json_extract(sl.citation_json,'$.act'),'')<>'')" : 'NULL') . " AS cite_act,
         (SELECT count(DISTINCT pid) FROM (SELECT CASE sl.entity_type WHEN 'person' THEN sl.entity_id
             WHEN 'event' THEN (SELECT COALESCE(e.person_id,(SELECT partner1_id FROM families f WHERE f.id=e.family_id)) FROM events e WHERE e.id=sl.entity_id)
-            WHEN 'family' THEN (SELECT partner1_id FROM families f WHERE f.id=sl.entity_id) END AS pid FROM source_links sl WHERE sl.source_record_id=s.id) WHERE pid IS NOT NULL) AS people
+            WHEN 'family' THEN (SELECT partner1_id FROM families f WHERE f.id=sl.entity_id) END AS pid FROM source_links sl WHERE sl.source_record_id=s.id
+            UNION ALL SELECT cm.person_id FROM source_links sl JOIN census_members cm ON sl.entity_type='census' AND cm.census_id=sl.entity_id WHERE sl.source_record_id=s.id" // 🏠 chaque membre du foyer recensé
+            . (function_exists('evp_ready') && evp_ready($pdo) ? " UNION ALL SELECT ep.person_id FROM source_links sl JOIN event_participants ep ON sl.entity_type='event' AND ep.event_id=sl.entity_id WHERE sl.source_record_id=s.id" : '') . ") WHERE pid IS NOT NULL) AS people
         FROM sources s " . ($svc ? 'LEFT JOIN archive_services a ON a.id=s.archive_service_id ' : '') . "LEFT JOIN source_models sm ON sm.source_id=s.id
         ORDER BY s.title COLLATE NOCASE, s.id LIMIT 20000";
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);

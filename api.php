@@ -23,6 +23,7 @@ require_once __DIR__ . '/lib/sync_dossier.php'; // 🔄 deux ordinateurs (dossie
 require_once __DIR__ . '/lib/sauvegarde_auto.php'; // 🗓 sauvegarde automatique (jour, semaine, fermeture ; dossier choisi ; intégrité ; revenir à une copie)
 require_once __DIR__ . '/lib/diagram_genea.php'; // 📊 diagrammes Généalogie et Frises : éventail, soleil, réseau, arcs, Venn, calendrier, rose, spirale
 require_once __DIR__ . '/lib/recensements_foyer.php'; // 🏠 recensement = foyer partagé (rôles, source du foyer, « 👪 Ajouter tout le foyer ») et 👥 événements partagés (lib/evenements_partages.php)
+require_once __DIR__ . '/lib/saisie_acte.php'; // 🧾 « Saisir depuis l'acte » (une grille, une citation, un ↶ Annuler), 🖼 image de l'acte d'une citation, ↪ recensement du foyer, 👥 Partager avec…
 require_once __DIR__ . '/lib/enquetes_plus.php'; // 🕵️ enquêtes : conclusion, temps passé, recherches négatives, pistes en colonnes, ↶ Annuler (assets/js/app-enquetes.js)
 
 // SITE_DEFAULTS_PATH est défini dans lib/paths.php
@@ -811,6 +812,7 @@ try {
         'world_events' => json_response(world_events_list($pdo, $_GET)),
         'grands_mouvements' => json_response(mouvements_list($pdo, $_GET)), // 🌍 lib/mouvements.php
         'listes_plus' => (static function () use ($pdo) { require_once __DIR__ . '/lib/listes_plus.php'; json_response(lp_get($pdo, $_GET)); })(),
+        'sacte_get' => json_response(sacte_get($pdo, $_GET)), // 🧾 « Saisir depuis l'acte », 🖼 images d'une citation, 👥 « Partager avec… » (lib/saisie_acte.php)
         'evp_get' => evp_get($pdo, $_GET), // 👥 participants d'un événement partagé, 🏠 foyer d'un recensement (lib/evenements_partages.php, lib/recensements_foyer.php) // 📋 Listes en plus : 📚 Sources, 💍 Familles, 🔤 Noms de famille, 📝 Notes (lib/listes_plus.php, lib/sources_gestion.php)
         'source_similar', 'source_usage', 'sources_nearby', 'citation_targets' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/sources_partagees.php'; json_response(spart_get($pdo, (string) $action, $_GET)); })(), // 📎 sources partagées : réutiliser, « citée N fois », « ↪ Utiliser aussi pour… » (lib/sources_partagees.php)
         'person_movements' => json_response(['moves' => mouvements_person($pdo, safe_int($_GET['id'] ?? 0))]),
@@ -2707,7 +2709,7 @@ function person_detail(PDO $pdo, int $id): never
     $journal->execute([$id]);
     $census=census_for_person($pdo,$id);
     $eventRows=$events->fetchAll();$parentRows=$parents->fetchAll();$partnerRows=$partners->fetchAll();$childRows=$children->fetchAll();$siblingRows=$siblings->fetchAll();
-    $mediaRows=attach_labels_to_rows($pdo,'media',$media->fetchAll());$sourceRows=attach_labels_to_rows($pdo,'source',$sources->fetchAll());$notesRows=attach_labels_to_rows($pdo,'note',$notes->fetchAll());$rawInvestigationRows=$investigations->fetchAll();$battueRows=$battues->fetchAll();$evidenceRows=$evidence->fetchAll();
+    $mediaRows=attach_labels_to_rows($pdo,'media',$media->fetchAll());$sourceRows=sacte_citation_media_rows($pdo,attach_labels_to_rows($pdo,'source',$sources->fetchAll()));/* 🖼 l'image de l'acte de chaque citation (lib/saisie_acte.php) */$notesRows=attach_labels_to_rows($pdo,'note',$notes->fetchAll());$rawInvestigationRows=$investigations->fetchAll();$battueRows=$battues->fetchAll();$evidenceRows=$evidence->fetchAll();
     // Attach main person info + linked_persons to each investigation row
     $invIds=array_column($rawInvestigationRows,'id');
     $invLinkedPersonsMap=[];
@@ -3104,8 +3106,10 @@ function tree_people_extras(PDO $pdo, array &$people, array $extra, string $mode
                 UNION ALL SELECT f.partner1_id, sl.source_record_id FROM families f JOIN source_links sl ON sl.entity_type='family' AND sl.entity_id=f.id WHERE f.partner1_id IN ($in)
                 UNION ALL SELECT f.partner2_id, sl.source_record_id FROM families f JOIN source_links sl ON sl.entity_type='family' AND sl.entity_id=f.id WHERE f.partner2_id IN ($in)
                 UNION ALL SELECT f.partner1_id, sl.source_record_id FROM families f JOIN events e ON e.family_id=f.id JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE f.partner1_id IN ($in)
-                UNION ALL SELECT f.partner2_id, sl.source_record_id FROM families f JOIN events e ON e.family_id=f.id JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE f.partner2_id IN ($in)
-            ) GROUP BY pid";
+                UNION ALL SELECT f.partner2_id, sl.source_record_id FROM families f JOIN events e ON e.family_id=f.id JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE f.partner2_id IN ($in)"
+                . (evp_ready($pdo) ? " UNION ALL SELECT ep.person_id, sl.source_record_id FROM event_participants ep JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=ep.event_id WHERE ep.person_id IN ($in)" : '') // 👥 événements partagés
+                . (tree_has($pdo, 'census_members') ? " UNION ALL SELECT cm.person_id, sl.source_record_id FROM census_members cm JOIN source_links sl ON sl.entity_type='census' AND sl.entity_id=cm.census_id WHERE cm.person_id IN ($in)" : '') // 🏠 la source du foyer recensé
+                . ") GROUP BY pid";
             foreach ($pdo->query($sql) as $r) { if (isset($people[(int) $r['pid']])) { $people[(int) $r['pid']]['src'] = (int) $r['n']; } }
         }
         if (isset($want['age'])) {
@@ -9640,8 +9644,8 @@ function comparison_person(PDO $pdo,int $id): ?array
         UNION ALL SELECT 'spouse',p.id,trim(p.first_name||' '||p.last_name) FROM families f JOIN persons p ON p.id=CASE WHEN f.partner1_id=? THEN f.partner2_id ELSE f.partner1_id END WHERE f.partner1_id=? OR f.partner2_id=?");
     $rel->execute([$id,$id,$id,$id,$id,$id]);
     $counts=$pdo->prepare("SELECT
-        (SELECT count(*) FROM media_links ml WHERE (ml.entity_type='person' AND ml.entity_id=?) OR (ml.entity_type='event' AND ml.entity_id IN (SELECT id FROM events WHERE person_id=?))) media_count,
-        (SELECT count(*) FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=?) OR (sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=?))) source_count,
+        (SELECT count(*) FROM media_links ml WHERE (ml.entity_type='person' AND ml.entity_id=?) OR (ml.entity_type='event' AND ml.entity_id IN (SELECT id FROM events WHERE person_id=?".evp_or_participant($pdo,$id,'events')."))) media_count,
+        (SELECT count(*) FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=?) OR (sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=?".evp_or_participant($pdo,$id,'events').")) OR (sl.entity_type='census' AND sl.entity_id IN (SELECT census_id FROM census_members WHERE person_id=".(int)$id."))) source_count, -- 👥 partagés compris, 🏠 source du foyer
         (SELECT count(*) FROM hypotheses h WHERE h.person_id=?) hypothesis_count,
         (SELECT count(*) FROM evidence_records er WHERE er.person_id=?) evidence_count");
     $counts->execute([$id,$id,$id,$id,$id,$id]);
@@ -10763,6 +10767,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'delete_history_event' => world_delete_event($pdo,$data),
             'movement_mark' => mouvements_mark($pdo,$data),
             'onglets_write' => (static function () use ($pdo,$data) { require_once __DIR__ . '/lib/onglets.php'; return onglets_api_post($pdo,$data); })(), // 📄 Documents : modifier sur place, relier, pièces manquantes
+            'sacte_post' => sacte_post($pdo,$data), // 🧾 grille de l'acte, ↪ recensement du foyer, 👥 domicile partagé, ↶ Annuler (lib/saisie_acte.php)
             'evp_post' => evp_post($pdo,$data), // 👥 participants, 🏠 foyer et source d'un recensement, ↶ Annuler (lib/evenements_partages.php, lib/recensements_foyer.php)
             'listes_plus_write' => (static function () use ($pdo, $data) { require_once __DIR__ . '/lib/listes_plus.php'; return lp_post($pdo, $data); })(), // 📋 ☑ actions groupées, ✎ dans la cellule, 📚 sources (fusion, modèles), ↶ Annuler (lib/listes_plus.php)
             'set_death_cause' => set_death_cause($pdo,$data), // 🦠 lib/heritage_more.php

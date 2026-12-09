@@ -868,11 +868,14 @@ function store_citation(PDO $pdo, int $linkId, array $data): void
 {
     $c = citation_from($data);
     if (!$linkId) { return; }
+    $prev = $pdo->prepare('SELECT citation_json FROM source_links WHERE id=?'); $prev->execute([$linkId]);
+    $old = json_decode((string) $prev->fetchColumn(), true);
+    // 🖼 l'image de l'acte (lib/saisie_acte.php) : choisie dans la fenêtre (citation_media_id), sinon gardée telle quelle
+    $media = array_key_exists('citation_media_id', $data) ? safe_int($data['citation_media_id']) : (is_array($old) ? (int) ($old['media_id'] ?? 0) : 0);
+    if ($media > 0 && record_exists($pdo, 'media', $media)) { $c['media_id'] = $media; }
     if (!$c) { $pdo->prepare("UPDATE source_links SET citation_json='' WHERE id=?")->execute([$linkId]); return; }
     $ref = citation_reference($c);
     $page = safe_text($data['page'] ?? '');
-    $prev = $pdo->prepare('SELECT citation_json FROM source_links WHERE id=?'); $prev->execute([$linkId]);
-    $old = json_decode((string) $prev->fetchColumn(), true);
     $oldRef = is_array($old) ? citation_reference($old) : '';
     $pdo->prepare('UPDATE source_links SET citation_json=?, page=? WHERE id=?')->execute([json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ($page === '' || $page === $oldRef) ? $ref : $page, $linkId]);
 }
