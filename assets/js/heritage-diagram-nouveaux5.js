@@ -448,16 +448,20 @@
         ['com', /march|negoc|commer|aubergi|cabaret|epici|boucher|hotel/, 'Le commerce', '#e0a526'], ['serv', /domest|servant|cuisin|valet|nourric|blanchiss|menagere/, 'Le service', '#c0587e'],
         ['etat', /soldat|militaire|gendarme|instit|cure|pretre|notaire|maire|douan|facteur|employe|fonction|garde/, 'L’État, l’Église, l’école', '#2f6db5'], ['autre', /./, 'Autre métier', '#8e8e93']];
     const symbolOf = (name, own) => { if (own) return own; const w = String(name || '').trim().split(/\s+/).filter(Boolean); if (!w.length || name === VIV()) return '?'; return (w[0][0].toUpperCase() + (w.length > 1 ? w.at(-1)[0].toLowerCase() : '')); };
+    /** une case du tableau périodique (numéro, symbole, nom, petit texte) ; blank : une case vide en pointillés (aussi pour ⚛ periodicany, heritage-diagram-plus40a.js) */
+    const periodicCell = (x, y, c, {attr = '', key = '', title = '', fill = '#ffffff', num: no = '', symbol = '', name = '', sub = '', blank = false} = {}) => {
+        if (blank) return `<rect x="${r1(x + 1)}" y="${r1(y + 1)}" width="${r1(c - 2)}" height="${r1(c - 2)}" fill="#ffffff" stroke="${LINE}" stroke-dasharray="3 2"/>` + T(x + c * .12, y + c * .16, no, {anchor: 'start', size: Math.max(5, c * .15), fill: LINE});
+        return `<g${attr ? ` ${attr}="${esc(key)}"` : ''}>${tip(title)}<rect x="${r1(x + 1)}" y="${r1(y + 1)}" width="${r1(c - 2)}" height="${r1(c - 2)}" fill="${fill}" stroke="${INK}" stroke-width="1.2"/>`
+            + T(x + c * .1, y + c * .16, no, {anchor: 'start', size: Math.max(5, c * .15), weight: 700}) + T(x + c / 2, y + c * .46, symbol, {size: Math.max(8, c * .36), weight: 800})
+            + T(x + c / 2, y + c * .7, cut(name, c - 4, Math.max(4.5, c * .12)), {size: Math.max(4.5, c * .12)}) + T(x + c / 2, y + c * .86, cut(sub, c - 4, Math.max(4.5, c * .12)), {size: Math.max(4.5, c * .12), fill: MUTED}) + '</g>';
+    };
     function periodic(spec, W, fs) {
         const o = spec.o || {}, M = sosaRows(spec);
         if (M.size < 2) return empty(W, fs, 'Ajoute les ancêtres : le numéro Sosa (1 = la personne, 2 = son père, 3 = sa mère…), le nom, les dates (et le métier).');
         const G = Math.min(clamp(Math.round(n0(o.gens, 5)), 3, 6), genIdx(Math.max(...M.keys())) + 1), cols = W >= 640 ? 16 : 8, c = (W - 2) / cols, TR = TRADES(), byTrade = o.colorBy === 'trade';
         const colOf = s => { if (byTrade) { const t = fold(M.get(s)?.trade); if (!t) return '#f1f2f4'; return (TR.find(x => x[1].test(t)) || TR.at(-1))[3]; } return s === 1 ? '#fff6dc' : pick(spec, branchOf(s) - 4, ''); };
-        const cellAt = (s, x, y) => { const r = M.get(s), fill = r ? mix(colOf(s), '#ffffff', byTrade ? .35 : .45) : '#ffffff';
-            if (!r) return `<rect x="${r1(x + 1)}" y="${r1(y + 1)}" width="${r1(c - 2)}" height="${r1(c - 2)}" fill="#ffffff" stroke="${LINE}" stroke-dasharray="3 2"/>` + T(x + c * .12, y + c * .16, String(s), {anchor: 'start', size: Math.max(5, c * .15), fill: LINE});
-            return `<g data-n5-el="${s}">${tip(`${s}. ${r.name}${r.dates ? ' (' + r.dates + ')' : ''}${r.trade ? ' — ' + r.trade : ''}`)}<rect x="${r1(x + 1)}" y="${r1(y + 1)}" width="${r1(c - 2)}" height="${r1(c - 2)}" fill="${fill}" stroke="${INK}" stroke-width="1.2"/>`
-                + T(x + c * .1, y + c * .16, String(s), {anchor: 'start', size: Math.max(5, c * .15), weight: 700}) + T(x + c / 2, y + c * .46, symbolOf(r.name, r.symbol), {size: Math.max(8, c * .36), weight: 800})
-                + T(x + c / 2, y + c * .7, cut(r.name, c - 4, Math.max(4.5, c * .12)), {size: Math.max(4.5, c * .12)}) + T(x + c / 2, y + c * .86, cut(r.dates, c - 4, Math.max(4.5, c * .12)), {size: Math.max(4.5, c * .12), fill: MUTED}) + '</g>'; };
+        const cellAt = (s, x, y) => { const r = M.get(s);
+            return periodicCell(x, y, c, r ? {attr: 'data-n5-el', key: String(s), title: `${s}. ${r.name}${r.dates ? ' (' + r.dates + ')' : ''}${r.trade ? ' — ' + r.trade : ''}`, fill: mix(colOf(s), '#ffffff', byTrade ? .35 : .45), num: String(s), symbol: symbolOf(r.name, r.symbol), name: r.name, sub: r.dates} : {num: String(s), blank: true}); };
         let svg = '', y = 0, top = 0;
         for (let g = 1; g < G; g++) { const n = 2 ** g, s0 = n;
             if (n <= cols) { for (let i = 0; i < n; i++) { const col = i < n / 2 ? i : cols - n + i; svg += cellAt(s0 + i, col * c, y); } y += c; if (g === 1) top = y; continue; }
@@ -536,5 +540,5 @@
         periodic: [['tree', '🌳 Les ancêtres de la personne de départ', perFrom]],
     };
     Object.entries(NEW).forEach(([k, kind]) => { kind.app = appOf(k, APPS[k] || []); if (!K[k]) K[k] = kind; });
-    ext.diagramNouveaux5 = {KINDS: Object.keys(NEW), whipple, milKind, emiKind, eduKind, symbolOf, branchOf, spans, PORT_RX, SHIP_RX};
+    ext.diagramNouveaux5 = {KINDS: Object.keys(NEW), cell: periodicCell, whipple, milKind, emiKind, eduKind, symbolOf, branchOf, spans, PORT_RX, SHIP_RX};
 })();

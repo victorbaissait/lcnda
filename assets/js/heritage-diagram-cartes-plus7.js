@@ -235,10 +235,12 @@
             }
         }
         const seen = new Set(), out = [];
-        for (const s of adj.keys()) {
+        // les lignes ouvertes (qui touchent le bord de la grille : 〰 isolinemap, heritage-diagram-plus40a.js) partent d'un bout, pour ne pas être coupées en morceaux
+        const keys = [...adj.keys()], starts = [...keys.filter(k => adj.get(k).length === 1), ...keys.filter(k => adj.get(k).length !== 1)];
+        for (const s of starts) {
             if (seen.has(s)) continue; const ring = []; let prev = null, cur = s, closed = false;
-            for (let guard = 0; guard < 1e6; guard++) { seen.add(cur); const q = ept.get(cur), lq = ring[ring.length - 1]; if (!lq || Math.abs(lq[0] - q[0]) + Math.abs(lq[1] - q[1]) > 1e-9) ring.push(q); const nb = adj.get(cur); if (nb.length !== 2) break;
-                const nx2 = nb[0] === prev ? nb[1] : nb[0]; if (nx2 === s && ring.length > 2) { closed = true; break; } if (seen.has(nx2)) break; prev = cur; cur = nx2; }
+            for (let guard = 0; guard < 1e6; guard++) { seen.add(cur); const q = ept.get(cur), lq = ring[ring.length - 1]; if (!lq || Math.abs(lq[0] - q[0]) + Math.abs(lq[1] - q[1]) > 1e-9) ring.push(q); const nb = adj.get(cur); if (nb.length > 2 || (nb.length === 1 && prev !== null)) break;
+                const nx2 = nb.length === 1 ? nb[0] : nb[0] === prev ? nb[1] : nb[0]; if (nx2 === s && ring.length > 2) { closed = true; break; } if (seen.has(nx2)) break; prev = cur; cur = nx2; }
             if (ring.length >= 3) out.push({pts: ring, closed});
         }
         return out;
