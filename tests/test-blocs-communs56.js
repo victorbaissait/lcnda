@@ -29,7 +29,9 @@ const t = async (name, fn) => { if (process.env.BC56_ONLY && !new RegExp(process
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const L5 = ['meteo', 'sky', 'placeold', 'money', 'oldmap', 'house', 'same', 'sosa', 'goods', 'gloss', 'ba', 'tour', 'quiz', 'vote', 'pin', 'read'];
 const L6 = ['trade', 'cost', 'names', 'pop', 'travel', 'sign', 'lang', 'thatday', 'commons', 'missing', 'tabs', 'more', 'space', 'pbreak', 'banner'];
-const F_ONLY = ['sosa', 'ba', 'tour', 'quiz'], E_ONLY = ['vote'];
+// Depuis blocs-enquetes-2, 🔢 ◧ 🎞 ❓ (autrefois des Fiches seules) sont aussi proposés dans l’enquête, et 🗳 (autrefois de l’enquête seule)
+// dans les Fiches : partage voulu. Les deux hôtes ont donc les mêmes sortes ; WAS_F_ONLY garde la liste pour les vérifier dans l’enquête.
+const WAS_F_ONLY = ['sosa', 'ba', 'tour', 'quiz'], F_ONLY = [], E_ONLY = [];
 const E = [...L5, ...L6].filter(k => !F_ONLY.includes(k));
 const F = [...L5, ...L6].filter(k => !E_ONLY.includes(k));
 const NOPART = ['tabs', 'pin', 'pbreak', 'tour', 'vote', 'banner'];
@@ -106,9 +108,9 @@ $tabs = enqp_custom_clean($pdo, [['id' => 'c_t', 'kind' => 'tabs', 'title' => ''
 echo json_encode(['enq' => $enq, 'fi' => $fi, 'parts' => $parts, 'tabs' => array_column($tabs[0]['parts'] ?? [], 'kind')]);`));
         assert.deepStrictEqual(out.enq, E, 'les 27 sortes gardées dans l’enquête');
         for (const k of F) assert.strictEqual(out.fi[k], k, `« ${k} » va dans une Fiche`);
-        assert.strictEqual(out.fi.vote, null, '🗳 réservé à l’enquête');
+        assert.strictEqual(out.fi.vote, 'vote', '🗳 partagé avec les Fiches (blocs-enquetes-2)');
         for (const h of ['enquete', 'fiche']) { for (const k of NOPART) assert.ok(!out.parts[h].includes(k), `${h} : « ${k} » jamais dans un composé`); assert.ok(out.parts[h].includes('gloss') && out.parts[h].includes('cost'), `${h} : ${out.parts[h]}`); }
-        assert.deepStrictEqual(out.tabs, ['gloss'], '🗂 pas d’onglets dans des onglets, pas de ❓ (Fiches seules) dans l’enquête');
+        assert.deepStrictEqual(out.tabs, ['gloss', 'quiz'], '🗂 pas d’onglets dans des onglets ; ❓ partagé avec l’enquête (blocs-enquetes-2)');
     });
     await t('serveur : le contenu est nettoyé (liens http(s), images de Commons seulement, nombres bornés, couleur #rrggbb, un vote par nom)', async () => {
         const raw = [...L5, ...L6].map(filled);
@@ -195,8 +197,8 @@ echo json_encode(['k' => enqp_custom_kiosk($pdo, $list), 'f' => $f], JSON_UNESCA
                     homonyms: !!d.querySelector('[data-enq-lib-show="homonyms"], [data-enq-lib-there="homonyms"]')}; });
             const iP = r.secs.indexOf('person'), iE = r.secs.indexOf('epoque'), iS = r.secs.indexOf('share');
             assert.ok(iP === 0 && iE > r.secs.indexOf('conclude') && iS > iE, 'les rubriques de toujours d’abord : ' + r.secs);
-            for (const k of E) { const x = r.lib.find(y => y[0] === k); assert.ok(x, `« ${k} » proposé`); assert.ok(['person', 'epoque', 'share'].includes(x[1]), `${k} : ${x[1]}`); }
-            for (const k of F_ONLY) assert.ok(!r.lib.some(x => x[0] === k), `« ${k} » n’est pas proposé dans l’enquête (Fiches seules)`);
+            for (const k of E) { const x = r.lib.find(y => y[0] === k); assert.ok(x, `« ${k} » proposé`); if (!WAS_F_ONLY.includes(k)) assert.ok(['person', 'epoque', 'share'].includes(x[1]), `${k} : ${x[1]}`); } // 🔢 ◧ 🎞 ❓ partagés : rangés par blocs-enquetes-2 dans les rubriques de l’enquête
+            for (const k of WAS_F_ONLY) assert.ok(r.lib.some(x => x[0] === k), `« ${k} » proposé dans l’enquête (partagé, blocs-enquetes-2)`);
             assert.ok(r.homonyms, '👥 Homonymes possibles : le bloc de toujours de l’enquête');
             const vis = () => p.evaluate(() => [...document.querySelectorAll('dialog.enq-lib [data-blk-lib-card]')].filter(x => !x.hidden && x.dataset.enqLibXkind).map(x => x.dataset.enqLibXkind));
             await p.fill('dialog.enq-lib [data-blk-lib-q]', 'onglets'); assert.deepStrictEqual(await vis(), ['tabs']);
@@ -242,7 +244,7 @@ echo json_encode(['k' => enqp_custom_kiosk($pdo, $list), 'f' => $f], JSON_UNESCA
         });
         await t('enquête : enregistrés, les blocs tiennent après rechargement de la page', async () => {
             await p.reload(); await ready();
-            const txt = await checkE('rechargé'); assert.match(txt.pin, /né à Tulle en 1772/); assert.match(txt.quiz || txt.gloss, /Ondoyé/);
+            const txt = await checkE('rechargé'); assert.match(txt.pin, /né à Tulle en 1772/); assert.match(txt.gloss, /Ondoyé/); // ❓ est maintenant aussi dans l’enquête : « Ondoyé » est dans 📖
         });
         await t('enquête : 🗂 onglets — un clic et ← → changent d’onglet ; « ＋ Un onglet… » ajoute un bloc dedans (↶)', async () => {
             await openInv(ID.inv); await settled();
@@ -291,7 +293,7 @@ echo json_encode(['k' => enqp_custom_kiosk($pdo, $list), 'f' => $f], JSON_UNESCA
             assert.doesNotMatch(html, /Paulette/, 'les noms des votants ne sont pas imprimés');
         });
         await t('⭐ modèles : la forme sans le contenu', async () => {
-            const r = await p.evaluate(list => { const L = window.LCNDA_EXT.blocsCommuns; return list.map(c => ({k: c.kind, sk: L.skeleton(c)})); }, [...filledE, ...F_ONLY.map(filled)]);
+            const r = await p.evaluate(list => { const L = window.LCNDA_EXT.blocsCommuns; return list.map(c => ({k: c.kind, sk: L.skeleton(c)})); }, [...filledE, ...WAS_F_ONLY.filter(k => !filledE.some(c => c.kind === k)).map(filled)]);
             const s = JSON.stringify(r);
             for (const re of ['Ondoyé', 'lit garni', 'Paulette', 'né à Tulle', 'Le moulin tournait', 'Trois meules', 'La famille MAZAUD', 'Pierre MAZAUD', 'moulin vers 1905']) assert.ok(!s.includes(re), `« ${re} » n’est pas dans le modèle`);
             const by = Object.fromEntries(r.map(x => [x.k, x.sk]));
@@ -326,7 +328,7 @@ echo json_encode(['k' => enqp_custom_kiosk($pdo, $list), 'f' => $f], JSON_UNESCA
             for (const g of ['epoque', 'famille', 'raconter']) assert.ok(r.grps.includes(g), `rubrique « ${g} »`);
             assert.ok(r.grps.indexOf('epoque') < r.grps.indexOf('mise') && r.grps.indexOf('relier') < r.grps.indexOf('epoque'), 'les nouvelles rubriques avant « Mise en page » : ' + r.grps);
             for (const k of F) assert.ok(r.all.some(x => x[0] === 'kit:' + k), `« ${k} » proposé`);
-            assert.ok(!r.all.some(x => x[0] === 'kit:vote'), '🗳 le vote de la famille reste dans l’enquête');
+            assert.ok(r.all.some(x => x[0] === 'kit:vote'), '🗳 le vote de la famille partagé avec les Fiches (blocs-enquetes-2)');
             const g = Object.fromEntries(r.all.map(x => [x[0].replace(/^kit:/, ''), x[1]]));
             assert.strictEqual(g.sosa, 'famille'); assert.strictEqual(g.cost, 'epoque'); assert.strictEqual(g.quiz, 'raconter'); assert.strictEqual(g.banner, 'mise'); assert.strictEqual(g.tabs, 'mise');
             const vis = () => p.evaluate(() => [...document.querySelectorAll('dialog[open] [data-blk-lib-card]')].filter(x => !x.hidden).map(x => x.dataset.fiKind));

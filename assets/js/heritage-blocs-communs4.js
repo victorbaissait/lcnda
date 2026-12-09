@@ -583,5 +583,5 @@
     const X = ext.blocsCommuns;
     if (!X?.add) { console.warn('LCNDA : heritage-blocs-communs.js doit être chargé avant heritage-blocs-communs4.js'); return; }
     X.add({KINDS, HOSTS, GROUP, ENQ_GROUP, LIB, NOPART, fresh, skeleton, body, bind, prep, reportCss});
-    ext.blocsCommuns4 = {KINDS, HOSTS, LIB, NOPART, fresh, skeleton, body, bibText, photoRange, calEvents, nodeW}; // pour les essais
+    ext.blocsCommuns4 = {KINDS, HOSTS, LIB, NOPART, fresh, skeleton, body, bibText, photoRange, calEvents, nodeW, rectDialog, cropSvg}; // pour les essais (et ✂ le découpage d’une image : heritage-blocs-enquetes-2b.js)
 })();

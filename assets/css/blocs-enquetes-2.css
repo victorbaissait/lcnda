@@ -1,0 +1,87 @@
+/* LCNDA — 🧱 blocs d'enquête, 2e série (heritage-blocs-enquetes-2.js, heritage-blocs-enquetes-2b.js) : enquête ET fiches ; ⇄ le bloc
+ * d'avant montré dans la sorte gardée (heritage-enquete-perso.js). Traits noirs nets, coins carrés, ombre bleue décalée ; rien ne déborde
+ * à 390 px ; mode sombre plus bas. */
+.enq-k7-who, .enq-k7-head { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 0 0 6px; overflow-wrap: anywhere; }
+.enq-k7-rows { margin: 4px 0; padding-left: 20px; display: grid; gap: 6px; }
+.enq-k7-rows li { overflow-wrap: anywhere; min-width: 0; }
+.enq-k7-rows li.is-done > b { text-decoration: line-through; opacity: .7; }
+.enq-k7-rows .enq-k-acts { display: inline-flex; flex-wrap: wrap; gap: 2px; margin-left: 4px; vertical-align: middle; }
+.enq-k7-plan { list-style: decimal; }
+.enq-k7-sugg { margin: 8px 0; padding: 6px 8px; border: 2px dashed var(--ink, #111); }
+.enq-k7-sugg ul { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
+.enq-k7-sugg li { overflow-wrap: anywhere; }
+.enq-k7-st { display: inline-block; padding: 0 4px; border: 1px solid var(--ink, #111); font-size: .85em; }
+.enq-k7-scroll { max-width: 100%; overflow-x: auto; }
+.enq-k7-grid { border-collapse: collapse; min-width: 100%; font-size: .92em; }
+.enq-k7-grid th, .enq-k7-grid td { border: 1px solid var(--ink, #111); padding: 3px 6px; text-align: left; vertical-align: top; }
+.enq-k7-grid tr.is-newfam td { border-top-width: 3px; }
+.enq-k7-grid tr.is-again td:first-child { font-weight: 700; }
+.enq-k7-sent { color: #0a7a2f; white-space: nowrap; }
+/* 📅 table décennale */
+.enq-k7-dec { display: grid; gap: 4px; margin: 6px 0; }
+.enq-k7-drow { display: flex; flex-wrap: wrap; gap: 4px; }
+.enq-k7-dy { display: inline-flex; flex-direction: column; align-items: center; min-width: 3.1rem; padding: 2px 4px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--panel, #fff); color: inherit; font: inherit; font-size: .85em; line-height: 1.15; cursor: pointer; }
+span.enq-k7-dy { cursor: default; }
+.enq-k7-dy small { font-size: .78em; max-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.enq-k7-dy.is-seen { background: #d9f2df; }
+.enq-k7-dy.is-missing { background: #ffd9d9; box-shadow: 2px 2px 0 #055dff; }
+.enq-k7-miss { color: #a00; font-weight: 600; overflow-wrap: anywhere; }
+/* 🕰 chronologie des indices */
+.enq-k7-hyp { margin: 0 0 6px; overflow-wrap: anywhere; }
+.enq-k7-pro { color: #0a7a2f; } .enq-k7-con { color: #b00020; }
+.enq-k7-tl { list-style: none; margin: 6px 0; padding: 0 0 0 14px; border-left: 3px solid var(--ink, #111); display: grid; gap: 6px; }
+.enq-k7-tl li { position: relative; display: flex; flex-wrap: wrap; gap: 2px 8px; padding: 3px 6px; border: 2px solid var(--ink, #111); overflow-wrap: anywhere; min-width: 0; }
+.enq-k7-tl li::before { content: ''; position: absolute; left: -23px; top: 8px; width: 12px; height: 12px; background: var(--ink, #111); }
+.enq-k7-tl li.is-pro { border-color: #0a7a2f; } .enq-k7-tl li.is-pro::before { background: #0a7a2f; }
+.enq-k7-tl li.is-contra { border-color: #b00020; } .enq-k7-tl li.is-contra::before { background: #b00020; }
+.enq-k7-tl-d { font-weight: 700; min-width: 5rem; }
+.enq-k7-tl-t { flex: 1 1 10rem; min-width: 0; }
+/* 🎂 calcul de l'âge */
+.enq-k7-age { margin: 4px 0 8px; padding: 6px 8px; border: 2px solid var(--ink, #111); box-shadow: 4px 4px 0 #055dff; }
+.enq-k7-age p { margin: 2px 0; overflow-wrap: anywhere; }
+.enq-k7-pbsel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; }
+.enq-k7-pbsel select { max-width: 100%; }
+/* ✒️ grille des écritures */
+.enq-k7-scripts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 8px; }
+.enq-k7-sc { margin: 0; border: 2px solid var(--ink, #111); padding: 4px; min-width: 0; }
+.enq-k7-sc .enq-k-crop, .enq-k7-sc img { display: block; width: 100%; max-height: 8rem; }
+.enq-k7-sc figcaption { margin-top: 4px; overflow-wrap: anywhere; }
+/* 🔤 arbre des noms */
+.enq-k7-names { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
+.enq-k7-names li { margin-left: calc(var(--k7-ind, 0) * 14px); padding: 2px 6px; border-left: 4px solid var(--ink, #111); overflow-wrap: anywhere; }
+.enq-k7-names li.is-l1, .enq-k7-names li.is-l2 { border-left-style: dashed; }
+.enq-k7-dots { letter-spacing: 1px; color: #055dff; }
+/* 🚶 distances */
+.enq-k7-dist { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.enq-k7-map { width: 100%; max-width: 15rem; height: auto; border: 2px solid var(--ink, #111); box-shadow: 4px 4px 0 #055dff; }
+.enq-k7-map-bg { fill: var(--panel, #fff); stroke: none; }
+.enq-k7-map line { stroke: #055dff; stroke-width: 2; stroke-dasharray: 5 4; }
+.enq-k7-map circle { fill: var(--ink, #111); }
+.enq-k7-map text { font: 700 14px sans-serif; fill: var(--ink, #111); }
+.enq-k7-places { margin: 0; padding-left: 22px; flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+/* 📑 💬 🤲 */
+.enq-k7-proof, .enq-k7-note { padding: 6px 8px; border: 2px solid var(--ink, #111); overflow-wrap: anywhere; }
+.enq-k7-notes { font-size: .9em; margin: 6px 0; padding-left: 24px; }
+.enq-k7-notes li { overflow-wrap: anywhere; }
+.enq-k7-oneline { margin: 0; padding: 8px 10px; font-size: 1.15em; font-weight: 700; border: 2px solid var(--ink, #111); box-shadow: 4px 4px 0 #055dff; overflow-wrap: anywhere; }
+/* ⇄ le bloc d'avant, montré dans la sorte gardée */
+.enq-foldin { margin-top: 10px; padding-top: 6px; border-top: 2px solid var(--ink, #111); }
+.enq-foldin-h { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 1em; }
+.enq-foldin-add { margin: 6px 0 0; }
+.investigation-detail:not(.enq-editing) .enq-foldin-add { display: none; }
+/* 💬 dans la liste des enquêtes */
+.enq-oneline-li { font-weight: 600; }
+
+/* 🌙 mode sombre */
+:root[data-theme="dark"] .enq-k7-sugg, :root[data-theme="dark"] .enq-k7-st, :root[data-theme="dark"] .enq-k7-grid th, :root[data-theme="dark"] .enq-k7-grid td, :root[data-theme="dark"] .enq-k7-dy,
+:root[data-theme="dark"] .enq-k7-tl, :root[data-theme="dark"] .enq-k7-tl li, :root[data-theme="dark"] .enq-k7-age, :root[data-theme="dark"] .enq-k7-sc, :root[data-theme="dark"] .enq-k7-names li,
+:root[data-theme="dark"] .enq-k7-map, :root[data-theme="dark"] .enq-k7-proof, :root[data-theme="dark"] .enq-k7-note, :root[data-theme="dark"] .enq-k7-oneline, :root[data-theme="dark"] .enq-foldin { border-color: #e8e8e8; }
+:root[data-theme="dark"] .enq-k7-dy { background: #242424; color: #e8e8e8; }
+:root[data-theme="dark"] .enq-k7-dy.is-seen { background: #173d22; }
+:root[data-theme="dark"] .enq-k7-dy.is-missing { background: #4a1c1c; }
+:root[data-theme="dark"] .enq-k7-miss, :root[data-theme="dark"] .enq-k7-con { color: #ff8a8a; }
+:root[data-theme="dark"] .enq-k7-pro, :root[data-theme="dark"] .enq-k7-sent { color: #7ddc95; }
+:root[data-theme="dark"] .enq-k7-tl li::before, :root[data-theme="dark"] .enq-k7-map circle { background: #e8e8e8; fill: #e8e8e8; }
+:root[data-theme="dark"] .enq-k7-map-bg { fill: #1b1b1b; }
+:root[data-theme="dark"] .enq-k7-map text { fill: #e8e8e8; }
+:root[data-theme="dark"] .enq-k7-dots, :root[data-theme="dark"] .enq-k7-map line { color: #8fb3ff; stroke: #8fb3ff; }

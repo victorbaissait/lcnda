@@ -120,12 +120,25 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             const h3 = await p.$$eval('dialog.enq-lib h3', l => l.map(x => x.textContent));
             assert.ok(['Sur la personne', 'Pour chercher', 'Pour s’organiser', 'Pour conclure', 'Tes propres cadres'].every(x => h3.includes(x)), h3.join('|'));
             await closeDialogs();
+            // blocs-enquetes-2 : chaque paire en double n’a plus qu’une carte (la sorte gardée) ; le bloc d’avant n’est plus proposé,
+            // mais une enquête qui l’a déjà le montre toujours : on le remet sur la page comme le ferait une enquête d’avant.
+            const MERGED = {tree: 'ptree', context: 'epoque', dna: 'dnam', where: 'where2', deadlines: 'sched', letters: 'mail', time: 'chrono', gallery: 'gallery'};
             for (const k of MORE) {
                 await library();
+                if (MERGED[k]) {
+                    assert.ok(!(await p.$(`dialog.enq-lib [data-enq-lib-show="${k}"]`)), `${k} : fusionné, plus de carte à part`);
+                    assert.ok(await p.$(`dialog.enq-lib [data-enq-lib-xkind="${MERGED[k]}"]`), `${k} → une seule carte « ${MERGED[k]} »`);
+                    await closeDialogs(); continue;
+                }
                 await act(`dialog.enq-lib [data-enq-lib-show="${k}"]`);
                 assert.ok(await p.$eval(`[data-enq-blk="${k}"]`, b => !b.hidden), k);
                 await loaded(k);
             }
+            await done();
+            const pm = await perso(ID.inv);
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: {...pm, layout: {...pm.layout, hidden: (pm.layout.hidden || []).filter(k => !MERGED[k])}}});
+            await openInv(ID.inv);
+            for (const k of Object.keys(MERGED)) { assert.ok(await p.$eval(`[data-enq-blk="${k}"]`, b => !b.hidden), `${k} : le bloc d’avant se dessine toujours`); await loaded(k); }
             const pp = await perso(ID.inv); assert.ok(MORE.every(k => !pp.layout.hidden.includes(k)));
             await done();
             assert.match(await xb('tree'), /Jean MAZAUD/); assert.ok(await p.$('[data-enq-xb="tree"] [data-enq-tree-find="m"][data-title*="Trouver la mère de Pierre MAZAUD"]'), 'case vide : la mère');
@@ -142,7 +155,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             assert.ok((await p.$$('[data-enq-xb="searches"] [data-enq-searches] a')).length >= 2, 'des recherches toutes prêtes');
             assert.ok(await p.$$eval('[data-enq-xb="searches"] a', l => l.every(a => /^https?:/.test(a.href) && a.target === '_blank')));
             // déjà sur la page : la carte est grisée dans la bibliothèque
-            await library(); assert.ok(await p.$('dialog.enq-lib [data-enq-lib-there="tree"][disabled]')); await closeDialogs(); await done();
+            await library(); assert.ok(await p.$('dialog.enq-lib [data-enq-lib-there="lifeline"][disabled]')); assert.ok(!(await p.$('dialog.enq-lib [data-enq-lib-there="tree"], dialog.enq-lib [data-enq-lib-show="tree"]')), '🌳 fusionné avec « Petit arbre » : pas de carte (blocs-enquetes-2)'); await closeDialogs(); await done();
             // la galerie ouvre la visionneuse
             await p.click('[data-enq-gal="0"]'); await sleep(600); assert.ok(await p.evaluate(() => !!document.querySelector('.lightbox, dialog.lightbox, [class*=lightbox]')), 'visionneuse'); await p.keyboard.press('Escape'); await sleep(300); await closeDialogs();
         });

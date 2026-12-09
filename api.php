@@ -9308,7 +9308,9 @@ function investigations_data(PDO $pdo): never
         (SELECT count(*) FROM investigation_items x WHERE x.investigation_id=i.id) AS item_count,
         (SELECT count(*) FROM investigation_media im WHERE im.investigation_id=i.id) AS media_count
         FROM investigations i JOIN persons p ON p.id=i.person_id".($where?' WHERE '.implode(' AND ',$where):'')." ORDER BY CASE i.status WHEN 'open' THEN 0 ELSE 1 END,i.updated_at DESC,i.id DESC";
-    $stmt=$pdo->prepare($sql);$stmt->execute($params);json_response(['investigations'=>$stmt->fetchAll()]);
+    $stmt=$pdo->prepare($sql);$stmt->execute($params);$rows=$stmt->fetchAll();
+    if(function_exists('enq7_onelines'))$rows=enq7_onelines($pdo,$rows); // 💬 le résumé en une phrase (lib/blocs_enquetes2.php)
+    json_response(['investigations'=>$rows]);
 }
 
 function investigation_event_label(PDO $pdo,int $eventId,string $fallbackPersonLabel=''): string

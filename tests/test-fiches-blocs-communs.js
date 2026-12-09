@@ -30,8 +30,11 @@ const SHARED = ['table', 'fields', 'qa', 'compose', 'map', 'query', 'excerpt', '
     'epoque', 'press', 'datecalc', 'share', 'files', 'thread', 'priv', 'tags', 'route', 'addr', 'cadas', 'oral', 'photod', 'biblio', 'where2', 'mind', 'toc', 'changes',
     // 🧱 lots 5 et 6 (heritage-blocs-communs5.js / 6.js ; essais à part : tests/test-blocs-communs56.js)
     'meteo', 'sky', 'placeold', 'money', 'oldmap', 'house', 'same', 'sosa', 'goods', 'gloss', 'ba', 'tour', 'quiz', 'pin', 'read',
-    'trade', 'cost', 'names', 'pop', 'travel', 'sign', 'lang', 'thatday', 'commons', 'missing', 'tabs', 'more', 'space', 'pbreak', 'banner'];
-const ENQ_ONLY = ['timeline', 'gallery', 'links', 'counter', 'kanban', 'sched', 'mail', 'chrono', 'list', 'cands', 'parishes', 'depouil', 'dnam', 'proof', 'next', 'illeg', 'conf', 'cal', 'vote'];
+    'trade', 'cost', 'names', 'pop', 'travel', 'sign', 'lang', 'thatday', 'commons', 'missing', 'tabs', 'more', 'space', 'pbreak', 'banner',
+    // 🧭 blocs-enquetes-2 (essais à part : tests/test-blocs-enquetes-2.js) : 15 nouveaux + 👤, ☑️ liste à cocher, 💶 budget, et 11 sortes de l’enquête maintenant partagées
+    'rplan', 'census', 'decen', 'matri', 'notar', 'askweb', 'cluetl', 'agecalc', 'scripts', 'godw', 'namevar', 'dist', 'proofrep', 'discard', 'pblock', 'clist', 'cbudget',
+    'counter', 'sched', 'kanban', 'mail', 'cands', 'proof', 'dnam', 'illeg', 'conf', 'cal', 'vote'];
+const ENQ_ONLY = ['timeline', 'gallery', 'links', 'chrono', 'list', 'parishes', 'depouil', 'next', 'oneline', 'handover', 'tofiche'];
 const HABITUELS = ['text', 'images', 'people', 'dates', 'quote', 'links', 'divider', 'screen', 'diagram', 'widget', 'photomap', 'auto', 'basket', 'data'];
 
 (async () => {
@@ -69,7 +72,7 @@ $kit = fn($k, $x = []) => topic_clean_block(['type' => 'kit', 'title' => 'Essai'
 $ok = []; foreach (json_decode('${JSON.stringify(SHARED)}', true) as $k) { $b = $kit($k); $ok[$k] = $b ? $b['kit']['kind'] : null; }
 $no = []; foreach (json_decode('${JSON.stringify(ENQ_ONLY)}', true) as $k) { $no[$k] = $kit($k) === null; }
 $t = $kit('table', ['cols' => [['id' => 'a', 'n' => 'Nombre', 't' => 'number'], ['id' => 'b', 'n' => 'Lien', 't' => 'link']], 'rows' => [['id' => 'r1', 'v' => ['a' => '12,5', 'b' => 'javascript:alert(1)']], ['id' => 'r2', 'v' => ['b' => 'https://example.org/x']]]]);
-$c = $kit('compose', ['parts' => [['id' => 'p1', 'kind' => 'compose'], ['id' => 'p2', 'kind' => 'kanban'], ['id' => 'p3', 'kind' => 'qa', 'qs' => [['id' => 'q1', 'q' => 'Où ?', 'a' => '', 'st' => 'open']]]]]);
+$c = $kit('compose', ['parts' => [['id' => 'p1', 'kind' => 'compose'], ['id' => 'p2', 'kind' => 'chrono'], ['id' => 'p3', 'kind' => 'qa', 'qs' => [['id' => 'q1', 'q' => 'Où ?', 'a' => '', 'st' => 'open']]]]]);
 $v = $kit('voice', ['notes' => [['id' => 'a1', 'f' => '../../etc/passwd'], ['id' => 'a2', 'f' => 'enquetes-audio/fiche1-0123456789abcdef.webm']]]);
 $bad = topic_clean_block(['type' => 'kit', 'kit' => 'x']);
 echo json_encode(['ok' => $ok, 'no' => $no, 'cells' => array_map(fn($r) => (array) $r['v'], $t['kit']['rows']), 'parts' => array_column($c['kit']['parts'], 'kind'), 'notes' => count($v['kit']['notes']), 'bad' => $bad, 'types' => in_array('kit', TOPIC_BLOCK_TYPES, true)]);`));
@@ -77,7 +80,7 @@ echo json_encode(['ok' => $ok, 'no' => $no, 'cells' => array_map(fn($r) => (arra
         for (const k of SHARED) assert.strictEqual(out.ok[k], k, `« ${k} » va dans une fiche`);
         for (const k of ENQ_ONLY) assert.ok(out.no[k], `« ${k} » est réservé à l'enquête`);
         assert.strictEqual(out.cells[0].a, '12,5', 'nombre gardé tel qu’écrit'); assert.ok(!out.cells[0].b, 'javascript: refusé'); assert.strictEqual(out.cells[1].b, 'https://example.org/x');
-        assert.deepStrictEqual(out.parts, ['qa'], 'ni composé ni kanban dans un composé de fiche');
+        assert.deepStrictEqual(out.parts, ['qa'], 'ni composé ni ⏱ temps passé (enquête seule ; le kanban est partagé depuis blocs-enquetes-2) dans un composé de fiche');
         assert.strictEqual(out.notes, 0, 'une note vocale sans fichier, ou un chemin étrange : retirée'); assert.strictEqual(out.bad, null);
     });
     await t('serveur : en consultation, un bloc riche ne montre ni vivant ni fiche confidentielle (petit arbre, tableau, lien vers une enquête)', async () => {
@@ -163,7 +166,7 @@ echo json_encode(topic_kits_kiosk($pdo, $blocks), JSON_UNESCAPED_UNICODE);`));
         await t('la recherche filtre par nom et par aide ; « Aucun bloc ne correspond » ; les rubriques se plient', async () => {
             const vis = () => p.evaluate(() => { const d = document.querySelector('dialog[open]'); return {cards: [...d.querySelectorAll('[data-blk-lib-card]')].filter(x => !x.hidden).map(x => x.dataset.fiKind), grps: [...d.querySelectorAll('[data-blk-lib-grp]')].filter(x => !x.hidden).map(x => x.dataset.blkLibGrp), none: !d.querySelector('[data-blk-lib-none]').hidden}; });
             await p.fill('dialog[open] [data-blk-lib-q]', 'grille');
-            let v = await vis(); assert.deepStrictEqual(v.cards, ['kit:grid']); assert.deepStrictEqual(v.grps, ['sourcer']); assert.ok(!v.none);
+            let v = await vis(); assert.deepStrictEqual(v.cards, ['kit:grid', 'kit:proof', 'kit:scripts'], '« Grille de la preuve » et « Grille des écritures » sont aussi des Fiches (blocs-enquetes-2)'); assert.deepStrictEqual(v.grps, ['sourcer']); assert.ok(!v.none);
             await p.fill('dialog[open] [data-blk-lib-q]', 'citation'); v = await vis(); assert.deepStrictEqual(v.cards, ['quote'], 'les blocs habituels aussi');
             await p.fill('dialog[open] [data-blk-lib-q]', 'micro'); v = await vis(); assert.deepStrictEqual(v.cards, ['kit:voice'], 'par l’aide (« une note dite au micro »)');
             await p.fill('dialog[open] [data-blk-lib-q]', 'hypotheses'); v = await vis(); assert.ok(v.cards.includes('kit:htree'), 'sans les accents');

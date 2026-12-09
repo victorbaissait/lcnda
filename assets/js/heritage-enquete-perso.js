@@ -109,6 +109,10 @@
     BUILTIN.push(...MORE.map(m => m.slice(0, 5)));
     const BKEYS = BUILTIN.map(b => b[0]);
     const OFF0 = ['progress', ...MORE.map(m => m[0])]; // pas montrés au départ : « ＋ Ajouter un bloc »
+    /* 🔀 deux cartes pour la même chose : la bibliothèque n'en garde qu'une (la sorte commune, qui va aussi dans les Fiches) ; le bloc d'avant
+     * reste dessiné et modifiable dans les enquêtes qui l'ont, et la sorte gardée peut le montrer dedans (⇄ FOLD : « Aussi : … ») */
+    const MERGED_MORE = {letters: 'mail', time: 'chrono', tree: 'ptree', gallery: 'gallery', context: 'epoque', where: 'where2', dna: 'dnam', deadlines: 'sched', dates: 'datecalc', compare: 'ba'};
+    const FOLD = {mail: 'letters', chrono: 'time', ptree: 'tree', gallery: 'gallery', epoque: 'context', where2: 'where', dnam: 'dna', sched: 'deadlines'};
     const isGroup = k => /^g_[a-z0-9]+$/i.test(String(k)); // 🗂 une section : un cadre qui range plusieurs blocs
     // un bloc sorti d'un autre (anciennes pages) : il apparaît juste après lui, même largeur, même section, caché / plié s'il l'était
     const SPLIT_FROM = {diagrams: 'pieces', boards: 'diagrams'};
@@ -654,6 +658,12 @@
         if (!imgs.length) return emptyLine('🖼', T('Aucune image dans les pièces de l’enquête.'));
         return `<div class="enq-gal">${imgs.map((m, i) => `<figure>${pbtn(o, `data-enq-gal="${i}" title="${esc(m.title || m.filename)}"`, `<img src="media/${encodeURIComponent(o.plain ? (m.thumbnail || m.filename) : m.filename)}" alt="${esc(m.title || '')}" loading="lazy">`, 'enq-gal-b')}<figcaption>${esc(m.title || m.filename)}</figcaption></figure>`).join('')}</div>`;
     }
+    /** ⇄ une sorte gardée montre, si on le veut, le bloc d'avant de l'enquête (ex. 🧬 Correspondances ADN + « Aussi : ADN d'après la base ») */
+    function foldHtml(c, e, ctx, ro) {
+        const k = FOLD[c?.kind], m = k && MORE.find(x => x[0] === k); if (!m) return '';
+        if (!c.fold) return ro ? '' : `<p class="enq-foldin-add enq-edit-only"><button type="button" class="button small secondary" data-enq-fold="${esc(c.id)}">⇄ ${esc(T('Aussi : {b}', {b: `${m[1]} ${T(m[2])}`}))}</button></p>`;
+        return `<div class="enq-foldin" data-enq-fold-of="${esc(c.id)}"><h4 class="enq-foldin-h">${esc(m[1])} ${esc(T(m[2]))}${ro ? '' : ` <button type="button" class="icon-button small" data-enq-fold="${esc(c.id)}" title="${esc(T('Ne plus le montrer ici'))}" aria-label="${esc(T('Ne plus le montrer ici'))}">×</button>`}</h4><div class="enq-xb" data-enq-xb="${k}" data-enq-xb-fold>${moreBody(k, e, ctx, {ro})}</div></div>`;
+    }
     /** le corps d'un bloc en plus (sync : à remplir ; les automatiques reçoivent leurs données) */
     function moreBody(key, e, ctx, o, auto = null) {
         const x2 = X2()?.body?.(key, e, ctx, o, auto, host2()); if (x2 != null) return x2;
@@ -693,7 +703,7 @@
     /** remplir les blocs automatiques montrés : un seul appel au serveur */
     async function loadAuto(page, ctx) {
         const e = E(), id = cur.id, ro = kiosk();
-        const want = [...AUTO, ...NEEDS_PERSON].filter(k => isShown(e, k) && page.querySelector(`[data-enq-xb="${k}"]`));
+        const want = [...AUTO, ...NEEDS_PERSON].filter(k => (isShown(e, k) && page.querySelector(`[data-enq-xb="${k}"]`)) || page.querySelector(`[data-enq-xb="${k}"][data-enq-xb-fold]`)); // ⇄ aussi montré dans une sorte gardée
         const fbs = e.fb.filter(b => isShown(e, b.id) && page.querySelector(`[data-enq-fb="${CSS.escape(b.id)}"]`));
         if (fbs.some(b => ['people', 'auto'].includes(b.type))) want.push('fiches');
         if (fbs.some(b => b.type === 'photo')) want.push('photos');
@@ -706,11 +716,11 @@
         if (want.some(k => NEEDS_PERSON.includes(k)) && !('ouc' in data)) { try { data.ouc = data.person ? await oucData(data.person.id) : null; } catch (_) { data.ouc = null; } }
         for (const b of fbs.filter(x => x.type === 'photo' && x.inquiry)) { const k = 'ep:' + b.inquiry; if (!(k in data)) { try { data[k] = await A().api('ep', {op: 'get', id: Number(b.inquiry)}); } catch (error) { data[k] = {error: error.message}; } } }
         if (cur.id !== id) return;
-        want.filter(k => k !== 'fiches' && k !== 'photos').forEach(k => {
-            const el = page.querySelector(`[data-enq-xb="${k}"]`); if (!el || !el.isConnected) return;
+        want.filter(k => k !== 'fiches' && k !== 'photos').forEach(k => page.querySelectorAll(`[data-enq-xb="${k}"]`).forEach(el => {
+            if (!el.isConnected) return;
             if (k === 'letters') { const reg = el.querySelector('[data-enq-letters-reg]'); if (reg) reg.innerHTML = lettersRegHtml(data.letters); return; }
             el.innerHTML = moreBody(k, e, ctx, {ro, width: el.clientWidth - 4}, data);
-        });
+        }));
         fbs.forEach(b => { const el = page.querySelector(`[data-enq-fb="${CSS.escape(b.id)}"]`); if (el && b.type !== 'divider' && (b.type === 'photo' || el.querySelector('.enq-xb-wait'))) el.innerHTML = fbBody(b, e, {ro}, data); });
         mountFb();
         page.dispatchEvent(new CustomEvent('enq-auto-done', {bubbles: true}));
@@ -968,7 +978,7 @@
             if (e.layout.hidden.includes(key)) blk.hidden = true;
             if (group) blk.innerHTML = head(key, group.icon || '🗂', group.title || T('Section'), group.eyebrow || '') + `<div class="enq-gbody" data-enq-gbody="${esc(key)}"><p class="empty-line enq-edit-only enq-gempty"><span class="empty-line-ico" aria-hidden="true">🗂</span><span class="empty-line-text">${esc(T('Glisse des blocs ici, ou « ＋ » pour en ajouter.'))}</span></p></div>`;
             else if (fbb) blk.innerHTML = head(key, fbKind(fbb.type)[1], fbTitle(fbb), fbb.type === 'photo' ? T('ENQUÊTE PHOTO') : T('COMME DANS LES FICHES')) + `<div class="enq-xb" data-enq-fb="${esc(key)}">${fbb.type === 'divider' ? '' : fbBody(fbb, e, {ro}, autoCache.get(id)?.sig === autoSig(ctx) ? autoCache.get(id).data : null)}</div>`;
-            else if (custom) blk.innerHTML = head(key, custom.icon || KINDS[custom.kind]?.[0], custom.title || T('Cadre'), T(KINDS[custom.kind]?.[1] || 'Cadre').toUpperCase()) + `<div class="enq-cbody" data-enq-cbody="${esc(key)}">${customBody(custom, ro)}</div>`;
+            else if (custom) blk.innerHTML = head(key, custom.icon || KINDS[custom.kind]?.[0], custom.title || T('Cadre'), T(KINDS[custom.kind]?.[1] || 'Cadre').toUpperCase()) + `<div class="enq-cbody" data-enq-cbody="${esc(key)}">${customBody(custom, ro)}</div>${foldHtml(custom, e, ctx, ro)}`;
             else if (gen[key]) blk.innerHTML = gen[key]();
             (parts[key] || []).forEach(el => blk.appendChild(el));
             if (!blk.children.length) return;
@@ -1155,7 +1165,7 @@
         getC: ref => custIn(E().custom, ref), saveC: (ref, mut, msg, opts) => save(p => { const x = custOf(p, ref); if (x) mut(x); }, msg, opts),
         oldBody: (c, o) => (o.plain ? customReport(c) || `<p>—</p>` : customBody(c, o.ro)), oldReport: c => customReport(c) || '<p>—</p>',
         // 🧱 lots 3 et 4 (heritage-blocs-communs3.js / 4.js) : ce que la page sait déjà (✅ preuve, 🎯 prochaine étape, 📆 calendrier), 🗂 le sommaire, 📤 le texte à partager
-        ctx: () => { const e = E(), inv = obj(cur.ctx?.inv); return {inv, items: arr(cur.data?.items), neg: arr(cur.neg), custom: e.custom, fields: iid => fieldsOf(e, iid), conclusion: cur.ex?.conclusion || '', proof: cur.ex?.proof || '', personId: Number(inv.person_id) || 0}; },
+        ctx: () => { const e = E(), inv = obj(cur.ctx?.inv); return {inv, items: arr(cur.data?.items), neg: arr(cur.neg), custom: e.custom, fields: iid => fieldsOf(e, iid), conclusion: cur.ex?.conclusion || '', proof: cur.ex?.proof || '', personId: Number(inv.person_id) || 0, persons: arr(cur.data?.linked_persons), documents: inv.documents || ''}; }, // 👥 📄 aussi pour 📒 « Envoyer vers une fiche » et 🤲 « Passer le relais » (heritage-blocs-enquetes-2b.js)
         toc: () => { const e = E(), L = e.layout; return flatOrder(e).filter(k => !L.hidden.includes(k) && (BKEYS.includes(k) || e.custom.some(c => c.id === k) || e.groups.some(g => g.id === k) || e.fb.some(b => b.id === k))).map(k => ({id: k, kind: e.custom.find(c => c.id === k)?.kind || '', label: tocLabel(e, k), lvl: isGroup(k) ? 1 : L.parent[k] ? 3 : 2, sel: `[data-enq-blk="${CSS.escape(k)}"]`})); },
         shareText: () => shareText()});
     /** 📤 « Version à partager » : la question, ce qu'on sait, les pistes faites, la conclusion — en texte simple (le serveur retire les vivants) */
@@ -1196,6 +1206,7 @@
         const fbCards = [...(FB()?.KINDS || []).map(([k, ic, n, h]) => {
             const mg = FB_MERGED[k];
             if (mg === 'custom-text') return card(`data-enq-lib-preset-text`, ic, T(n), T('Un cadre texte à toi (même mise en forme)'));
+            if (mg && MERGED_MORE[mg]) return ''; // 🖼 « Images et documents » : c'est la Galerie (une seule carte, rubrique « Pour s'organiser »)
             if (mg) { const m = MORE.find(x => x[0] === mg); return moreCard([mg, ic, n, T('C’est le bloc « {b} » de la page', {b: `${m[1]} ${T(m[2])}`}), m[4], m[5]]); }
             return FB_TYPES.includes(k) ? card(`data-enq-lib-fb="${k}"`, ic, T(n), T(h)) : '';
         }), card('data-enq-lib-fb="photo"', '📷', T('Enquête photo'), T('Une enquête photo reliée : la photo, ses indices, sa date, les personnes'))].join('');
@@ -1204,7 +1215,7 @@
         const xCard = ([k, h]) => card(`data-enq-lib-xkind="${k}"`, KINDS[k][0], T(KINDS[k][1]), T(h));
         const grp = (k, n, inner, open = true) => `<details class="blk-lib-grp" data-blk-lib-grp="${k}"${open ? ' open' : ''}><summary><h3>${esc(n)}</h3></summary><div class="enq-lib-grid"${['hidden', 'own', 'mine'].includes(k) ? '' : ` data-enq-lib-sec="${k}"`}>${inner}</div></details>`;
         const SECS = [...LIB_SECTIONS, ...(X3()?.ENQ_SECTIONS || []).filter(([k]) => !LIB_SECTIONS.some(x => x[0] === k))]; // 🧱 lots 5 et 6 : « Le lieu et l’époque », « Raconter et mettre en page »
-        const secs = SECS.map(([k, n]) => grp(k, T(n), MORE.filter(m => m[5] === k).map(moreCard).join('') + xLib.filter(([x]) => xGroup(x) === k).map(xCard).join(''))).join('');
+        const secs = SECS.map(([k, n]) => grp(k, T(n), MORE.filter(m => m[5] === k && !MERGED_MORE[m[0]]).map(moreCard).join('') + xLib.filter(([x]) => xGroup(x) === k).map(xCard).join(''))).join('');
         const dlg = dialog('enq-lib', g ? T('SECTION « {t} »', {t: g.title}) : T('BIBLIOTHÈQUE DES BLOCS'), `＋ ${T('Ajouter un bloc')}`, `${X3()?.libSearchHtml ? X3().libSearchHtml() : ''}${hiddenB.length || hiddenC.length ? grp('hidden', T('Blocs cachés'), `${hiddenB.map(b => card(`data-enq-lib-show="${b[0]}"`, b[1], T(b[2]), T(b[3]))).join('')}${hiddenC.map(c => card(`data-enq-lib-show="${c.id}"`, c.icon || (isGroup(c.id) ? '🗂' : '📝'), c.title, isGroup(c.id) ? T('Section') : T(KINDS[c.kind]?.[1] || ''))).join('')}`) : ''}
             ${MB ? grp('mine', `⭐ ${T('Mes blocs')}`, `${MB.cardsFor('enquete').map(d => card(`data-enq-lib-mine="${d.id}"`, d.icon, d.name, d.hint)).join('')}${card('data-enq-lib-mine-new', '＋', T('Créer mon bloc…'), T('Un bloc à toi, fait de morceaux, pour tes enquêtes'))}`) : ''}
             ${secs}
@@ -1546,6 +1557,7 @@
             if (d.enqBhide) { const k = d.enqBhide; return save(p => { const L = own(p, 'layout'); if (!L.hidden.includes(k)) L.hidden.push(k); }, T('Bloc « {b} » caché : « ＋ Ajouter un bloc » pour le remettre', {b: blockLabel(e(), k)})); }
             if (d.enqBfold) { const k = d.enqBfold; return save(p => { const L = own(p, 'layout'); L.folded = L.folded.includes(k) ? L.folded.filter(x => x !== k) : [...L.folded, k]; }, '', {quiet: true}); }
             if (d.enqCedit) return openCustomDialog(d.enqCedit);
+            if (d.enqFold) { const k = d.enqFold, c = custIn(e().custom, k); if (!c) return; const on = !c.fold, m = MORE.find(x => x[0] === FOLD[c.kind]); return save(p => { const x = custOf(p, k); if (x) x.fold = on; }, T(on ? '« {b} » montré dans ce bloc' : '« {b} » retiré de ce bloc', {b: m ? T(m[2]) : ''})); } // ⇄
             if (d.enqText) { const f = d.enqText, host = t.closest('.enq-sum')?.querySelector('.enq-sum-body'); return openEditor(host, {value: ctx.inv[f] || '', rich: f === 'known_facts', label: f, save: v => saveText(f, v)}); }
             if (d.enqCtext) { const k = d.enqCtext, c = custIn(e().custom, k), host = page.querySelector(`[data-enq-cbody="${CSS.escape(k)}"]`); return openEditor(host, {value: c?.text || '', rich: true, label: c?.title || '', save: v => save(p => { const x = custOf(p, k); if (x) x.text = v.slice(0, 60000); }, T('Cadre « {t} » enregistré', {t: c?.title || ''}))}); }
             if (d.enqCiDel !== undefined) { const k = t.closest('[data-enq-cbody]').dataset.enqCbody, i = Number(d.enqCiDel); return save(p => { const x = custOf(p, k); if (x && Array.isArray(x.items)) x.items.splice(i, 1); }, T('Ligne retirée')); }

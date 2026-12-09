@@ -56,7 +56,10 @@
     const LABELS = {fiche: {}}; // un autre nom selon l'hôte (ex. 🔀 « Débat / hypothèses » dans une fiche)
     const fits = (k, host) => !host || (HOSTS[k] || BOTH).includes(host);
     const kindOf = (k, host) => (host && LABELS[host]?.[k]) || KINDS[k] || OLD[k] || ['📝', 'Cadre'];
-    const libFor = host => LIB.filter(([k]) => fits(k, host));
+    /* une sorte qui va dans un hôte sans y avoir sa carte (LIBHOSTS) : son bloc d'avant reste lisible et modifiable, mais la bibliothèque
+     * propose l'autre carte, qui fait la même chose (ex. dans l'enquête, ☑️ clist est la « Liste à cocher » des Fiches) */
+    const LIBHOSTS = {};
+    const libFor = host => LIB.filter(([k]) => fits(k, host) && (!LIBHOSTS[k] || LIBHOSTS[k].includes(host)));
     /* 🗂 les rubriques de « ＋ Ajouter un bloc » (dans les Fiches ; l'enquête range dans ses rubriques à elle, ENQ_GROUP) : chaque sorte
      * dit la sienne — la liste grandira, tout part de ces tables */
     const GROUPS = [['organiser', 'Organiser'], ['montrer', 'Montrer'], ['sourcer', 'Sourcer'], ['debattre', 'Débattre'], ['relier', 'Relier'], ['mise', 'Mise en page']];
@@ -92,7 +95,7 @@
         arr(pl.GROUPS).forEach(g => { if (!GROUPS.some(x => x[0] === g[0])) GROUPS.splice(GROUPS.findIndex(x => x[0] === 'mise'), 0, g); });
         arr(pl.ENQ_SECTIONS).forEach(g => { if (!ENQ_SECTIONS.some(x => x[0] === g[0])) ENQ_SECTIONS.push(g); });
         WIDE.push(...arr(pl.WIDE)); TOP.push(...arr(pl.TOP)); NOHEAD.push(...arr(pl.NOHEAD));
-        PLUGS.push(pl); Object.assign(KINDS, pl.KINDS || {}); LIB.push(...(pl.LIB || [])); Object.assign(HOSTS, pl.HOSTS || {}); Object.assign(GROUP, pl.GROUP || {}); Object.assign(ENQ_GROUP, pl.ENQ_GROUP || {}); Object.entries(pl.LABELS || {}).forEach(([h, v]) => { LABELS[h] = {...LABELS[h], ...v}; }); PART_KINDS.push(...Object.keys(pl.KINDS || {}).filter(k => !PART_KINDS.includes(k) && !arr(pl.NOPART).includes(k))); // NOPART : jamais dans un bloc composé (bloc privé, sommaire…)
+        PLUGS.push(pl); Object.assign(KINDS, pl.KINDS || {}); LIB.push(...(pl.LIB || [])); Object.assign(HOSTS, pl.HOSTS || {}); Object.assign(GROUP, pl.GROUP || {}); Object.assign(ENQ_GROUP, pl.ENQ_GROUP || {}); Object.assign(LIBHOSTS, pl.LIBHOSTS || {}); Object.entries(pl.LABELS || {}).forEach(([h, v]) => { LABELS[h] = {...LABELS[h], ...v}; }); PART_KINDS.push(...Object.keys(pl.KINDS || {}).filter(k => !PART_KINDS.includes(k) && !arr(pl.NOPART).includes(k))); // NOPART : jamais dans un bloc composé (bloc privé, sommaire…)
         api.reportCss = reportCss + PLUGS.map(x => x.reportCss || '').join('');
     }
     /** une nouvelle sorte, prête à remplir */
@@ -459,7 +462,7 @@
 
     /** pour le rapport : les données à lire d'abord (recherche enregistrée, petit arbre, autre enquête…) */
     const prep = (list, H) => Promise.all(PLUGS.map(pl => (pl.prep ? pl.prep(arr(list), H).catch(() => null) : null)));
-    const api = {stripHtml, KINDS, HOSTS, LIB, TYPES, PART_KINDS, GROUPS, GROUP, ENQ_GROUP, ENQ_SECTIONS, WIDE, TOP, NOHEAD, groupsFor, libSearch, libSearchHtml, fits, libFor, fresh, skeleton, body, report, bind, reportCss, kindOf, add, prep};
+    const api = {stripHtml, KINDS, HOSTS, LIBHOSTS, LIB, TYPES, PART_KINDS, GROUPS, GROUP, ENQ_GROUP, ENQ_SECTIONS, WIDE, TOP, NOHEAD, groupsFor, libSearch, libSearchHtml, fits, libFor, fresh, skeleton, body, report, bind, reportCss, kindOf, add, prep};
     ext.blocsCommuns = api;
     ext.enqCadresPlus = api; // le nom d'avant (heritage-enquete-perso.js)
 })();

@@ -94,6 +94,7 @@ echo json_encode($I + ['inv' => $inv, 'inv2' => $inv2, 'acte' => $acte, 'photo' 
         await p.goto(base);
         await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_PARTS?.renderInvestigations && window.LCNDA_EXT?.enqPerso && window.LCNDA_EXT?.enqBlocs2, null, {timeout: 30000});
         const api = (x, q = {}) => p.evaluate(([y, z]) => window.LCNDA_APP.api(y, z).catch(e => ({error: e.message})), [x, q]);
+        const post = (a, b) => p.evaluate(async ([x, y]) => { try { const r = await window.LCNDA_APP.api(x, {}, {method: 'POST', body: y}); return r.result ?? r; } catch (e) { return {error: e.message}; } }, [a, b]);
         const perso = async id => (await api('enquetes_plus', {op: 'detail', id})).extras.perso;
         const bx = async k => ((await perso(ID.inv)).bx || {})[k];
         const openInv = async (id, again = true) => { if (again) { await openInv(id, false).catch(async () => { await sleep(1500); }); if (await p.$('.investigation-detail [data-enq-grid]')) return; } await p.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, id); await p.waitForSelector('.investigation-detail [data-enq-grid]', {timeout: 20000}); await sleep(300); };
@@ -134,15 +135,26 @@ echo json_encode($I + ['inv' => $inv, 'inv2' => $inv2, 'acte' => $acte, 'photo' 
         /* ═════════ la bibliothèque ═════════ */
         await t('📚 bibliothèque : les 15 blocs dans leurs rubriques ; ajoutés un à un, ils s’affichent', async () => {
             await openInv(ID.inv); await library();
-            for (const k of NEW) assert.ok(await p.$(`dialog.enq-lib [data-enq-lib-sec="${SECTION[k]}"] [data-enq-lib-show="${k}"]`), `${k} dans « ${SECTION[k]} »`);
+            // blocs-enquetes-2 : 📅 dates et ⚖ comparer n’ont plus qu’une carte (🧮 calcul de dates, ◧ avant / après, dans la même rubrique) ;
+            // une enquête qui les a déjà les montre toujours : on les remet sur la page comme le ferait une enquête d’avant.
+            const MERGED = {dates: 'datecalc', compare: 'ba'};
+            for (const k of NEW) {
+                if (MERGED[k]) { assert.ok(!(await p.$(`dialog.enq-lib [data-enq-lib-show="${k}"]`)), `${k} : fusionné, plus de carte à part`); assert.ok(await p.$(`dialog.enq-lib [data-enq-lib-sec="${SECTION[k]}"] [data-enq-lib-xkind="${MERGED[k]}"]`), `${k} → une seule carte « ${MERGED[k]} » dans « ${SECTION[k]} »`); continue; }
+                assert.ok(await p.$(`dialog.enq-lib [data-enq-lib-sec="${SECTION[k]}"] [data-enq-lib-show="${k}"]`), `${k} dans « ${SECTION[k]} »`);
+            }
             assert.ok(await p.$eval('dialog.enq-lib', d => /Signatures comparées/.test(d.textContent) && /Mur d’enquête/.test(d.textContent)));
             await closeDialogs();
-            for (const k of NEW) {
+            for (const k of NEW.filter(x => !MERGED[x])) {
                 await library();
                 await act(`dialog.enq-lib [data-enq-lib-show="${k}"]`);
                 assert.ok(await p.$eval(`[data-enq-blk="${k}"]`, b => !b.hidden), k);
                 await loaded(k);
             }
+            await done();
+            const pm = await perso(ID.inv);
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: {...pm, layout: {...pm.layout, hidden: (pm.layout.hidden || []).filter(k => !MERGED[k])}}});
+            await openInv(ID.inv);
+            for (const k of Object.keys(MERGED)) { assert.ok(await p.$eval(`[data-enq-blk="${k}"]`, b => !b.hidden), `${k} : le bloc d’avant se dessine toujours`); await loaded(k); }
             await done();
             const pp = await perso(ID.inv); assert.ok(NEW.every(k => !pp.layout.hidden.includes(k)));
             assert.match(await xb('kin'), /Louis MAZAUD/); assert.match(await xb('kin'), /Étienne MAZAUD/); assert.match(await xb('kin'), /côté du père/);

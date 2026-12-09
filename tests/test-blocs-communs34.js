@@ -30,7 +30,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const E = ['cands', 'parishes', 'depouil', 'dnam', 'epoque', 'press', 'proof', 'next', 'share', 'files', 'thread', 'priv', 'tags',
     'route', 'addr', 'cadas', 'oral', 'photod', 'illeg', 'biblio', 'where2', 'mind', 'toc', 'conf', 'changes', 'cal'];
 const F = ['epoque', 'press', 'datecalc', 'share', 'files', 'thread', 'priv', 'tags', 'route', 'addr', 'cadas', 'oral', 'photod', 'biblio', 'where2', 'mind', 'toc', 'changes'];
-const E_ONLY = E.filter(k => !F.includes(k));
+// Depuis blocs-enquetes-2, ces sortes de l’enquête sont aussi proposées dans les Fiches (partage voulu) : elles ne sont plus « réservées ».
+const SHARED_F = ['cands', 'dnam', 'proof', 'illeg', 'conf', 'cal'];
+const E_ONLY = E.filter(k => !F.includes(k) && !SHARED_F.includes(k));
 const NOPART = ['priv', 'toc', 'tags', 'share'];
 const SECRET = 'SECRET-MAZAUD-PRIVE';
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n');
@@ -106,9 +108,10 @@ $enq = array_column(enqp_custom_clean($pdo, array_map(fn($k) => ['id' => 'c_' . 
 $fi = []; foreach (array_unique(array_merge($E, $F)) as $k) { $b = topic_clean_block(['type' => 'kit', 'kit' => ['id' => 'c_' . $k, 'kind' => $k, 'title' => '']]); $fi[$k] = $b ? $b['kit']['kind'] : null; }
 $parts = []; foreach (['enquete', 'fiche'] as $h) { $c = enqp_custom_clean($pdo, [['id' => 'c_comp', 'kind' => 'compose', 'title' => '', 'parts' => array_map(fn($k) => ['id' => 'p_' . $k, 'kind' => $k], array_merge($NP, ['press', 'mind', 'datecalc']))]], $h); $parts[$h] = array_column($c[0]['parts'] ?? [], 'kind'); }
 echo json_encode(['enq' => $enq, 'fi' => $fi, 'parts' => $parts]);`));
-        assert.deepStrictEqual(out.enq, E, 'les 26 sortes gardées dans l’enquête, 🧮 retiré en haut (l’enquête a son convertisseur)');
+        assert.deepStrictEqual(out.enq, [...E, 'datecalc'], 'les 26 sortes gardées dans l’enquête, et 🧮 aussi : depuis blocs-enquetes-2, le calcul de dates est partagé avec l’enquête (il remplace sa carte « Dates »)');
         for (const k of F) assert.strictEqual(out.fi[k], k, `« ${k} » va dans une Fiche`);
         for (const k of E_ONLY) assert.strictEqual(out.fi[k], null, `« ${k} » est réservé à l’enquête`);
+        for (const k of SHARED_F) assert.strictEqual(out.fi[k], k, `« ${k} » partagé avec les Fiches (blocs-enquetes-2)`);
         for (const h of ['enquete', 'fiche']) { for (const k of NOPART) assert.ok(!out.parts[h].includes(k), `${h} : « ${k} » jamais dans un composé`); assert.ok(out.parts[h].includes('press') && out.parts[h].includes('mind'), `${h} : ${out.parts[h]}`); }
     });
     await t('serveur : le contenu est nettoyé (liens http(s), nombres bornés, états connus, flèches vers des bulles qui existent, mots-clés sans doublon, fichier inconnu retiré)', async () => {
@@ -231,7 +234,7 @@ echo json_encode(['k' => $k, 'f' => topic_kits_kiosk($pdo, $blocks)], JSON_UNESC
             await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open] [data-blk-lib-q]');
             const lib = await p.evaluate(() => [...document.querySelectorAll('dialog.enq-lib[open] [data-enq-lib-xkind]')].map(b => [b.dataset.enqLibXkind, b.closest('[data-blk-lib-grp]')?.dataset.blkLibGrp]));
             for (const k of E) { const x = lib.find(y => y[0] === k); assert.ok(x, `« ${k} » proposé`); assert.ok(['person', 'search', 'organize', 'conclude'].includes(x[1]), `${k} : ${x[1]}`); }
-            assert.ok(!lib.some(x => x[0] === 'datecalc'), '🧮 : l’enquête a déjà son convertisseur de dates');
+            assert.ok(lib.some(x => x[0] === 'datecalc'), '🧮 : depuis blocs-enquetes-2, le calcul de dates est proposé dans l’enquête (une seule carte avec « Dates »)');
             await p.fill('dialog.enq-lib [data-blk-lib-q]', 'mots illisibles');
             assert.deepStrictEqual(await p.evaluate(() => [...document.querySelectorAll('dialog.enq-lib [data-blk-lib-card]')].filter(x => !x.hidden).map(x => x.dataset.enqLibXkind)), ['illeg']);
             await p.click('dialog.enq-lib [data-enq-lib-xkind="illeg"]');

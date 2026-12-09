@@ -1170,7 +1170,8 @@
                 if (k.startsWith('kit:')) { // 🧱 un bloc riche : posé tout de suite en bas de la fiche, prêt à remplir ; « ↶ Annuler » le retire
                     const kind = k.slice(4); if (!L?.KINDS?.[kind]) return false;
                     const c = cur, b = {id: uid(), type: 'kit', title: '', width: ['table', 'compose', 'grid', 'htree', 'map', 'excerpt', 'ptree', 'sketch', 'route', 'cadas', 'mind', 'datecalc', 'photod', 'oral', 'share', ...(L.WIDE || [])].includes(kind) ? '12' : '6', kit: {id: kitUid(), kind, title: '', icon: '', ...L.fresh(kind)}};
-                    const before = JSON.parse(JSON.stringify(c.blocks)); if ((L.TOP || []).includes(kind)) c.blocks.unshift(b); else c.blocks.push(b); await save(); // 📌 « À retenir » : posé en haut const after = JSON.parse(JSON.stringify(c.blocks));
+                    const before = JSON.parse(JSON.stringify(c.blocks)); if ((L.TOP || []).includes(kind)) c.blocks.unshift(b); else c.blocks.push(b); await save(); // 📌 « À retenir » : posé en haut
+                    const after = JSON.parse(JSON.stringify(c.blocks));
                     A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: titleOf(b)}), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
                     setTimeout(() => { refresh(); setTimeout(() => A().$(`#workspace [data-enq-cbody="${b.kit.id}"]`)?.scrollIntoView?.({block: 'center'}), 80); }, 30);
                     return;

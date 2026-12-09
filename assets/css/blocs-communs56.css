@@ -148,3 +148,8 @@ details.enq-k5-more > div { padding: 6px 10px; overflow-wrap: anywhere; }
     .enq-k5-tabs, .enq-k5-cut, .enq-k5-range { display: none !important; }
     .enq-k5-banner { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; }
 }
+
+/* ◧ Avant / après côte à côte (l'ancien « Comparer deux images » de l'enquête) */
+.enq-k5-ba-print.is-side { display: flex; flex-wrap: wrap; gap: .5rem; }
+.enq-k5-ba-print.is-side figure { margin: 0; flex: 1 1 12rem; min-width: 0; }
+.enq-k5-ba-print.is-side img { display: block; max-width: 100%; height: auto; border: 2px solid var(--ink, #111); }

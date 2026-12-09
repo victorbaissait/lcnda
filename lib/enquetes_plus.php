@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/blocs_communs3.php'; // 🧱 lots 3 et 4 des blocs riches (enquête et fiches)
 require_once __DIR__ . '/blocs_communs5.php'; // 🧱 lots 5 et 6 des blocs riches (enquête et fiches)
+require_once __DIR__ . '/blocs_enquetes2.php'; // 🧱 blocs d'enquête, 2e série (et les blocs partagés entre enquête et fiches)
 
 function enqp_ensure(PDO $pdo): void
 {
@@ -109,10 +110,10 @@ function enqp_perso_store(PDO $pdo, int $id, array $perso): void
  *    relus dans la base, notes vocales seulement dans leur dossier. En consultation, enqp_custom_kiosk masque les vivants et
  *    les fiches confidentielles. Les tâches datées et les réponses attendues ont leur rappel (enqp_reminders_sync). ── */
 const ENQP_NEW_KINDS = ['map', 'query', 'excerpt', 'grid', 'kanban', 'sched', 'mail', 'chrono', 'ptree', 'htree', 'inv', 'voice', 'sketch'];
-const ENQP_CUSTOM_KINDS = ['text', 'list', 'budget', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', 'mine', ...ENQP_NEW_KINDS, ...ENQP3_E, ...ENQP5_E];
-const ENQP_PART_KINDS = ['text', 'list', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', ...ENQP_NEW_KINDS, ...ENQP3_E, 'datecalc', ...ENQP5_E];
+const ENQP_CUSTOM_KINDS = ['text', 'list', 'budget', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', 'mine', ...ENQP_NEW_KINDS, ...ENQP3_E, ...ENQP5_E, ...ENQ7_E, ...ENQ7_SHARE_E];
+const ENQP_PART_KINDS = ['text', 'list', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', ...ENQP_NEW_KINDS, ...ENQP3_E, 'datecalc', ...ENQP5_E, ...ENQ7_SHARE_E]; // + 🔢 ◧ 🎞 ❓ partagés depuis les Fiches (🎞 reste hors des composés)
 // dans une fiche : pas de frise, galerie ni liens (ceux des Fiches), ni ce qui ne sert qu'à une enquête (compteur, kanban, échéancier, courriers, temps)
-const ENQP_FICHE_KINDS = ['text', 'table', 'fields', 'qa', 'compose', 'mine', 'map', 'query', 'excerpt', 'grid', 'ptree', 'htree', 'inv', 'voice', 'sketch', ...ENQP3_F, ...ENQP5_F];
+const ENQP_FICHE_KINDS = ['text', 'table', 'fields', 'qa', 'compose', 'mine', 'map', 'query', 'excerpt', 'grid', 'ptree', 'htree', 'inv', 'voice', 'sketch', ...ENQP3_F, ...ENQP5_F, ...ENQ7_F, ...ENQ7_SHARE_F];
 const ENQP_COL_TYPES = ['text', 'number', 'date', 'check', 'choice', 'person', 'link'];
 const ENQP_LETTER_ACTS = ['naissance', 'bapteme', 'mariage', 'deces', 'sepulture', 'autre'];
 const ENQP_AUDIO_RE = '~^enquetes-audio/(?:enq|fiche)\d{1,9}-[a-f0-9]{16}\.(?:webm|ogg|m4a)$~';
@@ -175,7 +176,7 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
     $kind = (string) ($c['kind'] ?? 'text');
     if (!in_array($kind, $host === 'fiche' ? ENQP_FICHE_KINDS : ($part ? ENQP_PART_KINDS : ENQP_CUSTOM_KINDS), true)) { return null; }
     if ($part && ($kind === 'compose' || $kind === 'mine' || in_array($kind, ENQP3_NOPART, true) || in_array($kind, ENQP5_NOPART, true))) { return null; } // pas de bloc composé (ni ⭐ bloc à soi) (ni privé, sommaire, mots-clés, version à partager) dans un bloc composé
-    if (!$part && $kind === 'datecalc' && $host !== 'fiche') { return null; } // 🧮 dans l'enquête : le bloc « 📆 Convertisseur de dates » (heritage-enquete-blocs2.js)
+    // 🧮 Calcul de dates : aussi dans l'enquête (il remplace la carte « 📆 Convertisseur de dates » de la bibliothèque, heritage-enquete-blocs2.js)
     $out = $c; // les sortes anciennes (texte, liste, budget) gardent leur forme ; on borne quand même
     $out['id'] = $part ? enqp_sid($c['id'] ?? '', 'p') : (preg_match('~^c_[A-Za-z0-9]{1,40}$~', (string) ($c['id'] ?? '')) ? (string) $c['id'] : 'c_' . bin2hex(random_bytes(4)));
     $out['kind'] = $kind;
@@ -184,6 +185,8 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
     if (isset($c['color']) && preg_match('~^#[0-9a-fA-F]{6}$~', (string) $c['color'])) { $out['color'] = (string) $c['color']; } else { unset($out['color']); }
     if (isset($c['text'])) { $out['text'] = enqp_str($c['text'], 60000); }
     if (isset($c['items'])) { $out['items'] = array_values(array_filter(array_slice(is_array($c['items']) ? $c['items'] : [], 0, 500), 'is_array')); }
+    if (array_key_exists('fold', $c)) { $out['fold'] = !empty($c['fold']); } // ⇄ dans l'enquête : le bloc d'avant montré dedans (heritage-enquete-perso.js, FOLD)
+    if ($kind === 'ba') { $out['mode'] = in_array($c['mode'] ?? '', ['side', 'curtain'], true) ? $c['mode'] : 'curtain'; } // ↔ avant / après : rideau, ou côte à côte (l'ancien « Comparer deux images »)
     switch ($kind) {
         case 'table': {
             $cols = array_values(array_filter(array_map('enqp_col_clean', array_slice(is_array($c['cols'] ?? null) ? $c['cols'] : [], 0, 30))));
@@ -373,6 +376,7 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
             break;
         }
         default:
+            if (in_array($kind, ENQ7_E, true) || in_array($kind, ENQ7_F, true)) { enq7_one($pdo, $c, $out, $media, $host); break; } // 🧱 blocs d'enquête, 2e série (lib/blocs_enquetes2.php)
             if (in_array($kind, ENQP5_E, true) || in_array($kind, ENQP5_F, true)) { enqp5_one($pdo, $c, $out, $media, $host); break; } // 🧱 lots 5 et 6 (lib/blocs_communs5.php)
             enqp3_one($pdo, $c, $out, $media, $host); // 🧱 lots 3 et 4 (lib/blocs_communs3.php)
     }
@@ -432,6 +436,7 @@ function enqp_custom_fix(PDO $pdo, array $list, array $refs): array
             unset($n);
         }
         enqp5_fix($c, $rows); // 🧱 lots 5 et 6 : ↔ avant / après, 🎞 visite guidée, 🎏 bandeau
+        enq7_fix($c, $rows); // 🧱 2e série : ✒️ les écritures
         if (isset($c['parts'])) { foreach ($c['parts'] as &$pp) { $fix($pp); } unset($pp); }
     };
     foreach ($list as &$c) { $fix($c); } unset($c);
@@ -451,6 +456,7 @@ function enqp_custom_kiosk(PDO $pdo, array $list): array
         foreach ($c['nodes'] ?? [] as $n) { foreach (is_array($n) ? ($n['ev'] ?? []) : [] as $e) { if (is_array($e) && ($e['k'] ?? '') === 'media') { $mids[] = (int) ($e['ref'] ?? 0); } } }
         if (in_array($c['kind'] ?? '', ['cadas', 'photod', 'illeg'], true)) { $mids[] = (int) ($c['mid'] ?? 0); }
         array_push($mids, ...enqp5_mids($c)); // 🧱 lots 5 et 6
+        array_push($mids, ...enq7_mids($c)); // 🧱 2e série
         foreach ($c['parts'] ?? [] as $pp) { if (is_array($pp)) { $collect($pp); } }
     };
     foreach ($list as $c) { if (is_array($c)) { $collect($c); } }
@@ -486,7 +492,7 @@ function enqp_custom_kiosk(PDO $pdo, array $list): array
         }
         if (is_array($c['parts'] ?? null)) { $c['parts'] = array_values(array_filter(array_map(static fn($pp) => is_array($pp) ? $fix($pp) : $pp, $c['parts']), static fn($pp) => $pp !== null)); }
         $c = enqp3_kiosk($c, $mini, $priv); // 🧱 lots 3 et 4 : le bloc privé disparaît (null), les vivants et les ADN sans nom
-        return $c === null ? null : enqp5_kiosk($c, $mini, $priv); // 🧱 lots 5 et 6 : vivants, images privées, votes sans nom
+        return $c === null ? null : enq7_kiosk(enqp5_kiosk($c, $mini, $priv), $mini, $priv); // 🧱 lots 5 et 6 : vivants, images privées, votes sans nom ; 2e série : la personne choisie, les écritures
     };
     return array_values(array_filter(array_map(static fn($c) => is_array($c) ? $fix($c) : $c, $list), static fn($c) => $c !== null));
 }
@@ -768,6 +774,7 @@ function enqp_get(PDO $pdo, array $q): array
     if ($op === 'kq') { return enqp_kq($pdo, $q); }     // 🔎 bloc « Recherche enregistrée » (enquête et fiches)
     if ($op === 'kin') { return enqp_kin($pdo, $q); }   // 🌳 bloc « Petit arbre »
     if ($op === 'kinv') { return enqp_kinv($pdo, $q); } // 🕵️ bloc « Lien vers une autre enquête »
+    if (($r7 = enq7_get($pdo, $op, $q)) !== null) { return $r7; } // 🧱 2e série : personne, plan, âges, parrains et témoins, distances
     if (($r5 = enqp5_get($pdo, $op, $q)) !== null) { return $r5; } // 🧱 lots 5 et 6 : lieu, foyer, Sosa, métier, prénoms, population, trajet, signatures, actes qui manquent
     if (($r3 = enqp3_get($pdo, $op, $q)) !== null) { return $r3; } // 🧱 lots 3 et 4 : candidats, paroisses, ADN, contexte, parcours, adresse, où chercher, confiance, changements, mots-clés
     if ($op === 'pistes') { return enqp_pistes($pdo, $q); } // 📌 toutes les pistes de toutes les enquêtes (Enquêtes → 📌 Pistes)
@@ -848,6 +855,7 @@ function enqp_post(PDO $pdo, array $d): array
     $op = (string) ($d['op'] ?? '');
     $id = safe_int($d['investigation_id'] ?? 0);
     $needInv = static function () use ($pdo, $id) { if (!$id || !enqp_inv_exists($pdo, $id)) { throw new RuntimeException('Enquête introuvable.'); } };
+    if (($r7 = enq7_post($pdo, $op, $d)) !== null) { return $r7; } // 🧱 🏠 recensement → la base (et ↶)
     if (($r3 = enqp3_post($pdo, $op, $d, $id)) !== null) { return $r3; } // 🧱 📎 fichier joint, 📖 dépouillement → la base (et ↶)
     switch ($op) {
         case 'save_conclusion': {

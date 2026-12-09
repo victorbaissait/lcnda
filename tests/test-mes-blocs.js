@@ -51,7 +51,7 @@ $e1 = $err(['name' => 'Rien', 'targets' => []]);
 $e2 = $err(['name' => 'Sans morceau', 'targets' => ['enquete']]);
 $e3 = $err(['name' => 'Sans champ', 'targets' => ['person', 'fiche'], 'parts' => [['id' => 'p1', 'kind' => 'qa']]]);
 $parts = [['id' => 'p1', 'kind' => 'table', 'title' => 'Relevé', 'cols' => [['id' => 'a', 'n' => 'Nom', 't' => 'text']], 'rows' => []],
-  ['id' => 'p2', 'kind' => 'compose'], ['id' => 'p3', 'kind' => 'mine', 'def' => 1], ['id' => 'p4', 'kind' => 'kanban', 'title' => 'Tableau'], ['id' => 'p5', 'kind' => 'qa', 'title' => 'Questions'], ['id' => 'p1', 'kind' => 'qa']];
+  ['id' => 'p2', 'kind' => 'compose'], ['id' => 'p3', 'kind' => 'mine', 'def' => 1], ['id' => 'p4', 'kind' => 'chrono', 'title' => 'Temps passé'], ['id' => 'p5', 'kind' => 'qa', 'title' => 'Questions'], ['id' => 'p1', 'kind' => 'qa']];
 $both = save_custom_block_def($pdo, ['name' => 'Relevé des MAZAUD', 'icon' => '📋', 'targets' => ['enquete', 'fiche', 'bidon'], 'parts' => $parts]);
 $enq = save_custom_block_def($pdo, ['name' => 'Pistes DURAND', 'targets' => ['enquete'], 'parts' => $parts]);
 $per = save_custom_block_def($pdo, ['name' => 'Maison VALOMBRE', 'fields' => [['type' => 'text', 'label' => 'Adresse']]]);
@@ -65,7 +65,8 @@ echo json_encode(['e' => [$e1, $e2, $e3], 'ids' => [$both['id'], $enq['id'], $pe
         assert.deepStrictEqual(out.both[0], ['enquete', 'fiche'], 'cible inconnue retirée');
         assert.deepStrictEqual(out.both[1], ['table', 'qa'], 'ni composé, ni « mine », ni sorte réservée à l’enquête, ni deux fois le même id');
         assert.deepStrictEqual(out.both[2], [], 'pas de champs sans « Personnes »');
-        assert.deepStrictEqual(out.enq, [['enquete'], ['table', 'kanban', 'qa']], 'pour les enquêtes seules, le kanban est permis');
+        // depuis blocs-enquetes-2 le kanban va aussi dans les Fiches : ⏱ le temps passé (toujours de l’enquête seule) prend sa place dans ces essais
+        assert.deepStrictEqual(out.enq, [['enquete'], ['table', 'chrono', 'qa']], 'pour les enquêtes seules, le temps passé est permis');
         assert.deepStrictEqual(out.per, ['person'], 'un bloc d’avant : Personnes');
         assert.ok(!JSON.stringify(out.forPerson).includes('Relevé des MAZAUD') && !JSON.stringify(out.forPerson).includes('Pistes DURAND'), 'pas sur les fiches des personnes : ' + JSON.stringify(out.forPerson));
         php(String.raw`foreach (custom_blocks_defs($pdo) as $d) { custom_block_def_erase($pdo, (int) $d['id']); }`);
@@ -129,10 +130,10 @@ echo json_encode(['e' => $e, 'part' => $asPart, 'f' => $f['kit'] ?? null, 'gone'
             const expect = hosts => p.evaluate(h => { const L = window.LCNDA_EXT.blocsCommuns; return L.PART_KINDS.filter(k => !['compose', 'mine'].includes(k) && h.every(x => L.fits(k, x))); }, hosts);
             const enq = await offered(); assert.deepStrictEqual(enq.slice().sort(), (await expect(['enquete'])).sort());
             assert.ok(!await p.$('dialog[open] [data-h-tpl]'), 'plus de modèles à champs');
-            assert.ok(enq.includes('kanban') && enq.includes('table') && !enq.includes('compose') && !enq.includes('mine'));
+            assert.ok(enq.includes('chrono') && enq.includes('table') && !enq.includes('compose') && !enq.includes('mine'));
             await setTarget('fiche', true);
             const both = await offered(); assert.deepStrictEqual(both.slice().sort(), (await expect(['enquete', 'fiche'])).sort());
-            assert.ok(!both.includes('kanban'), 'le kanban ne va pas dans une fiche : retiré'); assert.ok(both.includes('table'));
+            assert.ok(!both.includes('chrono'), 'le temps passé ne va pas dans une fiche : retiré'); assert.ok(both.includes('kanban'), '🗂 le kanban, partagé (blocs-enquetes-2), reste'); assert.ok(both.includes('table'));
             await p.fill('dialog[open] [data-blk-lib-q]', 'questions'); await sleep(300);
             assert.ok(await p.$eval('dialog[open] [data-h-tpl-kind="qa"]', e => e.offsetParent !== null), '🔍 trouve « Questions-réponses »');
             assert.ok(await p.$eval('dialog[open] [data-h-tpl-kind="table"]', e => e.offsetParent === null), '🔍 cache le reste');
