@@ -67,8 +67,13 @@ if [ "$KIND" = extrait ] || [ "$KIND" = decoupe ]; then
     ADD=". + [{output: \$o, bbox: (\$v | $BOXJQ | [\$v.lon - \$dw, \$v.lat - \$dl, \$v.lon + \$dw, \$v.lat + \$dl])}]"
     EXTS="$(jq -c --argjson v "$V" --arg o "ville-$P/zone.osm.pbf" "$ADD" <<<"$EXTS")"
   done
-  jq -n --arg d "$OUT" --argjson e "$EXTS" '{directory: $d, extracts: $e}' > "$CONFJ"
-  osmium extract --overwrite -s smart -c "$CONFJ" "$FILT"
+  # par petits groupes : osmium garde des ensembles d'identifiants par ville, et 18 villes d'un coup
+  # (Ukraine, déc. 2026) remplissaient les 16 Go de la machine GitHub → « shutdown signal »
+  PAR="${LCNDA_DECOUPE_PAR:-3}"; NB="$(jq length <<<"$EXTS")"
+  for ((i = 0; i < NB; i += PAR)); do
+    jq -n --arg d "$OUT" --argjson e "$EXTS" --argjson i "$i" --argjson n "$PAR" '{directory: $d, extracts: $e[$i:$i + $n]}' > "$CONFJ"
+    osmium extract --overwrite -s smart -c "$CONFJ" "$FILT"
+  done
   rm -f "$FILT" "$CONFJ"
   echo "découpé : $G → $(jq length <<<"$EXTS") villes"
   exit 0
