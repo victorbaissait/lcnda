@@ -352,11 +352,13 @@ function topic_sheet_cover(array $media): ?array
 function topic_sheet_templates(PDO $pdo): array
 {
     $out = [];
+    if (!function_exists('fp_print_clean')) { require_once __DIR__ . '/enquetes_plus.php'; } // 🖨 📕 lib/fiches_plus.php
     foreach ($pdo->query('SELECT id, title, subtitle, icon, color, data_json, updated_at FROM topic_sheets ORDER BY title COLLATE NOCASE, id') as $r) {
         $d = json_decode((string) $r['data_json'], true) ?: [];
         if (empty($d['template'])) { continue; }
         $out[] = ['id' => (int) $r['id'], 'title' => $r['title'], 'subtitle' => $r['subtitle'], 'icon' => $r['icon'], 'color' => $r['color'],
-            'blocks' => array_values(array_filter(array_map('topic_clean_block', is_array($d['blocks'] ?? null) ? $d['blocks'] : []))), 'updated_at' => $r['updated_at']];
+            'blocks' => array_values(array_filter(array_map('topic_clean_block', is_array($d['blocks'] ?? null) ? $d['blocks'] : []))), 'updated_at' => $r['updated_at'],
+            'print' => (object) fp_print_clean($d['print'] ?? null), 'garde' => (object) fp_garde_clean($d['garde'] ?? null)]; // 🖨 📕 un modèle garde sa mise en page
     }
     return $out;
 }
@@ -419,10 +421,12 @@ function topic_sheet_detail(PDO $pdo, int $id): array
                 (SELECT min(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('DEAT','BURI')) AS death_year
             FROM persons p WHERE p.id IN ($in)") as $p) { $people[(int) $p['id']] = $p; }
     }
+    if (!function_exists('fp_print_clean')) { require_once __DIR__ . '/enquetes_plus.php'; } // 🖨 📕 lib/fiches_plus.php
     return ['id' => (int) $r['id'], 'title' => $r['title'], 'subtitle' => $r['subtitle'], 'icon' => $r['icon'], 'color' => $r['color'],
         'template' => !empty($d['template']), 'blocks' => $blocks, 'cadre' => function_exists('cadre_clean') ? (object) cadre_clean($d['cadre'] ?? null) : new stdClass(), 'people' => $people, 'media' => heritage_media($pdo, 'topic_sheet', [$id])[$id] ?? [],
         'labels' => function_exists('collection_labels') ? (collection_labels($pdo, 'topic_sheet', [$id])[$id] ?? []) : [], 'created_at' => $r['created_at'], 'updated_at' => $r['updated_at'],
-        'cited_in' => topic_cited_in($pdo, $id, (string) $r['title']), 'versions' => count(topic_versions_list($pdo, $id))];
+        'cited_in' => topic_cited_in($pdo, $id, (string) $r['title']), 'versions' => count(topic_versions_list($pdo, $id)),
+        'print' => (object) fp_print_clean($d['print'] ?? null), 'garde' => (object) fp_garde_fix($pdo, fp_garde_clean($d['garde'] ?? null))]; // 🖨 📕 (lib/fiches_plus.php)
 }
 
 function save_topic_sheet(PDO $pdo, array $data): array
@@ -449,15 +453,19 @@ function save_topic_sheet(PDO $pdo, array $data): array
     $blocks = array_values(array_filter(array_map('topic_clean_block', array_slice(is_array($data['blocks'] ?? null) ? $data['blocks'] : [], 0, 300))));
     $blocks = topic_kits_fix($pdo, $blocks); // 🧱 les blocs riches : noms de fichier des images et coordonnées des lieux relus dans la base
     $template = !empty($data['template']);
-    $oldCadre = null;
+    $oldCadre = null; $oldPrint = null; $oldGarde = null;
     if ($id) { // une fiche garde ce qu'elle est (fiche ou modèle)
         $s = $pdo->prepare('SELECT data_json FROM topic_sheets WHERE id=?'); $s->execute([$id]);
         $old = json_decode((string) $s->fetchColumn(), true) ?: [];
         $template = !empty($old['template']);
         $oldCadre = $old['cadre'] ?? null; // 🖌 un enregistrement qui ne parle pas du cadre de la page le garde
+        $oldPrint = $old['print'] ?? null; $oldGarde = $old['garde'] ?? null; // 🖨 📕 de même pour la mise en page et la page de garde
     }
     $cadreAll = function_exists('cadre_clean') ? cadre_clean(array_key_exists('cadre', $data) ? $data['cadre'] : $oldCadre) : []; // 🖌 « Pour tous les blocs de cette page »
-    $json = json_encode(['blocks' => $blocks] + ($template ? ['template' => true] : []) + ($cadreAll ? ['cadre' => $cadreAll] : []), JSON_UNESCAPED_UNICODE);
+    if (!function_exists('fp_print_clean')) { require_once __DIR__ . '/enquetes_plus.php'; }
+    $print = fp_print_clean(array_key_exists('print', $data) ? $data['print'] : $oldPrint); // 🖨 la mise en page à l'impression de cette fiche (lib/fiches_plus.php)
+    $garde = fp_garde_clean(array_key_exists('garde', $data) ? $data['garde'] : $oldGarde); // 📕 sa page de garde
+    $json = json_encode(['blocks' => $blocks] + ($template ? ['template' => true] : []) + ($cadreAll ? ['cadre' => $cadreAll] : []) + ($print ? ['print' => $print] : []) + ($garde ? ['garde' => $garde] : []), JSON_UNESCAPED_UNICODE);
     $subtitle = topic_text($data['subtitle'] ?? '', 600);
     if ($id) {
         topic_snapshot($pdo, $id); // 🕘 l'état d'avant (une version toutes les 2 minutes au plus)

@@ -121,7 +121,8 @@
     /* Mise en forme simple du texte : # titre, ## sous-titre, - liste, 1. liste, **gras**, *italique*, [texte](https://…), > citation */
     function md(src) {
         const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1<em>$2</em>').replace(/__(.+?)__/g, '<u>$1</u>')
-            .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer" title="${u}">↗ ${t}</a>`);
+            .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer" title="${u}">↗ ${t}</a>`)
+            .replace(/\[\^(\d{1,2})\]/g, '<sup class="kf-ref"><a href="#kf-fn-$1" data-kf-ref="$1">$1</a></sup>'); // ¹ un renvoi vers le bloc « Notes de bas de page » (heritage-fiches-plus.js)
         const out = []; let list = null;
         const flush = () => { if (list) { out.push(`<${list.t}>${list.items.map(i => `<li>${i}</li>`).join('')}</${list.t}>`); list = null; } };
         for (const line of String(src || '').split('\n')) {
@@ -393,8 +394,9 @@
         if (!keepContent) { if ('text' in o) o.text = ''; if (o.source !== undefined) o.source = ''; if (o.caption !== undefined) o.caption = ''; if (o.note !== undefined) o.note = ''; if (Array.isArray(o.rows)) o.rows = []; if (Array.isArray(o.ids)) o.ids = []; if (o.snap) { delete o.snap; o.mode = 'live'; } }
         return o;
     });
+    const allTpls = () => [...TEMPLATES.slice(0, -1), ...(ext.fichesPlus2?.templates?.() || []), TEMPLATES.at(-1)]; // 🗂 et les 8 modèles de heritage-fiches-plus2.js ; « Fiche vide » toujours en dernier
     async function newSheet() {
-        let mine = [];
+        let mine = []; const TPLS = allTpls();
         try { mine = (await api('topic_sheet_templates')).templates || []; } catch (_) {}
         const tplCard = (v, t, i, extra = '') => `<label class="h-fi-tpl"><input type="radio" name="tpl" value="${v}" ${i === 0 ? 'checked' : ''} data-icon="${esc(t.icon || '📒')}"><span>${esc(t.icon || '📒')}</span><strong>${esc(t.name || t.title)}</strong><small>${esc(t.subtitle || (t.blocks.length ? `${t.blocks.length} bloc${t.blocks.length > 1 ? 's' : ''}` : 'Rien : tu ajoutes les blocs toi-même'))}</small>${extra}</label>`;
         const mineHtml = () => mine.length ? `<div class="h-fi-tpls">${mine.map(t => tplCard('u' + t.id, t, -1, `<span class="h-fi-tplact"><button type="button" class="h-bt" data-fi-tpledit="${t.id}" title="Modifier le modèle">✎</button><button type="button" class="h-bt" data-fi-tpldel="${t.id}" title="Supprimer le modèle">🗑</button></span>`)).join('')}</div>`
@@ -402,7 +404,7 @@
         ext.openDialog({eyebrow: 'FICHES', title: 'Nouvelle fiche', wide: true, submitLabel: 'Créer la fiche',
             body: `<div class="form-grid"><label class="span-2">Titre<input name="title" required maxlength="200" placeholder="La Pologne avant les guerres napoléoniennes"></label>
                 <label>Icône<input name="icon" value="${esc(TEMPLATES[0].icon)}" maxlength="8" class="h-fi-iconin" readonly title="Choisir une icône"></label><label>Sous-titre <small>(facultatif)</small><input name="subtitle" maxlength="600"></label></div>
-                <h4>Partir de</h4><div class="h-fi-tpls">${TEMPLATES.map((t, i) => tplCard(i, t, i)).join('')}</div>
+                <h4>Partir de</h4><div class="h-fi-tpls">${TPLS.map((t, i) => tplCard(i, t, i)).join('')}</div>
                 <h4>⭐ Mes modèles</h4><div data-fi-mine>${mineHtml()}</div>`,
             onOpen: d => {
                 const ic = d.querySelector('.h-fi-iconin');
@@ -424,10 +426,11 @@
             },
             onSubmit: async form => {
                 const f = Object.fromEntries(new FormData(form)), v = String(f.tpl || '');
-                const t = v.startsWith('u') ? mine.find(x => 'u' + x.id === v) : TEMPLATES[Number(v)];
-                const src = t || TEMPLATES.at(-1);
+                const t = v.startsWith('u') ? mine.find(x => 'u' + x.id === v) : TPLS[Number(v)];
+                const src = t || TPLS.at(-1);
                 const blocks = emptyBlocks(src.blocks, true);
-                const r = await post('save_topic_sheet', {title: f.title, icon: f.icon || src.icon, subtitle: f.subtitle || '', color: src.color || '', blocks});
+                const g = src.garde && Object.keys(src.garde).length ? {...src.garde, title: ''} : {}; // 📕 la page de garde du modèle prend le titre de la fiche
+                const r = await post('save_topic_sheet', {title: f.title, icon: f.icon || src.icon, subtitle: f.subtitle || '', color: src.color || '', blocks, print: src.print || {}, garde: g});
                 S().ficheId = Number(r.result?.id || r.id); editing = true; A().setModule('fiches');
             }});
     }
@@ -451,7 +454,7 @@
             },
             onSubmit: async form => {
                 const f = Object.fromEntries(new FormData(form)), title = String(f.title || '').trim() || c.title;
-                const base = {title, subtitle: c.subtitle, icon: c.icon, color: c.color, cadre: c.cadre || {}};
+                const base = {title, subtitle: c.subtitle, icon: c.icon, color: c.color, cadre: c.cadre || {}, print: c.print || {}, garde: c.garde || {}}; // 🖨 📕 la mise en page et la page de garde suivent
                 let r;
                 if (f.how === 'full') { r = await post('save_topic_sheet', {...base, blocks: c.blocks.map(b => ({...b, id: b.type === 'images' ? b.id : uid()}))}); toast('Fiche dupliquée (les images restent sur l’original).'); }
                 else if (f.how === 'structure') { r = await post('save_topic_sheet', {...base, blocks: emptyBlocks(c.blocks, isTpl)}); toast('Nouvelle fiche avec le même ordre de blocs.'); }
@@ -460,7 +463,7 @@
             }});
     }
     const save = async (quiet = true, extra = {}) => {
-        try { await post('save_topic_sheet', {id: cur.id, title: cur.title, subtitle: cur.subtitle, icon: cur.icon, color: cur.color, blocks: cur.blocks, cadre: cur.cadre || {}, ...extra}); if (!quiet) toast('Fiche enregistrée.'); return true; }
+        try { await post('save_topic_sheet', {id: cur.id, title: cur.title, subtitle: cur.subtitle, icon: cur.icon, color: cur.color, blocks: cur.blocks, cadre: cur.cadre || {}, print: cur.print || {}, garde: cur.garde || {}, ...extra}); /* 🖨 📕 heritage-fiches-plus2.js */ if (!quiet) toast('Fiche enregistrée.'); return true; }
         catch (e) { toast(e.message, 'error'); return false; }
     };
 
@@ -527,11 +530,12 @@
         const head = UIx().pageHeader ? UIx().pageHeader({where: c.template ? i18n('⭐ Modèle de fiche') : undefined, icon: c.icon || '📒', title: c.title, help: c.subtitle ? esc(c.subtitle) : '', detail: true, cls: 'h-fi-head', barKey: 'fiche',
             primary: ro ? '' : `<button type="button" class="button ${editing ? '' : 'secondary'}" data-fi-mode data-bar-item="mode" data-bar-def="button">${esc(i18n(editing ? '✓ Terminé' : '✏️ Organiser'))}</button>`,
             actions: [ro ? '' : bt('data-fi-add data-bar-item="add" data-bar-def="button"', '＋ Bloc'), c.template && !ro ? bt('data-fi-use data-bar-item="use"', '＋ Créer une fiche avec ce modèle', '') : '', bt('data-fi-export data-bar-item="export" data-bar-def="button"', '⤓ Exporter ▾'), bt('data-fi-print data-bar-item="print" data-bar-def="button"', '🖨 Imprimer')].filter(Boolean),
-            more: [ro ? '' : `<button type="button" data-fi-props>${esc(i18n('⚙️ Titre, icône, couleur'))}</button>`, ro || !ext.cadres?.attrs ? '' : `<button type="button" data-fi-cadreall>${esc(i18n('🖌 Cadre de tous les blocs…'))}</button>`, ro ? '' : `<button type="button" data-fi-copy>${esc(i18n('⧉ Dupliquer'))}</button>`, ro ? '' : `<button type="button" data-fi-versions>${esc(i18n('🕘 Versions'))}${c.versions ? ` (${c.versions})` : ''}</button>`, ro ? '' : `<button type="button" class="danger" data-fi-delete>${esc(i18n('🗑 Supprimer'))}</button>`].filter(Boolean)})
+            more: [ro ? '' : `<button type="button" data-fi-props>${esc(i18n('⚙️ Titre, icône, couleur'))}</button>`, ro || !ext.cadres?.attrs ? '' : `<button type="button" data-fi-cadreall>${esc(i18n('🖌 Cadre de tous les blocs…'))}</button>`, ro || !ext.fichesPlus2 ? '' : `<button type="button" data-fi-printset>${esc(i18n('🖨 Mise en page à l’impression…'))}</button>`, ro || !ext.fichesPlus2 ? '' : `<button type="button" data-fi-garde>${esc(i18n('📕 Page de garde…'))}</button>`, ro ? '' : `<button type="button" data-fi-copy>${esc(i18n('⧉ Dupliquer'))}</button>`, ro ? '' : `<button type="button" data-fi-versions>${esc(i18n('🕘 Versions'))}${c.versions ? ` (${c.versions})` : ''}</button>`, ro ? '' : `<button type="button" class="danger" data-fi-delete>${esc(i18n('🗑 Supprimer'))}</button>`].filter(Boolean)})
             : `<header class="page-header h-fi-head"><div><h2>${esc(c.icon || '📒')} ${esc(c.title)}</h2></div></header>`;
         const cited = (c.cited_in || []);
         A().$('#workspace').innerHTML = `<section class="page h-fi ${editing ? 'is-editing' : ''}" style="${c.color ? `--fi-c:${esc(c.color)}` : ''}">
             ${head}
+            ${ext.fichesPlus2?.gardeHtml ? ext.fichesPlus2.gardeHtml(c, {editing, ro}) : ''}
             <div class="card-grid h-fi-grid">${blocks || A().empty(ro ? i18n('Fiche vide.') : 'Fiche vide : « ＋ Bloc » pour ajouter du texte, des images, des personnes, une carte, une liste…')}</div>
             ${editing ? '<div class="h-fi-addrow"><button type="button" class="button" data-fi-add>＋ Ajouter un bloc</button></div>' : ''}
             ${c.template ? '' : `<section class="card h-fi-cited" data-fi-cited><h3>↩ ${esc(i18n('Cité dans'))} <small class="muted">${cited.length}</small></h3>${cited.length ? `<ul class="h-fi-citedlist">${cited.map(x => `<li><button type="button" class="table-link" data-fi-cite-go="${esc(x.kind)}:${Number(x.id)}">${esc(x.label)}</button>${x.via ? ` <small class="muted">${esc(i18n('({x})', {x: i18n(x.via)}))}</small>` : ''}</li>`).join('')}</ul>` : `<p class="muted">${esc(i18n('Rien ne renvoie encore à cette fiche : écris son titre (« {t} ») dans une note de personne ou de lieu, une enquête, ou une autre fiche.', {t: c.title}))}</p>`}</section>`}
@@ -547,7 +551,7 @@
         ws.querySelector('.h-fi').addEventListener('click', async e => {
             const t = e.target.closest('button'); if (!t) return;
             const d = t.dataset, i = Number(d.fiUp ?? d.fiDown ?? d.fiEdit ?? d.fiDel ?? d.fiDup ?? -1);
-            if (kiosk() && (d.fiCadre !== undefined || d.fiCadreall !== undefined || d.fiFrame !== undefined || d.fiDfreeze !== undefined || d.fiMode !== undefined || d.fiAdd !== undefined || d.fiProps !== undefined || d.fiEdit !== undefined || d.fiDelete !== undefined || d.fiCopy !== undefined || d.fiUse !== undefined || d.fiVersions !== undefined)) return toast(i18n('Mode consultation : rien ne peut être modifié.'), 'error');
+            if (kiosk() && (d.fiPrintset !== undefined || d.fiGarde !== undefined || d.fiCadre !== undefined || d.fiCadreall !== undefined || d.fiFrame !== undefined || d.fiDfreeze !== undefined || d.fiMode !== undefined || d.fiAdd !== undefined || d.fiProps !== undefined || d.fiEdit !== undefined || d.fiDelete !== undefined || d.fiCopy !== undefined || d.fiUse !== undefined || d.fiVersions !== undefined)) return toast(i18n('Mode consultation : rien ne peut être modifié.'), 'error');
             if (d.fiMode !== undefined) { editing = !editing; return renderSheet(token); }
             if (d.fiAdd !== undefined) { if (!editing) { editing = true; renderSheet(token); } return addBlock(); } // ＋ Bloc en lecture : on passe en organisation, puis « Ajouter un bloc »
             if (d.fiProps !== undefined) return editProps();
@@ -555,13 +559,15 @@
             if (d.fiCadre !== undefined) return cadreBlock(Number(d.fiCadre), t);
             if (d.fiFrame !== undefined) return frameSection(Number(d.fiFrame));
             if (d.fiPrint !== undefined) return printSheet();
+            if (d.fiPrintset !== undefined) { t.closest('details')?.removeAttribute('open'); return ext.fichesPlus2?.printDialog(c); } // 🖨 heritage-fiches-plus2.js
+            if (d.fiGarde !== undefined) { t.closest('details')?.removeAttribute('open'); return ext.fichesPlus2?.gardeDialog(c); } // 📕
             if (d.fiExport !== undefined) return exportMenu(t);
             if (d.fiVersions !== undefined) { t.closest('details')?.removeAttribute('open'); return openVersions(); }
             if (d.fiCiteGo !== undefined) return citeGo(d.fiCiteGo);
             if (d.fiDfreeze !== undefined) return dFreeze(d.fiDfreeze);
             if (d.fiDopen !== undefined) return dOpenList(c.blocks.find(x => x.id === d.fiDopen), c);
             if (d.fiCopy !== undefined) return duplicateSheet();
-            if (d.fiUse !== undefined) { const r = await post('save_topic_sheet', {title: 'Nouvelle fiche', subtitle: '', icon: c.icon, color: c.color, blocks: emptyBlocks(c.blocks, true)}); toast('Fiche créée avec ce modèle : change son titre dans « ⚙️ Titre, icône, couleur ».'); S().ficheId = Number(r.result?.id || r.id); editing = true; return A().setModule('fiches'); }
+            if (d.fiUse !== undefined) { const r = await post('save_topic_sheet', {title: 'Nouvelle fiche', subtitle: '', icon: c.icon, color: c.color, blocks: emptyBlocks(c.blocks, true), print: c.print || {}, garde: c.garde && Object.keys(c.garde).length ? {...c.garde, title: ''} : {}}); toast('Fiche créée avec ce modèle : change son titre dans « ⚙️ Titre, icône, couleur ».'); S().ficheId = Number(r.result?.id || r.id); editing = true; return A().setModule('fiches'); }
             if (d.fiDelete !== undefined) { // R7 : supprimée tout de suite, « ↶ Annuler » la remet (même numéro, images et étiquettes)
                 t.closest('details')?.removeAttribute('open');
                 try { await post('delete_topic_sheet', {id: c.id}); } catch (err) { return toast(err.message, 'error'); }
@@ -1318,9 +1324,10 @@
             if (b.type === 'kit' && (LIBK()?.NOHEAD || []).includes(b.kit?.kind)) return `<section style="width:100%;margin:0">${inner}</section>`; // ␣ ✂ espace, saut de page : sans titre
             return `<section style="width:${Math.round(Number(b.width || 12) / 12 * 100) - 2}%${cs ? `;${esc(cs)};padding:6px 10px;box-sizing:border-box` : ''}"><h3>${esc(titleOf(b))}</h3>${inner}</section>`;
         }).join('');
-        UI.openPrintDialog({title: c.title || 'La fiche', key: 'fiche', zone: 'Fiche', margin: 12,
+        const P2 = ext.fichesPlus2, pr = P2 ? P2.printOf(c) : null; // 🖨 la mise en page de la fiche (sinon celle des Réglages) et 📕 sa page de garde : heritage-fiches-plus2.js
+        UI.openPrintDialog({title: c.title || 'La fiche', key: 'fiche', zone: 'Fiche', margin: pr ? pr.margin : 12, ...(pr ? {paper: pr.paper, orientation: pr.orientation, papers: P2.PAPERS, keepFormat: true} : {}),
             options: [{key: 'texts', label: 'Textes et images', checked: true}, {key: 'people', label: 'Personnes et dates', checked: true}, {key: 'screens', label: 'Écrans et widgets (en titre)', checked: false}, {key: 'quotes', label: 'Citations et liens', checked: true}, {key: 'data', label: i18n('📊 Données (tableaux, avec leurs sources)'), checked: true}],
-            html: o => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(c.title)}</title><style>body{font-family:Georgia,serif;margin:0;color:#111}h1{margin:0}main{display:flex;flex-wrap:wrap;gap:2%}section{break-inside:avoid;margin-bottom:14px}h2{width:100%;border-bottom:2px solid #111;margin:18px 0 8px}h3{font-size:15px;margin:6px 0}img{max-width:100%;max-height:340px;margin:4px 4px 0 0}blockquote{margin:0;padding-left:12px;border-left:3px solid #999;font-style:italic}ol,ul{padding-left:18px}.p{margin:2px 0}.p small{color:#666;margin-left:6px}${D_CSS}${LIBK()?.reportCss || ''}</style></head><body><h1>${esc(c.icon || '')} ${esc(c.title)}</h1>${c.subtitle ? `<p>${esc(c.subtitle)}</p>` : ''}<main>${body(o)}</main></body></html>`});
+            html: o => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(c.title)}</title><style>body{font-family:Georgia,serif;margin:0;color:#111}h1{margin:0}main{display:flex;flex-wrap:wrap;gap:2%}section{break-inside:avoid;margin-bottom:14px}h2{width:100%;border-bottom:2px solid #111;margin:18px 0 8px}h3{font-size:15px;margin:6px 0}img{max-width:100%;max-height:340px;margin:4px 4px 0 0}blockquote{margin:0;padding-left:12px;border-left:3px solid #999;font-style:italic}ol,ul{padding-left:18px}.p{margin:2px 0}.p small{color:#666;margin-left:6px}${D_CSS}${LIBK()?.reportCss || ''}${pr ? P2.GARDE_CSS + P2.printCss(c, pr) : ''}</style></head><body>${pr ? P2.gardePrint(c, o, pr) + P2.printHead(pr) : ''}<h1>${esc(c.icon || '')} ${esc(c.title)}</h1>${c.subtitle ? `<p>${esc(c.subtitle)}</p>` : ''}<main>${body(o)}</main>${pr ? P2.printFoot(pr) : ''}</body></html>`});
     }
     /* ─── Listes → 📒 Fiches ─── */
     ext.lists = ext.lists || {};
@@ -1378,7 +1385,7 @@
         box.addEventListener('click', e => { const b = e.target.closest('[data-fi-popen]'); if (!b) return; S().ficheId = Number(b.dataset.fiPopen); editing = false; A().setModule('fiches'); });
         (host.querySelector(':scope > .card-body') || host).appendChild(box);
     });
-    ext.fichesInternals = {md}; // pour les essais
+    ext.fichesInternals = {md, cur: () => cur, save: () => save(), redraw: () => { if (S().module === 'fiches' && cur) renderSheet(S().workspaceToken); }, D_CSS: () => D_CSS}; // pour les essais, et 🖨 📕 heritage-fiches-plus2.js
     /* 🧱 les blocs des fiches posés ailleurs (la page d'une enquête : heritage-enquete-perso.js) : les mêmes dessins et la même fenêtre ✎.
      * host = {id, blocks, people, media} tient lieu de fiche le temps de l'appel (son enregistrement est capté par la page hôte). */
     const withHost = (host, fn) => { const keep = cur; cur = host; try { return fn(); } finally { cur = keep; } };

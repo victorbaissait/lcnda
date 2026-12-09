@@ -33,7 +33,9 @@ const SHARED = ['table', 'fields', 'qa', 'compose', 'map', 'query', 'excerpt', '
     'trade', 'cost', 'names', 'pop', 'travel', 'sign', 'lang', 'thatday', 'commons', 'missing', 'tabs', 'more', 'space', 'pbreak', 'banner',
     // 🧭 blocs-enquetes-2 (essais à part : tests/test-blocs-enquetes-2.js) : 15 nouveaux + 👤, ☑️ liste à cocher, 💶 budget, et 11 sortes de l’enquête maintenant partagées
     'rplan', 'census', 'decen', 'matri', 'notar', 'askweb', 'cluetl', 'agecalc', 'scripts', 'godw', 'namevar', 'dist', 'proofrep', 'discard', 'pblock', 'clist', 'cbudget',
-    'counter', 'sched', 'kanban', 'mail', 'cands', 'proof', 'dnam', 'illeg', 'conf', 'cal', 'vote'];
+    'counter', 'sched', 'kanban', 'mail', 'cands', 'proof', 'dnam', 'illeg', 'conf', 'cal', 'vote',
+    // 📒 fiches-plus (heritage-fiches-plus.js ; essais à part : tests/test-fiches-plus.js) : 10 blocs de plus
+    'recipe', 'heirloom', 'letter', 'keyfig', 'ftree', 'worldtl', 'fmap', 'fnote', 'didyk', 'avmedia'];
 const ENQ_ONLY = ['timeline', 'gallery', 'links', 'chrono', 'list', 'parishes', 'depouil', 'next', 'oneline', 'handover', 'tofiche'];
 const HABITUELS = ['text', 'images', 'people', 'dates', 'quote', 'links', 'divider', 'screen', 'diagram', 'widget', 'photomap', 'auto', 'basket', 'data'];
 

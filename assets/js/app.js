@@ -383,6 +383,7 @@
         'genealogie-tx-glossaire', // 📖 Mon glossaire de l’Atelier de transcription (heritage-atelier-aides.js)
         'genealogie-tx-consignes', // ⚙️ mes consignes pour l’IA (« 🧠 Aider l’IA », heritage-transcribe-contexte.js)
         'genealogie-enquete-photo', // 🔎 Enquête photo : l’IA (éteinte au départ), marge de l’ombre, vue, questions guidées (heritage-enquete-photo.js)
+        'genealogie-fiches-impression', // 📒 🖨 Fiches : la mise en page à l’impression par défaut (format, sens, marges, en-tête, pied, numéros ; heritage-fiches-plus2.js)
         'genealogie-enquete-perso','genealogie-enquete-modeles', // 🧩 page d’une enquête à la carte : réglage par défaut des nouvelles enquêtes, mes modèles (heritage-enquete-perso.js)
         'genealogie-autour-lieu', // 🗺 Tout autour d’un lieu : rayon, quoi, vue, réglages (app-autour-lieu.js)
         'genealogie-liseuse', // 📖 la Liseuse d’un recueil : fond, police, filtres, transcription, page retenue ; 🖼 « Voir la ligne de l’image » (heritage-liseuse.js)
