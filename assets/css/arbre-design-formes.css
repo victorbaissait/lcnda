@@ -5,7 +5,8 @@
 /* ── dans les cases ── */
 .td-card > svg.td-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
 .td-card.td-has-shape { background: transparent !important; border-color: transparent !important; }
-.td-card.td-has-shape > :not(svg) { position: relative; z-index: 1; }
+.td-card.td-has-shape > :not(svg),
+.td-card:has(> svg.td-shape) > :not(svg):not(.tds-ns-badge):not(.tds-ns-tampon):not(.tds-ns-fili) { position: relative; z-index: 1; } /* le nom et les lignes au-dessus de la forme dessinée (timbre, ticket…) */
 .tds-ns-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
 .tds-ns-badge { position: absolute; z-index: 3; font: 700 12px/1 system-ui, sans-serif; background: #fff; border: 1.5px solid; padding: 1px 3px; }
 .tds-ns-tampon { position: absolute; right: 2px; top: 50%; z-index: 3; transform: translateY(-50%) rotate(-14deg); border: 2px solid; font: 900 8px/1.1 system-ui, sans-serif; letter-spacing: .08em; padding: 1px 3px; opacity: .8; background: rgba(255,255,255,.6); }

@@ -72,7 +72,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/blocs-communs56.css?v=1"><!-- 🧱 blocs riches, lots 5 et 6 (enquête et fiches) -->
     <link rel="stylesheet" href="assets/css/audit-cartes.css?v=12">
     <link rel="stylesheet" href="assets/css/arbre-design.css?v=3"><!-- 🎨 design des arbres (app-arbre-design.js) -->
-    <link rel="stylesheet" href="assets/css/arbre-design-formes.css?v=1"><!-- 🎨 design des arbres ++ : formes, liens, bandes, fonds, « Créer le mien » (app-arbre-design-formes.js) -->
+    <link rel="stylesheet" href="assets/css/arbre-design-formes.css?v=2"><!-- 🎨 design des arbres ++ : formes, liens, bandes, fonds, « Créer le mien » (app-arbre-design-formes.js) -->
     <link rel="stylesheet" href="assets/css/arbre-calques.css?v=1"><!-- 🎨 calques des vrais arbres : liens en SVG, bande des générations (app-arbre-calques.js) -->
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=4">
