@@ -134,6 +134,12 @@ dialog.td-editor .td-tabs.ui-tabs > button:focus-visible { outline: 3px solid va
 .td-pv-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
 .td-zoom { display: inline-flex; gap: 4px; }
 .td-zoom .is-active { background: var(--blue); color: var(--on-blue, #fff); }
+/* l'aperçu en direct reste en vue pendant qu'on fait défiler les réglages (collant sous le haut de la fenêtre : --td-head-h, posé par le JS) */
+.td-main { align-self: stretch; }
+dialog.modal.td-editor { scroll-padding: calc(var(--td-stick-h, 0px) + 8px) 0 calc(var(--td-foot-h, 0px) + 8px); }
+.td-pv-sticky { position: sticky; top: var(--td-head-h, 72px); z-index: 4; background: #fff; padding: 6px 0 8px; }
+:root[data-theme="dark"] .td-pv-sticky { background: #212121; }
+.td-pv-sticky .td-preview { max-height: calc(100vh - var(--td-head-h, 72px) - 190px); max-height: calc(100dvh - var(--td-head-h, 72px) - 190px); min-height: 120px; overflow: auto; }
 .td-preview { border: 2px solid var(--ink); background: var(--paper); padding: 8px 2px; overflow: hidden; min-height: 120px; max-width: 100%; box-sizing: border-box; }
 .td-pv-fit { margin: 0 auto; overflow: hidden; }
 .td-pv-canvas { position: relative; transform-origin: 0 0; color: #111; }
@@ -160,6 +166,9 @@ dialog.td-editor .td-tabs.ui-tabs > button:focus-visible { outline: 3px solid va
     :root:not([data-theme="light"]) .td-tile.is-active, :root:not([data-theme="light"]) .td-maker { background: #1f2c3d; }
 }
 /* 💾 Enregistrer mon design (en bas, toujours visible), le nom demandé sur place, et 📂 Mes designs */
+/* le bas reste collé même quand les messages (↶ Annuler) sont posés dans la fenêtre : .modal-actions n'y est plus :last-child */
+dialog.modal.td-editor > .td-foot { position: sticky; bottom: 0; z-index: 5; background: #fff; border-top: var(--line); margin-top: 0; }
+:root[data-theme="dark"] dialog.modal.td-editor > .td-foot { background: #212121; }
 .td-foot { flex-wrap: wrap; gap: 8px; align-items: center; }
 .td-foot .button { max-width: 100%; white-space: normal; }
 .td-savemain { font-weight: 800; }
@@ -193,8 +202,13 @@ dialog.td-editor .td-tabs.ui-tabs > button:focus-visible { outline: 3px solid va
 :root[data-theme="dark"] .td-savebar { background: #1f2c3d; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .td-designs, :root:not([data-theme="light"]) .td-designs-list li { background: #232323; } :root:not([data-theme="light"]) .td-savebar { background: #1f2c3d; } }
 @media (max-width: 900px) {
-    .td-body { grid-template-columns: minmax(0, 1fr); padding: 12px; }
-    .td-main { order: -1; }
+    /* une colonne : l'aperçu, compact, reste collé en haut sur toute la hauteur des réglages (td-main s'efface : ses blocs suivent td-body) */
+    .td-body { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 12px; }
+    .td-main { display: contents; }
+    .td-main > * { order: -1; min-width: 0; }
+    .td-main > .td-pv-sticky { order: -2; }
+    .td-main > .td-namebar { margin: 0; }
+    .td-pv-sticky .td-preview { max-height: 32vh; max-height: 32dvh; min-height: 90px; }
 }
 @media (max-width: 480px) {
     dialog.modal.td-editor { width: calc(100vw - 16px); }

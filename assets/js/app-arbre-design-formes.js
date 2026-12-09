@@ -84,6 +84,7 @@
     const rgba = (h, a) => (HEX.test(h || '') ? `rgba(${hexRgb(h).join(',')},${+(+a).toFixed(3)})` : h);
     const mix = (a, b, k) => { if (!HEX.test(a || '') || !HEX.test(b || '')) return a; const x = hexRgb(a), y = hexRgb(b); return '#' + x.map((v, i) => Math.round(v * (1 - k) + y[i] * k).toString(16).padStart(2, '0')).join(''); };
     const col = (v, d) => (HEX.test(v || '') ? String(v).toLowerCase() : d);
+    const colv = (v, d) => (/^var\(--[a-z0-9-]+(, ?#[0-9a-f]{3,6})?\)$/i.test(String(v || '')) ? String(v) : col(v, d)); // une couleur, ou une variable du thème (le fond, clair ou sombre)
     const num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) && v !== '' && v !== null && typeof v !== 'boolean' ? Math.min(hi, Math.max(lo, n)) : d; };
     const pick = (v, list, d) => (list.includes(v) ? v : d);
     const cat = (list, old) => list.map(([k, label]) => (old ? {k, label, old: true} : {k, label}));
@@ -229,7 +230,7 @@
     }
     const linkGeo = (shape, x1, y1, x2, y2, o) => linkMeta(shape, x1, y1, x2, y2, o).d.join('');
     function strokeLayers(style, color, width, mk, bg) {
-        const w = num(width, 0, 20, 2), c = col(color, color && /^var\(--[a-z0-9-]+(, ?#[0-9a-f]{3,6})?\)$/i.test(color) ? color : '#080808'), b = col(bg, '#ffffff'), R = n => r2(n);
+        const w = num(width, 0, 20, 2), c = col(color, color && /^var\(--[a-z0-9-]+(, ?#[0-9a-f]{3,6})?\)$/i.test(color) ? color : '#080808'), b = colv(bg, '#ffffff'), R = n => r2(n);
         switch (style) {
             case 'dashed': return [{stroke: c, width: w, dash: '6 4'}];
             case 'dotted': return [{stroke: c, width: w, dash: '2 3'}];
@@ -258,10 +259,10 @@
             + `<linearGradient id="${u}-grad" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${col(color2, '#0066cc')}"/></linearGradient></defs>`;
     }
     function linksSvg(pairs, o = {}) {
-        const id = String(o.uid || uid('tl')).replace(/[^a-z0-9_-]/gi, ''), w = num(o.width, 0, 20, 2), c = col(o.color, '#080808'), bg = col(o.bg, '#ffffff');
+        const id = String(o.uid || uid('tl')).replace(/[^a-z0-9_-]/gi, ''), w = num(o.width, 0, 20, 2), c = col(o.color, '#080808'), bg = colv(o.bg, '#ffffff');
         const L = strokeLayers(o.style || 'solid', c, w, o.mk, bg), m = L[0].markers || null;
         const r = m ? m.radius : num(o.radius, 0, 40, 0);
-        let under = '', over = '', joints = ''; const seen = new Set();
+        let under = '', over = '', joints = ''; const seen = o.seen && typeof o.seen.has === 'function' && typeof o.seen.add === 'function' ? o.seen : new Set(); // o.seen : partagé entre plusieurs appels (un anneau par couple, une seule fois)
         (Array.isArray(pairs) ? pairs : []).forEach(pr => {
             const [x1, y1, x2, y2] = (pr || []).map(Number); if (![x1, y1, x2, y2].every(Number.isFinite)) return;
             const g = linkMeta(o.shape || 'elbow', x1, y1, x2, y2, {curve: o.curve, horiz: o.horiz, radius: r, bh: o.bh, shapeMk: o.shapeMk});
@@ -276,7 +277,8 @@
             if (g.leaf) { const [lx, ly, a] = g.leaf; over += `<ellipse cx="${lx}" cy="${r2(ly - 4)}" rx="5" ry="2.4" fill="#5f8a3a" transform="rotate(${a} ${lx} ${r2(ly - 4)})"/><ellipse cx="${r2(lx + 6)}" cy="${r2(ly + 3)}" rx="4" ry="2" fill="#7aa64f" transform="rotate(${-a} ${r2(lx + 6)} ${r2(ly + 3)})"/>`; }
             const jn = m?.junction && m.junction !== 'none' ? m.junction : g.dot || 'none'; // le point du trait, sinon celui de ma forme de lien
             if (g.j && jn !== 'none') {
-                const [jx, jy] = g.j, key = `${r2(jx)},${r2(jy)}`; if (seen.has(key)) return; seen.add(key);
+                // o.joinEnd : la rencontre est au bout (x2, y2) — les calques des vrais arbres vont du <li> au centre du <ul> commun au couple
+                const [jx, jy] = o.joinEnd ? (o.horiz ? [g.j[0], y2] : [x2, g.j[1]]) : g.j, key = `${r2(jx)},${r2(jy)}`; if (seen.has(key)) return; seen.add(key);
                 joints += jn === 'dot' ? `<circle cx="${jx}" cy="${jy}" r="${r2(w + 1.6)}" fill="${c}"/>` : jn === 'ring' ? `<circle cx="${jx}" cy="${jy}" r="${r2(w + 2.4)}" fill="${bg}" stroke="${c}" stroke-width="${w}"/>`
                     : `<path d="M${jx} ${r2(jy - w - 3)}L${r2(jx + w + 3)} ${jy}L${jx} ${r2(jy + w + 3)}L${r2(jx - w - 3)} ${jy}z" fill="${c}"/>`;
             }

@@ -67,6 +67,8 @@
         const c = shell && shell.querySelector(':scope > .tree-person-unit > .tree-card');
         return !c ? '' : c.classList.contains('gender-male') ? 'male' : c.classList.contains('gender-female') ? 'female' : '';
     };
+    /** l'année de naissance écrite sur la case (la première année lue), pour la règle des années */
+    const yearOfShell = shell => { const c = shell && shell.querySelector('.tree-card:not(.tree-card-unknown)'), m = c && String(c.textContent || '').match(/(?:^|\D)(1[0-9]{3}|20[0-9]{2})(?!\d)/); return m ? Number(m[1]) : 0; };
     function measure(tree) {
         const T = tree.getBoundingClientRect(), w0 = tree.offsetWidth || 1, h0 = tree.offsetHeight || 1, k = T.width / w0 || 1;
         const X = x => (x - T.left) / k, Y = y => (y - T.top) / k;
@@ -78,7 +80,7 @@
                 const r = li.getBoundingClientRect(); if (!r.width && !r.height) continue;
                 const s = shell ? shell.getBoundingClientRect() : r;
                 const n = {depth, parent, cx: X(r.left + r.width / 2), liTop: Y(r.top), top: Y(s.top), bottom: Y(s.bottom), sex: sexOfShell(shell),
-                    unk: !!(shell && shell.querySelector(':scope > .tree-card-unknown')), ulCx: 0, ulTop: 0};
+                    unk: !!(shell && shell.querySelector(':scope > .tree-card-unknown')), yr: yearOfShell(shell), ulCx: 0, ulTop: 0};
                 nodes.push(n);
                 const sub = li.lastElementChild && li.lastElementChild.tagName === 'UL' ? li.lastElementChild : null;
                 if (sub && !sub.hidden) {
@@ -96,7 +98,7 @@
     function linksHtml(m, d, kind) {
         const sh = SH(), L = d.link, LS = (() => { try { return TD()?.linkStyle?.() || null; } catch (_) { return null; } })();
         const w = Math.max(0, Math.min(20, Number(L.width) || 2)), h = w / 2;
-        const groups = new Map(); let bh = 0, nb = 0;
+        const groups = new Map(), seen = new Set(), bg = HEX.test(d.bg?.c1 || '') ? d.bg.c1 : 'var(--white, #fff)'; let bh = 0, nb = 0;
         m.nodes.forEach(n => {
             bh += n.bottom - n.top; nb++;
             const p = n.parent; if (!p) return;
@@ -113,7 +115,7 @@
         const uid = `gpl${(++seq).toString(36)}`, style = L.style || L.dash || 'solid';
         let i = 0, inner = '';
         groups.forEach(g => {
-            const s = String(sh.linksSvg(g.pairs, {shape: L.shape, shapeMk: LS?.shapeMk || L.shapeMk || {}, style, color: g.c, width: w, mk: LS?.mk || L.mk || {}, curve: L.curve, horiz: false, bh: nb ? bh / nb : 60, uid: `${uid}g${i++}`, inner: true}) || '');
+            const s = String(sh.linksSvg(g.pairs, {shape: L.shape, shapeMk: LS?.shapeMk || L.shapeMk || {}, style, color: g.c, width: w, mk: LS?.mk || L.mk || {}, curve: L.curve, horiz: false, bh: nb ? bh / nb : 60, uid: `${uid}g${i++}`, inner: true, seen, bg, joinEnd: true}) || '');
             inner += `<g${g.unk ? ' class="gp-l-unk"' : ''}>${s}</g>`;
         });
         inner = inner.split(SENT).join('currentColor');
@@ -127,9 +129,11 @@
         if (kind === 'desc' && g > 0 && ['word', 'sosa', 'lignee'].includes(nm)) return sh.bandLabel({...b, names: 'custom', custom: DESC_WORDS.map(x => t(x))}, g);
         return sh.bandLabel(d, g);
     }
+    /** « vers 1903 » : l'année du milieu de la rangée (la règle des années : 'ruler', 'regle') */
+    const yearsOf = ys => { if (!ys.length) return ''; const s = [...ys].sort((a, b) => a - b); return t('vers {y}', {y: String(s[Math.floor((s.length - 1) / 2)])}); };
     function bandsHtml(m, d, kind) {
         const sh = SH(), b = d.layout.band, rows = [];
-        m.nodes.forEach(n => { const r = rows[n.depth] || (rows[n.depth] = {top: Infinity, bottom: -Infinity}); r.top = Math.min(r.top, n.top); r.bottom = Math.max(r.bottom, n.bottom); });
+        m.nodes.forEach(n => { const r = rows[n.depth] || (rows[n.depth] = {top: Infinity, bottom: -Infinity, yrs: []}); r.top = Math.min(r.top, n.top); r.bottom = Math.max(r.bottom, n.bottom); if (n.yr) r.yrs.push(n.yr); });
         if (!rows.length) return '';
         const mk = b.kind === 'custom' ? b.mk || {} : {};
         let out = '';
@@ -138,7 +142,7 @@
             const prev = rows[g - 1], next = rows[g + 1];
             const y0 = Math.max(0, prev ? (prev.bottom + r.top) / 2 : r.top - 18), y1 = Math.min(m.h, next ? (r.bottom + next.top) / 2 : r.bottom + 18);
             let look = null;
-            try { look = sh.bandLook(b.kind || 'band', g, mk, {color: HEX.test(b.color || '') ? b.color : '#0066cc', label: bandName(d, g, kind), years: ''}); } catch (e) { console.error(e); }
+            try { look = sh.bandLook(b.kind || 'band', g, mk, {color: HEX.test(b.color || '') ? b.color : '#0066cc', label: bandName(d, g, kind), years: yearsOf(r.yrs)}); } catch (e) { console.error(e); }
             if (!look) continue;
             out += `<div class="gp-band" data-gen="${g}" style="top:${r1(y0)}px;height:${r1(Math.max(4, y1 - y0))}px;${css(look.css)}">${String(look.html || '')}</div>`;
         }

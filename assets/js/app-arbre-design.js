@@ -668,7 +668,7 @@
     }
     function bandLookNew(d, g) {
         const b = d.layout.band; if (!SH()?.bandLook) return null;
-        const r = shTry(() => SH().bandLook(b.kind, g, mkFor('band', b.kind, b.mk), {color: b.color || '#0066cc', label: bandLabel(d, g), years: ''}), null);
+        const r = shTry(() => SH().bandLook(b.kind, g, mkFor('band', b.kind, b.mk), {color: b.color || '#0066cc', label: bandLabel(d, g), years: [1932, 1903, 1873, 1845][g] ? t('vers {y}', {y: String([1932, 1903, 1873, 1845][g])}) : ''}), null);
         return r && typeof r === 'object' ? {css: String(r.css || '').replace(/[<>"]/g, ''), html: String(r.html || '')} : null;
     }
     /** un lien en plusieurs couches (trait double, ombré, ruban…) de la boîte à formes */
@@ -727,19 +727,19 @@
                 const rowH = bh + gx; Wd = 12 + G * bw + (G - 1) * gy + 12; H = topPad + 16 + slots * rowH + botPad;
                 for (let s = 1; s < 2 ** G; s++) { const g = Math.floor(Math.log2(s)), i = s - 2 ** g, span = slots / 2 ** g; pos[s] = {x: 12 + g * (bw + gy), y: topPad + 16 + (i * span + span / 2) * rowH - bh / 2}; }
             }
-            const L = linkStyleD(d); let links = '';
+            const L = linkStyleD(d), seenJ = new Set(), dblBg = HEX.test(d.bg.c1 || '') ? d.bg.c1 : 'var(--white, #fff)'; let links = '';
             if (d.link.shape !== 'none') for (let s = 2; s < 2 ** G; s++) {
                 const c = pos[s >> 1], p = pos[s]; let x1, y1, x2, y2;
                 if (!horiz) { x1 = c.x + bw / 2; x2 = p.x + bw / 2; const up = d.layout.orient !== 'down'; y1 = up ? c.y : c.y + bh; y2 = up ? p.y + bh : p.y; }
                 else { y1 = c.y + bh / 2; y2 = p.y + bh / 2; x1 = c.x + bw; x2 = p.x; }
-                if ((L.layers || isNew('linkShape', d.link.shape)) && SH()?.linksSvg) { const col = L.colorFor(DEMO[s]); links += String(shTry(() => SH().linksSvg([[x1, y1, x2, y2]], {shape: d.link.shape, shapeMk: L.shapeMk, style: d.link.style || d.link.dash, color: HEX.test(col) ? col : '#080808', width: d.link.width, mk: L.mk, curve: d.link.curve, horiz, bh, uid: `tdpv${s}`, inner: true}), '') || ''); }
+                if ((L.layers || isNew('linkShape', d.link.shape)) && SH()?.linksSvg) { const col = L.colorFor(DEMO[s]); links += String(shTry(() => SH().linksSvg([[x1, y1, x2, y2]], {shape: d.link.shape, shapeMk: L.shapeMk, style: d.link.style || d.link.dash, color: HEX.test(col) ? col : '#080808', width: d.link.width, mk: L.mk, curve: d.link.curve, horiz, bh, uid: `tdpv${s}`, inner: true, seen: seenJ, bg: dblBg}), '') || ''); }
                 else if (L.layers) { const dd = L.path(x1, y1, x2, y2, horiz), col = L.colorFor(DEMO[s]); links += linkLayerPaths(dd, L, col, d); }
                 else links += `<path d="${L.path(x1, y1, x2, y2, horiz)}" fill="none" stroke="${L.colorFor(DEMO[s])}" stroke-width="${L.width}"${L.dasharray ? ` stroke-dasharray="${L.dasharray}"` : ''}/>`;
             }
             let band = '';
             if (d.layout.band.on) for (let g = 0; g < G; g++) {
                 const lab = bandLabel(d, g), bk = d.layout.band.kind, look = isNew('band', bk) ? bandLookNew(d, g) : null, lc = roleCss(d.font.band, d.font.band.f !== d.font.name.f), ls = lc ? ` style="${escA(lc)}"` : '';
-                const yrs = bk === 'ruler' ? `<br><span class="td-pv-yr">${esc(t('vers {y}', {y: [1932, 1903, 1873][g]}))}</span>` : '';
+                const yrs = bk === 'ruler' ? `<br><span class="td-pv-yr">${esc(t('vers {y}', {y: String([1932, 1903, 1873][g])}))}</span>` : '';
                 if (look) {
                     const y = !horiz ? topPad + (d.layout.orient === 'down' ? g : G - 1 - g) * (bh + gy) - gy / 2 : topPad;
                     const labH = look.html ? `<span class="td-pv-bl"${ls}>${look.html}</span>` : `<span${ls}>${esc(lab)}</span>`;
@@ -960,8 +960,8 @@
                     <div class="td-pane" data-td-pane role="tabpanel"></div>
                 </div>
                 <div class="td-main">
-                    <div class="td-pv-head"><span class="section-label">${esc(t('Aperçu en direct'))}</span><span class="td-zoom" role="group" aria-label="${esc(t('Zoom de l’aperçu'))}"><button type="button" class="button small secondary" data-td-zoom="0.75">75 %</button><button type="button" class="button small secondary is-active" data-td-zoom="1">100 %</button></span></div>
-                    <div class="td-preview" data-td-preview></div>
+                    <div class="td-pv-sticky"><div class="td-pv-head"><span class="section-label">${esc(t('Aperçu en direct'))}</span><span class="td-zoom" role="group" aria-label="${esc(t('Zoom de l’aperçu'))}"><button type="button" class="button small secondary" data-td-zoom="0.75">75 %</button><button type="button" class="button small secondary is-active" data-td-zoom="1">100 %</button></span></div>
+                    <div class="td-preview" data-td-preview></div></div>
                     <div class="td-namebar"><label class="td-name">${esc(t('Nom du design'))}<input type="text" maxlength="60" data-td-name></label><span class="td-dirty" data-td-dirty aria-live="polite"></span></div>
                     <div class="td-actions">
                         <button type="button" class="button small" data-td-save>${esc(t('💾 Enregistrer sous ce nom'))}</button>
@@ -996,6 +996,11 @@
         };
         const schedule = () => { cancelAnimationFrame(pvTimer); pvTimer = requestAnimationFrame(renderPreview); };
         const ro = W.ResizeObserver ? new ResizeObserver(schedule) : null; ro?.observe(q('[data-td-preview]'));
+        // l'aperçu reste en vue sous le haut de la fenêtre (collant) : sa place, la hauteur de ce haut ; ce qu'on fait venir en vue
+        // (Tab, un bouton de la liste) s'arrête sous l'aperçu et au-dessus du bas collant (scroll-padding)
+        const headH = () => { const h = q('.modal-head')?.offsetHeight || 0, st = q('.td-pv-sticky'), f = q('.td-foot');
+            dlg.style.setProperty('--td-head-h', `${h}px`); dlg.style.setProperty('--td-stick-h', `${h + (st ? st.offsetHeight : 0)}px`); dlg.style.setProperty('--td-foot-h', `${f ? f.offsetHeight : 0}px`); };
+        headH(); if (W.ResizeObserver) { const rh = new ResizeObserver(headH); ['.modal-head', '.td-pv-sticky', '.td-foot'].forEach(s => q(s) && rh.observe(q(s))); }
 
         /* état : enregistré ? annuler */
         const paintDirty = () => {
