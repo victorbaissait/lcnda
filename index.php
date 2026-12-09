@@ -75,6 +75,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/arbre-design-formes.css?v=3"><!-- 🎨 design des arbres ++ : formes, liens, bandes, fonds, « Créer le mien » (app-arbre-design-formes.js) -->
     <link rel="stylesheet" href="assets/css/arbre-calques.css?v=1"><!-- 🎨 calques des vrais arbres : liens en SVG, bande des générations (app-arbre-calques.js) -->
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
+    <link rel="stylesheet" href="assets/css/sources-partagees.css?v=1"><!-- 📎 sources partagées : réutiliser une source, « ↪ Utiliser aussi pour… », liste des Sources (app-sources-partagees.js) -->
+    <link rel="stylesheet" href="assets/css/sources-partagees-cd.css?v=1"><!-- 🏠 recensement, foyer partagé et 👥 événements partagés (app-sources-partagees-cd.js) -->
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=4">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=4">
     <link rel="stylesheet" href="assets/css/anim-studio.css?v=8">
@@ -1395,7 +1397,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage.js?v=55" defer></script>
 <script src="assets/js/heritage-mini-carte.js?v=6" defer></script>
 <script src="assets/js/app-selection.js?v=4" defer></script>
-<script src="assets/js/app-sources-liste.js?v=4" defer></script>
+<script src="assets/js/app-sources-liste.js?v=6" defer></script>
+<script src="assets/js/app-sources-partagees.js?v=1" defer></script><!-- 📎 sources partagées : « Réutiliser une source », « citée N fois », « ↪ Utiliser aussi pour… » (lib/sources_partagees.php) -->
+<script src="assets/js/app-sources-partagees-cd.js?v=1" defer></script><!-- 🏠 recensement, foyer partagé ; 👥 événements partagés (lib/recensements_foyer.php, lib/evenements_partages.php) -->
 <script src="assets/js/heritage-tools.js?v=23" defer></script>
 <script src="assets/js/heritage-sauvegarde.js?v=5" defer></script>
 <script src="assets/js/heritage-alphabets-data.js?v=2" defer></script>

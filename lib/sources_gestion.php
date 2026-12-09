@@ -74,26 +74,60 @@ function srcm_url_key(string $u): string
     return rtrim($u, '/');
 }
 
-/** les doublons probables : [source_id => numéro de groupe] et les groupes */
+/**
+ * les doublons probables : [source_id => numéro de groupe], les groupes, et la sorte de chaque doublon [source_id => 'act'|'title'|'url'] :
+ *  - même lien (URL) : doublon ;
+ *  - même titre (accents et ponctuation retirés) : doublon, SAUF si le dépôt, la cote ou le n° d'acte, connus des deux côtés,
+ *    diffèrent (« État civil de Sarlhac » : deux registres, deux actes → « même titre, autre acte », pas un doublon) ;
+ *  - même dépôt + même cote + même n° d'acte (connus des deux côtés), titres différents : doublon (« même acte »).
+ * Sans dépôt, cote ni n° d'acte, la règle d'avant (titre ou lien) reste. Les sources « même titre, autre acte » sont
+ * données dans $twins (source_id => nombre de sources au même titre écartées).
+ */
 function srcm_dupe_groups(array $rows): array
 {
     $parent = [];
     $find = static function ($x) use (&$parent, &$find) { while ($parent[$x] !== $x) { $parent[$x] = $parent[$parent[$x]]; $x = $parent[$x]; } return $x; };
-    $byKey = [];
+    $union = static function (int $a, int $b) use (&$parent, $find): void { $a = $find($a); $b = $find($b); if ($a !== $b) { $parent[$b] = $a; } };
+    $byUrl = []; $byTitle = []; $byAct = []; $info = []; $kind = []; $twins = [];
     foreach ($rows as $r) {
         $id = (int) $r['id']; $parent[$id] = $id;
+        $depot = srcm_fold((string) ($r['service_name'] ?? '') !== '' ? (string) $r['service_name'] : (string) ($r['agency'] ?? ''));
+        $info[$id] = ['depot' => $depot, 'cote' => srcm_fold((string) ($r['archive_cote'] ?? '')), 'act' => srcm_fold(preg_replace('/^(n°|no|n)\s*/iu', '', (string) ($r['act_no'] ?? '')) ?? '')];
         $t = srcm_fold((string) $r['title']);
-        if ($t !== '') { $byKey['t:' . $t][] = $id; }
+        if ($t !== '') { $byTitle[$t][] = $id; }
         $u = srcm_url_key((string) ($r['url'] ?? ''));
-        if ($u !== '') { $byKey['u:' . $u][] = $id; }
+        if ($u !== '') { $byUrl[$u][] = $id; }
+        if ($info[$id]['cote'] !== '' && $info[$id]['act'] !== '') { $byAct[$info[$id]['depot'] . '|' . $info[$id]['cote'] . '|' . $info[$id]['act']][] = $id; }
     }
-    foreach ($byKey as $ids) { for ($i = 1, $n = count($ids); $i < $n; $i++) { $a = $find($ids[0]); $b = $find($ids[$i]); if ($a !== $b) { $parent[$b] = $a; } } }
+    // deux sources au même titre sont-elles le même document ? non si une précision connue des deux côtés diffère
+    $same = static function (int $a, int $b) use ($info): bool {
+        foreach (['depot', 'cote', 'act'] as $k) { if ($info[$a][$k] !== '' && $info[$b][$k] !== '' && $info[$a][$k] !== $info[$b][$k]) { return false; } }
+        return true;
+    };
+    foreach ($byUrl as $ids) { for ($i = 1, $n = count($ids); $i < $n; $i++) { $union($ids[0], $ids[$i]); } foreach ($ids as $id) { if (count($ids) > 1) { $kind[$id] ??= 'url'; } } }
+    foreach ($byAct as $ids) { for ($i = 1, $n = count($ids); $i < $n; $i++) { $union($ids[0], $ids[$i]); } foreach ($ids as $id) { if (count($ids) > 1) { $kind[$id] = 'act'; } } }
+    foreach ($byTitle as $ids) {
+        if (count($ids) < 2) { continue; }
+        $clusters = []; // chaque source va dans le premier paquet dont elle est compatible avec tous les membres
+        foreach ($ids as $id) {
+            $placed = false;
+            foreach ($clusters as &$c) { if (array_reduce($c, static fn($ok, $o) => $ok && $same($id, $o), true)) { $c[] = $id; $placed = true; break; } }
+            unset($c);
+            if (!$placed) { $clusters[] = [$id]; }
+        }
+        foreach ($clusters as $c) {
+            for ($i = 1, $n = count($c); $i < $n; $i++) { $union($c[0], $c[$i]); }
+            foreach ($c as $id) { if (count($c) > 1) { $kind[$id] ??= 'title'; } $twins[$id] = count($ids) - count($c); }
+        }
+    }
     $groups = [];
     foreach (array_keys($parent) as $id) { $groups[$find($id)][] = $id; }
     $groups = array_values(array_filter($groups, static fn($g) => count($g) > 1));
     $of = [];
     foreach ($groups as $i => $g) { sort($groups[$i]); foreach ($g as $id) { $of[$id] = $i + 1; } }
-    return [$of, $groups];
+    $kind = array_intersect_key($kind, $of);
+    $twins = array_filter($twins);
+    return [$of, $groups, $kind, $twins];
 }
 
 /** la personne d'une citation (pour ouvrir la fiche) et son libellé */
@@ -128,16 +162,21 @@ function srcm_list(PDO $pdo): array
     $stype = srcm_has_col($pdo, 'sources', 'source_type');
     $sql = "SELECT s.id, s.title, s.author, s.agency, s.publication, s.url, " . ($stype ? 's.source_type' : "'' AS source_type") . ", "
         . ($svc ? 's.archive_service_id, a.name AS service_name' : "NULL AS archive_service_id, '' AS service_name") . ", " . ($cote ? 's.archive_cote' : "'' AS archive_cote") . ",
-        sm.model,
+        sm.model, sm.fields_json,
         (SELECT count(*) FROM source_links sl WHERE sl.source_record_id=s.id) AS citations,
+        " . (srcm_has_col($pdo, 'source_links', 'citation_json') ? "(SELECT CASE WHEN count(DISTINCT json_extract(sl.citation_json,'$.act'))=1 THEN max(json_extract(sl.citation_json,'$.act')) END FROM source_links sl WHERE sl.source_record_id=s.id AND json_valid(sl.citation_json) AND COALESCE(json_extract(sl.citation_json,'$.act'),'')<>'')" : 'NULL') . " AS cite_act,
         (SELECT count(DISTINCT pid) FROM (SELECT CASE sl.entity_type WHEN 'person' THEN sl.entity_id
             WHEN 'event' THEN (SELECT COALESCE(e.person_id,(SELECT partner1_id FROM families f WHERE f.id=e.family_id)) FROM events e WHERE e.id=sl.entity_id)
             WHEN 'family' THEN (SELECT partner1_id FROM families f WHERE f.id=sl.entity_id) END AS pid FROM source_links sl WHERE sl.source_record_id=s.id) WHERE pid IS NOT NULL) AS people
         FROM sources s " . ($svc ? 'LEFT JOIN archive_services a ON a.id=s.archive_service_id ' : '') . "LEFT JOIN source_models sm ON sm.source_id=s.id
         ORDER BY s.title COLLATE NOCASE, s.id LIMIT 20000";
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
-    [$of, $groups] = srcm_dupe_groups($rows);
+    foreach ($rows as &$r) { $f = json_decode((string) ($r['fields_json'] ?? ''), true); $r['act_no'] = trim((string) (is_array($f) && ($f['acte'] ?? '') !== '' ? $f['acte'] : ($r['cite_act'] ?? ''))); unset($r['fields_json'], $r['cite_act']); }
+    unset($r);
+    [$of, $groups, $dupeKind, $twins] = srcm_dupe_groups($rows);
     foreach ($rows as &$r) {
+        $r['dupe_kind'] = $dupeKind[(int) $r['id']] ?? '';
+        $r['title_twins'] = $twins[(int) $r['id']] ?? 0;
         foreach (['id', 'citations', 'people'] as $k) { $r[$k] = (int) $r[$k]; }
         $r['archive_service_id'] = $r['archive_service_id'] !== null ? (int) $r['archive_service_id'] : null;
         $r['dupe'] = $of[$r['id']] ?? 0;

@@ -1,0 +1,52 @@
+/* 📎 Sources partagées (assets/js/app-sources-partagees.js, app-sources-liste.js) : réutiliser une source, « citée N fois »,
+   « ↪ Utiliser aussi pour… », bandeau et fusion de la liste des Sources. Bords noirs nets, coins carrés, ombre bleue décalée. */
+.sp-box:empty { display: none; }
+.sp-box { min-width: 0; }
+.sp-tabs { display: flex; border: 2px solid var(--ink); margin: 0 0 .6rem; }
+.sp-tabs button { flex: 1 1 0; min-width: 0; border: 0; border-right: 2px solid var(--ink); background: var(--white, #fff); color: var(--ink); padding: .5rem .4rem; font: inherit; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.sp-tabs button:last-child { border-right: 0; }
+.sp-tabs button.is-on { background: var(--ink); color: var(--paper, #fff); }
+.sp-count { display: inline-block; min-width: 1.4em; padding: 0 .3em; border: 1.5px solid currentColor; font-size: .8em; line-height: 1.3; }
+#source-form .sp-src-hidden { display: none !important; }
+#source-dialog .dialog-labels-block.sp-src-hidden { display: none !important; }
+.sp-near-list { display: grid; gap: .4rem; margin: .3rem 0 .6rem; }
+.sp-result, .sp-chosen-card { display: flex; gap: .6rem; align-items: center; justify-content: space-between; border: 2px solid var(--line-color, #d6d6d6); padding: .45rem .6rem; min-width: 0; }
+.sp-result > div, .sp-chosen-card > div { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.sp-result.is-sel, .sp-chosen-card { border-color: var(--blue); background: var(--blue-soft); }
+.sp-chosen-card { box-shadow: var(--shadow-small); margin-top: .5rem; flex-wrap: wrap; }
+.sp-ok { border: 1.5px solid #127a3a; color: #127a3a; background: #e6f6ec; padding: .1rem .4rem; font-weight: 700; font-size: .78rem; }
+.sp-search { margin: .2rem 0; min-width: 0; }
+.sp-cite-head { margin: .7rem 0 0; padding-top: .5rem; border-top: 2px solid var(--ink); }
+.sp-hint { background: #fff1a8; color: #111; border: 2px solid var(--ink); padding: .5rem .65rem; font-size: .9rem; overflow-wrap: anywhere; }
+.sp-hint-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+.sp-usage { border: 2px solid var(--ink); background: var(--blue-soft); padding: .55rem .7rem; box-shadow: var(--shadow-small); overflow-wrap: anywhere; }
+.sp-usage p { margin: 0 0 .4rem; }
+.sp-edit-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+.sp-edit-tabs .is-on { background: var(--ink); color: var(--paper, #fff); }
+.sp-where summary { cursor: pointer; margin-top: .4rem; font-weight: 700; }
+.sp-where-table tr.is-current td { font-weight: 700; }
+.sp-also-btn { font-size: 15px; }
+.sp-also-list { display: grid; gap: .6rem; }
+.sp-person { border: 2px solid var(--ink); padding: .4rem .6rem .5rem; margin: 0; min-width: 0; }
+.sp-person legend { font-weight: 700; padding: 0 .3rem; overflow-wrap: anywhere; }
+.sp-check { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .5rem; align-items: start; padding: .35rem 0; border-bottom: 1px solid var(--line-color, #e3e5ea); font-weight: 400; }
+.sp-check:last-child { border-bottom: 0; }
+.sp-check > span { display: flex; flex-wrap: wrap; gap: .1rem .45rem; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
+.sp-check input[type=checkbox] { margin-top: .2rem; accent-color: var(--blue); }
+.sp-check .sp-val { grid-column: 2; width: 100%; min-width: 0; }
+.sp-done { color: #127a3a; font-weight: 700; }
+.sp-check.is-done { opacity: .85; }
+/* 📚 liste des Sources : bandeau « une source, plusieurs citations », badges, fusion */
+.lp-sp-banner { border: 2px solid var(--blue); background: var(--blue-soft); padding: .55rem .75rem; margin: 0 0 .7rem; box-shadow: var(--shadow-small); overflow-wrap: anywhere; }
+.lp-sp-banner p { margin: 0; }
+.lp-sp-twin { border: 1.5px solid var(--ink); padding: .05rem .35rem; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.lp-sp-merge .radio-line { display: flex; gap: .5rem; align-items: flex-start; border: 2px solid var(--line-color, #e3e5ea); padding: .45rem .6rem; overflow-wrap: anywhere; }
+.lp-sp-merge .radio-line:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); }
+.lp-sp-after { border-top: 2px solid var(--ink); margin-top: .7rem; padding-top: .5rem; overflow-wrap: anywhere; }
+:root[data-theme="dark"] .sp-hint { background: #4a4114; color: var(--ink); }
+:root[data-theme="dark"] .sp-ok { background: #173322; color: #6fd49a; border-color: #6fd49a; }
+:root[data-theme="dark"] .sp-done { color: #6fd49a; }
+@media (max-width: 520px) {
+    .sp-result, .sp-chosen-card { flex-wrap: wrap; }
+    .sp-tabs button { font-size: .85rem; }
+}

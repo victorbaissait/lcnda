@@ -33,7 +33,7 @@ const GEDCOM_FAMILY_EVENT_TAGS = ['ANUL', 'CENS', 'DIV', 'DIVF', 'ENGA', 'MARB',
 
 /** Balises propres à LCNDA écrites à l'export, déclarées dans HEAD.SCHMA en GEDCOM 7. */
 const GEDCOM_LCNDA_TAGS = ['_ROOT', '_TITL', '_CAL', '_COLR', '_DATE', '_FREL', '_MREL', '_KIND', '_PET', '_LABEL', '_MIDN', '_QUAL', '_TYPE', '_WWW',
-    '_LCNDA', '_SIGN', '_PRIM', '_ALTN'];
+    '_LCNDA', '_SIGN', '_PRIM', '_ALTN', '_SHARED'];
 
 /**
  * « _LCNDA » : ce qui n'a pas de balise GEDCOM, en JSON sur une ligne (relu à l'import, colonne par colonne, seulement ces
@@ -52,7 +52,7 @@ const GEDCOM_LCNDA_VARIANT_FIELDS = ['from_year', 'to_year'];
 const GEDCOM_STRUCTURAL_TAGS = ['NAME', 'SEX', 'FAMC', 'FAMS', 'NOTE', 'SOUR', 'OBJE', 'CHAN', 'CREA', 'RIN', 'REFN',
     'RFN', 'AFN', 'UID', 'ASSO', 'ALIA', 'ANCI', 'DESI', 'SUBM', 'HUSB', 'WIFE', 'CHIL', 'NCHI', 'RESN', 'SLGS', 'SLGC',
     'BAPL', 'CONL', 'ENDL', 'INIL', 'NO', 'SNOTE', 'SDATE', 'CROP', 'MIME', 'LANG', 'TRAN', 'PHRASE', '_ROOT', '_HOME', '_HME', '_SOSA', '_SOSAN', '_SOSADABOVILLE', '_WWW', '_CREA', '_UID', '_GUID', '_FIL', '_UST', '_UPD', '_PRIM', '_FREL', '_MREL',
-    '_FSFTID', '_TIME', '_STAT', '_KIND', '_PET', '_LABEL', '_TITL', '_CAL', '_COLR', '_LCNDA', '_SIGN',
+    '_FSFTID', '_TIME', '_STAT', '_KIND', '_PET', '_LABEL', '_TITL', '_CAL', '_COLR', '_LCNDA', '_SIGN', '_SHARED',
     // Ancestry, MyHeritage, Gramps… : identifiants, photos, étiquettes, liens (lus à part, jamais comme des événements)
     '_APID', '_MTTAG', '_PHOTO', '_MARNM', '_CUTOUT', '_PERSONALPHOTO', '_PARENTPHOTO', '_PHOTO_RIN', '_PARENTRIN', '_FILESIZE',
     '_SDATE', '_PROJECT_GUID', '_EXPORTED_FROM_SITE_ID', '_OID', '_LINK', '_TMPLT', '_META', '_ALTN', '_URL', 'EMAIL', '_EMAIL',
@@ -656,7 +656,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         }
         foreach ($pdo->query('SELECT * FROM source_links WHERE source_record_id IS NOT NULL ORDER BY id') as $l) {
             if (!isset($sources[(int) $l['source_record_id']]) || $secret((string) $l['entity_type'], (int) $l['entity_id'])) { continue; }
-            if (!in_array((string) $l['entity_type'], ['person', 'family', 'event', 'relation'], true)) { $lose('citations_other', 1, (string) $l['entity_type']); continue; }
+            if (!in_array((string) $l['entity_type'], ['person', 'family', 'event', 'relation', 'census'], true)) { $lose('citations_other', 1, (string) $l['entity_type']); continue; } // 🏠 census : sous chaque CENS du foyer
             $citations[$l['entity_type'] . ':' . (int) $l['entity_id']][] = $l;
         }
         if ($hidden) { // une source citée SEULEMENT par des personnes masquées n'est pas exportée
@@ -704,6 +704,10 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             $witnesses[$eid][] = $w;
         }
     } catch (Throwable) {}
+    // 👥 événements partagés (lib/evenements_partages.php) et 🏠 recensements du foyer : une copie par participant visible,
+    // marquée « _SHARED E<n> » / « _SHARED C<n> » pour être regroupée au retour dans LCNDA
+    if (!function_exists('evp_gedcom_export_data')) { require_once __DIR__ . '/evenements_partages.php'; }
+    [$sharedOf, $sharedMark, $censusOf] = evp_gedcom_export_data($pdo, $visible, $hidden, $hiddenEvent);
 
     $writeNotes = static function (int $level, string $target) use ($notesByTarget, $text, $line, &$tally): void {
         foreach ($notesByTarget[$target] ?? [] as $n) {
@@ -945,7 +949,47 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         if (!$hasOccu && trim((string) ($p['occupation'] ?? '')) !== '') { $line(1, 'OCCU', (string) $p['occupation']); $tally['events']++; }
         if (trim((string) ($p['nationality'] ?? '')) !== '') { $line(1, 'NATI', (string) $p['nationality']); }
         if (trim((string) ($p['physical_description'] ?? '')) !== '') { $line(1, 'DSCR', (string) $p['physical_description']); }
-        foreach ($eventsByPerson[$pid] ?? [] as $e) { $writeEvent($e, 'person'); }
+        foreach ($eventsByPerson[$pid] ?? [] as $e) {
+            $writeEvent($e, 'person');
+            if (isset($sharedMark[(int) $e['id']])) { $line(2, '_SHARED', 'E' . (int) $e['id']); $line(3, '_LCNDA', '{"role":"principal"}', true); }
+        }
+        // 👥 les événements partagés où cette fiche est participante : la même description, les mêmes sources (même SOUR)
+        if (!empty($sharedOf[$pid])) {
+            $roleOf = []; foreach ($sharedOf[$pid] as [$seid, $srole, $slabel]) { $roleOf[$seid] = [$srole, $slabel]; }
+            foreach ($pdo->query($eventSql . ' WHERE e.id IN (' . implode(',', array_keys($roleOf)) . ") ORDER BY COALESCE(e.sort_date,''),COALESCE(e.year,9999),e.id") as $se) {
+                [$srole, $slabel] = $roleOf[(int) $se['id']];
+                $label = $slabel !== '' ? $slabel : evp_role_label($srole, (string) ($p['gender'] ?? ''));
+                $writeEvent($se, 'person');
+                if ($label !== '') { $text(2, 'NOTE', 'Rôle : ' . $label); }
+                $line(2, '_SHARED', 'E' . (int) $se['id']);
+                $line(3, '_LCNDA', (string) json_encode(['role' => $srole, 'role_label' => $slabel], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), true);
+            }
+        }
+        // 🏠 recensements : un CENS par membre du foyer, tous cités par la même source (SOUR)
+        foreach ($censusOf[$pid] ?? [] as $cm) {
+            $line(1, 'CENS');
+            $tally['events']++;
+            $cdate = trim((string) ($cm['date_text'] ?? '')) !== '' ? gedcom_date_out((string) $cm['date_text'], 'gregorian', $version) : (string) $cm['year'];
+            if ($cdate !== '') { $writeDate(2, 'DATE', $cdate); }
+            $cparts = gedcom_place_parts($cm);
+            $cplac = $ancestry ? echanges_ancestry_place($cparts) : ($geneanet ? echanges_geneanet_place($cparts, $cm) : gedcom_place_value($cparts));
+            if ($cplac !== '') { $line(2, 'PLAC', $cplac); }
+            if (trim((string) ($cm['address'] ?? '')) !== '') { $line(2, 'ADDR', (string) $cm['address']); }
+            if (preg_match('/^\s*(\d{1,3})\s*(ans?|years?|y)?\s*$/iu', (string) ($cm['age_text'] ?? ''), $am)) { $line(2, 'AGE', (int) $am[1] . 'y'); }
+            $cnote = [];
+            $crole = (string) ($cm['role'] ?? '');
+            $crl = $crole !== '' && $crole !== 'other' ? evp_role_label($crole, (string) ($p['gender'] ?? '')) : trim((string) ($cm['household_position'] ?? ''));
+            if ($crl !== '') { $cnote[] = 'Rôle : ' . $crl; }
+            if (($cm['head_name'] ?? '') !== '') { $cnote[] = 'Chef de ménage : ' . $cm['head_name']; }
+            if (trim((string) ($cm['occupation'] ?? '')) !== '') { $cnote[] = 'Profession : ' . trim((string) $cm['occupation']); }
+            if ($cnote) { $text(2, 'NOTE', implode("\n", $cnote)); }
+            $writeCitations(2, 'census:' . (int) $cm['census_id']);
+            $line(2, '_SHARED', 'C' . (int) $cm['census_id']);
+            $cj = array_filter(array_intersect_key($cm, array_flip(['year', 'date_text', 'status', 'is_special', 'age_text', 'birth_place', 'occupation', 'employer', 'nationality', 'household_position', 'personal_status', 'role', 'is_primary'])), static fn($v) => $v !== null && $v !== '' && $v !== 0 && $v !== '0');
+            if ($includeNotes && trim((string) ($cm['notes'] ?? '')) !== '') { $cj['notes'] = (string) $cm['notes']; }
+            if (!empty($cm['others'])) { $cj['others'] = $cm['others']; }
+            $line(3, '_LCNDA', (string) json_encode($cj, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), true);
+        }
         // 🩺 santé de la famille (lib/sante.php) : privée, seulement avec la case « Inclure la santé de la famille » cochée au moment de l'export
         foreach ($healthRows[$pid] ?? [] as $h) {
             $line(1, 'EVEN', (string) $h['label']);
@@ -1607,7 +1651,8 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
             'neighbor' => 'Voisin', 'neighbour' => 'Voisin', 'ngbr' => 'Voisin', 'employer' => 'Employeur', 'empl' => 'Employeur', 'nurse' => 'Nourrice', 'mult' => 'Témoin', 'other' => 'Présent', 'unknown' => 'Présent'];
         return $map[$k] ?? (trim($r) !== '' ? trim($r) : 'Témoin');
     };
-    $importEvent = static function (stdClass $c, string $scope, ?int $personId, ?int $familyId) use ($pdo, &$typeCache, &$placeCache, $placeForm, $insertEvent, $insertNote, $insertWitness, $roleFr, &$personMap, $cite, $linkMedia, $noteText, $noteParts, $applyLabels, $textOf, $unescape, &$stats): void {
+    $sharedImport = []; // 👥🏠 faits « _SHARED » (export LCNDA) : regroupés après la lecture des fiches
+    $importEvent = static function (stdClass $c, string $scope, ?int $personId, ?int $familyId) use (&$sharedImport, $pdo, &$typeCache, &$placeCache, $placeForm, $insertEvent, $insertNote, $insertWitness, $roleFr, &$personMap, $cite, $linkMedia, $noteText, $noteParts, $applyLabels, $textOf, $unescape, &$stats): void {
         $type = ($t = gedimport_child($c, 'TYPE')) ? trim($textOf($t)) : '';
         // types écrits en anglais par Gramps, Ancestry, MyHeritage (« Military Service », « Degree »…) : en français
         if ($type !== '' && function_exists('gramps_event_labels')) { $type = gramps_event_labels()[$type] ?? (gramps_event_labels()[ucwords(strtolower($type))] ?? $type); }
@@ -1658,6 +1703,10 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
         }
         $cite($c, 'event', $eventId);
         $linkMedia($c, 'event', $eventId);
+        if ($scope === 'person' && $personId && ($sh = gedimport_child($c, '_SHARED')) && preg_match('/^[EC]\d{1,12}$/', trim($sh->value))) {
+            $sj = ($sx = gedimport_child($sh, '_LCNDA')) ? json_decode(gedimport_text($sx), true) : null;
+            $sharedImport[] = ['key' => trim($sh->value), 'event_id' => $eventId, 'person_id' => $personId, 'data' => is_array($sj) ? $sj : []];
+        }
         $stats['events']++;
         if ($c->tag === 'MARR') { $stats['marriages']++; }
     };
@@ -1713,6 +1762,11 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
         $cite($rec, 'person', $pid);
         $linkMedia($rec, 'person', $pid);
         $applyLabels($rec, 'person', $pid);
+    }
+
+    if ($sharedImport) {
+        if (!function_exists('evp_gedcom_import_regroup')) { require_once __DIR__ . '/evenements_partages.php'; }
+        evp_gedcom_import_regroup($pdo, $sharedImport, $stats);
     }
 
     // Familles, enfants (avec adoptions) et événements familiaux

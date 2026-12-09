@@ -18,7 +18,7 @@ const GRAMPS_MAX_TAR_FILES = 20000;
 const GRAMPS_MAX_TAR_TOTAL = 8 * 1073741824;  // 8 Go une fois ouvert
 const IMPORT_RECEIPT_TABLES = ['persons', 'name_variants', 'families', 'family_children', 'events', 'event_witnesses', 'notes',
     'sources', 'source_links', 'media', 'media_links', 'labels', 'label_links', 'places', 'event_types', 'surname_groups', 'pets',
-    'standalone_reminders', 'saved_views']; // tâches (Hérédis, MacFamilyTree) et vues de départ (MacFamilyTree) : retirées aussi par « ↶ Annuler »
+    'standalone_reminders', 'saved_views', 'census_records']; // 🏠 census_records : foyers relus d'un GEDCOM LCNDA (membres et participants suivent par cascade) ; tâches (Hérédis, MacFamilyTree) et vues de départ (MacFamilyTree) : retirées aussi par « ↶ Annuler »
 
 /** Retire un dossier temporaire et son contenu (sans suivre les liens). */
 function imports_rmdir(string $dir): void
@@ -842,6 +842,7 @@ function import_undo(PDO $pdo, array $d): array
     foreach (['event_witnesses', 'name_variants', 'family_children', 'source_links', 'media_links', 'label_links', 'notes', 'events'] as $t) { if (isset($rg[$t])) { $del("DELETE FROM $t WHERE {$in($t)}"); } }
     if (isset($rg['pets'])) { $del("DELETE FROM pets WHERE {$in('pets')}"); }
     foreach (['standalone_reminders', 'saved_views'] as $t) { if (isset($rg[$t])) { $del("DELETE FROM $t WHERE {$in($t)}"); } }
+    if (isset($rg['census_records'])) { $del("DELETE FROM census_records WHERE {$in('census_records')}"); }
     if (isset($rg['families'])) { $del("DELETE FROM families WHERE {$in('families')}"); }
     if (isset($rg['persons'])) { $del("DELETE FROM persons WHERE {$in('persons')}"); }
     // ce qui sert encore ailleurs reste (lieu cité par un autre événement, source citée, étiquette posée…)

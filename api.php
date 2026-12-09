@@ -22,6 +22,7 @@ require_once __DIR__ . '/lib/premier.php'; // 🧭 premier lancement : usages, b
 require_once __DIR__ . '/lib/sync_dossier.php'; // 🔄 deux ordinateurs (dossier partagé, paquets, conflits) et 🔒 verrou d'ouverture de la base
 require_once __DIR__ . '/lib/sauvegarde_auto.php'; // 🗓 sauvegarde automatique (jour, semaine, fermeture ; dossier choisi ; intégrité ; revenir à une copie)
 require_once __DIR__ . '/lib/diagram_genea.php'; // 📊 diagrammes Généalogie et Frises : éventail, soleil, réseau, arcs, Venn, calendrier, rose, spirale
+require_once __DIR__ . '/lib/recensements_foyer.php'; // 🏠 recensement = foyer partagé (rôles, source du foyer, « 👪 Ajouter tout le foyer ») et 👥 événements partagés (lib/evenements_partages.php)
 require_once __DIR__ . '/lib/enquetes_plus.php'; // 🕵️ enquêtes : conclusion, temps passé, recherches négatives, pistes en colonnes, ↶ Annuler (assets/js/app-enquetes.js)
 
 // SITE_DEFAULTS_PATH est défini dans lib/paths.php
@@ -809,7 +810,9 @@ try {
         'ciel_heure_ctx' => (static function () use ($pdo) { require_once __DIR__ . '/lib/ciel_heure.php'; json_response(ciel_heure_ctx($pdo, $_GET)); })(), // 🕰️ la vraie heure de l'acte, 🌌 ciel de naissance : date lue et lieu (lib/ciel_heure.php)
         'world_events' => json_response(world_events_list($pdo, $_GET)),
         'grands_mouvements' => json_response(mouvements_list($pdo, $_GET)), // 🌍 lib/mouvements.php
-        'listes_plus' => (static function () use ($pdo) { require_once __DIR__ . '/lib/listes_plus.php'; json_response(lp_get($pdo, $_GET)); })(), // 📋 Listes en plus : 📚 Sources, 💍 Familles, 🔤 Noms de famille, 📝 Notes (lib/listes_plus.php, lib/sources_gestion.php)
+        'listes_plus' => (static function () use ($pdo) { require_once __DIR__ . '/lib/listes_plus.php'; json_response(lp_get($pdo, $_GET)); })(),
+        'evp_get' => evp_get($pdo, $_GET), // 👥 participants d'un événement partagé, 🏠 foyer d'un recensement (lib/evenements_partages.php, lib/recensements_foyer.php) // 📋 Listes en plus : 📚 Sources, 💍 Familles, 🔤 Noms de famille, 📝 Notes (lib/listes_plus.php, lib/sources_gestion.php)
+        'source_similar', 'source_usage', 'sources_nearby', 'citation_targets' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/sources_partagees.php'; json_response(spart_get($pdo, (string) $action, $_GET)); })(), // 📎 sources partagées : réutiliser, « citée N fois », « ↪ Utiliser aussi pour… » (lib/sources_partagees.php)
         'person_movements' => json_response(['moves' => mouvements_person($pdo, safe_int($_GET['id'] ?? 0))]),
         'lune_family' => (static function () use ($pdo) { require_once __DIR__ . '/lib/lune.php'; json_response(lune_family($pdo)); })(), // 🌒 La Lune et les éclipses : les lieux datés de la famille (lib/lune.php)
         'old_trade' => json_response(trade_sheet($pdo, $_GET)), // 🛠️ lib/metiers_anciens.php
@@ -1398,13 +1401,13 @@ function dashboard_people_to_complete(PDO $pdo): array
         EXISTS(SELECT 1 FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag='BIRT') AS has_birth,
         EXISTS(SELECT 1 FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag='DEAT') AS has_death,
         EXISTS(SELECT 1 FROM family_children fc WHERE fc.child_id=p.id) AS has_parents,
-        EXISTS(SELECT 1 FROM media_links ml WHERE (ml.entity_type='person' AND ml.entity_id=p.id) OR (ml.entity_type='event' AND ml.entity_id IN (SELECT id FROM events WHERE person_id=p.id UNION ALL SELECT fe.id FROM families ff JOIN events fe ON fe.family_id=ff.id WHERE ff.partner1_id=p.id OR ff.partner2_id=p.id))) AS has_media,
-        EXISTS(SELECT 1 FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=p.id) OR (sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=p.id UNION ALL SELECT fe.id FROM families ff JOIN events fe ON fe.family_id=ff.id WHERE ff.partner1_id=p.id OR ff.partner2_id=p.id))) AS has_source
+        EXISTS(SELECT 1 FROM media_links ml WHERE (ml.entity_type='person' AND ml.entity_id=p.id) OR (ml.entity_type='event' AND ml.entity_id IN (" . evp_person_events_sql($pdo, 'p.id') . "))) AS has_media,
+        EXISTS(SELECT 1 FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=p.id) OR (sl.entity_type='event' AND sl.entity_id IN (" . evp_person_events_sql($pdo, 'p.id') . "))) AS has_source
         FROM persons p
         WHERE NOT EXISTS(SELECT 1 FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag='BIRT')
            OR NOT EXISTS(SELECT 1 FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag='DEAT')
            OR NOT EXISTS(SELECT 1 FROM family_children fc WHERE fc.child_id=p.id)
-           OR NOT EXISTS(SELECT 1 FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=p.id) OR (sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=p.id UNION ALL SELECT fe.id FROM families ff JOIN events fe ON fe.family_id=ff.id WHERE ff.partner1_id=p.id OR ff.partner2_id=p.id)))
+           OR NOT EXISTS(SELECT 1 FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=p.id) OR (sl.entity_type='event' AND sl.entity_id IN (" . evp_person_events_sql($pdo, 'p.id') . ")))
         ORDER BY p.updated_at DESC,p.id DESC
         LIMIT 60";
     $rows = $pdo->query($sql)->fetchAll();
@@ -1455,7 +1458,8 @@ function dashboard_media_unlinked(PDO $pdo): array
 function dashboard_persons_without_sources(PDO $pdo): array
 {
     return $pdo->query(person_select() . " WHERE NOT EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='person' AND sl.entity_id=p.id)
-        AND NOT EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=p.id UNION ALL SELECT fe.id FROM families ff JOIN events fe ON fe.family_id=ff.id WHERE ff.partner1_id=p.id OR ff.partner2_id=p.id))
+        AND NOT EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='event' AND sl.entity_id IN (" . evp_person_events_sql($pdo, 'p.id') . "))
+        AND NOT EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='census' AND sl.entity_id IN (SELECT census_id FROM census_members WHERE person_id=p.id)) -- 🏠 la source du foyer recensé compte aussi
         ORDER BY p.updated_at DESC,p.id DESC LIMIT 80")->fetchAll();
 }
 
@@ -2140,8 +2144,8 @@ function dashboard_data(PDO $pdo): never
     $coverage = calc_cached($pdo, 'dash_coverage', ['persons', 'events', 'event_types', 'families', 'media_links', 'source_links'], [], static fn() => array_map($coverageCount, [
         "SELECT count(DISTINCT p.id) FROM persons p JOIN events e ON e.person_id=p.id JOIN event_types t ON t.id=e.event_type_id WHERE t.gedcom_tag='BIRT'",
         "SELECT count(DISTINCT p.id) FROM persons p JOIN events e ON e.person_id=p.id JOIN event_types t ON t.id=e.event_type_id WHERE t.gedcom_tag='DEAT'",
-        "SELECT count(DISTINCT p.id) FROM persons p WHERE EXISTS(SELECT 1 FROM media_links ml WHERE ml.entity_type='person' AND ml.entity_id=p.id) OR EXISTS(SELECT 1 FROM media_links ml WHERE ml.entity_type='event' AND ml.entity_id IN (SELECT id FROM events WHERE person_id=p.id UNION ALL SELECT fe.id FROM families ff JOIN events fe ON fe.family_id=ff.id WHERE ff.partner1_id=p.id OR ff.partner2_id=p.id))",
-        "SELECT count(DISTINCT p.id) FROM persons p WHERE EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='person' AND sl.entity_id=p.id) OR EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=p.id UNION ALL SELECT fe.id FROM families ff JOIN events fe ON fe.family_id=ff.id WHERE ff.partner1_id=p.id OR ff.partner2_id=p.id))",
+        "SELECT count(DISTINCT p.id) FROM persons p WHERE EXISTS(SELECT 1 FROM media_links ml WHERE ml.entity_type='person' AND ml.entity_id=p.id) OR EXISTS(SELECT 1 FROM media_links ml WHERE ml.entity_type='event' AND ml.entity_id IN (" . evp_person_events_sql($pdo, 'p.id') . "))",
+        "SELECT count(DISTINCT p.id) FROM persons p WHERE EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='person' AND sl.entity_id=p.id) OR EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='event' AND sl.entity_id IN (" . evp_person_events_sql($pdo, 'p.id') . "))",
     ]));
     $workReminders = (int)$pdo->query("SELECT count(*) FROM investigation_items WHERE reminder_mode<>'none' AND reminder_due_at<>'' AND reminder_done=0 AND reminder_due_at<=date('now','+30 days')")->fetchColumn()
         + (int)$pdo->query("SELECT count(*) FROM standalone_reminders WHERE reminder_due_at<>'' AND reminder_done=0 AND reminder_due_at<=date('now','+30 days')")->fetchColumn();
@@ -2604,7 +2608,7 @@ function person_detail(PDO $pdo, int $id): never
         CASE WHEN e.scope='family' THEN f.partner2_id ELSE NULL END AS partner2_id
         FROM events e JOIN event_types t ON t.id=e.event_type_id
         LEFT JOIN places pl ON pl.id=e.place_id LEFT JOIN families f ON f.id=e.family_id
-        WHERE e.person_id=? OR e.family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?)
+        WHERE e.person_id=? OR e.family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?)" . evp_or_participant($pdo, $id) . " -- 👥 aussi les événements partagés où elle participe
         ORDER BY COALESCE(e.year,9999),e.id");
     $events->execute([$id, $id, $id]);
 
@@ -2660,7 +2664,7 @@ function person_detail(PDO $pdo, int $id): never
         LEFT JOIN event_types et ON et.id=ev.event_type_id
         LEFT JOIN census_records cr ON ml.entity_type='census' AND cr.id=ml.entity_id
         WHERE (ml.entity_type='person' AND ml.entity_id=?)
-            OR (ml.entity_type='event' AND ml.entity_id IN (SELECT id FROM events WHERE person_id=? OR family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?)))
+            OR (ml.entity_type='event' AND ml.entity_id IN (SELECT id FROM events WHERE person_id=? OR family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?)" . evp_or_participant($pdo, $id, 'events') . "))
             OR (ml.entity_type='census' AND ml.entity_id IN (SELECT census_id FROM census_members WHERE person_id=?))
             OR (ml.entity_type='military' AND ml.entity_id=?)
             OR (ml.entity_type='grave' AND ml.entity_id IN (SELECT grave_id FROM grave_persons WHERE person_id=?))
@@ -2668,7 +2672,7 @@ function person_detail(PDO $pdo, int $id): never
     $media->execute([$id, $id, $id, $id, $id, $id, $id, $id, $id, $id, $id]);
 
     $sources = $pdo->prepare("SELECT DISTINCT s.*,sl.id AS link_id,sl.page,sl.note,sl.entity_type,sl.entity_id,sl.citation_json FROM sources s JOIN source_links sl ON sl.source_record_id=s.id
-        WHERE (sl.entity_type='person' AND sl.entity_id=?) OR (sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=? OR family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?))) ORDER BY s.id DESC");
+        WHERE (sl.entity_type='person' AND sl.entity_id=?) OR (sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=? OR family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?)" . evp_or_participant($pdo, $id, 'events') . ")) ORDER BY s.id DESC");
     $sources->execute([$id,$id,$id,$id]);
 
     $groups = $pdo->query('SELECT id,name FROM surname_groups ORDER BY name COLLATE NOCASE')->fetchAll();
@@ -2724,7 +2728,7 @@ function person_detail(PDO $pdo, int $id): never
         $invRow['person_name']=$main['person_name']??'';
     }unset($invRow);
     $investigationRows=attach_labels_to_rows($pdo,'investigation',$rawInvestigationRows);
-    $eventRows=attach_labels_to_rows($pdo,'event',$eventRows);
+    $eventRows=evp_decorate_events($pdo,$id,attach_labels_to_rows($pdo,'event',$eventRows)); // 👥 participants d'un événement partagé (lib/evenements_partages.php)
     // Attach witnesses to each event
     $eventIds = array_column($eventRows, 'id');
     if ($eventIds) {
@@ -2747,14 +2751,19 @@ function person_detail(PDO $pdo, int $id): never
     // Events where this person appears as witness
     $witnessEvents = $pdo->prepare("SELECT e.*,t.label AS type_label,t.gedcom_tag,t.icon,t.color,
         pl.name AS place_name,pl.subdivision,pl.county,pl.state,pl.country AS country,pl.latitude,pl.longitude,
-        trim(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,'')) AS owner_name,
+        CASE WHEN p.id IS NOT NULL THEN trim(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,''))
+            ELSE trim(trim(COALESCE(p1.first_name,'')||' '||COALESCE(p1.last_name,''))||CASE WHEN p1.id IS NOT NULL AND p2.id IS NOT NULL THEN ' et ' ELSE '' END||trim(COALESCE(p2.first_name,'')||' '||COALESCE(p2.last_name,''))) END AS owner_name,
+        COALESCE(e.person_id,p1.id,p2.id) AS person_id,
         ew.note AS witness_note
         FROM event_witnesses ew
         JOIN events e ON e.id=ew.event_id
         JOIN event_types t ON t.id=e.event_type_id
-        JOIN persons p ON p.id=e.person_id
+        LEFT JOIN persons p ON p.id=e.person_id
+        LEFT JOIN families f ON f.id=e.family_id
+        LEFT JOIN persons p1 ON p1.id=f.partner1_id
+        LEFT JOIN persons p2 ON p2.id=f.partner2_id
         LEFT JOIN places pl ON pl.id=e.place_id
-        WHERE ew.person_id=?
+        WHERE ew.person_id=? AND (p.id IS NOT NULL OR p1.id IS NOT NULL OR p2.id IS NOT NULL)
         ORDER BY COALESCE(e.year,9999),e.id");
     $witnessEvents->execute([$id]);
     $witnessEventRows = $witnessEvents->fetchAll();
@@ -2915,6 +2924,9 @@ function census_for_person(PDO $pdo, int $personId): array
         $mediaByCensus=[];
         foreach($media->fetchAll() as $item)$mediaByCensus[(int)$item['census_id']][]=$item;
         foreach($rows as &$row)$row['media']=$mediaByCensus[(int)$row['id']]??[];
+        unset($row);
+        $sourcesByCensus=rcf_sources_for($pdo,$ids); // 📚 la source citée une fois pour tout le foyer (lib/recensements_foyer.php)
+        foreach($rows as &$row)$row['sources']=$sourcesByCensus[(int)$row['id']]??[];
         unset($row);
     }
     return ['official_years'=>census_years(),'records'=>$rows];
@@ -3170,6 +3182,7 @@ function tree_people_nosource(PDO $pdo, array &$people, array $crit): void
         $q = [];
         if ($hasSl && isset($c['fiche'])) { $q[] = "SELECT entity_id FROM source_links WHERE entity_type='person' AND entity_id IN ($in)"; }
         if ($hasSl && isset($c['event'])) { $q[] = "SELECT e.person_id FROM events e JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE e.person_id IN ($in)"; }
+        if ($hasSl && isset($c['event']) && evp_ready($pdo)) { $q[] = "SELECT ep.person_id FROM event_participants ep JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=ep.event_id WHERE ep.person_id IN ($in)"; } // 👥 événement partagé
         if ($hasSl && isset($c['marriage'])) {
             foreach (['partner1_id', 'partner2_id'] as $col) {
                 $q[] = "SELECT f.$col FROM families f JOIN events e ON e.family_id=f.id JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE f.$col IN ($in)";
@@ -6553,7 +6566,9 @@ function timeline_data(PDO $pdo, int $id): never
         FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN persons p ON p.id=e.person_id LEFT JOIN families f ON f.id=e.family_id LEFT JOIN persons p1 ON p1.id=f.partner1_id LEFT JOIN persons p2 ON p2.id=f.partner2_id LEFT JOIN places pl ON pl.id=e.place_id
         WHERE (e.person_id IN ($marks) OR f.partner1_id IN ($marks) OR f.partner2_id IN ($marks)) AND e.year IS NOT NULL ORDER BY e.year,e.id";
     $stmt=$pdo->prepare($sql);$stmt->execute([...$ids,...$ids,...$ids,...$ids]);
-    json_response(['events'=>$stmt->fetchAll(),'peopleCount'=>count($ids)]);
+    $rows=$stmt->fetchAll();$rows=array_merge($rows,evp_timeline_rows($pdo,$ids,array_column($rows,'id'))); // 👥 événements partagés et 🏠 recensements de chacun (lib/evenements_partages.php)
+    usort($rows,static fn($a,$b)=>((int)$a['year']<=>(int)$b['year'])?:((int)$a['id']<=>(int)$b['id']));
+    json_response(['events'=>$rows,'peopleCount'=>count($ids)]);
 }
 
 function timeline_people_data(PDO $pdo, int $id): never
@@ -7271,6 +7286,7 @@ function restore_deleted_event(PDO $pdo,array $change,array $before): array
     foreach(($snapshot['notes']??[]) as $row)insert_snapshot_row($pdo,'notes',$row);
     foreach(($snapshot['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
     foreach(($snapshot['witnesses']??[]) as $row){if(record_exists($pdo,'persons',(int)($row['person_id']??0)))insert_snapshot_row($pdo,'event_witnesses',$row,true);}
+    evp_restore_rows($pdo,is_array($snapshot['participants']??null)?$snapshot['participants']:[]); // 👥
     if(!empty($event['person_id']))rebuild_search($pdo,(int)$event['person_id']);
     log_change($pdo,'event',$eventId,'restore','Restauration de l’événement supprimé #'.$eventId,null,['restored_from_change_id'=>(int)$change['id'],'event_id'=>$eventId]);
     return ['entity_type'=>'event','entity_id'=>$eventId];
@@ -10566,6 +10582,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'add_web_source' => add_web_source($pdo,$data),
             'save_source' => save_source($pdo,$data),
             'delete_source' => delete_source($pdo,$data),
+            'citation_copy', 'citation_copy_undo' => (static function () use ($pdo,$data,$action) { require_once __DIR__ . '/lib/sources_partagees.php'; return $action === 'citation_copy' ? spart_citation_copy($pdo,$data) : spart_citation_copy_undo($pdo,$data); })(), // ↪ « Utiliser aussi pour… » + ↶ Annuler (lib/sources_partagees.php)
             'save_media' => save_media($pdo,$data),
             'save_media_transcription' => save_media_transcription($pdo,$data),
             'htr_recognize' => htr_recognize_media($pdo,$data),
@@ -10746,6 +10763,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'delete_history_event' => world_delete_event($pdo,$data),
             'movement_mark' => mouvements_mark($pdo,$data),
             'onglets_write' => (static function () use ($pdo,$data) { require_once __DIR__ . '/lib/onglets.php'; return onglets_api_post($pdo,$data); })(), // 📄 Documents : modifier sur place, relier, pièces manquantes
+            'evp_post' => evp_post($pdo,$data), // 👥 participants, 🏠 foyer et source d'un recensement, ↶ Annuler (lib/evenements_partages.php, lib/recensements_foyer.php)
             'listes_plus_write' => (static function () use ($pdo, $data) { require_once __DIR__ . '/lib/listes_plus.php'; return lp_post($pdo, $data); })(), // 📋 ☑ actions groupées, ✎ dans la cellule, 📚 sources (fusion, modèles), ↶ Annuler (lib/listes_plus.php)
             'set_death_cause' => set_death_cause($pdo,$data), // 🦠 lib/heritage_more.php
             'save_own_movement' => mouvements_save_own($pdo,$data),
@@ -11043,6 +11061,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             default => throw new RuntimeException('Action d’écriture inconnue'),
         };
         apply_pending_labels($pdo, $action, $data, $result);
+        rcf_after_write($pdo, $action, $data, $result); // 🏠 rôle dans le foyer recensé (lib/recensements_foyer.php)
         // les parents changés sur une fiche d'animal passent dans son pedigree (dans la même écriture, jamais à la lecture)
         if (in_array($action, ['add_relation', 'remove_relation', 'merge_people', 'delete_person', 'restore_person', 'restore_change', 'restore_last_delete', 'pet_trash'], true) && function_exists('pets_sync_parents')) { pets_sync_parents($pdo); }
         $pdo->commit();
@@ -11964,6 +11983,7 @@ function delete_census_record(PDO $pdo,array $data): array
     census_assert_unlocked($pdo,$id);
     $pdo->prepare("DELETE FROM media_links WHERE entity_type='census' AND entity_id=?")->execute([$id]);
     $pdo->prepare("DELETE FROM label_links WHERE entity_type='census' AND entity_id=?")->execute([$id]);
+    $pdo->prepare("DELETE FROM source_links WHERE entity_type='census' AND entity_id=?")->execute([$id]); // 📚 citations du foyer (la source reste)
     $pdo->prepare('DELETE FROM census_members WHERE census_id=?')->execute([$id]);
     $pdo->prepare('DELETE FROM census_records WHERE id=?')->execute([$id]);
     log_change($pdo,'census',$id,'delete','Suppression du recensement '.$before['year'],$before,null);
@@ -12178,6 +12198,7 @@ function merge_people(PDO $pdo,array $data): array
     $flags=array_values(array_filter(array_column($pdo->query('PRAGMA table_info(persons)')->fetchAll(),'name'),static fn($c)=>preg_match('/^show_[a-z_]+_block$/',(string)$c)));
     foreach($flags as $flag)$pdo->prepare("UPDATE persons SET {$flag}=1 WHERE id=? AND (SELECT {$flag} FROM persons WHERE id=?)=1")->execute([$target,$source]);
     merge_duplicate_couples($pdo,$target);
+    evp_after_merge($pdo,$target); // 👥 participations reprises par la fiche gardée (pas participante de ses propres événements)
     $pdo->prepare('DELETE FROM persons WHERE id=?')->execute([$source]);
     $pdo->prepare('DELETE FROM person_search WHERE person_id=CAST(? AS INTEGER)')->execute([$source]);
     rebuild_search($pdo,$target);
@@ -13447,6 +13468,7 @@ function delete_person(PDO $pdo,array $data): array
     $person=$stmt->fetch();
     if(!$person)throw new RuntimeException('Personne introuvable');
     assert_person_unlocked($pdo,$id);
+    evp_before_person_delete($pdo,$id); // 👥 un événement partagé dont elle est la personne principale reste aux autres participants
     $snapshot=person_delete_snapshot($pdo,$id); // pour pouvoir restaurer la fiche avec tout ce qui en dépend
 
     $eventIds=$pdo->prepare('SELECT id FROM events WHERE person_id=?');
@@ -13821,6 +13843,7 @@ function delete_event(PDO $pdo,array $data): array
         'notes'=>$notes->fetchAll(),
         'label_links'=>$labelLinks->fetchAll(),
         'witnesses'=>$witnesses->fetchAll(), // témoins, parrains : remis à la restauration
+        'participants'=>evp_rows_for_event($pdo,$id), // 👥 participants d'un événement partagé : remis aussi
     ];
     $pdo->prepare('DELETE FROM event_witnesses WHERE event_id=?')->execute([$id]);
     $pdo->prepare("DELETE FROM media_links WHERE entity_type='event' AND entity_id=?")->execute([$id]);
@@ -13935,33 +13958,58 @@ function add_web_source(PDO $pdo,array $data): array
 {
     $personId=safe_int($data['person_id']??0);$title=safe_text($data['title']??'');$url=safe_text($data['url']??'');$type=source_type($data['source_type']??'internet');
     [$entityType,$entityId]=source_target($data,$personId);
-    if(!$personId||$title==='')throw new RuntimeException('Personne et titre obligatoires');
+    $reuseId=safe_int($data['source_id']??0); // 📎 « Réutiliser une source existante » : seule la citation est ajoutée (lib/sources_partagees.php)
+    if(!$personId||($title===''&&!$reuseId))throw new RuntimeException('Personne et titre obligatoires');
     if(!person_exists($pdo,$personId))throw new RuntimeException('Personne introuvable : la fiche a peut-être été supprimée.');
     assert_person_unlocked($pdo,$personId);
     if($entityType==='event'){if(!record_exists($pdo,'events',$entityId))throw new RuntimeException('Événement introuvable');assert_event_unlocked($pdo,$entityId);}
+    if($reuseId){
+        $s=$pdo->prepare('SELECT title FROM sources WHERE id=?');$s->execute([$reuseId]);$reTitle=$s->fetchColumn();
+        if($reTitle===false)throw new RuntimeException('Source introuvable : elle a peut-être été supprimée ou fusionnée.');
+        $pdo->prepare('INSERT INTO source_links(entity_type,entity_id,source_record_id,page,quality,note) VALUES(?,?,?,?,?,?)')->execute([$entityType,$entityId,$reuseId,safe_text($data['page']??''),source_quality($data),safe_text($data['note']??'')]);
+        $linkId=(int)$pdo->lastInsertId();store_citation($pdo,$linkId,$data);
+        log_change($pdo,'source',$reuseId,'update','Source « '.$reTitle.' » citée aussi pour '.($entityType==='event'?'l’événement #'.$entityId:'la fiche #'.$personId));
+        return ['id'=>$reuseId,'link_id'=>$linkId,'reused'=>true];
+    }
     if($url!==''&&(!filter_var($url,FILTER_VALIDATE_URL)||!in_array(parse_url($url,PHP_URL_SCHEME),['http','https'],true)))throw new RuntimeException('Adresse Internet invalide');
     $stmt=$pdo->prepare('INSERT INTO sources(source_type,title,author,agency,publication,url,text) VALUES(?,?,?,?,?,?,?)');
     $stmt->execute([$type,$title,safe_text($data['author']??''),safe_text($data['website']??''),safe_text($data['accessed_at']??''),$url,safe_text($data['text']??'')]);
     $sourceId=(int)$pdo->lastInsertId();
-    $pdo->prepare('INSERT INTO source_links(entity_type,entity_id,source_record_id,page,note) VALUES(?,?,?,?,?)')->execute([$entityType,$entityId,$sourceId,safe_text($data['page']??''),safe_text($data['note']??'')]);
-    store_citation($pdo,(int)$pdo->lastInsertId(),$data); // référence détaillée (service d'archives, cote, vue, acte…)
+    $pdo->prepare('INSERT INTO source_links(entity_type,entity_id,source_record_id,page,quality,note) VALUES(?,?,?,?,?,?)')->execute([$entityType,$entityId,$sourceId,safe_text($data['page']??''),source_quality($data),safe_text($data['note']??'')]);
+    $linkId=(int)$pdo->lastInsertId();
+    store_citation($pdo,$linkId,$data); // référence détaillée (service d'archives, cote, vue, acte…)
     archive_service_store_source($pdo,$sourceId,$data); // 🏛 service d'archives, série et cote (lib/archive_services.php)
     log_change($pdo,'source',$sourceId,'create','Ajout de la source « '.$title.' » à '.($entityType==='event'?'l’événement #'.$entityId:'la fiche #'.$personId));
-    return ['id'=>$sourceId];
+    return ['id'=>$sourceId,'link_id'=>$linkId];
+}
+
+/** Qualité de la citation (GEDCOM QUAY) : 3 directe, 2 indirecte, 1 douteuse, 0 peu fiable ; vide = non précisée. */
+function source_quality(array $data): string
+{
+    $q=trim((string)(is_scalar($data['quality']??'')?($data['quality']??''):''));
+    return in_array($q,['0','1','2','3'],true)?$q:'';
 }
 
 function save_source(PDO $pdo,array $data): array
 {
     $sourceId=safe_int($data['id']??0);$linkId=safe_int($data['link_id']??0);$title=safe_text($data['title']??'');$url=safe_text($data['url']??'');$type=source_type($data['source_type']??'internet');$personId=safe_int($data['person_id']??0);
-    if(!$sourceId||$title==='')throw new RuntimeException('Source et titre obligatoires');
-    if($url!==''&&(!filter_var($url,FILTER_VALIDATE_URL)||!in_array(parse_url($url,PHP_URL_SCHEME),['http','https'],true)))throw new RuntimeException('Adresse Internet invalide');
+    $citationOnly=!empty($data['citation_only'])&&$linkId; // ✎ « Cette citation seulement » : la source (citée ailleurs) ne change pas
+    if(!$sourceId||($title===''&&!$citationOnly))throw new RuntimeException('Source et titre obligatoires');
+    if(!$citationOnly&&$url!==''&&(!filter_var($url,FILTER_VALIDATE_URL)||!in_array(parse_url($url,PHP_URL_SCHEME),['http','https'],true)))throw new RuntimeException('Adresse Internet invalide');
     $stmt=$pdo->prepare('SELECT * FROM sources WHERE id=?');$stmt->execute([$sourceId]);$sourceBefore=$stmt->fetch();
     if(!$sourceBefore)throw new RuntimeException('Source introuvable');
     $linkBefore=null;
     if($linkId){$link=$pdo->prepare('SELECT * FROM source_links WHERE id=? AND source_record_id=?');$link->execute([$linkId,$sourceId]);$linkBefore=$link->fetch();if(!$linkBefore)throw new RuntimeException('Citation introuvable');}
+    if($citationOnly){
+        [$entityType,$entityId]=source_target($data,$personId);
+        $pdo->prepare('UPDATE source_links SET entity_type=?,entity_id=?,page=?,note=?'.(array_key_exists('quality',$data)?',quality=?':'').' WHERE id=?')->execute(array_merge([$entityType,$entityId,safe_text($data['page']??''),safe_text($data['note']??'')],array_key_exists('quality',$data)?[source_quality($data)]:[],[$linkId]));
+        store_citation($pdo,$linkId,$data);
+        log_change($pdo,'source',$sourceId,'update','Modification d’une citation de la source « '.$sourceBefore['title'].' »',['source'=>$sourceBefore,'link'=>$linkBefore],$sourceBefore);
+        return $sourceBefore;
+    }
     $pdo->prepare('UPDATE sources SET source_type=?,title=?,author=?,agency=?,publication=?,url=?,text=? WHERE id=?')
         ->execute([$type,$title,safe_text($data['author']??''),safe_text($data['website']??''),safe_text($data['accessed_at']??''),$url,safe_text($data['text']??''),$sourceId]);
-    if($linkId){[$entityType,$entityId]=source_target($data,$personId);$pdo->prepare('UPDATE source_links SET entity_type=?,entity_id=?,page=?,note=? WHERE id=?')->execute([$entityType,$entityId,safe_text($data['page']??''),safe_text($data['note']??''),$linkId]);}
+    if($linkId){[$entityType,$entityId]=source_target($data,$personId);$pdo->prepare('UPDATE source_links SET entity_type=?,entity_id=?,page=?,note=?'.(array_key_exists('quality',$data)?',quality=?':'').' WHERE id=?')->execute(array_merge([$entityType,$entityId,safe_text($data['page']??''),safe_text($data['note']??'')],array_key_exists('quality',$data)?[source_quality($data)]:[],[$linkId]));}
     if($linkId)store_citation($pdo,$linkId,$data);
     archive_service_store_source($pdo,$sourceId,$data); // 🏛 service d'archives, série et cote (lib/archive_services.php)
     $stmt->execute([$sourceId]);$sourceAfter=$stmt->fetch();

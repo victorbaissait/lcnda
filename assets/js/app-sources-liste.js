@@ -41,7 +41,7 @@
         if (view.source) return renderSource(view.source, token);
         const w = ws(); if (!w) return;
         w.innerHTML = `<section class="page collection-page lp-page" data-lp="sources">${UI().pageHeader({title: T('📚 Sources'), help: esc(T('Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ».')),
-            primary: kiosk() ? '' : `<button type="button" class="button small" data-lp-src-new>${esc(T('＋ Nouvelle source'))}</button>`, actions: [printBtn]})}<div data-lp-bar></div><div data-lp-body>${wait()}</div></section>`;
+            primary: kiosk() ? '' : `<button type="button" class="button small" data-lp-src-new>${esc(T('＋ Nouvelle source'))}</button>`, actions: [printBtn]})}<div class="lp-sp-banner" data-lp-sp-banner><p>📚 ${esc(T('Une source = un document (un acte, un registre, un livre). Elle peut servir à autant d’événements que tu veux : chaque usage est une citation. Deux lignes pour le même document, c’est un doublon : ⇄ Fusionner les réunit, sans rien perdre.'))}</p></div><div data-lp-bar></div><div data-lp-body>${wait()}</div></section>`;
         try { srcData = await get('sources'); } catch (e) { if (live(token, 'sources_list')) w.querySelector('[data-lp-body]').innerHTML = A().emptyState({icon: '⛔', text: e.message}); return; }
         if (!live(token, 'sources_list')) return;
         const rows = srcData.rows, depots = [...new Set(rows.map(r => r.depot).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
@@ -62,14 +62,14 @@
             body.innerHTML = !rows.length ? A().emptyState({icon: '📚', text: T('Aucune source pour l’instant'), hint: T('Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ».')})
                 : !shown.length ? A().emptyState({icon: '🔍', text: T('Aucune source ne correspond'), hint: T('Change les mots cherchés ou retire un filtre.')})
                 : `<div class="data-table-wrap"><table class="data-table sortable-table lp-table"><thead><tr><th>${esc(T('Source'))}</th><th>${esc(T('Auteur'))}</th><th>${esc(T('Dépôt'))}</th><th>${esc(T('Citations'))}</th><th>${esc(T('Fiches'))}</th><th>${esc(T('Modèle'))}</th><th></th></tr></thead><tbody>${shown.map(r => `<tr data-sel-id="${r.id}" data-lp-src-row="${r.id}">
-                    <td data-sort-value="${esc(r.title)}"><button type="button" class="table-link" data-lp-src-open="${r.id}">${esc(r.title || T('Source sans titre'))}</button>${r.dupe ? ` <span class="badge is-yellow lp-dupe" title="${esc(T('Même titre ou même lien qu’une autre source'))}">${esc(T('doublon ?'))}</span>` : ''}</td>
-                    <td>${esc(r.author)}</td><td>${esc(r.depot)}${r.archive_cote ? ` <small class="muted">${esc(r.archive_cote)}</small>` : ''}</td><td data-sort-value="${r.citations}">${r.citations}</td><td data-sort-value="${r.people}">${r.people}</td><td>${esc(r.model_label)}</td><td>${more(`data-lp-src-more="${r.id}"`, r.title)}</td></tr>`).join('')}</tbody></table></div>`;
+                    <td data-sort-value="${esc(r.title)}"><button type="button" class="table-link" data-lp-src-open="${r.id}">${esc(r.title || T('Source sans titre'))}</button>${r.dupe ? (r.dupe_kind === 'act' ? ` <span class="badge is-yellow lp-dupe" data-dupe-kind="act" title="${esc(T('Même dépôt, même cote, même n° d’acte qu’une autre source'))}">${esc(T('même acte'))}</span>` : ` <span class="badge is-yellow lp-dupe" title="${esc(T('Même titre ou même lien qu’une autre source'))}">${esc(T('doublon ?'))}</span>`) : ''}${!r.dupe && r.title_twins ? ` <span class="lp-sp-twin" data-dupe-kind="twin" title="${esc(T('Une autre source porte le même titre, mais sa cote ou son n° d’acte diffère : ce n’est pas un doublon'))}">${esc(T('même titre, autre acte'))}</span>` : ''}</td>
+                    <td>${esc(r.author)}</td><td>${esc(r.depot)}${r.archive_cote ? ` <small class="muted">${esc(r.archive_cote)}</small>` : ''}${r.act_no ? ` <small class="muted">· ${esc(T('acte {n}', {n: r.act_no}))}</small>` : ''}</td><td data-sort-value="${r.citations}">${r.citations}</td><td data-sort-value="${r.people}">${r.people}</td><td>${esc(r.model_label)}</td><td>${more(`data-lp-src-more="${r.id}"`, r.title)}</td></tr>`).join('')}</tbody></table></div>`;
             if (sel) sel.refresh(); else if (rows.length) sel = ext.selectionBar?.({host: body, key: 'listes:sources', what: [T('source cochée'), T('sources cochées')], actions: sourceActions()});
             if (sel && !sel.el.isConnected) body.before(sel.el);
         }
         function sourceActions() {
             const SB = ext.selectionBar;
-            return [{id: 'merge', icon: '⇄', label: T('Fusionner'), help: T('Garder une seule des sources cochées : les citations des autres passent dans celle-là'), edit: true, min: 2, run: ids => mergeDialog(ids.map(Number))},
+            return [{id: 'merge', icon: '⇄', label: T('Fusionner'), help: T('Garder une seule des sources cochées : les citations des autres passent dans celle-là'), edit: true, min: 2, run: (ids, s) => mergeDialog(ids.map(Number), 0, () => s?.clear?.())},
                 SB.labelAction('source', {after: reload}), SB.exportAction({name: T('sources')}),
                 {id: 'delete', icon: '🗑', label: T('Supprimer'), help: T('Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet'), edit: true, danger: true, run: async (ids, s) => { await deleteSources(ids.map(Number)); s.clear(); }}];
         }
@@ -83,19 +83,27 @@
         if (!done.length) return;
         A().undoToast?.(T('{n} supprimées', {n: plural(done.length, T('source'))}), {undo: async () => { for (const id of done.reverse()) await A().api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'source', entity_id: id}}); await reload(); }});
     }
-    async function mergeDialog(ids, keep = 0) {
+    async function mergeDialog(ids, keep = 0, done = null) {
         const rows = (srcData?.rows || []).filter(r => ids.includes(r.id));
         if (rows.length < 2) return;
-        keep = keep || [...rows].sort((a, b) => b.citations - a.citations)[0].id;
-        ext.openDialog?.({eyebrow: T('FUSIONNER DES SOURCES'), title: T('Garder une seule source'), submitLabel: T('⇄ Fusionner'),
-            body: `<p class="form-help">${esc(T('Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant.'))}</p>
-                <div class="lp-merge-pick">${rows.map(r => `<label class="radio-line"><input type="radio" name="keep" value="${r.id}"${r.id === keep ? ' checked' : ''}> <span><b>${esc(r.title)}</b> <small class="muted">${esc([r.author, r.depot, plural(r.citations, T('citation'))].filter(Boolean).join(' · '))}</small></span></label>`).join('')}</div>`,
-            onSubmit: async f => { const k = Number(new FormData(f).get('keep')); await doMerge(k, ids.filter(x => x !== k)); }});
+        // la plus complète : modèle de citation, dépôt, cote, n° d'acte, lien, auteur, puis le nombre de citations
+        const full = r => (r.model ? 3 : 0) + ['author', 'depot', 'archive_cote', 'act_no', 'url', 'publication'].filter(k => String(r[k] || '').trim()).length;
+        const best = [...rows].sort((a, b) => full(b) - full(a) || b.citations - a.citations || a.id - b.id)[0].id;
+        keep = keep || best;
+        let usage = {};
+        try { (await Promise.all(rows.map(r => A().api('source_usage', {id: r.id})))).forEach((u, i) => { usage[rows[i].id] = u.rows || []; }); } catch (_) { usage = {}; }
+        const total = rows.reduce((n, r) => n + r.citations, 0);
+        const facts = [...new Set(Object.values(usage).flat().map(u => String(u.label || '').split(' — ')[0].replace(/\s*\(.*\)$/, '')).filter(Boolean))].slice(0, 6);
+        const why = r => [r.model ? T('modèle de citation') : '', r.archive_cote ? T('cote') : '', r.act_no ? T('n° d’acte') : ''].filter(Boolean).join(', ');
+        ext.openDialog?.({eyebrow: T('FUSIONNER DES SOURCES'), title: T('⇄ Fusionner : garder une seule source'), submitLabel: T('⇄ Fusionner'),
+            body: `<div class="lp-merge-pick lp-sp-merge">${rows.map(r => `<label class="radio-line"><input type="radio" name="keep" value="${r.id}"${r.id === keep ? ' checked' : ''}> <span>${esc(T('Garder « {t} »', {t: r.title}))}${r.id === best ? ` <b>${esc(why(r) ? T('(la plus complète : {why})', {why: why(r)}) : T('(la plus complète)'))}</b>` : ''}<br><small class="muted">${esc([r.author, r.depot, r.archive_cote, r.act_no ? T('acte {n}', {n: r.act_no}) : '', plural(r.citations, T('citation'))].filter(Boolean).join(' · '))}</small></span></label>`).join('')}</div>
+                <p class="lp-sp-after" data-lp-sp-after>${esc(T('Après la fusion : 1 source, {n}.', {n: plural(total, T('citation'))}))}${facts.length ? ` <span class="muted">(${esc(facts.join(', '))})</span>` : ''} ${esc(T('Les étiquettes, médias et notes suivent ; « ↶ Annuler » remet tout comme avant.'))}</p>`,
+            onSubmit: async f => { const k = Number(new FormData(f).get('keep')); await doMerge(k, ids.filter(x => x !== k)); done?.(); }});
     }
     async function doMerge(target, others) {
         const r = await post({op: 'source_merge', target, others});
         await reload();
-        A().undoToast?.(T('{n} fusionnées dans une seule', {n: plural(r.merged + 1, T('source'))}), {undo: async () => { await post({op: 'source_unmerge', change_id: r.change_id}); await reload(); },
+        A().undoToast?.(T('{n} fusionnées en une', {n: plural(r.merged + 1, T('source'))}), {undo: async () => { await post({op: 'source_unmerge', change_id: r.change_id}); await reload(); },
             redo: async () => { const again = await post({op: 'source_merge', target, others}); r.change_id = again.change_id; await reload(); }});
     }
     function srcMenu(anchor, id) {

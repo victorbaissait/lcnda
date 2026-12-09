@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/evenements_partages.php'; // 👥 evp_person_events_sql() : les événements d'une personne, partagés compris
+
 /**
  * 📋 Mes listes (Réglages → Mes listes, structure n°15) : des listes faites sur mesure.
  *  - ce qu'on liste : des événements (ex. les divorces) ou des personnes ;
@@ -318,7 +320,7 @@ function my_list_rows_for(PDO $pdo, array $list, bool $countOnly = false): array
                 break;
             case 'has_source': // a au moins une source (fiche ou événement)
                 $c = $isEvents ? "(EXISTS (SELECT 1 FROM source_links sl WHERE sl.entity_type='event' AND sl.entity_id=e.id))"
-                    : "(EXISTS (SELECT 1 FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=p.id) OR (sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=p.id UNION ALL SELECT fe.id FROM families ff JOIN events fe ON fe.family_id=ff.id WHERE ff.partner1_id=p.id OR ff.partner2_id=p.id))))";
+                    : "(EXISTS (SELECT 1 FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=p.id) OR (sl.entity_type='event' AND sl.entity_id IN (" . evp_person_events_sql($pdo, 'p.id') . "))))";
                 break;
             case 'lineage': // lignée paternelle ou maternelle de la personne de départ (ses ancêtres côté père, côté mère)
                 if (!in_array($r['value'], ['pat', 'mat'], true)) { break; }
@@ -451,7 +453,7 @@ function my_list_rows_for(PDO $pdo, array $list, bool $countOnly = false): array
             case 'source_count':
                 if ($r['from'] === null && $r['to'] === null) { break; }
                 $n = $isEvents ? "(SELECT count(*) FROM source_links sl WHERE sl.entity_type='event' AND sl.entity_id=e.id)"
-                    : "(SELECT count(*) FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=p.id) OR (sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=p.id UNION ALL SELECT fe.id FROM families ff JOIN events fe ON fe.family_id=ff.id WHERE ff.partner1_id=p.id OR ff.partner2_id=p.id)))";
+                    : "(SELECT count(*) FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=p.id) OR (sl.entity_type='event' AND sl.entity_id IN (" . evp_person_events_sql($pdo, 'p.id') . ")))";
                 $c = '(' . my_list_count_range($n, $r) . ')';
                 break;
             case 'note': // une note (de la fiche ou de l'événement) contient…
@@ -514,7 +516,7 @@ function my_list_rows_for(PDO $pdo, array $list, bool $countOnly = false): array
                 break;
             case 'no_source':
                 $c = $isEvents ? "(NOT EXISTS (SELECT 1 FROM source_links sl WHERE sl.entity_type='event' AND sl.entity_id=e.id))"
-                    : "(NOT EXISTS (SELECT 1 FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=p.id) OR (sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=p.id UNION ALL SELECT fe.id FROM families ff JOIN events fe ON fe.family_id=ff.id WHERE ff.partner1_id=p.id OR ff.partner2_id=p.id))))";
+                    : "(NOT EXISTS (SELECT 1 FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=p.id) OR (sl.entity_type='event' AND sl.entity_id IN (" . evp_person_events_sql($pdo, 'p.id') . "))))";
                 break;
             case 'text':
                 if ($r['value'] === '') { break; }
