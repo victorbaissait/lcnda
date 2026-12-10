@@ -2590,9 +2590,38 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     // app.js (defer) s'exécute avant les autres fichiers ; DOMContentLoaded arrive quand ils sont tous passés
     var pageScriptsReady=new Promise(ok=>{const end=()=>{pageScriptsReady.done=true;ok();};if(document.readyState==='complete')setTimeout(end);else{document.addEventListener('DOMContentLoaded',end,{once:true});window.addEventListener('load',end,{once:true});}});
     function setModule(module,pushHash=true){return setModuleImpl?setModuleImpl(module,pushHash):setModuleReal(module,pushHash);}
+    /* ⏱ Revenir sur le tableau de bord ou une fiche déjà vue (aucune donnée modifiée depuis, moins de 2 min) : l'écran de la dernière fois
+     * est remis tout de suite, à sa place de défilement, inerte (ni clic ni focus : aria-busy), le temps que le vrai dessin arrive et le
+     * remplace (il refait tout, comme avant : rien de vieux ne reste). Au lieu de « Préparation de la vue… » pendant 1 à 2 s. */
+    const VIEW_SNAP=new Map(),VIEW_SNAP_TTL=120000;
+    const viewSnapKey=(m,what)=>JSON.stringify([m,what,state.peopleScope||'',document.documentElement.lang||'']);
+    function viewSnapKeep(){
+        const ws=$('#workspace'),m=state.module;if(!ws||!state.hasRendered)return;
+        // ce qui est vraiment à l'écran (l'appelant a souvent déjà changé state.currentPersonId ou l'onglet du tableau de bord)
+        const key=m==='personnes'&&ws.querySelector(':scope > .person-page')&&state.currentPerson?.person?.id?viewSnapKey(m,Number(state.currentPerson.person.id))
+            :m==='dashboard'&&viewSnapKeep.board!==undefined?viewSnapKey(m,viewSnapKeep.board):'';
+        if(!key)return;
+        const live=[...ws.children].filter(x=>!x.matches('.loading-screen,[data-ws-snap]')),old=ws.querySelector(':scope > [data-ws-snap]');
+        if(ws.querySelector('dialog[open]'))return;
+        if(!live.length){if(old)VIEW_SNAP.set(key,{box:old,t:Date.now(),top:ws.scrollTop});return;} // parti avant le vrai dessin : la même image resservira
+        const box=document.createElement('div');box.dataset.wsSnap='';box.inert=true;box.setAttribute('aria-busy','true');
+        box.append(...ws.childNodes); // déplacés, pas copiés : images déjà chargées, rien à redessiner
+        VIEW_SNAP.delete(key);VIEW_SNAP.set(key,{box,t:Date.now(),top:ws.scrollTop});
+        while(VIEW_SNAP.size>4)VIEW_SNAP.delete(VIEW_SNAP.keys().next().value);
+    }
+    function viewSnapTake(){
+        if(!state.hasRendered)return null;
+        const m=state.module,key=m==='personnes'&&!(state.scopeSwitch&&animalsTabOn())?viewSnapKey(m,Number(state.currentPersonId)||0):m==='dashboard'?viewSnapKey(m,state.dashboardBoard||''):'',e=key&&VIEW_SNAP.get(key);if(!e)return null;
+        VIEW_SNAP.delete(key);
+        return Date.now()-e.t>VIEW_SNAP_TTL?null:e; // remis juste après l'image de l'onglet bleu (setModuleReal) : le remettre coûte une mise en page
+    }
+    window.addEventListener('lcnda:data-changed',()=>VIEW_SNAP.clear()); // une modification (pas un simple réglage enregistré) : plus d'écran de la dernière fois
+    /** ⏱ laisse le navigateur peindre ce qui vient de changer (une image), puis reprend : jamais plus de 60 ms (fenêtre cachée : pas d'image) */
+    function paintNow(){return new Promise(ok=>{let done=false;const go=()=>{if(!done){done=true;ok();}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,60);});}
     async function setModuleReal(module, pushHash = true) {
         if(state.module==='carte'&&module!=='carte'){hideMapTooltip();const surnameBox=document.getElementById('map-surname-suggestions');if(surnameBox)surnameBox.hidden=true;}
         if(state.hasRendered)saveScrollPosition();
+        viewSnapKeep();
         if (!Object.prototype.hasOwnProperty.call(modules, module)) module = 'personnes'; // jamais « constructor », « __proto__ »… (raccourci ou adresse forgés)
         if (module === 'animaux') { state.peopleScope = 'animals'; module = 'personnes'; } else if (module === 'personnes' && !setModuleReal.keepScope) state.peopleScope = '';
         setModuleReal.keepScope = false;
@@ -2611,9 +2640,12 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const ownTab = module === 'dashboard' ? currentCustomTab() : null;
         $('#sidebar-index').textContent = ownTab ? 'MON ONGLET' : moduleIndexLabel(module);
         $('#sidebar-title').textContent = ownTab ? menuLabel(ownTab.id, `${ownTab.icon ? ownTab.icon + ' ' : ''}${ownTab.name || 'Mon onglet'}`) : module === 'personnes' && state.peopleScope === 'animals' ? menuLabel('animaux', 'Animaux') : menuLabel(module, modules[module][1]);
+        const snap=viewSnapTake();viewSnapKeep.board=module==='dashboard'?(state.dashboardBoard||''):undefined; // (le tableau de bord en train de se dessiner : quelle page)
         $('#workspace').innerHTML = '<section class="loading-screen">'+waitHtml('Préparation de la vue…')+'</section>';
         // au démarrage, app.js passe avant les autres fichiers (heritage-*.js, defer) : on les attend, sinon un écran qui vient d'eux (Outils de modification, Tableaux, Audios, 📒 Fiches…) s'ouvre vide ou en « ERREUR … reading 'map' »
         if(pageScriptsReady&&!pageScriptsReady.done){await pageScriptsReady;if(renderToken!==state.workspaceToken)return;}
+        // ⏱ l'onglet bleu et « Préparation de la vue… » sont peints AVANT le dessin de la colonne et de l'écran (sinon l'onglet change après tout le travail)
+        else if(state.hasRendered){await paintNow();if(renderToken!==state.workspaceToken)return;if(snap){const ws=$('#workspace');ws.replaceChildren(snap.box);ws.scrollTop=snap.top;}}
         renderSidebar();
         try {
         if (module === 'dashboard') await renderDashboard(renderToken);
@@ -2637,6 +2669,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             if (module === 'comparaison') await renderComparison(renderToken);
             if (module === 'maintenance') await renderMaintenance(renderToken);
             if(renderToken!==state.workspaceToken)return;
+            $('#workspace > [data-ws-snap]')?.remove(); // (un écran qui n'a rien redessiné ne garde pas l'image de la dernière fois)
             state.hasRendered=true;
             restoreScrollPosition();
         } catch (error) {

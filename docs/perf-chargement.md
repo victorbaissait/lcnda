@@ -243,3 +243,29 @@ versions GitHub `telech-k/l/v-donnees`) sont **un seul fichier** `t[klv]-….jso
    à 100 Mo, ≈ 1 million de personnes : bien plus de questions au service de Wikidata (le pack de base prend déjà 2 à 4 h) → un workflow
    en plusieurs passes avec cache (comme `telech-k.yml`), au-delà des 6 h d'une tâche GitHub.
 Rien n'a donc été préparé ; c'est un petit chantier (installeur + routeur + fabricant + workflow), pas une entrée de plus.
+
+## 4ᵉ passe (2026-12-10) : défiler dans une fiche, changer d'onglet
+
+Mesures : base `tests/prendre-depuis-seed.js` (`big`, 320 fiches, 87 blocs sur la fiche n° 1), ordinateur partagé (charge 13 à 17) :
+les durées varient du simple au triple d'un essai à l'autre. Essais : `tests/test-fiche-defilement.js`, `tests/test-onglets-reactivite.js`.
+
+**Fiche, « en remontant, le haut reste vide »** : aucun `content-visibility` sur la fiche ; c'est `app-fiche-lazy.js` (blocs mis en attente,
+rendus quand ils arrivent). Un bloc rendu n'était jamais retiré, mais : (1) la place gardée d'un bloc en attente était plafonnée à 640 px
+(la page grandissait de 12 000 à 17 400 px en descendant, et la correction de défilement sautait) ; (2) un bloc revenait à 300 px de
+l'écran, avec ses décorations (≈ 100 `afterPerson` + la centaine d'observateurs de page) dans la même tâche, **pendant** le défilement :
+des tâches de 200 à 450 ms où le navigateur défile sans pouvoir peindre — le fond quadrillé à la place des blocs déjà là.
+
+| Changement | Fichier |
+|---|---|
+| Un bloc en attente garde sa vraie hauteur (plus de plafond de 640 px) et montre son titre + un squelette gris. | `app-fiche-lazy.js`, `app.css` |
+| Les blocs reviennent par une file : un à la fois, le plus proche d'abord, une image chacun, avec ses décorations ; pendant qu'on défile, rien (sauf un bloc à l'écran depuis 400 ms) ; une fois qu'on a défilé, une hauteur d'écran d'avance. À l'ouverture, toujours 300 px (autant de demandes qu'avant). | `app-fiche-lazy.js` |
+
+**Onglets, « le bleu passe en retard »** : `.nav-item { transition: .18s ease }` faisait glisser fond, couleur, bord et ombre (l'ancien
+onglet à moitié bleu, le nouveau pâle) ; et la classe `is-active`, posée tout de suite, n'était peinte qu'après le dessin de la colonne et
+de l'écran (même tâche).
+
+| Changement | Fichier |
+|---|---|
+| Seul le soulèvement au survol (`transform`) reste animé. | `app.css` |
+| `setModuleReal` laisse peindre une image (`paintNow`, ≤ 60 ms) après l'onglet bleu et « Préparation de la vue… », avant la colonne et l'écran. | `app.js` |
+| Tableau de bord et fiche déjà vus (< 2 min, aucune donnée modifiée : `lcnda:data-changed`) : l'écran de la dernière fois est remis, inerte, le temps du vrai dessin qui le remplace. Les observateurs de page l'ignorent ; ses widgets / blocs hors écran ne sont pas mis en page (`content-visibility`). | `app.js`, `app-observateurs.js`, `app.css` |

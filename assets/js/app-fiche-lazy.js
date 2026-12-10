@@ -18,6 +18,43 @@
 (function () {
     'use strict';
     const MARGIN = 300;
+    /* ⏱ défilement (2026-12-10) : un bloc qui arrive revient AVANT d'être à l'écran (une hauteur d'écran d'avance, au-dessus comme
+     * au-dessous), et les blocs reviennent l'un après l'autre, une image chacun (file « queue ») : jamais toute une rangée de blocs et leurs
+     * décorations dans une seule longue tâche pendant qu'on défile — c'est ce qui laissait le haut de la fiche vide (le fond quadrillé) en
+     * remontant : le navigateur défile sans pouvoir peindre tant que la page travaille. En attendant, le bloc garde son titre, sa hauteur
+     * (mesurée, pas de saut) et un squelette gris (.is-lazy, app.css) : jamais une zone vide. Un bloc rendu reste rendu. */
+    const AHEAD = () => Math.max(600, Math.round(innerHeight || 800));
+    const queue = new Map(); // bloc → quand il a été demandé
+    let pumping = false, lastScroll = 0, scrolled = false;
+    // pendant qu'on défile, on laisse le navigateur défiler (et peindre) : les blocs reviennent dès qu'on s'arrête (120 ms), ou, si l'on
+    // défile sans arrêt, ceux qui sont vraiment à l'écran depuis 400 ms. L'avance d'un écran ne compte qu'une fois qu'on a défilé : à
+    // l'ouverture, seulement ce qui est à 300 px (autant de demandes au serveur qu'avant).
+    document.addEventListener('scroll', () => { lastScroll = performance.now(); scrolled = true; if (queue.size) pump(); }, {capture: true, passive: true});
+    const inView = sec => { const r = sec.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+    const within = (sec, m) => { const r = sec.getBoundingClientRect(); return r.bottom > -m && r.top < innerHeight + m && (r.width > 0 || r.height > 0); };
+    function pump() {
+        if (pumping) return; pumping = true;
+        const step = () => {
+            const t0 = performance.now();
+            const moving = t0 - lastScroll < 120, m = scrolled ? AHEAD() : MARGIN;
+            const ready = x => within(x, m) && (!moving || (t0 - queue.get(x) > 400 && inView(x)));
+            while (queue.size && performance.now() - t0 < 10) {
+                const list = [...queue.keys()].filter(x => {
+                    if (!x.isConnected || !held.has(x) || x.closest('[data-ws-snap]') || !within(x, AHEAD())) { queue.delete(x); return false; } // (dépassé : l'observateur le redonnera s'il revient)
+                    return ready(x); });
+                if (!list.length) break;
+                // le plus proche de ce qu'on regarde d'abord
+                const mid = innerHeight / 2, dist = x => { const r = x.getBoundingClientRect(); return r.bottom < 0 ? -r.bottom : r.top > innerHeight ? r.top - innerHeight : Math.abs((r.top + r.bottom) / 2 - mid) - innerHeight; };
+                list.sort((a, b) => dist(a) - dist(b));
+                queue.delete(list[0]); restore(list[0]); if (batch?.size) after(); // ses décorations tout de suite, dans la même image que lui
+            }
+            // encore des blocs : à l'image suivante ; ceux qui attendent la fin du défilement : dans 120 ms ; les autres attendent un défilement
+            if ([...queue.keys()].some(x => x.isConnected && held.has(x) && ready(x))) requestAnimationFrame(() => setTimeout(step, 0));
+            else if (queue.size && moving) setTimeout(step, 120);
+            else pumping = false;
+        };
+        requestAnimationFrame(() => setTimeout(step, 0));
+    }
     // jamais en attente : l'identité et les événements (le cœur de la fiche, que d'autres outils décorent tout de suite : 🌦 météo des événements…)
     const EAGER = new Set(['identity', 'events']);
     const held = new Map(); // section → fragment
@@ -40,7 +77,7 @@
 
     function restore(sec) {
         const frag = held.get(sec); if (!frag) return;
-        held.delete(sec); io?.unobserve(sec);
+        held.delete(sec); queue.delete(sec); io?.unobserve(sec);
         sec.appendChild(frag); sec.classList.remove('is-lazy'); sec.style.removeProperty('min-height'); sec.removeAttribute('aria-busy');
         (batch ||= new Set()).add(sec);
         const r = rides.get(sec); if (r) { rides.delete(sec); r.forEach(restore); }
@@ -85,9 +122,9 @@
     function veil(page, det = null) {
         held.forEach((_, sec) => { if (!sec.isConnected) { held.delete(sec); io?.unobserve(sec); } });
         rides.forEach((_, sec) => { if (!sec.isConnected) rides.delete(sec); });
-        detail = det;
+        detail = det; scrolled = false;
         if (!page || typeof IntersectionObserver !== 'function' || page.closest('.lcd-frame-doc, [data-fsec-live]') || window.LCNDA_SHEET_LAZY_OFF) return;
-        if (!io) io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) restore(e.target); }), {rootMargin: `${MARGIN}px 0px`});
+        if (!io) io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { if (!queue.has(e.target)) queue.set(e.target, performance.now()); } else queue.delete(e.target); }); if (queue.size) pump(); }, {rootMargin: `${AHEAD()}px 0px`});
         page.querySelectorAll('[data-pblock]').forEach(sec => {
             const key = sec.dataset.pblock;
             if (held.has(sec) || EAGER.has(key) || near(sec)) return;
@@ -96,7 +133,7 @@
             const h = sec.getBoundingClientRect().height;
             const frag = document.createDocumentFragment(); kids.forEach(n => frag.appendChild(n));
             held.set(sec, frag); sec.classList.add('is-lazy'); sec.setAttribute('aria-busy', 'true');
-            sec.style.minHeight = `${Math.max(96, Math.min(h || 0, 640))}px`;
+            sec.style.minHeight = `${Math.max(96, Math.min(h || 0, 8000))}px`; // sa vraie hauteur : rien ne saute quand il revient
             io.observe(sec); // (un bloc caché ne croise jamais l'écran : il arrive avec son voisin, plus bas, ou dès qu'on le montre)
             watch(sec);
         });

@@ -19,6 +19,9 @@
     var isPage = function (target, opts) {
         return !!(opts && opts.subtree) && !opts.lcndaImmediate && (target === document || target === document.documentElement || target === document.body);
     };
+    /* l'écran de la dernière fois remis en attendant le vrai dessin (app.js : viewSnapShow, [data-ws-snap], inerte) : déjà décoré, il ne
+     * réveille pas la centaine d'observateurs de page (≈ 0,4 s avant la première image sinon) ; le vrai dessin, lui, passe comme avant */
+    var notSnap = function (r) { if (r.type !== 'childList' || !r.addedNodes.length) return true; for (var i = 0; i < r.addedNodes.length; i++) { var n = r.addedNodes[i]; if (!(n.nodeType === 1 && n.hasAttribute('data-ws-snap'))) return true; } return false; };
     function ParImage(callback) {
         var pending = [], hot = false, page = false, timer = 0, frame = 0;
         var end = function () {
@@ -32,6 +35,7 @@
         var soon = function () { if (raf) frame = raf(end); timer = setTimeout(end, 100); };
         var obs = Reflect.construct(Native, [function (recs) {
             if (!page) return callback.call(obs, recs, obs);
+            recs = recs.filter(notSnap); if (!recs.length) return;
             if (!hot) { hot = true; soon(); return callback.call(obs, recs, obs); }
             for (var i = 0; i < recs.length; i++) pending.push(recs[i]);
         }], new.target || ParImage);
