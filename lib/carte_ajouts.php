@@ -9,7 +9,10 @@ declare(strict_types=1);
  *  map_dna     : 🧬 Origines des correspondances ADN — leurs lieux (notés dans la correspondance, ou la naissance de la fiche
  *                reliée), placés d'après les lieux de la base ; jamais en consultation (des personnes vivantes) ;
  *  map_meteo   : ☁️ calque « Météo » — les stations des fichiers météo installés (lib/meteo.php) dans un cadre, une année ;
- *  map_ad      : 🚗 Voyage généalogique — les Archives départementales (nom, site) pour les liens ↗ des étapes.
+ *  map_ad      : 🚗 Voyage généalogique — les Archives départementales (nom, site) pour les liens ↗ des étapes ;
+ *  map_people  : les affichages par personne de la colonne « Affichage » (heritage-carte-affichages.js) — par fiche : sexe,
+ *                Sosa, génération, côté et quartier (les 4 grands-parents), naissance / mariage / décès (année, position) ;
+ *                les événements sourcés et ceux en hypothèse ; le lieu d'origine proposé (anneaux de distance).
  * Rien n'est écrit dans la base ; rien n'est demandé à Internet. */
 
 function carte_ajouts_op(PDO $pdo, string $op): array
@@ -20,6 +23,7 @@ function carte_ajouts_op(PDO $pdo, string $op): array
         'map_dna' => carte_ajouts_dna($pdo),
         'map_meteo' => carte_ajouts_meteo((string) ($_GET['bbox'] ?? ''), safe_int($_GET['y0'] ?? 0), safe_int($_GET['y1'] ?? 0)),
         'map_ad' => carte_ajouts_ad(),
+        'map_people' => carte_ajouts_people($pdo, (string) ($_GET['loc'] ?? 'city')),
         default => throw new RuntimeException('Demande de carte inconnue.'),
     };
 }
@@ -141,4 +145,113 @@ function carte_ajouts_ad(): array
         }
     }
     return ['archives' => $out];
+}
+
+/** 🗺 « Affichage » : ce qu'il faut savoir de chaque fiche pour les affichages par personne (lecture seule).
+ *  people : {id: [sexe (1 homme, 2 femme, 0), Sosa (0 = pas un ancêtre direct), génération (1 = la personne de départ,
+ *            2 = ses parents, 0 ses enfants… ; null = sans lien), côté (1 père, 2 mère, 3 les deux, 0 sans lien), quartier (1 à 4 : les
+ *            4 grands-parents ; 0), nom, naissance [année, lat, lon, id de l'événement] | null, mariage […] | null, décès […] | null]}
+ *  src / hyp : les événements sourcés, ceux en hypothèse (« doute », « estimé », ou une hypothèse ouverte) ;
+ *  origin : le lieu de naissance le plus fréquent des ancêtres (sinon de tous) — le centre proposé des anneaux. */
+function carte_ajouts_people(PDO $pdo, string $loc): array
+{
+    if (!function_exists('mcp_sosa')) { require_once __DIR__ . '/cartes_perso.php'; }
+    $kiosk = carte_ajouts_kiosk();
+    $priv = $kiosk && mcp_has_col($pdo, 'events', 'is_private') ? ' AND COALESCE(e.is_private,0)=0' : '';
+    $prec = $loc === 'precise' && mcp_has_col($pdo, 'events', 'precise_lat');
+    $lat = $prec ? 'COALESCE(e.precise_lat, pl.latitude)' : 'pl.latitude';
+    $lon = $prec ? 'COALESCE(e.precise_lon, pl.longitude)' : 'pl.longitude';
+    $root = (int) $pdo->query('SELECT id FROM persons WHERE is_start=1 LIMIT 1')->fetchColumn();
+    $sosa = $root ? mcp_sosa($pdo, 40) : [];
+    $people = [];
+    foreach ($pdo->query("SELECT id, gender, last_name FROM persons") as $r) {
+        $g = (string) $r['gender'];
+        $people[(int) $r['id']] = [$g === 'male' ? 1 : ($g === 'female' ? 2 : 0), 0, 0, 0, 0, trim((string) ($r['last_name'] ?? '')), null, null, null];
+    }
+    // ° naissance (ou baptême), † décès (ou inhumation) : le premier qui a une position, dans cet ordre
+    $pick = static function (array $tags) use ($pdo, $lat, $lon, $priv): array {
+        $in = implode(',', array_map(static fn($t) => $pdo->quote($t), $tags));
+        $order = 'CASE t.gedcom_tag ' . implode(' ', array_map(static fn($i, $t) => 'WHEN ' . $pdo->quote($t) . " THEN $i", array_keys($tags), $tags)) . ' END';
+        $out = [];
+        foreach ($pdo->query("SELECT e.id AS eid, e.person_id AS pid, e.year, $lat AS lat, $lon AS lon FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id
+            WHERE e.person_id IS NOT NULL AND t.gedcom_tag IN ($in)$priv ORDER BY e.person_id, $order, e.id") as $r) {
+            $pid = (int) $r['pid'];
+            $ok = mcp_ok_coord($r['lat'], $r['lon']);
+            if (isset($out[$pid]) && ($out[$pid][1] !== null || !$ok)) { continue; }
+            $out[$pid] = [$r['year'] !== null ? (int) $r['year'] : null, $ok ? round((float) $r['lat'], 5) : null, $ok ? round((float) $r['lon'], 5) : null, (int) $r['eid']];
+        }
+        return $out;
+    };
+    foreach ($pick(['BIRT', 'CHR', 'BAPM']) as $pid => $v) { if (isset($people[$pid])) { $people[$pid][6] = $v; } }
+    foreach ($pick(['DEAT', 'BURI', 'CREM']) as $pid => $v) { if (isset($people[$pid])) { $people[$pid][8] = $v; } }
+    // ⚭ le premier mariage placé (événement du couple)
+    foreach ($pdo->query("SELECT e.id AS eid, e.person_id AS p, f.partner1_id AS a, f.partner2_id AS b, e.year, $lat AS lat, $lon AS lon FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN families f ON f.id=e.family_id LEFT JOIN places pl ON pl.id=e.place_id
+        WHERE t.gedcom_tag='MARR'$priv ORDER BY COALESCE(e.year, 99999), e.id") as $r) {
+        if (!mcp_ok_coord($r['lat'], $r['lon'])) { continue; }
+        foreach ([(int) $r['p'], (int) $r['a'], (int) $r['b']] as $pid) {
+            if ($pid && isset($people[$pid]) && $people[$pid][7] === null) { $people[$pid][7] = [$r['year'] !== null ? (int) $r['year'] : null, round((float) $r['lat'], 5), round((float) $r['lon'], 5), (int) $r['eid']]; }
+        }
+    }
+    // 🪜 génération et côté : Sosa pour les ancêtres ; les autres, par les liens (parents +1, enfants −1, conjoints =)
+    $parents = []; $children = []; $spouses = [];
+    foreach ($pdo->query('SELECT fc.child_id AS c, f.partner1_id AS a, f.partner2_id AS b FROM family_children fc JOIN families f ON f.id=fc.family_id') as $r) {
+        $c = (int) $r['c'];
+        foreach ([(int) $r['a'], (int) $r['b']] as $p) { if ($p && $c) { $parents[$c][] = $p; $children[$p][] = $c; } }
+    }
+    foreach ($pdo->query('SELECT partner1_id AS a, partner2_id AS b FROM families WHERE partner1_id IS NOT NULL AND partner2_id IS NOT NULL') as $r) {
+        $a = (int) $r['a']; $b = (int) $r['b']; $spouses[$a][] = $b; $spouses[$b][] = $a;
+    }
+    $gen = []; $side = []; $quarter = [];
+    if ($root && isset($people[$root])) {
+        $gen[$root] = 1; $queue = [$root];
+        for ($i = 0; $i < count($queue); $i++) {
+            $p = $queue[$i]; $g = $gen[$p];
+            foreach ([[$parents[$p] ?? [], 1], [$children[$p] ?? [], -1], [$spouses[$p] ?? [], 0]] as [$list, $d]) {
+                foreach ($list as $q) { if (!isset($gen[$q])) { $gen[$q] = $g + $d; $queue[] = $q; } }
+            }
+        }
+        foreach ($sosa as $pid => $n) {
+            $g = (int) floor(log((float) $n, 2)) + 1;
+            $gen[$pid] = $g;
+            if ($n >= 2) { $side[$pid] = ($n >> ($g - 2)) === 2 ? 1 : 2; }
+            if ($n >= 4) { $quarter[$pid] = ($n >> ($g - 3)) - 3; }
+        }
+        // toi, tes descendants, tes frères et sœurs : les deux côtés
+        $both = [$root]; $seen = [$root => true];
+        foreach ([2, 3] as $n) { $par = array_search($n, $sosa, true); if ($par !== false) { foreach ($children[$par] ?? [] as $c) { if (!isset($seen[$c])) { $seen[$c] = true; $both[] = $c; } } } }
+        for ($i = 0; $i < count($both); $i++) { $side[$both[$i]] = 3; foreach ($children[$both[$i]] ?? [] as $c) { if (!isset($seen[$c])) { $seen[$c] = true; $both[] = $c; } } }
+        // les collatéraux et leurs conjoints : le côté (et le quartier) de l'ancêtre le plus proche dont ils descendent
+        $anc = $sosa; unset($anc[$root]); asort($anc);
+        foreach ($anc as $a => $n) {
+            if (!isset($side[$a])) { continue; }
+            $queue = $children[$a] ?? [];
+            for ($i = 0; $i < count($queue); $i++) {
+                $c = $queue[$i];
+                if (isset($sosa[$c]) || isset($side[$c])) { continue; }
+                $side[$c] = $side[$a]; if (isset($quarter[$a])) { $quarter[$c] = $quarter[$a]; }
+                foreach ($spouses[$c] ?? [] as $s) { if (!isset($sosa[$s]) && !isset($side[$s])) { $side[$s] = $side[$a]; if (isset($quarter[$a])) { $quarter[$s] = $quarter[$a]; } } }
+                foreach ($children[$c] ?? [] as $cc) { $queue[] = $cc; }
+            }
+        }
+    }
+    foreach ($people as $pid => &$row) {
+        $row[1] = (int) ($sosa[$pid] ?? 0); $row[2] = isset($gen[$pid]) ? (int) $gen[$pid] : null; $row[3] = (int) ($side[$pid] ?? 0); $row[4] = (int) ($quarter[$pid] ?? 0);
+    }
+    unset($row);
+    // ✓ sourcé, ? hypothèse
+    $src = mcp_has_table($pdo, 'source_links') ? array_map('intval', $pdo->query("SELECT DISTINCT entity_id FROM source_links WHERE entity_type='event'")->fetchAll(PDO::FETCH_COLUMN)) : [];
+    $hypSql = mcp_has_col($pdo, 'events', 'fact_confidence') ? "SELECT id FROM events WHERE fact_confidence IN ('doubt','estimated')" : '';
+    if (mcp_has_table($pdo, 'hypotheses') && mcp_has_col($pdo, 'hypotheses', 'event_id')) { $hypSql .= ($hypSql ? ' UNION ' : '') . "SELECT event_id FROM hypotheses WHERE event_id IS NOT NULL AND status='open'"; }
+    $hyp = $hypSql ? array_map('intval', $pdo->query($hypSql)->fetchAll(PDO::FETCH_COLUMN)) : [];
+    // 🎯 le lieu d'origine proposé : la naissance la plus fréquente des ancêtres (sinon de tout le monde)
+    $origin = null;
+    foreach ([$sosa ? array_keys($sosa) : [], []] as $ids) {
+        $where = $ids ? ' AND e.person_id IN (' . implode(',', array_map('intval', array_slice($ids, 0, 5000))) . ')' : '';
+        $r = $pdo->query("SELECT pl.id, pl.name, pl.latitude AS lat, pl.longitude AS lon, count(*) AS n FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN places pl ON pl.id=e.place_id
+            WHERE t.gedcom_tag IN ('BIRT','CHR','BAPM') AND pl.latitude IS NOT NULL AND pl.longitude IS NOT NULL AND NOT (pl.latitude=0 AND pl.longitude=0)$priv$where
+            GROUP BY pl.id ORDER BY n DESC, pl.id LIMIT 1")->fetch();
+        if ($r) { $origin = ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'lat' => (float) $r['lat'], 'lon' => (float) $r['lon']]; break; }
+        if (!$sosa) { break; }
+    }
+    return ['people' => (object) $people, 'root' => $root, 'src' => $src, 'hyp' => $hyp, 'origin' => $origin];
 }

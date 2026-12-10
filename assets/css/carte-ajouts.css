@@ -90,3 +90,43 @@ dialog.cpl-dlg form > p, dialog.cpl-dlg form > .cpl-list, dialog.cpl-dlg form > 
 }
 :root[data-theme="dark"] .cpl-mini-p svg { background: #22262b; }
 :root[data-theme="dark"] .cpl-dna { background: #4a4220; color: #f0f0f0; border-color: #f0f0f0; }
+
+/* ═════ « Affichage » O–X et « Options » (heritage-carte-affichages.js) ═════ */
+.cav-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.cav-under { z-index: 1; }
+.cav-top { z-index: 3; }
+.cav-canvas { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+.map-stage.cav-on { cursor: grab; }
+/* les réglages sous le bouton allumé */
+.cav-sub { display: grid; gap: 6px; margin: -2px 0 6px 12px; padding: 7px 8px; border: 2px solid var(--ink, #111); border-left-width: 4px; border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #111); box-shadow: 3px 3px 0 var(--blue-bright, #2b59c3); font-size: 12px; min-width: 0; }
+.cav-sub .ui-seg, .cav-sub [role="group"] { max-width: 100%; flex-wrap: wrap; }
+.cav-sub-l { font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+.cav-sub small { overflow-wrap: anywhere; }
+.cav-sub .pk-host { min-width: 0; }
+.cav-rings-in { display: flex; gap: 4px; flex-wrap: wrap; }
+.cav-rings-in input { width: 64px; min-width: 0; border: 2px solid var(--ink, #111); border-radius: 0; padding: 3px 4px; background: var(--card-bg, #fff); color: var(--ink, #111); }
+.side-menu-item.map-opt.is-soon { opacity: .55; cursor: not-allowed; }
+.map-opt-soon { margin-left: auto; padding: 0 4px; border: 1.5px solid currentColor; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+/* ✅ fiabilité, ⏳ âge au décès (sur les marqueurs) */
+.map-marker.cav-aged { background: color-mix(in srgb, var(--kind-color, var(--blue)) var(--cav-shade, 60%), #fff) !important; }
+.map-marker.cav-rel-none, .map-marker.cav-rel-hyp { background: var(--card-bg, #fff) !important; border: 3px solid var(--kind-color, var(--blue)); box-shadow: 0 0 0 1px var(--ink, #111); }
+.map-marker.cav-rel-hyp { border-style: dashed; }
+.map-marker.cav-rel-none span, .map-marker.cav-rel-hyp span { color: var(--ink, #111) !important; }
+/* 🔭 la petite carte d'ensemble */
+.cav-mini { position: absolute; right: 10px; bottom: 10px; z-index: 7; padding: 0; line-height: 0; background: var(--card-bg, #fff); border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 4px 4px 0 var(--blue-bright, #2b59c3); cursor: pointer; }
+.cav-mini:focus-visible { outline: 3px solid var(--blue-bright, #2b59c3); outline-offset: 2px; }
+.cav-mini canvas { display: block; }
+/* 🖨 mode impression : fond clair, grands textes, légende complète */
+.map-stage.cav-print { background: #fff; }
+.map-stage.cav-print .map-tiles { filter: grayscale(1) brightness(1.18) contrast(.82); opacity: .75; }
+.map-stage.cav-print .map-legend { font-size: 15px; max-width: min(420px, calc(100% - 20px)); background: #fff !important; color: #111 !important; border-color: #111 !important; }
+.map-stage.cav-print .map-legend .map-legend-head b { font-size: 17px; }
+.map-stage.cav-print .map-legend .map-legend-body[hidden] { display: flex !important; flex-direction: column; gap: 3px; }
+.map-stage.cav-print .map-legend i { width: 15px; height: 15px; }
+.map-stage.cav-print .map-marker.has-count span, .map-stage.cav-print .map-cluster span { font-size: 13px; }
+.map-stage.cav-print .map-caption { background: #fff; color: #111; }
+@media (max-width: 560px) {
+    .cav-sub { margin-left: 4px; }
+}
+:root[data-theme="dark"] .map-stage.cav-print .map-caption { background: #fff; color: #111; border-color: #111; }
+:root[data-theme="dark"] .cav-mini { border-color: #f0f0f0; }

@@ -14,7 +14,7 @@ function carte_plus_op(PDO $pdo, string $op): array
         'map_gravity' => carte_plus_gravity($pdo),
         'map_unplaced' => carte_plus_unplaced($pdo),
         'map_place' => carte_plus_place($pdo, safe_int($_GET['id'] ?? 0)),
-        'map_quality', 'map_allowed', 'map_dna', 'map_meteo', 'map_ad' => (static function () use ($pdo, $op) { require_once __DIR__ . '/carte_ajouts.php'; return carte_ajouts_op($pdo, $op); })(), // 🗺 lib/carte_ajouts.php
+        'map_quality', 'map_allowed', 'map_dna', 'map_meteo', 'map_ad', 'map_people' => (static function () use ($pdo, $op) { require_once __DIR__ . '/carte_ajouts.php'; return carte_ajouts_op($pdo, $op); })(), // 🗺 lib/carte_ajouts.php
         default => throw new RuntimeException('Demande de carte inconnue.'),
     };
 }

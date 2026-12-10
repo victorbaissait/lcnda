@@ -226,8 +226,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/successions.css?v=3">
     <link rel="stylesheet" href="assets/css/plus-famille.css?v=2">
     <link rel="stylesheet" href="assets/css/cartes-outils.css?v=1">
-    <link rel="stylesheet" href="assets/css/carte-ajouts.css?v=3"><!-- 🗺 Carte : les ajouts (heritage-carte-ajouts.js) -->
-    <link rel="stylesheet" href="assets/css/tout-chercher.css?v=1"><!-- 🔎 Recherche › Tout chercher (app-tout-chercher.js) ; « Poser une question » sur toute la largeur -->
+    <link rel="stylesheet" href="assets/css/carte-ajouts.css?v=4"><!-- 🗺 Carte : les ajouts (heritage-carte-ajouts.js) -->
+    <link rel="stylesheet" href="assets/css/tout-chercher.css?v=2"><!-- 🔎 Recherche › Tout chercher (app-tout-chercher.js) ; « Poser une question » sur toute la largeur -->
     <link rel="stylesheet" href="assets/css/carte-libre.css?v=7">
     <link rel="stylesheet" href="assets/css/carte-libre-outils.css?v=3">
     <link rel="stylesheet" href="assets/css/carte-libre-export.css?v=2">
@@ -1292,7 +1292,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-chronologie.js?v=19" defer></script>
 <script src="assets/js/app-comparaison.js?v=13" defer></script>
 <script src="assets/js/app-carte-couleurs.js?v=7" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
-<script src="assets/js/app-carte.js?v=30" defer></script>
+<script src="assets/js/app-carte.js?v=31" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=34" defer></script>
 <script src="assets/js/app-enquetes.js?v=34" defer></script>
 <script src="assets/js/app-enquetes-six.js?v=3" defer></script><!-- 🕵️ Enquêtes : 📷 Enquête photo et 📌 Pistes (grille 3 × 2) -->
@@ -1788,6 +1788,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-carte-ajouts.js?v=2" defer></script><!-- 🗺 Carte : flux, zones, petites cartes, qualité des lieux, 🌐 calques, rayon, lasso, nom, ADN, voyage, GPX / KML -->
 <script src="assets/js/heritage-fonds-carte.js?v=1" defer></script>
 <script src="assets/js/heritage-fonds-libres.js?v=3" defer></script>
+<script src="assets/js/heritage-carte-affichages.js?v=1" defer></script><!-- 🗺 Carte → Affichage O–X (cercles, alvéoles, personnes, lignes de vie, couleurs par nom / branche / génération / siècle, contours, anneaux) et Options (Sosa, ancêtres, noms, âge, fiabilité, frontières, 1789, échelle, petite carte, impression) -->
 <script src="assets/js/heritage-house-dxf.js?v=2" defer></script>
 <script src="assets/js/heritage-house.js?v=49" defer></script>
 <script src="assets/js/heritage-house3d.js?v=19" defer></script>
