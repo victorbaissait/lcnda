@@ -226,6 +226,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/successions.css?v=3">
     <link rel="stylesheet" href="assets/css/plus-famille.css?v=2">
     <link rel="stylesheet" href="assets/css/cartes-outils.css?v=1">
+    <link rel="stylesheet" href="assets/css/carte-ajouts.css?v=1"><!-- 🗺 Carte : les ajouts (heritage-carte-ajouts.js) -->
     <link rel="stylesheet" href="assets/css/carte-libre.css?v=7">
     <link rel="stylesheet" href="assets/css/carte-libre-outils.css?v=2">
     <link rel="stylesheet" href="assets/css/carte-libre-export.css?v=1">
@@ -1268,7 +1269,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=160"></script>
+<script src="assets/js/app-i18n.js?v=161"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1276,7 +1277,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=685" defer></script>
+<script src="assets/js/app.js?v=686" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=13" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1290,7 +1291,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-chronologie.js?v=19" defer></script>
 <script src="assets/js/app-comparaison.js?v=13" defer></script>
 <script src="assets/js/app-carte-couleurs.js?v=7" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
-<script src="assets/js/app-carte.js?v=28" defer></script>
+<script src="assets/js/app-carte.js?v=29" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=34" defer></script>
 <script src="assets/js/app-enquetes.js?v=34" defer></script>
 <script src="assets/js/app-enquetes-six.js?v=3" defer></script><!-- 🕵️ Enquêtes : 📷 Enquête photo et 📌 Pistes (grille 3 × 2) -->
@@ -1774,7 +1775,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-cadastre.js?v=3" defer></script>
 <script src="assets/js/heritage-successions.js?v=2" defer></script>
 <script src="assets/js/app-cartes-outils-core.js?v=1" defer></script>
-<script src="assets/js/heritage-cartes-outils.js?v=5" defer></script>
+<script src="assets/js/heritage-cartes-outils.js?v=6" defer></script>
 <script src="assets/js/app-cartes-perso-core.js?v=2" defer></script><!-- 🗺 Mes cartes : calculs (aussi pour Node) -->
 <script src="assets/js/heritage-cartes-perso.js?v=4" defer></script><!-- 🗺 Mes cartes (Carte) -->
 <script src="assets/js/heritage-lieux-a-placer.js?v=3" defer></script><!-- 📍 Lieux à placer (Carte, tableau de bord, Listes → Lieux) -->
@@ -1782,6 +1783,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-metiers-arbre.js?v=2" defer></script><!-- 🧬 Arbre des métiers (Graphiques) -->
 <script src="assets/js/heritage-carte-vie.js?v=4" defer></script><!-- 🗺 Carte de la vie d’une personne -->
 <script src="assets/js/heritage-cartes-plus.js?v=7" defer></script>
+<script src="assets/js/heritage-carte-ajouts.js?v=1" defer></script><!-- 🗺 Carte : flux, zones, petites cartes, qualité des lieux, 🌐 calques, rayon, lasso, nom, ADN, voyage, GPX / KML -->
 <script src="assets/js/heritage-fonds-carte.js?v=1" defer></script>
 <script src="assets/js/heritage-fonds-libres.js?v=3" defer></script>
 <script src="assets/js/heritage-house-dxf.js?v=2" defer></script>

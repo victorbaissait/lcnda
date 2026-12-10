@@ -1,0 +1,90 @@
+/* LCNDA — 🗺 Carte : les ajouts (assets/js/heritage-carte-ajouts.js) — flux, zones colorées, petites cartes, qualité des lieux,
+ * calques, rayon / lasso, voyage généalogique, ADN ; 🥧 camembert et 🕸 écarter (app-carte.js).
+ * Traits noirs francs, coins carrés, ombre bleue décalée ; couleurs par les variables de l'app (thème sombre compris). */
+
+/* ── calques et dessins sur la carte ── */
+.cpl-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
+.cpl-svg path, .cpl-svg polyline { pointer-events: visiblePainted; }
+.cpl-html { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.cpl-ic { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; width: 24px; height: 24px; padding: 0; display: grid; place-items: center; font-size: 14px; line-height: 1;
+    background: var(--card-bg, #fff); border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 2px 2px 0 var(--blue-bright, #2b59c3); cursor: pointer; }
+.cpl-ic:hover, .cpl-ic:focus-visible { z-index: 2; transform: translate(-50%, -50%) scale(1.2); }
+.cpl-dna { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; min-width: var(--s, 26px); height: var(--s, 26px); padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+    background: #fdf2c4; color: #111; border: 2px solid #111; border-radius: 0; box-shadow: 3px 3px 0 var(--blue-bright, #2b59c3); font-size: 12px; cursor: pointer; }
+.cpl-dna b { font-size: 11px; }
+
+/* ── la bulle d'un calque, d'un lieu ADN ── */
+.cpl-tip { position: absolute; z-index: 9; background: var(--card-bg, #fff); color: var(--ink, #111); border: 2px solid var(--ink, #111); box-shadow: 4px 4px 0 var(--blue-bright, #2b59c3); padding: 8px 10px; font-size: 13px; max-height: 60%; overflow: auto; }
+.cpl-tip header { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.cpl-tip p { margin: 4px 0; overflow-wrap: anywhere; }
+.cpl-src { font-size: 12px; }
+
+/* ── 🌐 Calques : la fenêtre sous le bouton ── */
+.cpl-calq-pop { position: absolute; right: 10px; z-index: 40; width: min(340px, calc(100% - 20px)); background: var(--card-bg, #fff); color: var(--ink, #111); border: 2px solid var(--ink, #111); border-radius: 0;
+    box-shadow: 4px 4px 0 var(--blue-bright, #2b59c3); padding: 10px; font-size: 13px; }
+.cpl-calq-pop header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.cpl-calq-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--line-color, #ccc); padding: 4px 0; flex-wrap: wrap; }
+.cpl-calq-row .checkbox-line { margin: 0; min-width: 0; }
+.cpl-calq-row.is-off label { opacity: .5; }
+.cpl-note { font-size: 12px; margin: 6px 0 0; }
+
+/* ── le panneau à gauche (réglages de l'affichage, sélection, voyage, ADN) ── */
+.cpl-side { position: absolute; left: 10px; top: 10px; z-index: 6; display: grid; gap: 8px; width: min(310px, calc(100% - 20px)); max-height: calc(100% - 90px); overflow: auto; overscroll-behavior: contain; }
+.cpl-card { background: var(--card-bg, #fff); color: var(--ink, #111); border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 4px 4px 0 var(--blue-bright, #2b59c3); padding: 8px 10px; font-size: 13px; min-width: 0; }
+.cpl-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+.cpl-card p { margin: 4px 0; overflow-wrap: anywhere; }
+.cpl-card details summary { cursor: pointer; font-weight: 700; margin: 4px 0; }
+.cpl-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 2px; }
+.cpl-row select { max-width: 100%; min-width: 0; }
+.cpl-inline { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; }
+.cpl-inline input[type="number"] { width: 72px; }
+.cpl-inline input[type="range"] { width: 130px; max-width: 100%; }
+.cpl-kv { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line-color, #ccc); padding: 3px 0; }
+.cpl-list { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 3px; max-height: 50vh; overflow: auto; }
+.cpl-list li { display: grid; gap: 1px; border-bottom: 1px solid var(--line-color, #ccc); padding: 3px 0; overflow-wrap: anywhere; }
+.cpl-list small { color: var(--muted, #555); }
+.cpl-q-tally { display: flex; gap: 12px; font-weight: 800; }
+.cpl-q-tally i, .map-legend .cpl-sw { display: inline-block; width: 12px; height: 12px; border: 1.5px solid #111; margin-right: 4px; vertical-align: -1px; }
+.cpl-stops { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 2px; }
+.cpl-stops li { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 6px; align-items: start; border-bottom: 1px solid var(--line-color, #ccc); padding: 3px 0; }
+.cpl-stop-t { min-width: 0; overflow-wrap: anywhere; }
+.cpl-stop-l { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.cpl-stop-k { white-space: nowrap; color: var(--muted, #555); }
+.cpl-stops .icon-button { width: 24px; height: 24px; min-width: 24px; }
+.cpl-tot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+/* ── ⭕ ➰ : le calque qui reçoit le clic ou le tracé ── */
+.cpl-capture { position: absolute; inset: 0; z-index: 8; cursor: crosshair; touch-action: none; }
+.cpl-capture svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cpl-capture-hint { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); max-width: calc(100% - 20px); background: var(--card-bg, #fff); color: var(--ink, #111); border: 2px solid var(--ink, #111);
+    box-shadow: 3px 3px 0 var(--blue-bright, #2b59c3); padding: 5px 9px; font-weight: 700; font-size: 13px; pointer-events: none; }
+
+/* ── M 🧮 petites cartes par période ── */
+.cpl-mini { position: absolute; inset: 0; z-index: 5; background: var(--card-bg, #fff); color: var(--ink, #111); overflow: auto; padding: 10px; overscroll-behavior: contain; }
+.cpl-mini-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.cpl-mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 10px; }
+.cpl-mini-p { display: grid; gap: 4px; padding: 6px; background: var(--card-bg, #fff); color: var(--ink, #111); border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 3px 3px 0 var(--blue-bright, #2b59c3); cursor: pointer; text-align: left; min-width: 0; }
+.cpl-mini-p:hover, .cpl-mini-p:focus-visible { box-shadow: 5px 5px 0 var(--blue-bright, #2b59c3); }
+.cpl-mini-h { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.cpl-mini-p svg { width: 100%; height: auto; background: #eef0ec; border: 1px solid var(--line-color, #ccc); }
+.cpl-mini-src { display: block; margin-top: 8px; color: var(--muted, #555); }
+
+/* ── 🎯 qualité, 🥧 camembert, 🕸 écarter ── */
+.map-marker.cpl-q { background: var(--kind-color) !important; }
+.map-cluster.is-pie { color: #fff; text-shadow: 0 0 2px #000, 0 0 3px #000; }
+.map-cluster.is-pie span { background: rgba(0, 0, 0, .45); padding: 0 3px; }
+.map-marker.is-spread { z-index: 4; }
+
+/* ── 📋 🔤 les petites fenêtres ── */
+dialog.cpl-dlg { width: min(560px, calc(100vw - 24px)); }
+dialog.cpl-dlg .cpl-field { display: grid; gap: 4px; font-weight: 700; margin: 8px 0; }
+dialog.cpl-dlg .cpl-list { max-height: 55vh; }
+dialog.cpl-dlg form > p, dialog.cpl-dlg form > .cpl-list, dialog.cpl-dlg form > label { margin-left: 18px; margin-right: 18px; }
+
+@media (max-width: 560px) {
+    .cpl-side { width: calc(100% - 20px); max-height: 46%; }
+    .cpl-stops li { grid-template-columns: 20px 1fr auto; }
+    .cpl-stops li .cpl-stop-k { grid-column: 2; }
+}
+:root[data-theme="dark"] .cpl-mini-p svg { background: #22262b; }
+:root[data-theme="dark"] .cpl-dna { background: #4a4220; color: #f0f0f0; border-color: #f0f0f0; }

@@ -855,10 +855,14 @@
         const ctl = document.createElement('span'); ctl.className = 'cpo-ctl';
         ctl.innerHTML = `<button type="button" class="button small secondary" data-cpo-tools aria-haspopup="menu">🧭 Outils ▾</button><button type="button" class="button small secondary${L.open ? ' is-active' : ''}" data-cpo-layers aria-pressed="${L.open}">✏️ Mes couches</button>`;
         strip.insertBefore(ctl, strip.querySelector('.spacer'));
+        // ext.mapToolsMenu : d'autres outils, rangés par partie (« measure » : mesurer et choisir, « search » : chercher sur la carte, « out » : sortir) — heritage-carte-ajouts.js
+        const slot = k => (ext.mapToolsMenu || []).flatMap(fn => { try { return fn(k) || []; } catch (err) { console.error(err); return []; } });
         ctl.querySelector('[data-cpo-tools]').addEventListener('click', e => UI().menuAt(e.currentTarget, [
             {icon: '🧭', label: 'Distances et temps de trajet…', run: () => openTravel()},
+            ...slot('measure'), '-', ...slot('search'), '-', ...slot('out'),
             {icon: '🖼', label: 'Grande carte à imprimer…', run: () => openPoster()},
             {icon: '⛰', label: 'Relief 3D…', run: () => openRelief()},
+            '-',
             {icon: '✏️', label: L.open ? 'Cacher mes couches' : 'Mes couches (dessiner)', run: () => toggle()},
         ]));
         ctl.querySelector('[data-cpo-layers]').addEventListener('click', () => toggle());
