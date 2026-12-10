@@ -396,10 +396,13 @@
     const hasCadre = items => items.some(it => it && typeof it === 'object' && isCadreLabel(`${it.icon || ''} ${it.label || ''}`));
     const oldCard = from => { if (!(from instanceof Element)) return false; const pg = current(); if (!pg) return false; const sel = pg.kinds.map(x => x[2]).join(', '); const el = sel ? from.closest(sel) : null; return !!(el && itemKey(el)); }; // (comme avant : n'importe quel menu d'une carte connue)
     /** la cible d'un menu ouvert depuis `from` (ctx : un clic droit à cet endroit) ; null = pas de 🖼 */
+    // une ligne de liste (rangée d'un tableau, ligne d'une liste) : son ⋯ agit sur la ligne — ni « Cadre… » du panneau qui la contient, ni « Cadres de la page… »
+    const ROW = 'tbody > tr, [role="row"], .ui-row, [data-sel-id], li[class*="-row"]';
     function menuTarget(from, ctx) {
         if (ro() || !(from instanceof Element) || from.closest('.page-header')) return null;
         if (!ctx && !isMore(from) && !oldCard(from)) return null;
-        for (const el of framesOf(from, ctx)) { const t = targetOf(el); if (t) return t; } // le plus proche qui a une clé
+        const row = from.closest(ROW);
+        for (const el of framesOf(from, ctx)) { if (row && el !== row && el.contains(row)) break; const t = targetOf(el); if (t) return t; } // le plus proche qui a une clé (dans la ligne, ou la ligne elle-même)
         return null;
     }
     const cadreItems = (t, anchor) => [{icon: '🖼', label: isCardT(t) ? T('Cadre de cette carte…') : T('Cadre…'), help: isCardT(t) ? '' : T('Le trait, la couleur, les coins et l’ombre de ce cadre'), run: () => editT(t, anchor instanceof Element && anchor.isConnected ? anchor : t.el)},
@@ -407,7 +410,7 @@
     /** un ⋯ de la page qui n'est dans aucun cadre (l'en-tête de la page, d'un dossier, d'un recueil…) : « 🖼 Cadres de la page… » */
     // (une barre à la carte qui a déjà sa place « 🖼 Cadres de la page… » — dans la barre, dans ⋯ ou masquée — n'en reçoit pas une 2ᵉ : une place est à un seul endroit, app-barres.js)
     const barHas = from => !!window.LCNDA_UI?.bars?.holds?.(from, '[data-cadres-page], [data-cadres-tb]');
-    const pageMenuOk = from => !ro() && from instanceof Element && isMore(from) && !!ws()?.contains(from) && !from.closest('.ui-actmenu, dialog, .cadre-pop, .ui-pop, tbody > tr, .ui-row, [data-sel-id]') && !barHas(from); // le ⋯ d'une ligne de liste agit sur la ligne, pas sur la page
+    const pageMenuOk = from => !ro() && from instanceof Element && isMore(from) && !!ws()?.contains(from) && !from.closest(`.ui-actmenu, dialog, .cadre-pop, .ui-pop, ${ROW}`) && !barHas(from); // le ⋯ d'une ligne de liste agit sur la ligne, pas sur la page
     const pageItem = anchor => ({icon: '🖼', label: T('Cadres de la page…'), help: T('Le trait, la couleur, les coins et l’ombre des cadres de cette page'), run: () => editPage(anchor)});
     const augment = (items, from, ctx) => { if (!Array.isArray(items) || hasCadre(items)) return items; const t = menuTarget(from, ctx);
         return t ? [...items, '-', ...cadreItems(t, from)] : !ctx && pageMenuOk(from) ? [...items, '-', pageItem(from)] : items; };
