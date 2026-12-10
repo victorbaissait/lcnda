@@ -2918,3 +2918,19 @@ function schema_v106(PDO $pdo): void
     if (!function_exists('recueil_etat_install')) { require_once __DIR__ . '/recueil_etat.php'; }
     recueil_etat_install($pdo);
 }
+
+/**
+ * ⏱ Index de la fiche d'une personne (api.php : person_detail, cemetery_data), vérifiés à la première lecture d'une fiche de chaque
+ * requête, sur toute base (pas de numéro de structure) : la fiche cherche ses sépultures et ses fiches en ligne par person_id, et
+ * EXPLAIN QUERY PLAN montrait un parcours de toute la table (grave_persons n'a que (grave_id, person_id) ; person_online_sheets rien).
+ */
+function fiche_indexes_ensure(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    try {
+        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_grave_persons_person ON grave_persons(person_id)');
+        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_person_online_sheets_person ON person_online_sheets(person_id, updated_at)');
+    } catch (Throwable $_) { /* base en lecture seule ou occupée : la fiche se lit quand même, sans l'index */ }
+}

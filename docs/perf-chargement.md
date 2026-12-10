@@ -326,3 +326,36 @@ Onglet bleu peint (a) / premier contenu utile (b), en ms, `tabs.js` (1er passage
 Pas atteint : premier contenu du tableau de bord (1,0 à 2 s : ses widgets se calculent) et de la fiche (≈ 0,5 s : identité) ; retour
 < 100 ms seulement pour les onglets légers. Garder en vie le DOM de **chaque** onglet n'est pas sûr sans les revoir un par un : leurs
 dessins relisent `#workspace .graph-layout`, `.page`, `.ui-listbar`, `.chrono-page`… et les mêmes `id` existeraient deux fois.
+
+**Fiche, défilement très rapide : tout le panneau vide (fond quadrillé seul) jusqu'à l'arrêt.** Dans le DOM, chaque bloc en attente a
+bien son cadre, son titre et son squelette (vérifié à chaque image pendant un défilement de 2 500 px par coup de molette). Le vide vient
+de ce que le navigateur n'a pas encore **peint** : défiler loin de ce qui est déjà dessiné demande au fil principal de repeindre, et il
+ne le peut pas pendant une longue tâche. Deux causes de notre côté :
+
+| Cause | Ce qui a changé | Fichier |
+|---|---|---|
+| `app.js` écoutait la molette sur **document** avec `{passive: false}` (faire défiler de côté la barre des onglets) : chaque coup de molette, n'importe où, attendait le fil principal avant de défiler. | Écouté sur la barre du haut (`.topbar`) seulement. | `app.js` |
+| En défilant sans s'arrêter, un bloc revenu rejouait aussitôt les `afterPerson` (en-tête, portrait, lectures… 50 à 250 ms) : le fil principal pris pendant qu'on défile. | En défilant, un bloc à l'écran revient tout de suite (poser son contenu : quelques ms, sans attendre 400 ms comme avant) ; ses décorations attendent l'arrêt (120 ms sans défilement), 3 blocs par tâche. `showAll()` et l'impression les font tout de suite. | `app-fiche-lazy.js` (`afterLater`, `flushAfter`) |
+
+Mesure de ce qui est **vraiment peint** (images du compositeur, `Page.startScreencast`, bande ≥ 160 px sans aucun contraste) : dans
+Chromium « headless shell », 12 à 20 % des images d'un défilement à 2 500 px par image sont vides **quoi que fasse la page** — y compris
+fiche entièrement rendue et fil principal inactif, sans quadrillage, sans ombres, `will-change: scroll-position`, `content-visibility:
+auto` (pire : 26 images) — et avec l'ancien écouteur (16 à 17) comme avec le nouveau (14 à 21). C'est le rendu logiciel qui ne suit pas
+(tuiles pas encore rastérisées) : pas utilisable comme borne de test. `tests/test-fiche-defilement.js` vérifie donc, à chaque image, que
+le DOM couvre toute la hauteur visible de cadres de blocs (plus grand trou : 40 px, borne 160), qu'aucune longue tâche ne passe pendant
+ce défilement (0), et qu'aucun écouteur de molette / toucher non passif de l'application n'est au-dessus de la fiche.
+
+**Ouvrir une fiche (2026-12-10, nuit).** Profil d'un clic dans la liste (≈ 270 ms de fil principal) : la lecture (≈ 50 ms au serveur)
+puis le dessin ; dans le dessin, la première mise en page de la fiche (≈ 40 à 80 ms, `veil` lit les places) domine. Changements :
+
+| Changement | Fichier |
+|---|---|
+| Fiches gardées : les 12 dernières lues (fiche + militaire + sépulture, en texte). Rouvrir l'une d'elles la dessine tout de suite, puis la relit et ne la redessine que si elle a changé (une autre fenêtre ; position de défilement gardée ; jamais sous une saisie en cours). Toute écriture (`writeCount`) les rend caduques ; rouvrir la fiche affichée (après une modification) la relit toujours. | `app.js` (`PERSON_CACHE`, `personBundle`, `personCacheFetch`, `selectPerson`) |
+| Demandée d'avance : une ligne de la liste ou un nom cliquable (`data-open-person`, `data-h-person`) survolé 80 ms à la souris, ou bouton enfoncé ; l'onglet « Personnes » passe par le même chemin. | `app.js` (`personPrefetch`) |
+| Index `grave_persons(person_id)` et `person_online_sheets(person_id, updated_at)` (EXPLAIN : toute la table parcourue), posés par `fiche_indexes_ensure` à la première lecture d'une fiche, sur toute base. | `lib/migrations.php`, `api.php` |
+
+Clic → identité peinte, en ms, médiane de 8 lignes de la liste / 6 noms cliquables, base `big`, même moment, ancien code servi depuis
+HEAD : sans survol 192 → 137 / 216 → 164 ; survol 150 ms puis clic 163 → 132 / 174 → 131 ; fiche rouverte (gardée) ≈ 140 à 175
+(avant : comme une première ouverture). Premier écran complet (plus aucune lecture en route) : 650 à 1 150 ms, avant comme après (ce
+sont les lectures des blocs). Tests : `test-fiche-defilement.js` (médiane < 450 ms après survol, < 300 ms pour une fiche gardée, fiche
+changée ailleurs redessinée).

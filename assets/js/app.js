@@ -1013,6 +1013,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // Blocs ajoutés le 2026-10-08 : masqués tant qu'ils n'ont jamais été réglés dans Apparence
         let savedBlockOrder=[];try{savedBlockOrder=[...(JSON.parse(localStorage.getItem(baseKey)||'{}').order||[]),...(personId?(JSON.parse(localStorage.getItem(`genealogie-person-blocks-${personId}`)||'{}').order||[]):[])];}catch(_){}
         ['family_objects','family_memories'].forEach(key=>{if(!savedBlockOrder.includes(key)&&!settings.hidden.includes(key))settings.hidden.push(key);});
+        // 🐾 fiche animal déjà réglée : un bloc masqué par défaut (ANIMAL_BLOCKS0.hidden) que ce réglage ne connaît pas reste masqué (le « hidden » gardé remplaçait la liste par défaut ; l'enregistrement écrit ensuite toute la disposition)
+        if(kind==='animal'&&savedBlockOrder.length)ANIMAL_BLOCKS0.hidden.forEach(key=>{if(!savedBlockOrder.includes(key)&&!settings.hidden.includes(key))settings.hidden.push(key);});
         // bloc des animaux (2026-10-15) : sous l'identité, même si l'ordre a déjà été réglé
         // blocs des animaux : sous l'identité tant qu'ils n'ont pas été rangés ; sur une fiche d'animal jamais réglée, les blocs d'humains courants cachés
         {const missing=ANIMAL_BLOCKS.filter(k=>!savedBlockOrder.includes(k));if(missing.length){settings.order=settings.order.filter(k=>!missing.includes(k));const at=settings.order.indexOf('identity');settings.order.splice(at+1,0,...missing);}}
@@ -1550,7 +1552,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     let personCountTimer = null;
     // Barre de menus du haut plus large que la fenêtre : la molette d'une souris (défilement vertical) la fait défiler
     // de côté. Sans trackpad, les derniers menus étaient sinon inaccessibles.
-    document.addEventListener('wheel', event => {
+    // ⏱ écouté sur la barre du haut, pas sur document : un écouteur de molette « passive: false » sur document faisait attendre le fil
+    // principal à CHAQUE coup de molette de la fiche avant de défiler (défilement rapide : la zone restait vide, rien n'était encore peint)
+    (document.querySelector('.topbar') || document).addEventListener('wheel', event => {
         const nav = event.target.closest?.('.main-nav');
         if (!nav || nav.scrollWidth <= nav.clientWidth || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
         nav.scrollLeft += event.deltaY;
@@ -2543,7 +2547,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         $('.main-nav').addEventListener('pointerdown', event => {
             const id=Number(state.currentPersonId);
             if(event.button||state.module==='personnes'||!id||animalsTabOn()||event.target.closest('[data-module]')?.dataset.module!=='personnes')return;
-            api('person',{id}).catch(()=>{});api('military',{id}).catch(()=>{});api('cemetery',{id}).catch(()=>{});
+            personPrefetch(id); // (gardée : le clic la reprend, en route ou déjà arrivée)
         });
         navOverflowHint($('.main-nav'));
         $('#sidebar-toggle').addEventListener('click', () => { $('#app').classList.add('sidebar-collapsed'); persistUiState(); });
@@ -3052,8 +3056,39 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     async function selectPerson(id, refreshList = true) {
         const changed=Number(id)!==Number(state.currentPersonId);
         state.currentPersonId = Number(id);
+    /* ⏱ fiches gardées (les 12 dernières) et fiches demandées d'avance (survol d'un nom ou d'une ligne de la liste, bouton enfoncé) :
+     * une fiche déjà lue s'affiche tout de suite, puis est relue et redessinée seulement si elle a changé (une autre fenêtre…). Une
+     * écriture (writeCount) les rend toutes caduques ; rouvrir la fiche affichée (après une modification) la relit toujours. */
+    const PERSON_CACHE=new Map(),PERSON_CACHE_MAX=12;
+    function personBundle(id){ // la fiche, son dossier militaire et sa sépulture, en parallèle
+        const mil=api('military',{id}).catch(()=>null),grave=api('cemetery',{id}).catch(()=>null);
+        return api('person',{id}).then(async detail=>{const [m,g]=await Promise.all([mil,grave]);detail.militaryData=m?.data||{};detail.grave=g?.grave||null;return detail;});
+    }
+    function personCacheFetch(id){
+        const e={wc:state.writeCount||0,at:performance.now(),used:false,json:''};
+        e.p=personBundle(id).then(d=>{e.json=JSON.stringify(d);return d;});
+        e.p.catch(()=>{if(PERSON_CACHE.get(id)===e)PERSON_CACHE.delete(id);});
+        PERSON_CACHE.delete(id);PERSON_CACHE.set(id,e);
+        while(PERSON_CACHE.size>PERSON_CACHE_MAX)PERSON_CACHE.delete(PERSON_CACHE.keys().next().value);
+        return e;
+    }
+    function personCacheGet(id){const e=PERSON_CACHE.get(id);if(e&&e.wc!==(state.writeCount||0)){PERSON_CACHE.delete(id);return null;}return e||null;}
+    function personPrefetch(id){
+        id=Number(id);if(!id||(state.module==='personnes'&&id===Number(state.currentPersonId)))return;
+        const e=personCacheGet(id);if(e&&(!e.json||performance.now()-e.at<15000))return; // déjà en route, ou lue il y a peu
+        personCacheFetch(id);
+    }
+    // une ligne de la liste, un nom cliquable : survolé 80 ms (souris) ou bouton enfoncé, sa fiche est déjà demandée
+    {
+        const SEL='.person-list-item[data-person-id],[data-open-person],[data-h-person]';
+        const pidOf=el=>Number(el.dataset.personId||el.dataset.openPerson||el.dataset.hPerson||0);
+        let hoverT=0,hoverEl=null;
+        document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest?.(SEL);if(el===hoverEl)return;clearTimeout(hoverT);hoverEl=el;if(el&&!el.closest('[data-person-link-off]'))hoverT=setTimeout(()=>personPrefetch(pidOf(el)),80);},{passive:true});
+        document.addEventListener('pointerdown',e=>{if(e.button)return;const el=e.target.closest?.(SEL);if(el&&!el.closest('[data-person-link-off]'))personPrefetch(pidOf(el));},{capture:true,passive:true});
+    }
         if(state.module==='personnes'&&state.currentPersonId){
             // 🗂 l'adresse dit la fiche (et sa section) : « #personnes/12/famille ». Une autre fiche = une entrée de l'historique
+        const shown=Number(state.currentPerson?.person?.id)===Number(id)&&!!document.querySelector('#workspace > .person-page'); // la fiche affichée, relue (après une modification) : jamais celle gardée
             // (← → du navigateur) ; la même fiche, ou l'adresse qu'on vient de suivre = on la remplace.
             if(changed&&Number(state.sheetHash?.id)!==state.currentPersonId)state.sheetHash=null;
             const url=new URL(location.href),cur=routeFromHash(location.hash);
@@ -3072,9 +3107,27 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // autre fiche, la réponse de la première est ignorée (sinon deux fiches se mélangeaient).
         const personId=state.currentPersonId,seq=++personSeq;
         let detail;
-        // ⏱ dossier militaire et sépulture demandés en même temps que la fiche (pas après)
-        const milP=api('military',{id:personId}).catch(()=>null),graveP=api('cemetery',{id:personId}).catch(()=>null);
-        try{detail=await api('person', {id:personId});}
+        // ⏱ dossier militaire et sépulture demandés en même temps que la fiche (pas après) ; une fiche gardée ou demandée d'avance : reprise
+        let entry=shown?null:personCacheGet(personId);
+        if(entry?.json){
+            // déjà lue : affichée tout de suite ; relue ensuite (sauf si elle vient d'être demandée d'avance et jamais montrée)
+            const stale=entry.used||performance.now()-entry.at>3000;entry.used=true;
+            detail=JSON.parse(entry.json);
+            state.currentPerson=detail;rememberDashboardPerson(detail.person);
+            if(state.module==='personnes')renderPerson(detail);
+            if(!stale)return;
+            const old=entry.json,fresh=personCacheFetch(personId);fresh.used=true;
+            let d2;try{d2=await fresh.p;}catch(_){return;}
+            if(seq!==personSeq||state.currentPersonId!==personId||fresh.json===old)return;
+            state.currentPerson=d2;
+            const ws=$('#workspace'),a=document.activeElement;
+            if(state.module!=='personnes'||(a&&ws?.contains(a)&&a.matches('input,textarea,select,[contenteditable]')))return; // en train d'écrire dans la fiche : on ne redessine pas sous ses doigts
+            const top=ws?.scrollTop||0;renderPerson(d2);if(ws)ws.scrollTop=top;
+            return;
+        }
+        if(!entry)entry=personCacheFetch(personId);
+        entry.used=true;
+        try{detail=await entry.p;}
         catch(error){
             if(seq!==personSeq)return;
             // Fiche supprimée (ici, dans une autre fenêtre, ou base restaurée) : on ouvre une autre fiche au lieu d'une page d'erreur
@@ -3082,11 +3135,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             if(fallback&&fallback!==personId&&/introuvable/i.test(String(error.message||''))){toast('Cette fiche n’existe plus : une autre est affichée.');return selectPerson(fallback,refreshList);}
             throw error;
         }
-        const [milResp,graveResp]=await Promise.all([milP,graveP]);
         if(seq!==personSeq||state.currentPersonId!==personId)return;
-        detail.militaryData=milResp?.data||{};
-        detail.grave=graveResp?.grave||null;
-        state.currentPerson = detail;
+        state.currentPerson = detail; // (la fiche gardée est le texte lu : ce que la page change ensuite dans detail n'y va pas)
         rememberDashboardPerson(detail.person);
         if (state.module === 'personnes') renderPerson(detail);
     }
@@ -4876,6 +4926,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         sc('settings','move','Ouvrir les réglages (Apparence)','Mod+,','global',()=>{state.maintenanceTab='design';setModule('maintenance');},{menu:true}),
         sc('help','move','Afficher la liste des raccourcis','F1','any',()=>openShortcutHelp(),{menu:true}),
         // 📥 « Prendre depuis… » (heritage-connexions.js) : ⇧⌘O est déjà pris (écran divisé), donc ⌥⌘O (Ctrl+Alt+O sous Windows et Linux), libre partout
+        sc('quick_notes','move','📝 Notes rapides : ouvrir ou fermer, au-dessus de l’écran','Mod+Alt+N','any',()=>window.LCNDA_EXT?.notesRapides?.toggle?.(),{menu:true,when:()=>!!window.LCNDA_EXT?.notesRapides?.allowed?.()}), // 📝 app-notes-rapides.js (⌥⌘N / Ctrl+Alt+N : libre partout)
         // 📎 « Insérer une info » à l'endroit du curseur (app-inserer.js) : ⌥⌘K (Ctrl+Alt+K), libre partout ; marche aussi en écrivant
         sc('insert_info','move','📎 Insérer une info à l’endroit du curseur (une date, un lieu, une ligne de liste…)','Mod+Alt+K','any',()=>window.LCNDA_EXT?.insertInfo?.openHere?.(),{menu:true,when:()=>!!window.LCNDA_EXT?.insertInfo}),
         sc('take_from','move','📥 Prendre depuis… (fiches, actes, sources, données, panier)','Mod+Alt+O','global',()=>window.LCNDA_EXT?.connexions?.openTake?.(),{menu:true,when:()=>window.LCNDA_EXT?.connexions?.enabled?.()!==false}),
@@ -4924,7 +4975,6 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // R5 (audit des onglets) : le socle commun à chaque onglet — chaque onglet donne ses gestes dans LCNDA_EXT.tabShortcuts[module]
         sc('tab_export','move','Exporter ce que montre l’onglet ouvert (⤓ Exporter)','Mod+E','global',()=>runTabShortcut('export'),{noTyping:true,menu:true}),
         sc('column_search','move','Chercher dans la colonne de gauche','/','global',()=>focusColumnSearch(),{noTyping:true,when:()=>!!columnSearchInput()}),
-        sc('quick_notes','move','📝 Notes rapides : ouvrir ou fermer, au-dessus de l’écran','Mod+Alt+N','any',()=>window.LCNDA_EXT?.notesRapides?.toggle?.(),{menu:true,when:()=>!!window.LCNDA_EXT?.notesRapides?.allowed?.()}), // 📝 app-notes-rapides.js (⌥⌘N / Ctrl+Alt+N : libre partout)
     ];
     // Raccourcis du système : une touche choisie ici ne marcherait pas (ou ferait autre chose). « all » = les trois systèmes,
     // pour les raccourcis du menu de l'application (copier, coller, recharger…).

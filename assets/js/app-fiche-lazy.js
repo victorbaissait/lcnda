@@ -32,13 +32,25 @@
     document.addEventListener('scroll', () => { lastScroll = performance.now(); scrolled = true; if (queue.size) pump(); }, {capture: true, passive: true});
     const inView = sec => { const r = sec.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
     const within = (sec, m) => { const r = sec.getBoundingClientRect(); return r.bottom > -m && r.top < innerHeight + m && (r.width > 0 || r.height > 0); };
+    /* ⏱ défilement rapide (2026-12-10, soir) : pendant qu'on défile, un bloc à l'écran revient tout de suite (son contenu : poser un
+     * fragment, quelques ms) mais ses décorations (ext.afterPerson : en-tête, portrait, lectures au serveur… 50 à 250 ms) attendent qu'on
+     * s'arrête, quelques blocs par tâche : le fil principal reste libre de repeindre ce qui arrive à l'écran (sinon : le fond quadrillé
+     * seul, jusqu'à l'arrêt). Arrêté : comme avant, chaque bloc et ses décorations dans la même image. */
+    const moving = () => performance.now() - lastScroll < 120;
+    let afterT = 0;
+    const afterLater = () => { if (afterT) return; afterT = setTimeout(function go() {
+        afterT = 0; if (!batch?.size) return;
+        if (moving()) { afterT = setTimeout(go, 120); return; }
+        const all = [...batch], now = all.splice(0, 3); batch = new Set(now); after(); // (3 blocs à la fois : jamais une très longue tâche)
+        if (all.length) { batch = new Set([...(batch || []), ...all]); afterT = setTimeout(go, 0); }
+    }, 120); };
     function pump() {
         if (pumping) return; pumping = true;
         const step = () => {
             const t0 = performance.now();
-            const moving = t0 - lastScroll < 120, m = scrolled ? AHEAD() : MARGIN;
-            const ready = x => within(x, m) && (!moving || (t0 - queue.get(x) > 400 && inView(x)));
-            while (queue.size && performance.now() - t0 < 10) {
+            const mv = moving(), m = scrolled ? AHEAD() : MARGIN;
+            const ready = x => within(x, m) && (!mv || inView(x));
+            while (queue.size && performance.now() - t0 < (mv ? 6 : 10)) {
                 const list = [...queue.keys()].filter(x => {
                     if (!x.isConnected || !held.has(x) || x.closest('[data-ws-snap]') || !within(x, AHEAD())) { queue.delete(x); return false; } // (dépassé : l'observateur le redonnera s'il revient)
                     return ready(x); });
@@ -46,11 +58,12 @@
                 // le plus proche de ce qu'on regarde d'abord
                 const mid = innerHeight / 2, dist = x => { const r = x.getBoundingClientRect(); return r.bottom < 0 ? -r.bottom : r.top > innerHeight ? r.top - innerHeight : Math.abs((r.top + r.bottom) / 2 - mid) - innerHeight; };
                 list.sort((a, b) => dist(a) - dist(b));
-                queue.delete(list[0]); restore(list[0]); if (batch?.size) after(); // ses décorations tout de suite, dans la même image que lui
+                queue.delete(list[0]); restore(list[0]);
+                if (batch?.size) { if (mv) afterLater(); else after(); } // arrêté : ses décorations tout de suite, dans la même image que lui
             }
             // encore des blocs : à l'image suivante ; ceux qui attendent la fin du défilement : dans 120 ms ; les autres attendent un défilement
             if ([...queue.keys()].some(x => x.isConnected && held.has(x) && ready(x))) requestAnimationFrame(() => setTimeout(step, 0));
-            else if (queue.size && moving) setTimeout(step, 120);
+            else if (queue.size && mv) setTimeout(step, 120);
             else pumping = false;
         };
         requestAnimationFrame(() => setTimeout(step, 0));
@@ -81,7 +94,7 @@
         sec.appendChild(frag); sec.classList.remove('is-lazy'); sec.style.removeProperty('min-height'); sec.removeAttribute('aria-busy');
         (batch ||= new Set()).add(sec);
         const r = rides.get(sec); if (r) { rides.delete(sec); r.forEach(restore); }
-        if (batch.size === 1) queueMicrotask(after);
+        if (batch.size === 1) queueMicrotask(() => { if (afterT || (scrolled && moving())) afterLater(); else after(); }); // (en défilant : plus tard, voir afterLater)
     }
     /* les modules qui remplissent leur bloc une fois la fiche dessinée (ext.afterPerson) : on les rappelle pour les blocs qui arrivent,
      * en ne leur montrant QUE ces blocs-là (le reste de la fiche, déjà rempli, ne repart pas au serveur) */
@@ -123,7 +136,9 @@
         el.querySelectorAll?.('[data-pblock].is-lazy').forEach(restore);
         const up = el.closest?.('[data-pblock].is-lazy'); if (up) restore(up);
     }
-    function showAll() { [...held.keys()].forEach(restore); return new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))); }
+    // les décorations mises de côté pendant un défilement : maintenant (imprimer, exporter, chercher dans la page veulent tout)
+    const flushAfter = () => { if (afterT) { clearTimeout(afterT); afterT = 0; } if (batch?.size) after(); };
+    function showAll() { [...held.keys()].forEach(restore); flushAfter(); return new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))); }
     const near = sec => { const r = sec.getBoundingClientRect(); return r.bottom > -MARGIN && r.top < innerHeight + MARGIN && (r.width > 0 || r.height > 0); };
 
     function veil(page, det = null) {
@@ -164,7 +179,9 @@
     }
 
     // ce qui a besoin de toute la fiche : imprimer (le navigateur, ou le bouton de l'app) et la recherche dans la page
-    window.addEventListener('beforeprint', () => { [...held.keys()].forEach(restore); });
+    window.addEventListener('beforeprint', () => { [...held.keys()].forEach(restore); flushAfter(); });
+    // un clic (ou une touche) dans un bloc dont les décorations attendent la fin du défilement : elles d'abord (ses boutons branchés)
+    ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, e => { if (afterT && batch?.size && [...batch].some(sec => sec.contains(e.target))) flushAfter(); }, {capture: true, passive: true}));
     document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.altKey && String(e.key).toLowerCase() === 'f' && held.size) [...held.keys()].forEach(restore); }, true);
 
     // un élément mis de côté avec son bloc (le temps qu'il arrive à l'écran) est toujours là : ce qui le remplit après une lecture le remplit quand même
