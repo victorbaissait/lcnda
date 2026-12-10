@@ -25,6 +25,7 @@ Maquette : `docs/design/choix-lieux-et-autres.html`. Même champ, même liste, m
   - Un lieu « pas encore dans ta base » n'y entre qu'une fois choisi.
 - **Tout le reste** (sources 📚, médias en vignette, enquêtes 🔍, battues, étiquettes en pastille de couleur, maisons en vignette, revues, employeurs, recensements, événements…) : symbole ou vignette à gauche, nom, ligne grise utile, badge à droite ; choisi → même pastille avec « ↗ Ouvrir » et « × ».
 - **Recherche mélangée** (« une personne, une enquête, un lieu… ») : filtres en haut avec le nombre trouvé (« Tout (9) », « 👤 Personnes (2) »…), résultats rangés par sorte, chaque ligne au format de sa sorte ; Tab passe d'un filtre à l'autre.
+- **Aussi dans les barres de recherche et l'autocomplétion** (validé par l'utilisateur — c'est le standard) : quand on tape un lieu, un nom, un métier… dans une barre de texte (« 🔎 Tout chercher », `autour:`, `lieu:`, champs de critères…), la liste de propositions est **cette même liste standard** (même lookup, même rendu : nom en gras, ligne grise « Département (n°) · Région · Pays » + nombre de fiches, mêmes groupes, mêmes touches ↑ ↓ Entrée Échap). Jamais une petite liste faite à la main pour un seul outil.
 - **Ne changent pas** : les petits menus à choix fixes (Portrait / Paysage, Style, État…) restent des menus déroulants simples.
 
 ## Choisir une image (ou un son, une vidéo) dans la base : fenêtre unique en vignettes (validé)
