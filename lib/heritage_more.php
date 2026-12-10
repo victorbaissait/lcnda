@@ -1073,7 +1073,7 @@ const CUSTOM_BUILTINS = ['adresses' => '', 'lieux' => '', 'frise_contexte' => ''
     'biens' => '', 'ecrits' => '', 'parrainages' => '', 'fonctions' => '', 'justice' => 'deceased', 'a_verifier' => '', 'chiffres' => '', 'dates' => ''];
 const CUSTOM_PRIVACY = ['' => 0, 'living' => 1, 'deceased' => 2];
 /** les champs « 🤖 Calculé par l'app » : ce qui est calculé (dans le navigateur, d'après la fiche) */
-const CUSTOM_AUTO_CALCS = ['places', 'context', 'figures', 'dates', 'godchildren', 'amounts', 'witness'];
+const CUSTOM_AUTO_CALCS = ['places', 'context', 'figures', 'dates', 'godchildren', 'amounts', 'witness', 'gaps', 'total']; // + 📏 âges et écarts, ➕ total des nombres (heritage-blocs-modeles-3.js)
 function custom_privacy_clean($v, string $builtin = ''): string
 {
     $p = is_string($v) && isset(CUSTOM_PRIVACY[$v]) ? $v : '';

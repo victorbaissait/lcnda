@@ -1,0 +1,55 @@
+/* 🧩 Pièces des modèles de blocs, 3e série (assets/js/heritage-blocs-modeles-3.js) : 🔢 photo numérotée, 📏 âges et durées calculés ;
+ *  et les champs 🤖 « Âges, durées et écarts » et « Total des nombres » des blocs des Personnes.
+ *  Traits noirs nets, coins carrés, ombre bleue décalée ; sombre ; rien ne dépasse à 390 px ; 4 px entre un libellé et son champ. */
+.m3-form label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.m3-form .ui-hint { margin-top: 0; }
+.m3-pick { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.m3-pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.m3-lab { display: block; font-size: .78em; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 4px; }
+.m3-body { display: flex; flex-direction: column; gap: 4px; flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.m3-warn { color: #a33b00; font-weight: 700; }
+.m3-dates li .enq-k-acts, .m3-legend li .enq-k-acts { display: inline-flex; flex-wrap: wrap; gap: 2px; }
+
+/* 📏 âges et durées */
+.m3-ref { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; padding: 12px; border: 2px solid var(--ink, #111); box-shadow: 4px 4px 0 #055dff; background: var(--card-bg, #fff); overflow-wrap: anywhere; min-width: 0; }
+.m3-ref.muted { box-shadow: none; border-style: dashed; }
+.m3-dates { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 0; }
+.m3-dates li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--ink, #111); min-width: 0; }
+.m3-dates li:last-child { border-bottom: 0; }
+.m3-date { flex: 0 0 auto; max-width: 100%; padding: 2px 6px; border: 2px solid var(--ink, #111); font-weight: 800; background: var(--card-bg, #fff); overflow-wrap: anywhere; }
+.m3-calc { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.m3-calc .ui-badge { border-radius: 0; border: 1px solid var(--ink, #111); white-space: normal; }
+.m3-calc .ui-badge.is-soft { background: transparent; }
+.m3-span { margin: 10px 0 0; padding: 12px; border: 2px solid var(--ink, #111); overflow-wrap: anywhere; }
+.m3-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 8px; margin: 4px 0; }
+.m3-totals > div { padding: 12px; border: 2px solid var(--ink, #111); box-shadow: 4px 4px 0 #055dff; min-width: 0; overflow-wrap: anywhere; }
+.m3-totals dt { font-size: .85em; font-weight: 700; margin-bottom: 4px; }
+.m3-totals dd { margin: 0; font-size: 1.35em; }
+
+/* 🔢 photo numérotée */
+.m3-cap { margin: 0 0 6px; overflow-wrap: anywhere; }
+.m3-photo { position: relative; display: block; width: fit-content; max-width: 100%; margin: 0 0 8px; border: 2px solid var(--ink, #111); box-shadow: 4px 4px 0 #055dff; }
+.m3-photo img { display: block; max-width: 100%; max-height: 34rem; height: auto; user-select: none; }
+.m3-photo.is-edit { cursor: crosshair; }
+.m3-photo.is-moving { outline: 3px dashed #055dff; outline-offset: 2px; }
+.m3-dot { position: absolute; transform: translate(-50%, -50%); min-width: 26px; height: 26px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center;
+    font: 800 13px/1 system-ui, sans-serif; color: #111; background: #ffd400; border: 2px solid #111; box-shadow: 2px 2px 0 #055dff; cursor: pointer; }
+.m3-count { margin: 0 0 4px; }
+.m3-legend { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 8px; }
+.m3-legend li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; padding: 8px; border: 1px solid var(--ink, #111); min-width: 0; }
+.m3-num { flex: 0 0 auto; min-width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; background: #ffd400; color: #111; border: 2px solid #111; }
+
+@media (max-width: 600px) {
+    .m3-legend { grid-template-columns: 1fr; }
+    .m3-dot { min-width: 22px; height: 22px; font-size: 12px; }
+}
+@media print {
+    .m3-ref, .m3-photo, .m3-totals > div { box-shadow: none; }
+    .m3-dot, .m3-num { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* 🌙 mode sombre */
+:root[data-theme="dark"] .m3-ref, :root[data-theme="dark"] .m3-dates li, :root[data-theme="dark"] .m3-span, :root[data-theme="dark"] .m3-totals > div,
+:root[data-theme="dark"] .m3-photo, :root[data-theme="dark"] .m3-legend li, :root[data-theme="dark"] .m3-calc .ui-badge { border-color: #e8e8e8; }
+:root[data-theme="dark"] .m3-ref, :root[data-theme="dark"] .m3-date { background: #242424; color: #e8e8e8; border-color: #e8e8e8; }
+:root[data-theme="dark"] .m3-warn { color: #ffb380; }

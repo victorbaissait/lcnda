@@ -6,6 +6,9 @@
  *  les blocs de la fiche en plus) et ajoute ses pièces, ou n'est montré qu'une fois (MERGED_MODELS : fondus dans un modèle ou un bloc déjà là).
  *  Champ : [type, intitulé, choix | {calc}] ; morceau : {k: sorte, t: titre, i: icône, cols: [[nom, type, choix]], fields: [[nom, type, choix]]}
  *  (types des colonnes et des champs d'un morceau : text, number, date, check, choice, person, link).
+ *  3e série (modeles-blocs-3) : 12 modèles pour les Personnes, les Enquêtes et les Fiches à la fois (familles neutres : actes, famille,
+ *  vie, souvenirs, outils) ; ils prennent aussi les pièces de heritage-blocs-modeles-3.js (🔢 photo numérotée, 📏 âges et durées calculés)
+ *  et les champs 🤖 « gaps » (âges, durées, écarts) et « total » (total des nombres) ; 6 idées qui existaient déjà sont dans MERGED_MODELS.
  *  📋 « À partir d'un bloc existant » : EXISTING_PARTS donne les morceaux de départ des blocs de l'app sans champs (Enquêtes, Fiches).
  * API : window.LCNDA_EXT.blocModels = {FAMILIES, MODELS, MERGED_MODELS, fits(model, targets), byId(id), EXISTING_PARTS, existingParts(host, key, name, icon)}. Essais : tests/test-modeles-blocs.js */
 (() => {
@@ -24,7 +27,14 @@
         ['e_prouver', '⚖', 'Enquêtes · départager, prouver'],
         ['f_lieux', '🏘', 'Fiches · lieux'],
         ['f_histoire', '📅', 'Fiches · histoire et archives'],
+        // pour les Personnes, les Enquêtes et les Fiches à la fois (modeles-blocs-3)
+        ['actes', '📜', 'Actes à lire et à dépouiller'],
+        ['famille', '🏘', 'Familles, maisons et voisins'],
+        ['vie', '🧭', 'Une vie en détail'],
+        ['souvenirs', '🧸', 'Souvenirs et objets'],
+        ['outils', '🧮', 'Questions et calculs'],
     ];
+    const PEF = ['person', 'enquete', 'fiche'], EF = ['enquete', 'fiche'];
     const MODELS = [
         // ─── les 4 de toujours (Bloc vide en tête, partout) ───
         {id: 'vide', old: 3, family: 'start', icon: '🧩', name: 'Bloc vide', desc: 'Un champ ou un morceau, et tu ajoutes le reste.', targets: ['person', 'enquete', 'fiche'], fields: [['text', 'Titre']], parts: [{k: 'text', t: 'Texte', i: '📝'}]},
@@ -36,14 +46,23 @@
             parts: [{k: 'fields', t: 'Qui raconte', i: '🗣', fields: [['Raconté par', 'person'], ['Lien avec la personne', 'text'], ['Enregistré le', 'date'], ['Lieu', 'text']]}, {k: 'oral', t: 'Témoignage oral', i: '🗣'}, {k: 'files', t: 'Enregistrement', i: '📎'}]},
 
         // ─── 👤 Personnes ───
-        {id: 'service_militaire', family: 'p_guerre', icon: '🎖', name: 'Service militaire', desc: 'Matricule, régiment, campagnes, parcours sur la carte, blessures, sources.', targets: P, from: 'Militaire (registre matricule)',
-            fields: [['text', 'Régiment, unité'], ['text', 'Grade'], ['date', 'Incorporé le'], ['date', 'Libéré le'], ['longtext', 'Campagnes'], ['journey', 'Parcours sur la carte'], ['longtext', 'Blessures, maladies'], ['text', 'Décorations'], ['person', 'Compagnon d’armes'], ...SRC]},
-        {id: 'emigration', family: 'p_guerre', icon: '🚢', name: 'Émigration ou grand voyage', desc: 'Le départ, le voyage étape par étape, l’arrivée, les papiers.', targets: P, from: 'Départs et émigration',
-            fields: [['select', 'Moyen de transport', ['bateau', 'train', 'diligence', 'à pied', 'avion', 'autre']], ['text', 'Papiers (passeport, visa)'], ['place', 'Premier lieu de vie à l’arrivée'], ['journey', 'Le voyage étape par étape'], ['text', 'Source (cote, registre, page)']]},
+        {id: 'service_militaire', family: 'vie', icon: '🎖', name: 'Service militaire', desc: 'Parcours militaire : incorporation, campagnes, blessures, libération ; le matricule, le parcours sur la carte, les sources.', targets: PEF, from: 'Militaire (registre matricule)',
+            fields: [['text', 'Régiment, unité'], ['text', 'Grade'], ['date', 'Incorporé le'], ['date', 'Libéré le'], ['select', 'Fin du service', ['libéré', 'réformé', 'démobilisé', 'blessé, pensionné', 'mort au combat', 'disparu', 'autre']], ['longtext', 'Campagnes'], ['journey', 'Parcours sur la carte'], ['longtext', 'Blessures, maladies'], ['text', 'Décorations'], ['person', 'Compagnon d’armes'], ...SRC],
+            parts: [{k: 'fields', t: 'L’incorporation', i: '🎖', fields: [['Soldat', 'person'], ['Classe', 'text'], ['Numéro matricule', 'text'], ['Incorporé le', 'date'], ['Régiment, unité', 'text']]}, {k: 'table', t: 'Campagnes', i: '⚔️', cols: [['Campagne', 'text'], ['Du', 'date'], ['Au', 'date'], ['Où', 'text']]},
+                {k: 'route', t: 'Le parcours sur la carte', i: '🛤'}, {k: 'table', t: 'Blessures et maladies', i: '🩹', cols: [['Date', 'date'], ['Blessure ou maladie', 'text'], ['Où', 'text'], ['Source', 'link']]},
+                {k: 'fields', t: 'La fin du service', i: '🏠', fields: [['Libéré le', 'date'], ['Comment', 'choice', ['libéré', 'réformé', 'démobilisé', 'blessé, pensionné', 'mort au combat', 'disparu', 'autre']], ['Pension, décorations', 'text']]}, {k: 'files', t: 'Registre matricule, photos', i: '📎'}]},
+        {id: 'emigration', family: 'vie', icon: '🚢', name: 'Émigration ou grand voyage', desc: 'Émigration : le départ, le navire, le voyage étape par étape, l’arrivée, les papiers.', targets: PEF, from: 'Départs et émigration',
+            fields: [['select', 'Moyen de transport', ['bateau', 'train', 'diligence', 'à pied', 'avion', 'autre']], ['text', 'Papiers (passeport, visa)'], ['place', 'Premier lieu de vie à l’arrivée'], ['journey', 'Le voyage étape par étape'], ['text', 'Source (cote, registre, page)']],
+            parts: [{k: 'fields', t: 'Le départ', i: '🧳', fields: [['Qui part', 'person'], ['Parti le', 'date'], ['Port ou gare de départ', 'text'], ['Navire', 'text'], ['Pourquoi', 'text']]}, {k: 'route', t: 'Le voyage étape par étape', i: '🛤'},
+                {k: 'fields', t: 'L’arrivée', i: '⚓', fields: [['Arrivé le', 'date'], ['Port d’arrivée', 'text'], ['Premier lieu de vie', 'text']]},
+                {k: 'table', t: 'Les papiers', i: '🛂', cols: [['Papier', 'choice', ['passeport', 'visa', 'liste de passagers', 'contrat de travail', 'certificat', 'autre']], ['Numéro', 'text'], ['Date', 'date'], ['Lien', 'link']]}, {k: 'where2', t: 'Où chercher', i: '🌐'}, {k: 'files', t: 'Papiers scannés', i: '📎'}]},
         {id: 'recensements', family: 'p_vie', icon: '📋', name: 'Recensements année par année', desc: 'Une ligne par recensement : commune, adresse, ménage, métier, âge noté.', targets: P, from: 'Recensement',
             fields: [['select', 'Place dans le ménage', ['chef de ménage', 'épouse', 'enfant', 'parent', 'domestique', 'pensionnaire', 'autre']], ['text', 'Âge noté'], ['text', 'Nationalité notée'], ['longtext', 'Ménage (qui vit avec lui ou elle)'], ['text', 'Source (cote, registre, page)']]},
-        {id: 'succession', family: 'p_vie', icon: '⚖️', name: 'Succession et héritage', desc: 'Testament, partage, inventaire : les héritiers, ce qu’ils reçoivent.', targets: P,
-            fields: [['select', 'Acte', ['testament', 'partage', 'inventaire après décès', 'déclaration de succession', 'donation', 'autre']], ['date', 'Date'], ['text', 'Notaire, étude'], ['person', 'Héritier'], ['text', 'Part reçue'], ['longtext', 'Biens transmis'], ['text', 'Montant (tel qu’écrit)'], ['media', 'Actes'], ...SRC]},
+        {id: 'succession', family: 'actes', icon: '⚖️', name: 'Succession et héritage', desc: 'Une succession à dépouiller : testament, partage, inventaire ; les héritiers, leurs parts, les biens.', targets: PEF,
+            fields: [['select', 'Acte', ['testament', 'partage', 'inventaire après décès', 'déclaration de succession', 'donation', 'autre']], ['date', 'Date'], ['text', 'Notaire, étude'], ['person', 'Héritier'], ['text', 'Part reçue'], ['number', 'Valeur de la part'], ['longtext', 'Biens transmis'], ['text', 'Montant (tel qu’écrit)'], ['media', 'Actes'], ...SRC, ['auto', 'Total des parts', {calc: 'total'}]],
+            parts: [{k: 'fields', t: 'Le défunt et l’acte', i: '⚖️', fields: [['Défunt', 'person'], ['Décédé le', 'date'], ['Acte', 'choice', ['testament', 'partage', 'inventaire après décès', 'déclaration de succession', 'donation', 'autre']], ['Notaire, étude', 'text'], ['Cote', 'text']]},
+                {k: 'table', t: 'Héritiers et parts', i: '👪', cols: [['Héritier', 'person'], ['Lien avec le défunt', 'text'], ['Part', 'text'], ['Valeur', 'number'], ['Signé', 'check']]},
+                {k: 'table', t: 'Biens à partager', i: '🏠', cols: [['Bien', 'text'], ['Valeur', 'number'], ['Attribué à', 'person'], ['Source', 'link']]}, {k: 'money', t: 'Monnaies et mesures', i: '💰'}, {k: 'files', t: 'Actes', i: '📎'}]},
         {id: 'mariage', family: 'p_vie', icon: '💍', name: 'Mariage en détail', desc: 'Le conjoint, le contrat, les témoins, les bans, la noce.', targets: P, from: 'Conjoints',
             fields: [['text', 'Contrat de mariage : notaire, date'], ['person', 'Témoin'], ['person', 'Témoin (2)'], ['text', 'Publication des bans'], ['text', 'Dispense'], ['longtext', 'Récit de la noce'], ...SRC]},
         {id: 'naissance', family: 'p_vie', icon: '👶', name: 'Naissance et parrainage', desc: 'Naissance, baptême, parrain et marraine, prénoms donnés.', targets: P,
@@ -56,8 +75,9 @@
             fields: [['select', 'Statut', ['propriétaire exploitant', 'fermier', 'métayer', 'journalier', 'domestique de ferme', 'autre']], ['text', 'Terres (telles qu’écrites)'], ['place', 'Ferme, lieu-dit'], ['text', 'Cultures, bêtes'], ['text', 'Parcelles du cadastre'], ['date', 'Du'], ['date', 'Au'], ['longtext', 'Récoltes, années difficiles'], ['media', 'Photos, baux'], ...SRC]},
         {id: 'loi_eglise', family: 'p_travail', icon: '🎓', name: 'Hommes et femmes de loi ou d’église', desc: 'Charges et nominations : notaire, juge, curé, religieuse… avec les dates.', targets: P,
             fields: [['select', 'Charge', ['notaire', 'avocat', 'juge', 'greffier', 'huissier', 'prêtre', 'curé', 'vicaire', 'pasteur', 'rabbin', 'religieuse', 'religieux', 'autre']], ['text', 'Intitulé exact'], ['place', 'Lieu, ressort, paroisse'], ['date', 'Nommé le'], ['date', 'Jusqu’au'], ['text', 'Ordination, réception'], ['person', 'Prédécesseur'], ['person', 'Successeur'], ['longtext', 'Faits notés'], ['media', 'Documents'], ...SRC]},
-        {id: 'correspondance', family: 'p_memoire', icon: '✉️', name: 'Correspondance d’une personne', desc: 'Ses lettres : sens, correspondant, transcription, où est l’original.', targets: P, from: 'Correspondance',
-            fields: [['text', 'Langue'], ['text', 'Cote, où est l’original'], ['text', 'Nombre de pages'], ['url', 'Source en ligne ↗']]},
+        {id: 'correspondance', family: 'souvenirs', icon: '✉️', name: 'Correspondance d’une personne', desc: 'Lettres et cartes postales : l’image, la transcription, l’expéditeur, le destinataire, la date, où est l’original.', targets: PEF, from: 'Correspondance',
+            fields: [['select', 'Sorte', ['lettre', 'carte postale', 'télégramme', 'faire-part', 'autre']], ['text', 'Langue'], ['text', 'Vue de la carte, cachet de la poste'], ['text', 'Cote, où est l’original'], ['text', 'Nombre de pages'], ['url', 'Source en ligne ↗']],
+            parts: [{k: 'letter', t: 'L’image et sa transcription', i: '✉️'}, {k: 'fields', t: 'La lettre ou la carte', i: '📮', fields: [['Sorte', 'choice', ['lettre', 'carte postale', 'télégramme', 'faire-part', 'autre']], ['Expéditeur', 'person'], ['Destinataire', 'person'], ['Date', 'date'], ['Cachet de la poste', 'text']]}, {k: 'files', t: 'Recto et verso', i: '📎'}]},
         {id: 'album', family: 'p_memoire', icon: '📸', name: 'Album d’une vie', desc: 'Une photo par moment de sa vie : date, âge, lieu, légende, avec qui.', targets: P,
             fields: [['date', 'Date'], ['text', 'Âge'], ['place', 'Lieu'], ['text', 'Légende'], ['person', 'Avec'], ['media', 'Photo'], ['longtext', 'Souvenir'], ['text', 'Photographe, source']]},
 
@@ -144,6 +164,63 @@
             parts: [{k: 'fields', t: 'La rue', i: '🧾', fields: [['Nom', 'text'], ['Commune', 'text'], ['Anciens noms', 'text']]}, {k: 'table', t: 'Qui y a vécu', i: '🏠', cols: [['Numéro', 'text'], ['Habitant', 'person'], ['Du', 'date'], ['Au', 'date'], ['Source', 'link']]}, {k: 'table', t: 'Commerces et ateliers', i: '🏪', cols: [['Numéro', 'text'], ['Commerce', 'text'], ['Période', 'text']]}, {k: 'addr', t: 'Histoire d’une adresse', i: '🏠'}, {k: 'photod', t: 'Photo à dater', i: '📸'}, {k: 'map', t: 'Carte', i: '🗺'}]},
         {id: 'association', family: 'f_histoire', icon: '🎗', name: 'Une association ou une confrérie', desc: 'La société, ses présidents, les membres de la famille, ses fêtes.', targets: F,
             parts: [{k: 'fields', t: 'L’association', i: '🧾', fields: [['Nom', 'text'], ['Sorte', 'choice', ['fanfare', 'club sportif', 'société de secours mutuel', 'confrérie', 'amicale', 'syndicat', 'autre']], ['Commune', 'text'], ['Fondée', 'date']]}, {k: 'table', t: 'Présidents successifs', i: '📋', cols: [['Président', 'person'], ['Du', 'date'], ['Au', 'date']]}, {k: 'table', t: 'Membres de la famille', i: '👪', cols: [['Membre', 'person'], ['Rôle', 'text'], ['Période', 'text']]}, {k: 'press', t: 'Revue de presse', i: '📰'}, {k: 'photod', t: 'Photo de groupe à dater', i: '📸'}, {k: 'biblio', t: 'Bibliographie', i: '📚'}]},
+        // ─── 18 de plus (modeles-blocs-3) : 12 nouveaux ; 6 qui existaient déjà (MERGED_MODELS) ───
+        {id: 'lecture_acte', family: 'actes', icon: '📜', name: 'Fiche de lecture d’un acte', desc: 'Le type d’acte, la date, les témoins, les mentions en marge, ce qu’il prouve.', targets: PEF,
+            fields: [['select', 'Type d’acte', ['naissance', 'baptême', 'mariage', 'décès', 'sépulture', 'contrat', 'testament', 'vente', 'autre']], ['date', 'Date de l’acte'], ['place', 'Lieu'], ['text', 'Officier, curé ou notaire'], ['person', 'Témoin'], ['person', 'Témoin (2)'],
+                ['longtext', 'Mentions en marge'], ['longtext', 'Transcription'], ['longtext', 'Ce qu’il prouve'], ['select', 'Fiabilité', ['original', 'copie', 'transcription', 'indice seulement']], ['media', 'Image de l’acte'], ...SRC],
+            parts: [{k: 'fields', t: 'L’acte', i: '📜', fields: [['Type d’acte', 'choice', ['naissance', 'baptême', 'mariage', 'décès', 'sépulture', 'contrat', 'testament', 'vente', 'autre']], ['Date', 'date'], ['Lieu', 'text'], ['Personne principale', 'person'], ['Officier, curé ou notaire', 'text'], ['Cote', 'text']]},
+                {k: 'plainsrc', t: 'L’acte et ce qu’il dit en clair', i: '📃'}, {k: 'table', t: 'Témoins', i: '👥', cols: [['Témoin', 'person'], ['Âge noté', 'text'], ['Lien avec la famille', 'text'], ['A signé', 'check']]},
+                {k: 'table', t: 'Mentions en marge', i: '🖋', cols: [['Mention', 'text'], ['Date', 'date'], ['Ce qu’elle dit', 'text']]}, {k: 'table', t: 'Ce qu’il prouve', i: '✅', cols: [['Fait', 'text'], ['Prouvé', 'choice', ['oui', 'en partie', 'non']], ['Comment', 'text']]}]},
+        {id: 'inventaire', family: 'actes', icon: '🧺', name: 'Inventaire après décès chiffré', desc: 'Les pièces de la maison, les objets, leur valeur, et le total calculé tout seul.', targets: PEF, from: 'Inventaire après décès',
+            fields: [['text', 'Pièce'], ['text', 'Objet'], ['text', 'Quantité'], ['number', 'Valeur'], ['text', 'Valeur telle qu’écrite'], ['longtext', 'Note'], ...SRC, ['auto', 'Total des valeurs', {calc: 'total'}], ['auto', 'Montants et mesures expliqués', {calc: 'amounts'}]],
+            parts: [{k: 'fields', t: 'L’inventaire', i: '📜', fields: [['Défunt', 'person'], ['Date', 'date'], ['Notaire, étude', 'text'], ['Cote', 'text']]},
+                {k: 'table', t: 'Les biens, pièce par pièce', i: '🧺', cols: [['Pièce', 'text'], ['Objet', 'text'], ['Quantité', 'text'], ['Valeur', 'number'], ['Telle qu’écrite', 'text']]}, {k: 'money', t: 'Monnaies et mesures', i: '💰'}, {k: 'files', t: 'L’acte', i: '📎'}]},
+        {id: 'contrat_mariage', family: 'actes', icon: '💍', name: 'Contrat de mariage', desc: 'La dot, les apports de chacun, le régime, le notaire, les témoins.', targets: PEF,
+            fields: [['date', 'Date du contrat'], ['text', 'Notaire, étude'], ['place', 'Lieu'], ['person', 'Époux'], ['person', 'Épouse'], ['select', 'Régime', ['communauté', 'communauté réduite aux acquêts', 'séparation de biens', 'régime dotal', 'autre']],
+                ['text', 'Dot (telle qu’écrite)'], ['number', 'Dot (montant)'], ['longtext', 'Apports de l’époux'], ['longtext', 'Apports de l’épouse'], ['person', 'Témoin'], ['longtext', 'Clauses'], ['media', 'Acte'], ...SRC, ['auto', 'Montants et mesures expliqués', {calc: 'amounts'}]],
+            parts: [{k: 'fields', t: 'Le contrat', i: '💍', fields: [['Époux', 'person'], ['Épouse', 'person'], ['Date', 'date'], ['Notaire, étude', 'text'], ['Régime', 'choice', ['communauté', 'communauté réduite aux acquêts', 'séparation de biens', 'régime dotal', 'autre']], ['Cote', 'text']]},
+                {k: 'table', t: 'Dot et apports', i: '🪙', cols: [['Qui apporte', 'person'], ['Ce qu’il ou elle apporte', 'text'], ['Valeur', 'number'], ['Telle qu’écrite', 'text']]},
+                {k: 'table', t: 'Témoins et parents présents', i: '👥', cols: [['Personne', 'person'], ['Lien', 'text']]}, {k: 'money', t: 'Monnaies et mesures', i: '💰'}, {k: 'plainsrc', t: 'Extrait du contrat', i: '📃'}]},
+        {id: 'recensement_famille', family: 'famille', icon: '🏠', name: 'Une famille de recensement en recensement', desc: 'La même famille, année de recensement après année : qui est là, les âges, les métiers, qui arrive, qui part.', targets: EF,
+            parts: [{k: 'fields', t: 'La famille', i: '👪', fields: [['Famille', 'text'], ['Chef de ménage', 'person'], ['Commune', 'text'], ['Adresse', 'text']]},
+                {k: 'table', t: 'Recensement par recensement', i: '📋', cols: [['Année', 'text'], ['Personne', 'person'], ['Place dans le ménage', 'choice', ['chef de ménage', 'épouse', 'enfant', 'parent', 'domestique', 'pensionnaire', 'autre']], ['Âge noté', 'text'], ['Métier noté', 'text'], ['Source', 'link']]},
+                {k: 'table', t: 'Qui arrive, qui part', i: '🚪', cols: [['Année', 'text'], ['Personne', 'person'], ['Ce qui change', 'choice', ['arrive', 'part', 'naît', 'meurt']], ['Pourquoi', 'text']]}, {k: 'house', t: 'Le foyer à une date', i: '🏡'}, {k: 'map', t: 'Carte', i: '🗺'}]},
+        {id: 'maison_proprietaires', family: 'famille', icon: '🏚', name: 'Maison et propriétaires', desc: 'La chaîne des ventes de propriétaire en propriétaire, le cadastre, qui y a vécu.', targets: EF,
+            parts: [{k: 'fields', t: 'La maison', i: '🏚', fields: [['Adresse', 'text'], ['Commune', 'text'], ['Section et parcelle du cadastre', 'text'], ['Construite', 'text']]},
+                {k: 'table', t: 'Chaîne des ventes', i: '🔗', cols: [['Date', 'date'], ['Vendeur', 'person'], ['Acheteur', 'person'], ['Prix (tel qu’écrit)', 'text'], ['Notaire', 'text'], ['Source', 'link']]},
+                {k: 'cadas', t: 'Plan cadastral', i: '📐'}, {k: 'addr', t: 'Qui y a vécu', i: '🏠'}, {k: 'photod', t: 'Photo à dater', i: '📸'}, {k: 'map', t: 'Carte', i: '🗺'}]},
+        {id: 'metier_detail', family: 'vie', icon: '🔨', name: 'Métier appris en détail', desc: 'Métier en détail : l’apprentissage, le maître, le salaire, les outils.', targets: PEF, from: 'Métiers',
+            fields: [['select', 'Statut', ['apprenti', 'compagnon', 'ouvrier', 'maître', 'patron', 'autre']], ['person', 'Maître d’apprentissage'], ['date', 'Apprentissage du'], ['date', 'Apprentissage jusqu’au'], ['text', 'Contrat d’apprentissage (notaire, date)'],
+                ['text', 'Salaire (tel qu’écrit)'], ['longtext', 'Outils et gestes'], ['text', 'Corporation, compagnonnage, livret'], ['media', 'Outils, photos, certificats'], ...SRC, ['auto', 'Montants et mesures expliqués', {calc: 'amounts'}]],
+            parts: [{k: 'fields', t: 'Le métier', i: '🔨', fields: [['Personne', 'person'], ['Métier', 'text'], ['Statut', 'choice', ['apprenti', 'compagnon', 'ouvrier', 'maître', 'patron', 'autre']], ['Lieu', 'text']]},
+                {k: 'fields', t: 'L’apprentissage', i: '🎓', fields: [['Maître', 'person'], ['Du', 'date'], ['Au', 'date'], ['Contrat', 'text']]}, {k: 'trade', t: 'Le métier autrefois', i: '📖'},
+                {k: 'table', t: 'Salaires', i: '💶', cols: [['Année', 'text'], ['Salaire (tel qu’écrit)', 'text'], ['Source', 'link']]}, {k: 'table', t: 'Outils', i: '🧰', cols: [['Outil', 'text'], ['À quoi il servait', 'text'], ['Encore dans la famille', 'check']]}, {k: 'cost', t: 'Prix et salaires de l’époque', i: '🥖'}]},
+        {id: 'maladie', family: 'vie', icon: '🩺', name: 'Maladie et cause de décès', desc: 'Ce qui est écrit dans l’acte, ce que ça voulait dire, le nom d’aujourd’hui, l’époque.', targets: PEF,
+            fields: [['select', 'Sorte', ['maladie', 'épidémie', 'accident', 'blessure', 'cause du décès', 'infirmité', 'autre']], ['text', 'Tel qu’écrit dans l’acte'], ['text', 'Ce que ça voulait dire'], ['text', 'Nom d’aujourd’hui'], ['date', 'Date'], ['place', 'Lieu'],
+                ['person', 'Médecin ou déclarant'], ['text', 'Épidémie de son époque'], ['longtext', 'Ce qu’on en sait'], ['url', 'Explication (lien)'], ['media', 'Acte, certificat'], ...SRC],
+            parts: [{k: 'fields', t: 'Ce qui est écrit', i: '🩺', fields: [['Personne', 'person'], ['Tel qu’écrit', 'text'], ['Date', 'date'], ['Dans l’acte de', 'text']]}, {k: 'oldword', t: 'Le mot et ce qu’il voulait dire', i: '🪶'},
+                {k: 'gloss', t: 'Les maladies d’autrefois', i: '📖'}, {k: 'epoque', t: 'Épidémies et contexte', i: '🌍'}, {k: 'press', t: 'Revue de presse', i: '📰'}]},
+        {id: 'voisins', family: 'famille', icon: '🏘', name: 'Voisins dans les recensements', desc: 'Qui vivait à côté, recensement par recensement, et leur lien avec la famille.', targets: PEF,
+            fields: [['text', 'Année du recensement'], ['person', 'Voisin ou voisine'], ['text', 'Maison, numéro'], ['select', 'Où', ['même maison', 'maison d’à côté', 'même rue', 'même hameau', 'même village']], ['text', 'Métier noté'],
+                ['select', 'Lien avec la famille', ['aucun connu', 'parent', 'parrain ou marraine', 'témoin', 'futur conjoint', 'employeur', 'ami', 'autre']], ['longtext', 'Ce qu’on sait de lui ou d’elle'], ...SRC],
+            parts: [{k: 'fields', t: 'La famille et sa maison', i: '🏠', fields: [['Famille', 'text'], ['Commune', 'text'], ['Rue ou hameau', 'text']]},
+                {k: 'table', t: 'Les voisins, recensement par recensement', i: '🏘', cols: [['Année', 'text'], ['Maison', 'text'], ['Voisin', 'person'], ['Métier', 'text'], ['Lien avec la famille', 'choice', ['aucun connu', 'parent', 'parrain ou marraine', 'témoin', 'futur conjoint', 'employeur', 'ami', 'autre']], ['Source', 'link']]},
+                {k: 'addr', t: 'Histoire de l’adresse', i: '🏠'}, {k: 'map', t: 'Carte', i: '🗺'}]},
+        {id: 'objet_famille', family: 'souvenirs', icon: '🏺', name: 'Objet de famille et ses propriétaires', desc: 'Une photo de l’objet, son histoire, qui l’a eu après qui, où il est aujourd’hui.', targets: PEF, from: 'Objet de famille',
+            fields: [['person', 'L’a eu'], ['date', 'Du'], ['date', 'Au'], ['select', 'Comment il l’a reçu', ['héritage', 'cadeau', 'achat', 'partage', 'autre']], ['person', 'Puis transmis à'], ...SRC],
+            parts: [{k: 'heirloom', t: 'L’objet et ses propriétaires', i: '🏺'}, {k: 'oral', t: 'Ce qu’on en raconte', i: '🗣'}, {k: 'files', t: 'Photos et papiers', i: '📎'}]},
+        {id: 'photo_groupe', family: 'souvenirs', icon: '📸', name: 'Photo de groupe', desc: 'Les personnes reconnues, numérotées sur la photo ; la date, l’occasion, ceux qui restent à identifier.', targets: PEF,
+            fields: [['media', 'La photo'], ['date', 'Date'], ['place', 'Lieu'], ['text', 'Occasion (mariage, communion, classe…)'], ['longtext', 'Qui est qui (n° 1, n° 2…)'], ['person', 'Sur la photo'], ['person', 'Sur la photo (2)'], ['person', 'Sur la photo (3)'], ['text', 'Photographe'], ...SRC],
+            parts: [{k: 'photonum', t: 'Qui est qui sur la photo', i: '🔢'}, {k: 'photod', t: 'Dater la photo', i: '📸'},
+                {k: 'table', t: 'Encore à identifier', i: '❔', cols: [['N°', 'text'], ['Indice', 'text'], ['Personne possible', 'person'], ['Sûr', 'check']]}, {k: 'oral', t: 'Ce qu’en disent les proches', i: '🗣'}]},
+        {id: 'question', family: 'outils', icon: '❓', name: 'Question à trancher', desc: 'Bloc question : une question, ses réponses possibles, la réponse choisie et pourquoi.', targets: PEF,
+            fields: [['text', 'La question'], ['longtext', 'Réponses possibles'], ['text', 'Réponse choisie'], ['longtext', 'Pourquoi'], ['select', 'État', ['ouverte', 'tranchée', 'à revoir']], ['date', 'Tranchée le'], ['person', 'Personne concernée'], ...SRC],
+            parts: [{k: 'fields', t: 'La question', i: '❓', fields: [['Question', 'text'], ['Personne concernée', 'person'], ['Posée le', 'date'], ['État', 'choice', ['ouverte', 'tranchée', 'à revoir']]]},
+                {k: 'table', t: 'Réponses possibles', i: '⚖️', cols: [['Réponse', 'text'], ['Pour', 'text'], ['Contre', 'text'], ['Choisie', 'check']]},
+                {k: 'fields', t: 'La réponse choisie', i: '✅', fields: [['Réponse choisie', 'text'], ['Pourquoi', 'text'], ['Tranchée le', 'date']]}, {k: 'falsify', t: 'Ce qui ferait changer d’avis', i: '🔄'}]},
+        {id: 'calcul', family: 'outils', icon: '🧮', name: 'Calcul d’âges et de durées', desc: 'Bloc calcul : âges, durées et écarts calculés tout seuls à partir des dates.', targets: PEF,
+            fields: [['text', 'Événement'], ['date', 'Date'], ['person', 'Personne concernée'], ['longtext', 'Note'], ['text', 'Source (cote, registre, page)'], ['auto', 'Âges, durées et écarts', {calc: 'gaps'}]],
+            parts: [{k: 'dcalc', t: 'Âges, durées et écarts', i: '📏'}, {k: 'datecalc', t: 'Convertisseur de dates', i: '🧮'}]},
     ];
     /** fondus (montrés une seule fois) : le modèle demandé → où il est */
     const MERGED_MODELS = [
@@ -152,6 +229,13 @@
         {name: 'Santé et cause du décès', icon: '🩺', into: 'Santé', where: 'app'},
         {name: 'Témoignage de famille', icon: '🗣', into: 'Témoignage enregistré', where: 'model'},
         {name: 'Une maison de famille', icon: '🏚', into: 'Maison de famille', where: 'model'},
+        // modeles-blocs-3 : 6 idées qui existaient déjà (améliorées là où elles sont)
+        {name: 'Succession à dépouiller', icon: '⚖️', into: 'Succession et héritage', where: 'model'},
+        {name: 'Parcours militaire', icon: '🎖', into: 'Service militaire', where: 'model'},
+        {name: 'Émigration', icon: '🚢', into: 'Émigration ou grand voyage', where: 'model'},
+        {name: 'Lettre ou carte postale', icon: '✉️', into: 'Correspondance d’une personne', where: 'model'},
+        {name: 'Parrains et marraines', icon: '🤝', into: 'Parrainages', where: 'app'},
+        {name: 'Recette de famille', icon: '🍲', into: 'Recettes et savoir-faire', where: 'app'},
     ];
     const fits = (m, tg) => tg.length > 0 && tg.every(t => m.targets.includes(t));
     const byId = id => MODELS.find(m => m.id === id) || null;

@@ -49,9 +49,9 @@
             ['text', 'Activité'], ['text', 'Club, association, société'], ['place', 'Lieu'], ['date', 'Depuis'], ['date', 'Jusqu’à'],
             ['text', 'Rôle (membre, président, capitaine…)'], ['text', 'Résultats, prix'], ['person', 'Avec qui'], ['longtext', 'Souvenirs'],
             ['media', 'Photos, programmes, cartes de membre'], ...SRC]},
-        {key: 'recettes', icon: '🍽', name: 'Recettes et savoir-faire', desc: 'Recettes, gestes, tours de main, transmis par qui et à qui.', repeatable: 1, fields: [
+        {key: 'recettes', icon: '🍽', name: 'Recettes et savoir-faire', desc: 'Recettes, gestes, tours de main : qui les faisait, transmis par qui et à qui.', repeatable: 1, fields: [
             ['select', 'Sorte', ['recette', 'conserve', 'remède de grand-mère', 'geste de métier', 'couture, broderie', 'tricot', 'jardinage', 'bricolage', 'cuisine de fête', 'autre']],
-            ['text', 'Nom'], ['longtext', 'Ingrédients, matériel'], ['longtext', 'Étapes, gestes'], ['text', 'Pour combien, durée'], ['text', 'Occasion, saison'],
+            ['text', 'Nom'], ['person', 'Qui la faisait'], ['longtext', 'Ingrédients, matériel'], ['longtext', 'Étapes, gestes'], ['text', 'Pour combien, durée'], ['text', 'Occasion, saison'],
             ['person', 'Transmis par'], ['person', 'Transmis à'], ['text', 'Région, terroir'], ['media', 'Photos, carnet, film'], ...SRC]},
         {key: 'apparence', icon: '👕', name: 'Apparence au fil du temps', desc: 'Photos datées et signalements : taille, cheveux, yeux, signes.', repeatable: 1, fields: [
             ['date', 'Date'], ['text', 'Âge à ce moment'], ['text', 'Taille'], ['text', 'Cheveux'], ['text', 'Yeux'], ['text', 'Visage, teint'], ['text', 'Signes particuliers'],
@@ -70,8 +70,8 @@
             ['select', 'Sorte', ['carnet', 'journal intime', 'livre de comptes', 'livre de raison', 'lettre', 'poème', 'chanson', 'mémoires', 'cahier de recettes', 'article', 'autre']],
             ['text', 'Titre'], ['date', 'Du'], ['date', 'Au'], ['text', 'Nombre de pages'], ['text', 'Où il se trouve'], ['person', 'Gardé par'],
             ['longtext', 'Extrait, transcription'], ['media', 'Scans'], ...SRC]},
-        {key: 'parrainages', icon: '🤝', name: 'Parrainages', desc: 'Ses filleuls, son parrain et sa marraine, reliés aux fiches.', repeatable: 1, fields: [
-            ['select', 'Lien', ['son parrain', 'sa marraine', 'son filleul', 'sa filleule']], ['person', 'Personne'], ['date', 'Date du baptême'], ['place', 'Lieu'],
+        {key: 'parrainages', icon: '🤝', name: 'Parrainages', desc: 'Parrains, marraines et filleuls : qui ils étaient, leur lien avec la famille, reliés aux fiches.', repeatable: 1, fields: [
+            ['select', 'Lien', ['son parrain', 'sa marraine', 'son filleul', 'sa filleule']], ['person', 'Personne'], ['text', 'Qui il ou elle était (métier, âge)'], ['select', 'Lien avec la famille', ['grand-parent', 'oncle', 'tante', 'frère', 'sœur', 'cousin', 'cousine', 'voisin', 'ami', 'employeur', 'aucun', 'autre']], ['date', 'Date du baptême'], ['place', 'Lieu'],
             ['text', 'Paroisse'], ['longtext', 'Notes'], ['media', 'Acte'], ...SRC, ['auto', 'Repris des actes (parrain, marraine, témoin)', {calc: 'godchildren'}]]},
         {key: 'fonctions', icon: '🏛', name: 'Fonctions publiques', desc: 'Maire, conseiller, garde champêtre, juge de paix… avec les dates.', repeatable: 1, fields: [
             ['select', 'Fonction', ['maire', 'adjoint', 'conseiller municipal', 'conseiller général', 'garde champêtre', 'garde forestier', 'juge de paix', 'greffier', 'notaire', 'huissier', 'percepteur, receveur', 'instituteur public', 'secrétaire de mairie', 'cantonnier', 'sapeur-pompier', 'syndic', 'autre']],

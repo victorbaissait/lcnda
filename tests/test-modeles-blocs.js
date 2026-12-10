@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* 🧩 Les modèles de l'Éditeur de blocs (« ＋ Nouveau bloc » → « Par quoi commencer ? » : assets/js/heritage-modeles-blocs.js,
  *  assets/js/heritage-more.js ; les blocs de la fiche en plus : assets/js/heritage-blocs-personne-plus.js).
- *  « Bloc vide » toujours en tête ; les 4 modèles d'avant + 31 nouveaux, puis 20 de plus (51) (+ 5 fondus dans un bloc ou un modèle déjà là, montrés une fois) ;
+ *  « Bloc vide » toujours en tête ; les 4 modèles d'avant + 31 nouveaux, puis 20 de plus (51), puis 12 de plus (63) (+ 11 fondus dans un bloc ou un modèle déjà là, montrés une fois) ;
  *  les blocs de l'app (Poilu, Sépulture, Recensement…) et les 20 blocs de la fiche en plus ; filtrés par les cases Personnes / Enquêtes /
  *  Fiches ; 🔍 une seule recherche ; ⭐ Mes blocs ; aucun nom en double ; chaque modèle ouvre l'éditeur pour ses cibles, chaque pièce se
  *  retire ; quelques blocs enregistrés depuis un modèle de chaque cible ; 390 px clair et sombre ; aucune erreur, aucun dialogue.
@@ -59,10 +59,10 @@ echo json_encode(['pierre' => (int) $pdo->lastInsertId()]);`], {cwd: root, encod
         const M = await p.evaluate(() => { const B = window.LCNDA_EXT.blocModels; return {models: B.MODELS.map(m => ({id: m.id, name: m.name, targets: m.targets, old: m.old, from: m.from || '', fromParts: m.fromParts || '', family: m.family, nf: (m.fields || []).length + (m.extra || []).length, np: (m.parts || []).length, kinds: (m.parts || []).map(x => x.k)})), merged: B.MERGED_MODELS, fams: B.FAMILIES.map(f => f[0])}; });
         const fitsTg = (m, tg) => tg.length && tg.every(x => m.targets.includes(x));
 
-        await t('le compte : 4 modèles d’avant + 51 nouveaux + 5 fondus (56 demandés), chacun dans une famille connue ; aucun nom en double', async () => {
-            assert.strictEqual(M.models.length, 55); assert.strictEqual(M.models.filter(m => m.old !== undefined).length, 4);
+        await t('le compte : 4 modèles d’avant + 63 nouveaux + 11 fondus (74 demandés), chacun dans une famille connue ; aucun nom en double', async () => {
+            assert.strictEqual(M.models.length, 67); assert.strictEqual(M.models.filter(m => m.old !== undefined).length, 4);
             assert.deepStrictEqual(M.models.filter(m => m.old !== undefined).map(m => m.old).sort(), [0, 1, 2, 3]);
-            assert.strictEqual(M.models.filter(m => m.old === undefined).length + M.merged.length, 56, '56 modèles demandés');
+            assert.strictEqual(M.models.filter(m => m.old === undefined).length + M.merged.length, 74, '74 modèles demandés (56, puis 18 de modeles-blocs-3)');
             assert.ok(M.models.every(m => M.fams.includes(m.family)));
             const names = M.models.map(m => m.name); assert.strictEqual(new Set(names).size, names.length, 'noms uniques');
             const ids = M.models.map(m => m.id); assert.strictEqual(new Set(ids).size, ids.length);

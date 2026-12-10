@@ -743,7 +743,7 @@
                 ${person ? `<h4>${esc(i18n('Partir d’un bloc de l’app'))}</h4><p class="muted">${esc(i18n('Ses champs sont repris dans un bloc à toi, que tu modifies comme tu veux (le bloc de l’app ne change pas).'))}</p>
                 ${grp('app_fiche', i18n('Blocs de la fiche'), APP_BLOCK_TEMPLATES.map((t, i) => t.group === 'fiche' ? btn(t, `data-h-tpl-app="${i}"`, flds(t.fields)) : '').join(''))}
                 ${grp('app_patri', i18n('Patrimoine, histoire, documents'), APP_BLOCK_TEMPLATES.map((t, i) => t.group !== 'fiche' ? btn(t, `data-h-tpl-app="${i}"`, flds(t.fields)) : '').join(''))}
-                ${grp('app_plus', `🧩 ${i18n('Blocs de la fiche en plus')}`, bppList().map(c => btn(c, `data-h-tpl-bpp="${esc(c.key)}"`, flds(c.fields))).join(''))}` : ''}
+                ${grp('app_plus', `🧩 ${i18n('Blocs de la fiche en plus')}`, bppList().map(c => btn(c, `data-h-tpl-bpp="${esc(c.key)}"`, (c.desc ? i18n(c.desc) + ' · ' : '') + flds(c.fields))).join(''))}` : ''}
                 ${hosts.length ? `<h4>${esc(i18n(person ? 'Pour les enquêtes et les fiches : partir d’un morceau' : 'Partir d’un morceau'))}</h4><p class="muted">${esc(i18n('Ton bloc est fait de morceaux de la bibliothèque des blocs (tableau, fiche à champs, questions-réponses…) : tu en ajoutes d’autres ensuite. Seuls ceux qui vont dans {w} sont proposés.', {w: hosts.map(h => i18n(BE_TARGETS.find(x => x[0] === h)[2])).join(i18n(' et '))}))}</p>${kinds || `${window.LCNDA_APP.empty(i18n('Aucun morceau ne va partout à la fois.'))}`}` : ''}`;
         };
         /** un morceau d'un modèle : sa sorte toute neuve, son titre, ses colonnes ou ses champs */
