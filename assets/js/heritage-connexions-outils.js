@@ -156,15 +156,22 @@
         }});
 
     /* 📊 Diagrammes : les titres comptent ; la source va dans « Source / note en bas » */
-    const dgSrc = el => el.closest('.h-dg-dlg')?.querySelector('[data-opt="source"]');
-    tool({id: 'diagram', icon: '📊', dlg: '.h-dg-dlg', bar: '.h-dg-dlg .h-dg-top', inst: () => document.querySelector('dialog.h-dg-dlg[open], .h-dg-dlg.h-dg-inline') /* l'éditeur dans l'onglet 📈 Diagrammes aussi */, name: () => T('le diagramme'), noReceive: true,
-        main: d => { let el = d.querySelector('[data-opt="title"]'); if (!el) { d.querySelector('[data-dg-tab="opts"]')?.click(); el = d.querySelector('[data-opt="title"]'); } return el; }, // le titre (onglet « Réglages »)
-        host: {field: el => !!el.closest?.('.h-dg-dlg') && el.matches('[data-opt="title"], [data-opt="subtitle"], [data-opt="source"]'), match: el => !!el.closest?.('.h-dg-dlg') && el.matches?.('[data-opt]'),
-            said: (items, el) => (el?.matches?.('[data-opt="source"]') || !items.some(srcOf) ? '' : '📎 Inséré ; la source est dans « Source / note en bas »'),
-            render: ({text}, el) => (el.matches('[data-opt="source"]') ? null : {text: text.replace(/\s*\[↗ [^\]]*\]/g, '')}),
+    // (le titre, le sous-titre et la source s'écrivent dans ⚙️ Personnaliser → 🔤 Textes autour du dessin, heritage-diagram-textes.js ; [data-opt] : avant)
+    const DG_TITLE = '[data-opt="title"], [data-dgtx="title"][data-p="text"]', DG_SRC = '[data-opt="source"], [data-dgtx="src"][data-p="text"]';
+    const DG_FIELDS = `${DG_TITLE}, [data-opt="subtitle"], [data-dgtx="sub"][data-p="text"], ${DG_SRC}`;
+    // (écrire le titre redessine le panneau : on cherche la case de la source à nouveau, dans l'éditeur ouvert)
+    const dgOpen = () => document.querySelector('dialog.h-dg-dlg[open], .h-dg-dlg.h-dg-inline');
+    const dgSrc = el => (el?.isConnected ? el.closest('.h-dg-dlg') : dgOpen())?.querySelector(DG_SRC);
+    const dgSet = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); };
+    tool({id: 'diagram', icon: '📊', dlg: '.h-dg-dlg', bar: '.h-dg-dlg .h-dg-top', inst: dgOpen /* l'éditeur dans l'onglet 📈 Diagrammes aussi */, name: () => T('le diagramme'), noReceive: true,
+        main: d => { let el = d.querySelector(DG_TITLE); if (!el) { d.querySelector('[data-dg-tab="perso"]')?.click(); el = d.querySelector(DG_TITLE); }
+            const sec = el?.closest('details'); if (sec && !sec.open) sec.open = true; return el; }, // le titre (⚙️ Personnaliser → 🔤 Textes autour du dessin)
+        host: {field: el => !!el.closest?.('.h-dg-dlg') && el.matches(DG_FIELDS), match: el => !!el.closest?.('.h-dg-dlg') && el.matches?.('[data-opt], [data-dgtx]'),
+            said: (items, el) => (el?.matches?.(DG_SRC) || !items.some(srcOf) ? '' : '📎 Inséré ; la source est dans « Source / note en bas »'),
+            render: ({text}, el) => (el.matches(DG_SRC) ? null : {text: text.replace(/\s*\[↗ [^\]]*\]/g, '')}),
             cite: (el, items) => { const s = dgSrc(el); if (!s || el === s) return null; const add = [...new Set(items.map(srcOf).filter(Boolean))].filter(x => !s.value.includes(x)); if (!add.length) return null;
-                const before = s.value; s.value = [before, ...add].filter(Boolean).join(' · '); s.dispatchEvent(new Event('input', {bubbles: true}));
-                return () => { s.value = before; s.dispatchEvent(new Event('input', {bubbles: true})); }; }}});
+                const before = s.value; dgSet(s, [before, ...add].filter(Boolean).join(' · '));
+                return () => { const s2 = s.isConnected ? s : dgOpen()?.querySelector(DG_SRC); if (s2) dgSet(s2, before); }; }}});
 
     /* 📖 Livre de famille : le « Mot de la fin » à l'écran (la destination existante, heritage-connexions.js, quand le livre n'est pas ouvert) */
     const bookForm = () => { const f = document.getElementById('family-book-form'); return f && f.getClientRects().length && f.elements.epilogue ? f : null; };

@@ -22,6 +22,18 @@ const { spawn, spawnSync } = require('node:child_process');
 const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-server');
 const S = require('../assets/js/heritage-successoral-core.js');
 
+// un onglet du dossier : visible → clic ; sinon (rangé dans « Plus ▾ », la ligne est pleine) → on l'ouvre par « Plus ▾ », comme on le ferait à la main
+// (comme dans tests/test-successoral-outils.js)
+const succTab = async (pg, k) => {
+    const sel = `[data-succ-tab="${k}"]`; await pg.waitForSelector(sel, {state: 'attached'});
+    const {out, title} = await pg.$eval(sel, b => ({out: b.classList.contains('succ-tab-out') || !b.offsetWidth, title: b.getAttribute('title') || b.textContent.trim()}));
+    if (!out) return pg.click(sel);
+    await pg.click('[data-succ-more]'); await pg.waitForSelector('.ui-actmenu .ui-actmenu-i');
+    const item = pg.locator('.ui-actmenu .ui-actmenu-i', {hasText: title}).first();
+    assert.ok(await item.count(), `« ${title} » est proposé dans « Plus ▾ »`);
+    await item.click();
+    await pg.waitForFunction(s => document.querySelector(s)?.classList.contains('is-active'), sel, {timeout: 10000});
+};
 const appRoot = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS || '';
 let failed = 0;
@@ -257,7 +269,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                     await pg.waitForSelector('[data-succ-open]'); await noSide(pg); await shot(pg, `liste-${tag}`);
                     await pg.click('[data-succ-open]'); await pg.waitForSelector('.succ-tabs');
                     for (const tab of ['dossier', 'heirs', 'tree', 'pieces', 'contacts', 'notary', 'journal', 'fees']) {
-                        await pg.click(`[data-succ-tab="${tab}"]`); await pg.waitForTimeout(350); await noSide(pg); await shot(pg, `${tab}-${tag}`, true);
+                        await succTab(pg, tab); await pg.waitForTimeout(350); await noSide(pg); await shot(pg, `${tab}-${tag}`, true);
                     }
                     assert.deepEqual(errs, []); await ctx.close();
                 });
@@ -265,7 +277,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             await t('⚖️ Droit et parts : la loi, le régime (gardé), l’actif (jamais gardé), le testament, les droits estimés, l’étranger ; 🗂 Suivi : étapes et sources (gardées, ↶)', async () => {
                 const { ctx, pg, errs } = await open(1440, 900, false, '#successoral');
                 await pg.waitForSelector('[data-succ-open]'); await pg.click('[data-succ-open]'); await pg.waitForSelector('[data-succ-tab="droit"]');
-                await pg.click('[data-succ-tab="droit"]'); await pg.waitForSelector('.sd [data-sd="law"]');
+                await succTab(pg, 'droit'); await pg.waitForSelector('.sd [data-sd="law"]');
                 assert.match(await pg.textContent('.sd'), /Droit d’aujourd’hui/);
                 await pg.selectOption('.sd [data-sd="matrim"]', 'separation'); await pg.waitForTimeout(500);
                 await pg.fill('.sd [data-sdm="net"]', '300000'); await pg.dispatchEvent('.sd [data-sdm="net"]', 'change'); await pg.waitForSelector('.sd .sd-sum');
@@ -273,7 +285,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 await pg.fill('.sd [data-sd="residence"]', 'Belgique'); await pg.dispatchEvent('.sd [data-sd="residence"]', 'change'); await pg.waitForTimeout(500);
                 assert.match(await pg.textContent('.sd'), /règlement européen 650\/2012/);
                 const Dx = await get('get', { id: c2.id }); assert.equal(Dx.options.droit.matrim, 'separation'); assert.equal(Dx.options.droit.residence, 'Belgique'); assert.doesNotMatch(JSON.stringify(Dx.options), /300000/, 'l’actif n’est jamais gardé');
-                await pg.click('[data-succ-tab="suivi"]'); await pg.waitForSelector('.sd-kanban [data-sd-stage="22"]');
+                await succTab(pg, 'suivi'); await pg.waitForSelector('.sd-kanban [data-sd-stage="22"]');
                 await pg.selectOption('.sd-kanban [data-sd-stage="22"]', 'contacte'); await pg.waitForSelector('.sd-col[data-sd-col="contacte"] [data-sd-card="22"]');
                 await pg.click('.sd-kanban [data-sd-src="22"]'); await pg.waitForSelector('.sd-srcdlg [data-ssadd]');
                 await pg.click('.sd-srcdlg [data-ssadd="Fichier des décès (INSEE)"]'); await pg.click('.sd-srcdlg [data-ok]'); await pg.waitForTimeout(500);
@@ -303,28 +315,28 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 assert.equal(await pg.$('.sd-wiz'), null, '↶ ferme le pas à pas');
                 assert.ok(!(await get('list')).items.some(c => /Louis MAZAUD/.test(c.title || '')), '↶ supprime le dossier');
                 await pg.evaluate(() => window.LCNDA_EXT.successoral.openCase(0)); await pg.waitForTimeout(500);
-                await pg.click('[data-succ-open]'); await pg.waitForSelector('[data-succ-tab="droit"]'); await pg.click('[data-succ-tab="droit"]'); await pg.waitForSelector('.sd [data-sd-noto]');
+                await pg.click('[data-succ-open]'); await pg.waitForSelector('[data-succ-tab="droit"]'); await succTab(pg, 'droit'); await pg.waitForSelector('.sd [data-sd-noto]');
                 await pg.fill('.sd [data-sd-noto]', 'Suzanne MAZAUD 1/3\nInconnu DUPONT 1/6'); await pg.dispatchEvent('.sd [data-sd-noto]', 'change'); await pg.waitForTimeout(400);
                 const tx = await pg.textContent('.sd'); assert.match(tx, /pareil/); assert.match(tx, /pas dans l’acte/); assert.match(tx, /Inconnu DUPONT/);
-                await pg.click('[data-succ-tab="notary"]'); await pg.waitForSelector('[data-sd-wp]');
+                await succTab(pg, 'notary'); await pg.waitForSelector('[data-sd-wp]');
                 assert.equal(await pg.evaluate(() => typeof window.LCNDA_EXT.openTextDoc), 'function');
                 await noSide(pg); assert.deepEqual(errs, []); await ctx.close();
             });
             await t('héritiers : parts, total 1, autre hypothèse, liens Légifrance ; arbre ; notaire ; ⋯ de la fiche ; modèles du traitement de texte seulement en usage successoral', async () => {
                 const { ctx, pg, errs } = await open(1440, 900, false, '#successoral');
                 await pg.evaluate(() => { localStorage.setItem('genealogie-succ-tab', JSON.stringify('heirs')); });
-                await pg.waitForSelector('[data-succ-open]'); await pg.click('[data-succ-open]'); await pg.click('[data-succ-tab="heirs"]'); await pg.waitForSelector('.succ-table');
+                await pg.waitForSelector('[data-succ-open]'); await pg.click('[data-succ-open]'); await succTab(pg, 'heirs'); await pg.waitForSelector('.succ-table');
                 const txt = await pg.textContent('.succ-table'); assert.match(txt, /1\/3/); assert.match(txt, /1\/12/);
                 assert.match(await pg.textContent('tfoot'), /1/);
                 assert.match(await pg.textContent('.succ-hyp'), /André MAZAUD/);
                 const links = await pg.$$eval('a.succ-law', as => as.map(a => [a.href, a.target]));
                 assert.ok(links.length >= 8); assert.ok(links.every(([h, tg]) => /^https:\/\/www\.legifrance\.gouv\.fr\//.test(h) && tg === '_blank'));
-                await pg.click('[data-succ-tab="tree"]'); await pg.waitForSelector('svg.succ-tree');
+                await succTab(pg, 'tree'); await pg.waitForSelector('svg.succ-tree');
                 assert.ok(await pg.locator('[data-succ-node]').count() >= 10);
-                await pg.click('[data-succ-tab="notary"]'); await pg.waitForSelector('.succ-npreview');
+                await succTab(pg, 'notary'); await pg.waitForSelector('.succ-npreview');
                 const np = await pg.textContent('.succ-npreview'); assert.match(np, /TABLEAU GÉNÉALOGIQUE/); assert.match(np, /Suzanne MAZAUD/); assert.doesNotMatch(np, /place de l’Église/, 'pas d’adresse sans la case');
                 await pg.check('[data-succ-naddr]'); assert.match(await pg.textContent('.succ-npreview'), /place de l’Église/);
-                await pg.click('[data-succ-tab="contacts"]'); await pg.click('[data-succ-letter="contrat"]'); await pg.waitForSelector('dialog[open] textarea[name=letter]');
+                await succTab(pg, 'contacts'); await pg.click('[data-succ-letter="contrat"]'); await pg.waitForSelector('dialog[open] textarea[name=letter]');
                 const letter = await pg.inputValue('dialog[open] textarea[name=letter]'); assert.doesNotMatch(letter, /CONTRAT DE RÉVÉLATION/, 'le brouillon de l’app est retiré par défaut (réglage contract_builtin, heritage-successoral-plus2b.js)'); assert.match(letter, /\{siret\}/, 'une page vide avec les champs'); assert.doesNotMatch(letter, /Marcel/, 'le défunt n’est pas révélé');
                 await shot(pg, 'contrat'); await pg.keyboard.press('Escape');
                 const items = await pg.evaluate(() => window.LCNDA_EXT.personMoreItems.map(f => { try { return f({person: {id: 10, living_status: 'deceased'}, events: []})?.label; } catch (_) { return null; } }).filter(Boolean));

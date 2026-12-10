@@ -104,12 +104,12 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             await closeAll();
             await p.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, {spec: window.LCNDA_EXT.diagramsInternals.presetSpec({kind: Object.keys(window.LCNDA_EXT.diagramRender.KINDS)[0]}), name: 'Essai DURAND'})); await p.waitForSelector('.h-dg-dlg[open] .cx-tool-btns', {timeout: 20000}); await sleep(500);
             assert.ok(await p.$('.h-dg-dlg .cx-tool-btns [data-cx-tool-ins]'), 'le 📎 dans la barre'); assert.ok(!await p.$('.h-dg-dlg .cx-tool-btns [data-cx-tool-add]'), 'rien à recevoir : pas de 📥');
-            await p.click('.h-dg-dlg [data-cx-tool-ins]'); await p.waitForSelector('.cx-qi'); assert.ok(await p.$('.h-dg-dlg [data-opt="title"]'), 'l’onglet Réglages, le titre'); await p.keyboard.type('Léonard MAZAUD');
+            await p.click('.h-dg-dlg [data-cx-tool-ins]'); await p.waitForSelector('.cx-qi'); assert.ok(await p.$('.h-dg-dlg [data-dgtx="title"][data-p="text"]'), '⚙️ Personnaliser → 🔤 Textes autour du dessin, le titre'); await p.keyboard.type('Léonard MAZAUD');
             await p.waitForFunction(() => [...document.querySelectorAll('.cx-qi .cx-qi-r')].some(r => /Naissance de Léonard/.test(r.textContent)), null, {timeout: 15000});
             await p.evaluate(() => [...document.querySelectorAll('.cx-qi .cx-qi-r')].find(x => /Naissance de Léonard/.test(x.textContent)).click()); await sleep(800);
-            const v = await p.evaluate(() => ({t: document.querySelector('.h-dg-dlg [data-opt="title"]').value, s: document.querySelector('.h-dg-dlg [data-opt="source"]')?.value}));
+            const v = await p.evaluate(() => ({t: document.querySelector('.h-dg-dlg [data-dgtx="title"][data-p="text"]').value, s: document.querySelector('.h-dg-dlg [data-dgtx="src"][data-p="text"]')?.value}));
             assert.match(v.t, /Naissance de Léonard MAZAUD/); assert.ok(!/↗/.test(v.t), v.t); assert.match(v.s || '', /Treignac/);
-            await clickUndo(); const w = await p.evaluate(() => ({t: document.querySelector('.h-dg-dlg [data-opt="title"]').value, s: document.querySelector('.h-dg-dlg [data-opt="source"]')?.value}));
+            await clickUndo(); const w = await p.evaluate(() => ({t: document.querySelector('.h-dg-dlg [data-dgtx="title"][data-p="text"]').value, s: document.querySelector('.h-dg-dlg [data-dgtx="src"][data-p="text"]')?.value}));
             assert.ok(!/Léonard/.test(w.t) && !/Treignac/.test(w.s || ''), JSON.stringify(w));
         });
         await t('8 · 📖 Livre de famille : « Ici : le Livre » ; du panier, un paragraphe du « Mot de la fin » avec la source ; ↶', async () => {

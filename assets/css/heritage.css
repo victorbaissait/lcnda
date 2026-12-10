@@ -5330,7 +5330,8 @@ dialog.modal.h-lot > .modal-actions { position:sticky; bottom:0; z-index:5; back
    sans réglage (« comme avant ») rien ne change. La colonne des noms s'élargit avec eux (--mt-off, calculé par le montage). */
 .h-avx-montage.mt-tbtn .h-mt-lname { width: calc(var(--mt-off, 150px) - 4px); }
 .h-avx-montage.mt-tbtn .h-mt-lname .h-mt-tbtns { gap: 4px; flex-wrap: nowrap; }
-.h-avx-montage.mt-tbtn .h-mt-lname .h-mt-tbtns button { width: var(--mt-tbtn); height: var(--mt-tbtn); min-width: var(--mt-tbtn); min-height: var(--mt-tbtn); padding: 0; margin: 0; font-size: calc(var(--mt-tbtn) * .55); line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+/* (!important : le réglage passe avant les tailles fixes des petits boutons communs — 29 px de .ia-mate, 22 px de .ia-tool, app-harmony.js) */
+.h-avx-montage.mt-tbtn .h-mt-lname .h-mt-tbtns button { width: var(--mt-tbtn) !important; height: var(--mt-tbtn) !important; min-width: var(--mt-tbtn) !important; min-height: var(--mt-tbtn) !important; padding: 0 !important; margin: 0; font-size: calc(var(--mt-tbtn) * .55); line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .h-mt-lname .h-mt-tbtns button.ord-arrow, .h-mt-lname .h-mt-tbtns button.icon-action.ia-auto { background: var(--white) !important; } /* ↑ ↓ 🗑 : le même fond que 👁 🔓 (en mode sombre aussi) */
 .h-mt-keysdlg .h-mt-keysbody { padding: 0 20px 12px; overflow: auto; }
 /* H10 lot A : les deux onglets de page du « Cercle autour des ancêtres » (C5), au-dessus de la barre de chaque onglet */

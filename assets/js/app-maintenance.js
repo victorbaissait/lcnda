@@ -432,7 +432,7 @@
   </form>
 </section>
 
-<section class="maintenance-panel full-width" style="padding:0;overflow:hidden;margin-top:1.5rem">
+<section class="maintenance-panel full-width" style="overflow:hidden;margin-top:1.5rem">
   <div class="data-table-wrap"><table class="data-table" id="event-types-table">
     <colgroup><col style="width:48px"><col style="min-width:160px;width:auto"><col style="width:90px"><col style="width:100px"><col style="width:60px"><col style="width:220px"><col style="width:90px"><col style="width:200px"><col style="width:80px"><col style="width:210px"></colgroup>
     <thead><tr><th></th><th>Nom</th><th>Portée</th><th>Tag GEDCOM</th><th>Couleur</th><th>Pictogramme</th><th>Artiste</th><th>Champs œuvre</th><th>Utilisation</th><th></th></tr></thead>

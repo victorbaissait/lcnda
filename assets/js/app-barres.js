@@ -455,7 +455,9 @@
     document.addEventListener('toggle', e => { const d = e.target; if (!(d instanceof Element) || !d.matches('[data-bar-key] > details.ui-ph-more')) return;
         const menu = d.querySelector(':scope > .ui-ph-menu'); if (!menu) return;
         d.parentElement.classList.toggle('bar-menu-up', d.open); // (la barre passe devant le reste de la page tant que son ⋯ est ouvert)
-        if (d.open) placeMenu(d); else { menu.classList.remove('bar-menu-open'); menu.style.cssText = ''; } }, true);
+        // (un ⋯ ouvert hors de l'écran — par un raccourci, par le code — : on le ramène d'abord à l'écran, sinon son menu fixe serait placé hors de vue)
+        if (d.open) { const sr = d.querySelector(':scope > summary')?.getBoundingClientRect(); if (sr && (sr.bottom < 0 || sr.top > innerHeight)) d.querySelector(':scope > summary').scrollIntoView({block: 'nearest'}); placeMenu(d); }
+        else { menu.classList.remove('bar-menu-open'); menu.style.cssText = ''; } }, true);
     window.addEventListener('scroll', e => document.querySelectorAll('[data-bar-key] > details.ui-ph-more[open]').forEach(d => { if (!(e.target instanceof Node && d.contains(e.target))) placeMenu(d); }), true); // (pas quand on fait défiler le menu lui-même)
 
     UI.bars = {KEY, STATES, prefsOf, savePrefs, prepare, plan, arrange, fit, open, autoKey, readOnly, schedule, nameOf, tool, rich, holds, menuOrder};

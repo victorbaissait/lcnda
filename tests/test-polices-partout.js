@@ -174,6 +174,7 @@ const finish = () => { console.log(`${failed ? '✗' : '✓'} polices partout : 
             await page.evaluate(() => { location.hash = '#diagrammes/nouveau/dessin'; });
             const tile = page.locator('.h-dg-tile', { hasText: 'Carte à dessiner' }).first(); await tile.waitFor({ timeout: 60000 }); await tile.click();
             await page.waitForSelector('dialog.cl-tool[open] [data-cl-map] svg', { timeout: 30000 });
+            // (une carte neuve est vierge, sans titre : la police se voit sur les textes posés sur la carte, l'échelle, le nord)
             await page.click('.cl-tool [data-cl-li="_fond"] [data-cl-pick]'); const S = '.cl-tool select[data-cl-k="theme.font"]'; await page.waitForSelector(S);
             const m = await menu(page, S); full(m, 'carte à dessiner'); assert.ok(m.btn, 'bouton « Aa… » posé tout seul'); assert.deepEqual(m.acts, ['other', 'pc']);
             await shot(page, 'carte-a-dessiner-1400');
@@ -183,11 +184,11 @@ const finish = () => { console.log(`${failed ? '✗' : '✓'} polices partout : 
             assert.equal(await page.evaluate(() => document.activeElement?.matches('[data-lcf-other]')), true, 'le curseur dans « Autre police… »');
             await page.keyboard.type('Police Carte Test'); await page.keyboard.press('Enter'); await page.waitForSelector('dialog.lcf-dlg', { state: 'detached' });
             assert.equal(await page.inputValue(S), 'local:Police Carte Test');
-            await until(page, () => /Police Carte Test/.test(document.querySelector('.cl-tool svg [data-cl-drag="title"] text')?.getAttribute('font-family') || ''), null, 'police du titre');
+            await until(page, () => [...document.querySelectorAll('.cl-tool svg [data-cl-drag] [font-family], .cl-tool svg [data-cl-drag][font-family]')].some(e => /Police Carte Test/.test(e.getAttribute('font-family'))), null, 'police des textes de la carte');
             await page.click(`${S} + .lcf-btn`); await page.waitForSelector('dialog.lcf-dlg[open] .lcf-row');
             await page.fill('dialog.lcf-dlg [data-lcf-q]', 'didot'); await page.waitForTimeout(150); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
             await page.waitForSelector('dialog.lcf-dlg', { state: 'detached' }); assert.equal(await page.inputValue(S), 'didot');
-            await until(page, () => /Didot/.test(document.querySelector('.cl-tool svg [data-cl-drag="title"] text')?.getAttribute('font-family') || ''), null, 'Didot');
+            await until(page, () => [...document.querySelectorAll('.cl-tool svg [data-cl-drag] [font-family], .cl-tool svg [data-cl-drag][font-family]')].some(e => /Didot/.test(e.getAttribute('font-family'))), null, 'Didot');
             await page.keyboard.press('Escape'); await page.waitForTimeout(300);
             await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
         });

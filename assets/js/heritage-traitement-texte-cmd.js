@@ -60,6 +60,9 @@
                 dlg.addEventListener('keydown', e => this.onKey(e));
                 this.onSel = () => { const r = this.sel(); if (!r) return; this.lastRange = r.cloneRange(); this.lastBody = this.secOf(r.startContainer)?.body || this.lastBody; clearTimeout(this.syncT); this.syncT = setTimeout(() => { this.syncTools(); this.paintStatus(); this.syncPanel?.(); }, 60); };
                 document.addEventListener('selectionchange', this.onSel);
+                // (le navigateur peut regrouper les « selectionchange » quand on tape vite : la place du curseur est aussi notée à chaque frappe,
+                //  sinon une note, un lien… ouverts au clavier juste après se posaient à l'ancienne place)
+                this.docEl.addEventListener('input', this.onSel); this.docEl.addEventListener('keyup', this.onSel);
                 dlg.addEventListener('close', () => document.removeEventListener('selectionchange', this.onSel));
             },
             restoreSel() { if (this.sel() || !this.lastRange) return; try { const s = getSelection(); s.removeAllRanges(); s.addRange(this.lastRange); } catch (_) {} },

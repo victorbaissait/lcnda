@@ -291,7 +291,8 @@
             if (trigger) { a = trigger.start; b = Math.max(b, trigger.start + trigger.len); }
             const pre = el.value.slice(0, a), post = el.value.slice(b), sep = post && !/^\s/.test(post) ? ' ' : '';
             el.value = pre + text + sep + post; const pos = (pre + text + sep).length; el.focus(); el.setSelectionRange(pos, pos);
-            undoText = () => { el.value = before; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); };
+            // (l'outil a pu redessiner son panneau après l'insertion : la même case, retrouvée par son id)
+            undoText = () => { const f = el.isConnected ? el : (el.id && document.getElementById(el.id)) || el; f.value = before; f.dispatchEvent(new Event('input', {bubbles: true})); f.dispatchEvent(new Event('change', {bubbles: true})); };
         } else {
             const before = el.innerHTML; el.focus();
             const s = getSelection(); s.removeAllRanges(); const r = saved.range || document.createRange(); if (!saved.range) { r.selectNodeContents(el); r.collapse(false); }
