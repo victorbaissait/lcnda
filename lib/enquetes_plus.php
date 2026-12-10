@@ -992,6 +992,8 @@ function enqp_post(PDO $pdo, array $d): array
             // 🔗 les liens gardés (bloc « Liens utiles ») : seulement http(s) ; javascript:, data:… retirés
             if (is_array($p['bx']['links'] ?? null)) { $p['bx']['links'] = array_values(array_filter($p['bx']['links'], static fn($x) => is_array($x) && preg_match('~^https?://[^\s"<>]+$~i', trim((string) ($x['url'] ?? ''))))); }
             // 🧩 les cadres à toi : sortes connues, tailles bornées, types tenus, images et documents relus dans la base
+            // 🙈 jamais de bloc perdu en silence (enqp_custom_clean n'en garde que 160) : au-delà, on le dit et rien n'est écrit
+            if (is_array($p['custom'] ?? null) && count($p['custom']) > 160) { throw new RuntimeException('Trop de blocs dans cette enquête (160 au plus) : retires-en un avant d’en ajouter.'); }
             if (array_key_exists('custom', $p)) { $p['custom'] = enqp_custom_clean($pdo, $p['custom']); if (!$p['custom']) { unset($p['custom']); } }
             // ⏰ échéancier et courriers : une tâche datée pas faite, une réponse attendue pas reçue → un rappel (catégorie « Enquêtes »)
             $cu = is_array($p['custom'] ?? null) ? $p['custom'] : [];

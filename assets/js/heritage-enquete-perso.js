@@ -104,6 +104,8 @@
         ['sources', '📚', 'Sources liées', 'Les sources de la personne et leur qualité', '6', 'conclude'],
     ];
     const X2 = () => ext.enqBlocs2; // 🧱 15 blocs de plus (heritage-enquete-blocs2.js, chargé avant) : dans les mêmes rubriques
+    /* 🧱 les « fournées » de blocs en plus, arrivées d'un coup dans l'app (20 le 2 déc., 15 le 4 déc.) : voir LAYOUT_V et eff() */
+    const GENS = [MORE.map(m => m[0]), (X2()?.MORE || []).map(m => m[0])].filter(g => g.length >= 4);
     MORE.push(...(X2()?.MORE || []));
     const LIB_SECTIONS = [['person', 'Sur la personne'], ['search', 'Pour chercher'], ['organize', 'Pour s’organiser'], ['conclude', 'Pour conclure']];
     BUILTIN.push(...MORE.map(m => m.slice(0, 5)));
@@ -116,6 +118,11 @@
     const isGroup = k => /^g_[a-z0-9]+$/i.test(String(k)); // 🗂 une section : un cadre qui range plusieurs blocs
     // un bloc sorti d'un autre (anciennes pages) : il apparaît juste après lui, même largeur, même section, caché / plié s'il l'était
     const SPLIT_FROM = {diagrams: 'pieces', boards: 'diagrams'};
+    /* 🙈 LAYOUT_V : un réglage écrit en entier (toutes les clés connues dans order, tous les blocs cachés dans hidden, « added » = les blocs
+     * en plus ajoutés par la personne). Avant (pas de v), seul ce qui était écrit était gardé : un bloc en plus arrivé dans l'app après le
+     * réglage était caché parce qu'il manquait dans order… jusqu'au premier glisser-déposer, qui réécrivait order avec TOUTES les clés de la
+     * page sans les ajouter à hidden → les 35 blocs en plus (🧬 ADN, 🏛 Où chercher, 🔎 Recherches toutes prêtes, 🗺 Carte…) apparaissaient. */
+    const LAYOUT_V = 2;
     const WIDTHS = [['12', '1'], ['6', '1/2'], ['4', '1/3'], ['3', '1/4'], ['8', '2/3'], ['9', '3/4']]; // comme ailleurs (fiche, sections, livrets)
     const KINDS = {text: ['📝', 'Texte'], list: ['☑️', 'Liste à cocher'], budget: ['💶', 'Budget']};
     const X3 = () => ext.blocsCommuns; // 🧱 la bibliothèque commune des blocs riches (heritage-blocs-communs.js et …2.js, chargés avant ; aussi dans les Fiches) : tableau, frise, galerie, liens, fiche à champs, compteur, questions-réponses, bloc composé, carte, recherche enregistrée, extrait d’acte…
@@ -179,8 +186,12 @@
         fresh.forEach(k => { const i = order.indexOf(k); order.splice(i, 1); const at = order.indexOf(SPLIT_FROM[k]); order.splice(at < 0 ? order.length : at + 1, 0, k); });
         const hidden = Array.isArray(L0.hidden) ? L0.hidden.filter(k => keys.includes(k)) : OFF0.slice();
         fresh.forEach(k => { if (hidden.includes(SPLIT_FROM[k]) && !hidden.includes(k)) hidden.push(k); });
-        // une clé qui n'était pas encore connue de ce réglage (bloc ajouté à l'app plus tard) : cachée si elle l'est au départ
-        keys.filter(k => !order0.includes(k) && OFF0.includes(k) && Array.isArray(L0.order) && !hidden.includes(k)).forEach(k => hidden.push(k));
+        // une clé qui n'était pas encore connue de ce réglage (bloc ajouté à l'app plus tard) : cachée si elle l'est au départ (avec ou sans order)
+        keys.filter(k => !order0.includes(k) && OFF0.includes(k) && !hidden.includes(k)).forEach(k => hidden.push(k));
+        const added = Array.isArray(L0.added) ? [...new Set(L0.added.filter(k => OFF0.includes(k) && keys.includes(k) && !hidden.includes(k)))] : [];
+        // 🩹 un ancien réglage (sans v) abîmé par le glisser-déposer d'avant : une fournée ENTIÈRE de blocs en plus montrée d'un coup (20 ou 15
+        // blocs, dont plusieurs que la bibliothèque ne propose même plus) ne vient pas de la personne → cachée de nouveau (gardé au prochain enregistrement)
+        if (!(Number(L0.v) >= LAYOUT_V)) GENS.forEach(G => { if (G.every(k => keys.includes(k) && !hidden.includes(k))) hidden.push(...G); });
         const widths = {}; Object.entries(obj(L0.widths)).forEach(([k, w]) => { if (keys.includes(k) && WIDTHS.some(x => x[0] === String(w))) widths[k] = String(w); });
         const folded = Array.isArray(L0.folded) ? L0.folded.filter(k => keys.includes(k)) : [];
         // la section de chaque bloc ; une section peut être dans une section (un seul niveau : la section du dessus n'est dans aucune)
@@ -190,7 +201,7 @@
         const st0 = Array.isArray(p.statuses) && p.statuses.length ? p.statuses : Array.isArray(d.statuses) && d.statuses.length ? d.statuses : DEF_STATUSES;
         const statuses = st0.filter(s => s && s.key && BASE_STATUSES[s.base]).map(s => ({key: String(s.key).replace(/[^a-z0-9_]/gi, '').slice(0, 40) || uid('s_'), name: String(s.name || '').slice(0, 60) || T('État'), base: s.base, color: /^#[0-9a-f]{3,8}$/i.test(String(s.color || '')) ? s.color : '', icon: String(s.icon || '').slice(0, 8)}));
         return {
-            layout: {order, hidden, widths, folded, parent}, custom, groups, fb, bx: obj(p.bx), cadres: cleanCadres(p.cadres !== undefined ? p.cadres : d.cadres, keys), statuses: statuses.length ? statuses : clone(DEF_STATUSES),
+            layout: {order, hidden, widths, folded, parent, added, v: LAYOUT_V}, custom, groups, fb, bx: obj(p.bx), cadres: cleanCadres(p.cadres !== undefined ? p.cadres : d.cadres, keys), statuses: statuses.length ? statuses : clone(DEF_STATUSES),
             fields: Array.isArray(p.fields) ? p.fields.filter(f => FKEYS.includes(f)) : Array.isArray(d.fields) ? d.fields.filter(f => FKEYS.includes(f)) : FKEYS.slice(),
             buttonsOff: Array.isArray(p.buttonsOff) ? p.buttonsOff : Array.isArray(d.buttonsOff) ? d.buttonsOff : [], head: headCfg(p, d),
             look: obj(p.look && typeof p.look === 'object' ? p.look : d.look),
@@ -234,7 +245,20 @@
         return true;
     }
     /** une partie du réglage, détachée du défaut : la valeur en cours (eff) recopiée dans l'enquête puis changée */
-    const own = (p, key) => { if (p[key] === undefined || p[key] === null) p[key] = clone(eff(p)[key]); return p[key]; };
+    // 🙈 le réglage des blocs est toujours réécrit EN ENTIER (eff : toutes les clés, les blocs cachés au départ compris), jamais à moitié :
+    // sinon une écriture qui part de la page (glisser-déposer) montrait les blocs que le réglage d'avant cachait sans les nommer
+    const own = (p, key) => {
+        if (key === 'layout') {
+            const raw = p.layout && typeof p.layout === 'object' ? obj(p.layout) : null, L = clone(eff(p).layout);
+            if (raw) { // une clé d'un fichier de blocs pas chargé cette fois : gardée telle quelle (ni perdue, ni montrée)
+                const known = new Set([...BKEYS, ...L.order]), keep = k => typeof k === 'string' && !known.has(k) && /^[a-z][a-z0-9_]{0,40}$/.test(k);
+                arr(raw.order).filter(keep).forEach(k => { if (!L.order.includes(k)) L.order.push(k); });
+                arr(raw.hidden).filter(keep).forEach(k => { if (!L.hidden.includes(k)) L.hidden.push(k); });
+            }
+            p.layout = L; return L;
+        }
+        if (p[key] === undefined || p[key] === null) p[key] = clone(eff(p)[key]); return p[key];
+    };
 
     /* ═════════ liens propres, texte mis en forme, cotes ═════════ */
     const TRACK = /^(utm_[a-z_]*|fbclid|gclid|gclsrc|dclid|msclkid|yclid|igshid|mc_cid|mc_eid|_ga|_gl|_hsenc|_hsmi|hsa_[a-z]*|mkt_tok|oly_[a-z_]*|vero_[a-z]*|pk_[a-z]*|piwik_[a-z]*|mtm_[a-z]*|ref_src|ref_url|spm|wbraid|gbraid|srsltid|si)$/i;
@@ -892,6 +916,7 @@
             group && C ? it('▣', g?.frame ? T('Cadre autour : oui (toucher pour non)') : T('Cadre autour : non (toucher pour oui)'), {enqGframe: key}) : null,
             group && C ? it('🖌', T('Cadre de tous les blocs de cette section…'), {enqGcadre: key}) : null,
             '-', it('×', T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'), {enqBhide: key}),
+            OFF0.includes(key) ? it('🙈', T('Masquer les blocs que je n’ai pas ajoutés'), {enqHideunadded: ''}) : null,
             group ? it('🗑', T('Retirer la section (ses blocs restent sur la page)'), {enqGdel: key}, true) : null].filter(x => x !== null);
         UI().menuAt?.(btn, items, {title: blockLabel(e, key)});
     }
@@ -904,7 +929,9 @@
     function orgMore(btn, page) {
         const it = (icon, label, data, help = '') => ({icon, label: T(label), help: help ? T(help) : '', run: () => fire(page, data)});
         UI().menuAt?.(btn, [it('🔘', 'Boutons du haut', {enqButtons: ''}), it('🎨', 'Apparence', {enqLook: ''}), it('🏷', 'États des pistes', {enqStatuses: ''}), it('📋', 'Champs des pistes', {enqFieldsel: ''}), it('🖨', 'Blocs du rapport', {enqPrintBlocks: ''}), '-',
-            it('⭐', 'Par défaut pour les nouvelles', {enqAsdefault: ''}, 'Les nouvelles enquêtes auront ces blocs, ces cadres, ces états et ces boutons'), it('🗂', 'Enregistrer comme modèle', {enqSavemodel: ''}), '-', it('↺', 'Comme au départ', {enqReset: ''})], {title: T('Organiser la page')});
+            it('⭐', 'Par défaut pour les nouvelles', {enqAsdefault: ''}, 'Les nouvelles enquêtes auront ces blocs, ces cadres, ces états et ces boutons'), it('🗂', 'Enregistrer comme modèle', {enqSavemodel: ''}), '-',
+            it('🙈', 'Masquer les blocs que je n’ai pas ajoutés', {enqHideunadded: ''}, 'Les blocs en plus apparus sans que tu les ajoutes'), it('↺', 'Revenir à la disposition de départ', {enqResetdisp: ''}, 'Les blocs de l’app comme au départ ; tes blocs à toi restent'),
+            it('↺', 'Comme au départ', {enqReset: ''})], {title: T('Organiser la page')});
     }
     function markFold(block, headEl) {
         let node = headEl;
@@ -1225,7 +1252,7 @@
         setTimeout(() => { try { dlg.querySelector('[data-blk-lib-q]')?.focus({preventScroll: true}); } catch (_) {} }, 30);
         dlg.addEventListener('click', async ev => {
             const s = ev.target.closest('[data-enq-lib-show]'), pr = ev.target.closest('[data-enq-lib-preset]'), bl = ev.target.closest('[data-enq-lib-blank]'), gr = ev.target.closest('[data-enq-lib-group]');
-            if (s) { dlg.close(); const k = s.dataset.enqLibShow; await save(p => { const L = own(p, 'layout'); L.hidden = L.hidden.filter(x => x !== k); if (target && !isGroup(k)) { L.parent = obj(L.parent); L.parent[k] = target; L.order = [...L.order.filter(x => x !== k), k]; } }, target ? T('Bloc « {b} » ajouté dans « {s} »', {b: blockLabel(e, k), s: g.title}) : T('Bloc « {b} » ajouté', {b: blockLabel(e, k)})); }
+            if (s) { dlg.close(); const k = s.dataset.enqLibShow; await save(p => { const L = own(p, 'layout'); L.hidden = L.hidden.filter(x => x !== k); if (OFF0.includes(k) && !L.added.includes(k)) L.added.push(k); if (target && !isGroup(k)) { L.parent = obj(L.parent); L.parent[k] = target; L.order = [...L.order.filter(x => x !== k), k]; } }, target ? T('Bloc « {b} » ajouté dans « {s} »', {b: blockLabel(e, k), s: g.title}) : T('Bloc « {b} » ajouté', {b: blockLabel(e, k)})); }
             else if (pr) { dlg.close(); const [n, ic, k] = PRESETS[Number(pr.dataset.enqLibPreset)]; await addCustom({title: T(n), icon: ic, kind: k, group: target}); }
             else if (bl) { dlg.close(); openCustomDialog(null, target); }
             else if (gr) { dlg.close(); openGroupDialog(null); }
@@ -1465,7 +1492,22 @@
         else { act(); toast(T('Les nouvelles enquêtes auront cette page')); }
     }
     async function resetLayout() {
-        await save(p => { ['layout', 'custom', 'groups', 'fb', 'cadres', 'statuses', 'fields', 'buttonsOff', 'head', 'look', 'print'].forEach(k => { delete p[k]; }); p.layout = {order: [...BKEYS], hidden: OFF0.slice(), widths: {}, folded: [], parent: {}}; }, T('Page remise comme au départ'));
+        await save(p => { ['layout', 'custom', 'groups', 'fb', 'cadres', 'statuses', 'fields', 'buttonsOff', 'head', 'look', 'print'].forEach(k => { delete p[k]; }); p.layout = {order: [...BKEYS], hidden: OFF0.slice(), widths: {}, folded: [], parent: {}, added: [], v: LAYOUT_V}; }, T('Page remise comme au départ'));
+    }
+    /** 🙈 les blocs en plus que la personne n'a pas ajoutés elle-même (« ＋ Ajouter un bloc ») : cachés d'un coup ; ↶ Annuler */
+    const unadded = e => OFF0.filter(k => e.layout.order.includes(k) && !e.layout.hidden.includes(k) && !e.layout.added.includes(k));
+    async function hideUnadded() {
+        const n = unadded(E()).length;
+        if (!n) { toast(T('Aucun bloc à masquer : ceux qui restent, tu les as ajoutés.')); return; }
+        await save(p => { const L = own(p, 'layout'); unadded({layout: L}).forEach(k => { if (!L.hidden.includes(k)) L.hidden.push(k); }); }, T('{n} bloc(s) masqué(s) : ceux que tu n’avais pas ajoutés', {n}));
+    }
+    /** ↺ la disposition de départ des blocs de l'app (ordre, cachés, largeurs, plis) ; tes cadres, sections et blocs à toi restent ; ↶ Annuler */
+    async function resetDisposition() {
+        await save(p => {
+            const L = own(p, 'layout'), mine = L.order.filter(k => !BKEYS.includes(k)), drop = o => Object.fromEntries(Object.entries(obj(o)).filter(([k]) => !BKEYS.includes(k)));
+            L.order = [...BKEYS, ...mine]; L.hidden = [...OFF0, ...L.hidden.filter(k => !BKEYS.includes(k))]; L.widths = drop(L.widths); L.parent = drop(L.parent);
+            L.folded = L.folded.filter(k => !BKEYS.includes(k)); L.added = [];
+        }, T('Disposition de départ remise (tes blocs à toi restent)'));
     }
     /* 🗂 mes modèles */
     const models = () => (Array.isArray(lsGet(MKEY, [])) ? lsGet(MKEY, []) : []).filter(m => m && m.id && m.name);
@@ -1553,9 +1595,11 @@
             if (d.enqAsdefault !== undefined) return asDefault();
             if (d.enqSavemodel !== undefined) return openSaveModelDialog();
             if (d.enqReset !== undefined) return resetLayout();
+            if (d.enqHideunadded !== undefined) return hideUnadded();
+            if (d.enqResetdisp !== undefined) return resetDisposition();
             if (d.enqBup || d.enqBdown) { const k = d.enqBup || d.enqBdown, up = !!d.enqBup; return save(p => { const L = own(p, 'layout'), box = x => obj(L.parent)[x] || '', vis = L.order.filter(x => !L.hidden.includes(x) && box(x) === box(k)); const i = vis.indexOf(k), j = i + (up ? -1 : 1); if (i < 0 || j < 0 || j >= vis.length) return; const other = vis[j], a = L.order.indexOf(k), b = L.order.indexOf(other); [L.order[a], L.order[b]] = [L.order[b], L.order[a]]; }, T('Bloc « {b} » déplacé', {b: blockLabel(e(), k)})); }
             if (d.enqBw) { const [k, w] = d.enqBw.split(':'); return save(p => { own(p, 'layout').widths[k] = w; }, T('Largeur de « {b} » : {w}', {b: blockLabel(e(), k), w: WIDTHS.find(x => x[0] === w)?.[1] || w})); }
-            if (d.enqBhide) { const k = d.enqBhide; return save(p => { const L = own(p, 'layout'); if (!L.hidden.includes(k)) L.hidden.push(k); }, T('Bloc « {b} » caché : « ＋ Ajouter un bloc » pour le remettre', {b: blockLabel(e(), k)})); }
+            if (d.enqBhide) { const k = d.enqBhide; return save(p => { const L = own(p, 'layout'); if (!L.hidden.includes(k)) L.hidden.push(k); L.added = L.added.filter(x => x !== k); }, T('Bloc « {b} » caché : « ＋ Ajouter un bloc » pour le remettre', {b: blockLabel(e(), k)})); }
             if (d.enqBfold) { const k = d.enqBfold; return save(p => { const L = own(p, 'layout'); L.folded = L.folded.includes(k) ? L.folded.filter(x => x !== k) : [...L.folded, k]; }, '', {quiet: true}); }
             if (d.enqCedit) return openCustomDialog(d.enqCedit);
             if (d.enqFold) { const k = d.enqFold, c = custIn(e().custom, k); if (!c) return; const on = !c.fold, m = MORE.find(x => x[0] === FOLD[c.kind]); return save(p => { const x = custOf(p, k); if (x) x.fold = on; }, T(on ? '« {b} » montré dans ce bloc' : '« {b} » retiré de ce bloc', {b: m ? T(m[2]) : ''})); } // ⇄

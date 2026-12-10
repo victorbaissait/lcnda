@@ -468,6 +468,7 @@ function save_topic_sheet(PDO $pdo, array $data): array
     if ($title === '') { throw new RuntimeException('Donne un titre à la fiche.'); }
     $icon = topic_text($data['icon'] ?? '📒', 16) ?: '📒';
     $color = preg_match('/^#[0-9a-f]{6}$/i', (string) ($data['color'] ?? '')) ? (string) $data['color'] : '';
+    if (is_array($data['blocks'] ?? null) && count($data['blocks']) > 300) { throw new RuntimeException('Trop de blocs dans cette fiche (300 au plus) : retires-en un avant d’en ajouter.'); } // 🙈 jamais de bloc perdu en silence
     $blocks = array_values(array_filter(array_map('topic_clean_block', array_slice(is_array($data['blocks'] ?? null) ? $data['blocks'] : [], 0, 300))));
     $blocks = topic_kits_fix($pdo, $blocks); // 🧱 les blocs riches : noms de fichier des images et coordonnées des lieux relus dans la base
     $template = !empty($data['template']);

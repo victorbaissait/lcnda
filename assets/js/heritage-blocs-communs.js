@@ -86,7 +86,7 @@
      *  un clic (ou Entrée) ajoute la partie, « ↶ Annuler » la retire. Sans fenêtre (hôte sans H.dialog) : le petit menu d'avant. */
     function partPicker(H, ref, anchor) {
         const list = PART_KINDS.filter(k => fits(k, H.host));
-        const add = k => { const kk = kindOf(k, H.host); return H.saveC(ref, x => { x.parts = [...arr(x.parts), {id: uid('p'), kind: k, title: T(kk[1]), icon: kk[0], ...fresh(k)}]; }, T('Partie « {t} » ajoutée', {t: T(kk[1])})); };
+        const add = k => { const kk = kindOf(k, H.host); if (arr(H.getC?.(ref)?.parts).length >= 12) { H.toast?.(T('12 parties au plus dans un bloc composé : retires-en une avant d’en ajouter.'), 'error'); return; } /* 🙈 le serveur n'en garde que 12 : jamais une partie perdue en silence */ return H.saveC(ref, x => { x.parts = [...arr(x.parts), {id: uid('p'), kind: k, title: T(kk[1]), icon: kk[0], ...fresh(k)}]; }, T('Partie « {t} » ajoutée', {t: T(kk[1])})); };
         const title = String(anchor?.textContent || '').replace(/^\s*＋\s*/, '').trim() || T('Une partie…');
         if (!H.dialog) return UI().menuAt?.(anchor, list.map(k => ({icon: kindOf(k, H.host)[0], label: T(kindOf(k, H.host)[1]), run: () => add(k)})), {title});
         const help = Object.fromEntries(LIB.map(([k, h]) => [k, h]));
