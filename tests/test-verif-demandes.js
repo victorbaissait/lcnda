@@ -198,6 +198,14 @@ const STATS_KINDS = ['columns', 'bars', 'stacked', 'stacked100', 'line', 'area',
                 const kinds = await p.evaluate(() => Object.keys(window.LCNDA_EXT.diagramRender.KINDS));
                 for (const k of kinds) {
                     await closeAll(); await p.evaluate(k => { window.LCNDA_EXT.openDiagramEditor(null, { kind: k }); }, k);
+                    if (await p.evaluate(k => typeof window.LCNDA_EXT.diagramRender.KINDS[k].openTool === 'function', k)) {
+                        // 🖌 une sorte qui a son propre outil plein écran (Carte à dessiner, kind.openTool) : pas d'onglet « Depuis l'app » ;
+                        // ses données de l'app sont les calques « Ma famille » / « Données de l'app » de l'outil : au moins deux, comme « Graphique »
+                        await p.waitForSelector('dialog[open].cl-tool');
+                        const n = await p.evaluate(() => Object.values(window.LCNDA_EXT.carteLibre.sources).filter(s => /^(Ma famille|Données de l’app)$/.test(s.group) && s.key !== 'inline' && !s.demo).length);
+                        assert.ok(n >= 2, `${k} : ${n} calques pris dans l’app`);
+                        continue;
+                    }
                     await p.waitForSelector('dialog[open].h-dg-dlg [data-dg-tab="app"]'); await p.click('dialog[open].h-dg-dlg [data-dg-tab="app"]');
                     await p.waitForFunction(() => [...document.querySelectorAll('dialog[open] .h-dg-side label')].some(l => /^Graphique/.test(l.textContent.trim()) && [...(l.querySelector('select')?.options || [])].filter(o => o.value && !o.disabled).length >= 2), null, { timeout: 8000 }).catch(() => {}); // « Graphique » des chiffres de l'app : rempli un peu après
                     const n = await p.evaluate(() => { const pane = document.querySelector('dialog[open] .h-dg-side'); const lab = [...pane.querySelectorAll('label')].find(l => /^Graphique/.test(l.textContent.trim())); const s = lab?.querySelector('select'); return s ? [...s.options].filter(o => o.value && !o.disabled).length : 0; });

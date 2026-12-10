@@ -551,6 +551,35 @@
     const sampleRadialHeat = () => { const r = rnd('rond'), rows = []; DAYS().forEach((d, i) => { for (let h = 0; h < 24; h++) { const work = h >= 7 && h <= 18 && i < 6 ? 6 : 0, eve = h >= 19 && h <= 21 ? 4 : 0, sun = i === 6 && h >= 9 && h <= 11 ? 8 : 0; rows.push({day: d, hour: String(h), value: String(Math.round(work + eve + sun + r() * 2))}); } });
         return {o: {title: i18n('Les heures des actes notés au registre, jour par jour (exemple inventé)')}, rows}; };
 
+    /** ☀️ le soleil chez nous (heritage-diagram-pousses.js : sunTimes), en heure solaire du lieu : aucun nom, seulement des lieux de la famille placés sur la carte */
+    const sunOf = () => { const ST = ext.diagramPousses?.sunTimes; if (!ST) throw new Error(i18n('Le calcul du soleil n’est pas chargé. Réessaie dans un instant.')); return ST; };
+    /** les lieux de la famille (n au plus) : la naissance de la personne de départ d'abord, puis les lieux les plus notés */
+    async function sunPlaces(n) {
+        const {D, ev} = await fam(), r = D.byId.get(D.startId), c = new Map(); ev.forEach(e => { if (D.ll(e[3])) c.set(e[3], (c.get(e[3]) || 0) + 1); });
+        const first = r && !D.isLiving(r) && r.bp && D.ll(r.bp) ? [r.bp] : [], out = [...new Set([...first, ...[...c.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0])])].slice(0, n);
+        if (!out.length) throw new Error(i18n('Aucun lieu de la famille n’est placé sur la carte (latitude, longitude).'));
+        return out.map(pl => { const [lat, lon] = D.ll(pl); return {name: D.placeName(pl), lat, lon}; });
+    }
+    /** lever et coucher en minutes, heure solaire du lieu (null : le soleil ne se lève ou ne se couche pas) */
+    const sunDay = (m, d, p) => { const t = sunOf()(1900, m, d, p.lat, p.lon); return ok(t.rise) && ok(t.set) ? {rise: t.rise + p.lon * 4, set: t.set + p.lon * 4} : null; };
+    /** minutes de jour dans chaque heure (0 à 60) */
+    const lightIn = (h, s) => { const a = h * 60, b = a + 60; return Math.round(Math.max(0, Math.min(b, s.set) - Math.max(a, s.rise))); };
+    /** sunm : un anneau par mois (le 15) au lieu de la famille ; sunp : un anneau par lieu de la famille, au 21 juin et au 21 décembre */
+    async function radialHeatFrom(spec, key) {
+        const rows = []; let title;
+        if (key === 'sunp') {
+            const PL = await sunPlaces(6);
+            [[6, 21, '21 juin'], [12, 21, '21 décembre']].forEach(([m, d, w]) => PL.forEach(p => { const s = sunDay(m, d, p); if (s) for (let h = 0; h < 24; h++) rows.push({day: `${p.name} · ${i18n(w)}`, hour: String(h), value: String(lightIn(h, s))}); }));
+            title = i18n('Les minutes de jour à chaque heure, dans les lieux de ma famille (heure solaire)');
+        } else {
+            const [p] = await sunPlaces(1), M = MSHORT();
+            for (let m = 1; m <= 12; m++) { const s = sunDay(m, 15, p); if (s) for (let h = 0; h < 24; h++) rows.push({day: M[m - 1], hour: String(h), value: String(lightIn(h, s))}); }
+            title = i18n('Les minutes de jour à chaque heure, mois par mois, à {p} (heure solaire)', {p: p.name});
+        }
+        if (!rows.length) throw new Error(i18n('Le soleil ne se lève ou ne se couche pas ces jours-là à cet endroit.'));
+        return {...spec, rows, o: {...(spec.o || {}), title}};
+    }
+
     /* ═════════ 🕛 Horloge de 24 h ═════════ */
     function clock24(spec, W, fs) {
         const o = spec.o || {}, P = rowsOf(spec, 'rows', 400).map(r => ({a: str(r.activity, 40), w: str(r.who, 40), f: minOf(r.from), t: minOf(r.to)})).filter(p => p.a && ok(p.f) && ok(p.t) && p.f !== p.t);
@@ -572,6 +601,21 @@
         rows: [['Dormir', '21:00', '4:30', 'Pierre MAZAUD'], ['Traire et soigner les bêtes', '4:30', '6:30', 'Pierre MAZAUD'], ['Aux champs', '7:00', '12:00', 'Pierre MAZAUD'], ['Repas', '12:00', '13:00', 'Pierre MAZAUD'], ['Aux champs', '13:00', '18:30', 'Pierre MAZAUD'], ['Veillée', '19:30', '21:00', 'Pierre MAZAUD'],
             ['Dormir', '21:30', '5:00', 'Marie LACOMBE'], ['Traire et soigner les bêtes', '5:00', '7:00', 'Marie LACOMBE'], ['Maison et enfants', '7:00', '12:00', 'Marie LACOMBE'], ['Repas', '12:00', '13:00', 'Marie LACOMBE'], ['Au lavoir', '14:00', '17:00', 'Marie LACOMBE'], ['Veillée', '19:30', '21:30', 'Marie LACOMBE']]
             .map(([activity, from, to, who]) => ({activity: i18n(activity), from, to, who}))});
+    const hm24 = m => { const t = Math.round(((m % 1440) + 1440) % 1440); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+    /** sun : le jour et la nuit au lieu de la famille (naissance de la personne de départ, sinon le lieu le plus noté), aux solstices et à l'équinoxe ;
+     *  places : le jour et la nuit du 21 décembre dans les lieux de la famille (4 au plus), une couronne par lieu ; toujours en heure solaire du lieu */
+    async function clockFrom(spec, key) {
+        const rows = [], add = (s, who) => rows.push({activity: i18n('Jour'), from: hm24(s.rise), to: hm24(s.set), who}, {activity: i18n('Nuit'), from: hm24(s.set), to: hm24(s.rise), who});
+        if (key === 'places') {
+            (await sunPlaces(4)).forEach(p => { const s = sunDay(12, 21, p); if (s) add(s, p.name); });
+            if (!rows.length) throw new Error(i18n('Le soleil ne se lève ou ne se couche pas ces jours-là à cet endroit.'));
+            return {...spec, rows, o: {...(spec.o || {}), night: false, title: i18n('Le jour et la nuit du 21 décembre dans les lieux de ma famille (heure solaire)')}};
+        }
+        const [p] = await sunPlaces(1);
+        [[12, 21, '21 décembre'], [3, 20, '20 mars'], [6, 21, '21 juin']].forEach(([m, d, w]) => { const s = sunDay(m, d, p); if (s) add(s, i18n(w)); });
+        if (!rows.length) throw new Error(i18n('Le soleil ne se lève ou ne se couche pas ces jours-là à cet endroit.'));
+        return {...spec, rows, o: {...(spec.o || {}), night: false, title: i18n('Le jour et la nuit à {p} (heure solaire)', {p: p.name})}};
+    }
 
     /* ═════════ 🔼 Pyramide à étages ═════════ */
     function steppyramid(spec, W, fs) {
@@ -842,6 +886,8 @@
         isobars: [['all', '🌳 Les naissances par nom et par siècle', isoFrom]],
         isolinemap: [['death', '⏳ L’âge au décès, au lieu du décès', isolineFrom], ['marr', '💍 L’âge au mariage, au lieu du mariage', isolineFrom]],
         flowfield: [['life', '🌳 Du lieu de naissance au lieu de décès', fieldFrom], ['kids', '👪 Du lieu de naissance des parents à celui des enfants', fieldFrom]],
+        radialheat: [['sunm', '☀️ La lumière du jour chez nous, mois par mois (heure solaire)', radialHeatFrom], ['sunp', '☀️ La lumière du jour dans les lieux de ma famille (21 juin, 21 décembre)', radialHeatFrom]],
+        clock24: [['sun', '☀️ Le jour et la nuit chez nous (solstices et équinoxe, heure solaire)', clockFrom], ['places', '☀️ Le jour et la nuit du 21 décembre dans les lieux de ma famille', clockFrom]],
     };
     const MAPS = new Set(['isolinemap', 'flowfield']);
     Object.entries(NEW).forEach(([k, kind]) => {

@@ -471,6 +471,18 @@
         svg += T(W / 2, y, sum, {size: fs * .8, weight: 800}) + sentence(W, y + fs * 1.4, i18n('Une aide au raisonnement, pas une preuve : les rapports de vraisemblance sont des estimations à discuter, et des indices qui dépendent l’un de l’autre ne se multiplient pas.'), fs, 3);
         return {h: y + fs * 3.6, svg, legend: [{label: i18n('L’indice renforce l’hypothèse'), color: cUp}, {label: i18n('L’indice l’affaiblit'), color: cDn}], desc: sum};
     }
+    /** ⚖ un doublon possible du Contrôle de la base (deux fiches qui se ressemblent) : « ce sont la même personne », au départ 1 chance sur 2,
+     *  puis chaque point comparé (✓ : ×3, ? : ×1, ✗ : ÷3). Jamais un vivant ni une fiche confidentielle. n = 0 le plus ressemblant, 1 le suivant */
+    async function bayesFrom(spec, key) {
+        const [st, D] = await Promise.all([A().api('controle'), base()]), n = key === 'dup2' ? 1 : 0;
+        const fine = id => { const p = D.byId.get(Number(id)); return p && !D.isLiving(p); };
+        const dup = (Array.isArray(st?.alerts) ? st.alerts : []).filter(x => x.check === 'duplicate' && (x.people || []).length === 2 && x.people.every(fine) && Array.isArray(x.checks) && x.checks.length)
+            .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))[n];
+        if (!dup) throw new Error(i18n(n ? 'Le Contrôle ne trouve pas de deuxième doublon possible dans ta base.' : 'Le Contrôle ne trouve aucun doublon possible dans ta base.'));
+        const [a, b] = dup.people.map(id => D.nameOf(D.byId.get(Number(id)))), LR = {ok: '3', '?': '1', no: '1/3'};
+        return {...spec, rows: dup.checks.map(([k, label]) => ({clue: String(label || ''), lr: LR[k] || '1', note: k === 'ok' ? i18n('pareil sur les deux fiches') : k === 'no' ? i18n('différent d’une fiche à l’autre') : i18n('inconnu ou proche')})),
+            o: {...(spec.o || {}), hyp: i18n('{a} et {b} sont la même personne', {a, b}), prior: '50', title: i18n('{a} et {b} : une seule personne ?', {a, b})}};
+    }
     const sampleBayes = () => ({o: {title: i18n('Jean MAZAUD, meunier, est-il le fils de Pierre ? (exemple inventé)'), hyp: i18n('Jean MAZAUD, meunier à Salers, est le fils de Pierre MAZAUD'), prior: '20'}, rows: [
         [i18n('Même prénom que le grand-père paternel'), '1.5', i18n('Une coutume fréquente, peu discriminante')], [i18n('Parrain : Jean LACOMBE, oncle maternel supposé'), '3', ''], [i18n('Âge au décès compatible (à 2 ans près)'), '2', ''],
         [i18n('Un autre Jean MAZAUD né la même année au village voisin'), '1/2', i18n('Un homonyme affaiblit l’hypothèse')], [i18n('Contrat de mariage : « fils de Pierre », témoin Anne DURAND'), '8', i18n('Un acte direct, mais rédigé 30 ans après')]]
@@ -1095,6 +1107,7 @@
             options: [C('pos', 'Position du curseur', 'range', {unit: '%', min: 0, max: 100, def: 50, noKeep: true}), COLOR('handleColor', 'Couleur du curseur', '#1d1d1f')]},
     };
     const APPS = {
+        p25bayes: [['dup', '✅ Le doublon possible le plus ressemblant (Contrôle de ma base)', bayesFrom], ['dup2', '✅ Le deuxième doublon possible (Contrôle de ma base)', bayesFrom]],
         p25delays: [['base', '🌳 Les actes datés au jour près de ma base', delaysFrom]], p25renamed: [['base', '🌳 Les fratries de ma base', renamedFrom]], p25godside: [['base', '🕊 Les parrains et marraines de ma base', godFrom]],
         p25mothers: [['base', '🌳 Les naissances et les mères de ma base', mothersFrom]], p25dit: [['base', '🏷 Les noms « dit » et surnoms de ma base', ditFrom]], p25sigs: [['base', '✍ Les signatures de mes ancêtres', sigsFrom]],
         p25owners: [['base', '🏡 Les parcelles du cadastre de ma base', ownersFrom]], p25quality: [['base', '✅ Les fiches de ma base', qualityFrom]], p25srctree: [['base', '📚 Les sources de ma base', srcFrom]],

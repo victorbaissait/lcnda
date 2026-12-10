@@ -1754,7 +1754,7 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
             }
             if ($bapt) { $insertWitness->execute([(int) $bapt, $wid, $role, 0]); $stats['witnesses']++; }
             elseif (function_exists('rs_import_asso')) { if ($rid = rs_import_asso($pdo, $pid, (int) $wid, '', $rawRole, $asNote)) { $cite($as, 'relation', $rid); $stats['relations'] = ($stats['relations'] ?? 0) + 1; } }
-            else { $nm = $pdo->prepare("SELECT trim(coalesce(first_name,'')||' '||upper(coalesce(last_name,''))) FROM persons WHERE id=?"); $nm->execute([$wid]); $assoNote[] = $role . ' : ' . ($nm->fetchColumn() ?: '?') . ' (fiche n° ' . $wid . ')'; }
+            else { $nm = $pdo->prepare("SELECT trim(coalesce(first_name,'')||' '||upper(coalesce(last_name,''))) FROM persons WHERE id=?"); $nm->execute([$wid]); $assoNote[] = $role . ' : ' . ($nm->fetchColumn() ?: 'Personne sans nom'); } // (le nom, jamais « fiche n° N »)
         }
         if ($assoNote) { $insertNote->execute(['person', $pid, 'Liens avec d’autres personnes', implode("\n", $assoNote)]); $stats['notes']++; $stats['notes_extra']++; }
         // coordonnées (MyHeritage, Ancestry : EMAIL, PHON, WWW) : gardées dans une note

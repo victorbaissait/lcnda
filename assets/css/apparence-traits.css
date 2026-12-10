@@ -4835,6 +4835,7 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root.lc-frame .ep-colpick, :root .ep-colpick:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #080808)}
 :root.lc-frame .ep-colpick input, :root .ep-colpick input:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .ep-width, :root .ep-width:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #080808)}
+:root.lc-frame .ep-tabs > button, :root .ep-tabs > button:is([data-lc-lines], [data-lc-lines] *) {border:0 !important}
 :root.lc-frame .ep-better .h-tx-tools, :root .ep-better .h-tx-tools:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .ep-better .h-tx-betterbtn, :root .ep-better .h-tx-betterbtn:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .ep-xcanvas, :root .ep-xcanvas:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color, #d6d6d6)}
@@ -6379,11 +6380,32 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root.lc-frame .cpl-mini-p, :root .cpl-mini-p:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
 :root.lc-frame .cpl-mini-p svg, :root .cpl-mini-p svg:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color, #ccc)}
 :root[data-theme="dark"].lc-frame .cpl-dna, :root[data-theme="dark"] .cpl-dna:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root.lc-frame .cav-sub, :root .cav-sub:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111);border-left-width:calc(4px * var(--lc-frame-k))}
+:root.lc-frame .cav-rings-in input, :root .cav-rings-in input:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .map-opt-soon, :root .map-opt-soon:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid currentColor}
+:root.lc-frame .map-marker.cav-rel-none, :root .map-marker.cav-rel-none:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .map-marker.cav-rel-hyp, :root .map-marker.cav-rel-hyp:is([data-lc-lines], [data-lc-lines] *) {border:3px solid var(--kind-color, var(--blue) )}
+:root.lc-frame .map-marker.cav-rel-hyp, :root .map-marker.cav-rel-hyp:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
+:root.lc-frame .cav-mini, :root .cav-mini:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .map-stage.cav-print .map-legend, :root .map-stage.cav-print .map-legend:is([data-lc-lines], [data-lc-lines] *) {border-color:#111 !important}
+:root[data-theme="dark"].lc-frame .map-stage.cav-print .map-caption, :root[data-theme="dark"] .map-stage.cav-print .map-caption:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .cav-mini, :root[data-theme="dark"] .cav-mini:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 /* tout-chercher.css */
 :root.lc-frame .tc-box, :root .tc-box:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
-:root.lc-frame .tc-bar input[name=q], :root .tc-bar input[name=q]:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .tc-qwrap .tc-hl, :root .tc-qwrap .tc-hl:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .tc-bar input[name=q], :root .tc-bar input[name=q]:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .tc-qwrap .tc-hl, :root .tc-qwrap .tc-hl:is([data-lc-lines], [data-lc-lines] *) {border-color:transparent}
 :root.lc-frame .tc-chip, :root .tc-chip:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
 :root.lc-frame .tc-chip-x, :root .tc-chip-x:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame .tc-crit-top input[type=search], :root .tc-crit-top input[type=search]:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .tc-tabs button, :root .tc-tabs button:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .tc-tabs .tc-tab-m, :root .tc-tabs .tc-tab-m:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
+:root.lc-frame .tc-cc, :root .tc-cc:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .tc-cc h3 button, :root .tc-cc h3 button:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame .tc-crit input[type=text], :root .tc-crit input[type=text]:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .tc-crit input[type=number], :root .tc-crit input[type=number]:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .tc-crit select, :root .tc-crit select:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .tc-tg, :root .tc-tg:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .tc-tg input[type=checkbox], :root .tc-tg input[type=checkbox]:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .tc-tg.is-soon, :root .tc-tg.is-soon:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .tc-fr.is-soon, :root .tc-fr.is-soon:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
+:root.lc-frame .tc-fr.is-soon, :root .tc-fr.is-soon:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame .tc-soon, :root .tc-soon:is([data-lc-lines], [data-lc-lines] *) {border:1px solid currentColor}
 :root.lc-frame .tc-grid fieldset, :root .tc-grid fieldset:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
 :root.lc-frame .tc-grid select, :root .tc-grid select:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .tc-grid input[type=text], :root .tc-grid input[type=text]:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .tc-grid input[type=number], :root .tc-grid input[type=number]:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
 :root.lc-frame .tc-table th, :root .tc-table th:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .tc-table td, :root .tc-table td:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--ink, #111)}

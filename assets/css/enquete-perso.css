@@ -49,6 +49,8 @@
 .enq-perso.enq-airy { --enq-pad: 22px; }
 .enq-grid .enq-frame { border: var(--line); border-radius: 0; box-shadow: var(--shadow-small); background: var(--card-bg); color: var(--ink); padding: 0 var(--enq-pad) var(--enq-pad); margin: 0; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
 .enq-grid .enq-frame.cadre-pad-auto:not(.has-cadre-pd) { padding: 0 var(--enq-pad) var(--enq-pad) !important; }
+/* un trait posé sur un bloc : son espace dedans vient du mécanisme commun (cadre-pad-auto, heritage-cadres.js padOne) — mesuré sans le sien (data-cadre-pad="m") */
+.enq-grid .enq-frame[data-cadre-pad="m"]:not(.has-cadre-pd) { padding: 0; }
 .enq-grid .enq-frame > .enq-blk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 0 calc(-1 * var(--enq-pad)) 12px; padding: 10px var(--enq-pad); border-bottom: var(--line); background: var(--card-head-bg); min-height: 0; }
 .enq-grid .enq-frame > .enq-blk-head > div:first-child { min-width: 0; flex: 1 1 10rem; }
 .enq-grid .enq-frame > .enq-blk-head h3 { margin: 0; font-size: 17px; line-height: 1.25; text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }

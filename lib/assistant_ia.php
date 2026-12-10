@@ -162,6 +162,12 @@ function aia_name(PDO $pdo, int $id): string
     $s = $pdo->prepare('SELECT first_name, last_name FROM persons WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC);
     return $r ? trim(trim((string) $r['first_name']) . ' ' . mb_strtoupper(trim((string) $r['last_name']))) : '';
 }
+/** le nom d'une fiche pour les étapes montrées à l'écran (jamais « fiche n° N ») ; '' si elle n'existe pas ou est cachée (vivante, confidentielle : pas même son nom) */
+function aia_step_name(PDO $pdo, int $id): string
+{
+    if ($id <= 0 || !person_exists($pdo, $id) || aia_is_hidden($pdo, $id)) { return ''; }
+    return aia_name($pdo, $id) ?: i18n_t('Personne sans nom');
+}
 /** une fiche en une ligne ; une personne cachée = « personne vivante », rien d'autre (pas même son numéro) */
 function aia_brief(PDO $pdo, int $id): array
 {
@@ -275,8 +281,9 @@ function aia_tool(PDO $pdo, string $name, array $a, array &$conv, ?array &$step 
         }
         case 'lire_fiche': {
             $id = $int($a['fiche'] ?? 0);
-            if (!$id || !person_exists($pdo, $id)) { $step['icon'] = '✗'; $step['label'] = i18n_t('Lire la fiche n° {n}', ['n' => $id]); $step['detail'] = i18n_t('introuvable'); return ['erreur' => 'fiche introuvable']; }
-            $step['label'] = i18n_t('Lire la fiche n° {n}', ['n' => $id]);
+            // (dans les étapes montrées : le nom de la fiche, jamais « fiche n° N » ; une fiche cachée n'est pas nommée)
+            if (!$id || !person_exists($pdo, $id)) { $step['icon'] = '✗'; $step['label'] = i18n_t('Lire une fiche'); $step['detail'] = i18n_t('introuvable'); return ['erreur' => 'fiche introuvable']; }
+            $step['label'] = i18n_t('Lire une fiche');
             if (aia_is_hidden($pdo, $id)) { $step['detail'] = i18n_t('personne vivante ou confidentielle : rien n’est transmis'); return ['personne' => i18n_t('personne vivante'), 'note' => 'Cette fiche n’est pas transmise.']; }
             $out = aia_person_card($pdo, $id, $conv);
             $step['label'] = i18n_t('Lire la fiche de {n}', ['n' => $out['nom']]);
@@ -317,7 +324,7 @@ function aia_tool(PDO $pdo, string $name, array $a, array &$conv, ?array &$step 
         }
         case 'que_manque_t_il': {
             $id = $int($a['fiche'] ?? 0);
-            $step['label'] = i18n_t('Que manque-t-il à la fiche n° {n} ?', ['n' => $id]);
+            $step['label'] = ($who = aia_step_name($pdo, $id)) !== '' ? i18n_t('Que manque-t-il à {n} ?', ['n' => $who]) : i18n_t('Que manque-t-il à cette fiche ?');
             if (!$id || !person_exists($pdo, $id) || aia_is_hidden($pdo, $id)) { $step['icon'] = '✗'; return ['erreur' => 'fiche introuvable ou non transmise']; }
             $gaps = aia_gaps($pdo, $id);
             $step['detail'] = implode(', ', array_column($gaps, 'manque')) ?: i18n_t('rien de gros');
@@ -325,7 +332,7 @@ function aia_tool(PDO $pdo, string $name, array $a, array &$conv, ?array &$step 
         }
         case 'ce_qui_cloche': {
             $id = $int($a['fiche'] ?? 0); $nom = trim(safe_text($a['nom'] ?? ''));
-            $step['label'] = $id ? i18n_t('Le Contrôle pour la fiche n° {n}', ['n' => $id]) : ($nom !== '' ? i18n_t('Le Contrôle pour les {n}', ['n' => $nom]) : i18n_t('Le Contrôle de la base'));
+            $step['label'] = $id ? (($who = aia_step_name($pdo, $id)) !== '' ? i18n_t('Le Contrôle pour {n}', ['n' => $who]) : i18n_t('Le Contrôle pour une fiche')) : ($nom !== '' ? i18n_t('Le Contrôle pour les {n}', ['n' => $nom]) : i18n_t('Le Contrôle de la base'));
             if (!function_exists('controle_state')) { return ['erreur' => 'contrôle indisponible']; }
             try { $st = controle_state($pdo); } catch (Throwable $e) { $step['icon'] = '✗'; return ['erreur' => 'contrôle indisponible']; }
             $want = null;
@@ -346,7 +353,7 @@ function aia_tool(PDO $pdo, string $name, array $a, array &$conv, ?array &$step 
         }
         case 'bases_installees': {
             $id = $int($a['fiche'] ?? 0);
-            $step['label'] = i18n_t('Les bases installées pour la fiche n° {n}', ['n' => $id]);
+            $step['label'] = ($who = aia_step_name($pdo, $id)) !== '' ? i18n_t('Les bases installées pour {n}', ['n' => $who]) : i18n_t('Les bases installées pour une fiche');
             if (!$id || aia_is_hidden($pdo, $id)) { $step['icon'] = '✗'; return ['erreur' => 'fiche non transmise']; }
             $found = aia_local_bases($pdo, $id);
             $step['detail'] = i18n_t('{n} piste(s)', ['n' => count($found['rows'])]);

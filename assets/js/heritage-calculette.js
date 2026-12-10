@@ -465,6 +465,22 @@
         if (inCalc && e.key.length === 1) { last && (last.fresh = false); }
     }
 
+    /* Échap ailleurs que dans la calculette : elle se ferme quand c'est la fenêtre du dessus (comme le panneau de l'Assistant IA) —
+     * pas si une fenêtre (dialog) est ouverte, un menu ou une case en cours de saisie ailleurs (Échap leur revient), ni si autre chose la recouvre */
+    function isTopmost() {
+        if (!win || win.hidden || !win.getClientRects().length) return false;
+        const r = (win.querySelector('.cm-head') || win).getBoundingClientRect(), x = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(innerHeight - 1, Math.max(0, r.top + Math.min(r.height / 2, 14)));
+        const el = document.elementFromPoint(x, y); return !!el && win.contains(el);
+    }
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || !win || win.hidden || win.contains(e.target)) return;
+        if (document.querySelector('dialog[open], .ui-actmenu, .cadre-pop')) return;
+        try { if (document.querySelector('[popover]:popover-open')) return; } catch (_) {} // (navigateur sans popover)
+        if (e.target.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
+        if (!isTopmost()) return;
+        e.preventDefault(); close();
+    });
+
     function bind() {
         win.addEventListener('keydown', onKey);
         win.addEventListener('click', e => {

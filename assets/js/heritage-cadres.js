@@ -379,10 +379,14 @@
         for (const c of el.children) { if (c.matches('.cadre-btn')) continue; const cc = getComputedStyle(c); if ((parseFloat(cc.borderLeftWidth) > 0 && cc.borderLeftStyle !== 'none') || cc.boxShadow !== 'none') { const q = c.getBoundingClientRect(); if (q.width && q.left - L < 3) return true; } }
         return false;
     }
+    /* data-cadre-pad-base : un bloc dont l'espace dedans de départ EST cet espace ajouté tout seul (un bloc d'enquête : en-tête d'un bord à l'autre,
+     * contenu décollé du trait) — regardé sans son espace à lui (data-cadre-pad="m" le retire le temps de la mesure, voir enquete-perso.css),
+     * il prend cadre-pad-auto comme les autres blocs ; un trait rendu invisible : son espace de départ revient (data-cadre-pad="0") */
     function padOne(el) {
-        if (!el.isConnected || !el.classList.contains('has-cadre') || el.dataset.cadrePad) return;
+        if (!el.isConnected || !el.classList.contains('has-cadre') || (el.dataset.cadrePad && el.dataset.cadrePad !== 'm')) return;
         if (el.classList.contains('has-cadre-pd')) { el.classList.remove('cadre-pad-auto'); return; }
-        try { const g = glued(el); if (g) el.classList.add('cadre-pad-auto'); el.dataset.cadrePad = g ? '1' : '0'; } catch (_) {}
+        const base = el.hasAttribute('data-cadre-pad-base');
+        try { if (base) { el.classList.remove('cadre-pad-auto'); el.dataset.cadrePad = 'm'; } const g = glued(el); if (g) el.classList.add('cadre-pad-auto'); el.dataset.cadrePad = g ? '1' : '0'; } catch (_) { if (base) delete el.dataset.cadrePad; }
     }
     function padRun() { padT = 0; const list = [...padQ]; padQ.clear(); list.forEach(padOne); }
     /** l'espace dedans « Par défaut » d'un bloc, tel qu'il est dessiné (le sien, ou l'espace ajouté tout seul) : [haut, droite, bas, gauche] en px ;

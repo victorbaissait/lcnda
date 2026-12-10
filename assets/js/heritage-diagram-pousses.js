@@ -28,7 +28,7 @@
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS, A = () => window.LCNDA_APP;
-    const {i18n, esc, num, color, clamp, r1, r2, fmt, fmtV, textW, cut, T, tip, rowsOf, str, C, empty, fold, mix, pick, hashN, rnd, INK, MUTED, LINE, ticks, wrap, lines, base, rootOf, sosaOf, appOf, PALETTE_OPT, getJson} = L17.H;
+    const {i18n, esc, num, color, clamp, r1, r2, fmt, fmtV, textW, cut, T, tip, rowsOf, str, C, empty, fold, mix, pick, hashN, rnd, INK, MUTED, LINE, ticks, wrap, lines, base, rootOf, sosaOf, km, appOf, PALETTE_OPT, getJson} = L17.H;
     const LS_KEY = 'genealogie-diagram-pousses', RAD = Math.PI / 180, ok = Number.isFinite;
     const kiosk = () => typeof document !== 'undefined' && (!!document.body?.classList?.contains?.('is-kiosk') || !!window.LCNDA_GUEST || !!document.documentElement?.classList?.contains?.('base-readonly'));
     const apiGet = async (what, extra = {}) => { if (!A()?.api) throw new Error(i18n('La base n’est pas chargée.')); return A().api('diagram_lot17', {what, share: '1', ...extra}); };
@@ -142,6 +142,22 @@
         for (let m = 1; m <= 12; m++) for (let k = 0; k < 26; k++) { const d = pref[Math.floor(r() ** 1.6 * pref.length)], winter = m <= 3 || m >= 11, s = Math.round(r() * (winter ? 55 : 35) + 3);
             rows.push({month: String(m), dir: DIRS[Math.round(d / 22.5) % 16], speed: String(s), count: String(1 + Math.floor(r() * 3))}); }
         return {o: {title: i18n('D’où venait le vent ? (exemple inventé)'), classes: '10, 20, 30, 50'}, rows}; };
+
+    /** 🧭 des « vents » de la famille (les packs de la Météo d'autrefois n'ont pas la direction du vent) : la direction et la distance d'un déplacement —
+     *  moves : du lieu de naissance au lieu de décès ; gens : du lieu de naissance du père (sinon de la mère) à celui de l'enfant. La « vitesse » est la distance en km. */
+    const bearing = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r), x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r); return ((Math.atan2(y, x) / r) + 360) % 360; };
+    async function windFrom(spec, key) {
+        const {D, P} = await fam(), rows = [], ok1 = new Set(P.map(p => p.id));
+        P.forEach(p => {
+            const par = key === 'gens' ? [p.fa, p.mo].map(id => ok1.has(id) ? D.byId.get(id) : null).find(x => x && x.bp && D.ll(x.bp)) : p;
+            const a = par && (key === 'gens' ? par.bp : p.bp), b = key === 'gens' ? p.bp : p.dp, A = a && D.ll(a), B = b && D.ll(b);
+            if (!A || !B || a === b) return; const d = km(A, B); if (d < 1) return;
+            const m = ymd((key === 'gens' ? p.bt : p.dt) || '')?.[1];
+            rows.push({month: m ? String(m) : '', dir: DIRS[Math.round(bearing(A, B) / 22.5) % 16], speed: String(Math.round(d)), count: '1'});
+        });
+        if (!rows.length) throw new Error(i18n(key === 'gens' ? 'Aucun enfant né ailleurs que son père ou sa mère, avec les deux lieux placés sur la carte.' : 'Aucune personne morte ailleurs que là où elle est née, avec les deux lieux placés sur la carte.'));
+        return {...spec, rows: rows.slice(0, 5000), o: {...(spec.o || {}), title: i18n(key === 'gens' ? 'D’une génération à l’autre : dans quelle direction, à quelle distance' : 'De la naissance au décès : dans quelle direction, à quelle distance'), classes: '5, 20, 50, 100', unit: 'km'}};
+    }
 
     /* ═════════ 🌡 Climatogramme ═════════ */
     function climograph(spec, W, fs) {
@@ -878,6 +894,7 @@
             options: [C('scale', 'Échelle', 'select', {choices: [['', 'Chaque mesure à son maximum'], ['global', 'La même pour toutes']]}), C('cols', 'Étoiles par ligne (vide = automatique)', 'number', {min: 2, max: 8}), C('key', 'La clé en haut', 'check', {def: true}), C('byItem', 'Une couleur par élément', 'check'), COLOR('color', 'Couleur', '#e15759'), PALETTE_OPT]},
     };
     const APPS = {
+        windrose: [['moves', '🧭 Les départs de la famille : de la naissance au décès (direction, distance en km)', windFrom], ['gens', '🧭 D’une génération à l’autre : du lieu de naissance du parent à celui de l’enfant', windFrom]],
         climograph: [['meteo', '🌦 La station la plus proche du lieu de la famille (Météo d’autrefois)', climFrom]],
         stripes: [['meteo', '🌦 La station la plus proche du lieu de la famille (Météo d’autrefois)', stripesFrom], ['clim:FR', '🌡 France (depuis 1750)', stripesFrom], ['clim:BE', '🌡 Belgique (depuis 1750)', stripesFrom], ['clim:CH', '🌡 Suisse (depuis 1750)', stripesFrom], ['clim:CET', '🌡 Angleterre (depuis 1659)', stripesFrom]],
         tempspiral: [['meteo', '🌦 La station la plus proche du lieu de la famille (Météo d’autrefois)', spiralFrom]],

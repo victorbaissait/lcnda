@@ -367,8 +367,11 @@ function save_cadastre_parcel(PDO $pdo, array $data): array
     $source = in_array($data['source'] ?? '', ['api', 'manual', 'map'], true) ? $data['source'] : 'manual';
     $idu = cadastre_idu($insee, $prefixe, $section, $numero);
     if ($idu !== '') {
-        $d = $pdo->prepare("SELECT id FROM cadastre_parcels WHERE idu=? AND id<>?"); $d->execute([$idu, $id]);
-        if ($other = (int) $d->fetchColumn()) { throw new RuntimeException(i18n_t('Cette parcelle est déjà dans ta liste (fiche n° {n}) : ouvre-la plutôt que d’en créer une deuxième.', ['n' => $other])); }
+        $d = $pdo->prepare("SELECT section, numero, lieu_dit, commune_name FROM cadastre_parcels WHERE idu=? AND id<>? LIMIT 1"); $d->execute([$idu, $id]);
+        if ($other = $d->fetch(PDO::FETCH_ASSOC)) { // (la parcelle par son titre et sa commune, jamais « fiche n° N »)
+            $what = cadastre_title($other) . (trim((string) $other['commune_name']) !== '' ? ', ' . trim((string) $other['commune_name']) : '');
+            throw new RuntimeException(i18n_t('Cette parcelle est déjà dans ta liste ({p}) : ouvre-la plutôt que d’en créer une deuxième.', ['p' => $what]));
+        }
     }
     $links = cadastre_clean_links($pdo, $data['links'] ?? []);
     $row = [$insee, $placeId ?: null, $commune, $prefixe, $section, $numero, $idu, $lieuDit, $surface, cadastre_text($data['nature'] ?? '', 120), cadastre_text($data['address'] ?? '', 300),

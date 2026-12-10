@@ -328,7 +328,7 @@ function question_relation(PDO $pdo, string $q, string $t, int $chosenId = 0): ?
     }
     $low = mb_strtolower($q);
     return ['relation' => $relation, 'person' => $id, 'gender' => $gender, 'labels' => $labels, 'half' => $half, 'loose' => $loose,
-        'label' => $labels[1] . ' ' . question_de($name) . ($life !== '' ? " ({$life})" : '') . (count($best['homonyms']) > 1 ? ' — ' . count($best['homonyms']) . " fiches portent ce nom, réponse pour la fiche n°{$id}" : ''), 'name' => $name,
+        'label' => $labels[1] . ' ' . question_de($name) . ($life !== '' ? " ({$life})" : '') . (count($best['homonyms']) > 1 ? ' — ' . count($best['homonyms']) . ' fiches portent ce nom : réponse pour celle-ci' : '') /* (la fiche par son nom et ses dates juste avant, jamais « fiche n° N ») */, 'name' => $name,
         'homonyms' => count($best['homonyms']) > 1 ? $best['homonyms'] : [],
         'yesno' => (bool) preg_match('/\b(a-t-(il|elle)|ont-(ils|elles)|avai(t|ent)-(il|elle|ils|elles)|est-ce qu|y a-t-il|a t il|a t elle)/u', $low) && !preg_match('/\b(qui|quels?|quelles?|combien|liste|donne|montre)\b/u', $low),
         'rest' => trim(preg_replace('/\s+/u', ' ', $rest))];

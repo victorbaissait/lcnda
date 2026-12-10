@@ -63,7 +63,9 @@
         const mod = st.module || ''; if (!mod || SKIP_MODULES.includes(mod)) return null;
         const root = w.querySelector(':scope > .page, :scope > section, :scope > article, :scope > div') || w;
         if (w.querySelector(OWN)) return null;
-        const kinds = KINDS.filter(([, , sel]) => els(root, sel).length);
+        // une page qui n'a pas encore ses cartes (rien de choisi : « Où chercher ? » sans personne…) dit lesquelles elle montrera : data-cadres-kinds="cards,panels"
+        const said = new Set(String(root.closest?.('[data-cadres-kinds]')?.dataset.cadresKinds || root.querySelector?.('[data-cadres-kinds]')?.dataset.cadresKinds || '').split(/[\s,]+/).filter(Boolean));
+        const kinds = KINDS.filter(([k, , sel]) => said.has(k) || els(root, sel).length);
         return {id: pageId(), label: pageLabel(), root, kinds};
     }
     const els = (root, sel) => (root ? [...root.querySelectorAll(sel)].filter(el => !el.closest('dialog, .cadre-pop, .page-header, [data-cadres-tb], .ui-actmenu')) : []);
@@ -502,7 +504,7 @@
         });
         return out;
     }
-    const lsLabel = ls => { const m = ls.match(/^genealogie-person-blocks-(\d+)$/); if (m) return T('Fiche de la personne n° {n}', {n: m[1]}); if (ls === 'genealogie-person-blocks' || ls === 'genealogie-person-sections') return T('Fiches des personnes'); return ls.replace(/^genealogie-/, ''); };
+    const lsLabel = ls => { const m = ls.match(/^genealogie-person-blocks-(\d+)$/); if (m) return ctxName('p' + m[1]); if (ls === 'genealogie-person-blocks' || ls === 'genealogie-person-sections') return T('Fiches des personnes'); return ls.replace(/^genealogie-/, ''); };
     const lsGo = ls => { const m = ls.match(/^genealogie-person-blocks-(\d+)$/); return m ? () => A().openPersonById?.(Number(m[1])) : null; };
     const lsEdit = (ls, path, fn) => { let v; try { v = JSON.parse(localStorage.getItem(ls) || 'null'); } catch (_) { return; } if (!v) return; let o = v; for (let i = 0; i < path.length - 1; i++) { o = o?.[path[i]]; if (!o) return; } fn(o, path[path.length - 1]); try { localStorage.setItem(ls, JSON.stringify(v)); } catch (_) {} };
     const goPage = id => { const [mod, sub] = String(id).split('.'); const st = A().state || {}; if (mod === 'listes' && sub) st.listType = sub; if (mod === 'recherche' && sub) st.researchKind = sub; A().setModule?.(mod); };
@@ -522,7 +524,16 @@
             await post('enquetes_plus', {op: 'perso_save', id: g.id, perso});
         }
     }
-    const ctxName = c => names()[`ctx|${c}`] || (c[0] === 'p' ? T('Fiche de la personne n° {n}', {n: c.slice(1)}) : c[0] === 'e' ? T('Enquête n° {n}', {n: c.slice(1)}) : T('Fiche n° {n}', {n: c.slice(1)}));
+    // une personne jamais nommée ici : son nom, demandé au serveur puis gardé (jamais « Fiche de la personne n° N » : docs/REGLES-INTERFACE.md)
+    const ctxAsked = new Set();
+    const ctxPersonName = c => {
+        if (!ctxAsked.has(c) && A()?.ensurePersonName) {
+            ctxAsked.add(c);
+            A().ensurePersonName(Number(c.slice(1))).then(p => { nameSet(`ctx|${c}`, p ? A().personName(p) : T('(fiche supprimée)')); const box = document.querySelector('[data-cadres-all]'); if (box?.isConnected) drawOverview(box); }).catch(() => {});
+        }
+        return '…';
+    };
+    const ctxName = c => names()[`ctx|${c}`] || (c[0] === 'p' ? ctxPersonName(c) : c[0] === 'e' ? ((server || []).find(g => g.kind !== 'fiche' && String(g.id) === c.slice(1))?.title || T('Enquête n° {n}', {n: c.slice(1)})) : ((server || []).find(g => g.kind === 'fiche' && String(g.id) === c.slice(1))?.title || T('Fiche sans titre')));
     const goCtx = (pg, c) => () => { const st = A().state || {}, id = Number(c.slice(1));
         if (c[0] === 'p') { if (A().openPersonById) A().openPersonById(id); else { st.currentPersonId = id; A().setModule?.('personnes'); } }
         else if (c[0] === 'e') { Object.assign(st, {enquetesTab: 'enquetes', currentInvestigationId: id, investigationFolderId: 0}); A().setModule?.('enquetes'); }

@@ -252,7 +252,7 @@
                 <p class="h-lot-hint">${i18n('JPG, WebP et AVIF. Pour un PNG, le poids baisse en réduisant l’image.')}</p>`;
             case 'strip': return `<p class="h-lot-hint">${i18n('L’appareil, la date de prise, la position GPS, les mots-clés… sont effacés. Pour un JPG ou un PNG sans autre retouche : sans perte (l’image ne change pas).')}</p>`;
             case 'tags': return `<span class="pk-lab">${i18n('Étiquettes à ajouter')}</span>${P().pickerField({name: '', hiddenName: false, kind: 'label', multiple: true, value: p.labels, inline: true})}
-                <span class="pk-lab">${i18n('Relier à une personne')}</span>${P().pickerField({name: '', hiddenName: false, kind: 'person', value: p.person ? {id: p.person, title: p.personName || i18n('Fiche n° {person}', {person: p.person})} : null, inline: true})}
+                <span class="pk-lab">${i18n('Relier à une personne')}</span>${P().pickerField({name: '', hiddenName: false, kind: 'person', value: p.person ? (p.personName ? {id: p.person, title: p.personName} : Number(p.person)) : null, inline: true})}
                 <p class="h-lot-hint">${i18n('Seulement pour ce qui va dans la base (nouvelle version ou copie), pas pour un ZIP.')}</p>`;
             case 'retouch': return !ext.retouchActions ? `<p class="h-lot-hint">${esc(i18n('La Retouche des photos n’est pas chargée : cette étape ne pourra pas se faire.'))}</p>`
                 : rtList && !rtList.length ? `<p class="h-lot-hint">${esc(i18n('Aucune action enregistrée dans la Retouche. Ouvre une photo dans la Retouche, puis Fichier → Actions pour en enregistrer une.'))}</p>`

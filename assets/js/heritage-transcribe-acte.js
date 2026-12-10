@@ -354,7 +354,7 @@
         const matchLine = p => {
             const s = st.people.get(p.key), c = st.check.candidates?.[p.key] || [];
             const chip = x => `<button type="button" class="h-txa-chip${s.person_id === x.id ? ' is-on' : ''}" data-txa-cand="${p.key}:${x.id}" title="${esc(i18n('Relier à cette fiche'))}"><span class="h-txa-av is-${x.detail?.gender === 'female' ? 'f' : x.detail?.gender === 'male' ? 'm' : 'u'}">${esc((x.title || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2))}</span><b>${esc(x.title)}</b> <small>${esc(x.years || '')}</small></button>`;
-            if (s.action === 'link' && s.person_id && !c.some(x => x.id === s.person_id)) return `${esc(i18n('Reliée à :'))} <span class="h-txa-chip is-on"><b>${esc(s.cand?.title || i18n('fiche n° {person_id}', {person_id: s.person_id}))}</b></span>`;
+            if (s.action === 'link' && s.person_id && !c.some(x => x.id === s.person_id)) return `${esc(i18n('Reliée à :'))} <span class="h-txa-chip is-on"><b>${s.cand?.title ? esc(s.cand.title) : (A()?.personNameSlot?.(s.person_id) || esc(i18n('Personne sans nom')))}</b></span>`;
             if (c.length) return `${esc(c.length > 1 ? i18n('Fiches proches :') : i18n('Fiche existante :'))} ${c.map(chip).join(' ')} ${c[0].score >= 5 ? `<span class="h-txa-badge is-ok">${esc(i18n('même personne probable'))}</span>` : `<span class="h-txa-badge is-warn">${esc(i18n('à vérifier'))}</span>`}`;
             if (s.action === 'witness') return esc(i18n('Pas de fiche · restera dans l’acte avec son rôle, sans créer de fiche'));
             if (s.action === 'ignore') return esc(i18n('Laissée de côté'));

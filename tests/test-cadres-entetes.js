@@ -126,6 +126,7 @@ const RED = 'rgb(208, 24, 47)';
     };
     /** l'outil s'est ouvert dans une fenêtre ou par-dessus la page (pas une page de l'app) */
     const inWindow = () => p.evaluate(() => { if ([...document.querySelectorAll('dialog[open]')].some(d => d.getClientRects().length)) return true;
+        if ([...document.querySelectorAll('.cm-win')].some(w => !w.hidden && w.getClientRects().length)) return true; // une fenêtre flottante (🧮 calculette) : posée sur un côté, pas forcément au milieu
         const el = document.elementFromPoint(innerWidth * 0.6, innerHeight * 0.55); return !!el && !el.closest('#workspace, #sidebar, .sidebar, nav, .app-header, header, .toast, #toast-region'); });
     await t('chaque ⋯ d’en-tête de chaque page (onglets, listes, Réglages, graphiques, statistiques, outils, fiches) a une entrée de cadre', async () => {
         await prepare();

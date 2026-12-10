@@ -38,7 +38,8 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             const s = await S(); assert.ok(s.n > 15000, `${s.n} batailles placées`); assert.ok(s.range[0] >= 1500 && s.range[1] <= new Date().getFullYear(), String(s.range));
             const bins = await p.$$eval('[data-gt-hist] rect', a => a.length); assert.strictEqual(bins, Math.ceil((s.range[1] - s.range[0] + 1) / 5), 'un bâton par 5 ans');
             await sleep(400);
-            assert.ok(!reqs.some(u => /tile|openstreetmap|arcgis|carto/i.test(u)), 'aucune tuile demandée : ' + reqs.filter(u => /tile/i.test(u)).join(' '));
+            const tileLike = u => /tile|openstreetmap|arcgis|carto/i.test(u.replace(/[?&]action=carto_pack[a-z_]*/, '')); // (api.php?action=carto_packs : la liste des paquets de cartes livrés avec l'app, pas une tuile)
+            assert.ok(!reqs.some(tileLike), 'aucune tuile demandée : ' + reqs.filter(tileLike).join(' '));
             assert.ok(reqs.some(u => /monde-50m\.json/.test(u)), 'le fond Natural Earth livré');
             assert.match(await p.textContent('.gt-attr'), /Natural Earth/);
             const px = await p.evaluate(() => { const c = document.querySelector('[data-gt-cv]'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4 * 97) if (d[i + 3]) n++; return n; });

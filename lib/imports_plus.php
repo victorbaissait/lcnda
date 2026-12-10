@@ -401,6 +401,8 @@ function people_table_import(PDO $pdo, array $d): array
         }
         if ($p['note'] !== '') { $pdo->prepare("INSERT INTO notes(entity_type, entity_id, title, body, created_at, updated_at) VALUES('person', ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)")->execute([$map[$k], 'Note du tableau', $p['note']]); }
     }
+    // le nom de la fiche dans les messages (jamais « fiche n° N ») : celui de la base (une fiche reconnue peut s'écrire autrement que dans le tableau)
+    $who = static function (int $id) use ($pdo): string { $s = $pdo->prepare('SELECT prefix, first_name, middle_name, last_name, suffix FROM persons WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC); return ($r ? full_name($r) : '') ?: 'Personne sans nom'; };
     foreach ($families as $f) {
         $a = $f['a'] ? $map[$f['a']] : 0; $b = $f['b'] ? $map[$f['b']] : 0;
         if ($a && $b) {
@@ -413,14 +415,14 @@ function people_table_import(PDO $pdo, array $d): array
             foreach ($f['children'] as $ck) {
                 $c = $map[$ck];
                 $cur = child_parent_ids($pdo, $c);
-                if ($cur && array_diff($cur, [$a, $b])) { $skipped[] = 'la fiche n°' . $c . ' a déjà d’autres parents : lien vers ses parents du tableau non fait'; continue; }
+                if ($cur && array_diff($cur, [$a, $b])) { $skipped[] = $who($c) . ' a déjà d’autres parents : lien vers ses parents du tableau non fait'; continue; }
                 ensure_child_link($pdo, $fid, $c);
             }
         } else {
             $parent = $a ?: $b;
             foreach ($f['children'] as $ck) {
                 $c = $map[$ck]; $cur = child_parent_ids($pdo, $c);
-                if (count($cur) >= 2 && !in_array($parent, $cur, true)) { $skipped[] = 'la fiche n°' . $c . ' a déjà deux parents : lien non fait'; continue; }
+                if (count($cur) >= 2 && !in_array($parent, $cur, true)) { $skipped[] = $who($c) . ' a déjà deux parents : lien non fait'; continue; }
                 add_parent_child($pdo, $parent, $c);
             }
         }

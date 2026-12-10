@@ -487,7 +487,7 @@
         const dl = D.deadlines;
         body.innerHTML = `<div class="succ-grid2">
             <section class="succ-box" data-bloc-key="defunt"><h3>${esc(i18n('Le défunt'))}</h3><table class="succ-kv">
-                ${row('Personne', `<button type="button" class="table-link" data-h-person="${D.deceased_id}">${esc(D.deceased)}</button> <small class="muted">${esc(i18n('fiche n° {n}', {n: D.deceased_id}))}</small>`)}
+                ${row('Personne', `<button type="button" class="table-link" data-h-person="${D.deceased_id}">${esc(D.deceased)}</button>`)}
                 ${row('Décès', esc([D.death_date_text || dead.death?.text, D.death_place_text || dead.death?.place].filter(Boolean).join(', ') || '—'))}
                 ${row('Dernier domicile', esc(D.last_address || '—'))}${row('Situation', esc(sit) + (D.situation ? `<br><small>${esc(D.situation)}</small>` : ''))}
                 ${row('Testament', esc(D.testament || i18n('Aucun connu (le notaire interroge le fichier des dernières volontés)')))}</table></section>

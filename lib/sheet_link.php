@@ -165,7 +165,7 @@ function sheet_refs(PDO $pdo, array $q): array
 function sheet_pname(array $p): string
 {
     $first = trim((string) ($p['first_name'] ?? '')); $last = trim((string) ($p['last_name'] ?? ''));
-    return trim($first . ' ' . mb_strtoupper($last)) ?: ('Fiche n° ' . (int) ($p['id'] ?? 0));
+    return trim($first . ' ' . mb_strtoupper($last)) ?: 'Personne sans nom'; // (jamais « Fiche n° N »)
 }
 
 function sheet_ref(string $kind, ?int $id, string $title): array|string
@@ -605,7 +605,7 @@ function sheet_push_analyze(PDO $pdo, string $target, array $rows, array $ctx, a
         // la fiche : choisie dans la cellule (menu de choix), sinon cherchée par le nom (comme la Fusion de doublons : nom, prénom, naissance)
         $pid = safe_int($f['person_id']);
         if ($pid) {
-            if (!isset($byId[$pid])) { $a['status'] = 'problem'; $a['problem'] = 'La fiche n° ' . $pid . ' n’existe plus'; $out[] = $a; continue; }
+            if (!isset($byId[$pid])) { $a['status'] = 'problem'; $nm = trim($f['first_name'] . ' ' . mb_strtoupper($f['last_name'])); $a['problem'] = $nm !== '' ? 'La fiche de ' . $nm . ' choisie sur cette ligne n’existe plus' : 'La fiche choisie sur cette ligne n’existe plus'; $out[] = $a; continue; }
             $a['status'] = 'linked'; $a['person'] = $byId[$pid];
         } else {
             $fn = sheet_fold(preg_split('/[\s,]+/u', $f['first_name'])[0] ?? '');

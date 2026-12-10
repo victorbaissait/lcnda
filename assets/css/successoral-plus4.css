@@ -37,7 +37,7 @@
 .sp4-tpl { border: var(--line); padding: 10px 12px; box-shadow: 3px 3px 0 rgba(5, 93, 255, .25); background: var(--card-bg, #fff); min-width: 0; }
 .sp4-tpl h4 { margin: 0 0 4px; }
 .sp4-tpl ol { padding-left: 1.2em; margin: 6px 0 10px; }
-.sp4-year { display: inline-grid; gap: 2px; margin-bottom: 10px; }
+.sp4-year { display: inline-grid; gap: 4px; margin-bottom: 10px; }
 
 /* 📅 */
 .sp4-rdv { display: grid; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line-color, #d6d6d6); }

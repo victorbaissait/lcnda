@@ -570,6 +570,25 @@
             ['Moi', 'Archives départementales', 'Consultation du registre 1827', ''], ['Archives départementales', 'Archives départementales', 'Recherche dans les tables', ''], ['Archives départementales', 'Moi', 'Copie de l’acte, vue 42', 'reply'], ['Moi', 'Moi', 'Je transcris l’acte', 'note']]
             .map(([from, to, message, kind]) => ({from: i18n(from), to: i18n(to), message: i18n(message), kind}))});
 
+    /** ↔ une famille de la base racontée en séquence : root = la personne de départ (ses mariages, ses enfants, son décès) ;
+     *  parents = ses parents (leur mariage, la naissance de leurs enfants, leurs décès). Un vivant n'apparaît jamais (ni son nom ni ses dates). */
+    async function seqFrom(spec, key) {
+        const {D, ok1} = await fam(), root = rootOf(D), alive = p => !p || !ok1.has(p.id);
+        const heads = key === 'parents' ? [root.fa, root.mo].map(id => D.byId.get(id)).filter(Boolean) : [root];
+        if (!heads.length) throw new Error(i18n('Les parents de la personne de départ ne sont pas dans ta base.'));
+        const E = [], hid = new Set(heads.map(h => h.id));
+        if (key !== 'parents' && ok(root.by)) E.push({y: root.by, a: root, b: root, m: 'Naissance'});
+        D.couples.forEach(([x, y0, yr]) => { if (!hid.has(x) && !hid.has(y0)) return; if (key === 'parents' && !(hid.has(x) && hid.has(y0))) return; E.push({y: yr, a: D.byId.get(hid.has(x) ? x : y0), b: D.byId.get(hid.has(x) ? y0 : x), m: 'Mariage'}); });
+        const kids = [...new Set(heads.flatMap(h => D.kids.get(h.id) || []))].map(k => D.byId.get(k)).filter(c => c && !alive(c)).sort((x, y) => (ok(x.by) ? x.by : 9999) - (ok(y.by) ? y.by : 9999)).slice(0, 8);
+        kids.forEach(c => E.push({y: c.by, a: heads.find(h => h.id === c.fa) || heads.find(h => h.id === c.mo) || heads[0], b: c, m: 'Naissance'}));
+        heads.forEach(h => { if (ok(h.dy)) E.push({y: h.dy, a: h, b: h, m: 'Décès'}); });
+        const L = E.filter(e => !alive(e.a) && !alive(e.b)).sort((x, y) => (ok(x.y) ? x.y : 9999) - (ok(y.y) ? y.y : 9999)), actors = [];
+        const nm = p => { const n = D.nameOf(p); if (!actors.includes(n)) actors.push(n); return n; };
+        const rows = L.slice(0, 40).map(e => { const from = nm(e.a), to = nm(e.b); return {from, to, message: `${i18n(e.m)}${ok(e.y) ? ` (${e.y})` : ''}`, kind: from === to ? 'note' : ''}; });
+        if (rows.length < 2) throw new Error(i18n(key === 'parents' ? 'Pas assez de faits connus sur les parents de la personne de départ (mariage, enfants, décès).' : 'Pas assez de faits connus sur la personne de départ (mariage, enfants, décès), ou elle est vivante.'));
+        return {...spec, actors: actors.map(name => ({name})), rows, o: {...(spec.o || {}), title: i18n(key === 'parents' ? 'La famille de mes parents, dans l’ordre' : 'Ma famille, dans l’ordre')}};
+    }
+
     /* ═════════ 🗄 Schéma de données ═════════ */
     function clipBox(b, tx, ty) { const cx = b.x + b.w / 2, cy = b.y + b.h / 2, dx = tx - cx, dy = ty - cy; if (!dx && !dy) return [cx, cy]; const s = Math.min(Math.abs((b.w / 2) / (dx || 1e-9)), Math.abs((b.h / 2) / (dy || 1e-9))); return [cx + dx * s, cy + dy * s]; }
     function dataschema(spec, W, fs) {
@@ -636,6 +655,28 @@
         return {...spec, rows: rows.map(({_id, ...r}) => r), o: {...(spec.o || {}), title: i18n(key === 'desc' ? 'Ma descendance, en moyeu et rayons' : 'Mes ancêtres, en moyeu et rayons')}};
     }
 
+    /** 🗄 le vrai modèle de LCNDA (data/schema.sql), en deux parts : core = les personnes, les familles, les événements, les lieux ;
+     *  docs = les sources, les citations, les médias et les notes. Les noms des tables et des champs sont ceux de la base. */
+    function schemaFrom(spec, key) {
+        const N = i18n('nombre'), X = i18n('texte'), F = i18n('nombre à virgule');
+        const T0 = key === 'docs' ? {
+            sources: [['id', N, 'PK'], ['title', X, ''], ['author', X, ''], ['agency', X, ''], ['url', X, '']],
+            source_links: [['id', N, 'PK'], ['source_record_id', N, 'FK'], ['entity_type', X, ''], ['entity_id', N, ''], ['page', X, ''], ['quality', X, '']],
+            media: [['id', N, 'PK'], ['title', X, ''], ['media_type', X, ''], ['filename', X, ''], ['date_text', X, '']],
+            media_links: [['id', N, 'PK'], ['media_id', N, 'FK'], ['entity_type', X, ''], ['entity_id', N, '']],
+            notes: [['id', N, 'PK'], ['entity_type', X, ''], ['entity_id', N, ''], ['title', X, ''], ['body', X, '']]} : {
+            persons: [['id', N, 'PK'], ['first_name', X, ''], ['last_name', X, ''], ['gender', X, ''], ['living_status', X, '']],
+            families: [['id', N, 'PK'], ['partner1_id', N, 'FK'], ['partner2_id', N, 'FK']],
+            family_children: [['id', N, 'PK'], ['family_id', N, 'FK'], ['child_id', N, 'FK'], ['relation_to_partner1', X, '']],
+            events: [['id', N, 'PK'], ['person_id', N, 'FK'], ['family_id', N, 'FK'], ['event_type_id', N, 'FK'], ['date_text', X, ''], ['place_id', N, 'FK']],
+            event_types: [['id', N, 'PK'], ['scope', X, ''], ['label', X, ''], ['gedcom_tag', X, '']],
+            places: [['id', N, 'PK'], ['name', X, ''], ['county', X, ''], ['country', X, ''], ['latitude', F, ''], ['longitude', F, '']]};
+        const R0 = key === 'docs' ? [['sources', 'source_links', '1-n', 'citée par'], ['media', 'media_links', '1-n', 'reliée à']]
+            : [['persons', 'families', '1-n', 'conjoint'], ['families', 'family_children', '1-n', 'enfants'], ['persons', 'family_children', '1-n', 'enfant'], ['persons', 'events', '1-n', 'vit'], ['families', 'events', '1-n', 'vit'], ['event_types', 'events', '1-n', 'sorte'], ['places', 'events', '1-n', 'lieu']];
+        return {...spec, rows: Object.entries(T0).flatMap(([table, f]) => f.map(([field, type, k]) => ({table, field, type, key: k}))), rels: R0.map(([from, to, card, label]) => ({from, to, card, label: i18n(label)})),
+            o: {...(spec.o || {}), title: i18n(key === 'docs' ? 'La base de l’app : sources, médias et notes' : 'La base de l’app : personnes, familles, événements, lieux')}};
+    }
+
     /* ═════════ ⚠ Matrice de risques ═════════ */
     const zoneOf = (p, g) => { const s = p * g; return s >= 15 ? 3 : s >= 8 ? 2 : s >= 4 ? 1 : 0; };
     function riskmatrix(spec, W, fs) {
@@ -656,6 +697,17 @@
         I.forEach((x, k) => { const c = k % cl, r = Math.floor(k / cl); svg += `<rect x="${r1(fs * .5 + c * cw)}" y="${r1(y0 + r * lh - f * .45)}" width="${r1(f * .9)}" height="${r1(f * .9)}" fill="${Zc[zoneOf(x.p, x.g)]}" stroke="${INK}" stroke-width=".8"/>` + T(fs * .5 + c * cw + f * 1.3, y0 + r * lh, cut(`${k + 1}. ${x.name} (${x.p} × ${x.g})`, cw - f * 2, f), {anchor: 'start', size: f}); });
         const hh = y0 + Math.ceil(I.length / cl) * lh, crit = I.filter(x => zoneOf(x.p, x.g) === 3).length, sum = i18n('{n} risques, dont {c} critiques (probabilité × gravité ≥ 15).', {n: String(I.length), c: String(crit)});
         return {h: hh + fs * 1.6, svg: svg + sentence(W, hh + fs * .4, sum, fs), legend: [['Faible', 0], ['Modéré', 1], ['Élevé', 2], ['Critique', 3]].map(([l, z]) => ({label: i18n(l), color: Zc[z]})), desc: sum};
+    }
+    /** ⚠ les alertes du Contrôle de la base, sorte par sorte : la probabilité suit leur nombre, la gravité leur couleur (rouge : impossible, orange : à vérifier, jaune : curieux) */
+    async function riskFrom(spec) {
+        const st = await A().api('controle'), al = Array.isArray(st?.alerts) ? st.alerts : [];
+        if (!al.length) throw new Error(i18n('Le Contrôle ne trouve aucune alerte dans ta base : rien à placer.'));
+        const SO = {dates: 'Dates', ages: 'Âges', parents: 'Parents', doublons: 'Doublons', lieux: 'Lieux', socface: 'Recensement SocFace'}, LV = {red: [5, 'impossible'], orange: [3, 'à vérifier'], yellow: [2, 'curieux']};
+        const g = new Map(); al.forEach(x => { const lv = LV[x.level] ? x.level : 'yellow', k = `${x.sort || ''}|${lv}`; g.set(k, (g.get(k) || 0) + 1); });
+        const probOf = n => (n >= 50 ? 5 : n >= 20 ? 4 : n >= 8 ? 3 : n >= 3 ? 2 : 1);
+        const rows = [...g.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k, n]) => { const [so, lv] = k.split('|'), cat = i18n(SO[so] || 'Autre');
+            return {name: i18n('{s} : {l} ({n})', {s: cat, l: i18n(LV[lv][1]), n: String(n)}), prob: String(probOf(n)), grav: String(LV[lv][0]), category: cat}; });
+        return {...spec, rows, o: {...(spec.o || {}), title: i18n('Les alertes du Contrôle de ma base'), probNames: i18n('1 ou 2, 3 à 7, 8 à 19, 20 à 49, 50 et plus'), xLabel: i18n('Combien'), yLabel: i18n('Gravité')}};
     }
     const sampleRisk = () => ({o: {title: i18n('Ce qui peut bloquer la recherche des MAZAUD (exemple inventé)')}, rows: [
         ['Registre détruit ou perdu', 2, 5], ['Deux Jean MAZAUD homonymes', 4, 4], ['Nom mal orthographié dans les tables', 4, 2], ['Acte en latin difficile à lire', 3, 2], ['Archives fermées pour travaux', 2, 2],
@@ -973,6 +1025,9 @@
         melody: [['births', '🌳 Les naissances de ma base, décennie par décennie', melodyFrom], ['ages', '⏳ L’âge moyen au décès, décennie par décennie', melodyFrom]],
         calligram: [['names', '🌳 Les prénoms et noms de ma base', calliFrom], ['surnames', '🔤 Les noms de famille de ma base', calliFrom]],
         typoposter: [['all', '🌳 Les chiffres clés de ma base', posterFrom]],
+        sequence: [['root', '👤 Ma famille dans l’ordre : mariages, enfants, décès (personne de départ)', seqFrom], ['parents', '👪 La famille de mes parents dans l’ordre', seqFrom]],
+        dataschema: [['core', '🗄 La base de l’app : personnes, familles, événements, lieux', schemaFrom], ['docs', '🗄 La base de l’app : sources, médias et notes', schemaFrom]],
+        riskmatrix: [['controle', '✅ Les alertes du Contrôle de ma base (combien × gravité)', riskFrom]],
     };
     const MAPS = new Set(['piemap', 'odgrid', 'minitimemap']);
     const AFTER = {globe: globeAfter, kwic: kwicAfter, melody: melodyAfter};

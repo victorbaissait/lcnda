@@ -68,7 +68,7 @@ dialog.clo-dlg::backdrop { background: rgba(0, 0, 0, .35); }
 :root[data-theme="dark"] .clo-files > li.is-bad { border-color: #ff9b8f; }
 :root[data-theme="dark"] dialog.clo-dlg { box-shadow: 8px 8px 0 rgba(90, 150, 255, .35); }
 @media (max-width: 520px) {
-    .clo-body { padding: 10px; }
+    .clo-body { padding: 12px; }
     .clo-foot .cl-tb { flex: 1 1 auto; }
     .clo-time .cl-tb { padding: 4px 7px; }
 }

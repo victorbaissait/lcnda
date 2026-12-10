@@ -1066,6 +1066,7 @@ svg [data-lg-drag].lgq-dragging{cursor:grabbing;opacity:.85}
     }
     /** la fenêtre « Choisir une image » : les galeries de l'app (drapeaux livrés, packs installés) ou un fichier de l'ordinateur → data: (ou '' = sans image) */
     function chooseImage() {
+        css(); // (la grille d'images a ses propres règles : posées même quand la fenêtre est ouverte sans passer par le panneau des données)
         return new Promise(res => {
             const G = ext.enquetePhotoGalleries, fams = G ? (G.families || G.KEYS || []).filter(k => G.FAMILIES?.[k]) : [];
             const dlg = document.createElement('dialog'); dlg.className = 'modal h-modal lgq-imgdlg';

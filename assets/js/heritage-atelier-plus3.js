@@ -131,7 +131,7 @@
         await loadInfo();
         const recent = actYear(plug) > new Date().getFullYear() - 100;
         const fiche = r => {
-            if (r.person_id) { const p = info.get(r.person_id); return `<span class="ap3-chip${p?.private ? ' is-priv' : ''}">${p?.private ? '🔒 ' : '👤 '}<span data-i18n-off>${esc(p?.name || i18n('fiche n° {n}', {n: r.person_id}))}</span></span>${ro() ? '' : ` <button type="button" class="ap3-x" data-ap3-unlink="${esc(r.key)}" title="${esc(i18n('Délier'))}" aria-label="${esc(i18n('Délier'))}">×</button>`}`; }
+            if (r.person_id) { const p = info.get(r.person_id); return `<span class="ap3-chip${p?.private ? ' is-priv' : ''}">${p?.private ? '🔒 ' : '👤 '}<span data-i18n-off>${p?.name ? esc(p.name) : (A()?.personNameSlot?.(r.person_id) || esc(i18n('Personne sans nom')))}</span></span>${ro() ? '' : ` <button type="button" class="ap3-x" data-ap3-unlink="${esc(r.key)}" title="${esc(i18n('Délier'))}" aria-label="${esc(i18n('Délier'))}">×</button>`}`; }
             if (ro()) return '<span class="muted">—</span>';
             return `<span class="ap3-pbtns"><button type="button" class="button small secondary" data-ap3-link="${esc(r.key)}">🔗 ${esc(i18n('Relier à une fiche…'))}</button>
                 <button type="button" class="button small secondary" data-ap3-create="${esc(r.key)}" ${recent ? `disabled title="${esc(i18n('Acte de moins de 100 ans : la personne vit peut-être encore. Passe par « Ajouter à la généalogie » et vérifie.'))}"` : ''}>＋ ${esc(i18n('Créer une fiche'))}</button></span>`;

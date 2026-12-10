@@ -1492,6 +1492,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 dialog.cq3g-dlg { padding-top: 12px; padding-bottom: 12px; }
 dialog .cq3g-row > label { gap: 4px; }
 dialog.cq3g-dlg > .cq3g-board { margin-left: 20px; margin-right: 20px; }
+dialog.cq3g-dlg > .cq3g-box { margin-left: 20px; margin-right: 20px; }
 dialog.modal > form > .ui-search, dialog.modal > .ui-search { box-sizing: border-box; width: calc(100% - 40px); margin-left: 20px; margin-right: 20px; }
 dialog.modal > form > .ui-presets, dialog.modal > .ui-presets { margin-left: 20px; margin-right: 20px; padding-left: 0; padding-right: 0; }
 :where(dialog.modal) label > select { min-width: 0; max-width: 100%; }

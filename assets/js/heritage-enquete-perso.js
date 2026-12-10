@@ -985,7 +985,7 @@
             const h = blk.querySelector('.section-title');
             // 🟦 un seul cadre par bloc, le même pour tous (sauf une section, encadrée seulement sur demande, et un séparateur)
             if (!group && !(fbb && fbb.type === 'divider')) {
-                const fr = cadreTarget(blk); fr.classList.add('cadre-box', 'enq-frame');
+                const fr = cadreTarget(blk); fr.classList.add('cadre-box', 'enq-frame'); fr.dataset.cadrePadBase = ''; // (son espace dedans = celui ajouté tout seul sous un trait : heritage-cadres.js padOne)
                 const fh = fr.querySelector(':scope > .section-title'); if (fh) fh.classList.add('cadre-head');
                 if (custom && /^#[0-9a-f]{6}$/i.test(String(custom.color || ''))) fr.style.setProperty('--enq-cc', custom.color);
             }

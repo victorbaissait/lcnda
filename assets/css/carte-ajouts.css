@@ -79,7 +79,7 @@
 
 /* ── 📋 🔤 les petites fenêtres ── */
 dialog.cpl-dlg { width: var(--modal-s); }
-dialog.cpl-dlg .cpl-field { display: grid; gap: 4px; font-weight: 700; margin: 8px 0; }
+dialog.cpl-dlg .cpl-field { display: grid; gap: 4px; font-weight: 700; margin-top: 8px; margin-bottom: 8px; } /* (les côtés : 18 px, règle du dessous) */
 dialog.cpl-dlg .cpl-list { max-height: 55vh; }
 dialog.cpl-dlg form > p, dialog.cpl-dlg form > .cpl-list, dialog.cpl-dlg form > label { margin-left: 18px; margin-right: 18px; }
 

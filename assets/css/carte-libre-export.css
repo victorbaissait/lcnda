@@ -61,7 +61,7 @@ dialog.clp-dlg { width: var(--modal-win-w); height: calc(100dvh - 24px); }
     .clx-bd { grid-template-columns: minmax(0, 1fr); }
     .clx-menu { border-right: 0; border-bottom: var(--line, 2px solid #080808); }
     .clp-body { display: flex; flex-direction: column; overflow: auto; }
-    .clp-prev { order: -1; overflow: visible; padding: 10px; }
+    .clp-prev { order: -1; overflow: visible; padding: 12px; }
     .clp-side { overflow: visible; border-right: 0; border-top: var(--line, 2px solid #080808); }
     .clx-head .cl-tb:not(.cl-x) { font-size: 12px; padding: 3px 6px; }
 }

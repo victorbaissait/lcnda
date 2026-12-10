@@ -341,7 +341,7 @@
         const ws = document.getElementById('workspace'); const st = S();
         const pid = Number(st.oucPerson || st.currentPersonId || 0);
         const id = `p${++uid}`;
-        ws.innerHTML = `<section class="page ouc-page" data-ouc-view="${id}">${UI().pageHeader({where: 'Recherche', icon: '🌍', title: 'Où chercher ?',
+        ws.innerHTML = `<section class="page ouc-page" data-ouc-view="${id}" data-cadres-kinds="cards">${UI().pageHeader({where: 'Recherche', icon: '🌍', title: 'Où chercher ?',
             help: 'Pour une personne, les sites à consulter, les plus utiles d’abord : d’après ses lieux, son époque, son métier ou sa vie (soldat, marin, émigré…) et ce qui manque. Chaque site s’ouvre dans ton navigateur avec son nom déjà rempli ; note ensuite ce que ça a donné.',
             actions: ['<button type="button" class="button secondary" data-ouc-to-walls>🧩 Murs de brique</button>']})}
             <div class="ouc-who"><span class="pk-lab">Pour qui ?</span>${A().pickerField ? A().pickerField({name: 'ouc_person', kind: 'person', value: pid || null}) : ''}</div>

@@ -220,7 +220,7 @@ dialog.modal.td-editor > .td-foot { position: sticky; bottom: 0; z-index: 5; bac
     .td-name-row, .td-font-row { grid-template-columns: minmax(0, 1fr); }
     .td-editor .modal-head { padding: 12px; }
     .td-editor .modal-head h2 { font-size: 20px; }
-    .td-foot { gap: 6px; padding: 8px 10px; }
+    .td-foot { gap: 6px; padding: 8px 12px; }
     .td-foot .button { padding: 7px 10px; font-size: 13px; }
     .td-savemain { order: -1; flex: 1 1 100%; }
     .td-foot-state, .td-foot .spacer { display: none; }

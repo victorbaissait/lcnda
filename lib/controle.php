@@ -634,7 +634,7 @@ function controle_compute(PDO $pdo, array $th): array
                 $years = static fn($x, $y) => i18n_t($x ? ($y ? 'né {b} / mort {d}' : 'né {b}') : ($y ? 'né ? / mort {d}' : 'né ?'), ['b' => $x['y'] ?? '', 'd' => $y['y'] ?? '']);
                 $add(['key' => "dup:$a:$b", 'check' => 'duplicate', 'sort' => 'doublons', 'level' => $pct >= 85 ? 'orange' : 'yellow', 'title' => $name($a) . ' ↔ ' . $name($b), 'score' => $pct,
                     'detail' => $years($ba, $da) . ' · ' . $years($bb, $db), 'checks' => $checks, 'people' => [$a, $b],
-                    'views' => [$a => $T('Ressemble à la fiche n° {n} ({pct} %)', ['n' => $b, 'pct' => $pct]), $b => $T('Ressemble à la fiche n° {n} ({pct} %)', ['n' => $a, 'pct' => $pct])],
+                    'views' => [$a => $T('Ressemble à {n} ({pct} %)', ['n' => $name($b), 'pct' => $pct]), $b => $T('Ressemble à {n} ({pct} %)', ['n' => $name($a), 'pct' => $pct])], // (le nom de l'autre fiche, jamais « fiche n° N »)
                     'fp' => md5($pa['fn'] . $pa['ln'] . $pb['fn'] . $pb['ln'] . json_encode([$ba['t'] ?? '', $bb['t'] ?? '']))]);
                 if (++$dupCount > 3000) { break 3; }
             }

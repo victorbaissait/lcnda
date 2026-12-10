@@ -575,7 +575,7 @@ function succ_after_merge(PDO $pdo, int $target, int $source): void
             $nums = [];
             foreach (array_unique($all) as $cid) { $q = $pdo->prepare('SELECT number FROM succ_cases WHERE id=?'); $q->execute([$cid]); $nums[$cid] = (string) $q->fetchColumn(); }
             foreach ($nums as $cid => $n) {
-                succ_journal($pdo, $cid, 'calc', 'Fiches fusionnées : ' . $name . ' (fiche n° ' . $source . ' fusionnée dans n° ' . $target . ')' . (count($nums) > 1 ? ' ; dossiers reliés : ' . implode(', ', $nums) : '') . ' — dévolution à recalculer');
+                succ_journal($pdo, $cid, 'calc', 'Fiches fusionnées : ' . $name . ' (deux fiches de cette personne réunies en une)' . /* (le nom, jamais « fiche n° N ») */ (count($nums) > 1 ? ' ; dossiers reliés : ' . implode(', ', $nums) : '') . ' — dévolution à recalculer');
                 $pdo->prepare('UPDATE succ_cases SET progress=NULL, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$cid]);
             }
         }
