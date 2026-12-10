@@ -10,6 +10,8 @@
     /** O à X : cercles proportionnels, alvéoles, un point par personne, lignes de vie, couleur par nom / branche / génération / siècle, contours, anneaux (heritage-carte-affichages.js) */
     const CA=()=>window.LCNDA_EXT?.carteAffichages;
     const caModes=()=>CA()?.MODES||[];
+    /** « Options » de plus (Filtrer · Lire · Fond · Pratique) et « ＋ Créer une option » (heritage-carte-options-plus.js) */
+    const COP=()=>window.LCNDA_EXT?.carteOptionsPlus;
     /** les affichages qui gardent les marqueurs (et leur regroupement) */
     const markerLike=()=>state.mapDisplay==='markers'||state.mapDisplay==='rings';
     /** la colonne → Affichage : un seul à la fois (lettres F, G, K–N, O–X) ; les réglages de l'affichage choisi juste dessous */
@@ -17,25 +19,47 @@
         const btn=(v,l,ico,lab,help)=>`<button class="side-menu-item ${v===state.mapDisplay?'is-active':''}" data-side-value="${v}"${help?` title="${escapeHtml(i18n(help))}"`:''}><span class="side-number">${l}</span>${ico} ${escapeHtml(i18n(lab))}</button>${v===state.mapDisplay?(CA()?.subHtml?.(v)||''):''}`;
         return btn('markers','F','📍','Marqueurs')+btn('heat','G','🔥','Carte thermique')+MORE_DISPLAYS.map(([v,l,ico,lab])=>btn(v,l,ico,lab)).join('')+caModes().map(([v,l,ico,lab,help])=>btn(v,l,ico,lab,help)).join('');
     }
+    /* ▾ ▸ « Mode », « Affichage » et « Options » s'ouvrent et se ferment comme les parties à dossiers (app-side-folders.js) ;
+     * fermée : le nombre d'entrées (Options : celles allumées · toutes) ; retenu dans « genealogie-map-sections » */
+    const SEC_KEY='genealogie-map-sections';
+    const secShut=k=>{try{const v=JSON.parse(localStorage.getItem(SEC_KEY)||'[]');return Array.isArray(v)&&v.includes(k);}catch(_){return false;}};
+    function toggleMapSection(k){let v=[];try{v=JSON.parse(localStorage.getItem(SEC_KEY)||'[]');if(!Array.isArray(v))v=[];}catch(_){}v=v.includes(k)?v.filter(x=>x!==k):[...v,k];try{localStorage.setItem(SEC_KEY,JSON.stringify(v));}catch(_){}}
+    function secHead(k,label,count,extra=''){const shut=secShut(k);return `<div class="map-sec-row${shut?' is-shut':''}"><div class="section-label map-sec" role="button" tabindex="0" aria-expanded="${shut?'false':'true'}" data-map-sec="${k}" data-count="${escapeHtml(String(count))}" title="${escapeHtml(i18n(shut?'Ouvrir la partie':'Fermer la partie'))}">${escapeHtml(label)}</div>${extra}</div>`;}
+    const countItems=html=>(html.match(/class="side-menu-item/g)||[]).length;
+    function mapSectionsHtml(){
+        const modes=`${sideButton('standard','A','Carte',state.mapMode)}${sideButton('overlay','B','Superposition',state.mapMode)}${sideButton('timeline','C','Animation',state.mapMode)}${sideButton('life','D','Itinéraire',state.mapMode)}${sideButton('cemetery','E','Cimetières',state.mapMode)}${window.LCNDA_PHOTOMAPS?sideButton('photos','H','📸 Cartes de photos',state.mapMode):''}${window.LCNDA_EXT?.mesCartes?sideButton('mine','I','🗺 Mes cartes',state.mapMode):''}${window.LCNDA_EXT?.lifeMap?'<button class="side-menu-item" type="button" data-open-life-map title="Tous les lieux de la vie d’une personne, dans l’ordre, animés (et en vidéo)"><span class="side-number">J</span>🗺 Carte de la vie</button>':''}`;
+        const disp=mapDisplayButtonsHtml(),opts=orderedOptEntries(),nOn=opts.filter(e=>e.on).length;
+        const tool=kiosk()?'':`<button type="button" class="map-sec-tool" data-map-opt-reorder title="${escapeHtml(i18n('Réordonner les options, en cacher ou en montrer'))}" aria-label="${escapeHtml(i18n('Réordonner les options'))}">⇅</button>`;
+        return `${secHead('mode','Mode',countItems(modes))}<div class="side-menu" data-map-sec-body="mode"${secShut('mode')?' hidden':''}>${modes}</div>`
+            +`${secHead('disp',i18n('Affichage'),countItems(disp))}<div class="side-menu map-display-menu" data-map-sec-body="disp"${secShut('disp')?' hidden':''}>${disp}</div>`
+            +`${secHead('opts',i18n('Options'),nOn?`${nOn} ✓ · ${opts.length}`:opts.length,tool)}<div class="side-menu map-opt-menu" data-map-sec-body="opts"${secShut('opts')?' hidden':''}>${opts.map(optEntryHtml).join('')}${COP()?.footerHtml?.()||''}</div>`;
+    }
     function renderMapSidebar(content, footer) {
         const views=state.bootstrap.savedViews.filter(view=>view.module==='map');
         content.innerHTML=`<div class="segmented"><button data-map-tab="types" class="${state.mapTab==='types'?'is-active':''}">Cartes</button><button data-map-tab="saved" class="${state.mapTab==='saved'?'is-active':''}">Enregistrées</button></div>
-        ${state.mapTab==='types'?`<div class="side-menu">${orderedMapTypes().map(([v,i,l])=>sideButton(v,i,l,state.mapTag)).join('')}</div><div class="section-label">Mode</div><div class="side-menu">${sideButton('standard','A','Carte',state.mapMode)}${sideButton('overlay','B','Superposition',state.mapMode)}${sideButton('timeline','C','Animation',state.mapMode)}${sideButton('life','D','Itinéraire',state.mapMode)}${sideButton('cemetery','E','Cimetières',state.mapMode)}${window.LCNDA_PHOTOMAPS?sideButton('photos','H','📸 Cartes de photos',state.mapMode):''}${window.LCNDA_EXT?.mesCartes?sideButton('mine','I','🗺 Mes cartes',state.mapMode):''}${window.LCNDA_EXT?.lifeMap?'<button class="side-menu-item" type="button" data-open-life-map title="Tous les lieux de la vie d’une personne, dans l’ordre, animés (et en vidéo)"><span class="side-number">J</span>🗺 Carte de la vie</button>':''}</div><div class="section-label">${escapeHtml(i18n('Affichage'))}</div><div class="side-menu map-display-menu">${mapDisplayButtonsHtml()}</div><div class="section-label">${escapeHtml(i18n('Options'))}</div><div class="side-menu map-opt-menu">${mapOptButtonsHtml()}</div>`:`<div class="saved-list">${views.map(view=>savedView(view)).join('')}</div>`}`;
+        ${state.mapTab==='types'?`<div class="side-menu">${orderedMapTypes().map(([v,i,l])=>sideButton(v,i,l,state.mapTag)).join('')}</div>${mapSectionsHtml()}`:`<div class="saved-list">${views.map(view=>savedView(view)).join('')}</div>`}`;
         footer.innerHTML=''; // 💾 Enregistrer la vue : dans la barre d'outils de la carte (même place que Graphiques)
         // ⇅ en bas à gauche, comme dans Listes : réordonner les cartes et choisir celles qui s'affichent (genealogie-map-order / genealogie-map-hidden)
         if(state.mapTab==='types'&&!document.body.classList.contains('is-kiosk')){footer.innerHTML='<div class="dashboard-footer-actions"><button class="button small secondary" type="button" id="map-reorder" title="L’ordre des cartes et celles qui s’affichent">Réordonner</button></div>';
-            $('#map-reorder')?.addEventListener('click',()=>{const A=window.LCNDA_APP;let hidden=[];try{hidden=JSON.parse(localStorage.getItem('genealogie-map-hidden')||'[]');}catch(_){}const rows=orderedMapTypes(true).map(([key,,label])=>({key,label,hidden:key!=='all'&&hidden.includes(key)}));
+            const reorderCards=()=>{const A=window.LCNDA_APP;let hidden=[];try{hidden=JSON.parse(localStorage.getItem('genealogie-map-hidden')||'[]');}catch(_){}const rows=orderedMapTypes(true).map(([key,,label])=>({key,label,hidden:key!=='all'&&hidden.includes(key)}));
                 A.openSideReorderDialog({eyebrow:'CARTE',title:'Réordonner les cartes',canHide:true,rows,defaults:A.orderedMapTypes?(()=>{const d=state.bootstrap?.mapEventTags||[];return [{key:'all',label:'Tous les événements',hidden:false},...d.map(x=>({key:x.gedcom_tag,label:x.label,hidden:false}))];})():rows,
                     save:list=>{const before={o:localStorage.getItem('genealogie-map-order'),h:localStorage.getItem('genealogie-map-hidden')};try{localStorage.setItem('genealogie-map-order',JSON.stringify(list.map(r=>r.key)));localStorage.setItem('genealogie-map-hidden',JSON.stringify(list.filter(r=>r.hidden&&r.key!=='all').map(r=>r.key)));}catch(_){}
                         const put=v=>{try{v.o==null?localStorage.removeItem('genealogie-map-order'):localStorage.setItem('genealogie-map-order',v.o);v.h==null?localStorage.removeItem('genealogie-map-hidden'):localStorage.setItem('genealogie-map-hidden',v.h);}catch(_){}renderSidebar();};
                         const after={o:localStorage.getItem('genealogie-map-order'),h:localStorage.getItem('genealogie-map-hidden')};renderSidebar();
-                        if(A.undoToast)A.undoToast('Ordre et cartes affichées enregistrés.',{undo:()=>put(before),redo:()=>put(after)});}});},{signal:sidebarSignal()});}
+                        if(A.undoToast)A.undoToast('Ordre et cartes affichées enregistrés.',{undo:()=>put(before),redo:()=>put(after)});}});};
+            // ⇅ un seul bouton pour les deux listes : les cartes (sortes d'événements) et les entrées de « Options »
+            $('#map-reorder')?.addEventListener('click',e=>{const items=[{key:'cartes',icon:'🗺',label:i18n('Les cartes (sortes d’événements)…'),run:reorderCards},{key:'options',icon:'⚙',label:i18n('Les options…'),run:openMapOptReorder}];if(UI().menuAt)UI().menuAt(e.currentTarget,items,{id:'carte:reordonner',title:i18n('Réordonner'),reorder:false});else reorderCards();},{signal:sidebarSignal()});}
         if(state.mapTab==='types'&&state.mapMode==='photos')window.LCNDA_PHOTOMAPS?.renderCarteSidebar?.(content); // 📸 heritage-photomaps.js : la liste des cartes de photos
         if(state.mapTab==='types'&&state.mapMode==='mine')window.LCNDA_EXT?.mesCartes?.sidebar?.(content); // 🗺 heritage-cartes-perso.js : mes cartes
         if(state.mapTab==='types')CA()?.bindSide?.(content); // O–X et les options : leurs réglages sous le bouton allumé (heritage-carte-affichages.js)
+        if(state.mapTab==='types')COP()?.bindSide?.(content); // les options de plus et « ＋ Créer une option » (heritage-carte-options-plus.js)
+        content.addEventListener('keydown',event=>{const sec=event.target.closest?.('[data-map-sec]');if(sec&&(event.key==='Enter'||event.key===' ')){event.preventDefault();sec.click();}},{signal:sidebarSignal()});
         content.addEventListener('click',async event=>{
             const tab=event.target.closest('[data-map-tab]');if(tab){state.mapTab=tab.dataset.mapTab;renderSidebar();return;}
-            const opt=event.target.closest('[data-map-opt]');if(opt){if(opt.disabled||opt.getAttribute('aria-disabled')==='true')return;const k=opt.dataset.mapOpt,on=!mapOpts()[k];setMapOpt(k,on);renderSidebar();if(k==='ancestors'){await renderMap();return;}if(k==='gravity'&&on)await loadGravity();drawMap();return;}
+            const sec=event.target.closest('[data-map-sec]');if(sec){toggleMapSection(sec.dataset.mapSec);renderSidebar();$(`#sidebar-content [data-map-sec="${sec.dataset.mapSec}"]`)?.focus();return;}
+            if(event.target.closest('[data-map-opt-reorder]')){openMapOptReorder();return;}
+            const opt=event.target.closest('[data-map-opt]');if(opt&&COP()?.owns?.(opt.dataset.mapOpt)){await COP().click(opt.dataset.mapOpt,opt);return;}
+            if(opt){if(opt.disabled||opt.getAttribute('aria-disabled')==='true')return;const k=opt.dataset.mapOpt,on=!mapOpts()[k];setMapOpt(k,on);renderSidebar();if(k==='ancestors'){await renderMap();return;}if(k==='gravity'&&on)await loadGravity();drawMap();return;}
             const more=event.target.closest('[data-view-more]');if(more){event.stopPropagation();const view=views.find(v=>Number(v.id)===Number(more.dataset.viewMore));if(view)UI().menuAt?.(more,savedViewMenu(view));return;}
             if(event.target.closest('[data-open-life-map]')){window.LCNDA_EXT?.lifeMap?.open?.((routePeopleSelection()[0]?.id)||Number(state.currentPersonId)||0);return;} // 🗺 heritage-carte-vie.js
             const item=event.target.closest('[data-side-value]');if(item){const value=item.dataset.sideValue;if(['markers','heat',...MORE_DISPLAYS.map(d=>d[0]),...caModes().map(d=>d[0])].includes(value))state.mapDisplay=value;else if(['standard','overlay','timeline','life','cemetery','photos','mine'].includes(value))state.mapMode=value;else state.mapTag=value;persistUiState();renderSidebar();await renderMap();return;}
@@ -118,6 +142,7 @@
         if(!isCemetery&&state.mapMode!=='mine'&&lineageActive(lin)){try{const keep=await lineageScope(lin);if(keep){state.mapPoints=state.mapPoints.filter(point=>keep.has(Number(point.person_id)));state.mapPointsTotal=state.mapPoints.length;}
             if(critOn(lin)){const ids=await window.LCNDA_EXT.criteria.ids(lin.crit);if(ids){state.mapPoints=state.mapPoints.filter(point=>ids.has(Number(point.person_id)));state.mapPointsTotal=state.mapPoints.length;}}}catch(error){state.mapLineageNote=error.message||'';}}
         if(!isCemetery&&state.mapMode!=='mine'&&mapOpts().ancestors&&CA()?.ancestors){try{const anc=await CA().ancestors();if(anc){state.mapPoints=state.mapPoints.filter(point=>anc.has(Number(point.person_id)));state.mapPointsTotal=state.mapPoints.length;}}catch(error){state.mapLineageNote=error.message||'';}} // ⬆ ancêtres directs seulement (option)
+        if(!isCemetery&&state.mapMode!=='mine')for(const fn of (window.LCNDA_EXT?.mapPointsFilter||[])){try{const kept=await fn(state.mapPoints);if(Array.isArray(kept)&&kept!==state.mapPoints){state.mapPoints=kept;state.mapPointsTotal=kept.length;}}catch(error){state.mapLineageNote=error.message||'';}} // 👪 🌿 📚 🪜 ❔ et les options créées qui filtrent (heritage-carte-options-plus.js)
         const choices=isCemetery||state.mapMode==='mine'?null:await mapChoices();
         if(mapOpts().gravity)await loadGravity();
         if(!isCemetery)await loadMapRoutePoints();else state.mapRoutePoints=[];
@@ -152,7 +177,7 @@
         $('#map-background').addEventListener('change',event=>{const values=readDesignSettings();values.mapBackground=event.target.value;localStorage.setItem('genealogie-design',JSON.stringify(values));applyDesign();renderMap();});
         const applyMapFilters=()=>{state.mapYearFrom=$('#map-year-from').value;state.mapYearTo=$('#map-year-to').value;state.mapAgeFrom=$('#map-age-from').value;state.mapAgeTo=$('#map-age-to').value;persistUiState();renderMap();};if(!isCemetery&&state.mapMode!=='mine'){['map-year-from','map-year-to','map-age-from','map-age-to'].forEach(id=>{const el=$('#'+id);el.addEventListener('change',applyMapFilters);el.addEventListener('keydown',e=>{if(e.key==='Enter'){el.blur();applyMapFilters();}});});$('#map-gender').addEventListener('change',()=>{state.mapGender=$('#map-gender').value;persistUiState();renderMap();});setupMapSurnameAutocomplete();}
         $('#map-france').addEventListener('click',()=>{fitMapToPoints(state.mapMode==='life'?state.mapRoutePoints:state.mapPoints);persistUiState();drawMap();});
-        const mapSurnameMode=$('#map-surname-mode');if(mapSurnameMode)mapSurnameMode.addEventListener('change',event=>{state.mapSurnameMode=event.target.value;persistUiState();renderMap();});const mapLocMode=$('#map-location-mode');if(mapLocMode)mapLocMode.addEventListener('change',event=>{state.mapLocationMode=event.target.value;persistUiState();renderMap();});$('#map-reset')?.addEventListener('click',()=>{setLineage(LIN_DEF);state.mapGender='';state.mapYearFrom='';state.mapYearTo='';state.mapSurname='';state.mapSurnameMode='last_name';state.mapAgeFrom='';state.mapAgeTo='';state.mapLocationMode='city';persistUiState();renderMap();});
+        const mapSurnameMode=$('#map-surname-mode');if(mapSurnameMode)mapSurnameMode.addEventListener('change',event=>{state.mapSurnameMode=event.target.value;persistUiState();renderMap();});const mapLocMode=$('#map-location-mode');if(mapLocMode)mapLocMode.addEventListener('change',event=>{state.mapLocationMode=event.target.value;persistUiState();renderMap();});$('#map-reset')?.addEventListener('click',()=>{setLineage(LIN_DEF);COP()?.resetFilters?.();state.mapGender='';state.mapYearFrom='';state.mapYearTo='';state.mapSurname='';state.mapSurnameMode='last_name';state.mapAgeFrom='';state.mapAgeTo='';state.mapLocationMode='city';persistUiState();renderMap();});
         const stage=$('#map-stage');let drag=null;
         stage.addEventListener('pointerdown',event=>{if(event.target.closest('button,a,input'))return;hideMapTooltip();drag={x:event.clientX,y:event.clientY,center:{...state.mapCenter}};stage.setPointerCapture(event.pointerId);});
         stage.addEventListener('pointermove',event=>{if(!drag)return;const scale=256*Math.pow(2,state.mapZoom);state.mapCenter.lon=drag.center.lon-(event.clientX-drag.x)/scale*360;state.mapCenter.lat=drag.center.lat+(event.clientY-drag.y)/scale*260;drawMap();});
@@ -321,8 +346,33 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
     function mapModeLabel(){if(state.mapMode==='standard'||!MODE_LABELS[state.mapMode]){const t=orderedMapTypes().find(([v])=>v===state.mapTag);return t?t[2]:i18n('Tous les événements');}return i18n(MODE_LABELS[state.mapMode]);}
     function mapTitle(){return `${i18n('Carte')} · ${mapModeLabel()}`;}
     /** la colonne → Options : ce que l'on allume ou éteint, à cumuler (les réglages d'une option allumée juste dessous) ; « bientôt » : grisée, avec la raison */
-    function mapOptButtonsHtml(){const o=mapOpts();const b=(k,ico,label,help)=>{const st=CA()?.optState?.(k)||{},soon=!!st.soon,isOn=o[k]&&!soon;return `<button type="button" class="side-menu-item map-opt ${isOn?'is-active':''}${soon?' is-soon':''}" data-map-opt="${k}" aria-pressed="${isOn?'true':'false'}"${soon?' aria-disabled="true" disabled':''} title="${escapeHtml(i18n(help)+(soon?` — ${st.note}`:''))}"><span class="side-number">${isOn?'✓':''}</span>${ico} ${escapeHtml(i18n(label))}${soon?` <small class="map-opt-soon">${escapeHtml(i18n('bientôt'))}</small>`:''}</button>${isOn?(CA()?.optSubHtml?.(k)||''):''}`;};
-        return b('cluster','🔢','Regrouper les points proches','Au zoom faible, les points proches deviennent une pastille avec leur nombre')+b('pie','🥧','Groupes en camembert','Chaque pastille de points regroupés montre, en parts, ses sortes d’événements (naissances, mariages, décès…)')+b('spider','🕸','Écarter les points superposés au clic','Un clic sur un point posé sur d’autres les écarte en étoile, pour atteindre chacun')+b('zone','📋','Dans cette zone','La liste des événements visibles, qui suit la carte')+b('gravity','🧲','Centre de gravité par génération','Un point par génération d’ancêtres (la moyenne des lieux de naissance), reliés par une flèche')+b('legend','🗒','Légende','Les couleurs des sortes d’événements et la période')+(CA()?.OPTIONS||[]).map(([k,ico,label,help])=>b(k,ico,label,help)).join('');}
+    function mapOptButtonsHtml(){return orderedOptEntries().map(optEntryHtml).join('');}
+    const BASE_OPTS=[['cluster','🔢','Regrouper les points proches','Au zoom faible, les points proches deviennent une pastille avec leur nombre'],['pie','🥧','Groupes en camembert','Chaque pastille de points regroupés montre, en parts, ses sortes d’événements (naissances, mariages, décès…)'],['spider','🕸','Écarter les points superposés au clic','Un clic sur un point posé sur d’autres les écarte en étoile, pour atteindre chacun'],['zone','📋','Dans cette zone','La liste des événements visibles, qui suit la carte'],['gravity','🧲','Centre de gravité par génération','Un point par génération d’ancêtres (la moyenne des lieux de naissance), reliés par une flèche'],['legend','🗒','Légende','Les couleurs des sortes d’événements et la période']];
+    /** toutes les entrées de « Options » : les 6 d'avant, celles de heritage-carte-affichages.js, puis celles de heritage-carte-options-plus.js
+     *  (Filtrer · Lire · Fond · Pratique, et les options créées) — {k, ico, label, help, on, soon, unavail, act, note, sub(), more} */
+    function mapOptEntries(){const o=mapOpts();const one=(k,ico,label,help)=>{const st=CA()?.optState?.(k)||{};return {k,ico,label:i18n(label),help:i18n(help),on:!!o[k]&&!st.soon,soon:!!st.soon,note:st.note||'',sub:()=>CA()?.optSubHtml?.(k)||''};};
+        return [...BASE_OPTS.map(a=>one(...a)),...(CA()?.OPTIONS||[]).map(a=>one(...a)),...(COP()?.entries?.()||[])];}
+    const OPT_ORDER_KEY='genealogie-map-opt-order',OPT_HIDDEN_KEY='genealogie-map-opt-hidden';
+    /** dans l'ordre choisi (⇅), sans les cachées — une cachée encore allumée reste visible, pour pouvoir l'éteindre */
+    function orderedOptEntries(all=false){
+        const list=mapOptEntries(),order=store.get(OPT_ORDER_KEY,[]),hidden=new Set(store.get(OPT_HIDDEN_KEY,[])||[]),pos=new Map((Array.isArray(order)?order:[]).map((k,i)=>[k,i]));
+        const sorted=list.map((e,i)=>({e,r:pos.has(e.k)?pos.get(e.k):1e4+i})).sort((a,b)=>a.r-b.r).map(x=>x.e);
+        return all?sorted.map(e=>({...e,hidden:hidden.has(e.k)})):sorted.filter(e=>!hidden.has(e.k)||e.on);
+    }
+    function optEntryHtml(e){
+        const dis=e.soon,st=e.soon?' is-soon':e.unavail?' is-unavail':'';
+        const btn=`<button type="button" class="side-menu-item map-opt ${e.on?'is-active':''}${st}${e.act?' is-action':''}" data-map-opt="${escapeHtml(e.k)}"${e.act?'':` aria-pressed="${e.on?'true':'false'}"`}${dis?' aria-disabled="true" disabled':e.unavail?' aria-disabled="true"':''} title="${escapeHtml(e.help+(e.note?` — ${e.note}`:''))}"><span class="side-number">${e.on?'✓':''}</span>${e.ico} ${escapeHtml(e.label)}${e.soon?` <small class="map-opt-soon">${escapeHtml(i18n('bientôt'))}</small>`:''}${e.badge?` <small class="map-opt-soon">${escapeHtml(e.badge)}</small>`:''}</button>`;
+        return (e.more?`<div class="cop-row">${btn}${e.more}</div>`:btn)+(e.on?e.sub():'');
+    }
+    /** ⇅ Réordonner les options : la fenêtre commune (comme les cartes) — l'ordre, 👁 cacher ou montrer, ↶ Annuler */
+    function openMapOptReorder(){
+        const A=window.LCNDA_APP;if(!A.openSideReorderDialog)return;
+        const lab=e=>`${e.ico} ${e.label}`,rows=orderedOptEntries(true).map(e=>({key:e.k,label:lab(e),hidden:e.hidden})),defaults=mapOptEntries().map(e=>({key:e.k,label:lab(e),hidden:false}));
+        A.openSideReorderDialog({eyebrow:i18n('CARTE · OPTIONS'),title:i18n('Réordonner les options'),canHide:true,rows,defaults,save:list=>{
+            const get=()=>({o:localStorage.getItem(OPT_ORDER_KEY),h:localStorage.getItem(OPT_HIDDEN_KEY)}),put=v=>{try{v.o==null?localStorage.removeItem(OPT_ORDER_KEY):localStorage.setItem(OPT_ORDER_KEY,v.o);v.h==null?localStorage.removeItem(OPT_HIDDEN_KEY):localStorage.setItem(OPT_HIDDEN_KEY,v.h);}catch(_){}renderSidebar();};
+            const before=get();store.set(OPT_ORDER_KEY,list.map(r=>r.key));store.set(OPT_HIDDEN_KEY,list.filter(r=>r.hidden).map(r=>r.key));const after=get();
+            A.undoToast?.(i18n('Ordre des options enregistré.'),{undo:()=>put(before),redo:()=>put(after)});}});
+    }
 
     /* ── Filtrer ▾ ── */
     function mapActiveFilters(ch){
@@ -338,6 +388,7 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
         if(critOn(L))a.push({t:i18n('Critères : {x}',{x:window.LCNDA_EXT.criteria.text(L.crit)}),rm:()=>setLineage({...lineage(),crit:null})});
         if(Number(L.label))a.push({t:i18n('Étiquette : {x}',{x:ch?.labels.find(b=>b.id===Number(L.label))?.name||`#${L.label}`}),rm:()=>setLineage({...lineage(),label:0})});
         if(mapOpts().ancestors&&CA())a.push({t:i18n('Ancêtres directs seulement'),rm:()=>{setMapOpt('ancestors',false);renderSidebar();}});
+        (COP()?.chips?.()||[]).forEach(x=>a.push(x)); // les options de « Filtrer » allumées dans la colonne (heritage-carte-options-plus.js)
         return a;
     }
     function mapFilterStripHtml(ch){
@@ -611,6 +662,6 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
 
 
     window.LCNDA_PARTS = window.LCNDA_PARTS || {};
-    Object.assign(window.LCNDA_PARTS, {renderMap, renderMapSidebar, drawMap, hideMapTooltip, showMapTooltip, mapCanvas, mapPrint, mapOpts, setMapOpt});
+    Object.assign(window.LCNDA_PARTS, {renderMap, renderMapSidebar, drawMap, hideMapTooltip, showMapTooltip, mapCanvas, mapPrint, mapOpts, setMapOpt, mapOptEntries, openMapOptReorder, fitMapToPoints});
     if (state.module === 'carte' && state.bootstrap) renderSidebar(); // la colonne de gauche attendait ce fichier (sinon le démarrage s'en charge)
 })();

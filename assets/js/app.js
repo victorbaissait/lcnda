@@ -396,7 +396,7 @@
         'genealogie-research-kind-order','genealogie-research-kind-hidden', // 🔎 Recherche → ordre et types cachés de « Type de recherche » (app-recherche.js)
         'genealogie-tile-cat-order','genealogie-tile-hidden-cats','genealogie-tile-hidden','genealogie-tile-custom-cats','genealogie-tile-user',
         'genealogie-carte-couleurs', // 🎨 couleurs et formes des sortes sur les cartes (app-carte-couleurs.js)
-        'genealogie-carte-plus','genealogie-map-options', // 🗺 Carte : calques, couleurs des flux et des zones, rayon, petites cartes, voyage (heritage-carte-ajouts.js) ; options d’Affichage (🔢 🥧 🕸 📋 🧲 🗒, app-carte.js)
+        'genealogie-carte-plus','genealogie-map-options','genealogie-map-sections','genealogie-map-opt-order','genealogie-map-opt-hidden','genealogie-map-custom-options', // 🗺 Carte : calques, couleurs des flux et des zones, rayon, petites cartes, voyage (heritage-carte-ajouts.js) ; options d’Affichage (🔢 🥧 🕸 📋 🧲 🗒, app-carte.js) ; sections repliées, ordre des options, options créées (heritage-carte-options-plus.js)
         'genealogie-recherche-icones', // 🔎 📎 🧺 au bout des résultats : au survol ou toujours (app-recherche-kit.js)
         'genealogie-recherche-boutons', // 🔎 Recherche : « 🗺 Carte » et « ⤓ Exporter » d’abord, ou les boutons de l’écran (heritage-research-gaps.js, app-pages.js)
         'genealogie-person-blocks','genealogie-animal-blocks','genealogie-sheet-sections','genealogie-sheet-head', // 🗂 sections des fiches, blocs des animaux, éléments de l’en-tête (app-sections.js, app-apparence.js)

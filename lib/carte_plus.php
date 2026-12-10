@@ -5,7 +5,8 @@ declare(strict_types=1);
  *  map_gravity  : le centre de gravité des naissances des ancêtres (Sosa), une génération par point ;
  *  map_unplaced : combien de lieux utilisés n'ont pas de position (le compteur de la barre de la Carte) ;
  *  map_place    : la position d'un lieu (« Aller à un lieu »).
- * Les ajouts de la maquette « Carte : 14 ajouts » (qualité des lieux, ADN, météo, archives, exports en consultation) : lib/carte_ajouts.php. */
+ * Les ajouts de la maquette « Carte : 14 ajouts » (qualité des lieux, ADN, météo, archives, exports en consultation) : lib/carte_ajouts.php.
+ * Famille proche, liens parent → enfant et mariages, traits des fiches (« ＋ Créer une option ») : lib/carte_options_plus.php. */
 
 function carte_plus_op(PDO $pdo, string $op): array
 {
@@ -15,6 +16,7 @@ function carte_plus_op(PDO $pdo, string $op): array
         'map_unplaced' => carte_plus_unplaced($pdo),
         'map_place' => carte_plus_place($pdo, safe_int($_GET['id'] ?? 0)),
         'map_quality', 'map_allowed', 'map_dna', 'map_meteo', 'map_ad', 'map_people' => (static function () use ($pdo, $op) { require_once __DIR__ . '/carte_ajouts.php'; return carte_ajouts_op($pdo, $op); })(), // 🗺 lib/carte_ajouts.php
+        'map_close', 'map_links', 'map_traits' => (static function () use ($pdo, $op) { require_once __DIR__ . '/carte_options_plus.php'; return carte_options_plus_op($pdo, $op); })(), // 🗺 Options de plus et « ＋ Créer une option » : lib/carte_options_plus.php
         default => throw new RuntimeException('Demande de carte inconnue.'),
     };
 }
