@@ -112,7 +112,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=3">
     <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=2">
     <link rel="stylesheet" href="assets/css/atelier-pages-noms.css?v=2">
-    <link rel="stylesheet" href="assets/css/enquete-photo.css?v=11">
+    <link rel="stylesheet" href="assets/css/enquete-photo.css?v=12">
     <link rel="stylesheet" href="assets/css/enquete-photo-video.css?v=2">
     <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=12">
     <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=5">
@@ -241,7 +241,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=53" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=54" id="lc-frame-css" media="not all">
     <link rel="stylesheet" href="assets/css/designs-gen.css?v=103" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">

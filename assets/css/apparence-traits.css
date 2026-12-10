@@ -4835,10 +4835,6 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root.lc-frame .ep-colpick, :root .ep-colpick:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #080808)}
 :root.lc-frame .ep-colpick input, :root .ep-colpick input:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .ep-width, :root .ep-width:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #080808)}
-:root.lc-frame .ep-tabs > button, :root .ep-tabs > button:is([data-lc-lines], [data-lc-lines] *) {border-right:2px solid var(--ui-ink)}
-:root.lc-frame .ep-tabs > button:last-child, :root .ep-tabs > button:last-child:is([data-lc-lines], [data-lc-lines] *) {border-right:0}
-:root.lc-frame .ep-tabs > button:nth-child(2), :root .ep-tabs > button:nth-child(2):is([data-lc-lines], [data-lc-lines] *) {border-right:0}
-:root.lc-frame .ep-tabs > button:nth-child(-n+2), :root .ep-tabs > button:nth-child(-n+2):is([data-lc-lines], [data-lc-lines] *) {border-bottom:2px solid var(--ui-ink)}
 :root.lc-frame .ep-better .h-tx-tools, :root .ep-better .h-tx-tools:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .ep-better .h-tx-betterbtn, :root .ep-better .h-tx-betterbtn:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .ep-xcanvas, :root .ep-xcanvas:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color, #d6d6d6)}
