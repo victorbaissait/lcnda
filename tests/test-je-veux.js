@@ -152,11 +152,11 @@ echo json_encode($I);`], {cwd: appRoot, encoding: 'utf8', env});
                 assert.equal(await p.evaluate(() => window.LCNDA_EXT.jeVeux.settings().on && window.LCNDA_EXT.jeVeux.settings().cmdk && window.LCNDA_EXT.jeVeux.settings().recherche && !window.LCNDA_EXT.jeVeux.settings().top && !window.LCNDA_EXT.jeVeux.settings().widget && !window.LCNDA_EXT.jeVeux.settings().bubbles), true, 'allumé : ⌘K et Recherche ; éteint : bouton, widget, bulles');
                 assert.equal(await p.evaluate(() => !!document.querySelector('#jv-open') && document.querySelector('#jv-open').hidden), true, 'le bouton du haut est là, caché');
             });
-            await t(`${name} : Recherche → « 🧭 Je veux faire… » est le premier type de la colonne`, async () => {
+            await t(`${name} : Recherche → « 🧭 Je veux faire… » est le premier type de la colonne après « 🔎 Tout chercher »`, async () => {
                 await p.evaluate(async () => { const s = window.LCNDA_APP.state; s.researchKind = 'text'; await window.LCNDA_APP.setModule('recherche'); });
                 await p.waitForSelector('#research-form [data-rk-pick]');
                 const picks = await p.$$eval('#research-form [data-rk-pick]', b => b.map(x => x.dataset.rkPick));
-                assert.equal(picks[0], 'je_veux', picks.slice(0, 3).join());
+                assert.equal(picks[0], 'tout', picks.slice(0, 3).join()); assert.equal(picks[1], 'je_veux', picks.slice(0, 3).join()); // (🔎 Tout chercher, app-tout-chercher.js, passe devant)
                 await p.click('#research-form [data-rk-pick="je_veux"]');
                 await p.waitForSelector('[data-jv-page] [data-jv-ask] input', {timeout: 20000});
                 assert.match(await p.locator('#workspace .page-header h2').innerText(), /Que veux-tu faire/);

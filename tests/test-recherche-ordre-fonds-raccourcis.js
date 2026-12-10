@@ -95,22 +95,22 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(tmp) });
                     await p.evaluate(async () => { const s = window.LCNDA_APP.state; s.researchKind = 'text'; await window.LCNDA_APP.setModule('recherche'); });
                     await p.waitForSelector('#research-reorder');
                     const def = await kinds();
-                    // au départ : 🧭 Je veux faire… (app-je-veux.js, le premier de la colonne), ❓ question, 🔍 Que manque-t-il ?, 🔎 Déjà dans l’app ? (heritage-deja-dans-app.js), 🌍 Où chercher ?, 🧩 Murs de brique (heritage-ou-chercher.js), puis le texte
-                    const DEF = ['je_veux', 'question', 'gaps', 'deja', 'ou_chercher', 'murs', 'text'], MOVED = ['text', 'je_veux', 'question', 'gaps', 'deja', 'ou_chercher', 'murs'];
-                    assert.deepEqual(def.slice(0, 7), DEF);
-                    assert.equal(await p.$eval('#research-form [name=search_kind]', s => [...s.options].findIndex(o => o.value === 'text')), 6);
+                    // au départ : 🔎 Tout chercher (app-tout-chercher.js, le tout premier), 🧭 Je veux faire… (app-je-veux.js, le premier de la colonne), ❓ question, 🔍 Que manque-t-il ?, 🔎 Déjà dans l’app ? (heritage-deja-dans-app.js), 🌍 Où chercher ?, 🧩 Murs de brique (heritage-ou-chercher.js), puis le texte
+                    const DEF = ['tout', 'je_veux', 'question', 'gaps', 'deja', 'ou_chercher', 'murs', 'text'], MOVED = ['text', 'tout', 'je_veux', 'question', 'gaps', 'deja', 'ou_chercher', 'murs'];
+                    assert.deepEqual(def.slice(0, 8), DEF);
+                    assert.equal(await p.$eval('#research-form [name=search_kind]', s => [...s.options].findIndex(o => o.value === 'text')), 7);
                     await p.click('#research-reorder');
                     await p.waitForSelector('dialog[open].research-kind-dialog [data-rk-list] li');
                     assert.equal(await p.$$eval('.research-kind-dialog .modal-actions button', b => b.map(x => x.textContent.trim()).join('|')), 'Fermer', 'K2/K3 : pas d’Enregistrer, « Fermer » seul');
                     // K20 : à la souris, les flèches ↑ ↓ sont cachées (on glisse ⠿, ou Alt + ↑ au clavier sur la poignée) ; au doigt, elles restent
                     const up = i => moveUp(`.research-kind-dialog [data-index="${i}"]`);
-                    assert.equal(await p.getAttribute('.research-kind-dialog [data-rk="text"]', 'data-index'), '6');
-                    for (let i = 6; i >= 1; i--) await up(i); // texte monte, jusqu'en premier
+                    assert.equal(await p.getAttribute('.research-kind-dialog [data-rk="text"]', 'data-index'), '7');
+                    for (let i = 7; i >= 1; i--) await up(i); // texte monte, jusqu'en premier
                     await p.click('.research-kind-dialog [data-rk="insee"] [data-eye]'); // INSEE caché
-                    assert.deepEqual(JSON.parse(await lsGet(RK[0])).slice(0, 7), MOVED);
+                    assert.deepEqual(JSON.parse(await lsGet(RK[0])).slice(0, 8), MOVED);
                     assert.deepEqual(JSON.parse(await lsGet(RK[1])), ['insee']);
                     const now = await kinds();
-                    assert.deepEqual(now.slice(0, 7), MOVED, 'le menu suit tout de suite');
+                    assert.deepEqual(now.slice(0, 8), MOVED, 'le menu suit tout de suite');
                     assert.ok(!now.includes('insee'), 'INSEE caché');
                     await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(x => /Types de recherche/.test(x.textContent) && /Annuler/.test(x.textContent)), null, { timeout: 5000 });
                     await shot('recherche-reordonner');
@@ -118,7 +118,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(tmp) });
                     await p.evaluate(() => [...document.querySelectorAll('.toast')].find(x => /Types de recherche/.test(x.textContent)).querySelectorAll('button').forEach(b => { if (/Annuler/.test(b.textContent)) b.click(); }));
                     await p.waitForFunction(() => !localStorage.getItem('genealogie-research-kind-order') && !localStorage.getItem('genealogie-research-kind-hidden'));
                     await p.waitForFunction(() => document.querySelector('#research-form [name=search_kind] option[value="insee"]'));
-                    assert.deepEqual((await kinds()).slice(0, 7), DEF);
+                    assert.deepEqual((await kinds()).slice(0, 8), DEF);
                     // au moins un type affiché
                     const n = await p.$$eval('.research-kind-dialog [data-eye]', b => b.length);
                     for (let i = 0; i < n; i++) await p.click(`.research-kind-dialog [data-index="${i}"] [data-eye]`);
