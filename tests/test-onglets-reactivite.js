@@ -2,9 +2,9 @@
 /* ⏱ Les onglets du haut réagissent tout de suite (« cliquer sur Documents est lent ; le bleu passe de l'ancien onglet au nouveau en retard ») :
  *  - à la première image après le clic, UN seul onglet est bleu (le nouveau, son fond bleu final : pas de fondu) et l'ancien n'a plus
  *    rien (ni fond, ni demi-état) ;
- *  - l'onglet bleu est peint en moins de 150 ms (visé : 50 ms ; marge pour un ordinateur chargé), avant le dessin de l'écran ;
+ *  - l'onglet bleu est peint en moins de 100 ms (visé : 50 ms ; marge pour un ordinateur chargé), avant le dessin de l'écran ;
  *  - un premier contenu utile arrive vite (visé : 300 ms ; bornes larges ici), et revenir sur un onglet déjà vu (tableau de bord,
- *    fiche) remontre aussitôt son écran de la dernière fois, le temps du vrai dessin (visé : 100 ms ; borne 800 ms : avant, 1,4 à 3 s) ;
+ *    fiche) remontre aussitôt son écran de la dernière fois, le temps du vrai dessin (visé : 100 ms ; borne 400 ms : avant, 1,4 à 3 s) ;
  *  - aucune erreur JavaScript.
  *   node tests/test-onglets-reactivite.js        (VERBOSE=1 : toutes les mesures) */
 'use strict';
@@ -23,7 +23,8 @@ const measure = (p, mod) => p.evaluate(mod => new Promise(done => {
     const probe = document.createElement('div'); probe.style.background = 'var(--blue)'; document.body.appendChild(probe); const want = getComputedStyle(probe).backgroundColor; probe.remove();
     const clear = c => /^(transparent|rgba\(\d+, \d+, \d+, 0\))$/.test(c);
     const ws = document.getElementById('workspace');
-    const useful = () => !ws.querySelector(':scope > .loading-screen') && ws.textContent.trim().length > 20;
+    // (visible : l'ancien écran, enlevé de l'affichage pendant l'image de l'onglet bleu, ne compte pas)
+    const useful = () => !ws.querySelector(':scope > .loading-screen') && !!ws.firstElementChild && getComputedStyle(ws.firstElementChild).display !== 'none' && ws.textContent.trim().length > 20;
     let first = null, tA = 0, tB = 0; const t0 = performance.now();
     const frame = () => {
         const on = getComputedStyle(btn).backgroundColor === want, oldOff = !old || old === btn || (!old.classList.contains('is-active') && clear(getComputedStyle(old).backgroundColor));
@@ -55,11 +56,11 @@ const calm = p => p.evaluate(() => new Promise(ok => { const t0 = performance.no
             const ghosts = rows.filter(r => !(r.first.on && r.first.oldOff && r.first.n === 1)).map(r => `${r.mod}: ${JSON.stringify(r.first)}`);
             assert.deepStrictEqual(ghosts, [], 'à la 1re image : l’ancien onglet garde du bleu, ou le nouveau n’est pas encore bleu');
             // (ordinateur partagé : un onglet lent est remesuré une fois, depuis un autre onglet — c'est la peinture de l'onglet qu'on mesure)
-            for (const r of rows.filter(r => !r.a || r.a > 150)) { await calm(p); await measure(p, r.mod === 'recherche' ? 'diagrammes' : 'recherche'); await calm(p); const again = await measure(p, r.mod); console.log(`   remesuré : ${r.mod} ${r.a} → ${again.a} ms`); r.a = Math.min(r.a || 1e9, again.a || 1e9); }
-            const slowTab = rows.filter(r => !r.a || r.a > 150).map(r => `${r.mod} ${r.a} ms`);
-            assert.deepStrictEqual(slowTab, [], 'onglet bleu peint en plus de 150 ms');
-            const slowView = rows.filter(r => !r.b || r.b > 4000).map(r => `${r.mod} ${r.b} ms`);
-            assert.deepStrictEqual(slowView, [], 'premier contenu en plus de 4 s');
+            for (const r of rows.filter(r => !r.a || r.a > 100)) { await calm(p); await measure(p, r.mod === 'recherche' ? 'diagrammes' : 'recherche'); await calm(p); const again = await measure(p, r.mod); console.log(`   remesuré : ${r.mod} ${r.a} → ${again.a} ms`); r.a = Math.min(r.a || 1e9, again.a || 1e9); }
+            const slowTab = rows.filter(r => !r.a || r.a > 100).map(r => `${r.mod} ${r.a} ms`);
+            assert.deepStrictEqual(slowTab, [], 'onglet bleu peint en plus de 100 ms');
+            const slowView = rows.filter(r => !r.b || r.b > 3000).map(r => `${r.mod} ${r.b} ms`);
+            assert.deepStrictEqual(slowView, [], 'premier contenu en plus de 3 s');
         });
         await t('aller-retour : l’onglet suit tout de suite, l’écran déjà vu revient aussitôt (tableau de bord, fiche)', async () => {
             const back = [];
@@ -68,12 +69,12 @@ const calm = p => p.evaluate(() => new Promise(ok => { const t0 = performance.no
             console.log('   ' + back.map(r => `${r.mod} ${r.a}/${r.b} ms`).join(' · '));
             assert.deepStrictEqual(back.filter(r => !(r.first.on && r.first.oldOff && r.first.n === 1)).map(r => r.mod), []);
             const best = m => Math.min(...back.filter(r => r.mod === m).map(r => r.a || 1e9)); // le meilleur des deux allers-retours (ordinateur partagé)
-            assert.deepStrictEqual(['listes', 'documents', 'dashboard', 'personnes'].filter(m => best(m) > 150).map(m => `${m} ${best(m)}`), []);
-            assert.ok(back.every(r => r.a && r.a < 1000), back.map(r => r.a).join(' '));
+            assert.deepStrictEqual(['listes', 'documents', 'dashboard', 'personnes'].filter(m => best(m) > 100).map(m => `${m} ${best(m)}`), []);
+            assert.ok(back.every(r => r.a && r.a < 500), back.map(r => r.a).join(' '));
             const bestB = m => Math.min(...back.filter(r => r.mod === m).map(r => r.b || 1e9));
-            assert.deepStrictEqual(['dashboard', 'personnes'].filter(m => bestB(m) > 800).map(m => `${m} ${bestB(m)}`), [], 'écran déjà vu');
-            assert.deepStrictEqual(back.filter(r => ['dashboard', 'personnes'].includes(r.mod) && (!r.b || r.b > 1200)).map(r => `${r.mod} ${r.b}`), [], 'écran déjà vu');
-            assert.deepStrictEqual(back.filter(r => !r.b || r.b > 2000).map(r => `${r.mod} ${r.b}`), []);
+            assert.deepStrictEqual(['dashboard', 'personnes'].filter(m => bestB(m) > 400).map(m => `${m} ${bestB(m)}`), [], 'écran déjà vu');
+            assert.deepStrictEqual(back.filter(r => ['dashboard', 'personnes'].includes(r.mod) && (!r.b || r.b > 900)).map(r => `${r.mod} ${r.b}`), [], 'écran déjà vu');
+            assert.deepStrictEqual(back.filter(r => !r.b || r.b > 1000).map(r => `${r.mod} ${r.b}`), []);
         });
         await t('l’écran revenu est remplacé par le vrai dessin (rien d’inerte ne reste)', async () => {
             await sleep(3000);
@@ -83,7 +84,11 @@ const calm = p => p.evaluate(() => new Promise(ok => { const t0 = performance.no
         await t('après une modification, l’écran de la dernière fois n’est pas remontré', async () => {
             await measure(p, 'dashboard'); await sleep(1500);
             await p.evaluate(() => window.LCNDA_APP.api('save_person', {}, {method: 'POST', body: {id: 1, first_name: 'Jean', last_name: 'MAZAUD', gender: 'male', living_status: 'deceased'}}));
-            const shown = await p.evaluate(() => new Promise(ok => { const b = document.querySelector('.main-nav .nav-item[data-module="personnes"]'); b.click(); requestAnimationFrame(() => ok(!!document.querySelector('#workspace [data-ws-snap]'))); }));
+            // (guetté jusqu'au vrai dessin : l'écran de la dernière fois ne doit apparaître à aucun moment)
+            const shown = await p.evaluate(() => new Promise(ok => { let seen = false; const ws = document.getElementById('workspace');
+                const mo = new MutationObserver(() => { if (ws.querySelector(':scope > [data-ws-snap] .person-page')) seen = true; }); // (la fiche d'avant ; pas l'écran du tableau de bord qui finissait) mo.observe(ws, {childList: true});
+                const b = document.querySelector('.main-nav .nav-item[data-module="personnes"]'); b.click();
+                const t0 = performance.now(); const tick = () => { if (ws.querySelector(':scope > [data-ws-snap] .person-page')) seen = true; if (seen || ws.querySelector('.person-page [data-pblock="identity"]') || performance.now() - t0 > 15000) { mo.disconnect(); ok(seen); } else requestAnimationFrame(tick); }; requestAnimationFrame(tick); }));
             assert.strictEqual(shown, false);
             await p.waitForSelector('#workspace .person-page [data-pblock="identity"]', {timeout: 15000});
         });

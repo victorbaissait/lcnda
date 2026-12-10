@@ -6,6 +6,7 @@
  *    squelette (jamais un bloc plat) ;
  *  - un bloc rendu reste rendu (rien n'est retiré quand il sort de l'écran) ;
  *  - un bloc en attente garde sa vraie hauteur (pas de saut quand il arrive) ;
+ *  - pendant le défilement, pas de longue tâche de plus de 600 ms (le navigateur ne peindrait pas : le fond quadrillé en remontant) ;
  *  - aucune erreur JavaScript.
  *   node tests/test-fiche-defilement.js */
 'use strict';
@@ -16,7 +17,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
 
 // ce qui se voit dans #workspace : les bandes horizontales (≥ 160 px) où TOUTE la largeur tombe sur le fond (page, section, grille), et
 // les blocs visibles « plats » (ni contenu, ni squelette)
-const look = p => p.evaluate(() => {
+const look = p => p.evaluate(() => { const t0 = performance.now(); try {
     const ws = document.getElementById('workspace'), r = ws.getBoundingClientRect();
     const BG = el => !el || el === ws || el.matches('.person-page, .fsec-wrap, .fsec, .fsec-body, .card-grid, [data-ws-snap]');
     let run = 0, worst = 0, at = 0;
@@ -29,7 +30,7 @@ const look = p => p.evaluate(() => {
         .filter(s => s.classList.contains('is-lazy') ? !(s.querySelector(':scope > header') && getComputedStyle(s, '::after').content !== 'none' && s.getBoundingClientRect().height >= 90) : !s.children.length)
         .map(s => s.dataset.pblock);
     return {blank: worst, at, flat, top: ws.scrollTop};
-});
+} finally { (window.__looks ||= []).push([t0, performance.now()]); } }); // (le temps de cette vérification n'est pas compté dans les longues tâches)
 
 (async () => {
     const B = await start({big: true});
@@ -63,6 +64,8 @@ const look = p => p.evaluate(() => {
         });
         (await noteShown()).forEach(k => shown.add(k));
         await p.mouse.move(900, 500);
+        // les longues tâches pendant qu'on défile (le navigateur ne peut pas peindre pendant ce temps : le fond quadrillé à la place des blocs)
+        await p.evaluate(() => { window.__lt = []; window.__lt0 = performance.now(); new PerformanceObserver(l => l.getEntries().forEach(e => window.__lt.push([e.startTime, e.duration]))).observe({type: 'longtask'}); });
         const bad = [];
         await t('en descendant : jamais de bande vide ni de bloc plat 300 ms après un pas', async () => {
             for (let i = 0; i < 14; i++) { await p.mouse.wheel(0, 900); await sleep(300); const l = await look(p); if (l.blank >= 160 || l.flat.length) bad.push(['↓', i, l]); (await noteShown()).forEach(k => shown.add(k)); }
@@ -79,6 +82,11 @@ const look = p => p.evaluate(() => {
             }
             assert.strictEqual(await p.evaluate(() => document.getElementById('workspace').scrollTop), 0, 'revenu tout en haut');
             assert.deepStrictEqual(bad2, []);
+        });
+        await t('pendant le défilement : pas de longue tâche de plus de 600 ms (avant : jusqu’à 0,8 s)', async () => {
+            const lt = await p.evaluate(() => window.__lt.filter(([t, d]) => !(window.__looks || []).some(([a, b]) => t < b && t + d > a)).map(x => x[1]));
+            console.log(`   longues tâches : ${lt.length}, ${Math.round(lt.reduce((a, b) => a + b, 0))} ms en tout, la plus longue ${Math.round(Math.max(0, ...lt))} ms`);
+            assert.ok(Math.max(0, ...lt) < 600, String(Math.max(...lt)));
         });
         await t('un bloc rendu reste rendu (rien n’est retiré quand il sort de l’écran)', async () => {
             const lazyNow = await p.evaluate(() => [...document.querySelectorAll('#workspace [data-pblock].is-lazy')].map(s => s.dataset.pblock));

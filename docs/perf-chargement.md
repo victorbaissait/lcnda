@@ -269,3 +269,60 @@ de l'écran (même tâche).
 | Seul le soulèvement au survol (`transform`) reste animé. | `app.css` |
 | `setModuleReal` laisse peindre une image (`paintNow`, ≤ 60 ms) après l'onglet bleu et « Préparation de la vue… », avant la colonne et l'écran. | `app.js` |
 | Tableau de bord et fiche déjà vus (< 2 min, aucune donnée modifiée : `lcnda:data-changed`) : l'écran de la dernière fois est remis, inerte, le temps du vrai dessin qui le remplace. Les observateurs de page l'ignorent ; ses widgets / blocs hors écran ne sont pas mis en page (`content-visibility`). | `app.js`, `app-observateurs.js`, `app.css` |
+
+## 5ᵉ passe (2026-12-10, soir) : « encore un peu lent » (fiche) et onglets sous 100 ms
+
+Mesures : même base `big`, trace CDP (`cc`, `viz`, `devtools.timeline.frame`, `benchmark` : `PipelineReporter`) en défilant 14 × 900 px,
+tout en bas d'un coup, puis 30 × 900 px vers le haut ; charge 12 à 21. Chromium « headless shell » peint en logiciel : le nombre
+d'images « à trous » (`has_missing_content` / `checkerboarded_needs_raster`) y est bruité ; ce sont les longues tâches qui comptent.
+
+**Pourquoi le haut restait vide en remontant** : pendant le défilement, le fil principal était pris (94 longues tâches, 10,6 s, jusqu'à
+0,8 s), donc le compositeur montrait le fond quadrillé de `.workspace` là où les blocs n'étaient pas encore peints. Les coupables :
+
+| Cause | Ce qui a changé | Fichier |
+|---|---|---|
+| Chaque bloc revenu rejouait les `afterPerson` ; certains (en-tête `applyHeader`, décor du héros `decorateHero`) se relancent par `setTimeout(…, 0)` **hors** du filtre « seulement les blocs qui arrivent » et refaisaient tout le haut de la fiche : 242 changements de `.person-hero-actions` par défilement, chacun réveillant la centaine d'observateurs de page. | Pendant les `afterPerson`, les `setTimeout` courts (≤ 50 ms) partent avec le même filtre (seuls les blocs qui arrivent sont visibles) : 0 changement du haut. | `app-fiche-lazy.js` |
+| `veil()` lisait la taille de chaque bloc après en avoir caché un autre : ~80 mises en page forcées à l'ouverture. | Toutes les tailles lues d'abord, puis tout caché : tâche d'ouverture 496 → 322 ms. | `app-fiche-lazy.js` |
+| La barre d'onglets écoutait **tous** les défilements de la page (capture). | Seulement celui du document. | `app.js` (`navOverflowHint`) |
+| Fiche ouverte : la liste de gauche, puis la fiche, puis service militaire et sépulture, l'un après l'autre. | En parallèle. | `app.js` (`loadPeopleAndPerson`, `selectPerson`) |
+
+Avant → après (sonde de trace) : longues tâches 94 / 10,6 s / max 806 ms → 21 à 40 / 2,2 à 3,6 s / max ≈ 270 ms ; images à trous 6 / 918
+→ ≈ 20 / 556 à 640 (bruit du rendu logiciel). `tests/test-fiche-defilement.js` : max 407 à 564 ms selon la charge (borne 600 ms).
+Identité de la fiche : 0,63 à 0,68 s à charge 8 ; 1,5 à 2,6 s à charge 12 à 20 (même code : c'est la machine).
+
+**Onglets** : l'onglet bleu attendait encore 100 à 400 ms en quittant le tableau de bord. Ce n'était pas du JavaScript (≈ 50 ms au
+profil) : le clic remplaçait l'écran (« Préparation de la vue… »), et la première image devait recalculer le style et repeindre tout le
+tableau de bord qui partait, plus réveiller la centaine d'observateurs de page.
+
+| Changement | Fichier |
+|---|---|
+| Pendant le clic, rien d'autre ne change dans la page que l'onglet : l'ancien écran est retiré de l'affichage par une feuille de style adoptée (`display: none`, aucun attribut, donc aucun observateur réveillé) ; après la 1re image : titres de la colonne, écran rangé, écran de la dernière fois ou « Préparation de la vue… ». | `app.js` (`setModuleReal`, `wsLeaving`) |
+| L'écran rangé (`[data-ws-snap]`) : les observateurs de page ignorent aussi son départ et le retrait de sa boîte. Un écran n'est rangé que s'il est bien celui de l'onglet quitté (`data-ws-mod`). | `app-observateurs.js`, `app.js` |
+| Bouton enfoncé sur « Personnes » : la fiche (et militaire, sépulture) est déjà demandée ; le clic reprend la même demande en route. | `app.js` |
+
+Onglet bleu peint (a) / premier contenu utile (b), en ms, `tabs.js` (1er passage, puis retours) :
+
+| Onglet | Avant a/b | Après a/b | Retour avant | Retour après |
+|---|---|---|---|---|
+| Tableau de bord | 235/1024 | 52/1419 | 354/2107, 360/1652 | 47/282, 56/274 |
+| Personnes | 296/1060 | 33/528 | 327/990, 405/1137 | 93/491, 108/240 |
+| Graphiques | 312/178 | 34/180 | 335/215, 265/190 | 44/163, 23/86 |
+| Carte | 308/308 | 20/594 | 527/431, 419/314 | 121/594, 18/293 |
+| Listes | 419/138 | 84/169 | 385/74, 360/61 | 40/130, 47/142 |
+| Documents | 384/147 | 21/294 | 431/161, 393/132 | 30/150, 43/139 |
+| Recherche | 306/69 | 34/114 | | |
+| Enquêtes | 223/151 | 15/84 | | |
+| Fiches | 259/161 | 24/119 | | |
+| Diagrammes | 284/65 | 24/76 | | |
+| Données | 503/91 | 19/112 | | |
+| Maintenance | 719/720 | 58/519 | | |
+| Chronologie | 402/107 | 86/176 | | |
+| Paniers | 458/778 | 17/159 | | |
+| Comparaison | 952/174 | 51/90 | | |
+| Trésors | 580/217 | 28/197 | | |
+| Catalogue | 319/218 | 26/119 | | |
+| ADN | 403/223 | 30/124 | | |
+
+Pas atteint : premier contenu du tableau de bord (1,0 à 2 s : ses widgets se calculent) et de la fiche (≈ 0,5 s : identité) ; retour
+< 100 ms seulement pour les onglets légers. Garder en vie le DOM de **chaque** onglet n'est pas sûr sans les revoir un par un : leurs
+dessins relisent `#workspace .graph-layout`, `.page`, `.ui-listbar`, `.chrono-page`… et les mêmes `id` existeraient deux fois.

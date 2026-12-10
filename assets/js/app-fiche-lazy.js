@@ -73,7 +73,7 @@
         const top = sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top;
         if (sec.getBoundingClientRect().bottom <= top + 1) sc.scrollTop += h - old;
     })) : null;
-    const watch = sec => { if (!ro) return; heights.set(sec, sec.getBoundingClientRect().height); ro.observe(sec); };
+    const watch = (sec, h) => { if (!ro) return; heights.set(sec, h ?? sec.getBoundingClientRect().height); ro.observe(sec); };
 
     function restore(sec) {
         const frag = held.get(sec); if (!frag) return;
@@ -92,9 +92,16 @@
         const ok = el => !ws || !ws.contains(el) || set.some(sec => sec.contains(el) || el.contains(sec));
         const one = f => function (sel) { const el = f.call(this, sel); if (!el || ok(el)) return el; const all = [...(f === Q.dqs ? Q.dqa : Q.eqa).call(this, sel)].filter(ok); return all[0] || null; };
         const many = f => function (sel) { const list = [...f.call(this, sel)].filter(ok); return Object.assign(list, {item: i => list[i] || null}); };
-        D.querySelector = one(Q.dqs); D.querySelectorAll = many(Q.dqa); E.querySelector = one(Q.eqs); E.querySelectorAll = many(Q.eqa);
-        try { late.forEach(([fn, args]) => { try { fn(...args); } catch (e) { console.error(e); } }); (window.LCNDA_EXT?.afterPerson || []).forEach(fn => { try { fn(detail); } catch (e) { console.error(e); } }); }
-        finally { D.querySelector = Q.dqs; D.querySelectorAll = Q.dqa; E.querySelector = Q.eqs; E.querySelectorAll = Q.eqa; }
+        const scoped = run => { const keep = [D.querySelector, D.querySelectorAll, E.querySelector, E.querySelectorAll];
+            D.querySelector = one(Q.dqs); D.querySelectorAll = many(Q.dqa); E.querySelector = one(Q.eqs); E.querySelectorAll = many(Q.eqa);
+            try { return run(); } finally { [D.querySelector, D.querySelectorAll, E.querySelector, E.querySelectorAll] = keep; } };
+        /* ⏱ ce qu'un module remet « juste après » (setTimeout de 0 : refaire l'en-tête, redécorer le portrait…) ne voit, lui aussi, que les
+         * blocs qui arrivent : avant, chaque bloc arrivé en défilant refaisait tout l'en-tête de la fiche (≈ 250 changements de la page en
+         * un défilement, et la centaine d'observateurs de page derrière : des tâches de 0,3 à 0,8 s pendant qu'on défile) */
+        const ST = window.setTimeout;
+        window.setTimeout = function (fn, ms, ...args) { if (typeof fn !== 'function' || Number(ms) > 50) return ST.call(window, fn, ms, ...args); return ST.call(window, (...a) => scoped(() => fn(...a)), ms, ...args); };
+        try { scoped(() => { late.forEach(([fn, args]) => { try { fn(...args); } catch (e) { console.error(e); } }); (window.LCNDA_EXT?.afterPerson || []).forEach(fn => { try { fn(detail); } catch (e) { console.error(e); } }); }); }
+        finally { if (window.setTimeout !== ST) window.setTimeout = ST; }
     }
     /* un bloc qui se branche « juste après son dessin » (setTimeout de 0 dans son rendu : chercher sa case, y poser les clics) ne trouve pas
      * sa case si elle attend : ces petits rappels sont notés pendant le dessin de la fiche et rejoués, comme ext.afterPerson, à son arrivée */
@@ -125,17 +132,20 @@
         detail = det; scrolled = false;
         if (!page || typeof IntersectionObserver !== 'function' || page.closest('.lcd-frame-doc, [data-fsec-live]') || window.LCNDA_SHEET_LAZY_OFF) return;
         if (!io) io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { if (!queue.has(e.target)) queue.set(e.target, performance.now()); } else queue.delete(e.target); }); if (queue.size) pump(); }, {rootMargin: `${AHEAD()}px 0px`});
-        page.querySelectorAll('[data-pblock]').forEach(sec => {
-            const key = sec.dataset.pblock;
-            if (held.has(sec) || EAGER.has(key) || near(sec)) return;
+        // ⏱ toutes les places lues d'abord (une seule mise en page), puis les blocs vidés : lire après chaque bloc vidé refaisait la mise en
+        // page de toute la fiche 80 fois (≈ 0,25 s avant que la fiche n'apparaisse)
+        const secs = [...page.querySelectorAll('[data-pblock]')], rects = secs.map(sec => sec.getBoundingClientRect());
+        secs.forEach((sec, i) => {
+            const key = sec.dataset.pblock, r = rects[i];
+            if (held.has(sec) || EAGER.has(key) || (r.bottom > -MARGIN && r.top < innerHeight + MARGIN && (r.width > 0 || r.height > 0))) return;
             const keep = sec.querySelector(':scope > header.card-head');
             const kids = [...sec.childNodes].filter(n => n !== keep); if (!kids.length) return;
-            const h = sec.getBoundingClientRect().height;
+            const h = r.height;
             const frag = document.createDocumentFragment(); kids.forEach(n => frag.appendChild(n));
             held.set(sec, frag); sec.classList.add('is-lazy'); sec.setAttribute('aria-busy', 'true');
             sec.style.minHeight = `${Math.max(96, Math.min(h || 0, 8000))}px`; // sa vraie hauteur : rien ne saute quand il revient
             io.observe(sec); // (un bloc caché ne croise jamais l'écran : il arrive avec son voisin, plus bas, ou dès qu'on le montre)
-            watch(sec);
+            watch(sec, Math.max(96, Math.min(h || 0, 8000)));
         });
         // un bloc caché tant qu'il n'a rien (il se montre une fois rempli) : il arrive avec le bloc visible juste avant lui (ou après)
         const all = [...page.querySelectorAll('[data-pblock]')];

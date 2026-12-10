@@ -21,7 +21,15 @@
     };
     /* l'écran de la dernière fois remis en attendant le vrai dessin (app.js : viewSnapShow, [data-ws-snap], inerte) : déjà décoré, il ne
      * réveille pas la centaine d'observateurs de page (≈ 0,4 s avant la première image sinon) ; le vrai dessin, lui, passe comme avant */
-    var notSnap = function (r) { if (r.type !== 'childList' || !r.addedNodes.length) return true; for (var i = 0; i < r.addedNodes.length; i++) { var n = r.addedNodes[i]; if (!(n.nodeType === 1 && n.hasAttribute('data-ws-snap'))) return true; } return false; };
+    /* de même l'écran rangé dans cette boîte (déplacé, pas détruit : il reviendra tel quel), ou la boîte qu'on enlève */
+    var isSnap = function (n) { return !!n && n.nodeType === 1 && n.hasAttribute('data-ws-snap'); };
+    var notSnap = function (r) {
+        if (r.type !== 'childList') return true;
+        var i;
+        for (i = 0; i < r.addedNodes.length; i++) if (!isSnap(r.addedNodes[i])) return true;
+        for (i = 0; i < r.removedNodes.length; i++) { var n = r.removedNodes[i]; if (!isSnap(n) && !isSnap(n.parentNode)) return true; }
+        return false;
+    };
     function ParImage(callback) {
         var pending = [], hot = false, page = false, timer = 0, frame = 0;
         var end = function () {

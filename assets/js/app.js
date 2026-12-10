@@ -1449,7 +1449,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             const bar=Math.max(0,nav.offsetHeight-nav.clientHeight),h=Math.max(0,r.height-bar);
             for(const [el,on,x] of [[L,shown&&max>2&&nav.scrollLeft>2,r.left],[R,shown&&max>2&&nav.scrollLeft<max-2,r.right-40]]){el.hidden=!on;if(on){el.style.left=`${x}px`;el.style.top=`${r.top}px`;el.style.height=`${h}px`;}}};
         const later=()=>{if(!raf)raf=requestAnimationFrame(update);};
-        nav.addEventListener('scroll',later,{passive:true});window.addEventListener('resize',later);window.addEventListener('scroll',later,{passive:true,capture:true});
+        nav.addEventListener('scroll',later,{passive:true});window.addEventListener('resize',later);window.addEventListener('scroll',e=>{if(e.target===document||e.target===document.documentElement||e.target===document.body)later();},{passive:true,capture:true}); // ⏱ pas à chaque défilement de la fiche (#workspace) : le menu ne bouge pas
         try{new ResizeObserver(later).observe(nav);}catch(_){}
         new MutationObserver(later).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','hidden']});
         new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
@@ -2538,6 +2538,12 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             if (button.dataset.module === 'personnes' || button.dataset.module === 'animaux') state.scopeSwitch = true; // l'onglet cliqué : sa dernière fiche
             setModule(button.dataset.module);
         });
+        /* ⏱ bouton enfoncé sur « Personnes » : la fiche est déjà demandée (≈ 0,1 s avant le clic) ; le clic reprend la même demande en route (api : API_INFLIGHT) */
+        $('.main-nav').addEventListener('pointerdown', event => {
+            const id=Number(state.currentPersonId);
+            if(event.button||state.module==='personnes'||!id||animalsTabOn()||event.target.closest('[data-module]')?.dataset.module!=='personnes')return;
+            api('person',{id}).catch(()=>{});api('military',{id}).catch(()=>{});api('cemetery',{id}).catch(()=>{});
+        });
         navOverflowHint($('.main-nav'));
         $('#sidebar-toggle').addEventListener('click', () => { $('#app').classList.add('sidebar-collapsed'); persistUiState(); });
         $('#sidebar-reopen').addEventListener('click', () => { $('#app').classList.remove('sidebar-collapsed'); persistUiState(); });
@@ -2595,20 +2601,27 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
      * remplace (il refait tout, comme avant : rien de vieux ne reste). Au lieu de « Préparation de la vue… » pendant 1 à 2 s. */
     const VIEW_SNAP=new Map(),VIEW_SNAP_TTL=120000;
     const viewSnapKey=(m,what)=>JSON.stringify([m,what,state.peopleScope||'',document.documentElement.lang||'']);
+    /* renvoie de quoi ranger l'écran (fait plus tard, après l'image de l'onglet bleu : setModuleReal) ; la clé est prise tout de suite */
     function viewSnapKeep(){
-        const ws=$('#workspace'),m=state.module;if(!ws||!state.hasRendered)return;
+        const ws=$('#workspace'),m=state.module;if(!ws||!state.hasRendered||ws.dataset.wsMod!==m)return null; // (un écran pas encore remplacé par le précédent clic : pas le sien)
         // ce qui est vraiment à l'écran (l'appelant a souvent déjà changé state.currentPersonId ou l'onglet du tableau de bord)
         const key=m==='personnes'&&ws.querySelector(':scope > .person-page')&&state.currentPerson?.person?.id?viewSnapKey(m,Number(state.currentPerson.person.id))
             :m==='dashboard'&&viewSnapKeep.board!==undefined?viewSnapKey(m,viewSnapKeep.board):'';
-        if(!key)return;
-        const live=[...ws.children].filter(x=>!x.matches('.loading-screen,[data-ws-snap]')),old=ws.querySelector(':scope > [data-ws-snap]');
-        if(ws.querySelector('dialog[open]'))return;
-        if(!live.length){if(old)VIEW_SNAP.set(key,{box:old,t:Date.now(),top:ws.scrollTop});return;} // parti avant le vrai dessin : la même image resservira
-        const box=document.createElement('div');box.dataset.wsSnap='';box.inert=true;box.setAttribute('aria-busy','true');
-        box.append(...ws.childNodes); // déplacés, pas copiés : images déjà chargées, rien à redessiner
-        VIEW_SNAP.delete(key);VIEW_SNAP.set(key,{box,t:Date.now(),top:ws.scrollTop});
-        while(VIEW_SNAP.size>4)VIEW_SNAP.delete(VIEW_SNAP.keys().next().value);
+        if(!key)return null;
+        const top=ws.scrollTop;
+        return()=>{
+            const live=[...ws.children].filter(x=>!x.matches('.loading-screen,[data-ws-snap]')),old=ws.querySelector(':scope > [data-ws-snap]');
+            if(ws.querySelector('dialog[open]'))return;
+            if(!live.length){if(old)VIEW_SNAP.set(key,{box:old,t:Date.now(),top});return;} // parti avant le vrai dessin : la même image resservira
+            const box=document.createElement('div');box.dataset.wsSnap='';box.inert=true;box.setAttribute('aria-busy','true');
+            box.append(...ws.childNodes); // déplacés, pas copiés : images déjà chargées, rien à redessiner
+            VIEW_SNAP.delete(key);VIEW_SNAP.set(key,{box,t:Date.now(),top});
+            while(VIEW_SNAP.size>4)VIEW_SNAP.delete(VIEW_SNAP.keys().next().value);
+        };
     }
+    /* ⏱ cache l'ancien écran sans toucher au DOM (display: none : ni style ni mise en page à refaire pour lui ; une feuille de style, pas d'attribut : la centaine d'observateurs de page ne se réveille
+     * pas avant l'image de l'onglet bleu) */
+    const wsLeaving=(()=>{try{const s=new CSSStyleSheet();s.replaceSync('#workspace > * { display: none !important; }');s.disabled=true;document.adoptedStyleSheets=[...document.adoptedStyleSheets,s];return on=>{s.disabled=!on;};}catch(e){return()=>{};}})();
     function viewSnapTake(){
         if(!state.hasRendered)return null;
         const m=state.module,key=m==='personnes'&&!(state.scopeSwitch&&animalsTabOn())?viewSnapKey(m,Number(state.currentPersonId)||0):m==='dashboard'?viewSnapKey(m,state.dashboardBoard||''):'',e=key&&VIEW_SNAP.get(key);if(!e)return null;
@@ -2621,7 +2634,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     async function setModuleReal(module, pushHash = true) {
         if(state.module==='carte'&&module!=='carte'){hideMapTooltip();const surnameBox=document.getElementById('map-surname-suggestions');if(surnameBox)surnameBox.hidden=true;}
         if(state.hasRendered)saveScrollPosition();
-        viewSnapKeep();
+        const keepSnap=viewSnapKeep();
         if (!Object.prototype.hasOwnProperty.call(modules, module)) module = 'personnes'; // jamais « constructor », « __proto__ »… (raccourci ou adresse forgés)
         if (module === 'animaux') { state.peopleScope = 'animals'; module = 'personnes'; } else if (module === 'personnes' && !setModuleReal.keepScope) state.peopleScope = '';
         setModuleReal.keepScope = false;
@@ -2638,14 +2651,23 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         state.personRouteFresh=module==='personnes'; // la fiche choisie juste après remplace cette adresse (pas deux entrées)
         markNavActive();
         const ownTab = module === 'dashboard' ? currentCustomTab() : null;
+        const titles=()=>{
         $('#sidebar-index').textContent = ownTab ? 'MON ONGLET' : moduleIndexLabel(module);
         $('#sidebar-title').textContent = ownTab ? menuLabel(ownTab.id, `${ownTab.icon ? ownTab.icon + ' ' : ''}${ownTab.name || 'Mon onglet'}`) : module === 'personnes' && state.peopleScope === 'animals' ? menuLabel('animaux', 'Animaux') : menuLabel(module, modules[module][1]);
+        };
         const snap=viewSnapTake();viewSnapKeep.board=module==='dashboard'?(state.dashboardBoard||''):undefined; // (le tableau de bord en train de se dessiner : quelle page)
-        $('#workspace').innerHTML = '<section class="loading-screen">'+waitHtml('Préparation de la vue…')+'</section>';
+        const ws=$('#workspace'),loading=()=>{ws.innerHTML='<section class="loading-screen">'+waitHtml('Préparation de la vue…')+'</section>';ws.dataset.wsMod=module;};
         // au démarrage, app.js passe avant les autres fichiers (heritage-*.js, defer) : on les attend, sinon un écran qui vient d'eux (Outils de modification, Tableaux, Audios, 📒 Fiches…) s'ouvre vide ou en « ERREUR … reading 'map' »
-        if(pageScriptsReady&&!pageScriptsReady.done){await pageScriptsReady;if(renderToken!==state.workspaceToken)return;}
-        // ⏱ l'onglet bleu et « Préparation de la vue… » sont peints AVANT le dessin de la colonne et de l'écran (sinon l'onglet change après tout le travail)
-        else if(state.hasRendered){await paintNow();if(renderToken!==state.workspaceToken)return;if(snap){const ws=$('#workspace');ws.replaceChildren(snap.box);ws.scrollTop=snap.top;}}
+        if(pageScriptsReady&&!pageScriptsReady.done){titles();keepSnap?.();loading();await pageScriptsReady;if(renderToken!==state.workspaceToken)return;}
+        /* ⏱ l'onglet bleu est peint AVANT tout le reste : rien d'autre ne change dans la page pendant ce clic (l'ancien écran est seulement
+         * caché) ; puis l'écran de la dernière fois (s'il y en a un) ou « Préparation de la vue… », puis la colonne et le vrai dessin */
+        else if(state.hasRendered){
+            wsLeaving.tok=renderToken;wsLeaving(true);await paintNow();if(wsLeaving.tok===renderToken)wsLeaving(false); // (un clic plus récent : c'est lui qui montrera)
+            if(renderToken!==state.workspaceToken)return;
+            titles();keepSnap?.();
+            if(snap){ws.replaceChildren(snap.box);ws.dataset.wsMod=module;ws.scrollTop=snap.top;}else loading();
+        }
+        else{titles();loading();}
         renderSidebar();
         try {
         if (module === 'dashboard') await renderDashboard(renderToken);
@@ -2971,9 +2993,12 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(event)UI.menuAt({x:event.clientX,y:event.clientY},items,o);else UI.menuAt(anchor,items,o);
     }
     async function loadPeopleAndPerson() {
+        // ⏱ la liste de gauche et la fiche en même temps (la fiche n'attend la liste que pour passer de Personnes à Animaux)
+        const switched = state.scopeSwitch;
+        if (!(switched && animalsTabOn())) { state.scopeSwitch = false; await Promise.all([loadPeople(), selectPerson(state.currentPersonId, false)]); return; }
         await loadPeople();
         // onglets « Personnes » et « Animaux » à part : on rouvre la dernière fiche de cet onglet
-        const switched = state.scopeSwitch; state.scopeSwitch = false;
+        state.scopeSwitch = false;
         if (switched && animalsTabOn() && state.currentPersonKind && (state.currentPersonKind === 'animal') !== (state.peopleScope === 'animals')) {
             const alt = state.peopleScope === 'animals' ? state.lastAnimalId : state.lastHumanId;
             if (state.peopleScope === 'animals' && !alt && !state.people.length && !state.peopleQuery && state.personTab !== 'bookmarked') { $('#workspace').innerHTML = `<section class="page">${emptyState({text: 'Aucun animal pour l’instant', icon:'🐾',hint:'« ＋ Nouvel animal » en bas de la colonne de gauche, ou Listes → Animaux de compagnie.'})}</section>`; return; }
@@ -3046,6 +3071,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // autre fiche, la réponse de la première est ignorée (sinon deux fiches se mélangeaient).
         const personId=state.currentPersonId,seq=++personSeq;
         let detail;
+        // ⏱ dossier militaire et sépulture demandés en même temps que la fiche (pas après)
+        const milP=api('military',{id:personId}).catch(()=>null),graveP=api('cemetery',{id:personId}).catch(()=>null);
         try{detail=await api('person', {id:personId});}
         catch(error){
             if(seq!==personSeq)return;
@@ -3054,7 +3081,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             if(fallback&&fallback!==personId&&/introuvable/i.test(String(error.message||''))){toast('Cette fiche n’existe plus : une autre est affichée.');return selectPerson(fallback,refreshList);}
             throw error;
         }
-        const [milResp,graveResp]=await Promise.all([api('military',{id:personId}).catch(()=>null),api('cemetery',{id:personId}).catch(()=>null)]);
+        const [milResp,graveResp]=await Promise.all([milP,graveP]);
         if(seq!==personSeq||state.currentPersonId!==personId)return;
         detail.militaryData=milResp?.data||{};
         detail.grave=graveResp?.grave||null;
