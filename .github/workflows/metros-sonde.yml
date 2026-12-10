@@ -1,0 +1,36 @@
+# 🔎 Sonde (une minute) : où trouver les extraits OpenStreetMap quand download.geofabrik.de refuse les machines GitHub.
+# Ne télécharge aucun gros fichier : seulement les en-têtes (curl -I) et les pages de liste des miroirs officiels.
+# Rien n'est enregistré ; on lit le résultat dans le journal du travail.
+name: Métros — sonde des miroirs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/metros-sonde.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  sonde:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Sonder Geofabrik et ses miroirs
+        env:
+          UA: 'LCNDA-metros-monde/1.0 (atelier de fabrication de packs, GitHub Actions)'
+        run: |
+          R="europe/ukraine asia/kazakhstan asia/taiwan north-america/us/california europe/greece europe/bulgaria europe/croatia europe/germany/bayern/oberbayern"
+          echo "== 1. download.geofabrik.de (en-têtes)"
+          for r in $R; do printf '%s : ' "$r"; curl -sS -o /dev/null -I -w '%{http_code}\n' --connect-timeout 20 -A "$UA" "https://download.geofabrik.de/$r-latest.osm.pbf" 2>&1 | tail -1; done
+          echo "== 2. GWDG : chemins de la copie"
+          for p in pub/misc/openstreetmap/ pub/misc/openstreetmap/download.geofabrik.de/ pub/misc/openstreetmap/download.geofabrik.de/europe/; do
+            echo "-- https://ftp5.gwdg.de/$p"; curl -sS --connect-timeout 20 -A "$UA" "https://ftp5.gwdg.de/$p" 2>&1 | grep -o 'href="[^"]*"' | head -40; done
+          echo "== 3. download.openstreetmap.fr/extracts"
+          for p in "" europe/ asia/ north-america/ north-america/us/; do
+            echo "-- https://download.openstreetmap.fr/extracts/$p"; curl -sS --connect-timeout 20 -A "$UA" "https://download.openstreetmap.fr/extracts/$p" 2>&1 | grep -o 'href="[^"]*pbf"' | head -60; done
+          echo "== 4. en-têtes sur le miroir français"
+          for u in europe/ukraine asia/kazakhstan asia/taiwan north-america/us/california europe/greece europe/bulgaria europe/croatia europe/germany/bayern/oberbayern; do
+            printf '%s : ' "$u"; curl -sS -o /dev/null -I -w '%{http_code}\n' --connect-timeout 20 -A "$UA" "https://download.openstreetmap.fr/extracts/$u-latest.osm.pbf" 2>&1 | tail -1; done
