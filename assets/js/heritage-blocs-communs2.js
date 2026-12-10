@@ -57,13 +57,13 @@
         sched: ['📅', 'Échéancier'], mail: ['✉️', 'Courriers'], chrono: ['⏱', 'Temps passé'], ptree: ['🌳', 'Petit arbre'], htree: ['🔀', 'Arbre des hypothèses'],
         inv: ['🔗', 'Lien vers une enquête'], voice: ['🎙', 'Note vocale'], sketch: ['✍️', 'Croquis']};
     const LIB = [
-        ['map', 'Des lieux de la base ou des points libres, une note chacun, sur une carte hors ligne'],
+        ['map', 'Les lieux candidats et ceux déjà cherchés, en couleur, sur une carte hors ligne'],
         ['query', 'Une question sur la base, relancée à chaque ouverture'],
         ['excerpt', 'Les lignes d’un acte transcrit : la bande de l’image et le texte dessous'],
         ['grid', 'Des faits × des sources : ce que dit chacune, en vert quand elles s’accordent'],
         ['kanban', 'Des cartes à glisser : À faire, En cours, Fait'],
         ['sched', 'Des tâches datées, chacune avec son rappel'],
-        ['mail', 'Lettres envoyées et reçues, réponse attendue, et la lettre de demande aux archives'],
+        ['mail', 'Suivi des courriers (envoyé, reçu, relance) et courrier type prêt à envoyer aux archives ou à la mairie'],
         ['chrono', 'Ton chronomètre et des séances notées à la main, le total'],
         ['ptree', 'Des personnes choisies, reliées par leurs liens de parenté'],
         ['htree', 'Si … alors … : des branches, leurs indices pour et contre'],
@@ -128,12 +128,17 @@
 
     /* ═════════ 🗺 Carte de l'enquête ═════════ */
     const hasGeo = p => p.lat !== null && p.lat !== '' && p.lon !== null && p.lon !== '' && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon));
+    /* 🎯 chaque lieu : candidat (à chercher), cherché sans résultat, trouvé — en couleur sur la carte et dans la liste (heritage-blocs-enquetes-3.js) */
+    const PT_ST = [['', '📍', 'Lieu'], ['cand', '❔', 'Lieu candidat'], ['none', '∅', 'Cherché : rien'], ['found', '✅', 'Trouvé ici']];
+    const ptSt = p => PT_ST.find(x => x[0] === (p.st || '')) || PT_ST[0];
     function mapHtml(c, o, H) {
-        const pts = arr(c.pts), geo = pts.filter(hasGeo);
+        const pts = arr(c.pts), geo = pts.filter(hasGeo), anySt = pts.some(p => p.st);
         const t = tools(o, `${btn('data-enq-k-map-place', `＋ 📍 ${esc(T('Un lieu de la base'))}`, 'button small')}${btn('data-enq-k-map-free', `＋ ⌖ ${esc(T('Un point libre'))}`)}`);
         if (!pts.length) return empty('🗺', T('Aucun lieu sur la carte.')) + t;
-        const map = !o.plain && geo.length && H.pinsMap ? H.pinsMap(geo.map(p => ({lat: Number(p.lat), lon: Number(p.lon), name: p.n, labels: p.note ? [p.note] : [], kind: 'pt'})), 700) : '';
-        const list = `<ol class="enq-map-legend enq-k-maplist">${pts.map(p => `<li data-enq-k-pt="${esc(p.id)}">📍 ${Number(p.pl) > 0 && !o.plain ? `<button type="button" class="enq-link-btn" data-enq-k-open="place:${Number(p.pl)}"><b>${esc(p.n)}</b></button>` : `<b>${esc(p.n)}</b>`}${p.note ? ` — ${esc(p.note)}` : ''}${hasGeo(p) ? '' : ` <small class="muted">${esc(T('(sans coordonnées)'))}</small>`}${o.ro || o.plain ? '' : ` ${mini(`data-enq-k-pt-note="${esc(p.id)}"`, '✎', T('Note'))}${mini(`data-enq-k-pt-del="${esc(p.id)}"`, '×', T('Retirer'))}`}</li>`).join('')}</ol>`;
+        const map = !o.plain && geo.length && H.pinsMap ? H.pinsMap(geo.map(p => ({lat: Number(p.lat), lon: Number(p.lon), name: p.n, labels: [...(p.st ? [T(ptSt(p)[2])] : []), ...(p.note ? [p.note] : [])], kind: p.st ? `pt is-st-${p.st}` : 'pt'})), 700) : '';
+        const stBtn = p => { const [, ic, l] = ptSt(p); return o.ro || o.plain ? (p.st ? ` <span class="enq-k-ptst is-${esc(p.st)}">${ic} ${esc(T(l))}</span>` : '') : ` <button type="button" class="enq-k-ptst is-${esc(p.st || 'none-set')}" data-enq-k-pt-st="${esc(p.id)}" title="${esc(T('Changer : candidat, cherché sans résultat, trouvé'))}">${ic} ${esc(T(l))}</button>`; };
+        const legend = anySt ? `<p class="enq-k-ptlegend">${PT_ST.slice(1).map(([k, ic, l]) => `<span class="enq-k-ptst is-${k}">${ic} ${esc(T(l))} · ${pts.filter(p => p.st === k).length}</span>`).join('')}</p>` : '';
+        const list = `${legend}<ol class="enq-map-legend enq-k-maplist">${pts.map(p => `<li data-enq-k-pt="${esc(p.id)}" class="${p.st ? `is-st-${esc(p.st)}` : ''}">📍 ${Number(p.pl) > 0 && !o.plain ? `<button type="button" class="enq-link-btn" data-enq-k-open="place:${Number(p.pl)}"><b>${esc(p.n)}</b></button>` : `<b>${esc(p.n)}</b>`}${p.note ? ` — ${esc(p.note)}` : ''}${hasGeo(p) ? '' : ` <small class="muted">${esc(T('(sans coordonnées)'))}</small>`}${stBtn(p)}${o.ro || o.plain ? '' : ` ${mini(`data-enq-k-pt-note="${esc(p.id)}"`, '✎', T('Note'))}${mini(`data-enq-k-pt-del="${esc(p.id)}"`, '×', T('Retirer'))}`}</li>`).join('')}</ol>`;
         return `${map}${list}${o.plain ? '' : `<small class="muted">${esc(T('Fond de carte hors ligne : rien ne part sur Internet.'))}</small>`}${t}`;
     }
     /** « 45,27 ; 1,77 » ou « 45.27, 1.77 » → [lat, lon] */
@@ -240,39 +245,47 @@
     /* ═════════ ✉️ Courriers ═════════ */
     function mailHtml(c, o) {
         const now = today(), l = arr(c.mails).slice().sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')));
-        const t = tools(o, `${btn('data-enq-k-mail-add', `＋ ✉️ ${esc(T('Un courrier'))}`, 'button small')}${btn('data-enq-k-mail-tpl', `📝 ${esc(T('Lettre de demande aux archives…'))}`)}`);
-        const tplBtn = o.ro && !o.plain ? `<div class="enq-k-tools">${btn('data-enq-k-mail-tpl', `📝 ${esc(T('Lettre de demande aux archives…'))}`)}</div>` : '';
+        const t = tools(o, `${btn('data-enq-k-mail-add', `＋ ✉️ ${esc(T('Un courrier'))}`, 'button small')}${btn('data-enq-k-mail-tpl', `📝 ${esc(T('Courrier type prêt à envoyer…'))}`)}`);
+        const tplBtn = o.ro && !o.plain ? `<div class="enq-k-tools">${btn('data-enq-k-mail-tpl', `📝 ${esc(T('Courrier type prêt à envoyer…'))}`)}</div>` : '';
         if (!l.length) return empty('✉️', T('Aucun courrier noté.')) + t + tplBtn;
-        return `<ul class="enq-k-mails">${l.map(m => { const late = !m.got && m.exp && m.exp < now;
-            return `<li class="enq-k-mail${late ? ' is-late' : ''}" data-enq-k-mail="${esc(m.id)}"><span class="enq-k-mdir" title="${esc(T(m.dir === 'in' ? 'Reçu' : 'Envoyé'))}">${m.dir === 'in' ? '📥' : '📤'}</span><span class="enq-k-mbody"><b>${esc(m.subj || T('(sans objet)'))}</b><small>${esc(m.dir === 'in' ? T('de {w}', {w: m.who || '?'}) : T('à {w}', {w: m.who || '?'}))}${m.d ? ` · ${esc(dateFr(m.d))}` : ''}</small>${m.dir !== 'in' ? `<small>${m.got ? `✅ ${esc(T('réponse reçue'))}` : m.exp ? `${late ? '⚠️' : '⏰'} ${esc(T(late ? 'en retard : réponse attendue le {d}' : 'réponse attendue le {d}', {d: dateFr(m.exp)}))}` : ''}</small>` : ''}</span>${o.ro || o.plain ? '' : `<span class="enq-k-acts">${mini(`data-enq-k-mail-edit="${esc(m.id)}"`, '✎', T('Modifier'))}${mini(`data-enq-k-mail-del="${esc(m.id)}"`, '×', T('Retirer'))}</span>`}</li>`; }).join('')}</ul>${t}${tplBtn}`;
+        return `<ul class="enq-k-mails">${l.map(m => { const late = !m.got && ((m.rel && m.rel < now) || (!m.rel && m.exp && m.exp < now)); // 🔁 une relance prévue passe avant la réponse attendue
+            return `<li class="enq-k-mail${late ? ' is-late' : ''}" data-enq-k-mail="${esc(m.id)}"><span class="enq-k-mdir" title="${esc(T(m.dir === 'in' ? 'Reçu' : 'Envoyé'))}">${m.dir === 'in' ? '📥' : '📤'}</span><span class="enq-k-mbody"><b>${esc(m.subj || T('(sans objet)'))}</b><small>${esc(m.dir === 'in' ? T('de {w}', {w: m.who || '?'}) : T('à {w}', {w: m.who || '?'}))}${m.d ? ` · ${esc(dateFr(m.d))}` : ''}</small>${m.dir !== 'in' ? `<small>${m.got ? `✅ ${esc(m.gotd ? T('réponse reçue le {d}', {d: dateFr(m.gotd)}) : T('réponse reçue'))}` : m.rel ? `${m.rel < now ? '⚠️' : '🔁'} ${esc(T(m.rel < now ? 'relance à faire depuis le {d}' : 'relance prévue le {d}', {d: dateFr(m.rel)}))}` : m.exp ? `${late ? '⚠️' : '⏰'} ${esc(T(late ? 'en retard : réponse attendue le {d}' : 'réponse attendue le {d}', {d: dateFr(m.exp)}))}` : ''}</small>` : ''}</span>${o.ro || o.plain ? '' : `<span class="enq-k-acts">${mini(`data-enq-k-mail-edit="${esc(m.id)}"`, '✎', T('Modifier'))}${mini(`data-enq-k-mail-del="${esc(m.id)}"`, '×', T('Retirer'))}</span>`}</li>`; }).join('')}</ul>${t}${tplBtn}`;
     }
     function mailDialog(H, ref, mid) {
         const c = H.getC(ref), m = arr(c?.mails).find(x => x.id === mid) || {dir: 'out', d: today()};
-        const dlg = H.dialog('enq-k-mail-dlg', T('COURRIERS'), mid ? `✎ ${T('Modifier le courrier')}` : `✉️ ${T('Un courrier')}`, `<div class="form-grid"><label>${esc(T('Sens'))}<select name="dir"><option value="out"${m.dir !== 'in' ? ' selected' : ''}>📤 ${esc(T('Envoyé'))}</option><option value="in"${m.dir === 'in' ? ' selected' : ''}>📥 ${esc(T('Reçu'))}</option></select></label><label>${esc(T('Date'))}<input name="d" type="date" value="${esc(ymd(m.d))}"></label><label class="span-2">${esc(T('À qui / de qui'))}<input name="who" maxlength="160" value="${esc(m.who || '')}" placeholder="${esc(T('Ex. AD de la Corrèze'))}"></label><label class="span-2">${esc(T('Objet'))}<input name="subj" maxlength="200" value="${esc(m.subj || '')}"></label><label>${esc(T('Réponse attendue le'))}<input name="exp" type="date" value="${esc(ymd(m.exp))}"></label><label class="checkbox-line"><input type="checkbox" name="got"${m.got ? ' checked' : ''}> ${esc(T('Réponse reçue'))}</label></div><small class="muted">${esc(T('Une date « réponse attendue » ajoute un rappel (Rappels) ; il s’en va quand la réponse est reçue.'))}</small>`);
+        const dlg = H.dialog('enq-k-mail-dlg', T('COURRIERS'), mid ? `✎ ${T('Modifier le courrier')}` : `✉️ ${T('Un courrier')}`, `<div class="form-grid"><label>${esc(T('Sens'))}<select name="dir"><option value="out"${m.dir !== 'in' ? ' selected' : ''}>📤 ${esc(T('Envoyé'))}</option><option value="in"${m.dir === 'in' ? ' selected' : ''}>📥 ${esc(T('Reçu'))}</option></select></label><label>${esc(T('Date'))}<input name="d" type="date" value="${esc(ymd(m.d))}"></label><label class="span-2">${esc(T('À qui / de qui'))}<input name="who" maxlength="160" value="${esc(m.who || '')}" placeholder="${esc(T('Ex. AD de la Corrèze'))}"></label><label class="span-2">${esc(T('Objet'))}<input name="subj" maxlength="200" value="${esc(m.subj || '')}"></label><label>${esc(T('Réponse attendue le'))}<input name="exp" type="date" value="${esc(ymd(m.exp))}"></label><label>${esc(T('Relancer le'))}<input name="rel" type="date" value="${esc(ymd(m.rel))}"></label><label>${esc(T('Réponse reçue le'))}<input name="gotd" type="date" value="${esc(ymd(m.gotd))}"></label><label class="checkbox-line"><input type="checkbox" name="got"${m.got ? ' checked' : ''}> ${esc(T('Réponse reçue'))}</label></div><small class="muted">${esc(T('Une date « réponse attendue » ou « relancer le » ajoute un rappel (Rappels) ; il s’en va quand la réponse est reçue.'))}</small>`);
         dlg.querySelector('form').addEventListener('submit', ev => {
             ev.preventDefault(); const f = ev.target, who = f.who.value.trim(), subj = f.subj.value.trim();
             if (!who && !subj) return H.fail(f.who, T('Écris à qui, ou l’objet du courrier.'));
-            const v = {dir: f.dir.value === 'in' ? 'in' : 'out', d: ymd(f.d.value), who: who.slice(0, 160), subj: subj.slice(0, 200), exp: ymd(f.exp.value), got: f.got.checked};
+            const v = {dir: f.dir.value === 'in' ? 'in' : 'out', d: ymd(f.d.value), who: who.slice(0, 160), subj: subj.slice(0, 200), exp: ymd(f.exp.value), rel: ymd(f.rel.value), gotd: ymd(f.gotd.value), got: f.got.checked || !!ymd(f.gotd.value)};
             dlg.close();
             if (mid) H.saveC(ref, x => { const y = arr(x.mails).find(z => z.id === mid); if (y) Object.assign(y, v); }, T('Courrier : {s}', {s: subj || who}));
             else H.saveC(ref, x => { x.mails = [...arr(x.mails), {id: uid('w'), ...v, rid: 0}]; }, T('Courrier ajouté'));
         });
     }
     const ACTS = [['naissance', 'acte de naissance'], ['bapteme', 'acte de baptême'], ['mariage', 'acte de mariage'], ['deces', 'acte de décès'], ['sepulture', 'acte de sépulture'], ['autre', 'document']];
+    const LETTER_TO = [['ad', '🏛', 'Archives départementales'], ['mairie', '🏢', 'Mairie (état civil)']];
     function letterText(v) {
-        const act = T(ACTS.find(x => x[0] === v.act)?.[1] || 'document');
-        return [v.from || [T('Prénom NOM'), T('Adresse'), T('Code postal Ville')].join('\n'), '', v.to || T('Archives départementales'), '', `${T('Le {d}', {d: dateFr(today())})}`, '',
-            T('Objet : demande de copie d’un {a}', {a: act}), '', T('Madame, Monsieur,'), '',
+        const act = T(ACTS.find(x => x[0] === v.act)?.[1] || 'document'), mairie = v.kind === 'mairie';
+        const to = v.to || (mairie ? T('Mairie de {l} — service de l’état civil', {l: v.place || '…'}) : T('Archives départementales'));
+        return [v.from || [T('Prénom NOM'), T('Adresse'), T('Code postal Ville')].join('\n'), '', to, '', `${T('Le {d}', {d: dateFr(today())})}`, '',
+            mairie ? T('Objet : demande de copie intégrale d’un {a}', {a: act}) : T('Objet : demande de copie d’un {a}', {a: act}), '', T('Madame, Monsieur,'), '',
             T('Dans le cadre de mes recherches généalogiques, je vous serais reconnaissant(e) de bien vouloir me faire parvenir une copie de l’{a} de {p}, {d} à {l}.', {a: act, p: v.who || '…', d: v.date || '…', l: v.place || '…'}),
+            ...(mairie ? ['', T('S’agissant d’une recherche généalogique, une copie intégrale (avec la filiation) me serait très utile.')] : []),
             ...(v.why ? ['', v.why] : []), '', T('Je joins une enveloppe timbrée à mon adresse pour la réponse. Je reste à votre disposition pour tout renseignement complémentaire.'), '',
             T('Je vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées.'), '', v.sign || ''].join('\n');
     }
     function letterDialog(H, ref) {
         const c = H.getC(ref), v0 = obj(c?.tpl), ro = kioskOn();
-        const dlg = H.dialog('enq-k-letter-dlg', T('COURRIERS'), `📝 ${T('Lettre de demande aux archives')}`, `<div class="form-grid"><label>${esc(T('Destinataire'))}<input name="to" maxlength="300" value="${esc(v0.to || '')}" placeholder="${esc(T('Archives départementales'))}"></label><label>${esc(T('Acte demandé'))}<select name="act">${ACTS.map(([k, l]) => `<option value="${k}"${k === (v0.act || 'naissance') ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label><label>${esc(T('Personne concernée'))}<input name="who" maxlength="160" value="${esc(v0.who || '')}"></label><label>${esc(T('Date de l’acte'))}<input name="date" maxlength="80" value="${esc(v0.date || '')}" placeholder="${esc(T('7 mai 1925, an II…'))}"></label><label>${esc(T('Lieu'))}<input name="place" maxlength="120" value="${esc(v0.place || '')}"></label><label>${esc(T('Signature'))}<input name="sign" maxlength="120" value="${esc(v0.sign || '')}"></label><label class="span-2">${esc(T('Mon adresse'))}<textarea name="from" rows="3" maxlength="400">${esc(v0.from || '')}</textarea></label><label class="span-2">${esc(T('Précisions (facultatif)'))}<textarea name="why" rows="2" maxlength="1000">${esc(v0.why || '')}</textarea></label><label class="span-2">${esc(T('La lettre'))}<textarea name="txt" rows="12" class="enq-k-letter" data-i18n-off></textarea></label></div><div class="page-actions"><button type="button" class="button small secondary" data-k-print>🖨 ${esc(T('Imprimer'))}</button><button type="button" class="button small secondary" data-k-copy>📋 ${esc(T('Copier'))}</button></div><small class="muted">${esc(T('Rien n’est envoyé par l’app : tu imprimes ou tu copies la lettre.'))}</small>`, {okLabel: T(ro ? 'Fermer' : 'Garder ces champs')});
-        const f = dlg.querySelector('form'), read = () => Object.fromEntries(['to', 'act', 'who', 'date', 'place', 'sign', 'from', 'why'].map(k => [k, String(f.elements[k].value || '').trim()]));
-        let touched = false; const fill = () => { if (!touched) f.txt.value = letterText(read()); };
-        fill(); f.addEventListener('input', ev => { if (ev.target.name === 'txt') touched = true; else fill(); }); f.addEventListener('change', ev => { if (ev.target.name !== 'txt') fill(); });
+        const dlg = H.dialog('enq-k-letter-dlg', T('COURRIERS'), `📝 ${T('Courrier type prêt à envoyer')}`, `<div class="form-grid"><label>${esc(T('À qui écrire'))}<select name="kind">${LETTER_TO.map(([k, ic, l]) => `<option value="${k}"${k === (v0.kind || 'ad') ? ' selected' : ''}>${ic} ${esc(T(l))}</option>`).join('')}</select></label><label>${esc(T('Destinataire'))}<input name="to" maxlength="300" value="${esc(v0.to || '')}" placeholder="${esc(T('Archives départementales'))}"></label><label>${esc(T('Acte demandé'))}<select name="act">${ACTS.map(([k, l]) => `<option value="${k}"${k === (v0.act || 'naissance') ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label><label>${esc(T('Personne concernée'))}<input name="who" maxlength="160" value="${esc(v0.who || '')}"></label><label>${esc(T('Date de l’acte'))}<input name="date" maxlength="80" value="${esc(v0.date || '')}" placeholder="${esc(T('7 mai 1925, an II…'))}"></label><label>${esc(T('Lieu'))}<input name="place" maxlength="120" value="${esc(v0.place || '')}"></label><label>${esc(T('Signature'))}<input name="sign" maxlength="120" value="${esc(v0.sign || '')}"></label><label class="span-2">${esc(T('Mon adresse'))}<textarea name="from" rows="3" maxlength="400">${esc(v0.from || '')}</textarea></label><label class="span-2">${esc(T('Précisions (facultatif)'))}<textarea name="why" rows="2" maxlength="1000">${esc(v0.why || '')}</textarea></label><label class="span-2">${esc(T('La lettre'))}<textarea name="txt" rows="12" class="enq-k-letter" data-i18n-off></textarea></label></div><div class="page-actions"><button type="button" class="button small secondary" data-k-print>🖨 ${esc(T('Imprimer'))}</button><button type="button" class="button small secondary" data-k-copy>📋 ${esc(T('Copier'))}</button><button type="button" class="button small secondary" data-k-redo>↺ ${esc(T('Refaire d’après les champs'))}</button></div><small class="muted">${esc(T('Rien n’est envoyé par l’app : tu imprimes ou tu copies la lettre.'))}</small>`, {okLabel: T(ro ? 'Fermer' : 'Garder ces champs')});
+        const f = dlg.querySelector('form'), read = () => Object.fromEntries(['kind', 'to', 'act', 'who', 'date', 'place', 'sign', 'from', 'why'].map(k => [k, String(f.elements[k].value || '').trim()]));
+        let touched = !!v0.txt; const fill = () => { if (!touched) f.txt.value = letterText(read()); };
+        if (v0.txt) f.txt.value = v0.txt; else fill(); // ✎ le texte retouché est gardé (« ↺ » pour le refaire d'après les champs)
+        dlg.querySelector('[data-k-redo]')?.addEventListener('click', () => { touched = false; fill(); });
+        // 👤 prérempli d'après la personne de l'enquête : son nom, sa naissance (date comme dans l'acte, lieu) — seulement les cases vides
+        const pid = Number(H.ctx?.()?.personId) || 0;
+        if (pid && !v0.who) get('k8who', {pid}).then(r => { const w = r?.result ?? r; if (!w?.who || !Number(w.who.id) || !dlg.open) return; const b = w.birth || {};
+            const put = (k, v) => { if (v && !f.elements[k].value.trim()) f.elements[k].value = v; }; put('who', w.who.n); put('date', b.d); put('place', b.pn); fill(); }).catch(() => {}); f.addEventListener('input', ev => { if (ev.target.name === 'txt') touched = true; else fill(); }); f.addEventListener('change', ev => { if (ev.target.name !== 'txt') fill(); });
         dlg.querySelector('[data-k-copy]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(f.txt.value); H.toast(T('Lettre copiée.')); } catch (_) { f.txt.select(); document.execCommand?.('copy'); H.toast(T('Lettre copiée.')); } });
         dlg.querySelector('[data-k-print]').addEventListener('click', () => {
             const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(T('Lettre de demande aux archives'))}</title><style>@page{size:A4;margin:22mm 20mm}body{font:12pt/1.5 Georgia,"Times New Roman",serif;color:#111;margin:0}.l{white-space:pre-wrap;max-width:170mm;margin:0 auto}</style></head><body><div class="l">${esc(f.txt.value)}</div></body></html>`;
@@ -282,7 +295,7 @@
             w.document.write(html);
             w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch (_) {} }, 120); // secours (sans LCNDA_UI)
         });
-        f.addEventListener('submit', ev => { ev.preventDefault(); dlg.close(); if (ro) return; const v = read(); H.saveC(ref, x => { x.tpl = Object.fromEntries(Object.entries(v).filter(([, y]) => y)); }, T('Lettre : champs gardés')); });
+        f.addEventListener('submit', ev => { ev.preventDefault(); dlg.close(); if (ro) return; const v = {...read(), txt: touched ? f.txt.value.trim().slice(0, 6000) : ''}; H.saveC(ref, x => { x.tpl = Object.fromEntries(Object.entries(v).filter(([, y]) => y)); }, T('Lettre : champs gardés')); });
     }
 
     /* ═════════ ⏱ Temps passé ═════════ */
@@ -503,6 +516,7 @@
                 return H.saveC(ref, x => { x.pts = [...arr(x.pts), {id: uid('m'), pl: Number(it.id), n, lat: null, lon: null, note: ''}]; }, T('Lieu « {n} » ajouté', {n})); }
             if (d.enqKMapFree !== undefined) return freePointDialog(H, ref);
             if (d.enqKPtNote) { const p = arr(c.pts).find(x => x.id === d.enqKPtNote); if (!p) return; const v = await askText(T('Note'), T('Note'), p.note || ''); if (v === null || v === undefined) return; return H.saveC(ref, x => { const y = arr(x.pts).find(z => z.id === d.enqKPtNote); if (y) y.note = String(v).trim().slice(0, 300); }, T('Note enregistrée')); }
+            if (d.enqKPtSt) return H.saveC(ref, x => { const y = arr(x.pts).find(z => z.id === d.enqKPtSt); if (y) y.st = PT_ST[(PT_ST.findIndex(s => s[0] === (y.st || '')) + 1) % PT_ST.length][0]; }, '', {quiet: true}); // 🎯 candidat → cherché → trouvé → rien
             if (d.enqKPtDel) return H.saveC(ref, x => { x.pts = arr(x.pts).filter(p => p.id !== d.enqKPtDel); }, T('Lieu retiré de la carte'));
             // 🔎
             if (d.enqKQEdit !== undefined) { const v = await askText(T('Recherche enregistrée'), T('Ta question sur la base'), c.q || ''); const q = String(v ?? '').trim(); if (!q || q === c.q) return; return H.saveC(ref, x => { x.q = q.slice(0, 300); }, T('Question : « {q} »', {q})); }

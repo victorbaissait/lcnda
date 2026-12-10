@@ -213,10 +213,11 @@
     function dnamHtml(c, o, H) {
         const ms = arr(c.ms).slice().sort((a, b) => (Number(b.cm) || 0) - (Number(a.cm) || 0));
         const t = tools(o, `${btn('data-enq-k-dna-pick', `＋ 🧬 ${esc(T('De l’onglet ADN'))}`, 'button small')}${btn('data-enq-k-dna-hand', `＋ ${esc(T('À la main'))}`)}`);
-        if (!ms.length) return empty('🧬', T('Aucune correspondance : choisis-en dans l’onglet ADN, ou note-la à la main.')) + t;
+        const sug = c.sug || !(o.ro || o.plain) ? `<p class="enq-k-dna-sug"><small class="muted">💡 ${esc(T('Ce qu’elles suggèrent :'))}</small> ${c.sug ? esc(c.sug) : `<span class="muted">${esc(T('rien d’écrit pour l’instant'))}</span>`} ${o.ro || o.plain ? '' : mini('data-enq-k-dna-sug', '✎', T('Écrire ce qu’elles suggèrent'))}</p>` : ''; // 💡 heritage-blocs-enquetes-3.js
+        if (!ms.length) return empty('🧬', T('Aucune correspondance : choisis-en dans l’onglet ADN, ou note-la à la main.')) + (c.sug ? sug : '') + t;
         const lis = ms.map(m => `<li><span class="enq-k-vh">🧬 <b>${esc(m.n || T('Correspondance ADN'))}</b> <span class="ui-badge">${esc(String(m.cm).replace('.', ','))} cM</span> <small class="muted">${esc(m.rel || T(cmGuess(m.cm)))}</small>${o.ro || o.plain ? '' : `<span class="enq-k-acts">${mini(`data-enq-k-dna-anc="${esc(m.id)}"`, '👤', T('Ancêtre commun supposé'))}${mini(`data-enq-k-dna-note="${esc(m.id)}"`, '✎', T('Note'))}${mini(`data-enq-k-dna-del="${esc(m.id)}"`, '×', T('Retirer'))}</span>`}</span>
             ${m.anc && (Number(m.anc.id) || m.anc.n) ? `<br><small>${esc(T('Ancêtre commun supposé :'))}</small> ${Number(m.anc.id) ? personBtn(m.anc, o) : esc(m.anc.n)}` : ''}${m.note ? `<br><small>📝 ${esc(m.note)}</small>` : ''}</li>`).join('');
-        return `<ul class="enq-k-dna">${lis}</ul><p class="eb2-src muted"><small>${esc(T('Les parentés possibles selon les cM : Shared cM Project'))}</small> ${srcLink(H, SCMP, 'DNA Painter', o)}</p>${t}`;
+        return `<ul class="enq-k-dna">${lis}</ul>${sug}<p class="eb2-src muted"><small>${esc(T('Les parentés possibles selon les cM : Shared cM Project'))}</small> ${srcLink(H, SCMP, 'DNA Painter', o)}</p>${t}`;
     }
     async function dnaPickDialog(H, ref) {
         let list = []; try { list = arr((await get('kdnal'))?.list); } catch (error) { return H.toast(error.message, 'error'); }
@@ -347,9 +348,10 @@
     function nextHtml(c, o, H) {
         const off = new Set(arr(c.off)), all = nextSteps(ctxOf(H)), list = all.filter(x => !off.has(x.k));
         const t = tools(o, off.size ? btn('data-enq-k-nx-reset', `↺ ${esc(T('Remontrer les {n} cachée(s)', {n: off.size}))}`) : '');
-        if (!list.length) return empty('🎯', T(all.length ? 'Tout est fait ou mis de côté.' : 'Rien à conseiller pour l’instant : ajoute des pistes.')) + t;
+        const mine = ext.blocsEnquetes3?.nextMine?.(c, o) || ''; // 🎯 « Ma prochaine action » : une seule, en évidence, avec son rappel (heritage-blocs-enquetes-3.js)
+        if (!list.length) return mine + empty('🎯', T(all.length ? 'Tout est fait ou mis de côté.' : 'Rien à conseiller pour l’instant : ajoute des pistes.')) + t;
         const [first, ...rest] = list, act = x => (o.ro || o.plain ? '' : `<span class="enq-k-acts">${mini(`data-enq-k-nx-off="${esc(x.k)}"`, '✓', T('Fait, ou pas maintenant'))}</span>`);
-        return `<p class="enq-k-next1"><span aria-hidden="true">${first.ic}</span> <b>${esc(first.t)}</b>${act(first)}</p>${rest.length ? `<ol class="enq-k-nextl">${rest.slice(0, 6).map(x => `<li>${x.ic} ${esc(x.t)}${act(x)}</li>`).join('')}</ol>` : ''}<small class="muted">${esc(T('D’après les pistes, les courriers et les autres blocs de la page.'))}</small>${t}`;
+        return `${mine}${mine && arr(c.tasks)[0]?.t ? `<small class="muted">${esc(T('Conseillé d’après la page :'))}</small>` : ''}<p class="enq-k-next1"><span aria-hidden="true">${first.ic}</span> <b>${esc(first.t)}</b>${act(first)}</p>${rest.length ? `<ol class="enq-k-nextl">${rest.slice(0, 6).map(x => `<li>${x.ic} ${esc(x.t)}${act(x)}</li>`).join('')}</ol>` : ''}<small class="muted">${esc(T('D’après les pistes, les courriers et les autres blocs de la page.'))}</small>${t}`;
     }
 
     /* ═════════ 📤 Version à partager ═════════ */
@@ -491,6 +493,7 @@
             if (d.enqKDnaHand !== undefined) return dnaHandDialog(H, ref);
             if (d.enqKDnaDel) return H.saveC(ref, x => { x.ms = arr(x.ms).filter(m => m.id !== d.enqKDnaDel); }, T('Correspondance retirée'));
             if (d.enqKDnaAnc) { const it = await pickOne('person', T('Ancêtre commun supposé')); if (!it) return; return H.saveC(ref, x => { const m = arr(x.ms).find(y => y.id === d.enqKDnaAnc); if (m) m.anc = it; }, T('Ancêtre commun supposé : {n}', {n: it.n})); }
+            if (d.enqKDnaSug !== undefined) { const v = await askText(T('Ce qu’elles suggèrent'), T('Ce que ces correspondances suggèrent'), c.sug || ''); if (v === null || v === undefined) return; return H.saveC(ref, x => { x.sug = String(v).trim().slice(0, 2000); }, T('Enregistré')); }
             if (d.enqKDnaNote) { const m0 = arr(c.ms).find(x => x.id === d.enqKDnaNote); if (!m0) return; const v = await askText(T('Note'), T('Note'), m0.note || ''); if (v === null || v === undefined) return; return H.saveC(ref, x => { const m = arr(x.ms).find(y => y.id === m0.id); if (m) m.note = String(v).trim().slice(0, 600); }, T('Note enregistrée')); }
             // 🌍
             if (d.enqKEpSet !== undefined) return epoqueDialog(H, ref);

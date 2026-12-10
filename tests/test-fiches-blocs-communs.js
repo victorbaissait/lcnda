@@ -37,7 +37,9 @@ const SHARED = ['table', 'fields', 'qa', 'compose', 'map', 'query', 'excerpt', '
     // 📒 fiches-plus (heritage-fiches-plus.js ; essais à part : tests/test-fiches-plus.js) : 10 blocs de plus
     'recipe', 'heirloom', 'letter', 'keyfig', 'ftree', 'worldtl', 'fmap', 'fnote', 'didyk', 'avmedia',
     // ⚖️ le bloc partagé des dossiers de succession (heritage-blocs-succ.js ; essais à part : tests/test-successoral-plus4.js)
-    'succdos'];
+    'succdos',
+    // 🧶 blocs-enquetes-3 (heritage-blocs-enquetes-3.js ; essais à part : tests/test-blocs-enquetes-3.js) : 6 nouveaux, partagés avec les Fiches
+    'ariane', 'cotes', 'samename', 'spend', 'rlog', 'falsify'];
 const ENQ_ONLY = ['timeline', 'gallery', 'links', 'chrono', 'list', 'parishes', 'depouil', 'next', 'oneline', 'handover', 'tofiche'];
 const HABITUELS = ['text', 'images', 'people', 'dates', 'quote', 'links', 'divider', 'screen', 'diagram', 'widget', 'photomap', 'auto', 'basket', 'data'];
 
