@@ -159,7 +159,10 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             await closeMenu();
             await undo();
             L = await openMenu(); assert.ok(L.items.includes('Créer un trésor à partir de celui-ci'), '↶ Annuler le remet'); await closeMenu();
-            await openCfg(); await p.locator(`${DLG} .menu-cfg-row`, {hasText: 'Créer un trésor à partir de celui-ci'}).locator('[data-mc-st="hidden"]').click(); await sleep(500); await closeCfg();
+            // (deux changements de suite dans la même fenêtre — « Ouvrir ↓ » refait à la fin de l'essai d'avant, puis « Masqué » — : un seul message,
+            //  et son « ↶ Annuler » remet tout comme à l'ouverture de la fenêtre, app-editeurs.js autoSaveDialog ; on refait donc les deux pour la suite)
+            await openCfg(); await p.locator(`${DLG} .menu-cfg-row`, {hasText: 'Ouvrir'}).first().locator('[data-mc-move="1"]').click(); await sleep(500);
+            await p.locator(`${DLG} .menu-cfg-row`, {hasText: 'Créer un trésor à partir de celui-ci'}).locator('[data-mc-st="hidden"]').click(); await sleep(500); await closeCfg();
         });
         await t('une ligne rouge peut changer de place et reste rouge ; les traits suivent les groupes', async () => {
             await openCfg();

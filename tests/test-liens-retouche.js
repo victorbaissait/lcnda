@@ -132,7 +132,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForTimeout(300);
             const r = await p.evaluate(async () => {
                 const T = window.__pc, st = T.state, px = (c, fx, fy) => [...c.getContext('2d').getImageData(Math.round(c.width * fx), Math.round(c.height * fy), 1, 1).data].slice(0, 3);
-                st.mode = 'side'; const s = T.composeCanvas(); const side = [px(s, 0.15, 0.25), px(s, 0.65, 0.25), s.width];
+                st.mode = 'side'; const s = T.composeCanvas(); const side = [px(s, 0.15, 0.5), px(s, 0.65, 0.5), s.width]; // (côte à côte : chaque photo dans sa moitié, centrée en hauteur — au milieu, pas au quart : la scène est plus haute que large par moitié)
                 st.mode = 'fade'; st.mix = 50; const f = T.composeCanvas(); const fade = px(f, 0.3, 0.25);
                 st.mode = 'curtain'; st.mix = 50; const c = T.composeCanvas(); const cur = [px(c, 0.3, 0.25), px(c, 0.7, 0.25)];
                 st.mode = 'side'; T.draw();

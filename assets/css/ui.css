@@ -256,7 +256,7 @@ button:disabled, .button:disabled, .is-disabled, .icon-button:disabled { opacity
 /* ═════ E1 Barre du haut des éditeurs ═════ */
 .ui-topbar { display: flex; align-items: center; gap: 8px; border: 2px solid var(--ui-ink); background: var(--ui-bg); padding: 8px 10px; flex-wrap: wrap; color: var(--ui-ink); }
 .ui-topbar-icon { font-size: 20px; flex: none; }
-.ui-topbar-name.ui-topbar-name { font-weight: 800; font-size: 15px; border: 1.5px solid transparent; padding: 3px 6px; background: transparent; color: inherit; min-width: 80px; width: 220px; max-width: 40vw; box-shadow: none; min-height: 0; }
+.ui-topbar-name.ui-topbar-name { font-weight: 800; font-size: 15px; border: 1.5px solid transparent; padding: 3px 6px; background: transparent; color: inherit; min-width: 80px; width: 220px; max-width: min(220px, 40vw); flex: 1 1 120px; box-shadow: none; min-height: 0; } /* (base de 120 px : une barre chargée, en allemand, tient sur une ligne ; le nom reprend jusqu'à 220 px quand il y a la place) */
 .ui-topbar-name:hover, .ui-topbar-name:focus { border-color: var(--ui-ink); outline: 0; background: var(--ui-bg); }
 .ui-topbar-menus { display: flex; gap: 2px; flex-wrap: wrap; }
 .ui-topbar-menu.ui-topbar-menu { font: 600 13.5px system-ui, sans-serif; padding: 4px 7px; border: 0; background: none; color: inherit; cursor: pointer; box-shadow: none; min-height: 0; }

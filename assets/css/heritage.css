@@ -4158,6 +4158,8 @@ dialog.kn-play-dlg::backdrop{background:#000}
    c'est le nom du dessin qui cède la place */
 .vx-dlg .vx-top>.vx-menus{flex-shrink:0}
 .vx-dlg .vx-top>.vx-name{flex-shrink:1;min-width:90px}
+/* ses boutons (⚙️ Personnaliser, ⤓ Exporter ▾, 💾 Enregistrer) gardent leur nom sur une ligne, même en allemand : le nom du dessin cède la place */
+@media (min-width:601px){.vx-dlg .vx-top>.button,.vx-dlg .vx-top>details>summary{white-space:nowrap}.vx-dlg .vx-top>.button,.vx-dlg .vx-top>details{flex-shrink:0}}
 
 /* ═════ 📐 Rien ne sort du cadre (repéré par le détecteur de débordements, à 1440, 1024 et 390 px) ═════ */
 /* Listes → Outils de modification, Réglages → Montage… : quand les onglets ne tiennent pas sur une ligne, ils passent sur plusieurs lignes
