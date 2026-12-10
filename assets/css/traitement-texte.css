@@ -206,7 +206,7 @@ dialog.modal.wp-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
     .wp-main { grid-template-columns: 36px minmax(0, 1fr); position: relative; }
     .wp-scroll { grid-column: 2; }
     .wp-side, .wp-panel { position: absolute; top: 0; bottom: 0; z-index: 20; width: min(300px, 86vw); box-shadow: 0 4px 18px rgba(0, 0, 0, .3); }
-    .wp-side { left: 36px; } .wp-panel { right: 0; }
+    .wp-side { left: 36px; max-width: calc(100% - 36px); box-sizing: border-box; } .wp-panel { right: 0; max-width: 100%; box-sizing: border-box; } /* (le panneau, bord et marges compris, tient dans l'écran) */
     .wp .ui-topbar-name { width: 100%; order: 2; }
     .wp-menus summary { padding: 6px 5px; }
     .wp-menu-list { position: fixed; left: 8px; right: 8px; top: auto; min-width: 0; }

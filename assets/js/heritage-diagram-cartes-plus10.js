@@ -506,6 +506,7 @@
     const placesRows = (r, rows) => rows.map(([, plc, d, , , side]) => { const p = r.places?.[plc]; return p ? {name: String(p[0] || ''), lat: p[2], lon: p[3], year: String(yearOf(d) ?? ''), side: side || ''} : null; }).filter(Boolean);
     const withCtx = async (io, s, extra) => { const fc = await KIT.famContext(); s.famPl = fc.famPl; s.famBox = fc.famBox; s.srcs = [SRC()]; s.o = {...(s.o || {}), hbLoupeAt: '', hbPins: [], ...extra}; io.apply(s); };
     const evPane = (head, help, extraForm = '') => ({html: () => pane(head, help, sel('pop', 'Qui', POP) + extraForm)});
+    const EVS = [['births,marriages,deaths,residences', 'Tous les événements'], ['births', 'Les naissances'], ['marriages', 'Les mariages'], ['deaths', 'Les décès'], ['residences', 'Les résidences']];
     const FROM = {
         seekmap: {html: () => pane('🔎 Où chercher cet ancêtre ?', 'Une personne dont le lieu de naissance est inconnu : ses lieux connus et les distances de ta base. Jamais un vivant ni une fiche confidentielle.', personField('cxp', 'La personne')),
             bind: (box, io) => bindGo(box, async () => {
@@ -527,8 +528,8 @@
             bind: (box, io) => bindGo(box, async () => { const r = await A().api('cartes_plus9', {what: 'places', pop: val(box, 'pop') || 'all', root: startId()}); if (r.error) throw new Error(r.error);
                 const s = io.spec(); s.rows = (r.rows || []).map(([plc, n]) => { const p = r.places?.[plc]; return p && p[1] !== null ? {name: String(p[0] || ''), lat: p[1], lon: p[2], n: String(n)} : null; }).filter(Boolean).slice(0, 400);
                 if (!s.rows.length) throw new Error(i18n('Aucun lieu avec une position pour ce choix.')); await withCtx(io, s, {centre: ''}); return pl(s.rows.length, 'lieu', 'lieux'); })},
-        sidesdiff: {html: () => pane('⚖️ Côté père, côté mère', 'Les événements de tes ancêtres, côté père et côté mère (d’après la personne de départ). Jamais un vivant ni une fiche confidentielle.', ''),
-            bind: (box, io) => bindGo(box, async () => { const r = await A().api('cartes_plus7', {what: 'events', ev: 'births,marriages,deaths,residences', pop: 'anc', root: startId()}); if (r.error) throw new Error(r.error);
+        sidesdiff: {html: () => pane('⚖️ Côté père, côté mère', 'Les événements de tes ancêtres, côté père et côté mère (d’après la personne de départ). Jamais un vivant ni une fiche confidentielle.', sel('ev', 'Les événements', EVS)),
+            bind: (box, io) => bindGo(box, async () => { const r = await A().api('cartes_plus7', {what: 'events', ev: EVS.some(([k]) => k === val(box, 'ev')) ? val(box, 'ev') : EVS[0][0], pop: 'anc', root: startId()}); if (r.error) throw new Error(r.error);
                 const s = io.spec(); s.rows = placesRows(r, r.rows || []).filter(x => x.side); if (!s.rows.length) throw new Error(i18n('Aucun ancêtre placé du côté père ni du côté mère.')); await withCtx(io, s, {}); return pl(s.rows.length, 'événement'); })},
         outliermap: {html: () => pane('⚑ Une mesure', 'Une valeur par personne ou par couple, à son lieu. Jamais un vivant ni une fiche confidentielle.', sel('measure', 'Mesure', MEASURES.map(m => [m[0], m[1]]), 'marriage') + sel('pop', 'Qui', POP)),
             bind: (box, io) => bindGo(box, async () => {
@@ -703,5 +704,20 @@
         const put = () => { if (document.getElementById('cx-css') || !document.head) return; const st = document.createElement('style'); st.id = 'cx-css'; st.textContent = css; document.head.appendChild(st); };
         if (document.head) put(); else document.addEventListener?.('DOMContentLoaded', put);
     }
+    /* « Graphique » : des points de départ tout prêts dans « Depuis l'app » (heritage-diagram-graphique.js), comme les autres cartes */
+    const POPSET = POP.map(([k, l]) => [l, {'[data-cq="pop"]': k}]);
+    // la personne de départ, son père, sa mère (Sosa 1, 2, 3) : pour « Où chercher cet ancêtre ? »
+    const sosaIds = k => async () => { const id = startId(); if (!id) return []; if (k === 1) return [id];
+        const r = await A().api('diagram_genea', {what: 'fan', root: id, gens: 3}); const x = (r.rows || []).find(y => Number(y.sosa) === k); return x ? [x.id] : []; };
+    const kitAt = i => async () => { const r = await A().api('cartes_plus', {what: 'dna'}); return String((r.kits || [])[i]?.id ?? ''); };
+    const PRESETS = {
+        seekmap: [['La personne de départ', {'pk:cxp': sosaIds(1)}], ['Son père', {'pk:cxp': sosaIds(2)}], ['Sa mère', {'pk:cxp': sosaIds(3)}]],
+        gravitymap: POPSET, spreadanim: POPSET, timecarto: POPSET, basinmap: POPSET.slice(1),
+        sidesdiff: EVS.map(([k, l]) => [l, {'[data-cq="ev"]': k}]),
+        outliermap: MEASURES.map(([k, l]) => [l, {'[data-cq="measure"]': k, '[data-cq="pop"]': 'all'}]),
+        viewshed: [['Le lieu le plus présent dans la famille', {'[data-cx-place]': '0'}], ['Le deuxième lieu le plus présent', {'[data-cx-place]': '1'}]],
+        dnaorigin: [['Le premier test ADN', {'[data-cx-kit]': kitAt(0)}], ['Le deuxième test ADN', {'[data-cx-kit]': kitAt(1)}]]};
+    const presets = () => { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v.map(([l, set]) => [i18n(l), set]); }); };
+    presets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', presets); // déjà chargé, ou à la fin du chargement de la page
     ext.diagramCartesComplexes = {core, KINDS: Object.keys(KINDS), ptsOf, exportAnim, animFrames, trainState, TRAIN};
 })();

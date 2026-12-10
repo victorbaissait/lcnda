@@ -506,8 +506,10 @@
         const done = it => { const n = norm(it, row.kind); if (n) pick(c, s, n); };
         const ev = new CustomEvent('picker-create', {bubbles: true, cancelable: true, detail: {kind: row.kind, text: row.text, field: c.opts.name, target: s.dataset.target, pick: done}});
         c.el.dispatchEvent(ev);
-        if (ev.defaultPrevented) { closeList(s); return; }
-        closeList(s);
+        // la ligne « ＋ Créer… » a servi : la liste est vidée (sinon elle restait là, cachée, prête à revenir à la flèche ↓ avec l'ancien nom)
+        const spent = () => { closeList(s); const l = s.querySelector('.pk-list'); if (l) l.innerHTML = ''; S(s).flat = []; };
+        if (ev.defaultPrevented) { spent(); return; }
+        spent();
         if (row.kind === 'place') {
             // lieu tapé à la main : il entre dans ta base tel quel (on pourra le compléter dans Lieux)
             post('picker_place_adopt', {name: row.text}).then(r => done({...(r.item || {}), id: Number(r.id), kind: 'place', group: 'base', title: r.item?.title || row.text})).catch(err => toast(err.message, 'error'));

@@ -10577,6 +10577,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'add_event_type' => add_event_type($pdo,$data),
             'add_event' => add_event($pdo,$data),
             'save_event' => save_event($pdo,$data),
+            'undo_auto_deceased' => undo_auto_deceased($pdo,$data), // ↶ Annuler « Décédée » mis tout seul (décès ajouté)
             // 👤 Personnes (lib/people_audit.php) : ⚡ saisie rapide d'une famille, 🧮 garder un fait (l'autre devient une version), 🕘 remettre un champ
             'quick_family' => (static function () use ($pdo,$data) { require_once __DIR__ . '/lib/people_audit.php'; return pa_quick_family($pdo,$data); })(),
             'quick_family_undo' => (static function () use ($pdo,$data) { require_once __DIR__ . '/lib/people_audit.php'; return pa_quick_family_undo($pdo,$data); })(),
@@ -13700,16 +13701,35 @@ function link_event_confidence_media(PDO $pdo,int $eventId,?int $mediaId): void
 function event_year_and_converted(string $date, string $converted, string $calendar): array
 {
     if ($calendar === 'republican' || preg_match('/\ban\s+[ivx\d]/iu', $date)) {
-        $iso = function_exists('qm_rep_text_iso') ? qm_rep_text_iso($date) : null;
+        $rep = event_republican_text($date);
+        $iso = function_exists('qm_rep_text_iso') ? qm_rep_text_iso($rep) : null;
         if ($iso) {
             [$y, $mo, $d] = array_map('intval', explode('-', $iso));
             if ($converted === '') $converted = 'Grégorien : ' . sprintf('%02d/%02d/%04d', $d, $mo, $y);
             return [$y, $converted];
         }
+        // « brumaire an III », « an II » : l'année grégorienne où tombe le gros de ce mois (ou de cette année), jamais « 3 » ni « 12 »
+        if (function_exists('qm_roman') && preg_match('/\ban\s+([ivx]+|\d{1,2})\b/', $rep, $m) && ($n = qm_roman($m[1]))) {
+            $mo = 0;
+            foreach (QM_REP_MONTHS as $i => $name) { if (preg_match('/\b' . $name . '\b/', $rep)) { $mo = $i; break; } }
+            if ($mo === 0 && preg_match('/\bcomplementaire|sans-?culottide/', $rep)) { $mo = 13; }
+            $mid = qm_rep_to_iso($n, $mo ?: 5, $mo === 13 ? 1 : 15);
+            if ($mid) return [(int) substr($mid, 0, 4), $converted];
+        }
     }
     $year = event_year_from_text($date);
     if ($year === null && $converted !== '') $year = event_year_from_text(preg_replace('/^[^:]*:\s*/u', '', $converted) ?? $converted);
     return [$year, $converted];
+}
+
+/** 🇫🇷 « 12 brum. an III », « 1er jour complémentaire de l'an II » → « 12 brumaire an iii », « 1 complementaire… » (minuscules sans accents, abréviations développées) */
+function event_republican_text(string $date): string
+{
+    $t = strtolower(str_replace(['’', '‘'], "'", ascii_fold($date)));
+    $abbr = ['vend' => 'vendemiaire', 'brum' => 'brumaire', 'frim' => 'frimaire', 'niv' => 'nivose', 'nivo' => 'nivose', 'pluv' => 'pluviose', 'vent' => 'ventose', 'germ' => 'germinal', 'flor' => 'floreal',
+        'prai' => 'prairial', 'prair' => 'prairial', 'mess' => 'messidor', 'ther' => 'thermidor', 'therm' => 'thermidor', 'fruc' => 'fructidor', 'fruct' => 'fructidor'];
+    $t = preg_replace_callback('/\b(vend|brum|frim|nivo?|pluv|vent|germ|flor|prair?|mess|therm?|fruct?)\.?(?=\s)/', static fn($m) => $abbr[$m[1]], $t) ?? $t;
+    return preg_replace('/\bjours?\s+complementaires?\b/', 'jour complementaire', $t) ?? $t;
 }
 
 function event_year_from_text(string $text): ?int
@@ -13764,7 +13784,37 @@ function add_event(PDO $pdo,array $data): array
     if(array_key_exists('research_note',$data))$pdo->prepare('UPDATE events SET research_note=? WHERE id=?')->execute([mb_substr(safe_text($data['research_note']),0,2000),$id]); // 📝 note de recherche du fait
     link_event_confidence_media($pdo,$id,$confidenceMediaId);
     log_change($pdo,'event',$id,'create',$scope==='family'?'Ajout d’un événement à la famille #'.$familyId:'Ajout d’un événement à la fiche #'.$personId);
-    return ['id'=>$id];
+    $statusAuto=event_auto_deceased($pdo,$id);
+    return ['id'=>$id]+($statusAuto?['status_auto'=>$statusAuto]:[]);
+}
+
+/**
+ * ⚰️ Un décès, une inhumation ou une crémation sur une fiche restée « À vérifier » (unknown) : elle passe « Décédée ».
+ * Jamais un statut choisi à la main (« Vivante », « Décédée ») ; jamais sans un vrai événement de décès sur la fiche.
+ * L'écran propose « ↶ Annuler » (undo_auto_deceased). Rend ce qui a changé, ou null.
+ */
+function event_auto_deceased(PDO $pdo,int $eventId): ?array
+{
+    $s=$pdo->prepare("SELECT e.person_id FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.id=? AND e.scope='person' AND e.person_id IS NOT NULL AND t.gedcom_tag IN ('DEAT','BURI','CREM')");
+    $s->execute([$eventId]);$pid=(int)$s->fetchColumn();
+    if(!$pid)return null;
+    $u=$pdo->prepare("UPDATE persons SET living_status='deceased',updated_at=CURRENT_TIMESTAMP WHERE id=? AND COALESCE(living_status,'unknown')='unknown'");
+    $u->execute([$pid]);
+    if(!$u->rowCount())return null;
+    log_change($pdo,'person',$pid,'update','Statut passé à « décédé » : un décès est renseigné');
+    return ['person_id'=>$pid,'from'=>'unknown','to'=>'deceased'];
+}
+
+/** ↶ Annuler le passage automatique à « Décédée » : la fiche revient à « À vérifier » (seulement si elle est encore « Décédée »). */
+function undo_auto_deceased(PDO $pdo,array $data): array
+{
+    $pid=safe_int($data['person_id']??0);
+    if(!$pid||!person_exists($pdo,$pid))throw new RuntimeException('Personne introuvable : la fiche a peut-être été supprimée.');
+    assert_person_unlocked($pdo,$pid);
+    $u=$pdo->prepare("UPDATE persons SET living_status='unknown',updated_at=CURRENT_TIMESTAMP WHERE id=? AND living_status='deceased'");
+    $u->execute([$pid]);
+    if($u->rowCount())log_change($pdo,'person',$pid,'update','Statut remis à « à vérifier »');
+    return ['person_id'=>$pid,'already'=>$u->rowCount()===0];
 }
 
 // Construit le JSON des champs spécifiques d'une œuvre (dimensions, technique, durée…) à partir
@@ -13835,6 +13885,8 @@ function save_event(PDO $pdo,array $data): array
     link_event_confidence_media($pdo,$id,$confidenceMediaId);
     $stmt->execute([$id]);$after=$stmt->fetch();
     log_change($pdo,'event',$id,'update','Modification de l’événement #'.$id,$before,$after);
+    // ⚰️ l'événement devient un décès (ou une inhumation) : la fiche « À vérifier » passe « Décédée » (pas à chaque enregistrement : un « ↶ Annuler » reste acquis)
+    if((int)$before['event_type_id']!==$typeId&&($statusAuto=event_auto_deceased($pdo,$id)))$after['status_auto']=$statusAuto;
     return $after;
 }
 

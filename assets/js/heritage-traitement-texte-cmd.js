@@ -542,7 +542,11 @@
                 ext.openDialog({eyebrow: end ? i18n('NOTE DE FIN') : i18n('NOTE DE BAS DE PAGE'), title: i18n('Note {n}', {n: String(s.textContent)}), submitLabel: i18n('Enregistrer'),
                     body: `<label class="field">${esc(i18n('Texte de la note'))}<textarea name="t" rows="4" spellcheck="true" lang="${esc(this.doc.lang)}">${esc(s.dataset.note || '')}</textarea></label><label class="checkbox-line"><input type="checkbox" name="end" ${end ? 'checked' : ''}> ${esc(i18n('Note de fin (à la fin du document)'))}</label>`,
                     onDelete: () => { s.remove(); this.commit(); this.layoutSoon(0); this.undoable(i18n('Note supprimée')); },
-                    onSubmit: form => { s.dataset.note = form.elements.t.value.trim().slice(0, 4000); s.dataset.kind = form.elements.end.checked ? 'end' : 'foot'; this.commit(); this.layoutSoon(0); }});
+                    onSubmit: form => { s.dataset.note = form.elements.t.value.trim().slice(0, 4000); s.dataset.kind = form.elements.end.checked ? 'end' : 'foot'; this.commit(); this.layoutSoon(0); },
+                    // la fenêtre fermée : le curseur juste après l'appel de note (sinon on continuait d'écrire hors du texte, et la note
+                    // restait choisie : le tableau ou l'image posés ensuite la remplaçaient)
+                    onOpen: d => d.addEventListener('close', () => setTimeout(() => { if (!s.isConnected) return; const r = document.createRange(); r.setStartAfter(s); r.collapse(true);
+                        this.lastRange = r; const b = s.closest('.wp-body'); b?.focus({preventScroll: true}); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }, 0))});
             },
             paraDialog() {
                 this.restoreSel(); const p = this.selBlocks()[0]; if (!p) return toast(i18n('Place le curseur dans un paragraphe.')); const cs = getComputedStyle(p), r1 = v => Math.round(v * 10) / 10;

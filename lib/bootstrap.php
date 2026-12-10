@@ -258,6 +258,22 @@ function cleanup_orphan_witnesses_once(PDO $pdo): void
     } catch (Throwable $_) { /* table absente ou base occupée : ce sera fait à la prochaine ouverture */ }
 }
 
+/**
+ * ⚰️ Une fois par base : les fiches restées « À vérifier » qui ont un décès, une inhumation ou une crémation passent « Décédées »
+ * (comme à l'import GEDCOM, lib/gedcom.php ; un statut choisi à la main n'est jamais touché). Ensuite, add_event / save_event
+ * s'en chargent (event_auto_deceased dans api.php). Pas de numéro de migration : sans risque à refaire.
+ */
+function living_status_from_death_ensure(PDO $pdo): void
+{
+    try {
+        $mark = 'living_status_from_death_events_1';
+        $s = $pdo->prepare('SELECT 1 FROM app_migrations WHERE name=?'); $s->execute([$mark]);
+        if ($s->fetchColumn()) { return; }
+        $pdo->exec("UPDATE persons SET living_status='deceased' WHERE COALESCE(living_status,'unknown')='unknown' AND id IN (SELECT e.person_id FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IS NOT NULL AND t.gedcom_tag IN ('DEAT','BURI','CREM'))");
+        $pdo->prepare('INSERT OR REPLACE INTO app_migrations(name) VALUES(?)')->execute([$mark]);
+    } catch (Throwable $_) { /* table absente ou base occupée : ce sera fait à la prochaine ouverture */ }
+}
+
 function db(): PDO
 {
     static $pdo = null;
@@ -302,6 +318,7 @@ function db(): PDO
     drop_unexpected_schema_objects($pdo);
     migrate_database($pdo, DB_PATH);
     cleanup_orphan_witnesses_once($pdo);
+    living_status_from_death_ensure($pdo);
     // Communes françaises (contours, voisinages, GeoNames) : chargées une fois si la base ne les a pas.
     ensure_reference_data($pdo, DB_PATH);
     return $pdo;

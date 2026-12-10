@@ -154,7 +154,8 @@
         // (la barre a déjà son « Cadre… » ; le mot seul : « 🖌 Dessiner cette carte » n'est pas un réglage des cadres — la Carte n'avait pas de ⋯)
         if ([...strip.querySelectorAll('button, a, summary, label')].some(b => isFrameWord(b.textContent || ''))) return;
         // une barre à la carte (app-barres.js : Graphiques, Carte…) : la ligne dans la barre ; elle va dans son ⋯ (data-ph-more), avec « ⚙ Réorganiser »
-        if (strip.hasAttribute('data-bar-key')) { strip.insertAdjacentHTML('beforeend', `<button type="button" class="button secondary" data-cadres-page="${esc(mark)}" data-ph-more title="${esc(T('Le trait, la couleur, les coins et l’ombre des cadres de cette page'))}">🖼 ${esc(T('Cadres de la page…'))}</button>`); window.LCNDA_UI?.bars?.tool?.(strip, strip.dataset.barKey); return; }
+        // (marquée data-cadres-tb comme le ⋯ à nous : l'entrée de la barre est la même, que la barre soit déjà « à la carte » ou pas encore)
+        if (strip.hasAttribute('data-bar-key')) { strip.insertAdjacentHTML('beforeend', `<button type="button" class="button secondary" data-cadres-page="${esc(mark)}" data-cadres-tb data-ph-more title="${esc(T('Le trait, la couleur, les coins et l’ombre des cadres de cette page'))}">🖼 ${esc(T('Cadres de la page…'))}</button>`); window.LCNDA_UI?.bars?.tool?.(strip, strip.dataset.barKey); return; }
         const d = document.createElement('details');
         d.className = 'ui-ph-more cadres-tb-more no-export'; d.setAttribute('data-cadres-tb', '');
         d.innerHTML = `<summary class="button secondary ui-ph-more-btn" title="${esc(T('Plus d’actions'))}" aria-label="${esc(T('Plus d’actions'))}">⋯</summary><div class="ui-ph-menu" role="menu">`

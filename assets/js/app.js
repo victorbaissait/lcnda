@@ -3036,15 +3036,84 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
 
     function relationYears(person){const birth=person.birth_year||'?';const death=person.death_year||(person.living_status==='living'?'…':'?');return `${birth} — ${death}`;}
 
-    function parsedGenealogyDate(text=''){const clean=String(text).trim().toLowerCase();let m=clean.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)return {exact:true,date:new Date(Date.UTC(+m[3],+m[2]-1,+m[1])),year:+m[3]};const months={janvier:0,février:1,fevrier:1,mars:2,avril:3,mai:4,juin:5,juillet:6,août:7,aout:7,septembre:8,octobre:9,novembre:10,décembre:11,decembre:11};m=clean.match(/^(\d{1,2})\s+([a-zéû]+)\s+(\d{4})$/);if(m&&months[m[2]]!==undefined)return {exact:true,date:new Date(Date.UTC(+m[3],months[m[2]],+m[1])),year:+m[3]};m=clean.match(/(1[0-9]{3}|20[0-9]{2})/);return m?{exact:false,year:+m[1]}:null;}
-    function eventAgeText(event,birthEvent){if(!birthEvent||event.id===birthEvent.id)return event.id===birthEvent?.id?'À la naissance':'';const birth=parsedGenealogyDate(birthEvent.date_text||birthEvent.year),target=parsedGenealogyDate(event.date_text||event.year);if(!birth||!target)return '';if(birth.exact&&target.exact&&target.date>=birth.date){let years=target.date.getUTCFullYear()-birth.date.getUTCFullYear(),months=target.date.getUTCMonth()-birth.date.getUTCMonth(),days=target.date.getUTCDate()-birth.date.getUTCDate();if(days<0){months--;days+=new Date(Date.UTC(target.date.getUTCFullYear(),target.date.getUTCMonth(),0)).getUTCDate();}if(months<0){years--;months+=12;}return i18n('{years} {months} et {days}',{years:plural(years,'an'),months:plural(months,'mois'),days:plural(days,'jour')});}const years=(target.year||0)-(birth.year||0);return years>=0?(years===1?i18n('Environ 1 an'):i18n('Environ {n} ans',{n:years})):'';}
+    // 📅 Une date de fiche telle qu'elle est tapée → un point grégorien pour le tri et les âges (le texte saisi reste affiché tel quel).
+    // Comprend : « 3 juillet 1832 », « 1er mars 1790 », « 03/07/1832 », « 3.7.1832 », « 1832-07-03 », « mai 1780 », « 05/1780 », « 1780 », « 3 JUL 1832 » ;
+    // « vers », « env. », « ca », « circa », « ~1780 », « 1780 ? », « avant / après » (la borne), « entre … et … », « de … à … » (le milieu),
+    // GEDCOM (ABT, EST, CAL, BEF, AFT, BET … AND …, FROM … TO …, @#DJULIAN@, @#DFRENCH R@, @#DHEBREW@) ; calendriers julien, républicain
+    // (« 12 brumaire an III », « 3 vend. an 8 », « an II »), hébreu, musulman… (calendar : celui choisi pour l'événement).
+    // Rend {exact, date, year} : exact seulement pour un jour sûr ; sinon l'âge se dit « environ ». null : texte illisible (rangé à la fin).
+    function parsedGenealogyDate(text='',calendar=''){
+        let clean=String(text??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
+        if(!clean||clean==='null'||clean==='undefined')return null;
+        let cal=String(calendar||'gregorian').toLowerCase();
+        const esc=clean.match(/@#d\s*([a-z ]+?)\s*@/);
+        if(esc)cal=/french/.test(esc[1])?'republican':/julian/.test(esc[1])?'julian':/hebrew/.test(esc[1])?'hebrew':/islamic|hijri/.test(esc[1])?'islamic':'gregorian';
+        clean=clean.replace(/@#d[^@]*@/g,' ').replace(/\b(julian|gregorian|french_r|hebrew)\b(?=\s+\S)/,m=>{cal=m==='french_r'?'republican':m==='julian'?'julian':m==='hebrew'?'hebrew':cal;return ' ';}).replace(/\s+/g,' ').trim();
+        const range=clean.match(/^(?:entre|bet\.?|between|de|du|depuis|from)\s+(.+?)\s+(?:et|and|a|au|to|jusqu'(?:a|au|en))\s+(.+)$/);
+        if(range){const a=genealogyDatePoint(range[1],cal),b=genealogyDatePoint(range[2],cal);if(a&&b){const date=new Date((a.date.getTime()+b.date.getTime())/2);return {exact:false,date,year:date.getUTCFullYear()};}const one=a||b;return one?{exact:false,date:one.date,year:one.date.getUTCFullYear()}:null;}
+        const p=genealogyDatePoint(clean,cal);
+        return p?{exact:p.exact,date:p.date,year:p.date.getUTCFullYear()}:null;
+    }
+    // un seul point (sans « entre ») : qualificatifs retirés, puis la date lue dans son calendrier et ramenée au grégorien
+    function genealogyDatePoint(text,cal){
+        let s=String(text||'').trim(),approx=/[?~]/.test(s);
+        s=s.replace(/[?~]/g,' ').replace(/\s+/g,' ').trim();
+        const qual=/^(?:le|vers|env\.?|environ|abt\.?|about|est\.?|estimee?|cal\.?|calc\.?|calculee?|circa|ca\.?|c\.|autour de|probablement|avant|av\.|bef\.?|before|apres|ap\.|aft\.?|after|depuis|from|to|jusqu'\s*(?:a|au|en)|int\.?)(?=[\s\d]|$)\s*/;
+        for(let i=0;i<3;i++){const m=s.match(qual);if(!m)break;if(m[0].trim()!=='le')approx=true;s=s.slice(m[0].length).trim();}
+        s=s.replace(/^\(|\)$/g,'').trim();
+        const make=(y,mo,d,c)=>{ // y/mo/d dans le calendrier c → Date grégorienne (début du mois ou de l'année si incomplet)
+            if(!Number.isFinite(y)||y<1)return null;
+            const full=mo>=1&&mo<=13&&d>=1&&d<=31;
+            if(c==='gregorian'||!c){if(mo>12)return null;return {date:new Date(Date.UTC(y,(mo||1)-1,full?d:1)),day:full};}
+            if(c==='julian'){if(mo>12)return null;const g=jdnToGregorian(julianToJdn(y,mo||1,full?d:1));return {date:new Date(Date.UTC(g.year,g.month-1,g.day)),day:full};}
+            if(c==='republican'){if(y>14||(mo&&mo>13)||(full&&(d>30||(mo===13&&d>(republicanLeap(y)?6:5)))))return null;const g=jdnToGregorian(republicanToJdn(y,mo||1,full?d:1));return {date:new Date(Date.UTC(g.year,g.month-1,g.day)),day:full};}
+            let jdn=null;try{jdn=jdnFromCalendarDate({year:y,month:mo||1,day:full?d:1},c);}catch(_){jdn=null;}
+            if(jdn){const g=jdnToGregorian(jdn);return {date:new Date(Date.UTC(g.year,g.month-1,g.day)),day:full};}
+            const gy=c==='hebrew'?y-3760:c==='islamic'?Math.round(y*0.970229+621.57):null; // à défaut : l'année seule, à peu près
+            return gy?{date:new Date(Date.UTC(gy,0,1)),day:false}:null;
+        };
+        const out=r=>r?{exact:r.day&&!approx,date:r.date}:null;
+        // républicain : « an … » (ou le calendrier choisi)
+        const an=s.match(/\ban\s+([ivx]+|\d{1,2})\b/);
+        if(an||cal==='republican'){
+            const full=parseRepublicanDateText(s);
+            if(full){const r=make(full.year,full.month,full.day,'republican');if(r)return out(r);}
+            if(an){const y=/^\d+$/.test(an[1])?Number(an[1]):romanToNumber(an[1]),mo=republicanMonthNumber(s);approx=true;const r=make(y,mo||5,mo?1:15,'republican');if(r)return out(r);} // « an II » : le milieu de l'année républicaine
+            if(cal==='republican'){const m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{1,2})$/);if(m)return out(make(+m[3],+m[2],+m[1],'republican'));}
+        }
+        if(cal==='hebrew'){const h=parseHebrewDateText(s);if(h)return out(make(h.year,h.month,h.day,'hebrew'));}
+        const months={janvier:1,janv:1,jan:1,fevrier:2,fevr:2,fev:2,feb:2,mars:3,mar:3,avril:4,avr:4,apr:4,mai:5,may:5,juin:6,jun:6,juillet:7,juil:7,jul:7,aout:8,aou:8,aug:8,septembre:9,sept:9,sep:9,octobre:10,oct:10,novembre:11,nov:11,decembre:12,dec:12,
+            january:1,february:2,march:3,april:4,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
+        let m=s.match(/(?<!\d)(\d{3,4})-(\d{1,2})-(\d{1,2})(?!\d)/);
+        if(m&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=31)return out(make(+m[1],+m[2],+m[3],cal));
+        m=s.match(/(?<!\d)(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{3,4})(?!\d)/);
+        if(m&&+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31)return out(make(+m[3],+m[2],+m[1],cal));
+        m=s.match(/(?<!\d)(\d{1,2})(?:er|e|eme)?\s+([a-z]+)\.?,?\s+(\d{3,4})(?!\d)/);
+        if(m&&months[m[2]]&&+m[1]>=1&&+m[1]<=31)return out(make(+m[3],months[m[2]],+m[1],cal));
+        m=s.match(/\b([a-z]+)\.?\s+(\d{3,4})(?!\d)/);
+        if(m&&months[m[1]]){approx=true;return out(make(+m[2],months[m[1]],0,cal));}
+        m=s.match(/(?<![\d\/.\-])(\d{1,2})[\/.\-](\d{3,4})(?!\d)/);
+        if(m&&+m[1]>=1&&+m[1]<=12){approx=true;return out(make(+m[2],+m[1],0,cal));}
+        m=s.match(/(?<![\d\/])(\d{3,4})(?![\d°])/);
+        if(m){approx=true;return out(make(+m[1],0,0,cal));}
+        return null;
+    }
+    /** La date d'un événement de fiche : son texte dans son calendrier, sinon l'équivalent grégorien enregistré, sinon l'année calculée par le serveur */
+    function eventGenealogyDate(event){
+        if(!event)return null;
+        const conv=String(event.date_converted||'').match(/^gr[ée]gorien\s*:\s*(.+)$/i);
+        return parsedGenealogyDate(event.date_text||'',event.date_calendar||'')||(conv?parsedGenealogyDate(conv[1]):null)||(event.year?parsedGenealogyDate(String(event.year)):null);
+    }
+    function eventAgeText(event,birthEvent){if(!birthEvent||event.id===birthEvent.id)return event.id===birthEvent?.id?'À la naissance':'';const birth=eventGenealogyDate(birthEvent),target=eventGenealogyDate(event);if(!birth||!target)return '';if(birth.exact&&target.exact&&target.date>=birth.date){let years=target.date.getUTCFullYear()-birth.date.getUTCFullYear(),months=target.date.getUTCMonth()-birth.date.getUTCMonth(),days=target.date.getUTCDate()-birth.date.getUTCDate();if(days<0){months--;days+=new Date(Date.UTC(target.date.getUTCFullYear(),target.date.getUTCMonth(),0)).getUTCDate();}if(months<0){years--;months+=12;}return i18n('{years} {months} et {days}',{years:plural(years,'an'),months:plural(months,'mois'),days:plural(days,'jour')});}const years=(target.year||0)-(birth.year||0);return years>=0?(years===1?i18n('Environ 1 an'):i18n('Environ {n} ans',{n:years})):'';}
     function eventConvertedDateHtml(event){
         const uncertain=Number(event?.date_uncertain)===1?'<small class="event-date-uncertain" title="Date incertaine (cochée dans « Modifier l’événement »)">? date incertaine</small>':'';
         return uncertain+eventCalendarEquivalentHtml(event);
     }
     function eventCalendarEquivalentHtml(event){
-        const source=event?.date_calendar||'gregorian';
+        let source=event?.date_calendar||'gregorian';
         const target=defaultCalendarSetting();
+        // une date républicaine tapée sans choisir le calendrier : son équivalent s'affiche à côté du texte saisi
+        if(source==='gregorian'&&/\ban\s+([ivx]+|\d{1,2})\b/i.test(String(event?.date_text||''))&&parseRepublicanDateText(event.date_text))source='republican';
         if(source===target)return '';
         // recalculée à l'affichage : le calendrier par défaut a pu changer depuis l'enregistrement
         const converted=automaticEquivalentFromDateText(event?.date_text||'',source,target)||(String(event?.date_converted||'').startsWith(calendarLabel(target)+' :')?event.date_converted:'');
@@ -3296,7 +3365,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
                 const renderCensusEvent=record=>`<div class="event-row event-row-census"><span class="event-icon" style="--event-color:${escapeHtml(censusFakeColor)}">📋</span><div class="event-date">${escapeHtml(record.date_text||(record.year?String(record.year):'Date inconnue'))}<small>${escapeHtml(eventAgeText({id:record.id,date_text:record.date_text,year:record.year},birthEvent))}</small></div><div class="event-content"><div class="item-title-row"><strong>Recensement ${escapeHtml(String(record.year||''))}</strong><span class="item-title-extra"><span class="census-event-badge">recensement</span>${editOnly(`<span class="inline-actions">${actionButton('edit','Modifier ce recensement',`data-edit-census="${record.id}"`)}</span>`)}</span></div>${record.place_name?`<p>${escapeHtml(placeDisplay(record))}</p>`:record.country?`<p>${escapeHtml(record.country)}</p>`:''}<p>${escapeHtml(censusStatusText(record.status))}${record.address?` — ${escapeHtml(record.address)}`:''}</p>${record.occupation||record.household_position?`<p>${[record.occupation,record.household_position].filter(Boolean).map(escapeHtml).join(' · ')}</p>`:''}</div></div>`;
                 let allMixed='',ownPart='',witnessPart='';
                 if(mode==='all_mixed'){
-                    const eventSortKey=e=>{const p=parsedGenealogyDate(e.date_text||e.year);if(p?.exact)return p.date.getTime();return((p?.year||9999)-1970)*365.25*86400000+(e.gedcom_tag==='BIRT'?0:1e9);};const censusItems=showCensusInEvents?censusRecords.filter(r=>r.status==='found').map(r=>({...r,_isCensus:true,date_text:r.date_text||(r.year?String(r.year):'')})):[];const combined=[...filteredEvents.map(e=>({...e,_isWitness:false,_isCensus:false})),...witnessEvs.map(e=>({...e,_isWitness:true,_isCensus:false})),...censusItems].sort((a,b)=>eventSortKey(a)-eventSortKey(b)||(Number(a.id)-Number(b.id)));
+                    const eventSortKey=e=>{const p=eventGenealogyDate(e);if(p?.exact)return p.date.getTime();if(p?.date)return p.date.getTime()+(e.gedcom_tag==='BIRT'?0:1e9);return(9999-1970)*365.25*86400000+(e.gedcom_tag==='BIRT'?0:1e9);};const censusItems=showCensusInEvents?censusRecords.filter(r=>r.status==='found').map(r=>({...r,_isCensus:true,date_text:r.date_text||(r.year?String(r.year):'')})):[];const combined=[...filteredEvents.map(e=>({...e,_isWitness:false,_isCensus:false})),...witnessEvs.map(e=>({...e,_isWitness:true,_isCensus:false})),...censusItems].sort((a,b)=>eventSortKey(a)-eventSortKey(b)||(Number(a.id)-Number(b.id)));
                     allMixed=combined.map(e=>e._isCensus?renderCensusEvent(e):e._isWitness?renderWitnessEvent(e):renderOwnEvent(e)).join('');
                 }else if(mode==='all_bottom'){
                     ownPart=filteredEvents.map(renderOwnEvent).join('');
@@ -6240,14 +6309,20 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         for(let i=clean.length-1;i>=0;i--){const n=map[clean[i]]||0;total+=n<prev?-n:n;prev=Math.max(prev,n);}
         return total||null;
     }
+    // les abréviations courantes des mois républicains (« brum. », « vend », « therm. »…) et « jour complémentaire »
+    function republicanExpandText(value){
+        const abbr={vend:'vendemiaire',brum:'brumaire',frim:'frimaire',niv:'nivose',nivo:'nivose',pluv:'pluviose',vent:'ventose',germ:'germinal',flor:'floreal',prai:'prairial',prair:'prairial',mess:'messidor',ther:'thermidor',therm:'thermidor',fruc:'fructidor',fruct:'fructidor'};
+        return value.replace(/\b(vend|brum|frim|nivo?|pluv|vent|germ|flor|prair?|mess|therm?|fruct?)\.?(?=\s)/g,(m,a)=>abbr[a]).replace(/\s+de\s+l['’]?\s*an\s+/,' an ').replace(/\bjours?\s+complementaires?\b/,'complementaire').replace(/\s+/g,' ').trim();
+    }
+    function republicanMonthNumber(text){const v=republicanExpandText(String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase());const i=['vendemiaire','brumaire','frimaire','nivose','pluviose','ventose','germinal','floreal','prairial','messidor','thermidor','fructidor','complementaire'].findIndex(m=>new RegExp('\\b'+m+'\\b').test(v));return i<0?0:i+1;}
     function parseRepublicanDateText(text){
-        const value=String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+        const value=republicanExpandText(String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim());
         const monthMap={
             vendemiaire:1,vendémiaire:1,brumaire:2,frimaire:3,nivose:4,nivôse:4,pluviose:5,pluviôse:5,ventose:6,ventôse:6,
             germinal:7,floreal:8,floréal:8,prairial:9,messidor:10,thermidor:11,fructidor:12,
             complementaire:13,complementaires:13,sansculottides:13,'sans-culottides':13
         };
-        const match=value.match(/^(\d{1,2})(?:er)?\s+([a-z-]+)\s+(?:an\s+)?([ivxlcdm]+|\d{1,2})$/i);
+        const match=value.match(/^(\d{1,2})(?:er|e|eme)?\s+([a-z-]+)\s+(?:an\s+)?([ivxlcdm]+|\d{1,2})$/i);
         if(!match)return null;
         const day=Number(match[1]),month=monthMap[match[2]],year=/^\d+$/.test(match[3])?Number(match[3]):romanToNumber(match[3]);
         return day&&month&&year?{day,month,year}:null;
@@ -7196,7 +7271,9 @@ ${backupSectionHtml()}
         });
         $('#grave-person-form').addEventListener('submit',async event=>{event.preventDefault();try{const form=event.currentTarget;const personId=form.elements.selected_person_id.value;if(!Number(personId))return window.LCNDA_UI.fail(form.elements.selected_person_id,'Choisis une personne.');await api('add_grave_person',{},{method:'POST',body:{grave_id:form.elements.grave_id.value,person_id:personId}});$('#grave-person-dialog').close();toast('Personne ajoutée à la sépulture.');await selectPerson(state.currentPersonId);}catch(error){toast(error.message,'error');}});
         pkBindQuickCreate($('#grave-person-dialog')); // la personne : menu de choix unique (champ selected_person_id)
-        $('#event-form').addEventListener('submit',async event=>{event.preventDefault();if(event.currentTarget.elements.work_fields)event.currentTarget.elements.work_fields.value=collectEventWorkFields();const values=formObject(event.currentTarget);if(event.currentTarget.elements.date_uncertain)values.date_uncertain=event.currentTarget.elements.date_uncertain.checked?'1':'0';if(event.currentTarget.elements.is_private)values.is_private=event.currentTarget.elements.is_private.checked?'1':'0';if(event.currentTarget.elements.research_note)values.research_note=event.currentTarget.elements.research_note.value;try{const result=await api(values.id?'save_event':'add_event',{}, {method:'POST',body:values});const savedId=Number(values.id||result?.result?.id||0);await applyLabelPickerAfterSave('#event-label-picker',savedId);if(savedId&&state.eventWitnesses!==undefined){try{const sponsors=isBaptismEventType(values.event_type_id)?(state.eventSponsors||[]):[];const linked=[...sponsors.map(s=>({person_id:s.person_id,note:sponsorNote(s)})),...state.eventWitnesses.map(w=>({person_id:w.person_id,note:w.note||'',signed:w.signed===''||w.signed==null?null:Number(w.signed)}))];await api('save_event_witnesses',{},{method:'POST',body:{event_id:savedId,witnesses:JSON.stringify(linked)}});}catch(_){}}$('#event-dialog').close();const dateCheck=values.date_text&&window.LCNDA_UI?.readDate?window.LCNDA_UI.readDate(values.date_text):null;const dateWarn=dateCheck&&!dateCheck.ok&&/impossible/.test(dateCheck.text||'')?` — ${i18n('⚠️ la date « {date} » est impossible, vérifie-la.',{date:String(values.date_text).trim()})}`:''; /* C4 : on n'empêche pas d'enregistrer, on prévient */toast(dateWarn?i18n(values.id?'Événement modifié':'Événement ajouté')+dateWarn:i18n(values.id?'Événement modifié.':'Événement ajouté.'));await selectPerson(state.currentPersonId);}catch(error){toast(error.message,'error');}});
+        $('#event-form').addEventListener('submit',async event=>{event.preventDefault();if(event.currentTarget.elements.work_fields)event.currentTarget.elements.work_fields.value=collectEventWorkFields();const values=formObject(event.currentTarget);if(event.currentTarget.elements.date_uncertain)values.date_uncertain=event.currentTarget.elements.date_uncertain.checked?'1':'0';if(event.currentTarget.elements.is_private)values.is_private=event.currentTarget.elements.is_private.checked?'1':'0';if(event.currentTarget.elements.research_note)values.research_note=event.currentTarget.elements.research_note.value;try{const result=await api(values.id?'save_event':'add_event',{}, {method:'POST',body:values});const savedId=Number(values.id||result?.result?.id||0);await applyLabelPickerAfterSave('#event-label-picker',savedId);if(savedId&&state.eventWitnesses!==undefined){try{const sponsors=isBaptismEventType(values.event_type_id)?(state.eventSponsors||[]):[];const linked=[...sponsors.map(s=>({person_id:s.person_id,note:sponsorNote(s)})),...state.eventWitnesses.map(w=>({person_id:w.person_id,note:w.note||'',signed:w.signed===''||w.signed==null?null:Number(w.signed)}))];await api('save_event_witnesses',{},{method:'POST',body:{event_id:savedId,witnesses:JSON.stringify(linked)}});}catch(_){}}$('#event-dialog').close();const dateCheck=values.date_text&&window.LCNDA_UI?.readDate?window.LCNDA_UI.readDate(values.date_text):null;const dateWarn=dateCheck&&!dateCheck.ok&&/impossible/.test(dateCheck.text||'')?` — ${i18n('⚠️ la date « {date} » est impossible, vérifie-la.',{date:String(values.date_text).trim()})}`:''; /* C4 : on n'empêche pas d'enregistrer, on prévient */toast(dateWarn?i18n(values.id?'Événement modifié':'Événement ajouté')+dateWarn:i18n(values.id?'Événement modifié.':'Événement ajouté.'));const statusAuto=result?.result?.status_auto;await selectPerson(state.currentPersonId);if(statusAuto?.person_id)deceasedStatusUndoToast(Number(statusAuto.person_id));}catch(error){toast(error.message,'error');}});
+        // ⚰️ un décès (ou une inhumation) a fait passer la fiche « À vérifier » à « Décédée » : on le dit, avec « ↶ Annuler »
+        function deceasedStatusUndoToast(personId){const cur=state.currentPerson?.person||null,p=cur&&Number(cur.id)===personId?cur:null;undoToast(i18n('Statut passé à « {status} » : un décès est renseigné.',{status:lifeText('deceased',p?.gender)}),{icon:'⚰️',undo:async()=>{const r=await api('undo_auto_deceased',{},{method:'POST',body:{person_id:personId}});if(Number(state.currentPersonId)===personId)await selectPerson(personId);return r?.result||r;}});}
         (()=>{const wrap=$('#event-form .date-text-wrap');if(!wrap)return;const textInput=wrap.querySelector('[name="date_text"]');const hiddenPicker=wrap.querySelector('.date-picker-hidden');const toggleBtn=wrap.querySelector('.date-picker-toggle');if(!textInput||!hiddenPicker||!toggleBtn)return;toggleBtn.addEventListener('click',()=>{hiddenPicker.valueAsDate=null;const iso=dateTextToIso(textInput.value);if(iso)hiddenPicker.value=iso;try{if(hiddenPicker.showPicker)hiddenPicker.showPicker();else hiddenPicker.click();}catch(_){hiddenPicker.click();}});hiddenPicker.addEventListener('change',()=>{if(hiddenPicker.value){textInput.value=isoToDateText(hiddenPicker.value);textInput.dispatchEvent(new Event('input'));}});bindEventDateAlternative();})();
         (()=>{const wrap=$('#media-form .date-text-wrap');if(!wrap)return;const textInput=wrap.querySelector('[name="date_text"]');const hiddenPicker=wrap.querySelector('.date-picker-hidden');const toggleBtn=wrap.querySelector('.date-picker-toggle');if(!textInput||!hiddenPicker||!toggleBtn)return;toggleBtn.addEventListener('click',()=>{hiddenPicker.valueAsDate=null;const iso=dateTextToIso(textInput.value);if(iso)hiddenPicker.value=iso;try{if(hiddenPicker.showPicker)hiddenPicker.showPicker();else hiddenPicker.click();}catch(_){hiddenPicker.click();}});hiddenPicker.addEventListener('change',()=>{if(hiddenPicker.value){textInput.value=isoToDateText(hiddenPicker.value);textInput.dispatchEvent(new Event('input'));}});})();
         (()=>{const textInput=$('#lightbox-date');const hiddenPicker=$('#lightbox-date-picker');const toggleBtn=$('#lightbox-date-toggle');if(!textInput||!hiddenPicker||!toggleBtn)return;toggleBtn.addEventListener('click',()=>{hiddenPicker.valueAsDate=null;const iso=dateTextToIso(textInput.value);if(iso)hiddenPicker.value=iso;try{if(hiddenPicker.showPicker)hiddenPicker.showPicker();else hiddenPicker.click();}catch(_){hiddenPicker.click();}});hiddenPicker.addEventListener('change',()=>{if(hiddenPicker.value){textInput.value=isoToDateText(hiddenPicker.value);textInput.dispatchEvent(new Event('input'));}});})();

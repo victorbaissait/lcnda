@@ -1,0 +1,3 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# ⚰️ Fiche « À vérifier » passée « Décédée » quand un décès ou une inhumation est ajouté (app.js, event-form ; ↶ Annuler : undo_auto_deceased)
+Statut passé à « {status} » : un décès est renseigné. ¦ Status changed to “{status}”: a death is recorded. ¦ Estado cambiado a «{status}»: hay una defunción registrada. ¦ Status auf „{status}“ geändert: ein Tod ist eingetragen. ¦ Stato cambiato in «{status}»: è registrato un decesso. ¦ Estado alterado para «{status}»: há um óbito registado. ¦ Status zmieniony na „{status}”: wpisano zgon. ¦ Status gewijzigd naar ‘{status}’: er is een overlijden ingevuld.

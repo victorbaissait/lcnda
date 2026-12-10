@@ -9420,7 +9420,7 @@
   :root .esp-card:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 }
 :root[data-lc-density] .esp-filters{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
-:root[data-lc-density] .esp-flt{gap:calc(2px * var(--lc-sp))}
+:root[data-lc-density] .esp-flt{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .esp-flt select{padding:calc(5px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .esp-meta{gap:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 /* lot8-soldats-noms.css */
