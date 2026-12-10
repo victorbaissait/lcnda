@@ -159,12 +159,12 @@ $id = (int) ($s['id'] ?? 0); save_topic_sheet($pdo, ['id' => $id, 'title' => 'Es
         /* ═════════ 2. Fiche : les blocs ═════════ */
         await t('Fiche : les 10 sortes sont proposées et s’ajoutent depuis la bibliothèque ; ↶ retire la dernière', async () => {
             await openAdd();
-            const all = await p.evaluate(() => [...document.querySelectorAll('dialog[open] input[name=kind]')].map(x => x.value));
+            const all = await p.evaluate(() => [...document.querySelectorAll('dialog[open] [data-fi-kind]')].map(x => x.dataset.fiKind));
             for (const k of ALL) assert.ok(all.includes('kit:' + k), `« ${k} » proposé dans une fiche`);
             await closeDialogs();
             for (const k of ALL) {
-                await openAdd(); await p.evaluate(x => { const i = document.querySelector(`dialog[open] input[name=kind][value="kit:${x}"]`); i.closest('details').open = true; i.checked = true; }, k);
-                await p.click('dialog[open] .modal-actions [type=submit]'); await p.waitForFunction(() => !document.querySelector('dialog[open] [data-blk-lib-q]'));
+                await openAdd(); await p.evaluate(x => { const i = document.querySelector(`dialog[open] [data-fi-kind="kit:${x}"]`); i.closest('details').open = true; i.click(); }, k);
+                await p.waitForFunction(() => !document.querySelector('dialog[open] [data-blk-lib-q]'));
                 await until(async () => (await kits(SID)).some(b => b.kit.kind === k), `« ${k} » ajouté`);
             }
             assert.deepStrictEqual((await kits(SID)).map(b => b.kit.kind).sort(), [...ALL].sort());

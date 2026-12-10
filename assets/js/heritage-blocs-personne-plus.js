@@ -315,11 +315,11 @@
         const p = detail?.person || {}, pid = Number(p.id) || 0;
         const blocks = arr(detail?.heritage?.custom_blocks), on = new Map(blocks.filter(b => b.builtin).map(b => [b.builtin, b]));
         const tile = c => { const b = on.get(c.key), here = b && (b.flagged || arr(b.entries).length || b.display === 'always');
-            return `<button type="button" class="bpp-tile${here ? ' is-on' : ''}" data-bpp-add="${esc(c.key)}" data-pid="${pid}" aria-pressed="${here ? 'true' : 'false'}" title="${esc(T(c.desc))}"><span aria-hidden="true">${esc(c.icon)}</span><b>${esc(T(c.name))}</b>${here ? `<small>✓ ${esc(T('sur la fiche'))}</small>` : c.privacy ? `<small>🔒 ${esc(T(c.privacy === 'living' ? 'pas pour les vivants' : 'décédés seulement'))}</small>` : ''}</button>`; };
-        const merged = c => `<button type="button" class="bpp-tile is-merged" data-bpp-goto="${esc(c.to)}" title="${esc(T('Déjà dans le bloc {b}', {b: c.toName}))}"><span aria-hidden="true">${esc(c.icon)}</span><b>${esc(T(c.name))}</b><small>→ ${esc(T(c.toName))}</small></button>`;
+            return `<button type="button" class="bpp-tile blk-pick-card${here ? ' is-on' : ''}" data-bpp-add="${esc(c.key)}" data-pid="${pid}" aria-pressed="${here ? 'true' : 'false'}" title="${esc(T(c.desc))}"><span class="blk-pick-ico" aria-hidden="true">${esc(c.icon)}</span><b>${esc(T(c.name))}</b>${here ? `<small>✓ ${esc(T('sur la fiche'))}</small>` : c.privacy ? `<small>🔒 ${esc(T(c.privacy === 'living' ? 'pas pour les vivants' : 'décédés seulement'))}</small>` : ''}</button>`; };
+        const merged = c => `<button type="button" class="bpp-tile blk-pick-card is-merged" data-bpp-goto="${esc(c.to)}" title="${esc(T('Déjà dans le bloc {b}', {b: c.toName}))}"><span class="blk-pick-ico" aria-hidden="true">${esc(c.icon)}</span><b>${esc(T(c.name))}</b><small>→ ${esc(T(c.toName))}</small></button>`;
         const list = CATALOGUE.filter(c => allowed(c, p));
         return `<details class="bpp-palette" data-bpp-palette="${pid}"><summary>${esc(T('Poser un bloc de plus sur cette fiche : adresses, loisirs, papiers, biens, justice, dates à retenir…'))}</summary>
-            <div class="bpp-tiles">${list.map(tile).join('')}${MERGED.map(merged).join('')}</div>
+            <div class="bpp-tiles blk-pick-grid">${list.map(tile).join('')}${MERGED.map(merged).join('')}</div>
             <p class="muted"><small>${esc(T('Chaque bloc posé se personnalise : ✎ Personnaliser → nom, icône, couleur, champs (Réglages → Éditeur de blocs).'))}</small></p></details>`;
     }
     ext.personBlocks.blocs_plus = (index, detail) => {

@@ -374,6 +374,23 @@ function topic_kits_fix(PDO $pdo, array $blocks): array
     foreach (array_keys($kits) as $n => $i) { $blocks[$i]['kit'] = $fixed[$n]; }
     return $blocks;
 }
+/** 👥 en mode consultation (kiosque, appareil invité du réseau local) : les blocs « Personnes » perdent les personnes vivantes et
+ *  les fiches confidentielles (onglets_hidden_people_sql) ; hors consultation, rien ne change. Essai : tests/test-blocs-fenetres.js */
+function topic_people_kiosk(PDO $pdo, array $blocks): array
+{
+    if (!function_exists('kiosk_state') || empty(kiosk_state()['on'])) { return $blocks; }
+    $ids = [];
+    foreach ($blocks as $b) { if (($b['type'] ?? '') === 'people' && is_array($b['ids'] ?? null)) { $ids = array_merge($ids, array_map('intval', $b['ids'])); } }
+    $ids = array_values(array_unique(array_filter($ids)));
+    if (!$ids) { return $blocks; }
+    if (!function_exists('onglets_hidden_people_sql')) { require_once __DIR__ . '/onglets.php'; }
+    $ok = array_map('intval', $pdo->query('SELECT p.id FROM persons p WHERE p.id IN (' . implode(',', $ids) . ')' . onglets_hidden_people_sql($pdo, 'p'))->fetchAll(PDO::FETCH_COLUMN));
+    foreach ($blocks as &$b) {
+        if (($b['type'] ?? '') === 'people' && is_array($b['ids'] ?? null)) { $b['ids'] = array_values(array_filter(array_map('intval', $b['ids']), static fn($i) => in_array($i, $ok, true))); }
+    }
+    unset($b);
+    return $blocks;
+}
 /** 🧱 en mode consultation (kiosque) : les blocs riches sans personne vivante ou confidentielle ni média privé (enqp_custom_kiosk) */
 function topic_kits_kiosk(PDO $pdo, array $blocks): array
 {
@@ -381,6 +398,7 @@ function topic_kits_kiosk(PDO $pdo, array $blocks): array
     if (!function_exists('enqp_custom_kiosk')) { require_once __DIR__ . '/enquetes_plus.php'; }
     // 🔐 un bloc privé n'est jamais montré en consultation : le bloc entier disparaît
     $blocks = array_values(array_filter($blocks, static fn($b) => !(($b['type'] ?? '') === 'kit' && (($b['kit']['kind'] ?? '') === 'priv'))));
+    $blocks = topic_people_kiosk($pdo, $blocks); // 👥 les blocs « Personnes » : ni vivant, ni fiche confidentielle (pas même leur numéro)
     $idx = []; foreach ($blocks as $i => $b) { if (($b['type'] ?? '') === 'kit') { $idx[] = $i; } }
     if (!$idx) { return $blocks; }
     $red = enqp_custom_kiosk($pdo, array_map(static fn($i) => $blocks[$i]['kit'], $idx));

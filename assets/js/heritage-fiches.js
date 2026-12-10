@@ -149,7 +149,7 @@
     async function loadList() { try { sheets = (await api('topic_sheets')).sheets || []; } catch (e) { toast(e.message, 'error'); sheets = []; } }
 
     /* ─── Colonne de gauche ─── */
-    ext.fiches = {};
+    ext.fiches = {KINDS}; // 📋 KINDS : « Les blocs habituels » (aussi « Nouveau bloc → À partir d’un bloc existant », heritage-more.js)
     ext.fiches.sidebar = (content, footer) => {
         // R2 : la barre commune (🔍 Chercher, Trier) ; la recherche lit aussi le contenu des fiches (textes, citations, dates, liens)
         content.innerHTML = `<div class="h-fi-side"><div data-fi-bar></div><div data-fi-rows></div></div>`;
@@ -1153,37 +1153,50 @@
 
     /* ─── Ajouter un bloc ─── */
     /** ＋ Ajouter un bloc : d'abord « Les blocs habituels » (les 14 de toujours, dans leur ordre), puis les blocs riches communs avec
-     * l'enquête rangés par rubrique (Organiser, Montrer, Sourcer, Débattre, Relier, Mise en page) ; une recherche en haut, des rubriques repliables */
+     * l'enquête rangés par rubrique (Organiser, Montrer, Sourcer, Débattre, Relier, Mise en page) ; une recherche en haut, des rubriques repliables.
+     * 🧩 La même fenêtre que « Nouveau bloc » et l'enquête (assets/css/blocs-fenetres.css) : un clic sur une carte (ou Entrée) ajoute le bloc. */
     async function addBlock() {
         const L = LIBK(), MB = ext.mesBlocs; // ⭐ « Mes blocs » (heritage-mes-blocs.js) : les définitions d'abord
         if (MB && !MB.loaded()) await MB.load().catch(() => {});
-        const card = (v, ic, l, h, first) => `<label class="h-fi-tpl" data-blk-lib-card data-fi-kind="${esc(v)}"><input type="radio" name="kind" value="${esc(v)}" ${first ? 'checked' : ''}><span>${ic}</span><strong>${esc(i18n(l))}</strong><small>${esc(i18n(h))}</small></label>`;
-        const grp = (key, name, cards) => `<details class="blk-lib-grp" data-blk-lib-grp="${esc(key)}" open><summary><h3>${esc(i18n(name))}</h3></summary><div class="h-fi-kinds">${cards}</div></details>`;
+        const card = (v, ic, l, h) => `<button type="button" class="h-fi-tpl blk-pick-card" data-blk-lib-card data-fi-kind="${esc(v)}"><span class="blk-pick-ico" aria-hidden="true">${ic}</span><strong>${esc(i18n(l))}</strong><small>${esc(i18n(h))}</small></button>`;
+        const grp = (key, name, cards) => `<details class="blk-lib-grp" data-blk-lib-grp="${esc(key)}" open><summary><h3>${esc(i18n(name))}</h3></summary><div class="h-fi-kinds blk-pick-grid">${cards}</div></details>`;
         const more = L?.groupsFor ? L.groupsFor('fiche').map(([g, n, list]) => grp(g, n, list.map(([k, h]) => { const kk = L.kindOf(k, 'fiche'); return card('kit:' + k, kk[0], kk[1], h); }).join(''))).join('') : '';
-        ext.openDialog({eyebrow: 'FICHE', title: '＋ Ajouter un bloc', wide: true, submitLabel: 'Ajouter',
-            body: `<div class="blk-lib h-fi-lib">${L?.libSearchHtml ? L.libSearchHtml() : ''}${grp('habituels', 'Les blocs habituels', KINDS.map(([k, ic, l, h], i) => card(k, ic, l, h, !i)).join(''))}${MB ? grp('mesblocs', `⭐ ${i18n('Mes blocs')}`, MB.cardsFor('fiche').map(d => card('mine:' + d.id, esc(d.icon), d.name, d.hint)).join('') + `<button type="button" class="h-fi-tpl h-fi-mbnew" data-blk-lib-card data-fi-mbnew><span>＋</span><strong>${esc(i18n('Créer mon bloc…'))}</strong><small>${esc(i18n('Un bloc à toi, fait de morceaux, pour tes fiches'))}</small></button>`) : ''}${more}</div>`,
-            onOpen: dlg => { L?.libSearch?.(dlg); dlg.querySelector('[data-fi-mbnew]')?.addEventListener('click', e => { e.preventDefault(); const d = e.target.closest('dialog'); if (d) { d.dataset.ownClose = '1'; delete d.dataset.dirty; d.close(); } MB?.openEditor({targets: ['fiche']}); }); setTimeout(() => { try { dlg.querySelector('[data-blk-lib-q]')?.focus({preventScroll: true}); } catch (_) {} }, 30); },
-            onSubmit: async form => {
-                const k = String(new FormData(form).get('kind') || 'text');
-                if (k.startsWith('mine:')) { // ⭐ un bloc de « Mes blocs » : il renvoie à sa définition ; « ↶ Annuler » le retire
-                    const def = MB?.byId(k.slice(5)); if (!def || !L?.KINDS?.mine) return false;
-                    const c = cur, b = {id: uid(), type: 'kit', title: '', width: '12', kit: MB.instance(def)};
-                    const before = JSON.parse(JSON.stringify(c.blocks)); c.blocks.push(b); await save(); const after = JSON.parse(JSON.stringify(c.blocks));
-                    A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: def.name}), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
-                    setTimeout(() => { refresh(); setTimeout(() => A().$(`#workspace [data-enq-cbody="${b.kit.id}"]`)?.scrollIntoView?.({block: 'center'}), 80); }, 30);
-                    return;
-                }
-                if (k.startsWith('kit:')) { // 🧱 un bloc riche : posé tout de suite en bas de la fiche, prêt à remplir ; « ↶ Annuler » le retire
-                    const kind = k.slice(4); if (!L?.KINDS?.[kind]) return false;
-                    const c = cur, b = {id: uid(), type: 'kit', title: '', width: ['table', 'compose', 'grid', 'htree', 'map', 'excerpt', 'ptree', 'sketch', 'route', 'cadas', 'mind', 'datecalc', 'photod', 'oral', 'share', ...(L.WIDE || [])].includes(kind) ? '12' : '6', kit: {id: kitUid(), kind, title: '', icon: '', ...L.fresh(kind)}};
-                    const before = JSON.parse(JSON.stringify(c.blocks)); if ((L.TOP || []).includes(kind)) c.blocks.unshift(b); else c.blocks.push(b); await save(); // 📌 « À retenir » : posé en haut
-                    const after = JSON.parse(JSON.stringify(c.blocks));
-                    A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: titleOf(b)}), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
-                    setTimeout(() => { refresh(); setTimeout(() => A().$(`#workspace [data-enq-cbody="${b.kit.id}"]`)?.scrollIntoView?.({block: 'center'}), 80); }, 30);
-                    return;
-                }
-                const b = {id: uid(), type: k, title: '', width: k === 'divider' || k === 'screen' || k === 'data' ? '12' : '6', text: '', rows: [], ids: [], layout: 'grid', target: 'module:carte', height: 560};
-                setTimeout(() => editBlock(-1, b), 50);
+        /** le bloc choisi : posé tout de suite (un bloc riche, ⭐ un de mes blocs ; « ↶ Annuler » le retire) ou ouvert pour être réglé */
+        const pick = async k => {
+            if (k.startsWith('mine:')) { // ⭐ un bloc de « Mes blocs » : il renvoie à sa définition ; « ↶ Annuler » le retire
+                const def = MB?.byId(k.slice(5)); if (!def || !L?.KINDS?.mine) return;
+                const c = cur, b = {id: uid(), type: 'kit', title: '', width: '12', kit: MB.instance(def)};
+                const before = JSON.parse(JSON.stringify(c.blocks)); c.blocks.push(b); await save(); const after = JSON.parse(JSON.stringify(c.blocks));
+                A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: def.name}), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
+                setTimeout(() => { refresh(); setTimeout(() => A().$(`#workspace [data-enq-cbody="${b.kit.id}"]`)?.scrollIntoView?.({block: 'center'}), 80); }, 30);
+                return;
+            }
+            if (k.startsWith('kit:')) { // 🧱 un bloc riche : posé tout de suite en bas de la fiche, prêt à remplir ; « ↶ Annuler » le retire
+                const kind = k.slice(4); if (!L?.KINDS?.[kind]) return;
+                const c = cur, b = {id: uid(), type: 'kit', title: '', width: ['table', 'compose', 'grid', 'htree', 'map', 'excerpt', 'ptree', 'sketch', 'route', 'cadas', 'mind', 'datecalc', 'photod', 'oral', 'share', ...(L.WIDE || [])].includes(kind) ? '12' : '6', kit: {id: kitUid(), kind, title: '', icon: '', ...L.fresh(kind)}};
+                const before = JSON.parse(JSON.stringify(c.blocks)); if ((L.TOP || []).includes(kind)) c.blocks.unshift(b); else c.blocks.push(b); await save(); // 📌 « À retenir » : posé en haut
+                const after = JSON.parse(JSON.stringify(c.blocks));
+                A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: titleOf(b)}), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
+                setTimeout(() => { refresh(); setTimeout(() => A().$(`#workspace [data-enq-cbody="${b.kit.id}"]`)?.scrollIntoView?.({block: 'center'}), 80); }, 30);
+                return;
+            }
+            if (!KINDS.some(x => x[0] === k)) return;
+            const b = {id: uid(), type: k, title: '', width: k === 'divider' || k === 'screen' || k === 'data' ? '12' : '6', text: '', rows: [], ids: [], layout: 'grid', target: 'module:carte', height: 560};
+            setTimeout(() => editBlock(-1, b), 50);
+        };
+        ext.openDialog({eyebrow: 'FICHE', title: '＋ Ajouter un bloc', wide: true,
+            body: `<div class="blk-lib h-fi-lib">${L?.libSearchHtml ? L.libSearchHtml() : ''}${grp('habituels', 'Les blocs habituels', KINDS.map(([k, ic, l, h]) => card(k, ic, l, h)).join(''))}${MB ? grp('mesblocs', `⭐ ${i18n('Mes blocs')}`, MB.cardsFor('fiche').map(d => card('mine:' + d.id, esc(d.icon), d.name, d.hint)).join('') + `<button type="button" class="h-fi-tpl h-fi-mbnew blk-pick-card" data-blk-lib-card data-fi-mbnew><span class="blk-pick-ico" aria-hidden="true">＋</span><strong>${esc(i18n('Créer mon bloc…'))}</strong><small>${esc(i18n('Un bloc à toi, fait de morceaux, pour tes fiches'))}</small></button>`) : ''}${more}</div>`,
+            onOpen: dlg => {
+                dlg.classList.add('blk-pick');
+                L?.libSearch?.(dlg);
+                const shut = () => { dlg.dataset.ownClose = '1'; delete dlg.dataset.dirty; dlg.close(); };
+                dlg.addEventListener('click', e => {
+                    if (e.target.closest('[data-fi-mbnew]')) { e.preventDefault(); shut(); MB?.openEditor({targets: ['fiche']}); return; }
+                    const c = e.target.closest('[data-fi-kind]'); if (!c) return;
+                    e.preventDefault(); shut();
+                    pick(c.dataset.fiKind).catch(err => toast(err.message, 'error'));
+                });
+                setTimeout(() => { try { dlg.querySelector('[data-blk-lib-q]')?.focus({preventScroll: true}); } catch (_) {} }, 30);
             }});
     }
 

@@ -252,10 +252,11 @@ echo json_encode(['k' => enqp_custom_kiosk($pdo, $list), 'f' => $f], JSON_UNESCA
             assert.deepStrictEqual(await shown(), ['p1']);
             await p.click(inBlk('c_tabs', '[data-enq-k6-tab="p2"]')); assert.deepStrictEqual(await shown(), ['p2']);
             await p.focus(inBlk('c_tabs', '[data-enq-k6-tab="p2"]')); await p.keyboard.press('ArrowRight'); assert.deepStrictEqual(await shown(), ['p1'], 'au clavier');
-            await p.click(inBlk('c_tabs', '[data-enq-k-part-add]')); await p.waitForSelector('.ui-actmenu [role=menuitem]', {timeout: 5000});
-            const items = await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu [role=menuitem]')].map(x => x.textContent.trim()));
+            // « ＋ Un onglet… » : la même fenêtre que « ＋ Ajouter un bloc » (cartes, 🔍), plus un petit menu
+            await p.click(inBlk('c_tabs', '[data-enq-k-part-add]')); await p.waitForSelector('dialog.enq-k-part-dlg.blk-pick[open] [data-enq-k-part-kind]', {timeout: 5000});
+            const items = await p.evaluate(() => [...document.querySelectorAll('dialog.enq-k-part-dlg[open] [data-enq-k-part-kind]')].map(x => x.textContent.trim()));
             assert.ok(!items.some(x => /Onglets|Bandeau|Saut de page/.test(x)), 'ni onglets, ni bandeau, ni saut de page dans des onglets : ' + items.join(' | '));
-            await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu [role=menuitem]')].find(x => /Glossaire/.test(x.textContent)).click());
+            await p.evaluate(() => [...document.querySelectorAll('dialog.enq-k-part-dlg[open] [data-enq-k-part-kind]')].find(x => /Glossaire/.test(x.textContent)).click());
             await until(async () => (await cust(ID.inv, 'c_tabs')).parts.length === 3, 'un onglet de plus');
             await toastUndo('ajoutée'); await until(async () => (await cust(ID.inv, 'c_tabs')).parts.length === 2, '↶ onglet');
         });
@@ -323,7 +324,7 @@ echo json_encode(['k' => enqp_custom_kiosk($pdo, $list), 'f' => $f], JSON_UNESCA
         const openAdd = async () => { await openSheet(SID, true); await p.click('[data-fi-add]'); await p.waitForSelector('dialog[open] [data-blk-lib-q]'); };
         await t('Fiche : « Les blocs habituels » d’abord, puis les rubriques claires (dont Le lieu et l’époque, La famille, Raconter et partager) ; 🗳 absent ; recherche', async () => {
             assert.ok(SID, 'Fiche créée'); await openAdd();
-            const r = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); return {grps: [...d.querySelectorAll('[data-blk-lib-grp]')].map(x => x.dataset.blkLibGrp), all: [...d.querySelectorAll('input[name=kind]')].map(x => [x.value, x.closest('[data-blk-lib-grp]').dataset.blkLibGrp])}; });
+            const r = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); return {grps: [...d.querySelectorAll('[data-blk-lib-grp]')].map(x => x.dataset.blkLibGrp), all: [...d.querySelectorAll('[data-fi-kind]')].map(x => [x.dataset.fiKind, x.closest('[data-blk-lib-grp]').dataset.blkLibGrp])}; });
             assert.strictEqual(r.grps[0], 'habituels', 'les blocs habituels en premier');
             for (const g of ['epoque', 'famille', 'raconter']) assert.ok(r.grps.includes(g), `rubrique « ${g} »`);
             assert.ok(r.grps.indexOf('epoque') < r.grps.indexOf('mise') && r.grps.indexOf('relier') < r.grps.indexOf('epoque'), 'les nouvelles rubriques avant « Mise en page » : ' + r.grps);
@@ -351,8 +352,8 @@ echo json_encode(['k' => enqp_custom_kiosk($pdo, $list), 'f' => $f], JSON_UNESCA
         });
         await t('Fiche : chaque sorte s’ajoute depuis « Ajouter un bloc » et s’enregistre ; 📌 se pose en haut ; ↶ Annuler retire le dernier', async () => {
             for (const k of F) {
-                await openAdd(); await p.evaluate(x => { const i = document.querySelector(`dialog[open] input[name=kind][value="kit:${x}"]`); i.closest('details').open = true; i.checked = true; }, k);
-                await p.click('dialog[open] .modal-actions [type=submit]'); await p.waitForFunction(() => !document.querySelector('dialog[open] [data-blk-lib-q]'));
+                await openAdd(); await p.evaluate(x => { const i = document.querySelector(`dialog[open] [data-fi-kind="kit:${x}"]`); i.closest('details').open = true; i.click(); }, k);
+                await p.waitForFunction(() => !document.querySelector('dialog[open] [data-blk-lib-q]'));
                 await until(async () => (await kits(SID)).some(b => b.kit.kind === k), `« ${k} » ajouté`);
             }
             const ks = await kits(SID); assert.deepStrictEqual(ks.map(b => b.kit.kind).sort(), [...F].sort(), 'les 30 sortes enregistrées');

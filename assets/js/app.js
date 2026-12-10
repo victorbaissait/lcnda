@@ -1717,7 +1717,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         let text=String(message??'');
         const startsWithIcon=/^\s*[^\p{L}\p{N}\s«"'(]/u.test(text);
         const ico=kind==='error'&&!startsWithIcon?'⛔':kind==='success'&&!startsWithIcon?'✓':'';
-        item.innerHTML=`${ico?`<span class="ui-toast-ico" aria-hidden="true">${ico}</span>`:''}<span class="ui-toast-text"></span><span class="ui-toast-acts"></span><span class="ui-toast-bar" aria-hidden="true"></span>`;
+        item.innerHTML=`${ico?`<span class="ui-toast-ico" aria-hidden="true">${ico}</span>`:''}<span class="ui-toast-text"></span><span class="ui-toast-acts"></span><button type="button" class="ui-toast-x" data-toast-x aria-label="${escapeHtml(i18n('Fermer ce message'))}" title="${escapeHtml(i18n('Fermer ce message'))}">✕</button><span class="ui-toast-bar" aria-hidden="true"></span>`;
         item.querySelector('.ui-toast-text').textContent=text;
         const acts=item.querySelector('.ui-toast-acts');
         const buttons=[];
@@ -1728,6 +1728,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         (opts.actions||[]).forEach(a=>a&&a.label&&buttons.push(a));
         buttons.forEach(a=>{const b=document.createElement('button');b.type='button';b.className='ui-toast-btn';b.textContent=a.label;if(a.title)b.title=a.title;b.addEventListener('click',async e=>{e.stopPropagation();if(b.disabled)return;b.disabled=true;if(a.close!==false)close();try{await a.run?.(e);}catch(error){console.error(error);}});acts.appendChild(b);});
         if(!buttons.length)acts.remove();
+        item.querySelector('[data-toast-x]').addEventListener('click',e=>{e.stopPropagation();close();});
         const x=Number(document.documentElement.dataset.a11yToast)||1;
         const total=Math.max(1500,(Number(opts.duration)||toastPrefs().ms)*(x>1?x:1));
         item.dataset.lcTotal=String(total); // 🎨 Designs au choix → A8 : le temps qui reste, écrit en secondes (app-designs.js)

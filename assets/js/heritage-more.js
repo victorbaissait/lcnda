@@ -664,7 +664,7 @@
     /** les tuiles des sortes, rangées par famille (mêmes familles que « ＋ Ajouter un bloc »), repliables, avec 🔍 */
     function partKindsHtml(tg, attr, search = true) {
         const L = LIBK(), list = partKinds(tg); if (!L || !list.length) return '';
-        const grp = ([g, n]) => { const cards = list.filter(x => x[4] === g); return cards.length ? `<details class="blk-lib-grp" data-blk-lib-grp="${esc(g)}" open><summary><h3>${esc(i18n(n))}</h3></summary><div class="h-templates">${cards.map(([k, ic, n2, h]) => `<button type="button" class="h-template" data-blk-lib-card ${attr}="${esc(k)}"><span>${esc(ic)}</span><strong>${esc(i18n(n2))}</strong><small>${esc(i18n(h))}</small></button>`).join('')}</div></details>` : ''; };
+        const grp = ([g, n]) => { const cards = list.filter(x => x[4] === g); return cards.length ? `<details class="blk-lib-grp" data-blk-lib-grp="${esc(g)}" open><summary><h3>${esc(i18n(n))}</h3></summary><div class="h-templates blk-pick-grid">${cards.map(([k, ic, n2, h]) => `<button type="button" class="h-template blk-pick-card" data-blk-lib-card ${attr}="${esc(k)}"><span class="blk-pick-ico" aria-hidden="true">${esc(ic)}</span><strong>${esc(i18n(n2))}</strong><small>${esc(i18n(h))}</small></button>`).join('')}</div></details>` : ''; };
         return `<div class="blk-lib h-be-lib">${search && L.libSearchHtml ? L.libSearchHtml() : ''}${(L.GROUPS || [['mise', 'Mise en page']]).map(grp).join('')}</div>`;
     }
     const tgBadges = d => beTargets(d).map(t => { const x = BE_TARGETS.find(y => y[0] === t); return `<span class="h-be-tg" data-be-tg="${t}" title="${esc(i18n(x[2]))}" aria-label="${esc(i18n(x[2]))}">${x[1]}</span>`; }).join('');
@@ -720,8 +720,8 @@
     function chooseTemplate(token, mine = [], targets = ['person'], from = null) {
         let tg = targets.slice();
         const MD = () => ext.blocModels, BP = () => ext.bpp;
-        const btn = (t, attr, sub) => `<button type="button" class="h-template" data-blk-lib-card ${attr}><span>${esc(t.icon || '🧩')}</span><strong>${esc(i18n(t.name))}</strong><small>${esc(sub)}</small></button>`;
-        const grp = (key, title, cards, open = true) => cards ? `<details class="blk-lib-grp h-be-grp" data-blk-lib-grp="${esc(key)}"${open ? ' open' : ''}><summary><h3>${esc(title)}</h3></summary><div class="h-templates">${cards}</div></details>` : '';
+        const btn = (t, attr, sub) => `<button type="button" class="h-template blk-pick-card" data-blk-lib-card ${attr}><span class="blk-pick-ico" aria-hidden="true">${esc(t.icon || '🧩')}</span><strong>${esc(i18n(t.name))}</strong><small>${esc(sub)}</small></button>`;
+        const grp = (key, title, cards, open = true) => cards ? `<details class="blk-lib-grp h-be-grp" data-blk-lib-grp="${esc(key)}"${open ? ' open' : ''}><summary><h3>${esc(title)}</h3></summary><div class="h-templates blk-pick-grid">${cards}</div></details>` : '';
         const appTpl = name => APP_BLOCK_TEMPLATES.find(t => t.name === name) || null;
         const flds = l => (l || []).map(f => f[1]).join(', ');
         const bppList = () => [...(BP()?.CATALOGUE || []), ...(BP()?.MERGED || [])];
@@ -735,7 +735,8 @@
             const vide = models.find(m => m.family === 'start');
             const fams = (MD()?.FAMILIES || [['p_vie', '👪', 'Modèles']]).filter(f => f[0] !== 'start').map(([k, ic, n]) => grp('m_' + k, `${ic} ${i18n(n)}`, models.filter(m => m.family === k).map(m => startBtn(m, modelAttr(m))).join(''))).join('');
             const merged = (MD()?.MERGED_MODELS || []).filter(x => person || x.where === 'model');
-            return `${vide ? `<div class="h-templates h-be-first" data-be-first>${startBtn(vide, modelAttr(vide))}</div>` : ''}
+            const copyCard = btn({icon: '📋', name: 'À partir d’un bloc existant'}, 'data-be-copy', i18n('Une copie d’un bloc de l’app (Personnes, Enquêtes, Fiches) ou d’un de tes blocs, que tu changes comme tu veux : l’original ne change pas.'));
+            return `${vide ? `<div class="h-templates h-be-first blk-pick-grid" data-be-first>${startBtn(vide, modelAttr(vide))}${copyCard}</div>` : ''}
                 ${mineOk.length ? grp('mine', `⭐ ${i18n('Mes blocs')}`, mineOk.map(b => btn(b, `data-h-tpl-mine="${b.id}"`, beTargets(b).includes('person') ? b.fields.map(f => fieldLabel(f, b.fields)).join(', ') : (b.parts || []).map(p => p.title).join(', '))).join('')) : ''}
                 <h4>${esc(i18n('Modèles'))}</h4>${fams || `<p class="muted">${esc(i18n('Aucun modèle ne va partout à la fois.'))}</p>`}
                 ${merged.length ? `<p class="muted h-be-merged"><small>ℹ️ ${esc(i18n('Pas de doublon : {list}.', {list: merged.map(x => i18n('« {a} » est dans « {b} »', {a: i18n(x.name), b: i18n(x.into)})).join(' ; ')}))}</small></p>` : ''}
@@ -764,6 +765,7 @@
             eyebrow: 'NOUVEAU BLOC', title: 'Par quoi commencer ?', wide: true,
             body: `${tgChecks(tg, 'be-target')}${LIBK()?.libSearchHtml ? LIBK().libSearchHtml() : ''}<div data-be-starts>${starts()}</div>`,
             onOpen: d => {
+                d.classList.add('blk-pick'); // 🧩 la même fenêtre que « ＋ Ajouter un bloc » des fiches et des enquêtes (assets/css/blocs-fenetres.css)
                 const box = d.querySelector('[data-be-starts]');
                 const refilter = () => d.querySelector('[data-blk-lib-q]')?.dispatchEvent(new Event('input'));
                 const paint = () => { box.innerHTML = starts(); refilter(); };
@@ -774,23 +776,70 @@
                     if (!tg.length) return;
                     const hosts = beHosts(tg);
                     editorDef = {id: 0, name, icon: t.icon, description: i18n(t.description || t.desc || ''), repeatable: t.repeatable ?? 1, display: 'flag', labels: 1, author: ls('lcnda-act-requester'), color: '', privacy: t.privacy || '',
-                        fields: tg.includes('person') ? (fields.length ? fields : [newField('text', 'Titre')]) : fields, targets: tg.slice(), parts: hosts.length ? parts : [], _from: from};
+                        fields: tg.includes('person') ? (fields.length ? fields : [newField('text', 'Titre')]) : fields, targets: tg.slice(), parts: hosts.length ? parts : [], _from: from, ...(t.photo ? {_photo: 1} : {})};
                     d.close(); renderBlockEditor(++S().workspaceToken);
+                };
+                /** ⭐ un de mes blocs, copié : nouvelles clés pour les champs, mais les « infos tirées d'une fiche » gardent leur lien vers le bon champ personne */
+                const mineCopy = t => {
+                    const keys = {}; const fields = JSON.parse(JSON.stringify(t.fields || [])).map(f => { const k = 'f' + Math.random().toString(36).slice(2, 8); keys[f.key] = k; return {...f, key: k}; });
+                    fields.forEach(f => { if (f.from && f.from !== 'self') f.from = keys[f.from] || 'self'; });
+                    return {fields, parts: (t.parts || []).map(p => ({...JSON.parse(JSON.stringify(p)), id: 'p' + Math.random().toString(36).slice(2, 10)}))};
+                };
+                const bppFields = c => c.fields.map(([type, label, o]) => ({...newField(type, label, Array.isArray(o) ? o : undefined), ...(type === 'auto' ? {calc: o?.calc || 'figures'} : {})}));
+                /** 📋 la copie part dans l'éditeur (pour les cibles du bloc copié) ; « ↶ Annuler » revient à « Par quoi commencer ? » sans rien garder */
+                const copyOf = (targets, t, name, fields, parts) => {
+                    const before = tg.slice(); tg = targets.slice();
+                    start(t, i18n('Copie de « {name} »', {name}), fields, parts);
+                    const def = editorDef; if (!def) { tg = before; return; }
+                    (A().undoToast || (m => toast(m)))(i18n('Copie de « {name} » prête : l’original ne change pas', {name}), {
+                        undo: () => { if (editorDef !== def) return; editorDef = null; ext.maintenance.block_editor(++S().workspaceToken); chooseTemplate(S().workspaceToken, mine, before.length ? before : targets, from); },
+                        redo: () => { document.querySelectorAll('dialog[open]').forEach(x => { if (x.querySelector('[data-be-starts]')) x.close(); }); editorDef = def; renderBlockEditor(++S().workspaceToken); }});
+                };
+                /** 📋 « À partir d'un bloc existant » : tous les blocs (Personnes, Enquêtes, Fiches, ⭐ Mes blocs), la même fenêtre, la même 🔍 */
+                const existing = () => {
+                    const EP = ext.enqPerso || {}, FK = ext.fiches?.KINDS || [], ENQ = EP.BUILTIN || [];
+                    const card = (src, icon, name, sub) => `<button type="button" class="h-template blk-pick-card" data-blk-lib-card data-be-copy-src="${esc(src)}"><span class="blk-pick-ico" aria-hidden="true">${esc(icon || '🧩')}</span><strong>${esc(name)}</strong><small>${esc(sub)}</small></button>`;
+                    const mineSub = b => [...(b.fields || []).map(f => f.label), ...(b.parts || []).map(p => p.title)].filter(Boolean).join(', ');
+                    const body = `${LIBK()?.libSearchHtml ? LIBK().libSearchHtml() : ''}<p class="muted">${esc(i18n('Choisis le bloc à copier : ses champs et ses morceaux sont repris dans un nouveau bloc à toi, que tu changes ensuite. L’original ne change pas.'))}</p><div data-be-copy-list>
+                        ${grp('cp_person', `👤 ${i18n('Blocs des personnes')}`, [...APP_BLOCK_TEMPLATES.map((t, i) => card('app:' + i, t.icon, i18n(t.name), flds(t.fields))), ...bppList().map(c => card('bpp:' + c.key, c.icon, i18n(c.name), flds(c.fields)))].join(''))}
+                        ${grp('cp_enquete', `🔍 ${i18n('Blocs des enquêtes')}`, ENQ.map(x => card('enq:' + x[0], x[1], i18n(x[2]), i18n(x[3]))).join(''))}
+                        ${grp('cp_fiche', `🗂 ${i18n('Blocs des fiches')}`, FK.map(x => card('fiche:' + x[0], x[1], i18n(x[2]), i18n(x[3]))).join(''))}
+                        ${grp('cp_mine', `⭐ ${i18n('Mes blocs')}`, mine.map(x => card('mine:' + x.id, x.icon || '⭐', x.name, mineSub(x))).join(''))}</div>`;
+                    dialog({eyebrow: 'NOUVEAU BLOC', title: `📋 ${i18n('À partir d’un bloc existant')}`, wide: true, body, onOpen: d2 => {
+                        d2.classList.add('blk-pick'); d2.dataset.beCopyDlg = '1';
+                        LIBK()?.libSearch?.(d2);
+                        setTimeout(() => { try { d2.querySelector('[data-blk-lib-q]')?.focus({preventScroll: true}); } catch (_) {} }, 30);
+                        d2.addEventListener('click', ev => {
+                            const c = ev.target.closest('[data-be-copy-src]'); if (!c) return;
+                            ev.preventDefault();
+                            const src = c.dataset.beCopySrc, kind = src.slice(0, src.indexOf(':')), key = src.slice(src.indexOf(':') + 1);
+                            d2.close();
+                            if (kind === 'app') { const t = APP_BLOCK_TEMPLATES[Number(key)]; if (t) copyOf(['person'], t, i18n(t.name), t.fields.map(([type, label, o]) => newField(type, label, o)), []); return; }
+                            if (kind === 'bpp') { const x = bppList().find(y => y.key === key); if (x) copyOf(['person'], {...x, privacy: x.privacy || ''}, i18n(x.name), bppFields(x), []); return; }
+                            if (kind === 'enq' || kind === 'fiche') {
+                                const host = kind === 'enq' ? 'enquete' : 'fiche', x = kind === 'enq' ? ENQ.find(y => y[0] === key) : FK.find(y => y[0] === key); if (!x) return;
+                                const okK = new Set(partKinds([host]).map(y => y[0]));
+                                let specs = (MD()?.existingParts ? MD().existingParts(host, key, x[2], x[1]) : [{k: 'text', t: x[2], i: x[1]}]).filter(sp => okK.has(sp.k));
+                                if (!specs.length) specs = [{k: 'text', t: x[2], i: x[1]}];
+                                copyOf([host], {icon: x[1], description: x[3]}, i18n(x[2]), [], specs.map(mkPart)); return;
+                            }
+                            if (kind === 'mine') { const t = mine.find(y => Number(y.id) === Number(key)); if (!t) return; const m = mineCopy(t); copyOf(beTargets(t), t, t.name, m.fields, m.parts); }
+                        });
+                    }});
                 };
                 box.addEventListener('click', e => {
                     const b = e.target.closest('button'); if (!b) return;
+                    if (b.dataset.beCopy !== undefined) return existing(); // 📋 une copie d'un bloc qui existe déjà
                     const m = b.dataset.modelId ? MD()?.byId?.(b.dataset.modelId) : null;
                     if (b.dataset.hTpl !== undefined) { const t = TEMPLATES[Number(b.dataset.hTpl)]; const mm = m || {old: Number(b.dataset.hTpl)}; return start(t, t.name === 'Bloc vide' ? '' : t.name, modelFields(mm), m ? modelParts(m) : []); }
                     if (b.dataset.hModel !== undefined && m) { const t = m.old !== undefined ? TEMPLATES[m.old] : m; return start({...t, desc: m.desc}, m.id === 'vide' ? '' : i18n(m.name), tg.includes('person') ? modelFields(m) : [], modelParts(m)); }
                     if (b.dataset.hTplApp !== undefined) { const t = APP_BLOCK_TEMPLATES[Number(b.dataset.hTplApp)]; return start(t, t.name + ' (mon bloc)', t.fields.map(([type, label, options]) => newField(type, label, options))); }
-                    if (b.dataset.hTplBpp) { const c = bppList().find(x => x.key === b.dataset.hTplBpp); if (!c) return; return start({...c, privacy: c.privacy || ''}, i18n(c.name) + ' ' + i18n('(mon bloc)'), c.fields.map(([type, label, o]) => ({...newField(type, label, Array.isArray(o) ? o : undefined), ...(type === 'auto' ? {calc: o?.calc || 'figures'} : {})}))); }
+                    if (b.dataset.hTplBpp) { const c = bppList().find(x => x.key === b.dataset.hTplBpp); if (!c) return; return start({...c, privacy: c.privacy || ''}, i18n(c.name) + ' ' + i18n('(mon bloc)'), bppFields(c)); }
                     if (b.dataset.hTplKind) { const k = b.dataset.hTplKind, kk = partKinds(tg).find(x => x[0] === k); if (!kk) return; return start({icon: kk[1], description: ''}, '', [], [newPart(k)]); }
                     if (b.dataset.hTplMine) {
                         const t = mine.find(x => Number(x.id) === Number(b.dataset.hTplMine)); if (!t) return;
-                        // Nouvelles clés pour les champs, mais les « infos tirées d'une fiche » gardent leur lien vers le bon champ personne
-                        const keys = {}; const fields = JSON.parse(JSON.stringify(t.fields || [])).map(f => { const k = 'f' + Math.random().toString(36).slice(2, 8); keys[f.key] = k; return {...f, key: k}; });
-                        fields.forEach(f => { if (f.from && f.from !== 'self') f.from = keys[f.from] || 'self'; });
-                        return start(t, 'Copie de ' + t.name, fields, (t.parts || []).map(p => ({...JSON.parse(JSON.stringify(p)), id: 'p' + Math.random().toString(36).slice(2, 10)})));
+                        const m = mineCopy(t);
+                        return start(t, 'Copie de ' + t.name, m.fields, m.parts);
                     }
                 });
             },
@@ -900,6 +949,7 @@
         d.targets = beTargets(d); d.parts = Array.isArray(d.parts) ? d.parts : [];
         const tg = d.targets, person = tg.includes('person'), hosts = beHosts(tg);
         A().$('#workspace').innerHTML = `<section class="page collection-page h-be">${header('ÉDITEUR DE BLOCS', d.id ? i18n('Modifier « {name} »', {name: d.name}) : 'Nouveau bloc', 'Trois étapes : nomme le bloc, ajoute ses champs en cliquant sur les boutons, puis enregistre. L’aperçu à droite montre ce que tu verras sur une fiche.', '<button type="button" class="button secondary" data-be-cancel>← Retour</button>')}
+            ${d._photo ? `<p class="h-be-photo" data-be-photo-line>🔎 ${esc(i18n('Pour étudier la photo elle-même (indices, date, personnes) :'))} <button type="button" class="button small secondary" data-be-photo>🔎 ${esc(i18n('Ouvrir l’Enquête photo'))}</button></p>` : ''}
             <div class="h-be-layout"><div>
             <section class="maintenance-panel"><h3>1. Le bloc</h3><div class="form-grid">
                 <label>Nom<input data-bd="name" value="${esc(d.name)}" placeholder="Décorations, Maison de famille…" required></label>
@@ -945,6 +995,9 @@
             if (e.target.closest('[data-bp-down]') && i < d.parts.length - 1) { [d.parts[i + 1], d.parts[i]] = [d.parts[i], d.parts[i + 1]]; again(); }
         });
         ws.querySelectorAll('[data-be-cancel]').forEach(b => b.addEventListener('click', () => beLeave(d)));
+        // 📷 « Identifier une photo » : le lien vers 🔎 Enquête photo (choisir la photo, puis son enquête, ou une nouvelle)
+        ws.querySelector('[data-be-photo]')?.addEventListener('click', async () => { const P = window.LCNDA_PICKER || A(); if (!P?.openMediaPicker) return toast(i18n('Le choix des médias n’est pas disponible.'), 'error');
+            const it = await P.openMediaPicker({types: ['image'], eyebrow: 'ENQUÊTE PHOTO', title: i18n('Quelle photo identifier ?')}); if (Number(it?.id)) ext.enquetePhoto?.forMedia?.([Number(it.id)]); });
         ws.querySelectorAll('[data-bd]').forEach(el => el.addEventListener('input', () => { d[el.dataset.bd] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value; preview(); }));
         ws.querySelectorAll('[data-bd][type=checkbox]').forEach(el => el.addEventListener('change', () => { d[el.dataset.bd] = el.checked ? 1 : 0; preview(); }));
         ws.querySelectorAll('[name=be-display]').forEach(el => el.addEventListener('change', () => { d.display = el.value; }));

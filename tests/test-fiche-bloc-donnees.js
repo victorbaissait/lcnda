@@ -104,12 +104,11 @@ echo json_encode(['o' => array_diff_key($o, ['snap' => 1]), 'n' => count($o['sna
         await t('« ＋ Ajouter un bloc » propose 📊 Données (avec sa phrase) ; les listes se choisissent par thème, listes réunies comprises', async () => {
             await openSheet(id, true);
             await p.click('.h-fi-addrow [data-fi-add]');
-            await p.waitForSelector('dialog[open] input[name="kind"][value="data"]');
-            const lab = await p.textContent('dialog[open] label:has(input[value="data"])');
+            await p.waitForSelector('dialog[open] [data-fi-kind="data"]');
+            const lab = await p.textContent('dialog[open] [data-fi-kind="data"]');
             assert.match(lab, /📊/); assert.match(lab, /Données/); assert.match(lab, /séismes, batailles, Tour de France… avec filtres, ou une question/);
-            await p.check('dialog[open] input[name="kind"][value="data"]');
             if (shot) dialogPng = await p.locator('dialog[open]').screenshot();
-            await p.click('dialog[open] button[type="submit"]');
+            await p.click('dialog[open] [data-fi-kind="data"]'); // un clic sur la carte (plus de bouton radio ni de bouton « Ajouter »)
             await p.waitForSelector('[data-fi-new] [data-fi-dbox] [data-fi-dpicker] [data-ld-pick]', {timeout: 10000});
             await sleep(100); const focus = await p.evaluate(() => !!document.activeElement?.matches('[data-fi-dbox] [data-ld-ov-q]'));
             await p.click('[data-fi-dbox] [data-ldt-pth="all"]'); // (le dernier thème retenu est gardé d'une fois à l'autre)

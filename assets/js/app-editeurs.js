@@ -148,7 +148,9 @@
         if (!st) { st = document.createElement('span'); st.className = 'ui-status ed-dlg-saved'; st.setAttribute('data-ed-saved', ''); st.setAttribute('role', 'status'); const x = head.querySelector(':scope > .icon-button, :scope > [data-ui-x]'); if (x) x.before(st); else head.appendChild(st); }
         let base = read(), t = 0;
         const shown = () => UI.savedStatus?.(st, 'saved');
-        const announce = (before, after, what) => { shown(); onChange(); const A0 = A(); (A0.undoToast || A0.toast)?.(`${what} : enregistré.`, {undo: () => { write(before); base = read(); reload(); shown(); onChange(); }, redo: () => { write(after); base = read(); reload(); shown(); onChange(); }}); };
+        let lastT = null, chainBefore = null;
+        // plusieurs changements de suite dans la même fenêtre : un seul message, et « ↶ Annuler » remet tout ce qui a changé depuis le premier
+        const announce = (before0, after, what) => { shown(); onChange(); const A0 = A(); const live = lastT && lastT.isConnected && !lastT.classList.contains('is-leaving'); const before = live && chainBefore ? chainBefore : before0; if (live) lastT.close?.(); chainBefore = before; lastT = (A0.undoToast || A0.toast)?.(`${what} : enregistré.`, {undo: () => { write(before); base = read(); reload(); shown(); onChange(); }, redo: () => { write(after); base = read(); reload(); shown(); onChange(); }}); };
         const check = (what = label) => { clearTimeout(t); t = 0; try { save(); } catch (e) { console.warn(e); return; } const now = read(); if (keys.every(k => now[k] === base[k])) return; const before = base; base = now; announce(before, now, what); };
         const later = e => { if (e.target.closest?.('[data-ui-x], .modal-actions')) return; clearTimeout(t); t = setTimeout(() => check(), e.type === 'input' && /^(text|search|number)$/.test(e.target.type || '') ? 500 : 60); };
         dlg.addEventListener('input', later); dlg.addEventListener('change', later);

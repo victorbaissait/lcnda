@@ -80,7 +80,25 @@
         q.addEventListener('input', run);
         q.addEventListener('keydown', ev => { if (ev.key === 'Enter') ev.preventDefault(); });
     }
-    const libSearchHtml = () => `<label class="blk-lib-search"><span class="sr-only">${esc(T('Chercher un bloc'))}</span><input type="search" data-blk-lib-q placeholder="🔍 ${esc(T('Chercher un bloc (nom, à quoi il sert)…'))}" autocomplete="off"></label><p class="muted" data-blk-lib-none hidden>${esc(T('Aucun bloc ne correspond.'))}</p>`;
+    // 🔍 une seule loupe : celle de la case de recherche commune (UI.search, .ui-search-ico), pas une deuxième dans le texte d'aide
+    const libSearchHtml = () => `<label class="blk-lib-search"><span class="sr-only">${esc(T('Chercher un bloc'))}</span><input type="search" data-blk-lib-q placeholder="${esc(T('Chercher un bloc (nom, à quoi il sert)…'))}" autocomplete="off"></label><p class="muted" data-blk-lib-none hidden>${esc(T('Aucun bloc ne correspond.'))}</p>`;
+    /** ＋ « Une partie… » / « Un onglet… » d'un bloc composé : la même fenêtre que « ＋ Ajouter un bloc » (cartes, rubriques repliables, 🔍) ;
+     *  un clic (ou Entrée) ajoute la partie, « ↶ Annuler » la retire. Sans fenêtre (hôte sans H.dialog) : le petit menu d'avant. */
+    function partPicker(H, ref, anchor) {
+        const list = PART_KINDS.filter(k => fits(k, H.host));
+        const add = k => { const kk = kindOf(k, H.host); return H.saveC(ref, x => { x.parts = [...arr(x.parts), {id: uid('p'), kind: k, title: T(kk[1]), icon: kk[0], ...fresh(k)}]; }, T('Partie « {t} » ajoutée', {t: T(kk[1])})); };
+        const title = String(anchor?.textContent || '').replace(/^\s*＋\s*/, '').trim() || T('Une partie…');
+        if (!H.dialog) return UI().menuAt?.(anchor, list.map(k => ({icon: kindOf(k, H.host)[0], label: T(kindOf(k, H.host)[1]), run: () => add(k)})), {title});
+        const help = Object.fromEntries(LIB.map(([k, h]) => [k, h]));
+        const card = k => { const kk = kindOf(k, H.host); return `<button type="button" class="enq-lib-card blk-pick-card" data-blk-lib-card data-enq-k-part-kind="${esc(k)}"><span class="enq-lib-ico blk-pick-ico" aria-hidden="true">${esc(kk[0])}</span><b>${esc(T(kk[1]))}</b><small class="muted">${esc(T(help[k] || ({text: 'Du texte, mis en forme simplement', list: 'Des lignes à cocher'})[k] || ''))}</small></button>`; };
+        const grps = GROUPS.map(([g, n]) => [g, n, list.filter(k => (GROUP[k] || 'mise') === g)]).filter(x => x[2].length);
+        const body = `${libSearchHtml()}${grps.map(([g, n, ks]) => `<details class="blk-lib-grp" data-blk-lib-grp="${esc(g)}" open><summary><h3>${esc(T(n))}</h3></summary><div class="enq-lib-grid blk-pick-grid">${ks.map(card).join('')}</div></details>`).join('')}`;
+        const dlg = H.dialog('enq-k-part-dlg blk-pick', T('BLOC COMPOSÉ'), `＋ ${title}`, body, {okLabel: ''});
+        libSearch(dlg);
+        setTimeout(() => { try { dlg.querySelector('[data-blk-lib-q]')?.focus({preventScroll: true}); } catch (_) {} }, 30);
+        dlg.addEventListener('click', ev => { const c = ev.target.closest('[data-enq-k-part-kind]'); if (!c) return; ev.preventDefault(); dlg.close(); add(c.dataset.enqKPartKind); });
+        return dlg;
+    }
     const LINK_KINDS = [['person', '👤', 'Personne'], ['place', '📍', 'Lieu'], ['source', '📚', 'Source'], ['media', '📄', 'Document'], ['url', '🌐', 'Lien web']];
     const QA_ST = [['open', '🟡', 'Ouverte'], ['done', '✅', 'Résolue']];
 
@@ -425,10 +443,7 @@
             if (d.enqKCounterEdit !== undefined) return counterDialog(H, ref);
             if (d.enqKQaEdit) return qaDialog(H, ref, d.enqKQaEdit);
             if (d.enqKQaDel) return H.saveC(ref, x => { x.qs = arr(x.qs).filter(q => q.id !== d.enqKQaDel); }, T('Question retirée'));
-            if (d.enqKPartAdd !== undefined) {
-                const items = PART_KINDS.filter(k => fits(k, H.host)).map(k => ({icon: kindOf(k, H.host)[0], label: T(kindOf(k, H.host)[1]), run: () => H.saveC(ref, x => { x.parts = [...arr(x.parts), {id: uid('p'), kind: k, title: T(kindOf(k, H.host)[1]), icon: kindOf(k, H.host)[0], ...fresh(k)}]; }, T('Partie « {t} » ajoutée', {t: T(kindOf(k, H.host)[1])}))}));
-                return UI().menuAt?.(t, items, {title: T('Une partie…')});
-            }
+            if (d.enqKPartAdd !== undefined) return partPicker(H, ref, t);
             const pid = d.enqKPartUp || d.enqKPartDown || d.enqKPartDel || d.enqKPartRen;
             if (pid) {
                 const cref = ref.split('/')[0]; // le bouton est dans l'en-tête de la partie : on range le bloc composé

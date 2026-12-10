@@ -1199,7 +1199,7 @@
         const moreKeys = MORE.map(m => m[0]);
         const hiddenB = BUILTIN.filter(b => !moreKeys.includes(b[0]) && e.layout.hidden.includes(b[0]));
         const hiddenC = [...e.custom, ...e.groups].filter(c => e.layout.hidden.includes(c.id) && c.id !== target);
-        const card = (attrs, icon, name, hint, extra = '') => `<button type="button" class="enq-lib-card${extra ? ' is-there' : ''}" data-blk-lib-card ${attrs}><span class="enq-lib-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(name)}</b><small class="muted">${esc(hint)}</small>${extra}</button>`;
+        const card = (attrs, icon, name, hint, extra = '') => `<button type="button" class="enq-lib-card blk-pick-card${extra ? ' is-there' : ''}" data-blk-lib-card ${attrs}><span class="enq-lib-ico blk-pick-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(name)}</b><small class="muted">${esc(hint)}</small>${extra}</button>`;
         const moreCard = m => { const on = !e.layout.hidden.includes(m[0]), inHere = target && e.layout.parent[m[0]] === target;
             if (on && (!target || inHere)) return card(`disabled aria-disabled="true" data-enq-lib-there="${m[0]}"`, m[1], T(m[2]), T(m[3]), `<small class="enq-lib-there">✓ ${esc(T('déjà sur la page'))}</small>`);
             return card(`data-enq-lib-show="${m[0]}"`, m[1], T(m[2]), T(m[3]), on ? `<small class="enq-lib-there">${esc(T('déjà sur la page : le mettre ici'))}</small>` : ''); };
@@ -1213,15 +1213,16 @@
         // 🗂 rubriques repliables + 🔍 recherche (heritage-blocs-communs.js) ; les sortes de la bibliothèque commune vont dans la rubrique qu'elles disent (ENQ_GROUP)
         const xLib = X3()?.libFor ? X3().libFor('enquete') : X3()?.LIB || [], xGroup = k => X3()?.ENQ_GROUP?.[k] || '';
         const xCard = ([k, h]) => card(`data-enq-lib-xkind="${k}"`, KINDS[k][0], T(KINDS[k][1]), T(h));
-        const grp = (k, n, inner, open = true) => `<details class="blk-lib-grp" data-blk-lib-grp="${k}"${open ? ' open' : ''}><summary><h3>${esc(n)}</h3></summary><div class="enq-lib-grid"${['hidden', 'own', 'mine'].includes(k) ? '' : ` data-enq-lib-sec="${k}"`}>${inner}</div></details>`;
+        const grp = (k, n, inner, open = true) => `<details class="blk-lib-grp" data-blk-lib-grp="${k}"${open ? ' open' : ''}><summary><h3>${esc(n)}</h3></summary><div class="enq-lib-grid blk-pick-grid"${['hidden', 'own', 'mine'].includes(k) ? '' : ` data-enq-lib-sec="${k}"`}>${inner}</div></details>`;
         const SECS = [...LIB_SECTIONS, ...(X3()?.ENQ_SECTIONS || []).filter(([k]) => !LIB_SECTIONS.some(x => x[0] === k))]; // 🧱 lots 5 et 6 : « Le lieu et l’époque », « Raconter et mettre en page »
         const secs = SECS.map(([k, n]) => grp(k, T(n), MORE.filter(m => m[5] === k && !MERGED_MORE[m[0]]).map(moreCard).join('') + xLib.filter(([x]) => xGroup(x) === k).map(xCard).join(''))).join('');
-        const dlg = dialog('enq-lib', g ? T('SECTION « {t} »', {t: g.title}) : T('BIBLIOTHÈQUE DES BLOCS'), `＋ ${T('Ajouter un bloc')}`, `${X3()?.libSearchHtml ? X3().libSearchHtml() : ''}${hiddenB.length || hiddenC.length ? grp('hidden', T('Blocs cachés'), `${hiddenB.map(b => card(`data-enq-lib-show="${b[0]}"`, b[1], T(b[2]), T(b[3]))).join('')}${hiddenC.map(c => card(`data-enq-lib-show="${c.id}"`, c.icon || (isGroup(c.id) ? '🗂' : '📝'), c.title, isGroup(c.id) ? T('Section') : T(KINDS[c.kind]?.[1] || ''))).join('')}`) : ''}
+        const dlg = dialog('enq-lib blk-pick', g ? T('SECTION « {t} »', {t: g.title}) : T('BIBLIOTHÈQUE DES BLOCS'), `＋ ${T('Ajouter un bloc')}`, `${X3()?.libSearchHtml ? X3().libSearchHtml() : ''}${hiddenB.length || hiddenC.length ? grp('hidden', T('Blocs cachés'), `${hiddenB.map(b => card(`data-enq-lib-show="${b[0]}"`, b[1], T(b[2]), T(b[3]))).join('')}${hiddenC.map(c => card(`data-enq-lib-show="${c.id}"`, c.icon || (isGroup(c.id) ? '🗂' : '📝'), c.title, isGroup(c.id) ? T('Section') : T(KINDS[c.kind]?.[1] || ''))).join('')}`) : ''}
             ${MB ? grp('mine', `⭐ ${T('Mes blocs')}`, `${MB.cardsFor('enquete').map(d => card(`data-enq-lib-mine="${d.id}"`, d.icon, d.name, d.hint)).join('')}${card('data-enq-lib-mine-new', '＋', T('Créer mon bloc…'), T('Un bloc à toi, fait de morceaux, pour tes enquêtes'))}`) : ''}
             ${secs}
             ${grp('fiches', T('Comme dans les fiches'), fbCards)}
             ${grp('own', T('Tes propres cadres'), `${PRESETS.map(([n, ic, k], i) => card(`data-enq-lib-preset="${i}"`, ic, T(n), T(KINDS[k][1]))).join('')}${xLib.filter(([x]) => !SECS.some(([k]) => k === xGroup(x))).map(xCard).join('')}${card('data-enq-lib-blank', '✎', T('Un cadre vide…'), T('Ton titre, ton icône, ta couleur : texte, liste, budget, tableau…'))}${target ? '' : card('data-enq-lib-group', '🗂', T('Une section…'), T('Un grand titre qui range plusieurs blocs'))}`)}`, {okLabel: ''});
-        X3()?.libSearch?.(dlg);
+        X3()?.libSearch?.(dlg); // 🧩 la même fenêtre que « Nouveau bloc » et les fiches (assets/css/blocs-fenetres.css)
+        setTimeout(() => { try { dlg.querySelector('[data-blk-lib-q]')?.focus({preventScroll: true}); } catch (_) {} }, 30);
         dlg.addEventListener('click', async ev => {
             const s = ev.target.closest('[data-enq-lib-show]'), pr = ev.target.closest('[data-enq-lib-preset]'), bl = ev.target.closest('[data-enq-lib-blank]'), gr = ev.target.closest('[data-enq-lib-group]');
             if (s) { dlg.close(); const k = s.dataset.enqLibShow; await save(p => { const L = own(p, 'layout'); L.hidden = L.hidden.filter(x => x !== k); if (target && !isGroup(k)) { L.parent = obj(L.parent); L.parent[k] = target; L.order = [...L.order.filter(x => x !== k), k]; } }, target ? T('Bloc « {b} » ajouté dans « {s} »', {b: blockLabel(e, k), s: g.title}) : T('Bloc « {b} » ajouté', {b: blockLabel(e, k)})); }
@@ -1693,7 +1694,7 @@
         + '.enq-pc{border:1px solid #bbb;padding:4pt 6pt;margin:4pt 0}.enq-pc-cols{display:flex;gap:10pt}.enq-pc-col{flex:1}.enq-pc-col h4{margin:2pt 0}.enq-gal{display:flex;flex-wrap:wrap;gap:6pt}.enq-gal figure{margin:0;width:40mm;font-size:8pt}.enq-gal img{width:40mm;height:30mm;object-fit:cover}.enq-time-bar{display:none}.enq-map-legend{margin:0 0 0 14pt;padding:0}'
         + (X3()?.reportCss || '');
 
-    ext.enqPerso = {prepare, paint, linkHtml, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportWrap, reportCss, statusWord, MORE, flatOrder,
+    ext.enqPerso = {prepare, paint, linkHtml, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportWrap, reportCss, statusWord, MORE, BUILTIN, flatOrder,
         modelTemplates, renameModel, deleteModel, models, eff, defaults, KEY, MKEY,
         /** 🧱 ce que les Fiches empruntent pour leurs blocs riches (heritage-fiches.js, hôte « fiche » de heritage-blocs-communs.js) */
         hostKit: () => ({linkHtml, cleanUrl, rich, dialog, pinsMap, get, post, toast, fail: (el, m) => (UI().fail && el ? UI().fail(el, m) : toast(m, 'error')),

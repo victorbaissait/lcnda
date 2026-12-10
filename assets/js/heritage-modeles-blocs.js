@@ -6,7 +6,8 @@
  *  les blocs de la fiche en plus) et ajoute ses pièces, ou n'est montré qu'une fois (MERGED_MODELS : fondus dans un modèle ou un bloc déjà là).
  *  Champ : [type, intitulé, choix | {calc}] ; morceau : {k: sorte, t: titre, i: icône, cols: [[nom, type, choix]], fields: [[nom, type, choix]]}
  *  (types des colonnes et des champs d'un morceau : text, number, date, check, choice, person, link).
- * API : window.LCNDA_EXT.blocModels = {FAMILIES, MODELS, MERGED_MODELS, fits(model, targets), byId(id)}. Essais : tests/test-modeles-blocs.js */
+ *  📋 « À partir d'un bloc existant » : EXISTING_PARTS donne les morceaux de départ des blocs de l'app sans champs (Enquêtes, Fiches).
+ * API : window.LCNDA_EXT.blocModels = {FAMILIES, MODELS, MERGED_MODELS, fits(model, targets), byId(id), EXISTING_PARTS, existingParts(host, key, name, icon)}. Essais : tests/test-modeles-blocs.js */
 (() => {
     'use strict';
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -101,6 +102,48 @@
             parts: [{k: 'fields', t: 'La catastrophe', i: '🧾', fields: [['Catastrophe', 'text'], ['Date', 'date'], ['Lieu', 'text'], ['Victimes', 'number']]}, {k: 'table', t: 'La famille touchée', i: '📋', cols: [['Personne', 'person'], ['Ce qui lui est arrivé', 'text'], ['Source', 'link']]}, {k: 'press', t: 'Revue de presse', i: '📰'}, {k: 'oral', t: 'Témoignage oral', i: '🗣'}, {k: 'map', t: 'Carte', i: '🗺'}, {k: 'biblio', t: 'Bibliographie', i: '📚'}]},
         {id: 'fonds', family: 'f_histoire', icon: '🧾', name: 'Un fonds d’archives', desc: 'Le fonds, son inventaire, ce qui a été vu, les fichiers.', targets: F,
             parts: [{k: 'fields', t: 'Le fonds', i: '🧾', fields: [['Fonds', 'text'], ['Service d’archives', 'text'], ['Cotes', 'text'], ['Dates extrêmes', 'text'], ['Conditions d’accès', 'text']]}, {k: 'table', t: 'Inventaire', i: '📋', cols: [['Cote', 'text'], ['Contenu', 'text'], ['Années', 'text'], ['Vu', 'check']]}, {k: 'files', t: 'Fichiers joints', i: '📎'}, {k: 'biblio', t: 'Bibliographie', i: '📚'}]},
+
+        // ─── 20 de plus (blocs-fenetres) : 👤 8, 🔍 6, 🗂 6 ───
+        {id: 'commerce', family: 'p_travail', icon: '🏪', name: 'Commerçant ou artisan', desc: 'La boutique ou l’atelier, la patente, le registre du commerce, les apprentis.', targets: P,
+            fields: [['select', 'Métier', ['boulanger', 'boucher', 'épicier', 'cordonnier', 'forgeron', 'menuisier', 'tailleur', 'couturière', 'aubergiste', 'cafetier', 'marchand', 'autre']], ['text', 'Enseigne, raison sociale'], ['place', 'Adresse de la boutique ou de l’atelier'], ['date', 'Ouvert le'], ['date', 'Fermé ou cédé le'], ['text', 'Patente (classe, montant)'], ['text', 'Registre du commerce (numéro, greffe)'], ['person', 'Apprenti'], ['person', 'Associé, repreneur'], ['longtext', 'Clients, produits, souvenirs'], ['media', 'Photos, factures, en-têtes'], ...SRC]},
+        {id: 'administration', family: 'p_travail', icon: '📯', name: 'Carrière dans l’administration', desc: 'Instituteur, facteur, gendarme, douanier… : les postes, les mutations, les promotions.', targets: P,
+            fields: [['select', 'Administration', ['Instruction publique', 'Postes', 'Gendarmerie', 'Douanes', 'Eaux et forêts', 'Ponts et chaussées', 'Chemins de fer', 'Préfecture, mairie', 'Finances', 'autre']], ['text', 'Grade, emploi'], ['place', 'Poste, résidence'], ['date', 'Nommé le'], ['date', 'Muté ou parti le'], ['select', 'Mouvement', ['entrée', 'mutation', 'promotion', 'sanction', 'congé', 'retraite', 'autre']], ['text', 'Dossier de carrière (cote)'], ['longtext', 'Notes, appréciations'], ['journey', 'Ses postes sur la carte'], ['media', 'Arrêtés, photos'], ...SRC]},
+        {id: 'associations', family: 'p_vie', icon: '🎺', name: 'Vie associative et loisirs', desc: 'Fanfare, club sportif, société de secours mutuel… : son rôle, les dates, les photos.', targets: P,
+            fields: [['select', 'Société', ['fanfare, harmonie', 'chorale', 'club sportif', 'société de secours mutuel', 'amicale', 'anciens combattants', 'société de tir', 'cercle, café', 'confrérie', 'syndicat', 'autre']], ['text', 'Nom de la société'], ['place', 'Lieu'], ['date', 'Entré le'], ['date', 'Sorti le'], ['text', 'Rôle (membre, président, trésorier…)'], ['text', 'Instrument, sport, discipline'], ['person', 'Avec'], ['longtext', 'Fêtes, concours, souvenirs'], ['media', 'Photos, cartes de membre, programmes'], ...SRC]},
+        {id: 'signalement', family: 'p_memoire', icon: '🧍', name: 'Signalement', desc: 'Taille, cheveux, yeux, marques particulières, d’après le registre matricule ou un passeport.', targets: P,
+            fields: [['date', 'Relevé le'], ['select', 'D’après', ['registre matricule', 'passeport', 'livret ouvrier', 'fiche anthropométrique', 'carte d’identité', 'autre']], ['text', 'Taille'], ['text', 'Cheveux'], ['text', 'Sourcils'], ['text', 'Yeux'], ['text', 'Front, nez, bouche, menton'], ['text', 'Visage, teint'], ['text', 'Marques particulières'], ['text', 'Degré d’instruction'], ['media', 'Page du registre, photo'], ...SRC]},
+        {id: 'affaires_justice', family: 'p_memoire', icon: '⚖️', name: 'Affaires de justice', privacy: 'deceased', desc: 'Procès, témoin, condamnation, avec la cote d’archives. Seulement pour une personne décédée.', targets: P,
+            fields: [['select', 'Sorte', ['procès', 'témoignage', 'plainte', 'condamnation', 'acquittement', 'amende', 'prison', 'grâce, amnistie', 'autre']], ['select', 'Rôle', ['accusé', 'témoin', 'plaignant', 'victime', 'juré', 'autre']], ['text', 'Tribunal, juridiction'], ['date', 'Date'], ['place', 'Lieu'], ['longtext', 'Faits reprochés'], ['text', 'Peine, décision'], ['text', 'Cote d’archives'], ['media', 'Jugement, articles'], ...SRC]},
+        {id: 'biens_ventes', family: 'p_vie', icon: '🏷', name: 'Biens achetés et vendus', desc: 'Actes de vente, parcelles, prix tels qu’écrits.', targets: P,
+            fields: [['select', 'Acte', ['achat', 'vente', 'échange', 'donation', 'bail', 'adjudication', 'autre']], ['date', 'Date'], ['text', 'Notaire, étude'], ['text', 'Bien'], ['text', 'Parcelles (section, numéro)'], ['text', 'Surface (telle qu’écrite)'], ['text', 'Prix (tel qu’écrit)'], ['place', 'Lieu'], ['person', 'Acheteur ou vendeur'], ['media', 'Acte, plan'], ...SRC, ['auto', 'Montants et mesures expliqués', {calc: 'amounts'}]]},
+        {id: 'prisonnier', family: 'p_guerre', icon: '⛓', name: 'Prisonnier, réfugié ou évacué', desc: 'Captivité, exode ou évacuation : les lieux, les dates, le retour.', targets: P,
+            fields: [['select', 'Situation', ['prisonnier de guerre', 'interné', 'déporté', 'réfugié', 'évacué', 'exilé', 'autre']], ['text', 'Camp, centre, lieu d’accueil'], ['date', 'Parti ou pris le'], ['date', 'Revenu le'], ['text', 'Matricule, numéro'], ['journey', 'Les lieux étape par étape'], ['select', 'Retour', ['revenu', 'resté sur place', 'mort en captivité', 'disparu', 'autre']], ['longtext', 'Lettres, récit, conditions'], ['media', 'Fiches, lettres, photos'], ...SRC]},
+        {id: 'papiers_detail', family: 'p_memoire', icon: '🪪', name: 'Papiers d’identité en détail', privacy: 'living', desc: 'Passeports, livrets, cartes : les numéros, les dates, qui les a délivrés. Jamais pour une personne vivante.', targets: P,
+            fields: [['select', 'Papier', ['passeport', 'livret de famille', 'livret militaire', 'livret ouvrier', 'carte d’identité', 'carte de séjour', 'carte d’électeur', 'permis', 'autre']], ['text', 'Numéro'], ['date', 'Délivré le'], ['date', 'Valable jusqu’au'], ['text', 'Délivré par'], ['place', 'Lieu de délivrance'], ['text', 'Visas, tampons'], ['text', 'Où est l’original'], ['media', 'Scan'], ...SRC]},
+        {id: 'divorce', family: 'e_prouver', icon: '💔', name: 'Divorce ou séparation', desc: 'Le jugement, la mention en marge, les enfants, les demandes au tribunal.', targets: E,
+            parts: [{k: 'fields', t: 'Le couple', i: '🧾', fields: [['Époux', 'person'], ['Épouse', 'person'], ['Mariés le', 'date'], ['Sorte', 'choice', ['divorce', 'séparation de corps', 'séparation de biens', 'abandon du domicile', 'autre']], ['Jugement le', 'date'], ['Tribunal', 'text']]}, {k: 'table', t: 'Actes à trouver', i: '📋', cols: [['Acte', 'text'], ['Où', 'text'], ['Cote', 'text'], ['Trouvé', 'check']]}, {k: 'excerpt', t: 'Mention en marge', i: '✂'}, {k: 'table', t: 'Les enfants', i: '👶', cols: [['Enfant', 'person'], ['Confié à', 'text']]}, {k: 'where2', t: 'Où chercher', i: '🌐'}, {k: 'mail', t: 'Demandes au tribunal', i: '✉️'}]},
+        {id: 'changement_nom', family: 'e_cherche', icon: '🔤', name: 'Changement de nom', desc: 'Francisation, nom de guerre, erreur d’état civil : l’ancien nom, le nouveau, la preuve.', targets: E,
+            parts: [{k: 'fields', t: 'Le changement', i: '🧾', fields: [['Personne', 'person'], ['Ancien nom', 'text'], ['Nouveau nom', 'text'], ['Raison', 'choice', ['francisation', 'nom de guerre', 'erreur d’état civil', 'décret', 'adoption, reconnaissance', 'autre']], ['Date', 'date']]}, {k: 'table', t: 'Écritures du nom', i: '📋', cols: [['Écriture', 'text'], ['Où', 'text'], ['Date', 'date'], ['Source', 'link']]}, {k: 'excerpt', t: 'Décret ou jugement rectificatif', i: '✂'}, {k: 'proof', t: 'Grille de la preuve', i: '✅'}, {k: 'qa', t: 'Questions', i: '❓'}]},
+        {id: 'disparu', family: 'e_cherche', icon: '🌫', name: 'Disparu sans acte de décès', desc: 'En mer, à la guerre, parti sans nouvelles : les dernières traces, le jugement déclaratif, les pistes.', targets: E,
+            parts: [{k: 'fields', t: 'Les dernières traces', i: '🧾', fields: [['Personne', 'person'], ['Dernière trace', 'date'], ['Dernier lieu connu', 'text'], ['Circonstance', 'choice', ['en mer', 'à la guerre', 'parti sans nouvelles', 'émigré', 'autre']]]}, {k: 'table', t: 'Déjà cherché', i: '📋', cols: [['Où', 'text'], ['Quand', 'date'], ['Résultat', 'text'], ['Fait', 'check']]}, {k: 'htree', t: 'Hypothèses', i: '🔀'}, {k: 'where2', t: 'Où chercher', i: '🌐'}, {k: 'mail', t: 'Demandes (jugement déclaratif, ministère)', i: '✉️'}, {k: 'next', t: 'Prochaine étape', i: '🎯'}]},
+        {id: 'filiation', family: 'e_prouver', icon: '🔗', name: 'Filiation à prouver', desc: 'Reconnaissance, légitimation, enfant naturel : les actes, les mentions, la preuve.', targets: E,
+            parts: [{k: 'fields', t: 'L’enfant', i: '🧾', fields: [['Enfant', 'person'], ['Né le', 'date'], ['Situation', 'choice', ['enfant naturel', 'reconnu', 'légitimé', 'adopté', 'père inconnu', 'autre']], ['Parent supposé', 'person']]}, {k: 'table', t: 'Actes et mentions', i: '📋', cols: [['Acte', 'text'], ['Date', 'date'], ['Ce qu’il dit', 'text'], ['Source', 'link']]}, {k: 'cands', t: 'Parents possibles', i: '👥'}, {k: 'proof', t: 'Grille de la preuve', i: '✅'}, {k: 'conf', t: 'Niveau de confiance par fait', i: '📊'}]},
+        {id: 'nationalite', family: 'e_cherche', icon: '🛂', name: 'Nationalité et naturalisation', desc: 'Le dossier de naturalisation, le décret, le Journal officiel, les papiers d’étranger.', targets: E,
+            parts: [{k: 'fields', t: 'Le dossier', i: '🧾', fields: [['Personne', 'person'], ['Nationalité d’origine', 'text'], ['Demande le', 'date'], ['Décret le', 'date'], ['Numéro de dossier', 'text']]}, {k: 'table', t: 'Pièces du dossier', i: '📋', cols: [['Pièce', 'text'], ['Cote', 'text'], ['Année', 'text'], ['Vue', 'check']]}, {k: 'excerpt', t: 'Journal officiel', i: '✂'}, {k: 'where2', t: 'Où chercher', i: '🌐'}, {k: 'mail', t: 'Demandes aux archives', i: '✉️'}]},
+        {id: 'photo_identifier', family: 'e_prouver', icon: '📷', name: 'Identifier une photo', photo: true, desc: 'Qui est sur la photo, quand et où : les indices, les personnes possibles ; avec un lien vers 🔎 Enquête photo.', targets: E,
+            parts: [{k: 'photod', t: 'Photo à dater', i: '📸'}, {k: 'cands', t: 'Personnes possibles', i: '👥'}, {k: 'table', t: 'Indices', i: '📋', cols: [['Indice', 'text'], ['Ce qu’il donne', 'text'], ['Source', 'link']]}, {k: 'ba', t: 'Comparer avec une autre photo', i: '🖼'}, {k: 'conf', t: 'Niveau de confiance par fait', i: '📊'}]},
+        {id: 'ecole', family: 'f_lieux', icon: '🏫', name: 'Une école', desc: 'L’école, ses instituteurs, les élèves de la famille, les photos de classe.', targets: F,
+            parts: [{k: 'fields', t: 'L’école', i: '🧾', fields: [['Nom', 'text'], ['Commune', 'text'], ['Ouverte', 'date'], ['Fermée', 'date']]}, {k: 'table', t: 'Instituteurs et institutrices', i: '🧑‍🏫', cols: [['Nom', 'text'], ['Du', 'date'], ['Au', 'date']]}, {k: 'table', t: 'Élèves de la famille', i: '🎒', cols: [['Élève', 'person'], ['Années', 'text'], ['Certificat d’études', 'check']]}, {k: 'photod', t: 'Photo de classe à dater', i: '📸'}, {k: 'map', t: 'Carte', i: '🗺'}, {k: 'biblio', t: 'Bibliographie', i: '📚'}]},
+        {id: 'entreprise', family: 'f_histoire', icon: '🏗', name: 'Une entreprise ou une usine familiale', desc: 'Les fondateurs et dirigeants, ceux de la famille qui y ont travaillé, la presse, les archives.', targets: F,
+            parts: [{k: 'fields', t: 'L’entreprise', i: '🧾', fields: [['Nom', 'text'], ['Activité', 'text'], ['Commune', 'text'], ['Fondée', 'date'], ['Fermée', 'date']]}, {k: 'table', t: 'Dirigeants successifs', i: '📋', cols: [['Dirigeant', 'person'], ['Du', 'date'], ['Au', 'date']]}, {k: 'table', t: 'La famille à l’usine', i: '👷', cols: [['Personne', 'person'], ['Poste', 'text'], ['Période', 'text']]}, {k: 'press', t: 'Revue de presse', i: '📰'}, {k: 'files', t: 'Archives de l’entreprise', i: '📎'}, {k: 'map', t: 'Carte', i: '🗺'}]},
+        {id: 'navire', family: 'f_histoire', icon: '⛵', name: 'Un navire', desc: 'Le navire, ses voyages, ceux de la famille à bord, la presse, les photos.', targets: F,
+            parts: [{k: 'fields', t: 'Le navire', i: '🧾', fields: [['Nom', 'text'], ['Type', 'text'], ['Port d’attache', 'text'], ['Lancé', 'date'], ['Fin', 'text']]}, {k: 'route', t: 'Ses voyages', i: '🛤'}, {k: 'table', t: 'La famille à bord', i: '⚓', cols: [['Personne', 'person'], ['Rôle à bord', 'text'], ['Du', 'date'], ['Au', 'date']]}, {k: 'press', t: 'Revue de presse', i: '📰'}, {k: 'photod', t: 'Photo du navire', i: '📸'}, {k: 'biblio', t: 'Bibliographie', i: '📚'}]},
+        {id: 'cimetiere', family: 'f_lieux', icon: '🕯', name: 'Un cimetière', desc: 'Le plan, les tombes de la famille, les photos.', targets: F,
+            parts: [{k: 'fields', t: 'Le cimetière', i: '🧾', fields: [['Nom', 'text'], ['Commune', 'text'], ['Ouvert', 'date'], ['Gardien, mairie', 'text']]}, {k: 'cadas', t: 'Plan du cimetière', i: '📐'}, {k: 'table', t: 'Tombes de la famille', i: '🪦', cols: [['Défunt', 'person'], ['Carré, allée, numéro', 'text'], ['Concession', 'text'], ['Photo', 'check']]}, {k: 'files', t: 'Photos des tombes', i: '📎'}, {k: 'map', t: 'Carte', i: '🗺'}]},
+        {id: 'rue', family: 'f_lieux', icon: '🛣', name: 'Une rue ou un quartier', desc: 'Les numéros, qui y a vécu et quand, les commerces, les photos.', targets: F,
+            parts: [{k: 'fields', t: 'La rue', i: '🧾', fields: [['Nom', 'text'], ['Commune', 'text'], ['Anciens noms', 'text']]}, {k: 'table', t: 'Qui y a vécu', i: '🏠', cols: [['Numéro', 'text'], ['Habitant', 'person'], ['Du', 'date'], ['Au', 'date'], ['Source', 'link']]}, {k: 'table', t: 'Commerces et ateliers', i: '🏪', cols: [['Numéro', 'text'], ['Commerce', 'text'], ['Période', 'text']]}, {k: 'addr', t: 'Histoire d’une adresse', i: '🏠'}, {k: 'photod', t: 'Photo à dater', i: '📸'}, {k: 'map', t: 'Carte', i: '🗺'}]},
+        {id: 'association', family: 'f_histoire', icon: '🎗', name: 'Une association ou une confrérie', desc: 'La société, ses présidents, les membres de la famille, ses fêtes.', targets: F,
+            parts: [{k: 'fields', t: 'L’association', i: '🧾', fields: [['Nom', 'text'], ['Sorte', 'choice', ['fanfare', 'club sportif', 'société de secours mutuel', 'confrérie', 'amicale', 'syndicat', 'autre']], ['Commune', 'text'], ['Fondée', 'date']]}, {k: 'table', t: 'Présidents successifs', i: '📋', cols: [['Président', 'person'], ['Du', 'date'], ['Au', 'date']]}, {k: 'table', t: 'Membres de la famille', i: '👪', cols: [['Membre', 'person'], ['Rôle', 'text'], ['Période', 'text']]}, {k: 'press', t: 'Revue de presse', i: '📰'}, {k: 'photod', t: 'Photo de groupe à dater', i: '📸'}, {k: 'biblio', t: 'Bibliographie', i: '📚'}]},
     ];
     /** fondus (montrés une seule fois) : le modèle demandé → où il est */
     const MERGED_MODELS = [
@@ -112,5 +155,77 @@
     ];
     const fits = (m, tg) => tg.length > 0 && tg.every(t => m.targets.includes(t));
     const byId = id => MODELS.find(m => m.id === id) || null;
-    ext.blocModels = {FAMILIES, MODELS, MERGED_MODELS, fits, byId};
+
+    /* 📋 « À partir d'un bloc existant » : les blocs de l'app qui n'ont pas de champs à eux (ils montrent ce que la base sait déjà) ont
+     * ici leurs morceaux « de départ » (même forme que parts d'un modèle) ; une clé inconnue devient un morceau « Texte » à son nom. */
+    const tbl = (t, i, cols) => ({k: 'table', t, i, cols});
+    const EXISTING_PARTS = {
+        enquete: {
+            persons: [tbl('Personnes liées', '👥', [['Personne', 'person'], ['Rôle', 'choice', ['principale', 'secondaire']], ['Note', 'text']])],
+            question: [{k: 'fields', t: 'Question', i: '❓', fields: [['Ce que je cherche', 'text'], ['Personne', 'person'], ['Depuis', 'date']]}],
+            known: [{k: 'text', t: 'Ce que je sais', i: '💡'}],
+            documents: [tbl('Documents disponibles', '📄', [['Document', 'text'], ['État', 'choice', ['à demander', 'demandé', 'reçu', 'lu']], ['Cote', 'text'], ['Lien', 'link']])],
+            conclusion: [{k: 'text', t: 'Conclusion', i: '✅'}, {k: 'conf', t: 'Niveau de confiance par fait', i: '📊'}],
+            journal: [tbl('Journal (pistes)', '🧭', [['Piste', 'text'], ['État', 'choice', ['à explorer', 'en cours', 'explorée', 'impasse']], ['Date', 'date'], ['Source', 'link']])],
+            negatives: [tbl('Recherches sans résultat', '🚫', [['Registre', 'text'], ['Années', 'text'], ['Vu le', 'date'], ['Où', 'text']])],
+            pieces: [{k: 'gallery', t: 'Pièces (médias)', i: '🖼'}, {k: 'files', t: 'Fichiers joints', i: '📎'}],
+            diagrams: [{k: 'mind', t: 'Carte mentale', i: '🧠'}],
+            boards: [{k: 'sketch', t: 'Croquis', i: '✏️'}],
+            progress: [{k: 'counter', t: 'Avancement', i: '📊'}],
+            tree: [{k: 'ptree', t: 'Petit arbre', i: '🌳'}],
+            lifeline: [{k: 'timeline', t: 'Frise de sa vie', i: '🕰'}],
+            known_db: [{k: 'fields', t: 'Ce que la base sait déjà', i: '📋', fields: [['Naissance', 'text'], ['Décès', 'text'], ['Lieux', 'text'], ['Métiers', 'text']]}],
+            context: [{k: 'epoque', t: 'Contexte de l’époque', i: '🗓'}],
+            homonyms: [{k: 'cands', t: 'Homonymes possibles', i: '👥'}],
+            dna: [{k: 'dnam', t: 'ADN', i: '🧬'}],
+            where: [{k: 'where2', t: 'Où chercher', i: '🏛'}],
+            searches: [{k: 'links', t: 'Recherches toutes prêtes', i: '🔎'}],
+            map: [{k: 'map', t: 'Carte des lieux', i: '🗺'}],
+            needs: [tbl('Ce qui manque', '🧩', [['Besoin', 'text'], ['Ce qui y répond', 'text'], ['Fait', 'check']])],
+            deadlines: [{k: 'sched', t: 'Prochaines échéances', i: '⏰'}],
+            letters: [{k: 'mail', t: 'Courriers', i: '📬'}],
+            family_q: [{k: 'qa', t: 'Questions pour la famille', i: '💬'}],
+            links: [{k: 'links', t: 'Liens utiles', i: '🔗'}],
+            postit: [{k: 'text', t: 'Post-it', i: '📌'}],
+            time: [{k: 'chrono', t: 'Temps passé', i: '⏱'}],
+            gallery: [{k: 'gallery', t: 'Galerie', i: '🖼'}],
+            proscons: [tbl('Pour et contre', '⚖️', [['Hypothèse', 'text'], ['Pour', 'text'], ['Contre', 'text'], ['Solidité', 'choice', ['faible', 'moyenne', 'forte']]])],
+            transcripts: [{k: 'excerpt', t: 'Transcriptions liées', i: '📝'}],
+            sources: [tbl('Sources liées', '📚', [['Source', 'text'], ['Qualité', 'choice', ['originale', 'copie', 'témoignage', 'à vérifier']], ['Cote', 'text'], ['Lien', 'link']])],
+            kin: [tbl('Frères, sœurs et oncles', '👨‍👩‍👧', [['Personne', 'person'], ['Lien', 'choice', ['frère', 'sœur', 'oncle', 'tante', 'autre']], ['Acte', 'link']])],
+            fan: [tbl('L’entourage', '🏘', [['Personne', 'person'], ['Rôle', 'choice', ['témoin', 'parrain', 'marraine', 'voisin', 'autre']], ['Acte', 'text']])],
+            day: [{k: 'thatday', t: 'La journée de l’acte', i: '🌦'}],
+            variants: [tbl('Variantes du nom à essayer', '🔤', [['Écriture', 'text'], ['Où', 'text'], ['Essayé', 'check']])],
+            places_id: [tbl('Lieux à identifier', '📍', [['Lieu', 'text'], ['Commune d’aujourd’hui', 'text'], ['Département', 'text'], ['Trouvé', 'check']])],
+            notaries: [tbl('Les notaires du coin', '📜', [['Notaire', 'text'], ['Étude', 'text'], ['Cotes des minutes', 'text'], ['Années', 'text']])],
+            dates: [{k: 'datecalc', t: 'Convertisseur de dates', i: '📆'}],
+            registers: [tbl('Registres vus et à voir', '🗃', [['Registre', 'text'], ['Années', 'text'], ['Vu', 'check']])],
+            method: [tbl('La méthode pas à pas', '🧭', [['Étape', 'text'], ['Fait', 'check']])],
+            wall: [{k: 'mind', t: 'Mur d’enquête', i: '📌'}],
+            summary: [{k: 'text', t: 'Où j’en suis', i: '📝'}],
+            contradictions: [tbl('Contradictions entre sources', '⚖️', [['Fait', 'text'], ['Une source dit', 'text'], ['Une autre source dit', 'text'], ['Retenu', 'check']])],
+            hypo: [tbl('Hypothèses en %', '🎲', [['Hypothèse', 'text'], ['Probabilité (%)', 'number']])],
+            signatures: [{k: 'gallery', t: 'Signatures comparées', i: '✍️'}],
+            compare: [{k: 'ba', t: 'Comparer deux images', i: '🖼'}],
+        },
+        fiche: {
+            text: [{k: 'text', t: 'Texte', i: '📝'}],
+            images: [{k: 'files', t: 'Images et documents', i: '🖼️'}],
+            people: [tbl('Personnes', '👥', [['Personne', 'person'], ['Lien avec le sujet', 'text']])],
+            dates: [tbl('Frise de dates', '📅', [['Date', 'date'], ['Ce qui s’est passé', 'text']])],
+            quote: [{k: 'excerpt', t: 'Citation', i: '❝'}],
+            links: [tbl('Liens', '🔗', [['Nom', 'text'], ['Lien', 'link'], ['Note', 'text']])],
+            divider: [{k: 'text', t: 'Intertitre', i: '➖'}],
+            screen: [{k: 'fields', t: 'Écran de l’app', i: '📺', fields: [['Écran', 'text'], ['Note', 'text']]}],
+            diagram: [{k: 'mind', t: 'Diagramme', i: '🏛️'}],
+            widget: [{k: 'keyfig', t: 'Chiffres clés', i: '📊'}],
+            photomap: [{k: 'map', t: 'Carte de photos', i: '📸'}],
+            auto: [tbl('Les personnes de la base qui…', '🤖', [['Personne', 'person'], ['Métier', 'text'], ['Lieu', 'text'], ['Période', 'text']])],
+            basket: [tbl('Panier', '🧺', [['Chose', 'text'], ['Source', 'link']])],
+            data: [tbl('Données', '📊', [['Nom', 'text'], ['Date', 'date'], ['Lieu', 'text'], ['Source', 'link']])],
+        },
+    };
+    /** les morceaux de départ d'un bloc de l'app (hôte « enquete » ou « fiche ») */
+    const existingParts = (host, key, name, icon) => (EXISTING_PARTS[host]?.[key] || [{k: 'text', t: name || 'Texte', i: icon || '📝'}]).map(sp => ({...sp}));
+    ext.blocModels = {FAMILIES, MODELS, MERGED_MODELS, fits, byId, EXISTING_PARTS, existingParts};
 })();

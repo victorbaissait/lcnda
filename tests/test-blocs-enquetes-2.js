@@ -292,13 +292,13 @@ echo json_encode(['e' => $e, 'f' => $f, 'ask' => $ask], JSON_UNESCAPED_UNICODE);
         const openAdd = async () => { await openSheet(SID, true); await p.click('[data-fi-add]'); await p.waitForSelector('dialog[open] [data-blk-lib-q]'); };
         await t('Fiche : les sortes de l’enquête seule et les nouvelles sont proposées et s’ajoutent ; 💬 🤲 📒 absents ; ↶', async () => {
             await openAdd();
-            const all = await p.evaluate(() => [...document.querySelectorAll('dialog[open] input[name=kind]')].map(x => x.value));
+            const all = await p.evaluate(() => [...document.querySelectorAll('dialog[open] [data-fi-kind]')].map(x => x.dataset.fiKind));
             for (const k of F) assert.ok(all.includes('kit:' + k), `« ${k} » proposé dans une fiche`);
             for (const k of ENQ_ONLY) assert.ok(!all.includes('kit:' + k), `« ${k} » pas dans une fiche`);
             await closeDialogs();
             for (const k of F) {
-                await openAdd(); await p.evaluate(x => { const i = document.querySelector(`dialog[open] input[name=kind][value="kit:${x}"]`); i.closest('details').open = true; i.checked = true; }, k);
-                await p.click('dialog[open] .modal-actions [type=submit]'); await p.waitForFunction(() => !document.querySelector('dialog[open] [data-blk-lib-q]'));
+                await openAdd(); await p.evaluate(x => { const i = document.querySelector(`dialog[open] [data-fi-kind="kit:${x}"]`); i.closest('details').open = true; i.click(); }, k);
+                await p.waitForFunction(() => !document.querySelector('dialog[open] [data-blk-lib-q]'));
                 await until(async () => (await kits(SID)).some(b => b.kit.kind === k), `« ${k} » ajouté`);
             }
             assert.deepStrictEqual((await kits(SID)).map(b => b.kit.kind).sort(), [...F].sort());

@@ -174,7 +174,7 @@ echo json_encode(['e' => $e, 'part' => $asPart, 'f' => $f['kit'] ?? null, 'gone'
             await p.waitForFunction(() => /Pistes des MAZAUD/.test(document.querySelector('.investigation-detail [data-enq-grid]')?.textContent || ''), null, {timeout: 10000});
             // pas dans les fiches
             await openSheet(true); await p.click('[data-fi-add]'); await p.waitForSelector('dialog[open] [data-blk-lib-q]');
-            assert.ok(!await p.$(`dialog[open] input[name=kind][value="mine:${d.id}"]`), 'pas proposé dans une fiche');
+            assert.ok(!await p.$(`dialog[open] [data-fi-kind="mine:${d.id}"]`), 'pas proposé dans une fiche');
             assert.ok(await p.$('dialog[open] [data-fi-mbnew]'), '« ＋ Créer mon bloc… » dans les fiches aussi');
         });
 
@@ -190,15 +190,15 @@ echo json_encode(['e' => $e, 'part' => $asPart, 'f' => $f['kit'] ?? null, 'gone'
             await p.waitForFunction(() => window.LCNDA_APP.state.module === 'fiches' && document.querySelector('#workspace .h-fi-grid'), null, {timeout: 15000});
             const d = (await defs()).find(x => x.name === 'Relevé des LACOMBE'); assert.ok(d); DEF_F = d.id;
             assert.deepStrictEqual(d.targets, ['fiche']); assert.strictEqual(d.parts[0].title, 'Le relevé');
-            await openSheet(true); await p.click('[data-fi-add]'); await p.waitForSelector(`dialog[open] input[name=kind][value="mine:${d.id}"]`, {timeout: 10000});
-            assert.ok(!await p.$(`dialog[open] input[name=kind][value="mine:${DEF_ENQ}"]`), 'le bloc pour les enquêtes n’y est pas');
-            await p.click(`dialog[open] [data-fi-kind="mine:${d.id}"]`); await p.click('dialog[open] button[type=submit], dialog[open] [value=ok], dialog[open] .modal-actions .button:not(.secondary)').catch(() => {});
+            await openSheet(true); await p.click('[data-fi-add]'); await p.waitForSelector(`dialog[open] [data-fi-kind="mine:${d.id}"]`, {timeout: 10000});
+            assert.ok(!await p.$(`dialog[open] [data-fi-kind="mine:${DEF_ENQ}"]`), 'le bloc pour les enquêtes n’y est pas');
+            await p.click(`dialog[open] [data-fi-kind="mine:${d.id}"]`); // un clic sur la carte pose le bloc (plus de bouton « Ajouter »)
             await p.waitForFunction(() => !document.querySelector('dialog[open] [data-blk-lib-q]'), null, {timeout: 10000}); await sleep(1200);
             const k = await sheetKits(); assert.strictEqual(k.length, 1, 'posé'); assert.strictEqual(k[0].kit.def, d.id); assert.strictEqual(k[0].kit.parts[0].title, 'Le relevé');
             await p.waitForFunction(() => /Le relevé/.test(document.querySelector('#workspace .h-fi-grid')?.textContent || ''), null, {timeout: 10000});
             await toastUndo('ajouté'); assert.strictEqual((await sheetKits()).length, 0, '↶ le retire');
-            await p.click('[data-fi-add]'); await p.waitForSelector(`dialog[open] input[name=kind][value="mine:${d.id}"]`);
-            await p.click(`dialog[open] [data-fi-kind="mine:${d.id}"]`); await p.click('dialog[open] button[type=submit], dialog[open] .modal-actions .button:not(.secondary)').catch(() => {});
+            await p.click('[data-fi-add]'); await p.waitForSelector(`dialog[open] [data-fi-kind="mine:${d.id}"]`);
+            await p.click(`dialog[open] [data-fi-kind="mine:${d.id}"]`);
             await p.waitForFunction(() => !document.querySelector('dialog[open] [data-blk-lib-q]'), null, {timeout: 10000}); await sleep(1200);
             assert.strictEqual((await sheetKits()).length, 1);
             await editorList(); assert.deepStrictEqual(await p.$$eval(`#workspace [data-be-block="${d.id}"] [data-be-tg]`, x => x.map(e => e.dataset.beTg)), ['fiche'], 'pastille 🗂');
@@ -256,7 +256,7 @@ echo json_encode(['e' => $e, 'part' => $asPart, 'f' => $f['kit'] ?? null, 'gone'
             assert.match(await p.textContent('#workspace .h-fi-grid'), /Jean LACOMBE, meunier/, 'on le lit encore');
             assert.strictEqual(await p.$$eval('#workspace .h-fi-grid .mb-gone ~ * [data-enq-ctext]', x => x.length), 0, 'plus d’écriture');
             await p.click('[data-fi-add]'); await p.waitForSelector('dialog[open] [data-blk-lib-q]');
-            assert.ok(!await p.$(`dialog[open] input[name=kind][value="mine:${DEF_F}"]`), 'plus proposé'); await closeDialogs();
+            assert.ok(!await p.$(`dialog[open] [data-fi-kind="mine:${DEF_F}"]`), 'plus proposé'); await closeDialogs();
         });
 
         await t('390 px, clair et sombre : l’Éditeur de blocs ne déborde pas', async () => {

@@ -413,6 +413,8 @@ html.lc-grip-held .toast-region, html.lc-grip-held .toast-region * { pointer-eve
 .ui-toast-btn { border: 1.5px solid #fff !important; background: transparent !important; color: #fff !important; padding: 4px 9px !important; font: 700 12.5px/1.2 system-ui, sans-serif !important; white-space: nowrap; cursor: pointer; min-height: 0 !important; box-shadow: none !important; border-radius: 0 !important; transform: none !important; }
 .ui-toast-btn:hover, .ui-toast-btn:focus-visible { background: rgba(255, 255, 255, .16) !important; outline: 2px solid #5b9bff; outline-offset: 1px; }
 .ui-toast-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ui-toast-x { flex: none; margin: -4px -6px -4px 0; width: 28px; height: 28px; display: inline-grid; place-items: center; border: 0 !important; background: transparent !important; color: #fff !important; font: 700 15px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none !important; border-radius: 0 !important; opacity: .75; }
+.ui-toast-x:hover, .ui-toast-x:focus-visible { opacity: 1; background: rgba(255, 255, 255, .16) !important; outline: 2px solid #5b9bff; outline-offset: 1px; }
 .ui-toast-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #5b9bff; pointer-events: none; }
 .toast.ui-toast.is-paused .ui-toast-bar { background: #9cc1ff; }
 

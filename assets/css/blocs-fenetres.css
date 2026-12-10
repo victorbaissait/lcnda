@@ -1,0 +1,58 @@
+/* LCNDA — 🧩 Les fenêtres « ajouter / créer un bloc » : une seule mise en page, un seul jeu de classes.
+ *  Modèle : Réglages → Éditeur de blocs → « ＋ Nouveau bloc » → « Par quoi commencer ? » (heritage-more.js, heritage-modeles-blocs.js).
+ *  Aussi : Fiche → « ＋ Ajouter un bloc » (heritage-fiches.js), Enquête → « Bibliothèque des blocs » (heritage-enquete-perso.js, openLibrary),
+ *  « ＋ Une partie… » / « ＋ Un onglet… » d'un bloc composé (heritage-blocs-communs.js, partPicker), « 📋 À partir d'un bloc existant »,
+ *  les tuiles « 🧩 Blocs en plus » de la fiche d'une personne (heritage-blocs-personne-plus.js).
+ *  dialog.blk-pick : large (1700 px au plus) · .blk-pick-grid : 5 colonnes au plus, moins quand c'est étroit, une seule à 390 px ·
+ *  .blk-pick-card : l'icône en haut, le titre en gras, une phrase ; bord noir net, coins carrés, ombre bleue décalée ·
+ *  .blk-lib-search : la 🔍 collée en haut, opaque sur toute la largeur (les cartes ne se voient plus à travers ni au-dessus).
+ *  Essais : tests/test-blocs-fenetres.js */
+:root { --blk-pick-bg: var(--card-bg, #fff); --blk-pick-px: 20px; }
+:root[data-theme="dark"] { --blk-pick-bg: #212121; }
+
+dialog.modal.blk-pick { width: min(1700px, calc(100vw - 32px)); max-width: calc(100vw - 32px); }
+dialog.blk-pick :is(.h-dialog-body, .enq-dlg-body) { display: block; padding: 0 var(--blk-pick-px) 14px; max-height: calc(92vh - 150px); overflow: auto; }
+dialog.blk-pick .enq-dlg-body > p.muted, dialog.blk-pick .h-dialog-body > p.muted { margin: 4px 0 8px; }
+
+/* 🔍 la recherche : collée en haut, opaque d'un bord à l'autre, de l'air au-dessus et au-dessous */
+dialog.blk-pick .blk-lib-search { position: sticky; top: 0; z-index: 20; display: block; margin: 0 calc(-1 * var(--blk-pick-px)) 10px; padding: 14px var(--blk-pick-px) 12px; background: var(--blk-pick-bg); border-bottom: 2px solid var(--ink); }
+dialog.blk-pick .blk-lib-search input { width: 100%; box-sizing: border-box; font-size: 16px; }
+.blk-lib-search { z-index: 20; background: var(--blk-pick-bg); }
+/* « Nouveau bloc » : de l'air entre « Pour quoi fabriques-tu ce bloc ? » et la recherche */
+dialog.blk-pick .h-be-targets { margin: 14px 0 16px; }
+
+/* 🗂 les rubriques repliables (▾ ouverte, ▸ fermée) */
+dialog.blk-pick .blk-lib-grp { margin: 0 0 12px; border-top: 2px solid var(--ink); padding-top: 6px; }
+dialog.blk-pick .blk-lib-grp > summary { cursor: pointer; list-style: none; padding: 6px 0; display: flex; align-items: center; gap: 8px; }
+dialog.blk-pick .blk-lib-grp > summary::-webkit-details-marker { display: none; }
+dialog.blk-pick .blk-lib-grp > summary::before { content: '▾'; display: inline-block; width: 1em; font-size: 1.05em; line-height: 1; transition: transform .12s; }
+dialog.blk-pick .blk-lib-grp:not([open]) > summary::before { transform: rotate(-90deg); }
+dialog.blk-pick .blk-lib-grp > summary h3 { display: inline; margin: 0; font-size: 1rem; }
+dialog.blk-pick h4 { margin: 14px 0 6px; }
+
+/* 🧱 la grille : 5 colonnes au plus, chaque carte 210 px au moins (donc moins de colonnes quand c'est étroit) */
+.blk-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(210px, calc((100% - 4 * 12px) / 5)), 1fr)); gap: 12px; margin: 6px 0 4px; }
+@media (max-width: 520px) { .blk-pick-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* 🃏 la carte : icône en haut, titre en gras, une phrase */
+.blk-pick-grid > .blk-pick-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 0; margin: 0; padding: 14px 14px 12px; border: 2px solid var(--ink); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink); text-align: left; font: inherit; cursor: pointer; box-shadow: none; opacity: 1; transform: none; }
+.blk-pick-grid > .blk-pick-card > .blk-pick-ico { display: block; font-size: 1.9rem; line-height: 1.1; grid-area: auto; }
+.blk-pick-grid > .blk-pick-card > :is(strong, b) { display: block; font-weight: 700; font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; grid-area: auto; }
+.blk-pick-grid > .blk-pick-card > small { display: block; color: var(--muted); font-size: .86rem; line-height: 1.35; overflow-wrap: anywhere; grid-area: auto; }
+.blk-pick-grid > .blk-pick-card > img { max-width: 100%; height: auto; }
+.blk-pick-grid > .blk-pick-card:hover, .blk-pick-grid > .blk-pick-card:focus-visible { border-color: var(--ink); box-shadow: 5px 5px 0 var(--blue-bright); transform: translate(-1px, -1px); }
+.blk-pick-grid > .blk-pick-card:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.blk-pick-grid > .blk-pick-card[hidden] { display: none; }
+.blk-pick-grid > .blk-pick-card[disabled] { cursor: default; opacity: .72; box-shadow: none; transform: none; }
+.blk-pick-grid > .blk-pick-card.is-there { opacity: .8; }
+.blk-pick-grid > .blk-pick-card.is-on { background: var(--blue-soft); }
+.blk-pick-grid > .blk-pick-card.is-merged { border-style: dashed; }
+.h-be-first.blk-pick-grid > .blk-pick-card { box-shadow: var(--shadow-small); }
+
+/* 📷 « Identifier une photo » : le lien vers 🔎 Enquête photo dans l'éditeur */
+.h-be-photo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px; border: 2px solid var(--ink); background: var(--blue-soft); }
+
+:root[data-theme="dark"] .blk-pick-grid > .blk-pick-card { background: #242424; color: #e8e8e8; border-color: #e8e8e8; }
+:root[data-theme="dark"] .blk-pick-grid > .blk-pick-card > small { color: #b4b4b4; }
+:root[data-theme="dark"] .blk-pick-grid > .blk-pick-card.is-on { background: #1d2a44; }
+:root[data-theme="dark"] dialog.blk-pick .blk-lib-search { border-bottom-color: #e8e8e8; }

@@ -155,11 +155,11 @@ echo json_encode(topic_kits_kiosk($pdo, $blocks), JSON_UNESCAPED_UNICODE);`));
         await t('« ＋ Ajouter un bloc » : les 14 de toujours d’abord, dans leur ordre ; puis Organiser, Montrer, Sourcer, Débattre, Relier, Le lieu et l’époque, La famille, Raconter et partager, Mise en page', async () => {
             await openAdd();
             const r = await p.evaluate(() => { const d = document.querySelector('dialog[open]');
-                return {all: [...d.querySelectorAll('input[name=kind]')].map(x => x.value), first: [...d.querySelectorAll('[data-blk-lib-grp]')][0]?.dataset.blkLibGrp, firstTitle: d.querySelector('[data-blk-lib-grp] summary')?.textContent.trim(),
-                    habituels: [...d.querySelectorAll('[data-blk-lib-grp="habituels"] input[name=kind]')].map(x => x.value), grps: [...d.querySelectorAll('[data-blk-lib-grp]')].map(x => x.dataset.blkLibGrp), checked: d.querySelector('input[name=kind]:checked')?.value,
+                return {all: [...d.querySelectorAll('[data-fi-kind]')].map(x => x.dataset.fiKind), radios: d.querySelectorAll('input[type=radio]').length, first: [...d.querySelectorAll('[data-blk-lib-grp]')][0]?.dataset.blkLibGrp, firstTitle: d.querySelector('[data-blk-lib-grp] summary')?.textContent.trim(),
+                    habituels: [...d.querySelectorAll('[data-blk-lib-grp="habituels"] [data-fi-kind]')].map(x => x.dataset.fiKind), grps: [...d.querySelectorAll('[data-blk-lib-grp]')].map(x => x.dataset.blkLibGrp), checked: d.querySelector('[data-blk-lib-card][data-fi-kind]')?.dataset.fiKind,
                     open: [...d.querySelectorAll('details[data-blk-lib-grp]')].every(x => x.open)}; });
             assert.deepStrictEqual(r.all.slice(0, 14), HABITUELS, 'les 14 tuiles de toujours, dans l’ordre');
-            assert.deepStrictEqual(r.habituels, HABITUELS); assert.strictEqual(r.first, 'habituels'); assert.match(r.firstTitle, /Les blocs habituels/); assert.strictEqual(r.checked, 'text');
+            assert.deepStrictEqual(r.habituels, HABITUELS); assert.strictEqual(r.first, 'habituels'); assert.match(r.firstTitle, /Les blocs habituels/); assert.strictEqual(r.checked, 'text', 'la première carte : Texte'); assert.strictEqual(r.radios, 0, 'des cartes à cliquer, sans bouton radio');
             assert.deepStrictEqual(r.grps, ['habituels', 'mesblocs', 'organiser', 'montrer', 'sourcer', 'debattre', 'relier', 'epoque', 'famille', 'raconter', 'mise'], '⭐ Mes blocs juste après les blocs habituels'); assert.ok(r.open, 'rubriques ouvertes au départ');
             assert.deepStrictEqual(r.all.slice(14).map(x => x.replace(/^kit:/, '')).sort(), [...SHARED].sort(), 'les sortes partagées, une fois chacune');
             for (const k of ENQ_ONLY) assert.ok(!r.all.includes('kit:' + k), `« ${k} » n’est pas proposé dans une fiche`);
@@ -196,7 +196,7 @@ echo json_encode(topic_kits_kiosk($pdo, $blocks), JSON_UNESCAPED_UNICODE);`));
         });
 
         /* ═════════ 4. chaque sorte : créer, ↶ ═════════ */
-        const addKit = async kind => { await openAdd(); await p.evaluate(k => { const i = document.querySelector(`dialog[open] input[name=kind][value="kit:${k}"]`); i.closest('details').open = true; i.checked = true; }, kind); await p.click('dialog[open] .modal-actions [type=submit]');
+        const addKit = async kind => { await openAdd(); await p.evaluate(k => { const i = document.querySelector(`dialog[open] [data-fi-kind="kit:${k}"]`); i.closest('details').open = true; i.click(); }, kind);
             await p.waitForFunction(() => !document.querySelector('dialog[open] [data-blk-lib-q]')); await p.waitForFunction(k => [...document.querySelectorAll('#workspace .h-fi-kit')].length && window.LCNDA_APP.state.module === 'fiches', kind); await sleep(500); };
         await t('créer un bloc riche : posé tout de suite en bas, enregistré ; « ↶ Annuler » le retire (sans fenêtre de confirmation)', async () => {
             let confirms = 0; p.on('dialog', d => { confirms++; d.dismiss().catch(() => {}); });
