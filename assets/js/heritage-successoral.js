@@ -311,8 +311,9 @@
                 if (!body.death_date_text) delete body.death_date_text; // repris de la fiche
                 let r; try { r = await post(body); } catch (e) { toast(e.message, 'error'); return false; }
                 await ext.complEtudes?.caseSubmit?.(form, Number(r?.id || d.id) || 0); // 🏛 l'étude de notaire (heritage-complements.js)
+                const tpl = data ? null : await ext.succCaseSubmit?.(form, Number(r?.id) || 0); // 📋 le modèle de dossier choisi (heritage-successoral-plus4.js)
                 if (!data) {
-                    A().undoToast(i18n('Dossier ouvert'), {undo: async () => { await post({op: 'delete', id: r.id}); openCase(0); }});
+                    A().undoToast(tpl ? i18n('Dossier ouvert avec le modèle « {m} »', {m: tpl}) : i18n('Dossier ouvert'), {undo: async () => { await post({op: 'delete', id: r.id}); openCase(0); }});
                     cur.tab = 'heirs'; openCase(r.id, 'heirs');
                 } else { A().undoToast(i18n('Dossier enregistré'), {undo: async () => { await post({op: 'save', id: d.id, ...r.prev}); reload(); }}); reload(); }
             }});

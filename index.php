@@ -200,6 +200,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/successoral.css?v=10">
     <link rel="stylesheet" href="assets/css/successoral-plus2.css?v=2">
     <link rel="stylesheet" href="assets/css/successoral-plus3.css?v=2"><!-- 🧰 Successions : boîte à outils d’un dossier -->
+    <link rel="stylesheet" href="assets/css/successoral-plus4.css?v=1"><!-- 🧮 Successions : quatorze ajouts, bloc partagé « Dossier de succession » -->
     <link rel="stylesheet" href="assets/css/complements.css?v=3">
     <link rel="stylesheet" href="assets/css/verrou.css?v=2">
     <link rel="stylesheet" href="assets/css/reseau-local.css?v=4">
@@ -1266,7 +1267,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=158"></script>
+<script src="assets/js/app-i18n.js?v=159"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1302,6 +1303,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-blocs-enquetes-2.js?v=1" defer></script><!-- 🧱 blocs d’enquête, 2e série : plan de recherche, recensement à dépouiller, table décennale, registres matricules, actes notariés, demandes en ligne, chronologie des indices, calcul de l’âge, bloc de la fiche d’une personne ; partage enquête ↔ fiches -->
 <script src="assets/js/heritage-blocs-enquetes-2b.js?v=1" defer></script><!-- 🧱 suite : grille des écritures, parrains et témoins, arbre des noms, distances, rapport de preuve, pistes écartées, résumé en une phrase, passer le relais, envoyer vers une fiche -->
 <script src="assets/js/heritage-fiches-plus.js?v=1" defer></script><!-- 📒 10 blocs de plus : recette, objet de famille, lettre, chiffres clés, arbre, chronologie mondiale, carte, notes, le saviez-vous, audio/vidéo (lib/fiches_plus.php) -->
+<script src="assets/js/heritage-blocs-succ.js?v=1" defer></script><!-- ⚖️ bloc partagé « Dossier de succession » (enquêtes et fiches) -->
 <script src="assets/js/heritage-fiches-plus2.js?v=1" defer></script><!-- 📒 🖨 mise en page à l’impression, 📕 page de garde, 8 modèles, Réglages « Fiches : impression » -->
 <script src="assets/js/heritage-mes-blocs.js?v=1" defer></script><!-- ⭐ « Mes blocs » dans les enquêtes et les fiches : un bloc fait dans l’Éditeur de blocs, qui suit sa définition (chargé avant la page à la carte) -->
 <script src="assets/js/heritage-enquete-perso.js?v=20" defer></script><!-- 🧩 page d’une enquête à la carte : blocs, cadres à soi, documents, cotes, états et champs des pistes, frise / carte / tableau, modèles -->
@@ -1685,14 +1687,16 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-successoral-outils-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral-plus2-core.js?v=5" defer></script>
 <script src="assets/js/heritage-successoral-plus3-core.js?v=1" defer></script>
-<script src="assets/js/heritage-successoral.js?v=24" defer></script>
+<script src="assets/js/heritage-successoral-plus4-core.js?v=1" defer></script>
+<script src="assets/js/heritage-successoral.js?v=25" defer></script>
 <script src="assets/js/heritage-successoral-dossiers.js?v=15" defer></script>
-<script src="assets/js/heritage-successoral-outils.js?v=3" defer></script>
+<script src="assets/js/heritage-successoral-outils.js?v=4" defer></script>
 <script src="assets/js/heritage-successoral-plus2.js?v=7" defer></script>
 <script src="assets/js/heritage-successoral-plus2b.js?v=6" defer></script>
 <script src="assets/js/heritage-successoral-plus3.js?v=1" defer></script><!-- 🧰 Successions : dix outils de plus (boîte à outils d’un dossier) -->
 <script src="assets/js/heritage-successoral-droit-core.js?v=2" defer></script>
-<script src="assets/js/heritage-successoral-droit.js?v=4" defer></script>
+<script src="assets/js/heritage-successoral-droit.js?v=5" defer></script>
+<script src="assets/js/heritage-successoral-plus4.js?v=1" defer></script><!-- 🧮 Successions : quatorze ajouts (onglet Succession, rentabilité, rapport annuel, modèles) -->
 <script src="assets/js/heritage-successoral-audit.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-onglets.js?v=1" defer></script><!-- 🗂 Successions : Organiser les onglets, onglets à moi -->
 <script src="assets/js/heritage-complements-core.js?v=3" defer></script>

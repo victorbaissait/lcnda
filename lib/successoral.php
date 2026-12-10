@@ -29,6 +29,7 @@ require_once __DIR__ . '/successoral_dossiers.php'; // rangement, filtre ⚖️,
 require_once __DIR__ . '/successoral_outils.php'; // ⏱ chronomètre, 🔔 échéances, ✉️ courriers en série, modèles à soi (migration 93)
 require_once __DIR__ . '/successoral_plus2.php';
 require_once __DIR__ . '/successoral_plus3.php'; // 🧰 dix outils de plus : boîte à outils d'un dossier (tables créées par succ_p3_ensure, sans migration)
+require_once __DIR__ . '/successoral_plus4.php'; // 🧮 quatorze ajouts : onglet « Succession » d'un dossier, rentabilité, rapport annuel (tables créées par succ_p4_ensure, sans migration)
 require_once __DIR__ . '/successoral_droit.php'; // ⚖️ le droit en plus : loi de l'époque, testament, cascade, régime, droits, suivi des héritiers // ⚰️ 📋 📞 📮 🧾 📈 🤝 🗺 📝 💶 🔗 🗓 👥 🕵️ 📦 : quinze outils de plus et cinq idées (migration 97)
 
 const SUCC_STATES = ['ouvert', 'recherche', 'trouves', 'remis', 'clos', 'archive'];
@@ -343,6 +344,7 @@ function succ_case_out(PDO $pdo, array $r): array
         'contact' => (function_exists('succ_contacts_of') ? succ_contacts_of($pdo, $id) : []) ?: new stdClass(), 'count_private' => function_exists('succ_settings') ? (bool) succ_settings()['private_heirs'] : true,
         'p2' => function_exists('succ_p2_case_extra') ? (succ_p2_case_extra($pdo, $id, $r, $graph) ?: new stdClass()) : new stdClass(), // ⚖️ outils de plus (successoral_plus2.php)
         'p3' => function_exists('succ_p3_case_extra') ? succ_p3_case_extra($pdo, $id, $r) : new stdClass(), // 🧰 boîte à outils (successoral_plus3.php)
+        'p4' => function_exists('succ_p4_case_extra') ? succ_p4_case_extra($pdo, $id, $r) : new stdClass(), // 🧮 onglet « Succession » (successoral_plus4.php)
         'updated_at' => (string) $r['updated_at'], 'created_at' => (string) $r['created_at']];
 }
 
@@ -696,6 +698,7 @@ function successoral_api_get(PDO $pdo, array $g): array
     $op = scalar_text($g['op'] ?? 'list', 'op');
     $p2 = succ_p2_get($pdo, $op, $g); if ($p2 !== null) { return $p2; } // ⚖️ outils de plus (successoral_plus2.php)
     $p3 = succ_p3_get($pdo, $op, $g); if ($p3 !== null) { return $p3; } // 🧰 boîte à outils (successoral_plus3.php)
+    $p4 = succ_p4_get($pdo, $op, $g); if ($p4 !== null) { return $p4; } // 🧮 onglet « Succession », rentabilité, rapport annuel (successoral_plus4.php)
     $tools = succ_outils_get($pdo, $op, $g); if ($tools !== null) { return $tools; } // ✉️ modèles à soi (successoral_outils.php)
     if ($op === 'archive_download') { succ_archive_download((string) ($g['token'] ?? '')); }
     $more = succ_dossiers_get($pdo, $op, $g); if ($more !== null) { return $more; } // ⚖️ dossiers : rangement, filtre, rattachement (successoral_dossiers.php)
@@ -726,6 +729,7 @@ function successoral_api_post(PDO $pdo, array $d): array
     $op = scalar_text($d['op'] ?? '', 'op');
     $p2 = succ_p2_post($pdo, $op, $d); if ($p2 !== null) { return $p2; } // ⚖️ outils de plus (successoral_plus2.php)
     $p3 = succ_p3_post($pdo, $op, $d); if ($p3 !== null) { return $p3; } // 🧰 boîte à outils (successoral_plus3.php)
+    $p4 = succ_p4_post($pdo, $op, $d); if ($p4 !== null) { return $p4; } // 🧮 onglet « Succession » (successoral_plus4.php)
     $tools = succ_outils_post($pdo, $op, $d); if ($tools !== null) { return $tools; } // ⏱ 🔔 ✉️ (successoral_outils.php)
     $more = succ_dossiers_post($pdo, $op, $d); if ($more !== null) { return $more; } // ⚖️ dossiers (successoral_dossiers.php)
     if (str_starts_with($op, 'au_')) { require_once __DIR__ . '/successoral_audit.php'; return succ_audit_post($pdo, $op, $d); } // 👥 chargé du dossier (audit des onglets)

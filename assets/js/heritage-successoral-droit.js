@@ -52,7 +52,7 @@
         } catch (e) { A().toast(e.message, 'error'); }
     }
     // les montants : seulement le temps que l'onglet est ouvert (jamais gardés)
-    const MEM = new Map(); const mem = D => { if (!MEM.has(D.id)) MEM.set(D.id, {net: '', propres: '', communs: '', donations: [], legs: []}); return MEM.get(D.id); };
+    const MEM = new Map(); const mem = D => { if (!MEM.has(D.id)) MEM.set(D.id, {net: '', propres: '', communs: '', donations: [], legs: [], ...(ext.succPlus4?.droitPrefill?.(D) || {})}); return MEM.get(D.id); }; // 🧾 🎁 repris de l'onglet 🧮 Succession (inventaire, donations)
 
     /* ═════ ⚖️ Droit et parts ═════ */
     function recompute(D, extra = {}) {

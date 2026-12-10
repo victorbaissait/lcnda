@@ -25,6 +25,17 @@ const S = require('../assets/js/heritage-successoral-core.js');
 const O = require('../assets/js/heritage-successoral-outils-core.js');
 const TP = require('../assets/js/app-onglets-plus.js');
 
+// un onglet du dossier : visible → clic ; sinon (rangé dans « Plus ▾ », la ligne est pleine) → on l'ouvre par « Plus ▾ », comme on le ferait à la main
+const succTab = async (pg, k) => {
+    const sel = `[data-succ-tab="${k}"]`; await pg.waitForSelector(sel, {state: 'attached'});
+    const {out, title} = await pg.$eval(sel, b => ({out: b.classList.contains('succ-tab-out') || !b.offsetWidth, title: b.getAttribute('title') || b.textContent.trim()}));
+    if (!out) return pg.click(sel);
+    await pg.click('[data-succ-more]'); await pg.waitForSelector('.ui-actmenu .ui-actmenu-i');
+    const item = pg.locator('.ui-actmenu .ui-actmenu-i', {hasText: title}).first();
+    assert.ok(await item.count(), `« ${title} » est proposé dans « Plus ▾ »`);
+    await item.click();
+    await pg.waitForFunction(s => document.querySelector(s)?.classList.contains('is-active'), sel, {timeout: 10000});
+};
 const appRoot = path.resolve(__dirname, '..');
 const UX = process.env.SHOTS || '/tmp/claude-0/sp/succ';
 const XSS = '<img src=x onerror=window.__xss=1>';
@@ -408,7 +419,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 await pg.click('[data-succ-chrono="start"]'); await pg.waitForSelector('#succ-chrono-float');
                 assert.match(await pg.textContent('#succ-chrono-float'), /⏱ 2026-014/); assert.match(await pg.title(), /^⏱ 2026-014 · /);
                 assert.ok(await pg.$('.succ-page [data-succ-chrono="stop"]'));
-                await pg.click('[data-succ-tab="pieces"]'); await pg.waitForTimeout(300);
+                await succTab(pg, 'pieces'); await pg.waitForTimeout(300);
                 // on fait comme si 1 h 05 étaient passées
                 await pg.evaluate(() => { const st = JSON.parse(localStorage.getItem('lcnda-succ-chrono')); st.start = Date.now() - 65 * 60000; localStorage.setItem('lcnda-succ-chrono', JSON.stringify(st)); localStorage.setItem('lcnda-succ-chrono-act', String(Date.now())); });
                 await pg.waitForTimeout(1200); await pg.locator('.succ-page .page-header').scrollIntoViewIfNeeded(); await shot(pg, 'chrono-1440');
@@ -420,7 +431,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 await pg.click('dialog[open] [type=submit]'); await toastHas(pg, /1 h 05 notées dans le dossier 2026-014/);
                 assert.equal(await pg.$('#succ-chrono-float'), null);
                 const D = await get('get', { id: A }); const f = D.fees.find(x => x.source === 'chrono'); assert.equal(f.minutes, 65);
-                await pg.click('[data-succ-tab="fees"]'); await pg.waitForSelector('[data-succ-fee-edit]');
+                await succTab(pg, 'fees'); await pg.waitForSelector('[data-succ-fee-edit]');
                 assert.match(await pg.textContent('.succ-table'), /⏱/); await shot(pg, 'temps-1440');
                 await pg.locator('.toast-region button:has-text("Annuler")').last().click(); await pg.waitForTimeout(800);
                 assert.equal((await get('get', { id: A })).fees.filter(x => x.source === 'chrono').length, 0, '↶ Annuler');
@@ -571,9 +582,9 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                     await pg.evaluate(id => window.LCNDA_EXT.successoral.openCase(id, 'heirs'), A); await pg.waitForSelector('[data-succ-chrono="start"]');
                     await pg.click('[data-succ-chrono="start"]'); await pg.waitForSelector('#succ-chrono-float'); await noSide(pg); await shot(pg, `chrono-${tag}`);
                     await pg.click('[data-succ-eur-mode="eur"]'); await pg.fill('[data-succ-eur-amount]', '187450.5'); await pg.waitForSelector('[data-succ-eur-table]'); await noSide(pg); await pg.locator('.succ-eur-box').scrollIntoViewIfNeeded(); await shot(pg, `euros-${tag}`);
-                    await pg.click('[data-succ-tab="notary"]'); await pg.waitForSelector('.succ-ck-box'); await noSide(pg); await shot(pg, `avant-notaire-${tag}`);
+                    await succTab(pg, 'notary'); await pg.waitForSelector('.succ-ck-box'); await noSide(pg); await shot(pg, `avant-notaire-${tag}`);
                     await pg.locator('.succ-npreview .succ-chain').first().scrollIntoViewIfNeeded(); await shot(pg, `chaine-${tag}`);
-                    await pg.click('[data-succ-tab="contacts"]'); await pg.click('[data-succ-serial]'); await pg.waitForSelector('dialog[open] .succ-serial'); await pg.click('dialog[open] [data-succ-sview="preview"]'); await noSide(pg); await shot(pg, `serie-${tag}`);
+                    await succTab(pg, 'contacts'); await pg.click('[data-succ-serial]'); await pg.waitForSelector('dialog[open] .succ-serial'); await pg.click('dialog[open] [data-succ-sview="preview"]'); await noSide(pg); await shot(pg, `serie-${tag}`);
                     await pg.keyboard.press('Escape');
                     await pg.evaluate(() => localStorage.removeItem('lcnda-succ-chrono'));
                     assert.equal(await xss(pg), undefined); assert.deepEqual(errs, []); await ctx.close();

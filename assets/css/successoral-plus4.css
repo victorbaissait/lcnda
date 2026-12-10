@@ -1,0 +1,63 @@
+/* LCNDA — ⚖️ Dossiers de succession, quatorze ajouts : l'onglet 🧮 Succession (assets/js/heritage-successoral-plus4.js),
+ * 📊 Rentabilité, 📅 Rapport annuel, 📋 Modèles, et le bloc partagé « Dossier de succession » (assets/js/heritage-blocs-succ.js).
+ * Les cartes et la barre d'outils reprennent celles de la 🧰 Boîte à outils (successoral-plus3.css).
+ * Bordures noires nettes, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. */
+.sp4 { --sp4-ok: #1f8a4c; --sp4-bad: #c0392b; --sp4-soft: #f5f7fb; --sp3-soft: #f5f7fb; --sp4-bar: #055dff; display: grid; gap: 14px; min-width: 0; }
+:root[data-theme="dark"] .sp4, :root[data-theme="dark"] .modal .sp4-bars { --sp4-ok: #5fd08e; --sp4-bad: #ff8a7a; --sp4-soft: #1d2129; --sp3-soft: #1d2129; --sp4-bar: #6fa0ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sp4, :root:not([data-theme="light"]) .sp4-bars { --sp4-ok: #5fd08e; --sp4-bad: #ff8a7a; --sp4-soft: #1d2129; --sp3-soft: #1d2129; --sp4-bar: #6fa0ff; } }
+.sp4 .sp3-out, .sp4-law .sp3-out { white-space: normal; overflow-wrap: anywhere; }
+.sp4-panel, .sp4-box { min-width: 0; }
+.sp4-box p, .sp4-box h4 { overflow-wrap: anywhere; }
+.sp4-law { display: grid; gap: 6px; margin-bottom: 10px; }
+.sp4-law p { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; }
+
+/* les chiffres en tuiles */
+.sp4-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.sp4-tile { padding: 8px 10px; border: var(--line); border-radius: 0; background: var(--card-bg, #fff); box-shadow: 3px 3px 0 rgba(5, 93, 255, .25); min-width: 0; }
+.sp4-tile small { display: block; color: var(--muted); font-size: .8rem; }
+.sp4-tile b { display: block; font-size: 1.2rem; overflow-wrap: anywhere; }
+.sp4-tile.is-ok b { color: var(--sp4-ok, #1f8a4c); }
+.sp4-tile.is-bad b { color: var(--sp4-bad, #c0392b); }
+
+/* les tableaux */
+.sp4-table { width: 100%; }
+.sp4-table tr.is-passif td { color: var(--sp4-bad); }
+.sp4-table tr.is-in td, .sp4-table tr.is-changed td { background: var(--sp4-soft); }
+.sp4-table tr.is-out td { text-decoration: line-through; color: var(--muted); }
+.sp4-2705 td:first-child { width: 60%; }
+
+/* 🔮, 📋 */
+.sp4-simform, .sp4-tplbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin-bottom: 10px; }
+.sp4-simform label, .sp4-tplbar label { display: grid; gap: 2px; min-width: 0; flex: 1 1 200px; }
+.sp4-simform select, .sp4-tplbar select { max-width: 100%; }
+.sp4-tplbar { padding: 8px 10px; border: var(--line); background: var(--sp4-soft); }
+.sp4-tplpick { display: flex; flex-wrap: wrap; gap: 6px 14px; border: var(--line); padding: 6px 10px; margin: 0 0 10px; min-width: 0; }
+.sp4-tplopt { display: inline-flex; gap: 4px; align-items: center; }
+.sp4-tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.sp4-tpl { border: var(--line); padding: 10px 12px; box-shadow: 3px 3px 0 rgba(5, 93, 255, .25); background: var(--card-bg, #fff); min-width: 0; }
+.sp4-tpl h4 { margin: 0 0 4px; }
+.sp4-tpl ol { padding-left: 1.2em; margin: 6px 0 10px; }
+.sp4-year { display: inline-grid; gap: 2px; margin-bottom: 10px; }
+
+/* 📅 */
+.sp4-rdv { display: grid; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line-color, #d6d6d6); }
+.sp4-tl { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 6px; border-left: 3px solid var(--ink); }
+.sp4-tl li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 6px 8px; align-items: start; padding-left: 8px; overflow-wrap: anywhere; }
+.sp4-tl-d { font-weight: 700; white-space: nowrap; font-size: .88rem; }
+@media (max-width: 560px) { .sp4-tl li { grid-template-columns: auto minmax(0, 1fr); } .sp4-tl-d { grid-column: 1 / -1; } }
+
+/* 📊 les barres */
+.sp4-bars { width: 100%; max-width: 100%; height: auto; display: block; border: var(--line); background: var(--card-bg, #fff); margin: 6px 0 10px; }
+.sp4-bar { fill: var(--sp4-bar, #055dff); }
+.sp4-axis { stroke: var(--ink, #111); stroke-width: 1.5; }
+.sp4-bar-l { font-size: 11px; fill: var(--ink, #111); }
+.sp4-map { width: 100%; height: auto; }
+
+/* ⚖️ le bloc partagé « Dossier de succession » (enquêtes et fiches) */
+.ks-sum { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.ks-sum p { margin: 0; }
+.ks-heirs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ks-heirs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; padding: 4px 0; border-bottom: 1px solid var(--line-color, #d6d6d6); min-width: 0; }
+.ks-prog { position: relative; height: 16px; border: var(--line); border-radius: 0; background: var(--card-bg, #fff); }
+.ks-prog i { display: block; height: 100%; background: var(--blue, #055dff); }
+.ks-prog span { position: absolute; right: 4px; top: -1px; font-size: .78rem; font-weight: 700; color: var(--ink); }

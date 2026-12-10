@@ -69,9 +69,14 @@ function succ_p3_frac_ok(string $s): bool { return (bool) preg_match('/^\s*\d{1,
 function succ_p3_clean(string $tool, mixed $data): array
 {
     if (!isset(SUCC_P3_TOOLS[$tool])) { throw new LcndaBadInput('Outil inconnu.'); }
+    return succ_p3_clean_rules(SUCC_P3_TOOLS[$tool], SUCC_P3_NEED[$tool], $data);
+}
+/** une ligne vérifiée champ par champ d'après ses règles (aussi pour les outils de lib/successoral_plus4.php) */
+function succ_p3_clean_rules(array $rules, array $need, mixed $data): array
+{
     $d = is_array($data) ? $data : [];
     $out = [];
-    foreach (SUCC_P3_TOOLS[$tool] as $f => $rule) {
+    foreach ($rules as $f => $rule) {
         $v = $d[$f] ?? null;
         [$type, $arg] = array_pad(explode(':', $rule, 2), 2, '');
         switch ($type) {
@@ -96,7 +101,7 @@ function succ_p3_clean(string $tool, mixed $data): array
             }
         }
     }
-    foreach (SUCC_P3_NEED[$tool] as $f) { if (($out[$f] ?? '') === '' || $out[$f] === null) { throw new LcndaBadInput('Il manque l’essentiel : remplis au moins le premier champ.'); } }
+    foreach ($need as $f) { if (($out[$f] ?? '') === '' || $out[$f] === null) { throw new LcndaBadInput('Il manque l’essentiel : remplis au moins le premier champ.'); } }
     return $out;
 }
 
@@ -241,7 +246,7 @@ function succ_p3_purge_list(PDO $pdo): array
     return $out;
 }
 /** ce que la purge efface : les données de travail du dossier ; ce qui reste : son numéro, son titre, son journal, et les fiches de la généalogie */
-const SUCC_P3_PURGE_TABLES = ['succ_p3_items', 'succ_calls', 'succ_questionnaires', 'succ_pieces', 'succ_insee_checks'];
+const SUCC_P3_PURGE_TABLES = ['succ_p3_items', 'succ_p4_items', 'succ_calls', 'succ_questionnaires', 'succ_pieces', 'succ_insee_checks'];
 function succ_p3_purge(PDO $pdo, array $d): array
 {
     $cid = safe_int($d['case_id'] ?? 0); $c = succ_row($pdo, $cid);

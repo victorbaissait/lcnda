@@ -318,9 +318,11 @@
 
     /* ══════════ B5. 📊 Les parts en euros ══════════ */
     const euro = {caseId: 0, text: '', mode: 'frac', confirmed: ''}; // en mémoire seulement : jamais gardé, effacé en quittant le dossier
-    outils.forget = id => { if (euro.caseId !== id) { euro.caseId = id; euro.text = ''; euro.mode = 'frac'; euro.confirmed = ''; } };
+    outils.forget = id => { if (euro.caseId !== id) { euro.caseId = id; euro.text = ''; euro.mode = 'frac'; euro.confirmed = ''; euro.from = ''; } };
     outils.euroMode = () => euro.mode;
     outils.setEuroMode = m => { euro.mode = m === 'eur' ? 'eur' : 'frac'; };
+    /** 🧾 l'actif net de l'inventaire (onglet 🧮 Succession, heritage-successoral-plus4.js) : repris quand rien n'est tapé */
+    outils.setEuroText = (id, text) => { outils.forget(id); euro.text = String(text ?? ''); euro.confirmed = ''; euro.from = 'inv'; };
     const seps = () => O().sepsOf(window.LCNDA_I18N?.fmtNumber ? window.LCNDA_I18N.fmtNumber(12345.5, {minimumFractionDigits: 1, maximumFractionDigits: 1}) : '') || 'fr-FR';
     const money = c => `${O().formatCents(c, seps())} €`;
     /** le % des contrats (💶 Temps et frais, « Honoraires d'un contrat » par héritier) et s'il est signé */
@@ -351,14 +353,16 @@
     /** 👥 Héritiers : la bascule « Fractions | 💶 En euros » ; en euros, le champ et le tableau */
     outils.heirsSwitch = () => `<div class="segmented succ-eur-switch" role="tablist" aria-label="${esc(i18n('📊 Part de chacun en euros'))}"><button type="button" role="tab" data-succ-eur-mode="frac" class="${euro.mode !== 'eur' ? 'is-active' : ''}" aria-selected="${euro.mode !== 'eur'}">${esc(i18n('Fractions'))}</button><button type="button" role="tab" data-succ-eur-mode="eur" class="${euro.mode === 'eur' ? 'is-active' : ''}" aria-selected="${euro.mode === 'eur'}">${esc(i18n('💶 En euros'))}</button></div>`;
     outils.heirsEuros = (box, D, R) => {
+        outils.forget(D.id);
+        if (!euro.text) { const n = ext.succPlus4?.netText?.(D); if (n) { euro.text = n; euro.from = 'inv'; } }
         box.innerHTML = `<section class="succ-box succ-eur-box"><div class="succ-box-head"><h3>${esc(i18n('📊 Part de chacun en euros'))}</h3><div class="succ-acts"><button type="button" class="button small secondary" data-succ-eur-copy>${esc(i18n('⤓ Copier le tableau'))}</button><button type="button" class="button small secondary" data-succ-eur-print>${esc(i18n('🖨 Imprimer'))}</button></div></div>
             <label class="succ-eur-in">${esc(i18n('Actif net à partager (tapé par toi)'))}<span><input data-succ-eur-amount inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="40" value="${esc(euro.text)}" placeholder="187 450,00"> €</span></label>
-            <p class="ui-hint">${esc(i18n('D’après le notaire. Pas gardé : effacé quand tu fermes le dossier.'))}</p>
+            <p class="ui-hint">${esc(i18n(euro.from === 'inv' ? 'Repris de l’inventaire (🧮 Succession → 🧾 Inventaire). Tu peux le changer ici : pas gardé.' : 'D’après le notaire. Pas gardé : effacé quand tu fermes le dossier.'))}</p>
             ${UI().notice('warn', i18n('Hors droits de succession et frais : l’app ne calcule pas l’impôt. Ces montants sont un ordre d’idée, à faire vérifier par le notaire.'))}
             <div data-succ-eur-body>${euroBody(D, R)}</div>
             <p class="ui-hint">${esc(i18n('Commission = le % écrit dans « ＋ Honoraires d’un contrat » × le montant, arrondie au centime le plus proche, sans TVA ajoutée ; reste = montant − commission.'))}</p></section>`;
         const inp = box.querySelector('[data-succ-eur-amount]'), body = box.querySelector('[data-succ-eur-body]');
-        inp.addEventListener('input', () => { euro.text = inp.value; body.innerHTML = euroBody(D, R); });
+        inp.addEventListener('input', () => { euro.text = inp.value; euro.from = ''; body.innerHTML = euroBody(D, R); });
         box.addEventListener('click', async e => {
             if (e.target.closest('[data-succ-eur-ok]')) { euro.confirmed = euro.text; body.innerHTML = euroBody(D, R); return; }
             if (e.target.closest('[data-succ-eur-copy]')) {

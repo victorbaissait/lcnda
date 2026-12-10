@@ -672,7 +672,8 @@ function succ_bundle_case(PDO $pdo, int $caseId, array $opts = []): array
         'case' => $c, 'case_persons' => $cp, 'deadlines' => $q('SELECT * FROM succ_deadlines WHERE case_id=?'), 'pieces' => $q('SELECT * FROM succ_pieces WHERE case_id=?'),
         'journal' => $q('SELECT * FROM succ_journal WHERE case_id=? ORDER BY id'), 'fees' => $q('SELECT * FROM succ_fees WHERE case_id=?'), 'courriers' => $courriers]
         + (function_exists('succ_p2_bundle') && succ_p2_ready($pdo) ? succ_p2_bundle($pdo, $caseId) : []) // 📞 💶 ⚰️ 📋 et copie des factures (successoral_plus2.php)
-        + (function_exists('succ_p3_bundle') ? succ_p3_bundle($pdo, $caseId) : []); // 🧰 boîte à outils (successoral_plus3.php)
+        + (function_exists('succ_p3_bundle') ? succ_p3_bundle($pdo, $caseId) : []) // 🧰 boîte à outils (successoral_plus3.php)
+        + (function_exists('succ_p4_bundle') ? succ_p4_bundle($pdo, $caseId) : []); // 🧮 onglet « Succession » (successoral_plus4.php)
 }
 function succ_insert(PDO $to, string $table, array $row, array $set = [], bool $keepId = false): int
 {
@@ -794,6 +795,7 @@ function succ_bundle_import(PDO $to, array $b, string $mediaTo, ?callable $media
         if ($set['deceased_id']) { $to->prepare("INSERT OR IGNORE INTO succ_case_persons(case_id, person_id, role, how) VALUES(?,?, 'deceased', 'open')")->execute([$caseId, $set['deceased_id']]); }
         if (function_exists('succ_p2_bundle_import')) { succ_p2_bundle_import($to, $b, $caseId, $pmap, $cmap); } // ⚖️ outils de plus
         if (function_exists('succ_p3_bundle_import')) { succ_p3_bundle_import($to, $b, $caseId, $pmap); } // 🧰 boîte à outils
+        if (function_exists('succ_p4_bundle_import')) { succ_p4_bundle_import($to, $b, $caseId, $pmap); } // 🧮 onglet « Succession »
     }
     return ['map' => $pmap, 'case_id' => $caseId, 'similar' => $similar];
 }
