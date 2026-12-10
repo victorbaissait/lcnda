@@ -76,7 +76,10 @@ const RED = 'rgb(208, 24, 47)';
                         const w = document.getElementById('workspace');
                         // un cadre autour (vu par l'essai, sans le code de l'app) : une carte, un panneau, un bloc ; ou un trait sur 3 côtés / une ombre
                         let framed = null;
+                        // (le ⋯ d'une ligne de liste agit sur la ligne : le panneau qui contient la ligne n'est pas « son » cadre — heritage-cadres-pages.js, ROW)
+                        const row = b.closest('tbody > tr, [role="row"], .ui-row, [data-sel-id], li[class*="-row"]');
                         for (let e = b.parentElement; e && e !== w && e.parentElement !== w && !e.matches('.page'); e = e.parentElement) {
+                            if (row && e !== row && e.contains(row)) break;
                             if (e.matches('button, a, summary, header, nav, form, .page-actions, .ui-toolbar')) continue;
                             const cs = getComputedStyle(e), r = e.getBoundingClientRect();
                             const sides = ['Top', 'Right', 'Bottom', 'Left'].filter(s => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none').length;

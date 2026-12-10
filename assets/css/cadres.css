@@ -57,6 +57,8 @@
 .cadre-btn.cadre-float { position: absolute; top: 4px; right: 4px; z-index: 4; opacity: 0; transition: opacity .15s; background: var(--card-bg); color: var(--ink); }
 :hover > .cadre-btn.cadre-float, :focus-within > .cadre-btn.cadre-float, .cadre-btn.cadre-float:focus-visible { opacity: 1; }
 @media (hover: none) { .cadre-btn.cadre-float { opacity: .9; } }
+/* un bloc rangé par « ⚙︎ Ranger les blocs » a aussi son ⋯ dans ce coin (.pb-more, page-blocs.css) : le 🖌 se pose juste à sa gauche, jamais dessous */
+:has(> .pb-more) > .cadre-btn.cadre-float { right: 34px; }
 body.is-kiosk [data-cadre-block] { display: none !important; }
 
 /* ── le petit panneau (le design de l'app : traits noirs, coins carrés, .segmented, .button) ── */

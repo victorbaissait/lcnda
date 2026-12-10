@@ -433,5 +433,12 @@
     }
     // les outils du dessin, repris par les cartes complexes (heritage-diagram-cartes-plus10.js) : fond, zone, toile, relief, couleurs
     const kit = {frame, maskOf, rasterHref, rasterRects, ringsPath, zoneRef, zoneObj, zoneBox, padBox, bboxOf, inFrance, groupsZone, reliefState, reliefFor, reliefKey, RELIEF, stopsOf, hexRgb, nameAt, famContext, fmtKm, fmtMin, listRows, E};
+    // « Graphique » : des points de départ tout prêts dans « Depuis l'app » (heritage-diagram-graphique.js), comme les autres cartes
+    const PRESETS = [['Loin des lieux de toute ma base', {'[data-ld-kind]': ['fam'], '[data-cq="pop"]': 'all'}], ['Loin des lieux de mes ancêtres', {'[data-ld-kind]': ['fam'], '[data-cq="pop"]': 'anc'}],
+        ['Loin des naissances de mes ancêtres', {'[data-ld-kind]': ['fam'], '[data-cq="pop"]': 'anc', '[data-cq="ev"]': ['births']}],
+        ['Loin des lieux de ma branche paternelle', {'[data-ld-kind]': ['fam'], '[data-cq="pop"]': 'pat'}], ['Loin des lieux de ma branche maternelle', {'[data-ld-kind]': ['fam'], '[data-cq="pop"]': 'mat'}],
+        ['Loin des lieux d’un panier', {'[data-ld-kind]': ['basket']}]];
+    const presets = () => { const G = ext.diagramGraphique; if (G?.PANELS && !G.PANELS.loindist) G.PANELS.loindist = PRESETS.map(([l, set]) => [i18n(l), set]); };
+    presets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', presets);
     ext.diagramLoinDe = {core, kit, sample, loadSource, geoLists, famRows, basketRows, ptsOf, KIND: 'loindist'};
 })();

@@ -16,6 +16,7 @@
     'use strict';
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
+    let vichyN = 0; // 🏷️ étiquettes « Vichy » : un id de motif par dessin
     ext.tresorRelated = ext.tresorRelated || {};
     const A = () => window.LCNDA_APP;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
@@ -287,8 +288,10 @@
                 <div><span class="pk-lab">${esc(i18n('Le style'))}</span>${H.seg('style', [['old', i18n('À l’ancienne')], ['check', i18n('Vichy')]], 'old')}</div>`,
             draw: form => {
                 const e = form.elements, kind = H.segVal(form, 'kind'), st = H.segVal(form, 'style'), what = (e.recipe?.value || e.what.value || '').trim(), sub = [e.from.value, e.place.value, e.year.value].filter(Boolean);
-                const deco = (x, y, w, h) => st === 'check' ? `<pattern id="vichy" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="6" fill="#e9a3a3" opacity=".6"/><rect width="6" height="3" fill="#e9a3a3" opacity=".6"/></pattern><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#vichy)"/>` : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fbf3df"/>`;
-                let s = '', n = 0;
+                const deco = (x, y, w, h) => st === 'check' ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${vid})"/>` : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fbf3df"/>`;
+                // le motif Vichy : posé une seule fois (un id par dessin), toutes les étiquettes le reprennent
+                const vid = 'vichy' + (++vichyN); // un id par dessin (l'aperçu et la fenêtre d'impression peuvent être dans la page ensemble)
+                let s = st === 'check' ? `<defs><pattern id="${vid}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="6" fill="#e9a3a3" opacity=".6"/><rect width="6" height="3" fill="#e9a3a3" opacity=".6"/></pattern></defs>` : '', n = 0;
                 if (kind === 'jam') { for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) { const cx = 40 + i * 65, cy = 45 + j * 66; n++;
                     s += `<clipPath id="c${n}"><circle cx="${cx}" cy="${cy}" r="30"/></clipPath><g clip-path="url(#c${n})">${deco(cx - 30, cy - 30, 60, 60)}</g><circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="#111" stroke-width="0.8"/><circle cx="${cx}" cy="${cy}" r="18" fill="#fff" stroke="#8a2a2a" stroke-width="0.5"/>${H.lines(cx, cy - 3, H.wrap(what, 16).slice(0, 2), 4.2, 1.2, 'text-anchor="middle" font-weight="700"')}<text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="3.4">${H.x(e.year.value)}</text><text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="2.6">${H.x((e.from.value || '').slice(0, 34))}</text>`; } }
                 else { const [cols, rows, w, h] = kind === 'wine' ? [2, 2, 85, 115] : [2, 5, 88, 50];

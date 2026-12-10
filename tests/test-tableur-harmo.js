@@ -165,7 +165,8 @@ const SHOTS = process.env.TABLEUR_SHOTS || '';
         await page.locator(`${dlg} [name="st_max"]`).check(); await page.waitForTimeout(300);
         eq(await E(() => JSON.parse(localStorage.getItem('genealogie-tableur')).status), ['sum', 'avg', 'count', 'max'], 'barre du bas : Maximum ajouté');
         const undo = page.getByRole('button', { name: /Annuler/ }).last(); await undo.click(); await page.waitForTimeout(300);
-        eq(await E(() => JSON.parse(localStorage.getItem('genealogie-tableur')).status), ['sum', 'avg', 'count'], 'H7 « ↶ Annuler » défait le dernier réglage');
+        // (plusieurs changements de suite dans la même fenêtre : un seul message, son « ↶ Annuler » remet tout comme à l'ouverture — app-editeurs.js, test-toast-fermer.js)
+        eq(await E(() => JSON.parse(localStorage.getItem('genealogie-tableur') || '{}').status), undefined, 'H7 « ↶ Annuler » remet les réglages comme à l’ouverture de la fenêtre');
         if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'k2-reglages.png') });
         await page.locator('dialog[open]:has([name="grid"]) [data-ui-reset]').click(); await page.waitForTimeout(300);
         ok(await E(() => { const p = JSON.parse(localStorage.getItem('genealogie-tableur') || '{}'); return p.grid === undefined; }), '↺ Remettre comme au départ');
