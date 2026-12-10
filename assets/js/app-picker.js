@@ -357,8 +357,10 @@
         if (kind === 'place' && !mixed) out.push({act: 'map', kind, text: q, muted: true, html: i18n('🗺 Choisir sur la carte')});
         return out;
     }
-    function headText(c, s) {
-        const st = S(s), kind = st.kind.includes(',') ? '' : st.kind;
+    function headText(c, s) { const st = S(s); return headFor(st.kind.includes(',') ? '' : st.kind, st.groups); }
+    /** L'en-tête de la liste (« 3 lieux de ta base · 12 communes de France », « 4 personnes trouvées »). */
+    function headFor(kind, groups) {
+        const st = {groups};
         if (kind === 'place') {
             const g = Object.fromEntries(st.groups.map(x => [x.key, x])), parts = [];
             if (g.base?.total) parts.push(i18n('{what} de ta base', {what: tPlural(g.base.total, 'lieu', 'lieux')}));
@@ -436,6 +438,79 @@
     const replaceOpen = () => document.querySelectorAll('.pk .pk-list:not([hidden])').forEach(l => { const el = l.closest('.pk'), c = CTRL.get(el); if (c) placeList(c, l.closest('.pk-search')); });
     window.addEventListener('resize', replaceOpen);
     document.addEventListener('scroll', e => { if (!e.target.closest?.('.pk-list') && document.querySelector('.pk .pk-list.pk-fixed:not([hidden])')) replaceOpen(); }, true);
+    /**
+     * 🔎 La liste standard sous une BARRE DE TEXTE (docs/REGLES-INTERFACE.md « Aussi dans les barres de recherche et l'autocomplétion ») :
+     * mêmes groupes (« Dans ta généalogie », « Communes de France », « Villes du monde »), même ligne (rowHtml : nom en gras, lettres tapées
+     * surlignées, ligne grise), même en-tête, mêmes touches ↑ ↓ Entrée Échap — sans la pastille d'un champ de choix.
+     *   const sg = LCNDA_PICKER.pickerSuggest(input, {ask: () => ({kind: 'place', q: 'treig'}) | null, onPick: (item, ask) => …,
+     *       fetch: (ask) => ({groups}) [défaut : picker_search], anchor: élément sous lequel poser la liste [défaut : input]});
+     *   sg.refresh() (après une frappe), sg.close(), sg.isOpen(), sg.destroy()
+     */
+    let sgSeq = 0;
+    function pickerSuggest(input, opts = {}) {
+        const list = document.createElement('div');
+        list.className = 'pk-list pk-fixed pk-suggest'; list.setAttribute('role', 'listbox'); list.hidden = true; list.id = `pk-sg-${++sgSeq}`;
+        document.body.appendChild(list);
+        input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-controls', list.id); input.setAttribute('aria-expanded', 'false');
+        const st = {seq: 0, timer: 0, flat: [], active: 0, ask: null, groups: [], head: ''};
+        const place = () => {
+            if (list.hidden) return;
+            const r = (opts.anchor || input).getBoundingClientRect(), vb = window.innerHeight - r.bottom - 8, va = r.top - 8, up = vb < 220 && va > vb;
+            list.classList.toggle('pk-up', up);
+            Object.assign(list.style, {position: 'fixed', left: `${Math.max(4, r.left)}px`, width: `${Math.min(r.width, window.innerWidth - 8)}px`, right: 'auto', margin: '0', maxHeight: `${Math.max(140, Math.min(460, up ? va : vb))}px`,
+                top: up ? 'auto' : `${r.bottom + 6}px`, bottom: up ? `${window.innerHeight - r.top + 6}px` : 'auto'});
+        };
+        const close = () => { st.seq++; clearTimeout(st.timer); list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+        const draw = () => {
+            const q = st.ask?.q || '', groups = st.groups.filter(g => g.items?.length);
+            st.flat = []; groups.forEach(g => g.items.forEach(it => st.flat.push(it)));
+            if (!st.flat.length) { close(); return; }
+            if (st.active >= st.flat.length) st.active = 0;
+            const showGroups = st.ask.kind === 'place' || groups.length > 1;
+            let idx = 0, body = '';
+            groups.forEach(g => {
+                if (showGroups) body += `<div class="pk-grp${g.key === 'fr' || g.key === 'world' ? ' gray' : ''}">${esc(g.label)}</div>`;
+                g.items.forEach(it => { body += rowHtml(it, q, idx, idx === st.active).replace('role="option"', `role="option" id="${list.id}-${idx}"`); idx++; });
+            });
+            list.innerHTML = `<div class="pk-head"><span>${esc(st.head || headFor(st.ask.kind, groups))}</span><span>↑ ↓ Entrée</span></div><div class="pk-scroll">${body}</div>`;
+            list.hidden = false; input.setAttribute('aria-expanded', 'true'); input.setAttribute('aria-activedescendant', `${list.id}-${st.active}`);
+            place();
+        };
+        const setOn = i => {
+            const n = st.flat.length; if (!n) return;
+            st.active = (i + n) % n;
+            list.querySelectorAll('.pk-row').forEach(x => { const on = Number(x.dataset.row) === st.active; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); if (on) x.scrollIntoView({block: 'nearest'}); });
+            input.setAttribute('aria-activedescendant', `${list.id}-${st.active}`);
+        };
+        const pick = i => { const it = st.flat[i], ask = st.ask; if (!it || !ask) return; close(); opts.onPick?.(it, ask); };
+        const load = async () => {
+            const ask = opts.ask?.() || null;
+            if (!ask || String(ask.q ?? '').length < (ask.min ?? 1)) { close(); return; }
+            const my = ++st.seq;
+            let d;
+            try { d = opts.fetch ? await opts.fetch(ask) : await get({kind: ask.kind, q: ask.q, offset: 0, limit: ask.limit || 8}); } catch (_) { if (my === st.seq) close(); return; }
+            if (my !== st.seq || document.activeElement !== input) return;
+            st.ask = ask; st.groups = d?.groups || []; st.head = d?.head || ''; st.active = 0;
+            draw();
+        };
+        const refresh = () => { clearTimeout(st.timer); st.timer = setTimeout(load, 160); };
+        const onKeyDown = e => {
+            if (list.hidden || !st.flat.length) { if (e.key === 'ArrowDown' && opts.ask?.()) { e.preventDefault(); load(); } return; }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOn(st.active + (e.key === 'ArrowDown' ? 1 : -1)); }
+            else if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) { e.preventDefault(); e.stopImmediatePropagation(); pick(st.active); }
+            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+        };
+        input.addEventListener('keydown', onKeyDown);
+        const onBlur = () => setTimeout(() => { if (document.activeElement !== input) close(); }, 120);
+        input.addEventListener('blur', onBlur);
+        list.addEventListener('mousedown', e => e.preventDefault()); // la barre garde le curseur
+        list.addEventListener('click', e => { const row = e.target.closest('.pk-row'); if (row) pick(Number(row.dataset.row)); });
+        list.addEventListener('mousemove', e => { const row = e.target.closest('.pk-row'); if (row && Number(row.dataset.row) !== st.active) setOn(Number(row.dataset.row)); });
+        const onMove = () => place();
+        window.addEventListener('resize', onMove); document.addEventListener('scroll', onMove, true);
+        const destroy = () => { close(); list.remove(); input.removeEventListener('keydown', onKeyDown); input.removeEventListener('blur', onBlur); window.removeEventListener('resize', onMove); document.removeEventListener('scroll', onMove, true); };
+        return {refresh, close, destroy, isOpen: () => !list.hidden, el: list};
+    }
     function setActive(s, i) {
         const st = S(s), n = st.flat.length; if (!n) return;
         st.active = (i + n) % n;
@@ -798,7 +873,7 @@
     /** 🧩 le rendu de la case commune, pour une liste qui cherche ailleurs (zones et villes d'une carte de diagramme : heritage-diagram-cartes.js) :
      *  sym(it) le symbole de gauche, mark(texte, q) les lettres tapées surlignées, found(n, sorte) « 3 lieux trouvés » */
     function found(n, kind) { const k = K[kind] || K.person; if (!i18nFr()) return i18n('{what} trouvés', {what: tPlural(n, k.one, k.many), n}); return `${plural(n, k.one, k.many)} ${k.fem ? (n > 1 ? 'trouvées' : 'trouvée') : (n > 1 ? 'trouvés' : 'trouvé')}`; }
-    const api = {pickerField, pickerView, pickerValue, pickerSet, openPicker, PICKER_KINDS: Object.keys(K), PICKER_ROLES: ROLES, pickerRender: {sym, mark, found}};
+    const api = {pickerField, pickerView, pickerValue, pickerSet, openPicker, pickerSuggest, PICKER_KINDS: Object.keys(K), PICKER_ROLES: ROLES, pickerRender: {sym, mark, found}};
     window.LCNDA_PICKER = api;
     // aussi sur LCNDA_APP (créé par app.js, parfois après ce fichier)
     const expose = () => { const app = window.LCNDA_APP; if (!app) return false; Object.entries(api).forEach(([k, v]) => { if (!(k in app) || app[k] === v || String(k).startsWith('picker') || k === 'openPicker') app[k] = v; }); app.picker = api; return true; };

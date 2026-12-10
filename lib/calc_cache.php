@@ -71,6 +71,8 @@ function calc_gen_install(PDO $pdo): void
  */
 function calc_gen_suspend(PDO $pdo): void
 {
+    if (!function_exists('tc_fts_suspend')) { require_once __DIR__ . '/tout_chercher_index.php'; }
+    tc_fts_suspend($pdo); // 🔎 l'index de Tout chercher aussi : refait à la première recherche (tout_chercher_index_ensure)
     try { foreach ($pdo->query("SELECT name FROM sqlite_master WHERE type='trigger' AND substr(name, 1, 10)='lcnda_gen_'")->fetchAll(PDO::FETCH_COLUMN) as $n) { $pdo->exec('DROP TRIGGER IF EXISTS "' . str_replace('"', '""', (string) $n) . '"'); } }
     catch (Throwable $_) {}
 }

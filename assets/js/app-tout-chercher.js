@@ -1,19 +1,20 @@
-/* LCNDA — 🔎 Recherche › « Tout chercher » : le premier onglet de Recherche (maquette-tout-chercher.html).
+/* LCNDA — 🔎 Recherche › « Tout chercher » : le premier onglet de Recherche (maquette-tout-chercher.html, maquette-tout-chercher-complet.html).
  *  Une seule barre pour toute la base. Le langage (lu par le serveur, lib/tout_chercher.php : tc_parse) : des mots = tous ;
- *  "…" l'expression exacte ; ET ; OU ; -mot ou SAUF ; mot* (n'importe quelle fin) ; ( ) pour grouper. Sous la barre, une phrase
- *  redit toujours en français ce que la recherche va faire (api tout_chercher_explain, à chaque frappe) ; une faute de frappe
- *  (guillemet, parenthèse…) : un message aimable, jamais une erreur.
- *  Options : sans tenir compte des accents (au départ), sons proches (les noms : MAZAUD ≈ MAZAUT), mot entier seulement.
- *  « ＋ Ajouter un critère » (volet repliable) : où chercher, parmi quelles personnes (branche, ascendants / descendants,
- *  étiquette, liste, panier, Sosa), quand (années ; date de l'événement, d'ajout ou de modification ; sorte d'événement),
- *  où (un lieu et un rayon, ou une commune / un département / un pays), documents (sorte, format, taille, largeur),
- *  état (avec / sans source, texte lu, photo). Chaque critère en service est une étiquette avec ✕ (↶ Annuler).
+ *  "…" l'expression exacte ; ET ; OU ; -mot ou SAUF ; mot* (n'importe quelle fin) ; ( ) pour grouper ; et les critères « clé:valeur »
+ *  (métier:meunier, année:1780..1830, autour:"Saint-Flour" 20km, pendant:guerre…). La barre est en couleur, ses fautes soulignées et
+ *  dites tout de suite, ses propositions sont la liste standard du menu de choix (app-tout-chercher-barre.js). Sous la barre, une phrase
+ *  redit toujours en français ce que la recherche va faire (api tout_chercher_explain, à chaque frappe).
+ *  ⚡ Vite : le serveur cherche par un index (FTS5, lib/tout_chercher_index.php) ; ici, chaque partie est demandée à part et montrée dès
+ *  qu'elle arrive ; une nouvelle frappe ou « ■ Arrêter » coupe la recherche en cours (AbortController) ; le temps est dit (« ⚡ 0,21 s ») ;
+ *  une recherche déjà faite revient de la mémoire tant que les données n'ont pas changé (api tout_chercher_ver).
+ *  « ＋ Ajouter un critère » : le volet en onglets et cartes (app-tout-chercher-criteres.js) ; chaque critère est une étiquette ✕ (↶ Annuler).
+ *  🧰 Données installées (éteint au départ) : l'index léger des jeux installés (titres, lieux, années) ; chaque résultat ouvre sa liste, ↗ sa source.
  *  « ? Comment chercher » : le tableau des signes, chaque exemple se met dans la barre d'un clic.
  *  Résultats rangés par partie (repliables), mots surlignés (<mark>, le texte est TOUJOURS échappé d'abord), triés par
  *  pertinence, date ou nom ; 🧺 tout dans un panier, 📋 faire une liste (Mes listes), 💾 enregistrer cette recherche
  *  (« genealogie-tout-chercher » : aussi dans les « 💾 Réglages enregistrés »), ⤓ exporter. Chaque résultat ouvre son écran.
  *  Consultation (kiosque, invités) : le serveur ne rend ni vivants ni confidentiels ; ici ni 🧺, ni 📋, ni 💾.
- *  API : LCNDA_EXT.toutChercher = {page(token), run(q, o), highlight(texte, termes)}.   Essai : tests/test-tout-chercher.js
+ *  API : LCNDA_EXT.toutChercher = {page(token), run(q, o), stop(), highlight(texte, termes)}.   Essais : tests/test-tout-chercher*.js
  */
 (() => {
     'use strict';
@@ -22,29 +23,40 @@
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
     const S = () => A().state || {};
+    const BAR = () => ext.tcBar;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
     const kiosk = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly');
     const toast = (m, k) => A().toast?.(m, k);
-    const nf = n => Number(n || 0).toLocaleString(document.documentElement.lang === 'fr' || !document.documentElement.lang ? 'fr-FR' : document.documentElement.lang);
-    const KEY = 'genealogie-tout-chercher'; // {prefs: {accents, phon, word, parts, sort}, saved: [{id, name, q, o, at}]}
+    const loc = () => (document.documentElement.lang === 'fr' || !document.documentElement.lang ? 'fr-FR' : document.documentElement.lang);
+    const nf = n => Number(n || 0).toLocaleString(loc());
+    const secs = ms => (ms / 1000).toLocaleString(loc(), {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    const KEY = 'genealogie-tout-chercher'; // {prefs: {accents, phon, word, casse, parts, sort}, saved: [{id, name, q, o, at}], crit: [{id, name, bar, o, at}]}
     const DEF_PARTS = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work'];
+    const ORDER = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work', 'succession', 'data'];
     const PARTS = [['persons', 'Personnes (noms, métiers, notes)'], ['sources', 'Sources et transcriptions'], ['documents', 'Documents et photos (titres, textes lus)'], ['investigations', 'Enquêtes'],
         ['sheets', 'Fiches'], ['places', 'Lieux'], ['work', 'Atelier, Journal, Paniers'], ['succession', 'Successions'], ['data', 'Données installées']];
+    const PART_NAME = {persons: 'Personnes', sources: 'Sources et transcriptions', documents: 'Documents et photos', investigations: 'Enquêtes', sheets: 'Fiches', places: 'Lieux', work: 'Atelier, Journal, Paniers', succession: 'Successions', data: 'Données'};
+    const DANS = {personnes: 'persons', personne: 'persons', sources: 'sources', source: 'sources', transcriptions: 'sources', documents: 'documents', document: 'documents', photos: 'documents',
+        enquetes: 'investigations', enquete: 'investigations', fiches: 'sheets', fiche: 'sheets', lieux: 'places', lieu: 'places', atelier: 'work', journal: 'work', paniers: 'work', travail: 'work',
+        successions: 'succession', succession: 'succession', donnees: 'data', data: 'data'};
     const SHOW = 10; // résultats montrés par partie avant « Voir les autres »
     const readK = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } };
     const writeK = mut => { if (kiosk()) return; const v = readK(); mut(v); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) {} };
-    const blankO = () => ({parts: [...DEF_PARTS], accents: 1, phon: 0, word: 0, who: {mode: 'all', ref: '', id: 0, gens: 30, from: 1, to: ''}, when: {from: '', to: '', on: 'event', type: 0},
-        where: {place_id: 0, km: 20, text: ''}, docs: {kind: '', fmt: [], mo: '', px: ''}, state: {src: '', txt: '', photo: ''}});
+    const blankO = () => ({parts: [...DEF_PARTS], accents: 1, phon: 0, word: 0, casse: 0, who: {mode: 'all', ref: '', id: 0, gens: 30, from: 1, to: ''}, when: {from: '', to: '', on: 'event', type: 0, days: 0},
+        where: {place_id: 0, km: 20, text: ''}, docs: {kind: '', fmt: [], mo: '', px: ''}, state: {src: '', txt: '', photo: ''}, f: {}});
     const clone = o => JSON.parse(JSON.stringify(o));
     function initialO() {
         const o = blankO(), p = readK().prefs || {};
-        ['accents', 'phon', 'word'].forEach(k => { if (p[k] != null) o[k] = p[k] ? 1 : 0; });
+        ['accents', 'phon', 'word', 'casse'].forEach(k => { if (p[k] != null) o[k] = p[k] ? 1 : 0; });
         if (Array.isArray(p.parts) && p.parts.length) o.parts = p.parts.filter(k => PARTS.some(x => x[0] === k));
         return o;
     }
-    const savePrefs = () => writeK(v => { v.prefs = {accents: cur.o.accents, phon: cur.o.phon, word: cur.o.word, parts: cur.o.parts, sort: cur.sort}; });
+    const savePrefs = () => writeK(v => { v.prefs = {accents: cur.o.accents, phon: cur.o.phon, word: cur.o.word, casse: cur.o.casse, parts: cur.o.parts, sort: cur.sort}; });
     /** l'état de l'écran (cette séance) */
-    const cur = {q: '', o: null, crit: false, help: false, res: null, sort: readK().prefs?.sort || 'rel', closed: new Set(), more: new Set(), choices: null, seq: 0, eseq: 0, say: null};
+    const cur = {q: '', o: null, crit: false, help: false, res: null, sort: readK().prefs?.sort || 'rel', closed: new Set(), more: new Set(), choices: null, seq: 0, eseq: 0, say: null,
+        ctl: null, loading: null, took: null, stopped: false, cached: false, crs: {tab: 'main', find: '', folded: new Set(), whoMode: '', suggests: []}, bar: null};
+    const cache = new Map(); // « q \n o \n partie » → {ver, r} (la mémoire de cette séance)
 
     /* ═════ ✨ surligner sans jamais faire confiance au texte : échappé morceau par morceau ═════ */
     function regexes(terms) {
@@ -66,8 +78,17 @@
         return out + esc(s.slice(at));
     }
 
+    /* ═════ les parties en service (la barre « dans: » passe avant le volet) ═════ */
+    function partsNow() {
+        const t = BAR()?.tokens(cur.q).filter(x => x.canon === 'dans').pop();
+        let ps = t ? [...new Set(fold(t.value).split(/[,+]/).map(w => DANS[w.trim()]).filter(Boolean))] : [];
+        if (!ps.length) ps = cur.o.parts;
+        if (kiosk()) ps = ps.filter(p => p !== 'work' && p !== 'succession');
+        return ps.length ? ps : ['persons'];
+    }
+
     /* ═════ le serveur ═════ */
-    const api = (a, q) => A().api(a, q);
+    const api = (a, q, opt) => A().api(a, q, opt);
     const params = () => ({q: cur.q, o: JSON.stringify(cur.o)});
     let explainTimer = 0, searchTimer = 0;
     function scheduleExplain() { clearTimeout(explainTimer); explainTimer = setTimeout(explain, 220); }
@@ -76,24 +97,125 @@
         let r; try { r = await api('tout_chercher_explain', params()); } catch (e) { return; }
         if (seq !== cur.eseq) return;
         cur.say = r; drawSay(r); drawChips(r.chips || []);
+        if (cur.crit && !page$()?.querySelector('[data-tc-crit]')?.contains(document.activeElement)) drawCrit();
     }
     function scheduleSearch() { if (!cur.res) return; clearTimeout(searchTimer); searchTimer = setTimeout(() => run(), 400); }
+    /** ■ Arrêter : la recherche en cours s'arrête ; ce qui est arrivé reste */
+    function stop(quiet) {
+        clearTimeout(searchTimer);
+        if (!cur.ctl) return;
+        cur.ctl.abort(); cur.ctl = null; cur.seq++;
+        if (cur.loading) { cur.took = performance.now() - cur.loading.t0; cur.loading = null; cur.stopped = !quiet; }
+        drawStop(); if (cur.res) drawResults();
+    }
+    function drawStop() { const b = page$()?.querySelector('[data-tc-stop]'); if (b) b.hidden = !cur.loading; }
+    const cacheKey = part => `${cur.q}\n${JSON.stringify(cur.o)}\n${part}`;
     async function run(q, o) {
         if (q != null) cur.q = String(q);
         if (o) cur.o = {...blankO(), ...clone(o)};
         const root = page$(); if (!root) return;
-        const input = root.querySelector('[data-tc-form] [name=q]'); if (input && input.value !== cur.q) input.value = cur.q;
+        const input = root.querySelector('[data-tc-form] [name=q]'); if (input && input.value !== cur.q) { input.value = cur.q; cur.bar?.repaint(); }
         const box = root.querySelector('[data-tc-res]');
-        const seq = ++cur.seq;
-        box.hidden = false; box.innerHTML = UI().spinner ? UI().spinner(T('Recherche dans toute la base…')) : `<p>${esc(T('Recherche dans toute la base…'))}</p>`;
-        let r;
-        try { r = await api('tout_chercher', params()); } catch (e) { if (seq === cur.seq) { box.innerHTML = `<p class="tc-say is-error">${esc(e.message)}</p>`; } return; }
-        if (seq !== cur.seq || !page$()) return;
-        cur.say = r; drawSay(r); drawChips(r.chips || []);
-        if (!r.ok) { cur.res = null; box.hidden = true; box.innerHTML = ''; return; }
-        cur.res = r; cur.more.clear();
+        if (cur.ctl) cur.ctl.abort();
+        const ctl = cur.ctl = new AbortController(), seq = ++cur.seq, t0 = performance.now();
+        cur.loading = {t0, left: []}; cur.stopped = false; cur.cached = false; drawStop();
+        if (!cur.res) { box.hidden = false; box.innerHTML = UI().spinner ? UI().spinner(T('Recherche dans toute la base…')) : `<p>${esc(T('Recherche dans toute la base…'))}</p>`; }
+        const live = () => seq === cur.seq && !!page$();
+        // la version des données : une recherche déjà faite revient de la mémoire tant qu'elle ne change pas
+        let ver = '';
+        try { ver = (await api('tout_chercher_ver', {}, {signal: ctl.signal})).ver || ''; } catch (e) { if (e?.name === 'AbortError' || !live()) return; }
+        const parts = ORDER.filter(p => partsNow().includes(p));
+        if (parts.includes('data')) await dataFeed().checked.catch(() => {});
+        if (!live()) return;
+        cur.loading.left = [...parts];
+        const merged = {groups: [], skipped: [], terms: [], kiosk: false, ok: true}, allHit = parts.every(p => cache.get(cacheKey(p))?.ver === ver && ver);
+        let first = true;
+        for (const part of parts) {
+            let r, hit = cache.get(cacheKey(part));
+            if (hit && ver && hit.ver === ver) r = hit.r;
+            else {
+                try { r = await api('tout_chercher', {...params(), part}, {signal: ctl.signal}); }
+                catch (e) {
+                    if (e?.name === 'AbortError' || !live()) return;
+                    if (first) { box.hidden = false; box.innerHTML = `<p class="tc-say is-error">${esc(e.message)}</p>`; cur.loading = null; cur.ctl = null; drawStop(); return; }
+                    continue;
+                }
+                if (r && r.ok !== false && ver) { cache.set(cacheKey(part), {ver, r}); if (cache.size > 60) cache.delete(cache.keys().next().value); }
+            }
+            if (!live()) return;
+            if (first) {
+                cur.say = r; drawSay(r); drawChips(r.chips || []);
+                if (!r.ok || r.empty) { cur.res = r.ok ? r : null; cur.loading = null; cur.ctl = null; drawStop(); if (!r.ok || r.empty) { box.hidden = true; box.innerHTML = ''; } return; }
+                Object.assign(merged, {sentence: r.sentence, chips: r.chips, terms: r.terms || [], kiosk: !!r.kiosk, parts: r.parts}); cur.more.clear(); first = false;
+            }
+            (r.groups || []).forEach(g => { if (g.key === 'data') g.items = (g.items || []).filter(dataItemOk); if (g.items?.length || g.n) merged.groups.push(g); });
+            (r.skipped || []).forEach(s => { if (!merged.skipped.includes(s)) merged.skipped.push(s); });
+            if (part === 'data' && r.data_pending?.length) dataBuild(r.data_pending);
+            cur.loading.left = cur.loading.left.filter(p => p !== part);
+            merged.groups.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
+            cur.res = merged; drawResults();
+        }
+        if (!live()) return;
+        cur.took = performance.now() - t0; cur.cached = allHit; cur.loading = null; cur.ctl = null; drawStop();
+        // une partie que le critère ne vise pas : laissée de côté seulement si rien d'elle n'est revenu
+        merged.skipped = merged.skipped.filter(s => !merged.groups.some(g => T(PART_NAME[g.key] || '') === s));
         drawResults();
     }
+
+    /* ═════ 🧰 Données installées : l'index léger (lib/tout_chercher_index.php) ═════ */
+    const engine = () => ext.dataListsEngine;
+    const dsOf = src => { const id = String(src || '').replace(/^js:/, ''); return (engine()?.list?.() || []).find(x => x.id === id) || null; };
+    const installedJs = new Set(); // les jeux de la page installés ici (vérifié à chaque séance)
+    const dataItemOk = it => !String(it.src || '').startsWith('js:') || installedJs.has(String(it.src).slice(3));
+    let feedDone = null;
+    const ldVer = () => (document.querySelector('script[src*="app-listes-donnees.js"]')?.getAttribute('src') || '').replace(/^.*\?v=/, '') || '0';
+    /** les petits jeux de la page (load()) : envoyés une fois au serveur pour son index, puis seulement s'ils changent.
+     *  {checked} : on sait lesquels sont installés (vite, attendu avant la recherche) ; {done} : les envois, en fond (true si un jeu a été envoyé) */
+    // un jeu vient d'être envoyé : la recherche des Données est refaite un peu après (ce qu'on a déjà montré reste, rien n'est attendu)
+    let refreshT = 0;
+    const refreshSoon = () => { clearTimeout(refreshT); refreshT = setTimeout(() => { [...cache.keys()].forEach(k => { if (k.endsWith('\ndata')) cache.delete(k); }); if (!page$() || !cur.res || !partsNow().includes('data')) return; if (cur.loading) { refreshSoon(); return; } run(); }, 2500); };
+    function dataFeed() {
+        if (feedDone) return feedDone;
+        const E = engine();
+        const checked = (async () => {
+            if (!E?.list) return [];
+            const cand = E.list().filter(d => d.load && !d.query && !d.link && !(d.enabled && !d.enabled()));
+            const ok = await Promise.all(cand.map(d => Promise.resolve().then(() => E.isInstalled(d)).catch(() => false)));
+            const inst = cand.filter((d, i) => ok[i]); inst.forEach(d => installedJs.add(d.id));
+            return inst;
+        })();
+        const done = (async () => {
+            const inst = await checked; if (!inst.length || kiosk()) return false;
+            let fed = {}; try { fed = (await api('tout_chercher_data_fed', {})).fed || {}; } catch (_) {}
+            const todo = inst.filter(d => fed[d.id] !== `${ldVer()}:${d.id}`).sort((a, b) => (b.installed ? 1 : 0) - (a.installed ? 1 : 0)); // les jeux installés à la main d'abord, puis ceux de l'app
+            let sent = false;
+            const one = async d => {
+                try {
+                    const rows = await E.loadAll(d);
+                    const fs = d.fields || [], tk = (fs.find(f => f.type === 'text') || fs[0] || {}).key, pk = (fs.find(f => f.type === 'place') || {}).key, uk = (fs.find(f => f.type === 'url') || {}).key;
+                    const out = rows.slice(0, 60000).map(r => { let p = null; try { p = d.period ? d.period(r) : null; } catch (_) {} return [String(r?.[tk] ?? ''), pk ? String(r?.[pk] ?? '') : '', p?.[0] ?? null, p?.[1] ?? p?.[0] ?? null, uk && /^https?:\/\//i.test(String(r?.[uk] || '')) ? String(r[uk]) : '']; });
+                    await api('tout_chercher_data_feed', {}, {method: 'POST', body: {id: d.id, sig: `${ldVer()}:${d.id}`, rows: out}});
+                    sent = true; refreshSoon();
+                } catch (_) {}
+            };
+            const queue = [...todo]; // trois à la fois : un gros jeu ne fait pas attendre les petits
+            await Promise.all([0, 1, 2].map(async () => { while (queue.length) await one(queue.shift()); }));
+            return sent;
+        })();
+        feedDone = {checked, done};
+        return feedDone;
+    }
+    /** les jeux du serveur pas encore indexés : l'index se fait par morceaux, en fond ; la recherche des Données est refaite après */
+    let building = false;
+    async function dataBuild(ids) {
+        if (building || kiosk()) return; building = true;
+        try {
+            for (const id of ids) { for (let i = 0; i < 400; i++) { const r = await api('tout_chercher_data_build', {id}); if (r.done) break; } }
+            cache.clear();
+            if (cur.res && partsNow().includes('data') && !cur.loading) run();
+        } catch (_) {} finally { building = false; }
+    }
+    window.addEventListener('lcnda:data-changed', e => { if (/_(finish|apply|undo|remove|restore)$/.test(String(e.detail?.action || ''))) { feedDone = null; installedJs.clear(); cache.clear(); } });
 
     /* ═════ l'écran ═════ */
     const page$ = () => document.querySelector('#workspace .tc-page');
@@ -109,93 +231,114 @@
         return `<h2>${esc(T('? Comment chercher'))}</h2><p class="tc-note">${esc(T('Clique un exemple : il se met dans la barre.'))}</p>
             <div class="tc-table-wrap"><table class="tc-table"><thead><tr><th>${esc(T('Ce que tu tapes'))}</th><th>${esc(T('Ce que ça trouve'))}</th><th>${esc(T('Exemple'))}</th></tr></thead><tbody>
             ${rows.map(([sign, name, what, ex]) => `<tr><td>${sign ? `<code>${esc(sign)}</code> ` : ''}${name ? esc(T(name)) : ''}</td><td>${esc(T(what))}</td><td><button type="button" class="tc-ex" data-tc-ex="${esc(ex)}">${esc(ex)}</button></td></tr>`).join('')}</tbody></table></div>
-            <p class="tc-note">${esc(T('Les majuscules ne comptent pas. ET, OU et SAUF s’écrivent en entier ; « -mot » enlève un mot, -"…" une expression.'))}</p>`;
+            <p class="tc-note">${esc(T('Les majuscules ne comptent pas. ET, OU et SAUF s’écrivent en entier ; « -mot » enlève un mot, -"…" une expression.'))}</p>
+            <p class="tc-note">${esc(T('Les critères s’écrivent aussi dans la barre, « clé:valeur » : métier:meunier, année:1780..1830, autour:"Saint-Flour" 20km, pendant:guerre, sans:source… Tape le début d’une clé : la barre la propose.'))}</p>`;
     }
     const opt = (v, l, sel) => `<option value="${esc(v)}"${String(v) === String(sel) ? ' selected' : ''}>${esc(l)}</option>`;
-    function critHtml() {
-        const o = cur.o, c = cur.choices || {}, ro = kiosk();
-        const parts = PARTS.filter(([k]) => !(ro && (k === 'work' || k === 'succession')) && (!c.parts || c.parts.includes(k)));
-        const w = o.who, radio = (v, l, extra = '') => `<label class="tc-radio"><input type="radio" name="tc_who" value="${v}"${w.mode === v ? ' checked' : ''}> ${esc(T(l))}${extra}</label>`;
-        const branchOpts = [opt('', T('choisir…'), w.ref), ...(c.branches || []).map(b => opt(`b:${b.id}`, b.name, w.ref)), ...(c.surnames || []).map(n => opt(`s:${n}`, n, w.ref))].join('');
-        const sel = (attr, list) => `<select ${attr} data-tc-who-id>${opt('0', T('choisir…'), w.id)}${(list || []).map(x => opt(x.id, x.name, w.id)).join('')}</select>`;
-        const pk = (name, kind, value) => window.LCNDA_PICKER?.pickerField?.({name, kind, value: Number(value) || null, allowCreate: false}) || `<input name="${name}" value="${esc(value || '')}">`;
-        const st = o.state, both = (k, a, b) => `<label><input type="checkbox" data-tc-state="${k}:with"${st[k] === 'with' ? ' checked' : ''}> ${esc(T(a))}</label><label><input type="checkbox" data-tc-state="${k}:without"${st[k] === 'without' ? ' checked' : ''}> ${esc(T(b))}</label>`;
-        return `<h2>${esc(T('＋ Ajouter un critère'))}</h2><div class="tc-grid">
-            <fieldset><legend>📂 ${esc(T('Où chercher'))}</legend>${parts.map(([k, l]) => `<label><input type="checkbox" data-tc-part="${k}"${o.parts.includes(k) ? ' checked' : ''}> ${esc(T(l))}</label>`).join('')}</fieldset>
-            <fieldset data-tc-who><legend>👥 ${esc(T('Parmi quelles personnes'))}</legend>
-                ${radio('all', 'Tout le monde')}
-                ${radio('branch', 'Une branche :', ` <select data-tc-f="who.ref" aria-label="${esc(T('Branche'))}">${branchOpts}</select>`)}
-                ${radio('asc', 'Ascendants de…')}${radio('desc', 'Descendants de…')}
-                <div class="tc-sub">${pk('tc_who_person', 'person', w.id && (w.mode === 'asc' || w.mode === 'desc') ? w.id : '')}<label>${esc(T('Générations'))} <input type="number" min="1" max="40" data-tc-f="who.gens" value="${esc(w.gens || 30)}"></label></div>
-                ${radio('label', 'Une étiquette :', ' ' + sel('data-tc-wk="label"', c.labels))}
-                ${radio('list', 'Une liste :', ' ' + sel('data-tc-wk="list"', c.lists))}
-                ${ro ? '' : radio('basket', 'Un panier :', ' ' + sel('data-tc-wk="basket"', c.baskets))}
-                ${radio('sosa', 'Sosa de', ` <input type="number" min="1" data-tc-f="who.from" value="${esc(w.from || 1)}" aria-label="${esc(T('Sosa de'))}"> ${esc(T('à'))} <input type="number" min="1" data-tc-f="who.to" value="${esc(w.to || '')}" aria-label="${esc(T('Sosa jusqu’à'))}">`)}
-            </fieldset>
-            <fieldset><legend>📅 ${esc(T('Quand'))}</legend>
-                <label>${esc(T('Années'))} <input type="number" data-tc-f="when.from" value="${esc(o.when.from)}" aria-label="${esc(T('De l’année'))}"> ${esc(T('à'))} <input type="number" data-tc-f="when.to" value="${esc(o.when.to)}" aria-label="${esc(T('À l’année'))}"></label>
-                <label>${esc(T('Porte sur :'))} <select data-tc-f="when.on">${opt('event', T('la date de l’événement'), o.when.on)}${opt('added', T('la date d’ajout dans l’app'), o.when.on)}${opt('modified', T('la date de modification'), o.when.on)}</select></label>
-                <label>${esc(T('Événement :'))} <select data-tc-f="when.type">${opt(0, T('tous'), o.when.type)}${(c.types || []).map(t => opt(t.id, T(t.label), o.when.type)).join('')}</select></label>
-            </fieldset>
-            <fieldset><legend>📍 ${esc(T('Où'))}</legend>
-                <div class="tc-sub">${pk('tc_place', 'place', o.where.place_id)}</div>
-                <label>${esc(T('Rayon'))} <input type="number" min="0" max="500" data-tc-f="where.km" value="${esc(o.where.km)}"> km</label>
-                <label>${esc(T('ou commune / département / pays'))} <input type="text" data-tc-f="where.text" value="${esc(o.where.text)}" autocomplete="off"></label>
-            </fieldset>
-            <fieldset><legend>📄 ${esc(T('Documents'))}</legend>
-                <label>${esc(T('Type :'))} <select data-tc-f="docs.kind">${opt('', T('tous'), o.docs.kind)}${opt('acte', T('acte'), o.docs.kind)}${opt('photo', T('photo'), o.docs.kind)}${opt('carte', T('carte postale'), o.docs.kind)}${opt('lettre', T('lettre'), o.docs.kind)}</select></label>
-                <div class="tc-fmt"><span>${esc(T('Format :'))}</span>${[['image', 'image'], ['pdf', 'PDF'], ['audio', 'son'], ['video', 'vidéo']].map(([k, l]) => `<label><input type="checkbox" data-tc-fmt="${k}"${o.docs.fmt.includes(k) ? ' checked' : ''}> ${esc(T(l))}</label>`).join('')}</div>
-                <label>${esc(T('Taille : plus de'))} <input type="number" min="0" step="0.1" data-tc-f="docs.mo" value="${esc(o.docs.mo)}"> ${esc(T('Mo'))}</label>
-                <label>${esc(T('Dimensions : au moins'))} <input type="number" min="0" data-tc-f="docs.px" value="${esc(o.docs.px)}"> ${esc(T('px de large'))}</label>
-            </fieldset>
-            <fieldset><legend>✔ ${esc(T('État'))}</legend>${both('src', 'Avec une source', 'Sans source')}${both('txt', 'Avec du texte lu', 'Sans texte lu')}${both('photo', 'Avec une photo', 'Sans photo')}</fieldset>
-        </div><p class="tc-note">${esc(T('Un critère ne s’applique qu’aux parties où il a un sens : les autres sont laissées de côté (c’est dit au-dessus des résultats).'))}</p>`;
+    /* ═════ ＋ le volet (app-tout-chercher-criteres.js) ═════ */
+    /** la barre change (depuis le volet) : la case, le calque, la phrase ; la recherche se refait si des résultats sont là */
+    function setQ(q) {
+        cur.q = q;
+        const input = page$()?.querySelector('[data-tc-form] [name=q]'); if (input) { input.value = q; cur.bar?.repaint(); }
+        changed();
     }
-    /** le volet → cur.o */
-    function readCrit(box) {
-        const o = cur.o, num = v => (v === '' || v == null || Number.isNaN(Number(v)) ? '' : Number(v));
-        o.parts = [...box.querySelectorAll('[data-tc-part]:checked')].map(x => x.dataset.tcPart);
-        if (!o.parts.length) o.parts = ['persons'];
-        const mode = box.querySelector('[name=tc_who]:checked')?.value || 'all';
-        o.who.mode = mode;
-        box.querySelectorAll('[data-tc-f]').forEach(el => { const [a, b] = el.dataset.tcF.split('.'); const v = el.value; o[a][b] = ['when.from', 'when.to', 'who.from', 'who.to', 'docs.mo', 'docs.px'].includes(el.dataset.tcF) ? num(v) : (['who.gens', 'when.type', 'where.km'].includes(el.dataset.tcF) ? Number(v) || 0 : v); });
-        if (mode === 'asc' || mode === 'desc') o.who.id = Number(box.querySelector('[name=tc_who_person]')?.value) || 0;
-        else if (['label', 'list', 'basket'].includes(mode)) o.who.id = Number(box.querySelector(`[data-tc-wk="${mode}"]`)?.value) || 0;
-        else o.who.id = 0;
-        o.where.place_id = Number(box.querySelector('[name=tc_place]')?.value) || 0;
-        o.docs.fmt = [...box.querySelectorAll('[data-tc-fmt]:checked')].map(x => x.dataset.tcFmt);
-        ['src', 'txt', 'photo'].forEach(k => { o.state[k] = box.querySelector(`[data-tc-state="${k}:with"]`)?.checked ? 'with' : (box.querySelector(`[data-tc-state="${k}:without"]`)?.checked ? 'without' : ''); });
-    }
+    function changed() { scheduleExplain(); scheduleSearch(); }
+    const critCtx = {
+        q: () => cur.q, o: () => cur.o, kiosk, state: () => cur.crs, choices: () => cur.choices, sort: () => cur.sort, partsNow, whoMode: () => cur.crs.whoMode,
+        setQ, changed, redraw: () => drawCrit(),
+        setO: mut => mut(cur.o),
+        setOpt: (k, on) => { cur.o[k] = on ? 1 : 0; savePrefs(); const top = page$()?.querySelector(`[data-tc-o="${k}"]`); if (top) top.checked = !!on; changed(); },
+        setPart: (p, on) => {
+            const now = partsNow(), next = on ? [...new Set([...now, p])] : now.filter(x => x !== p);
+            cur.o.parts = next.length ? next : ['persons'];
+            const q = BAR().removeWhere(cur.q, t => t.canon === 'dans'); if (q !== cur.q) setQ(q); else changed();
+            savePrefs();
+        },
+        setSort: v => { cur.sort = v; savePrefs(); const s = page$()?.querySelector('[data-tc-sort]'); if (s) s.value = v; if (cur.res) drawResults(); },
+        clearAll, saveCrit, useCrit, delCrit, savedCrit: () => critList(),
+    };
     function drawCrit() {
         const box = page$()?.querySelector('[data-tc-crit]'); if (!box) return;
-        box.hidden = !cur.crit; box.innerHTML = cur.crit ? critHtml() : '';
-        page$().querySelector('[data-tc-addcrit]')?.setAttribute('aria-expanded', String(cur.crit));
+        cur.crs.suggests.forEach(s => s.destroy?.()); cur.crs.suggests = [];
+        box.hidden = !cur.crit;
+        if (!cur.crit) { box.innerHTML = ''; } else if (ext.tcCrit && BAR()) {
+            const focus = document.activeElement?.matches?.('[data-tc-find]') && box.contains(document.activeElement);
+            const at = focus ? document.activeElement.selectionStart : 0;
+            box.innerHTML = ext.tcCrit.html(critCtx);
+            if (!box.dataset.bound) { box.dataset.bound = '1'; ext.tcCrit.bind(box, critCtx); }
+            ext.tcCrit.mount(box, critCtx);
+            if (focus) { const f = box.querySelector('[data-tc-find]'); f?.focus(); try { f?.setSelectionRange(at, at); } catch (_) {} }
+        }
+        page$().querySelectorAll('[data-tc-addcrit]').forEach(b => b.setAttribute('aria-expanded', String(cur.crit)));
+    }
+    /** ↶ Tout effacer : tous les critères (barre et volet), « ↶ Annuler » les remet */
+    function clearAll() {
+        const before = {q: cur.q, o: clone(cur.o)};
+        const q = BAR().removeWhere(cur.q, () => true), o = {...blankO(), accents: cur.o.accents, phon: cur.o.phon, word: cur.o.word, casse: cur.o.casse};
+        if (q === cur.q && JSON.stringify(o) === JSON.stringify(cur.o)) { toast(T('Aucun critère à effacer.')); return; }
+        const apply = s => { cur.o = clone(s.o); savePrefs(); setQ(s.q); drawCrit(); };
+        const after = {q, o};
+        apply(after);
+        A().undoToast?.(T('Critères effacés'), {undo: () => apply(before), redo: () => apply(after)});
+    }
+    /* 💾 les critères enregistrés (genealogie-tout-chercher : crit ; aussi dans les « 💾 Réglages enregistrés ») */
+    const critList = () => (Array.isArray(readK().crit) ? readK().crit : []).filter(x => x && typeof x === 'object' && x.id);
+    const barCrit = q => BAR().tokens(q).map(t => q.slice(t.start, t.end).trim()).join(' ');
+    async function saveCrit() {
+        if (kiosk()) return;
+        const bar = barCrit(cur.q);
+        const o = clone(cur.o);
+        if (!bar && JSON.stringify({...o, parts: DEF_PARTS}) === JSON.stringify({...blankO(), accents: o.accents, phon: o.phon, word: o.word, casse: o.casse})) { toast(T('Ajoute d’abord un critère.')); return; }
+        const name = await A().askText?.({title: T('💾 Enregistrer ces critères'), message: T('Ils resteront dans le volet « ＋ Ajouter un critère », et dans les « 💾 Réglages enregistrés ».'), value: (bar || T('Mes critères')).slice(0, 80), okLabel: T('Enregistrer')});
+        if (!name || !String(name).trim()) return;
+        const item = {id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: String(name).trim().slice(0, 80), bar, o, at: new Date().toISOString().slice(0, 10)};
+        const add = () => { writeK(v => { v.crit = [...critList().filter(x => x.id !== item.id), item]; }); drawCrit(); };
+        const del = () => { writeK(v => { v.crit = critList().filter(x => x.id !== item.id); }); drawCrit(); };
+        add();
+        A().undoToast?.(T('💾 Critères « {n} » enregistrés', {n: item.name}), {undo: del, redo: add});
+    }
+    function useCrit(id) {
+        const c = critList().find(x => x.id === id); if (!c) return;
+        const before = {q: cur.q, o: clone(cur.o)};
+        const words = BAR().removeWhere(cur.q, () => true), after = {q: `${words} ${c.bar || ''}`.trim(), o: {...blankO(), ...clone(c.o || {})}};
+        const apply = s => { cur.o = clone(s.o); setQ(s.q); drawCrit(); };
+        apply(after);
+        A().undoToast?.(T('Critères « {n} » remis', {n: c.name}), {undo: () => apply(before), redo: () => apply(after)});
+    }
+    function delCrit(id) {
+        const list = critList(), c = list.find(x => x.id === id), at = list.indexOf(c); if (!c) return;
+        writeK(v => { v.crit = list.filter(x => x.id !== id); }); drawCrit();
+        A().undoToast?.(T('Critères « {n} » supprimés', {n: c.name}), {undo: () => { const now = critList(); now.splice(Math.min(at, now.length), 0, c); writeK(v => { v.crit = now; }); drawCrit(); },
+            redo: () => { writeK(v => { v.crit = critList().filter(x => x.id !== id); }); drawCrit(); }});
     }
     function drawSay(r) {
         const p = page$()?.querySelector('[data-tc-say]'); if (!p) return;
         p.classList.toggle('is-error', !!r && r.ok === false);
         p.textContent = r ? (r.ok === false ? `⚠️ ${r.problem}` : r.sentence || '') : '';
     }
-    const CHIP_ICON = {parts: '📂', who: '👥', when: '📅', where: '📍', docs: '📄', state: '✔'};
+    const CHIP_ICON = {parts: '📂', who: '👥', when: '📅', where: '📍', docs: '📄', state: '✔', 'f:pendant': '🌍', 'f:metier': '⚒', 'f:metierpere': '⚒', 'f:sexe': '👤', 'f:statut': '👤', 'f:nom': '👤', 'f:prenom': '👤',
+        'f:enfants': '👪', 'f:mariages': '👪', 'f:sansparents': '👪', 'f:sansconjoint': '👪', 'f:agedeces': '⏳', 'f:agemariage': '⏳', 'f:distance': '📍', 'f:migration': '📍', 'f:etranger': '📍', 'f:lieude': '📍',
+        'f:cote': '📜', 'f:sources2': '📜', 'f:correspondant': '🖼', 'f:enquete': '🧩', 'f:favori': '🧩', 'f:max': '📊', 'f:mpf': '⚔', 'f:succession': '💰'};
     function drawChips(chips) {
         const box = page$()?.querySelector('[data-tc-chips]'); if (!box) return;
         box.innerHTML = `${chips.length ? `<span class="tc-note">${esc(T('Critères ajoutés :'))}</span>` : ''}${chips.map(c => `<span class="tc-chip" data-tc-chip="${esc(c.k)}">${CHIP_ICON[c.k] || '•'} ${esc(c.t)}<button type="button" class="tc-chip-x" data-tc-unchip="${esc(c.k)}" aria-label="${esc(T('Retirer ce critère : {x}', {x: c.t}))}">✕</button></span>`).join('')}
             <button type="button" class="tc-chip tc-chip-add" data-tc-addcrit aria-expanded="${cur.crit}">${esc(T('＋ Ajouter un critère'))}</button>`;
     }
-    /** ✕ d'une étiquette : le critère revient à zéro, « ↶ Annuler » le remet */
+    /** ✕ d'une étiquette : le critère revient à zéro (dans la barre et dans le volet), « ↶ Annuler » le remet */
     function unchip(k) {
-        const before = clone(cur.o), b = blankO();
-        if (k === 'parts') cur.o.parts = [...DEF_PARTS];
-        else if (k === 'state') cur.o.state = b.state;
-        else cur.o[k] = b[k];
-        const after = clone(cur.o);
-        const apply = o => { cur.o = clone(o); if (k === 'parts') savePrefs(); drawCrit(); scheduleExplain(); scheduleSearch(); };
+        const before = {q: cur.q, o: clone(cur.o)}, b = blankO();
+        const q = BAR() ? BAR().removeWhere(cur.q, t => BAR().chipOf(t) === k) : cur.q;
+        const o = clone(cur.o);
+        if (k === 'parts') o.parts = [...DEF_PARTS];
+        else if (k.startsWith('f:')) { if (o.f) delete o.f[k.slice(2)]; }
+        else if (b[k]) o[k] = k === 'who' ? {...b.who, gens: o.who?.gens || 30} : b[k];
+        const after = {q, o};
+        const apply = s => { cur.o = clone(s.o); if (k === 'parts') savePrefs(); setQ(s.q); drawCrit(); };
         apply(after);
         A().undoToast?.(T('Critère retiré'), {undo: () => apply(before), redo: () => apply(after)});
     }
 
     /* ═════ les résultats ═════ */
-    const LBL = {person: '👤', source: '📜', act: '📜', media: '🖼', investigation: '🕵️', sheet: '📒', place: '📍', atelier: '🧰', journal: '🗓', basket: '🧺', succ_act: '⚖️', succ_case: '⚖️', data: '🗂'};
     const yearOf = it => (it.y == null ? Infinity : Number(it.y));
     function sorted(items) {
         const a = [...items], byName = (x, y) => String(x.t).localeCompare(String(y.t), 'fr', {sensitivity: 'base'});
@@ -203,11 +346,21 @@
         if (cur.sort === 'name') return a.sort(byName);
         return a.sort((x, y) => (Number(y.r) || 0) - (Number(x.r) || 0) || byName(x, y));
     }
-    function dataLabel(src) { const d = (ext.dataListsEngine?.list?.() || []).find(x => x.id === src); return d ? `${d.icon || '🗂'} ${T(d.label)}` : T('Données installées'); }
+    function dataLabel(src) { const d = dsOf(src); return d ? `${d.icon || '🧰'} ${T(d.label)}` : T('Données installées'); }
+    const httpUrl = u => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '');
     function itemHtml(it, gi, rx) {
         const ppl = (it.p || []).map(p => `<button type="button" class="table-link" data-tc-person="${Number(p.id)}">${esc(p.n)}</button>`).join(', ');
         const lbl = it.k === 'data' ? dataLabel(it.src) : it.l;
-        return `<li class="tc-it" data-tc-k="${esc(it.k)}">${lbl ? `<span class="tc-lbl">${esc(lbl)}</span>` : ''}<button type="button" class="tc-open" data-tc-open="${gi}">${highlight(it.t, rx)}</button>${it.s ? ` <span class="tc-sub">${highlight(it.s, rx)}</span>` : ''}${it.x ? `<span class="tc-x">— « ${highlight(it.x, rx)} »</span>` : ''}${ppl ? `<span class="tc-ppl">→ ${ppl}</span>` : ''}</li>`;
+        const yrs = it.k === 'data' && it.y != null ? ` <span class="tc-sub">${esc(it.y)}${it.y2 != null ? `–${esc(it.y2)}` : ''}</span>` : '';
+        const src = it.k === 'data' ? httpUrl(it.url) || httpUrl(dsOf(it.src)?.sourceUrl) : '';
+        return `<li class="tc-it" data-tc-k="${esc(it.k)}">${lbl ? `<span class="tc-lbl">${esc(lbl)}</span>` : ''}<button type="button" class="tc-open" data-tc-open="${gi}">${highlight(it.t, rx)}</button>${it.s ? ` <span class="tc-sub">${highlight(it.s, rx)}</span>` : ''}${yrs}${it.x ? `<span class="tc-x">— « ${highlight(it.x, rx)} »</span>` : ''}${ppl ? `<span class="tc-ppl">→ ${ppl}</span>` : ''}${src ? ` <a class="tc-srclink" href="${esc(src)}" target="_blank" rel="noopener noreferrer" data-tc-src>↗ ${esc(T('source'))}</a>` : ''}</li>`;
+    }
+    function speedHtml(total, more) {
+        if (cur.loading) return `<span class="tc-speed is-busy">⏳ ${esc(T('Recherche en cours : {x}…', {x: cur.loading.left.map(p => T(PART_NAME[p])).join(', ')}))}</span>`;
+        if (cur.took == null) return '';
+        const n = nf(total) + (more ? '+' : '');
+        if (cur.stopped) return `<span class="tc-speed">■ ${esc(T('Arrêtée après {s} s · {n} résultats', {s: secs(cur.took), n}))}</span>`;
+        return `<span class="tc-speed">⚡ ${esc(T('{s} s · {n} résultats', {s: secs(cur.took), n}))}${cur.cached ? ` · ${esc(T('en mémoire'))}` : ''}</span>`;
     }
     function drawResults() {
         const root = page$(), box = root?.querySelector('[data-tc-res]'), r = cur.res; if (!box || !r) return;
@@ -226,20 +379,28 @@
                 ${Number(g.n) > list.length ? `<p class="tc-note">${esc(T('Les {n} premiers seulement : ajoute un mot ou un critère pour voir les autres.', {n: nf(list.length)}))}</p>` : ''}</div></section>`;
         }).join('');
         box.hidden = false;
-        box.innerHTML = `<div class="tc-res-head"><h2>${esc(T('Résultats : {n}', {n: nf(total) + (more ? '+' : '')}))}</h2><label class="tc-sortwrap">${esc(T('triés par :'))} <select data-tc-sort>${opt('rel', T('pertinence'), cur.sort)}${opt('date', T('date'), cur.sort)}${opt('name', T('nom'), cur.sort)}</select></label></div>
+        box.innerHTML = `<div class="tc-res-head"><h2>${esc(T('Résultats : {n}', {n: nf(total) + (more ? '+' : '')}))}</h2>${speedHtml(total, more)}<label class="tc-sortwrap">${esc(T('triés par :'))} <select data-tc-sort>${opt('rel', T('pertinence'), cur.sort)}${opt('date', T('date'), cur.sort)}${opt('name', T('nom'), cur.sort)}</select></label></div>
             <div class="tc-actions">${actions}</div>
             ${r.skipped?.length ? `<p class="tc-note">${esc(T('Laissé de côté (un critère ne s’y applique pas) : {x}', {x: r.skipped.join(', ')}))}</p>` : ''}
             ${r.kiosk ? `<p class="tc-note">${esc(T('Mode consultation : ni les personnes vivantes, ni ce qui est confidentiel.'))}</p>` : ''}
-            ${groups || `<p class="tc-empty">${esc(T('Rien ne correspond. Essaie moins de mots, « Sons proches », ou retire un critère.'))}</p>`}`;
+            ${groups || (cur.loading ? '' : `<p class="tc-empty">${esc(T('Rien ne correspond. Essaie moins de mots, « Sons proches », ou retire un critère.'))}</p>`)}`;
         const bar = ext.researchBar;
         if (bar?.bindExportPrint) bar.bindExportPrint(box, exportTable);
     }
     function allItems() { return (cur.res?.groups || []).flatMap(g => sorted(g.items || []).map(it => ({...it, g: g.label}))); }
     function exportTable() {
         const title = T('Tout chercher : {q}', {q: cur.q || T('critères')});
-        return {title, head: [T('Partie'), T('Nom'), T('Détail'), T('Extrait'), T('Date')], rows: allItems().map(it => [it.g, it.t, [it.l, it.s].filter(Boolean).join(' · '), it.x || '', it.y ?? ''])};
+        return {title, head: [T('Partie'), T('Nom'), T('Détail'), T('Extrait'), T('Date')], rows: allItems().map(it => [it.g, it.t, [it.k === 'data' ? dataLabel(it.src) : it.l, it.s].filter(Boolean).join(' · '), it.x || '', it.y ?? ''])};
     }
     function findItem(ref) { const [k, i] = String(ref).split(':'); return (cur.res?.groups || []).find(g => g.key === k)?.items?.[Number(i)] || null; }
+    /** 🧰 une ligne des Données : sa fiche (open) quand le jeu en a une, sinon sa liste, cherchée sur son nom */
+    async function openData(it) {
+        const E = engine(), d = dsOf(it.src); if (!E || !d) return toast(T('Ce jeu de données n’est pas chargé.'), 'error');
+        if (String(it.src).startsWith('js:') && d.open && it.row && Number.isInteger(it.row.i)) {
+            try { const rows = await E.loadAll(d), row = rows[it.row.i]; if (row) return d.open(row); } catch (_) {}
+        }
+        return E.open(d.id, {q: it.t || ''});
+    }
     /** ouvrir l'écran d'un résultat */
     function openItem(it) {
         const app = A(), s = S(), id = Number(it.id) || 0;
@@ -258,7 +419,7 @@
             case 'basket': if (ext.connexions?.openBasketView) return ext.connexions.openBasketView(); return go('paniers');
             case 'succ_act': return ext.successions?.open?.(id);
             case 'succ_case': return ext.successoral?.openCase?.(id);
-            case 'data': return ext.dataListsEngine?.open?.(it.src, {q: it.q || ''});
+            case 'data': return openData(it);
         }
         return null;
     }
@@ -276,7 +437,7 @@
     /** 📋 faire une liste (Mes listes) : une ligne par résultat, avec son nom ; « ↶ Annuler » la supprime */
     async function toList() {
         if (kiosk()) return;
-        const rows = allItems().map(it => [it.t, it.g, [it.l, it.s].filter(Boolean).join(' · '), it.y ?? '']);
+        const rows = allItems().map(it => [it.t, it.g, [it.k === 'data' ? dataLabel(it.src) : it.l, it.s].filter(Boolean).join(' · '), it.y ?? '']);
         if (!rows.length) return toast(T('Rien à mettre.'));
         const name = await A().askText?.({title: T('📋 Faire une liste'), message: T('Une liste dans « Mes listes », avec une ligne par résultat.'), value: T('Recherche : {q}', {q: cur.q || T('critères')}).slice(0, 80), okLabel: T('Créer la liste')});
         if (!name || !String(name).trim()) return;
@@ -324,12 +485,14 @@
         if (token !== S().workspaceToken || S().module !== 'recherche') return;
         const ws = document.querySelector('#workspace'); if (!ws) return;
         if (!cur.o) cur.o = initialO();
+        cur.o = {...blankO(), ...cur.o, f: cur.o.f || {}};
         const o = cur.o;
         const header = UI().pageHeader ? UI().pageHeader({where: T('Recherche'), icon: '🔎', title: T('Tout chercher'), help: esc(T('Une seule barre pour toute la base : personnes, sources, documents, enquêtes, fiches, lieux…'))}) : `<h1>🔎 ${esc(T('Tout chercher'))}</h1>`;
         ws.innerHTML = `<section class="page tc-page">${header}
             <div class="tc-box tc-top">
-                <form class="tc-bar" data-tc-form role="search"><input name="q" type="search" value="${esc(cur.q)}" aria-label="${esc(T('Ce que tu cherches'))}" placeholder="${esc(T('"moulin de la Rive" ET (meunier OU farinier) -Paris'))}" autocomplete="off" spellcheck="false">
-                    <button class="button" type="submit">${esc(T('Chercher'))}</button><button class="button secondary" type="button" data-tc-help aria-expanded="${cur.help}">${esc(T('? Comment chercher'))}</button></form>
+                <form class="tc-bar" data-tc-form role="search"><div class="tc-qwrap"><div class="tc-hl" aria-hidden="true"></div><input name="q" type="search" value="${esc(cur.q)}" aria-label="${esc(T('Ce que tu cherches'))}" placeholder="${esc(T('"moulin de la Rive" ET (meunier OU farinier) -Paris'))}" autocomplete="off" spellcheck="false"></div>
+                    <button class="button" type="submit">${esc(T('Chercher'))}</button><button class="button secondary tc-stop" type="button" data-tc-stop hidden>${esc(T('■ Arrêter'))}</button><button class="button secondary" type="button" data-tc-help aria-expanded="${cur.help}">${esc(T('? Comment chercher'))}</button></form>
+                <p class="tc-barerr" data-tc-barerr role="alert" hidden></p>
                 <p class="tc-say" data-tc-say aria-live="polite"></p>
                 <div class="tc-chips" data-tc-chips></div>
                 <div class="tc-opts"><label><input type="checkbox" data-tc-o="accents"${o.accents ? ' checked' : ''}> ${esc(T('Sans tenir compte des accents'))}</label>
@@ -341,33 +504,26 @@
             <div data-tc-saved hidden></div>
             <div class="tc-box tc-res" data-tc-res hidden></div></section>`;
         const root = page$();
+        const form = root.querySelector('[data-tc-form]'), input = form.q;
+        cur.crs.suggests = [];
+        cur.bar = BAR()?.attach(input, {errBox: root.querySelector('[data-tc-barerr]'), onChange: v => { cur.q = v; scheduleExplain(); }}) || null;
         drawChips(cur.say?.chips || []); drawSay(cur.say); drawCrit(); drawSaved();
         if (cur.res) drawResults();
-        const form = root.querySelector('[data-tc-form]'), input = form.q;
-        form.addEventListener('submit', e => { e.preventDefault(); cur.q = input.value.trim(); run(); });
-        input.addEventListener('input', () => { cur.q = input.value; scheduleExplain(); });
+        form.addEventListener('submit', e => { e.preventDefault(); cur.bar?.close(); cur.q = input.value.trim(); run(); });
+        input.addEventListener('input', () => { cur.q = input.value; if (cur.ctl) stop(true); scheduleExplain(); });
+        // « / » : revenir dans la barre (hors d'une case)
+        root.addEventListener('keydown', e => { if (e.key === '/' && !e.target.matches('input, textarea, select, [contenteditable]')) { e.preventDefault(); input.focus(); } });
         root.addEventListener('change', e => {
             const t = e.target;
-            if (t.matches('[data-tc-o]')) { cur.o[t.dataset.tcO] = t.checked ? 1 : 0; savePrefs(); scheduleExplain(); scheduleSearch(); return; }
-            if (t.matches('[data-tc-sort]')) { cur.sort = t.value; savePrefs(); drawResults(); return; }
-            const crit = t.closest('[data-tc-crit]');
-            if (crit) {
-                if (t.matches('[data-tc-state]') && t.checked) { const [k] = t.dataset.tcState.split(':'); crit.querySelectorAll(`[data-tc-state^="${k}:"]`).forEach(x => { if (x !== t) x.checked = false; }); }
-                // choisir dans un menu d'une sorte de personnes : c'est cette sorte
-                const wk = t.closest('[data-tc-who]');
-                if (wk && !t.matches('[name=tc_who]')) {
-                    const want = t.dataset.tcWk || (t.dataset.tcF === 'who.ref' ? 'branch' : (t.dataset.tcF === 'who.from' || t.dataset.tcF === 'who.to' ? 'sosa' : (t.name === 'tc_who_person' ? (cur.o.who.mode === 'desc' ? 'desc' : 'asc') : '')));
-                    const r = want && crit.querySelector(`[name=tc_who][value="${want}"]`); if (r) r.checked = true;
-                }
-                readCrit(crit); if (t.matches('[data-tc-part]')) savePrefs(); scheduleExplain(); scheduleSearch();
-            }
+            if (t.matches('[data-tc-o]')) { cur.o[t.dataset.tcO] = t.checked ? 1 : 0; savePrefs(); if (cur.crit) drawCrit(); scheduleExplain(); scheduleSearch(); return; }
+            if (t.matches('[data-tc-sort]')) { cur.sort = t.value; savePrefs(); drawResults(); }
         });
-        root.addEventListener('input', e => { const crit = e.target.closest('[data-tc-crit]'); if (crit && e.target.matches('input[type=text], input[type=number]')) { readCrit(crit); scheduleExplain(); } });
         root.addEventListener('click', e => {
-            const t = e.target.closest('button, [data-tc-ex]'); if (!t || !root.contains(t)) return;
+            const t = e.target.closest('button, [data-tc-ex]'); if (!t || !root.contains(t) || t.closest('[data-tc-crit]')) return;
+            if (t.matches('[data-tc-stop]')) { stop(); input.focus(); return; }
             if (t.matches('[data-tc-help]')) { cur.help = !cur.help; const h = root.querySelector('[data-tc-helpbox]'); h.hidden = !cur.help; h.innerHTML = cur.help ? helpHtml() : ''; t.setAttribute('aria-expanded', String(cur.help)); return; }
-            if (t.matches('[data-tc-ex]')) { input.value = cur.q = t.dataset.tcEx; input.focus(); run(); return; }
-            if (t.matches('[data-tc-addcrit]')) { cur.crit = !cur.crit; drawCrit(); t.setAttribute('aria-expanded', String(cur.crit)); if (cur.crit) root.querySelector('[data-tc-crit]')?.scrollIntoView({block: 'nearest', behavior: 'smooth'}); return; }
+            if (t.matches('[data-tc-ex]')) { input.value = cur.q = t.dataset.tcEx; cur.bar?.repaint(); input.focus(); run(); return; }
+            if (t.matches('[data-tc-addcrit]')) { cur.crit = !cur.crit; drawCrit(); if (cur.crit) root.querySelector('[data-tc-crit]')?.scrollIntoView({block: 'nearest', behavior: 'smooth'}); return; }
             if (t.matches('[data-tc-unchip]')) { unchip(t.dataset.tcUnchip); return; }
             if (t.matches('[data-tc-toggle]')) { const k = t.dataset.tcToggle; if (cur.closed.has(k)) cur.closed.delete(k); else cur.closed.add(k); drawResults(); root.querySelector(`[data-tc-toggle="${k}"]`)?.focus(); return; }
             if (t.matches('[data-tc-more]')) { cur.more.add(t.dataset.tcMore); drawResults(); return; }
@@ -384,5 +540,5 @@
         scheduleExplain();
         if (!cur.res) input.focus();
     }
-    ext.toutChercher = {page, run, highlight: (text, terms) => highlight(text, regexes(terms)), state: () => cur};
+    ext.toutChercher = {page, run, stop: () => stop(), highlight: (text, terms) => highlight(text, regexes(terms)), state: () => cur};
 })();

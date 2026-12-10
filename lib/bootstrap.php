@@ -403,6 +403,8 @@ function drop_unexpected_schema_objects(PDO $pdo): void
             // 🐘 les déclencheurs de lib/calc_cache.php, seulement s'ils sont mot pour mot les nôtres (ils ne font que
             // retirer un jeton dans data_gen) ; un déclencheur du même nom mais d'un autre texte est supprimé comme les autres
             if ($type === 'trigger' && function_exists('calc_gen_trigger_allowed') && calc_gen_trigger_allowed((string) $name, $sql === null ? null : (string) $sql)) { continue; }
+            // 🔎 les déclencheurs de l'index de Tout chercher (lib/tout_chercher_index.php), seulement s'ils sont mot pour mot les nôtres
+            if ($type === 'trigger' && str_starts_with((string) $name, 'tc_fts_')) { require_once __DIR__ . '/tout_chercher_index.php'; if (tc_fts_trigger_allowed($pdo, (string) $name, $sql === null ? null : (string) $sql)) { continue; } }
             $pdo->exec('DROP ' . ($type === 'view' ? 'VIEW' : 'TRIGGER') . ' IF EXISTS "' . str_replace('"', '""', (string) $name) . '"');
             error_log('LCNDA : ' . $type . ' inattendu supprimé de la base : ' . $name);
         }
