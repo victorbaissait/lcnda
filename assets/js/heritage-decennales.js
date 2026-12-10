@@ -516,7 +516,7 @@
             const pid = Number(r.result?.person_id || r.person_id); if (!pid) throw new Error(i18n('La fiche n’a pas pu être créée.'));
             const slug = row.act === 'naissance' ? 'birth' : row.act === 'deces' ? 'death' : '';
             const type = slug ? (A().state.bootstrap?.eventTypes || []).find(t => t.slug === slug && t.scope === 'person') : null;
-            if (type && row.dateOk) { try { await post('add_event', {person_id: pid, event_type_id: type.id, date_text: row.date, place_id: td.place?.id || '', description: `Relevé dans la table décennale${td.place?.title ? ` de ${td.place.title}` : ''}${td.period ? ` (${td.period})` : ''}.`}); } catch (_) {} }
+            if (type && row.dateOk) { try { A().statusAutoToast?.(await post('add_event', {person_id: pid, event_type_id: type.id, date_text: row.date, place_id: td.place?.id || '', description: `Relevé dans la table décennale${td.place?.title ? ` de ${td.place.title}` : ''}${td.period ? ` (${td.period})` : ''}.`})); } catch (_) {} }
             row.personId = pid; row.personName = `${row.first} ${row.last}`.trim(); row.created = true;
         }
         body.addEventListener('click', async e => {

@@ -274,6 +274,33 @@ function living_status_from_death_ensure(PDO $pdo): void
     } catch (Throwable $_) { /* table absente ou base occupée : ce sera fait à la prochaine ouverture */ }
 }
 
+/**
+ * 📅 Une fois par base : l'année et la clé de tri des événements déjà saisis, relues depuis leur date tapée (event_date_point,
+ * lib/calendars.php, la même lecture que la fenêtre Événements) : « 12 brum. an III » rangé en 12 → 1794, « entre 1778 et 1780 » → clé de tri 1779 (l’année reste 1778)…
+ * Seulement quand la valeur relue diffère ; une date illisible garde ses valeurs ; le texte tapé n'est jamais touché.
+ */
+function event_dates_sort_ensure(PDO $pdo): void
+{
+    try {
+        $mark = 'event_dates_sort_key_1';
+        $s = $pdo->prepare('SELECT 1 FROM app_migrations WHERE name=?'); $s->execute([$mark]);
+        if ($s->fetchColumn()) { return; }
+        if (!function_exists('event_date_point')) { return; }
+        $own = !$pdo->inTransaction(); if ($own) { $pdo->beginTransaction(); }
+        try {
+            $up = $pdo->prepare('UPDATE events SET year=?, sort_date=? WHERE id=?');
+            $rows = $pdo->query("SELECT id, date_text, COALESCE(date_calendar,'gregorian') AS cal, year, sort_date FROM events WHERE trim(COALESCE(date_text,''))<>''")->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rows as $r) {
+                $pt = event_date_point((string) $r['date_text'], (string) $r['cal']);
+                if (!$pt) { continue; }
+                if ((int) ($r['year'] ?? 0) !== $pt[3] || (string) ($r['sort_date'] ?? '') !== $pt[1]) { $up->execute([$pt[3], $pt[1], (int) $r['id']]); }
+            }
+            $pdo->prepare('INSERT OR REPLACE INTO app_migrations(name) VALUES(?)')->execute([$mark]);
+            if ($own) { $pdo->commit(); }
+        } catch (Throwable $e) { if ($own && $pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
+    } catch (Throwable $_) { /* base occupée : ce sera fait à la prochaine ouverture */ }
+}
+
 function db(): PDO
 {
     static $pdo = null;
@@ -319,6 +346,7 @@ function db(): PDO
     migrate_database($pdo, DB_PATH);
     cleanup_orphan_witnesses_once($pdo);
     living_status_from_death_ensure($pdo);
+    event_dates_sort_ensure($pdo);
     // Communes françaises (contours, voisinages, GeoNames) : chargées une fois si la base ne les a pas.
     ensure_reference_data($pdo, DB_PATH);
     return $pdo;

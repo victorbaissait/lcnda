@@ -1278,7 +1278,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=688" defer></script>
+<script src="assets/js/app.js?v=689" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=13" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1445,7 +1445,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-recueils.js?v=45" defer></script>
 <script src="assets/js/heritage-recueil-onglets.js?v=2" defer></script><!-- 🗂 un recueil : Organiser les onglets, onglets à moi -->
 <script src="assets/js/heritage-depouillements.js?v=33" defer></script>
-<script src="assets/js/heritage-decennales.js?v=4" defer></script>
+<script src="assets/js/heritage-decennales.js?v=5" defer></script>
 <script src="assets/js/heritage-addrmap.js?v=15" defer></script>
 <script src="assets/js/heritage-audio-engine.js?v=4" defer></script>
 <script src="assets/js/heritage-studio-av.js?v=85" defer></script>
@@ -1553,19 +1553,19 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-socface-core.js?v=3" defer></script>
 <script src="assets/js/heritage-socface.js?v=10" defer></script>
 <script src="assets/js/app-sources-ouvertes-core.js?v=2" defer></script>
-<script src="assets/js/heritage-sources-ouvertes.js?v=4" defer></script>
+<script src="assets/js/heritage-sources-ouvertes.js?v=5" defer></script>
 <script src="assets/js/app-sources-ouvertes-2-core.js?v=2" defer></script>
 <script src="assets/js/heritage-sources-ouvertes-2.js?v=3" defer></script>
 <script src="assets/js/app-sources-ouvertes-3-core.js?v=2" defer></script>
 <script src="assets/js/heritage-sources-ouvertes-3.js?v=3" defer></script>
 <script src="assets/js/app-sources-ouvertes-4-core.js?v=2" defer></script>
-<script src="assets/js/heritage-sources-ouvertes-4.js?v=3" defer></script>
+<script src="assets/js/heritage-sources-ouvertes-4.js?v=4" defer></script>
 <script src="assets/js/app-sources-ouvertes-5-core.js?v=2" defer></script>
 <script src="assets/js/heritage-sources-ouvertes-5.js?v=5" defer></script>
 <script src="assets/js/app-sources-ouvertes-6-core.js?v=2" defer></script>
 <script src="assets/js/heritage-sources-ouvertes-6.js?v=4" defer></script>
 <script src="assets/js/app-sources-ouvertes-7-core.js?v=3" defer></script>
-<script src="assets/js/heritage-sources-ouvertes-7.js?v=4" defer></script>
+<script src="assets/js/heritage-sources-ouvertes-7.js?v=5" defer></script>
 <script src="assets/js/app-sources-ouvertes-8-core.js?v=1" defer></script>
 <script src="assets/js/app-archives-en-ligne-core.js?v=3" defer></script>
 <script src="assets/js/heritage-archives-en-ligne.js?v=3" defer></script>
@@ -1926,7 +1926,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-visite.js?v=5" defer></script>
 <script src="assets/js/app-je-veux.js?v=6" defer></script><!-- 🧭 Je veux… : ⌘K, Recherche, Listes, Réglages (le moteur et les écrans se chargent à la première ouverture : app-je-veux-moteur.js, app-je-veux-ui.js) -->
 <script src="assets/js/app-aide-haut.js?v=4" defer></script><!-- ❓ le bouton « ? » en haut à droite : la FAQ et « Je veux faire » dans une seule case -->
-<script src="assets/js/app-a-trier.js?v=4" defer></script>
+<script src="assets/js/app-a-trier.js?v=5" defer></script>
 <script src="assets/js/heritage-comptes-famille.js?v=5" defer></script>
 <script src="assets/js/app-htr-correction.js?v=2" defer></script>
 <script src="assets/js/app-lignes-alignement.js?v=2" defer></script>

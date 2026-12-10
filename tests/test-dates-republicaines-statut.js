@@ -9,6 +9,9 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *     « BET 1830 AND 1832 », « après 1835 », « 1er mars 1840 », « 03/04/1845 »… ; seul un texte illisible va à la fin (sans âge).
  *  2. Un décès ajouté sur une fiche « À vérifier » la fait passer « Décédé » (message + « ↶ Annuler », jamais confirm()) ;
  *     un statut « Vivante » choisi à la main n'est jamais changé ; les fiches déjà en base sont remises d'aplomb une fois (ensure).
+ *     La même aide (window.LCNDA_APP.statusAutoToast) sert aux autres fenêtres qui ajoutent un décès (tables décennales, sources ouvertes, à trier).
+ *  2 bis. Le serveur range pareil : clé de tri (events.sort_date) et année pour chaque forme de date ; les événements déjà en base
+ *     sont relus une fois depuis leur texte (« 12 brum. an III » rangé en 12 → 1794), le texte tapé n'est jamais touché.
  *  3. Consultation (kiosque) : une fiche sans décès reste cachée comme vivante ; une fiche confidentielle reste cachée même décédée.
  *  1440 px et 390 px (pas de défilement de côté) ; aucune erreur JS. Noms inventés (MAZAUD, LACOMBE, DURAND, VALOMBRE).
  */
@@ -75,6 +78,19 @@ async function run(viewport) {
         out.handAdd = await addEv(jl, types.DEAT, '2 juin 1901');
         out.handStatus = await ev(async id => (await window.LCNDA_APP.api('person', {id}))?.person?.living_status, jl).catch(() => null);
 
+        /* la même aide pour les autres fenêtres (tables décennales, sources ouvertes, à trier) : la réponse du serveur suffit */
+        const ma = await person('Marie', 'VALOMBRE', 'female', 'unknown');
+        await ev(() => document.querySelectorAll('.ui-toast').forEach(x => x.remove()));
+        out.shared = await ev(async ([id, ty]) => { const A = window.LCNDA_APP; const r = await A.api('add_event', {}, {method: 'POST', body: {person_id: id, event_type_id: ty, date_text: ''}}); A.statusAutoToast(r); A.statusAutoToast({id: 1}); await new Promise(res => setTimeout(res, 300));
+            const toasts = [...document.querySelectorAll('.ui-toast')].map(x => x.textContent).filter(x => /Statut passé/.test(x));
+            [...document.querySelectorAll('.ui-toast button')].filter(x => /Annuler/.test(x.textContent)).pop()?.click(); await new Promise(res => setTimeout(res, 1200));
+            return {toasts, after: (await A.api('person', {id}))?.person?.living_status}; }, [ma, types.BURI || types.DEAT]);
+        out.callers = ['app-a-trier.js', 'heritage-decennales.js', 'heritage-sources-ouvertes.js', 'heritage-sources-ouvertes-4.js', 'heritage-sources-ouvertes-7.js'].filter(f => !require('node:fs').readFileSync(path.join(appRoot, 'assets/js', f), 'utf8').includes('statusAutoToast'));
+
+        /* le serveur range comme la fenêtre Événements : clé de tri et année pour chaque forme */
+        out.server = JSON.parse(php(String.raw`require 'lib/paths.php'; require 'lib/bootstrap.php';
+            echo json_encode(db()->query("SELECT date_text, year, sort_date FROM events WHERE person_id=${pm} ORDER BY COALESCE(year,9999), sort_date, id")->fetchAll(PDO::FETCH_ASSOC));`).trim().split('\n').pop());
+
         /* ═════ 3. consultation : sans décès → caché ; avec inhumation → montré ; confidentiel → caché ═════ */
         const hv = await person('Hugo', 'VALOMBRE', 'male', 'unknown'); await addEv(hv, types.BIRT, '12 mars 1990');
         const pd = await person('Paul', 'DURAND', 'male', 'unknown'); await addEv(pd, types.BIRT, '12 mars 1950');
@@ -97,6 +113,15 @@ async function run(viewport) {
                 living_status_from_death_ensure($pdo); living_status_from_death_ensure($pdo);
                 $st = fn($id) => $pdo->query("SELECT living_status FROM persons WHERE id=$id")->fetchColumn();
                 echo json_encode(['withDeath' => $st($a), 'handLiving' => $st($b), 'noDeath' => $st($c)]);`).trim().split('\n').pop());
+            out.ensureDates = JSON.parse(php(String.raw`require 'lib/paths.php'; require 'lib/bootstrap.php'; $pdo = db();
+                $r = (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='RESI' LIMIT 1")->fetchColumn() ?: (int) $pdo->query("SELECT id FROM event_types LIMIT 1")->fetchColumn();
+                $pdo->exec("INSERT INTO persons(first_name,last_name,gender,living_status) VALUES('Catherine','LACOMBE','female','deceased')"); $pid = (int) $pdo->lastInsertId();
+                $ins = $pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,year,sort_date) VALUES('person',?,?,?,?,?)");
+                foreach ([['12 brum. an III', 12, null], ['entre 1778 et 1780', 1778, null], ['illisible', 1801, null], ['3 mai 1780', 1780, '1780-05-03']] as [$t, $y, $sd]) { $ins->execute([$pid, $r, $t, $y, $sd]); }
+                $before = $pdo->query("SELECT max(updated_at) FROM events WHERE person_id=$pid")->fetchColumn();
+                $pdo->exec("DELETE FROM app_migrations WHERE name='event_dates_sort_key_1'");
+                event_dates_sort_ensure($pdo); event_dates_sort_ensure($pdo);
+                echo json_encode($pdo->query("SELECT date_text, year, sort_date FROM events WHERE person_id=$pid ORDER BY id")->fetchAll(PDO::FETCH_ASSOC));`).trim().split('\n').pop());
         }
         out.confirm = confirmCalls + await ev(() => window.__confirmCalls || 0);
         out.errs = B.errs.slice();
@@ -159,6 +184,23 @@ async function run(viewport) {
         assert.doesNotMatch(out.texts, /Personne #\d|fiche n°/i);
         assert.ok(out.overflow <= 1, `débordement ${out.overflow}px`);
         assert.deepEqual(out.errs, []);
+    });
+    t(`${tag} : la même aide « ↶ Annuler » sert aux autres fenêtres qui ajoutent un décès ou une inhumation`, () => {
+        assert.equal(out.shared.toasts.length, 1, JSON.stringify(out.shared.toasts)); assert.match(out.shared.toasts[0], /Décédée/); assert.match(out.shared.toasts[0], /Annuler/);
+        assert.equal(out.shared.after, 'unknown');
+        assert.deepEqual(out.callers, [], 'fenêtres sans l’aide');
+    });
+    t(`${tag} : le serveur range dans le même ordre, avec une clé de tri et une année pour chaque forme`, () => {
+        const S = out.server, key = Object.fromEntries(S.map(e => [e.date_text, [Number(e.year), e.sort_date]]));
+        assert.deepEqual(S.map(e => e.date_text).filter(x => x !== '15 mars 1850'), R.map(r => r.text), JSON.stringify(S));
+        assert.deepEqual(key['12 brumaire an III'], [1794, '1794-11-02']); assert.deepEqual(key['3 vend. an 8'], [1799, '1799-09-25']);
+        assert.deepEqual(key['entre 1818 et 1822'], [1818, '1820'], 'année : la première borne (comme avant) ; clé : le milieu'); assert.deepEqual(key['mai 1826'], [1826, '1826-05']); assert.deepEqual(key['05/1827'], [1827, '1827-05']);
+        assert.deepEqual(key['1er mars 1825'], [1825, '1825-03-13'], 'date julienne'); assert.deepEqual(key['avant 1828'], [1828, '1828']); assert.deepEqual(key['BET 1830 AND 1832'], [1830, '1831']);
+        assert.deepEqual(key['illisible (acte abîmé)'], [0, null]);
+    });
+    if (out.ensureDates) t('base déjà remplie : années et clés de tri relues une fois depuis la date tapée (texte gardé, illisible laissé tel quel)', () => {
+        assert.deepEqual(out.ensureDates, [{date_text: '12 brum. an III', year: 1794, sort_date: '1794-11-02'}, {date_text: 'entre 1778 et 1780', year: 1778, sort_date: '1779'},
+            {date_text: 'illisible', year: 1801, sort_date: null}, {date_text: '3 mai 1780', year: 1780, sort_date: '1780-05-03'}]);
     });
     if (out.ensure) t('base déjà remplie : « À vérifier » + décès → « Décédé » ; « Vivante » à la main gardée ; sans décès inchangé (ensure rejouable)', () => {
         assert.deepEqual(out.ensure, {withDeath: 'deceased', handLiving: 'living', noDeath: 'unknown'});

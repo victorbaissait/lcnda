@@ -215,3 +215,109 @@ function my_agenda(PDO $pdo): array
     $safe(function () use ($pdo, &$projects) { $projects = $pdo->query('SELECT id, title FROM atelier_projects ORDER BY title COLLATE NOCASE')->fetchAll(); });
     return ['items' => $out, 'today' => date('Y-m-d'), 'atelier_projects' => array_map(static fn($p) => ['id' => (int) $p['id'], 'title' => (string) $p['title']], $projects)];
 }
+
+/*
+ * 📅 Clé de tri d'une date de fiche, telle qu'elle est tapée : même lecture que parsedGenealogyDate (assets/js/app.js), pour que
+ * les listes, diagrammes et recherches du serveur rangent comme la fenêtre Événements. Le texte saisi n'est jamais modifié.
+ * event_date_point('entre 1778 et 1780') → [1779, '1779', false] ; ('12 brumaire an III') → [1794, '1794-11-02', true] ;
+ * ('mai 1780') → [1780, '1780-05', false] ; ('vers 3 mai 1780') → [1780, '1780-05', false] ; ('illisible') → null.
+ * Rend [année grégorienne, clé « AAAA », « AAAA-MM » ou « AAAA-MM-JJ » (jour seulement pour une date sûre), exacte, année à ranger dans
+ * events.year] : pour « entre … et … », la clé est le milieu mais l'année reste la première borne (comme avant : « BET 1850 AND 1860 » → 1850).
+ * Calendriers : grégorien, julien, républicain (« an III », abréviations), musulman (arithmétique), hébreu (à l'année près) ;
+ * escapes GEDCOM (@#DJULIAN@, @#DFRENCH R@, @#DHEBREW@) ; ABT, EST, CAL, BEF, AFT, BET … AND …, FROM … TO … ; vers, env., ca, ~, ?.
+ */
+const EDP_MONTHS = ['janvier' => 1, 'janv' => 1, 'jan' => 1, 'fevrier' => 2, 'fevr' => 2, 'fev' => 2, 'feb' => 2, 'mars' => 3, 'mar' => 3, 'avril' => 4, 'avr' => 4, 'apr' => 4,
+    'mai' => 5, 'may' => 5, 'juin' => 6, 'jun' => 6, 'juillet' => 7, 'juil' => 7, 'jul' => 7, 'aout' => 8, 'aou' => 8, 'aug' => 8, 'septembre' => 9, 'sept' => 9, 'sep' => 9,
+    'octobre' => 10, 'oct' => 10, 'novembre' => 11, 'nov' => 11, 'decembre' => 12, 'dec' => 12,
+    'january' => 1, 'february' => 2, 'march' => 3, 'april' => 4, 'june' => 6, 'july' => 7, 'august' => 8, 'september' => 9, 'october' => 10, 'november' => 11, 'december' => 12];
+const EDP_REP_MONTHS = ['vendemiaire' => 1, 'brumaire' => 2, 'frimaire' => 3, 'nivose' => 4, 'pluviose' => 5, 'ventose' => 6, 'germinal' => 7, 'floreal' => 8, 'prairial' => 9, 'messidor' => 10, 'thermidor' => 11, 'fructidor' => 12];
+
+function edp_g2j(int $y, int $m, int $d): int { $a = intdiv(14 - $m, 12); $yy = $y + 4800 - $a; $mm = $m + 12 * $a - 3; return $d + intdiv(153 * $mm + 2, 5) + 365 * $yy + intdiv($yy, 4) - intdiv($yy, 100) + intdiv($yy, 400) - 32045; }
+function edp_julian2j(int $y, int $m, int $d): int { $a = intdiv(14 - $m, 12); $yy = $y + 4800 - $a; $mm = $m + 12 * $a - 3; return $d + intdiv(153 * $mm + 2, 5) + 365 * $yy + intdiv($yy, 4) - 32083; }
+function edp_islamic2j(int $y, int $m, int $d): int { return $d + (int) ceil(29.5 * ($m - 1)) + ($y - 1) * 354 + intdiv(3 + 11 * $y, 30) + 1948439; }
+function edp_j2g(int $jdn): array { $a = $jdn + 32044; $b = intdiv(4 * $a + 3, 146097); $c = $a - intdiv(146097 * $b, 4); $d = intdiv(4 * $c + 3, 1461); $e = $c - intdiv(1461 * $d, 4); $m = intdiv(5 * $e + 2, 153);
+    return [100 * $b + $d - 4800 + intdiv($m, 10), $m + 3 - 12 * intdiv($m, 10), $e - intdiv(153 * $m + 2, 5) + 1]; }
+function edp_rep2j(int $y, int $m, int $d): ?int
+{
+    if (!function_exists('qm_rep_to_iso') || !($iso = qm_rep_to_iso($y, $m, $d))) { return null; }
+    [$gy, $gm, $gd] = array_map('intval', explode('-', $iso)); return edp_g2j($gy, $gm, $gd);
+}
+
+function event_date_point(string $text, string $calendar = 'gregorian'): ?array
+{
+    $s = strtolower(str_replace(['’', '‘'], "'", function_exists('ascii_fold') ? ascii_fold($text) : $text));
+    $s = trim(preg_replace('/\s+/', ' ', $s) ?? $s);
+    if ($s === '') { return null; }
+    $cal = strtolower($calendar ?: 'gregorian');
+    if (preg_match('/@#d\s*([a-z ]+?)\s*@/', $s, $m)) {
+        $cal = str_contains($m[1], 'french') ? 'republican' : (str_contains($m[1], 'julian') ? 'julian' : (str_contains($m[1], 'hebrew') ? 'hebrew' : (preg_match('/islamic|hijri/', $m[1]) ? 'islamic' : 'gregorian')));
+    }
+    $s = preg_replace('/@#d[^@]*@/', ' ', $s) ?? $s;
+    if (preg_match('/\b(julian|french_r|hebrew)\b(?=\s+\S)/', $s, $m)) { $cal = ['julian' => 'julian', 'french_r' => 'republican', 'hebrew' => 'hebrew'][$m[1]]; $s = str_replace($m[0], ' ', $s); }
+    $s = trim(preg_replace('/\s+/', ' ', $s) ?? $s);
+    if (preg_match("/^(?:entre|bet\.?|between|de|du|depuis|from)\s+(.+?)\s+(?:et|and|a|au|to|jusqu'(?:a|au|en))\s+(.+)$/", $s, $m)) {
+        $a = edp_single($m[1], $cal); $b = edp_single($m[2], $cal);
+        if ($a && $b) { [$y] = edp_j2g(intdiv($a[0] + $b[0], 2)); [$lo] = edp_j2g(min($a[0], $b[0])); return [$y, sprintf('%04d', $y), false, $lo]; }
+        if ($a || $b) { [$y] = edp_j2g(($a ?: $b)[0]); return [$y, sprintf('%04d', $y), false, $y]; }
+        return null;
+    }
+    $p = edp_single($s, $cal);
+    if (!$p) { return null; }
+    [$jdn, $prec, $approx] = $p; [$y, $mo, $d] = edp_j2g($jdn);
+    if ($y < 1 || $y > 9999) { return null; }
+    $exact = $prec === 'd' && !$approx;
+    $key = $exact ? sprintf('%04d-%02d-%02d', $y, $mo, $d) : ($prec !== 'y' && !in_array($cal, ['hebrew'], true) ? sprintf('%04d-%02d', $y, $mo) : sprintf('%04d', $y));
+    return [$y, $key, $exact, $y];
+}
+
+/** un seul point (sans « entre ») : [jour julien, précision d|m|y, approchée] ou null */
+function edp_single(string $s, string $cal): ?array
+{
+    $approx = (bool) preg_match('/[?~]/', $s);
+    $s = trim(preg_replace('/\s+/', ' ', preg_replace('/[?~]/', ' ', $s) ?? $s) ?? $s);
+    $qual = "/^(?:le|vers|env\.?|environ|abt\.?|about|est\.?|estimee?|cal\.?|calc\.?|calculee?|circa|ca\.?|c\.|autour de|probablement|avant|av\.|bef\.?|before|apres|ap\.|aft\.?|after|depuis|from|to|jusqu'\s*(?:a|au|en)|int\.?)(?=[\s\d]|$)\s*/";
+    for ($i = 0; $i < 3 && preg_match($qual, $s, $m); $i++) { if (trim($m[0]) !== 'le') { $approx = true; } $s = trim(substr($s, strlen($m[0]))); }
+    $s = trim($s, '() ');
+    $make = static function (int $y, int $mo, int $d, string $c) use (&$approx): ?array {
+        if ($y < 1) { return null; }
+        $full = $mo >= 1 && $mo <= 13 && $d >= 1 && $d <= 31;
+        $prec = $full ? 'd' : ($mo >= 1 ? 'm' : 'y');
+        if ($c === 'republican') {
+            $j = edp_rep2j($y, $mo ?: 1, $full ? $d : 1); return $j ? [$j, $prec, $approx] : null;
+        }
+        if ($mo > 12) { return null; }
+        if ($c === 'julian') { return [edp_julian2j($y, $mo ?: 1, $full ? $d : 1), $prec, $approx]; }
+        if ($c === 'islamic') { return [edp_islamic2j($y, $mo ?: 1, $full ? $d : 1), $prec, $approx]; }
+        if ($c === 'hebrew') { return [edp_g2j($y - (in_array($mo, [7, 8, 9], true) ? 3761 : 3760), 1, 1), 'y', true]; } // à l'année près
+        if ($full && !checkdate($mo, $d, $y) && !($mo === 2 && $d === 29)) { return null; }
+        return [edp_g2j($y, $mo ?: 1, $full ? $d : 1), $prec, $approx];
+    };
+    // 🇫🇷 républicain : « an … » (ou le calendrier choisi), abréviations développées
+    $an = preg_match('/\ban\s+([ivx]+|\d{1,2})\b/', $s, $am);
+    if ($an || $cal === 'republican') {
+        $abbr = ['vend' => 'vendemiaire', 'brum' => 'brumaire', 'frim' => 'frimaire', 'niv' => 'nivose', 'nivo' => 'nivose', 'pluv' => 'pluviose', 'vent' => 'ventose', 'germ' => 'germinal', 'flor' => 'floreal',
+            'prai' => 'prairial', 'prair' => 'prairial', 'mess' => 'messidor', 'ther' => 'thermidor', 'therm' => 'thermidor', 'fruc' => 'fructidor', 'fruct' => 'fructidor'];
+        $r = preg_replace_callback('/\b(vend|brum|frim|nivo?|pluv|vent|germ|flor|prair?|mess|therm?|fruct?)\.?(?=\s)/', static fn($x) => $abbr[$x[1]], $s) ?? $s;
+        $r = preg_replace(["/\s+de\s+l'?\s*an\s+/", '/\bjours?\s+complementaires?\b|\bsans-?culottides?\b/'], [' an ', 'complementaire'], $r) ?? $r;
+        $num = static fn(string $v): ?int => preg_match('/^\d+$/', $v) ? (int) $v : (function_exists('qm_roman') ? qm_roman($v) : null);
+        if (preg_match('/^(\d{1,2})(?:er|e|eme)?\s+([a-z]+)\s+(?:an\s+)?([ivx]+|\d{1,2})$/', $r, $m)) {
+            $mo = $m[2] === 'complementaire' ? 13 : (EDP_REP_MONTHS[$m[2]] ?? 0);
+            if ($mo && ($y = $num($m[3])) && ($p = $make($y, $mo, (int) $m[1], 'republican'))) { return $p; }
+        }
+        if ($an && ($y = $num($am[1]))) {
+            $mo = 0; foreach (EDP_REP_MONTHS as $name => $i) { if (preg_match('/\b' . $name . '\b/', $r)) { $mo = $i; break; } }
+            if (!$mo && str_contains($r, 'complementaire')) { $mo = 13; }
+            $approx = true; if ($p = $make($y, $mo ?: 5, $mo ? 1 : 15, 'republican')) { return [$p[0], $mo ? 'm' : 'y', true]; } // « an II » : le milieu de l'année
+        }
+        if ($cal === 'republican' && preg_match('#^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{1,2})$#', $s, $m)) { return $make((int) $m[3], (int) $m[2], (int) $m[1], 'republican'); }
+    }
+    if ($cal === 'hebrew' && preg_match('/\b(\d{4})\b/', $s, $m)) { return $make((int) $m[1], preg_match('/\b(tichri|tishri|tisri|heshvan|hechvan|cheshvan|marheshvan|kislev)\b/', $s) ? 7 : 1, 0, 'hebrew'); }
+    $c = in_array($cal, ['julian', 'islamic'], true) ? $cal : 'gregorian';
+    if (preg_match('/(?<!\d)(\d{3,4})-(\d{1,2})-(\d{1,2})(?!\d)/', $s, $m) && (int) $m[2] >= 1 && (int) $m[2] <= 12 && (int) $m[3] >= 1 && (int) $m[3] <= 31) { return $make((int) $m[1], (int) $m[2], (int) $m[3], $c); }
+    if (preg_match('#(?<!\d)(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{3,4})(?!\d)#', $s, $m) && (int) $m[2] >= 1 && (int) $m[2] <= 12 && (int) $m[1] >= 1 && (int) $m[1] <= 31) { return $make((int) $m[3], (int) $m[2], (int) $m[1], $c); }
+    if (preg_match('/(?<!\d)(\d{1,2})(?:er|e|eme)?\s+([a-z]+)\.?,?\s+(\d{3,4})(?!\d)/', $s, $m) && isset(EDP_MONTHS[$m[2]]) && (int) $m[1] >= 1 && (int) $m[1] <= 31) { return $make((int) $m[3], EDP_MONTHS[$m[2]], (int) $m[1], $c); }
+    if (preg_match('/\b([a-z]+)\.?\s+(\d{3,4})(?!\d)/', $s, $m) && isset(EDP_MONTHS[$m[1]])) { return $make((int) $m[2], EDP_MONTHS[$m[1]], 0, $c); }
+    if (preg_match('#(?<![\d/.\-])(\d{1,2})[/.\-](\d{3,4})(?!\d)#', $s, $m) && (int) $m[1] >= 1 && (int) $m[1] <= 12) { return $make((int) $m[2], (int) $m[1], 0, $c); }
+    if (preg_match('#(?<![\d/])(\d{3,4})(?![\d°])#', $s, $m)) { return $make((int) $m[1], 0, 0, $c); }
+    return null;
+}

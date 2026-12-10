@@ -209,7 +209,7 @@
             if (!resp.ok || j.error) throw new Error(j.error || `Erreur ${resp.status}`);
             const r = j.result; forget(st.pid); if (st.objUrl) URL.revokeObjectURL(st.objUrl);
             window.dispatchEvent(new CustomEvent('lcnda:sources-ouvertes-changed', {detail: r}));
-            refresh();
+            refresh(); A().statusAutoToast?.(r); // ⚰️ décès ou inhumation ajouté : fiche « À vérifier » passée « Décédée »
             return {message: i18n('{nm} — à vérifier sur le document.', {nm: r.summary}), undo: async () => { await post(undoAction, {batch: r.batch}); forget(st.pid); refresh(); }};
         };
         const kindWord = {memorial: 'la fiche d’un soldat ou la photo d’un monument', sepulture: 'la photo d’une tombe', acte: 'un acte ou une page de registre', presse: 'un article de journal'};

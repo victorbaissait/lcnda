@@ -180,7 +180,7 @@
             if (!resp.ok || j.error) throw new Error(j.error || `Erreur ${resp.status}`);
             const r = j.result; forget(st.pid); if (st.objUrl) URL.revokeObjectURL(st.objUrl);
             window.dispatchEvent(new CustomEvent('lcnda:sources-ouvertes-changed', {detail: r}));
-            refresh();
+            refresh(); A().statusAutoToast?.(r); // ⚰️ décès ajouté : fiche « À vérifier » passée « Décédée »
             return {message: `${r.summary} ${i18n('— à vérifier sur le document.')}`, undo: async () => { await post('so_undo', {batch: r.batch}); forget(st.pid); refresh(); }};
         };
         const kindWord = {mdh: 'une fiche de Mémoire des hommes', leonore: 'un dossier Léonore', matricule: 'une page de registre matricule', presse: 'un article de journal'};

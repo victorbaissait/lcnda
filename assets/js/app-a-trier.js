@@ -118,6 +118,7 @@
                 toast(i18n('🪦 Une photo de tombe : ajouter aussi l’inhumation à {name} ?', {name: r.label}), '', {action: {label: i18n('＋ Ajouter'), run: async () => {
                     try { const ev = await A().api('add_event', {}, {method: 'POST', body: {person_id: r.target, event_type_id: r.burial_type, date_text: ''}});
                         toast(i18n('✓ Inhumation ajoutée à {name}.', {name: r.label}), '', {kind: 'undo', action: {label: i18n('↶ Annuler'), run: () => A().api('delete_event', {}, {method: 'POST', body: {id: ev.id}}).catch(e => toast(e.message, 'error'))}});
+                        A().statusAutoToast?.(ev); // ⚰️ fiche « À vérifier » passée « Décédée »
                     } catch (e) { toast(e.message, 'error'); }
                 }}});
             }

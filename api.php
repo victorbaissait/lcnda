@@ -13698,15 +13698,20 @@ function link_event_confidence_media(PDO $pdo,int $eventId,?int $mediaId): void
  * grégorien (qm_rep_text_iso) : année 1793 et, si rien n'est noté, « Grégorien : 05/11/1793 » comme équivalent.
  * Rend [année ou null, équivalent].
  */
+/**
+ * L'année grégorienne d'une date de fiche, son équivalent « Grégorien : … » (calendrier républicain) et sa clé de tri
+ * (event_date_point, lib/calendars.php : la même lecture que la fenêtre Événements). Rend [année, équivalent, clé de tri|null].
+ */
 function event_year_and_converted(string $date, string $converted, string $calendar): array
 {
+    $pt = function_exists('event_date_point') ? event_date_point($date, $calendar) : null;
     if ($calendar === 'republican' || preg_match('/\ban\s+[ivx\d]/iu', $date)) {
         $rep = event_republican_text($date);
         $iso = function_exists('qm_rep_text_iso') ? qm_rep_text_iso($rep) : null;
         if ($iso) {
             [$y, $mo, $d] = array_map('intval', explode('-', $iso));
             if ($converted === '') $converted = 'Grégorien : ' . sprintf('%02d/%02d/%04d', $d, $mo, $y);
-            return [$y, $converted];
+            return [$y, $converted, $pt[1] ?? $iso];
         }
         // « brumaire an III », « an II » : l'année grégorienne où tombe le gros de ce mois (ou de cette année), jamais « 3 » ni « 12 »
         if (function_exists('qm_roman') && preg_match('/\ban\s+([ivx]+|\d{1,2})\b/', $rep, $m) && ($n = qm_roman($m[1]))) {
@@ -13714,12 +13719,13 @@ function event_year_and_converted(string $date, string $converted, string $calen
             foreach (QM_REP_MONTHS as $i => $name) { if (preg_match('/\b' . $name . '\b/', $rep)) { $mo = $i; break; } }
             if ($mo === 0 && preg_match('/\bcomplementaire|sans-?culottide/', $rep)) { $mo = 13; }
             $mid = qm_rep_to_iso($n, $mo ?: 5, $mo === 13 ? 1 : 15);
-            if ($mid) return [(int) substr($mid, 0, 4), $converted];
+            if ($mid) return [(int) substr($mid, 0, 4), $converted, $pt[1] ?? null];
         }
     }
+    if ($pt) return [$pt[3], $converted, $pt[1]];
     $year = event_year_from_text($date);
     if ($year === null && $converted !== '') $year = event_year_from_text(preg_replace('/^[^:]*:\s*/u', '', $converted) ?? $converted);
-    return [$year, $converted];
+    return [$year, $converted, null];
 }
 
 /** 🇫🇷 « 12 brum. an III », « 1er jour complémentaire de l'an II » → « 12 brumaire an iii », « 1 complementaire… » (minuscules sans accents, abréviations développées) */
@@ -13770,13 +13776,14 @@ function add_event(PDO $pdo,array $data): array
     $workFields=work_fields_from_data($pdo,$typeId,$data);
     $dateCalendar=safe_text($data['date_calendar']??'gregorian');
     if(!in_array($dateCalendar,['gregorian','julian','republican','islamic','hebrew'],true))$dateCalendar='gregorian';
-    [$year,$dateConverted]=event_year_and_converted($date,$dateConverted,$dateCalendar);
+    [$year,$dateConverted,$sortDate]=event_year_and_converted($date,$dateConverted,$dateCalendar);
     $factConfidence=event_fact_confidence($data);
     $confidenceOrigin=safe_text($data['confidence_origin']??'');
     $confidenceMediaId=safe_int($data['confidence_media_id']??0)?:null;
     $stmt=$pdo->prepare("INSERT INTO events(scope,person_id,family_id,event_type_id,date_text,date_calendar,date_converted,date_alternative,year,place_id,title,description,address,extra_info,former_place_name,former_country,precise_lat,precise_lon,first_name,last_name,work_fields,fact_confidence,confidence_origin,confidence_media_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
     $stmt->execute([$scope,$scope==='person'?$personId:null,$scope==='family'?$familyId:null,$typeId,$date,$dateCalendar,$dateConverted,safe_text($data['date_alternative']??''),$year,$placeId?:null,safe_text($data['title']??''),safe_text($data['description']??''),safe_text($data['address']??''),safe_text($data['extra_info']??''),safe_text($data['former_place_name']??''),safe_text($data['former_country']??''),$preciseLat,$preciseLon,safe_text($data['first_name']??''),safe_text($data['last_name']??''),$workFields,$factConfidence,$confidenceOrigin,$confidenceMediaId]);
     $id=(int)$pdo->lastInsertId();
+    $pdo->prepare('UPDATE events SET sort_date=? WHERE id=?')->execute([$sortDate,$id]); // 📅 clé de tri (« entre 1778 et 1780 » → 1779, le milieu ; « 12 brumaire an III » → 1794-11-02)
     foreach(['signed1','signed2'] as $sk)if(array_key_exists($sk,$data)){$sv=is_scalar($data[$sk])?(string)$data[$sk]:'';$pdo->prepare("UPDATE events SET $sk=? WHERE id=?")->execute([$sv==='1'?1:($sv==='0'?0:null),$id]);} // ✍️ qui a signé l'acte (D35 « Savoir signer »)
     if(array_key_exists('date_uncertain',$data))$pdo->prepare('UPDATE events SET date_uncertain=? WHERE id=?')->execute([!empty($data['date_uncertain'])&&$data['date_uncertain']!=='0'?1:0,$id]);
     if(array_key_exists('event_time',$data))$pdo->prepare('UPDATE events SET event_time=? WHERE id=?')->execute([event_time_value($data['event_time']),$id]); // 🌦 l'heure écrite dans l'acte (« 14:30 »)
@@ -13863,7 +13870,7 @@ function save_event(PDO $pdo,array $data): array
     $workFields=work_fields_from_data($pdo,$typeId,$data);
     $dateCalendar=safe_text($data['date_calendar']??($before['date_calendar']??'gregorian'));
     if(!in_array($dateCalendar,['gregorian','julian','republican','islamic','hebrew'],true))$dateCalendar='gregorian';
-    [$year,$dateConverted]=event_year_and_converted($date,$dateConverted,$dateCalendar);
+    [$year,$dateConverted,$sortDate]=event_year_and_converted($date,$dateConverted,$dateCalendar);
     $dateAlternative=safe_text($data['date_alternative']??'');
     $factConfidence=event_fact_confidence($data,(string)($before['fact_confidence']??'unknown'));
     $confidenceOrigin=safe_text($data['confidence_origin']??($before['confidence_origin']??''));
@@ -13877,6 +13884,7 @@ function save_event(PDO $pdo,array $data): array
         $pdo->prepare('UPDATE events SET event_type_id=?,date_text=?,date_calendar=?,date_converted=?,date_alternative=?,year=?,place_id=?,title=?,description=?,address=?,extra_info=?,former_place_name=?,former_country=?,first_name=?,last_name=?,work_fields=?,fact_confidence=?,confidence_origin=?,confidence_media_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')
             ->execute([$typeId,$date,$dateCalendar,$dateConverted,$dateAlternative,$year,$placeId?:null,safe_text($data['title']??''),safe_text($data['description']??''),safe_text($data['address']??''),safe_text($data['extra_info']??''),safe_text($data['former_place_name']??''),safe_text($data['former_country']??''),safe_text($data['first_name']??''),safe_text($data['last_name']??''),$workFields,$factConfidence,$confidenceOrigin,$confidenceMediaId,$id]);
     }
+    $pdo->prepare('UPDATE events SET sort_date=? WHERE id=?')->execute([$sortDate,$id]); // 📅 clé de tri, recalculée avec la date
     foreach(['signed1','signed2'] as $sk)if(array_key_exists($sk,$data)){$sv=is_scalar($data[$sk])?(string)$data[$sk]:'';$pdo->prepare("UPDATE events SET $sk=? WHERE id=?")->execute([$sv==='1'?1:($sv==='0'?0:null),$id]);} // ✍️ qui a signé l'acte (D35 « Savoir signer »)
     if(array_key_exists('date_uncertain',$data))$pdo->prepare('UPDATE events SET date_uncertain=? WHERE id=?')->execute([!empty($data['date_uncertain'])&&$data['date_uncertain']!=='0'?1:0,$id]); // « date incertaine » cochée
     if(array_key_exists('event_time',$data))$pdo->prepare('UPDATE events SET event_time=? WHERE id=?')->execute([event_time_value($data['event_time']),$id]); // 🌦 l'heure écrite dans l'acte (« 14:30 »)

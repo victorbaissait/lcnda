@@ -216,7 +216,7 @@ function so4_import(PDO $pdo, ?array $file, array $data): array
             log_change($pdo, 'media', $mediaId, 'create', $kindTitle . ' importé(e) pour ' . $who);
         }
         // 2. l'événement proposé (seulement s'il manque : rien d'écrasé, pas de doublon)
-        $eventId = 0;
+        $eventId = 0; $statusAuto = null;
         if ($c['add_event'] && $plan['ok']) {
             $type = (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag=" . $pdo->quote($plan['tag']) . " ORDER BY id LIMIT 1")->fetchColumn();
             if (!$type && $plan['tag'] === 'CHR') { $type = (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='BAPM' ORDER BY id LIMIT 1")->fetchColumn(); }
@@ -224,7 +224,7 @@ function so4_import(PDO $pdo, ?array $file, array $data): array
                 $desc = '';
                 if ($c['kind'] === 'memorial') { $desc = trim(implode(' — ', array_filter([($f['mpf'] ?? '') === 'yes' ? 'Mort pour la France' : '', ($f['civil'] ?? '') === 'yes' ? 'Victime civile' : '', $f['cause'] ?? '', !empty($f['unit']) ? '(' . $f['unit'] . ')' : '']))); }
                 if ($c['kind'] === 'acte') { $desc = trim(implode(' · ', array_filter([$f['occupation'] ?? '', !empty($f['ship']) ? 'navire « ' . $f['ship'] . ' »' : '', !empty($f['father']) ? 'père : ' . $f['father'] : '', !empty($f['mother']) ? 'mère : ' . $f['mother'] : '']))); }
-                $eventId = (int) add_event($pdo, ['person_id' => $pid, 'event_type_id' => $type, 'date_text' => so4_text($plan['date'], 100), 'place_id' => $c['place_id'], 'place_name' => so4_text($plan['place'], 200), 'country' => so4_text($f['country'] ?? 'France', 80) ?: 'France', 'description' => mb_substr($desc, 0, 500)])['id'];
+                $evRow = add_event($pdo, ['person_id' => $pid, 'event_type_id' => $type, 'date_text' => so4_text($plan['date'], 100), 'place_id' => $c['place_id'], 'place_name' => so4_text($plan['place'], 200), 'country' => so4_text($f['country'] ?? 'France', 80) ?: 'France', 'description' => mb_substr($desc, 0, 500)]); $eventId = (int) $evRow['id']; $statusAuto = $evRow['status_auto'] ?? null; // ⚰️ fiche « À vérifier » passée « Décédée »
                 $ids['events'][] = $eventId; $notes[] = ['DEAT' => 'décès ajouté', 'BURI' => 'inhumation ajoutée', 'BIRT' => 'naissance ajoutée', 'CHR' => 'baptême ajouté', 'BAPM' => 'baptême ajouté', 'CENS' => 'recensement ajouté', 'EMIG' => 'émigration ajoutée', 'IMMI' => 'immigration ajoutée', 'RESI' => 'résidence ajoutée', 'OCCU' => 'profession ajoutée'][$plan['tag']] ?? 'événement ajouté';
             }
         } elseif ($c['add_event'] && $plan['tag'] !== '') { $notes[] = 'événement déjà sur la fiche, gardé'; }
@@ -287,7 +287,7 @@ function so4_import(PDO $pdo, ?array $file, array $data): array
         if ($stored) { @unlink(MEDIA_DIR . '/' . $stored[0]); }
         throw $e;
     }
-    return ['batch' => $batch, 'summary' => $summary, 'media_id' => $ids['media'][0] ?? 0, 'source_id' => $sid, 'event_id' => $eventId, 'grave_id' => $ids['graves'][0] ?? 0, 'notes' => $notes];
+    return ['batch' => $batch, 'summary' => $summary, 'media_id' => $ids['media'][0] ?? 0, 'source_id' => $sid, 'event_id' => $eventId, 'grave_id' => $ids['graves'][0] ?? 0, 'notes' => $notes] + ($statusAuto ? ['status_auto' => $statusAuto] : []);
 }
 
 /** GET so4_place : la population gardée, les anciens noms, l'histoire INSEE (frontières anciennes) et les imports */

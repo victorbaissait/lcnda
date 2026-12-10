@@ -1640,7 +1640,7 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
     }
 
     // Événements (personnes et familles) et notes
-    $insertEvent = $pdo->prepare('INSERT INTO events(scope,person_id,family_id,event_type_id,date_text,year,place_id,address,title,description,cause,agency,date_calendar,date_converted) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    $insertEvent = $pdo->prepare('INSERT INTO events(scope,person_id,family_id,event_type_id,date_text,year,place_id,address,title,description,cause,agency,date_calendar,date_converted,sort_date) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
     $insertNote = $pdo->prepare('INSERT INTO notes(entity_type,entity_id,title,body) VALUES(?,?,?,?)');
     $personTags = array_merge(GEDCOM_PERSON_EVENT_TAGS, GEDCOM_PERSON_ATTRIBUTE_TAGS, ['EVEN']);
     $familyTags = array_merge(GEDCOM_FAMILY_EVENT_TAGS, ['EVEN']);
@@ -1668,7 +1668,7 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
         // calendrier : escape GEDCOM (@#DJULIAN@, @#DFRENCH R@…) ou _CAL écrit par LCNDA
         $calendar = ($cal = $dateNode ? gedimport_child($dateNode, '_CAL') : null) ? strtolower(trim($cal->value)) : gedcom_date_calendar($dateRaw);
         if (!in_array($calendar, ['gregorian', 'julian', 'republican', 'islamic', 'hebrew'], true)) { $calendar = 'gregorian'; }
-        [$year, $converted] = function_exists('event_year_and_converted') ? event_year_and_converted($date, '', $calendar) : [gedcom_year($date), ''];
+        [$year, $converted, $sortDate] = function_exists('event_year_and_converted') ? event_year_and_converted($date, '', $calendar) + [2 => null] : [gedcom_year($date), '', null];
         $placeId = ($p = gedimport_child($c, 'PLAC')) ? gedcom_import_place_id($pdo, $placeCache, $p, $placeForm) : null;
         $value = trim($unescape($c->value));
         $title = ($t = gedimport_child($c, '_TITL')) ? $textOf($t) : (in_array(strtoupper($value), ['Y', 'YES'], true) ? '' : $value);
@@ -1684,7 +1684,7 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
             if ($nt === '' && $description === null) { $description = $nb; $stats['event_descriptions']++; continue; }
             $notes[] = [$nt, $nb];
         }
-        $insertEvent->execute([$scope, $personId, $familyId, $typeId, $date, $year, $placeId, $address, $title, $description ?? '', $cause, $agency, $calendar, $converted]);
+        $insertEvent->execute([$scope, $personId, $familyId, $typeId, $date, $year, $placeId, $address, $title, $description ?? '', $cause, $agency, $calendar, $converted, $sortDate]);
         $eventId = (int) $pdo->lastInsertId();
         // ce que LCNDA a écrit en plus (_LCNDA), l'heure (DATE.TIME, GEDCOM 7) et la confidentialité (RESN)
         $ex = gedcom_lcnda_fields(gedimport_child($c, '_LCNDA'), GEDCOM_LCNDA_EVENT_FIELDS);

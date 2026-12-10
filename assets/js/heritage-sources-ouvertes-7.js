@@ -171,7 +171,7 @@
                 r = await send('so7_import', {kind: st.kind, site: st.site, person_id: st.pid, place_id: st.placeId, url: link, same: st.same, adds, fields: {...st.v, text: st.text}}, st.file);
                 undo = async () => { await post('so7_undo', {batch: r.batch}); forget(st.pid); refresh(); };
             }
-            forget(st.pid); if (st.objUrl) URL.revokeObjectURL(st.objUrl);
+            forget(st.pid); if (st.objUrl) URL.revokeObjectURL(st.objUrl); A().statusAutoToast?.(r); // ⚰️ décès ajouté : fiche « À vérifier » passée « Décédée »
             window.dispatchEvent(new CustomEvent('lcnda:sources-ouvertes-changed', {detail: r}));
             refresh();
             return {message: i18n('{nm} — à vérifier sur le document.', {nm: r.summary}), undo};

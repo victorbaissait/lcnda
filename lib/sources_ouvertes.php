@@ -235,7 +235,8 @@ function so_import(PDO $pdo, ?array $file, array $data): array
                 if ($type) {
                     $desc = trim(($f['mpf'] ?? '') === 'yes' || $c['set_mpf'] ? 'Mort pour la France' : '');
                     $desc = trim($desc . (!empty($f['cause']) ? ($desc !== '' ? ' — ' : '') . $f['cause'] : '') . (!empty($f['unit']) ? ' (' . $f['unit'] . ')' : ''));
-                    $eventId = (int) add_event($pdo, ['person_id' => $pid, 'event_type_id' => $type, 'date_text' => $deathDate, 'place_id' => $c['place_id'], 'place_name' => so_text($f['death_place'] ?? '', 200), 'description' => $desc])['id'];
+                    $evRow = add_event($pdo, ['person_id' => $pid, 'event_type_id' => $type, 'date_text' => $deathDate, 'place_id' => $c['place_id'], 'place_name' => so_text($f['death_place'] ?? '', 200), 'description' => $desc]);
+                    $eventId = (int) $evRow['id']; $statusAuto = $evRow['status_auto'] ?? null; // ⚰️ fiche « À vérifier » passée « Décédée »
                     $ids['events'][] = $eventId; $notes[] = 'décès ajouté';
                 }
             } elseif ($c['add_death'] && $ctx['has_death']) { $notes[] = 'décès déjà sur la fiche, gardé'; }
@@ -335,7 +336,7 @@ function so_import(PDO $pdo, ?array $file, array $data): array
         if ($stored) { @unlink(MEDIA_DIR . '/' . $stored[0]); }
         throw $e;
     }
-    return ['batch' => $batch, 'summary' => $summary, 'media_id' => $ids['media'][0] ?? 0, 'source_id' => $ids['sources'][0] ?? 0, 'event_id' => $ids['events'][0] ?? 0, 'item_id' => $ids['items'][0] ?? 0, 'notes' => $notes];
+    return ['batch' => $batch, 'summary' => $summary, 'media_id' => $ids['media'][0] ?? 0, 'source_id' => $ids['sources'][0] ?? 0, 'event_id' => $ids['events'][0] ?? 0, 'item_id' => $ids['items'][0] ?? 0, 'notes' => $notes] + (!empty($statusAuto) ? ['status_auto' => $statusAuto] : []);
 }
 
 /** POST so_undo : retire tout ce qu'un import a ajouté et remet les anciennes valeurs */
