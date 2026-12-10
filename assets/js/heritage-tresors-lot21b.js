@@ -136,10 +136,10 @@
                 const items = [...form.querySelectorAll('[name=it]:checked')].map(x => i18n(ITEMS[Number(x.value)])).concat(e.other.value.trim() ? [e.other.value.trim()] : []);
                 let s = `<text x="105" y="20" text-anchor="middle" font-size="9" font-weight="700">${H().x(i18n('La valise de {name}', {name: p ? T.name(p) : ''}))}</text><text x="105" y="28" text-anchor="middle" font-size="5" fill="#555">${H().x(i18n('Départ en {year}, vers {dest}', {year: String(y), dest: form.querySelector('[name=dest] option:checked').textContent}))}</text>`;
                 s += `<rect x="35" y="45" width="140" height="95" fill="#a0673a" stroke="#111" stroke-width="1"/><rect x="85" y="35" width="40" height="12" fill="none" stroke="#111" stroke-width="2.5"/><rect x="35" y="45" width="140" height="10" fill="#7a4a24"/>${H().lines(45, 68, items.map(t => '• ' + t).flatMap(t => H().wrap(t, 48)).slice(0, 12), 4.2, 1.45, 'fill="#fff"')}`;
-                s += H().lines(20, 160, facts.flatMap(f => H().wrap('— ' + f.t, 80)), 4.2, 1.45) + H().lines(20, 255, [i18n('Sources :'), ...[...new Set(facts.map(f => f.s[1] + ' — ' + f.s[0]))]].flatMap(t => H().wrap(t, 110)), 2.8, 1.4, 'fill="#555"');
+                s += H().lines(20, 160, facts.flatMap(f => H().wrap('— ' + f.t, 80)), 4.2, 1.45) + H().lines(20, 255, [i18n('Sources :'), ...[...new Set(facts.map(f => i18n(f.s[1]) + ' — ' + f.s[0]))]].flatMap(t => H().wrap(t, 110)), 2.8, 1.4, 'fill="#555"');
                 return {pages: [H().a4(s)], title: i18n('La valise de {name}', {name: p ? T.name(p) : ''}), name: 'valise', facts};
             },
-            after: (r, out) => out.insertAdjacentHTML('beforeend', `<ul class="h-l21-list" data-facts>${r.facts.map(f => `<li>${esc(f.t)} ${H().src(f.s[0], f.s[1])}</li>`).join('')}</ul>`)});
+            after: (r, out) => out.insertAdjacentHTML('beforeend', `<ul class="h-l21-list" data-facts>${r.facts.map(f => `<li>${esc(f.t)} ${H().src(f.s[0], i18n(f.s[1]))}</li>`).join('')}</ul>`)});
     }
     F.push({key: 'valise-emigrant', group: 'decouvrir', icon: '🧳', title: 'La valise de l’émigrant', desc: 'Ce qu’un ancêtre parti au loin a pu emporter, combien de temps durait le voyage et comment on arrivait : selon l’année et la destination, avec les sources.', render: renderSuitcase});
 

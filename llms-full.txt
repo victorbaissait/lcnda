@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 970 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 977 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -456,11 +456,11 @@ Oui : dans « Nouveau diagramme », écris ce que tu veux montrer (« les préno
 
 ### Ma palette de statistiques peut-elle avoir plus de 40 couleurs ?
 
-Oui : Graphiques → 🎨 Couleurs des stats et des arbres. La palette a 100 couleurs, toutes différentes ; « ＋ 10 couleurs » en ajoute (jusqu’à 400), « − 10 couleurs » en retire (« ↶ Annuler » les remet). Le cycle recommence après la dernière couleur.
+Oui : Graphiques → 🎨 Couleurs des statistiques. La palette a 100 couleurs, toutes différentes ; « ＋ 10 couleurs » en ajoute (jusqu’à 400), « − 10 couleurs » en retire (« ↶ Annuler » les remet). Le cycle recommence après la dernière couleur.
 
 ### Quels designs de cases pour les arbres ?
 
-Graphiques → 🎨 Couleurs des stats et des arbres → « 🌳 Cases des arbres » : 14 cases au choix (blanches, couleurs homme / femme, avec photo, mini, parchemin, médaillon, écusson, carte postale, timbre-poste, polaroïd, étiquette de musée, pastel par génération, trait seul, nuit dorée), puis la largeur, les traits, les dates et le Sosa.
+Graphiques → « 🎨 Design » (🎨 Créer mon design d’arbre) : pars d’un modèle (Comme l’application, Blanches, Couleurs homme / femme, Avec photo, Mini, Parchemin, Moderne pastel, Éventail, Noir et blanc), puis règle la disposition, les liens, les cases, leur contenu, les fiches sans source, le fond, le titre et la police. Tes anciens choix de cases sont repris.
 
 ### Comment voir qui se cache derrière une barre d’une statistique ?
 
@@ -489,6 +489,14 @@ Listes → « 🏠 Maisons de famille » (ou Outils de modification → Plan de 
 ### Comment poser un graphique dans une fiche, une enquête, l’Atelier ou la fiche d’une personne ?
 
 Partout où l’on pose un diagramme (bloc 📊 d’une Fiche, « ＋ Diagramme » d’une enquête, d’un projet de l’Atelier, bloc Diagrammes d’une personne, tableau de bord), la fenêtre propose : ＋ Nouveau diagramme, 📊 D’un graphique (un des tiens, un exemple ou une statistique de l’app, dessiné avec le type de ton choix et tenu à jour), 📈 Un de mes graphiques (un graphique de l’Éditeur de graphiques, posé tel quel et tenu à jour ; on le choisit dans le menu de recherche habituel, avec sa vignette, son dessin, l’origine de ses chiffres et le nombre d’endroits où il est déjà posé) et ⤒ Importer (un diagramme ou un graphique partagé en fichier, un CSV, un tableau collé, une page Wikipédia, une image de graphique). « ＋ Créer un nouveau graphique » mène à l’Éditeur de graphiques.
+
+### Quels blocs puis-je ajouter à une enquête ou à une Fiche (tableau, kanban, carte, croquis…) ?
+
+Une enquête (✏️ Organiser → « ＋ Ajouter un bloc ») et une Fiche (« ＋ Bloc ») ouvrent la même bibliothèque, avec une recherche en haut (« Chercher un bloc… ») et des rubriques que l’on plie. Dans une Fiche, « Les blocs habituels » viennent d’abord (Texte, Images et documents, Personnes, Frise de dates, Citation, Liens…), puis les blocs riches rangés par rubrique : Organiser (📋 Tableau à colonnes typées, 🧾 Fiche à champs), Montrer (🗺 Carte, 🌳 Petit arbre, 🎙 Note vocale, ✍️ Croquis), Sourcer (✂ Extrait d’acte, ⚖ Grille des sources), Débattre (❓ Questions-réponses, 🔀 Débat / hypothèses), Relier (🔎 Recherche enregistrée, 🔗 Lien vers une enquête), Mise en page (🧱 Bloc composé). Une enquête a les mêmes (le débat s’y appelle 🔀 Arbre des hypothèses), et en plus 🗓 Frise, 🖼 Galerie, 🔗 Liens, 📈 Compteur / objectif, 🧷 Kanban, 📅 Échéancier (chaque tâche datée ajoute un rappel), ✉️ Courriers (réponse attendue → un rappel ; « 📝 Lettre de demande aux archives » à imprimer ou copier), ⏱ Temps passé. Chaque bloc se renomme (✎ : titre, icône, couleur), chaque geste a son « ↶ Annuler », rien n’est demandé en confirmation ; en consultation tout est en lecture seule (sans vivant ni fiche confidentielle) et tout s’imprime. Tous les blocs ont le même cadre : un trait net, coins carrés, l’ombre décalée ; « Sans cadre » se choisit dans l’Apparence de l’enquête. Rien n’est envoyé sur Internet (la carte est hors ligne, la note vocale reste dans tes médias).
+
+### Quels autres blocs pour mener une recherche (candidats, paroisses, ADN, preuve, parcours, calendrier…) ?
+
+La même bibliothèque (« ＋ Ajouter un bloc » d’une enquête, « ＋ Bloc » d’une Fiche) propose aussi, dans une enquête seulement : 👥 Candidats côte à côte, ⛪ Paroisses voisines (d’après les contours livrés avec l’app), 📖 Dépouillement d’un registre (les actes relevés s’ajoutent à la base en une fois, avec « ↶ Annuler »), 🧬 Correspondances ADN, ✅ Grille de la preuve, 🎯 Prochaine étape conseillée, 🔤 Mots illisibles (avec une feuille à imprimer), 📊 Niveau de confiance par fait (en rouge quand un fait n’a qu’une source) et 📆 Calendrier de l’enquête (vue du mois). Dans une enquête et dans une Fiche : 🌍 Contexte époque et lieu, 📰 Revue de presse, 🧮 Calcul de dates (Fiche seulement : l’enquête l’a déjà), 📤 Version à partager (sans aucune personne vivante ni fiche confidentielle), 📎 Fichiers joints (PDF, tableur, texte ou courriel .eml, 8 Mo au plus), 💬 Fil de discussion (les appareils invités le lisent sans écrire), 🔐 Bloc privé (jamais montré en consultation, jamais imprimé, exporté ni partagé), 🏷 Mots-clés (ils filtrent la liste des enquêtes ou des Fiches), 🛤 Parcours d’une vie (un trait sur la carte hors ligne), 🏠 Histoire d’une adresse, 📐 Plan cadastral annoté, 🗣 Témoignage oral (l’enregistrement reste dans tes médias), 📸 Photo à dater, 📚 Bibliographie, 🌐 Où chercher pour ce lieu, 🧠 Carte mentale (bulles à glisser, ou au clavier avec Tab et les flèches), 🗂 Sommaire et 🔁 Ce qui a changé. Comme les autres : renommer, icône et couleur au ✎, « ↶ Annuler » à chaque geste, modèles sans le contenu, lecture seule en consultation, tout s’imprime, et chaque source a son ↗. Rien n’est envoyé sur Internet.
 
 ### Où créer mon propre graphique ou diagramme ?
 
@@ -585,6 +593,18 @@ Dans « ＋ Nouveau diagramme ». Groupe « Généalogie » : 🔗 le chemin de 
 ### Comment annoter un diagramme (flèche, texte, zone, « Guerre de 14 ») ?
 
 Dans l’éditeur du diagramme, onglet « ⚙️ Personnaliser » → « ✏️ Annotations » : ＋ Flèche, ＋ Texte, ＋ Zone, ＋ Bande verticale ou horizontale, ＋ Repère de date (une date, ou « de… à… » pour une période). Glisse-les sur l’aperçu (et leurs petits ronds pour les agrandir) ; double-clic pour changer le texte ; Suppr ou × pour les retirer (« ↶ Annuler » juste après). Elles sont gardées avec le diagramme, partout où il est posé, à l’export (PNG, SVG, PDF) et à l’impression.
+
+### Où choisir qui est compté, les années et ce qui est compté dans un diagramme ?
+
+Seulement dans l’onglet « 📊 Partir des données » de l’éditeur, en tête : le bloc « 🎯 Qui, quelles années, ce qui est compté ». C’est le même endroit pour tous les diagrammes (cartes, frises, roues, courbes…). L’onglet « Réglages » n’en montre plus qu’un résumé (par ex. « Qui : descendants de Pierre MAZAUD · 1800–1900 · compté : naissances ») et un bouton « Modifier dans Partir des données » qui t’y emmène. Le titre, les couleurs, le fond, la taille des textes, la légende et le format sont tous dans « ⚙️ Personnaliser ». Tes anciens diagrammes gardent leurs choix : ils sont rangés au bon endroit sans rien changer au dessin.
+
+### Comment mettre plusieurs données dans un même diagramme (naissances et décès, ou un calcul comme hommes ÷ total) ?
+
+Onglet « 📊 Partir des données » → « ＋ Ajouter une donnée » ou « ＋ Un calcul » (A ÷ B, A − B, A × 100 ÷ B…). Les courbes, colonnes, aires, roses des mois, calendriers et spirales montrent une série par donnée. Sur une carte (choroplèthe, bulles, cartogramme, carte en grille, carte bivariée…), « Donnée montrée » choisit ce que la carte colorie : la première donnée, une autre, ou le calcul fait lieu par lieu. Quelques diagrammes n’en montrent qu’une par nature (arbres, liens, flux, métro, sankey, jauges, cartes de chaleur) : l’éditeur le dit.
+
+### Que contient « ⚙️ Personnaliser + » dans l’éditeur d’un diagramme ?
+
+Pour tous les diagrammes, dans l’onglet « ⚙️ Personnaliser » : « 🔤 Textes autour du dessin » règle à part le titre, le sous-titre, la légende, la note et la source (texte, taille, couleur, police, graisse, alignement) ; « 🖼 Format, note, modèle » : écran, 16:9, A4 paysage ou portrait, carré, bandeau, 9:16 (téléphone), la largeur, les marges, une bordure et l’ombre du cadre ; « 🎨 Couleurs fixes, hachures, mise en avant » : les couleurs par défaut, des couleurs fixées par nom pour TOUS tes diagrammes (« Hommes » toujours bleu, « Branche MAZAUD » toujours verte), ▦ des hachures au lieu des couleurs pour l’imprimante, un élément mis en avant et le reste en gris ; « 🔢 Nombres » : décimales, séparateur des milliers, unité, et les nombres écrits sur le dessin ; « 🏷 Légende » : en bas, en haut, à droite ou aucune, son titre, son ordre, et pour une carte le nombre de classes et leur découpage ; « ✍️ Signature, image, filigrane » : famille, date, source automatique, numéro de figure, ton blason ou logo dans un coin, un filigrane ; « ✨ Effets » : ombre portée, trait à la main, vieux papier, noir et blanc ; « 🧭 Nord et échelle de la carte » : rose des vents, étoile, échelle en trait ou en barre ; « 🌐 Langue du diagramme » ; « ♿ Accessibilité » : une description écrite toute seule (copiable, mise dans l’image) et une alerte quand un texte se lit mal. Tout part avec le diagramme à l’export SVG, PNG, PDF et à l’impression ; ton image reste dans le diagramme, rien n’est envoyé.
 
 ### Comment donner le même style à tous mes diagrammes ?
 
@@ -1368,7 +1388,7 @@ Ils sont maintenant là où on s’en sert. L’ordre des listes : Listes → «
 
 ### Où régler les cases des arbres (blanches, couleurs homme / femme, avec photo, mini) ?
 
-Dans Graphiques → « 🎨 Couleurs des stats et des arbres » (en bas de la colonne de gauche), section « 🌳 Cases des arbres » : choisis une carte (l’aperçu montre un vrai arbre avec tes données), puis la largeur des cases, les traits, les dates et le badge Sosa. Juste dessous, « Couleurs par sexe » réunit tout : la couleur de chaque sexe (bandes et fond pâle des cases « Couleurs homme / femme », et portraits ronds) et le fond et le texte des cases « Blanches ». Tout est gardé avec « Enregistrer ». Avant, ces cases étaient dans Designs au choix : tes choix sont repris tels quels.
+À un seul endroit : Graphiques → « 🎨 Design » dans la barre d’un arbre (🎨 Créer mon design d’arbre). Blanches, Couleurs homme / femme, Avec photo et Mini sont dans « Partir de… » ; l’aperçu se met à jour tout de suite. La fenêtre « 🎨 Couleurs des statistiques » (en bas de la colonne de gauche) a un bouton qui y mène, et garde la couleur de chaque sexe (portraits ronds ; le fond des cases suit). Tes anciens choix de cases sont repris tels quels. Les fiches sans source se montrent avec « 🧷 Repères : Sans source ».
 
 ### Où sont passés les « Ensembles prêts », la police et le tableau de bord des designs au choix ?
 
@@ -1954,15 +1974,15 @@ Oui, par défaut : pour le calcul, une fiche confidentielle (🔒) est une perso
 
 ### Comment ranger les onglets d’un dossier de succession ?
 
-Au départ, une seule ligne d’onglets : ce qui ne tient pas dans la largeur passe dans « Plus ▾ » (avec ses compteurs), et l’onglet ouvert reste toujours visible ; sur un téléphone, la ligne défile aussi. Dans le dossier, ⋯ → « 🗂 Disposition des onglets… » (ou Réglages → Outils du dossier → « 🗂 Onglets d’un dossier ») propose aussi « Par familles » (📁 Dossier, 🔎 Recherche, 📑 Pièces, ✉️ Contacts, 🕓 Suivi, puis leurs onglets) ou « Une colonne à gauche » (un menu de choix sur un petit écran). Les compteurs restent visibles (Pièces 1 / 2, Contactés 2 / 6). En bas de 📁 Dossier, un résumé cliquable montre où en est le dossier : héritiers, pièces, contactés, prochaine échéance.
+Au départ, une seule ligne d’onglets : ce qui ne tient pas dans la largeur passe dans « Plus ▾ » (avec ses compteurs), et l’onglet ouvert reste toujours visible ; sur un téléphone, la ligne défile aussi. Réglages → Outils du dossier → « 🗂 Onglets d’un dossier » propose aussi « Par familles » (📁 Dossier, 🔎 Recherche, 📑 Pièces, ✉️ Contacts, 🕓 Suivi, puis leurs onglets) ou « Une colonne à gauche » (un menu de choix sur un petit écran). Les compteurs restent visibles (Pièces 1 / 2, Contactés 2 / 6). En bas de 📁 Dossier, un résumé cliquable montre où en est le dossier : héritiers, pièces, contactés, prochaine échéance.
 
 ### Comment ranger les blocs d’un onglet d’un dossier de succession (ordre, largeur, masquer, cadre) ?
 
-Dans chaque onglet du dossier (📁 Dossier, 👥 Héritiers, ⚖️ Droit et parts, 📑 Pièces, 🖨 Pour le notaire, 🕓 Journal…), chaque bloc a un petit ⋯ en haut à droite : Monter, Descendre, Largeur (¼, ⅓, ½, ⅔, ¾ ou pleine), Masquer le bloc, 🖼 Cadre… (le trait, la couleur, les coins), « ✥ Ranger sur la page » (⠿ à glisser, ↑ ↓, la largeur et « Montrer » sur chaque bloc) et « ⚙︎ Disposition des blocs… ». Celle-ci est aussi dans le ⋯ en haut du dossier : la liste des blocs de l’onglet, ⠿ ou ↑ ↓ pour les ranger, la largeur, « Montrer » (un bloc masqué reste dans la liste pour revenir), « ↺ Comme au départ » et « ↶ Annuler », sans question. Dans 📁 Dossier : le bandeau « Chargé du dossier », Le défunt, Le mandat, Étude de notaire, Échéances et les 4 tuiles (Héritiers, Pièces, Contactés, Prochaine échéance) se rangent chacun. La disposition vaut pour tous les dossiers et part avec « 💾 Réglages enregistrés : toute l’app ». En mode consultation, elle se voit mais ne se change pas.
+Dans chaque onglet du dossier (📁 Dossier, 👥 Héritiers, ⚖️ Droit et parts, 📑 Pièces, 🖨 Pour le notaire, 🕓 Journal…), chaque bloc a un petit ⋯ en haut à droite : Monter, Descendre, Largeur (¼, ⅓, ½, ⅔, ¾ ou pleine), Masquer le bloc, 🖼 Cadre… (le trait, la couleur, les coins), « ✥ Ranger sur la page » (⠿ à glisser, ↑ ↓, la largeur et « Montrer » sur chaque bloc) et « ⚙︎ Disposition des blocs… ». Celle-ci est aussi dans le ⋯ en haut du dossier : la liste des blocs de l’onglet, ⠿ ou ↑ ↓ pour les ranger, la largeur, « Montrer » (un bloc masqué reste dans la liste pour revenir), « ↺ Remettre comme au départ » et « ↶ Annuler », sans question. Dans 📁 Dossier : le bandeau « Chargé du dossier », Le défunt, Le mandat, Étude de notaire, Échéances et les 4 tuiles (Héritiers, Pièces, Contactés, Prochaine échéance) se rangent chacun. La disposition vaut pour tous les dossiers et part avec « 💾 Réglages enregistrés : toute l’app ». En mode consultation, elle se voit mais ne se change pas.
 
 ### Comment ranger les blocs d’une page (Réglages, Données, ADN, Comparer…) ?
 
-Comme dans un dossier de succession : chaque bloc de la page a un petit ⋯ en haut à droite (Monter, Descendre, Largeur ¼ à pleine, Masquer le bloc, 🖼 Cadre…, ✥ Ranger sur la page), et le ⋯ en haut de la page a « ⚙︎ Disposition des blocs… » (⠿ ou ↑ ↓, la largeur, « Montrer », « ↺ Comme au départ » et « ↶ Annuler »). Chaque page (et chaque sous-onglet, comme Réglages → Connexions) garde sa disposition. Tant que tu ne ranges rien, la page reste dessinée comme avant. La fiche d’une personne, le tableau de bord, la fiche d’un village, 📒 Fiches et une enquête gardent leur propre rangement ; une page qui n’est qu’une liste ou une carte n’a pas de blocs à ranger.
+Comme dans un dossier de succession : chaque bloc de la page a un petit ⋯ en haut à droite (Monter, Descendre, Largeur ¼ à pleine, Masquer le bloc, 🖼 Cadre…, ✥ Ranger sur la page), et le ⋯ en haut de la page a « ⚙︎ Disposition des blocs… » (⠿ ou ↑ ↓, la largeur, « Montrer », « ↺ Remettre comme au départ » et « ↶ Annuler »). Chaque page (et chaque sous-onglet, comme Réglages → Connexions) garde sa disposition. Tant que tu ne ranges rien, la page reste dessinée comme avant. La fiche d’une personne, le tableau de bord, la fiche d’un village, 📒 Fiches et une enquête gardent leur propre rangement ; une page qui n’est qu’une liste ou une carte n’a pas de blocs à ranger.
 
 ### Un héritier est introuvable ou ne répond pas : comment le noter dans un dossier de succession ?
 
@@ -2719,6 +2739,14 @@ Montre l’onglet « 🎨 Catalogue raisonné » : Réglages → Apparence → o
 ### Où sont les Trésors de famille (lettres aux descendants, ciel de naissance, gazette…) ?
 
 L’onglet ✨ Trésors est caché au départ : montre-le dans Réglages → Menus, colonne et listes → Menu. Tu y trouves les lettres aux descendants scellées jusqu’à une date, « À ton âge… », dater une photo, le ciel de naissance, la bougie, l’ambiance sonore, la gazette de l’année, la broderie, le jeu des 7 familles, l’arbre à colorier, les passeports et bien d’autres. Leurs listes sont dans Listes → ✨ Trésors de famille, et 13 widgets vont dans le tableau de bord.
+
+### Trésors : comment créer mon propre trésor ?
+
+✨ Trésors → « ＋ Créer un trésor » (à côté de ⚙️ Réglages) : pars d’un trésor vierge, d’une recette toute prête (Portrait d’un ancêtre, Notre village, Une année dans la famille, Pour une fête) ou d’un trésor de l’app. Dans l’atelier, la bibliothèque est à gauche, l’aperçu en direct au milieu et les réglages à droite (« Ce morceau » et « Tout le trésor ») : chaque morceau choisit d’où viennent les noms (filtres, ordre, nombre), ce qu’on montre et son style ; un texte accepte des mots comme {prénom}, {né/née} ou {au hasard: Jadis | Autrefois}. Tout s’enregistre tout seul, avec ↶ ↷, et une version est gardée à chaque séance (🕘 Versions, « ↺ Revenir »). Ton trésor se range dans « 🪄 Mes trésors » et peut aussi aller en widget sur le tableau de bord, en bloc sur les fiches concernées ou dans un onglet à toi. Sur la carte d’un trésor de l’app, ⋯ → « 🪄 Créer un trésor à partir de celui-ci » fait une copie à toi : l’original ne bouge pas.
+
+### Trésors : mon trésor à moi montre-t-il les vivants quand je le partage ou l’imprime ?
+
+Non, jamais, et aucun réglage ne le permet : partagé, imprimé, exporté (PNG, HTML) ou vu en mode consultation, un trésor ne montre ni les personnes vivantes ni les fiches confidentielles ; elles deviennent « une personne vivante » ou disparaissent des listes et des chiffres. Dans l’atelier, toi seul les vois, avec une petite marque 🔒. Le fichier trésor (« ⤓ Fichier », .lcnda-tresor.json) n’emporte que la forme (morceaux, réglages, design), jamais les fiches : chez un cousin, il se remplit avec sa propre base. En consultation, on regarde sans rien pouvoir changer, et rien n’est envoyé sur internet.
 
 ### Trésors : comment enregistrer, exporter ou imprimer ce que j’ai créé (coloriage, ciel, faire-part, gazette…) ?
 

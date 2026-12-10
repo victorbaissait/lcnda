@@ -5,7 +5,7 @@
  *    En bas « ⓘ Notes et infos » : titre, date, cote, lieux, fonds, personnes reliées, notes de la page (api onglets&op=document : le
  *    serveur y cache déjà les vivants et les fiches confidentielles en consultation ; les pages sont celles que montre la liste).
  *    📜 Transcription (afficher / masquer) : posée sur l'image ligne par ligne à la place de ses zones (transparence du texte et de
- *    l'image), ou à côté ; sans zones, le texte à côté. ⚙ Réglages : fond, police, taille, interligne, luminosité, contraste,
+ *    l'image), ou à côté ; sans zones, le texte à côté. ⚙️ Réglages : fond, police, taille, interligne, luminosité, contraste,
  *    négatif, gris, place du panneau, barre qui se cache. « ? » : les touches. Échap : sortir. Rien ne s'y modifie (consultation : pareil).
  *  - ext.lineCrops : html(texte, zones) → les lignes numérotées avec, à côté, le morceau d'image de la zone de chaque ligne ;
  *    mount(boîte, image) : les morceaux dessinés quand ils deviennent visibles. Employé par la page du document (bloc
@@ -259,13 +259,13 @@
             drawer.hidden = !v; root.classList.toggle('has-drawer', v); const b = $('.lis-foot [data-lis="info"]'); b.setAttribute('aria-expanded', String(v)); $('[data-lis-caret]').textContent = v ? '▾' : '▴';
             paintDrawer(); requestAnimationFrame(() => layout(false));
         }
-        /* — ⚙ Réglages — */
+        /* — ⚙️ Réglages — */
         function paintSet() {
             const rg = (k, label, a, b, s, unit = '') => `<label class="lis-rg"><span>${esc(T(label))} <output>${P[k]}${unit}</output></span><input type="range" min="${a}" max="${b}" step="${s}" value="${P[k]}" data-lis-pref="${k}"></label>`;
             const seg = (k, opts) => `<span class="lis-seg" role="radiogroup">${opts.map(([v, l]) => `<button type="button" role="radio" aria-checked="${String(P[k]) === String(v)}" data-lis-seg="${k}" data-v="${v}">${esc(T(l))}</button>`).join('')}</span>`;
             const ck = (k, label) => `<label class="lis-ck"><input type="checkbox" data-lis-pref="${k}" ${P[k] ? 'checked' : ''}> ${esc(T(label))}</label>`;
             const fonts = window.LCNDA_FONTS?.options ? window.LCNDA_FONTS.options(P.font, {first: T('Comme au départ (Georgia)')}) : `<option value="">Georgia</option>`;
-            setBox.innerHTML = `<div class="lis-sethead"><h3>⚙ ${esc(T('Réglages de la liseuse'))}</h3>${btn('set', T('Fermer'), '×')}</div>
+            setBox.innerHTML = `<div class="lis-sethead"><h3>⚙️ ${esc(T('Réglages de la liseuse'))}</h3>${btn('set', T('Fermer'), '×')}</div>
                 <fieldset><legend>${esc(T('Fond'))}</legend>${seg('bg', BGS)}${P.bg === 'custom' ? `<label class="lis-ck">${esc(T('Couleur'))} <input type="color" value="${P.bgc}" data-lis-pref="bgc"></label>` : ''}</fieldset>
                 <fieldset><legend>${esc(T('Pages'))}</legend>${seg('spread', [['false', 'Une page'], ['true', 'Deux pages']])}${seg('fit', [['page', 'Page entière'], ['width', 'Largeur']])}</fieldset>
                 <fieldset><legend>📜 ${esc(T('Transcription'))}</legend>${ck('tr', 'Afficher la transcription')}${seg('trMode', [['overlay', 'Sur l’image'], ['side', 'À côté']])}
@@ -273,7 +273,7 @@
                 <fieldset><legend>${esc(T('Texte'))}</legend><label class="lis-rg"><span>${esc(T('Police'))}</span><select data-lis-pref="font">${fonts}</select></label>${rg('fs', 'Taille du texte', 11, 40, 1, ' px')}${rg('lh', 'Interligne', 1, 2.6, .1)}</fieldset>
                 <fieldset><legend>${esc(T('Image'))}</legend>${rg('bright', 'Luminosité', 30, 250, 5, ' %')}${rg('contrast', 'Contraste', 30, 250, 5, ' %')}${ck('invert', 'Négatif')}${ck('gray', 'Noir et blanc')}</fieldset>
                 <fieldset><legend>${esc(T('Espace de lecture'))}</legend><span class="lis-lbl">${esc(T('Notes et infos'))}</span>${seg('panel', [['bottom', 'En bas'], ['side', 'Sur le côté']])}${ck('autohide', 'Cacher la barre quand on lit')}</fieldset>
-                <button type="button" class="button small secondary" data-lis="reset">↺ ${esc(T('Tout remettre comme au départ'))}</button>`;
+                <button type="button" class="button small secondary" data-lis="reset" title="${esc(T('Tout remettre comme au départ'))}">${esc(T('↺ Remettre comme au départ'))}</button>`;
         }
         function toggleSet(v = setBox.hidden) { setBox.hidden = !v; root.querySelector('.lis-bar [data-lis="set"]').setAttribute('aria-expanded', String(v)); if (v) { help.hidden = true; paintSet(); setBox.querySelector('button, input, select')?.focus(); } }
         function onPref(el) {

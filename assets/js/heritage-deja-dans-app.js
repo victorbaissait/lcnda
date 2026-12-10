@@ -150,7 +150,7 @@
                 box.querySelector('[data-deja-inq]').onchange = e => { st.scope.inquiry_id = Number(e.target.value) || 0; saveScope(); run(); };
             } else if (s === 'basket') {
                 if (!st.baskets.length) { try { st.baskets = (await get('zv_baskets')).baskets || []; } catch (_) {} }
-                box.innerHTML = st.baskets.length ? `<label>🧺 ${esc(T('Le panier'))}<select data-deja-basket><option value="">${esc(T('— choisir —'))}</option>${st.baskets.map(b => `<option value="${b.id}"${Number(st.scope.basket_id) === b.id ? ' selected' : ''}>${esc(b.name)} (${b.n})</option>`).join('')}</select></label>` : `<p class="muted">${esc(T('Aucun panier pour l’instant.'))}</p>`;
+                box.innerHTML = st.baskets.length ? `<label>🧺 ${esc(T('Le panier'))}<select data-deja-basket><option value="">${esc(T('— choisir —'))}</option>${st.baskets.map(b => `<option value="${b.id}"${Number(st.scope.basket_id) === b.id ? ' selected' : ''}>${esc(b.name)} (${b.n})</option>`).join('')}</select></label>` : `${window.LCNDA_APP.empty(T('Aucun panier pour l’instant.'))}`;
                 box.querySelector('[data-deja-basket]')?.addEventListener('change', e => { st.scope.basket_id = Number(e.target.value) || 0; saveScope(); run(); });
             } else box.innerHTML = '';
         }
@@ -224,7 +224,7 @@
                         <span class="deja-kind"><b class="deja-pct" data-deja-pct>${r.score} %</b> ${UI().badge ? UI().badge(T(KLAB[r.k]), BADGE[r.k]) : esc(T(KLAB[r.k]))}${r.sub && SUBLAB[r.sub] ? ` <small class="muted">${esc(T(SUBLAB[r.sub]))}</small>` : ''}${v?.verdict === 'same' ? ` <span class="deja-linked">🔗 ${esc(T('reliées'))}</span>` : ''}${v?.verdict === 'not' ? ` <span class="muted">✕ ${esc(T('pas la même'))}</span>` : ''}</span></span>
                         <span class="deja-act"><button type="button" class="button small secondary" data-deja-open="${it.id}">${esc(T('Ouvrir'))}</button><button type="button" class="button small secondary" data-deja-cmp="${it.id}">⇆ ${esc(T('Comparer'))}</button>
                         ${ro() ? '' : `${v?.verdict === 'same' ? '' : `<button type="button" class="button small" data-deja-same="${it.id}">🔗 ${esc(T('C’est la même → relier les deux'))}</button>`}${v ? '' : `<button type="button" class="button small secondary" data-deja-not="${it.id}">✕ ${esc(T('Pas la même'))}</button>`}`}</span></li>`; }).join('')}</ol>`
-                    : (A().emptyState ? A().emptyState({icon: '🔎', text: T('Rien trouvé dans l’app'), hint: IP()?.job.running ? T('Les empreintes ne sont pas toutes prêtes : la recherche se complète toute seule.') : T('Essaie « Seulement ressemblante », ou élargis l’endroit où chercher.')}) : `<p class="muted">${esc(T('Rien trouvé dans l’app'))}</p>`)}
+                    : (A().emptyState ? A().emptyState({icon: '🔎', text: T('Rien trouvé dans l’app'), hint: IP()?.job.running ? T('Les empreintes ne sont pas toutes prêtes : la recherche se complète toute seule.') : T('Essaie « Seulement ressemblante », ou élargis l’endroit où chercher.')}) : `${window.LCNDA_APP.empty(T('Rien trouvé dans l’app'))}`)}
                 ${nots.length ? `<p class="muted"><button type="button" class="link-button" data-deja="shownot">${esc(st.showNot ? T('Cacher celles dites « pas la même »') : T('{n} déjà dites « pas la même » : les montrer', {n: nots.length}))}</button></p>` : ''}`;
         }
         host.querySelector('[data-deja-results]').addEventListener('click', async e => {

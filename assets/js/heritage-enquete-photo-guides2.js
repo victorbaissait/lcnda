@@ -236,7 +236,7 @@
     function todayBox(api) {
         const pl = api ? X().placeOf?.(api) : null, ll = pl?.lat != null ? `${Number(pl.lat).toFixed(5)}, ${Number(pl.lon).toFixed(5)}` : '';
         return `<fieldset class="g2-box"><legend>📷 ${esc(T('Voir la rue aujourd’hui'))}</legend>
-            ${ll ? `<p>${esc(T('Lieu supposé : {p}', {p: pl.name || ''}))}<br><code class="g2-ll" data-g2-ll>${esc(ll)}</code> <small class="muted">${esc(T('à recopier toi-même dans la carte du site'))}</small></p>` : `<p class="muted"><small>${esc(T('Aucun lieu supposé placé sur la carte dans cette enquête.'))}</small></p>`}
+            ${ll ? `<p>${esc(T('Lieu supposé : {p}', {p: pl.name || ''}))}<br><code class="g2-ll" data-g2-ll>${esc(ll)}</code> <small class="muted">${esc(T('à recopier toi-même dans la carte du site'))}</small></p>` : `${window.LCNDA_APP.empty(T('Aucun lieu supposé placé sur la carte dans cette enquête.'))}`}
             ${kiosk() ? `<p class="muted"><small>🔒 ${esc(T('Mode consultation : rien ne part sur Internet.'))}</small></p>` : `<p>${link('https://panoramax.fr/', 'panoramax.fr')}</p>`}</fieldset>`;
     }
     function runTool(t, api, dg) {

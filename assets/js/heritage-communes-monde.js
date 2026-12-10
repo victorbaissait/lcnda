@@ -317,7 +317,7 @@
                 + (regs.length ? regs.map(([x, k]) => box(x.pack || `${packOf(c.cc)}_${x.p}`, x.size, have.has(x.p), `${esc(x.n)} · ${esc(T('{n} événements', {n: n(k)}))}`)).join('') : '')
                 + `<button type="button" class="btn-link" data-cmw-choose="${esc(c.cc)}">${esc(T('Autres régions…'))}</button></div>`; };
         const body = `<p class="ui-hint">${esc(T('Les pays où ta généalogie a des événements (comptés sur l’ordinateur). Coche ceux dont tu veux les contours des communes : rien ne s’installe sans ton accord, et seul le nom de chaque pack est demandé au dépôt de LCNDA.'))}</p>`
-            + (offer.length ? `<div class="cmw-fam-list">${offer.map(row).join('')}</div><p class="muted" data-cmw-fam-total></p>` : `<p class="muted">${esc(T('Aucun pays à proposer : les événements sont en France, en Belgique, en Suisse ou au Luxembourg (déjà dans l’app), ou dans un pays pas encore proposé.'))}</p>`)
+            + (offer.length ? `<div class="cmw-fam-list">${offer.map(row).join('')}</div><p class="muted" data-cmw-fam-total></p>` : `${window.LCNDA_APP.empty(T('Aucun pays à proposer : les événements sont en France, en Belgique, en Suisse ou au Luxembourg (déjà dans l’app), ou dans un pays pas encore proposé.'))}`)
             + (here.length ? `<p class="muted"><small>${esc(T('Déjà dans l’app : {l}.', {l: here.map(c => countryName(c.cc)).join(', ')}))}</small></p>` : '')
             + (none.length ? `<p class="muted"><small>${esc(T('Pas encore proposés : {l}.', {l: none.map(c => countryName(c.cc) + (entry(c.cc)?.off ? ' (' + T('licence à vérifier') + ')' : '')).join(', ')}))}</small></p>` : '');
         const ext2 = ext.openDialog; if (!ext2) return false;

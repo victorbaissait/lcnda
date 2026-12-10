@@ -6,8 +6,8 @@
 
 /* les fenêtres */
 dialog.clo-dlg { padding: 0; border: var(--line, 2px solid #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); box-shadow: 8px 8px 0 rgba(5, 93, 255, .28);
-    width: min(560px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); font: 14px/1.35 var(--font-family, Arial, Helvetica, sans-serif); z-index: 9000; }
-dialog.clo-dlg.is-wide { width: min(820px, calc(100vw - 24px)); }
+    width: var(--modal-s); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); font: 14px/1.35 var(--font-family, Arial, Helvetica, sans-serif); z-index: 9000; }
+dialog.clo-dlg.is-wide { width: var(--modal-l); }
 dialog.clo-dlg::backdrop { background: rgba(0, 0, 0, .35); }
 .clo-dlg *, .clo-dlg *::before, .clo-dlg *::after { box-sizing: border-box; }
 .clo-in { display: flex; flex-direction: column; max-height: calc(100dvh - 28px); margin: 0; }

@@ -225,7 +225,7 @@
         const skip = folder ? subtree(folder.id) : null, cur = folder ? folder.parent_id || 0 : inFolder(DATA.recueils.find(r => r.id === ids[0]) || {});
         ext.openDialog({eyebrow: folder ? T('DOSSIER') : T('RECUEIL'), title: T('Déplacer vers…'), submitLabel: T('Déplacer'),
             body: `<p class="muted">${esc(folder ? folder.name : titleOf(ids[0]))}</p><label>${esc(T('Dossier'))}<select name="to" data-rcd-to>${options(skip).map(([id, l]) => `<option value="${id}"${id === cur ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-                ${!folder && !folders().length ? `<p class="muted">${esc(T('Pas encore de dossier : « ＋ Nouveau dossier » dans « 📁 Mes dossiers ».'))}</p>` : ''}`,
+                ${!folder && !folders().length ? `${window.LCNDA_APP.empty(T('Pas encore de dossier : « ＋ Nouveau dossier » dans « 📁 Mes dossiers ».'))}` : ''}`,
             onSubmit: async form => { const to = Number(new FormData(form).get('to')) || 0; if (folder) await moveFolder(folder, to); else if (to !== cur) await moveRecueils(ids, to); }});
     }
 

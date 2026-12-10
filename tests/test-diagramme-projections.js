@@ -260,7 +260,7 @@ const browserPart = async () => {
             for (const k of kinds) {
                 await openSpec(p, await sampleOf(p, k)); await perso(p);
                 const has = !!(await p.$('[data-dgp-xsec="projection"] [data-prj-proj]'));
-                assert.equal(has, k !== 'tilegrid', `${k} : section ${has ? 'présente' : 'absente'}`);
+                assert.equal(has, !['tilegrid', 'azimuthal', 'globe'].includes(k), `${k} : section ${has ? 'présente' : 'absente'}`); // le monde vu de mon village et le globe ont leur propre projection (NO_PROJ, heritage-diagram-projections.js)
             }
             await openSpec(p, {kind: 'pie', o: {title: 'Parts'}, series: [{name: 'N'}], rows: [{label: 'A', s0: 3}, {label: 'B', s0: 5}]}); await perso(p);
             assert.equal(await p.$('[data-dgp-xsec="projection"]'), null, 'pas pour un camembert');
@@ -271,6 +271,7 @@ const browserPart = async () => {
                 for (const k of ks) for (const proj of ['', 'mollweide', 'ortho', 'albers', 'bonne', 'lambert93']) {
                     const K = R.KINDS[k], s0 = {kind: k, ...(K.sample ? K.sample() : {})}; s0.o = {...(s0.o || {}), proj};
                     let svg = ''; try { const s = K.resolve ? await Promise.race([K.resolve(JSON.parse(JSON.stringify(s0))), new Promise(res => setTimeout(() => res(s0), 4000))]) : s0; svg = R.svg(s, 700); } catch (e) { out.push(`${k} ${proj} : ${e.message}`); continue; }
+                    svg = svg.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/g, 'data:'); // une image en base64 peut contenir « NaN » par hasard : seul le dessin compte
                     if (/NaN|Infinity|Dessin impossible/.test(svg)) out.push(`${k} ${proj} : ${(svg.match(/.{60}(NaN|Infinity|Dessin impossible).{20}/) || [''])[0]}`);
                 }
                 return out;

@@ -155,7 +155,11 @@ function homonym_ok(PDO $pdo, array $d): array
         $o['homonym_ok'][(string) $a] = array_slice($list, -50);
         $pdo->prepare('UPDATE succ_cases SET options_json=? WHERE id=?')->execute([json_encode($o, JSON_UNESCAPED_UNICODE), $cid]);
     }
-    if (function_exists('succ_journal')) { succ_journal($pdo, $cid, 'note', 'Homonyme vu avant le contact (fiche n° ' . $b . '), destinataire confirmé'); }
+    if (function_exists('succ_journal')) {
+        $o = hom_people($pdo, [$b])[$b] ?? null; // toujours un nom (jamais « fiche n° »), avec l'année de naissance : l'homonyme porte le même nom
+        $who = $o ? trim($o['name'] . ($o['year'] !== null ? ', né' . ($o['gender'] === 'female' ? 'e' : '') . ' en ' . $o['year'] : '')) : '';
+        succ_journal($pdo, $cid, 'note', 'Homonyme vu avant le contact' . ($who !== '' ? ' (' . $who . ')' : '') . ', destinataire confirmé');
+    }
     return ['ok' => true];
 }
 /** « ✕ Ce n'est pas la même personne » : retenu partout (succ_homonym_no), donné au Contrôle comme exception du doublon. */

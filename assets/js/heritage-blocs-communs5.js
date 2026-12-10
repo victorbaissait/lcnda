@@ -271,7 +271,7 @@
         const AF = window.LCNDA_AUTREFOIS; if (!AF) return {err: T('Le convertisseur n’est pas chargé.')};
         const s = AF.readSum(q);
         if (s && s.ok) {
-            if (!y) return {err: T('Choisis l’année de l’acte (⚙ Réglages).')};
+            if (!y) return {err: T('Choisis l’année de l’acte (⚙️ Réglages).')};
             const w = AF.worth(s, y, {wageSols: A().journalierWageSols}); if (!w) return {err: T('Pas de conversion possible.')};
             const bits = [`<b>${esc(AF.euroText(w.euros))}</b> ${esc(T('d’aujourd’hui'))}`, w.bread ? esc(T('≈ {n} kg de pain', {n: nf(w.bread, w.bread < 10 ? 1 : 0)})) : '', w.days ? esc(T('≈ {n} journées de journalier', {n: nf(w.days, w.days < 10 ? 1 : 0)})) : ''].filter(Boolean);
             return {html: `${esc(s.label)} <small class="muted">(${esc(w.nativeText)})</small> → ${bits.join(' · ')}${w.warn.length ? `<br><small class="enq-k5-warnline">⚠️ ${esc(w.warn.join(' ; '))}</small>` : ''} ${srcLink(H, AF.SOURCE_URL, 'Insee', o)}`};
@@ -322,7 +322,7 @@
         const L = loaded(c); if (L.none) return empty('🏡', T('Choisis une personne et une année : qui vivait sous son toit.')) + t;
         if (L.wait) return wait(L.wait) + t; if (L.err) return failed(L.err) + t;
         const r = L.r, head = `<p class="enq-k-qhead">${personBtn(r.person, o)}${r.y ? ` · <b>${esc(String(r.y))}</b>` : ''}</p>`;
-        if (!r.y) return head + empty('🏡', T('Choisis l’année (⚙ Réglages).')) + t;
+        if (!r.y) return head + empty('🏡', T('Choisis l’année (⚙️ Réglages).')) + t;
         const cen = r.census ? `<h4 class="enq-k-h4">${esc(T('Recensement de {y}', {y: r.census.year}))}${r.census.place ? ` · ${esc(r.census.place)}` : ''}${r.census.address ? ` · ${esc(r.census.address)}` : ''}</h4><div class="enq-k-scroll"><table class="enq-k-table enq-k5-table"><thead><tr><th>${esc(T('Qui'))}</th><th>${esc(T('Place dans le foyer'))}</th><th>${esc(T('Âge'))}</th><th>${esc(T('Métier'))}</th></tr></thead><tbody>${arr(r.census.members).map(m => `<tr><td>${Number(m.who.id) > 0 ? personBtn(m.who, o) : esc(m.who.n)}</td><td>${esc(m.role)}</td><td>${esc(m.age)}</td><td>${esc(m.occ)}</td></tr>`).join('')}</tbody></table></div>` : '';
         const fam = `<h4 class="enq-k-h4">${esc(T(r.census ? 'D’après la famille dans la base' : 'Pas de recensement à 10 ans près : d’après la famille dans la base'))}</h4><ul class="enq-k5-list">${arr(r.family).map(x => `<li>${personBtn(x.who, o)} <small class="muted">${esc(T(REL[x.rel] || ''))} · ${esc(ageText(x))}</small></li>`).join('')}</ul>`;
         return head + cen + fam + t;
@@ -333,7 +333,7 @@
         const L = loaded(c); if (L.none) return empty('⏳', T('Choisis une personne et une année : où en était sa famille à ce moment-là.')) + t;
         if (L.wait) return wait(L.wait) + t; if (L.err) return failed(L.err) + t;
         const r = L.r, head = `<p class="enq-k-qhead">${personBtn(r.person, o)}${r.y ? ` · ${esc(T('en {y}', {y: r.y}))}` : ''}</p>`;
-        if (!r.y) return head + empty('⏳', T('Choisis l’année (⚙ Réglages).')) + t;
+        if (!r.y) return head + empty('⏳', T('Choisis l’année (⚙️ Réglages).')) + t;
         return `${head}<div class="enq-k-scroll"><table class="enq-k-table enq-k5-table"><thead><tr><th>${esc(T('Lien'))}</th><th>${esc(T('Qui'))}</th><th>${esc(T('Âge'))}</th><th>${esc(T('Où'))}</th></tr></thead><tbody>${arr(r.rows).map(x => `<tr class="is-${esc(x.st)}"><td>${esc(T(REL[x.rel] || ''))}</td><td>${personBtn(x.who, o)}</td><td>${esc(ageText(x))}</td><td>${esc(x.where || '')}</td></tr>`).join('')}</tbody></table></div><p class="muted"><small>${esc(T('Âges d’après les années de naissance et de décès de la base ; le lieu : son dernier événement connu avant.'))}</small></p>${t}`;
     }
     /* ═════════ 🔢 Liste d'ascendance Sosa ═════════ */
@@ -490,7 +490,7 @@
     function readHtml(c, o, H, ref) {
         const txt = readText(c, H), can = !!window.speechSynthesis, vs = voices(), mine = vs.filter(v => String(v.lang || '').slice(0, 2) === String(c.lang || 'fr').slice(0, 2));
         const t = tools(o, `${c.src !== 'page' ? btn('data-enq-k5-rd-edit', `✎ ${esc(T(c.text ? 'Modifier le texte' : 'Écrire le texte'))}`, c.text ? 'button small secondary' : 'button small') : ''}${setBtn(o, 'Réglages')}`);
-        const play = o.plain ? '' : !can ? `<p class="muted"><small>${esc(T('Ce navigateur ne sait pas lire à voix haute.'))}</small></p>` : !vs.length ? `<p class="muted"><small>${esc(T('Aucune voix installée sur cet ordinateur : la lecture se fait seulement avec les voix de l’ordinateur, rien ne part sur Internet.'))}</small></p>`
+        const play = o.plain ? '' : !can ? `<p class="muted"><small>${esc(T('Ce navigateur ne sait pas lire à voix haute.'))}</small></p>` : !vs.length ? `${window.LCNDA_APP.empty(T('Aucune voix installée sur cet ordinateur : la lecture se fait seulement avec les voix de l’ordinateur, rien ne part sur Internet.'))}`
             : `<div class="enq-k-tools">${speaking === ref ? btn('data-enq-k5-rd-stop', `■ ${esc(T('Arrêter'))}`, 'button small') : btn('data-enq-k5-rd-play', `🔊 ${esc(T('Lire à voix haute'))}`, 'button small', T('Avec la voix de l’ordinateur'))}<small class="muted">${esc(T('{n} voix sur cet ordinateur', {n: mine.length || vs.length}))}</small></div>`;
         if (!txt.trim()) return empty('🔊', T(c.src === 'page' ? 'La page n’a pas encore de texte à lire.' : 'Écris le texte à lire (un récit, une lettre, un acte transcrit).')) + t;
         return `${c.src === 'page' ? `<p class="muted"><small>${esc(T('Lit le texte de la page (sans les personnes vivantes).'))}</small></p>` : `<div class="enq-k5-read">${H.rich ? H.rich(txt, {plain: !!o.plain}) : esc(txt)}</div>`}${play}${t}`;

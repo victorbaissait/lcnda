@@ -104,7 +104,7 @@ svg .gp-ns::before { content: none; }
 .gp-notes .button { margin: 2px 4px 0 0; }
 .gp-depth .h-gens { vertical-align: middle; }
 #gp-lite.is-active { border-color: var(--blue); color: var(--blue); }
-.gp-lite-dlg { width: min(520px, calc(100vw - 32px)); }
+.gp-lite-dlg { width: var(--modal-s); }
 .gp-lite-body fieldset { display: grid; gap: 8px; border: 2px solid var(--ink); padding: 8px 12px; margin: 0 0 12px; min-width: 0; }
 .gp-lite-body label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .gp-lite-body input[type="number"] { width: 6em; }

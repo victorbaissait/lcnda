@@ -119,7 +119,8 @@ function sandbox(store = {}) {
     const stray = js.filter(f => !MIGRATED[f] && !ALLOWED.has(f) && LEGACY.test(read(f)));
     assert.deepStrictEqual(stray, [], 'dessins de portrait faits à la main hors du composant : ' + stray.join(', '));
     const tree = read('assets/js/app-graphiques.js');
-    assert.strictEqual((tree.match(/\$\{treeAv\((?:p|partner)\)\}<strong>/g) || []).length, 2, 'les cases de l’arbre ont le portrait');
+    // une seule fabrique de case (card) pour la personne et ses conjoints : le portrait commun devant le nom
+    assert.ok(/const card=\(person,c,extra=''\)=>\{/.test(tree) && /const av=lite\?'':treeAv\(person\)/.test(tree) && /`\$\{av\}<strong>/.test(tree) && /\$\{card\(partner,/.test(tree) && /\$\{card\(p,ctx\)\}/.test(tree), 'les cases de l’arbre ont le portrait');
 }
 
 /* 6. les deux réglages suivent le défaut du site, les « 💾 Réglages enregistrés » et les styles */

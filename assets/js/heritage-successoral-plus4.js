@@ -253,7 +253,7 @@
     async function paintMap(el, D, cities) {
         let r; try { r = await get('p4_places', {case_id: D.id, cities: cities.join('|')}); } catch (e) { el.innerHTML = UI().notice('error', e.message); return; }
         if (!el.isConnected) return;
-        if (!r.points.length) { el.innerHTML = `<p class="muted">${esc(i18n('Aucune de ces communes n’est dans la base de l’app : pas de plan.'))}</p>`; return; }
+        if (!r.points.length) { el.innerHTML = `${window.LCNDA_APP.empty(i18n('Aucune de ces communes n’est dans la base de l’app : pas de plan.'))}`; return; }
         const W = 640, Hh = 360, lats = r.points.map(p => p.lat), lons = r.points.map(p => p.lon);
         let [a, b, c, d] = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)];
         const pad = Math.max(0.05, (b - a) * 0.15, (d - c) * 0.15); a -= pad; b += pad; c -= pad; d += pad;
@@ -331,7 +331,7 @@
         let cur = r;
         const body = rr => `${yearSel(rr.years, rr.year, 'data-sp4-rep-year', false)}${tiles([['Dossiers ouverts', String(rr.opened)], ['Dossiers clos ou remis', String(rr.closed)], ['Héritiers trouvés', String(rr.heirs)], ['Facturé HT', money(rr.ht)], ['Temps passé', hmTxt(rr.minutes)], ['Durée moyenne', rr.avg_days == null ? '—' : i18n('{n} jours', {n: rr.avg_days})]])}
             ${C().barsSvg(rr.months.map(m => ({k: m.month, v: m.opened + m.closed})), {aria: i18n('Dossiers ouverts et clos par mois'), h: 120})}
-            <div class="succ-acts"><button type="button" class="button small" data-sp4-rep-print>🖨 ${esc(i18n('Imprimer ou PDF'))}</button><button type="button" class="button small secondary" data-sp4-rep-csv>⤓ CSV</button></div>`;
+            <div class="succ-acts"><button type="button" class="button small" data-sp4-rep-print>🖨 ${esc(i18n('Imprimer ou PDF'))}</button><button type="button" class="button small secondary" data-sp4-rep-csv>${esc(i18n('⤓ Exporter en CSV'))}</button></div>`;
         ext.openDialog({eyebrow: '📅', title: i18n('Rapport annuel du cabinet'), wide: true, submitLabel: i18n('Fermer'), body: `<div data-sp4-rep-body>${body(r)}</div>`,
             onOpen: dlg => {
                 dlg.addEventListener('change', async e => { const s = e.target.closest('[data-sp4-rep-year]'); if (!s) return; try { cur = await get('p4_report', {year: s.value}); } catch (err) { return toast(err.message, 'error'); } dlg.querySelector('[data-sp4-rep-body]').innerHTML = body(cur); });

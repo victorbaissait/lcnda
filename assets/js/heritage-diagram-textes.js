@@ -39,7 +39,7 @@
         const id = p => `dgtx-${k}-${p}`, range = (p, min, max, st, v) => `<span class="dgtx-rg"><input id="${id(p)}" type="range" min="${min}" max="${max}" step="${st}" value="${v}" data-dgtx="${k}" data-p="${p}"><output>${esc(fmtK(v))}</output></span>`;
         const text = k === 'note' ? c.text || '' : k === 'src' ? s.o?.source || '' : k === 'title' ? s.o?.title || '' : k === 'sub' ? s.o?.subtitle || '' : null, ph = k === 'note' ? shown('dg-fnote:not(.dg-fwarn)') : k === 'src' ? shown('dg-src') : '';
         const aligns = k === 'title' ? ALIGNS_T : k === 'sub' ? ALIGNS_S : ALIGNS, alignV = k === 'title' ? s.o?.titleAlign || '' : c.align || '';
-        return `<div class="dgtx-el${on ? '' : ' is-hid'}" data-dgtx-el="${k}"><div class="dgtx-h"><b>${ic} ${esc(i18n(label))}</b>${mod ? `<button type="button" class="link-button" data-dgtx-reset="${k}">↺ ${esc(i18n('Comme au départ'))}</button>` : ''}</div>
+        return `<div class="dgtx-el${on ? '' : ' is-hid'}" data-dgtx-el="${k}"><div class="dgtx-h"><b>${ic} ${esc(i18n(label))}</b>${mod ? `<button type="button" class="link-button" data-dgtx-reset="${k}">${esc(i18n('↺ Remettre comme au départ'))}</button>` : ''}</div>
             ${HEAD.has(k) ? '' : `<label class="ui-toggle"><input type="checkbox" data-dgtx="${k}" data-p="hide" ${on ? 'checked' : ''}><i></i>${esc(i18n('Afficher'))}</label>`}
             ${text !== null ? `<label class="h-dgp-row" for="${id('text')}"><span>${esc(i18n('Texte'))}</span><input id="${id('text')}" type="text" maxlength="${HEAD.has(k) ? 200 : 400}" data-dgtx="${k}" data-p="text" value="${esc(text)}" placeholder="${esc(ph || (k === 'note' ? i18n('Une note sous le dessin') : k === 'title' ? i18n('Le titre du diagramme') : k === 'sub' ? i18n('Une ligne sous le titre') : i18n('Source')))}"></label>` : ''}
             <label class="h-dgp-row" for="${id('size')}"><span>${esc(i18n('Taille'))}</span>${range('size', .5, 3, .05, Number(c.size) || 1)}</label>
@@ -55,7 +55,7 @@
             <label class="h-dgp-row" for="dgtx-pos"><span>${esc(i18n('Place des groupes, de la note et de la source'))}</span><select id="dgtx-pos" data-dgtx="_" data-p="pos">${POS.map(([v, l]) => `<option value="${v}"${(T0.pos || 'below') === v ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>
             <label class="h-dgp-row" for="dgtx-gap"><span>${esc(i18n('Espacement'))}</span><span class="dgtx-rg"><input id="dgtx-gap" type="range" min="0" max="3" step=".1" value="${gap}" data-dgtx="_" data-p="gap"><output>${esc(fmtK(gap))}</output></span></label>
             ${EL.filter(e => has(s, e[0])).map(e => block(s, e)).join('')}
-            ${Object.keys(T0).length || s.o?.source || s.o?.titleAlign ? `<button type="button" class="button small secondary" data-dgtx-resetall>↺ ${esc(i18n('Tout remettre comme au départ'))}</button>` : ''}</div>`;
+            ${Object.keys(T0).length || s.o?.source || s.o?.titleAlign ? `<button type="button" class="button small secondary" data-dgtx-resetall title="${esc(i18n('Tout remettre comme au départ'))}">${esc(i18n('↺ Remettre comme au départ'))}</button>` : ''}</div>`;
     }
     /** un réglage : o.tx[k][p] (la source : o.source) ; une valeur « comme au départ » s'efface */
     function setv(s, k, p, v) {

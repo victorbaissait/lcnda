@@ -170,7 +170,7 @@ echo json_encode($I);`], {cwd: root, encoding: 'utf8', env});
             await p.hover(row); await p.click(`${row} [data-pa-row-more]`);
             await p.waitForSelector('.ui-actmenu');
             const a = await p.$$eval('.ui-actmenu button', b => b.map(x => x.textContent.trim()));
-            assert.ok(/Ouvrir/.test(a[0]) && a.some(x => /Modifier/.test(x)) && /Supprimer/.test(a[a.length - 1]), a.join(' | '));
+            assert.ok(/Ouvrir/.test(a[0]) && a.some(x => /Modifier/.test(x)) && /Supprimer/.test(a[a.length - 2]) && /Réorganiser ce menu/.test(a[a.length - 1]), a.join(' | ')); // (« ⚙ Réorganiser ce menu… » au bout de chaque menu, app-menus.js)
             assert.notEqual(await p.evaluate(() => window.LCNDA_APP.state.currentPersonId), ID.luc, '⋯ n’ouvre pas la fiche');
             await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.ui-actmenu'));
             await p.click(row, {button: 'right'}); await p.waitForSelector('.ui-actmenu');

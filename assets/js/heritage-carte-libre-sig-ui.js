@@ -1,7 +1,7 @@
 /**
  * 🖌 Carte à dessiner — vague 3 « façon QGIS » : les fenêtres et les modes (heritage-carte-libre-sig.js fait les calculs).
  *
- *  · en tête de « ＋ Calque ▾ » et de « ➕ Ajouter des données » : ✂ Extrait d'une carte, 🏙 Une ville, ce que je veux ;
+ *  · en tête de « ＋ Calque ▾ » et de « ＋ Ajouter des données » : ✂ Extrait d'une carte, 🏙 Une ville, ce que je veux ;
  *  · 🧰 Outils : 🔒 bloquer la vue, ✏ dessiner (points, traits, zones, aimantation), 📏 règle et surface, 🧾 table des entités,
  *    ❓ sélection par question, 🧮 compter dans les zones, 🎯 le plus proche, ⬡ zones d'influence, ◯ enveloppes et centres,
  *    🗺 caler une vieille carte, ⛰ relief ombré et courbes, 📜 cadastre, ◧ rideau avant / après, 🔖 vues enregistrées ;

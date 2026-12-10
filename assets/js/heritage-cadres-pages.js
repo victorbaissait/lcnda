@@ -2,7 +2,7 @@
  * cadres des personnes, panneaux, blocs) que rien d'autre ne permettait de régler. Le même panneau partout (ext.cadres.editor).
  *  - « 🖼 Cadres… » dans le ⋯ de l'en-tête de la page (data-ph-more : app-pages.js la range toujours dans ⋯) ;
  *  - « 🖼 Cadres de l'onglet » dans la fenêtre « ⚙️ Réglages de l'onglet » (la même chose, au même endroit gardée) ;
- *  - plusieurs sortes de cadres sur la page : un petit menu « Quels cadres ? » d'abord ; « ↺ Comme au départ » ;
+ *  - plusieurs sortes de cadres sur la page : un petit menu « Quels cadres ? » d'abord ; « ↺ Remettre comme au départ » ;
  *  - 🖼 « Cadre… » dans TOUS les ⋯ et clics droits ouverts depuis un cadre (carte, panneau, bloc, widget : le plus proche gagne) ;
  *    en haut du panneau, « Où ? » : seulement ici › ce bloc partout › toute la page › tous les cadres de l'app, « ↺ Réinitialiser »
  *    à côté de chaque niveau réglé, et d'où vient le cadre (« Ce cadre suit : la règle du bloc « Événements » ») ;
@@ -273,7 +273,7 @@
     const editItem = (el, anchor, lv) => editT(targetOf(el), anchor, lv);
     const dropItem = el => dropT(targetOf(el));
     const hasOwn = el => { const t = targetOf(el); return !!(t && hasT(t)); };
-    /** « ↺ Comme au départ » : tous les cadres de la page reviennent comme avant */
+    /** « ↺ Remettre comme au départ » : tous les cadres de la page reviennent comme avant */
     function reset() {
         const pg = current(); if (!pg) return;
         const before = read(); if (!before[pg.id]) return;
@@ -475,7 +475,7 @@
 
     /* ═════════ 🖼 « Tous les cadres » (Réglages → Apparence, sous « Cadres de l'app ») ═════════
      * La règle générale (Cadres de l'app), les règles des pages, puis les exceptions (une carte, un bloc de fiche, d'enquête, une section…) ;
-     * pour chaque ligne : l'aperçu, ce qui est réglé, ✏️ Modifier (le même panneau), ↺ Enlever (avec ↶ Annuler), ↗ Aller.
+     * pour chaque ligne : l'aperçu, ce qui est réglé, ✎ Modifier (le même panneau), ↺ Enlever (avec ↶ Annuler), ↗ Aller.
      * Gardés ici (localStorage) : Cadres de l'app, genealogie-cadres-pages, et tout autre réglage de l'app qui a un « cadre » / « cadres »
      * (sections des fiches des personnes…) ; gardés avec les fiches et les enquêtes : lus par api.php?action=cadres_overview. */
     const famName = k => T((C()?.app?.FAMS || []).find(x => x[0] === k)?.[1] || k);
@@ -570,7 +570,7 @@
         const section = ([lvl, title, empty, drop], i) => { const list = show.filter(e => e.lvl === lvl); const grps = [...new Set(list.map(e => e.grp))];
             return `<section class="cadres-all-sec" data-ca-sec="${lvl}"><h5 class="cadres-all-h"><span class="cadres-all-rank">${i + 1}</span>${esc(T(title))}${dropAll(lvl, drop)}</h5>${list.length ? grps.map(g => `${lvl === 'app' ? '' : `<p class="cadres-all-grp">${esc(g)}${grpBtn(lvl, g)}</p>`}<div class="cadres-app-list">${list.filter(e => e.grp === g).map(row).join('')}</div>`).join('') : `<p class="muted cadres-all-empty">${esc(T(empty))}</p>`}</section>`; };
         const had = box.querySelector('[data-ca-q]'), focus = had && document.activeElement === had.querySelector('input');
-        box.innerHTML = `<div class="cadres-app-head"><h4>🖼 ${esc(T('Tous les cadres'))}</h4>${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-resetall ${all.some(e => !K.isEmpty(e.style)) ? '' : 'disabled'}>${esc(T('Tout remettre comme au départ'))}</button>`}</div>
+        box.innerHTML = `<div class="cadres-app-head"><h4>🖼 ${esc(T('Tous les cadres'))}</h4>${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-resetall title="${esc(T('Tout remettre comme au départ'))}" ${all.some(e => !K.isEmpty(e.style)) ? '' : 'disabled'}>${esc(T('↺ Remettre comme au départ'))}</button>`}</div>
             <p class="muted" data-ca-count>${esc(T('Seulement ici : {i} · ce bloc partout : {b} · pages : {p} · règle générale : {a}', {i: n('item'), b: n('bloc'), p: n('page'), a: n('app')}))}</p>
             <p class="muted cadres-all-order">${esc(T('Ordre : seulement ici › ce bloc partout › la page › la règle générale (sauf si elle est réglée « même ceux-là »).'))}</p>
             <div data-ca-q></div>

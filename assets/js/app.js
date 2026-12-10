@@ -1718,7 +1718,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         let text=String(message??'');
         const startsWithIcon=/^\s*[^\p{L}\p{N}\s«"'(]/u.test(text);
         const ico=kind==='error'&&!startsWithIcon?'⛔':kind==='success'&&!startsWithIcon?'✓':'';
-        item.innerHTML=`${ico?`<span class="ui-toast-ico" aria-hidden="true">${ico}</span>`:''}<span class="ui-toast-text"></span><span class="ui-toast-acts"></span><button type="button" class="ui-toast-x" data-toast-x aria-label="${escapeHtml(i18n('Fermer ce message'))}" title="${escapeHtml(i18n('Fermer ce message'))}">✕</button><span class="ui-toast-bar" aria-hidden="true"></span>`;
+        item.innerHTML=`${ico?`<span class="ui-toast-ico" aria-hidden="true">${ico}</span>`:''}<span class="ui-toast-text"></span><span class="ui-toast-acts"></span><button type="button" class="ui-toast-x" data-toast-x aria-label="${escapeHtml(i18n('Fermer ce message'))}" title="${escapeHtml(i18n('Fermer ce message'))}">×</button><span class="ui-toast-bar" aria-hidden="true"></span>`;
         item.querySelector('.ui-toast-text').textContent=text;
         const acts=item.querySelector('.ui-toast-acts');
         const buttons=[];

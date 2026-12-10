@@ -189,7 +189,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
                 const E = window.LCNDA_EXT, keep = E.retouchMedia, calls = []; E.retouchMedia = m => { calls.push(m); };
                 try {
                     document.querySelector('.h-pc-dlg [data-pc-cmd="retouch"]').click(); await new Promise(r => setTimeout(r, 100));
-                    const items = [...[...document.querySelectorAll('.ui-actmenu')].pop().querySelectorAll('button')].map(b => b.textContent);
+                    const items = [...[...document.querySelectorAll('.ui-actmenu')].pop().querySelectorAll('button:not([data-menu-cfg])')].map(b => b.textContent); // (« ⚙ Réorganiser ce menu… » au bout de chaque menu, app-menus.js)
                     [...[...document.querySelectorAll('.ui-actmenu')].pop().querySelectorAll('button')].find(b => /Photo B/.test(b.textContent)).click();
                     return {items, calls};
                 } finally { E.retouchMedia = keep; }

@@ -545,7 +545,7 @@
             + `<g font-family="${esc(fs)}" font-size="9" fill="${esc(col)}" stroke="${esc(th.bg || '#fff')}" stroke-width="2.4" paint-order="stroke">${labs.join('')}</g></g>`;
     }
 
-    /* ═════════════ 📤 Export des données ═════════════ */
+    /* ═════════════ ⤓ Export des données ═════════════ */
     const xml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
     const nameOf = p => String(p?.name ?? p?.nom ?? p?.label ?? p?.person ?? p?.place ?? '');
     const cleanKey = k => !String(k).startsWith('_') || ['_year', '_date'].includes(k);

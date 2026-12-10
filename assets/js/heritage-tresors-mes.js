@@ -528,7 +528,7 @@
         const cad = st.frame === 'cadre' && st.cadre && ext.cadres?.attrs ? ext.cadres.attrs(st.cadre) : {cls: '', css: ''};
         const cls = ['tm-blk', 'is-' + w, 'k-' + p.kind, st.frame === 'none' || p.kind === 'sep' ? 'tm-noframe' : '', cad.cls, ctx.edit ? 'is-edit' : '', ctx.edit && ctx.sel === p.id ? 'is-sel' : '', p.kind === 'quiz' || p.kind === 'question' ? 'tm-isquiz' : ''].filter(Boolean).join(' ');
         const title = p.hideTitle || p.kind === 'group' ? '' : `<h4 class="tm-h">${esc(p.title || (ctx.edit ? `${K.icon} ${kindLabel(p.kind)}` : ''))}</h4>`;
-        const tools = ctx.edit ? `<span class="tm-kind" aria-hidden="true">${esc(K.icon)} ${esc(kindLabel(p.kind))}</span><span class="tm-tools h-tr-noprint"><button type="button" data-tm-up title="${esc(i18n('Monter'))}" aria-label="${esc(i18n('Monter'))}">↑</button><button type="button" data-tm-down title="${esc(i18n('Descendre'))}" aria-label="${esc(i18n('Descendre'))}">↓</button><button type="button" data-tm-dup title="${esc(i18n('Dupliquer'))}" aria-label="${esc(i18n('Dupliquer'))}">⧉</button><button type="button" class="is-del" data-tm-del title="${esc(i18n('Effacer'))}" aria-label="${esc(i18n('Effacer'))}">🗑</button></span>` : '';
+        const tools = ctx.edit ? `<span class="tm-kind" aria-hidden="true">${esc(K.icon)} ${esc(kindLabel(p.kind))}</span><span class="tm-tools h-tr-noprint"><button type="button" data-tm-up title="${esc(i18n('Monter'))}" aria-label="${esc(i18n('Monter'))}">↑</button><button type="button" data-tm-down title="${esc(i18n('Descendre'))}" aria-label="${esc(i18n('Descendre'))}">↓</button><button type="button" data-tm-dup title="${esc(i18n('Dupliquer'))}" aria-label="${esc(i18n('Dupliquer'))}">⧉</button><button type="button" class="is-del" data-tm-del title="${esc(i18n('Supprimer'))}" aria-label="${esc(i18n('Supprimer'))}">🗑</button></span>` : '';
         return `<section class="${cls}" data-tm-p="${esc(p.id)}" data-tm-kind="${esc(p.kind)}"${ctx.edit ? ' tabindex="0"' : ''} style="${col ? `--tm-c:${esc(col)};` : ''}${esc(cad.css || '')}">${tools}${title}<div class="tm-in">${body}</div></section>`;
     }
     /** tout le trésor → HTML */
@@ -632,7 +632,7 @@
         await draw();
         host.querySelector('[data-tm-for]')?.addEventListener('picker-change', e => { const v = e.detail?.item && !e.detail.item.free ? Number(e.detail.item.id) || 0 : 0; setSubj(id, v); view.dataset.tmSubject = v || ''; draw(); });
         const M = ext.tresorMesAtelier;
-        Tt.actions(host, {primary: RO() || !M ? null : {label: i18n('✏️ Modifier'), run: () => M.open(id), attrs: 'data-tm-edit'},
+        Tt.actions(host, {primary: RO() || !M ? null : {label: i18n('✎ Modifier'), run: () => M.open(id), attrs: 'data-tm-edit'},
             print: M ? {run: () => M.share(id, 'print'), attrs: 'data-tm-print'} : null,
             exports: M ? [{icon: '🌐', label: i18n('Une page web toute seule (HTML)'), run: () => M.exportHtml(id)}, {icon: '🖼', label: i18n('Une image (PNG)'), run: () => M.exportPng(id)}, ...(RO() ? [] : [{icon: '🪄', label: i18n('Le fichier trésor, pour un cousin (.lcnda-tresor.json)'), run: () => M.exportFile(id)}])] : [],
             layout: M && !RO() ? () => M.toLayout(id) : null,

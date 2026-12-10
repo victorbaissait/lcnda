@@ -115,7 +115,7 @@
             </div>
             <section class="esp-sec esp-mapsec"><h4>🗺 ${esc(kind === 'plante' ? T('Où elle pousse') : T('Où la trouver'))}</h4>
               ${c.range?.length ? `<div class="esp-range">${photosHtml(c.range, 'is-range')}</div>` : ''}
-              <div class="esp-map" data-esp-map="${esc(c.qid)}"><p class="muted">${esc(T('Carte des observations…'))}</p></div></section>
+              <div class="esp-map" data-esp-map="${esc(c.qid)}">${window.LCNDA_UI.spinner(T('Carte des observations…'))}</div></section>
             <footer class="esp-foot"><p class="esp-links">${(c.links || []).map(l => ext_(l.url, l.label)).join(' · ')}</p>
               <details class="esp-sources"><summary>${esc(T('Sources et licences'))}</summary><ul>${srcs}</ul>${c.refused ? `<p class="muted">${esc(T('{n} image(s) écartée(s) : licence non libre ou inconnue.', {n: c.refused}))}</p>` : ''}</details>
               <p class="muted esp-when" data-esp-when></p></footer></article>`;
@@ -125,7 +125,7 @@
         let r; try { r = await api('esp_map', {qid}); } catch (e) { r = {ok: false, message: e.message}; }
         if (!r.ok) { box.innerHTML = `<p class="muted">${esc(r.nokey ? T('Pas d’observations connues pour cette espèce.') : r.message || T('Carte indisponible.'))}</p>`; return; }
         const pts = (r.points || []).map(p => ({lat: p.lat, lon: p.lon, n: p.n > 1 ? p.n : '', label: T('{n} observation(s)', {n: p.n})}));
-        const map = pts.length && ext.miniMap ? ext.miniMap(pts, [], {height: window.innerWidth < 600 ? 640 : 340, ...(noNet() ? {bg: 'offline'} : {})}) : `<p class="muted">${esc(T('Aucune observation sous licence CC0 ou CC BY.'))}</p>`;
+        const map = pts.length && ext.miniMap ? ext.miniMap(pts, [], {height: window.innerWidth < 600 ? 640 : 340, ...(noNet() ? {bg: 'offline'} : {})}) : `${window.LCNDA_APP.empty(T('Aucune observation sous licence CC0 ou CC BY.'))}`;
         let dn = null; try { dn = new Intl.DisplayNames([document.documentElement.lang || 'fr'], {type: 'region'}); } catch (_) {}
         const top = (r.countries || []).slice(0, 8).map(([cc, n]) => `${dn?.of(cc) || cc} (${num(n, 0)})`).join(', ');
         const lic = Object.entries(r.licences || {}).map(([k, v]) => `${k} : ${num(v, 0)}`).join(' · ');
@@ -192,7 +192,7 @@
         if (text.trim().length >= 2 && cur.cat) { cur.cat = ''; paintCats(); }
         const body = cur.dlg.querySelector('[data-esp-body]'), note = cur.dlg.querySelector('[data-esp-note]'), kind = cur.kind;
         cur.tab = 'search'; paintTabs();
-        body.innerHTML = `<p class="muted">${esc(T('Recherche…'))}</p>`; note.textContent = '';
+        body.innerHTML = `${window.LCNDA_UI.spinner(T('Recherche…'))}`; note.textContent = '';
         const long = text.trim().length >= 2, flt = {...(cur.g ? {g: cur.g} : {}), ...(cur.pays ? {pays: cur.pays} : {})};
         const online = long && !local && !cur.g && !cur.pays;
         let r; try { r = await api(online ? 'esp_search' : 'esp_catalog', online ? {q: text, kind} : {kind, cat: long || cur.g || cur.pays ? '' : cur.cat || '', ...(long ? {q: text} : {}), ...flt}); } catch (e) { r = {ok: false, rows: [], message: e.message}; }
@@ -205,7 +205,7 @@
     }
     async function showCard(qid, fresh = false) {
         if (!cur) return; clearTimeout(liveT); liveN++; const body = cur.dlg.querySelector('[data-esp-body]'), note = cur.dlg.querySelector('[data-esp-note]');
-        body.innerHTML = `<p class="muted">${esc(T('Chargement de la fiche…'))}</p>`; note.textContent = '';
+        body.innerHTML = `${window.LCNDA_UI.spinner(T('Chargement de la fiche…'))}`; note.textContent = '';
         let r; try { r = await api('esp_card', {qid, kind: cur.kind, ...(fresh ? {fresh: 1} : {})}); } catch (e) { r = {ok: false, message: e.message}; }
         if (!cur) return;
         const back = `<button type="button" class="button small secondary esp-back" data-esp-back>← ${esc(cur.kind === 'plante' ? T('Chercher une autre plante') : T('Chercher une autre espèce'))}</button>`;
@@ -218,7 +218,7 @@
     /* 🌱 les plantes de la famille (onglet de la fenêtre des plantes) */
     const placeOf = r => [r.person_name ? `👤 ${r.person_id ? `<button type="button" class="table-link" data-h-person="${Number(r.person_id)}">${esc(r.person_name)}</button>` : esc(r.person_name)}` : '', r.place_name ? `📍 ${esc(r.place_name)}` : '', r.house_name ? `🏠 ${esc(r.house_name)}` : '', r.garden ? `🌿 ${esc(r.garden)}` : ''].filter(Boolean).join(' · ');
     const familyHtml = rows => rows.length ? `<ul class="esp-results esp-family">${rows.map(r => `<li data-esp-plantrow="${r.id}"><button type="button" class="esp-hit" data-esp-hit="${esc(r.qid)}"><span class="esp-hit-ic" aria-hidden="true">🌱</span><span><b>${esc(cap(r.label || r.qid))}</b>${r.la ? ` <i>${esc(r.la)}</i>` : ''}<small class="muted">${esc([r.since ? T('depuis {d}', {d: r.since}) : '', r.note].filter(Boolean).join(' — '))}</small></span></button><span class="esp-plantwhere">${placeOf(r)}</span>${noNet() ? '' : `<button type="button" class="icon-button small" data-esp-plantdel="${r.id}" title="${esc(T('Retirer ce lien'))}" aria-label="${esc(T('Retirer ce lien'))}">🗑</button>`}</li>`).join('')}</ul>`
-        : `<p class="muted">${esc(T('Aucune plante reliée pour l’instant : ouvre la fiche d’une plante, puis « 🌱 Relier cette plante… ».'))}</p>`;
+        : `${window.LCNDA_APP.empty(T('Aucune plante reliée pour l’instant : ouvre la fiche d’une plante, puis « 🌱 Relier cette plante… ».'))}`;
     async function showFamily() {
         if (!cur) return; cur.tab = 'family'; paintTabs();
         const body = cur.dlg.querySelector('[data-esp-body]');

@@ -19,7 +19,7 @@
  * et sa largeur (--pb-span : ¼ ⅓ ½ ⅔ ¾ ou pleine) ; un bloc masqué est caché (il reste dans l'organiseur pour revenir).
  * Sur la page : un petit ⋯ sur chaque bloc (↑ ↓, Largeur, Masquer, 🖼 Cadre…, ✥ Ranger sur la page, ⚙︎ Disposition des blocs…),
  * et « ✥ Ranger sur la page » (⠿ à glisser, ↑ ↓, la largeur, Montrer, sur le bloc lui-même).
- * La fenêtre : ⠿ glisser, ↑ ↓, largeur, « Montrer », 🖼, « ↺ Comme au départ » et ↶ Annuler, jamais de question.
+ * La fenêtre : ⠿ glisser, ↑ ↓, largeur, « Montrer », 🖼, « ↺ Remettre comme au départ » et ↶ Annuler, jamais de question.
  * Mode consultation (body.is-kiosk, LCNDA_GUEST, mode simple, base en lecture seule) : la disposition se voit, rien ne se change.
  * Essais : tests/test-succ-blocs.js
  */
@@ -326,8 +326,8 @@
                 <label class="ui-toggle dgs-show"><input type="checkbox" data-pb-show="${esc(k)}"${off ? '' : ' checked'} aria-label="${esc(T('Montrer le bloc « {name} »', {name: lab}))}"><i></i>${esc(T('Montrer'))}</label>
                 ${ext.cadresPages?.editItem ? `<button type="button" class="icon-button small" data-pb-cadre="${esc(k)}" title="${esc(T('🖼 Cadre…'))}" aria-label="${esc(T('Cadre de « {name} »', {name: lab}))}">🖼</button>` : ''}</span></li>`; }).join('');
             return `<p class="ui-hint">${cfg.scope ? `<b>${esc(T(cfg.scope))}</b> ` : ''}${esc(T('Glisse une ligne (⠿) ou utilise ↑ ↓ pour ranger les blocs ; la largeur (¼, ⅓, ½, ⅔, ¾ ou 1 = pleine) en met plusieurs sur une ligne ; « Montrer » décoché : le bloc disparaît (il reste ici pour revenir) ; 🖼 : son cadre.'))} ${esc(T(NARROW))}</p>
-                <div class="dgs-panel so-panel pb-panel" data-ord-off data-dnd-off>${n ? `<ol class="dgs-plist" data-pb-list>${rows}</ol>` : `<p class="muted">${esc(T('Aucun bloc sur cette page.'))}</p>`}
-                <div class="dgs-pfoot"><button type="button" class="button small secondary" data-pb-reset>${esc(T('↺ Comme au départ'))}</button><button type="button" class="button small secondary" data-pb-undo${undo.length ? '' : ' disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-pb-arr>${esc(root.__pbArr ? T('✓ Fini de ranger sur la page') : T('✥ Ranger sur la page'))}</button><span class="muted pb-count">${esc(T('{n} blocs montrés sur {t}', {n: shown, t: n}))}</span></div></div>`;
+                <div class="dgs-panel so-panel pb-panel" data-ord-off data-dnd-off>${n ? `<ol class="dgs-plist" data-pb-list>${rows}</ol>` : `${window.LCNDA_APP.empty(T('Aucun bloc sur cette page.'))}`}
+                <div class="dgs-pfoot"><button type="button" class="button small secondary" data-pb-reset>${esc(T('↺ Remettre comme au départ'))}</button><button type="button" class="button small secondary" data-pb-undo${undo.length ? '' : ' disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-pb-arr>${esc(root.__pbArr ? T('✓ Fini de ranger sur la page') : T('✥ Ranger sur la page'))}</button><span class="muted pb-count">${esc(T('{n} blocs montrés sur {t}', {n: shown, t: n}))}</span></div></div>`;
         };
         const dlg = ext.openDialog({eyebrow: cfg.eyebrow || '', title: T('⚙︎ Disposition des blocs'), submitLabel: T('Fermer'), onSubmit: () => true, body: `<div class="so-dialog pb-dialog" data-pb-body>${body()}</div>`});
         if (!dlg) return null;

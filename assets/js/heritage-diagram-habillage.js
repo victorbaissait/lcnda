@@ -126,7 +126,7 @@
         if (a.scale) { below += a.scale.svg(0, y + 4, w, dark); y += a.scale.h + 8; }
         if (POST && a.sources?.length) { const s = clamp(fs * .72, 8, 12); let t = `<g class="hb-sources">${T(0, y + s, i18n('Sources :'), {size: s, weight: 700, fill: soft})}`; y += s * 1.5;
             a.sources.forEach(x => { const L0 = wrapText(x.label + (x.url ? ' ↗' : ''), w - 14, s), tx = L0.map((l, i) => T(10, y + s * .6 + i * s * 1.3, l, {size: s, fill: soft})).join('');
-                t += x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener"><title>${esc(x.url)}</title>${tx}</a>` : tx; y += L0.length * s * 1.3; });
+                t += x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer"><title>↗ ${esc(x.url)}</title>${tx}</a>` : tx; y += L0.length * s * 1.3; });
             below += t + '</g>'; y += s * .6; }
         if (resBelow > 1 && POST) body = `<rect y="${r1(mh)}" width="${r1(w)}" height="${r1(resBelow)}" fill="#ffffff"/>` + body;
         let svg = `<g transform="translate(0 ${r1(hh)})">${body}${below}</g>`;
@@ -163,7 +163,7 @@
         const ro = kiosk(), why = esc(i18n('Mode consultation : on regarde seulement.'));
         const pop = document.createElement('div'); pop.className = 'hb-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', i18n('Ce lieu'));
         pop.innerHTML = `<p class="hb-pop-t">📌 ${esc(i18n('Ce lieu'))}${info.title ? ` : <b>${esc(info.title)}</b>` : ''}</p>${(info.lines || []).map(l => `<p class="hb-pop-l">${esc(l)}</p>`).join('')}<p class="hb-pop-l muted">${esc(`${fmt(Math.round(lat * 1e4) / 1e4)}° ${lat < 0 ? 'S' : 'N'} · ${fmt(Math.round(lon * 1e4) / 1e4)}° ${lon < 0 ? i18n('O') : 'E'}`)}</p>
-            <div class="hb-pop-b"><button type="button" class="button small" data-hb-act="loupe"${ro ? ` disabled title="${why}"` : ''}>🔍 ${esc(i18n('Mettre la loupe ici'))}</button><button type="button" class="button small secondary" data-hb-act="pin"${ro ? ` disabled title="${why}"` : ''}>＋ ${esc(i18n('Ajouter au classement'))}</button><button type="button" class="button small secondary" data-hb-act="close" aria-label="${esc(i18n('Fermer'))}">✕</button></div>`;
+            <div class="hb-pop-b"><button type="button" class="button small" data-hb-act="loupe"${ro ? ` disabled title="${why}"` : ''}>🔍 ${esc(i18n('Mettre la loupe ici'))}</button><button type="button" class="button small secondary" data-hb-act="pin"${ro ? ` disabled title="${why}"` : ''}>＋ ${esc(i18n('Ajouter au classement'))}</button><button type="button" class="button small secondary" data-hb-act="close" aria-label="${esc(i18n('Fermer'))}">×</button></div>`;
         const pr = prev.getBoundingClientRect(); prev.style.position = prev.style.position || 'relative';
         pop.style.left = `${Math.round(clamp(e.clientX - pr.left + 8, 4, Math.max(4, pr.width - 250)))}px`; pop.style.top = `${Math.round(Math.max(4, e.clientY - pr.top + prev.scrollTop + 8))}px`;
         prev.appendChild(pop);

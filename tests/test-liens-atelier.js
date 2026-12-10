@@ -69,7 +69,7 @@ echo json_encode(['ok' => 1]);`);
         const menu = async () => { await shut(); await sleep(100);
             await p.click('dialog.h-tx-dlg[open] [data-ui-menu="Fichier"]'); await p.waitForSelector('.ui-actmenu'); return p.$$eval('.ui-actmenu button b', b => b.map(x => x.textContent)); };
         const pick = async label => { await p.locator('.ui-actmenu button', {hasText: label}).first().click(); await sleep(300); };
-        const items = async () => p.$$eval('.ui-actmenu button b', b => b.map(x => x.textContent));
+        const items = async () => p.$$eval('.ui-actmenu button:not([data-menu-cfg]) b', b => b.map(x => x.textContent));
         const menuTitle = () => p.$eval('.ui-actmenu .ui-actmenu-t', x => x.textContent).catch(() => '');
 
         await t('Fichier : « Envoyer vers… » et « Dans le traitement de texte »', async () => {

@@ -15,7 +15,7 @@
  *   LCNDA_UI.tabsOrganizer.cleanGroup(g, withDef), cleanName(v, n), cleanIcon(v), readOnly()
  *
  * ⠿ se glisse ; ↑ ↓ au clavier et au doigt ; « Montrer » (le dernier montré ne se masque pas) ; ★ l'onglet ouvert au départ ;
- * « ↺ Comme au départ » (↶ Annuler). Essais : tests/test-successoral-onglets.js, tests/test-recueil-onglets.js */
+ * « ↺ Remettre comme au départ » (↶ Annuler). Essais : tests/test-successoral-onglets.js, tests/test-recueil-onglets.js */
 (() => {
     'use strict';
     const UI = window.LCNDA_UI = window.LCNDA_UI || {};
@@ -55,7 +55,7 @@
             const its = itemsOf(g), nVis = its.filter(x => !x.hidden).length, def = g.withDef ? (g.get().def || '') : null;
             return `${g.title ? `<h3 class="so-h">${esc(g.title)}</h3>` : ''}<div class="dgs-panel so-panel" data-so-panel="${esc(g.id)}" data-ord-off data-dnd-off>${g.hint ? `<p class="ui-hint">${esc(g.hint)}</p>` : ''}
                 <ol class="dgs-plist" data-so-list="${esc(g.id)}">${its.map((x, i) => rowHtml(g.id, x, i, its.length, def, nVis > 1)).join('')}</ol>
-                ${gi === 0 ? `<div class="dgs-pfoot">${o.onNew ? `<button type="button" class="button small" data-so-new>${esc(o.newLabel || T('＋ Faire un onglet à moi'))}</button>` : ''}<button type="button" class="button small secondary" data-so-reset>${esc(T('↺ Comme au départ'))}</button></div>` : ''}</div>`;
+                ${gi === 0 ? `<div class="dgs-pfoot">${o.onNew ? `<button type="button" class="button small" data-so-new>${esc(o.newLabel || T('＋ Faire un onglet à moi'))}</button>` : ''}<button type="button" class="button small secondary" data-so-reset>${esc(T('↺ Remettre comme au départ'))}</button></div>` : ''}</div>`;
         }).join('');
         let dlg = null;
         const paint = (focus = '') => { const box = dlg?.querySelector('[data-so-body]'); if (!box || !box.isConnected) return; box.innerHTML = body(); if (focus) { try { box.querySelector(focus)?.focus({preventScroll: true}); } catch (_) {} } try { o.onChange?.(); } catch (e) { console.error(e); } };

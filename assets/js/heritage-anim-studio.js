@@ -446,7 +446,7 @@
                 <div class="an-els-list">${L.map(el => { const on = el.key === elSel, mod = elMod(s, el), hid = elHidden(s, el);
                     return `<div class="an-el${on ? ' is-on' : ''}${hid ? ' is-hid' : ''}" data-an-elrow="${esc(el.key)}"><button type="button" class="an-el-h" data-an-el="${esc(el.key)}" aria-expanded="${on}"><span aria-hidden="true">${el.icon || '•'}</span><span class="an-el-n">${esc(T(el.label))}</span>${hid ? `<small class="muted">${esc(T('caché'))}</small>` : ''}${mod ? `<span class="an-el-mod" title="${esc(T('Modifié'))}" aria-label="${esc(T('Modifié'))}">●</span>` : ''}</button>
                         ${on ? `<div class="an-el-b">${elControls(s, el)}</div>` : ''}</div>`; }).join('')}</div>
-                ${ro ? '' : `<button type="button" class="button small secondary an-el-resetall" data-an="elresetall" ${L.some(el => elMod(s, el)) ? '' : 'disabled'}>↺ ${esc(T('Tout remettre comme au départ'))}</button>`}</div>`;
+                ${ro ? '' : `<button type="button" class="button small secondary an-el-resetall" data-an="elresetall" title="${esc(T('Tout remettre comme au départ'))}" ${L.some(el => elMod(s, el)) ? '' : 'disabled'}>${esc(T('↺ Remettre comme au départ'))}</button>`}</div>`;
         }
         /** la préparation de la scène (pour ne lister que ce qui est dans le dessin), puis le panneau */
         async function loadElSt() {
@@ -701,7 +701,7 @@
                     ${f('fadeIn', 'Fondu au début (s)', 0, 30, .1, c.fadeIn)}${f('fadeOut', 'Fondu à la fin (s)', 0, 30, .1, c.fadeOut)}
                     <label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-cf="loop" ${c.loop ? 'checked' : ''} ${ro ? 'disabled' : ''}><i></i>${esc(T('En boucle (le son recommence)'))}</label>
                     <h4>📈 ${esc(T('Courbe de volume'))}</h4><p class="muted">${esc(T('Mets la tête de lecture sur le son, choisis le volume, « ◆ Point ici ». Entre deux points, le volume glisse.'))}</p>
-                    <div class="an-envlist">${envList || `<small class="muted">${esc(T('Aucun point : le volume reste le même.'))}</small>`}</div>
+                    <div class="an-envlist">${envList || `${window.LCNDA_APP.empty(T('Aucun point : le volume reste le même.'))}`}</div>
                     ${ro ? '' : `<div class="an-row"><select data-an-envv aria-label="${esc(T('Volume du point'))}">${[0, .25, .5, .75, 1, 1.25, 1.5].map(x => `<option value="${x}" ${x === 1 ? 'selected' : ''}>${Math.round(x * 100)} %</option>`).join('')}</select><button type="button" class="button small secondary" data-an="envadd">◆ ${esc(T('Point ici'))}</button></div>
                     <div class="an-row an-cbtns"><button type="button" class="button small secondary" data-an="clipcut">✂ ${esc(T('Couper ici'))}</button><button type="button" class="button small secondary" data-an="clipdup">⧉ ${esc(T('Dupliquer'))}</button><button type="button" class="button small secondary" data-an="clipdel">🗑 ${esc(T('Retirer'))}</button></div>`}`;
             }

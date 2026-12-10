@@ -703,7 +703,7 @@ tbody.ui-person-tb > tr.ui-person-tb-head .ui-person-card-head { padding-bottom:
     font: 700 13px Georgia, "Times New Roman", serif; cursor: pointer; white-space: nowrap; }
 .lcf-btn:hover:not(:disabled), .lcf-btn:focus-visible { box-shadow: 3px 3px 0 var(--ui-shadow); outline: none; }
 .lcf-btn:disabled { opacity: .5; cursor: default; }
-.lcf-dlg { width: min(560px, calc(100vw - 16px)); max-width: calc(100vw - 16px); box-sizing: border-box; }
+.lcf-dlg { width: var(--modal-s); max-width: calc(100vw - 16px); box-sizing: border-box; }
 .lcf-dlg .ui-fontpick-body { min-width: 0; }
 .lcf-bar { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .lcf-bar .lcf-search { flex: 1 1 200px; min-height: 40px; }

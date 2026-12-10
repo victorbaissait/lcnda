@@ -6,10 +6,11 @@
 .tm-more summary{cursor:pointer;margin:.4rem 0}
 .tm-head{margin:.25rem 0 0;font-size:.92em;opacity:.9}
 .tm-head small{opacity:.8}
-.tm-rows{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
-.tm-row{display:flex;gap:.6rem;align-items:flex-start;padding:.4rem .6rem;border:1px solid color-mix(in srgb,currentColor 14%,transparent);}
-.tm-row > div{display:flex;flex-direction:column;gap:.15rem;min-width:0}
-.tm-row small{opacity:.82;overflow-wrap:anywhere}
+/* ul / li : « .tm-rows » et « .tm-row » servent aussi aux Trésors à moi (tresors-mes.css, des <div> en grille de 6 colonnes) : chacun les siens */
+ul.tm-rows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem}
+li.tm-row{display:flex;flex-wrap:nowrap;gap:.6rem;align-items:flex-start;padding:.4rem .6rem;border:1px solid color-mix(in srgb,currentColor 14%,transparent);}
+li.tm-row > div{display:flex;flex-direction:column;gap:.15rem;min-width:0;flex:1 1 auto}
+li.tm-row small{opacity:.82;overflow-wrap:anywhere}
 .tm-thumb img{width:64px;height:64px;object-fit:cover;border-radius:6px;display:block;background:color-mix(in srgb,currentColor 8%,transparent)}
 .tm-quote{margin:.3rem 0 .4rem;padding:.3rem .7rem;border-left:3px solid color-mix(in srgb,currentColor 25%,transparent);font-style:italic}
 .tm-quote small{font-style:normal;opacity:.8}

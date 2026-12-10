@@ -2,7 +2,7 @@
  * Un trait = une tuile SVG carrée découpée en 9 comme border-image : les 4 coins (« tranche » de côté) et les 4 bandes entre eux, répétées.
  * Ouvert par le bouton « ✏️ Créer mon trait » du groupe « Mes traits » (sélecteur « Style du trait » de heritage-cadres.js).
  * La fenêtre : en haut « Vierge » / « À partir de… » / « ⤒ Importer un fichier… », puis la liste de mes traits (renommer, ⧉ Dupliquer,
- * ⤓ Exporter, 🗑 Supprimer, ✏️ Modifier, Utiliser) avec « ↶ Annuler » (pas de confirmation) ; l'éditeur : une grille, les outils
+ * ⤓ Exporter, 🗑 Supprimer, ✎ Modifier, Utiliser) avec « ↶ Annuler » (pas de confirmation) ; l'éditeur : une grille, les outils
  * Rectangle / Cercle / Ligne / Tracé, Rempli ou contour, l'épaisseur, la symétrie (aucune, « Miroir aux 4 coins », « Tourner sur les
  * 4 côtés »), la taille de la tuile et la tranche, ↶ Annuler, 🗑 Tout effacer, l'aperçu en direct sur un cadre exemple.
  * Les dessins sont en currentColor (la couleur choisie dans le panneau du cadre) ; enregistrés par ext.cadres.traits.write (le SVG

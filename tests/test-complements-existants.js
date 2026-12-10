@@ -282,7 +282,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         });
         await t('B : « ✓ C’est bien lui » au Journal (l’alerte revient, ou plus dans ce dossier) ; « ✕ Pas la même » retenu partout + exception du Contrôle, ↶', async () => {
             await w({ op: 'homonym_ok', case_id: A, person_id: 2, other_id: 5 });
-            assert.ok(q(`SELECT text FROM succ_journal WHERE case_id=${A}`).some(j => /Homonyme vu avant le contact \(fiche n° 5\), destinataire confirmé/.test(j.text)));
+            assert.ok(q(`SELECT text FROM succ_journal WHERE case_id=${A}`).some(j => /Homonyme vu avant le contact \(Jean MAZAUD, né en 1957\), destinataire confirmé/.test(j.text)));
             assert.equal((await get('homonym_check', { case_id: A, person_ids: '2' })).items.length, 1, 'revient au prochain contact');
             await set({ hom_after_ok: 'case' }); await w({ op: 'homonym_ok', case_id: A, person_id: 2, other_id: 5 }); assert.equal((await get('homonym_check', { case_id: A, person_ids: '2' })).items.length, 0);
             php(`$o = json_decode((string) $pdo->query("SELECT options_json FROM succ_cases WHERE id=${A}")->fetchColumn(), true); unset($o['homonym_ok']); $pdo->prepare('UPDATE succ_cases SET options_json=? WHERE id=?')->execute([json_encode($o ?: new stdClass()), ${A}]);`);

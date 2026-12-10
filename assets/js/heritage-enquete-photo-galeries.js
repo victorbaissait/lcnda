@@ -473,7 +473,7 @@
         const onPart = part => { if (!dg.isConnected || data.installed) return; data = {rows: part.rows, installed: false, partial: true, packs: {}};
             const n = $('[data-epg-grid]').querySelectorAll('[data-epg-it]').length; if (n < st.n) drawGrid(); else drawMore(filtered(), n); };
         dg._epgReload = () => { const was = data; return load(k, onPart).then(d => { if (d === was) return; data = d; st.pick = st.pickId ? data.rows.find(r => r.id === st.pickId) || null : st.pick && data.rows.includes(st.pick) ? st.pick : null; st.pickId = ''; redrawAll(); if (st.pick) $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest'}); }).catch(e => toast(e.message, 'error')); };
-        $('[data-epg-grid]').innerHTML = window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`;
+        $('[data-epg-grid]').innerHTML = window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `${window.LCNDA_UI.spinner(T('Chargement…'))}`;
         dg._epgReload();
 
         async function compare() {

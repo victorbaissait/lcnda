@@ -76,7 +76,7 @@
 .map-marker.is-spread { z-index: 4; }
 
 /* ── 📋 🔤 les petites fenêtres ── */
-dialog.cpl-dlg { width: min(560px, calc(100vw - 24px)); }
+dialog.cpl-dlg { width: var(--modal-s); }
 dialog.cpl-dlg .cpl-field { display: grid; gap: 4px; font-weight: 700; margin: 8px 0; }
 dialog.cpl-dlg .cpl-list { max-height: 55vh; }
 dialog.cpl-dlg form > p, dialog.cpl-dlg form > .cpl-list, dialog.cpl-dlg form > label { margin-left: 18px; margin-right: 18px; }

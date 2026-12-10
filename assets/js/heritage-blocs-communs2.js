@@ -275,9 +275,12 @@
         fill(); f.addEventListener('input', ev => { if (ev.target.name === 'txt') touched = true; else fill(); }); f.addEventListener('change', ev => { if (ev.target.name !== 'txt') fill(); });
         dlg.querySelector('[data-k-copy]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(f.txt.value); H.toast(T('Lettre copiée.')); } catch (_) { f.txt.select(); document.execCommand?.('copy'); H.toast(T('Lettre copiée.')); } });
         dlg.querySelector('[data-k-print]').addEventListener('click', () => {
+            const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(T('Lettre de demande aux archives'))}</title><style>@page{size:A4;margin:22mm 20mm}body{font:12pt/1.5 Georgia,"Times New Roman",serif;color:#111;margin:0}.l{white-space:pre-wrap;max-width:170mm;margin:0 auto}</style></head><body><div class="l">${esc(f.txt.value)}</div></body></html>`;
+            // 🖨 la fenêtre commune d'impression (aperçu, format) ; sinon le navigateur
+            if (window.LCNDA_UI?.openPrintDialog) return window.LCNDA_UI.openPrintDialog({title: T('Lettre de demande aux archives'), key: 'lettre-archives', zone: T('Lettre de demande aux archives'), margin: 20, options: [], html: () => html});
             const w = window.open('', '_blank'); if (!w) return H.toast(T('Le navigateur a bloqué la fenêtre d’impression.'), 'error');
-            w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(T('Lettre de demande aux archives'))}</title><style>@page{size:A4;margin:22mm 20mm}body{font:12pt/1.5 Georgia,"Times New Roman",serif;color:#111;margin:0}.l{white-space:pre-wrap;max-width:170mm;margin:0 auto}</style></head><body><div class="l">${esc(f.txt.value)}</div></body></html>`);
-            w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch (_) {} }, 120);
+            w.document.write(html);
+            w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch (_) {} }, 120); // secours (sans LCNDA_UI)
         });
         f.addEventListener('submit', ev => { ev.preventDefault(); dlg.close(); if (ro) return; const v = read(); H.saveC(ref, x => { x.tpl = Object.fromEntries(Object.entries(v).filter(([, y]) => y)); }, T('Lettre : champs gardés')); });
     }
@@ -383,7 +386,7 @@
         const title = o.plain ? `<b>🔍 ${esc(r.title)}</b>` : `<button type="button" class="enq-link-btn enq-k-invt" data-enq-k-inv-open="${iid}" title="${esc(T('Ouvrir l’enquête'))}">🔍 <b>${esc(r.title)}</b></button>`;
         return `<div class="enq-k-inv"><p>${title} <span class="ui-badge ${st[1]}">${esc(T(st[0]))}</span></p>${r.person ? `<p class="muted">👤 ${esc(r.person)}</p>` : ''}
             <p class="enq-k-count"><small>${esc(T('{d} piste(s) faite(s) sur {n}', {d: r.done || 0, n: r.total || 0}))}</small></p>${r.total ? `<div class="enq-k-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(T('Avancement'))}"><span style="width:${pct}%"></span></div>` : ''}
-            ${r.conclusion ? `<div class="enq-k-invc"><b>${esc(T('Conclusion'))}</b>${H.rich ? H.rich(r.conclusion, {plain: !!o.plain}) : `<p>${esc(r.conclusion)}</p>`}</div>` : `<p class="muted">${esc(T('Pas encore de conclusion.'))}</p>`}</div>${t}`;
+            ${r.conclusion ? `<div class="enq-k-invc"><b>${esc(T('Conclusion'))}</b>${H.rich ? H.rich(r.conclusion, {plain: !!o.plain}) : `<p>${esc(r.conclusion)}</p>`}</div>` : `${window.LCNDA_APP.empty(T('Pas encore de conclusion.'))}`}</div>${t}`;
     }
 
     /* ═════════ 🎙 Note vocale ═════════ */

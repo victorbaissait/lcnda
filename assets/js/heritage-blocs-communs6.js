@@ -320,7 +320,7 @@
         const r = L.r, fr = obj(r.france), src = obj(fr.source), lines = [];
         arr(r.mine).forEach(m => lines.push(`<li>💍 ${esc(T('Mariage {d}', {d: m.date || m.y || ''}))}${m.place ? ` · ${esc(m.place)}` : ''} : <b>${esc(m.signed === null ? T('on ne sait pas (case « a signé » vide)') : m.signed ? T('a signé') : T('n’a pas signé'))}</b></li>`));
         if (!r.has) lines.push(`<li class="muted">${esc(T('La base ne note pas encore qui a signé (case « a signé » des mariages).'))}</li>`);
-        else if (!arr(r.mine).length) lines.push(`<li class="muted">${esc(T('Aucun mariage connu pour cette personne.'))}</li>`);
+        else if (!arr(r.mine).length) lines.push(`<li class="is-empty">${window.LCNDA_APP.empty(T('Aucun mariage connu pour cette personne.'))}</li>`);
         const ar = r.around, pct = v => (v && v[1] ? `${Math.round(v[0] * 100 / v[1])} % (${v[0]} / ${v[1]})` : '—');
         if (ar && (ar.h[1] || ar.f[1])) lines.push(`<li>📍 ${esc(T('Dans la base, à {p} à 25 ans près : hommes {h}, femmes {f}', {p: ar.place, h: pct(ar.h), f: pct(ar.f)}))}</li>`);
         const y = arr(r.mine)[0]?.y || 0, row = arr(fr.rows).find(x => y && y >= x.from && y <= x.to) || null;
@@ -388,9 +388,9 @@
     /* ═════════ 🖼 Images du lieu ═════════ */
     function commonsHtml(c, o, H) {
         const items = arr(c.items);
-        const t = tools(o, `${setBtn(Number(c.pl) ? 'Une autre commune' : 'Choisir la commune', !Number(c.pl))}${Number(c.pl) && !offline() ? btn('data-enq-k6-cm-find', `🔎 ${esc(T('Chercher sur Wikimedia Commons'))}`, items.length ? 'button small secondary' : 'button small', T('En ligne : seulement le nom de la commune est envoyé')) : ''}`);
+        const t = tools(o, `${setBtn(Number(c.pl) ? 'Une autre commune' : 'Choisir la commune', !Number(c.pl))}${Number(c.pl) && !offline() ? btn('data-enq-k6-cm-find', `🔍 ${esc(T('Chercher sur Wikimedia Commons'))}`, items.length ? 'button small secondary' : 'button small', T('En ligne : seulement le nom de la commune est envoyé')) : ''}`);
         const head = c.pn ? `<p class="enq-k-qhead">${placeLine(c.pl, c.pn, o)}</p>` : '';
-        if (!items.length) return head + empty('🖼', T(Number(c.pl) ? 'Aucune image gardée : « 🔎 Chercher sur Wikimedia Commons » (cartes postales, vieilles photos), puis choisis.' : 'Choisis une commune : ses cartes postales et vieilles photos, avec leur licence.')) + t;
+        if (!items.length) return head + empty('🖼', T(Number(c.pl) ? 'Aucune image gardée : « 🔍 Chercher sur Wikimedia Commons » (cartes postales, vieilles photos), puis choisis.' : 'Choisis une commune : ses cartes postales et vieilles photos, avec leur licence.')) + t;
         const noPic = offline(); // en consultation : pas d'image demandée à Internet, seulement les liens
         return `${head}<div class="enq-k5-commons">${items.map((x, i) => `<figure>${noPic ? '' : `<img src="${esc(x.th)}" alt="${esc(x.t)}" loading="lazy" referrerpolicy="no-referrer">`}<figcaption><b>${esc(x.t)}</b>${x.y ? ` <small>(${x.y})</small>` : ''}<br><small>${esc(x.au || '')}${x.lic ? ` · ${x.lu ? srcLink(H, x.lu, x.lic, o) : esc(x.lic)}` : ''}</small> ${srcLink(H, x.page, 'Wikimedia Commons', o)}${o.ro || o.plain ? '' : ` ${mini(`data-enq-k6-cm-del="${i}"`, '×', T('Retirer'))}`}</figcaption></figure>`).join('')}</div>${noPic && !o.plain ? `<p class="muted"><small>${esc(T('En consultation, les images d’Internet ne sont pas chargées : leurs liens restent.'))}</small></p>` : ''}${t}`;
     }
@@ -434,7 +434,7 @@
         return `<div class="enq-k5-tabs" role="tablist" aria-label="${esc(c.title || T('Onglets'))}">${parts.map(p => { const k = kOf(p.kind); return `<button type="button" role="tab" aria-selected="${p.id === on}" aria-controls="${esc(`tp-${`${ref}/${p.id}`.replace(/[^\w-]/g, '_')}`)}" data-enq-k6-tab="${esc(p.id)}" tabindex="${p.id === on ? 0 : -1}">${esc(p.icon || k[0])} ${esc(p.title || T(k[1]))}</button>`; }).join('')}</div>${parts.map((p, i) => sec(p, i, p.id !== on)).join('')}${add}`;
     }
 
-    /* ═════════ ➕ En savoir plus · ␣ Espace · ✂ Saut de page · 🎏 Bandeau ═════════ */
+    /* ═════════ ＋ En savoir plus · ␣ Espace · ✂ Saut de page · 🎏 Bandeau ═════════ */
     function moreHtml(c, o, H) {
         const t = tools(o, setBtn(c.text ? 'Modifier' : 'Écrire le texte', !c.text));
         if (!String(c.text || '').trim()) return empty('➕', T('Un texte replié : ceux qui veulent en savoir plus l’ouvrent.')) + t;

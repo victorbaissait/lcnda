@@ -235,7 +235,7 @@
                     <select data-lcf-fam aria-label="${esc(i18n('Famille de polices'))}">${famOpts.map(([k, l]) => `<option value="${k}">${esc(i18n(l))}</option>`).join('')}</select></div>
                     <div class="ui-fontpick-list lcf-list" role="listbox" tabindex="-1" aria-label="${esc(i18n('Les polices'))}" data-lcf-list></div>
                     <div class="lcf-more"><button type="button" class="button small secondary" data-lcf-pc>💻 ${esc(i18n('Voir les polices de mon ordinateur'))}</button><small class="muted" data-lcf-pcmsg></small></div>
-                    <div class="lcf-more lcf-imp-bar"><button type="button" class="button small secondary" data-lcf-imp>📥 ${esc(i18n('Importer un fichier de police…'))}</button><input type="file" accept=".ttf,.otf,.woff,.woff2" data-lcf-file data-k-direct hidden tabindex="-1" aria-hidden="true"><small class="muted" data-lcf-ro hidden>${esc(i18n('Lecture seule : on ne peut pas importer de police ici (mode consultation ou appareil invité).'))}</small></div>
+                    <div class="lcf-more lcf-imp-bar"><button type="button" class="button small secondary" data-lcf-imp>⤒ ${esc(i18n('Importer un fichier de police…'))}</button><input type="file" accept=".ttf,.otf,.woff,.woff2" data-lcf-file data-k-direct hidden tabindex="-1" aria-hidden="true"><small class="muted" data-lcf-ro hidden>${esc(i18n('Lecture seule : on ne peut pas importer de police ici (mode consultation ou appareil invité).'))}</small></div>
                     <div class="lcf-imp" data-lcf-panel hidden><div class="lcf-imp-head" data-lcf-ptitle></div><label class="lcf-imp-name"><span>${esc(i18n('Nom de la police'))}</span><input type="text" data-lcf-iname maxlength="80" autocomplete="off" spellcheck="false"></label>
                         <div class="lcf-imp-prev" data-lcf-iprev aria-hidden="true">Jeanne VALOMBRE — 1850 · AaBbCc 0123</div>
                         <div class="lcf-imp-acts"><button type="button" class="button small" data-lcf-iok></button><button type="button" class="button small secondary" data-lcf-icancel>${esc(i18n('Annuler'))}</button></div></div>
@@ -293,7 +293,7 @@
                 }
                 const total = secs.reduce((a, x) => a + x[1].length, 0);
                 if (!showAll && total > n) h += `<button type="button" class="lcf-all" data-lcf-all>${esc(i18n('… encore {n} : tout montrer', {n: total - n}))}</button>`;
-                list.innerHTML = h || `<div class="ui-font-empty">${esc(f === 'file' && !s ? i18n('Aucune police importée : « 📥 Importer un fichier de police… », ci-dessous.') : i18n('Aucune police pour « {q} ».', {q: q.value}))}</div>`;
+                list.innerHTML = h || `<div class="ui-font-empty">${esc(f === 'file' && !s ? i18n('Aucune police importée : « ⤒ Importer un fichier de police… », ci-dessous.') : i18n('Aucune police pour « {q} ».', {q: q.value}))}</div>`;
             }
             const mark = el => { if (!el) return; list.querySelectorAll('.lcf-row.on').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); }); el.classList.add('on'); el.setAttribute('aria-selected', 'true'); chosen = byId.get(el.dataset.lcfId) || chosen; el.scrollIntoView?.({block: 'nearest'}); };
             const pcMsg = () => {
@@ -326,7 +326,7 @@
                 const b = e.currentTarget; b.disabled = true; b.textContent = i18n('Lecture des polices…');
                 computer(true).then(c => { comp = c; b.disabled = false; b.textContent = '💻 ' + i18n('Voir les polices de mon ordinateur'); if (c.length) fam.value = fam.value === 'pc' ? 'pc' : ''; pcMsg(); draw(); });
             });
-            /* 📥 Importer un fichier de police / ✎ renommer / 🗑 supprimer (+ ↶ Annuler) */
+            /* ⤒ Importer un fichier de police / ✎ renommer / 🗑 supprimer (+ ↶ Annuler) */
             const fileIn = $('[data-lcf-file]'), pnl = $('[data-lcf-panel]'), iname = $('[data-lcf-iname]'), iprev = $('[data-lcf-iprev]'), imsg = $('[data-lcf-imsg]');
             let pend = null, prevFace = null;
             const say = (t, kind = '') => { imsg.hidden = !t; imsg.className = 'lcf-imp-msg' + (kind ? ' is-' + kind : ''); imsg.setAttribute('role', kind === 'error' ? 'alert' : 'status'); imsg.textContent = t || ''; if (t) imsg.scrollIntoView?.({block: 'nearest'}); };
@@ -337,7 +337,7 @@
                 pend = {mode, ...o}; pnl.hidden = false;
                 const f = mode === 'rename' ? fileById(o.id) : null; if (mode === 'rename' && !f) return closePanel();
                 $('[data-lcf-ptitle]').textContent = mode === 'rename' ? i18n('✎ Renommer « {name} »', {name: f.name}) : i18n('📥 Nouvelle police : {file}', {file: o.file.name});
-                $('[data-lcf-iok]').textContent = mode === 'rename' ? i18n('✓ Renommer') : '📥 ' + i18n('Importer');
+                $('[data-lcf-iok]').textContent = mode === 'rename' ? i18n('✓ Renommer') : '⤒ ' + i18n('Importer');
                 iname.value = mode === 'rename' ? f.name : o.name;
                 iprev.style.fontFamily = mode === 'rename' ? fileStack(f) : (prevFace ? `"${prevFace.family}",system-ui,sans-serif` : '');
                 setTimeout(() => { iname.focus({preventScroll: true}); iname.select(); pnl.scrollIntoView?.({block: 'nearest'}); }, 0); // tout le panneau visible (ses boutons aussi)
@@ -468,7 +468,9 @@
     // les @font-face des polices embarquées, dans la page (comme access.css, qui n'est chargé que si l'Accessibilité sert)
     if (root.document?.head && !root.document.getElementById('lcnda-fonts-css')) {
         const st = root.document.createElement('style'); st.id = 'lcnda-fonts-css';
-        st.textContent = Object.entries(EMBED).flatMap(([fam, files]) => files.map(([w, u]) => `@font-face{font-family:"${fam}";font-style:normal;font-weight:${w};font-display:swap;src:url("${u}") format("woff2")}`)).join('\n');
+        // l'adresse en entier : ce <style> est recopié dans les aperçus (app-designs.js, feuilles blob:), où un chemin relatif ne mènerait plus aux fichiers
+        const absU = u => { try { return new URL(u, root.document.baseURI).href; } catch (_) { return u; } };
+        st.textContent = Object.entries(EMBED).flatMap(([fam, files]) => files.map(([w, u]) => `@font-face{font-family:"${fam}";font-style:normal;font-weight:${w};font-display:swap;src:url("${absU(u)}") format("woff2")}`)).join('\n');
         root.document.head.appendChild(st);
     }
     // chaque menu fait par options() reçoit tout seul son bouton « Aa… » (aussi dans les outils qui refont leur panneau)

@@ -1,4 +1,4 @@
-/* LCNDA — ➕ Diagrammes « plus 25 » (mêmes outils que le lot 17 : ext.diagramLot17.H) :
+/* LCNDA — ＋ Diagrammes « plus 25 » (mêmes outils que le lot 17 : ext.diagramLot17.H) :
  *  Généalogie : ⏱ p25delays (délais des actes, par siècle : boîtes ou points), 🔁 p25renamed (prénoms redonnés après la mort d'un aîné),
  *   🕊 p25godside (de quel côté viennent les parrains, selon le rang de naissance), 🕯 p25mothers (mères décédées peu après une naissance),
  *   🏷 p25dit (noms « dit » et surnoms, et leur transmission), ✍ p25sigs (signatures alignées par génération), 🏡 p25owners (chaîne de

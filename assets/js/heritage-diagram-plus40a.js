@@ -1,4 +1,4 @@
-/* LCNDA — ➕ Diagrammes « plus 40 » (première moitié : 20 sortes ; mêmes outils que le lot 17 : ext.diagramLot17.H) :
+/* LCNDA — ＋ Diagrammes « plus 40 » (première moitié : 20 sortes ; mêmes outils que le lot 17 : ext.diagramLot17.H) :
  *  Statistiques (groupe « Statistiques ») :
  *   🚦 controlchart — Graphique de contrôle : la moyenne, les limites ±3σ (ou ±2σ ; écart type, ou étendue mobile), les points hors limites ;
  *   📉 olsband      — Droite de tendance avec marge d'erreur : moindres carrés, bande de confiance à 95 % (Student), équation et R² ;
@@ -812,7 +812,7 @@
         isobars: {icon: '🧊', label: 'Barres en 3D isométriques (une grille de colonnes)', group: FO, render: isobars, legend: 'bottom', sample: sampleIso,
             help: 'Un tableau à deux entrées posé en perspective isométrique : une colonne par case, d’autant plus haute que la valeur est grande. Spectaculaire pour une affiche ; pour lire les nombres exacts, survole les colonnes.',
             grids: [{key: 'rows', label: 'Les cases', cols: [C('row', 'Ligne'), C('col', 'Colonne'), C('value', 'Valeur', 'number')]}],
-            options: [C('colorBy', 'Couleur', 'select', {choices: [['', 'Selon la hauteur'], ['one', 'Une seule']]}), COLOR('color', 'Couleur', '#4e79a7'), COLOR('highColor', 'Couleur des plus hautes', '#d62728')]},
+            options: [C('colorBy', 'Couleur des colonnes', 'select', {choices: [['', 'Selon la hauteur'], ['one', 'Une seule']]}), COLOR('color', 'Couleur', '#4e79a7'), COLOR('highColor', 'Couleur des plus hautes', '#d62728')]},
         isolinemap: {icon: '〰', label: 'Lignes d’égale valeur (isolignes d’une mesure sur la carte)', group: CA, render: isolinemap, legend: 'bottom', sample: sampleIsoline,
             help: 'Comme les lignes de niveau d’une carte de randonnée, mais pour une mesure (l’âge au mariage, l’âge au décès) : la valeur est devinée entre les lieux (moyenne pondérée par la distance), puis une ligne relie les endroits de même valeur. Une estimation, dite comme telle.',
             grids: [{key: 'rows', label: 'Les lieux', cols: [C('name', 'Lieu'), C('lat', 'Latitude', 'number'), C('lon', 'Longitude', 'number'), C('value', 'Valeur', 'number')]}],

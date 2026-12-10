@@ -160,6 +160,7 @@
         dna: 'Des correspondances ADN : les données sont celles des tests, une seule série.',
         image: 'Une image annotée : pas de chiffres.',
         own: 'Un dessin aux colonnes fixes (x et y, valeurs, début et fin, deux séries face à face) : une seule série par nature.',
+        compose: 'Un assemblage de diagrammes déjà enregistrés (récit, curseur avant / après) : chacun garde ses propres données.',
     };
     const EXEMPT_GROUP = {Généalogie: 'tree', Liens: 'links', ADN: 'dna', Images: 'image', 'Chiffres clés': 'one', 'Ma recherche': 'research', Assemblées: 'one'};
     const EXEMPT = {gauge: 'one', kpi: 'one', bullet: 'one', parliament: 'one', proparea: 'one', ternary: 'own', unitdots: 'one', tally: 'one', stemleaf: 'one', density: 'heat', violin: 'own', fasurvie: 'own',
@@ -172,7 +173,17 @@
         vieberceau: 'own', stcube: 'lot17', departrose: 'lot17', tour: 'lot17', annotated: 'image', dataplan: 'image',
         flowmap: 'links', flowsmap: 'links', flagmap: 'map1', dotmap: 'map1', hexmap: 'heat', storymap: 'map1', surnamemap: 'map1', heatdecades: 'heat', dnamap: 'dna', researchmap: 'research', trademap: 'map1', mirrormap: 'map1', lifearea: 'map1', linkmap: 'links', crisismap: 'map1',
         marriagemap: 'links', traveltime: 'map1', bordermap: 'map1', certaintymap: 'research', firstnamemap: 'map1', longevitymap: 'map1', burialmap: 'map1', soldiermap: 'map1', familylivesmap: 'map1', quartersmap: 'map1', signmap: 'map1', typomap: 'map1', lostcommunesmap: 'map1',
-        ridgemap: 'heat', anamorph: 'map1', olsonmap: 'map1', travelmap: 'links', surfacemap: 'heat', ternarymap: 'own', precisionmap: 'research', variantsmap: 'map1', archivesmap: 'research', mediamap: 'research', flowanim: 'links', gpstrack: 'map1', dplgrav: 'map1', dplgenmap: 'tree', layers: 'map1'};
+        ridgemap: 'heat', anamorph: 'map1', olsonmap: 'map1', travelmap: 'links', surfacemap: 'heat', ternarymap: 'own', precisionmap: 'research', variantsmap: 'map1', archivesmap: 'research', mediamap: 'research', flowanim: 'links', gpstrack: 'map1', dplgrav: 'map1', dplgenmap: 'tree', layers: 'map1',
+        // les lots « plus 25 » et « plus 40 », et les frises, climat, récit… arrivés depuis : une seule donnée, et pourquoi
+        warsage: 'people', filiations: 'people', househist: 'people', neighbours: 'people', milirun: 'people', emigrun: 'people', storyline: 'people', nestederas: 'people', gooseboard: 'people', p25synchro: 'people',
+        vsaverage: 'own', windrose: 'own', climograph: 'own', stripes: 'own', tempspiral: 'own', sunyear: 'own', moongrid: 'own', annotline: 'own', fanchart: 'own', sparktable: 'own', voronoitree: 'own', starglyphs: 'own',
+        controlchart: 'own', olsband: 'own', corrmatrix: 'own', pcabiplot: 'own', forestplot: 'own', raincloud: 'own', decompose: 'own', qqplot: 'own', bullseye: 'own',
+        dataflowers: 'own', pythagoras: 'own', radialline: 'own', clock24: 'own', steppyramid: 'own', periodicany: 'own', isobars: 'own', histomap: 'own', wordtime: 'own', kwic: 'own', datacomic: 'own',
+        riskmatrix: 'own', melody: 'own', calligram: 'own', p25connected: 'own', typoposter: 'one',
+        clusterheat: 'heat', kdecontour: 'heat', hexbin: 'heat', radialheat: 'heat', isolinemap: 'heat',
+        minard: 'map1', piemap: 'map1', azimuthal: 'map1', globe: 'map1', minitimemap: 'map1', p25samescale: 'map1', p25strip: 'map1',
+        flowfield: 'links', odgrid: 'links', sequence: 'links', dataschema: 'links', hubspoke: 'links', p25circos: 'links', p25adjmatrix: 'links',
+        familycarpet: 'tree', p25bricks: 'tree', p25pixel: 'tree', p25story: 'compose', p25slider: 'compose'};
     const isTableKind = k => { const t = ext.diagramStatKinds?.() || {}; return (t.TABLE_KINDS || []).includes(k) || (t.STAT_KINDS || []).includes(k) || !!kindOf(k)?.pairs; };
     const seriesKind = k => { const g = kindOf(k)?.grids?.[0]; return !!g && g.key === 'rows' && (g.series === true || Number(g.series) >= 2); };
     /** un type à séries sans bloc commun : l'éditeur lui ajoute « 🧮 Ou compter dans ma base » (plusieurs données, calculs) */

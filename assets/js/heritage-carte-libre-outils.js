@@ -6,7 +6,7 @@
  *    (les traits communs disparaissent ; « ＋ les voisines ») ; ✂️ découper un calque par une zone ou par le cadre (dedans / dehors,
  *    réversible) ; ⏳ animation dans le temps (curseur ▶ sous la carte, cumul ou fenêtre de N ans) reliée au 🎞 Studio d'animation
  *    (la sorte « cartelibre » reçoit time.range / time.at, comme les diagrammes datés).
- *  · « ➕ Ajouter des données » (sous la liste des calques), trois origines :
+ *  · « ＋ Ajouter des données » (sous la liste des calques), trois origines :
  *      🌳 Ma généalogie (source « clo-genea ») : événements, personnes ou lieux ; patronyme, branche, période, type d'acte, métier ;
  *         vivantes / peut-être vivantes / confidentielles masquées (api cl_hidden, même règle que l'export) ;
  *      🧰 Données de l'app (source « clo-liste ») : toute liste du moteur commun (ext.dataListsEngine) qui a geo(), mêmes filtres
@@ -46,7 +46,7 @@
     const toast = (m, k) => A().toast?.(m, k);
     const FC = (features, extra = {}) => ({type: 'FeatureCollection', features: features || [], ...extra});
     const feat = (geometry, properties = {}) => ({type: 'Feature', geometry, properties});
-    const extLink = (url, txt = '↗') => (UI().extLink ? UI().extLink(url, txt, {cls: 'cl-link'}) : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`);
+    const extLink = (url, txt = '↗') => (UI().extLink ? UI().extLink(url, txt, {cls: 'cl-link'}) : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${txt === '↗' ? '↗' : `↗ ${esc(txt)}`}</a>`);
     let seq = 0;
     const uid = p => `${p}${Date.now().toString(36).slice(-4)}${(++seq).toString(36)}`;
     const LIM = {fileBytes: 60 * 1048576, features: 200000, fields: 40, text: 400, layerBudget: 650000, heavyFeatures: 20000, heavyBytes: 15 * 1048576, rows: 100000};
@@ -630,7 +630,7 @@
     async function listLoad(ctx) {
         const p = ctx.params || {}, En = E(); if (!En) throw new Error(T('Les listes de données ne sont pas chargées.'));
         const d = listOf(p.id); if (!d) throw new Error(T('Liste introuvable : {k}', {k: p.id || '?'}));
-        const inst = await En.installState(d); if (!inst.ok) return FC([], {notice: {text: inst.err || T('« {l} » n’est pas installée : « ➕ Ajouter des données » → 📦 Installer.', {l: T(d.label)})}});
+        const inst = await En.installState(d); if (!inst.ok) return FC([], {notice: {text: inst.err || T('« {l} » n’est pas installée : « ＋ Ajouter des données » → 📦 Installer.', {l: T(d.label)})}});
         const st = {...En.blank(), q: p.q || ''};
         if (p.yearFrom || p.yearTo) st.period = {from: num(p.yearFrom, -9999), to: num(p.yearTo, 9999), mode: 'overlap'};
         if (p.near?.km && Number.isFinite(+p.near.lat)) st.near = {lat: +p.near.lat, lon: +p.near.lon, km: +p.near.km, title: p.near.title || ''};
@@ -650,7 +650,7 @@
         el.innerHTML = `<form method="dialog" class="clo-in"><header class="clo-head"><h3>${esc(title)}</h3><button type="button" class="cl-tb cl-x" data-clo-x aria-label="${esc(T('Fermer'))}">×</button></header><div class="clo-body">${body}</div>
             <footer class="clo-foot"><span class="clo-msg" data-clo-msg aria-live="polite"></span><span class="cl-sp"></span><button type="button" class="cl-tb" data-clo-x>${esc(T('Fermer'))}</button>${onOk ? `<button type="submit" class="cl-tb cl-pri" data-clo-ok>${esc(ok)}</button>` : ''}</footer></form>`;
         const prev = document.activeElement; document.body.appendChild(el); try { el.showModal(); } catch (_) { el.setAttribute('open', ''); }
-        const close = () => { try { el.close(); } catch (_) {} el.remove(); // le clavier revient à l'outil (⌘Z / Ctrl+Z pour ↶ Annuler)
+        const close = () => { try { el.close(); } catch (_) {} el.remove(); // le clavier revient à l'outil (la touche ↶ Annuler)
             const back = prev?.isConnected && prev.closest?.('dialog.cl-tool[open]') ? prev : document.querySelector('dialog.cl-tool[open] [data-cl-cmd="tools"], dialog.cl-tool[open] [data-cl-cmd="close"]'); try { back?.focus({preventScroll: true}); } catch (_) {} };
         el.addEventListener('cancel', e => { e.preventDefault(); close(); });
         el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
@@ -685,7 +685,7 @@
     const polyLayers = spec => spec.layers.filter(L => L.type === 'source' && (L.meta?.kind === 'polygons' || L.meta?.zone || L.style?.asZones || /zone|territoire|communes|departements|arr_|demo/.test(String(L.source || L.meta?.origin || ''))));
     const lnm = L => L.name || T(C()?.sources?.[L.source]?.label || L.type);
 
-    /* ── ➕ Ajouter des données ── */
+    /* ── ＋ Ajouter des données ── */
     function openAdd(tool, {files = null, tab = ''} = {}) {
         if (!hasDoc() || !tool) return null; if (tool.ro) { toast(T('Mode consultation : rien ne peut être ajouté.')); return null; }
         const spec0 = tool.spec(), BS = A().state?.bootstrap || {};
@@ -721,7 +721,7 @@
               <div data-clo-read class="clo-read"></div>
             </section>`;
         let pane = cur, listSel = null;
-        const D = dlg(T('➕ Ajouter des données'), body, {wide: true, ok: T('Ajouter à la carte'), onOk: async el => {
+        const D = dlg(T('＋ Ajouter des données'), body, {wide: true, ok: T('Ajouter à la carte'), onOk: async el => {
             const spec = tool.spec(); let add = [];
             if (pane === 'genea') {
                 const f = Object.fromEntries(new FormData(el.querySelector('form')).entries());

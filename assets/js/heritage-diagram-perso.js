@@ -595,11 +595,12 @@
             {icon: '↕', label: i18n('Déplacer'), help: i18n('glisser à la souris, ou les flèches du clavier'), run: () => { api._dgnSel = i; g.focus?.({preventScroll: true}); A()?.toast?.(i18n('Glisse l’annotation à la souris, ou déplace-la avec les flèches du clavier (⇧ : plus vite).')); }},
             {icon: '🗑', label: i18n('Retirer'), help: i18n('ou la touche Suppr ; ↶ pour revenir'), danger: true, run: () => { api._dgnSel = null; removeNote(api, i, redraw); }}]; };
         const menuTitle = g => { const n = api.spec().o?.notes?.[Number(g.dataset.dgn)]; return n?.text ? String(n.text).slice(0, 40) : i18n('Annotation'); };
-        const noteMenu = (g, at, ev = null) => {
+        // le menu de l'app (UI.contextMenu au clic droit, UI.menuAt sinon)
+        function noteMenu(g, at, ev = null) {
             if (ro() || !g.isConnected || !api.spec().o?.notes?.[Number(g.dataset.dgn)]) return;
             select(g); const U = UI(); if (!U?.menuAt) return;
             menuPop?.close?.(); menuPop = ev && U.contextMenu ? U.contextMenu(ev, noteItems(g), {title: menuTitle(g)}) : U.menuAt(at, noteItems(g), {title: menuTitle(g)});
-        };
+        }
         let lastUp = {t: 0, i: -1}, menuT = 0;
         svg.addEventListener('pointerdown', ev => {
             const g = ev.target.closest?.('.dg-note'); if (!g || (ev.button !== undefined && ev.button !== 0)) return;

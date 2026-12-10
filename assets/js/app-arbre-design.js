@@ -968,7 +968,7 @@
                         <button type="button" class="button small secondary" data-td-dup>${esc(t('⧉ Dupliquer'))}</button>
                         <button type="button" class="button small secondary" data-td-export>${esc(t('⤓ Envoyer en fichier'))}</button>
                         <button type="button" class="button small secondary" data-td-import>${esc(t('⤒ Ouvrir un fichier'))}</button>
-                        <button type="button" class="button small secondary" data-td-reset>${esc(t('↺ Comme au départ'))}</button>
+                        <button type="button" class="button small secondary" data-td-reset>${esc(t('↺ Remettre comme au départ'))}</button>
                     </div>
                     <section class="td-designs" data-td-designs aria-label="${esc(t('Mes designs'))}"></section>
                     <div class="td-presets" data-td-presets></div>

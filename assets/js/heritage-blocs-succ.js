@@ -43,7 +43,7 @@
         const who = r.deceased ? `${esc(r.deceased.n)}${r.deceased.years ? ` <small class="muted">(${esc(r.deceased.years)})</small>` : ''}` : '—';
         const heirs = r.kiosk ? `<p class="muted ks-masked">🔒 ${esc(T('{n} héritier(s) : noms et états masqués en consultation.', {n: r.heirs_n}))}</p>`
             : arr(r.heirs).length ? `<ul class="ks-heirs">${arr(r.heirs).map(h => { const s = ST[h.status] || ST.a_contacter; return `<li><span>👤 ${esc(h.n)} <small class="muted">${esc(h.share)}</small></span><span class="ui-badge is-${s[2]}">${s[0]} ${esc(T(s[1]))}</span></li>`; }).join('')}</ul>` : `<p class="muted">${esc(T('Héritiers pas encore calculés.'))}</p>`;
-        const next = r.next ? `<p class="ks-next">🔔 <b>${esc(T('Prochaine échéance :'))}</b> ${esc(fmtDate(r.next.due))}${r.next.label ? ` — ${esc(r.next.label)}` : ''}</p>` : `<p class="muted">${esc(T('Aucune échéance à venir.'))}</p>`;
+        const next = r.next ? `<p class="ks-next">🔔 <b>${esc(T('Prochaine échéance :'))}</b> ${esc(fmtDate(r.next.due))}${r.next.label ? ` — ${esc(r.next.label)}` : ''}</p>` : `${window.LCNDA_APP.empty(T('Aucune échéance à venir.'))}`;
         const net = !r.kiosk && r.net != null ? `<p class="ks-net">💶 ${esc(T('Actif net (inventaire) :'))} <b>${esc(money(r.net))}</b></p>` : '';
         const open = o.ro || o.plain || r.kiosk ? '' : btn(`data-ks-open="${Number(r.id)}"`, `↗ ${esc(T('Ouvrir le dossier'))}`);
         return `<div class="ks-sum"><p class="ks-head"><b>⚖️ ${esc(T('Dossier {n}', {n: r.number}))}</b>${r.title ? ` · ${esc(r.title)}` : ''} <span class="ui-badge is-grey">${esc(T(STATE[r.state] || r.state))}</span></p>
@@ -58,7 +58,7 @@
         const dlg = H.dialog('ks-dlg', T('DOSSIER DE SUCCESSION'), `⚖️ ${T('Choisir le dossier')}`, `<p class="muted" data-ks-list>⏳ ${esc(T('Chargement…'))}</p>`);
         get('kssucclist').then(r => {
             const items = arr(r?.items), box = dlg.querySelector('[data-ks-list]'); if (!box) return;
-            box.outerHTML = items.length ? `<label>${esc(T('Dossier'))}<select name="cid">${items.map(x => `<option value="${Number(x.id)}" data-n="${esc(x.number)}">${esc(x.number)} · ${esc(x.title)}</option>`).join('')}</select></label>` : `<p class="muted">${esc(T('Aucun dossier de succession.'))}</p>`;
+            box.outerHTML = items.length ? `<label>${esc(T('Dossier'))}<select name="cid">${items.map(x => `<option value="${Number(x.id)}" data-n="${esc(x.number)}">${esc(x.number)} · ${esc(x.title)}</option>`).join('')}</select></label>` : `${window.LCNDA_APP.empty(T('Aucun dossier de succession.'))}`;
         }).catch(e => { const box = dlg.querySelector('[data-ks-list]'); if (box) box.textContent = e.message; });
         dlg.querySelector('form').addEventListener('submit', ev => {
             ev.preventDefault(); const s = ev.target.querySelector('[name=cid]'); if (!s) { dlg.close(); return; }

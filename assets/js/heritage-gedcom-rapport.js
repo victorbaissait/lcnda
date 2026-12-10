@@ -61,7 +61,7 @@ ${lost}
 
     async function runExportReport(form, box, after) {
         box.hidden = false;
-        box.innerHTML = UI()?.spinner ? UI().spinner(i18n('Vérification du fichier…')) : `<p class="muted">${esc(i18n('Vérification du fichier…'))}</p>`;
+        box.innerHTML = UI()?.spinner ? UI().spinner(i18n('Vérification du fichier…')) : `${window.LCNDA_UI.spinner(i18n('Vérification du fichier…'))}`;
         try {
             const r = await A().api('gedcom_rapport_export', formParams(form));
             if (!r || r.error) throw new Error(r?.error || i18n('Le rapport n’a pas pu être fait.'));

@@ -193,7 +193,7 @@
         const src = rowsOf(spec, 'sources', 12).map(r => ({l: str(r.label, 300), u: /^https:\/\/[\w.-]+(\/[^\s"<>]*)?$/.test(str(r.url, 300)) ? str(r.url, 300) : ''})).filter(s => s.l);
         if (src.length) { svg += T(0, y + fs * .5, i18n('Sources des repères français :'), {anchor: 'start', size: fs * .72, weight: 700}); y += fs * 1.2;
             src.forEach(s => { wrap(`${s.u && !kiosk() ? '↗ ' : ''}${s.l}`, W - fs, fs * .66, 3).forEach((l, i) => { const t = T(0, y + fs * .45, l, {anchor: 'start', size: fs * .66, fill: s.u && !kiosk() ? '#2563c9' : MUTED});
-                svg += s.u && !kiosk() && i === 0 ? `<a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer" data-n5-src="1">${tip(s.u)}${t}</a>` : t; y += fs * .9; }); y += fs * .2; }); }
+                svg += s.u && !kiosk() && i === 0 ? `<a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer" data-n5-src="1">${tip(`↗ ${s.u}`)}${t}</a>` : t; y += fs * .9; }); y += fs * .2; }); }
         return {h: y + fs * .4, svg, legend: [{label: i18n('Mes ancêtres'), color: cA}, {label: i18n('Toute ma base, même époque'), color: cB}, {label: i18n('France ≈ (repère sourcé)'), color: cF}],
             foot: [{k: 'note', text: i18n('Une famille compte peu d’actes : la comparaison se lit en gros (⚠ = moins de 5 personnes). Sans repère français sourcé pour une époque, seule la moyenne de ta base est montrée : aucun chiffre n’est inventé.')}],
             desc: i18n('Mes ancêtres face à la moyenne : {n} comparaisons.', {n: rows.length})};

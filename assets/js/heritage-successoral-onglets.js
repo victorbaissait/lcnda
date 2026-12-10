@@ -1,7 +1,7 @@
 /* LCNDA — ⚖️ Successions : « 🗂 Organiser les onglets… » (⋯ en haut de la page, et ⋯ d'un dossier).
  *  La page (Dossiers · Héritiers à contacter · Courriers · 📈 Activité) :
  *   - l'ordre des onglets (⠿ à glisser, ou ↑ ↓ au clavier et au doigt), « Montrer » coché ou non (au moins un reste),
- *     ★ l'onglet ouvert au départ, « ↺ Comme au départ » (↶ Annuler) ;
+ *     ★ l'onglet ouvert au départ, « ↺ Remettre comme au départ » (↶ Annuler) ;
  *   - « ＋ Faire un onglet à moi » : une vue enregistrée d'une des listes (Dossiers, Héritiers à contacter, Courriers),
  *     avec un nom, un emoji, et ses propres filtres et tri (ceux de la liste : « Filtrer ▾ », « Trier », « Liste | Fiches »),
  *     retenus dans l'onglet ; ✎ Renommer, 🗑 Supprimer (↶ Annuler, jamais de question) ;

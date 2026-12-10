@@ -1,6 +1,6 @@
 /* LCNDA — 📚 Un recueil : « 🗂 Organiser les onglets… » (⋯ en haut du recueil ; la fenêtre commune ui-onglets-organiser.js).
  *  La rangée 📋 Résumé · 🗂 État · 📑 Sommaire · 📄 Pages · 🗂️ Versions · 🔗 Rattachements (les nombres restent) :
- *   - l'ordre (⠿ à glisser, ↑ ↓), « Montrer » (au moins un reste), ★ l'onglet ouvert au départ, « ↺ Comme au départ » (↶ Annuler) ;
+ *   - l'ordre (⠿ à glisser, ↑ ↓), « Montrer » (au moins un reste), ★ l'onglet ouvert au départ, « ↺ Remettre comme au départ » (↶ Annuler) ;
  *   - « ＋ Faire un onglet à moi » : une vue des 📄 Pages avec un nom, un emoji, ce qu'elle garde (toutes, pas encore transcrites,
  *     transcrites, avec une note), un mot cherché et l'affichage (mosaïque ou tableau) ; son nombre de pages dans l'onglet ;
  *     ✎ Modifier, 🗑 Supprimer (↶ Annuler, pas de question). Ce qu'on tape dans « Chercher » de l'onglet y reste retenu.

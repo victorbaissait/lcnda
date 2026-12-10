@@ -36,7 +36,7 @@ const OLD_ARCHIVES = {a1: {v: 'papier', acc: '#8a4b1f'}, a3: {v: 'trait'}, a4: {
             assert.doesNotMatch(css, /--(blue|blue-bright|blue-soft|bg|paper|card-bg|card-head-bg|ink|muted|white)\s*:/, `${name} : une couleur de l’Apparence`);
             assert.doesNotMatch(css, /data-lc-(acc|cards|font|fz|caps|titles|dash|wgap|dnum|dempty)\b/, `${name} : un attribut retiré`);
             assert.doesNotMatch(css, /zoom\s*:/, `${name} : zoom (taille du texte)`);
-            const fams = (css.match(/font-family\s*:[^;}]+|font\s*:[^;}]+/g) || []).filter(x => !/OCR B/.test(x) && !/^font\s*:\s*inherit/.test(x));
+            const fams = (css.match(/(?<![\w-])font-family\s*:[^;}]+|(?<![\w-])font\s*:[^;}]+/g) || []) /* (une classe « .h-bp-font:is(…) » n’est pas une police) */.filter(x => !/OCR B/.test(x) && !/^font\s*:\s*inherit/.test(x));
             assert.deepEqual(fams, [], `${name} : police imposée`);
         }
         assert.doesNotMatch(gen, /background(-color)?\s*:/, 'designs-gen.css : plus de fond');

@@ -473,7 +473,7 @@
                         <fieldset class="mtr-pick-grp is-fut" data-mtr-pick-futset hidden><legend>🚧 ${esc(T('En projet / en travaux'))}</legend>${fl.map(l => row(P, l, 'lnf', true)).join('')}</fieldset>` : ''); };
             ext.openDialog({eyebrow: `🚇 ${T('UN VRAI RÉSEAU')}`, title: T('Dessiner un vrai réseau'), submitLabel: T('Prendre ce réseau'),
                 body: `<label>${esc(T('Ville'))} <select name="pk" data-mtr-pick-city>${villes.map(id => `<option value="${esc(id)}">${esc(nameOfPack(id))}</option>`).join('')}</select></label>
-                    <div data-mtr-pick-lines class="mtr-pick-lines"><p class="muted">${esc(T('Chargement…'))}</p></div>
+                    <div data-mtr-pick-lines class="mtr-pick-lines">${window.LCNDA_UI.spinner(T('Chargement…'))}</div>
                     <label class="mtr-pick-row"><input type="checkbox" name="geo" checked> ${esc(T('Placer les arrêts comme sur la carte (sinon : en plan simplifié)'))}</label>
                     <label class="mtr-pick-row"><input type="checkbox" name="dates" checked> ${esc(T('Écrire l’année d’ouverture de chaque arrêt'))}</label>
                     <p class="muted"><small>${esc(T('Tout reste modifiable ensuite (onglet Données). Sources : OpenStreetMap (ODbL), Wikidata (CC0).'))}</small></p>`,
@@ -677,7 +677,7 @@
         function paintSide() {
             const p = S.pr, cities = S.villes.length > 1 ? `<label class="mtr-pl-f">${esc(T('Ville'))} <select data-mtr-pl-city>${S.villes.map(id => `<option value="${esc(id)}"${id === S.P.id ? ' selected' : ''}>${esc(nameOfPack(id))}</option>`).join('')}</select></label>` : '';
             $('[data-mtr-pl-side]').innerHTML = `${cities}
-                <label class="mtr-pl-f">🔎 ${esc(T('Chercher une station'))}<input type="search" data-mtr-pl-q autocomplete="off" placeholder="${esc(T('Nom de la station…'))}"></label>
+                <label class="mtr-pl-f">🔍 ${esc(T('Chercher une station'))}<input type="search" data-mtr-pl-q autocomplete="off" placeholder="${esc(T('Nom de la station…'))}"></label>
                 <ul class="mtr-pl-hits" data-mtr-pl-hits></ul>
                 <fieldset class="mtr-pl-fs"><legend>${esc(T('Tracé', {ctx: 'metro'}))}</legend>
                     <label class="mtr-pl-ck"><input type="radio" name="mtr-trace" value="stops" data-mtr-pl-trace${p.trace === 'stops' ? ' checked' : ''}> ⟋ ${esc(T('D’une station à l’autre (comme JPGR)'))}</label>

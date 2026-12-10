@@ -239,7 +239,7 @@
     async function paintMap(el, D) {
         let r; try { r = await get('p3_tour_map', {case_id: D.id}); } catch (e) { el.innerHTML = UI().notice('error', e.message); return; }
         if (!el.isConnected) return;
-        if (!r.points.length) { el.innerHTML = `<p class="muted">${esc(i18n('Aucune commune de la tournée n’est dans la base de l’app : pas de plan.'))}</p>`; return; }
+        if (!r.points.length) { el.innerHTML = `${window.LCNDA_APP.empty(i18n('Aucune commune de la tournée n’est dans la base de l’app : pas de plan.'))}`; return; }
         const W = 640, Hh = 420, lats = r.points.map(p => p.lat), lons = r.points.map(p => p.lon);
         let [a, b, c, d] = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)];
         const pad = Math.max(0.05, (b - a) * 0.15, (d - c) * 0.15); a -= pad; b += pad; c -= pad; d += pad;

@@ -987,7 +987,7 @@
             if (t.matches('[data-cq3g-sepc]')) { snapOnce(t); cur.sep = {...(cur.sep || {mode: 'line', w: 3}), color: hexColor(t.value) || '#1d1d1f'}; }
         });
         dlg.addEventListener('focusout', () => { typing = null; });
-        // ⌘Z / Ctrl+Z même quand la case touchée a été redessinée (le focus retombe hors de la fenêtre)
+        // la touche ↶ Annuler même quand la case touchée a été redessinée (le focus retombe hors de la fenêtre)
         const onDocKey = e => { if (!dlg.isConnected) { document.removeEventListener('keydown', onDocKey); return; } if (e.defaultPrevented || dlg.contains(e.target)) return;
             if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'z' && dlg.open) { e.preventDefault(); doUndo(); } };
         document.addEventListener('keydown', onDocKey);

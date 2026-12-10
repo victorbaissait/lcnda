@@ -90,8 +90,8 @@
         const meta = [who && `<span>${esc(T('Faite par'))} ${who}</span>`, c.from && `<span>🧭 ${esc(T('Vient de'))} ${esc(c.from)}</span>`, c.serves && `<span>🍽 ${esc(c.serves)}</span>`, c.time && `<span>⏱ ${esc(c.time)}</span>`, c.url && `<span>${extLink(H, c.url, T('la source'), o)}</span>`].filter(Boolean).join('');
         const photo = c.f ? `<figure class="kf-photo"><img src="${esc(mediaSrc(c.f))}" alt="${esc(c.title || T('Recette de famille'))}" loading="lazy">${o.ro || o.plain ? '' : mini('data-kf-photo-del', '×', T('Retirer la photo'))}</figure>` : '';
         const ings = arr(c.ings), steps = arr(c.steps);
-        const ingHtml = `<section class="kf-col"><h4>🧺 ${esc(T('Ingrédients'))}</h4>${ings.length ? `<ul class="kf-ings">${ings.map(x => `<li>${esc(x.t)}${acts(o, 'ings', x.id)}</li>`).join('')}</ul>` : `<p class="muted">${esc(T('Aucun ingrédient.'))}</p>`}${addForm(o, 'ings', T('Un ingrédient (ex. 500 g de farine)'))}</section>`;
-        const stepHtml = `<section class="kf-col"><h4>🥄 ${esc(T('Étapes'))}</h4>${steps.length ? `<ol class="kf-steps">${steps.map(x => `<li>${esc(x.t)}${acts(o, 'steps', x.id)}</li>`).join('')}</ol>` : `<p class="muted">${esc(T('Aucune étape.'))}</p>`}${addForm(o, 'steps', T('Une étape'))}</section>`;
+        const ingHtml = `<section class="kf-col"><h4>🧺 ${esc(T('Ingrédients'))}</h4>${ings.length ? `<ul class="kf-ings">${ings.map(x => `<li>${esc(x.t)}${acts(o, 'ings', x.id)}</li>`).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Aucun ingrédient.'))}`}${addForm(o, 'ings', T('Un ingrédient (ex. 500 g de farine)'))}</section>`;
+        const stepHtml = `<section class="kf-col"><h4>🥄 ${esc(T('Étapes'))}</h4>${steps.length ? `<ol class="kf-steps">${steps.map(x => `<li>${esc(x.t)}${acts(o, 'steps', x.id)}</li>`).join('')}</ol>` : `${window.LCNDA_APP.empty(T('Aucune étape.'))}`}${addForm(o, 'steps', T('Une étape'))}</section>`;
         const story = c.story ? `<p class="kf-story">${esc(c.story).replace(/\n/g, '<br>')}</p>` : '';
         return `<div class="kf-recipe">${photo}${meta ? `<p class="kf-meta">${meta}</p>` : ''}<div class="kf-cols">${ingHtml}${stepHtml}</div>${story}</div>`
             + tools(o, `${btn('data-kf-recipe-set', `⚙ ${esc(T('La recette'))}`, 'button small')}${btn('data-kf-photo', `📷 ${esc(T(c.f ? 'Changer la photo' : 'Une photo'))}`)}${btn('data-kf-recipe-who', `👤 ${esc(T('Qui la faisait'))}`)}`);
@@ -114,7 +114,7 @@
         const imgs = arr(c.imgs).filter(m => m.f);
         const gal = imgs.length ? `<div class="kf-gal">${imgs.map(m => `<figure class="kf-photo"><img src="${esc(mediaSrc(m.f))}" alt="${esc(m.cap || m.t || '')}" loading="lazy">${m.cap ? `<figcaption>${esc(m.cap)}</figcaption>` : ''}${o.ro || o.plain ? '' : mini(`data-kf-img-del="${Number(m.mid)}"`, '×', T('Retirer la photo'))}</figure>`).join('')}</div>` : '';
         const owners = arr(c.owners);
-        const list = owners.length ? `<ol class="kf-owners">${owners.map(w => `<li><span class="kf-owner-d">${esc([w.from, w.to].filter(Boolean).join(' – ') || '?')}</span><span class="kf-owner-n">${Number(w.pid) > 0 ? personBtn({id: w.pid, n: w.n}, o) : `👤 ${esc(w.n)}`}${w.note ? `<br><small>${esc(w.note)}</small>` : ''}</span>${acts(o, 'owners', w.id)}</li>`).join('')}</ol>` : `<p class="muted">${esc(T('Aucun propriétaire noté : du premier au dernier.'))}</p>`;
+        const list = owners.length ? `<ol class="kf-owners">${owners.map(w => `<li><span class="kf-owner-d">${esc([w.from, w.to].filter(Boolean).join(' – ') || '?')}</span><span class="kf-owner-n">${Number(w.pid) > 0 ? personBtn({id: w.pid, n: w.n}, o) : `👤 ${esc(w.n)}`}${w.note ? `<br><small>${esc(w.note)}</small>` : ''}</span>${acts(o, 'owners', w.id)}</li>`).join('')}</ol>` : `${window.LCNDA_APP.empty(T('Aucun propriétaire noté : du premier au dernier.'))}`;
         return `${gal}${c.desc ? `<p class="kf-desc">${esc(c.desc).replace(/\n/g, '<br>')}</p>` : ''}${c.now ? `<p class="kf-now">📍 <b>${esc(T('Aujourd’hui :'))}</b> ${esc(c.now)}</p>` : ''}<h4>🔑 ${esc(T('Ses propriétaires successifs'))}</h4>${list}${c.story ? `<h4>📖 ${esc(T('Son histoire'))}</h4><p class="kf-story">${esc(c.story).replace(/\n/g, '<br>')}</p>` : ''}`
             + (!c.desc && !c.story && !owners.length && !imgs.length ? empty('🏺', T('Un objet transmis : décris-le, dis qui l’a eu, où il est aujourd’hui.')) : '')
             + tools(o, `${btn('data-kf-heir-set', `⚙ ${esc(T('L’objet'))}`, 'button small')}${btn('data-kf-owner-add', `＋ ${esc(T('Un propriétaire'))}`)}${btn('data-kf-imgs', `📷 ${esc(T('Des photos'))}`)}`);
@@ -147,7 +147,7 @@
         const head = (c.from?.n || c.to?.n || c.d || c.pn) ? `<p class="kf-meta"><span>✍️ ${esc(T('De'))} <b>${whoOf(c.from, o)}</b></span><span>📬 ${esc(T('À'))} <b>${whoOf(c.to, o)}</b></span>${c.d ? `<span>📅 ${esc(c.d)}</span>` : ''}${c.pn ? `<span>${placeBtn(c.pl, c.pn, o)}</span>` : ''}</p>` : '';
         const doc = c.doc && c.doc.id ? `<p class="kf-doc">${c.doc.k === 'source' ? '📚' : '📄'} ${o.plain ? esc(c.doc.n || T('Le document')) : `<button type="button" class="enq-link-btn" data-kf-doc-open>${esc(c.doc.n || T('Le document'))} ↗</button>`}${o.ro || o.plain ? '' : ` ${mini('data-kf-doc-del', '×', T('Ne plus relier'))}`}</p>` : '';
         const img = c.f ? `<figure class="kf-letter-img"><img src="${esc(mediaSrc(c.f))}" alt="${esc(T('La lettre'))}" loading="lazy">${o.plain ? '' : `<figcaption>${btn('data-kf-letter-zoom', `🔍 ${esc(T('Agrandir'))}`)}</figcaption>`}</figure>` : (o.ro || o.plain ? '' : `<div class="kf-letter-img is-empty">${empty('🖼', T('Choisis l’image de la lettre.'))}</div>`);
-        const tx = c.tx ? `<div class="kf-tx">${esc(c.tx)}</div>` : `<p class="muted">${esc(T('Pas encore transcrite.'))}</p>`;
+        const tx = c.tx ? `<div class="kf-tx">${esc(c.tx)}</div>` : `${window.LCNDA_APP.empty(T('Pas encore transcrite.'))}`;
         return `${head}<div class="kf-letter${c.f ? '' : ' no-img'}">${img}<div class="kf-letter-txt"><h4>📝 ${esc(T('Transcription'))}</h4>${tx}</div></div>${c.note ? `<p class="kf-story"><small>${esc(c.note)}</small></p>` : ''}${doc}`
             + tools(o, `${btn('data-kf-letter-set', `⚙ ${esc(T('La lettre'))}`, 'button small')}${btn('data-kf-letter-img', `🖼 ${esc(T(c.f ? 'Changer l’image' : 'L’image'))}`)}${btn('data-kf-letter-tx', `✎ ${esc(T('La transcription'))}`)}${btn('data-kf-doc', `🔗 ${esc(T('Relier à un document'))}`)}`);
     }
@@ -231,7 +231,7 @@
         for (let g = up; g >= 1; g--) { const n = 2 ** g, cells = []; let any = false; for (let s = n; s < 2 * n; s++) { const m = anc[String(s)]; if (m) any = true; cells.push(node(m, o)); } if (any) rows.push(`<div class="kf-trow" style="--kf-n:${n}" data-kf-gen-row="${g}">${cells.join('')}</div>`); }
         const desc = list => (list.length ? `<ul class="kf-desc">${list.map(k => `<li>${node(k, o)}${desc(arr(k.kids))}</li>`).join('')}</ul>` : '');
         const tree = `<div class="kf-tree-scroll"><div class="kf-tree">${rows.join('')}<div class="kf-trow is-root" style="--kf-n:1">${node(root, o, 'is-root')}</div></div>${down ? desc(arr(R.r.desc)) : ''}</div>`;
-        return top + tree + (!rows.length && !arr(R.r.desc).length ? `<p class="muted"><small>${esc(T('Aucun parent ni enfant dans la base.'))}</small></p>` : '');
+        return top + tree + (!rows.length && !arr(R.r.desc).length ? `${window.LCNDA_APP.empty(T('Aucun parent ni enfant dans la base.'))}` : '');
     }
 
     /* ═════════ 🌍 Chronologie mondiale ═════════ */

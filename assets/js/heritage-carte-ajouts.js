@@ -11,7 +11,7 @@
  *   ⭕ Tout dans un rayon… · ➰ Choisir au lasso… → personnes, événements, période ; 🧺 panier, 📋 liste, 🔎 enquête ;
  *   🔤 Carte d'un nom de famille… (le filtre « Nom » + les zones colorées, ↶ Annuler) ; 🧬 Origines des correspondances ADN ;
  *   🚗 Préparer un voyage généalogique… (ordre conseillé, km, jours, liens ↗ mairie et archives, ⤓ GPX / KML, 🖨 feuille de route) ;
- *   📤 Exporter en GPX / KML (les lieux visibles et leurs événements).
+ *   ⤓ Exporter en GPX / KML (les lieux visibles et leurs événements).
  *  🌐 Calques : batailles, séismes, épidémies, voies ferrées (ouvertes cette année-là), repères de crues, stations météo —
  *   seulement les données livrées avec l'app ou installées (sinon en gris, « Installer ») ; ils suivent l'année de l'Animation.
  * Confidentialité : en consultation (kiosque, appareil invité), rien ne s'écrit (ni panier, ni enquête), l'ADN n'est pas montré,
@@ -205,7 +205,7 @@
             return `<button type="button" class="cpl-mini-p" data-cpl-period="${a}:${b}" title="${esc(T('Voir {a} – {b} sur la grande carte', {a, b}))}"><span class="cpl-mini-h"><b>${a} – ${b}</b><small>${esc(pl(inP.length, 'événement'))}</small></span><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${outline ? `<path d="${outline}" fill="none" stroke="#888" stroke-width=".5"></path>` : ''}${dots}</svg></button>`;
         }).join('');
         box.innerHTML = `<div class="cpl-mini-top"><b>🧮 ${esc(T('Petites cartes par période'))}</b>${UI().segmented ? UI().segmented({cls: 'sm', label: T('Nombre de périodes'), items: [4, 6, 8].map(x => ({on: x === n, attrs: `data-cpl-mini-n="${x}"`, html: String(x)}))}) : ''}<small class="muted">${esc(T('Un clic sur une période l’ouvre sur la grande carte.'))}</small></div>
-            <div class="cpl-mini-grid">${panels || `<p class="muted">${esc(T('Aucun événement daté à montrer.'))}</p>`}</div>${outline ? `<small class="cpl-mini-src">${esc(T('Contours : IGN Admin Express (Licence Ouverte)'))}</small>` : ''}`;
+            <div class="cpl-mini-grid">${panels || `${window.LCNDA_APP.empty(T('Aucun événement daté à montrer.'))}`}</div>${outline ? `<small class="cpl-mini-src">${esc(T('Contours : IGN Admin Express (Licence Ouverte)'))}</small>` : ''}`;
     }
     function miniClick(e) {
         const nb = e.target.closest('[data-cpl-mini-n]'); if (nb) { setPrefs({mini: Number(nb.dataset.cplMiniN)}); miniSig = ''; redraw(); return; }
@@ -323,7 +323,7 @@
         pop = document.createElement('div'); pop.className = 'cpl-calq-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', T('Calques'));
         const strip = layout.querySelector('.tool-strip'); pop.style.top = `${(strip?.offsetTop || 0) + (strip?.offsetHeight || 40) + 4}px`;
         layout.appendChild(pop); btn.setAttribute('aria-expanded', 'true');
-        pop.innerHTML = `<p class="muted">${esc(T('Chargement…'))}</p>`;
+        pop.innerHTML = `${window.LCNDA_UI.spinner(T('Chargement…'))}`;
         await checkAvail();
         if (!pop.isConnected) return;
         const on = prefs().calques, U = UI();
@@ -511,7 +511,7 @@
         const U = UI(); if (U.printDocument) U.printDocument(doc, {orientation: 'portrait'}); else { const w = window.open('', '_blank'); if (w) { w.document.write(doc); w.document.close(); w.print(); } }
     }
 
-    /* ═════ 📤 Exporter en GPX / KML : les lieux visibles et leurs événements ═════ */
+    /* ═════ ⤓ Exporter en GPX / KML : les lieux visibles et leurs événements ═════ */
     async function exportVisible(fmt, filename) {
         const d = S().mapLastDraw; let pts = (d?.visible || []).filter(p => p._x >= 0 && p._x <= d.width && p._y >= 0 && p._y <= d.height);
         if (!pts.length) { toast(T('Aucun lieu dans le cadre : déplace la carte ou dézoome.')); return; }
@@ -546,10 +546,10 @@
         }
         if (disp === 'choro') {
             const d = choroData(), seg = UI().segmented ? UI().segmented({cls: 'sm', label: T('Zones'), items: [['dep', T('Départements')], ['com', T('Communes')]].map(([k, l]) => ({on: (p.level === 'com' ? 'com' : 'dep') === k, attrs: `data-cpl-level="${k}"`, html: esc(l)}))}) : '';
-            return `<section class="cpl-card" data-cpl-card="choro"><header><b>🗾 ${esc(T('Par commune / département'))}</b></header>${seg}${d ? (d.out ? `<p class="muted">${esc(T('Hors de France : {n}', {n: pl(d.out, 'événement')}))}</p>` : '') : `<p class="muted">${esc(T('Chargement des contours…'))}</p>`}${S().mapSurname ? `<p>${esc(T('Nom : {x}', {x: S().mapSurname}))}</p>` : ''}<div class="cpl-row"><span>${esc(T('Couleur des zones'))}</span><span data-cpl-color="choroColor"></span></div><small class="muted">${esc(T('Contours : IGN Admin Express (Licence Ouverte)'))}</small></section>`;
+            return `<section class="cpl-card" data-cpl-card="choro"><header><b>🗾 ${esc(T('Par commune / département'))}</b></header>${seg}${d ? (d.out ? `<p class="muted">${esc(T('Hors de France : {n}', {n: pl(d.out, 'événement')}))}</p>` : '') : `${window.LCNDA_UI.spinner(T('Chargement des contours…'))}`}${S().mapSurname ? `<p>${esc(T('Nom : {x}', {x: S().mapSurname}))}</p>` : ''}<div class="cpl-row"><span>${esc(T('Couleur des zones'))}</span><span data-cpl-color="choroColor"></span></div><small class="muted">${esc(T('Contours : IGN Admin Express (Licence Ouverte)'))}</small></section>`;
         }
         if (disp === 'qual') {
-            if (!quality) return `<section class="cpl-card" data-cpl-card="qual"><header><b>🎯 ${esc(T('Qualité des lieux'))}</b></header><p class="muted">${esc(T('Chargement…'))}</p></section>`;
+            if (!quality) return `<section class="cpl-card" data-cpl-card="qual"><header><b>🎯 ${esc(T('Qualité des lieux'))}</b></header>${window.LCNDA_UI.spinner(T('Chargement…'))}</section>`;
             const li = arr => arr.slice(0, 8).map(x => `<li>${esc(x.name || T('Lieu sans nom'))}${x.county ? ` <small>(${esc(x.county)})</small>` : ''} <small class="muted">${esc(pl(x.n, 'événement'))}</small></li>`).join('');
             const canPlace = !kiosk() && document.querySelector('.map-layout [data-lap-open]');
             return `<section class="cpl-card" data-cpl-card="qual"><header><b>🎯 ${esc(T('Qualité des lieux'))}</b></header>

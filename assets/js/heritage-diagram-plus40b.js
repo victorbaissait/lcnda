@@ -1,4 +1,4 @@
-/* LCNDA — ➕ Diagrammes « plus 40 » (seconde moitié : 19 sortes ; mêmes outils que le lot 17 : ext.diagramLot17.H) :
+/* LCNDA — ＋ Diagrammes « plus 40 » (seconde moitié : 19 sortes ; mêmes outils que le lot 17 : ext.diagramLot17.H) :
  *  Cartes (groupe « Cartes ») — fond : ext.diagramLoinDe.kit ; habillage : ext.mapHabillage ; le monde : le fond « monde-110m » de
  *  heritage-diagram-cartes.js, projeté ici :
  *   🥧 piemap      — Carte en camemberts : un camembert par lieu, sa surface suit le total ;

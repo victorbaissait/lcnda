@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 970 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 977 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -22,7 +22,7 @@ No. It is never in the website, family sharing, packages, books, simple mode, ga
 
 ### How do I see the guided tour (first steps) again?
 
-Settings → “FAQ / guide” → “▶ Restart the guided tour” (or type “tour” in the quick search). In 6 steps, the app circles the real buttons: create a record, add a parent, add a photo, add an event and its place, make a backup, find Settings and the FAQ. Click the circled button to do it for real (the tour waits until you have finished), or “Next” to just look; “Previous”, “Skip the tour”, and on the keyboard → ← Esc. A step whose button is hidden (locked record, hidden block) is skipped. The tour is offered once at first launch; it never opens in simple mode or view-only mode.
+Click the ❓ Help button at the top, then “▶ Guided tour” at the bottom of the window (also: Settings → “FAQ / tutorial” → “▶ Restart the guided tour”, or type “tour” in the quick search). It is offered only once, at the end of creating a new database: if you opened an existing or sample database, it did not appear, and that is normal. It does not work in simple mode or in viewing mode 🔒 (a message says so). In 6 steps, the app circles the real buttons: create a record, add a parent, add a photo, add an event and its place, make a backup, find Settings and the FAQ. Click the circled button to do it for real (the tour waits until you have finished), or “Next” to just look; “Previous”, “Skip the tour”, and on the keyboard → ← Esc. A step whose button is hidden (locked record, hidden block) is skipped. The tour is offered once at first launch; it never opens in simple mode or in viewing mode.
 
 ### What is the first-launch screen for (“I want to do something else”, sample database)?
 
@@ -456,11 +456,11 @@ Yes: in “New diagram”, write what you want to show (“the most common first
 
 ### Can my statistics palette have more than 40 colours?
 
-Yes: Charts → 🎨 Stats and tree colours. The palette has 100 colours, all different; “＋ 10 colours” adds some (up to 400), “− 10 colours” removes some (“↶ Undo” puts them back). The cycle starts again after the last colour.
+Yes: Charts → 🎨 Statistics colours. The palette has 100 colours, all different; “＋ 10 colours” adds some (up to 400), “− 10 colours” removes some (“↶ Undo” puts them back). The cycle starts again after the last colour.
 
 ### Which box designs are there for trees?
 
-Charts → 🎨 Stats and tree colours → “🌳 Tree boxes”: 14 boxes to choose from (white, man / woman colours, with photo, mini, parchment, medallion, shield, postcard, postage stamp, polaroid, museum label, pastel by generation, outline only, golden night), then the width, lines, dates and Sosa number.
+Charts → “🎨 Design” (🎨 Create my tree design): start from a template (Like the app, White, Male / female colours, With photo, Mini, Parchment, Modern pastel, Fan, Black and white), then set the layout, the links, the boxes, their content, records without a source, the background, the title and the font. Your previous box choices are carried over.
 
 ### How do I see who is hidden behind a bar in a statistic?
 
@@ -489,6 +489,14 @@ Lists → “🏠 Family houses” (or Editing tools → House plan). ⬚ Drag a
 ### How do I place a chart in a Note, an investigation, the Workshop or a person’s record?
 
 Wherever you place a diagram (📊 block of a Note, “＋ Diagram” of an investigation, of a Workshop project, Diagrams block of a person, dashboard), the window offers: ＋ New diagram, 📊 From a chart (one of yours, an example or an app statistic, drawn with the type of your choice and kept up to date), 📈 One of my charts (a chart from the Chart editor, placed as it is and kept up to date; you choose it in the usual search menu, with its thumbnail, its drawing, where its figures come from and the number of places where it is already placed) and ⤒ Import (a diagram or chart shared as a file, a CSV, a pasted table, a Wikipedia page, an image of a chart). “＋ Create a new chart” leads to the Chart editor.
+
+### Which blocks can I add to an investigation or to a Note (table, kanban, map, sketch…)?
+
+An investigation (✏️ Organise → “＋ Add a block”) and a Note (“＋ Block”) open the same library, with a search at the top (“Search for a block…”) and sections you can fold. In a Note, “The usual blocks” come first (Text, Images and documents, People, Date timeline, Quote, Links…), then the rich blocks sorted by section: Organise (📋 Table with typed columns, 🧾 Field sheet), Show (🗺 Map, 🌳 Small tree, 🎙 Voice note, ✍️ Sketch), Cite sources (✂ Record excerpt, ⚖ Source grid), Debate (❓ Questions & answers, 🔀 Debate / hypotheses), Link (🔎 Saved search, 🔗 Link to an investigation), Layout (🧱 Compound block). An investigation has the same ones (the debate is called 🔀 Hypothesis tree there), plus 🗓 Timeline, 🖼 Gallery, 🔗 Links, 📈 Counter / goal, 🧷 Kanban, 📅 Schedule (each dated task adds a reminder), ✉️ Letters (reply expected → a reminder; “📝 Request letter to the archives” to print or copy), ⏱ Time spent. Each block can be renamed (✎: title, icon, colour), each action has its “↶ Undo”, nothing asks for confirmation; in viewing mode everything is read-only (without living people or confidential records) and everything can be printed. All blocks share the same frame: a crisp line, square corners, the offset shadow; “No frame” is chosen in the investigation’s Appearance. Nothing is sent over the Internet (the map works offline, the voice note stays in your media).
+
+### Which other blocks help with research (candidates, parishes, DNA, proof, life journey, calendar…)?
+
+The same library (“＋ Add a block” in an investigation, “＋ Block” in a Sheet) also offers, in an investigation only: 👥 Candidates side by side, ⛪ Neighbouring parishes (from the outlines shipped with the app), 📖 Register abstraction (the noted records are added to the database in one go, with “↶ Undo”), 🧬 DNA matches, ✅ Proof checklist, 🎯 Suggested next step, 🔤 Illegible words (with a sheet to print), 📊 Confidence level per fact (in red when a fact has only one source) and 📆 Investigation calendar (month view). In an investigation and in a Sheet: 🌍 Context of time and place, 📰 Press review, 🧮 Date calculation (Sheet only: the investigation already has it), 📤 Shareable version (with no living person or confidential record), 📎 Attached files (PDF, spreadsheet, text or .eml email, 8 MB at most), 💬 Discussion thread (guest devices read it without writing), 🔐 Private block (never shown in viewing mode, never printed, exported or shared), 🏷 Keywords (they filter the list of investigations or Sheets), 🛤 A life’s journey (a line on the offline map), 🏠 History of an address, 📐 Annotated cadastral map, 🗣 Oral testimony (the recording stays in your media), 📸 Photo to date, 📚 Bibliography, 🌐 Where to look for this place, 🧠 Mind map (bubbles to drag, or with the keyboard using Tab and the arrow keys), 🗂 Table of contents and 🔁 What changed. Like the others: rename, icon and colour with ✎, “↶ Undo” for every action, templates without the content, read-only in viewing mode, everything prints, and every source has its ↗. Nothing is sent online.
 
 ### Where do I create my own chart or diagram?
 
@@ -585,6 +593,18 @@ In “＋ New diagram”. “Genealogy” group: 🔗 the relationship path (cho
 ### How do I annotate a diagram (arrow, text, area, “WWI”)?
 
 In the diagram editor, “⚙️ Customise” tab → “✏️ Annotations”: ＋ Arrow, ＋ Text, ＋ Area, ＋ Vertical or horizontal band, ＋ Date marker (a date, or “from… to…” for a period). Drag them on the preview (and their small circles to enlarge them); double-click to change the text; Delete or × to remove them (“↶ Undo” right after). They are kept with the diagram, wherever it is placed, on export (PNG, SVG, PDF) and when printing.
+
+### Where do I choose who is counted, the years and what is counted in a chart?
+
+Only in the editor’s “📊 Start from data” tab, at the top: the “🎯 Who, which years, what is counted” block. It is the same place for all charts (maps, timelines, wheels, curves…). The “Settings” tab now only shows a summary (e.g. “Who: descendants of Pierre MAZAUD · 1800–1900 · counted: births”) and an “Edit in Start from data” button that takes you there. The title, colours, background, text size, legend and format are all in “⚙️ Customise”. Your older charts keep their choices: they are put in the right place without changing anything in the drawing.
+
+### How do I put several pieces of data in the same chart (births and deaths, or a calculation such as men ÷ total)?
+
+“📊 Start from data” tab → “＋ Add data” or “＋ A calculation” (A ÷ B, A − B, A × 100 ÷ B…). Curves, columns, areas, month roses, calendars and spirals show one series per piece of data. On a map (choropleth, bubbles, cartogram, grid map, bivariate map…), “Data shown” chooses what the map colours: the first piece of data, another one, or the calculation done place by place. A few charts show only one by nature (trees, links, flows, metro, Sankey, gauges, heat maps): the editor says so.
+
+### What is in “⚙️ Customise +” in a chart’s editor?
+
+For all charts, in the “⚙️ Customise” tab: “🔤 Texts around the drawing” sets the title, subtitle, legend, note and source separately (text, size, colour, font, weight, alignment); “🖼 Format, note, template”: screen, 16:9, A4 landscape or portrait, square, banner, 9:16 (phone), the width, the margins, a border and the frame’s shadow; “🎨 Fixed colours, hatching, highlight”: the default colours, colours fixed by name for ALL your charts (“Men” always blue, “MAZAUD branch” always green), ▦ hatching instead of colours for the printer, one item highlighted and the rest in grey; “🔢 Numbers”: decimals, thousands separator, unit, and the numbers written on the drawing; “🏷 Legend”: at the bottom, at the top, on the right or none, its title, its order, and for a map the number of classes and how they are split; “✍️ Signature, image, watermark”: family, date, automatic source, figure number, your coat of arms or logo in a corner, a watermark; “✨ Effects”: drop shadow, hand-drawn line, old paper, black and white; “🧭 North arrow and map scale”: compass rose, star, line or bar scale; “🌐 Chart language”; “♿ Accessibility”: a description written automatically (copyable, put into the image) and a warning when a text is hard to read. Everything goes with the chart when exporting to SVG, PNG, PDF and when printing; your image stays in the chart, nothing is sent.
 
 ### How do I give the same style to all my diagrams?
 
@@ -1368,7 +1388,7 @@ They are now where you use them. The order of the lists: Lists → “Reorder”
 
 ### Where do I set the tree boxes (white, male / female colours, with photo, mini)?
 
-In Charts → “🎨 Colours of stats and trees” (at the bottom of the left column), “🌳 Tree boxes” section: choose a card (the preview shows a real tree with your data), then the width of the boxes, the lines, the dates and the Sosa badge. Just below, “Colours by sex” brings everything together: the colour of each sex (bands and pale background of the “Male / female colours” boxes, and round portraits) and the background and text of the “White” boxes. Everything is kept with “Save”. These boxes used to be in Designs to choose from: your choices are carried over as they were.
+In one place only: Charts → “🎨 Design” in a tree’s toolbar (🎨 Create my tree design). White, Male / female colours, With photo and Mini are in “Start from…”; the preview updates straight away. The “🎨 Statistics colours” window (at the bottom of the left column) has a button that leads there, and keeps the colour of each sex (round portraits; the box background follows). Your previous box choices are carried over as they were. Records without a source are shown with “🧷 Marks: Without a source”.
 
 ### Where have the “Ready-made sets”, the font and the dashboard of the designs to choose from gone?
 
@@ -1954,15 +1974,15 @@ Yes, by default: for the calculation, a confidential record (🔒) is a person l
 
 ### How do I arrange the tabs of an estate case?
 
-At first, a single row of tabs: what does not fit in the width goes into “More ▾” (with its counters), and the open tab always stays visible; on a phone the row also scrolls. In the case, ⋯ → “🗂 Tab layout…” (or Settings → Case tools → “🗂 Tabs of a case”) also offers “By families” (📁 File, 🔎 Research, 📑 Documents, ✉️ Contacts, 🕓 Follow-up, then their tabs) or “A column on the left” (a single-choice menu on a small screen). The counters stay visible (Documents 1 / 2, Contacted 2 / 6). At the bottom of 📁 File, a clickable summary shows where the case stands: heirs, documents, contacted, next deadline.
+At first, a single row of tabs: what does not fit in the width goes into “More ▾” (with its counters), and the open tab always stays visible; on a phone the row also scrolls. Settings → Case tools → “🗂 Tabs of a case” also offers “By families” (📁 File, 🔎 Research, 📑 Documents, ✉️ Contacts, 🕓 Follow-up, then their tabs) or “A column on the left” (a single-choice menu on a small screen). The counters stay visible (Documents 1 / 2, Contacted 2 / 6). At the bottom of 📁 File, a clickable summary shows where the case stands: heirs, documents, contacted, next deadline.
 
-### Comment ranger les blocs d’un onglet d’un dossier de succession (ordre, largeur, masquer, cadre) ?
+### How do I arrange the blocks of an estate case tab (order, width, hide, frame)?
 
-Dans chaque onglet du dossier (📁 Dossier, 👥 Héritiers, ⚖️ Droit et parts, 📑 Pièces, 🖨 Pour le notaire, 🕓 Journal…), chaque bloc a un petit ⋯ en haut à droite : Monter, Descendre, Largeur (¼, ⅓, ½, ⅔, ¾ ou pleine), Masquer le bloc, 🖼 Cadre… (le trait, la couleur, les coins), « ✥ Ranger sur la page » (⠿ à glisser, ↑ ↓, la largeur et « Montrer » sur chaque bloc) et « ⚙︎ Disposition des blocs… ». Celle-ci est aussi dans le ⋯ en haut du dossier : la liste des blocs de l’onglet, ⠿ ou ↑ ↓ pour les ranger, la largeur, « Montrer » (un bloc masqué reste dans la liste pour revenir), « ↺ Comme au départ » et « ↶ Annuler », sans question. Dans 📁 Dossier : le bandeau « Chargé du dossier », Le défunt, Le mandat, Étude de notaire, Échéances et les 4 tuiles (Héritiers, Pièces, Contactés, Prochaine échéance) se rangent chacun. La disposition vaut pour tous les dossiers et part avec « 💾 Réglages enregistrés : toute l’app ». En mode consultation, elle se voit mais ne se change pas.
+In each tab of the case (📁 File, 👥 Heirs, ⚖️ Law and shares, 📑 Documents, 🖨 For the notary, 🕓 Log…), each block has a small ⋯ at the top right: Move up, Move down, Width (¼, ⅓, ½, ⅔, ¾ or full), Hide the block, 🖼 Frame… (the line, the colour, the corners), “✥ Arrange on the page” (⠿ to drag, ↑ ↓, the width and “Show” on each block) and “⚙︎ Block layout…”. The latter is also in the ⋯ at the top of the case: the list of the tab’s blocks, ⠿ or ↑ ↓ to arrange them, the width, “Show” (a hidden block stays in the list so it can come back), “↺ Reset to default” and “↶ Undo”, with no questions asked. In 📁 File: the “Case handler” banner, The deceased, The mandate, Notary office, Deadlines and the 4 tiles (Heirs, Documents, Contacted, Next deadline) can each be arranged. The layout applies to all cases and is included in “💾 Saved settings: the whole app”. In viewing mode, it can be seen but not changed.
 
-### Comment ranger les blocs d’une page (Réglages, Données, ADN, Comparer…) ?
+### How do I arrange the blocks of a page (Settings, Data, DNA, Compare…)?
 
-Comme dans un dossier de succession : chaque bloc de la page a un petit ⋯ en haut à droite (Monter, Descendre, Largeur ¼ à pleine, Masquer le bloc, 🖼 Cadre…, ✥ Ranger sur la page), et le ⋯ en haut de la page a « ⚙︎ Disposition des blocs… » (⠿ ou ↑ ↓, la largeur, « Montrer », « ↺ Comme au départ » et « ↶ Annuler »). Chaque page (et chaque sous-onglet, comme Réglages → Connexions) garde sa disposition. Tant que tu ne ranges rien, la page reste dessinée comme avant. La fiche d’une personne, le tableau de bord, la fiche d’un village, 📒 Fiches et une enquête gardent leur propre rangement ; une page qui n’est qu’une liste ou une carte n’a pas de blocs à ranger.
+As in an estate case: each block of the page has a small ⋯ at the top right (Move up, Move down, Width ¼ to full, Hide the block, 🖼 Frame…, ✥ Arrange on the page), and the ⋯ at the top of the page has “⚙︎ Block layout…” (⠿ or ↑ ↓, the width, “Show”, “↺ Reset to default” and “↶ Undo”). Each page (and each sub-tab, such as Settings → Connections) keeps its own layout. As long as you do not arrange anything, the page stays drawn as before. A person’s record, the dashboard, a village’s page, 📒 Notes and an investigation keep their own arrangement; a page that is only a list or a map has no blocks to arrange.
 
 ### An heir is untraceable or not responding: how do I note it in an estate file?
 
@@ -2720,6 +2740,14 @@ Show the “🎨 Catalogue raisonné” tab: Settings → Appearance → menu ta
 
 The ✨ Treasures tab is hidden at first: show it in Settings → Menus, column and lists → Menu. There you find letters to descendants sealed until a date, “At your age…”, dating a photo, the birth sky, the candle, the sound atmosphere, the gazette of the year, embroidery, the Happy Families game, the colouring tree, the passports and many more. Their lists are in Lists → ✨ Family treasures, and 13 widgets go on the dashboard.
 
+### Treasures: how do I create my own treasure?
+
+✨ Treasures → “＋ Create a treasure” (next to ⚙️ Settings): start from a blank treasure, a ready-made recipe (Portrait of an ancestor, Our village, A year in the family, For a celebration) or an app treasure. In the workshop, the library is on the left, the live preview in the middle and the settings on the right (“This piece” and “The whole treasure”): each piece chooses where its names come from (filters, order, number), what it shows and its style; a text accepts words such as {prénom}, {né/née} or {au hasard: Jadis | Autrefois}. Everything saves by itself, with ↶ ↷, and a version is kept for each session (🕘 Versions, “↺ Go back”). Your treasure goes into “🪄 My treasures” and can also become a dashboard widget, a block on the records concerned or a tab of your own. On an app treasure’s card, ⋯ → “🪄 Create a treasure from this one” makes your own copy: the original stays as it is.
+
+### Treasures: does my own treasure show living people when I share or print it?
+
+No, never, and no setting allows it: shared, printed, exported (PNG, HTML) or seen in viewing mode, a treasure shows neither living people nor confidential records; they become “a living person” or disappear from lists and figures. In the workshop only you see them, with a small 🔒 mark. The treasure file (“⤓ File”, .lcnda-tresor.json) only carries the shape (pieces, settings, design), never the records: at a cousin’s it fills in with their own database. In viewing mode people look without being able to change anything, and nothing is sent to the internet.
+
 ### Treasures: how do I save, export or print what I have created (colouring, sky, announcement, gazette…)?
 
 All the ✨ Treasures pages are laid out the same way: at the top, “← All treasures”, then the title; on the right the main button (blue), “⤓ Export ▾” and “🖨 Print”. “⤓ Export ▾” brings together the page’s formats (PNG image, SVG drawing, sound file, video…), “📐 Open in the layout” and, at the bottom, “📁 Store a copy in the media”. “🖨 Print” opens the app’s print window (preview, A4 or A5, ⤓ PDF). When the page has a preview, the settings are on the left and the preview on the right (one below the other on a phone).
@@ -2728,25 +2756,25 @@ All the ✨ Treasures pages are laid out the same way: at the top, “← All tr
 
 ✨ Treasures → “💌 Family letter”: choose the month and it fills itself in (anniversaries, records and media added this month, a photo, an ancestor in the spotlight). Edit the text in the letter, then 🖨 Print, ⤓ PDF, ✉️ Ready email or 💾 Keep (Lists → “💌 Family letters”). Living people only get their first name and age.
 
-### Trésors : comment jouer au « Qui est-ce ? de la famille » ?
+### Treasures: how do I play the “family Guess Who?”?
 
-✨ Trésors → « 🕵️ Le Qui est-ce ? de la famille » : choisis 9, 16 ou 24 portraits (« 🔀 D’autres portraits » pour en tirer d’autres), regarde les questions tirées de ton arbre (« né avant 1900 ? », « a vécu à … ? », le métier), puis « ▶ Jouer contre l’app » : l’app cache un ancêtre, les portraits qui ne collent plus se grisent. « a vécu à » ne connaît que les lieux notés dans l’arbre (naissance, décès, résidences). Ni les vivants ni les fiches confidentielles.
+✨ Treasures → “🕵️ The family Guess Who?”: choose 9, 16 or 24 portraits (“🔀 Other portraits” to draw others), look at the questions drawn from your tree (“born before 1900?”, “lived in …?”, the occupation), then “▶ Play against the app”: the app hides an ancestor, and the portraits that no longer fit are greyed out. “lived in” only knows the places noted in the tree (birth, death, residences). Neither living people nor confidential records.
 
-### Trésors : comment marche le mémory des lieux ?
+### Treasures: how does the places memory game work?
 
-✨ Trésors → « 🗺️ Le mémory des lieux » : choisis les paires (village de naissance ↔ ancêtre, ou lieu de vie ↔ ancêtre, pris dans les résidences sinon le lieu de décès) et le niveau (🌱 6, 🌿 10 ou 🌳 16 paires), puis « ▶ Jouer ». Le compteur de coups et le chrono tournent ; quand tu joues seul jusqu’au bout, ton meilleur score est gardé et s’affiche dans « 🏆 Meilleurs scores ».
+✨ Treasures → “🗺️ The places memory game”: choose the pairs (birth village ↔ ancestor, or place of life ↔ ancestor, taken from the residences, otherwise the place of death) and the level (🌱 6, 🌿 10 or 🌳 16 pairs), then “▶ Play”. The move counter and the timer run; when you play alone to the end, your best score is kept and shown in “🏆 Best scores”.
 
-### Trésors : comment faire un loto des prénoms pour la réunion de famille ?
+### Treasures: how do I make a first-name bingo for the family reunion?
 
-✨ Trésors → « 🎱 Le loto des prénoms » : choisis le nombre de grilles (toutes différentes, faites avec les prénoms de l’arbre) et note le n° de série pour réimprimer les mêmes. « 🖨 Imprimer » donne les grilles à découper ou la feuille du meneur (⤓ PDF). Le jour J, « 🎱 Tirer un prénom » l’affiche en grand (⛶ plein écran), « ↶ » annule le dernier tirage et « Vérifier une grille » dit s’il y a quine ou carton plein. Les prénoms des vivants ne sont mis que si tu coches la case.
+✨ Treasures → “🎱 First-name bingo”: choose the number of cards (all different, made with the first names in the tree) and note the serial number to reprint the same ones. “🖨 Print” gives the cards to cut out or the caller’s sheet (⤓ PDF). On the day, “🎱 Draw a first name” shows it in large type (⛶ full screen), “↶” cancels the last draw and “Check a card” says whether there is a line or a full house. The first names of living people are only included if you tick the box.
 
-### Trésors : où noter à qui ira un objet de famille ?
+### Treasures: where do I note who will get a family heirloom?
 
-✨ Trésors → « 🏺 L’inventaire des objets de famille » montre les objets de Listes → Objets de famille avec leur photo, d’où ils viennent, à qui ils ont appartenu et où ils sont. « 🎁 À qui il ira » note l’héritier (une fiche ou un nom) et un mot ; il apparaît aussi sur sa fiche dans « 🎁 Objets qui lui iront ». « 📜 Dans les actes » montre les testaments et partages qui en parlent (Héritages et successions). « 🖨 Imprimer » fait l’inventaire, une fiche par objet (⤓ PDF).
+✨ Treasures → “🏺 The family heirloom inventory” shows the items from Lists → Family heirlooms with their photo, where they come from, who owned them and where they are. “🎁 Who will get it” notes the heir (a record or a name) and a short note; it also appears on their record in “🎁 Items that will go to them”. “📜 In the records” shows the wills and divisions that mention it (Inheritances and estates). “🖨 Print” makes the inventory, one sheet per item (⤓ PDF).
 
-### Trésors : comment voir qui a vécu dans la maison de famille ?
+### Treasures: how do I see who lived in the family home?
 
-✨ Trésors → « 🏠 La maison de famille » reprend les maisons de l’outil Maison : le plan, les photos du lieu (Listes → Images de lieux), les parcelles du cadastre et une frise de qui y a vécu et quand. En bleu les habitants notés dans la maison, en gris les personnes qui ont vécu au même lieu (pas forcément dans la même maison). Les liens ouvrent la carte, le cadastre, les vieux plans, les photos aériennes de l’IGN ↗ et la base Mérimée ↗.
+✨ Treasures → “🏠 The family home” takes the houses from the House tool: the plan, the photos of the place (Lists → Images of places), the cadastral plots and a timeline of who lived there and when. In blue the inhabitants noted in the house, in grey the people who lived in the same place (not necessarily in the same house). The links open the map, the cadastre, the old plans, the IGN aerial photos ↗ and the Mérimée database ↗.
 
 ### Treasures: what was the weather on the day of a wedding or a birth?
 
@@ -2850,7 +2878,7 @@ In French, these words agree with the sex. On records of men and women (and of m
 
 ### How do I change the page background (squares, dots, lined paper, my photo…)?
 
-Réglages → Thème et couleurs → « 🧩 Fond des pages » : une quarantaine de fonds très pâles, rangés en groupes qu’on ouvre d’un clic (▸/▾) : Papiers (uni, grain, vergé, kraft, parchemin, papier japonais, lin, toile, marbré, aquarelle…), Lignes et grilles (petits carreaux au départ, pointillés, carnet à points, cahier ligné, registre, papier à musique, millimétré, isométrique, plan d’architecte, rayures), Motifs (tomettes, damier, pois, chevrons, arlequin, écailles, vagues japonaises, étoiles, toile de Jouy, rinceaux, dentelle, carreaux de ciment, parquet) et Images (arbre, herbier, cartes anciennes, rose des vents, constellation, ta photo). « ✏️ Créer mon fond » : vierge ou à partir d’un fond, tu dessines une petite tuile qui se répète (taille, couleur, opacité plafonnée pour rester pâle, échelle, rotation, quinconce) ; tes fonds se renomment, se dupliquent, se suppriment (« ↶ Annuler ») et s’exportent en fichier. Puis la taille du motif, son intensité, sa couleur (bleu pâle, gris, couleur principale, sépia, les traits de ton thème, une couleur à toi) et les pages concernées (décochée : fond uni). L’aperçu suit tout de suite. Ta photo reste sur cet ordinateur (pas dans la base ni dans le défaut du site : là-bas, fond uni). Passent devant : Accessibilité → Contraste élevé et « Une chose à la fois » (fond uni), et sur une fiche le grain du style « Papier ancien ». Le fond n’est jamais imprimé.
+Settings → Theme and colours → “🧩 Page background”: some forty very pale backgrounds, sorted into groups you open with a click (▸/▾): Papers (plain, grain, laid, kraft, parchment, Japanese paper, linen, canvas, marbled, watercolour…), Lines and grids (small squares at first, dots, dot-grid notebook, lined exercise book, ledger, music paper, graph paper, isometric, architect’s plan, stripes), Patterns (terracotta tiles, chequerboard, polka dots, chevrons, harlequin, scales, Japanese waves, stars, toile de Jouy, scrolls, lace, cement tiles, parquet) and Images (tree, herbarium, old maps, compass rose, constellation, your photo). “✏️ Create my background”: blank or starting from a background, you draw a small tile that repeats (size, colour, opacity capped so it stays pale, scale, rotation, staggered); your backgrounds can be renamed, duplicated, deleted (“↶ Undo”) and exported as a file. Then the size of the pattern, its intensity, its colour (pale blue, grey, main colour, sepia, your theme’s lines, a colour of your own) and the pages concerned (unticked: plain background). The preview follows straight away. Your photo stays on this computer (not in the database nor in the site default: there, plain background). These take priority: Accessibility → High contrast and “One thing at a time” (plain background), and on a record the grain of the “Old paper” style. The background is never printed.
 
 ### How do I make text bigger (or smaller) throughout the app?
 

@@ -90,7 +90,7 @@ button.epz-chip { cursor: pointer; }
 .epj-help { font-size: .84rem; }
 
 /* ═════ 🎞 enquête vidéo ═════ */
-.evd-dlg { width: min(1280px, 98vw); max-width: 98vw; height: min(900px, 96vh); padding: 0; display: flex; flex-direction: column; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #080808); box-shadow: 6px 6px 0 var(--blue-bright, #055dff); overflow: hidden; box-sizing: border-box; }
+.evd-dlg { width: var(--modal-win-w); max-width: 98vw; height: min(900px, 96vh); padding: 0; display: flex; flex-direction: column; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #080808); box-shadow: 6px 6px 0 var(--blue-bright, #055dff); overflow: hidden; box-sizing: border-box; }
 .evd-dlg:not([open]) { display: none; }
 .evd-top { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 2px solid var(--ink, #080808); min-width: 0; }
 .evd-top .ui-topbar-name { flex: 1 1 120px; min-width: 0; }
@@ -120,7 +120,7 @@ button.epz-chip { cursor: pointer; }
 .evd-clues li.is-refuted { text-decoration: line-through; opacity: .7; }
 
 /* ═════ 🔎 Déjà dans l'app ? ═════ */
-.deja-dlg { width: min(1100px, 98vw); max-width: 98vw; max-height: 96vh; padding: 0; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #080808); box-shadow: 6px 6px 0 var(--blue-bright, #055dff); box-sizing: border-box; overflow: auto; overflow-x: hidden; }
+.deja-dlg { width: var(--modal-xl); max-width: 98vw; max-height: 96vh; padding: 0; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #080808); box-shadow: 6px 6px 0 var(--blue-bright, #055dff); box-sizing: border-box; overflow: auto; overflow-x: hidden; }
 .deja-dlg > .ui-topbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 2px solid var(--ink, #080808); }
 .deja-body { padding: 10px 14px 16px; }
 .deja { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -151,7 +151,7 @@ button.epz-chip { cursor: pointer; }
 .deja-linked { font-weight: 700; color: #1a7f37; }
 .deja-act { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 .deja-masked { margin: 0 0 6px; }
-.deja-cmp-dlg { width: min(1100px, 98vw); padding: 0; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #080808); box-shadow: 6px 6px 0 var(--blue-bright, #055dff); }
+.deja-cmp-dlg { width: var(--modal-xl); padding: 0; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #080808); box-shadow: 6px 6px 0 var(--blue-bright, #055dff); }
 .deja-cmp-dlg > .ui-topbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 2px solid var(--ink, #080808); }
 .deja-cmp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 10px; }
 .deja-cmp figure { margin: 0; min-width: 0; }

@@ -101,7 +101,7 @@
         return out;
     }
     const moreHtml = () => `<summary class="button secondary ui-ph-more-btn" title="${esc(T('Plus d’actions'))}" aria-label="${esc(T('Plus d’actions'))}">⋯</summary><div class="ui-ph-menu" role="menu"></div>`;
-    const cfgHtml = () => `<button type="button" data-bar-cfg title="${esc(T('Ranger les boutons de cette barre : affichés, dans ⋯ ou masqués, et leur ordre'))}">⚙ ${esc(T('Réorganiser cette barre…'))}</button>`;
+    const cfgHtml = () => `<button type="button" data-bar-cfg title="${esc(T('Ranger les boutons de cette barre : affichés, dans ⋯ ou masqués, et leur ordre'))}">⚙️ ${esc(T('Réorganiser cette barre…'))}</button>`;
     const sameKids = (box, want) => { const cur = [...box.children]; return cur.length === want.length && want.every((x, i) => cur[i] === x); };
     const toRow = el => { undeco(el); if (!el.classList.contains('button') && el.matches('button, a')) { el.classList.add('button', 'secondary'); el.dataset.barCls = '1'; } };
     const toMenu = el => { if (el.dataset.barCls) { el.classList.remove('button', 'secondary'); delete el.dataset.barCls; } deco(el); };

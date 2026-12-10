@@ -5,7 +5,7 @@
 :root[data-theme="dark"] .clx-grp .clx-link.is-frozen { background: #4a3d08; color: #fff; }
 
 /* les fenêtres (au-dessus de l'outil plein écran) */
-dialog.clx-dlg { margin: auto; padding: 0; width: min(880px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808);
+dialog.clx-dlg { margin: auto; padding: 0; width: var(--modal-l); max-height: calc(100dvh - 24px); border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808);
     box-shadow: var(--shadow, 6px 6px 0 rgba(5, 93, 255, .34)); font: 14px/1.4 var(--font-family, Arial, Helvetica, sans-serif); display: flex; flex-direction: column; overflow: hidden; }
 dialog.clx-dlg:not([open]) { display: none; }
 dialog.clx-dlg::backdrop { background: rgba(0, 0, 0, .35); }
@@ -32,7 +32,7 @@ dialog.clx-dlg::backdrop { background: rgba(0, 0, 0, .35); }
 .clx-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: var(--line, 2px solid #080808); background: var(--paper, #fbfbfb); flex-wrap: wrap; }
 
 /* la planche */
-dialog.clp-dlg { width: min(1400px, calc(100vw - 24px)); height: calc(100dvh - 24px); }
+dialog.clp-dlg { width: var(--modal-win-w); height: calc(100dvh - 24px); }
 .clp-body { flex: 1 1 auto; display: grid; grid-template-columns: 330px minmax(0, 1fr); min-height: 0; }
 .clp-side { overflow: auto; border-right: var(--line, 2px solid #080808); padding: 6px 12px 16px; min-width: 0; }
 .clp-side select, .clp-side input[type="search"], .clp-side input[type="text"] { min-width: 0; padding: 5px 6px; border: 2px solid var(--ink, #080808); background: var(--white, #fff); color: var(--ink, #080808); font: inherit; font-size: 13px; }

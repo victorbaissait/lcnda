@@ -10,7 +10,7 @@
 :root { --blk-pick-bg: var(--card-bg, #fff); --blk-pick-px: 20px; }
 :root[data-theme="dark"] { --blk-pick-bg: #212121; }
 
-dialog.modal.blk-pick { width: min(1700px, calc(100vw - 32px)); max-width: calc(100vw - 32px); }
+dialog.modal.blk-pick { width: var(--modal-win-w); max-width: calc(100vw - 32px); }
 dialog.blk-pick :is(.h-dialog-body, .enq-dlg-body) { display: block; padding: 0 var(--blk-pick-px) 14px; max-height: calc(92vh - 150px); overflow: auto; }
 dialog.blk-pick .enq-dlg-body > p.muted, dialog.blk-pick .h-dialog-body > p.muted { margin: 4px 0 8px; }
 

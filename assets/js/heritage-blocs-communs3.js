@@ -369,7 +369,7 @@
     function sharePrint(c, H) {
         const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(c.title || T('Version à partager'))}</title><style>body{font-family:Georgia,serif;margin:0;color:#111}pre{white-space:pre-wrap;font-family:inherit;line-height:1.5}</style></head><body><h1>${esc(c.title || T('Version à partager'))}</h1><pre>${esc(c.out)}</pre></body></html>`;
         if (UI().openPrintDialog) return UI().openPrintDialog({title: c.title || T('Version à partager'), key: 'partage', zone: T('Version à partager'), margin: 14, options: [], html: () => html});
-        const w = window.open('', '_blank'); if (!w) return H.toast(T('La fenêtre d’impression est bloquée.'), 'error'); w.document.write(html); w.document.close(); w.print();
+        const w = window.open('', '_blank'); if (!w) return H.toast(T('La fenêtre d’impression est bloquée.'), 'error'); w.document.write(html); w.document.close(); w.print(); // secours (sans LCNDA_UI)
     }
 
     /* ═════════ 📎 Fichiers joints ═════════ */
