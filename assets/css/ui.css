@@ -757,7 +757,7 @@ tbody.ui-person-tb > tr.ui-person-tb-head .ui-person-card-head { padding-bottom:
     .lcf-dlg .lcf-row > .lcf-name i { display: none; }
     .lcf-dlg .lcf-row > small.lcf-miss .lcf-miss-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* ⚠ seul, le texte en infobulle et pour les lecteurs d'écran */
     .lcf-dlg .lcf-row > small.lcf-miss { font-style: normal; font-size: 13px; }
-    .lcf-dlg .ui-fontpick-body { padding: 10px; }
+    .lcf-dlg .ui-fontpick-body { padding: 12px; }
 }
 
 /* ☰ Liste — le tableau compact (UI.listTableHtml : 📷 Enquêtes photo, 📚 Atelier, 📒 Mes fiches) : vignette + nom, colonnes triables, ⋯ ; à 700 px : nom + une ligne grise */

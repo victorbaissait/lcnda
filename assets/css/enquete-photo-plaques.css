@@ -10,7 +10,7 @@
 .pq-q { display: flex; flex-direction: column; gap: 4px; font-weight: 700; min-width: 0; }
 .pq-q input { font: 700 20px/1.2 "DejaVu Sans Mono", Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; padding: 8px 10px; border: 2px solid var(--ink, #111); border-radius: 0; min-width: 0; width: 100%; box-sizing: border-box; background: var(--card-bg, #fff); color: inherit; }
 .pq-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 10px; min-width: 0; }
-.pq-filters label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; }
+.pq-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; min-width: 0; }
 .pq-filters select, .pq-filters input { min-width: 0; max-width: 100%; border-radius: 0; }
 .pq-results, .pq-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .pq-res { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); box-shadow: 4px 4px 0 rgba(5, 93, 255, .3); min-width: 0; overflow-wrap: anywhere; }
