@@ -1292,7 +1292,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-chronologie.js?v=19" defer></script>
 <script src="assets/js/app-comparaison.js?v=13" defer></script>
 <script src="assets/js/app-carte-couleurs.js?v=7" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
-<script src="assets/js/app-carte.js?v=31" defer></script>
+<script src="assets/js/app-carte.js?v=32" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=34" defer></script>
 <script src="assets/js/app-enquetes.js?v=34" defer></script>
 <script src="assets/js/app-enquetes-six.js?v=3" defer></script><!-- 🕵️ Enquêtes : 📷 Enquête photo et 📌 Pistes (grille 3 × 2) -->
