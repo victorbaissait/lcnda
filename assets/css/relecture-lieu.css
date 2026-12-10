@@ -1,0 +1,59 @@
+/* 🔎 Relecture d'une fiche (app-relecture-fiche.js) et 📍 Fiche d'un lieu : nés, mariés, morts ici + frise (app-fiche-lieu.js).
+   Traits noirs nets, coins carrés, ombre bleue décalée ; couleurs par les jetons de l'app (le thème sombre suit). */
+.rl-box { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.rl-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.rl-count { display: inline-flex; align-items: baseline; gap: 4px; padding: 4px 10px; border: 2px solid var(--ink, #080808); font-size: 13px; font-weight: 700; background: var(--card-bg, #fff); }
+.rl-count b { font-size: 17px; }
+.rl-count.is-proven { border-color: #1f7a3a; }
+.rl-count.is-supposed { border-color: #b88600; }
+.rl-count.is-missing { border-color: #c4122a; }
+.rl-bar { flex: 1 1 140px; min-width: 120px; height: 10px; border: 2px solid var(--ink, #080808); background: var(--card-bg, #fff); position: relative; }
+.rl-bar i { position: absolute; inset: 0 auto 0 0; background: #1f7a3a; }
+.rl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.rl-sec { border: 2px solid var(--ink, #080808); padding: 12px; min-width: 0; background: var(--card-bg, #fff); }
+.rl-sec.is-proven { border-top: 6px solid #1f7a3a; }
+.rl-sec.is-supposed { border-top: 6px solid #b88600; }
+.rl-sec.is-missing { border-top: 6px solid #c4122a; }
+.rl-sec h4 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: baseline; gap: 6px; }
+.rl-sec h4 small { font-weight: 700; opacity: .75; }
+.rl-sec .ui-hint { margin: 0 0 8px; }
+.rl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rl-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding-top: 8px; border-top: 1px solid var(--line-color, #d6d6d6); }
+.rl-line:first-child { border-top: 0; padding-top: 0; }
+.rl-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.rl-txt small { color: var(--muted, #6d6d6d); }
+.rl-fix { white-space: nowrap; }
+.rl-none { margin: 0; color: var(--muted, #6d6d6d); font-size: 13px; }
+.rl-more { margin: 0; }
+.completion-score .rl-open { margin-left: 12px; }
+@media (max-width: 480px) {
+    .rl-line { grid-template-columns: auto minmax(0, 1fr); }
+    .rl-fix { grid-column: 2; justify-self: start; }
+}
+
+/* 📍 Fiche d'un lieu */
+.fl-place-link { padding: 0; margin: 0; border: 0; background: none; color: var(--blue-bright, #055dff); font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; min-height: 0; box-shadow: none; overflow-wrap: anywhere; }
+.fl-place-link:hover, .fl-place-link:focus-visible { text-decoration-thickness: 2px; }
+.fl-frise { margin: 12px 0; padding: 12px; border: 2px solid var(--ink, #080808); background: var(--card-bg, #fff); box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); min-width: 0; }
+.fl-frise figcaption { font-size: 12.5px; color: var(--muted, #6d6d6d); margin-bottom: 8px; }
+.fl-frise-body { display: flex; flex-direction: column; gap: 4px; }
+.fl-lane { display: grid; grid-template-columns: minmax(84px, 120px) minmax(0, 1fr); align-items: center; gap: 8px; min-height: 30px; }
+.fl-lane-t { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-track { position: relative; height: 30px; border-bottom: 2px solid var(--ink, #080808); margin: 0 8px; }
+.fl-ticks .fl-track { border-bottom: 0; height: 18px; }
+.fl-tick { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; color: var(--muted, #6d6d6d); white-space: nowrap; }
+.fl-dot { position: absolute; top: 50%; width: 10px; height: 10px; min-width: 0; min-height: 0; padding: 0; margin: 0; transform: translate(-50%, -50%); border: 1.5px solid var(--ink, #080808); border-radius: 0; cursor: pointer; box-shadow: none; }
+.fl-dot.is-births { background: #055dff; }
+.fl-dot.is-marriages { background: #1f9d55; }
+.fl-dot.is-deaths { background: #3a3a3a; }
+.fl-dot:hover, .fl-dot:focus-visible { width: 14px; height: 14px; z-index: 1; outline: 2px solid var(--blue-bright, #055dff); outline-offset: 1px; }
+.fl-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.fl-col { border: 2px solid var(--ink, #080808); padding: 12px; min-width: 0; background: var(--card-bg, #fff); }
+.fl-col h4 { margin: 0 0 8px; font-size: 14px; display: flex; align-items: baseline; gap: 6px; }
+.fl-col h4 small { opacity: .75; }
+.fl-people { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.fl-people li { overflow-wrap: anywhere; }
+.fl-none { margin: 0; color: var(--muted, #6d6d6d); font-size: 13px; }
+@media (max-width: 480px) { .fl-lane { grid-template-columns: 76px minmax(0, 1fr); } }
+:root[data-theme="dark"] .fl-dot.is-deaths { background: #c9c9c9; }
+:root[data-theme="dark"] .rl-bar i { background: #3fae63; }

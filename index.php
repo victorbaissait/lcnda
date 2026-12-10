@@ -108,6 +108,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/barres.css?v=5"><!-- ⚙ barres d’actions à la carte -->
     <link rel="stylesheet" href="assets/css/menus.css?v=1"><!-- ⚙ menus d’actions à la carte -->
     <link rel="stylesheet" href="assets/css/aide-haut.css?v=4">
+    <link rel="stylesheet" href="assets/css/notes-rapides.css?v=1"><!-- 📝 Notes rapides (panneau flottant) -->
+    <link rel="stylesheet" href="assets/css/relecture-lieu.css?v=1"><!-- 🔎 Relecture d’une fiche, 📍 Fiche d’un lieu -->
     <link rel="stylesheet" href="assets/css/sections.css?v=7">
     <link rel="stylesheet" href="assets/css/transcribe.css?v=31">
     <link rel="stylesheet" href="assets/css/atelier-idees.css?v=5">
@@ -1281,7 +1283,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=14" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=697" defer></script>
+<script src="assets/js/app.js?v=700" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=13" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1883,6 +1885,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-assistant-ia.js?v=7" defer></script>
 <script src="assets/js/heritage-reseau.js?v=1" defer></script>
 <script src="assets/js/heritage-tout-sur.js?v=37" defer></script>
+<script src="assets/js/app-fiche-lieu.js?v=1" defer></script><!-- 📍 Fiche d’un lieu : nés, mariés, morts ici + frise (avant la monographie : sa partie vient juste après « Actes rattachés ») ; un nom de lieu se clique -->
 <script src="assets/js/heritage-monographie-plus.js?v=5" defer></script>
 <script src="assets/js/heritage-territoires.js?v=3" defer></script>
 <script src="assets/js/heritage-carto-donnees.js?v=3" defer></script>
@@ -1928,7 +1931,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-imports-plus.js?v=3" defer></script>
 <script src="assets/js/heritage-gedcom-rapport.js?v=4" defer></script>
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
-<script src="assets/js/app-apparence.js?v=38" defer></script>
+<script src="assets/js/app-apparence.js?v=39" defer></script>
 <script src="assets/js/app-designs.js?v=31" defer></script>
 <script src="assets/js/app-sections.js?v=23" defer></script>
 
@@ -1936,6 +1939,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-visite.js?v=5" defer></script>
 <script src="assets/js/app-je-veux.js?v=6" defer></script><!-- 🧭 Je veux… : ⌘K, Recherche, Listes, Réglages (le moteur et les écrans se chargent à la première ouverture : app-je-veux-moteur.js, app-je-veux-ui.js) -->
 <script src="assets/js/app-aide-haut.js?v=4" defer></script><!-- ❓ le bouton « ? » en haut à droite : la FAQ et « Je veux faire » dans une seule case -->
+<script src="assets/js/app-notes-rapides.js?v=1" defer></script><!-- 📝 Notes rapides : bouton en haut à droite, ⌥⌘N, panneau au-dessus de l’écran -->
+<script src="assets/js/app-relecture-fiche.js?v=1" defer></script><!-- 🔎 Relecture d’une fiche : prouvé, supposé, manque -->
 <script src="assets/js/app-a-trier.js?v=5" defer></script>
 <script src="assets/js/heritage-comptes-famille.js?v=5" defer></script>
 <script src="assets/js/app-htr-correction.js?v=2" defer></script>

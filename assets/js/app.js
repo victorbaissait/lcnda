@@ -386,6 +386,7 @@
         'genealogie-fiches-impression', // 📒 🖨 Fiches : la mise en page à l’impression par défaut (format, sens, marges, en-tête, pied, numéros ; heritage-fiches-plus2.js)
         'genealogie-enquete-perso','genealogie-enquete-modeles', // 🧩 page d’une enquête à la carte : réglage par défaut des nouvelles enquêtes, mes modèles (heritage-enquete-perso.js)
         'genealogie-autour-lieu', // 🗺 Tout autour d’un lieu : rayon, quoi, vue, réglages (app-autour-lieu.js)
+        'genealogie-notes-rapides', // 📝 Notes rapides : place et taille du panneau, tri, dossier ouvert (app-notes-rapides.js ; les notes sont dans la base)
         'genealogie-liseuse', // 📖 la Liseuse d’un recueil : fond, police, filtres, transcription, page retenue ; 🖼 « Voir la ligne de l’image » (heritage-liseuse.js)
         'genealogie-carte-libre', // 🖌 Carte à dessiner : mes styles, sections ouvertes (heritage-carte-libre.js) ; .envoi : derniers choix de « 📤 Envoyer vers… » ; .planche : réglages de la planche (heritage-carte-libre-export.js, -planche.js)
         'genealogie-lot-n', // 🏛 Archives et mémoire : sujets affichés (app-lot-n-archives.js)
@@ -4923,6 +4924,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // R5 (audit des onglets) : le socle commun à chaque onglet — chaque onglet donne ses gestes dans LCNDA_EXT.tabShortcuts[module]
         sc('tab_export','move','Exporter ce que montre l’onglet ouvert (⤓ Exporter)','Mod+E','global',()=>runTabShortcut('export'),{noTyping:true,menu:true}),
         sc('column_search','move','Chercher dans la colonne de gauche','/','global',()=>focusColumnSearch(),{noTyping:true,when:()=>!!columnSearchInput()}),
+        sc('quick_notes','move','📝 Notes rapides : ouvrir ou fermer, au-dessus de l’écran','Mod+Alt+N','any',()=>window.LCNDA_EXT?.notesRapides?.toggle?.(),{menu:true,when:()=>!!window.LCNDA_EXT?.notesRapides?.allowed?.()}), // 📝 app-notes-rapides.js (⌥⌘N / Ctrl+Alt+N : libre partout)
     ];
     // Raccourcis du système : une touche choisie ici ne marcherait pas (ou ferait autre chose). « all » = les trois systèmes,
     // pour les raccourcis du menu de l'application (copier, coller, recharger…).
@@ -4975,7 +4977,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
      * Valeur lue à l'affichage : un raccourci personnalisé dans Réglages → Raccourcis est pris en compte. */
     const SHORTCUT_BUTTONS=[['#new-person','new_person'],['[data-edit-person-inline]','edit_person'],['[data-toggle-bookmark]','bookmark'],['[data-print-person]','print'],
         ['[data-add-event-inline]','add_event'],['[data-add-media-inline]','add_media'],['[data-add-source-inline]','add_source'],
-        ['#side-panel-open','split'],['#new-window-open','new_window'],['#auto-backup-save-now','backup_now'],
+        ['#side-panel-open','split'],['#new-window-open','new_window'],['#notes-rapides-open','quick_notes'],['#auto-backup-save-now','backup_now'],
         ['#lightbox-prev','viewer_prev'],['#lightbox-next','viewer_next'],['#rotate-media-right','viewer_rotate'],
         ['[data-insert="[illisible]"]','tr_illegible'],['[data-insert="[?]"]','tr_uncertain'],['[data-battue-registers]','battue_registers']];
     // Touches fixes (non personnalisables) : Échap ferme la visionneuse et la barre « Chercher dans l’écran »
