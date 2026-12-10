@@ -72,6 +72,8 @@
 /* ── 🎯 qualité, 🥧 camembert, 🕸 écarter ── */
 .map-marker.cpl-q { background: var(--kind-color) !important; }
 .map-cluster.is-pie { color: #fff; text-shadow: 0 0 2px #000, 0 0 3px #000; }
+.map-marker.is-pie { border-radius: 50%; transform: translate(-50%,-50%); color: #fff; text-shadow: 0 0 2px #000, 0 0 3px #000; }
+.map-marker.is-pie span { transform: none !important; background: rgba(0, 0, 0, .45); padding: 0 3px; color: #fff !important; }
 .map-cluster.is-pie span { background: rgba(0, 0, 0, .45); padding: 0 3px; }
 .map-marker.is-spread { z-index: 4; }
 

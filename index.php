@@ -226,7 +226,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/successions.css?v=3">
     <link rel="stylesheet" href="assets/css/plus-famille.css?v=2">
     <link rel="stylesheet" href="assets/css/cartes-outils.css?v=1">
-    <link rel="stylesheet" href="assets/css/carte-ajouts.css?v=2"><!-- 🗺 Carte : les ajouts (heritage-carte-ajouts.js) -->
+    <link rel="stylesheet" href="assets/css/carte-ajouts.css?v=3"><!-- 🗺 Carte : les ajouts (heritage-carte-ajouts.js) -->
     <link rel="stylesheet" href="assets/css/tout-chercher.css?v=1"><!-- 🔎 Recherche › Tout chercher (app-tout-chercher.js) ; « Poser une question » sur toute la largeur -->
     <link rel="stylesheet" href="assets/css/carte-libre.css?v=7">
     <link rel="stylesheet" href="assets/css/carte-libre-outils.css?v=3">
@@ -1292,7 +1292,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-chronologie.js?v=19" defer></script>
 <script src="assets/js/app-comparaison.js?v=13" defer></script>
 <script src="assets/js/app-carte-couleurs.js?v=7" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
-<script src="assets/js/app-carte.js?v=29" defer></script>
+<script src="assets/js/app-carte.js?v=30" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=34" defer></script>
 <script src="assets/js/app-enquetes.js?v=34" defer></script>
 <script src="assets/js/app-enquetes-six.js?v=3" defer></script><!-- 🕵️ Enquêtes : 📷 Enquête photo et 📌 Pistes (grille 3 × 2) -->
