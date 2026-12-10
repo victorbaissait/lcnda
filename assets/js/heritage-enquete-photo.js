@@ -98,6 +98,7 @@
     let tool = null; // l'enquête ouverte
     async function open(id, opts = {}) {
         let data; try { data = await get('get', {id}); } catch (e) { toast(e.message, 'error'); return null; }
+        if (data.inquiry?.kind === 'video' && ext.enqueteVideo?.open) return ext.enqueteVideo.open(id, opts); // 🎞 heritage-enquete-video.js
         document.querySelector('dialog.ep-dlg')?.close();
         const dlg = document.createElement('dialog'); dlg.className = 'modal ep-dlg'; dlg.dataset.noFoot = '1'; dlg.dataset.ownClose = '1';
         document.body.appendChild(dlg); ext.fullInit?.(dlg, 'enquete-photo', true); dlg.showModal();
@@ -639,10 +640,17 @@
             const box = this.dlg.querySelector('[data-ep-side]'); if (!box) return;
             const nS = ext.enquetePhotoAides?.suggestions ? ext.enquetePhotoAides.suggestions(this.api()).length : 0;
             const tabs = [['questions', T('Questions')], ['clues', T('Indices ({n})', {n: this.clues.length})], ['search', T('Recherches ({n})', {n: nS})], ['aides', T('Aides')]];
+            // 📷 onglets ajoutés par d'autres fichiers (heritage-enquete-photo-zooms.js : « Vue d'ensemble et zooms » ; -journal.js : 📰 fragments, recoller, dater)
+            const xt = (ext.enquetePhotoTabs || []).filter(t => { try { return !t.when || t.when(this.api()); } catch (_) { return false; } });
+            xt.forEach(t => tabs.push([t.key, typeof t.label === 'function' ? t.label(this.api()) : T(t.label)]));
+            const xcur = xt.find(t => t.key === this.st.panel);
+            this.dlg.dataset.epTab = xcur?.wide ? this.st.panel : '';
+            xt.forEach(t => { if (t !== xcur) { try { t.leave?.(this.api()); } catch (_) {} } });
             box.innerHTML = `<div class="ui-tabs ep-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="${this.st.panel === k ? 'is-active' : ''}" aria-selected="${this.st.panel === k}" data-ep-panel="${k}">${esc(l)}</button>`).join('')}</div><div class="ep-panel" data-ep-pane></div>`;
             box.querySelector('.ep-tabs').onclick = e => { const b = e.target.closest('[data-ep-panel]'); if (b) { this.st.panel = b.dataset.epPanel; this.renderSide(); } };
             const pane = box.querySelector('[data-ep-pane]');
-            if (this.st.panel === 'font' && ext.enquetePhotoAides?.renderFont) ext.enquetePhotoAides.renderFont(this.api(), pane);
+            if (xcur) xcur.render(this.api(), pane);
+            else if (this.st.panel === 'font' && ext.enquetePhotoAides?.renderFont) ext.enquetePhotoAides.renderFont(this.api(), pane);
             else if (this.st.panel === 'clues') this.renderClues(pane);
             else if (this.st.panel === 'search') ext.enquetePhotoAides ? ext.enquetePhotoAides.renderSearches(this.api(), pane) : (pane.innerHTML = '');
             else if (this.st.panel === 'aides') ext.enquetePhotoAides ? ext.enquetePhotoAides.renderAides(this.api(), pane) : (pane.innerHTML = '');

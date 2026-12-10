@@ -47,6 +47,8 @@ declare(strict_types=1);
  * person_years (🕳 les années sans photo d'une personne) ; settings_json garde l'ordre supposé d'un album (albumOrder). Pas de table de plus.
  */
 
+require_once __DIR__ . '/enquete_photo_video.php'; // 📷 zooms · 🎞 enquête vidéo · 📰 fragments de journal · 🔎 « Déjà dans l'app ? » (ops zv_…)
+
 const EP_CERT = ['proven', 'probable', 'supposed', 'refuted'];
 const EP_KINDS = ['lieu', 'date', 'gens', 'objet', 'texte', 'support', 'dos', 'ciel', 'autre'];
 const EP_SOURCES = ['moi', 'ia', 'ombre', 'exif', 'en_ligne', 'donnees', 'repere', 'famille', 'compare', 'police', 'visage', 'atelier'];
@@ -89,6 +91,7 @@ function ep_ready(PDO $pdo): void
     if ($done) { return; }
     if (!$pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='photo_photographers'")->fetchColumn()) { ep_install($pdo); }
     ep_install_114($pdo);
+    epv_ensure($pdo); // colonne kind, zooms, fragments, « c'est la même » (lib/enquete_photo_video.php)
     $done = true;
 }
 /** 114 : 📮 les décors de studio d'un photographe (colonne, balustrade, toile peinte…), pour relier les « photos sœurs » */
@@ -223,7 +226,7 @@ function ep_list(PDO $pdo): array
         // ↺ du nouveau pour une enquête terminée : calculé ici, à la demande
         $re = []; if ((string) $r['status'] === 'done') { try { $packs ??= ep_packs(); $re = ep_reopen_hints($pdo, $r, $packs); } catch (Throwable $_) { $re = []; } }
         $out[] = ['id' => (int) $r['id'], 'title' => (string) $r['title'], 'status' => (string) $r['status'], 'n_images' => (int) $r['n_images'], 'n_clues' => (int) $r['n_clues'],
-            'place' => $c['place'] ?? null, 'date' => $c['date'] ?? null, 'thumb' => $th, 'updated_at' => (string) $r['updated_at'], 'created_at' => (string) $r['created_at'], 'is_private' => (int) $r['is_private'], 'reopen' => $re];
+            'kind' => (string) ($r['kind'] ?? 'photo'), 'place' => $c['place'] ?? null, 'date' => $c['date'] ?? null, 'thumb' => $th, 'updated_at' => (string) $r['updated_at'], 'created_at' => (string) $r['created_at'], 'is_private' => (int) $r['is_private'], 'reopen' => $re];
     }
     return ['inquiries' => $out];
 }
@@ -279,7 +282,7 @@ function ep_get(PDO $pdo, int $id): array
             $privNames = [];
         }
     } catch (Throwable $_) {}
-    return ['inquiry' => ['id' => (int) $q['id'], 'title' => (string) $q['title'], 'status' => (string) $q['status'], 'notes' => (string) $q['notes'], 'settings' => $settings, 'private_names' => $privNames,
+    return ['inquiry' => ['id' => (int) $q['id'], 'kind' => (string) ($q['kind'] ?? 'photo'), 'title' => (string) $q['title'], 'status' => (string) $q['status'], 'notes' => (string) $q['notes'], 'settings' => $settings, 'private_names' => $privNames,
         'reopen' => (static function () use ($pdo, $q) { try { return ep_reopen_hints($pdo, $q); } catch (Throwable $_) { return []; } })(),
         'conclusion' => $conclusion, 'is_private' => (int) $q['is_private'], 'created_at' => (string) $q['created_at'], 'updated_at' => (string) $q['updated_at'],
         'images' => $images, 'clues' => $clues, 'hypotheses' => $hyps, 'links' => ep_links($pdo, $id), 'journal' => $jr->fetchAll(PDO::FETCH_ASSOC)],
@@ -900,7 +903,8 @@ function ep_create(PDO $pdo, array $d): array
     $ids = ep_need_media($pdo, is_array($d['media_ids'] ?? null) ? $d['media_ids'] : []);
     $title = ep_text($d['title'] ?? '', 160);
     if ($title === '') { $title = $ids ? (string) (ep_media_row($pdo, $ids[0])['title'] ?: i18n_t('Enquête photo')) : i18n_t('Enquête photo'); }
-    $pdo->prepare('INSERT INTO photo_inquiries(title) VALUES(?)')->execute([$title]); $id = (int) $pdo->lastInsertId();
+    $kind = in_array($d['kind'] ?? '', EPV_INQ_KINDS, true) ? (string) $d['kind'] : 'photo'; // 📷 photo · 📰 journal · 🎞 vidéo
+    $pdo->prepare('INSERT INTO photo_inquiries(title, kind) VALUES(?,?)')->execute([$title, $kind]); $id = (int) $pdo->lastInsertId();
     ep_add_images($pdo, $id, $ids);
     ep_journal_add($pdo, $id, i18n_t('Enquête commencée'), i18n_t('{n} image(s)', ['n' => count($ids)]));
     log_change($pdo, 'photo_inquiry', $id, 'create', 'Enquête photo créée');
@@ -1320,6 +1324,7 @@ function ep_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): n
         ep_ready($pdo);
         if (!$isWrite && $action === 'ep') {
             $op = (string) ($_GET['op'] ?? '');
+            if (str_starts_with($op, 'zv_')) { json_response(epv_dispatch_get($pdo, $op)); } // lib/enquete_photo_video.php
             json_response(match ($op) {
                 'list' => ep_list($pdo),
                 'get' => ep_get($pdo, safe_int($_GET['id'] ?? 0)),
@@ -1359,7 +1364,7 @@ function ep_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): n
             $op = (string) ($payload['op'] ?? '');
             $own = !$pdo->inTransaction(); if ($own) { $pdo->beginTransaction(); }
             try {
-                $res = match ($op) {
+                $res = str_starts_with($op, 'zv_') ? epv_dispatch_write($pdo, $op, $payload) : match ($op) { // zv_… : lib/enquete_photo_video.php
                     'create' => ep_create($pdo, $payload),
                     'update' => ep_update($pdo, $payload),
                     'delete' => ep_delete($pdo, $payload),

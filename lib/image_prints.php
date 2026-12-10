@@ -249,6 +249,12 @@ function imgprint_all(PDO $pdo, int $algo): array
                 'links' => $links[$id] ?? ['n' => 0], 'print' => $data];
         }
     }
+    // 🔒 consultation ou appareil invité : les photos d'une personne vivante ou d'une fiche confidentielle ne sont jamais rendues (🔎 « Déjà dans l'app ? »)
+    if ($out && ((function_exists('kiosk_state') && !empty(kiosk_state()['on'])) || (function_exists('lan_device') && lan_device()))) {
+        if (!function_exists('ep_media_private')) { require_once __DIR__ . '/enquete_photo.php'; }
+        $hidden = ep_media_private($pdo, array_column($out, 'id'));
+        $out = array_values(array_filter($out, static fn($it) => !isset($hidden[$it['id']])));
+    }
     return ['algo' => $algo, 'items' => $out, 'status' => imgprint_status($pdo, $algo)];
 }
 

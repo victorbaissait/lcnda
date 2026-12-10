@@ -44,13 +44,15 @@
         const help = part === 'photo' ? T('Une photo à faire parler : le lieu, la date, les gens. Chaque enquête garde ses indices et sa conclusion.')
             : T('Les pistes de toutes tes enquêtes en une liste : celles qui ne sont pas faites d’abord.');
         content.innerHTML = `${tabs}<div class="enq-bar" data-enq-bar></div><p class="enquetes-tab-help">${esc(help)}</p>`;
-        footer.innerHTML = part === 'photo' && !kiosk() ? `<button type="button" class="button small" id="new-photo-inquiry">＋ ${esc(T('Nouvelle enquête photo'))}</button>` : '';
+        footer.innerHTML = part === 'photo' && !kiosk() ? `<button type="button" class="button small" id="new-photo-inquiry">＋ ${esc(T('Nouvelle enquête photo'))}</button>${ext.enqueteVideo ? `<button type="button" class="button small secondary" id="new-video-inquiry">🎞 ${esc(T('Nouvelle enquête vidéo'))}</button>` : ''}` : '';
         footer.querySelector('#new-photo-inquiry')?.addEventListener('click', () => newPhoto());
+        footer.querySelector('#new-video-inquiry')?.addEventListener('click', () => ext.enqueteVideo?.newVideo()); // 🎞 heritage-enquete-video.js
         side = part;
         const again = () => { const st = S(); st.currentInvestigationId = 0; render(part); };
         if (part === 'photo') {
             bars.photo = UI().listBar?.({key: 'enquetes-photo', search: {placeholder: T('Chercher une enquête photo… (titre, lieu, date)')},
-                filters: [{id: 'status', label: T('État'), type: 'radio', options: [['all', T('Toutes')], ['open', T('En cours')], ['done', T('Terminées')]], value: 'all', dflt: 'all'}],
+                filters: [{id: 'status', label: T('État'), type: 'radio', options: [['all', T('Toutes')], ['open', T('En cours')], ['done', T('Terminées')]], value: 'all', dflt: 'all'},
+                    {id: 'kind', label: T('Sorte'), type: 'radio', options: [['all', T('Toutes')], ['photo', `📷 ${T('Photo')}`], ['journal', `📰 ${T('Fragments de journal')}`], ['video', `🎞 ${T('Vidéo')}`]], value: 'all', dflt: 'all'}],
                 view: {key: 'enquetes-photo', dflt: 'cards', what: T('enquêtes photo')},
                 sort: {options: [['', T('Par défaut')], ['alpha_asc', T('Alphabétique (A → Z)')], ['alpha_desc', T('Alphabétique (Z → A)')], ['date_asc', T('Date d’ajout (anciennes d’abord)')], ['date_desc', T('Date d’ajout (récentes d’abord)')]], value: ''},
                 onChange: again}) || null;
@@ -100,17 +102,18 @@
         let list = [];
         try { list = (await EP()._get('list')).inquiries || []; } catch (e) { if (!here('photo', token)) return; ws().innerHTML = `<section class="page enq-six-page"><p class="empty-line">${esc(e.message)}</p></section>`; return; }
         if (!here('photo', token)) return;
-        const st = barState('photo'), q = fold(st.q), status = st.filters.status || 'all';
-        let rows = list.filter(x => (status === 'all' || (status === 'done' ? x.status === 'done' : x.status !== 'done'))
+        const st = barState('photo'), q = fold(st.q), status = st.filters.status || 'all', kindF = st.filters.kind || 'all';
+        let rows = list.filter(x => (status === 'all' || (status === 'done' ? x.status === 'done' : x.status !== 'done')) && (kindF === 'all' || (x.kind || 'photo') === kindF)
             && (!q || fold([x.title, x.place?.name, x.date?.text].join(' ')).includes(q)));
         const by = {alpha_asc: (a, b) => String(a.title).localeCompare(String(b.title), 'fr', {sensitivity: 'base'}), alpha_desc: (a, b) => String(b.title).localeCompare(String(a.title), 'fr', {sensitivity: 'base'}),
             date_asc: (a, b) => String(a.created_at).localeCompare(String(b.created_at)), date_desc: (a, b) => String(b.created_at).localeCompare(String(a.created_at))}[st.sort];
         if (by) rows = rows.slice().sort(by);
         const ro = kiosk();
-        const items = rows.map(x => ({thumb: x.thumb ? `<img src="media/${encodeURIComponent(x.thumb)}" alt="" loading="lazy">` : '<span class="ui-card-ico">📷</span>', name: x.title || T('Enquête photo'),
+        const KIND_ICO = {video: '🎞', journal: '📰'};
+        const items = rows.map(x => ({thumb: x.thumb && x.kind !== 'video' ? `<img src="media/${encodeURIComponent(x.thumb)}" alt="" loading="lazy">` : `<span class="ui-card-ico">${KIND_ICO[x.kind] || '📷'}</span>`, name: x.title || (x.kind === 'video' ? T('Enquête vidéo') : T('Enquête photo')),
             open: `data-eps-open="${x.id}"`, attrs: `data-eps-row="${x.id}"`,
             lines: [[x.place?.name ? `🗺 ${x.place.name}` : '', x.date?.text ? `📅 ${x.date.text}` : ''].filter(Boolean).join(' · '), `${plural(Number(x.n_images || 0), 'image', 'images')} · ${plural(Number(x.n_clues || 0), 'indice', 'indices')}`],
-            badges: [{text: photoStatus(x)[0], kind: photoStatus(x)[1]}, ...((x.reopen || []).length ? [{text: `🔔 ${T('Du nouveau')}`, kind: 'green', title: x.reopen[0].label || ''}] : []), ...(Number(x.is_private) ? [{text: `🔒 ${T('Confidentielle')}`, kind: 'grey'}] : [])],
+            badges: [...(x.kind === 'video' ? [{text: `🎞 ${T('Vidéo')}`, kind: 'blue'}] : x.kind === 'journal' ? [{text: `📰 ${T('Journal')}`, kind: 'blue'}] : []), {text: photoStatus(x)[0], kind: photoStatus(x)[1]}, ...((x.reopen || []).length ? [{text: `🔔 ${T('Du nouveau')}`, kind: 'green', title: x.reopen[0].label || ''}] : []), ...(Number(x.is_private) ? [{text: `🔒 ${T('Confidentielle')}`, kind: 'grey'}] : [])],
             when: x.updated_at, whenLabel: 'Modifiée',
             menu: ro ? [] : [`<button type="button" data-eps-rename="${x.id}">✎ ${esc(T('Renommer'))}</button>`, `<button type="button" data-eps-del="${x.id}">🗑 ${esc(T('Supprimer'))}</button>`],
             actions: ''}));
@@ -118,7 +121,7 @@
         const AID = ext.enquetePhotoAides?.openGlobal;
         const more = AID ? [['wall', '🧱', 'Mur des photos sans nom'], ['exercice', '🎓', 'Exercice'], ['photographes', '📮', 'Photographes'], ['reperes', '📒', 'Repères']].map(([k, i, l]) => `<button type="button" data-eps-x="${k}">${i} ${esc(T(l))}</button>`) : [];
         ws().innerHTML = `<section class="page enq-six-page enq-photo-page">${UI().pageHeader({title: T('Enquêtes photo'), help: esc(T('Toutes tes enquêtes photo : ouvre-en une pour reprendre ses indices, ou commence-en une sur d’autres images.')),
-            primary: ro ? '' : `<button type="button" class="button" data-eps-new>＋ ${esc(T('Nouvelle enquête photo'))}</button>`, more})}
+            primary: ro ? '' : `<button type="button" class="button" data-eps-new>＋ ${esc(T('Nouvelle enquête photo'))}</button>${ext.enqueteVideo ? ` <button type="button" class="button secondary" data-eps-new-video>🎞 ${esc(T('Nouvelle enquête vidéo'))}</button>` : ''}`, more})}
             <div class="inv-countbar"><span class="muted">${esc(plural(rows.length, 'enquête photo', 'enquêtes photo'))}</span></div>
             ${rows.length ? (view === 'cards' || !UI().listTableHtml ? UI().cardsHtml(items) : photoTable(rows, items)) : emptyHtml(list.length ? 'Aucune enquête photo dans cette sélection.' : 'Aucune enquête photo pour l’instant.', '📷', 'Une enquête photo cherche où, quand et qui sur une image : choisis une ou plusieurs images pour commencer.')}</section>`;
         const page = ws().querySelector('.enq-photo-page');
@@ -126,6 +129,7 @@
         page.addEventListener('click', async e => {
             const o = e.target.closest('[data-eps-open]'); if (o) { e.preventDefault(); await EP().open(Number(o.dataset.epsOpen), {onClose: () => { if (S().enquetesTab === 'photo') render('photo'); }}); return; }
             if (e.target.closest('[data-eps-new]')) return newPhoto();
+            if (e.target.closest('[data-eps-new-video]')) return ext.enqueteVideo?.newVideo(); // 🎞 heritage-enquete-video.js
             const x = e.target.closest('[data-eps-x]'); if (x) return AID?.(x.dataset.epsX, {open: EP().open, create: EP().create, again: () => render('photo')});
             const rn = e.target.closest('[data-eps-rename]'); if (rn) { const id = Number(rn.dataset.epsRename), row = list.find(r => Number(r.id) === id); const name = await A().askText?.({title: T('Renommer l’enquête photo'), value: row?.title || '', okLabel: T('Renommer')}); if (name == null || !String(name).trim()) return; try { await EP()._post('update', {id, title: String(name).trim()}); render('photo'); } catch (err) { toast(err.message, 'error'); } return; }
             const dl = e.target.closest('[data-eps-del]'); if (dl) {
