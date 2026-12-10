@@ -198,6 +198,9 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding: 'utf8', e
             await page.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, {kind: 'columns'})); await page.waitForTimeout(1500);
             await page.click('.h-dg-dlg [data-dg-tab=opts]'); await page.waitForTimeout(800);
             const st = await page.evaluate(() => { const d = document.querySelector('.h-dg-dlg'); return {units: [...d.querySelectorAll('.ui-unit-u')].map(x => x.textContent), tog: d.querySelectorAll('.h-dg-opts .ui-toggle').length, bad: [...d.querySelectorAll('label')].filter(l => /\((px|%|°)\)/.test(l.textContent)).length}; });
+            // (les cases « oui / non » de la présentation sont dans ⚙️ Personnaliser depuis « Partir des données » : heritage-diagram-source.js, presentational)
+            await page.click('.h-dg-dlg [data-dg-tab=perso]'); await page.waitForTimeout(800);
+            st.tog = await page.evaluate(() => document.querySelectorAll('.h-dg-dlg .h-dg-pane .ui-toggle').length);
             assert.ok(st.units.includes('px'), st.units.join(',')); assert.ok(st.tog >= 1); assert.equal(st.bad, 0);
             if (shots) await page.screenshot({path: path.join(shots, 'k17-diagramme.png')});
             await page.evaluate(() => document.querySelectorAll('.h-dg-dlg').forEach(d => { d.close(); d.remove(); }));

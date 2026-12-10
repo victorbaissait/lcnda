@@ -85,7 +85,7 @@ step('K14 : « ⋯ » ouvre toujours le menu de l’app ; le clic droit aussi', 
     if (cm.some(bk)) assert.match(all['heritage-connexions.js'], /UI\(\)\.menuAt\?\.\(ptOf\(anchor\), rows, \{title: n > 1 \? T\('Dans quel panier \? \(\{n\}\)'/);
     for (const [f, n, l] of cm.filter(x => !bk(x))) assert.ok(/contextMenu|e => e\.preventDefault\(\)\);/.test(l) || /contextMenu/.test(all[f].split('\n').slice(n - 1, n + 6).join('\n')) || viaMethod(f, l) || viaFunction(f, n), `${f}:${n}`);
     assert.doesNotMatch(all['heritage-keynote.js'], /contextmenu', e => \{ e\.preventDefault\(\); prev\(\); \}/);
-    assert.match(all['app-ui.js'], /UI\.menuAt = \(anchor, items, \{title = '', onClose = null, at = null\}/);
+    assert.match(all['app-ui.js'], /UI\.menuAt = \(anchor, items, \{title = '', onClose = null, at = null, id = '', reorder = true\}/);
 });
 step('K12 : la bulle ne reçoit plus « (⌘S) » ajouté au title', () => {
     assert.doesNotMatch(all['app-harmony.js'], /el\.title = `\$\{t\} \(\$\{k\}\)`/);

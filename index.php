@@ -92,7 +92,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/blocs.css?v=1">
     <link rel="stylesheet" href="assets/css/blocs-personne-plus.css?v=1"><!-- 🧩 blocs de la fiche en plus, modèles de l’Éditeur de blocs -->
     <link rel="stylesheet" href="assets/css/blocs-fenetres.css?v=2"><!-- 🧩 les fenêtres « ajouter / créer un bloc » : une seule mise en page (Nouveau bloc, Fiche, Enquête, bloc composé) -->
-    <link rel="stylesheet" href="assets/css/cadres.css?v=19"><!-- 🖌 cadres des blocs, widgets et sections -->
+    <link rel="stylesheet" href="assets/css/cadres.css?v=20"><!-- 🖌 cadres des blocs, widgets et sections -->
     <link rel="stylesheet" href="assets/css/creations.css?v=1">
     <link rel="stylesheet" href="assets/css/puzzle.css?v=3">
     <link rel="stylesheet" href="assets/css/labyrinthe.css?v=1">

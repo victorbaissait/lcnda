@@ -1034,7 +1034,7 @@
         p25bayes: {icon: '⚖', label: 'Poids des indices (une chaîne bayésienne)', group: GE, render: bayesD, legend: 'bottom', sample: sampleBayes,
             help: 'Une hypothèse, sa probabilité au départ, puis chaque indice avec son rapport de vraisemblance (combien de fois plus probable si l’hypothèse est vraie) : la barre monte ou descend à chaque marche. Une aide au raisonnement, pas une preuve.',
             grids: [{key: 'rows', label: 'Les indices (dans l’ordre)', cols: [C('clue', 'Indice'), C('lr', 'Rapport de vraisemblance (3, 1/2…)'), C('note', 'Note')]}],
-            options: [C('hyp', 'L’hypothèse'), C('prior', 'Probabilité au départ (%)', 'number', {min: 0, max: 100, def: 50}), COLOR('barColor', 'Couleur du départ', '#1f4e79'), COLOR('upColor', 'Couleur : renforce', '#2e7d32'), COLOR('downColor', 'Couleur : affaiblit', '#b03a2e')]},
+            options: [C('hyp', 'L’hypothèse'), C('prior', 'Probabilité au départ', 'number', {unit: '%', min: 0, max: 100, def: 50}), COLOR('barColor', 'Couleur du départ', '#1f4e79'), COLOR('upColor', 'Couleur : renforce', '#2e7d32'), COLOR('downColor', 'Couleur : affaiblit', '#b03a2e')]},
         p25cites: {icon: '👥', label: 'Qui est cité avec qui dans les actes (réseau)', group: GE, render: cites, legend: 'bottom', sample: sampleCites,
             help: 'Les personnes nommées ensemble dans un même acte (les intéressés, les participants, les témoins) : un trait entre deux personnes, d’autant plus épais qu’elles sont citées ensemble souvent. Voisins, cousins, notables du village s’y voient.',
             grids: [{key: 'rows', label: 'Les actes', cols: [C('act', 'Acte'), C('year', 'Année', 'number'), PEOPLE('Personnes citées (séparées par « ; »)')]}],
@@ -1092,7 +1092,7 @@
         p25slider: {icon: '↔', label: 'Deux diagrammes à curseur (avant, après)', group: PR, render: slider, noLegend: true, sample: sampleSlider,
             help: 'Deux de tes diagrammes enregistrés l’un sur l’autre, et un curseur à glisser : à gauche le premier, à droite le second. Pour comparer deux époques, deux branches, deux versions.',
             grids: [{key: 'rows', label: 'Les diagrammes', cols: [C('name', 'Nom'), C('show', 'Montrer (oui)'), C('spec', 'Diagramme (enregistré)')]}],
-            options: [C('pos', 'Position du curseur (%)', 'range', {min: 0, max: 100, def: 50, noKeep: true}), COLOR('handleColor', 'Couleur du curseur', '#1d1d1f')]},
+            options: [C('pos', 'Position du curseur', 'range', {unit: '%', min: 0, max: 100, def: 50, noKeep: true}), COLOR('handleColor', 'Couleur du curseur', '#1d1d1f')]},
     };
     const APPS = {
         p25delays: [['base', '🌳 Les actes datés au jour près de ma base', delaysFrom]], p25renamed: [['base', '🌳 Les fratries de ma base', renamedFrom]], p25godside: [['base', '🕊 Les parrains et marraines de ma base', godFrom]],

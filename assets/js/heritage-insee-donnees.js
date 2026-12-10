@@ -147,8 +147,8 @@
                 {key: 'd_total', label: 'Décès 2008 → 2025', type: 'number'}, {key: 'solde', label: 'Solde naturel 2008 → 2025', type: 'number'}],
             geo: r => (r.lat != null ? [r.lat, r.lon] : null), open: r => openEtatCivil(r.code)}),
         pack('insee_ev', {id: 'insee_ev', icon: '⏳', label: 'Espérance de vie par département, depuis 1975 (Insee)', group: 'Le monde', theme: 'prix', source: 'Insee, DEP4 (Licence Ouverte 2.0)', sourceUrl: U.ev,
-            fields: [{key: 'dep', label: 'Département', type: 'enum'}, {key: 'code', label: 'Code', type: 'text'}, {key: 'year', label: 'Année', type: 'year'}, {key: 'ev_f', label: 'Femmes (années)', type: 'number'},
-                {key: 'ev_h', label: 'Hommes (années)', type: 'number'}, {key: 'ecart', label: 'Écart femmes − hommes', type: 'number'}, {key: 'deces', label: 'Décès', type: 'number'}, {key: 'taux', label: 'Mortalité (‰)', type: 'number'}],
+            fields: [{key: 'dep', label: 'Département', type: 'enum'}, {key: 'code', label: 'Code', type: 'text'}, {key: 'year', label: 'Année', type: 'year'}, {key: 'ev_f', label: 'Femmes', unit: 'années', type: 'number'},
+                {key: 'ev_h', label: 'Hommes', unit: 'années', type: 'number'}, {key: 'ecart', label: 'Écart femmes − hommes', type: 'number'}, {key: 'deces', label: 'Décès', type: 'number'}, {key: 'taux', label: 'Mortalité (‰)', type: 'number'}],
             period: r => [r.year, r.year], defaultSort: ['year', 'desc'], open: r => openEv(r.code)}),
         {id: 'link_insee_noms', icon: '🔤', label: 'Noms de famille (Insee, 1891 → 2000) : lien seulement', group: 'La personne', theme: 'noms', online: true, source: 'Insee, Fichier des noms (Licence Ouverte 2.0)', sourceUrl: U.noms, link: () => openNoms()});
 

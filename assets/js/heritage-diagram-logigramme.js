@@ -903,7 +903,7 @@
             sample: sampleStates},
         probtree: {icon: '🎲', label: 'Arbre de possibilités en %', group: 'Liens', render: probtree, noLegend: true, follow: true, vector: true, noCrit: true,
             help: 'Chaque branche a sa chance en % ; les chances se multiplient en descendant (60 % puis 70 % → 42 %). Pour peser des hypothèses : d’où vient un ancêtre, qui sont ses parents. Les branches d’un même point devraient faire 100 % : sinon ⚠.',
-            grids: [{key: 'rows', label: 'Les branches', cols: [C('from', 'Depuis (vide = le départ)'), C('name', 'Nom (unique)'), C('prob', 'Chance (%)', 'number'), C('color', 'Couleur', 'color')]}],
+            grids: [{key: 'rows', label: 'Les branches', cols: [C('from', 'Depuis (vide = le départ)'), C('name', 'Nom (unique)'), C('prob', 'Chance', 'number', {unit: '%'}), C('color', 'Couleur', 'color')]}],
             options: [C('root', 'Nom du départ'), C('cum', 'Écrire le produit des chances', 'select', {choices: [['leaves', 'Au bout des branches'], ['all', 'Partout'], ['none', 'Nulle part']], def: 'leaves'}),
                 C('decimals', 'Chiffres après la virgule', 'range', {min: 0, max: 2, def: 1}), DIR_OPT('lr'), GAP, BOXW, C('rootColor', 'Couleur du départ', 'color', {def: '#ffe08a'})],
             sample: sampleProb},

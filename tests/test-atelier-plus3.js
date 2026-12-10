@@ -197,7 +197,7 @@ echo json_encode(['m' => $m, 'pierre' => $pierre, 'liv' => $liv, 'a1' => $a1, 'a
         await p.evaluate(() => document.querySelector('dialog.h-txb-dlg [data-x]')?.click()); await sleep(200);
 
         /* ═════ 10 ✏️ rayé, ajout, marge ═════ */
-        await select('douze'); await menu('Édition', 'Rayé, ajout'); out.marksMenu = await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu [role="menuitem"]')].map(b => b.textContent.replace(/\s+/g, ' ').trim()));
+        await select('douze'); await menu('Édition', 'Rayé, ajout'); out.marksMenu = await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu [role="menuitem"]:not([data-menu-cfg])')].map(b => b.textContent.replace(/\s+/g, ' ').trim()));
         await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu [role="menuitem"]')].find(b => /Mot rayé/.test(b.textContent)).click()); await sleep(300);
         await p.evaluate(d => { const a = document.querySelector(`${d} [data-tx-body]`); const s = a.value.indexOf('fils légitime'); a.focus(); a.setSelectionRange(s, s + 4); }, D);
         await menu('Édition', 'Rayé, ajout'); await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu [role="menuitem"]')].find(b => /Ajouté entre les lignes/.test(b.textContent)).click()); await sleep(300);

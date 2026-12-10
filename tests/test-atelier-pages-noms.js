@@ -346,7 +346,7 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
         await t('👥 « Catherine LAERAP » → « Catherine LACROIX » dans le texte : « Ce que l’app a trouvé » suit sans clic ; la personne gardée (et sa fiche) aussi ; l’écarté reste écarté', async () => {
             await openAct(3); await detect();
             assert.ok(await cardOf('Catherine LAERAP'), JSON.stringify(await cards()));
-            // garder Catherine, relier à la fiche n° 1 ; écarter Martin ROUX
+            // garder Catherine, relier à sa fiche (id 1) ; écarter Martin ROUX
             await p.evaluate(([d, k]) => document.querySelector(`${d} [data-tf-keep="${k}"]`).click(), [D, (await cardOf('Catherine LAERAP')).k]); await sleep(300);
             await p.evaluate(() => { const g = document.querySelector('dialog.h-tx-dlg').txApi.get(); g.data.people.find(x => /LAERAP/.test(x.name)).person_id = 1; });
             await more('Martin ROUX'); await pickMenu('Écarter'); assert.equal((await cardOf('Martin ROUX')).off, true);
@@ -355,7 +355,9 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
             assert.equal(await cardOf('Catherine LAERAP'), undefined);
             const kept = (await get()).data.people.find(x => x.person_id === 1); assert.equal(kept.name, 'Catherine LACROIX'); assert.equal(kept.role, 'sujet');
             assert.equal((await cardOf('Martin ROUX')).off, true, 'toujours écarté');
-            assert.equal(await p.evaluate(d => document.querySelector(`${d} [data-tf-card] .h-tx-linked`)?.textContent || '', D).then(x => /fiche n° 1/.test(x)), true, 'la fiche reliée est toujours montrée');
+            // (la fiche reliée par son nom, jamais « fiche n° N » : app.js personNameSlot, rempli dès que le nom est lu)
+            await p.waitForFunction(d => /Catherine LACROIX/.test(document.querySelector(`${d} [data-tf-card] .h-tx-linked`)?.textContent || ''), D, {timeout: 5000}).catch(() => {});
+            assert.equal(await p.evaluate(d => document.querySelector(`${d} [data-tf-card] .h-tx-linked`)?.textContent || '', D).then(x => /Catherine LACROIX/.test(x)), true, 'la fiche reliée est toujours montrée');
             await shot('noms-trouve.png');
         });
         await t('👥 ✎ Renommer partout (le texte change, ↶ Annuler), puis sans toucher au texte (gardé quand le texte change)', async () => {

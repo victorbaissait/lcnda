@@ -828,7 +828,7 @@
         L.push({id: 'metros_trams', icon: '🚋', label: 'Tramways d’autrefois (réseaux et voies disparues)', group: 'Le monde', theme: 'routes', source: SOURCE, sourceUrl: 'https://www.wikidata.org/wiki/Wikidata:Licensing',
             installed: anyInstalled, install: installHost, painted, paintedOnMap: true, load: oldRows, defaultSort: ['from', 'asc'],
             fields: [{key: 'name', label: 'Tramway', type: 'text'}, {key: 'where', label: 'Lieu', type: 'enum'}, {key: 'what', label: 'Sorte', type: 'enum'}, {key: 'from', label: 'Ouverture', type: 'year'}, {key: 'to', label: 'Fermeture', type: 'year'},
-                {key: 'km', label: 'Longueur (km)', type: 'number'}, {key: 'wd', label: 'Wikidata', type: 'url'}, {key: 'osm', label: 'OpenStreetMap', type: 'url'}],
+                {key: 'km', label: 'Longueur', unit: 'km', type: 'number'}, {key: 'wd', label: 'Wikidata', type: 'url'}, {key: 'osm', label: 'OpenStreetMap', type: 'url'}],
             period: r => [r.from, r.to], geo: r => (r.lat != null ? [r.lat, r.lon] : null)});
     }
 
