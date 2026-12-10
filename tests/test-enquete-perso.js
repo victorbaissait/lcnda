@@ -422,7 +422,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         });
 
         /* ═════════ 15. 🧱 la bibliothèque commune des blocs riches (heritage-blocs-communs.js, heritage-blocs-communs2.js) ═════════ */
-        await t('🧱 bibliothèque commune : 🔍 recherche, rubriques ; les 112 sortes se créent dans le cadre commun, se remplissent (↶), se lisent en consultation, s’impriment', async () => {
+        await t('🧱 bibliothèque commune : 🔍 recherche, rubriques ; les 118 sortes se créent dans le cadre commun, se remplissent (↶), se lisent en consultation, s’impriment', async () => {
             const K21 = ['table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', 'map', 'query', 'excerpt', 'grid', 'kanban', 'sched', 'mail', 'chrono', 'ptree', 'htree', 'inv', 'voice', 'sketch',
                 // 🧱 lots 3 et 4 (heritage-blocs-communs3.js / 4.js ; essais à part : tests/test-blocs-communs34.js)
                 'cands', 'parishes', 'depouil', 'dnam', 'epoque', 'press', 'proof', 'next', 'share', 'files', 'thread', 'priv', 'tags',
@@ -439,12 +439,14 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
                 // ⚖️ bloc partagé « Dossier de succession » (heritage-blocs-succ.js ; essais à part : tests/test-successoral-plus4.js)
                 'succdos',
                 // 🧶 blocs-enquetes-3 (heritage-blocs-enquetes-3.js ; essais à part : tests/test-blocs-enquetes-3.js) : 6 nouveaux
-                'ariane', 'cotes', 'samename', 'spend', 'rlog', 'falsify'];
+                'ariane', 'cotes', 'samename', 'spend', 'rlog', 'falsify',
+                // 📒 blocs-fiches-3 (heritage-blocs-fiches-3.js ; essais à part : tests/test-blocs-fiches-3.js) : 6 nouveaux, aussi dans l’enquête
+                'oldword', 'dayl', 'song', 'plainsrc', 'further', 'credits'];
             const keep = await perso(ID.inv2);
             await openInv(ID.inv2); await organise();
             await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open] [data-blk-lib-q]');
             const lib = await p.evaluate(() => { const d = document.querySelector('dialog.enq-lib[open]'); return {x: [...d.querySelectorAll('[data-enq-lib-xkind]')].map(b => [b.dataset.enqLibXkind, b.closest('[data-blk-lib-grp]')?.dataset.blkLibGrp]), grps: [...d.querySelectorAll('[data-blk-lib-grp]')].map(x => x.dataset.blkLibGrp)}; });
-            assert.deepStrictEqual(lib.x.map(x => x[0]).sort(), [...K21].sort(), 'les 112 sortes, une fois chacune (74 + 23 de blocs-enquetes-2 + 8 de fiches-plus + 1 de blocs-succ + 6 de blocs-enquetes-3)');
+            assert.deepStrictEqual(lib.x.map(x => x[0]).sort(), [...K21].sort(), 'les 118 sortes, une fois chacune (74 + 23 de blocs-enquetes-2 + 8 de fiches-plus + 1 de blocs-succ + 6 de blocs-enquetes-3 + 6 de blocs-fiches-3)');
             assert.ok(lib.x.every(([, g]) => ['person', 'search', 'organize', 'conclude', 'epoque', 'share'].includes(g)), 'rangées dans les rubriques de l’enquête (et, lots 5 et 6, « Le lieu et l’époque », « Raconter et mettre en page ») : ' + JSON.stringify(lib.x));
             assert.deepStrictEqual(lib.grps.filter(g => ['person', 'search', 'organize', 'conclude', 'fiches'].includes(g)), ['person', 'search', 'organize', 'conclude', 'fiches'], 'les rubriques de toujours, d’abord et dans l’ordre');
             const shown = () => p.evaluate(() => { const d = document.querySelector('dialog.enq-lib[open]'); return {cards: [...d.querySelectorAll('[data-blk-lib-card]')].filter(x => !x.hidden).map(x => x.dataset.enqLibXkind || x.textContent.trim().slice(0, 20)), none: !d.querySelector('[data-blk-lib-none]').hidden}; });

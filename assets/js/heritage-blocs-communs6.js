@@ -47,7 +47,7 @@
         tabs: ['🗂', 'Onglets'], more: ['➕', 'En savoir plus'], space: ['␣', 'Espace / séparateur'], pbreak: ['✂', 'Saut de page à l’impression'], banner: ['🎏', 'Bandeau']};
     const LIB = [
         ['trade', 'Ce que faisait un métier d’autrefois, et qui l’exerçait dans la base'],
-        ['cost', 'Le prix du pain et du blé, une journée de salaire, une année — sourcés'],
+        ['cost', 'Prix et salaires de l’époque : le pain, le blé, une journée de travail — ceux de l’app et les tiens, sourcés'], // 🧾 + les valeurs à soi (heritage-blocs-fiches-3.js)
         ['names', 'Les prénoms les plus donnés une année, dans le département'],
         ['pop', 'La courbe des habitants d’une commune, l’année marquée'],
         ['travel', 'D’un lieu à l’autre : à pied, en diligence, en train, selon l’année'],
@@ -60,7 +60,7 @@
         ['more', 'Un texte replié : « En savoir plus » pour l’ouvrir'],
         ['space', 'Un espace ou un trait entre deux blocs'],
         ['pbreak', 'Une nouvelle page à l’impression'],
-        ['banner', 'Une grande bande en couleur ou en image, avec un titre'],
+        ['banner', 'Une grande bande, ou une couverture pour ouvrir la fiche : titre, sous-titre, image ou couleur'],
     ];
     const BOTH = ['enquete', 'fiche'];
     const HOSTS = Object.fromEntries(Object.keys(KINDS).map(k => [k, BOTH]));
@@ -150,7 +150,7 @@
         missing: [['p', 'La personne', 'person'], ['gen', 'Combien de générations', 'gen5']],
         more: [['sum', 'Le titre replié', 'text'], ['text', 'Le texte', 'area']],
         space: [['h', 'La hauteur (en points)', 'num'], ['line', 'Un trait au milieu', 'check']],
-        banner: [['t', 'Le titre', 'text'], ['sub', 'La ligne dessous', 'text'], ['bg', 'La couleur', 'color'], ['mid', 'Une image de fond (facultatif)', 'image'], ['al', 'Le titre', 'align']],
+        banner: [['size', 'Le format', 'size'], ['t', 'Le titre', 'text'], ['sub', 'La ligne dessous', 'text'], ['bg', 'La couleur', 'color'], ['mid', 'Une image de fond (facultatif)', 'image'], ['al', 'Le titre', 'align']],
     };
     const cityList = () => { const P = costCache(); return P ? Object.entries(P.c || {}).filter(([, x]) => x.pays === 'France').map(([k, x]) => [k, x.n]).sort((a, b) => a[1].localeCompare(b[1], 'fr')) : [['Paris', 'Paris']]; };
     const costCache = () => obj(cache.get('k6cost')?.r).P || null;
@@ -173,6 +173,7 @@
                 case 'sex': return `<label>${esc(T(label))}<select name="${k}">${[[0, 'Garçons et filles'], [1, 'Garçons'], [2, 'Filles']].map(([x, n]) => `<option value="${x}"${Number(v || 0) === x ? ' selected' : ''}>${esc(T(n))}</option>`).join('')}</select></label>`;
                 case 'gen5': return `<label>${esc(T(label))}<select name="${k}">${[1, 2, 3, 4, 5].map(x => `<option value="${x}"${Number(v || 2) === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`;
                 case 'city': return `<label>${esc(T(label))}<select name="${k}">${cityList().map(([x, n]) => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+                case 'size': return `<label>${esc(T(label))}<select name="${k}"><option value="band"${v !== 'cover' ? ' selected' : ''}>🎏 ${esc(T('Bandeau'))}</option><option value="cover"${v === 'cover' ? ' selected' : ''}>📕 ${esc(T('Couverture (grand titre, pour ouvrir la fiche)'))}</option></select></label>`; // 📕 heritage-blocs-fiches-3.js
                 case 'align': return `<label>${esc(T(label))}<select name="${k}"><option value="left"${v !== 'center' ? ' selected' : ''}>${esc(T('À gauche'))}</option><option value="center"${v === 'center' ? ' selected' : ''}>${esc(T('Au milieu'))}</option></select></label>`;
                 case 'color': return `<div class="span-2"><span class="pk-lab">${esc(T(label))}</span> <span data-k6-color="${k}"></span></div>`;
                 case 'image': return `<div class="span-2"><span class="pk-lab">${esc(T(label))}</span> <b data-k6-show="${k}">${esc(c.f ? String(c.f).split('/').pop() : '—')}</b> ${btn('data-k6-img', `🖼 ${esc(T('Choisir…'))}`)} ${btn('data-k6-noimg', esc(T('Sans image')))}</div>`;
@@ -236,9 +237,10 @@
 
     /* ═════════ 🥖 Coût de la vie ═════════ */
     function costHtml(c, o, H) {
-        const y = Number(c.y) || 0, t = tools(o, setBtn(y ? 'L’année et la ville' : 'Choisir l’année', !y));
-        if (!y) return empty('🥖', T('Choisis une année : le prix du pain et du blé, une journée de salaire, à ce moment-là.')) + t;
-        const L = loaded(c); if (L.wait) return wait(L.wait) + t; if (L.err) return failed(L.err) + t;
+        const y = Number(c.y) || 0, mine = ext.blocsFiches3?.costOwn?.(c, o, H) || {html: '', tools: ''}; // 🧾 les prix et salaires à soi, sourcés (heritage-blocs-fiches-3.js)
+        const t = tools(o, setBtn(y ? 'L’année et la ville' : 'Choisir l’année', !y && !mine.html) + mine.tools);
+        if (!y) return (mine.html || empty('🥖', T('Choisis une année : le prix du pain et du blé, une journée de salaire, à ce moment-là.'))) + t;
+        const L = loaded(c); if (L.wait) return mine.html + wait(L.wait) + t; if (L.err) return mine.html + failed(L.err) + t;
         const AF = window.LCNDA_AUTREFOIS, lines = [];
         if (AF?.worth) {
             const one = AF.worth({ok: true, kind: 'plain', value: 1}, y), e = one?.era, unit = e === 'livre' ? T('sous') : e === 'franc' ? T('francs') : e === 'nf' ? T('francs') : '€';
@@ -259,8 +261,8 @@
         }
         const R = obj(D.R); arr(R.items).filter(i => i.from && i.to && Number(String(i.from).slice(0, 4)) <= y && Number(String(i.to).slice(0, 4)) >= y).slice(0, 3)
             .forEach(i => lines.push(['📜', `${esc(i.text)} <small class="muted">${esc(T('Source : {s}', {s: i.source || ''}))}</small>${i.url ? ` ${srcLink(H, i.url, T('source'), o)}` : ''}`]));
-        if (!lines.length) return `<p class="enq-k-qhead">📅 <b>${esc(String(y))}</b></p>` + empty('🥖', T('Rien de connu pour cette année.')) + t;
-        return `<p class="enq-k-qhead">📅 <b>${esc(String(y))}</b></p><ul class="enq-k5-lines">${lines.map(([i, h]) => `<li><span aria-hidden="true">${i}</span> ${h}</li>`).join('')}</ul><p class="muted"><small>${esc(T('Des ordres de grandeur : les prix changeaient d’une ville et d’une saison à l’autre.'))}</small></p>${t}`;
+        if (!lines.length) return `<p class="enq-k-qhead">📅 <b>${esc(String(y))}</b></p>` + mine.html + empty('🥖', T('Rien de connu pour cette année.')) + t;
+        return `<p class="enq-k-qhead">📅 <b>${esc(String(y))}</b></p>${mine.html}${mine.html ? `<p class="enq-k-h4"><small>${esc(T('Ce que l’app connaît pour {y}', {y}))}</small></p>` : ''}<ul class="enq-k5-lines">${lines.map(([i, h]) => `<li><span aria-hidden="true">${i}</span> ${h}</li>`).join('')}</ul><p class="muted"><small>${esc(T('Des ordres de grandeur : les prix changeaient d’une ville et d’une saison à l’autre.'))}</small></p>${t}`;
     }
 
     /* ═════════ 👶 Prénoms à la mode ═════════ */
@@ -455,7 +457,7 @@
         const bg = /^#[0-9a-f]{6}$/i.test(String(c.bg || '')) ? c.bg : '#1f4e9c', pic = c.f ? mediaSrc(c.f) : '', ink = pic ? '#fff' : inkOn(bg);
         const t = tools(o, setBtn(c.t ? 'Titre, couleur, image' : 'Écrire le titre', !c.t));
         const style = `background-color:${bg};color:${ink};${pic ? `background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url('${pic.replace(/'/g, '%27')}');` : ''}text-align:${c.al === 'center' ? 'center' : 'left'}`;
-        return `<div class="enq-k5-banner${pic ? ' has-pic' : ''}" style="${esc(style)}"><p class="enq-k5-banner-t">${esc(c.t || (o.plain ? '' : T('Le titre du bandeau')))}</p>${c.sub ? `<p class="enq-k5-banner-s">${esc(c.sub)}</p>` : ''}</div>${t}`;
+        return `<div class="enq-k5-banner${pic ? ' has-pic' : ''}${c.size === 'cover' ? ' is-cover' : ''}" style="${esc(style)}"><p class="enq-k5-banner-t">${esc(c.t || (o.plain ? '' : T(c.size === 'cover' ? 'Le titre de la fiche' : 'Le titre du bandeau')))}</p>${c.sub ? `<p class="enq-k5-banner-s">${esc(c.sub)}</p>` : ''}</div>${t}`;
     }
 
     /* ═════════ les corps ═════════ */

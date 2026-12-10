@@ -48,14 +48,14 @@
     const LIB = [
         ['route', 'Les lieux d’une personne, dans l’ordre, reliés par un trait sur une carte hors ligne'],
         ['addr', 'Qui a vécu à une adresse, d’après les recensements et les actes'],
-        ['cadas', 'Un plan de la base, des parcelles entourées et notées'],
+        ['cadas', 'Le plan du lieu ou un cadastre (une image de la base) : des points ou parcelles numérotés et leur légende'],
         ['oral', 'Les questions à poser, l’enregistrement d’un proche, sa transcription'],
         ['photod', 'Les indices d’une photo (habits, support, objets) et les années possibles'],
         ['illeg', 'Un mot difficile découpé dans l’image, ses lectures possibles, une feuille à imprimer'],
         ['biblio', 'Livres, articles et pages web, présentés proprement, à copier'],
         ['where2', 'Archives du département, registres en ligne, mairie… pour un lieu, chacun vu ou à voir'],
         ['mind', 'Des bulles à glisser et des flèches, pour réfléchir'],
-        ['toc', 'Les blocs de la page, un clic y va'],
+        ['toc', 'Les intertitres et les blocs de la page, tenus à jour : un clic y va'],
         ['conf', 'Chaque fait et ses sources : en rouge quand il n’en a qu’une'],
         ['changes', 'Ce qui a bougé dans la base pour ces personnes, depuis une date'],
         ['cal', 'Un mois : demandes, réponses attendues, recherches, tâches'],
@@ -385,9 +385,9 @@
 
     /* ═════════ 🗂 Sommaire ═════════ */
     function tocHtml(c, o, H) {
-        const list = arr(H.toc?.()).filter(x => x.id !== c.id && x.kind !== 'toc');
-        const t = tools(o, `<label class="checkbox-line enq-k-inline"><input type="checkbox" data-enq-k-toc-num${c.num !== false ? ' checked' : ''}> ${esc(T('Numéroter'))}</label>`);
-        if (!list.length) return empty('🗂', T('La page n’a pas encore d’autre bloc.')) + t;
+        const all = arr(H.toc?.()).filter(x => x.id !== c.id && x.kind !== 'toc'), list = c.only ? all.filter(x => Number(x.lvl) === 1).map(x => ({...x, label: x.t || x.label})) : all; // 🔖 seulement les intertitres (heritage-blocs-fiches-3.js)
+        const t = tools(o, `<label class="checkbox-line enq-k-inline"><input type="checkbox" data-enq-k-toc-num${c.num !== false ? ' checked' : ''}> ${esc(T('Numéroter'))}</label><label class="checkbox-line enq-k-inline"><input type="checkbox" data-enq-k-toc-only${c.only ? ' checked' : ''}> ${esc(T('Seulement les intertitres'))}</label>`);
+        if (!list.length) return empty('🗂', T(c.only && all.length ? 'La page n’a pas encore d’intertitre.' : 'La page n’a pas encore d’autre bloc.')) + t;
         const tag = c.num !== false ? 'ol' : 'ul';
         return `<${tag} class="enq-k-toc">${list.map(x => `<li class="lvl-${Number(x.lvl) || 2}">${o.plain || !x.sel ? esc(x.label) : `<button type="button" class="enq-link-btn" data-enq-k-toc-go="${esc(x.sel)}">${esc(x.label)}</button>`}</li>`).join('')}</${tag}>${t}`;
     }
@@ -556,6 +556,7 @@
             if (el.matches('[data-enq-k-wh-st]')) { const k = el.dataset.enqKWhSt, v = WH_ST.find(x => x[0] === el.value) || WH_ST[0]; return H.saveC(ref, x => { x.st = obj(x.st); if (v[0] === 'todo') delete x.st[k]; else x.st[k] = v[0]; }, T('Où chercher : {s}', {s: T(v[2])})); }
             if (el.matches('[data-enq-k-or-q]')) { const id = el.dataset.enqKOrQ, on = el.checked; return H.saveC(ref, x => { const q = arr(x.qs).find(y => y.id === id); if (q) q.done = on; }, T(on ? 'Question posée' : 'Question à poser')); }
             if (el.matches('[data-enq-k-toc-num]')) { const on = el.checked; return H.saveC(ref, x => { x.num = on; }, T(on ? 'Sommaire numéroté' : 'Sommaire sans numéros')); }
+            if (el.matches('[data-enq-k-toc-only]')) { const on = el.checked; return H.saveC(ref, x => { x.only = on; }, T(on ? 'Sommaire : les intertitres' : 'Sommaire : tous les blocs')); }
         });
         page.addEventListener('submit', ev => {
             const f = ev.target.closest('[data-enq-k-or-qadd], [data-enq-k-ch-since], [data-enq-k-cal-add]'); if (!f) return;

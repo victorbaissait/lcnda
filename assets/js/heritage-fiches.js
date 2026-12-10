@@ -80,7 +80,7 @@
         return {...K, host: 'fiche', kiosk, invId: () => 0, sheetId: () => Number(cur?.id) || 0, undoToast: (m, o) => A().undoToast?.(m, o),
             getC: ref => kitIn(cur?.blocks, ref), saveC: kitSave,
             // 🧱 lots 3 et 4 (heritage-blocs-communs3.js / 4.js) : 🗂 le sommaire, 📤 le texte à partager (sans bloc privé), 🔁 les personnes de la fiche
-            ctx: () => ({}), toc: () => (cur?.blocks || []).map((b, i) => ({id: b.type === 'kit' ? b.kit?.id : String(b.id || i), kind: b.type === 'kit' ? b.kit?.kind : '', label: `${kindOfB(b)[1]} ${titleOf(b)}`.trim(), lvl: b.type === 'divider' ? 1 : 2, sel: `#workspace [data-fi-block="${i}"]`})),
+            ctx: () => ({}), toc: () => (cur?.blocks || []).map((b, i) => ({id: b.type === 'kit' ? b.kit?.id : String(b.id || i), kind: b.type === 'kit' ? b.kit?.kind : '', label: `${kindOfB(b)[1]} ${titleOf(b)}`.trim(), t: titleOf(b), lvl: b.type === 'divider' ? 1 : 2, sel: `#workspace [data-fi-block="${i}"]`})),
             shareText: () => (cur ? sheetMarkdown(pub({...cur, blocks: cur.blocks.filter(b => !(b.type === 'kit' && b.kit?.kind === 'share'))})).replace(/^#+\s*/gm, '').replace(/[*_`]/g, '').trim() : ''),
             peopleIds: () => [...new Set((cur?.blocks || []).flatMap(b => (['people', 'auto'].includes(b.type) && Array.isArray(b.ids) ? b.ids : b.type === 'kit' ? [...(b.kit?.pp || []).map(p => p.id), b.kit?.pid].filter(Boolean) : []).map(Number)))].filter(Boolean),
             oldBody: K.oldBody || ((c) => `<p>${esc(c.text || '')}</p>`), oldReport: K.oldReport || ((c) => `<p>${esc(c.text || '')}</p>`)};

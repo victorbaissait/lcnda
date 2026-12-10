@@ -59,7 +59,7 @@
         ['goods', 'Les biens d’un inventaire après décès : pièce, objet, quantité, valeur'],
         ['gloss', 'Les mots difficiles et leur sens, avec un lien'],
         ['ba', 'Deux images l’une sur l’autre, un rideau à glisser'],
-        ['tour', 'Des images et un texte, à faire défiler en grand'],
+        ['tour', 'Une galerie d’images avec de longues légendes (leur petite histoire), ou à faire défiler en grand'],
         ['quiz', 'Des questions à choix pour la famille, avec la réponse'],
         ['vote', 'Une question, des choix, les voix de la famille (sur cet ordinateur)'],
         ['pin', 'Une phrase à ne pas oublier, posée en haut de la page'],
@@ -397,10 +397,11 @@
     /* ═════════ 🎞 Visite guidée plein écran ═════════ */
     function tourHtml(c, o) {
         const st = arr(c.steps);
-        const t = tools(o, `${btn('data-enq-k5-tr-add=""', `＋ ${esc(T('Une étape'))}`, 'button small')}`);
+        const grid = c.lay === 'grid'; // ▦ en galerie : chaque image avec sa longue légende (heritage-blocs-fiches-3.js)
+        const t = tools(o, `${btn('data-enq-k5-tr-add=""', `＋ ${esc(T(grid ? 'Une image et son histoire' : 'Une étape'))}`, 'button small')}${btn('data-enq-k5-tr-lay', grid ? `☰ ${esc(T('En liste'))}` : `▦ ${esc(T('En galerie'))}`)}`);
         const play = !o.plain && st.length ? `<div class="enq-k-tools">${btn('data-enq-k5-tr-play', `▶ ${esc(T('Lancer la visite'))}`, 'button small')}</div>` : '';
         if (!st.length) return empty('🎞', T('Aucune étape : une image et un texte chacune, à faire défiler en grand.')) + t;
-        return `${play}<ol class="enq-k5-tour">${st.map((s, i) => `<li>${s.f ? `<img src="${esc(mediaSrc(s.f))}" alt="" loading="lazy">` : `<span class="enq-k5-tour-ph" aria-hidden="true">🎞</span>`}<div><b>${esc(s.t || T('Étape {n}', {n: i + 1}))}</b>${s.x ? `<p>${esc(s.x)}</p>` : ''}${o.ro || o.plain ? '' : `<span class="enq-k-acts">${mini(`data-enq-k5-tr-add="${esc(s.id)}"`, '✎', T('Modifier'))}${i ? mini(`data-enq-k5-tr-up="${esc(s.id)}"`, '↑', T('Plus haut')) : ''}${mini(`data-enq-k5-tr-del="${esc(s.id)}"`, '×', T('Retirer'))}</span>`}</div></li>`).join('')}</ol>${t}`;
+        return `${play}<ol class="enq-k5-tour${grid ? ' is-grid' : ''}">${st.map((s, i) => `<li>${s.f ? `<img src="${esc(mediaSrc(s.f))}" alt="" loading="lazy">` : `<span class="enq-k5-tour-ph" aria-hidden="true">🎞</span>`}<div><b>${esc(s.t || T('Étape {n}', {n: i + 1}))}</b>${s.x ? `<p>${esc(s.x)}</p>` : ''}${o.ro || o.plain ? '' : `<span class="enq-k-acts">${mini(`data-enq-k5-tr-add="${esc(s.id)}"`, '✎', T('Modifier'))}${i ? mini(`data-enq-k5-tr-up="${esc(s.id)}"`, '↑', T('Plus haut')) : ''}${mini(`data-enq-k5-tr-del="${esc(s.id)}"`, '×', T('Retirer'))}</span>`}</div></li>`).join('')}</ol>${t}`;
     }
     function tourDialog(H, ref, sid) {
         const s = arr(H.getC(ref)?.steps).find(x => x.id === sid) || {};
@@ -574,6 +575,7 @@
                 dlg.querySelector('form').addEventListener('submit', e2 => { e2.preventDefault(); const f = e2.target; dlg.close(); H.saveC(ref, x => { x.a = {...obj(x.a), l: f.a.value.trim().slice(0, 80)}; x.b = {...obj(x.b), l: f.b.value.trim().slice(0, 80)}; }, T('Légendes enregistrées')); }); return; }
             // 🎞
             if (d.enqK5TrAdd !== undefined) return tourDialog(H, ref, d.enqK5TrAdd);
+            if (d.enqK5TrLay !== undefined) { const g = c.lay !== 'grid'; return H.saveC(ref, x => { x.lay = g ? 'grid' : 'list'; }, T(g ? 'En galerie' : 'En liste')); }
             if (d.enqK5TrDel) return H.saveC(ref, x => { x.steps = arr(x.steps).filter(y => y.id !== d.enqK5TrDel); }, T('Étape retirée'));
             if (d.enqK5TrUp) return H.saveC(ref, x => { const s = arr(x.steps), i = s.findIndex(y => y.id === d.enqK5TrUp); if (i > 0) [s[i - 1], s[i]] = [s[i], s[i - 1]]; }, T('Étape déplacée'));
             // ❔

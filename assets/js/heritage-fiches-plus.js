@@ -90,11 +90,12 @@
         const meta = [who && `<span>${esc(T('Faite par'))} ${who}</span>`, c.from && `<span>🧭 ${esc(T('Vient de'))} ${esc(c.from)}</span>`, c.serves && `<span>🍽 ${esc(c.serves)}</span>`, c.time && `<span>⏱ ${esc(c.time)}</span>`, c.url && `<span>${extLink(H, c.url, T('la source'), o)}</span>`].filter(Boolean).join('');
         const photo = c.f ? `<figure class="kf-photo"><img src="${esc(mediaSrc(c.f))}" alt="${esc(c.title || T('Recette de famille'))}" loading="lazy">${o.ro || o.plain ? '' : mini('data-kf-photo-del', '×', T('Retirer la photo'))}</figure>` : '';
         const ings = arr(c.ings), steps = arr(c.steps);
-        const ingHtml = `<section class="kf-col"><h4>🧺 ${esc(T('Ingrédients'))}</h4>${ings.length ? `<ul class="kf-ings">${ings.map(x => `<li>${esc(x.t)}${acts(o, 'ings', x.id)}</li>`).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Aucun ingrédient.'))}`}${addForm(o, 'ings', T('Un ingrédient (ex. 500 g de farine)'))}</section>`;
+        const sf = !!c.sf; // 🧰 un savoir-faire : des outils et matériaux au lieu des ingrédients (heritage-blocs-fiches-3.js)
+        const ingHtml = `<section class="kf-col"><h4>${sf ? `🧰 ${esc(T('Outils et matériaux'))}` : `🧺 ${esc(T('Ingrédients'))}`}</h4>${ings.length ? `<ul class="kf-ings">${ings.map(x => `<li>${esc(x.t)}${acts(o, 'ings', x.id)}</li>`).join('')}</ul>` : `${window.LCNDA_APP.empty(T(sf ? 'Aucun outil.' : 'Aucun ingrédient.'))}`}${addForm(o, 'ings', T(sf ? 'Un outil ou un matériau (ex. une serpe, de l’osier)' : 'Un ingrédient (ex. 500 g de farine)'))}</section>`;
         const stepHtml = `<section class="kf-col"><h4>🥄 ${esc(T('Étapes'))}</h4>${steps.length ? `<ol class="kf-steps">${steps.map(x => `<li>${esc(x.t)}${acts(o, 'steps', x.id)}</li>`).join('')}</ol>` : `${window.LCNDA_APP.empty(T('Aucune étape.'))}`}${addForm(o, 'steps', T('Une étape'))}</section>`;
         const story = c.story ? `<p class="kf-story">${esc(c.story).replace(/\n/g, '<br>')}</p>` : '';
         return `<div class="kf-recipe">${photo}${meta ? `<p class="kf-meta">${meta}</p>` : ''}<div class="kf-cols">${ingHtml}${stepHtml}</div>${story}</div>`
-            + tools(o, `${btn('data-kf-recipe-set', `⚙ ${esc(T('La recette'))}`, 'button small')}${btn('data-kf-photo', `📷 ${esc(T(c.f ? 'Changer la photo' : 'Une photo'))}`)}${btn('data-kf-recipe-who', `👤 ${esc(T('Qui la faisait'))}`)}`);
+            + tools(o, `${btn('data-kf-recipe-set', `⚙ ${esc(T('La recette'))}`, 'button small')}${btn('data-kf-photo', `📷 ${esc(T(c.f ? 'Changer la photo' : 'Une photo'))}`)}${btn('data-kf-recipe-who', `👤 ${esc(T('Qui la faisait'))}`)}${btn('data-kf-recipe-sf', sf ? `🍲 ${esc(T('C’est une recette'))}` : `🧰 ${esc(T('C’est un savoir-faire'))}`)}`);
     }
     function recipeDialog(H, ref) {
         const c = H.getC(ref); if (!c) return;
@@ -187,7 +188,7 @@
         const own = arr(c.own), hide = new Set(arr(c.hide));
         const ownHtml = own.map(x => `<div class="kf-fig is-own"><b>${esc(x.v)}</b><span>${esc(x.n)}</span>${x.note ? `<small class="kf-how">${esc(x.note)}</small>` : ''}${x.url ? `<small class="kf-src">${extLink(H, x.url, T('la source'), o)}</small>` : ''}${acts(o, 'own', x.id)}</div>`).join('');
         let figs = '', note = '';
-        if (!R) note = empty('🔢', T(placeMode ? 'Choisis un lieu : ses chiffres d’après la base.' : 'Choisis une personne : ses chiffres d’après la base.'));
+        if (!R) note = own.length ? '' : empty('🔢', T(placeMode ? 'Choisis un lieu : ses chiffres d’après la base.' : 'Choisis une personne : ses chiffres d’après la base.'));
         else if (R.wait) note = wait(R.wait);
         else if (R.err) note = failed(R.err);
         else if (R.r.hidden) note = empty('🔒', T('{n} : rien à montrer ici.', {n: obj(R.r.who).n || T('Personne vivante')}));
@@ -319,10 +320,10 @@
     const KINDS = {recipe: ['🍲', 'Recette de famille'], heirloom: ['🏺', 'Objet de famille transmis'], letter: ['✉️', 'Lettre transcrite'], keyfig: ['🔢', 'Chiffres clés'], ftree: ['🌳', 'Arbre de la fiche'],
         worldtl: ['🌍', 'Chronologie mondiale'], fmap: ['🗺', 'Carte de la fiche'], fnote: ['¹', 'Notes de bas de page'], didyk: ['💡', 'Le saviez-vous ?'], avmedia: ['🎧', 'Audio / vidéo']};
     const LIB = [
-        ['recipe', 'Les ingrédients, les étapes, qui la faisait, d’où elle vient, une photo'],
+        ['recipe', 'Une recette ou un savoir-faire : les ingrédients ou les outils, les étapes, qui le faisait, une photo'],
         ['heirloom', 'Un objet transmis : ses propriétaires successifs, où il est aujourd’hui, son histoire'],
         ['letter', 'L’image de la lettre à côté de sa transcription : qui écrit, à qui, quand, d’où'],
-        ['keyfig', 'Quelques grands nombres tirés de la base (âge, enfants, déménagements…), chacun avec ↗'],
+        ['keyfig', 'Trois ou quatre chiffres en grand, tirés de la base (âge, enfants, déménagements…) ou à toi, chacun avec ↗'],
         ['ftree', 'Un petit arbre autour de la personne, générations au choix'],
         ['worldtl', 'Sa vie à côté des grands événements du monde et du lieu, chacun avec sa source ↗'],
         ['fmap', 'Les lieux de la personne, ou de toutes les personnes de la fiche, sur une carte'],
@@ -417,6 +418,7 @@
             if (d.kfMe !== undefined) return H.saveC(ref, x => { x.p = {id: 0, n: ''}; if (x.kind === 'fmap') x.all = false; }, T(H.host === 'enquete' ? 'La personne de l’enquête' : 'La personne de la fiche'));
             // 🍲
             if (d.kfRecipeSet !== undefined) return recipeDialog(H, ref);
+            if (d.kfRecipeSf !== undefined) { const on = !c.sf; return H.saveC(ref, x => { x.sf = on; }, T(on ? 'Savoir-faire : outils et étapes' : 'Recette : ingrédients et étapes')); }
             if (d.kfRecipeWho !== undefined) { const it = await pickOne('person', T('Qui la faisait')); if (!it) return; return H.saveC(ref, x => { x.who = it; }, T('Personne : {n}', {n: it.n})); }
             if (d.kfPhoto !== undefined) { const m = await pickMedia(['image'], T('Une photo')); if (!m || !Number(m.id)) return; return H.saveC(ref, x => { x.mid = Number(m.id); x.f = String(m.filename || ''); }, T('Photo ajoutée')); }
             if (d.kfPhotoDel !== undefined) return H.saveC(ref, x => { x.mid = 0; x.f = ''; }, T('Photo retirée'));
