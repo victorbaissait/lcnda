@@ -27,7 +27,7 @@ header('X-Content-Type-Options: nosniff');
     <meta name="color-scheme" content="light">
     <title>Carnet numérique des ancêtres</title>
     <script src="assets/js/app-observateurs.js?v=2"></script>
-    <link rel="stylesheet" href="assets/css/app.css?v=307">
+    <link rel="stylesheet" href="assets/css/app.css?v=308">
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=2">
     <link rel="stylesheet" href="assets/css/heritage.css?v=300">
@@ -1406,7 +1406,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-arbre-design.js?v=6" defer></script><!-- 🎨 Créer mon design d’arbre : moteur et éditeur (LCNDA_EXT.treeDesign) -->
 <script src="assets/js/app-arbre-calques.js?v=3" defer></script><!-- 🎨 calques des vrais arbres de Graphiques : liens en SVG, bande des générations (LCNDA_EXT.treeLayers) -->
 <script src="assets/js/app-graphiques.js?v=39" defer></script>
-<script src="assets/js/app-side-folders.js?v=4" defer></script>
+<script src="assets/js/app-side-folders.js?v=5" defer></script>
 <script src="assets/js/sea-route.js?v=1" defer></script>
 <script src="assets/js/heritage.js?v=55" defer></script>
 <script src="assets/js/heritage-mini-carte.js?v=6" defer></script>

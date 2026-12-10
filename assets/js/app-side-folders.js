@@ -123,6 +123,19 @@
      * kind 'diagram' | 'graph' ; items [[id, libellé]] dans l'ordre de l'app ; isActive(id) ; itemHtml(id, libellé, index) → bouton
      * ([data-side-value], numéro D1/M1 d'aujourd'hui) ; footer : le bouton « Créer… ». Renvoie le titre et la liste.
      */
+    /* ▾ ▸ chaque partie (« Mes graphiques », « Mes diagrammes », « Mes documents ») s'ouvre et se ferme ; retenu dans genealogie-side-sections */
+    const SEC_KEY = 'genealogie-side-sections';
+    function sectionsShut() { try { const v = JSON.parse(localStorage.getItem(SEC_KEY) || '[]'); return Array.isArray(v) ? v.filter(k => KINDS.includes(k)) : []; } catch (_) { return []; } }
+    function sectionShut(kind) { return sectionsShut().includes(kind); }
+    function toggleSection(kind, content) {
+        if (!KINDS.includes(kind)) return;
+        const cur = sectionsShut(), next = cur.includes(kind) ? cur.filter(k => k !== kind) : [...cur, kind];
+        try { localStorage.setItem(SEC_KEY, JSON.stringify(next)); } catch (_) {}
+        const lab = content.querySelector(`[data-sf-sec="${kind}"]`)?.closest('.sf-label'), root = content.querySelector(`.sf-root[data-sf-kind="${kind}"]`);
+        const shut = next.includes(kind);
+        if (lab) { lab.classList.toggle('is-shut', shut); const h = lab.querySelector('[data-sf-sec]'); h.setAttribute('aria-expanded', String(!shut)); h.title = `${shut ? 'Ouvrir' : 'Fermer'} la partie`; const c = h.querySelector('.sf-car'); if (c) c.textContent = shut ? '▸' : '▾'; }
+        if (root) root.hidden = shut;
+    }
     function sectionHtml(kind, {label, items, isActive, itemHtml, footer = ''}) {
         const data = read(kind);
         const known = new Set(items.map(([id]) => String(id)));
@@ -158,8 +171,9 @@
             </div>`;
         };
         const loose = rows.filter(r => !data.of[r.key]).map(item).join('');
-        return `<div class="sf-label"><div class="section-label">${esc(label)}</div><button type="button" class="sf-add" data-sf-add="${kind}" title="Nouveau dossier pour ranger tes ${word[1]}">＋ 📁 Dossier</button></div>
-            <div class="side-menu sf-root${DRAG.has(kind) ? ' sf-can-drag' : ''}" data-sf-kind="${kind}">${childrenOf(data, null).map(f => folder(f, 1)).join('')}<div class="sf-loose" data-sf-loose>${loose}</div>${footer}</div>`;
+        const shut = sectionShut(kind), total = rows.length;
+        return `<div class="sf-label${shut ? ' is-shut' : ''}"><div class="section-label sf-sec-toggle" role="button" tabindex="0" aria-expanded="${!shut}" data-sf-sec="${kind}" title="${shut ? 'Ouvrir' : 'Fermer'} la partie"><span class="sf-car" aria-hidden="true">${shut ? '▸' : '▾'}</span>${esc(label)}${shut && total ? ` <small class="sf-count">${total}</small>` : ''}</div><button type="button" class="sf-add" data-sf-add="${kind}" title="Nouveau dossier pour ranger tes ${word[1]}">＋ 📁 Dossier</button></div>
+            <div class="side-menu sf-root${DRAG.has(kind) ? ' sf-can-drag' : ''}" data-sf-kind="${kind}"${shut ? ' hidden' : ''}>${childrenOf(data, null).map(f => folder(f, 1)).join('')}<div class="sf-loose" data-sf-loose>${loose}</div>${footer}</div>`;
     }
 
     async function createFolder(kind, parent = null) {
@@ -258,9 +272,12 @@
             const add = t.closest('[data-sf-add]'); if (add) { e.stopImmediatePropagation(); if (kiosk()) return; addFolder(add.dataset.sfAdd); return; }
             const ren = t.closest('[data-sf-rename]'); if (ren) { e.stopImmediatePropagation(); renameFolder(kindOf(ren), ren.dataset.sfRename); return; }
             const del = t.closest('[data-sf-del]'); if (del) { e.stopImmediatePropagation(); deleteFolder(kindOf(del), del.dataset.sfDel); return; }
+            const sec = t.closest('[data-sf-sec]'); if (sec) { e.stopImmediatePropagation(); toggleSection(sec.dataset.sfSec, content); return; }
             const head = t.closest('[data-sf-toggle]'); if (head) { e.stopImmediatePropagation(); toggleFolder(kindOf(head), head.dataset.sfToggle); }
         }, {signal, capture: true});
         content.addEventListener('keydown', e => {
+            const sec = e.target.closest?.('[data-sf-sec]');
+            if (sec && e.target === sec && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleSection(sec.dataset.sfSec, content); return; }
             const head = e.target.closest?.('[data-sf-toggle]');
             if (!head || e.target !== head || (e.key !== 'Enter' && e.key !== ' ')) return;
             e.preventDefault(); toggleFolder(kindOf(head), head.dataset.sfToggle);

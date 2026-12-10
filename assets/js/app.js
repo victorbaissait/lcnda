@@ -392,7 +392,7 @@
         'genealogie-lot-n2', // 📊 Chiffres d’époque et mots des actes : sujets affichés (app-lot-n2-chiffres.js)
         'genealogie-ouc-ukus','genealogie-sources-ouvertes-27-sites', // 🇬🇧🇺🇸 Où chercher ? : la partie « Archives britanniques et américaines » ouverte ou fermée ; 🔗 adresses du lot 27 (heritage-liens-archives.js)
         'genealogie-list-order','genealogie-list-hidden','genealogie-tresors-order','genealogie-map-order','genealogie-map-hidden','genealogie-maintenance-order','genealogie-board-prefs','genealogie-board-prefs-sets',
-        'genealogie-graph-diagram-order','genealogie-graph-diagram-hidden','genealogie-graph-stats-order','genealogie-graph-stats-hidden','genealogie-side-folders',
+        'genealogie-graph-diagram-order','genealogie-graph-diagram-hidden','genealogie-graph-stats-order','genealogie-graph-stats-hidden','genealogie-side-folders','genealogie-side-sections',
         'genealogie-research-kind-order','genealogie-research-kind-hidden', // 🔎 Recherche → ordre et types cachés de « Type de recherche » (app-recherche.js)
         'genealogie-tile-cat-order','genealogie-tile-hidden-cats','genealogie-tile-hidden','genealogie-tile-custom-cats','genealogie-tile-user',
         'genealogie-carte-couleurs', // 🎨 couleurs et formes des sortes sur les cartes (app-carte-couleurs.js)

@@ -4183,6 +4183,10 @@ html:root.lc-frame :is(.icon-action, .icon-button, .button.small, .status-dot, .
 /* 📁 Dossiers de « Mes diagrammes » et « Mes graphiques » (colonne de Graphiques, app-side-folders.js) */
 .sf-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 22px 0 10px; }
 .sf-label .section-label { margin: 0; min-width: 0; }
+.sf-sec-toggle { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; user-select: none; }
+.sf-sec-toggle .sf-car { font-size: 11px; width: 10px; }
+.sf-sec-toggle:hover, .sf-sec-toggle:focus-visible { color: var(--blue); outline: 0; }
+.sf-label.is-shut { margin-bottom: 4px; }
 .sf-add { flex-shrink: 0; border: var(--line); background: var(--white); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; padding: 4px 8px; white-space: nowrap; cursor: pointer; box-shadow: 2px 2px 0 rgba(5, 93, 255, .22); }
 .sf-add:hover, .sf-add:focus-visible { background: var(--blue-soft); }
 .sf-root { position: relative; }
