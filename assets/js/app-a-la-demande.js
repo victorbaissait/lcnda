@@ -23,7 +23,7 @@
             'app-jeu-plateau.js?v=4', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=3', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=3',
             'app-jeu-dominos-moteur.js?v=1', 'app-jeu-dominos.js?v=4', 'app-jeu-yams-moteur.js?v=1', 'app-jeu-yams.js?v=3',
             'app-jeu-plateau2.js?v=1', 'app-jeu-backgammon-moteur.js?v=1', 'app-jeu-backgammon.js?v=1', 'app-jeu-awale-moteur.js?v=1', 'app-jeu-awale.js?v=1',
-            'app-jeu-moulin-moteur.js?v=1', 'app-jeu-moulin.js?v=1', 'app-jeu-halma-moteur.js?v=1', 'app-jeu-halma.js?v=1', 'app-jeu-421-moteur.js?v=1', 'app-jeu-421.js?v=1',
+            'app-jeu-moulin-moteur.js?v=1', 'app-jeu-moulin.js?v=1', 'app-jeu-halma-moteur.js?v=1', 'app-jeu-halma.js?v=1', 'app-jeu-421-moteur.js?v=1', 'app-jeu-421.js?v=1', 'app-jeu-dixmille-moteur.js?v=1', 'app-jeu-dixmille.js?v=1',
             'app-jeu-2048-moteur.js?v=1', 'app-jeu-2048.js?v=1', 'app-jeu-demineur-moteur.js?v=1', 'app-jeu-demineur.js?v=1', 'app-jeu-mahjong-moteur.js?v=1', 'app-jeu-mahjong.js?v=1',
             'app-jeu-reversi-moteur.js?v=1', 'app-jeu-reversi.js?v=1', 'app-jeu-go-moteur.js?v=1', 'app-jeu-go.js?v=1',
             'app-jeu-mots-moteur.js?v=1', 'app-jeu-mots.js?v=2', 'app-jeu-mots2.js?v=1',
@@ -34,7 +34,7 @@
             'app-jeu-plateau3-barricades-moteur.js?v=1', 'app-jeu-plateau3-barricades.js?v=1', 'app-jeu-plateau3-nim-moteur.js?v=1', 'app-jeu-plateau3-nim.js?v=1',
             'app-jeu-plateau3-mots-moteur.js?v=1', 'app-jeu-plateau3-mots.js?v=1',
             'app-jeu-mots3-moteur.js?v=1', 'app-jeu-mots3.js?v=1',
-            'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes.js?v=4', 'app-jeu-cartes2.js?v=1', 'app-jeu-cartes3.js?v=1',
+            'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes-regles4.js?v=1', 'app-jeu-cartes.js?v=4', 'app-jeu-cartes2.js?v=1', 'app-jeu-cartes3.js?v=1', 'app-jeu-cartes4.js?v=1',
             'app-jeu-papiers-moteur.js?v=1', 'app-jeu-papiers.js?v=1'
         ]
     };
