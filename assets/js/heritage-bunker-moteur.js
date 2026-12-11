@@ -403,6 +403,10 @@
 
     /* ═════════ Les aides ═════════ */
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    // 🔌 extensions (heritage-bunker-plus*.js) : chacune s'inscrit avec use({newGame, step, day}) ; une erreur d'extension ne casse jamais la partie
+    const HOOKS = {newGame: [], step: [], day: []};
+    function use(p) { Object.keys(HOOKS).forEach(k => { if (typeof p?.[k] === 'function' && !HOOKS[k].includes(p[k])) HOOKS[k].push(p[k]); }); }
+    function runHooks(k, g, x) { HOOKS[k].forEach(f => { try { f(g, root.LCNDA_BUNKER, x); } catch (e) { if (typeof console !== 'undefined') console.warn('bunker', k, e); } }); }
     /** le hasard qui se rejoue (mulberry32) : l'état est gardé dans la partie, la partie enregistrée reprend le même tirage */
     function rnd(g) { let a = (g.rng = (g.rng + 0x6D2B79F5) | 0); a = Math.imul(a ^ (a >>> 15), 1 | a); a ^= a + Math.imul(a ^ (a >>> 7), 61 | a); return ((a ^ (a >>> 14)) >>> 0) / 4294967296; }
     const rint = (g, a, b) => a + Math.floor(rnd(g) * (b - a + 1));
@@ -581,6 +585,7 @@
         marketDay(g); if (g.opt.missions) newMissions(g); snapshot(g); morningSave(g);
         if (g.tuto === 0) log(g, i18n('📘 Tutoriel — {step}', {step: TUTO[0][0]}), 'alerte');
         log(g, i18n('Pour commencer : construire des toilettes et un lit à l’atelier, creuser un étage, et envoyer quelqu’un chercher de quoi tenir. Le bric-à-brac ({junk}, une chaise…) se démonte pour en tirer des composants : onglet ♻️ Bric-à-brac.', {junk: E.old && E.junkBan.includes('radiocassee') ? i18n('un vieux tonneau') : i18n('une vieille radio')}), 'info');
+        runHooks('newGame', g, opts);
         return g;
     }
     /** un habitant : ses besoins, son moral, ses compétences (métier et époque), son caractère */
@@ -923,6 +928,7 @@
             if (ITEMS[b.k].map) { g.city.places.forEach(pl => { pl.seen = true; }); log(g, i18n('🗺️ Tous les lieux de la ville sont marqués sur la carte.')); }
             if (!g.builds.length) g.people.forEach(p => { if (p.job === 'construire') p.job = 'libre'; });
         }
+        runHooks('step', g); if (dayOf(g.t) !== dayOf(g.t - STEP)) runHooks('day', g);
         if (!alive(g).length && !g.over) { checkAch(g); g.over = true; log(g, dayOf(g.t) - 1 ? i18n('☠️ Plus personne en vie. Le bunker a tenu {n} jours.', {n: dayOf(g.t) - 1}) : i18n('☠️ Plus personne en vie. Le bunker a tenu moins d’un jour.'), 'alerte'); }
         return g;
     }
@@ -2201,5 +2207,5 @@
         WEIGHT, TERRAINS, TRANSPORT, BEASTS, PETS_MAX, REGION_KINDS, GROUP_KINDS, REP_L, DANGER, SITES, SITE_STATE, CONVOY_GOALS, BEAST_PRICE, RAILS_COST, FENCE_COST, STAY, wOf, weightOf, terrK, cityTerrain, inUse, freeTransports, bestTransport, wearVeh, layRails,
         makeRegion, makeGroups, makeSites, nodeOf, regionInfo, roadOf, roadTerrain, roadHours, regionPath, convoyPlan, convoyCap, formConvoy, recallConvoy, convoyAt, convoyAlive, convoysHour, repInfo, repAdd, hostile, hostility, groupAt, giftGroup, buyBeast, answerAsk, groupsHour, msgOk,
         siteName, siteOf, siteProd, startSite, fenceSite, sendSite, sitesDay, canTeach, setApprentice, stopApprentice, apprentices, canPair, couples, teamK, cleanMem, souvenirAt, memTale,
-        newGame, step, run, orderBuild, cancelBuild, dismantle, moveItem, setJob, send, recall, travel, check, cap, has, count, items, alive, hourOf, dayOf, isNight, clock};
+        HOOKS, use, newGame, step, run, orderBuild, cancelBuild, dismantle, moveItem, setJob, send, recall, travel, check, cap, has, count, items, alive, hourOf, dayOf, isNight, clock};
 })();

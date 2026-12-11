@@ -1533,7 +1533,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-psd.js?v=2" defer></script>
 <script src="assets/js/heritage-tresors.js?v=21" defer></script>
 <script src="assets/js/heritage-tresors-design.js?v=3" defer></script>
-<script src="assets/js/heritage-bunker-moteur.js?v=18" defer></script>
+<script src="assets/js/heritage-bunker-moteur.js?v=19" defer></script>
 <script src="assets/js/heritage-bunker.js?v=28" defer></script>
 <script src="assets/js/heritage-tresors-memoire.js?v=14" defer></script>
 <script src="assets/js/heritage-tresors-decouvrir.js?v=8" defer></script>
