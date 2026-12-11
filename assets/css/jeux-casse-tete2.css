@@ -1,0 +1,102 @@
+/* LCNDA — 🧠 Casse-tête solo, 2e série : ➕ Kakuro, 🌉 Les ponts entre les îles, 🔲 Grille binaire, ≶ Plus grand, plus petit, 🚗 Embouteillage
+ * (assets/js/app-jeu-casse-tete3.js et app-jeu-casse-tete3b.js). Reprend .jct-tools, .jct-scroll et .jsd-pad de jeux-casse-tete.css.
+ * Noir et blanc, bordures nettes, coins carrés, ombre bleue décalée ; rien ne déborde à 390 px (les grandes grilles défilent dans leur cadre). */
+
+/* ── ➕ Kakuro ── */
+.jkk-board { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 0 auto; border: 3px solid #000; background: #000; gap: 1px; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
+.jkk-b { width: var(--cell); height: var(--cell); background: #2b2b2b; position: relative; color: #fff; font-weight: 800; font-size: clamp(9px, calc(var(--cell) * .3), 15px); line-height: 1; }
+.jkk-b.has-clue { background: linear-gradient(to top right, #2b2b2b calc(50% - 1px), #9a9a9a calc(50% - 1px) calc(50% + 1px), #2b2b2b calc(50% + 1px)); }
+.jkk-rt { position: absolute; top: 3px; right: 4px; }
+.jkk-dn { position: absolute; bottom: 3px; left: 4px; }
+.jkk-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 0; background: #fff; color: #1d4ed8; font: inherit; font-weight: 700; font-size: calc(var(--cell) * .55); line-height: 1; display: grid; place-items: center; cursor: pointer; position: relative; }
+.jkk-c.is-given { color: #111; font-weight: 900; background: #ecebe6; }
+.jkk-c.is-sel { background: #bcd2ff; }
+.jkk-c.is-bad { color: #b42318; background: #fde2df; }
+.jkk-c.is-wrong { box-shadow: inset 0 0 0 3px #d93636; }
+.jkk-c.is-hint { outline: 3px solid #198754; outline-offset: -3px; }
+.jkk-notes { display: grid; grid-template-columns: repeat(var(--nc, 3), 1fr); width: 92%; height: 92%; }
+.jkk-notes i { font-style: normal; font-size: calc(var(--cell) * .21); font-weight: 600; color: #555; display: grid; place-items: center; line-height: 1; }
+.jkk-combos { border-top: 2px solid #000; padding-top: 6px; margin: 6px 0; display: grid; gap: 4px; }
+.jkk-combos:empty { display: none; }
+.jkk-board.is-won { box-shadow: 4px 4px 0 #198754; }
+
+/* ── 🌉 Les ponts entre les îles ── */
+.jpn-board { position: relative; display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-template-rows: repeat(var(--h), var(--cell)); width: max-content; margin: 0 auto; padding: 6px; background: #dff0fb; border: 3px solid #000; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none;
+    background-image: radial-gradient(circle, rgba(0, 0, 0, .14) 1px, transparent 1.5px); background-size: var(--cell) var(--cell); background-position: 6px 6px; }
+.jpn-svg { position: absolute; left: 6px; top: 6px; width: calc(var(--w) * var(--cell)); height: calc(var(--h) * var(--cell)); overflow: visible; }
+.jpn-e line { stroke: #111; stroke-width: .08; stroke-linecap: butt; }
+.jpn-e .jpn-hit { stroke: transparent; stroke-width: .45; cursor: pointer; pointer-events: stroke; }
+.jpn-e.is-wrong line:not(.jpn-hit) { stroke: #d93636; }
+.jpn-e.is-hint line:not(.jpn-hit) { stroke: #198754; }
+.jpn-e.is-hint .jpn-hit { stroke: rgba(25, 135, 84, .22); }
+.jpn-i { position: relative; z-index: 1; width: calc(var(--cell) * .84); height: calc(var(--cell) * .84); align-self: center; justify-self: center; padding: 0; margin: 0; border: 2px solid #000; border-radius: 50%; background: #fff; color: #111; font: inherit; font-weight: 900; font-size: calc(var(--cell) * .44); line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.jpn-i.is-full { background: #d9d9d9; color: #555; }
+.jpn-i.is-over { background: #fde2df; color: #b42318; border-color: #b42318; }
+.jpn-i.is-sel { background: #1d4ed8; color: #fff; }
+.jpn-i.is-hint { box-shadow: 0 0 0 3px #198754; }
+.jpn-i:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.jpn-board.is-won { box-shadow: 4px 4px 0 #198754; }
+
+/* ── 🔲 Grille binaire ── */
+.jbn-board { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 0 auto; border: 3px solid #000; background: #9a9a9a; gap: 1px; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
+.jbn-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 0; background: #fff; color: #1d4ed8; font: inherit; font-weight: 800; font-size: calc(var(--cell) * .55); line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.jbn-c.is-0 { background: #fff; }
+.jbn-c.is-1 { background: #222; color: #fff; }
+.jbn-c.is-given { color: #111; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
+.jbn-c.is-given.is-1 { color: #fff; }
+.jbn-c.is-bad { box-shadow: inset 0 0 0 3px #d93636; color: #b42318; }
+.jbn-c.is-1.is-bad { color: #ffb4ab; }
+.jbn-c.is-wrong { outline: 3px dashed #d93636; outline-offset: -5px; }
+.jbn-c.is-hint { outline: 3px solid #198754; outline-offset: -3px; }
+.jkk-c:focus-visible, .jbn-c:focus-visible, .jsg-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; position: relative; z-index: 2; }
+.jbn-board.is-won { box-shadow: 4px 4px 0 #198754; }
+
+/* ── ≶ Plus grand, plus petit ── */
+.jsg-board { display: grid; width: max-content; margin: 0 auto; padding: 6px; background: #fff; border: 3px solid #000; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
+.jsg-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 2px solid #000; background: #fff; color: #1d4ed8; font: inherit; font-weight: 700; font-size: calc(var(--cell) * .55); line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.jsg-c.is-given { color: #111; font-weight: 900; background: #ecebe6; }
+.jsg-c.is-sel { background: #bcd2ff; }
+.jsg-c.is-bad { color: #b42318; background: #fde2df; }
+.jsg-c.is-wrong { box-shadow: inset 0 0 0 3px #d93636; }
+.jsg-c.is-hint { outline: 3px solid #198754; outline-offset: -3px; }
+.jsg-s { display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: calc(var(--sg) * .85); color: #111; line-height: 1; }
+.jsg-x { display: block; }
+.jsg-board.is-won { box-shadow: 4px 4px 0 #198754; }
+
+/* ── 🚗 Embouteillage ── */
+.jbc-wrap { display: flex; justify-content: center; max-width: 100%; overflow: hidden; padding: 4px 0 8px; }
+.jbc-board { position: relative; width: calc(var(--n) * var(--cell)); height: calc(var(--n) * var(--cell)); margin-right: 26px; background-color: #d8d8d8; border: 4px solid #000; box-shadow: 4px 4px 0 #1d4ed8; touch-action: none; user-select: none; -webkit-user-select: none;
+    background-image: linear-gradient(to right, rgba(0, 0, 0, .14) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, .14) 1px, transparent 1px); background-size: var(--cell) var(--cell); }
+.jbc-exit { position: absolute; left: 100%; top: calc(var(--exit) * var(--cell) - 4px); width: 26px; height: calc(var(--cell) + 8px); margin-left: 0; background: #198754; color: #fff; font-style: normal; font-weight: 900; font-size: 10px; writing-mode: vertical-rl; display: grid; place-items: center; border: 3px solid #000; border-left: 0; }
+.jbc-car { position: absolute; left: calc(var(--c) * var(--cell) + 4px); top: calc(var(--r) * var(--cell) + 4px); width: calc(var(--cell) - 8px); height: calc(var(--cell) - 8px); padding: 0; margin: 0; border: 3px solid #000; background: var(--cc); color: #fff; font-size: calc(var(--cell) * .42); display: grid; place-items: center; cursor: grab; transition: left .12s, top .12s; touch-action: none; }
+.jbc-car.is-h { width: calc(var(--len) * var(--cell) - 8px); }
+.jbc-car.is-v { height: calc(var(--len) * var(--cell) - 8px); }
+.jbc-car::after { content: ""; position: absolute; inset: 22% 18%; border: 2px solid rgba(255, 255, 255, .55); pointer-events: none; }
+.jbc-car.is-red { background: #d93636; }
+.jbc-car.is-sel { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #1d4ed8; z-index: 2; }
+.jbc-car.is-hint { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #198754; z-index: 2; }
+.jbc-car.is-drag { transition: none; z-index: 3; cursor: grabbing; }
+.jbc-car:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; z-index: 2; }
+.jbc-ghost { position: absolute; left: calc(var(--c) * var(--cell) + 4px); top: calc(var(--r) * var(--cell) + 4px); width: calc(var(--cell) - 8px); height: calc(var(--cell) - 8px); border: 3px dashed #198754; pointer-events: none; }
+.jbc-ghost.is-h { width: calc(var(--len) * var(--cell) - 8px); }
+.jbc-ghost.is-v { height: calc(var(--len) * var(--cell) - 8px); }
+.jbc-board.is-won .jbc-car.is-red { left: calc(var(--n) * var(--cell) + 10px); opacity: .35; transition: left .5s, opacity .5s; }
+.jbc-board.is-won { box-shadow: 4px 4px 0 #198754; }
+.jbc-lvls { display: flex; flex-wrap: wrap; gap: 4px; }
+.jbc-lvls .segmented { flex-wrap: wrap; }
+.jbc-lvls > button { min-width: 34px; padding: 4px 6px; border: 2px solid #000; background: #fff; color: #111; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+.jbc-lvls > button.is-done { background: #e3f4ea; }
+.jbc-lvls > button.is-active { background: #111; color: #fff; }
+
+@media (max-width: 520px) {
+    .jkk-rt, .jkk-dn { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .jbc-car, .jbc-board.is-won .jbc-car.is-red { transition: none; } }
+/* ── mode sombre : les grilles gardent leurs couleurs ; le cadre et le texte suivent ── */
+:root[data-theme="dark"] .jkk-board, :root[data-theme="dark"] .jpn-board, :root[data-theme="dark"] .jbn-board, :root[data-theme="dark"] .jsg-board, :root[data-theme="dark"] .jbc-board { border-color: #8a8a8a; }
+:root[data-theme="dark"] .jkk-combos { border-color: #8a8a8a; }
+:root[data-theme="dark"] .jbc-lvls > button { background: #1e1e1e; color: #eee; border-color: #8a8a8a; }
+:root[data-theme="dark"] .jbc-lvls > button.is-done { background: #183d2a; }
+:root[data-theme="dark"] .jbc-lvls > button.is-active { background: #eee; color: #111; }
+/* une partie finie : les îles et les cases restent nettes (les boutons désactivés ne pâlissent pas) */
+.jpn-i:disabled, .jbn-c:disabled { opacity: 1; cursor: default; }
