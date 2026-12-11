@@ -27,7 +27,7 @@
     const fmtTime = ms => { const s = Math.max(0, Number(ms) || 0) / 1000; if (UI().clock) return UI().clock(s); const m = Math.floor(s / 60), x = Math.floor(s % 60); return `${m}:${String(x).padStart(2, '0')}`; };
     const calm = () => document.documentElement.classList.contains('a11y-calm') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    const TITLE = 'Jeu de l’oie / Serpents et échelles / Petits chevaux / Puzzle / Labyrinthe';
+    const TITLE = 'Jeux';
     const GAMES_KEY = 'lcnda-laby-games-v1', PREFS_KEY = 'lcnda-laby-prefs-v1', PRESETS_KEY = 'lcnda-laby-presets-v1';
     const MAX_GAMES = 10;
     const COLORS = ['#d93636', '#2878c8', '#198754', '#f2a900', '#7c3aed', '#e87818'];

@@ -567,7 +567,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     state.scrollPositions = persisted.scrollPositions || {};
 
     const modules = {
-        jeu: ['JEU', 'Jeu de l’oie / Serpents et échelles / Petits chevaux / Puzzle / Labyrinthe'],
+        jeu: ['JEU', 'Jeux'],
         dashboard: ['01 — PILOTER', 'Tableau de bord'], successoral: ['02 — HÉRITIERS', 'Successions'], // ⚖️ dossiers de succession (heritage-successoral.js) : caché sauf usage « Généalogiste successoral »
         personnes: ['02 — EXPLORER', 'Personnes'], animaux: ['02 — EXPLORER', 'Animaux'], suivi: ['02 — SUIVRE', 'Suivi des animaux'], documents: ['02 — EXPLORER', 'Documents'], catalogue: ['02 — EXPLORER', 'Catalogue raisonné'], graphiques: ['03 — VISUALISER', 'Graphiques'], diagrammes: ['03 — VISUALISER', 'Diagrammes'], /* 📈 l'onglet Diagrammes (app-diagrammes-onglet.js) : caché au départ */
         carte: ['04 — LOCALISER', 'Carte'], listes: ['05 — INVENTORIER', 'Listes'],

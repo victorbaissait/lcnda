@@ -17,7 +17,7 @@
     'use strict';
     var GROUPS = {
         jeux: [
-            'app-puzzle.js?v=11', 'app-labyrinthe-core.js?v=1', 'app-labyrinthe.js?v=5',
+            'app-puzzle.js?v=12', 'app-labyrinthe-core.js?v=1', 'app-labyrinthe.js?v=6',
             'app-jeu-famille-logique.js?v=6', 'app-jeu-famille.js?v=7', 'app-jeu-quiestce.js?v=2', 'app-jeu-memory.js?v=3', 'app-jeu-timeline.js?v=4',
             'app-jeu-morpion.js?v=3', 'app-jeu-naval.js?v=6', 'app-jeu-cables.js?v=7', 'app-jeu-patience-regles.js?v=7', 'app-jeu-patience.js?v=9',
             'app-jeu-plateau.js?v=4', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=3', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=3',
