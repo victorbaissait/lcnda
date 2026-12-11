@@ -167,6 +167,7 @@
             A().toast?.(`${A().plural(lines.length, 'ligne collée', 'lignes collées')}.`);
         }
         function csv() {
+            if (window.LCNDA_UI?.exportRows) return window.LCNDA_UI.exportRows({title: 'Tableau', name: 'tableau', rows: () => [t.cols.map(c => c.name || ''), ...t.rows.map(r => t.cols.map(c => String(r.c[c.id] || '')))]}); // ⤓ la fenêtre d'export commune (CSV, Excel, PDF, Word, ODT…)
             const SH = window.LCNDA_SHEET;
             if (SH?.toCSV) { const blob = new Blob([SH.toCSV([t.cols.map(c => c.name || ''), ...t.rows.map(r => t.cols.map(c => String(r.c[c.id] || '')))], {sep: ';'})], {type: 'text/csv;charset=utf-8'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tableau.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return; } // le CSV commun (protégé contre les formules glissées)
             const cell = v0 => { const v = (A().csvSafe || (x => String(x ?? '')))(v0); return /[";\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }; // pas de formule glissée dans un tableur

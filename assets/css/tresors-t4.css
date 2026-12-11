@@ -1,0 +1,32 @@
+/* 📤 Envoyer vers… (12 destinations de plus) et ⤓ Télécharger (le menu commun) : heritage-tresors-t4-envoyer.js, heritage-tresors-t4-formats.js */
+
+/* 📌 le widget « Épinglé depuis un outil » du tableau de bord */
+.t4-pin-img { margin: 0; }
+.t4-pin-img img { display: block; max-width: 100%; max-height: 320px; margin: 0 auto; border: 1px solid var(--line, #111); }
+.t4-pin-img figcaption { margin-top: 6px; font-size: .9em; color: var(--muted, #555); text-align: center; }
+.t4-pin-tbl { max-width: 100%; overflow-x: auto; }
+.t4-pin-tbl table { border-collapse: collapse; min-width: 100%; font-size: .92em; }
+.t4-pin-tbl :is(td, th) { border: 1px solid var(--line, #111); padding: 4px 8px; text-align: left; vertical-align: top; }
+.t4-pin-list { margin: 0; padding-left: 1.2em; }
+.t4-pin-list li { margin: 0 0 4px; overflow-wrap: anywhere; }
+
+/* 🎲 le petit jeu (memory des images, quiz) */
+dialog.t4-game { width: min(720px, calc(100vw - 32px)); max-width: calc(100vw - 32px); box-sizing: border-box; }
+.t4-game-body { padding: 12px; }
+.t4-mem { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.t4-card { aspect-ratio: 1; padding: 0; border: 2px solid var(--ink, #111); border-radius: 0; background: repeating-linear-gradient(45deg, #dfe7ff 0 8px, #fff 8px 16px); box-shadow: 3px 3px 0 #4a7dff; cursor: pointer; overflow: hidden; }
+.t4-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.t4-card.is-found { outline: 3px solid #2f8f5b; outline-offset: -3px; box-shadow: none; cursor: default; }
+.t4-quiz-q { font-size: 1.2em; font-weight: 700; margin: 8px 0 12px; overflow-wrap: anywhere; }
+.t4-quiz-a { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.t4-quiz-a .button { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+.t4-quiz-a .is-good { background: #2f8f5b !important; color: #fff !important; }
+.t4-quiz-a .is-bad { background: #b3261e !important; color: #fff !important; }
+.t4-quiz-fb { min-height: 1.4em; margin-top: 10px; }
+.t4-quiz-end { font-size: 1.2em; font-weight: 700; }
+@media (max-width: 520px) {
+    .t4-mem { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .t4-quiz-a { grid-template-columns: minmax(0, 1fr); }
+}
+[data-theme="dark"] .t4-card { background: repeating-linear-gradient(45deg, #1f2a44 0 8px, #12151c 8px 16px); border-color: #ddd; }
+[data-theme="dark"] .t4-pin-img img, [data-theme="dark"] .t4-pin-tbl :is(td, th) { border-color: #888; }

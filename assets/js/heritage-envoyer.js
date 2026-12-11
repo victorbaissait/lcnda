@@ -85,7 +85,7 @@
     async function sendTo(kind, payload = {}, opts = {}) {
         const {anchor = null, title = '', exclude = [], to = ''} = opts;
         const go = async t => {
-            const d = {...payload};
+            const d = {...(ext.tresorShareClean ? ext.tresorShareClean(kind, payload) : payload)}; // ✨ depuis un trésor : « Ce qui part au partage » (heritage-tresors-t1-reglages.js)
             try {
                 if (['image', 'audio', 'video'].includes(kind) && !d.media && d.blob) { A().toast(T(STORE_MSG[kind])); d.media = await store(d.blob, title || T('Image')); }
                 if (['image', 'audio', 'video'].includes(kind) && !d.media) throw new Error(T('Rien à envoyer.'));

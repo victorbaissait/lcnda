@@ -1,0 +1,25 @@
+/* LCNDA — 👁 cacher / ＋ ajouter un bloc depuis la fiche (assets/js/app-fiche-blocs-direct.js). La grande fenêtre : blocs-fenetres.css. */
+.fbd-addrow { margin: 24px 0 8px; }
+.fbd-add { display: block; width: 100%; box-sizing: border-box; border: 3px dashed var(--ink); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink); padding: 16px 12px; font: inherit; font-weight: 800; font-size: 17px; cursor: pointer; }
+.fbd-add:hover, .fbd-add:focus-visible { border-style: solid; box-shadow: 5px 5px 0 var(--blue-bright); }
+.fbd-add:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* le petit choix « Ne plus afficher » */
+.fbd-opts { display: grid; gap: 8px; margin: 4px 0; }
+.fbd-opt { display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--ink); padding: 12px; cursor: pointer; background: var(--card-bg, #fff); }
+.fbd-opt.is-on { background: var(--blue-soft); border-color: var(--blue); }
+.fbd-opt input { margin: 3px 0 0; flex: none; }
+.fbd-opt b { display: block; }
+.fbd-opt small { display: block; margin-top: 4px; color: var(--muted); }
+dialog.fbd-dlg { max-width: min(480px, calc(100vw - 32px)); }
+
+/* la fenêtre « ＋ Ajouter un bloc à la fiche » : l'étiquette des blocs cachés, « Ajouter : toutes les fiches | cette fiche » */
+.blk-pick-grid > .blk-pick-card > .fbd-tag { display: inline-block; margin-top: 2px; padding: 1px 6px; border: 1px solid var(--muted); color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1.4; }
+.fbd-scope { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; font-weight: 700; }
+.fbd-scope .segmented { flex-wrap: wrap; max-width: 100%; }
+.fbd-scope .segmented > button { white-space: normal; }
+dialog.fbd-add-dlg .modal-actions { flex-wrap: wrap; gap: 12px; }
+
+:root[data-theme="dark"] .fbd-add, :root[data-theme="dark"] .fbd-opt { background: #242424; color: #e8e8e8; border-color: #e8e8e8; }
+:root[data-theme="dark"] .fbd-opt.is-on { background: #1d2a44; border-color: var(--blue-bright); }
+:root[data-theme="dark"] .fbd-opt small, :root[data-theme="dark"] .blk-pick-grid > .blk-pick-card > .fbd-tag { color: #b4b4b4; border-color: #b4b4b4; }

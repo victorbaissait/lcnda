@@ -57,6 +57,7 @@
         if (d.icons === 'off') o.icons = 'off';
         if (d.desc === 'off') o.desc = 'off';
         if (isObj(d.frame) && C()) { const f = C().clean(d.frame); delete f.mg; delete f.mgc; delete f.head; if (Object.keys(f).length) o.frame = f; }
+        if (typeof d.preset === 'string' && /^[a-z]{2,20}$/.test(d.preset)) o.preset = d.preset; // 🎨 un style tout prêt (heritage-tresors-t2.js) : le fond et les détails
         return o;
     }
     const read = () => { try { const t = JSON.parse(localStorage.getItem(KEY) || '{}'); return isObj(t) ? t : {}; } catch (_) { return {}; } };
@@ -136,6 +137,7 @@
         if (d.width) set('mw', d.width + 'px', 'mw');
         if (d.icons === 'off') page.classList.add('trd-noic');
         if (d.desc === 'off') page.classList.add('trd-nodesc');
+        if (d.preset) page.classList.add('trd-preset-' + d.preset);
         mark(page);
         paintFrames(page, d.frame || null);
         // les groupes repliables : tous fermés en « Groupes repliés » (ceux qui arrivent aussi) ; en quittant ce mode, comme le trésor les avait mis
@@ -183,6 +185,7 @@
         if (d.layout === 'cards') r.push(`${P} .trd-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(55mm,1fr));gap:${d.gap ?? 10}px}${P} .trd-l>*{border:1px solid #333;padding:3mm}`);
         if (d.layout === 'table') r.push(`${P} .trd-l{display:block}${P} .trd-l>*{border:0;border-bottom:1px solid #bbb;margin:0;padding:1.5mm 2mm;box-shadow:none}`);
         if (d.icons === 'off') r.push(`${P} .h-tr-ic{display:none}`);
+        if (d.preset && ext.tresorDesignPresetCss) r.push(ext.tresorDesignPresetCss(d.preset, P)); // 🎨 style tout prêt (heritage-tresors-t2.js)
         return {cls: '', css: r.join('')};
     }
 
@@ -233,6 +236,7 @@
             <div class="trd-bar"><button type="button" class="button small secondary" data-trd-undo${hist.length ? '' : ' disabled'}>${esc(i18n('↶ Annuler'))}</button><button type="button" class="button small secondary" data-trd-reset${Object.keys(o).length ? '' : ' disabled'}>${esc(i18n('↺ Remettre comme au départ'))}</button></div>
             <div class="trd-body">
             ${t[ALL] ? `<p class="trd-note">${esc(i18n('Un design commun à tous les trésors s’applique aussi.'))} <button type="button" class="trd-linkbtn" data-trd-reset-all>${esc(i18n('L’enlever'))}</button></p>` : ''}
+            ${(ext.tresorDesignSections || []).map(s => { try { return s.html(key, d); } catch (_) { return ''; } }).join('') /* 🎨 sections ajoutées (styles tout prêts : heritage-tresors-t2.js) */}
             <section><h3>${esc(i18n('Le texte'))}</h3>
               <div class="trd-row"><span class="trd-lab">${esc(i18n('Police'))}</span><div class="trd-inline"><select data-trd-font aria-label="${esc(i18n('Police'))}" data-lcf-sample="${esc(i18n('Les trésors de la famille'))}" data-lcf-title="${esc(i18n('La police de ce trésor'))}">${F.options(d.font || '')}</select></div></div>
               ${range('title', 'Taille du titre', 40)}${range('text', 'Taille du texte', 16)}${range('small', 'Petits textes', 13)}${range('lh', 'Interligne', 1.5, 0.1)}
@@ -267,6 +271,7 @@
         el.addEventListener('click', async e => {
             const q = s => e.target.closest(s);
             if (q('[data-trd-close]')) return close();
+            for (const s of ext.tresorDesignSections || []) if (s.click?.(e, {key, draw, push: () => hist.push(snap())})) return; // 🎨 sections ajoutées (heritage-tresors-t2.js)
             if (q('[data-trd-undo]')) { if (!hist.length) return; const s = hist.pop(); try { if (s === '{}') localStorage.removeItem(KEY); else localStorage.setItem(KEY, s); } catch (_) {} applyAll(); return draw(); }
             if (q('[data-trd-reset]')) { commit(t => { delete t[key]; }); return draw(); }
             if (q('[data-trd-reset-all]')) { commit(t => { delete t[ALL]; }); return draw(); }

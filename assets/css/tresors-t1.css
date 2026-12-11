@@ -1,0 +1,39 @@
+/* ✨ Trésors — ⚙ « Réglages de ce trésor » (heritage-tresors-t1-reglages.js) : le panneau, comme 🎨 le design (à droite ; en bas sur un téléphone) */
+.trp-pop { position: fixed; z-index: 100001; top: 12px; right: 12px; bottom: 12px; width: 400px; max-width: calc(100vw - 24px); display: grid; grid-template-rows: auto auto minmax(0, 1fr);
+    background: var(--card-bg, #fff); color: var(--ink, #080808); border: var(--line, 2px solid #080808); box-shadow: var(--shadow, 6px 6px 0 rgba(5, 93, 255, .25)); font-size: 14px; box-sizing: border-box; outline: none; }
+.trp-pop *, .trp-pop *::before, .trp-pop *::after, .trp-inline-panel * { box-sizing: border-box; }
+.trp-inline-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); border: var(--line, 2px solid #080808); background: var(--card-bg, #fff); color: var(--ink, #080808); }
+.trp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 20px 12px; border-bottom: var(--line, 2px solid #080808); background: var(--card-head-bg, #f0f0ee); }
+.trp-head > div { display: grid; gap: 2px; min-width: 0; } .trp-head b { font-size: 16px; } .trp-head small { color: var(--muted, #666); overflow-wrap: anywhere; }
+.trp-x { flex: none; width: 32px; height: 32px; border: var(--line, 2px solid #080808); background: var(--card-bg, #fff); color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.trp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--line-color, #d9dce2); }
+.trp-body { overflow: auto; overscroll-behavior: contain; padding: 4px 20px 20px; min-width: 0; }
+.trp-body section { display: grid; gap: 12px; padding: 14px 0 16px; border-bottom: 1px solid var(--line-color, #d9dce2); min-width: 0; }
+.trp-body section:last-child { border-bottom: 0; }
+.trp-body h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--blue, #0066cc); }
+.trp-row { display: grid; gap: 4px; min-width: 0; }
+.trp-lab { font-weight: 700; font-size: 13px; }
+.trp-help { color: var(--muted, #666); font-size: 12px; margin: 0; }
+.trp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 12px; }
+.trp-pop input[type=number], .trp-pop input[type=text], .trp-pop select, .trp-inline-panel input[type=number], .trp-inline-panel input[type=text], .trp-inline-panel select { width: 100%; max-width: 100%; min-width: 0; }
+.trp-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.trp-seg button { padding: 5px 10px; border: 2px solid var(--ink, #080808); background: var(--card-bg, #fff); color: inherit; font: inherit; font-size: 13px; cursor: pointer; text-align: left; border-radius: 0; }
+.trp-seg button[aria-pressed="true"] { background: var(--blue, #0066cc); color: var(--on-blue, #fff); box-shadow: 2px 2px 0 var(--ink, #080808); }
+.trp-checks { display: grid; gap: 8px; }
+.trp-chk { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.trp-chk input { margin-top: 3px; flex: none; }
+.trp-chk span { display: grid; gap: 2px; } .trp-chk small { color: var(--muted, #666); font-size: 12px; }
+.trp-note, .trp-follow { margin: 10px 0 0; padding: 8px 12px; border-left: 4px solid var(--blue, #0066cc); background: var(--blue-soft, #e8f0fd); font-size: 13px; }
+.trp-follow { border-left-color: var(--ink, #080808); background: transparent; border: 1px solid var(--line-color, #d9dce2); border-left: 4px solid var(--ink, #080808); }
+.trp-linkbtn { border: 0; background: none; color: var(--blue, #0066cc); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
+.trp-mini { border: 1px solid var(--ink, #080808); background: transparent; color: inherit; padding: 0 6px; cursor: pointer; font: inherit; line-height: 1.6; }
+.trp-profs { display: flex; flex-wrap: wrap; gap: 8px; }
+.trp-prof { display: inline-flex; gap: 4px; align-items: stretch; max-width: 100%; }
+.trp-prof .button { white-space: normal; text-align: left; }
+.trp-save { display: grid; gap: 4px; }
+.trp-inline { display: flex; gap: 8px; min-width: 0; } .trp-inline input { flex: 1; }
+/* 👶 la version enfants : un texte plus grand et plus aéré */
+.h-tr-page.trp-kids [data-tr-body] { font-size: 1.15em; line-height: 1.6; }
+@media (max-width: 600px) { .trp-pop { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; height: 70vh; } .trp-head, .trp-bar { padding-left: 12px; padding-right: 12px; } .trp-body { padding: 4px 12px 16px; } }
+@media (min-width: 1000px) { body.trp-pop-on #workspace { padding-right: 430px; box-sizing: border-box; } }
+@media print { .trp-pop { display: none !important; } }

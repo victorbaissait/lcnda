@@ -376,7 +376,7 @@ if(Date.now()>EXP)z.innerHTML='<p>'+esc(L.expired)+'</p>';else if(!LOCKED)show(P
             if (!form.elements.exp.value) return window.LCNDA_UI?.fail ? window.LCNDA_UI.fail(form.elements.exp, i18n('Choisis jusqu’à quand le partage est valable.')) : T.toast(i18n('Choisis jusqu’à quand le partage est valable.'), 'error');
             const root = tr.byId.get(Number(form.elements.root.value)), hiddenRoot = !root || root.living || root.priv || root.sh; // une racine vivante ou confidentielle : son nom ne sort pas
             const exp = new Date(form.elements.exp.value + 'T23:59:59').getTime(), title = hiddenRoot ? i18n('Une branche de la famille — partagée par la famille') : i18n('La branche {name} — partagée par la famille', {name: root.last || T.name(root)}), pw = form.elements.nopw.checked ? '' : pwI.value;
-            const body = {exp, title, people: d.people}, html = shareHtml(title, exp, pw ? await encrypt(JSON.stringify(body), pw) : body, !!pw);
+            const body = {exp, title, people: ext.tresorShareClean ? ext.tresorShareClean('people', d.people) : d.people} /* ⚙ « Ce qui part au partage » */, html = shareHtml(title, exp, pw ? await encrypt(JSON.stringify(body), pw) : body, !!pw);
             T.download(`partage-${pw || hiddenRoot ? 'branche' : (root.last || 'branche').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')}-jusqu-au-${form.elements.exp.value}.html`, new Blob([html], {type: 'text/html'})); ext.tresorShare.last = html;
             await T.save({kind: 'share', person_id: root?.id || null, title, open_at: form.elements.exp.value, data: {people: d.people.length, locked: !!pw}}); T.toast(i18n('Fichier prêt : envoie-le, et donne le mot de passe à part.'), 'success'); });
     }

@@ -2093,6 +2093,8 @@ function gedcom_branch_ids_base(PDO $pdo): ?array
 {
     $mode = (string) ($_GET['branch_mode'] ?? '');
     $person = (int) ($_GET['branch_person'] ?? 0);
+    // ⤓ « Télécharger » commun (assets/js/heritage-tresors-t4-formats.js) : une liste de personnes (branch_ids=1,2,3 ; « pour partager » s'applique ensuite)
+    if ($mode === 'ids') { $ids = array_filter(array_map('intval', array_slice(explode(',', (string) ($_GET['branch_ids'] ?? '')), 0, 5000)), static fn($x) => $x > 0); return $ids ? array_fill_keys($ids, true) : [0 => true]; }
     if (!in_array($mode, ['ascendants', 'descendants', 'person', 'famille'], true) || $person <= 0) { return null; }
     // ⤓ la fiche d'une personne (assets/js/app-fiche-exports.js) : elle seule, ou avec ses parents, conjoints et enfants
     if ($mode === 'person') { return [$person => true]; }

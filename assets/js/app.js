@@ -402,6 +402,7 @@
         'genealogie-tout-chercher', // 🔎 Tout chercher : cases (accents, sons…), parties, tri, façon de voir, niveau de l’aide, recherches et critères enregistrés, 🔔 alertes (app-tout-chercher*.js)
         'genealogie-recherche-boutons', // 🔎 Recherche : « 🗺 Carte » et « ⤓ Exporter » d’abord, ou les boutons de l’écran (heritage-research-gaps.js, app-pages.js)
         'genealogie-person-blocks','genealogie-animal-blocks','genealogie-sheet-sections','genealogie-sheet-head', // 🗂 sections des fiches, blocs des animaux, éléments de l’en-tête (app-sections.js, app-apparence.js)
+        'genealogie-fiche-blocs-portee', // 👁 ＋ cacher / ajouter un bloc depuis la fiche : le dernier choix « toutes les fiches » ou « cette fiche » (app-fiche-blocs-direct.js)
         'genealogie-dashboard-blocks','genealogie-dashboard-widget-catalog-order','genealogie-dashboard-widget-catalog-hidden','genealogie-events-filter','genealogie-stats-colors','genealogie-stats-colors-presets',
         'genealogie-meteo', // 🌦 Météo d’autrefois (heritage-meteo.js)
         'genealogie-elections', // 🗳 Élections d’autrefois (heritage-elections.js)
@@ -416,6 +417,8 @@
         'genealogie-accord', // ✍️ Accord des mots pour les fiches ni homme ni femme (app-accord.js)
         'genealogie-cadres-app', // 🖌 Cadres de l’app : trait, coins et ombre de tous les cadres (heritage-cadres.js)
         'genealogie-tresors-design', // 🎨 Design de chaque trésor et le design commun à tous (heritage-tresors-design.js)
+        'genealogie-tresors-apparence','genealogie-tresors-accueil','genealogie-tresors-livret', // 🖼 portraits et 🖨 impression de chaque trésor ; l’accueil (📌 épinglés, tri, affichage, badge « nouveau », 🎁 trésor du jour) ; 📚 le dernier livret (heritage-tresors-t2*.js)
+        'genealogie-tresors-reglages','genealogie-tresors-profils', // ⚙ Réglages de chaque trésor et réglages communs (famille montrée, dates, noms, langue, partage…), mes réglages tout prêts (heritage-tresors-t1-reglages.js)
         'genealogie-tresors-lot22', // ✨ Trésors lot 22 : les réglages de chaque trésor (escape game, marque-page, gâteau-arbre, lettres retrouvées…) (heritage-tresors-lot22*.js)
         'genealogie-tresors-lot23', // ✨ Trésors lot 23 : les réglages de chaque trésor (memory, chanson, plan de table, motif tissu, blason inventé…) (heritage-tresors-lot23*.js)
         'genealogie-tresors-lot24', // ✨ Trésors lot 24 : les réglages de chaque trésor (nuage des prénoms, mini-arbre, accordéon, briques, carte à gratter…) (heritage-tresors-lot24*.js)
@@ -1476,6 +1479,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(type==='graph'){state.graphMode=value;state.graphStatsFrozenColors=null;return setModule('graphiques');}
         if(type==='stat'){state.graphMode='stats';state.graphStatsType=value;state.graphStatsFrozenColors=null;return setModule('graphiques');}
         if(type==='tool'&&/^[a-z0-9_]{1,40}$/.test(value)&&window.LCNDA_EXT?.shortcuts?.openTarget)return window.LCNDA_EXT.shortcuts.openTarget(target); // 🛠️ un outil (Retouche, Calculette… : ＋ Ajouter un onglet → « Un autre outil »)
+        if(type==='tresor'&&/^[\w-]{1,60}$/.test(value)&&window.LCNDA_EXT?.tresors?.open)return window.LCNDA_EXT.tresors.open(value); // ✨ un trésor en onglet du menu (📑, heritage-tresors-t2-accueil.js)
         if(type==='mylist'&&Number(value)){state.maintenanceTab='my_lists';state.hListOpen=Number(value);return setModule('maintenance');}
         if(type==='person'&&Number(value)){state.currentPersonId=Number(value);return setModule('personnes');}
         // une commune choisie : sa fiche de village, ou sa monographie (lieu principal de la commune)

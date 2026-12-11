@@ -1297,6 +1297,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-design-custom-presets', // ✎ Mes thèmes (un design peut en choisir un)
         'genealogie-cadres-app', // 🖌 Cadres de l’app : trait, coins et ombre de tous les cadres (heritage-cadres.js)
         'genealogie-tresors-design', // 🎨 Design de chaque trésor et le design commun à tous (heritage-tresors-design.js)
+        'genealogie-tresors-apparence','genealogie-tresors-accueil','genealogie-tresors-livret', // 🖼 portraits et 🖨 impression de chaque trésor ; l’accueil (📌 épinglés, tri, affichage, badge « nouveau », 🎁 trésor du jour) ; 📚 le dernier livret (heritage-tresors-t2*.js)
+        'genealogie-tresors-reglages','genealogie-tresors-profils', // ⚙ Réglages de chaque trésor et réglages communs (famille montrée, dates, noms, langue, partage…), mes réglages tout prêts (heritage-tresors-t1-reglages.js)
         'genealogie-tresors-lot22', // ✨ Trésors lot 22 : les réglages de chaque trésor (escape game, marque-page, gâteau-arbre, lettres retrouvées…) (heritage-tresors-lot22*.js)
         'genealogie-tresors-lot23', // ✨ Trésors lot 23 : les réglages de chaque trésor (memory, chanson, plan de table, motif tissu, blason inventé…) (heritage-tresors-lot23*.js)
         'genealogie-tresors-lot24', // ✨ Trésors lot 24 : les réglages de chaque trésor (nuage des prénoms, mini-arbre, accordéon, briques, carte à gratter…) (heritage-tresors-lot24*.js)

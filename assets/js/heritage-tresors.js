@@ -130,7 +130,8 @@
             if (src instanceof Blob) src = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(src); });
             if (/^data:image\/svg\+xml;(charset=[^,;]+)?,/.test(src)) src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(decodeURIComponent(src.slice(src.indexOf(',') + 1)))));
             const d = K.defaults(), th = {titleFont: d.titleFont, bodyFont: d.bodyFont, bodySize: d.bodySize, lead: d.lead, accent: d.accent, paper: d.paper}, m = 10;
-            const items = [K.shapeItem('frame', {x: 0, y: 0, w, h, src, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: 'Image'})];
+            const sx = ext.tresorSvgTexts?.(src, w, h); if (sx) src = sx.src; // ✍ les textes simples du dessin : des blocs de texte modifiables (heritage-tresors-t3.js)
+            const items = [K.shapeItem('frame', {x: 0, y: 0, w, h, src, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: 'Image'}), ...(sx ? sx.items : [])];
             if (title) items.push(K.textItem({x: m, y: m, w: w - 2 * m, h: 16, html: `<p data-ps="ps-title">${esc(title)}</p>`, name: 'Titre'}));
             if (caption) items.push(K.textItem({x: m, y: h - m - 10, w: w - 2 * m, h: 10, html: `<p data-ps="ps-caption">${esc(caption)}</p>`, name: 'Légende'}));
             const doc = {type: 'lcnda-mise-en-page', version: 1, title: name,
@@ -186,6 +187,7 @@
     async function pageActions(host, o = {}) {
         const page = host?.closest?.('.h-tr-page'), acts = page?.querySelector('.page-header .page-actions'); if (!acts) return null;
         page.querySelectorAll('.page-header [data-tr-act]').forEach(b => b.remove());
+        page._trLayout = o.layout || null; // 📐 du ⋯ commun (heritage-tresors-t3.js) : le même que celui du trésor
         const UI = window.LCNDA_UI || {}, toast = (m, k) => A().toast(m, k), title = page.querySelector('.page-header h2')?.textContent.trim() || 'Trésor';
         const btn = (cls, label, attrs = '', tip = '') => { const t = document.createElement('template'); t.innerHTML = `<button type="button" class="${cls}" data-tr-act ${attrs}${tip ? ` title="${esc(tip)}"` : ''}>${esc(label)}</button>`; return t.content.firstElementChild; };
         const safe = fn => async () => { try { await fn(); } catch (err) { toast(err?.message || String(err), 'error'); } };
@@ -301,6 +303,8 @@
         const on = favs().includes(key);
         const items = [{key: 'open', icon: '↗', label: i18n('Ouvrir'), run: () => openFeature(key)}, {key: 'fav', icon: on ? '☆' : '⭐', label: on ? i18n('Retirer des favoris') : i18n('Mettre en favori'), run: () => toggleFav(key)},
             ...(isRO() || !ext.tresorDesign ? [] : [{key: 'design', icon: '🎨', label: i18n('Design de ce trésor…'), help: i18n('Police, tailles, couleurs, mise en page, forme des blocs'), run: async () => { await openFeature(key); ext.tresorDesign.open(key); }}]),
+            ...(isRO() || !ext.tresorPanel ? [] : [{key: 'reglages', icon: '⚙', label: i18n('Réglages de ce trésor…'), help: i18n('La famille montrée, qui, dates, noms, langue, partage'), run: async () => { await openFeature(key); ext.tresorPanel(key); }}]), // ⚙ heritage-tresors-t1-reglages.js
+            ...(ext.tresorCardMenuItems || []).flatMap(fn => { try { return fn(key, f, {ro: isRO()}) || []; } catch (err) { console.error(err); return []; } }), // 📌 épingler, 📑 en onglet… (heritage-tresors-t2-accueil.js)
             ...(isRO() || !f.mine || !ext.tresorMesAtelier ? [] : [{key: 'atelier', icon: '✏️', label: i18n('Modifier dans l’atelier'), run: () => ext.tresorMesAtelier.open(f.id)}]),
             ...(isRO() || !ext.tresorMesAtelier ? [] : [{key: 'create-from', icon: '🪄', label: i18n('Créer un trésor à partir de celui-ci'), help: i18n('Une copie à toi, que tu changes morceau par morceau'), run: () => ext.tresorMesAtelier.createFrom(key)}]),
             ...(isRO() ? [] : ['-', {key: 'hide', icon: '🙈', label: i18n('Cacher ce trésor'), danger: true, run: () => hideFeature(key)}]),
@@ -368,12 +372,15 @@
         const back = `<nav class="h-tr-back" aria-label="Trésors"><button type="button" class="link-button" data-tr-home>${i18n('← Tous les trésors')}</button>${(ext.tresorRelated?.[key] || []).map(([l], i) => `<button type="button" class="link-button" data-tr-rel="${esc(key)}:${i}">${esc(l)}</button>`).join('')}</nav>`;
         const head = window.LCNDA_UI.pageHeader({where: fam ? i18n('Trésors · {fam}', {fam}) : i18n('Trésors'), icon: f.icon, title: i18n(f.title), help: esc(i18n(f.desc)), back, cls: 'h-tr-head', attrs: `data-tr-head="${esc(key)}"`,
             // 🎨 toujours dans le ⋯ (data-ph-more), sauf en consultation
-            more: isRO() || !ext.tresorDesign ? [] : [`<button type="button" class="button secondary" data-ph-more data-trd-open="${esc(key)}" title="${esc(i18n('Police, tailles, couleurs, mise en page, forme des blocs'))}">${esc(i18n('🎨 Design de ce trésor…'))}</button>`]});
+            more: isRO() || !ext.tresorDesign ? [] : [`<button type="button" class="button secondary" data-ph-more data-trd-open="${esc(key)}" title="${esc(i18n('Police, tailles, couleurs, mise en page, forme des blocs'))}">${esc(i18n('🎨 Design de ce trésor…'))}</button>`,
+                ...(ext.tresorPanel ? [`<button type="button" class="button secondary" data-ph-more data-trp-open="${esc(key)}" title="${esc(i18n('La famille montrée, qui, dates, noms, langue, partage'))}">${esc(i18n('⚙ Réglages de ce trésor…'))}</button>`] : []),
+                ...(ext.tresorPageMore || []).flatMap(fn => { try { return fn(key) || []; } catch (_) { return []; } })]}); // ⚙ heritage-tresors-t1-reglages.js ; 📌 📑 heritage-tresors-t2-accueil.js
         ws.innerHTML = `<section class="page h-tr h-tr-page" data-tr-page="${esc(key)}">${head}<div class="h-tr-body" data-tr-body></div></section>`;
         const host = ws.querySelector('[data-tr-body]');
         ext.tresorDesign?.apply(ws.querySelector('[data-tr-page]')); // 🎨 le design de ce trésor (puis suivi à chaque changement de la page)
         // l'arbre relu à chaque ouverture : les fiches changées ailleurs y sont
         try { await T.tree(true); await f.render(host, T); } catch (err) { host.innerHTML = A().empty(i18n('Impossible d’ouvrir : {err}', {err: err.message || err}), {icon: '⛔'}); console.error(err); }
+        ext.tresorPageTools?.(ws.querySelector(`[data-tr-page="${key}"]`), key); // 📐 · 📤 Envoyer vers… · ⤓ Télécharger… dans le ⋯ (heritage-tresors-t3.js)
     }
     document.addEventListener('click', e => {
         const o = e.target.closest('[data-tr-open]'); if (o && o.closest('.h-tr')) { e.preventDefault(); openFeature(o.dataset.trOpen); return; }
