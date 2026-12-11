@@ -20,7 +20,8 @@
 .fsec-more { opacity: 0; transition: opacity .15s; }
 .fsec-head:hover .fsec-more, .fsec-head:focus-within .fsec-more { opacity: 1; }
 @media (hover: none) { .fsec-more { opacity: 1; } }
-.fsec-chev { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--line-color); font-size: 11px; color: var(--muted); transition: transform .15s; pointer-events: none; }
+.fsec-chev { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--line-color); font-size: 11px; color: var(--muted); transition: transform .15s; padding: 0; background: transparent; cursor: pointer; font: inherit; font-size: 11px; line-height: 1; }
+.fsec-chev:hover, .fsec-chev:focus-visible { color: var(--ink, inherit); border-color: currentColor; }
 .fsec.is-folded .fsec-chev { transform: rotate(-90deg); }
 .fsec.is-folded .fsec-head { margin-bottom: 0; }
 .fsec.is-empty .fsec-head { opacity: .55; }

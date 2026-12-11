@@ -217,7 +217,7 @@
             const fr = x.sec.frame && ext.cadres?.attrs ? ext.cadres.attrs(m.cadres[`sec:${x.sec.id}`]) : null; // 🖌 « Cadre autour de la section : oui »
             return `<section class="fsec${empty ? ' is-empty' : ''}${folded ? ' is-folded' : ''}${fr ? ` cadre-box is-framed ${fr.cls}` : ''}" data-fsec="${esc(x.sec.id)}"${hide ? ' hidden' : ''}${fr && fr.css ? ` style="${fr.css}"` : ''}>
                 <header class="fsec-head${fr ? ' cadre-head' : ''}"><button type="button" class="fsec-toggle" data-fsec-fold aria-expanded="${!folded}"${o.fold && !tabs ? '' : ' disabled'}>${num}${x.sec.icon ? `<span class="fsec-ic" aria-hidden="true">${esc(x.sec.icon)}</span>` : ''}<span class="fsec-name">${esc(x.sec.name)}</span><span class="fsec-meta">· ${empty ? 'vide' : esc(plural(x.items.length, 'bloc'))}</span></button>
-                <span class="fsec-tools">${ro ? '' : `<button type="button" class="icon-button small fsec-more" data-fsec-more title="Plus d’actions sur la section" aria-label="${i18n('Plus d’actions sur la section « {name} »', {name: esc(tn(x.sec.name))})}">⋯</button>`}${o.fold && !tabs ? `<span class="fsec-chev" aria-hidden="true">▾</span>` : ''}</span></header>
+                <span class="fsec-tools">${ro ? '' : `<button type="button" class="icon-button small fsec-more" data-fsec-more title="Plus d’actions sur la section" aria-label="${i18n('Plus d’actions sur la section « {name} »', {name: esc(tn(x.sec.name))})}">⋯</button>`}${o.fold && !tabs ? `<button type="button" class="fsec-chev" data-fsec-chev aria-expanded="${!folded}" title="${esc(i18n(folded ? 'Déplier' : 'Replier'))}" aria-label="${esc(i18n(folded ? 'Déplier' : 'Replier'))} « ${esc(tn(x.sec.name))} »">▾</button>` : ''}</span></header>
                 <div class="card-grid fsec-body"${folded ? ' hidden' : ''}>${x.items.join('') || (A().empty ? A().empty('Rien dans cette section pour l’instant.', {icon: x.sec.icon || '📭'}) : '')}</div></section>`;
         };
         const own = m.personId && hasException(m.personId) && !ro ? `<p class="fsec-own"><span class="fsec-own-dot" aria-hidden="true"></span>Rangement propre à cette fiche <button type="button" class="link-button" data-fsec-unown>↺ Reprendre celui de toutes les fiches</button></p>` : '';
@@ -287,7 +287,8 @@
         const wrap = wrapOf(sec); if (!wrap) return;
         sec.classList.toggle('is-folded', folded);
         const body = sec.querySelector('.fsec-body'); if (body) body.hidden = folded;
-        sec.querySelector('[data-fsec-fold]')?.setAttribute('aria-expanded', String(!folded));
+        sec.querySelectorAll('[data-fsec-fold], [data-fsec-chev]').forEach(b => b.setAttribute('aria-expanded', String(!folded)));
+        const chev = sec.querySelector('.fsec-chev'); if (chev) chev.title = i18n(folded ? 'Déplier' : 'Replier');
         setFolded(wrap.dataset.fsecKind, sec.dataset.fsec, folded);
         if (!folded) window.dispatchEvent(new Event('resize')); // les cartes d'un bloc qui s'ouvre se recalent
     }
@@ -366,7 +367,7 @@
         if (bound) return; bound = true;
         document.addEventListener('click', e => {
             const t = e.target; if (!t.closest?.('#workspace .fsec-wrap, #workspace .person-page')) return;
-            const f = t.closest('[data-fsec-fold]'); if (f && !f.disabled) { const sec = f.closest('.fsec'); fold(sec, !sec.classList.contains('is-folded')); return; }
+            const f = t.closest('[data-fsec-fold], [data-fsec-chev]'); if (f && !f.disabled) { const sec = f.closest('.fsec'); fold(sec, !sec.classList.contains('is-folded')); return; }
             const tb = t.closest('[data-fsec-tab]'); if (tb) { showTab(wrapOf(tb), tb.dataset.fsecTab); return; }
             const mo = t.closest('[data-fsec-more]'); if (mo) { e.preventDefault(); sectionMenu(mo); return; }
             if (t.closest('[data-fsec-arrange]')) { openArrangeDialog(); return; }

@@ -310,55 +310,16 @@
         return `<div class="bpp-auto" data-bpp-calc="${esc(f.calc)}"><span class="section-label">🤖 ${esc(f.label)}</span>${body}</div>`;
     }
 
-    /* ═════════ la fiche : « 🧩 Blocs en plus » (plié) ═════════ */
-    function paletteHtml(detail) {
-        const p = detail?.person || {}, pid = Number(p.id) || 0;
-        const blocks = arr(detail?.heritage?.custom_blocks), on = new Map(blocks.filter(b => b.builtin).map(b => [b.builtin, b]));
-        const tile0 = c => { const b = on.get(c.key), here = b && (b.flagged || arr(b.entries).length || b.display === 'always');
-            return `<button type="button" class="bpp-tile blk-pick-card${here ? ' is-on' : ''}" data-bpp-add="${esc(c.key)}" data-pid="${pid}" aria-pressed="${here ? 'true' : 'false'}" title="${esc(T(c.desc))}"><span class="blk-pick-ico" aria-hidden="true">${esc(c.icon)}</span><b>${esc(T(c.name))}</b>${here ? `<small>✓ ${esc(T('sur la fiche'))}</small>` : c.privacy ? `<small>🔒 ${esc(T(c.privacy === 'living' ? 'pas pour les vivants' : 'décédés seulement'))}</small>` : ''}</button>`; };
-        // ✕ retirer un bloc posé, depuis sa case (↶ Annuler) ; un bloc qui a des lignes remplies les garde : on le dit
-        const tile = c => { const b = on.get(c.key), here = b && (b.flagged || arr(b.entries).length || b.display === 'always');
-            if (!here) return tile0(c);
-            const n = arr(b.entries).length;
-            return `<div class="bpp-tile-wrap">${tile0(c)}<button type="button" class="bpp-tile-x" data-bpp-remove="${Number(b.id)}" data-pid="${pid}" data-name="${esc(T(c.name))}" data-n="${n}" title="${esc(T('Retirer ce bloc de la fiche'))}" aria-label="${esc(T('Retirer « {name} » de la fiche', {name: T(c.name)}))}">✕</button></div>`; };
-        const merged = c => `<button type="button" class="bpp-tile blk-pick-card is-merged" data-bpp-goto="${esc(c.to)}" title="${esc(T('Déjà dans le bloc {b}', {b: c.toName}))}"><span class="blk-pick-ico" aria-hidden="true">${esc(c.icon)}</span><b>${esc(T(c.name))}</b><small>→ ${esc(T(c.toName))}</small></button>`;
-        const list = CATALOGUE.filter(c => allowed(c, p));
-        return `<details class="bpp-palette" data-bpp-palette="${pid}"><summary>${esc(T('Poser un bloc de plus sur cette fiche : adresses, loisirs, papiers, biens, justice, dates à retenir…'))}</summary>
-            <div class="bpp-tiles blk-pick-grid">${list.map(tile).join('')}${MERGED.map(merged).join('')}</div>
-            <p class="muted"><small>${esc(T('Chaque bloc posé se personnalise : ✎ Personnaliser → nom, icône, couleur, champs (Réglages → Éditeur de blocs).'))}</small></p></details>`;
-    }
-    ext.personBlocks.blocs_plus = (index, detail) => {
-        const p = detail?.person || {};
-        if (!p.id || p.kind === 'animal' || kioskOn() || Number(p.is_locked)) return '';
-        return A().card(index, T('🧩 Blocs en plus'), '', paletteHtml(detail), 'span-12');
-    };
+    /* (« 🧩 Blocs en plus », la palette de la fiche, a été retirée : trop compliqué. Les 15 blocs se posent depuis
+     *  « ＋ Ajouter un bloc » de la fiche, la bibliothèque commune : heritage-more.js chooseTemplate → ext.bpp.CATALOGUE.) */
     document.addEventListener('click', e => {
-        const t = e.target.closest?.('[data-bpp-add]');
-        if (t) { e.preventDefault(); const pid = Number(t.dataset.pid), key = t.dataset.bppAdd;
-            if (t.classList.contains('is-on')) { const el = [...document.querySelectorAll('.card h3')].find(h => h.textContent.includes(t.querySelector('b')?.textContent || '§')); el?.scrollIntoView?.({block: 'center'}); return; }
-            add(pid, key).catch(err => A().toast?.(err.message, 'error')); return; }
-        const g = e.target.closest?.('[data-bpp-goto]');
-        if (g) { e.preventDefault(); const c = MERGED.find(x => x.to === g.dataset.bppGoto); const h = [...document.querySelectorAll('.card h3')].find(x => c && x.textContent.includes(T(c.toName).replace(/^\S+\s/, '')));
-            if (h) h.scrollIntoView?.({block: 'center'}); else A().toast?.(T('Ce bloc est {b} : montre-le avec « Blocs à afficher » de la fiche.', {b: T(c?.toName || '')})); return; }
         const r = e.target.closest?.('[data-bpp-remind]');
         if (r) { e.preventDefault(); remind(Number(r.dataset.pid), Number(r.dataset.bppRemind)); return; }
         const pl = e.target.closest?.('[data-bpp-person]');
         if (pl) { e.preventDefault(); A().openPersonById?.(Number(pl.dataset.bppPerson)); return; }
         const rm = e.target.closest?.('[data-bpp-remove]');
-        if (rm) { e.preventDefault();
-            if (Number(rm.dataset.n) > 0) { A().toast?.(T('« {name} » a {n} ligne(s) remplie(s) : il reste sur la fiche tant qu’elles existent. Efface-les dans le bloc (✕ sur chaque ligne), ou masque-le avec « Blocs à afficher ».', {name: rm.dataset.name || '', n: rm.dataset.n}), 'error');
-                const h = [...document.querySelectorAll('.card[data-cb-def="' + Number(rm.dataset.bppRemove) + '"]')][0]; h?.scrollIntoView?.({block: 'center'}); return; }
-            remove(Number(rm.dataset.pid), Number(rm.dataset.bppRemove), rm.dataset.name || '').catch(err => A().toast?.(err.message, 'error')); }
+        if (rm) { e.preventDefault(); remove(Number(rm.dataset.pid), Number(rm.dataset.bppRemove), rm.dataset.name || '').catch(err => A().toast?.(err.message, 'error')); }
     });
-    /* la place dans la liste des blocs de la fiche (Apparence → ordre, largeur, masqué) */
-    function register() {
-        const app = A(), B = app.defaultPersonBlocks;
-        if (!Array.isArray(B)) return false;
-        if (!B.some(b => b[0] === 'blocs_plus')) { const i = B.findIndex(b => b[0] === 'custom_blocks'); B.splice(i < 0 ? B.length : i + 1, 0, ['blocs_plus', '🧩 Blocs en plus (adresses, loisirs, papiers, biens…)']); }
-        if (app.defaultPersonBlockSpans) app.defaultPersonBlockSpans.blocs_plus ||= '12';
-        return true;
-    }
-    if (!register()) document.addEventListener('DOMContentLoaded', register, {once: true});
 
     ext.bpp = {CATALOGUE, MERGED, CALCS, byKey, fieldsOf, defBody, add, remove, autoHtml, allowed, fillable, placesOf, figures, dates};
 })();

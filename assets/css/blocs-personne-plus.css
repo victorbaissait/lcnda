@@ -65,8 +65,3 @@
 .bpp-map svg, .bpp-map img { max-width: 100%; height: auto; }
 .bpp-pl-name { font-weight: 700; overflow-wrap: anywhere; }
 .bpp-credit, .bpp-src { overflow-wrap: anywhere; }
-/* ✕ retirer un bloc posé, depuis sa case de « Blocs en plus » */
-.bpp-tile-wrap { position: relative; display: flex; min-width: 0; }
-.bpp-tile-wrap > .bpp-tile { flex: 1; min-width: 0; }
-.bpp-tile-x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 2px solid var(--ink, #000); border-radius: 0; background: var(--paper, #fff); color: var(--ink, #000); font-weight: 700; cursor: pointer; }
-.bpp-tile-x:hover, .bpp-tile-x:focus-visible { background: #b3261e; color: #fff; }

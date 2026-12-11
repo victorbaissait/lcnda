@@ -92,7 +92,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/sciences.css?v=2">
     <link rel="stylesheet" href="assets/css/faces.css?v=1">
     <link rel="stylesheet" href="assets/css/blocs.css?v=1">
-    <link rel="stylesheet" href="assets/css/blocs-personne-plus.css?v=2"><!-- 🧩 blocs de la fiche en plus, modèles de l’Éditeur de blocs -->
+    <link rel="stylesheet" href="assets/css/blocs-personne-plus.css?v=3"><!-- 🧩 blocs de la fiche en plus, modèles de l’Éditeur de blocs -->
     <link rel="stylesheet" href="assets/css/blocs-fenetres.css?v=2"><!-- 🧩 les fenêtres « ajouter / créer un bloc » : une seule mise en page (Nouveau bloc, Fiche, Enquête, bloc composé) -->
     <link rel="stylesheet" href="assets/css/cadres.css?v=20"><!-- 🖌 cadres des blocs, widgets et sections -->
     <link rel="stylesheet" href="assets/css/creations.css?v=1">
@@ -110,7 +110,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/aide-haut.css?v=4">
     <link rel="stylesheet" href="assets/css/notes-rapides.css?v=1"><!-- 📝 Notes rapides (panneau flottant) -->
     <link rel="stylesheet" href="assets/css/relecture-lieu.css?v=1"><!-- 🔎 Relecture d’une fiche, 📍 Fiche d’un lieu -->
-    <link rel="stylesheet" href="assets/css/sections.css?v=7">
+    <link rel="stylesheet" href="assets/css/sections.css?v=8">
     <link rel="stylesheet" href="assets/css/transcribe.css?v=31">
     <link rel="stylesheet" href="assets/css/atelier-idees.css?v=5">
     <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=3">
@@ -1433,7 +1433,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=31" defer></script>
 <script src="assets/js/heritage-more.js?v=445" defer></script>
-<script src="assets/js/heritage-blocs-personne-plus.js?v=4" defer></script><!-- 🧩 15 blocs de la fiche en plus (adresses, lieux, frise avec le contexte, loisirs, recettes, apparence, papiers, biens, écrits, parrainages, fonctions, justice, à vérifier, chiffres, dates) -->
+<script src="assets/js/heritage-blocs-personne-plus.js?v=5" defer></script><!-- 🧩 15 blocs de la fiche en plus (adresses, lieux, frise avec le contexte, loisirs, recettes, apparence, papiers, biens, écrits, parrainages, fonctions, justice, à vérifier, chiffres, dates) -->
 <script src="assets/js/heritage-modeles-blocs.js?v=3" defer></script><!-- 🧩 les modèles de l’Éditeur de blocs (Personnes, Enquêtes, Fiches) -->
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>
 <script src="assets/js/heritage-controle.js?v=15" defer></script>
@@ -1933,7 +1933,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
 <script src="assets/js/app-apparence.js?v=39" defer></script>
 <script src="assets/js/app-designs.js?v=31" defer></script>
-<script src="assets/js/app-sections.js?v=23" defer></script>
+<script src="assets/js/app-sections.js?v=24" defer></script>
 
 <script src="assets/js/app-premier.js?v=8" defer></script>
 <script src="assets/js/app-visite.js?v=5" defer></script>

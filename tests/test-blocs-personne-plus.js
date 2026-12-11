@@ -137,22 +137,21 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
             await p.evaluate(r => [...document.querySelectorAll('.ui-toast')].reverse().find(x => new RegExp(r).test(x.textContent) && x.querySelector('button')).querySelector('button').click(), re); await sleep(1200); };
         const openPerson = async id => { await closeDialogs(); await p.evaluate(i => { window.LCNDA_APP.state.currentPersonId = 0; window.LCNDA_APP.openPersonById(i); }, id);
             await p.waitForFunction(i => Number(window.LCNDA_APP.state.currentPerson?.person?.id) === i && document.querySelector('.person-page'), id, {timeout: 20000}); await sleep(700); };
-        const palette = async () => { await p.waitForSelector('[data-pblock="blocs_plus"] [data-bpp-palette]', {timeout: 15000});
-            await p.evaluate(() => { const d = document.querySelector('[data-bpp-palette]'); if (d) d.open = true; }); await sleep(150); };
-        const tiles = () => p.$$eval('[data-bpp-palette] [data-bpp-add]', x => x.map(e => e.dataset.bppAdd));
         const card = key => `#workspace section[data-cb-builtin="${key}"]`;
 
-        await t('« 🧩 Blocs en plus » : 15 blocs à poser, 5 doublons qui renvoient au bloc existant ; vivant / confidentiel : ni papiers ni justice', async () => {
-            await openPerson(ID.pierre); await palette();
-            assert.deepStrictEqual((await tiles()).sort(), KEYS.slice().sort(), 'les 15 pour un décédé');
-            assert.deepStrictEqual(await p.$$eval('[data-bpp-palette] [data-bpp-goto]', x => x.map(e => e.dataset.bppGoto).sort()), ['awards', 'education', 'health', 'pets', 'reseau'], 'les doublons vont au bloc de la fiche');
-            assert.strictEqual(await p.$$eval('[data-bpp-palette] .bpp-tile.is-merged', x => x.length), 5);
-            await openPerson(ID.paul); await palette();
-            const paul = await tiles(); assert.ok(paul.includes('papiers') && !paul.includes('justice'), 'Paul (décès inconnu) : papiers oui, justice non');
-            await openPerson(ID.marie); await palette();
-            const marie = await tiles(); assert.ok(!marie.includes('papiers') && !marie.includes('justice'), 'Marie (vivante) : ni papiers ni justice'); assert.strictEqual(marie.length, 13);
-            await openPerson(ID.jean); await palette();
-            const jean = await tiles(); assert.ok(!jean.includes('papiers') && !jean.includes('justice'), 'Jean (confidentiel) : ni papiers ni justice');
+        // (« 🧩 Blocs en plus », la palette de la fiche, a été retirée à la demande : les 15 blocs se posent depuis « ＋ Ajouter un bloc »)
+        const offered = () => p.evaluate(() => { const B = window.LCNDA_EXT.bpp, pr = window.LCNDA_APP.state.currentPerson?.person; return B.CATALOGUE.filter(c => B.allowed(c, pr)).map(c => c.key); });
+        await t('plus de section « 🧩 Blocs en plus » sur la fiche ; les 15 blocs (et 5 doublons) restent proposés ; vivant / confidentiel : ni papiers ni justice', async () => {
+            await openPerson(ID.pierre);
+            assert.ok(!await p.$('[data-pblock="blocs_plus"], [data-bpp-palette]'), 'la section est retirée');
+            assert.deepStrictEqual((await offered()).sort(), KEYS.slice().sort(), 'les 15 pour un décédé');
+            assert.deepStrictEqual(await p.evaluate(() => window.LCNDA_EXT.bpp.MERGED.map(m => m.to).sort()), ['awards', 'education', 'health', 'pets', 'reseau'], 'les doublons renvoient au bloc existant');
+            await openPerson(ID.paul);
+            const paul = await offered(); assert.ok(paul.includes('papiers') && !paul.includes('justice'), 'Paul (décès inconnu) : papiers oui, justice non');
+            await openPerson(ID.marie);
+            const marie = await offered(); assert.ok(!marie.includes('papiers') && !marie.includes('justice'), 'Marie (vivante) : ni papiers ni justice'); assert.strictEqual(marie.length, 13);
+            await openPerson(ID.jean);
+            const jean = await offered(); assert.ok(!jean.includes('papiers') && !jean.includes('justice'), 'Jean (confidentiel) : ni papiers ni justice');
         });
 
         await t('chacun des 15 blocs se pose sur la fiche (↶ Annuler), avec ses champs ; une seule définition par bloc', async () => {
@@ -160,9 +159,9 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
             // poser : la fiche se redessine après chaque bloc ; on attend la tuile « posé » du nouveau dessin (un clic sur l'ancien dessin ne fait rien)
             const put = async key => {
                 for (let i = 0; i < 3; i++) {
-                    await palette(); await closeDialogs();
-                    await p.$eval(`[data-bpp-palette] [data-bpp-add="${key}"]`, b => b.click());
-                    const ok = await p.waitForFunction(([s, k]) => document.querySelector(s) && document.querySelector(`[data-bpp-palette] [data-bpp-add="${k}"].is-on`), [card(key), key], {timeout: 8000}).then(() => true, () => false);
+                    await closeDialogs();
+                    await p.evaluate(([pid, k]) => window.LCNDA_EXT.bpp.add(pid, k), [ID.pierre, key]);
+                    const ok = await p.waitForFunction(s => document.querySelector(s), card(key), {timeout: 8000}).then(() => true, () => false);
                     if (ok) { await sleep(700); await closeDialogs(); return; }
                 }
                 throw new Error(`${key} : pas posé ; messages : ${await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].map(x => x.textContent).join(' | '))}`);
@@ -182,7 +181,7 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
             }
             const on = await p.evaluate(() => (window.LCNDA_APP.state.currentPerson?.heritage?.custom_blocks || []).filter(b => b.flagged).map(b => b.builtin).sort());
             assert.deepStrictEqual(on, KEYS.slice().sort(), 'tous posés sur la fiche de Pierre');
-            assert.strictEqual(await p.$$eval('[data-bpp-palette] .bpp-tile.is-on', x => x.length), 15, 'les tuiles disent « posé »');
+            assert.strictEqual(await p.$$eval('#workspace section[data-cb-builtin]', x => new Set(x.map(e => e.dataset.cbBuiltin)).size), 15, 'les 15 blocs sont sur la fiche');
         });
 
         await t('les champs s’enregistrent (sources ↗) ; une adresse apparaît dans « Lieux de sa vie »', async () => {
@@ -279,14 +278,14 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
             await p.waitForSelector(card('recettes'), {timeout: 10000});
         });
 
-        await t('consultation : ni justice, ni « Blocs en plus », ni ✎ ; les papiers d’un décédé se lisent', async () => {
+        await t('consultation : ni justice, ni ✎ ; les papiers d’un décédé se lisent', async () => {
             kioskOn(true);
             try {
                 await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && document.body.classList.contains('is-kiosk') && window.LCNDA_EXT?.bpp, null, {timeout: 30000});
                 await openPerson(ID.pierre);
                 await p.waitForSelector(card('papiers'), {timeout: 15000});
                 assert.ok(!await p.$(card('justice')), 'pas de justice en consultation');
-                assert.ok(!await p.$('[data-bpp-palette]'), 'pas de palette'); assert.ok(!await p.$('[data-h-cb-custom], [data-bpp-remove]'), 'rien à modifier');
+                assert.ok(!await p.$('[data-h-cb-custom], [data-bpp-remove]'), 'rien à modifier');
             } finally { kioskOn(false); }
             await p.reload(); await ready();
         });
@@ -310,17 +309,24 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
                 await c2.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
                 const q = await c2.newPage(); q.on('pageerror', e => errs.push(e.message)); q.on('dialog', d => { errs.push('dialogue : ' + d.message()); d.dismiss().catch(() => {}); });
                 await q.goto(base); await q.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.bpp, null, {timeout: 30000});
-                await q.evaluate(([th, i]) => { document.documentElement.dataset.theme = th; window.LCNDA_APP.openPersonById(i); }, [theme, ID.pierre]);
+                await q.evaluate(([th, i]) => { // le vrai thème de l'app (couleurs des cartes comprises), pas seulement l'attribut
+                    if (th === 'dark') { const d = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); d.preset = 'dark'; localStorage.setItem('genealogie-design', JSON.stringify(d)); window.LCNDA_APP.applyDesign(); }
+                    window.LCNDA_APP.openPersonById(i); }, [theme, ID.pierre]);
                 await q.waitForSelector('#workspace section[data-cb-builtin="lieux"]', {state: 'attached', timeout: 20000}); await sleep(500);
                 await q.evaluate(() => document.querySelectorAll('#workspace .fsec.is-folded [data-fsec-fold]').forEach(b => b.click())); // les sections pliées sur un téléphone
                 await q.waitForSelector('#workspace section[data-cb-builtin="lieux"]', {timeout: 20000});
-                await q.evaluate(() => { const d = document.querySelector('[data-bpp-palette]'); if (d) d.open = true; }); await sleep(1500);
+                await sleep(1500);
                 const over = await q.evaluate(() => ({doc: document.documentElement.scrollWidth - window.innerWidth,
-                    bad: [...document.querySelectorAll('#workspace .h-cb-card *, #workspace [data-bpp-palette] *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > window.innerWidth + 1 && !e.closest('.bpp-ctx-list, .leaflet-container, .h-mini-map, .bpp-map, .person-map-stage'); }).slice(0, 5).map(e => e.className || e.tagName)}));
+                    bad: [...document.querySelectorAll('#workspace .h-cb-card *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > window.innerWidth + 1 && !e.closest('.bpp-ctx-list, .leaflet-container, .h-mini-map, .bpp-map, .person-map-stage'); }).slice(0, 5).map(e => e.className || e.tagName)}));
                 assert.ok(over.doc <= 1 && !over.bad.length, `${theme} : débordement ${JSON.stringify(over)}`);
                 if (theme === 'dark') {
-                    const bg = await q.$eval('#workspace .bpp-tile', e => getComputedStyle(e).backgroundColor);
-                    assert.notStrictEqual(bg, 'rgb(255, 255, 255)', 'sombre : pas de tuile blanche');
+                    assert.strictEqual(await q.evaluate(() => document.documentElement.dataset.theme), 'dark', 'le thème sombre est bien appliqué');
+                    // (la palette « Blocs en plus » est retirée : on vérifie que le texte d'un bloc posé se lit sur son fond)
+                    const ratio = await q.$eval('#workspace .h-cb-card .card-head h3', e => {
+                        const rgb = c => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number), lum = c => { const [r, g, b] = rgb(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+                        let bgEl = e, bg = 'rgba(0, 0, 0, 0)'; while (bgEl && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) { bg = getComputedStyle(bgEl).backgroundColor; bgEl = bgEl.parentElement; }
+                        const a = lum(getComputedStyle(e).color), b = lum(bg); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); });
+                    assert.ok(ratio >= 4.5, `sombre : le titre d'un bloc posé se lit (contraste ${ratio.toFixed(2)})`);
                 }
                 await c2.close();
             }
