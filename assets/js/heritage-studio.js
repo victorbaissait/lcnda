@@ -525,6 +525,7 @@
      *  en haut) en bleu, la verdure (texturée, moyenne ou sombre, dehors) en vert, la peau (tons moyens lisses, vers le centre) en rosé,
      *  le reste (habits, murs) presque neutre, un peu froid dans les ombres — au lieu d'un seul dégradé qui teinte tout en orangé.
      *  Analyse sur une grille réduite, adoucie, puis lue point par point ; la luminosité de chaque point est gardée. */
+    ext.rtGmaps = RT_GMAPS; // 🎞 les mêmes palettes pour « La photo façon ancienne » (heritage-tresors-lot28d.js)
     const RT_NAT = {sky: [118, 158, 208], veg: [96, 128, 72], skin: [214, 160, 134], dark: [62, 66, 80], light: [232, 228, 220], mid: [150, 146, 140]};
     const rtZoneCache = new WeakMap(); // l'analyse d'une photo, gardée : pas refaite à chaque mouvement de curseur
     function rtNaturalZones(a, W, H) {
