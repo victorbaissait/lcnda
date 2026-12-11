@@ -646,8 +646,9 @@
             const xcur = xt.find(t => t.key === this.st.panel);
             this.dlg.dataset.epTab = xcur?.wide ? this.st.panel : '';
             xt.forEach(t => { if (t !== xcur) { try { t.leave?.(this.api()); } catch (_) {} } });
-            box.innerHTML = `<div class="ui-tabs ep-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="${this.st.panel === k ? 'is-active' : ''}" aria-selected="${this.st.panel === k}" data-ep-panel="${k}">${esc(l)}</button>`).join('')}</div><div class="ep-panel" data-ep-pane></div>`;
-            box.querySelector('.ep-tabs').onclick = e => { const b = e.target.closest('[data-ep-panel]'); if (b) { this.st.panel = b.dataset.epPanel; this.renderSide(); } };
+            const O = ext.enquetePhotoOnglets, lay = O ? O.arrange(tabs, this.st.panel) : {shown: tabs, more: [], all: tabs}; // ⋯ onglets rangés, « Dans ⋯ », masqués (heritage-enquete-photo-onglets.js)
+            box.innerHTML = `<div class="ep-tabbar"><div class="ui-tabs ep-tabs" role="tablist">${lay.shown.map(([k, l, tmp]) => `<button type="button" role="tab" class="${this.st.panel === k ? 'is-active' : ''}${tmp ? ' is-temp' : ''}" aria-selected="${this.st.panel === k}" data-ep-panel="${k}">${esc(l)}</button>`).join('')}${tabs.filter(([k]) => !lay.shown.some(x => x[0] === k)).map(([k]) => `<button type="button" hidden data-ep-panel="${k}"></button>`).join('')}</div>${O ? O.barHtml(lay, this.ro) : ''}</div><div class="ep-panel" data-ep-pane></div>`; // (cachés : les aides peuvent encore ouvrir un onglet rangé)
+            box.querySelector('.ep-tabbar').onclick = e => { const b = e.target.closest('[data-ep-panel]'), m = e.target.closest('[data-ep-tabs-more]'); if (b) { this.st.panel = b.dataset.epPanel; this.renderSide(); } else if (m) O.menu(m, lay, {ro: this.ro, go: k => { this.st.panel = k; this.renderSide(); }, redraw: () => { if (this.dlg.isConnected) this.renderSide(); }}); };
             const pane = box.querySelector('[data-ep-pane]');
             if (xcur) xcur.render(this.api(), pane);
             else if (this.st.panel === 'font' && ext.enquetePhotoAides?.renderFont) ext.enquetePhotoAides.renderFont(this.api(), pane);

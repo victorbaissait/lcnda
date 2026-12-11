@@ -12,6 +12,8 @@
 :root[data-theme="dark"] .ui-actmenu-cfg .ui-actmenu-ico { color: #b8bec8; }
 .menu-cfg-dlg .lc-hh-order { max-width: 100%; }
 .menu-cfg-dlg .menu-cfg-seg { grid-template-columns: repeat(2, auto); }
+.menu-cfg-dlg .menu-cfg-more .menu-cfg-seg { grid-template-columns: repeat(3, auto); } /* onglets : Affiché / Dans ⋯ / Masqué (UI.menus.open {more}) */
+.menu-cfg-dlg .menu-cfg-row.is-more > b { font-style: italic; }
 .menu-cfg-dlg .menu-cfg-note { margin: 12px 0 0; font-size: 13px; }
 /* un nouveau groupe du menu (un trait dans le menu) : un peu d'air au-dessus */
 .menu-cfg-dlg .menu-cfg-row.is-gstart { margin-top: 12px; }
