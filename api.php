@@ -379,6 +379,22 @@ try {
         require_once __DIR__ . '/lib/tresors_lot28b.php';
         tresor28b_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'tresor29e') { // ✨ Trésors lot 29 (E, comprendre leur vie) : signatures, recensements, placements, réseau, crises (lib/tresors_lot29e.php)
+        require_once __DIR__ . '/lib/tresors_lot29e.php';
+        tresor29e_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
+    if ($action === 'tresor29h') { // ✨ Trésors lot 29 (H, biens, fêtes, enfants) : contrats de mariage, testaments, livres, populations d'un village (lib/tresors_lot29h.php)
+        require_once __DIR__ . '/lib/tresors_lot29h.php';
+        tresor29h_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
+    if ($action === 'tresor29f') { // ✨ Trésors lot 29 (F, recherche) : actes à chercher par dépôt, murs de brique, déjà cherché, actes transcrits (lib/tresors_lot29f.php)
+        require_once __DIR__ . '/lib/tresors_lot29f.php';
+        tresor29f_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
+    if ($action === 'tresor29g') { // ✨ Trésors lot 29 (G, noms et lignées) : autres noms notés, graphies, sens des noms gardé, régions et pays des lieux, signatures (lib/tresors_lot29g.php)
+        require_once __DIR__ . '/lib/tresors_lot29g.php';
+        tresor29g_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
     if ($action === 'tresors_mes' || $action === 'tresor_mes_write') { // 🪄 Mes trésors : les trésors fabriqués morceau par morceau (lib/tresors_mes.php)
         require_once __DIR__ . '/lib/tresors_mes.php';
         tresor_mes_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -1313,6 +1329,10 @@ function site_defaults_allowed_keys(): array
         'genealogie-tresors-lot28b', // ✨ Trésors lot 28 (B) : les réglages de chaque trésor (lettres croisées, journal télévisé d’époque, inventaire illustré, photo de famille imaginaire, la vie en 3 émojis et les émojis choisis à la main, livre des premières) (heritage-tresors-lot28b.js)
         'genealogie-tresors-lot28c', // ✨ Trésors lot 28 (C) : les réglages de chaque trésor (apprenti archiviste, message chiffré, course des générations, sondage, passeport de la cousinade, parrainage de recherche) (heritage-tresors-lot28c.js)
         'genealogie-tresors-lot28d', // ✨ Trésors lot 28 (D) : les réglages de chaque trésor (éventail, boîte à musique, photo façon ancienne, almanach, jeu de cartes, « D’où vient ton prénom ? ») (heritage-tresors-lot28d.js)
+        'genealogie-tresors-lot29h', // ✨ Trésors lot 29 (H) : les réglages de chaque trésor (dots et contrats, testaments, bibliothèque, maisons natales, village en chiffres, livre « 80 ans », discours, quiz, intrus d’époque, métiers pour l’école) ; jamais les prénoms tapés à la main (heritage-tresors-lot29h.js)
+        'genealogie-tresors-lot29e', // ✨ Trésors lot 29 (E) : les réglages de chaque trésor (place dans la société, rayon de sa vie, famille à chaque âge, ce qu’il a traversé, veuvage, orphelins, nourrices, apprentissage, en service, mariages entre cousins) (heritage-tresors-lot29e.js)
+        'genealogie-tresors-lot29f', // ✨ Trésors lot 29 (F) : les réglages de chaque trésor (racines les plus profondes, carnet de visite aux archives, message pour l’entraide, défi des 5 générations, mur des énigmes, « Avez-vous ce document ? », livre des actes) ; jamais la signature ni les cotes tapées (heritage-tresors-lot29f.js)
+        'genealogie-tresors-lot29g', // ✨ Trésors lot 29 (G) : les réglages de chaque trésor (livre des noms, origines en parts, femmes de la lignée, nombre de cousins, affiche de notre lien, prénoms d’usage, carte d’identité d’une branche, berceau du nom, ressemblances) ; jamais les noms tapés à la main ni les ressemblances notées (heritage-tresors-lot29g.js)
         'genealogie-enquete-photo-onglets', // 🔎 Enquête photo : l’ordre des onglets du panneau de droite, ceux « Dans ⋯ » et ceux masqués (heritage-enquete-photo-onglets.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js ; SVG assaini par fonds_perso_clean_value)

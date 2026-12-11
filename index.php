@@ -1304,7 +1304,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=166"></script>
+<script src="assets/js/app-i18n.js?v=167"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1312,7 +1312,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=716" defer></script>
+<script src="assets/js/app.js?v=717" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=13" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1463,7 +1463,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-calendar-more.js?v=7" defer></script>
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=31" defer></script>
-<script src="assets/js/heritage-more.js?v=449" defer></script>
+<script src="assets/js/heritage-more.js?v=450" defer></script>
 <script src="assets/js/heritage-blocs-personne-plus.js?v=5" defer></script><!-- 🧩 15 blocs de la fiche en plus (adresses, lieux, frise avec le contexte, loisirs, recettes, apparence, papiers, biens, écrits, parrainages, fonctions, justice, à vérifier, chiffres, dates) -->
 <script src="assets/js/heritage-modeles-blocs.js?v=3" defer></script><!-- 🧩 les modèles de l’Éditeur de blocs (Personnes, Enquêtes, Fiches) -->
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>
@@ -1599,6 +1599,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-lot28b.js?v=1" defer></script><!-- ✨ Trésors lot 28 (B, raconter) : lettres croisées, journal télévisé d’époque, inventaire après décès illustré, photo de famille imaginaire, la vie en 3 émojis, livre des « premières » ; aides ext.L28b (lib/tresors_lot28b.php) -->
 <script src="assets/js/heritage-tresors-lot28c.js?v=1" defer></script><!-- ✨ Trésors lot 28 (C, jeux) : l’apprenti archiviste, le message chiffré, la course des générations, le sondage de la famille, le passeport de la cousinade, le parrainage de recherche ; aides ext.L28c -->
 <script src="assets/js/heritage-tresors-lot28d.js?v=1" defer></script><!-- ✨ Trésors lot 28 (D, objets à fabriquer) : éventail de la famille, bande de boîte à musique, photo façon ancienne, almanach de l’année, jeu de cartes de la famille, « D’où vient ton prénom ? » ; aides ext.L28d -->
+<script src="assets/js/heritage-tresors-lot29h.js?v=1" defer></script><!-- ✨ Trésors lot 29 (H, biens, fêtes, enfants) : dots et contrats de mariage, testaments, bibliothèque de la famille, maisons natales à photographier, village d’origine en chiffres, livre « 80 ans de vie », discours de fête, quiz sur la personne fêtée, l’intrus d’époque, métiers pour l’école ; aides ext.L29h (lib/tresors_lot29h.php) -->
+<script src="assets/js/heritage-tresors-lot29e.js?v=1" defer></script><!-- ✨ Trésors lot 29 (E, comprendre leur vie) : sa place dans la société, le rayon de sa vie, sa grande famille à chaque âge, ce qu’il a traversé, veuvage et remariage, les orphelins, les nourrices, l’apprentissage, en service, les mariages entre cousins ; aides ext.L29e (lib/tresors_lot29e.php) -->
+<script src="assets/js/heritage-tresors-lot29f.js?v=1" defer></script><!-- ✨ Trésors lot 29 (F, recherche) : les racines les plus profondes, le carnet de visite aux archives, le message prêt pour l’entraide, le défi des 5 générations, le mur des énigmes, « Avez-vous ce document ? », le livre des actes ; aides ext.L29f (lib/tresors_lot29f.php) -->
+<script src="assets/js/heritage-tresors-lot29g.js?v=1" defer></script><!-- ✨ Trésors lot 29 (G, noms et lignées) : livre des noms, mes origines en parts, les femmes de la lignée, le nombre de tes cousins, l’affiche de notre lien, les prénoms d’usage, la carte d’identité d’une branche, le berceau du nom, les ressemblances ; aides ext.L29g (lib/tresors_lot29g.php) -->
 <script src="assets/js/heritage-tresors-mes.js?v=2" defer></script><!-- 🪄 Créer son trésor : moteur (morceaux, {mots}, widget, bloc de fiche, onglet) -->
 <script src="assets/js/heritage-tresors-mes-atelier.js?v=2" defer></script><!-- 🪄 Créer son trésor : « Par quoi commencer ? », atelier, Mes trésors, partager -->
 <script src="assets/js/heritage-tresors-t4-formats.js?v=1" defer></script><!-- ⤓ Télécharger · 📋 Copier : le menu commun, beaucoup de formats (ext.downloadMenu, ext.downloadAs) -->

@@ -927,7 +927,10 @@ function help_request_message(PDO $pdo, int $personId, string $target, string $q
         if ($format !== 'facebook' && $e['sources']) { $line .= ' — source : ' . $e['sources']; }
         $known[] = $line;
     }
+    // message destiné à être publié (forum, réseaux) : jamais de vivants ni de fiches confidentielles
+    $shown = static fn(array $p): bool => ($p['living_status'] ?? '') !== 'living' && empty($p['is_private']);
     foreach ([['Parents', $f['parents']], ['Conjoint(s)', $f['spouses']], ['Enfants', $f['children']]] as [$label, $list]) {
+        $list = array_values(array_filter($list, $shown));
         if ($list) { $known[] = $label . ' : ' . implode(', ', array_map(static fn($p) => $name($p) . $years($p), array_slice($list, 0, 8))); }
     }
     if ($format !== 'facebook') { foreach ($f['person_sources'] as $s) { $known[] = 'Source : ' . $s['title'] . ($s['page'] ? ' (' . $s['page'] . ')' : ''); } }
