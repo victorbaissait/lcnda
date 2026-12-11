@@ -40,6 +40,7 @@
             'app-jeu-plateau4.js?v=1', 'app-jeu-plateau4-senet-moteur.js?v=1', 'app-jeu-plateau4-senet.js?v=1', 'app-jeu-plateau4-ur-moteur.js?v=1', 'app-jeu-plateau4-ur.js?v=1',
             'app-jeu-plateau4-tablut-moteur.js?v=1', 'app-jeu-plateau4-tablut.js?v=1', 'app-jeu-plateau4-xiangqi-moteur.js?v=1', 'app-jeu-plateau4-xiangqi.js?v=1',
             'app-jeu-mots3-moteur.js?v=1', 'app-jeu-mots3.js?v=1',
+            'app-jeu-des2-moteur.js?v=1', 'app-jeu-des2.js?v=1', 'app-jeu-rebus-moteur.js?v=1', 'app-jeu-rebus.js?v=1',
             'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes-regles4.js?v=1', 'app-jeu-cartes.js?v=4', 'app-jeu-cartes2.js?v=1', 'app-jeu-cartes3.js?v=1', 'app-jeu-cartes4.js?v=1',
             'app-jeu-papiers-moteur.js?v=1', 'app-jeu-papiers.js?v=1'
         ]

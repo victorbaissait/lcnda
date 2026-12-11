@@ -1,0 +1,43 @@
+/* LCNDA — 🎲 Jeux de dés et 🔣 rébus (app-jeu-des2.js, app-jeu-rebus.js) : ♦️ Poker d'as, 🐷 Le cochon, ⚀ Zanzibar, 🔣 Rébus.
+ * Les dés et la table verte sont ceux du 421 (.jpy-die de jeux-plateau.css, .jpq de jeux-plateau2.css) ; la carte et le formulaire
+ * de réponse ceux des charades (.jm3 de jeux-mots2.css). Ici, seulement ce qui change. */
+
+/* ♦️ les dés à faces de cartes */
+.jdr .jpy-die svg.jdr-card text, .jdr .jpq-mini svg.jdr-card text { fill: #111; font-family: Georgia, "Times New Roman", serif; }
+.jdr .jpy-die svg.jdr-card.is-fig text, .jdr .jpq-mini svg.jdr-card.is-fig text { fill: #b42318; }
+.jdr .jpq-mini svg.jdr-card rect { fill: #fff; stroke: #111; stroke-width: 4; }
+.jdr .jpq-who li.is-on { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.jdr .jpq-who small { color: inherit; font-weight: 700; opacity: .8; }
+.jdr-pokerdas .jpy-dice { gap: 8px; }
+
+/* 🐷 le cochon : le 1 en rouge, la barre vers le but */
+.jdr-cochon .jpy-die { cursor: default; }
+.jdr-cochon .jpy-die.is-one svg rect { fill: #fde2e1; stroke: #b42318; stroke-width: 5; }
+.jdr-bar { flex-basis: 100%; height: 6px; border: 1px solid #000; background: #fff; display: block; }
+.jdr-bar > i { display: block; height: 100%; background: var(--pc, #1d4ed8); }
+
+/* 🔣 les rébus */
+.jrb-card { border: 3px solid #000; box-shadow: 6px 6px 0 #2a7de1; padding: 12px; background: #fff; color: #111; display: grid; gap: 10px; min-width: 0; }
+.jrb-what { margin: 0; overflow-wrap: anywhere; }
+.jrb-pics { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: start; justify-content: center; }
+.jrb-pic { display: grid; justify-items: center; gap: 4px; min-width: 54px; }
+.jrb-e { font-size: 42px; line-height: 1.1; display: block; }
+.jrb-l { display: grid; place-items: center; width: 44px; height: 50px; border: 2px solid #000; font-size: 28px; font-weight: 900; background: #fff; color: #111; }
+.jrb-pic small { font-size: 12px; font-weight: 700; color: #1d4ed8; min-height: 15px; overflow-wrap: anywhere; text-align: center; }
+.jrb-plus { font-size: 30px; font-weight: 900; align-self: center; padding-bottom: 18px; }
+.jrb-pics.is-sons .jrb-e { font-size: 54px; }
+:root[data-theme="dark"] .jrb-card { background: #1b1b1b; color: #eee; border-color: #bbb; }
+:root[data-theme="dark"] .jrb-pic small { color: #8fb6ff; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .jrb-card { background: #1b1b1b; color: #eee; border-color: #bbb; }
+    :root:not([data-theme="light"]) .jrb-pic small { color: #8fb6ff; }
+}
+@media (max-width: 560px) {
+    .jrb-card { box-shadow: 4px 4px 0 #2a7de1; padding: 10px; }
+    .jrb-pics { gap: 4px; }
+    .jrb-pic { min-width: 40px; }
+    .jrb-e { font-size: 32px; }
+    .jrb-pics.is-sons .jrb-e { font-size: 44px; }
+    .jrb-l { width: 34px; height: 40px; font-size: 22px; }
+    .jdr-pokerdas .jpy-dice { gap: 4px; }
+}
