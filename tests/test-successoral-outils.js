@@ -339,10 +339,10 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         await w({ op: 'tpl_save', name: XSS, kind: 'relance', body: 'Modèle {nom}' });
         const browser = await chromium.launch();
         fs.mkdirSync(UX, { recursive: true });
-        const open = async (w0, h0, dark, hash = '#successoral', usage = ['genealogie', 'successoral']) => {
+        const open = async (w0, h0, dark, hash = '#successoral', usage = ['genealogie', 'successoral'], more = {}) => {
             // les réglages « genealogie-… » suivent la base : l'usage et le thème y sont écrits avant d'ouvrir la page
             await post({ set: { 'genealogie-usage': JSON.stringify({ usages: usage, start: 'last' }), 'genealogie-menu-hidden': '[]', 'genealogie-menu-successoral': '1', ...(dark ? { 'genealogie-design': JSON.stringify({ preset: 'dark' }) } : {}) }, remove: [...(dark ? [] : ['genealogie-design']), 'genealogie-custom-tabs', 'genealogie-menu-order', 'genealogie-menu-added', 'genealogie-menu-plus', 'genealogie-menu-documents'] }, 'save_settings');
-            const ctx = await browser.newContext({ viewport: { width: w0, height: h0 }, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' });
+            const ctx = await browser.newContext({ viewport: { width: w0, height: h0 }, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light', ...more });
             await ctx.addInitScript(([dk, us]) => { try { if (!sessionStorage.getItem('t-init')) { sessionStorage.setItem('t-init', '1'); if (dk) localStorage.setItem('genealogie-design', JSON.stringify({preset: 'dark'})); localStorage.setItem('genealogie-usage', JSON.stringify({usages: us, start: 'last'})); localStorage.setItem('genealogie-menu-successoral', '1'); localStorage.setItem('genealogie-menu-hidden', '[]'); localStorage.setItem('lcnda-succ-view', '"cases"'); localStorage.removeItem('lcnda-succ-chrono'); } } catch (_) {} }, [dark, usage]);
             const pg = await ctx.newPage(); const errs = [];
             pg.on('pageerror', e => errs.push('pageerror ' + e.message)); pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|tile\.openstreetmap|ERR_|net::/.test(m.text())) errs.push('console ' + m.text()); });
@@ -413,7 +413,11 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 assert.deepEqual(errs, []); await ctx.close();
             });
             await t('navigateur 1440 : ⏱ chronomètre — démarre dans l’en-tête, bulle, ⏸, ⏹ Arrêter et noter → 💶 Temps et frais (⏱), ↶ Annuler', async () => {
-                const { ctx, pg, errs } = await open(1440, 900, false);
+                // « 1 h 05 » doit tenir dans une seule journée : passé minuit, l'app propose (à raison) une ligne par jour, sans champ [name=h].
+                // Le navigateur prend donc un fuseau où il n'est pas entre minuit et 2 h (l'essai ne dépend plus de l'heure où il est lancé).
+                const tzOk = tz => { const h = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date())); return h >= 2 && h <= 21; };
+                const timezoneId = ['UTC', 'Asia/Tokyo', 'America/New_York'].find(tzOk) || 'UTC';
+                const { ctx, pg, errs } = await open(1440, 900, false, '#successoral', ['genealogie', 'successoral'], { timezoneId });
                 await pg.evaluate(id => window.LCNDA_EXT.successoral.openCase(id, 'heirs'), A);
                 await pg.waitForSelector('[data-succ-chrono="start"]');
                 await pg.click('[data-succ-chrono="start"]'); await pg.waitForSelector('#succ-chrono-float');

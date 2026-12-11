@@ -1,0 +1,57 @@
+/* LCNDA — ⚖️ Dossiers de succession, vingt ajouts (plus7) : l'onglet 🧷 Compléments (assets/js/heritage-successoral-plus7.js),
+ * le 📇 carnet d'adresses, 💸 coût par organisme, 🤝 qui m'envoie des dossiers, 🛡 registre RGPD. Les cartes et la barre d'outils
+ * reprennent la 🧰 Boîte à outils (successoral-plus3.css). Bordures noires nettes, coins carrés, ombre bleue décalée ; thème sombre ;
+ * rien ne déborde à 390 px ; 4 px entre l'étiquette et le champ, 12 px de marge intérieure. */
+.sp7, .sp7-book, [data-sp7-rgpd], [data-sp7-costs-box], [data-sp7-partners-box] { --sp7-soft: #f5f7fb; --sp3-soft: #f5f7fb; --sp7-ink: #000; --sp7-box: #fff; --sp7-warn: #fff6d6; --sp7-acc: #055dff; display: grid; gap: 12px; min-width: 0; }
+:root[data-theme="dark"] :is(.sp7, .sp7-book, [data-sp7-rgpd], [data-sp7-costs-box], [data-sp7-partners-box]) { --sp7-soft: #1d2129; --sp3-soft: #1d2129; --sp7-ink: #e8ebf1; --sp7-box: #12151b; --sp7-warn: #3a3215; --sp7-acc: #6fa0ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.sp7, .sp7-book, [data-sp7-rgpd], [data-sp7-costs-box], [data-sp7-partners-box]) { --sp7-soft: #1d2129; --sp3-soft: #1d2129; --sp7-ink: #e8ebf1; --sp7-box: #12151b; --sp7-warn: #3a3215; --sp7-acc: #6fa0ff; } }
+.sp7-panel, .sp7-box { min-width: 0; }
+.sp7-box p, .sp7-box h4, .sp7-box li { overflow-wrap: anywhere; }
+.sp7 .sp3-out, .sp7-out { white-space: normal; overflow-wrap: anywhere; }
+.sp7-sum { margin: 0 0 8px; font-weight: 700; }
+.sp7-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin-bottom: 10px; min-width: 0; }
+.sp7-field, .sp7-letter { display: grid; gap: 4px; min-width: 0; flex: 1 1 200px; }
+.sp7-field input, .sp7-field select, .sp7-letter textarea { max-width: 100%; box-sizing: border-box; border-radius: 0; }
+.sp7-letter textarea { width: 100%; font: 11pt/1.45 Georgia, serif; white-space: pre-wrap; }
+.sp7-acts { margin-top: 8px; }
+.sp7-indic { margin: 8px 0; padding: 6px 10px; border: var(--line, 1px solid #000); border-left-width: 4px; background: var(--sp7-soft); font-size: .9rem; }
+.sp7-ul { margin: 6px 0; padding-left: 20px; }
+.sp7-ul li { margin: 2px 0; }
+.sp7-pre, .sp7-pre-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sp7-pre { max-height: 220px; overflow: auto; padding: 8px; border: 1px solid var(--sp7-ink); background: var(--sp7-soft); font-size: .85rem; }
+.sp7-file { cursor: pointer; }
+/* 🌿 💬 le chemin dessiné */
+.sp7-svg { max-width: 440px; padding: 12px; border: 2px solid var(--sp7-ink); background: var(--sp7-box); box-shadow: 4px 4px 0 rgba(5, 93, 255, .3); }
+.sp7-path { display: block; width: 100%; height: auto; }
+.sp7-path .sp7-rect { fill: var(--sp7-box); stroke: var(--sp7-ink); stroke-width: 1.5; }
+.sp7-path .is-heir .sp7-rect, .sp7-path .is-spouse .sp7-rect { fill: var(--sp7-soft); stroke: var(--sp7-acc); }
+.sp7-path .is-dead .sp7-rect { fill: var(--sp7-soft); }
+.sp7-path .is-repr .sp7-rect { stroke-dasharray: 5 3; }
+.sp7-path .sp7-n { font: 700 13px system-ui, sans-serif; fill: var(--sp7-ink); }
+.sp7-path .sp7-n2 { font: 12px system-ui, sans-serif; fill: var(--sp7-ink); }
+.sp7-path .sp7-r { font: 11px system-ui, sans-serif; fill: var(--sp7-ink); opacity: .8; }
+.sp7-path .sp7-ln { stroke: var(--sp7-ink); stroke-width: 1.5; }
+.sp7-path .sp7-ar { fill: none; stroke: var(--sp7-ink); stroke-width: 1.5; }
+.sp7-mine { margin: 10px 0 0; }
+.sp7-why p { margin: 0 0 8px; }
+/* ⚖️ cas particuliers */
+.sp7-cas { padding: 12px; border: 2px solid var(--sp7-ink); background: var(--sp7-box); box-shadow: 4px 4px 0 rgba(5, 93, 255, .25); margin-bottom: 12px; }
+.sp7-cas.is-warn { background: var(--sp7-warn); }
+.sp7-cas h4 { margin: 0 0 6px; }
+.sp7-cas p { margin: 4px 0; }
+.sp7-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.sp7-check { list-style: none; margin: 6px 0; padding: 0; }
+.sp7-check li { margin: 3px 0; }
+/* 📮 OCR · 🤝 fusion */
+.sp7-ocr, .sp7-merge { padding: 12px; border: 2px solid var(--sp7-ink); background: var(--sp7-soft); box-shadow: 4px 4px 0 rgba(5, 93, 255, .25); margin-bottom: 12px; min-width: 0; }
+.sp7-ocr h4, .sp7-merge h4 { margin: 0 0 6px; }
+.sp7-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.sp7-note { margin: 4px 0; white-space: pre-wrap; }
+/* 📇 🛡 */
+.sp7-bookform, .sp7-rgpd { border: 2px solid var(--sp7-ink); padding: 12px; margin: 10px 0; min-width: 0; display: grid; gap: 8px; }
+.sp7-bookform legend, .sp7-rgpd legend { font-weight: 700; padding: 0 4px; }
+.sp7-table td, .sp7-table th { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+    .sp7-field, .sp7-letter { flex-basis: 100%; }
+    .sp7-svg { padding: 8px; }
+}
