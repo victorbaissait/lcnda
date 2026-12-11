@@ -34,8 +34,9 @@
  *     17. 📒 « Comme dans les fiches » (heritage-fiches.js, LCNDA_EXT.fichesBlocks) et 📷 enquête photo reliée (perso.fb).
  * 18. ⭐ « Mes blocs » (heritage-mes-blocs.js, chargé avant) : dans « ＋ Ajouter un bloc », les blocs à soi faits pour les Enquêtes (Réglages →
  *     Éditeur de blocs) et « ＋ Créer mon bloc… » (l'éditeur, « Enquêtes » déjà coché) ; le bloc posé suit sa définition.
- * 19. ⚙ La barre du haut (clé « enquete », app-barres.js, data-bar-own : rangée ici, d'après « Boutons du haut ») : « 🧩 Organiser » et « ⏱ »
- *     y viennent (plus de 2e ligne) ; « ⚙ Réorganiser cette barre… » au bout du ⋯ ouvre « Boutons du haut » ; ce qui ne tient pas passe dans ⋯.
+ * 19. ⚙ La barre du haut (clé « enquete », app-barres.js, data-bar-own : rangée ici, d'après « Boutons du haut ») : au départ celle d'une
+ *     fiche — ✏️ Organiser · ＋ Bloc (la bibliothèque des blocs) · ⤓ Exporter ▾ · 🖨 Imprimer · ⋯ · ⭐ —, « ✎ Modifier » et « ⏱ » dans ⋯
+ *     (un réglage gardé d'avant reste tel quel) ; « ⚙ Réorganiser cette barre… » au bout du ⋯ ouvre « Boutons du haut » ; ce qui ne tient pas passe dans ⋯.
  * Mode consultation : rien à modifier, la page telle qu'elle a été rangée. Essais : tests/test-mes-blocs.js, tests/test-enquete-perso.js, tests/test-enquete-blocs.js,
  * tests/test-fiches-blocs-communs.js (les blocs riches dans une fiche)
  */
@@ -131,13 +132,16 @@
     const PRESETS = [['Hypothèses', '🧪', 'list'], ['À demander aux archives', '📮', 'list'], ['Contacts', '📇', 'list'], ['Cotes à consulter', '🏷', 'list'], ['Budget', '💶', 'budget'], ['Notes', '📝', 'text']];
     const BUTTONS = [['edit', '✎', 'Modifier'], ['export', '⤓', 'Exporter'], ['print', '🖨', 'Imprimer'], ['more', '⋯', 'Plus d’actions (⋯)'], ['star', '⭐', 'Raccourci (⭐)'], ['chrono', '⏱', 'Chronomètre']];
     /* 🔘 les boutons du haut et les actions du ⋯ : Bouton / Dans ⋯ / Caché, dans l'ordre choisi (comme « ⚙️ Boutons de l'en-tête » de la fiche,
-     * app-apparence.js) ; clé, icône, nom, où le trouver, où il est au départ, ce qu'il ne peut pas être */
-    const HEAD = [['edit', '✎', 'Modifier', '#edit-investigation', 'button'], ['export', '⤓', 'Exporter', '[data-enq-export]', 'button'], ['print', '🖨', 'Imprimer', '[data-enq-print]', 'button'],
-        ['star', '⭐', 'Raccourci (⭐)', '.h-sc-star', 'button', ['menu']], ['chrono', '⏱', 'Chronomètre', '[data-enq-chrono]', 'button', ['menu']],
-        ['m:org', '🧩', 'Organiser la page', '.ui-ph-menu > [data-enq-org], [data-enq-hk="m:org"]', 'menu'], ['m:printblocks', '🖨', 'Blocs du rapport…', '.ui-ph-menu > [data-enq-print-blocks], [data-enq-hk="m:printblocks"]', 'menu'],
+     * app-apparence.js) ; clé, icône, nom, où le trouver, où il est au départ, ce qu'il ne peut pas être.
+     * Au départ, la même barre que celle d'une fiche (heritage-fiches.js) : ✏️ Organiser · ＋ Bloc · ⤓ Exporter ▾ · 🖨 Imprimer · ⋯ · ⭐ ;
+     * « ✎ Modifier » et « ⏱ » dans le ⋯ (on peut les remettre en bouton) */
+    const HEAD = [['org', '✏️', 'Organiser', '.enq-org-btn', 'button'], ['add', '＋', 'Ajouter un bloc', '.enq-add-btn', 'button'],
+        ['export', '⤓', 'Exporter', '[data-enq-export]', 'button'], ['print', '🖨', 'Imprimer', '[data-enq-print]', 'button'],
+        ['more', '⋯', 'Plus d’actions (⋯)', '.page-header details.ui-ph-more', 'button', ['menu', 'hidden']], ['star', '⭐', 'Raccourci (⭐)', '.h-sc-star', 'button', ['menu']],
+        ['edit', '✎', 'Modifier', '#edit-investigation', 'menu'], ['chrono', '⏱', 'Chronomètre', '[data-enq-chrono]', 'menu'],
+        ['m:org', '✏️', 'Organiser la page', '.ui-ph-menu > [data-enq-org], [data-enq-hk="m:org"]', 'menu'], ['m:printblocks', '🖨', 'Blocs du rapport…', '.ui-ph-menu > [data-enq-print-blocks], [data-enq-hk="m:printblocks"]', 'menu'],
         ['m:report', '⤓', 'Exporter le rapport…', '[data-enq-report-export]', 'menu'], ['m:dup', '⧉', 'Dupliquer l’enquête', '[data-enq-dup]', 'menu'],
-        ['m:chronoreset', '⏱', 'Remettre le temps à zéro', '[data-enq-chrono-reset]', 'menu'], ['m:delete', '🗑', 'Supprimer l’enquête', '#delete-investigation', 'menu'],
-        ['more', '⋯', 'Plus d’actions (⋯)', '.page-header details.ui-ph-more', 'button', ['menu', 'hidden']]];
+        ['m:chronoreset', '⏱', 'Remettre le temps à zéro', '[data-enq-chrono-reset]', 'menu'], ['m:delete', '🗑', 'Supprimer l’enquête', '#delete-investigation', 'menu']];
     const HEAD_STATES = [['button', 'Bouton'], ['menu', 'Dans ⋯'], ['hidden', 'Caché']];
     /** le réglage des boutons : celui de l'enquête, sinon le défaut, sinon (anciennes enquêtes) les cases décochées → « Caché » */
     function headCfg(p, d) {
@@ -145,12 +149,15 @@
         const src = p.head && typeof p.head === 'object' ? p.head : !Array.isArray(p.buttonsOff) && d.head && typeof d.head === 'object' ? d.head : null, keys = HEAD.map(h => h[0]), st = {};
         HEAD.forEach(h => { st[h[0]] = h[4]; });
         if (src) {
+            let o = Array.isArray(src.order) ? src.order.filter(k => keys.includes(k)) : [];
+            // rangé avant « ✏️ Organiser » et « ＋ Bloc » dans la liste : la barre gardée telle qu'elle était (✎ et ⏱ en bouton,
+            // 🧩 Organiser et ⏱ au bout de la rangée, juste avant ⋯) ; « ＋ Bloc », nouveau venu, dans le ⋯
+            if (!o.includes('org') && !('org' in obj(src.st))) { o = [...o.filter(k => k !== 'chrono'), 'org', 'chrono']; Object.assign(st, {edit: 'button', chrono: 'button', add: 'menu'}); }
             Object.entries(obj(src.st)).forEach(([k, v]) => { const h = HEAD.find(x => x[0] === k); if (h && HEAD_STATES.some(x => x[0] === v) && !(h[5] || []).includes(v)) st[k] = v; });
-            const o = Array.isArray(src.order) ? src.order.filter(k => keys.includes(k)) : [];
             return {order: [...new Set([...o, ...keys])], st};
         }
         const off = Array.isArray(p.buttonsOff) ? p.buttonsOff : Array.isArray(d.buttonsOff) ? d.buttonsOff : [];
-        off.forEach(k => { if (k === 'more') HEAD.filter(h => h[4] === 'menu').forEach(h => { st[h[0]] = 'hidden'; }); else if (st[k] === 'button') st[k] = 'hidden'; }); // ce qui était déjà dans le menu y reste
+        off.forEach(k => { if (k === 'more') HEAD.filter(h => h[0].startsWith('m:')).forEach(h => { st[h[0]] = 'hidden'; }); else if (st[k] && st[k] !== 'hidden') st[k] = 'hidden'; }); // (une case décochée : nulle part)
         return {order: keys.slice(), st};
     }
     const DOC_STATES = [['todo', '⏳', 'À consulter'], ['seen', '👁', 'Consulté'], ['ordered', '📮', 'Commandé'], ['received', '📬', 'Reçu'], ['none', '🚫', 'Rien trouvé']];
@@ -954,11 +961,14 @@
         if (h2 && look.icon && !h2.querySelector('.enq-ico')) h2.insertAdjacentHTML('afterbegin', `<span class="enq-ico" aria-hidden="true">${esc(String(look.icon).slice(0, 8))}</span> `);
         const cover = look.cover ? (data.media || []).find(m => Number(m.id) === Number(look.cover)) : null;
         if (cover) page.querySelector(':scope > .page-header')?.insertAdjacentHTML('afterend', `<figure class="enq-cover" data-enq-cover><img src="media/${encodeURIComponent(cover.filename)}" alt="${esc(cover.title || '')}"></figure>`);
-        /* — 🧩 Organiser : dans la barre du chronomètre, et dans le ⋯ — */
-        const meta = page.querySelector(':scope > .enq-meta-bar');
-        if (meta && !ro) meta.insertAdjacentHTML('afterbegin', `<button type="button" class="button secondary enq-org-btn${editing.has(id) ? ' is-active' : ''}" data-enq-org aria-pressed="${editing.has(id)}" title="${esc(T('Ranger la page : blocs, largeurs, cadres à toi, apparence'))}">${editing.has(id) ? '✓ ' + esc(T('Terminé')) : '🧩 ' + esc(T('Organiser'))}</button>`);
+        /* — ✏️ Organiser (✓ Terminé) et ＋ Bloc : dans la barre du haut, comme sur une fiche ; « Organiser la page » aussi dans le ⋯ — */
+        const meta = page.querySelector(':scope > .enq-meta-bar'), hrow = page.querySelector(':scope > .page-header > .ui-ph-actions');
+        if (hrow && !ro) hrow.insertAdjacentHTML('afterbegin', `<button type="button" class="button${editing.has(id) ? '' : ' secondary'} enq-org-btn" data-enq-org aria-pressed="${editing.has(id)}" title="${esc(T('Ranger la page : blocs, largeurs, cadres à toi, apparence'))}">${editing.has(id) ? '✓ ' + esc(T('Terminé')) : '✏️ ' + esc(T('Organiser'))}</button><button type="button" class="button secondary enq-add-btn" data-enq-add title="${esc(T('Ajouter un bloc'))}">＋ ${esc(T('Bloc'))}</button>`);
         const menu = page.querySelector('.ui-ph-more .ui-ph-menu');
-        if (menu && !ro) menu.insertAdjacentHTML('afterbegin', `<button type="button" data-enq-org data-enq-hk="m:org">🧩 ${esc(T('Organiser la page'))}</button><button type="button" data-enq-print-blocks data-enq-hk="m:printblocks">🖨 ${esc(T('Blocs du rapport…'))}</button>`);
+        if (menu && !ro) menu.insertAdjacentHTML('afterbegin', `<button type="button" data-enq-org data-enq-hk="m:org">✏️ ${esc(T('Organiser la page'))}</button><button type="button" data-enq-print-blocks data-enq-hk="m:printblocks">🖨 ${esc(T('Blocs du rapport…'))}</button>`);
+        // ⏱ son nom (« Chronomètre · 1 h 05 »), lu seulement dans le ⋯ ; le temps dans un <b> : le menu de l'app (app-actions.js) prend tout le texte
+        const chr = page.querySelector('[data-enq-chrono]');
+        if (chr && !chr.querySelector('.enq-chrono-lbl')) { const tm = chr.querySelector('span[data-enq-chrono-t]'); if (tm) { const b = document.createElement('b'); b.setAttribute('data-enq-chrono-t', ''); b.textContent = tm.textContent; tm.replaceWith(b); } chr.querySelector('[data-enq-chrono-t]')?.insertAdjacentHTML('beforebegin', `<em class="enq-chrono-lbl">${esc(T('Chronomètre'))} · </em>`); }
         applyHead(page, e, ro);
         /* — les morceaux de la page — */
         const titles = [...page.querySelectorAll(':scope > .section-title')];
@@ -980,9 +990,9 @@
         };
         const grid = document.createElement('div'); grid.className = 'enq-grid'; grid.dataset.enqGrid = ''; grid.dataset.dndOff = ''; grid.dataset.ordOff = ''; // les blocs ont leur poignée à eux (heritage-dnd.js ne s'en mêle pas)
         (summary || meta || page.querySelector(':scope > .page-header'))?.after(grid);
-        // ⚙ « 🧩 Organiser » et « ⏱ » rejoignent la ligne des boutons du haut (une seule ligne ; ce qui ne tient pas passe dans ⋯, app-barres.js)
-        const hrow = page.querySelector(':scope > .page-header > .ui-ph-actions');
-        if (meta && hrow) { const mo = hrow.querySelector(':scope > details.ui-ph-more'); hrow.insertBefore(meta, mo || hrow.querySelector(':scope > .h-sc-star')); UI().bars?.schedule?.(hrow); }
+        // ⚙ « ⏱ » est rangé avec les boutons du haut (applyHead) : la ligne du chronomètre, vide, s'en va (une seule ligne ; ce qui ne tient pas passe dans ⋯, app-barres.js)
+        if (meta && !meta.children.length) meta.remove();
+        if (hrow) UI().bars?.schedule?.(hrow);
         const sum = (key, icon, title, eyebrow, body, acts = '') => `<div class="investigation-summary enq-sum-one"><article class="enq-sum" data-enq-sum="${key}"><div class="section-title enq-gen-head"><div><span class="eyebrow">${esc(eyebrow)}</span><h3><span aria-hidden="true">${esc(icon)}</span> ${esc(title)}</h3></div><div class="page-actions">${acts}</div></div><div class="enq-sum-body">${body}</div></article></div>`;
         const pen = f => (ro ? '' : `<button type="button" class="icon-action icon-edit" data-enq-text="${f}" title="${esc(T('Écrire ici'))}" aria-label="${esc(T('Écrire ici'))}">${PEN}</button>`);
         const gen = {
@@ -1360,9 +1370,10 @@
         const head = page.querySelector(':scope > .page-header'); if (!head) return;
         const row = head.querySelector('.ui-ph-actions'), more = head.querySelector('details.ui-ph-more'), menu = more?.querySelector('.ui-ph-menu');
         e.head.order.forEach(k => {
-            const h = HEAD.find(x => x[0] === k); if (!h || k === 'more' || k === 'chrono' || k === 'star') return; // ⏱ et ⭐ restent où ils sont (montrés ou cachés)
+            const h = HEAD.find(x => x[0] === k); if (!h || k === 'more' || k === 'star') return; // ⭐ reste où il est (montré ou caché)
             const el = page.querySelector(`[data-enq-hk="${CSS.escape(k)}"]`) || page.querySelector(h[3]); if (!el || el.closest('.enq-grid')) return;
             el.dataset.enqHk = k;
+            if (k === 'edit' && el.classList.contains('button')) el.classList.add('secondary'); // (plus de bouton bleu : la barre d'une fiche)
             let st = e.head.st[k]; if (st === 'menu' && !menu) st = 'button';
             el.hidden = st === 'hidden';
             if (st === 'button' && row) { if (el.closest('.ui-ph-menu')) el.classList.add('button', 'small', 'secondary'); el.classList.add('enq-hbtn'); more && more.parentElement === row ? row.insertBefore(el, more) : row.appendChild(el); }

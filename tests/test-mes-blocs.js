@@ -163,7 +163,7 @@ echo json_encode(['e' => $e, 'part' => $asPart, 'f' => $f['kit'] ?? null, 'gone'
             // dans l'enquête
             await p.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, ID.inv);
             await p.waitForSelector('.investigation-detail [data-enq-grid]', {timeout: 20000}); await sleep(400);
-            if (!await p.$('.investigation-detail.enq-editing')) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail.enq-editing'); }
+            if (!await p.$('.investigation-detail.enq-editing')) { await p.click('.investigation-detail .enq-org-btn'); await p.waitForSelector('.investigation-detail.enq-editing'); }
             await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open]');
             await p.waitForSelector(`dialog.enq-lib[open] [data-enq-lib-mine="${d.id}"]`, {timeout: 10000});
             assert.ok(await p.$('dialog.enq-lib[open] [data-enq-lib-mine-new]'), '« ＋ Créer mon bloc… »');

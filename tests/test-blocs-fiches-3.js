@@ -285,7 +285,7 @@ echo json_encode(['e' => $e, 'f' => $f], JSON_UNESCAPED_UNICODE);`));
             await closeDialogs();
             await p.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, ID.inv);
             await p.waitForSelector('.investigation-detail [data-enq-grid]', {timeout: 20000});
-            if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail.enq-editing'); }
+            if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.investigation-detail .enq-org-btn'); await p.waitForSelector('.investigation-detail.enq-editing'); }
             await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open] [data-blk-lib-q]');
             const sec = await p.evaluate(ks => Object.fromEntries(ks.map(k => [k, document.querySelector(`dialog.enq-lib[open] [data-enq-lib-xkind="${k}"]`)?.closest('[data-enq-lib-sec]')?.dataset.enqLibSec || null])), NEW);
             assert.deepStrictEqual(sec, SECTION);

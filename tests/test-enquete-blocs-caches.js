@@ -72,7 +72,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForFunction(i => window.LCNDA_APP.state.currentInvestigationId === i && document.querySelector('.investigation-detail [data-enq-grid] [data-enq-blk]'), id, {timeout: 30000}); await sleep(600); };
         const shown = () => p.evaluate(() => [...document.querySelectorAll('.investigation-detail [data-enq-grid] [data-enq-blk]')].filter(b => !b.hidden && !b.closest('[hidden]')).map(b => b.dataset.enqBlk));
         const shownMore = async () => (await shown()).filter(k => OFF0.includes(k));
-        const organise = async () => { if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail.enq-editing'); } };
+        const organise = async () => { if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.investigation-detail .enq-org-btn'); await p.waitForSelector('.investigation-detail.enq-editing'); } };
         const fire = async data => { await p.evaluate(d => { const g = document.querySelector('.investigation-detail [data-enq-grid]'); const b = document.createElement('button'); b.type = 'button'; b.hidden = true; Object.entries(d).forEach(([k, v]) => { b.dataset[k] = v; }); g.appendChild(b); b.click(); b.remove(); }, data); await sleep(900); };
         const drag = async (key, beforeKey) => { // ⠿ glisser « key » avant « beforeKey » (les vrais événements de la page)
             await p.evaluate(([k, bk]) => { const g = document.querySelector('.investigation-detail [data-enq-grid]'), b = g.querySelector(`[data-enq-blk="${k}"]`), o = g.querySelector(`[data-enq-blk="${bk}"]`);

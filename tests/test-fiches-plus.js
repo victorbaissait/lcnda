@@ -328,7 +328,7 @@ $id = (int) ($s['id'] ?? 0); save_topic_sheet($pdo, ['id' => $id, 'title' => 'Es
             await closeDialogs();
             await p.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, ID.inv);
             await p.waitForSelector('.investigation-detail [data-enq-grid]', {timeout: 30000}); await sleep(500);
-            if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail.enq-editing'); }
+            if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.investigation-detail .enq-org-btn'); await p.waitForSelector('.investigation-detail.enq-editing'); }
             await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open] [data-blk-lib-q]');
             const x = await p.evaluate(() => [...document.querySelectorAll('dialog.enq-lib[open] [data-enq-lib-xkind]')].map(b => b.dataset.enqLibXkind));
             for (const k of ENQ) assert.ok(x.includes(k), `« ${k} » proposé dans l’enquête`);

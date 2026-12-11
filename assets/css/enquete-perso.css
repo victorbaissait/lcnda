@@ -351,7 +351,13 @@ button.enq-k-tn:hover, button.enq-k-tn:focus-visible { outline: 3px solid var(--
 [data-enq-off~="print"] [data-enq-print],
 [data-enq-off~="more"] > .page-header details.ui-ph-more,
 [data-enq-off~="star"] > .page-header .h-sc-star,
-[data-enq-off~="chrono"] [data-enq-chrono] { display: none !important; }
+[data-enq-off~="chrono"] [data-enq-chrono],
+[data-enq-off~="org"] > .page-header .enq-org-btn,
+[data-enq-off~="add"] > .page-header .enq-add-btn { display: none !important; }
+/* ⏱ : son nom seulement dans le ⋯ (« Chronomètre · 1 h 05 ») ; le temps, sans gras */
+.enq-chrono [data-enq-chrono-t] { font-weight: inherit; }
+.enq-chrono-lbl { display: none; font-style: normal; }
+.ui-ph-menu .enq-chrono-lbl { display: inline; margin-left: .35em; }
 
 /* ── les fenêtres ── */
 .enq-perso-dlg { width: var(--modal-m); }

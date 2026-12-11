@@ -140,7 +140,7 @@ echo json_encode(['c' => $c, 'r' => $pdo->query("SELECT title, reminder_due_at F
         const until = async (fn, msg) => { for (let i = 0; i < 75; i++) { if (await fn()) return; await sleep(200); } throw new Error('attendu : ' + msg); };
         const inBlk = (ref, sel) => `#workspace [data-enq-cbody="${ref}"] ${sel}`;
         const submit = () => p.evaluate(() => [...document.querySelectorAll('dialog[open] form')].pop().requestSubmit());
-        const editMode = async () => { if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail.enq-editing'); } };
+        const editMode = async () => { if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.investigation-detail .enq-org-btn'); await p.waitForSelector('.investigation-detail.enq-editing'); } };
         const openLib = async () => { await editMode(); await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open] [data-blk-lib-q]'); };
         const fit390 = async sel => p.evaluate(s => ({page: document.documentElement.scrollWidth, out: [...document.querySelectorAll(s)].flatMap(b => [...b.querySelectorAll('*')]).filter(e => { const x = e.getBoundingClientRect(); return x.width && x.right > window.innerWidth + 2 && !e.closest('svg, .enq-k7-scroll, .enq-k-scroll, .enq-map, table, details:not([open]) > :not(summary), [hidden]'); }).slice(0, 4).map(e => e.className + ' ' + Math.round(e.getBoundingClientRect().right))}), sel);
 

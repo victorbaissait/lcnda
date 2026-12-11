@@ -62,9 +62,11 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         const perso = async id => (await api('enquetes_plus', {op: 'detail', id})).extras.perso;
         const openInv = async (id, again = true) => { if (again) { await openInv(id, false).catch(async () => { await sleep(1500); }); if (await p.$('.investigation-detail [data-enq-grid]')) return; } await p.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, id); try { await p.waitForSelector('.investigation-detail [data-enq-grid]', {timeout: 20000}); } catch (e) { console.log('  [debug] ' + await p.evaluate(() => (document.querySelector('#workspace')?.innerHTML || '').slice(0, 600) + ' | module=' + window.LCNDA_APP.state.module + ' inv=' + window.LCNDA_APP.state.currentInvestigationId + ' EP=' + !!window.LCNDA_EXT?.enqPerso)); throw e; } await sleep(400); };
         const blocks = () => p.$$eval('.investigation-detail [data-enq-grid] > .enq-blk', b => b.filter(x => !x.hidden).map(x => x.dataset.enqBlk));
-        const organise = async () => { if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail.enq-editing'); } };
-        const done = async () => { if (await p.$('.investigation-detail.enq-editing')) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail:not(.enq-editing) [data-enq-grid]'); } };
+        const organise = async () => { if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.investigation-detail .enq-org-btn'); await p.waitForSelector('.investigation-detail.enq-editing'); } };
+        const done = async () => { if (await p.$('.investigation-detail.enq-editing')) { await p.click('.investigation-detail .enq-org-btn'); await p.waitForSelector('.investigation-detail:not(.enq-editing) [data-enq-grid]'); } };
         const settle = () => sleep(700);
+        /** la barre du haut telle qu'on la voit (sans ⭐) : le texte de chaque bouton, « ⋯ » */
+        const barNow = () => p.$$eval('.investigation-detail > .page-header > .ui-ph-actions > :not([hidden])', l => l.filter(x => getComputedStyle(x).display !== 'none' && !x.matches('.h-sc-star, [data-sc-star]')).map(x => (x.matches('details') ? '⋯' : x.textContent.replace(/\s+/g, ' ').trim())));
         /** un clic qui enregistre et redessine la page : attendre la nouvelle page */
         const act = async sel => { await p.evaluate(() => { const g = document.querySelector('[data-enq-grid]'); if (g) g.dataset.stale = '1'; }); if (typeof sel === 'function') await sel(); else await p.click(sel); await p.waitForSelector('.investigation-detail [data-enq-grid]:not([data-stale])', {timeout: 15000}); await sleep(150); };
         const LBL = {bup: /^Plus haut$/, bdown: /^Plus bas$/, bmove: /Mettre dans la section/, bfold: /^(Plier|Déplier)$/, bhide: /^(Cacher ce bloc|Cacher cette section|Retirer ce cadre)$/, cedit: /^Titre et icône$/, gedit: /^Titre et icône$/, gadd: /Ajouter un bloc dans/, gframe: /^Cadre autour/, gcadre: /Cadre de tous les blocs de cette section/, gdel: /^Retirer la section/,
@@ -170,6 +172,13 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             assert.ok(await p.$eval('[data-enq-blk="journal"]', x => x.classList.contains('enq-w-6')));
             assert.strictEqual(await p.$$eval('.enq-blk.enq-custom', x => x.length), 2);
             assert.deepStrictEqual(await perso(ID.inv3), {}, 'rien d’enregistré dans la nouvelle : elle suit le défaut');
+            // la barre du haut d'une fiche : ✏️ Organiser · ＋ Bloc · ⤓ Exporter ▾ · 🖨 Imprimer · ⋯ (· ⭐), aucun bouton bleu ; ✎ et ⏱ dans ⋯
+            assert.deepStrictEqual(await barNow(), ['✏️ Organiser', '＋ Bloc', '⤓ Exporter ▾', '🖨 Imprimer', '⋯']);
+            assert.strictEqual(await p.$$eval('.investigation-detail > .page-header > .ui-ph-actions > .button:not(.secondary)', l => l.length), 0, 'pas de bouton bleu');
+            assert.ok(await p.$('.investigation-detail > .page-header .ui-ph-menu > #edit-investigation') && await p.$('.investigation-detail > .page-header .ui-ph-menu > [data-enq-chrono]'), '✎ et ⏱ dans ⋯');
+            // ＋ Bloc : la bibliothèque des blocs, tout de suite
+            await p.click('.investigation-detail .enq-add-btn'); await p.waitForSelector('dialog.enq-lib[open] [data-blk-lib-card]', {timeout: 10000});
+            await closeDialogs();
         });
 
         /* ═════════ 3. boutons du haut ═════════ */
@@ -207,13 +216,30 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             assert.deepStrictEqual((await perso(ID.inv)).head.order, o2, '↶ le dernier déplacement');
             // ↺ Comme au départ
             await act(() => p.click('dialog.enq-btn-dlg [data-enq-head-reset]'));
-            assert.ok(await p.isVisible('#edit-investigation')); assert.ok(!(await perso(ID.inv)).head);
+            assert.ok(!(await perso(ID.inv)).head);
+            // au départ : « ✎ Modifier » et « ⏱ » en tête du ⋯ (la barre d'une fiche ; voir aussi « une nouvelle enquête »)
+            assert.deepStrictEqual(await barNow(), ['✓ Terminé', '＋ Bloc', '⤓ Exporter ▾', '🖨 Imprimer', '⋯'], 'en organisation');
+            assert.ok(!(await p.isVisible('#edit-investigation')) && !(await p.isVisible('[data-enq-chrono]')));
+            assert.deepStrictEqual((await menuOrder()).slice(0, 2), ['edit', 'chrono'], '✎ et ⏱ en tête du ⋯');
             await closeDialogs();
             // de nouveau « sans Modifier ni chronomètre » (la suite des essais l'attend)
             await orgMore('[data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open] [data-order-key="edit"]');
             await setSt('edit', 'hidden'); await setSt('chrono', 'hidden');
             assert.ok(!(await p.isVisible('#edit-investigation'))); assert.ok(!(await p.isVisible('[data-enq-chrono]')));
             await closeDialogs(); await done();
+        });
+
+        await t('🔘 un ordre gardé d’avant (sans « ✏️ Organiser » ni « ＋ Bloc » dans la liste) : la barre reste telle qu’elle était', async () => {
+            const p0 = await perso(ID.inv2);
+            const old = {order: ['edit', 'export', 'print', 'star', 'chrono', 'm:org', 'm:printblocks', 'm:report', 'm:dup', 'm:chronoreset', 'm:delete', 'more'],
+                st: {edit: 'button', export: 'button', print: 'menu', star: 'button', chrono: 'button', 'm:org': 'menu', 'm:printblocks': 'menu', 'm:report': 'menu', 'm:dup': 'menu', 'm:chronoreset': 'menu', 'm:delete': 'menu', more: 'button'}};
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv2, perso: {...p0, head: old}});
+            try {
+                await openInv(ID.inv2);
+                const row = await p.$$eval('.investigation-detail > .page-header > .ui-ph-actions > :not([hidden])', l => l.filter(x => getComputedStyle(x).display !== 'none' && !x.matches('.h-sc-star, [data-sc-star]')).map(x => (x.matches('details') ? '⋯' : x.matches('[data-enq-chrono]') ? '⏱' : x.textContent.replace(/\s+/g, ' ').trim())));
+                assert.deepStrictEqual(row, ['✎ Modifier', '⤓ Exporter ▾', '✏️ Organiser', '⏱', '⋯'], 'comme avant (🖨 dans ⋯, gardé)');
+                assert.ok(await p.$('.investigation-detail > .page-header .ui-ph-menu > .enq-add-btn'), '« ＋ Bloc », nouveau venu : dans ⋯');
+            } finally { await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv2, perso: p0}); }
         });
 
         /* ═════════ 4. apparence ═════════ */

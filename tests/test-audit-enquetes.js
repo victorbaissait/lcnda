@@ -225,8 +225,11 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'bat' => $bat, 'media' 
         });
         await t('⏱ temps passé : lancer, arrêter ; affiché sur la liste', async () => {
             await openInv(ID.inv);
-            await p.click('[data-enq-chrono]'); await p.waitForSelector('[data-enq-chrono].is-running', {timeout: 10000});
-            await sleep(1200); await p.click('[data-enq-chrono]'); await p.waitForSelector('[data-enq-chrono]:not(.is-running)', {timeout: 10000});
+            // ⏱ est dans le ⋯ au départ (la barre d'une fiche) : ⋯ → « ⏱ Chronomètre · … »
+            const chrono = async () => { await p.click('.investigation-detail > .page-header details.ui-ph-more > summary'); await p.waitForSelector('.ui-actmenu');
+                await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu .ui-actmenu-i')].find(x => /Chronomètre/.test(x.textContent)).click()); };
+            await chrono(); await p.waitForSelector('[data-enq-chrono].is-running', {state: 'attached', timeout: 10000});
+            await sleep(1200); await chrono(); await p.waitForSelector('[data-enq-chrono]:not(.is-running)', {state: 'attached', timeout: 10000});
             assert.ok((await api('enquetes_plus', {op: 'detail', id: ID.inv})).extras.elapsed >= 1);
             await post('enquetes_plus', {op: 'chrono', investigation_id: ID.inv, what: 'set', seconds: 5400});
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentInvestigationId = 0; A.state.investigationDisplay = 'list'; window.LCNDA_PARTS.renderInvestigations(); });

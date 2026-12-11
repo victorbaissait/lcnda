@@ -230,7 +230,7 @@ echo json_encode(['k' => $k, 'f' => topic_kits_kiosk($pdo, $blocks)], JSON_UNESC
         /* ═════════ 3. enquête ═════════ */
         await t('enquête : la bibliothèque propose les 26 sortes (rubriques de l’enquête) ; créer un bloc, puis ↶ Annuler le retire', async () => {
             await openInv(ID.inv2);
-            if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail.enq-editing'); }
+            if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.investigation-detail .enq-org-btn'); await p.waitForSelector('.investigation-detail.enq-editing'); }
             await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open] [data-blk-lib-q]');
             const lib = await p.evaluate(() => [...document.querySelectorAll('dialog.enq-lib[open] [data-enq-lib-xkind]')].map(b => [b.dataset.enqLibXkind, b.closest('[data-blk-lib-grp]')?.dataset.blkLibGrp]));
             for (const k of E) { const x = lib.find(y => y[0] === k); assert.ok(x, `« ${k} » proposé`); assert.ok(['person', 'search', 'organize', 'conclude'].includes(x[1]), `${k} : ${x[1]}`); }

@@ -7,8 +7,8 @@
  *  2. Navigateur (1440 px) : une fiche, en lecture et en organisation : les mêmes boutons à la même place, « ＋ Bloc » en lecture passe en
  *     organisation et ouvre « Ajouter un bloc » ; ⋯ → « ⚙ Réorganiser cette barre… » : ranger au clavier (↑) et en glissant (⠿), « Dans ⋯ »,
  *     « Masqué » (nulle part, mais toujours dans la fenêtre), « ↺ Réinitialiser » — chacun avec « ↶ Annuler » ; gardé après rechargement ;
- *     une seule ligne, ce qui ne tient pas passe dans ⋯ (plus étroit : davantage) ; une enquête : « 🧩 Organiser » et « ⏱ » sur la même
- *     ligne, « ⚙ Réorganiser » ouvre « Boutons du haut » ; d'autres pages (clé auto) ; la fiche personne ; 390 px clair et sombre sans
+ *     une seule ligne, ce qui ne tient pas passe dans ⋯ (plus étroit : davantage) ; une enquête : la même barre qu'une fiche (même
+ *     ordre, même allure ; ✎ et ⏱ dans ⋯), « ⚙ Réorganiser » ouvre « Boutons du haut » ; d'autres pages (clé auto) ; la fiche personne ; 390 px clair et sombre sans
  *     débordement ; consultation : la barre gardée, sans « ⚙ Réorganiser » ; aucune erreur JavaScript, jamais de dialogue du navigateur.
  *  Noms inventés : MAZAUD, LACOMBE, DURAND, VALOMBRE.
  *   node tests/test-barres.js */
@@ -249,14 +249,26 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             b = await bar(); assert.strictEqual(b.over.length, wide, 'de nouveau large : ils reviennent');
             await p.evaluate(() => localStorage.removeItem('genealogie-barres'));
         });
-        await t('une enquête : « 🧩 Organiser » et « ⏱ » sur la même ligne ; « ⚙ Réorganiser » ouvre « Boutons du haut »', async () => {
+        await t('une enquête : la même barre qu’une fiche (« ✏️ Organiser · ＋ Bloc · ⤓ Exporter ▾ · 🖨 Imprimer · ⋯ · ⭐ », même ordre, même allure) ; ✎ et ⏱ dans ⋯ ; « ⚙ Réorganiser » ouvre « Boutons du haut »', async () => {
+            // la barre telle qu'on la voit : le texte de chaque place (⋯, ⭐), et combien de boutons bleus
+            const seen = (pg, sel) => pg.evaluate(s => { const r = document.querySelector(s); const vis = e => getComputedStyle(e).display !== 'none' && !e.hidden;
+                const kids = [...r.children].filter(vis);
+                return {row: kids.map(e => (e.matches('details.ui-ph-more') ? '⋯' : e.matches('.h-sc-star, [data-sc-star]') ? '⭐' : e.textContent.replace(/\s+/g, ' ').trim())), blue: kids.filter(e => e.matches('.button:not(.secondary):not(.h-sc-star)')).length,
+                    h: [...new Set(kids.map(e => Math.round(e.getBoundingClientRect().height)))]}; }, sel);
+            const keep = await p.evaluate(() => localStorage.getItem('genealogie-barres')); await p.evaluate(() => localStorage.removeItem('genealogie-barres'));
+            await openFiche(); const fi = await seen(p, BAR);
+            if (keep) await p.evaluate(v => localStorage.setItem('genealogie-barres', v), keep);
             await p.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, ID.inv);
             await p.waitForSelector('.investigation-detail [data-enq-grid]', {timeout: 20000}); await sleep(800);
             const EB = '#workspace .investigation-detail > .page-header > .ui-ph-actions';
-            const m = await p.evaluate(s => { const r = document.querySelector(s); const top = e => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2);
-                const org = r.querySelector('[data-enq-org]'), ch = r.querySelector('[data-enq-chrono]'), ed = r.querySelector('#edit-investigation');
-                return {key: r.dataset.barKey, own: r.hasAttribute('data-bar-own'), org: !!org, ch: !!ch, same: new Set([top(org), top(ch), top(ed)]).size, last: r.querySelector('.ui-ph-menu').lastElementChild.hasAttribute('data-bar-cfg'), second: !!document.querySelector('.investigation-detail > .enq-meta-bar'), doc: document.documentElement.scrollWidth - innerWidth}; }, EB);
-            assert.deepStrictEqual({...m, same: m.same <= 1}, {key: 'enquete', own: true, org: true, ch: true, same: true, last: true, second: false, doc: 0}, JSON.stringify(m));
+            const en = await seen(p, EB);
+            assert.deepStrictEqual(fi.row, ['✏️ Organiser', '＋ Bloc', '⤓ Exporter ▾', '🖨 Imprimer', '⋯', '⭐'], 'la fiche : ' + JSON.stringify(fi));
+            assert.deepStrictEqual(en.row, fi.row, 'l’enquête : le même ordre que la fiche');
+            assert.deepStrictEqual([en.blue, fi.blue], [0, 0], 'aucun bouton bleu');
+            assert.deepStrictEqual(en.h, fi.h, 'la même hauteur de boutons');
+            const m = await p.evaluate(s => { const r = document.querySelector(s), menu = r.querySelector(':scope > details.ui-ph-more > .ui-ph-menu');
+                return {key: r.dataset.barKey, own: r.hasAttribute('data-bar-own'), edit: !!menu.querySelector(':scope > #edit-investigation'), ch: !!menu.querySelector(':scope > [data-enq-chrono]'), first: [...menu.children].slice(0, 2).map(e => e.dataset.enqHk), last: menu.lastElementChild.hasAttribute('data-bar-cfg'), second: !!document.querySelector('.investigation-detail > .enq-meta-bar'), doc: document.documentElement.scrollWidth - innerWidth}; }, EB);
+            assert.deepStrictEqual(m, {key: 'enquete', own: true, edit: true, ch: true, first: ['edit', 'chrono'], last: true, second: false, doc: 0}, JSON.stringify(m));
             await pickMore(p, EB, 'Réorganiser cette barre');
             await p.waitForFunction(() => [...document.querySelectorAll('dialog[open] h2')].some(h => /Boutons du haut/.test(h.textContent)), null, {timeout: 10000});
             await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await sleep(300);
@@ -295,6 +307,18 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
                 await openFiche(q);
                 const b = await bar(q);
                 assert.ok(b.doc <= 0 && b.right <= 391 && b.left >= -1, `${theme} : ${JSON.stringify(b)}`);
+                // chaque place : son texte, sa ligne (0, 1…), et si elle tient dans l'écran — l'enquête passe à la ligne comme la fiche
+                const lines = sel => q.evaluate(s => { const r = document.querySelector(s); const kids = [...r.children].filter(e => getComputedStyle(e).display !== 'none' && !e.hidden);
+                    const tops = [...new Set(kids.map(e => Math.round(e.getBoundingClientRect().top)))].sort((x, y) => x - y);
+                    return {row: kids.map(e => [e.matches('details.ui-ph-more') ? '⋯' : e.matches('.h-sc-star, [data-sc-star]') ? '⭐' : e.textContent.replace(/\s+/g, ' ').trim(), tops.findIndex(t => Math.abs(t - Math.round(e.getBoundingClientRect().top)) <= 6)]),
+                        out: kids.filter(e => { const x = e.getBoundingClientRect(); return x.right > innerWidth + 1 || x.left < -1; }).length, doc: document.documentElement.scrollWidth - innerWidth}; }, sel);
+                const fl = await lines(BAR);
+                await q.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, ID.inv);
+                await q.waitForSelector('.investigation-detail [data-enq-grid]', {timeout: 20000}); await sleep(800);
+                const el = await lines('#workspace .investigation-detail > .page-header > .ui-ph-actions');
+                assert.deepStrictEqual(el, fl, `${theme} : l’enquête à 390 px comme la fiche ${JSON.stringify([el, fl])}`);
+                assert.ok(!el.out && el.doc <= 0, `${theme} : rien ne déborde`);
+                await openFiche(q);
                 await openCfg(q);
                 const over = await q.evaluate(() => ({doc: document.documentElement.scrollWidth - innerWidth, bad: [...document.querySelectorAll('dialog.bar-cfg-dlg[open] *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).slice(0, 5).map(e => e.className || e.tagName)}));
                 assert.ok(over.doc <= 0 && !over.bad.length, `${theme} : la fenêtre déborde ${JSON.stringify(over)}`);
