@@ -359,6 +359,10 @@ try {
         require_once __DIR__ . '/lib/tresors_lot23.php';
         tresor23_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'tresor26' || $action === 'tresor26_write') { // ✨ Trésors lot 26 : parrains, animaux, langues, musée, carnet des cousins (lib/tresors_lot26.php)
+        require_once __DIR__ . '/lib/tresors_lot26.php';
+        tresor26_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
     if ($action === 'tresors_mes' || $action === 'tresor_mes_write') { // 🪄 Mes trésors : les trésors fabriqués morceau par morceau (lib/tresors_mes.php)
         require_once __DIR__ . '/lib/tresors_mes.php';
         tresor_mes_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -1284,6 +1288,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-tresors-lot22', // ✨ Trésors lot 22 : les réglages de chaque trésor (escape game, marque-page, gâteau-arbre, lettres retrouvées…) (heritage-tresors-lot22*.js)
         'genealogie-tresors-lot23', // ✨ Trésors lot 23 : les réglages de chaque trésor (memory, chanson, plan de table, motif tissu, blason inventé…) (heritage-tresors-lot23*.js)
         'genealogie-tresors-lot24', // ✨ Trésors lot 24 : les réglages de chaque trésor (nuage des prénoms, mini-arbre, accordéon, briques, carte à gratter…) (heritage-tresors-lot24*.js)
+        'genealogie-tresors-lot26', // ✨ Trésors lot 26 : les réglages de chaque trésor (théâtre de papier, tableau périodique, constellation, carte au trésor…) (heritage-tresors-lot26*.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js ; SVG assaini par fonds_perso_clean_value)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js ; SVG assaini par cadre_traits_clean)

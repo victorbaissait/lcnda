@@ -419,6 +419,7 @@
         'genealogie-tresors-lot22', // ✨ Trésors lot 22 : les réglages de chaque trésor (escape game, marque-page, gâteau-arbre, lettres retrouvées…) (heritage-tresors-lot22*.js)
         'genealogie-tresors-lot23', // ✨ Trésors lot 23 : les réglages de chaque trésor (memory, chanson, plan de table, motif tissu, blason inventé…) (heritage-tresors-lot23*.js)
         'genealogie-tresors-lot24', // ✨ Trésors lot 24 : les réglages de chaque trésor (nuage des prénoms, mini-arbre, accordéon, briques, carte à gratter…) (heritage-tresors-lot24*.js)
+        'genealogie-tresors-lot26', // ✨ Trésors lot 26 : les réglages de chaque trésor (théâtre de papier, tableau périodique, constellation, carte au trésor…) (heritage-tresors-lot26*.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js)
