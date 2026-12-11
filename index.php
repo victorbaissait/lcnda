@@ -2002,6 +2002,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-photo-plus8.js?v=1" defer></script><!-- 🔎 8 aides de plus : saison, heure (horloge), relief stéréo, panorama, négatif → positif, écritures de la famille, enquêter à plusieurs -->
 <script src="assets/js/app-enquete-photo-core9.js?v=1" defer></script><!-- 🔎 20 aides de plus : les calculs (pièces, calendrier, formats, bords, codes du film, ordre, latitude…) -->
 <script src="assets/js/heritage-enquete-photo-plus9.js?v=1" defer></script><!-- 🔎 20 aides de plus : pièces, calendrier, fils, à l’endroit, noce, animal, ordre, format, bord du film, bords, raviver, impossibilités, témoignage, latitude, vues aériennes, flash, crue ou neige, alliance, bébé, numéro de maison -->
+<script src="assets/js/app-enquete-photo-core10b.js?v=1" defer></script><!-- 🔎 vague 10 b : les calculs (numéros du studio, reflet redressé, courbe des dates, état de l’original) -->
+<script src="assets/js/heritage-enquete-photo-plus10b.js?v=1" defer></script><!-- 🔎 vague 10 b : 🔢 numéros du photographe, 🪞 reflets redressés, 📊 courbe des dates, 📦 une boîte entière, 🗃 état de l’original -->
 <script src="assets/js/app-listes-galeries.js?v=8" defer></script><!-- 🚩 Drapeaux et les autres galeries, 📚 repères, 📜 mots anciens et latin, 👔 tenues : en listes de données (Listes et 📊 Données) -->
 <script src="assets/js/heritage-enquete-photo-donnees.js?v=10" defer></script><!-- 🔎 Enquête photo : les galeries, guides et listes de données téléchargés branchés sur l'enquête (🖼 Mes images téléchargées, 🔍 Chercher dans mes données) -->
 <script>
