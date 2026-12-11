@@ -7,8 +7,9 @@
  */
 (function (root) {
     'use strict';
-    const L = typeof module !== 'undefined' && module.exports ? require('./app-jeu-famille-logique.js') : root.LCNDA_JEUX_LOGIQUE;
-    const {rng, shuffle} = L;
+    // lu au moment de servir (et pas au chargement) : si app-jeu-famille-logique.js arrive en retard ou est redemandé, ce fichier ne casse pas
+    const L = () => (typeof module !== 'undefined' && module.exports ? require('./app-jeu-famille-logique.js') : root.LCNDA_JEUX_LOGIQUE);
+    const rng = (...a) => L().rng(...a), shuffle = (...a) => L().shuffle(...a);
     const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('fr-FR').trim();
     const pickOne = (list, rand) => list[Math.floor(rand() * list.length)];
 
