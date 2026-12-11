@@ -1,0 +1,50 @@
+/* LCNDA — 🧠 Casse-tête solo, 3e série : ➰ La boucle, 🏝 Îles et mer, 🌑 Ombres (assets/js/app-jeu-casse-tete4a.js).
+ * Reprend .jct-tools et .jct-scroll de jeux-casse-tete.css. Noir et blanc, bordures nettes, coins carrés, ombre bleue décalée ;
+ * rien ne déborde à 390 px (les grandes grilles défilent dans leur cadre). */
+
+/* ── ➰ La boucle ── */
+.jbl-board { position: relative; width: calc((var(--w) + .6) * var(--cell)); height: calc((var(--h) + .6) * var(--cell)); margin: 0 auto; background: #fff; border: 3px solid #000; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; cursor: pointer; }
+.jbl-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.jbl-cells { position: absolute; left: calc(var(--cell) * .3); top: calc(var(--cell) * .3); display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-auto-rows: var(--cell); }
+.jbl-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 0; background: transparent; color: #111; font: inherit; font-weight: 800; font-size: calc(var(--cell) * .5); line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.jbl-c.is-full { color: #8a8a8a; }
+.jbl-c.is-bad { color: #b42318; background: #fde2df; }
+.jbl-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -6px; }
+.jbl-g { stroke: #c9c9c9; stroke-width: .03; stroke-dasharray: .08 .08; }
+.jbl-g.is-hint { stroke: #198754; stroke-width: .08; stroke-dasharray: none; }
+.jbl-l { stroke: #1d4ed8; stroke-width: .12; stroke-linecap: square; }
+.jbl-l.is-wrong { stroke: #d93636; }
+.jbl-l.is-hint { stroke: #198754; }
+.jbl-x { stroke: #6b6b6b; stroke-width: .045; fill: none; }
+.jbl-x.is-wrong { stroke: #d93636; stroke-width: .07; }
+.jbl-p { fill: #111; }
+.jbl-p.is-bad { fill: #d93636; }
+.jbl-board.is-won { box-shadow: 4px 4px 0 #198754; cursor: default; }
+.jbl-board.is-won .jbl-l { stroke: #111; }
+.jbl-warn { color: #b42318; font-weight: 700; }
+
+/* ── 🏝 Îles et mer, 🌑 Ombres : une grille de cases ── */
+.jil-board, .jom-board { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 0 auto; border: 3px solid #000; background: #9a9a9a; gap: 1px; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
+.jil-c, .jom-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 0; background: #fff; color: #111; font: inherit; font-weight: 800; font-size: calc(var(--cell) * .5); line-height: 1; display: grid; place-items: center; cursor: pointer; position: relative; }
+.jil-c:focus-visible, .jom-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; z-index: 2; }
+.jil-c.is-hint, .jom-c.is-hint { outline: 3px solid #198754; outline-offset: -3px; }
+.jil-c.is-wrong, .jom-c.is-wrong { box-shadow: inset 0 0 0 3px #d93636; }
+.jil-c:disabled, .jom-c:disabled { opacity: 1; cursor: default; }
+/* îles : la mer en bleu nuit, les points gris, les chiffres sur fond crème */
+.jil-c.is-black { background: #1f2f46; }
+.jil-c.is-dot { color: #6b6b6b; font-size: calc(var(--cell) * .6); }
+.jil-c.is-given { background: #f6f1e1; cursor: default; }
+.jil-c.is-bad { background: #fde2df; color: #b42318; }
+.jil-c.is-black.is-bad { background: #7a1d16; }
+.jil-board.is-won { box-shadow: 4px 4px 0 #198754; }
+/* ombres : une case noire garde son chiffre en gris ; un rond = blanche sûre */
+.jom-c.is-black { background: #222; color: #777; }
+.jom-c.is-dot span { display: grid; place-items: center; width: 78%; height: 78%; border: 2px solid #111; border-radius: 50%; }
+.jom-c.is-bad { background: #fde2df; color: #b42318; }
+.jom-c.is-black.is-bad { background: #7a1d16; color: #ffb4ab; }
+.jom-c.is-dot.is-bad span { border-color: #b42318; }
+.jom-board.is-won { box-shadow: 4px 4px 0 #198754; }
+
+/* ── mode sombre : les grilles gardent leurs couleurs ; le cadre suit ── */
+:root[data-theme="dark"] .jbl-board, :root[data-theme="dark"] .jil-board, :root[data-theme="dark"] .jom-board { border-color: #8a8a8a; }
+:root[data-theme="dark"] .jbl-warn { color: #ff8a80; }
