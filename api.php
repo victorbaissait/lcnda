@@ -351,6 +351,10 @@ try {
         require_once __DIR__ . '/lib/tresors.php';
         tresors_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'tresor22' || $action === 'tresor22_write') { // ✨ Trésors lot 22 : surnoms, lettres, écoles, résidences, rues… (lib/tresors_lot22.php)
+        require_once __DIR__ . '/lib/tresors_lot22.php';
+        tresor22_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
     if ($action === 'tresors_mes' || $action === 'tresor_mes_write') { // 🪄 Mes trésors : les trésors fabriqués morceau par morceau (lib/tresors_mes.php)
         require_once __DIR__ . '/lib/tresors_mes.php';
         tresor_mes_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -1273,6 +1277,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-design-custom-presets', // ✎ Mes thèmes (un design peut en choisir un)
         'genealogie-cadres-app', // 🖌 Cadres de l’app : trait, coins et ombre de tous les cadres (heritage-cadres.js)
         'genealogie-tresors-design', // 🎨 Design de chaque trésor et le design commun à tous (heritage-tresors-design.js)
+        'genealogie-tresors-lot22', // ✨ Trésors lot 22 : les réglages de chaque trésor (escape game, marque-page, gâteau-arbre, lettres retrouvées…) (heritage-tresors-lot22*.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js ; SVG assaini par fonds_perso_clean_value)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js ; SVG assaini par cadre_traits_clean)

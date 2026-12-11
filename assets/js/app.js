@@ -416,6 +416,7 @@
         'genealogie-accord', // ✍️ Accord des mots pour les fiches ni homme ni femme (app-accord.js)
         'genealogie-cadres-app', // 🖌 Cadres de l’app : trait, coins et ombre de tous les cadres (heritage-cadres.js)
         'genealogie-tresors-design', // 🎨 Design de chaque trésor et le design commun à tous (heritage-tresors-design.js)
+        'genealogie-tresors-lot22', // ✨ Trésors lot 22 : les réglages de chaque trésor (escape game, marque-page, gâteau-arbre, lettres retrouvées…) (heritage-tresors-lot22*.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js)
