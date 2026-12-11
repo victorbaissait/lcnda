@@ -1285,7 +1285,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=706" defer></script>
+<script src="assets/js/app.js?v=707" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=13" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1545,6 +1545,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-lot21quater-d.js?v=1" defer></script><!-- ✨ Trésors lot 21 quater : ateliers et cousinade (aimants, mandala, juste prix, corvées…) -->
 <script src="assets/js/heritage-tresors-lot22.js?v=1" defer></script><!-- ✨ Trésors lot 22 : escape game, marque-page, surnoms, homonymes, gâteau-arbre ; aides communes ext.L22 (lib/tresors_lot22.php) -->
 <script src="assets/js/heritage-tresors-lot22b.js?v=1" defer></script><!-- ✨ Trésors lot 22 : lettres retrouvées, atlas des écoles, carnet de bal, livre d’or, « Qui habitait là ? », rues à notre nom, remèdes -->
+<script src="assets/js/heritage-tresors-lot24.js?v=1" defer></script><!-- ✨ Trésors lot 24 : lettre « tes ancêtres », nuage des prénoms, mini-arbre, accordéon, arbre en briques ; aides communes ext.L24 -->
+<script src="assets/js/heritage-tresors-lot24b.js?v=2" defer></script><!-- ✨ Trésors lot 24 : carte à gratter, fond d’écran-arbre, « Mes 4 grands-parents », ancêtre du jour à table ; + promenade GPX, menu de noces, musique de jeunesse, météo des mariages, cartes « plus vieux », cachettes -->
 <script src="assets/js/heritage-tresors-mes.js?v=2" defer></script><!-- 🪄 Créer son trésor : moteur (morceaux, {mots}, widget, bloc de fiche, onglet) -->
 <script src="assets/js/heritage-tresors-mes-atelier.js?v=2" defer></script><!-- 🪄 Créer son trésor : « Par quoi commencer ? », atelier, Mes trésors, partager -->
 <script src="assets/js/heritage-retouch-simple.js?v=16" defer></script>
