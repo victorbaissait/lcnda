@@ -61,10 +61,31 @@ dialog.cop-dialog { width: min(720px, calc(100vw - 24px)); max-width: calc(100vw
 .cop-cond .cop-text input { flex: 1; min-width: 0; }
 .cop-join { flex-basis: 100%; font-size: 11px; color: var(--blue, #0066cc); letter-spacing: .08em; }
 .cop-dialog input.is-error { outline: 2px solid #c92a2a; }
+/* les autres critères : unité, dates, rayon autour d'un lieu, « 🔍 Chercher un critère » */
+.cop-unit { font-size: 12px; font-weight: 700; color: var(--muted, #666); }
+.cop-mini { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; min-width: 0; }
+.cop-mini input[type="date"] { min-width: 0; max-width: 150px; }
+.cop-cond .cop-radius { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 240px; min-width: 0; }
+.cop-cond .cop-radius .cop-q-wrap { flex: 1 1 160px; }
+.cop-cond .cop-radius input[type="number"] { width: 72px; }
+.cop-cond optgroup { font-weight: 900; font-style: normal; }
+.cop-add { gap: 8px; }
+.cop-find { flex: 1 1 220px; min-width: 0; }
+.cop-found { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin-top: -4px; }
+.cop-found[hidden] { display: none; }
+.cop-found .button { max-width: 100%; white-space: normal; text-align: left; overflow-wrap: anywhere; }
+.cop-found small { color: var(--muted, #666); font-weight: 600; }
+.cop-wait { align-self: center; }
+@media (max-width: 520px) {
+    .cop-form { padding: 12px; }
+    .cop-cond > select { flex: 1 1 100%; }
+    .cop-add .button { flex: 1 1 100%; justify-content: center; }
+}
 
 /* thème sombre */
 :root[data-theme="dark"] .cop-chip { background: #1d2a44; color: #f0f0f0; border-color: #f0f0f0; }
 :root[data-theme="dark"] .map-opt-more, :root[data-theme="dark"] .map-sec-tool { background: #22262b; color: #f0f0f0; border-color: #f0f0f0; }
 :root[data-theme="dark"] .cop-q-wrap, :root[data-theme="dark"] .cop-cond { background: #22262b; border-color: #f0f0f0; }
 :root[data-theme="dark"] dialog.cop-dialog { border-color: #f0f0f0; }
+:root[data-theme="dark"] .cop-unit, :root[data-theme="dark"] .cop-found small { color: #b8bec6; }
 :root[data-theme="dark"] .map-marker.cop-vague { background: #5a5f66 !important; }

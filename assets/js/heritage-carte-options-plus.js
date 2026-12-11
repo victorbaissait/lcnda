@@ -8,13 +8,22 @@
  *  Fond : 🌊 rivières (IGN BD TOPO®, Licence Ouverte, en ligne) · ⛰ relief ombré (pas livré : dit pourquoi) · 🗺 départements d'aujourd'hui
  *   (contours livrés : IGN Admin Express COG 2018, Licence Ouverte) · ▦ quadrillage en km.
  *  Pratique : 📋 copier la vue (un lien « ?carte-vue=… » qui la rouvre ; « 📥 Ouvrir une vue copiée… ») · ⛶ plein écran (le ⛶ de la barre).
- *  ＋ Créer une option : un nom, une icône, des conditions (sexe, nom, génération, branche, Sosa, période, sorte d'événement, lieu,
- *   département ou pays, source, vivant / décédé, métier, étiquette) liées par ET / OU, et un effet (filtrer, mettre en avant, colorer
+ *  ＋ Créer une option : un nom, une icône, des conditions liées par ET / OU — 57 critères rangés en 6 groupes (<optgroup>) avec
+ *   « 🔍 Chercher un critère » : Personne (sexe, nom, prénom, nom ou prénom contient, vivant, métier, étiquette, nationalité,
+ *   « Mort pour la France », cause du décès, sait signer, confidentielle — jamais en consultation) · Famille (génération, branche, Sosa,
+ *   ancêtre / descendant / collatéral / allié, degré de parenté, enfants, unions, même prénom qu'un parent, jumeaux, mort avant 5 ans) ·
+ *   Dates (période, sorte d'événement, mois, saison, jour de la semaine, année / décennie / siècle de naissance, année de décès, âge au
+ *   décès, au 1er mariage, au 1er enfant, ajout et modification de la fiche) · Lieux (lieu, rayon de X km autour d'un lieu, département
+ *   ou pays, précis / imprécis / position exacte, né et mort au même lieu, distance naissance → décès, commune disparue ou renommée,
+ *   altitude et habitants s'ils sont connus — rien demandé à Internet) · Sources et documents (source, nombre de sources, photo, média,
+ *   mot dans une note, dossier militaire, rôle témoin / parrain…, panier, enquête, ADN) · Contexte (pendant une guerre, une épidémie,
+ *   une famine, une crise ; vivant pendant un grand événement — la liste de « Le monde autour »), et un effet (filtrer, mettre en avant, colorer
  *   avec UI.colorField, grossir, étiqueter, les autres en fantôme) ; plusieurs à la fois ; ✎ Modifier, ⧉ Dupliquer, 🗑 Supprimer avec
  *   « ↶ Annuler » ; jamais en consultation ni pour un appareil invité.
  * Toutes ces entrées se rangent (⇅ Réordonner, 👁 cacher / montrer) comme les autres options (app-carte.js).
  * Réglages : « genealogie-map-options » (comme les autres options) ; options créées : « genealogie-map-custom-options ».
- * Données : cartes_perso&op=map_people (heritage-carte-affichages.js), map_close, map_links, map_traits (lib/carte_options_plus.php).
+ * Données : cartes_perso&op=map_people (heritage-carte-affichages.js), map_close, map_links, map_traits (&part=… : une partie par sorte
+ * de critère, demandée seulement si une option en a besoin ; lib/carte_options_plus.php).
  * Rapide : les listes (points, traits, fantômes) sont calculées une fois par changement de données, au zoom 0 ; un déplacement ne refait
  * que le dessin. Essai : tests/test-carte-options-plus.js
  */
@@ -119,6 +128,41 @@
         return traitsBusy;
     }
 
+    /* ── les autres critères (map_traits&part=…) : chaque partie est demandée une fois, quand une option en a besoin, gardée 2 min ── */
+    const parts = new Map(); let partsV = 0;
+    const idMap = (o, f = Number) => new Map(Object.entries(o || {}).map(([k, v]) => [Number(k), f(v)]));
+    const idSet = a => new Set((a || []).map(Number));
+    const SHAPE = {
+        names: r => ({fn: idMap(r.fn, fold), nat: idMap(r.nat, fold)}),
+        life: r => ({by: idMap(r.by), dy: idMap(r.dy), ad: idMap(r.ad), am: idMap(r.am), ak: idMap(r.ak), nk: idMap(r.nk), nu: idMap(r.nu), mg: idMap(r.mg), km: idMap(r.km), sg: idMap(r.sg), cause: idMap(r.cause, fold), tw: idSet(r.tw), sf: idSet(r.sf)}),
+        kin: r => ({rel: idMap(r.rel), deg: idMap(r.deg)}),
+        docs: r => ({mpf: idSet(r.mpf), mil: idSet(r.mil), priv: idSet(r.priv), photo: idSet(r.photo), media: idSet(r.media), ns: idMap(r.ns),
+            roles: (r.roles || []).map(([l, ids]) => ({l: String(l), k: fold(l), set: idSet(ids)})), baskets: (r.baskets || []).map(([id, n, ids]) => ({id: String(id), n: String(n || ''), set: idSet(ids)})),
+            invs: (r.invs || []).map(([id, n, ids]) => ({id: String(id), n: String(n || ''), set: idSet(ids)})), kit: idSet(r.dna?.kit), match: idSet(r.dna?.match)}),
+        place: r => ({alt: idMap(r.alt), pop: idMap(r.pop), gone: idSet(r.gone)}),
+        ctx: r => ({dept: idMap(r.dept, String), world: (r.world || []).map(([id, a, b, t, c]) => ({id: String(id), a: Number(a), b: Number(b), t: String(t), c: String(c)})),
+            crises: (r.crises || []).map(([a, b, c, t, sc]) => { const tok = String(sc || 'France').split(',').map(s => s.trim()).filter(Boolean); return {a: Number(a), b: Number(b), c: String(c), t: String(t), fr: tok.some(s => fold(s) === 'france'), codes: new Set(tok.filter(s => /^(\d{2,3}|2[ab])$/i.test(s)).map(s => s.toUpperCase())), txt: tok.filter(s => fold(s) !== 'france' && !/^(\d{2,3}|2[ab])$/i.test(s)).map(fold)}; })}),
+        events: r => { const d = new Map(), a = r.d || []; for (let i = 0; i + 1 < a.length; i += 2) d.set(Number(a[i]), Number(a[i + 1])); return {d, ex: idSet(r.ex), fp: idSet(r.fp)}; },
+        stamps: r => { const c = new Map(), u = new Map(), a = r.s || []; for (let i = 0; i + 2 < a.length; i += 3) { c.set(Number(a[i]), Number(a[i + 1])); u.set(Number(a[i]), Number(a[i + 2])); } return {c, u}; },
+    };
+    function loadPart(name) {
+        const h = parts.get(name);
+        if (h?.v && Date.now() - h.t < 120000) return Promise.resolve(h.v);
+        if (h?.busy) return h.busy;
+        const busy = A().api('cartes_perso', {op: 'map_traits', part: name}).then(r => { const v = SHAPE[name](r || {}); parts.set(name, {t: Date.now(), v}); partsV++; redraw(); return v; })
+            .catch(e => { toast(e.message, 'error'); parts.set(name, {t: h?.t || 0, v: h?.v || null}); return h?.v || null; });
+        parts.set(name, {...(h || {}), busy});
+        return busy;
+    }
+    const part = name => parts.get(name)?.v || null;
+    const words = new Map(); let wordsV = 0;
+    function loadWord(raw) {
+        const w = fold(raw); if (w.length < 2) return Promise.resolve(null);
+        const h = words.get(w); if (h?.set && Date.now() - h.t < 120000) return Promise.resolve(h.set); if (h?.busy) return h.busy;
+        const busy = A().api('cartes_perso', {op: 'map_traits', part: 'words', q: w}).then(r => { const set = idSet(r.ids); words.set(w, {t: Date.now(), set}); wordsV++; redraw(); return set; }).catch(() => { words.delete(w); return null; });
+        words.set(w, {...(h || {}), busy}); return busy;
+    }
+
     /* ═════ ＋ options créées ═════ */
     const customs = () => { const v = lsGet(CUST_KEY, []); return Array.isArray(v) ? v.filter(c => c && c.id) : []; };
     const setCustoms = list => lsSet(CUST_KEY, list);
@@ -126,29 +170,110 @@
     const EFFECTS = [['filter', 'Filtrer (garder seulement)'], ['hl', 'Mettre en avant'], ['color', 'Colorer'], ['size', 'Grossir'], ['label', 'Étiqueter'], ['ghost', 'Les autres en fantôme']];
     const YESNO = [['yes', 'oui'], ['no', 'non']];
     const TEXT_OPS = [['is', 'est'], ['has', 'contient'], ['not', 'n’est pas']];
-    /** [clé, nom, sorte de valeur, choix] */
-    const FIELDS = () => [
-        ['sex', 'Sexe', 'sel', [['2', 'Femme'], ['1', 'Homme'], ['0', 'Inconnu']]],
-        ['surname', 'Nom de famille', 'text', 'nom'],
-        ['gen', 'Génération', 'range'],
-        ['branch', 'Branche', 'sel', [...BRANCHES, ['n', 'Sans lien avec la personne de départ']]],
-        ['sosa', 'Ancêtre direct (Sosa)', 'sel', YESNO],
-        ['period', 'Période (années)', 'range'],
-        ['type', 'Sorte d’événement', 'sel', (S().bootstrap?.mapEventTags || []).map(t => [t.gedcom_tag, t.label])],
-        ['place', 'Lieu', 'place'],
-        ['dep', 'Département ou pays', 'text', ''],
-        ['source', 'A une source', 'sel', YESNO],
-        ['living', 'Vivant ou décédé', 'sel', [['living', 'Vivant'], ['dead', 'Décédé']]],
-        ['occ', 'Métier', 'text', 'metier'],
-        ['label', 'Étiquette', 'text', 'etiquette'],
-    ];
-    const needsTraits = c => (c.conds || []).some(x => ['occ', 'label', 'living'].includes(x.f));
-    const needsPeople = c => (c.conds || []).some(x => ['sex', 'gen', 'branch', 'sosa', 'source', 'living', 'surname'].includes(x.f));
+    const FGROUPS = [['who', 'Personne'], ['fam', 'Famille'], ['when', 'Dates'], ['where', 'Lieux'], ['docs', 'Sources et documents'], ['ctx', 'Contexte']];
+    const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    const SEASONS = [['spring', 'Printemps (mars à mai)'], ['summer', 'Été (juin à août)'], ['autumn', 'Automne (septembre à novembre)'], ['winter', 'Hiver (décembre à février)']];
+    const SEASON_OF = m => (m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter');
+    const WDAYS = [['1', 'lundi'], ['2', 'mardi'], ['3', 'mercredi'], ['4', 'jeudi'], ['5', 'vendredi'], ['6', 'samedi'], ['0', 'dimanche']];
+    const CRISES = [['any', 'Une guerre, une épidémie, une famine ou une crise'], ['guerre', 'Une guerre'], ['épidémie', 'Une épidémie'], ['famine', 'Une famine ou une disette'], ['hiver', 'Un hiver terrible ou une catastrophe'], ['crise', 'Une autre crise']];
+    const REL = [['2', 'Ancêtre direct'], ['3', 'Descendant'], ['4', 'Collatéral (oncle, cousin…)'], ['5', 'Allié (conjoint d’un parent)'], ['1', 'La personne de départ'], ['0', 'Sans lien connu']];
+    const ROMAN = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'][n] || String(n);
+    /** ce dont chaque critère a besoin : people (map_people), base (métier, vivant, étiquettes), une partie de map_traits, words (notes) */
+    const NEED = {sex: ['people'], surname: [], gen: ['people'], branch: ['people'], sosa: ['people'], period: [], type: [], place: [], dep: [], source: ['people'], living: ['base'], occ: ['base'], label: ['base'],
+        first: ['names'], anyname: ['names'], nat: ['names'], mpf: ['docs'], priv: ['docs'], cause: ['life'], sign: ['life'],
+        nkids: ['life'], nunions: ['life'], samefirst: ['life'], twin: ['life'], deadyoung: ['life'], rel: ['kin'], deg: ['kin'],
+        agedeath: ['life'], agemar: ['life'], agekid: ['life'], bcent: ['life'], bdec: ['life'], byear: ['life'], dyear: ['life'], month: ['events'], season: ['events'], wday: ['events'], created: ['stamps'], updated: ['stamps'],
+        migr: ['life'], bdkm: ['life'], prec: ['events'], gone: ['events', 'place'], radius: [], alt: ['place'], pop: ['place'],
+        nsrc: ['docs'], photo: ['docs'], media: ['docs'], notes: ['words'], mil: ['docs'], role: ['docs'], basket: ['docs'], inv: ['docs'], dna: ['docs'],
+        crisis: ['ctx'], alive: ['ctx', 'life']};
+    const DYN = new Set(['role', 'basket', 'inv', 'alive']); // leurs choix viennent des données
+    /** [clé, nom, sorte de valeur (sel · text · free · range · date · place · radius), choix / propositions / unité, groupe] */
+    const FIELDS = () => {
+        const docs = part('docs'), ctx = part('ctx'), now = new Date().getFullYear();
+        const decades = []; for (let y = 1500; y <= now; y += 10) decades.push([String(y), `${y}–${y + 9}`]);
+        const cents = []; for (let c = 14; c <= 21; c++) cents.push([String(c), T('{r}e siècle ({a}–{b})', {r: ROMAN(c), a: (c - 1) * 100 + 1, b: c * 100})]);
+        return [
+            ['sex', 'Sexe', 'sel', [['2', 'Femme'], ['1', 'Homme'], ['0', 'Inconnu']], 'who'],
+            ['surname', 'Nom de famille', 'text', 'nom', 'who'],
+            ['first', 'Prénom', 'text', 'prenom', 'who'],
+            ['anyname', 'Nom ou prénom contient', 'free', '', 'who'],
+            ['living', 'Vivant ou décédé', 'sel', [['living', 'Vivant'], ['dead', 'Décédé']], 'who'],
+            ['occ', 'Métier', 'text', 'metier', 'who'],
+            ['label', 'Étiquette', 'text', 'etiquette', 'who'],
+            ['nat', 'Nationalité', 'text', '', 'who'],
+            ['mpf', '« Mort pour la France »', 'sel', YESNO, 'who'],
+            ['cause', 'Cause du décès contient', 'free', '', 'who'],
+            ['sign', 'Sait signer', 'sel', [['yes', 'A signé un acte'], ['no', 'N’a pas signé']], 'who'],
+            ...(readOnly() ? [] : [['priv', 'Fiche confidentielle', 'sel', YESNO, 'who']]),
+            ['gen', 'Génération', 'range', '', 'fam'],
+            ['branch', 'Branche', 'sel', [...BRANCHES, ['n', 'Sans lien avec la personne de départ']], 'fam'],
+            ['sosa', 'Ancêtre direct (Sosa)', 'sel', YESNO, 'fam'],
+            ['rel', 'Ancêtre, descendant ou collatéral', 'sel', REL, 'fam'],
+            ['deg', 'Degré de parenté avec la personne de départ', 'range', 'degrés', 'fam'],
+            ['nkids', 'Nombre d’enfants', 'range', 'enfants', 'fam'],
+            ['nunions', 'Nombre de mariages ou d’unions', 'range', 'unions', 'fam'],
+            ['samefirst', 'Même prénom qu’un de ses parents', 'sel', YESNO, 'fam'],
+            ['twin', 'Jumeau ou jumelle', 'sel', YESNO, 'fam'],
+            ['deadyoung', 'Enfant mort avant 5 ans', 'sel', YESNO, 'fam'],
+            ['period', 'Période (années)', 'range', '', 'when'],
+            ['type', 'Sorte d’événement', 'sel', (S().bootstrap?.mapEventTags || []).map(t => [t.gedcom_tag, t.label]), 'when'],
+            ['month', 'Mois de l’événement', 'sel', MONTHS.map((m, i) => [String(i + 1), m]), 'when'],
+            ['season', 'Saison de l’événement', 'sel', SEASONS, 'when'],
+            ['wday', 'Jour de la semaine de l’événement', 'sel', WDAYS, 'when'],
+            ['byear', 'Année de naissance', 'range', '', 'when'],
+            ['bdec', 'Décennie de naissance', 'sel', decades.reverse(), 'when'],
+            ['bcent', 'Siècle de naissance', 'sel', cents.reverse(), 'when'],
+            ['dyear', 'Année de décès', 'range', '', 'when'],
+            ['agedeath', 'Âge au décès', 'range', 'ans', 'when'],
+            ['agemar', 'Âge au premier mariage', 'range', 'ans', 'when'],
+            ['agekid', 'Âge au premier enfant', 'range', 'ans', 'when'],
+            ['created', 'Fiche ajoutée', 'date', '', 'when'],
+            ['updated', 'Fiche modifiée', 'date', '', 'when'],
+            ['place', 'Lieu', 'place', '', 'where'],
+            ['radius', 'Dans un rayon autour d’un lieu', 'radius', 'km', 'where'],
+            ['dep', 'Département ou pays', 'free', '', 'where'],
+            ['prec', 'Lieu précis ou imprécis', 'sel', [['town', 'Commune connue (avec département ou région)'], ['vague', 'Lieu imprécis (sans département ni région)'], ['exact', 'Position exacte (adresse, point sur la carte)']], 'where'],
+            ['migr', 'Né et mort au même lieu', 'sel', [['same', 'Même lieu'], ['moved', 'Pas le même lieu (a migré)']], 'where'],
+            ['bdkm', 'Distance entre naissance et décès', 'range', 'km', 'where'],
+            ['gone', 'Commune disparue, fusionnée ou renommée', 'sel', YESNO, 'where'],
+            ['alt', 'Altitude du lieu', 'range', 'm', 'where'],
+            ['pop', 'Habitants du lieu (aujourd’hui)', 'range', 'hab.', 'where'],
+            ['source', 'A une source', 'sel', YESNO, 'docs'],
+            ['nsrc', 'Nombre de sources de la fiche', 'range', 'sources', 'docs'],
+            ['photo', 'A une photo', 'sel', YESNO, 'docs'],
+            ['media', 'A un média (photo, document…)', 'sel', YESNO, 'docs'],
+            ['notes', 'Une note contient le mot', 'free', '', 'docs'],
+            ['mil', 'Dossier militaire', 'sel', YESNO, 'docs'],
+            ['role', 'A un rôle dans un événement (témoin, parrain…)', 'sel', (docs?.roles?.length ? docs.roles.map(r => [r.l, r.l]) : [['Témoin', 'Témoin']]), 'docs'],
+            ['basket', 'Dans un panier', 'sel', [['any', 'N’importe quel panier'], ...(docs?.baskets || []).map(b => [b.id, b.n || T('Panier sans nom')])], 'docs'],
+            ['inv', 'Liée à une enquête', 'sel', [['any', 'N’importe quelle enquête'], ...(docs?.invs || []).map(b => [b.id, b.n || T('Enquête sans titre')])], 'docs'],
+            ['dna', 'ADN', 'sel', [['any', 'Testé ou correspondance ADN'], ['kit', 'Testé (un kit ADN)'], ['match', 'Une correspondance ADN']], 'docs'],
+            ['crisis', 'Pendant une guerre, une épidémie, une crise', 'sel', CRISES, 'ctx'],
+            ['alive', 'Vivant pendant un événement historique', 'sel', (ctx?.world || []).map(w => [w.id, `${w.t} (${w.a === w.b ? w.a : `${w.a}–${w.b}`})`]), 'ctx'],
+        ];
+    };
+    const needsOf = c => { const s = new Set(); (c.conds || []).forEach(x => (NEED[x.f] || []).forEach(n => s.add(n))); return s; };
+    const needsPeople = c => needsOf(c).has('people');
+    /** tout ce dont une option a besoin (attendu) */
+    async function prep(c) {
+        const need = needsOf(c), jobs = [];
+        need.forEach(n => { if (n === 'people') jobs.push(ppl().then(r => { if (r) P = r; })); else if (n === 'base') jobs.push(loadTraits()); else if (n === 'words') (c.conds || []).forEach(x => { if (x.f === 'notes') jobs.push(loadWord(x.v)); }); else jobs.push(loadPart(n)); });
+        await Promise.all(jobs);
+    }
+    /** la même chose sans attendre (les données redessinent la carte en arrivant) */
+    const prepNow = c => { needsOf(c).forEach(n => { if (n === 'people') peopleNow(); else if (n === 'base') loadTraits(); else if (n === 'words') (c.conds || []).forEach(x => { if (x.f === 'notes') loadWord(x.v); }); else loadPart(n); }); };
+    /** de… à… : vide = pas de limite (les nouveaux critères) */
+    const between = x => { const n = v => (v === '' || v == null || !isF(Number(v)) ? null : Number(v)); let a = n(x.a), b = n(x.b); if (a != null && b != null && a > b) [a, b] = [b, a]; return v => v != null && isF(v) && (a == null || v >= a) && (b == null || v <= b); };
+    const dnum = v => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || '')); return m ? `${m[1]}${m[2]}${m[3]}` : ''; };
+    const wdMemo = new Map();
+    const wday = md => { if (wdMemo.has(md)) return wdMemo.get(md); const y = Math.floor(md / 10000), m = Math.floor(md / 100) % 100, d = md % 100; let w = -1; if (d) { const t = new Date(Date.UTC(2000, m - 1, d)); t.setUTCFullYear(y); w = t.getUTCDay(); } wdMemo.set(md, w); return w; };
     /** une condition → (point, fiche) → vrai / faux */
     function condFn(x) {
         const v = x.v, a = Number(x.a) || 0, b = Number(x.b) || 0, lo = a && b ? Math.min(a, b) : a || b, hi = a && b ? Math.max(a, b) : a || b;
         const text = (s) => { const t = fold(s), w = fold(v); if (!w) return true; return x.op === 'has' ? t.includes(w) : x.op === 'not' ? t !== w : t === w; };
         const yes = (ok) => (v === 'no' ? !ok : ok);
+        const id = p => Number(p.person_id), inR = between(x);
+        const L = () => part('life'), D = () => part('docs'), E = () => part('events'), PL = () => part('place'), K = () => part('kin'), C = () => part('ctx');
         switch (x.f) {
             case 'sex': return (p, r) => String(r?.g ?? 0) === String(v);
             case 'surname': return (p, r) => text(r?.ln || String(p.last_name || '').split(/\s+\/\s+/)[0]);
@@ -163,19 +288,82 @@
             case 'living': return p => { const l = !!traits?.living.has(Number(p.person_id)); return v === 'living' ? l : !l; };
             case 'occ': return p => text(traits?.occ.get(Number(p.person_id)) || '');
             case 'label': return p => !!traits?.lab.get(fold(v))?.has(Number(p.person_id));
+            // 👤 personne
+            case 'first': { const w = fold(v); return p => { const f = part('names')?.fn.get(id(p)) || ''; if (!w) return true; const is = f === w || f.split(/[\s,-]+/).includes(w); return x.op === 'has' ? f.includes(w) : x.op === 'not' ? !is : is; }; }
+            case 'anyname': { const w = fold(v); return (p, r) => !w || fold(`${part('names')?.fn.get(id(p)) || ''} ${r?.ln || p.last_name || ''}`).includes(w); }
+            case 'nat': return p => text(part('names')?.nat.get(id(p)) || '');
+            case 'mpf': return p => yes(!!D()?.mpf.has(id(p)));
+            case 'priv': return p => yes(!!D()?.priv.has(id(p)));
+            case 'cause': { const w = fold(v); return p => !!w && (L()?.cause.get(id(p)) || '').includes(w); }
+            case 'sign': return p => { const s = L()?.sg.get(id(p)); return v === 'no' ? s === 0 : s === 1; };
+            // 👪 famille
+            case 'rel': return p => (v === '0' ? !!K() && !K().rel.has(id(p)) : K()?.rel.get(id(p)) === Number(v));
+            case 'deg': return p => inR(K()?.deg.get(id(p)) ?? null);
+            case 'nkids': return p => !!L() && inR(L().nk.get(id(p)) || 0);
+            case 'nunions': return p => !!L() && inR(L().nu.get(id(p)) || 0);
+            case 'samefirst': return p => yes(!!L()?.sf.has(id(p)));
+            case 'twin': return p => yes(!!L()?.tw.has(id(p)));
+            case 'deadyoung': return p => { const ad = L()?.ad.get(id(p)); return yes(ad != null && ad < 5); };
+            // 📅 dates
+            case 'month': return p => { const md = E()?.d.get(Number(p.id)); return !!md && Math.floor(md / 100) % 100 === Number(v); };
+            case 'season': return p => { const md = E()?.d.get(Number(p.id)); return !!md && SEASON_OF(Math.floor(md / 100) % 100) === v; };
+            case 'wday': return p => { const md = E()?.d.get(Number(p.id)); return !!md && wday(md) === Number(v); };
+            case 'byear': return p => inR(L()?.by.get(id(p)) ?? null);
+            case 'dyear': return p => inR(L()?.dy.get(id(p)) ?? null);
+            case 'bdec': return p => { const y = L()?.by.get(id(p)); return y != null && Math.floor(y / 10) * 10 === Number(v); };
+            case 'bcent': return p => { const y = L()?.by.get(id(p)); return y != null && Math.floor((y - 1) / 100) + 1 === Number(v); };
+            case 'agedeath': return p => inR(L()?.ad.get(id(p)) ?? null);
+            case 'agemar': return p => inR(L()?.am.get(id(p)) ?? null);
+            case 'agekid': return p => inR(L()?.ak.get(id(p)) ?? null);
+            case 'created': case 'updated': { const fa = dnum(x.a), fb = dnum(x.b), lo2 = fa && fb && fa > fb ? fb : fa, hi2 = fa && fb && fa > fb ? fa : fb, k = x.f === 'created' ? 'c' : 'u';
+                return p => { const d = part('stamps')?.[k].get(id(p)); return !!d && (!lo2 || d >= Number(lo2)) && (!hi2 || d <= Number(hi2)); }; }
+            // 📍 lieux
+            case 'radius': { const la = Number(v?.lat), lo3 = Number(v?.lon), r = Math.max(0.1, Number(x.a) || 10); return p => isF(la) && isF(lo3) && isF(Number(p.latitude)) && km(la, lo3, Number(p.latitude), Number(p.longitude)) <= r; }
+            case 'prec': return p => (v === 'exact' ? !!E()?.ex.has(Number(p.id)) : v === 'vague' ? vague(p) : !vague(p));
+            case 'migr': return p => { const m = L()?.mg.get(id(p)); return v === 'same' ? m === 0 : m === 1; };
+            case 'bdkm': return p => inR(L()?.km.get(id(p)) ?? null);
+            case 'gone': return p => yes(!!PL()?.gone.has(Number(p.place_id)) || !!E()?.fp.has(Number(p.id)));
+            case 'alt': return p => inR(PL()?.alt.get(Number(p.place_id)) ?? null);
+            case 'pop': return p => inR(PL()?.pop.get(Number(p.place_id)) ?? null);
+            // 📚 sources et documents
+            case 'nsrc': return p => !!D() && inR(D().ns.get(id(p)) || 0);
+            case 'photo': return p => yes(!!D()?.photo.has(id(p)));
+            case 'media': return p => yes(!!D()?.media.has(id(p)));
+            case 'notes': { const w = fold(v); return p => !!words.get(w)?.set?.has(id(p)); }
+            case 'mil': return p => yes(!!D()?.mil.has(id(p)));
+            case 'role': { const w = fold(v); return p => !!D()?.roles.find(r => r.k === w)?.set.has(id(p)); }
+            case 'basket': case 'inv': { const k = x.f === 'basket' ? 'baskets' : 'invs'; return p => { const list = D()?.[k] || [], i = id(p); return v === 'any' ? list.some(b => b.set.has(i)) : !!list.find(b => b.id === String(v))?.set.has(i); }; }
+            case 'dna': return p => { const d = D(), i = id(p); return !!d && (v === 'kit' ? d.kit.has(i) : v === 'match' ? d.match.has(i) : d.kit.has(i) || d.match.has(i)); };
+            // ⚔ contexte (la liste « Le monde autour »)
+            case 'crisis': return p => {
+                const c = C(), y = Number(p.year); if (!c || !(y > 0)) return false;
+                let code = null, where = null;
+                return c.crises.some(k => {
+                    if ((v !== 'any' && k.c !== v) || y < k.a || y > k.b) return false;
+                    if (code === null) { code = c.dept.get(Number(p.place_id)) || ''; where = fold(`${p.state || ''} ${p.county || ''} ${p.subdivision || ''} ${p.name || ''}`); }
+                    const fr = !!code || ['france', 'fr', ''].includes(fold(p.country));
+                    return (k.fr && fr) || (code && k.codes.has(code)) || k.txt.some(t => t && where.includes(t));
+                });
+            };
+            case 'alive': return p => { const w = C()?.world.find(e => e.id === String(v)), l = L(); if (!w || !l) return false; const by = l.by.get(id(p)), dy = l.dy.get(id(p));
+                if (by == null && dy == null) return false; const from = by ?? dy - 100, to = dy ?? by + 100; return from <= w.b && to >= w.a; };
             default: return () => true;
         }
     }
     const compMemo = new Map();
     /** une option créée → un test sur un point (gardé jusqu'à ce que l'option ou les données changent) */
     function compile(c) {
-        const key = JSON.stringify([c.join, c.conds]) + (P ? 1 : 0) + (traits ? traitsT : 0), hit = compMemo.get(c.id);
+        const key = JSON.stringify([c.join, c.conds]) + (P ? 1 : 0) + (traits ? traitsT : 0) + `|${partsV}|${wordsV}`, hit = compMemo.get(c.id);
         if (hit && hit.key === key) return hit.fn;
         const fns = (c.conds || []).map(condFn), or = c.join === 'or';
         const fn = fns.length ? (p => { const r = P?.by.get(Number(p.person_id)); return or ? fns.some(f => f(p, r)) : fns.every(f => f(p, r)); }) : (() => true);
         compMemo.set(c.id, {key, fn}); return fn;
     }
-    const condText = c => (c.conds || []).map(x => { const F = FIELDS().find(f => f[0] === x.f); if (!F) return ''; const v = x.f === 'place' ? (x.v?.title || '') : F[2] === 'sel' ? T((F[3].find(o => String(o[0]) === String(x.v)) || [, x.v])[1] || '') : F[2] === 'range' ? `${x.a || '…'}–${x.b || '…'}` : String(x.v || ''); return `${T(F[1])} ${x.op === 'not' ? '≠' : x.op === 'has' ? '∋' : '='} ${v}`; }).filter(Boolean).join(c.join === 'or' ? ` ${T('OU')} ` : ` ${T('ET')} `);
+    const KIND = k => (FIELDS().find(f => f[0] === k) || [])[2];
+    const condText = c => { const FS = FIELDS(); return (c.conds || []).map(x => { const F = FS.find(f => f[0] === x.f); if (!F) return '';
+        const k = F[2], unit = ['range', 'radius'].includes(k) && F[3] ? ` ${T(F[3])}` : '';
+        const v = k === 'place' ? (x.v?.title || '') : k === 'radius' ? `${x.a || 10}${unit} · ${x.v?.title || ''}` : k === 'sel' ? (DYN.has(x.f) && x.t ? String(x.t) : T((F[3].find(o => String(o[0]) === String(x.v)) || [, x.t || x.v])[1] || '')) : k === 'range' || k === 'date' ? `${x.a || '…'}–${x.b || '…'}${k === 'range' ? unit : ''}` : String(x.v || '');
+        return `${T(F[1])} ${x.op === 'not' ? '≠' : x.op === 'has' ? '∋' : '='} ${v}`; }).filter(Boolean).join(c.join === 'or' ? ` ${T('OU')} ` : ` ${T('ET')} `); };
 
     /* ═════ ❔ lieux imprécis ═════ */
     const vague = p => !String(p.county || '').trim() && !String(p.state || '').trim() && !String(p.subdivision || '').trim();
@@ -188,8 +376,8 @@
         const closeId = on('copClose') ? Number(o.copClosePerson?.id) || 0 : 0;
         await ghostLoad();
         if (!quarter && !gen && !src && !hide && !closeId && !cust.length) return pts;
-        if (quarter || gen || src || cust.some(needsPeople)) { const r = await ppl(); if (r) P = r; }
-        if (cust.some(needsTraits)) await loadTraits();
+        if (quarter || gen || src) { const r = await ppl(); if (r) P = r; }
+        await Promise.all(cust.map(prep));
         const close = closeId ? await closeSet(closeId) : null;
         const qn = quarter ? Number(o.copBranchV.slice(1)) : 0, ga = Math.min(Number(o.copGenA) || 1, Number(o.copGenB) || Number(o.copGenA) || 1), gb = Math.max(Number(o.copGenA) || 1, Number(o.copGenB) || Number(o.copGenA) || 1);
         const tests = cust.map(compile);
@@ -272,7 +460,7 @@
     function needData() {
         if (['copDist', 'copGenNum', 'copPcLines', 'copMarLines', 'copSize'].some(on) || customs().some(c => c.on && c.effect !== 'filter' && needsPeople(c))) peopleNow();
         if (on('copPcLines') || on('copMarLines')) loadLinks();
-        if (customs().some(c => c.on && needsTraits(c))) loadTraits();
+        customs().forEach(c => { if (c.on) prepNow(c); });
     }
     function bindSide(box) {
         const P_ = window.LCNDA_PICKER;
@@ -346,22 +534,29 @@
         const list = customs(), cur = id ? list.find(c => c.id === id) : null;
         const d = cur ? JSON.parse(JSON.stringify(cur)) : {id: newId(), name: '', icon: '⭐', join: 'and', conds: [{f: 'sex', op: 'is', v: '2'}], effect: 'hl', color: '#d9480f', on: true};
         const dialog = document.createElement('dialog'); dialog.className = 'modal cop-dialog';
-        const fieldSel = (x, i) => `<select data-cf="f" data-i="${i}" aria-label="${esc(T('Sur quoi'))}">${FIELDS().map(([k, l]) => `<option value="${k}" ${x.f === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`;
-        const valHtml = (x, i) => {
-            const F = FIELDS().find(f => f[0] === x.f) || FIELDS()[0];
+        const fieldSel = (x, i, FS) => `<select data-cf="f" data-i="${i}" aria-label="${esc(T('Sur quoi'))}">${FGROUPS.map(([g, gl]) => `<optgroup label="${esc(T(gl))}">${FS.filter(f => f[4] === g).map(([k, l]) => `<option value="${k}" ${x.f === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+        const unitHtml = F => (F[3] ? `<small class="cop-unit">${esc(T(F[3]))}</small>` : '');
+        const valHtml = (x, i, FS) => {
+            const F = FS.find(f => f[0] === x.f) || FS[0];
+            if (F[2] === 'sel' && DYN.has(F[0]) && !F[3].length) return `<small class="muted cop-wait">${esc(T('chargement…'))}</small>`;
             if (F[2] === 'sel') return `<select data-cf="v" data-i="${i}" aria-label="${esc(T('Valeur'))}">${F[3].map(([v, l]) => `<option value="${esc(v)}" ${String(x.v) === String(v) ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`;
-            if (F[2] === 'range') return `<span class="cop-pair"><input type="number" data-cf="a" data-i="${i}" value="${esc(x.a ?? '')}" placeholder="${esc(T('de'))}" aria-label="${esc(T('de'))}"><input type="number" data-cf="b" data-i="${i}" value="${esc(x.b ?? '')}" placeholder="${esc(T('à'))}" aria-label="${esc(T('à'))}"></span>`;
+            if (F[2] === 'range') return `<span class="cop-pair"><input type="number" data-cf="a" data-i="${i}" value="${esc(x.a ?? '')}" placeholder="${esc(T('de'))}" aria-label="${esc(T('de'))}"><input type="number" data-cf="b" data-i="${i}" value="${esc(x.b ?? '')}" placeholder="${esc(T('à'))}" aria-label="${esc(T('à'))}">${unitHtml(F)}</span>`;
+            if (F[2] === 'date') return `<span class="cop-pair"><label class="cop-mini">${esc(T('du'))} <input type="date" data-cf="a" data-i="${i}" value="${esc(x.a ?? '')}"></label><label class="cop-mini">${esc(T('au'))} <input type="date" data-cf="b" data-i="${i}" value="${esc(x.b ?? '')}"></label></span>`;
+            if (F[2] === 'radius') return `<span class="cop-radius"><span class="cop-pair"><input type="number" min="0.1" step="any" data-cf="a" data-i="${i}" value="${esc(x.a ?? 10)}" aria-label="${esc(T('Rayon en km'))}">${unitHtml(F)}<small>${esc(T('autour de'))}</small></span><span class="cop-q-wrap"><span aria-hidden="true">📍</span><input type="search" data-cf="rplace" data-i="${i}" autocomplete="off" value="${esc(x.v?.title || '')}" placeholder="${esc(T('Lieu…'))}" aria-label="${esc(T('Lieu'))}"></span></span>`;
             if (F[2] === 'place') return `<span class="cop-q-wrap"><span aria-hidden="true">📍</span><input type="search" data-cf="place" data-i="${i}" autocomplete="off" value="${esc(x.v?.title || '')}" placeholder="${esc(T('Lieu…'))}" aria-label="${esc(T('Lieu'))}"></span>`;
-            return `<span class="cop-text">${F[0] === 'dep' ? '' : `<select data-cf="op" data-i="${i}" aria-label="${esc(T('Comment'))}">${TEXT_OPS.map(([v, l]) => `<option value="${v}" ${x.op === v ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`}<input type="search" data-cf="v" data-i="${i}" data-sg="${esc(F[3] || '')}" autocomplete="off" value="${esc(typeof x.v === 'string' ? x.v : '')}" aria-label="${esc(T('Valeur'))}"></span>`;
+            return `<span class="cop-text">${F[2] === 'free' ? '' : `<select data-cf="op" data-i="${i}" aria-label="${esc(T('Comment'))}">${TEXT_OPS.map(([v, l]) => `<option value="${v}" ${x.op === v ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`}<input type="search" data-cf="v" data-i="${i}" data-sg="${esc(F[3] || '')}" autocomplete="off" value="${esc(typeof x.v === 'string' ? x.v : '')}" placeholder="${esc(F[0] === 'anyname' || F[0] === 'notes' || F[0] === 'cause' ? T('un mot (sans accents ni majuscules)') : '')}" aria-label="${esc(T('Valeur'))}"></span>`;
         };
         const draw = () => {
+            const FS = FIELDS();
             dialog.innerHTML = `<div class="modal-head"><div><span class="eyebrow">${esc(T('CARTE · OPTIONS'))}</span><h2>${esc(cur ? T('Modifier l’option') : T('Créer une option'))}</h2><p>${esc(T('Des conditions sur les personnes et les événements, puis ce que la carte en fait.'))}</p></div><button class="icon-button" type="button" data-close aria-label="${esc(T('Fermer'))}">×</button></div>
                 <div class="cop-form">
                     <div class="cop-line"><label class="cop-name">${esc(T('Nom'))} <input type="text" data-cn maxlength="60" value="${esc(d.name)}" placeholder="${esc(T('ex. : Les meuniers du Limousin'))}"></label>
                         <label>${esc(T('Icône'))} <select data-ci>${ICONS.map(ic => `<option ${d.icon === ic ? 'selected' : ''}>${ic}</option>`).join('')}</select></label></div>
                     <div class="cop-line"><span class="cav-sub-l">${esc(T('Garder les points où'))}</span>${seg('join', [['and', 'toutes les conditions (ET)'], ['or', 'au moins une (OU)']], d.join)}</div>
-                    <ol class="cop-conds">${d.conds.map((x, i) => `<li class="cop-cond">${i ? `<b class="cop-join">${esc(T(d.join === 'or' ? 'OU' : 'ET'))}</b>` : ''}${fieldSel(x, i)}${valHtml(x, i)}<button type="button" class="icon-button" data-crm="${i}" title="${esc(T('Retirer'))}" aria-label="${esc(T('Retirer'))}">✕</button></li>`).join('')}</ol>
-                    <button type="button" class="button small secondary" data-cadd>＋ ${esc(T('Ajouter une condition'))}</button>
+                    <ol class="cop-conds">${d.conds.map((x, i) => `<li class="cop-cond">${i ? `<b class="cop-join">${esc(T(d.join === 'or' ? 'OU' : 'ET'))}</b>` : ''}${fieldSel(x, i, FS)}${valHtml(x, i, FS)}<button type="button" class="icon-button" data-crm="${i}" title="${esc(T('Retirer'))}" aria-label="${esc(T('Retirer'))}">✕</button></li>`).join('')}</ol>
+                    <div class="cop-line cop-add"><button type="button" class="button small secondary" data-cadd>＋ ${esc(T('Ajouter une condition'))}</button>
+                        <span class="cop-q-wrap cop-find"><span aria-hidden="true">🔍</span><input type="search" data-cfind autocomplete="off" placeholder="${esc(T('Chercher un critère : âge, prénom, guerre…'))}" aria-label="${esc(T('Chercher un critère'))}"></span></div>
+                    <div class="cop-found" data-cfound hidden></div>
                     <div class="cop-line"><span class="cav-sub-l">${esc(T('Effet sur la carte'))}</span>${seg('effect', EFFECTS, d.effect)}</div>
                     <div class="cop-line" ${['color', 'hl', 'label'].includes(d.effect) ? '' : 'hidden'}><span class="cav-sub-l">${esc(T('Couleur'))}</span><span data-ccolor></span></div>
                     <p class="ui-hint" data-ccount>${esc(T('chargement…'))}</p>
@@ -371,14 +566,18 @@
         };
         const sync = () => {
             d.name = dialog.querySelector('[data-cn]')?.value.trim() ?? d.name; d.icon = dialog.querySelector('[data-ci]')?.value || d.icon;
-            dialog.querySelectorAll('[data-cf]').forEach(el => { const i = Number(el.dataset.i), k = el.dataset.cf; if (!d.conds[i] || k === 'f' || k === 'place') return; d.conds[i][k] = el.value; });
+            dialog.querySelectorAll('[data-cf]').forEach(el => { const i = Number(el.dataset.i), k = el.dataset.cf; if (!d.conds[i] || k === 'f' || k === 'place' || k === 'rplace') return; d.conds[i][k] = el.value; if (k === 'v' && el.tagName === 'SELECT' && DYN.has(d.conds[i].f)) d.conds[i].t = el.selectedOptions[0]?.textContent || ''; });
         };
+        const setField = (i, f) => { const F = FIELDS().find(x => x[0] === f); d.conds[i] = {f, op: 'is', v: F?.[2] === 'sel' ? String(F[3][0]?.[0] ?? '') : '', ...(F?.[2] === 'radius' ? {a: '10'} : {})}; if (F?.[2] === 'sel' && DYN.has(f)) d.conds[i].t = T(F[3][0]?.[1] || ''); };
+        const addField = f => { sync(); d.conds.push({}); setField(d.conds.length - 1, f); draw(); count(); fetchFor(); dialog.querySelector('.cop-cond:last-child [data-cf="v"], .cop-cond:last-child [data-cf="a"], .cop-cond:last-child [data-cf="place"], .cop-cond:last-child [data-cf="rplace"]')?.focus(); };
+        /** les critères dont les choix viennent des données (rôles, paniers, enquêtes, grands événements) : la fenêtre se redessine quand elles arrivent */
+        const fetchFor = () => { const miss = d.conds.filter(x => DYN.has(x.f)).flatMap(x => NEED[x.f]).filter(n => !part(n)); if (!miss.length) return;
+            Promise.all([...new Set(miss)].map(loadPart)).then(() => { if (!dialog.isConnected) return; sync(); d.conds.forEach((x, i) => { if (DYN.has(x.f) && !x.v) setField(i, x.f); }); draw(); count(); }); };
         let countT = 0;
         const count = () => { clearTimeout(countT); countT = setTimeout(async () => {
             const el = dialog.querySelector('[data-ccount]'); if (!el) return;
             const c = {...d, id: '__test'}; compMemo.delete('__test');
-            if (needsPeople(c) || c.conds.some(x => x.f === 'source')) { const r = await ppl(); if (r) P = r; }
-            if (needsTraits(c)) await loadTraits();
+            await prep(c);
             compMemo.delete('__test'); const f = compile(c), pts = S().mapPoints || [];
             let n = 0; for (const p of pts) if (f(p)) n++;
             if (el.isConnected) el.textContent = T('{n} sur {t} sur la carte en ce moment', {n: pl(n, 'événement'), t: nf(pts.length)});
@@ -386,8 +585,8 @@
         const bind = () => {
             dialog.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
             dialog.querySelectorAll('[data-cop-set]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); sync(); d[b.dataset.copSet] = b.dataset.copV; draw(); count(); }));
-            dialog.querySelectorAll('[data-cf="f"]').forEach(s => s.addEventListener('change', () => { sync(); const i = Number(s.dataset.i), F = FIELDS().find(f => f[0] === s.value); d.conds[i] = {f: s.value, op: 'is', v: F?.[2] === 'sel' ? String(F[3][0]?.[0] ?? '') : ''}; draw(); count(); }));
-            dialog.querySelectorAll('[data-cf]:not([data-cf="f"]):not([data-cf="place"])').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { sync(); count(); }));
+            dialog.querySelectorAll('[data-cf="f"]').forEach(s => s.addEventListener('change', () => { sync(); setField(Number(s.dataset.i), s.value); draw(); count(); fetchFor(); }));
+            dialog.querySelectorAll('[data-cf]:not([data-cf="f"]):not([data-cf="place"]):not([data-cf="rplace"])').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { sync(); count(); }));
             dialog.querySelectorAll('[data-crm]').forEach(b => b.addEventListener('click', () => { sync(); d.conds.splice(Number(b.dataset.crm), 1); draw(); count(); }));
             dialog.querySelector('[data-cadd]')?.addEventListener('click', () => { sync(); d.conds.push({f: 'surname', op: 'is', v: ''}); draw(); count(); dialog.querySelector('.cop-cond:last-child [data-cf="v"]')?.focus(); });
             dialog.querySelector('[data-cn]')?.addEventListener('input', sync);
@@ -395,8 +594,15 @@
             const PK = window.LCNDA_PICKER;
             if (PK?.pickerSuggest) {
                 dialog.querySelectorAll('[data-cf="place"]').forEach(inp => { const i = Number(inp.dataset.i); const sg = PK.pickerSuggest(inp, {ask: () => ({kind: 'place', q: inp.value.trim(), min: 2}), onPick: it => { if (it.free || !Number(it.id)) return; d.conds[i].v = {id: Number(it.id), title: String(it.name || it.title || '')}; inp.value = d.conds[i].v.title; count(); }}); inp.addEventListener('input', () => sg.refresh()); });
+                dialog.querySelectorAll('[data-cf="rplace"]').forEach(inp => { const i = Number(inp.dataset.i); const sg = PK.pickerSuggest(inp, {ask: () => ({kind: 'place', q: inp.value.trim(), min: 2}), onPick: it => { if (!isF(Number(it.lat)) || !isF(Number(it.lon))) { toast(T('Ce lieu n’a pas de position : choisis-en un autre.'), 'error'); return; } d.conds[i].v = {id: Number(it.id) || 0, title: String(it.name || it.title || ''), lat: Number(it.lat), lon: Number(it.lon)}; inp.value = d.conds[i].v.title; count(); }}); inp.addEventListener('input', () => sg.refresh()); });
                 dialog.querySelectorAll('[data-cf="v"][data-sg]').forEach(inp => { const k = inp.dataset.sg; if (!k) return; const sg = PK.pickerSuggest(inp, {ask: () => ({kind: 'value', q: inp.value.trim(), min: 1}), fetch: ask => A().api('tout_chercher_suggest', {k, q: ask.q}), onPick: it => { inp.value = it.title; sync(); count(); }}); inp.addEventListener('input', () => sg.refresh()); });
             }
+            const fq = dialog.querySelector('[data-cfind]'), found = dialog.querySelector('[data-cfound]');
+            const finds = () => { const w = fold(fq.value); if (!w) return []; return FIELDS().filter(f => fold(`${T(f[1])} ${f[1]} ${T((FGROUPS.find(g => g[0] === f[4]) || [, ''])[1])}`).includes(w)).slice(0, 10); };
+            const showFound = () => { const list = finds(); found.hidden = !list.length; found.innerHTML = list.map(f => `<button type="button" class="button small secondary" data-cpick="${f[0]}">＋ ${esc(T(f[1]))} <small>${esc(T((FGROUPS.find(g => g[0] === f[4]) || [, ''])[1]))}</small></button>`).join('');
+                found.querySelectorAll('[data-cpick]').forEach(b => b.addEventListener('click', () => addField(b.dataset.cpick))); };
+            fq?.addEventListener('input', showFound);
+            fq?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const f = finds()[0]; if (f) addField(f[0]); } });
             const slot = dialog.querySelector('[data-ccolor]');
             if (slot && UI().colorField) { const cf = UI().colorField({value: hex(d.color, '#d9480f'), compact: true}); slot.appendChild(cf); cf.input.addEventListener('change', () => { d.color = hex(cf.value, '#d9480f'); }); }
             dialog.querySelector('[data-cdel]')?.addEventListener('click', () => { close(); remove(d.id); });
@@ -406,14 +612,14 @@
         const save = () => {
             sync();
             if (!d.name) { const inp = dialog.querySelector('[data-cn]'); inp?.focus(); inp?.classList.add('is-error'); toast(T('Donne un nom à l’option.'), 'error'); return; }
-            d.conds = d.conds.filter(x => x.f === 'place' ? !!x.v?.id : ['gen', 'period'].includes(x.f) ? (x.a || x.b) : String(x.v ?? '').trim() !== '');
+            d.conds = d.conds.filter(x => { const k = KIND(x.f); return x.f === 'place' ? !!x.v?.id : k === 'radius' ? isF(Number(x.v?.lat)) : ['gen', 'period'].includes(x.f) ? (x.a || x.b) : k === 'range' || k === 'date' ? String(x.a ?? '') !== '' || String(x.b ?? '') !== '' : String(x.v ?? '').trim() !== ''; });
             const before = customs(), next = [...before], i = next.findIndex(c => c.id === d.id);
             if (i >= 0) next[i] = d; else next.push(d);
             setCustoms(next); compMemo.delete(d.id); close(); needData(); after(d);
             undoToast(T(i >= 0 ? 'Option « {x} » modifiée' : 'Option « {x} » créée', {x: d.name}), {undo: () => { setCustoms(before); after(d); }, redo: () => { setCustoms(next); after(d); }});
         };
         dialog.addEventListener('cancel', e => { if (e.target !== dialog) return; e.preventDefault(); close(); });
-        document.body.append(dialog); draw(); dialog.showModal(); count();
+        document.body.append(dialog); draw(); dialog.showModal(); count(); fetchFor();
         dialog.querySelector('[data-cn]')?.focus();
     }
 
@@ -722,7 +928,7 @@
     });
     ext.mapLegendRows.push(() => legendRows());
 
-    ext.carteOptionsPlus = {LIST, entries, owns, click, bindSide, footerHtml, chips, resetFilters, filterPoints, openBuilder, customs, setCustoms, viewCode, viewUrl, applyView, copyView, openCopied, fullScreen,
+    ext.carteOptionsPlus = {LIST, entries, owns, click, bindSide, footerHtml, chips, resetFilters, filterPoints, openBuilder, customs, setCustoms, viewCode, viewUrl, applyView, copyView, openCopied, fullScreen, fields: FIELDS, loadPart,
         state: () => ({...drawn, links: links ? links.pc.length / 2 : -1, traits: !!traits, people: !!P, ghostSrc: ghostSrc ? ghostSrc.pts.length : -1, gridKm})};
 })();
 (() => { const A = window.LCNDA_APP; if (A?.state?.module === 'carte' && A.state.bootstrap) A.renderSidebar?.(); })(); // la colonne attendait ce fichier

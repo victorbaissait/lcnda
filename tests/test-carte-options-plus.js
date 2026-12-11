@@ -11,8 +11,11 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *  Fond : 🌊 rivières (IGN, en ligne), ⛰ relief « pas disponible », 🗺 départements (livrés), ▦ quadrillage en km.
  *  Pratique : 📋 copier la vue (et la rouvrir par le lien), ⛶ plein écran.
  *  ＋ Créer une option : conditions ET / OU, effet, couleur par UI.colorField ; ✎ ⧉ 🗑 avec ↶ Annuler ; rien pour le kiosque.
+ *  Les 44 autres critères de « ＋ Créer une option » (prénom, âges, jumeaux, parenté, mois, jour, rayon, altitude, panier, enquête,
+ *   ADN, guerre…) : chacun filtre la carte comme il faut sur la base d'essai (famille VALOMBRE ajoutée par more()), une ancienne option
+ *   enregistrée se charge sans changement, la fenêtre (groupes, 🔍 Chercher un critère, lieu + km) tient à 390 px.
  *  ⇅ réordonner / cacher les options (et 🗂 #map-reorder) ; rapidité (5 000 événements de plus) ; pas de défilement de côté à 390 px.
- * Noms inventés (MAZAUD, LACOMBE, DURAND).
+ * Noms inventés (MAZAUD, LACOMBE, DURAND, VALOMBRE).
  */
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -23,6 +26,7 @@ const appRoot = path.resolve(__dirname, '..');
 
 const results = [];
 const t = (name, fn) => { try { fn(); results.push(['ok', name]); } catch (e) { results.push(['ÉCHEC', name, e.message]); } };
+const K_WDAY = String(new Date(Date.UTC(1850, 2, 12)).getUTCDay());
 const KEYS = ['copClose', 'copBranch', 'copSourced', 'copSex', 'copSurname', 'copGen', 'copVague', 'copDist', 'copPcLines', 'copMarLines', 'copGenNum', 'copYear', 'copSize', 'copGhost', 'copRivers', 'copRelief', 'copDeps', 'copKm', 'copCopy', 'copFull'];
 
 /** la famille autour de la personne de départ (1) : parents 4 et 5, grands-parents 6–9, un frère (10), un oncle (12) et les siens ;
@@ -37,6 +41,42 @@ function family(db) {
         $p->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,year,sort_date,place_id) VALUES('person',3,?,'1801',1801,'1801-01-01',7)")->execute([$b]);
         echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: {...process.env, DB: db}});
     if (!/ok/.test(r.stdout || '')) throw new Error(r.stderr || r.stdout || 'famille');
+}
+
+/** les autres critères : la famille VALOMBRE (Pierre 952 ⚭ Marie LACOMBE 953 en 1845 ; les jumeaux Paul 950 — mort à 2 ans — et
+ *  Pierre 951, « Mort pour la France » en 1915 à Auch), un panier, un kit ADN, un témoin, des signatures, une altitude, un ancien nom… */
+function seedMore(tmp) {
+    const php = findPhp([devBundledPhp()]) || 'php';
+    const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', String.raw`require 'lib/paths.php'; require 'lib/bootstrap.php'; $pdo = db();
+        require_once 'lib/connexions.php'; cx_schema($pdo); require_once 'lib/dna.php'; dna_ensure($pdo); require_once 'lib/sources_ouvertes_4.php'; so4_schema($pdo);
+        $t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
+        $per = $pdo->prepare("INSERT INTO persons(id,first_name,last_name,gender,living_status) VALUES(?,?,?,?,'deceased')");
+        foreach ([[950,'Paul','VALOMBRE','male'],[951,'Pierre','VALOMBRE','male'],[952,'Pierre','VALOMBRE','male'],[953,'Marie','LACOMBE','female']] as $x) { $per->execute($x); }
+        $pdo->exec("UPDATE persons SET mort_pour_la_france='yes' WHERE id=951");
+        $pdo->exec("UPDATE persons SET nationality='Suisse', military_data='matricule 1234', portrait_media_id=5 WHERE id=952");
+        $pdo->exec("UPDATE persons SET is_private=1 WHERE id=953");
+        $pdo->exec("UPDATE persons SET created_at='2020-01-15 10:00:00', updated_at='2025-06-01 10:00:00' WHERE id=950");
+        $ev = $pdo->prepare("INSERT INTO events(scope,person_id,family_id,event_type_id,date_text,year,sort_date,place_id,cause) VALUES(?,?,?,?,?,?,?,?,?)");
+        $B = $t('BIRT'); $D = $t('DEAT'); $M = $t('MARR');
+        $ev->execute(['person',950,null,$B,'12 mars 1850',1850,'1850-03-12',5,'']); $ev->execute(['person',951,null,$B,'12 mars 1850',1850,'1850-03-12',5,'']);
+        $ev->execute(['person',950,null,$D,'3 avril 1852',1852,'1852-04-03',5,'le croup']); $ev->execute(['person',951,null,$D,'8 septembre 1915',1915,'1915-09-08',6,'']); $d951 = (int) $pdo->lastInsertId();
+        $ev->execute(['person',952,null,$B,'1820',1820,'1820-01-01',1,'']); $ev->execute(['person',952,null,$D,'1890',1890,'1890-01-01',1,'']);
+        $ev->execute(['person',953,null,$B,'1825',1825,'1825-01-01',2,'']); $ev->execute(['person',953,null,$D,'1900',1900,'1900-01-01',2,'']);
+        $pdo->exec("UPDATE events SET precise_lat=43.6461, precise_lon=0.5862 WHERE id=$d951");
+        $pdo->exec("INSERT INTO families(id,partner1_id,partner2_id) VALUES(905,952,953)");
+        $pdo->exec("INSERT INTO family_children(family_id,child_id) VALUES(905,950),(905,951)");
+        $ev->execute(['family',null,905,$M,'5 mai 1845',1845,'1845-05-05',1,'']); $mar = (int) $pdo->lastInsertId();
+        $pdo->exec("UPDATE events SET signed1=0, signed2=1 WHERE id=$mar");
+        $pdo->exec("INSERT INTO event_witnesses(event_id,person_id,note) VALUES($mar,951,'')");
+        $pdo->exec("INSERT INTO cx_baskets(id,name) VALUES(7,'Les VALOMBRE')");
+        $pdo->exec("INSERT INTO cx_basket_items(basket_id,kind,ref_id,title) VALUES(7,'person',950,'Paul VALOMBRE'),(7,'person',951,'Pierre VALOMBRE')");
+        $pdo->exec("INSERT INTO investigation_persons(investigation_id,person_id) VALUES(1,952)");
+        $pdo->exec("INSERT INTO dna_kits(person_id,label) VALUES(952,'Kit de Pierre')");
+        $pdo->exec("INSERT INTO place_former_names(place_id,name,year) VALUES(2,'Chambaret',1793)");
+        $pdo->exec("UPDATE places SET altitude=500 WHERE id=1"); $pdo->exec("UPDATE places SET altitude=200, population=14000 WHERE id=5");
+        $pdo->exec("INSERT INTO source_links(source_record_id,entity_type,entity_id,page) VALUES(1,'person',952,''),(2,'person',952,'')");
+        echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', GENEALOGY_TEST: '1'}});
+    if (!/ok$/.test((r.stdout || '').trim())) throw new Error(r.stderr || r.stdout || 'seedMore');
 }
 
 async function run(viewport) {
@@ -61,7 +101,7 @@ async function run(viewport) {
     const undoLast = () => ev(() => { const b = [...document.querySelectorAll('.ui-toast button, .toast button')].filter(x => /Annuler/.test(x.textContent)).pop(); if (b) b.click(); return !!b; });
     const clean = () => ev(() => { document.querySelectorAll('.ui-actmenu').forEach(x => x.remove()); document.querySelectorAll('dialog[open]').forEach(d => { d.close(); d.remove(); }); });
     try {
-        family(path.join(B.tmp, 'genealogy.sqlite'));
+        family(path.join(B.tmp, 'genealogy.sqlite')); seedMore(B.tmp);
         await ev(OK => { for (const k of [OK, 'genealogie-map-sections', 'genealogie-map-opt-order', 'genealogie-map-opt-hidden', 'genealogie-map-custom-options', 'genealogie-map-lineage']) localStorage.removeItem(k);
             const A = window.LCNDA_APP; Object.assign(A.state, {mapTab: 'types', mapMode: 'standard', mapTag: 'all', mapDisplay: 'markers', mapYearFrom: '', mapYearTo: '', mapGender: '', mapSurname: ''}); A.setModule('carte'); }, OK);
         await p.waitForSelector('#map-stage'); await p.waitForFunction(() => window.LCNDA_EXT?.carteOptionsPlus && window.LCNDA_APP.state.mapLastDraw, null, {timeout: 30000}); await sleep(900);
@@ -255,6 +295,84 @@ async function run(viewport) {
         out.b.kiosk = await ev(() => { document.body.classList.add('is-kiosk'); window.LCNDA_APP.renderSidebar(); const r = {create: !!document.querySelector('[data-cop-create]'), more: !!document.querySelector('[data-cop-more]'), reorder: !!document.querySelector('[data-map-opt-reorder]')}; document.body.classList.remove('is-kiosk'); window.LCNDA_APP.renderSidebar(); return r; });
         await ev(() => { localStorage.setItem('genealogie-map-custom-options', '[]'); window.LCNDA_APP.renderSidebar(); window.LCNDA_PARTS.renderMap(); }); await sleep(900);
 
+        /* ═════ ＋ Créer une option : les autres critères (chacun filtre comme il faut) ═════ */
+        // le filtre de la carte lui-même (filterPoints), sur tous les points de la base d'essai
+        const crit = async (conds, join = 'and') => ev(async ([conds, join]) => {
+            const C = window.LCNDA_EXT.carteOptionsPlus, A = window.LCNDA_APP;
+            localStorage.setItem('genealogie-map-custom-options', JSON.stringify([{id: 'tcrit', name: 'Essai', icon: '⭐', join, conds, effect: 'filter', on: true}]));
+            const kept = await C.filterPoints(A.state.mapPointsAll || window.__copAll);
+            return {pids: [...new Set(kept.map(x => Number(x.person_id)))].sort((a, b) => a - b), ev: kept.map(x => ({id: Number(x.id), pid: Number(x.person_id), place: Number(x.place_id), year: Number(x.year), date: x.date_text || '', first: x.first_name || ''}))};
+        }, [conds, join]);
+        await ev(() => { window.__copAll = (window.LCNDA_APP.state.mapPoints || []).slice(); });
+        out.c = {all: await ev(() => window.__copAll.length)};
+        const K = {
+            first: [{f: 'first', op: 'is', v: 'Pierre'}], anyname: [{f: 'anyname', v: 'valombre'}], anyname2: [{f: 'anyname', v: 'lacômbe'}], nat: [{f: 'nat', op: 'is', v: 'suisse'}],
+            mpf: [{f: 'mpf', v: 'yes'}], cause: [{f: 'cause', v: 'CROUP'}], signY: [{f: 'sign', v: 'yes'}], signN: [{f: 'sign', v: 'no'}], priv: [{f: 'priv', v: 'yes'}],
+            relC: [{f: 'rel', v: '4'}], relA: [{f: 'rel', v: '5'}], relD: [{f: 'rel', v: '2'}], deg: [{f: 'deg', a: '', b: '2'}],
+            nkids: [{f: 'nkids', a: '2', b: '2'}], nunions: [{f: 'nunions', a: '1', b: ''}], samefirst: [{f: 'samefirst', v: 'yes'}], twin: [{f: 'twin', v: 'yes'}], deadyoung: [{f: 'deadyoung', v: 'yes'}],
+            month: [{f: 'month', v: '3'}], season: [{f: 'season', v: 'spring'}], wday: [{f: 'wday', v: String(new Date(Date.UTC(1850, 2, 12)).getUTCDay())}],
+            byear: [{f: 'byear', a: '1850', b: '1850'}], bdec: [{f: 'bdec', v: '1850'}], bcent: [{f: 'bcent', v: '19'}], dyear: [{f: 'dyear', a: '1915', b: '1915'}],
+            agedeath: [{f: 'agedeath', a: '', b: '5'}], agedeath2: [{f: 'agedeath', a: '60', b: '70'}], agemar: [{f: 'agemar', a: '25', b: '25'}], agekid: [{f: 'agekid', a: '30', b: '30'}],
+            created: [{f: 'created', a: '2020-01-01', b: '2020-12-31'}], updated: [{f: 'updated', a: '2025-01-01', b: '2025-12-31'}],
+            radius: [{f: 'radius', a: '5', v: {id: 5, title: 'Tulle', lat: 45.2675, lon: 1.7711}}], exact: [{f: 'prec', v: 'exact'}], vague: [{f: 'prec', v: 'vague'}], town: [{f: 'prec', v: 'town'}],
+            same: [{f: 'migr', v: 'same'}], moved: [{f: 'migr', v: 'moved'}], bdkm: [{f: 'bdkm', a: '150', b: ''}], gone: [{f: 'gone', v: 'yes'}], alt: [{f: 'alt', a: '400', b: ''}], pop: [{f: 'pop', a: '10000', b: ''}],
+            nsrc: [{f: 'nsrc', a: '2', b: ''}], photo: [{f: 'photo', v: 'yes'}], media: [{f: 'media', v: 'yes'}], notes: [{f: 'notes', v: 'MOULÎN'}], mil: [{f: 'mil', v: 'yes'}],
+            role: [{f: 'role', v: 'Témoin'}], basket: [{f: 'basket', v: '7', t: 'Les VALOMBRE'}], basketAny: [{f: 'basket', v: 'any'}], inv: [{f: 'inv', v: 'any'}], dna: [{f: 'dna', v: 'kit'}],
+            war: [{f: 'crisis', v: 'guerre'}],
+        };
+        out.c.r = {};
+        for (const [k, conds] of Object.entries(K)) out.c.r[k] = await crit(conds);
+        out.c.ww1 = await ev(() => window.LCNDA_EXT.carteOptionsPlus.loadPart('ctx').then(c => c.world.find(w => /Première Guerre mondiale/.test(w.t))?.id || ''));
+        out.c.r.alive = await crit([{f: 'alive', v: out.c.ww1}]);
+        out.c.r.or = await crit([{f: 'twin', v: 'yes'}, {f: 'mil', v: 'yes'}], 'or');
+        // une ancienne option (enregistrée avant ces critères) : la même forme, le même résultat
+        out.c.old = await ev(async () => {
+            const C = window.LCNDA_EXT.carteOptionsPlus, all = window.__copAll;
+            localStorage.setItem('genealogie-map-custom-options', JSON.stringify([{id: 'old1', name: 'Les femmes de Corrèze', icon: '🌿', join: 'and', conds: [{f: 'sex', op: 'is', v: '2'}, {f: 'dep', op: 'is', v: 'correze'}, {f: 'period', a: '1700', b: '1800'}], effect: 'filter', color: '#d9480f', on: true}]));
+            const P = await window.LCNDA_EXT.carteAffichages.loadPeople();
+            const kept = await C.filterPoints(all), fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+            const want = all.filter(p => P.by.get(Number(p.person_id))?.g === 2 && fold(`${p.county} ${p.state} ${p.subdivision} ${p.country}`).includes('correze') && Number(p.year) >= 1700 && Number(p.year) <= 1800);
+            window.LCNDA_APP.renderSidebar();
+            return {n: kept.length, want: want.length, same: kept.length === want.length && kept.every((p, i) => p === want[i]), entry: !!document.querySelector('#sidebar-content [data-map-opt="c:old1"]'), help: document.querySelector('#sidebar-content [data-map-opt="c:old1"]')?.getAttribute('title') || document.querySelector('#sidebar-content [data-map-opt="c:old1"]')?.textContent || ''};
+        });
+        // sur la vraie carte : « mettre en avant » les jumeaux, puis « filtrer » les morts pour la France
+        await ev(() => { localStorage.setItem('genealogie-map-custom-options', JSON.stringify([{id: 'tw', name: 'Jumeaux', icon: '⭐', join: 'and', conds: [{f: 'twin', v: 'yes'}], effect: 'hl', color: '#d9480f', on: true}])); window.LCNDA_APP.renderSidebar(); window.LCNDA_PARTS.drawMap(); });
+        await center(45.2675, 1.7711, 9); await sleep(1500); await ev(() => window.LCNDA_PARTS.drawMap()); await sleep(400);
+        out.c.hl = await ev(() => document.querySelectorAll('#map-overlay .cop-hl').length);
+        await ev(() => { localStorage.setItem('genealogie-map-custom-options', JSON.stringify([{id: 'mpf', name: 'Morts pour la France', icon: '⭐', join: 'and', conds: [{f: 'mpf', v: 'yes'}], effect: 'filter', on: true}])); window.LCNDA_APP.state.mapKeepCenter = true; window.LCNDA_APP.renderSidebar(); window.LCNDA_PARTS.renderMap(); });
+        await sleep(1800);
+        out.c.mapMpf = [...new Set((await pts()).map(x => x.pid))];
+        // rapide : 12 critères à la fois sur tous les points (les données déjà là)
+        out.c.perf = await ev(async () => {
+            const C = window.LCNDA_EXT.carteOptionsPlus, all = window.__copAll;
+            const conds = [{f: 'first', op: 'has', v: 'e'}, {f: 'agedeath', a: '1', b: '120'}, {f: 'month', v: '3'}, {f: 'crisis', v: 'any'}, {f: 'deg', a: '', b: '30'}, {f: 'nsrc', a: '0', b: ''}, {f: 'alt', a: '0', b: ''}, {f: 'radius', a: '500', v: {lat: 45.5, lon: 1.8}}, {f: 'media', v: 'no'}, {f: 'migr', v: 'moved'}, {f: 'bcent', v: '18'}, {f: 'wday', v: '2'}];
+            localStorage.setItem('genealogie-map-custom-options', JSON.stringify([{id: 'perf', name: 'Perf', icon: '⭐', join: 'and', conds: conds.reverse(), effect: 'filter', on: true}]));
+            await C.filterPoints(all.slice(0, 10)); const t0 = performance.now(); const kept = await C.filterPoints(all); return {ms: performance.now() - t0, n: all.length, kept: kept.length};
+        });
+        await ev(() => { localStorage.setItem('genealogie-map-custom-options', '[]'); window.LCNDA_APP.state.mapKeepCenter = true; window.LCNDA_APP.renderSidebar(); window.LCNDA_PARTS.renderMap(); }); await sleep(1200);
+        // la fenêtre : 6 groupes, « 🔍 Chercher un critère », lieu + km par la liste standard, pas de débordement
+        await center(45.6, 1.9, 7);
+        await ev(() => window.LCNDA_EXT.carteOptionsPlus.openBuilder(null)); await p.waitForSelector('dialog.cop-dialog[open]'); await sleep(400);
+        out.c.ui = await ev(() => { const d = document.querySelector('dialog.cop-dialog'), s = d.querySelector('[data-cf="f"]');
+            return {groups: [...s.querySelectorAll('optgroup')].map(g => g.label), n: s.querySelectorAll('option').length, find: !!d.querySelector('[data-cfind]')}; });
+        await p.fill('dialog.cop-dialog [data-cfind]', 'âge'); await sleep(200);
+        out.c.found = await ev(() => [...document.querySelectorAll('dialog.cop-dialog [data-cpick]')].map(b => b.dataset.cpick));
+        await ev(() => document.querySelector('dialog.cop-dialog [data-cpick="agedeath"]')?.click()); await sleep(300);
+        out.c.added = await ev(() => [...document.querySelectorAll('dialog.cop-dialog [data-cf="f"]')].map(s => s.value));
+        await p.fill('dialog.cop-dialog [data-cfind]', 'rayon'); await p.press('dialog.cop-dialog [data-cfind]', 'Enter'); await sleep(300);
+        await ev(() => document.querySelector('dialog.cop-dialog .cop-cond:last-child [data-cf="rplace"]').scrollIntoView({block: 'center'}));
+        await p.click('dialog.cop-dialog .cop-cond:last-child [data-cf="rplace"]'); await p.keyboard.type('Tull', {delay: 30});
+        try { await p.waitForSelector('.pk-suggest:not([hidden]) .pk-row', {timeout: 8000}); await ev(() => { const r = document.querySelector('.pk-suggest:not([hidden]) .pk-row'); r.dispatchEvent(new MouseEvent('mousedown', {bubbles: true})); r.click(); }); } catch (_) { /* vérifié plus bas */ }
+        await sleep(300);
+        out.c.box = await ev(() => { const d = document.querySelector('dialog.cop-dialog'), r = d.getBoundingClientRect(); return {right: r.right - window.innerWidth, left: r.left, inner: Math.max(0, ...[...d.querySelectorAll('.cop-cond, .cop-cond *, .cop-found, .cop-add')].map(e => e.getBoundingClientRect().right - r.right)), scroll: d.scrollWidth - d.clientWidth,
+            gap: (() => { const l = d.querySelector('.cop-name'); const i = l?.querySelector('input'); return l && i ? i.getBoundingClientRect().top - l.getBoundingClientRect().top : 99; })(), pad: getComputedStyle(d.querySelector('.cop-cond')).paddingLeft}; });
+        await ev(() => { const d = document.querySelector('dialog.cop-dialog'), n = d.querySelector('[data-cn]'); n.value = 'Autour de Tulle'; n.dispatchEvent(new Event('input', {bubbles: true}));
+            const a = d.querySelectorAll('.cop-cond')[1]?.querySelector('[data-cf="a"]'); if (a) { a.value = '60'; a.dispatchEvent(new Event('input', {bubbles: true})); } });
+        await ev(() => document.querySelector('dialog.cop-dialog [data-csave]').click()); await sleep(900);
+        out.c.saved = await ev(() => JSON.parse(localStorage.getItem('genealogie-map-custom-options') || '[]')[0]);
+        out.c.kioskPriv = await ev(() => { document.body.classList.add('is-kiosk'); const has = window.LCNDA_EXT.carteOptionsPlus.fields().some(f => f[0] === 'priv'); document.body.classList.remove('is-kiosk'); return has; });
+        await ev(() => { localStorage.setItem('genealogie-map-custom-options', '[]'); window.LCNDA_APP.renderSidebar(); window.LCNDA_PARTS.renderMap(); }); await sleep(900);
+
         /* ═════ ⇅ réordonner / cacher ═════ */
         await clean();
         if (narrow) await ev(() => window.LCNDA_PARTS.openMapOptReorder()); else await p.click('#sidebar-content [data-map-opt-reorder]');
@@ -290,6 +408,7 @@ async function run(viewport) {
     } finally { await B.stop(); }
 
     if (process.env.COP_DEBUG) console.log(JSON.stringify(out, (k, v) => (k === 'body' ? undefined : v)).slice(0, 20000));
+    if (process.env.COP_DEBUG && out.c) console.log('COPC ' + JSON.stringify(out.c, (k, v) => (k === 'ev' ? v.length : v)));
     /* ═════ les vérifications ═════ */
     const O = out.o, all = new Set(KEYS);
     t(`[${tag}] « Mode », « Affichage », « Options » se replient (▾ / ▸, nombre quand c'est fermé, gardé)`, () => {
@@ -346,6 +465,50 @@ async function run(viewport) {
         const e = out.b.edited[1]; assert.equal(e.name, 'Les MAZAUD en avant'); assert.equal(e.effect, 'hl'); assert.equal(e.join, 'or'); assert.equal(e.n, 2);
         assert.ok(out.b.hl > 0, `${out.b.hl}`);
         assert.equal(out.b.afterDel, 1); assert.ok(out.b.undo); assert.equal(out.b.afterUndo, 2);
+    });
+    const C = out.c, R = C.r, ids = k => R[k].pids, has = (k, ...xs) => xs.every(x => ids(k).includes(x)), not = (k, ...xs) => xs.every(x => !ids(k).includes(x)), only = (k, list) => assert.deepEqual(ids(k), [...list].sort((a, b) => a - b), `${k} : ${JSON.stringify(ids(k).slice(0, 30))}`);
+    const tc = (name, fn) => t(`[${tag}] ＋ critère ${name}`, fn);
+    tc('prénom (est Pierre)', () => { assert.ok(has('first', 951, 952) && not('first', 950, 953)); assert.ok(R.first.ev.filter(e => !/&/.test(e.first)).every(e => /pierre/i.test(e.first)), JSON.stringify(R.first.ev.slice(0, 5))); });
+    tc('nom ou prénom contient (sans accents ni majuscules)', () => { only('anyname', [950, 951, 952]); assert.ok(has('anyname2', 953)); });
+    tc('nationalité', () => only('nat', [952]));
+    tc('« Mort pour la France »', () => only('mpf', [951]));
+    tc('cause du décès contient', () => only('cause', [950]));
+    tc('sait signer (oui / non)', () => { assert.ok(has('signY', 953) && not('signY', 952)); only('signN', [952]); });
+    tc('fiche confidentielle (propriétaire) — jamais proposée en consultation', () => { only('priv', [953]); assert.equal(C.kioskPriv, false); });
+    tc('collatéral, allié, ancêtre', () => { assert.ok(has('relC', 10, 12, 13) && ids('relC').every(x => [10, 12, 13].includes(x)), JSON.stringify(ids('relC'))); assert.ok(has('relA', 11) && not('relA', 10, 12)); assert.ok(ids('relD').length && ids('relD').every(x => [4, 5, 6, 7, 8, 9].includes(x)), JSON.stringify(ids('relD'))); });
+    tc('degré de parenté ≤ 2', () => { assert.ok(has('deg', 1, 4, 10) && not('deg', 12, 13, 11, 950), JSON.stringify(ids('deg'))); });
+    tc('nombre d’enfants, d’unions', () => { assert.ok(has('nkids', 952, 953, 4) && not('nkids', 950, 1)); assert.ok(has('nunions', 952) && not('nunions', 950)); });
+    tc('même prénom qu’un parent, jumeaux, mort avant 5 ans', () => { assert.ok(has('samefirst', 951) && not('samefirst', 950, 952)); only('twin', [950, 951]); only('deadyoung', [950]); });
+    tc('mois, saison, jour de la semaine (dates au jour près seulement)', () => {
+        assert.ok(R.month.ev.length > 0 && R.month.ev.every(e => /\bmars\b/.test(e.date)), JSON.stringify(R.month.ev.slice(0, 3))); assert.ok(has('month', 950, 951));
+        assert.ok(R.season.ev.length > R.month.ev.length && R.season.ev.every(e => /\b(mars|avril|mai)\b/.test(e.date)));
+        const M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], wd = Number(K_WDAY);
+        assert.ok(R.wday.ev.length > 0 && R.wday.ev.every(e => { const m = /^(\d{1,2}) (\S+) (\d{4})$/.exec(e.date); return m && new Date(Date.UTC(Number(m[3]), M.indexOf(m[2]), Number(m[1]))).getUTCDay() === wd; }), JSON.stringify(R.wday.ev.slice(0, 3)));
+        assert.ok(has('wday', 950));
+    });
+    tc('année, décennie, siècle de naissance ; année de décès', () => { only('byear', [950, 951]); assert.ok(has('bdec', 950, 951) && not('bdec', 952, 953)); assert.ok(has('bcent', 950, 952) && not('bcent', 1)); only('dyear', [951]); });
+    tc('âge au décès, au premier mariage, au premier enfant', () => { only('agedeath', [950]); assert.ok(has('agedeath2', 952, 951) && not('agedeath2', 950, 953)); assert.ok(has('agemar', 952) && not('agemar', 953)); assert.ok(has('agekid', 952) && not('agekid', 953)); });
+    tc('fiche ajoutée / modifiée', () => { only('created', [950]); only('updated', [950]); });
+    tc('dans un rayon de 5 km autour de Tulle', () => { assert.ok(R.radius.ev.length > 0 && R.radius.ev.every(e => e.place === 5), JSON.stringify(R.radius.ev.slice(0, 3))); });
+    tc('lieu précis, imprécis, position exacte', () => { assert.equal(R.exact.ev.length, 1); assert.deepEqual(R.exact.pids, [951]); assert.ok(R.vague.ev.length > 0 && R.vague.ev.every(e => e.place === 7)); assert.equal(R.town.ev.length + R.vague.ev.length, C.all); });
+    tc('né et mort au même lieu / a migré ; distance naissance → décès', () => { assert.ok(has('same', 952, 953, 950) && not('same', 951)); assert.ok(has('moved', 951) && not('moved', 952, 950)); assert.ok(has('bdkm', 951) && not('bdkm', 950, 952)); });
+    tc('commune disparue ou renommée, altitude, habitants', () => { assert.ok(R.gone.ev.length > 0 && R.gone.ev.every(e => e.place === 2)); assert.ok(R.alt.ev.length > 0 && R.alt.ev.every(e => e.place === 1)); assert.ok(R.pop.ev.length > 0 && R.pop.ev.every(e => e.place === 5)); });
+    tc('nombre de sources, photo, média, mot dans une note', () => { assert.ok(has('nsrc', 952) && not('nsrc', 950)); assert.ok(has('photo', 952) && not('photo', 950)); assert.ok(has('media', 4) && not('media', 950)); only('notes', [1]); });
+    tc('dossier militaire, rôle (témoin), panier, enquête, ADN', () => { only('mil', [952]); only('role', [951]); only('basket', [950, 951]); only('basketAny', [950, 951]); assert.ok(has('inv', 1, 952) && not('inv', 950)); only('dna', [952]); });
+    tc('pendant une guerre ; vivant pendant la Première Guerre mondiale', () => {
+        const wars = [[1793, 1796], [1812, 1815], [1870, 1871], [1914, 1918], [1939, 1945]];
+        assert.ok(has('war', 951) && R.war.ev.every(e => wars.some(([a, b]) => e.year >= a && e.year <= b)), JSON.stringify(R.war.ev.filter(e => !wars.some(([a, b]) => e.year >= a && e.year <= b)).slice(0, 3)));
+        assert.ok(C.ww1, 'la liste « Le monde autour »'); assert.ok(has('alive', 951) && not('alive', 950, 952, 953), JSON.stringify(ids('alive').filter(x => x > 900)));
+    });
+    tc('OU entre deux nouveaux critères', () => only('or', [950, 951, 952]));
+    tc('une ancienne option se charge et filtre comme avant', () => { assert.ok(C.old.n > 0 && C.old.same, JSON.stringify(C.old)); assert.ok(C.old.entry); });
+    tc('sur la carte : « mettre en avant » et « filtrer » avec un nouveau critère', () => { assert.ok(C.hl > 0, `${C.hl}`); assert.deepEqual(C.mapMpf, [951]); });
+    tc(`rapide : 12 critères sur ${C.perf?.n} événements < 60 ms`, () => assert.ok(C.perf.ms < 60, JSON.stringify(C.perf)));
+    tc('la fenêtre : 6 groupes, 🔍 Chercher un critère, lieu + km (liste standard), rien ne dépasse', () => {
+        assert.deepEqual(C.ui.groups, ['Personne', 'Famille', 'Dates', 'Lieux', 'Sources et documents', 'Contexte']); assert.ok(C.ui.n >= 55, `${C.ui.n}`); assert.ok(C.ui.find);
+        assert.ok(C.found.includes('agedeath') && C.found.includes('agemar'), JSON.stringify(C.found)); assert.deepEqual(C.added, ['sex', 'agedeath']);
+        assert.ok(C.box.right <= 1 && C.box.left >= -1 && C.box.inner <= 1 && C.box.scroll <= 1, JSON.stringify(C.box)); assert.ok(C.box.gap >= 4, JSON.stringify(C.box));
+        assert.deepEqual(C.saved?.conds?.map(x => x.f), ['sex', 'agedeath', 'radius']); const rc = C.saved?.conds?.find(x => x.f === 'radius'); assert.ok(rc && Number.isFinite(rc.v?.lat) && /Tulle/.test(rc.v.title), JSON.stringify(C.saved)); assert.ok(C.saved.conds.some(x => x.f === 'agedeath' && x.a === '60'));
     });
     t(`[${tag}] le kiosque : ni « ＋ Créer une option », ni ⋯, ni ⇅`, () => assert.deepEqual(out.b.kiosk, {create: false, more: false, reorder: false}));
     t(`[${tag}] ⇅ réordonner, cacher (↶ Annuler) ; 🗂 #map-reorder propose aussi les options`, () => {
