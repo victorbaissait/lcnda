@@ -1,0 +1,112 @@
+/* LCNDA — 🎲 Jeux de la famille (2) : 🃏 7 familles des ancêtres, 🎱 Loto des ancêtres, 📍 Où est-il né ?, 🖼 Le portrait qui se dévoile,
+ * ⚖️ Plus vieux ou plus jeune ?, 🌳 Rebâtir l'arbre (assets/js/app-jeu-famille2.js, app-jeu-famille2b.js).
+ * Même allure que les autres jeux : noir et blanc, bordures noires nettes, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. */
+
+.jf2 .goose-board-wrap, .jlo .goose-board-wrap { min-width: 0; }
+.jf2-demo { border: 2px dashed #000; background: #fff7d6; color: #111; padding: 8px 12px; margin: 0 0 10px; }
+.jf2-p { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.jf2-p-t { display: grid; min-width: 0; }
+.jf2-p-t b, .jf2-p-t small { overflow-wrap: anywhere; }
+.jf2-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 8px; }
+.jf2-done { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; font-size: 13px; overflow-wrap: anywhere; }
+.jf2-veil { border: 3px solid #000; box-shadow: 6px 6px 0 #2a7de1; background: #fff; color: #111; padding: 24px 12px; text-align: center; display: grid; gap: 12px; justify-items: center; }
+
+/* ── 🃏 7 familles ── */
+.jf2-hand { display: grid; gap: 10px; }
+.jf2-fam { border: 2px solid #000; background: var(--fc); color: #111; padding: 8px; box-shadow: 4px 4px 0 #2a7de1; }
+.jf2-fam-h { margin: 0 0 6px; font-weight: 900; overflow-wrap: anywhere; }
+.jf2-fam-h small { font-weight: 600; }
+.jf2-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+.jf2-card { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border: 2px solid #000; border-radius: 0; background: #fff; color: #111; font: inherit; text-align: center; min-width: 0; }
+.jf2-card b { font-size: 13px; overflow-wrap: anywhere; }
+.jf2-card small { font-size: 11px; }
+.jf2-card.is-miss { border-style: dashed; background: rgba(255, 255, 255, .45); opacity: .8; cursor: pointer; }
+.jf2-card.is-miss .ui-avatar, .jf2-card.is-miss img { filter: grayscale(1); opacity: .6; }
+.jf2-card.is-miss:disabled { cursor: default; }
+.jf2-card.is-miss:not(:disabled):hover, .jf2-card.is-sel { opacity: 1; border-style: solid; box-shadow: 3px 3px 0 #2a7de1; }
+.jf2-card.is-sel { outline: 3px solid #1d4ed8; outline-offset: 1px; }
+.jf2-card.is-hint { outline: 3px solid #198754; outline-offset: 1px; }
+
+/* ── 🎱 Loto ── */
+.jlo-ball { border: 3px solid #000; background: #fff; color: #111; box-shadow: 6px 6px 0 #2a7de1; padding: 12px; display: grid; justify-items: center; gap: 6px; text-align: center; margin: 0 0 10px; }
+.jlo-ball strong { font-size: clamp(26px, 7vw, 44px); line-height: 1.1; overflow-wrap: anywhere; }
+.jlo-ball small { overflow-wrap: anywhere; }
+.jlo-acts { justify-content: center; }
+.jlo-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.jlo-card { border: 3px solid var(--pc, #000); padding: 6px; background: #fff; color: #111; min-width: 0; }
+.jlo-card .jf-lab { margin: 0 0 4px; overflow-wrap: anywhere; }
+.jlo-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); border-left: 2px solid #000; border-top: 2px solid #000; }
+.jlo-c { min-height: 52px; min-width: 0; padding: 3px 2px; border: 0; border-right: 2px solid #000; border-bottom: 2px solid #000; border-radius: 0; background: #fff; color: #111; font: inherit; display: grid; justify-items: center; align-content: center; gap: 2px; cursor: pointer; }
+.jlo-c b { font-size: 13px; overflow-wrap: anywhere; hyphens: auto; line-height: 1.15; }
+.jlo-c.is-on { background: #2a7de1; color: #fff; }
+.jlo-c.is-on .ui-avatar { outline: 2px solid #fff; }
+.jlo-drawn { overflow-wrap: anywhere; }
+
+/* ── 📍 Où est-il né ? ── */
+.job-map { position: relative; height: clamp(260px, 52vh, 460px); overflow: hidden; border: 3px solid #000; box-shadow: 6px 6px 0 #2a7de1; background: #dde6ee; touch-action: none; user-select: none; -webkit-user-select: none; }
+.job-map.is-on { cursor: crosshair; }
+.job-tiles { position: absolute; inset: 0; }
+.job-tiles img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; }
+.job-map svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.job-zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; }
+.job-zoom .button { min-width: 36px; }
+
+/* ── 🖼 Le portrait qui se dévoile ── */
+.jpo { display: grid; justify-items: center; gap: 8px; }
+.jpo-pic { width: min(100%, 240px); aspect-ratio: 1; border: 3px solid #000; box-shadow: 6px 6px 0 #2a7de1; background: #eee; overflow: hidden; display: grid; place-items: center; }
+.jpo-pic canvas, .jpo-pic img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
+.jpo-pic.is-text { aspect-ratio: auto; min-height: 160px; width: min(100%, 420px); background: #fffaf0; color: #111; align-items: start; justify-items: stretch; }
+.jpo-clues { margin: 0; padding: 12px 12px 12px 32px; display: grid; gap: 6px; font-size: 15px; font-weight: 700; }
+.jpo-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 520px); }
+.jpo-opt { display: grid; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.jpo-opt.is-ok { background: #198754 !important; color: #fff !important; }
+.jpo-opt.is-ko { background: #d93636 !important; color: #fff !important; }
+
+/* ── ⚖️ Plus vieux ou plus jeune ? ── */
+.jpv-q { text-align: center; margin: 0 0 10px; }
+.jpv-two { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; }
+.jpv-or { font-size: 26px; }
+.jpv-card { display: grid; justify-items: center; gap: 4px; padding: 12px 6px; border: 3px solid #000; border-radius: 0; background: #fff; color: #111; font: inherit; text-align: center; box-shadow: 5px 5px 0 #2a7de1; cursor: pointer; min-width: 0; }
+.jpv-card b, .jpv-card small { overflow-wrap: anywhere; }
+.jpv-card:disabled { cursor: default; }
+.jpv-card.is-ok { background: #dff0e3; }
+.jpv-card.is-ko { background: #f3d0cc; }
+.jpv-val { font-size: 22px; }
+
+/* ── 🌳 Rebâtir l'arbre ── */
+.jrb-tree { display: grid; gap: 8px; }
+.jrb-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+.jrb-slot { border: 2px dashed #000; background: #fff; color: #111; padding: 4px; min-width: 0; display: grid; gap: 3px; align-content: start; }
+.jrb-slot > small { font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
+.jrb-slot.is-root { border-style: solid; background: #f4f1ea; }
+.jrb-slot.is-lock, .jrb-slot.is-none { background: #eee; }
+.jrb-slot.is-ok { border: 2px solid #198754; background: #dff0e3; }
+.jrb-slot.is-ko { border: 2px solid #b42318; background: #f3d0cc; }
+.jrb-empty { min-height: 44px; border: 0; background: transparent; color: #555; font: inherit; cursor: pointer; }
+.jrb-p { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; padding: 4px; border: 2px solid #000; border-radius: 0; background: #fff; color: #111; font: inherit; text-align: left; cursor: pointer; }
+.jrb-p > span { display: grid; min-width: 0; }
+.jrb-p b { font-size: 12.5px; overflow-wrap: anywhere; }
+.jrb-p small { font-size: 11px; overflow-wrap: anywhere; }
+.jrb-p.is-sel { outline: 3px solid #1d4ed8; box-shadow: 3px 3px 0 #2a7de1; }
+.jrb-p.is-fixed { cursor: default; }
+.jrb-tray { margin-top: 12px; border: 3px solid #000; padding: 8px; background: #f4f1ea; color: #111; }
+.jrb-tray.is-target { outline: 3px dashed #1d4ed8; cursor: pointer; }
+.jrb-tray-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 6px; }
+
+@media (max-width: 700px) {
+    .jrb-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .jrb-row.is-one { grid-template-columns: minmax(0, 1fr); }
+    .jrb-p .ui-avatar { display: none; }
+    .jpv-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .jpv-or { display: none; }
+}
+
+:root[data-theme="dark"] .jf2-demo { background: #3a3220; color: #fff; border-color: #ddd; }
+:root[data-theme="dark"] .jf2-veil, :root[data-theme="dark"] .jlo-ball, :root[data-theme="dark"] .jpv-card, :root[data-theme="dark"] .jrb-slot, :root[data-theme="dark"] .jrb-p, :root[data-theme="dark"] .jlo-card, :root[data-theme="dark"] .jlo-c { background: #1f1f1f; color: #f2f2f2; border-color: #ddd; }
+:root[data-theme="dark"] .jlo-grid, :root[data-theme="dark"] .jlo-c { border-color: #ddd; }
+:root[data-theme="dark"] .jlo-c.is-on { background: #2a7de1; color: #fff; }
+:root[data-theme="dark"] .jrb-slot.is-root, :root[data-theme="dark"] .jrb-tray, :root[data-theme="dark"] .jrb-slot.is-lock, :root[data-theme="dark"] .jrb-slot.is-none { background: #2a2a2a; color: #f2f2f2; border-color: #ddd; }
+:root[data-theme="dark"] .jrb-slot.is-ok, :root[data-theme="dark"] .jpv-card.is-ok { background: #17402a; }
+:root[data-theme="dark"] .jrb-slot.is-ko, :root[data-theme="dark"] .jpv-card.is-ko { background: #4a1d1a; }
+:root[data-theme="dark"] .jpo-pic.is-text { background: #2a2a2a; color: #f2f2f2; border-color: #ddd; }
+:root[data-theme="dark"] .jrb-empty { color: #bbb; }
