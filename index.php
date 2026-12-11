@@ -123,6 +123,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/enquete-photo-plaques.css?v=2">
     <link rel="stylesheet" href="assets/css/enquete-photo-guides2.css?v=1">
     <link rel="stylesheet" href="assets/css/enquete-photo-plus8.css?v=1">
+    <link rel="stylesheet" href="assets/css/enquete-photo-plus9.css?v=1">
     <link rel="stylesheet" href="assets/css/albums.css?v=4">
     <link rel="stylesheet" href="assets/css/liseuse.css?v=4">
     <link rel="stylesheet" href="assets/css/import-dossier.css?v=3">
@@ -1981,6 +1982,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-photo-guides2.js?v=2" defer></script><!-- 🔎 19 guides de plus : critères, croquis, ＋ Indice ; ponts et journaux livrés avec l’app ; rien ne part sur Internet -->
 <script src="assets/js/heritage-enquete-photo-classement.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-plus8.js?v=1" defer></script><!-- 🔎 8 aides de plus : saison, heure (horloge), relief stéréo, panorama, négatif → positif, écritures de la famille, enquêter à plusieurs -->
+<script src="assets/js/app-enquete-photo-core9.js?v=1" defer></script><!-- 🔎 20 aides de plus : les calculs (pièces, calendrier, formats, bords, codes du film, ordre, latitude…) -->
+<script src="assets/js/heritage-enquete-photo-plus9.js?v=1" defer></script><!-- 🔎 20 aides de plus : pièces, calendrier, fils, à l’endroit, noce, animal, ordre, format, bord du film, bords, raviver, impossibilités, témoignage, latitude, vues aériennes, flash, crue ou neige, alliance, bébé, numéro de maison -->
 <script src="assets/js/app-listes-galeries.js?v=8" defer></script><!-- 🚩 Drapeaux et les autres galeries, 📚 repères, 📜 mots anciens et latin, 👔 tenues : en listes de données (Listes et 📊 Données) -->
 <script src="assets/js/heritage-enquete-photo-donnees.js?v=10" defer></script><!-- 🔎 Enquête photo : les galeries, guides et listes de données téléchargés branchés sur l'enquête (🖼 Mes images téléchargées, 🔍 Chercher dans mes données) -->
 <script>

@@ -1,0 +1,27 @@
+/* LCNDA — 🔎 Enquête photo : 20 aides de plus (assets/js/heritage-enquete-photo-plus9.js). S'appuie sur enquete-photo-plus8.css (ep8-box,
+ * ep8-out, ep8-xrow…) ; ici les listes, le schéma de la noce et l'ordre des photos. Bords noirs nets, coins carrés, ombre bleue décalée ;
+ * couleurs par variables de l'app : le mode sombre suit. Rien ne déborde à 390 px. */
+.ep9-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ep9-list > li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; padding: 6px 8px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); min-width: 0; overflow-wrap: anywhere; }
+.ep9-list > li > span { flex: 1 1 200px; min-width: 0; }
+.ep9-list > li.is-bad { border-color: #b00020; box-shadow: 3px 3px 0 rgba(176, 0, 32, .25); }
+.ep9-list > li.is-in { box-shadow: 3px 3px 0 rgba(5, 93, 255, .35); }
+.ep9-voices audio { display: block; width: 100%; max-width: 360px; margin-top: 4px; }
+.ep9-src { white-space: normal; overflow-wrap: anywhere; font-size: 13px; }
+.ep9-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 6px 12px; }
+.ep9-sym button { min-width: 2.6em; font-size: 16px; }
+.ep9-wed { display: block; width: 100%; max-width: 460px; height: auto; color: var(--ink, #111); background: var(--paper, #fbfbfb); border: 2px solid var(--ink, #111); box-shadow: 4px 4px 0 rgba(5, 93, 255, .3); }
+.ep9-wed g { cursor: pointer; outline: none; }
+.ep9-wed circle { fill: var(--card-bg, #fff); stroke: currentColor; stroke-width: .8; }
+.ep9-wed text { fill: currentColor; }
+.ep9-wed g.is-on circle, .ep9-wed g:focus circle { fill: var(--blue-bright, #055dff); }
+.ep9-order { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; counter-reset: ep9o; }
+.ep9-order > li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 8px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); cursor: grab; min-width: 0; overflow-wrap: anywhere; counter-increment: ep9o; }
+.ep9-order > li::before { content: counter(ep9o) "."; font-weight: 700; min-width: 1.6em; }
+.ep9-order > li > span:not(.ep9-ud) { flex: 1 1 160px; min-width: 0; }
+.ep9-order > li.is-bad { border-color: #b00020; box-shadow: 3px 3px 0 rgba(176, 0, 32, .25); }
+.ep9-ud { display: inline-flex; gap: 4px; }
+:root[data-theme="dark"] .ep9-list > li, :root[data-theme="dark"] .ep9-order > li, :root[data-theme="dark"] .ep9-wed { border-color: var(--line-color, #888); }
+:root[data-theme="dark"] .ep9-wed { box-shadow: 4px 4px 0 rgba(120, 170, 255, .35); }
+:root[data-theme="dark"] .ep9-list > li.is-bad, :root[data-theme="dark"] .ep9-order > li.is-bad { border-color: #ff6b81; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ep9-list > li, :root:not([data-theme="light"]) .ep9-order > li { border-color: var(--line-color, #888); } }

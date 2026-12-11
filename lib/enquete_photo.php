@@ -48,6 +48,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/enquete_photo_plus8.php'; // ✍ écritures de la famille · 👪 indices d'un cousin (ops writings, clue_import)
+require_once __DIR__ . '/enquete_photo_plus9.php'; // 20 aides de plus : ops p9_… (personnes, crues et hivers, maison, témoignage)
 require_once __DIR__ . '/enquete_photo_video.php'; // 📷 zooms · 🎞 enquête vidéo · 📰 fragments de journal · 🔎 « Déjà dans l'app ? » (ops zv_…)
 
 const EP_CERT = ['proven', 'probable', 'supposed', 'refuted'];
@@ -1326,6 +1327,7 @@ function ep_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): n
         if (!$isWrite && $action === 'ep') {
             $op = (string) ($_GET['op'] ?? '');
             if (str_starts_with($op, 'zv_')) { json_response(epv_dispatch_get($pdo, $op)); } // lib/enquete_photo_video.php
+            if (str_starts_with($op, 'p9_')) { json_response(ep9_dispatch_get($pdo, $op)); } // lib/enquete_photo_plus9.php
             json_response(match ($op) {
                 'list' => ep_list($pdo),
                 'get' => ep_get($pdo, safe_int($_GET['id'] ?? 0)),
@@ -1380,6 +1382,7 @@ function ep_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): n
                     'hyp_restore' => ep_hyp_restore($pdo, $payload),
                     'clue_import' => ep8_clue_import($pdo, $payload), // 👪 lib/enquete_photo_plus8.php
                     'clue_import_undo' => ep8_clue_import_undo($pdo, $payload),
+                    'p9_voice_save', 'p9_voice_delete' => ep9_dispatch_write($pdo, $op, $payload), // 🎙 lib/enquete_photo_plus9.php
                     'link_save' => ep_link_save($pdo, $payload),
                     'link_delete' => ep_link_delete($pdo, $payload),
                     'conclusion' => ep_conclusion($pdo, $payload),
