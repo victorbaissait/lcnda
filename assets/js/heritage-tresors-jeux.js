@@ -8,6 +8,7 @@
 (() => {
     'use strict';
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
+    const A = () => window.LCNDA_APP;
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const gx = (p, m, f, v) => i18n(p?.gender === 'female' ? f : m, v); // 🌐 une phrase par sexe

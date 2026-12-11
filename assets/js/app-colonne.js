@@ -183,7 +183,7 @@
     }
     function placesHtml(S, old) {
         const X = (k, size, place) => (old ? avOld(k, place) : av(k, size, S));
-        const fiche = `<div class="lck-place"><span>Fiche · 88 px</span><div class="lck-f-hero">${X('joseph', 88, 'fiche')}<div style="min-width:0"><div class="lck-eb">FICHE INDIVIDUELLE · #1</div><h4>Joseph MARTIN</h4><p>25 mai 1952 — 24 avril 2010</p></div></div></div>`;
+        const fiche = `<div class="lck-place"><span>Fiche · 88 px</span><div class="lck-f-hero">${X('joseph', 88, 'fiche')}<div style="min-width:0"><div class="lck-eb">FICHE INDIVIDUELLE</div><h4>Joseph MARTIN</h4><p>25 mai 1952 — 24 avril 2010</p></div></div></div>`;
         // la vraie ligne de la liste des personnes (app.js) : point de vie, portrait (ou photo), nom et dates
         const liste = `<div class="lck-place"><span>Liste · 34 px</span><div class="lck-f-rows person-list">${['joseph', 'louise', 'camille', 'pompon'].map(k => { const p = PEOPLE[k], pic = X(k, 34, 'liste'); return `<div class="person-list-item ${old ? (pic ? 'has-thumb' : '') : 'has-lc-av'}">${p.kind === 'animal' ? '<span class="animal-mark" title="Animal">🐾</span>' : ''}<span class="life-dot ${p.life}"></span>${pic}<span class="person-list-copy"><strong>${pname(p)}</strong><small>${esc(p.dates)}</small></span></div>`; }).join('')}</div>${old ? '<span class="lck-none-note">Aujourd’hui, pas d’initiales dans la liste des personnes : seulement la photo, quand la fiche en a une.</span>' : ''}</div>`;
         // le vrai menu de choix (app-picker.js) : en-tête, lignes, badge Sosa

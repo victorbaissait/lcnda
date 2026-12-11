@@ -20,6 +20,7 @@
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
     const S5 = () => window.LCNDA_SOURCES_OUVERTES_5;
+    const pickerField = o => (window.LCNDA_PICKER || A()).pickerField(o);
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const api = (...a) => A().api(...a);
     const toast = (...a) => A().toast(...a);

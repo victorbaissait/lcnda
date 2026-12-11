@@ -633,7 +633,7 @@
         const shown = [...cfg.order, ...cfg.on.filter(k => !cfg.order.includes(k))].filter(k => (k === 'more' ? moreLeft : stateOf(cfg, k) === 'button') && (k !== 'profils' || cfg.pf === 'button'));
         const pfBadge = stateOf(cfg, 'profils') === 'button' && cfg.pf === 'badges';
         if (cfg.frame === 'hide') return `<div class="lc-hh-prev is-off"><span>Cadre du haut masqué : la fiche commence par les parents, conjoints et enfants, puis les blocs.</span></div>`;
-        return `<div class="lc-hh-prev" aria-hidden="true"><div class="lc-hh-id">${UI().avatarOn?.() && UI().avatar ? UI().avatar({first_name: 'Louise', last_name: 'BORIE', gender: 'female'}, 34, {noSosa: true}) : '<span class="lc-hh-av">LB</span>'}<span><small>FICHE INDIVIDUELLE · #3851</small><b>Louise BORIE</b></span></div>
+        return `<div class="lc-hh-prev" aria-hidden="true"><div class="lc-hh-id">${UI().avatarOn?.() && UI().avatar ? UI().avatar({first_name: 'Louise', last_name: 'BORIE', gender: 'female'}, 34, {noSosa: true}) : '<span class="lc-hh-av">LB</span>'}<span><small>FICHE INDIVIDUELLE</small><b>Louise BORIE</b></span></div>
             <div class="lc-hh-badges"><span class="ui-badge is-sosa">Sosa 64</span><span class="ui-badge is-yellow">À vérifier</span><span class="ui-badge is-grey">Hors généalogie</span><span class="ui-badge artist-badge">🎨 Artiste</span>${pfBadge ? '<span class="lc-pf-link">🧩 Cette personne était…</span>' : ''}</div>
             <div class="lc-hh-btns${cfg.lay === 'c2' ? ' lc-cols-2' : cfg.lay === 'r2' ? ' lc-rows-2' : ''}">${shown.map(k => `<span class="lc-hh-btn${k === 'obs' ? ' is-obs' : ''}">${esc(icon(k))}</span>`).join('')}</div></div>`;
     }

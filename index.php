@@ -1284,7 +1284,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=705" defer></script>
+<script src="assets/js/app.js?v=706" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=13" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1377,7 +1377,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-forms.js?v=4" defer></script>
 <script src="assets/js/app-mots.js?v=3" defer></script>
 <script src="assets/js/app-portraits.js?v=4" defer></script>
-<script src="assets/js/app-colonne.js?v=11" defer></script>
+<script src="assets/js/app-colonne.js?v=12" defer></script>
 <script src="assets/js/app-tips.js?v=3" defer></script>
 <script src="assets/js/app-actions.js?v=17" defer></script>
 <script src="assets/js/app-editeurs.js?v=6" defer></script>
@@ -1516,7 +1516,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-bunker.js?v=28" defer></script>
 <script src="assets/js/heritage-tresors-memoire.js?v=14" defer></script>
 <script src="assets/js/heritage-tresors-decouvrir.js?v=8" defer></script>
-<script src="assets/js/heritage-tresors-jeux.js?v=12" defer></script>
+<script src="assets/js/heritage-tresors-jeux.js?v=13" defer></script>
 <script src="assets/js/heritage-tresors-creer.js?v=6" defer></script>
 <script src="assets/js/heritage-tresors-creer2.js?v=2" defer></script>
 <script src="assets/js/heritage-tresors-lieux.js?v=8" defer></script>
@@ -1576,7 +1576,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-sources-ouvertes-4-core.js?v=2" defer></script>
 <script src="assets/js/heritage-sources-ouvertes-4.js?v=4" defer></script>
 <script src="assets/js/app-sources-ouvertes-5-core.js?v=2" defer></script>
-<script src="assets/js/heritage-sources-ouvertes-5.js?v=5" defer></script>
+<script src="assets/js/heritage-sources-ouvertes-5.js?v=6" defer></script>
 <script src="assets/js/app-sources-ouvertes-6-core.js?v=2" defer></script>
 <script src="assets/js/heritage-sources-ouvertes-6.js?v=4" defer></script>
 <script src="assets/js/app-sources-ouvertes-7-core.js?v=3" defer></script>
@@ -1939,8 +1939,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-imports-plus.js?v=3" defer></script>
 <script src="assets/js/heritage-gedcom-rapport.js?v=4" defer></script>
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
-<script src="assets/js/app-apparence.js?v=39" defer></script>
-<script src="assets/js/app-designs.js?v=31" defer></script>
+<script src="assets/js/app-apparence.js?v=40" defer></script>
+<script src="assets/js/app-designs.js?v=32" defer></script>
 <script src="assets/js/app-sections.js?v=24" defer></script>
 
 <script src="assets/js/app-premier.js?v=8" defer></script>
