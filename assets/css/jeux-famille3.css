@@ -1,0 +1,52 @@
+/* LCNDA — 🎲 Jeux de la famille (3) : 🧬 Quel lien de parenté ?, 🛠 Le bon métier, ✍️ Memory des signatures, 👶 Le prénom de quelle époque ?
+ * (assets/js/app-jeu-famille3.js, app-jeu-famille3b.js ; les cartes de personnes et la note de démonstration viennent de jeux-famille2.css).
+ * Même allure que les autres jeux : noir et blanc, bordures noires nettes, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. */
+
+.jf3 .goose-board-wrap { min-width: 0; }
+.jf3-q { display: grid; justify-items: center; gap: 12px; min-width: 0; }
+.jf3-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 560px); }
+.jf3-two > .jf2-p, .jf3-one { border: 3px solid #000; background: #fff; color: #111; box-shadow: 5px 5px 0 #2a7de1; padding: 12px; min-width: 0; }
+.jf3-one { display: grid; justify-items: center; gap: 4px; text-align: center; width: min(100%, 320px); }
+.jf3-one b, .jf3-one small { overflow-wrap: anywhere; }
+.jf3-ask { text-align: center; margin: 0; overflow-wrap: anywhere; }
+.jf3-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 560px); }
+.jf3-opt { display: grid; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.jf3-opt.is-ok { background: #198754 !important; color: #fff !important; }
+.jf3-opt.is-ko { background: #d93636 !important; color: #fff !important; }
+.jf3-why { border: 2px solid #000; background: #fffaf0; color: #111; padding: 12px; width: min(100%, 560px); overflow-wrap: anywhere; }
+.jf3-why p { margin: 0 0 6px; }
+.jf3-path { color: #444; }
+.jf3-hint { margin: 0; font-weight: 700; }
+
+/* ── 👶 Le prénom de quelle époque ? ── */
+.jep-name { display: flex; align-items: center; gap: 10px; border: 3px solid #000; background: #fff; color: #111; box-shadow: 6px 6px 0 #2a7de1; padding: 12px 18px; max-width: 100%; }
+.jep-name strong { font: 700 clamp(28px, 8vw, 46px)/1.1 Georgia, serif; overflow-wrap: anywhere; min-width: 0; }
+.jep-name span { font-size: 30px; }
+.jep-pick { display: grid; justify-items: center; gap: 8px; width: min(100%, 520px); }
+.jep-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; }
+.jep-row input[type="range"] { width: 100%; min-width: 0; }
+.jep-ends { display: flex; justify-content: space-between; width: 100%; }
+
+/* ── ✍️ Memory des signatures ── */
+.jsg-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 8px; }
+.jsg-card { min-height: 96px; min-width: 0; padding: 6px; border: 3px solid #000; border-radius: 0; background: #2a7de1; color: #111; font: inherit; display: grid; place-items: center; text-align: center; cursor: pointer; box-shadow: 3px 3px 0 #000; }
+.jsg-card.is-up { background: #fbf6ea; }
+.jsg-card.is-found { border-color: var(--pc, #198754); box-shadow: 3px 3px 0 var(--pc, #198754); }
+.jsg-card:disabled { cursor: default; }
+.jsg-back { font-size: 30px; }
+.jsg-sig { display: block; width: 100%; max-height: 80px; }
+.jsg-sig svg { display: block; width: 100%; height: auto; }
+canvas.jsg-sig { object-fit: contain; height: auto; }
+.jsg-name { font-size: 13px; overflow-wrap: anywhere; hyphens: auto; }
+.jsg-card small { font-size: 11px; }
+
+@media (max-width: 700px) {
+    .jf3-two, .jf3-opts { grid-template-columns: minmax(0, 1fr); }
+    .jsg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+:root[data-theme="dark"] .jf3-two > .jf2-p, :root[data-theme="dark"] .jf3-one, :root[data-theme="dark"] .jep-name { background: #1f1f1f; color: #f2f2f2; border-color: #ddd; }
+:root[data-theme="dark"] .jf3-why { background: #2a2a2a; color: #f2f2f2; border-color: #ddd; }
+:root[data-theme="dark"] .jf3-path { color: #bbb; }
+:root[data-theme="dark"] .jsg-card { border-color: #ddd; }
+:root[data-theme="dark"] .jsg-card.is-up { background: #f4efe2; color: #111; }
