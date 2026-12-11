@@ -1,0 +1,106 @@
+/* LCNDA — 🎲 Jeux de plateau (4), les jeux anciens : ☥ Senet, 🏺 Jeu royal d'Ur, 👑 Tablut, 🐘 Échecs chinois
+ * (assets/js/app-jeu-plateau4*.js). Même allure que jeux-plateau.css : bordures noires nettes, coins carrés, ombre bleue décalée ;
+ * les plateaux gardent leurs couleurs (bois, papier) en mode sombre. Rien ne déborde à 390 px. */
+
+/* ── commun : l'histoire dans les règles, le lancer ── */
+.jp4-hist { margin: 0 0 10px; padding: 8px 10px; border-left: 4px solid #000; background: #f6f1e4; color: #111; }
+.jp4-hist a { white-space: nowrap; font-weight: 700; }
+.jp4-throw { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 46px; }
+.jp4-throw-img { display: inline-block; height: 46px; }
+.jp4-throw-img svg { height: 100%; width: auto; }
+.jp4-throw-n { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.jsn-throw rect { stroke: #000; stroke-width: 2.5; }
+.jsn-throw rect.is-up { fill: #fff7e0; }
+.jsn-throw rect.is-down { fill: #6b4423; }
+.jur-throw polygon { fill: #2b2b2b; stroke: #000; stroke-width: 2; stroke-linejoin: round; }
+.jur-throw circle { fill: #fff; }
+.jsn-dot { position: absolute; width: 30%; aspect-ratio: 1; border-radius: 50%; background: rgba(29, 78, 216, .75); pointer-events: none; }
+
+/* ── ☥ Senet ── */
+.jsn-box, .jur-box { display: grid; gap: 8px; justify-items: center; }
+.jsn-board { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); gap: 2px; width: min(100%, 640px); padding: 4px; background: #6b4423; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
+.jsn-c { position: relative; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; margin: 0; background: #e8d2a6; color: #3a2410; display: grid; place-items: center; cursor: pointer; font: inherit; }
+.jsn-c:nth-child(odd) { background: #dfc493; }
+.jsn-c.is-mark { background: #f1e3bf; }
+.jsn-c.is-water { background: #9cc7e0; }
+.jsn-n { position: absolute; left: 2px; top: 1px; font-size: clamp(7px, 1.7vw, 10px); font-weight: 700; opacity: .65; line-height: 1; }
+.jsn-mark { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(13px, 3.6vw, 26px); opacity: .45; pointer-events: none; }
+.jsn-pc { position: relative; width: 66%; aspect-ratio: 1; pointer-events: none; background: var(--pc); box-shadow: 0 0 0 2px #000; }
+.jsn-pc.is-p0 { clip-path: polygon(50% 4%, 96% 96%, 4% 96%); box-shadow: none; outline: 0; background: linear-gradient(#000, #000) padding-box; }
+.jsn-pc.is-p0::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 8%, 92% 94%, 8% 94%); background: var(--pc); }
+.jsn-pc.is-p1 { border-radius: 30%; width: 58%; }
+.jsn-c.is-mov { box-shadow: inset 0 0 0 3px #198754; }
+.jsn-c.is-sel { box-shadow: inset 0 0 0 4px #1d4ed8; }
+.jsn-c.is-to { box-shadow: inset 0 0 0 3px #1d4ed8; }
+.jsn-c.is-last { background: #f2d77a; }
+.jsn-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; z-index: 1; }
+.jsn-outs { margin: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 700; }
+.jsn-out { display: inline-flex; align-items: center; gap: 4px; }
+.jsn-out .jsn-pc { width: 18px; }
+
+/* ── 🏺 Jeu royal d'Ur ── */
+.jur-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; width: min(100%, 560px); padding: 4px; background: #2a1b0e; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
+.jur-c, .jur-tray { position: relative; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; margin: 0; display: grid; place-items: center; cursor: pointer; font: inherit; color: #111; }
+.jur-c { background: #e9dcbc; background-image: radial-gradient(circle, #1d4ed8 0 7%, transparent 8%); background-size: 34% 34%; }
+.jur-c.is-ros { background: #f4ecd5; }
+.jur-ros { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(18px, 6vw, 40px); color: #b3261e; pointer-events: none; opacity: .8; }
+.jur-tray { background: #4a3420; color: #fff; grid-template-rows: 1fr auto; padding: 2px; }
+.jur-tray.is-end { background: #3a2a18; }
+.jur-tray b { position: absolute; right: 3px; top: 1px; font-size: 12px; }
+.jur-tray small { font-size: clamp(7px, 1.8vw, 10px); line-height: 1.1; overflow-wrap: anywhere; }
+.jur-pc { position: relative; width: 62%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #fff9, transparent 55%), var(--pc); box-shadow: 0 0 0 2px #000; pointer-events: none; }
+.jur-tray .jur-pc { width: 40%; }
+.jur-c.is-mov, .jur-tray.is-mov { box-shadow: inset 0 0 0 3px #198754; }
+.jur-c.is-sel, .jur-tray.is-sel { box-shadow: inset 0 0 0 4px #1d4ed8; }
+.jur-c.is-to, .jur-tray.is-to { box-shadow: inset 0 0 0 3px #1d4ed8; }
+.jur-c.is-last { background-color: #f2d77a; }
+.jur-c:focus-visible, .jur-tray:focus-visible { outline: 3px solid #f2c230; outline-offset: -3px; z-index: 1; }
+
+/* ── 👑 Tablut ── */
+.jtb-board { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 1px; width: min(100%, 560px); padding: 2px; background: #3a2a18; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
+.jtb-c { position: relative; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; margin: 0; background: #e8d6b0; display: grid; place-items: center; cursor: pointer; font: inherit; }
+.jtb-c.is-edge { background: #dcc79c; }
+.jtb-c.is-throne, .jtb-c.is-corner { background: #b98c4a; background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgba(0, 0, 0, .15) 5px 7px); }
+.jtb-pc { width: 70%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; display: grid; place-items: center; }
+.jtb-pc.is-a { background: radial-gradient(circle at 40% 35%, #555, #222 60%, #000); box-shadow: 0 2px 0 #000, 0 0 0 2px #000; }
+.jtb-pc.is-d { background: radial-gradient(circle at 40% 35%, #fff, #e6dfd0 60%, #c9bfa9); box-shadow: 0 2px 0 #8b7d62, 0 0 0 2px #111; }
+.jtb-pc.is-k { width: 80%; background: radial-gradient(circle at 40% 35%, #fff7d0, #f2c230 70%); box-shadow: 0 2px 0 #8b6d12, 0 0 0 2px #000; font-size: clamp(14px, 4vw, 26px); line-height: 1; color: #000; }
+.jtb-c.is-mov .jtb-pc { box-shadow: 0 0 0 3px #198754, 0 2px 0 #000; }
+.jtb-c.is-sel .jtb-pc { box-shadow: 0 0 0 4px #1d4ed8, 0 2px 0 #000; }
+.jtb-c.is-to { box-shadow: inset 0 0 0 2px #1d4ed8; }
+.jtb-c.is-last { background: #f2d77a; }
+.jtb-c.is-cap { background: #f3b9b0; }
+.jtb-c.is-hint { background: #9be3b8; }
+.jtb-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; z-index: 1; }
+
+/* ── 🐘 Échecs chinois ── */
+.jxq-board { position: relative; width: min(100%, 520px); aspect-ratio: 9 / 10; margin: 0 auto; background: #f0d9a8; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
+.jxq-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.jxq-lines line { stroke: #4a2f17; stroke-width: .035; }
+.jxq-river { font-size: .42px; fill: #4a2f17; text-anchor: middle; dominant-baseline: middle; font-weight: 700; }
+.jxq-pt { position: absolute; left: calc((var(--x) + .5) / 9 * 100%); top: calc((var(--y) + .5) / 10 * 100%); width: 11%; height: 10%; transform: translate(-50%, -50%); border: 0; padding: 0; background: none; display: grid; place-items: center; cursor: pointer; border-radius: 50%; font: inherit; }
+.jxq-pc { width: 92%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 35%, #fffaf0, #f1e2c2 70%); box-shadow: 0 2px 0 #8b6d3a, 0 0 0 2px #000; font-size: clamp(13px, 4.4vw, 28px); font-weight: 800; line-height: 1; pointer-events: none; font-family: "Noto Serif CJK SC", "Noto Sans CJK SC", "Songti SC", "SimSun", serif; }
+.jxq-pc.is-letter { font-family: inherit; font-size: clamp(12px, 3.6vw, 22px); }
+.jxq-pc.is-red { color: #c62828; outline: 1.5px solid #c62828; outline-offset: -5px; }
+.jxq-pc.is-black { color: #111; outline: 1.5px solid #111; outline-offset: -5px; }
+.jxq-pt.is-mov .jxq-pc { box-shadow: 0 0 0 3px #198754, 0 2px 0 #000; }
+.jxq-pt.is-sel .jxq-pc { box-shadow: 0 0 0 4px #1d4ed8, 0 2px 0 #000; }
+.jxq-pt.is-to .jxq-pc { box-shadow: 0 0 0 3px #d93636, 0 2px 0 #000; }
+.jxq-pt.is-last { background: rgba(242, 194, 48, .5); }
+.jxq-pt.is-hint { background: rgba(25, 135, 84, .45); }
+.jxq-pt.is-check .jxq-pc { box-shadow: 0 0 0 4px #d93636, 0 2px 0 #000; }
+.jxq-pt:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 1px; }
+.jxq-pt .jfa-dot { width: 32%; aspect-ratio: 1; border-radius: 50%; background: rgba(29, 78, 216, .7); pointer-events: none; }
+.jxq-log { margin: 0; padding: 0 0 0 8px; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; border-left: 4px solid #000; }
+.jxq-log li.is-p0 { color: #c62828; font-weight: 700; }
+.jxq-legend { overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+    .jp4-throw-img { height: 38px; }
+    .jur-tray b { font-size: 10px; }
+}
+
+/* ── thème sombre : les plateaux gardent leurs couleurs, le reste suit ── */
+:root[data-theme="dark"] .jp4-hist { background: #2c2618; color: #f2f2f2; border-color: #8a8a8a; }
+:root[data-theme="dark"] .jxq-log { border-color: #8a8a8a; }
+:root[data-theme="dark"] .jxq-log li.is-p0 { color: #ff8a80; }
