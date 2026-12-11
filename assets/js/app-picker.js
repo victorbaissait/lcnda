@@ -59,6 +59,8 @@
         event: {sym: '📅', ph: 'Événement, personne, année… (2 lettres suffisent)', add: '＋ Ajouter un événement…', one: 'événement', none: 'Aucun événement', label: '📅 Événements'}, // 📅 événements (Studio son : un passage relié)
         archive_service: {sym: '🏛', ph: 'Nom, sigle, ville… (ex. AD 19, Tulle)', add: '＋ Ajouter un service d’archives…', one: 'service d’archives', many: 'services d’archives', none: 'Aucun service d’archives', create: 'Créer le service', label: '🏛 Services d’archives'}, // lib/archive_services.php (heritage-archive-services.js)
         citation: {sym: '🔖', ph: 'Source, page, nom de la personne citée…', add: '＋ Choisir une citation…', one: 'citation', fem: true, none: 'Aucune citation', label: '🔖 Citations'}, // ⚖️ dossiers de preuve (lib/preuve.php : source_links)
+        tresor: {sym: '✨', ph: 'Titre du trésor…', add: '＋ Choisir un trésor…', one: 'trésor', none: 'Aucun trésor', label: '✨ Trésors'}, // 🧩 champ « Lien vers un autre élément de l'app » (lib/champs_plus_liens.php)
+        basket: {sym: '🧺', ph: 'Nom du panier…', add: '＋ Choisir un panier…', one: 'panier', none: 'Aucun panier', label: '🧺 Paniers'},
     };
     const kindOf = k => K[k] ? k : 'person';
     const isPerson = it => it && (it.kind === 'person' || it.kind === 'animal');
@@ -714,6 +716,8 @@
         if (it.kind === 'artwork' && window.LCNDA_EXT?.artistCatalog?.openItem) { window.LCNDA_EXT.artistCatalog.openItem(it.id); return; }
         if (it.kind === 'graph' && window.LCNDA_EXT?.openMyGraph) { close(); window.LCNDA_EXT.openMyGraph(it.uid); return; }
         if (it.kind === 'custommap' && app.state && app.setModule && window.LCNDA_EXT?.mesCartes) { close(); window.LCNDA_EXT.mesCartes.open(it.id); return; } // 🗺 heritage-cartes-perso.js
+        if (it.kind === 'tresor' && window.LCNDA_EXT?.tresors?.open) { close(); window.LCNDA_EXT.tresors.open(it.tkind || ''); return; } // ✨ la page de sa sorte (heritage-tresors.js)
+        if (it.kind === 'basket' && app.setModule) { close(); try { localStorage.setItem('genealogie-paniers-ouvert', JSON.stringify({t: 'b', id: Number(it.id)})); } catch (_) {} app.setModule('paniers'); return; } // 🧺 l'onglet Paniers, ce panier ouvert
         if (it.kind === 'photomap' && app.state && app.setModule) { close(); app.state.mapMode = 'photos'; window.LCNDA_PHOTOMAPS?.setCurrent?.(it.id); app.setModule('carte'); return; } // 📸 heritage-photomaps.js
         // fiches, Atelier, tableaux, mises en page, diagrammes, cartes, transcriptions : comme une tuile du widget « Raccourcis »
         if (window.LCNDA_EXT?.shortcuts?.openTarget && window.LCNDA_EXT.shortcuts.canOpen?.(it.kind)) { close(); window.LCNDA_EXT.shortcuts.openTarget(`${it.kind}:${it.id}`, {title: it.title}); return; }

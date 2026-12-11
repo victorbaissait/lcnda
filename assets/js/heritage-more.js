@@ -388,6 +388,9 @@
 
     /* ═══════════════════════ 🧩 BLOCS PERSONNALISÉS (sur les fiches) ═══════════════════════ */
 
+    /* 🧩 les sortes de champs passent par le registre commun window.LCNDA_FIELDS (heritage-champs-registre.js : palette rangée en catégories,
+     * « ⚙ Ranger », réglages communs 39-40) ; les 16 sortes de départ y sont déclarées ici, dessinées comme avant (legacy*) ;
+     * les nouvelles : heritage-champs-*.js. [clé, icône, nom, aide, catégorie de la palette] */
     const FIELD_TYPES = [
         ['text', '📝', 'Texte court', 'Un nom, une cote, un titre…'], ['longtext', '📄', 'Texte long', 'Un récit, une transcription, des souvenirs…'], ['date', '📅', 'Date', '12 mai 1885, vers 1850…'],
         ['number', '🔢', 'Nombre', 'Une somme, une surface, un nombre d’enfants…'], ['select', '📋', 'Liste de choix', 'Choisir parmi des réponses que tu écris'], ['checkbox', '☑️', 'Case à cocher', 'Oui / non'],
@@ -398,6 +401,21 @@
         ['widget', '🧱', 'Widget', 'Un de tes widgets (chiffres, liste, graphique, texte…) ou un écran de l’app (la fiche de la personne, une liste, un diagramme…) dans le bloc'],
         ['auto', '🤖', 'Calculé par l’app', 'Tous ses lieux sur une carte, sa vie à côté de son époque, ses chiffres, ses anniversaires… calculés d’après la fiche'],
     ];
+    const FX = window.LCNDA_FIELDS;
+    const FIELD_CATS = {text: 'text', longtext: 'text', date: 'dates', number: 'dates', select: 'choix', checkbox: 'choix', person: 'people', person_info: 'people', url: 'people',
+        place: 'places', map: 'places', journey: 'places', media: 'media', stat: 'graph', widget: 'graph', auto: 'graph'};
+    const NO_INPUT = ['map', 'person_info', 'widget', 'stat', 'auto'];
+    FIELD_TYPES.forEach(([type, icon, label, help]) => FX?.register({type, icon, label, help, cat: FIELD_CATS[type], builtin: true, wraps: false,
+        fillable: !NO_INPUT.includes(type) && type !== 'media', noHelp: NO_INPUT.includes(type),
+        requirable: ['text', 'longtext', 'date', 'select', 'person', 'number', 'url', 'place'].includes(type),
+        defaultable: ['text', 'longtext', 'date', 'number', 'select', 'url'].includes(type), full: ['longtext', 'journey', 'map', 'auto', 'widget', 'stat'].includes(type),
+        defaults: () => ({}),
+        editorHtml: (f, ctx) => legacyExtra(f, ctx.fields || []),
+        valueEditorHtml: (f, v, ctx) => legacyInputHtml(f, v, ctx.entry, ctx.fields || []),
+        readValue: (box, f) => legacyRead(box.closest('form') || box, f),
+        renderHtml: (f, v, ctx) => legacyValueHtml(ctx.def || {fields: ctx.fields || []}, f, ctx.entry || {data: {[f.key]: v}}),
+        toText: (f, v, ctx) => legacyText(f, v, ctx.entry || {}),
+        isEmpty: (f, v) => (type === 'place' ? !String(v?.text || '').trim() : type === 'checkbox' ? !Number(v) : FX.emptyVal(v))}));
     /** Champ « Widget » : l'écran ou le widget dessiné sur la fiche ; « person:self » = la personne de la fiche */
     function widgetFieldHtml(f) {
         const w = String(f.widget || ''), h = Math.max(240, Math.min(2000, Number(f.height) || 560));
@@ -441,7 +459,7 @@
             <label>Hauteur <small>(écran)</small><select data-be="height">${[['360', 'petit'], ['560', 'moyen'], ['800', 'grand'], ['1100', 'très grand']].map(([v, l]) => `<option value="${v}" ${String(f.height || 560) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
             <p class="span-2"><button type="button" class="button small secondary" data-be-newwidget>＋ Créer un widget…</button> <small class="muted">avec tout ce que propose l’Éditeur de widgets (chiffres, liste, graphique, écran, texte, raccourcis, parcours) ; il apparaît ensuite dans ce menu.</small></p>`;
     }
-    const typeInfo = t => FIELD_TYPES.find(x => x[0] === t) || FIELD_TYPES[0];
+    const typeInfo = t => { const d = FX?.get(t); return d ? [d.type, d.icon, d.builtin ? d.label : i18n(d.label), d.help] : (FIELD_TYPES.find(x => x[0] === t) || FIELD_TYPES[0]); };
     const INFOS = [['birth', 'Naissance (date et lieu)'], ['death', 'Décès (date et lieu)'], ['age', 'Âge au décès'], ['occupation', 'Métier'], ['parents', 'Parents'], ['spouses', 'Conjoints'], ['children', 'Nombre d’enfants'], ['birthplace', 'Lieu de naissance'], ['residence', 'Lieu de résidence']];
     const INFO_DEFAULT = 'Info tirée d’une fiche';
     /** Intitulé affiché : celui choisi, sinon le nom de l'info (« Naissance (date et lieu) »…), avec la fiche d'origine. */
@@ -458,7 +476,22 @@
         entries.forEach(e => def.fields.filter(f => f.type === 'place').forEach(f => { const v = e.data[f.key]; if (v && v.lat !== null && v.lat !== undefined && v.lat !== '') pts.push({lat: Number(v.lat), lon: Number(v.lon), label: `${f.label} : ${v.text}`}); }));
         return pts;
     };
-    function fieldValueHtml(def, f, e) {
+    /** 🧩 l'affichage d'une valeur : par le registre (les 16 sortes de départ reviennent dans legacyValueHtml) */
+    const fieldValueHtml = (def, f, e) => (FX ? FX.valueHtml(f, e.data?.[f.key], {def, entry: e, data: e.data || {}, fields: def.fields, detail: blockDetail}) : legacyValueHtml(def, f, e));
+    /** le texte simple d'une valeur des 16 sortes de départ (impression, export, blocs de la fiche dans une enquête) */
+    function legacyText(f, v, e) {
+        if (v === undefined || v === null || v === '') return '';
+        switch (f.type) {
+            case 'checkbox': return Number(v) ? i18n('oui') : '';
+            case 'person': return e.people?.[f.key] ? pname(e.people[f.key]) : '';
+            case 'place': return v?.text || '';
+            case 'number': return fmt(v, 2);
+            case 'journey': return (Array.isArray(v) ? v : []).map(x => [x.date, x.title, x.place].filter(Boolean).join(' ')).filter(Boolean).join(' ; ');
+            case 'media': case 'map': case 'widget': case 'stat': case 'auto': return '';
+            default: return typeof v === 'object' ? '' : String(v);
+        }
+    }
+    function legacyValueHtml(def, f, e) {
         const v = e.data?.[f.key];
         switch (f.type) {
             case 'checkbox': return v ? '✅ oui' : '—';
@@ -477,7 +510,7 @@
     }
     let blockDetail = null; // la fiche affichée (pour un parcours repris de ses événements)
     function entryHtml(def, e, editable) {
-        const rows = def.fields.filter(f => f.type !== 'map' && f.type !== 'auto').map(f => { const h = fieldValueHtml(def, f, e); return h ? `<div class="data-row"><dt>${esc(fieldLabel(f, def.fields))}</dt><dd>${h}</dd></div>` : ''; }).join('');
+        const rows = def.fields.filter(f => f.type !== 'map' && f.type !== 'auto' && (!FX || FX.condOk(f, e.data, def.fields))).map(f => { const h = fieldValueHtml(def, f, e); return h ? `<div class="data-row"><dt>${esc(fieldLabel(f, def.fields))}</dt><dd>${h}</dd></div>` : ''; }).join('');
         return `<article class="h-cb-entry"><div class="h-cb-entry-head">${ext.labelChips(e.labels)}${editable ? tools(`data-h-cb-edit="${e.id}" data-h-cb-block="${def.id}"`, `data-h-cb-del="${e.id}"`, 'cette fiche du bloc') : ''}</div><dl class="data-list">${rows || '<p class="muted">Vide.</p>'}</dl></article>`;
     }
     let currentBlocks = [];
@@ -491,7 +524,7 @@
         blocks.forEach(b => {
             const show = b.display === 'always' || b.entries.length || (b.display === 'flag' && b.flagged);
             if (!show) { if (b.display === 'filled') waiting.push(b); return; }
-            const canAdd = (Number(b.repeatable) || !b.entries.length) && b.fields.some(f => !['auto', 'map', 'person_info', 'widget', 'stat'].includes(f.type));
+            const canAdd = (Number(b.repeatable) || !b.entries.length) && b.fields.some(f => !['auto', 'map', 'person_info', 'widget', 'stat'].includes(f.type) && (f.type === 'media' || !FX || FX.fillable(f)));
             const hasMap = b.fields.some(f => f.type === 'map');
             const pts = hasMap ? blockPoints(b, b.entries) : [];
             const selfInfos = b.fields.filter(f => f.type === 'person_info' && f.from === 'self' && b.self_info?.[f.key]).map(f => `<span class="collection-kind">${esc(infoLabel(f, b.fields))} : ${esc(b.self_info[f.key])}</span>`).join(' ');
@@ -522,7 +555,18 @@
         const del = event.target.closest?.('[data-h-cb-del]');
         if (del) A().deleteWithUndo({action: 'delete_custom_block_entry', body: {id: del.dataset.hCbDel}, type: 'custom_block_entry', id: del.dataset.hCbDel, message: i18n('Ligne du bloc supprimée'), after: () => refresh()}); // H7 : ↶ Annuler au lieu de demander
     });
-    function fieldInputHtml(f, value, entry, allFields = []) {
+    /** 🧩 la saisie d'un champ : par le registre (aide, valeur par défaut, largeur, affichage conditionnel) ; les 16 sortes de départ : legacyInputHtml */
+    const fieldInputHtml = (f, value, entry, allFields = []) => (FX ? FX.inputHtml(f, value, {entry, fields: allFields}) : legacyInputHtml(f, value, entry, allFields));
+    /** la valeur lue dans la fenêtre « Remplir » (16 sortes de départ ; undefined = rien à garder) */
+    function legacyRead(form, f) {
+        const jb = f.type === 'journey' ? form.querySelector(`[data-be-journey="${f.key}"]`) : null;
+        if (jb) return ext.readJourneyRows ? ext.readJourneyRows(jb) : [];
+        const el = form.querySelector(`[name="f_${f.key}"]`);
+        if (f.type === 'checkbox') return el?.checked ? 1 : 0;
+        if (f.type === 'place') return {text: el?.value || '', lat: form.querySelector(`[name="f_${f.key}_lat"]`)?.value || null, lon: form.querySelector(`[name="f_${f.key}_lon"]`)?.value || null};
+        return el ? el.value : undefined;
+    }
+    function legacyInputHtml(f, value, entry, allFields = []) {
         const help = f.help ? `<small class="muted">${esc(f.help)}</small>` : '';
         const req = f.required ? ' required' : '';
         const name = `f_${f.key}`;
@@ -556,24 +600,20 @@
             eyebrow: (def.icon || '🧩') + ' ' + def.name.toUpperCase(), title: entryId ? 'Modifier' : 'Remplir le bloc', wide: def.fields.length > 4, labels: Number(def.labels) ? ['custom_block_entry', entry.labels] : null,
             body: `${def.description ? `<p class="muted">${esc(def.description)}</p>` : ''}<div class="form-grid">${def.fields.map(f => fieldInputHtml(f, f.type === 'person_info' ? (entry.data[f.key] || def.self_info?.[f.key] || '') : entry.data[f.key], entry, def.fields)).join('')}</div>
                 ${mediaFields.length && ext.mediaEditorHtml ? ext.mediaEditorHtml('custom_block_entry', entry.id, entry.media || [], mediaFields.map(f => [f.key, f.label, ACCEPT[f.accept] || ACCEPT.all])) : ''}`,
-            onOpen: dl => dl.querySelectorAll('[data-be-journey]').forEach(box => {
+            onOpen: dl => { FX?.bindForm(dl.querySelector('form'), def.fields, {entry, def}); dl.querySelectorAll('[data-be-journey]').forEach(box => {
                 const rows = box.querySelector('[data-j-rows]');
                 box.querySelector('[data-j-add]').addEventListener('click', () => { rows.insertAdjacentHTML('beforeend', ext.journeyRowHtml({}, rows.children.length)); rows.lastElementChild.querySelector('[data-j=date]')?.focus(); });
                 rows.addEventListener('click', e => { const r = e.target.closest('[data-j-row]'); if (!r) return;
                     if (e.target.closest('[data-j-del]')) r.remove();
                     if (e.target.closest('[data-j-up]') && r.previousElementSibling) rows.insertBefore(r, r.previousElementSibling);
                     if (e.target.closest('[data-j-down]') && r.nextElementSibling) rows.insertBefore(r.nextElementSibling, r); });
-            }),
+            }); },
             onSubmit: async form => {
-                const data = {};
-                def.fields.forEach(f => {
-                    const jb = f.type === 'journey' ? form.querySelector(`[data-be-journey="${f.key}"]`) : null;
-                    if (jb) { data[f.key] = ext.readJourneyRows ? ext.readJourneyRows(jb) : []; return; }
-                    const el = form.querySelector(`[name="f_${f.key}"]`);
-                    if (f.type === 'checkbox') data[f.key] = el?.checked ? 1 : 0;
-                    else if (f.type === 'place') data[f.key] = {text: el?.value || '', lat: form.querySelector(`[name="f_${f.key}_lat"]`)?.value || null, lon: form.querySelector(`[name="f_${f.key}_lon"]`)?.value || null};
-                    else if (el) data[f.key] = el.value;
-                });
+                let data = {};
+                if (FX) { // 🧩 toutes les sortes (registre) ; un champ obligatoire vide (et montré) : dit sous le champ, la fenêtre reste ouverte
+                    const r = FX.readAll(form, def.fields, {entry, def}); data = r.data;
+                    if (r.missing) { const msg = i18n('Le champ « {label} » est obligatoire.', {label: r.missing.label}); if (r.el && window.LCNDA_UI?.fail) window.LCNDA_UI.fail(r.el, msg); else toast(msg, 'error'); return false; }
+                } else def.fields.forEach(f => { const v = legacyRead(form, f); if (v !== undefined) data[f.key] = v; });
                 const saved = await api('save_custom_block_entry', {}, {method: 'POST', body: {id: entry.id, block_id: def.id, person_id: personId, data}});
                 if (ext.uploadMediaEditor) await ext.uploadMediaEditor(form, 'custom_block_entry', saved.result.id);
                 toast('Enregistré.');
@@ -646,7 +686,7 @@
         {name: 'Mémoire familiale', icon: '📖', description: 'Recettes, expressions, chansons, surnoms.', repeatable: 1, fields: [['select', 'Sorte', ['recette', 'expression', 'chanson', 'surnom', 'tradition', 'anecdote']], ['text', 'Titre'], ['longtext', 'Texte'], ['person', 'Transmis par'], ['media', 'Enregistrement, photo']]},
         {name: 'Recensement', icon: '🏠', description: 'Une ligne de recensement.', repeatable: 1, fields: [['text', 'Année'], ['place', 'Commune'], ['text', 'Adresse, quartier'], ['text', 'Rang dans le ménage'], ['person_info', 'Métier'], ['url', 'Lien vers la page'], ['media', 'Page du recensement']]},
     ];
-    const newField = (type, label, options) => ({key: 'f' + Math.random().toString(36).slice(2, 8), type, label: label || (type === 'person_info' ? INFOS[0][1] : typeInfo(type)[2]), help: '', options: type === 'select' ? (options?.length ? [...options] : ['Choix 1', 'Choix 2']) : [], info: type === 'person_info' ? (INFOS.find(i => i[1] === label || i[1].startsWith(label))?.[0] || {Métier: 'occupation', Parents: 'parents'}[label] || 'birth') : 'birth', from: 'self', accept: 'all', required: false, ...(type === 'journey' ? {jSource: 'manual', jLayout: 'vertical', jOrder: 'date', jMap: true, jDays: true, jWithPlace: false} : {}), ...(type === 'auto' ? {calc: 'figures'} : {})});
+    const newField = (type, label, options) => ({key: 'f' + Math.random().toString(36).slice(2, 8), type, label: label || (type === 'person_info' ? INFOS[0][1] : typeInfo(type)[2]), help: '', options: type === 'select' ? (options?.length ? [...options] : ['Choix 1', 'Choix 2']) : [], info: type === 'person_info' ? (INFOS.find(i => i[1] === label || i[1].startsWith(label))?.[0] || {Métier: 'occupation', Parents: 'parents'}[label] || 'birth') : 'birth', from: 'self', accept: 'all', required: false, ...(type === 'journey' ? {jSource: 'manual', jLayout: 'vertical', jOrder: 'date', jMap: true, jDays: true, jWithPlace: false} : {}), ...(type === 'auto' ? {calc: 'figures'} : {}), ...(FX?.get(type)?.defaults?.() || {})});
     let editorDef = null;
     /* ⭐ « Mes blocs » : pour quoi est un bloc (👤 Personnes, 🔍 Enquêtes, 🗂 Fiches) ; pour les enquêtes et les fiches, ses morceaux sont des sortes
      * de la bibliothèque commune des blocs riches (heritage-blocs-communs*.js), rangées par famille comme dans « ＋ Ajouter un bloc » ;
@@ -896,6 +936,16 @@
     };
     function fieldRowHtml(f, i, all) {
         const [, icon, typeName] = typeInfo(f.type);
+        const R = FX?.get(f.type);
+        // 🧩 les réglages de la sorte (registre) puis les réglages communs : aide, obligatoire, valeur par défaut, largeur, affichage conditionnel
+        const extra = R ? R.editorHtml(f, {fields: all}) : legacyExtra(f, all);
+        const common = FX ? FX.settingsHtml(f, all) : `${NO_INPUT.includes(f.type) ? '' : `<label>Aide <small>(facultatif)</small><input data-be="help" value="${esc(f.help)}" placeholder="Exemple de ce qu’il faut écrire"></label>`}${['text', 'longtext', 'date', 'select', 'person'].includes(f.type) ? `<label class="checkbox-line"><input type="checkbox" data-be="required" ${f.required ? 'checked' : ''}> Obligatoire</label>` : ''}`;
+        return `<div class="h-be-field" data-be-i="${i}" data-be-type="${esc(f.type)}"><div class="h-be-field-head"><span class="h-be-type" title="${esc(typeName)}">${icon}</span><input data-be="label" value="${esc(f.label)}" placeholder="Nom du champ" aria-label="Nom du champ"><small class="muted">${esc(typeName)}</small>
+            <span class="h-row-actions"><button type="button" class="icon-button" data-be-up title="Monter">↑</button><button type="button" class="icon-button" data-be-down title="Descendre">↓</button><button type="button" class="icon-button danger" data-be-del title="Retirer ce champ">🗑</button></span></div>
+            <div class="form-grid">${extra}${common}</div></div>`;
+    }
+    /** les réglages propres aux 16 sortes de départ (choix, fichiers acceptés, parcours, calcul, widget, graphique, info de la fiche) */
+    function legacyExtra(f, all) {
         const personFields = all.filter(x => x.type === 'person');
         let extra = '';
         if (f.type === 'select') extra = `<label class="span-2">Les choix <small>(un par ligne)</small><textarea rows="3" data-be="options">${esc(f.options.join('\n'))}</textarea></label>`;
@@ -909,14 +959,11 @@
         if (f.type === 'widget') extra = widgetChoiceHtml(f);
         if (f.type === 'stat') extra = statChoiceHtml(f);
         if (f.type === 'person_info') extra = `<p class="muted span-2">ℹ️ Rien à taper : l’info est reprise toute seule de la fiche, et se met à jour quand la fiche change.</p><label>Quelle info ?<select data-be="info">${INFOS.map(([k, l]) => `<option value="${k}" ${f.info === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label>De quelle fiche ?<select data-be="from"><option value="self">La fiche où est le bloc</option>${personFields.map(p => `<option value="${esc(p.key)}" ${f.from === p.key ? 'selected' : ''}>La personne du champ « ${esc(p.label)} »</option>`).join('')}</select></label>`;
-        const canRequire = ['text', 'longtext', 'date', 'select', 'person'].includes(f.type);
-        return `<div class="h-be-field" data-be-i="${i}"><div class="h-be-field-head"><span class="h-be-type" title="${esc(typeName)}">${icon}</span><input data-be="label" value="${esc(f.label)}" placeholder="Nom du champ" aria-label="Nom du champ"><small class="muted">${esc(typeName)}</small>
-            <span class="h-row-actions"><button type="button" class="icon-button" data-be-up title="Monter">↑</button><button type="button" class="icon-button" data-be-down title="Descendre">↓</button><button type="button" class="icon-button danger" data-be-del title="Retirer ce champ">🗑</button></span></div>
-            <div class="form-grid">${extra}${['map', 'person_info', 'widget', 'stat', 'auto'].includes(f.type) ? '' : `<label>Aide <small>(facultatif)</small><input data-be="help" value="${esc(f.help)}" placeholder="Exemple de ce qu’il faut écrire"></label>`}${canRequire ? `<label class="checkbox-line"><input type="checkbox" data-be="required" ${f.required ? 'checked' : ''}> Obligatoire</label>` : ''}</div></div>`;
+        return extra;
     }
     function previewHtml(d) {
         const fake = {id: 0, data: {}, media: [], people: {}};
-        return `<div class="card span-12 h-be-preview h-cb-card"${/^#[0-9a-f]{6}$/i.test(String(d.color || '')) ? ` style="--cb-color:${d.color}" data-cb-color` : ''}><header class="card-head"><div class="card-title"><h3>${esc(d.icon || '🧩')} ${esc(d.name || 'Mon bloc')}</h3></div></header><div class="card-body">${d.description ? `<p class="muted">${esc(d.description)}</p>` : ''}<div class="form-grid">${d.fields.map(f => fieldInputHtml(f, '', fake, d.fields)).join('')}${d.fields.filter(f => f.type === 'media').map(f => `<label>${esc(f.label)}<input type="file" disabled></label>`).join('')}</div>${Number(d.labels) ? '<p><small>🏷️ Étiquettes</small></p>' : ''}</div></div>`;
+        return `<div class="card span-12 h-be-preview h-cb-card"${/^#[0-9a-f]{6}$/i.test(String(d.color || '')) ? ` style="--cb-color:${d.color}" data-cb-color` : ''}><header class="card-head"><div class="card-title"><h3>${esc(d.icon || '🧩')} ${esc(d.name || 'Mon bloc')}</h3></div></header><div class="card-body">${d.description ? `<p class="muted">${esc(d.description)}</p>` : ''}<div class="form-grid">${d.fields.map(f => fieldInputHtml(f, undefined, fake, d.fields)).join('')}${d.fields.filter(f => f.type === 'media').map(f => `<label>${esc(f.label)}<input type="file" disabled></label>`).join('')}</div>${Number(d.labels) ? '<p><small>🏷️ Étiquettes</small></p>' : ''}</div></div>`;
     }
     /** ⭐ un morceau dans l'éditeur (Enquêtes, Fiches) : titre, sorte, ↑ ↓ 🗑 ; ⚠️ s'il ne va plus dans une des cibles cochées */
     function partRowHtml(p, i, all, tg) {
@@ -963,7 +1010,7 @@
                 <label class="checkbox-line"><input type="checkbox" data-bd="labels" ${Number(d.labels) ? 'checked' : ''}> Pouvoir y mettre des étiquettes</label>` : ''}
                 <label>Créé par <small>(apparaît quand tu le partages)</small><input data-bd="author" value="${esc(d.author || '')}"></label></div></section>
             ${person ? `<section class="maintenance-panel"><h3>${hosts.length ? esc(i18n('2. Les champs (👤 Personnes)')) : '2. Les champs'}</h3><p class="muted">Clique sur un bouton pour ajouter un champ :</p>
-                <div class="h-be-palette">${FIELD_TYPES.map(([t, icon, label, help]) => `<button type="button" class="button small secondary" data-be-add="${t}" title="${esc(help)}">${icon} ${esc(label)}</button>`).join('')}</div>
+                ${FX ? FX.paletteHtml() : `<div class="h-be-palette">${FIELD_TYPES.map(([t, icon, label, help]) => `<button type="button" class="button small secondary" data-be-add="${t}" title="${esc(help)}">${icon} ${esc(label)}</button>`).join('')}</div>`}
                 <div data-be-fields>${d.fields.map((f, i) => fieldRowHtml(f, i, d.fields)).join('') || '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🧩</span><span class="empty-line-text">Aucun champ.</span></p>'}</div></section>` : ''}
             ${hosts.length ? `<section class="maintenance-panel h-be-parts-panel"><h3>${esc(i18n(person ? '2 bis. Les morceaux (🔍 Enquêtes, 🗂 Fiches)' : '2. Les morceaux'))}</h3><p class="muted">${esc(i18n('Clique sur une sorte pour l’ajouter à ton bloc. Règle sa forme dans l’aperçu (colonnes, champs…) : le contenu se remplit ensuite dans chaque enquête ou fiche.'))}</p>
                 ${partKindsHtml(tg, 'data-bp-add')}
@@ -1014,7 +1061,9 @@
             const pick = e.target.closest('[data-be-icon]');
             if (pick) { d.icon = pick.dataset.beIcon; ws.querySelector('[data-bd=icon]').value = d.icon; panel.hidden = true; preview(); }
         });
-        ws.querySelectorAll('[data-be-add]').forEach(b => b.addEventListener('click', () => { d.fields.push(newField(b.dataset.beAdd)); again(); setTimeout(() => { const rows = A().$$('.h-be-field'); rows[rows.length - 1]?.querySelector('[data-be=label]')?.select(); }, 0); }));
+        const addField = t => { d.fields.push(newField(t)); again(); setTimeout(() => { const rows = A().$$('.h-be-field'); rows[rows.length - 1]?.querySelector('[data-be=label]')?.select(); }, 0); };
+        if (FX && ws.querySelector('[data-fp]')) FX.bindPalette(ws.querySelector('[data-fp]'), addField); // 🧩 catégories, 🔍, ⚙ Ranger (heritage-champs-registre.js)
+        else ws.querySelectorAll('[data-be-add]').forEach(b => b.addEventListener('click', () => addField(b.dataset.beAdd)));
         const box = ws.querySelector('[data-be-fields]') || document.createElement('div');
         box.addEventListener('click', e => {
             const sn = e.target.closest('[data-be-stat-new]'), se = e.target.closest('[data-be-stat-edit]');

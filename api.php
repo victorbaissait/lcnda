@@ -759,7 +759,7 @@ try {
         'resistance_overview' => json_response(['people' => resistance_overview($pdo), 'kinds' => RESISTANCE_KINDS]),
         'voter' => json_response(voter_data($pdo, safe_int($_GET['person_id'] ?? 0))),
         'voter_overview' => json_response(['people' => voter_overview($pdo), 'elections' => VOTE_ELECTIONS]),
-        'custom_blocks_defs' => json_response(['blocks' => custom_blocks_defs($pdo), 'types' => CUSTOM_FIELD_TYPES]),
+        'custom_blocks_defs' => json_response(['blocks' => custom_blocks_defs($pdo), 'types' => custom_field_types()]),
         'export_custom_block_def' => export_custom_block_def($pdo, safe_int($_GET['id'] ?? 0)),
         'compare_people' => json_response(compare_people($pdo, safe_int($_GET['a'] ?? 0), safe_int($_GET['b'] ?? 0))),
         'help_requests' => json_response(help_requests_data($pdo, safe_text($_GET['status'] ?? 'open'))),
@@ -1228,6 +1228,7 @@ function site_defaults_allowed_keys(): array
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
         'genealogie-meteo', // 🌦 Météo d’autrefois
+        'genealogie-champs-rangement', // 🧩 Éditeur de blocs : rangement de la palette des sortes de champs (heritage-champs-registre.js)
         'genealogie-tout-chercher-criteres', // 🔎 Tout chercher : « 🧩 Mes critères » (app-tout-chercher-mon.js)
         'genealogie-tout-chercher', // 🔎 Tout chercher : recherches enregistrées (déjà dans SITE_DEFAULT_KEYS)
         'genealogie-fiches-ouvertes', // 👁 historique des fiches ouvertes : noté ou pas (app-tout-chercher-vues.js)

@@ -31,6 +31,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=2">
     <link rel="stylesheet" href="assets/css/heritage.css?v=301">
+    <link rel="stylesheet" href="assets/css/champs-plus.css?v=1"><!-- 🧩 champs des blocs : palette en catégories, ⚙ Ranger, nouvelles sortes (heritage-champs-*.js) -->
+    <link rel="stylesheet" href="assets/css/champs-plus-3.css?v=1"><!-- 🧩 champs 📝 textes et 🖼️ médias (heritage-champs-textes.js, heritage-champs-medias.js) -->
     <link rel="stylesheet" href="assets/css/recueil-etat.css?v=12">
     <link rel="stylesheet" href="assets/css/recueil-dossiers.css?v=1">
     <link rel="stylesheet" href="assets/css/transcription-actes.css?v=16">
@@ -1305,7 +1307,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=170"></script>
+<script src="assets/js/app-i18n.js?v=171"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1313,12 +1315,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=719" defer></script>
+<script src="assets/js/app.js?v=720" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=13" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
 <script src="assets/js/app-indicateurs.js?v=2" defer></script>
-<script src="assets/js/app-picker.js?v=38" defer></script>
+<script src="assets/js/app-picker.js?v=39" defer></script>
 <script src="assets/js/app-lieux-doublons.js?v=2" defer></script>
 <script src="assets/js/app-media-picker.js?v=5" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
@@ -1338,7 +1340,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-blocs-communs4.js?v=4" defer></script><!-- 🧱 lot 4 : parcours d’une vie, histoire d’une adresse, plan cadastral, témoignage oral, photo à dater, mots illisibles, bibliographie, où chercher, carte mentale, sommaire, confiance par fait, ce qui a changé, calendrier -->
 <script src="assets/js/heritage-blocs-communs5.js?v=4" defer></script><!-- 🧱 lot 5 : temps qu’il faisait, ciel ce jour-là, le lieu à l’époque, monnaies et mesures, carte ancienne superposée, foyer à une date, au même moment, liste Sosa, inventaire de biens, glossaire, avant / après, visite guidée, quiz, vote de la famille, à retenir, lecture à voix haute -->
 <script src="assets/js/heritage-blocs-communs6.js?v=3" defer></script><!-- 🧱 lot 6 : métier en détail, coût de la vie, prénoms à la mode, population du village, voyager à l’époque, savoir signer, langue du lieu, ce jour-là, images du lieu, ce qui manque, onglets, en savoir plus, espace, saut de page, bandeau -->
-<script src="assets/js/heritage-blocs-enquetes-2.js?v=1" defer></script><!-- 🧱 blocs d’enquête, 2e série : plan de recherche, recensement à dépouiller, table décennale, registres matricules, actes notariés, demandes en ligne, chronologie des indices, calcul de l’âge, bloc de la fiche d’une personne ; partage enquête ↔ fiches -->
+<script src="assets/js/heritage-blocs-enquetes-2.js?v=2" defer></script><!-- 🧱 blocs d’enquête, 2e série : plan de recherche, recensement à dépouiller, table décennale, registres matricules, actes notariés, demandes en ligne, chronologie des indices, calcul de l’âge, bloc de la fiche d’une personne ; partage enquête ↔ fiches -->
 <script src="assets/js/heritage-blocs-enquetes-2b.js?v=1" defer></script><!-- 🧱 suite : grille des écritures, parrains et témoins, arbre des noms, distances, rapport de preuve, pistes écartées, résumé en une phrase, passer le relais, envoyer vers une fiche -->
 <script src="assets/js/heritage-blocs-enquetes-3.js?v=1" defer></script><!-- 🧱 blocs d’enquête, 3e série : fil d’Ariane, cotes vues, même nom au même endroit, budget et temps passé, journal de recherche, ce qui ferait changer d’avis -->
 <script src="assets/js/heritage-blocs-modeles-3.js?v=1" defer></script><!-- 🧩 pièces des modèles de blocs, 3e série : photo numérotée, âges et durées calculés ; champs 🤖 des Personnes : âges et écarts, total des nombres -->
@@ -1465,7 +1467,14 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-calendar-more.js?v=7" defer></script>
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=31" defer></script>
-<script src="assets/js/heritage-more.js?v=451" defer></script>
+<script src="assets/js/heritage-champs-registre.js?v=1" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
+<script src="assets/js/heritage-more.js?v=452" defer></script>
+<script src="assets/js/heritage-champs-dates.js?v=1" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
+<script src="assets/js/heritage-champs-choix.js?v=1" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
+<script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
+<script src="assets/js/heritage-champs-lieux.js?v=1" defer></script><!-- 🧩 champs 📍 lieux : adresse sur la carte, coordonnées GPS (petite carte), lieu + date, trajet A → B et distance -->
+<script src="assets/js/heritage-champs-textes.js?v=1" defer></script><!-- 🧩 champs 📝 textes : texte mis en forme (assaini), tâches, tableau, extrait d’acte, titre de section, aide fixe, note privée 🔒 -->
+<script src="assets/js/heritage-champs-medias.js?v=1" defer></script><!-- 🧩 champs 🖼️ médias : média de l’app, image annotée, voix au micro, dessin ou signature, fichier (upload.php) -->
 <script src="assets/js/heritage-blocs-personne-plus.js?v=5" defer></script><!-- 🧩 15 blocs de la fiche en plus (adresses, lieux, frise avec le contexte, loisirs, recettes, apparence, papiers, biens, écrits, parrainages, fonctions, justice, à vérifier, chiffres, dates) -->
 <script src="assets/js/heritage-modeles-blocs.js?v=3" defer></script><!-- 🧩 les modèles de l’Éditeur de blocs (Personnes, Enquêtes, Fiches) -->
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>

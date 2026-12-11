@@ -1124,12 +1124,19 @@ function custom_blocks_purge(PDO $pdo): void
 }
 
 const CUSTOM_FIELD_TYPES = ['text', 'longtext', 'date', 'number', 'select', 'checkbox', 'url', 'person', 'place', 'media', 'person_info', 'map', 'journey', 'widget', 'stat', 'auto'];
+require_once __DIR__ . '/champs_plus.php'; // 🧩 les sortes de champs ajoutées (champs_plus_*.php) et les réglages communs : défaut, largeur, affichage conditionnel
+
+/** les 16 sortes de départ + celles du registre (lib/champs_plus.php) */
+function custom_field_types(): array
+{
+    return array_values(array_unique([...CUSTOM_FIELD_TYPES, ...champs_plus_types()]));
+}
 
 function custom_fields_clean(array $fields): array
 {
     $out = [];
     foreach ($fields as $f) {
-        if (!is_array($f) || !in_array($f['type'] ?? '', CUSTOM_FIELD_TYPES, true)) { continue; }
+        if (!is_array($f) || !in_array($f['type'] ?? '', custom_field_types(), true)) { continue; }
         $key = preg_replace('/[^a-z0-9_]/', '', strtolower((string) ($f['key'] ?? ''))) ?: 'f' . bin2hex(random_bytes(3));
         $out[] = ['key' => $key, 'type' => $f['type'], 'label' => mb_substr(safe_text($f['label'] ?? ''), 0, 80) ?: 'Champ', 'help' => mb_substr(safe_text($f['help'] ?? ''), 0, 200),
             'options' => array_values(array_filter(array_map(static fn($o) => mb_substr(safe_text($o), 0, 80), is_array($f['options'] ?? null) ? $f['options'] : []))),
@@ -1143,7 +1150,8 @@ function custom_fields_clean(array $fields): array
             + (in_array($f['type'], ['widget', 'stat'], true) ? ['widget' => preg_match('/^(cw_[a-z0-9]{4,24}|screen:[a-z_]{2,12}:[a-z0-9_]{1,40})$/i', (string) ($f['widget'] ?? '')) ? (string) $f['widget'] : '',
                 'height' => max(240, min(2000, safe_int($f['height'] ?? 560) ?: 560))] : [])
             // 🤖 Calculé par l'app : lieux de sa vie, frise avec le contexte, sa vie en chiffres, dates à retenir…
-            + ($f['type'] === 'auto' ? ['calc' => in_array($f['calc'] ?? '', CUSTOM_AUTO_CALCS, true) ? $f['calc'] : 'figures'] : []);
+            + ($f['type'] === 'auto' ? ['calc' => in_array($f['calc'] ?? '', CUSTOM_AUTO_CALCS, true) ? $f['calc'] : 'figures'] : [])
+            + champs_plus_common($f); // 🧩 39-40 : valeur par défaut, largeur, affichage conditionnel ; réglages des sortes ajoutées
     }
     return $out;
 }
@@ -1289,6 +1297,7 @@ function custom_blocks_for_person(PDO $pdo, int $personId): array
         $personIds = [];
         foreach ($entries as &$e) {
             $e['data'] = json_decode((string) $e['data_json'], true) ?: []; unset($e['data_json']);
+            if (function_exists('champs_plus_private_split')) { champs_plus_private_split($d['fields'], $e); } // 🔒 33 : la note privée hors de « data » (propriétaire seulement)
             $e['media'] = $media[(int) $e['id']] ?? [];
             $e['labels'] = $labels[(int) $e['id']] ?? [];
             foreach ($d['fields'] as $f) { if ($f['type'] === 'person' && !empty($e['data'][$f['key']])) { $personIds[] = (int) $e['data'][$f['key']]; } }
@@ -1298,8 +1307,17 @@ function custom_blocks_for_person(PDO $pdo, int $personId): array
         foreach ($entries as &$e) {
             $e['people'] = [];
             foreach ($d['fields'] as $f) {
-                if ($f['type'] === 'person' && !empty($e['data'][$f['key']])) { $e['people'][$f['key']] = $people[(int) $e['data'][$f['key']]] ?? null; }
+                if ($f['type'] === 'person' && !empty($e['data'][$f['key']])) {
+                    $e['people'][$f['key']] = $people[(int) $e['data'][$f['key']]] ?? null;
+                    // 🔒 en consultation (kiosque, invité, site) : jamais le nom d'un vivant ni d'une fiche confidentielle
+                    if ($e['people'][$f['key']] && function_exists('kiosk_state') && !empty(kiosk_state()['on'])) {
+                        if (!function_exists('enqb_person')) { require_once __DIR__ . '/enquete_blocs.php'; }
+                        $q = enqb_person($pdo, (int) $e['data'][$f['key']]);
+                        if (!$q || $q['private'] || $q['living']) { $e['people'][$f['key']] = ['id' => 0, 'first_name' => $q && $q['private'] ? 'Fiche confidentielle' : 'Personne vivante', 'last_name' => '', 'hid' => 1]; $e['data'][$f['key']] = 0; }
+                    }
+                }
                 if ($f['type'] === 'person_info') { $src = $f['from'] === 'self' ? $personId : (int) ($e['data'][$f['from']] ?? 0); $e['data'][$f['key']] = person_info_value($pdo, $src, $f['info']); }
+                if (array_key_exists($f['key'], $e['data']) && champs_plus_def((string) $f['type'])) { $e['data'][$f['key']] = champs_plus_load($pdo, $f, $e['data'][$f['key']]); } // 🧩 noms relus, 🔒 vivants cachés en consultation (lib/champs_plus_liens.php)
             }
         }
         unset($e);
@@ -1345,10 +1363,15 @@ function save_custom_block_entry(PDO $pdo, array $data): array
                 break;
             case 'media': case 'person_info': case 'map': case 'auto': case 'widget': case 'stat': break;
             case 'longtext': $clean[$f['key']] = mb_substr((string) ($v ?? ''), 0, 40000); break;
-            default: $clean[$f['key']] = mb_substr(safe_text($v ?? ''), 0, 2000);
+            default:
+                if (champs_plus_def((string) $f['type'])) { $cv = champs_plus_value($pdo, $f, $v); if ($cv !== null) { $clean[$f['key']] = $cv; } break; } // 🧩 sortes ajoutées
+                $clean[$f['key']] = mb_substr(safe_text(is_scalar($v) ? $v : ''), 0, 2000);
         }
-        if (!empty($f['required']) && in_array($f['type'], ['text', 'longtext', 'date', 'select', 'person'], true) && ($clean[$f['key']] ?? '') === '') { throw new RuntimeException(i18n_t('Le champ « {label} » est obligatoire.', ['label' => $f['label']])); }
     }
+    foreach ($fields as $f) { // 39-40 : obligatoire, sauf si le champ est caché par sa condition
+        if (!champs_plus_required_ok($f, $clean, $fields)) { throw new RuntimeException(i18n_t('Le champ « {label} » est obligatoire.', ['label' => $f['label']])); }
+    }
+    if (function_exists('champs_plus_private_keep')) { champs_plus_private_keep($pdo, $id, $fields, $in, $clean); } // 🔒 33 : la note privée gardée si l'outil ne l'envoie pas
     $json = json_encode($clean, JSON_UNESCAPED_UNICODE);
     if ($id) {
         $own = $pdo->prepare('SELECT 1 FROM custom_block_entries WHERE id=? AND block_id=? AND person_id=?'); $own->execute([$id, $blockId, $personId]);

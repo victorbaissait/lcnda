@@ -26,7 +26,8 @@ const PICKER_KINDS = ['person', 'place', 'source', 'media', 'investigation', 'ba
     'pet', 'tsite', 'agroup', // 🐾 animaux (fiches « pets »), 🏞 sites de suivi, 👥 groupes d'animaux (lib/suivi.php)
     'health', // 🩺 maladies notées (lib/sante.php) : rien tant que « Santé de la famille » est cachée
     'custommap', 'branch', 'maplayer', // 🗺 Mes cartes, 🌿 branches, ✏️ mes couches de la Carte (lib/cartes_perso.php)
-    'citation']; // 🔖 citations de sources (source_links : source, page, ce qui est cité — ⚖️ dossiers de preuve, lib/preuve.php)
+    'citation', // 🔖 citations de sources (source_links : source, page, ce qui est cité — ⚖️ dossiers de preuve, lib/preuve.php)
+    'tresor', 'basket']; // ✨ trésors, 🧺 paniers (picker_tresors, picker_baskets : lib/champs_plus_liens.php — champ « Lien vers un autre élément de l'app »)
 const PICKER_LABELS = [
     'person' => '👤 Personnes', 'place' => '📍 Lieux', 'source' => '📚 Sources', 'media' => '🖼 Médias',
     'investigation' => '🔍 Enquêtes', 'battue' => '🔦 Battues', 'label' => '🏷 Étiquettes', 'house' => '🏠 Maisons',
@@ -46,6 +47,7 @@ const PICKER_LABELS = [
     'health' => '🩺 Santé',
     'custommap' => '🗺 Mes cartes', 'branch' => '🌿 Branches', 'maplayer' => '✏️ Mes couches',
     'citation' => '🔖 Citations',
+    'tresor' => '✨ Trésors', 'basket' => '🧺 Paniers',
 ];
 // pays tapés en abrégé après un nom de lieu (« springfield usa »)
 const PICKER_COUNTRY_ALIASES = [
@@ -219,6 +221,8 @@ function picker_kind(PDO $pdo, string $kind, string $q, int $offset, int $limit,
             'probate' => function_exists('picker_probates') ? picker_probates($pdo, $q, $offset, $limit) : ['total' => 0, 'items' => []], // ⚖️ lib/successions.php
             'graph' => function_exists('picker_graphs') ? picker_graphs($pdo, $q, $offset, $limit, $opts) : ['total' => 0, 'items' => []],
             'citation' => function_exists('picker_citations') ? picker_citations($pdo, $q, $offset, $limit) : ['total' => 0, 'items' => []], // 🔖 lib/preuve.php
+            'tresor' => function_exists('picker_tresors') ? picker_tresors($pdo, $q, $offset, $limit) : ['total' => 0, 'items' => []], // ✨ lib/champs_plus_liens.php
+            'basket' => function_exists('picker_baskets') ? picker_baskets($pdo, $q, $offset, $limit) : ['total' => 0, 'items' => []], // 🧺 lib/champs_plus_liens.php
             // 🔗 sortes du widget « Raccourcis » (lib/widget_links.php) : fiches, Atelier, tableaux, mises en page, diagrammes, cartes, transcriptions
             'photomap' => (static function () use ($pdo, $q, $offset, $limit) { require_once __DIR__ . '/photomaps.php'; return picker_photomaps($pdo, $q, $offset, $limit); })(), // 📸 lib/photomaps.php
             'custommap', 'branch', 'maplayer' => (static function () use ($pdo, $q, $offset, $limit, $kind) { require_once __DIR__ . '/cartes_perso.php'; return match ($kind) { 'custommap' => picker_custom_maps($pdo, $q, $offset, $limit), 'branch' => picker_branches($pdo, $q, $offset, $limit), default => picker_map_layers($pdo, $q, $offset, $limit) }; })(), // 🗺 lib/cartes_perso.php

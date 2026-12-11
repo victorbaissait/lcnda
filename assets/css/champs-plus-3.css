@@ -1,0 +1,102 @@
+/* 🧩 Champs des blocs : 📝 textes et mise en forme (27-33) et 🖼️ médias (34-38) — heritage-champs-textes.js, heritage-champs-medias.js.
+ * Style maison : bordures noires nettes, coins carrés, rien ne déborde à 390 px (les tableaux défilent dans leur cadre), thème sombre. */
+
+/* 27 🅰️ texte mis en forme */
+.h-fx-rich-ed { display: grid; gap: 4px; min-width: 0; }
+.h-fx-rich-bar { display: flex; flex-wrap: wrap; gap: 4px; }
+.h-fx-rich-bar .button { min-width: 34px; padding-inline: 6px; }
+.h-fx-rich-area { min-height: 6.5em; max-height: 60vh; overflow: auto; border: 2px solid var(--ink); background: var(--card-bg); color: inherit; padding: 8px 10px; overflow-wrap: anywhere; }
+.h-fx-rich-area:focus { outline: 3px solid var(--blue); outline-offset: 0; }
+.h-fx-linkrow { display: flex; gap: 6px; min-width: 0; }
+.h-fx-linkrow[hidden] { display: none; }
+.h-fx-linkrow input { flex: 1 1 auto; min-width: 0; }
+.h-fx-rich, .h-fx-rich-area { font-weight: normal; line-height: 1.45; }
+.h-fx-rich p, .h-fx-rich-area p { margin: 0 0 .4em; }
+.h-fx-rich ul, .h-fx-rich ol, .h-fx-rich-area ul, .h-fx-rich-area ol { margin: .2em 0 .4em; padding-left: 1.4em; }
+.h-fx-rich a, .h-fx-rich-area a { color: var(--blue); text-decoration: underline; }
+
+/* 28 ☑️ tâches */
+.h-fx-tasks, .h-fx-table-ed, .h-fx-act, .h-fx-anno-ed, .h-fx-draw, .h-fx-voice, .h-fx-file, .h-fx-mpick { display: grid; gap: 6px; min-width: 0; }
+.h-fx-tlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.h-fx-trow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.h-fx-trow [data-fx-ttext] { flex: 1 1 auto; min-width: 0; }
+.h-fx-trow .h-row-actions { display: inline-flex; flex: none; }
+.h-fx-tfoot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
+.h-fx-tasklist { list-style: none; margin: 0 0 4px; padding: 0; font-weight: normal; }
+.h-fx-tasklist li.is-done { text-decoration: line-through; color: var(--muted); }
+
+/* 29 ▦ tableau : il défile dans son cadre, jamais la page */
+.h-fx-tscroll { max-width: 100%; overflow-x: auto; border: 2px solid var(--ink); }
+.h-fx-table, .h-fx-tedit { border-collapse: collapse; width: 100%; font-weight: normal; }
+.h-fx-table th, .h-fx-table td { border: 1px solid var(--ink); padding: 4px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; min-width: 5em; }
+.h-fx-table th { background: var(--paper); font-weight: 700; }
+.h-fx-tedit th, .h-fx-tedit td { border: 1px solid var(--ink); padding: 2px; }
+.h-fx-tedit input { width: 100%; min-width: 7em; border: 0; }
+.h-fx-thcell { display: flex; gap: 2px; align-items: center; }
+.h-fx-thcell input { font-weight: 700; }
+
+/* 30 📜 extrait d'acte ; 35 🏷 image annotée : l'image où l'on glisse */
+.h-fx-stage { position: relative; display: block; max-width: 100%; border: 2px solid var(--ink); touch-action: none; user-select: none; cursor: crosshair; line-height: 0; }
+.h-fx-stage[hidden] { display: none; }
+.h-fx-stage img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; pointer-events: none; }
+.h-fx-rect, .h-fx-zone { position: absolute; border: 2px solid var(--blue); background: rgb(0 102 204 / .12); box-shadow: 0 0 0 1px #fff; pointer-events: none; }
+.h-fx-rect[hidden] { display: none; }
+.h-fx-zone b { position: absolute; left: -2px; top: -2px; background: var(--blue); color: #fff; font-size: 11px; line-height: 1.4; padding: 0 4px; }
+.h-fx-acthelp { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.h-fx-acthelp[hidden] { display: none; }
+.h-fx-actpick { min-width: 0; }
+.h-fx-actview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; font-weight: normal; }
+.h-fx-actview.is-textonly { grid-template-columns: minmax(0, 1fr); }
+.h-fx-crop { position: relative; display: block; width: 100%; overflow: hidden; padding: 0; border: 2px solid var(--ink); background: var(--paper); cursor: zoom-in; }
+.h-fx-crop img { position: absolute; max-width: none; display: block; }
+.h-fx-acttx { white-space: normal; overflow-wrap: anywhere; font-family: Georgia, serif; line-height: 1.5; }
+@media (max-width: 640px) { .h-fx-actview { grid-template-columns: minmax(0, 1fr); } }
+.h-fx-zlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.h-fx-zrow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.h-fx-zrow b { flex: none; min-width: 1.6em; text-align: center; background: var(--blue); color: #fff; }
+.h-fx-zrow input { flex: 1 1 auto; min-width: 0; }
+.h-fx-anno { margin: 0; display: grid; gap: 6px; font-weight: normal; }
+.h-fx-annostage { position: relative; display: inline-block; max-width: 100%; line-height: 0; border: 2px solid var(--ink); }
+.h-fx-annostage img { display: block; max-width: 100%; height: auto; }
+.h-fx-zlegend { margin: 0; padding-left: 1.6em; }
+
+/* 31 🔖 section ; 32 💡 aide fixe */
+.h-fx-section { border-bottom: 3px solid var(--ink); margin-top: 8px; padding-bottom: 2px; font-weight: 800; font-size: 1.05em; }
+.h-fx-section.is-line { border-bottom-width: 2px; min-height: 0; }
+.data-row:has(> dd > .h-fx-sep) { display: block; border-bottom: 3px solid var(--ink); padding-bottom: 2px; margin-top: 8px; }
+.data-row:has(> dd > .h-fx-sep) dt { color: inherit; font-size: 1.05em; font-weight: 800; }
+.data-row:has(> dd > .h-fx-sep.is-line) { border-bottom-width: 2px; }
+.data-row:has(> dd > .h-fx-sep.is-line) dt { font-size: .85em; font-weight: 600; color: var(--muted); }
+.h-fx-sep { display: none; }
+.h-fx-helpbox { border: 2px solid var(--ink); border-left-width: 6px; background: var(--card-bg); padding: 8px 12px; font-weight: normal; overflow-wrap: anywhere; }
+
+/* 33 🔒 note privée : seulement à l'écran du propriétaire ; jamais imprimée */
+.h-fx-privbox { display: grid; gap: 4px; min-width: 0; }
+.h-fx-privwarn { margin: 0; font-size: .9em; border: 2px dashed var(--ink); padding: 4px 8px; }
+.h-fx-priv { border: 2px dashed var(--ink); padding: 6px 10px; font-weight: normal; overflow-wrap: anywhere; }
+.h-fx-priv p { margin: 4px 0 0; }
+@media print { .h-fx-priv, .data-row:has(.h-fx-priv) { display: none !important; } }
+body.k-print-doc .h-fx-priv, body.k-print-doc .data-row:has(.h-fx-priv), body.is-kiosk .data-row:has(.h-fx-priv) { display: none !important; }
+
+/* 34-38 🖼️ médias */
+.h-fx-mprev:empty { display: none; }
+.h-fx-mimg { display: inline-block; padding: 0; border: 2px solid var(--ink); background: var(--paper); cursor: zoom-in; max-width: 100%; line-height: 0; }
+.h-fx-mimg img { display: block; max-width: min(100%, 360px); max-height: 260px; height: auto; }
+.h-fx-mimg.is-small img { max-height: 60px; }
+.h-fx-maudio { display: grid; gap: 2px; min-width: 0; max-width: 100%; }
+.h-fx-maudio audio { width: 100%; max-width: 360px; }
+.h-fx-mvideo { display: block; max-width: 100%; max-height: 300px; border: 2px solid var(--ink); }
+.h-fx-mfile { overflow-wrap: anywhere; }
+.h-fx-vbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
+.h-fx-fbtn { cursor: pointer; }
+.h-fx-vbar .is-on { background: #c0261c; border-color: #c0261c; color: #fff; }
+.h-fx-dbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.h-fx-pen { width: 28px; height: 28px; border: 2px solid var(--ink); background: var(--c); cursor: pointer; padding: 0; }
+.h-fx-pen.is-on { outline: 3px solid var(--blue); outline-offset: 2px; }
+.h-fx-pad { display: block; width: 100%; max-width: 800px; height: auto; aspect-ratio: 800 / 360; border: 2px solid var(--ink); background: #fff; touch-action: none; cursor: crosshair; box-shadow: 4px 4px 0 var(--blue); }
+.h-fx-pad.is-sign { max-width: 600px; aspect-ratio: 600 / 200; }
+.h-fx-dold { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.h-fx-dold[hidden] { display: none; }
+.h-fx-drawing .h-fx-mimg { background: #fff; }
+.h-fx-drawing.is-sign img { max-height: 90px; }
+:root[data-theme="dark"] .h-fx-rect, :root[data-theme="dark"] .h-fx-zone { box-shadow: 0 0 0 1px #000; }

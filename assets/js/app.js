@@ -407,6 +407,7 @@
         'genealogie-fiche-blocs-portee', // 👁 ＋ cacher / ajouter un bloc depuis la fiche : le dernier choix « toutes les fiches » ou « cette fiche » (app-fiche-blocs-direct.js)
         'genealogie-dashboard-blocks','genealogie-dashboard-widget-catalog-order','genealogie-dashboard-widget-catalog-hidden','genealogie-events-filter','genealogie-stats-colors','genealogie-stats-colors-presets',
         'genealogie-meteo', // 🌦 Météo d’autrefois (heritage-meteo.js)
+        'genealogie-champs-rangement', // 🧩 Éditeur de blocs : rangement de la palette des sortes de champs (catégories, ordre, masquées ; heritage-champs-registre.js)
         'genealogie-elections', // 🗳 Élections d’autrefois (heritage-elections.js)
         'genealogie-gov', // 🏰 Lieux anciens GOV (heritage-gov.js)
         'genealogie-gender-colors','genealogie-tree-card-fields','genealogie-identity-name-variants-display','genealogie-sources-defaut',

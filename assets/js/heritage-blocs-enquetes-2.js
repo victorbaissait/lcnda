@@ -279,7 +279,8 @@
     const BPP = () => ext.bpp;
     const pbCat = k => { const B = BPP(); return B ? (B.byKey(k) || arr(B.MERGED).find(x => x.key === k) || null) : null; };
     const pbAll = () => { const B = BPP(); return B ? [...arr(B.CATALOGUE), ...arr(B.MERGED)] : []; };
-    const fval = (f, en) => { const v = obj(en.data)[f.key]; if (v === undefined || v === null || v === '' || v === false) return ''; if (f.type === 'person') return obj(en.people?.[f.key]).name || ''; if (f.type === 'place') return obj(v).text || ''; if (f.type === 'checkbox') return '✓'; if (Array.isArray(v) || typeof v === 'object') return ''; return String(v); };
+    const fval = (f, en, fields) => { const v = obj(en.data)[f.key], FX = window.LCNDA_FIELDS; if (FX?.get(f.type) && !FX.get(f.type).builtin) return FX.condOk(f, en.data, fields) ? FX.text(f, v, {entry: en, data: obj(en.data), fields}) : ''; // 🧩 sortes ajoutées (heritage-champs-*.js)
+        if (v === undefined || v === null || v === '' || v === false) return ''; if (f.type === 'person') return obj(en.people?.[f.key]).name || ''; if (f.type === 'place') return obj(v).text || ''; if (f.type === 'checkbox') return '✓'; if (Array.isArray(v) || typeof v === 'object') return ''; return String(v); };
     function pblockHtml(c, o, H) {
         const cat = pbCat(c.key), pid = pidOf(c, H);
         const pick = o.ro || o.plain ? '' : `<label class="enq-k7-pbsel">${esc(T('Le bloc'))} <select data-k7-pb-key>${pbAll().map(x => `<option value="${esc(x.key)}"${x.key === c.key ? ' selected' : ''}>${esc(x.icon)} ${esc(T(x.name))}</option>`).join('')}</select></label>`;
@@ -296,7 +297,7 @@
         const def = arr(obj(detail.heritage).custom_blocks).find(b => b.builtin === c.key), fields = def ? arr(def.fields) : B.fieldsOf(cat);
         const autos = fields.filter(f => f.type === 'auto').map(f => B.autoHtml(f, def || {fields}, detail)).join('');
         const shown = fields.filter(f => !['auto', 'map', 'media', 'widget', 'stat', 'journey'].includes(f.type));
-        const entries = arr(def?.entries).map(en => shown.map(f => [f.label, fval(f, en)]).filter(x => x[1]));
+        const entries = arr(def?.entries).map(en => shown.map(f => [f.label, fval(f, en, fields)]).filter(x => x[1]));
         const list = entries.length ? `<ul class="enq-k7-rows enq-k7-pb">${entries.map(en => `<li>${en.map(([l, v]) => `<span><small class="muted">${esc(l)} :</small> ${esc(v)}</span>`).join(' · ')}</li>`).join('')}</ul>` : (shown.length ? empty(cat.icon, T('Rien de rempli sur sa fiche pour ce bloc.')) : '');
         return top + autos + list + (o.ro || o.plain || kioskOn() ? '' : `<p>${btn(`data-enq-pp="${pid}"`, `↗ ${esc(T('Remplir sur sa fiche'))}`)}</p>`);
     }
