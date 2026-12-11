@@ -1,0 +1,89 @@
+/* LCNDA — 🧠 Casse-tête solo : ▦ Logimages, 🧮 Sudoku, ⚪ Solitaire à billes, 🗼 Tours de Hanoï, 💡 Interrupteurs
+ * (assets/js/app-jeu-casse-tete.js et app-jeu-casse-tete2.js). Même allure que les autres jeux (jeux-plateau.css, jeux-reflexion.css) :
+ * noir et blanc, bordures nettes, coins carrés ; rien ne déborde à 390 px (les grandes grilles défilent dans leur cadre). */
+.jct-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.jct-scroll { overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
+
+/* ── ▦ Logimages ── */
+.jlg-board { display: grid; grid-template-columns: var(--clue) repeat(var(--n), var(--cell)); grid-template-rows: var(--clue) repeat(var(--n), var(--cell)); width: max-content; margin: 0 auto; border: 3px solid #000; background: #000; gap: 1px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.jlg-corner { background: #fff; }
+.jlg-clue { background: #f4f1e8; color: #111; display: flex; gap: 4px; font-weight: 800; font-size: clamp(10px, calc(var(--cell) * .5), 15px); line-height: 1; padding: 3px; overflow: hidden; }
+.jlg-clue.jlg-kr { justify-content: flex-end; align-items: center; }
+.jlg-clue.jlg-kc { flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.jlg-clue.is-done { color: #9a9a9a; }
+.jlg-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 0; background: #fff; color: #888; font: inherit; font-weight: 700; font-size: calc(var(--cell) * .55); line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.jlg-c.is-on { background: #111; color: #fff; }
+.jlg-c.is-x { color: #8a8a8a; }
+.jlg-c.b5r { box-shadow: 2px 0 0 #000; position: relative; z-index: 1; }
+.jlg-c.b5b { box-shadow: 0 2px 0 #000; position: relative; z-index: 1; }
+.jlg-c.b5r.b5b { box-shadow: 2px 0 0 #000, 0 2px 0 #000, 2px 2px 0 #000; }
+.jlg-c.is-wrong { box-shadow: inset 0 0 0 3px #d93636; }
+.jlg-c.is-hint { box-shadow: inset 0 0 0 3px #198754; }
+.jlg-c:focus-visible, .jsd-c:focus-visible, .jsb-h:focus-visible, .jin-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; position: relative; z-index: 2; }
+.jlg-board.is-won { box-shadow: 0 0 0 3px #198754; }
+.jlg-board.is-won .jlg-c { cursor: default; }
+
+/* ── 🧮 Sudoku ── */
+.jsd-board { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell); width: max-content; max-width: 100%; margin: 0 auto; border: 3px solid #000; background: #9a9a9a; gap: 1px; user-select: none; -webkit-user-select: none; }
+.jsd-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 0; background: #fff; color: #1d4ed8; font: inherit; font-weight: 700; font-size: calc(var(--cell) * .55); line-height: 1; display: grid; place-items: center; cursor: pointer; position: relative; }
+.jsd-c.is-given { color: #111; font-weight: 900; }
+.jsd-c.br { box-shadow: 2px 0 0 #000; z-index: 1; }
+.jsd-c.bb { box-shadow: 0 2px 0 #000; z-index: 1; }
+.jsd-c.br.bb { box-shadow: 2px 0 0 #000, 0 2px 0 #000, 2px 2px 0 #000; }
+.jsd-c.is-peer { background: #eef3ff; }
+.jsd-c.is-same { background: #dbe7ff; }
+.jsd-c.is-sel { background: #bcd2ff; }
+.jsd-c.is-bad { color: #b42318; background: #fde2df; }
+.jsd-c.is-hint { outline: 3px solid #198754; outline-offset: -3px; }
+.jsd-notes { display: grid; grid-template-columns: repeat(var(--nc), 1fr); width: 92%; height: 92%; }
+.jsd-notes i { font-style: normal; font-size: calc(var(--cell) * .22); font-weight: 600; color: #555; display: grid; place-items: center; line-height: 1; }
+.jsd-pad { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+.jsd-pad .button { min-width: 40px; font-weight: 800; }
+.jsd-board.is-won { box-shadow: 0 0 0 3px #198754; }
+
+/* ── ⚪ Solitaire à billes ── */
+.jsb-board { display: grid; grid-template-columns: repeat(7, var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 0 auto; padding: 8px; background: #c8a46e; border: 3px solid #000; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
+.jsb-off { width: var(--cell); height: var(--cell); }
+.jsb-h { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; position: relative; }
+.jsb-h::before { content: ""; position: absolute; width: 34%; height: 34%; border-radius: 50%; background: #6e5230; box-shadow: inset 0 2px 2px rgba(0, 0, 0, .5); }
+.jsb-h.is-mid::before { box-shadow: inset 0 2px 2px rgba(0, 0, 0, .5), 0 0 0 2px #000; }
+.jsb-h i { width: 74%; height: 74%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 12%, #9fc0f0 30%, #1d4ed8 80%); box-shadow: 0 2px 0 rgba(0, 0, 0, .5); position: relative; z-index: 1; pointer-events: none; }
+.jsb-h.is-sel i { outline: 3px solid #000; outline-offset: 2px; transform: translateY(-2px); }
+.jsb-h.is-to::after { content: ""; position: absolute; width: 56%; height: 56%; border-radius: 50%; border: 3px dashed #000; }
+.jsb-h.is-hint { box-shadow: inset 0 0 0 3px #198754; }
+.jsb-board.is-won { box-shadow: 4px 4px 0 #198754; }
+
+/* ── 🗼 Tours de Hanoï ── */
+.jhn-board { display: grid; grid-template-columns: repeat(3, var(--pw)); gap: 8px; width: max-content; max-width: 100%; margin: 0 auto; }
+.jhn-peg { width: var(--pw); min-height: calc(var(--dh) * (var(--n) + 1) + 40px); padding: 6px 4px 4px; margin: 0; border: 3px solid #000; background: #fff; box-shadow: 4px 4px 0 #1d4ed8; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 4px; cursor: pointer; font: inherit; color: #111; position: relative;
+    background-image: linear-gradient(#7c4a24, #7c4a24); background-size: 8px calc(100% - 34px); background-position: 50% 6px; background-repeat: no-repeat; }
+.jhn-peg small { font-weight: 800; border-top: 6px solid #7c4a24; padding-top: 2px; }
+.jhn-stack { display: flex; flex-direction: column-reverse; align-items: center; }
+.jhn-d { width: var(--w); height: var(--dh); margin-top: 2px; background: var(--dc); border: 2px solid #000; color: #fff; font-weight: 800; font-size: 11px; line-height: calc(var(--dh) - 4px); text-shadow: 0 0 2px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; position: relative; z-index: 1; }
+.jhn-d.is-up { transform: translateY(-10px); box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
+.jhn-peg.is-sel { background-color: #eef3ff; }
+.jhn-peg.is-from { box-shadow: 4px 4px 0 #198754; }
+.jhn-peg.is-to { outline: 3px dashed #198754; outline-offset: 2px; }
+.jhn-peg:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.jhn-board.is-won .jhn-peg.is-goal { box-shadow: 4px 4px 0 #198754; }
+.jhn-names { margin: 6px 0; padding-left: 0; list-style: none; font-size: 13px; }
+.jhn-names li { display: flex; align-items: center; gap: 6px; }
+.jhn-names i { width: 14px; height: 10px; background: var(--dc); border: 1px solid #000; flex: none; }
+
+/* ── 💡 Interrupteurs ── */
+.jin-board { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell); gap: 6px; padding: 8px; width: max-content; max-width: 100%; margin: 0 auto; background: #222; border: 3px solid #000; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
+.jin-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 2px solid #000; background: #3a3a3a; display: grid; place-items: center; cursor: pointer; }
+.jin-c i { width: 54%; height: 54%; border-radius: 50%; background: #555; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .4); pointer-events: none; }
+.jin-c.is-on { background: #fff3c4; }
+.jin-c.is-on i { background: radial-gradient(circle at 40% 35%, #fff 0 18%, #ffd84a 45%, #e8a400 90%); box-shadow: 0 0 12px 3px rgba(255, 216, 74, .8); }
+.jin-c.is-hint { outline: 3px solid #198754; outline-offset: -3px; }
+.jin-board.is-won { box-shadow: 4px 4px 0 #198754; }
+
+@media (max-width: 520px) {
+    .jhn-d { font-size: 9px; }
+}
+/* ── mode sombre : les plateaux gardent leurs couleurs ; le cadre et le texte suivent ── */
+:root[data-theme="dark"] .jlg-board, :root[data-theme="dark"] .jsd-board, :root[data-theme="dark"] .jsb-board, :root[data-theme="dark"] .jin-board { border-color: #8a8a8a; }
+:root[data-theme="dark"] .jhn-peg { background-color: #1e1e1e; color: #eee; border-color: #8a8a8a; }
+:root[data-theme="dark"] .jhn-peg.is-sel { background-color: #24324d; }
+:root[data-theme="dark"] .jhn-names i { border-color: #ddd; }

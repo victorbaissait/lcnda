@@ -50,14 +50,27 @@
 
     /* ═════════ 🔢 14. Le sudoku des portraits ═════════ */
     /** une grille n × n (4 : cases 2 × 2 ; 6 : cases 2 lignes × 3 colonnes) → {sol, puz} ; la grille n'a qu'une solution */
-    B.sudoku = (n, seed) => { const R = ext.tresors.T.rng(seed), bh = 2, bw = n / 2, sh = Q().shuffle;
+    B.sudoku = (n, seed) => B.sudokuCore(n, ext.tresors.T.rng(seed), {keep: n === 4 ? 5 : 14, shuffle: Q().shuffle});
+    /**
+     * le générateur, sans écran ni arbre (repris aussi par le 🔢 sudoku jouable de la page Jeu, app-jeu-casse-tete-moteur.js) :
+     * n = 4 (cases 2 × 2), 6 (2 × 3) ou 9 (3 × 3) ; R : hasard à graine ; keep : nombre d'indices visés (on n'enlève un chiffre que si
+     * la grille garde une seule solution) → {sol, puz, bh, bw} (valeurs 0 … n − 1, −1 = case vide)
+     */
+    B.sudokuCore = (n, R, {keep = n === 4 ? 5 : n === 6 ? 14 : 28, shuffle} = {}) => {
+        const sh = shuffle || ((a, r) => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; });
+        const bh = n === 9 ? 3 : 2, bw = n / bh;
         const band = a => a.flatMap(x => x), rows = band(sh([...Array(n / bh).keys()], R).map(b => sh([...Array(bh).keys()], R).map(r => b * bh + r))), cols = band(sh([...Array(n / bw).keys()], R).map(b => sh([...Array(bw).keys()], R).map(c => b * bw + c))), sym = sh([...Array(n).keys()], R);
         const sol = rows.map(r => cols.map(c => sym[(bw * (r % bh) + Math.floor(r / bh) + c) % n]));
         const ok = (g, r, c, v) => { for (let i = 0; i < n; i++) if (g[r][i] === v || g[i][c] === v) return false; const r0 = r - r % bh, c0 = c - c % bw; for (let i = 0; i < bh; i++) for (let j = 0; j < bw; j++) if (g[r0 + i][c0 + j] === v) return false; return true; };
-        const count = (g, lim = 2) => { for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (g[r][c] < 0) { let t = 0; for (let v = 0; v < n && t < lim; v++) if (ok(g, r, c, v)) { g[r][c] = v; t += count(g, lim - t); g[r][c] = -1; } return t; } return 1; };
-        const puz = sol.map(r => r.slice()), cells = sh([...Array(n * n).keys()], R), keep = n === 4 ? 5 : 14;
+        // compter les solutions (jusqu'à lim) : on remplit d'abord la case qui a le moins de possibilités (rapide aussi en 9 × 9)
+        const count = (g, lim = 2) => {
+            let br = -1, bc = -1, bl = null;
+            for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (g[r][c] < 0) { const l = []; for (let v = 0; v < n; v++) if (ok(g, r, c, v)) l.push(v); if (!l.length) return 0; if (!bl || l.length < bl.length) { br = r; bc = c; bl = l; } }
+            if (!bl) return 1;
+            let t = 0; for (const v of bl) { if (t >= lim) break; g[br][bc] = v; t += count(g, lim - t); g[br][bc] = -1; } return t; };
+        const puz = sol.map(r => r.slice()), cells = sh([...Array(n * n).keys()], R);
         for (const k of cells) { const r = Math.floor(k / n), c = k % n, v = puz[r][c]; if (puz.flat().filter(x => x >= 0).length <= keep) break; puz[r][c] = -1; if (count(puz.map(x => x.slice())) !== 1) puz[r][c] = v; }
-        return {sol, puz}; };
+        return {sol, puz, bh, bw}; };
     async function renderSudoku(host, T) {
         Q().css(); const tr = await T.tree(), pool = players(tr).sort((a, b) => (b.portrait ? 1 : 0) - (a.portrait ? 1 : 0));
         if (pool.length < 4) { host.innerHTML = T.empty(i18n('Il faut au moins quatre ancêtres pour le sudoku.'), {icon: '🔢'}); return; }

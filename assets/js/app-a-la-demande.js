@@ -27,6 +27,7 @@
             'app-jeu-2048-moteur.js?v=1', 'app-jeu-2048.js?v=1', 'app-jeu-demineur-moteur.js?v=1', 'app-jeu-demineur.js?v=1', 'app-jeu-mahjong-moteur.js?v=1', 'app-jeu-mahjong.js?v=1',
             'app-jeu-reversi-moteur.js?v=1', 'app-jeu-reversi.js?v=1', 'app-jeu-go-moteur.js?v=1', 'app-jeu-go.js?v=1',
             'app-jeu-mots-moteur.js?v=1', 'app-jeu-mots.js?v=1', 'app-jeu-mots2.js?v=1',
+            'app-jeu-casse-tete-moteur.js?v=1', 'app-jeu-casse-tete.js?v=1', 'app-jeu-casse-tete2.js?v=1',
             'app-jeu-defis-moteur.js?v=1', 'app-jeu-defis.js?v=1', 'app-jeu-defis2.js?v=1',
             'app-jeu-plateau3-hex-moteur.js?v=1', 'app-jeu-plateau3-hex.js?v=1', 'app-jeu-plateau3-fanorona-moteur.js?v=1', 'app-jeu-plateau3-fanorona.js?v=1',
             'app-jeu-plateau3-barricades-moteur.js?v=1', 'app-jeu-plateau3-barricades.js?v=1', 'app-jeu-plateau3-nim-moteur.js?v=1', 'app-jeu-plateau3-nim.js?v=1',
