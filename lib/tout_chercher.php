@@ -1173,6 +1173,9 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
             $notes = []; $evs = [];
             foreach ($pdo->query("SELECT entity_id, COALESCE(title,'') || ' ' || COALESCE(body,'') AS t FROM notes WHERE entity_type='person' AND entity_id IN ($in)")->fetchAll(PDO::FETCH_ASSOC) as $r) { $notes[(int) $r['entity_id']][] = (string) $r['t']; }
             foreach ($pdo->query("SELECT e.person_id, COALESCE(e.title,'') || ' ' || COALESCE(e.description,'') || ' ' || COALESCE(pl.name,'') AS t FROM events e LEFT JOIN places pl ON pl.id=e.place_id WHERE e.person_id IN ($in)")->fetchAll(PDO::FETCH_ASSOC) as $r) { $evs[(int) $r['person_id']][] = trim((string) $r['t']); }
+            // 📊 pour grouper et compter (app-tout-chercher-vues.js) : le lieu de naissance (sinon d'un autre événement)
+            $born = [];
+            foreach ($pdo->query("SELECT e.person_id AS p, pl.name AS n, CASE WHEN t.gedcom_tag IN ('BIRT','CHR','BAPM') THEN 0 ELSE 1 END AS o FROM events e JOIN places pl ON pl.id=e.place_id LEFT JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IN ($in) AND trim(COALESCE(pl.name,''))<>'' ORDER BY o, e.year")->fetchAll(PDO::FETCH_ASSOC) as $r) { $born[(int) $r['p']] ??= trim((string) $r['n']); }
             foreach ($rows as $r) {
                 $id = (int) $r['id'];
                 $name = trim(implode(' ', array_filter([trim((string) $r['first_name']), trim((string) $r['middle_name'])]))) . ' ' . mb_strtoupper(trim((string) $r['last_name']));
@@ -1187,7 +1190,8 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
                     elseif ($ev !== '' && tc_hits($ev, $rx)) { $lbl = tc_t('événement'); $x = tc_excerpt($ev, $rx); }
                     else { $lbl = $o['phon'] ? tc_t('son proche') : tc_t('autre nom'); }
                 }
-                $items[] = $mk(['k' => 'person', 'id' => $id, 't' => $name, 's' => $yrs, 'x' => $x, 'l' => $lbl, 'y' => $r['y_birth'] ? (int) $r['y_birth'] : null], $name, $occ . ' ' . $note . ' ' . $ev);
+                $items[] = $mk(['k' => 'person', 'id' => $id, 't' => $name, 's' => $yrs, 'x' => $x, 'l' => $lbl, 'y' => $r['y_birth'] ? (int) $r['y_birth'] : null,
+                    'm' => $occ, 'ln' => mb_strtoupper(trim((string) $r['last_name'])), 'pl' => $born[$id] ?? ''], $name, $occ . ' ' . $note . ' ' . $ev);
             }
             break;
         case 'source':
@@ -1207,7 +1211,7 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
             foreach ($rows as $r) {
                 $title = trim((string) $r['title']) !== '' ? trim((string) $r['title']) : tc_t('Acte sans titre');
                 $text = trim((string) $r['place'] . ' · ' . $r['source'] . ' · ' . $r['body'], ' ·');
-                $items[] = $mk(['k' => 'act', 'id' => (int) $r['id'], 't' => $title, 's' => trim((string) $r['date_text']), 'x' => tc_excerpt((string) $r['body'] !== '' ? (string) $r['body'] : $text, $rx), 'l' => tc_t('transcription'), 'y' => $r['y'] ? (int) $r['y'] : null], $title, $text);
+                $items[] = $mk(['k' => 'act', 'id' => (int) $r['id'], 't' => $title, 's' => trim((string) $r['date_text']), 'x' => tc_excerpt((string) $r['body'] !== '' ? (string) $r['body'] : $text, $rx), 'l' => tc_t('transcription'), 'y' => $r['y'] ? (int) $r['y'] : null, 'pl' => trim((string) $r['place'])], $title, $text);
             }
             break;
         case 'media':
@@ -1237,7 +1241,7 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
             foreach ($rows as $r) {
                 $title = trim((string) $r['name']) ?: tc_t('Lieu sans nom');
                 $sub = implode(', ', array_filter([trim((string) $r['county']), trim((string) $r['country'])]));
-                $items[] = $mk(['k' => 'place', 'id' => (int) $r['id'], 't' => $title, 's' => $sub, 'x' => tc_excerpt((string) $r['description'], $rx), 'l' => tc_t('événements : {n}', ['n' => (int) $r['uses']]), 'y' => null,
+                $items[] = $mk(['k' => 'place', 'id' => (int) $r['id'], 't' => $title, 's' => $sub, 'pl' => $title, 'x' => tc_excerpt((string) $r['description'], $rx), 'l' => tc_t('événements : {n}', ['n' => (int) $r['uses']]), 'y' => null,
                     'o' => ['name' => (string) $r['name'], 'county' => (string) $r['county'], 'country' => (string) $r['country']]], $title, $sub . ' ' . $r['description']);
             }
             break;
@@ -1735,6 +1739,7 @@ function tc_suggest_data(PDO $pdo, array $g): array
             $run("SELECT upper(trim(last_name)) AS v, count(*) AS n FROM persons WHERE trim(COALESCE(last_name,''))<>'' AND " . $like('last_name') . $hide . ' GROUP BY v ORDER BY n DESC LIMIT 8')),
         'enquete' => !$kiosk && tc_has_table($pdo, 'investigations') ? $run('SELECT title AS v, 0 AS n FROM investigations WHERE ' . $like('title') . ' ORDER BY updated_at DESC LIMIT 12') : [],
         'cote' => tc_has_col($pdo, 'sources', 'archive_cote') ? $run("SELECT archive_cote AS v, count(*) AS n FROM sources WHERE trim(COALESCE(archive_cote,''))<>'' AND " . $like('archive_cote') . ' GROUP BY v ORDER BY n DESC LIMIT 12') : [],
+        'proche' => tc_suggest_near($pdo, $q, $hide),
         default => [],
     };
     $items = [];
@@ -1742,6 +1747,46 @@ function tc_suggest_data(PDO $pdo, array $g): array
     $n = count($items);
     return ['groups' => $items ? [['key' => 'base', 'label' => tc_t('Dans ta généalogie'), 'total' => $n, 'items' => $items]] : [], 'more' => false,
         'head' => $n === 1 ? tc_t('1 proposition') : tc_t('{n} propositions', ['n' => $n])];
+}
+
+/**
+ * « Vouliez-vous dire … ? » (rien trouvé) : les noms de famille de la base qui se prononcent pareil (lib/recherche_fr.php : rfr_phon,
+ * les mêmes clés que « Sons proches »), puis ceux qui s'écrivent presque pareil (une ou deux lettres de différence) → [[nom, fiches]].
+ */
+function tc_suggest_near(PDO $pdo, string $q, string $hide): array
+{
+    $fq = tc_fold_key($q);
+    if (mb_strlen($fq) < 3 || !preg_match('/^[\p{L}\-\' ]+$/u', $q)) { return []; }
+    if (!function_exists('rfr_phon') && is_file(__DIR__ . '/recherche_fr.php')) { require_once __DIR__ . '/recherche_fr.php'; }
+    $out = [];
+    $add = static function (string $v, int $n) use (&$out, $fq) { if ($v !== '' && tc_fold_key($v) !== $fq && !isset($out[$v])) { $out[$v] = $n; } };
+    try {
+        if (function_exists('rfr_phon')) {
+            if (function_exists('rfr_refresh')) { rfr_refresh($pdo); }
+            $key = rfr_phon($q);
+            if (strlen($key) >= 2) {
+                $keys = array_values(array_unique(array_merge([$key], function_exists('rfr_near_keys') ? array_slice(rfr_near_keys($pdo, $key), 0, 30) : [])));
+                $s = $pdo->prepare('SELECT upper(trim(p.last_name)) AS v, count(DISTINCT p.id) AS n FROM rfr_names rn JOIN persons p ON p.id=rn.person_id WHERE rn.last_phon IN (' . implode(',', array_fill(0, count($keys), '?')) . ")
+                    AND trim(COALESCE(p.last_name,''))<>''" . $hide . ' GROUP BY v ORDER BY n DESC LIMIT 6');
+                $s->execute($keys);
+                foreach ($s->fetchAll(PDO::FETCH_NUM) as [$v, $n]) { $add((string) $v, (int) $n); }
+            }
+        }
+    } catch (Throwable $_) {}
+    if (count($out) < 3 && mb_strlen($fq) >= 4) {
+        try {
+            $near = [];
+            foreach ($pdo->query("SELECT upper(trim(last_name)) AS v, count(*) AS n FROM persons WHERE trim(COALESCE(last_name,''))<>''" . $hide . ' GROUP BY v ORDER BY n DESC LIMIT 20000')->fetchAll(PDO::FETCH_NUM) as [$v, $n]) {
+                $d = levenshtein($fq, tc_fold_key((string) $v));
+                if ($d > 0 && $d <= (mb_strlen($fq) >= 5 ? 2 : 1)) { $near[] = [$d, -(int) $n, (string) $v, (int) $n]; }
+            }
+            sort($near);
+            foreach (array_slice($near, 0, 3) as [, , $v, $n]) { $add($v, $n); }
+        } catch (Throwable $_) {}
+    }
+    $rows = [];
+    foreach (array_slice($out, 0, 5, true) as $v => $n) { $rows[] = [(string) $v, $n]; }
+    return $rows;
 }
 
 /** GET tout_chercher_data_build&id=… : un morceau de l'index d'un jeu de 🧰 Données (la page le demande en fond, jusqu'au bout) */

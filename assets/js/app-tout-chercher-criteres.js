@@ -91,8 +91,9 @@
             soon('q-incoh', 'incohérence'), soon('q-dup', 'doublon possible'), soon('q-homonym', 'homonyme'), soon('q-check', 'à vérifier', 'data'), soon('q-hyp', 'hypothèse', 'data'),
             soon('q-reread', 'à relire', 'data'), soon('q-filled', 'Fiche remplie à plus de', 'engine', 'row')]},
         results: {icon: '📊', t: 'Résultats', rows: [{id: 'r-sort', type: 'sort', label: 'Trier'}, {id: 'r-max', type: 'num', bar: 'max', label: 'Nombre max', unit: 'par sorte'},
-            soon('r-view', 'Voir (carte, frise, arbre, diagramme)', 'view', 'row'), soon('r-group', 'Grouper (lieu, année, nom)', 'view', 'row'), soon('r-count', 'compter seulement', 'view'),
-            soon('r-one', 'un par nom', 'view'), soon('r-sample', 'échantillon au hasard', 'view'), soon('r-alert', '🔔 me prévenir des nouvelles fiches', 'view')]},
+            {id: 'r-view', type: 'view', label: 'Voir'}, {id: 'r-group', type: 'grp', label: 'Grouper par'}, {id: 'r-one', type: 'one', label: 'un par nom'},
+            {id: 'r-alert', type: 'alert', label: '🔔 me prévenir des nouveaux résultats'},
+            soon('r-map', 'Voir sur une carte, un arbre, un diagramme', 'view', 'row')]},
     };
     const SOON = Object.values(CARDS).flatMap(c => c.rows.filter(r => r.soon).map(r => [c.t, r.label, r.soon]));
 
@@ -216,7 +217,11 @@
             case 'gens': return fr(`${numIn('data-tc-gens min="1" max="40"', o.who?.gens || 30, r.label)}<span class="u">${esc(T('pour les ascendants et descendants'))}</span>`);
             case 'around': { const t = tok(q, 'autour').pop(); return fr(`<input type="text" data-tc-around data-tc-kind="place" value="${esc(t ? t.value : '')}" autocomplete="off" spellcheck="false" aria-label="${esc(T(r.label))}">`); }
             case 'km': { const t = tok(q, 'autour').pop(); return fr(`${numIn('data-tc-f="where.km" min="0" max="500"', t?.km ? t.km : (o.where?.km ?? 20), r.label)}<span class="u">km</span>`); }
-            case 'sort': return fr(`<select data-tc-sortc aria-label="${esc(T(r.label))}">${opt('rel', 'pertinence', ctx.sort())}${opt('date', 'date', ctx.sort())}${opt('name', 'nom', ctx.sort())}</select>`);
+            case 'sort': return fr(`<select data-tc-sortc aria-label="${esc(T(r.label))}">${opt('rel', 'pertinence', ctx.sort())}${opt('date', 'date', ctx.sort())}${opt('name', 'nom', ctx.sort())}${opt('rand', 'au hasard (échantillon)', ctx.sort())}</select>`);
+            case 'view': { const V = ext.tcVues; if (!V) return ''; return fr(`<select data-tc-viewc="view" aria-label="${esc(T(r.label))}">${V.VIEWS.map(([k, i, l]) => `<option value="${k}"${k === ctx.view() ? ' selected' : ''}>${i} ${esc(T(l))}</option>`).join('')}</select>`); }
+            case 'grp': { const V = ext.tcVues; if (!V) return ''; return fr(`<select data-tc-viewc="group" aria-label="${esc(T(r.label))}">${V.GROUPS.map(([k, l]) => opt(k, l, ctx.group())).join('')}</select>`); }
+            case 'one': return tg(`<input type="checkbox" data-tc-one${ctx.one() ? ' checked' : ''}>`);
+            case 'alert': return ro ? '' : fr(`<button type="button" class="button small secondary" data-tc-alertc>${esc(T('🔔 Me prévenir'))}</button>`);
         }
         return '';
     }
@@ -306,6 +311,8 @@
             if (el.matches('[data-tc-gens]')) { ctx.setO(o => { o.who = {...o.who, gens: Math.max(1, Math.min(40, Number(el.value) || 30))}; }); ctx.changed(); return; }
             if (el.matches('[data-tc-around], [data-tc-f="where.km"]')) { around(); return; }
             if (el.matches('[data-tc-sortc]')) { ctx.setSort(el.value); return; }
+            if (el.matches('[data-tc-viewc]')) { ctx.setView(el.dataset.tcViewc, el.value); return; }
+            if (el.matches('[data-tc-one]')) { ctx.setView('one', el.checked); return; }
         };
         let typing = 0;
         box.addEventListener('change', e => { if (e.target.closest('[data-tc-crit]') !== box || e.target.matches('[data-tc-find]')) return; clearTimeout(typing); apply(e.target); });
@@ -324,6 +331,7 @@
             if (b.matches('[data-tc-usecrit]')) { ctx.useCrit(b.dataset.tcUsecrit); return; }
             if (b.matches('[data-tc-delcrit]')) { ctx.delCrit(b.dataset.tcDelcrit); return; }
             if (b.matches('[data-tc-reorg-reset]')) { resetReorg(ctx); return; }
+            if (b.matches('[data-tc-alertc]')) { ctx.alert(); return; }
             if (b.matches('[data-tc-reorg]')) { const [kind, ref] = b.dataset.tcReorg.split(':'); reorg(kind, ref, ctx); return; }
         });
         // ← → entre les onglets (comme partout)

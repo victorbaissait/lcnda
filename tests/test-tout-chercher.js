@@ -111,7 +111,7 @@ async function run(viewport) {
         // ? Comment chercher : un exemple se met dans la barre
         await p.click('.tc-page [data-tc-help]');
         await p.waitForSelector('.tc-page [data-tc-helpbox]:not([hidden]) [data-tc-ex]');
-        out.helpRows = await ev(() => document.querySelectorAll('.tc-page .tc-table tbody tr').length);
+        out.helpRows = await ev(() => document.querySelectorAll('.tc-page [data-tc-hsub="signes"] tbody tr').length); // les 7 signes de base (la 1re sous-famille de l'aide)
         await p.click('.tc-page [data-tc-ex="cordonn*"]');
         await p.waitForFunction(() => [...document.querySelectorAll('.tc-group[data-tc-group="persons"] .tc-open')].some(b => /Jacques DURAND/.test(b.textContent)), null, {timeout: 15000}).catch(() => {});
         out.example = await ev(() => ({q: document.querySelector('.tc-page [name=q]').value, hit: [...document.querySelectorAll('.tc-group[data-tc-group="persons"] .tc-open')].map(b => b.textContent)}));

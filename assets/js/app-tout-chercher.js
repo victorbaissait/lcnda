@@ -9,7 +9,10 @@
  *  une recherche déjà faite revient de la mémoire tant que les données n'ont pas changé (api tout_chercher_ver).
  *  « ＋ Ajouter un critère » : le volet en onglets et cartes (app-tout-chercher-criteres.js) ; chaque critère est une étiquette ✕ (↶ Annuler).
  *  🧰 Données installées (éteint au départ) : l'index léger des jeux installés (titres, lieux, années) ; chaque résultat ouvre sa liste, ↗ sa source.
- *  « ? Comment chercher » : le tableau des signes, chaque exemple se met dans la barre d'un clic.
+ *  « ? Comment chercher » : toute l'aide, en familles → sous-familles → fonctions, avec sa case de recherche (app-tout-chercher-aide.js) ;
+ *  chaque exemple se met dans la barre d'un clic.
+ *  Les façons de voir (app-tout-chercher-vues.js) : ☰ Liste (groupée par partie, année, nom, lieu, type) · 📅 Frise · 📊 Compter ;
+ *  ⚖ Comparer avec…, 🔔 Me prévenir (alertes), 📍 Mettre dans…, 📤 Envoyer vers…, et des essais d'un clic quand rien n'est trouvé.
  *  Résultats rangés par partie (repliables), mots surlignés (<mark>, le texte est TOUJOURS échappé d'abord), triés par
  *  pertinence, date ou nom ; 🧺 tout dans un panier, 📋 faire une liste (Mes listes), 💾 enregistrer cette recherche
  *  (« genealogie-tout-chercher » : aussi dans les « 💾 Réglages enregistrés »), ⤓ exporter. Chaque résultat ouvre son écran.
@@ -31,7 +34,8 @@
     const loc = () => (document.documentElement.lang === 'fr' || !document.documentElement.lang ? 'fr-FR' : document.documentElement.lang);
     const nf = n => Number(n || 0).toLocaleString(loc());
     const secs = ms => (ms / 1000).toLocaleString(loc(), {minimumFractionDigits: 2, maximumFractionDigits: 2});
-    const KEY = 'genealogie-tout-chercher'; // {prefs: {accents, phon, word, casse, parts, sort}, saved: [{id, name, q, o, at}], crit: [{id, name, bar, o, at}]}
+    const KEY = 'genealogie-tout-chercher'; // {prefs: {accents, phon, word, casse, parts, sort, view, group, countBy, one, helpLv}, saved: [{id, name, q, o, at}], crit: [{id, name, bar, o, at}], alerts: [{id, name, q, o, seen, at}]}
+    const VUES = () => ext.tcVues;
     const DEF_PARTS = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work'];
     const ORDER = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work', 'succession', 'data'];
     const PARTS = [['persons', 'Personnes (noms, métiers, notes)'], ['sources', 'Sources et transcriptions'], ['documents', 'Documents et photos (titres, textes lus)'], ['investigations', 'Enquêtes'],
@@ -52,10 +56,14 @@
         if (Array.isArray(p.parts) && p.parts.length) o.parts = p.parts.filter(k => PARTS.some(x => x[0] === k));
         return o;
     }
-    const savePrefs = () => writeK(v => { v.prefs = {accents: cur.o.accents, phon: cur.o.phon, word: cur.o.word, casse: cur.o.casse, parts: cur.o.parts, sort: cur.sort}; });
+    const savePrefs = () => writeK(v => { v.prefs = {accents: cur.o.accents, phon: cur.o.phon, word: cur.o.word, casse: cur.o.casse, parts: cur.o.parts, sort: cur.sort,
+        view: cur.view, group: cur.group, countBy: cur.countBy, one: cur.one ? 1 : 0, helpLv: cur.hs.lv}; });
+    const P0 = readK().prefs || {}, pick = (v, ok, d) => (ok.includes(v) ? v : d);
     /** l'état de l'écran (cette séance) */
-    const cur = {q: '', o: null, crit: false, help: false, res: null, sort: readK().prefs?.sort || 'rel', closed: new Set(), more: new Set(), choices: null, seq: 0, eseq: 0, say: null,
-        ctl: null, loading: null, took: null, stopped: false, cached: false, crs: {tab: 'main', find: '', folded: new Set(), whoMode: '', suggests: []}, bar: null};
+    const cur = {q: '', o: null, crit: false, help: false, res: null, sort: pick(P0.sort, ['rel', 'date', 'name', 'rand'], 'rel'), closed: new Set(), more: new Set(), choices: null, seq: 0, eseq: 0, say: null,
+        ctl: null, loading: null, took: null, stopped: false, cached: false, crs: {tab: 'main', find: '', folded: new Set(), whoMode: '', suggests: []}, bar: null,
+        view: pick(P0.view, ['list', 'frise', 'count'], 'list'), group: pick(P0.group, ['part', 'year', 'name', 'place', 'type'], 'part'), countBy: pick(P0.countBy, ['metier', 'place', 'year', 'name', 'type'], 'metier'),
+        one: !!P0.one, hs: {q: '', lv: pick(Number(P0.helpLv), [1, 2, 3], 3), open: new Set(['mots'])}, cmp: null, prev: null, alertHits: {}, alertsChecked: false};
     const cache = new Map(); // « q \n o \n partie » → {ver, r} (la mémoire de cette séance)
 
     /* ═════ ✨ surligner sans jamais faire confiance au texte : échappé morceau par morceau ═════ */
@@ -79,13 +87,14 @@
     }
 
     /* ═════ les parties en service (la barre « dans: » passe avant le volet) ═════ */
-    function partsNow() {
-        const t = BAR()?.tokens(cur.q).filter(x => x.canon === 'dans').pop();
+    function partsFor(q, o) {
+        const t = BAR()?.tokens(q).filter(x => x.canon === 'dans').pop();
         let ps = t ? [...new Set(fold(t.value).split(/[,+]/).map(w => DANS[w.trim()]).filter(Boolean))] : [];
-        if (!ps.length) ps = cur.o.parts;
+        if (!ps.length) ps = Array.isArray(o?.parts) && o.parts.length ? o.parts : DEF_PARTS;
         if (kiosk()) ps = ps.filter(p => p !== 'work' && p !== 'succession');
         return ps.length ? ps : ['persons'];
     }
+    const partsNow = () => partsFor(cur.q, cur.o);
 
     /* ═════ le serveur ═════ */
     const api = (a, q, opt) => A().api(a, q, opt);
@@ -111,8 +120,11 @@
     function drawStop() { const b = page$()?.querySelector('[data-tc-stop]'); if (b) b.hidden = !cur.loading; }
     const cacheKey = part => `${cur.q}\n${JSON.stringify(cur.o)}\n${part}`;
     async function run(q, o) {
+        const was = cur.last;
         if (q != null) cur.q = String(q);
         if (o) cur.o = {...blankO(), ...clone(o)};
+        if (was && (was.q !== cur.q || JSON.stringify(was.o) !== JSON.stringify(cur.o))) cur.prev = was;
+        cur.last = {q: cur.q, o: clone(cur.o)}; cur.cmp = null;
         const root = page$(); if (!root) return;
         const input = root.querySelector('[data-tc-form] [name=q]'); if (input && input.value !== cur.q) { input.value = cur.q; cur.bar?.repaint(); }
         const box = root.querySelector('[data-tc-res]');
@@ -219,20 +231,13 @@
 
     /* ═════ l'écran ═════ */
     const page$ = () => document.querySelector('#workspace .tc-page');
-    function helpHtml() {
-        // [signe (le même dans toutes les langues), son nom, ce que ça trouve, exemple]
-        const rows = [['', 'des mots séparés', 'tout ce qui contient tous ces mots, dans n’importe quel ordre', 'meunier Saint-Flour'],
-            ['"…"', 'guillemets', 'l’expression exacte, mots collés dans cet ordre : « moulin de la Rive » ne trouve pas « la Rive du moulin »', '"moulin de la Rive"'],
-            ['ET', '', 'les deux à la fois (c’est déjà le cas sans rien écrire)', 'MAZAUD ET Lacombe'],
-            ['OU', '', 'l’un ou l’autre, ou les deux', 'meunier OU farinier'],
-            ['-mot · SAUF', '', 'enlève ce qui contient ce mot', 'Durand -Paris'],
-            ['*', '', 'n’importe quelle fin de mot', 'cordonn*'],
-            ['( )', '', 'regroupe pour dire ce qui va ensemble', 'Valombre ET (1789 OU 1790)']];
-        return `<h2>${esc(T('? Comment chercher'))}</h2><p class="tc-note">${esc(T('Clique un exemple : il se met dans la barre.'))}</p>
-            <div class="tc-table-wrap"><table class="tc-table"><thead><tr><th>${esc(T('Ce que tu tapes'))}</th><th>${esc(T('Ce que ça trouve'))}</th><th>${esc(T('Exemple'))}</th></tr></thead><tbody>
-            ${rows.map(([sign, name, what, ex]) => `<tr><td>${sign ? `<code>${esc(sign)}</code> ` : ''}${name ? esc(T(name)) : ''}</td><td>${esc(T(what))}</td><td><button type="button" class="tc-ex" data-tc-ex="${esc(ex)}">${esc(ex)}</button></td></tr>`).join('')}</tbody></table></div>
-            <p class="tc-note">${esc(T('Les majuscules ne comptent pas. ET, OU et SAUF s’écrivent en entier ; « -mot » enlève un mot, -"…" une expression.'))}</p>
-            <p class="tc-note">${esc(T('Les critères s’écrivent aussi dans la barre, « clé:valeur » : métier:meunier, année:1780..1830, autour:"Saint-Flour" 20km, pendant:guerre, sans:source… Tape le début d’une clé : la barre la propose.'))}</p>`;
+    /* ═════ ? Comment chercher (app-tout-chercher-aide.js) ═════ */
+    const helpCtx = {state: () => cur.hs, setLevel: () => savePrefs()};
+    function drawHelp() {
+        const h = page$()?.querySelector('[data-tc-helpbox]'); if (!h) return;
+        h.hidden = !cur.help;
+        if (!cur.help || !ext.tcAide) { h.innerHTML = ''; return; }
+        h.innerHTML = ext.tcAide.html(helpCtx); ext.tcAide.mount(h, helpCtx);
     }
     const opt = (v, l, sel) => `<option value="${esc(v)}"${String(v) === String(sel) ? ' selected' : ''}>${esc(l)}</option>`;
     /* ═════ ＋ le volet (app-tout-chercher-criteres.js) ═════ */
@@ -256,6 +261,9 @@
         },
         setSort: v => { cur.sort = v; savePrefs(); const s = page$()?.querySelector('[data-tc-sort]'); if (s) s.value = v; if (cur.res) drawResults(); },
         clearAll, saveCrit, useCrit, delCrit, savedCrit: () => critList(),
+        view: () => cur.view, group: () => cur.group, one: () => cur.one,
+        setView: (k, v) => { cur[k] = v; savePrefs(); if (cur.res) drawResults(); },
+        alert: () => VUES()?.addAlert(vctx),
     };
     function drawCrit() {
         const box = page$()?.querySelector('[data-tc-crit]'); if (!box) return;
@@ -342,10 +350,15 @@
     const yearOf = it => (it.y == null ? Infinity : Number(it.y));
     function sorted(items) {
         const a = [...items], byName = (x, y) => String(x.t).localeCompare(String(y.t), 'fr', {sensitivity: 'base'});
-        if (cur.sort === 'date') return a.sort((x, y) => yearOf(x) - yearOf(y) || byName(x, y));
-        if (cur.sort === 'name') return a.sort(byName);
-        return a.sort((x, y) => (Number(y.r) || 0) - (Number(x.r) || 0) || byName(x, y));
+        if (cur.sort === 'name') return one(a.sort(byName));
+        if (cur.sort === 'rand') return one(a.sort((x, y) => rnd(x) - rnd(y)));
+        if (cur.sort === 'date') return one(a.sort((x, y) => yearOf(x) - yearOf(y) || byName(x, y)));
+        return one(a.sort((x, y) => (Number(y.r) || 0) - (Number(x.r) || 0) || byName(x, y)));
     }
+    // 🎲 au hasard : un tirage par résultat, gardé tant qu'il est là (un nouveau dessin ne rebat pas les cartes)
+    const rnds = new WeakMap(), rnd = it => { if (!rnds.has(it)) rnds.set(it, Math.random()); return rnds.get(it); };
+    /** « un par nom » : une seule personne (ou un seul résultat) par nom */
+    const one = a => { if (!cur.one) return a; const seen = new Set(); return a.filter(it => { const k = `${it.k}|${fold(it.t)}`; if (seen.has(k)) return false; seen.add(k); return true; }); };
     function dataLabel(src) { const d = dsOf(src); return d ? `${d.icon || '🧰'} ${T(d.label)}` : T('Données installées'); }
     const httpUrl = u => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '');
     function itemHtml(it, gi, rx) {
@@ -369,8 +382,13 @@
         const actions = [ro ? '' : `<button type="button" class="button secondary" data-tc-act="basket">🧺 ${esc(T('Tout mettre dans un panier'))}</button>`,
             ro ? '' : `<button type="button" class="button secondary" data-tc-act="list">📋 ${esc(T('Faire une liste'))}</button>`,
             ro ? '' : `<button type="button" class="button secondary" data-tc-act="save">💾 ${esc(T('Enregistrer cette recherche'))}</button>`,
-            `<button type="button" class="button secondary" data-tc-act="export" data-rp-export>${esc(T('⤓ Exporter'))}</button>`].join('');
-        const groups = (r.groups || []).map(g => {
+            `<button type="button" class="button secondary" data-tc-act="export" data-rp-export>${esc(T('⤓ Exporter'))}</button>`,
+            ro || !ext.connexions?.putInto ? '' : `<button type="button" class="button secondary" data-tc-do="put">📍 ${esc(T('Mettre dans…'))}</button>`,
+            !ro && ext.sendTo ? `<button type="button" class="button secondary" data-tc-do="send">📤 ${esc(T('Envoyer vers…'))}</button>` : '',
+            `<button type="button" class="button secondary" data-tc-do="compare">⚖ ${esc(T('Comparer avec…'))}</button>`,
+            ro ? '' : `<button type="button" class="button secondary" data-tc-do="alert">🔔 ${esc(T('Me prévenir'))}</button>`].join('');
+        const V = VUES(), byPart = !V || (cur.view === 'list' && cur.group === 'part');
+        const groups = !byPart ? V.bodyHtml(r.groups || [], cur, {sorted, itemHtml, rx, closed: cur.closed, more: cur.more, SHOW}) : (r.groups || []).map(g => {
             const open = !cur.closed.has(g.key), list = sorted(g.items || []), shown = cur.more.has(g.key) ? list : list.slice(0, SHOW);
             const rest = list.length - shown.length;
             return `<section class="tc-group" data-tc-group="${esc(g.key)}"><h3><button type="button" class="tc-toggle" data-tc-toggle="${esc(g.key)}" aria-expanded="${open}"><span class="tc-caret" aria-hidden="true">${open ? '▾' : '▸'}</span> ${esc(g.icon || '')} ${esc(g.label)} <span class="tc-count">(${nf(g.n)}${g.more ? '+' : ''})</span></button></h3>
@@ -379,13 +397,57 @@
                 ${Number(g.n) > list.length ? `<p class="tc-note">${esc(T('Les {n} premiers seulement : ajoute un mot ou un critère pour voir les autres.', {n: nf(list.length)}))}</p>` : ''}</div></section>`;
         }).join('');
         box.hidden = false;
-        box.innerHTML = `<div class="tc-res-head"><h2>${esc(T('Résultats : {n}', {n: nf(total) + (more ? '+' : '')}))}</h2>${speedHtml(total, more)}<label class="tc-sortwrap">${esc(T('triés par :'))} <select data-tc-sort>${opt('rel', T('pertinence'), cur.sort)}${opt('date', T('date'), cur.sort)}${opt('name', T('nom'), cur.sort)}</select></label></div>
+        box.innerHTML = `<div class="tc-res-head"><h2>${esc(T('Résultats : {n}', {n: nf(total) + (more ? '+' : '')}))}</h2>${speedHtml(total, more)}<label class="tc-sortwrap">${esc(T('triés par :'))} <select data-tc-sort>${opt('rel', T('pertinence'), cur.sort)}${opt('date', T('date'), cur.sort)}${opt('name', T('nom'), cur.sort)}${opt('rand', T('au hasard (échantillon)'), cur.sort)}</select></label></div>
             <div class="tc-actions">${actions}</div>
+            ${V && (r.groups || []).length ? V.barHtml(cur) : ''}
+            ${V ? V.compareHtml(cur.cmp) : ''}
             ${r.skipped?.length ? `<p class="tc-note">${esc(T('Laissé de côté (un critère ne s’y applique pas) : {x}', {x: r.skipped.join(', ')}))}</p>` : ''}
             ${r.kiosk ? `<p class="tc-note">${esc(T('Mode consultation : ni les personnes vivantes, ni ce qui est confidentiel.'))}</p>` : ''}
-            ${groups || (cur.loading ? '' : `<p class="tc-empty">${esc(T('Rien ne correspond. Essaie moins de mots, « Sons proches », ou retire un critère.'))}</p>`)}`;
+            ${groups || (cur.loading ? '' : V ? V.emptyHtml({q: cur.q, o: cur.o, hasFields: !!BAR()?.tokens(cur.q).length, fewParts: partsNow().length < DEF_PARTS.length}) : `<p class="tc-empty">${esc(T('Rien ne correspond. Essaie moins de mots, « Sons proches », ou retire un critère.'))}</p>`)}`;
+        if (!groups && !cur.loading && V) { const dym = box.querySelector('[data-tc-dym]'); const w = plainWords(); if (dym && w.length) V.didYouMean(w, dym); }
         const bar = ext.researchBar;
         if (bar?.bindExportPrint) bar.bindExportPrint(box, exportTable);
+    }
+    /** rien trouvé : un essai d'un clic (la recherche est refaite) */
+    function tryAgain(k) {
+        const root = page$(), tick = (o, on) => { cur.o[o] = on ? 1 : 0; savePrefs(); const c = root?.querySelector(`[data-tc-o="${o}"]`); if (c) c.checked = !!on; };
+        if (k === 'noquote') { run(cur.q.replace(/["«»“”]/g, ' ').replace(/\s{2,}/g, ' ').trim()); return; }
+        if (k === 'phon') tick('phon', true);
+        else if (k === 'accents') tick('accents', true);
+        else if (k === 'word') tick('word', false);
+        else if (k === 'nocrit') { run(BAR().removeWhere(cur.q, () => true)); scheduleExplain(); return; }
+        else if (k === 'all') { cur.o.parts = PARTS.map(p => p[0]).filter(p => p !== 'data'); savePrefs(); run(BAR().removeWhere(cur.q, t => t.canon === 'dans')); scheduleExplain(); if (cur.crit) drawCrit(); return; }
+        if (cur.crit) drawCrit();
+        run(); scheduleExplain();
+    }
+    /** les mots de la barre (sans critères, signes ni guillemets) : pour « Vouliez-vous dire … ? » */
+    function plainWords() {
+        const rest = BAR() ? BAR().removeWhere(cur.q, () => true) : cur.q;
+        return rest.replace(/"[^"]*"?|«[^»]*»?/g, ' ').split(/[\s()]+/).filter(w => w.length >= 3 && !/^(ET|OU|SAUF|AND|OR|NOT)$/.test(w) && !/^[-+]/.test(w) && !/[*:]/.test(w) && !/^\d+$/.test(w));
+    }
+    /** les résultats d'une recherche quelconque (q, o), toutes ses parties : pour ⚖ Comparer et 🔔 les alertes (sans toucher à l'écran) */
+    async function fetchAll(q, o) {
+        const oo = {...blankO(), ...clone(o || {})}, parts = ORDER.filter(p => partsFor(q, oo).includes(p)), out = [];
+        for (const part of parts) {
+            const r = await api('tout_chercher', {q, o: JSON.stringify(oo), part});
+            if (!r || r.ok === false) { if (r?.problem) throw new Error(r.problem); continue; }
+            (r.groups || []).forEach(g => (g.items || []).forEach(it => { if (g.key !== 'data' || dataItemOk(it)) out.push({...it, g: g.label}); }));
+        }
+        return out;
+    }
+    const vctx = {cur: () => cur, items: () => allItems(), saved: () => savedList(), fetchAll, readK, writeK, kiosk, redraw: () => drawResults(), drawAlerts: () => drawAlerts(),
+        runSearch: (q, o) => { cur.o = {...blankO(), ...clone(o || {})}; drawCrit(); run(q, null); scheduleExplain(); }};
+    function drawAlerts() {
+        const box = page$()?.querySelector('[data-tc-alerts]'); if (!box || !VUES()) return;
+        const html = VUES().alertsHtml(vctx);
+        box.hidden = !html; box.innerHTML = html;
+    }
+    /** 📍 Mettre dans… (le registre commun « Mettre dans… » : enquête, note, tableau, carte…) */
+    function putItems() {
+        const origin = {kind: 'research', label: `${T('Recherche')} · ${T('Tout chercher')} « ${cur.q} »`, url: ''};
+        const KIND = {person: 'person', source: 'source', act: 'act', media: 'media', investigation: 'investigation', place: 'place'};
+        return allItems().map(it => (KIND[it.k] ? {kind: KIND[it.k], ref_id: Number(it.id), title: it.t, value: [it.s, it.x].filter(Boolean).join(' — '), origin}
+            : {kind: 'text', title: it.t, value: [it.g, it.s, it.x].filter(Boolean).join(' — '), origin}));
     }
     function allItems() { return (cur.res?.groups || []).flatMap(g => sorted(g.items || []).map(it => ({...it, g: g.label}))); }
     function exportTable() {
@@ -427,10 +489,7 @@
     async function toBasket(btn) {
         if (kiosk()) return;
         const cx = ext.connexions; if (!cx?.take) return toast(T('Le panier n’est pas chargé.'), 'error');
-        const origin = {kind: 'research', label: `${T('Recherche')} · ${T('Tout chercher')} « ${cur.q} »`, url: ''};
-        const KIND = {person: 'person', source: 'source', act: 'act', media: 'media', investigation: 'investigation', place: 'place'};
-        const items = allItems().map(it => (KIND[it.k] ? {kind: KIND[it.k], ref_id: Number(it.id), title: it.t, value: [it.s, it.x].filter(Boolean).join(' — '), origin}
-            : {kind: 'text', title: it.t, value: [it.g, it.s, it.x].filter(Boolean).join(' — '), origin}));
+        const items = putItems();
         if (!items.length) return toast(T('Rien à mettre.'));
         try { await cx.take(items, {anchor: btn, ask: 'multi'}); } catch (e) { toast(e.message, 'error'); }
     }
@@ -500,14 +559,17 @@
                     <label><input type="checkbox" data-tc-o="word"${o.word ? ' checked' : ''}> ${esc(T('Mot entier seulement'))}</label></div>
             </div>
             <div class="tc-box tc-crit" data-tc-crit hidden></div>
-            <div class="tc-box tc-help" data-tc-helpbox${cur.help ? '' : ' hidden'}>${cur.help ? helpHtml() : ''}</div>
+            <div class="tc-box tc-help" data-tc-helpbox hidden></div>
+            <div data-tc-alerts hidden></div>
             <div data-tc-saved hidden></div>
             <div class="tc-box tc-res" data-tc-res hidden></div></section>`;
         const root = page$();
         const form = root.querySelector('[data-tc-form]'), input = form.q;
         cur.crs.suggests = [];
         cur.bar = BAR()?.attach(input, {errBox: root.querySelector('[data-tc-barerr]'), onChange: v => { cur.q = v; scheduleExplain(); }}) || null;
-        drawChips(cur.say?.chips || []); drawSay(cur.say); drawCrit(); drawSaved();
+        drawChips(cur.say?.chips || []); drawSay(cur.say); drawCrit(); drawHelp(); drawAlerts(); drawSaved();
+        // 🔔 les alertes : refaites une fois par séance, en fond, après le premier dessin
+        if (!cur.alertsChecked && VUES()?.alertList(vctx).length) { cur.alertsChecked = true; setTimeout(() => VUES().checkAlerts(vctx).catch(() => {}), 1200); }
         if (cur.res) drawResults();
         form.addEventListener('submit', e => { e.preventDefault(); cur.bar?.close(); cur.q = input.value.trim(); run(); });
         input.addEventListener('input', () => { cur.q = input.value; if (cur.ctl) stop(true); scheduleExplain(); });
@@ -517,12 +579,31 @@
             const t = e.target;
             if (t.matches('[data-tc-o]')) { cur.o[t.dataset.tcO] = t.checked ? 1 : 0; savePrefs(); if (cur.crit) drawCrit(); scheduleExplain(); scheduleSearch(); return; }
             if (t.matches('[data-tc-sort]')) { cur.sort = t.value; savePrefs(); drawResults(); }
+            if (t.matches('[data-tc-groupby]')) { cur.group = t.value; savePrefs(); drawResults(); root.querySelector('[data-tc-groupby]')?.focus(); }
+            if (t.matches('[data-tc-countby]')) { cur.countBy = t.value; savePrefs(); drawResults(); root.querySelector('[data-tc-countby]')?.focus(); }
         });
         root.addEventListener('click', e => {
             const t = e.target.closest('button, [data-tc-ex]'); if (!t || !root.contains(t) || t.closest('[data-tc-crit]')) return;
             if (t.matches('[data-tc-stop]')) { stop(); input.focus(); return; }
-            if (t.matches('[data-tc-help]')) { cur.help = !cur.help; const h = root.querySelector('[data-tc-helpbox]'); h.hidden = !cur.help; h.innerHTML = cur.help ? helpHtml() : ''; t.setAttribute('aria-expanded', String(cur.help)); return; }
-            if (t.matches('[data-tc-ex]')) { input.value = cur.q = t.dataset.tcEx; cur.bar?.repaint(); input.focus(); run(); return; }
+            if (t.matches('[data-tc-help]')) { cur.help = !cur.help; drawHelp(); t.setAttribute('aria-expanded', String(cur.help)); if (cur.help) root.querySelector('[data-tc-hq]')?.focus(); return; }
+            if (t.matches('[data-tc-ex]')) {
+                const k = t.dataset.tcExo; // un exemple de case à cocher : la case est cochée
+                if (k && !cur.o[k]) { cur.o[k] = 1; savePrefs(); const c = root.querySelector(`[data-tc-o="${k}"]`); if (c) c.checked = true; if (cur.crit) drawCrit(); }
+                input.value = cur.q = t.dataset.tcEx; cur.bar?.repaint(); input.focus(); run(); return;
+            }
+            if (t.matches('[data-tc-view]')) { cur.view = t.dataset.tcView; savePrefs(); drawResults(); root.querySelector(`[data-tc-view="${cur.view}"]`)?.focus(); return; }
+            if (t.matches('[data-tc-countv]')) { const k = t.dataset.tcCountv, v = t.dataset.tcV; setQ(BAR().setField(cur.q, k, v, k === 'annee' ? ['annee', 'avant', 'apres', 'siecle', 'decennie'] : [k])); cur.view = 'list'; savePrefs(); run(); return; }
+            if (t.matches('[data-tc-try]')) { tryAgain(t.dataset.tcTry); return; }
+            if (t.matches('[data-tc-dym-w]')) { const w = t.dataset.tcDymW, v = t.dataset.tcDymV; const q = cur.q.replace(new RegExp(`(^|[\\s("«-])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[\\s)"»])`, 'u'), (m, pre) => pre + v); run(q); return; }
+            if (t.matches('[data-tc-do="put"]')) { ext.connexions?.putInto?.(putItems(), {anchor: t}); return; }
+            if (t.matches('[data-tc-do="send"]')) { const tb = exportTable(); ext.sendTo?.('rows', {rows: [tb.head, ...tb.rows], name: tb.title}, {anchor: t, title: tb.title}); return; }
+            if (t.matches('[data-tc-do="compare"]')) { VUES()?.compareMenu(t, vctx); return; }
+            if (t.matches('[data-tc-do="alert"]')) { VUES()?.addAlert(vctx); return; }
+            if (t.matches('[data-tc-cmpshow]')) { if (cur.cmp) { cur.cmp.show = t.dataset.tcCmpshow; drawResults(); } return; }
+            if (t.matches('[data-tc-cmpclose]')) { cur.cmp = null; drawResults(); return; }
+            if (t.matches('[data-tc-cmpopen]')) { const it = VUES()?.cmpItem(cur.cmp, t.dataset.tcCmpopen); if (it) openItem(it); return; }
+            if (t.matches('[data-tc-alert-see]')) { VUES()?.seeAlert(t.dataset.tcAlertSee, vctx); return; }
+            if (t.matches('[data-tc-alert-del]')) { VUES()?.delAlert(t.dataset.tcAlertDel, vctx); return; }
             if (t.matches('[data-tc-addcrit]')) { cur.crit = !cur.crit; drawCrit(); if (cur.crit) root.querySelector('[data-tc-crit]')?.scrollIntoView({block: 'nearest', behavior: 'smooth'}); return; }
             if (t.matches('[data-tc-unchip]')) { unchip(t.dataset.tcUnchip); return; }
             if (t.matches('[data-tc-toggle]')) { const k = t.dataset.tcToggle; if (cur.closed.has(k)) cur.closed.delete(k); else cur.closed.add(k); drawResults(); root.querySelector(`[data-tc-toggle="${k}"]`)?.focus(); return; }
