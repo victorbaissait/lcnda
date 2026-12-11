@@ -50,6 +50,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/enquete_photo_plus8.php'; // ✍ écritures de la famille · 👪 indices d'un cousin (ops writings, clue_import)
 require_once __DIR__ . '/enquete_photo_plus9.php'; // 20 aides de plus : ops p9_… (personnes, crues et hivers, maison, témoignage)
 require_once __DIR__ . '/enquete_photo_plus10b.php'; // vague 10 b : ops p10b_… (🔢 numéros du studio, 📦 une boîte entière, 🗃 à numériser en premier)
+require_once __DIR__ . '/enquete_photo_plus10.php'; // 6 aides de plus : ops p10_… (nom flou, nom de lieu qui a changé)
 require_once __DIR__ . '/enquete_photo_video.php'; // 📷 zooms · 🎞 enquête vidéo · 📰 fragments de journal · 🔎 « Déjà dans l'app ? » (ops zv_…)
 
 const EP_CERT = ['proven', 'probable', 'supposed', 'refuted'];
@@ -1330,6 +1331,7 @@ function ep_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): n
             if (str_starts_with($op, 'zv_')) { json_response(epv_dispatch_get($pdo, $op)); } // lib/enquete_photo_video.php
             if (str_starts_with($op, 'p9_')) { json_response(ep9_dispatch_get($pdo, $op)); } // lib/enquete_photo_plus9.php
             if (str_starts_with($op, 'p10b_')) { json_response(ep10b_dispatch_get($pdo, $op)); } // lib/enquete_photo_plus10b.php
+            if (str_starts_with($op, 'p10_')) { json_response(ep10_dispatch_get($pdo, $op)); } // lib/enquete_photo_plus10.php
             json_response(match ($op) {
                 'list' => ep_list($pdo),
                 'get' => ep_get($pdo, safe_int($_GET['id'] ?? 0)),
