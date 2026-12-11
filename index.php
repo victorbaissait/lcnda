@@ -41,7 +41,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/heritage-diagram-adn-chiffres.css?v=3">
     <link rel="stylesheet" href="assets/css/heritage-diagram-cartes2.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-calques.css?v=1">
-    <link rel="stylesheet" href="assets/css/heritage-diagram-options.css?v=10">
+    <link rel="stylesheet" href="assets/css/heritage-diagram-options.css?v=11">
     <link rel="stylesheet" href="assets/css/heritage-diagram-perso.css?v=7">
     <link rel="stylesheet" href="assets/css/heritage-diagram-donnees.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-ensembles.css?v=2"><!-- ⭐ Favoris et ensembles de la galerie des diagrammes -->
@@ -1552,7 +1552,7 @@ header('X-Content-Type-Options: nosniff');
 
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=21" defer></script>
-<script src="assets/js/heritage-diagrams-render.js?v=17" defer></script>
+<script src="assets/js/heritage-diagrams-render.js?v=18" defer></script>
 <script src="assets/js/heritage-diagrams.js?v=59" defer></script>
 <script src="assets/js/app-diagrammes-onglet.js?v=10" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=14" defer></script>
@@ -1646,7 +1646,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-diagram-plus-core.js?v=2" defer></script>
 <script src="assets/js/heritage-diagram-plus.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-lot-b.js?v=2" defer></script>
-<script src="assets/js/heritage-diagram-perso.js?v=11" defer></script>
+<script src="assets/js/heritage-diagram-perso.js?v=12" defer></script>
 <script src="assets/js/heritage-diagram-textes.js?v=3" defer></script><!-- 🔤 ⚙️ Personnaliser : textes autour du dessin (légende, groupes, note, source) -->
 <script src="assets/js/heritage-diagram-donnees.js?v=7" defer></script><!-- 📊 Partir des données : une liste, une question (maquette docs/design/diagrammes-donnees.html) -->
 <script src="assets/js/heritage-diagram-fond-carte.js?v=4" defer></script><!-- 🗺 le fond des cartes des diagrammes (⚙️ Personnaliser) : aucun, couleur, frontières, tuiles de l'app, opacité, filtre -->
@@ -1862,6 +1862,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-carte-libre-sig-ui.js?v=5" defer></script><!-- 🖌 Carte à dessiner, vague 3 : les fenêtres et les modes (dessin, règle, calage, table, analyses, relief, cadastre, rideau, vues, export des données, groupes) -->
 <script src="assets/js/heritage-diagram-calques.js?v=2" defer></script><!-- 🗂 Diagrammes de carte : Calques (masquer, verrouiller, ordre, police), plus de réglages (frontières, mer, vignettes, papier ancien, parties cachées), « ✏ Dessin vectoriel » lié -->
 <script src="assets/js/heritage-diagram-perso-plus2.js?v=1" defer></script><!-- ⚙️ Personnaliser ++ : dégradés, pictogrammes, espacement, règle de couleur, max / min / dernier, étiquettes sans chevauchement, deux polices, axes, couleurs d’une image, versions -->
+<script src="assets/js/heritage-diagram-perso-plus3.js?v=2" defer></script><!-- ⚙️ Personnaliser +++ : portraits, drapeaux et blasons, catégories rangées / renommées / cachées, imprimeur, daltonisme, projection, barres qui poussent, diagrammes liés, républicain, crises, repère national, formes des points, titre tout seul, clic droit, fond, frontières lissées, monnaies et mesures, avant / après -->
 <script src="assets/js/heritage-droit-pouvoir.js?v=4" defer></script>
 <script src="assets/js/heritage-brevets-annuaires.js?v=4" defer></script>
 <script src="assets/js/heritage-pays-memoire.js?v=4" defer></script>

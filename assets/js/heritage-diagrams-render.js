@@ -21,6 +21,8 @@
     /** la police du dessin : celle d'un style (o.font, choisie avec la liste des polices E5), sinon celle de l'app ; rien qui puisse sortir de l'attribut */
     // ⚙️ Personnaliser ++ (heritage-diagram-perso-plus2.js) : o.p2 → ext.diagramRender.p2 = {geom, stats, fill, bar, labels, font} ; sans o.p2, rien ne change
     const P2 = spec => { const h = ext.diagramRender?.p2, p = spec?.o?.p2; return h && p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length ? h : null; };
+    // ⚙️ Personnaliser +++ (heritage-diagram-perso-plus3.js) : o.p3 → ext.diagramRender.p3 = {tick, cart, point, shapeKey} ; sans o.p3, rien ne change
+    const P3 = spec => { const h = ext.diagramRender?.p3, p = spec?.o?.p3; return h && p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length ? h : null; };
     const fontOf = o => { const b = o?.p2 && ext.diagramRender?.p2?.font?.(o, 'body'); if (b) return b; const f = String(o?.font || '').replace(/[^\p{L}\p{N} _\-]/gu, '').trim().slice(0, 60); return f ? `'${f}', ${FONT}` : FONT; };
 
     /* ─── Petits outils ─── */
@@ -427,7 +429,8 @@
         // ⚙️ échelle logarithmique : seulement pour des valeurs toutes positives, sans empilement
         const pos = flatMain.filter(v => v > 0), log = !!o.log && !stacked && !pct && pos.length > 0 && flatMain.every(v => v > 0);
         const tk = log ? logTicks(Math.min(...pos, Number.isFinite(o.__lo) && o.__lo > 0 ? o.__lo : Infinity), Math.max(...pos, Number.isFinite(o.__hi) ? o.__hi : 0)) : ticks(lo, hi, 5); lo = tk.lo; hi = tk.hi;
-        const unit = o.unit ? ' ' + o.unit : '', tl = v => fmt(v) + (pct ? ' %' : '');
+        const p3 = P3(spec), b3 = p3 ? [] : null; // ⚙️ o.p3 : monnaies et mesures anciennes sur l'axe (p3.tick), portraits et blasons (p3.cart)
+        const unit = o.unit ? ' ' + o.unit : '', tl = v => (p3 ? p3.tick(spec, v, pct) : null) ?? fmt(v) + (pct ? ' %' : '');
         const V = log ? v => (Math.log10(Math.max(v, lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo) || 1) : v => (v - lo) / (hi - lo || 1);
         let tk2 = null, V2 = null;
         if (y2 >= 0) { const v2 = vals.filter((_, i) => live[i]).map(v => v[y2]); tk2 = ticks(Math.min(0, ...v2), Math.max(0, ...v2), 5); V2 = v => (v - tk2.lo) / (tk2.hi - tk2.lo || 1); }
@@ -474,7 +477,7 @@
                     const tip = `<title>${esc(c.label)}${single ? '' : ' — ' + esc(s.name)} : ${fmt(c.v[j])}${esc(unit)}${pct ? ` (${fmt(v, 1)} %)` : ''}</title>`;
                     // ⚙️ o.p2 : une barre peut être faite de pictogrammes (p2.bar) ; pts : le bout de chaque barre (max, min, dernier)
                     const bar = (bx, by, bwd, bht, end) => { const alt = p2 ? p2.bar(spec, {horiz, x: bx, y: by, w: bwd, h: bht, fill, v, stacked, attrs: pidAttr(c, j, c.label), tip}) : null;
-                        if (pts && !stacked) pts.push({x: end[0], y: end[1], v, i, j, cat: c.label, ser: s.name, color: fill}); return alt || `<rect x="${r2(bx)}" y="${r2(by)}" width="${r2(bwd)}" height="${r2(bht)}" fill="${fill}"${pidAttr(c, j, c.label)}>${tip}</rect>`; };
+                        if (pts && !stacked) pts.push({x: end[0], y: end[1], v, i, j, cat: c.label, ser: s.name, color: fill}); if (b3) b3.push({x: bx, y: by, w: bwd, h: bht, i, j, v, end, fill, stacked}); return alt || `<rect x="${r2(bx)}" y="${r2(by)}" width="${r2(bwd)}" height="${r2(bht)}" fill="${fill}"${pidAttr(c, j, c.label)}>${tip}</rect>`; };
                     if (horiz) { const y = y0 + band * i + (band - gw) / 2 + (stacked ? 0 : jj * bw); svg += bar(x0 + pa * plotW, y, Math.max(0, (pb - pa) * plotW), bw * bk, [x0 + pb * plotW, y + bw * bk / 2]);
                         if (showV && !stacked && v) VAL(x0 + pb * plotW + 4, y + bw * bk / 2, fmt(v) + unit, {size: fs * .8}, x0 + pb * plotW, y + bw * bk / 2); }
                     else { const x = x0 + band * i + (band - gw) / 2 + (stacked ? 0 : jj * bw); svg += bar(x, y0 + plotH - pb * plotH, bw * bk, Math.max(0, (pb - pa) * plotH), [x + bw * bk / 2, y0 + plotH - pb * plotH]);
@@ -484,6 +487,7 @@
         }
         if (y2 >= 0) curve(series[y2], y2, V2);
         if (p2) svg += p2.labels(spec, labs, pts, {fs, horiz, x0, y0, w: plotW, h: plotH, mode, unit: pct ? '%' : o.unit || ''});
+        if (p3) svg += p3.cart(spec, {bars: b3, rows: rows(spec), cats, horiz, rot, rotD, x0, y0, w: plotW, h: plotH, band, fs, catLab, mode});
         cats.forEach((c, i) => { if (horiz) svg += T(x0 - 6, y0 + band * (i + .5), cut(c.label, catLab - 8, fs), {size: fs, anchor: 'end'});
             else svg += rot ? T(x0 + band * (i + .5), y0 + plotH + 8, cut(c.label, rotD >= 80 ? 150 : 130, fs * .9), {size: fs * .9, anchor: 'end', rotate: -rotD, baseline: rotD >= 80 ? 'middle' : 'hanging'}) : T(x0 + band * (i + .5), y0 + plotH + fs, cut(c.label, band, fs * .9), {size: fs * .9, anchor: 'middle'}); });
         if (o.yLabel) svg += T(horiz ? x0 + plotW / 2 : 2, horiz ? y0 + plotH + fs * 2.4 : y0 - 2, o.yLabel, {size: fs * .85, anchor: horiz ? 'middle' : 'start', weight: 600});
@@ -608,7 +612,7 @@
         return {h: top + cats.length * ch, svg};
     }
     function scatter(spec, W, fs) {
-        const o = spec.o || {}, pts = rows(spec).map((r, i) => ({label: String(r.label || ''), x: num(r.x), y: num(r.y), s: Math.max(0, num(r.size)), color: pick(spec, o.oneColor ? 0 : i, r.color)}));
+        const o = spec.o || {}, pts = rows(spec).map((r, i) => ({label: String(r.label || ''), x: num(r.x), y: num(r.y), s: Math.max(0, num(r.size)), color: pick(spec, o.oneColor ? 0 : i, r.color), g: String(r.group ?? '').trim()}));
         if (!pts.length) return {h: 60, svg: T(W / 2, 30, i18n('Ajoute des points : X, Y (et une taille pour des bulles).'), {anchor: 'middle', size: fs, fill: '#888'})};
         const tx = ticks(Math.min(...pts.map(p => p.x)), Math.max(...pts.map(p => p.x)), 6), ty = ticks(Math.min(...pts.map(p => p.y)), Math.max(...pts.map(p => p.y)), 5);
         const left = Math.max(...ty.ticks.map(v => textW(fmt(v), fs * .85))) + 12, H = clamp(num(o.height) || W * .5, 120, 1600), plotW = W - left - 10;
@@ -617,8 +621,10 @@
         let svg = '';
         tx.ticks.forEach(v => { svg += `<line x1="${r2(X(v))}" y1="0" x2="${r2(X(v))}" y2="${H}" stroke="currentColor" stroke-opacity=".1"/>` + T(X(v), H + fs, fmt(v), {size: fs * .85, anchor: 'middle'}); });
         ty.ticks.forEach(v => { svg += `<line x1="${left}" y1="${r2(Y(v))}" x2="${r2(left + plotW)}" y2="${r2(Y(v))}" stroke="currentColor" stroke-opacity=".1"/>` + T(left - 6, Y(v), fmt(v), {size: fs * .85, anchor: 'end'}); });
-        [...pts].sort((a, b) => b.s - a.s).forEach(p => { const r = p.s ? Math.max(3, Math.sqrt(p.s / smax) * rmax) : 5; svg += `<circle cx="${r2(X(p.x))}" cy="${r2(Y(p.y))}" r="${r2(r)}" fill="${p.color}" fill-opacity=".7" stroke="${p.color}"><title>${esc(p.label)} — X ${fmt(p.x)}, Y ${fmt(p.y)}${p.s ? `, taille ${fmt(p.s)}` : ''}</title></circle>`;
+        const p3 = P3(spec); // ⚙️ o.p3.shapes : la forme des points selon le groupe (p3.point, p3.shapeKey)
+        [...pts].sort((a, b) => b.s - a.s).forEach(p => { const r = p.s ? Math.max(3, Math.sqrt(p.s / smax) * rmax) : 5, tip3 = `<title>${esc(p.label)}${p.g ? ' (' + esc(p.g) + ')' : ''} — X ${fmt(p.x)}, Y ${fmt(p.y)}${p.s ? `, taille ${fmt(p.s)}` : ''}</title>`, sh = p3 ? p3.point(spec, p, X(p.x), Y(p.y), r, tip3, pts) : null; svg += sh || `<circle cx="${r2(X(p.x))}" cy="${r2(Y(p.y))}" r="${r2(r)}" fill="${p.color}" fill-opacity=".7" stroke="${p.color}"><title>${esc(p.label)} — X ${fmt(p.x)}, Y ${fmt(p.y)}${p.s ? `, taille ${fmt(p.s)}` : ''}</title></circle>`;
             if (o.values !== false && p.label) svg += T(X(p.x) + r + 3, Y(p.y), p.label, {size: fs * .85}); });
+        if (p3) svg += p3.shapeKey(spec, pts, {x: left, w: plotW, fs});
         if (o.xLabel) svg += T(left + plotW / 2, H + fs * 2.4, o.xLabel, {size: fs * .9, anchor: 'middle', weight: 600});
         if (o.yLabel) svg += T(10, H / 2, o.yLabel, {size: fs * .9, anchor: 'middle', weight: 600, rotate: -90});
         return {h: H + fs * (o.xLabel ? 3.2 : 2), svg};
@@ -779,7 +785,7 @@
         pyramid: {icon: '🔺', label: 'Pyramide (des âges…)', group: 'Chiffres', render: pyramid, grids: [{...TABLE_GRID, series: 2}], options: [O.values, C('firstBottom', 'Première ligne en bas', 'check', {def: true})], sample: () => ({o: {title: i18n('Âge au décès')}, series: [{name: 'Hommes', color: '#4e79a7'}, {name: 'Femmes', color: '#e15759'}], rows: [['0-9', 31, 28], ['10-19', 6, 7], ['20-29', 9, 12], ['30-39', 10, 13], ['40-49', 11, 10], ['50-59', 13, 12], ['60-69', 15, 16], ['70-79', 12, 15], ['80+', 6, 9]].map(([label, s0, s1]) => ({label, s0, s1}))})},
         heatmap: {icon: '🟧', label: 'Carte de chaleur (tableau coloré)', group: 'Chiffres', render: heatmap, noLegend: true, grids: [TABLE_GRID], options: [O.values, C('lowColor', 'Couleur des petites valeurs', 'color', {def: '#eef3ff'}), C('highColor', 'Couleur des grandes valeurs', 'color', {def: '#1e4fd8'})],
             sample: () => ({o: {title: i18n('Naissances par mois et par siècle')}, series: ['XVIIe', 'XVIIIe', 'XIXe'].map(name => ({name})), rows: ['Janv.', 'Févr.', 'Mars', 'Avril', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'].map(m => i18n(m)).map((label, i) => ({label, s0: 3 + (i * 7) % 9, s1: 8 + (i * 5) % 11, s2: 12 + (i * 3) % 10}))})},
-        scatter: {icon: '🫧', label: 'Nuage de points / bulles', group: 'Chiffres', render: scatter, noLegend: true, grids: [{key: 'rows', label: 'Les points', cols: [C('label', 'Nom'), C('x', 'X', 'number'), C('y', 'Y', 'number'), C('size', 'Taille (bulles)', 'number'), C('color', 'Couleur', 'color')]}],
+        scatter: {icon: '🫧', label: 'Nuage de points / bulles', group: 'Chiffres', render: scatter, noLegend: true, grids: [{key: 'rows', label: 'Les points', cols: [C('label', 'Nom'), C('x', 'X', 'number'), C('y', 'Y', 'number'), C('size', 'Taille (bulles)', 'number'), C('color', 'Couleur', 'color'), C('group', 'Groupe (forme des points)')]}],
             options: [O.values, O.height, C('xLabel', 'Nom de l’axe X'), C('yLabel', 'Nom de l’axe Y'), C('maxBubble', 'Taille de la plus grosse bulle', 'range', {min: 4, max: 120, def: 30}), C('oneColor', 'Une seule couleur', 'check')],
             sample: () => ({o: {title: i18n('Âge au mariage et nombre d’enfants'), xLabel: 'Âge au mariage', yLabel: 'Enfants'}, rows: [['Jean', 24, 8, 3], ['Marie', 19, 11, 2], ['Pierre', 31, 4, 1], ['Anne', 22, 9, 4], ['Louis', 27, 6, 2], ['Rose', 35, 2, 1]].map(([label, x, y, size]) => ({label, x, y, size}))})},
         sankey: {icon: '🔀', label: 'Flux (Sankey) : migrations, métiers…', group: 'Liens', render: sankey, noLegend: true, grids: [{key: 'rows', label: 'Les flux', cols: [C('from', 'De'), C('to', 'Vers'), C('value', 'Combien', 'number'), C('color', 'Couleur', 'color')]}], options: [O.values, O.height],
