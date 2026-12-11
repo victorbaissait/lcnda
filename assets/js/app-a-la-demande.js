@@ -39,9 +39,10 @@
             'app-jeu-plateau3-mots-moteur.js?v=1', 'app-jeu-plateau3-mots.js?v=1',
             'app-jeu-plateau4.js?v=1', 'app-jeu-plateau4-senet-moteur.js?v=1', 'app-jeu-plateau4-senet.js?v=1', 'app-jeu-plateau4-ur-moteur.js?v=1', 'app-jeu-plateau4-ur.js?v=1',
             'app-jeu-plateau4-tablut-moteur.js?v=1', 'app-jeu-plateau4-tablut.js?v=1', 'app-jeu-plateau4-xiangqi-moteur.js?v=1', 'app-jeu-plateau4-xiangqi.js?v=1',
+            'app-jeu-plateau5-recherche.js?v=1', 'app-jeu-plateau5.js?v=1', 'app-jeu-plateau5-renard-moteur.js?v=1', 'app-jeu-plateau5-renard.js?v=1', 'app-jeu-plateau5-alquerque-moteur.js?v=1', 'app-jeu-plateau5-alquerque.js?v=1', 'app-jeu-plateau5-shogi-moteur.js?v=1', 'app-jeu-plateau5-shogi.js?v=1',
             'app-jeu-mots3-moteur.js?v=1', 'app-jeu-mots3.js?v=1',
             'app-jeu-des2-moteur.js?v=1', 'app-jeu-des2.js?v=1', 'app-jeu-rebus-moteur.js?v=1', 'app-jeu-rebus.js?v=1',
-            'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes-regles4.js?v=1', 'app-jeu-cartes.js?v=4', 'app-jeu-cartes2.js?v=1', 'app-jeu-cartes3.js?v=1', 'app-jeu-cartes4.js?v=1',
+            'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes-regles4.js?v=1', 'app-jeu-cartes-regles5.js?v=1','app-jeu-cartes.js?v=4', 'app-jeu-cartes2.js?v=1', 'app-jeu-cartes3.js?v=1', 'app-jeu-cartes4.js?v=1', 'app-jeu-cartes5.js?v=1',
             'app-jeu-papiers-moteur.js?v=1', 'app-jeu-papiers.js?v=1'
         ]
     };

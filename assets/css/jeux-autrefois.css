@@ -1,0 +1,81 @@
+/* LCNDA — Les jeux d'autrefois : 🦊 Le renard et les poules, ⛁ Alquerque, ☗ Échecs japonais (assets/js/app-jeu-plateau5*.js)
+ * et 💍 Bésigue (assets/js/app-jeu-cartes5.js). Même allure que les autres jeux : bordures noires nettes, coins carrés, ombre bleue
+ * décalée ; les plateaux gardent leurs couleurs (bois) en mode sombre. Rien ne déborde à 390 px.
+ * L'histoire dans les règles (.jp4-hist) vient de jeux-plateau4.css ; la table des cartes de jeux-cartes*.css. */
+
+/* ── plateaux de points (renard, alquerque) ── */
+.jp5-board { position: relative; width: min(100%, 500px); aspect-ratio: 1; margin: 0 auto; background: #e8d2a6; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.jp5-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.jp5-lines line { stroke: #4a2f17; stroke-width: .045; stroke-linecap: round; }
+.jp5-board > button { position: absolute; left: calc((var(--x) + .5) / var(--w) * 100%); top: calc((var(--y) + .5) / var(--w) * 100%); width: calc(100% / var(--w) * .78); aspect-ratio: 1; transform: translate(-50%, -50%); border: 0; padding: 0; margin: 0; background: none; border-radius: 50%; display: grid; place-items: center; cursor: pointer; font: inherit; }
+.jp5-board > button::before { content: ""; position: absolute; width: 24%; aspect-ratio: 1; border-radius: 50%; background: #4a2f17; }
+.jp5-board > button.is-coop::before { width: 34%; background: #b3261e; opacity: .55; }
+.jp5-board > button.is-last { background: rgba(242, 194, 48, .55); }
+.jp5-board > button.is-hint { background: rgba(25, 135, 84, .45); }
+.jp5-board > button.is-path { background: rgba(29, 78, 216, .25); }
+.jp5-board > button.is-cap, .jp5-board > button.is-took { background: rgba(217, 54, 54, .35); }
+.jp5-board > button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 1px; z-index: 2; }
+.jp5-board .jfa-dot { position: relative; width: 36%; aspect-ratio: 1; border-radius: 50%; background: rgba(29, 78, 216, .8); pointer-events: none; }
+.jp5-board > button.is-to { box-shadow: 0 0 0 3px #1d4ed8; }
+.jrn-pc, .jaq-pc { position: relative; z-index: 1; width: 92%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; pointer-events: none; line-height: 1; }
+.jrn-pc { background: #fffaf0; box-shadow: 0 2px 0 #8b6d3a, 0 0 0 2px #000; font-size: clamp(15px, 5vw, 32px); }
+.jrn-pc.is-fox { background: #f3c08a; }
+.jaq-pc.is-w { background: radial-gradient(circle at 40% 35%, #fff, #e6dfd0 60%, #c9bfa9); box-shadow: 0 2px 0 #8b7d62, 0 0 0 2px #111; }
+.jaq-pc.is-b { background: radial-gradient(circle at 40% 35%, #555, #222 60%, #000); box-shadow: 0 2px 0 #000, 0 0 0 2px #000; }
+.jp5-board > button.is-mov .jrn-pc, .jp5-board > button.is-mov .jaq-pc { box-shadow: 0 0 0 3px #198754, 0 2px 0 #000; }
+.jp5-board > button.is-sel .jrn-pc, .jp5-board > button.is-sel .jaq-pc { box-shadow: 0 0 0 4px #1d4ed8, 0 2px 0 #000; }
+.jaq-board { width: min(100%, 440px); }
+
+/* ── ☗ Échecs japonais ── */
+.jsg-box { display: grid; gap: 6px; justify-items: center; width: min(100%, 540px); margin: 0 auto; }
+.jsg-board { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 1px; width: 100%; padding: 1px; background: #5a3d1a; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
+.jsg-c { position: relative; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; margin: 0; background: #edcf8f; display: grid; place-items: center; cursor: pointer; font: inherit; }
+.jsg-c.is-zone { background: #e6c47f; }
+.jsg-pc { position: relative; isolation: isolate; width: 82%; height: 90%; display: grid; place-items: center; padding-top: 10%; box-sizing: border-box; font-size: clamp(12px, 3.8vw, 25px); font-weight: 800; line-height: 1; color: #111; pointer-events: none; font-family: "Noto Serif CJK JP", "Noto Sans CJK JP", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+.jsg-pc::before, .jsg-pc::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(50% 0, 86% 16%, 100% 100%, 0 100%, 14% 16%); }
+.jsg-pc::before { inset: 0; background: #000; }
+.jsg-pc::after { inset: 2px; background: linear-gradient(#fbecc6, #f0d79f); }
+.jsg-pc.is-top { transform: rotate(180deg); }
+.jsg-pc.is-pro { color: #c62828; }
+.jsg-pc.is-letter { font-family: inherit; font-size: clamp(11px, 3.2vw, 19px); }
+.jsg-c.is-mov .jsg-pc::before, .jsg-inhand.is-mov .jsg-pc::before { background: #198754; }
+.jsg-c.is-sel .jsg-pc::before, .jsg-inhand.is-sel .jsg-pc::before { background: #1d4ed8; }
+.jsg-c.is-to { box-shadow: inset 0 0 0 2px #1d4ed8; }
+.jsg-c.is-last { background: #f2d77a; }
+.jsg-c.is-hint, .jsg-inhand.is-hint { background: #9be3b8; }
+.jsg-c.is-check .jsg-pc::before { background: #d93636; }
+.jsg-c:focus-visible, .jsg-inhand:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; z-index: 1; }
+.jsg-c .jfa-dot { width: 30%; aspect-ratio: 1; border-radius: 50%; background: rgba(29, 78, 216, .75); pointer-events: none; }
+.jsg-hand { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: 100%; min-height: 46px; padding: 4px 6px; box-sizing: border-box; background: #fff; border: 2px solid #000; box-shadow: 3px 3px 0 #1d4ed8; }
+.jsg-hand small { font-size: 12px; }
+.jsg-inhand { position: relative; width: 40px; height: 42px; padding: 2px; border: 1px solid #000; background: #f6ecd4; display: grid; place-items: center; cursor: pointer; font: inherit; }
+.jsg-inhand[aria-disabled="true"] { cursor: default; }
+.jsg-inhand .jsg-pc { width: 30px; height: 34px; font-size: 17px; }
+.jsg-inhand .jsg-pc.is-letter { font-size: 14px; }
+.jsg-inhand b { position: absolute; right: 1px; bottom: 0; font-size: 11px; background: #fff; padding: 0 2px; border: 1px solid #000; line-height: 1.2; }
+.jsg-promo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border: 2px solid #000; box-shadow: 3px 3px 0 #1d4ed8; background: #fff; }
+.jsg-promo p { flex-basis: 100%; margin: 0; }
+.jsg-legend { overflow-wrap: anywhere; }
+
+/* ── 💍 Bésigue ── */
+.cx5-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+.cx5-final { margin: 0; text-align: center; }
+.cx5-shown { display: flex; flex-wrap: wrap; gap: 2px; flex-basis: 100%; --cw: 26px; --ch: 36px; }
+.cx5-shown .pc-card { font-size: 8px; }
+.cx5 .cx-hand .cx5-is-shown { outline: 3px dashed #b3261e; outline-offset: -4px; }
+.cx5-melds { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 100%; }
+.cx5-melds .button { border-radius: 0; }
+.cx5-melds .button.is-hint { outline: 3px solid #f2c230; outline-offset: 2px; }
+.cx5-news { margin: 0; text-align: center; font-weight: 700; }
+.cx5 .cx-hand { flex-wrap: nowrap; }
+.cx5-covered .pc-card { pointer-events: none; }
+@media (max-width: 600px) {
+  .cx5-melds .button { font-size: 12.5px; padding: 4px 8px; }
+  .jsg-inhand { width: 34px; height: 38px; }
+  .jsg-inhand .jsg-pc { width: 26px; height: 30px; font-size: 15px; }
+}
+
+/* ── thème sombre : les plateaux gardent leurs couleurs, le reste suit ── */
+:root[data-theme="dark"] .jsg-hand, :root[data-theme="dark"] .jsg-promo { background: #212121; border-color: #8a8a8a; color: #eee; }
+:root[data-theme="dark"] .jsg-inhand b { background: #212121; color: #eee; border-color: #8a8a8a; }
+:root[data-theme="dark"] .cx5 .cx-hand .cx5-is-shown { outline-color: #ff8a80; }
