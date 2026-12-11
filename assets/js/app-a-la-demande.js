@@ -26,12 +26,13 @@
             'app-jeu-moulin-moteur.js?v=1', 'app-jeu-moulin.js?v=1', 'app-jeu-halma-moteur.js?v=1', 'app-jeu-halma.js?v=1', 'app-jeu-421-moteur.js?v=1', 'app-jeu-421.js?v=1',
             'app-jeu-2048-moteur.js?v=1', 'app-jeu-2048.js?v=1', 'app-jeu-demineur-moteur.js?v=1', 'app-jeu-demineur.js?v=1', 'app-jeu-mahjong-moteur.js?v=1', 'app-jeu-mahjong.js?v=1',
             'app-jeu-reversi-moteur.js?v=1', 'app-jeu-reversi.js?v=1', 'app-jeu-go-moteur.js?v=1', 'app-jeu-go.js?v=1',
-            'app-jeu-mots-moteur.js?v=1', 'app-jeu-mots.js?v=1', 'app-jeu-mots2.js?v=1',
+            'app-jeu-mots-moteur.js?v=1', 'app-jeu-mots.js?v=2', 'app-jeu-mots2.js?v=1',
             'app-jeu-casse-tete-moteur.js?v=1', 'app-jeu-casse-tete.js?v=1', 'app-jeu-casse-tete2.js?v=1',
             'app-jeu-defis-moteur.js?v=1', 'app-jeu-defis.js?v=1', 'app-jeu-defis2.js?v=1',
             'app-jeu-plateau3-hex-moteur.js?v=1', 'app-jeu-plateau3-hex.js?v=1', 'app-jeu-plateau3-fanorona-moteur.js?v=1', 'app-jeu-plateau3-fanorona.js?v=1',
             'app-jeu-plateau3-barricades-moteur.js?v=1', 'app-jeu-plateau3-barricades.js?v=1', 'app-jeu-plateau3-nim-moteur.js?v=1', 'app-jeu-plateau3-nim.js?v=1',
             'app-jeu-plateau3-mots-moteur.js?v=1', 'app-jeu-plateau3-mots.js?v=1',
+            'app-jeu-mots3-moteur.js?v=1', 'app-jeu-mots3.js?v=1',
             'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes.js?v=4', 'app-jeu-cartes2.js?v=1', 'app-jeu-cartes3.js?v=1',
             'app-jeu-papiers-moteur.js?v=1', 'app-jeu-papiers.js?v=1'
         ]

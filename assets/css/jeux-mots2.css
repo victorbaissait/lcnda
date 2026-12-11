@@ -1,0 +1,60 @@
+/* LCNDA — 🔤 Jeux de mots (groupe « mots 2 ») : 🔤 Le mot le plus long, 🅰️ Petit bac des ancêtres, 🧩 Charades (assets/js/app-jeu-mots3.js).
+ * Reprend les pièces des jeux de mots (jeux-mots.css : .jmo-tile, .jmo-pass, .jmo-acts, .jmo-word) ; noir et blanc, bordures nettes, coins carrés. */
+
+.jm3 .goose-board-wrap { min-width: 0; }
+.jm3-main { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.jm3-main p { margin: 0; overflow-wrap: anywhere; }
+
+/* ── 🔤 le tirage ── */
+.jm3-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.jm3-tiles .jmo-tile { min-width: 40px; min-height: 46px; font-size: 22px; }
+.jm3-tiles .jmo-tile.is-v { background: #fff6d6; }
+.jm3-tiles .jmo-tile.is-used { opacity: .35; box-shadow: none; }
+.jm3-slot { display: inline-block; width: 40px; height: 46px; border: 2px dashed #888; }
+.jm3-form { display: grid; gap: 6px; max-width: 420px; }
+.jm3-form label { display: grid; gap: 4px; font-weight: 700; }
+.jm3-form input { width: 100%; min-width: 0; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; }
+.jm3-sand { font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; border: 2px solid #000; padding: 4px 10px; justify-self: start; box-shadow: 4px 4px 0 #2a7de1; }
+.jm3-sand.is-low { background: #f3d0cc; color: #111; }
+.jm3-res { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.jm3-res li { border-left: 6px solid var(--pc, #000); padding: 4px 8px; overflow-wrap: anywhere; }
+.jm3-best { border: 2px solid #000; padding: 8px; display: grid; gap: 6px; }
+.jm3-best p { display: flex; flex-wrap: wrap; gap: 6px; }
+.jm3-chip { display: inline-block; border: 2px solid #000; padding: 2px 6px; font-weight: 800; overflow-wrap: anywhere; }
+.jm3-chip small { font-weight: 400; }
+
+/* ── 🅰️ petit bac ── */
+.jm3-letter { width: 88px; height: 88px; display: grid; place-items: center; border: 3px solid #000; box-shadow: 6px 6px 0 #2a7de1; font: 900 54px/1 Georgia, serif; background: #fff; color: #111; }
+.jm3-bac { width: min(100%, 460px); }
+.jm3-check { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.jm3-col { border: 2px solid #000; padding: 8px; min-width: 0; }
+.jm3-col h4 { margin: 0 0 6px; font-size: 15px; }
+.jm3-col ul { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.jm3-col li { display: grid; grid-template-columns: minmax(0, 5em) minmax(0, 1fr) auto; gap: 6px; align-items: center; border-left: 5px solid var(--pc, #000); padding-left: 6px; }
+.jm3-who { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jm3-ans { font-weight: 700; overflow-wrap: anywhere; }
+.jm3-v { font: inherit; font-weight: 900; min-width: 36px; min-height: 34px; border: 2px solid #000; border-radius: 0; cursor: pointer; background: #fff; color: #111; }
+.jm3-v.is-ok { background: #cfe9d4; }
+.jm3-v.is-ko { background: #f3d0cc; }
+.jm3-v:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 1px; }
+.jm3-pts { min-width: 2em; text-align: right; }
+
+/* ── 🧩 charades ── */
+.jm3-card { border: 3px solid #000; box-shadow: 6px 6px 0 #2a7de1; padding: 12px; background: #fff; color: #111; display: grid; gap: 8px; }
+.jm3-lines { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; font-size: 17px; }
+.jm3-lines li { overflow-wrap: anywhere; }
+.jm3-syl { display: inline-block; border: 2px solid #000; padding: 0 6px; font-weight: 800; letter-spacing: .05em; }
+
+:root[data-theme="dark"] .jm3-tiles .jmo-tile.is-v { background: #3a3215; }
+:root[data-theme="dark"] .jm3-slot { border-color: #777; }
+:root[data-theme="dark"] .jm3-sand, :root[data-theme="dark"] .jm3-best, :root[data-theme="dark"] .jm3-chip, :root[data-theme="dark"] .jm3-col, :root[data-theme="dark"] .jm3-syl { border-color: #bbb; }
+:root[data-theme="dark"] .jm3-sand.is-low { background: #6b2b25; color: #fff; }
+:root[data-theme="dark"] .jm3-letter, :root[data-theme="dark"] .jm3-card { background: #1b1b1b; color: #eee; border-color: #bbb; }
+:root[data-theme="dark"] .jm3-v { background: #1b1b1b; color: #eee; border-color: #bbb; }
+:root[data-theme="dark"] .jm3-v.is-ok { background: #2e5d39; color: #fff; }
+:root[data-theme="dark"] .jm3-v.is-ko { background: #6b2b25; color: #fff; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .jm3-letter, :root:not([data-theme="light"]) .jm3-card, :root:not([data-theme="light"]) .jm3-v { background: #1b1b1b; color: #eee; border-color: #bbb; }
+    :root:not([data-theme="light"]) .jm3-v.is-ok { background: #2e5d39; color: #fff; }
+    :root:not([data-theme="light"]) .jm3-v.is-ko { background: #6b2b25; color: #fff; }
+}

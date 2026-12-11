@@ -123,6 +123,7 @@
 
     /* ═════════ 🅰️ 16. Le petit bac des ancêtres ═════════ */
     const BAC = [['prenom', N('Un prénom')], ['lieu', N('Un village ou une ville')], ['metier', N('Un métier d’autrefois')], ['objet', N('Un objet d’autrefois')], ['animal', N('Un animal de la ferme')], ['plat', N('Un plat ou un gâteau')]];
+    B.BAC = BAC; // les colonnes, reprises par le petit bac jouable à l'écran (🎲 Jeu, app-jeu-mots3.js)
     B.bacFamily = (T, tr, letter) => { const pp = players(tr), st = w => H().up(w).startsWith(letter), u = a => [...new Set(a.filter(Boolean))];
         return {prenom: u(pp.map(Q().first)).filter(st), lieu: u(pp.flatMap(p => [T.place(tr, p.bplace), T.place(tr, p.dplace)])).filter(st), metier: u(pp.map(p => p.occ)).filter(st)}; };
     async function renderBac(host, T) {

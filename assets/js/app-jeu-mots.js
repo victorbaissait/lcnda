@@ -51,6 +51,19 @@
     const LEVEL_SEG = (k, v, c) => { if (k === 'level') c.level = cleanLevel(v); if (k === 'hints') c.hints = Number(v) || 0; };
 
     /* ═════════════════ 🔎 MOT MYSTÈRE ═════════════════ */
+    // (groupe « mots 2 ») les mots de la famille, des mots de tous les jours (listes de app-jeu-mots3-moteur.js, LCNDA_MOTS3), ou les deux
+    const WS_THEMES = {tous: 'Tous les thèmes', animal: 'Les animaux de la ferme', metier: 'Les métiers d’autrefois', objet: 'Les objets d’autrefois', plat: 'Les plats et les gâteaux', fruit: 'Les fruits et les légumes', nature: 'La campagne'};
+    const WS_SRC = {
+        clean: c => ({src: ['famille', 'theme', 'mix'].includes(c.src) ? c.src : 'famille', theme: WS_THEMES[c.theme] ? c.theme : 'tous'}),
+        html: (c, h) => (window.LCNDA_MOTS3 ? `<div class="jf-row"><span class="jf-lab">${h.esc(i18n('D’où viennent les mots'))}</span>${h.seg('src', [['famille', h.esc(i18n('👪 La famille'))], ['theme', h.esc(i18n('🏡 Mots de tous les jours'))], ['mix', h.esc(i18n('Les deux'))]], c.src)}</div>
+            <div class="jf-row"><span class="jf-lab">${h.esc(i18n('Le thème'))}</span>${h.seg('theme', Object.entries(WS_THEMES).map(([k, l]) => [k, h.esc(i18n(l))]), c.theme)}</div>` : ''),
+        seg: (k, v, c) => { if (k === 'src' || k === 'theme') Object.assign(c, WS_SRC.clean({...c, [k]: v})); },
+        pool(people, c, o, kinds = c.kinds) {
+            const fam = c.src === 'theme' && window.LCNDA_MOTS3 ? [] : M().words(people, kinds, o);
+            const gen = c.src !== 'famille' && window.LCNDA_MOTS3 ? window.LCNDA_MOTS3.themeWords(c.theme, o) : [];
+            const seen = new Set(fam.map(x => x.l)); return [...fam, ...gen.filter(x => !seen.has(x.l))];
+        },
+    };
     const WS_RULES = () => `<p>${i18n('Les mots de la liste sont cachés dans la grille, en ligne droite : de gauche à droite, de haut en bas, et selon le niveau en diagonale ou à l’envers.')}</p>
         <p>${i18n('<b>Trouver un mot</b> : glisse le doigt (ou la souris) de sa première à sa dernière lettre, ou touche la première lettre puis la dernière. Au clavier : flèches, puis Entrée sur la première et sur la dernière lettre.')}</p>
         <p>${i18n('<b>Le mot mystère</b> : quand tous les mots sont trouvés, les lettres qui restent, lues de gauche à droite et de haut en bas, donnent un dernier mot de la famille. Écris-le pour finir (10 points de plus).')}</p>
@@ -63,20 +76,20 @@
         namePh: 'Ex : Le mot mystère du goûter', unit: 'mot possible', unitP: 'mots possibles', minPeople: 4,
         scope: true, players: {min: 1, max: 4, def: 1},
         playerExtra: () => ({ai: ''}),
-        defaults: () => ({size: 10, level: 'moyen', kinds: ['first', 'last', 'places'], hints: 3, scope: {kind: 'all', gen: 3}}),
-        clean: c => { c.players.forEach(p => { p.ai = P().cleanAi(p.ai); }); return {...c, size: Math.max(8, Math.min(16, Number(c.size) || 10)), level: cleanLevel(c.level), kinds: cleanKinds(c.kinds), hints: [0, 3, 5, 10].includes(Number(c.hints)) ? Number(c.hints) : 3}; },
+        defaults: () => ({size: 10, level: 'moyen', kinds: ['first', 'last', 'places'], hints: 3, src: 'famille', theme: 'tous', scope: {kind: 'all', gen: 3}}),
+        clean: c => { c.players.forEach(p => { p.ai = P().cleanAi(p.ai); }); return {...c, size: Math.max(8, Math.min(16, Number(c.size) || 10)), level: cleanLevel(c.level), kinds: cleanKinds(c.kinds), hints: [0, 3, 5, 10].includes(Number(c.hints)) ? Number(c.hints) : 3, ...WS_SRC.clean(c)}; },
         ready: [{k: 'petit', name: 'Petite grille', hint: '8 × 8, de gauche à droite et de haut en bas', cfg: {size: 8, level: 'facile'}}, {k: 'grand', name: 'Grande grille', hint: '14 × 14, dans tous les sens', cfg: {size: 14, level: 'difficile', kinds: ['first', 'last', 'places', 'jobs']}}],
-        fieldsHtml: (c, h) => `<div data-jmo-size></div>${levelHtml(c, h, 'Les sens des mots')}<p class="muted jf-small" data-jmo-dirs>${h.esc(i18n({facile: '→ et ↓ seulement', moyen: '→ ↓ et en diagonale', difficile: 'dans les 8 sens, à l’envers aussi'}[c.level]))}</p>${kindsHtml(c, h)}${hintsHtml(c, h)}`,
+        fieldsHtml: (c, h) => `${WS_SRC.html(c, h)}<div data-jmo-size></div>${levelHtml(c, h, 'Les sens des mots')}<p class="muted jf-small" data-jmo-dirs>${h.esc(i18n({facile: '→ et ↓ seulement', moyen: '→ ↓ et en diagonale', difficile: 'dans les 8 sens, à l’envers aussi'}[c.level]))}</p>${kindsHtml(c, h)}${hintsHtml(c, h)}`,
         bindFields: (form, c, save, {range, countView}) => range(form.querySelector('[data-jmo-size]'), {label: i18n('Taille de la grille'), min: 8, max: 16, value: c.size, unit: 'cases', def: 10}, v => { c.size = v; save(); countView(); }),
-        onSeg: (k, v, c, form) => { LEVEL_SEG(k, v, c); const el = form.querySelector('[data-jmo-dirs]'); if (el) el.textContent = i18n({facile: '→ et ↓ seulement', moyen: '→ ↓ et en diagonale', difficile: 'dans les 8 sens, à l’envers aussi'}[c.level]); },
+        onSeg: (k, v, c, form) => { LEVEL_SEG(k, v, c); WS_SRC.seg(k, v, c); const el = form.querySelector('[data-jmo-dirs]'); if (el) el.textContent = i18n({facile: '→ et ↓ seulement', moyen: '→ ↓ et en diagonale', difficile: 'dans les 8 sens, à l’envers aussi'}[c.level]); },
         onChange(t, c) { kindChange(t, c); if (t.name === 'pai') c.players[Number(t.closest('[data-i]').dataset.i)].ai = P().cleanAi(t.value); },
         playerFields: p => P().levelSelect(p),
-        usable: (people, c) => M().words(people, c.kinds, {min: 3, max: c.size}).length,
+        usable: (people, c) => WS_SRC.pool(people, c, {min: 3, max: c.size}).length,
         async start(c, {people}, prev) {
             const e = noHuman(c); if (e) return e;
-            const pool = M().words(people, c.kinds, {min: 3, max: c.size});
+            const pool = WS_SRC.pool(people, c, {min: 3, max: c.size});
             if (pool.length < 4) return {error: i18n('Pas assez de mots dans cet ensemble (il en faut au moins 4). Choisis plus de sortes de mots ou un ensemble plus grand.')};
-            const extra = M().words(people, ['names', ...c.kinds], {min: 4, max: c.size * c.size});
+            const extra = WS_SRC.pool(people, c, {min: 4, max: c.size * c.size}, ['names', ...c.kinds]);
             const b = M().wsBuild(pool, c.size, c.level, c.seed, {extra});
             if (b.placed.length < 3) return {error: i18n('Pas assez de mots dans cet ensemble (il en faut au moins 4). Choisis plus de sortes de mots ou un ensemble plus grand.')};
             return {n: b.n, grid: b.grid, placed: b.placed.map(p => ({...keepWord(p), r: p.r, c: p.c, dr: p.dr, dc: p.dc, f: -1})), mystery: b.mystery ? {...keepWord(b.mystery), cells: b.mystery.cells, f: -1} : null,
@@ -162,7 +175,7 @@
             }
             function listHtml() {
                 const groups = {}; g.placed.forEach(p => { (groups[p.kind] = groups[p.kind] || []).push(p); });
-                return `<div class="jmo-list">${Object.entries(groups).map(([k, l]) => `<div><b>${esc(i18n({first: 'Prénoms', last: 'Noms', places: 'Lieux', jobs: 'Métiers'}[k] || k))}</b><ul>${l.sort((a, b) => a.l.localeCompare(b.l)).map(p => `<li class="${p.f >= 0 ? 'is-done' : ''}" ${p.f >= 0 ? `style="--pc:${esc(c.players[p.f]?.color || '#000')}" title="${esc(whoLine(p))}"` : ''}>${p.f >= 0 ? '✓ ' : ''}${esc(p.l)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+                return `<div class="jmo-list">${Object.entries(groups).map(([k, l]) => `<div><b>${esc(i18n({first: 'Prénoms', last: 'Noms', places: 'Lieux', jobs: 'Métiers', theme: 'Mots de tous les jours'}[k] || k))}</b><ul>${l.sort((a, b) => a.l.localeCompare(b.l)).map(p => `<li class="${p.f >= 0 ? 'is-done' : ''}" ${p.f >= 0 ? `style="--pc:${esc(c.players[p.f]?.color || '#000')}" title="${esc(whoLine(p))}"` : ''}>${p.f >= 0 ? '✓ ' : ''}${esc(p.l)}</li>`).join('')}</ul></div>`).join('')}</div>`;
             }
             function mysteryHtml() {
                 if (!g.mystery) return `<p class="muted jf-small">${esc(i18n('Pas de mot mystère dans cette grille (pas assez de mots de la bonne longueur) : trouve tous les mots.'))}</p>`;
