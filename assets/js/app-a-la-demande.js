@@ -22,6 +22,8 @@
             'app-jeu-morpion.js?v=3', 'app-jeu-naval.js?v=6', 'app-jeu-cables.js?v=7', 'app-jeu-patience-regles.js?v=7', 'app-jeu-patience.js?v=9',
             'app-jeu-plateau.js?v=4', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=3', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=3',
             'app-jeu-dominos-moteur.js?v=1', 'app-jeu-dominos.js?v=4', 'app-jeu-yams-moteur.js?v=1', 'app-jeu-yams.js?v=3',
+            'app-jeu-2048-moteur.js?v=1', 'app-jeu-2048.js?v=1', 'app-jeu-demineur-moteur.js?v=1', 'app-jeu-demineur.js?v=1', 'app-jeu-mahjong-moteur.js?v=1', 'app-jeu-mahjong.js?v=1',
+            'app-jeu-reversi-moteur.js?v=1', 'app-jeu-reversi.js?v=1', 'app-jeu-go-moteur.js?v=1', 'app-jeu-go.js?v=1',
             'app-jeu-cartes-regles.js?v=2', 'app-jeu-cartes.js?v=3'
         ]
     };
