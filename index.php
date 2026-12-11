@@ -122,6 +122,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=5">
     <link rel="stylesheet" href="assets/css/enquete-photo-plaques.css?v=2">
     <link rel="stylesheet" href="assets/css/enquete-photo-guides2.css?v=1">
+    <link rel="stylesheet" href="assets/css/enquete-photo-plus8.css?v=1">
     <link rel="stylesheet" href="assets/css/albums.css?v=4">
     <link rel="stylesheet" href="assets/css/liseuse.css?v=4">
     <link rel="stylesheet" href="assets/css/import-dossier.css?v=3">
@@ -1953,7 +1954,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-comptes-famille.js?v=5" defer></script>
 <script src="assets/js/app-htr-correction.js?v=2" defer></script>
 <script src="assets/js/app-lignes-alignement.js?v=2" defer></script>
-<script src="assets/js/app-enquete-photo-core.js?v=4" defer></script>
+<script src="assets/js/app-enquete-photo-core.js?v=5" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides-data.js?v=3" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-galeries.js?v=17" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
@@ -1967,12 +1968,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-photo-journal.js?v=2" defer></script><!-- 📰 Fragments de journal : découper, recoller, identifier et dater -->
 <script src="assets/js/heritage-enquete-video.js?v=2" defer></script><!-- 🎞 Enquête vidéo -->
 <script src="assets/js/heritage-deja-dans-app.js?v=2" defer></script><!-- 🔎 Déjà dans l’app ? (aucune reconnaissance de visages, aucune recherche en ligne) -->
-<script src="assets/js/heritage-enquete-photo-aides.js?v=7" defer></script>
-<script src="assets/js/heritage-enquete-photo-plus.js?v=1" defer></script>
+<script src="assets/js/heritage-enquete-photo-aides.js?v=8" defer></script>
+<script src="assets/js/heritage-enquete-photo-plus.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides2-data.js?v=1" defer></script><!-- 🔎 19 guides de plus : les faits (coiffures, accessoires, jouets, mobilier urbain, devantures, races, robes, classes, bateaux, avions, machines, ponts, tombes, oblitérations, montagnes, Panoramax, instruments, journaux, murs peints), chacun avec sa source ↗ -->
 <script src="assets/js/heritage-enquete-photo-guides2.js?v=2" defer></script><!-- 🔎 19 guides de plus : critères, croquis, ＋ Indice ; ponts et journaux livrés avec l’app ; rien ne part sur Internet -->
 <script src="assets/js/heritage-enquete-photo-classement.js?v=2" defer></script>
+<script src="assets/js/heritage-enquete-photo-plus8.js?v=1" defer></script><!-- 🔎 8 aides de plus : saison, heure (horloge), relief stéréo, panorama, négatif → positif, écritures de la famille, enquêter à plusieurs -->
 <script src="assets/js/app-listes-galeries.js?v=8" defer></script><!-- 🚩 Drapeaux et les autres galeries, 📚 repères, 📜 mots anciens et latin, 👔 tenues : en listes de données (Listes et 📊 Données) -->
 <script src="assets/js/heritage-enquete-photo-donnees.js?v=10" defer></script><!-- 🔎 Enquête photo : les galeries, guides et listes de données téléchargés branchés sur l'enquête (🖼 Mes images téléchargées, 🔍 Chercher dans mes données) -->
 <script>

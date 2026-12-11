@@ -47,6 +47,7 @@ declare(strict_types=1);
  * person_years (🕳 les années sans photo d'une personne) ; settings_json garde l'ordre supposé d'un album (albumOrder). Pas de table de plus.
  */
 
+require_once __DIR__ . '/enquete_photo_plus8.php'; // ✍ écritures de la famille · 👪 indices d'un cousin (ops writings, clue_import)
 require_once __DIR__ . '/enquete_photo_video.php'; // 📷 zooms · 🎞 enquête vidéo · 📰 fragments de journal · 🔎 « Déjà dans l'app ? » (ops zv_…)
 
 const EP_CERT = ['proven', 'probable', 'supposed', 'refuted'];
@@ -1356,6 +1357,7 @@ function ep_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): n
                 'group_expected' => ep_group_expected($pdo, safe_int($_GET['id'] ?? 0), $_GET),
                 'versos' => ep_versos($pdo, safe_int($_GET['id'] ?? 0), $_GET),
                 'person_years' => ep_person_years($pdo, $_GET),
+                'writings' => ep8_writings($pdo, $_GET), // ✍ lib/enquete_photo_plus8.php
                 default => throw new LcndaBadInput('Opération inconnue.'),
             });
         }
@@ -1376,6 +1378,8 @@ function ep_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): n
                     'hyp_save' => ep_hyp_save($pdo, $payload),
                     'hyp_delete' => ep_hyp_delete($pdo, $payload),
                     'hyp_restore' => ep_hyp_restore($pdo, $payload),
+                    'clue_import' => ep8_clue_import($pdo, $payload), // 👪 lib/enquete_photo_plus8.php
+                    'clue_import_undo' => ep8_clue_import_undo($pdo, $payload),
                     'link_save' => ep_link_save($pdo, $payload),
                     'link_delete' => ep_link_delete($pdo, $payload),
                     'conclusion' => ep_conclusion($pdo, $payload),

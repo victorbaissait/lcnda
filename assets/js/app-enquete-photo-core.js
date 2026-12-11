@@ -550,10 +550,184 @@
         });
         return out;
     }
+
+    /* ═════════ ➕ les 8 aides de plus (heritage-enquete-photo-plus8.js) ═════════ */
+    /** 🍂 quelle saison ? chaque signe coché donne des points à [printemps, été, automne, hiver] */
+    const SEASONS = ['printemps', 'été', 'automne', 'hiver'];
+    const SEASON_MONTHS = [[3, 4, 5], [6, 7, 8], [9, 10, 11], [12, 1, 2]];
+    const SEASON_SIGNS = [
+        {k: 'fleurs_arbres', g: 'nature', n: 'Arbres en fleurs', w: [3, 0, 0, 0]},
+        {k: 'feuilles_jeunes', g: 'nature', n: 'Jeunes feuilles vert clair', w: [3, 1, 0, 0]},
+        {k: 'feuillage_dense', g: 'nature', n: 'Feuillage épais, vert foncé', w: [1, 3, 1, 0]},
+        {k: 'feuilles_rousses', g: 'nature', n: 'Feuilles jaunes ou rousses', w: [0, 0, 3, 0]},
+        {k: 'arbres_nus', g: 'nature', n: 'Arbres nus', w: [1, 0, 1, 3]},
+        {k: 'fleurs_jardin', g: 'nature', n: 'Fleurs au jardin, dans les prés', w: [2, 2, 0, 0]},
+        {k: 'fruits', g: 'nature', n: 'Fruits aux arbres', w: [0, 2, 2, 0]},
+        {k: 'neige', g: 'temps', n: 'Neige au sol', w: [0, 0, 1, 3]},
+        {k: 'givre', g: 'temps', n: 'Givre, glace, eau gelée', w: [0, 0, 1, 3]},
+        {k: 'herbe_seche', g: 'temps', n: 'Herbe sèche, jaunie', w: [0, 3, 1, 0]},
+        {k: 'boue', g: 'temps', n: 'Boue, flaques, chemins détrempés', w: [1, 0, 2, 1]},
+        {k: 'habits_hiver', g: 'gens', n: 'Vêtements d’hiver (manteaux, bonnets, gants)', w: [1, 0, 1, 3]},
+        {k: 'habits_ete', g: 'gens', n: 'Vêtements d’été (bras nus, chapeaux de paille)', w: [1, 3, 0, 0]},
+        {k: 'ombrelles', g: 'gens', n: 'Ombrelles, gens à l’ombre', w: [0, 3, 0, 0]},
+        {k: 'baignade', g: 'gens', n: 'Baignade, pieds nus', w: [0, 3, 0, 0]},
+        {k: 'feu', g: 'gens', n: 'Feu dans la cheminée, poêle allumé', w: [0, 0, 1, 3]},
+        {k: 'foins', g: 'champs', n: 'Foins (meules, fenaison)', w: [1, 3, 0, 0]},
+        {k: 'moisson', g: 'champs', n: 'Moisson, gerbes de blé', w: [0, 3, 0, 0]},
+        {k: 'vendanges', g: 'champs', n: 'Vendanges', w: [0, 0, 3, 0]},
+        {k: 'labours', g: 'champs', n: 'Labours, semailles', w: [1, 0, 3, 0]},
+        {k: 'champs_nus', g: 'champs', n: 'Champs nus ou en chaume', w: [0, 0, 2, 2]},
+        {k: 'cochon', g: 'champs', n: 'On tue le cochon', w: [0, 0, 1, 3]},
+        {k: 'troupeaux_montagne', g: 'champs', n: 'Troupeaux en alpage', w: [0, 3, 0, 0]}];
+    /** keys : les signes cochés ; south : hémisphère sud (saisons inversées) → null, ou {scores, best (0–3), season, months, tie, margin, strength} */
+    function seasonGuess(keys, {south = false} = {}) {
+        const on = SEASON_SIGNS.filter(s => (keys || []).includes(s.k)); if (!on.length) return null;
+        const scores = [0, 0, 0, 0]; on.forEach(s => s.w.forEach((v, i) => { scores[i] += v; }));
+        const order = scores.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+        const [b0, b1] = order, total = scores.reduce((a, v) => a + v, 0) || 1;
+        const best = b0[1], tie = b0[0] === b1[0], margin = (b0[0] - b1[0]) / total;
+        const real = i => (south ? (i + 2) % 4 : i); // l'indice des mois (hémisphère sud : l'été est en décembre)
+        return {scores, best, second: b1[1], season: SEASONS[best], months: SEASON_MONTHS[real(best)], tie, between: tie ? [SEASONS[b0[1]], SEASONS[b1[1]]] : null,
+            margin: Math.round(margin * 100) / 100, strength: tie ? 'weak' : margin >= 0.35 && on.length >= 2 ? 'strong' : 'medium', n: on.length};
+    }
+
+    /** 🕰 quelle heure ? les aiguilles (degrés, 0 = midi sur le cadran, sens des aiguilles d'une montre) → {h (0–11), m, am, pm} */
+    function clockRead(hourDeg, minDeg) {
+        const n = v => ((Number(v) % 360) + 360) % 360, m = Math.round(n(minDeg) / 6) % 60;
+        // l'aiguille des heures avance avec les minutes : on retire leur part avant d'arrondir
+        const h = ((Math.round(n(hourDeg) / 30 - m / 60) % 12) + 12) % 12;
+        return {h, m, am: h + m / 60, pm: h + 12 + m / 60};
+    }
+    /** l'heure → les angles des aiguilles */
+    function clockAngles(h, m) { return {hour: (((Number(h) % 12) + 12) % 12 + (Number(m) || 0) / 60) * 30, min: ((Number(m) || 0) % 60) * 6}; }
+    /** « 3 h 40 » / « 15 h 40 » */
+    function clockText(t) { const h = Math.floor(t), m = Math.round((t - h) * 60); return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`; }
+    /**
+     * l'horloge confrontée au calcul d'ombre (data.shadow d'un indice ☀️). L'horloge donne l'heure légale ; l'ombre l'heure du soleil :
+     * l'horloge avance de 0 à 2 h sur le soleil (fuseau, heure d'été) — on tolère de −30 min à +2 h 30.
+     * → {mode: 'date' | 'months', ok, best: {clock, sun, gap}, months: [mois possibles]}
+     */
+    function clockVsShadow(clock, sh, {lo = -0.5, hi = 2.5} = {}) {
+        if (!clock || !sh) return null;
+        const cands = [clock.am, clock.pm];
+        if (Number.isFinite(sh.morning) && Number.isFinite(sh.afternoon)) {
+            let best = null;
+            cands.forEach(c => [sh.morning, sh.afternoon].forEach(s => { const gap = c - s, ok = gap >= lo && gap <= hi, d = ok ? Math.abs(gap - 1) : Math.min(Math.abs(gap - lo), Math.abs(gap - hi)) + 10;
+                if (!best || d < best.d) best = {clock: c, sun: s, gap: Math.round(gap * 100) / 100, ok, d}; }));
+            return {mode: 'date', ok: best.ok, best: {clock: best.clock, sun: best.sun, gap: best.gap}};
+        }
+        const elev = Number(sh.elev), lat = Number(sh.lat), tol = Number(sh.tol) || 6;
+        if (!(elev > 0) || !Number.isFinite(lat)) return null;
+        const months = [];
+        for (let m = 1; m <= 12; m++) {
+            const dec = declination(doy(m, 15));
+            let ok = false;
+            for (const c of cands) for (let o = lo; o <= hi + 1e-9 && !ok; o += 0.25) { const a = sunAlt(lat, dec, c - o); if (a > 0 && Math.abs(a - elev) <= tol) ok = true; }
+            if (ok) months.push(m);
+        }
+        return {mode: 'months', ok: months.length > 0, months};
+    }
+
+    /** 👓 photo stéréo : où couper en deux ? cols : l'écart-type de chaque colonne (la bande entre les deux vues est la plus unie) → x de la coupe */
+    function stereoCut(cols) {
+        const n = (cols || []).length; if (n < 4) return Math.floor(n / 2);
+        const a = Math.floor(n * 0.4), b = Math.ceil(n * 0.6); let best = Math.floor(n / 2), bv = Infinity;
+        for (let x = a; x < b; x++) { const v = cols[x] + Math.abs(x - n / 2) / n * 2; if (v < bv) { bv = v; best = x; } } // à égalité, le plus près du milieu
+        return best;
+    }
+    /** l'écart-type des niveaux de gris de chaque colonne (px : RGBA) */
+    function columnSpread(px, w, h) {
+        const out = new Array(w).fill(0);
+        for (let x = 0; x < w; x++) { let s = 0, s2 = 0; for (let y = 0; y < h; y++) { const i = (y * w + x) * 4, g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]; s += g; s2 += g * g; } const m = s / h; out[x] = Math.sqrt(Math.max(0, s2 / h - m * m)); }
+        return out;
+    }
+    /** les deux vues : mêmes largeurs, de part et d'autre de la coupe → {left: {x, y, w, h}, right: {…}} */
+    function stereoHalves(w, h, cut = Math.floor(w / 2), gap = 0) {
+        const half = Math.max(1, Math.min(cut - gap, w - cut - gap));
+        return {left: {x: Math.max(0, cut - gap - half), y: 0, w: half, h}, right: {x: cut + gap, y: 0, w: half, h}};
+    }
+    /** anaglyphe rouge / cyan : l'œil gauche dans le rouge, l'œil droit dans le vert et le bleu (gray : en gris, mieux pour les photos anciennes) */
+    function anaglyph(L, R, {gray = true} = {}) {
+        const out = new Uint8ClampedArray(L.length);
+        for (let i = 0; i < L.length; i += 4) {
+            const gl = 0.299 * L[i] + 0.587 * L[i + 1] + 0.114 * L[i + 2], gr = 0.299 * R[i] + 0.587 * R[i + 1] + 0.114 * R[i + 2];
+            out[i] = gray ? gl : L[i]; out[i + 1] = gray ? gr : R[i + 1]; out[i + 2] = gray ? gr : R[i + 2]; out[i + 3] = 255;
+        }
+        return out;
+    }
+
+    /** 🎞 négatif → positif. mode 'bw' : on inverse le gris ; 'color' : on retire le masque orange (la couleur du film non exposé,
+     *  base [r, g, b] — par défaut la plus claire de l'image), on inverse chaque couche, puis on étire chaque couche (0,5 % – 99,5 %).
+     *  Sur une COPIE (px n'est pas touché) → {px, base} */
+    function pct(hist, total, p) { let a = 0; for (let v = 0; v < 256; v++) { a += hist[v]; if (a >= total * p) return v; } return 255; }
+    function negativeBase(px) {
+        const hs = [new Array(256).fill(0), new Array(256).fill(0), new Array(256).fill(0)], n = px.length / 4;
+        for (let i = 0; i < px.length; i += 4) { hs[0][px[i]]++; hs[1][px[i + 1]]++; hs[2][px[i + 2]]++; }
+        return hs.map(h => Math.max(1, pct(h, n, 0.995)));
+    }
+    function invertNegative(px, {mode = 'bw', base = null, stretch = true} = {}) {
+        const out = new Uint8ClampedArray(px.length), n = px.length / 4;
+        const b = mode === 'color' ? (base || negativeBase(px)) : null;
+        for (let i = 0; i < px.length; i += 4) {
+            if (mode === 'color') for (let c = 0; c < 3; c++) out[i + c] = 255 - clamp(px[i + c] / b[c] * 255, 0, 255);
+            else { const g = 255 - (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]); out[i] = out[i + 1] = out[i + 2] = g; }
+            out[i + 3] = 255;
+        }
+        if (stretch) {
+            const chans = mode === 'color' ? [0, 1, 2] : [0];
+            const lv = chans.map(c => { const h = new Array(256).fill(0); for (let i = c; i < out.length; i += 4) h[out[i]]++; const lo = pct(h, n, 0.005), hi = pct(h, n, 0.995); return [lo, Math.max(lo + 1, hi)]; });
+            for (let i = 0; i < out.length; i += 4) {
+                if (mode === 'color') for (let c = 0; c < 3; c++) out[i + c] = clamp((out[i + c] - lv[c][0]) * 255 / (lv[c][1] - lv[c][0]), 0, 255);
+                else { const v = clamp((out[i] - lv[0][0]) * 255 / (lv[0][1] - lv[0][0]), 0, 255); out[i] = out[i + 1] = out[i + 2] = v; }
+            }
+        }
+        return {px: out, base: b};
+    }
+
+    /** 🧵 panorama : le cadre qui contient toutes les photos posées → {x, y, w, h} */
+    function panoBounds(items) {
+        const L = (items || []).filter(i => i && i.w > 0 && i.h > 0); if (!L.length) return {x: 0, y: 0, w: 0, h: 0};
+        const x0 = Math.min(...L.map(i => i.x)), y0 = Math.min(...L.map(i => i.y)), x1 = Math.max(...L.map(i => i.x + i.w)), y1 = Math.max(...L.map(i => i.y + i.h));
+        return {x: x0, y: y0, w: Math.round(x1 - x0), h: Math.round(y1 - y0)};
+    }
+    /** la part commune de deux photos posées (0–1 de la plus petite) */
+    function panoOverlap(a, b) {
+        const w = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)), h = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+        return Math.round(w * h / Math.max(1, Math.min(a.w * a.h, b.w * b.h)) * 100) / 100;
+    }
+
+    /** 👪 enquêter à plusieurs : le fichier pour un cousin, et la fusion de ses indices */
+    const SHARE_FORMAT = 'lcnda-enquete-photo-partage';
+    const clueKey = t => fold(t);
+    /** le fichier (sans les indices « visage », ni ceux qui nomment une personne privée) */
+    function shareFile(inq, clues, {from = '', privNames = [], now = ''} = {}) {
+        const hide = t => privNames.some(n => n && String(t || '').includes(n));
+        const list = (clues || []).filter(c => c && c.source !== 'visage' && !c.data?.who && !hide(c.text) && !hide(c.why)).map(c => ({num: c.num, kind: c.kind, text: String(c.text || '').slice(0, 600), certainty: c.certainty,
+            why: String(c.why || '').slice(0, 3000), date_from: c.date_from ?? null, date_to: c.date_to ?? null, url: c.url || '', by: c.data?.from || ''}));
+        return {format: SHARE_FORMAT, version: 1, title: String(inq?.title || ''), from: String(from || '').slice(0, 80), exported_at: now, clues: list};
+    }
+    /** le fichier relu (texte JSON ou objet) → {ok, error, title, from, clues} : seulement ce qu'on attend, raccourci */
+    function readShare(raw) {
+        let o = raw; if (typeof raw === 'string') { try { o = JSON.parse(raw); } catch (_) { return {ok: false, error: 'json'}; } }
+        if (!o || typeof o !== 'object' || o.format !== SHARE_FORMAT || !Array.isArray(o.clues)) return {ok: false, error: 'format'};
+        const KINDS = ['lieu', 'date', 'gens', 'objet', 'texte', 'support', 'dos', 'ciel', 'autre'], CERTS = ['proven', 'probable', 'supposed', 'refuted'];
+        const yr = v => (Number.isInteger(Number(v)) && Number(v) >= 1000 && Number(v) <= 2200 ? Number(v) : null);
+        const clues = o.clues.slice(0, 500).filter(c => c && typeof c.text === 'string' && c.text.trim()).map(c => ({num: Number(c.num) || null, kind: KINDS.includes(c.kind) ? c.kind : 'autre', text: c.text.trim().slice(0, 600),
+            certainty: CERTS.includes(c.certainty) ? c.certainty : 'supposed', why: String(c.why || '').slice(0, 3000), date_from: yr(c.date_from), date_to: yr(c.date_to), url: /^https?:\/\/[^\s"<>]+$/i.test(String(c.url || '')) ? String(c.url) : ''}));
+        return {ok: true, title: String(o.title || '').slice(0, 200), from: String(o.from || '').slice(0, 80), clues};
+    }
+    /** ce qui est nouveau, ce qui est déjà là (même texte, sans accents ni ponctuation) → {add: [indice], dup: [{clue, num}]} */
+    function mergePlan(existing, incoming) {
+        const have = new Map((existing || []).map(c => [clueKey(c.text), c.num])), add = [], dup = [];
+        (incoming || []).forEach(c => { const k = clueKey(c.text); if (!k) return; if (have.has(k)) dup.push({clue: c, num: have.get(k)}); else { have.set(k, null); add.push(c); } });
+        return {add, dup};
+    }
     return {declination, sunAlt, sunAz, elevationFrom, noonAlt, windows, shadowMonths, shadowOnDate, facing, compass, hhmm, agree, doy,
         readExif, dateWindow, bump, capAi, hypScore, QUESTIONS, questionDone, missing, tenMinutes, km, yearOf, dayOf, matrix, CERT_ORDER, WEIGHT,
         channel, emboss, measure, SIZES, bearing, destPoint, cone, inCone, buildingDates, matchBuildings, whoFits, capFace, growthOrder,
         CHECKLIST, checklistProgress, LEVELS, levelOf, fmtDur, devilTargets, CERT_COLOR, normLine, lineGap,
         lensRect, linkedPoint, GRID_SIZES, gridProgress, gridCell, legendLines, nextNumber, polyBox, ghostOn, byYear, HEDGE, sentence, conclusionHistory,
-        albumCheck, imageWindows, yearGaps, learnFacts};
+        albumCheck, imageWindows, yearGaps, learnFacts,
+        SEASONS, SEASON_MONTHS, SEASON_SIGNS, seasonGuess, clockRead, clockAngles, clockText, clockVsShadow, stereoCut, columnSpread, stereoHalves, anaglyph,
+        negativeBase, invertNegative, panoBounds, panoOverlap, SHARE_FORMAT, shareFile, readShare, mergePlan};
 });

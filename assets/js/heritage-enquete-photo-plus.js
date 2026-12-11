@@ -435,8 +435,10 @@
                 <div class="ep-xrow"><label>${esc(T('Direction'))}<select name="dir">${DIRS.map(d => `<option value="${d}" ${Math.round(d) === Math.round(st.az) ? 'selected' : ''}>${esc(T(C().compass(d)))} (${d}°)</option>`).join('')}</select></label><label>${esc(T('ou en degrés'))}<input name="az" inputmode="numeric" value="${esc(st.az)}"></label>
                     <label class="ep-sl">${esc(T('Angle de vue'))}<input type="range" min="10" max="120" step="5" name="fov" value="${st.fov}"><output>${st.fov}°</output></label><label>${esc(T('Jusqu’à (km)'))}<input name="km" inputmode="decimal" value="${esc(st.km)}"></label></div>
                 ${sh ? `<p class="ui-hint">☀️ ${esc(T('Le calcul d’ombre dit : la photo regarde vers le {d} (le matin).', {d: T(C().compass(sh.data.shadow.facing[0]))}))}</p>` : ''}
-                <div data-xmap></div><div data-xb aria-live="polite"></div>`,
-            onSubmit: async () => { if (api.ro) return true; await saveSettings(api, {compass: {lat: Number(st.lat), lon: Number(st.lon), az: Number(st.az), fov: Number(st.fov), km: Number(st.km)}}); toast(T('Boussole enregistrée')); }});
+                <div data-xmap></div>${api.ro || kiosk() ? '' : `<div class="ep-row"><button type="button" class="button small secondary" data-xcone>＋ ${esc(T('Le point de vue comme indice (Supposé)'))}</button></div>`}<div data-xb aria-live="polite"></div>`,
+            // ↶ (plus8) : l'ancien cône revient ; ＋ Indice « Supposé » : le point de vue devient un indice de lieu
+            onSubmit: async () => { if (api.ro) return true; const before = settings(api).compass || null; await saveSettings(api, {compass: {lat: Number(st.lat), lon: Number(st.lon), az: Number(st.az), fov: Number(st.fov), km: Number(st.km)}});
+                undoToast(T('Cône de vue enregistré avec l’enquête'), {undo: () => saveSettings(api, {compass: before})}); }});
         if (!dg) return;
         const paint = async () => {
             const c = {lat: Number(String(st.lat).replace(',', '.')), lon: Number(String(st.lon).replace(',', '.')), az: Number(st.az) || 0, fov: Number(st.fov) || 50, km: Math.max(0.1, Math.min(20, Number(String(st.km).replace(',', '.')) || 1))};
@@ -453,6 +455,8 @@
         let t = 0; const later = () => { clearTimeout(t); t = setTimeout(paint, 250); };
         dg.addEventListener('input', e => { const n = e.target.name; if (!n) return; if (n === 'fov') { st.fov = Number(e.target.value); e.target.parentElement.querySelector('output').textContent = `${st.fov}°`; } else if (n === 'az') st.az = Number(e.target.value) || 0; else if (['lat', 'lon', 'km'].includes(n)) st[n] = e.target.value; later(); });
         dg.addEventListener('change', e => { if (e.target.name === 'dir') { st.az = Number(e.target.value); dg.querySelector('[name=az]').value = st.az; paint(); } });
+        dg.addEventListener('click', async e => { const cb = e.target.closest('[data-xcone]'); if (cb && !api.ro && !kiosk()) { const lat = Number(String(st.lat).replace(',', '.')), lon = Number(String(st.lon).replace(',', '.')); if (!Number.isFinite(lat) || !Number.isFinite(lon) || st.lat === '' || st.lon === '') return toast(T('Il faut un lieu placé sur la carte (conclusion, hypothèse ou indice).'), 'error');
+            cb.disabled = true; await api.addClue({kind: 'lieu', certainty: 'supposed', text: T('Photo prise depuis {lat}, {lon}, direction {d} (angle {a}°)', {lat: nf(lat, 4), lon: nf(lon, 4), d: T(C().compass(Number(st.az) || 0)), a: Number(st.fov) || 50}), why: T('Cône de vue posé sur la carte'), data: {cone: {lat, lon, az: Number(st.az) || 0, fov: Number(st.fov) || 50, km: Number(String(st.km).replace(',', '.')) || 1}}}); return; } });
         dg.addEventListener('click', e => { if (e.target.closest('[data-xhere]')) { st.lat = pl.lat; st.lon = pl.lon; dg.querySelector('[name=lat]').value = pl.lat; dg.querySelector('[name=lon]').value = pl.lon; paint(); } });
         paint();
     }
@@ -695,7 +699,7 @@
     /* ═════════ la grille, les questions, l'aiguillage ═════════ */
     const AIDES = [
         ['🔬 Regarder de plus près', [['canaux', '🎨', 'Canaux de couleur'], ['relief', '🔦', 'Lumière rasante'], ['deuxtirages', '🪞', 'Deux tirages'], ['g:grain', '🔬', 'Grain et trame'], ['mesurer', '📏', 'Mesurer']]],
-        ['🏠 Le décor et le pays', [['g:interieur', '🛋', 'L’intérieur'], ['decor', '🎭', 'Décor de studio'], ['animaux', '🐄', 'Bêtes et cultures'], ['g:toits', '🏘', 'Toits et murs'], ['profil', '🏙', 'Profil des toits'], ['boussole', '🧭', 'Boussole sur la carte'], ['distances', '📐', 'Distances entre repères'], ['construction', '🏗', 'Construction et démolition'], ['histoire', '🗓', 'Histoire locale']]],
+        ['🏠 Le décor et le pays', [['g:interieur', '🛋', 'L’intérieur'], ['decor', '🎭', 'Décor de studio'], ['animaux', '🐄', 'Bêtes et cultures'], ['g:toits', '🏘', 'Toits et murs'], ['profil', '🏙', 'Profil des toits'], ['boussole', '🧭', 'Boussole et cône de vue sur la carte'], ['distances', '📐', 'Distances entre repères'], ['construction', '🏗', 'Construction et démolition'], ['histoire', '🗓', 'Histoire locale']]],
         ['👪 Qui, et dans quel ordre', [['qui', '👪', 'Qui pourrait-ce être ?'], ['visages', '👤', 'Qui est-ce ? (visages)'], ['habit', '💍', 'Habit ou bijou qui revient'], ['croissance', '👶', 'Croissance des enfants'], ['provenance', '🗃', 'Provenance de la photo'], ['mains', '✍', 'Plusieurs mains au dos'], ['atelier', '📜', 'Atelier de transcription']]],
         ['🧠 Faire le point', [['checklist', '☑', 'Ai-je tout regardé ?'], ['diable', '😈', 'Avocat du diable'], ['niveau', '🌡', 'Niveau de l’enquête'], ['rapport', '📋', 'Rapport pour un expert'], ['tableau', '🧩', 'Sur un tableau'], ['carte', '🗺', 'Carte des enquêtes']]]];
     const OPEN = {canaux: a => betterSee(a), relief: a => betterSee(a, true), deuxtirages: twoPrints, mesurer: measureTool, decor, animaux: animals, profil: roofTool, boussole: compassTool, distances, construction, histoire: localHistory,
