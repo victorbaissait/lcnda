@@ -222,7 +222,7 @@ function succ_p4_closed_on(PDO $pdo, int $cid): string
 }
 function succ_p4_cases(PDO $pdo): array
 {
-    $rows = $pdo->query("SELECT id, number, title, state, opened_at, created_at, updated_at, snapshot_json FROM succ_cases WHERE deleted_at IS NULL ORDER BY number")->fetchAll(PDO::FETCH_ASSOC);
+    $rows = $pdo->query("SELECT id, number, title, state, opened_at, created_at, updated_at, snapshot_json FROM succ_cases WHERE deleted_at IS NULL" . (function_exists('succ_p6_real') ? succ_p6_real($pdo) : '') . " ORDER BY number")->fetchAll(PDO::FETCH_ASSOC);
     $out = [];
     foreach ($rows as $c) {
         $snap = json_decode((string) $c['snapshot_json'], true);
@@ -261,7 +261,7 @@ function succ_p4_dashboard(PDO $pdo, array $g): array
 function succ_p4_years(PDO $pdo): array
 {
     $ys = [date('Y')];
-    foreach ($pdo->query("SELECT DISTINCT substr(COALESCE(NULLIF(opened_at,''), created_at),1,4) FROM succ_cases WHERE deleted_at IS NULL")->fetchAll(PDO::FETCH_COLUMN) as $y) { if (preg_match('/^\d{4}$/', (string) $y)) { $ys[] = (string) $y; } }
+    foreach ($pdo->query("SELECT DISTINCT substr(COALESCE(NULLIF(opened_at,''), created_at),1,4) FROM succ_cases WHERE deleted_at IS NULL" . (function_exists('succ_p6_real') ? succ_p6_real($pdo) : ''))->fetchAll(PDO::FETCH_COLUMN) as $y) { if (preg_match('/^\d{4}$/', (string) $y)) { $ys[] = (string) $y; } }
     $ys = array_values(array_unique($ys)); rsort($ys); return $ys;
 }
 function succ_p4_report(PDO $pdo, array $g): array

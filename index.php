@@ -206,6 +206,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/successoral-plus2.css?v=2">
     <link rel="stylesheet" href="assets/css/successoral-plus3.css?v=2"><!-- 🧰 Successions : boîte à outils d’un dossier -->
     <link rel="stylesheet" href="assets/css/successoral-plus4.css?v=2"><!-- 🧮 Successions : quatorze ajouts, bloc partagé « Dossier de succession » -->
+    <link rel="stylesheet" href="assets/css/successoral-plus6.css?v=1"><!-- 🧭 Successions : six aides (autres héritiers ?, usufruit, langues, modèles, délais moyens, exemple) -->
     <link rel="stylesheet" href="assets/css/complements.css?v=3">
     <link rel="stylesheet" href="assets/css/verrou.css?v=2">
     <link rel="stylesheet" href="assets/css/reseau-local.css?v=4">
@@ -1704,15 +1705,17 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-successoral-plus2-core.js?v=5" defer></script>
 <script src="assets/js/heritage-successoral-plus3-core.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-plus4-core.js?v=1" defer></script>
+<script src="assets/js/heritage-successoral-plus6-core.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral.js?v=26" defer></script>
 <script src="assets/js/heritage-successoral-dossiers.js?v=15" defer></script>
-<script src="assets/js/heritage-successoral-outils.js?v=4" defer></script>
+<script src="assets/js/heritage-successoral-outils.js?v=5" defer></script>
 <script src="assets/js/heritage-successoral-plus2.js?v=7" defer></script>
 <script src="assets/js/heritage-successoral-plus2b.js?v=6" defer></script>
 <script src="assets/js/heritage-successoral-plus3.js?v=2" defer></script><!-- 🧰 Successions : dix outils de plus (boîte à outils d’un dossier) -->
 <script src="assets/js/heritage-successoral-droit-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral-droit.js?v=5" defer></script>
 <script src="assets/js/heritage-successoral-plus4.js?v=2" defer></script><!-- 🧮 Successions : quatorze ajouts (onglet Succession, rentabilité, rapport annuel, modèles) -->
+<script src="assets/js/heritage-successoral-plus6.js?v=1" defer></script><!-- 🧭 Successions : six aides (onglet Aides, délais moyens, dossier d’exemple) -->
 <script src="assets/js/heritage-successoral-audit.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-onglets.js?v=2" defer></script><!-- 🗂 Successions : Organiser les onglets, onglets à moi -->
 <script src="assets/js/heritage-complements-core.js?v=3" defer></script>

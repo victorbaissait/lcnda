@@ -345,7 +345,7 @@
         const p = O().parseEuros(euro.text);
         if (!p.ok) return `<p class="succ-eur-ask">${esc(p.why === 'empty' ? i18n('Tape l’actif net en euros pour voir la part de chacun.') : i18n('Tape un montant en euros (ex. 187 450,00).'))}</p>`;
         if (p.huge && euro.confirmed !== euro.text) return `<p class="succ-eur-ask">${esc(i18n('Plus d’un milliard d’euros : c’est bien ça ?'))} <button type="button" class="button small" data-succ-eur-ok>${esc(i18n('Oui, calculer'))}</button></p>`;
-        const usu = R.spouseOption === 'usufruit' ? `<p class="ui-hint">${esc(i18n('Si le conjoint choisit l’usufruit de la totalité : pas de montant en euros (sa valeur dépend de son âge, c’est un barème fiscal) ; demande la valeur au notaire, pour lui et pour les nus-propriétaires.'))}</p>` : '';
+        const usu = R.spouseOption === 'usufruit' ? (ext.succPlus6?.usuEuros?.(D, R, p.cents) || `<p class="ui-hint">${esc(i18n('Si le conjoint choisit l’usufruit de la totalité : pas de montant en euros (sa valeur dépend de son âge, c’est un barème fiscal) ; demande la valeur au notaire, pour lui et pour les nus-propriétaires.'))}</p>`) : ''; // 👵 la valeur selon le barème (heritage-successoral-plus6.js), sinon le conseil d'avant
         const rows = R.rows.filter(r => ['heir', 'parent', 'spouse'].includes(r.role));
         const hyp = (R.hypotheses || []).map(h => euroTableHtml(D, h.shares.map(s => ({...s, role: 'heir', kin: (R.rows.find(r => r.id === s.id) || {}).kin || ''})), p.cents, i18n('Autre hypothèse, {h}', {h: h.label}))).join('');
         return euroTableHtml(D, rows, p.cents) + usu + hyp;

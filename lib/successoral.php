@@ -30,6 +30,7 @@ require_once __DIR__ . '/successoral_outils.php'; // ⏱ chronomètre, 🔔 éch
 require_once __DIR__ . '/successoral_plus2.php';
 require_once __DIR__ . '/successoral_plus3.php'; // 🧰 dix outils de plus : boîte à outils d'un dossier (tables créées par succ_p3_ensure, sans migration)
 require_once __DIR__ . '/successoral_plus4.php'; // 🧮 quatorze ajouts : onglet « Succession » d'un dossier, rentabilité, rapport annuel (tables créées par succ_p4_ensure, sans migration)
+require_once __DIR__ . '/successoral_plus6.php'; // 🧭 six aides : autres héritiers ?, usufruit, langues, modèles, délais moyens, dossier d'exemple (succ_p6_ensure, sans migration)
 require_once __DIR__ . '/successoral_droit.php'; // ⚖️ le droit en plus : loi de l'époque, testament, cascade, régime, droits, suivi des héritiers // ⚰️ 📋 📞 📮 🧾 📈 🤝 🗺 📝 💶 🔗 🗓 👥 🕵️ 📦 : quinze outils de plus et cinq idées (migration 97)
 
 const SUCC_STATES = ['ouvert', 'recherche', 'trouves', 'remis', 'clos', 'archive'];
@@ -288,7 +289,7 @@ function succ_list(PDO $pdo): array
             'death' => (string) $r['death_date_text'], 'place' => (string) $r['death_place_text'], 'notary' => $r['notary_person_id'] ? succ_person_name($pdo, (int) $r['notary_person_id']) : (string) $r['notary_text'],
             'notary_ref' => (string) $r['notary_ref'], 'state' => (string) $r['state'], 'opened_at' => (string) $r['opened_at'], 'next_due' => (string) ($r['next_due'] ?? ''), 'next_label' => (string) ($r['next_label'] ?? ''),
             'late' => (int) $r['late'], 'heirs' => is_array($snap['shares'] ?? null) ? count($snap['shares']) : 0, 'unknown' => is_array($snap['unknown'] ?? null) ? count($snap['unknown']) : 0,
-            'updated_at' => (string) $r['updated_at'], 'created_at' => (string) $r['created_at']];
+            'updated_at' => (string) $r['updated_at'], 'created_at' => (string) $r['created_at'], 'example' => !empty($r['is_example'])];
     }
     return $out;
 }
@@ -297,6 +298,8 @@ function succ_case_out(PDO $pdo, array $r): array
 {
     $id = (int) $r['id'];
     $did = (int) $r['deceased_id'];
+    $ex = function_exists('succ_p6_is_example') && succ_p6_is_example($r); // 🎓 le dossier d'exemple : son arbre fictif (successoral_plus6.php)
+    if ($ex) { $did = succ_p6_example_dead(); }
     $dl = $pdo->prepare('SELECT id, due, label, kind, done FROM succ_deadlines WHERE case_id=? AND deleted_at IS NULL ORDER BY due, id'); $dl->execute([$id]);
     $pc = $pdo->prepare('SELECT piece_key, state, courrier_id, media_id, note, updated_at FROM succ_pieces WHERE case_id=?'); $pc->execute([$id]);
     $jr = $pdo->prepare('SELECT id, at, kind, text FROM succ_journal WHERE case_id=? ORDER BY at DESC, id DESC'); $jr->execute([$id]);
@@ -310,7 +313,7 @@ function succ_case_out(PDO $pdo, array $r): array
         foreach ($cs->fetchAll(PDO::FETCH_ASSOC) as $c) { $courriers[] = ['id' => (int) $c['id'], 'objet' => (string) $c['objet'], 'destinataire' => (string) $c['destinataire'], 'date_envoi' => (string) $c['date_envoi'], 'statut' => (string) $c['statut'],
             'relance_date' => (string) $c['relance_date'], 'person_id' => (int) $c['person_id'] ?: null, 'event_id' => (int) $c['event_id'] ?: null, 'kind' => (string) $c['succ_kind'], 'reponse' => (string) $c['reponse'], 'signe_le' => (string) $c['signe_le'], 'media_id' => (int) $c['media_id'] ?: null]; }
     } catch (Throwable $_) {}
-    $graph = $did ? succ_graph($pdo, $did) : ['persons' => [], 'parents' => [], 'unions' => []];
+    $graph = $ex ? succ_p6_example_graph() : ($did ? succ_graph($pdo, $did) : ['persons' => [], 'parents' => [], 'unions' => []]);
     [$acts, $asked] = $did ? succ_acts($pdo, $graph, $id) : [[], []];
     foreach ($courriers as $c) { foreach ($pieces as $k => $p) { if ($p['courrier_id'] === $c['id'] && !isset($asked[$k])) { $asked[$k] = ['courrier_id' => $c['id'], 'date' => $c['date_envoi'], 'statut' => $c['statut']]; } } }
     $archived = (string) $r['state'] === 'archive';
@@ -330,7 +333,7 @@ function succ_case_out(PDO $pdo, array $r): array
         }
     }
     $np = (int) $r['notary_person_id'];
-    return ['id' => $id, 'number' => (string) $r['number'], 'title' => (string) $r['title'], 'deceased_id' => $did ?: null, 'deceased' => succ_person_name($pdo, $did),
+    return ['id' => $id, 'number' => (string) $r['number'], 'title' => (string) $r['title'], 'deceased_id' => $did ?: null, 'deceased' => $ex ? 'Albert VALOMBRE' : succ_person_name($pdo, $did), 'example' => $ex,
         'death_date_text' => (string) $r['death_date_text'], 'death_iso' => (string) $r['death_iso'], 'death_place_id' => (int) $r['death_place_id'] ?: null, 'death_place_text' => (string) $r['death_place_text'],
         'last_address' => $archived ? '' : (string) $r['last_address'], 'testament' => (string) $r['testament'], 'situation' => (string) $r['situation'],
         'notary_person_id' => $np ?: null, 'notary' => $np ? succ_person_name($pdo, $np) : (string) $r['notary_text'], 'notary_text' => (string) $r['notary_text'], 'notary_ref' => (string) $r['notary_ref'],
@@ -345,6 +348,7 @@ function succ_case_out(PDO $pdo, array $r): array
         'p2' => function_exists('succ_p2_case_extra') ? (succ_p2_case_extra($pdo, $id, $r, $graph) ?: new stdClass()) : new stdClass(), // ⚖️ outils de plus (successoral_plus2.php)
         'p3' => function_exists('succ_p3_case_extra') ? succ_p3_case_extra($pdo, $id, $r) : new stdClass(), // 🧰 boîte à outils (successoral_plus3.php)
         'p4' => function_exists('succ_p4_case_extra') ? succ_p4_case_extra($pdo, $id, $r) : new stdClass(), // 🧮 onglet « Succession » (successoral_plus4.php)
+        'p6' => function_exists('succ_p6_case_extra') ? succ_p6_case_extra($pdo, $id, $r) : new stdClass(), // 🧭 aides (successoral_plus6.php)
         'updated_at' => (string) $r['updated_at'], 'created_at' => (string) $r['created_at']];
 }
 
@@ -695,7 +699,9 @@ function successoral_api_get(PDO $pdo, array $g): array
     if (succ_kiosk()) { throw new RuntimeException('Mode consultation : les dossiers de succession ne se montrent pas.'); }
     if (!succ_ready($pdo)) { successoral_schema($pdo); }
     succ_outils_ensure($pdo);
+    succ_p6_ensure($pdo); // 🎓 la colonne is_example (dossier d'exemple, successoral_plus6.php)
     $op = scalar_text($g['op'] ?? 'list', 'op');
+    $p6 = succ_p6_get($pdo, $op, $g); if ($p6 !== null) { return $p6; } // 🧭 six aides (successoral_plus6.php)
     $p2 = succ_p2_get($pdo, $op, $g); if ($p2 !== null) { return $p2; } // ⚖️ outils de plus (successoral_plus2.php)
     $p3 = succ_p3_get($pdo, $op, $g); if ($p3 !== null) { return $p3; } // 🧰 boîte à outils (successoral_plus3.php)
     $p4 = succ_p4_get($pdo, $op, $g); if ($p4 !== null) { return $p4; } // 🧮 onglet « Succession », rentabilité, rapport annuel (successoral_plus4.php)
@@ -726,7 +732,9 @@ function successoral_api_post(PDO $pdo, array $d): array
     if (succ_kiosk()) { throw new RuntimeException('Mode consultation : rien ne peut être modifié.'); }
     if (!succ_ready($pdo)) { successoral_schema($pdo); }
     succ_outils_ensure($pdo);
+    succ_p6_ensure($pdo); // 🎓 la colonne is_example (dossier d'exemple, successoral_plus6.php)
     $op = scalar_text($d['op'] ?? '', 'op');
+    $p6 = succ_p6_post($pdo, $op, $d); if ($p6 !== null) { return $p6; } // 🧭 six aides (successoral_plus6.php)
     $p2 = succ_p2_post($pdo, $op, $d); if ($p2 !== null) { return $p2; } // ⚖️ outils de plus (successoral_plus2.php)
     $p3 = succ_p3_post($pdo, $op, $d); if ($p3 !== null) { return $p3; } // 🧰 boîte à outils (successoral_plus3.php)
     $p4 = succ_p4_post($pdo, $op, $d); if ($p4 !== null) { return $p4; } // 🧮 onglet « Succession » (successoral_plus4.php)

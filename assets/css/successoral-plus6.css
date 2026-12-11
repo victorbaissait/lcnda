@@ -1,0 +1,33 @@
+/* LCNDA — ⚖️ Dossiers de succession, six aides : l'onglet 🧭 Aides (assets/js/heritage-successoral-plus6.js), ⏱ Délais moyens,
+ * 🎓 le bandeau du dossier d'exemple. Les cartes et la barre d'outils reprennent la 🧰 Boîte à outils (successoral-plus3.css).
+ * Bordures noires nettes, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. */
+.sp6, .sp6-delays { --sp6-soft: #f5f7fb; --sp3-soft: #f5f7fb; --sp6-bar: #055dff; --sp6-ok: #1f8a4c; display: grid; gap: 14px; min-width: 0; }
+:root[data-theme="dark"] .sp6, :root[data-theme="dark"] .sp6-delays, :root[data-theme="dark"] .sp6-example { --sp6-soft: #1d2129; --sp3-soft: #1d2129; --sp6-bar: #6fa0ff; --sp6-ok: #5fd08e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sp6, :root:not([data-theme="light"]) .sp6-delays, :root:not([data-theme="light"]) .sp6-example { --sp6-soft: #1d2129; --sp3-soft: #1d2129; --sp6-bar: #6fa0ff; --sp6-ok: #5fd08e; } }
+.sp6-panel, .sp6-box { min-width: 0; }
+.sp6-box p, .sp6-box h4 { overflow-wrap: anywhere; }
+.sp6 .sp3-out { white-space: normal; overflow-wrap: anywhere; }
+.sp6-sum { margin: 0 0 8px; font-weight: 700; }
+.sp6-gap.is-done { opacity: .75; }
+.sp6-gap.is-done b { text-decoration: line-through; }
+.sp6-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin-bottom: 10px; }
+.sp6-form label, .sp6-age, .sp6-val, .sp6-letter { display: grid; gap: 4px; min-width: 0; flex: 1 1 200px; }
+.sp6-form select, .sp6-age input, .sp6-val input { max-width: 100%; }
+.sp6-age, .sp6-val { max-width: 320px; margin: 0 0 10px; }
+.sp6-letter textarea { width: 100%; box-sizing: border-box; font: 11pt/1.45 Georgia, serif; white-space: pre-wrap; border-radius: 0; }
+.sp6-big { font-size: 1.15rem; font-weight: 700; margin: 6px 0 10px; padding: 8px 12px; border: var(--line); background: var(--sp6-soft); box-shadow: 3px 3px 0 rgba(5, 93, 255, .25); }
+.sp6-table tr.is-on td { background: var(--sp6-soft); font-weight: 700; }
+.sp6-indic { margin: 8px 0; padding: 6px 10px; border: var(--line); border-left-width: 4px; background: var(--sp6-soft); font-size: .9rem; }
+.sp6-renonce { margin-top: 14px; padding: 12px; border: var(--line); background: var(--sp6-soft); box-shadow: 3px 3px 0 rgba(5, 93, 255, .25); }
+.sp6-renonce h4 { margin: 0 0 4px; }
+.sp6-renonce p { margin: 4px 0; }
+/* ⏱ la petite barre */
+.sp6-barcell { width: 30%; min-width: 60px; }
+.sp6-bar { display: block; height: 10px; border: 1px solid var(--ink, #000); background: var(--card-bg, #fff); min-width: 40px; }
+.sp6-bar i { display: block; height: 100%; background: var(--sp6-bar); }
+/* 🎓 le bandeau « Exemple » */
+.sp6-example { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; padding: 12px; border: 2px solid var(--ink, #000); border-radius: 0; background: #fff6d6; color: #000; box-shadow: 4px 4px 0 rgba(5, 93, 255, .35); }
+.sp6-example span { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+:root[data-theme="dark"] .sp6-example { background: #3a3215; color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sp6-example { background: #3a3215; color: #fff; } }
+@media (max-width: 560px) { .sp6-barcell { width: 25%; } .sp6-age, .sp6-val { max-width: none; } }

@@ -738,7 +738,7 @@ function succ_p2_delays(PDO $pdo): array
 {
     $set = succ_p2_set(); $by = [];
     try {
-        foreach ($pdo->query("SELECT destinataire, date_envoi, CASE WHEN reponse_le<>'' THEN reponse_le WHEN statut='reponse_recue' THEN substr(updated_at,1,10) ELSE '' END AS rep FROM courriers WHERE succ_case_id IS NOT NULL AND date_envoi<>'' AND succ_kind='acte'")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        foreach ($pdo->query("SELECT destinataire, date_envoi, CASE WHEN reponse_le<>'' THEN reponse_le WHEN statut='reponse_recue' THEN substr(updated_at,1,10) ELSE '' END AS rep FROM courriers WHERE succ_case_id IS NOT NULL AND date_envoi<>'' AND succ_kind='acte'" . (function_exists('succ_p6_real') ? succ_p6_real($pdo, 'succ_case_id') : ''))->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $rep = substr((string) $r['rep'], 0, 10); if (!succ_date_ok($rep) || !succ_date_ok((string) $r['date_envoi'])) { continue; }
             $days = (int) round((strtotime($rep) - strtotime((string) $r['date_envoi'])) / 86400); if ($days < 0) { continue; }
             $by[trim((string) $r['destinataire']) ?: '—'][] = $days;
