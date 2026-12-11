@@ -1,0 +1,132 @@
+/* LCNDA — 🔤 Jeux de mots et de réflexion : 🔎 Mot mystère, 🪢 Pendu, 🔀 Anagrammes, 🔢 Code secret, 🧩 Taquin, 📐 Tangram
+ * (assets/js/app-jeu-mots.js, app-jeu-mots2.js). Même allure que les autres jeux : noir et blanc, bordures nettes, coins carrés. */
+
+.jmo-kinds { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.jmo .goose-board-wrap { min-width: 0; }
+
+/* ── lettres, clavier, mot à trouver ── */
+.jmo-keys { display: flex; flex-wrap: wrap; gap: 5px; margin: 12px 0 0; }
+.jmo-keys button, .jmo-tile, .jcd-pad button { font: inherit; font-weight: 800; min-width: 36px; min-height: 38px; padding: 4px 6px; border: 2px solid #000; border-radius: 0; background: #fff; color: #111; cursor: pointer; }
+.jmo-keys button:hover:not(:disabled), .jmo-tile:hover:not(:disabled), .jcd-pad button:hover:not(:disabled) { background: #000; color: #fff; }
+.jmo-keys button:disabled, .jmo-tile:disabled, .jcd-pad button:disabled { cursor: default; opacity: .4; }
+.jmo-keys button.is-ok { background: #cfe9d4; opacity: 1; }
+.jmo-keys button.is-ko { background: #f3d0cc; opacity: .75; text-decoration: line-through; }
+.jmo-keys button:focus-visible, .jmo-tile:focus-visible, .jcd-pad button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 1px; }
+.jmo-word { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; font: 800 clamp(20px, 6vw, 30px)/1.2 Georgia, serif; }
+.jmo-word span { display: inline-block; min-width: .95em; border-bottom: 3px solid #000; text-align: center; }
+.jmo-word span.is-sp { border: 0; min-width: .4em; }
+.jmo-res { font-weight: 700; overflow-wrap: anywhere; }
+.jmo-res.is-ok { color: #0b5d2e; }
+.jmo-res.is-ko { color: #8a1c12; }
+.jmo-pass { border: 3px solid #000; background: #fff; box-shadow: 6px 6px 0 #2a7de1; padding: 18px 12px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.jmo-pass p { margin: 0; overflow-wrap: anywhere; }
+.jmo-set { display: grid; gap: 10px; width: min(100%, 420px); text-align: left; }
+.jmo-set label { display: grid; gap: 4px; font-weight: 700; }
+.jmo-set select, .jmo-set input { width: 100%; min-width: 0; }
+
+/* ── 🔎 la grille de lettres ── */
+.jmo-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; width: min(100%, calc(var(--n) * 42px)); margin: 0 auto; border: 3px solid #000; user-select: none; -webkit-user-select: none; touch-action: none; }
+.jmo-cell { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-right: 1px solid #c8c8c8; border-bottom: 1px solid #c8c8c8; border-radius: 0; background: #fff; color: #111; font: 800 clamp(11px, 3.4vw, 19px)/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; }
+.jmo-cell.is-found { background: color-mix(in srgb, var(--pc, #f2c230) 38%, #fff); }
+.jmo-cell.is-mys { box-shadow: inset 0 0 0 3px var(--pc, #000); }
+.jmo-cell.is-left { background: #dbeafe; box-shadow: inset 0 0 0 2px #1d4ed8; }
+.jmo-cell.is-sel { background: #000; color: #fff; }
+.jmo-cell.is-hint { box-shadow: inset 0 0 0 3px #198754; border-radius: 50%; }
+.jmo-cell:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; position: relative; z-index: 1; }
+.jmo-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.jmo-list ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.jmo-list li { font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
+.jmo-list li.is-done { text-decoration: line-through; text-decoration-color: var(--pc, #000); text-decoration-thickness: 3px; color: #555; }
+.jmo-mys { border: 2px solid #000; padding: 8px; display: grid; gap: 6px; }
+.jmo-mys p { margin: 0; overflow-wrap: anywhere; }
+.jmo-mys-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.jmo-mys-row input { flex: 1 1 120px; min-width: 0; }
+.jmo-mys.is-done { background: #eef7f0; }
+
+/* ── 🪢 le pendu ── */
+.jmo-hang { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+.jmo-gallows { text-align: center; border: 2px solid #000; padding: 8px; }
+.jmo-gallows p { margin: 4px 0 0; }
+.jmo-hang-main p { margin: 0 0 6px; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .jmo-hang { grid-template-columns: 1fr; } .jmo-gallows svg { width: 110px; } }
+
+/* ── 🔀 anagrammes ── */
+.jmo-ana p { margin: 0 0 8px; }
+.jmo-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.jmo-tile { min-width: 42px; min-height: 46px; font-size: 20px; box-shadow: 3px 3px 0 #2a7de1; }
+.jmo-tile:disabled { box-shadow: none; }
+.jmo-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.jmo-clock { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 18px; }
+.jmo-race { display: grid; gap: 4px; }
+.jmo-race span { display: block; height: 10px; border: 2px solid #000; background: linear-gradient(90deg, #d93636 calc(var(--p, 0) * 100%), transparent 0); }
+.jmo-results { margin: 0; padding-left: 20px; font-size: 13px; display: grid; gap: 2px; }
+.jmo-results li { overflow-wrap: anywhere; }
+
+/* ── 🔢 code secret ── */
+.jcd { display: grid; gap: 10px; }
+.jcd code { font: 800 clamp(18px, 5.5vw, 26px)/1.1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; }
+.jcd-secret, .jcd-input { margin: 0; }
+.jcd-tries { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.jcd-tries li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; border: 2px solid #000; padding: 4px 8px; }
+.jcd-tries code { font-size: clamp(15px, 4.4vw, 20px); }
+.jcd-n { font-weight: 800; min-width: 1.6em; color: #555; }
+.jcd-pegs { font-size: 20px; letter-spacing: .12em; white-space: nowrap; }
+.jcd-pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; max-width: 360px; }
+.jcd-pad button { min-width: 0; font-size: 18px; }
+.jcd-pad button.is-go { background: #000; color: #fff; }
+
+/* ── 🧩 taquin ── */
+.jtq-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; width: min(100%, 440px); margin: 0 auto; border: 3px solid #000; background: #000; }
+.jtq-tile { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background-color: #f1ece0; color: #111; cursor: pointer; display: grid; place-items: center; font: 800 clamp(14px, 4vw, 24px)/1 system-ui, sans-serif; background-repeat: no-repeat; }
+.jtq-grid.is-num .jtq-tile { background: #fff; }
+.jtq-tile.is-empty { background: #2b2b2b; cursor: default; }
+.jtq-tile.is-hint { box-shadow: inset 0 0 0 4px #198754; }
+.jtq-tile:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; }
+.jtq-grid.is-done { gap: 0; }
+.jtq-model { display: block; width: min(100%, 200px); margin: 10px auto 0; border: 2px solid #000; }
+.jtq-prev { display: block; max-width: 140px; max-height: 140px; margin-top: 6px; border: 2px solid #000; }
+.jtq-src label { display: grid; gap: 4px; font-weight: 700; }
+.jtq-src select { max-width: 100%; }
+
+/* ── 📐 tangram ── */
+.jtg-board { display: block; width: 100%; height: auto; background: #fff; touch-action: none; user-select: none; -webkit-user-select: none; }
+.jtg-sep { stroke: #c8c8c8; stroke-width: .03; stroke-dasharray: .1 .1; }
+.jtg-sil polygon { fill: #3a3a3a; stroke: #3a3a3a; stroke-width: .02; }
+.jtg-lines polygon { fill: none; stroke: #9a9a9a; stroke-width: .03; }
+.jtg-pc { cursor: grab; outline: none; }
+.jtg-pc polygon { fill: var(--pc, #2878c8); fill-opacity: .85; stroke: #000; stroke-width: .04; stroke-linejoin: round; }
+.jtg-pc.is-sel polygon { stroke: #1d4ed8; stroke-width: .09; fill-opacity: 1; }
+.jtg-pc:focus-visible polygon { stroke: #1d4ed8; stroke-width: .09; }
+.jtg-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.jtg-tools .button { min-width: 44px; font-size: 18px; }
+.jtg.is-v .goose-board-wrap { padding: 8px; }
+
+/* ── 390 px : rien ne déborde ── */
+@media (max-width: 480px) {
+    .jcd-pad { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .jmo-keys button { min-width: 30px; padding: 4px 3px; }
+}
+
+/* ── thème sombre ── */
+:root[data-theme="dark"] .jmo-keys button, :root[data-theme="dark"] .jmo-tile, :root[data-theme="dark"] .jcd-pad button { background: #1b1b1b; color: #eee; border-color: #bbb; }
+:root[data-theme="dark"] .jmo-keys button.is-ok { background: #2e5d39; color: #fff; }
+:root[data-theme="dark"] .jmo-keys button.is-ko { background: #6b2b25; color: #fff; }
+:root[data-theme="dark"] .jmo-word span { border-color: #ddd; }
+:root[data-theme="dark"] .jmo-pass { background: #1b1b1b; border-color: #bbb; }
+:root[data-theme="dark"] .jmo-grid, :root[data-theme="dark"] .jtq-grid { border-color: #bbb; }
+:root[data-theme="dark"] .jmo-cell { background: #1b1b1b; color: #eee; border-color: #444; }
+:root[data-theme="dark"] .jmo-cell.is-found { background: color-mix(in srgb, var(--pc, #f2c230) 45%, #1b1b1b); }
+:root[data-theme="dark"] .jmo-cell.is-left { background: #1e3a8a; color: #fff; }
+:root[data-theme="dark"] .jmo-cell.is-sel { background: #eee; color: #111; }
+:root[data-theme="dark"] .jmo-list li.is-done, :root[data-theme="dark"] .jcd-n { color: #aaa; }
+:root[data-theme="dark"] .jmo-mys, :root[data-theme="dark"] .jcd-tries li, :root[data-theme="dark"] .jmo-gallows, :root[data-theme="dark"] .jmo-race span { border-color: #bbb; }
+:root[data-theme="dark"] .jmo-mys.is-done { background: #1f3326; }
+:root[data-theme="dark"] .jmo-res.is-ok { color: #7ee2a1; }
+:root[data-theme="dark"] .jmo-res.is-ko { color: #ff9a8f; }
+:root[data-theme="dark"] .jcd-pad button.is-go { background: #eee; color: #111; }
+:root[data-theme="dark"] .jtq-grid.is-num .jtq-tile { background: #1b1b1b; color: #eee; }
+:root[data-theme="dark"] .jtg-board { background: #1b1b1b; }
+:root[data-theme="dark"] .jtg-sil polygon { fill: #8a8a8a; stroke: #8a8a8a; }
+:root[data-theme="dark"] .jtg-lines polygon { stroke: #444; }
+:root[data-theme="dark"] .jtg-pc polygon { stroke: #eee; }
+:root[data-theme="dark"] .jtq-model, :root[data-theme="dark"] .jtq-prev { border-color: #bbb; }

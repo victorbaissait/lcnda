@@ -147,8 +147,10 @@
 
     /* ═════════ 🪢 1. Le pendu des prénoms et des noms de lieux ═════════ */
     const MAXM = 7;
-    const gallows = n => `<svg viewBox="0 0 120 130" width="140" role="img" aria-label="${esc(i18n('Le pendu : {n} erreurs sur {m}', {n: String(n), m: String(MAXM)}))}" style="max-width:40vw"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
-        ${n > 0 ? '<path d="M10,122 H80 M30,122 V10"/>' : ''}${n > 1 ? '<path d="M30,10 H82 M30,32 L52,10"/>' : ''}${n > 2 ? '<path d="M82,10 V28"/>' : ''}${n > 3 ? '<circle cx="82" cy="38" r="10"/>' : ''}${n > 4 ? '<path d="M82,48 V82"/>' : ''}${n > 5 ? '<path d="M82,58 L68,72 M82,58 L96,72"/>' : ''}${n > 6 ? '<path d="M82,82 L70,102 M82,82 L94,102"/>' : ''}</g></svg>`;
+    /** le dessin du pendu après n erreurs sur m (7 traits ; avec un autre maximum, les traits suivent la proportion) — aussi pour le 🪢 Pendu des Jeux (app-jeu-mots.js) */
+    const gallows = (e, m = MAXM) => { const n = m === MAXM ? e : Math.min(MAXM, Math.ceil(e * MAXM / m)); return `<svg viewBox="0 0 120 130" width="140" role="img" aria-label="${esc(i18n('Le pendu : {n} erreurs sur {m}', {n: String(e), m: String(m)}))}" style="max-width:40vw"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+        ${n > 0 ? '<path d="M10,122 H80 M30,122 V10"/>' : ''}${n > 1 ? '<path d="M30,10 H82 M30,32 L52,10"/>' : ''}${n > 2 ? '<path d="M82,10 V28"/>' : ''}${n > 3 ? '<circle cx="82" cy="38" r="10"/>' : ''}${n > 4 ? '<path d="M82,48 V82"/>' : ''}${n > 5 ? '<path d="M82,58 L68,72 M82,58 L96,72"/>' : ''}${n > 6 ? '<path d="M82,82 L70,102 M82,82 L94,102"/>' : ''}</g></svg>`; };
+    X.gallows = gallows; X.MAXM = MAXM;
     async function renderPendu(host, T) {
         X.host(host); const tr = await T.tree(), P = X.pool(T, tr), saved = X.pref('pendu-noms');
         if (!P.first.length && !P.last.length && !P.places.length) { host.innerHTML = T.empty(i18n('Il faut des ancêtres disparus avec un prénom, un nom ou un lieu.'), {icon: '🪢'}); return; }

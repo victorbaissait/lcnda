@@ -164,16 +164,24 @@
 
     /* ═════════ 🧩 9. Le taquin d'un portrait ═════════ */
     X.cardImage = (T, p) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#f1ece0"/><circle cx="150" cy="120" r="80" fill="#c9a96e"/><text x="150" y="150" text-anchor="middle" font-size="90" font-family="Georgia,serif" font-weight="700" fill="#fff">${H().x(`${(p.first || '?')[0]}${(p.last || '')[0] || ''}`)}</text><text x="150" y="245" text-anchor="middle" font-size="24" font-family="Georgia,serif" font-weight="700" fill="#5a4320">${H().x(T.name(p))}</text><text x="150" y="275" text-anchor="middle" font-size="18" font-family="Georgia,serif" fill="#5a4320">${H().x(T.life(p))}</text></svg>`)}`;
+    /** le taquin (aussi pour le 🧩 Taquin des Jeux, app-jeu-mots-moteur.js) : tiles[i] = le carré posé en case i, n² − 1 = la case vide */
+    X.taquinSolved = tiles => tiles.every((t, i) => t === i);
+    /** mélangé en faisant glisser la case vide au hasard (steps pas, jamais en arrière) : toujours faisable, jamais déjà rangé */
+    X.taquinMix = (n, R, steps = n * n * 40) => { for (;;) { const tiles = Array.from({length: n * n}, (_, i) => i); let b = n * n - 1, prev = -1;
+        for (let k = 0; k < steps; k++) { const r = Math.floor(b / n), c = b % n, nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([y, z]) => y >= 0 && z >= 0 && y < n && z < n).map(([y, z]) => y * n + z).filter(v => v !== prev); const t = nb[Math.floor(R() * nb.length)]; [tiles[b], tiles[t]] = [tiles[t], tiles[b]]; prev = b; b = t; }
+        if (!X.taquinSolved(tiles)) return tiles; } };
+    /** le carré de la case i glisse dans la case vide voisine → le nouveau taquin, ou null s'il n'est pas à côté */
+    X.taquinSlide = (tiles, n, i) => { const b = tiles.indexOf(n * n - 1), rb = Math.floor(b / n), cb = b % n, ri = Math.floor(i / n), ci = i % n; if (Math.abs(rb - ri) + Math.abs(cb - ci) !== 1) return null;
+        const t = tiles.slice(); [t[b], t[i]] = [t[i], t[b]]; return t; };
     async function renderTaquin(host, T) {
         X.host(host); const tr = await T.tree(), list = tr.people.filter(H().safe).sort((a, b) => (b.portrait ? 1 : 0) - (a.portrait ? 1 : 0)), saved = X.pref('taquin-portrait');
         if (!list.length) { host.innerHTML = T.empty(i18n('Il faut au moins un ancêtre disparu dans l’arbre.'), {icon: '🧩'}); return; }
         let who = tr.byId.get(Number(saved.who)) && H().safe(tr.byId.get(Number(saved.who))) ? tr.byId.get(Number(saved.who)) : list[0], n = [3, 4, 5].includes(Number(saved.n)) ? Number(saved.n) : 3, tiles = [], moves = 0, R = T.rng(X.seed());
         const img = () => (who.portrait ? T.portraitUrl(who) : X.cardImage(T, who));
-        const solved = () => tiles.every((t, i) => t === i);
-        const shuffle = () => { tiles = Array.from({length: n * n}, (_, i) => i); let b = n * n - 1, prev = -1; for (let k = 0; k < n * n * 40; k++) { const r = Math.floor(b / n), c = b % n, nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([y, z]) => y >= 0 && z >= 0 && y < n && z < n).map(([y, z]) => y * n + z).filter(v => v !== prev); const t = nb[Math.floor(R() * nb.length)]; [tiles[b], tiles[t]] = [tiles[t], tiles[b]]; prev = b; b = t; }
-            if (solved()) return shuffle(); moves = 0; draw(); };
-        const move = i => { const b = tiles.indexOf(n * n - 1), rb = Math.floor(b / n), cb = b % n, ri = Math.floor(i / n), ci = i % n; if (Math.abs(rb - ri) + Math.abs(cb - ci) !== 1 || solved()) return;
-            [tiles[b], tiles[i]] = [tiles[i], tiles[b]]; moves++; if (solved()) { const best = X.pref('taquin-portrait')['best' + n]; if (!best || moves < best) X.patchPref('taquin-portrait', {['best' + n]: moves}); } draw(); };
+        const solved = () => X.taquinSolved(tiles);
+        const shuffle = () => { tiles = X.taquinMix(n, R); moves = 0; draw(); };
+        const move = i => { if (solved()) return; const t = X.taquinSlide(tiles, n, i); if (!t) return;
+            tiles = t; moves++; if (solved()) { const best = X.pref('taquin-portrait')['best' + n]; if (!best || moves < best) X.patchPref('taquin-portrait', {['best' + n]: moves}); } draw(); };
         const draw = () => { const best = X.pref('taquin-portrait')['best' + n], done = solved(), u = img();
             host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le portrait est découpé en carrés, et un carré manque : fais glisser les carrés (souris, doigt ou flèches du clavier) pour reconstituer le portrait.'))}</p>
                 <form class="h-l21-panel h-l21-form h-tr-noprint" data-tq-form onsubmit="return false"><label>${esc(i18n('Le portrait'))}<select name="who">${H().personOptions(T, list, who.id)}</select></label><div><span class="pk-lab">${esc(i18n('La taille'))}</span>${H().seg('n', [['3', '3 × 3'], ['4', '4 × 4'], ['5', '5 × 5']], String(n))}</div></form>
