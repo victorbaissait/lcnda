@@ -1227,6 +1227,8 @@ function site_defaults_allowed_keys(): array
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
         'genealogie-meteo', // 🌦 Météo d’autrefois
+        'genealogie-tout-chercher-criteres', // 🔎 Tout chercher : « 🧩 Mes critères » (app-tout-chercher-mon.js)
+        'genealogie-tout-chercher', // 🔎 Tout chercher : recherches enregistrées (déjà dans SITE_DEFAULT_KEYS)
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
         'genealogie-polices-favorites', // 🔤 ★ les polices favorites (app-fonts.js)
         'genealogie-jeux-memory-records', // 🏆 meilleurs scores du Memory (app-jeu-memory.js, trésor « 🗺️ Le mémory des lieux »)

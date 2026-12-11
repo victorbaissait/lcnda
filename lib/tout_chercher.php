@@ -26,6 +26,10 @@ require_once __DIR__ . '/tout_chercher_index.php'; // ⚡ l'index du texte (FTS5
 require_once __DIR__ . '/tout_chercher_fam.php'; // 🔎 les critères « fam » (où : zone, altitude, commune disparue ; famille ; actes ; métiers)
 require_once __DIR__ . '/tout_chercher_pers.php'; // 🔎 les critères « pers » (où chercher, lire les mots, parmi, quand, âges)
 require_once __DIR__ . '/tout_chercher_work.php'; // 🔎 les critères « work » (documents, militaire, biens, ADN, contexte, mon travail, qualité)
+if (is_file(__DIR__ . '/tout_chercher_mon.php')) { require_once __DIR__ . '/tout_chercher_mon.php'; } // 🔎 « mon » : « ＋ Créer mon critère » (mon:…, pas-mon:…)
+if (is_file(__DIR__ . '/tout_chercher_c2.php')) { require_once __DIR__ . '/tout_chercher_c2.php'; } // 🔎 les critères « c2 » (33 à 64 : morts, fratries, mariages, Sosa, lettres, souvenirs…)
+if (is_file(__DIR__ . '/tout_chercher_c1.php')) { require_once __DIR__ . '/tout_chercher_c1.php'; } // 🔎 les critères « c1 » (1 à 32 : surnoms, prénoms reçus, enfants, remariages, distances, sources, couleurs)
+if (is_file(__DIR__ . '/tout_chercher_c3.php')) { require_once __DIR__ . '/tout_chercher_c3.php'; } // 🔎 les critères « c3 » (65 à 95 : lieux de vie, métiers, sources, documents, génération)
 
 const TC_PARTS = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work', 'succession', 'data', 'maps', 'games', 'trash'];
 const TC_DEFAULT_PARTS = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work'];
@@ -937,6 +941,7 @@ function tc_search_data(PDO $pdo, array $g): array
     $active = tc_active($o);
     $docsOn = tc_docs_on($o);
     if ($ast === null && !$active && !$docsOn) { return ['ok' => true, 'empty' => true, 'sentence' => tc_t('Tape un ou plusieurs mots, ou ajoute un critère.'), 'chips' => tc_chips($pdo, $o, $kiosk), 'groups' => [], 'terms' => [], 'skipped' => [], 'kiosk' => $kiosk]; }
+    if (function_exists('tcm_prepare')) { tcm_prepare($pdo, $o); } // 🔎 « mon » : mes critères, chacun une recherche à lui, AVANT les tables temporaires de celle-ci
     $ix = tout_chercher_index_ensure($pdo);
     $fts = $kiosk ? [] : $ix['kinds']; // en consultation : LIKE (les notes confidentielles ne doivent rien faire trouver)
     $rx = tc_rx_compile($terms, $o);
@@ -992,6 +997,10 @@ function tc_search_data(PDO $pdo, array $g): array
     $kinds = tc_kinds($pdo, $o);
     if (function_exists('tcp_prepare')) { tcp_prepare($pdo, $o, $ast, $terms, $params, $kinds, $kiosk); } // 🔎 « pers » : ensembles, champ, mots proches, lectures
     if (function_exists('tcw_prepare')) { tcw_prepare($pdo, $o, $params, $kinds, $kiosk); } // 🔎 « work » : ses ensembles et ses filtres (lib/tout_chercher_work.php)
+    if (function_exists('tcm_kinds')) { tcm_kinds($pdo, $o, $kinds); } // 🔎 « mon » : les filtres de mes critères (lib/tout_chercher_mon.php)
+    if (function_exists('tc1_prepare')) { tc1_prepare($pdo, $o, $params, $kinds, $kiosk); } // 🔎 « c1 » (lib/tout_chercher_c1.php)
+    if (function_exists('tc2_prepare')) { tc2_prepare($pdo, $o, $params, $kinds, $kiosk); } // 🔎 « c2 » (lib/tout_chercher_c2.php)
+    if (function_exists('tc3_prepare')) { tc3_prepare($pdo, $o, $params, $kinds, $kiosk); } // 🔎 « c3 » (lib/tout_chercher_c3.php)
     $pos = tc_positive_terms($ast);
     $posRx = array_intersect_key($rx, $pos);
     foreach ($kinds as $kk => $kind) {
@@ -1035,11 +1044,13 @@ function tc_search_data(PDO $pdo, array $g): array
             tc_temp($pdo, 'tc_res');
             tc_run($pdo, "INSERT OR IGNORE INTO temp.tc_res(id) SELECT {$kind['id']} FROM {$kind['from']} WHERE {$wsql}", $params);
             $all = (int) $pdo->query('SELECT count(*) FROM temp.tc_res')->fetchColumn();
+            if (!empty($g['_ids']) && !$needFiles) { $idsOut[$kk] = array_map('intval', $pdo->query('SELECT id FROM temp.tc_res')->fetchAll(PDO::FETCH_COLUMN)); continue; } // 🔎 « mon » : seulement les numéros, tous (lib/tout_chercher_mon.php)
             $wsql = "{$kind['id']} IN (SELECT id FROM temp.tc_res)";
             $rows = $all ? tc_run($pdo, "SELECT {$kind['select']} FROM {$kind['from']} WHERE {$wsql} ORDER BY {$kind['order']} LIMIT " . ($needFiles ? 3000 : $fetch), $params) : [];
             if ($needFiles) {
                 $rows = tc_media_size_filter($pdo, $rows, $o['docs']);
                 $n = count($rows); $more = $n > $fetch; $rows = array_slice($rows, 0, $fetch);
+                if (!empty($g['_ids'])) { $idsOut[$kk] = array_map('intval', array_column($rows, 'id')); continue; } // 🔎 « mon » (taille, largeur : lues dans les fichiers)
             } else {
                 $n = min($all, TC_COUNT_MAX); $more = $all > TC_COUNT_MAX;
             }
@@ -1095,6 +1106,7 @@ function tc_search_data(PDO $pdo, array $g): array
         'groups' => array_values($groups), 'skipped' => $skip, 'kiosk' => $kiosk, 'parts' => $o['parts'], 'part' => $only, 'index' => (bool) $fts,
         'ver' => tc_data_version($pdo) . ($kiosk ? 'k' : '') . (function_exists('i18n_lang') ? i18n_lang() : ''), 'ms' => (int) round((microtime(true) - $t0) * 1000)];
     if ($want('data')) { $out['data_pending'] = $dataPending; }
+    if (!empty($g['_ids'])) { $out['ids'] = $idsOut ?? []; } // 🔎 « mon »
     return $out;
 }
 
@@ -1446,6 +1458,10 @@ function tc_clean_f(array $f): array
     if (is_numeric($f['max'] ?? null) && (int) $f['max'] > 0) { $out['max'] = max(5, min(500, (int) $f['max'])); }
     if (function_exists('tcp_clean_f')) { $out += tcp_clean_f($f); } // 🔎 « pers »
     if (function_exists('tcw_clean_f')) { $out += tcw_clean_f($f); } // 🔎 « work »
+    if (function_exists('tcm_clean_f')) { $out += tcm_clean_f($f); } // 🔎 « mon »
+    if (function_exists('tc1_clean_f')) { $out += tc1_clean_f($f); } // 🔎 « c1 »
+    if (function_exists('tc2_clean_f')) { $out += tc2_clean_f($f); } // 🔎 « c2 »
+    if (function_exists('tc3_clean_f')) { $out += tc3_clean_f($f); } // 🔎 « c3 »
     if (function_exists('tc_fam_clean_f')) { $out += tc_fam_clean_f($f); } // 🔎 « fam »
     return $out;
 }
@@ -1466,6 +1482,9 @@ function tc_bar_keys(): array
         'lieude' => 'lieude', 'metierpere' => 'metierpere', 'agedeces' => 'agedeces', 'agemariage' => 'agemariage', 'age-au-deces' => 'agedeces', 'age-au-mariage' => 'agemariage']
         + (function_exists('tcp_bar_keys') ? tcp_bar_keys() : []) // 🔎 « pers »
         + (function_exists('tcw_bar_keys') ? tcw_bar_keys() : []) // 🔎 « work »
+        + (function_exists('tcm_bar_keys') ? tcm_bar_keys() : []) // 🔎 « mon »
+        + (function_exists('tc1_bar_keys') ? tc1_bar_keys() : []) // 🔎 « c1 »
+        + (function_exists('tc3_bar_keys') ? tc3_bar_keys() : []) // 🔎 « c3 »
         + (function_exists('tc_fam_bar_keys') ? tc_fam_bar_keys() : []); // 🔎 « fam »
 }
 
@@ -1498,6 +1517,7 @@ function tc_century(string $v): ?int
 function tc_fields_extract(string $q): array
 {
     $keys = tc_bar_keys(); $fields = [];
+    if (function_exists('tc2_bar_keys')) { $keys += tc2_bar_keys(); } // 🔎 « c2 »
     $rest = preg_replace_callback('/(?<![^\s(])([\p{L}][\p{L}\-]*):(?:"([^"]*)"?|«\s*([^»]*?)\s*»?|([^\s()"«]+))(?:\s+(\d+(?:[.,]\d+)?)\s?km\b)?/u', static function ($m) use ($keys, &$fields) {
         $k = $keys[tc_fold_key($m[1])] ?? null;
         if ($k === null) { return $m[0]; }
@@ -1521,7 +1541,11 @@ function tc_apply_fields(array $o, array $fields): array
         $fv = tc_fold_key($v);
         if (function_exists('tcp_apply_field') && tcp_apply_field($o, $k, $v, $fv)) { continue; } // 🔎 « pers »
         if (function_exists('tcw_apply_field') && tcw_apply_field($o, $k, $v, $fv)) { continue; } // 🔎 « work »
+        if (function_exists('tcm_apply_field') && tcm_apply_field($o, $k, $v, $fv)) { continue; } // 🔎 « mon »
         if (function_exists('tc_fam_apply') && tc_fam_apply($o, $k, $v, $fv)) { continue; } // 🔎 « fam »
+        if (function_exists('tc1_apply_field') && tc1_apply_field($o, $k, $v, $fv)) { continue; } // 🔎 « c1 »
+        if (function_exists('tc2_apply_field') && tc2_apply_field($o, $k, $v, $fv)) { continue; } // 🔎 « c2 »
+        if (function_exists('tc3_apply') && tc3_apply($o, $k, $v, $fv)) { continue; } // 🔎 « c3 »
         switch ($k) {
             case 'annee': if (($r = tc_range($v)) !== null) { $setYears($r[0], $r[1]); } break;
             case 'avant': if (preg_match('/^-?\d+$/', $v)) { $setYears($o['when']['on'] === 'event' ? $o['when']['from'] : null, (int) $v); } break;
@@ -1637,7 +1661,11 @@ function tc_f_label(string $k, $v): string
 {
     if (function_exists('tcp_f_label') && ($s = tcp_f_label($k, $v)) !== null) { return $s; } // 🔎 « pers »
     if (function_exists('tcw_f_label') && ($s = tcw_f_label($k, $v)) !== null) { return $s; } // 🔎 « work »
+    if (function_exists('tcm_f_label') && ($s = tcm_f_label($k, $v)) !== null) { return $s; } // 🔎 « mon »
     if (function_exists('tc_fam_label') && ($s = tc_fam_label($k, $v)) !== '') { return $s; } // 🔎 « fam »
+    if (function_exists('tc1_f_label') && ($s = tc1_f_label($k, $v)) !== null) { return $s; } // 🔎 « c1 »
+    if (function_exists('tc2_f_label') && ($s = tc2_f_label($k, $v)) !== null) { return $s; } // 🔎 « c2 »
+    if (function_exists('tc3_label') && ($s = tc3_label($k, $v)) !== null) { return $s; } // 🔎 « c3 »
     $rng =static function ($r, string $unit = '') { [$a, $b] = $r; $u = $unit !== '' ? ' ' . $unit : '';
         if ($a !== null && $b !== null) { return $a === $b ? $a . $u : tc_t('de {a} à {b}', ['a' => $a, 'b' => $b]) . $u; }
         return $a !== null ? tc_t('au moins {n}', ['n' => $a]) . $u : tc_t('au plus {n}', ['n' => $b]) . $u; };

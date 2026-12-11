@@ -91,7 +91,7 @@
         if (FLAG[c]?.[v]) return 'f:' + FLAG[c][v];
         if (['annee', 'avant', 'apres', 'siecle', 'decennie', 'ajoute', 'modifie', 'evenement'].includes(c)) return 'when';
         if (c === 'lieu' || c === 'autour') return 'where';
-        if (['branche', 'ascendants', 'descendants', 'etiquette', 'liste', 'panier', 'sosa'].includes(c)) return 'who';
+        if (['branche', 'ascendants', 'descendants', 'etiquette', 'liste', 'panier', 'sosa', 'generation'].includes(c)) return 'who';
         if (c === 'dans') return 'parts';
         if (['type', 'format', 'taille', 'largeur'].includes(c)) return 'docs';
         return 'f:' + c;
@@ -199,6 +199,84 @@
         ['à-vérifier', 'à vérifier'], ['hypothèse', 'hypothèse en cours'], ['à-relire', 'à relire']);
     Object.assign(FIXED, {'état-enquête': [['en-cours', 'en cours'], ['en-pause', 'en pause'], ['terminée', 'terminée']], liturgie: [['carême', 'pendant le Carême'], ['avent', 'pendant l’Avent']],
         'météo': [['pluie', 'un jour de pluie'], ['neige', 'un jour de neige'], ['gel', 'un jour de gel'], ['chaleur', '30 °C et plus'], ['sec', 'un jour sans pluie']]});
+    // 🔎 « c2 » (lib/tout_chercher_c2.php : tc2_bar_keys) : morts, fratries, mariages, Sosa, portraits, lettres, souvenirs
+    KEYS.push(['mort-à', 'morta', 'Où il est mort : hôpital, hospice, mer, étranger, colonies'], ['né-mariage-parents', 'nemariage', 'Né le jour ou le mois du mariage de ses parents : jour, mois'],
+        ['mort-proche', 'mortproche', 'Mort le même jour ou la même semaine qu’un proche : jour, semaine'], ['écart-fratrie', 'ecartfratrie', 'Années entre l’aîné et le dernier enfant : écart-fratrie:20..'],
+        ['chemins', 'chemins', 'Un ancêtre présent N fois chez la personne de départ (implexe) : chemins:3..']);
+    Object.assign(ALIASES, {'mort-a': 'morta', 'ne-mariage-parents': 'nemariage', 'mort-proche': 'mortproche', 'ecart-fratrie': 'ecartfratrie'});
+    Object.assign(WRITE, {morta: 'mort-à', nemariage: 'né-mariage-parents', mortproche: 'mort-proche', ecartfratrie: 'écart-fratrie', chemins: 'chemins'});
+    Object.assign(FLAG.avec, {'mariage-meme-jour-fratrie': 'mariagefratrie', 'mariage-fratrie': 'mariagefratrie', 'enfant-tardif': 'enfanttardif', 'branche-eteinte': 'eteinte', eteinte: 'eteinte',
+        'sosa-pair': 'sosapair', 'sosa-impair': 'sosaimpair', portrait: 'portrait', lettre: 'lettre', 'carte-postale': 'lettre', memoire: 'memoire', souvenir: 'memoire', 'age-different': 'agediff',
+        'prenom-autre-sexe': 'prenomsexe', 'ne-hors-domicile': 'horsdomicile', 'enfant-trouve': 'trouve', trouve: 'trouve', posthume: 'posthume', 'enfant-posthume': 'posthume',
+        'epouse-plus-agee': 'epouseagee', 'veuf-epouse-veuve': 'veufveuve', 'echange-mariages': 'echange', 'mariage-village-epoux': 'villageepoux', 'contrat-mariage': 'contrat',
+        'contrat-de-mariage': 'contrat', divorce: 'divorce', separation: 'divorce', 'deces-groupes': 'decesgroupes', 'mort-annee-naissance-enfant': 'mortnaissance', accident: 'accident',
+        'mort-accident': 'accident', sepulture: 'sepulture', tombe: 'sepulture'});
+    Object.assign(FLAG.sans, {portrait: 'sansportrait', naissance: 'sansnaissance', bapteme: 'sansbapteme'});
+    FIXED.avec.push(['mariage-même-jour-fratrie', 'marié le même jour qu’un frère ou une sœur'], ['enfant-tardif', 'enfant après 45 ans (mère) ou 60 ans (père)'], ['branche-éteinte', 'branche éteinte'],
+        ['sosa-pair', 'Sosa pair (côté père)'], ['sosa-impair', 'Sosa impair (côté mère)'], ['portrait', 'avec un portrait'], ['lettre', 'cité dans une lettre ou une carte postale'],
+        ['mémoire', 'un souvenir dans la Mémoire familiale'], ['âge-différent', 'âge écrit au décès ≠ âge calculé'], ['prénom-autre-sexe', 'prénom surtout donné à l’autre sexe'],
+        ['né-hors-domicile', 'né hors du domicile des parents'], ['enfant-trouvé', 'enfant trouvé, parents inconnus'], ['posthume', 'enfant posthume'], ['épouse-plus-âgée', 'épouse plus âgée'],
+        ['veuf-épouse-veuve', 'un veuf épouse une veuve'], ['échange-mariages', 'échange de mariages entre deux fratries'], ['mariage-village-époux', 'mariage dans le village de l’époux'],
+        ['contrat-mariage', 'contrat de mariage'], ['divorce', 'divorce, séparation'], ['décès-groupés', 'décès groupés au même lieu'], ['mort-année-naissance-enfant', 'mort l’année de la naissance d’un enfant'],
+        ['accident', 'mort par accident'], ['sépulture', 'sépulture connue']);
+    FIXED.sans.push(['portrait', 'sans portrait'], ['naissance', 'baptême sans naissance'], ['baptême', 'naissance sans baptême']);
+    Object.assign(FIXED, {'mort-à': [['hôpital', 'à l’hôpital'], ['hospice', 'à l’hospice, à l’asile'], ['mer', 'en mer'], ['étranger', 'à l’étranger'], ['colonies', 'aux colonies']],
+        'né-mariage-parents': [['jour', 'le jour même'], ['mois', 'le mois même']], 'mort-proche': [['jour', 'le même jour'], ['semaine', 'la même semaine']]});
+    // 🔎 « c3 » (lib/tout_chercher_c3.php : tc3_bar_keys) : lieux de vie, métiers, sources, documents, génération
+    KEYS.push(['département', 'departement', 'Le département du lieu, nom d’aujourd’hui ou ancien : département:"Seine-et-Oise"'], ['même-adresse', 'memeadresse', 'La même adresse que quelqu’un : même-adresse:"Jean MAZAUD"'],
+        ['métier-comme', 'metiercomme', 'Le même métier que : père, mère, grand-père'], ['domaine-métier', 'domainemetier', 'Le domaine du métier : eau, forêt, mine, route, terre, fer…'],
+        ['métiers', 'nbmetiers', 'Le nombre de métiers différents : métiers:3..'], ['service', 'service', 'garde-national, pompier, carrière (soldat)'],
+        ['transcrit-par', 'transcritpar', 'Qui a lu l’acte : main, ia, ocr'], ['datée-par', 'dateepar', 'Photo datée par : mode, photographe (mode-sûr, photographe-sûr)'],
+        ['ocr', 'ocr', 'Un mot dans le texte reconnu par l’OCR : ocr:"moulin"'], ['génération', 'generation', 'La génération depuis la personne de départ : génération:5']);
+    Object.assign(ALIASES, {dept: 'departement', 'meme-adresse': 'memeadresse', 'metier-comme': 'metiercomme', 'domaine-metier': 'domainemetier', 'nb-metiers': 'nbmetiers', 'transcrit-par': 'transcritpar', 'datee-par': 'dateepar'});
+    Object.assign(WRITE, {departement: 'département', memeadresse: 'même-adresse', metiercomme: 'métier-comme', domainemetier: 'domaine-métier', nbmetiers: 'métiers', service: 'service',
+        transcritpar: 'transcrit-par', dateepar: 'datée-par', ocr: 'ocr', generation: 'génération'});
+    Object.assign(PICK, {memeadresse: 'person'});
+    Object.assign(FLAG.avec, {'exode-rural': 'exode', exode: 'exode', 'retour-village': 'retour', 'retour-au-village': 'retour', 'enfants-lieux-differents': 'enflieux',
+        'metier-different-fratrie': 'metierfratrie', 'metier-different-freres': 'metierfratrie', 'femme-metier': 'femmemetier', 'une-seule-source': 'unesource', 'lien-image': 'lienimage',
+        releve: 'releve', releves: 'releve', 'date-recensement': 'daterecens', 'autre-arbre': 'autrearbre', voix: 'voix', video: 'voix', 'trop-petit': 'troppetit', 'trop-petite': 'troppetit', isole: 'isole', isolee: 'isole'});
+    FIXED.avec.push(['exode-rural', 'né au village, vécu en ville'], ['retour-village', 'revenu mourir au village natal'], ['enfants-lieux-différents', 'enfants nés chacun dans un lieu différent'],
+        ['métier-différent-fratrie', 'métier différent de ses frères et sœurs'], ['femme-métier', 'femme avec un métier noté'], ['une-seule-source', 'une seule source pour tout'],
+        ['lien-image', 'source en ligne avec le lien de l’image'], ['relevé', 'trouvé par un relevé, pas l’original'], ['date-recensement', 'naissance datée par un recensement seulement'],
+        ['autre-arbre', 'venu d’un cousin ou d’un autre arbre'], ['voix', 'sa voix ou une vidéo'], ['trop-petit', 'image trop petite pour imprimer'], ['isolé', 'aucun lien de famille']);
+    Object.assign(FIXED, {'métier-comme': [['père', 'le même métier que le père'], ['mère', 'le même métier que la mère'], ['grand-père', 'le même métier qu’un grand-père']],
+        'domaine-métier': [['terre', 'la terre et les bêtes'], ['forêt', 'la forêt et le bois'], ['fer', 'le fer et les métaux'], ['fil', 'le fil, le tissu et l’habit'], ['cuir', 'le cuir et les peaux'],
+            ['bâtiment', 'le bâtiment et la pierre'], ['table', 'le pain, la viande et la table'], ['commerce', 'le commerce et les marchés'], ['route', 'la route et le transport'], ['eau', 'la rivière et la mer'],
+            ['service', 'le service et la maison'], ['justice', 'la justice, l’administration et l’école'], ['église', 'l’Église'], ['soins', 'les soins'], ['armée', 'l’armée et la police'],
+            ['mine', 'la mine, la carrière, le verre et la terre cuite'], ['papier', 'le papier, le livre, l’art et la musique'], ['rangs', 'les rangs et les statuts']],
+        service: [['garde-national', 'garde national'], ['pompier', 'pompier'], ['carrière', 'soldat de carrière']], 'transcrit-par': [['main', 'à la main'], ['ia', 'lu par l’IA'], ['ocr', 'lu par l’OCR']],
+        'datée-par': [['mode', 'par la mode'], ['mode-sûr', 'par la mode (indice sûr)'], ['photographe', 'par le photographe'], ['photographe-sûr', 'par le photographe (indice sûr)']],
+        'département': ['Seine-et-Oise', 'Seine', 'Seine-Inférieure', 'Loire-Inférieure', 'Charente-Inférieure', 'Basses-Pyrénées', 'Basses-Alpes', 'Côtes-du-Nord', 'Meurthe', 'Mont-Blanc', 'Léman', 'Rhône-et-Loire', 'Golo', 'Liamone'].map(d => [d, 'ancien département'])});
+    FIXED['ajouté'] = [['semaine', 'cette semaine'], ['mois', 'ce mois-ci'], ['année', 'cette année'], ['30j', 'ces 30 derniers jours']]; FIXED['modifié'] = FIXED['ajouté'];
+    // 🔎 « c1 » (lib/tout_chercher_c1.php : tc1_bar_keys) : surnoms, prénoms reçus, enfants, remariages, distances, sources, couleurs
+    KEYS.push(['surnom', 'surnom', 'Un surnom, « dit … » : surnom:"Pitou" (surnom:oui : tous ceux qui en ont un)'], ['prénom-reçu', 'prenomrecu', 'D’où vient le prénom : frère, parrain, grand-parent, parent, oncle, saint'],
+        ['prénom-époque', 'prenomepoque', 'Prénom rare ou courant pour son époque (dans ta généalogie) : rare, courant'], ['parrain-de', 'parraindu', 'Le parrain ou la marraine de quelqu’un : parrain-de:"Jean MAZAUD"'],
+        ['même-anniversaire', 'memeanniv', 'Né le même jour de l’année que quelqu’un : même-anniversaire:"Jean MAZAUD"'], ['enfants-morts', 'enfantsmorts', 'Enfants morts avant 5 ans : enfants-morts:2..'],
+        ['petits-enfants', 'petitsenfants', 'Nombre de petits-enfants : petits-enfants:10..'], ['mois-après-mariage', 'moismariage', 'Un enfant né N mois après le mariage : mois-après-mariage:..7'],
+        ['âge-en', 'ageen', 'L’âge en une année : âge-en:"1789:20..30"'], ['lieux-de-vie', 'lieuxvie', 'Nombre de lieux de vie différents : lieux-de-vie:4..'],
+        ['conjoint-km', 'conjointkm', 'Conjoint né à cette distance (km) : conjoint-km:50..'], ['citations', 'citations', 'Une source citée N fois : citations:1'],
+        ['actes-témoin', 'actestemoin', 'Témoin ou parrain dans N actes : actes-témoin:5..'], ['mort-loin', 'mortloin', 'Mort à cette distance (km) du dernier lieu de vie : mort-loin:100..'],
+        ['teinte', 'teinte', 'Document en couleur ou en noir et blanc : couleur, noir-et-blanc']);
+    Object.assign(ALIASES, {'prenom-recu': 'prenomrecu', 'prenom-epoque': 'prenomepoque', 'marraine-de': 'parraindu', 'meme-anniversaire': 'memeanniv', 'mois-apres-mariage': 'moismariage', 'age-en': 'ageen', 'actes-temoin': 'actestemoin'});
+    Object.assign(WRITE, {surnom: 'surnom', prenomrecu: 'prénom-reçu', prenomepoque: 'prénom-époque', parraindu: 'parrain-de', memeanniv: 'même-anniversaire', enfantsmorts: 'enfants-morts',
+        petitsenfants: 'petits-enfants', moismariage: 'mois-après-mariage', ageen: 'âge-en', lieuxvie: 'lieux-de-vie', conjointkm: 'conjoint-km', citations: 'citations', actestemoin: 'actes-témoin',
+        mortloin: 'mort-loin', teinte: 'teinte'});
+    Object.assign(PICK, {parraindu: 'person', memeanniv: 'person'});
+    Object.assign(FLAG.avec, {surnom: 'surnom', surnoms: 'surnom', dit: 'surnom', 'morte-en-couches': 'mortecouches', 'mort-en-couches': 'mortecouches', 'survecu-a-ses-enfants': 'survecuenfants',
+        'survecu-a-tous-ses-enfants': 'survecuenfants', 'remarie-dans-l-annee': 'remarieannee', 'remariee-dans-l-annee': 'remarieannee', 'remariage-rapide': 'remarieannee',
+        'demi-frere': 'demifrere', 'demi-soeur': 'demifrere', 'demi-freres': 'demifrere', 'demi-soeurs': 'demifrere', 'doubles-noces': 'doublesnoces', 'double-mariage': 'doublesnoces',
+        'ne-avant-le-mariage': 'neavantmariage', 'nee-avant-le-mariage': 'neavantmariage', legitime: 'neavantmariage', 'mort-dans-l-annee-du-mariage': 'mortanneemariage',
+        'morte-dans-l-annee-du-mariage': 'mortanneemariage', 'conjoint-meme-village': 'conjointvillage', 'meme-village': 'conjointvillage', 'change-de-pays': 'changepays',
+        panier: 'danspanier', paniers: 'danspanier', etiquette: 'avecetiquette', etiquettes: 'avecetiquette', centenaire: 'agedeces'});
+    Object.assign(FLAG.sans, {sexe: 'sanssexe', nom: 'sansnom', 'nom-de-famille': 'sansnom', migration: 'sansmigration', cote: 'sanscote', personne: 'sanspersonne'});
+    FIXED.avec.push(['surnom', 'avec un surnom'], ['morte-en-couches', 'mère morte en couches'], ['survécu-à-ses-enfants', 'a survécu à tous ses enfants'], ['remarié-dans-l-année', 'remarié dans l’année du veuvage'],
+        ['demi-frère', 'demi-frères ou demi-sœurs'], ['doubles-noces', 'deux mariages le même jour'], ['né-avant-le-mariage', 'né avant le mariage, reconnu'],
+        ['mort-dans-l-année-du-mariage', 'mort dans l’année du mariage'], ['conjoint-même-village', 'conjoint du même village'], ['changé-de-pays', 'lieu qui a changé de pays'],
+        ['panier', 'dans un panier'], ['étiquette', 'avec une étiquette'], ['centenaire', '100 ans et plus']);
+    FIXED.sans.push(['sexe', 'sans sexe'], ['nom', 'sans nom de famille'], ['migration', 'né et mort au même endroit'], ['cote', 'source sans cote'], ['personne', 'photo où personne n’est nommé']);
+    Object.assign(FIXED, {'prénom-reçu': [['frère', 'd’un frère ou d’une sœur mort avant'], ['parrain', 'du parrain ou de la marraine'], ['grand-parent', 'd’un grand-parent'], ['parent', 'du père ou de la mère'],
+        ['oncle', 'd’un oncle ou d’une tante'], ['saint', 'du saint du jour']], 'prénom-époque': [['rare', 'rare pour son époque'], ['courant', 'courant pour son époque']],
+        teinte: [['couleur', 'en couleur'], ['noir-et-blanc', 'noir et blanc']], surnom: [['oui', 'tous ceux qui ont un surnom']]});
     /** ce qu'il faut proposer au curseur : {kind, q, mode: 'key'|'value', key, from, to} | null */
     function askAt(input) {
         const s = input.value, at = input.selectionStart ?? s.length, before = s.slice(0, at);

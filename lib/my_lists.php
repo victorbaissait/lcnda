@@ -27,7 +27,8 @@ const LIST_CUSTOM_TYPES = ['text', 'select', 'checkbox', 'date', 'number', 'url'
  */
 const LIST_RULE_FIELDS = ['event_type', 'year', 'death_year', 'date_range', 'place', 'any_place', 'near_place', 'last_name', 'first_name', 'occupation', 'gender', 'age_at', 'lifespan', 'children_count', 'unions_count', 'event_count', 'label', 'sosa', 'no_parents', 'no_source', 'text',
     'death_place', 'county', 'spouse_name', 'parent_name', 'has_media', 'living', 'bookmarked', 'sosa_generation', 'birth_month', 'death_cause', 'source_count', 'note', 'of_person',
-    'trade_sector', 'age_first_marriage', 'marriage_place', 'religion', 'has_source', 'lineage', 'in_list', 'migrant', 'signed', 'group'];
+    'trade_sector', 'age_first_marriage', 'marriage_place', 'religion', 'has_source', 'lineage', 'in_list', 'migrant', 'signed', 'group',
+    'tout_chercher']; // 🔎 une recherche « Tout chercher » (mes critères mon:… compris : lib/tout_chercher_mon.php)
 const LIST_RULE_TEXT_FIELDS = ['last_name', 'first_name', 'occupation', 'place', 'death_place', 'any_place', 'county', 'marriage_place', 'religion', 'death_cause', 'spouse_name', 'parent_name', 'note', 'text'];
 const LIST_RULE_TEXT_OPS = ['contains', 'is', 'filled', 'empty'];
 const LIST_RULE_NUM_OPS = ['between', 'min', 'max', 'eq'];
@@ -329,6 +330,11 @@ function my_list_rows_for(PDO $pdo, array $list, bool $countOnly = false): array
                     foreach ((array) $nums as $sn) { $sn = (int) $sn; if ($sn < 2) { continue; } $g = strlen(decbin($sn)) - 1; $pat = $sn - (1 << $g) < (1 << ($g - 1)); if ($pat === ($r['value'] === 'pat')) { $ids[] = (int) $pid; break; } }
                 }
                 $c = $inIds($ids);
+                break;
+            case 'tout_chercher': // 🔎 les personnes d'une recherche « Tout chercher » (« mon:fermiers », « métier:meunier avec:veuf »… : lib/tout_chercher_mon.php)
+                if (trim($r['value']) === '') { break; }
+                if (!function_exists('tcm_person_ids')) { require_once __DIR__ . '/tout_chercher.php'; }
+                $c = function_exists('tcm_person_ids') ? $inIds(tcm_person_ids($pdo, $r['value'])) : '0';
                 break;
             case 'in_list': // dans une de « Mes listes » (liste de personnes, ou personnes des événements d'une liste)
                 if (!$r['values']) { $c = '0'; break; }

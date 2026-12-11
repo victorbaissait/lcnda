@@ -359,6 +359,7 @@
             case 'age_first_marriage': t = range(' ans') && i18n('mariés la première fois {r}', {r: range(' ans')}); break;
             case 'marriage_place': t = v && i18n('mariés à « {v} »', {v}); break;
             case 'religion': t = v && i18n('religion « {v} »', {v}); break;
+            case 'tout_chercher': t = v && i18n('qui répondent à « {v} » (Tout chercher)', {v}); break; // 🔎 « mon »
             case 'has_source': t = i18n('avec une source'); break;
             case 'lineage': t = r.value === 'mat' ? i18n('côté mère (lignée maternelle)') : i18n('côté père (lignée paternelle)'); break;
             case 'migrant': t = i18n('nés ailleurs que là où ils sont morts'); break;

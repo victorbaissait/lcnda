@@ -125,6 +125,76 @@
             {id: 'r-alert', type: 'alert', label: '🔔 me prévenir des nouveaux résultats'},
             {id: 'r-map', type: 'mapv', label: '🗺 Voir sur une carte'}, soon('r-tree', 'Voir dans un arbre, un diagramme', 'view', 'row')]},
     };
+    /* 🔎 « c1 » (lib/tout_chercher_c1.php) : surnoms, prénoms reçus, enfants, remariages, distances, sources, couleurs */
+    {
+        const F = (id, val, label, bar = 'avec', extra = {}) => ({id, type: 'flag', bar, val, label, ...extra});
+        const R = (id, bar, label, unit) => ({id, type: 'range', bar, label, unit});
+        CARDS.ident.rows.push(F('i-c1-nick', 'surnom', 'avec un surnom (« dit … »)'), {id: 'i-c1-nicktxt', type: 'text', bar: 'surnom', label: 'Surnom'},
+            SEL('i-c1-given', 'Prénom reçu de', 'prenomrecu', [['', 'peu importe'], ['frère', 'un frère ou une sœur mort avant'], ['parrain', 'son parrain ou sa marraine'], ['grand-parent', 'un grand-parent'],
+                ['parent', 'son père ou sa mère'], ['oncle', 'un oncle ou une tante'], ['saint', 'le saint du jour']]),
+            SEL('i-c1-epoch', 'Prénom pour son époque', 'prenomepoque', [['', 'peu importe'], ['rare', 'rare'], ['courant', 'courant']]),
+            F('i-c1-nosex', 'sexe', 'sans sexe', 'sans'), F('i-c1-noname', 'nom', 'sans nom de famille', 'sans'));
+        CARDS.who.rows.push({id: 'w-c1-godof', type: 'text', bar: 'parraindu', kind: 'person', label: 'Parrain ou marraine de'}, {id: 'w-c1-bday', type: 'text', bar: 'memeanniv', kind: 'person', label: 'Né le même jour de l’année que'});
+        CARDS.family.rows.push(R('f-c1-young', 'enfantsmorts', 'Enfants morts avant 5 ans entre', 'enfants'), F('f-c1-childbed', 'morte-en-couches', 'mère morte en couches'),
+            F('f-c1-outlived', 'survécu-à-ses-enfants', 'a survécu à tous ses enfants'), F('f-c1-remarry', 'remarié-dans-l-année', 'remarié dans l’année du veuvage'),
+            F('f-c1-half', 'demi-frère', 'demi-frères ou demi-sœurs'), F('f-c1-double', 'doubles-noces', 'doubles noces (deux mariages le même jour)'),
+            F('f-c1-legit', 'né-avant-le-mariage', 'né avant le mariage des parents, reconnu'), R('f-c1-grand', 'petitsenfants', 'Petits-enfants entre', 'petits-enfants'));
+        CARDS.ages.rows.push(R('a-c1-months', 'moismariage', 'Premier enfant né après le mariage entre', 'mois'), F('a-c1-deathwed', 'mort-dans-l-année-du-mariage', 'mort dans l’année du mariage'),
+            F('a-c1-100', 'centenaire', 'centenaire (100 ans et plus)'), {id: 'a-c1-agein', type: 'text', bar: 'ageen', label: 'Âge en une année (1789:20..30)'});
+        CARDS.place.rows.push(F('l-c1-same', 'migration', 'né et mort au même endroit', 'sans'), R('l-c1-places', 'lieuxvie', 'Nombre de lieux de vie entre', 'lieux'),
+            R('l-c1-spouse', 'conjointkm', 'Conjoint né à une distance entre', 'km'), F('l-c1-village', 'conjoint-même-village', 'conjoint du même village'),
+            F('l-c1-country', 'changé-de-pays', 'lieu qui a changé de pays'), R('l-c1-far', 'mortloin', 'Mort loin du dernier lieu de vie, entre', 'km'));
+        CARDS.acts.rows.push(F('s-c1-nocall', 'cote', 'source sans cote', 'sans'), R('s-c1-cited', 'citations', 'Source citée entre', 'fois'), R('s-c1-witness', 'actestemoin', 'Témoin ou parrain dans un nombre d’actes entre', 'actes'));
+        CARDS.docs.rows.push(SEL('m-c1-tint', 'Couleur', 'teinte', [['', 'peu importe'], ['couleur', 'en couleur'], ['noir-et-blanc', 'noir et blanc']]), F('m-c1-nobody', 'personne', 'photo où personne n’est nommé', 'sans'));
+        CARDS.work.rows.push(F('k-c1-basket', 'panier', 'dans un panier', 'avec', {nk: 1}), F('k-c1-label', 'étiquette', 'avec une étiquette'));
+    }
+    /* 🔎 « c2 » (lib/tout_chercher_c2.php) : morts, fratries, mariages, Sosa, portraits, lettres, souvenirs… */
+    {
+        const F = (id, val, label, bar = 'avec', extra = {}) => ({id, type: 'flag', bar, val, label, ...extra});
+        WHY.c2seen = 'L’app ne garde que les 30 dernières fiches ouvertes, et dans ce navigateur seulement : elle ne sait pas si une fiche a déjà été ouverte. Ce critère viendra avec un historique des fiches ouvertes.';
+        CARDS.place.rows.push(SEL('l-deathat', 'Mort à', 'morta', [['', 'peu importe'], ['hôpital', 'l’hôpital'], ['hospice', 'l’hospice, l’asile'], ['mer', 'en mer'], ['étranger', 'l’étranger'], ['colonies', 'aux colonies (avant l’indépendance)']]),
+            F('l-grave', 'sépulture', 'sépulture connue (tombe, lieu d’inhumation)'));
+        CARDS.family.rows.push(F('f-sibwed', 'mariage-même-jour-fratrie', 'marié le même jour qu’un frère ou une sœur'), {id: 'f-span', type: 'range', bar: 'ecartfratrie', label: 'Écart entre l’aîné et le dernier enfant', unit: 'ans'},
+            F('f-late', 'enfant-tardif', 'enfant après 45 ans (mère) ou 60 ans (père)'), {id: 'f-paths', type: 'range', bar: 'chemins', label: 'Implexe : ancêtre présent', unit: 'fois'},
+            F('f-extinct', 'branche-éteinte', 'branche éteinte', 'avec', {nk: 1}),
+            SEL('f-bornwed', 'Né le jour du mariage des parents', 'nemariage', [['', 'peu importe'], ['jour', 'le jour même'], ['mois', 'le mois même']]),
+            F('f-outhome', 'né-hors-domicile', 'né hors du domicile des parents'), F('f-found', 'enfant-trouvé', 'enfant trouvé, parents inconnus'), F('f-posthum', 'posthume', 'enfant posthume'),
+            F('f-wifeolder', 'épouse-plus-âgée', 'épouse plus âgée'), F('f-widows', 'veuf-épouse-veuve', 'un veuf épouse une veuve'), F('f-swap', 'échange-mariages', 'échange de mariages entre deux fratries'),
+            F('f-groomvil', 'mariage-village-époux', 'mariage dans le village de l’époux'), F('f-contract', 'contrat-mariage', 'contrat de mariage'), F('f-divorce', 'divorce', 'divorce, séparation'));
+        CARDS.who.rows.push(F('w-sosapair', 'sosa-pair', 'Sosa pair (côté père)'), F('w-sosaimpair', 'sosa-impair', 'Sosa impair (côté mère)'));
+        CARDS.ident.rows.push(F('i-portrait', 'portrait', 'avec un portrait'), F('i-noportrait', 'portrait', 'sans portrait', 'sans'), F('i-othersex', 'prénom-autre-sexe', 'prénom surtout donné à l’autre sexe'));
+        CARDS.docs.rows.push(F('m-letter', 'lettre', 'cité dans une lettre ou une carte postale'), F('m-memory', 'mémoire', 'un souvenir dans la Mémoire familiale'));
+        CARDS.quality.rows.push(F('q-nobirth', 'naissance', 'baptême sans naissance', 'sans'), F('q-nobapt', 'baptême', 'naissance sans baptême', 'sans'), F('q-agediff', 'âge-différent', 'âge écrit au décès ≠ âge calculé'));
+        CARDS.ages.rows.push(SEL('a-deathnear', 'Mort près d’un proche', 'mortproche', [['', 'peu importe'], ['jour', 'le même jour'], ['semaine', 'la même semaine']]), F('a-deathyear', 'mort-année-naissance-enfant', 'mort l’année de la naissance d’un enfant'));
+        CARDS.ctx.rows.push(F('c-cluster', 'décès-groupés', 'décès groupés au même lieu (épidémie locale ?)'));
+        CARDS.jobs.rows.push(F('j-accident', 'accident', 'mort par accident'));
+        CARDS.work.rows.push(soon('k-never', 'Fiche jamais ouverte depuis l’import', 'c2seen'));
+    }
+    /* 🔎 « c3 » (lib/tout_chercher_c3.php) : lieux de vie, métiers, sources, documents, génération */
+    {
+        const F = (id, val, label, bar = 'avec', extra = {}) => ({id, type: 'flag', bar, val, label, ...extra});
+        WHY.c3seen = 'L’app ne garde que les dernières fiches ouvertes sur cet appareil (« vu récemment ») : elle ne sait pas quelles fiches n’ont jamais été regardées. Ce critère viendra avec un historique des fiches ouvertes.';
+        CARDS.place.rows.push(F('l-exode', 'exode-rural', 'exode rural (né au village, vécu en ville)'), F('l-back', 'retour-village', 'revenu mourir au village natal'),
+            F('l-kidsplaces', 'enfants-lieux-différents', 'enfants nés chacun dans un lieu différent'), F('l-nocoord', 'coordonnees', 'lieu sans coordonnées', 'sans'),
+            {id: 'l-dept', type: 'text', bar: 'departement', label: 'Département (ancien nom possible)'}, {id: 'l-addr', type: 'text', bar: 'memeadresse', kind: 'person', label: 'Même rue, même adresse que…'});
+        CARDS.jobs.rows.push(SEL('j-like', 'Même métier que', 'metiercomme', [['', 'peu importe'], ['père', 'le père'], ['mère', 'la mère'], ['grand-père', 'un grand-père']]),
+            SEL('j-domain', 'Domaine du métier (eau, forêt, mine, route…)', 'domainemetier', [['', 'peu importe'], ['terre', 'la terre et les bêtes'], ['forêt', 'la forêt et le bois'], ['fer', 'le fer et les métaux'],
+                ['fil', 'le fil, le tissu et l’habit'], ['cuir', 'le cuir et les peaux'], ['bâtiment', 'le bâtiment et la pierre'], ['table', 'le pain, la viande et la table'], ['commerce', 'le commerce et les marchés'],
+                ['route', 'la route et le transport'], ['eau', 'la rivière et la mer'], ['service', 'le service et la maison'], ['justice', 'la justice, l’administration et l’école'], ['église', 'l’Église'],
+                ['soins', 'les soins'], ['armée', 'l’armée et la police'], ['mine', 'la mine, la carrière, le verre et la terre cuite'], ['papier', 'le papier, le livre, l’art et la musique'], ['rangs', 'les rangs et les statuts']]),
+            {id: 'j-count', type: 'range', bar: 'nbmetiers', label: 'Nombre de métiers différents entre', unit: 'métiers'},
+            F('j-siblings', 'métier-différent-fratrie', 'métier différent de ses frères et sœurs'), F('j-woman', 'femme-métier', 'femme avec un métier noté'));
+        CARDS.mil.rows.push(SEL('x-service', 'Garde national, pompier, carrière', 'service', [['', 'peu importe'], ['garde-national', 'garde national'], ['pompier', 'pompier'], ['carrière', 'soldat de carrière']]));
+        CARDS.acts.rows.push(F('s-onesrc', 'une-seule-source', 'une seule source pour tout'), F('s-imglink', 'lien-image', 'source en ligne avec le lien de l’image'),
+            F('s-releve', 'relevé', 'trouvé par un relevé ou une table, pas l’original', 'avec', {nk: 1}), F('s-census', 'date-recensement', 'naissance datée par un recensement seulement'),
+            F('s-tree', 'autre-arbre', 'venu d’un cousin ou d’un autre arbre', 'avec', {nk: 1}),
+            SEL('s-by', 'Transcription faite', 'transcritpar', [['', 'peu importe'], ['main', 'à la main'], ['ia', 'par l’IA (écriture à la main)'], ['ocr', 'par l’OCR']]));
+        CARDS.docs.rows.push(SEL('m-dated', 'Photo datée par', 'dateepar', [['', 'peu importe'], ['mode', 'la mode'], ['mode-sûr', 'la mode (indice sûr)'], ['photographe', 'le photographe'], ['photographe-sûr', 'le photographe (indice sûr)']], {nk: 1}),
+            {id: 'm-ocr', type: 'text', bar: 'ocr', label: 'Texte reconnu (OCR) contient'}, F('m-voice', 'voix', 'voix ou vidéo de la personne'), F('m-small', 'trop-petit', 'trop petit pour imprimer'));
+        CARDS.who.rows.push({id: 'w-gen', type: 'num', bar: 'generation', label: 'Génération n°', unit: 'depuis la personne de départ'});
+        CARDS.family.rows.push(F('f-alone', 'isolé', 'personne isolée (ni parents, ni conjoint, ni enfants)'));
+        CARDS.work.rows.push(soon('k-neverseen', 'Jamais regardé (hors recherches enregistrées)', 'c3seen'));
+    }
     const SOON = Object.values(CARDS).flatMap(c => c.rows.filter(r => r.soon).map(r => [c.t, r.label, r.soon]));
 
     /* ═════ ⋯ Réorganiser : la fenêtre commune (UI.menus) ═════ */
@@ -183,6 +253,7 @@
         const lab = `<span class="lab">${esc(T(r.label))}</span>`;
         const fr = (ctl, extra = '') => `<div class="tc-fr" data-tc-row="${esc(r.id)}"${extra}>${lab}<span class="ctl">${ctl}</span></div>`;
         const tg = (input, extra = '') => `<label class="tc-tg" data-tc-row="${esc(r.id)}"${extra}>${input} ${esc(T(r.label))}</label>`;
+        if (r.mine) return ext.tcMon?.rowHtml?.(r, ctx) || ''; // 🔎 « mon » : un critère à moi
         if (r.soon) {
             const why = T(WHY[r.soon] || WHY.engine), mark = `<small class="tc-soon">${esc(T('bientôt'))}</small>`;
             return r.type === 'row' ? `<div class="tc-fr is-soon" data-tc-row="${esc(r.id)}" title="${esc(why)}" aria-disabled="true">${lab}<span class="ctl">${mark}</span></div>`
@@ -272,7 +343,7 @@
     function cardHtml(key, ctx, rows = null, folded = false) {
         const c = CARDS[key], ro = M()?.readOnly?.() || ctx.kiosk();
         return `<section class="tc-cc${folded ? ' is-folded' : ''}" data-tc-card="${esc(key)}"><h3><button type="button" class="tc-cc-t" data-tc-fold="${esc(key)}" aria-expanded="${!folded}">${esc(c.icon)} ${esc(T(c.t))}</button>${ro ? '' : `<button type="button" class="tc-cc-m" data-tc-reorg="card:${esc(key)}" title="${esc(T('⋯ Réorganiser cette carte'))}" aria-label="${esc(T('⋯ Réorganiser cette carte'))}">⋯</button>`}</h3>
-            <div class="tc-ccb"${folded ? ' hidden' : ''}>${rowsHtml(rows || rowsOf(key), ctx)}</div></section>`;
+            <div class="tc-ccb"${folded ? ' hidden' : ''}>${rowsHtml(rows || rowsOf(key), ctx)}${rows ? '' : ext.tcMon?.cardFoot?.(key, ctx) || ''}</div></section>`;
     }
     /** le volet (ctx : voir app-tout-chercher.js) */
     function html(ctx) {

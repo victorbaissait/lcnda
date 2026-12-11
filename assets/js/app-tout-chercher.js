@@ -98,7 +98,7 @@
     const partsNow = () => partsFor(cur.q, cur.o);
 
     /* ═════ le serveur ═════ */
-    const api = (a, q, opt) => A().api(a, q, opt);
+    const api = (a, q, opt) => A().api(a, ext.tcMon?.wrap ? ext.tcMon.wrap(a, q) : q, opt); // 🔎 « mon » : mes critères (mon:…) partent avec la demande
     // 🔎 « work » : avec:vu-récemment → les fiches vues récemment (genealogie-dashboard-recent-people), envoyées avec la recherche
     const withSeen = o => { if (!BAR()?.hasFlag(cur.q, 'avec', 'vu-recemment')) return o; let ids = []; try { ids = JSON.parse(localStorage.getItem('genealogie-dashboard-recent-people') || '[]').map(x => Number(x?.id)).filter(Boolean).slice(0, 60); } catch (_) {} return {...o, f: {...(o.f || {}), vuids: ids}}; };
     const params = () => ({q: cur.q, o: JSON.stringify(withSeen(cur.o))});
@@ -121,7 +121,7 @@
         drawStop(); if (cur.res) drawResults();
     }
     function drawStop() { const b = page$()?.querySelector('[data-tc-stop]'); if (b) b.hidden = !cur.loading; }
-    const cacheKey = part => `${cur.q}\n${JSON.stringify(cur.o)}\n${part}`;
+    const cacheKey = part => `${cur.q}\n${JSON.stringify(cur.o)}\n${ext.tcMon?.sig?.() || ''}\n${part}`; // 🔎 « mon » : mes critères changés → à refaire (la partie reste à la fin : refreshSoon)
     async function run(q, o) {
         const was = cur.last;
         if (q != null) cur.q = String(q);
@@ -337,6 +337,21 @@
     Object.assign(CHIP_ICON, {'f:zone': '📍', 'f:altitude': '📍', 'f:communedisparue': '📍', 'f:veuf': '👪', 'f:naturel': '👪', 'f:placement': '👪', 'f:jumeau': '👪', 'f:mariagecousins': '👪', 'f:recompose': '👪',
         'f:implexe': '👪', 'f:rang': '👪', 'f:acte': '📜', 'f:registre': '📜', 'f:cite': '📜', 'f:contradiction': '📜', 'f:preuve': '📜', 'f:signe': '📜', 'f:marge': '📜', 'f:langue': '📜',
         'f:famillemetier': '⚒', 'f:chgmetier': '⚒', 'f:metierdisparu': '⚒', 'f:proprietaire': '⚒', 'f:noble': '⚒', 'f:clerge': '⚒', 'f:elu': '⚒', 'f:saitlire': '⚒', 'f:diplome': '⚒'});
+    // 🔎 « c2 »
+    Object.assign(CHIP_ICON, {'f:morta': '⚰', 'f:sepulture': '⚰', 'f:mortproche': '⚰', 'f:mortnaissance': '⚰', 'f:decesgroupes': '⚰', 'f:accident': '⚰', 'f:agediff': '✔', 'f:sansnaissance': '✔', 'f:sansbapteme': '✔',
+        'f:mariagefratrie': '👪', 'f:ecartfratrie': '👪', 'f:enfanttardif': '👪', 'f:chemins': '👪', 'f:eteinte': '👪', 'f:nemariage': '👪', 'f:horsdomicile': '👪', 'f:trouve': '👪', 'f:posthume': '👪',
+        'f:epouseagee': '👪', 'f:veufveuve': '👪', 'f:echange': '👪', 'f:villageepoux': '👪', 'f:contrat': '👪', 'f:divorce': '👪', 'f:sosapair': '👥', 'f:sosaimpair': '👥',
+        'f:portrait': '👤', 'f:sansportrait': '👤', 'f:prenomsexe': '👤', 'f:lettre': '🖼', 'f:memoire': '🖼'});
+    // 🔎 « c3 »
+    Object.assign(CHIP_ICON, {'f:exode': '📍', 'f:retour': '📍', 'f:enflieux': '📍', 'f:departement': '📍', 'f:memeadresse': '📍', 'f:metiercomme': '⚒', 'f:domainemetier': '⚒', 'f:metierfratrie': '⚒',
+        'f:nbmetiers': '⚒', 'f:femmemetier': '⚒', 'f:service': '⚔', 'f:unesource': '📜', 'f:lienimage': '📜', 'f:releve': '📜', 'f:daterecens': '📜', 'f:autrearbre': '📜', 'f:transcritpar': '📜',
+        'f:dateepar': '🖼', 'f:ocr': '🖼', 'f:voix': '🖼', 'f:troppetit': '🖼', 'f:isole': '👪'});
+    // 🔎 « c1 »
+    Object.assign(CHIP_ICON, {'f:surnom': '👤', 'f:prenomrecu': '👤', 'f:prenomepoque': '👤', 'f:sanssexe': '👤', 'f:sansnom': '👤', 'f:parraindu': '👥', 'f:memeanniv': '👥', 'f:actestemoin': '👥',
+        'f:enfantsmorts': '👪', 'f:petitsenfants': '👪', 'f:mortecouches': '👪', 'f:survecuenfants': '👪', 'f:remarieannee': '👪', 'f:demifrere': '👪', 'f:doublesnoces': '👪', 'f:neavantmariage': '👪',
+        'f:moismariage': '⏳', 'f:mortanneemariage': '⏳', 'f:ageen': '⏳', 'f:sansmigration': '📍', 'f:lieuxvie': '📍', 'f:conjointkm': '📍', 'f:conjointvillage': '📍', 'f:changepays': '📍', 'f:mortloin': '📍',
+        'f:sanscote': '📜', 'f:citations': '📜', 'f:teinte': '🖼', 'f:sanspersonne': '🖼', 'f:danspanier': '🧺', 'f:avecetiquette': '🏷'});
+    Object.assign(CHIP_ICON, {'f:mon': '🧩', 'f:pasmon': '🧩'}); // 🔎 « mon » : mes critères
     function drawChips(chips) {
         const box = page$()?.querySelector('[data-tc-chips]'); if (!box) return;
         box.innerHTML = `${chips.length ? `<span class="tc-note">${esc(T('Critères ajoutés :'))}</span>` : ''}${chips.map(c => `<span class="tc-chip" data-tc-chip="${esc(c.k)}">${CHIP_ICON[c.k] || '•'} ${esc(c.t)}<button type="button" class="tc-chip-x" data-tc-unchip="${esc(c.k)}" aria-label="${esc(T('Retirer ce critère : {x}', {x: c.t}))}">✕</button></span>`).join('')}
@@ -541,11 +556,11 @@
     }
     function drawSaved() {
         const box = page$()?.querySelector('[data-tc-saved]'); if (!box) return;
-        const list = savedList(), ro = kiosk();
-        if (!list.length) { box.innerHTML = ''; box.hidden = true; return; }
+        const list = savedList(), ro = kiosk(), mon = ext.tcMon?.savedHtml?.() || ''; // 🔎 « mon » : mes critères, d'un clic
+        if (!list.length && !mon) { box.innerHTML = ''; box.hidden = true; return; }
         box.hidden = false;
         box.innerHTML = `<details class="tc-box tc-saved"${cur.savedOpen === false ? '' : ' open'}><summary><b>💾 ${esc(T('Mes recherches enregistrées'))}</b> <span class="tc-count">(${nf(list.length)})</span></summary>
-            <ul class="tc-saved-list">${list.map(s => `<li><button type="button" class="tc-open" data-tc-run="${esc(s.id)}">▶ ${esc(s.name)}</button>${s.q ? ` <code class="tc-q">${esc(s.q)}</code>` : ''}${ro ? '' : ` <button type="button" class="tc-chip-x" data-tc-del="${esc(s.id)}" aria-label="${esc(T('Supprimer « {n} »', {n: s.name}))}">✕</button>`}</li>`).join('')}</ul></details>`;
+            <ul class="tc-saved-list">${list.map(s => `<li><button type="button" class="tc-open" data-tc-run="${esc(s.id)}">▶ ${esc(s.name)}</button>${s.q ? ` <code class="tc-q">${esc(s.q)}</code>` : ''}${ro ? '' : ` <button type="button" class="tc-chip-x" data-tc-del="${esc(s.id)}" aria-label="${esc(T('Supprimer « {n} »', {n: s.name}))}">✕</button>`}</li>`).join('')}</ul>${mon}</details>`;
         box.querySelector('details')?.addEventListener('toggle', e => { cur.savedOpen = e.target.open; });
     }
     function delSaved(id) {
@@ -641,5 +656,5 @@
         scheduleExplain();
         if (!cur.res) input.focus();
     }
-    ext.toutChercher = {page, run, stop: () => stop(), highlight: (text, terms) => highlight(text, regexes(terms)), state: () => cur};
+    ext.toutChercher = {page, run, stop: () => stop(), highlight: (text, terms) => highlight(text, regexes(terms)), state: () => cur, drawSaved: () => drawSaved(), drawHelp: () => drawHelp()}; // drawSaved/drawHelp : 🔎 « mon »
 })();

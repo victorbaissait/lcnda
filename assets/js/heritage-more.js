@@ -3251,6 +3251,7 @@
         religion: {ev: 'Religion', pe: 'Religion', ui: 'text', g: 'Identité'},
         signed: {pe: 'A signé un acte (ou non)', ui: 'signed', g: 'Identité'},
         in_list: {ev: 'Dans une de « Mes listes »', pe: 'Dans une de « Mes listes »', ui: 'lists', g: 'Identité'},
+        tout_chercher: {ev: '🔎 Personne d’une recherche « Tout chercher » (mes critères…)', pe: '🔎 Répond à une recherche « Tout chercher » (mes critères…)', ui: 'tc', g: 'Identité'}, // 🔎 « mon » : lib/my_lists.php
         label: {ev: 'Étiquette', pe: 'Étiquette', ui: 'labels', g: 'Identité'},
         bookmarked: {ev: 'Dans mes favoris', pe: 'Dans mes favoris', ui: 'none', g: 'Identité'},
         year: {ev: 'Année entre', pe: 'Naissance entre (années)', ui: 'range', g: 'Dates et âges'},
@@ -3411,6 +3412,7 @@
         if (TEXT_UI.has(meta.ui)) op = r.op && TEXT_OPS.some(([x]) => x === r.op) ? r.op : 'contains';
         if (NUM_UI.has(meta.ui)) op = numOpOf(r);
         if (meta.ui === 'text') input = `<input data-lr="value" value="${esc(r.value || '')}" placeholder="…">`;
+        if (meta.ui === 'tc') input = ext.tcMon?.ruleInput?.(r) || `<input data-lr="value" value="${esc(r.value || '')}" placeholder="mon:… métier:meunier"><small class="muted">une recherche de la barre de « Tout chercher »</small>`; // 🔎 « mon »
         if (meta.ui === 'trade') input = `<input data-lr="value" value="${esc(r.value || '')}" placeholder="bûcheron, laboureur…" list="h-lr-dl-trades">`;
         if (meta.ui === 'place') input = placeValue(r);
         if (meta.ui === 'range') input = numInputs(r);
@@ -3469,7 +3471,7 @@
         return {match: o.match === 'any' ? 'any' : 'all', rules}; };
     /** une règle « vide » (rien à chercher) ne restreint rien : elle n'est pas envoyée */
     const critUseful = r => { const m = RULES[r.field] || {}; if (['filled', 'empty'].includes(r.op)) return true;
-        if (['text', 'place', 'trade', 'near'].includes(m.ui)) return String(r.value || '').trim() !== '';
+        if (['text', 'place', 'trade', 'near', 'tc'].includes(m.ui)) return String(r.value || '').trim() !== '';
         if (NUM_UI.has(m.ui) || m.ui === 'age') return (r.from ?? '') !== '' || (r.to ?? '') !== '';
         if (m.ui === 'dates') return !!(r.date_from || r.date_to);
         return true; };

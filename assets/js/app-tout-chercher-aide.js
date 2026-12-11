@@ -269,6 +269,120 @@
             r('rempli:', 'la fiche remplie à plus de N % (le même calcul que la fiche)', 'rempli:>80', 3)]]);
         sub('resultats', 'ranger')?.push(r('🗺 Carte', 'les lieux des personnes trouvées sur une carte ; un clic sur un lieu l’ajoute à la barre', 'MAZAUD', 2, {n: 'Voir'}));
     }
+    /* 🔎 « c2 » (lib/tout_chercher_c2.php) : morts, fratries, mariages, Sosa, portraits, lettres, souvenirs */
+    {
+        const fam = k => FAMILIES.find(f => f[0] === k)?.[3];
+        fam('personnes')?.push(['mort', 'La mort et la sépulture', [
+            r('mort-à:', 'mort à l’hôpital, à l’hospice, en mer (lieu, adresse ou description du décès), à l’étranger, aux colonies (avant l’indépendance)', 'mort-à:hôpital', 2),
+            r('avec:sépulture', 'une tombe notée (Cimetière), ou une inhumation avec son lieu', 'avec:sépulture', 2),
+            r('avec:accident', 'la cause ou la description du décès dit un accident : noyé, chute, écrasé, foudroyé…', 'avec:accident', 2),
+            r('mort-proche:', 'mort le même jour (jour) ou à 7 jours près (semaine) qu’un parent, un enfant, un frère, une sœur, son conjoint', 'mort-proche:semaine', 3),
+            r('avec:mort-année-naissance-enfant', 'mort l’année de la naissance d’un de ses enfants', 'avec:mort-année-naissance-enfant', 3),
+            r('avec:décès-groupés', 'au moins 3 décès au même lieu en 30 jours (dates complètes) : une épidémie locale ?', 'avec:décès-groupés', 3),
+            r('avec:portrait · sans:portrait', 'avec ou sans portrait sur la fiche', 'sans:portrait', 2),
+            r('avec:prénom-autre-sexe', 'un prénom donné surtout à l’autre sexe (fichier des prénoms de l’INSEE importé, sinon les prénoms de la base) : Jean-Marie', 'avec:prénom-autre-sexe', 3)]]);
+        fam('famille')?.push(['fratries', 'Fratries, naissances et mariages', [
+            r('avec:mariage-même-jour-fratrie', 'deux frères et sœurs mariés le même jour', 'avec:mariage-même-jour-fratrie', 2),
+            r('écart-fratrie:', 'les parents dont le dernier enfant est né 20 ans ou plus après l’aîné', 'écart-fratrie:20..', 3),
+            r('avec:enfant-tardif', 'un enfant à 45 ans ou plus (mère), 60 ans ou plus (père) ; âge-mère: trouve l’enfant', 'avec:enfant-tardif', 2),
+            r('né-mariage-parents:', 'né le jour même (jour) ou le mois même (mois) du mariage de ses parents', 'né-mariage-parents:mois', 3),
+            r('avec:posthume', 'né après la mort de son père', 'avec:posthume', 2),
+            r('avec:enfant-trouvé', 'enfant trouvé, abandonné, pupille, de parents inconnus', 'avec:enfant-trouvé', 2),
+            r('avec:né-hors-domicile', 'né ailleurs que là où ses parents habitaient cette année-là (résidence, domicile, recensement)', 'avec:né-hors-domicile', 3),
+            r('délai-baptême:0..1', 'baptisé le jour même ou le lendemain de sa naissance', 'délai-baptême:0..1', 3),
+            r('avec:épouse-plus-âgée', 'l’épouse est née avant son mari', 'avec:épouse-plus-âgée', 2),
+            r('avec:veuf-épouse-veuve', 'les deux époux avaient perdu un conjoint avant ce mariage', 'avec:veuf-épouse-veuve', 3),
+            r('avec:échange-mariages', 'deux frères et sœurs mariés à deux frères et sœurs d’une autre famille', 'avec:échange-mariages', 3),
+            r('avec:mariage-village-époux', 'marié dans le village (de naissance) de l’époux, pas dans celui de l’épouse', 'avec:mariage-village-époux', 3),
+            r('avec:contrat-mariage', 'un contrat de mariage (événement, ou acte de Héritages et successions)', 'avec:contrat-mariage', 2),
+            r('avec:divorce', 'un divorce ou une séparation', 'avec:divorce', 2),
+            r('durée-mariage:50..', 'plus de 50 ans de mariage', 'durée-mariage:50..', 3),
+            r('avec:branche-éteinte', 'une descendance déclarée éteinte (Branches fermées)', 'avec:branche-éteinte', 3)]]);
+        fam('parmi')?.push(['sosa', 'Les numéros Sosa', [
+            r('avec:sosa-pair · avec:sosa-impair', 'les ancêtres de la personne de départ, côté père (pair) ou côté mère (impair, avec elle-même)', 'avec:sosa-pair', 2),
+            r('chemins:', 'un ancêtre présent 3 fois ou plus chez la personne de départ (implexe)', 'chemins:3..', 3)]]);
+        fam('documents')?.push(['cites', 'Lettres et souvenirs', [
+            r('avec:lettre', 'cité dans une lettre ou une carte postale (fiche liée, visage nommé, expéditeur, destinataire)', 'avec:lettre', 2),
+            r('avec:mémoire', 'un souvenir de la Mémoire familiale rattaché à la personne', 'avec:mémoire', 2)]]);
+        fam('sources')?.push(['actes-vie', 'Naissance, baptême, âge', [
+            r('sans:naissance · sans:baptême', 'un baptême sans naissance notée, ou une naissance sans baptême', 'sans:naissance', 3),
+            r('avec:âge-différent', 'l’âge écrit au décès (« âgé de 54 ans ») n’est pas l’âge calculé', 'avec:âge-différent', 3)]]);
+    }
+    /* 🔎 « c3 » (lib/tout_chercher_c3.php) : lieux de vie, métiers, sources, documents, génération */
+    {
+        const fam = k => FAMILIES.find(f => f[0] === k)?.[3], sub = (k, s) => fam(k)?.find(x => x[0] === s)?.[2];
+        sub('lieux', 'bouger')?.push(r('avec:exode-rural', 'né dans un village (moins de 2 000 habitants), un événement plus tard dans une ville (10 000 et plus) ; la population d’aujourd’hui, celle du répertoire des lieux', 'avec:exode-rural', 2),
+            r('avec:retour-village', 'mort ou inhumé là où il est né, après un événement ailleurs', 'avec:retour-village', 2),
+            r('avec:enfants-lieux-différents', 'des parents dont les enfants (2 et plus) sont nés chacun dans un lieu différent', 'avec:enfants-lieux-différents', 3),
+            r('même-adresse:"…"', 'la même adresse, dans le même lieu, que quelqu’un (événements, recensements)', 'même-adresse:"Jean MAZAUD"', 3));
+        sub('lieux', 'ou')?.push(r('département:', 'le département du lieu ; un ancien nom (Seine-et-Oise, Basses-Pyrénées, Mont-Blanc…) ne vaut que pour les années où il a existé', 'département:"Seine-et-Oise" année:1850..1900', 2));
+        sub('lieux', 'flou')?.push(r('sans:coordonnees dans:lieux', 'les lieux eux-mêmes, sans coordonnées sur la carte', 'sans:coordonnees dans:lieux', 3));
+        sub('personnes', 'vie')?.push(r('métier-comme:', 'le même métier que le père, la mère ou un grand-père', 'métier-comme:père', 2),
+            r('domaine-métier:', 'un domaine du dictionnaire des métiers anciens : eau, forêt, mine, route, terre, fer…', 'domaine-métier:eau', 2),
+            r('métiers:', 'le nombre de métiers différents notés (6 au plus sont comptés)', 'métiers:3..', 3),
+            r('avec:métier-différent-fratrie', 'un métier qu’aucun de ses frères et sœurs n’a', 'avec:métier-différent-fratrie', 3),
+            r('avec:femme-métier', 'une femme avec un métier noté (pas « ménagère », pas « sans profession »)', 'avec:femme-métier', 2),
+            r('service:', 'garde national, pompier, soldat de carrière (le métier écrit, la fiche matricule)', 'service:pompier', 3));
+        sub('sources', 'preuves')?.push(r('avec:une-seule-source', 'une seule source pour toute la fiche et ses événements', 'avec:une-seule-source', 2),
+            r('avec:lien-image', 'une citation qui donne le lien de la vue en ligne de l’acte', 'avec:lien-image', 2),
+            r('avec:relevé', 'trouvé par un relevé, une table ou une source indirecte, et pas d’acte original noté', 'avec:relevé', 3),
+            r('avec:date-recensement', 'la naissance n’est datée que par un recensement (aucun acte de naissance ou de baptême cité)', 'avec:date-recensement', 3),
+            r('avec:autre-arbre', 'venu d’un témoignage, d’un arbre en ligne, d’un compte de la famille ou de l’arbre FamilySearch', 'avec:autre-arbre', 3),
+            r('transcrit-par:', 'la transcription : à la main, lue par l’IA, lue par l’OCR', 'transcrit-par:ia', 3));
+        sub('documents', 'sortes')?.push(r('datée-par:', 'une photo datée dans 🕵️ Enquête photo par la mode ou le photographe (« -sûr » : indice prouvé ou probable)', 'datée-par:photographe', 3),
+            r('ocr:"…"', 'un mot dans le texte reconnu par l’OCR', 'ocr:"moulin"', 2),
+            r('avec:voix', 'un son ou une vidéo de la personne', 'avec:voix', 2),
+            r('avec:trop-petit', 'une image trop petite pour imprimer (pas même un A6 à 300 ppp)', 'avec:trop-petit', 3));
+        sub('parmi', 'arbre')?.push(r('génération:', 'la génération depuis la personne de départ (5 : Sosa 16 à 31)', 'génération:5', 2),
+            r('cousins:"…" + Générations', 'même ancêtre que quelqu’un à moins de N générations : cousins, et le nombre de générations du volet', 'cousins:"Jean MAZAUD"', 3),
+            r('avec:isolé', 'ni parents, ni conjoint, ni enfants dans la base', 'avec:isolé', 2));
+        sub('dates', 'saisie')?.push(r('ajouté:semaine · mois · année', 'ajouté cette semaine, ce mois-ci, cette année', 'ajouté:semaine', 2));
+    }
+    /* 🔎 « c1 » (lib/tout_chercher_c1.php) : surnoms, prénoms reçus, enfants, remariages, distances, sources, couleurs */
+    {
+        const fam = k => FAMILIES.find(f => f[0] === k)?.[3];
+        fam('personnes')?.push(['prenoms-c1', 'Surnoms et prénoms', [
+            r('surnom:', 'un surnom (« dit … », variante surnom, souvenir, événement NICK) ; surnom:oui ou avec:surnom : tous ceux qui en ont un', 'surnom:"Pitou"', 2),
+            r('avec:surnom', 'tous ceux qui ont un surnom', 'avec:surnom', 1),
+            r('prénom-reçu:', 'd’où vient le prénom (le même calcul que 👶 Transmission des prénoms) : frère (un frère ou une sœur mort avant), parrain, grand-parent, parent, oncle, saint', 'prénom-reçu:frère', 2),
+            r('prénom-époque:', 'premier prénom rare (porté une seule fois) ou courant (parmi les 10 plus portés) pour son sexe et ses 50 ans, dans ta généalogie (au moins 20 naissances)', 'prénom-époque:rare', 3),
+            r('sans:sexe · sans:nom', 'les fiches sans sexe noté, ou sans nom de famille', 'sans:nom', 2)]]);
+        fam('famille')?.push(['enfants-c1', 'Enfants, veuvages et remariages', [
+            r('enfants-morts:', 'le nombre d’enfants morts avant 5 ans (dates de naissance et de décès connues)', 'enfants-morts:3..', 2),
+            r('petits-enfants:', 'le nombre de petits-enfants', 'petits-enfants:20..', 2),
+            r('avec:morte-en-couches', 'une mère morte au plus 42 jours après une naissance, ou dont la cause du décès dit « en couches »', 'avec:morte-en-couches', 2),
+            r('avec:survécu-à-ses-enfants', 'tous ses enfants sont morts avant lui (dates de décès connues)', 'avec:survécu-à-ses-enfants', 2),
+            r('avec:remarié-dans-l-année', 'remarié moins d’un an après la mort de son conjoint', 'avec:remarié-dans-l-année', 2),
+            r('avec:demi-frère', 'au moins un demi-frère ou une demi-sœur (un seul parent en commun)', 'avec:demi-frère', 2),
+            r('avec:doubles-noces', 'deux mariages le même jour au même endroit (date complète)', 'avec:doubles-noces', 3),
+            r('avec:né-avant-le-mariage', 'né avant le mariage de ses parents (reconnu, légitimé)', 'avec:né-avant-le-mariage', 2),
+            r('mois-après-mariage:', 'l’enfant né N mois après le mariage de ses parents (..7 : moins de 8 mois)', 'mois-après-mariage:..7', 2),
+            r('avec:mort-dans-l-année-du-mariage', 'mort moins d’un an après son mariage', 'avec:mort-dans-l-année-du-mariage', 3),
+            r('avec:centenaire', 'mort à 100 ans ou plus (comme âge-décès:100..) ; plus de 90 ans : âge-décès:90..', 'avec:centenaire', 1),
+            r('âge-en:', 'l’âge pendant une année, vivant cette année-là (sans année : 1789, la Révolution)', 'âge-en:"1789:20..30"', 3)]]);
+        fam('parmi')?.push(['liens-c1', 'Parrains et anniversaires', [
+            r('parrain-de:"…"', 'le parrain ou la marraine de quelqu’un (témoins du baptême, liens notés)', 'parrain-de:"Jean MAZAUD"', 2),
+            r('même-anniversaire:"…"', 'né le même jour de l’année que quelqu’un', 'même-anniversaire:"Jean MAZAUD"', 3),
+            r('actes-témoin:', 'témoin, parrain ou marraine dans N actes ou plus', 'actes-témoin:5..', 3)]]);
+        fam('lieux')?.push(['distances-c1', 'Distances et pays', [
+            r('sans:migration', 'né et mort au même endroit (le contraire de avec:migration)', 'sans:migration', 2),
+            r('lieux-de-vie:', 'le nombre de lieux différents dans sa vie', 'lieux-de-vie:4..', 2),
+            r('conjoint-km:', 'conjoint né à cette distance (km, coordonnées des lieux de naissance)', 'conjoint-km:50..', 3),
+            r('avec:conjoint-même-village', 'conjoint né dans le même village', 'avec:conjoint-même-village', 2),
+            r('mort-loin:', 'mort à cette distance (km) du dernier lieu de vie noté avant', 'mort-loin:100..', 3),
+            r('avec:changé-de-pays', 'un lieu (de la personne, ou le lieu lui-même) passé d’un pays à un autre depuis 1816 (frontières CShapes, à 3 km près)', 'avec:changé-de-pays', 3)]]);
+        fam('sources')?.push(['cotes-c1', 'Cotes et citations', [
+            r('sans:cote', 'une source sans cote', 'sans:cote', 2),
+            r('citations:', 'une source citée N fois (citations:1 : une seule fois)', 'citations:1', 2),
+            r('type:acte sans:texte', 'l’image de l’acte n’est pas encore transcrite', 'type:acte sans:texte', 1)]]);
+        fam('documents')?.push(['teinte-c1', 'Couleur et personnes nommées', [
+            r('teinte:', 'en couleur ou en noir et blanc (sépia compris), d’après l’empreinte calculée par 🔍 Images semblables', 'teinte:noir-et-blanc', 2),
+            r('sans:personne', 'une photo où personne n’est nommé (ni fiche liée, ni visage nommé)', 'sans:personne', 2)]]);
+        fam('travail')?.push(['paniers-c1', 'Paniers et étiquettes', [
+            r('avec:panier', 'dans un panier, n’importe lequel (panier:"…" pour un panier précis)', 'avec:panier', 2),
+            r('avec:étiquette', 'avec une étiquette, n’importe laquelle (étiquette:"…" pour une étiquette précise)', 'avec:étiquette', 2),
+            r('modifié:', 'modifié depuis une date : modifié:2026-01..', 'modifié:mois', 2)]]);
+    }
     const LEVELS = [[1, '⭐', 'L’essentiel'], [2, '🔎', 'Plus précis'], [3, '🧪', 'Tout']];
     /** toutes les lignes, avec leur famille et sous-famille */
     function rows() {

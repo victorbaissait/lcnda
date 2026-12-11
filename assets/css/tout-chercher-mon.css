@@ -1,0 +1,33 @@
+/* LCNDA — 🔎 Tout chercher : « 🧩 Mes critères » (app-tout-chercher-mon.js, maquette-mon-critere.html) : trait noir, coins carrés, ombre bleue */
+.tc-mon { --tc-mon-c: var(--blue-bright, #2b59c3); }
+.tc-tg.tc-mon { border-color: var(--tc-mon-c); box-shadow: 2px 2px 0 var(--ink, #111); }
+.tc-tg.tc-mon:has(input:checked) { background: var(--tc-mon-c); }
+.tc-fr.tc-mon .lab { color: var(--ink, #111); border-left: 4px solid var(--tc-mon-c); padding-left: 6px; }
+.tc-mon-n { font-size: 11px; opacity: .8; font-weight: 400; }
+.tc-mon-m { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; padding: 0 4px; margin: 0 0 0 2px; cursor: pointer; line-height: 1; min-width: 24px; min-height: 22px; }
+.tc-mon-m:hover, .tc-mon-m:focus-visible { outline: 2px solid currentColor; outline-offset: 0; }
+.tc-mon-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line, #c8c8c8); }
+.tc-mon-foot .tc-note { flex: 1 1 100%; margin: 0; }
+.tc-mon-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+
+/* la fenêtre « ＋ Créer mon critère » */
+.tc-mon-dlg { width: min(980px, calc(100vw - 24px)); max-width: calc(100vw - 24px); border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 6px 6px 0 var(--blue-bright, #2b59c3); padding: 0; }
+.tc-mon-dlg .tc-mon-form { padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.tc-mon-cols { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 12px; min-width: 0; }
+.tc-mon-side, .tc-mon-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; min-width: 0; }
+.tc-mon-f { display: grid; gap: 4px; font-weight: 600; font-size: 13px; min-width: 0; }
+.tc-mon-f input:not([type=hidden]), .tc-mon-f select { width: 100%; min-width: 0; }
+.tc-mon-cond { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border: 2px solid var(--ink, #111); padding: 8px; background: var(--card-bg, #fff); min-width: 0; }
+.tc-mon-cond > b { flex: 0 0 auto; font-size: 12px; background: var(--ink, #111); color: var(--card-bg, #fff); padding: 2px 6px; }
+.tc-mon-cond .tc-mon-bar { flex: 1 1 100%; min-width: 0; margin: 0; }
+.tc-mon-cond .tc-mon-bar input[name=q] { width: 100%; }
+.tc-mon-chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.tc-mon-chips .tc-chip { overflow-wrap: anywhere; }
+.tc-mon-cond select { flex: 0 1 220px; min-width: 0; max-width: 100%; }
+.tc-mon-prev { border: 2px solid var(--blue-bright, #2b59c3); padding: 8px 12px; background: var(--blue-soft, #eef3ff); overflow-wrap: anywhere; }
+:root[data-theme="dark"] .tc-mon-prev { background: #17223d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tc-mon-prev { background: #17223d; } }
+:root[data-theme="dark"] .tc-tg.tc-mon { box-shadow: 2px 2px 0 #000; }
+@media (max-width: 800px) {
+    .tc-mon-cols { grid-template-columns: minmax(0, 1fr); }
+}
