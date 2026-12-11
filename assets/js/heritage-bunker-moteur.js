@@ -442,7 +442,7 @@
     // les tables du jeu sans prototype : un fichier de partie piégé (« __proto__ », « toString »…) ne trouve rien dedans
     [DECAY, JUNK, ITEMS, TOOLS, PLACE_KINDS, TRAITS, TRAIT_OPP, DIFFS, SCENARIOS, EVENTS, VALUE, PETS, RECIPES, DECOS, ROOMS, KIND_ROOMS, DOCS, SIZES, AUTO].forEach(o => Object.setPrototypeOf(o, null));
     const rainPerHour = g => (1 + items(g).reduce((n, {k}) => n + (ITEMS[k]?.rain || 0), 0)) * (has(g, 'recuperateur') ? 3 : 1);
-    const seasonOf = g => g.scen === 'hiver' || (g.scen === 'h1709' && dayOf(g.t) <= SCEN_GOAL.h1709) ? 'hiver' : SEASONS[((Number(g.season0) || 0) + Math.floor((dayOf(g.t) - 1) / SEASON_DAYS)) % 4][0];
+    const seasonOf = g => g.scen === 'hiver' || (g.scen === 'h1709' && dayOf(g.t) <= SCEN_GOAL.h1709) || (HIST[g.scen]?.winter && dayOf(g.t) <= (SCEN_GOAL[g.scen] || 30)) ? 'hiver' : SEASONS[((Number(g.season0) || 0) + Math.floor((dayOf(g.t) - 1) / SEASON_DAYS)) % 4][0];
     const heir = (g, k) => (g.coffre || []).some(x => x.bonus === k);
     const atBase = g => alive(g).filter(p => p.where === 'base');
     /** la meilleure compétence parmi ceux qui sont au bunker (les bébés ne comptent pas) */
@@ -470,8 +470,9 @@
     const hasRadio = g => has(g, 'radio') || has(g, 'crieur');
     const crier = g => eraOf(g).crier;
     const lit = g => g.power || !eraOf(g).elec;
-    const epi = g => g.scen === 'epidemie' || g.scen === 'h1720';
-    const flood = g => g.scen === 'inondation' || g.scen === 'h1910';
+    // HIST[k].epi / .flood / .winter : les scénarios ajoutés par une extension (heritage-bunker-plusB-moteur.js)
+    const epi = g => g.scen === 'epidemie' || g.scen === 'h1720' || !!HIST[g.scen]?.epi;
+    const flood = g => g.scen === 'inondation' || g.scen === 'h1910' || !!HIST[g.scen]?.flood;
     const goalOf = g => SCEN_GOAL[g.scen] || 30;
     /** les plans de départ de la partie (selon l'époque et les chaînes de fabrication) */
     const basePlans = g => BASE_PLANS.filter(k => itemOk(g, k) && (opt(g, 'chaines') || !ITEMS[k].chain));
@@ -664,7 +665,7 @@
         if (it.tool && !g.tools.includes(it.tool)) return {ok: false, err: i18n('Il faut l’outil « {name} ».', {name: toolInfo(g, it.tool)[1]})};
         if (it.chain && !opt(g, 'chaines')) return {ok: false, err: i18n('Les chaînes de fabrication sont désactivées (réglages).')};
         if (!itemOk(g, k)) return {ok: false, err: i18n('« {name} » n’existe pas encore à cette époque.', {name: it.name})};
-        const f = g.floors[fi]; if (!f || si < 0 || si >= SLOTS || f.slots[si] || g.builds.some(b => b.fi === fi && b.si === si)) return {ok: false, err: i18n('Cette place est prise.')};
+        const f = g.floors[fi]; if (!f || si < 0 || si >= f.slots.length || f.slots[si] || g.builds.some(b => b.fi === fi && b.si === si)) return {ok: false, err: i18n('Cette place est prise.')};
         const miss = Object.entries(it.cost || {}).filter(([r, n]) => (g.res[r] || 0) < n);
         if (miss.length) return {ok: false, err: i18n('Il manque : {list}.', {list: miss.map(([r, n]) => `${n - (g.res[r] || 0)} ${resLabel(r, g)}`).join(', ')})};
         Object.entries(it.cost || {}).forEach(([r, n]) => { g.res[r] -= n; });
@@ -725,7 +726,7 @@
     /** ↔ réarranger : déplacer une installation (ou ce qui s'y construit) vers une autre place, sans frais ;
      *  sur une place prise, les deux s'échangent (niveau, panne et chantier suivent) → {ok, err} */
     function moveItem(g, fi, si, fj, sj) {
-        const okSlot = (f, x) => !!g.floors[f] && Number.isInteger(x) && x >= 0 && x < SLOTS;
+        const okSlot = (f, x) => !!g.floors[f] && Number.isInteger(x) && x >= 0 && x < g.floors[f].slots.length; // un étage agrandi (heritage-bunker-plusC) a plus de places
         if (!okSlot(fi, si) || !okSlot(fj, sj)) return {ok: false, err: i18n('Cette place n’existe pas.')};
         if (fi === fj && si === sj) return {ok: false, err: i18n('C’est la même place.')};
         const a = slotKey(fi, si), b = slotKey(fj, sj), here = (f, x) => g.floors[f].slots[x] || g.builds.some(c => c.fi === f && c.si === x);
@@ -823,7 +824,7 @@
         const night = isNight(g.t), day = dayOf(g.t), opts = [['marchand', 0.4]];
         if ((g.extras.length || g.scen === 'h1940') && g.people.length < 10) opts.push(['voyageur', g.scen === 'h1940' ? 0.9 : 0.3]); // 🚗 1940 : des réfugiés sur la route
         // 🏴 les bandes rivales viennent plus souvent quand elles vous en veulent (moins après un cadeau)
-        if (day >= 3 || g.scen === 'invasion') opts.push(['pillards', (night ? 0.6 : 0.3) * (g.scen === 'invasion' ? 2.5 : g.scen === 'h1940' ? 0.5 : 1) * (g.groups?.length ? 0.7 + 0.6 * Math.min(2, hostility(g)) : 1)]);
+        if ((day >= 3 || g.scen === 'invasion') && !DF(g).calm) opts.push(['pillards', (night ? 0.6 : 0.3) * (g.scen === 'invasion' ? 2.5 : g.scen === 'h1940' ? 0.5 : 1) * (g.groups?.length ? 0.7 + 0.6 * Math.min(2, hostility(g)) : 1)]);
         let r = rnd(g) * opts.reduce((a, o) => a + o[1], 0), k = opts[0][0]; for (const [kk, w] of opts) { if ((r -= w) <= 0) { k = kk; break; } }
         const v = {k, until: g.t + 120};
         if (k === 'marchand') { const goods = ['nourriture', 'eau', 'essence', 'medic', 'metal', 'pieces', 'bois', 'tissu', 'plantes'].filter(r => resOk(g, r)); const give = pickOne(g, goods); const want = pickOne(g, goods.filter(x => x !== give));
@@ -996,7 +997,7 @@
             if (hr === 14 && dayOf(g.t) > 10 && rnd(g) < 0.2) { const l = items(g).filter(x => breakable(x.k) && x.fi === 0); if (l.length) { const x = pickOne(g, l); breakItem(g, x.fi, x.si, 'est touché par un éclat d’obus'); } alive(g).filter(p => p.where === 'dehors').forEach(p => hurt(g, p, 6)); }
             if (hr === 19 && g.res.nourriture < 3 && g.pests >= 10) { g.pests -= 10; add(g, 'nourriture', 2); log(g, i18n('🐀 Faute de mieux, on fait cuire des rats, comme tout Paris cet hiver-là (+2 rations).'), 'histoire'); }
         }
-        if (opt(g, 'feu')) fire(g); else if (g.fire) g.fire = null;
+        if (opt(g, 'feu') && !DF(g).calm) fire(g); else if (g.fire) g.fire = null; // 🌙 tranquille : pas d'incendie
         if (hr === 6 && opt(g, 'age')) aging(g);
         if (hr === 0) snapshot(g);
         if (hr === 6 && !g.won && dayOf(g.t) - 1 >= goalOf(g)) { g.won = dayOf(g.t); log(g, histOf(g)?.end || i18n('🏆 {scen} : vous avez tenu {n} jours ! On peut continuer aussi longtemps qu’on veut.', {scen: SCENARIOS[g.scen][1], n: goalOf(g)}), 'alerte'); }
@@ -1095,6 +1096,7 @@
         startEvent(g, k);
     }
     function startEvent(g, k) {
+        if (DF(g).calm && !['canicule', 'froid'].includes(k)) return; // 🌙 tranquille : seulement des événements doux
         const E = EVENTS[k]; if (!E) return; g.stats.events = (g.stats.events || 0) + 1;
         log(g, i18n('{ico} {name} ! {what}.', {ico: E[0], name: E[1], what: `${E[2][0].toUpperCase()}${E[2].slice(1)}`}), 'alerte');
         const breakables = fl => items(g).filter(x => breakable(x.k) && (fl == null || x.fi === fl));
@@ -1224,6 +1226,7 @@
         log(g, f ? i18n('👶 {name} est né·e au bunker ! {m} et {f} sont aux anges.', {name: baby.name, m: m.name, f: f.name}) : i18n('👶 {name} est né·e au bunker ! {m} sont aux anges.', {name: baby.name, m: m.name}), 'alerte');
     }
     function hurt(g, p, n, quiet = false) {
+        if (DF(g).calm && n < 150) n = Math.min(n, Math.max(0, p.hp - 1)); // 🌙 tranquille : pas de mort violente (seulement de vieillesse)
         const was = p.hp; p.hp = clamp(p.hp - n, 0, 100);
         if (p.hp <= 0 && was > 0) {
             p.act = null; p.ill = null; g.stats.deaths.push({name: p.name, day: dayOf(g.t)}); alive(g).forEach(o => diary(g, o, i18n('{name} nous a quitté·e·s. Je n’arrive pas à y croire.', {name: p.name})));
@@ -2052,9 +2055,9 @@
         g.radioQueue = Array.isArray(g.radioQueue) ? g.radioQueue.map(String).slice(0, 50) : [];
         g.res = Object.fromEntries(RES_KEYS.map(r => [r, Math.max(0, Number(g.res?.[r]) || 0)]));
         g.tools = (g.tools || []).filter(k => TOOLS[k]); g.plans = [...new Set([...BASE_PLANS, ...(g.plans || []).filter(k => ITEMS[k] && !ITEMS[k].fixed)])];
-        g.floors = g.floors.slice(0, MAX_FLOORS).map(f => ({slots: Array.from({length: SLOTS}, (_, i) => (ITEMS[f?.slots?.[i]] ? f.slots[i] : null))}));
+        g.floors = g.floors.slice(0, MAX_FLOORS).map(f => ({slots: Array.from({length: clamp(Array.isArray(f?.slots) ? f.slots.length : 0, SLOTS, SLOTS + 3)}, (_, i) => (ITEMS[f?.slots?.[i]] ? f.slots[i] : null))}));
         if (!g.floors.length) g.floors = [{slots: ['radio', 'generateur', 'atelier', null, null, null]}];
-        g.builds = (g.builds || []).filter(b => ITEMS[b.k] && g.floors[b.fi] && b.si >= 0 && b.si < SLOTS).map(b => ({k: b.k, fi: b.fi, si: b.si, left: Number(b.left) || 0, tot: Number(b.tot) || ITEMS[b.k].h,
+        g.builds = (g.builds || []).filter(b => ITEMS[b.k] && g.floors[b.fi] && b.si >= 0 && b.si < g.floors[b.fi].slots.length).map(b => ({k: b.k, fi: b.fi, si: b.si, left: Number(b.left) || 0, tot: Number(b.tot) || ITEMS[b.k].h,
             ...(b.rep ? {rep: true} : {}), ...([2, 3].includes(b.up) ? {up: b.up} : {}), ...(b.cost && typeof b.cost === 'object' ? {cost: Object.fromEntries(Object.entries(b.cost).filter(([r]) => RES_KEYS.includes(r)).map(([r, n]) => [r, clamp(num(n), 0, 99)]))} : {})}));
         const ids = l => (Array.isArray(l) ? l : []).map(x => String(x).slice(0, 12)).slice(0, 12);
         g.people = g.people.slice(0, 10).map((p, i) => {

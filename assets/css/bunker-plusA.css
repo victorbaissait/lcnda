@@ -1,0 +1,33 @@
+/* LCNDA — ☢ Le bunker, extension A (heritage-bunker-plusA.js) : conseil du soir, humidité, quarantaine, potager, bêtes, rêves */
+.pa-world{position:relative;z-index:4;display:grid;gap:6px;padding:8px 10px;border-bottom:var(--line,2px solid #111);background:var(--white,#fff)}
+.pa-chips{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;font-weight:700}
+.pa-chips>span{padding:2px 7px;border:2px solid var(--ink,#111);background:var(--white,#fff)}
+.pa-hum.is-bad{border-color:#1f6fd1;background:#e3efff;color:#0b3c7a}
+.pa-council{display:grid;gap:6px;padding:8px 12px;border:2px solid var(--ink,#111);background:#fff7c4;color:#111;font-size:13px;box-shadow:3px 3px 0 var(--blue,#055dff)}
+.pa-council>b{overflow-wrap:anywhere}
+.pa-council .bk-chips{gap:4px}
+.pa-council small.muted{color:#555}
+.pa-vote{font-size:11.5px;padding:2px 6px;background:#fff;color:#111}
+.pa-vote.is-yes{border-color:#1f9d55}.pa-vote.is-no{border-color:#c0152a}
+.pa-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pa-btns .button small{font-weight:400;opacity:.8}
+.pa-sec{margin-top:12px;padding-top:4px;border-top:var(--line,2px solid #111)}
+.pa-sec h5{margin:12px 0 6px;font-size:13.5px}
+.pa-sec p{margin:6px 0}
+.pa-factors{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.pa-factors .bk-chip{font-size:11px;padding:2px 6px;font-weight:400}
+.bk-bar.pa-inv.is-low i{background:#1f6fd1}
+.pa-beds{display:grid;gap:8px}
+.pa-bed{display:grid;gap:4px;padding:8px 10px;border:2px solid var(--ink,#111);font-size:12.5px;min-width:0}
+.pa-bed>span{overflow-wrap:anywhere}
+.pa-bed .button{justify-self:start}
+.pa-bed.is-empty{border-style:dashed}
+.pa-past,.pa-pets,.pa-dreams{margin:4px 0;padding-left:18px;font-size:12.5px;display:grid;gap:3px}
+.pa-dreams li.is-bad{color:#8a1020}
+.pa-setup{display:grid;gap:4px}
+:root[data-theme="dark"] .pa-council{background:#3a3428;color:var(--ink)}
+:root[data-theme="dark"] .pa-council small.muted{color:var(--muted)}
+:root[data-theme="dark"] .pa-vote{background:transparent;color:var(--ink)}
+:root[data-theme="dark"] .pa-hum.is-bad{background:rgba(31,111,209,.25);color:var(--ink)}
+:root[data-theme="dark"] .pa-dreams li.is-bad{color:#ff8a9a}
+@media (max-width:600px){.pa-world{padding:6px 8px}.pa-council{padding:6px 8px}}

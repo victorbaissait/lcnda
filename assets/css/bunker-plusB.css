@@ -1,0 +1,41 @@
+/* LCNDA — ☢ Le bunker, extension B (heritage-bunker-plusB.js) : fêtes, morse, pigeons, prix du marché, défi du jour */
+.bkb-setup{display:grid;gap:4px}
+.bkb-defi{padding:10px 12px;border:var(--line,2px solid #111);background:var(--card-bg,#fff);box-shadow:3px 3px 0 var(--blue,#055dff)}
+.bkb-defi .ui-hint{margin:0}
+.bkb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;min-width:0}
+.bkb-row>small{align-self:center;min-width:0;overflow-wrap:anywhere}
+.bkb-lab{display:grid;gap:4px;font-size:12.5px;font-weight:700;min-width:0}
+.bkb-lab input,.bkb-lab select{min-width:0;max-width:100%}
+.bkb-grow{flex:1 1 180px}
+.bk-top [data-bkb="open"].is-hot{background:#ffe66b;color:#111;animation:bkb-pulse 1.6s ease-in-out infinite}
+@keyframes bkb-pulse{50%{box-shadow:0 0 0 3px var(--blue,#055dff)}}
+@media (prefers-reduced-motion:reduce){.bk-top [data-bkb="open"].is-hot{animation:none}}
+.bkb-banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border:var(--line,2px solid #111);background:#fff7c4;color:#111;font-size:13px;box-shadow:3px 3px 0 var(--blue,#055dff);min-width:0}
+.bkb-banner>span{min-width:0;overflow-wrap:anywhere}
+.bkb-banner code,.bkb-code{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;font-weight:700;overflow-wrap:anywhere}
+.bkb-code{display:block;padding:8px 10px;margin:4px 0 8px;border:var(--line,2px solid #111);background:var(--white,#fff);font-size:20px}
+.bkb-panel{display:grid;gap:4px;align-content:start}
+.bkb-sec{padding-top:4px;border-top:var(--line,2px solid #111)}
+.bkb-sec p{margin:6px 0}
+.bkb-note{margin:2px 0;padding:6px 10px;border-left:4px solid var(--blue,#055dff);background:var(--paper,#f6f6f6)}
+.bkb-fete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:var(--line,2px solid #111);background:#fff7c4;color:#111}
+.bkb-fete>div{display:grid;gap:2px;min-width:0}.bkb-fete small{color:#444}
+.bkb-fete.is-done{background:transparent;color:inherit;border-style:dashed}.bkb-fete.is-done small{color:var(--muted)}
+.bkb-big{font-size:28px;line-height:1}
+.bkb-list{margin:6px 0;padding-left:18px;display:grid;gap:3px}
+.bkb-msg{display:grid;gap:4px}
+.bkb-det summary{cursor:pointer;font-weight:700}
+.bkb-table{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px;margin-top:8px}
+.bkb-table span{display:flex;gap:6px;align-items:baseline;padding:3px 6px;border:1px solid var(--line-color,#bbb)}
+.bkb-table code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.08em}
+.bkb-prices{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
+.bkb-price{padding:2px 7px;border:2px solid var(--ink,#111);font-weight:700}
+.bkb-price small{font-weight:400}
+.bkb-price.is-up{border-color:#c0152a}.bkb-price.is-down{border-color:#1f9d55}
+.bkb-inbox{max-height:220px;overflow:auto}
+.bkb-regl{display:grid;gap:10px}
+@media (max-width:520px){.bkb-fete{grid-template-columns:auto minmax(0,1fr)}.bkb-fete>.button,.bkb-fete>.bk-chip{grid-column:1/-1;justify-self:start}.bkb-code{font-size:16px}}
+:root[data-theme="dark"] .bkb-banner,:root[data-theme="dark"] .bkb-fete:not(.is-done){background:#3a3428;color:var(--ink)}
+:root[data-theme="dark"] .bkb-fete small{color:var(--muted)}
+:root[data-theme="dark"] .bk-top [data-bkb="open"].is-hot{background:#6b5a12;color:var(--ink)}
+:root[data-theme="dark"] .bkb-price.is-up{border-color:#ff6b7d}:root[data-theme="dark"] .bkb-price.is-down{border-color:#5fd38d}

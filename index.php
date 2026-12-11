@@ -121,6 +121,9 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/jeux-casse-tete4a.css?v=1"><!-- ➰ La boucle, 🏝 Îles et mer, 🌑 Ombres -->
     <link rel="stylesheet" href="assets/css/jeux-casse-tete4b.css?v=1"><!-- ⛺ Tentes et arbres, ➗ Calcul en cages, ⭐ Étoiles cachées -->
     <link rel="stylesheet" href="assets/css/bunker.css?v=19">
+    <link rel="stylesheet" href="assets/css/bunker-plusA.css?v=1">
+    <link rel="stylesheet" href="assets/css/bunker-plusB.css?v=1">
+    <link rel="stylesheet" href="assets/css/bunker-plusC.css?v=1">
     <link rel="stylesheet" href="assets/css/graphs.css?v=1">
     <link rel="stylesheet" href="assets/css/apparence.css?v=11">
     <link rel="stylesheet" href="assets/css/barres.css?v=5"><!-- ⚙ barres d’actions à la carte -->
@@ -1297,7 +1300,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=163"></script>
+<script src="assets/js/app-i18n.js?v=164"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1456,7 +1459,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-calendar-more.js?v=7" defer></script>
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=31" defer></script>
-<script src="assets/js/heritage-more.js?v=445" defer></script>
+<script src="assets/js/heritage-more.js?v=446" defer></script>
 <script src="assets/js/heritage-blocs-personne-plus.js?v=5" defer></script><!-- 🧩 15 blocs de la fiche en plus (adresses, lieux, frise avec le contexte, loisirs, recettes, apparence, papiers, biens, écrits, parrainages, fonctions, justice, à vérifier, chiffres, dates) -->
 <script src="assets/js/heritage-modeles-blocs.js?v=3" defer></script><!-- 🧩 les modèles de l’Éditeur de blocs (Personnes, Enquêtes, Fiches) -->
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>
@@ -1533,8 +1536,14 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-psd.js?v=2" defer></script>
 <script src="assets/js/heritage-tresors.js?v=21" defer></script>
 <script src="assets/js/heritage-tresors-design.js?v=3" defer></script>
-<script src="assets/js/heritage-bunker-moteur.js?v=19" defer></script>
-<script src="assets/js/heritage-bunker.js?v=28" defer></script>
+<script src="assets/js/heritage-bunker-moteur.js?v=20" defer></script>
+<script src="assets/js/heritage-bunker.js?v=29" defer></script>
+<script src="assets/js/heritage-bunker-plusA-moteur.js?v=1" defer></script>
+<script src="assets/js/heritage-bunker-plusA.js?v=1" defer></script>
+<script src="assets/js/heritage-bunker-plusB-moteur.js?v=1" defer></script>
+<script src="assets/js/heritage-bunker-plusB.js?v=1" defer></script>
+<script src="assets/js/heritage-bunker-plusC-moteur.js?v=1" defer></script>
+<script src="assets/js/heritage-bunker-plusC.js?v=1" defer></script>
 <script src="assets/js/heritage-tresors-memoire.js?v=14" defer></script>
 <script src="assets/js/heritage-tresors-decouvrir.js?v=8" defer></script>
 <script src="assets/js/heritage-tresors-jeux.js?v=13" defer></script>

@@ -1,0 +1,50 @@
+/* ☢ Le bunker, extension C (assets/js/heritage-bunker-plusC.js) : journal de bord, agrandir, grand départ, héritage, lignée. Même design : traits noirs, coins carrés, ombre bleue. */
+/* 🧱 un étage agrandi : toutes ses places sur une ligne (sur un écran étroit, 3 par ligne comme avant) */
+.bk-slots.bkc-wide{grid-template-columns:repeat(var(--bkc-n,6),minmax(0,1fr))}
+@media (max-width:900px){.bk-slots.bkc-wide{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bk-slot.bkc-grow{border-style:dashed;border-color:var(--ink);background:var(--card-bg);color:var(--ink);font-size:12px}
+.bk-slot.bkc-grow .bk-name{font-weight:700}
+.bk-slot.bkc-grow.is-off{opacity:.55;cursor:not-allowed}
+.bk-floors.is-moving .bk-slot:not(.is-movesrc){outline:2px dashed var(--blue,#055dff);outline-offset:-4px}
+.bkc-heirline{margin:6px 0 0;padding:8px 12px;border:var(--line);background:var(--card-bg);box-shadow:var(--shadow-small)}
+.bkc-note{padding:8px 12px;border:2px dashed var(--ink);margin:8px 0}
+.bkc-famtools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+/* 📖 le journal de bord */
+.bkc-pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.bkc-pager select{min-width:0;max-width:160px}
+.bkc-pnum{color:var(--muted);font-size:13px}
+.bkc-page{border:var(--line);background:var(--white);color:var(--ink);padding:12px;box-shadow:var(--shadow-small);font-family:Georgia,'Times New Roman',serif}
+.bkc-page header{border-bottom:2px solid var(--ink);padding-bottom:4px;margin-bottom:6px;font-size:18px}
+.bkc-page h4{margin:10px 0 4px;font-family:inherit}
+.bkc-page ul{margin:0 0 0 18px;padding:0;display:grid;gap:3px}
+.bkc-wx{font-style:italic;margin:0 0 4px}.bkc-pop{margin:0 0 4px}
+.bkc-birth,.bkc-death{margin:4px 0;font-weight:700}
+.bkc-journal .bk-gz-foot,.bkc-depart .bk-gz-foot,.bkc-end .bk-gz-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* 🧱 arranger */
+.bkc-help{margin:0 0 0 18px;padding:0;display:grid;gap:4px}
+.bkc-grows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bkc-grows li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line-color);padding:8px 12px}
+/* 🏘️ le grand départ */
+.bkc-needs{list-style:none;margin:10px 0;padding:0;display:grid;gap:4px}
+.bkc-needs li{padding:6px 12px;border:1px solid var(--line-color)}
+.bkc-needs li.is-ok>span{color:#1d7a35;font-weight:800}.bkc-needs li.is-miss>span{color:#c0392b;font-weight:800}
+.bkc-vname{display:grid;gap:4px;max-width:360px}
+.bkc-bilan{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0}
+.bkc-bilan>div{border:2px solid #1a1a1a;padding:8px 12px;background:#fffdf6}
+.bkc-bilan dt{font-size:12px}.bkc-bilan dd{margin:2px 0 0;font-size:22px;font-weight:800}
+/* 🎁 l'héritage */
+.bkc-choices{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bkc-choices li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line-color);padding:6px 12px}
+.bkc-choices li>span{min-width:0;overflow-wrap:anywhere}
+/* 🌳 la lignée */
+.bkc-gens{display:flex;gap:6px;flex-wrap:wrap}
+.bkc-gen{border:var(--line);padding:2px 8px;font-size:13px;font-weight:700;background:var(--card-bg)}.bkc-gen.is-gone{opacity:.55}
+.bkc-tree,.bkc-tree ul{list-style:none;margin:0;padding:0 0 0 18px}
+.bkc-tree{padding:0}
+.bkc-tree li{position:relative;margin:6px 0}
+.bkc-tree ul>li::before{content:'';position:absolute;left:-12px;top:-6px;bottom:50%;width:10px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.bkc-node{display:inline-block;max-width:100%;border:var(--line);background:var(--white);color:var(--ink);padding:4px 8px;box-shadow:var(--shadow-small);overflow-wrap:anywhere}
+.bkc-node.is-dead{opacity:.6;box-shadow:none}
+.bkc-node.is-chief{background:var(--blue-soft)}
+.bkc-node small{color:var(--muted)}
+@media (max-width:520px){.bkc-choices li{flex-wrap:wrap}.bkc-bilan{grid-template-columns:1fr 1fr}}

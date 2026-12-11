@@ -74,6 +74,11 @@
     ext.openBunker = open;
     /** pour les tests : la partie en cours, et redessiner (jamais utilisé par l'app) */
     ext.bunkerDebug = {game: () => G, redraw: () => { if (G && dlg) { noteAch(G); drawAll(); } }};
+    /** 🔌 les extensions de l'écran (heritage-bunker-plus*.js) : des listes de fonctions appelées à des moments précis — start(form) à l'accueil,
+     *  more(G) → des lignes du menu ⋯, world(élément, G) après le dessin du bunker, side(élément, onglet, G) après le panneau de droite */
+    const UIX = ext.bunkerUI = Object.assign(ext.bunkerUI || {}, {game: () => G, redraw: () => { if (G && dlg) drawAll(); }, overlay: h => { if (G && dlg) overlay(h); }, print: (t, d) => printBunker(t, d), save: () => !!(G && gid && saveGame(gid, G, true)), menu: () => doClick('menu')});
+    ['start', 'more', 'world', 'side'].forEach(k => { UIX[k] = Array.isArray(UIX[k]) ? UIX[k] : []; });
+    const uix = (k, ...a) => UIX[k].map(f => { try { return f(...a); } catch (e) { console.warn('bunker', k, e); return null; } });
 
     /* ═════════ L'accueil : continuer ou commencer ═════════ */
     async function startScreen() {
@@ -108,7 +113,7 @@
         const form = dlg.querySelector('[data-bk-new]');
         form.addEventListener('submit', e => { e.preventDefault(); begin(e.target); });
         form.elements.bk_scen.addEventListener('change', () => histUi(form)); histUi(form);
-        fillCoffre();
+        fillCoffre(); uix('start', form);
         tree().then(() => { if (dlg?.contains(form)) { const v = form.elements.bk_scen.value; form.elements.bk_scen.innerHTML = scenOptions(); form.elements.bk_scen.value = v; histUi(form); } }).catch(() => {});
         // les villes de l'arbre, les plus fréquentes d'abord
         try {
@@ -191,7 +196,7 @@
         const chosen = new Set([...form.querySelectorAll('[name="bk_obj"]:checked')].map(i => Number(i.value)));
         const ruins = objs.filter((o, i) => !chosen.has(i)).sort(() => Math.random() - 0.5).slice(0, 12).map(o => ({title: o.title, kind: o.kind, description: o.description}));
         const setup = {diff: form.elements.bk_diff?.value || 'normal', scen, opt: Object.fromEntries(B().OPT_KEYS.map(k => [k, !!form.elements['bk_' + k]?.checked]))};
-        G = B().newGame({me: meId ? who(meId) : {name: form.elements.bk_me_txt?.value || i18n('Moi')}, team: teamIds.map(who), city: {name: city, size: form.elements.bk_size.value}, coffre, season0, ruins, ...setup, ...more});
+        G = B().newGame({me: meId ? who(meId) : {name: form.elements.bk_me_txt?.value || i18n('Moi')}, team: teamIds.map(who), city: {name: city, size: form.elements.bk_size.value}, coffre, season0, ruins, ...setup, ...more, ...(ext.bunkerNewOpts?.(form) || {})}); // 📅 extensions : le défi du jour (graine), heritage-bunker-plusB.js
         await locateCity(G.city);
         gid = 'b' + Date.now().toString(36); saveGame(gid, G, true); tab = 'gens'; placeSel = null; route = []; mapScroll = null; play();
     }
@@ -372,6 +377,7 @@
             }).join('')}</div>${fi === 0 ? `<div class="bk-hall" title="${esc(i18n('Ceux qui attendent'))}">${(at.get('hall') || []).map(pawn).join('')}${(G.pets || []).map(a => `<span class="bk-pet" title="${esc(a.name)}">${B().PETS[a.k][0]}</span>`).join('')}</div>` : ''}</div>`).join('')}
             ${G.floors.length < B().MAX_FLOORS ? `<button type="button" class="bk-dig" data-bk="digpanel" title="${esc(i18n('Choisir qui creuse'))}"><span>⛏️ ${esc(G.dig.done > 0 ? i18n('Étage en cours de creusement') : i18n('Creuser un étage'))}</span><span class="bk-bar"><i style="width:${Math.round(100 * G.dig.done / B().DIG_HOURS)}%"></i></span><span class="bk-who">${(at.get('dig') || []).map(pawn).join('')}</span></button>` : `<p class="muted bk-deep">${esc(i18n('Le bunker ne peut pas descendre plus bas.'))}</p>`}</div>
             ${G.over ? `<div class="bk-over"><b>${esc(i18n('☠️ Plus personne en vie'))}</b><p>${esc(i18n('Le bunker a tenu {n}.', {n: plural(B().dayOf(G.t) - 1, 'jour')}))}</p>${G.mornings?.length ? `<button type="button" class="button" data-bk="rewind">${esc(i18n('⏪ Reprendre au matin du jour {n}…', {n: G.mornings[G.mornings.length - 1].d}))}</button>` : ''}<button type="button" class="button ${G.mornings?.length ? 'secondary' : ''}" data-bk="gazette">📰 Lire la gazette</button><button type="button" class="button secondary" data-bk="records">🏆 Succès et records</button><button type="button" class="button secondary" data-bk="menu">↩ Revenir aux parties</button></div>` : ''}`;
+        uix('world', w, G);
     }
     const atelierAt = () => { const x = B().items(G).find(i => i.k === 'atelier'); return x ? `${x.fi},${x.si}` : 'hall'; };
 
@@ -386,7 +392,7 @@
         const oldBg = s.querySelector('.bk-map-bg');
         const html = tab === 'gens' ? sideGens() : tab === 'res' ? sideRes() : tab === 'atelier' ? sideAtelier() : tab === 'bric' ? sideBric() : tab === 'ville' ? sideVille() : tab === 'region' ? sideRegion() : tab === 'famille' ? sideFamille() : tab === 'regl' ? sideRegl() : tab === 'stats' ? sideStats() : sideRadio();
         if (html === lastSide && s.childElementCount) return; // rien n'a changé : on ne redessine pas (la carte ne clignote plus)
-        lastSide = html; s.innerHTML = html;
+        lastSide = html; s.innerHTML = html; uix('side', s, tab, G);
         // le plan de la ville déjà chargé est gardé tel quel (sinon ses tuiles se rechargent à chaque instant du jeu et la carte saute)
         const newBg = s.querySelector('.bk-map-bg'); if (oldBg && newBg && oldBg.dataset.key === newBg.dataset.key) newBg.replaceWith(oldBg);
         s.scrollTop = keep;
@@ -943,7 +949,7 @@
             {icon: '⏪', label: last ? i18n('Reprendre au matin du jour {n}…', {n: last.d}) : i18n('Reprendre au matin…'), help: last ? `${plural(G.mornings.length, 'matin gardé', 'matins gardés')}` : i18n('pas encore de matin gardé'), disabled: !G.mornings?.length, run: () => overlay(morningsHtml())},
             {icon: '🏆', label: i18n('Succès et records'), run: () => overlay(recordsHtml())},
             {icon: '📖', label: i18n('Le livre de la partie'), help: i18n('le récit, jour après jour'), run: () => doClick('book')},
-            {icon: '⤓', label: i18n('Exporter la partie'), help: i18n('la garder dans un fichier'), run: () => doClick('export')}];
+            {icon: '⤓', label: i18n('Exporter la partie'), help: i18n('la garder dans un fichier'), run: () => doClick('export')}, ...uix('more', G).flat().filter(Boolean)];
         if (UI().menuAt) UI().menuAt(btn, items); else overlay(morningsHtml());
     }
     /** une action du menu ⋯ : comme un clic sur le bouton qu'elle remplace */
@@ -1000,7 +1006,7 @@
             if (t.dataset.bkCp != null) { const n = Math.max(0, Math.min(999, Math.round(Number(t.value) || 0))); if (n) conv.pack[t.dataset.bkCp] = n; else delete conv.pack[t.dataset.bkCp]; drawSide(); return; } }
         const f = e.target.closest('[data-bk-import]'); if (f) importFile(f);
     }
-    const firstFree = () => { for (let fi = 0; fi < G.floors.length; fi++) for (let si = 0; si < B().SLOTS; si++) if (!G.floors[fi].slots[si] && !G.builds.some(b => b.fi === fi && b.si === si)) return [fi, si]; return null; };
+    const firstFree = () => { for (let fi = 0; fi < G.floors.length; fi++) for (let si = 0; si < G.floors[fi].slots.length; si++) if (!G.floors[fi].slots[si] && !G.builds.some(b => b.fi === fi && b.si === si)) return [fi, si]; return null; };
     function order(k, fi, si, at) { const r = B().orderBuild(G, k, fi, si); if (!r.ok) { toast(r.err, 'error'); return; } drawAll(); if (at) whoMenu('construire', at); }
     const pointOf = el => { const r = el?.getBoundingClientRect?.(); return r && r.width ? {x: r.left + Math.min(24, r.width / 2), y: r.bottom} : null; };
     /** 👷 qui creuse, qui construit : un clic met la personne à ce travail (ou l'en retire) */
