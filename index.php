@@ -1291,7 +1291,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=712" defer></script>
+<script src="assets/js/app.js?v=713" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=13" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1562,6 +1562,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-lot26.js?v=1" defer></script><!-- ✨ Trésors lot 26 : théâtre de papier, tableau périodique, constellation, carte au trésor, frise à marcher, cahier d’écriture, cartes de conversation ; aides communes ext.L26 -->
 <script src="assets/js/heritage-tresors-lot26b.js?v=1" defer></script><!-- ✨ Trésors lot 26 : « À combien de vies de… », vies croisées, distance de l’amour, jours de marche, boussole des origines, année de travail, potager d’autrefois, dictée, calcul à l’ancienne -->
 <script src="assets/js/heritage-tresors-lot26c.js?v=1" defer></script><!-- ✨ Trésors lot 26 : parrains et marraines, animaux, langues, musée, carnet des cousins, arbre d’une recette (lib/tresors_lot26.php) ; + « À qui je transmets », l’ancêtre moyen, la mélodie de la lignée -->
+<script src="assets/js/heritage-tresors-lot27.js?v=1" defer></script><!-- ✨ Trésors lot 27 : marque-places, sous-verres, cadre photo géant, arbre vivant, carte murale à punaises, marionnettes à doigts, boîtes gigognes ; aides communes ext.L27 (lib/tresors_lot27.php) -->
+<script src="assets/js/heritage-tresors-lot27b.js?v=1" defer></script><!-- ✨ Trésors lot 27 : livre à rabats, carnet d’explorateur, diorama, globe en fuseaux, bandeau de tasse, planche d’autocollants -->
+<script src="assets/js/heritage-tresors-lot27c.js?v=1" defer></script><!-- ✨ Trésors lot 27 (2e moitié) : étiquettes à code QR des objets, CV de l’ancêtre, interview imaginaire, la famille en une minute, affiche « Avez-vous connu… ? », lettre à un cousin retrouvé ; aides ext.L27b (lib/tresors_lot27b.php) -->
+<script src="assets/js/heritage-tresors-lot27d.js?v=1" defer></script><!-- ✨ Trésors lot 27 (2e moitié) : chaîne des savoir-faire, carnet de visite au cimetière, antécédents de santé, « Qui était là ? », objets mystère, relais des générations -->
 <script src="assets/js/heritage-tresors-mes.js?v=2" defer></script><!-- 🪄 Créer son trésor : moteur (morceaux, {mots}, widget, bloc de fiche, onglet) -->
 <script src="assets/js/heritage-tresors-mes-atelier.js?v=2" defer></script><!-- 🪄 Créer son trésor : « Par quoi commencer ? », atelier, Mes trésors, partager -->
 <script src="assets/js/heritage-retouch-simple.js?v=16" defer></script>

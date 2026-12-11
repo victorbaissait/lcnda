@@ -367,6 +367,14 @@ try {
         require_once __DIR__ . '/lib/tresors_lot26.php';
         tresor26_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'tresor27') { // ✨ Trésors lot 27 : l'anecdote d'une fiche pour les marque-places (lib/tresors_lot27.php)
+        require_once __DIR__ . '/lib/tresors_lot27.php';
+        tresor27_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
+    if ($action === 'tresor27b' || $action === 'tresor27b_write') { // ✨ Trésors lot 27 (2e moitié) : faits sourcés, sépultures, savoir-faire, visites, objets mystère (lib/tresors_lot27b.php)
+        require_once __DIR__ . '/lib/tresors_lot27b.php';
+        tresor27b_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
     if ($action === 'tresors_mes' || $action === 'tresor_mes_write') { // 🪄 Mes trésors : les trésors fabriqués morceau par morceau (lib/tresors_mes.php)
         require_once __DIR__ . '/lib/tresors_mes.php';
         tresor_mes_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -1294,6 +1302,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-tresors-lot24', // ✨ Trésors lot 24 : les réglages de chaque trésor (nuage des prénoms, mini-arbre, accordéon, briques, carte à gratter…) (heritage-tresors-lot24*.js)
         'genealogie-tresors-lot25', // ✨ Trésors lot 25 : les réglages de chaque trésor (pendu, labyrinthe, taquin, monogramme, pochoir, panneau…) (heritage-tresors-lot25*.js)
         'genealogie-tresors-lot26', // ✨ Trésors lot 26 : les réglages de chaque trésor (théâtre de papier, tableau périodique, constellation, carte au trésor…) (heritage-tresors-lot26*.js)
+        'genealogie-tresors-lot27', // ✨ Trésors lot 27 : les réglages de chaque trésor (étiquettes QR, CV de l’ancêtre, interview imaginaire, affiche « Avez-vous connu… ? », relais des générations…) (heritage-tresors-lot27*.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js ; SVG assaini par fonds_perso_clean_value)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js ; SVG assaini par cadre_traits_clean)
