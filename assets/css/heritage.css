@@ -3406,6 +3406,7 @@ html.is-screen-embed [data-h-village-back],html.is-screen-embed [data-h-village-
 .h-dg-tile:hover,.h-dg-tile.is-current{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft,#cfe0ff)}
 .h-dg-mini{display:flex;align-items:center;justify-content:center;height:110px;overflow:hidden;background:#fff}
 .h-dg-mini svg{max-width:100%;max-height:110px;width:auto;height:auto}
+.h-dg-gallery .h-dg-tiles{content-visibility:auto;contain-intrinsic-block-size:auto 480px;overflow-clip-margin:12px}.h-dg-gallery .h-dg-mini{content-visibility:auto;contain-intrinsic-block-size:auto 110px} /* ⚡ ~375 vignettes : celles hors de l'écran ne sont ni mises en page ni peintes (la vignette a déjà sa hauteur, rien ne bouge) */
 .h-dg-plus{font-size:44px;color:var(--blue)}
 .h-dg-pagetools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .h-dg-big{padding:12px}

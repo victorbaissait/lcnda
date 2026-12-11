@@ -225,6 +225,7 @@ const live = async () => {
                 await t(`la vignette « Loin de… » dans Cartes (${label})`, async () => {
                     await p.evaluate(() => { window.LCNDA_EXT.diagramsInternals.chooseType(); });
                     await p.waitForSelector('dialog.h-dg-gallery[open] .h-dg-tile');
+                    await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)
                     await p.waitForFunction(() => !document.querySelector('dialog.h-dg-gallery [data-geo-wait]'), null, {timeout: 40000});
                     const tl = await p.$$eval('dialog.h-dg-gallery .h-dg-tile', els => els.map(e => ({text: e.textContent, map: !!e.querySelector('svg [data-geo-map]'), group: e.closest('.h-dg-tiles')?.previousElementSibling?.textContent})).find(x => x.text.includes('Loin de… (distance au plus proche)')));
                     assert.ok(tl, 'dans la galerie'); assert.ok(tl.map, 'vignette dessinée'); assert.equal(tl.group, 'Cartes'); await noSide(); await closeAll(p);

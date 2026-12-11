@@ -234,6 +234,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             await t(`navigateur : les quatre tuiles dans « Nouveau diagramme → Chiffres », avec leur vignette (${label})`, async () => {
                 await closeAll(p); p.evaluate(() => { window.LCNDA_EXT.diagramsInternals.chooseType({}); });
                 await p.waitForSelector('dialog.h-dg-gallery .h-dg-tile', { state: 'attached', timeout: 20000 });
+                await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)
                 const found = await p.evaluate(kinds => { const R = window.LCNDA_EXT.diagramRender, tr = s => window.LCNDA_I18N ? window.LCNDA_I18N.t(s) : s, out = {};
                     const sec = [...document.querySelectorAll('dialog.h-dg-gallery h4')].find(h => h.textContent.trim() === tr('Chiffres') || h.textContent.trim() === 'Chiffres');
                     const tiles = sec ? [...sec.nextElementSibling.querySelectorAll('.h-dg-tile')] : [];

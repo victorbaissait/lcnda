@@ -258,6 +258,7 @@ const plane = s => { const m = s.match(/<rect data-dn3-plane="1" x="0" y="0" wid
                 const shot = async name => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, `${name}-${vp.width}${dark ? '-sombre' : ''}.png`) }); };
                 await t(`navigateur : les 3 sortes dans la galerie « Nouveau diagramme », chacune dans son groupe (${label})`, async () => {
                     await close(); await p.evaluate(() => { window.LCNDA_EXT.diagramsInternals.chooseType({}); }); await p.waitForSelector('.h-dg-gallery [data-tpl]');
+                    await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)
                     const tiles = await p.$$eval('.h-dg-gallery h4', hs => hs.map(h => [h.textContent, [...(h.nextElementSibling?.querySelectorAll('.h-dg-tile') || [])].map(b => b.textContent.trim())]));
                     const where = lab => tiles.filter(([, l]) => l.some(x => x.includes(lab))).map(([g]) => g);
                     same(where('Plan avec données'), ['Images']); same(where('Barres radiales superposées'), ['Chiffres']); same(where('Soleil hiérarchique'), ['Parts']);

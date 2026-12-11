@@ -412,10 +412,36 @@
             const dlg = document.createElement(inline ? 'div' : 'dialog'); dlg.className = inline ? 'h-dg-gallery h-dg-inline' : 'modal h-dg-gallery';
             const tid = t => t.kind + (t.o?.layout ? ':' + t.o.layout : t.preset ? ':' + t.preset : ''); // le même identifiant que « Ranger les types » (heritage-diagram-kinds.js)
             const tLabel = t => `${t.icon} ${i18n(t.label)}`;
-            const tileBtn = ([t, i]) => `<button type="button" class="h-dg-tile ${current === t.kind && !t.o && !t.preset ? 'is-current' : ''}" data-tpl="${i}"${R().KINDS[t.kind]?.help && !t.o && !t.preset ? ` title="${esc(R().KINDS[t.kind].help)}"` : ''}><span class="h-dg-mini">${R().svg({...presetSpec(t), o: {...presetSpec(t).o, title: '', subtitle: '', source: '', legend: 'none', scale: 1.6}}, 480)}</span><span>${esc(t.icon)} ${esc(t.label)}</span></button>`;
+            const tileBtn = ([t, i]) => `<button type="button" class="h-dg-tile ${current === t.kind && !t.o && !t.preset ? 'is-current' : ''}" data-tpl="${i}"${R().KINDS[t.kind]?.help && !t.o && !t.preset ? ` title="${esc(R().KINDS[t.kind].help)}"` : ''}><span class="h-dg-mini" data-dg-lazy="${i}"></span><span>${esc(t.icon)} ${esc(t.label)}</span></button>`; // la vignette : dessinée juste après (drawMini), pour ouvrir tout de suite
             const tileHtml = e => (DS ? DS.wrap(tileBtn(e), tid(e[0]), tLabel(e[0]), view) : tileBtn(e));
             let byId = new Map();
-            const paint = () => {
+            /* ⚡ ~375 vignettes (plusieurs Mo de SVG) : la fenêtre s'ouvre avec les tuiles (noms, groupes, onglets) et les premières vignettes,
+             * le reste se dessine par petits paquets (celles qu'on voit d'abord) ; toutes dessinées → dlg[data-dg-ready] et l'évènement « dg-ready » */
+            let gen = 0, io = null;
+            const miniHtml = (i, all) => { const t = all[Number(i)]; if (!t) return ''; try { const s = presetSpec(t); return R().svg({...s, o: {...s.o, title: '', subtitle: '', source: '', legend: 'none', scale: 1.6}}, 480); } catch (e) { console.error(e); return ''; } };
+            const drawAll = () => {
+                const my = ++gen; dlg.removeAttribute('data-dg-ready'); io?.disconnect(); io = null;
+                const todo = [...dlg.querySelectorAll('[data-dg-lazy]')], all = TEMPLATES(), ready = new Map(); let k = 0, lastPut = performance.now();
+                // posée dans la page : tout de suite (premier écran, vignette qui défile à l'écran, fond de carte attendu) ou par grosses fournées
+                // (chaque ajout dans la page coûte une mise à jour de l'écran et des observateurs : peu d'ajouts, gros)
+                const put = (el, html) => { ready.delete(el); io?.unobserve(el); el.removeAttribute('data-dg-lazy'); el.innerHTML = html; };
+                const draw = (el, now) => { if (!el.hasAttribute('data-dg-lazy')) return; const html = ready.has(el) ? ready.get(el) : miniHtml(el.getAttribute('data-dg-lazy'), all); if (now || /-wait=/.test(html)) put(el, html); else ready.set(el, html); };
+                const flush = () => { ready.forEach((html, el) => put(el, html)); lastPut = performance.now(); };
+                const finish = () => { flush(); io?.disconnect(); io = null; dlg.setAttribute('data-dg-ready', ''); dlg.dispatchEvent(new CustomEvent('dg-ready')); };
+                const step = () => {
+                    if (my !== gen) return; if (!dlg.isConnected) { io?.disconnect(); io = null; return; } // fenêtre retirée : on arrête
+                    const t0 = performance.now();
+                    while (k < todo.length && performance.now() - t0 < 50) draw(todo[k++], false);
+                    if (k >= todo.length) return finish();
+                    if (performance.now() - lastPut > 400) flush();
+                    setTimeout(step);
+                };
+                for (; k < Math.min(todo.length, 12); k++) draw(todo[k], true); // le premier écran tout de suite
+                if (k >= todo.length) return finish();
+                if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && my === gen) draw(e.target, true); }), {rootMargin: '300px 0px'}); todo.slice(k).forEach(el => io.observe(el)); }
+                setTimeout(step);
+            };
+            const paint0 = () => {
                 // l'ordre, les types cachés et les groupes à soi : le ⚙️ de cette galerie (heritage-diagram-kinds.js)
                 const all = TEMPLATES(), groups = {};
                 if (ext.diagramCatalog) ext.diagramCatalog(all).forEach(([g, items]) => { groups[g] = items.map(t => [t, all.indexOf(t)]); });
@@ -433,10 +459,11 @@
                 if (ext.diagramAssistant) { dlg.querySelector('.h-dg-galhead')?.insertAdjacentHTML('afterend', ext.diagramAssistant.html()); ext.diagramAssistant.bind(dlg, pickd => done(pickd)); } // 💬 « Je veux représenter… » (heritage-diagram-assistant.js)
                 dlg.insertAdjacentHTML('beforeend', '<div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-close>Fermer</button></div>'); // K6 : le bas de fenêtre (K3 : « Fermer » seul, rien à valider)
             };
+            const paint = () => { paint0(); drawAll(); };
             if (DS) DS.attach(dlg, () => view, {repaint: () => paint(), has: k => byId.has(k), label: k => (byId.has(k) ? tLabel(byId.get(k)[0]) : k)});
             paint();
             if (inline) host.replaceChildren(dlg); else document.body.appendChild(dlg);
-            const done = v => { if (!inline) dlg.close(); dlg.remove(); resolve(v); };
+            const done = v => { gen++; io?.disconnect(); io = null; if (!inline) dlg.close(); dlg.remove(); resolve(v); };
             dlg.addEventListener('click', e => { if (e.target.closest('[data-close]')) return done(null); if (e.target.closest('[data-kinds-cfg]')) return ext.openDiagramKindsEditor({onSave: paint}); if (e.target.closest('[data-dg-fromdata]')) return done({kind: 'stacked', fromData: true}); const b = e.target.closest('[data-tpl]'); if (b) done(TEMPLATES()[Number(b.dataset.tpl)]); });
             if (inline) return;
             dlg.addEventListener('cancel', e => { e.preventDefault(); done(null); });

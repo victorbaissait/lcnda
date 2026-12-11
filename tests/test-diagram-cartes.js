@@ -333,6 +333,7 @@ echo 'ok';`;
             await t(`« Nouveau diagramme » : famille Cartes, deux vignettes dessinées (${label})`, async () => {
                 await p.evaluate(() => { window.__chose = window.LCNDA_EXT.diagramsInternals.chooseType(); });
                 await p.waitForSelector('dialog.h-dg-gallery[open] .h-dg-tile');
+                await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)
                 await p.waitForFunction(() => !document.querySelector('dialog.h-dg-gallery [data-geo-wait]'), null, { timeout: 10000 });
                 const tiles = await p.$$eval('dialog.h-dg-gallery .h-dg-tile', els => els.map(e => ({ text: e.textContent, map: !!e.querySelector('svg [data-geo-map]'), group: e.closest('.h-dg-tiles')?.previousElementSibling?.textContent })));
                 for (const k of ['Carte colorée par zones', 'Carte des migrations']) { const tl = tiles.find(x => x.text.includes(k)); assert.ok(tl, k); assert.ok(tl.map, k + ' : vignette'); assert.equal(tl.group, 'Cartes'); }

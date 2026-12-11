@@ -187,6 +187,7 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
         await t('« Nouveau diagramme » : les sortes rangées dans Généalogie et Frises, avec leur vignette', async () => {
             const pr = p.evaluate(() => window.LCNDA_EXT.diagramsInternals.chooseType());
             await p.waitForSelector('.h-dg-gallery .h-dg-tile');
+            await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)
             const groups = await p.$$eval('.h-dg-gallery h4', hs => Object.fromEntries(hs.map(h => [h.textContent, [...h.nextElementSibling.querySelectorAll('.h-dg-tile')].map(x => x.textContent.trim())])));
             for (const l of ['Éventail', 'Soleil', 'Réseau', 'Arcs', 'Venn']) assert.ok(groups['Généalogie']?.some(x => x.includes(l)), l);
             for (const l of ['Calendrier', 'Rose des mois', 'Spirale']) assert.ok(groups['Frises']?.some(x => x.includes(l)), l);

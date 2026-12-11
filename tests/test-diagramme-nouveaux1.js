@@ -263,6 +263,7 @@ const serve = async (dir, port) => {
         await tt('« Nouveau diagramme » : les 8 sortes rangées dans leur groupe, l’aide au survol', async () => {
             const pr = p.evaluate(() => window.LCNDA_EXT.diagramsInternals.chooseType());
             await p.waitForSelector('.h-dg-gallery .h-dg-tile');
+            await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)
             const groups = await p.$$eval('.h-dg-gallery h4', hs => Object.fromEntries(hs.map(h => [h.textContent, [...h.nextElementSibling.querySelectorAll('.h-dg-tile')].map(x => [x.textContent.trim(), x.getAttribute('title') || '', x.querySelector('svg')?.outerHTML.length || 0])])));
             for (const k of ALL) { const {label, help} = await p.evaluate(k => window.LCNDA_EXT.diagramRender.KINDS[k], k); const tile = groups[GROUP[k]]?.find(([x]) => x.endsWith(label)); assert.ok(tile, `${k} dans ${GROUP[k]}`); assert.equal(tile[1], help, k + ' : aide'); assert.ok(tile[2] > 1500, k + ' : aperçu'); }
             await shot(p, 'galerie', '.h-dg-gallery');

@@ -230,6 +230,7 @@ const browserPart = async () => {
         await t('navigateur : les 3 anamorphoses dans la galerie « Cartes », vignettes dessinées', async () => {
             await p.evaluate(() => { window.__ch = window.LCNDA_EXT.diagramsInternals.chooseType(); });
             await p.waitForSelector('.h-dg-gallery .h-dg-tile');
+            await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)
             await until(p, () => !document.querySelector('dialog.h-dg-gallery [data-geo-wait]'), null, 'vignettes dessinées', 30000);
             const groups = await p.$$eval('.h-dg-gallery h4', hs => Object.fromEntries(hs.map(h => [h.textContent, [...h.nextElementSibling.querySelectorAll('.h-dg-tile')].map(x => x.textContent.trim())])));
             for (const k of KINDS) { const label = await p.evaluate(k2 => window.LCNDA_EXT.diagramRender.KINDS[k2].label, k); assert.ok(groups.Cartes?.some(x => x.includes(label)), `${k} dans Cartes`); }

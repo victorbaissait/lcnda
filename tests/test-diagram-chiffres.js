@@ -159,6 +159,7 @@ echo 'ok';`;
             await t(`« Nouveau diagramme » : familles Chiffres et Chiffres clés, une vignette par sorte (${label})`, async () => {
                 await p.evaluate(() => { window.__chose = window.LCNDA_EXT.diagramsInternals.chooseType(); });
                 await p.waitForSelector('dialog.h-dg-gallery[open] .h-dg-tile');
+                await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)
                 const tiles = await p.$$eval('dialog.h-dg-gallery .h-dg-tile', els => els.map(e => ({ text: e.textContent, svg: !!e.querySelector('svg'), group: e.closest('.h-dg-tiles')?.previousElementSibling?.textContent })));
                 for (const k of ['Classement qui évolue', 'Courants empilés', 'Histogramme', 'Boîte à moustaches', 'Haltères', 'Pente avant', 'Cascade', 'Sucettes couchées', 'Sucettes debout', 'Essaim de points', 'Petites courbes', 'Cartes de chiffres', 'Barre d’objectif']) {
                     const tl = tiles.find(x => x.text.includes(k)); assert.ok(tl, k); assert.ok(tl.svg, k + ' : vignette');

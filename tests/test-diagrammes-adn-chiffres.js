@@ -177,6 +177,7 @@ echo 'ok';`;
             await t(`« Nouveau diagramme » : groupes ADN, Chiffres et Parts, une vignette par type (${label})`, async () => {
                 await p.evaluate(() => { window.__chose = window.LCNDA_EXT.diagramsInternals.chooseType(); });
                 await p.waitForSelector('dialog.h-dg-gallery[open] .h-dg-tile');
+                await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)
                 const tiles = await p.$$eval('dialog.h-dg-gallery .h-dg-tile', els => els.map(e => ({ text: e.textContent, svg: !!e.querySelector('svg'), group: e.closest('.h-dg-tiles')?.previousElementSibling?.textContent })));
                 for (const k of MINE) { const lab = sandbox.window.LCNDA_EXT.diagramRender.KINDS[k].label, tl = tiles.find(x => x.text.includes(lab)); assert.ok(tl, k); assert.ok(tl.svg, k + ' : vignette'); assert.equal(tl.group, GROUP[k], k); }
                 assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'pas de défilement de côté');

@@ -380,6 +380,7 @@ async function browserPart(base) {
             await t(`navigateur : les six cartes dans la galerie « Nouveau diagramme → Cartes » (${label})`, async () => {
                 await closeAll(p); p.evaluate(() => { window.__pick = window.LCNDA_EXT.diagramsInternals.chooseType({}); });
                 await p.waitForSelector('dialog.h-dg-gallery .h-dg-tile');
+                await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)
                 const found = await p.evaluate(kinds => { const R = window.LCNDA_EXT.diagramRender, out = {};
                     const sec = [...document.querySelectorAll('dialog.h-dg-gallery h4')].find(h => h.textContent.trim() === 'Cartes' || h.textContent.trim() === window.LCNDA_I18N?.t?.('Cartes'));
                     const tiles = sec ? [...sec.nextElementSibling.querySelectorAll('.h-dg-tile')] : [...document.querySelectorAll('dialog.h-dg-gallery .h-dg-tile')];

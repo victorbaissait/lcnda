@@ -166,6 +166,7 @@ echo "ok cartes2 $n\n";`;
         await t('« Nouveau diagramme » : les 7 sortes rangées dans leur groupe, vignettes dessinées', async () => {
             await p.evaluate(() => { window.__ch = window.LCNDA_EXT.diagramsInternals.chooseType(); });
             await p.waitForSelector('.h-dg-gallery .h-dg-tile');
+            await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)
             await p.waitForFunction(() => !document.querySelector('dialog.h-dg-gallery [data-geo-wait]'), null, { timeout: 15000 });
             const groups = await p.$$eval('.h-dg-gallery h4', hs => Object.fromEntries(hs.map(h => [h.textContent, [...h.nextElementSibling.querySelectorAll('.h-dg-tile')].map(x => x.textContent.trim())])));
             for (const k of KINDS) { const label = await p.evaluate(k => window.LCNDA_EXT.diagramRender.KINDS[k].label, k); assert.ok(groups[GROUP[k]]?.some(x => x.includes(label)), `${k} dans ${GROUP[k]}`); }
