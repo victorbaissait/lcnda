@@ -33,67 +33,97 @@
     const SEL = (id, label, bar, options, extra = {}) => ({id, label, type: 'select', bar, options, ...extra});
     const CARDS = {
         parts: {icon: '📂', t: 'Où chercher', rows: [...PARTS.map(([k, l]) => ({id: 'p-' + k, type: 'part', part: k, label: l})),
-            soon('p-maps', 'Carte, Diagrammes, Rapports'), soon('p-games', 'Trésors et jeux'), soon('p-trash', 'Corbeille'), soon('p-field', 'Dans le champ', 'engine', 'row')]},
+            {id: 'p-maps', type: 'part', part: 'maps', label: 'Cartes et diagrammes'}, {id: 'p-games', type: 'part', part: 'games', label: 'Trésors'}, {id: 'p-trash', type: 'part', part: 'trash', label: 'Corbeille'},
+            SEL('p-field', 'Dans le champ', 'champ', [['', 'tous'], ['nom', 'le nom'], ['prénom', 'le prénom'], ['métier', 'le métier'], ['note', 'les notes'], ['lieu', 'le lieu'], ['titre', 'le titre']])]},
         read: {icon: '🔤', t: 'Comment lire les mots', rows: [{id: 'o-accents', type: 'opt', o: 'accents', label: 'Sans tenir compte des accents'}, {id: 'o-phon', type: 'opt', o: 'phon', label: 'Sons proches (Mazaud ≈ Mazaut)'},
             {id: 'o-word', type: 'opt', o: 'word', label: 'Mot entier seulement'}, {id: 'o-casse', type: 'opt', o: 'casse', label: 'Majuscules exactes'},
-            soon('o-fuzzy', 'Orthographe proche, fautes tolérées'), soon('o-given', 'Variantes de prénoms (Jean ≈ Jehan)', 'data'), soon('o-oldnames', 'Anciens noms de lieux', 'data'), soon('o-near', 'Mots proches', 'engine', 'row')]},
+            {id: 'o-fuzzy', type: 'flag', bar: 'lire', val: 'fautes', label: 'Orthographe proche, fautes tolérées'}, {id: 'o-given', type: 'flag', bar: 'lire', val: 'prénoms', label: 'Variantes de prénoms (Jean ≈ Jehan)'},
+            {id: 'o-oldnames', type: 'flag', bar: 'lire', val: 'anciens-noms', label: 'Anciens noms de lieux'}, {id: 'o-near', type: 'num', bar: 'proche', label: 'Mots proches : au plus', unit: 'mots d’écart'}]},
         who: {icon: '👥', t: 'Parmi quelles personnes', rows: [{id: 'w-who', type: 'who', label: 'Parmi'}, {id: 'w-gens', type: 'gens', label: 'Générations'},
-            soon('w-cousins', 'Cousins de…'), soon('w-line', 'Lignée de père en fils / de mère en fille'), soon('w-contemp', 'Contemporains de…, Même lieu que…')]},
+            {id: 'w-cousins', type: 'text', bar: 'cousins', kind: 'person', label: 'Cousins de…'}, {id: 'w-line', type: 'text', bar: 'ligneepere', kind: 'person', label: 'Lignée de père en fils de…'},
+            {id: 'w-line2', type: 'text', bar: 'ligneemere', kind: 'person', label: 'Lignée de mère en fille de…'}, {id: 'w-contemp', type: 'text', bar: 'contemporains', kind: 'person', label: 'Contemporains de…'},
+            {id: 'w-same', type: 'text', bar: 'memelieu', kind: 'person', label: 'Même lieu que…'}]},
         ident: {icon: '👤', t: 'Identité', rows: [{id: 'i-nom', type: 'text', bar: 'nom', label: 'Nom'}, {id: 'i-prenom', type: 'text', bar: 'prenom', label: 'Prénom'},
             SEL('i-sexe', 'Sexe', 'sexe', [['', 'tous'], ['femme', 'femmes'], ['homme', 'hommes']]), SEL('i-statut', 'Statut', 'statut', [['', 'tous'], ['décédé', 'décédés'], ['vivant', 'vivants'], ['à-vérifier', 'à vérifier']])]},
         when: {icon: '📅', t: 'Quand', rows: [{id: 'd-years', type: 'years', label: 'Années'}, SEL('d-century', 'ou siècle', 'siecle', [['', '—'], ...[12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map(n => [String(n), '{n}e siècle'])], {group: ['annee', 'avant', 'apres', 'siecle', 'decennie']}),
             {id: 'd-on', type: 'on', label: 'Porte sur'}, {id: 'd-days', type: 'days', label: 'Ces derniers jours'}, {id: 'd-type', type: 'evtype', label: 'Événement'},
             SEL('d-pendant', 'Pendant', 'pendant', [['', '—'], ['révolution', 'la Révolution'], ['guerre', 'une guerre'], ['épidémie', 'une épidémie'], ['famine', 'une famine'], ['hiver', 'un hiver terrible']]),
             {id: 'd-approx', type: 'flag', bar: 'date', val: 'approx', label: 'date approximative'},
-            soon('d-month', 'Mois', 'engine', 'row'), soon('d-day', 'Jour de la semaine', 'engine', 'row'), soon('d-season', 'Saison', 'engine', 'row'), soon('d-cal', 'Calendrier (républicain, julien)', 'engine', 'row')]},
+            SEL('d-month', 'Mois', 'mois', [['', '—'], ...['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'].map(m => [m, m])]),
+            SEL('d-day', 'Jour de la semaine', 'jour', [['', '—'], ...['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'].map(d => [d, d])]),
+            SEL('d-season', 'Saison', 'saison', [['', '—'], ['hiver', 'hiver (décembre à février)'], ['printemps', 'printemps (mars à mai)'], ['été', 'été (juin à août)'], ['automne', 'automne (septembre à novembre)']]),
+            SEL('d-cal', 'Calendrier (républicain, julien)', 'calendrier', [['', '—'], ['républicain', 'républicain'], ['julien', 'julien'], ['grégorien', 'grégorien']])]},
         ages: {icon: '⏳', t: 'Âges et durées', rows: [{id: 'a-death', type: 'range', bar: 'agedeces', label: 'Âge au décès entre', unit: 'ans'}, {id: 'a-marr', type: 'range', bar: 'agemariage', label: 'Âge au mariage entre', unit: 'ans'},
-            soon('a-gap', 'Écart d’âge des époux', 'engine', 'row'), soon('a-len', 'Durée du mariage', 'engine', 'row'), soon('a-bapt', 'Délai du baptême', 'engine', 'row'), soon('a-mother', 'Âge de la mère, du père', 'engine', 'row')]},
+            {id: 'a-gap', type: 'range', bar: 'ecartage', label: 'Écart d’âge des époux entre', unit: 'ans'}, {id: 'a-len', type: 'range', bar: 'dureemariage', label: 'Durée du mariage entre', unit: 'ans'},
+            {id: 'a-bapt', type: 'range', bar: 'delaibapteme', label: 'Délai du baptême entre', unit: 'jours'},
+            {id: 'a-mother', type: 'range', bar: 'agemere', label: 'Âge de la mère à la naissance entre', unit: 'ans'}, {id: 'a-father', type: 'range', bar: 'agepere', label: 'Âge du père à la naissance entre', unit: 'ans'}]},
         place: {icon: '📍', t: 'Où', rows: [{id: 'l-around', type: 'around', label: 'Lieu'}, {id: 'l-km', type: 'km', label: 'Rayon'}, {id: 'l-text', type: 'text', bar: 'lieu', kind: 'place', label: 'ou commune / département / pays'},
             SEL('l-of', 'Lieu de', 'lieude', [['', 'n’importe quel événement'], ['naissance', 'naissance'], ['décès', 'décès'], ['mariage', 'mariage']]),
             {id: 'l-dist', type: 'gt', bar: 'distance', label: 'Distance naissance → décès plus de', unit: 'km'},
             {id: 'l-migr', type: 'flag', bar: 'avec', val: 'migration', label: 'a migré'}, {id: 'l-abroad', type: 'flag', bar: 'avec', val: 'etranger', label: 'à l’étranger'},
-            soon('l-draw', '✏ Dessiner une zone sur la carte'), soon('l-alt', 'Altitude', 'data'), soon('l-gone', 'Commune disparue', 'data')]},
+            {id: 'l-draw', type: 'zone', label: 'Zone dessinée sur la carte'}, {id: 'l-alt', type: 'range', bar: 'altitude', label: 'Altitude entre', unit: 'm'},
+            {id: 'l-gone', type: 'flag', bar: 'avec', val: 'commune-disparue', label: 'Commune disparue'}]},
         family: {icon: '👪', t: 'Famille', rows: [SEL('f-kids', 'Enfants', 'enfants', [['', 'peu importe'], ['0', 'aucun'], ['1..3', '1 à 3'], ['4..7', '4 à 7'], ['>7', 'plus de 7']]),
             SEL('f-marr', 'Mariages', 'mariages', [['', 'peu importe'], ['1', '1'], ['2+', '2 et plus']]),
             {id: 'f-noparents', type: 'flag', bar: 'sans', val: 'parents', label: 'sans parents'}, {id: 'f-nospouse', type: 'flag', bar: 'sans', val: 'conjoint', label: 'sans conjoint'},
-            soon('f-widow', 'veuf, veuve'), soon('f-natural', 'enfant naturel', 'data'), soon('f-placed', 'placé, adopté', 'data'), soon('f-twins', 'jumeaux'), soon('f-cousins', 'mariage entre cousins'),
-            soon('f-step', 'famille recomposée'), soon('f-implex', 'implexe'), soon('f-rank', 'Rang (aîné, benjamin)', 'engine', 'row')]},
+            {id: 'f-widow', type: 'flag', bar: 'avec', val: 'veuf', label: 'veuf, veuve'}, {id: 'f-natural', type: 'flag', bar: 'avec', val: 'enfant-naturel', label: 'enfant naturel'},
+            {id: 'f-placed', type: 'flag', bar: 'avec', val: 'placement', label: 'placé, adopté'}, {id: 'f-twins', type: 'flag', bar: 'avec', val: 'jumeau', label: 'jumeaux'},
+            {id: 'f-cousins', type: 'flag', bar: 'avec', val: 'mariage-cousins', label: 'mariage entre cousins'}, {id: 'f-step', type: 'flag', bar: 'avec', val: 'famille-recomposee', label: 'famille recomposée'},
+            {id: 'f-implex', type: 'flag', bar: 'avec', val: 'implexe', label: 'implexe'},
+            SEL('f-rank', 'Rang (aîné, benjamin)', 'rang', [['', 'peu importe'], ['aîné', 'l’aîné(e)'], ['cadet', 'ni l’aîné ni le dernier'], ['benjamin', 'le benjamin, la benjamine'], ['unique', 'enfant unique']])]},
         acts: {icon: '📜', t: 'Actes et sources', rows: [{id: 's-src', type: 'sources', label: 'Sources'}, {id: 's-txt', type: 'flag', bar: 'avec', val: 'texte', label: 'transcrit'},
             {id: 's-cote', type: 'text', bar: 'cote', label: 'Cote'},
-            soon('s-type', 'Type d’acte', 'data', 'row'), soon('s-reg', 'Registre (paroissial, état civil, notarié)', 'data', 'row'), soon('s-role', 'Cité comme (parrain, témoin…)', 'engine', 'row'),
-            soon('s-contra', 'Sources contradictoires'), soon('s-proof', 'Preuve', 'engine', 'row'), soon('s-signed', 'signé', 'data'), soon('s-nosign', 'ne sait signer', 'data'),
-            soon('s-margin', 'mention marginale', 'data'), soon('s-lang', 'Langue (latin, occitan…)', 'data', 'row')]},
+            SEL('s-type', 'Type d’acte', 'acte', [['', 'peu importe'], ['naissance', 'naissance'], ['baptême', 'baptême'], ['mariage', 'mariage'], ['décès', 'décès'], ['sépulture', 'sépulture'], ['notarial', 'acte notarié'], ['notoriété', 'acte de notoriété'], ['recensement', 'recensement'], ['militaire', 'militaire'], ['lettre', 'lettre'], ['autre', 'autre']]),
+            SEL('s-reg', 'Registre (paroissial, état civil, notarié)', 'registre', [['', 'peu importe'], ['paroissial', 'registre paroissial'], ['état-civil', 'état civil'], ['notarial', 'notarié'], ['recensement', 'recensement'], ['militaire', 'militaire'], ['cadastre', 'cadastre'], ['judiciaire', 'judiciaire'], ['hospitalier', 'hospitalier'], ['presse', 'presse'], ['correspondance', 'correspondance'], ['autre', 'autre']]),
+            SEL('s-role', 'Cité comme (parrain, témoin…)', 'cite', [['', 'peu importe'], ['parrain', 'parrain ou marraine'], ['témoin', 'témoin'], ['déclarant', 'déclarant'], ['tout', 'parrain, témoin ou déclarant']]),
+            {id: 's-contra', type: 'flag', bar: 'avec', val: 'contradiction', label: 'Sources contradictoires'},
+            SEL('s-proof', 'Preuve', 'preuve', [['', 'peu importe'], ['prouvée', 'prouvé'], ['probable', 'probable'], ['possible', 'possible'], ['réfutée', 'réfuté'], ['à-vérifier', 'à vérifier']]),
+            {id: 's-signed', type: 'flag', bar: 'signe', val: 'oui', label: 'signé'}, {id: 's-nosign', type: 'flag', bar: 'signe', val: 'non', label: 'ne sait signer'},
+            {id: 's-margin', type: 'flag', bar: 'avec', val: 'mention-marginale', label: 'mention marginale'}, {id: 's-lang', type: 'text', bar: 'langue', label: 'Langue (latin, occitan…)'}]},
         docs: {icon: '🖼', t: 'Documents', rows: [SEL('m-type', 'Type', 'type', [['', 'tous'], ['acte', 'acte'], ['photo', 'photo'], ['carte', 'carte postale'], ['lettre', 'lettre']]),
             {id: 'm-fmt', type: 'formats', label: 'Format'}, {id: 'm-mo', type: 'num', bar: 'taille', label: 'Taille : plus de', unit: 'Mo', step: '0.1'},
             {id: 'm-px', type: 'num', bar: 'largeur', label: 'Largeur : au moins', unit: 'px'},
             {id: 'm-nodate', type: 'flag', bar: 'sans', val: 'date', label: 'sans date'}, {id: 'm-person', type: 'flag', bar: 'avec', val: 'personne', label: 'personne identifiée'},
             {id: 'm-nolink', type: 'flag', bar: 'sans', val: 'lien', label: 'rattaché à aucune fiche'},
             {id: 'm-corr', type: 'text', bar: 'correspondant', label: 'Expéditeur ou destinataire'},
-            soon('m-pages', 'Pages', 'data', 'row'), soon('m-dur', 'Durée', 'engine', 'row'), soon('m-dup', 'doublon d’image')]},
+            {id: 'm-pages', type: 'range', bar: 'pages', label: 'Pages entre', unit: 'pages'}, {id: 'm-dur', type: 'range', bar: 'duree', label: 'Durée entre', unit: 'min'},
+            {id: 'm-dup', type: 'flag', bar: 'avec', val: 'doublon-image', label: 'doublon d’image'}]},
         jobs: {icon: '⚒', t: 'Métiers et vie', rows: [{id: 'j-job', type: 'text', bar: 'metier', label: 'Métier'}, {id: 'j-father', type: 'text', bar: 'metierpere', label: 'Métier du père'},
             {id: 'j-cause', type: 'text', bar: 'cause', label: 'Cause du décès'},
-            soon('j-family', 'Famille de métier', 'data', 'row'), soon('j-change', 'a changé de métier'), soon('j-gone', 'métier disparu', 'data'), soon('j-owner', 'propriétaire', 'data'),
-            soon('j-noble', 'noble', 'data'), soon('j-clergy', 'clergé', 'data'), soon('j-elected', 'élu', 'data'), soon('j-read', 'sait lire', 'data'), soon('j-diploma', 'Diplôme', 'data', 'row')]},
+            SEL('j-family', 'Famille de métier', 'famillemetier', [['', 'peu importe'], ['agriculture', 'agriculture et forêt'], ['artisanat', 'artisanat'], ['industrie', 'industrie, mines'], ['commerce', 'commerce'], ['transports', 'transports et mer'], ['services', 'services, domestiques'], ['armée', 'armée et police'], ['clergé', 'clergé'], ['libérales', 'professions libérales, école, administration'], ['rentiers', 'rentiers, rangs et statuts'], ['foyer', 'au foyer, sans profession']]),
+            {id: 'j-change', type: 'flag', bar: 'avec', val: 'changement-metier', label: 'a changé de métier'}, {id: 'j-gone', type: 'flag', bar: 'avec', val: 'metier-disparu', label: 'métier disparu'},
+            {id: 'j-owner', type: 'flag', bar: 'avec', val: 'proprietaire', label: 'propriétaire'}, {id: 'j-noble', type: 'flag', bar: 'avec', val: 'noble', label: 'noble'}, {id: 'j-clergy', type: 'flag', bar: 'avec', val: 'clerge', label: 'clergé'},
+            {id: 'j-elected', type: 'flag', bar: 'avec', val: 'elu', label: 'élu'}, {id: 'j-read', type: 'flag', bar: 'avec', val: 'sait-lire', label: 'sait lire'}, {id: 'j-diploma', type: 'text', bar: 'diplome', label: 'Diplôme (« oui » : n’importe lequel)'}]},
         mil: {icon: '⚔', t: 'Militaire', rows: [{id: 'x-mpf', type: 'flag', bar: 'avec', val: 'mpf', label: 'mort pour la France'},
-            soon('x-class', 'Classe', 'data', 'row'), soon('x-reg', 'Régiment', 'data', 'row'), soon('x-hurt', 'blessé', 'data')]},
+            {id: 'x-class', type: 'range', bar: 'classe', label: 'Classe entre'}, {id: 'x-reg', type: 'text', bar: 'regiment', label: 'Régiment'},
+            {id: 'x-hurt', type: 'flag', bar: 'avec', val: 'blessé', label: 'blessé'}]},
         goods: {icon: '💰', t: 'Biens', rows: [{id: 'g-succ', type: 'flag', bar: 'avec', val: 'succession', label: 'avec une succession'},
-            soon('g-dot', 'Dot ou montant (en euros d’aujourd’hui)', 'data', 'row'), soon('g-will', 'testament', 'data')]},
-        dna: {icon: '🧬', t: 'ADN', rows: [soon('n-tested', 'testé ADN', 'data'), soon('n-cm', 'cM', 'data', 'row'), soon('n-hg', 'Haplogroupe', 'data', 'row')]},
+            {id: 'g-dot', type: 'range', bar: 'dot', label: 'Dot ou montant (en euros d’aujourd’hui)', unit: '€', nk: 1},
+            {id: 'g-will', type: 'flag', bar: 'avec', val: 'testament', label: 'testament', nk: 1}]},
+        dna: {icon: '🧬', t: 'ADN', rows: [{id: 'n-tested', type: 'flag', bar: 'avec', val: 'adn', label: 'testé ADN', nk: 1}, {id: 'n-cm', type: 'range', bar: 'cm', label: 'ADN partagé entre', unit: 'cM', nk: 1},
+            {id: 'n-hg', type: 'text', bar: 'haplogroupe', label: 'Haplogroupe', nk: 1}]},
         ctx: {icon: '🌍', t: 'Contexte', rows: [SEL('c-pendant', 'Pendant', 'pendant', [['', '—'], ['révolution', 'la Révolution'], ['guerre', 'une guerre'], ['épidémie', 'une épidémie'], ['famine', 'une famine'], ['hiver', 'un hiver terrible']]),
             {id: 'c-data', type: 'part', part: 'data', label: '🧰 Chercher aussi dans les Données installées'},
-            soon('c-lent', 'Carême, Avent'), soon('c-sameday', 'Le même jour qu’un événement de l’histoire'), soon('c-weather', 'Le temps qu’il faisait ce jour-là', 'data')]},
+            SEL('c-lent', 'Carême, Avent', 'liturgie', [['', '—'], ['carême', 'pendant le Carême'], ['avent', 'pendant l’Avent']]),
+            {id: 'c-sameday', type: 'flag', bar: 'avec', val: 'même-jour', label: 'Le même jour qu’un événement de l’histoire'},
+            SEL('c-weather', 'Le temps qu’il faisait ce jour-là', 'meteo', [['', '—'], ['pluie', 'pluie'], ['neige', 'neige'], ['gel', 'gel'], ['chaleur', 'chaleur (30 °C et plus)'], ['sec', 'sans pluie']])]},
         work: {icon: '🧩', t: 'Mon travail', rows: [{id: 'k-inv', type: 'text', bar: 'enquete', label: 'Enquête'}, {id: 'k-fav', type: 'flag', bar: 'avec', val: 'favori', label: 'favori'},
-            soon('k-state', 'État de l’enquête', 'engine', 'row'), soon('k-task', 'tâche ouverte'), soon('k-pin', 'épinglé'), soon('k-seen', 'vu récemment'), soon('k-import', 'Importé depuis', 'data', 'row'),
-            soon('k-by', 'Saisi par', 'data', 'row'), soon('k-leads', 'pistes à creuser'), soon('k-missing', 'acte manquant'), soon('k-end', 'fin de ligne')]},
+            SEL('k-state', 'État de l’enquête', 'etatenquete', [['', 'peu importe'], ['en-cours', 'en cours'], ['en-pause', 'en pause'], ['terminée', 'terminée']], {nk: 1}),
+            {id: 'k-task', type: 'flag', bar: 'avec', val: 'tâche', label: 'tâche ouverte', nk: 1}, {id: 'k-pin', type: 'flag', bar: 'avec', val: 'épinglé', label: 'épinglé', nk: 1},
+            {id: 'k-seen', type: 'flag', bar: 'avec', val: 'vu-récemment', label: 'vu récemment', nk: 1}, {id: 'k-import', type: 'text', bar: 'importe', label: 'Importé depuis', nk: 1},
+            {id: 'k-by', type: 'text', bar: 'saisipar', label: 'Saisi par', nk: 1}, {id: 'k-leads', type: 'flag', bar: 'avec', val: 'pistes', label: 'pistes à creuser', nk: 1},
+            {id: 'k-missing', type: 'flag', bar: 'avec', val: 'acte-manquant', label: 'acte manquant', nk: 1}, {id: 'k-end', type: 'flag', bar: 'avec', val: 'fin-de-ligne', label: 'fin de ligne', nk: 1}]},
         quality: {icon: '✔', t: 'Qualité et état', rows: [{id: 'q-nodate', type: 'flag', bar: 'sans', val: 'date', label: 'sans date'}, {id: 'q-noplace', type: 'flag', bar: 'sans', val: 'lieu', label: 'sans lieu'},
             {id: 'q-vague', type: 'flag', bar: 'sans', val: 'coordonnees', label: 'lieu imprécis'}, {id: 'q-photo', type: 'state', st: 'photo', label: 'Photo'}, {id: 'q-txt', type: 'state', st: 'texte', label: 'Texte lu'},
             {id: 'q-2src', type: 'flag', bar: 'avec', val: '2-sources', label: 'au moins 2 sources'},
-            soon('q-incoh', 'incohérence'), soon('q-dup', 'doublon possible'), soon('q-homonym', 'homonyme'), soon('q-check', 'à vérifier', 'data'), soon('q-hyp', 'hypothèse', 'data'),
-            soon('q-reread', 'à relire', 'data'), soon('q-filled', 'Fiche remplie à plus de', 'engine', 'row')]},
+            {id: 'q-incoh', type: 'flag', bar: 'avec', val: 'incohérence', label: 'incohérence', nk: 1}, {id: 'q-dup', type: 'flag', bar: 'avec', val: 'doublon', label: 'doublon possible', nk: 1},
+            {id: 'q-homonym', type: 'flag', bar: 'avec', val: 'homonyme', label: 'homonyme'}, {id: 'q-check', type: 'flag', bar: 'avec', val: 'à-vérifier', label: 'à vérifier', nk: 1},
+            {id: 'q-hyp', type: 'flag', bar: 'avec', val: 'hypothèse', label: 'hypothèse', nk: 1}, {id: 'q-reread', type: 'flag', bar: 'avec', val: 'à-relire', label: 'à relire', nk: 1},
+            {id: 'q-filled', type: 'gt', bar: 'rempli', label: 'Fiche remplie à plus de', unit: '%'}]},
         results: {icon: '📊', t: 'Résultats', rows: [{id: 'r-sort', type: 'sort', label: 'Trier'}, {id: 'r-max', type: 'num', bar: 'max', label: 'Nombre max', unit: 'par sorte'},
             {id: 'r-view', type: 'view', label: 'Voir'}, {id: 'r-group', type: 'grp', label: 'Grouper par'}, {id: 'r-one', type: 'one', label: 'un par nom'},
             {id: 'r-alert', type: 'alert', label: '🔔 me prévenir des nouveaux résultats'},
-            soon('r-map', 'Voir sur une carte, un arbre, un diagramme', 'view', 'row')]},
+            {id: 'r-map', type: 'mapv', label: '🗺 Voir sur une carte'}, soon('r-tree', 'Voir dans un arbre, un diagramme', 'view', 'row')]},
     };
     const SOON = Object.values(CARDS).flatMap(c => c.rows.filter(r => r.soon).map(r => [c.t, r.label, r.soon]));
 
@@ -158,14 +188,19 @@
             return r.type === 'row' ? `<div class="tc-fr is-soon" data-tc-row="${esc(r.id)}" title="${esc(why)}" aria-disabled="true">${lab}<span class="ctl">${mark}</span></div>`
                 : `<label class="tc-tg is-soon" data-tc-row="${esc(r.id)}" title="${esc(why)}" aria-disabled="true"><input type="checkbox" disabled> ${esc(T(r.label))} ${mark}</label>`;
         }
+        if (ro && r.nk) return ''; // 🔎 « work » : le travail, l'ADN, les doutes, les successions : pas en consultation
         switch (r.type) {
             case 'part': {
-                if (ro && (r.part === 'work' || r.part === 'succession')) return '';
+                if (ro && ['work', 'succession', 'maps', 'games', 'trash'].includes(r.part)) return '';
                 const parts = ctx.partsNow();
                 return tg(`<input type="checkbox" data-tc-part="${esc(r.part)}"${parts.includes(r.part) ? ' checked' : ''}>`);
             }
             case 'opt': return tg(`<input type="checkbox" data-tc-opt="${esc(r.o)}"${o[r.o] ? ' checked' : ''}>`);
             case 'flag': return tg(`<input type="checkbox" data-tc-flag="${esc(r.bar)}:${esc(r.val)}"${B().hasFlag(q, r.bar, r.val) ? ' checked' : ''}>`);
+            case 'zone': { // 🔎 « fam » : la zone dessinée au lasso de la Carte (zone:"lat,lon;…")
+                const n = val(q, 'zone').split(';').filter(x => /^\s*-?\d/.test(x)).length;
+                return fr(`${n ? `<span class="u">${esc(T('zone de {n} points', {n}))}</span> <button type="button" class="button small secondary" data-tc-zone-clear aria-label="${esc(T('Enlever la zone'))}">✕</button> ` : ''}<button type="button" class="button small secondary" data-tc-zone-draw>${esc(T(n ? '✏ Redessiner' : '✏ Dessiner sur la carte'))}</button>`);
+            }
             case 'state': {
                 const w = B().hasFlag(q, 'avec', r.st), wo = B().hasFlag(q, 'sans', r.st);
                 return fr(`<select data-tc-st="${esc(r.st)}" aria-label="${esc(T(r.label))}">${opt('', 'peu importe', w ? 'avec' : wo ? 'sans' : '')}${opt('avec', 'avec', w ? 'avec' : wo ? 'sans' : '')}${opt('sans', 'sans', w ? 'avec' : wo ? 'sans' : '')}</select>`);
@@ -221,6 +256,7 @@
             case 'view': { const V = ext.tcVues; if (!V) return ''; return fr(`<select data-tc-viewc="view" aria-label="${esc(T(r.label))}">${V.VIEWS.map(([k, i, l]) => `<option value="${k}"${k === ctx.view() ? ' selected' : ''}>${i} ${esc(T(l))}</option>`).join('')}</select>`); }
             case 'grp': { const V = ext.tcVues; if (!V) return ''; return fr(`<select data-tc-viewc="group" aria-label="${esc(T(r.label))}">${V.GROUPS.map(([k, l]) => opt(k, l, ctx.group())).join('')}</select>`); }
             case 'one': return tg(`<input type="checkbox" data-tc-one${ctx.one() ? ' checked' : ''}>`);
+            case 'mapv': return ext.tcVues?.VIEWS.some(v => v[0] === 'map') ? tg(`<input type="checkbox" data-tc-mapv${ctx.view() === 'map' ? ' checked' : ''}>`) : '';
             case 'alert': return ro ? '' : fr(`<button type="button" class="button small secondary" data-tc-alertc>${esc(T('🔔 Me prévenir'))}</button>`);
         }
         return '';
@@ -313,6 +349,7 @@
             if (el.matches('[data-tc-sortc]')) { ctx.setSort(el.value); return; }
             if (el.matches('[data-tc-viewc]')) { ctx.setView(el.dataset.tcViewc, el.value); return; }
             if (el.matches('[data-tc-one]')) { ctx.setView('one', el.checked); return; }
+            if (el.matches('[data-tc-mapv]')) { ctx.setView('view', el.checked ? 'map' : 'list'); return; } // 🗺 « work »
         };
         let typing = 0;
         box.addEventListener('change', e => { if (e.target.closest('[data-tc-crit]') !== box || e.target.matches('[data-tc-find]')) return; clearTimeout(typing); apply(e.target); });
@@ -332,6 +369,8 @@
             if (b.matches('[data-tc-delcrit]')) { ctx.delCrit(b.dataset.tcDelcrit); return; }
             if (b.matches('[data-tc-reorg-reset]')) { resetReorg(ctx); return; }
             if (b.matches('[data-tc-alertc]')) { ctx.alert(); return; }
+            if (b.matches('[data-tc-zone-draw]')) { ext.carteAjouts?.drawForTc?.(ctx.q()); return; } // 🔎 « fam »
+            if (b.matches('[data-tc-zone-clear]')) { put('zone', ''); return; }
             if (b.matches('[data-tc-reorg]')) { const [kind, ref] = b.dataset.tcReorg.split(':'); reorg(kind, ref, ctx); return; }
         });
         // ← → entre les onglets (comme partout)

@@ -183,3 +183,9 @@
     .tc-bar .button { flex: 1; }
     .tc-box { padding: 10px; box-shadow: 3px 3px 0 var(--blue-bright, #2b59c3); }
 }
+/* 🗺 la vue Carte (« work » : app-tout-chercher-vues.js, mapHtml) */
+.tc-map { border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 3px 3px 0 var(--blue-bright, #2b59c3); padding: 12px; margin: 8px 0 12px; min-width: 0; }
+.tc-map-svg { display: block; width: 100%; max-width: 720px; height: auto; border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); }
+.tc-map-svg circle { fill: var(--blue-bright, #2b59c3); fill-opacity: .55; stroke: var(--ink, #111); stroke-width: 1.5; }
+.tc-map-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
+.tc-map-list li { min-width: 0; overflow-wrap: anywhere; }

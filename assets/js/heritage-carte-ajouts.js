@@ -359,8 +359,29 @@
         cap.addEventListener('wheel', e => e.stopPropagation(), {passive: true});
     }
     function stopTool() { tool = ''; document.getElementById('cpl-capture')?.remove(); }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && tool) { e.preventDefault(); stopTool(); } });
-    function select(s) { s.pts = null; sel = s; setPrefs(s.kind === 'rayon' ? {rayon: s.km} : {}); redraw(); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && tool) { e.preventDefault(); stopTool(); tcPending = null; } });
+    function select(s) { s.pts = null; sel = s; setPrefs(s.kind === 'rayon' ? {rayon: s.km} : {}); redraw(); if (tcPending != null && s.kind === 'lasso') { const q = tcPending; tcPending = null; goTc(s, q); } }
+    /* ═════ 🔎 « fam » : la zone dessinée → Tout chercher (zone:"lat,lon;…", 40 points au plus) ═════ */
+    let tcPending = null;
+    function zoneOf(s) {
+        if (!s) return '';
+        let pts = s.kind === 'rayon' ? Array.from({length: 24}, (_, i) => dest(s.center, s.km, i * 15)) : (s.poly || []);
+        if (pts.length > 40) { const st = pts.length / 40; pts = Array.from({length: 40}, (_, i) => pts[Math.floor(i * st)]); }
+        return pts.length >= 3 ? pts.map(([la, lo]) => `${Number(la).toFixed(4)},${Number(lo).toFixed(4)}`).join(';') : '';
+    }
+    function goTc(s, baseQ) {
+        const TC = ext.toutChercher, BAR = ext.tcBar, z = zoneOf(s); if (!TC || !BAR || !z) return;
+        const q = BAR.setField(baseQ != null ? baseQ : (TC.state()?.q || ''), 'zone', z);
+        const st = TC.state(); if (st) st.q = q;
+        S().researchKind = 'tout'; A().persistUiState?.(); A().setModule?.('recherche');
+        let n = 0; const wait = () => { if (document.querySelector('.tc-page [data-tc-form]')) { TC.run(q); return; } if (++n < 100) setTimeout(wait, 50); }; wait();
+    }
+    /** depuis le volet « Tout chercher » : ouvrir la Carte et entourer une zone au lasso ; la recherche reprend ensuite avec la zone */
+    function drawForTc(q) {
+        tcPending = String(q ?? '');
+        if (S().module !== 'carte') A().setModule?.('carte');
+        let n = 0; const wait = () => { if (document.getElementById('map-stage')) { startTool('lasso'); return; } if (++n < 100) setTimeout(wait, 50); }; wait();
+    }
     function selPoints() {
         if (!sel) return [];
         const pts = S().mapPoints || [];
@@ -565,7 +586,7 @@
         return `<section class="cpl-card" data-cpl-card="sel"><header><b>${esc(selTitle())}</b><button type="button" class="icon-button" data-cpl-act="sel-x" aria-label="${esc(T('Fermer'))}">×</button></header>
             ${sel.kind === 'rayon' ? `<label class="cpl-inline">${esc(T('Rayon'))} <input type="range" min="1" max="200" step="1" value="${sel.km}" data-cpl-km aria-label="${esc(T('Rayon en km'))}"> <b data-cpl-kmv>${nf(sel.km)} km</b></label>` : ''}
             <div class="cpl-kv"><span>${esc(T('Personnes'))}</span><b>${nf(ppl.length)}</b></div><div class="cpl-kv"><span>${esc(T('Événements'))}</span><b>${nf(pts.length)}</b></div>${ys.length ? `<div class="cpl-kv"><span>${Math.min(...ys)} – ${Math.max(...ys)}</span><span></span></div>` : ''}
-            <div class="cpl-row">${ro ? '' : `<button type="button" class="button small secondary" data-cpl-act="sel-basket">🧺 ${esc(T('Envoyer vers un panier'))}</button>`}<button type="button" class="button small secondary" data-cpl-act="sel-list">📋 ${esc(T('Liste'))}</button>${ro ? '' : `<button type="button" class="button small secondary" data-cpl-act="sel-inv">🔎 ${esc(T('Enquête'))}</button>`}<button type="button" class="button small secondary" data-cpl-act="sel-voyage">🚗 ${esc(T('Voyage'))}</button></div></section>`;
+            <div class="cpl-row">${ro ? '' : `<button type="button" class="button small secondary" data-cpl-act="sel-basket">🧺 ${esc(T('Envoyer vers un panier'))}</button>`}<button type="button" class="button small secondary" data-cpl-act="sel-list">📋 ${esc(T('Liste'))}</button>${ro ? '' : `<button type="button" class="button small secondary" data-cpl-act="sel-inv">🔎 ${esc(T('Enquête'))}</button>`}<button type="button" class="button small secondary" data-cpl-act="sel-voyage">🚗 ${esc(T('Voyage'))}</button>${ext.toutChercher ? `<button type="button" class="button small secondary" data-cpl-act="sel-tc">🔎 ${esc(T('Tout chercher dans cette zone'))}</button>` : ''}</div></section>`;
     }
     function dnaCard() {
         if (!dna || kiosk()) return '';
@@ -598,6 +619,7 @@
         if (a === 'sel-list') return openList();
         if (a === 'sel-basket') return toBasket();
         if (a === 'sel-inv') return toInvestigation();
+        if (a === 'sel-tc') return goTc(sel); // 🔎 « fam » : la zone → Tout chercher (zone:"lat,lon;…")
         if (a === 'sel-voyage') { const c = candidates().slice(0, 8); if (!c.length) return toast(T('Personne dans cette zone.')); const before = stopsNow(); saveStops(order(c)); voyageOpen = true; loadArchives(); redraw(); if (before.length) undoToast(T('Voyage refait avec les lieux de la zone'), {undo: () => { saveStops(before); redraw(); }}); return; }
         if (a === 'dna-x') { dna = null; closeTip(); redraw(); return; }
         if (a === 'voyage-x') { voyageOpen = false; redraw(); return; }
@@ -669,6 +691,6 @@
     });
     window.addEventListener('lcnda-kiosk', () => { dna = null; }); // (au cas où : la consultation ne garde rien de l'ADN)
 
-    ext.carteAjouts = {startTool, stopTool, select, selPoints, openSurname, openDna, openVoyage, openGpx, exportVisible, voyageExport, order, km, periodsOf, fluxData, choroData, prefs, setPrefs, KEY,
+    ext.carteAjouts = {startTool, stopTool, select, selPoints, drawForTc, zoneOf, goTc, openSurname, openDna, openVoyage, openGpx, exportVisible, voyageExport, order, km, periodsOf, fluxData, choroData, prefs, setPrefs, KEY,
         state: () => ({tool, sel, voyageOpen, dna, quality, calques: CQ.rows})};
 })();

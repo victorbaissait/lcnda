@@ -118,8 +118,10 @@ async function run(viewport) {
         out.cards = await ev(() => [...document.querySelectorAll('.tc-page [data-tc-crit] [data-tc-card]')].map(c => c.dataset.tcCard));
         out.cardLook = await ev(() => { const c = document.querySelector('.tc-page [data-tc-crit] .tc-cc'), s = getComputedStyle(c), h = getComputedStyle(c.querySelector('h3')); return {radius: s.borderRadius, border: s.borderTopWidth, shadow: s.boxShadow, head: h.backgroundColor}; });
         out.dataOff = await ev(() => document.querySelector('.tc-page [data-tc-crit] [data-tc-part="data"]')?.checked);
-        await tab('jobs');
+        // l'onglet qui garde encore des « bientôt » (les critères « fam », « pers », « work » en ont fait de vrais critères)
+        for (const k of ['jobs', 'mil', 'goods', 'dna', 'ctx', 'work', 'quality', 'expert']) { await tab(k); if (await p.$('.tc-page [data-tc-crit] .is-soon')) break; }
         out.soon = await ev(() => { const s = [...document.querySelectorAll('.tc-page [data-tc-crit] .is-soon')]; return {n: s.length, aria: s.every(x => x.getAttribute('aria-disabled') === 'true'), inputs: s.flatMap(x => [...x.querySelectorAll('input, select')]).every(i => i.disabled), why: s.every(x => (x.title || '').length > 10), txt: s.map(x => x.textContent).join(' ')}; });
+        await tab('jobs');
         await p.fill('.tc-page [data-tc-crit] [data-tc-text="metier"]', 'meunier');
         await p.press('.tc-page [data-tc-crit] [data-tc-text="metier"]', 'Tab');
         await p.waitForSelector('.tc-page [data-tc-chip="f:metier"]', {timeout: 8000}).catch(() => {}); // (l'étiquette vient de l'explication, un peu après)

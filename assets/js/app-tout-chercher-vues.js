@@ -21,6 +21,7 @@
     const toast = (m, k) => A().toast?.(m, k);
 
     const VIEWS = [['list', '☰', 'Liste'], ['frise', '📅', 'Frise'], ['count', '📊', 'Compter']];
+    VIEWS.push(['map', '🗺', 'Carte']); // 🔎 « work » : les lieux des personnes trouvées (mapHtml)
     const GROUPS = [['part', 'partie'], ['year', 'année'], ['name', 'nom'], ['place', 'lieu'], ['type', 'type']];
     const COUNTS = [['metier', 'métier'], ['place', 'lieu'], ['year', 'année'], ['name', 'nom'], ['type', 'type']];
     const NONE = {year: 'sans date', name: 'pas une personne', place: 'sans lieu', type: '—', metier: 'sans métier'};
@@ -69,6 +70,7 @@
     function bodyHtml(groups, st, h) {
         if (st.view === 'frise') return friseHtml(groups, h);
         if (st.view === 'count') return countHtml(groups, st.countBy, h);
+        if (st.view === 'map') return mapHtml(groups, h);
         return listHtml(groups, st.group, h);
     }
     function listHtml(groups, by, h) {
@@ -96,6 +98,36 @@
             <div class="tc-table-wrap"><table class="tc-table tc-ctable"><thead><tr><th>${esc(T((COUNTS.find(c => c[0] === by) || ['', ''])[1]))}</th><th>${esc(T('Nombre'))}</th></tr></thead><tbody>
             ${bs.slice(0, 60).map(b => { const v = by === 'year' && !b.none ? b.label.replace('–', '..') : b.label;
                 return `<tr><td>${COUNT_KEY[by] && !b.none ? `<button type="button" class="tc-ex" data-tc-countv="${esc(COUNT_KEY[by])}" data-tc-v="${esc(v)}">${esc(b.label)}</button>` : esc(b.label)}</td><td class="tc-cnum"><span class="tc-fr-bar" aria-hidden="true"><span style="width:${Math.max(4, Math.round(b.n / max * 100))}%"></span></span> ${nf(b.n)}</td></tr>`; }).join('')}</tbody></table></div>`;
+    }
+
+    /* ═════ 🗺 Carte : les lieux des personnes trouvées (api diagram_geo, what=people, dg_pop=people : les mêmes comptes que les Cartes) ═════ */
+    const mapMem = new Map(); // « ids » → promesse des lieux (cette séance)
+    function mapHtml(groups, h) {
+        const ids = [...new Set(groups.flatMap(g => (g.items || []).filter(it => it.k === 'person' && it.id).map(it => Number(it.id))))].slice(0, 500);
+        if (!ids.length) return `<p class="tc-note">${esc(T('La carte montre les lieux des personnes trouvées : il n’y a pas de personne dans ces résultats.'))}</p>`;
+        const key = ids.join(',');
+        if (!mapMem.has(key)) { mapMem.set(key, A().api('diagram_geo', {what: 'people', dg_pop: 'people', dg_ids: key}).then(r => r?.places || [], e => { mapMem.delete(key); throw e; })); if (mapMem.size > 12) mapMem.delete(mapMem.keys().next().value); }
+        mapMem.get(key).then(places => fillMap(key, places), e => fillMap(key, null, e));
+        return `<div class="tc-map" data-tc-map="${esc(key)}"><p class="tc-note">⏳ ${esc(T('Les lieux de {n} personnes…', {n: nf(ids.length)}))}</p></div>`;
+    }
+    function fillMap(key, places, err) {
+        const box = [...document.querySelectorAll('.tc-page .tc-map[data-tc-map]')].find(b => b.dataset.tcMap === key);
+        if (!box) return;
+        if (err) { box.innerHTML = `<p class="tc-note">${esc(err.message || String(err))}</p>`; return; }
+        const ok = (places || []).filter(p => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon)) && p.lat !== null && p.lon !== null && Number(p.n) > 0);
+        const vague = (places || []).filter(p => !ok.includes(p) && Number(p.n) > 0);
+        if (!ok.length && !vague.length) { box.innerHTML = `<p class="tc-note">${esc(T('Aucun lieu connu pour ces personnes.'))}</p>`; return; }
+        const W = 600, H = 400, pad = 24, lats = ok.map(p => Number(p.lat)), lons = ok.map(p => Number(p.lon));
+        let la1 = Math.min(...lats), la2 = Math.max(...lats), lo1 = Math.min(...lons), lo2 = Math.max(...lons);
+        if (la2 - la1 < 0.2) { la1 -= 0.1; la2 += 0.1; } if (lo2 - lo1 < 0.2) { lo1 -= 0.1; lo2 += 0.1; }
+        const kx = Math.cos(((la1 + la2) / 2) * Math.PI / 180), sc = Math.min((W - 2 * pad) / ((lo2 - lo1) * kx), (H - 2 * pad) / (la2 - la1));
+        const x = lon => pad + (lon - lo1) * kx * sc + ((W - 2 * pad) - (lo2 - lo1) * kx * sc) / 2, y = lat => pad + (la2 - lat) * sc + ((H - 2 * pad) - (la2 - la1) * sc) / 2;
+        const max = Math.max(1, ...ok.map(p => Number(p.n))), r = n => 4 + 14 * Math.sqrt(Number(n) / max);
+        const label = p => `${p.name}${p.county ? ` (${p.county})` : ''}`;
+        box.innerHTML = `<p class="tc-note">${esc(T('{n} lieux. Clique un lieu : il s’ajoute à la barre.', {n: nf(ok.length + vague.length)}))}</p>
+            <svg class="tc-map-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T('Carte des lieux des personnes trouvées'))}">
+            ${ok.slice().sort((a, b) => b.n - a.n).map(p => `<circle cx="${x(Number(p.lon)).toFixed(1)}" cy="${y(Number(p.lat)).toFixed(1)}" r="${r(p.n).toFixed(1)}"><title>${esc(label(p))} : ${esc(T('{n} personnes', {n: nf(p.n)}))}</title></circle>`).join('')}</svg>
+            <ul class="tc-map-list">${[...ok, ...vague].slice(0, 80).map(p => `<li><button type="button" class="tc-ex" data-tc-countv="lieu" data-tc-v="${esc(p.name)}">📍 ${esc(label(p))}</button> <span class="tc-count">${esc(nf(p.n))}</span>${ok.includes(p) ? '' : ` <span class="tc-sub">${esc(T('sans coordonnées'))}</span>`}</li>`).join('')}</ul>`;
     }
 
     /* ═════ rien trouvé : des essais d'un clic ═════ */

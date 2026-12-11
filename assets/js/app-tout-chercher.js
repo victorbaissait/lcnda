@@ -37,13 +37,14 @@
     const KEY = 'genealogie-tout-chercher'; // {prefs: {accents, phon, word, casse, parts, sort, view, group, countBy, one, helpLv}, saved: [{id, name, q, o, at}], crit: [{id, name, bar, o, at}], alerts: [{id, name, q, o, seen, at}]}
     const VUES = () => ext.tcVues;
     const DEF_PARTS = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work'];
-    const ORDER = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work', 'succession', 'data'];
+    const ORDER = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work', 'succession', 'data', 'maps', 'games', 'trash'];
     const PARTS = [['persons', 'Personnes (noms, métiers, notes)'], ['sources', 'Sources et transcriptions'], ['documents', 'Documents et photos (titres, textes lus)'], ['investigations', 'Enquêtes'],
-        ['sheets', 'Fiches'], ['places', 'Lieux'], ['work', 'Atelier, Journal, Paniers'], ['succession', 'Successions'], ['data', 'Données installées']];
-    const PART_NAME = {persons: 'Personnes', sources: 'Sources et transcriptions', documents: 'Documents et photos', investigations: 'Enquêtes', sheets: 'Fiches', places: 'Lieux', work: 'Atelier, Journal, Paniers', succession: 'Successions', data: 'Données'};
+        ['sheets', 'Fiches'], ['places', 'Lieux'], ['work', 'Atelier, Journal, Paniers'], ['succession', 'Successions'], ['data', 'Données installées'],
+        ['maps', 'Cartes et diagrammes'], ['games', 'Trésors'], ['trash', 'Corbeille']];
+    const PART_NAME = {persons: 'Personnes', sources: 'Sources et transcriptions', documents: 'Documents et photos', investigations: 'Enquêtes', sheets: 'Fiches', places: 'Lieux', work: 'Atelier, Journal, Paniers', succession: 'Successions', data: 'Données', maps: 'Cartes et diagrammes', games: 'Trésors', trash: 'Corbeille'};
     const DANS = {personnes: 'persons', personne: 'persons', sources: 'sources', source: 'sources', transcriptions: 'sources', documents: 'documents', document: 'documents', photos: 'documents',
         enquetes: 'investigations', enquete: 'investigations', fiches: 'sheets', fiche: 'sheets', lieux: 'places', lieu: 'places', atelier: 'work', journal: 'work', paniers: 'work', travail: 'work',
-        successions: 'succession', succession: 'succession', donnees: 'data', data: 'data'};
+        successions: 'succession', succession: 'succession', donnees: 'data', data: 'data', cartes: 'maps', carte: 'maps', diagrammes: 'maps', tresors: 'games', tresor: 'games', jeux: 'games', corbeille: 'trash'};
     const SHOW = 10; // résultats montrés par partie avant « Voir les autres »
     const readK = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } };
     const writeK = mut => { if (kiosk()) return; const v = readK(); mut(v); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) {} };
@@ -62,7 +63,7 @@
     /** l'état de l'écran (cette séance) */
     const cur = {q: '', o: null, crit: false, help: false, res: null, sort: pick(P0.sort, ['rel', 'date', 'name', 'rand'], 'rel'), closed: new Set(), more: new Set(), choices: null, seq: 0, eseq: 0, say: null,
         ctl: null, loading: null, took: null, stopped: false, cached: false, crs: {tab: 'main', find: '', folded: new Set(), whoMode: '', suggests: []}, bar: null,
-        view: pick(P0.view, ['list', 'frise', 'count'], 'list'), group: pick(P0.group, ['part', 'year', 'name', 'place', 'type'], 'part'), countBy: pick(P0.countBy, ['metier', 'place', 'year', 'name', 'type'], 'metier'),
+        view: pick(P0.view, ['list', 'frise', 'count', 'map'], 'list'), group: pick(P0.group, ['part', 'year', 'name', 'place', 'type'], 'part'), countBy: pick(P0.countBy, ['metier', 'place', 'year', 'name', 'type'], 'metier'),
         one: !!P0.one, hs: {q: '', lv: pick(Number(P0.helpLv), [1, 2, 3], 3), open: new Set(['mots'])}, cmp: null, prev: null, alertHits: {}, alertsChecked: false};
     const cache = new Map(); // « q \n o \n partie » → {ver, r} (la mémoire de cette séance)
 
@@ -91,14 +92,16 @@
         const t = BAR()?.tokens(q).filter(x => x.canon === 'dans').pop();
         let ps = t ? [...new Set(fold(t.value).split(/[,+]/).map(w => DANS[w.trim()]).filter(Boolean))] : [];
         if (!ps.length) ps = Array.isArray(o?.parts) && o.parts.length ? o.parts : DEF_PARTS;
-        if (kiosk()) ps = ps.filter(p => p !== 'work' && p !== 'succession');
+        if (kiosk()) ps = ps.filter(p => !['work', 'succession', 'maps', 'games', 'trash'].includes(p));
         return ps.length ? ps : ['persons'];
     }
     const partsNow = () => partsFor(cur.q, cur.o);
 
     /* ═════ le serveur ═════ */
     const api = (a, q, opt) => A().api(a, q, opt);
-    const params = () => ({q: cur.q, o: JSON.stringify(cur.o)});
+    // 🔎 « work » : avec:vu-récemment → les fiches vues récemment (genealogie-dashboard-recent-people), envoyées avec la recherche
+    const withSeen = o => { if (!BAR()?.hasFlag(cur.q, 'avec', 'vu-recemment')) return o; let ids = []; try { ids = JSON.parse(localStorage.getItem('genealogie-dashboard-recent-people') || '[]').map(x => Number(x?.id)).filter(Boolean).slice(0, 60); } catch (_) {} return {...o, f: {...(o.f || {}), vuids: ids}}; };
+    const params = () => ({q: cur.q, o: JSON.stringify(withSeen(cur.o))});
     let explainTimer = 0, searchTimer = 0;
     function scheduleExplain() { clearTimeout(explainTimer); explainTimer = setTimeout(explain, 220); }
     async function explain() {
@@ -327,6 +330,13 @@
     const CHIP_ICON = {parts: '📂', who: '👥', when: '📅', where: '📍', docs: '📄', state: '✔', 'f:pendant': '🌍', 'f:metier': '⚒', 'f:metierpere': '⚒', 'f:sexe': '👤', 'f:statut': '👤', 'f:nom': '👤', 'f:prenom': '👤',
         'f:enfants': '👪', 'f:mariages': '👪', 'f:sansparents': '👪', 'f:sansconjoint': '👪', 'f:agedeces': '⏳', 'f:agemariage': '⏳', 'f:distance': '📍', 'f:migration': '📍', 'f:etranger': '📍', 'f:lieude': '📍',
         'f:cote': '📜', 'f:sources2': '📜', 'f:correspondant': '🖼', 'f:enquete': '🧩', 'f:favori': '🧩', 'f:max': '📊', 'f:mpf': '⚔', 'f:succession': '💰'};
+    // 🔎 « pers »
+    Object.assign(CHIP_ICON, {'f:cousins': '👥', 'f:ligneepere': '👥', 'f:ligneemere': '👥', 'f:contemporains': '👥', 'f:memelieu': '👥', 'f:mois': '📅', 'f:jour': '📅', 'f:saison': '📅', 'f:calendrier': '📅',
+        'f:ecartage': '⏳', 'f:dureemariage': '⏳', 'f:delaibapteme': '⏳', 'f:agemere': '⏳', 'f:agepere': '⏳', 'f:champ': '🔤', 'f:proche': '🔤', 'f:lfautes': '🔤', 'f:lprenoms': '🔤', 'f:lanciens': '🔤'});
+    // 🔎 « fam »
+    Object.assign(CHIP_ICON, {'f:zone': '📍', 'f:altitude': '📍', 'f:communedisparue': '📍', 'f:veuf': '👪', 'f:naturel': '👪', 'f:placement': '👪', 'f:jumeau': '👪', 'f:mariagecousins': '👪', 'f:recompose': '👪',
+        'f:implexe': '👪', 'f:rang': '👪', 'f:acte': '📜', 'f:registre': '📜', 'f:cite': '📜', 'f:contradiction': '📜', 'f:preuve': '📜', 'f:signe': '📜', 'f:marge': '📜', 'f:langue': '📜',
+        'f:famillemetier': '⚒', 'f:chgmetier': '⚒', 'f:metierdisparu': '⚒', 'f:proprietaire': '⚒', 'f:noble': '⚒', 'f:clerge': '⚒', 'f:elu': '⚒', 'f:saitlire': '⚒', 'f:diplome': '⚒'});
     function drawChips(chips) {
         const box = page$()?.querySelector('[data-tc-chips]'); if (!box) return;
         box.innerHTML = `${chips.length ? `<span class="tc-note">${esc(T('Critères ajoutés :'))}</span>` : ''}${chips.map(c => `<span class="tc-chip" data-tc-chip="${esc(c.k)}">${CHIP_ICON[c.k] || '•'} ${esc(c.t)}<button type="button" class="tc-chip-x" data-tc-unchip="${esc(c.k)}" aria-label="${esc(T('Retirer ce critère : {x}', {x: c.t}))}">✕</button></span>`).join('')}
@@ -416,7 +426,7 @@
         else if (k === 'accents') tick('accents', true);
         else if (k === 'word') tick('word', false);
         else if (k === 'nocrit') { run(BAR().removeWhere(cur.q, () => true)); scheduleExplain(); return; }
-        else if (k === 'all') { cur.o.parts = PARTS.map(p => p[0]).filter(p => p !== 'data'); savePrefs(); run(BAR().removeWhere(cur.q, t => t.canon === 'dans')); scheduleExplain(); if (cur.crit) drawCrit(); return; }
+        else if (k === 'all') { cur.o.parts = PARTS.map(p => p[0]).filter(p => p !== 'data' && p !== 'trash'); savePrefs(); run(BAR().removeWhere(cur.q, t => t.canon === 'dans')); scheduleExplain(); if (cur.crit) drawCrit(); return; }
         if (cur.crit) drawCrit();
         run(); scheduleExplain();
     }
@@ -482,6 +492,16 @@
             case 'succ_act': return ext.successions?.open?.(id);
             case 'succ_case': return ext.successoral?.openCase?.(id);
             case 'data': return openData(it);
+            // 🔎 « pers » : Cartes et diagrammes, Trésors, Corbeille
+            case 'diagram': return ext.openDiagram?.(id);
+            case 'cmap': return ext.mesCartes?.open?.(id);
+            case 'oldmap': S().listType = 'old_maps'; return app.setModule?.('listes');
+            case 'tresor': return ext.tresors?.open?.(it.o?.kind || '');
+            case 'tresormes': return ext.tresors?.open?.(`atelier-${id}`);
+            case 'tr_diagram': if (ext.diagrammesOnglet?.on?.()) return ext.diagrammesOnglet.go?.({view: 'trash', nav: 'trash', id: 0, door: 'ask', model: -1});
+                return toast(T('« {x} » est dans la corbeille des diagrammes (onglet 📈 Diagrammes) : on peut l’y remettre pendant 30 jours.', {x: it.t}));
+            case 'tr_atelier': return go('enquetes', {enquetesTab: 'atelier', currentInvestigationId: 0, atelier: {...(s.atelier || {}), project: Number(it.o?.project) || 0}});
+            case 'tr_cmap': case 'tr_layer': case 'tr_succ': case 'tr_sacte': return toast(T('« {x} » est dans la corbeille ({l}) : ouvre sa partie pour le remettre.', {x: it.t, l: it.l}));
         }
         return null;
     }

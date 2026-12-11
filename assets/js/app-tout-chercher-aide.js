@@ -168,6 +168,107 @@
                 r('mét…', 'le début d’une clé : la barre propose « métier: » ; ↑ ↓ pour choisir, Entrée pour prendre, Échap pour fermer', '', 2),
                 r('■ Arrêter', 'arrête une recherche trop longue : ce qui est déjà arrivé reste', '', 3)]]]],
     ];
+    /* 🔎 « pers » (lib/tout_chercher_pers.php) : rangées dans leurs familles */
+    {
+        const fam = k => FAMILIES.find(f => f[0] === k)?.[3], sub = (k, s) => fam(k)?.find(x => x[0] === s)?.[2];
+        fam('lire')?.push(['autrement', 'Lire les mots autrement', [
+            r('lire:fautes', 'les noms de personnes à une ou deux lettres près : Mazaut trouve aussi MAZAULT', 'Mazaut lire:fautes', 2),
+            r('lire:prénoms', 'les autres formes d’un prénom : Jean ≈ Jehan, Johannes, Jeannot', 'Jean lire:prénoms', 2),
+            r('lire:anciens-noms', 'un ancien nom de commune trouve ceux qui y sont nés, mariés ou morts', 'Montagut lire:anciens-noms', 2),
+            r('champ:', 'les mots seulement dans un champ : nom, prénom, métier, note, lieu, titre', 'Valombre champ:nom', 2),
+            r('proche:', 'les mots cherchés à 3 mots au plus l’un de l’autre, dans le même texte', 'Pierre MAZAUD proche:3', 3)]]);
+        fam('dates')?.push(['calendrier', 'Mois, jours, saisons et calendriers', [
+            r('mois:', 'un événement tel mois (mois:mai+juin pour plusieurs)', 'événement:mariage mois:mai', 2),
+            r('jour:', 'un jour de la semaine (dates complètes seulement)', 'jour:dimanche', 2),
+            r('saison:', 'hiver (décembre à février), printemps, été, automne', 'saison:hiver', 2),
+            r('calendrier:', 'une date écrite en calendrier républicain ou julien', 'calendrier:républicain', 2)]]);
+        sub('personnes', 'ages')?.push(r('écart-âge:', 'des époux nés à 10 ans ou plus d’écart', 'écart-âge:10..', 2),
+            r('âge-mère:', 'né d’une mère de 18 ans ou moins', 'âge-mère:..18', 2),
+            r('âge-père:', 'né d’un père de 50 ans ou plus', 'âge-père:50..', 3),
+            r('durée-mariage:', 'un mariage de 40 ans ou plus (jusqu’à la mort du premier des deux)', 'durée-mariage:40..', 3),
+            r('délai-baptême:', 'baptisé de 0 à 3 jours après sa naissance (dates complètes)', 'délai-baptême:0..3', 3));
+        fam('parmi')?.push(['parente', 'La parenté et les proches', [
+            r('cousins:"…"', 'les cousins de quelqu’un : germains, issus de germains…', 'cousins:"Jean MAZAUD"', 2),
+            r('lignée-père:"…"', 'sa lignée de père en fils : ses pères et ses fils', 'lignée-père:"Jean MAZAUD"', 2),
+            r('lignée-mère:"…"', 'sa lignée de mère en fille', 'lignée-mère:"Marie VALOMBRE"', 3),
+            r('contemporains:"…"', 'ceux qui ont un événement entre sa naissance et sa mort', 'contemporains:"Jean MAZAUD"', 3),
+            r('même-lieu:"…"', 'ceux qui ont un événement dans un lieu de sa vie', 'même-lieu:"Jean MAZAUD"', 3)]]);
+        sub('parties', 'dans')?.push(r('dans:cartes', 'Mes cartes, les diagrammes et les cartes anciennes', 'moulin dans:cartes', 3),
+            r('dans:trésors', 'les trésors de la famille (une lettre scellée ne se lit pas avant sa date)', 'tourte dans:trésors', 3),
+            r('dans:corbeille', 'ce qui a été jeté et peut encore être remis', 'Durand dans:corbeille', 3));
+    }
+    /* 🔎 « fam » (lib/tout_chercher_fam.php) : lieux, famille, actes, métiers */
+    {
+        const fam = k => FAMILIES.find(f => f[0] === k)?.[3];
+        fam('lieux')?.push(['terrain', 'Le terrain et les communes', [
+            r('zone:"…"', 'les lieux dans une zone entourée au lasso sur la Carte (✏ Dessiner sur la carte, ou 🔎 dans la zone choisie)', 'zone:"45.1,1.2;45.3,1.2;45.2,1.5"', 2),
+            r('altitude:', 'les lieux à 1000 m ou plus (altitude notée sur le lieu, ou le relief installé)', 'altitude:1000..', 2),
+            r('avec:commune-disparue', 'les communes qui n’existent plus (fusionnées ou supprimées, d’après l’histoire des communes de l’INSEE)', 'avec:commune-disparue', 3)]]);
+        fam('famille')?.push(['situations', 'Situations de famille', [
+            r('avec:veuf', 'veuf ou veuve : le conjoint est mort avant lui ou elle', 'avec:veuf', 2),
+            r('avec:jumeau', 'né le même jour qu’un frère ou une sœur', 'avec:jumeau', 2),
+            r('rang:', 'le rang parmi les enfants : aîné, cadet, benjamin, unique', 'rang:aîné', 2),
+            r('avec:famille-recomposee', 'des enfants de deux mariages', 'avec:famille-recomposee', 2),
+            r('avec:enfant-naturel', 'né sans père connu, ou reconnu plus tard', 'avec:enfant-naturel', 3),
+            r('avec:placement', 'placé, adopté, mis en nourrice', 'avec:placement', 3),
+            r('avec:mariage-cousins', 'les époux ont un ancêtre commun', 'avec:mariage-cousins', 3),
+            r('avec:implexe', 'un ancêtre qui revient plusieurs fois dans l’arbre', 'avec:implexe', 3)]]);
+        fam('sources')?.push(['actes', 'Les actes', [
+            r('acte:', 'le type d’acte : naissance, baptême, mariage, décès, notarial…', 'acte:mariage', 2),
+            r('registre:', 'le registre : paroissial, état-civil, notarial…', 'registre:paroissial', 2),
+            r('cité:', 'cité dans un acte comme parrain, témoin ou déclarant', 'cité:parrain', 2),
+            r('signé:', 'a signé (oui) ou ne sait signer (non)', 'signé:non', 2),
+            r('preuve:', 'où en est la preuve : prouvée, probable, possible, réfutée, à-vérifier', 'preuve:prouvee', 3),
+            r('langue:', 'la langue de l’acte', 'langue:latin', 3),
+            r('avec:mention-marginale', 'un acte avec une mention en marge', 'avec:mention-marginale', 3),
+            r('avec:contradiction', 'un même événement noté avec des années ou des lieux différents', 'avec:contradiction', 3)]]);
+        fam('personnes')?.push(['metiers', 'Métiers et condition', [
+            r('famille-métier:', 'une famille de métiers : agriculture, artisanat, commerce, clergé…', 'famille-métier:agriculture', 2),
+            r('avec:changement-metier', 'a eu au moins deux métiers différents', 'avec:changement-metier', 2),
+            r('avec:metier-disparu', 'un métier qui n’existe plus guère', 'avec:metier-disparu', 3),
+            r('avec:proprietaire', 'propriétaire (métier ou cadastre)', 'avec:proprietaire', 3),
+            r('avec:noble · avec:clerge · avec:elu', 'noble, homme d’Église, maire ou élu', 'avec:elu', 3),
+            r('avec:sait-lire', 'sait lire (degré d’instruction des registres matricules)', 'avec:sait-lire', 3),
+            r('diplôme:', 'un diplôme : diplôme:oui pour n’importe lequel', 'diplôme:oui', 3)]]);
+    }
+    /* 🔎 « work » (lib/tout_chercher_work.php) : documents, militaire, biens, ADN, contexte, mon travail, qualité, la carte */
+    {
+        const fam = k => FAMILIES.find(f => f[0] === k)?.[3], sub = (k, s) => fam(k)?.find(x => x[0] === s)?.[2];
+        sub('documents', 'sortes')?.push(r('pages:', 'le nombre de pages d’un document (pages rangées ensemble ; une image seule = 1 page ; un PDF n’est pas compté)', 'pages:2..', 3),
+            r('durée:', 'la durée d’un son ou d’une vidéo, en minutes (mesurée à la première lecture)', 'durée:5..30', 3),
+            r('avec:doublon-image', 'le même fichier d’image en double (sauf les paires dites « pas un doublon »)', 'avec:doublon-image', 3));
+        fam('personnes')?.push(['militaire', 'Militaire, biens, ADN', [
+            r('classe:', 'la classe de la fiche matricule', 'classe:1910..1915', 2),
+            r('régiment:', 'le régiment ou l’unité (fiche matricule, parcours du poilu)', 'régiment:126', 2),
+            r('avec:blessé', 'blessé ou gazé (parcours du poilu, fiche matricule)', 'avec:blessé', 2),
+            r('avec:testament', 'a fait un testament (Héritages et successions) ; aussi les actes et les dossiers', 'avec:testament', 2),
+            r('dot:', 'une dot ou un montant d’un acte, en euros d’aujourd’hui (même calcul que « Combien ça vaut ? », un ordre de grandeur)', 'dot:5000..', 3),
+            r('avec:adn', 'testé ADN (un kit à son nom)', 'avec:adn', 3),
+            r('cm:', 'l’ADN partagé avec une correspondance, en centimorgans', 'cm:100..400', 3),
+            r('haplogroupe:', 'l’haplogroupe Y ou mitochondrial, par son début', 'haplogroupe:R1b', 3)]]);
+        fam('dates')?.push(['contexte', 'Le contexte du jour', [
+            r('liturgie:', 'un événement pendant le Carême ou l’Avent (Pâques calculée chaque année ; calendrier julien avant 1583)', 'liturgie:carême', 2),
+            r('avec:même-jour', 'un événement le même jour qu’un événement de l’histoire (Wikidata, et l’Histoire de l’app)', 'avec:même-jour', 3),
+            r('météo:', 'le temps du jour de l’événement : pluie, neige, gel, chaleur, sec (packs météo installés ; date exacte et lieu situé)', 'météo:neige', 3)]]);
+        sub('travail', 'suivi')?.push(r('état-enquête:', 'les enquêtes en cours, en pause ou terminées, et leurs personnes', 'état-enquête:en-pause', 2),
+            r('avec:tâche', 'une enquête avec un rappel pas encore fait', 'avec:tâche', 2),
+            r('avec:pistes', 'des pistes à creuser (enquêtes, pistes trouvées par l’app)', 'avec:pistes', 2),
+            r('avec:épinglé', 'une note rapide épinglée, ou un panier épinglé', 'avec:épinglé', 3),
+            r('avec:vu-récemment', 'les fiches ouvertes ces derniers temps sur cet appareil', 'avec:vu-récemment', 2),
+            r('importé:', 'ajouté par un import (les 20 derniers, qu’on peut encore annuler) ou par les archives en ligne', 'importé:gedcom', 3),
+            r('saisi-par:', 'saisi par un compte de la famille (proposition acceptée ou saisie directe)', 'saisi-par:Mamie', 3),
+            r('avec:acte-manquant', 'un ancêtre à qui il manque un acte (« Que manque-t-il ? »)', 'avec:acte-manquant', 2),
+            r('avec:fin-de-ligne', 'un ancêtre sans parents connus, une branche fermée, un mur de brique', 'avec:fin-de-ligne', 2));
+        fam('sources')?.push(['qualite', 'Qualité et doutes', [
+            r('avec:incohérence', 'une alerte du Contrôle de la base (dates, âges, lieux…)', 'avec:incohérence', 2),
+            r('avec:doublon', 'un doublon possible (Contrôle de la base)', 'avec:doublon', 2),
+            r('avec:homonyme', 'quelqu’un d’autre porte le même prénom et le même nom', 'avec:homonyme', 2),
+            r('avec:à-vérifier', 'dans la liste 📋 Doutes', 'avec:à-vérifier', 3),
+            r('avec:hypothèse', 'une hypothèse en cours sur cette personne', 'avec:hypothèse', 3),
+            r('avec:à-relire', 'une transcription lue mais pas encore relue', 'avec:à-relire', 3),
+            r('rempli:', 'la fiche remplie à plus de N % (le même calcul que la fiche)', 'rempli:>80', 3)]]);
+        sub('resultats', 'ranger')?.push(r('🗺 Carte', 'les lieux des personnes trouvées sur une carte ; un clic sur un lieu l’ajoute à la barre', 'MAZAUD', 2, {n: 'Voir'}));
+    }
     const LEVELS = [[1, '⭐', 'L’essentiel'], [2, '🔎', 'Plus précis'], [3, '🧪', 'Tout']];
     /** toutes les lignes, avec leur famille et sous-famille */
     function rows() {

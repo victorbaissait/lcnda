@@ -23,8 +23,11 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/tout_chercher_index.php'; // ⚡ l'index du texte (FTS5), la version des données, l'index des 🧰 Données
+require_once __DIR__ . '/tout_chercher_fam.php'; // 🔎 les critères « fam » (où : zone, altitude, commune disparue ; famille ; actes ; métiers)
+require_once __DIR__ . '/tout_chercher_pers.php'; // 🔎 les critères « pers » (où chercher, lire les mots, parmi, quand, âges)
+require_once __DIR__ . '/tout_chercher_work.php'; // 🔎 les critères « work » (documents, militaire, biens, ADN, contexte, mon travail, qualité)
 
-const TC_PARTS = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work', 'succession', 'data'];
+const TC_PARTS = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work', 'succession', 'data', 'maps', 'games', 'trash'];
 const TC_DEFAULT_PARTS = ['persons', 'sources', 'documents', 'investigations', 'sheets', 'places', 'work'];
 const TC_FETCH = 60;       // résultats au plus par sorte
 const TC_COUNT_MAX = 1000; // les comptes s'arrêtent là (« 1 000 et plus »)
@@ -727,7 +730,9 @@ function tc_kinds(PDO $pdo, array $o): array
             'f' => ['who' => 'sc.deceased_id IN (SELECT id FROM temp.tc_who)', 'when_event' => 'tc_year(sc.death_iso) BETWEEN :y1 AND :y2', 'when_added' => 'sc.created_at', 'when_modified' => 'sc.updated_at']];
     }
     foreach ($K as $kk => &$kind) { $kind['f'] += tc_x_filters($pdo, $o, $kk); }
+    if (function_exists('tc_fam_filters')) { foreach ($K as $kk => &$kind) { $kind['f'] += tc_fam_filters($pdo, $o, $kk); } } // 🔎 « fam »
     unset($kind);
+    if (function_exists('tcp_kinds')) { tcp_kinds($pdo, $o, $K); } // 🔎 « pers » : Cartes, Trésors, Corbeille + leurs critères (lib/tout_chercher_pers.php)
     return $K;
 }
 
@@ -814,6 +819,7 @@ function tc_sql(array $n, array $kind, array $o, array $phon, bool $mat = false)
     $subs = [];
     foreach ($kind['via'] as [$tmpl, $cols]) { $subs[] = str_replace('{c}', implode(' OR ', array_map(static fn($c) => tc_col_match($c, $k, $n, $o), $cols)), $tmpl); }
     if (!empty($kind['phon']) && isset($phon[$k])) { $subs[] = $phon[$k]; }
+    if (isset($kind['xtra'][$k])) { $subs[] = $kind['xtra'][$k]; } // 🔤 fautes tolérées, variantes de prénoms, anciens noms (tcp_prepare)
     if ($subs) { $or[] = $kind['id'] . ' IN (' . implode(' UNION ', $subs) . ')'; }
     return '(' . ($or ? implode(' OR ', $or) : '0') . ')';
 }
@@ -855,7 +861,8 @@ function tc_explain_data(PDO $pdo, array $g): array
 function tc_part_names(): array
 {
     return ['persons' => 'Personnes', 'sources' => 'Sources et transcriptions', 'documents' => 'Documents et photos', 'investigations' => 'Enquêtes', 'sheets' => 'Fiches',
-        'places' => 'Lieux', 'work' => 'Atelier, Journal, Paniers', 'succession' => 'Successions', 'data' => 'Données installées'];
+        'places' => 'Lieux', 'work' => 'Atelier, Journal, Paniers', 'succession' => 'Successions', 'data' => 'Données installées',
+        'maps' => 'Cartes et diagrammes', 'games' => 'Trésors', 'trash' => 'Corbeille'];
 }
 
 /** la phrase : « Cherche … » + « Dans : … » + les options et les critères */
@@ -944,6 +951,7 @@ function tc_search_data(PDO $pdo, array $g): array
     $needPers = $want('persons');
     if ($needPers && in_array('x_pendant', $active, true)) { tc_fill_pendant($pdo, (string) $o['f']['pendant']); }
     if ($needPers && (in_array('x_distance', $active, true) || in_array('x_migration', $active, true))) { tc_fill_dist($pdo); }
+    if (function_exists('tc_fam_prepare')) { tc_fam_prepare($pdo, $o, $active); } // 🔎 « fam » : les ensembles de ses critères
     // les paramètres des mots
     $params = [];
     foreach ($terms as $k => $t) {
@@ -962,6 +970,7 @@ function tc_search_data(PDO $pdo, array $g): array
     }
     if (isset($o['f']['sexe'])) { $params[':xsexe'] = $o['f']['sexe']; }
     if (isset($o['f']['statut'])) { $params[':xstatut'] = $o['f']['statut']; }
+    if (function_exists('tc_fam_params')) { $params += tc_fam_params($o); } // 🔎 « fam »
     // 🔊 sons proches : les clés phonétiques des noms de la base proches de chaque mot (lib/recherche_fr.php)
     $phon = [];
     if ($o['phon'] && $needPers && function_exists('rfr_phon')) {
@@ -981,6 +990,8 @@ function tc_search_data(PDO $pdo, array $g): array
     $fetch = (int) ($o['f']['max'] ?? TC_FETCH);
     $groups = []; $skipped = [];
     $kinds = tc_kinds($pdo, $o);
+    if (function_exists('tcp_prepare')) { tcp_prepare($pdo, $o, $ast, $terms, $params, $kinds, $kiosk); } // 🔎 « pers » : ensembles, champ, mots proches, lectures
+    if (function_exists('tcw_prepare')) { tcw_prepare($pdo, $o, $params, $kinds, $kiosk); } // 🔎 « work » : ses ensembles et ses filtres (lib/tout_chercher_work.php)
     $pos = tc_positive_terms($ast);
     $posRx = array_intersect_key($rx, $pos);
     foreach ($kinds as $kk => $kind) {
@@ -1008,6 +1019,7 @@ function tc_search_data(PDO $pdo, array $g): array
                     if (isset($fts[$kk], $params[":m$k"])) {
                         $sql = "INSERT OR IGNORE INTO temp.tc_m{$k}(id) SELECT rowid FROM tc_fts_{$kk} WHERE tc_fts_{$kk} MATCH :m$k" . ($refine ? " AND tc_rx(body, $k)" : '');
                         if (!empty($kind['phon']) && isset($phon[$k])) { $sql .= ' UNION ' . $phon[$k]; }
+                        if (isset($kind['xtra'][$k])) { $sql .= ' UNION ' . $kind['xtra'][$k]; }
                         tc_run($pdo, $sql, $params);
                     } else {
                         tc_run($pdo, "INSERT OR IGNORE INTO temp.tc_m{$k}(id) SELECT {$kind['id']} FROM {$kind['from']} WHERE " . ($kind['base'] ?? '1') . ' AND ' . tc_sql($t, $kind, $o, $phon), $params);
@@ -1075,6 +1087,7 @@ function tc_search_data(PDO $pdo, array $g): array
     uasort($groups, static fn($a, $b) => $order[$a['key']] <=> $order[$b['key']]);
     $labels = ['persons' => ['👤', 'Personnes'], 'sources' => ['📜', 'Sources et transcriptions'], 'documents' => ['🖼', 'Documents et photos'], 'investigations' => ['🕵️', 'Enquêtes'],
         'sheets' => ['📒', 'Fiches'], 'places' => ['📍', 'Lieux'], 'work' => ['🧰', 'Atelier, Journal, Paniers'], 'succession' => ['⚖️', 'Successions'], 'data' => ['🧰', 'Données']];
+    $labels += ['maps' => ['🗺', 'Cartes et diagrammes'], 'games' => ['✨', 'Trésors'], 'trash' => ['🗑', 'Corbeille']];
     foreach ($groups as &$gr) { $gr['icon'] = $labels[$gr['key']][0]; $gr['label'] = tc_t($labels[$gr['key']][1]); }
     unset($gr);
     $skip = array_values(array_map(static fn($l) => tc_t($l), array_keys($skipped))); // (noms traduits)
@@ -1280,6 +1293,8 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
                 $items[] = $mk(['k' => 'succ_case', 'id' => (int) $r['id'], 't' => $title, 's' => trim((string) $r['death_date_text']), 'x' => tc_excerpt((string) $r['situation'], $rx), 'l' => tc_t('dossier de succession'), 'y' => $r['y'] ? (int) $r['y'] : null], $title, (string) $r['situation']);
             }
             break;
+        default:
+            if (function_exists('tcp_items')) { $items = tcp_items($pdo, $kk, $rows, $rx, $kiosk); } // 🔎 « pers » : Cartes, Trésors, Corbeille
     }
     return $items;
 }
@@ -1429,6 +1444,9 @@ function tc_clean_f(array $f): array
     }
     foreach (TC_F_FLAG as $k) { if (!empty($f[$k])) { $out[$k] = 1; } }
     if (is_numeric($f['max'] ?? null) && (int) $f['max'] > 0) { $out['max'] = max(5, min(500, (int) $f['max'])); }
+    if (function_exists('tcp_clean_f')) { $out += tcp_clean_f($f); } // 🔎 « pers »
+    if (function_exists('tcw_clean_f')) { $out += tcw_clean_f($f); } // 🔎 « work »
+    if (function_exists('tc_fam_clean_f')) { $out += tc_fam_clean_f($f); } // 🔎 « fam »
     return $out;
 }
 
@@ -1445,7 +1463,10 @@ function tc_bar_keys(): array
         'distance' => 'distance', 'type' => 'type', 'format' => 'format', 'taille' => 'taille', 'largeur' => 'largeur', 'cote' => 'cote', 'correspondant' => 'correspondant',
         'cause' => 'cause', 'branche' => 'branche', 'ascendants' => 'ascendants', 'descendants' => 'descendants', 'etiquette' => 'etiquette', 'liste' => 'liste',
         'panier' => 'panier', 'sosa' => 'sosa', 'enquete' => 'enquete', 'max' => 'max', 'date' => 'date',
-        'lieude' => 'lieude', 'metierpere' => 'metierpere', 'agedeces' => 'agedeces', 'agemariage' => 'agemariage', 'age-au-deces' => 'agedeces', 'age-au-mariage' => 'agemariage'];
+        'lieude' => 'lieude', 'metierpere' => 'metierpere', 'agedeces' => 'agedeces', 'agemariage' => 'agemariage', 'age-au-deces' => 'agedeces', 'age-au-mariage' => 'agemariage']
+        + (function_exists('tcp_bar_keys') ? tcp_bar_keys() : []) // 🔎 « pers »
+        + (function_exists('tcw_bar_keys') ? tcw_bar_keys() : []) // 🔎 « work »
+        + (function_exists('tc_fam_bar_keys') ? tc_fam_bar_keys() : []); // 🔎 « fam »
 }
 
 /** « 1780..1830 », « 1789 », « >1780 », « <1800 », « 8+ » → [de, à] (null : pas de borne) ; null si illisible */
@@ -1495,8 +1516,12 @@ function tc_apply_fields(array $o, array $fields): array
     $parts = ['personnes' => 'persons', 'personne' => 'persons', 'sources' => 'sources', 'source' => 'sources', 'transcriptions' => 'sources', 'documents' => 'documents', 'document' => 'documents', 'photos' => 'documents',
         'enquetes' => 'investigations', 'enquete' => 'investigations', 'fiches' => 'sheets', 'fiche' => 'sheets', 'lieux' => 'places', 'lieu' => 'places', 'atelier' => 'work', 'journal' => 'work', 'paniers' => 'work', 'travail' => 'work',
         'successions' => 'succession', 'succession' => 'succession', 'donnees' => 'data', 'data' => 'data'];
+    $parts += ['cartes' => 'maps', 'carte' => 'maps', 'diagrammes' => 'maps', 'tresors' => 'games', 'tresor' => 'games', 'jeux' => 'games', 'corbeille' => 'trash'];
     foreach ($fields as [$k, $v, $km]) {
         $fv = tc_fold_key($v);
+        if (function_exists('tcp_apply_field') && tcp_apply_field($o, $k, $v, $fv)) { continue; } // 🔎 « pers »
+        if (function_exists('tcw_apply_field') && tcw_apply_field($o, $k, $v, $fv)) { continue; } // 🔎 « work »
+        if (function_exists('tc_fam_apply') && tc_fam_apply($o, $k, $v, $fv)) { continue; } // 🔎 « fam »
         switch ($k) {
             case 'annee': if (($r = tc_range($v)) !== null) { $setYears($r[0], $r[1]); } break;
             case 'avant': if (preg_match('/^-?\d+$/', $v)) { $setYears($o['when']['on'] === 'event' ? $o['when']['from'] : null, (int) $v); } break;
@@ -1597,20 +1622,23 @@ function tc_full_options(PDO $pdo, array $g, bool $kiosk): array
     [$rest, $fields] = tc_fields_extract((string) ($g['q'] ?? ''));
     $o = tc_apply_fields(tc_options($g), $fields);
     $o['f'] = tc_clean_f($o['f']);
-    if ($kiosk) { $o['parts'] = array_values(array_diff($o['parts'], ['work', 'succession'])) ?: ['persons']; }
+    if ($kiosk) { $o['parts'] = array_values(array_diff($o['parts'], ['work', 'succession', 'maps', 'games', 'trash'])) ?: ['persons']; }
     return [tc_resolve($pdo, $o, $kiosk), $rest, $fields];
 }
 
 /** les critères ++ en service (sauf max et « lieu de », qui changent les autres) */
 function tc_f_active(array $o): array
 {
-    return array_values(array_diff(array_keys($o['f']), ['max', 'lieude']));
+    return array_values(array_diff(array_keys($o['f']), ['max', 'lieude'], defined('TCP_PASSIVE') ? TCP_PASSIVE : []));
 }
 
 /** les mots d'un critère ++, pour l'étiquette et la phrase */
 function tc_f_label(string $k, $v): string
 {
-    $rng = static function ($r, string $unit = '') { [$a, $b] = $r; $u = $unit !== '' ? ' ' . $unit : '';
+    if (function_exists('tcp_f_label') && ($s = tcp_f_label($k, $v)) !== null) { return $s; } // 🔎 « pers »
+    if (function_exists('tcw_f_label') && ($s = tcw_f_label($k, $v)) !== null) { return $s; } // 🔎 « work »
+    if (function_exists('tc_fam_label') && ($s = tc_fam_label($k, $v)) !== '') { return $s; } // 🔎 « fam »
+    $rng =static function ($r, string $unit = '') { [$a, $b] = $r; $u = $unit !== '' ? ' ' . $unit : '';
         if ($a !== null && $b !== null) { return $a === $b ? $a . $u : tc_t('de {a} à {b}', ['a' => $a, 'b' => $b]) . $u; }
         return $a !== null ? tc_t('au moins {n}', ['n' => $a]) . $u : tc_t('au plus {n}', ['n' => $b]) . $u; };
     return match ($k) {
