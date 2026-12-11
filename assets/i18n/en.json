@@ -31407,6 +31407,7 @@
  "Détails (zooms)": "Details (zooms)",
  "Détails de l'œuvre": "Details of the work",
  "Détails des recensements": "Census details",
+ "Détails pour le dépannage": "Troubleshooting details",
  "détection simple": "simple detection",
  "Détenteur": "Holder",
  "Déterminant": "Determinant",
@@ -35439,6 +35440,7 @@
   "one": "error",
   "other": "errors"
  },
+ "ERREUR": "ERROR",
  "Erreur / réussi, homme / femme et graphiques prennent des couleurs que tout le monde distingue (palette Okabe-Ito).": "Error / success, man / woman and charts take colours everyone can tell apart (Okabe-Ito palette).",
  "erreur captée": {
   "one": "error caught",
@@ -59600,6 +59602,7 @@
  "naufrage": "shipwreck",
  "Naufrage": "Shipwreck",
  "naufrage en {y}": "shipwreck in {y}",
+ "Navigateur": "Browser",
  "Navigateur par défaut": "Default browser",
  "Navigateurs : vérifier le site…": "Browsers: check the site…",
  "Navigateurs visés : {list}.": "Target browsers: {list}.",
@@ -75052,6 +75055,7 @@
  "Signaler les lieux sans position": "Flag places without a position",
  "Signaler les lignes pas trouvées sur la carte": "Report rows not found on the map",
  "Signaler les zones pas trouvées": "Flag areas not found",
+ "Signaler sur GitHub": "Report on GitHub",
  "Signaler un bug": "Report a bug",
  "Signaler un bug : décris ce qui ne marche pas, un rapport technique sans ta généalogie est préparé": "Report a bug: describe what isn’t working, a technical report without your genealogy is prepared",
  "Signaler une erreur": "Report a mistake",

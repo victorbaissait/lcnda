@@ -31627,6 +31627,7 @@
  "Détails (zooms)": "Dettagli (zoom)",
  "Détails de l'œuvre": "Dettagli dell’opera",
  "Détails des recensements": "Dettagli dei censimenti",
+ "Détails pour le dépannage": "Dettagli per la risoluzione dei problemi",
  "détection simple": "rilevamento semplice",
  "Détenteur": "Detentore",
  "Déterminant": "Determinante",
@@ -35713,6 +35714,7 @@
   "other": "errori",
   "many": "errori"
  },
+ "ERREUR": "ERRORE",
  "Erreur / réussi, homme / femme et graphiques prennent des couleurs que tout le monde distingue (palette Okabe-Ito).": "Errore / riuscito, uomo / donna e grafici prendono colori che tutti distinguono (tavolozza Okabe-Ito).",
  "erreur captée": {
   "one": "errore rilevato",
@@ -60095,6 +60097,7 @@
  "naufrage": "naufragio",
  "Naufrage": "Naufragio",
  "naufrage en {y}": "naufragio nel {y}",
+ "Navigateur": "Browser",
  "Navigateur par défaut": "Browser predefinito",
  "Navigateurs : vérifier le site…": "Browser: verifica il sito…",
  "Navigateurs visés : {list}.": "Browser scelti: {list}.",
@@ -75734,6 +75737,7 @@
  "Signaler les lieux sans position": "Segnala i luoghi senza posizione",
  "Signaler les lignes pas trouvées sur la carte": "Segnala le righe non trovate sulla mappa",
  "Signaler les zones pas trouvées": "Segnala le zone non trovate",
+ "Signaler sur GitHub": "Segnala su GitHub",
  "Signaler un bug": "Segnala un bug",
  "Signaler un bug : décris ce qui ne marche pas, un rapport technique sans ta généalogie est préparé": "Segnala un bug: descrivi cosa non funziona, viene preparato un rapporto tecnico senza la tua genealogia",
  "Signaler une erreur": "Segnala un errore",

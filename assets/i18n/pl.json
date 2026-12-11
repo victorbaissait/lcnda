@@ -31847,6 +31847,7 @@
  "Détails (zooms)": "Szczegóły (zbliżenia)",
  "Détails de l'œuvre": "Szczegóły dzieła",
  "Détails des recensements": "Szczegóły spisów",
+ "Détails pour le dépannage": "Szczegóły do rozwiązywania problemów",
  "détection simple": "proste wykrywanie",
  "Détenteur": "Posiadacz",
  "Déterminant": "Wyznacznik",
@@ -35987,6 +35988,7 @@
   "many": "błędów",
   "other": "błędy"
  },
+ "ERREUR": "BŁĄD",
  "Erreur / réussi, homme / femme et graphiques prennent des couleurs que tout le monde distingue (palette Okabe-Ito).": "Błąd / sukces, mężczyzna / kobieta i wykresy dostają kolory, które każdy rozróżnia (paleta Okabe-Ito).",
  "erreur captée": {
   "one": "zarejestrowany błąd",
@@ -60590,6 +60592,7 @@
  "naufrage": "katastrofa morska",
  "Naufrage": "Zatonięcie",
  "naufrage en {y}": "zatonięcie w {y}",
+ "Navigateur": "Przeglądarka",
  "Navigateur par défaut": "Domyślna przeglądarka",
  "Navigateurs : vérifier le site…": "Przeglądarki: sprawdź stronę…",
  "Navigateurs visés : {list}.": "Wybrane przeglądarki: {list}.",
@@ -76416,6 +76419,7 @@
  "Signaler les lieux sans position": "Zgłaszaj miejsca bez pozycji",
  "Signaler les lignes pas trouvées sur la carte": "Zgłaszaj wiersze nieznalezione na mapie",
  "Signaler les zones pas trouvées": "Zgłaszaj nieznalezione obszary",
+ "Signaler sur GitHub": "Zgłoś na GitHub",
  "Signaler un bug": "Zgłoś błąd",
  "Signaler un bug : décris ce qui ne marche pas, un rapport technique sans ta généalogie est préparé": "Zgłoś błąd: opisz, co nie działa, przygotujemy raport techniczny bez twojej genealogii",
  "Signaler une erreur": "Zgłoś błąd",

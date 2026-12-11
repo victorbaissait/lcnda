@@ -31407,6 +31407,7 @@
  "Détails (zooms)": "Details (zooms)",
  "Détails de l'œuvre": "Details van het werk",
  "Détails des recensements": "Details van de volkstellingen",
+ "Détails pour le dépannage": "Details voor probleemoplossing",
  "détection simple": "eenvoudige detectie",
  "Détenteur": "Houder",
  "Déterminant": "Determinant",
@@ -35439,6 +35440,7 @@
   "one": "fout",
   "other": "fouten"
  },
+ "ERREUR": "FOUT",
  "Erreur / réussi, homme / femme et graphiques prennent des couleurs que tout le monde distingue (palette Okabe-Ito).": "Fout / gelukt, man / vrouw en grafieken krijgen kleuren die iedereen onderscheidt (Okabe-Ito-palet).",
  "erreur captée": {
   "one": "vastgelegde fout",
@@ -59600,6 +59602,7 @@
  "naufrage": "schipbreuk",
  "Naufrage": "Schipbreuk",
  "naufrage en {y}": "schipbreuk in {y}",
+ "Navigateur": "Browser",
  "Navigateur par défaut": "Standaardbrowser",
  "Navigateurs : vérifier le site…": "Browsers: site controleren…",
  "Navigateurs visés : {list}.": "Gekozen browsers: {list}.",
@@ -75052,6 +75055,7 @@
  "Signaler les lieux sans position": "Plaatsen zonder positie melden",
  "Signaler les lignes pas trouvées sur la carte": "Rijen melden die niet op de kaart staan",
  "Signaler les zones pas trouvées": "Niet-gevonden gebieden melden",
+ "Signaler sur GitHub": "Melden op GitHub",
  "Signaler un bug": "Bug melden",
  "Signaler un bug : décris ce qui ne marche pas, un rapport technique sans ta généalogie est préparé": "Bug melden: beschrijf wat niet werkt, er wordt een technisch rapport zonder je genealogie klaargemaakt",
  "Signaler une erreur": "Fout melden",

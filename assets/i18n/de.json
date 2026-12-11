@@ -31407,6 +31407,7 @@
  "Détails (zooms)": "Ausschnitte (Zooms)",
  "Détails de l'œuvre": "Details des Werks",
  "Détails des recensements": "Details der Volkszählungen",
+ "Détails pour le dépannage": "Details zur Fehlerbehebung",
  "détection simple": "einfache Erkennung",
  "Détenteur": "Inhaber",
  "Déterminant": "Determinante",
@@ -35439,6 +35440,7 @@
   "one": "Fehler",
   "other": "Fehler"
  },
+ "ERREUR": "FEHLER",
  "Erreur / réussi, homme / femme et graphiques prennent des couleurs que tout le monde distingue (palette Okabe-Ito).": "Fehler / Erfolg, Mann / Frau und Diagramme bekommen Farben, die alle unterscheiden (Okabe-Ito-Palette).",
  "erreur captée": {
   "one": "erfasster Fehler",
@@ -59600,6 +59602,7 @@
  "naufrage": "Schiffbruch",
  "Naufrage": "Schiffbruch",
  "naufrage en {y}": "Schiffbruch {y}",
+ "Navigateur": "Browser",
  "Navigateur par défaut": "Standardbrowser",
  "Navigateurs : vérifier le site…": "Browser: Website prüfen…",
  "Navigateurs visés : {list}.": "Zielbrowser: {list}.",
@@ -75052,6 +75055,7 @@
  "Signaler les lieux sans position": "Orte ohne Position melden",
  "Signaler les lignes pas trouvées sur la carte": "Nicht auf der Karte gefundene Zeilen melden",
  "Signaler les zones pas trouvées": "Nicht gefundene Gebiete melden",
+ "Signaler sur GitHub": "Auf GitHub melden",
  "Signaler un bug": "Fehler melden",
  "Signaler un bug : décris ce qui ne marche pas, un rapport technique sans ta généalogie est préparé": "Fehler melden: Beschreibe, was nicht funktioniert, ein technischer Bericht ohne deine Genealogie wird vorbereitet",
  "Signaler une erreur": "Fehler melden",
