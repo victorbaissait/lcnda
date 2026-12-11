@@ -19,7 +19,9 @@
         gris: ['#222222', '#444444', '#666666', '#888888', '#aaaaaa', '#cccccc']};
     const FONT = 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
     /** la police du dessin : celle d'un style (o.font, choisie avec la liste des polices E5), sinon celle de l'app ; rien qui puisse sortir de l'attribut */
-    const fontOf = o => { const f = String(o?.font || '').replace(/[^\p{L}\p{N} _\-]/gu, '').trim().slice(0, 60); return f ? `'${f}', ${FONT}` : FONT; };
+    // ⚙️ Personnaliser ++ (heritage-diagram-perso-plus2.js) : o.p2 → ext.diagramRender.p2 = {geom, stats, fill, bar, labels, font} ; sans o.p2, rien ne change
+    const P2 = spec => { const h = ext.diagramRender?.p2, p = spec?.o?.p2; return h && p && typeof p === 'object' && !Array.isArray(p) && Object.keys(p).length ? h : null; };
+    const fontOf = o => { const b = o?.p2 && ext.diagramRender?.p2?.font?.(o, 'body'); if (b) return b; const f = String(o?.font || '').replace(/[^\p{L}\p{N} _\-]/gu, '').trim().slice(0, 60); return f ? `'${f}', ${FONT}` : FONT; };
 
     /* ─── Petits outils ─── */
     const num = v => { if (typeof v === 'number') return Number.isFinite(v) ? v : 0; const n = parseFloat(String(v ?? '').replace(/[\s  ]/g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
@@ -145,7 +147,7 @@
         const ttl = txc(o, 'title'), sub = txc(o, 'sub'), kT = clamp(num(ttl.size) || 1, .3, 6), kS = clamp(num(sub.size) || 1, .3, 6);
         const alT = ['left', 'right'].includes(o.titleAlign) ? o.titleAlign : '', alS = ['left', 'right', 'center'].includes(sub.align) ? (sub.align === 'center' ? '' : sub.align) : alT;
         const axT = a => (a === 'left' ? pad : a === 'right' ? W - pad : W / 2), anT = a => (a === 'left' ? 'start' : a === 'right' ? 'end' : 'middle');
-        const styT = (c, el) => { const st = txStyle(o, el, ''), ff = st.font ? ` font-family="${esc(st.font)}"` : ''; return {st, ff}; };
+        const styT = (c, el) => { const st = txStyle(o, el, ''); if (!st.font && o.p2) st.font = ext.diagramRender?.p2?.font?.(o, 'title') || ''; const ff = st.font ? ` font-family="${esc(st.font)}"` : ''; return {st, ff}; };
         const withFont = (svgText, ff) => (ff ? svgText.replace('<text ', `<text${ff} `) : svgText);
         if (o.title && !cqHide('titre')) { const {st, ff} = styT(ttl, 'title'); head += tag('dg-title', withFont(T(axT(alT), y + fs * .9 * kT, o.title, {size: fs * 1.6 * kT, weight: st.weight || 700, anchor: anT(alT), ...(st.fill ? {fill: esc(st.fill)} : {})}), ff)); y += fs * 2.2 * kT; }
         if (o.subtitle && !cqHide('titre')) { const {st, ff} = styT(sub, 'sub'); head += tag('dg-subtitle', withFont(T(axT(alS), y + fs * .6 * kS, o.subtitle, {size: fs * 1.05 * kS, anchor: anT(alS), fill: st.fill ? esc(st.fill) : fg, style: 'italic', ...(st.weight ? {weight: st.weight} : {})}), ff)); y += fs * 1.8 * kS; }
@@ -418,6 +420,10 @@
         // ⚙️ même échelle imposée (petits multiples, lecture dans le temps) : l'axe ne bouge pas d'un dessin à l'autre
         if (Number.isFinite(o.__lo) && Number.isFinite(o.__hi) && o.__hi > o.__lo) { lo = o.__lo; hi = o.__hi; }
         if (pct) { lo = 0; hi = 100; }
+        const p2 = P2(spec), pg = p2 ? p2.geom(spec, mode) : null, labs = p2 ? [] : null, pts = p2 ? [] : null, st2 = p2 ? p2.stats(spec, flatMain) : null;
+        // ⚙️ axe coupé (o.p2.ax.brk) : l'axe des valeurs commence près du plus petit, pas à 0
+        const brk = !!pg?.brk && !stacked && !pct && !o.log && flatMain.length > 0 && Math.min(...flatMain) > 0 && !(num(o.min) || o.min === '0') && !(Number.isFinite(o.__lo) && Number.isFinite(o.__hi));
+        if (brk) { const mn = Math.min(...flatMain); lo = Math.max(0, mn - (hi - mn) * .15); }
         // ⚙️ échelle logarithmique : seulement pour des valeurs toutes positives, sans empilement
         const pos = flatMain.filter(v => v > 0), log = !!o.log && !stacked && !pct && pos.length > 0 && flatMain.every(v => v > 0);
         const tk = log ? logTicks(Math.min(...pos, Number.isFinite(o.__lo) && o.__lo > 0 ? o.__lo : Infinity), Math.max(...pos, Number.isFinite(o.__hi) ? o.__hi : 0)) : ticks(lo, hi, 5); lo = tk.lo; hi = tk.hi;
@@ -429,23 +435,28 @@
         const right = tk2 ? Math.max(...tk2.ticks.map(v => textW(fmt(v), fs * .85))) + 12 : 0;
         const plotW = W - catLab - 6 - right, n = cats.length;
         const slot = (horiz ? 0 : plotW) / n;
-        const rot = !horiz && Math.max(...cats.map(c => textW(c.label, fs * .9))) > slot * .95;
-        const bottom = horiz ? fs * 1.6 : rot ? Math.min(140, Math.max(...cats.map(c => textW(c.label, fs * .9))) * .72 + fs) : fs * 1.8;
+        const rotD = !horiz && pg && pg.rot !== null ? pg.rot : !horiz && Math.max(...cats.map(c => textW(c.label, fs * .9))) > slot * .95 ? 40 : 0, rot = rotD > 0;
+        const bottom = horiz ? fs * 1.6 : rot ? Math.min(rotD >= 80 ? 160 : 140, Math.max(...cats.map(c => textW(c.label, fs * .9))) * (rotD >= 80 ? 1 : .72) + fs) : fs * 1.8;
         const plotH = horiz ? n * clamp(fs * 2.2 * Math.max(1, stacked ? 1 : series.length * .7), 14, 80) : clamp(num(o.height) || W * .45, 120, 1600);
         const x0 = catLab, y0 = 6, lw = clamp(num(o.lineW) || 2.5, .5, 12);
         let svg = '';
         tk.ticks.forEach(v => { const grid = v === 0 ? '' : ' class="dg-grid"'; if (horiz) { const x = x0 + V(v) * plotW; svg += `<line${grid} x1="${r2(x)}" y1="${y0}" x2="${r2(x)}" y2="${r2(y0 + plotH)}" stroke="currentColor" stroke-opacity="${v === 0 ? .5 : .12}"/>` + T(x, y0 + plotH + fs, tl(v), {size: fs * .85, anchor: 'middle'}); }
             else { const y = y0 + plotH - V(v) * plotH; svg += `<line${grid} x1="${x0}" y1="${r2(y)}" x2="${r2(x0 + plotW)}" y2="${r2(y)}" stroke="currentColor" stroke-opacity="${v === 0 ? .5 : .12}"/>` + T(x0 - 6, y, tl(v), {size: fs * .85, anchor: 'end'}); } });
         if (tk2) tk2.ticks.forEach(v => { const y = y0 + plotH - V2(v) * plotH; svg += T(x0 + plotW + 6, y, fmt(v), {size: fs * .85, fill: series[y2].color}); });
+        if (brk && lo > 0) { const m = fs * .45; svg += horiz ? `<g class="dg-brk"><rect x="${r2(x0 - m * .5)}" y="${r2(y0 + plotH - m * 2.2)}" width="${r2(m)}" height="${r2(m * 1.6)}" fill="${o.bg === 'custom' ? color(o.bgColor, '#fff') : '#fff'}"/><path d="M${r2(x0 - m)} ${r2(y0 + plotH - m * .6)}l${r2(m * 2)} ${r2(-m * .7)}M${r2(x0 - m)} ${r2(y0 + plotH - m * 1.4)}l${r2(m * 2)} ${r2(-m * .7)}" stroke="currentColor" stroke-width="1.2" fill="none"/></g>`
+            : `<g class="dg-brk"><rect x="${r2(x0 - m)}" y="${r2(y0 + plotH - m * 1.6)}" width="${r2(m * 2)}" height="${r2(m)}" fill="${o.bg === 'custom' ? color(o.bgColor, '#fff') : '#fff'}"/><path d="M${r2(x0 - m)} ${r2(y0 + plotH - m * .9)}l${r2(m * 2)} ${r2(-m * .7)}M${r2(x0 - m)} ${r2(y0 + plotH - m * 1.6)}l${r2(m * 2)} ${r2(-m * .7)}" stroke="currentColor" stroke-width="1.2" fill="none"/></g>`; }
         const band = (horiz ? plotH : plotW) / n;
         const showV = o.values !== false;
+        // ⚙️ o.p2 : les nombres écrits sont posés à la fin (étiquettes qui ne se chevauchent pas, max / min / dernier) ; ax, ay : le point qu'ils désignent
+        const VAL = (x, y, s, opt, ax = x, ay = y) => { if (labs) labs.push({x, y, s, ...opt, ax, ay}); else svg += T(x, y, s, opt); };
         const curve = (s, j, VV) => {
-            const pts = cats.map((c, i) => c.off ? null : [x0 + band * (i + .5), y0 + plotH - VV(vals[i][j]) * plotH]);
-            let d = '', pen = false; pts.forEach(p => { if (!p) { pen = false; return; } d += (pen ? 'L' : 'M') + r2(p[0]) + ' ' + r2(p[1]) + ' '; pen = true; });
-            const on = pts.filter(Boolean), base = r2(y0 + plotH - VV(Math.max(VV === V ? lo : tk2.lo, 0)) * plotH);
+            const ps = cats.map((c, i) => c.off ? null : [x0 + band * (i + .5), y0 + plotH - VV(vals[i][j]) * plotH]);
+            let d = '', pen = false; ps.forEach(p => { if (!p) { pen = false; return; } d += (pen ? 'L' : 'M') + r2(p[0]) + ' ' + r2(p[1]) + ' '; pen = true; });
+            const on = ps.filter(Boolean), base = r2(y0 + plotH - VV(Math.max(VV === V ? lo : tk2.lo, 0)) * plotH);
             if (mode === 'area' && VV === V && on.length) svg += `<path d="${d}L${r2(on[on.length - 1][0])} ${base} L${r2(on[0][0])} ${base} Z" fill="${s.color}" fill-opacity=".25"/>`;
             if (d) svg += `<path d="${d.trim()}" fill="none" stroke="${s.color}" stroke-width="${lw}" stroke-linejoin="round"${VV !== V ? ' stroke-dasharray="6 3"' : ''}/>`;
-            pts.forEach((p, i) => { if (!p) return; svg += `<circle cx="${r2(p[0])}" cy="${r2(p[1])}" r="3.5" fill="${s.color}"${pidAttr(cats[i], j, cats[i].label)}><title>${esc(cats[i].label)} — ${esc(s.name)} : ${fmt(vals[i][j])}${esc(unit)}</title></circle>`; if (showV && n <= 24) svg += T(p[0], p[1] - fs * .8, fmt(vals[i][j]), {size: fs * .8, anchor: 'middle'}); });
+            ps.forEach((p, i) => { if (!p) return; const pc = p2 ? p2.fill(spec, vals[i][j], s.color, st2) : s.color; if (pts) pts.push({x: p[0], y: p[1], v: vals[i][j], i, j, cat: cats[i].label, ser: s.name, color: pc});
+                svg += `<circle cx="${r2(p[0])}" cy="${r2(p[1])}" r="3.5" fill="${pc}"${pidAttr(cats[i], j, cats[i].label)}><title>${esc(cats[i].label)} — ${esc(s.name)} : ${fmt(vals[i][j])}${esc(unit)}</title></circle>`; if (showV && n <= 24) VAL(p[0], p[1] - fs * .8, fmt(vals[i][j]), {size: fs * .8, anchor: 'middle'}, p[0], p[1]); });
         };
         if (fk) { const pts = cats.map((c, i) => (c.off || !fk.at(i) ? null : [x0 + band * (i + .5), ...fk.at(i).map(v => y0 + plotH - V(v) * plotH)])).filter(Boolean), fc = color(o.bandColor, series[fk.of].color);
             if (pts.length > 1) svg += `<path d="M${pts.map(p => `${r2(p[0])} ${r2(p[2])}`).join('L')}L${[...pts].reverse().map(p => `${r2(p[0])} ${r2(p[1])}`).join('L')}Z" fill="${fc}" fill-opacity="${r2(clamp(num(o.bandOp) || 22, 5, 90) / 100)}" stroke="none"><title>${esc(fk.label)}</title></path>`; }
@@ -455,22 +466,26 @@
             cats.forEach((c, i) => {
                 if (c.off) return;
                 let accP = 0, accN = 0;
-                const gw = band * .78, bw = stacked ? gw : gw / bars.length;
+                const gw = band * (pg ? 1 - pg.gap : .78), bw = stacked ? gw : gw / bars.length, bk = pg ? 1 - pg.inner : .92; // ⚙️ o.p2.gap, o.p2.inner : l'espace entre les groupes, entre les barres d'un groupe
                 bars.forEach(([s, j], jj) => {
                     const v = vals[i][j]; let a, b;
                     if (stacked) { if (v >= 0) { a = accP; b = accP += v; } else { a = accN; b = accN += v; } } else { a = 0; b = v; }
-                    const pa = V(Math.max(lo, Math.min(a, b))), pb = V(Math.min(hi, Math.max(a, b))), fill = single ? c.color : s.color;
+                    const pa = V(Math.max(lo, Math.min(a, b))), pb = V(Math.min(hi, Math.max(a, b))), fill0 = single ? c.color : s.color, fill = p2 ? p2.fill(spec, v, fill0, st2) : fill0;
                     const tip = `<title>${esc(c.label)}${single ? '' : ' — ' + esc(s.name)} : ${fmt(c.v[j])}${esc(unit)}${pct ? ` (${fmt(v, 1)} %)` : ''}</title>`;
-                    if (horiz) { const y = y0 + band * i + (band - gw) / 2 + (stacked ? 0 : jj * bw); svg += `<rect x="${r2(x0 + pa * plotW)}" y="${r2(y)}" width="${r2(Math.max(0, (pb - pa) * plotW))}" height="${r2(bw * .92)}" fill="${fill}"${pidAttr(c, j, c.label)}>${tip}</rect>`;
-                        if (showV && !stacked && v) svg += T(x0 + pb * plotW + 4, y + bw * .46, fmt(v) + unit, {size: fs * .8}); }
-                    else { const x = x0 + band * i + (band - gw) / 2 + (stacked ? 0 : jj * bw); svg += `<rect x="${r2(x)}" y="${r2(y0 + plotH - pb * plotH)}" width="${r2(bw * .92)}" height="${r2(Math.max(0, (pb - pa) * plotH))}" fill="${fill}"${pidAttr(c, j, c.label)}>${tip}</rect>`;
-                        if (showV && v && (stacked ? (pb - pa) * plotH > fs * 1.2 : true) && bw > fs * 1.2) svg += stacked ? T(x + bw * .46, y0 + plotH - (pa + pb) / 2 * plotH, fmt(v, pct ? 0 : 2), {size: fs * .75, anchor: 'middle', fill: contrast(fill)}) : T(x + bw * .46, y0 + plotH - pb * plotH - fs * .6, fmt(v), {size: fs * .78, anchor: 'middle'}); }
+                    // ⚙️ o.p2 : une barre peut être faite de pictogrammes (p2.bar) ; pts : le bout de chaque barre (max, min, dernier)
+                    const bar = (bx, by, bwd, bht, end) => { const alt = p2 ? p2.bar(spec, {horiz, x: bx, y: by, w: bwd, h: bht, fill, v, stacked, attrs: pidAttr(c, j, c.label), tip}) : null;
+                        if (pts && !stacked) pts.push({x: end[0], y: end[1], v, i, j, cat: c.label, ser: s.name, color: fill}); return alt || `<rect x="${r2(bx)}" y="${r2(by)}" width="${r2(bwd)}" height="${r2(bht)}" fill="${fill}"${pidAttr(c, j, c.label)}>${tip}</rect>`; };
+                    if (horiz) { const y = y0 + band * i + (band - gw) / 2 + (stacked ? 0 : jj * bw); svg += bar(x0 + pa * plotW, y, Math.max(0, (pb - pa) * plotW), bw * bk, [x0 + pb * plotW, y + bw * bk / 2]);
+                        if (showV && !stacked && v) VAL(x0 + pb * plotW + 4, y + bw * bk / 2, fmt(v) + unit, {size: fs * .8}, x0 + pb * plotW, y + bw * bk / 2); }
+                    else { const x = x0 + band * i + (band - gw) / 2 + (stacked ? 0 : jj * bw); svg += bar(x, y0 + plotH - pb * plotH, bw * bk, Math.max(0, (pb - pa) * plotH), [x + bw * bk / 2, y0 + plotH - pb * plotH]);
+                        if (showV && v && (stacked ? (pb - pa) * plotH > fs * 1.2 : true) && bw > fs * 1.2) { if (stacked) VAL(x + bw * bk / 2, y0 + plotH - (pa + pb) / 2 * plotH, fmt(v, pct ? 0 : 2), {size: fs * .75, anchor: 'middle', fill: contrast(fill)}); else VAL(x + bw * bk / 2, y0 + plotH - pb * plotH - fs * .6, fmt(v), {size: fs * .78, anchor: 'middle'}, x + bw * bk / 2, y0 + plotH - pb * plotH); } }
                 });
             });
         }
         if (y2 >= 0) curve(series[y2], y2, V2);
+        if (p2) svg += p2.labels(spec, labs, pts, {fs, horiz, x0, y0, w: plotW, h: plotH, mode, unit: pct ? '%' : o.unit || ''});
         cats.forEach((c, i) => { if (horiz) svg += T(x0 - 6, y0 + band * (i + .5), cut(c.label, catLab - 8, fs), {size: fs, anchor: 'end'});
-            else svg += rot ? T(x0 + band * (i + .5), y0 + plotH + 8, cut(c.label, 130, fs * .9), {size: fs * .9, anchor: 'end', rotate: -40, baseline: 'hanging'}) : T(x0 + band * (i + .5), y0 + plotH + fs, cut(c.label, band, fs * .9), {size: fs * .9, anchor: 'middle'}); });
+            else svg += rot ? T(x0 + band * (i + .5), y0 + plotH + 8, cut(c.label, rotD >= 80 ? 150 : 130, fs * .9), {size: fs * .9, anchor: 'end', rotate: -rotD, baseline: rotD >= 80 ? 'middle' : 'hanging'}) : T(x0 + band * (i + .5), y0 + plotH + fs, cut(c.label, band, fs * .9), {size: fs * .9, anchor: 'middle'}); });
         if (o.yLabel) svg += T(horiz ? x0 + plotW / 2 : 2, horiz ? y0 + plotH + fs * 2.4 : y0 - 2, o.yLabel, {size: fs * .85, anchor: horiz ? 'middle' : 'start', weight: 600});
         // ⚙️ les axes, pour ce qu'on pose dessus (lignes de repère, annotations à une date) : heritage-diagram-perso.js
         const perSeries = series.map((s, j) => ({name: s.name, color: s.color, values: vals.filter((_, i) => live[i]).map(v => v[j])})).filter((_, j) => !fk?.skip.has(j));
@@ -497,14 +512,19 @@
         const hole = mode === 'pie' ? 0 : clamp(num(o.hole ?? 55), 10, 90) / 100 * R, span = half ? Math.PI : 2 * Math.PI;
         let a = half ? Math.PI : -Math.PI / 2, svg = '';
         const P = (ang, r) => [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+        // ⚙️ o.p2 (heritage-diagram-perso-plus2.js) : couleur selon une règle, espace entre les parts, étiquettes posées à la fin
+        const p2 = P2(spec), pg = p2 ? p2.geom(spec, mode) : null, st2 = p2 ? p2.stats(spec, items.map(c => c.v[0])) : null, labs = p2 ? [] : null, pts = p2 ? [] : null;
         items.forEach(c => {
             const d = c.v[0] / tot * span, b = a + d, large = d > Math.PI ? 1 : 0, [x1, y1] = P(a, R), [x2, y2] = P(b, R), [x3, y3] = P(b, hole), [x4, y4] = P(a, hole);
             const path = d >= 2 * Math.PI - 1e-6 ? `M${cx - R} ${cy}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0${hole ? `M${cx - hole} ${cy}a${hole} ${hole} 0 1 1 ${2 * hole} 0a${hole} ${hole} 0 1 1 ${-2 * hole} 0` : ''}`
                 : `M${r2(x1)} ${r2(y1)}A${r2(R)} ${r2(R)} 0 ${large} 1 ${r2(x2)} ${r2(y2)}` + (hole ? `L${r2(x3)} ${r2(y3)}A${r2(hole)} ${r2(hole)} 0 ${large} 0 ${r2(x4)} ${r2(y4)}Z` : `L${cx} ${cy}Z`);
-            svg += `<path d="${path}" fill="${c.color}" fill-rule="evenodd" stroke="${o.bg === 'transparent' ? 'none' : '#fff'}" stroke-width="1.2"${pidAttr(c, 0, c.label)}><title>${esc(c.label)} : ${fmt(c.v[0])} (${fmt(c.v[0] / tot * 100, 1)} %)</title></path>`;
-            if (o.values !== false && d > .25) { const [lx, ly] = P(a + d / 2, hole ? (hole + R) / 2 : R * .64); svg += T(lx, ly, o.pieLabel === 'value' ? fmt(c.v[0]) : `${fmt(c.v[0] / tot * 100, 0)} %`, {size: fs * .9, anchor: 'middle', fill: contrast(c.color), weight: 600}); }
+            const pc = p2 ? p2.fill(spec, c.v[0], c.color, st2) : c.color, sep = pg ? pg.pgap : 1.2;
+            svg += `<path d="${path}" fill="${pc}" fill-rule="evenodd" stroke="${o.bg === 'transparent' ? 'none' : o.bg === 'custom' && pg ? color(o.bgColor, '#fff') : '#fff'}" stroke-width="${sep}"${pidAttr(c, 0, c.label)}><title>${esc(c.label)} : ${fmt(c.v[0])} (${fmt(c.v[0] / tot * 100, 1)} %)</title></path>`;
+            if (pts) { const [px, py] = P(a + d / 2, R); pts.push({x: px, y: py, v: c.v[0], i: items.indexOf(c), j: 0, cat: c.label, ser: '', color: pc}); }
+            if (o.values !== false && d > .25) { const [lx, ly] = P(a + d / 2, hole ? (hole + R) / 2 : R * .64), t = o.pieLabel === 'value' ? fmt(c.v[0]) : `${fmt(c.v[0] / tot * 100, 0)} %`, op = {size: fs * .9, anchor: 'middle', fill: contrast(pc), weight: 600}; if (labs) labs.push({x: lx, y: ly, s: t, ...op, ax: lx, ay: ly}); else svg += T(lx, ly, t, op); }
             a = b;
         });
+        if (p2) svg += p2.labels(spec, labs, pts, {fs, pie: true, cx, cy, R, mode});
         if (hole && o.total !== false) svg += T(cx, half ? cy - fs * 1.2 : cy, o.centerText || fmt(tot), {size: Math.min(hole * .6, fs * 2.6), anchor: 'middle', weight: 800});
         return {h: half ? R + 10 : 2 * R + 8, svg, legend: items.map(c => ({label: c.label, color: c.color}))};
     }

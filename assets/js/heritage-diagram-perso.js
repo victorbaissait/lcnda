@@ -42,7 +42,7 @@
     const ls = {get(k, d) { try { const v = JSON.parse(root.localStorage?.getItem(k) || 'null'); return v ?? d; } catch (_) { return d; } }, set(k, v) { try { root.localStorage?.setItem(k, JSON.stringify(v)); } catch (_) {} }};
 
     /* ═════════ 🎨 Styles ═════════ */
-    const STYLE_KEYS = ['colors', 'font', 'bg', 'bgColor', 'fg', 'lineW', 'radius', 'scale', 'grid'];
+    const STYLE_KEYS = ['colors', 'font', 'bg', 'bgColor', 'fg', 'lineW', 'radius', 'scale', 'grid', 'p2']; // p2 : ⚙️ Personnaliser ++ (heritage-diagram-perso-plus2.js : dégradés, pictogrammes, règles, polices, axes…)
     const SEPIA = ['#6f4e37', '#a0522d', '#8b6f47', '#556b2f', '#704214', '#987654', '#c19a6b', '#4b3621'];
     const READY = [
         {id: 'sobre', name: 'Sobre', help: 'Gris-bleu calme, traits fins, quadrillage léger.', v: {colors: ['#4e79a7', '#9aa5b1', '#59a14f', '#e0a458', '#7d6b91', '#c9cdd2', '#2f4b7c', '#a3a380'], font: '', bg: '', bgColor: '', fg: '#2b2f36', lineW: 1.6, radius: 2, scale: 1, grid: 'light'}},
@@ -66,6 +66,7 @@
         if (Number.isFinite(sc)) out.scale = clamp(sc, .5, 3);
         if (['', 'light', 'strong', 'none'].includes(s.grid)) out.grid = s.grid;
         if (s.bulle && typeof s.bulle === 'object' && ext.diagramBulle?.clean) out.bulle = ext.diagramBulle.clean(s.bulle); // 💬 la bulle par défaut (heritage-diagram-bulle.js)
+        if (s.p2 && typeof s.p2 === 'object' && ext.diagramPerso2?.clean) { const p = ext.diagramPerso2.clean(s.p2); if (p && Object.keys(p).length) out.p2 = p; } // ⚙️ Personnaliser ++
         return out;
     }
     const mine = () => { const l = ls.get(MINE_KEY, []); return Array.isArray(l) ? l.filter(x => x && typeof x.name === 'string').slice(0, 60).map(x => ({name: x.name.slice(0, 60), date: x.date || '', v: cleanStyle(x.v)})) : []; };

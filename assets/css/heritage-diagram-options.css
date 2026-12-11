@@ -87,3 +87,21 @@
 :root[data-theme="dark"] .dgpp-warn{color:#f0a070}
 :root[data-theme="dark"] .dgpp-ok{color:#7fd17f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dgpp-grp{border-color:#e8eaed;box-shadow:3px 3px 0 #4d8fe0}}
+/* ⚙️ Personnaliser ++ (heritage-diagram-perso-plus2.js) : pictogrammes, palette prise d'une image, versions */
+.dgp2 .h-dgp-row>.ui-color{flex:0 0 auto}
+.dgp2-icons{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.dgp2-ic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:2px solid var(--ink,#111);border-radius:0;background:var(--surface,#fff);color:var(--ink,#111);cursor:pointer}
+.dgp2-ic.is-on{background:#dbe8ff;box-shadow:2px 2px 0 var(--blue,#0066cc)}
+.dgp2-font{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.dgp2-font .button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dgp2-acts{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.dgp2-pal{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.dgp2-pal i{display:inline-block;width:22px;height:22px;border:2px solid var(--ink,#111)}
+.dgp2-vers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dgp2-vers li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;padding:6px 8px;border:2px solid var(--ink,#111);min-width:0}
+.dgp2-vers li>span{display:grid;gap:2px;min-width:0}
+.dgp2-vers small{opacity:.75}
+:root[data-theme="dark"] .dgp2-ic{background:#1f2328;color:#e8eaed;border-color:#e8eaed}
+:root[data-theme="dark"] .dgp2-ic.is-on{background:#2c4a7a;box-shadow:2px 2px 0 #4d8fe0}
+:root[data-theme="dark"] .dgp2-vers li,:root[data-theme="dark"] .dgp2-pal i{border-color:#e8eaed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dgp2-ic{background:#1f2328;color:#e8eaed;border-color:#e8eaed}:root:not([data-theme="light"]) .dgp2-ic.is-on{background:#2c4a7a}:root:not([data-theme="light"]) .dgp2-vers li,:root:not([data-theme="light"]) .dgp2-pal i{border-color:#e8eaed}}
