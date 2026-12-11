@@ -63,7 +63,7 @@
     /** l'état de l'écran (cette séance) */
     const cur = {q: '', o: null, crit: false, help: false, res: null, sort: pick(P0.sort, ['rel', 'date', 'name', 'rand'], 'rel'), closed: new Set(), more: new Set(), choices: null, seq: 0, eseq: 0, say: null,
         ctl: null, loading: null, took: null, stopped: false, cached: false, crs: {tab: 'main', find: '', folded: new Set(), whoMode: '', suggests: []}, bar: null,
-        view: pick(P0.view, ['list', 'frise', 'count', 'map'], 'list'), group: pick(P0.group, ['part', 'year', 'name', 'place', 'type'], 'part'), countBy: pick(P0.countBy, ['metier', 'place', 'year', 'name', 'type'], 'metier'),
+        view: pick(P0.view, ['list', 'frise', 'count', 'map', 'tree'], 'list'), group: pick(P0.group, ['part', 'year', 'name', 'place', 'type'], 'part'), countBy: pick(P0.countBy, ['metier', 'place', 'year', 'name', 'type'], 'metier'),
         one: !!P0.one, hs: {q: '', lv: pick(Number(P0.helpLv), [1, 2, 3], 3), open: new Set(['mots'])}, cmp: null, prev: null, alertHits: {}, alertsChecked: false};
     const cache = new Map(); // « q \n o \n partie » → {ver, r} (la mémoire de cette séance)
 
@@ -101,7 +101,9 @@
     const api = (a, q, opt) => A().api(a, ext.tcMon?.wrap ? ext.tcMon.wrap(a, q) : q, opt); // 🔎 « mon » : mes critères (mon:…) partent avec la demande
     // 🔎 « work » : avec:vu-récemment → les fiches vues récemment (genealogie-dashboard-recent-people), envoyées avec la recherche
     const withSeen = o => { if (!BAR()?.hasFlag(cur.q, 'avec', 'vu-recemment')) return o; let ids = []; try { ids = JSON.parse(localStorage.getItem('genealogie-dashboard-recent-people') || '[]').map(x => Number(x?.id)).filter(Boolean).slice(0, 60); } catch (_) {} return {...o, f: {...(o.f || {}), vuids: ids}}; };
-    const params = () => ({q: cur.q, o: JSON.stringify(withSeen(cur.o))});
+    // 👁 avec:jamais-regardé → les personnes de mes recherches enregistrées (cur.rsids, préparées par run : LCNDA_EXT.fichesOuvertes.savedIds)
+    const withSaved = o => (cur.rsids && ext.fichesOuvertes?.needSaved?.(cur.q) ? {...o, f: {...(o.f || {}), rsids: cur.rsids}} : o);
+    const params = () => ({q: cur.q, o: JSON.stringify(withSaved(withSeen(cur.o)))});
     let explainTimer = 0, searchTimer = 0;
     function scheduleExplain() { clearTimeout(explainTimer); explainTimer = setTimeout(explain, 220); }
     async function explain() {
@@ -121,7 +123,7 @@
         drawStop(); if (cur.res) drawResults();
     }
     function drawStop() { const b = page$()?.querySelector('[data-tc-stop]'); if (b) b.hidden = !cur.loading; }
-    const cacheKey = part => `${cur.q}\n${JSON.stringify(cur.o)}\n${ext.tcMon?.sig?.() || ''}\n${part}`; // 🔎 « mon » : mes critères changés → à refaire (la partie reste à la fin : refreshSoon)
+    const cacheKey = part => `${cur.q}\n${JSON.stringify(cur.o)}\n${ext.tcMon?.sig?.() || ''}${ext.fichesOuvertes?.sig?.(cur.q, vctx) || ''}\n${part}`; // 🔎 « mon » : mes critères changés → à refaire (la partie reste à la fin : refreshSoon) ; 👁 une fiche ouverte depuis : avec:jamais-ouvert est à refaire
     async function run(q, o) {
         const was = cur.last;
         if (q != null) cur.q = String(q);
@@ -141,6 +143,8 @@
         try { ver = (await api('tout_chercher_ver', {}, {signal: ctl.signal})).ver || ''; } catch (e) { if (e?.name === 'AbortError' || !live()) return; }
         const parts = ORDER.filter(p => partsNow().includes(p));
         if (parts.includes('data')) await dataFeed().checked.catch(() => {});
+        cur.rsids = null; if (ext.fichesOuvertes?.needSaved?.(cur.q) && !kiosk()) { try { cur.rsids = await ext.fichesOuvertes.savedIds(vctx, ver); } catch (_) { cur.rsids = []; } } // 👁 avec:jamais-regardé
+        if (!live()) return;
         if (!live()) return;
         cur.loading.left = [...parts];
         const merged = {groups: [], skipped: [], terms: [], kiosk: false, ok: true}, allHit = parts.every(p => cache.get(cacheKey(p))?.ver === ver && ver);

@@ -151,7 +151,7 @@ async function run(viewport, scheme = 'light') {
             for (const [k, q] of Object.entries(Qs)) out.r[k] = await ask(q);
             out.r.all = await ask('VALOMBRE');
         }
-        // le volet : les lignes sont là, une seule « bientôt » (Jamais regardé) ; cocher « exode rural » écrit avec:exode-rural
+        // le volet : les lignes sont là, aucune « bientôt » ; cocher « exode rural » écrit avec:exode-rural
         await panel();
         out.rows = {}; out.soon = {};
         for (const k of ['places', 'jobs', 'mil', 'acts', 'docs', 'people', 'family', 'work']) {
@@ -234,12 +234,12 @@ async function run(viewport, scheme = 'light') {
         assert.ok(o.r.exode.skipped.length > 0, JSON.stringify(o.r.exode.skipped));
         assert.ok(o.r.petit.skipped.some(s => /Personnes/.test(s)), JSON.stringify(o.r.petit.skipped));
     });
-    t('🧩 volet : toutes les lignes, seule « Jamais regardé » reste « bientôt »', () => {
+    t('🧩 volet : toutes les lignes, aucune « bientôt » (« Jamais regardé » est devenu un vrai critère : tests/test-tout-chercher-vues-histoire.js)', () => {
         const want = {places: ['l-exode', 'l-back', 'l-kidsplaces', 'l-nocoord', 'l-dept', 'l-addr'], jobs: ['j-like', 'j-domain', 'j-count', 'j-siblings', 'j-woman'], mil: ['x-service'],
             acts: ['s-onesrc', 's-imglink', 's-releve', 's-census', 's-tree', 's-by'], docs: ['m-dated', 'm-ocr', 'm-voice', 'm-small'], people: ['w-gen'], family: ['f-alone'], work: ['k-neverseen']};
         for (const [k, list] of Object.entries(want)) for (const id of list) assert.ok(o.rows[k].includes(id), `${k} : ${id}`);
         const mine = Object.values(want).flat();
-        assert.deepEqual(Object.values(o.soon).flat().filter(x => mine.includes(x)), ['k-neverseen']);
+        assert.deepEqual(Object.values(o.soon).flat().filter(x => mine.includes(x)), []);
     });
     t('🧩 cocher « exode rural » écrit avec:exode-rural, étiquette et résultat', () => { assert.match(o.barAfter, /avec:exode-rural/); assert.ok(o.chipUi); assert.match(o.uiNames, /Aimé/); assert.doesNotMatch(o.uiNames, /Basile/); });
     t('🔒 consultation : relevé, autre arbre, datée-par ignorés ; exode et OCR des actes gardent leur sens', () => {

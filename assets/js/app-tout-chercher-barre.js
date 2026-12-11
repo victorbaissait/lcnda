@@ -247,6 +247,12 @@
         service: [['garde-national', 'garde national'], ['pompier', 'pompier'], ['carrière', 'soldat de carrière']], 'transcrit-par': [['main', 'à la main'], ['ia', 'lu par l’IA'], ['ocr', 'lu par l’OCR']],
         'datée-par': [['mode', 'par la mode'], ['mode-sûr', 'par la mode (indice sûr)'], ['photographe', 'par le photographe'], ['photographe-sûr', 'par le photographe (indice sûr)']],
         'département': ['Seine-et-Oise', 'Seine', 'Seine-Inférieure', 'Loire-Inférieure', 'Charente-Inférieure', 'Basses-Pyrénées', 'Basses-Alpes', 'Côtes-du-Nord', 'Meurthe', 'Mont-Blanc', 'Léman', 'Rhône-et-Loire', 'Golo', 'Liamone'].map(d => [d, 'ancien département'])});
+    // 👁 l'historique des fiches ouvertes (lib/fiches_ouvertes.php ; critères dans lib/tout_chercher_c2.php et _c3.php)
+    KEYS.push(['ouvert', 'ouvert', 'La fiche ouverte : 7j, mois, année, ou une année : ouvert:2026']);
+    Object.assign(WRITE, {ouvert: 'ouvert'});
+    Object.assign(FLAG.avec, {'jamais-ouvert': 'jamaisouvert', 'jamais-ouverte': 'jamaisouvert', 'deja-ouvert': 'dejaouvert', 'deja-ouverte': 'dejaouvert', 'jamais-regarde': 'jamaisregarde', 'jamais-regardee': 'jamaisregarde'});
+    FIXED.avec.push(['jamais-ouvert', 'fiche jamais ouverte'], ['déjà-ouvert', 'fiche déjà ouverte'], ['jamais-regardé', 'jamais ouverte, ni dans une recherche enregistrée']);
+    FIXED.ouvert = [['7j', 'ces 7 derniers jours'], ['mois', 'ces 30 derniers jours'], ['année', 'ces 12 derniers mois'], [String(new Date().getFullYear()), 'au moins une fois cette année-là']];
     FIXED['ajouté'] = [['semaine', 'cette semaine'], ['mois', 'ce mois-ci'], ['année', 'cette année'], ['30j', 'ces 30 derniers jours']]; FIXED['modifié'] = FIXED['ajouté'];
     // 🔎 « c1 » (lib/tout_chercher_c1.php : tc1_bar_keys) : surnoms, prénoms reçus, enfants, remariages, distances, sources, couleurs
     KEYS.push(['surnom', 'surnom', 'Un surnom, « dit … » : surnom:"Pitou" (surnom:oui : tous ceux qui en ont un)'], ['prénom-reçu', 'prenomrecu', 'D’où vient le prénom : frère, parrain, grand-parent, parent, oncle, saint'],

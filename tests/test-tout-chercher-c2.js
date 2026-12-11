@@ -7,7 +7,7 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *  avec:épouse-plus-âgée, avec:veuf-épouse-veuve, avec:échange-mariages, avec:mariage-village-époux, avec:contrat-mariage, avec:divorce, avec:branche-éteinte),
  *  Sosa (avec:sosa-pair, avec:sosa-impair, chemins:), avec:/sans:portrait, avec:prénom-autre-sexe, avec:lettre, avec:mémoire, sans:naissance, sans:baptême, avec:âge-différent.
  *  Chaque critère : le bon résultat, exactement, sur les familles VALOMBRE ajoutées (tests/tout-chercher-c2-seed.php) ; son étiquette ; moins d'une seconde ;
- *  le volet : leurs lignes sont là (pas « bientôt »), « fiche jamais ouverte » reste « bientôt » avec sa raison ; une case cochée et un choix écrivent la barre et cherchent ;
+ *  le volet : leurs lignes sont là (pas « bientôt »), « fiche jamais ouverte » aussi (un vrai critère maintenant) ; une case cochée et un choix écrivent la barre et cherchent ;
  *  en consultation (kiosque) : le vivant n'est pas montré, la branche éteinte (travail de recherche) ne sert pas ; 390 px sans défilement de côté, clair et sombre ; pas d'erreur JS.
  *  Noms inventés (VALOMBRE).
  */
@@ -69,7 +69,7 @@ async function run(viewport, scheme) {
             out.r = {};
             for (const [k, q] of Object.entries(Qs)) out.r[k] = await ask(q);
         }
-        // le volet : les lignes de ces critères sont là, sans « bientôt » ; « fiche jamais ouverte » reste « bientôt », avec sa raison
+        // le volet : les lignes de ces critères sont là, sans « bientôt » ; « fiche jamais ouverte » aussi
         await panel();
         out.soonLeft = []; out.rows = []; out.never = null;
         for (const k of TABS) {
@@ -172,7 +172,7 @@ async function run(viewport, scheme) {
         assert.deepEqual(MY_ROWS.filter(k => o.soonLeft.includes(k)), []);
         assert.deepEqual(MY_ROWS.filter(k => !o.rows.includes(k)), []);
     });
-    t('🧩 « fiche jamais ouverte depuis l’import » : grisée « bientôt », avec sa raison', () => { assert.ok(o.never?.soon, JSON.stringify(o.never)); assert.match(o.never.why, /30 dernières fiches/); });
+    t('🧩 « fiche jamais ouverte » : un vrai critère maintenant (avec:jamais-ouvert ; tests/test-tout-chercher-vues-histoire.js)', () => { assert.ok(o.never && !o.never.soon, JSON.stringify(o.never)); });
     t('🧩 cocher « enfant posthume » écrit avec:posthume, et cherche', () => { assert.match(o.barFlag, /avec:posthume/); assert.ok(o.chipPost); assert.match(o.uiPost, /Lucie VALOMBRE/); assert.doesNotMatch(o.uiPost, /Rose VALOMBRE/); });
     t('🧩 « Mort à : en mer » écrit mort-à:mer, et cherche ; ✕ l’enlève', () => { assert.match(o.barSel, /mort-à:mer/); assert.match(o.uiSel, /Octave VALOMBRE/); assert.doesNotMatch(o.uiSel, /Armand VALOMBRE/); assert.doesNotMatch(o.barUnchip, /mort-à/); });
     for (const r of [wide, small]) {

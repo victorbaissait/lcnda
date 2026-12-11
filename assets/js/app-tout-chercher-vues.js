@@ -7,6 +7,11 @@
  *  · Rien trouvé ? Des essais d'un clic : sans guillemets, sons proches, accents, sans les critères, partout, « Vouliez-vous dire … ? »
  *    (api tout_chercher_suggest k=proche : les noms de la base qui se prononcent ou s'écrivent presque pareil).
  *  Le texte des résultats est toujours échappé (itemHtml / esc). Les noms des personnes, jamais leurs numéros.
+ *  · 🌳 Arbre : les liens de famille (parent → enfant, conjoints) ENTRE les personnes trouvées (api tout_chercher_arbre, lib/tout_chercher_arbre.php),
+ *    dessinés par le diagramme « 🕸 Réseau de relations » (heritage-diagram-genea.js : il existait déjà) ; « 📊 Ouvrir dans Mes diagrammes » (openDiagramEditor).
+ *  · 👁 L'historique des fiches ouvertes (lib/fiches_ouvertes.php) : LCNDA_EXT.fichesOuvertes = {seen, info, sinceText, needSaved, savedIds, sig, openSettings} ;
+ *    noté quand une fiche est vraiment montrée (app.js : rememberDashboardPerson, module Personnes), jamais en consultation ni sur un appareil invité ;
+ *    arrêté par « genealogie-fiches-ouvertes » ({off: 1}) ; Réglages → « 👁 Fiches ouvertes » : le début, 🧹 Effacer (↶ Annuler), noter ou pas.
  *  API : LCNDA_EXT.tcVues = {barHtml, bodyHtml, emptyHtml, compareHtml, alertsHtml, compareMenu, addAlert, checkAlerts, seeAlert, delAlert, didYouMean, keyOf}
  */
 (() => {
@@ -22,6 +27,7 @@
 
     const VIEWS = [['list', '☰', 'Liste'], ['frise', '📅', 'Frise'], ['count', '📊', 'Compter']];
     VIEWS.push(['map', '🗺', 'Carte']); // 🔎 « work » : les lieux des personnes trouvées (mapHtml)
+    VIEWS.push(['tree', '🌳', 'Arbre']); // 🌳 les liens de famille entre les personnes trouvées (treeHtml : le diagramme « 🕸 Réseau de relations »)
     const GROUPS = [['part', 'partie'], ['year', 'année'], ['name', 'nom'], ['place', 'lieu'], ['type', 'type']];
     const COUNTS = [['metier', 'métier'], ['place', 'lieu'], ['year', 'année'], ['name', 'nom'], ['type', 'type']];
     const NONE = {year: 'sans date', name: 'pas une personne', place: 'sans lieu', type: '—', metier: 'sans métier'};
@@ -71,6 +77,7 @@
         if (st.view === 'frise') return friseHtml(groups, h);
         if (st.view === 'count') return countHtml(groups, st.countBy, h);
         if (st.view === 'map') return mapHtml(groups, h);
+        if (st.view === 'tree') return treeHtml(groups);
         return listHtml(groups, st.group, h);
     }
     function listHtml(groups, by, h) {
@@ -128,6 +135,45 @@
             <svg class="tc-map-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T('Carte des lieux des personnes trouvées'))}">
             ${ok.slice().sort((a, b) => b.n - a.n).map(p => `<circle cx="${x(Number(p.lon)).toFixed(1)}" cy="${y(Number(p.lat)).toFixed(1)}" r="${r(p.n).toFixed(1)}"><title>${esc(label(p))} : ${esc(T('{n} personnes', {n: nf(p.n)}))}</title></circle>`).join('')}</svg>
             <ul class="tc-map-list">${[...ok, ...vague].slice(0, 80).map(p => `<li><button type="button" class="tc-ex" data-tc-countv="lieu" data-tc-v="${esc(p.name)}">📍 ${esc(label(p))}</button> <span class="tc-count">${esc(nf(p.n))}</span>${ok.includes(p) ? '' : ` <span class="tc-sub">${esc(T('sans coordonnées'))}</span>`}</li>`).join('')}</ul>`;
+    }
+
+    /* ═════ 🌳 Arbre : les liens de famille entre les personnes trouvées (api tout_chercher_arbre ; dessin : le diagramme « 🕸 Réseau de relations ») ═════ */
+    const treeMem = new Map(), treeSpec = new Map();
+    function treeHtml(groups) {
+        const refs = new Map();
+        groups.forEach(g => (g.items || []).forEach((it, i) => { if (it.k === 'person' && it.id && !refs.has(Number(it.id))) refs.set(Number(it.id), `${g.key}:${i}`); }));
+        const ids = [...refs.keys()].slice(0, 500);
+        if (!ids.length) return `<p class="tc-note">${esc(T('L’arbre montre les liens de famille entre les personnes trouvées : il n’y a pas de personne dans ces résultats.'))}</p>`;
+        const key = ids.join(',');
+        if (!treeMem.has(key)) { treeMem.set(key, A().api('tout_chercher_arbre', {ids: key}).catch(e => { treeMem.delete(key); throw e; })); if (treeMem.size > 12) treeMem.delete(treeMem.keys().next().value); }
+        treeMem.get(key).then(r => fillTree(key, r, refs), e => fillTree(key, null, refs, e));
+        return `<div class="tc-tree" data-tc-tree="${esc(key)}"><p class="tc-note">⏳ ${esc(T('Les liens de famille de {n} personnes…', {n: nf(ids.length)}))}</p></div>`;
+    }
+    function fillTree(key, r, refs, err) {
+        const box = [...document.querySelectorAll('.tc-page .tc-tree[data-tc-tree]')].find(b => b.dataset.tcTree === key);
+        if (!box) return;
+        if (err || r?.error) { box.innerHTML = `<p class="tc-note">${esc(err?.message || r?.error || String(err))}</p>`; return; }
+        const nodes = r?.nodes || [], links = r?.links || [], linked = new Set(links.flatMap(l => [l.a, l.b]));
+        // un nom par point (deux homonymes : leurs années, puis un numéro d'ordre)
+        const names = new Map(), used = new Set();
+        nodes.forEach(n => { let nm = n.name; if (used.has(nm)) nm = n.years ? `${n.name} (${n.years})` : nm; let k = 2; const base = nm; while (used.has(nm)) nm = `${base} (${k++})`; used.add(nm); names.set(n.id, nm); });
+        const alone = nodes.filter(n => !linked.has(n.id));
+        const aloneHtml = alone.length ? `<details class="tc-tree-alone"><summary>${esc(T('Sans lien de famille avec les autres personnes trouvées : {n}', {n: nf(alone.length)}))}</summary>
+            <p class="tc-map-list">${alone.slice(0, 200).map(n => `<button type="button" class="tc-open" data-tc-open="${esc(refs.get(n.id) || '')}">${esc(n.name)}</button>${n.years ? ` <span class="tc-sub">${esc(n.years)}</span>` : ''}`).join(' · ')}</p></details>` : '';
+        if (!links.length) { box.innerHTML = `<p class="tc-note">${esc(T('Aucun lien de famille (parent, enfant, conjoint) entre ces personnes.'))}</p>${aloneHtml}`; return; }
+        const kidK = T('parent → enfant'), spK = T('conjoints');
+        const spec = {kind: 'network', o: {title: T('Les personnes trouvées et leurs liens de famille'), colorBy: 'group', edgeKinds: true, labels: linked.size <= 60 ? 'all' : ''},
+            rows: links.map(l => ({a: names.get(l.a), b: names.get(l.b), kind: l.kind === 'spouse' ? spK : kidK, weight: ''})),
+            nodes: nodes.filter(n => linked.has(n.id)).map(n => ({name: names.get(n.id), group: n.last || ''})), kinds: []};
+        treeSpec.set(key, spec);
+        const R = ext.diagramRender, W = Math.max(320, Math.min(1100, Math.round(box.clientWidth || 900) - 28));
+        let svg = ''; try { svg = R?.svg ? R.svg(spec, W) : ''; } catch (_) { svg = ''; }
+        const canOpen = !!ext.openDiagramEditor && !document.body.classList.contains('is-kiosk');
+        box.innerHTML = `<p class="tc-note">${esc(T('{n} personnes reliées, {k} liens de famille (parent → enfant, conjoints) entre les personnes trouvées.', {n: nf(linked.size), k: nf(links.length)}))}
+            ${canOpen ? ` <button type="button" class="button small secondary" data-tc-tree-open>📊 ${esc(T('Ouvrir dans Mes diagrammes'))}</button>` : ''}</p>
+            ${svg ? `<div class="tc-tree-svg">${svg}</div>` : ''}
+            <p class="tc-map-list">${nodes.filter(n => linked.has(n.id)).slice(0, 200).map(n => `<button type="button" class="tc-open" data-tc-open="${esc(refs.get(n.id) || '')}">${esc(n.name)}</button>`).join(' · ')}</p>${aloneHtml}`;
+        box.querySelector('[data-tc-tree-open]')?.addEventListener('click', () => { const sp = treeSpec.get(key); if (sp) ext.openDiagramEditor?.(null, {spec: JSON.parse(JSON.stringify(sp)), name: sp.o.title}); });
     }
 
     /* ═════ rien trouvé : des essais d'un clic ═════ */
@@ -233,6 +279,102 @@
                 return `<li data-tc-alert="${esc(a.id)}"><button type="button" class="tc-open" data-tc-alert-see="${esc(a.id)}">▶ ${esc(a.name)}</button>${a.q ? ` <code class="tc-q">${esc(a.q)}</code>` : ''}
                     <span class="tc-alert-n${n ? ' is-new' : ''}">${n == null ? esc(T('vérification…')) : n ? esc(T('🔔 {n} nouveaux', {n: nf(n)})) : esc(T('rien de nouveau'))}</span>${ro ? '' : ` <button type="button" class="tc-chip-x" data-tc-alert-del="${esc(a.id)}" aria-label="${esc(T('Supprimer « {n} »', {n: a.name}))}">✕</button>`}</li>`; }).join('')}</ul></details>`;
     }
+
+    /* ═════ 👁 L'historique des fiches ouvertes (lib/fiches_ouvertes.php) ═════ */
+    const FO_KEY = 'genealogie-fiches-ouvertes';
+    const foPrefs = () => { try { const v = JSON.parse(localStorage.getItem(FO_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } };
+    const foOff = () => !!foPrefs().off;
+    const foSetOff = off => { try { const v = foPrefs(); if (off) v.off = 1; else delete v.off; localStorage.setItem(FO_KEY, JSON.stringify(v)); } catch (_) {} };
+    const foRo = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly');
+    let foInfo = null, foInfoP = null, foSeeded = false, foSeq = 0;
+    const foLast = new Map();
+    /** l'api sans les effets d'une modification (rien n'est relu ni redessiné ailleurs quand une fiche est notée) */
+    async function foCall(action, body = null) {
+        const u = new URL('api.php', location.href); u.searchParams.set('action', action);
+        const csrf = A().state?.csrf || '', h = {Accept: 'application/json', ...(typeof window.LCNDA_GENEALOGY === 'string' ? {'X-Genealogy': window.LCNDA_GENEALOGY} : {})};
+        const r = await fetch(u, body ? {method: 'POST', credentials: 'same-origin', headers: {...h, 'Content-Type': 'application/json', 'X-CSRF-Token': csrf}, body: JSON.stringify({...body, csrf})} : {credentials: 'same-origin', headers: h});
+        const j = await r.json().catch(() => ({error: T('Réponse illisible du serveur')}));
+        if (!r.ok || j.error) throw new Error(j.error || `Erreur ${r.status}`);
+        return j;
+    }
+    const foFill = () => document.querySelectorAll('[data-fo-since]').forEach(el => { el.textContent = sinceText(); });
+    function foInfoLoad(force) {
+        if (!foInfoP || force) foInfoP = foCall('fiches_ouvertes_info').then(r => { foInfo = r; foFill(); return r; }, () => { foInfoP = null; return null; });
+        return foInfoP;
+    }
+    const foDate = s => { const d = new Date(String(s || '').replace(' ', 'T') + 'Z'); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(document.documentElement.lang || 'fr', {day: 'numeric', month: 'long', year: 'numeric'}); };
+    /** « L'historique des fiches ouvertes commence le … » (la page se remplit quand la réponse arrive : [data-fo-since]) */
+    function sinceText() {
+        if (!foInfo) { foInfoLoad(); return T('L’historique des fiches ouvertes : chargement…'); }
+        const d = foDate(foInfo.since);
+        return (d ? T('L’historique des fiches ouvertes commence le {date} : les ouvertures plus anciennes ne sont pas connues.', {date: d}) : T('L’historique des fiches ouvertes commencera à la prochaine fiche ouverte.'))
+            + (foOff() ? ' ' + T('Il est arrêté : les fiches ouvertes ne sont plus notées.') : '');
+    }
+    /** une fiche vraiment montrée (app.js : rememberDashboardPerson, module Personnes) */
+    function seen(id) {
+        id = Number(id); if (!id || foOff() || foRo()) return;
+        const now = Date.now(); if (now - (foLast.get(id) || 0) < 15000) return; foLast.set(id, now);
+        const body = {id};
+        if (!foSeeded && !(foInfo && foInfo.seeded)) { // la première fois : les fiches « vues récemment » de ce navigateur, avec leur date
+            try { body.seed = JSON.parse(localStorage.getItem('genealogie-dashboard-recent-people') || '[]').filter(x => x && Number(x.id) && Number(x.id) !== id && x.seen_at).slice(0, 30).map(x => ({id: Number(x.id), at: String(x.seen_at)})); } catch (_) {}
+        }
+        foSeeded = true;
+        foCall('fiches_ouvertes_vue', body).then(r => { foSeq++; if (r?.since) { foInfo = {...(foInfo || {}), since: r.since, seeded: true}; foInfoP = Promise.resolve(foInfo); } }, () => {});
+    }
+    /* 🔎 Tout chercher : la mémoire d'une recherche avec ces critères change quand une fiche est notée, ou les recherches enregistrées */
+    const foTerms = q => /(?:^|[\s(])(?:avec:(?:jamais-(?:ouvert|regard)|d[eé]j[aà]-ouvert)|ouverte?:)/i.test(String(q || ''));
+    const needSaved = q => /(?:^|[\s(])avec:jamais-regard/i.test(fold(q));
+    const sig = (q, ctx) => (foTerms(q) ? `fo${foSeq}:${needSaved(q) ? JSON.stringify((ctx?.saved?.() || []).map(s => [s.q, s.o])) : ''}` : '');
+    const rsMem = new Map();
+    /** avec:jamais-regardé : les personnes de mes recherches enregistrées (les 12 premières, 500 personnes chacune ; 3 000 en tout) */
+    function savedIds(ctx, ver) {
+        const list = (ctx.saved() || []).filter(s => !needSaved(s.q || '')).slice(0, 12), key = `${ver}\n${foSeq}\n${JSON.stringify(list.map(s => [s.q, s.o]))}`;
+        if (!rsMem.has(key)) {
+            rsMem.set(key, (async () => {
+                const ids = new Set();
+                for (const s of list) {
+                    let items = []; try { items = await ctx.fetchAll(`${s.q || ''} max:500`, {...(s.o || {}), parts: ['persons']}); } catch (_) {}
+                    items.forEach(it => { if (it.k === 'person' && it.id) ids.add(Number(it.id)); });
+                }
+                return [...ids].slice(0, 3000);
+            })());
+            if (rsMem.size > 6) rsMem.delete(rsMem.keys().next().value);
+        }
+        return rsMem.get(key);
+    }
+
+    /* Réglages → « 👁 Fiches ouvertes » (à côté de 📜 Qui a vu quoi) */
+    const FO_TAB = ['fiches_ouvertes', '14e', '👁 Fiches ouvertes'];
+    function foRegister() { const app = A(); if (!Array.isArray(app?.defaultMaintenanceTabs)) return false; if (!app.defaultMaintenanceTabs.some(t => t[0] === FO_TAB[0])) app.defaultMaintenanceTabs.push(FO_TAB); return true; }
+    if (!foRegister()) document.addEventListener('DOMContentLoaded', () => { if (!foRegister()) setTimeout(foRegister, 500); });
+    const openSettings = () => { const st = A().state; if (!st) return; st.maintenanceTab = FO_TAB[0]; A().persistUiState?.(); A().setModule?.('maintenance'); };
+    ext.maintenance = ext.maintenance || {};
+    ext.maintenance[FO_TAB[0]] = async token => {
+        const ws = document.getElementById('workspace'); if (!ws) return;
+        const info = await foInfoLoad(true);
+        if (token !== undefined && A().state && token !== A().state.workspaceToken) return;
+        const st = A().state; if (st && (st.module !== 'maintenance' || st.maintenanceTab !== FO_TAB[0])) return;
+        const ro = foRo() || !!info?.kiosk;
+        const head = UI().pageHeader ? UI().pageHeader({title: T('Fiches ouvertes'), icon: '👁', where: T('Réglages · Fiches ouvertes'),
+            help: esc(T('L’app note les fiches que tu ouvres, pour que 🔎 Tout chercher trouve celles jamais ouvertes (avec:jamais-ouvert) ou ouvertes récemment (ouvert:7j). Rien n’est noté en mode consultation, ni sur un appareil invité, ni depuis une liste de résultats.'))})
+            : `<h2>👁 ${esc(T('Fiches ouvertes'))}</h2>`;
+        ws.innerHTML = `<section class="page fo-page" data-fo-page>${head}
+            <div class="fo-box"><p data-fo-since>${esc(sinceText())}</p>
+            <p class="muted" data-fo-n>${esc(T('Fiches ouvertes au moins une fois : {n}', {n: nf(info?.n || 0)}))}</p>
+            ${ro ? `<p class="muted">${esc(T('Mode consultation : rien ne se modifie ici.'))}</p>` : `<label class="ui-toggle"><input type="checkbox" data-fo-on${foOff() ? '' : ' checked'}><i></i>${esc(T('Noter les fiches que j’ouvre'))}</label>
+            <p><button type="button" class="button secondary" data-fo-clear>🧹 ${esc(T('Effacer l’historique des fiches ouvertes'))}</button></p>`}</div></section>`;
+        const root = ws.querySelector('[data-fo-page]');
+        const redraw = () => { if (A().state?.maintenanceTab === FO_TAB[0] && A().state?.module === 'maintenance') ext.maintenance[FO_TAB[0]](); };
+        root.querySelector('[data-fo-on]')?.addEventListener('change', e => { foSetOff(!e.target.checked); foSeq++; toast(e.target.checked ? T('Les fiches ouvertes sont notées.') : T('Les fiches ouvertes ne sont plus notées.'), 'success'); foFill(); });
+        root.querySelector('[data-fo-clear]')?.addEventListener('click', async () => {
+            const clear = async () => { const r = await foCall('fiches_ouvertes_effacer', {}); foInfo = r; foInfoP = Promise.resolve(r); foSeq++; redraw(); return r; };
+            let r; try { r = await clear(); } catch (e) { toast(e.message, 'error'); return; }
+            A().undoToast?.(T('Historique des fiches ouvertes effacé ({n} fiches)', {n: nf(r.n || 0)}), {icon: '🧹',
+                undo: async () => { try { const x = await foCall('fiches_ouvertes_remettre', {}); foInfo = x; foInfoP = Promise.resolve(x); foSeq++; redraw(); } catch (e) { toast(e.message, 'error'); } },
+                redo: () => clear().catch(e => toast(e.message, 'error'))});
+        });
+    };
+    ext.fichesOuvertes = {seen, info: foInfoLoad, sinceText, needSaved, savedIds, sig, openSettings, off: foOff};
 
     ext.tcVues = {VIEWS, GROUPS, COUNTS, barHtml, bodyHtml, emptyHtml, didYouMean, compareMenu, compareHtml, cmpItem, addAlert, checkAlerts, seeAlert, delAlert, alertsHtml, alertList, keyOf, buckets};
 })();

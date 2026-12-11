@@ -21,6 +21,9 @@ declare(strict_types=1);
  *              gardées), avec:voix (un son ou une vidéo de la personne), avec:trop-petit (image trop petite pour imprimer en A6 à 300 ppp).
  *  👥 Parmi    génération:5 (Sosa 16 à 31 : la génération depuis la personne de départ), avec:isole (ni parents, ni conjoint, ni enfants).
  *  📅 Quand    ajouté:semaine|mois|année (comme ajouté:7j ; existait).
+ *  👁 Travail  avec:jamais-regardé : jamais ouverte (l'historique des fiches ouvertes, lib/fiches_ouvertes.php) ET dans aucune recherche enregistrée :
+ *              la page envoie les personnes de ses recherches enregistrées (rsids : les 12 premières recherches, 500 personnes chacune, 3 000 en tout au plus) ;
+ *              en consultation : ignoré.
  * En consultation (kiosque) : les preuves, les enquêtes photo et les comptes de la famille ne servent pas (critères ignorés, lignes cachées).
  * Les calculs lourds sont gardés tant que la base ne change pas (calc_cached). Essai : tests/test-tout-chercher-c3.js
  */
@@ -29,14 +32,14 @@ declare(strict_types=1);
 const TC3_AVEC = ['exode-rural' => 'exode', 'exode' => 'exode', 'retour-village' => 'retour', 'retour-au-village' => 'retour', 'enfants-lieux-differents' => 'enflieux',
     'metier-different-fratrie' => 'metierfratrie', 'metier-different-freres' => 'metierfratrie', 'femme-metier' => 'femmemetier', 'une-seule-source' => 'unesource',
     'lien-image' => 'lienimage', 'releve' => 'releve', 'releves' => 'releve', 'date-recensement' => 'daterecens', 'autre-arbre' => 'autrearbre', 'voix' => 'voix', 'video' => 'voix',
-    'trop-petit' => 'troppetit', 'trop-petite' => 'troppetit', 'isole' => 'isole', 'isolee' => 'isole'];
-const TC3_FLAGS = ['exode', 'retour', 'enflieux', 'metierfratrie', 'femmemetier', 'unesource', 'lienimage', 'releve', 'daterecens', 'autrearbre', 'voix', 'troppetit', 'isole'];
+    'trop-petit' => 'troppetit', 'trop-petite' => 'troppetit', 'isole' => 'isole', 'isolee' => 'isole', 'jamais-regarde' => 'jamaisregarde', 'jamais-regardee' => 'jamaisregarde'];
+const TC3_FLAGS = ['exode', 'retour', 'enflieux', 'metierfratrie', 'femmemetier', 'unesource', 'lienimage', 'releve', 'daterecens', 'autrearbre', 'voix', 'troppetit', 'isole', 'jamaisregarde'];
 const TC3_ENUM = ['metiercomme' => ['pere', 'mere', 'grandpere'], 'domainemetier' => ['T', 'F', 'M', 'X', 'C', 'B', 'A', 'V', 'R', 'E', 'S', 'J', 'G', 'H', 'Q', 'P', 'L', 'N'],
     'service' => ['gardenational', 'pompier', 'carriere'], 'transcritpar' => ['main', 'ia', 'ocr'], 'dateepar' => ['mode', 'modesur', 'photographe', 'photographesur']];
 const TC3_TEXT = ['departement', 'memeadresse', 'ocr'];
 const TC3_RANGE = ['nbmetiers'];
 /** ignorés en consultation : les preuves, les enquêtes photo, les comptes de la famille */
-const TC3_KIOSK_OFF = ['releve', 'autrearbre', 'dateepar'];
+const TC3_KIOSK_OFF = ['releve', 'autrearbre', 'dateepar', 'jamaisregarde'];
 /** les mots de la barre → la valeur rangée */
 const TC3_VALUES = [
     'metiercomme' => ['pere' => 'pere', 'le-pere' => 'pere', 'mere' => 'mere', 'la-mere' => 'mere', 'grand-pere' => 'grandpere', 'grandpere' => 'grandpere', 'grand-peres' => 'grandpere'],
@@ -119,9 +122,14 @@ function tc3_clean_f(array $f): array
         if ($a !== null && $b !== null && $a > $b) { [$a, $b] = [$b, $a]; }
         if ($a !== null || $b !== null) { $out[$k] = [$a, $b]; }
     }
+    // 👁 avec:jamais-regardé : les personnes des recherches enregistrées, envoyées par la page (jamais un critère à elles seules)
+    if (isset($f['rsids']) && is_array($f['rsids'])) { tc3_saved_ids(array_slice(array_values(array_filter(array_map('intval', $f['rsids']), static fn($x) => $x > 0)), 0, 3000)); }
     if (tc_kiosk()) { $out = array_diff_key($out, array_flip(TC3_KIOSK_OFF)); }
     return $out;
 }
+
+/** les personnes des recherches enregistrées (envoyées avec la recherche) */
+function tc3_saved_ids(?array $set = null): array { static $ids = []; if ($set !== null) { $ids = $set; } return $ids; }
 
 /** les mots de l'étiquette ; null : pas l'un des miens */
 function tc3_label(string $k, $v): ?string
@@ -143,7 +151,7 @@ function tc3_label(string $k, $v): ?string
         'dateepar' => ['mode' => tc_t('photo datée par la mode'), 'modesur' => tc_t('photo datée par la mode (indice sûr)'), 'photographe' => tc_t('photo datée par le photographe'),
             'photographesur' => tc_t('photo datée par le photographe (indice sûr)')][$v] ?? '',
         'ocr' => tc_t('texte reconnu (OCR) : {x}', ['x' => $v]), 'voix' => tc_t('sa voix ou une vidéo'), 'troppetit' => tc_t('image trop petite pour imprimer'),
-        'isole' => tc_t('personne isolée (aucun lien de famille)'),
+        'isole' => tc_t('personne isolée (aucun lien de famille)'), 'jamaisregarde' => tc_t('jamais regardée (ni ouverte, ni dans une recherche enregistrée)'),
         default => null,
     };
 }
@@ -581,6 +589,11 @@ function tc3_prepare(PDO $pdo, array $o, array &$params, array &$kinds, bool $ki
                 $P[$k] = "p.id IN (SELECT entity_id FROM media_links WHERE entity_type='person' AND media_id IN ($av) UNION SELECT e.person_id FROM media_links ml JOIN events e ON ml.entity_type='event' AND e.id=ml.entity_id WHERE e.person_id IS NOT NULL AND ml.media_id IN ($av))";
                 break;
             case 'troppetit': $M[$k] = 'm.id IN (' . $fill($k, tc3_too_small($pdo)) . ')'; break;
+            /* 👁 Mon travail */
+            case 'jamaisregarde':
+                if (!function_exists('fo_sql')) { require_once __DIR__ . '/fiches_ouvertes.php'; }
+                $P[$k] = fo_sql($pdo, 'never') . (tc3_saved_ids() ? ' AND p.id NOT IN (' . $fill('rs', tc3_saved_ids()) . ')' : '');
+                break;
             /* 👥 Parmi */
             case 'isole':
                 $P[$k] = 'NOT EXISTS (SELECT 1 FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=p.id AND (f.partner1_id IS NOT NULL OR f.partner2_id IS NOT NULL))

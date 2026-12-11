@@ -268,6 +268,12 @@
             r('avec:à-relire', 'une transcription lue mais pas encore relue', 'avec:à-relire', 3),
             r('rempli:', 'la fiche remplie à plus de N % (le même calcul que la fiche)', 'rempli:>80', 3)]]);
         sub('resultats', 'ranger')?.push(r('🗺 Carte', 'les lieux des personnes trouvées sur une carte ; un clic sur un lieu l’ajoute à la barre', 'MAZAUD', 2, {n: 'Voir'}));
+        // 🌳 l'arbre des personnes trouvées ; 👁 l'historique des fiches ouvertes (lib/fiches_ouvertes.php : il commence à une date, dite en haut de l'aide)
+        sub('resultats', 'ranger')?.push(r('🌳 Arbre', 'les liens de famille (parent, enfant, conjoint) entre les personnes trouvées, en diagramme ; « 📊 Ouvrir dans Mes diagrammes » le garde', 'VALOMBRE', 2, {n: 'Voir'}));
+        sub('travail', 'suivi')?.push(r('avec:jamais-ouvert', 'les fiches jamais ouvertes depuis le début de l’historique des fiches ouvertes (sa date est dite en haut de cette aide) : les ouvertures plus anciennes ne sont pas connues', 'avec:jamais-ouvert', 2),
+            r('avec:déjà-ouvert', 'les fiches ouvertes au moins une fois depuis le début de l’historique', 'avec:déjà-ouvert', 3),
+            r('ouvert:', 'les fiches ouvertes ces 7 derniers jours (7j), ces 30 derniers jours (mois), ces 12 derniers mois (année), ou au moins une fois une année (2026)', 'ouvert:7j', 2),
+            r('avec:jamais-regardé', 'jamais ouverte ET dans aucune de mes recherches enregistrées (les 12 premières, 500 personnes chacune) : une fiche qui n’a jamais été regardée de près', 'avec:jamais-regardé', 3));
     }
     /* 🔎 « c2 » (lib/tout_chercher_c2.php) : morts, fratries, mariages, Sosa, portraits, lettres, souvenirs */
     {
@@ -441,6 +447,7 @@
         return `<h2>${esc(T('? Comment chercher'))}</h2>
             <div class="tc-hsearch" data-tc-hsf></div>
             <p class="tc-note">${esc(T('Tape un mot (« date », « photo », « cousin »…) : seules les lignes qui en parlent restent.'))}</p>
+            ${ext.fichesOuvertes && !document.body.classList.contains('is-kiosk') ? `<p class="tc-note tc-hist">👁 <span data-fo-since>${esc(ext.fichesOuvertes.sinceText())}</span></p>` : ''}
             <div class="tc-tabs tc-hlv" role="tablist" aria-label="${esc(T('Niveau de détail'))}" data-tc-hlvs>${levelsHtml(st)}</div>
             <div data-tc-hbody>${bodyHtml(st)}</div>`;
     }

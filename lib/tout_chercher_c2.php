@@ -31,7 +31,9 @@ declare(strict_types=1);
  *  · avec:sépulture       une tombe notée (Cimetière), ou une inhumation / crémation avec son lieu
  * Déjà là sous un autre nom (pas de doublon) : délai-baptême:0..1 (baptisé le jour même ou le lendemain), durée-mariage:50.. (plus de … ans de mariage),
  *  avec:implexe (chemins:2..), âge-mère:45.. / âge-père:60.. (l'enfant), cause: (le texte de la cause), avec:etranger (n'importe quel événement).
- * Reste « bientôt » : « fiche jamais ouverte depuis l'import » (l'app ne garde que les 30 dernières fiches ouvertes, dans ce navigateur).
+ *  · avec:jamais-ouvert | avec:déjà-ouvert   la fiche jamais (ou déjà) ouverte depuis le début de l'historique des fiches ouvertes (lib/fiches_ouvertes.php)
+ *  · ouvert:7j|mois|année|AAAA   ouverte ces 7 derniers jours, ces 30 derniers jours, ces 12 derniers mois, ou au moins une fois cette année-là
+ *    (les ouvertures d'avant le début de l'historique ne sont pas connues ; en consultation : ignorés, l'historique est celui du propriétaire)
  * En consultation (kiosque) : branche éteinte (travail de recherche) ignorée ; les successions ne comptent pas pour le contrat de mariage ; les lettres scellées non plus.
  * Les calculs sont gardés tant que la base ne change pas (calc_cached). Essai : tests/test-tout-chercher-c2.js
  */
@@ -41,24 +43,27 @@ const TC2_AVEC = ['mariage-meme-jour-fratrie' => 'mariagefratrie', 'mariage-frat
     'age-different' => 'agediff', 'prenom-autre-sexe' => 'prenomsexe', 'ne-hors-domicile' => 'horsdomicile', 'enfant-trouve' => 'trouve', 'trouve' => 'trouve', 'posthume' => 'posthume',
     'enfant-posthume' => 'posthume', 'epouse-plus-agee' => 'epouseagee', 'veuf-epouse-veuve' => 'veufveuve', 'echange-mariages' => 'echange', 'mariage-village-epoux' => 'villageepoux',
     'contrat-mariage' => 'contrat', 'contrat-de-mariage' => 'contrat', 'divorce' => 'divorce', 'separation' => 'divorce', 'deces-groupes' => 'decesgroupes',
-    'mort-annee-naissance-enfant' => 'mortnaissance', 'accident' => 'accident', 'mort-accident' => 'accident', 'sepulture' => 'sepulture', 'tombe' => 'sepulture'];
+    'mort-annee-naissance-enfant' => 'mortnaissance', 'accident' => 'accident', 'mort-accident' => 'accident', 'sepulture' => 'sepulture', 'tombe' => 'sepulture',
+    'jamais-ouvert' => 'jamaisouvert', 'jamais-ouverte' => 'jamaisouvert', 'deja-ouvert' => 'dejaouvert', 'deja-ouverte' => 'dejaouvert'];
 const TC2_SANS = ['portrait' => 'sansportrait', 'naissance' => 'sansnaissance', 'bapteme' => 'sansbapteme'];
 const TC2_FLAGS = ['mariagefratrie', 'enfanttardif', 'eteinte', 'sosapair', 'sosaimpair', 'portrait', 'sansportrait', 'lettre', 'memoire', 'sansnaissance', 'sansbapteme', 'agediff',
-    'prenomsexe', 'horsdomicile', 'trouve', 'posthume', 'epouseagee', 'veufveuve', 'echange', 'villageepoux', 'contrat', 'divorce', 'decesgroupes', 'mortnaissance', 'accident', 'sepulture'];
+    'prenomsexe', 'horsdomicile', 'trouve', 'posthume', 'epouseagee', 'veufveuve', 'echange', 'villageepoux', 'contrat', 'divorce', 'decesgroupes', 'mortnaissance', 'accident', 'sepulture', 'jamaisouvert', 'dejaouvert'];
 const TC2_ENUM = ['morta' => ['hopital', 'hospice', 'mer', 'etranger', 'colonies'], 'nemariage' => ['jour', 'mois'], 'mortproche' => ['jour', 'semaine']];
 const TC2_RANGE = ['ecartfratrie', 'chemins'];
 const TC2_VALUES = ['morta' => ['hopital' => 'hopital', 'hotel-dieu' => 'hopital', 'clinique' => 'hopital', 'hospice' => 'hospice', 'asile' => 'hospice', 'mer' => 'mer', 'en-mer' => 'mer',
         'etranger' => 'etranger', 'a-l-etranger' => 'etranger', 'colonies' => 'colonies', 'colonie' => 'colonies', 'aux-colonies' => 'colonies'],
     'nemariage' => ['jour' => 'jour', 'le-jour' => 'jour', 'mois' => 'mois', 'le-mois' => 'mois'],
     'mortproche' => ['jour' => 'jour', 'meme-jour' => 'jour', 'semaine' => 'semaine', 'meme-semaine' => 'semaine']];
-const TC2_KIOSK_OFF = ['eteinte'];
+const TC2_KIOSK_OFF = ['eteinte', 'jamaisouvert', 'dejaouvert', 'ouvert'];
+/** ouvert: → 7j | mois | annee | une année */
+const TC2_OUVERT = ['7j' => '7j', '7-jours' => '7j', 'semaine' => '7j', 'mois' => 'mois', '30j' => 'mois', 'annee' => 'annee', '12-mois' => 'annee', 'an' => 'annee'];
 const TC2_TABLES = ['persons', 'events', 'families', 'family_children', 'places', 'event_types'];
 
 /** les clés écrites dans la barre (repliées) → la clé */
 function tc2_bar_keys(): array
 {
     return ['mort-a' => 'morta', 'morta' => 'morta', 'ne-mariage-parents' => 'nemariage', 'nemariage' => 'nemariage', 'mort-proche' => 'mortproche', 'mortproche' => 'mortproche',
-        'ecart-fratrie' => 'ecartfratrie', 'ecartfratrie' => 'ecartfratrie', 'chemins' => 'chemins'];
+        'ecart-fratrie' => 'ecartfratrie', 'ecartfratrie' => 'ecartfratrie', 'chemins' => 'chemins', 'ouvert' => 'ouvert', 'ouverte' => 'ouvert'];
 }
 
 /** un « clé:valeur » de la barre → $o['f'] ; true : c'était l'un des miens */
@@ -66,6 +71,7 @@ function tc2_apply_field(array &$o, string $k, string $v, string $fv): bool
 {
     if ($k === 'avec') { if (!isset(TC2_AVEC[$fv])) { return false; } $o['f'][TC2_AVEC[$fv]] = 1; return true; }
     if ($k === 'sans') { if (!isset(TC2_SANS[$fv])) { return false; } $o['f'][TC2_SANS[$fv]] = 1; return true; }
+    if ($k === 'ouvert') { if (isset(TC2_OUVERT[$fv])) { $o['f']['ouvert'] = TC2_OUVERT[$fv]; } elseif (preg_match('/^(1[89]|2\d)\d\d$/', $fv)) { $o['f']['ouvert'] = $fv; } return true; }
     if (isset(TC2_VALUES[$k])) { if (isset(TC2_VALUES[$k][$fv])) { $o['f'][$k] = TC2_VALUES[$k][$fv]; } return true; }
     if (in_array($k, TC2_RANGE, true)) {
         if (($r = tc_range((string) preg_replace('/\s*(ans|fois)$/u', '', $fv))) !== null) { $o['f'][$k] = $r; }
@@ -86,6 +92,8 @@ function tc2_clean_f(array $f): array
         if ($a !== null && $b !== null && $a > $b) { [$a, $b] = [$b, $a]; }
         if ($a !== null || $b !== null) { $out[$k] = [$a, $b]; }
     }
+    $ov = (string) (is_scalar($f['ouvert'] ?? null) ? $f['ouvert'] : '');
+    if (in_array($ov, TC2_OUVERT, true) || preg_match('/^(1[89]|2\d)\d\d$/', $ov)) { $out['ouvert'] = $ov; }
     if (tc_kiosk()) { $out = array_diff_key($out, array_flip(TC2_KIOSK_OFF)); }
     return $out;
 }
@@ -111,6 +119,8 @@ function tc2_f_label(string $k, $v): ?string
         'veufveuve' => tc_t('un veuf épouse une veuve'), 'echange' => tc_t('échange de mariages entre deux fratries'), 'villageepoux' => tc_t('mariage dans le village de l’époux'),
         'contrat' => tc_t('contrat de mariage'), 'divorce' => tc_t('divorce ou séparation'), 'decesgroupes' => tc_t('décès groupés au même lieu (épidémie locale ?)'),
         'mortnaissance' => tc_t('mort l’année de la naissance d’un enfant'), 'accident' => tc_t('mort par accident'), 'sepulture' => tc_t('sépulture connue'),
+        'jamaisouvert' => tc_t('fiche jamais ouverte'), 'dejaouvert' => tc_t('fiche déjà ouverte'),
+        'ouvert' => ['7j' => tc_t('fiche ouverte ces 7 derniers jours'), 'mois' => tc_t('fiche ouverte ces 30 derniers jours'), 'annee' => tc_t('fiche ouverte ces 12 derniers mois')][$v] ?? tc_t('fiche ouverte en {y}', ['y' => $v]),
         default => null,
     };
 }
@@ -436,7 +446,7 @@ function tc2_other_sex_names(PDO $pdo): array
 function tc2_prepare(PDO $pdo, array $o, array &$params, array &$kinds, bool $kiosk): void
 {
     $f = $o['f'] ?? [];
-    $on = array_values(array_intersect(array_keys($f), array_merge(TC2_FLAGS, TC2_RANGE, array_keys(TC2_ENUM))));
+    $on = array_values(array_intersect(array_keys($f), array_merge(TC2_FLAGS, TC2_RANGE, array_keys(TC2_ENUM), ['ouvert'])));
     if (!$on) { return; }
     $T = static fn(string $t) => tc_has_table($pdo, $t);
     $set = static function (string $name, array $ids) use ($pdo): string { tc_temp_fill($pdo, 'tc2_' . $name, array_values(array_unique($ids))); return "SELECT id FROM temp.tc2_$name"; };
@@ -487,6 +497,10 @@ function tc2_prepare(PDO $pdo, array $o, array &$params, array &$kinds, bool $ki
                 $w = ['accident', 'noyé', 'noyée', 'noyade', 'chute', 'tombé', 'tombée', 'écrasé', 'écrasée', 'brûlé', 'brûlée', 'foudroyé', 'foudroyée', 'électrocuté', 'asphyxié', 'explosion', 'éboulement', 'grisou', 'renversé', 'renversée', 'naufrage', 'enseveli'];
                 $txt = "lower(COALESCE(e.cause,'')||' '||COALESCE(e.description,'')||' '||COALESCE(e.title,''))";
                 $P[$k] = 'p.id IN (SELECT e.person_id FROM events e WHERE e.person_id IS NOT NULL AND ' . $tags("'DEAT','BURI'") . ' AND (' . implode(' OR ', array_map(static fn($x) => "$txt LIKE '%$x%'", array_merge($w, array_map(static fn($x) => function_exists('ascii_fold') ? ascii_fold($x) : $x, $w)))) . '))';
+                break;
+            case 'jamaisouvert': case 'dejaouvert': case 'ouvert': // 👁 l'historique des fiches ouvertes
+                if (!function_exists('fo_sql')) { require_once __DIR__ . '/fiches_ouvertes.php'; }
+                $P[$k] = fo_sql($pdo, $k === 'jamaisouvert' ? 'never' : ($k === 'dejaouvert' ? 'ever' : 'when'), (string) $f[$k]);
                 break;
             case 'sepulture':
                 $u = [tc_people_with_event_sql($tags("'BURI','CREM'") . " AND (e.place_id IS NOT NULL OR trim(COALESCE(e.address,''))<>'')")];

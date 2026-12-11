@@ -123,7 +123,7 @@
         results: {icon: '📊', t: 'Résultats', rows: [{id: 'r-sort', type: 'sort', label: 'Trier'}, {id: 'r-max', type: 'num', bar: 'max', label: 'Nombre max', unit: 'par sorte'},
             {id: 'r-view', type: 'view', label: 'Voir'}, {id: 'r-group', type: 'grp', label: 'Grouper par'}, {id: 'r-one', type: 'one', label: 'un par nom'},
             {id: 'r-alert', type: 'alert', label: '🔔 me prévenir des nouveaux résultats'},
-            {id: 'r-map', type: 'mapv', label: '🗺 Voir sur une carte'}, soon('r-tree', 'Voir dans un arbre, un diagramme', 'view', 'row')]},
+            {id: 'r-map', type: 'mapv', label: '🗺 Voir sur une carte'}, {id: 'r-tree', type: 'treev', label: '🌳 Voir dans un arbre, un diagramme'}]},
     };
     /* 🔎 « c1 » (lib/tout_chercher_c1.php) : surnoms, prénoms reçus, enfants, remariages, distances, sources, couleurs */
     {
@@ -151,7 +151,6 @@
     /* 🔎 « c2 » (lib/tout_chercher_c2.php) : morts, fratries, mariages, Sosa, portraits, lettres, souvenirs… */
     {
         const F = (id, val, label, bar = 'avec', extra = {}) => ({id, type: 'flag', bar, val, label, ...extra});
-        WHY.c2seen = 'L’app ne garde que les 30 dernières fiches ouvertes, et dans ce navigateur seulement : elle ne sait pas si une fiche a déjà été ouverte. Ce critère viendra avec un historique des fiches ouvertes.';
         CARDS.place.rows.push(SEL('l-deathat', 'Mort à', 'morta', [['', 'peu importe'], ['hôpital', 'l’hôpital'], ['hospice', 'l’hospice, l’asile'], ['mer', 'en mer'], ['étranger', 'l’étranger'], ['colonies', 'aux colonies (avant l’indépendance)']]),
             F('l-grave', 'sépulture', 'sépulture connue (tombe, lieu d’inhumation)'));
         CARDS.family.rows.push(F('f-sibwed', 'mariage-même-jour-fratrie', 'marié le même jour qu’un frère ou une sœur'), {id: 'f-span', type: 'range', bar: 'ecartfratrie', label: 'Écart entre l’aîné et le dernier enfant', unit: 'ans'},
@@ -168,12 +167,14 @@
         CARDS.ages.rows.push(SEL('a-deathnear', 'Mort près d’un proche', 'mortproche', [['', 'peu importe'], ['jour', 'le même jour'], ['semaine', 'la même semaine']]), F('a-deathyear', 'mort-année-naissance-enfant', 'mort l’année de la naissance d’un enfant'));
         CARDS.ctx.rows.push(F('c-cluster', 'décès-groupés', 'décès groupés au même lieu (épidémie locale ?)'));
         CARDS.jobs.rows.push(F('j-accident', 'accident', 'mort par accident'));
-        CARDS.work.rows.push(soon('k-never', 'Fiche jamais ouverte depuis l’import', 'c2seen'));
+        // 👁 l'historique des fiches ouvertes (lib/fiches_ouvertes.php) : pas en consultation (c'est celui du propriétaire)
+        CARDS.work.rows.push({id: 'k-hist', type: 'hist', label: 'Historique des fiches ouvertes', nk: 1}, F('k-never', 'jamais-ouvert', 'Fiche jamais ouverte (depuis le début de l’historique)', 'avec', {nk: 1}),
+            F('k-opened', 'déjà-ouvert', 'Fiche déjà ouverte', 'avec', {nk: 1}),
+            SEL('k-openedwhen', 'Fiche ouverte', 'ouvert', [['', 'peu importe'], ['7j', 'ces 7 derniers jours'], ['mois', 'ces 30 derniers jours'], ['année', 'ces 12 derniers mois'], [String(new Date().getFullYear()), 'cette année']], {nk: 1}));
     }
     /* 🔎 « c3 » (lib/tout_chercher_c3.php) : lieux de vie, métiers, sources, documents, génération */
     {
         const F = (id, val, label, bar = 'avec', extra = {}) => ({id, type: 'flag', bar, val, label, ...extra});
-        WHY.c3seen = 'L’app ne garde que les dernières fiches ouvertes sur cet appareil (« vu récemment ») : elle ne sait pas quelles fiches n’ont jamais été regardées. Ce critère viendra avec un historique des fiches ouvertes.';
         CARDS.place.rows.push(F('l-exode', 'exode-rural', 'exode rural (né au village, vécu en ville)'), F('l-back', 'retour-village', 'revenu mourir au village natal'),
             F('l-kidsplaces', 'enfants-lieux-différents', 'enfants nés chacun dans un lieu différent'), F('l-nocoord', 'coordonnees', 'lieu sans coordonnées', 'sans'),
             {id: 'l-dept', type: 'text', bar: 'departement', label: 'Département (ancien nom possible)'}, {id: 'l-addr', type: 'text', bar: 'memeadresse', kind: 'person', label: 'Même rue, même adresse que…'});
@@ -193,7 +194,7 @@
             {id: 'm-ocr', type: 'text', bar: 'ocr', label: 'Texte reconnu (OCR) contient'}, F('m-voice', 'voix', 'voix ou vidéo de la personne'), F('m-small', 'trop-petit', 'trop petit pour imprimer'));
         CARDS.who.rows.push({id: 'w-gen', type: 'num', bar: 'generation', label: 'Génération n°', unit: 'depuis la personne de départ'});
         CARDS.family.rows.push(F('f-alone', 'isolé', 'personne isolée (ni parents, ni conjoint, ni enfants)'));
-        CARDS.work.rows.push(soon('k-neverseen', 'Jamais regardé (hors recherches enregistrées)', 'c3seen'));
+        CARDS.work.rows.push(F('k-neverseen', 'jamais-regardé', 'Jamais regardé (hors recherches enregistrées)', 'avec', {nk: 1})); // 👁 jamais ouverte, et dans aucune recherche enregistrée
     }
     const SOON = Object.values(CARDS).flatMap(c => c.rows.filter(r => r.soon).map(r => [c.t, r.label, r.soon]));
 
@@ -328,6 +329,8 @@
             case 'grp': { const V = ext.tcVues; if (!V) return ''; return fr(`<select data-tc-viewc="group" aria-label="${esc(T(r.label))}">${V.GROUPS.map(([k, l]) => opt(k, l, ctx.group())).join('')}</select>`); }
             case 'one': return tg(`<input type="checkbox" data-tc-one${ctx.one() ? ' checked' : ''}>`);
             case 'mapv': return ext.tcVues?.VIEWS.some(v => v[0] === 'map') ? tg(`<input type="checkbox" data-tc-mapv${ctx.view() === 'map' ? ' checked' : ''}>`) : '';
+            case 'treev': return ext.tcVues?.VIEWS.some(v => v[0] === 'tree') ? tg(`<input type="checkbox" data-tc-treev${ctx.view() === 'tree' ? ' checked' : ''}>`) : ''; // 🌳 les personnes trouvées et leurs liens
+            case 'hist': { const H = ext.fichesOuvertes; if (!H) return ''; return `<p class="tc-note tc-hist" data-tc-row="${esc(r.id)}">👁 <span data-fo-since>${esc(H.sinceText())}</span> <button type="button" class="link-button" data-tc-hist>${esc(T('Réglages'))}</button></p>`; }
             case 'alert': return ro ? '' : fr(`<button type="button" class="button small secondary" data-tc-alertc>${esc(T('🔔 Me prévenir'))}</button>`);
         }
         return '';
@@ -421,6 +424,7 @@
             if (el.matches('[data-tc-viewc]')) { ctx.setView(el.dataset.tcViewc, el.value); return; }
             if (el.matches('[data-tc-one]')) { ctx.setView('one', el.checked); return; }
             if (el.matches('[data-tc-mapv]')) { ctx.setView('view', el.checked ? 'map' : 'list'); return; } // 🗺 « work »
+            if (el.matches('[data-tc-treev]')) { ctx.setView('view', el.checked ? 'tree' : 'list'); return; } // 🌳
         };
         let typing = 0;
         box.addEventListener('change', e => { if (e.target.closest('[data-tc-crit]') !== box || e.target.matches('[data-tc-find]')) return; clearTimeout(typing); apply(e.target); });
@@ -435,6 +439,7 @@
             if (b.matches('[data-tc-fold]')) { const k = b.dataset.tcFold; if (st.folded.has(k)) st.folded.delete(k); else st.folded.add(k); ctx.redraw(); box.querySelector(`[data-tc-fold="${CSS.escape(k)}"]`)?.focus(); return; }
             if (b.matches('[data-tc-foldall]')) { const keys = cardsOf(st.tab).map(c => c.key); if (st.folded.size) st.folded.clear(); else keys.forEach(k => st.folded.add(k)); ctx.redraw(); return; }
             if (b.matches('[data-tc-clear]')) { ctx.clearAll(); return; }
+            if (b.matches('[data-tc-hist]')) { ext.fichesOuvertes?.openSettings?.(); return; } // 👁 Réglages → Fiches ouvertes
             if (b.matches('[data-tc-savecrit]')) { ctx.saveCrit(); return; }
             if (b.matches('[data-tc-usecrit]')) { ctx.useCrit(b.dataset.tcUsecrit); return; }
             if (b.matches('[data-tc-delcrit]')) { ctx.delCrit(b.dataset.tcDelcrit); return; }
