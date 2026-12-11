@@ -1,0 +1,128 @@
+/* LCNDA — 🎲 Jeux de défis : 📦 Pousse-cartons, 🟫 Pentominos, 🔵 Symboles à repérer, 🔢 Le compte est bon, ✏️ Mots en grille
+ * (assets/js/app-jeu-defis.js, app-jeu-defis2.js). Même allure que les autres jeux : noir et blanc, bordures nettes, coins carrés,
+ * ombre bleue décalée ; rien ne déborde à 390 px (les grandes grilles défilent dans leur cadre). */
+
+.jdf .goose-board-wrap { min-width: 0; }
+.jdf-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.jdf-lvls { display: flex; flex-wrap: wrap; gap: 4px; }
+.jdf-lvls .jf-seg { flex-wrap: wrap; }
+.jdf-lvls > button { font: inherit; font-weight: 800; min-width: 38px; min-height: 32px; padding: 2px 6px; border: 2px solid #000; border-radius: 0; background: #fff; color: #111; cursor: pointer; }
+.jdf-lvls > button.is-done { background: #dff0e3; }
+.jdf-lvls > button.is-active { background: #000; color: #fff; box-shadow: 3px 3px 0 #2a7de1; }
+.jdf-pad { display: grid; grid-template-columns: repeat(3, 48px); grid-template-areas: ". u ." "l d r"; gap: 6px; justify-content: center; margin-top: 12px; }
+.jdf-pad [data-jso-dir="u"] { grid-area: u; } .jdf-pad [data-jso-dir="l"] { grid-area: l; } .jdf-pad [data-jso-dir="d"] { grid-area: d; } .jdf-pad [data-jso-dir="r"] { grid-area: r; }
+.jdf-pad .button { min-height: 40px; font-size: 18px; padding: 0; }
+.jdf-pad .button.is-hint { outline: 3px solid #198754; outline-offset: 2px; }
+
+/* ── 📦 Pousse-cartons ── */
+.jso-scroll { overflow: auto; max-width: 100%; padding: 4px 0; }
+.jso-board { display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.jso-board:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+.jso-board.is-bump { animation: jp-shake .25s; }
+.jso-c { display: grid; place-items: center; padding: 0; margin: 0; border: 0; border-radius: 0; background: #f4f1ea; color: #111; font-size: calc(var(--cell) * .62); line-height: 1; position: relative; cursor: pointer; }
+.jso-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; z-index: 1; }
+.jso-c.is-wall { background: #2b2b2b; box-shadow: inset 0 0 0 1px #000; cursor: default; }
+.jso-c.is-out { background: transparent; cursor: default; }
+.jso-c.is-goal::before { content: ""; position: absolute; inset: 28%; border: 3px dashed #1d4ed8; border-radius: 50%; }
+.jso-c.is-box { background: #f4f1ea; }
+.jso-c.is-box.is-goal { background: #cfe9d4; }
+.jso-c.is-box.is-goal::before { border-style: solid; border-color: #198754; inset: 8%; border-radius: 0; }
+.jso-box, .jso-me { position: relative; z-index: 1; }
+
+/* ── 🟫 Pentominos ── */
+.jpe-board { display: grid; grid-template-columns: repeat(var(--w), minmax(0, 1fr)); width: min(100%, calc(var(--w) * 44px)); margin: 0 auto; border: 3px solid #000; background: #fff; touch-action: manipulation; user-select: none; -webkit-user-select: none; box-shadow: 6px 6px 0 #2a7de1; }
+.jpe-c { aspect-ratio: 1; min-width: 0; padding: 0; margin: 0; border: 0; border-right: 1px solid #d6d6d6; border-bottom: 1px solid #d6d6d6; border-radius: 0; background: #fff; color: #111; display: grid; place-items: center; font: 800 clamp(8px, 2.4vw, 13px)/1 system-ui, sans-serif; cursor: pointer; }
+.jpe-c.is-on { background: var(--pc); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); }
+.jpe-c.is-on b { opacity: .55; }
+.jpe-c.is-ghost { background: #cfe0fb; box-shadow: inset 0 0 0 2px #1d4ed8; }
+.jpe-c.is-bad { background: #f3d0cc; box-shadow: inset 0 0 0 2px #b42318; }
+.jpe-c.is-hint { box-shadow: inset 0 0 0 3px #198754; }
+.jpe-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; position: relative; z-index: 1; }
+.jpe-tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0 8px; }
+.jpe-tray { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.jpe-p { display: grid; justify-items: center; gap: 3px; min-width: 56px; padding: 6px; border: 2px solid #000; border-radius: 0; background: #fff; color: #111; cursor: pointer; font: inherit; font-weight: 800; }
+.jpe-p.is-sel { background: #000; color: #fff; box-shadow: 3px 3px 0 #2a7de1; }
+.jpe-p:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.jpe-mini { display: grid; grid-template-columns: repeat(var(--w), 9px); grid-auto-rows: 9px; gap: 1px; }
+.jpe-mini i.is-on { background: var(--pc); outline: 1px solid #000; }
+
+/* ── 🔵 Symboles à repérer ── */
+.jsy-table { display: grid; gap: 14px; justify-items: center; }
+.jsy-mid { display: grid; justify-items: center; gap: 4px; }
+.jsy-mid .jf-lab { margin: 0; }
+.jsy-zones { display: grid; gap: 12px; width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); justify-items: center; }
+.jsy-zone { display: grid; justify-items: center; gap: 4px; padding: 8px; border: 2px solid var(--pc, #000); background: var(--card-bg, #fff); min-width: 0; width: 100%; }
+.jsy-zone.is-locked .jsy-card { opacity: .45; filter: grayscale(1); }
+.jsy-who { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; overflow-wrap: anywhere; }
+.jsy-who i { width: 12px; height: 12px; background: var(--pc, #000); border: 1px solid #000; display: inline-block; }
+.jsy-card { position: relative; width: min(64vw, 220px); aspect-ratio: 1; border: 3px solid #000; border-radius: 50%; background: #fff; color: #111; box-shadow: 5px 5px 0 #2a7de1; }
+.jsy-card.is-big { width: min(72vw, 260px); }
+.jsy-card.is-empty { display: grid; place-items: center; font-size: 40px; }
+.jsy-s { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; padding: 2px; margin: 0; border: 0; background: transparent; color: inherit; line-height: 1; border-radius: 6px; }
+button.jsy-s { cursor: pointer; }
+button.jsy-s:hover { background: #eef3ff; }
+button.jsy-s:focus-visible { outline: 3px solid #1d4ed8; }
+.jsy-s > span { display: grid; place-items: center; }
+.jsy-s.is-hint { box-shadow: 0 0 0 3px #198754; }
+.jsy-s.is-flash { box-shadow: 0 0 0 3px #f2c230; background: #fff6d6; }
+.jsy-t { font-weight: 900; font-family: Georgia, serif; white-space: nowrap; }
+.jsy-ph img, .jsy-ph .avatar, .jsy-ph .ui-avatar { border-radius: 50%; }
+.jsy-left { font-size: 20px; margin: 4px 0; }
+.jsy-left b { font-variant-numeric: tabular-nums; }
+
+/* ── 🔢 Le compte est bon ── */
+.jcb-table { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.jcb-target { display: grid; justify-items: center; gap: 2px; padding: 10px 18px; border: 3px solid #000; background: #000; color: #fff; box-shadow: 6px 6px 0 #2a7de1; max-width: 100%; }
+.jcb-target small { font-weight: 700; opacity: .8; }
+.jcb-target b { font: 900 clamp(34px, 10vw, 54px)/1 Georgia, serif; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.jcb-ev { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; color: #f2c230; }
+.jcb-toks, .jcb-ops { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.jcb-tok, .jcb-op { font: 900 20px/1 system-ui, sans-serif; min-width: 56px; min-height: 48px; padding: 6px 10px; border: 2px solid #000; border-radius: 0; background: #fff; color: #111; cursor: pointer; font-variant-numeric: tabular-nums; }
+.jcb-tok.is-fresh { background: #eef3ff; }
+.jcb-tok.is-sel, .jcb-op.is-sel { background: #000; color: #fff; box-shadow: 3px 3px 0 #2a7de1; }
+.jcb-tok.is-win { background: #cfe9d4; }
+.jcb-op { min-width: 48px; }
+.jcb-tok:disabled, .jcb-op:disabled { cursor: default; opacity: .5; }
+.jcb-tok:focus-visible, .jcb-op:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.jcb-steps { margin: 0; padding-left: 22px; text-align: left; font-variant-numeric: tabular-nums; font-weight: 700; }
+.jcb-res { border: 2px solid #000; padding: 10px 12px; background: var(--card-bg, #fff); max-width: 100%; overflow-wrap: anywhere; }
+.jcb-res p { margin: 0 0 6px; }
+
+/* ── ✏️ Mots en grille ── */
+.jgr-now { margin: 0 0 8px; padding: 6px 10px; border: 2px solid #000; background: #fff6d6; color: #111; overflow-wrap: anywhere; }
+.jgr-scroll { overflow-x: auto; max-width: 100%; padding: 4px 0; }
+.jgr-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(22px, 36px)); width: max-content; max-width: 100%; margin: 0 auto; user-select: none; -webkit-user-select: none; }
+.jgr-x { aspect-ratio: 1; }
+.jgr-c { aspect-ratio: 1; position: relative; min-width: 0; padding: 0; margin: 0 -1px -1px 0; border: 2px solid #000; border-radius: 0; background: #fff; color: #111; display: grid; place-items: center; cursor: pointer; font: 800 clamp(12px, 3.6vw, 19px)/1 system-ui, sans-serif; }
+.jgr-c small { position: absolute; top: 1px; left: 2px; font-size: 9px; font-weight: 700; line-height: 1; }
+.jgr-c.is-word { background: #eef3ff; }
+.jgr-c.is-sel { background: #f2c230; }
+.jgr-c.is-bad b { color: #b42318; text-decoration: line-through; }
+.jgr-c.is-rev b { color: #1d4ed8; }
+.jgr-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -4px; z-index: 1; }
+.jgr-keys { justify-content: center; }
+.jgr-clues { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px 16px; margin-top: 14px; }
+.jgr-clues ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.jgr-clue { font: inherit; font-size: 14px; text-align: left; width: 100%; padding: 3px 6px; border: 0; border-left: 3px solid transparent; border-radius: 0; background: transparent; color: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.jgr-clue.is-on { border-left-color: #1d4ed8; background: #eef3ff; color: #111; }
+.jgr-clue.is-done { text-decoration: line-through; opacity: .65; }
+
+/* ── 🌙 thème sombre ── */
+:root[data-theme="dark"] .jso-c { background: #e9e6dc; }
+:root[data-theme="dark"] .jso-c.is-wall { background: #555; box-shadow: inset 0 0 0 1px #888; }
+:root[data-theme="dark"] .jso-c.is-out { background: transparent; }
+:root[data-theme="dark"] .jpe-board { border-color: #8a8a8a; }
+:root[data-theme="dark"] .jsy-card { border-color: #8a8a8a; }
+:root[data-theme="dark"] .jsy-who i { border-color: #ddd; }
+:root[data-theme="dark"] .jcb-target { border-color: #8a8a8a; }
+:root[data-theme="dark"] .jcb-res, :root[data-theme="dark"] .jsy-zone { background: transparent; }
+:root[data-theme="dark"] .jgr-c { border-color: #111; }
+:root[data-theme="dark"] .jgr-clue.is-on { background: #1f2d4a; color: #fff; }
+:root[data-theme="dark"] .jdf-lvls > button.is-active { background: #fff; color: #000; }
+
+@media (prefers-reduced-motion: reduce) { .jso-board.is-bump { animation: none; } }
+@media (max-width: 640px) {
+    .jpe-p { min-width: 48px; padding: 4px; }
+    .jpe-mini { grid-template-columns: repeat(var(--w), 7px); grid-auto-rows: 7px; }
+    .jcb-tok { min-width: 48px; min-height: 44px; font-size: 18px; }
+}
