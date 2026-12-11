@@ -39,6 +39,9 @@
     const rulesHtml = (esc, k) => { const g = gameOf(k); return `<ol class="cx-rules-list">${g.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol>`; };
     const descHtml = (esc, k) => { const g = gameOf(k); return `<b>${g.icon} ${esc(g.name)}</b> · ${esc(g.players.length > 1 ? i18n('{a} à {b} joueurs', {a: g.players[0], b: g.players[g.players.length - 1]}) : i18n('{n} joueurs', {n: g.players[0]}))}<br>${esc(g.desc)}
         <details class="cx-rules"><summary><span class="cx-q" aria-hidden="true">?</span> ${esc(i18n('Les règles du jeu'))}</summary>${rulesHtml(esc, k)}</details>`; };
+    /** les réglages propres à un jeu (Nain jaune : jetons ; Bataille corse : temps de réaction ; Pouilleux : variante) — app-jeu-cartes2.js */
+    let H0 = null;
+    const optsHtml = (c, h) => { H0 = h || H0; const u = gameOf(c.game).ui; return u?.optsHtml && H0 ? u.optsHtml(c, H0) : ''; };
 
     /* ═════ Les figures : les portraits des ancêtres ═════ */
     /** Rois et Cavaliers : des hommes des plus anciennes générations ; Dames : des femmes ; Valets : des hommes plus jeunes */
@@ -62,24 +65,26 @@
         rulesHint: 'Une seule personne à la table, les autres joueurs sont l’ordinateur. Clique une carte de ta main pour la jouer (← → et Entrée au clavier).',
         namePh: 'Ex : La belote du dimanche', fieldsTitle: 'Le jeu',
         unit: 'figure possible', unitP: 'figures possibles', minPeople: 1,
-        scope: true, players: {min: 2, max: 4, def: 4},
+        scope: true, players: {min: 2, max: 8, def: 4},
         playerExtra: i => ({ai: i ? 'moyen' : '', name: seatAt(4, i)}),
         playerFields: p => (Pl()?.levelSelect ? Pl().levelSelect(p) : ''),
         defaults: () => ({game: 'belote', portraits: true, names: false, back: 'bleu', speed: 'normal', hints: 5, scope: {kind: 'sosa', gen: 3}}),
         clean(c) {
             c.game = C().get(c.game) ? c.game : 'belote'; c.players.forEach(p => { p.ai = cleanAi(p.ai); }); fitPlayers(c);
-            return {...c, portraits: c.portraits !== false, names: !!c.names, ...CB().clean(c), speed: SPEEDS.some(x => x[0] === c.speed) ? c.speed : 'normal', hints: HINTS.some(h => h[0] === Number(c.hints)) ? Number(c.hints) : 5};
+            return {...c, portraits: c.portraits !== false, names: !!c.names, ...CB().clean(c), speed: SPEEDS.some(x => x[0] === c.speed) ? c.speed : 'normal', hints: HINTS.some(h => h[0] === Number(c.hints)) ? Number(c.hints) : 5, ...C().GAMES.reduce((o, x) => (x.ui?.clean ? {...o, ...x.ui.clean(c)} : o), {})};
         },
         ready: [{k: 'bel', name: 'Belote', hint: 'toi et Nord contre Ouest et Est', cfg: {game: 'belote'}}, {k: 'tar', name: 'Tarot à 4', hint: 'prise, garde, chien et excuse', cfg: {game: 'tarot'}},
             {k: 'dam', name: 'Dame de pique', hint: 'ne ramasse pas les cœurs', cfg: {game: 'dame'}}, {k: 'hui', name: 'Huit américain', hint: 'pour commencer', cfg: {game: 'huit'}},
             {k: 'pre', name: 'Président', hint: 'à quatre, 5 manches', cfg: {game: 'president'}}, {k: 'ram', name: 'Rami (gin)', hint: 'à deux, premier à 100', cfg: {game: 'rami'}},
-            {k: 'cra', name: 'Crapette', hint: 'à deux, chacun son jeu', cfg: {game: 'crapette'}}, {k: 'bat', name: 'Bataille', hint: 'pour les petits', cfg: {game: 'bataille'}}],
+            {k: 'cra', name: 'Crapette', hint: 'à deux, chacun son jeu', cfg: {game: 'crapette'}}, {k: 'bat', name: 'Bataille', hint: 'pour les petits', cfg: {game: 'bataille'}},
+            {k: 'nai', name: 'Nain jaune', hint: 'de 3 à 8, avec des jetons', cfg: {game: 'nainjaune'}}, {k: 'cor', name: 'Bataille corse', hint: 'à deux sur le même écran', cfg: {game: 'corse'}}, {k: 'pou', name: 'Pouilleux (mistigri)', hint: 'ne garde pas le valet de pique', cfg: {game: 'pouilleux'}}].filter(r => C().get(r.cfg.game)),
         usable: people => faceCount(people),
         fieldsHtml: (c, h) => `<label class="jfp-pick">${h.esc(i18n('Le jeu'))}<select data-cx-game>${C().GAMES.map(g => `<option value="${h.esc(g.k)}"${g.k === c.game ? ' selected' : ''}>${g.icon} ${h.esc(g.name)}</option>`).join('')}</select></label>
             <div class="jfp-desc" data-cx-desc>${descHtml(h.esc, c.game)}</div>
             <div class="jf-row"><span class="jf-lab">${h.esc(i18n('Vitesse de l’ordinateur'))}</span>${h.seg('speed', tl(SPEEDS), c.speed)}</div>
             <div class="jf-row"><span class="jf-lab">${h.esc(i18n('Conseils 💡 par manche'))}</span>${h.seg('hints', tl(HINTS), c.hints)}</div>
             <div class="jf-checks">${h.toggle('data-cx-portraits', c.portraits, i18n('🖼 Les Rois, Dames et Valets avec les portraits de mes ancêtres'))}${h.toggle('data-cx-names', c.names, i18n('🤖 L’ordinateur porte des noms d’ancêtres'))}</div>
+            <div data-cx-opts>${optsHtml(c, h)}</div>
             ${CB().fieldHtml(c)}`,
         bindFields: (form, c, save) => CB().bind(form, c, save),
         bindPlayers(box, c) {
@@ -88,36 +93,41 @@
             if (add) { add.disabled = c.players.length >= allowed[allowed.length - 1]; add.hidden = allowed.length === 1; }
             box.querySelectorAll('[data-jf-pdel]').forEach(b => { b.hidden = c.players.length <= allowed[0]; });
             const note = box.parentElement?.querySelector('[data-cx-pnote]') || Object.assign(document.createElement('p'), {className: 'muted jf-small'});
-            note.dataset.cxPnote = ''; note.textContent = allowed.length > 1 ? i18n('{game} : de {a} à {b} joueurs. Une seule personne à la table (les cartes de chacun sont cachées) : les autres sont l’ordinateur.', {game: gameOf(c.game).name, a: allowed[0], b: allowed[allowed.length - 1]}) : i18n('{game} : {n} joueurs. Une seule personne à la table (les cartes de chacun sont cachées) : les autres sont l’ordinateur.', {game: gameOf(c.game).name, n: allowed[0]});
+            note.dataset.cxPnote = ''; note.textContent = gameOf(c.game).ui?.note ? gameOf(c.game).ui.note(c) : allowed.length > 1 ? i18n('{game} : de {a} à {b} joueurs. Une seule personne à la table (les cartes de chacun sont cachées) : les autres sont l’ordinateur.', {game: gameOf(c.game).name, a: allowed[0], b: allowed[allowed.length - 1]}) : i18n('{game} : {n} joueurs. Une seule personne à la table (les cartes de chacun sont cachées) : les autres sont l’ordinateur.', {game: gameOf(c.game).name, n: allowed[0]});
             if (!note.isConnected) box.after(note);
         },
         onChange(t, c, form) {
             if (t.name === 'pai') { c.players[Number(t.closest('[data-i]').dataset.i)].ai = cleanAi(t.value); return; }
+            if (gameOf(c.game).ui?.onOpt?.(t, c)) return;
             if (t.matches('[data-cx-portraits]')) c.portraits = t.checked;
             if (t.matches('[data-cx-names]')) c.names = t.checked;
             if (t.matches('[data-cx-game]')) {
                 c.game = C().get(t.value) ? t.value : 'belote'; fitPlayers(c);
                 const d = form.querySelector('[data-cx-desc]'); if (d) d.innerHTML = descHtml(escH, c.game);
+                const o = form.querySelector('[data-cx-opts]'); if (o) o.innerHTML = optsHtml(c);
                 return 'players';
             }
         },
-        onSeg(name, v, c) { if (name === 'speed') c.speed = v; if (name === 'hints') c.hints = Number(v); },
+        onSeg(name, v, c) { if (gameOf(c.game).ui?.onSeg?.(name, v, c)) return; if (name === 'speed') c.speed = v; if (name === 'hints') c.hints = Number(v); },
         async start(c, src, prev) {
             fitPlayers(c);
             const humans = c.players.map((p, i) => (p.ai ? -1 : i)).filter(i => i >= 0);
-            if (humans.length !== 1) return {error: i18n(humans.length ? 'Une seule personne à la table : les cartes de chacun sont cachées. Mets les autres joueurs sur « Ordinateur ».' : 'Il faut une personne à la table (sinon l’ordinateur joue tout seul).')};
+            const maxH = gameOf(c.game).humans || 1; // Bataille corse : deux personnes sur le même écran
+            if (humans.length > maxH && maxH > 1) return {error: i18n('{game} : {n} personnes au plus à la table. Mets les autres joueurs sur « Ordinateur ».', {game: gameOf(c.game).name, n: String(maxH)})};
+            if (humans.length !== 1 && !(humans.length && humans.length <= maxH)) return {error: i18n(humans.length ? 'Une seule personne à la table : les cartes de chacun sont cachées. Mets les autres joueurs sur « Ordinateur ».' : 'Il faut une personne à la table (sinon l’ordinateur joue tout seul).')};
             // la personne s'assoit en bas (Sud), les autres dans l'ordre autour de la table
             const order = [humans[0], ...c.players.map((p, i) => i).filter(i => i !== humans[0])];
             let names = order.map(i => c.players[i].name || seatAt(c.players.length, i));
-            if (c.names && Pl()?.ancestors) { const list = await Pl().ancestors(c.seed, order.length); names = names.map((n, k) => (k && list[k - 1] ? list[k - 1].name : n)); }
+            if (c.names && Pl()?.ancestors) { const list = await Pl().ancestors(c.seed, order.length); names = names.map((n, k) => (k && c.players[order[k]].ai && list[k - 1] ? list[k - 1].name : n)); }
             const seed = `${c.seed}${prev ? 'r' + ((prev.round || 1) + 1) : ''}`;
-            const st = C().create(c.game, {n: order.length, levels: order.map(i => c.players[i].ai || 'moyen'), seed, names});
+            const st = C().create(c.game, {n: order.length, levels: order.map(i => c.players[i].ai || 'moyen'), seed, names, opts: gameOf(c.game).ui?.opts ? gameOf(c.game).ui.opts(c, src?.people || [], seed) : undefined});
             const faces = c.portraits ? pickFaces(src?.people || [], seed, c.game === 'tarot') : null;
-            return {st, faces, colors: order.map(i => c.players[i].color), ms: 0, round: (prev?.round || 0) + 1, hintsLeft: c.hints, finished: false, recorded: false, status: gameOf(c.game).name};
+            return {st, faces, humans: order.map(i => !c.players[i].ai), colors: order.map(i => c.players[i].color), ms: 0, round: (prev?.round || 0) + 1, hintsLeft: c.hints, finished: false, recorded: false, status: gameOf(c.game).name};
         },
         mount(host, g, api) {
             CB().apply(host, g.cfg); // les variables du dos (couleur, image) : une fois, la table se redessine dedans
             const {esc} = api, c = g.cfg, def = gameOf(g.st.k), K = def.k, CC = C(), PL = Pl();
+            if (def.ui?.table) return def.ui.table(host, g, api, {rulesHtml: () => rulesHtml(esc, K), seatAt}); // Nain jaune, Bataille corse, Pouilleux : leur table (app-jeu-cartes2.js)
             const st = () => g.st, me = 0;
             let sel = [], pick = null, hintA = null, pause = null, botT = 0, autoT = 0, cw = 64, suitFor = null, msg = '', lastMsg = '';
             const hist = [];

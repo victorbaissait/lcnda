@@ -25,7 +25,8 @@
             'app-jeu-2048-moteur.js?v=1', 'app-jeu-2048.js?v=1', 'app-jeu-demineur-moteur.js?v=1', 'app-jeu-demineur.js?v=1', 'app-jeu-mahjong-moteur.js?v=1', 'app-jeu-mahjong.js?v=1',
             'app-jeu-reversi-moteur.js?v=1', 'app-jeu-reversi.js?v=1', 'app-jeu-go-moteur.js?v=1', 'app-jeu-go.js?v=1',
             'app-jeu-mots-moteur.js?v=1', 'app-jeu-mots.js?v=1', 'app-jeu-mots2.js?v=1',
-            'app-jeu-cartes-regles.js?v=2', 'app-jeu-cartes.js?v=3'
+            'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes.js?v=4', 'app-jeu-cartes2.js?v=1',
+            'app-jeu-papiers-moteur.js?v=1', 'app-jeu-papiers.js?v=1'
         ]
     };
     var base = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/[^/]*$/, '') : 'assets/js/'; })();

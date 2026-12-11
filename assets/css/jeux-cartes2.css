@@ -1,0 +1,89 @@
+/* LCNDA — 🂡 Jeux de cartes, suite (assets/js/app-jeu-cartes2.js : 🟡 Nain jaune, ✋ Bataille corse, 🐛 Pouilleux) et 📝 Petits papiers (app-jeu-papiers.js).
+ * Les cartes viennent des patiences (jeux-patience.css), la table de jeux-cartes.css (.cx) ; ici ce qui leur est propre :
+ * noir et blanc, bordures noires nettes, coins carrés, ombre bleue décalée, thème sombre, rien ne déborde à 390 px. */
+.cx2-board { display: grid; gap: 10px; }
+.cx2-opps { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.cx2-seat { display: grid; justify-items: center; gap: 2px; min-width: 96px; max-width: 100%; padding: 6px 8px; border: 2px solid #000; background: #fff; text-align: center; }
+.cx2-seat.is-turn { box-shadow: 4px 4px 0 var(--blue, #2563eb); }
+.cx2-seat.is-out { opacity: .55; }
+.cx2-seat small { font-size: 12px; opacity: .8; }
+.cx2-chips { font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.cx2-center { display: grid; justify-items: center; gap: 8px; min-height: calc(var(--ch) * 1.6); align-content: center; padding: 4px 0; }
+.cx2 .cx-me .cx-seat, .cx2 .cx-me .cx2-seat { padding: 2px 8px; }
+/* 🟡 le plateau du Nain jaune : cinq cases */
+.cx2-plateau { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 540px; }
+.cx2-case { --cw: 36px; --ch: 50px; display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border: 2px solid #000; background: #fff; box-shadow: 3px 3px 0 var(--blue, #2563eb); min-width: 0; }
+.cx2-case b { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cx2-case.is-empty b { opacity: .5; }
+.cx2-case.is-hot { background: #fff3c4; animation: cx2-hot .6s ease 2; }
+.cx2 .pc-card.cx2-nain { box-shadow: inset 0 0 0 3px #f2c230, 0 1px 2px rgba(0,0,0,.25); }
+.cx2-hand .pc-card.cx2-hon, .cx-hand .pc-card.cx2-hon { box-shadow: inset 0 -4px 0 #f2c230, 0 1px 2px rgba(0,0,0,.25); }
+.cx2-seq { display: flex; justify-content: center; min-height: var(--ch); max-width: 100%; }
+.cx2-sq + .cx2-sq { margin-left: calc(var(--cw) * -.45); }
+.cx2-sq:last-child .pc-card { outline: 3px solid var(--blue, #2563eb); outline-offset: 1px; }
+.cx2-slot { position: relative !important; display: inline-block; width: var(--cw); height: var(--ch); }
+@keyframes cx2-hot { 50% { transform: translateY(-4px); } }
+/* 🐛 le Pouilleux : la main du voisin, la dernière paire */
+.cx2-src { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; }
+.cx2-draw { border: 0; background: none; padding: 0; cursor: pointer; transition: transform .12s ease; }
+.cx2-draw:hover:not(:disabled), .cx2-draw:focus-visible { transform: translateY(-6px); }
+.cx2-draw:focus-visible { outline: 3px solid var(--blue, #2563eb); outline-offset: 2px; }
+.cx2-draw.is-hint .pc-card { outline: 3px solid #f2c230; outline-offset: 2px; }
+.cx2-last { display: flex; align-items: center; gap: 10px; max-width: 100%; --cw: 40px; --ch: 56px; }
+.cx2-last small { font-size: 13px; font-weight: 600; }
+.cx2-pair { display: flex; gap: 4px; --cw: 40px; --ch: 56px; }
+.cx2-hand-view .pc-card { cursor: default; }
+.cx2-ispou { box-shadow: inset 0 0 0 3px #b42318, 0 1px 2px rgba(0,0,0,.25); }
+.cx2-por .cx-por small, .cx2-pou small { font: 700 max(7px, calc(var(--cw) * .13)) system-ui, sans-serif; color: #111; max-width: calc(var(--cw) * .86); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx2-pou { display: grid; place-items: center; gap: 2px; } .cx2-pou b { font-size: calc(var(--cw) * .5); }
+/* ✋ la Bataille corse : le tas, les deux personnes et leurs touches */
+.cx2-pile { position: relative; width: calc(var(--cw) * 2.1); height: calc(var(--ch) * 1.25); }
+.cx2-pile .cx2-pc { position: absolute; left: calc(var(--cw) * .55); top: calc(var(--ch) * .12); }
+.cx2-pc3 { transform: rotate(-14deg) translateX(-28%); } .cx2-pc2 { transform: rotate(-7deg) translateX(-14%); } .cx2-pc1 { transform: rotate(6deg) translateX(10%); } .cx2-pc0 { transform: rotate(0); }
+.cx2-pc0 .pc-card { outline: 2px solid #000; }
+.cx2-pile.is-flash { animation: cx2-flash .45s ease 2; }
+@keyframes cx2-flash { 50% { transform: scale(1.06); filter: drop-shadow(0 0 10px #f2c230); } }
+.cx2-pads { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.cx2-pad { display: grid; justify-items: center; gap: 8px; padding: 12px; border: 3px solid #000; background: #fff; }
+.cx2-pad.is-turn { box-shadow: 5px 5px 0 var(--blue, #2563eb); }
+.cx2-pack { position: relative; display: inline-block; }
+.cx2-padb { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.cx2-slap { font-size: 16px; padding: 10px 18px; }
+.cx2-slap.is-hint { outline: 3px solid #f2c230; outline-offset: 2px; }
+.cx2 kbd, .ppap kbd { font: 700 11px system-ui, sans-serif; border: 1.5px solid currentColor; padding: 0 4px; margin-left: 4px; }
+@media (max-width: 600px) {
+  .cx2-plateau { gap: 4px; } .cx2-case { --cw: 30px; --ch: 42px; padding: 6px 2px; box-shadow: 2px 2px 0 var(--blue, #2563eb); } .cx2-case b { font-size: 11.5px; }
+  .cx2-seat { min-width: 74px; padding: 4px 5px; } .cx2-opps { gap: 5px; }
+  .cx2-pads { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .cx2-case.is-hot, .cx2-pile.is-flash { animation: none; } .cx2-draw { transition: none; } }
+:root[data-theme="dark"] .cx2-seat, :root[data-theme="dark"] .cx2-case, :root[data-theme="dark"] .cx2-pad { background: #212121; border-color: #8a8a8a; color: #eee; }
+:root[data-theme="dark"] .cx2-case.is-hot { background: #4a3f12; }
+/* 📝 Petits papiers */
+.ppap-board { display: grid; }
+.ppap-card { display: grid; gap: 12px; padding: 16px; border: 4px solid #000; background: #fff; box-shadow: 8px 8px 0 var(--blue, #2563eb); min-width: 0; }
+.ppap-card h3 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ppap-card p { margin: 0; }
+.ppap-card .cx-dot { background: var(--pc, #000); }
+.ppap-ready { border-color: var(--pc, #000); }
+.ppap-go { justify-self: start; font-size: 17px; padding: 12px 20px; }
+.ppap-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ppap-chrono { font: 900 34px system-ui, sans-serif; font-variant-numeric: tabular-nums; border: 3px solid #000; padding: 2px 12px; }
+.ppap-chrono.is-low { color: #fff; background: #b42318; border-color: #b42318; }
+.ppap-paper { display: grid; justify-items: center; gap: 6px; padding: 26px 12px; border: 3px dashed #000; text-align: center; min-width: 0; }
+.ppap-paper b { font: 900 clamp(24px, 6vw, 44px) Georgia, serif; overflow-wrap: anywhere; line-height: 1.15; }
+.ppap-paper small { font-size: 20px; } .ppap-paper .ppap-hint { font-size: 14px; opacity: .75; }
+.ppap-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.ppap-found { font-size: 18px; padding: 14px 24px; flex: 1 1 180px; }
+.ppap-add { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.ppap-add label { display: grid; gap: 4px; flex: 1 1 200px; font-weight: 700; }
+.ppap-count { font-weight: 800; } .ppap-ok { color: #198754; }
+.ppap-words { display: grid; gap: 4px; margin-top: 8px; font-weight: 700; }
+.ppap-words textarea { width: 100%; box-sizing: border-box; }
+.ppap-score .cx-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pc, #000); }
+.ppap-score td { text-align: center; }
+@media (max-width: 600px) { .ppap-card { padding: 12px; box-shadow: 5px 5px 0 var(--blue, #2563eb); } .ppap-chrono { font-size: 28px; } .ppap-paper { padding: 18px 8px; } }
+:root[data-theme="dark"] .ppap-card { background: #212121; border-color: #8a8a8a; color: #eee; }
+:root[data-theme="dark"] .ppap-paper, :root[data-theme="dark"] .ppap-chrono:not(.is-low) { border-color: #8a8a8a; }
+
+.cx2 .cx-dot, .ppap .cx-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pc, #000); box-shadow: 0 0 0 1.5px #000; flex: none; }

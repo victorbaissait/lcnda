@@ -821,6 +821,8 @@
             rules: ['Chacun a un jeu de 52 cartes (dos bleu pour toi, rouge pour l’ordinateur) : une crapette de 13 cartes (seule celle du dessus est visible), 4 cartes posées dans les colonnes de son côté, et le reste en talon.', 'Au milieu, 8 fondations qui montent de l’As au Roi dans la même couleur de carte.', 'Les 8 colonnes sont à tout le monde : on y descend en alternant rouge et noir ; une colonne vide prend n’importe quelle carte. On ne déplace qu’une carte à la fois.', 'À ton tour, joue le dessus de ta crapette, le dessus d’une colonne, ou retourne la carte du dessus de ton talon pour la jouer. Tu peux aussi poser une carte sur la crapette ou la défausse de l’autre : même couleur de carte, juste au-dessus ou au-dessous.', 'Quand la carte retournée ne te sert pas, pose-la sur ta défausse : ton tour est fini. Talon vide : ta défausse retournée devient ton talon.', 'Le premier qui a posé toute sa crapette, son talon et sa défausse gagne. (Pas de pénalité « Crapette ! » dans cette version : rien ne t’oblige à jouer dans un ordre précis.)']},
     ];
     const BY = new Map(GAMES.map(g => [g.k, g]));
+    /** un jeu de plus, posé par un autre fichier (app-jeu-cartes-regles2.js : Nain jaune, Bataille corse, Pouilleux) */
+    const add = g => { if (!g || !g.k || BY.has(g.k)) return false; GAMES.push(g); BY.set(g.k, g); return true; };
     const get = k => BY.get(k) || null;
     const NAMES = ['Toi', 'Ouest', 'Nord', 'Est'];
 
@@ -830,7 +832,7 @@
         let n = Number(o.n) || g.def; if (!g.players.includes(n)) n = g.def;
         const names = Array.isArray(o.names) && o.names.length >= n ? o.names.slice(0, n) : (n === 2 ? ['Toi', 'Nord'] : n === 3 ? ['Toi', 'Ouest', 'Est'] : NAMES.slice()).map(seat);
         const level = LEVELS.includes(o.level) ? o.level : 'moyen', levels = Array.from({length: n}, (_, p) => (LEVELS.includes(o.levels?.[p]) ? o.levels[p] : level));
-        const st = {k, seed: String(o.seed ?? 'x'), n, level, levels, names, rs: 0, manche: 1, total: Array(n).fill(0), log: [], over: false, winner: -1, phase: 'play', turn: 0, hands: []};
+        const st = {k, seed: String(o.seed ?? 'x'), n, level, levels, names, rs: 0, manche: 1, total: Array(n).fill(0), log: [], over: false, winner: -1, phase: 'play', turn: 0, hands: [], opts: o.opts && typeof o.opts === 'object' ? JSON.parse(JSON.stringify(o.opts)) : {}};
         g.E.deal(st); return st;
     }
     const legal = st => (st.over || st.phase === 'end' ? [] : get(st.k).E.legal(st));
@@ -852,6 +854,6 @@
         return L.some(x => key(x) === key(a));
     }
 
-    root.LCNDA_CARTES = {GAMES, get, create, legal, play, ai, hint, next, isLegal, LEVELS, SUIT, SUIT_NAME, RANK_NAME, TAROT_NAME, cardName, red,
+    root.LCNDA_CARTES = {GAMES, add, get, create, legal, play, ai, hint, next, isLegal, LEVELS, SUIT, SUIT_NAME, RANK_NAME, TAROT_NAME, cardName, red,
         helpers: {bestMelds, allMelds, ginVal, belAnnonces, bPts, bStrength, tHalf, isOudler, pv, hiAce, heartPts, TITLES, CONTRACTS}, deck52, deck32, deckTarot};
 })();
