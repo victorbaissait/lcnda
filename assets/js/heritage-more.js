@@ -695,6 +695,7 @@
         {name: 'Mémoire familiale', icon: '📖', description: 'Recettes, expressions, chansons, surnoms.', repeatable: 1, fields: [['select', 'Sorte', ['recette', 'expression', 'chanson', 'surnom', 'tradition', 'anecdote']], ['text', 'Titre'], ['longtext', 'Texte'], ['person', 'Transmis par'], ['media', 'Enregistrement, photo']]},
         {name: 'Recensement', icon: '🏠', description: 'Une ligne de recensement.', repeatable: 1, fields: [['text', 'Année'], ['place', 'Commune'], ['text', 'Adresse, quartier'], ['text', 'Rang dans le ménage'], ['person_info', 'Métier'], ['url', 'Lien vers la page'], ['media', 'Page du recensement']]},
     ];
+    ext.blockTemplates = () => [...TEMPLATES, ...APP_BLOCK_TEMPLATES]; // 📦 les tout faits reprennent ces modèles (heritage-champs-toutfaits.js)
     const newField = (type, label, options) => ({key: 'f' + Math.random().toString(36).slice(2, 8), type, label: label || (type === 'person_info' ? INFOS[0][1] : typeInfo(type)[2]), help: '', options: type === 'select' ? (options?.length ? [...options] : ['Choix 1', 'Choix 2']) : [], info: type === 'person_info' ? (INFOS.find(i => i[1] === label || i[1].startsWith(label))?.[0] || {Métier: 'occupation', Parents: 'parents'}[label] || 'birth') : 'birth', from: 'self', accept: 'all', required: false, ...(type === 'journey' ? {jSource: 'manual', jLayout: 'vertical', jOrder: 'date', jMap: true, jDays: true, jWithPlace: false} : {}), ...(type === 'auto' ? {calc: 'figures'} : {}), ...(FX?.get(type)?.defaults?.() || {})});
     let editorDef = null;
     /* ⭐ « Mes blocs » : pour quoi est un bloc (👤 Personnes, 🔍 Enquêtes, 🗂 Fiches) ; pour les enquêtes et les fiches, ses morceaux sont des sortes
@@ -1077,7 +1078,8 @@
             const pick = e.target.closest('[data-be-icon]');
             if (pick) { d.icon = pick.dataset.beIcon; ws.querySelector('[data-bd=icon]').value = d.icon; panel.hidden = true; preview(); }
         });
-        const addField = t => { d.fields.push(newField(t)); again(); setTimeout(() => { const rows = A().$$('.h-be-field'); rows[rows.length - 1]?.querySelector('[data-be=label]')?.select(); }, 0); };
+        const addField = t => { d.fields.push(ext.toutFaits?.make(t) || newField(t)); // 📦 « tf:… » : un tout fait (heritage-champs-toutfaits.js)
+            again(); setTimeout(() => { const rows = A().$$('.h-be-field'); rows[rows.length - 1]?.querySelector('[data-be=label]')?.select(); }, 0); };
         if (FX && ws.querySelector('[data-fp]')) FX.bindPalette(ws.querySelector('[data-fp]'), addField); // 🧩 catégories, 🔍, ⚙ Ranger (heritage-champs-registre.js)
         else ws.querySelectorAll('[data-be-add]').forEach(b => b.addEventListener('click', () => addField(b.dataset.beAdd)));
         const box = ws.querySelector('[data-be-fields]') || document.createElement('div');

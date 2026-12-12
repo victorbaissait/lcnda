@@ -379,8 +379,10 @@
             <label>${esc(T('Valeur'))} <small>(${esc(T('pour « vaut »'))})</small><input data-be="condVal" value="${esc(f.condVal || '')}" placeholder="${esc(T('Oui, mariage…'))}"></label></span>` : '';
         const more = dflt + width + cond;
         const open = f.dflt || f.width || f.condKey;
-        return help + req + (more ? `<details class="span-2 h-fx-beh"${open ? ' open' : ''}><summary>⚙ ${esc(T('Plus de réglages : valeur par défaut, largeur, affichage'))}</summary><div class="form-grid">${more}</div></details>` : '') + settingsHtmlD(f);
+        return help + req + (more ? `<details class="span-2 h-fx-beh"${open ? ' open' : ''}><summary>⚙ ${esc(T('Plus de réglages : valeur par défaut, largeur, affichage'))}</summary><div class="form-grid">${more}</div></details>` : '') + settingsHtmlD(f) + hookHtml('settingsExtra', f, fields); // G : 🔗 lié à… (heritage-champs-toutfaits.js)
     }
+    /** un crochet posé par un autre fichier (LCNDA_FIELDS.settingsExtra, paletteExtra…) : son HTML, '' sinon */
+    const hookHtml = (name, ...a) => { try { const fn = window.LCNDA_FIELDS?.[name]; return typeof fn === 'function' ? String(fn(...a) || '') : ''; } catch (e) { console.warn(e); return ''; } };
     /* ═════════ D. 38 verrou · 39 couleur selon la valeur · 40 format attendu, dans l'Éditeur de blocs ═════════ */
     const crRow = r => `<li class="h-fx-crrow" data-fx-crrow data-color="${esc(r.color)}"><span class="h-fx-crif">${esc(T('Si la valeur'))}</span><select data-fx-crop aria-label="${esc(T('Condition'))}">${COLOR_OPS.map(([k, l]) => `<option value="${k}" ${(r.op || 'equals') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>
         <input data-fx-crval value="${esc(r.val || '')}" maxlength="80" placeholder="${esc(T('Oui, 1885…'))}" aria-label="${esc(T('Valeur'))}"><span class="h-fx-crcol" data-fx-crcolor aria-label="${esc(T('Couleur'))}"></span><button type="button" class="icon-button" data-fx-crdel title="${esc(T('Retirer cette règle'))}" aria-label="${esc(T('Retirer cette règle'))}">🗑</button></li>`;
@@ -475,7 +477,7 @@
         return `<div class="h-fp" data-fp><div class="h-fp-bar"><label class="h-fp-search"><span class="sr-only">${esc(T('Chercher une sorte de champ'))}</span><input type="search" data-fp-q placeholder="${esc(T('🔍 Chercher une sorte de champ (nom, à quoi elle sert)…').replace(/^🔍\s*/u, ''))}" autocomplete="off"></label>
             ${readOnly() ? '' : `<button type="button" class="button small secondary" data-fp-ranger>⚙ ${esc(T('Ranger'))}</button>`}
             ${hiddenCount || show ? `<label class="checkbox-line h-fp-showhidden"><input type="checkbox" data-fp-showhidden ${show ? 'checked' : ''}> ${esc(T('Afficher les masquées'))} <small class="muted">(${hiddenCount})</small></label>` : ''}</div>
-            <p class="muted" data-fp-none hidden>${esc(T('Aucune sorte de champ ne correspond.'))}</p>${groups}</div>`;
+            <p class="muted" data-fp-none hidden>${esc(T('Aucune sorte de champ ne correspond.'))}</p>${groups}${hookHtml('paletteExtra')}</div>`; // G : 📦 Tout faits (heritage-champs-toutfaits.js)
     }
     /** box = l'élément [data-fp] ; onAdd(type) au clic sur une sorte ; la palette se redessine seule après « ⚙ Ranger » */
     function bindPalette(box, onAdd) {

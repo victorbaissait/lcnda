@@ -408,6 +408,7 @@
         'genealogie-dashboard-blocks','genealogie-dashboard-widget-catalog-order','genealogie-dashboard-widget-catalog-hidden','genealogie-events-filter','genealogie-stats-colors','genealogie-stats-colors-presets',
         'genealogie-meteo', // 🌦 Météo d’autrefois (heritage-meteo.js)
         'genealogie-champs-rangement', // 🧩 Éditeur de blocs : rangement de la palette des sortes de champs (catégories, ordre, masquées ; heritage-champs-registre.js)
+        'genealogie-champs-toutfaits', // 📦 Éditeur de blocs : « Mes tout faits » (heritage-champs-toutfaits.js)
         'genealogie-elections', // 🗳 Élections d’autrefois (heritage-elections.js)
         'genealogie-gov', // 🏰 Lieux anciens GOV (heritage-gov.js)
         'genealogie-gender-colors','genealogie-tree-card-fields','genealogie-identity-name-variants-display','genealogie-sources-defaut',

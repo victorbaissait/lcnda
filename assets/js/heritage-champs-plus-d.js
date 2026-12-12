@@ -56,7 +56,7 @@
             <label data-gs-condmore ${s.condKey ? '' : 'hidden'}>…<select data-gsbe="condOp">${F.COND_OPS.map(([k, l]) => `<option value="${k}" ${(s.condOp || 'filled') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>
             <label data-gs-condmore ${s.condKey ? '' : 'hidden'}>${esc(T('Valeur'))} <small>(${esc(T('pour « vaut »'))})</small><input data-gsbe="condVal" value="${esc(s.condVal || '')}"></label>` : '';
         return `<li class="h-gs-row" data-gs-row data-key="${esc(s.key)}" data-type="${esc(s.type)}"><div class="h-gs-head"><span class="h-gs-ico" aria-hidden="true">${esc(R.icon)}</span><input data-gs-label value="${esc(s.label)}" maxlength="80" aria-label="${esc(T('Nom du sous-champ'))}"><small class="muted">${esc(T(R.label))}</small>
-            <span class="h-row-actions">${mini('data-gs-up', '↑', T('Monter'))}${mini('data-gs-down', '↓', T('Descendre'))}${mini('data-gs-del', '🗑', T('Retirer ce sous-champ'))}</span></div><div class="form-grid">${variant}${extra}${req}${fmt}${cond}</div></li>`;
+            <span class="h-row-actions">${mini('data-gs-up', '↑', T('Monter'))}${mini('data-gs-down', '↓', T('Descendre'))}${mini('data-gs-del', '🗑', T('Retirer ce sous-champ'))}</span></div><div class="form-grid">${variant}${extra}${req}${fmt}${cond}${F.subSettingsExtra ? F.subSettingsExtra(s, subs) : ''}</div></li>`; // G : 🔗 lié à… (heritage-champs-toutfaits.js)
     }
     const gsRead = box => {
         const prev = Object.fromEntries(subsOf({sub: box.querySelector('[data-be="sub"]')?.value || '[]'}).map(s => [s.key, s]));

@@ -550,6 +550,9 @@ try {
         try { json_response($isWrite ? aia_api_post($pdo, $action, is_array($payload) ? $payload : []) : aia_api_get($pdo, $action, $_GET)); }
         catch (Throwable $e) { json_response(['error' => readable_error_message($e)], $e instanceof LcndaBadInput ? 422 : 502); }
     }
+    if ($isWrite && in_array($action, ['cpf_hist_restore', 'cpf_ai_fill'], true)) { // 🧩 champs des blocs (F) : 🕓 remettre une ancienne valeur, 🤖 proposé par l'IA de l'ordinateur (lib/champs_plus_f.php)
+        try { json_response(['ok' => true, 'result' => cpf_api_post($pdo, (string) $action, is_array($payload) ? $payload : [])]); } catch (Throwable $e) { json_response(['error' => readable_error_message($e)], 422); }
+    }
     if (!$isWrite && $action === 'htr_read_job') {
         try { json_response(htr_read_job(safe_text($_GET['id'] ?? ''))); } catch (Throwable $e) { json_response(['error' => readable_error_message($e)], 422); }
     }
@@ -969,6 +972,7 @@ try {
         'l9b_person', 'l9b_place', 'l9b_these', 'l9b_langues', 'l9b_about' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/lot9_monde_coutumes.php'; try { json_response(l9b_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🌍 Monde et coutumes (lot 9) : contexte d'une fiche, 🎓 thèse (Sudoc, theses.fr) et 🌐 noms en toutes langues (Wikidata), en ligne et gardés
         'l10_mariages' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/lot10_regles_actes.php'; try { json_response(l10_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // ⚖️ Les règles de sa vie (lot 10) : 💒 dates des mariages d'une commune (temps clos)
         'tr_place', 'tr_person', 'tr_nom', 'tr_base_names', 'tr_list', 'tr_credit', 'tr_about' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/terroir.php'; try { json_response(tr_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🌾 Son terroir (lib/terroir.php) : AOC, races, coiffes, écoles livrées ; sens des prénoms (Wiktionnaire) livré + en ligne, gardé
+        'champs_e_place' => json_response(champs_e_place($pdo, $_GET)), // 🧩 lot E : code Insee, altitude, distance au lieu de naissance (lib/champs_plus_e.php)
         'br_person', 'br_places', 'br_day', 'br_about' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/boussole_rues.php'; try { json_response(br_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🧭🗞️📍 Boussole, jours et rues (lib/boussole_rues.php) : sans réseau, sauf br_day (Wikipédia, gardé)
         'l8b_person', 'l8b_tree' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/lot8_soldats_noms.php'; try { json_response(l8b_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🎖️ Soldats et noms (lib/lot8_soldats_noms.php) : lecture seule
         'l8a_homonyms', 'l8a_homonyms_base', 'l8a_maps' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/lot8_ciel_metier.php'; try { json_response(l8a_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🌍🗺️ Lot 8 : villes du monde au même nom (GeoNames local), vieux plans (Commons, gardés en cache)
@@ -1233,6 +1237,7 @@ function site_defaults_allowed_keys(): array
     return [
         'genealogie-meteo', // 🌦 Météo d’autrefois
         'genealogie-champs-rangement', // 🧩 Éditeur de blocs : rangement de la palette des sortes de champs (heritage-champs-registre.js)
+        'genealogie-champs-toutfaits', // 📦 Éditeur de blocs : « Mes tout faits » (heritage-champs-toutfaits.js)
         'genealogie-tout-chercher-criteres', // 🔎 Tout chercher : « 🧩 Mes critères » (app-tout-chercher-mon.js)
         'genealogie-tout-chercher', // 🔎 Tout chercher : recherches enregistrées (déjà dans SITE_DEFAULT_KEYS)
         'genealogie-fiches-ouvertes', // 👁 historique des fiches ouvertes : noté ou pas (app-tout-chercher-vues.js)
@@ -11077,6 +11082,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'undelete_custom_block_def' => undelete_custom_block_def($pdo,$data), // ↶ Annuler la suppression d'un bloc à soi (gardé 30 jours)
             'import_custom_block_def' => import_custom_block_def($pdo,$data),
             'save_custom_block_entry' => save_custom_block_entry($pdo,$data),
+            'toutfaits_link_push' => cptf_link_push($pdo,$data), // 🔗 champ lié : « Modifier aussi dans la fiche » (lib/champs_plus_toutfaits.php)
             'delete_custom_block_entry' => delete_custom_block_entry($pdo,$data),
             'set_custom_block_flags' => set_custom_block_flags($pdo,$data),
             'set_custom_block_flag' => set_custom_block_flag($pdo,$data), // 🧩 un seul bloc posé / retiré sur une fiche (heritage-blocs-personne-plus.js)

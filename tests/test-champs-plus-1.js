@@ -139,7 +139,7 @@ echo json_encode(['id' => $d['id'], 'fields' => $def['fields'], 'e' => [$e1, $e2
             assert.deepStrictEqual(Object.fromEntries(r.old.map(x => [x[0], x[3]])), {text: 'text', longtext: 'text', date: 'dates', number: 'dates', select: 'choix', checkbox: 'choix', url: 'people', person: 'people', place: 'places', media: 'media',
                 person_info: 'people', map: 'places', journey: 'places', stat: 'graph', widget: 'graph', auto: 'graph'});
             NEW_TYPES.forEach(k => assert.ok(r.all.includes(k), k));
-            assert.deepStrictEqual(r.cats, ['text', 'dates', 'choix', 'people', 'places', 'media', 'graph']);
+            assert.deepStrictEqual(r.cats, ['text', 'dates', 'choix', 'people', 'places', 'media', 'graph']); // 📦 Tout faits : catégorie à part, ajoutée par la palette (pas une catégorie de sortes)
             // l'API documentée pour les sortes à venir : une sorte ajoutée plus tard va dans sa catégorie, même avec un rangement enregistré
             const later = await p.evaluate(() => { const F = window.LCNDA_FIELDS; localStorage.setItem(F.KEY, JSON.stringify({cats: ['graph', 'text'], at: {text: 'graph'}}));
                 F.register({type: 'essai_zz', icon: '🧪', label: 'Essai', help: '', cat: 'choix'}); const a = F.arrange(); const out = {cat: a.find(c => c.types.some(x => x.def.type === 'essai_zz')).id, first: a[0].id, text: a.find(c => c.types.some(x => x.def.type === 'text')).id};
@@ -148,10 +148,10 @@ echo json_encode(['id' => $d['id'], 'fields' => $def['fields'], 'e' => [$e1, $e2
             assert.match(fs.readFileSync(path.join(root, 'assets/js/heritage-champs-registre.js'), 'utf8').slice(0, 4000), /window\.LCNDA_FIELDS\.register\(\{/, 'l’API est expliquée en tête du fichier');
         });
 
-        await t('palette : 7 catégories repliables, 🔍 filtre (nom, aide), Entrée ajoute la première ; anciens boutons data-be-add gardés', async () => {
+        await t('palette : 7 catégories repliables (+ 📦 Tout faits), 🔍 filtre (nom, aide), Entrée ajoute la première ; anciens boutons data-be-add gardés', async () => {
             await openEditor(DEF);
             const cats = await p.$$eval('#workspace [data-fp-cat]', x => x.map(e => e.dataset.fpCat));
-            assert.deepStrictEqual(cats, ['text', 'dates', 'choix', 'people', 'places', 'media', 'graph']);
+            assert.deepStrictEqual(cats, ['text', 'dates', 'choix', 'people', 'places', 'media', 'graph', 'toutfaits']); // 📦 Tout faits : 8e catégorie
             assert.ok(await p.$('#workspace [data-fp-cat="dates"] [data-be-add="period"]') && await p.$('#workspace [data-fp-cat="choix"] [data-be-add="lang"]') && await p.$('#workspace [data-fp-cat="text"] [data-be-add="longtext"]'));
             await p.fill('#workspace [data-fp-q]', 'étoile');
             const vis = await p.$$eval('#workspace [data-be-add]', x => x.filter(e => e.offsetParent !== null).map(e => e.dataset.beAdd));

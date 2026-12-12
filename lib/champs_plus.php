@@ -28,6 +28,12 @@ function champs_plus_register(string $type, array $def): void
     $GLOBALS['LCNDA_CHAMPS_PLUS'][$type] = $def + ['fillable' => true];
 }
 
+/** E : des réglages en plus pour une sorte, même une des 16 de départ (date, nombre, lieu…) : fn(array $f): array, rangé par champs_plus_common */
+function champs_plus_settings(string $type, callable $fn): void
+{
+    $GLOBALS['LCNDA_CHAMPS_SETTINGS'][$type][] = $fn;
+}
+
 /** @return string[] les sortes ajoutées (en plus des 16 de départ) */
 function champs_plus_types(): array
 {
@@ -62,7 +68,9 @@ function champs_plus_common(array $f): array
         'condVal' => champs_plus_txt($f['condVal'] ?? '', 80)];
     $d = champs_plus_def((string) ($f['type'] ?? ''));
     if ($d && isset($d['field'])) { $extra = ($d['field'])($f); if (is_array($extra)) { $out += $extra; } }
-    return $out + champs_plus_common_d($f); // D : 38 verrou, 39 couleur selon la valeur, 40 format attendu (seulement s'ils servent)
+    foreach ($GLOBALS['LCNDA_CHAMPS_SETTINGS'][(string) ($f['type'] ?? '')] ?? [] as $fx) { $more = $fx($f); if (is_array($more)) { $out += $more; } } // E : réglages en plus (champs_plus_settings)
+    return $out + champs_plus_common_d($f) // D : 38 verrou, 39 couleur selon la valeur, 40 format attendu (seulement s'ils servent)
+        + (function_exists('cptf_field_settings') ? cptf_field_settings($f) : []); // G : 🔗 lié à… · 📦 total, 🔒 privé (lib/champs_plus_toutfaits.php)
 }
 
 /** 🔗 Lien internet : « Site » et « Adresse avec l'identifiant » ({id}) — fusion des doublons (l'identifiant sur un autre site) ;
@@ -173,6 +181,7 @@ function champs_plus_common_d(array $f): array
     }
     $rules = champs_plus_color_rules($f['colorRules'] ?? null);
     if ($rules) { $out['colorRules'] = $rules; }
+    if (function_exists('cpf_common')) { $out += cpf_common($f); } // F : 88 historique, 89 masqué à l'impression, 90 commentaire, 86 IA, 87 OCR (lib/champs_plus_f.php)
     return $out;
 }
 

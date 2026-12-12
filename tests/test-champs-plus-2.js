@@ -249,8 +249,8 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
             // 21 🏛
             await pset(`${D} [data-fx="cote"] .pk`, ID.svc);
             await p.fill(`${D} [name="f_cote_series"]`, '3 E'); await p.fill(`${D} [name="f_cote_num"]`, '3 E 245'); await p.fill(`${D} [name="f_cote_url"]`, 'https://archives.example/img/245');
-            // 22 🧭 : toutes les sortes (le menu mêlé), puis un panier seulement
-            assert.strictEqual(await p.$eval(`${D} [data-fx="app"] .pk`, e => e.dataset.picker), 'investigation,sheet,tresor,basket,custommap,oldmap,photomap');
+            // 22 🧭 : toutes les sortes (le menu mêlé ; lot E : + 📍 fiche d’un lieu, 🏷 étiquette, 📋 ma liste — la 🔎 recherche enregistrée a son propre menu), puis un panier seulement
+            assert.strictEqual(await p.$eval(`${D} [data-fx="app"] .pk`, e => e.dataset.picker), 'investigation,sheet,tresor,basket,custommap,oldmap,photomap,place,label,mylist');
             await pick(`${D} [data-fx="app"]`, 'Recherche sur', /Recherche sur les MAZAUD/);
             assert.strictEqual(await p.$eval(`${D} [name="f_app_k"]`, e => e.value), 'investigation', 'la sorte de l’élément choisi est retenue');
             assert.strictEqual(await p.$eval(`${D} [data-fx="panier"] .pk`, e => e.dataset.picker), 'basket');
