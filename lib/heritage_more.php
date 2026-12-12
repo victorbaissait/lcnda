@@ -1073,7 +1073,7 @@ const CUSTOM_BUILTINS = ['adresses' => '', 'lieux' => '', 'frise_contexte' => ''
     'biens' => '', 'ecrits' => '', 'parrainages' => '', 'fonctions' => '', 'justice' => 'deceased', 'a_verifier' => '', 'chiffres' => '', 'dates' => ''];
 const CUSTOM_PRIVACY = ['' => 0, 'living' => 1, 'deceased' => 2];
 /** les champs « 🤖 Calculé par l'app » : ce qui est calculé (dans le navigateur, d'après la fiche) */
-const CUSTOM_AUTO_CALCS = ['places', 'context', 'figures', 'dates', 'godchildren', 'amounts', 'witness', 'gaps', 'total', 'siblings', 'parentsage', 'namevars', 'signs', 'tree3', 'communic', 'implexe', 'consang', 'prenom', 'photoages']; // H : communicabilité, implexe, consanguinité, d’où vient son prénom, ses photos par âge (heritage-champs-plus-h.js) ; 🌳 mini-arbre (heritage-champs-plus-f.js) ; + 📏 âges et écarts, ➕ total des nombres (heritage-blocs-modeles-3.js) ; fratrie, âge des parents, variantes du nom, signatures (heritage-champs-plus-e.js)
+const CUSTOM_AUTO_CALCS = ['places', 'context', 'figures', 'dates', 'godchildren', 'amounts', 'witness', 'gaps', 'total', 'siblings', 'parentsage', 'namevars', 'signs', 'tree3', 'communic', 'implexe', 'consang', 'prenom', 'photoages', 'anccompl', 'descgen', 'orphans', 'widow', 'yearfam', 'household']; // I : complétude de l’ascendance, descendants par génération, enfants laissés, veuvages, la famille cette année-là, le foyer (heritage-champs-plus-i.js) ; H : communicabilité, implexe, consanguinité, d’où vient son prénom, ses photos par âge (heritage-champs-plus-h.js) ; 🌳 mini-arbre (heritage-champs-plus-f.js) ; + 📏 âges et écarts, ➕ total des nombres (heritage-blocs-modeles-3.js) ; fratrie, âge des parents, variantes du nom, signatures (heritage-champs-plus-e.js)
 function custom_privacy_clean($v, string $builtin = ''): string
 {
     $p = is_string($v) && isset(CUSTOM_PRIVACY[$v]) ? $v : '';
@@ -1380,6 +1380,7 @@ function save_custom_block_entry(PDO $pdo, array $data): array
     if (function_exists('champs_plus_private_keep')) { champs_plus_private_keep($pdo, $id, $fields, $in, $clean); } // 🔒 33 : la note privée gardée si l'outil ne l'envoie pas
     if (function_exists('cptf_links_keep')) { cptf_links_keep($pdo, $id, $blockId, $fields, $in, $clean); } // 🔗 liaisons détachées / reliées, 🔒 groupe privé gardé (lib/champs_plus_toutfaits.php)
     if (function_exists('cpf_entry_keep')) { cpf_entry_keep($pdo, $id, $blockId, $fields, $in, $clean); } // 🕓 88 historique, 💬 90 commentaires, 🤖📷 86-87 « à vérifier » (lib/champs_plus_f.php)
+    if (function_exists('cpi_entry_keep')) { cpi_entry_keep($fields, $in, $clean); } // 🎉🔔🔢 la mention écrite telle quelle (_said), ✂ les extraits des médias (_clips) (lib/champs_plus_i.php)
     $json = json_encode($clean, JSON_UNESCAPED_UNICODE);
     if ($id) {
         $own = $pdo->prepare('SELECT 1 FROM custom_block_entries WHERE id=? AND block_id=? AND person_id=?'); $own->execute([$id, $blockId, $personId]);
