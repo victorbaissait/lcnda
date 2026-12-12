@@ -378,6 +378,7 @@
     const SITE_DEFAULT_KEYS = [
         'genealogie-design','genealogie-design-presets','genealogie-menu-order','genealogie-menu-hidden','genealogie-menu-names','genealogie-menu-icons','genealogie-lightbox-sections','genealogie-calendar-choices','genealogie-diagram-kinds','genealogie-house-snap','genealogie-house-lib','genealogie-decor-tree','genealogie-decor-tree-formats','genealogie-decor-tree-styles','genealogie-edit-tools-order','genealogie-maintenance-groups','genealogie-list-groups','genealogie-mylists-order','genealogie-keynote-prefs','genealogie-vector-map-palette',
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
+        'genealogie-outils-v2b', 'genealogie-tile-wms', // 🗺️ Carte, 🖌 Cartes à dessiner, 🌳 Arbre décoratif : réglages des ajouts v2b ; mes fonds WMS (heritage-carte-v2b.js, heritage-carte-libre-v2b.js, heritage-arbre-deco-v2b.js)
         'genealogie-edittools-display', 'genealogie-video-export', 'genealogie-recit-vie', 'genealogie-calculette-genealogie', // 🛠️ Outils de modification : onglets par familles ou à plat, ⤓ export vidéo commun, 📖 récit d’une vie, 🧮 onglets généalogie de la calculette (heritage-outils-ecran.js)
         'genealogie-vector-outils','genealogie-vector-symboles','genealogie-reglages-vector-nuancier','genealogie-reglages-vector-styles','genealogie-reglages-vector-effets','genealogie-layout-outils', // ✒️ outils v1b du dessin vectoriel (gomme, décalage, symboles, nuancier, styles, effets), 📐 outils v1b de la mise en page (heritage-vector-v1b.js, heritage-layout-v1b.js)
         'genealogie-audio-bwf','genealogie-audio-lot-recettes','genealogie-tableur-v1a','genealogie-texte-autotexte','genealogie-texte-v1a', // 🧰 fiche d’archive des WAV et recettes du traitement par lot, 🧾 tableur (doublons approchants), 📝 textes automatiques et objectif du jour
@@ -460,6 +461,7 @@
         'genealogie-recueil-onglets', // 🗂 un recueil : ordre des onglets, montrés, onglets à moi (heritage-recueil-onglets.js)
         'genealogie-recueils-dossiers', // 📁 Recueils : l’arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
         'genealogie-faire-part', 'genealogie-sceau-plus', 'genealogie-photo-compare', // 🧰 outils v2a : faire-part (QR, réponse, imposition, deux langues, petit arbre), signatures et sceaux (miroir, banderole, statistiques), comparer des photos (loupe, GIF, annotations)
+        'genealogie-retouch-outils', 'genealogie-enquete-outils', // 🧰 outils v3b : retouche (yeux rouges, densité, couleurs, histogramme, objectif, fréquences, découpe, fusion) et enquête (ELA, histogramme, déflouter, visages à plusieurs âges, rapport PDF, son) (heritage-retouch-outils.js, heritage-enquete-photo-outils.js, heritage-enquete-son.js)
     ];
     const DEFAULT_PERSON_BADGE_COLORS = {
         // K8 (validé) : bleu plein pour le Sosa, vert vivant, noir décès, jaune à vérifier, gris hors généalogie

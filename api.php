@@ -1037,6 +1037,7 @@ try {
             json_response(match ($action) { 'tout_chercher' => tc_search_data($pdo, $_GET), 'tout_chercher_explain' => tc_explain_data($pdo, $_GET), 'tout_chercher_ver' => tc_ver_data($pdo),
                 'tout_chercher_suggest' => tc_suggest_data($pdo, $_GET), 'tout_chercher_data_build' => tc_data_build_data($pdo, $_GET), 'tout_chercher_data_fed' => ['fed' => (object) tc_data_fed()], default => tc_choices_data($pdo) }); })(),
         'rfr_parse' => json_response(rfr_api_parse($pdo, mb_substr(safe_text($_GET['q'] ?? ''), 0, 200))), // 🔎 ce que la recherche comprend d'un texte (lib/recherche_fr.php)
+        'v2b_flows', 'v2b_marriages' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/outils_v2b.php'; json_response($action === 'v2b_flows' ? v2b_flows($pdo, (string) ($_GET['mode'] ?? '')) : v2b_marriages($pdo, (string) ($_GET['ids'] ?? ''))); })(), // 🗺️ flèches de flux de la Carte, ⚭ mariages de l’arbre décoratif (lib/outils_v2b.php)
         'implexe' => json_response(implexe_data($pdo, safe_int($_GET['id'] ?? 0) ?: (int) $pdo->query('SELECT id FROM persons WHERE is_start=1 LIMIT 1')->fetchColumn())),
         'online_registers' => json_response(online_registers($pdo, (string) ($_GET['code'] ?? ''), trim((string) ($_GET['name'] ?? '')))),
         'person_labels' => json_response(['people' => person_labels($pdo, (string) ($_GET['ids'] ?? ''))]),
@@ -1257,6 +1258,7 @@ function site_defaults_allowed_keys(): array
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
         'genealogie-meteo', // 🌦 Météo d’autrefois
+        'genealogie-outils-v2b', 'genealogie-tile-wms', // 🗺️ Carte, 🖌 Cartes à dessiner, 🌳 Arbre décoratif : réglages des ajouts v2b, mes fonds WMS (heritage-carte-v2b.js et cie)
         'genealogie-edittools-display', 'genealogie-video-export', 'genealogie-recit-vie', 'genealogie-calculette-genealogie', // 🛠️ Outils de modification : onglets par familles, export vidéo commun, récit d’une vie, calculette (heritage-outils-ecran.js)
         'genealogie-audio-bwf', 'genealogie-audio-lot-recettes', // 🧰 Son : fiche d’archive des WAV (BWF) et recettes du traitement par lot (heritage-audio-fx-plus.js)
         'genealogie-tableur-v1a', // 🧾 Tableur : seuil des doublons approchants (heritage-tableur-v1a.js)
@@ -1391,6 +1393,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-recueil-onglets', // 🗂 un recueil : ordre des onglets, montrés, onglets à moi (heritage-recueil-onglets.js)
         'genealogie-recueils-dossiers', // 📁 Recueils : l’arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
         'genealogie-faire-part', 'genealogie-sceau-plus', 'genealogie-photo-compare', // 🧰 outils v2a : faire-part, signatures et sceaux, comparer des photos (heritage-vector-cards.js, heritage-vector-seal.js, heritage-photo-compare.js)
+        'genealogie-retouch-outils', 'genealogie-enquete-outils', // 🧰 outils v3b : retouche (yeux rouges, densité, couleurs, histogramme, objectif, fréquences, découpe, fusion) et enquête (ELA, histogramme, déflouter, visages à plusieurs âges, rapport PDF, son) (heritage-retouch-outils.js, heritage-enquete-photo-outils.js, heritage-enquete-son.js)
     ];
 }
 

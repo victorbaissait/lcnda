@@ -169,12 +169,14 @@
                 <div data-c3-g aria-live="polite"></div>`, onSubmit: () => true});
         if (!dg) return;
         const host = dg.querySelector('[data-c3-g]');
+        let seq = 0; // seule la dernière demande s’affiche (une réponse en retard n’écrase pas la plus récente)
         const load = async () => {
-            host.innerHTML = UI().spinner ? UI().spinner(T('Chargement…')) : '';
+            const my = ++seq; host.innerHTML = UI().spinner ? UI().spinner(T('Chargement…')) : '';
             const q = {kind: st.kind, year: st.year || ''};
             if (st.kind === 'wedding') { if (occ) q.event_id = occ.data.event_id; else q.person_ids = (api.inq.links || []).filter(l => l.kind === 'person').map(l => l.ref_id).slice(0, 2).join(','); }
             if (st.kind === 'school') { q.age_from = prefs().schoolFrom; q.age_to = prefs().schoolTo; }
-            let r; try { r = await api.get('group_expected', q); } catch (e) { host.innerHTML = empty(e.message, '🎓'); return; }
+            let r; try { r = await api.get('group_expected', q); } catch (e) { if (my === seq) host.innerHTML = empty(e.message, '🎓'); return; }
+            if (my !== seq) return;
             st.list = r.people || []; st.pick = new Set();
             host.innerHTML = st.list.length ? `<p><b>${esc(plural(st.list.length, 'personne attendue', 'personnes attendues'))}</b>${r.year ? ` · ${esc(String(r.year))}` : ''}</p>
                 <ul class="ep3-group">${st.list.map((p, i) => `<li><label class="checkbox-line"><input type="checkbox" data-c3-p="${i}" ${api.ro || !p.id ? 'disabled' : ''}> <span><b>${esc(p.name)}</b> <small class="muted">${esc([T(ROLES[p.role] || p.role), p.age != null ? T('{n} ans', {n: p.age}) : '', p.birth || p.death ? `${p.birth || '?'}–${p.death || ''}` : ''].filter(Boolean).join(' · '))}</small></span></label></li>`).join('')}</ul>

@@ -99,6 +99,7 @@
     async function open(id, opts = {}) {
         let data; try { data = await get('get', {id}); } catch (e) { toast(e.message, 'error'); return null; }
         if (data.inquiry?.kind === 'video' && ext.enqueteVideo?.open) return ext.enqueteVideo.open(id, opts); // 🎞 heritage-enquete-video.js
+        if (data.inquiry?.kind === 'son' && ext.enqueteSon?.open) return ext.enqueteSon.open(id, opts); // 🎙 heritage-enquete-son.js
         document.querySelector('dialog.ep-dlg')?.close();
         const dlg = document.createElement('dialog'); dlg.className = 'modal ep-dlg'; dlg.dataset.noFoot = '1'; dlg.dataset.ownClose = '1';
         document.body.appendChild(dlg); ext.fullInit?.(dlg, 'enquete-photo', true); dlg.showModal();

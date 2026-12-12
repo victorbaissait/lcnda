@@ -187,7 +187,7 @@ function ep_persons(PDO $pdo, array $ids): array
 /** une personne vue de l'extérieur : en consultation, un vivant ou une fiche confidentielle n'est pas nommé */
 function ep_person_out(array $p): array
 {
-    if (ep_kiosk() && $p['private']) { return ['id' => 0, 'name' => i18n_t('Personne confidentielle'), 'private' => true, 'birth' => null, 'death' => null]; }
+    if ((ep_kiosk() || ep_guest()) && $p['private']) { return ['id' => 0, 'name' => i18n_t('Personne confidentielle'), 'private' => true, 'birth' => null, 'death' => null]; }
     return $p;
 }
 

@@ -21,7 +21,7 @@ declare(strict_types=1);
  */
 
 const EPV_ZOOM_KINDS = ['photo', 'frame', 'moment', 'speech'];
-const EPV_INQ_KINDS = ['photo', 'journal', 'video'];
+const EPV_INQ_KINDS = ['photo', 'journal', 'video', 'son']; // 🎙 son : heritage-enquete-son.js
 const EPV_PRINT_TYPES = ['', 'simili', 'chromo', 'litho', 'bois', 'taille', 'typo', 'offset', 'autre'];
 const EPV_MAX_DATAURL = 12000000;
 
@@ -132,20 +132,54 @@ function epv_videos(PDO $pdo): array
 }
 
 /** 🔎 les personnes qui ont une étiquette posée sur une photo (jamais devinées : seulement media_tags) */
+/** en consultation ou pour un invité : les personnes à taire (vivantes, peut-être vivantes, confidentielles), règle commune
+ *  cl_hidden_people ; si elle ne peut pas répondre, toutes sont tues (fail-closed) → [id => true] */
+function epv_ro_hidden(PDO $pdo, array $ids): array
+{
+    $ids = array_values(array_unique(array_filter(array_map('intval', $ids)))); if (!$ids) { return []; }
+    try { if (!function_exists('cl_hidden_people')) { require_once __DIR__ . '/carte_libre.php'; } return cl_hidden_people($pdo, $ids); }
+    catch (Throwable $_) { return array_fill_keys($ids, true); }
+}
+
 function epv_tag_people(PDO $pdo): array
 {
     $out = [];
     try {
         $rows = $pdo->query("SELECT person_id, COUNT(DISTINCT media_id) AS n FROM media_tags WHERE COALESCE(tag_type,'person')='person' GROUP BY person_id")->fetchAll(PDO::FETCH_ASSOC);
         $pp = ep_persons($pdo, array_column($rows, 'person_id'));
+        $hid = epv_ro() ? epv_ro_hidden($pdo, array_column($rows, 'person_id')) : [];
         foreach ($rows as $r) {
             $p = $pp[(int) $r['person_id']] ?? null; if (!$p) { continue; }
-            if (epv_ro() && $p['private']) { continue; }
+            if (epv_ro() && ($p['private'] || !empty($hid[$p['id']]))) { continue; }
             $out[] = ['id' => $p['id'], 'name' => $p['name'], 'n' => (int) $r['n'], 'birth' => $p['birth'], 'death' => $p['death']];
         }
     } catch (Throwable $_) {}
     usort($out, static fn($a, $b) => strcmp(ep_fold($a['name']), ep_fold($b['name'])));
     return ['people' => $out];
+}
+
+/** 👤 les visages d'UNE personne, posés à la main (media_tags) sur ses photos de l'app : pour les comparer côte à côte à plusieurs âges
+ *  (heritage-enquete-photo-outils.js). Jamais deviné, jamais en ligne ; en consultation ou pour un invité, rien pour une personne vivante
+ *  ou confidentielle ; les photos masquées sont laissées de côté. */
+function epv_face_ages(PDO $pdo, int $pid): array
+{
+    $p = ep_persons($pdo, [$pid])[$pid] ?? null;
+    if (!$p || (epv_ro() && $p['private'])) { return ['person' => null, 'faces' => []]; }
+    if (epv_ro() && !empty(epv_ro_hidden($pdo, [$pid])[$pid])) { return ['person' => null, 'faces' => []]; }
+    $out = [];
+    try {
+        $s = $pdo->prepare("SELECT id, media_id, x, y, w, h FROM media_tags WHERE person_id=? AND COALESCE(tag_type,'person')='person' AND w>0 AND h>0 ORDER BY id LIMIT 300"); $s->execute([$pid]);
+        $tags = $s->fetchAll(PDO::FETCH_ASSOC); $brief = epv_media_brief($pdo, array_column($tags, 'media_id'));
+        foreach ($tags as $t) {
+            $m = $brief[(int) $t['media_id']] ?? null;
+            if (!$m || !empty($m['masked']) || strtolower((string) $m['media_type']) !== 'image' || (string) $m['filename'] === '') { continue; }
+            $year = preg_match('/\b(1[5-9]\d\d|20\d\d)\b/', (string) ($m['date_text'] ?? ''), $mm) ? (int) $mm[1] : null;
+            $out[] = ['tag_id' => (int) $t['id'], 'media_id' => (int) $m['id'], 'title' => (string) $m['title'], 'filename' => (string) $m['filename'], 'date_text' => (string) ($m['date_text'] ?? ''), 'year' => $year,
+                'x' => max(0.0, min(1.0, (float) $t['x'] / 100)), 'y' => max(0.0, min(1.0, (float) $t['y'] / 100)), 'w' => max(0.0, min(1.0, (float) $t['w'] / 100)), 'h' => max(0.0, min(1.0, (float) $t['h'] / 100))];
+        }
+    } catch (Throwable $_) {}
+    usort($out, static fn($a, $b) => ($a['year'] ?? 9999) <=> ($b['year'] ?? 9999));
+    return ['person' => ['id' => $p['id'], 'name' => $p['name'], 'birth' => $p['birth'], 'death' => $p['death']], 'faces' => $out];
 }
 
 /** 🧺 les paniers (s'il y en a) */
@@ -430,6 +464,7 @@ function epv_dispatch_get(PDO $pdo, string $op): array
         'zv_get' => epv_get($pdo, safe_int($_GET['id'] ?? 0)),
         'zv_videos' => epv_videos($pdo),
         'zv_tag_people' => epv_tag_people($pdo),
+        'zv_face_ages' => epv_face_ages($pdo, safe_int($_GET['person_id'] ?? 0)), // 👤 un visage à plusieurs âges
         'zv_baskets' => epv_baskets($pdo),
         'zv_scope' => epv_scope($pdo, $_GET),
         'zv_same' => epv_same_list($pdo, $_GET),

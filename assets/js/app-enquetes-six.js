@@ -44,15 +44,16 @@
         const help = part === 'photo' ? T('Une photo à faire parler : le lieu, la date, les gens. Chaque enquête garde ses indices et sa conclusion.')
             : T('Les pistes de toutes tes enquêtes en une liste : celles qui ne sont pas faites d’abord.');
         content.innerHTML = `${tabs}<div class="enq-bar" data-enq-bar></div><p class="enquetes-tab-help">${esc(help)}</p>`;
-        footer.innerHTML = part === 'photo' && !kiosk() ? `<button type="button" class="button small" id="new-photo-inquiry">＋ ${esc(T('Nouvelle enquête photo'))}</button>${ext.enqueteVideo ? `<button type="button" class="button small secondary" id="new-video-inquiry">🎞 ${esc(T('Nouvelle enquête vidéo'))}</button>` : ''}` : '';
+        footer.innerHTML = part === 'photo' && !kiosk() ? `<button type="button" class="button small" id="new-photo-inquiry">＋ ${esc(T('Nouvelle enquête photo'))}</button>${ext.enqueteVideo ? `<button type="button" class="button small secondary" id="new-video-inquiry">🎞 ${esc(T('Nouvelle enquête vidéo'))}</button>` : ''}${ext.enqueteSon ? `<button type="button" class="button small secondary" id="new-sound-inquiry">🎙 ${esc(T('Nouvelle enquête sur un son'))}</button>` : ''}` : '';
         footer.querySelector('#new-photo-inquiry')?.addEventListener('click', () => newPhoto());
         footer.querySelector('#new-video-inquiry')?.addEventListener('click', () => ext.enqueteVideo?.newVideo()); // 🎞 heritage-enquete-video.js
+        footer.querySelector('#new-sound-inquiry')?.addEventListener('click', () => ext.enqueteSon?.newSound()); // 🎙 heritage-enquete-son.js
         side = part;
         const again = () => { const st = S(); st.currentInvestigationId = 0; render(part); };
         if (part === 'photo') {
             bars.photo = UI().listBar?.({key: 'enquetes-photo', search: {placeholder: T('Chercher une enquête photo… (titre, lieu, date)')},
                 filters: [{id: 'status', label: T('État'), type: 'radio', options: [['all', T('Toutes')], ['open', T('En cours')], ['done', T('Terminées')]], value: 'all', dflt: 'all'},
-                    {id: 'kind', label: T('Sorte'), type: 'radio', options: [['all', T('Toutes')], ['photo', `📷 ${T('Photo')}`], ['journal', `📰 ${T('Fragments de journal')}`], ['video', `🎞 ${T('Vidéo')}`]], value: 'all', dflt: 'all'}],
+                    {id: 'kind', label: T('Sorte'), type: 'radio', options: [['all', T('Toutes')], ['photo', `📷 ${T('Photo')}`], ['journal', `📰 ${T('Fragments de journal')}`], ['video', `🎞 ${T('Vidéo')}`], ['son', `🎙 ${T('Son')}`]], value: 'all', dflt: 'all'}],
                 view: {key: 'enquetes-photo', dflt: 'cards', what: T('enquêtes photo')},
                 sort: {options: [['', T('Par défaut')], ['alpha_asc', T('Alphabétique (A → Z)')], ['alpha_desc', T('Alphabétique (Z → A)')], ['date_asc', T('Date d’ajout (anciennes d’abord)')], ['date_desc', T('Date d’ajout (récentes d’abord)')]], value: ''},
                 onChange: again}) || null;
@@ -109,8 +110,8 @@
             date_asc: (a, b) => String(a.created_at).localeCompare(String(b.created_at)), date_desc: (a, b) => String(b.created_at).localeCompare(String(a.created_at))}[st.sort];
         if (by) rows = rows.slice().sort(by);
         const ro = kiosk();
-        const KIND_ICO = {video: '📹', journal: '📰'};
-        const items = rows.map(x => ({thumb: x.thumb && x.kind !== 'video' ? `<img src="media/${encodeURIComponent(x.thumb)}" alt="" loading="lazy">` : `<span class="ui-card-ico">${KIND_ICO[x.kind] || '📷'}</span>`, name: x.title || (x.kind === 'video' ? T('Enquête vidéo') : T('Enquête photo')),
+        const KIND_ICO = {video: '📹', journal: '📰', son: '🎙'};
+        const items = rows.map(x => ({thumb: x.thumb && x.kind !== 'video' && x.kind !== 'son' ? `<img src="media/${encodeURIComponent(x.thumb)}" alt="" loading="lazy">` : `<span class="ui-card-ico">${KIND_ICO[x.kind] || '📷'}</span>`, name: x.title || (x.kind === 'video' ? T('Enquête vidéo') : T('Enquête photo')),
             open: `data-eps-open="${x.id}"`, attrs: `data-eps-row="${x.id}"`,
             lines: [[x.place?.name ? `🗺 ${x.place.name}` : '', x.date?.text ? `📅 ${x.date.text}` : ''].filter(Boolean).join(' · '), `${plural(Number(x.n_images || 0), 'image', 'images')} · ${plural(Number(x.n_clues || 0), 'indice', 'indices')}`],
             badges: [...(x.kind === 'video' ? [{text: `📹 ${T('Vidéo')}`, kind: 'blue'}] : x.kind === 'journal' ? [{text: `📰 ${T('Journal')}`, kind: 'blue'}] : []), {text: photoStatus(x)[0], kind: photoStatus(x)[1]}, ...((x.reopen || []).length ? [{text: `🔔 ${T('Du nouveau')}`, kind: 'green', title: x.reopen[0].label || ''}] : []), ...(Number(x.is_private) ? [{text: `🔒 ${T('Confidentielle')}`, kind: 'grey'}] : [])],

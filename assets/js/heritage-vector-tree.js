@@ -59,9 +59,10 @@
     const themeOf = k => (themes().find(x => x[0] === k) || themes()[0])[1];
     const SHAPES = [['fan180', 'Éventail (demi-cercle)', 'land', 12], ['fan240', 'Éventail ouvert (240°)', 'land', 12], ['fan270', 'Éventail trois-quarts (270°)', 'land', 12], ['wheel', 'Roue (cercle complet)', 'port', 12],
         ['tree', 'Arbre dessiné (tronc et branches)', 'port', 8], ['boxesV', 'Arbre en cases (de bas en haut)', 'land', 7], ['boxesH', 'Tableau d’ascendance (de gauche à droite)', 'land', 7], ['bowtie', 'Nœud papillon (père à gauche, mère à droite)', 'land', 7],
-        ['desc', 'Descendance (de haut en bas, une couleur par branche)', 'land', 8]];
+        ['desc', 'Descendance (de haut en bas, une couleur par branche)', 'land', 8], ['hourglass', 'Sablier (ascendants en haut, descendants en bas)', 'land', 6]];
     // la petite image de chaque forme (dans le choix)
-    const SHAPE_ICON = {fan180: '<path d="M4 30a20 20 0 0 1 40 0Z M14 30a10 10 0 0 1 20 0" fill="none" stroke="currentColor" stroke-width="2"/>', fan240: '<path d="M7.7 34A20 20 0 1 1 40.3 34L24 24Z M24 24L14.3 9.4M24 24l9.7-14.6" fill="none" stroke="currentColor" stroke-width="2"/>',
+    const SHAPE_ICON = {hourglass: '<g fill="none" stroke="currentColor" stroke-width="2"><rect x="18" y="20" width="12" height="8"/><rect x="6" y="5" width="10" height="6"/><rect x="32" y="5" width="10" height="6"/><rect x="6" y="37" width="10" height="6"/><rect x="32" y="37" width="10" height="6"/><path d="M11 11v4h26v-4M24 15v5M24 28v4H11v5M24 32h13v5"/></g>', // 69 ⏳ (heritage-arbre-deco-v2b.js)
+        fan180: '<path d="M4 30a20 20 0 0 1 40 0Z M14 30a10 10 0 0 1 20 0" fill="none" stroke="currentColor" stroke-width="2"/>', fan240: '<path d="M7.7 34A20 20 0 1 1 40.3 34L24 24Z M24 24L14.3 9.4M24 24l9.7-14.6" fill="none" stroke="currentColor" stroke-width="2"/>',
         fan270: '<path d="M9.9 38.1A20 20 0 1 1 38.1 38.1L24 24Z M24 24V4M24 24H4M24 24h20" fill="none" stroke="currentColor" stroke-width="2"/>', wheel: '<circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 4v12M24 32v12M4 24h12M32 24h12" stroke="currentColor" stroke-width="2"/>',
         tree: '<path d="M24 44V26M24 30l-9-9M24 28l9-10" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="15" r="11" fill="currentColor" opacity=".35"/>', boxesV: '<g fill="none" stroke="currentColor" stroke-width="2"><rect x="18" y="38" width="12" height="7"/><rect x="7" y="22" width="12" height="7"/><rect x="29" y="22" width="12" height="7"/><rect x="2" y="6" width="9" height="6"/><rect x="13" y="6" width="9" height="6"/><rect x="26" y="6" width="9" height="6"/><rect x="37" y="6" width="9" height="6"/><path d="M24 38v-5H13v-4M24 33h11v-4"/></g>',
         bowtie: '<g fill="none" stroke="currentColor" stroke-width="2"><rect x="18" y="20" width="12" height="8"/><rect x="6" y="9" width="8" height="6"/><rect x="6" y="33" width="8" height="6"/><rect x="34" y="9" width="8" height="6"/><rect x="34" y="33" width="8" height="6"/><path d="M18 24h-2V12h-2M16 24v12h-2M30 24h2V12h2M32 24v12h2"/><path d="M2 4v40M46 4v40" stroke-dasharray="2 3"/></g>',
@@ -118,6 +119,7 @@
     function fillOf(s, p, o, T, G) {
         if (!p) return T.empty;
         if (s === 1) return T.center;
+        { const c2 = ext.decorTreeV2b?.fill?.(s, p, o, T); if (c2) return c2; } // 71 couleurs selon un critère (heritage-arbre-deco-v2b.js)
         const g = genOf(s), k = (g + s) % 2;
         if (o.colors === 'gender') return p.gender === 'female' ? T.mat[k] : p.gender === 'male' ? T.pat[k] : T.empty;
         if (o.colors === 'generation') { const a = T.pat[0], b = T.mat[0], t = (g - 1) / Math.max(1, G - 1), mix = (i) => Math.round(parseInt(a.slice(1 + i * 2, 3 + i * 2), 16) * (1 - t) + parseInt(b.slice(1 + i * 2, 3 + i * 2), 16) * t).toString(16).padStart(2, '0'); return `#${mix(0)}${mix(1)}${mix(2)}`; }
@@ -317,18 +319,22 @@
     /** fabrique le dessin complet */
     async function build(o) {
         if (o.shape === 'desc') return buildDesc(o);
+        if (o.shape === 'hourglass' && ext.decorTreeV2b?.hourglass) return ext.decorTreeV2b.hourglass(o); // 69 ⏳ sablier
         // « N générations » : la personne compte pour la première (comme le dit le choix) ; les formes dessinent ensuite N − 1 rangées d'ancêtres
         o = {...o, gens: clamp((Number(o.gens) || 5) - 1, 1, (SHAPES.find(x => x[0] === o.shape)?.[3] || 10) - 1)};
         const T = themeOf(o.theme), fmt = formats().find(f => f[0] === o.format) || formats().find(f => f[0] === 'a3'), land = o.orient === 'land' || (o.orient === 'auto' && SHAPES.find(s => s[0] === o.shape)?.[2] === 'land');
         const W = land ? fmt[3] : fmt[2], H = land ? fmt[2] : fmt[3], band = (o.title || o.subtitle) ? Math.min(W, H) * .11 : 0;
-        const r = await api('tree', {id: o.person, mode: 'ancestors', depth: o.gens, places: 1});
+        const r = await api('tree', {id: o.person, mode: 'ancestors', depth: o.gens, places: 1, ...(o.implexe ? {repeats: 1} : {})}); // 70 : l'implexe en cases de renvoi
         if (!r.tree) throw new Error('Aucune ascendance pour cette personne.');
         const people = bySosa(r.tree);
+        ext.decorTreeV2b?.prepare?.(people, o, T);
         if (o.photos) { let n = 0; for (const [s, p] of people) { if (n >= 40 || genOf(s) > 4) continue; if (p?.portrait) { p.portraitData = await portraitData(p.portrait); n++; } } }
         const built = o.shape === 'tree' ? buildTree(people, o, T, W, H, band) : o.shape === 'boxesV' || o.shape === 'boxesH' ? buildBoxes(people, o, T, W, H, band, o.shape === 'boxesV') : o.shape === 'bowtie' ? buildBowtie(people, o, T, W, H, band) : buildFan(people, o, T, W, H, band), d = decor(o, T, W, H, band);
         const layer = (name, children) => ({id: uid(), type: 'group', layer: true, name, children});
         const objs = [layer('Cadre et ornements', d.frame), ...(built.branches ? [layer('Tronc et branches', built.branches)] : []), ...(built.leaves?.length ? [layer('Feuillage', built.leaves)] : []), layer('Ancêtres', built.groups), ...(built.labels.length ? [layer('Générations', built.labels)] : []), layer('Titre', d.titles)];
-        return {w: W, h: H, bg: T.paper, grid: 0, snap: false, kind: 'tree', objs, count: [...people.values()].filter(Boolean).length};
+        const doc = {w: W, h: H, bg: T.paper, grid: 0, snap: false, kind: 'tree', objs, count: [...people.values()].filter(Boolean).length};
+        if (ext.decorTreeV2b?.post) await ext.decorTreeV2b.post(doc, {people, o, T, W, H, band}); // 70 implexe, 71 légende, 72 mariages, 73 générations, 74 QR
+        return doc;
     }
 
     const PREF = 'lcnda-decor-tree';
@@ -374,6 +380,7 @@
         if (!chosen) { window.LCNDA_UI.fail(f.querySelector('.pk'), 'Choisis une personne dans la liste.'); return null; }
         const o = {person: chosen}; ['gens', 'format', 'orient', 'theme', 'colors', 'layoutNames', 'title', 'subtitle', 'titlePos'].forEach(k => { const el = f.querySelector(`[name=${k}]:checked`) || f.querySelector(`[name=${k}]`); o[k] = el?.value ?? ''; });
         o.shape = f.querySelector('input[name=shape]').value; o.gens = clamp(Number(o.gens) || 5, 2, SHAPES.find(x => x[0] === o.shape)?.[3] || 10); ['dates', 'fullDates', 'places', 'jobs', 'sosa', 'empty', 'photos', 'leaves', 'frame', 'genLabels'].forEach(k => { o[k] = !!f.querySelector(`[name=${k}]`)?.checked; });
+        Object.assign(o, ext.decorTreeV2b?.read?.(f) || {}); // 69-75 (heritage-arbre-deco-v2b.js)
         writeJ(PREF, {...o, person: undefined});
         return o;
     }
@@ -444,7 +451,7 @@
                     <label><span data-help="Comment colorer les cases : côté du père et côté de la mère, hommes et femmes, une teinte qui pâlit à chaque génération, ou une seule couleur (pour imprimer).">Couleurs</span>${sel('colors', [['branch', 'Côté paternel / maternel'], ['gender', 'Hommes / femmes'], ['generation', 'Dégradé par génération'], ['none', 'Une seule couleur']], v('colors', 'branch'))}</label>
                     <label>Noms${sel('layoutNames', [['two', 'Prénom, puis NOM dessous'], ['one', 'Prénom NOM sur une ligne']], v('layoutNames', 'two'))}</label></div>
                 <fieldset class="h-dt-checks"><legend>Dans les cases</legend>${chk('dates', 'Années', v('dates', true))}${chk('fullDates', 'Dates complètes', v('fullDates', false))}${chk('places', 'Lieu de naissance', v('places', false))}${chk('jobs', 'Métier', v('jobs', false))}${chk('sosa', 'Numéro Sosa', v('sosa', false))}${chk('empty', 'Cases vides (ancêtres à trouver)', v('empty', true))}</fieldset>
-                <fieldset class="h-dt-checks"><legend>Habillage</legend>${chk('photos', 'Portraits (arbre dessiné, nœud papillon)', v('photos', false))}${chk('leaves', 'Feuillage (arbre dessiné)', v('leaves', true))}${chk('frame', 'Cadre et ornements', v('frame', true))}${chk('genLabels', 'Noms des générations', v('genLabels', true))}</fieldset>
+                <fieldset class="h-dt-checks"><legend>Habillage</legend>${chk('photos', 'Portraits (arbre dessiné, nœud papillon)', v('photos', false))}${chk('leaves', 'Feuillage (arbre dessiné)', v('leaves', true))}${chk('frame', 'Cadre et ornements', v('frame', true))}${chk('genLabels', 'Noms des générations', v('genLabels', true))}</fieldset>${ext.decorTreeV2b?.optionsHtml ? ext.decorTreeV2b.optionsHtml(saved) : ''}
                 <div class="form-grid"><label>Titre<input name="title" maxlength="120" value="${esc(v('title', ''))}" placeholder="Arbre de la famille …"></label><label>Sous-titre<input name="subtitle" maxlength="160" value="${esc(v('subtitle', ''))}" placeholder="${esc(i18n('Établi par … en {y}', {y: String(new Date().getFullYear())}))}"></label>
                     <label>Place du titre${sel('titlePos', [['bottom', 'En bas'], ['top', 'En haut']], v('titlePos', 'bottom'))}</label></div></div>`,
             onOpen: dg => {
@@ -466,6 +473,7 @@
                         SEL.forEach(k => { const el = dg.querySelector(`[name=${k}]`); if (el && d[k] !== undefined && (el.tagName !== 'SELECT' || [...el.options].some(op => op.value === String(d[k])))) el.value = String(d[k]).slice(0, 160); });
                         CHK.forEach(k => { const el = dg.querySelector(`[name=${k}]`); if (el && typeof d[k] === 'boolean') el.checked = d[k]; }); }});
                 if (pbox) dg.querySelector('[data-dt-presets]').appendChild(pbox);
+                ext.decorTreeV2b?.onOpen?.(dg, saved, {read: () => readMaker(dg.querySelector('form') || dg), build, onDone}); // 🧩 📐 et les choix en plus
                 ext.tbApply?.(dg, 'decortree'); ext.editorKeysAttach?.(dg, 'decortree'); // formes et boutons rangés à sa façon, raccourcis à soi
                 const refill = () => { const f = dg.querySelector('[name=format]').value, t = dg.querySelector('[name=theme]').value; dg.querySelector('[data-fmtbox]').innerHTML = sel('format', fmtOpts(f), f); dg.querySelector('[data-themebox]').innerHTML = themeSel(t); };
                 dg.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; const c = b.dataset.dtCmd;
@@ -488,7 +496,7 @@
             }});
     }
     ext.openDecorTree = openMaker;
-    ext.decorTreeInternals = {build, buildDesc, treeBehindCard, treeCard, bySosa, THEMES, FORMATS, SHAPES, formats, themes};
+    ext.decorTreeInternals = {build, buildDesc, treeBehindCard, treeCard, bySosa, THEMES, FORMATS, SHAPES, formats, themes, themeOf, linesOf, fitLines, textObj, fillOf, decor, genOf, ink, uid, measure};
     /* Réglages → Montage, retouche, mise en page et son : les réglages de l'arbre décoratif */
     ext.decorTreePrefs = {
         html: () => { const sv = readJ(PREF, {}), o = (list, cur2) => list.map(([k, l]) => `<option value="${esc(k)}" ${String(cur2) === String(k) ? 'selected' : ''}>${esc(l)}</option>`).join('');
