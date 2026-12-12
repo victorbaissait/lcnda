@@ -1309,7 +1309,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=178"></script>
+<script src="assets/js/app-i18n.js?v=179"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1317,7 +1317,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=723" defer></script>
+<script src="assets/js/app.js?v=724" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=13" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1402,7 +1402,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-texte-formats.js?v=5" defer></script>
 <script src="assets/js/app-fiche-exports.js?v=5" defer></script><!-- ⤓ la fiche d’une personne dans tous les formats -->
 <script src="assets/js/app-import-dossier.js?v=1" defer></script><!-- 📁 Documents : importer un dossier avec ses sous-dossiers -->
-<script src="assets/js/app-lot-engine.js?v=4" defer></script>
+<script src="assets/js/app-lot-engine.js?v=5" defer></script>
 <script src="assets/js/app-photos-meta.js?v=1" defer></script>
 <script src="assets/js/app-saisies.js?v=2" defer></script>
 <script src="assets/js/app-icones.js?v=2" defer></script>
@@ -1536,7 +1536,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-layout.js?v=69" defer></script>
 <script src="assets/js/heritage-layout-pdfa.js?v=2" defer></script>
 <script src="assets/js/heritage-layout-livret.js?v=4" defer></script>
-<script src="assets/js/heritage-edittools.js?v=27" defer></script>
+<script src="assets/js/heritage-edittools.js?v=28" defer></script>
 <script src="assets/js/heritage-rapports.js?v=5" defer></script>
 <script src="assets/js/heritage-editorkeys.js?v=23" defer></script>
 <script src="assets/js/heritage-livrets.js?v=21" defer></script>
@@ -1554,7 +1554,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-board-tx.js?v=3" defer></script>
 <script src="assets/js/heritage-dnd.js?v=19" defer></script>
 <script src="assets/js/heritage-retouch-rotation.js?v=2" defer></script>
-<script src="assets/js/heritage-studio.js?v=132" defer></script>
+<script src="assets/js/heritage-studio.js?v=133" defer></script>
 <script src="assets/js/heritage-retouch-plus.js?v=2" defer></script>
 <script src="assets/js/heritage-retouch-fluidite.js?v=3" defer></script>
 <script src="assets/js/heritage-retouch-gomme.js?v=3" defer></script>
@@ -1695,6 +1695,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-hypotheses.js?v=3" defer></script>
 <script src="assets/js/heritage-faces.js?v=11" defer></script>
 <script src="assets/js/heritage-photo-compare.js?v=6" defer></script>
+<script src="assets/js/app-meta-ecrire.js?v=1" defer></script><!-- 🏷 écrire EXIF / XMP / IPTC dans une photo (aussi pour Node) -->
+<script src="assets/js/heritage-meta-ecrire.js?v=1" defer></script><!-- 🏷 Écrire dans le fichier (visionneuse), 🕐 décaler la date (Lot) -->
+<script src="assets/js/heritage-caviardage.js?v=1" defer></script><!-- ⬛ Caviardage avant de partager (Retouche, Lot, PDF, Envoyer vers) -->
+<script src="assets/js/heritage-pdf-editor.js?v=1" defer></script><!-- 📄 Éditeur de PDF (pdf.js et pdf-lib chargés à la demande : assets/vendor) -->
 <script src="assets/js/app-image-prints.js?v=1" defer></script>
 <script src="assets/js/heritage-images-similaires.js?v=2" defer></script>
 <script src="assets/js/heritage-lightbox-layout.js?v=5" defer></script>
@@ -1876,7 +1880,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-desk-widgets.js?v=4" defer></script>
 <script src="assets/js/app-signaler.js?v=2" defer></script>
 <script src="assets/js/app-mises-a-jour.js?v=3" defer></script>
-<script src="assets/js/heritage-lot.js?v=5" defer></script>
+<script src="assets/js/heritage-lot.js?v=6" defer></script>
+<script src="assets/js/app-outils-scan-engine.js?v=1" defer></script><!-- 📠 🔦 📏 calculs du Scanner, du Révélateur et de la Mesure (aussi pour Node) -->
+<script src="assets/js/heritage-outils-scan.js?v=1" defer></script><!-- 📠 Scanner de documents, 🔦 Révélateur d’acte, 📏 Mesurer sur une image (Outils de modification) -->
 <script src="assets/js/heritage-house-vides.js?v=1" defer></script>
 <script src="assets/js/heritage-house-plus.js?v=5" defer></script>
 <script src="assets/js/heritage-cadastre.js?v=3" defer></script>
@@ -1910,7 +1916,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-anim-render.js?v=11" defer></script>
 <script src="assets/js/heritage-anim-export.js?v=4" defer></script>
 <script src="assets/js/heritage-anim-studio.js?v=16" defer></script>
-<script src="assets/js/heritage-envoyer.js?v=3" defer></script>
+<script src="assets/js/heritage-envoyer.js?v=4" defer></script>
+<script src="assets/js/heritage-collage.js?v=1" defer></script><!-- 🖼 Collage et planche de photos (Outils de modification) -->
+<script src="assets/js/heritage-ecriture.js?v=1" defer></script><!-- ✍️ La police d’écriture d’un ancêtre (Mes écritures) -->
+<script src="assets/js/heritage-gif-simple.js?v=1" defer></script><!-- 🎞 GIF simple du Montage -->
 <script src="assets/js/heritage-dna.js?v=29" defer></script>
 <script src="assets/js/heritage-press-ads.js?v=11" defer></script>
 <script src="assets/js/museum-viewer.js?v=11" defer></script>

@@ -66,8 +66,11 @@
         strip: {icon: '🧹', label: i18n('Effacer les métadonnées'), kinds: IMG, help: i18n('Appareil, date de prise, position GPS… : effacés (sans perte pour un JPG ou un PNG).'), def: {}},
         tags: {icon: '🏷', label: i18n('Étiquettes et personne'), kinds: ['image', 'doc', 'sheet', 'pdf', 'audio', 'video'], base: true, help: i18n('Ajouter des étiquettes, relier à une personne (dans la base seulement).'), def: {labels: [], person: 0, personName: ''}},
         pdf: {icon: '📄', label: i18n('Assembler en un PDF'), kinds: IMG, help: i18n('Toutes les images dans un seul PDF, une page par image.'), def: {name: 'Scans', page: 'a4', margin: 10, keep: false}},
+        // ⬛ caviardage et 🕐 dates décalées (heritage-caviardage.js, heritage-meta-ecrire.js)
+        redact: {icon: '⬛', label: i18n('Caviarder avant de partager'), kinds: IMG, help: i18n('Des zones masquées en noir, floutées ou pixellisées, au même endroit sur chaque image ; les métadonnées partent aussi.'), def: {zones: [], mode: 'black'}},
+        exifdate: {icon: '🕐', label: i18n('Décaler la date de prise'), kinds: IMG, help: i18n('Un appareil mal réglé : toutes les dates de prise avancées ou reculées d’autant (JPG et PNG, sans toucher à l’image).'), def: {sign: 1, years: 0, days: 0, hours: 0, minutes: 0}},
     };
-    const ORDER = ['rename', 'resize', 'crop', 'gray', 'retouch', 'watermark', 'format', 'quality', 'strip', 'tags', 'pdf'];
+    const ORDER = ['rename', 'resize', 'crop', 'gray', 'retouch', 'watermark', 'redact', 'format', 'quality', 'strip', 'exifdate', 'tags', 'pdf'];
     const RATIOS = [['', i18n('Ne pas recadrer')], ['1:1', i18n('Carré 1:1')], ['4:3', '4:3'], ['3:2', '3:2'], ['16:9', '16:9'], ['3:4', '3:4 (portrait)'], ['2:3', '2:3 (portrait)'], ['9:16', '9:16 (portrait)']];
     const POSITIONS = [['br', i18n('En bas à droite')], ['bl', i18n('En bas à gauche')], ['tr', i18n('En haut à droite')], ['tl', i18n('En haut à gauche')], ['c', i18n('Au milieu')], ['tile', i18n('Répété en biais')]];
     const TOKENS = [['{texte}', 'Texte'], ['{n}', '001'], ['{nom}', i18n('Nom d’origine')], ['{titre}', 'Titre'], ['{date}', i18n('Date du jour')], ['{annee}', i18n('Année')], ['{personne}', i18n('Personne')], ['{lieu}', i18n('Lieu')]];
@@ -88,6 +91,10 @@
             case 'strip': return {};
             case 'tags': return {labels: ids(p.labels), person: Math.max(0, Math.trunc(Number(p.person) || 0)), personName: str(p.personName, 120)};
             case 'pdf': return {name: str(p.name ?? d.name, 80) || 'Scans', page: oneOf(p.page, ['a4', 'image'], 'a4'), margin: clamp(p.margin, 0, 40, 10), keep: bool(p.keep)};
+            case 'redact': { let z = p.zones; if (typeof z === 'string') { try { z = JSON.parse(z); } catch (_) { z = []; } }
+                const mode = oneOf(p.mode, ['black', 'blur', 'pixel'], 'black');
+                return {mode, zones: (Array.isArray(z) ? z : []).slice(0, 200).map(r => ({x: clamp(r?.x, 0, 1, 0), y: clamp(r?.y, 0, 1, 0), w: clamp(r?.w, 0, 1, 0), h: clamp(r?.h, 0, 1, 0), m: oneOf(r?.m, ['black', 'blur', 'pixel'], mode)})).filter(r => r.w > 0.001 && r.h > 0.001)}; }
+            case 'exifdate': return {sign: Number(p.sign) < 0 ? -1 : 1, years: Math.round(clamp(p.years, 0, 200, 0)), days: Math.round(clamp(p.days, 0, 36500, 0)), hours: Math.round(clamp(p.hours, 0, 23, 0)), minutes: Math.round(clamp(p.minutes, 0, 59, 0))};
         }
         return {};
     }
@@ -183,7 +190,8 @@
     function plan(items, recipe, opts = {}) {
         const R = cleanRecipe(recipe), chain = R.cards, out = opts.out || R.out, warnings = [];
         const rn = last(chain, 'rename'), fmtC = last(chain, 'format'), q = last(chain, 'quality'), st = last(chain, 'strip'), tg = last(chain, 'tags'), pdfC = last(chain, 'pdf');
-        const pixel = chain.filter(c => c.on && ['crop', 'resize', 'gray', 'retouch', 'watermark'].includes(c.type));
+        const pixel = chain.filter(c => c.on && ['crop', 'resize', 'gray', 'retouch', 'watermark', 'redact'].includes(c.type));
+        const dateC = last(chain, 'exifdate'), dateOn = !!dateC && (dateC.p.years || dateC.p.days || dateC.p.hours || dateC.p.minutes); // 🕐 réécrit le fichier sans toucher à l'image
         const pdfOnly = pdfC && !pdfC.p.keep;
         const rows = items.map((it, i) => {
             const kind = it.kind || kindOf(it.name, it.mime), ext0 = normExt(extOf(it.name)), notes = [], ops = [];
@@ -199,6 +207,7 @@
                     if (c.type === 'resize' && w && h) { const s = fitSize(w, h, c.p); did = s.w !== w || s.h !== h; w = s.w; h = s.h; }
                     if (c.type === 'watermark') did = !!String(c.p.text || '').trim();
                     if (c.type === 'retouch') did = !!String(c.p.action || '').trim();
+                    if (c.type === 'redact') did = !!(c.p.zones || []).length;
                     if (did) { ops.push(c.type); px++; } else notes.push(i18n('{x} : rien à changer', {x: ACTIONS[c.type].label}));
                 }
                 if (fmtC && fmtC.p.image !== 'keep') { ext = fmtC.p.image; ops.push('format'); }
@@ -210,6 +219,8 @@
                 if (encode && !writable.includes(ext)) { notes.push(i18n('{x} ne s’écrit pas ici : PNG à la place', {x: fmtLabel(ext)})); ext = 'png'; }
                 if (st && ext0 === 'gif' && !encode) notes.push(i18n('Un GIF n’a pas de position GPS à effacer'));
                 if (q && q.p.maxKb && ext === 'png') notes.push(i18n('PNG : le poids baisse en réduisant la taille de l’image'));
+                if (dateOn && ['jpg', 'png'].includes(ext) && !st && !ops.includes('redact')) { ops.push('exifdate'); if (!encode) encode = 'meta'; }
+                else if (dateOn) notes.push(st || ops.includes('redact') ? i18n('Décaler la date : les métadonnées sont effacées dans ce lot') : i18n('Décaler la date : seulement en JPG ou PNG'));
             } else if (kind === 'doc' || kind === 'sheet' || kind === 'audio') {
                 if (fmtC && fmtC.p[kind] !== 'keep' && fmtC.p[kind] !== ext0) { ext = fmtC.p[kind]; ops.push('format'); encode = true; }
                 if (kind === 'sheet' && ext === 'csv' && encode) notes.push(i18n('CSV : seulement la 1re feuille, sans mise en forme'));
@@ -318,6 +329,8 @@
             case 'strip': return 'Exif, GPS, XMP';
             case 'tags': return [p.labels?.length ? PL(p.labels.length, 'étiquette') : '', p.personName || (p.person ? i18n('une personne') : '')].filter(Boolean).join(' · ') || i18n('rien de choisi');
             case 'pdf': return `« ${p.name} » · ${p.page === 'a4' ? 'pages A4' : i18n('à la taille des images')}`;
+            case 'redact': return (p.zones || []).length ? `${PL(p.zones.length, 'zone')} · ${{black: i18n('en noir'), blur: i18n('floutées'), pixel: i18n('pixellisées')}[p.mode] || ''}` : i18n('aucune zone dessinée');
+            case 'exifdate': return p.years || p.days || p.hours || p.minutes ? `${p.sign < 0 ? '−' : '+'} ${[p.years ? PL(p.years, 'an') : '', p.days ? PL(p.days, 'jour') : '', p.hours ? `${p.hours} h` : '', p.minutes ? `${p.minutes} min` : ''].filter(Boolean).join(' ')}` : i18n('aucun décalage');
         }
         return '';
     }

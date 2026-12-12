@@ -12,7 +12,7 @@ declare(strict_types=1);
 function project_undo_lib(): void { if (!function_exists('tresor_trash_keep')) { require_once __DIR__ . '/tresors.php'; } } // chargé seulement quand il sert
 
 /** les tables qu'on accepte de garder (rien d'autre n'entre par ici) */
-const PROJECT_UNDO_TABLES = ['montage_projects', 'audio_projects', 'retouch_projects', 'vector_docs', 'layout_documents', 'houses', 'slideshows', 'workbooks', 'photo_comparisons'];
+const PROJECT_UNDO_TABLES = ['montage_projects', 'audio_projects', 'retouch_projects', 'vector_docs', 'layout_documents', 'houses', 'slideshows', 'workbooks', 'photo_comparisons', 'tool_docs', 'scan_tool_projects', 'pdf_projects'];
 
 function project_undo_keep(PDO $pdo, string $table, int $id): string
 {

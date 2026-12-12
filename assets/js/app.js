@@ -379,6 +379,7 @@
         'genealogie-design','genealogie-design-presets','genealogie-menu-order','genealogie-menu-hidden','genealogie-menu-names','genealogie-menu-icons','genealogie-lightbox-sections','genealogie-calendar-choices','genealogie-diagram-kinds','genealogie-house-snap','genealogie-house-lib','genealogie-decor-tree','genealogie-decor-tree-formats','genealogie-decor-tree-styles','genealogie-edit-tools-order','genealogie-maintenance-groups','genealogie-list-groups','genealogie-mylists-order','genealogie-keynote-prefs','genealogie-vector-map-palette',
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
         'genealogie-polices-favorites', // 🔤 ★ les polices favorites (app-fonts.js, la fenêtre commune des polices)
+        'genealogie-collage','genealogie-ecriture','genealogie-gif-simple', // 🖼 Collage (fond, cadre, police, masquer les vivants), ✍️ écriture d’un ancêtre (essai, titre), 🎞 GIF simple (durée, taille, texte)
         'genealogie-jeux-memory-records', // 🏆 meilleurs scores du Memory (app-jeu-memory.js, trésor « 🗺️ Le mémory des lieux »)
         'genealogie-tx-glossaire', // 📖 Mon glossaire de l’Atelier de transcription (heritage-atelier-aides.js)
         'genealogie-tx-consignes', // ⚙️ mes consignes pour l’IA (« 🧠 Aider l’IA », heritage-transcribe-contexte.js)
@@ -390,6 +391,7 @@
         'genealogie-liseuse', // 📖 la Liseuse d’un recueil : fond, police, filtres, transcription, page retenue ; 🖼 « Voir la ligne de l’image » (heritage-liseuse.js)
         'genealogie-carte-libre', // 🖌 Carte à dessiner : mes styles, sections ouvertes (heritage-carte-libre.js) ; .envoi : derniers choix de « 📤 Envoyer vers… » ; .planche : réglages de la planche (heritage-carte-libre-export.js, -planche.js)
         'genealogie-lot-n', // 🏛 Archives et mémoire : sujets affichés (app-lot-n-archives.js)
+        'genealogie-outils-scan', // 📠 🔦 📏 Scanner (rendu), Révélateur (loupe), Mesure (unités, région) (heritage-outils-scan.js)
         'genealogie-lot-n2', // 📊 Chiffres d’époque et mots des actes : sujets affichés (app-lot-n2-chiffres.js)
         'genealogie-ouc-ukus','genealogie-sources-ouvertes-27-sites', // 🇬🇧🇺🇸 Où chercher ? : la partie « Archives britanniques et américaines » ouverte ou fermée ; 🔗 adresses du lot 27 (heritage-liens-archives.js)
         'genealogie-list-order','genealogie-list-hidden','genealogie-tresors-order','genealogie-map-order','genealogie-map-hidden','genealogie-maintenance-order','genealogie-board-prefs','genealogie-board-prefs-sets',
@@ -397,6 +399,7 @@
         'genealogie-research-kind-order','genealogie-research-kind-hidden', // 🔎 Recherche → ordre et types cachés de « Type de recherche » (app-recherche.js)
         'genealogie-tile-cat-order','genealogie-tile-hidden-cats','genealogie-tile-hidden','genealogie-tile-custom-cats','genealogie-tile-user',
         'genealogie-carte-couleurs', // 🎨 couleurs et formes des sortes sur les cartes (app-carte-couleurs.js)
+        'genealogie-pdf-editeur','genealogie-caviardage','genealogie-meta-ecrire', // 📄 Éditeur de PDF : outils de la barre, couleur, tailles ; ⬛ dernier style de caviardage ; 🏷 écrire dans le fichier : droits, auteur, « Masquer les vivants » (heritage-pdf-editor.js, heritage-caviardage.js, heritage-meta-ecrire.js)
         'genealogie-carte-plus','genealogie-map-options','genealogie-map-sections','genealogie-map-opt-order','genealogie-map-opt-hidden','genealogie-map-custom-options', // 🗺 Carte : calques, couleurs des flux et des zones, rayon, petites cartes, voyage (heritage-carte-ajouts.js) ; options d’Affichage (🔢 🥧 🕸 📋 🧲 🗒, app-carte.js) ; sections repliées, ordre des options, options créées (heritage-carte-options-plus.js)
         'genealogie-recherche-icones', // 🔎 📎 🧺 au bout des résultats : au survol ou toujours (app-recherche-kit.js)
         'genealogie-tout-chercher-criteres', // 🔎 Tout chercher : « 🧩 Mes critères » (＋ Créer mon critère, mon:… ; app-tout-chercher-mon.js)

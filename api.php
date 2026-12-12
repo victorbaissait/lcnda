@@ -458,6 +458,18 @@ try {
         require_once __DIR__ . '/lib/photo_compare.php';
         photo_cmp_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if (in_array($action, ['tool_docs', 'tool_doc', 'tool_doc_write', 'collage_family'], true)) { // 🖼 collage, ✍️ écriture d'un ancêtre, 🎞 GIF simple : leurs projets (lib/outils_docs.php)
+        require_once __DIR__ . '/lib/outils_docs.php';
+        tool_docs_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
+    if (in_array($action, ['scan_tool_projects', 'scan_tool_project', 'scan_tool_write'], true)) { // 📠 🔦 📏 projets du Scanner, du Révélateur et de la Mesure (lib/outils_scan.php)
+        require_once __DIR__ . '/lib/outils_scan.php';
+        scan_tool_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
+    if (in_array($action, ['pdf_projects', 'pdf_project', 'pdf_project_write', 'media_meta_info'], true)) { // 📄 Éditeur de PDF, 🏷 écrire dans le fichier photo (lib/pdf_editeur.php)
+        require_once __DIR__ . '/lib/pdf_editeur.php';
+        pdf_editeur_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
     if (in_array($action, ['image_prints_status', 'image_prints_todo', 'image_prints_all', 'image_dup_state', 'image_prints_save', 'image_dup_dismiss', 'image_dup_merge', 'image_dup_undo'], true)) { // 🔍 images semblables, 👯 doublons d'images (lib/image_prints.php)
         require_once __DIR__ . '/lib/image_prints.php';
         image_prints_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -1356,6 +1368,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-topbar-buttons', // boutons en haut à droite : ordre et boutons cachés (app-apparence.js)
         'genealogie-notes-rapides', 'genealogie-side-sections', 'genealogie-map-sections', 'genealogie-map-opt-order', 'genealogie-map-opt-hidden', 'genealogie-map-custom-options', 'genealogie-fiche-blocs-portee', // clés déjà dans SITE_DEFAULT_KEYS (app.js) mais oubliées ici : elles étaient jetées sans rien dire
         'genealogie-liens-style', // 🔗 Style des liens (app-liens-style-core.js ; tout est revérifié au chargement : couleurs, nombres, clés connues)
+        'genealogie-collage', 'genealogie-ecriture', 'genealogie-gif-simple', 'genealogie-outils-scan', 'genealogie-pdf-editeur', 'genealogie-caviardage', 'genealogie-meta-ecrire', // 🛠️ Outils : collage, écriture d’un ancêtre, GIF simple, scanner/révélateur/mesure, PDF, caviardage, infos dans le fichier
         'genealogie-audio-quick-design', // 🎧 ⚡ Son rapide : « Comme avant » ou le nouveau design (heritage-audio-quick.js)
         'genealogie-audio-fx-presets', // 🎧 réglages du son enregistrés (Son rapide et Studio son)
         'genealogie-succ-onglets', // 🗂 Successions : ordre des onglets, montrés, onglets à moi, Liste | Fiches (heritage-successoral-onglets.js)

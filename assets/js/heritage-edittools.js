@@ -33,7 +33,8 @@
             open: (id, again) => ext.openMontageProject?.(id, again),
             create: again => ext.newMontage?.(again),
             rename: async (id, name) => { const r = await api('montage_project', {id}); await post('save_montage_project', {id, name, project: r.project}); },
-            remove: delUndo('delete_montage_project'), undo: true, createLabel: '＋ Nouveau montage'},
+            remove: delUndo('delete_montage_project'), undo: true, createLabel: '＋ Nouveau montage',
+            get extra() { return ext.montageExtraHtml?.() || ''; }, onExtra: (k, again) => ext.montageExtra?.(k, again)}, // 🎞 GIF simple (heritage-gif-simple.js)
         {key: 'audio', icon: '🎧', label: 'Son', what: 'son',
             load: async () => ((await api('audio_projects')).projects || []).map(p => ({id: p.id, name: p.name, date: p.updated_at, thumb: '<span class="h-et-ico">🎧</span>', info: [p.summary || '', p.media_title || i18n('son importé'), fmtDur(p.duration), p.exists ? '' : i18n('⚠ fichier de travail introuvable')].filter(Boolean).join(' · '), disabled: !p.exists})),
             open: (id, again) => ext.openAudioProject?.(id, again),

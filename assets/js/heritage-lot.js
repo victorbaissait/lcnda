@@ -164,18 +164,20 @@
             else if (card.type === 'gray') c = opGray(c, card.p);
             else if (card.type === 'watermark') c = opWatermark(c, card.p);
             else if (card.type === 'retouch') c = await opRetouch(c, card.p);
+            else if (card.type === 'redact') { if (!ext.redactCanvas) throw new Error(i18n('Le caviardage n’est pas chargé : recharge la page.')); c = ext.redactCanvas(c, card.p.zones); } // ⬛ heritage-caviardage.js
         }
         return c;
     }
     async function runImage(it, row, chain, notes) {
         const blob = await blobOf(it), q = [...chain].reverse().find(c => c.on && c.type === 'quality'), strip = chain.some(c => c.on && c.type === 'strip');
-        if (!row.encode) {
+        const dated = out => (row.ops.includes('exifdate') && ext.lotShiftDates ? ext.lotShiftDates(blob, out, chain, row, notes) : out); // 🕐 heritage-meta-ecrire.js
+        if (!row.encode || row.encode === 'meta') {
             let u8 = new Uint8Array(await blob.arrayBuffer());
             if (strip) { const e0 = B().normExt(B().extOf(it.filename || it.name)); u8 = e0 === 'png' ? B().stripPng(u8) : B().stripJpeg(u8); }
-            return new Blob([u8], {type: B().MIME[row.after.ext] || blob.type});
+            return dated(new Blob([u8], {type: B().MIME[row.after.ext] || blob.type}));
         }
         const c = await imageCanvas(blob, chain);
-        return encodeCanvas(c, row.after.ext, (q?.p.q ?? 92) / 100, q?.p.maxKb || 0, notes);
+        return dated(await encodeCanvas(c, row.after.ext, (q?.p.q ?? 92) / 100, q?.p.maxKb || 0, notes));
     }
     /** une page de PDF : l'image en JPEG, sur une page A4 (avec marge) ou à sa taille */
     async function pdfPage(it, chain, p) {
@@ -258,6 +260,7 @@
                 : rtList && !rtList.length ? `<p class="h-lot-hint">${esc(i18n('Aucune action enregistrée dans la Retouche. Ouvre une photo dans la Retouche, puis Fichier → Actions pour en enregistrer une.'))}</p>`
                 : `<label class="h-lot-wide">${esc(i18n('L’action'))}<select data-k="action"><option value="">${esc(i18n('Choisir une action…'))}</option>${opt([...(rtList || []).map(a => [a.id, a.name]), ...(p.action && !(rtList || []).some(a => a.id === p.action) ? [[p.action, p.name || p.action]] : [])], p.action)}</select></label>
                 <p class="h-lot-hint">${esc(i18n('Une action enregistrée dans la Retouche des photos, faite sur chaque image du lot.'))}</p>`;
+            case 'redact': case 'exifdate': return ext.lotCardFields?.[c.type]?.(c, {num, check, opt, esc}) || `<p class="h-lot-hint">${esc(i18n('Cet outil n’est pas encore chargé : recharge la page.'))}</p>`; // heritage-caviardage.js, heritage-meta-ecrire.js
             case 'pdf': return `<label class="h-lot-wide">${i18n('Nom du PDF')}<input type="text" data-k="name" value="${esc(p.name)}" maxlength="80"></label><label>Pages<select data-k="page">${opt([['a4', i18n('A4 (l’image centrée)')], ['image', i18n('À la taille de chaque image')]], p.page)}</select></label>
                 ${num('margin', p.margin, 'mm', {label: 'Marge', max: 40})}${check('keep', p.keep, i18n('Garder aussi chaque image à part'))}`;
         }

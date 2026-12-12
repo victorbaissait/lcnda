@@ -74,6 +74,18 @@
         {key: 'vector', icon: '✒️', label: 'Dans le Dessin vectoriel', group: 'Dessin vectoriel', kinds: ['image', 'svg'], ready: () => !!ext.openVectorEditor,
             run: (k, d) => ext.openVectorEditor(k === 'svg' ? {svg: d.svg} : {imageSrc: mediaUrl(d.media)})},
         {key: 'batch', icon: '⚙️', label: 'Dans les Traitements par lot', group: 'Traitements par lot', kinds: ['images'], ready: () => !!ext.openBatch, run: (k, d) => ext.openBatch({items: d.medias.map(m => m.id)})},
+        // agent C : 🖼 Collage, 🎞 GIF simple, ✍️ écriture d'un ancêtre (heritage-collage.js, heritage-gif-simple.js, heritage-ecriture.js)
+        {key: 'collage', icon: '🖼', label: 'Dans un nouveau collage (planche de photos)', group: 'Collage', kinds: ['image', 'images'], ready: () => !!ext.openCollage, run: (k, d) => ext.openCollage({medias: k === 'images' ? d.medias : [d.media]})},
+        {key: 'gif', icon: '🎞', label: 'En GIF animé (Montage, mode simple)', group: 'Montage vidéo', kinds: ['images'], ready: () => !!ext.openGifSimple, run: (k, d) => ext.openGifSimple({medias: d.medias})},
+        {key: 'ecriture', icon: '✍️', label: 'Y découper des lettres (police d’un ancêtre)', group: 'Écriture d’un ancêtre', kinds: ['image'], ready: () => !!ext.openHandwriting, run: (k, d) => ext.openHandwriting({media: d.media})},
+        // agent B : 📠 Scanner de documents, 🔦 Révélateur d'acte, 📏 Mesurer sur une image (heritage-outils-scan.js)
+        {key: 'scanner', icon: '📠', label: 'Dans le Scanner de documents', group: 'Scanner de documents', kinds: ['image', 'images'], ready: () => !!ext.openDocScanner, run: (k, d) => ext.openDocScanner({medias: k === 'images' ? d.medias : [d.media]})},
+        {key: 'revealer', icon: '🔦', label: 'Dans le Révélateur d’acte', group: 'Révélateur d’acte', kinds: ['image'], ready: () => !!ext.openRevealer, run: (k, d) => ext.openRevealer({media: d.media})},
+        {key: 'measure', icon: '📏', label: 'Mesurer sur l’image', group: 'Mesurer sur une image', kinds: ['image'], ready: () => !!ext.openImageMeasure, run: (k, d) => ext.openImageMeasure({media: d.media})},
+        // agent A : 📄 Éditeur de PDF, ⬛ Caviardage, 🏷 écrire dans le fichier (heritage-pdf-editor.js, heritage-caviardage.js, heritage-meta-ecrire.js)
+        {key: 'pdf', icon: '📄', label: 'Dans un nouveau PDF (Éditeur de PDF)', group: 'Éditeur de PDF', kinds: ['image', 'images'], ready: () => !!ext.openPdfEditor, run: (k, d) => ext.openPdfEditor({medias: k === 'images' ? d.medias : [d.media]})},
+        {key: 'redact', icon: '⬛', label: 'Caviarder avant de partager', group: 'Caviardage', kinds: ['image'], ready: () => !!ext.openRedact, run: (k, d) => ext.openRedact({media: d.media})},
+        {key: 'metaw', icon: '🏷', label: 'Écrire les informations dans le fichier', group: 'Caviardage', kinds: ['image'], ready: () => !!ext.writeMediaMeta, run: (k, d) => ext.writeMediaMeta(Number(d.media.id))},
     ];
     ext.sendTargets = TARGETS;
     const KIND_TITLE = {image: 'Envoyer l’image vers…', images: 'Envoyer les images vers…', text: 'Envoyer le texte vers…', rows: 'Envoyer le tableau vers…', audio: 'Envoyer le son vers…', video: 'Envoyer la vidéo vers…', svg: 'Envoyer le dessin vers…'};
