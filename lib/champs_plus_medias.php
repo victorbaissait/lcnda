@@ -71,3 +71,4 @@ champs_plus_register('file', [
     },
 ]);
 unset($cp_accept, $cp_ref, $cp_pct, $cp_title);
+if (function_exists('cpc_extend_media')) { cpc_extend_media(); } // 🧩 réglages en plus : voix + transcription minutée, PDF à une page, diaporama (lib/champs_plus_c.php)

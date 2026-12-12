@@ -1368,8 +1368,10 @@ function save_custom_block_entry(PDO $pdo, array $data): array
                 $clean[$f['key']] = mb_substr(safe_text(is_scalar($v) ? $v : ''), 0, 2000);
         }
     }
+    if (function_exists('champs_plus_locks_keep')) { champs_plus_locks_keep($pdo, $id, $blockId, $fields, $in, $clean); } // 🔒 38 : un champ validé garde sa valeur tant qu'on ne l'a pas déverrouillé
     foreach ($fields as $f) { // 39-40 : obligatoire, sauf si le champ est caché par sa condition
         if (!champs_plus_required_ok($f, $clean, $fields)) { throw new RuntimeException(i18n_t('Le champ « {label} » est obligatoire.', ['label' => $f['label']])); }
+        if (function_exists('champs_plus_format_check')) { champs_plus_format_check($f, $clean); } // 40 : format attendu (chiffres, lettres, cote, masque…)
     }
     if (function_exists('champs_plus_private_keep')) { champs_plus_private_keep($pdo, $id, $fields, $in, $clean); } // 🔒 33 : la note privée gardée si l'outil ne l'envoie pas
     $json = json_encode($clean, JSON_UNESCAPED_UNICODE);

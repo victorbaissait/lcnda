@@ -10,8 +10,18 @@ $cp_pair = static fn(mixed $v, array $keys, int $max = 80): array => array_combi
 $cp_year = static function (mixed $v): int|string { $n = champs_plus_num($v); return $n === null || abs($n) > 3000 ? '' : (int) $n; };
 
 champs_plus_register('period', [
-    'field' => static fn(array $f): array => ['showDur' => !array_key_exists('showDur', $f) || !empty($f['showDur'])],
-    'value' => static fn(array $f, mixed $v): array => $cp_pair($v, ['from', 'to'], 60),
+    'field' => static fn(array $f): array => ['showDur' => !array_key_exists('showDur', $f) || !empty($f['showDur']), 'durOnly' => !empty($f['durOnly'])],
+    // « Durée seule (sans dates) » (lot A) : ans, mois, semaines, jours (entiers 0 à 9999) et « environ »
+    'value' => static fn(array $f, mixed $v): array => !empty($f['durOnly'])
+        ? array_map(static function ($x) { $n = champs_plus_num($x); return $n === null || $n < 0 ? '' : min(9999, (int) $n); }, ['y' => is_array($v) ? ($v['y'] ?? '') : '', 'm' => is_array($v) ? ($v['m'] ?? '') : '', 'w' => is_array($v) ? ($v['w'] ?? '') : '', 'd' => is_array($v) ? ($v['d'] ?? '') : '']) + ['approx' => is_array($v) && !empty($v['approx']) ? 1 : 0]
+        : $cp_pair($v, ['from', 'to'], 60),
+    'text' => static function (array $f, mixed $v): string {
+        $o = is_array($v) ? $v : [];
+        if (empty($f['durOnly'])) { return implode(', ', array_filter([(string) ($o['from'] ?? ''), (string) ($o['to'] ?? '')], static fn($x) => $x !== '')); }
+        $p = []; foreach (['y' => ['an', 'ans'], 'm' => ['mois', 'mois'], 'w' => ['semaine', 'semaines'], 'd' => ['jour', 'jours']] as $k => [$a, $b]) { $n = (int) ($o[$k] ?? 0); if ($n > 0) { $p[] = $n . ' ' . ($n > 1 ? $b : $a); } }
+        $t = count($p) > 1 ? implode(', ', array_slice($p, 0, -1)) . ' et ' . end($p) : ($p[0] ?? '');
+        return $t !== '' && !empty($o['approx']) ? 'environ ' . $t : $t;
+    },
 ]);
 champs_plus_register('time', [
     'value' => static fn(array $f, mixed $v): string => preg_match('/^([01]?\d|2[0-3]):[0-5]\d$/', (string) (is_scalar($v) ? $v : '')) ? str_pad((string) $v, 5, '0', STR_PAD_LEFT) : '',

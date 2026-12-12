@@ -117,3 +117,44 @@
 .h-fx-maphelp { display: block; }
 .h-fx-mapbar { margin: 4px 0 0; }
 .h-fx-mapbar [hidden] { display: none !important; }
+
+/* D. 36 🔁 groupe répétable · 37 🕓 dates de saisie · 38 🔒 verrou · 39 🎨 couleur selon la valeur · 40 format attendu (heritage-champs-plus-d.js, registre) */
+.h-gp { display: grid; gap: 8px; min-width: 0; }
+.h-gp-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.h-gp-row { border: 2px solid var(--ink); background: var(--card-bg); box-shadow: var(--shadow-small); padding: 8px 12px 12px; min-width: 0; }
+.h-gp-rowhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; min-width: 0; }
+.h-gp-rowhead .h-row-actions { margin-left: auto; display: flex; gap: 4px; }
+.h-gp-row > .form-grid { min-width: 0; }
+.h-gp-add { margin: 0; }
+.h-gp-view { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 6px; min-width: 0; }
+.h-gp-view > li { min-width: 0; overflow-wrap: anywhere; }
+.h-gp-dl { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; min-width: 0; }
+.h-gp-cell { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; max-width: 100%; }
+.h-gp-cell > dt { font-weight: 700; margin: 0; }
+.h-gp-cell > dt::after { content: ' :'; }
+.h-gp-cell > dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.h-gs { display: grid; gap: 6px; min-width: 0; }
+.h-gs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.h-gs-row { border: 1px solid var(--ink); padding: 6px 8px; min-width: 0; background: var(--card-bg); }
+.h-gs-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.h-gs-head input[data-gs-label] { flex: 1 1 8rem; min-width: 0; }
+.h-gs-head .h-row-actions { margin-left: auto; display: flex; gap: 4px; }
+.h-gs-row > .form-grid { padding-top: 6px; min-width: 0; }
+.h-gs-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; min-width: 0; }
+.h-gs-add > label { display: grid; gap: 4px; flex: 1 1 200px; min-width: 0; }
+.h-gs-add select { max-width: 100%; min-width: 0; }
+.h-gs [hidden], .h-fx-behd [hidden] { display: none !important; }
+.h-fx-stamps { display: inline-flex; flex-wrap: wrap; gap: 2px 12px; font-size: .92em; }
+.h-fx-lockbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: .92em; min-width: 0; }
+.h-fx.is-fx-locked, [data-fx].is-fx-locked { background: color-mix(in srgb, var(--card-bg) 88%, #2a7a2a); }
+.h-fx-locked { font-size: .9em; cursor: help; }
+.h-fx-tint { display: inline-block; max-width: 100%; padding: 0 6px; border-left: 4px solid var(--fx-tint); background: color-mix(in srgb, var(--fx-tint) 45%, var(--card-bg)); color: var(--ink); }
+.h-fx-fmtmsg { color: #a8071a; font-weight: 600; }
+:root[data-theme="dark"] .h-fx-fmtmsg { color: #ff8a8a; }
+.is-fmt-bad { outline: 2px solid #a8071a; outline-offset: 1px; }
+.h-fx-cr { display: grid; gap: 4px; min-width: 0; }
+.h-fx-crlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.h-fx-crrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.h-fx-crrow > select { flex: 0 1 12em; min-width: 0; }
+.h-fx-crrow > input { flex: 1 1 8em; min-width: 0; }
+.h-fx-cradd { margin: 0; }

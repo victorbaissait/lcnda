@@ -25,6 +25,8 @@
  *       defaultable: false,            // la « Valeur par défaut » est proposée ; fromDefault(f, texte) → la valeur
  *       full: false,                   // pleine largeur par défaut (sinon une demi-colonne) ; le réglage « Largeur » du champ l'emporte
  *       noHelp: false,                 // pas de texte d'aide (sortes sans saisie)
+ *       formatable: false,             // 40 : le réglage « Format attendu » est proposé (la valeur est un texte simple dans [name])
+ *       noGroup: false,                // 36 : jamais un sous-champ d'un 🔁 Groupe (sinon : toute sorte à remplir ; côté serveur 'private' => true l'exclut aussi)
  *   })
  *
  * Les autres fonctions (l'Éditeur de blocs et les autres fichiers s'en servent) :
@@ -37,6 +39,13 @@
  * Réglages communs de chaque champ (39, 40) : f.required, f.dflt (valeur par défaut), f.help, f.width ('' | 'half' | 'full'),
  *   f.condKey / f.condOp ('filled' | 'empty' | 'checked' | 'equals' | 'not') / f.condVal : « seulement si le champ X est rempli / coché / vaut Y ».
  *   Le serveur fait de même (lib/champs_plus.php : champs_plus_register(), champs_plus_cond_ok()).
+ *
+ * D. Réglages communs ajoutés (38-40, rangés dans le champ seulement quand ils servent ; serveur : champs_plus_common_d, champs_plus_locks_keep,
+ *   champs_plus_format_error) : f.lockable (🔒 verrouillé une fois validé : « ✔ Valider » / « 🔓 Déverrouiller » dans « Remplir », data._locks),
+ *   f.colorRules = [{op, val, color}] (🎨 couleur selon la valeur, couleurs choisies avec UI.colorField), f.fmt ('digits' | 'letters' | 'year' |
+ *   'cote' | 'mask') et f.mask (9 = un chiffre, A = une lettre, * = l'un ou l'autre) : message clair, jamais d'expression montrée.
+ *   Outils en plus : formatError(f, v), colorFor(f, v, ctx), stampText(texte UTC, avec l'heure). Sortes 36 🔁 Groupe et 37 🕓 Dates de saisie :
+ *   heritage-champs-plus-d.js. Essais : tests/test-champs-plus-d.js
  *
  * La palette « 2. Les champs » est rangée en catégories repliables, avec 🔍 et « ⚙ Ranger » (ordre, masquer, mes catégories, déplacer,
  *   ↺ revenir au rangement d'origine) : clé genealogie-champs-rangement (« 💾 Réglages enregistrés »). Une sorte ajoutée plus tard va dans
@@ -152,6 +161,64 @@
         return op === 'not' ? !hit : hit;
     }
 
+    /* ═════════ D. 40 le format attendu (le même calcul que champs_plus_format_error) ═════════ */
+    const FMTS = [['', 'libre (tout est permis)'], ['digits', 'des chiffres seulement'], ['letters', 'des lettres seulement'], ['year', 'une année (1885)'], ['cote', 'une cote d’archives (3 E 45/12)'], ['mask', 'mon format à moi (masque simple)']];
+    const formatable = f => { const R = def(f?.type); return R.fillable !== false && (R.formatable === true || (R.builtin && R.type === 'text')); };
+    const maskRe = m => new RegExp('^' + [...String(m)].map(c => (c === '9' ? '\\d' : c === 'A' || c === 'a' ? '\\p{L}' : c === '*' ? '[\\p{L}\\d]' : c === ' ' ? '\\s?' : c.replace(/[\^$\\.*+?()[\]{}|/]/g, '\\$&'))).join('') + '$', 'u');
+    const maskExample = m => { let d = 0, l = 0; return [...String(m)].map(c => (c === '9' || c === '*' ? String((d++ % 9) + 1) : c === 'A' || c === 'a' ? String.fromCharCode(65 + (l++ % 26)) : c)).join(''); };
+    /** '' si la valeur a le format attendu (ou est vide), sinon un message clair */
+    function formatError(f, v) {
+        if (!f?.fmt || !['string', 'number'].includes(typeof v)) return '';
+        const s = String(v).trim(); if (!s) return '';
+        switch (f.fmt) {
+            case 'digits': return /^\d+$/u.test(s) ? '' : T('Seulement des chiffres, par exemple 1885.');
+            case 'letters': return /^\p{L}[\p{L}\s'’-]*$/u.test(s) ? '' : T('Seulement des lettres, par exemple MAZAUD.');
+            case 'year': return /^\d{3,4}$/.test(s) ? '' : T('Une année, par exemple 1885.');
+            case 'cote': return /^\d{1,4}\s?\p{L}{1,4}(\s?\d{1,6}([/.-]\d{1,6})*)?$/u.test(s) ? '' : T('Une cote d’archives, par exemple 3 E 45/12.');
+            case 'mask': { const m = String(f.mask || ''); let ok = true; try { ok = !m || maskRe(m).test(s); } catch (_) { ok = true; }
+                return ok ? '' : T('Le format attendu est « {mask} », par exemple {ex} (9 = un chiffre, A = une lettre, * = une lettre ou un chiffre).', {mask: m, ex: maskExample(m)}); }
+        }
+        return '';
+    }
+    const fmtHint = f => (f.fmt === 'mask' ? maskExample(f.mask || '') : {digits: '1885', letters: 'MAZAUD', year: '1885', cote: '3 E 45/12'}[f.fmt] || '');
+
+    /* ═════════ D. 39 la couleur selon la valeur ═════════ */
+    const COLOR_OPS = [['equals', 'vaut'], ['not', 'ne vaut pas'], ['contains', 'contient'], ['gt', 'est plus grand que'], ['lt', 'est plus petit que'], ['filled', 'est rempli']];
+    const colorRules = f => { let r = f?.colorRules; if (typeof r === 'string') { try { r = JSON.parse(r); } catch (_) { r = []; } } return arr(r).filter(x => x && /^#[0-9a-f]{6}$/i.test(String(x.color || ''))).slice(0, 8); };
+    const numOf = v => { if (typeof v === 'number') return v; const m = String(v ?? '').replace(/\s/g, '').match(/-?\d+(?:[.,]\d+)?/); return m ? Number(m[0].replace(',', '.')) : NaN; };
+    /** la couleur de la première règle qui convient ('' sinon) */
+    function colorFor(f, v, ctx = {}) {
+        const rules = colorRules(f); if (!rules.length || isEmpty(f, v)) return '';
+        let txt = ''; try { txt = fold(def(f.type).toText(f, v, ctx)); } catch (_) {}
+        const words = [txt, ...condWords(v)];
+        const hit = r => {
+            const want = fold(r.val);
+            switch (r.op) {
+                case 'filled': return true;
+                case 'not': return !words.includes(want);
+                case 'contains': return !!want && words.some(w => w.includes(want));
+                case 'gt': case 'lt': { const a = numOf(typeof v === 'object' ? txt : v), b = numOf(r.val); return Number.isFinite(a) && Number.isFinite(b) && (r.op === 'gt' ? a > b : a < b); }
+                default: return words.includes(want);
+            }
+        };
+        return (rules.find(hit)?.color || '').toLowerCase();
+    }
+    /** « 2026-12-12 14:05:00 » (UTC, SQLite) → « 12 décembre 2026 à 15:05 » dans le fuseau de l'écran */
+    function stampText(raw, withTime = true) {
+        const m = String(raw || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); if (!m) return '';
+        const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
+        const day = dateText({y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate()});
+        return withTime ? T('{date} à {time}', {date: day, time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`}) : day;
+    }
+    /** 38 · 39 : l'affichage d'une valeur, teinté par sa règle de couleur et marqué 🔒 une fois validé */
+    function decorate(f, v, ctx, html) {
+        const col = colorFor(f, v, ctx);
+        if (col) html = `<span class="h-fx-tint" data-fx-tint="${col}" style="--fx-tint:${col}">${html}</span>`;
+        const lk = f.lockable ? obj(obj(obj(ctx.entry).data)._locks)[f.key] : null;
+        if (lk) { const t = T('Validé le {date}', {date: stampText(lk.at) || '?'}); html += ` <span class="h-fx-locked" data-fx-locked title="${esc(t)}" aria-label="${esc(t)}">🔒</span>`; }
+        return html;
+    }
+
     /* ═════════ la saisie (fenêtre « Remplir ») ═════════ */
     /** pose data-fx (et la largeur choisie) sur la première balise du morceau dessiné par la sorte */
     function mark(html, f, extraClass) {
@@ -181,6 +248,11 @@
             let v; try { v = R.readValue(box, f, {...ctx, name, form}); } catch (e) { console.warn(e); v = undefined; }
             if (v !== undefined) data[f.key] = v;
         });
+        // 🔒 38 : « ✔ Valider » / « 🔓 Déverrouiller » choisis dans la fenêtre (le serveur décide : champs_plus_locks_keep)
+        const lock = [], unlock = [];
+        arr(fields).forEach(f => { const st = form.querySelector(`[data-fx="${f.key}"]`)?.dataset.fxLockState; if (st === 'tolock') lock.push(f.key); if (st === 'unlocked') unlock.push(f.key); });
+        if (lock.length) data._lock = lock;
+        if (unlock.length) data._unlock = unlock;
         const missing = arr(fields).find(f => f.required && def(f.type).requirable && fillable(f) && condOk(f, data, fields) && isEmpty(f, data[f.key])) || null;
         return {data, missing, el: missing ? (form.querySelector(`[data-fx="${missing.key}"] [name="f_${missing.key}"]`) || form.querySelector(`[data-fx="${missing.key}"]`)) : null};
     }
@@ -194,6 +266,7 @@
                 const ok = condOk(f, data, fields);
                 box.hidden = !ok; box.classList.toggle('is-cond-off', !ok);
                 box.querySelectorAll('input, select, textarea, button').forEach(el => {
+                    const sc = el.closest('[data-fx-scope]'); if (sc && sc !== form && box.contains(sc)) return; // les lignes d'un 🔁 Groupe ont leurs propres conditions
                     if (!ok && !el.disabled) { el.disabled = true; el.dataset.fxOff = '1'; } else if (ok && el.dataset.fxOff) { el.disabled = false; delete el.dataset.fxOff; }
                 });
                 if (def(f.type).live) { try { def(f.type).live(box, f, data, fields); } catch (e) { console.warn(e); } }
@@ -202,8 +275,48 @@
         let tm = 0; const soon = () => { clearTimeout(tm); tm = setTimeout(refresh, 30); };
         ['input', 'change', 'picker-change', 'fx-change'].forEach(ev => form.addEventListener(ev, soon));
         refresh();
+        arr(fields).forEach(f => { const box = form.querySelector(`[data-fx="${f.key}"]`); if (!box) return; try { if (f.fmt && formatable(f)) bindFormat(box, f); if (f.lockable && fillable(f) && !readOnly()) bindLock(box, f, ctx); } catch (e) { console.warn(e); } });
     }
-    const valueHtml = (f, v, ctx = {}) => { try { return def(f.type).renderHtml(f, v, ctx) || ''; } catch (e) { console.warn(e); return ''; } };
+    /** 40 : le message clair sous le champ, et la fenêtre ne s'enregistre pas tant que le format n'est pas bon (setCustomValidity) */
+    function bindFormat(box, f) {
+        const el = box.querySelector(`[name="f_${f.key}"]`); if (!el || el.type === 'hidden' || !el.setCustomValidity) return;
+        if (!el.placeholder && fmtHint(f)) el.placeholder = fmtHint(f);
+        el.insertAdjacentHTML('afterend', '<small class="h-fx-fmtmsg" data-fx-fmtmsg role="alert" hidden></small>');
+        const msg = el.nextElementSibling;
+        const check = show => { const err = formatError(f, el.value); el.setCustomValidity(err); el.classList.toggle('is-fmt-bad', !!err && show !== false); if (show !== false || !err) { msg.textContent = err; msg.hidden = !err; } };
+        el.addEventListener('input', () => check(false)); el.addEventListener('change', () => check(true)); el.addEventListener('blur', () => check(true)); el.addEventListener('invalid', () => check(true));
+        check(!!String(el.value).trim());
+    }
+    /** 38 : « ✔ Valider » / « 🔓 Déverrouiller » sous un champ verrouillable ; ↶ Annuler, jamais de question */
+    function bindLock(box, f, ctx) {
+        const at = obj(obj(obj(ctx.entry).data)._locks)[f.key]?.at;
+        box.insertAdjacentHTML('beforeend', '<div class="h-fx-lockbar" data-fx-lockbar></div>');
+        const bar = box.lastElementChild;
+        const inputs = () => [...box.querySelectorAll('input, select, textarea, button, [contenteditable]')].filter(el => !bar.contains(el));
+        const freeze = on => inputs().forEach(el => {
+            if (el.matches('[contenteditable]')) { if (on && el.isContentEditable) { el.contentEditable = 'false'; el.dataset.fxLocked = '1'; } else if (!on && el.dataset.fxLocked) { el.contentEditable = 'true'; delete el.dataset.fxLocked; } return; }
+            if (on && !el.disabled) { el.disabled = true; el.dataset.fxLocked = '1'; } else if (!on && el.dataset.fxLocked) { el.disabled = false; delete el.dataset.fxLocked; }
+        });
+        const draw = st => {
+            box.dataset.fxLockState = st; box.classList.toggle('is-fx-locked', st === 'locked' || st === 'tolock'); freeze(st === 'locked' || st === 'tolock');
+            bar.innerHTML = st === 'locked' ? `<span>🔒 ${esc(T('Validé le {date}', {date: stampText(at) || '?'}))}</span> <button type="button" class="button small secondary" data-fx-unlock>🔓 ${esc(T('Déverrouiller'))}</button>`
+                : st === 'tolock' ? `<span>🔒 ${esc(T('Validé : verrouillé à l’enregistrement'))}</span>`
+                : `<button type="button" class="button small secondary" data-fx-validate>✔ ${esc(T('Valider'))}</button> <small class="muted">${esc(st === 'unlocked' ? T('Déverrouillé : tu peux le changer.') : T('Une fois validé, ce champ ne change plus sans « 🔓 Déverrouiller ».'))}</small>`;
+        };
+        const undo = (msg, back, again) => { if (A().undoToast) A().undoToast(msg, {undo: back, redo: again}); else A().toast?.(msg); };
+        bar.addEventListener('click', e => {
+            if (e.target.closest('[data-fx-validate]')) {
+                const before = box.dataset.fxLockState, form = box.closest('form') || box;
+                let v; try { v = def(f.type).readValue(box, f, {...ctx, name: `f_${f.key}`, form}); } catch (_) { v = undefined; }
+                if (isEmpty(f, v)) { const el = inputs()[0]; const m = T('Remplis d’abord « {name} ».', {name: f.label}); if (el && window.LCNDA_UI?.fail) window.LCNDA_UI.fail(el, m); else A().toast?.(m, 'error'); return; }
+                draw('tolock'); undo(T('« {name} » validé : il sera verrouillé à l’enregistrement.', {name: f.label}), () => draw(before), () => draw('tolock'));
+            } else if (e.target.closest('[data-fx-unlock]')) {
+                draw('unlocked'); undo(T('« {name} » déverrouillé.', {name: f.label}), () => draw('locked'), () => draw('unlocked'));
+            }
+        });
+        draw(at ? 'locked' : 'open');
+    }
+    const valueHtml = (f, v, ctx = {}) => { try { const h = def(f.type).renderHtml(f, v, ctx) || ''; return h ? decorate(f, v, ctx, h) : ''; } catch (e) { console.warn(e); return ''; } };
     const text = (f, v, ctx = {}) => { try { return String(def(f.type).toText(f, v, ctx) || ''); } catch (e) { console.warn(e); return ''; } };
 
     /* ═════════ 39. les réglages communs d'un champ, dans l'Éditeur de blocs ═════════ */
@@ -223,8 +336,44 @@
             <label>${esc(T('Valeur'))} <small>(${esc(T('pour « vaut »'))})</small><input data-be="condVal" value="${esc(f.condVal || '')}" placeholder="${esc(T('Oui, mariage…'))}"></label></span>` : '';
         const more = dflt + width + cond;
         const open = f.dflt || f.width || f.condKey;
-        return help + req + (more ? `<details class="span-2 h-fx-beh"${open ? ' open' : ''}><summary>⚙ ${esc(T('Plus de réglages : valeur par défaut, largeur, affichage'))}</summary><div class="form-grid">${more}</div></details>` : '');
+        return help + req + (more ? `<details class="span-2 h-fx-beh"${open ? ' open' : ''}><summary>⚙ ${esc(T('Plus de réglages : valeur par défaut, largeur, affichage'))}</summary><div class="form-grid">${more}</div></details>` : '') + settingsHtmlD(f);
     }
+    /* ═════════ D. 38 verrou · 39 couleur selon la valeur · 40 format attendu, dans l'Éditeur de blocs ═════════ */
+    const crRow = r => `<li class="h-fx-crrow" data-fx-crrow data-color="${esc(r.color)}"><span class="h-fx-crif">${esc(T('Si la valeur'))}</span><select data-fx-crop aria-label="${esc(T('Condition'))}">${COLOR_OPS.map(([k, l]) => `<option value="${k}" ${(r.op || 'equals') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>
+        <input data-fx-crval value="${esc(r.val || '')}" maxlength="80" placeholder="${esc(T('Oui, 1885…'))}" aria-label="${esc(T('Valeur'))}"><span class="h-fx-crcol" data-fx-crcolor aria-label="${esc(T('Couleur'))}"></span><button type="button" class="icon-button" data-fx-crdel title="${esc(T('Retirer cette règle'))}" aria-label="${esc(T('Retirer cette règle'))}">🗑</button></li>`;
+    function settingsHtmlD(f) {
+        const R = def(f.type); if (R.fillable === false) return '';
+        const rules = colorRules(f);
+        const lock = `<label class="checkbox-line span-2"><input type="checkbox" data-be="lockable" ${f.lockable ? 'checked' : ''}> 🔒 ${esc(T('Verrouillé une fois validé'))} <small class="muted">(${esc(T('« ✔ Valider » dans la fenêtre « Remplir », puis « 🔓 Déverrouiller » pour le changer'))})</small></label>`;
+        const fmt = formatable(f) ? `<label>${esc(T('Format attendu'))}<select data-be="fmt">${FMTS.map(([k, l]) => `<option value="${k}" ${(f.fmt || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>
+            <label data-fx-maskwrap ${f.fmt === 'mask' ? '' : 'hidden'}>${esc(T('Mon format'))} <small>(${esc(T('9 = un chiffre, A = une lettre, * = l’un ou l’autre'))})</small><input data-be="mask" value="${esc(f.mask || '')}" maxlength="40" placeholder="AA-999"></label>` : '';
+        const col = `<div class="span-2 h-fx-cr" data-fx-cr><span class="pk-lab">🎨 ${esc(T('Couleur selon la valeur'))}</span><small class="muted">${esc(T('Sur la fiche, la valeur prend la couleur de la première règle qui convient.'))}</small>
+            <input type="hidden" data-be="colorRules" value="${esc(JSON.stringify(rules))}"><ol class="h-fx-crlist" data-fx-crlist>${rules.map(crRow).join('')}</ol>
+            <p class="h-fx-cradd"><button type="button" class="button small secondary" data-fx-cradd>＋ ${esc(T('Une règle de couleur'))}</button></p></div>`;
+        const open = f.lockable || f.fmt || rules.length;
+        return `<details class="span-2 h-fx-beh h-fx-behd" data-fx-behd${open ? ' open' : ''}><summary>🔒 ${esc(T('Validation, format attendu, couleur selon la valeur'))}</summary><div class="form-grid">${lock}${fmt}${col}</div></details>`;
+    }
+    // les pastilles de couleur : toujours celles de l'app (UI.colorField), posées dès que la ligne de règle apparaît
+    const mountColors = () => { const U = window.LCNDA_UI; if (!U?.colorField) return; document.querySelectorAll('[data-fx-crcolor]:not([data-done])').forEach(slot => { slot.dataset.done = '1'; const li = slot.closest('[data-fx-crrow]'); const w = U.colorField({value: li?.dataset.color || '#ffd966', compact: true}); w.input.setAttribute('aria-label', T('Couleur')); slot.appendChild(w); }); };
+    let mountTm = 0;
+    if (typeof MutationObserver !== 'undefined') new MutationObserver(() => { if (mountTm) return; mountTm = requestAnimationFrame(() => { mountTm = 0; if (document.querySelector('[data-fx-crcolor]:not([data-done])')) mountColors(); }); }).observe(document.documentElement, {childList: true, subtree: true});
+    const crSync = box => {
+        const rules = [...box.querySelectorAll('[data-fx-crrow]')].map(li => { const c = String(li.querySelector('.ui-color input')?.value || li.dataset.color || '').toLowerCase(); li.dataset.color = c;
+            return {op: li.querySelector('[data-fx-crop]').value, val: li.querySelector('[data-fx-crval]').value.trim(), color: c}; }).filter(r => /^#[0-9a-f]{6}$/.test(r.color));
+        const h = box.querySelector('[data-be="colorRules"]'); if (!h) return; h.value = JSON.stringify(rules); h.dispatchEvent(new Event('input', {bubbles: true}));
+    };
+    const CR_COLORS = ['#ffd966', '#b6e3b6', '#f4b6b6', '#b6d4f4', '#e0c3f4', '#f9cb9c'];
+    document.addEventListener('click', e => {
+        const box = e.target.closest?.('[data-fx-cr]'); if (!box) return;
+        if (e.target.closest('[data-fx-cradd]')) { const list = box.querySelector('[data-fx-crlist]'); list.insertAdjacentHTML('beforeend', crRow({op: 'equals', val: '', color: CR_COLORS[list.children.length % CR_COLORS.length]})); mountColors(); crSync(box); list.lastElementChild.querySelector('[data-fx-crval]')?.focus(); return; }
+        const del = e.target.closest('[data-fx-crdel]'); if (!del) return;
+        const li = del.closest('[data-fx-crrow]'), list = li.parentElement, at = [...list.children].indexOf(li);
+        li.remove(); crSync(box);
+        const back = () => { list.insertBefore(li, list.children[at] || null); crSync(box); };
+        if (A().undoToast) A().undoToast(T('Règle de couleur retirée.'), {undo: back, redo: () => { li.remove(); crSync(box); }}); else A().toast?.(T('Règle de couleur retirée.'));
+    });
+    ['input', 'change'].forEach(ev => document.addEventListener(ev, e => { const box = e.target.closest?.('[data-fx-cr]'); if (box && !e.target.matches('[data-be]')) crSync(box); }));
+    document.addEventListener('change', e => { const k = e.target?.closest?.('[data-be="fmt"]'); if (!k) return; const w = k.closest('.form-grid')?.querySelector('[data-fx-maskwrap]'); if (w) w.hidden = k.value !== 'mask'; });
 
     /* ═════════ la palette rangée en catégories, 🔍 et « ⚙ Ranger » ═════════ */
     const okId = v => typeof v === 'string' && /^[a-z0-9_]{1,30}$/.test(v);
@@ -380,5 +529,6 @@
     window.LCNDA_FIELDS = {register, get, has: t => TYPES.has(t), all: () => [...TYPES.values()], types: () => [...TYPES.keys()], def,
         inputHtml, readAll, bindForm, valueHtml, text, condOk, isEmpty, fillable, settingsHtml, mark,
         paletteHtml, bindPalette, arrange, openRanger, load, save, CATS, KEY, COND_OPS,
-        esc, T, fold, arr, obj, nf, plural, parseDate, dateText, durationText, emptyVal, readOnly};
+        esc, T, fold, arr, obj, nf, plural, parseDate, dateText, durationText, emptyVal, readOnly,
+        formatError, formatable, FMTS, colorFor, colorRules, COLOR_OPS, stampText, decorate}; // D (36-40)
 })();

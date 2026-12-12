@@ -17,19 +17,29 @@
     const fromRoman = s => { const m = {I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000}; let t = 0, p = 0; for (const c of String(s).toUpperCase().split('').reverse()) { const n = m[c] || 0; t += n < p ? -n : n; p = Math.max(p, n); } return t; };
     const linkOut = (url, title) => (url && /^https:\/\//.test(url) ? ` <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(title || '')}">↗</a>` : '');
 
-    /* 1 ⏳ Période du… au… + durée */
+    /* 1 ⏳ Période du… au… + durée ; réglage « Durée seule (sans dates) » : ans, mois, semaines, jours (lot A, champs-plus-a) */
+    const dnum = v => { const s = String(v ?? '').trim(); const n = Math.trunc(Number(s.replace(',', '.'))); return s !== '' && Number.isFinite(n) && n >= 0 ? n : ''; };
+    const durOnlyText = v => { const o = obj(v); const parts = [['y', 'an', 'ans'], ['m', 'mois', 'mois'], ['w', 'semaine', 'semaines'], ['d', 'jour', 'jours']].filter(([k]) => Number(o[k]) > 0).map(([k, a, b]) => plural(Number(o[k]), a, b));
+        const s = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} ${T('et')} ${parts[parts.length - 1]}` : parts[0] || ''; return s && o.approx ? `${T('environ')} ${s}` : s; };
+    const durNum = (name, v, lab, req = '') => `<label class="h-fx-sub h-fx-dn">${esc(T(lab))}<input type="number" inputmode="numeric" min="0" name="${name}" value="${esc(v ?? '')}"${req}></label>`;
     const periodText = (f, v) => {
+        if (f.durOnly) return durOnlyText(v);
         const o = obj(v), a = String(o.from || '').trim(), b = String(o.to || '').trim(); if (!a && !b) return '';
         const s = a && b ? T('du {a} au {b}', {a, b}) : a ? T('depuis {a}', {a}) : T('jusqu’au {b}', {b});
         const d = f.showDur !== false && a && b ? durationText(parseDate(a), parseDate(b)) : '';
         return d ? `${s} (${d})` : s;
     };
-    F.register({type: 'period', icon: '⏳', label: 'Période du… au…', help: 'Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule', cat: 'dates',
+    F.register({type: 'period', icon: '⏳', label: 'Période du… au…', help: 'Du 3 août 1914 au 11 novembre 1918 : la durée se calcule toute seule (ou une durée seule : 7 ans de service)', cat: 'dates',
         defaults: () => ({showDur: true}),
-        editorHtml: f => `<label class="checkbox-line"><input type="checkbox" data-be="showDur" ${f.showDur !== false ? 'checked' : ''}> ${esc(T('Montrer la durée'))}</label>`,
-        valueEditorHtml: (f, v, c) => { const o = obj(v); return `<span class="h-fx-pair"><input name="${c.name}_from" value="${esc(o.from || '')}" placeholder="${esc(T('3 août 1914'))}" aria-label="${esc(T('Du'))}"${c.req}><span aria-hidden="true">→</span><input name="${c.name}_to" value="${esc(o.to || '')}" placeholder="${esc(T('11 novembre 1918'))}" aria-label="${esc(T('Au'))}"></span><output class="h-fx-out muted" data-fx-dur></output>`; },
-        readValue: (box, f, c) => { const a = val(box, `${c.name}_from`); return a ? {from: a.value.trim(), to: (val(box, `${c.name}_to`)?.value || '').trim()} : undefined; },
-        live: (box, f, data) => { const o = obj(data[f.key]), out = box.querySelector('[data-fx-dur]'); if (out) out.textContent = o.from && o.to ? durationText(parseDate(o.from), parseDate(o.to)) : ''; },
+        editorHtml: f => `<label class="checkbox-line"><input type="checkbox" data-be="showDur" ${f.showDur !== false ? 'checked' : ''}> ${esc(T('Montrer la durée'))}</label><label class="checkbox-line"><input type="checkbox" data-be="durOnly" ${f.durOnly ? 'checked' : ''}> ${esc(T('Durée seule (sans dates)'))}</label>`,
+        valueEditorHtml: (f, v, c) => { const o = obj(v);
+            if (f.durOnly) return `<span class="h-fx-pair h-fx-durin">${durNum(`${c.name}_y`, o.y, 'ans', c.req)}${durNum(`${c.name}_m`, o.m, 'mois')}${durNum(`${c.name}_w`, o.w, 'semaines')}${durNum(`${c.name}_d`, o.d, 'jours')}</span><label class="checkbox-line"><input type="checkbox" name="${c.name}_approx" ${o.approx ? 'checked' : ''}> ${esc(T('environ'))}</label><output class="h-fx-out muted" data-fx-dur></output>`;
+            return `<span class="h-fx-pair"><input name="${c.name}_from" value="${esc(o.from || '')}" placeholder="${esc(T('3 août 1914'))}" aria-label="${esc(T('Du'))}"${c.req}><span aria-hidden="true">→</span><input name="${c.name}_to" value="${esc(o.to || '')}" placeholder="${esc(T('11 novembre 1918'))}" aria-label="${esc(T('Au'))}"></span><output class="h-fx-out muted" data-fx-dur></output>`; },
+        readValue: (box, f, c) => {
+            if (f.durOnly) { const y = val(box, `${c.name}_y`); return y ? {y: dnum(y.value), m: dnum(val(box, `${c.name}_m`).value), w: dnum(val(box, `${c.name}_w`).value), d: dnum(val(box, `${c.name}_d`).value), approx: val(box, `${c.name}_approx`).checked ? 1 : 0} : undefined; }
+            const a = val(box, `${c.name}_from`); return a ? {from: a.value.trim(), to: (val(box, `${c.name}_to`)?.value || '').trim()} : undefined; },
+        live: (box, f, data) => { const o = obj(data[f.key]), out = box.querySelector('[data-fx-dur]'); if (out) out.textContent = f.durOnly ? durOnlyText(o) : o.from && o.to ? durationText(parseDate(o.from), parseDate(o.to)) : ''; },
+        isEmpty: (f, v) => (f.durOnly ? !durOnlyText(v) : !obj(v).from && !obj(v).to),
         toText: periodText});
 
     /* 2 🕰️ Heure */
