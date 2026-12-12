@@ -776,6 +776,7 @@
                 const off = makeCanvas(W, H), g2 = off.getContext('2d'); g2.fillStyle = proj.bg || '#111'; g2.fillRect(0, 0, W, H);
                 await drawScene(g2, proj, prev, 1, W, H, durOf(prev), {depth, t}); g.globalAlpha = 1 - easing.smooth(k); g.drawImage(off, 0, 0); g.globalAlpha = 1;
             } else if (trans === 'black') { g.fillStyle = `rgba(0,0,0,${1 - k})`; g.fillRect(0, 0, W, H); }
+            else if (ext.animV3a?.isTrans(trans)) await ext.animV3a.transition(g, trans, k, W, H, async g2 => { g2.fillStyle = proj.bg || '#111'; g2.fillRect(0, 0, W, H); await drawScene(g2, proj, prev, 1, W, H, durOf(prev), {depth, t}); }); // 🧰 v3a : 16 passages de plus (heritage-anim-v3a.js)
         }
         if (trans === 'black' && at.i < proj.scenes.length - 1 && durOf(s) - at.local < td) { const k = (durOf(s) - at.local) / (td || 1); g.fillStyle = `rgba(0,0,0,${1 - k})`; g.fillRect(0, 0, W, H); }
         if (proj.watermark) text(g, proj.watermark, W - W * .015, H - H * .02, {size: Math.round(H * .022), weight: 500, color: 'rgba(255,255,255,.75)', align: 'right', font: fontOf(proj), shadow: true});
@@ -863,7 +864,8 @@
     async function drawVideoLayer(g, s, L, p, W, H) {
         const dur = durOf(s), tt = videoTime(s, L, p, dur), v = await videoAt(L.media, tt);
         const k = clamp(Number(L.size) || .5, .05, 2), w = W * k, ar = v && v.videoWidth ? v.videoHeight / v.videoWidth : 9 / 16, h = w * ar, x = clamp(Number(L.x ?? .5), -1, 2) * W - w / 2, y = clamp(Number(L.y ?? .5), -1, 2) * H - h / 2;
-        if (v) g.drawImage(v, x, y, w, h); else { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x, y, w, h); text(g, '📹 ' + (L.media?.title || T('Vidéo')), x + w / 2, y + h / 2, {size: Math.round(H * .03), align: 'center', base: 'middle', font: FONT.system}); }
+        const kf = v && L.key?.on && ext.montageKey ? ext.montageKey.frame(v, v.videoWidth, v.videoHeight, L.key) : null; // 🟩 fond vert : le moteur du montage (heritage-montage-plus.js)
+        if (v) g.drawImage(kf ? kf.canvas : v, x, y, w, h); else { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x, y, w, h); text(g, '📹 ' + (L.media?.title || T('Vidéo')), x + w / 2, y + h / 2, {size: Math.round(H * .03), align: 'center', base: 'middle', font: FONT.system}); }
         if (L.border) { g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1, H * .004); g.strokeRect(x, y, w, h); }
         return {x, y, w, h};
     }
@@ -925,7 +927,7 @@
         }
         // ＋ les éléments ajoutés (textes, formes, autres films, calques d'ajustement), dans l'ordre : chacun par-dessus ceux d'avant
         const layers = Array.isArray(s.layers) ? s.layers : [], mattes = new Set(layers.map(L => elc(s, 'L:' + L.id).matte?.key).filter(Boolean));
-        const drawLayer = async (gx, L) => (L.kind === 'text' ? drawTextLayer(gx, s, L, p, W, H, font) : L.kind === 'shape' ? drawShapeLayer(gx, s, L, W, H) : L.kind === 'film' ? drawFilmLayer(gx, s, L, p, W, H, opt) : L.kind === 'video' ? drawVideoLayer(gx, s, L, p, W, H) : null);
+        const drawLayer = async (gx, L) => (L.kind === 'text' ? drawTextLayer(gx, s, L, p, W, H, font) : L.kind === 'shape' ? drawShapeLayer(gx, s, L, W, H) : L.kind === 'film' ? drawFilmLayer(gx, s, L, p, W, H, opt) : L.kind === 'video' ? drawVideoLayer(gx, s, L, p, W, H) : ext.animV3a?.drawLayer ? ext.animV3a.drawLayer(gx, s, L, p, W, H, opt, proj) : null); // 🧰 v3a : relief, particules, texte sur tracé, globe, bandeau nom (heritage-anim-v3a.js)
         const live = L => { const t0 = clamp(Number(L.t) || 0, 0, 1), d = (Number(L.dur) > 0 ? Number(L.dur) : dur) / dur; return p >= t0 - 1e-9 && p <= t0 + d + 1e-9; };
         for (const L of layers) {
             if (!L || !L.id || !live(L) || mattes.has('L:' + L.id)) continue;

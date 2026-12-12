@@ -311,7 +311,7 @@
         const TXT = k => ({k, type: 'text'});
         const BASEMAPS = () => { const html = A()?.mapBackgroundSelectHtml ? A().mapBackgroundSelectHtml('') : ''; const opts = [...html.matchAll(/<option value="([^"]*)"[^>]*>([^<]*)<\/option>/g)].map(m => [m[1], m[2]]); return [['none', T('Sans fond (couleur)')], ['offline', T('Fond hors ligne')], ...opts.filter(([v]) => v && v !== 'offline' && v !== 'grid')]; };
         function fieldsFor(s) {
-            const common = [['Nom de la scène', TXT('name')], ['Durée (secondes)', NUM('dur', .5, 600, .5)], ['Passage depuis la scène d’avant', SEL('trans', [['fade', 'Fondu'], ['black', 'Par le noir'], ['cut', 'Coupe nette']])], ['Durée du passage (s)', NUM('transDur', 0, 5, .1)]];
+            const common = [['Nom de la scène', TXT('name')], ['Durée (secondes)', NUM('dur', .5, 600, .5)], ['Passage depuis la scène d’avant', SEL('trans', [['fade', 'Fondu'], ['black', 'Par le noir'], ['cut', 'Coupe nette'], ...(ext.animV3a?.TRANS || [])])], ['Durée du passage (s)', NUM('transDur', 0, 5, .1)]];
             const titled = [['Titre en haut', TXT('title')], ['Montrer le titre', TOG('showTitle', true)]];
             const timeF = [['Première année (vide : la première des données)', NUM('from', -3000, 3000)], ['Dernière année (vide : la dernière)', NUM('to', -3000, 3000)], ['Vitesse dans le temps', SEL('ease', [['linear', 'Régulière'], ['inout', 'Lente au début et à la fin'], ['out', 'Rapide puis lente']])]];
             const by = {
@@ -366,7 +366,7 @@
             }
             if (tab === 'son') { const top0 = pane.scrollTop; pane.innerHTML = sonPane(); pane.scrollTop = top0; return; }
             if (!s) { pane.innerHTML = `<p class="muted">${esc(T('Ajoute une scène : « ＋ Scène ».'))}</p>`; return; }
-            if (elOpen) { const top0 = pane.scrollTop; pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(s.name || T(TYPES[s.type]?.label || ''))}</h4>${elsHtml(s)}`; pane.scrollTop = top0; loadElSt(); return; }
+            if (elOpen) { const top0 = pane.scrollTop; pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(s.name || T(TYPES[s.type]?.label || ''))}</h4>${elsHtml(s)}`; ext.animV3a?.mount(pane, {ro, changed, draw, cv, S, layer: () => (S()?.layers || []).find(x => 'L:' + x.id === elSel), pNow: () => pNow()}); pane.scrollTop = top0; loadElSt(); return; } // 🧰 v3a : les pastilles de couleur communes
             const mediaRow = s.type === 'image' ? `<p class="an-media">🖼 ${esc(s.media?.title || s.media?.filename || T('Aucune photo'))} ${ro ? '' : `<button type="button" class="link-button" data-an="imgpick">${esc(T('Changer…'))}</button>`}</p>` : '';
             const mapRow = s.type === 'vectormap' ? `<p class="an-media">🗺️ ${esc(s.docName || s.name || '')}${!s.docId && s.doc ? ` <small class="muted">${esc(T('(une copie de la carte)'))}</small>` : ''} ${ro ? '' : `<button type="button" class="link-button" data-an="mappick">${esc(T('Changer…'))}</button>`}</p>` : '';
             const houseRow = s.type === 'house' ? `<p class="an-media">🏠 ${esc(s.houseName || s.name || '')} ${ro ? '' : `<button type="button" class="link-button" data-an="housepick">${esc(T('Changer…'))}</button>`}${s.houseId && ext.openHouse ? ` <button type="button" class="link-button" data-an="houseopen">${esc(T('Ouvrir la maison'))}</button>` : ''}</p>` : '';
@@ -899,6 +899,7 @@
                 `<p class="muted an-el-hint">⏱ ${esc(T('Remappage temporel : ◆ « Temps de la vidéo (s) » dit quel moment de la vidéo se voit. Une pente forte = accéléré, faible = ralenti, deux valeurs égales = image figée (📈 éditeur de courbes pour la vitesse).'))}</p>`,
                 ro ? '' : `<div class="an-row"><button type="button" class="button small secondary" data-an="vidfreeze">❄ ${esc(T('Figer l’image ici (1 s)'))}</button><button type="button" class="button small secondary" data-an="vidslow">🐢 ${esc(T('Ralenti × 0,5 d’ici (2 s)'))}</button></div>`);
             if (L.kind === 'adjust') out.push(`<p class="muted an-el-hint">${esc(T('Un calque d’ajustement change tout ce qui est dessous, pendant sa durée.'))}</p>`, ...FX().ADJ.map(([k, l, mn, mx, st]) => row('fx.' + k, l, `<span class="an-pv"><input type="range" data-an-lf="fx.${k}" min="${mn}" max="${mx}" step="${st}" value="${Number(L.fx?.[k]) || 0}" ${dis}><output>${Math.round((Number(L.fx?.[k]) || 0) * 100) / 100}</output></span>`)), row('fx.tint', 'Teinte', col('fx.tint', L.fx?.tint, '#c08040')), row('fx.tintAmt', 'Force de la teinte', num('fx.tintAmt', 0, 1, .05, L.fx?.tintAmt ?? 0)));
+            if (ext.animV3a) out.push(ext.animV3a.panelHtml(L, {ro, row, num, sel2, tog, d})); // 🧰 v3a (heritage-anim-v3a.js)
             if (!ro) out.push(`<div class="an-row"><button type="button" class="button small secondary" data-an="layerup">↑ ${esc(T('Devant'))}</button><button type="button" class="button small secondary" data-an="layerdown">↓ ${esc(T('Derrière'))}</button><button type="button" class="button small secondary" data-an="layerdup">⧉ ${esc(T('Dupliquer'))}</button><button type="button" class="button small secondary" data-an="layerdel">🗑 ${esc(T('Supprimer'))}</button></div>`);
             return `<div class="an-lyrbox">${out.join('')}</div>`;
         }
@@ -915,6 +916,7 @@
                 '-', {icon: '🎛', label: T('Calque d’ajustement (effets sur ce qui est dessous)'), run: () => add({kind: 'adjust', fx: {sat: -1}})},
                 {icon: '📹', label: T('Une vidéo des médias (remappage temporel)…'), run: async () => { const m = await pickVideo(); if (m) add({kind: 'video', media: m, x: .5, y: .5, size: .5, speed: 1, vdur: await vidDur(m)}); }},
                 {icon: '🎞', label: T('Un autre film du Studio (modifiable)…'), run: async () => { const f = await pickFilm(); if (f) add({kind: 'film', projectId: f.id, title: f.name, x: .5, y: .5, size: .5, loop: true}); }},
+                ...(ext.animV3a ? ['-', ...ext.animV3a.menuItems({add, pickImage, s, ro})] : []), // 🧰 v3a : relief, particules, texte sur tracé, globe, bandeau nom
             ], {title: T('Ajouter un élément')});
         }
         async function pickFilm() {
@@ -1163,6 +1165,7 @@
                 else if (k.startsWith('rep')) { if (k === 'repMode') { if (v) L.repeat = {n: 5, gap: .08, ...(L.repeat || {}), mode: v}; else delete L.repeat; } else { L.repeat = {...(L.repeat || {})}; L.repeat[{repN: 'n', repGap: 'gap', repR: 'r'}[k]] = n; } }
                 else if (['size', 'w', 'h', 'animDur', 'in', 'speed', 'strokeW'].includes(k)) L[k] = n;
                 else if (['box', 'fill', 'loop', 'border'].includes(k)) L[k] = !!v;
+                else if (ext.animV3a?.setField(L, k, v)) { /* 🧰 v3a : ses réglages (nombres, couleurs, listes) */ }
                 else L[k] = typeof v === 'string' ? v.slice(0, 500) : v;
                 if (commit) changed({pane: !['text', 'name'].includes(k) || k === 'name', list: false}); else draw(); return true;
             }
@@ -1366,7 +1369,7 @@
         }
         /* ── ⚙️ les réglages par défaut ── */
         function defaultsDialog() {
-            const d = defs(), F = [['format', 'Format', [['16:9', '16:9'], ['1:1', 'Carré'], ['9:16', 'Vertical'], ['4:3', '4:3']]], ['quality', 'Qualité', [[720, '720p'], [1080, '1080p'], [2160, '4K']]], ['fps', 'Images par seconde', [[24, '24'], [30, '30'], [60, '60']]], ['trans', 'Passage entre les scènes', [['fade', 'Fondu'], ['black', 'Par le noir'], ['cut', 'Coupe nette']]], ['smooth', 'D’une année à l’autre', [[true, 'En douceur'], [false, 'Par sauts']]], ['camMode', 'Caméra des cartes', [['follow', 'Suit la famille'], ['fit', 'Toute la carte'], ['keys', 'Points de caméra']]], ['colorBy', 'Couleurs des cartes', [['surname', 'Nom de famille'], ['event', 'Sorte d’événement'], ['gender', 'Homme ou femme'], ['one', 'Une seule']]], ['autoCap', 'Légendes faites seules', [[true, 'Oui'], [false, 'Non']]], ['slow', 'Ralentir où il se passe beaucoup', [[true, 'Oui'], [false, 'Non']]], ['captionStyle', 'Style des légendes', [['dark', 'Cadre sombre'], ['light', 'Cadre clair'], ['band', 'Bande']]], ['exportFormat', 'Export', [['mp4', 'MP4'], ['webm', 'WebM'], ['gif', 'GIF']]]];
+            const d = defs(), F = [['format', 'Format', [['16:9', '16:9'], ['1:1', 'Carré'], ['9:16', 'Vertical'], ['4:3', '4:3']]], ['quality', 'Qualité', [[720, '720p'], [1080, '1080p'], [2160, '4K']]], ['fps', 'Images par seconde', [[24, '24'], [30, '30'], [60, '60']]], ['trans', 'Passage entre les scènes', [['fade', 'Fondu'], ['black', 'Par le noir'], ['cut', 'Coupe nette'], ...(ext.animV3a?.TRANS || [])]], ['smooth', 'D’une année à l’autre', [[true, 'En douceur'], [false, 'Par sauts']]], ['camMode', 'Caméra des cartes', [['follow', 'Suit la famille'], ['fit', 'Toute la carte'], ['keys', 'Points de caméra']]], ['colorBy', 'Couleurs des cartes', [['surname', 'Nom de famille'], ['event', 'Sorte d’événement'], ['gender', 'Homme ou femme'], ['one', 'Une seule']]], ['autoCap', 'Légendes faites seules', [[true, 'Oui'], [false, 'Non']]], ['slow', 'Ralentir où il se passe beaucoup', [[true, 'Oui'], [false, 'Non']]], ['captionStyle', 'Style des légendes', [['dark', 'Cadre sombre'], ['light', 'Cadre clair'], ['band', 'Bande']]], ['exportFormat', 'Export', [['mp4', 'MP4'], ['webm', 'WebM'], ['gif', 'GIF']]]];
             ext.openDialog?.({eyebrow: '🎞 ' + T('Studio d’animation'), title: T('Réglages par défaut des nouveaux films'), submitLabel: T('Enregistrer'),
                 body: `<div class="form-grid">${F.map(([k, l, o]) => `<label>${esc(T(l))}<select name="${k}">${o.map(([v, x]) => `<option value="${esc(String(v))}" ${String(d[k]) === String(v) ? 'selected' : ''}>${esc(T(x))}${String(RECO[k]) === String(v) ? ' ' + esc(T('(recommandé)')) : ''}</option>`).join('')}</select></label>`).join('')}</div><p class="muted">${esc(T('Les films déjà faits ne changent pas.'))}</p><button type="button" class="link-button" data-reco>${esc(T('Revenir aux réglages recommandés'))}</button>`,
                 onOpen: f => f.querySelector('[data-reco]')?.addEventListener('click', () => F.forEach(([k]) => { f.querySelector(`[name="${k}"]`).value = String(RECO[k]); })),

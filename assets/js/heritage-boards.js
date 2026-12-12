@@ -2058,6 +2058,9 @@
         }, true);
         Object.assign(ext.boardsInternals.current, {id: Number(b.id), title: boardTitle, isOpen: () => root.isConnected, locked: () => boardLocked || kioskOn(), placeCx, removeIds, asCx, toolsFor, startFil, cite: citeInto, focus: ids => focusOn(ids.map(byId).filter(Boolean), 1),
             takeDrop: () => { const d = cxDrop; cxDrop = null; return d && Date.now() - d.t < 3000 ? d.at : null; }, placeMedias, placeActLines, thumbnail}); // thumbnail : l'image exportée (pour les essais)
+        // 🪄 v4a (heritage-boards-v4a.js) : relier les fiches posées, ranger, vue Kanban, votes, liens vers le tableau ou un élément
+        Object.assign(ext.boardsInternals.current, {v4a: {get items() { return items; }, render, commit, ro, kiosk: kioskOn, isLocked: () => boardLocked, sel: () => [...sel], setSel: ids => { sel = new Set(ids); }, byId, topZ, uid, personData, focusOn, freeSpot, toWorld, root, stage, layer: () => activeLayer, hidden: id0 => hiddenIds.has(id0)}});
+        ext.boardsV4a?.opened?.(ext.boardsInternals.current);
         // ── « Ajouter » : tout ce qu'on peut poser ──
         function addMenu() {
             if (noAdd()) return;
@@ -2442,6 +2445,7 @@
                 bt.title = i18n('{todo} à vérifier · {ok} · {no} — clic : aller à la suivante à vérifier', {todo: fmt(todo.length), ok: plural(all.filter(i => i.hyp === 'ok').length, 'confirmée'), no: plural(all.filter(i => i.hyp === 'no').length, 'fausse')});
             }
             cancelAnimationFrame(mmRaf); mmRaf = requestAnimationFrame(drawMinimap);
+            ext.boardsV4a?.afterRender?.(root); // 👍 les votes (heritage-boards-v4a.js)
         }
         root.querySelector('[data-bd-hypcount]').addEventListener('click', () => {
             const todo = items.filter(i => i.hyp === 'todo' && !hiddenIds.has(i.id)).sort((a, b2) => a.y - b2.y || a.x - b2.x);

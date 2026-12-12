@@ -177,6 +177,7 @@ function board_clean_item(array $it): ?array
     if (isset($it['points']) && is_array($it['points'])) {
         $out['points'] = array_values(array_map(static fn($p) => [round($num($p[0] ?? 0), 1), round($num($p[1] ?? 0), 1)], array_slice(array_filter($it['points'], 'is_array'), 0, 20000)));
     }
+    if (isset($it['votes']) && (int) $it['votes'] > 0) { $out['votes'] = min(9999, (int) $it['votes']); } // 👍 v4a : les votes d'un élément (heritage-boards-v4a.js)
     return $out;
 }
 

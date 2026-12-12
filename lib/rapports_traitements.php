@@ -22,6 +22,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/recherche_outils.php';
+require_once __DIR__ . '/rapports_v4a.php'; // 📈 🖼 🎨 ❓ rapports et 🧰 gestes v4a (graphiques, portraits, couleurs, critères au lancement ; remplir, source, géocoder…)
 
 const RT_KINDS = ['report', 'recipe'];
 const RT_FILE_TYPE = 'lcnda-rapport';
@@ -29,7 +30,7 @@ const RT_MAX_FILE = 200000;
 /** Colonnes ajoutées par les rapports aux colonnes de « Mes listes » */
 const RT_PERSON_EXTRA = ['generation' => 'Génération', 'century' => 'Siècle de naissance', 'source_titles' => 'Sources (titres)', 'missing' => 'Ce qui manque', 'birth_year' => 'Année de naissance', 'death_year' => 'Année de décès', 'id' => 'N° de fiche'];
 const RT_EVENT_EXTRA = ['year' => 'Année', 'century' => 'Siècle', 'commune' => 'Commune', 'county' => 'Département', 'id' => 'N° de l’événement'];
-const RT_OPS = ['place_abbrev', 'place_text', 'place_county', 'place_split', 'place_merge', 'dates_vers', 'names_case', 'clean', 'label'];
+const RT_OPS = ['place_abbrev', 'place_text', 'place_county', 'place_split', 'place_merge', 'dates_vers', 'names_case', 'clean', 'label', ...RT4_OPS];
 
 function rt_ensure(PDO $pdo): void
 {
@@ -52,7 +53,7 @@ function rt_dispatch(PDO $pdo, string $action, bool $isWrite, array $data): neve
                 'rt_report_rows' => rt_report_rows($pdo, $def()),
                 'rt_saved_get' => rt_saved_get($pdo, safe_int($q['id'] ?? 0)),
                 'rt_export' => rt_export($pdo, safe_int($q['id'] ?? 0)),
-                'rt_batch_preview' => rt_batch_preview($pdo, $def()),
+                'rt_batch_preview' => function_exists('kiosk_state') && !empty(kiosk_state()['on']) ? throw new LcndaBadInput('Mode consultation : les corrections en lot ne sont pas ouvertes ici.') : rt_batch_preview($pdo, $def()), // 🔒 l'aperçu montre des noms et des notes : jamais en consultation ni pour un invité
                 default => throw new RuntimeException('Action inconnue'),
             });
         }
@@ -66,6 +67,7 @@ function rt_dispatch(PDO $pdo, string $action, bool $isWrite, array $data): neve
                 'rt_import' => rt_import($pdo, $data),
                 'rt_undo' => rt_undo($pdo, $data),
                 'rt_redo' => rt_redo($pdo, $data),
+                'rt_ocr_append' => rt4_ocr_append($pdo, $data), // ⚙️ le texte lu par l’OCR d’un lot de fichiers (lib/rapports_v4a.php)
                 default => throw new RuntimeException('Action d’écriture inconnue'),
             };
             $pdo->commit();
@@ -92,7 +94,7 @@ function rt_meta(PDO $pdo): array
         'lists' => $pdo->query("SELECT id, name, icon, source FROM custom_lists WHERE source IN ('persons','events') ORDER BY position, id")->fetchAll(PDO::FETCH_ASSOC),
         'saved' => $saved,
         'privacy_mode' => function_exists('export_privacy_enabled') && export_privacy_enabled(),
-    ];
+    ] + rt4_meta_extra($pdo);
 }
 
 /* ═════════════ 📊 Les lignes d'un rapport ═════════════ */
@@ -122,9 +124,10 @@ function rt_report_clean(array $d): array
         'layout' => ['title' => $txt($l['title'] ?? '', 160), 'subtitle' => $txt($l['subtitle'] ?? '', 300), 'header' => $txt($l['header'] ?? '', 200), 'footer' => $txt($l['footer'] ?? '', 200),
             'orientation' => ($l['orientation'] ?? '') === 'landscape' ? 'landscape' : 'portrait', 'paper' => in_array($l['paper'] ?? '', ['A4', 'A5', 'A3'], true) ? $l['paper'] : 'A4',
             'font' => is_string($l['font'] ?? null) && preg_match('/^(plain|book|[a-z0-9-]{1,40}|local:[\p{L}\p{N} \-_.]{1,80})$/u', $l['font']) ? $l['font'] : 'book' /* 🔤 « livre », « simple », ou une police de la liste commune (app-fonts.js) */, 'color_nosource' => !empty($l['color_nosource']), 'date' => !isset($l['date']) || !empty($l['date']), 'numbers' => !empty($l['numbers'])]
-            + (($cad = cadre_clean_map($l['cadres'] ?? null, ['head', 'group', 'grand', '__all'])) ? ['cadres' => $cad] : []), // 🖌 en-tête, groupes, total, tous (lib/cadres.php)
+            + (($cad = cadre_clean_map($l['cadres'] ?? null, ['head', 'group', 'grand', '__all'])) ? ['cadres' => $cad] : []) // 🖌 en-tête, groupes, total, tous (lib/cadres.php)
+            + rt4_layout_extra($l, $col), // 📈 graphique, 🖼 portraits, 🎨 mise en forme conditionnelle (lib/rapports_v4a.php)
         'privacy' => ['keep_living' => !empty($p['keep_living'])],
-    ];
+    ] + rt4_def_extra($d, count($listDef['rules'])); // ❓ critères demandés au lancement
 }
 
 /** Les personnes cachées (vivants, probablement vivants, fiches 🔒, décès trop récents du mode confidentialité) : id => raison */
@@ -180,6 +183,7 @@ function rt_report_rows(PDO $pdo, array $raw): array
             return true;
         }));
     }
+    if ($isEvents && $kiosk && $rows) { $rows = rt4_drop_private_events($pdo, $rows); } // 🔒 événements confidentiels : jamais en consultation (lib/rapports_v4a.php)
     // les colonnes de rapport
     $pids = [];
     foreach ($rows as $r) { foreach ($r['people'] ?? [] as $p) { $pids[] = (int) $p['id']; } }
@@ -188,6 +192,7 @@ function rt_report_rows(PDO $pdo, array $raw): array
     $titles = isset($need['source_titles']) && !$isEvents ? rt_source_titles($pdo, $pids) : [];
     $sosas = isset($need['generation']) && !$isEvents ? my_list_sosas($pdo) : [];
     $life = !$isEvents ? my_list_life($pdo, $pids) : [];
+    $photos = !empty($d['layout']['portraits']) ? rt4_portraits($pdo, $pids, !$keep) : []; // 🖼 seulement les lignes déjà permises par la vie privée (et pas une photo où paraît un vivant)
     $extra = [];
     if ($isEvents && $rows) {
         $eids = array_map(static fn($r) => (int) substr((string) $r['key'], 2), $rows);
@@ -198,7 +203,7 @@ function rt_report_rows(PDO $pdo, array $raw): array
     $century = static function (?int $y): string { if (!$y) { return ''; } $c = intdiv($y - 1, 100) + 1; return rt_roman($c) . 'e siècle'; };
     $out = [];
     foreach ($rows as $r) {
-        $people = array_map(static fn($p) => ['id' => (int) $p['id'], 'name' => trim(((string) ($p['first_name'] ?? '')) . ' ' . ((string) ($p['last_name'] ?? '')))], $r['people'] ?? []);
+        $people = array_map(static fn($p) => ['id' => (int) $p['id'], 'name' => trim(((string) ($p['first_name'] ?? '')) . ' ' . ((string) ($p['last_name'] ?? '')))] + (isset($photos[(int) $p['id']]) ? ['photo' => $photos[(int) $p['id']]] : []), $r['people'] ?? []);
         $cells = $r['cells'] ?? [];
         $cells['name'] = $people[0]['name'] ?? '';
         $cells['who'] = implode(' & ', array_column($people, 'name'));
@@ -361,7 +366,7 @@ function rt_export(PDO $pdo, int $id): array
 {
     $r = rt_saved_get($pdo, $id);
     $def = $r['definition'];
-    if ($r['kind'] === 'recipe') { $def = rt_recipe_clean($def); $def['who']['rules'] = rt_rules_to_names($pdo, $def['who']['rules']); $def['who']['list'] = 0; $def['who']['search'] = 0; }
+    if ($r['kind'] === 'recipe') { $def = rt_recipe_clean($def); $def['steps'] = rt4_steps_to_names($pdo, $def['steps']); $def['who']['rules'] = rt_rules_to_names($pdo, $def['who']['rules']); $def['who']['list'] = 0; $def['who']['search'] = 0; }
     else { $def = rt_report_clean($def); $def['rules'] = rt_rules_to_names($pdo, $def['rules']); $def['start'] = ['search' => 0, 'list' => 0]; $def['privacy'] = ['keep_living' => false]; }
     return ['type' => RT_FILE_TYPE, 'version' => 1, 'kind' => $r['kind'], 'name' => $r['name'], 'icon' => $r['icon'], 'description' => $r['description'], 'definition' => $def];
 }
@@ -383,9 +388,11 @@ function rt_validate_file(mixed $pkg): array
         'sort' => ['l' => ['o' => ['col' => $S, 'dir' => $S]]],
         'group' => ['o' => ['col' => $S, 'page_break' => $S, 'subtotal' => $S, 'total' => $S, 'agg' => ['o' => ['col' => $S, 'fn' => $S]]]],
         'layout' => ['o' => array_fill_keys(['title', 'subtitle', 'header', 'footer', 'orientation', 'paper', 'font', 'color_nosource', 'date', 'numbers'], $S)
-            + ['cadres' => ['o' => array_fill_keys(['head', 'group', 'grand', '__all'], ['o' => array_fill_keys(['bw', 'bc', 'br', 'bs', 'shadow', 'head'], $S)])]]],
+            + ['cadres' => ['o' => array_fill_keys(['head', 'group', 'grand', '__all'], ['o' => array_fill_keys(['bw', 'bc', 'br', 'bs', 'shadow', 'head'], $S)])]]
+            + ['chart' => ['o' => array_fill_keys(['type', 'col', 'pos', 'color', 'max', 'title'], $S)], 'portraits' => $S, 'cformat' => ['l' => ['o' => array_fill_keys(['col', 'op', 'value', 'bg', 'fg', 'bold'], $S)]]]],
+        'ask' => ['l' => ['o' => ['rule' => $S, 'label' => $S]]],
         'privacy' => ['o' => ['keep_living' => $S]],
-        'steps' => ['l' => ['o' => ['op' => $S, 'params' => ['o' => array_fill_keys(['find', 'replace', 'word', 'case', 'mode', 'value', 'contains', 'country', 'field', 'spaces', 'punct', 'empty', 'before_after', 'name'], $S)]]]],
+        'steps' => ['l' => ['o' => ['op' => $S, 'params' => ['o' => array_fill_keys(['find', 'replace', 'word', 'case', 'mode', 'value', 'contains', 'country', 'field', 'spaces', 'punct', 'empty', 'before_after', 'name', 'source', 'page', 'source_title', 'from', 'to', 'from_label', 'to_label', 'how', 'icase'], $S)]]]],
         'who' => ['o' => ['mode' => $S, 'match' => $S, 'rules' => ['l' => $rule], 'list' => $S, 'search' => $S]],
     ]]]];
     $bad = static function (string $why): never { throw new LcndaBadInput('Fichier refusé : ' . $why . ' Un rapport ne contient que des réglages, jamais de code.'); };
@@ -433,6 +440,7 @@ function rt_import(PDO $pdo, array $data): array
         $who = is_array($def['who'] ?? null) ? $def['who'] : [];
         $who['rules'] = rt_rules_from_names($pdo, is_array($who['rules'] ?? null) ? $who['rules'] : [], $missing);
         $who['list'] = 0; $who['search'] = 0; // propres à la base d'origine
+        $def['steps'] = rt4_steps_from_names($pdo, is_array($def['steps'] ?? null) ? $def['steps'] : [], $missing); // 📚 sources et types d’événements par leur nom
         $def['who'] = $who;
     } else {
         $def['rules'] = rt_rules_from_names($pdo, is_array($def['rules'] ?? null) ? $def['rules'] : [], $missing);
@@ -457,6 +465,7 @@ function rt_step_clean(array $s): ?array
     $op = (string) ($s['op'] ?? '');
     if (!in_array($op, RT_OPS, true)) { return null; }
     $p = is_array($s['params'] ?? null) ? $s['params'] : [];
+    if (in_array($op, RT4_OPS, true)) { return rt4_step_clean($op, $p); } // 🧰 gestes v4a (lib/rapports_v4a.php)
     $t = static fn($k, $n = 120) => mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]/u', '', is_scalar($p[$k] ?? null) ? (string) $p[$k] : '') ?? ''), 0, $n);
     $c = match ($op) {
         'place_abbrev' => ['find' => $t('find', 40), 'replace' => $t('replace', 80)],
@@ -705,6 +714,8 @@ function rt_step_candidates(PDO $pdo, array $step, ?array $ids): array
                 $out[] = ['key' => 'persons:label:' . $r['id'], 'what' => 'person', 'who' => (string) $r['who'], 'person_id' => (int) $r['id'], 'cells' => [], 'label' => $p['name'], 'show_before' => '—', 'show_after' => '🏷 ' . $p['name']];
             }
             break;
+        default:
+            $out = rt4_candidates($pdo, $step, $ids); // 🧰 gestes v4a (lib/rapports_v4a.php)
     }
     return $out;
 }
@@ -766,6 +777,8 @@ function rt_run(PDO $pdo, array $recipe, array $skip): array
             if (isset($skip[$key])) { $stats['skipped']++; $row['done'] = false; $rows[] = $row; continue; }
             if ($mergeInto) {
                 rt_place_merge($pdo, (int) $c['place']['id'], $mergeInto, $undo); $stats['merges']++;
+            } elseif (isset($c['v4a'])) {
+                rt4_apply($pdo, $c, $undo, $stats); // 📚 source attachée, 🏷 étiquette retirée
             } elseif (isset($c['label'])) {
                 if (!$labelId) {
                     $lq = $pdo->prepare('SELECT id FROM labels WHERE name=? COLLATE NOCASE'); $lq->execute([$c['label']]); $labelId = (int) $lq->fetchColumn();
@@ -828,9 +841,9 @@ function rt_batch_apply(PDO $pdo, array $data): array
         $undoId = 0;
         if ($s['changes']) {
             $names = ['place_abbrev' => 'abréviations des lieux', 'place_text' => 'remplacer dans les lieux', 'place_county' => 'départements', 'place_split' => 'lieux découpés', 'place_merge' => 'lieux en double',
-                'dates_vers' => 'dates « vers »', 'names_case' => 'majuscules des noms', 'clean' => 'nettoyage', 'label' => 'étiquette'];
+                'dates_vers' => 'dates « vers »', 'names_case' => 'majuscules des noms', 'clean' => 'nettoyage', 'label' => 'étiquette'] + RT4_NAMES;
             $summary = sprintf('Traitement en lot : %s (%d)', implode(' + ', array_map(static fn($st) => $names[$st['op']] ?? $st['op'], $recipe['steps'])), $s['changes']);
-            $undoId = ro_undo_save($pdo, 'batch', $summary, $r['undo'] + ['backup' => $backup]);
+            $undoId = ro_undo_save($pdo, 'batch', $summary, rt4_undo_payload($pdo, $r['undo']) + ['backup' => $backup]);
             log_change($pdo, 'batch', $undoId, 'update', $summary,
                 ['changes' => array_map(static fn($c) => [$c['t'], $c['c'], $c['id'], $c['before']], array_slice($r['undo']['changes'], 0, 500))],
                 ['changes' => array_map(static fn($c) => [$c['t'], $c['c'], $c['id'], $c['after']], array_slice($r['undo']['changes'], 0, 500)), 'merges' => $s['merges'], 'labels' => $s['labels'], 'backup' => $backup]);
@@ -851,6 +864,7 @@ function rt_undo(PDO $pdo, array $data): array
     foreach (array_reverse($p['changes'] ?? []) as $c) { $done = ro_set_if($pdo, (string) $c['t'], (string) $c['c'], (int) $c['id'], $c['after'], $c['before']); $n += $done; if (!$done) { $kept++; } }
     $del = $pdo->prepare("DELETE FROM label_links WHERE label_id=? AND entity_type='person' AND entity_id=?");
     foreach ($p['label_links'] ?? [] as [$lid, $pid]) { $del->execute([(int) $lid, (int) $pid]); $n += $del->rowCount(); }
+    $n += rt4_undo_extra($pdo, $p); // 📚 sources attachées, 🏷 étiquettes retirées
     foreach ($p['created_labels'] ?? [] as $l) { $c = $pdo->prepare('SELECT count(*) FROM label_links WHERE label_id=?'); $c->execute([(int) $l['id']]); if (!(int) $c->fetchColumn()) { $pdo->prepare('DELETE FROM labels WHERE id=?')->execute([(int) $l['id']]); } }
     $pdo->prepare('UPDATE ro_undo SET undone=1 WHERE id=?')->execute([(int) $row['id']]);
     log_change($pdo, 'ro_undo', (int) $row['id'], 'restore', 'Annulé : ' . $row['summary'], null, ['count' => $n, 'kept' => $kept]);
@@ -865,6 +879,7 @@ function rt_redo(PDO $pdo, array $data): array
     if ((int) $row['undone'] !== 1) { return ['already' => true]; }
     $p = $row['payload']; $n = 0;
     foreach ($p['changes'] ?? [] as $c) { $n += ro_set_if($pdo, (string) $c['t'], (string) $c['c'], (int) $c['id'], $c['before'], $c['after']); }
+    $n += rt4_redo_extra($pdo, (int) $row['id'], $p);
     foreach ($p['deleted_places'] ?? [] as $snap) { $pdo->prepare('DELETE FROM places WHERE id=? AND NOT EXISTS (SELECT 1 FROM events WHERE place_id=?)')->execute([(int) $snap['id'], (int) $snap['id']]); }
     foreach ($p['created_labels'] ?? [] as $l) { $ex = $pdo->prepare('SELECT 1 FROM labels WHERE id=?'); $ex->execute([(int) $l['id']]); if (!$ex->fetchColumn()) { insert_snapshot_row($pdo, 'labels', $l); } } // l'étiquette revient telle quelle, avec ses liens
     $ins = $pdo->prepare("INSERT OR IGNORE INTO label_links(label_id, entity_type, entity_id) VALUES(?, 'person', ?)");

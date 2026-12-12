@@ -63,13 +63,14 @@
         return r.blob();
     }
     /** taille, dimensions, Exif (orientation, GPS) : pour l'aperçu */
+    const V4 = () => window.LCNDA_LOT_V4A || null; // 🔤 📐 📖 👯 🎧 🔪 (app-lot-v4a.js)
     async function analyse(it) {
         try {
             const b = await blobOf(it); it.bytes = b.size;
             if (it.kind === 'image') {
                 const u8 = new Uint8Array(await b.slice(0, Math.min(b.size, 256 * 1024)).arrayBuffer());
                 it.exif = B().exifInfo(u8);
-                try { const bm = await createImageBitmap(b, {imageOrientation: 'from-image'}); it.w = bm.width; it.h = bm.height; bm.close?.(); } catch (_) { it.bad = 'image illisible'; }
+                try { const bm = await createImageBitmap(b, {imageOrientation: 'from-image'}); it.w = bm.width; it.h = bm.height; it.fp = V4()?.printOf(bm) || null; bm.close?.(); } catch (_) { it.bad = 'image illisible'; } // 👯 l'empreinte (app-lot-v4a.js)
             }
         } catch (err) { it.bad = err.message; }
         it.ready = true;
@@ -154,7 +155,7 @@
         const bm = await createImageBitmap(out instanceof Blob ? out : new Blob([out])); const c = canvas(bm.width, bm.height); c.getContext('2d').drawImage(bm, 0, 0); bm.close?.(); return c;
     }
     /** le canvas d'une image après les retouches de la chaîne (rogner, redimensionner, noir et blanc, action de la Retouche, filigrane), dans l'ordre */
-    async function imageCanvas(blob, chain) {
+    async function imageCanvas(blob, chain, part = null) {
         const bm = await createImageBitmap(blob, {imageOrientation: 'from-image'});
         let c = canvas(bm.width, bm.height); c.getContext('2d').drawImage(bm, 0, 0); bm.close?.();
         for (const card of chain) {
@@ -164,24 +165,29 @@
             else if (card.type === 'gray') c = opGray(c, card.p);
             else if (card.type === 'watermark') c = opWatermark(c, card.p);
             else if (card.type === 'retouch') c = await opRetouch(c, card.p);
+            else if (card.type === 'split' && part !== null && V4()) c = V4().opSplit(c, card.p, part); // 📖 🔪 📐 v4a (app-lot-v4a.js)
+            else if (card.type === 'autofix' && V4()) c = V4().opAutofix(c, card.p);
+            else if (card.type === 'sharpen' && V4()) c = V4().opSharpen(c, card.p);
             else if (card.type === 'redact') { if (!ext.redactCanvas) throw new Error(i18n('Le caviardage n’est pas chargé : recharge la page.')); c = ext.redactCanvas(c, card.p.zones); } // ⬛ heritage-caviardage.js
         }
         return c;
     }
+    /** le fichier d'origine (une double page coupée : la page 2 part du même original que la page 1, même si la 1 a fait une nouvelle version) */
+    const srcBlob = async (it, part) => (part === null || part === undefined ? blobOf(it) : (it._splitBlob ||= await blobOf(it)));
     async function runImage(it, row, chain, notes) {
-        const blob = await blobOf(it), q = [...chain].reverse().find(c => c.on && c.type === 'quality'), strip = chain.some(c => c.on && c.type === 'strip');
+        const blob = await srcBlob(it, row.part), q = [...chain].reverse().find(c => c.on && c.type === 'quality'), strip = chain.some(c => c.on && c.type === 'strip');
         const dated = out => (row.ops.includes('exifdate') && ext.lotShiftDates ? ext.lotShiftDates(blob, out, chain, row, notes) : out); // 🕐 heritage-meta-ecrire.js
         if (!row.encode || row.encode === 'meta') {
             let u8 = new Uint8Array(await blob.arrayBuffer());
             if (strip) { const e0 = B().normExt(B().extOf(it.filename || it.name)); u8 = e0 === 'png' ? B().stripPng(u8) : B().stripJpeg(u8); }
             return dated(new Blob([u8], {type: B().MIME[row.after.ext] || blob.type}));
         }
-        const c = await imageCanvas(blob, chain);
+        const c = await imageCanvas(blob, chain, row.part ?? null);
         return dated(await encodeCanvas(c, row.after.ext, (q?.p.q ?? 92) / 100, q?.p.maxKb || 0, notes));
     }
     /** une page de PDF : l'image en JPEG, sur une page A4 (avec marge) ou à sa taille */
-    async function pdfPage(it, chain, p) {
-        const c = await imageCanvas(await blobOf(it), chain);
+    async function pdfPage(it, chain, p, part = null) {
+        const c = await imageCanvas(await srcBlob(it, part), chain, part);
         if (p.page === 'image') { const b = await toBlob(withWhite(c), 'image/jpeg', .9); return {jpeg: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height, pw: c.width * 72 / 150, ph: c.height * 72 / 150}; }
         const land = c.width > c.height, W = land ? 1754 : 1240, H = land ? 1240 : 1754, m = Math.round(p.margin / 25.4 * 150);
         const pg = canvas(W, H), x = pg.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
@@ -218,7 +224,10 @@
     async function runAudio(it, row) {
         const blob = await blobOf(it); if (!row.encode) return blob;
         const E = ext.audioEngine; if (!E?.decode) throw new Error(i18n('le moteur du son n’est pas chargé'));
-        const buf = await E.decode(await blob.arrayBuffer());
+        let buf = await E.decode(await blob.arrayBuffer());
+        const snd = row.ops.includes('sound') && [...(row.chain || [])].reverse().find(c => c.on && c.type === 'sound'); // 🎧 v4a
+        if (snd && buf.length * (buf.numberOfChannels || 1) > 190e6) throw new Error(i18n('Son trop long pour être arrangé ici (environ 35 minutes en stéréo au plus).')); // 🎧 borne : la mémoire et un .wav de 400 Mo au plus (lib/lots.php)
+        if (snd) { if (!E.renderRack || !V4()) throw new Error(i18n('le moteur du son n’est pas chargé')); const rack = V4().soundRack(snd.p, E); if (rack.length) buf = await E.renderRack(buf, rack, {source: buf}); }
         const out = await E.encode(row.after.ext, buf, {kbps: 192, tags: {title: row.after.base}});
         return out instanceof Blob ? out : new Blob([out], {type: B().MIME[row.after.ext]});
     }
@@ -260,6 +269,19 @@
                 : rtList && !rtList.length ? `<p class="h-lot-hint">${esc(i18n('Aucune action enregistrée dans la Retouche. Ouvre une photo dans la Retouche, puis Fichier → Actions pour en enregistrer une.'))}</p>`
                 : `<label class="h-lot-wide">${esc(i18n('L’action'))}<select data-k="action"><option value="">${esc(i18n('Choisir une action…'))}</option>${opt([...(rtList || []).map(a => [a.id, a.name]), ...(p.action && !(rtList || []).some(a => a.id === p.action) ? [[p.action, p.name || p.action]] : [])], p.action)}</select></label>
                 <p class="h-lot-hint">${esc(i18n('Une action enregistrée dans la Retouche des photos, faite sur chaque image du lot.'))}</p>`;
+            case 'dupes': return `<label>${esc(i18n('Les doubles'))}<select data-k="action">${opt([['skip', i18n('Laissés de côté (seul le premier est traité)')], ['flag', i18n('Seulement signalés dans l’aperçu')]], p.action)}</select></label>
+                ${num('dist', p.dist, '', {label: i18n('Ressemblance (0 = identiques, 12 = proches)'), max: 20})}<p class="h-lot-hint">${esc(i18n('Les empreintes sont calculées sur cet ordinateur ; rien n’est envoyé.'))}</p>`;
+            case 'autofix': return `${check('deskew', p.deskew, i18n('Redresser un scan penché'))}${num('maxAngle', p.maxAngle, '°', {label: i18n('Jusqu’à'), min: 1, max: 10, step: 0.5})}${check('levels', p.levels, i18n('Niveaux automatiques (du noir au blanc)'))}`;
+            case 'split': return `<label>${esc(i18n('Où couper'))}<select data-k="mode">${opt([['auto', i18n('À la reliure (cherchée)')], ['middle', i18n('Juste au milieu')]], p.mode)}</select></label>
+                <label>${esc(i18n('Ordre des pages'))}<select data-k="order">${opt([['lr', i18n('Gauche puis droite')], ['rl', i18n('Droite puis gauche')]], p.order)}</select></label><p class="h-lot-hint">${esc(i18n('Chaque image donne deux fichiers, « -1 » et « -2 » ; dans la base, la 2de page devient un nouveau média.'))}</p>`;
+            case 'sharpen': return `<label>${esc(i18n('Force'))}<input type="range" data-k="amount" min="10" max="300" value="${esc(p.amount)}" data-unit="%" data-default="60"></label>${num('radius', p.radius, 'px', {label: i18n('Rayon'), min: 1, max: 4})}`;
+            case 'ocr': return `<label>${esc(i18n('Langue du texte'))}<select data-k="lang">${opt((V4()?.OCR_LANGS || [['fra', 'Français']]).map(([k, l]) => [k, i18n(l)]), p.lang)}</select></label>
+                <p class="h-lot-hint">${esc(i18n('Lu sur cet ordinateur : l’image n’est envoyée nulle part. Le lecteur (Tesseract) et la langue se téléchargent la première fois : il faut alors une connexion. ZIP : un .txt à côté de chaque image ; base : le texte est ajouté à la transcription du média (« ↶ Annuler » le retire).'))}</p>
+                ${A().loadOcrEngine ? '' : `<p class="h-lot-hint">${esc(i18n('Le lecteur de texte (OCR) n’est pas disponible dans cette version.'))}</p>`}`;
+            case 'sound': return `${check('normalize', p.normalize, i18n('Normaliser le volume'))}${num('peak', p.peak, 'dB', {label: i18n('Crête'), min: -12, max: 0, step: 0.5})}
+                ${check('silences', p.silences, i18n('Raccourcir les blancs'))}${num('silMin', p.silMin, 's', {label: i18n('Blancs de plus de'), min: 0.5, max: 10, step: 0.5})}
+                ${num('fade', p.fade, 's', {label: i18n('Fondus au début et à la fin'), max: 30, step: 0.5})}${num('denoise', p.denoise, '%', {label: i18n('Réduction du souffle'), max: 100})}
+                ${ext.audioEngine ? '' : `<p class="h-lot-hint">${esc(i18n('Le moteur du son n’est pas chargé : recharge la page.'))}</p>`}`;
             case 'redact': case 'exifdate': return ext.lotCardFields?.[c.type]?.(c, {num, check, opt, esc}) || `<p class="h-lot-hint">${esc(i18n('Cet outil n’est pas encore chargé : recharge la page.'))}</p>`; // heritage-caviardage.js, heritage-meta-ecrire.js
             case 'pdf': return `<label class="h-lot-wide">${i18n('Nom du PDF')}<input type="text" data-k="name" value="${esc(p.name)}" maxlength="80"></label><label>Pages<select data-k="page">${opt([['a4', i18n('A4 (l’image centrée)')], ['image', i18n('À la taille de chaque image')]], p.page)}</select></label>
                 ${num('margin', p.margin, 'mm', {label: 'Marge', max: 40})}${check('keep', p.keep, i18n('Garder aussi chaque image à part'))}`;
@@ -379,12 +401,12 @@
         function drawPlan() {
             if (running) return;
             const box = $('[data-lot-plan]'), run = $('[data-lot-run]');
-            const pl = planNow = B().plan(files, recipe, {out: recipe.out, avif: avifOk !== false});
+            const pl = planNow = B().plan(files, recipe, {out: recipe.out, avif: avifOk !== false, ham: window.LCNDA_IMGPRINT?.ham64});
             const act = pl.rows.filter(r => r.todo), chg = pl.rows.filter(r => r.changed && r.todo);
             run.textContent = act.length ? `▶ ${i18n('Lancer sur {x}', {x: plural(act.length, 'fichier')})}` : '▶ Lancer';
             run.disabled = !act.length || files.some(f => !f.ready);
             if (!files.length) { box.innerHTML = A().empty(i18n('Choisis d’abord des fichiers : chaque changement s’affichera ici avant de lancer.'), {icon: '👀'}); setStatus(''); return; }
-            const badge = r => ({version: U.badge(i18n('Nouvelle version'), 'blue'), meta: U.badge(i18n('Titre et liens'), 'blue'), copy: U.badge('Copie', 'green'), new: U.badge(i18n('Nouveau média'), 'green'), zip: U.badge(i18n('Dans le ZIP'), 'grey'), pdf: U.badge(i18n('Dans le PDF'), 'grey'), none: U.badge(i18n('Rien ne change'), 'grey'), skip: U.badge(i18n('Laissé de côté'), 'yellow')}[r.mode] || '');
+            const badge = r => ({version: U.badge(i18n('Nouvelle version'), 'blue'), meta: U.badge(i18n('Titre et liens'), 'blue'), copy: U.badge('Copie', 'green'), new: U.badge(i18n('Nouveau média'), 'green'), zip: U.badge(i18n('Dans le ZIP'), 'grey'), pdf: U.badge(i18n('Dans le PDF'), 'grey'), none: U.badge(i18n('Rien ne change'), 'grey'), ocr: U.badge(i18n('Texte lu (OCR)'), 'blue'), skip: U.badge(i18n('Laissé de côté'), 'yellow')}[r.mode] || '');
             const arrow = (a, b) => (a === b ? `<span>${esc(a)}</span>` : `<span class="h-lot-was">${esc(a)}</span> → <b>${esc(b)}</b>`);
             box.innerHTML = `${pl.warnings.map(w => U.notice('warn', w)).join('')}${pl.pdf ? U.notice('info', `📄 « ${pl.pdf.name} » : ${plural(pl.pdf.pages, 'page')} (${pl.pdf.page === 'a4' ? 'A4' : i18n('à la taille des images')})${recipe.out === 'zip' ? i18n(', dans le ZIP') : i18n(', rangé dans les médias')}.`) : ''}
                 <p class="h-lot-sum">${esc(plural(files.length, 'fichier'))} · <b>${esc(plural(chg.length, 'change', 'changent'))}</b>${recipe.out === 'zip' ? ` · ${i18n('rien ne change dans la base')}` : ''}</p>
@@ -402,7 +424,8 @@
         /* — lancer — */
         async function runAll() {
             if (running) return;
-            const pl = B().plan(files, recipe, {out: recipe.out, avif: await canAvif()});
+            const pl = B().plan(files, recipe, {out: recipe.out, avif: await canAvif(), ham: window.LCNDA_IMGPRINT?.ham64});
+            files.forEach(f => { delete f._splitBlob; });
             const todo = pl.rows.filter(r => r.todo);
             if (!todo.length && !pl.pdf) return;
             running = true; stop = false; const total = todo.filter(r => r.mode !== 'pdf').length + (pl.pdf ? 1 : 0);
@@ -412,7 +435,8 @@
             const bar = $('[data-lot-bar]'), now = $('[data-lot-now]'), done = $('[data-lot-done]');
             const zip = [], pages = [], tg = [...recipe.cards].reverse().find(c => c.on && c.type === 'tags');
             outMedia = []; const sendB = $('[data-lot-send]'); if (sendB) sendB.hidden = true;
-            let token = '', ok = 0, bad = 0, k = 0;
+            let token = '', ok = 0, bad = 0, k = 0; const ocrUndo = []; // 🔤 les textes ajoutés aux transcriptions (ro_undo)
+            const ocrLang = () => [...recipe.cards].reverse().find(c => c.on && c.type === 'ocr')?.p.lang || 'fra';
             const line = (name, okk, txt) => done.insertAdjacentHTML('beforeend', `<li class="h-lot-prow"><span class="h-lot-pmain"><span class="h-lot-pname">${okk ? '✓' : '⛔'} ${esc(name)}</span>${txt ? `<small class="${okk ? 'h-lot-ok' : 'h-lot-notes'}">${esc(txt)}</small>` : ''}</span></li>`);
             const sendItem = async (fields, blob, fname) => {
                 const fd = new FormData(); fd.append('csrf', A().state.csrf); fd.append('token', token);
@@ -429,15 +453,20 @@
                     const it = files[r.i], notes = [];
                     now.innerHTML = U.spinner(`${k + 1} / ${total} · ${it.name}`);
                     try {
-                        if (r.ops.includes('pdf')) pages.push(await pdfPage(it, recipe.cards, pl.pdf));
-                        if (r.mode === 'pdf') { ok++; continue; }
+                        if (r.ops.includes('pdf')) pages.push(await pdfPage(it, recipe.cards, pl.pdf, r.part ?? null));
+                        const readText = r.ops.includes('ocr') ? async b => { now.innerHTML = U.spinner(`${k + 1} / ${total} · 🔤 ${it.name}`); const t = await V4().ocr(b || await imageCanvas(await srcBlob(it, r.part), recipe.cards, r.part ?? null), ocrLang()); return t; } : null; // 🔤 v4a
+                        if (r.mode === 'ocr') { const t = await readText(null), res = await post('rt_ocr_append', {media_id: it.id, text: t}); if (res.result?.undo_id) ocrUndo.push(res.result.undo_id);
+                            line(r.before.name, true, t ? i18n('🔤 {n} caractères ajoutés à la transcription', {n: t.length}) : i18n('🔤 aucun texte trouvé')); ok++; bar.value = ++k; continue; }
+                        if (r.mode === 'pdf') { if (readText) { const t = await readText(null); if (t && recipe.out === 'zip') zip.push({name: `${r.after.base}.txt`, data: new TextEncoder().encode(t), store: false}); } ok++; continue; }
                         let blob = null;
-                        if (r.mode !== 'meta') {
+                        if (r.mode !== 'meta') { r.chain = recipe.cards;
                             blob = r.kind === 'image' ? await runImage(it, r, recipe.cards, notes) : r.kind === 'doc' ? await runDoc(it, r, notes) : r.kind === 'sheet' ? await runSheet(it, r) : r.kind === 'audio' ? await runAudio(it, r) : await blobOf(it);
                         }
-                        if (r.mode === 'zip') { zip.push({name: r.after.name, data: new Uint8Array(await blob.arrayBuffer()), store: ['image', 'audio'].includes(r.kind) || /^(docx|odt|xlsx|ods|pdf)$/.test(r.after.ext)}); line(`${r.before.name} → ${r.after.name}`, true, [blob ? B().sizeText(blob.size) : '', ...notes].filter(Boolean).join(' · ')); }
+                        const text = readText && blob ? await readText(blob) : '';
+                        if (r.mode === 'zip') { zip.push({name: r.after.name, data: new Uint8Array(await blob.arrayBuffer()), store: ['image', 'audio'].includes(r.kind) || /^(docx|odt|xlsx|ods|pdf)$/.test(r.after.ext)}); if (text) { zip.push({name: `${r.after.base}.txt`, data: new TextEncoder().encode(text), store: false}); notes.push(i18n('🔤 {n} caractères lus', {n: text.length})); } line(`${r.before.name} → ${r.after.name}`, true, [blob ? B().sizeText(blob.size) : '', ...notes].filter(Boolean).join(' · ')); }
                         else {
                             const res = await sendItem({mode: r.mode, media_id: it.base ? it.id : 0, name: r.after.name, title: r.title || (r.mode === 'new' ? r.after.base : ''), ...tagFields()}, blob, r.after.name);
+                            if (text && Number(res?.media_id || (it.base ? it.id : 0)) > 0) { const o2 = await post('rt_ocr_append', {media_id: Number(res?.media_id || it.id), text}); if (o2.result?.undo_id) ocrUndo.push(o2.result.undo_id); notes.push(i18n('🔤 {n} caractères ajoutés à la transcription', {n: text.length})); }
                             if (r.kind === 'image' && Number(res?.media_id) > 0) outMedia.push({id: Number(res.media_id), filename: res.filename || it.filename || '', title: res.title || it.title || r.after.base});
                             if (it.base && ['version', 'meta'].includes(r.mode)) { // la suite part de la nouvelle version (et de son titre)
                                 if (r.mode === 'version') it.filename = res.filename;
@@ -471,7 +500,8 @@
             setStatus('');
             if (token && ok) {
                 const tok = token;
-                A().undoToast(`⚙️ ${what}`, {undo: async () => { await post('lot_undo', {token: tok}); A().refreshMediaViews?.(); if (dlg.isConnected) { files.forEach(f => { f.ready = false; }); await Promise.all(files.filter(f => f.base).map(async f => { try { const r = await api('picker_search', {kind: 'media', ids: String(f.id), limit: 1}); const m = (r.groups || [])[0]?.items?.[0]; if (m) { f.filename = m.filename; f.title = m.title; } } catch (_) {} await analyse(f); })); drawFiles(); drawPlan(); } }, undoneText: i18n('Traitement par lot : {what}', {what})});
+                const ocrIds = ocrUndo.slice().reverse();
+                A().undoToast(`⚙️ ${what}`, {undo: async () => { for (const id of ocrIds) { try { await post('ro_undo', {id}); } catch (_) { /* déjà annulé */ } } await post('lot_undo', {token: tok}); A().refreshMediaViews?.(); if (dlg.isConnected) { files.forEach(f => { f.ready = false; }); await Promise.all(files.filter(f => f.base).map(async f => { try { const r = await api('picker_search', {kind: 'media', ids: String(f.id), limit: 1}); const m = (r.groups || [])[0]?.items?.[0]; if (m) { f.filename = m.filename; f.title = m.title; } } catch (_) {} await analyse(f); })); drawFiles(); drawPlan(); } }, undoneText: i18n('Traitement par lot : {what}', {what})});
                 if (ok) o.onDone?.();
             } else if (recipe.out === 'zip' && ok) toast(`⚙️ ${i18n('{what} · ⤓ ZIP téléchargé.', {what})}`, 'success');
             dlg.dataset.lotDone = String(ok); dlg.dataset.lotBad = String(bad); dlg.dataset.lotToken = token;

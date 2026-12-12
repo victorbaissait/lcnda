@@ -69,8 +69,16 @@
         // ⬛ caviardage et 🕐 dates décalées (heritage-caviardage.js, heritage-meta-ecrire.js)
         redact: {icon: '⬛', label: i18n('Caviarder avant de partager'), kinds: IMG, help: i18n('Des zones masquées en noir, floutées ou pixellisées, au même endroit sur chaque image ; les métadonnées partent aussi.'), def: {zones: [], mode: 'black'}},
         exifdate: {icon: '🕐', label: i18n('Décaler la date de prise'), kinds: IMG, help: i18n('Un appareil mal réglé : toutes les dates de prise avancées ou reculées d’autant (JPG et PNG, sans toucher à l’image).'), def: {sign: 1, years: 0, days: 0, hours: 0, minutes: 0}},
+        // v4a (app-lot-v4a.js) : 🔤 OCR, 📐 redresser et niveaux, 📖 doubles pages, 👯 doublons, 🎧 sons, 🔪 netteté
+        dupes: {icon: '👯', label: i18n('Repérer les doublons'), kinds: IMG, help: i18n('Les images presque pareilles (empreintes calculées sur cet ordinateur) : laissées de côté ou seulement signalées.'), def: {action: 'skip', dist: 6}},
+        autofix: {icon: '📐', label: i18n('Redresser et niveaux automatiques'), kinds: IMG, help: i18n('Un scan penché remis droit (jusqu’à 5°) et les gris délavés étalés du noir au blanc.'), def: {deskew: true, levels: true, maxAngle: 5}},
+        split: {icon: '📖', label: i18n('Couper les doubles pages'), kinds: IMG, help: i18n('Un registre scanné ouvert : deux images, page de gauche et page de droite (la reliure est cherchée).'), def: {mode: 'auto', order: 'lr'}},
+        sharpen: {icon: '🔪', label: i18n('Netteté'), kinds: IMG, help: i18n('Un peu plus de piqué (masque flou), pour une écriture pâle ou une photo douce.'), def: {amount: 60, radius: 1}},
+        ocr: {icon: '🔤', label: i18n('Lire le texte (OCR)'), kinds: IMG, help: i18n('Le texte des images, lu sur cet ordinateur : un .txt dans le ZIP, ou ajouté à la transcription du média.'), def: {lang: 'fra'}},
+        sound: {icon: '🎧', label: i18n('Arranger les sons'), kinds: ['audio'], help: i18n('Normaliser le volume, raccourcir les blancs, fondus, réduction du souffle : sur chaque son du lot.'), def: {normalize: true, peak: -1, silences: false, silMin: 2, fade: 0, denoise: 0}},
     };
-    const ORDER = ['rename', 'resize', 'crop', 'gray', 'retouch', 'watermark', 'redact', 'format', 'quality', 'strip', 'exifdate', 'tags', 'pdf'];
+    const ORDER = ['rename', 'dupes', 'resize', 'crop', 'split', 'autofix', 'gray', 'sharpen', 'retouch', 'watermark', 'redact', 'format', 'quality', 'strip', 'exifdate', 'ocr', 'sound', 'tags', 'pdf'];
+    const OCR_LANGS = ['fra', 'fra+lat', 'eng', 'deu', 'ita', 'spa', 'nld', 'pol', 'por'];
     const RATIOS = [['', i18n('Ne pas recadrer')], ['1:1', i18n('Carré 1:1')], ['4:3', '4:3'], ['3:2', '3:2'], ['16:9', '16:9'], ['3:4', '3:4 (portrait)'], ['2:3', '2:3 (portrait)'], ['9:16', '9:16 (portrait)']];
     const POSITIONS = [['br', i18n('En bas à droite')], ['bl', i18n('En bas à gauche')], ['tr', i18n('En haut à droite')], ['tl', i18n('En haut à gauche')], ['c', i18n('Au milieu')], ['tile', i18n('Répété en biais')]];
     const TOKENS = [['{texte}', 'Texte'], ['{n}', '001'], ['{nom}', i18n('Nom d’origine')], ['{titre}', 'Titre'], ['{date}', i18n('Date du jour')], ['{annee}', i18n('Année')], ['{personne}', i18n('Personne')], ['{lieu}', i18n('Lieu')]];
@@ -94,6 +102,12 @@
             case 'redact': { let z = p.zones; if (typeof z === 'string') { try { z = JSON.parse(z); } catch (_) { z = []; } }
                 const mode = oneOf(p.mode, ['black', 'blur', 'pixel'], 'black');
                 return {mode, zones: (Array.isArray(z) ? z : []).slice(0, 200).map(r => ({x: clamp(r?.x, 0, 1, 0), y: clamp(r?.y, 0, 1, 0), w: clamp(r?.w, 0, 1, 0), h: clamp(r?.h, 0, 1, 0), m: oneOf(r?.m, ['black', 'blur', 'pixel'], mode)})).filter(r => r.w > 0.001 && r.h > 0.001)}; }
+            case 'dupes': return {action: oneOf(p.action, ['skip', 'flag'], 'skip'), dist: Math.round(clamp(p.dist, 0, 20, 6))};
+            case 'autofix': return {deskew: bool(p.deskew, true), levels: bool(p.levels, true), maxAngle: clamp(p.maxAngle, 1, 10, 5)};
+            case 'split': return {mode: oneOf(p.mode, ['auto', 'middle'], 'auto'), order: oneOf(p.order, ['lr', 'rl'], 'lr')};
+            case 'sharpen': return {amount: Math.round(clamp(p.amount, 10, 300, 60)), radius: Math.round(clamp(p.radius, 1, 4, 1))};
+            case 'ocr': return {lang: oneOf(p.lang, OCR_LANGS, 'fra')};
+            case 'sound': return {normalize: bool(p.normalize, true), peak: clamp(p.peak, -12, 0, -1), silences: bool(p.silences), silMin: clamp(p.silMin, 0.5, 10, 2), fade: clamp(p.fade, 0, 30, 0), denoise: Math.round(clamp(p.denoise, 0, 100, 0))};
             case 'exifdate': return {sign: Number(p.sign) < 0 ? -1 : 1, years: Math.round(clamp(p.years, 0, 200, 0)), days: Math.round(clamp(p.days, 0, 36500, 0)), hours: Math.round(clamp(p.hours, 0, 23, 0)), minutes: Math.round(clamp(p.minutes, 0, 59, 0))};
         }
         return {};
@@ -179,6 +193,13 @@
     }
 
     /* ═════ « Voilà ce qui va se passer » ═════ */
+    /** 👯 l'index du premier fichier dont chacun est le double (-1 : aucun) ; ham : la distance entre deux hachages (LCNDA_IMGPRINT.ham64) */
+    function dupOf(items, ham, dist = 6) {
+        const out = items.map(() => -1);
+        for (let i = 0; i < items.length; i++) { const a = items[i]?.fp; if (!a) continue;
+            for (let j = 0; j < i; j++) { const b = items[j]?.fp; if (!b || out[j] >= 0) continue; if (ham(a.p, b.p) <= dist && ham(a.d, b.d) <= dist + 4) { out[i] = j; break; } } }
+        return out;
+    }
     const on = (chain, type) => chain.filter(c => c.on && c.type === type);
     const last = (chain, type) => { const l = on(chain, type); return l[l.length - 1] || null; };
     const fmtLabel = e => (e ? e.toUpperCase() : '?');
@@ -190,7 +211,9 @@
     function plan(items, recipe, opts = {}) {
         const R = cleanRecipe(recipe), chain = R.cards, out = opts.out || R.out, warnings = [];
         const rn = last(chain, 'rename'), fmtC = last(chain, 'format'), q = last(chain, 'quality'), st = last(chain, 'strip'), tg = last(chain, 'tags'), pdfC = last(chain, 'pdf');
-        const pixel = chain.filter(c => c.on && ['crop', 'resize', 'gray', 'retouch', 'watermark', 'redact'].includes(c.type));
+        const pixel = chain.filter(c => c.on && ['crop', 'resize', 'gray', 'retouch', 'watermark', 'redact', 'split', 'autofix', 'sharpen'].includes(c.type));
+        const ocrC = last(chain, 'ocr'), dupC = last(chain, 'dupes'), sndC = last(chain, 'sound'); // v4a
+        const dupIdx = dupC && typeof opts.ham === 'function' ? dupOf(items, opts.ham, dupC.p.dist) : items.map(() => -1);
         const dateC = last(chain, 'exifdate'), dateOn = !!dateC && (dateC.p.years || dateC.p.days || dateC.p.hours || dateC.p.minutes); // 🕐 réécrit le fichier sans toucher à l'image
         const pdfOnly = pdfC && !pdfC.p.keep;
         const rows = items.map((it, i) => {
@@ -208,6 +231,8 @@
                     if (c.type === 'watermark') did = !!String(c.p.text || '').trim();
                     if (c.type === 'retouch') did = !!String(c.p.action || '').trim();
                     if (c.type === 'redact') did = !!(c.p.zones || []).length;
+                    if (c.type === 'split' && w) w = Math.max(1, Math.round(w / 2)); // 📖 la moitié (la reliure exacte est cherchée au moment du travail)
+                    if (c.type === 'autofix') did = !!(c.p.deskew || c.p.levels);
                     if (did) { ops.push(c.type); px++; } else notes.push(i18n('{x} : rien à changer', {x: ACTIONS[c.type].label}));
                 }
                 if (fmtC && fmtC.p.image !== 'keep') { ext = fmtC.p.image; ops.push('format'); }
@@ -223,6 +248,10 @@
                 else if (dateOn) notes.push(st || ops.includes('redact') ? i18n('Décaler la date : les métadonnées sont effacées dans ce lot') : i18n('Décaler la date : seulement en JPG ou PNG'));
             } else if (kind === 'doc' || kind === 'sheet' || kind === 'audio') {
                 if (fmtC && fmtC.p[kind] !== 'keep' && fmtC.p[kind] !== ext0) { ext = fmtC.p[kind]; ops.push('format'); encode = true; }
+                if (kind === 'audio' && sndC && (sndC.p.normalize || sndC.p.silences || sndC.p.fade || sndC.p.denoise)) { // 🎧
+                    ops.push('sound'); encode = true;
+                    if (!['mp3', 'wav', 'flac'].includes(ext)) { notes.push(i18n('{x} ne s’écrit pas ici : WAV à la place', {x: fmtLabel(ext)})); ext = 'wav'; }
+                }
                 if (kind === 'sheet' && ext === 'csv' && encode) notes.push(i18n('CSV : seulement la 1re feuille, sans mise en forme'));
                 if (kind === 'doc' && ['txt', 'md'].includes(ext) && encode) notes.push(i18n('{x} : le texte seul, sans images ni mise en forme', {x: fmtLabel(ext)}));
             } else if (kind === 'pdf') {
@@ -238,13 +267,24 @@
             if (!it.base && out === 'version' && mode === 'new') notes.push(i18n('Venu de l’ordinateur : rangé comme nouveau média'));
             const inPdf = !!pdfC && kind === 'image';
             if (inPdf) ops.push('pdf');
+            if (ocrC && kind === 'image') ops.push('ocr'); // 🔤 le texte : .txt dans le ZIP, ou dans la transcription
+            const dupI = kind === 'image' ? dupIdx[i] : -1;
+            if (dupI >= 0) notes.push(i18n('👯 double de « {name} »', {name: items[dupI].name || ''}));
             const titleChange = mode !== 'zip' && rn && rn.p.title && (it.base ? baseName !== (it.title || baseOf(it.name)) : true);
             const changed = encode || (rn && baseName !== baseOf(it.name)) || titleChange || ops.includes('tags');
-            if (mode === 'meta' && !titleChange && !ops.includes('tags')) mode = 'none';
-            const fm = inPdf && pdfOnly ? 'pdf' : mode;
-            return {i, kind, todo: fm === 'zip' || fm === 'pdf' || (!!changed && !['none', 'skip'].includes(fm)), before: {name: it.name, fmt: fmtLabel(ext0), w: it.w || 0, h: it.h || 0, bytes: it.bytes || 0},
+            if (mode === 'meta' && !titleChange && !ops.includes('tags')) mode = ops.includes('ocr') && it.base ? 'ocr' : 'none';
+            if (dupI >= 0 && dupC.p.action === 'skip') mode = 'skip';
+            const fm = inPdf && pdfOnly && mode !== 'skip' ? 'pdf' : mode;
+            return {i, kind, todo: fm === 'zip' || fm === 'pdf' || fm === 'ocr' || ((!!changed || ops.includes('ocr')) && !['none', 'skip'].includes(fm)), dup: dupI, before: {name: it.name, fmt: fmtLabel(ext0), w: it.w || 0, h: it.h || 0, bytes: it.bytes || 0},
                 after: {name: `${baseName}.${ext}`, base: baseName, ext, fmt: fmtLabel(ext), w, h}, ops, mode: fm, notes, changed: !!changed || inPdf, encode, title: rn && rn.p.title ? baseName : '', gps: !!it.exif?.gps};
         });
+        // 📖 une double page coupée : deux lignes (page 1, page 2) ; dans la base, la 2de devient un nouveau média
+        for (let k = rows.length - 1; k >= 0; k--) {
+            const r = rows[k]; if (!r.ops.includes('split') || r.mode === 'skip') continue;
+            const two = [0, 1].map(part => ({...r, part, notes: part ? [] : r.notes, ops: [...r.ops], after: {...r.after, base: `${r.after.base}-${part + 1}`, name: `${r.after.base}-${part + 1}.${r.after.ext}`}, title: r.title ? `${r.title}-${part + 1}` : r.title,
+                mode: part && ['version', 'meta'].includes(r.mode) ? 'new' : r.mode}));
+            rows.splice(k, 1, ...two);
+        }
         if (out === 'zip') { const u = uniqueNames(rows.filter(r => r.mode === 'zip').map(r => r.after.name)); rows.filter(r => r.mode === 'zip').forEach((r, k) => { r.after.name = u[k]; }); }
         const pages = rows.filter(r => r.ops.includes('pdf')).length;
         const pdf = pdfC && pages ? {name: `${safeName(pdfC.p.name, 'Scans')}.pdf`, pages, page: pdfC.p.page, margin: pdfC.p.margin, keep: pdfC.p.keep} : null;
@@ -330,6 +370,12 @@
             case 'tags': return [p.labels?.length ? PL(p.labels.length, 'étiquette') : '', p.personName || (p.person ? i18n('une personne') : '')].filter(Boolean).join(' · ') || i18n('rien de choisi');
             case 'pdf': return `« ${p.name} » · ${p.page === 'a4' ? 'pages A4' : i18n('à la taille des images')}`;
             case 'redact': return (p.zones || []).length ? `${PL(p.zones.length, 'zone')} · ${{black: i18n('en noir'), blur: i18n('floutées'), pixel: i18n('pixellisées')}[p.mode] || ''}` : i18n('aucune zone dessinée');
+            case 'dupes': return `${p.action === 'flag' ? i18n('seulement signalés') : i18n('laissés de côté')} · ${i18n('écart {n}', {n: p.dist})}`;
+            case 'autofix': return [p.deskew ? i18n('redresser') : '', p.levels ? i18n('niveaux') : ''].filter(Boolean).join(' · ') || i18n('rien à faire');
+            case 'split': return `${p.mode === 'middle' ? i18n('au milieu') : i18n('reliure cherchée')} · ${p.order === 'rl' ? i18n('droite d’abord') : i18n('gauche d’abord')}`;
+            case 'sharpen': return `${p.amount} % · ${i18n('rayon {n}', {n: p.radius})}`;
+            case 'ocr': return p.lang;
+            case 'sound': return [p.normalize ? i18n('normaliser') : '', p.silences ? i18n('blancs raccourcis') : '', p.fade ? i18n('fondus {n} s', {n: p.fade}) : '', p.denoise ? i18n('souffle −{n} %', {n: p.denoise}) : ''].filter(Boolean).join(' · ') || i18n('rien à faire');
             case 'exifdate': return p.years || p.days || p.hours || p.minutes ? `${p.sign < 0 ? '−' : '+'} ${[p.years ? PL(p.years, 'an') : '', p.days ? PL(p.days, 'jour') : '', p.hours ? `${p.hours} h` : '', p.minutes ? `${p.minutes} min` : ''].filter(Boolean).join(' ')}` : i18n('aucun décalage');
         }
         return '';
@@ -337,5 +383,5 @@
 
     return {ACTIONS, ORDER, FORMATS, RATIOS, POSITIONS, TOKENS, MIME, STORABLE, KIND_LABEL, KIND_ICON, EXT_KIND, BUILTIN,
         extOf, baseOf, normExt, kindOf, cleanParams, cleanRecipe, newCard, renameBase, safeName, uniqueNames, noAccents,
-        cropBox, fitSize, plan, exifInfo, stripJpeg, stripPng, hasMeta, sizeText, summary, today};
+        cropBox, fitSize, plan, dupOf, OCR_LANGS, exifInfo, stripJpeg, stripPng, hasMeta, sizeText, summary, today};
 });

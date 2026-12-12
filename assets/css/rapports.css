@@ -55,3 +55,13 @@
 [data-theme="dark"] .rt-info .rt-err{color:#ff6b6b}
 @media (max-width:1000px){.rt-builder{grid-template-columns:1fr}}
 @media (max-width:760px){.rt-page .rt-step{padding:8px}.rt-chain li{grid-template-columns:24px minmax(0,1fr)}.rt-chain-act{grid-column:2}.rt-main{padding:6px}.rt-sheet .rt-doc{padding:10px}}
+/* v4a (assets/js/heritage-rapports-v4a.js) : 📈 graphique, 🖼 portraits, 🎨 couleurs selon le contenu, ❓ au lancement, gestes de plus */
+.r4-step .r4-h{margin:10px 0 4px;font-size:13px}
+.r4-cf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1.5px solid var(--ui-line,#c9ced8);padding:6px 8px;margin:0 0 6px;font-size:12.5px}
+.r4-cf select,.r4-cf input:not([type=checkbox]){flex:1 1 110px;min-width:0;max-width:100%}
+.r4-colorlab{display:inline-flex;gap:4px;align-items:center;font-size:12.5px}
+.r4-num input{flex:0 1 80px}
+.r4-hint{font-size:12px;margin:4px 0}
+.r4-ask{margin:4px 0}
+.r4-askdlg .r4-askrow{margin:0 0 10px}.r4-askdlg [data-lr-del]{display:none}
+.r4-askq{margin:0 0 4px}

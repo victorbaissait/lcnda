@@ -45,10 +45,10 @@
 
     /** Le mélange du montage, hors ligne (approché : volumes, vitesses, fondus du son ; sans les effets) — 2 voies à 24 kHz */
     async function mixMontage(P, {onStep, sr = 24000} = {}) {
-        const spd = c => Math.max(0.1, Math.min(10, Number(c?.speed) || 1)), clen = c => (c.to - c.from) / spd(c);
+        const spd = c => (ext.montageV3a ? ext.montageV3a.avgSpeed(c) : Math.max(0.1, Math.min(10, Number(c?.speed) || 1))), clen = c => (ext.montageV3a ? ext.montageV3a.clen(c) : (c.to - c.from) / spd(c)); // ⏸ ◀ 📈 (heritage-montage-v3a.js)
         let t = 0; const items = [];
-        P.v1.forEach((c, k) => { const len = clen(c), d = k && c.tr?.type && c.tr.type !== 'none' && !/^(black|white|color)$/.test(c.tr.type) ? Math.min(c.tr.d || 1, len / 2) : 0; const at = Math.max(0, t - d); t = at + len; if (!c.mute && (c.vol ?? 1) > 0) items.push({c, at, vol: c.vol ?? 1}); });
-        (P.v2 || []).forEach(c => { if (!c.mute && (c.vol ?? 1) > 0 && P.sources[c.s]?.kind === 'video') items.push({c, at: c.at, vol: c.vol ?? 1}); });
+        P.v1.forEach((c, k) => { const len = clen(c), d = k && c.tr?.type && c.tr.type !== 'none' && !/^(black|white|color)$/.test(c.tr.type) ? Math.min(c.tr.d || 1, len / 2) : 0; const at = Math.max(0, t - d); t = at + len; if (!c.mute && !c.freeze && !c.rev && (c.vol ?? 1) > 0) items.push({c, at, vol: c.vol ?? 1}); });
+        (P.v2 || []).forEach(c => { if (!c.mute && !c.freeze && !c.rev && (c.vol ?? 1) > 0 && P.sources[c.s]?.kind === 'video') items.push({c, at: c.at, vol: c.vol ?? 1}); });
         (P.audio || []).forEach(c => { if ((c.vol ?? 1) > 0) items.push({c, at: c.at, vol: c.vol ?? 1, fade: true}); });
         const end = Math.max(0.1, ...items.map(x => x.at + clen(x.c)), ...(P.texts || []).map(x => x.at + x.dur)), N = Math.ceil(end * sr);
         const AE = ext.audioEngine, out = [new Float32Array(N), new Float32Array(N)], cache = new Map(), OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;

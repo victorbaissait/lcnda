@@ -16,6 +16,8 @@
     const T = (s, v) => { const w = v && Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'number' ? String(x) : x]));
         return root.LCNDA_I18N ? root.LCNDA_I18N.t(s, w) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (w && w[k] != null ? w[k] : m)); };
     const escRaw = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    // 📈 🖼 🎨 ❓ ajouts v4a (graphique, portraits, mise en forme conditionnelle, critères au lancement ; gestes en lot de plus) : heritage-rapports-v4a.js
+    const R4 = root.LCNDA_RAPPORTS_V4A || (typeof module !== 'undefined' && typeof require === 'function' ? (() => { try { return require('./heritage-rapports-v4a.js'); } catch (_) { return null; } })() : null);
 
     /* ═════════════ les calculs (sans écran : aussi pour Node) ═════════════ */
     const fmtNum = n => { const r = Math.round(n * 10) / 10; return String(r).replace('.', ','); };
@@ -79,7 +81,7 @@
 .rt-doc a{color:#055dff}
 .rt-doc .rt-no{color:#777;font-size:10px}
 .rt-doc .rt-empty{text-align:center;color:#555;padding:20px}
-@media print{.rt-doc{padding:0;background:#fff}.rt-doc .rt-group.is-break{break-before:page}.rt-doc tr{break-inside:avoid}.rt-doc h2{break-after:avoid}}`;
+@media print{.rt-doc{padding:0;background:#fff}.rt-doc .rt-group.is-break{break-before:page}.rt-doc tr{break-inside:avoid}.rt-doc h2{break-after:avoid}}${R4 ? R4.CSS : ''}`;
     const unitOf = (def, n) => (def.source === 'events' ? (n > 1 ? T('événements') : T('événement')) : (n > 1 ? T('personnes') : T('personne')));
     /**
      * Le corps du rapport (aperçu, impression, fichier HTML) : tout est échappé, aucun script.
@@ -95,16 +97,19 @@
         const dateTxt = now.toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
         const sub = L.subtitle || [T('{n} {u}', {n: r.total, u: unitOf(def, r.total)}), g.col ? T('regroupés par {c}', {c: name(g.col).toLowerCase()}) : '', L.date !== false ? dateTxt : ''].filter(Boolean).join(' · ');
         const noSrc = row => L.color_nosource && String(row.cells?.sources ?? '') === '0' && !row.cells?.source_titles;
+        const cf = row => (R4 && L.cformat?.length ? R4.cfStyles(L.cformat, row) : {}); // 🎨 mise en forme conditionnelle
+        const tdStyle = (row, c, m) => { const x = m[c]; return x ? ` style="${esc(x)}"` : ''; };
         const cell = (row, c) => {
             const v = String(row.cells?.[c] ?? '');
             if ((c === 'name' || c === 'who') && row.people?.length) {
                 const ps = c === 'name' ? row.people.slice(0, 1) : row.people;
-                return ps.map(p => (o.appUrl ? `<a href="${esc(o.appUrl + '#personnes/' + p.id)}">${esc(p.name)}</a>` : esc(p.name)) + (o.print && L.numbers ? ` <span class="rt-no">n° ${esc(p.id)}</span>` : '')).join(' &amp; ');
+                const ph = p => (R4 && L.portraits ? R4.portraitHtml(p, L.portraits, o.appUrl) : ''); // 🖼
+                return ps.map(p => ph(p) + (o.appUrl ? `<a href="${esc(o.appUrl + '#personnes/' + p.id)}">${esc(p.name)}</a>` : esc(p.name)) + (o.print && L.numbers ? ` <span class="rt-no">n° ${esc(p.id)}</span>` : '')).join(' &amp; ');
             }
             return esc(v) || (numeric(c) ? '' : '—');
         };
         const aggLine = (val, label) => (ag && val !== null ? `<tr class="rt-tot"><td colspan="${Math.max(1, cols.length - 1)}">${esc(T('{f} · {c}', {f: T(AGG[ag.fn] || AGG.avg), c: name(ag.col)}))}${label ? ` (${esc(label)})` : ''}</td><td class="n">${esc(fmtNum(val))}</td></tr>` : '');
-        const table = (rows, grp) => `<table><thead><tr>${cols.map(c => `<th${numeric(c) ? ' class="n"' : ''}>${esc(name(c))}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr${noSrc(row) ? ' class="rt-nosrc"' : ''}>${cols.map(c => `<td${numeric(c) ? ' class="n"' : ''}>${cell(row, c)}</td>`).join('')}</tr>`).join('')}${grp && g.subtotal !== false ? aggLine(grp.agg, grp.label) : ''}</tbody></table>`;
+        const table = (rows, grp) => `<table><thead><tr>${cols.map(c => `<th${numeric(c) ? ' class="n"' : ''}>${esc(name(c))}</th>`).join('')}</tr></thead><tbody>${rows.map(row => { const m = cf(row); return `<tr${noSrc(row) ? ' class="rt-nosrc"' : ''}>${cols.map(c => `<td${numeric(c) ? ' class="n"' : ''}${tdStyle(row, c, m)}>${cell(row, c)}</td>`).join('')}</tr>`; }).join('')}${grp && g.subtotal !== false ? aggLine(grp.agg, grp.label) : ''}</tbody></table>`;
         // 🖌 les cadres des blocs du rapport (en-tête, chaque groupe, total), en CSS simple : l'aperçu, l'impression et le fichier HTML les gardent
         const CD = root.LCNDA_EXT && root.LCNDA_EXT.cadres, cads = CD ? CD.cleanMap(L.cadres) : {};
         const box = k => { if (!CD) return ''; const css = CD.inline(CD.merge(cads.__all, cads[k])); return css ? ` style="${esc(css + ';padding:6px 10px')}"` : ''; };
@@ -115,7 +120,8 @@
         else body = `<section class="rt-group rt-all" data-rt-blk="group"${box('group')}>${table(r.rows, null)}</section>`;
         const grand = r.total && g.total !== false ? `<div class="rt-grand" data-rt-blk="grand"${box('grand')}><span>${esc(T('Total'))}</span><span>${esc(T('{n} {u}', {n: r.total, u: unitOf(def, r.total)}))}${ag && r.agg !== null ? ` · ${esc(T(AGG[ag.fn] || AGG.avg))} ${esc(fmtNum(r.agg))}` : ''}</span></div>` : '';
         const fst = L.font && L.font !== 'plain' && L.font !== 'book' ? (root.LCNDA_FONTS?.stack?.(L.font) || '') : ''; // 🔤 une police de la liste commune
-        return `<div class="rt-doc${L.font === 'plain' ? ' is-plain' : ''}"${fst ? ` style="font-family:${esc(fst)}"` : ''}>${head}${body}${grand}${L.footer ? `<div class="rt-runfoot">${esc(L.footer)}</div>` : ''}</div>`;
+        const chart = R4 && L.chart?.type && r.total ? R4.chartHtml(L.chart, r.rows, name) : ''; // 📈 le graphique, en haut ou en bas
+        return `<div class="rt-doc${L.font === 'plain' ? ' is-plain' : ''}"${fst ? ` style="font-family:${esc(fst)}"` : ''}>${head}${L.chart?.pos !== 'bottom' ? chart : ''}${body}${grand}${L.chart?.pos === 'bottom' ? chart : ''}${L.footer ? `<div class="rt-runfoot">${esc(L.footer)}</div>` : ''}</div>`;
     }
     /** Le document complet (impression, fichier .html) : la page et son style, sans aucun script */
     function reportDoc(def, data, o = {}) {
@@ -196,6 +202,7 @@
         {op: 'clean', icon: '🧽', name: 'Nettoyer les espaces et la ponctuation', desc: 'Doubles espaces, virgules en double, champs qui ne contiennent que de la ponctuation.', params: {spaces: true, punct: true, empty: true}},
         {op: 'label', icon: '🏷', name: 'Étiqueter les personnes', desc: 'Une étiquette sur chaque personne choisie (ex. « Import Paul 2026 »).', params: {name: ''}},
     ];
+    if (R4 && R4.OPS) R4.OPS.forEach(o => { if (!OPS.some(x => x.op === o.op)) OPS.push(o); }); // 🧰 gestes v4a : remplir un champ, source, géocoder, métiers, type d’événement, notes, étiquette, privé
     const opOf = k => OPS.find(o => o.op === k) || OPS[0];
     /** une étape en une phrase (la recette, le journal) */
     function stepText(s) {
@@ -205,7 +212,7 @@
             case 'place_county': return p.mode === 'value' ? T('département « {v} » pour les lieux sans département', {v: p.value || '…'}) : T('départements complétés d’après les lieux du même nom');
             case 'names_case': return p.field === 'first_name' ? T('prénoms en Capitales') : (p.mode === 'title' ? T('noms en Capitales') : T('noms en MAJUSCULES'));
             case 'label': return T('étiquette « {n} »', {n: p.name || '…'});
-            default: return T(o.name);
+            default: return (R4 && R4.stepText(s)) || T(o.name);
         }
     }
 
@@ -332,6 +339,8 @@
         ensureCss();
         const st = {id, name, icon, def: fullDef(def || blankDef()), data: null, whoKey: '', loading: false, err: ''};
         if (!st.def.layout.title) st.def.layout.title = name || '';
+        if (id && st.def.ask?.length && ext.rapportsV4a?.askLaunch) await ext.rapportsV4a.askLaunch(st.def, m); // ❓ les critères demandés au lancement
+        if (A().state && token !== A().state.workspaceToken) return;
         const cols = () => m.columns[st.def.source] || {};
         const colOpts = (sel, empty) => `${empty ? `<option value="">${esc(empty)}</option>` : ''}${Object.entries(cols()).map(([k, l]) => `<option value="${esc(k)}"${k === sel ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}`;
         const whoKey = () => JSON.stringify([st.def.source, st.def.match, st.def.rules, st.def.start, st.def.privacy]);
@@ -375,7 +384,8 @@
                 <div class="rt-step"><h3><i>5</i> ${esc(T('Vie privée et export'))}</h3>
                     <p class="rt-priv" data-rt-priv>${privHtml()}</p>
                     <label class="checkbox-line"><input type="checkbox" data-rt-f="privacy.keep_living"${d.privacy.keep_living && !m.privacy_mode ? ' checked' : ''}${m.privacy_mode ? ' disabled' : ''}> ${esc(T('garder les vivants et les fiches 🔒 (pour moi seulement)'))}</label>
-                    ${m.privacy_mode ? `<small class="muted">${esc(T('Le mode confidentialité est allumé (Réglages → Export) : ils sont toujours retirés.'))}</small>` : ''}</div>`;
+                    ${m.privacy_mode ? `<small class="muted">${esc(T('Le mode confidentialité est allumé (Réglages → Export) : ils sont toujours retirés.'))}</small>` : ''}</div>
+                ${ext.rapportsV4a ? ext.rapportsV4a.sideHtml(st, cols()) : ''}`;
         };
         function privHtml() {
             const r = st.data?.removed || {living: 0, private: 0};
@@ -393,6 +403,7 @@
             host.innerHTML = `<section class="page rt-page" data-rt-builder>${header()}<div class="rt-builder"><aside class="rt-side">${side()}</aside>
                 <div class="rt-main"><div class="rt-info" data-rt-info>${previewInfo()}</div><div class="rt-sheet" data-rt-sheet></div></div></div></section>`;
             paintPreview(); bind();
+            ext.rapportsV4a?.bindSide(host.querySelector('[data-rt-builder]'), st, cols(), (rep, reload) => { if (reload) st.whoKey = ''; changed(rep); }); // 📈 🖼 🎨 ❓
         };
         const paintPreview = () => {
             const sh = host.querySelector('[data-rt-sheet]'), info = host.querySelector('[data-rt-info]'), pv = host.querySelector('[data-rt-priv]');
@@ -477,6 +488,7 @@
                 {icon: '📄', label: T('CSV (tableur, Excel)'), run: async () => { if (await ready()) download(reportCsv(st.def, st.data, {columns: cols(), csvSafe: A().csvSafe}), `${slug(title())}.csv`, 'text/csv'); }},
                 {icon: '🌐', label: T('Page HTML'), help: T('les noms restent des liens vers les fiches'), run: async () => { if (await ready()) download(reportDoc(st.def, st.data, {columns: cols(), name: st.name, appUrl: appUrl()}), `${slug(title())}.html`, 'text/html'); }},
                 ...(ext.openRowsInSheet ? [{icon: '🧾', label: T('Ouvrir dans le tableur'), run: async () => { if (await ready()) ext.openRowsInSheet({name: title(), rows: reportMatrix(st.def, st.data, cols())}); }}] : []),
+                ...(ext.rapportsV4a ? [{icon: '📐', label: T('📐 Améliorer dans l’atelier de mise en page'), help: T('le titre, le graphique et le tableau en blocs modifiables'), run: async () => { if (await ready()) ext.rapportsV4a.toLayout(st.def, st.data, cols(), title()); }}] : []),
                 {icon: '📤', label: T('Fichier .lcnda-rapport (pour un cousin)'), help: T('les réglages seulement, sans tes données'), run: async () => { if (!st.id) { toast(T('Enregistre d’abord le rapport (💾).'), 'info'); return; } try { await exportSaved(st.id); } catch (e) { toast(e.message, 'error'); } }},
             ];
             if (UI().menuAt) UI().menuAt(btn, items, {title: T('Exporter le rapport')}); else items[0].run();
@@ -517,7 +529,7 @@
                     <label class="rt-lab">${esc(T('Comment'))} <select data-rb-p="mode"><option value="upper"${p.mode !== 'title' ? ' selected' : ''}>${esc(T('MAJUSCULES'))}</option><option value="title"${p.mode === 'title' ? ' selected' : ''}>${esc(T('Capitales (Jean-Pierre, Lavergne, de la Fontaine)'))}</option></select></label></div>`;
                 case 'clean': return `${chk('spaces', 'doubles espaces, espaces au début et à la fin')}${chk('punct', 'ponctuation en double (« ,, », « Naves ,Corrèze »)')}${chk('empty', 'vider les champs qui ne contiennent que de la ponctuation')}`;
                 case 'label': return inp('name', 'Étiquette', T('Import Paul 2026'));
-                default: return '';
+                default: return ext.rapportsV4a?.paramsHtml(st.cur, {inp, chk, m}) || '';
             }
         };
         const whoHtml = () => {
@@ -609,6 +621,7 @@
                 if (d.rbAddstep !== undefined) {
                     if (['place_abbrev', 'place_text'].includes(st.cur.op) && !String(st.cur.params.find || '').trim()) return UI().fail ? UI().fail(page.querySelector('[data-rb-p="find"]'), T('Tape le texte à remplacer.')) : toast(T('Tape le texte à remplacer.'), 'error');
                     if (st.cur.op === 'label' && !String(st.cur.params.name || '').trim()) return UI().fail ? UI().fail(page.querySelector('[data-rb-p="name"]'), T('Écris le nom de l’étiquette.')) : toast(T('Écris le nom de l’étiquette.'), 'error');
+                    const bad = R4?.check(st.cur); if (bad) return UI().fail && page.querySelector(`[data-rb-p="${bad[0]}"]`) ? UI().fail(page.querySelector(`[data-rb-p="${bad[0]}"]`), T(bad[1])) : toast(T(bad[1]), 'error'); // 🧰 v4a
                     const step = JSON.parse(JSON.stringify(st.cur));
                     if (st.editing >= 0) st.steps[st.editing] = step; else st.steps.push(step);
                     st.editing = -1; stale(); return paint();
