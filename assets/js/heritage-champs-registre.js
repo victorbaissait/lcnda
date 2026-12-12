@@ -263,7 +263,7 @@
             if (!list.length || (c.hidden && !show)) return '';
             return `<details class="h-fp-cat${c.hidden ? ' is-fp-hidden' : ''}" data-fp-cat="${esc(c.id)}" ${st.closed.includes(c.id) ? '' : 'open'}><summary><span class="h-fp-cat-ico" aria-hidden="true">${esc(c.icon)}</span> ${esc(c.name)} <small class="muted">${list.length}</small>${c.hidden ? ' <small aria-hidden="true">🙈</small>' : ''}</summary><div class="h-be-palette">${list.map(btn).join('')}</div></details>`;
         }).join('');
-        return `<div class="h-fp" data-fp><div class="h-fp-bar"><label class="h-fp-search"><span class="sr-only">${esc(T('Chercher une sorte de champ'))}</span><input type="search" data-fp-q placeholder="${esc(T('🔍 Chercher une sorte de champ (nom, à quoi elle sert)…'))}" autocomplete="off"></label>
+        return `<div class="h-fp" data-fp><div class="h-fp-bar"><label class="h-fp-search"><span class="sr-only">${esc(T('Chercher une sorte de champ'))}</span><input type="search" data-fp-q placeholder="${esc(T('🔍 Chercher une sorte de champ (nom, à quoi elle sert)…').replace(/^🔍\s*/u, ''))}" autocomplete="off"></label>
             ${readOnly() ? '' : `<button type="button" class="button small secondary" data-fp-ranger>⚙ ${esc(T('Ranger'))}</button>`}
             ${hiddenCount || show ? `<label class="checkbox-line h-fp-showhidden"><input type="checkbox" data-fp-showhidden ${show ? 'checked' : ''}> ${esc(T('Afficher les masquées'))} <small class="muted">(${hiddenCount})</small></label>` : ''}</div>
             <p class="muted" data-fp-none hidden>${esc(T('Aucune sorte de champ ne correspond.'))}</p>${groups}</div>`;

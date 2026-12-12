@@ -87,6 +87,16 @@ body.k-print-doc .h-fx-priv, body.k-print-doc .data-row:has(.h-fx-priv), body.is
 .h-fx-maudio audio { width: 100%; max-width: 360px; }
 .h-fx-mvideo { display: block; max-width: 100%; max-height: 300px; border: 2px solid var(--ink); }
 .h-fx-mfile { overflow-wrap: anywhere; }
+/* 📊 tableur : un lien de téléchargement, l'aperçu d'un CSV en texte (lib/tableurs.php) */
+.h-fx-mtable { display: grid; gap: 4px; min-width: 0; max-width: 100%; }
+.h-fx-tprev > summary { cursor: pointer; }
+.h-fx-tscroll { max-width: 100%; overflow-x: auto; border: 2px solid var(--ink); background: var(--paper); margin-top: 4px; }
+.h-fx-ttable { border-collapse: collapse; font-size: .85em; }
+.h-fx-ttable td { border: 1px solid var(--ink); padding: 2px 6px; white-space: pre; max-width: 18em; overflow: hidden; text-overflow: ellipsis; }
+.h-fx-ttable td.is-formula { font-style: italic; text-decoration: underline dotted; }
+.h-fx-lbtable { display: grid; gap: 8px; justify-items: center; align-content: center; padding: 12px; min-width: 0; max-width: 100%; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--blue); }
+.h-fx-lbtable[hidden] { display: none; }
+.h-fx-lbicon { font-size: 3em; line-height: 1; }
 .h-fx-vbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
 .h-fx-fbtn { cursor: pointer; }
 .h-fx-vbar .is-on { background: #c0261c; border-color: #c0261c; color: #fff; }

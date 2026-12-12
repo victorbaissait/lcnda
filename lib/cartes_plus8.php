@@ -293,7 +293,7 @@ function cp8_media_kind(array $m): string
     $t = cp8_fold((string) $m['media_type'] . ' ' . (string) ($m['media_subject_type'] ?? '')); $title = cp8_fold((string) $m['title'] . ' ' . (string) $m['document_title']);
     if ((string) ($m['postcard_group'] ?? '') !== '' || str_contains($t, 'postcard') || str_contains($title, 'carte postale')) { return 'postcard'; }
     if (preg_match('/\b(acte|act|record|registre|certificate|etat civil)\b/', $t . ' ' . $title)) { return 'act'; }
-    if (preg_match('/\b(document|pdf|letter|lettre|text)\b/', $t) || preg_match('/\.(pdf|txt|docx?)$/i', (string) $m['filename'])) { return 'doc'; }
+    if (preg_match('/\b(document|pdf|letter|lettre|text|table)\b/', $t) || preg_match('/\.(pdf|txt|docx?|xlsx|ods|csv)$/i', (string) $m['filename'])) { return 'doc'; } // 📊 un tableur : un document, jamais une photo
     return 'photo';
 }
 

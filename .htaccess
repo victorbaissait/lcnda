@@ -32,10 +32,12 @@ Options -Indexes
 # Dossier media/ (photos, documents reçus, fichiers importés) : comme router.php, jamais une page ni un script.
 # Un fichier .php, .phtml… arrivé là n'est jamais exécuté (règle « seuls les scripts PHP à la racine » ci-dessus) ; une page .html,
 # un dessin .svg ou un .xml ne s'ouvre jamais comme une page de l'app (CSP « sandbox » : ni script, ni accès à l'app) et se télécharge.
+# 📊 Les tableurs (.xlsx, .ods, .csv : lib/tableurs.php) aussi, toujours en téléchargement (l'apostrophe devant les formules d'un CSV
+# n'est ajoutée que par router.php, le serveur de l'app).
 <IfModule mod_version.c>
 <IfVersion >= 2.4>
     <IfModule mod_headers.c>
-        <If "%{REQUEST_URI} =~ m#/media/.*\.(html?|xhtml|shtml|svgz?|xml|xsl|js|mjs|md)$#i">
+        <If "%{REQUEST_URI} =~ m#/media/.*\.(html?|xhtml|shtml|svgz?|xml|xsl|js|mjs|md|xlsx|ods|csv)$#i">
             Header always set X-Content-Type-Options "nosniff"
             Header always set Content-Security-Policy "sandbox; default-src 'none'"
             Header always set Content-Disposition "attachment"

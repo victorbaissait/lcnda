@@ -5,7 +5,9 @@
  * (heritage-champs-textes.js, chargé avant).
  *   34 🖼 Un média déjà dans l'app (le menu de choix commun window.LCNDA_PICKER) · 35 🏷 Image annotée (des zones nommées, glissées sur l'image)
  *   36 🎙 Enregistrer sa voix au micro (MediaRecorder) · 37 ✍️ Dessin à main levée ou signature (une image PNG)
- *   38 📎 Fichier (PDF, image, son, vidéo : ce qu'accepte upload.php). Essais : tests/test-champs-plus-3.js */
+ *   38 📎 Fichier (PDF, image, son, vidéo, 📊 tableur .xlsx/.ods/.csv : ce qu'accepte upload.php). Essais : tests/test-champs-plus-3.js,
+ *   tests/test-upload-tableurs.js. 📊 Un tableur n'est jamais ouvert par l'app : un lien de téléchargement, et pour un CSV un aperçu
+ *   en texte des premières lignes (api.php?action=table_preview, lib/tableurs.php) ; LCNDA_EXT.tableurs sert aussi la visionneuse. */
 (() => {
     'use strict';
     const F = window.LCNDA_FIELDS, K = window.LCNDA_EXT?.champsKit; if (!F || !K) return;
@@ -16,8 +18,11 @@
     const fire = el => el?.dispatchEvent(new Event('input', {bubbles: true}));
     const ONLY = [['', 'Tous les médias'], ['image', 'Images'], ['audio', 'Sons'], ['video', 'Vidéos'], ['pdf', 'Documents PDF']];
     const PICK_TYPE = {image: 'image', audio: 'audio', video: 'video', pdf: ''};
-    const ACCEPT = {'': 'image/*,audio/*,video/*,application/pdf', image: 'image/*', audio: 'audio/*', video: 'video/*', pdf: 'application/pdf'};
-    const onlyEditor = (f, lab) => `<label>${esc(T(lab))}<select data-be="only">${ONLY.map(([k, l]) => `<option value="${k}" ${(f.only || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>`;
+    const ACCEPT = {'': 'image/*,audio/*,video/*,application/pdf', image: 'image/*', audio: 'audio/*', video: 'video/*', pdf: 'application/pdf',
+        table: '.xlsx,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.spreadsheet,text/csv'};
+    const ONLY_FILE = [...ONLY, ['table', 'Tableurs (.xlsx, .ods, .csv)']]; // 📊 seulement le champ « Fichier » (réglage rangé sous « only »)
+    const isTable = name => /\.(xlsx|ods|csv)$/i.test(String(name || ''));
+    const onlyEditor = (f, lab, list = ONLY) => `<label>${esc(T(lab))}<select data-be="only">${list.map(([k, l]) => `<option value="${k}" ${(f.only || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>`;
     const ref = v => { const o = obj(v); return Number(o.id) > 0 ? o : null; };
     const mmss = s => `${Math.floor((Number(s) || 0) / 60)}:${String(Math.round(Number(s) || 0) % 60).padStart(2, '0')}`;
     /** un média montré : image (🔍 la visionneuse), son, vidéo, ou lien vers le fichier ↗ */
@@ -27,8 +32,44 @@
         if (mt === 'image') return `<button type="button" class="h-fx-mimg ${cls}" data-fx-zoom="${esc(o.f)}" data-fx-zoom-id="${Number(o.id)}" data-fx-zoom-t="${esc(t)}" title="${esc(T('🔍 Voir en grand'))}"><img src="${esc(u)}" alt="${esc(t)}" loading="lazy"></button>`;
         if (mt === 'audio') return `<span class="h-fx-maudio ${cls}"><audio controls preload="none" src="${esc(u)}"></audio>${t ? `<small>${esc(t)}</small>` : ''}</span>`;
         if (mt === 'video') return `<video class="h-fx-mvideo ${cls}" controls preload="none" src="${esc(u)}"></video>`;
+        if (mt === 'table') return tableView(o, u, cls);
         return `<a class="h-fx-mfile ${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">📄 ${esc(t || o?.f || T('Fichier'))} ↗</a>`;
     }
+    /* ═════════ 📊 un tableur : téléchargé, jamais ouvert ; un CSV montre ses premières lignes en texte ═════════ */
+    /** le lien ⤓ (attachment côté serveur) et, pour un CSV déjà gardé, l'aperçu replié */
+    function tableView(o, u, cls = '') {
+        const name = o?.t || o?.f || T('Tableur'), csv = /\.csv$/i.test(o?.f || o?.t || ''), ext = (/\.(xlsx|ods|csv)$/i.exec(o?.f || '') || [''])[0];
+        const file = ext && !name.toLowerCase().endsWith(ext.toLowerCase()) ? name + ext : name; // le nom du téléchargement garde son extension
+        return `<span class="h-fx-mtable ${cls}"><a class="h-fx-mfile" href="${esc(u)}" download="${esc(file)}" title="${esc(T('Télécharger le tableur (jamais ouvert dans l’app)'))}">📊 ${esc(name)} ⤓</a>${csv && Number(o?.id) > 0 && o?.f ? `<details class="h-fx-tprev" data-fx-tprev="${Number(o.id)}"><summary>${esc(T('👁 Aperçu des premières lignes'))}</summary><div data-fx-tprev-body></div></details>` : ''}</span>`;
+    }
+    /** l'aperçu d'un CSV : chaque cellule en texte échappé ; une cellule « formule » (= + - @) montrée comme du texte, jamais calculée */
+    function tablePreviewHtml(r) {
+        if (!r || !r.preview) return `<p class="muted">${esc(T('Pas d’aperçu pour ce tableur : télécharge-le pour l’ouvrir avec ton tableur.'))}</p>`;
+        if (!r.rows?.length) return `<p class="muted">${esc(T('Ce tableur est vide.'))}</p>`;
+        const flagged = r.rows.some(row => row.some(c => c.f));
+        return `<div class="h-fx-tscroll"><table class="h-fx-ttable"><tbody>${r.rows.map(row => `<tr>${row.map(c => `<td${c.f ? ` class="is-formula" title="${esc(T('Formule montrée comme du texte, jamais calculée'))}"` : ''}>${esc(c.v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+            <small class="muted">${esc(T('Aperçu en lecture seule'))}${r.more ? ` · ${esc(T('les premières lignes seulement'))}` : ''}${flagged ? ` · ${esc(T('les formules sont montrées comme du texte'))}` : ''}</small>`;
+    }
+    async function loadTablePreview(det) {
+        const body = det.querySelector('[data-fx-tprev-body]'); if (!body || det.dataset.loaded) return; det.dataset.loaded = '1';
+        body.textContent = T('Chargement…');
+        try { const id = Number(det.dataset.fxTprev) || 0, r = A().api ? await A().api('table_preview', {id}) : await fetch(`api.php?action=table_preview&id=${id}`).then(x => x.json());
+            if (r?.error) throw new Error(r.error); body.innerHTML = tablePreviewHtml(r); }
+        catch (e) { delete det.dataset.loaded; body.textContent = e.message || T('Aperçu impossible.'); }
+    }
+    document.addEventListener('toggle', e => { const d = e.target; if (d?.matches?.('details[data-fx-tprev]') && d.open) loadTablePreview(d); }, true);
+    /** la visionneuse (app.js renderLightboxItem) : un tableur n'est jamais affiché comme une image ; null : le cadre se cache */
+    function lightbox(item, url) {
+        const img = document.getElementById('lightbox-image'); if (!img) return;
+        let box = document.getElementById('lightbox-table');
+        if (!item) { if (box) { box.hidden = true; box.innerHTML = ''; } return; }
+        if (!box) { box = Object.assign(document.createElement('div'), {id: 'lightbox-table', className: 'h-fx-lbtable'}); img.insertAdjacentElement('afterend', box); }
+        img.hidden = true; img.removeAttribute('src'); box.hidden = false;
+        const o = {id: Number(item.id) || 0, f: item.filename || '', t: item.title || item.filename || '', mt: 'table'};
+        box.innerHTML = `<span class="h-fx-lbicon" aria-hidden="true">📊</span><p>${esc(T('Un tableur ne s’ouvre pas dans l’app : télécharge-le pour le lire avec ton tableur.'))}</p>${tableView(o, url || mediaSrc(o.f))}`;
+        const det = box.querySelector('details[data-fx-tprev]'); if (det) { det.open = true; loadTablePreview(det); }
+    }
+    (window.LCNDA_EXT = window.LCNDA_EXT || {}).tableurs = {view: tableView, previewHtml: tablePreviewHtml, lightbox, isTable};
     const preview = (box, html) => { const p = box.querySelector('[data-fx-mprev]'); if (p) p.innerHTML = html; };
     const hidden = (c, o) => `<input type="hidden" name="${c.name}" value="${esc(JSON.stringify(o ? {id: Number(o.id) || 0, f: o.f || '', t: o.t || '', mt: o.mt || '', ...(o.dur ? {dur: o.dur} : {})} : {}))}">`;
     const readRef = (box, c, extra = {}) => { const h = val(box, c.name); if (!h) return undefined; const o = json(h.value, {}); return Number(o.id) > 0 ? {id: Number(o.id), ...extra(o)} : ''; };
@@ -164,9 +205,9 @@
         toText: (f, v) => (ref(v) ? `✍️ ${f.mode === 'sign' ? T('une signature') : T('un dessin')}` : '')});
 
     /* ═════════ 38 📎 Fichier (PDF…) : upload.php et ses contrôles ═════════ */
-    F.register({type: 'file', icon: '📎', label: 'Fichier', help: 'Un PDF, un scan, un son… envoyé avec les contrôles habituels des médias', cat: 'media',
+    F.register({type: 'file', icon: '📎', label: 'Fichier', help: 'Un PDF, un scan, un son, un tableur… envoyé avec les contrôles habituels des médias', cat: 'media',
         defaults: () => ({only: ''}),
-        editorHtml: f => onlyEditor(f, 'Quels fichiers accepter'),
+        editorHtml: f => onlyEditor(f, 'Quels fichiers accepter', ONLY_FILE),
         valueEditorHtml: (f, v, c) => { const o = ref(v);
             return `<div class="h-fx-file" data-fx-file>${hidden(c, o)}<p class="h-fx-vbar"><label class="button small secondary h-fx-fbtn">⤒ ${esc(T('Choisir un fichier…'))}<input type="file" accept="${ACCEPT[f.only || ''] || ACCEPT['']}" data-fx-ffile hidden></label><output class="muted" data-fx-fstate aria-live="polite"></output>${removeBtn(o)}</p><div class="h-fx-mprev" data-fx-mprev>${mediaView(o)}</div></div>`; },
         bind: (box, f, c) => {
@@ -175,7 +216,7 @@
             bindClear(box, f, c, redraw);
             box.querySelector('[data-fx-ffile]')?.addEventListener('change', async e => {
                 const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; out.textContent = T('Envoi…');
-                try { const id = await upload(file, file.name, {title: file.name.replace(/\.[a-z0-9]+$/i, '')}); const mt = /^image\//.test(file.type) ? 'image' : /^audio\//.test(file.type) ? 'audio' : /^video\//.test(file.type) ? 'video' : 'pdf';
+                try { const id = await upload(file, file.name, {title: file.name.replace(/\.[a-z0-9]+$/i, '')}); const mt = isTable(file.name) ? 'table' : /^image\//.test(file.type) ? 'image' : /^audio\//.test(file.type) ? 'audio' : /^video\//.test(file.type) ? 'video' : 'pdf';
                     const o = {id, f: '', t: file.name, mt}; h.value = JSON.stringify(o); redraw({...o, _src: URL.createObjectURL(file)}); fire(h); out.textContent = T('Envoyé ✓'); }
                 catch (err) { out.textContent = ''; if (window.LCNDA_UI?.fail) window.LCNDA_UI.fail(box.querySelector('.h-fx-fbtn'), err.message); else A().toast?.(err.message, 'error'); }
             });

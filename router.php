@@ -36,6 +36,24 @@ function router_serve_media(string $relative, bool $noStore = false): bool
         'mp4' => 'video/mp4', 'mov' => 'video/quicktime', 'webm' => 'video/webm',
     ];
     $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+    // 📊 un tableur (lib/tableurs.php) : toujours en téléchargement (attachment, nosniff), jamais affiché ni exécuté ;
+    // un CSV est servi avec une apostrophe devant les cellules qui seraient calculées (= + - @…), le fichier gardé n'est pas touché
+    if (in_array($ext, ['xlsx', 'ods', 'csv'], true)) {
+        require_once __DIR__ . '/lib/tableurs.php';
+        header($noStore ? 'Cache-Control: no-store, private' : 'Cache-Control: private, no-cache');
+        if ($ext !== 'csv') {
+            tableur_serve_headers($ext, basename($file));
+            header('Content-Length: ' . (int) filesize($file));
+            if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') { while (ob_get_level() > 0) { ob_end_clean(); } readfile($file); }
+            return true;
+        }
+        $raw = (string) file_get_contents($file);
+        $body = tableur_csv_neutralize($raw);
+        tableur_serve_headers('csv', basename($file), tableur_csv_encoding($raw));
+        header('Content-Length: ' . strlen($body));
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') { while (ob_get_level() > 0) { ob_end_clean(); } echo $body; }
+        return true;
+    }
     // Type inconnu (ex. svg) : téléchargement brut, jamais interprété par le navigateur.
     $type = $types[$ext] ?? 'application/octet-stream';
 

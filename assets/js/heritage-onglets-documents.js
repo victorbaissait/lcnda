@@ -44,11 +44,12 @@
     const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
     /* ─── la sorte d'un document : pastille K8 grise (PHOTO, ACTE, LETTRE…) ─── */
-    const SORTS = [['photo', '📷', 'Photo'], ['acte', '📄', 'Acte'], ['lettre', '✉️', 'Lettre'], ['carte', '🗺', 'Carte'], ['livret', '📒', 'Livret'], ['document', '📄', 'Document'], ['son', '🔊', 'Son'], ['video', '🎬', 'Vidéo']];
+    const SORTS = [['photo', '📷', 'Photo'], ['acte', '📄', 'Acte'], ['lettre', '✉️', 'Lettre'], ['carte', '🗺', 'Carte'], ['livret', '📒', 'Livret'], ['document', '📄', 'Document'], ['son', '🔊', 'Son'], ['video', '🎬', 'Vidéo'], ['tableur', '📊', 'Tableur']];
     function sortOf(d) {
         const t = fold(`${d.title} ${d.subject}`), mt = fold(d.media_type);
         if (mt === 'audio') return 'son';
         if (mt === 'video') return 'video';
+        if (mt === 'table' || /\.(xlsx|ods|csv)$/i.test(d.filename || '')) return 'tableur'; // 📊 un tableur (lib/tableurs.php) : téléchargé, jamais ouvert
         if (d.corr || /\b(lettre|courrier|carte postale|correspondance|telegramme)\b/.test(t)) return /carte postale/.test(t) ? 'carte' : 'lettre';
         if (/\b(carte|plan|cadastr|matrice)/.test(t)) return 'carte';
         if (/\b(livret|carnet|passeport)\b/.test(t)) return 'livret';

@@ -6,7 +6,7 @@ declare(strict_types=1);
  * registre : lib/champs_plus.php). Les fichiers arrivent tous par upload.php (jeton, consultation et invités refusés, formats et
  * tailles contrôlés) ; le champ ne garde que le numéro du média, relu ici dans la table media (nom de fichier, titre, sorte).
  *   34 mediapick (un média déjà dans l'app) · 35 annoimg (une image + des zones nommées) · 36 voice (un son enregistré au micro)
- *   37 drawing (un dessin / une signature, image PNG) · 38 file (un fichier : PDF, image, son, vidéo — ce qu'accepte upload.php)
+ *   37 drawing (un dessin / une signature, image PNG) · 38 file (un fichier : PDF, image, son, vidéo, tableur .xlsx/.ods/.csv — ce qu'accepte upload.php)
  */
 
 /** un média de l'app, relu dans la base : ['id', 'f' (fichier), 't' (titre), 'mt' (sorte)] ; null s'il n'existe pas ou n'est pas d'une sorte permise */
@@ -22,7 +22,8 @@ function champs_plus_media_ref(PDO $pdo, mixed $v, array $types = []): ?array
     return ['id' => (int) $m['id'], 'f' => (string) $m['filename'], 't' => mb_substr(trim((string) $m['title']), 0, 200), 'mt' => $mt];
 }
 
-const CHAMPS_PLUS_ACCEPT = ['' => [], 'image' => ['image'], 'audio' => ['audio'], 'video' => ['video'], 'pdf' => ['pdf', 'document']];
+// 📊 'table' : tableurs .xlsx, .ods, .csv (lib/tableurs.php : contrôlés par upload.php, servis en téléchargement seulement) ; réglage rangé sous « only »
+const CHAMPS_PLUS_ACCEPT = ['' => [], 'image' => ['image'], 'audio' => ['audio'], 'video' => ['video'], 'pdf' => ['pdf', 'document'], 'table' => ['table']];
 $cp_accept = static fn(array $f): string => is_string($f['only'] ?? null) && array_key_exists($f['only'], CHAMPS_PLUS_ACCEPT) ? $f['only'] : '';
 $cp_ref = static fn(array $f, mixed $v, PDO $pdo, array $types): array => champs_plus_media_ref($pdo, $v, $types) ?? [];
 $cp_pct = static fn(mixed $v): float => round(max(0.0, min(100.0, champs_plus_num($v) ?? 0.0)), 3);
@@ -61,5 +62,12 @@ champs_plus_register('file', [
     'field' => static fn(array $f): array => ['only' => $cp_accept($f)],
     'value' => static fn(array $f, mixed $v, PDO $pdo): array => $cp_ref($f, $v, $pdo, CHAMPS_PLUS_ACCEPT[$cp_accept($f)]),
     'text' => $cp_title,
+    // 🔒 consultation / invités : un fichier relié à une personne vivante ou à une fiche confidentielle n'est pas montré (comme les autres médias)
+    'load' => static function (array $f, mixed $v, PDO $pdo): mixed {
+        $id = is_array($v) ? (int) ($v['id'] ?? 0) : 0;
+        if ($id <= 0 || !(function_exists('kiosk_state') && !empty(kiosk_state()['on']))) { return $v; }
+        if (!function_exists('ep_media_private')) { require_once __DIR__ . '/enquete_photo.php'; }
+        return empty(ep_media_private($pdo, [$id])[$id]) ? $v : [];
+    },
 ]);
 unset($cp_accept, $cp_ref, $cp_pct, $cp_title);

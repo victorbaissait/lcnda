@@ -271,7 +271,7 @@
     };
     const mediaUrl = m => m ? `media/${encodeURIComponent(m.filename)}` : '';
     const BT = () => ext.boardTx; // 📜 lignes d'actes transcrits, images légères à l'écran (heritage-board-tx.js)
-    const kindOfMedia = m => { const t = String(m?.media_type || ''), f = String(m?.filename || '').toLowerCase(); if (/^(audio|video|pdf)$/.test(t)) return t; if (/\.(mp3|m4a|wav|ogg|flac|aiff?)$/.test(f)) return 'audio'; if (/\.(mp4|mov|webm|m4v)$/.test(f)) return 'video'; if (/\.pdf$/.test(f)) return 'pdf'; return 'image'; };
+    const kindOfMedia = m => { const t = String(m?.media_type || ''), f = String(m?.filename || '').toLowerCase(); if (/^(audio|video|pdf|table)$/.test(t)) return t; if (/\.(xlsx|ods|csv)$/.test(f)) return 'table'; if (/\.(mp3|m4a|wav|ogg|flac|aiff?)$/.test(f)) return 'audio'; if (/\.(mp4|mov|webm|m4v)$/.test(f)) return 'video'; if (/\.pdf$/.test(f)) return 'pdf'; return 'image'; };
     /* Les fiches posées : lues ensemble (une requête pour toutes), relues à chaque ouverture du tableau (elles suivent les fiches) */
     const personCache = new Map(), fullCache = new Map(), pq = new Map();
     let pqT = 0;
@@ -616,6 +616,7 @@
                     if (k === 'image') { const full = mediaUrl(m), now = BT()?.displayNow(full), url = BT() ? now?.url : full; return `<img class="h-bi-img" data-bd-full="${esc(full)}"${url ? ` src="${esc(url)}"` : ''} alt="" draggable="false" decoding="async">${it.text ? `<div class="h-bi-caption">${esc(it.text)}</div>` : ''}`; } // c) à l'écran : la copie légère (≤ 2048 px, entière) ; l'original pour l'export
                     if (k === 'video') return `<video class="h-bi-img" src="${esc(mediaUrl(m))}" controls preload="metadata"></video>`;
                     if (k === 'audio') return `<div class="h-bi-card h-bi-audio"><strong>🎧 ${title}</strong><audio src="${esc(mediaUrl(m))}" controls preload="none"></audio></div>`;
+                    if (k === 'table') return `<div class="h-bi-card h-bi-pdf"><span class="h-bi-big">📊</span><strong data-i18n-off>${title}</strong><small>${esc(i18n('Tableur · double-clic pour le télécharger'))}</small></div>`; // 📊 jamais d'aperçu vivant (lib/tableurs.php)
                     return it.preview ? `<iframe class="h-bi-frame" src="${esc(mediaUrl(m))}" title="${title}"></iframe>` : `<div class="h-bi-card h-bi-pdf"><span class="h-bi-big">📄</span><strong data-i18n-off>${title}</strong><small>${esc(i18n('PDF · double-clic pour l’ouvrir'))}</small></div>`;
                 }
                 case 'txcrop': return BT() ? BT().html(it, media) : `<div class="h-bi-card">📜 ${esc(it.title || '')}</div>`;

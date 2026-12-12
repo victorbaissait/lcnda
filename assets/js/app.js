@@ -3903,11 +3903,12 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     }
     function normalizedMediaType(item){
         const declared=String(item?.media_type||'').toLowerCase();
-        if(['image','photo','audio','video','pdf'].includes(declared))return declared==='photo'?'image':declared;
+        if(['image','photo','audio','video','pdf','table'].includes(declared))return declared==='photo'?'image':declared; // 📊 table : un tableur (lib/tableurs.php), jamais affiché comme une image
         const text=[item?.mime_type,item?.content_type,item?.filename,item?.thumbnail,item?.title].filter(Boolean).join(' ').toLowerCase();
         if(/\b(audio\/|\.mp3\b|\.wav\b|\.aif\b|\.aiff\b|\.aifc\b|\.m4a\b|\.ogg\b|\.flac\b)/.test(text))return 'audio';
         if(/\b(video\/|\.mp4\b|\.mov\b|\.m4v\b|\.webm\b|\.avi\b|\.mkv\b)/.test(text))return 'video';
         if(/\b(application\/pdf|\.pdf\b)/.test(text))return 'pdf';
+        if(/\.(xlsx|ods|csv)\b/.test(text))return 'table';
         return 'image';
     }
     function mediaFilterTokens(item){
@@ -3916,12 +3917,13 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(type==='audio')tokens.push({value:'audio',label:'Audio'});
         else if(type==='video')tokens.push({value:'video',label:'Vidéo'});
         else if(type==='image')tokens.push({value:'photo',label:'Photos'});
+        else if(type==='table')tokens.push({value:'table',label:'Tableurs'});
         if(String(item.census_ids||'').trim())tokens.push({value:'__census',label:'Documents du recensement'});
         if(Number(item.is_person_photo)||String(item.is_person_photo)==='1')tokens.push({value:'__person_photo',label:'Photo de la personne'});
         return tokens;
     }
     function mediaFilterValue(item){return mediaFilterTokens(item).map(token=>token.value).join(',');}
-    function mediaFilterSelect(media){const ordered=[['all','Tous'],['photo','Photos'],['audio','Audio'],['video','Vidéo']];const present=new Set(media.flatMap(item=>mediaFilterTokens(item).map(token=>token.value)));return `<label class="media-filter-label">Afficher <select id="person-media-filter">${ordered.filter(([value])=>value==='all'||present.has(value)).map(([value,label])=>`<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join('')}</select></label>`;}
+    function mediaFilterSelect(media){const ordered=[['all','Tous'],['photo','Photos'],['audio','Audio'],['video','Vidéo'],['table','Tableurs']];const present=new Set(media.flatMap(item=>mediaFilterTokens(item).map(token=>token.value)));return `<label class="media-filter-label">Afficher <select id="person-media-filter">${ordered.filter(([value])=>value==='all'||present.has(value)).map(([value,label])=>`<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join('')}</select></label>`;}
     function mediaOrderPreference(personId){
         try{return JSON.parse(localStorage.getItem(`genealogie-media-order-${personId}`)||'null')||{mode:'chrono',ids:[]};}catch(_){return {mode:'chrono',ids:[]};}
     }
@@ -3986,6 +3988,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(type==='pdf')return 'PDF';
         if(type==='audio')return 'AUDIO';
         if(type==='video')return 'VIDÉO';
+        if(type==='table')return 'TABLEUR';
         return 'IMG';
     }
     // Icônes SVG (fiables, contrairement aux glyphes texte ♪/▶ qui peuvent ne pas
@@ -4003,7 +4006,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const label=mediaTypeShortLabel(item);
         if(type==='audio')return `<span class="pdf-mark media-type-mark media-type-icon media-type-audio">${mediaTypeAudioGlyphSvg(28)}<small>${escapeHtml(label)}</small></span>`;
         if(type==='video')return `<span class="pdf-mark media-type-mark media-type-icon media-type-video">${mediaTypeVideoGlyphSvg(28)}<small>${escapeHtml(label)}</small></span>`;
-        const icon=type==='pdf'?'PDF':'IMG';
+        const icon=type==='pdf'?'PDF':type==='table'?'📊':'IMG';
         return `<span class="pdf-mark media-type-mark media-type-icon media-type-${escapeHtml(type)}"><b>${escapeHtml(icon)}</b><small>${escapeHtml(label)}</small></span>`;
     }
     // Petit picto SVG (audio / vidéo) accolé à l'étiquette texte, pour les vignettes
@@ -9008,9 +9011,11 @@ ${backupSectionHtml()}
         if(audio){audio.pause();audio.removeAttribute('src');audio.load();}
         if(pdf)pdf.removeAttribute('src');
         const mediaUrl=`media/${encodeURIComponent(item.filename)}${item._cacheBust?`?v=${encodeURIComponent(item._cacheBust)}`:''}`;
+        window.LCNDA_EXT?.tableurs?.lightbox?.(kind==='table'?item:null,mediaUrl); // 📊 un tableur : téléchargé ou aperçu en texte, jamais ouvert (heritage-champs-medias.js)
         if(kind==='pdf'&&pdf){pdf.hidden=false;pdf.src=mediaUrl;}
         else if(kind==='video'&&video){video.hidden=false;video.src=mediaUrl;}
         else if(kind==='audio'&&audio){audio.hidden=false;audio.src=mediaUrl;}
+        else if(kind==='table'){if(img){img.hidden=true;img.removeAttribute('src');}}
         else if(img){img.hidden=false;img.src=mediaUrl;img.alt=item.title||'Document généalogique';}
         if(canvas){canvas.hidden=!canTag;if(!canTag)canvas.innerHTML='';}
         $('#lightbox-counter').textContent=`DOCUMENT ${state.lightboxIndex+1} / ${state.lightboxMedia.length}`;

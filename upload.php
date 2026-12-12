@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/lib/bootstrap.php';
+require_once __DIR__ . '/lib/tableurs.php'; // 📊 .xlsx, .ods, .csv : contrôlés ici, servis en téléchargement seulement (router.php)
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_response(['error'=>'Méthode refusée'],405);
@@ -79,16 +80,20 @@ try {
         for($i=0;$i<$count;$i++){
             $name=is_array($files['name'])?$files['name'][$i]:$files['name'];$tmp=is_array($files['tmp_name'])?$files['tmp_name'][$i]:$files['tmp_name'];$error=is_array($files['error'])?$files['error'][$i]:$files['error'];$size=is_array($files['size'])?$files['size'][$i]:$files['size'];
             if($error!==UPLOAD_ERR_OK){ // dire pourquoi, en français
-                $extE=strtolower(pathinfo((string)$name,PATHINFO_EXTENSION));$okExt=array_merge(array_values($allowed),['jpeg','jpg','tif','tiff','aif','aiff','aifc','m4a','mov']);
-                if($extE!==''&&!in_array($extE,$okExt,true))throw new RuntimeException("Format non accepté : {$name} (ici : photos, PDF, sons ou vidéos).");
+                $extE=strtolower(pathinfo((string)$name,PATHINFO_EXTENSION));$okExt=array_merge(array_values($allowed),['jpeg','jpg','tif','tiff','aif','aiff','aifc','m4a','mov'],TABLEUR_EXTS);
+                if(($refused=tableur_refused_message((string)$name))!=='')throw new RuntimeException($refused);
+                if($extE!==''&&!in_array($extE,$okExt,true))throw new RuntimeException("Format non accepté : {$name} (ici : photos, PDF, sons, vidéos ou tableurs .xlsx, .ods, .csv).");
                 if($error===UPLOAD_ERR_INI_SIZE||$error===UPLOAD_ERR_FORM_SIZE)throw new RuntimeException("{$name} est trop gros pour être envoyé (au plus ".ini_get('upload_max_filesize')." par fichier avec les réglages actuels).");
                 if($error===UPLOAD_ERR_NO_FILE)throw new RuntimeException('Aucun fichier reçu : choisis-le à nouveau.');
                 if($error===UPLOAD_ERR_PARTIAL)throw new RuntimeException("L’envoi de {$name} a été interrompu : réessaie.");
                 throw new RuntimeException("Échec de l’import de {$name} : le serveur n’a pas pu le recevoir (code {$error}). Réessaie ; si ça recommence, redémarre LCNDA.");
             }
             if(($size??1)===0||@filesize($tmp)===0)throw new RuntimeException("Ce fichier est vide (0 octet) : {$name}.");
+            // 📊 un tableur (.xlsx, .ods, .csv) : son vrai contenu contrôlé (lib/tableurs.php : macros, liens externes, OLE, bombe ZIP, CSV binaire refusés) ; .xls, .xlsm… refusés
+            $tableExt=tableur_check((string)$tmp,(string)$name,(int)$size,$pdo);
+            if($tableExt!==null){$mime=TABLEUR_MIME[$tableExt];$mediaType='table';}else{
             $mime=(new finfo(FILEINFO_MIME_TYPE))->file($tmp);$ext=strtolower(pathinfo((string)$name,PATHINFO_EXTENSION));if(!isset($allowed[$mime])&&in_array($ext,['aif','aiff','aifc'],true))$mime=$ext==='aifc'?'audio/x-aifc':'audio/x-aiff';if(!isset($allowed[$mime]))throw new RuntimeException("Format non accepté : {$name}");
-            $mediaType=$mime==='application/pdf'?'pdf':(str_starts_with($mime,'audio/')?'audio':(str_starts_with($mime,'video/')?'video':'image'));
+            $mediaType=$mime==='application/pdf'?'pdf':(str_starts_with($mime,'audio/')?'audio':(str_starts_with($mime,'video/')?'video':'image'));}
             if($mediaType==='video'&&($_POST['audio_only']??'')==='1')$mediaType='audio'; // un mémo vocal enregistré (WebM sans image)
             if($isPostcard&&$mediaType!=='image')throw new RuntimeException('Une carte postale recto/verso doit contenir uniquement deux images.');
             // 📎 la taille la plus grande se règle (Réglages → Fichiers des médias, lib/media_limits.php) : 100 Mo conseillés pour une image ou un document, 250 Mo pour un son ou une vidéo
@@ -97,7 +102,7 @@ try {
             if($size>$limitMb*1024*1024)throw new RuntimeException($isAudioVideo?i18n_t('{name} dépasse {n} Mo, la taille la plus grande réglée pour un son ou une vidéo (Réglages → Fichiers des médias).',['name'=>$name,'n'=>$limitMb]):i18n_t('{name} dépasse {n} Mo, la taille la plus grande réglée pour une image ou un document (Réglages → Fichiers des médias).',['name'=>$name,'n'=>$limitMb]));
             // une image immense est gardée ; seuls les outils qui la décodent (vignettes, Mieux voir, lecture, retouche) ne la traiteront pas
             if($mediaType==='image'&&($big=media_image_too_big($tmp,$pdo)))$bigNotices[$name]=media_too_big_message($big);
-            $stored=bin2hex(random_bytes(16)).'.'.$allowed[$mime];$destination=MEDIA_DIR.'/'.$stored;if(!move_uploaded_file($tmp,$destination))throw new RuntimeException("Impossible de copier {$name}");$movedFiles[]=$destination;
+            $stored=bin2hex(random_bytes(16)).'.'.($tableExt??$allowed[$mime]);$destination=MEDIA_DIR.'/'.$stored;if(!move_uploaded_file($tmp,$destination))throw new RuntimeException("Impossible de copier {$name}");$movedFiles[]=$destination;
             $postcardSide=$isPostcard?($i===0?'recto':'verso'):(($isGroupedUpload&&$count>1)?'image '.($i+1):'');
             $mediaTitle=$title!==''?($count>1?"{$title} — ".($postcardSide?:pathinfo($name,PATHINFO_FILENAME)):$title):pathinfo($name,PATHINFO_FILENAME);if($postcardSide&&stripos($mediaTitle,$postcardSide)===false)$mediaTitle.=' — '.$postcardSide;
 	            $pdo->prepare('INSERT INTO media(title,media_type,filename,thumbnail,document_reference,document_title,document_url,document_pages,postcard_group,postcard_side,is_person_photo,media_subject_type) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$mediaTitle,$mediaType,$stored,$mediaType==='image'?$stored:'',$documentReference,$documentTitle,$documentUrl,$documentPages,$postcardGroup,$postcardSide,$isPersonPhoto,$mediaSubjectType]);$mediaId=(int)$pdo->lastInsertId();

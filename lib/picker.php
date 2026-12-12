@@ -833,7 +833,7 @@ function picker_media_sort_sql(PDO $pdo): string
     $subject = picker_media_col($pdo, 'media_subject_type');
     $corr = picker_media_col($pdo, 'correspondence_type');
     return "CASE WHEN lower(m.media_type)='audio' THEN 'audio' WHEN lower(m.media_type)='video' THEN 'video'
-        WHEN lower(m.media_type) IN ('document','pdf') OR trim(COALESCE(m.document_title,''))<>'' OR trim(COALESCE(m.document_url,''))<>''
+        WHEN lower(m.media_type) IN ('document','pdf','table') OR trim(COALESCE(m.document_title,''))<>'' OR trim(COALESCE(m.document_url,''))<>''
             OR COALESCE({$subject},'') IN ('voter_card','id_card','driving_permit') OR trim(COALESCE({$corr},''))<>''
             OR picker_fold(m.title) LIKE 'acte %' OR picker_fold(m.title) LIKE 'registre%' OR picker_fold(m.title) LIKE 'contrat %'{$links} THEN 'document' ELSE 'photo' END";
 }
@@ -946,8 +946,8 @@ function picker_media(PDO $pdo, string $q, int $offset, int $limit, array $opts 
         . picker_media_col($pdo, 'media_subject_type') . ' AS subject, ' . picker_media_col($pdo, 'postcard_group') . ' AS postcard, ' . picker_media_col($pdo, 'correspondence_type') . ' AS corr'
         . (!empty($opts['with_text']) ? ", substr(COALESCE(m.transcription,''), 1, 20000) AS transcription, m.description" : '');
     [$total, $rows] = picker_page($pdo, $select, "FROM media m WHERE {$where}", 'm.id DESC', $params, $offset, $limit);
-    $types = ['image' => 'Photo', 'document' => 'Document', 'audio' => 'Audio', 'video' => 'Vidéo', 'pdf' => 'PDF'];
-    $icons = ['audio' => '🎧', 'video' => '🎬', 'document' => '📄', 'pdf' => '📄'];
+    $types = ['image' => 'Photo', 'document' => 'Document', 'audio' => 'Audio', 'video' => 'Vidéo', 'pdf' => 'PDF', 'table' => 'Tableur'];
+    $icons = ['audio' => '🎧', 'video' => '🎬', 'document' => '📄', 'pdf' => '📄', 'table' => '📊']; // 📊 tableur (lib/tableurs.php) : jamais de vignette
     return ['total' => $total, 'items' => array_map(static function ($r) use ($types, $icons) {
         $type = (string) $r['media_type'];
         $thumb = $type === 'image' ? (trim((string) $r['thumbnail']) ?: trim((string) $r['filename'])) : trim((string) $r['thumbnail']);

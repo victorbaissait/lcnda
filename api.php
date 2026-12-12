@@ -298,6 +298,10 @@ try {
     if ($action === 'graphs' || $action === 'graphs_write') { // 📈 mes graphiques et widgets rangés dans la base (lib/graphs.php)
         graphs_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if (!$isWrite && $action === 'table_preview') { // 📊 l'aperçu en texte des premières lignes d'un CSV (lib/tableurs.php ; consultation : rien d'un vivant ou d'une fiche confidentielle)
+        require_once __DIR__ . '/lib/tableurs.php';
+        try { json_response(tableur_preview_api($pdo, (int) ($_GET['id'] ?? 0))); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 404); }
+    }
     if ($action === 'puzzle' || $action === 'puzzle_write') { // 🧩 parties de puzzle (lib/puzzle.php)
         require_once __DIR__ . '/lib/puzzle.php';
         puzzle_dispatch($pdo, (string) $action, $isWrite, $payload);
