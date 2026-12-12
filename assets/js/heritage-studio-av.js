@@ -164,7 +164,7 @@
             ['cut', '✂️ Supprimer la sélection', 'sel'], ['keep', '⬚ Garder seulement la sélection', 'sel'], ['silence', '🔇 Silence', 'sel'],
             ['fadein', '↗ Fondu d’entrée', 'any'], ['fadeout', '↘ Fondu de sortie', 'any'], ['gain', '🔊 Volume…', 'any'], ['normalize', '📏 Normaliser', 'any'], ['lufs', '📢 Volume standard (LUFS)…', 'any'],
             ['denoise', '🧹 Réduire le souffle', 'any'], ['clarity', '🗣️ Voix plus nette', 'any'], ['hum', '〰️ Enlever le bourdonnement', 'any'], ['silences', '⏩ Raccourcir les longs blancs', 'all'], ['mono', '🎧 Mono', 'all'],
-            ['insert', '＋ Ajouter un son…', 'all'],
+            ['insert', '＋ Ajouter un son…', 'all'], ...(ext.audioFxPlus ? [['plusfx', i18n('🧰 Autres effets…'), 'any']] : []), // 🧰 heritage-audio-fx-plus.js
         ];
         const dl = bigDialog({eyebrow: 'MODIFIER LE SON', id: 'audio', title: projName || media.title || media.filename,
             bar: {icon: '🎧', undo: '<span class="ui-topbar-hist"><button type="button" class="icon-button small" data-avx-undo disabled data-shortcut="⌘Z" title="Annuler">↶</button><button type="button" class="icon-button small" data-avx-redo disabled data-shortcut="⇧⌘Z" title="Rétablir">↷</button></span><button type="button" class="button small secondary" data-au-studio title="Le 🎚️ Studio son : effets réglables à tout moment, spectre, zones, multipiste — ton travail suit">🎚️ Studio son</button>', exportAttrs: 'data-au-export', saveAttrs: 'data-au-saveproj', saveTitle: 'Enregistrer le projet son, pour y revenir plus tard (⌘S)'}, onClose: async () => { stop(); return !dirty || await A().confirmBox('Les modifications du son seront perdues.', {title: 'Fermer sans enregistrer les modifications ?', okLabel: 'Fermer sans enregistrer', danger: true}); },
@@ -325,6 +325,7 @@
             const busy = dl.querySelectorAll('[data-avx-op]'); busy.forEach(b => { b.disabled = true; }); help.textContent = 'Calcul…';
             try {
                 const sr = buf.sampleRate, ch = buf.numberOfChannels, [i0, i1] = range();
+                if (k === 'plusfx') { const fx = await ext.audioFxPlus.pick({buf, sel}); if (!fx) return; if (AE.FX[fx.type]?.lengthChange || !sel) setBuf(await AE.applyFx(buf, fx, {source: buf})); else await onRange(async p => AE.applyFx(p, fx, {source: p})); }
                 if (k === 'cut') { setBuf(concatBufs([sliceBuf(buf, 0, i0), sliceBuf(buf, i1, buf.length)].filter(b => b.length > 1), ch, sr)); cursor = i0 / sr; }
                 if (k === 'keep') { setBuf(sliceBuf(buf, i0, i1)); cursor = 0; }
                 if (k === 'silence') await onRange(async p => scale(p, 0));

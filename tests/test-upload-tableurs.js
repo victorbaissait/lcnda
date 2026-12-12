@@ -221,7 +221,10 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             const sel = '#workspace [data-be-i]:has([data-be="label"][value="Registre des baptêmes"]) [data-be="only"]';
             assert.strictEqual(await p.$eval(sel, e => e.value), 'table');
             assert.match(await p.$eval(`${sel} option[value="table"]`, e => e.textContent), /Tableurs \(\.xlsx, \.ods, \.csv\)/);
-            await p.click('#workspace [data-be-add="mediapick"]'); await sleep(200);
+            // « Un média de l’app » est réuni sous 🖼️ Médias et fichiers (tête « media » + réglage « comment ») depuis la fusion des doublons
+            await p.click('#workspace [data-fp] [data-be-add="media"]'); await sleep(200);
+            await p.selectOption('#workspace [data-be-fields] > [data-be-i]:last-child [data-be-variant]', 'mediapick'); await sleep(250);
+            assert.strictEqual(await p.$eval('#workspace [data-be-fields] > [data-be-i]:last-child', e => e.dataset.beType), 'mediapick');
             const picks = await p.$$eval('#workspace [data-be-i][data-be-type="mediapick"] [data-be="only"] option', x => x.map(o => o.value));
             assert.ok(picks.length && !picks.includes('table'), 'pas pour « Un média de l’app » : ' + picks);
             await p.click('#workspace [data-be-cancel]'); await sleep(300);

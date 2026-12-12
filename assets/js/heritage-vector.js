@@ -273,6 +273,7 @@
         const vm = VM();
         if (vm && !o._ghost && !vm.inTime(o)) return vm.ctx.editor ? `<g class="vx-ghost" opacity=".13">${objSvg({...o, _ghost: 1}, defs, pre, ui)}</g>` : ''; // hors de l'année choisie
         const id = ui === 'out' ? ` data-vx-out="${esc(o.id)}"` : ui ? ` data-vx="${esc(o.id)}"` : '';
+        if (o.fx && ext.vectorV1b) { const w = ext.vectorV1b.fxSvg(o, defs, pre, id, c => objSvg(c, defs, pre, false)); if (w) return w; } // ✨ ombre, lueur, fusion (heritage-vector-v1b.js)
         if (o.map && vm) { const r = vm.svg(o, defs, pre, id, MAPPASS); if (r !== null) return r; }
         if (o.type === 'msym' || o.type === 'mdeco') return '';
         if (o.type === 'group') {
@@ -292,6 +293,7 @@
             return `<g${id}${rotAttr(o)}>${guide}<text font-family="${esc(font(o.font))}" font-size="${n2(size)}"${o.bold ? ' font-weight="700"' : ''}${o.italic ? ' font-style="italic"' : ''} text-anchor="${al}"${num(o.ls) ? ` letter-spacing="${n2(o.ls)}"` : ''} ${o.halo ? `${styleAttrs({...o, fill: o.fill ?? '#000', stroke: o.halo, sw: size / 4}, defs, pre)} paint-order="stroke"` : styleAttrs({...o, fill: o.fill ?? '#000'}, defs, pre)}><textPath href="#${gid}" startOffset="${n2(clamp(num(o.start, 50), -100, 200))}%"${fit}><tspan dy="${n2(-num(o.offset))}">${esc(String(o.text || '').replace(/\n/g, ' ')) || ' '}</tspan></textPath></text></g>`;
         }
         if (o.type === 'image') return imgOk(o.src) ? `<image${id} href="${esc(o.src)}" x="${n2(o.x)}" y="${n2(o.y)}" width="${n2(o.w)}" height="${n2(o.h)}" preserveAspectRatio="none"${num(o.op, 1) < 1 ? ` opacity="${n2(num(o.op, 1))}"` : ''}${rotAttr(o)}/>` : '';
+        if (o.rc && ext.vectorV1b) { const v = ext.vectorV1b.rounded(o); if (v) return objSvg(v, defs, pre, ui); } // ◜ coins arrondis (heritage-vector-v1b.js)
         if (o.wp) { const v = ext.vectorPlus?.vary(o); if (v) return objSvg(v, defs, pre, ui); } // 〰 largeur variable (heritage-vector-plus.js)
         return `<path${id} d="${esc(shapeD(o))}" ${styleAttrs(o, defs, pre)}${rotAttr(o)}/>`;
     }
@@ -359,6 +361,7 @@
     /** dessine des objets dans un canevas (pour le Pathfinder et « contour en forme ») */
     function paintObj(g, o, mode = 'fill') {
         if (o.hidden) return;
+        if (o.rc && ext.vectorV1b) { const v = ext.vectorV1b.rounded(o); if (v) o = v; } // ◜ coins arrondis
         if (o.wp) { const v = ext.vectorPlus?.vary(o); if (v) o = v; } // 〰 largeur variable
         const b = box(o), r = num(o.rot) * Math.PI / 180;
         g.save();
@@ -539,7 +542,7 @@
     const INFO_KEYS = [['title', 200], ['author', 200], ['subject', 300], ['desc', 2000], ['keywords', 400], ['rights', 300], ['lang', 12], ['date', 40]];
     const cleanInfo = v => { const out = {}; if (v && typeof v === 'object') INFO_KEYS.forEach(([k, n]) => { const t = typeof v[k] === 'string' ? v[k].replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n) : ''; if (t) out[k] = t; }); return out; };
     const cleanFmt = o => { const out = {}; if (['mm', 'cm', 'px', 'in'].includes(o.unit)) out.unit = o.unit; if (Number(o.dpi) >= 36 && Number(o.dpi) <= 1200) out.dpi = Math.round(Number(o.dpi)); if (/^[A-Za-z0-9_:-]{1,40}$/.test(String(o.fmt || ''))) out.fmt = String(o.fmt); if (o.bleed !== undefined && o.bleed !== null && o.bleed !== '' && Number.isFinite(Number(o.bleed))) out.bleed = Math.round(clamp(Number(o.bleed), 0, 20) * 10) / 10; const info = cleanInfo(o.info); if (Object.keys(info).length) out.info = info; return out; };
-    const cleanDoc = d => { const o = d && typeof d === 'object' ? d : {}; return {w: clamp(num(o.w, 800), 10, 20000), h: clamp(num(o.h, 600), 10, 20000), bg: o.bg === 'transparent' ? 'transparent' : col(o.bg, '#ffffff'), grid: clamp(num(o.grid), 0, 500), snap: !!o.snap, objs: Array.isArray(o.objs) ? o.objs.filter(x => x && typeof x === 'object').slice(0, 20000) : [], ...cleanMap(o), ...cleanPages(o), ...(/^[a-z]{2,20}$/.test(o.kind || '') ? {kind: o.kind} : {}), ...(typeof o.blasonOn === 'boolean' ? {blasonOn: o.blasonOn} : {}), ...(o.persp && typeof o.persp === 'object' && ext.vectorPlus ? {persp: ext.vectorPlus.cleanPersp(o.persp)} : {}), ...cleanFmt(o)}; }; // kind : « tree » pour un arbre décoratif, etc.
+    const cleanDoc = d => { const o = d && typeof d === 'object' ? d : {}; return {w: clamp(num(o.w, 800), 10, 20000), h: clamp(num(o.h, 600), 10, 20000), bg: o.bg === 'transparent' ? 'transparent' : col(o.bg, '#ffffff'), grid: clamp(num(o.grid), 0, 500), snap: !!o.snap, objs: Array.isArray(o.objs) ? o.objs.filter(x => x && typeof x === 'object').slice(0, 20000) : [], ...cleanMap(o), ...cleanPages(o), ...(/^[a-z]{2,20}$/.test(o.kind || '') ? {kind: o.kind} : {}), ...(typeof o.blasonOn === 'boolean' ? {blasonOn: o.blasonOn} : {}), ...(o.persp && typeof o.persp === 'object' && ext.vectorPlus ? {persp: ext.vectorPlus.cleanPersp(o.persp)} : {}), ...cleanFmt(o), ...(ext.vectorV1b ? ext.vectorV1b.cleanDocExtra(o) : {})}; }; // kind : « tree » pour un arbre décoratif, etc.
     /** 📄 les pages d'un document à plusieurs faces (faire-part recto-verso, carte pliée, enveloppe) : des rectangles du plan de travail,
      *  chacun imprimé sur sa propre feuille ; panels = les volets (plis entre eux) ; back = le dos de la page d'avant (impression recto-verso) */
     function cleanPages(o) {
@@ -571,6 +574,8 @@
         if (ctx.id) { try { const r = await api('vector_doc', {id: ctx.id}); docId = r.id; name = r.name; doc = cleanDoc(r.doc); } catch (e) { return toast(e.message, 'error'); } }
         else if (ctx.doc) { doc = cleanDoc(ctx.doc); name = String(ctx.name || name).slice(0, 200); } // un dessin tout fait (arbre décoratif, faire-part…)
         let MP = null; const isPen = t => t === 'pen' || t === 'mline' || t === 'mzone';
+        let V1B = null; (ext.vectorV1b?.TOOLS || []).forEach(t => { if (!TOOLS.some(x => x[0] === t[0])) TOOLS.push(t); }); // ✂️ 🔪 🧽 ◒ (heritage-vector-v1b.js)
+        const v1bMenu = k => { const l = ext.vectorV1b?.MENU?.[k] || []; return l.length ? [['-'], ...l] : []; };
         let sel = [], tool = 'select', zoom = 1, panX = 0, panY = 0, dirty = false, hist = [], hi = -1, clip = null, penPath = null, nodeSel = null, lastBlazon = '';
         const dlg = document.createElement('dialog'); dlg.className = 'modal vx-dlg'; dlg.dataset.ownClose = '1';
         const menu = (label, items) => `<details class="vx-menu" data-tb="menu-${label}" data-tb-label="Menu ${label}"><summary>${label}</summary><div class="vx-menu-list">${items.map(([k, l, sc]) => k === '-' ? '<hr>' : `<button type="button" data-vx-cmd="${k}"><span>${l}</span>${sc ? `<kbd>${sc}</kbd>` : ''}</button>`).join('')}</div></details>`;
@@ -578,9 +583,9 @@
             <header class="vx-top"><span class="vx-logo">✒️</span><input class="vx-name" data-vx-name value="${esc(name)}" maxlength="200" aria-label="Nom du dessin" data-i18n-off>
                 <nav class="vx-menus" data-tbg="vx-menus" data-tbg-label="Menus du haut">${menu('Fichier', [['new', 'Nouveau dessin'], ['open', 'Ouvrir un dessin…'], ['save', 'Enregistrer', '⌘S'], ['-'], ['docformat', '📐 Format du document / plans de travail…'], ['docinfo', 'ℹ️ Informations du document…'], ['-'], ['import', '⤒ Importer de l’ordinateur (SVG, PNG, JPG, WEBP, GIF, BMP, fichier du dessin…)', '⌘I'], ['importmedia', '🖼 Une image de la base…'], ['-'], ['toshape', '🔷 Enregistrer comme forme (Mes formes)…'], ['tomedia', '🖼️ Enregistrer dans les médias d’une fiche…'], ['tosend', '📤 Envoyer vers…'], ['tocoat', '🛡️ Enregistrer comme image d’armoiries…']])}
                     ${menu('Édition', [['undo', 'Annuler', '⌘Z'], ['redo', 'Rétablir', '⇧⌘Z'], ['-'], ['cut', 'Couper', '⌘X'], ['copy', 'Copier', '⌘C'], ['paste', 'Coller', '⌘V'], ['dup', 'Dupliquer', '⌘D'], ['del', 'Supprimer', '⌫'], ['-'], ['all', 'Tout sélectionner', '⌘A'], ['none', 'Ne rien sélectionner', 'Échap']])}
-                    ${menu('Objet', [['blend', '⧉ Mélange de deux formes (étapes)…'], ['-'], ['group', 'Grouper', '⌘G'], ['ungroup', 'Dissocier', '⇧⌘G'], ['clipmask', 'Masque d’écrêtage (l’objet du dessus découpe les autres)', '⌘7'], ['unclip', 'Retirer le masque'], ['-'], ['front', 'Premier plan', '⇧⌘]'], ['fwd', 'Avancer', '⌘]'], ['back', 'Reculer', '⌘['], ['bottom', 'Arrière-plan', '⇧⌘['], ['-'], ['flipH', 'Retourner horizontalement'], ['flipV', 'Retourner verticalement'], ['rot90', 'Tourner de 90°'], ['-'], ['textpath', '➰ Texte sur une courbe…'], ['ornaments', '❦ Ornements anciens (fleurons, cadres, lettrines…)'], ['-'], ['topath', 'Convertir en tracé (points modifiables)'], ['outline', 'Contour du trait → forme'], ['simplify', 'Simplifier le tracé…'], ['-'], ['transform', 'Transformer… (échelle, inclinaison, copies)'], ['repeat_circle', 'Répétition en cercle…'], ['repeat_grid', 'Répétition en grille…'], ['-'], ['lock', '🔒 Verrouiller / déverrouiller'], ['hide', '🙈 Masquer'], ['showall', '👁 Tout afficher']])}
+                    ${menu('Objet', [['blend', '⧉ Mélange de deux formes (étapes)…'], ['-'], ['group', 'Grouper', '⌘G'], ['ungroup', 'Dissocier', '⇧⌘G'], ['clipmask', 'Masque d’écrêtage (l’objet du dessus découpe les autres)', '⌘7'], ['unclip', 'Retirer le masque'], ['-'], ['front', 'Premier plan', '⇧⌘]'], ['fwd', 'Avancer', '⌘]'], ['back', 'Reculer', '⌘['], ['bottom', 'Arrière-plan', '⇧⌘['], ['-'], ['flipH', 'Retourner horizontalement'], ['flipV', 'Retourner verticalement'], ['rot90', 'Tourner de 90°'], ['-'], ['textpath', '➰ Texte sur une courbe…'], ['ornaments', '❦ Ornements anciens (fleurons, cadres, lettrines…)'], ['-'], ['topath', 'Convertir en tracé (points modifiables)'], ['outline', 'Contour du trait → forme'], ['simplify', 'Simplifier le tracé…'], ['-'], ['transform', 'Transformer… (échelle, inclinaison, copies)'], ['repeat_circle', 'Répétition en cercle…'], ['repeat_grid', 'Répétition en grille…'], ['-'], ['lock', '🔒 Verrouiller / déverrouiller'], ['hide', '🙈 Masquer'], ['showall', '👁 Tout afficher'], ...v1bMenu('objet')])}
                     ${menu('Aligner', [['al_l', 'À gauche'], ['al_c', 'Au centre (horizontal)'], ['al_r', 'À droite'], ['al_t', 'En haut'], ['al_m', 'Au milieu (vertical)'], ['al_b', 'En bas'], ['-'], ['di_h', 'Répartir horizontalement'], ['di_v', 'Répartir verticalement'], ['-'], ['al_art', 'Centrer sur le plan de travail'], ['alto_sel', 'Aligner par rapport à la sélection'], ['alto_art', 'Aligner par rapport au plan de travail']])}
-                    ${menu('Pathfinder', [['pf_union', '⬤ Réunir'], ['pf_subtract', '◐ Soustraire (le dessous moins le reste)'], ['pf_intersect', '◑ Intersection'], ['pf_exclude', '◎ Exclure (là où ils se croisent)']])}
+                    ${menu('Pathfinder', [['pf_union', '⬤ Réunir'], ['pf_subtract', '◐ Soustraire (le dessous moins le reste)'], ['pf_intersect', '◑ Intersection'], ['pf_exclude', '◎ Exclure (là où ils se croisent)'], ...v1bMenu('pathfinder')])}
                     ${menu('Blason', [['blason', '🛡️ Créer un blason…'], ['charge', '⚜️ Ajouter un meuble (fleur de lys, lion, étoile…)…'], ['-'], ['hatch', '🖨 Hachures héraldiques (noir et blanc)'], ['unhatch', '🎨 Remettre les émaux en couleur'], ['-'], ['vectorize', '🪄 Vectoriser une image (refaire un blason scanné)…']])}
                     ${menu('Plan', [['map_on', '🗺️ Mode Plan (cartes) : oui / non'], ['map_tab', 'Palette du plan (routes, rivières, bâtiments…)'], ['-'], ['map_base', '🗺️ Fond de carte d’un lieu…'], ['map_ref', '🖼️ Image de référence (en transparence)…'], ['-'], ['map_layers', '🗂 Créer les calques d’un plan'], ['map_places', '📍 Lieux de la base sur le plan…'], ['map_links', '🔗 Objets reliés à la famille…'], ...(ext.vectorPlanItems || []).flatMap((x, i) => [...(i ? [] : [['-']]), [x.k, esc(x.label)]])])}
                     ${menu('Affichage', [['zin', 'Zoom avant', '⌘+'], ['zout', 'Zoom arrière', '⌘−'], ['zfit', '⤢ Ajuster à la fenêtre', '⌘0'], ['z100', '100 % (taille réelle)', '⌘1'], ['-'], ['grid', '▦ Grille…'], ['persp', '📐 Grille de perspective…'], ['smart', '🧲 Aimanter (bords et centres des objets) : oui / non'], ['folds', 'Repères de pli et noms des pages : oui / non']])}</nav>
@@ -806,7 +811,7 @@
         /* outils */
         function setTool(t) { if (penPath && (t !== tool || !isPen(t))) finishPen(); if (MP && /^m(line|zone|sym|label|deco)$/.test(t)) MP.choose(t); tool = t; dlg.querySelectorAll('[data-vx-tool]').forEach(b => b.classList.toggle('is-active', b.dataset.vxTool === t)); stage.dataset.tool = t;
             hint(({select: 'Clic : choisir (⇧ : en plus) · glisser : déplacer · poignées : agrandir, ⇧ garde les proportions · rond du haut : tourner (⇧ : par 15°)', direct: 'Glisse les points et leurs poignées · ⌥ clic sur un point : angle ↔ courbe · ⌫ : supprimer le point · double-clic sur un tracé : ajouter un point', pen: 'Clic : un point · glisser : une courbe (⌥ : casser la poignée) · ⇧ : angles de 45° · clic sur le 1er point : fermer · ⌫ : retirer le dernier point · Entrée, Échap ou double-clic : terminer · clic sur le bout d’un tracé ouvert choisi : le reprendre', pencil: 'Dessine à main levée : le trait est lissé', text: 'Clic : nouveau texte (écris-le dans « Propriétés »)', eyedrop: 'Clic sur un objet : sa couleur et son trait vont à la sélection', hand: 'Glisser : déplacer la vue (ou barre d’espace, ou la molette)', zoom: 'Clic : zoomer · ⌥ clic : dézoomer · ⌘ molette partout', spiral: 'Glisse depuis le centre : la taille et le départ de la spirale'}[t] || MP?.hint(t) || 'Glisse pour dessiner la forme · ⇧ : carré, cercle, angle droit').replace(/^[\s\S]*$/, x => i18n(x)));
-            drawUi(); }
+            drawUi(); V1B?.onTool(t); }
         function finishPen() {
             penHover = null; const zone = penPath?.map && VM()?.ZONES.some(z => z[0] === penPath.map.k);
             if (penPath && penPath.pts.length > (zone ? 2 : 1)) { if (zone) penPath.closed = true; const o = penPath; penPath = null; placeNew(o); commit(o.map ? o.name : 'Tracé à la plume'); } else { penPath = null; render(); }
@@ -827,6 +832,7 @@
             if (e.button !== 0) return;
             { const now = Date.now(), dbl = lastDown && now - lastDown.t < 400 && Math.hypot(e.clientX - lastDown.x, e.clientY - lastDown.y) < 6; lastDown = dbl ? null : {t: now, x: e.clientX, y: e.clientY}; if (dbl) { lastDblAt = now; handleDouble(e); return; } }
             const [x, y] = toDoc(e); svgEl.setPointerCapture(e.pointerId);
+            if (V1B?.owns(tool)) { drag = {v1b: true}; V1B.down(x, y, e, hitId(e)); return; } // ✂️ 🔪 🧽 ◒
             const h = e.target.closest('[data-vx-h]')?.dataset.vxH;
             if (tool === 'zoom') { const r = svgEl.getBoundingClientRect(); zoomAt(e.altKey ? 1 / 1.5 : 1.5, e.clientX - r.left, e.clientY - r.top); return; }
             const out = (tool === 'select' || tool === 'direct' || tool === 'eyedrop') && !e.target.closest('[data-vx]') ? e.target.closest('[data-vx-out]')?.dataset.vxOut : null;
@@ -874,6 +880,7 @@
         });
         svgEl.addEventListener('pointermove', e => {
             const [x, y] = toDoc(e); $('[data-vx-pos]').textContent = `x ${Math.round(x)} · y ${Math.round(y)}`;
+            if (V1B?.owns(tool) && (!drag || drag.v1b)) { V1B.move(x, y, e, !!drag); return; }
             if (!drag && isPen(tool) && penPath) { penHover = [x, y, e.shiftKey]; drawUi(); return; }
             if (drag?.ref && doc.ref) { doc.ref.x = drag.rx + x - drag.x; doc.ref.y = drag.ry + y - drag.y; drag.moved = true; drawRef(); return; }
             if (!drag) return;
@@ -944,6 +951,7 @@
         svgEl.addEventListener('pointerup', e => {
             const d = drag; drag = null; if (!d) return;
             if (d.pan) return;
+            if (d.v1b) { V1B?.up(); return; }
             if (d.ref) { if (d.moved) commit('Image de référence déplacée'); return; }
             if (d.marquee) { drawUi(); paintPanel(); return; }
             if (d.pen) { render(); return; }
@@ -1176,7 +1184,7 @@
             if (tab === 'map') { pane.innerHTML = MP ? MP.paneHtml() : '<p class="muted">Le mode Plan n’est pas chargé.</p>'; return; }
             if (tab === 'orn') { pane.innerHTML = ornPane(); return; }
             const list = selObjs(), o = list[0];
-            if (!o) { pane.innerHTML = `<div class="vx-form"><p class="muted">Choisis un objet (outil Sélection) pour changer ses couleurs, son trait, sa taille. Les couleurs ci-dessous seront celles des prochaines formes.</p>${SEC({title: 'Couleur', key: 'vx-color', open: true, body: `<h4>Remplissage par défaut</h4>${swatchRow('data-vx-dfill', defaults.fill)}<h4>Contour par défaut</h4>${swatchRow('data-vx-dstroke', defaults.stroke)}${fld('dsw', 'Épaisseur du contour', defaults.sw, {min: 0, max: 200, step: .5})}`})}</div>`; return; }
+            if (!o) { pane.innerHTML = `<div class="vx-form"><p class="muted">Choisis un objet (outil Sélection) pour changer ses couleurs, son trait, sa taille. Les couleurs ci-dessous seront celles des prochaines formes.</p>${SEC({title: 'Couleur', key: 'vx-color', open: true, body: `<h4>Remplissage par défaut</h4>${swatchRow('data-vx-dfill', defaults.fill)}<h4>Contour par défaut</h4>${swatchRow('data-vx-dstroke', defaults.stroke)}${fld('dsw', 'Épaisseur du contour', defaults.sw, {min: 0, max: 200, step: .5})}`})}${V1B ? V1B.noSelHtml(SEC) : ''}</div>`; return; }
             const b = rbox(o), many = list.length > 1, isText = o.type === 'text' || o.type === 'textpath', grp = o.type === 'group', paintable = o.type !== 'image' && !o.map && !['msym', 'mdeco'].includes(o.type);
             // Position et taille (+ aligner, répartir)
             const pos = `${!many ? `<div class="vx-grid4">${fld('x', 'X', n2(b.x))}${fld('y', 'Y', n2(b.y))}${fld('w', 'L', n2(b.w), {min: 0})}${fld('h', 'H', n2(b.h), {min: 0})}</div>` : ''}${fld('rot', 'Rotation', n2(o.rot || 0), {min: -360, max: 360, unit: '°'})}${alignBar(list.length)}`;
@@ -1220,7 +1228,8 @@
             const acts = `<div class="vx-row">${many ? '<button type="button" class="button small secondary" data-vx-cmd="group">Grouper</button>' : ''}${grp ? '<button type="button" class="button small secondary" data-vx-cmd="ungroup">Dissocier</button>' : ''}${['rect', 'ellipse', 'polygon', 'star'].includes(o.type) ? '<button type="button" class="button small secondary" data-vx-cmd="topath">Convertir en tracé</button>' : ''}<button type="button" class="button small secondary" data-vx-cmd="dup">Dupliquer</button><button type="button" class="button small danger" data-vx-cmd="del">Supprimer</button></div>`;
             const shapeTitle = {text: 'Texte', textpath: 'Courbe', image: 'Image', group: 'Groupe', path: 'Tracé', svgpath: 'Tracé'}[o.type] || 'Forme';
             pane.innerHTML = `<div class="vx-form"><h4>${many ? `${list.length} objets` : esc(o.name || o.type)}</h4>${!many && o.carteLibre ? `<p><button type="button" class="button small" data-vx-cl-edit="${esc(o.id)}">✎ ${esc(i18n('Modifier dans la Carte à dessiner'))}</button></p>` : ''}${!many && o.diagLink && ext.diagramCalques?.vectorPane ? ext.diagramCalques.vectorPane(o) : ''}
-                ${SEC({title: 'Position et taille', key: 'vx-pos', open: true, body: pos})}${SEC({title: 'Couleur', key: 'vx-color', open: true, body: color})}${isText ? SEC({title: 'Texte', key: 'vx-text', open: true, body: text}) : ''}${SEC({title: 'Effets', key: 'vx-fx', open: false, body: fx})}${shape.trim() ? SEC({title: shapeTitle, key: 'vx-shape', open: true, body: shape}) : ''}${acts}</div>`;
+                ${SEC({title: 'Position et taille', key: 'vx-pos', open: true, body: pos})}${SEC({title: 'Couleur', key: 'vx-color', open: true, body: color})}${isText ? SEC({title: 'Texte', key: 'vx-text', open: true, body: text}) : ''}${SEC({title: 'Effets', key: 'vx-fx', open: false, body: fx + (V1B && paintable ? V1B.fxHtml(o) : '')})}${shape.trim() ? SEC({title: shapeTitle, key: 'vx-shape', open: true, body: shape}) : ''}${V1B ? V1B.panelHtml(o, list, SEC) : ''}${acts}</div>`;
+            V1B?.mountFxPresets();
         }
         // une valeur du panneau → tous les objets choisis
         function setProp(k, v, el) {
@@ -1806,6 +1815,11 @@
             setTool: t => { if (penPath) finishPen(); setTool(t); }, paint: paintPanel, redraw: renderNoPanel, close: () => close(),
             reveal: id => { const f = findAny(id); if (!f) return; if (!samePath(f.path, scope) && !enterScope(f.path)) return; sel = [id]; setTool('select'); render(); },
             place: (objs, key) => { const layer = doc.objs.find(l => l.layer && l.mapLayer === key && !l.locked); if (layer) { layer.children = layer.children || []; layer.children.push(...objs); scope = [layer.id]; openGroups.add(layer.id); } else cur().push(...objs); sel = objs.map(o => o.id); }}) || null;
+        /* ⧈ ◜ ✂️ 🔪 🧽 ◒ ⊚ 🔣 🎨 ✨ ¶ (heritage-vector-v1b.js) */
+        V1B = ext.vectorV1b?.attach?.({dlg, doc: () => doc, cur, setCur, selObjs, selIds: () => sel.slice(), select: ids => { sel = ids; }, commit, redraw: renderNoPanel, uid, zoom: () => zoom, hi: () => hi, tool: () => tool, hint, toast,
+            undoable, undoLocal: (...a) => A().undoLocalChange(...a), defaults: () => defaults, scopeGroup: () => (scope.length ? scopeGroup() : null), placeNew, setTool: t => { if (penPath) finishPen(); setTool(t); },
+            showProps: key => { tab = 'props'; paintPanel(); const d = pane.querySelector(`details[data-ui-section="${key}"]`); if (d) { d.open = true; d.scrollIntoView({block: 'nearest'}); } }}) || null;
+        if (V1B) Object.assign(CMDS, V1B.cmds);
         /* 🗺🧩 menu Plan : données ouvertes et territoires (ext.vectorPlanItems, heritage-carto-donnees.js) */
         (ext.vectorPlanItems || []).forEach(x => { if (/^[a-z_]{2,30}$/.test(x.k || '') && !CMDS[x.k]) CMDS[x.k] = () => x.run({doc: () => doc, cur, commit, render, uid, fit, dlg, select: ids => { sel = ids; render(); }}); });
         /* départ */
@@ -1884,5 +1898,5 @@
     const sheetFor = (w, h) => { for (const [a, b] of [[794, 1123], [1123, 1587]]) { if (w <= a && h <= b) return [a, b]; if (w <= b && h <= a) return [b, a]; } return [w, h]; };
 
     ext.openVectorEditor = ctx => openEditor(ctx || {});
-    ext.vectorInternals = {boxPts, ptsD, shapeD, box, rbox, mapObj, toPath, dToPts, objSvg, docSvg, traceMask, rasterOp, vectorizeImage, importSvgText, parseTransform, makeBlason, TINCTURES, ESCUTCHEONS, DIVISIONS, ORDINARIES, CHARGE_KEYS, col, imgOk, unionBox, loopsD, svgCanvas, ringPts, revPts, guideD, pathLen, gradStops, patDef, HATCH, makePdf, sheetSvg, presetBox};
+    ext.vectorInternals = {boxPts, ptsD, shapeD, box, rbox, mapObj, toPath, dToPts, objSvg, docSvg, traceMask, rasterOp, vectorizeImage, importSvgText, parseTransform, makeBlason, TINCTURES, ESCUTCHEONS, DIVISIONS, ORDINARIES, CHARGE_KEYS, col, imgOk, unionBox, loopsD, svgCanvas, ringPts, revPts, guideD, pathLen, gradStops, patDef, HATCH, makePdf, sheetSvg, presetBox, paintObj}; // paintObj : ✂ Diviser, 🔪 cutter, 🧽 gomme (heritage-vector-v1b.js)
 })();

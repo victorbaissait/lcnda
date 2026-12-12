@@ -40,7 +40,7 @@
     const DROP = /^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|SVG|MATH|TEMPLATE|NOSCRIPT|LINK|META|BASE|FORM|INPUT|BUTTON|TEXTAREA|SELECT|OPTION|FRAME|FRAMESET|APPLET|AUDIO|VIDEO|SOURCE|TRACK|CANVAS|TITLE|HEAD|XML|PORTAL|DIALOG|SLOT)$/;
     const CSS_OK = new Set(['color', 'background-color', 'font-family', 'font-size', 'font-weight', 'font-style', 'font-variant', 'font-variant-caps', 'text-decoration', 'text-decoration-line', 'text-transform', 'text-align', 'text-indent', 'line-height', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'vertical-align', 'width', 'border', 'border-bottom', 'padding', 'letter-spacing']);
     const CLASSES = new Set(['wp-fn', 'wp-field', 'wp-person', 'wp-place', 'wp-cm', 'wp-ins', 'wp-del', 'wp-fig', 'wp-inl', 'wp-pb', 'wp-hr', 'wp-cols', 'wp-gen', 'wp-table', 'wp-xe', 'wp-ph', 'wp-tree', 'wp-media', 'is-done']);
-    const DATA = /^data-(st|cs|drop|keep|fn|kind|note|src|field|part|wp-person|wp-place|cm|tc|a|t|wrap|align|media|break|cols|gen|bd|xe|start|fmt)$/;
+    const DATA = /^data-(st|cs|drop|keep|fn|kind|note|src|field|part|wp-person|wp-place|cm|tc|a|t|wrap|align|media|break|cols|gen|bd|xe|start|fmt|ref|ff)$/; // ref, ff : renvois, légendes, champs de formulaire (heritage-traitement-texte-v1a.js)
     const srcOk = s => /^media\/[A-Za-z0-9._%\-]{1,240}$/.test(s) || /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
     const hrefOk = s => /^(https?:\/\/|mailto:|#)/i.test(s) && !/^\s*(javascript|data|vbscript):/i.test(s);
     function cleanCss(st, {paste = '', tag = ''} = {}) {

@@ -88,7 +88,7 @@
     const srcOk = s => s === '' || /^media\/[A-Za-z0-9._%\-]{1,240}$/.test(s) || /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(s);
 
     /* ═════════════ Texte riche : seulement ce qui est prévu (contre le code glissé dans un fichier) ═════════════ */
-    const TAGS = new Set(['P', 'DIV', 'SPAN', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'SUB', 'SUP', 'A', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'SMALL']);
+    const TAGS = new Set(['P', 'DIV', 'SPAN', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'SUB', 'SUP', 'A', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'SMALL', 'TABLE', 'CAPTION', 'THEAD', 'TBODY', 'TR', 'TH', 'TD']); // ▦ tableaux : heritage-layout-v1b.js
     const CSS_PROPS = new Set(['font-family', 'font-size', 'font-weight', 'font-style', 'font-variant', 'font-variant-caps', 'font-stretch', 'font-kerning', 'line-height', 'letter-spacing', 'word-spacing', 'color', 'background-color', 'text-decoration', 'text-decoration-line', 'text-transform', 'text-align', 'text-align-last', 'text-indent', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'padding-left', 'vertical-align', 'position', 'top', 'hyphens', 'white-space']);
     function cleanStyle(st) {
         const out = new Map(); // une propriété n'apparaît qu'une fois : la dernière gagne
@@ -107,6 +107,8 @@
                 else if ((k === 'data-ps' || k === 'data-cs') && /^[a-z0-9_-]{1,40}$/i.test(a.value)) { /* style de paragraphe / de caractère */ }
                 else if (k === 'data-fn' && n.tagName === 'SUP' && /^[a-z0-9_-]{1,40}$/i.test(a.value)) { /* appel de note (numéroté à l'affichage) */ }
                 else if (k === 'data-cm' && n.tagName === 'SPAN' && /^[a-z0-9_-]{1,40}$/i.test(a.value)) { /* passage commenté (relecture) */ }
+                else if ((k === 'colspan' || k === 'rowspan') && (n.tagName === 'TD' || n.tagName === 'TH') && /^[1-9]\d?$/.test(a.value)) { /* ▦ case fusionnée */ }
+                else if (k === 'data-xref' && n.tagName === 'SPAN' && /^[tnm]:[a-z0-9_-]{1,60}$/i.test(a.value)) { /* ↪ renvoi « voir page » (rempli à la mise en pages) */ }
                 else if (k === 'href' && n.tagName === 'A' && /^(https?:\/\/|mailto:|#)/i.test(a.value.trim())) { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); }
                 else if (k === 'target' || k === 'rel') { /* posés ci-dessus */ }
                 else n.removeAttribute(a.name);
@@ -204,6 +206,7 @@
         const info = window.LCNDA_FORMATS?.cleanInfo ? window.LCNDA_FORMATS.cleanInfo(d.info, ['title', 'author', 'subject', 'desc', 'keywords', 'lang', 'isbn']) : {}; if (Object.keys(info).length) out.info = info;
         if (/^[A-Za-z0-9_:-]{1,40}$/.test(String(P.fmt || ''))) out.page.fmt = String(P.fmt);
         if (['mm', 'cm', 'in'].includes(P.unit)) out.page.unit = P.unit;
+        Object.assign(out, ext.layoutV1b?.cleanExtra?.(d) || {}); // ¶ veuves et orphelines, 🔢 sections, 🏷 légendes (heritage-layout-v1b.js)
         return out;
     }
     /** Les commentaires de relecture : texte, auteur, réponses, résolu, suggestion de changement (remplacer « … » par « … ») */
@@ -363,6 +366,8 @@
     const isLeftPage = (doc, i) => doc.page.facing && (i + (doc.page.start || 1)) % 2 === 0;
     const pageMargins = (doc, i) => { const m = doc.page.margin, left = isLeftPage(doc, i); return {t: m.t, b: m.b, l: doc.page.facing ? (left ? m.o : m.i) : m.i, r: doc.page.facing ? (left ? m.i : m.o) : m.o}; };
     const layerOf = (doc, it) => doc.layers.find(l => l.id === it.layer) || doc.layers[0];
+    /** 🔢 le numéro affiché de la page i (sections en chiffres romains… : heritage-layout-v1b.js) */
+    const folioOf = (d, i) => (ext.layoutV1b?.folio ? ext.layoutV1b.folio(d, i) : i + (d.page.start || 1));
     function tokens(html, ctx) { return html.replace(/\{chapitre\}/g, esc(ctx.chapter || '')).replace(/\{page\}/g, String(ctx.pageNo)).replace(/\{pages\}/g, String(ctx.pages)).replace(/\{titre\}/g, esc(ctx.title || '')).replace(/\{date\}/g, new Date().toLocaleDateString('fr-FR')); }
     /** Habillage : les objets voisins repoussent le texte (zones taillées en flotteurs CSS shape-outside, d'un côté ou des deux) */
     function wrapFloats(doc, it, others) {
@@ -437,7 +442,7 @@
     const pageSize = (doc, i) => { const s = doc.pages[i]?.size; return s && s.w > 0 && s.h > 0 ? {w: s.w, h: s.h} : {w: doc.page.w, h: doc.page.h}; };
     function pageHtml(doc, i, ctx = {}) {
         const pg = doc.pages[i], master = doc.masters.find(m => m.id === pg.master), PS = pageSize(doc, i), W = px(PS.w), H = px(PS.h), m = pageMargins(doc, i);
-        const c = {...ctx, pageNo: i + (doc.page.start || 1), pages: doc.pages.length + (doc.page.start || 1) - 1, title: doc.title};
+        const c = {...ctx, pageNo: folioOf(doc, i), pages: doc.pages.length + (doc.page.start || 1) - 1, title: doc.title};
         if (master?.items.some(x => (x.html || '').includes('{chapitre}'))) c.chapter = chapterAt(doc, i);
         // une page à sa propre taille : les objets du gabarit (numéro, titre courant…) suivent ses bords
         const kx = PS.w / doc.page.w, ky = PS.h / doc.page.h, fitM = it => (kx === 1 && ky === 1 ? it : {...it, x: r1(it.x * kx), y: r1(it.y * ky), w: r1(it.w * kx), h: r1(it.h * ky)});
@@ -466,7 +471,7 @@
         for (; i < n; i += 2) out.push(i + 1 < n ? [i, i + 1] : [i]);
         return out;
     }
-    const BASE_CSS = `.ly-page{position:relative;overflow:hidden;flex:none;color:#111}.ly-item{position:absolute;transform-origin:50% 50%;box-sizing:border-box}.ly-svg{position:absolute;left:0;top:0;overflow:visible}.ly-txtbox{position:absolute;inset:0;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}.ly-txt{outline:none;column-fill:auto;height:auto;max-height:100%;overflow-wrap:break-word}.ly-txt p,.ly-txt h1,.ly-txt h2,.ly-txt h3,.ly-txt h4{margin:0}.ly-txt ul,.ly-txt ol{margin:0;padding-left:1.4em}.ly-txt a{color:inherit}.ly-wrapf{pointer-events:none}.ly-toc{display:flex;align-items:baseline;gap:.35em}.ly-toc .ly-tl{flex:1;min-width:1em;border-bottom:1px dotted currentColor;transform:translateY(-.3em)}.ly-toc .ly-tsp{flex:1}[data-cont]{text-indent:0!important}.ly-fnotes{margin-top:auto;padding-top:1mm;border-top:.5pt solid currentColor;flex:none}.ly-fnotes p,.ly-fnote{margin:0 0 .6mm;text-indent:0}.ly-fnote sup,.ly-fnotes sup{font-size:70%}sup[data-fn]{font-size:65%;line-height:0}`;
+    const BASE_CSS = `.ly-page{position:relative;overflow:hidden;flex:none;color:#111}.ly-item{position:absolute;transform-origin:50% 50%;box-sizing:border-box}.ly-svg{position:absolute;left:0;top:0;overflow:visible}.ly-txtbox{position:absolute;inset:0;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}.ly-txt{outline:none;column-fill:auto;height:auto;max-height:100%;overflow-wrap:break-word}.ly-txt p,.ly-txt h1,.ly-txt h2,.ly-txt h3,.ly-txt h4{margin:0}.ly-txt ul,.ly-txt ol{margin:0;padding-left:1.4em}.ly-txt a{color:inherit}.ly-wrapf{pointer-events:none}.ly-toc{display:flex;align-items:baseline;gap:.35em}.ly-toc .ly-tl{flex:1;min-width:1em;border-bottom:1px dotted currentColor;transform:translateY(-.3em)}.ly-toc .ly-tsp{flex:1}[data-cont]{text-indent:0!important}.ly-fnotes{margin-top:auto;padding-top:1mm;border-top:.5pt solid currentColor;flex:none}.ly-fnotes p,.ly-fnote{margin:0 0 .6mm;text-indent:0}.ly-fnote sup,.ly-fnotes sup{font-size:70%}sup[data-fn]{font-size:65%;line-height:0}` + (ext.layoutV1b?.CSS || '');
     /* ═════════════ Designs (modèles de départ) : intégrés à l'app, ou enregistrés par soi (is_design) ═════════════ */
     const THEMES = [
         {id: 'classique', name: 'Classique', titleFont: 'Garamond', bodyFont: 'Georgia', accent: '#7a2e2e', paper: '#fffdf8', text: '#2a2522', soft: '#7a6f66', light: '#f1e7dc', cover: 'frame', person: 'side', ornament: '❦'},
@@ -765,13 +770,15 @@
         let D = cleanDoc(doc), docId = id, docName = name, design = !!isDesign, dirty = false;
         let cur = 0, editMaster = null, sel = [], editingId = null, tool = 'select', zoom = 0.75, fillTarget = 'fill', guides = true, snapOn = true, preview = false, panel = 'pages', clip = null, savedRange = null, lastTextColor = '#111111';
         let act = ''; // ce qu'on vient de faire, pour l'historique
+        const v1bMenu = k => ext.layoutV1b?.MENU?.[k] || []; // 🔎 ▦ ↪ 🏷 ⤒ 🔢 ¶ 🖨 (heritage-layout-v1b.js)
+        let LV1B = null;
         const dl = document.createElement('dialog'); dl.className = 'modal ly-editor'; dl.dataset.dndOff = ''; dl.dataset.ownClose = '1'; // l'atelier a ses propres flèches : pas de poignée ⠿ de l'app (elle cassait la grille avec un seul calque)
         dl.innerHTML = `<div class="ly-top">
                 <span class="ly-brand">📐</span><input class="ly-name" data-ly-name value="${esc(docName)}" aria-label="Nom du document"><span class="ly-kind" data-ly-kind></span>
-                <span class="ly-menus" data-tbg="ly-menus" data-tbg-label="Menus du haut">${menu('Fichier', [['save', '💾 Enregistrer', '⌘S'], ['saveas', 'Enregistrer une copie…'], ['savedesign', '🎨 Enregistrer comme design…'], ['-'], ['docformat', '📐 Format du document…'], ['docinfo', 'ℹ️ Informations du document…'], ['-'], ['export', '⤓ Exporter (PDF, ePub, HTML, fichier)…'], ['-'], ['preflight', '✅ Contrôle avant impression…'], ['relink', '↻ Mettre à jour les objets dynamiques (photos, fiches, arbres)'], ['stylelib', '🎨 Mes styles (pour tous mes documents)…'], ['-'], ['close', 'Fermer']])}
-                ${menu('Édition', [['undo', '↶ Annuler', '⌘Z'], ['redo', '↷ Rétablir', '⇧⌘Z'], ['-'], ['cut', 'Couper', '⌘X'], ['copy', 'Copier', '⌘C'], ['paste', 'Coller', '⌘V'], ['dup', 'Dupliquer', '⌘D'], ['del', 'Supprimer', '⌫'], ['-'], ['all', 'Tout sélectionner', '⌘A'], ['none', 'Désélectionner', 'Échap']])}
-                ${menu('Objet', [['front', 'Premier plan', '⇧⌘]'], ['fwd', 'Avancer', '⌘]'], ['back', 'Reculer', '⌘['], ['bottom', 'Arrière-plan', '⇧⌘['], ['-'], ['lock', '🔒 Verrouiller / déverrouiller'], ['hide', '🙈 Masquer'], ['showall', '👁 Tout afficher'], ['-'], ['fitframe', 'Ajuster le cadre au contenu'], ['place', '🖼️ Placer une image (liée si elle vient de l’app)…'], ['placevec', '✒️ Placer un dessin vectoriel (arbre, carte, blason…)…'], ['-'], ['chain', '➜ Chaîner le bloc de texte vers un autre…'], ['autoflow', '⤵ Faire couler le texte sur de nouvelles pages'], ['unchain', 'Couper le chaînage'], ['-'], ['toc', '📑 Insérer une table des matières'], ['index', '🔤 Insérer un index des noms'], ['idxplaces', '📍 Insérer un index des lieux'], ['idxjobs', '🔨 Insérer un index des métiers'], ['-'], ['fnote', '¹ Insérer une note de bas de page…'], ['cite', '📚 Citer une source (en note)…'], ['notesblock', '🗒 Insérer les notes du chapitre'], ['biblio', '📚 Insérer la bibliographie'], ['-'], ['tree', '🌳 Insérer un arbre généalogique (objet dynamique)…'], ['dynperson', '👤 Insérer le texte d’une fiche (objet dynamique)…'], ['dynmeteo', '🌦 Encadré météo d’un événement…'], ['dyndiagram', '📊 Insérer un diagramme (objet dynamique)…'], ['-'], ['qr', '▦ Insérer un QR code (fiche, adresse, texte)…']])}
-                ${menu('Page', [['addend', '＋ Ajouter une page à la fin'], ['insert', '＋ Insérer des pages…'], ['duppage', 'Dupliquer la page'], ['delpage', '🗑 Supprimer la page'], ['-'], ['masters', '📄 Gabarit de plusieurs pages…'], ['-'], ['merge', '📨 Publipostage : une page par personne…'], ['mergesample', '📨 Page modèle de publipostage (avec des champs)'], ['-'], ['goto', 'Aller à la page…', '⌘J'], ['first', '⏮ Première page'], ['prev', '‹ Page précédente', 'Pg↑'], ['next', 'Page suivante ›', 'Pg↓'], ['last', 'Dernière page ⏭']])}
+                <span class="ly-menus" data-tbg="ly-menus" data-tbg-label="Menus du haut">${menu('Fichier', [['save', '💾 Enregistrer', '⌘S'], ['saveas', 'Enregistrer une copie…'], ['savedesign', '🎨 Enregistrer comme design…'], ['-'], ['docformat', '📐 Format du document…'], ['docinfo', 'ℹ️ Informations du document…'], ['-'], ['export', '⤓ Exporter (PDF, ePub, HTML, fichier)…'], ['-'], ['preflight', '✅ Contrôle avant impression…'], ['relink', '↻ Mettre à jour les objets dynamiques (photos, fiches, arbres)'], ['stylelib', '🎨 Mes styles (pour tous mes documents)…'], ...v1bMenu('fichier'), ['-'], ['close', 'Fermer']])}
+                ${menu('Édition', [['undo', '↶ Annuler', '⌘Z'], ['redo', '↷ Rétablir', '⇧⌘Z'], ['-'], ['cut', 'Couper', '⌘X'], ['copy', 'Copier', '⌘C'], ['paste', 'Coller', '⌘V'], ['dup', 'Dupliquer', '⌘D'], ['del', 'Supprimer', '⌫'], ['-'], ['all', 'Tout sélectionner', '⌘A'], ['none', 'Désélectionner', 'Échap'], ...v1bMenu('edition')])}
+                ${menu('Objet', [['front', 'Premier plan', '⇧⌘]'], ['fwd', 'Avancer', '⌘]'], ['back', 'Reculer', '⌘['], ['bottom', 'Arrière-plan', '⇧⌘['], ['-'], ['lock', '🔒 Verrouiller / déverrouiller'], ['hide', '🙈 Masquer'], ['showall', '👁 Tout afficher'], ['-'], ['fitframe', 'Ajuster le cadre au contenu'], ['place', '🖼️ Placer une image (liée si elle vient de l’app)…'], ['placevec', '✒️ Placer un dessin vectoriel (arbre, carte, blason…)…'], ['-'], ['chain', '➜ Chaîner le bloc de texte vers un autre…'], ['autoflow', '⤵ Faire couler le texte sur de nouvelles pages'], ['unchain', 'Couper le chaînage'], ['-'], ['toc', '📑 Insérer une table des matières'], ['index', '🔤 Insérer un index des noms'], ['idxplaces', '📍 Insérer un index des lieux'], ['idxjobs', '🔨 Insérer un index des métiers'], ['-'], ['fnote', '¹ Insérer une note de bas de page…'], ['cite', '📚 Citer une source (en note)…'], ['notesblock', '🗒 Insérer les notes du chapitre'], ['biblio', '📚 Insérer la bibliographie'], ['-'], ['tree', '🌳 Insérer un arbre généalogique (objet dynamique)…'], ['dynperson', '👤 Insérer le texte d’une fiche (objet dynamique)…'], ['dynmeteo', '🌦 Encadré météo d’un événement…'], ['dyndiagram', '📊 Insérer un diagramme (objet dynamique)…'], ['-'], ['qr', '▦ Insérer un QR code (fiche, adresse, texte)…'], ...v1bMenu('objet')])}
+                ${menu('Page', [['addend', '＋ Ajouter une page à la fin'], ['insert', '＋ Insérer des pages…'], ['duppage', 'Dupliquer la page'], ['delpage', '🗑 Supprimer la page'], ['-'], ['masters', '📄 Gabarit de plusieurs pages…'], ['-'], ['merge', '📨 Publipostage : une page par personne…'], ['mergesample', '📨 Page modèle de publipostage (avec des champs)'], ['-'], ['goto', 'Aller à la page…', '⌘J'], ['first', '⏮ Première page'], ['prev', '‹ Page précédente', 'Pg↑'], ['next', 'Page suivante ›', 'Pg↓'], ['last', 'Dernière page ⏭'], ...v1bMenu('page')])}
                 ${menu('Relecture', [['comment', '💬 Commenter le passage ou l’objet choisi…'], ['suggest', '✎ Suggérer une modification du texte choisi…'], ['reviewpanel', '🗂 Voir les commentaires'], ['-'], ['sendreview', '📨 Envoyer à un cousin (fichier de relecture)…'], ['importreview', '⤒ Importer les commentaires d’un cousin…'], ['annot', '📝 PDF annoté (avec les commentaires)…']])}
                 ${menu('Affichage', [['zin', 'Zoom avant', '⌘+'], ['zout', 'Zoom arrière', '⌘−'], ['zfit', '⤢ Ajuster à la fenêtre', '⌘0'], ['z100', '100 % (taille réelle)', '⌘1'], ['-'], ['guides', '📏 Repères et marges'], ['snap', '🧲 Aimanter'], ['preview', 'Aperçu (sans repères)', 'W']])}</span>
                 <span class="ly-hbtns" data-tbg="ly-hist" data-tbg-label="Annuler / rétablir (en haut)"><button type="button" class="ly-hbtn" data-ly-cmd="undo" title="Annuler (⌘Z)">↶</button><button type="button" class="ly-hbtn" data-ly-cmd="redo" title="Rétablir (⇧⌘Z)">↷</button></span><span class="ly-spacer"></span><span class="ly-state" data-ly-state data-ui-status></span>${ext.tbButton ? ext.tbButton('layout') : ''}<button type="button" class="button small secondary" data-ly-cmd="export" title="Exporter : PDF, ePub, HTML, impression, fichier du document">⤓ Exporter ▾</button><button type="button" class="button small" data-ly-cmd="save" title="Enregistrer" data-shortcut="⌘S">💾 Enregistrer</button>${ext.fullButton ? ext.fullButton('layout') : ''}<button type="button" class="icon-button" data-ly-cmd="close" aria-label="Fermer">×</button></div>
@@ -1034,7 +1041,7 @@
                     const dw = (w - s0.w) * sx / 2, dh = (hh - s0.h) * sy / 2, ncx = cx0 + dw * cos - dh * sin, ncy = cy0 + dw * sin + dh * cos;
                     it.w = r1(w); it.h = r1(hh); it.x = r1(ncx - w / 2); it.y = r1(ncy - hh / 2);
                 }
-                const el = board.querySelector(`.ly-item[data-id="${CSS.escape(it.id)}"]`); if (el) el.outerHTML = itemHtml(D, it, {pageNo: cur + 1, pages: D.pages.length, title: D.title, others: curList()});
+                const el = board.querySelector(`.ly-item[data-id="${CSS.escape(it.id)}"]`); if (el) el.outerHTML = itemHtml(D, it, {pageNo: folioOf(D, cur), pages: D.pages.length, title: D.title, others: curList()});
                 drawSel();
             };
             const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); commit(h === 'rot' ? 'Rotation' : 'Taille changée'); render(); };
@@ -1819,7 +1826,13 @@
                 autoflow: () => autoflow(),
                 mfolio: () => masterAdd('folio'), mrunning: () => masterAdd('running'), mchapter: () => masterAdd('chapter'), mfooter: () => masterAdd('footer'),
             };
-            await C[cmd]?.();
+            await (C[cmd] || lv1b()?.cmds[cmd])?.();
+        }
+        /** 🔎 ▦ ↪ 🏷 ⤒ 🔢 ¶ 🖨 : les outils de heritage-layout-v1b.js, branchés à la première commande */
+        function lv1b() {
+            return LV1B || (LV1B = ext.layoutV1b?.attach?.({doc: () => D, cur: () => cur, selIds: () => sel.slice(), select: ids => { sel = ids; drawSel(); renderPanel(); }, one, curList, commit, render, msg, undoable, goPage,
+                stopEditing: label => { if (editingId) stopEditing(label); }, editEl, restoreRange, sanitize: sanitizeHtml, box: i => box(D, i), textItem, shapeItem, nid, api, folio: i => folioOf(D, i), resolved: () => resolveDoc(D),
+                docForExport, download, slug, docName: () => docName, autoflow}) || null);
         }
         dl.addEventListener('click', e => {
             const c = e.target.closest('[data-ly-cmd]'); if (c) { e.preventDefault(); exec(c.dataset.lyCmd); return; }
@@ -1842,6 +1855,7 @@
             if (!dl.open || [...document.querySelectorAll('dialog[open]')].at(-1) !== dl) return;
             const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(), inField = e.target.closest?.('input, textarea, select') || (e.target.isContentEditable);
             if (mod && k === 's') { e.preventDefault(); save(); return; }
+            if (mod && k === 'f' && !e.shiftKey && ext.layoutV1b) { e.preventDefault(); exec('v1b_find'); return; } // 🔎 Rechercher et remplacer
             if (inField) { if (editingId && mod && k === 'z') return; return; }
             if (pen && e.key === 'Enter') { e.preventDefault(); finishPen(false); return; }
             if (pen && e.key === 'Escape') { e.preventDefault(); pen = null; pageEl()?.querySelector('.ly-penline')?.remove(); return; }
@@ -1931,6 +1945,7 @@
                     {id: 'epub', label: '📱 ePub', hint: 'liseuse, téléphone, tablette', ext: 'epub', quality: false, run: o => exportEpub(o.filename)},
                     {id: 'html', label: '🌐 HTML', hint: 'une page, photos comprises', ext: 'html', quality: false, run: o => exportHtml(o.filename)},
                     {id: 'annot', label: '📝 PDF annoté', hint: open ? `avec ${A().plural(open, 'commentaire')}` : 'avec les commentaires', ext: '', run: o => { exportPrint(o.bleed, {annot: true}); }},
+                    ...(lv1b() ? [lv1b().exportFormat()] : []),
                     {id: 'review', label: '💬 Relecture', hint: 'à envoyer à un cousin', ext: 'json', quality: false, run: o => exportReview(o.filename)},
                     {id: 'file', hint: 'le document (.json)', ext: 'json', run: o => exportJson(o.filename)},
                 ]});
@@ -2371,8 +2386,9 @@
         while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (!measureOverflow(doc, {...frame, html: part(null, mid)}, others)) lo = mid; else hi = mid - 1; }
         let k = lo; while (k > 0 && k < total && !/\s/.test(plain[k - 1]) && !/\s/.test(plain[k])) k--; // entre deux mots
         if (k <= 0) k = Math.max(1, lo);
+        const V1 = ext.layoutV1b; if (V1?.keepFit) k = V1.keepFit({doc, src, texts, at, part, total, k, measure: h => measureOverflow(doc, {...frame, html: h}, others), host: () => measureHost}); // ▦ ¶ (heritage-layout-v1b.js)
         let rest = part(k, null).replace(/^(\s*<(p|h\d|li|div)\b)/i, '$1 data-cont="1"'); // la suite d'un paragraphe coupé : pas de retrait de 1re ligne
-        return {fit: part(null, k), rest};
+        return V1?.fixSplit ? V1.fixSplit(part(null, k), rest, src, at(k)[0]) : {fit: part(null, k), rest};
     }
     const plainOf = html => { const d = document.createElement('div'); d.innerHTML = html || ''; return d.textContent || ''; };
     const fold = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -2380,8 +2396,8 @@
     /** Le document tel qu'il s'affiche : textes chaînés répartis de cadre en cadre, sommaires et index remplis */
     function resolveDoc(doc, {editingId = null} = {}) {
         const all = []; doc.pages.forEach((p, i) => p.items.forEach(it => all.push({it, i})));
-        const special = all.some(({it}) => it.next || it.auto || (it.type === 'text' && String(it.html || '').includes('data-fn'))); if (!special) return doc;
-        const key = editingId + '|' + JSON.stringify([doc.page, doc.paraStyles, doc.charStyles, doc.fn, doc.notes, doc.pages.map(p => p.items.filter(it => it.type === 'text').map(it => [it.id, it.html, it.x, it.y, it.w, it.h, it.next, it.auto, it.autoStyles, it.autoPs, it.columns, it.inset, it.gutter, (it.names || []).length, (it.terms || []).length]).concat(p.items.filter(it => it.wrap && it.wrap.mode !== 'none').map(it => [it.id, it.x, it.y, it.w, it.h, it.wrap.mode, it.wrap.off, it.hidden])))]);
+        const special = all.some(({it}) => it.next || it.auto || (it.type === 'text' && /data-fn|data-xref/.test(String(it.html || '')))); if (!special) return doc;
+        const key = editingId + '|' + JSON.stringify([doc.page, doc.paraStyles, doc.charStyles, doc.fn, doc.notes, doc.keep, doc.sections, doc.pages.map(p => p.items.filter(it => it.type === 'text').map(it => [it.id, it.html, it.x, it.y, it.w, it.h, it.next, it.auto, it.autoStyles, it.autoPs, it.columns, it.inset, it.gutter, (it.names || []).length, (it.terms || []).length]).concat(p.items.filter(it => it.wrap && it.wrap.mode !== 'none').map(it => [it.id, it.x, it.y, it.w, it.h, it.wrap.mode, it.wrap.off, it.hidden])))]);
         // seuls les textes sont recalculés (et gardés en mémoire) ; les autres objets viennent toujours du document, tels quels
         const live = V0 => { const tx = new Map(); V0.pages.forEach(p => p.items.forEach(x => { if (x.type === 'text') tx.set(x.id, x); })); return {...doc, pages: doc.pages.map(p => ({...p, items: p.items.map(x => { const c = x.type === 'text' && tx.get(x.id); return c ? {...x, html: c.html, ...(c._follow !== undefined ? {_follow: c._follow} : {}), ...(c._fn ? {_fn: c._fn} : {})} : x; })}))}; };
         if (resolveCache.key === key) return live(resolveCache.out);
@@ -2402,9 +2418,9 @@
             let html = '';
             if (it.auto === 'toc') {
                 const want = it.autoStyles?.length ? it.autoStyles : ['ps-chapter'], rows = [];
-                pageTexts.forEach((list, i) => list.forEach(t => { const d = document.createElement('div'); d.innerHTML = t.html || ''; d.querySelectorAll('[data-ps]').forEach(b => { const lvl = want.indexOf(b.dataset.ps); const txt = (b.textContent || '').replace(/\s+/g, ' ').trim(); if (lvl >= 0 && txt && !b.hasAttribute('data-cont')) rows.push({txt, lvl, page: i + start}); }); }));
+                pageTexts.forEach((list, i) => list.forEach(t => { const d = document.createElement('div'); d.innerHTML = t.html || ''; d.querySelectorAll('[data-ps]').forEach(b => { const lvl = want.indexOf(b.dataset.ps); const txt = (b.textContent || '').replace(/\s+/g, ' ').trim(); if (lvl >= 0 && txt && !b.hasAttribute('data-cont')) rows.push({txt, lvl, page: folioOf(V, i)}); }); }));
                 html = rows.map(r => `<p data-ps="${esc(it.autoPs || 'ps-body')}" class="ly-toc" style="margin-left:${r.lvl * 5}mm"><span>${esc(r.txt)}</span>${it.autoDots !== false ? '<i class="ly-tl"></i>' : '<i class="ly-tsp"></i>'}<span>${r.page}</span></p>`).join('') || '<p data-ps="ps-body"><em>' + i18n('(Le sommaire se remplit avec les paragraphes en style « Chapitre », ou ceux choisis dans Objet.)') + '</em></p>';
-            } else html = indexHtml(it, pageTexts, start);
+            } else html = indexHtml(it, pageTexts, start, n => folioOf(V, n - start));
             if (it.next) runChain(it, html); else it.html = html;
         });
         // 3. les notes de bas de page : numérotées dans l'ordre de lecture (à 1 à chaque chapitre ou page si demandé), en bas du bloc ou en fin de chapitre
@@ -2438,6 +2454,7 @@
             }
             if (it.next) runChain(it, html); else it.html = html;
         });
+        ext.layoutV1b?.afterResolve?.(V, i => folioOf(V, i)); // ↪ renvois « voir page X »
         resolveCache = {key, out: V};
         return live(V);
     }
@@ -2445,7 +2462,7 @@
     const INDEX_MARK = {index: 'cs-index', places: 'cs-index-place', jobs: 'cs-index-job'};
     const INDEX_EMPTY = {index: '(L’index se remplit avec les noms marqués en style de caractère « Nom à indexer », et les personnes de la généalogie trouvées dans le texte.)',
         places: '(L’index des lieux se remplit avec les mots marqués « Lieu à indexer », et les lieux de ta base trouvés dans le texte.)', jobs: '(L’index des métiers se remplit avec les mots marqués « Métier à indexer », et les métiers de ta base trouvés dans le texte.)'};
-    function indexHtml(it, pageTexts, start) {
+    function indexHtml(it, pageTexts, start, lab = n => n) {
         const kind = it.auto, map = new Map(), add = (name, page) => { const k = fold(name); if (!map.has(k)) map.set(k, {name, pages: new Set()}); map.get(k).pages.add(page); };
         const key = t => fold(t).split(/[^a-z0-9'-]+/).filter(Boolean).join(' ');
         const names = kind !== 'index' ? [] : (it.names || []).map(n => { const [f, l] = n.split('|'); return {f: f || '', l: l || '', k: key(`${f} ${l}`), r: key(`${l} ${f}`)}; }).filter(n => n.k.includes(' ') && n.k.length > 4);
@@ -2463,7 +2480,7 @@
         });
         const rows = [...map.values()].sort((a, b) => fold(a.name).localeCompare(fold(b.name)));
         let letter = '';
-        const pagesTxt = set => { const ps = [...set].sort((a, b) => a - b), out = []; for (let k = 0; k < ps.length; k++) { let j = k; while (j + 1 < ps.length && ps[j + 1] === ps[j] + 1) j++; out.push(j > k + 1 ? `${ps[k]}–${ps[j]}` : j === k + 1 ? `${ps[k]}, ${ps[j]}` : String(ps[k])); k = j; } return out.join(', '); };
+        const pagesTxt = set => { const ps = [...set].sort((a, b) => a - b), out = []; for (let k = 0; k < ps.length; k++) { let j = k; while (j + 1 < ps.length && ps[j + 1] === ps[j] + 1) j++; out.push(j > k + 1 ? `${lab(ps[k])}–${lab(ps[j])}` : j === k + 1 ? `${lab(ps[k])}, ${lab(ps[j])}` : String(lab(ps[k]))); k = j; } return out.join(', '); };
         return rows.map(r => { const l = fold(r.name)[0]?.toUpperCase() || '#'; const head = l !== letter ? `<p data-ps="ps-head">${esc(l)}</p>` : ''; letter = l; return `${head}<p data-ps="${esc(it.autoPs || 'ps-list')}">${esc(r.name)}, ${pagesTxt(r.pages)}</p>`; }).join('') || `<p data-ps="ps-body"><em>${esc(i18n(INDEX_EMPTY[kind] || ''))}</em></p>`;
     }
     /* ── Objets dynamiques : le texte d'une fiche de la généalogie ── */

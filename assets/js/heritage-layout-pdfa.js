@@ -112,6 +112,6 @@ ${author ? `<dc:creator><rdf:Seq><rdf:li>${xmlEsc(author)}</rdf:li></rdf:Seq></d
         const info = doc.info || {};
         return new Blob([build(pages, {title: info.title || name, author: info.author, subject: info.subject || info.desc, keywords: info.keywords, lang: info.lang})], {type: 'application/pdf'});
     }
-    ext.layoutPdfA = {build, icc, fromDoc};
+    ext.layoutPdfA = {build, icc, fromDoc, inline, fontsCss}; // inline, fontsCss : aussi pour 🖨 la sortie imprimeur (heritage-layout-v1b.js)
     if (typeof module === 'object' && module.exports) module.exports = {build, icc};
 })(typeof window !== 'undefined' ? window : globalThis);

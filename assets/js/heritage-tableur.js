@@ -114,12 +114,13 @@
         begin(label) { if (this.tx) { this.tx.depth++; return this.tx; } this.tx = {label, depth: 1, cells: new Map(), swaps: new Map(), metas: new Map(), sheets: this.wb.sheets.slice(), names: JSON.stringify(this.wb.names || {}), si: this.si, sel: {...this.sel}, structural: false, changed: new Map()}; return this.tx; }
         note(sh, k) { const p = X().parseAddr(k); if (!p) return; const si = this.wb.sheets.indexOf(sh); if (si < 0) return; let l = this.tx.changed.get(sh); if (!l) this.tx.changed.set(sh, l = []); l.push(p); }
         put(sh, k, cell) { // une cellule (null = vide)
+            if (ext.sheetGuard?.(this, sh, k)) return; // 🔒 cellule verrouillée d’une feuille protégée (heritage-tableur-v1a.js)
             const t = this.tx; const key = sh.id + '|' + k;
             if (!t.cells.has(key)) t.cells.set(key, {sh, k, before: sh.cells[k] ? {...sh.cells[k]} : null});
             if (cell == null || (cell.v == null && !cell.s && !cell.ref && !cell.note)) delete sh.cells[k]; else sh.cells[k] = cell;
             this.note(sh, k);
         }
-        swap(sh, cells) { const t = this.tx; if (!t.swaps.has(sh)) t.swaps.set(sh, {before: sh.cells}); sh.cells = cells; t.structural = true; }
+        swap(sh, cells) { if (ext.sheetGuard?.(this, sh, null)) return; const t = this.tx; if (!t.swaps.has(sh)) t.swaps.set(sh, {before: sh.cells}); sh.cells = cells; t.structural = true; }
         meta(sh) { const t = this.tx; if (!t.metas.has(sh)) t.metas.set(sh, {before: metaOf(sh)}); return sh; }
         commit() {
             const t = this.tx; if (!t || --t.depth > 0) return;
@@ -147,7 +148,7 @@
             const changed = new Map();
             t.swaps.forEach((x, sh) => { sh.cells = x[dir]; });
             t.cells.forEach(x => { if (x[dir]) x.sh.cells[x.k] = {...x[dir]}; else delete x.sh.cells[x.k]; const p = X().parseAddr(x.k); let l = changed.get(x.sh); if (!l) changed.set(x.sh, l = []); l.push(p); });
-            t.metas.forEach((x, sh) => { Object.assign(sh, JSON.parse(x[dir])); if (!JSON.parse(x[dir]).filter) delete sh.filter; if (!JSON.parse(x[dir]).color) delete sh.color; if (!JSON.parse(x[dir]).link) delete sh.link; if (!JSON.parse(x[dir]).pivot) delete sh.pivot; });
+            t.metas.forEach((x, sh) => { Object.assign(sh, JSON.parse(x[dir])); if (!JSON.parse(x[dir]).filter) delete sh.filter; if (!JSON.parse(x[dir]).color) delete sh.color; if (!JSON.parse(x[dir]).link) delete sh.link; if (!JSON.parse(x[dir]).pivot) delete sh.pivot; if (!JSON.parse(x[dir]).protect) delete sh.protect; });
             this.wb.sheets = (dir === 'before' ? t.sheets : t.sheetsAfter).slice();
             this.wb.names = JSON.parse(dir === 'before' ? t.names : t.namesAfter);
             this.si = Math.min(this.wb.sheets.length - 1, dir === 'before' ? t.si : t.siAfter);
@@ -182,7 +183,7 @@
         colAt(x) { const a = this.geometry().colX; let lo = 0, hi = a.length - 2; if (x <= 0) return 0; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (a[m] <= x) lo = m; else hi = m - 1; } return lo; }
         mergeOf(r, c) { const g = this.geometry(); for (const m of g.merges) if (r >= m.r0 && r <= m.r1 && c >= m.c0 && c <= m.c1) return m; return null; }
     }
-    const metaOf = sh => JSON.stringify({name: sh.name, color: sh.color || '', cols: sh.cols, rows: sh.rows, merges: sh.merges, freeze: sh.freeze, cf: sh.cf, dv: sh.dv, filter: sh.filter || null, hidden: !!sh.hidden, zebra: !!sh.zebra, link: sh.link || null, pivot: sh.pivot || null}); // link : plage tenue à jour (heritage-tableur-base.js)
+    const metaOf = sh => JSON.stringify({name: sh.name, color: sh.color || '', cols: sh.cols, rows: sh.rows, merges: sh.merges, freeze: sh.freeze, cf: sh.cf, dv: sh.dv, filter: sh.filter || null, hidden: !!sh.hidden, zebra: !!sh.zebra, link: sh.link || null, pivot: sh.pivot || null, protect: sh.protect || null}); // protect : 🔒 heritage-tableur-v1a.js ; link : plage tenue à jour (heritage-tableur-base.js)
 
     /* ═════════ Les menus du haut (E1) : chaque ligne a sa commande (data-xl-cmd), réglable dans les raccourcis ═════════ */
     const M = (cmd, label, key = '') => ({cmd, label, key});
@@ -356,6 +357,7 @@
                 if (S.isErr(v)) cls.push('is-err');
                 if (raw == null && v != null) cls.push('is-spill');
                 if (S.SSpark && v instanceof S.SSpark) { inner += sparkSvg(v, w, h); txt = ''; cls.push('has-spark'); } // 📈 MINIGRAPHIQUE
+                else if (ext.sheetCellExtra) { const x = ext.sheetCellExtra(v, w, h, this, r, c); if (x) { inner += x.html || ''; if (x.txt != null) txt = x.txt; if (x.cls) cls.push(x.cls); } } // 🔗 LIEN_HYPERTEXTE, 🖼 IMAGE, 🔒 (heritage-tableur-v1a.js)
                 let fill = st.fill, color = st.color, bold = st.b;
                 for (const rule of ctx.cf) if (r >= rule.g.r0 && r <= rule.g.r1 && c >= rule.g.c0 && c <= rule.g.c1) {
                     if (rule.op === 'scale') { if (typeof v === 'number' && rule.mx > rule.mn) inner += `<span class="xl-bar" style="width:${Math.round(((v - rule.mn) / (rule.mx - rule.mn)) * 100)}%"></span>`; continue; }
@@ -632,6 +634,7 @@
         startEdit(initial = null, {from = 'cell'} = {}) {
             if (this.edit) return;
             const [r, c] = this.act, sh = this.S(), dv = this.dvAt(r, c);
+            if (ext.sheetGuard?.(this, sh, X().addr(r, c), true)) return; // 🔒 (heritage-tableur-v1a.js)
             if (dv && (dv.kind === 'person' || dv.kind === 'place') && from === 'cell') return this.openPicker(dv.kind, initial || '', dv.allowFree !== false);
             const text = initial ?? this.editText(sh.cells[X().addr(r, c)]);
             this.edit = {si: this.si, r, c, from, enterMode: initial !== null && from === 'cell', orig: this.editText(sh.cells[X().addr(r, c)]), refs: []};

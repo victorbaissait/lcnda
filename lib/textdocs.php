@@ -121,6 +121,14 @@ function textdoc_check(mixed $data): array
         'set' => preg_match('/^[\w-]{1,30}$/', (string) ($data['set'] ?? '')) ? $data['set'] : 'classique',
         'track' => !empty($data['track']), 'meta' => ['author' => mb_substr(safe_text($data['meta']['author'] ?? ''), 0, 120), 'subject' => mb_substr(safe_text($data['meta']['subject'] ?? ''), 0, 200)]];
     if (isset($data['tab']) && is_numeric($data['tab'])) { $clean['tab'] = max(2, min(60, (float) $data['tab'])); }
+    // les réglages du document (heritage-traitement-texte-v1a.js) : objectif de mots, protection, numéros de ligne
+    if (isset($data['opts']) && is_array($data['opts'])) {
+        $o = $data['opts']; $opts = [];
+        if (is_numeric($o['goal'] ?? null) && (int) $o['goal'] > 0) { $opts['goal'] = min(10000000, (int) $o['goal']); }
+        if (in_array($o['protect'] ?? '', ['read', 'form'], true)) { $opts['protect'] = $o['protect']; if (is_string($o['hash'] ?? null) && preg_match('/^[0-9a-f]{64}$/', $o['hash'])) { $opts['hash'] = $o['hash']; } }
+        if (is_array($o['lines'] ?? null) && !empty($o['lines']['on'])) { $e = (int) ($o['lines']['every'] ?? 5); $opts['lines'] = ['on' => true, 'every' => in_array($e, [1, 2, 5, 10], true) ? $e : 5, 'restart' => ($o['lines']['restart'] ?? '') === 'doc' ? 'doc' : 'page']; }
+        if ($opts) { $clean['opts'] = $opts; }
+    }
     if (isset($data['tpl']) && is_string($data['tpl']) && preg_match('/^[\w-]{1,40}$/', $data['tpl'])) { $clean['tpl'] = $data['tpl']; }
     $info = ['words' => $words, 'sections' => count($sections), 'preview' => $first, 'heads' => $heads, 'pages' => max(1, (int) ($data['pages'] ?? 1) > 0 ? min(9999, (int) ($data['pages'] ?? 1)) : 1),
         'comments' => count(array_filter($comments, static fn($c) => !$c['done'])), 'tracked' => (bool) preg_match('#<(ins|del)\b[^>]*data-tc=#i', implode('', array_column($sections, 'html'))),
@@ -260,6 +268,8 @@ function versions_keep_identity(PDO $pdo, string $table, array $data): array
     $id = safe_int($data['restore_id'] ?? 0); $at = (string) ($data['created_at'] ?? '');
     $at = preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/', $at) ? str_replace('T', ' ', $at) : null;
     if ($id > 0) { $u = $pdo->prepare("SELECT 1 FROM $table WHERE id=?"); $u->execute([$id]); if ($u->fetchColumn()) { $id = 0; } }
+    // jamais un numéro au-delà de ceux déjà donnés (sinon AUTOINCREMENT pourrait être bloqué au plafond)
+    if ($id > 0) { $q = $pdo->prepare("SELECT seq FROM sqlite_sequence WHERE name=?"); $q->execute([$table]); if ($id > (int) $q->fetchColumn()) { $id = 0; } }
     return [$id > 0 ? $id : null, $id > 0 ? $at : null];
 }
 

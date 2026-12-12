@@ -77,6 +77,12 @@ function workbook_check(mixed $data): array
         foreach (['color' => 'string', 'filter' => 'array'] as $key => $type) { if (isset($sh[$key]) && gettype($sh[$key]) === $type) { $out[$key] = $sh[$key]; } }
         if (!empty($sh['hidden'])) { $out['hidden'] = true; }
         if (!empty($sh['zebra'])) { $out['zebra'] = true; }
+        // 🔒 feuille protégée (assets/js/heritage-tableur-v1a.js) : plages laissées libres, empreinte SHA-256 du mot de passe (facultatif)
+        if (is_array($sh['protect'] ?? null) && !empty($sh['protect']['on'])) {
+            $open = array_values(array_filter(array_map(static fn($r) => is_string($r) && preg_match('/^\$?[A-Z]{1,3}\$?\d{1,7}(:\$?[A-Z]{1,3}\$?\d{1,7})?$/', $r) ? $r : null, is_array($sh['protect']['open'] ?? null) ? array_slice($sh['protect']['open'], 0, 200) : [])));
+            $hash = is_string($sh['protect']['hash'] ?? null) && preg_match('/^[0-9a-f]{64}$/', $sh['protect']['hash']) ? $sh['protect']['hash'] : '';
+            $out['protect'] = ['on' => true, 'open' => $open, 'hash' => $hash];
+        }
         // 🔗 plage tenue à jour (lib/sheet_link.php, assets/js/heritage-tableur-base.js) : la source, ses colonnes et la clé de chaque ligne
         if (is_array($sh['link'] ?? null)) { $lj = json_encode($sh['link'], JSON_UNESCAPED_UNICODE); if ($lj !== false && strlen($lj) < 800000) { $out['link'] = $sh['link']; } }
         $sheets[] = $out; $rows += $maxR; $names[] = $name;
@@ -150,7 +156,7 @@ function delete_workbook(PDO $pdo, array $data): array
     workbook_ready($pdo);
     $id = safe_int($data['id'] ?? 0);
     $old = workbook_get($pdo, $id);
-    $undo = project_undo_keep($pdo, 'workbooks', $id); // ↶ Annuler (restore_project)
+    $undo = project_undo_keep($pdo, 'workbooks', $id, [['workbook_versions', 'workbook_id', $id]]); // ↶ Annuler (restore_project) : le classeur et ses 🕘 versions (parties avec lui, ON DELETE CASCADE)
     $pdo->prepare('DELETE FROM workbooks WHERE id=?')->execute([$id]);
     log_change($pdo, 'meta', 0, 'delete', 'Classeur supprimé : ' . $old['name']);
     return ['id' => $id, 'workbook' => $old, 'undo' => $undo];
@@ -163,4 +169,92 @@ function duplicate_workbook(PDO $pdo, array $data): array
     $name = mb_substr(safe_text($data['name'] ?? '') ?: ($old['name'] . ' (copie)'), 0, 200);
     $kind = in_array($data['kind'] ?? '', ['book', 'template'], true) ? $data['kind'] : $old['kind'];
     return save_workbook($pdo, ['name' => $name, 'kind' => $kind, 'data' => $old['data']]);
+}
+
+/* ═════════ 🕘 Versions d'un classeur (assets/js/heritage-tableur-v1a.js, comme celles du traitement de texte) ═════════ */
+const WORKBOOK_VERSIONS_MAX = 40; // versions automatiques gardées par classeur (les versions nommées restent)
+
+function workbook_versions_ready(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) { return; }
+    workbook_ready($pdo);
+    $pdo->exec("CREATE TABLE IF NOT EXISTS workbook_versions (id INTEGER PRIMARY KEY AUTOINCREMENT, workbook_id INTEGER NOT NULL, label TEXT NOT NULL DEFAULT '',
+        data_json TEXT NOT NULL DEFAULT '{}', cells INTEGER NOT NULL DEFAULT 0, auto INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (workbook_id) REFERENCES workbooks(id) ON DELETE CASCADE)");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_workbook_versions_wb ON workbook_versions(workbook_id, id)');
+    $done = true;
+}
+
+function workbook_versions(PDO $pdo, int $wbId): array
+{
+    workbook_versions_ready($pdo);
+    $s = $pdo->prepare('SELECT id, label, cells, auto, created_at FROM workbook_versions WHERE workbook_id=? ORDER BY id DESC'); $s->execute([$wbId]);
+    return array_map(static fn($r) => ['id' => (int) $r['id'], 'label' => (string) $r['label'], 'cells' => (int) $r['cells'], 'auto' => (int) $r['auto'], 'created_at' => $r['created_at']], $s->fetchAll());
+}
+
+function workbook_version(PDO $pdo, int $id): array
+{
+    workbook_versions_ready($pdo);
+    $s = $pdo->prepare('SELECT * FROM workbook_versions WHERE id=?'); $s->execute([$id]); $r = $s->fetch();
+    if (!$r) { throw new RuntimeException('Version introuvable.'); }
+    return ['id' => (int) $r['id'], 'workbook_id' => (int) $r['workbook_id'], 'label' => (string) $r['label'], 'cells' => (int) $r['cells'], 'auto' => (int) $r['auto'], 'created_at' => $r['created_at'], 'data' => json_decode((string) $r['data_json'], true) ?: new stdClass()];
+}
+
+function save_workbook_version(PDO $pdo, array $data): array
+{
+    workbook_versions_ready($pdo);
+    $wbId = safe_int($data['workbook_id'] ?? 0);
+    $e = $pdo->prepare('SELECT count(*) FROM workbooks WHERE id=?'); $e->execute([$wbId]);
+    if (!(int) $e->fetchColumn()) { throw new RuntimeException('Classeur introuvable : enregistre-le d’abord.'); }
+    [$clean, $info] = workbook_check($data['data'] ?? null);
+    $json = json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
+    if ($json === false || strlen($json) > WORKBOOK_MAX) { throw new LcndaBadInput('Version trop lourde.'); }
+    $label = mb_substr(safe_text($data['label'] ?? ''), 0, 120) ?: (empty($data['auto']) ? 'Version du ' . date('d/m/Y à H:i') : 'Enregistrement automatique');
+    $keepId = safe_int($data['restore_id'] ?? 0); $at = (string) ($data['created_at'] ?? '');
+    $at = preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/', $at) ? str_replace('T', ' ', $at) : null;
+    if ($keepId > 0) { $u = $pdo->prepare('SELECT 1 FROM workbook_versions WHERE id=?'); $u->execute([$keepId]); if ($u->fetchColumn()) { $keepId = 0; } }
+    // ↶ une version remise reprend son numéro, jamais un numéro au-delà de ceux déjà donnés (sinon AUTOINCREMENT pourrait être bloqué au plafond)
+    if ($keepId > 0) { $q = $pdo->query("SELECT seq FROM sqlite_sequence WHERE name='workbook_versions'"); if ($keepId > (int) ($q ? $q->fetchColumn() : 0)) { $keepId = 0; } }
+    $pdo->prepare('INSERT INTO workbook_versions(id, workbook_id, label, data_json, cells, auto, created_at) VALUES(?,?,?,?,?,?,COALESCE(?,CURRENT_TIMESTAMP))')
+        ->execute([$keepId > 0 ? $keepId : null, $wbId, $label, $json, (int) $info['cells'], empty($data['auto']) ? 0 : 1, $keepId > 0 ? $at : null]);
+    $vid = (int) $pdo->lastInsertId();
+    $pdo->prepare('DELETE FROM workbook_versions WHERE workbook_id=? AND auto=1 AND id NOT IN (SELECT id FROM workbook_versions WHERE workbook_id=? ORDER BY id DESC LIMIT ' . WORKBOOK_VERSIONS_MAX . ')')->execute([$wbId, $wbId]);
+    return ['id' => $vid, 'label' => $label];
+}
+
+function delete_workbook_version(PDO $pdo, array $data): array
+{
+    $old = workbook_version($pdo, safe_int($data['id'] ?? 0));
+    $pdo->prepare('DELETE FROM workbook_versions WHERE id=?')->execute([$old['id']]);
+    return ['id' => $old['id'], 'version' => $old];
+}
+
+function restore_workbook_version(PDO $pdo, array $data): array
+{
+    $v = is_array($data['version'] ?? null) ? $data['version'] : [];
+    return save_workbook_version($pdo, ['workbook_id' => $v['workbook_id'] ?? 0, 'label' => $v['label'] ?? '', 'data' => $v['data'] ?? null, 'auto' => !empty($v['auto']), 'restore_id' => $v['id'] ?? 0, 'created_at' => $v['created_at'] ?? null]);
+}
+
+function rename_workbook_version(PDO $pdo, array $data): array
+{
+    $old = workbook_version($pdo, safe_int($data['id'] ?? 0));
+    $label = mb_substr(trim(safe_text($data['label'] ?? '')), 0, 120);
+    if ($label === '') { throw new LcndaBadInput('Donne un nom à la version.'); }
+    $pdo->prepare('UPDATE workbook_versions SET label=?, auto=0 WHERE id=?')->execute([$label, $old['id']]);
+    return ['id' => $old['id'], 'label' => $label, 'before' => $old['label']];
+}
+
+/** 🗺 Carte d'une colonne : les lieux écrits dans les cellules → coordonnées, sans réseau (heritage_geocode : la base, puis les villes livrées) */
+function workbook_geocode(PDO $pdo, string $names): array
+{
+    $out = []; $seen = [];
+    foreach (array_slice(preg_split('/\R/u', $names) ?: [], 0, 300) as $n) {
+        $n = mb_substr(trim($n), 0, 200);
+        if ($n === '' || isset($seen[$n])) { continue; }
+        $seen[$n] = true;
+        $g = function_exists('heritage_geocode') ? heritage_geocode($pdo, $n) : null;
+        $out[] = ['name' => $n, 'lat' => $g['lat'] ?? null, 'lon' => $g['lon'] ?? null, 'label' => $g['label'] ?? ''];
+    }
+    return $out;
 }

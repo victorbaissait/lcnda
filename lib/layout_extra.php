@@ -200,3 +200,48 @@ function layout_index_terms(PDO $pdo): array
     foreach ($jobs as $j) { foreach (preg_split('/\s*[,;\/]\s*|\s+et\s+/u', $j) ?: [] as $x) { $x = trim($x, " .\t"); if (mb_strlen($x) >= 3 && mb_strlen($x) <= 60) { $split[mb_strtolower($x)] = $x; } } }
     return ['places' => array_values(array_unique($places)), 'jobs' => array_values($split)];
 }
+
+/**
+ * 🏷 Légendes automatiques des photos (mise en page, heritage-layout-v1b.js) : titre, date, lieu et personnes de chaque média.
+ * Les personnes vivantes ou confidentielles ne sont jamais nommées (mêmes règles que les partages : df_hidden_people) ;
+ * on dit seulement combien sont cachées. Lecture seule.
+ */
+function layout_captions_data(PDO $pdo, array $q): array
+{
+    $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', explode(',', (string) ($q['ids'] ?? '')))))), 0, 400);
+    if (!$ids) { return ['captions' => []]; }
+    require_once __DIR__ . '/dates_feter.php';
+    $failClosed = false; // la liste des vivants n'a pas pu être faite : personne n'est nommé
+    try { $hidden = df_hidden_people($pdo); } catch (Throwable $e) { $hidden = []; $failClosed = true; }
+    $in = implode(',', $ids);
+    $hasPlace = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('media') WHERE name='place_id'")->fetchColumn();
+    $rows = $pdo->query('SELECT m.id, m.title, m.date_text, m.description' . ($hasPlace ? ', pl.name AS place' : ", '' AS place") . ' FROM media m' . ($hasPlace ? ' LEFT JOIN places pl ON pl.id=m.place_id' : '') . " WHERE m.id IN ($in)")->fetchAll(PDO::FETCH_ASSOC);
+    $people = [];
+    try { foreach ($pdo->query("SELECT media_id, person_id, x FROM media_tags WHERE media_id IN ($in) AND COALESCE(tag_type,'person')='person' ORDER BY media_id, x, id") as $r) { $people[(int) $r['media_id']][] = (int) $r['person_id']; } } catch (Throwable $e) {}
+    try { foreach ($pdo->query("SELECT media_id, entity_id FROM media_links WHERE media_id IN ($in) AND entity_type='person' ORDER BY position, id") as $r) { $people[(int) $r['media_id']][] = (int) $r['entity_id']; } } catch (Throwable $e) {}
+    $pids = $people ? array_values(array_unique(array_merge(...array_values($people)))) : [];
+    $names = [];
+    if ($pids) {
+        foreach ($pdo->query('SELECT id, first_name, last_name, living_status, is_private FROM persons WHERE id IN (' . implode(',', $pids) . ')') as $p) {
+            $id = (int) $p['id'];
+            if ($failClosed || isset($hidden[$id]) || ($p['living_status'] ?? '') === 'living' || (int) ($p['is_private'] ?? 0) === 1) { $names[$id] = null; continue; }
+            $names[$id] = trim(trim((string) $p['first_name']) . ' ' . trim((string) $p['last_name']));
+        }
+    }
+    // une photo d'un événement confidentiel : ni titre, ni date, ni lieu
+    $privEv = [];
+    try { foreach ($pdo->query("SELECT ml.media_id FROM media_links ml JOIN events e ON e.id=ml.entity_id WHERE ml.media_id IN ($in) AND ml.entity_type='event' AND COALESCE(e.is_private,0)=1") as $r) { $privEv[(int) $r['media_id']] = true; } } catch (Throwable $e) {}
+    $out = [];
+    foreach ($rows as $r) {
+        $mid = (int) $r['id']; $shown = []; $masked = 0;
+        foreach (array_values(array_unique($people[$mid] ?? [])) as $pid) {
+            $n = $names[$pid] ?? null;
+            if ($n === null || $n === '') { $masked++; } else { $shown[] = $n; }
+        }
+        // seulement des vivants / confidentiels sur la photo : sa date et son lieu diraient où ils étaient (et le titre les nomme souvent)
+        $quiet = isset($privEv[$mid]) || ($masked > 0 && !$shown);
+        // une personne cachée sur la photo : le titre pourrait la nommer (« Mariage de … ») → pas de titre
+        $out[(string) $mid] = ['title' => ($quiet || $masked > 0) ? '' : (string) $r['title'], 'date' => $quiet ? '' : (string) $r['date_text'], 'place' => $quiet ? '' : (string) ($r['place'] ?? ''), 'people' => $shown, 'hidden' => $masked];
+    }
+    return ['captions' => $out];
+}

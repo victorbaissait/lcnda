@@ -805,6 +805,9 @@ try {
         'vector_doc' => json_response(vector_doc_get($pdo, safe_int($_GET['id'] ?? 0))),
         'workbooks' => json_response(['items' => workbooks_list($pdo, (string) ($_GET['kind'] ?? 'book'))]), // 🧾 Tableur (lib/workbooks.php)
         'workbook' => json_response(workbook_get($pdo, safe_int($_GET['id'] ?? 0))),
+        'workbook_versions' => json_response(['items' => workbook_versions($pdo, safe_int($_GET['workbook_id'] ?? 0))]), // 🕘 versions d’un classeur (heritage-tableur-v1a.js)
+        'workbook_version' => json_response(workbook_version($pdo, safe_int($_GET['id'] ?? 0))),
+        'sheet_geocode' => json_response(['items' => workbook_geocode($pdo, (string) ($_GET['names'] ?? ''))]), // 🗺 carte d’une colonne de lieux, sans réseau
         'textdocs' => json_response(['items' => textdocs_list($pdo, (string) ($_GET['kind'] ?? 'doc'))]), // 📝 Traitement de texte (lib/textdocs.php)
         'textdoc' => json_response(textdoc_get($pdo, safe_int($_GET['id'] ?? 0))),
         'textdoc_versions' => json_response(['items' => textdoc_versions($pdo, safe_int($_GET['doc_id'] ?? 0))]),
@@ -907,6 +910,7 @@ try {
         'layout_source' => json_response(layout_source($pdo, safe_int($_GET['id'] ?? 0))),
         'layout_check_data' => json_response(layout_check_data($pdo, $_GET)),
         'layout_index_terms' => json_response(layout_index_terms($pdo)),
+        'layout_captions' => json_response(layout_captions_data($pdo, $_GET)),
         'topic_sheet' => json_response(topic_sheet_detail($pdo, safe_int($_GET['id'] ?? 0))),
         'media_brief' => json_response(media_brief($pdo, (string) ($_GET['ids'] ?? ''))),
         'board' => json_response(board_detail($pdo, safe_int($_GET['id'] ?? 0))),
@@ -1248,6 +1252,10 @@ function site_defaults_allowed_keys(): array
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
         'genealogie-meteo', // 🌦 Météo d’autrefois
+        'genealogie-audio-bwf', 'genealogie-audio-lot-recettes', // 🧰 Son : fiche d’archive des WAV (BWF) et recettes du traitement par lot (heritage-audio-fx-plus.js)
+        'genealogie-tableur-v1a', // 🧾 Tableur : seuil des doublons approchants (heritage-tableur-v1a.js)
+        'genealogie-texte-autotexte', 'genealogie-texte-v1a', // 📝 Traitement de texte : textes automatiques, objectif du jour (heritage-traitement-texte-v1a.js)
+        'genealogie-vector-outils', 'genealogie-vector-symboles', 'genealogie-reglages-vector-nuancier', 'genealogie-reglages-vector-styles', 'genealogie-reglages-vector-effets', 'genealogie-layout-outils', // ✒️ 📐 outils v1b du dessin vectoriel et de la mise en page (heritage-vector-v1b.js, heritage-layout-v1b.js)
         'genealogie-champs-rangement', // 🧩 Éditeur de blocs : rangement de la palette des sortes de champs (heritage-champs-registre.js)
         'genealogie-champs-toutfaits', // 📦 Éditeur de blocs : « Mes tout faits » (heritage-champs-toutfaits.js)
         'genealogie-tout-chercher-criteres', // 🔎 Tout chercher : « 🧩 Mes critères » (app-tout-chercher-mon.js)
@@ -10886,6 +10894,10 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'rename_workbook' => rename_workbook($pdo,$data),
             'delete_workbook' => delete_workbook($pdo,$data),
             'duplicate_workbook' => duplicate_workbook($pdo,$data),
+            'save_workbook_version' => save_workbook_version($pdo,$data), // 🕘 versions d’un classeur (heritage-tableur-v1a.js)
+            'delete_workbook_version' => delete_workbook_version($pdo,$data),
+            'rename_workbook_version' => rename_workbook_version($pdo,$data),
+            'restore_workbook_version' => restore_workbook_version($pdo,$data),
             'save_textdoc' => save_textdoc($pdo,$data), // 📝 Traitement de texte
             'suivi_write' => suivi_write($pdo,$data), // 🐾 Suivi des animaux (lib/suivi.php)
             'rename_textdoc' => rename_textdoc($pdo,$data),

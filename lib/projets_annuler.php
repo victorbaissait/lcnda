@@ -12,13 +12,15 @@ declare(strict_types=1);
 function project_undo_lib(): void { if (!function_exists('tresor_trash_keep')) { require_once __DIR__ . '/tresors.php'; } } // chargé seulement quand il sert
 
 /** les tables qu'on accepte de garder (rien d'autre n'entre par ici) */
-const PROJECT_UNDO_TABLES = ['montage_projects', 'audio_projects', 'retouch_projects', 'vector_docs', 'layout_documents', 'houses', 'slideshows', 'workbooks', 'photo_comparisons', 'tool_docs', 'scan_tool_projects', 'pdf_projects'];
+const PROJECT_UNDO_TABLES = ['montage_projects', 'audio_projects', 'retouch_projects', 'vector_docs', 'layout_documents', 'houses', 'slideshows', 'workbooks', 'photo_comparisons', 'tool_docs', 'scan_tool_projects', 'pdf_projects', 'workbook_versions'];
 
-function project_undo_keep(PDO $pdo, string $table, int $id): string
+function project_undo_keep(PDO $pdo, string $table, int $id, array $extra = []): string
 {
     if (!in_array($table, PROJECT_UNDO_TABLES, true) || $id <= 0) { return ''; }
     project_undo_lib();
-    return tresor_trash_keep($pdo, 'projet:' . $table, [[$table, 'id', $id]]);
+    // $extra : des lignes liées qui partent avec le projet ([table, colonne, valeur], ex. les versions d'un classeur), remises après lui
+    $extra = array_values(array_filter($extra, static fn($p) => is_array($p) && count($p) === 3 && in_array($p[0], PROJECT_UNDO_TABLES, true) && preg_match('/^[a-z_]+$/', (string) $p[1])));
+    return tresor_trash_keep($pdo, 'projet:' . $table, [[$table, 'id', $id], ...$extra]);
 }
 
 /** les fichiers de travail des projets son gardés plus d'un jour : partis avec leur ligne (appelé avant d'en garder un autre) */

@@ -417,6 +417,7 @@
     tools.refreshGenerated = (ed, withPages, force = false) => {
         const gens = ed.bodies().flatMap(b => [...b.querySelectorAll('.wp-gen')]); if (!gens.length) return;
         gens.forEach(g => {
+            if (!/^(toc|index|bib)$/.test(g.dataset.gen || '')) return; // les autres listes (table des figures…) : heritage-traitement-texte-v1a.js
             let html = '';
             if (g.dataset.gen === 'toc') { const hs = (ed.headings || []).filter(h => h.lvl <= 3); html = `<p class="wp-gen-h">Sommaire</p>${hs.length ? hs.map((h, i) => `<div class="wp-gen-l" data-lvl="${h.lvl}" data-goto="${ed.headings.indexOf(h)}"><span>${esc(h.text || '…')}</span><i></i><b>${withPages ? h.page : ''}</b></div>`).join('') : '<p class="wp-gen-b">(Les titres — Titre 1, 2, 3 — apparaîtront ici.)</p>'}`; }
             if (g.dataset.gen === 'index') {
