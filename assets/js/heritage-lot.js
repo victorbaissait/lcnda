@@ -563,7 +563,7 @@
 
     /* ═════ Dans 🛠️ Outils de modification : les recettes gardées ═════ */
     ext.editToolsExtra = ext.editToolsExtra || [];
-    ext.editToolsExtra.push({key: 'lot', icon: '⚙️', label: i18n('Traitements par lot'), what: i18n('traitement par lot'),
+    ext.editToolsExtra.push({key: 'lot', icon: '⚙️', label: 'Traitements par lot (fichiers)', aka: 'Traitements par lot', what: i18n('traitement par lot'), subtitle: 'Fichiers : redresser, renommer, convertir beaucoup de photos, sons ou PDF.',
         load: async () => userRecipes().map((x, i) => ({id: i + 1, name: x.name, date: x.date, thumb: `<span class="h-et-ico">${esc(B().ACTIONS[x.recipe.cards.find(c => c.on)?.type || 'rename'].icon)}</span>`, info: `${recipeInfo(x.recipe)} · ${outLabel(x.recipe.out)}`})),
         open: (id, again) => { const x = userRecipes()[id - 1]; if (x) openBatch({recipe: x.recipe, onClose: again}); },
         create: again => openBatch({onClose: again}),

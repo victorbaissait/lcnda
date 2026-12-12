@@ -133,8 +133,7 @@
         dl.innerHTML = `<div class="h-as-bar ui-topbar"><span class="ui-topbar-icon" aria-hidden="true">🎚️</span><input class="ui-topbar-name h-as-name" data-as-name value="${esc(carry?.name || projName || media.title || media.filename || 'Son')}" maxlength="160" aria-label="Nom du projet son">
                 <nav class="h-as-menus" data-as-menus data-tbg="as-menus" data-tbg-label="Menus du haut"></nav>
                 <span class="ui-topbar-hist"><button type="button" class="icon-button small" data-as-cmd="undo" disabled title="Annuler" data-shortcut="⌘Z">↶</button><button type="button" class="icon-button small" data-as-cmd="redo" disabled title="Rétablir" data-shortcut="⇧⌘Z">↷</button></span>
-                <button type="button" class="button small secondary" data-as-cmd="quick" title="Revenir au ⚡ Son rapide : ce qu’il sait montrer revient en boutons, le reste reste appliqué">⚡ Son rapide</button>
-                <span class="ui-topbar-spacer"></span><span class="ui-status" data-ui-status></span>${ext.tbButton ? ext.tbButton('audio-studio') : ''}
+                ${ext.soundModes ? ext.soundModes.seg('studio').replace('data-oe-sonmode="rapide"', 'data-oe-sonmode="rapide" data-as-cmd="quick"') : `<button type="button" class="button small secondary" data-as-cmd="quick" title="Revenir au ⚡ Son rapide : ce qu’il sait montrer revient en boutons, le reste reste appliqué">⚡ Son rapide</button>`}<span class="ui-topbar-spacer"></span><span class="ui-status" data-ui-status></span>${ext.tbButton ? ext.tbButton('audio-studio') : ''}
                 <button type="button" class="button small secondary" data-as-cmd="export" title="Exporter : MP3, M4A, WAV, FLAC, Ogg, AIFF, texte et repères">⤓ Exporter ▾</button>
                 <button type="button" class="button small" data-as-cmd="saveproj" data-shortcut="⌘S" title="Enregistrer le projet son (rack, zones, pistes), pour y revenir">💾 Enregistrer</button>${ext.fullButton ? ext.fullButton('audio-studio') : ''}<button type="button" class="icon-button" data-as-cmd="close" aria-label="Fermer" title="Fermer">×</button></div>
             <div class="h-as-modes"><span class="segmented" role="tablist" aria-label="Mode"><button type="button" class="is-active" data-as-cmd="wave" role="tab">〰️ Forme d’onde</button><button type="button" data-as-cmd="multi" role="tab">🎛️ Multipiste</button></span>
@@ -766,6 +765,9 @@
         view = {start: 0, dur: base.duration}; invalidate(); drawAll();
         if (st.multi?.tracks?.length && data.mode === 'studio' && (st.multi.tracks.some(t => t.clips?.some(c => c.key !== 'main')))) setMode('multi');
         // pour les essais
+        // 🎧 Son : Rapide / Simple / Studio (heritage-outils-ecran.js) : le travail suit, comme avec « ⚡ Son rapide »
+        dl.addEventListener('click', e => { const m = e.target.closest('[data-oe-sonmode]')?.dataset.oeSonmode; if (!m || m === 'studio') return; e.preventDefault();
+            ext.soundModes?.set(m); if (m === 'rapide') return; toQuick(); lsSet(AU().MODE_KEY, 'quick'); }); // ⚡ du sélecteur = l'ancien bouton « ⚡ Son rapide » (data-as-cmd="quick", même chemin)
         dl._as = {st, base: () => base, rendered: () => renderNow(), sel: v => { if (v !== undefined) { sel = v; drawAll(); } return sel; }, cursor: v => { if (v !== undefined) cursor = v; return cursor; }, addFx, runCmd, hist: () => hist.map(h => h.label), hpos: () => hpos, goHist, addRegion, setMode, multi: () => multi, finalBuf, paintMasks: m => { paintMasks = m; }, repairNow, pristine: () => pristine, saveProj, saveTo, linkPick, setBypass, files, sendSound, sendTranscript, transcriptSubs};
         return dl;
     }

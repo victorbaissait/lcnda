@@ -14,7 +14,7 @@ declare(strict_types=1);
  * « ↶ Annuler » après une suppression : restore_last_delete (entity_type « photo_comparison », api.php).
  */
 
-const PHOTO_CMP_MODES = ['side', 'fade', 'curtain'];
+const PHOTO_CMP_MODES = ['side', 'fade', 'curtain', 'diff', 'grid']; // 🧰 v2a : ⊖ différence, ▦ grille
 const PHOTO_CMP_MAX_NOTES = 20000;
 const PHOTO_CMP_MAX_SETTINGS = 20000;
 const PHOTO_CMP_MAX_PEOPLE = 40;
@@ -79,6 +79,21 @@ function photo_cmp_settings(mixed $raw): string
     $out['mix'] = round($num($raw['mix'] ?? 50, 0, 100, 50));
     $out['sync'] = !array_key_exists('sync', $raw) || !empty($raw['sync']);
     $out['aligned'] = !empty($raw['aligned']);
+    // 🧰 v2a : ⇋ miroir, ▦ photos en plus (numéros de médias), 📅 dates des photos, ✏️ annotations (fractions de l'image)
+    $out['mirror'] = ['a' => !empty($raw['mirror']['a']), 'b' => !empty($raw['mirror']['b'])];
+    $out['more'] = array_slice(array_values(array_unique(array_filter(array_map(static fn($v) => is_scalar($v) ? (int) $v : 0, is_array($raw['more'] ?? null) ? $raw['more'] : []), static fn($v) => $v > 0))), 0, 12);
+    $out['dates'] = ['a' => mb_substr(trim((string) (is_scalar($raw['dates']['a'] ?? null) ? $raw['dates']['a'] : '')), 0, 40), 'b' => mb_substr(trim((string) (is_scalar($raw['dates']['b'] ?? null) ? $raw['dates']['b'] : '')), 0, 40)];
+    foreach (['a', 'b'] as $side) {
+        $list = [];
+        foreach (array_slice(is_array($raw['ann'][$side] ?? null) ? $raw['ann'][$side] : [], 0, 40) as $a) {
+            if (!is_array($a) || !in_array($a['t'] ?? '', ['arrow', 'circle', 'text'], true)) { continue; }
+            $one = ['t' => $a['t'], 'x1' => round($num($a['x1'] ?? 0, -0.2, 1.2, 0), 4), 'y1' => round($num($a['y1'] ?? 0, -0.2, 1.2, 0), 4), 'x2' => round($num($a['x2'] ?? 0, -0.2, 1.2, 0), 4), 'y2' => round($num($a['y2'] ?? 0, -0.2, 1.2, 0), 4),
+                'c' => preg_match('/^#[0-9a-f]{6}$/i', (string) ($a['c'] ?? '')) ? (string) $a['c'] : '#e03131'];
+            if ($a['t'] === 'text') { $one['text'] = mb_substr(trim((string) (is_scalar($a['text'] ?? null) ? $a['text'] : '')), 0, 80); }
+            $list[] = $one;
+        }
+        $out['ann'][$side] = $list;
+    }
     // 📍 « Hier et aujourd'hui » (images de lieux) : repères gardés dans leur ordre, ajustement à la main de la photo B
     if (($raw['purpose'] ?? '') === 'place') {
         $out['purpose'] = 'place';
@@ -107,6 +122,13 @@ function photo_cmp_out(PDO $pdo, array $r): array
         $q = $pdo->prepare("SELECT id, first_name, last_name FROM persons WHERE id IN ($in)");
         $q->execute($people);
         foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $p) { $names[(int) $p['id']] = trim(($p['first_name'] ?? '') . ' ' . ($p['last_name'] ?? '')); }
+        // kiosque / invités du réseau : les vivants, privés et confidentiels ne sont pas nommés (fail-closed)
+        if (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) {
+            try {
+                if (!function_exists('cl_hidden_people')) { require_once __DIR__ . '/carte_libre.php'; }
+                foreach (array_keys(cl_hidden_people($pdo, $people)) as $hid) { if (isset($names[(int) $hid])) { $names[(int) $hid] = '…'; } }
+            } catch (Throwable $e) { foreach ($names as $k => $v) { $names[$k] = '…'; } }
+        }
     }
     $settings = json_decode((string) ($r['settings_json'] ?? '{}'), true);
     return [

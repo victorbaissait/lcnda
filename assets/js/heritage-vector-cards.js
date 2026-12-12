@@ -2,6 +2,8 @@
  * des styles d'époque (Belle Époque, Art nouveau, Art déco, années 50, classique, moderne, deuil). Les textes se remplissent
  * depuis une fiche (noms, dates, lieux, parents), se corrigent avant, puis le faire-part s'ouvre dans le dessin vectoriel
  * pour tout retoucher, et s'imprime ou s'exporte. Listes → Outils de modification → « 📰 Faire-part et affiches ».
+ * 🧰 v2a : 76 ▦ code QR et ✉️ bloc réponse, 77 🗐 plusieurs exemplaires sur une feuille (repères de coupe), 78 modèles image souvenir (neutre),
+ * communion ou fête, remerciements, « réservez la date », 79 🌐 deux langues côte à côte, 80 🌳 petit arbre (vivants masqués), 📐 atelier de mise en page.
  */
 (() => {
     'use strict';
@@ -17,7 +19,7 @@
     // formats : en centimètres pour le papier, en pixels pour l'écran (96 ppp) ; « Personnalisé » prend la taille qu'on tape
     const CM = c => Math.round(c / 2.54 * 96);
     const FORMATS = [
-        ...[['c10', 'Carte 10 × 15 cm', 10, 15], ['a6', 'A6 (10,5 × 14,8 cm)', 10.5, 14.8], ['c12', 'Carte 12 × 17 cm', 12, 17], ['c13', 'Carte 13 × 18 cm', 13, 18], ['c15', 'Carte 15 × 21 cm', 15, 21], ['a5', 'A5 (14,8 × 21 cm)', 14.8, 21], ['c16', 'Carte 16 × 22 cm', 16, 22]].map(f => [...f, 'Cartes']),
+        ...[['im', 'Image souvenir 7 × 11 cm', 7, 11], ['c10', 'Carte 10 × 15 cm', 10, 15], ['a6', 'A6 (10,5 × 14,8 cm)', 10.5, 14.8], ['c12', 'Carte 12 × 17 cm', 12, 17], ['c13', 'Carte 13 × 18 cm', 13, 18], ['c15', 'Carte 15 × 21 cm', 15, 21], ['a5', 'A5 (14,8 × 21 cm)', 14.8, 21], ['c16', 'Carte 16 × 22 cm', 16, 22]].map(f => [...f, 'Cartes']),
         ...[['q12', 'Carré 12 × 12 cm', 12, 12], ['sq', 'Carré 14 × 14 cm', 14, 14], ['q15', 'Carré 15 × 15 cm', 15, 15], ['q17', 'Carré 17 × 17 cm', 17, 17], ['q21', 'Carré 21 × 21 cm', 21, 21]].map(f => [...f, 'Carrés']),
         ...[['dl', 'Allongé DL 10 × 21 cm', 10, 21], ['l11', 'Allongé 11 × 22 cm', 11, 22], ['menu', 'Menu 10 × 25 cm', 10, 25], ['mp', 'Marque-page 5 × 15 cm', 5, 15], ['bd', 'Bandeau 21 × 7 cm (marque-place, ruban)', 21, 7]].map(f => [...f, 'Allongés']),
         ...[['a4', 'Affiche A4 (21 × 29,7 cm)', 21, 29.7], ['a3', 'Affiche A3 (29,7 × 42 cm)', 29.7, 42], ['p40', 'Affiche 40 × 60 cm', 40, 60], ['a2', 'Affiche A2 (42 × 59,4 cm)', 42, 59.4], ['p50', 'Affiche 50 × 70 cm', 50, 70], ['a1', 'Affiche A1 (59,4 × 84,1 cm)', 59.4, 84.1], ['p60', 'Affiche 60 × 80 cm', 60, 80]].map(f => [...f, 'Affiches']),
@@ -30,6 +32,7 @@
         annees50: {label: 'Années 50', paper: '#fbf3e4', ink: '#2c4a5a', accent: '#d9705a', script: '"Brush Script MT", cursive', serif: '"Futura", "Trebuchet MS", sans-serif', frame: 'retro'},
         classique: {label: 'Classique', paper: '#ffffff', ink: '#1f2a44', accent: '#a88a4a', script: '"Snell Roundhand", "Brush Script MT", cursive', serif: 'Georgia, "Times New Roman", serif', frame: 'classique'},
         moderne: {label: 'Moderne épuré', paper: '#ffffff', ink: '#222222', accent: '#9aa5b1', script: '"Helvetica Neue", Arial, sans-serif', serif: '"Helvetica Neue", Arial, sans-serif', frame: 'moderne'},
+        souvenir: {label: 'Souvenir sobre (sans symbole)', paper: '#fbfaf6', ink: '#2b2b2b', accent: '#6b6b6b', script: '"Snell Roundhand", Georgia, serif', serif: 'Georgia, "Times New Roman", serif', frame: 'classique'}, // 🧰 78 neutre : on ajoute soi-même ce qu'on veut
         deuil: {label: 'Deuil (bordure noire)', paper: '#ffffff', ink: '#111111', accent: '#111111', script: '"Snell Roundhand", Georgia, serif', serif: 'Georgia, "Times New Roman", serif', frame: 'deuil'},
     };
     // les modèles : les champs à remplir et la mise en page (du haut vers le bas)
@@ -42,6 +45,11 @@
         noces: {label: '🥂 Noces (anniversaire de mariage)', style: 'deco', fields: [['intro', 'Titre', 'Noces d’or'], ['name', 'Les époux (grand)', ''], ['date', 'Date et lieu de la fête', ''], ['detail', 'Mariés le…', ''], ['family', 'Enfants et petits-enfants', '']]},
         presse: {label: '📰 Avis dans le journal', style: 'classique', fields: [['intro', 'Ville', ''], ['name', 'Nom', ''], ['date', 'Texte de l’avis', ''], ['detail', 'Cérémonie', ''], ['family', 'De la part de', '']]},
         invitation: {label: '✉️ Invitation, menu', style: 'classique', fields: [['intro', 'Titre', 'Vous êtes invités'], ['name', 'L’occasion (grand)', ''], ['date', 'Date, heure, lieu', ''], ['detail', 'Menu, programme', ''], ['family', 'Réponse souhaitée', '']]},
+        // 🧰 78 nouveaux modèles : image souvenir (neutre par défaut : aucun symbole imposé), communion ou fête, remerciements, « réservez la date »
+        souvenir: {label: '🌿 Image souvenir (mortuaire)', style: 'souvenir', fields: [['intro', 'Phrase d’ouverture', 'En souvenir de'], ['name', 'Nom (grand)', ''], ['date', 'Dates de naissance et de décès', ''], ['detail', 'Pensée, citation (au choix)', ''], ['family', 'De la part de', '']]},
+        fete: {label: '🎉 Communion, fête de famille', style: 'nouveau', fields: [['intro', 'Phrase d’ouverture', 'Nous serons heureux de fêter'], ['name', 'Qui, quoi (grand)', ''], ['date', 'Date, heure et lieu', ''], ['detail', 'Programme de la journée', ''], ['family', 'Réponse souhaitée', '']]},
+        merci: {label: '💐 Remerciements', style: 'classique', fields: [['intro', 'Phrase d’ouverture', 'Très touchés par vos messages et votre présence,'], ['name', 'Qui remercie (grand)', ''], ['date', 'L’occasion', ''], ['detail', 'Votre texte', 'vous remercient de tout cœur.'], ['family', 'Signature', '']]},
+        savedate: {label: '📅 Réservez la date', style: 'moderne', fields: [['intro', 'Titre', 'Réservez la date'], ['name', 'L’occasion (grand)', ''], ['date', 'Date et lieu', ''], ['detail', 'Précisions', 'Faire-part à suivre'], ['family', 'Contact', '']]},
     };
 
     /* ═════════ Ornements ═════════ */
@@ -166,7 +174,7 @@
     /** la taille d'une face (ou d'un volet) de la carte, en pixels */
     const cardSize = o => { const fmt = o.format === 'custom' ? ['custom', '', CM(Math.min(120, Math.max(3, Number(o.cw) || 10))), CM(Math.min(120, Math.max(3, Number(o.ch) || 15)))] : (FORMATS.find(f => f[0] === o.format) || FORMATS[0]), land = o.orient === 'land'; return [land ? fmt[3] : fmt[2], land ? fmt[2] : fmt[3]]; };
     /** une face de la carte (W × H) avec les champs de o.fields */
-    async function buildOne(o, W, H) {
+    async function buildOne0(o, W, H) {
         const st = STYLES[o.style] ? o.style : 'classique', S = STYLES[st];
         const u = Math.min(W, H) / 400, maxW = W * .76;
         const fields = (o.fields || []).filter(f => !f.hidden && String(f.value || '').trim()), texts = [], photo = [];
@@ -199,6 +207,80 @@
         return {w: W, h: H, bg: S.paper, kind: 'card', objs: [{id: uid(), type: 'group', layer: true, name: 'Cadre et ornements', children: frame(st, W, H)}, ...(photo.length ? [{id: uid(), type: 'group', layer: true, name: 'Photo', children: photo}] : []), {id: uid(), type: 'group', layer: true, name: 'Textes', children: texts}]};
     }
 
+    /* ═════════ 🧰 Outils v2a : ▦ code QR et ✉️ bloc réponse (76), 🌐 deux langues côte à côte (79), 🌳 petit arbre (80) ═════════
+     * Une bande en bas de la face (QR, réponse, arbre) ; les textes gardent le reste de la hauteur. o._x === false : pas de bande (dos, volets). */
+    const qrPath = (text, x, y, size) => { const q = ext.qr?.encode ? (() => { try { return ext.qr.encode(String(text).slice(0, 200)); } catch (_) { return null; } })() : null; if (!q) return null;
+        const k = size / q.size; let d = ''; q.modules.forEach((row, j) => row.forEach((on, i) => { if (on) d += `M${n2(x + i * k)} ${n2(y + j * k)}h${n2(k)}v${n2(k)}h${n2(-k)}Z`; }));
+        return {id: uid(), type: 'group', name: 'Code QR', children: [{id: uid(), type: 'rect', name: 'Fond du code QR', x: n2(x - k * 2), y: n2(y - k * 2), w: n2(size + k * 4), h: n2(size + k * 4), r: 0, fill: '#ffffff', stroke: 'none', sw: 0}, {id: uid(), type: 'svgpath', name: 'Code QR', d, fill: '#000000', stroke: 'none', sw: 0}]}; };
+    const treeName = (p, o) => (p.hidden && !o.treeLiving ? i18n('Personne vivante') : String(p.name || '').trim() || i18n('Sans nom'));
+    /** 🌳 trois générations (Sosa 1 à 7) dans la boîte (x, y, w, h) : des cadres reliés, les vivants masqués (sauf choix contraire) */
+    function miniTree(list, o, S, x, y, w, h, u) {
+        const by = Object.fromEntries((list || []).map(p => [p.sosa, p])), out = [], rows = [[4, 5, 6, 7], [2, 3], [1]], bh = h / 3 - 6 * u, gap = 6 * u;
+        const pos = {}; rows.forEach((r, ri) => { const cw = (w - gap * (r.length - 1)) / r.length; r.forEach((n, i) => { pos[n] = {x: x + i * (cw + gap), y: y + ri * (bh + 9 * u), w: cw, h: bh}; }); });
+        [[2, 4, 5], [3, 6, 7], [1, 2, 3]].forEach(([c, a, b]) => { if (!by[c] || (!by[a] && !by[b])) return; const pc = pos[c], mx = pc.x + pc.w / 2, ty = pc.y - 4.5 * u;
+            const xs = [a, b].filter(n => by[n]).map(n => pos[n].x + pos[n].w / 2);
+            out.push({id: uid(), type: 'svgpath', name: 'Lien', d: `M${n2(mx)} ${n2(pc.y)}V${n2(ty)}M${n2(Math.min(mx, ...xs))} ${n2(ty)}H${n2(Math.max(mx, ...xs))}${xs.map(xx => `M${n2(xx)} ${n2(ty)}V${n2(ty - 4.5 * u)}`).join('')}`, fill: 'none', stroke: S.accent, sw: n2(.8 * u), cap: 'round', join: 'round'}); });
+        Object.entries(pos).forEach(([n, b]) => { const p = by[n]; if (!p) return;
+            out.push({id: uid(), type: 'rect', name: 'Case', x: n2(b.x), y: n2(b.y), w: n2(b.w), h: n2(b.h), r: 0, fill: 'none', stroke: S.accent, sw: n2(.8 * u)});
+            const nm = treeName(p, o), yrs = p.hidden && !o.treeLiving ? '' : String(p.years || ''), fs = Math.min(b.h * .36, 9.5 * u), f2 = fitSize(nm, S.serif, fs, b.w * .92);
+            out.push(T(nm, b.x + b.w / 2, b.y + b.h * (yrs ? .45 : .6), f2, S.serif, S.ink, {name: nm}));
+            if (yrs) out.push(T(yrs, b.x + b.w / 2, b.y + b.h * .82, Math.min(f2, fs * .82), S.serif, S.accent, {italic: true, name: yrs})); });
+        return out;
+    }
+    async function buildOne(o, W, H) {
+        const bi = !!o.biOn && (o.fields || []).some(f => String(f.value2 || '').trim()), x = o._x !== false;
+        const qr = x && o.qrOn && String(o.qrText || '').trim(), rsvp = x && o.rsvpOn, tree = x && o.treeOn && (o.tree || []).length;
+        if (!bi && !qr && !rsvp && !tree) return buildOne0(o, W, H);
+        const st = STYLES[o.style] ? o.style : 'classique', S = STYLES[st], u = Math.min(W, H) / 400, m = 30 * u;
+        let band = (tree ? H * .27 : 0) + (qr || rsvp ? H * .16 : 0); band = Math.min(band, H * .45);
+        const TH = H - band;
+        const main = bi ? await (async () => { // deux colonnes : la langue 1 à gauche (avec la photo), la langue 2 à droite
+            const L = await buildOne0({...o, photo: o.photo}, W / 2, TH), R = await buildOne0({...o, photo: '', fields: (o.fields || []).map(f => ({...f, value: f.value2 || ''}))}, W / 2, TH);
+            const lay = {}; [[L, 0], [R, W / 2]].forEach(([d, dx]) => d.objs.forEach(l => { if (l.name === 'Cadre et ornements' || l.name === 'Cadre') return; (lay[l.name] = lay[l.name] || []).push(...moveAll(l.children || [], dx, 0)); }));
+            const tx = lay.Textes = lay.Textes || [];
+            [[o.lang1, W / 4], [o.lang2, W * .75]].forEach(([t, cx]) => { if (String(t || '').trim()) tx.push(T(String(t).trim().toLocaleUpperCase('fr-FR'), cx, m + 14 * u, 9 * u, S.serif, S.accent, {ls: 2 * u, name: 'Langue'})); });
+            tx.push({id: uid(), type: 'svgpath', name: 'Séparation des langues', d: `M${n2(W / 2)} ${n2(m + 24 * u)}V${n2(TH - m * .6)}`, fill: 'none', stroke: S.accent, sw: n2(.7 * u), cap: 'round', join: 'round'});
+            return {bg: S.paper, objs: Object.entries(lay).map(([k, v]) => ({id: uid(), type: 'group', layer: true, name: k, children: v}))};
+        })() : await buildOne0(o, W, TH);
+        const keep = main.objs.filter(l => l.name !== 'Cadre et ornements'), extra = [];
+        let by = TH - 4 * u;
+        if (tree) { const th = H * .27 - 8 * u; extra.push(...miniTree(o.tree, o, S, m, by, W - 2 * m, th, u)); by += th + 8 * u; }
+        if (qr || rsvp) { const bh = Math.max(20 * u, H - m * .8 - by), qs = qr ? Math.min(bh, W * .26) : 0, left = o.qrPos === 'left';
+            const qx = left ? m : W - m - qs; if (qr) { const g = qrPath(qr, qx, by, qs); if (g) extra.push(g); }
+            if (rsvp) { const tx0 = qr ? (left ? m + qs + 10 * u : m) : m, tw = W - 2 * m - (qr ? qs + 10 * u : 0), fs = Math.min(10.5 * u, bh / 6);
+                const lines = [String(o.rsvpBy || '').trim() ? i18n('Merci de répondre avant le {date}', {date: String(o.rsvpBy).trim()}) : i18n('Merci de nous répondre'), String(o.rsvpContact || '').trim(),
+                    o.rsvpBoxes !== false ? `☐ ${i18n('sera présent(e)')}    ☐ ${i18n('ne pourra pas venir')}` : '', o.rsvpBoxes !== false ? i18n('Nombre de personnes : ……') : ''].filter(Boolean);
+                const txt = wrap(lines.join('\n'), S.serif, fs, tw), cx = qr ? tx0 + tw / 2 : W / 2;
+                extra.push({id: uid(), type: 'rect', name: 'Cadre de la réponse', x: n2(tx0), y: n2(by - 2 * u), w: n2(tw), h: n2(Math.min(bh, (txt.split('\n').length * 1.3 + .8) * fs)), r: 0, fill: 'none', stroke: S.accent, sw: n2(.6 * u), dash: 'dash'});
+                extra.push(T(txt, cx, by + fs * 1.1, fs, S.serif, S.ink, {name: i18n('Réponse')})); } }
+        const fr = main.objs.some(l => l.name === 'Cadre') ? [] : [{id: uid(), type: 'group', layer: true, name: 'Cadre et ornements', children: frame(st, W, H)}];
+        return {w: W, h: H, bg: main.bg || S.paper, kind: 'card', objs: [...fr, ...keep, ...(extra.length ? [{id: uid(), type: 'group', layer: true, name: i18n('Code QR, réponse, arbre'), children: extra}] : [])]};
+    }
+    /* ═════════ 🧰 77 Plusieurs exemplaires sur une feuille (A4, A3), avec les repères de coupe ═════════ */
+    const SHEETS = {a4: ['A4', 210, 297], a3: ['A3', 297, 420], a5: ['A5', 148, 210]};
+    const reId = o => { if (o && typeof o === 'object') { if (o.id) o.id = uid(); (o.children || []).forEach(reId); if (o.clip) reId(o.clip); } return o; };
+    function imposeLayout(cw, ch, sheet, gapMm = 4, marginMm = 10) {
+        const [, a, b] = SHEETS[sheet] || SHEETS.a4, gap = MMPX(Math.max(0, Math.min(30, Number(gapMm) || 0))), mg = MMPX(marginMm); // écart borné (0 à 30 mm) : négatif, il ferait des milliers d'exemplaires
+        const fit = (SW, SH) => { const cols = Math.max(0, Math.floor((SW - 2 * mg + gap) / (cw + gap))), rows = Math.max(0, Math.floor((SH - 2 * mg + gap) / (ch + gap))); return {SW, SH, cols, rows, n: cols * rows}; };
+        const p = fit(MMPX(a), MMPX(b)), l = fit(MMPX(b), MMPX(a)), r = l.n > p.n ? l : p;
+        return {...r, gap, ox: (r.SW - (r.cols * cw + (r.cols - 1) * gap)) / 2, oy: (r.SH - (r.rows * ch + (r.rows - 1) * gap)) / 2};
+    }
+    async function impose(o) {
+        const card = await build({...o, impose: '', fold: 'single', env: false}), L = imposeLayout(card.w, card.h, o.impose, Number(o.impGap ?? 4));
+        if (!L.n) throw new Error(i18n('La carte est plus grande que la feuille : choisis une feuille plus grande.'));
+        const want = Math.max(1, Math.min(L.n, Number(o.impN) || L.n)), copies = [];
+        for (let k = 0; k < want; k++) { const c = k % L.cols, r = Math.floor(k / L.cols), dx = L.ox + c * (card.w + L.gap), dy = L.oy + r * (card.h + L.gap);
+            const kids = card.objs.map(l => ({...reId(JSON.parse(JSON.stringify(l))), layer: false}));
+            if (card.bg && card.bg !== 'transparent' && card.bg !== '#ffffff') kids.unshift({id: uid(), type: 'rect', name: 'Papier', x: 0, y: 0, w: card.w, h: card.h, r: 0, fill: card.bg, stroke: 'none', sw: 0});
+            copies.push({id: uid(), type: 'group', layer: true, name: i18n('Exemplaire {n}', {n: k + 1}), children: moveAll(kids, dx, dy)}); }
+        const marks = []; if (o.impMarks !== false) { const len = MMPX(5), off = MMPX(1.5), rows = Math.ceil(want / L.cols), cols = Math.min(L.cols, want);
+            const xs = new Set(), ys = new Set(); for (let c = 0; c < cols; c++) { xs.add(L.ox + c * (card.w + L.gap)); xs.add(L.ox + c * (card.w + L.gap) + card.w); } for (let r = 0; r < rows; r++) { ys.add(L.oy + r * (card.h + L.gap)); ys.add(L.oy + r * (card.h + L.gap) + card.h); }
+            const x0 = L.ox, x1 = L.ox + cols * card.w + (cols - 1) * L.gap, y0 = L.oy, y1 = L.oy + rows * card.h + (rows - 1) * L.gap; let d = '';
+            xs.forEach(xx => { d += `M${n2(xx)} ${n2(y0 - off)}V${n2(y0 - off - len)}M${n2(xx)} ${n2(y1 + off)}V${n2(y1 + off + len)}`; }); ys.forEach(yy => { d += `M${n2(x0 - off)} ${n2(yy)}H${n2(x0 - off - len)}M${n2(x1 + off)} ${n2(yy)}H${n2(x1 + off + len)}`; });
+            marks.push({id: uid(), type: 'svgpath', name: i18n('Repères de coupe'), d, fill: 'none', stroke: '#000000', sw: .6, cap: 'butt', join: 'miter'}); }
+        return {w: L.SW, h: L.SH, bg: '#ffffff', kind: 'card', objs: [...copies, ...(marks.length ? [{id: uid(), type: 'group', layer: true, name: i18n('Repères de coupe'), children: marks}] : [])], impose: {n: want, max: L.n, sheet: (SHEETS[o.impose] || SHEETS.a4)[0]}};
+    }
+
     /* ═════════ 📄 Recto-verso, cartes pliées, enveloppe assortie ═════════ */
     const FOLDS = {single: {label: 'Carte simple', n: 1}, duplex: {label: 'Recto-verso', n: 1}, fold2: {label: 'Carte pliée en 2', n: 2}, fold3: {label: 'Pliée en 3 volets', n: 3}, fold4: {label: 'Pliée en 4 volets (accordéon)', n: 4}};
     const PANEL_NAMES = {duplex: [['Recto'], ['Verso']], fold2: [['Dos (4e de couverture)', 'Couverture'], ['Intérieur gauche', 'Intérieur droit']], fold3: [['Rabat (se replie dedans)', 'Dos', 'Couverture'], ['Intérieur gauche', 'Intérieur milieu', 'Intérieur droit']], fold4: [['Volet 4', 'Volet 3', 'Dos', 'Couverture'], ['Intérieur 1', 'Intérieur 2', 'Intérieur 3', 'Intérieur 4']]};
@@ -211,7 +293,7 @@
         const fits = ENVELOPES.filter(e => e[2] >= a && e[3] >= b).sort((x, y) => x[2] * x[3] - y[2] * y[3]);
         return (square ? fits.find(e => e[2] === e[3]) : fits.find(e => e[2] !== e[3])) || fits[0] || ENVELOPES[ENVELOPES.length - 1];
     }
-    const STYLE_ORN = {belle: 'fl_rinceau', nouveau: 'fl_acanthe', deco: 'fl_soleil', annees50: 'fl_rosace6', classique: 'fl_lys', moderne: 'fl_quatre', deuil: 'fl_croix'};
+    const STYLE_ORN = {souvenir: 'fl_feuille', belle: 'fl_rinceau', nouveau: 'fl_acanthe', deco: 'fl_soleil', annees50: 'fl_rosace6', classique: 'fl_lys', moderne: 'fl_quatre', deuil: 'fl_croix'};
     /** un ornement de la bibliothèque, centré en (cx, cy), de la taille donnée */
     function ornament(k, cx, cy, size, color) {
         const it = ORNAMENTS.find(x => x.k === k), K = ext.boardKit; if (!it || !K?.absPath) return null;
@@ -221,9 +303,9 @@
     }
     const moveAll = (objs, dx, dy) => { const V = ext.vectorInternals; objs.forEach(o => V?.mapObj ? V.mapObj(o, (x, y) => [x + dx, y + dy]) : null); return objs; };
     /** une face toute faite (W × H), posée en (dx, dy) : ses calques fondus dans ceux du document */
-    async function facePanel(o, W, H, fields, dx, dy, {photo = false, orn = 0} = {}) {
+    async function facePanel(o, W, H, fields, dx, dy, {photo = false, orn = 0, x = false} = {}) {
         const st = STYLES[o.style] ? o.style : 'classique', S = STYLES[st], has = fields.some(f => !f.hidden && String(f.value || '').trim());
-        const one = await buildOne({...o, fields, photo: photo ? o.photo : ''}, W, H), out = {};
+        const one = await buildOne({...o, fields, photo: photo ? o.photo : '', _x: x}, W, H), out = {};
         one.objs.forEach(l => { out[l.name] = moveAll(l.children || [], dx, dy); });
         if (!has || orn) { const u = Math.min(W, H) / 400, g = ornament(STYLE_ORN[st] || 'fl_lys', dx + W / 2, dy + (has ? H * .82 : H / 2), (has ? 46 : orn === 1 ? 64 : 100) * u, S.accent); if (g) (out['Cadre et ornements'] = out['Cadre et ornements'] || []).push(g); }
         return out;
@@ -244,13 +326,14 @@
         return objs;
     }
     async function build(o) {
+        if (o.impose && SHEETS[o.impose]) return impose(o); // 🧰 77 plusieurs exemplaires sur une feuille
         const mode = FOLDS[o.fold] ? o.fold : 'single', [W, H] = cardSize(o);
         if (mode === 'single' && !o.env) return buildOne(o, W, H);
         const st = STYLES[o.style] ? o.style : 'classique', S = STYLES[st], G = Math.round(Math.max(80, Math.min(W, H) * .16)), names = PANEL_NAMES[mode] || [['Carte']];
         const all = (o.fields || []).map(f => ({...f})), front = all.filter(f => ['intro', 'name', 'date'].includes(f.role) || (f.role === 'custom' && f.size === 't')), rest = all.filter(f => !front.includes(f));
         const layers = {'Cadre et ornements': [], Photo: [], Textes: [], Enveloppe: []}, add = out => Object.entries(out).forEach(([k, v]) => { (layers[k] = layers[k] || []).push(...v); });
         const pages = []; let y = 0;
-        if (mode === 'single') { add(await facePanel(o, W, H, all, 0, 0, {photo: true})); pages.push({name: 'Carte', x: 0, y: 0, w: W, h: H, panels: [{name: 'Carte', x: 0, w: W}]}); y = H + G; }
+        if (mode === 'single') { add(await facePanel(o, W, H, all, 0, 0, {photo: true, x: true})); pages.push({name: 'Carte', x: 0, y: 0, w: W, h: H, panels: [{name: 'Carte', x: 0, w: W}]}); y = H + G; }
         else {
             const n = FOLDS[mode].n, FW = W * n;
             // dehors : la couverture à droite (le texte principal et la photo), le dos avec un ornement
@@ -261,7 +344,7 @@
             // dedans : les autres champs, un par volet (le dernier prend ce qui reste)
             const per = Array.from({length: n}, () => []); rest.filter(f => !f.hidden && String(f.value || '').trim()).forEach((f, i) => per[Math.min(i, n - 1)].push(f));
             if (n === 2 && per[0].length && !per[1].length) { per[1] = per[0]; per[0] = []; } // une carte pliée : le texte à droite, l'ornement à gauche
-            for (let i = 0; i < n; i++) add(await facePanel(o, W, H, per[i], i * W, H + G, {}));
+            for (let i = 0; i < n; i++) add(await facePanel(o, W, H, per[i], i * W, H + G, {x: i === n - 1}));
             pages.push({name: mode === 'duplex' ? 'Verso' : 'Intérieur', x: 0, y: H + G, w: FW, h: H, back: true, panels: names[1].map((nm, i) => ({name: nm, x: i * W, w: W}))});
             y = 2 * (H + G);
         }
@@ -296,6 +379,9 @@
         if (kind === 'noces') { const y = Number(m?.year) || 0, now = new Date().getFullYear(), n = y ? now - y : 0; Object.assign(out, {intro: n >= 70 ? 'Noces de platine' : n >= 60 ? 'Noces de diamant' : n >= 50 ? 'Noces d’or' : n >= 25 ? 'Noces d’argent' : 'Noces', name: partners[0] ? `${first} & ${String(partners[0]).split(' ')[0]}` : full, detail: m ? `Mariés ${at(m)}` : ''}); }
         if (kind === 'presse') Object.assign(out, {intro: (d?.place_name || b?.place_name || '').toLocaleUpperCase('fr-FR'), name: full, date: d ? `On nous prie d’annoncer le décès de ${full}, ${at(d)}${p.birth_year && p.death_year ? `, dans sa ${p.death_year - p.birth_year}e année` : ''}.` : b ? `On nous annonce la naissance de ${full}, ${at(b)}.` : '', family: partners.length ? `De la part de ${partners.join(', ')} et de toute la famille.` : 'De la part de la famille.'});
         if (kind === 'invitation') Object.assign(out, {name: full});
+        if (kind === 'souvenir') Object.assign(out, {name: `${first} ${last.toLocaleUpperCase('fr-FR')}`.trim(), date: [at(b) ? `né${p.gender === 'female' ? 'e' : ''} ${at(b)}` : '', at(d) ? `décédé${p.gender === 'female' ? 'e' : ''} ${at(d)}` : ''].filter(Boolean).join('\n'), family: partners.length ? `${partners.join(', ')} et toute la famille` : 'Sa famille'});
+        if (kind === 'fete' || kind === 'savedate') Object.assign(out, {name: full});
+        if (kind === 'merci') Object.assign(out, {name: partners[0] ? `${full} et ${partners[0]}` : `La famille ${last || full}`});
         const photo = (r.media || []).find(mm => mm.is_person_photo && /\.(jpe?g|png|webp)$/i.test(mm.filename || '')) || (r.media || []).find(mm => /\.(jpe?g|png|webp)$/i.test(mm.filename || ''));
         return {values: out, photo: photo ? photo.filename : '', label: full};
     }
@@ -311,6 +397,60 @@
         return saved.filter(f => f && (f.role === 'custom' || base[f.key])).map(f => f.role === 'custom' ? {key: String(f.key), role: 'custom', label: String(f.label || 'Champ'), value: '', hidden: !!f.hidden, size: CSIZE[f.size] ? f.size : 'n', italic: !!f.italic, bold: !!f.bold} : {...base[f.key], hidden: !!f.hidden}); }
     const keepFields = (k, list) => { const p = prefs(); p.fields = p.fields || {}; p.fields[k] = list.map(({key, role, label, hidden, size, italic, bold}) => role === 'custom' ? {key, role, label, hidden, size, italic, bold} : {key, role, hidden}); savePrefs(p); };
 
+    /* 🧰 v2a : la partie « En plus » de la fenêtre (QR, réponse, deux langues, petit arbre, exemplaires sur une feuille) — retenue pour la prochaine fois */
+    const XKEYS = ['qrOn', 'qrText', 'qrPos', 'rsvpOn', 'rsvpBy', 'rsvpContact', 'rsvpBoxes', 'biOn', 'lang1', 'lang2', 'treeOn', 'treeLiving', 'impose', 'impN', 'impGap', 'impMarks'];
+    const kiosk = () => document.body.classList.contains('is-kiosk');
+    function extrasHtml(x) {
+        const ck = (k, on) => `name="${k}" ${on ? 'checked' : ''}`;
+        return `<fieldset class="h-fp-x"><legend>➕ ${esc(i18n('En plus'))}</legend>
+            <label class="checkbox-line"><input type="checkbox" ${ck('qrOn', x.qrOn)}> ▦ ${esc(i18n('Code QR'))} <span data-help="${esc(i18n('Un lien (page de la cousinade, plan d’accès, formulaire de réponse) ou un petit texte : il se lit avec un téléphone. Fabriqué sur cet ordinateur, rien n’est envoyé.'))}"></span></label>
+            <div class="form-grid h-fp-xbox" data-fp-xfor="qrOn" ${x.qrOn ? '' : 'hidden'}><label class="span-2">${esc(i18n('Lien ou texte du code QR'))}<input name="qrText" maxlength="200" value="${esc(x.qrText || '')}" placeholder="https://…"></label>
+                <label>${esc(i18n('Place'))}<select name="qrPos"><option value="right">${esc(i18n('En bas à droite'))}</option><option value="left" ${x.qrPos === 'left' ? 'selected' : ''}>${esc(i18n('En bas à gauche'))}</option></select></label></div>
+            <label class="checkbox-line"><input type="checkbox" ${ck('rsvpOn', x.rsvpOn)}> ✉️ ${esc(i18n('Bloc réponse (présent, absent, nombre)'))}</label>
+            <div class="form-grid h-fp-xbox" data-fp-xfor="rsvpOn" ${x.rsvpOn ? '' : 'hidden'}><label>${esc(i18n('Répondre avant le'))}<input name="rsvpBy" value="${esc(x.rsvpBy || '')}" placeholder="15 mai"></label>
+                <label>${esc(i18n('Contact (téléphone, courriel)'))}<input name="rsvpContact" value="${esc(x.rsvpContact || '')}"></label>
+                <label class="checkbox-line span-2"><input type="checkbox" ${ck('rsvpBoxes', x.rsvpBoxes !== false)}> ${esc(i18n('Cases à cocher et nombre de personnes'))}</label></div>
+            <label class="checkbox-line"><input type="checkbox" ${ck('biOn', x.biOn)}> 🌐 ${esc(i18n('Texte en deux langues, côte à côte'))}</label>
+            <div class="form-grid h-fp-xbox" data-fp-xfor="biOn" ${x.biOn ? '' : 'hidden'}><label>${esc(i18n('Langue de gauche'))}<input name="lang1" value="${esc(x.lang1 ?? 'Français')}"></label><label>${esc(i18n('Langue de droite'))}<input name="lang2" value="${esc(x.lang2 ?? 'English')}"></label>
+                <p class="muted small span-2">${esc(i18n('Chaque champ a une deuxième case : le texte dans l’autre langue.'))}</p></div>
+            <label class="checkbox-line"><input type="checkbox" ${ck('treeOn', x.treeOn)}> 🌳 ${esc(i18n('Petit arbre (la personne, ses parents, ses grands-parents)'))}</label>
+            <div class="form-grid h-fp-xbox" data-fp-xfor="treeOn" ${x.treeOn ? '' : 'hidden'}><p class="muted small span-2">${esc(i18n('D’après la personne choisie dans « Remplir depuis une fiche ». Les personnes vivantes sont masquées, selon les règles de l’app.'))}</p>
+                ${kiosk() ? '' : `<label class="checkbox-line span-2"><input type="checkbox" ${ck('treeLiving', x.treeLiving)}> ${esc(i18n('Montrer aussi les vivants (faire-part imprimé pour la famille)'))}</label>`}</div>
+            <label>🗐 ${esc(i18n('Plusieurs exemplaires sur une feuille'))}<select name="impose"><option value="">${esc(i18n('Non : une carte'))}</option>${Object.entries(SHEETS).map(([k, v]) => `<option value="${k}" ${x.impose === k ? 'selected' : ''}>${esc(i18n('Sur une feuille {sheet}', {sheet: v[0]}))}</option>`).join('')}</select></label>
+            <div class="form-grid h-fp-xbox" data-fp-xfor="impose" ${x.impose ? '' : 'hidden'}><label>${esc(i18n('Nombre d’exemplaires (vide : le plus possible)'))}<input type="number" name="impN" min="1" max="60" value="${esc(x.impN || '')}"></label>
+                <label>${esc(i18n('Écart entre les cartes'))}<input type="number" data-unit="mm" name="impGap" min="0" max="30" step="1" value="${esc(x.impGap ?? 4)}"></label>
+                <label class="checkbox-line span-2"><input type="checkbox" ${ck('impMarks', x.impMarks !== false)}> ✂ ${esc(i18n('Repères de coupe'))}</label><p class="muted small span-2" data-fp-impinfo></p></div></fieldset>`;
+    }
+    function bindExtras(dg, box, makeDoc, nameOf) {
+        const f0 = dg.querySelector('form') || dg, xs = () => { const p = prefs(); p.x = p.x || {}; XKEYS.forEach(k => { const el = f0.querySelector(`[name=${k}]`); if (el) p.x[k] = el.type === 'checkbox' ? el.checked : el.value; }); savePrefs(p); };
+        const sync = () => { dg.querySelectorAll('[data-fp-xfor]').forEach(b => { const el = f0.querySelector(`[name=${b.dataset.fpXfor}]`); b.hidden = el.type === 'checkbox' ? !el.checked : !el.value; }); box.classList.toggle('is-bi', !!f0.querySelector('[name=biOn]')?.checked); };
+        const info = () => { const el = dg.querySelector('[data-fp-impinfo]'), sh = f0.querySelector('[name=impose]').value; if (!el) return; if (!sh) { el.textContent = ''; return; }
+            const [W, H] = cardSize(Object.fromEntries(new FormData(f0))), L = imposeLayout(W, H, sh, Number(f0.querySelector('[name=impGap]').value) || 0); el.textContent = L.n ? i18n('{n} cartes tiennent sur la feuille ({c} × {r}).', {n: L.n, c: L.cols, r: L.rows}) : i18n('La carte est plus grande que la feuille : choisis une feuille plus grande.'); };
+        dg.querySelector('.h-fp-x')?.addEventListener('change', () => { sync(); xs(); info(); });
+        dg.querySelector('.h-fp-x')?.addEventListener('input', e => { if (e.target.name === 'impGap') info(); });
+        dg.addEventListener('change', e => { if (['format', 'orient', 'cw', 'ch'].includes(e.target.name)) info(); });
+        sync(); info();
+        // 📐 Améliorer dans l'atelier de mise en page : le faire-part (ou la feuille d'exemplaires) devient une page à sa taille
+        const sub = dg.querySelector('[type=submit]');
+        if (sub && !dg.querySelector('[data-fp-layout]')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'button secondary'; b.dataset.fpLayout = ''; b.textContent = `📐 ${i18n('Améliorer dans l’atelier de mise en page')}`; sub.before(b);
+            b.addEventListener('click', async () => { try { const doc = await makeDoc(); await toLayoutDoc(doc, nameOf() || i18n('Faire-part')); dg.close(); } catch (e) { toast(e.message || String(e), 'error'); } }); }
+    }
+    /** un dessin (doc du dessin vectoriel) → une page de l'atelier de mise en page, à sa taille (mm), le dessin dans un cadre d'image */
+    async function toLayoutDoc(doc, name) {
+        const K = ext.layoutKit, V = ext.vectorInternals; if (!K?.openEditor || !V?.docSvg) throw new Error(i18n('L’atelier de mise en page n’est pas disponible ici.'));
+        const svg = V.docSvg(doc), mm = v => Math.round(v / 96 * 25.4 * 10) / 10, pw = mm(doc.w), ph = mm(doc.h), src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+        const items = [K.shapeItem('frame', {x: 0, y: 0, w: pw, h: ph, src, srcName: name, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name})];
+        const df = K.defaults(), th = {titleFont: df.titleFont, bodyFont: df.bodyFont, bodySize: df.bodySize, lead: df.lead, accent: df.accent, paper: df.paper};
+        const ldoc = {type: 'lcnda-mise-en-page', version: 1, title: name, page: {w: pw, h: ph, facing: false, margin: {t: 5, b: 5, i: 5, o: 5}, columns: 1, gutter: 4, bleed: 3, slug: 0, paper: 'sw-paper', start: 1},
+            swatches: K.baseSwatches(th), paraStyles: K.baseStyles(th), charStyles: [], layers: [{id: 'L1', name: 'Calque 1', visible: true, locked: false, color: '#4a7dff'}],
+            masters: [{id: 'B', name: 'B-Sans folio', items: []}], pages: [{id: 'p1', master: 'B', items}], uid: 'd' + Date.now().toString(36), fn: {place: 'block', restart: 'none'}, notes: {}, review: {comments: []}};
+        await K.openEditor({id: 0, name, doc: ldoc});
+    }
+    if (!document.getElementById('h-fp-v2a-css')) { const stl = document.createElement('style'); stl.id = 'h-fp-v2a-css';
+        stl.textContent = '.h-fp-x{border:1px solid var(--line,#111);border-radius:0;padding:12px;margin:8px 0;display:grid;gap:6px;min-width:0}.h-fp-x .form-grid{margin:0 0 4px 22px}.h-fp-x label{display:grid;gap:4px;min-width:0}.h-fp-x label.checkbox-line{display:flex}.h-fp-x input:not([type=checkbox]),.h-fp-x select{min-width:0;max-width:100%}'
+            + '.h-fp-fields:not(.is-bi) .h-fp-bi{display:none}.h-fp-bi{margin-top:4px;border-style:dashed}@media (max-width:520px){.h-fp-x .form-grid{margin-left:0}}';
+        document.head.appendChild(stl); }
+
     function openMaker(onDone, kind0 = 'naissance') {
         let photoFile = '', personId = Number(A().state.currentPersonId) || 0, kind = kind0, fields = fieldsOf(kind0);
         /** tous les réglages de la fenêtre (modèle, style, format, pliage, champs, photo, enveloppe) */
@@ -318,6 +458,10 @@
             const dg = f.closest('dialog') || f, o = Object.fromEntries(new FormData(f)); o.kind = kind; o.fields = (dg._fpGrab ? dg._fpGrab() : fields).map(x => ({...x}));
             if (f.querySelector('[name=usephoto]').checked && photoFile) { const im = typeof photoFile === 'string' ? await toData(photoFile) : await (async () => { const i = await new Promise(ok => { const x = new Image(); x.onload = () => ok(x); x.onerror = () => ok(null); x.src = photoFile.data; }); return i ? {src: photoFile.data, ratio: i.naturalWidth / i.naturalHeight} : null; })(); if (im) { o.photo = im.src; o.photoRatio = Math.max(.55, Math.min(1.4, im.ratio)); } }
             o.env = !!f.querySelector('[name=env]')?.checked;
+            // 🧰 v2a : QR, réponse, deux langues, petit arbre, exemplaires sur une feuille
+            ['qrOn', 'rsvpOn', 'rsvpBoxes', 'biOn', 'treeOn', 'treeLiving', 'impMarks'].forEach(k => { const el = f.querySelector(`[name=${k}]`); if (el) o[k] = el.checked; });
+            if (o.treeOn && personId) { try { o.tree = (await api('outils_v2a', {what: 'tree', id: personId})).people || []; } catch (e) { toast(e.message, 'error'); o.tree = []; } }
+            else if (o.treeOn) toast(i18n('Petit arbre : choisis d’abord la personne (« Remplir depuis une fiche »).'), 'error');
             return o;
         };
         const pf = prefs();
@@ -327,7 +471,8 @@
                 ${f.role === 'custom' ? `<input class="h-fp-flabel" data-fp-label value="${esc(f.label)}" title="Nom du champ">` : `<b>${esc(f.label)}</b>`}
                 <span class="h-fp-ftools">${f.role === 'custom' ? `<select data-fp-size title="Taille du texte">${[['s', 'Petit'], ['n', 'Normal'], ['l', 'Grand'], ['t', 'Titre (calligraphié)']].map(([v, l]) => `<option value="${v}" ${f.size === v ? 'selected' : ''}>${l}</option>`).join('')}</select><button type="button" class="h-fp-tg ${f.italic ? 'on' : ''}" data-fp-it title="Italique"><i>I</i></button><button type="button" class="h-fp-tg ${f.bold ? 'on' : ''}" data-fp-bd title="Gras"><b>G</b></button>` : ''}
                 <button type="button" data-fp-up title="Monter" ${i ? '' : 'disabled'}>↑</button><button type="button" data-fp-down title="Descendre" ${i < fields.length - 1 ? '' : 'disabled'}>↓</button><button type="button" data-fp-del title="Enlever ce champ">🗑</button></span></div>
-                ${long ? `<textarea name="f_${esc(f.key)}" rows="2">${esc(f.value)}</textarea>` : `<input name="f_${esc(f.key)}" value="${esc(f.value)}">`}</div>`; };
+                ${long ? `<textarea name="f_${esc(f.key)}" rows="2">${esc(f.value)}</textarea>` : `<input name="f_${esc(f.key)}" value="${esc(f.value)}">`}
+                ${long ? `<textarea class="h-fp-bi" name="f2_${esc(f.key)}" rows="2" placeholder="${esc(i18n('Dans l’autre langue'))}">${esc(f.value2 || '')}</textarea>` : `<input class="h-fp-bi" name="f2_${esc(f.key)}" value="${esc(f.value2 || '')}" placeholder="${esc(i18n('Dans l’autre langue'))}">`}</div>`; };
         const missing = () => baseFields(kind).filter(b => !fields.some(f => f.key === b.key));
         const fieldsHtml = () => `${fields.map(fieldHtml).join('') || '<p class="empty-line span-2"><span class="empty-line-ico" aria-hidden="true">🧩</span><span class="empty-line-text">Aucun champ : ajoute-en un.</span></p>'}<div class="h-fp-addrow span-2"><button type="button" class="button small secondary" data-fp-add>＋ Ajouter un champ</button>
             ${missing().length ? `<select data-fp-back><option value="">Remettre un champ enlevé…</option>${missing().map(m => `<option value="${esc(m.key)}">${esc(m.label)}</option>`).join('')}</select>` : ''}<button type="button" class="button small secondary" data-fp-reset title="Revenir aux champs d’origine de ce modèle">↺ Remettre comme au départ</button></div>`;
@@ -345,16 +490,18 @@
                         <div data-fp-envwho><span class="pk-lab">Destinataire</span>${(window.LCNDA_PICKER || A()).pickerField({name: 'env_person', kind: 'person'})}</div>
                         <label class="span-2">Adresse du destinataire<textarea name="envTo" rows="3" placeholder="Prénom NOM&#10;12 rue des Écoles&#10;19000 Tulle"></textarea></label>
                         <label class="span-2">Expéditeur (en haut à gauche)<textarea name="envFrom" rows="2" placeholder="Famille Martin&#10;3 place de l’Église, 19000 Tulle">${esc(pf.envFrom || '')}</textarea></label></div></fieldset>
+                ${extrasHtml(pf.x || {})}
                 <div class="h-fp-merge"><button type="button" class="button small secondary" data-fp-merge title="${esc(i18n('Les mêmes réglages, un faire-part pour chaque personne (une liste, une étiquette) ou chaque foyer d’une cousinade, tous dans un seul PDF'))}">📬 ${esc(i18n('Un faire-part par personne / par foyer…'))}</button></div>
                 <p class="muted">Coche ou décoche un champ pour l’afficher ou le masquer, ↑ ↓ pour le ranger, 🗑 pour l’enlever. Le faire-part s’ouvre ensuite dans le dessin vectoriel : tout se retouche (textes, couleurs, polices, ornements), puis « ⤓ Exporter » (PDF, image, impression, recto-verso sur A4).</p></div>`,
             onOpen: dg => {
                 const box = dg.querySelector('[data-fp-fields]');
-                const grab = () => fields.forEach(f => { const el = box.querySelector(`[name="f_${CSS.escape(f.key)}"]`); if (el) f.value = el.value; });
+                const grab = () => fields.forEach(f => { const el = box.querySelector(`[name="f_${CSS.escape(f.key)}"]`); if (el) f.value = el.value; const e2 = box.querySelector(`[name="f2_${CSS.escape(f.key)}"]`); if (e2) f.value2 = e2.value; });
                 const draw = () => { box.innerHTML = fieldsHtml(); };
                 const changed = () => { keepFields(kind, fields); draw(); };
                 const setKind = k => { grab(); const old = Object.fromEntries(fields.map(f => [f.role === 'custom' ? f.key : f.role, f.value])); kind = k; fields = fieldsOf(k);
                     fields.forEach(f => { const v = old[f.role === 'custom' ? f.key : f.role]; if (v && f.role === 'name') f.value = v; }); draw(); dg.querySelector('[name=style]').value = KINDS[k].style; };
                 setKind(kind0);
+                bindExtras(dg, box, async () => { const o = await collect(dg.querySelector('form') || dg); return build(o); }, () => `${KINDS[kind].label.replace(/^\S+\s/, '')} — ${fields.find(x => x.role === 'name')?.value || ''}`.trim().replace(/ —$/, ''));
                 box.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; grab();
                     const i = Number(b.closest('[data-fp-i]')?.dataset.fpI);
                     if (b.matches('[data-fp-up]') && i > 0) { [fields[i - 1], fields[i]] = [fields[i], fields[i - 1]]; changed(); }
@@ -399,7 +546,9 @@
             },
             onSubmit: async f => {
                 const o = await collect(f);
-                const doc = await build(o), nm = o.fields.find(x => x.role === 'name')?.value || '';
+                let doc; try { doc = await build(o); } catch (e) { toast(e.message, 'error'); return false; }
+                const nm = o.fields.find(x => x.role === 'name')?.value || '';
+                if (doc.impose) toast(i18n('{n} exemplaires sur la feuille {sheet}, avec les repères de coupe.', {n: doc.impose.n, sheet: doc.impose.sheet}));
                 ext.openVectorEditor({doc, name: `${KINDS[o.kind].label.replace(/^\S+\s/, '')} — ${nm}`.trim().replace(/ —$/, ''), personId: personId || 0, onSaved: onDone, onClose: onDone});
             }});
     }

@@ -260,7 +260,9 @@
             load: () => savedRows('report'), open: id => openBuilder({id}), create: () => chooseStart(), rename: renameSaved, remove: removeSaved, createLabel: '＋ Nouveau rapport',
             get extra() { return `<button type="button" class="button secondary" data-et-x="tpl">📚 ${esc(T('Modèles prêts'))}</button><button type="button" class="button secondary" data-et-x="import">⤒ ${esc(T('Importer un rapport…'))}</button>`; },
             onExtra: (k, again) => (k === 'import' ? importFile(again) : chooseStart())});
-        ext.editToolsExtra.push({key: 'traitements', icon: '🧰', label: 'Traitements en lot', what: 'recette',
+        // A (maquette outils-ecran) : « Corrections en lot des fiches » (l'ancien nom « Traitements en lot » se trouve toujours : aka)
+        ext.editToolsExtra.push({key: 'traitements', icon: '🧰', label: 'Corrections en lot des fiches', aka: 'Traitements en lot', what: 'recette',
+            subtitle: 'Fiches : changer une date, un lieu, une source, un métier sur beaucoup de personnes d’un coup.', seeAlso: () => ext.seeAlsoFiches?.() || '',
             load: () => savedRows('recipe'), open: id => openBatch({id}), create: () => openBatch({}), rename: renameSaved, remove: removeSaved, createLabel: '＋ Nouveau traitement',
             get extra() { return `<button type="button" class="button secondary" data-et-x="import">⤒ ${esc(T('Importer une recette…'))}</button>`; },
             onExtra: (k, again) => importFile(again)});
@@ -495,10 +497,10 @@
         const st = {id, name: saved?.name || '', steps: saved?.definition?.steps || [], who: {mode: 'all', match: 'all', rules: [], list: 0, search: 0, ...(saved?.definition?.who || {})},
             cur: {op: 'place_abbrev', params: {...OPS[0].params}}, editing: -1, preview: null, skip: new Set(), done: null, loading: false};
         const recipe = () => ({steps: st.steps.length ? st.steps : [st.cur], who: st.who});
-        const header = () => (UI().pageHeader ? UI().pageHeader({where: `${T('Listes')} · ${T('Outils de modification')}`, icon: '🧰', title: st.name || T('Traitements en lot'), detail: true,
-            back: `<button type="button" class="link-button" data-rb-back>← ${esc(T('Traitements en lot'))}</button>`,
+        const header = () => (UI().pageHeader ? UI().pageHeader({where: `${T('Listes')} · ${T('Outils de modification')}`, icon: '🧰', title: st.name || T('Corrections en lot des fiches'), detail: true,
+            back: `<button type="button" class="link-button" data-rb-back>← ${esc(T('Corrections en lot des fiches'))}</button>`,
             help: esc(T('Des gestes connus, toujours montrés avant, ligne par ligne : régler → voir l’aperçu → décocher les exceptions → appliquer (sauvegarde automatique juste avant) → ↶ possible.')),
-            more: st.id ? [`<button type="button" data-rb-export>⤓ ${esc(T('Fichier .lcnda-rapport (pour un cousin)'))}</button>`] : []}) : `<h2>🧰 ${esc(T('Traitements en lot'))}</h2>`);
+            more: st.id ? [`<button type="button" data-rb-export>⤓ ${esc(T('Fichier .lcnda-rapport (pour un cousin)'))}</button>`] : []}) : `<h2>🧰 ${esc(T('Corrections en lot des fiches'))}</h2>`);
         const chk = (k, label, p = st.cur.params) => `<label class="checkbox-line"><input type="checkbox" data-rb-p="${k}"${p[k] ? ' checked' : ''}> ${esc(T(label))}</label>`;
         const inp = (k, label, ph = '', p = st.cur.params) => `<label class="rt-lab">${esc(T(label))} <input data-rb-p="${k}" value="${esc(p[k] ?? '')}" placeholder="${esc(ph)}" maxlength="120"></label>`;
         const paramsHtml = () => {
@@ -557,7 +559,7 @@
                     <div class="rt-params"><h4>${esc(o.icon)} ${esc(T(o.name))}</h4>${paramsHtml()}<div class="rt-row"><button type="button" class="button small secondary" data-rb-addstep>${st.editing >= 0 ? `✓ ${esc(T('Enregistrer l’étape {n}', {n: st.editing + 1}))}` : esc(T('＋ Ajouter à la recette'))}</button></div></div></div>
                 <div class="rt-step"><h3>📋 ${esc(T('Recette'))} <span class="badge">${esc(T('{n} étapes', {n: st.steps.length}))}</span></h3>${chainHtml()}</div>
                 <div class="rt-step"><h3><i>2</i> ${esc(T('Sur qui ?'))}</h3><div class="rt-who">${whoHtml()}</div></div>
-                <div class="rt-step"><h3><i>3</i> ${esc(T('Aperçu ligne par ligne'))}</h3><div class="rt-row"><button type="button" class="button" data-rb-preview>👁 ${esc(st.steps.length ? T('Voir l’aperçu des {n} étapes', {n: st.steps.length}) : T('Voir l’aperçu'))}</button></div><div data-rb-pv>${previewHtml()}</div></div></section>`;
+                <div class="rt-step"><h3><i>3</i> ${esc(T('Aperçu ligne par ligne'))}</h3><div class="rt-row"><button type="button" class="button" data-rb-preview>👁 ${esc(st.steps.length ? T('Voir l’aperçu des {n} étapes', {n: st.steps.length}) : T('Voir l’aperçu'))}</button></div><div data-rb-pv>${previewHtml()}</div></div>${ext.seeAlsoFiches ? `<p class="muted small rt-see">${ext.seeAlsoFiches()}</p>` : ''}</section>`;
             bind();
         };
         const repaintPv = () => { const b = host.querySelector('[data-rb-pv]'); if (b) b.innerHTML = previewHtml(); };

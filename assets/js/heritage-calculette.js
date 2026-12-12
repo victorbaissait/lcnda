@@ -25,7 +25,7 @@
     const DEF = {mode: 'simple', theme: 'app', angle: 'deg', digits: 10, dec: ',', frac: true, region: 'paris', topButton: true, group: 'fn'};
     const clean = s => {
         s = s && typeof s === 'object' ? s : {};
-        return {mode: ['simple', 'sci', 'plot'].includes(s.mode) ? s.mode : DEF.mode, theme: ['app', 'light', 'dark'].includes(s.theme) ? s.theme : DEF.theme,
+        return {mode: ['simple', 'sci', 'plot', 'jul', 'pq', 'pa', 'sosa'].includes(s.mode) ? s.mode : DEF.mode, theme: ['app', 'light', 'dark'].includes(s.theme) ? s.theme : DEF.theme,
             angle: ['deg', 'rad', 'grad'].includes(s.angle) ? s.angle : DEF.angle, digits: Math.max(4, Math.min(15, Math.round(Number(s.digits) || DEF.digits))),
             dec: s.dec === '.' ? '.' : ',', frac: s.frac !== false, region: /^[a-z]{2,20}$/.test(String(s.region || '')) ? s.region : DEF.region,
             topButton: s.topButton !== false, group: /^[a-z]{1,10}$/.test(String(s.group || '')) ? s.group : DEF.group};
@@ -99,6 +99,12 @@
                     <button type="button" role="tab" data-cm-tab="sci" title="${esc(i18n('Fonctions, complexes, matrices, équations, unités, dates'))}">🧪 Scientifique</button>
                     <button type="button" role="tab" data-cm-tab="plot" title="${esc(i18n('Tracer des courbes y = f(x)'))}">📈 Courbes</button>
                 </div>
+                <div class="segmented cm-tabs cm-tabs2" role="tablist" aria-label="${esc(i18n('Calculs de généalogie'))}">
+                    <button type="button" role="tab" data-cm-tab="jul" title="${esc(i18n('Une date julienne en grégorien, et l’inverse, selon le pays'))}">📅 ${esc(i18n('Julien ↔ grégorien'))}</button>
+                    <button type="button" role="tab" data-cm-tab="pq" title="${esc(i18n('Pâques et les fêtes mobiles d’une année'))}">🐣 ${esc(i18n('Pâques et fêtes'))}</button>
+                    <button type="button" role="tab" data-cm-tab="pa" title="${esc(i18n('Une somme d’autrefois en euros, en pain, en journées de travail'))}">🪙 ${esc(i18n('Pouvoir d’achat'))}</button>
+                    <button type="button" role="tab" data-cm-tab="sosa" title="${esc(i18n('Un numéro Sosa : père, mère, génération, côté'))}">🔢 ${esc(i18n('Sosa'))}</button>
+                </div>
                 <span class="cm-head-sp"></span>
                 <button type="button" class="icon-button small cm-ib" data-cm-settings title="${esc(i18n('Réglages de la calculette'))}" aria-label="${esc(i18n('Réglages de la calculette'))}">⚙️</button>
                 <button type="button" class="icon-button small cm-ib" data-cm-close title="${esc(i18n('Fermer la calculette'))}" aria-label="${esc(i18n('Fermer la calculette'))}" data-shortcut="Échap">×</button>
@@ -133,6 +139,7 @@
                     </div>
                     <div class="cm-pad" data-cm-pad>${SIMPLE_KEYS.map(([l, v, t, cls]) => `<button type="button" class="cm-key${cls ? ' is-' + cls : ''}" data-cm-key="${esc(v)}"${t ? ` title="${esc(t)}"` : ''}>${l === ',' ? '<span data-cm-dec>,</span>' : esc(l)}</button>`).join('')}</div>
                 </section>
+                ${genHtml()}
                 <section class="cm-plot" data-cm-plot hidden>
                     <div class="cm-curves" data-cm-curves></div>
                     <div class="cm-plotbar"><button type="button" class="button small secondary" data-cm-curve-add>＋ ${i18n('Ajouter une courbe')}</button><span class="cm-head-sp"></span><span data-cm-zoom></span><button type="button" class="icon-button small cm-ib" data-cm-png title="${esc(i18n('Exporter l’image du graphique (PNG)'))}" aria-label="${esc(i18n('Exporter en PNG'))}">⤓</button></div>
@@ -147,6 +154,102 @@
         applyPlace(); applyState(); drawTape(); drawMem();
         follow();
     }
+    /* ═════ 📅 Généalogie (maquette outils-ecran) : Julien ↔ grégorien, Pâques et fêtes, Pouvoir d'achat, Sosa ═════ */
+    const GEN = ['jul', 'pq', 'pa', 'sosa'];
+    const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+    // le passage au grégorien selon le pays : le dernier jour julien → le premier jour grégorien
+    const SWITCH = [['it', 'Italie, Espagne, Portugal, Pologne', [1582, 10, 4], [1582, 10, 15]], ['fr', 'France', [1582, 12, 9], [1582, 12, 20]], ['als', 'Alsace (Strasbourg)', [1682, 2, 5], [1682, 2, 16]],
+        ['de', 'Allemagne protestante, Danemark, Norvège', [1700, 2, 18], [1700, 3, 1]], ['gb', 'Grande-Bretagne et ses colonies', [1752, 9, 2], [1752, 9, 14]], ['se', 'Suède', [1753, 2, 17], [1753, 3, 1]],
+        ['ru', 'Russie', [1918, 1, 31], [1918, 2, 14]], ['gr', 'Grèce', [1923, 2, 15], [1923, 3, 1]]];
+    const jdnG = (y, m, d) => { const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3; return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045; };
+    const jdnJ = (y, m, d) => { const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3; return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - 32083; };
+    const fromG = j => { const a = j + 32044, b = Math.floor((4 * a + 3) / 146097), c = a - Math.floor(146097 * b / 4), d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * d / 4), m = Math.floor((5 * e + 2) / 153); return [100 * b + d - 4800 + Math.floor(m / 10), m + 3 - 12 * Math.floor(m / 10), e - Math.floor((153 * m + 2) / 5) + 1]; };
+    const fromJ = j => { const c = j + 32082, d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * d / 4), m = Math.floor((5 * e + 2) / 153); return [d - 4800 + Math.floor(m / 10), m + 3 - 12 * Math.floor(m / 10), e - Math.floor((153 * m + 2) / 5) + 1]; };
+    const dayName = j => i18n(JOURS[((j % 7) + 7) % 7]);
+    const dText = ([y, m, d], j) => `${dayName(j)} ${d === 1 ? '1er' : d} ${i18n(MOIS[m - 1])} ${y}`;
+    /** Pâques (dimanche) : julien (comput ancien) ou grégorien (algorithme de Meeus) → numéro de jour julien */
+    function easter(y, cal) {
+        if (cal === 'j') { const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7, m = Math.floor((d + e + 114) / 31), dd = ((d + e + 114) % 31) + 1; return jdnJ(y, m, dd); }
+        const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451), m = Math.floor((h + l - 7 * mm + 114) / 31), dd = ((h + l - 7 * mm + 114) % 31) + 1;
+        return jdnG(y, m, dd);
+    }
+    const FEASTS = [['Mardi gras', -47], ['Mercredi des Cendres', -46], ['Rameaux', -7], ['Vendredi saint', -2], ['Pâques', 0], ['Lundi de Pâques', 1], ['Quasimodo', 7], ['Ascension', 39], ['Pentecôte', 49], ['Lundi de Pentecôte', 50], ['Trinité', 56], ['Fête-Dieu', 60]];
+    const GEN_KEY = 'genealogie-calculette-genealogie';
+    const genGet = () => { const v = ls.get(GEN_KEY, {}); return v && typeof v === 'object' ? v : {}; };
+    const genSet = patch => ls.set(GEN_KEY, {...genGet(), ...patch});
+    const field = (lab, html) => `<label class="cm-gf"><span>${esc(i18n(lab))}</span>${html}</label>`;
+    function genHtml() {
+        const g = genGet(), opt = (v, l, cur) => `<option value="${esc(v)}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(i18n(l))}</option>`;
+        return `<section class="cm-gen" data-cm-gen hidden>
+            <div class="cm-gp" data-cm-p="jul"><p class="cm-gh">${esc(i18n('Avant le 15 octobre 1582 (et plus tard dans certains pays), les dates des actes sont en calendrier julien. Entre les deux, il y a 10 à 13 jours d’écart.'))}</p>
+                <div class="cm-grow">${field('Jour', `<input type="number" data-cm-g="jd" min="1" max="31" value="${esc(g.jd || 1)}">`)}${field('Mois', `<select data-cm-g="jm">${MOIS.map((m, i) => opt(i + 1, m, g.jm || 1)).join('')}</select>`)}${field('Année', `<input type="number" data-cm-g="jy" min="-4000" max="4000" value="${esc(g.jy || 1650)}">`)}
+                ${field('Sens', `<select data-cm-g="jdir">${opt('j2g', 'julien → grégorien', g.jdir || 'j2g')}${opt('g2j', 'grégorien → julien', g.jdir || 'j2g')}</select>`)}${field('Pays (date du changement)', `<select data-cm-g="jc">${SWITCH.map(([k, l, a, b]) => opt(k, `${l} : ${a[2]} ${MOIS[a[1] - 1]} → ${b[2]} ${MOIS[b[1] - 1]} ${b[0]}`, g.jc || 'fr')).join('')}</select>`)}</div>
+                <div class="cm-gout" data-cm-out="jul" aria-live="polite"></div></div>
+            <div class="cm-gp" data-cm-p="pq"><p class="cm-gh">${esc(i18n('Beaucoup d’actes sont datés « le lundi de Pâques » ou « à la Saint-Jean ». Donne l’année, la calculette trouve les fêtes mobiles.'))}</p>
+                <div class="cm-grow">${field('Année', `<input type="number" data-cm-g="py" min="326" max="4000" value="${esc(g.py || 1789)}">`)}${field('Calendrier', `<select data-cm-g="pcal">${opt('g', 'grégorien', g.pcal || 'g')}${opt('j', 'julien (avant 1582)', g.pcal || 'g')}</select>`)}</div>
+                <div class="cm-gout" data-cm-out="pq" aria-live="polite"></div></div>
+            <div class="cm-gp" data-cm-p="pa"><p class="cm-gh">${esc(i18n('Que représentait une somme d’autrefois ? Le résultat est un ordre de grandeur.'))}</p>
+                <div class="cm-grow">${field('Somme', `<input type="number" data-cm-g="pam" min="0" step="any" value="${esc(g.pam ?? 100)}">`)}${field('Monnaie', `<select data-cm-g="pau">${opt('franc', 'francs', g.pau || 'franc')}${opt('livre', 'livres tournois', g.pau || 'franc')}${opt('af', 'anciens francs', g.pau || 'franc')}${opt('nf', 'nouveaux francs', g.pau || 'franc')}</select>`)}
+                ${field('Année', `<input type="number" data-cm-g="pay" min="1600" max="2025" value="${esc(g.pay || 1900)}">`)}${field('En', `<select data-cm-g="pato">${opt('eur', 'euros d’aujourd’hui', g.pato || 'eur')}${opt('days', 'jours de salaire d’un ouvrier', g.pato || 'eur')}${opt('bread', 'kilos de pain', g.pato || 'eur')}</select>`)}</div>
+                <div class="cm-gout" data-cm-out="pa" aria-live="polite"></div></div>
+            <div class="cm-gp" data-cm-p="sosa"><p class="cm-gh">${esc(i18n('Le numéro Sosa d’un ancêtre donne son père, sa mère et sa génération. Tape un numéro.'))}</p>
+                <div class="cm-grow">${field('Numéro Sosa', `<input type="number" data-cm-g="sn" min="1" step="1" value="${esc(g.sn || 13)}">`)}</div>
+                <div class="cm-gout" data-cm-out="sosa" aria-live="polite"></div></div>
+        </section>`;
+    }
+    const gv = k => win?.querySelector(`[data-cm-g="${k}"]`)?.value ?? '';
+    function genDraw() {
+        if (!win || !GEN.includes(st.mode)) return;
+        win.querySelectorAll('[data-cm-p]').forEach(p => { p.hidden = p.dataset.cmP !== st.mode; });
+        const out = win.querySelector(`[data-cm-out="${st.mode}"]`); if (!out) return;
+        try { out.innerHTML = {jul: genJul, pq: genPq, pa: genPa, sosa: genSosa}[st.mode](); } catch (e) { out.innerHTML = `<span class="cm-gerr">${esc(e.message)}</span>`; }
+    }
+    function genJul() {
+        const d = Number(gv('jd')), m = Number(gv('jm')), y = Number(gv('jy')), dir = gv('jdir'), sw = SWITCH.find(x => x[0] === gv('jc')) || SWITCH[1];
+        if (!y || !m || !(d >= 1 && d <= 31)) return `<span class="cm-gerr">${esc(i18n('Écris un jour, un mois et une année.'))}</span>`;
+        const j = dir === 'j2g' ? jdnJ(y, m, d) : jdnG(y, m, d), back = dir === 'j2g' ? fromJ(j) : fromG(j);
+        if (back[1] !== m || back[2] !== d) return `<span class="cm-gerr">${esc(i18n('Cette date n’existe pas dans ce calendrier.'))}</span>`;
+        const res = dir === 'j2g' ? fromG(j) : fromJ(j), gap = (dir === 'j2g' ? jdnJ : jdnG)(y, m, d) - (dir === 'j2g' ? jdnG : jdnJ)(y, m, d);
+        const last = jdnJ(...sw[2]), first = jdnG(...sw[3]), inJul = j <= last; // dans ce pays, la date du jour était julienne jusqu'au changement
+        const lieu = sw[1], used = j > last && j < first ? i18n('ces jours-là n’ont pas existé en {pays} (sautés au changement)', {pays: lieu}) : inJul ? i18n('en {pays}, on écrivait alors la date julienne', {pays: lieu}) : i18n('en {pays}, on écrivait alors la date grégorienne', {pays: lieu});
+        return `<b>${esc(dText([y, m, d], j))}</b> (${esc(i18n(dir === 'j2g' ? 'julien' : 'grégorien'))}) = <b>${esc(dText(res, j))}</b> (${esc(i18n(dir === 'j2g' ? 'grégorien' : 'julien'))})<br><span class="cm-gm">${esc(i18n('Écart : {n} jours', {n: String(Math.abs(gap))}))} · ${esc(used)}.</span>`;
+    }
+    function genPq() {
+        const y = Number(gv('py')), cal = gv('pcal'); if (!(y >= 326 && y <= 4000)) return `<span class="cm-gerr">${esc(i18n('Écris une année entre 326 et 4000.'))}</span>`;
+        const e = easter(y, cal), from = cal === 'j' ? fromJ : fromG;
+        const warn = cal === 'g' && y < 1583 ? `<p class="cm-gm">⚠️ ${esc(i18n('Avant 1582, les actes suivent le calendrier julien : choisis « julien ».'))}</p>` : cal === 'j' && y > 1582 ? `<p class="cm-gm">${esc(i18n('Calendrier julien après 1582 : utile pour les pays qui l’ont gardé (voir l’onglet Julien ↔ grégorien).'))}</p>` : '';
+        return `<table class="cm-gt"><tbody>${FEASTS.map(([n, o]) => `<tr${o === 0 ? ' class="is-key"' : ''}><th>${esc(i18n(n))}</th><td>${esc(dText(from(e + o), e + o))}</td></tr>`).join('')}</tbody></table>${warn}`;
+    }
+    function genPa() {
+        const F = window.LCNDA_AUTREFOIS; if (!F?.worth) return `<span class="cm-gerr">${esc(i18n('Le convertisseur d’autrefois n’est pas chargé.'))}</span>`;
+        const v = Number(gv('pam')) || 0, u = gv('pau'), y = Math.max(1600, Math.min(2025, Number(gv('pay')) || 1900)), to = gv('pato');
+        const sum = u === 'livre' ? {ok: true, kind: 'deniers', value: v * 240} : {ok: true, kind: u, value: v};
+        const w = F.worth(sum, y, {wageSols: A()?.journalierWageSols}); if (!w) return `<span class="cm-gerr">${esc(i18n('Calcul impossible pour cette somme.'))}</span>`;
+        const nf = (n, d = 0) => Number(n).toLocaleString('fr-FR', {maximumFractionDigits: d});
+        const big = to === 'days' ? (w.days != null ? `🔨 ${nf(w.days, 1)} ${i18n('jours de salaire d’un ouvrier')}` : i18n('Pas de salaire connu pour cette année.')) : to === 'bread' ? `🥖 ${nf(w.bread, w.bread < 10 ? 1 : 0)} ${i18n('kilos de pain')}` : (F.euroText ? F.euroText(w.euros) : `≈ ${nf(w.euros)} €`);
+        const src = UI()?.extLink ? UI().extLink(F.SOURCE_URL, 'INSEE') : `<a href="${esc(F.SOURCE_URL)}" target="_blank" rel="noopener noreferrer">INSEE ↗</a>`;
+        return `<div class="cm-gbig">${esc(big)}</div><p class="cm-gm">${esc(w.steps.join(' ; '))}.</p>${w.warn.length ? `<p class="cm-gm">⚠️ ${esc(w.warn.join(' ; '))}.</p>` : ''}
+            <p class="cm-gm">${esc(i18n('Les mêmes tables que le 🪙 Convertisseur d’autrefois : à partir de 1901, l’indice des prix de l’INSEE ; avant, un ordre de grandeur.'))} ${src}</p>`;
+    }
+    function genSosa() {
+        const n = Math.floor(Number(gv('sn'))); if (!(n >= 1) || n > Number.MAX_SAFE_INTEGER / 2) return `<span class="cm-gerr">${esc(i18n('Écris un numéro Sosa (1, 2, 3…).'))}</span>`;
+        const g = n.toString(2).length, map = A()?.sosaMap?.() || {}, byNum = new Map(Object.entries(map).map(([id, s]) => [Number(s), Number(id)]));
+        const who = k => { const id = byNum.get(k); return id && A()?.personNameSlot ? ` — <button type="button" class="link-button" data-cm-person="${id}">${A().personNameSlot(id)}</button>` : ''; }; // le nom (jamais un numéro de fiche)
+        const side = n === 1 ? i18n('la personne de départ') : n % 2 === 0 ? i18n('un homme (numéro pair)') : i18n('une femme (numéro impair)');
+        const branch = n < 2 ? '' : n < 3 * 2 ** (g - 2) ? i18n('côté du père') : i18n('côté de la mère');
+        const child = n > 1 ? Math.floor(n / 2) : 0;
+        return `<table class="cm-gt"><tbody><tr><th>${esc(i18n('Numéro'))}</th><td><b>${n}</b>${who(n)}</td></tr><tr><th>${esc(i18n('Génération'))}</th><td>${g}${g === 1 ? '' : ` (${esc(i18n('{n} ancêtres à cette génération', {n: (2 ** (g - 1)).toLocaleString('fr-FR')}))})`}</td></tr>
+            <tr><th>${esc(i18n('Qui'))}</th><td>${esc(side)}${branch ? ` · ${esc(branch)}` : ''}</td></tr><tr><th>${esc(i18n('Père'))}</th><td>${2 * n}${who(2 * n)}</td></tr><tr><th>${esc(i18n('Mère'))}</th><td>${2 * n + 1}${who(2 * n + 1)}</td></tr>${child ? `<tr><th>${esc(i18n('Enfant (vers toi)'))}</th><td>${child}${who(child)}</td></tr>` : ''}</tbody></table>
+            ${Object.keys(map).length ? '' : `<p class="cm-gm">${esc(i18n('Choisis la personne de départ (Sosa 1) dans l’app : les noms s’afficheront à côté des numéros.'))}</p>`}`;
+    }
+    const GEN_CSS = `.cm-gen{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 12px 14px;scrollbar-width:thin}.cm-gen[hidden],.cm-gp[hidden]{display:none!important}
+.cm-gh{margin:0 0 8px;font-size:13px}.cm-grow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:0 0 10px}
+.cm-gf{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%;font-size:12px;font-weight:700}.cm-gf input,.cm-gf select{font:inherit;font-weight:400;font-size:14px;min-width:0;max-width:100%;border:1.5px solid var(--cm-line);border-radius:0;padding:5px 7px;background:var(--cm-screen);color:var(--cm-ink)}
+.cm-gf input[type=number]{width:7.5em}.cm-gout{border:1.5px solid var(--cm-soft);background:var(--cm-screen);padding:10px 12px;overflow-wrap:anywhere}
+.cm-gm{color:var(--cm-muted);font-size:12.5px;margin:6px 0 0}.cm-gerr{color:var(--cm-err)}.cm-gbig{font-size:20px;font-weight:800}
+.cm-gt{border-collapse:collapse;width:100%}.cm-gt th{text-align:left;font-weight:600;padding:3px 10px 3px 0;white-space:nowrap;vertical-align:top}.cm-gt td{padding:3px 0}.cm-gt tr.is-key{background:var(--cm-blue-soft)}
+.cm-tabs2.segmented{flex:1 1 100%;flex-wrap:wrap}.cm-tabs2.segmented button{flex:0 1 auto}`;
     function applyPlace() {
         if (!win) return;
         if (isPhone()) { win.style.left = win.style.top = win.style.width = win.style.height = ''; win.classList.add('is-phone'); return; }
@@ -164,7 +267,8 @@
         win.querySelectorAll('[data-cm-tab]').forEach(b => { const on = b.dataset.cmTab === st.mode; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); });
         win.querySelectorAll('[data-cm-ang]').forEach(b => { const on = b.dataset.cmAng === st.angle; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', String(on)); });
         win.querySelector('[data-cm-sci]').hidden = st.mode !== 'sci';
-        win.querySelector('[data-cm-calc]').hidden = st.mode === 'plot';
+        win.querySelector('[data-cm-calc]').hidden = st.mode === 'plot' || GEN.includes(st.mode);
+        win.querySelector('[data-cm-gen]').hidden = !GEN.includes(st.mode); genDraw();
         win.querySelector('[data-cm-plot]').hidden = st.mode !== 'plot';
         win.querySelector('[data-cm-angle]').hidden = st.mode !== 'sci';
         win.querySelectorAll('[data-cm-dec]').forEach(s => { s.textContent = st.dec; });
@@ -443,7 +547,7 @@
             close(); return;
         }
         if (inField) { if (e.key === 'Enter' && e.target.matches('[data-cm-cv-in]')) { e.preventDefault(); e.target.blur(); } return; }
-        if (st.mode === 'plot') return;
+        if (st.mode === 'plot' || GEN.includes(st.mode)) return;
         if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); compute(); return; }
         if (isMod(e) && (e.key === 'c' || e.key === 'C') && !e.shiftKey && !e.altKey) { if (inCalc && input.selectionStart !== input.selectionEnd) return; e.preventDefault(); e.stopPropagation(); copy(copyText()); return; }
         if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
@@ -483,12 +587,16 @@
 
     function bind() {
         win.addEventListener('keydown', onKey);
+        const genIn = e => { const k = e.target.dataset?.cmG; if (!k) return; genSet({[k]: e.target.value}); genDraw(); };
+        win.addEventListener('input', genIn); win.addEventListener('change', genIn);
+        if (!document.getElementById('cm-gen-css')) { const stl = document.createElement('style'); stl.id = 'cm-gen-css'; stl.textContent = GEN_CSS; document.head.appendChild(stl); }
         win.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b || !win.contains(b)) return;
             const d = b.dataset;
             if (d.cmClose !== undefined) return close();
             if (d.cmSettings !== undefined) return openSettings();
-            if (d.cmTab) { setState({mode: d.cmTab}); applyPlace(); if (d.cmTab !== 'plot') input.focus(); return; }
+            if (d.cmTab) { setState({mode: d.cmTab}); applyPlace(); if (GEN.includes(d.cmTab)) win.querySelector(`[data-cm-p="${d.cmTab}"] input, [data-cm-p="${d.cmTab}"] select`)?.focus(); else if (d.cmTab !== 'plot') input.focus(); return; }
+            if (d.cmPerson) { A()?.openPersonById?.(Number(d.cmPerson)); return; }
             if (d.cmAng) return setState({angle: d.cmAng});
             if (d.cmGroup) { st.group = d.cmGroup; saveSettings(st); drawGroup(); return; }
             if (d.cmKey) { const v = d.cmKey; if (v === 'eval') return compute(); if (v === 'clear') return clearAll(); if (v === 'back') return backspace(); if (v === 'neg') return negate(); return insert(v); }

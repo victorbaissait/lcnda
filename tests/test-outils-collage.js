@@ -306,6 +306,8 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         await page.evaluate(() => window.LCNDA_EXT.openEditToolTab('montage')); await page.waitForSelector('.h-et-page [data-et-x="gifsimple"]');
         await page.click('.h-et-page [data-et-x="gifsimple"]'); await page.waitForSelector(G); ok(true, '🎬 onglet Montage : « 🎞 GIF simple » ouvre le mode simple');
         await page.evaluate(() => document.querySelector('.h-gif-dlg[open]').close());
+        // l'écran est rangé par familles (maquette « Outils de modification ») : la famille 🖼️ Image d'abord, puis l'onglet
+        if (await page.$('.h-et-page [data-et-fam="img"]')) await page.click('.h-et-page [data-et-fam="img"]');
         await page.click('.h-et-page [data-et-tab="collage"]'); await page.waitForSelector('.h-et-page [data-et-del]');
         ok(/Les MAZAUD/.test(await page.textContent('.h-et-page')), '🖼 onglet « Collage et planche de photos » : le collage enregistré');
         await page.click('.h-et-page [data-et-del] >> nth=0'); await page.waitForFunction(() => !/Les MAZAUD/.test(document.querySelector('.h-et-page [data-et-list]')?.textContent || 'Les MAZAUD'));
@@ -313,6 +315,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         await page.click('.ui-undo-toast button, [data-undo], .toast button:has-text("Annuler")');
         await page.waitForFunction(() => /Les MAZAUD/.test(document.querySelector('.h-et-page [data-et-list]')?.textContent || ''), null, { timeout: 8000 });
         ok(sql("SELECT count(*) n FROM tool_docs WHERE kind='collage'")[0].n === 1, '↶ Annuler : le collage revient');
+        if (await page.$('.h-et-page [data-et-fam="txt"]')) await page.click('.h-et-page [data-et-fam="txt"]');
         await page.click('.h-et-page [data-et-tab="ecriture"]'); await page.waitForFunction(() => /Écriture de Louis/.test(document.querySelector('.h-et-page')?.textContent || ''));
         ok(true, '✍️ onglet « Mes écritures » : l’écriture enregistrée');
         await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);

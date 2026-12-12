@@ -6,6 +6,8 @@
  * Un seul outil, plusieurs portes : la visionneuse (« 🔍 Comparer avec… »), Listes → Médias (« 🔍 Comparer deux photos »),
  * la fiche (bloc Médias, 🔍), Comparaison → Images (deux photos : l'outil s'ouvre dans la page), Listes → Outils de
  * modification (les comparaisons enregistrées). Serveur : lib/photo_compare.php.
+ * 🧰 v2a : 86 ⊖ différence, 87 🔎 loupe synchronisée, 88 ▦ grille de 3 photos ou plus, 89 ⇋ miroir, 90 📅 dates et âges, 91 ✏️ annotations,
+ * 92 🎞 GIF du fondu (ext.animExport.gif), 📐 atelier de mise en page.
  */
 (() => {
     'use strict';
@@ -20,7 +22,7 @@
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 docs/I18N.md
     const TEST = () => (window.LCNDA_FACES_TEST && typeof window.LCNDA_FACES_TEST === 'object' ? window.LCNDA_FACES_TEST : null);
-    const MODES = [['side', '◫', 'Côte à côte'], ['fade', '◐', 'Fondu'], ['curtain', '⇹', 'Rideau']];
+    const MODES = [['side', '◫', 'Côte à côte'], ['fade', '◐', 'Fondu'], ['curtain', '⇹', 'Rideau'], ['diff', '⊖', 'Différence'], ['grid', '▦', 'Grille']]; // 🧰 v2a : 86 différence, 88 trois photos ou plus
     const FACE_CDN = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/';
     const mediaSrc = m => (m?.filename ? `media/${encodeURIComponent(m.filename)}` : '');
 
@@ -82,10 +84,17 @@
             a: {item: null, img: null, eyes: null, desc: null, faces: null}, b: {item: null, img: null, eyes: null, desc: null, faces: null},
             views: [{s: 1, tx: 0, ty: 0}, {s: 1, tx: 0, ty: 0}], placing: null, beforePlacing: '', verdict: null, people: (opts.record?.people || []).map(p => Number(p.id)),
             dirty: false, saving: false, scoreNote: '',
+            // 🧰 v2a : 87 loupe, 88 photos en plus (grille), 90 dates, 91 annotations
+            more: [], loupe: false, loupeZ: 3, hover: null, dates: {a: '', b: ''}, annTool: '', annColor: '#e03131',
         };
+        const XP = (() => { try { return JSON.parse(localStorage.getItem('genealogie-photo-compare') || '{}') || {}; } catch (_) { return {}; } })();
+        const xsave = o => { try { localStorage.setItem('genealogie-photo-compare', JSON.stringify({...XP, ...o})); Object.assign(XP, o); } catch (_) {} };
+        st.loupeZ = clamp(Number(XP.loupeZ) || 3, 1.5, 8); st.annColor = /^#[0-9a-f]{6}$/i.test(XP.annColor || '') ? XP.annColor : st.annColor;
         const S0 = opts.record?.settings || {};
         Object.assign(st, {mix: Number(S0.mix ?? 50), sync: S0.sync !== false, aligned: !!S0.aligned, gray: !!S0.gray, contrast: Number(S0.contrast ?? 100), bright: Number(S0.bright ?? 100)});
         if (S0.eyes?.a) st.a.eyes = S0.eyes.a; if (S0.eyes?.b) st.b.eyes = S0.eyes.b;
+        st.a.mirror = !!S0.mirror?.a; st.b.mirror = !!S0.mirror?.b; st.a.ann = Array.isArray(S0.ann?.a) ? S0.ann.a : []; st.b.ann = Array.isArray(S0.ann?.b) ? S0.ann.b : [];
+        if (S0.dates) st.dates = {a: String(S0.dates.a || ''), b: String(S0.dates.b || '')};
         if (S0.adj && typeof S0.adj === 'object') Object.assign(st, {adjX: Number(S0.adj.x) || 0, adjY: Number(S0.adj.y) || 0, adjK: clamp(Number(S0.adj.k) || 100, 20, 300), adjR: clamp(Number(S0.adj.r) || 0, -180, 180)});
         if (!MODES.some(m => m[0] === st.mode)) st.mode = 'side';
         const U = UI(), inline = !!opts.inline;
@@ -126,6 +135,14 @@
                         <label class="ui-toggle"><input type="checkbox" data-pc-aligned ${st.aligned ? 'checked' : ''}><i></i>Aligner sur les yeux</label>
                         <div class="h-pc-row"><button type="button" class="link-button" data-pc-clear-eyes>✕ Retirer les yeux posés</button></div>`)}
                     ${sec('Couleur', 'pc-color', `<label class="ui-toggle"><input type="checkbox" data-pc-gray ${st.gray ? 'checked' : ''}><i></i>Noir et blanc</label><div data-pc-ranges></div>`)}
+                    ${sec(i18n('Miroir et loupe'), 'pc-mirror', `<p class="muted small">${esc(i18n('Les vieux tirages (ferrotypes, daguerréotypes) sont souvent inversés : retourne la photo pour comparer.'))}</p>
+                        <label class="ui-toggle"><input type="checkbox" data-pc-mirror="a" ${st.a.mirror ? 'checked' : ''}><i></i>⇋ ${esc(i18n('Photo A en miroir'))}</label><label class="ui-toggle"><input type="checkbox" data-pc-mirror="b" ${st.b.mirror ? 'checked' : ''}><i></i>⇋ ${esc(i18n('Photo B en miroir'))}</label>
+                        <label class="ui-toggle" title="${esc(i18n('Une loupe suit la souris ; côte à côte, la même loupe se pose au même endroit sur l’autre photo'))}"><input type="checkbox" data-pc-loupe><i></i>🔎 ${esc(i18n('Loupe synchronisée'))}</label><div data-pc-loupez></div>`)}
+                    ${sec(i18n('Plus de photos (grille)'), 'pc-more', `<p class="muted small">${esc(i18n('Trois photos ou plus, en grille (mode ▦ Grille) : la même personne à plusieurs âges, toute une fratrie…'))}</p><div data-pc-more class="h-pc-more"></div><button type="button" class="button small secondary" data-pc-more-add>＋ ${esc(i18n('Ajouter une photo'))}</button>`, false)}
+                    ${sec(i18n('Dates et âges'), 'pc-dates', '<div data-pc-dates class="h-pc-dates"></div>', false)}
+                    ${sec(i18n('Annotations'), 'pc-ann', `<p class="muted small">${esc(i18n('Choisis un outil, puis dessine sur une photo : la flèche et le cercle se tracent en glissant, le texte se pose d’un clic.'))}</p>
+                        <div class="h-pc-row segmented" role="group">${[['arrow', '➘', 'Flèche'], ['circle', '◯', 'Cercle'], ['text', 'T', 'Texte'], ['', '✋', 'Déplacer']].map(([k, ic, l]) => `<button type="button" data-pc-ann="${k}" title="${esc(i18n(l))}">${ic} ${esc(i18n(l))}</button>`).join('')}</div>
+                        <div data-pc-anncolor></div><div class="h-pc-row"><button type="button" class="link-button" data-pc-ann-undo>↶ ${esc(i18n('Retirer la dernière'))}</button><button type="button" class="link-button" data-pc-ann-clear>🗑 ${esc(i18n('Tout effacer'))}</button></div>`, false)}
                     ${place ? '' : sec('Ressemblance', 'pc-score', '<div data-pc-score class="h-pc-score"></div>')}
                     ${place ? '' : sec('Personnes', 'pc-people', '<div data-pc-people></div><p class="muted small">Prises sur les deux photos ; ajoute ou retire qui tu veux.</p>')}
                     ${sec('Notes', 'pc-notes', `<textarea data-pc-notes rows="5" placeholder="Ce que tu remarques : forme du nez, des oreilles, implantation des cheveux, grain de beauté, âge supposé…">${esc(st.notes)}</textarea>`)}
@@ -153,7 +170,8 @@
         /* ─── les photos A et B : la fenêtre unique des médias, dans un champ ─── */
         const field = (side, value) => { $(`[data-pc-mf="${side}"]`).innerHTML = P().mediaField ? P().mediaField({name: '', types: ['image'], value: value ? {id: value.id, title: value.title, filename: value.filename, thumb: value.thumb || mediaSrc(value)} : null, title: side === 'a' ? i18n('La photo A') : i18n('La photo B'), okLabel: i18n('Comparer'), person: st.people[0] || null}) : ''; };
         async function setSide(side, it, {quiet = false, keepEyes = false} = {}) {
-            const S = st[side]; S.item = it ? await mediaInfo(it) : null; S.img = null; S.desc = null; S.faces = null; if (!keepEyes) S.eyes = null;
+            const S = st[side], prevId = Number(S.item?.id || 0); S.item = it ? await mediaInfo(it) : null; S.img = null; S.desc = null; S.faces = null; if (!keepEyes) S.eyes = null;
+            if (!keepEyes && Number(S.item?.id || 0) !== prevId) { S.ann = []; S.mirror = false; const mc = root.querySelector(`[data-pc-mirror="${side}"]`); if (mc) mc.checked = false; if (!quiet) { st.dates[side] = ''; setTimeout(loadDates, 0); } }
             if (!keepEyes) st.aligned = st.aligned && !!(st.a.eyes && st.b.eyes);
             if (S.item && !isPhoto(S.item)) { toast('Choisis une photo (image).', 'error'); S.item = null; }
             if (S.item) {
@@ -167,36 +185,45 @@
             resetViews(); syncUi(); draw(); computeScore();
         }
         root.addEventListener('media-change', e => { const side = e.target.closest('[data-pc-mf]')?.dataset.pcMf; if (!side) return; const it = e.detail?.item; const other = st[side === 'a' ? 'b' : 'a'].item; if (it && other && Number(it.id) === Number(other.id)) { toast('C’est déjà l’autre photo : choisis-en une autre.', 'error'); field(side, st[side].item); return; } setSide(side, it); }, sig);
-        $('[data-pc-swap]').addEventListener('click', () => { [st.a, st.b] = [st.b, st.a]; field('a', st.a.item); field('b', st.b.item); touch(); resetViews(); draw(); computeScore(); }, sig);
+        $('[data-pc-swap]').addEventListener('click', () => { [st.a, st.b] = [st.b, st.a]; st.dates = {a: st.dates.b, b: st.dates.a}; field('a', st.a.item); field('b', st.b.item); touch(); resetViews(); draw(); computeScore(); }, sig);
         const drawPeople = () => { const box = $('[data-pc-people]'); if (!box) return; box.innerHTML = P().pickerField ? `<span class="pk-lab">Personnes reliées</span>${P().pickerField({name: 'pc_people', kind: 'person', multiple: true, allowCreate: false, value: st.people.slice()})}` : ''; };
         root.addEventListener('picker-change', e => { if (e.detail?.name !== 'pc_people') return; const v = e.detail.value; st.people = (Array.isArray(v) ? v : String(v || '').split(',')).map(Number).filter(Boolean); touch(); }, sig);
 
         /* ─── la vue : chaque photo posée dans sa case (ou alignée sur les yeux), puis zoom et déplacement ─── */
         let W = 0, H = 0, dpr = 1;
-        const rects = () => (st.mode === 'side' ? [{x: 0, y: 0, w: W / 2 - 3, h: H}, {x: W / 2 + 3, y: 0, w: W / 2 - 3, h: H}] : [{x: 0, y: 0, w: W, h: H}, {x: 0, y: 0, w: W, h: H}]);
+        /** ▦ 88 la grille : toutes les photos (A, B, puis les autres), en cases à peu près carrées */
+        const gridList = () => [st.a, st.b, ...st.more].filter(S => S.img);
+        const gridRects = n => { const c = Math.max(1, Math.ceil(Math.sqrt(n * W / Math.max(1, H) * .8))), r = Math.max(1, Math.ceil(n / c)), cw = W / c, ch = H / r; return Array.from({length: n}, (_, i) => ({x: (i % c) * cw + 2, y: Math.floor(i / c) * ch + 2, w: cw - 4, h: ch - 4})); };
+        const rects = () => (st.mode === 'grid' ? gridRects(Math.max(1, gridList().length)) : st.mode === 'side' ? [{x: 0, y: 0, w: W / 2 - 3, h: H}, {x: W / 2 + 3, y: 0, w: W / 2 - 3, h: H}] : [{x: 0, y: 0, w: W, h: H}, {x: 0, y: 0, w: W, h: H}]);
         const viewOf = i => (st.sync || st.mode !== 'side' ? st.views[0] : st.views[i]);
         const canAlign = () => st.aligned && st.a.eyes && st.b.eyes && st.a.img && st.b.img;
         const fitM = (img, r) => { const s = Math.min(r.w / img.naturalWidth, r.h / img.naturalHeight) * 0.96; return new DOMMatrix().translate(r.x + (r.w - img.naturalWidth * s) / 2, r.y + (r.h - img.naturalHeight * s) / 2).scale(s); };
+        /** ⇋ 89 une photo en miroir : les repères (en fractions de l'image d'origine) sont retournés, puis l'image l'est aussi */
         function baseM(S, r) {
+            if (!S.mirror || !S.img) return baseM0(S, r);
+            const S2 = {...S, isB: S === st.b, eyes: S.eyes ? S.eyes.map(([x, y]) => [1 - x, y]).sort((p, q) => (place ? 0 : p[0] - q[0])) : S.eyes};
+            return baseM0(S2, r).multiply(new DOMMatrix().translate(S.img.naturalWidth, 0).scale(-1, 1));
+        }
+        function baseM0(S, r) {
             const img = S.img; if (!img) return new DOMMatrix();
             const iw = img.naturalWidth, ih = img.naturalHeight;
             if (place) {
                 // A : posée dans sa case ; B : calée sur les repères de A (même case en fondu / rideau), puis l'ajustement à la main
                 let m = fitM(img, r);
-                if (S === st.b && canAlign() && st.mode !== 'side') {
+                if ((S === st.b || S.isB) && canAlign() && st.mode !== 'side') {
                     const am = fitM(st.a.img, r), [a1, a2] = st.a.eyes.map(([x, y]) => am.transformPoint(new DOMPoint(x * st.a.img.naturalWidth, y * st.a.img.naturalHeight)));
                     const [b1, b2] = S.eyes.map(([x, y]) => [x * iw, y * ih]);
                     const la = Math.hypot(a2.x - a1.x, a2.y - a1.y) || 1, lb = Math.hypot(b2[0] - b1[0], b2[1] - b1[1]) || 1;
                     const ang = (Math.atan2(a2.y - a1.y, a2.x - a1.x) - Math.atan2(b2[1] - b1[1], b2[0] - b1[0])) * 180 / Math.PI;
                     m = new DOMMatrix().translate(a1.x, a1.y).rotate(ang).scale(la / lb).translate(-b1[0], -b1[1]);
                 }
-                if (S === st.b && (st.adjX || st.adjY || st.adjK !== 100 || st.adjR)) {
+                if ((S === st.b || S.isB) && (st.adjX || st.adjY || st.adjK !== 100 || st.adjR)) {
                     const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
                     m = new DOMMatrix().translate(cx + st.adjX, cy + st.adjY).rotate(st.adjR).scale(st.adjK / 100).translate(-cx, -cy).multiply(m);
                 }
                 return m;
             }
-            if (canAlign()) {
+            if (canAlign() && S.eyes) {
                 const [p1, p2] = S.eyes.map(([x, y]) => [x * iw, y * ih]), L = Math.min(r.w, r.h) * 0.22;
                 const q1 = [r.x + r.w / 2 - L / 2, r.y + r.h * 0.42];
                 const vx = p2[0] - p1[0], vy = p2[1] - p1[1], len = Math.hypot(vx, vy) || 1, s = L / len, ang = -Math.atan2(vy, vx) * 180 / Math.PI;
@@ -225,6 +252,42 @@
             S.eyes.forEach(([x, y]) => { const p = m.transformPoint(new DOMPoint(x * iw, y * ih)); ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.moveTo(p.x - 11, p.y); ctx.lineTo(p.x + 11, p.y); ctx.moveTo(p.x, p.y - 11); ctx.lineTo(p.x, p.y + 11); ctx.stroke(); });
             ctx.restore();
         }
+
+        /* ─── ✏️ 91 annotations (flèche, cercle, texte), en fractions de l'image : elles suivent le zoom, l'alignement et le miroir ─── */
+        function drawAnn(i, S) {
+            const list = [...(S.ann || []), ...(annDraft && annDraft.S === S ? [annDraft.a] : [])]; if (!S.img || !list.length) return;
+            const m = fullM(i, S), iw = S.img.naturalWidth, ih = S.img.naturalHeight, P2 = (x, y) => m.transformPoint(new DOMPoint(x * iw, y * ih)), k = Math.min(W, H) / 400;
+            ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineWidth = Math.max(2, 3 * k); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            list.forEach(a => { const c = /^#[0-9a-f]{6}$/i.test(a.c || '') ? a.c : '#e03131'; ctx.strokeStyle = c; ctx.fillStyle = c; const p1 = P2(a.x1, a.y1);
+                if (a.t === 'text') { ctx.font = `700 ${Math.round(16 * Math.max(.8, k))}px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeText(a.text || '', p1.x, p1.y); ctx.fillText(a.text || '', p1.x, p1.y); return; }
+                const p2 = P2(a.x2, a.y2);
+                if (a.t === 'circle') { ctx.beginPath(); ctx.ellipse((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, Math.abs(p2.x - p1.x) / 2 || 1, Math.abs(p2.y - p1.y) / 2 || 1, 0, 0, Math.PI * 2); ctx.stroke(); return; }
+                const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x), hl = Math.max(10, 14 * k); ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(p2.x, p2.y); ctx.lineTo(p2.x - hl * Math.cos(ang - .45), p2.y - hl * Math.sin(ang - .45)); ctx.lineTo(p2.x - hl * Math.cos(ang + .45), p2.y - hl * Math.sin(ang + .45)); ctx.closePath(); ctx.fill(); });
+            ctx.restore();
+        }
+        let annDraft = null, diffTmp = null; // diffTmp : la copie du mode différence, gardée d'un dessin à l'autre (pas un nouveau canevas à chaque mouvement de souris)
+        /** la photo sous la souris → [indice de la case, la photo, fraction x, fraction y] (null hors de l'image) */
+        const photoAt = (x, y) => {
+            const R = rects(), list = st.mode === 'grid' ? gridList() : st.mode === 'side' ? [st.a, st.b] : [st.mode === 'curtain' && x > W * st.mix / 100 ? st.b : st.a];
+            for (let i = 0; i < list.length; i++) { const S = list[i], ri = st.mode === 'grid' || st.mode === 'side' ? i : 0, r = R[ri]; if (!S?.img || x < r.x || x > r.x + r.w || y < r.y || y > r.y + r.h) continue;
+                const q = fullM(ri, S).inverse().transformPoint(new DOMPoint(x, y)), fx = q.x / S.img.naturalWidth, fy = q.y / S.img.naturalHeight; if (fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1) return [ri, S, fx, fy]; }
+            return null; };
+        /* ─── 🔎 87 la loupe : sous la souris ; côte à côte (et en grille), la même place agrandie sur chaque photo ─── */
+        function drawLoupe() {
+            if (!st.loupe || !st.hover || exporting) return; const [hx, hy] = st.hover, z = st.loupeZ, rad = Math.max(50, Math.min(W, H) * .16);
+            const at = photoAt(hx, hy); if (!at) return;
+            const spots = st.mode === 'side' || st.mode === 'grid' ? (st.mode === 'grid' ? gridList() : [st.a, st.b]).map((S, i) => [i, S]).filter(([, S]) => S.img) : [[0, null]];
+            spots.forEach(([i, S]) => {
+                let c; if (S) { const p = fullM(i, S).transformPoint(new DOMPoint(at[2] * S.img.naturalWidth, at[3] * S.img.naturalHeight)); c = [p.x, p.y]; } else c = [hx, hy];
+                ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.beginPath(); ctx.arc(c[0], c[1], rad, 0, Math.PI * 2); ctx.closePath(); ctx.fillStyle = dark() ? '#15171b' : '#ffffff'; ctx.fill(); ctx.clip();
+                if (S) { ctx.setTransform(new DOMMatrix().scale(dpr).translate(c[0], c[1]).scale(z).translate(-c[0], -c[1]).multiply(fullM(i, S))); ctx.filter = filter(); ctx.drawImage(S.img, 0, 0); }
+                else { const src = loupeSrc(); ctx.drawImage(src, (c[0] - rad / z) * dpr, (c[1] - rad / z) * dpr, 2 * rad / z * dpr, 2 * rad / z * dpr, c[0] - rad, c[1] - rad, 2 * rad, 2 * rad); }
+                ctx.restore(); ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c[0], c[1], rad, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#1473e6'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); });
+        }
+        // en fondu, rideau ou différence : la loupe agrandit l'image composée (une copie, sans la loupe)
+        let loupeCopy = null; const loupeSrc = () => { if (!loupeCopy || loupeCopy.width !== canvas.width || loupeCopy.height !== canvas.height) { loupeCopy = document.createElement('canvas'); loupeCopy.width = canvas.width; loupeCopy.height = canvas.height; }
+            const keep = st.loupe; st.loupe = false; const g = loupeCopy.getContext('2d'); g.clearRect(0, 0, loupeCopy.width, loupeCopy.height); g.drawImage(canvas, 0, 0); st.loupe = keep; return loupeCopy; };
         function draw() {
             if (!W) return;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -233,26 +296,35 @@
             const empty = $('[data-pc-empty]');
             if (!st.a.item && !st.b.item && !exporting) { empty.hidden = false; empty.innerHTML = A().emptyState ? A().emptyState({icon: '🔍', text: 'Choisis les deux photos à comparer', hint: 'Deux portraits : la même personne à deux âges, deux personnes qu’on croit parentes…', action: {label: '🖼 Choisir la photo A', attrs: 'data-pc-pick-a'}}) : ''; return; }
             if (!exporting) empty.hidden = true;
-            if (st.mode === 'side' || !both) {
+            if (st.mode === 'grid') {
+                const L = gridList(), GR = rects();
+                L.forEach((S, i) => { const r = GR[i]; ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip(); drawImg(i, S); drawAnn(i, S); ctx.restore();
+                    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(r.x + 6, r.y + 6, 26, 22); ctx.fillStyle = '#fff'; ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(i < 2 ? 'AB'[i] : String(i + 1), r.x + 19, r.y + 22); ctx.restore(); });
+            } else if (st.mode === 'side' || !both) {
                 [st.a, st.b].forEach((S, i) => {
                     const r = st.mode === 'side' ? R[i] : R[0]; if (st.mode !== 'side' && !S.img) return;
                     ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
                     if (!S.img) { ctx.fillStyle = dark() ? '#9aa3b5' : '#5b6474'; ctx.font = '600 15px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(i ? i18n('Choisis la photo B à droite →') : i18n('Choisis la photo A à droite →'), r.x + r.w / 2, r.y + r.h / 2); }
-                    else { drawImg(st.mode === 'side' ? i : 0, S); drawEyes(st.mode === 'side' ? i : 0, S, i ? '#f59ab0' : '#7cc4f0'); }
+                    else { drawImg(st.mode === 'side' ? i : 0, S); drawAnn(st.mode === 'side' ? i : 0, S); drawEyes(st.mode === 'side' ? i : 0, S, i ? '#f59ab0' : '#7cc4f0'); }
                     ctx.restore();
                     if (st.mode === 'side') { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(r.x + 8, r.y + 8, 26, 22); ctx.fillStyle = '#fff'; ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(i ? 'B' : 'A', r.x + 21, r.y + 24); }
                 });
             } else if (st.mode === 'fade') {
-                drawImg(0, st.a); ctx.save(); ctx.globalAlpha = st.mix / 100; drawImg(1, st.b); ctx.restore();
+                drawImg(0, st.a); ctx.save(); ctx.globalAlpha = st.mix / 100; drawImg(1, st.b); ctx.restore(); drawAnn(0, st.a); drawAnn(0, st.b);
+            } else if (st.mode === 'diff') { // ⊖ 86 ce qui change : noir là où les deux photos sont pareilles, clair là où elles diffèrent ; le curseur renforce
+                drawImg(0, st.a); ctx.save(); ctx.globalCompositeOperation = 'difference'; drawImg(1, st.b); ctx.restore();
+                const k = 1 + st.mix / 25; if (k > 1.05) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.filter = `brightness(${k})`; if (!diffTmp || diffTmp.width !== ctx.canvas.width || diffTmp.height !== ctx.canvas.height) { diffTmp = document.createElement('canvas'); diffTmp.width = ctx.canvas.width; diffTmp.height = ctx.canvas.height; } const c2 = diffTmp, g2 = c2.getContext('2d'); g2.clearRect(0, 0, c2.width, c2.height); g2.drawImage(ctx.canvas, 0, 0); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.drawImage(c2, 0, 0); ctx.restore(); }
+                drawAnn(0, st.a); drawAnn(0, st.b);
             } else {
                 const x = R[0].x + R[0].w * st.mix / 100;
-                drawImg(0, st.b); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, x, H); ctx.clip(); drawImg(0, st.a); ctx.restore();
+                drawImg(0, st.b); drawAnn(0, st.b); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, x, H); ctx.clip(); drawImg(0, st.a); drawAnn(0, st.a); ctx.restore();
                 ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(x - 1.5, 0, 3, H);
                 if (!exporting) { ctx.beginPath(); ctx.arc(x, H / 2, 14, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#1f6feb'; ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⇹', x, H / 2 + 5); }
                 ctx.textAlign = 'center'; ctx.font = '700 13px system-ui, sans-serif';
                 ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(8, 8, 26, 22); ctx.fillRect(W - 34, 8, 26, 22); ctx.fillStyle = '#fff'; ctx.fillText('A', 21, 24); ctx.fillText('B', W - 21, 24); ctx.restore();
             }
-            if (canAlign() && !place && !exporting) { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.strokeStyle = 'rgba(31,111,235,.55)'; ctx.setLineDash([6, 6]); const v = viewOf(0), r = R[0], y = r.y + r.h / 2 + v.ty + (r.h * 0.42 - r.h / 2) * v.s; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.restore(); }
+            drawLoupe();
+            if (canAlign() && !place && !exporting && st.mode !== 'grid') { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.strokeStyle = 'rgba(31,111,235,.55)'; ctx.setLineDash([6, 6]); const v = viewOf(0), r = R[0], y = r.y + r.h / 2 + v.ty + (r.h * 0.42 - r.h / 2) * v.s; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.restore(); }
         }
 
         /* ─── souris, molette, clavier ─── */
@@ -264,6 +336,9 @@
         canvas.addEventListener('pointerdown', e => {
             if (e.button !== 0) return; const [x, y] = local(e);
             if (st.placing) { placeAt(x, y); return; }
+            if (st.annTool) { const at = photoAt(x, y); if (!at) return; const [, S, fx, fy] = at;
+                if (st.annTool === 'text') { (async () => { const t = await A().askText?.({title: i18n('Annotation'), message: i18n('Le texte à poser sur la photo :'), placeholder: i18n('ex. même grain de beauté'), okLabel: i18n('Poser')}); if (t === null || t === undefined || !String(t).trim()) return; (S.ann = S.ann || []).push({t: 'text', x1: fx, y1: fy, text: String(t).trim().slice(0, 80), c: st.annColor}); touch(); draw(); })(); return; }
+                annDraft = {S, i: at[0], a: {t: st.annTool, x1: fx, y1: fy, x2: fx, y2: fy, c: st.annColor}}; canvas.setPointerCapture(e.pointerId); return; }
             if (st.mode === 'curtain' && st.a.img && st.b.img && Math.abs(x - W * st.mix / 100) < 16) { drag = {curtain: true}; }
             else if (place && st.moveB && st.b.img && (st.mode !== 'side' || sideAt(x) === 1)) drag = {b: true, x, y, ax: st.adjX, ay: st.adjY};
             else { const i = sideAt(x), v = viewOf(i); drag = {i, x, y, tx: v.tx, ty: v.ty}; }
@@ -271,12 +346,15 @@
         }, sig);
         canvas.addEventListener('pointermove', e => {
             const [x, y] = local(e);
-            if (!drag) { canvas.style.cursor = st.placing ? 'crosshair' : st.mode === 'curtain' && Math.abs(x - W * st.mix / 100) < 16 ? 'ew-resize' : 'grab'; return; }
+            if (st.loupe) st.hover = [x, y];
+            if (annDraft) { const S = annDraft.S, q = fullM(annDraft.i, S).inverse().transformPoint(new DOMPoint(x, y)); annDraft.a.x2 = clamp(q.x / S.img.naturalWidth, -0.2, 1.2); annDraft.a.y2 = clamp(q.y / S.img.naturalHeight, -0.2, 1.2); draw(); return; }
+            if (!drag) { canvas.style.cursor = st.placing || st.annTool ? 'crosshair' : st.mode === 'curtain' && Math.abs(x - W * st.mix / 100) < 16 ? 'ew-resize' : st.loupe ? 'none' : 'grab'; if (st.loupe) draw(); return; }
             if (drag.curtain) { st.mix = Math.round(clamp(x / W * 100, 0, 100)); if (mixF) { mixF.input.value = st.mix; mixF.input.dispatchEvent(new Event('input', {bubbles: true})); } else draw(); return; }
             if (drag.b) { const v = viewOf(st.mode === 'side' ? 1 : 0); st.adjX = drag.ax + (x - drag.x) / v.s; st.adjY = drag.ay + (y - drag.y) / v.s; st.dirty = true; draw(); return; }
             const v = viewOf(drag.i); v.tx = drag.tx + x - drag.x; v.ty = drag.ty + y - drag.y; draw();
         }, sig);
-        const endDrag = () => { if (drag?.curtain || drag?.b) touch(); drag = null; stage.classList.remove('is-dragging'); };
+        const endDrag = () => { if (annDraft) { const a = annDraft.a; if (Math.hypot(a.x2 - a.x1, a.y2 - a.y1) > 0.01) { (annDraft.S.ann = annDraft.S.ann || []).push(a); touch(); } annDraft = null; draw(); return; } if (drag?.curtain || drag?.b) touch(); drag = null; stage.classList.remove('is-dragging'); };
+        canvas.addEventListener('pointerleave', () => { if (st.hover) { st.hover = null; draw(); } }, sig);
         canvas.addEventListener('pointerup', endDrag, sig); canvas.addEventListener('pointercancel', endDrag, sig);
         canvas.addEventListener('dblclick', () => { resetViews(); draw(); }, sig);
         stage.addEventListener('keydown', e => {
@@ -401,6 +479,7 @@
             try {
                 const body = {op: 'save', id: st.id, title: st.title, media_a: st.a.item.id, media_b: st.b.item.id, people: st.people, notes: st.notes, mode: st.mode,
                     settings: {eyes: {...(st.a.eyes ? {a: st.a.eyes} : {}), ...(st.b.eyes ? {b: st.b.eyes} : {})}, gray: st.gray, contrast: st.contrast, bright: st.bright, mix: st.mix, sync: st.sync, aligned: st.aligned,
+                        mirror: {a: !!st.a.mirror, b: !!st.b.mirror}, more: st.more.map(S => Number(S.item?.id)).filter(Boolean), dates: st.dates, ann: {a: st.a.ann || [], b: st.b.ann || []},
                         ...(place ? {purpose: 'place', adj: {x: Math.round(st.adjX * 10) / 10, y: Math.round(st.adjY * 10) / 10, k: st.adjK, r: st.adjR}} : {})},
                     score: st.verdict ? st.verdict.score : null, verdict: st.verdict ? st.verdict.text : ''};
                 const r = await post('photo_comparison_write', body), c = r.comparison;
@@ -449,7 +528,8 @@
             return `<h1>${esc(nameOf())}</h1><p><b>${esc(lab[0])} :</b> ${esc(titleOf(st.a))}</p><p><b>${esc(lab[1])} :</b> ${esc(titleOf(st.b))}</p>${v ? `<p><b>${esc(i18n('Ressemblance'))} :</b> ${esc(v)}</p>` : ''}${st.notes.trim() ? `<h2>${esc(i18n('Notes'))}</h2><p>${notesHtml()}</p>` : ''}`; };
         const menu = (anchor, items, title) => (U.menuAt ? U.menuAt(anchor, items, {title}) : items.find(x => x && x.run)?.run());
         function exportMenu(anchor) {
-            menu(anchor, [{icon: '⤓', label: i18n('Exporter l’image (ce qui est affiché)…'), run: exportImage}, {icon: '🖨', label: i18n('Imprimer (les deux photos, la ressemblance, les notes)…'), run: printReport}], i18n('Exporter'));
+            menu(anchor, [{icon: '⤓', label: i18n('Exporter l’image (ce qui est affiché)…'), run: exportImage}, {icon: '🖨', label: i18n('Imprimer (les deux photos, la ressemblance, les notes)…'), run: printReport},
+                {icon: '🎞', label: i18n('Le fondu en GIF animé…'), run: gifDialog}, {icon: '📐', label: i18n('Améliorer dans l’atelier de mise en page'), run: toLayout}], i18n('Exporter'));
         }
         function sendMenu(anchor) {
             if (!ext.sendTo) return toast(i18n('L’envoi vers les autres outils n’est pas chargé.'), 'error');
@@ -467,11 +547,90 @@
             menu(anchor, sides.map(([k, S]) => ({icon: '🎚️', label: i18n('Photo {side} — {name}', {side: k.toUpperCase(), name: titleOf(S)}), run: () => ext.retouchMedia(media(S))})), i18n('Retoucher quelle photo ?'));
         }
 
+        /* ─── 🧰 v2a : miroir, loupe, photos en plus, dates et âges, annotations ─── */
+        const lzHost = $('[data-pc-loupez]'); if (lzHost && U.rangeField) { const f = U.rangeField({label: i18n('Grossissement'), min: 15, max: 80, value: Math.round(st.loupeZ * 10), unit: '', default: 30}); f.input.dataset.pcLz = '1'; lzHost.append(f); }
+        root.addEventListener('input', e => { if (e.target.dataset?.pcLz) { st.loupeZ = clamp(Number(e.target.value) / 10, 1.5, 8); xsave({loupeZ: st.loupeZ}); draw(); } }, sig);
+        const acHost = $('[data-pc-anncolor]'); if (acHost) { if (U.colorField) { const f = U.colorField({value: st.annColor, allowNone: false}); f.input.dataset.pcAc = '1'; acHost.append(f); } else acHost.innerHTML = `<input type="color" data-pc-ac="1" value="${esc(st.annColor)}">`; }
+        const syncAnn = () => root.querySelectorAll('[data-pc-ann]').forEach(b => { const on = b.dataset.pcAnn === st.annTool; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); });
+        const paintMore = () => { const box = $('[data-pc-more]'); if (!box) return;
+            box.innerHTML = st.more.map((S, i) => `<div class="h-pc-morei"><img alt="" src="${esc(mediaSrc(S.item))}"><span>${esc(S.item?.title || S.item?.filename || '')}</span><button type="button" class="icon-button small" data-pc-more-del="${i}" title="${esc(i18n('Retirer de la grille'))}" aria-label="${esc(i18n('Retirer de la grille'))}">×</button></div>`).join('') || `<p class="muted small">${esc(i18n('Aucune photo en plus.'))}</p>`; };
+        const addMore = async it => { if (st.more.length >= 12) return toast(i18n('12 photos en plus au maximum.'), 'error'); const item = await mediaInfo(it); if (!item || !isPhoto(item)) return; if ([st.a, st.b, ...st.more].some(S => Number(S.item?.id) === Number(item.id))) return toast(i18n('Cette photo est déjà dans la comparaison.'), 'error');
+            const img = await new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = mediaSrc(item); }); if (!img) return;
+            st.more.push({item, img, eyes: null, ann: [], mirror: false}); paintMore(); };
+        /* 📅 90 dates des photos et âges des personnes (les vivants : selon les règles de l'app, le serveur masque ce qu'il faut) */
+        let ageRows = [];
+        const yearIn = t => { const m = String(t || '').match(/\b(1[0-9]{3}|20[0-9]{2})\b/); return m ? Number(m[1]) : null; };
+        const paintDates = () => { const box = $('[data-pc-dates]'); if (!box) return; const ya = yearIn(st.dates.a), yb = yearIn(st.dates.b);
+            const ages = ageRows.filter(p => p.birth_year).map(p => { const one = y => (y && y >= p.birth_year && (!p.death_year || y <= p.death_year + 1) ? i18n('{n} ans', {n: y - p.birth_year}) : '—'); return `<tr><td>${esc(p.name || '')}</td><td>${one(ya)}</td><td>${one(yb)}</td></tr>`; }).join('');
+            box.innerHTML = `<div class="h-pc-dgrid"><label>${esc(i18n('Date de la photo A'))}<input data-pc-date="a" value="${esc(st.dates.a)}" placeholder="${esc(i18n('ex. vers 1910'))}"></label><label>${esc(i18n('Date de la photo B'))}<input data-pc-date="b" value="${esc(st.dates.b)}" placeholder="${esc(i18n('ex. 1935'))}"></label></div>
+                <p class="h-pc-gap" data-pc-gap>${ya && yb ? `<b>${esc(i18n('Écart : {n} ans', {n: Math.abs(yb - ya)}))}</b>` : `<span class="muted small">${esc(i18n('Une année sur chaque photo pour voir l’écart.'))}</span>`}</p>
+                ${ages ? `<table class="h-pc-ages"><thead><tr><th>${esc(i18n('Personne'))}</th><th>A</th><th>B</th></tr></thead><tbody>${ages}</tbody></table>` : `<p class="muted small">${esc(i18n('Relie des personnes (avec leur année de naissance) pour voir leur âge sur chaque photo.'))}</p>`}`; };
+        const loadDates = async () => { try {
+            const ids = [st.a.item?.id, st.b.item?.id].filter(Boolean); if (ids.length) { const r = await api('outils_v2a', {what: 'media', ids: ids.join(',')}); (r.media || []).forEach(m => { ['a', 'b'].forEach(k => { if (Number(st[k].item?.id) === m.id && !st.dates[k]) st.dates[k] = m.date_text || (m.year ? String(m.year) : ''); }); }); }
+            ageRows = st.people.length ? ((await api('outils_v2a', {what: 'people', ids: st.people.join(',')})).people || []) : [];
+        } catch (_) {} paintDates(); };
+        root.addEventListener('input', e => { const k = e.target.dataset?.pcDate; if (!k) return; st.dates[k] = e.target.value.slice(0, 40); touch(); const ya = yearIn(st.dates.a), yb = yearIn(st.dates.b), g = $('[data-pc-gap]'); if (g) g.innerHTML = ya && yb ? `<b>${esc(i18n('Écart : {n} ans', {n: Math.abs(yb - ya)}))}</b>` : ''; }, sig);
+        root.addEventListener('change', e => { const t = e.target;
+            if (t.dataset?.pcDate) { paintDates(); return; }
+            if (t.dataset?.pcMirror) { st[t.dataset.pcMirror].mirror = t.checked; touch(); draw(); }
+            else if (t.matches('[data-pc-loupe]')) { st.loupe = t.checked; if (!st.loupe) st.hover = null; canvas.style.cursor = ''; draw(); }
+            else if (t.dataset?.pcAc) { if (/^#[0-9a-f]{6}$/i.test(t.value)) { st.annColor = t.value; xsave({annColor: t.value}); } } }, sig);
+        root.addEventListener('picker-change', e => { if (e.detail?.name === 'pc_people') setTimeout(loadDates, 0); }, sig);
+        root.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b || !root.contains(b)) return;
+            if (b.dataset.pcAnn !== undefined) { st.annTool = b.dataset.pcAnn; if (st.annTool && st.placing) stopPlacing(true); syncAnn(); canvas.style.cursor = st.annTool ? 'crosshair' : ''; }
+            else if (b.hasAttribute('data-pc-ann-undo')) { const all = [st.a, st.b, ...st.more].filter(S => (S.ann || []).length); const S = all[all.length - 1]; if (!S) return; const a = S.ann.pop(); touch(); draw();
+                A().undoToast?.(i18n('Annotation retirée'), {undo: () => { S.ann.push(a); touch(); draw(); }}); }
+            else if (b.hasAttribute('data-pc-ann-clear')) { const keep = [st.a, st.b, ...st.more].map(S => [S, (S.ann || []).slice()]); if (!keep.some(([, l]) => l.length)) return; keep.forEach(([S]) => { S.ann = []; }); touch(); draw();
+                A().undoToast?.(i18n('Annotations effacées'), {undo: () => { keep.forEach(([S, l]) => { S.ann = l; }); touch(); draw(); }}); }
+            else if (b.hasAttribute('data-pc-more-add')) { const m = await P().openMediaPicker?.({types: ['image'], person: st.people[0] || null, eyebrow: 'COMPARER DES PHOTOS', title: i18n('Une photo de plus'), okLabel: i18n('Ajouter'), portraits: true}); if (m) { await addMore(m); touch(); if (st.mode !== 'grid') { st.mode = 'grid'; syncUi(); resetViews(); } draw(); } }
+            else if (b.dataset.pcMoreDel !== undefined) { const i = Number(b.dataset.pcMoreDel), S = st.more[i]; st.more.splice(i, 1); paintMore(); touch(); draw();
+                A().undoToast?.(i18n('Photo retirée de la grille'), {undo: () => { st.more.splice(i, 0, S); paintMore(); touch(); draw(); }}); }
+        }, sig);
+
+        /* ─── 🎞 92 le fondu en GIF animé (l'encodeur du studio d'animation, ext.animExport.gif) ─── */
+        async function exportGif() {
+            if (!bothReady()) return; const G = ext.animExport; if (!G?.gif) return toast(i18n('L’export GIF n’est pas encore chargé.'), 'error');
+            const size = clamp(Number(XP.gifSize) || 480, 200, 900), hold = 6, steps = clamp(Math.min(Number(XP.gifSteps) || 16, Math.floor((20e6 / (size * size) - 2 * hold) / 2)), 6, 40); // au plus ~20 millions de pixels en mémoire (sinon le navigateur gèle)
+            const keep = {mode: st.mode, mix: st.mix, loupe: st.loupe}; st.mode = 'fade'; st.loupe = false; const frames = []; let w = 0, h = 0;
+            try {
+                toast(i18n('GIF en cours…'));
+                const mixes = [...Array(hold).fill(0), ...Array.from({length: steps}, (_, i) => Math.round((i + 1) / steps * 100)), ...Array(hold).fill(100), ...Array.from({length: steps}, (_, i) => Math.round(100 - (i + 1) / steps * 100))];
+                for (const m of mixes) { st.mix = m; const c = composeCanvas(size), k = size / Math.max(c.width, c.height), t = document.createElement('canvas'); t.width = w = Math.max(2, Math.round(c.width * k)); t.height = h = Math.max(2, Math.round(c.height * k));
+                    const g = t.getContext('2d', {willReadFrequently: true}); g.drawImage(c, 0, 0, t.width, t.height); frames.push(g.getImageData(0, 0, t.width, t.height).data); await new Promise(r => setTimeout(r, 0)); }
+                const bytes = G.gif({w, h, frames, delay: clamp(Number(XP.gifDelay) || 8, 2, 50), loop: true});
+                saveAs(new Blob([bytes], {type: 'image/gif'}), `${(A().safeExportFilename ? A().safeExportFilename(nameOf(), 'comparaison') : 'comparaison')}-fondu.gif`);
+            } catch (err) { toast(err.message || String(err), 'error'); }
+            finally { Object.assign(st, keep); syncUi(); draw(); }
+        }
+        function gifDialog() {
+            ext.openDialog({eyebrow: 'COMPARER DEUX PHOTOS', title: `🎞 ${i18n('Le fondu en GIF animé')}`, submitLabel: i18n('Créer le GIF'),
+                body: `<div class="form-grid"><label>${esc(i18n('Taille (le plus grand côté)'))}<input type="number" data-unit="px" name="gs" min="200" max="900" step="20" value="${esc(XP.gifSize || 480)}"></label>
+                    <label>${esc(i18n('Images du fondu'))}<input type="number" name="gn" min="6" max="40" value="${esc(XP.gifSteps || 16)}"></label><label>${esc(i18n('Vitesse (centièmes de seconde par image)'))}<input type="number" name="gd" min="2" max="50" value="${esc(XP.gifDelay || 8)}"></label></div>
+                    <p class="muted small">${esc(i18n('A se fond en B, puis revient : le GIF tourne en boucle (courriel, site, réseaux). Fabriqué sur cet ordinateur.'))}</p>`,
+                onSubmit: f => { xsave({gifSize: Number(f.querySelector('[name=gs]').value) || 480, gifSteps: Number(f.querySelector('[name=gn]').value) || 16, gifDelay: Number(f.querySelector('[name=gd]').value) || 8}); setTimeout(exportGif, 30); }});
+        }
+        /** 📐 Améliorer dans l'atelier de mise en page : l'image affichée dans un cadre, le titre, les notes et les dates en blocs de texte */
+        async function toLayout() {
+            if (!bothReady()) return; const K = ext.layoutKit; if (!K?.openEditor) return toast(i18n('L’atelier de mise en page n’est pas disponible ici.'), 'error');
+            try {
+                const c = composeCanvas(1800), src = c.toDataURL('image/jpeg', .9), pw = 210, ph = 297, mg = 15, w = pw - 2 * mg, h = Math.min(170, w * c.height / c.width), title = nameOf();
+                const items = [K.textItem({x: mg, y: mg, w, h: 14, html: `<p data-ps="ps-title">${esc(title)}</p>`, name: i18n('Titre')}), K.shapeItem('frame', {x: mg, y: mg + 18, w, h, src, srcName: title, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: i18n('Photos')})];
+                const ya = st.dates.a, yb = st.dates.b, lines = [`${i18n('Photo A')} : ${titleOf(st.a)}${ya ? ` (${ya})` : ''}`, `${i18n('Photo B')} : ${titleOf(st.b)}${yb ? ` (${yb})` : ''}`, verdictLine()].filter(Boolean);
+                items.push(K.textItem({x: mg, y: mg + 22 + h, w, h: 20, html: lines.map(t => `<p data-ps="ps-caption">${esc(t)}</p>`).join(''), name: i18n('Légende')}));
+                if (st.notes.trim()) items.push(K.textItem({x: mg, y: mg + 46 + h, w, h: Math.max(20, ph - mg - (mg + 46 + h)), html: st.notes.trim().split(/\n+/).map(t => `<p data-ps="ps-body">${esc(t)}</p>`).join(''), name: i18n('Notes')}));
+                const df = K.defaults(), th = {titleFont: df.titleFont, bodyFont: df.bodyFont, bodySize: df.bodySize, lead: df.lead, accent: df.accent, paper: df.paper};
+                const doc = {type: 'lcnda-mise-en-page', version: 1, title, page: {w: pw, h: ph, facing: false, margin: {t: mg, b: mg, i: mg, o: mg}, columns: 1, gutter: 4, bleed: 3, slug: 0, paper: 'sw-paper', start: 1},
+                    swatches: K.baseSwatches(th), paraStyles: K.baseStyles(th), charStyles: [], layers: [{id: 'L1', name: 'Calque 1', visible: true, locked: false, color: '#4a7dff'}],
+                    masters: [{id: 'B', name: 'B-Sans folio', items: []}], pages: [{id: 'p1', master: 'B', items}], uid: 'd' + Date.now().toString(36), fn: {place: 'block', restart: 'none'}, notes: {}, review: {comments: []}};
+                await K.openEditor({id: 0, name: title, doc});
+            } catch (err) { toast(err.message || String(err), 'error'); }
+        }
+
         function syncUi() {
             root.querySelectorAll('[data-pc-mode]').forEach(b => { const on = b.dataset.pcMode === st.mode; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); });
             const both = st.a.img && st.b.img;
-            const mw = $('[data-pc-mixwrap]'); if (mw) mw.hidden = st.mode === 'side';
-            if (mixF) { const lab = mixF.querySelector('.ui-range-lab'); if (lab) lab.textContent = st.mode === 'curtain' ? i18n('Rideau') : i18n('Part de B'); }
+            const mw = $('[data-pc-mixwrap]'); if (mw) mw.hidden = st.mode === 'side' || st.mode === 'grid';
+            if (mixF) { const lab = mixF.querySelector('.ui-range-lab'); if (lab) lab.textContent = st.mode === 'curtain' ? i18n('Rideau') : st.mode === 'diff' ? i18n('Renforcer') : i18n('Part de B'); }
             const al = $('[data-pc-aligned]'); if (al) al.checked = !!st.aligned;
             const sy = $('[data-pc-sync]'); if (sy) sy.closest('label').hidden = st.mode !== 'side';
             ['[data-pc-place]', '[data-pc-auto]'].forEach(s => { const b = $(s); if (b && !b.dataset.busy) b.disabled = !both || (s === '[data-pc-auto]' && b.dataset.absent === '1'); });
@@ -488,12 +647,14 @@
             await Promise.all([a ? setSide('a', a, {quiet: true, keepEyes: true}) : null, b ? setSide('b', b, {quiet: true, keepEyes: true}) : null]);
             if (!st.a.eyes || !st.b.eyes) st.aligned = false;
             field('a', st.a.item); field('b', st.b.item); drawPeople();
+            for (const id of (Array.isArray(S0.more) ? S0.more : []).slice(0, 12)) await addMore(id);
+            paintMore(); syncAnn(); loadDates();
             syncUi(); resize(); computeScore(); paintModelInfo();
             if (st.id) { st.dirty = false; status('saved'); }
             opts.onReady?.(api_);
         })();
         const api_ = {
-            root, state: st, save, draw, isDirty: () => st.dirty, composeCanvas, reportHtml, exportImage, printReport,
+            root, state: st, save, draw, isDirty: () => st.dirty, composeCanvas, reportHtml, exportImage, printReport, exportGif, toLayout, addMore, photoAt,
             destroy: () => { ac.abort(); ro.disconnect(); mq.removeEventListener?.('change', onScheme); },
         };
         return api_;
@@ -528,6 +689,10 @@
         if (Number(b.id) === Number(item.id)) { toast('C’est la même photo : choisis-en une autre.', 'error'); return null; }
         return open({a: item, b, person: pid});
     }
+    if (!document.getElementById('h-pc-v2a-css')) { const stl = document.createElement('style'); stl.id = 'h-pc-v2a-css'; // 🧰 v2a : grille, dates, annotations
+        stl.textContent = '.h-pc-modes{flex-wrap:wrap}.h-pc-more{display:grid;gap:6px;margin:6px 0}.h-pc-morei{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px;align-items:center}.h-pc-morei img{width:44px;height:44px;object-fit:cover;border:1px solid var(--line,#111)}.h-pc-morei span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+            + '.h-pc-dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.h-pc-dgrid label{display:grid;gap:4px;min-width:0}.h-pc-dgrid input{min-width:0}.h-pc-ages{width:100%;border-collapse:collapse;font-size:13px}.h-pc-ages td,.h-pc-ages th{border-bottom:1px solid var(--line,#ccc);padding:3px 4px;text-align:left}.h-pc-gap{margin:6px 0}';
+        document.head.appendChild(stl); }
     ext.openPhotoCompare = open;
     ext.photoCompareWith = compareWith;
     ext.mountPhotoCompare = mount;

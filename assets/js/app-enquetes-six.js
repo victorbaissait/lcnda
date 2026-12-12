@@ -109,11 +109,11 @@
             date_asc: (a, b) => String(a.created_at).localeCompare(String(b.created_at)), date_desc: (a, b) => String(b.created_at).localeCompare(String(a.created_at))}[st.sort];
         if (by) rows = rows.slice().sort(by);
         const ro = kiosk();
-        const KIND_ICO = {video: '🎞', journal: '📰'};
+        const KIND_ICO = {video: '📹', journal: '📰'};
         const items = rows.map(x => ({thumb: x.thumb && x.kind !== 'video' ? `<img src="media/${encodeURIComponent(x.thumb)}" alt="" loading="lazy">` : `<span class="ui-card-ico">${KIND_ICO[x.kind] || '📷'}</span>`, name: x.title || (x.kind === 'video' ? T('Enquête vidéo') : T('Enquête photo')),
             open: `data-eps-open="${x.id}"`, attrs: `data-eps-row="${x.id}"`,
             lines: [[x.place?.name ? `🗺 ${x.place.name}` : '', x.date?.text ? `📅 ${x.date.text}` : ''].filter(Boolean).join(' · '), `${plural(Number(x.n_images || 0), 'image', 'images')} · ${plural(Number(x.n_clues || 0), 'indice', 'indices')}`],
-            badges: [...(x.kind === 'video' ? [{text: `🎞 ${T('Vidéo')}`, kind: 'blue'}] : x.kind === 'journal' ? [{text: `📰 ${T('Journal')}`, kind: 'blue'}] : []), {text: photoStatus(x)[0], kind: photoStatus(x)[1]}, ...((x.reopen || []).length ? [{text: `🔔 ${T('Du nouveau')}`, kind: 'green', title: x.reopen[0].label || ''}] : []), ...(Number(x.is_private) ? [{text: `🔒 ${T('Confidentielle')}`, kind: 'grey'}] : [])],
+            badges: [...(x.kind === 'video' ? [{text: `📹 ${T('Vidéo')}`, kind: 'blue'}] : x.kind === 'journal' ? [{text: `📰 ${T('Journal')}`, kind: 'blue'}] : []), {text: photoStatus(x)[0], kind: photoStatus(x)[1]}, ...((x.reopen || []).length ? [{text: `🔔 ${T('Du nouveau')}`, kind: 'green', title: x.reopen[0].label || ''}] : []), ...(Number(x.is_private) ? [{text: `🔒 ${T('Confidentielle')}`, kind: 'grey'}] : [])],
             when: x.updated_at, whenLabel: 'Modifiée',
             menu: ro ? [] : [`<button type="button" data-eps-rename="${x.id}">✎ ${esc(T('Renommer'))}</button>`, `<button type="button" data-eps-del="${x.id}">🗑 ${esc(T('Supprimer'))}</button>`],
             actions: ''}));

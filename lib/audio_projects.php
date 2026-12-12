@@ -17,7 +17,7 @@ function audio_projects_list(PDO $pdo): array
     $out = [];
     $data = audio_project_has_data($pdo) ? ', p.data_json' : ", '{}' AS data_json";
     foreach ($pdo->query('SELECT p.id, p.name, p.media_id, p.source, p.work_file, p.duration, p.updated_at, m.title AS media_title' . $data . ' FROM audio_projects p LEFT JOIN media m ON m.id = p.media_id ORDER BY p.updated_at DESC, p.id DESC') as $r) {
-        $out[] = ['id' => (int) $r['id'], 'name' => $r['name'], 'media_id' => (int) $r['media_id'], 'source' => $r['source'], 'duration' => (float) $r['duration'], 'updated_at' => $r['updated_at'], 'media_title' => (string) ($r['media_title'] ?? ''), 'exists' => $r['work_file'] !== '' && is_file(MEDIA_DIR . '/' . basename((string) $r['work_file'])), 'summary' => audio_project_summary((string) $r['data_json'])];
+        $out[] = ['id' => (int) $r['id'], 'name' => $r['name'], 'media_id' => (int) $r['media_id'], 'source' => $r['source'], 'duration' => (float) $r['duration'], 'updated_at' => $r['updated_at'], 'media_title' => (string) ($r['media_title'] ?? ''), 'exists' => $r['work_file'] !== '' && is_file(MEDIA_DIR . '/' . basename((string) $r['work_file'])), 'summary' => audio_project_summary((string) $r['data_json']), 'mode' => audio_project_mode((string) $r['data_json'])];
     }
     return $out;
 }
@@ -101,11 +101,19 @@ function audio_project_clean_data(PDO $pdo, $raw): ?string
     return json_encode($keep, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}';
 }
 
-/** « Studio · 3 pistes · 4 zones » ou « Son rapide » */
+/** le mode d'un projet son : quick (⚡ Rapide), classic (🎧 Simple) ou studio (🎚️ Studio) */
+function audio_project_mode(string $json): string
+{
+    $d = json_decode($json, true); $m = is_array($d) ? (string) ($d['mode'] ?? '') : '';
+    return in_array($m, ['quick', 'studio'], true) ? $m : 'classic';
+}
+
+/** « Studio · 3 pistes · 4 zones », « Rapide » ou « Simple » : le mode du projet (🎧 Son : ⚡ Rapide, 🎧 Simple, 🎚️ Studio) */
 function audio_project_summary(string $json): string
 {
     $d = json_decode($json, true); if (!is_array($d) || !$d) { return ''; }
-    $parts = [($d['mode'] ?? '') === 'quick' ? 'Son rapide' : 'Studio'];
+    $mode = (string) ($d['mode'] ?? '');
+    $parts = [$mode === 'quick' ? 'Rapide' : ($mode === 'classic' ? 'Simple' : 'Studio')];
     $tr = is_array($d['multi']['tracks'] ?? null) ? count($d['multi']['tracks']) : 0;
     if ($tr) { $parts[] = $tr . ' piste' . ($tr > 1 ? 's' : ''); }
     $z = is_array($d['regions'] ?? null) ? count($d['regions']) : 0;

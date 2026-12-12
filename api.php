@@ -462,6 +462,10 @@ try {
         require_once __DIR__ . '/lib/outils_docs.php';
         tool_docs_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'outils_v2a' && !$isWrite) { // 🧰 outils v2a : petit arbre du faire-part, dates des photos, savait signer (lib/outils_v2a.php)
+        require_once __DIR__ . '/lib/outils_v2a.php';
+        outils_v2a_dispatch($pdo, $_GET);
+    }
     if (in_array($action, ['scan_tool_projects', 'scan_tool_project', 'scan_tool_write'], true)) { // 📠 🔦 📏 projets du Scanner, du Révélateur et de la Mesure (lib/outils_scan.php)
         require_once __DIR__ . '/lib/outils_scan.php';
         scan_tool_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -593,6 +597,7 @@ try {
     if (is_string($action) && str_starts_with($action, 'ukus_')) { require_once __DIR__ . '/lib/archives_ukus.php'; ukus_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🇬🇧🇺🇸 Où chercher ? → The National Archives, NARA : à la demande, rien pour les vivants ni en consultation (lib/archives_ukus.php)
     if (is_string($action) && str_starts_with($action, 'txaid_')) { require_once __DIR__ . '/lib/transcription_aides.php'; txaid_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📜 Atelier : mot illisible, signatures, progression (lib/transcription_aides.php)
     if (is_string($action) && str_starts_with($action, 'rt_')) { require_once __DIR__ . '/lib/rapports_traitements.php'; rt_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📊 Mes rapports, 🧰 Traitements en lot (lib/rapports_traitements.php)
+    if (is_string($action) && str_starts_with($action, 'oe_')) { require_once __DIR__ . '/lib/outils_ecran.php'; oe_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🛠️ Outils de modification : ⭐ favoris, 🏷 étiquettes, 🕘 récents, ⧉ dupliquer, ⤓ ⤒ fichier de projet (lib/outils_ecran.php)
     if (is_string($action) && str_starts_with($action, 'lot_o_')) { require_once __DIR__ . '/lib/lot_o.php'; lot_o_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🌳 Lot O : « Ce que dit l'arbre » et les phrases de la fiche, calculés avec l'arbre (lib/lot_o.php)
     if (is_string($action) && str_starts_with($action, 'qnote_')) { require_once __DIR__ . '/lib/notes_rapides.php'; qnote_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📝 Notes rapides : bloc-notes flottant, dossiers, endroit d'écriture (lib/notes_rapides.php)
     if (is_string($action) && str_starts_with($action, 'flieu_')) { require_once __DIR__ . '/lib/fiche_lieu.php'; flieu_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📍 Fiche d'un lieu : nés, mariés, morts ici + frise (lib/fiche_lieu.php)
@@ -1252,6 +1257,7 @@ function site_defaults_allowed_keys(): array
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
         'genealogie-meteo', // 🌦 Météo d’autrefois
+        'genealogie-edittools-display', 'genealogie-video-export', 'genealogie-recit-vie', 'genealogie-calculette-genealogie', // 🛠️ Outils de modification : onglets par familles, export vidéo commun, récit d’une vie, calculette (heritage-outils-ecran.js)
         'genealogie-audio-bwf', 'genealogie-audio-lot-recettes', // 🧰 Son : fiche d’archive des WAV (BWF) et recettes du traitement par lot (heritage-audio-fx-plus.js)
         'genealogie-tableur-v1a', // 🧾 Tableur : seuil des doublons approchants (heritage-tableur-v1a.js)
         'genealogie-texte-autotexte', 'genealogie-texte-v1a', // 📝 Traitement de texte : textes automatiques, objectif du jour (heritage-traitement-texte-v1a.js)
@@ -1383,7 +1389,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-succ-blocs', // ⚙︎ Successions : disposition des blocs de chaque onglet d’un dossier (ordre, largeur, montrés ; ui-page-blocs.js)
         'genealogie-page-blocs', // ⚙︎ Disposition des blocs de chaque page et sous-onglet qui n’a pas déjà son rangement (ui-page-blocs.js)
         'genealogie-recueil-onglets', // 🗂 un recueil : ordre des onglets, montrés, onglets à moi (heritage-recueil-onglets.js)
-        'genealogie-recueils-dossiers', // 📁 Recueils : l'arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
+        'genealogie-recueils-dossiers', // 📁 Recueils : l’arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
+        'genealogie-faire-part', 'genealogie-sceau-plus', 'genealogie-photo-compare', // 🧰 outils v2a : faire-part, signatures et sceaux, comparer des photos (heritage-vector-cards.js, heritage-vector-seal.js, heritage-photo-compare.js)
     ];
 }
 

@@ -144,7 +144,7 @@
                 <span class="ui-topbar-hist"><button type="button" class="icon-button small" data-aq-cmd="undo" disabled title="Annuler" data-shortcut="⌘Z">↶</button><button type="button" class="icon-button small" data-aq-cmd="redo" disabled title="Rétablir" data-shortcut="⇧⌘Z">↷</button></span>
                 <button type="button" class="button small secondary" data-aq-cmd="studio" title="Le 🎚️ Studio son : chaque bouton allumé devient un effet réglable ; ton travail suit">🎚️ Studio son</button>
                 <button type="button" class="button small secondary" data-aq-cmd="all" title="Souffle, clics, bourdonnement, voix, volume et coupe du début et de la fin, d’un coup">✨ Tout nettoyer en une fois</button>
-                <span class="ui-topbar-spacer"></span><span class="ui-status" data-ui-status></span>${tb}
+                ${ext.soundModes ? ext.soundModes.seg('rapide') : ''}<span class="ui-topbar-spacer"></span><span class="ui-status" data-ui-status></span>${tb}
                 <button type="button" class="button small secondary" data-aq-cmd="export" title="Exporter un fichier (MP3, WAV, FLAC…), et si tu veux une copie dans les médias">⤓ Exporter ▾</button>
                 <button type="button" class="button small" data-aq-cmd="save" data-shortcut="⌘S" title="Enregistrer et afficher cette version (l’original est gardé)">💾 Enregistrer</button>${ext.fullButton ? ext.fullButton('audio-quick') : ''}<button type="button" class="icon-button" data-aq-cmd="close" aria-label="Fermer" title="Fermer">×</button></div>
             <div class="h-aq-body">
@@ -361,6 +361,13 @@
             paintGuide(); });
         paintGuide();
         // pour les essais
+        // 🎧 Son : Rapide / Simple / Studio (heritage-outils-ecran.js) — on passe d'un mode à l'autre sans perdre le travail
+        dl.addEventListener('click', async e => { const m = e.target.closest('[data-oe-sonmode]')?.dataset.oeSonmode; if (!m || m === 'rapide') return; e.preventDefault();
+            if (m === 'studio') return toStudio();
+            if (!ext._av?.openAudio) return toast('L’éditeur simple n’est pas encore prêt.', 'error');
+            stopPlay(); ext.soundModes?.set('simple'); let buf; try { buf = await finalBuf(); } catch (err) { return toast(err.message, 'error'); }
+            const wasDirty = !saved || q.on && Object.values(q.on).some(Boolean); saved = true; dl.close();
+            ext._av.openAudio(media, onDone, projId ? {id: projId, name: projName, source: proj?.source || media.filename || ''} : null, {buf, rack: [], regions, name: nameNow(), dirty: wasDirty, from: 'quick'}); });
         dl._aq = {guideStep: () => gStep, q: () => q, trim: () => trim, set: (k, v) => change(() => { q.on[k] = v; }), proc: () => proc, base: () => base, cuts, finalBuf, rackNow, extras: () => extras, ab: () => ab, analysis, busy: () => busy, toStudio};
         return dl;
     }

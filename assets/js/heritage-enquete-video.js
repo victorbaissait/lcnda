@@ -1,4 +1,4 @@
-/* LCNDA — 🎞 Enquête vidéo (maquette validée : maquette-enquete-photo-video.html, partie 2) : une nouvelle sorte d'enquête, à côté de
+/* LCNDA — 📹 Enquête vidéo (icône 📹 : 🎬 est gardé pour « Faire une vidéo ») (maquette validée : maquette-enquete-photo-video.html, partie 2) : une nouvelle sorte d'enquête, à côté de
  * l'enquête photo, avec les mêmes indices, personnes, lieux et dates (mêmes tables : photo_inquiries.kind = 'video', lib/enquete_photo.php ;
  * zooms : lib/enquete_photo_video.php). Essais : tests/test-enquete-photo-video.js.
  *  - Chaque zoom est relié à un moment (ou un passage de… à…) et à une zone de l'image ; des repères sur la frise : un clic fait sauter la
@@ -71,7 +71,7 @@
 
     function render() {
         const m = vmedia(), ro = V.ro;
-        V.dlg.innerHTML = `<header class="ui-topbar evd-top"><span aria-hidden="true">🎞</span><input class="ui-topbar-name" data-evd-name value="${esc(V.inq.title)}" ${ro ? 'readonly' : ''} aria-label="${esc(T('Nom de l’enquête'))}">
+        V.dlg.innerHTML = `<header class="ui-topbar evd-top"><span aria-hidden="true">📹</span><input class="ui-topbar-name" data-evd-name value="${esc(V.inq.title)}" ${ro ? 'readonly' : ''} aria-label="${esc(T('Nom de l’enquête'))}">
                 <span class="ep-count" data-evd-count></span><span class="ui-topbar-spacer"></span>${ro ? `<span class="muted">🔒 ${esc(T('Consultation : lecture seule'))}</span>` : ''}
                 <button type="button" class="icon-button" data-evd-cmd="close" aria-label="${esc(T('Fermer'))}">×</button></header>
             <div class="evd-main"><section class="evd-left">

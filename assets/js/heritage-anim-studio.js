@@ -66,7 +66,7 @@
     };
 
     /* ═════ ouvrir le Studio ═════ */
-    async function open({id = 0, diagram = null, template = '', onClose = null, toMontage = null, remake = false, image = null, audio = null, vectormap = null, house = null} = {}) {
+    async function open({id = 0, diagram = null, template = '', onClose = null, toMontage = null, remake = false, image = null, audio = null, vectormap = null, house = null, recit = null} = {}) {
         if (!RN() || !EX()) return A().toast(T('Le Studio d’animation n’est pas encore chargé : réessaie dans un instant.'), 'error');
         let P = {id: 0, title: T('Mon film'), data: newProject()};
         if (id) { try { const r = await A().api('anim_project', {id}); P = {id: r.project.id, title: r.project.title, data: {...newProject(), ...(r.project.data || {})}}; } catch (e) { return A().toast(e.message, 'error'); } }
@@ -75,6 +75,10 @@
         else if (image?.filename) { P.title = image.title || T('Mon film'); P.data.scenes = []; }
         else if (vectormap && (vectormap.docId || vectormap.doc)) { P.title = vectormap.name || T('Ma carte animée'); P.data.scenes = []; }
         else if (house?.id) { P.title = house.name || T('La maison au fil du temps'); P.data.scenes = []; }
+        // 📖 Récit d'une vie (heritage-outils-ecran.js, un seul générateur) : un titre puis une scène de texte par paragraphe
+        else if (recit?.paragraphs?.length) { P.title = String(recit.title || T('Récit d’une vie')).slice(0, 120);
+            const parts = []; recit.paragraphs.forEach(par => { let cur = ''; (String(par).match(/[^.!?…]+[.!?…]*\s*/g) || [String(par)]).forEach(x => { if (cur && (cur + x).length > 220) { parts.push(cur.trim()); cur = ''; } cur += x; }); if (cur.trim()) parts.push(cur.trim()); });
+            P.data.scenes = [newScene('title', {title: P.title, subtitle: T('Récit d’une vie'), dur: 4}), ...parts.slice(0, 40).map(x => newScene('title', {title: x, size: .45, dur: Math.max(5, Math.min(16, Math.round(x.split(/\s+/).length / 2.5)))}))]; P.dirtyFromSend = 'scene'; }
         else P.data.scenes = [newScene('title', {title: audio?.title || T('Mon film')})];
         if (audio?.filename && !id) P.title = audio.title || P.title;
         // 📤 une image envoyée par le vectoriel ou la retouche (heritage-envoyer.js) : une scène « photo » à la fin, zoom doux
@@ -1371,12 +1375,14 @@
         /* ── ⤓ exporter ── */
         async function exportDialog() {
             stopPlay(); if (dirty) save();
-            const d = defs(), [W0, H0] = RN().sizeOf(D().format, D().quality || 1080), cap = await EX().capabilities(W0, H0);
+            const d = {...defs()}, [W0, H0] = RN().sizeOf(D().format, D().quality || 1080), cap = await EX().capabilities(W0, H0);
+            // ⤓ les réglages communs des outils vidéo (🎬 Faire une vidéo → « Exporter la vidéo », heritage-outils-ecran.js), seulement s'ils ont été choisis
+            const vp = ext.videoExportPrefs?.(); if (vp) { if (['mp4', 'webm', 'gif'].includes(vp.format)) d.exportFormat = vp.format; d.srt = vp.subs === 'file'; }
             const fastTxt = fmt => (fmt === 'gif' || fmt === 'png' ? '' : (fmt === 'mp4' ? cap.avc : cap.vp9 || cap.vp8) && cap.webcodecs ? T('⚡ Rapide : image par image, plus vite que le temps réel.') : T('⏱ En temps réel : cet ordinateur fabrique la vidéo pendant qu’elle se joue ({s}).', {s: fmtT(total())}));
             const dg = document.createElement('dialog'); dg.className = 'modal an-exp';
             dg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">🎞 ${esc(P.title)}</span><h2>⤓ ${esc(T('Exporter le film'))}</h2></div><button type="button" class="icon-button" data-x aria-label="${esc(T('Fermer'))}">×</button></div>
                 <div class="an-exp-body"><div class="segmented an-expfmt" data-fmt role="radiogroup" aria-label="${esc(T('Format'))}">${[['mp4', 'Vidéo MP4'], ['webm', 'WebM'], ['gif', 'GIF'], ['png', 'Images (une par seconde)']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === d.exportFormat}" data-v="${k}" class="${k === d.exportFormat ? 'is-active' : ''}">${esc(T(l))}</button>`).join('')}</div>
-                <div class="an-exp-grid"><label class="an-exp-f"><span>${esc(T('Qualité'))}</span><select data-q>${[[720, '720p'], [1080, '1080p'], [2160, '4K']].map(([k, l]) => `<option value="${k}" ${Number(D().quality || 1080) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                <div class="an-exp-grid"><label class="an-exp-f"><span>${esc(T('Qualité'))}</span><select data-q>${[[720, '720p'], [1080, '1080p'], [2160, '4K']].map(([k, l]) => `<option value="${k}" ${Number(vp?.size || D().quality || 1080) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                 <label class="an-exp-f"><span>${esc(T('Images par seconde'))}</span><select data-fps>${[24, 30, 60].map(k => `<option value="${k}" ${Number(D().fps || 30) === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
                 <div class="an-exp-togs"><label class="ui-toggle"><input type="checkbox" data-srt ${d.srt ? 'checked' : ''}><i></i>${esc(T('Sous-titres à part (.srt)'))}</label><label class="ui-toggle"><input type="checkbox" data-media ${d.toMedia ? 'checked' : ''}><i></i>${esc(T('Ranger aussi dans les médias'))}</label></div>
                 <p class="muted" data-how></p><div class="h-progress" data-bar hidden><span></span></div><p class="muted" data-st></p></div>
@@ -1431,7 +1437,7 @@
 
     /* ═════ dans Listes → 🛠️ Outils de modification ═════ */
     ext.editToolsExtra = ext.editToolsExtra || [];
-    ext.editToolsExtra.push({key: 'anim', icon: '🎞', label: 'Studio d’animation (cartes et graphiques qui bougent)', what: 'film',
+    ext.editToolsExtra.push({key: 'anim', icon: '🪄', label: 'Studio d’animation (cartes et graphiques qui bougent)', what: 'film',
         load: async () => ((await A().api('anim_projects')).projects || []).map(p => ({id: p.id, name: p.title, date: p.updated_at, thumb: '<span class="h-et-ico">🎞</span>', info: [T('{n} scènes', {n: String(p.scenes)}), fmtT(p.seconds), p.format].join(' · ')})),
         open: (id, again) => open({id, onClose: again}), create: again => open({onClose: again}),
         rename: (id, name) => A().api('rename_anim_project', {}, {method: 'POST', body: {id, title: name}}),
