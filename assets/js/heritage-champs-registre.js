@@ -50,6 +50,12 @@
  * La palette « 2. Les champs » est rangée en catégories repliables, avec 🔍 et « ⚙ Ranger » (ordre, masquer, mes catégories, déplacer,
  *   ↺ revenir au rangement d'origine) : clé genealogie-champs-rangement (« 💾 Réglages enregistrés »). Une sorte ajoutée plus tard va dans
  *   sa catégorie par défaut, même avec un rangement enregistré.
+ * FUSION DES DOUBLONS (champs-plus-3) : une seule sorte par famille dans la palette (la « tête »), les autres deviennent un réglage de
+ *   celle-ci dans l'Éditeur (FAMILIES ci-dessous : variantHtml, switchType, headOf, isVariant). Les sortes fusionnées restent déclarées
+ *   telles quelles (jamais retirées : les blocs déjà remplis s'affichent, se remplissent, s'impriment et s'exportent comme avant) ; un
+ *   champ déjà rempli sur des fiches garde sa sorte (le réglage est alors verrouillé, rien n'est converti). register({hidden: true})
+ *   retire aussi une sorte de la palette sans la perdre. Le rangement enregistré qui nommait une sorte fusionnée passe à sa tête (load).
+ *   Essais : tests/test-champs-fusion.js
  * Les 16 sortes de départ (texte court… calculé par l'app) sont déclarées par heritage-more.js ; 1 à 10 : heritage-champs-dates.js ;
  *   11 à 16 : heritage-champs-choix.js. Essais : tests/test-champs-plus-1.js */
 (() => {
@@ -145,6 +151,43 @@
     const def = t => TYPES.get(t) || TYPES.get('text') || BASE;
     const fillable = f => def(f?.type).fillable !== false;
     const isEmpty = (f, v) => def(f?.type).isEmpty(f, v);
+
+    /* ═════════ fusion des doublons : une sorte dans la palette (la tête), les autres = un réglage de la tête ═════════
+     * [tête, intitulé du réglage, [[sorte, ce que le réglage dit]…]] ; 2 sortes : une case (cochée = la 2e), sinon un menu. */
+    const FAMILIES = [
+        ['checkbox', 'Une 3e réponse « je ne sais pas »', [['checkbox', 'Oui ou non'], ['yesno', 'Oui, non ou je ne sais pas']]],
+        ['select', 'Plusieurs réponses possibles', [['select', 'Une seule réponse'], ['multi', 'Plusieurs réponses']]],
+        ['person', 'Plusieurs personnes, chacune avec son rôle', [['person', 'Une personne'], ['people', 'Plusieurs personnes avec un rôle']]],
+        ['longtext', 'Mise en forme (gras, italique, listes, liens)', [['longtext', 'Texte simple'], ['richtext', 'Texte mis en forme']]],
+        ['place', 'Avec la date (où et quand)', [['place', 'Le lieu seul'], ['placedate', 'Le lieu et la date']]],
+        ['date', 'Sorte de date', [['date', 'Une date (12 mai 1885, vers 1850…)'], ['years', 'Des années ou un siècle (1750–1780, XVIIIe)'], ['caldate', 'Un autre calendrier, converti (républicain, julien)']]],
+        ['media', 'Comment les ajouter ?', [['media', '📎 Ajouter des fichiers (photos, vidéos, sons, PDF)'], ['file', '📄 Un fichier : PDF, scan, tableur (.xlsx, .ods, .csv)…'], ['mediapick', '🖼 Choisir un média déjà dans l’app'], ['voice', '🎙 Enregistrer au micro (ou un fichier son)']]],
+    ];
+    const familyOf = t => FAMILIES.find(x => x[2].some(v => v[0] === t)) || null;
+    const headOf = t => familyOf(t)?.[0] || t;
+    const isVariant = t => headOf(t) !== t;
+    /** retirée de la palette (mais toujours déclarée) : une sorte fusionnée, ou register({hidden: true}) */
+    const offPalette = d => !!d && (d.hidden === true || isVariant(d.type));
+    /** le réglage de la famille dans l'Éditeur ; o.locked : déjà rempli → montré, pas changeable ; o.attr : l'attribut (data-be-variant) ;
+     *  o.ok(sorte) : seulement les sortes permises (les sous-champs d'un 🔁 Groupe) */
+    function variantHtml(f, o = {}) {
+        const fam = familyOf(f?.type); if (!fam) return '';
+        const list = fam[2].filter(v => v[0] === f.type || (get(v[0]) && (!o.ok || o.ok(v[0])))), attr = o.attr || 'data-be-variant', dis = o.locked ? ' disabled' : '';
+        if (list.length < 2) return '';
+        const note = o.locked ? `<small class="muted h-fx-varlock">🔒 ${esc(T('Déjà rempli sur des fiches : ce réglage reste tel quel pour ne rien perdre. Pour l’autre, ajoute un nouveau champ.'))}</small>` : '';
+        if (list.length === 2) return `<label class="checkbox-line span-2 h-fx-variant"><input type="checkbox" ${attr} data-v-off="${esc(list[0][0])}" data-v-on="${esc(list[1][0])}" ${f.type === list[1][0] ? 'checked' : ''}${dis}> ${esc(T(fam[1]))}</label>${note ? `<p class="span-2 h-fx-varnote">${note}</p>` : ''}`;
+        return `<label class="span-2 h-fx-variant">${esc(T(fam[1]))}<select ${attr}${dis}>${list.map(([k, l]) => `<option value="${esc(k)}" ${f.type === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>${note}</label>`;
+    }
+    /** la sorte choisie par l'élément du réglage (case ou menu) */
+    const variantPick = el => (!el ? '' : el.type === 'checkbox' ? (el.checked ? el.dataset.vOn : el.dataset.vOff) : el.value);
+    /** change la sorte d'un champ dans sa famille (jamais ailleurs) ; ses réglages de départ comblent ce qui manque, rien n'est effacé */
+    function switchType(f, type) {
+        if (!f || !type || f.type === type || headOf(type) !== headOf(f.type) || !get(type)) return false;
+        f.type = type;
+        let d = {}; try { d = def(type).defaults() || {}; } catch (_) { d = {}; }
+        Object.entries(d).forEach(([k, v]) => { if (f[k] === undefined || f[k] === null || f[k] === '' || (Array.isArray(f[k]) && !f[k].length)) f[k] = v; });
+        return true;
+    }
 
     /* ═════════ 40. l'affichage conditionnel ═════════ */
     const COND_OPS = [['filled', 'est rempli'], ['empty', 'est vide'], ['checked', 'est coché (ou « Oui »)'], ['equals', 'vaut'], ['not', 'ne vaut pas']];
@@ -384,7 +427,22 @@
         const own = arr(o.own).filter(c => c && okId(c.id) && cleanName(c.name)).slice(0, 30).map(c => ({id: c.id, name: cleanName(c.name), icon: cleanName(c.icon, 16) || '📁'}));
         const at = {}; Object.entries(obj(o.at)).forEach(([k, v]) => { if (okId(k) && okId(v)) at[k] = v; });
         const order = {}; Object.entries(obj(o.order)).forEach(([k, v]) => { if (okId(k)) order[k] = ids(v); });
-        return {cats: ids(o.cats), own, hideCats: ids(o.hideCats), hide: ids(o.hide), at, order, closed: ids(o.closed), showHidden: !!o.showHidden};
+        const st = {cats: ids(o.cats), own, hideCats: ids(o.hideCats), hide: ids(o.hide), at, order, closed: ids(o.closed), showHidden: !!o.showHidden, fus: 1};
+        if (!o.fus) fuseArrangement(st); // un rangement d'avant la fusion des doublons : ses sortes fusionnées passent à leur tête
+        return st;
+    }
+    /** le rangement enregistré nommait une sorte fusionnée : la tête prend sa place (ordre, catégorie), et reste visible si l'une d'elles l'était */
+    function fuseArrangement(st) {
+        FAMILIES.forEach(([head, , list]) => {
+            const vs = list.map(v => v[0]).filter(t => t !== head), named = t => st.hide.includes(t) || st.at[t] || Object.values(st.order).some(o => o.includes(t));
+            if (!vs.some(named)) return;
+            if (st.hide.includes(head) && vs.some(t => !st.hide.includes(t))) st.hide = st.hide.filter(t => t !== head);
+            if (!st.at[head]) { const v = vs.find(t => st.at[t]); if (v) st.at[head] = st.at[v]; }
+            Object.keys(st.order).forEach(c => { const o = st.order[c]; if (o.includes(head)) return; const i = o.findIndex(t => vs.includes(t)); if (i >= 0) o.splice(i, 0, head); });
+        });
+        const gone = t => isVariant(t);
+        st.hide = st.hide.filter(t => !gone(t)); Object.keys(st.at).forEach(t => { if (gone(t)) delete st.at[t]; }); Object.keys(st.order).forEach(c => { st.order[c] = st.order[c].filter(t => !gone(t)); });
+        return st;
     }
     function save(st) {
         try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {}
@@ -397,6 +455,7 @@
         const cats = base.sort((a, b) => pos(a.id) - pos(b.id)).map(c => ({...c, hidden: st.hideCats.includes(c.id), types: []}));
         const types = [...TYPES.values()];
         types.forEach((d, i) => {
+            if (offPalette(d)) return; // fusionnée dans une autre sorte (ou cachée) : toujours déclarée, plus dans la palette
             const want = st.at[d.type], c = cats.find(x => x.id === want) || cats.find(x => x.id === d.cat) || cats[0];
             c.types.push({def: d, hidden: st.hide.includes(d.type), i});
         });
@@ -405,7 +464,8 @@
     }
     function paletteHtml() {
         const st = load(), cats = arrange(st), show = st.showHidden;
-        const btn = t => `<button type="button" class="button small secondary${t.hidden ? ' is-fp-hidden' : ''}" data-be-add="${esc(t.def.type)}" title="${esc(T(t.def.help))}" data-fp-txt="${esc(fold(`${T(t.def.label)} ${T(t.def.help)} ${t.def.label} ${t.def.help}`))}">${esc(t.def.icon)} ${esc(T(t.def.label))}${t.hidden ? ' <small aria-hidden="true">🙈</small>' : ''}</button>`;
+        const more = t => (familyOf(t.def.type)?.[2] || []).filter(v => v[0] !== t.def.type).map(v => { const d = get(v[0]); return `${T(v[1])} ${v[1]}${d ? ` ${T(d.label)} ${T(d.help)} ${d.label} ${d.help}` : ''}`; }).join(' '); // 🔍 « voix », « julien », « rôle »… trouvent la tête
+        const btn = t => `<button type="button" class="button small secondary${t.hidden ? ' is-fp-hidden' : ''}" data-be-add="${esc(t.def.type)}" title="${esc(T(t.def.help))}" data-fp-txt="${esc(fold(`${T(t.def.label)} ${T(t.def.help)} ${t.def.label} ${t.def.help} ${more(t)}`))}">${esc(t.def.icon)} ${esc(T(t.def.label))}${t.hidden ? ' <small aria-hidden="true">🙈</small>' : ''}</button>`;
         const hiddenCount = cats.reduce((n, c) => n + (c.hidden ? c.types.length : c.types.filter(t => t.hidden).length), 0);
         const groups = cats.map(c => {
             const list = c.types.filter(t => show || (!t.hidden && !c.hidden));
@@ -530,5 +590,6 @@
         inputHtml, readAll, bindForm, valueHtml, text, condOk, isEmpty, fillable, settingsHtml, mark,
         paletteHtml, bindPalette, arrange, openRanger, load, save, CATS, KEY, COND_OPS,
         esc, T, fold, arr, obj, nf, plural, parseDate, dateText, durationText, emptyVal, readOnly,
-        formatError, formatable, FMTS, colorFor, colorRules, COLOR_OPS, stampText, decorate}; // D (36-40)
+        formatError, formatable, FMTS, colorFor, colorRules, COLOR_OPS, stampText, decorate, // D (36-40)
+        FAMILIES, familyOf, headOf, isVariant, offPalette, variantHtml, variantPick, switchType}; // fusion des doublons
 })();

@@ -157,7 +157,7 @@ echo json_encode(['id' => $d['id'], 'fields' => $def['fields'], 'e' => [$e1, $e2
             const vis = await p.$$eval('#workspace [data-be-add]', x => x.filter(e => e.offsetParent !== null).map(e => e.dataset.beAdd));
             assert.deepStrictEqual(vis, ['stars']);
             await p.fill('#workspace [data-fp-q]', 'brumaire'); // dans l'aide
-            assert.deepStrictEqual(await p.$$eval('#workspace [data-be-add]', x => x.filter(e => e.offsetParent !== null).map(e => e.dataset.beAdd)), ['caldate']);
+            assert.deepStrictEqual(await p.$$eval('#workspace [data-be-add]', x => x.filter(e => e.offsetParent !== null).map(e => e.dataset.beAdd)), ['date']); // fusion des doublons : « Date d’un autre calendrier » est un réglage de 📅 Date
             await p.fill('#workspace [data-fp-q]', 'zzzz'); assert.ok(await p.$eval('#workspace [data-fp-none]', e => !e.hidden), '« Aucune sorte » dit');
             const n0 = await p.$$eval('#workspace [data-be-i]', x => x.length);
             await p.fill('#workspace [data-fp-q]', 'heure'); await p.press('#workspace [data-fp-q]', 'Enter'); await sleep(400);
@@ -242,7 +242,8 @@ echo json_encode(['id' => $d['id'], 'fields' => $def['fields'], 'e' => [$e1, $e2
             assert.match(await p.$eval(`${row('Double')} [data-be="formula"]`, e => e.value), /\{Enfants\}/);
             await p.fill(`${row('Double')} [data-be="formula"]`, '[Enfants] * 2 + {Note}');
             // une sorte de chaque, depuis la palette ; l'aperçu les montre
-            for (const k of NEW_TYPES) { await p.click(`#workspace [data-be-add="${k}"]`); await sleep(120); }
+            const addType = async k => { const head = await p.evaluate(x => window.LCNDA_FIELDS.headOf(x), k); await p.click(`#workspace [data-fp] [data-be-add="${head}"]`); await sleep(120); if (head !== k) { const el = await p.$('#workspace [data-be-fields] > [data-be-i]:last-child [data-be-variant]'); if (await el.evaluate(e => e.type === 'checkbox')) await el.click(); else await el.selectOption(k); await sleep(150); } }; // fusion des doublons : une sorte fusionnée s'ajoute par sa tête + le réglage de sa famille
+            for (const k of NEW_TYPES) await addType(k);
             const types = await p.$$eval('#workspace [data-be-i]', x => x.map(e => e.dataset.beType));
             assert.deepStrictEqual(types.slice(-16), NEW_TYPES);
             for (const k of NEW_TYPES) assert.ok(await p.$(`#workspace [data-be-preview] [data-fx-type="${k}"]`), `aperçu : ${k}`);

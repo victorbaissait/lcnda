@@ -180,8 +180,10 @@ echo json_encode(['id' => $d['id'], 'fields' => $def['fields'], 'v' => $stored, 
             const r = await p.evaluate(() => Object.fromEntries(window.LCNDA_FIELDS.all().map(d => [d.type, d.cat])));
             TEXT_TYPES.forEach(k => assert.strictEqual(r[k], 'text', k)); MEDIA_TYPES.forEach(k => assert.strictEqual(r[k], 'media', k));
             await openEditor(DEF);
-            for (const k of TEXT_TYPES) assert.ok(await p.$(`#workspace [data-fp-cat="text"] [data-be-add="${k}"]`), `palette Textes : ${k}`);
-            for (const k of MEDIA_TYPES) assert.ok(await p.$(`#workspace [data-fp-cat="media"] [data-be-add="${k}"]`), `palette Médias : ${k}`);
+            const MERGED = {richtext: 'longtext', mediapick: 'media', voice: 'media', file: 'media'}; // fusion des doublons : réglages de 📄 Texte long et 🖼️ Médias et fichiers
+            for (const k of TEXT_TYPES) assert.ok(await p.$(`#workspace [data-fp-cat="text"] [data-be-add="${MERGED[k] || k}"]`), `palette Textes : ${k}`);
+            for (const k of MEDIA_TYPES) assert.ok(await p.$(`#workspace [data-fp-cat="media"] [data-be-add="${MERGED[k] || k}"]`), `palette Médias : ${k}`);
+            for (const k of Object.keys(MERGED)) assert.ok(!await p.$(`#workspace [data-fp] [data-be-add="${k}"]`), `palette : plus de bouton ${k}`);
             await p.fill('#workspace [data-fp-q]', 'signature');
             assert.deepStrictEqual(await p.$$eval('#workspace [data-be-add]', x => x.filter(e => e.offsetParent !== null).map(e => e.dataset.beAdd)), ['drawing']);
             await p.fill('#workspace [data-fp-q]', '');
@@ -197,7 +199,8 @@ echo json_encode(['id' => $d['id'], 'fields' => $def['fields'], 'v' => $stored, 
             assert.strictEqual(await p.$eval(`${row('Chanson')} [data-be="only"]`, e => e.value), 'audio');
             assert.strictEqual(await p.$eval(`${row('Signature')} [data-be="mode"]`, e => e.value), 'sign');
             assert.ok(!await p.$(`${row('Le récit')} [data-be="required"]`) && !await p.$(`${row('Aide')} [data-be="help"]`), 'section et aide : ni obligatoire, ni aide');
-            for (const k of [...TEXT_TYPES, ...MEDIA_TYPES]) { await p.click(`#workspace [data-be-add="${k}"]`); await sleep(100); }
+            const addType = async k => { const head = await p.evaluate(x => window.LCNDA_FIELDS.headOf(x), k); await p.click(`#workspace [data-fp] [data-be-add="${head}"]`); await sleep(120); if (head !== k) { const el = await p.$('#workspace [data-be-fields] > [data-be-i]:last-child [data-be-variant]'); if (await el.evaluate(e => e.type === 'checkbox')) await el.click(); else await el.selectOption(k); await sleep(150); } }; // fusion des doublons : une sorte fusionnée s'ajoute par sa tête + le réglage de sa famille
+            for (const k of [...TEXT_TYPES, ...MEDIA_TYPES]) await addType(k);
             const types = await p.$$eval('#workspace [data-be-i]', x => x.map(e => e.dataset.beType));
             assert.deepStrictEqual(types.slice(-12), [...TEXT_TYPES, ...MEDIA_TYPES]);
             for (const k of [...TEXT_TYPES, ...MEDIA_TYPES].filter(x => x !== 'helptext')) assert.ok(await p.$(`#workspace [data-be-preview] [data-fx-type="${k}"]`), `aperçu : ${k}`);

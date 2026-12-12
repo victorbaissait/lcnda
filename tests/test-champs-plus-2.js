@@ -204,7 +204,9 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
             const r = await p.evaluate(t2 => Object.fromEntries(t2.map(k => { const d = window.LCNDA_FIELDS.get(k); return [k, d && [d.cat, !!d.icon, !!d.label, !!d.help]]; })), NEW_TYPES);
             NEW_TYPES.forEach((k, i) => assert.deepStrictEqual(r[k], [i < 6 ? 'people' : 'places', true, true, true], k));
             await openEditor(DEF);
-            for (const k of NEW_TYPES) assert.ok(await p.$(`#workspace [data-fp-cat="${k === 'address' || k === 'gps' || k === 'placedate' || k === 'trip' ? 'places' : 'people'}"] [data-be-add="${k}"]`), `palette : ${k}`);
+            const MERGED = {people: 'person', placedate: 'place'}; // fusion des doublons : réglages de 👤 Personne(s) et 📍 Lieu, plus de bouton à part
+            for (const k of NEW_TYPES) assert.ok(await p.$(`#workspace [data-fp-cat="${k === 'address' || k === 'gps' || k === 'placedate' || k === 'trip' ? 'places' : 'people'}"] [data-be-add="${MERGED[k] || k}"]`), `palette : ${k}`);
+            for (const k of Object.keys(MERGED)) assert.ok(!await p.$(`#workspace [data-fp] [data-be-add="${k}"]`), `palette : plus de bouton ${k}`);
         });
 
         await t('éditeur : réglages (rôles proposés, sortes d’éléments, moyen du trajet) ; une sorte de chaque, montrée dans l’aperçu', async () => {
@@ -214,7 +216,8 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
             assert.strictEqual(await p.$eval(`${row('Voir aussi')} select[data-be="kinds"]`, e => e.value), 'all');
             assert.strictEqual(await p.$eval(`${row('Panier')} select[data-be="kinds"]`, e => e.value), 'basket');
             assert.deepStrictEqual(await p.$$eval(`${row('Trajet')} select[data-be="mode"] option`, x => x.map(o => o.value)), ['', 'pied', 'cheval', 'diligence', 'riviere', 'mer', 'train']);
-            for (const k of NEW_TYPES) { await p.click(`#workspace [data-be-add="${k}"]`); await sleep(150); }
+            const addType = async k => { const head = await p.evaluate(x => window.LCNDA_FIELDS.headOf(x), k); await p.click(`#workspace [data-fp] [data-be-add="${head}"]`); await sleep(120); if (head !== k) { const el = await p.$('#workspace [data-be-fields] > [data-be-i]:last-child [data-be-variant]'); if (await el.evaluate(e => e.type === 'checkbox')) await el.click(); else await el.selectOption(k); await sleep(150); } }; // fusion des doublons : une sorte fusionnée s'ajoute par sa tête + le réglage de sa famille
+            for (const k of NEW_TYPES) await addType(k);
             const types = await p.$$eval('#workspace [data-be-i]', x => x.map(e => e.dataset.beType));
             assert.deepStrictEqual(types.slice(-10), NEW_TYPES);
             for (const k of NEW_TYPES) assert.ok(await p.$(`#workspace [data-be-preview] [data-fx-type="${k}"]`), `aperçu : ${k}`);

@@ -1307,7 +1307,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=173"></script>
+<script src="assets/js/app-i18n.js?v=174"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1467,15 +1467,15 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-calendar-more.js?v=7" defer></script>
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=31" defer></script>
-<script src="assets/js/heritage-champs-registre.js?v=3" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=452" defer></script>
+<script src="assets/js/heritage-champs-registre.js?v=4" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
+<script src="assets/js/heritage-more.js?v=453" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=2" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=1" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
 <script src="assets/js/heritage-champs-lieux.js?v=1" defer></script><!-- 🧩 champs 📍 lieux : adresse sur la carte, coordonnées GPS (petite carte), lieu + date, trajet A → B et distance -->
 <script src="assets/js/heritage-champs-textes.js?v=1" defer></script><!-- 🧩 champs 📝 textes : texte mis en forme (assaini), tâches, tableau, extrait d’acte, titre de section, aide fixe, note privée 🔒 -->
 <script src="assets/js/heritage-champs-medias.js?v=2" defer></script>
-<script src="assets/js/heritage-champs-plus-d.js?v=1" defer></script><!-- 🧩 champs communs (D) : 🔁 groupe de champs répétable, 🕓 dates de saisie et de modification (verrou, couleur selon la valeur, format attendu : registre) --><!-- 🧩 champs 🖼️ médias : média de l’app, image annotée, voix au micro, dessin ou signature, fichier (upload.php) -->
+<script src="assets/js/heritage-champs-plus-d.js?v=2" defer></script><!-- 🧩 champs communs (D) : 🔁 groupe de champs répétable, 🕓 dates de saisie et de modification (verrou, couleur selon la valeur, format attendu : registre) --><!-- 🧩 champs 🖼️ médias : média de l’app, image annotée, voix au micro, dessin ou signature, fichier (upload.php) -->
 <script src="assets/js/heritage-champs-plus-b.js?v=1" defer></script><!-- 🧩 champs (B) : 👫 couple, 🧬 parenté calculée (degré, chemin), 📇 contact d’aujourd’hui 🔒, 🏛 lieu ancien et rattachements, ✏️ zone sur la carte, ▦ parcelle cadastrale -->
 <script src="assets/js/heritage-champs-plus-a.js?v=1" defer></script><!-- 🧩 champs (A) : 🎂 âge à une date + naissance déduite, 🧬 cM ADN, 🧍 signalement, 🔢 Sosa / d’Aboville, ⏰ échéance (rappels), ⚖️ qualité de la preuve, 🛠️ métier, 🎖️ titre / qualité, 🩺 cause de décès, 🗺 pays à une date, 📋 liste de l’app -->
 <script src="assets/js/heritage-champs-plus-c.js?v=1" defer></script><!-- 🧩 champs (C) : 🌐 traduction côte à côte, 📃 transcription ligne à ligne, 📖 mot ancien expliqué, ⚖️ hypothèses pour / contre, ▦ code QR, ◧ avant / après ; réglages en plus : voix + transcription minutée, PDF à une page, diaporama -->

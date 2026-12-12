@@ -39,9 +39,14 @@
     const rowsOf = v => arr(v).filter(r => r && typeof r === 'object');
 
     /* l'Éditeur de blocs : les sous-champs (nom, sorte, réglages de la sorte, obligatoire, format, affichage), ↑ ↓ 🗑 ↶ */
-    const typeOptions = () => F.arrange().map(c => { const ts = c.types.filter(t => subOk(t.def.type)); return ts.length ? `<optgroup label="${esc(c.icon)} ${esc(c.name)}">${ts.map(t => `<option value="${esc(t.def.type)}">${esc(t.def.icon)} ${esc(T(t.def.label))}</option>`).join('')}</optgroup>` : ''; }).join('');
-    function subRowHtml(s, i, subs) {
+    // fusion des doublons : la palette ne montre que la tête d'une famille ; si la tête ne va pas dans un groupe (📎 Médias et fichiers),
+    // la première de ses sortes qui y va la remplace, et le réglage de la famille (data-gs-variant) change ensuite la sorte du sous-champ
+    const subPick = d => (subOk(d.type) ? d.type : (F.familyOf?.(d.type)?.[2] || []).map(v => v[0]).find(subOk) || '');
+    const typeOptions = () => F.arrange().map(c => { const ts = c.types.map(t => [t.def, subPick(t.def)]).filter(x => x[1]); return ts.length ? `<optgroup label="${esc(c.icon)} ${esc(c.name)}">${ts.map(([d, k]) => `<option value="${esc(k)}">${esc(d.icon)} ${esc(T(d.label))}</option>`).join('')}</optgroup>` : ''; }).join('');
+    const lockOf = box => { try { return obj(JSON.parse(box?.dataset.gsLock || '{}')); } catch (_) { return {}; } };
+    function subRowHtml(s, i, subs, lock = {}) {
         const R = F.def(s.type);
+        const variant = F.variantHtml ? F.variantHtml(s, {attr: 'data-gs-variant', locked: lock[s.key] === s.type, ok: subOk}) : '';
         let extra = ''; try { extra = String(R.editorHtml(s, {fields: subs}) || '').replace(/\bdata-be=/g, 'data-gsbe='); } catch (e) { console.warn(e); }
         const others = subs.filter(x => x.key !== s.key);
         const req = R.requirable && R.fillable !== false ? `<label class="checkbox-line"><input type="checkbox" data-gsbe="required" ${s.required ? 'checked' : ''}> ${esc(T('Obligatoire'))}</label>` : '';
@@ -51,7 +56,7 @@
             <label data-gs-condmore ${s.condKey ? '' : 'hidden'}>…<select data-gsbe="condOp">${F.COND_OPS.map(([k, l]) => `<option value="${k}" ${(s.condOp || 'filled') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>
             <label data-gs-condmore ${s.condKey ? '' : 'hidden'}>${esc(T('Valeur'))} <small>(${esc(T('pour « vaut »'))})</small><input data-gsbe="condVal" value="${esc(s.condVal || '')}"></label>` : '';
         return `<li class="h-gs-row" data-gs-row data-key="${esc(s.key)}" data-type="${esc(s.type)}"><div class="h-gs-head"><span class="h-gs-ico" aria-hidden="true">${esc(R.icon)}</span><input data-gs-label value="${esc(s.label)}" maxlength="80" aria-label="${esc(T('Nom du sous-champ'))}"><small class="muted">${esc(T(R.label))}</small>
-            <span class="h-row-actions">${mini('data-gs-up', '↑', T('Monter'))}${mini('data-gs-down', '↓', T('Descendre'))}${mini('data-gs-del', '🗑', T('Retirer ce sous-champ'))}</span></div><div class="form-grid">${extra}${req}${fmt}${cond}</div></li>`;
+            <span class="h-row-actions">${mini('data-gs-up', '↑', T('Monter'))}${mini('data-gs-down', '↓', T('Descendre'))}${mini('data-gs-del', '🗑', T('Retirer ce sous-champ'))}</span></div><div class="form-grid">${variant}${extra}${req}${fmt}${cond}</div></li>`;
     }
     const gsRead = box => {
         const prev = Object.fromEntries(subsOf({sub: box.querySelector('[data-be="sub"]')?.value || '[]'}).map(s => [s.key, s]));
@@ -62,7 +67,7 @@
         });
     };
     const gsPut = (box, subs) => { const h = box.querySelector('[data-be="sub"]'); if (!h) return; h.value = JSON.stringify(subs); h.dispatchEvent(new Event('input', {bubbles: true})); };
-    const gsDraw = (box, subs) => { box.querySelector('[data-gs-list]').innerHTML = subs.map(subRowHtml).join(''); box.querySelector('[data-gs-none]').hidden = !!subs.length; gsPut(box, subs); };
+    const gsDraw = (box, subs) => { const lock = lockOf(box); box.querySelector('[data-gs-list]').innerHTML = subs.map((x, i) => subRowHtml(x, i, subs, lock)).join(''); box.querySelector('[data-gs-none]').hidden = !!subs.length; gsPut(box, subs); };
     document.addEventListener('click', e => {
         const box = e.target.closest?.('[data-gs]'); if (!box) return;
         const subs = gsRead(box);
@@ -83,6 +88,10 @@
     document.addEventListener('change', e => {
         const box = e.target.closest?.('[data-gs]'); if (!box || e.target.matches('[data-be]')) return;
         const li = e.target.closest('[data-gs-row]'); if (!li) return;
+        if (e.target.matches('[data-gs-variant]')) { // fusion des doublons : le réglage change la sorte du sous-champ (jamais un sous-champ déjà rempli)
+            const subs = gsRead(box), i = [...li.parentElement.children].indexOf(li); if (lockOf(box)[subs[i]?.key] === subs[i]?.type) return;
+            if (F.switchType(subs[i], F.variantPick(e.target))) gsDraw(box, subs); return;
+        }
         if (e.target.matches('[data-gsbe="condKey"]')) li.querySelectorAll('[data-gs-condmore]').forEach(x => { x.hidden = !e.target.value; });
         if (e.target.matches('[data-gsbe="fmt"]')) { const w = li.querySelector('[data-gs-maskwrap]'); if (w) w.hidden = e.target.value !== 'mask'; }
         if (e.target.matches('[data-gs-label]')) gsDraw(box, gsRead(box)); // les noms dans « seulement si… » des autres sous-champs
@@ -92,10 +101,10 @@
     F.register({type: 'group', icon: '🔁', label: 'Groupe de champs répétable', help: 'Des lignes à ajouter autant qu’il faut, chacune avec ses champs (enfants, témoins, biens…)', cat: 'text', full: true,
         defaults: () => ({sub: [{key: 's' + Math.random().toString(36).slice(2, 8).replace(/[^a-z0-9]/g, '0'), type: 'text', label: T('Nom'), help: '', options: [], required: false},
             {key: 's' + Math.random().toString(36).slice(2, 8).replace(/[^a-z0-9]/g, '0'), type: 'date', label: T('Date'), help: '', options: [], required: false}], rowName: ''}),
-        editorHtml: f => {
-            const subs = subsOf(f);
-            return `<div class="span-2 h-gs" data-gs><span class="pk-lab">🔁 ${esc(T('Les champs de chaque ligne'))}</span><input type="hidden" data-be="sub" value="${esc(JSON.stringify(subs))}">
-                <p class="muted" data-gs-none ${subs.length ? 'hidden' : ''}>${esc(T('Aucun sous-champ : ajoute-en au moins un.'))}</p><ol class="h-gs-list" data-gs-list>${subs.map(subRowHtml).join('')}</ol>
+        editorHtml: (f, ctx = {}) => {
+            const subs = subsOf(f), sv = ctx.saved?.type === 'group' ? Object.fromEntries(subsOf(ctx.saved).map(x => [x.key, x.type])) : {}; // sous-champs déjà remplis : leur sorte ne change plus
+            return `<div class="span-2 h-gs" data-gs data-gs-lock="${esc(JSON.stringify(sv))}"><span class="pk-lab">🔁 ${esc(T('Les champs de chaque ligne'))}</span><input type="hidden" data-be="sub" value="${esc(JSON.stringify(subs))}">
+                <p class="muted" data-gs-none ${subs.length ? 'hidden' : ''}>${esc(T('Aucun sous-champ : ajoute-en au moins un.'))}</p><ol class="h-gs-list" data-gs-list>${subs.map((x, i) => subRowHtml(x, i, subs, sv)).join('')}</ol>
                 <div class="h-gs-add"><label>${esc(T('Ajouter un sous-champ'))}<select data-gs-addtype>${typeOptions()}</select></label><button type="button" class="button small" data-gs-add>＋ ${esc(T('Ajouter'))}</button></div></div>
                 <label>${esc(T('Nom d’une ligne'))} <small>(${esc(T('facultatif'))})</small><input data-be="rowName" value="${esc(f.rowName || '')}" maxlength="40" placeholder="${esc(T('Enfant, témoin, bien…'))}"></label>`;
         },

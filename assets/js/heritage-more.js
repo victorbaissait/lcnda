@@ -392,10 +392,10 @@
      * « ⚙ Ranger », réglages communs 39-40) ; les 16 sortes de départ y sont déclarées ici, dessinées comme avant (legacy*) ;
      * les nouvelles : heritage-champs-*.js. [clé, icône, nom, aide, catégorie de la palette] */
     const FIELD_TYPES = [
-        ['text', '📝', 'Texte court', 'Un nom, une cote, un titre…'], ['longtext', '📄', 'Texte long', 'Un récit, une transcription, des souvenirs…'], ['date', '📅', 'Date', '12 mai 1885, vers 1850…'],
-        ['number', '🔢', 'Nombre', 'Une somme, une surface, un nombre d’enfants…'], ['select', '📋', 'Liste de choix', 'Choisir parmi des réponses que tu écris'], ['checkbox', '☑️', 'Case à cocher', 'Oui / non'],
-        ['url', '🔗', 'Lien internet', 'Une page d’archives, un article…'], ['person', '👤', 'Personne liée', 'Une autre fiche de la base'], ['place', '📍', 'Lieu', 'Placé tout seul sur la carte'],
-        ['media', '🖼️', 'Photos, vidéos, sons', 'Fichiers à ajouter'], ['person_info', 'ℹ️', 'Info tirée d’une fiche', 'Naissance, décès, métier… repris tout seuls'], ['map', '🗺️', 'Carte', 'Les lieux du bloc sur une carte'],
+        ['text', '📝', 'Texte court', 'Un nom, une cote, un titre…'], ['longtext', '📄', 'Texte long', 'Un récit, une transcription, des souvenirs… simple ou mis en forme'], ['date', '📅', 'Date', '12 mai 1885, vers 1850, XVIIIe siècle, 12 brumaire an III…'],
+        ['number', '🔢', 'Nombre', 'Une somme, une surface, un nombre d’enfants…'], ['select', '📋', 'Liste de choix', 'Une ou plusieurs réponses parmi celles que tu écris'], ['checkbox', '☑️', 'Oui / non', 'Oui ou non, et si tu veux « je ne sais pas »'],
+        ['url', '🔗', 'Lien internet', 'Une page d’archives, un article, un identifiant sur un autre site…'], ['person', '👤', 'Personne(s)', 'Une ou plusieurs fiches de la base, avec leur rôle (témoin, parrain…)'], ['place', '📍', 'Lieu', 'Placé tout seul sur la carte, avec ou sans date'],
+        ['media', '🖼️', 'Médias et fichiers', 'Photos, vidéos, sons, PDF, tableurs : à ajouter, à choisir dans l’app ou enregistrés au micro'], ['person_info', 'ℹ️', 'Info tirée d’une fiche', 'Naissance, décès, métier… repris tout seuls'], ['map', '🗺️', 'Carte', 'Les lieux du bloc sur une carte'],
         ['journey', '🧭', 'Parcours jour par jour', 'Des étapes datées sur une frise et une carte (comme dans Résistants), écrites à la main ou reprises de la fiche'],
         ['stat', '📊', 'Graphique', 'Un graphique, des chiffres ou une liste réglés à fond comme dans l’Éditeur de graphiques ; ils peuvent dépendre de la personne de la fiche (ses ancêtres, sa famille…)'],
         ['widget', '🧱', 'Widget', 'Un de tes widgets (chiffres, liste, graphique, texte…) ou un écran de l’app (la fiche de la personne, une liste, un diagramme…) dans le bloc'],
@@ -478,11 +478,17 @@
     };
     /** 🧩 l'affichage d'une valeur : par le registre (les 16 sortes de départ reviennent dans legacyValueHtml) */
     const fieldValueHtml = (def, f, e) => (FX ? FX.valueHtml(f, e.data?.[f.key], {def, entry: e, data: e.data || {}, fields: def.fields, detail: blockDetail}) : legacyValueHtml(def, f, e));
+    /* 🔗 Lien internet, réglages « Site » et « Adresse avec l'identifiant » (fusion des doublons : l'identifiant sur un autre site) :
+     * la valeur gardée reste l'adresse complète (https://…), comme avant ; l'identifiant n'est que relu dedans pour l'affichage. */
+    const idTpl = f => { const t = String(f?.idUrl || ''); return /^https?:\/\/\S*\{id\}/i.test(t) ? t : ''; };
+    const urlId = (f, v) => { const t = idTpl(f), u = String(v || ''); if (!t || !u) return ''; const [a, b] = t.split('{id}'); if (!u.startsWith(a) || !u.endsWith(b || '') || u.length <= a.length + (b || '').length) return ''; let x = u.slice(a.length, u.length - (b || '').length); try { x = decodeURI(x); } catch (_) { /* gardé tel quel */ } return urlOf(f, x) === u ? x : ''; }; // seulement si l'adresse se refait à l'identique
+    const urlOf = (f, s) => { const x = String(s || '').trim(), t = idTpl(f); if (!x) return ''; if (/^https?:\/\//i.test(x) || !t) return x; return t.replace('{id}', encodeURI(x)); };
     /** le texte simple d'une valeur des 16 sortes de départ (impression, export, blocs de la fiche dans une enquête) */
     function legacyText(f, v, e) {
         if (v === undefined || v === null || v === '') return '';
         switch (f.type) {
             case 'checkbox': return Number(v) ? i18n('oui') : '';
+            case 'url': { const id = urlId(f, v), site = String(f.site || '').trim(); return site || id ? `${site ? `${site} : ` : ''}${id ? `${id} — ` : ''}${v}` : String(v); }
             case 'person': return e.people?.[f.key] ? pname(e.people[f.key]) : '';
             case 'place': return v?.text || '';
             case 'number': return fmt(v, 2);
@@ -496,7 +502,7 @@
         switch (f.type) {
             case 'checkbox': return v ? '✅ oui' : '—';
             case 'longtext': return v ? nl(v) : '';
-            case 'url': return v ? `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v.replace(/^https?:\/\//, '').slice(0, 60))} ↗</a>` : '';
+            case 'url': { if (!v) return ''; const id = urlId(f, v), site = String(f.site || '').trim(); return `${site ? `<span class="h-cb-site">${esc(site)}</span> : ` : ''}<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(id || v.replace(/^https?:\/\//, '').slice(0, 60))} ↗</a>`; }
             case 'person': return e.people?.[f.key] ? pLink(e.people[f.key]) : '';
             case 'place': return v?.text ? `${esc(v.text)}${v.lat !== null && v.lat !== undefined && v.lat !== '' ? ' <small title="Placé sur la carte">📍</small>' : ''}` : '';
             case 'media': { const m = (e.media || []).filter(x => (x.role || '') === f.key); return m.length && ext.thumbs ? ext.thumbs(`cb-${e.id}-${f.key}`, m) : ''; }
@@ -563,6 +569,7 @@
         if (jb) return ext.readJourneyRows ? ext.readJourneyRows(jb) : [];
         const el = form.querySelector(`[name="f_${f.key}"]`);
         if (f.type === 'checkbox') return el?.checked ? 1 : 0;
+        if (f.type === 'url' && el?.dataset.beUrlId !== undefined) return urlOf(f, el.value); // l'identifiant écrit → l'adresse complète
         if (f.type === 'place') return {text: el?.value || '', lat: form.querySelector(`[name="f_${f.key}_lat"]`)?.value || null, lon: form.querySelector(`[name="f_${f.key}_lon"]`)?.value || null};
         return el ? el.value : undefined;
     }
@@ -575,7 +582,9 @@
             case 'number': return `<label>${esc(f.label)}${help}<input type="text" inputmode="decimal" name="${name}" value="${esc(value ?? '')}"></label>`;
             case 'select': return `<label>${esc(f.label)}${help}<select name="${name}"${req}><option value="">—</option>${f.options.map(o => `<option ${o === value ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
             case 'checkbox': return `<label class="checkbox-line"><input type="checkbox" name="${name}" ${value ? 'checked' : ''}> ${esc(f.label)}</label>`;
-            case 'url': return `<label>${esc(f.label)}${help}<input type="url" name="${name}" value="${esc(value ?? '')}" placeholder="https://…"></label>`;
+            case 'url': { if (!idTpl(f)) return `<label>${esc(f.label)}${help}<input type="url" name="${name}" value="${esc(value ?? '')}" placeholder="https://…"></label>`;
+                const id = urlId(f, value); // une adresse qui ne suit pas le modèle reste écrite en entier (gardée telle quelle)
+                return `<label>${esc(f.label)}${f.site ? ` <small class="muted">(${esc(f.site)})</small>` : ''}${help}<input name="${name}" data-be-url-id value="${esc(id || value || '')}" placeholder="${esc(i18n('Identifiant (ou l’adresse complète)'))}"${req}></label>`; }
             case 'person': return `<div><span class="pk-lab">${esc(f.label)}</span>${help}${window.LCNDA_PICKER.pickerField({name, kind: 'person', value: entry?.people?.[f.key]?.id ? Number(entry.people[f.key].id) : null})}</div>`; // menu de choix unique
             case 'place': return `<label>${esc(f.label)}${help}${ext.placeField ? ext.placeField(name, value?.text || '', value?.lat ?? '', value?.lon ?? '', 'Commune, adresse…') : `<input name="${name}" value="${esc(value?.text || '')}">`}</label>`;
             case 'person_info': return `<div class="h-cb-info"><strong>ℹ️ ${esc(infoLabel(f, allFields))}</strong> <small class="muted">${f.from !== 'self' ? i18n('(repris tout seul de la fiche choisie)') : i18n('(repris tout seul de la fiche)')}</small>${value ? ` : ${esc(value)}` : ` : <span class="muted">${i18n('rien de connu pour l’instant')}</span>`}</div>`;
@@ -736,7 +745,7 @@
         const ws = A().$('#workspace');
         ws.querySelectorAll('[data-be-filter]').forEach(b => b.addEventListener('click', () => { lsSet(BE_FILTER, b.dataset.beFilter); ext.maintenance.block_editor(++S().workspaceToken); }));
         ws.querySelectorAll('[data-h-be-new]').forEach(b => b.addEventListener('click', () => chooseTemplate(token, blocks, filt ? [filt] : ['person'])));
-        ws.querySelectorAll('[data-h-be-edit]').forEach(b => b.addEventListener('click', () => { const d = blocks.find(x => Number(x.id) === Number(b.dataset.hBeEdit)); editorDef = JSON.parse(JSON.stringify(d)); editorDef.targets = beTargets(editorDef); editorDef.parts = editorDef.parts || []; renderBlockEditor(++S().workspaceToken); }));
+        ws.querySelectorAll('[data-h-be-edit]').forEach(b => b.addEventListener('click', () => { const d = blocks.find(x => Number(x.id) === Number(b.dataset.hBeEdit)); editorDef = beSnap(JSON.parse(JSON.stringify(d))); editorDef.targets = beTargets(editorDef); editorDef.parts = editorDef.parts || []; renderBlockEditor(++S().workspaceToken); }));
         // 🗑 supprimé tout de suite, « ↶ Annuler » le remet (gardé 30 jours, avec ce qui avait été rempli) ; jamais de question avant
         ws.querySelectorAll('[data-h-be-del]').forEach(b => b.addEventListener('click', async () => {
             const d = blocks.find(x => Number(x.id) === Number(b.dataset.hBeDel)); if (!d) return;
@@ -934,11 +943,16 @@
             if (pick) { input.value = pick.dataset.beIcon; input.dispatchEvent(new Event('input', {bubbles: true})); input.dispatchEvent(new Event('change', {bubbles: true})); onPick?.(pick.dataset.beIcon); close(); }
         });
     };
+    /** fusion des doublons : le champ tel qu'il est enregistré, s'il est déjà rempli sur des fiches (sa sorte ne change plus : rien n'est perdu) */
+    const beSnap = d => { if (d) Object.defineProperty(d, '_saved', {value: Number(d.entry_count) > 0 ? JSON.parse(JSON.stringify(d.fields || [])) : [], enumerable: false, configurable: true}); return d; };
+    const beSaved = f => (editorDef?._saved || []).find(x => x.key === f.key) || null;
     function fieldRowHtml(f, i, all) {
         const [, icon, typeName] = typeInfo(f.type);
         const R = FX?.get(f.type);
-        // 🧩 les réglages de la sorte (registre) puis les réglages communs : aide, obligatoire, valeur par défaut, largeur, affichage conditionnel
-        const extra = R ? R.editorHtml(f, {fields: all}) : legacyExtra(f, all);
+        const saved = beSaved(f), locked = !!saved && saved.type === f.type;
+        // 🧩 le réglage qui remplace une sorte fusionnée (3e réponse, plusieurs réponses, mise en forme, calendrier, micro…), puis
+        // les réglages de la sorte (registre) et les réglages communs : aide, obligatoire, valeur par défaut, largeur, affichage conditionnel
+        const extra = (FX?.variantHtml ? FX.variantHtml(f, {locked}) : '') + (R ? R.editorHtml(f, {fields: all, saved}) : legacyExtra(f, all));
         const common = FX ? FX.settingsHtml(f, all) : `${NO_INPUT.includes(f.type) ? '' : `<label>Aide <small>(facultatif)</small><input data-be="help" value="${esc(f.help)}" placeholder="Exemple de ce qu’il faut écrire"></label>`}${['text', 'longtext', 'date', 'select', 'person'].includes(f.type) ? `<label class="checkbox-line"><input type="checkbox" data-be="required" ${f.required ? 'checked' : ''}> Obligatoire</label>` : ''}`;
         return `<div class="h-be-field" data-be-i="${i}" data-be-type="${esc(f.type)}"><div class="h-be-field-head"><span class="h-be-type" title="${esc(typeName)}">${icon}</span><input data-be="label" value="${esc(f.label)}" placeholder="Nom du champ" aria-label="Nom du champ"><small class="muted">${esc(typeName)}</small>
             <span class="h-row-actions"><button type="button" class="icon-button" data-be-up title="Monter">↑</button><button type="button" class="icon-button" data-be-down title="Descendre">↓</button><button type="button" class="icon-button danger" data-be-del title="Retirer ce champ">🗑</button></span></div>
@@ -948,6 +962,8 @@
     function legacyExtra(f, all) {
         const personFields = all.filter(x => x.type === 'person');
         let extra = '';
+        if (f.type === 'url') extra = `<label>${esc(i18n('Site'))} <small>(${esc(i18n('facultatif'))})</small><input data-be="site" value="${esc(f.site || '')}" maxlength="60" placeholder="${esc(i18n('Un site de généalogie, un catalogue…'))}"></label>
+            <label>${esc(i18n('Adresse avec l’identifiant'))} <small>(${esc(i18n('facultatif ; {id} = l’identifiant'))})</small><input data-be="idUrl" value="${esc(f.idUrl || '')}" maxlength="300" placeholder="https://exemple.org/fiche/{id}"></label>`;
         if (f.type === 'select') extra = `<label class="span-2">Les choix <small>(un par ligne)</small><textarea rows="3" data-be="options">${esc(f.options.join('\n'))}</textarea></label>`;
         if (f.type === 'media') extra = `<label>Fichiers acceptés<select data-be="accept">${[['all', 'Photos, vidéos, sons, PDF'], ['image', 'Photos seulement'], ['video', 'Vidéos seulement'], ['audio', 'Sons seulement']].map(([k, l]) => `<option value="${k}" ${f.accept === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
         if (f.type === 'journey') extra = `<label>Les étapes viennent<select data-be="jSource"><option value="manual" ${f.jSource !== 'person' ? 'selected' : ''}>de ce que j’écris sur chaque fiche</option><option value="person" ${f.jSource === 'person' ? 'selected' : ''}>des événements datés de la fiche (tout seuls)</option></select></label>
@@ -988,7 +1004,7 @@
     ext.blockEditorEdit = async id => {
         let d = null; try { d = ((await api('custom_blocks_defs')).blocks || []).find(x => Number(x.id) === Number(id)); } catch (error) { return toast(error.message, 'error'); }
         if (!d) return toast('Bloc introuvable.', 'error');
-        editorDef = JSON.parse(JSON.stringify(d)); editorDef.targets = beTargets(editorDef); editorDef.parts = editorDef.parts || []; editorDef._from = {module: S().module, ficheId: S().ficheId};
+        editorDef = beSnap(JSON.parse(JSON.stringify(d))); editorDef.targets = beTargets(editorDef); editorDef.parts = editorDef.parts || []; editorDef._from = {module: S().module, ficheId: S().ficheId};
         S().maintenanceTab = 'block_editor'; A().setModule('maintenance');
     };
     function renderBlockEditor(token) {
@@ -1088,6 +1104,11 @@
         box.addEventListener('change', e => {
             const row = e.target.closest('[data-be-i]'); if (!row) return;
             const f = d.fields[Number(row.dataset.beI)], k = e.target.dataset.be;
+            if (e.target.matches('[data-be-variant]') && f) { // fusion des doublons : le réglage change la sorte dans sa famille (jamais un champ déjà rempli)
+                if (beSaved(f)?.type === f.type) return;
+                if (FX.switchType(f, FX.variantPick(e.target))) { again(); setTimeout(() => A().$(`[data-be-i="${Number(row.dataset.beI)}"] [data-be-variant]`)?.focus(), 0); }
+                return;
+            }
             if (k === 'required') f.required = e.target.checked;
             else if (k && e.target.type === 'checkbox') f[k] = e.target.checked;
             else if (k && e.target.tagName === 'SELECT') {

@@ -1151,6 +1151,8 @@ function custom_fields_clean(array $fields): array
                 'height' => max(240, min(2000, safe_int($f['height'] ?? 560) ?: 560))] : [])
             // 🤖 Calculé par l'app : lieux de sa vie, frise avec le contexte, sa vie en chiffres, dates à retenir…
             + ($f['type'] === 'auto' ? ['calc' => in_array($f['calc'] ?? '', CUSTOM_AUTO_CALCS, true) ? $f['calc'] : 'figures'] : [])
+            // 🔗 Lien internet : « Site » et « Adresse avec l'identifiant » (fusion des doublons), rangés seulement s'ils servent ; la valeur reste l'adresse complète
+            + ($f['type'] === 'url' ? champs_plus_url_settings($f) : [])
             + champs_plus_common($f); // 🧩 39-40 : valeur par défaut, largeur, affichage conditionnel ; réglages des sortes ajoutées
     }
     return $out;

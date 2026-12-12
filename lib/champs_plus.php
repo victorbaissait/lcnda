@@ -65,6 +65,14 @@ function champs_plus_common(array $f): array
     return $out + champs_plus_common_d($f); // D : 38 verrou, 39 couleur selon la valeur, 40 format attendu (seulement s'ils servent)
 }
 
+/** 🔗 Lien internet : « Site » et « Adresse avec l'identifiant » ({id}) — fusion des doublons (l'identifiant sur un autre site) ;
+ *  rangés seulement s'ils servent ; la valeur du champ reste l'adresse complète (https://…) */
+function champs_plus_url_settings(array $f): array
+{
+    $tpl = mb_substr(trim(is_scalar($f['idUrl'] ?? null) ? (string) $f['idUrl'] : ''), 0, 300);
+    return array_filter(['site' => champs_plus_txt($f['site'] ?? '', 60), 'idUrl' => preg_match('#^https?://[^\s<>"]*\{id\}[^\s<>"]*$#i', $tpl) ? $tpl : ''], static fn($x) => $x !== '');
+}
+
 /** la valeur d'une sorte ajoutée, nettoyée (null = rien à garder) */
 function champs_plus_value(PDO $pdo, array $f, mixed $v): mixed
 {
@@ -259,7 +267,7 @@ function champs_plus_group_subs(mixed $v): array
         if (is_string($opts)) { $opts = explode("\n", $opts); }
         $out[] = ['key' => $key, 'type' => (string) $s['type'], 'label' => champs_plus_txt($s['label'] ?? '', 80) ?: 'Champ', 'help' => champs_plus_txt($s['help'] ?? '', 200),
             'options' => array_values(array_filter(array_map(static fn($o) => champs_plus_txt($o, 80), is_array($opts) ? array_slice($opts, 0, 60) : []))), 'required' => !empty($s['required'])]
-            + champs_plus_common($s);
+            + (($s['type'] ?? '') === 'url' ? champs_plus_url_settings($s) : []) + champs_plus_common($s);
     }
     return $out;
 }
