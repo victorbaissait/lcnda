@@ -1,0 +1,70 @@
+/* LCNDA — 🔗 Style des liens : le cadre de réglage (assets/js/app-liens-style.js). Bordures noires nettes, coins carrés, ombre bleue décalée,
+ * 12 px de marge intérieure, 4 px entre l'étiquette et son champ ; clair, sombre, téléphone (rien ne déborde à 390 px).
+ * Les règles des liens eux-mêmes ne sont pas ici : elles sont fabriquées par assets/js/app-liens-style-core.js (<style id="lc-liens-style">). */
+.lks { min-width: 0; }
+.lks *, .lks *::before, .lks *::after { box-sizing: border-box; }
+.lks .lks-card { background: var(--white, #fff); border: 2px solid var(--ink); box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); border-radius: 0; padding: 12px; margin: 0 0 16px; min-width: 0; }
+.lks .lks-card > h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; }
+.lks .lks-sp { flex: 1 1 auto; }
+.lks .lks-sticky { position: sticky; top: 0; z-index: 5; }
+.lks .lks-preview { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); margin-top: 6px; }
+.lks .lks-pv { padding: 12px; line-height: 2.1; min-width: 0; overflow-wrap: anywhere; }
+.lks .lks-pv small { display: block; opacity: .65; font-size: 12px; line-height: 1.3; margin-bottom: 4px; }
+/* les deux aperçus imitent chacun leur thème (les mêmes variables que l'app) */
+.lks .lks-pv-l { --ink: #080808; --white: #fff; --blue: #0066cc; --blue-bright: #055dff; --muted: #6d6d6d; background: #fff; color: #080808; }
+.lks .lks-pv-d { --ink: #e8e8e8; --white: #242424; --blue: #4d9fff; --blue-bright: #5599ff; --muted: #999; background: #1a1a1a; color: #e8e8e8; }
+.lks .lks-pv .lks-demo-int, .lks .lks-pv .lks-demo-ext { cursor: pointer; }
+.lks .lks-pv .fl-place-link { color: var(--blue-bright); text-decoration: underline; }
+.lks .lks-tabs { display: flex; width: 100%; margin: 0 0 6px; }
+.lks .lks-tabs > button { flex: 1 1 0; min-width: 0; padding: 9px 6px; white-space: normal; }
+.lks .lks-note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.lks .lks-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.lks .lks-pre, .lks .lks-ch, .lks .lks-chip { border: 2px solid var(--ink); border-radius: 0; background: var(--white, #fff); color: var(--ink); cursor: pointer; }
+.lks .lks-pre { padding: 6px 10px; }
+.lks .lks-pre.is-on { background: var(--ink); color: var(--white, #fff); }
+.lks .lks-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); gap: 8px; }
+.lks .lks-ch { text-align: left; padding: 10px 8px; min-height: 64px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lks .lks-ch .lks-s { font-size: 16px; padding: 2px; }
+.lks .lks-ch .lks-n { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.lks .lks-ch.is-on { outline: 3px solid var(--blue); outline-offset: -5px; background: var(--blue-soft, #eaf2ff); }
+.lks .lks-ch.is-new { border-style: dashed; align-items: center; justify-content: center; font-weight: 700; }
+.lks .lks-ch:focus-visible, .lks .lks-pre:focus-visible, .lks .lks-chip button:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+.lks .lks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; align-items: start; }
+.lks .lks-field, .lks .lks-lab-col { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; min-width: 0; }
+.lks .lks-lab { display: flex; align-items: center; gap: 6px; }
+.lks .lks-lab-col select, .lks .lks-lab-col input[type=text], .lks .lks-lab-col input[type=search], .lks .lks-emo-host input { width: 100%; min-width: 0; border: 2px solid var(--ink); border-radius: 0; background: var(--white, #fff); color: var(--ink); padding: 4px 6px; }
+.lks input[type=range] { width: 100%; min-width: 0; }
+.lks .lks-chk { display: flex; flex-direction: row; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+.lks .lks-chk input { width: auto; min-height: 0; margin: 0; }
+.lks .lks-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; min-width: 0; }
+.lks .lks-row.lks-keep { align-items: flex-end; margin-top: 10px; }
+.lks .lks-row.lks-keep .lks-lab-col { flex: 1 1 180px; max-width: 280px; }
+.lks .lks-icorow { flex-wrap: nowrap; gap: 6px; }
+.lks .lks-icorow input { flex: 1 1 auto; }
+.lks .lks-app { font-weight: 400; color: var(--muted); font-size: 12px; }
+.lks .lks-rs { min-width: 26px; min-height: 26px; padding: 0 6px; line-height: 1; }
+.lks .lks-builder { border: 2px dashed var(--ink); padding: 12px; margin-top: 12px; background: var(--blue-soft, #eaf2ff); }
+.lks .lks-builder > b { display: block; margin-bottom: 8px; }
+.lks .lks-bp { margin-top: 10px; padding: 10px; background: var(--white, #fff); border: 1px solid var(--muted); font-size: 17px; overflow-wrap: anywhere; }
+.lks .lks-bprev { cursor: pointer; }
+.lks .lks-saverow { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 10px; }
+.lks .lks-saverow[hidden], .lks .lks-builder[hidden], .lks [data-lks-only][hidden], .lks .lks-app[hidden] { display: none; }
+.lks .lks-saverow .lks-lab-col { flex: 1 1 180px; max-width: 280px; }
+.lks .lks-mine { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.lks .lks-mine:empty { display: none; }
+.lks .lks-mine-t { font-size: 13px; font-weight: 700; }
+.lks .lks-chip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px; max-width: 100%; cursor: default; }
+.lks .lks-chip.is-on { outline: 3px solid var(--blue); outline-offset: -1px; }
+.lks .lks-chip button { border: 0; background: none; color: inherit; padding: 2px 4px; cursor: pointer; min-width: 0; }
+.lks .lks-chip .lks-chip-n { overflow-wrap: anywhere; text-align: left; }
+.lks .lks-chip input { border: 2px solid var(--ink); padding: 2px 4px; min-width: 0; width: 160px; max-width: 60vw; background: var(--white, #fff); color: var(--ink); }
+.lks .lks-emo { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; max-height: 170px; overflow: auto; margin-top: 8px; }
+.lks .lks-emo button { padding: 4px; font-size: 20px; border: 2px solid var(--ink); background: var(--white, #fff); }
+.lks .lks-emo-host:empty { display: none; }
+.lks .lks-emo-host { margin-top: 10px; }
+.lks .lks-foot { margin: 4px 0 8px; }
+@media (max-width: 640px) {
+    .lks .lks-preview { grid-template-columns: 1fr; }
+    .lks .lks-sticky { position: static; }
+}
+@media (prefers-reduced-motion: reduce) { .lks * { transition: none !important; } }

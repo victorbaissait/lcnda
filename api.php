@@ -1354,6 +1354,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-avatar-shapes', // formes des avatars (app-apparence.js)
         'genealogie-person-header', // en-tête des fiches (app-apparence.js)
         'genealogie-topbar-buttons', // boutons en haut à droite : ordre et boutons cachés (app-apparence.js)
+        'genealogie-notes-rapides', 'genealogie-side-sections', 'genealogie-map-sections', 'genealogie-map-opt-order', 'genealogie-map-opt-hidden', 'genealogie-map-custom-options', 'genealogie-fiche-blocs-portee', // clés déjà dans SITE_DEFAULT_KEYS (app.js) mais oubliées ici : elles étaient jetées sans rien dire
+        'genealogie-liens-style', // 🔗 Style des liens (app-liens-style-core.js ; tout est revérifié au chargement : couleurs, nombres, clés connues)
         'genealogie-audio-quick-design', // 🎧 ⚡ Son rapide : « Comme avant » ou le nouveau design (heritage-audio-quick.js)
         'genealogie-audio-fx-presets', // 🎧 réglages du son enregistrés (Son rapide et Studio son)
         'genealogie-succ-onglets', // 🗂 Successions : ordre des onglets, montrés, onglets à moi, Liste | Fiches (heritage-successoral-onglets.js)
