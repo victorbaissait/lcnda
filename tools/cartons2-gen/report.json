@@ -1,0 +1,222 @@
+[
+ {
+  "n": 1,
+  "name": "Les trappes du plancher",
+  "count": 20,
+  "cand": 41,
+  "d": [
+   7.2,
+   73.6
+  ],
+  "avg": 44.4
+ },
+ {
+  "n": 2,
+  "name": "Le parquet ciré",
+  "count": 20,
+  "cand": 53,
+  "d": [
+   5.2,
+   62.7
+  ],
+  "avg": 29.7
+ },
+ {
+  "n": 3,
+  "name": "Les sens uniques",
+  "count": 20,
+  "cand": 55,
+  "d": [
+   5.2,
+   67.7
+  ],
+  "avg": 34.5
+ },
+ {
+  "n": 4,
+  "name": "Les cartons cotés",
+  "count": 20,
+  "cand": 31,
+  "d": [
+   11,
+   137.3
+  ],
+  "avg": 58
+ },
+ {
+  "n": 5,
+  "name": "Le grand carton",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   3,
+   75.3
+  ],
+  "avg": 28.6
+ },
+ {
+  "n": 6,
+  "name": "Le carton lourd",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   3,
+   71.2
+  ],
+  "avg": 35.1
+ },
+ {
+  "n": 7,
+  "name": "Le chariot",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   4.2,
+   73.1
+  ],
+  "avg": 40.2
+ },
+ {
+  "n": 8,
+  "name": "Les clés et les portes",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   4.2,
+   60.8
+  ],
+  "avg": 32
+ },
+ {
+  "n": 9,
+  "name": "Les dalles à bascule",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   7.2,
+   96.1
+  ],
+  "avg": 42.4
+ },
+ {
+  "n": 10,
+  "name": "Le monte-charge",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   3,
+   56
+  ],
+  "avg": 28.4
+ },
+ {
+  "n": 11,
+  "name": "La salle sans lumière",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   4.2,
+   75.5
+  ],
+  "avg": 32.7
+ },
+ {
+  "n": 12,
+  "name": "Les poussées comptées",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   4.2,
+   58.5
+  ],
+  "avg": 31.3
+ },
+ {
+  "n": 13,
+  "name": "Les deux archivistes",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   12.3,
+   61.9
+  ],
+  "avg": 38.7
+ },
+ {
+  "n": 14,
+  "name": "Trappes et parquet ciré",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   13.9,
+   61.5
+  ],
+  "avg": 40.3
+ },
+ {
+  "n": 15,
+  "name": "Clés et monte-charge",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   4.2,
+   46.5
+  ],
+  "avg": 29.9
+ },
+ {
+  "n": 16,
+  "name": "Sens uniques et cartons cotés",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   8,
+   67.1
+  ],
+  "avg": 49.5
+ },
+ {
+  "n": 17,
+  "name": "Dalles et deux archivistes",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   13,
+   65
+  ],
+  "avg": 45.6
+ },
+ {
+  "n": 18,
+  "name": "Grand mélange : chariot, carton lourd et trappes",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   12.2,
+   82.3
+  ],
+  "avg": 63
+ },
+ {
+  "n": 19,
+  "name": "Grand mélange : sens uniques, clés et poussées comptées",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   9.3,
+   74.1
+  ],
+  "avg": 38.8
+ },
+ {
+  "n": 20,
+  "name": "Grand mélange : grand carton, dalles, deux archivistes, sans lumière",
+  "count": 20,
+  "cand": 0,
+  "d": [
+   24.5,
+   57.8
+  ],
+  "avg": 41.7
+ }
+]
