@@ -55,7 +55,7 @@
             case 'osier': { const n = 16, c2 = S / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = shade(color, (i + j) % 2 ? .78 + rnd() * .1 : 1 + rnd() * .1); if ((i + j) % 2) g.fillRect(i * c2 + 1, j * c2 + 3, c2 - 2, c2 - 6); else g.fillRect(i * c2 + 3, j * c2 + 1, c2 - 6, c2 - 2); } noise(.05); break; }
             case 'tissu': { noise(.07, 6000); g.strokeStyle = 'rgba(0,0,0,.06)'; for (let i = 0; i < S; i += 4) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, S); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(S, i); g.stroke(); } break; }
             case 'herbe': case 'gravier': case 'terre': case 'chaux': case 'torchis': case 'platre': case 'beton': case 'tapis': noise(kind === 'platre' ? .03 : .14, kind === 'herbe' ? 5000 : 2500); break;
-            default: noise(.05);
+            default: if (!ext.houseV5b?.drawTex?.(kind, {g, S, color, rnd, shade, noise})) noise(.05); // 🏛 v5b : granit, bardage, galets, meulière, essentage, silex (heritage-house-v5b.js)
         }
         const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; texCache.set(key, t); return t;
     }
@@ -504,6 +504,7 @@
             const lampPts = house.children.filter(g => g.userData.lamps).sort((a, b) => (b.userData.floorId === Hcur.floors[fiCur].id) - (a.userData.floorId === Hcur.floors[fiCur].id)).flatMap(g => g.userData.lamps.map(v => v.clone().add(g.position))).slice(0, 12);
             lampPts.forEach(p => { const l = new T.PointLight('#ffc977', 0, 7.5, 2); l.position.copy(p); scene.add(l); lampLights.push(l); const b = new T.Mesh(new T.SphereGeometry(.06, 12, 8), new T.MeshBasicMaterial({color: '#ffe2a8'})); b.position.copy(p); b.visible = false; scene.add(b); bulbs.push(b); });
             if (opts.epoch && !walk) { const eg = epochGhost3d(Hcur, floors); if (eg) house.add(eg); } // 🕰 pas pendant la visite
+            try { ext.houseV5b?.decorate?.({T, group: house, H: Hcur, floors, floorBase: f => floorBase(Hcur, f), mat, box, ground, live: true}); } catch (_) {} // 🏛 v5b : volets, encadrements, terrain (heritage-house-v5b.js)
             scene.add(house); measureObjs.forEach(o => scene.add(o)); applySun();
         }
         const fmt3 = cm => cm >= 100 ? `${(Math.round(cm) / 100).toFixed(2).replace('.', ',')} m` : `${Math.round(cm)} cm`;
@@ -761,6 +762,7 @@
             placeLabel(); renderer.render(scene, cam); rec?.frame(); raf = requestAnimationFrame(loop); };
         raf = requestAnimationFrame(loop);
         const ro = new ResizeObserver(() => { renderer.setSize(W(), Hh()); cam.aspect = W() / Hh(); cam.updateProjectionMatrix(); }); ro.observe(box2);
+        ext.houseV5b?.mount3d?.({T, box2, bar, el, cam, scene, ground, house: () => house}); // 📐 v5b : mesurer une surface (heritage-house-v5b.js)
         return {update: (H2, fi2) => { const siteChanged = JSON.stringify(H2.site || []) !== JSON.stringify(Hcur.site || []) || H2 !== Hcur; Hcur = H2; if (!walk) fiCur = fi2; opts.epoch = !!H2.verGhost3d; paintEpoch(); if (siteChanged) refreshSite(); opts.roof = !!H2.roof?.on; const rb = bar.querySelector('[data-h3="roof"]'); if (rb) rb.checked = opts.roof; rebuild(); if (walk) buildSegs(); paintSunBox(); },
             shot: () => new Promise(ok => { renderer.render(scene, cam); renderer.domElement.toBlob(ok, 'image/png'); }),
             setGeo: g => { geo = g && Number.isFinite(+g.lat) && Number.isFinite(+g.lon) && (g.lat !== '' && g.lon !== '') ? {lat: +g.lat, lon: +g.lon} : null; applySun(); },
@@ -780,7 +782,7 @@
             floorsAround: () => { const fl = sortedFloors(), i = fl.indexOf(Hcur.floors[fiCur]); return {up: !!fl[i + 1], down: !!fl[i - 1], name: Hcur.floors[fiCur]?.name || ''}; },
             spin: on => { if (spinT) { clearInterval(spinT); spinT = 0; } if (on) spinT = setInterval(() => { if (!walk) yaw += .006; }, 16); },
             itemAt: (cx, cy) => { rayAt({clientX: cx, clientY: cy}); const hit = ray.intersectObjects(house.children, true).find(h => h.object.isMesh); let o = hit?.object; while (o && o.userData?.hsItem == null) o = o.parent; return o ? {id: o.userData.hsItem, obj: o, point: hit.point} : null; }, // 🖼 l'objet sous la souris (une image déposée dessus)
-            destroy: () => { stopPlay(); stopTour(); if (spinT) clearInterval(spinT); clearTimeout(roomT); cancelAnimationFrame(raf); ro.disconnect(); try { if (document.pointerLockElement === el) document.exitPointerLock(); } catch (_) {} document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku); window.removeEventListener('blur', blur); renderer.dispose(); box2.innerHTML = ''; box2.classList.remove('is-walking'); barAc.abort(); if (!ownBar) { bar.hidden = true; bar.querySelectorAll('.is-on').forEach(b => b.classList.remove('is-on')); } }};
+            destroy: () => { ext.houseV5b?.unmount3d?.(box2); stopPlay(); stopTour(); if (spinT) clearInterval(spinT); clearTimeout(roomT); cancelAnimationFrame(raf); ro.disconnect(); try { if (document.pointerLockElement === el) document.exitPointerLock(); } catch (_) {} document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku); window.removeEventListener('blur', blur); renderer.dispose(); box2.innerHTML = ''; box2.classList.remove('is-walking'); barAc.abort(); if (!ownBar) { bar.hidden = true; bar.querySelectorAll('.is-on').forEach(b => b.classList.remove('is-on')); } }};
     }
     /** l'aperçu en 3D d'un seul objet (fenêtre « Créer un objet ») : une image, faite avec un seul rendu partagé */
     let snapR = null;
@@ -794,5 +796,13 @@
         snapR.render(sc, cam); const url = snapR.domElement.toDataURL('image/png');
         sc.traverse(o => { if (o.isMesh) o.geometry?.dispose?.(); }); return url;
     }
-    ext.house3d = {mount, inspect, inspectBuf, parseModel, snapshot, sunAt, dayLabel, hourLabel, dayOfYear};
+    /** 🧊 v5b : toute la maison construite, sans vue (tous les étages, le toit s'il est mis) : pour l'export GLB et OBJ (heritage-house-v5b.js) */
+    async function buildHouse(H) {
+        await three(); const g = new T.Group(), fl = [...(H.floors || [])].sort((a, b) => a.level - b.level);
+        fl.forEach(f => g.add(buildFloor(H, f)));
+        const top = fl.filter(f => f.walls?.length).sort((a, b) => b.level - a.level)[0]; if (H.roof?.on && top) { const r = roofGroup(H, top); if (r) g.add(r); }
+        ext.houseV5b?.decorate?.({T, group: g, H, floors: fl, floorBase: f => floorBase(H, f), mat, box, ground: null, live: false});
+        return {T, group: g};
+    }
+    ext.house3d = {mount, inspect, inspectBuf, parseModel, snapshot, sunAt, dayLabel, hourLabel, dayOfYear, buildHouse};
 })();

@@ -1145,6 +1145,7 @@
                     {id: 'print', hint: 'le plan, tout de suite', run: async () => CMD.print()},
                     ...(ext.houseDxf ? [{id: 'dxf', label: '📐 DXF', hint: 'le plan de l’étage pour AutoCAD, LibreCAD… (calques, en cm)', ext: 'dxf', quality: false, run: async o => { if (!F().walls.length && !F().rooms.length) throw new Error('Le plan de cet étage est vide.'); download(new Blob([ext.houseDxf.toDxf(F(), {name, wallPts: ext.housePlus?.wallPts})], {type: 'application/dxf'}), o.filename); }}] : []),
                     {id: 'shot3d', label: '🧊 Vue 3D', hint: 'image de la vue 3D', ext: 'png', quality: false, run: async o => { if (!view3d) { await toggle3d(true); await sleep(600); } const b = await view3d?.shot(); if (!b) throw new Error('Vue 3D indisponible.'); download(b, o.filename); if (o.saveCopy) await toMedia(b, o.filename); }},
+                    ...(ext.houseV5b?.exportFormats?.(plusCtx()) || []), // 🧊 v5b : la maison en 3D, GLB et OBJ (+ .mtl) (heritage-house-v5b.js)
                     {id: 'file', label: '💾 Fichier de la maison', hint: 'à réimporter (⤒ Importer)', ext: 'json', run: async o => downloadText(JSON.stringify({lcnda: 'maison', version: 1, name, period, place_text: placeText, house: H}), o.filename)},
                 ],
                 content: {kind: 'image', title: name, image: (mime, o) => planBlob(Number(o?.quality) || 300, mime)}}); // + WebP, 📤 le plan vers un outil de l'app (fenêtre commune)
@@ -1264,6 +1265,7 @@
         async function openPerson(pid) { if (!pid) return; if (dirty && !await A().confirmBox('La maison non enregistrée sera perdue (💾 d’abord).', {title: 'Ouvrir la fiche ?', okLabel: 'Ouvrir sans enregistrer', danger: true})) return; dirty = false; close(); A().openPersonById?.(Number(pid)); }
         function plusCtx() {
             return {H, name: $('[data-hs-name]')?.value.trim() || name, houseId: id, year: plusYear, sec, commit, quiet: quietCommit, paint: paintSide, render, status, view3d: () => view3d, toggle3d, planSvg, pickTwo: twoClicks, refreshSite,
+                geo: () => geo, F, getH: () => H, undoable, leave: async fn => { if (dirty && !await A().confirmBox('La maison non enregistrée sera perdue (💾 d’abord).', {title: 'Quitter la maison ?', okLabel: 'Quitter sans enregistrer', danger: true})) return; dirty = false; await close(); fn?.(); }, // 🧰 v5b (heritage-house-v5b.js)
                 goto: async x => { if (view3d) await toggle3d(false); const n = H.floors.findIndex(q => q.id === x.fid); if (n >= 0) fi = n; sel = x.type && x.id ? {type: x.type, id: x.id} : null; tab = 'props';
                     if (x.x != null && Number.isFinite(x.x)) { const r = stage.getBoundingClientRect(); panX = r.width / 2 - x.x * zoom; panY = r.height / 2 - x.y * zoom; } paintFloors(); render(); }};
         }
@@ -1341,7 +1343,7 @@
         /* ─── événements ─── */
         dlg.addEventListener('click', async e => {
             const b = e.target.closest('button'); if (!b) return; const d = b.dataset; b.closest('details.h-hs-menu')?.removeAttribute('open');
-            if (d.hsCmd) { if (d.hsCmd.startsWith('plus:')) return ext.housePlus?.cmd(d.hsCmd.slice(5), plusCtx()); const [cn, ca] = d.hsCmd.split(':'); return CMD[cn]?.(ca); }
+            if (d.hsCmd) { if (d.hsCmd.startsWith('plus:')) return ext.housePlus?.cmd(d.hsCmd.slice(5), plusCtx()); if (d.hsCmd.startsWith('v5b:')) return ext.houseV5b?.cmd(d.hsCmd.slice(4), plusCtx()); /* 🧰 v5b : façades, terrain, inventaire, recensement, QR, GLB / OBJ */ const [cn, ca] = d.hsCmd.split(':'); return CMD[cn]?.(ca); }
             if (d.hsTool) { if (view3d) await toggle3d(false); return setTool(d.hsTool); }
             if (d.hsTab) { tab = d.hsTab; if (tab === 'lib' && !mine.length) await loadMine(); return paintSide(); }
             if (d.hsMode) return toggle3d(d.hsMode === '3d');

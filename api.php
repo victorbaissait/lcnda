@@ -411,6 +411,10 @@ try {
         require_once __DIR__ . '/lib/outils_v3a.php';
         outils_v3a_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
+    if (!$isWrite && $action === 'maison_v5b') { // 🏠 maison v5b : pièces d’après un recensement, meubles d’après un inventaire après décès, en lecture seule (lib/maison_v5b.php)
+        require_once __DIR__ . '/lib/maison_v5b.php';
+        maison_v5b_dispatch($pdo, $_GET);
+    }
     if ($action === 'cousinade_v4b' || $action === 'cousinade_v4b_write') { // 🎉 cousinade v4b : budget, programme, tâches, sondage de date, covoiturage et hébergement, carte des invités, souvenirs (lib/cousinade_v4b.php)
         require_once __DIR__ . '/lib/cousinade_v4b.php';
         cousinade_v4b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
@@ -1411,6 +1415,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
         'genealogie-cousinade-v4b', 'genealogie-transcription-v4b', // 🧰 outils v4b : cousinade (organisation : budget, programme, tâches, sondage, covoiturage, carte, souvenirs, livret) et Atelier de transcription (ALTO / PAGE, lignes, commentaires, relecture, registre entier) (heritage-cousinade-v4b.js, heritage-transcribe-v4b.js)
         'genealogie-presentation-v5a', 'genealogie-site-v5a', // 🧰 outils v5a : présentation (liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz) et site familial complet (personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR) (heritage-keynote-v5a.js, heritage-site-web-v5a.js)
+        'genealogie-maison-v5b', // 🧰 outils v5b : maison (façades et styles régionaux, export GLB et OBJ, terrain, mètre 3D, meubles d’après un inventaire, pièces d’après un recensement, QR) (heritage-house-v5b.js)
         'genealogie-retouch-outils', 'genealogie-enquete-outils', // 🧰 outils v3b : retouche (yeux rouges, densité, couleurs, histogramme, objectif, fréquences, découpe, fusion) et enquête (ELA, histogramme, déflouter, visages à plusieurs âges, rapport PDF, son) (heritage-retouch-outils.js, heritage-enquete-photo-outils.js, heritage-enquete-son.js)
     ];
 }
