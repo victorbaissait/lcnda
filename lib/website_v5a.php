@@ -127,6 +127,7 @@ function website_v5a_people(PDO $pdo): array
 {
     if (!function_exists('gedcom_share_hidden')) { return ['open' => [], 'hidden' => 0, 'failed' => true]; } // la règle du partage manque : personne (fail-closed)
     try { $pv = website_privacy($pdo); } catch (Throwable $_) { return ['open' => [], 'hidden' => 0, 'failed' => true]; }
+    if (!empty($pv['failed'])) { return ['open' => [], 'hidden' => count($pv['persons']), 'failed' => true]; } // website_privacy n'a pas pu vérifier : personne (fail-closed)
     $ids = [];
     foreach ($pv['persons'] as $id => $_) { if (!isset($pv['hidden'][$id])) { $ids[] = (int) $id; } }
     try {

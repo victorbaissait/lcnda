@@ -10,8 +10,8 @@ declare(strict_types=1);
  *
  * Sortes : today (🎂 Ce jour-là : anniversaires du jour et des 7 jours qui viennent, et ce qui s'est passé ce jour-là),
  * ancestor (🌳 un ancêtre, un nouveau chaque jour), photo (📷 photo du jour), countdown (⏳ compte à rebours vers une date).
- * Le fichier autonome suit la règle du partage F11 (aucune personne vivante, aucune fiche confidentielle, photos sans
- * personne cachée) ; la fenêtre de l'application de bureau, sur ton ordinateur, montre comme le tableau de bord (sauf les
+ * Le fichier autonome suit la règle du partage F11 + cl_hidden_people (aucune personne vivante ou peut-être vivante, aucune
+ * fiche confidentielle, aucun événement confidentiel, photos sans personne cachée ; website_privacy_guard, sinon rien) ; la fenêtre de l'application de bureau, sur ton ordinateur, montre comme le tableau de bord (sauf les
  * fiches confidentielles).
  */
 
@@ -30,8 +30,9 @@ function desk_widget_opts(array $q): array
 function desk_widget_data(PDO $pdo, array $o, bool $file): array
 {
     require_once __DIR__ . '/website.php';
+    if ($file) { website_privacy_guard($pdo); } // 🔒 le fichier sort de l'app : événements confidentiels retirés, personnes cachées (partage + peut-être vivantes) vérifiées, sinon rien
     $pv = website_privacy($pdo);
-    $show = static fn(int $id) => $id > 0 && isset($pv['persons'][$id]) && ($file ? !isset($pv['hidden'][$id]) : ($pv['hidden'][$id] ?? '') !== 'private');
+    $show = static fn(int $id) => $id > 0 && isset($pv['persons'][$id]) && ($file ? !isset($pv['hidden'][$id]) : !in_array($pv['hidden'][$id] ?? '', ['private', 'failed'], true));
     $name = static fn(int $id) => website_name($pv['persons'][$id]);
     $img = static function (string $filename, int $max) use ($file): string {
         if (!$file) { return 'media/' . rawurlencode($filename); }
@@ -192,5 +193,7 @@ function desk_widget_dispatch(PDO $pdo, string $action, array $q): never
         exit;
     } catch (LcndaBadInput $e) {
         json_response(['error' => $e->getMessage()], 422);
+    } catch (RuntimeException $e) {
+        json_response(['error' => $e->getMessage()], 503); // fail-closed : la vérification n'a pas répondu, rien n'est fabriqué
     }
 }

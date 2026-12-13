@@ -508,16 +508,27 @@ function rename_website_version(PDO $pdo, array $data): array
 
 /* ═════════ Qui peut paraître : la règle du partage F11 ═════════ */
 
-/** ['hidden' => [id => living|private], 'persons' => [id => ligne], 'forbidden' => [noms complets des cachés]] (une fois par requête) */
+/**
+ * ['hidden' => [id => living|private|maybe|failed], 'persons' => [id => ligne], 'forbidden' => [noms complets des cachés], 'failed' => bool]
+ * (une fois par requête). Caché = l'UNION de la règle du partage F11 (gedcom_share_hidden : living, private) et de
+ * cl_hidden_people (lib/carte_libre.php : sans date ni décès prouvé, peut-être vivante → maybe). Si l'une des deux ne peut
+ * pas répondre : tout le monde est caché et 'failed' est vrai (website_build refuse alors l'export : website_privacy_guard).
+ */
 function website_privacy(PDO $pdo): array
 {
     static $cache = null;
     if ($cache !== null) { return $cache; }
     $all = $pdo->query(person_select())->fetchAll();
     $families = $pdo->query('SELECT * FROM families')->fetchAll();
-    $hidden = function_exists('gedcom_share_hidden') ? gedcom_share_hidden($pdo, $all, $families) : [];
     $byId = [];
     foreach ($all as $p) { $byId[(int) $p['id']] = $p; }
+    $failed = false;
+    try {
+        if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; }
+        $hidden = gedcom_share_hidden($pdo, $all, $families);
+        if (!function_exists('cl_hidden_people')) { require_once __DIR__ . '/carte_libre.php'; }
+        foreach (cl_hidden_people($pdo, array_keys($byId)) as $hid => $_) { $hidden[(int) $hid] ??= 'maybe'; } // peut-être vivante : jamais en ligne
+    } catch (Throwable $_) { $failed = true; $hidden = array_fill_keys(array_keys($byId), 'failed'); } // fail-closed : personne ne paraît
     $fold = static function (string $s): string { $s = mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $s))); $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s); return $t !== false && $t !== '' ? $t : $s; };
     $shown = [];
     foreach ($all as $p) { if (!isset($hidden[(int) $p['id']])) { $shown[$fold($p['first_name'] . ' ' . $p['last_name'])] = true; $shown[$fold($p['last_name'] . ' ' . $p['first_name'])] = true; } }
@@ -533,7 +544,27 @@ function website_privacy(PDO $pdo): array
     }
     $forbidden = array_values(array_unique($forbidden));
     usort($forbidden, static fn($a, $b) => mb_strlen($b) <=> mb_strlen($a));
-    return $cache = ['hidden' => $hidden, 'persons' => $byId, 'forbidden' => $forbidden];
+    return $cache = ['hidden' => $hidden, 'persons' => $byId, 'forbidden' => $forbidden, 'failed' => $failed];
+}
+
+/** Avant tout ce qui sort de l'ordinateur (zip, page seule, publication, widget publié) : la vérification des personnes
+ *  cachées et le retrait des événements confidentiels doivent avoir répondu, sinon rien n'est fabriqué (fail-closed). */
+function website_privacy_guard(PDO $pdo): void
+{
+    $msg = static fn(string $s): string => function_exists('i18n_t') ? i18n_t($s) : $s;
+    if (function_exists('private_events_masked') && !private_events_masked() && function_exists('private_events_shadow') && !private_events_shadow($pdo)) {
+        throw new RuntimeException($msg('Export impossible : les événements confidentiels n’ont pas pu être retirés. Réessaie dans un instant.'));
+    }
+    try { $pv = website_privacy($pdo); } catch (Throwable $_) { $pv = ['failed' => true]; }
+    if (!empty($pv['failed'])) { throw new RuntimeException($msg('Export impossible : la vérification des personnes vivantes ou confidentielles n’a pas répondu. Rien n’a été fabriqué.')); }
+}
+
+/** Les événements confidentiels : la colonne existe-t-elle ? (bases d'avant la structure 111 : aucun) */
+function website_has_private_events(PDO $pdo): bool
+{
+    static $has = null;
+    if ($has === null) { try { $has = in_array('is_private', array_column($pdo->query('PRAGMA main.table_info(events)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true); } catch (Throwable $_) { $has = false; } }
+    return $has;
 }
 
 function website_open(PDO $pdo, int $id): bool
@@ -566,9 +597,16 @@ function website_media_people(PDO $pdo): array
 /** Une image de la base peut-elle paraître sur le site ? (personne de caché dessus ; un fichier du dossier des médias) */
 function website_media_ok(PDO $pdo, int $mediaId): bool
 {
+    static $privMedia = null;
     $pv = website_privacy($pdo);
+    if (!empty($pv['failed'])) { return false; } // fail-closed
     foreach (array_keys(website_media_people($pdo)[$mediaId] ?? []) as $pid) { if (isset($pv['hidden'][$pid])) { return false; } }
-    return true;
+    if ($privMedia === null) { // une image jointe à un événement confidentiel ne part pas (même si private_events_shadow l'a déjà retirée)
+        $privMedia = [];
+        try { if (website_has_private_events($pdo)) { foreach ($pdo->query("SELECT ml.media_id FROM main.media_links ml JOIN main.events e ON e.id=ml.entity_id WHERE ml.entity_type='event' AND e.is_private=1") as $r) { $privMedia[(int) $r['media_id']] = true; } } }
+        catch (Throwable $_) { $privMedia = ['*' => true]; }
+    }
+    return !isset($privMedia['*']) && !isset($privMedia[$mediaId]);
 }
 
 /** « media/nom.jpg » → la ligne du média (ou null) */
@@ -615,7 +653,7 @@ function website_events(PDO $pdo, int $pid): array
     if (!website_open($pdo, $pid)) { return []; }
     $s = $pdo->prepare("SELECT e.date_text, e.year, e.sort_date, e.id, t.label AS type_label, t.gedcom_tag, pl.name AS place, pl.county, pl.latitude, pl.longitude, f.partner1_id, f.partner2_id
         FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id LEFT JOIN families f ON f.id=e.family_id
-        WHERE e.person_id=? OR (e.family_id IS NOT NULL AND (f.partner1_id=? OR f.partner2_id=?))
+        WHERE (e.person_id=? OR (e.family_id IS NOT NULL AND (f.partner1_id=? OR f.partner2_id=?)))" . (website_has_private_events($pdo) ? ' AND COALESCE(e.is_private,0)=0' : '') . "
         ORDER BY COALESCE(e.sort_date,''), COALESCE(e.year, 9999), e.id");
     $s->execute([$pid, $pid, $pid]);
     $out = [];
@@ -630,7 +668,7 @@ function website_events(PDO $pdo, int $pid): array
     $more = [];
     if (function_exists('evp_ready') && evp_ready($pdo)) {
         $s = $pdo->prepare("SELECT e.date_text, e.year, e.sort_date, e.person_id, t.label AS type_label, t.gedcom_tag, pl.name AS place, pl.county, pl.latitude, pl.longitude, ep.role, ep.role_label
-            FROM event_participants ep JOIN events e ON e.id=ep.event_id JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id WHERE ep.person_id=?");
+            FROM event_participants ep JOIN events e ON e.id=ep.event_id JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id WHERE ep.person_id=?" . (website_has_private_events($pdo) ? ' AND COALESCE(e.is_private,0)=0' : ''));
         $s->execute([$pid]);
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $e) { if ((int) $e['person_id'] && website_open($pdo, (int) $e['person_id'])) { $more[] = $e; } }
     }
@@ -685,7 +723,7 @@ function website_portrait(PDO $pdo, int $pid, callable $img): string
 
 function website_hidden_note(string $what = 'Cette fiche'): string
 {
-    return '<p class="lc-note">' . website_e($what) . ' n’est pas publiée sur le site (personne vivante ou fiche confidentielle).</p>';
+    return '<p class="lc-note">' . website_e($what) . ' n’est pas publiée sur le site (personne vivante ou peut-être vivante, ou fiche confidentielle).</p>';
 }
 
 /** Le HTML d'un bloc de la généalogie. $a = ses attributs data-… ; $img(nomDuFichier) → l'adresse de l'image ('' si refusée). */
@@ -784,6 +822,13 @@ function website_block_html(PDO $pdo, array $a, callable $img, array $ctx = []):
             return '<figure class="lc-map">' . $svg . '</svg><figcaption><ul class="lc-map-list">' . $list . '</ul></figcaption></figure>';
         case 'diagram':
             $svg = $ctx['frozen']['diagram:' . safe_int($a['diagram'] ?? 0)] ?? '';
+            if (is_string($svg) && $svg !== '') {
+                // dessiné par l'app : les noms complets cachés sont retirés ; un nom encore lisible une fois le texte remis bout à bout
+                // (prénom et nom dans deux balises) → le diagramme ne part pas
+                $svg = website_redact($pdo, $svg)[0];
+                $plain = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $svg)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                if (website_redact($pdo, $plain)[1] > 0) { return website_hidden_note('Cette illustration'); }
+            }
             return is_string($svg) && $svg !== '' ? '<figure class="lc-diagramme">' . $svg . '</figure>' : '<p class="lc-note">Ce diagramme n’a pas encore été dessiné : ouvre le site dans LCNDA (il se dessine tout seul), puis enregistre.</p>';
         case 'chart':
             $ids = $pid && website_open($pdo, $pid) ? array_keys(h_ancestors($pdo, $pid, 20)) : array_keys($pv['persons']);
@@ -833,9 +878,13 @@ function website_block_html(PDO $pdo, array $a, callable $img, array $ctx = []):
             $plid = safe_int($a['place'] ?? 0);
             $s = $pdo->prepare('SELECT name, county, country FROM places WHERE id=?'); $s->execute([$plid]); $pl = $s->fetch(PDO::FETCH_ASSOC);
             if (!$pl) { return '<p class="lc-note">Choisis un lieu pour ce bloc.</p>'; }
-            $q = $pdo->prepare("SELECT DISTINCT COALESCE(e.person_id, f.partner1_id) AS a, f.partner2_id AS b, t.label FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN families f ON f.id=e.family_id WHERE e.place_id=?");
+            $q = $pdo->prepare("SELECT DISTINCT e.person_id AS p, f.partner1_id AS a, f.partner2_id AS b, t.label FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN families f ON f.id=e.family_id WHERE e.place_id=?" . (website_has_private_events($pdo) ? ' AND COALESCE(e.is_private,0)=0' : ''));
             $q->execute([$plid]); $who = [];
-            foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) { foreach ([(int) $r['a'], (int) $r['b']] as $id) { if ($id && website_open($pdo, $id)) { $who[$id][] = mb_strtolower((string) $r['label']); } } }
+            foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $ids = array_values(array_unique(array_filter([(int) $r['p'], (int) $r['a'], (int) $r['b']])));
+                if (!$ids || array_filter($ids, static fn($id) => !website_open($pdo, $id))) { continue; } // un événement de couple avec une personne cachée : ni l'un ni l'autre
+                foreach ($ids as $id) { $who[$id][] = mb_strtolower((string) $r['label']); }
+            }
             if (!$who) { return '<p class="lc-note">Personne de publiable n’est encore liée à ' . website_e($pl['name']) . '.</p>'; }
             uksort($who, static fn($x, $y) => strcmp(website_name($pv['persons'][$x]), website_name($pv['persons'][$y])));
             $li = '';
@@ -956,6 +1005,7 @@ function website_html_body(PDO $pdo, array $site, string $html, string $current,
 {
     $ctx = ['pages' => array_map(static fn($p) => ['slug' => $p['slug'], 'name' => $p['name'], 'ext' => $p['ext'] ?? 'html'], $site['pages']), 'current' => $current,
         'frozen' => is_array($site['frozen'] ?? null) ? $site['frozen'] : [], 'asset' => $asset, 'live' => $live];
+    if ($mode !== 'preview') { $html = website_block_labels($pdo, $html); }
     $html = website_fill_blocks(website_local_media($html), static fn($a) => website_block_html($pdo, $a, $img, $ctx));
     $html = website_page_links($site, $html);
     // les images de la page et des styles écrits dans la page : media/… → l'adresse de l'export (ou rien si refusée)
@@ -973,6 +1023,15 @@ function website_html_body(PDO $pdo, array $site, string $html, string $current,
     $names = 0;
     if ($mode !== 'preview') { [$html, $names] = website_redact($pdo, $html); }
     return [$html, $names, $refused];
+}
+
+/** Le nom d'un bloc pour l'éditeur (data-lc-name : « Fiche de Jean MAZAUD ») ne part pas quand le bloc vise une personne cachée */
+function website_block_labels(PDO $pdo, string $html): string
+{
+    return (string) preg_replace_callback('#<[a-z][a-z0-9]*\b[^>]*\sdata-lc-block\s*=[^>]*>#i', static function ($m) use ($pdo) {
+        if (!preg_match('#\sdata-person\s*=\s*["\']?(\d+)#i', $m[0], $pm) || website_open($pdo, (int) $pm[1])) { return $m[0]; }
+        return (string) preg_replace('#\sdata-lc-name\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $m[0]);
+    }, $html);
 }
 
 /** Une image de l'app écrite avec son adresse complète (http://127.0.0.1:8000/media/x.jpg, celle de l'aperçu) redevient « media/x.jpg » :
@@ -1179,6 +1238,7 @@ function website_readme(array $site, array $files, bool $live): array
 /** Tout le site : fichiers à mettre dans le .zip (chemin → octets) et le résumé ; rien n'est écrit sur le disque. */
 function website_build(PDO $pdo, array $site, string $mode = 'export'): array
 {
+    website_privacy_guard($pdo); // 🔒 rien ne sort si la vérification des personnes cachées (partage + peut-être vivantes) ne répond pas
     $files = []; $assets = []; $k = 0; $sum = ['pages' => 0, 'images' => 0, 'refused' => 0, 'names' => 0, 'missing' => 0, 'bytes' => 0, 'refused_titles' => [], 'av' => 0, 'av_big' => 0];
     $avBytes = 0;
     $img = static function (string $file) use ($pdo, &$assets, &$k, &$files, &$sum, &$avBytes, $mode): string {
