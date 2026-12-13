@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 977 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1069 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2660,6 +2660,30 @@ Oui : dans « Nouvelle partie », laisse « 🖼 Les Rois, Dames et Valets avec 
 
 « ↶ Annuler » (ou Ctrl+Z / ⌘Z) défait les coups sans limite pendant la partie. « 💡 Un coup possible » montre en jaune une carte à jouer et où la poser. « ⬆ Tout monter » envoie sur les fondations tout ce qui peut y aller ; « ⟲ Même donne » rejoue les mêmes cartes depuis le début. Chaque jeu garde ton record (temps et coups).
 
+### ☢ Le bunker : à quoi servent les fêtes du calendrier ?
+
+Une option des réglages de la partie (🎉, allumée au départ). La partie suit le calendrier : la vraie date dans un scénario historique, sinon le jour où tu as commencé. Les fêtes civiles et saisonnières de l’époque tombent à leur date : Nouvel An, carnaval, arbre de mai, feux de l’été (fête de la musique depuis 1982), 14 Juillet (seulement après 1880), moisson, vendanges. Le jour venu, le journal l’annonce et le bouton ✨ en haut propose « 🎉 Fêter ça » : quelques rations (et du bois pour un feu), et tout le monde au bunker gagne du moral.
+
+### ☢ Le bunker : comment marchent les messages en morse ?
+
+Une option des réglages (📡). Avec la radio et l’électricité, ou, avant la radio, par le télégraphe (le crieur porte les télégrammes) — jamais avant 1850, ni pendant le siège de Paris (lignes coupées). Certains matins, un message arrive en points et tirets : bouton ✨ en haut, la table du morse s’affiche ; tape le mot en clair (3 essais) pour une aide ou une information (de l’eau quelque part, un carnet de plans, des vivres par messager…). Tu peux aussi coder un appel par jour (SOS, EAU, VIVRES) : un groupe ami répond le plus souvent.
+
+### ☢ Le bunker : pourquoi les prix du marché changent-ils ?
+
+Avec l’option 🏪 (réglages), les offres du marché de la radio suivent chaque matin la saison (bois et charbon chers en hiver, vivres moins chers après les récoltes), les pénuries de la région (quelques jours) et les temps durs du scénario ; un groupe qui t’apprécie (réputation 50 et plus) fait un prix d’ami, un groupe méfiant demande plus. Les prix qui bougent s’affichent dans l’onglet 📻 Radio et dans le panneau ✨.
+
+### ☢ Le bunker : comment envoyer une lettre par pigeon ?
+
+Il faut un pigeonnier (un plan rare) et l’option 🕊️ des réglages. Quatre pigeons s’y installent ; bouton ✨ en haut (ou onglet 🗺️ Région) : choisis un groupe et la lettre (demander des nouvelles, de l’aide, proposer la paix). La réponse revient en quelques heures selon la distance, mais un pigeon peut se perdre (orage, rapace, bande hostile). Les groupes écrivent aussi d’eux-mêmes : des nouvelles, ou une demande d’aide (réponse dans l’onglet 🗺️ Région). Un jeune pigeon est prêt tous les trois jours.
+
+### ☢ Le bunker : quels sont les scénarios de 1693, 1832, 1879 et 1930 ?
+
+Quatre scénarios historiques de plus, avec les ancêtres de ton arbre qui vivaient à la date (jamais un vivant ni une fiche confidentielle) : la grande famine de 1693-1694 (vivres rares et chers), le choléra de 1832 à Paris (la maladie entre dans l’abri ; filtrer l’eau protège), le grand hiver de 1879-1880 (la Seine gèle : du bois, du charbon, l’hiver ne finit pas avant la victoire), la crue du Tarn en mars 1930 à Moissac (pluies, étages inondés, barque). Pour en savoir plus : Wikipédia ↗ depuis le panneau ✨ de la partie.
+
+### ☢ Le bunker : qu’est-ce que le défi du jour ?
+
+Sur l’écran d’accueil, « 📅 Relever le défi du jour » : une graine tirée de la date, donc la même partie pour tout le monde ce jour-là (même scénario, difficulté normale, ville moyenne, mêmes tirages au hasard). Choisis qui tu incarnes et tiens le plus longtemps possible : ton record du jour est gardé sur cet ordinateur (jamais dans la base), et le lendemain, un nouveau défi.
+
 ### ☢ Le bunker : où voir mes succès et mes meilleures parties ?
 
 Le bunker est caché dans la pièce d’archives (labo photo, trois clics sur la lampe rouge). Sur son écran d’accueil, ou dans la partie (⋯ en haut, et à la fin d’une partie) : « 🏆 Succès et records ». Une trentaine de succès (tenir 30 jours, dix habitants, aucun mort, tout construire, un hiver sans poêle, une naissance, repousser 3 pillages, tous les plans trouvés, dix objets fabriqués, un par scénario gagné…), certains cachés (« ? ») jusqu’à ce qu’on les gagne. Chaque succès gagné s’annonce en bas à gauche et garde sa date ; un tableau montre les meilleures parties (jours tenus, habitants, scénario, difficulté). Tout reste sur cet ordinateur, jamais dans la base.
@@ -2703,6 +2727,54 @@ Une option des réglages de la partie (interrupteur dans l’onglet ⚙️ Régl
 ### ☢ Le bunker : comment rapporter plus (sacs, brouette, âne, barque…) ?
 
 Ce qu’on rapporte se compte en poids : l’eau, le métal et l’essence pèsent lourd, le tissu, les plantes et les médicaments peu. Sur le dos de chacun, en plus : sacs à dos, hotte, malle à bretelles. Un seul véhicule par sortie, le meilleur pour le terrain du jour : brouette (mauvaise dans la boue), charrette, traîneau (seulement sur la neige), vélo cargo, remorque de vélo, caddie et poussette renforcée (aujourd’hui seulement, sur la route), carriole attelée (avec un cheval : la plus grosse charge), barque (seulement sur l’eau : rues inondées en 1910, bord des rivières), chariot de mine (sur des rails posés vers un lieu proche). Les bêtes de bât (âne ou mulet, cheval), trouvées dans les fermes ou échangées avec un groupe, portent beaucoup (+5 avec des bâts et sangles) mais il faut les nourrir et les abreuver (en expédition, dans les provisions) et elles peuvent se blesser. Les véhicules s’usent : à force, ils sont à réparer, et il faut un établi. Onglet 📦 Réserves → « 🚚 Transports ».
+
+### ☢ Le bunker : qu’est-ce que le journal de bord ?
+
+Une option de la partie (📖, allumée au départ ; interrupteur dans ⚙️ Réglages). Chaque nuit à minuit, une page s’écrit toute seule : les faits marquants du jour, qui a fait quoi (en ville, à l’atelier, à creuser, de garde…), les naissances et les morts, la saison, la pluie et les catastrophes. « ⋯ → 📖 Journal de bord » (ou l’onglet 🌳 Famille) : on tourne les pages avec ← et →, ou on choisit un jour. « 🖨 Imprimer le livret » en fait un petit livre, et « 📐 Améliorer dans l’atelier de mise en page » le pose dans un nouveau livre aux textes modifiables. Les pages les plus anciennes se résument pour que la partie reste légère (200 jours au plus).
+
+### ☢ Le bunker : comment réarranger ou agrandir mon bunker ?
+
+Glisse une installation sur une autre place (une place prise : les deux s’échangent), ou clique dessus → « ↔ Déplacer ». Au clavier : Tab jusqu’à l’installation, puis Alt + ← → (sur l’étage) ou Alt + ↑ ↓ (d’un étage à l’autre). Déplacer ne coûte rien. Avec l’option « 🧱 Agrandir le bunker », le bouton « 🧱 ＋ une place » au bout d’un étage lui ajoute une place (bois, métal, clous, colle ; un peu plus cher à chaque fois, 3 places de plus au plus par étage) ; « ↶ Annuler » rend les matériaux. Tout est aussi expliqué dans « ⋯ → 🧱 Arranger le bunker ».
+
+### ☢ Le bunker : peut-on gagner en quittant le bunker ?
+
+Oui, avec l’option « 🏘️ Le grand départ » : « ⋯ → Le grand départ… » montre ce qu’il faut (avoir tenu 20 jours, 3 adultes, des rations et de l’eau pour tout le monde, 3 outils, des plantes à semer, tout le monde rentré). Le journal prévient quand vous êtes prêts. On choisit le nom du village et on part : c’est la fin de la partie, avec un récit et un bilan (jours sous terre, naissances, morts, installations, générations), à imprimer. « ↶ Annuler » juste après, si on a cliqué trop vite.
+
+### ☢ Le bunker : y a-t-il un mode plus calme ?
+
+Oui : la difficulté « 🌙 Tranquille » (à l’accueil ou dans ⚙️ Réglages). Pas de pillards à la trappe, pas d’incendie, seulement des événements doux (canicule, vague de froid), et personne ne meurt de mort violente : on peut seulement s’éteindre de vieillesse. Les besoins baissent moins vite, il y a plus de réserves, moins de pannes, et parfois un petit bonheur (un merle qui chante, un panier devant la trappe…).
+
+### ☢ Le bunker : que garde-t-on d’une partie à l’autre ?
+
+Avec l’option « 🎁 Héritage » : à la fin d’une partie (perdue, ou après le grand départ), « 🎁 Garder une chose pour la prochaine partie… » propose un objet construit, un plan trouvé, un savoir (la meilleure compétence d’un habitant) ou un objet du coffre de famille. Une seule chose : elle sera là au début de la partie suivante (l’objet déjà installé, le plan connu, le savoir chez toi, l’objet dans le coffre), et l’accueil le rappelle. Le coffre connaît aussi deux nouvelles sortes d’objets : 🌱 des graines (une plante de plus chaque jour) et 🎻 un instrument de musique (le moral remonte chaque jour). Gardé sur cet ordinateur (lcnda-bunker-heritage), jamais dans la base.
+
+### ☢ Le bunker : que se passe-t-il quand les anciens meurent ?
+
+Avec l’option « 👨‍👩‍👧 Plusieurs générations » : les enfants apprennent chaque jour un peu du métier de leurs parents (ou d’un aîné), et quand celui qui mène le bunker meurt, un de ses enfants devenu grand (sinon un autre adulte) prend la relève 👑. La partie continue tant qu’une génération tient ; le journal dit quand une génération s’éteint. « ⋯ → 🌳 La lignée du bunker » montre l’arbre : ceux du départ, ceux nés sous terre, qui mène, qui est mort et quand. Avec « 🧓 Vieillir », les bébés grandissent (un jour = un an).
+
+### ☢ Le bunker : qu’est-ce que le conseil du soir ?
+
+Une option des réglages de la partie (« 🗳️ Conseil du soir », cochée au départ, interrupteur dans l’onglet ⚙️ Réglages). Certains soirs vers 19 h, une décision se pose : rationner, faire entrer un inconnu, sortir fouiller de nuit, faire une petite fête, partager de l’eau avec des voisins, grand ménage, monter la garde. Chaque habitant vote selon son caractère (sociable, peureux, gourmand…) et son métier : le bandeau au-dessus du bunker montre qui vote quoi et pourquoi. « ✅ Oui » ou « ❌ Non » : suivre l’avis du groupe remonte un peu le moral, passer outre fâche ceux qui pensaient autrement (moral, entente avec toi). Sans réponse avant 23 h, rien n’est décidé.
+
+### ☢ Le bunker : à quoi servent les rêves ?
+
+Avec l’option « 💭 Rêves et cauchemars », chaque matin vers 6 h un ou deux habitants racontent leur rêve, dans le journal et dans leur carnet : leur village ou leur métier (tirés de leur fiche, jamais d’un vivant ni d’une fiche confidentielle), un souvenir de la Mémoire familiale, la ville de l’époque, un disparu… Un beau rêve (plus probable quand le moral est bon) remonte le moral et repose, donne un peu d’expérience ou fait apparaître un lieu de la ville sur la carte ; un cauchemar fait mal dormir et baisser le moral.
+
+### ☢ Le bunker : comment éviter que la fièvre passe de l’un à l’autre ?
+
+Avec l’option « 🚪 Chambre de quarantaine », la fièvre se transmet au bunker (plus vite quand on est sale ou que l’air est humide). Construis la chambre de quarantaine (son plan est donné à l’atelier) : un malade de la fièvre s’y isole tout seul et ne contamine plus personne (deux places, trois au niveau 2) ; il en sort guéri. L’isolement pèse un peu sur le moral, sauf aux solitaires. Onglet 📦 Réserves → « 🏡 Vie au bunker » : qui est isolé, qui peut encore contaminer.
+
+### ☢ Le bunker : d’où vient l’humidité, et comment s’en débarrasser ?
+
+Avec l’option « 💧 Humidité et moisissure », l’humidité (affichée au-dessus du bunker) monte avec la pluie, le nombre d’habitants, les étages creusés et l’eau qui monte ; elle baisse avec le chauffage l’hiver, le ventilateur ou le filtre à air, le nettoyage du conduit et l’air sec de l’été. Au-dessus de 70 %, la moisissure gagne : vivres et plantes gâtés chaque nuit (moins avec des bocaux ou un garde-manger frais), toux, santé qui s’use. Onglet 📦 Réserves : « 🚪 Ouvrir la trappe pour aérer » (−20, toutes les 4 h, froid l’hiver) ou « 🔥 Allumer le poêle pour sécher » (1 bois, 6 h) ; la liste dit ce qui fait monter ou baisser l’humidité.
+
+### ☢ Le bunker : comment marche le potager ?
+
+Avec l’option « 🌱 Potager en vrai » : des sachets de graines au départ (salades, carottes, pommes de terre, haricots ; tomates, choux et herbes à trouver), un plan « 🟫 Carré de semis » donné ; le potager sous lampe, la serre, le champ et le jardin de simples servent aussi de bacs. Onglet 📦 Réserves : choisis quoi semer dans chaque bac. Chaque matin on arrose (1 L) : deux jours sans eau et tout sèche. Chaque culture a ses saisons : hors saison, rien ne pousse dehors (moitié sous verre, sous la lampe il faut l’électricité). Le fumier des bêtes fait pousser plus vite et donne plus. À la récolte, des rations ou des plantes, et des graines pour ressemer. On trouve des graines en ville, ou on en échange avec les voisins par la radio.
+
+### ☢ Le bunker : quels animaux peut-on avoir en plus ?
+
+Avec l’option « 🐇 Plus d’animaux » : des lapins (ils se multiplient et donnent des rations de temps en temps) et un cochon (il mange les épluchures, donc moins de rats), en plus du chien, du chat, des poules, de la chèvre et des bêtes de bât. Un fermier passe à la trappe une fois par jour (onglet 📦 Réserves) : une bête contre des vivres ; on en trouve aussi parfois à la ferme. Chaque bête nourrie donne du fumier (le cochon beaucoup) : pour le potager, ou en terreau (des plantes) sans potager. Six animaux au plus.
 
 ### Comment jouer à la bataille navale ou aux câbles ?
 
@@ -2752,6 +2824,54 @@ Non, jamais, et aucun réglage ne le permet : partagé, imprimé, exporté (PNG,
 
 Toutes les pages des ✨ Trésors sont rangées pareil : en haut, « ← Tous les trésors », puis le titre ; à droite le bouton principal (bleu), « ⤓ Exporter ▾ » et « 🖨 Imprimer ». « ⤓ Exporter ▾ » réunit les formats de la page (image PNG, dessin SVG, fichier son, vidéo…), « 📐 Ouvrir dans la mise en page » et, en bas, « 📁 Ranger une copie dans les médias ». « 🖨 Imprimer » ouvre la fenêtre d’impression de l’app (aperçu, A4 ou A5, ⤓ PDF). Quand la page a un aperçu, les réglages sont à gauche et l’aperçu à droite (l’un sous l’autre sur un téléphone).
 
+### Trésors : comment choisir la famille montrée, les dates ou les noms d’un trésor ?
+
+Dans un trésor, ⋯ → « ⚙ Réglages de ce trésor… » (ou clic droit sur sa carte dans l’accueil). En haut, « Ce trésor » ou « Tous les trésors » : un réglage commun vaut partout, et chaque trésor peut avoir le sien. On y choisit la personne de départ, toute la base ou sa famille seulement, le côté du père ou de la mère, le nombre de générations, une période et une région ; qui on montre (conjoints, frères et sœurs, cousins, personnes sans date, vivants) ; les sujets délicats à cacher (enfants morts jeunes, guerres, maladies) ; le format des dates (12 mars 1890, 12/03/1890 ou l’année seule), l’âge, les lieux courts ou avec le département ; les noms (MAJUSCULES, prénom usuel, NOM Prénom) ; la version enfants et la langue du trésor. Tout se voit tout de suite, avec ↶ Annuler et ↺ Remettre comme au départ. « Ce trésor suit : … » dit ce que le trésor reprend ; un trésor qui lit ses données à sa façon ne change pas.
+
+### Trésors : comment figer un trésor pour qu’il ne change plus ?
+
+⋯ → « ⚙ Réglages de ce trésor… » → « Figer ou mettre à jour » → « Figées » : une copie de l’arbre est gardée sur cet ordinateur, et le trésor reste tel quel même si tu modifies les fiches. « 🔄 Mettre à jour la copie figée » la refait à la date du jour ; « Toujours à jour » revient à l’arbre vivant. En consultation, l’arbre à jour est toujours montré (sans les vivants).
+
+### Trésors : qu’est-ce qui part quand j’envoie ou partage un trésor, et à quoi servent « Mes réglages tout prêts » ?
+
+Dans « ⚙ Réglages de ce trésor… », « Ce qui part au partage » choisit pour 📤 Envoyer vers… et pour le fichier de « 🔗 Partager une branche » : les photos ou non, les dates complètes, les années seules ou rien, les lieux complets, le département seulement ou rien. Les personnes vivantes et les fiches confidentielles ne partent jamais, quel que soit le réglage. « Mes réglages tout prêts » pose d’un clic un ensemble de réglages (👶 Pour les enfants, 🤝 Pour un cousin, 🏡 Les proches seulement) ou ceux que tu as enregistrés sous un nom ; ils voyagent avec 💾 Réglages enregistrés.
+
+### Trésors : comment envoyer un trésor vers un autre outil, le télécharger ou le retravailler dans la mise en page ?
+
+Dans chaque trésor ouvert, le ⋯ en haut à droite propose « 📐 Améliorer dans l’atelier de mise en page » (pour une affiche, une carte, un dessin ou une page à imprimer : l’image à son format, et les textes en blocs modifiables quand c’est possible), « 📤 Envoyer vers… » et « ⤓ Télécharger… ». L’app reconnaît toute seule ce que montre la page : une image ou un dessin, un texte, un tableau, plusieurs photos, un son ; s’il y en a plusieurs, elle demande lequel. Les personnes vivantes et les fiches confidentielles ne partent jamais : leurs lignes sont retirées, leurs noms effacés des dessins, et une image qui en montre une ne part pas. En consultation, seul ⤓ Télécharger reste.
+
+### Dans quels formats puis-je télécharger une image, un texte, un tableau ou des lieux ?
+
+Le menu « ⤓ Télécharger ou copier » est le même partout où il apparaît. 📋 Copier met l’image, le texte (avec sa mise en forme) ou le tableau dans le presse-papiers. Une image : PNG, JPG, WebP, TIFF, GIF, SVG, PDF, et en diapositive PowerPoint ou LibreOffice Impress. Un texte : Word, LibreOffice, RTF, PDF (par l’aperçu d’impression), page web, Markdown, texte simple, livre numérique ePub, et en diapositives. Un tableau : CSV, Excel, LibreOffice Calc, JSON, page web, Markdown. Des lieux : GPX (GPS), KML (Google Earth), GeoJSON. Des dates : un agenda .ics. Des personnes : GEDCOM, sans les vivants ni les fiches confidentielles. Un son : WAV, OGG, MP3. Tout est fabriqué sur l’ordinateur, rien ne part en ligne.
+
+### Que proposent les nouvelles destinations de « 📤 Envoyer vers… » ?
+
+En plus des outils de création, « 📤 Envoyer vers… » range ce que tu envoies : 🧺 dans le panier, 📝 dans une note sur une fiche, 🕵️ dans une enquête, 📒 dans une nouvelle fiche thématique, 📖 dans le Livre de famille, 🗺 sur la carte (des lieux, ou un tableau avec des colonnes latitude et longitude), 📌 épinglé au tableau de bord, 📊 en diagramme (le Tableur range les colonnes), 📅 dans ton agenda (un fichier .ics), 🎲 en jeu (memory avec des images, quiz avec un tableau question / réponse ou des personnes), 🎚️ dans le Studio son ou 🔊 lu à voix haute, 🪄 dans un de tes trésors, 🗂 gardé dans les médias, ou ⤓ téléchargé dans tous les formats. Chaque rangement a son « ↶ Annuler ». Les personnes vivantes et les fiches confidentielles ne partent jamais.
+
+### Trésors : comment changer la forme et la couleur des portraits, ou montrer une silhouette quand il n’y a pas de photo ?
+
+Dans un trésor, ⋯ → « ⚙ Réglages de ce trésor… » → « 🖼 Portraits » : ronds, ovales, carrés ou dans un cadre ; en couleurs, en sépia ou en noir et blanc ; et, pour une fiche sans portrait, une silhouette ou les initiales. « Pour tous les trésors » pose le même choix partout ; « ↶ Annuler » revient en arrière. Le choix vaut aussi à l’impression.
+
+### Trésors : comment donner un style tout prêt à un trésor (parchemin, album, journal ancien, moderne, enfant) ?
+
+Dans un trésor, ⋯ → « 🎨 Design de ce trésor… » : les « Styles tout prêts » sont en haut. Un clic pose le style (police, couleurs, blocs, fond) ; tout reste réglable en dessous, et « Appliquer à tous les trésors » le met partout. « ↶ Annuler » juste après.
+
+### Trésors : comment régler l’impression (papier, marges, en-tête, numéros de page, page de garde) ?
+
+Dans un trésor, ⋯ → « ⚙ Réglages de ce trésor… » → « 🖨 Impression » : le papier (A4, A5, A3), le sens, les marges, un en-tête et un pied de page ({titre} et {date} se remplacent tout seuls), les numéros de page et une page de garde avec son titre. La fenêtre « 🖨 Imprimer » s’ouvre ensuite avec ces choix ; « Pour tous les trésors » les pose partout.
+
+### Trésors : comment faire un livret de plusieurs trésors avec un sommaire ?
+
+✨ Trésors → « 📚 Faire un livret… » (sous la recherche) : donne un titre, coche les trésors (« ＋ Mes favoris », « ＋ Mes épinglés »), range-les avec ↑, puis « 🖨 Imprimer le livret » (page de garde, sommaire, un chapitre par trésor) ou « 📐 Améliorer dans l’atelier de mise en page » (sommaire automatique avec les numéros de page, textes en blocs modifiables, images dans des cadres).
+
+### Trésors : comment épingler un trésor en haut, ou en faire un onglet du menu ?
+
+Clic droit (ou ⋯) sur sa carte dans l’accueil des Trésors, ou ⋯ dans le trésor ouvert : « 📌 Épingler en haut » le met en grande tuile au-dessus de tout ; « 📑 Mettre en onglet du menu » ajoute un raccourci dans le menu du haut. Le même choix les retire, avec « ↶ Annuler ».
+
+### Trésors : comment trier l’accueil, changer l’affichage ou choisir le trésor du jour ?
+
+✨ Trésors → sous la recherche : « Trier » (par dossier, de A à Z, les plus ouverts, ouverts récemment, les nouveaux d’abord) et « Affichage » (grandes cartes, petites cartes, liste compacte, icônes seules). « ⋯ Plus » : descriptions, badge « NOUVEAU » (un trésor arrivé que tu n’as pas encore ouvert), « Tout marquer comme vu ». Le « 🎁 Trésor du jour » change chaque jour : « ⚙ Choisir » le prend au hasard, parmi tes favoris ou tes épinglés, dans un dossier, toujours le même, ou aucun ; « 🎲 Un autre » en tire un autre.
+
 ### Comment faire la lettre de famille du mois (💌 Lettre de famille) ?
 
 ✨ Trésors → « 💌 Lettre de famille » : choisis le mois, elle se remplit toute seule (anniversaires, fiches et médias ajoutés ce mois-ci, une photo, un ancêtre à l’honneur). Retouche le texte dans la lettre, puis 🖨 Imprimer, ⤓ PDF, ✉️ Courriel prêt ou 💾 Garder (Listes → « 💌 Lettres de famille »). Les vivants n’y ont que leur prénom et leur âge.
@@ -2799,6 +2919,246 @@ Toutes les pages des ✨ Trésors sont rangées pareil : en haut, « ← Tous le
 ### Trésors : comment raconter les migrations de la famille ?
 
 ✨ Trésors → « 🧳 Le carnet de route des migrations » suit une lignée (de père en père, de mère en mère, ou celle qui a le plus voyagé) de lieu en lieu : chaque étape, sa date, les kilomètres à vol d’oiseau et une mini-carte. « 🗺 Voir sur la carte » ouvre la carte de l’app ; « ⤓ Exporter ▾ » donne le carnet en PNG. Seuls les lieux placés sur la carte comptent.
+
+### Trésors : comment écrire deux lettres qui se répondent entre deux ancêtres ?
+
+✨ Trésors → « 💌 Les lettres croisées » : choisis qui écrit et à qui. Si les deux étaient en vie en même temps, la lettre est datée de l’année la plus riche en nouvelles (naissances, mariages, deuils de la famille) et l’autre y répond ; sinon, c’est une lettre à travers le temps : l’ancêtre écrit à un descendant qu’il ne connaîtra jamais, qui lui répond. Les deux textes se récrivent librement. « 🖨 Imprimer » donne la version « croisée » à l’ancienne (la réponse écrite en travers de la première lettre) ou une lettre par page ; les encres et le papier se choisissent. Rien n’est une vraie lettre, et aucun vivant n’y paraît.
+
+### Trésors : comment faire le journal télévisé d’une année de la famille ?
+
+✨ Trésors → « 📺 Le journal télévisé d’époque » : choisis l’année (celle qui a le plus de nouvelles est proposée). Le texte à lire est prêt : les naissances, mariages et décès de la famille, le doyen, un reportage sur un métier, ce qui se passait en France et dans le monde (liste de l’app, chaque nouvelle avec sa source ↗, sans politique ni religion), la météo. Avant 1949, il s’appelle « actualités filmées » ou « journal parlé ». « 🔊 Lire à voix haute » utilise la voix de l’ordinateur ; « ⏺ M’enregistrer au micro » range le son dans les médias, puis « 🎚️ Ouvrir dans le Studio son » permet de le retravailler. Les passages inventés sont marqués « imaginé ».
+
+### Trésors : comment voir un inventaire après décès en images ?
+
+✨ Trésors → « 📜 L’inventaire après décès illustré » reprend les inventaires de Listes → « Inventaires après décès » : pièce par pièce, chaque objet est dessiné (lit, armoire, vache, chaudron, linge…), avec sa quantité, sa valeur d’alors et, au choix, une estimation en euros d’aujourd’hui (🪙 Convertisseur d’autrefois, source INSEE ↗) ou en journées de travail d’un journalier. C’est une estimation, pas un prix. « 🖨 Imprimer » fait des pages A4 ; le tableau CSV est dans « ⤓ Exporter ». Les inventaires de fiches vivantes ou confidentielles ne paraissent jamais.
+
+### Trésors : comment voir toute la famille d’une année sur une même photo ?
+
+✨ Trésors → « 📸 La photo de famille imaginaire » : choisis l’année. Toute la famille alors en vie (ou seulement la famille proche d’une personne) pose en silhouettes : les adultes debout au fond, les aînés assis, les enfants devant, avec la légende des prénoms et des âges. Coche « Les visages des portraits » pour mettre les photos des fiches dans les têtes. Les personnes encore en vie aujourd’hui ne sont jamais montrées. A4 paysage à imprimer, PNG ou SVG, et « 📐 » pour la retravailler dans l’atelier de mise en page.
+
+### Trésors : comment résumer la vie d’un ancêtre en trois émojis ?
+
+✨ Trésors → « 😀 La vie en 3 émojis » : pour chaque ancêtre, trois émojis tirés de sa fiche (🌾 son métier, 💍 son mariage, 👶 ses enfants, 🧳 un grand départ, 🎂 une longue vie…), avec la raison de chacun. Tape les tiens dans « Mes émojis » (↶ Annuler juste après) ; ils sont gardés sur cet ordinateur. Le mode « Le jeu « Qui est-ce ? » » montre trois émojis et quatre noms : trouve le bon. À l’impression, des cartes, avec le nom à l’envers si tu veux jouer.
+
+### Trésors : comment faire le livre des « premières » de la famille (premier bachelier, première à voter…) ?
+
+✨ Trésors → « 🥇 Le livre des « premières » de la famille » cherche tout seul dans l’arbre : le premier bachelier ou diplômé (événement « Diplôme »), le premier et la première femme à voter (bloc « Électeur » des fiches), le premier à vivre en grande ville, à partir loin, à émigrer, à quitter la terre, le premier instituteur, le premier à fêter ses 90 ans, le premier né au XXe siècle, le premier mariage loin du village… Décoche ce que tu ne veux pas ; « 🖨 Imprimer » fait un petit livre, une couverture puis deux « premières » par page. Seules les fiches qu’on peut montrer y paraissent.
+
+### Trésors : comment apprendre à lire un vieil acte en jouant ?
+
+✨ Trésors → « 🔎 L’apprenti archiviste » écrit un acte de naissance, de mariage ou de décès de la famille à la manière des registres d’autrefois, d’après les fiches des ancêtres disparus. Réponds aux questions (le nom, l’année, le lieu…), puis « ✔ Vérifier ». « 💡 Un indice » surligne le passage dans l’acte, « 🔊 Lire l’acte à voix haute » utilise la voix de l’ordinateur, « 📜 À l’ancienne » écrit l’année et le jour en toutes lettres. « 🖨 Imprimer » donne l’acte avec ses questions, puis les réponses.
+
+### Trésors : comment écrire un message secret avec une clé tirée de l’arbre ?
+
+✨ Trésors → « 🗝️ Le message chiffré de la famille » : écris le message, choisis le code (▦ la grille des prénoms, 🔢 le décalage de l’année de naissance, 🔤 l’alphabet du nom) et l’ancêtre qui sert de clé. La feuille imprimée donne le message codé, des cases pour écrire la réponse et un indice pour retrouver la clé dans l’arbre ; « 🔓 Décoder » fait l’inverse. Le message n’est gardé nulle part.
+
+### Trésors : comment jouer à la course des générations ?
+
+✨ Trésors → « 🏁 La course des générations » : un plateau qui suit la frise des années de la famille, de la plus vieille naissance à aujourd’hui. Choisis 2 à 4 équipes, « 🎲 Lancer le dé » ; sur une case « ? », une question tirée de l’arbre : juste, on avance de 2 cases, faux, on recule d’une. « 🖨 Imprimer ▾ » donne le plateau et les cartes questions.
+
+### Trésors : comment faire un sondage rigolo pendant la réunion de famille ?
+
+✨ Trésors → « 🗳️ Le sondage de la famille » : des questions toutes prêtes (qui raconte les meilleures histoires ? le meilleur plat ?), les tiennes en plus, des réponses à ajouter et une voix par clic (« ↶ Annuler » si on s’est trompé). « 🖨 Imprimer ▾ » : l’affiche des résultats ou le bulletin de vote. Les réponses restent sur cet ordinateur et ne se montrent pas en consultation.
+
+### Trésors : comment faire un passeport à tampons pour la cousinade ?
+
+✨ Trésors → « 🎟️ Le passeport de la cousinade » : le nom de la fête, l’année, les branches (les enfants d’un couple d’ancêtres) et les activités, une par ligne. « Imprimer » : 🎟️ le passeport (une feuille A4 pliée en livret : couverture, identité, tampons, rencontres), ⭕ la planche de tampons, 🎓 le diplôme du grand voyageur. Rien n’est rempli d’avance avec les noms des vivants.
+
+### Trésors : comment confier un ancêtre à chercher à chaque cousin ?
+
+✨ Trésors → « 🤝 Le parrainage de recherche » montre les ancêtres de la lignée et ce qui leur manque (date, lieu, parents, métier, photo…). Écris le prénom du cousin et « 🤝 Adopter » ; « 🖨 Imprimer » donne les fiches mission avec où chercher. Le suivi compte ce qui a été trouvé depuis l’adoption ; « ✕ Fin du parrainage » se rattrape avec « ↶ Annuler ». Les prénoms des cousins restent sur cet ordinateur.
+
+### Trésors : comment faire des cartes de souvenirs pour un aîné ?
+
+✨ Trésors → « 🗂 Les cartes de souvenirs pour les aînés » : choisis l’aîné, la famille proche ou la lignée, 2 ou 4 cartes par page. Chaque carte a un grand portrait, le nom écrit gros, le lien (« Ta mère »), une phrase simple et une question pour parler ; 🔊 lit la carte à voix haute. Les personnes vivantes n’y sont pas, et l’aîné n’est jamais nommé, seulement le lien.
+
+### Trésors : comment imprimer l’histoire de la famille en gros caractères ?
+
+✨ Trésors → « 🔠 Le livret en gros caractères » : une page par ancêtre (portrait, dates, sa vie, la note de sa fiche), en 16, 20, 24 ou 28 points, sans empattements, sur fond blanc, crème ou jaune pâle. Le texte trop long passe tout seul sur la page d’après ; 🖨 Imprimer donne le PDF.
+
+### Trésors : comment faire écouter une histoire de la famille le soir ?
+
+✨ Trésors → « 🌙 Les histoires du soir à écouter » : choisis l’ancêtre, pour les petits ou pour les grands, la vitesse de la voix, une ou trois histoires à la suite. « ▶ Écouter l’histoire » lit phrase après phrase en allumant le texte, « ⏹ Arrêter la lecture » coupe. C’est la voix de l’ordinateur : rien ne part sur Internet.
+
+### Trésors : comment faire un imagier pour un tout-petit ?
+
+✨ Trésors → « 🧸 L’imagier des tout-petits » : choisis l’enfant ; chaque ancêtre disparu a sa page carrée avec une grande photo ronde et un seul mot (« Mamie Rose », le lien ou le prénom). À l’écran, touche une image pour entendre le mot ; à imprimer en carrés de 14 ou 19 cm à coller sur du carton.
+
+### Trésors : comment jouer à « Qui parle ? » ?
+
+✨ Trésors → « 🗣 Qui parle ? » prend les enregistrements du 🎧 mur des voix dont on sait qui parle (les entretiens guidés, ou les sons auxquels tu donnes un nom dans « 🏷 Dire qui parle… »). « ▶ Écouter » joue un petit bout (5, 8 ou 15 secondes) ; clique le bon portrait. Le score s’affiche à la fin ; les sons restent sur cet ordinateur.
+
+### Trésors : comment voir les noces d’or et d’argent des ancêtres ?
+
+✨ Trésors → « 💍 Le carnet des anniversaires de mariage » : chaque mariage daté entre deux ancêtres disparus, les années passées ensemble, les noces qu’ils ont pu fêter (argent, or, diamant…, avec la page des noms traditionnels) et le prochain grand anniversaire de leur mariage. À imprimer, ou en tableau (CSV). Les noces des couples d’aujourd’hui sont dans le widget 🎂 Dates à fêter.
+
+### Trésors : comment fabriquer un éventail en papier avec les ancêtres ?
+
+✨ Trésors → « 🪭 L’éventail de la famille » : choisis la personne, le nombre de générations (2 à 5), le texte du bord, le bord (festonné, uni, avec les brins), le nombre de plis et les couleurs. Les ancêtres sont écrits génération par génération (le côté du père à gauche), les plis en accordéon sont déjà tracés (tirets vers toi, pointillés vers l’arrière). 🖨 Imprimer donne la feuille en paysage et la page pour le monter (bâtonnets, deux panaches en carton, une attache parisienne). Les vivants et les fiches confidentielles ne sont jamais écrits ; 📐 pour retoucher les textes dans l’atelier de mise en page.
+
+### Trésors : comment faire une bande de boîte à musique avec les prénoms ?
+
+✨ Trésors → « 🎼 La bande de boîte à musique » : les prénoms des ancêtres (modifiables, gardés nulle part) deviennent une mélodie, chaque lettre une note d’une gamme qui sonne toujours juste, les voyelles tenues plus longtemps. ▶ Écouter la joue dans le navigateur ; puis choisis la boîte (15 ou 30 notes), la longueur d’un temps, l’écart entre les notes et la largeur de la bande, et imprime les bandes à poinçonner (numérotées, à coller bout à bout).
+
+### Trésors : comment donner l’air ancien à une photo (sépia, cyanotype, plaque de verre) ?
+
+✨ Trésors → « 🎞 La photo façon ancienne » : choisis une photo de famille (ou une image de l’ordinateur, qui y reste), le procédé (sépia, cyanotype, plaque de verre, daguerréotype, autochrome : les couleurs des palettes de la retouche), la force, le grain, les bords assombris, les rayures, puis le cadre (carte de visite, carte cabinet, ovale, plaque de verre) et une légende. Le curseur compare l’avant et l’après ; ⤓ la photo vieillie ou l’avant / après côte à côte ; 📁 une copie dans les médias (pas en consultation). L’original n’est jamais modifié.
+
+### Trésors : comment faire l’almanach d’une année de la famille ?
+
+✨ Trésors → « 📔 L’almanach de l’année » : choisis l’année et le lieu. Page 1 : le temps de l’année (plus froide ou plus chaude que son siècle, HadCET / Berkeley Earth), le prix du pain et la journée du journalier (🪙 Convertisseur d’autrefois), les foires à moins de 30 km (Wikidata, Wikipédia) et ce qui est arrivé dans la famille. Page 2 : les douze mois avec les pleines et nouvelles lunes, les saisons, les travaux des champs et un dicton (choisi d’après les métiers de la famille, sans fête religieuse). Toutes les sources sont sous l’aperçu, avec leur ↗.
+
+### Trésors : comment imprimer un jeu de cartes avec les ancêtres ?
+
+✨ Trésors → « 🂠 Le jeu de cartes de la famille » : 32 ou 52 cartes, une couleur par branche (♠ ♥ les parents du père, ♣ ♦ ceux de la mère) ; l’as est le grand-parent, le roi, la dame et le valet sont des ancêtres de sa branche, avec leur portrait (ou le symbole). Neuf cartes par page, les dos rangés pour l’impression recto verso, et une page avec les figures et deux règles (la bataille, le jeu des branches). Seulement des ancêtres disparus.
+
+### Trésors : comment savoir quels ancêtres portaient déjà un prénom ?
+
+✨ Trésors → « 🔤 La carte « D’où vient ton prénom ? » » : écris le prénom (la liste propose ceux de la famille), et si tu veux pour qui est la carte (gardé nulle part). Choisis de compter le prénom seul, dans un prénom composé (Marie-Louise compte pour Marie) ou les prénoms de la même famille (Jean, Jeanne, Jeannette). La carte montre les ancêtres qui le portaient, du plus ancien au plus récent, avec le lien de parenté, les dates et le lieu, en affiche A4 ou en carte postale.
+
+### Trésors : comment savoir quelle était la place d’un ancêtre dans la société de son village ?
+
+✨ Trésors → « 🏛️ Sa place dans la société » : choisis la personne. La page rassemble les indices de la base — son métier (et celui de son père ou de son beau-père), sa signature ou non sur l’acte de mariage, la valeur de son inventaire après décès (en euros d’aujourd’hui, par le 🪙 Convertisseur d’autrefois ↗), les recensements — et propose une estimation sur une échelle de cinq marches, des plus pauvres aux notables. Puis elle la compare aux autres fiches de la famille du même lieu et de la même époque. Ce n’est qu’une estimation : ⤓ texte, tableau, image, 🖨 A4 et 📐 mise en page.
+
+### Trésors : jusqu’où un ancêtre est-il allé dans sa vie ?
+
+✨ Trésors → « 🧭 Le rayon de sa vie » : le lieu le plus éloigné de son village de naissance (à vol d’oiseau), d’après les lieux de sa fiche qui ont une latitude et une longitude, dessiné en bulle autour du village. En pointillés bleus, le rayon de ses enfants, ou de ses enfants et petits-enfants (« Comparer avec »), mesuré depuis le même village.
+
+### Trésors : combien de proches vivaient autour d’un ancêtre à chaque âge de sa vie ?
+
+✨ Trésors → « 👨‍👩‍👧‍👦 Sa grande famille à chaque âge » : un graphique année par année des parents, grands-parents, oncles et tantes, frères et sœurs, cousins germains, conjoint, enfants, neveux et petits-enfants en vie (ceux dont la naissance est connue ; sans date de décès, on compte jusqu’à 95 ans). Le curseur « À l’âge de » montre leurs noms. L’impression donne les noms tous les dix ans.
+
+### Trésors : quelles épidémies, guerres ou hivers terribles un ancêtre a-t-il vécus ?
+
+✨ Trésors → « 🌩️ Ce qu’il a traversé » : les crises de Listes → « Épidémies, guerres, hivers terribles » (et celles que tu y as ajoutées) survenues de son vivant, là où il a vécu ou dans toute la France, avec son âge à chaque fois et la source ↗. Les guerres et les épidémies se cachent avec ⋯ → « ⚙ Réglages de ce trésor » → Sujets délicats (ou la version enfants).
+
+### Trésors : comment voir les veuvages et les remariages de la famille ?
+
+✨ Trésors → « 💔 Veuvage et remariage » : pour une personne ou toute la famille, qui est devenu veuf ou veuve, à quel âge, avec combien d’enfants de moins de 15 ans, et combien de temps avant de se remarier (en mois si les dates sont complètes), avec la moyenne des veufs et des veuves.
+
+### Trésors : comment retrouver les orphelins de la famille et qui les a élevés ?
+
+✨ Trésors → « 🕯️ Les orphelins de la famille » : chaque décès d’un parent avant les 15 ou 21 ans de ses enfants. Pour chacun, ce que disent les papiers (un tuteur noté dans le réseau de la fiche, un placement, un recensement où l’enfant vit chez quelqu’un d’autre) puis les pistes : le parent qui restait (et son remariage), les grands-parents encore en vie, les aînés déjà grands, les oncles et tantes.
+
+### Trésors : comment savoir quels enfants de la famille ont été mis en nourrice ?
+
+✨ Trésors → « 🍼 Les nourrices et les enfants mis en nourrice » rassemble les placements « Mis en nourrice » (bloc « Enfant placé » : où, chez qui, à combien de kilomètres, le salaire), les relations « Nourrice » du réseau, les femmes de la famille qui étaient nourrices et les recensements. « Tout » ajoute les pistes : un tout-petit mort loin de son lieu de naissance (caché si les « enfants morts jeunes » sont cachés dans les réglages du trésor).
+
+### Trésors : où et à quel âge mes ancêtres ont-ils appris leur métier ?
+
+✨ Trésors → « 🔨 L’apprentissage » reprend les événements « Apprentissage », les relations « Maître d’apprentissage » du réseau, les apprentis des recensements et les métiers « apprenti » ou « compagnon » : l’âge, le lieu, le maître, le trajet depuis le village de naissance, sur une petite carte, et les « compagnons » de la famille passés par le même métier ou la même ville.
+
+### Trésors : comment retrouver les domestiques de la famille ?
+
+✨ Trésors → « 🧹 En service » : toutes les fiches dont le métier (sur la fiche, dans un événement « Profession » ou dans un recensement) est domestique, servante, valet, cuisinière, cocher, fille ou garçon de ferme…, avec l’année, l’âge, la maison où ils servaient (l’employeur ou le chef du ménage du recensement) et le lieu.
+
+### Trésors : comment voir les mariages entre cousins de l’arbre ?
+
+✨ Trésors → « 🔗 Les mariages entre cousins » trouve les époux qui ont un ancêtre commun. Pour le couple choisi : le chemin de parenté dessiné, le degré pour l’Église et pour le Code civil, la dispense (notée sur un événement, ou à demander au diocèse jusqu’au 4e degré), le « lien double » de leurs enfants (6 arrière-grands-parents au lieu de 8 pour des cousins germains) et le coefficient de consanguinité ; puis la liste de tous les couples apparentés.
+
+### Trésors : comment faire le livre des noms de famille de mes ancêtres ?
+
+✨ Trésors → « 📚 Le livre des noms de la famille » : chaque nom de l’ascendance (ou de tout l’arbre) a sa page : combien de porteurs, de quand à quand, l’ancêtre qui l’a fait entrer dans la lignée, les lieux sur un petit plan, les autres façons de l’écrire (notées sur les fiches, ou qui se prononcent pareil dans la base) et les graphies à essayer dans les tables. Son sens vient du Wiktionnaire quand 🌾 Son terroir l’a déjà gardé ; sinon « 🔤 Chercher le sens » le cherche en ligne (jamais pour une personne vivante ou confidentielle).
+
+### Trésors : comment savoir quelle part de mes origines vient de chaque région ?
+
+✨ Trésors → « 🧩 Mes origines en parts » : chaque parent compte pour la moitié, chaque grand-parent pour un quart… On prend le lieu de naissance du plus lointain ancêtre connu de chaque branche, découpé par région, département, village ou pays, côté du père et côté de la mère. Un parent inconnu laisse sa part « On ne sait pas encore ». C’est un calcul sur l’arbre, pas un test ADN.
+
+### Trésors : comment mettre en valeur les femmes de mon ascendance ?
+
+✨ Trésors → « 👩 Les femmes de la lignée » : toutes les femmes de l’ascendance, ou de mère en mère. Pour chacune : le nom de jeune fille, les noms d’épouse, les métiers notés, l’âge au mariage et au premier enfant, et sa signature quand elle a été repérée dans un acte (✍️ « Identifier une signature » dans la visionneuse des médias).
+
+### Trésors : combien ai-je de cousins ?
+
+✨ Trésors → « 🔢 Le nombre de tes cousins » : rang par rang (frères et sœurs, cousins germains, issus de germains…), ceux que l’arbre connaît et une estimation d’après le nombre moyen d’enfants par couple (celui de l’arbre, ou 2 à 5). Les personnes d’aujourd’hui sont comptées, jamais nommées sur ce qui s’imprime.
+
+### Trésors : comment faire une affiche de mon lien de parenté avec un cousin ?
+
+✨ Trésors → « 🔗 L’affiche de notre lien » : choisis deux personnes ; l’affiche montre le nom du lien, les ancêtres communs en haut et les deux chemins jusqu’à chacun, avec le degré au sens du droit civil. Une personne d’aujourd’hui n’y est écrite que sous le nom que tu tapes (« Moi », « Toi »…), gardé seulement sur cet ordinateur. Le calcul seul est aussi dans Recherche → 🧬 Lien de parenté.
+
+### Trésors : pourquoi je ne trouve pas un ancêtre sous son prénom ?
+
+✨ Trésors → « 🏷 Les prénoms d’usage » : le prénom de l’acte n’est pas toujours celui de la vie (« Marie Jeanne » appelée Jeanne). La liste montre les ancêtres où le piège est possible : autres prénoms notés sur la fiche, plusieurs prénoms, prénom partagé avec des frères ou sœurs, et sous quels noms les chercher aussi, avec des conseils de recherche à imprimer.
+
+### Trésors : comment faire une carte d’identité pour une branche de la famille ?
+
+✨ Trésors → « 🪪 La carte d’identité d’une branche » : choisis l’ancêtre qui l’a fondée. Recto : le nom, le fondateur, le berceau, depuis quand, le nombre de générations ; verso : combien ils sont (les personnes d’aujourd’hui comptées, jamais nommées), les prénoms préférés, le métier le plus fréquent. Une carte de fantaisie, à découper et plastifier.
+
+### Trésors : comment trouver le village berceau de mon nom de famille ?
+
+✨ Trésors → « 🏡 Le berceau du nom » : choisis le nom ; l’app regarde où ses porteurs sont nés, se sont mariés, ont vécu et sont morts, et garde le lieu où le plus de générations se sont suivies, le plus longtemps. Une affiche avec la frise des lieux et un petit plan.
+
+### Trésors : comment montrer qu’un enfant a les yeux de sa grand-mère ?
+
+✨ Trésors → « 👀 Les ressemblances » : choisis deux personnes et leurs photos (le portrait, ou une photo de famille où elles sont repérées), ce qui se ressemble (les yeux, le sourire… ou tes mots), puis « ＋ Ajouter ». Les paires sont gardées sur cet ordinateur, côte à côte, et s’impriment deux par page. L’app ne cherche aucun visage : c’est toi qui choisis ; pour comparer de près, 🔍 Comparer deux photos.
+
+### Trésors : comment savoir jusqu’où remonte chaque branche de la famille ?
+
+✨ Trésors → « 🌳 Les racines les plus profondes » cherche, pour chaque branche (les 2 parents, les 4 grands-parents ou les 8 arrière-grands-parents de la personne de départ), le plus ancien acte daté de ses ancêtres : l’année, l’ancêtre, la sorte d’acte et le lieu. L’affiche dessine une racine par branche, d’autant plus longue que l’acte est ancien ; elle s’imprime et ses textes se modifient dans « 📐 la mise en page ». Les vivants et les fiches confidentielles ne comptent jamais.
+
+### Trésors : comment préparer une visite aux archives départementales ?
+
+✨ Trésors → « 🏛️ Le carnet de visite aux archives » reprend « Que manque-t-il ? » (Recherche) et le range par dépôt : pour le dépôt choisi, les actes qui manquent à la lignée, commune par commune, avec les années, la série où chercher et les tables décennales. Note la cote trouvée dans l’inventaire, coche « Vu » (↶ Annuler) ; « 🖨 Imprimer » donne le carnet pour la salle de lecture, « ⤓ Exporter » un tableau. Les cotes et les cases cochées restent sur cet ordinateur. Pour une feuille de mission complète : Listes → « Planificateur de visite d’archives ».
+
+### Trésors : comment demander de l’aide sur un forum sans montrer les vivants ?
+
+✨ Trésors → « 💬 Le message prêt pour l’entraide » : choisis l’ancêtre (les 🧩 murs de brique d’abord), ce que tu cherches (ses parents, sa naissance…) et le format (forum ou réseau social). Le message reprend ce que l’arbre sait et ce que le Journal des recherches a déjà consulté, sans aucun vivant, aucune fiche confidentielle ni tes notes personnelles. Retouche-le, puis « 📋 Copier le message » ; « ⋯ → 💾 Garder dans « Demandes d’entraide » » le range en brouillon dans Listes (↶ Annuler).
+
+### Trésors : c’est quoi le défi des 5 générations ?
+
+✨ Trésors → « 🏆 Le défi des 5 générations » montre les 31 cases de la personne de départ jusqu’aux arrière-arrière-grands-parents. Chaque case vaut 5 points (la personne, la naissance datée et placée, le décès, le métier, une photo) et chaque couple marié 1 point : le pourcentage donne une médaille (bronze à 50 %, argent à 75 %, or à 90 %, trophée à 100 %). La liste « Les prochaines cases à remplir » dit quoi chercher ; le tableau et le diplôme s’impriment. Les points gagnés depuis la dernière visite s’affichent.
+
+### Trésors : comment faire une affiche des ancêtres introuvables ?
+
+✨ Trésors → « 🧩 Le mur des énigmes » met en avis de recherche les ancêtres dont on ne connaît pas les parents (les 🧩 murs de brique de Recherche) : ce que l’arbre sait d’eux et les indices trouvés dans la base (même nom, témoins). Choisis « À résoudre » ou « Toutes », 4 ou 6 énigmes par page, imprime et affiche au mur pendant la cousinade. Les notes personnelles ne s’impriment pas ; jamais un vivant ni une correspondance ADN.
+
+### Trésors : comment demander aux cousins s’ils ont des papiers de famille ?
+
+✨ Trésors → « 📮 « Avez-vous ce document ? » » fait la lettre aux cousins : pour les ancêtres disparus de la lignée (2 à 5 générations), les papiers qui manquent (une photo, le livret de famille, le livret militaire, le faire-part de décès, le contrat de mariage, des lettres…), avec une case à cocher pour qui les a. Décoche ce qui ne sert pas, ajoute tes demandes, signe ; « ⋯ → 📋 Copier la liste » pour un e-mail. Ce que tu tapes reste sur cet ordinateur.
+
+### Trésors : comment faire un livre avec les actes transcrits ?
+
+✨ Trésors → « 📖 Le livre des actes » réunit les actes qui ont une transcription (Listes → « Transcriptions d’actes ») et qui sont reliés à un ancêtre : une page avec l’image de l’acte, puis son texte recopié, avec la couverture et le sommaire. Range par date ou par nom, avec ou sans les images ; « 🖨 Imprimer » donne le livre (⤓ PDF). Un acte relié à un vivant ou à une fiche confidentielle n’y entre jamais.
+
+### Trésors : que valait la dot de mes ancêtres en euros d’aujourd’hui ?
+
+✨ Trésors → « 🪙 Dots et contrats de mariage » reprend les actes « Contrat de mariage » notés dans Listes → « 🏠 Héritages et successions » : les époux, ce que chacun apportait (la dot, le trousseau, les terres…), la valeur d’alors et une estimation en euros d’aujourd’hui calculée par le 🪙 Convertisseur d’autrefois (↗ pour le détail). Un graphique compare les dots ; tout s’imprime (📐 Mise en page). Seuls les ancêtres disparus y sont nommés.
+
+### Trésors : comment rassembler les testaments de la famille ?
+
+✨ Trésors → « 🖋 Les testaments de la famille » reprend les actes « Testament » des 🏠 Héritages et successions, du plus ancien au plus récent : qui l’a écrit, à quel âge, combien d’années avant sa mort, pour qui et ce qu’il laissait (avec les euros d’aujourd’hui). Les testaments notés dans l’arbre s’ajoutent. Les notes des actes ne sont jamais reprises, ni les vivants ou les fiches confidentielles.
+
+### Trésors : comment montrer les livres de la famille ?
+
+✨ Trésors → « 📚 La bibliothèque de la famille » dessine une étagère avec les livres des objets de famille, des inventaires après décès et des héritages. Ajoute les tiens (titre, auteur, année, à qui il était) : ils restent sur cet ordinateur et se retirent avec ↶ Annuler. Choisis le bois de l’étagère, puis imprime ou garde l’image.
+
+### Trésors : comment aller photographier les maisons natales des ancêtres ?
+
+✨ Trésors → « 📷 Les maisons natales à photographier » liste les villages de naissance des ancêtres disparus, avec l’adresse quand elle est notée, sur une carte et dans l’ordre d’une tournée du plus proche au plus proche (avec les kilomètres). Coche les maisons déjà photographiées ; la feuille imprimée a une case pour coller chaque photo.
+
+### Trésors : combien d’habitants avait le village de mes ancêtres ?
+
+✨ Trésors → « 🏘️ Le village d’origine en chiffres » choisit le village où la famille a le plus vécu (ou celui que tu veux) : la population d’autrefois et d’aujourd’hui notée dans la 🏘️ Fiche d’un village, avec sa source, et ce que l’arbre y compte (naissances, mariages, décès, noms, métiers, années de présence). Une affiche A4 s’imprime.
+
+### Trésors : comment faire un livre pour les 80 ans d’un proche ?
+
+✨ Trésors → « 🎂 Le livre « 80 ans de vie » » : choisis la personne fêtée (et tape son prénom si tu veux, il n’est gardé nulle part) et l’âge fêté. Une page par tranche de dix ans raconte la famille, la France et le monde (chaque fait avec sa source ↗) et les nouveautés de l’époque, avec des lignes pour les souvenirs des invités. Tout se modifie (📐 Mise en page) et s’imprime.
+
+### Trésors : comment écrire un discours d’anniversaire ou de départ à la retraite ?
+
+✨ Trésors → « 🎤 Le discours d’anniversaire ou de départ » écrit un discours tout prêt (anniversaire, retraite ou au revoir ; tendre ou drôle) avec les villages et les métiers des ancêtres disparus. Modifie le texte, fais-le lire par la voix de l’ordinateur pour t’entraîner (🔊), puis imprime-le en gros caractères.
+
+### Trésors : comment faire un quiz sur la personne qu’on fête ?
+
+✨ Trésors → « ❓ Le quiz sur la personne fêtée » pose des questions à choix sur sa famille : où sont nés ses parents et grands-parents, leurs métiers, leurs années de naissance. Ajoute tes propres questions (une par ligne : la question ? la réponse). Joue à l’écran avec le score, ou imprime les questions et les réponses à part. Seuls les disparus y sont nommés.
+
+### Trésors : c’est quoi le jeu de l’intrus d’époque ?
+
+✨ Trésors → « 🕵 Cherche l’intrus d’époque » dessine une rue ou une maison de l’année des 20 ans d’un ancêtre (ou de l’année de ton choix), où se cachent des objets qui n’existaient pas encore. Touche les intrus : l’app dit à partir de quand l’objet est arrivé. « 👁 La solution » les entoure ; la scène s’imprime en paysage, avec la solution à part.
+
+### Trésors : comment faire des fiches sur les métiers de la famille pour l’école ?
+
+✨ Trésors → « 🧑‍🏫 Les métiers de la famille en fiches pour l’école » fait une fiche A4 par métier des ancêtres disparus : sa définition (dictionnaire des métiers anciens, sources ↗), ses outils, qui l’a exercé, où et quand, des questions pour la classe et une case pour dessiner. Choisis les ancêtres (ta lignée ou toute la famille), puis imprime.
 
 ### Comment traduire un acte écrit en latin ?
 
@@ -2855,6 +3215,14 @@ Il part avec elle : sa fiche, sa fiche d’animal, ses marques, observations, sa
 ### Comment ranger une seule fiche autrement que les autres ?
 
 Sur la fiche : ⋯ → « ⚙️ Ranger les sections… » → « Pour cette fiche seulement ». La fiche le dit avec un point bleu « Rangement propre à cette fiche » ; « ↺ Reprendre celui de toutes les fiches » efface l’exception (avec « ↶ Annuler »). Dans les Réglages, le cadre « Exception pour … » fait la même chose pour la fiche ouverte.
+
+### Comment ne plus afficher un bloc de la fiche sans passer par les Réglages ?
+
+Sur la fiche, ⋯ du bloc → « 👁 Ne plus afficher ce bloc… », puis choisis « Sur toutes les fiches » (proposé en premier) ou « Sur la fiche de … seulement ». Le bloc disparaît tout de suite, « ↶ Annuler » le remet. Ton dernier choix est retenu pour la fois suivante. « Seulement ici » crée un rangement propre à cette fiche : la fiche le dit avec un point bleu, et « ↺ Reprendre celui de toutes les fiches » efface l’exception. Fiches d’animaux : pareil. Réglages → Apparence → « Ordre et visibilité des blocs » montre le même changement. En consultation (kiosque) et pour les invités, la ligne n’apparaît pas.
+
+### Comment remettre un bloc caché, ou ajouter un bloc à une fiche ?
+
+En bas de la fiche : « ＋ Ajouter un bloc ». La fenêtre montre les blocs « Cachés sur cette fiche » (avec « caché partout » ou « caché ici seulement »), ceux « Pas encore utilisés » et ⭐ Mes blocs (ceux de l’Éditeur de blocs pas encore posés). Choisis en bas « sur toutes les fiches » ou « sur cette fiche seulement », puis clique une carte : un bloc caché revient à sa place d’avant, un bloc jamais utilisé va en bas de la fiche, avec « ↶ Annuler ». La 🔍 en haut cherche un bloc par son nom. Pas de bouton en consultation (kiosque) ni pour les invités.
 
 ### Où mettre le bouton « ＋ Nouvelle observation » d’une fiche d’animal ?
 

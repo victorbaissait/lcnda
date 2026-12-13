@@ -232,6 +232,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/photo-courriers.css?v=3">
     <link rel="stylesheet" href="assets/css/sante.css?v=1">
     <link rel="stylesheet" href="assets/css/cousinade.css?v=2">
+    <link rel="stylesheet" href="assets/css/outils-v4b.css?v=1"><!-- 🧰 outils v4b : organisation de la cousinade, Atelier (commentaires, relecture, registre) -->
     <link rel="stylesheet" href="assets/css/successoral.css?v=10">
     <link rel="stylesheet" href="assets/css/successoral-plus2.css?v=2">
     <link rel="stylesheet" href="assets/css/successoral-plus3.css?v=2"><!-- 🧰 Successions : boîte à outils d’un dossier -->
@@ -1309,7 +1310,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=183"></script>
+<script src="assets/js/app-i18n.js?v=184"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1317,7 +1318,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=728" defer></script>
+<script src="assets/js/app.js?v=729" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=13" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1803,7 +1804,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-blocs-awards.js?v=5" defer></script>
 <script src="assets/js/heritage-sante.js?v=2" defer></script>
 <script src="assets/js/app-cousinade-core.js?v=1" defer></script>
-<script src="assets/js/heritage-cousinade.js?v=6" defer></script>
+<script src="assets/js/heritage-cousinade.js?v=7" defer></script>
+<script src="assets/js/heritage-cousinade-v4b.js?v=3" defer></script><!-- 🗂 cousinade v4b : budget, programme, tâches, sondage de date, covoiturage et hébergement, carte des invités, souvenirs, livret -->
 <script src="assets/js/heritage-successoral-core.js?v=7" defer></script>
 <script src="assets/js/heritage-successoral-outils-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral-plus2-core.js?v=5" defer></script>
@@ -1851,6 +1853,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-transcribe-xml.js?v=1" defer></script>
 <script src="assets/js/heritage-transcribe-contexte.js?v=8" defer></script>
 <script src="assets/js/heritage-transcribe.js?v=107" defer></script>
+<script src="assets/js/heritage-transcribe-v4b.js?v=2" defer></script><!-- 📜 Atelier v4b : import ALTO / PAGE, lignes déplacées d’un coup, commentaires, relecture à plusieurs, registre entier -->
 <script src="assets/js/heritage-photomaps-time.js?v=2" defer></script>
 <script src="assets/js/heritage-photomaps.js?v=17" defer></script>
 <script src="assets/js/heritage-transcribe-list.js?v=9" defer></script>
@@ -1868,7 +1871,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-atelier-pages-noms-data.js?v=1" defer></script>
 <script src="assets/js/heritage-atelier-pages-noms.js?v=1" defer></script><!-- 📑 Répartir en pages, 👥 renommer / fusionner / séparer / ignorer les personnes repérées (lib/atelier_pages_noms_data.php) -->
 <script src="assets/js/heritage-slideshow.js?v=30" defer></script>
-<script src="assets/js/heritage-keynote.js?v=33" defer></script>
+<script src="assets/js/heritage-keynote.js?v=34" defer></script>
+<script src="assets/js/heritage-keynote-v5a.js?v=3" defer></script><!-- 🎤 présentation v5a : liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz -->
 <script src="assets/js/heritage-tableur.js?v=18" defer></script>
 <script src="assets/js/heritage-tableur-cibles.js?v=5" defer></script>
 <script src="assets/js/heritage-tableur-base.js?v=3" defer></script>
@@ -1890,7 +1894,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-site-web-cssjs-ref.js?v=1" defer></script>
 <script src="assets/js/heritage-site-web-html-attrs.js?v=1" defer></script>
 <script src="assets/js/heritage-site-web-blocs.js?v=9" defer></script>
-<script src="assets/js/heritage-site-web.js?v=30" defer></script>
+<script src="assets/js/heritage-site-web.js?v=31" defer></script>
+<script src="assets/js/heritage-site-web-v5a.js?v=1" defer></script><!-- 🌳 site familial complet : pages de personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR -->
 <script src="assets/js/heritage-desk-widgets.js?v=4" defer></script>
 <script src="assets/js/app-signaler.js?v=2" defer></script>
 <script src="assets/js/app-mises-a-jour.js?v=3" defer></script>

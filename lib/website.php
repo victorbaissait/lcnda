@@ -22,6 +22,8 @@ declare(strict_types=1);
  * exécuté), exécutées pour l'aperçu dans un PHP à part et isolé (lib/website_php.php). site.breakpoints : gardé pour l'éditeur.
  */
 
+require_once __DIR__ . '/website_v5a.php'; // 🌳 site familial complet : pages de personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR (v5a)
+
 const SITE_MAX = 20000000;      // octets de JSON
 const SITE_PAGES_MAX = 60;
 const SITE_HTML_MAX = 2000000;  // une page
@@ -343,6 +345,7 @@ function website_check(mixed $data): array
         }
     }
     $clean = ['v' => 1, 'pages' => $pages, 'css' => $cssClean, 'js' => website_js_clean($js), 'theme' => $theme, 'settings' => $settings, 'frozen' => $frozen ?: new stdClass(), 'files' => $files, 'breakpoints' => $bps];
+    if (isset($data['v5a']) && function_exists('website_v5a_clean')) { $clean['v5a'] = website_v5a_clean($data['v5a'], $removed); } // 🌳 v5a (lib/website_v5a.php)
     $first = ''; $blocks = 0;
     foreach ($pages as $p) {
         if ($first === '' && preg_match('#<h[1-2]\b[^>]*>(.*?)</h[1-2]>#is', $p['html'], $m)) { $first = mb_substr(trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 0, 120); }
@@ -1065,7 +1068,7 @@ function website_document(array $site, int $idx, string $body, ?string $css, ?st
     $h = $first . "<!doctype html>\n<html lang=\"" . website_e($site['settings']['lang']) . "\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
         . '<meta http-equiv="Content-Security-Policy" content="' . htmlspecialchars(website_csp($mode), ENT_COMPAT) . "\">\n<meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">\n"
         . '<title>' . website_e($title) . "</title>\n" . ($desc !== '' ? '<meta name="description" content="' . website_e($desc) . "\">\n" : '') . '<meta name="generator" content="LCNDA — Mon site web">' . "\n"
-        . ($css === null ? "<link rel=\"stylesheet\" href=\"css/style.css\">\n" : '<style>' . str_ireplace('</style', '<\/style', $css) . "</style>\n") . $xc . "</head>\n<body>\n" . $body . "\n";
+        . ($css === null ? "<link rel=\"stylesheet\" href=\"css/style.css\">\n" : '<style>' . str_ireplace('</style', '<\/style', $css) . "</style>\n") . $xc . (function_exists('website_v5a_head') ? website_v5a_head($site, $idx) : '') . "</head>\n<body>\n" . $body . "\n";
     if ($js === null) { $h .= ($live ? "<script src=\"js/carte-lcnda.js\" defer></script>\n" : '') . (!empty($extra['slider']) ? "<script src=\"js/diaporama-lcnda.js\" defer></script>\n" : '') . (trim($site['js']) !== '' ? "<script src=\"js/script.js\" defer></script>\n" : ''); }
     else { if ($live) { $h .= '<script>' . website_js_clean(website_live_map_js()) . "</script>\n"; } if (!empty($extra['slider'])) { $h .= '<script>' . website_js_clean(website_slider_js()) . "</script>\n"; } if (trim($js) !== '') { $h .= '<script>' . website_js_clean($js) . "</script>\n"; } }
     return $h . $xj . "</body>\n</html>\n";
@@ -1268,6 +1271,7 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
         $files['LISEZ-MOI.txt'] = $txt;
         $files['LISEZ-MOI.html'] = $htm;
     }
+    if (function_exists('website_v5a_extend') && website_v5a_state()) { website_v5a_extend($pdo, $site, $files, $sum, $img, $mode); } // 🌳 v5a : le site familial complet (lib/website_v5a.php)
     return ['files' => $files, 'summary' => $sum, 'extra' => $extra];
 }
 

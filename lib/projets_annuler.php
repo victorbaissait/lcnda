@@ -12,7 +12,8 @@ declare(strict_types=1);
 function project_undo_lib(): void { if (!function_exists('tresor_trash_keep')) { require_once __DIR__ . '/tresors.php'; } } // chargé seulement quand il sert
 
 /** les tables qu'on accepte de garder (rien d'autre n'entre par ici) */
-const PROJECT_UNDO_TABLES = ['montage_projects', 'audio_projects', 'retouch_projects', 'vector_docs', 'layout_documents', 'houses', 'slideshows', 'workbooks', 'photo_comparisons', 'tool_docs', 'scan_tool_projects', 'pdf_projects', 'workbook_versions'];
+const PROJECT_UNDO_TABLES = ['montage_projects', 'audio_projects', 'retouch_projects', 'vector_docs', 'layout_documents', 'houses', 'slideshows', 'workbooks', 'photo_comparisons', 'tool_docs', 'scan_tool_projects', 'pdf_projects', 'workbook_versions',
+    'cousinade_plan', 'act_tx_comments']; // 🧰 v4b : un élément d’organisation de cousinade (lib/cousinade_v4b.php), un commentaire de l’Atelier (lib/transcription_v4b.php)
 
 function project_undo_keep(PDO $pdo, string $table, int $id, array $extra = []): string
 {

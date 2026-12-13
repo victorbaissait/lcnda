@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 977 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1069 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -2660,6 +2660,30 @@ Yes: in “New game”, leave “🖼 Kings, Queens and Jacks with my ancestors�
 
 “↶ Undo” (or Ctrl+Z / ⌘Z) undoes moves without limit during the game. “💡 A possible move” shows in yellow a card to play and where to put it. “⬆ Move all up” sends to the foundations everything that can go there; “⟲ Same deal” replays the same cards from the start. Each game keeps your record (time and moves).
 
+### ☢ The bunker: what are the calendar holidays for?
+
+An option in the game settings (🎉, on at first). The game follows the calendar: the real date in a historical scenario, otherwise the day you started. The civic and seasonal holidays of the period fall on their date: New Year, carnival, the May tree, the summer bonfires (the music festival since 1982), 14 July (only after 1880), harvest, grape harvest. On the day, the log announces it and the ✨ button at the top offers “🎉 Celebrate”: a few rations (and some wood for a fire), and everyone in the bunker gains morale.
+
+### ☢ The bunker: how do Morse code messages work?
+
+An option in the settings (📡). With the radio and electricity or, before the radio, by telegraph (the town crier brings the telegrams) — never before 1850, nor during the siege of Paris (lines cut). Some mornings, a message arrives in dots and dashes: ✨ button at the top, the Morse table appears; type the word in plain text (3 tries) for help or information (water somewhere, a notebook of plans, food by messenger…). You can also code one call a day (SOS, WATER, FOOD): a friendly group answers most of the time.
+
+### ☢ The bunker: why do market prices change?
+
+With the 🏪 option (settings), the radio market offers follow, every morning, the season (wood and coal dear in winter, food cheaper after the harvests), shortages in the region (a few days) and the hard times of the scenario; a group that likes you (reputation 50 and over) gives a friend’s price, a wary group asks more. Prices that move are shown in the 📻 Radio tab and in the ✨ panel.
+
+### ☢ The bunker: how do I send a letter by pigeon?
+
+You need a dovecote (a rare plan) and the 🕊️ option in the settings. Four pigeons settle in it; ✨ button at the top (or 🗺️ Region tab): choose a group and the letter (ask for news, for help, offer peace). The answer comes back in a few hours depending on the distance, but a pigeon can get lost (storm, bird of prey, hostile gang). The groups also write of their own accord: news, or a request for help (answer in the 🗺️ Region tab). A young pigeon is ready every three days.
+
+### ☢ The bunker: what are the 1693, 1832, 1879 and 1930 scenarios?
+
+Four more historical scenarios, with the ancestors from your tree who were alive at that date (never a living person or a confidential record): the great famine of 1693-1694 (scarce and dear food), the cholera of 1832 in Paris (the disease gets into the shelter; filtering water protects), the great winter of 1879-1880 (the Seine freezes: wood, coal, the winter does not end before victory), the Tarn flood of March 1930 in Moissac (rain, flooded floors, rowing boat). To find out more: Wikipedia ↗ from the game’s ✨ panel.
+
+### ☢ The bunker: what is the daily challenge?
+
+On the home screen, “📅 Take up the daily challenge”: a seed drawn from the date, so the same game for everyone that day (same scenario, normal difficulty, medium town, same random draws). Choose who you play and hold out as long as possible: your record for the day is kept on this computer (never in the database), and the next day, a new challenge.
+
 ### ☢ The bunker: where can I see my achievements and my best games?
 
 The bunker is hidden in the archive room (photo lab, three clicks on the red lamp). On its home screen, or in the game (⋯ at the top, and at the end of a game): “🏆 Achievements and records”. About thirty achievements (hold out 30 days, ten inhabitants, no deaths, build everything, a winter without a stove, a birth, fend off 3 raids, all the plans found, ten items made, one per scenario won…), some hidden (“?”) until you earn them. Each achievement earned is announced at the bottom left and keeps its date; a table shows the best games (days held, inhabitants, scenario, difficulty). Everything stays on this computer, never in the database.
@@ -2703,6 +2727,54 @@ An option in the game settings (switch in the ⚙️ Settings tab, on at first).
 ### ☢ The bunker: how do I bring back more (bags, wheelbarrow, donkey, boat…)?
 
 What you bring back is counted by weight: water, metal and petrol are heavy, cloth, plants and medicines light. On each person’s back, in addition: rucksacks, back basket, trunk with straps. Only one vehicle per outing, the best for the day’s terrain: wheelbarrow (bad in mud), cart, sledge (only on snow), cargo bike, bike trailer, shopping trolley and reinforced pushchair (present day only, on the road), horse-drawn cart (with a horse: the biggest load), boat (only on water: flooded streets in 1910, riverbanks), mine cart (on rails laid towards a nearby place). Pack animals (donkey or mule, horse), found on farms or traded with a group, carry a lot (+5 with pack saddles and straps) but they have to be fed and watered (on expeditions, in the provisions) and they can get hurt. Vehicles wear out: eventually they need repairing, and you need a workbench. 📦 Supplies tab → “🚚 Transport”.
+
+### ☢ The bunker: what is the logbook?
+
+A game option (📖, on at first; switch in ⚙️ Settings). Every night at midnight, a page writes itself: the highlights of the day, who did what (in town, at the workshop, digging, on watch…), births and deaths, the season, rain and disasters. “⋯ → 📖 Logbook” (or the 🌳 Family tab): turn the pages with ← and →, or choose a day. “🖨 Print the booklet” makes a little book of it, and “📐 Improve in the layout studio” puts it in a new book with editable texts. The oldest pages are summarised so the game stays light (200 days at most).
+
+### ☢ The bunker: how do I rearrange or enlarge my bunker?
+
+Drag a facility onto another space (a space that is taken: the two swap), or click it → “↔ Move”. With the keyboard: Tab to the facility, then Alt + ← → (along the floor) or Alt + ↑ ↓ (from one floor to another). Moving costs nothing. With the “🧱 Enlarge the bunker” option, the “🧱 ＋ one space” button at the end of a floor adds a space to it (wood, metal, nails, glue; a little dearer each time, 3 extra spaces at most per floor); “↶ Undo” gives the materials back. Everything is also explained in “⋯ → 🧱 Arrange the bunker”.
+
+### ☢ The bunker: can I win by leaving the bunker?
+
+Yes, with the “🏘️ The great departure” option: “⋯ → The great departure…” shows what is needed (having held out 20 days, 3 adults, rations and water for everyone, 3 tools, plants to sow, everyone back home). The log warns you when you are ready. You choose the village’s name and leave: it is the end of the game, with a story and a summary (days underground, births, deaths, facilities, generations), to print. “↶ Undo” just after, if you clicked too fast.
+
+### ☢ The bunker: is there a calmer mode?
+
+Yes: the “🌙 Relaxed” difficulty (on the home screen or in ⚙️ Settings). No raiders at the hatch, no fire, only gentle events (heatwave, cold snap), and nobody dies a violent death: you can only pass away of old age. Needs drop more slowly, there are more supplies, fewer breakdowns, and sometimes a small joy (a blackbird singing, a basket in front of the hatch…).
+
+### ☢ The bunker: what is kept from one game to the next?
+
+With the “🎁 Heritage” option: at the end of a game (lost, or after the great departure), “🎁 Keep one thing for the next game…” offers a built item, a plan found, a skill (an inhabitant’s best skill) or an item from the family chest. Only one thing: it will be there at the start of the next game (the item already installed, the plan known, the skill with you, the item in the chest), and the home screen reminds you of it. The chest also knows two new kinds of items: 🌱 seeds (one more plant every day) and 🎻 a musical instrument (morale goes up every day). Kept on this computer (lcnda-bunker-heritage), never in the database.
+
+### ☢ The bunker: what happens when the elders die?
+
+With the “👨‍👩‍👧 Several generations” option: children learn a little of their parents’ trade (or an elder’s) every day, and when the one leading the bunker dies, one of their grown-up children (otherwise another adult) takes over 👑. The game goes on as long as one generation holds out; the log says when a generation dies out. “⋯ → 🌳 The bunker lineage” shows the tree: those from the start, those born underground, who leads, who died and when. With “🧓 Ageing”, babies grow up (one day = one year).
+
+### ☢ The bunker: what is the evening council?
+
+An option in the game settings (“🗳️ Evening council”, ticked at first, switch in the ⚙️ Settings tab). Some evenings around 7 p.m., a decision comes up: ration, let a stranger in, go out searching at night, hold a small party, share water with neighbours, big clean-up, keep watch. Each inhabitant votes according to their character (sociable, fearful, greedy…) and their trade: the banner above the bunker shows who votes for what and why. “✅ Yes” or “❌ No”: following the group’s opinion lifts morale a little, overriding it annoys those who thought otherwise (morale, how well they get on with you). With no answer before 11 p.m., nothing is decided.
+
+### ☢ The bunker: what are dreams for?
+
+With the “💭 Dreams and nightmares” option, every morning around 6 a.m. one or two inhabitants tell their dream, in the log and in their notebook: their village or their trade (taken from their record, never from a living person or a confidential record), a memory from the Family memory, the town of the period, someone who has gone… A good dream (more likely when morale is good) lifts morale and rests, gives a little experience or makes a place in the town appear on the map; a nightmare means a bad night’s sleep and lower morale.
+
+### ☢ The bunker: how do I stop the fever spreading from one person to another?
+
+With the “🚪 Quarantine room” option, fever spreads in the bunker (faster when people are dirty or the air is damp). Build the quarantine room (its plan is given at the workshop): someone ill with fever isolates there on their own and no longer infects anyone (two places, three at level 2); they come out cured. Isolation weighs a little on morale, except for loners. 📦 Supplies tab → “🏡 Bunker life”: who is isolated, who can still infect others.
+
+### ☢ The bunker: where does the damp come from, and how do I get rid of it?
+
+With the “💧 Damp and mould” option, the humidity (shown above the bunker) rises with rain, the number of inhabitants, the floors dug and rising water; it falls with heating in winter, the fan or the air filter, cleaning the duct and the dry summer air. Above 70%, mould spreads: food and plants spoilt every night (less with jars or a cool larder), coughing, health wearing down. 📦 Supplies tab: “🚪 Open the hatch to air out” (−20, every 4 h, cold in winter) or “🔥 Light the stove to dry” (1 wood, 6 h); the list says what makes the humidity rise or fall.
+
+### ☢ The bunker: how does the vegetable garden work?
+
+With the “🌱 Real vegetable garden” option: packets of seeds at the start (lettuces, carrots, potatoes, beans; tomatoes, cabbages and herbs to be found), a “🟫 Seed bed” plan given; the garden under a lamp, the greenhouse, the field and the herb garden also serve as beds. 📦 Supplies tab: choose what to sow in each bed. Every morning you water (1 L): two days without water and everything dries up. Each crop has its seasons: out of season, nothing grows outside (half under glass, under the lamp you need electricity). Manure from the animals makes things grow faster and yield more. At harvest time, rations or plants, and seeds to sow again. You find seeds in town, or swap them with the neighbours by radio.
+
+### ☢ The bunker: which extra animals can I have?
+
+With the “🐇 More animals” option: rabbits (they multiply and give rations from time to time) and a pig (it eats the peelings, so fewer rats), in addition to the dog, the cat, the hens, the goat and the pack animals. A farmer comes by the hatch once a day (📦 Supplies tab): one animal for food; you also sometimes find some at the farm. Every animal that is fed gives manure (the pig a lot): for the vegetable garden, or as compost (plants) without a garden. Six animals at most.
 
 ### How do I play battleships or cables?
 
@@ -2752,6 +2824,54 @@ No, never, and no setting allows it: shared, printed, exported (PNG, HTML) or se
 
 All the ✨ Treasures pages are laid out the same way: at the top, “← All treasures”, then the title; on the right the main button (blue), “⤓ Export ▾” and “🖨 Print”. “⤓ Export ▾” brings together the page’s formats (PNG image, SVG drawing, sound file, video…), “📐 Open in the layout” and, at the bottom, “📁 Store a copy in the media”. “🖨 Print” opens the app’s print window (preview, A4 or A5, ⤓ PDF). When the page has a preview, the settings are on the left and the preview on the right (one below the other on a phone).
 
+### Treasures: how do I choose the family shown, the dates or the names in a treasure?
+
+In a treasure, ⋯ → “⚙ Settings for this treasure…” (or right-click its card on the Treasures home page). At the top, “This treasure” or “All treasures”: a shared setting applies everywhere, and each treasure can have its own. There you choose the starting person, the whole database or only their family, the father’s or mother’s side, the number of generations, a period and a region; who is shown (spouses, brothers and sisters, cousins, people without dates, living people); the sensitive topics to hide (children who died young, wars, illnesses); the date format (12 March 1890, 12/03/1890 or the year only), the age, short place names or with the département; the names (CAPITALS, usual first name, SURNAME First name); the children’s version and the language of the treasure. Everything shows straight away, with ↶ Undo and ↺ Reset. “This treasure follows: …” says what the treasure takes into account; a treasure that reads its data its own way does not change.
+
+### Treasures: how do I freeze a treasure so that it no longer changes?
+
+⋯ → “⚙ Settings for this treasure…” → “Freeze or keep up to date” → “Frozen”: a copy of the tree is kept on this computer, and the treasure stays as it is even if you edit the records. “🔄 Update the frozen copy” remakes it as of today; “Always up to date” goes back to the live tree. In viewing mode, the up-to-date tree is always shown (without living people).
+
+### Treasures: what goes out when I send or share a treasure, and what are “My ready-made settings” for?
+
+In “⚙ Settings for this treasure…”, “What goes out when sharing” chooses, for 📤 Send to… and for the “🔗 Share a branch” file: photos or not, full dates, years only or nothing, full places, the département only or nothing. Living people and confidential records never go out, whatever the setting. “My ready-made settings” applies a set of settings in one click (👶 For children, 🤝 For a cousin, 🏡 Close family only) or those you saved under a name; they travel with 💾 Saved settings.
+
+### Treasures: how do I send a treasure to another tool, download it or rework it in the layout studio?
+
+In each open treasure, the ⋯ at the top right offers “📐 Improve in the layout studio” (for a poster, a map, a drawing or a page to print: the image at its own size, and the texts as editable blocks when possible), “📤 Send to…” and “⤓ Download…”. The app recognises by itself what the page shows: an image or a drawing, a text, a table, several photos, a sound; if there are several, it asks which one. Living people and confidential records never go out: their rows are removed, their names erased from drawings, and an image that shows one of them does not go out. In view-only mode, only ⤓ Download remains.
+
+### In which formats can I download an image, a text, a table or places?
+
+The “⤓ Download or copy” menu is the same wherever it appears. 📋 Copy puts the image, the text (with its formatting) or the table on the clipboard. An image: PNG, JPG, WebP, TIFF, GIF, SVG, PDF, and as a PowerPoint or LibreOffice Impress slide. A text: Word, LibreOffice, RTF, PDF (through the print preview), web page, Markdown, plain text, ePub e-book, and as slides. A table: CSV, Excel, LibreOffice Calc, JSON, web page, Markdown. Places: GPX (GPS), KML (Google Earth), GeoJSON. Dates: an .ics calendar. People: GEDCOM, without living people or confidential records. A sound: WAV, OGG, MP3. Everything is made on the computer; nothing goes online.
+
+### What do the new destinations of “📤 Send to…” offer?
+
+Besides the creation tools, “📤 Send to…” files away what you send: 🧺 in the basket, 📝 in a note on a record, 🕵️ in an investigation, 📒 in a new topic sheet, 📖 in the Family book, 🗺 on the map (places, or a table with latitude and longitude columns), 📌 pinned to the dashboard, 📊 as a chart (the Spreadsheet arranges the columns), 📅 in your calendar (an .ics file), 🎲 as a game (memory with images, quiz with a question / answer table or with people), 🎚️ in the Sound studio or 🔊 read aloud, 🪄 in one of your treasures, 🗂 kept in the media, or ⤓ downloaded in every format. Each one has its “↶ Undo”. Living people and confidential records never go out.
+
+### Treasures: how do I change the shape and colour of the portraits, or show a silhouette when there is no photo?
+
+In a treasure, ⋯ → “⚙ Settings for this treasure…” → “🖼 Portraits”: round, oval, square or in a frame; in colour, sepia or black and white; and, for a record without a portrait, a silhouette or the initials. “For all treasures” applies the same choice everywhere; “↶ Undo” goes back. The choice also applies when printing.
+
+### Treasures: how do I give a treasure a ready-made style (parchment, album, old newspaper, modern, for children)?
+
+In a treasure, ⋯ → “🎨 Design of this treasure…”: the “Ready-made styles” are at the top. One click applies the style (font, colours, blocks, background); everything can still be adjusted below, and “Apply to all treasures” puts it everywhere. “↶ Undo” right after.
+
+### Treasures: how do I set up printing (paper, margins, header, page numbers, title page)?
+
+In a treasure, ⋯ → “⚙ Settings for this treasure…” → “🖨 Print”: the paper (A4, A5, A3), the orientation, the margins, a header and a footer ({titre} and {date} are replaced automatically), page numbers and a title page with its title. The “🖨 Print” window then opens with these choices; “For all treasures” applies them everywhere.
+
+### Treasures: how do I make a booklet of several treasures with a table of contents?
+
+✨ Treasures → “📚 Make a booklet…” (below the search): give it a title, tick the treasures (“＋ My favourites”, “＋ My pinned ones”), order them with ↑, then “🖨 Print the booklet” (title page, table of contents, one chapter per treasure) or “📐 Improve in the layout studio” (automatic table of contents with page numbers, texts as editable blocks, images in frames).
+
+### Treasures: how do I pin a treasure at the top, or make it a menu tab?
+
+Right-click (or ⋯) on its card on the Treasures home page, or ⋯ in the open treasure: “📌 Pin to the top” shows it as a large tile above everything; “📑 Add as a menu tab” adds a shortcut to the top menu. The same choice removes them, with “↶ Undo”.
+
+### Treasures: how do I sort the home page, change the display or choose the treasure of the day?
+
+✨ Treasures → below the search: “Sort” (by folder, A to Z, most opened, recently opened, newest first) and “Display” (large cards, small cards, compact list, icons only). “⋯ More”: descriptions, “NEW” badge (a treasure that has arrived and that you have not opened yet), “Mark all as seen”. The “🎁 Treasure of the day” changes every day: “⚙ Choose” sets where it comes from: at random, from your favourites or your pinned ones, from a folder, always the same one, or none; “🎲 Another one” draws another.
+
 ### How do I make this month’s family letter (💌 Family letter)?
 
 ✨ Treasures → “💌 Family letter”: choose the month and it fills itself in (anniversaries, records and media added this month, a photo, an ancestor in the spotlight). Edit the text in the letter, then 🖨 Print, ⤓ PDF, ✉️ Ready email or 💾 Keep (Lists → “💌 Family letters”). Living people only get their first name and age.
@@ -2799,6 +2919,246 @@ All the ✨ Treasures pages are laid out the same way: at the top, “← All tr
 ### Treasures: how do I tell the story of the family’s migrations?
 
 ✨ Treasures → “🧳 The migration travel journal” follows a lineage (father to father, mother to mother, or the one that travelled most) from place to place: each stage, its date, the kilometres as the crow flies and a mini-map. “🗺 Show on the map” opens the app’s map; “⤓ Export ▾” gives the journal as PNG. Only places on the map count.
+
+### Treasures: how do I write two letters answering each other between two ancestors?
+
+✨ Treasures → “💌 Crossed letters”: choose who is writing and to whom. If both were alive at the same time, the letter is dated in the year richest in news (births, marriages, deaths in the family) and the other one answers it; otherwise it is a letter across time: the ancestor writes to a descendant they will never know, who answers. Both texts can be freely rewritten. “🖨 Print” gives the old-fashioned “crossed” version (the answer written across the first letter) or one letter per page; you choose the inks and the paper. None of it is a real letter, and no living person appears in it.
+
+### Treasures: how do I make a TV news bulletin for one year of the family?
+
+✨ Treasures → “📺 The period TV news”: choose the year (the one with the most news is suggested). The script is ready to read: the family’s births, marriages and deaths, the eldest member, a report on a trade, what was happening in France and in the world (the app’s list, each item with its source ↗, no politics or religion), the weather. Before 1949 it is called “newsreel” or “radio news”. “🔊 Read aloud” uses the computer’s voice; “⏺ Record myself” stores the sound in the media, then “🎚️ Open in the Sound studio” lets you rework it. Invented passages are marked “imagined”.
+
+### Treasures: how do I see a probate inventory in pictures?
+
+✨ Treasures → “📜 The illustrated probate inventory” takes the inventories from Lists → “Probate inventories”: room by room, each object is drawn (bed, wardrobe, cow, cauldron, linen…), with its quantity, its value at the time and, if you like, an estimate in today’s euros (🪙 Old-times converter, INSEE source ↗) or in days’ wages of a day labourer. It is an estimate, not a price. “🖨 Print” makes A4 pages; the CSV table is in “⤓ Export”. Inventories from living or confidential records never appear.
+
+### Treasures: how do I see the whole family of one year in a single photo?
+
+✨ Treasures → “📸 The imaginary family photo”: choose the year. The whole family alive at that time (or only one person’s close family) poses as silhouettes: adults standing at the back, the elders seated, children in front, with a caption of first names and ages. Tick “The faces from the portraits” to put the records’ photos in the heads. People still alive today are never shown. A4 landscape to print, PNG or SVG, and “📐” to rework it in the layout studio.
+
+### Treasures: how do I sum up an ancestor’s life in three emojis?
+
+✨ Treasures → “😀 Life in 3 emojis”: for each ancestor, three emojis taken from their record (🌾 their trade, 💍 their marriage, 👶 their children, 🧳 a great departure, 🎂 a long life…), with the reason for each. Type your own in “My emojis” (↶ Undo right after); they are kept on this computer. The “The ‘Guess who?’ game” mode shows three emojis and four names: find the right one. When printed, cards, with the name upside down if you want to play.
+
+### Treasures: how do I make the family book of “firsts” (first to pass the baccalauréat, first woman to vote…)?
+
+✨ Treasures → “🥇 The family book of ‘firsts’” searches the tree by itself: the first to pass the baccalauréat or get a diploma (“Diploma” event), the first man and the first woman to vote (“Voter” block in the records), the first to live in a big city, to move far away, to emigrate, to leave the land, the first schoolteacher, the first to celebrate their 90th birthday, the first born in the 20th century, the first marriage far from the village… Untick what you do not want; “🖨 Print” makes a small book, a cover then two ‘firsts’ per page. Only records that may be shown appear in it.
+
+### Treasures: how do I learn to read an old record by playing?
+
+✨ Treasures → “🔎 The apprentice archivist” writes a family birth, marriage or death record in the style of the old registers, from the records of deceased ancestors. Answer the questions (the name, the year, the place…), then “✔ Check”. “💡 A hint” highlights the passage in the record, “🔊 Read the record aloud” uses the computer’s voice, “📜 Old style” writes the year and the day in full. “🖨 Print” gives the record with its questions, then the answers.
+
+### Treasures: how do I write a secret message with a key taken from the tree?
+
+✨ Treasures → “🗝️ The family coded message”: write the message, choose the code (▦ the first-name grid, 🔢 the birth-year shift, 🔤 the surname alphabet) and the ancestor used as the key. The printed sheet gives the coded message, boxes to write the answer and a clue to find the key in the tree; “🔓 Decode” does the reverse. The message is not kept anywhere.
+
+### Treasures: how do I play the race through the generations?
+
+✨ Treasures → “🏁 The race through the generations”: a board that follows the timeline of the family’s years, from the oldest birth to today. Choose 2 to 4 teams, “🎲 Roll the die”; on a “?” square, a question taken from the tree: right, you move forward 2 squares; wrong, you go back one. “🖨 Print ▾” gives the board and the question cards.
+
+### Treasures: how do I run a fun poll during the family reunion?
+
+✨ Treasures → “🗳️ The family poll”: ready-made questions (who tells the best stories? the best dish?), your own as well, answers to add and one vote per click (“↶ Undo” if you made a mistake). “🖨 Print ▾”: the results poster or the ballot paper. The answers stay on this computer and are not shown in view-only mode.
+
+### Treasures: how do I make a stamp passport for the family reunion?
+
+✨ Treasures → “🎟️ The family reunion passport”: the name of the gathering, the year, the branches (the children of an ancestral couple) and the activities, one per line. “Print”: 🎟️ the passport (an A4 sheet folded into a booklet: cover, identity, stamps, encounters), ⭕ the sheet of stamps, 🎓 the great traveller’s diploma. Nothing is filled in in advance with the names of living people.
+
+### Treasures: how do I give each cousin an ancestor to research?
+
+✨ Treasures → “🤝 Research adoption” shows the ancestors of the line and what they are missing (date, place, parents, trade, photo…). Write the cousin’s first name and “🤝 Adopt”; “🖨 Print” gives the mission sheets with where to look. The tracking counts what has been found since the adoption; “✕ End the adoption” can be reversed with “↶ Undo”. The cousins’ first names stay on this computer.
+
+### Treasures: how do I make memory cards for an elderly relative?
+
+✨ Treasures → “🗂 Memory cards for the elders”: choose the elder, the close family or the line, 2 or 4 cards per page. Each card has a large portrait, the name written big, the relationship (“Your mother”), a simple sentence and a question to talk about; 🔊 reads the card aloud. Living people are not included, and the elder is never named, only the relationship.
+
+### Treasures: how do I print the family story in large print?
+
+✨ Treasures → “🔠 The large-print booklet”: one page per ancestor (portrait, dates, their life, the note from their record), in 16, 20, 24 or 28 points, sans-serif, on a white, cream or pale yellow background. Text that is too long moves to the next page by itself; 🖨 Print gives the PDF.
+
+### Treasures: how do I play a family story to listen to at bedtime?
+
+✨ Treasures → “🌙 Bedtime stories to listen to”: choose the ancestor, for little ones or for older children, the speed of the voice, one or three stories in a row. “▶ Listen to the story” reads sentence after sentence, lighting up the text; “⏹ Stop reading” stops it. It is the computer’s voice: nothing is sent over the Internet.
+
+### Treasures: how do I make a picture book for a toddler?
+
+✨ Treasures → “🧸 The toddlers’ picture book”: choose the child; each deceased ancestor has a square page with a large round photo and a single word (“Granny Rose”, the relationship or the first name). On screen, touch a picture to hear the word; print it in 14 or 19 cm squares to glue onto cardboard.
+
+### Treasures: how do I play “Who is speaking?”?
+
+✨ Treasures → “🗣 Who is speaking?” uses the recordings on the 🎧 wall of voices whose speaker is known (guided interviews, or the sounds you give a name to in “🏷 Say who is speaking…”). “▶ Listen” plays a short clip (5, 8 or 15 seconds); click the right portrait. The score shows at the end; the sounds stay on this computer.
+
+### Treasures: how do I see my ancestors’ golden and silver wedding anniversaries?
+
+✨ Treasures → “💍 The wedding anniversary book”: each dated marriage between two deceased ancestors, the years spent together, the anniversaries they were able to celebrate (silver, gold, diamond…, with the page of traditional names) and the next big anniversary of their marriage. To print, or as a table (CSV). Anniversaries of today’s couples are in the 🎂 Dates to celebrate widget.
+
+### Treasures: how do I make a paper fan with the ancestors?
+
+✨ Treasures → “🪭 The family fan”: choose the person, the number of generations (2 to 5), the edge text, the edge (scalloped, plain, with the sticks), the number of folds and the colours. The ancestors are written generation by generation (the father’s side on the left), the accordion folds are already drawn (dashes towards you, dots towards the back). 🖨 Print gives the sheet in landscape and the assembly page (sticks, two cardboard guards, a split pin). Living people and confidential records are never written; 📐 to touch up the texts in the layout studio.
+
+### Treasures: how do I make a music box strip with first names?
+
+✨ Treasures → “🎼 The music box strip”: the ancestors’ first names (editable, kept nowhere) become a tune, each letter a note of a scale that always sounds right, the vowels held longer. ▶ Listen plays it in the browser; then choose the box (15 or 30 notes), the length of a beat, the gap between notes and the width of the strip, and print the strips to punch (numbered, to stick end to end).
+
+### Treasures: how do I give a photo an old look (sepia, cyanotype, glass plate)?
+
+✨ Treasures → “🎞 The old-style photo”: choose a family photo (or a picture from the computer, which stays there), the process (sepia, cyanotype, glass plate, daguerreotype, autochrome: the colours of the retouching palettes), the strength, the grain, the darkened edges, the scratches, then the frame (carte de visite, cabinet card, oval, glass plate) and a caption. The slider compares before and after; ⤓ the aged photo or the before / after side by side; 📁 a copy in the media (not in view-only mode). The original is never changed.
+
+### Treasures: how do I make the almanac of one year of the family?
+
+✨ Treasures → “📔 The almanac of the year”: choose the year and the place. Page 1: the year’s weather (colder or warmer than its century, HadCET / Berkeley Earth), the price of bread and a day labourer’s daily wage (🪙 Old-times converter), the fairs within 30 km (Wikidata, Wikipedia) and what happened in the family. Page 2: the twelve months with full and new moons, the seasons, the work in the fields and a saying (chosen according to the family’s trades, with no religious feast). All the sources are under the preview, with their ↗.
+
+### Treasures: how do I print a deck of cards with the ancestors?
+
+✨ Treasures → “🂠 The family deck of cards”: 32 or 52 cards, one suit per branch (♠ ♥ the father’s parents, ♣ ♦ the mother’s); the ace is the grandparent, the king, queen and jack are ancestors from their branch, with their portrait (or the symbol). Nine cards per page, the backs arranged for double-sided printing, and a page with the court cards and two rules (war, the branches game). Only deceased ancestors.
+
+### Treasures: how do I find out which ancestors already bore a first name?
+
+✨ Treasures → “🔤 The ‘Where does your name come from?’ card”: write the first name (the list suggests the family’s), and if you like who the card is for (kept nowhere). Choose to count the first name alone, within a compound first name (Marie-Louise counts for Marie) or first names of the same family (Jean, Jeanne, Jeannette). The card shows the ancestors who bore it, from the oldest to the most recent, with the relationship, dates and place, as an A4 poster or a postcard.
+
+### Treasures: how do I find out an ancestor’s place in their village’s society?
+
+✨ Treasures → “🏛️ Their place in society”: choose the person. The page gathers the clues in the database — their occupation (and that of their father or father-in-law), whether or not they signed the marriage record, the value of their probate inventory (in today’s euros, via the 🪙 Old-times converter ↗), the censuses — and suggests an estimate on a five-step ladder, from the poorest to the notables. It then compares it with the family’s other records from the same place and the same period. It is only an estimate: ⤓ text, table, image, 🖨 A4 and 📐 layout.
+
+### Treasures: how far did an ancestor travel in their life?
+
+✨ Treasures → “🧭 The radius of a life”: the place furthest from their birth village (as the crow flies), from the places on their record that have a latitude and longitude, drawn as a bubble around the village. In dotted blue, the radius of their children, or of their children and grandchildren (“Compare with”), measured from the same village.
+
+### Treasures: how many relatives lived around an ancestor at each age of their life?
+
+✨ Treasures → “👨‍👩‍👧‍👦 The extended family at every age”: a year-by-year chart of the parents, grandparents, uncles and aunts, brothers and sisters, first cousins, spouse, children, nephews and nieces and grandchildren alive (those whose birth is known; with no date of death, they are counted up to 95). The “At the age of” slider shows their names. The printout gives the names every ten years.
+
+### Treasures: which epidemics, wars or terrible winters did an ancestor live through?
+
+✨ Treasures → “🌩️ What they lived through”: the crises from Lists → “Epidemics, wars, terrible winters” (and the ones you added there) that happened during their lifetime, where they lived or across France, with their age each time and the source ↗. Wars and epidemics can be hidden with ⋯ → “⚙ Settings for this treasure” → Sensitive topics (or the children’s version).
+
+### Treasures: how do I see the family’s widowhoods and remarriages?
+
+✨ Treasures → “💔 Widowhood and remarriage”: for one person or the whole family, who became a widower or widow, at what age, with how many children under 15, and how long before remarrying (in months if the dates are complete), with the average for widowers and for widows.
+
+### Treasures: how do I find the family’s orphans and who raised them?
+
+✨ Treasures → “🕯️ The family’s orphans”: every death of a parent before their children turned 15 or 21. For each one, what the papers say (a guardian recorded in the record’s network, a placement, a census in which the child lives with someone else), then the leads: the surviving parent (and their remarriage), the grandparents still alive, the older siblings already grown up, the uncles and aunts.
+
+### Treasures: how do I find out which children in the family were put out to a wet nurse?
+
+✨ Treasures → “🍼 Wet nurses and nursed children” gathers the “Put out to a wet nurse” placements (“Fostered child” block: where, with whom, how many kilometres away, the wage), the “Wet nurse” relationships in the network, the women of the family who were wet nurses, and the censuses. “All” adds the leads: a very young child who died far from their birthplace (hidden if “children who died young” are hidden in the treasure’s settings).
+
+### Treasures: where and at what age did my ancestors learn their trade?
+
+✨ Treasures → “🔨 The apprenticeship” brings together the “Apprenticeship” events, the “Apprenticeship master” relationships in the network, the apprentices in the censuses and the “apprentice” or “journeyman” occupations: the age, the place, the master, the journey from the birth village, on a small map, and the family’s “journeymen” who went through the same trade or the same town.
+
+### Treasures: how do I find the family’s servants?
+
+✨ Treasures → “🧹 In service”: every record whose occupation (on the record, in an “Occupation” event or in a census) is domestic servant, maid, valet, cook, coachman, farm girl or farm boy…, with the year, the age, the household where they served (the employer or the head of the census household) and the place.
+
+### Treasures: how do I see marriages between cousins in the tree?
+
+✨ Treasures → “🔗 Marriages between cousins” finds spouses who share an ancestor. For the chosen couple: the relationship path drawn out, the degree for the Church and for the Civil Code, the dispensation (recorded on an event, or to be requested from the diocese up to the 4th degree), their children’s “double link” (6 great-grandparents instead of 8 for first cousins) and the coefficient of inbreeding; then the list of all related couples.
+
+### Treasures: how do I make the book of my ancestors’ surnames?
+
+✨ Treasures → “📚 The family book of names”: each surname in the ancestry (or in the whole tree) has its page: how many bearers, from when to when, the ancestor who brought it into the line, the places on a small map, the other ways of spelling it (recorded on the records, or that sound the same in the database) and the spellings to try in the indexes. Its meaning comes from the Wiktionnaire when 🌾 Their terroir has already kept it; otherwise “🔤 Look up the meaning” searches for it online (never for a living or confidential person).
+
+### Treasures: how do I find out what share of my origins comes from each region?
+
+✨ Treasures → “🧩 My origins in shares”: each parent counts for half, each grandparent for a quarter… The birthplace of the most distant known ancestor of each branch is used, broken down by region, department, village or country, on the father’s side and on the mother’s side. An unknown parent leaves their share as “Not known yet”. It is a calculation on the tree, not a DNA test.
+
+### Treasures: how do I highlight the women in my ancestry?
+
+✨ Treasures → “👩 The women of the line”: all the women in the ancestry, or from mother to mother. For each one: her maiden name, her married names, the occupations recorded, her age at marriage and at her first child, and her signature when it has been found in a record (✍️ “Identify a signature” in the media viewer).
+
+### Treasures: how many cousins do I have?
+
+✨ Treasures → “🔢 How many cousins you have”: rank by rank (brothers and sisters, first cousins, second cousins…), those the tree knows and an estimate based on the average number of children per couple (the tree’s, or 2 to 5). People living today are counted, never named on anything printed.
+
+### Treasures: how do I make a poster of my relationship with a cousin?
+
+✨ Treasures → “🔗 The poster of our relationship”: choose two people; the poster shows the name of the relationship, the common ancestors at the top and the two paths down to each person, with the degree in the sense of civil law. A person living today only appears under the name you type (“Me”, “You”…), kept only on this computer. The calculation alone is also in Research → 🧬 Relationship.
+
+### Treasures: why can’t I find an ancestor under their first name?
+
+✨ Treasures → “🏷 First names used in life”: the first name in the record is not always the one used in life (“Marie Jeanne” called Jeanne). The list shows the ancestors where the trap is possible: other first names recorded on the record, several first names, a first name shared with brothers or sisters, and under which names to look for them as well, with research tips to print.
+
+### Treasures: how do I make an identity card for a branch of the family?
+
+✨ Treasures → “🪪 The identity card of a branch”: choose the ancestor who founded it. Front: the name, the founder, the cradle, since when, the number of generations; back: how many they are (people living today counted, never named), the favourite first names, the most frequent occupation. A novelty card, to cut out and laminate.
+
+### Treasures: how do I find the cradle village of my surname?
+
+✨ Treasures → “🏡 The cradle of the name”: choose the name; the app looks at where its bearers were born, married, lived and died, and keeps the place where the most generations followed one another, for the longest time. A poster with the timeline of the places and a small map.
+
+### Treasures: how do I show that a child has their grandmother’s eyes?
+
+✨ Treasures → “👀 Resemblances”: choose two people and their photos (the portrait, or a family photo where they have been tagged), what looks alike (the eyes, the smile… or your own words), then “＋ Add”. The pairs are kept on this computer, side by side, and print two per page. The app does not look for any face: you are the one who chooses; to compare closely, 🔍 Compare two photos.
+
+### Treasures: how do I find out how far back each branch of the family goes?
+
+✨ Treasures → “🌳 The deepest roots” looks, for each branch (the 2 parents, the 4 grandparents or the 8 great-grandparents of the starting person), for the oldest dated record of its ancestors: the year, the ancestor, the kind of record and the place. The poster draws one root per branch, longer the older the record; it can be printed and its texts edited in “📐 the layout”. Living people and confidential records never count.
+
+### Treasures: how do I prepare a visit to the departmental archives?
+
+✨ Treasures → “🏛️ The archive visit notebook” takes “What is missing?” (Research) and sorts it by repository: for the chosen repository, the records missing from the line, town by town, with the years, the series to search and the ten-year indexes. Note the shelfmark found in the inventory, tick “Seen” (↶ Undo); “🖨 Print” gives the notebook for the reading room, “⤓ Export” a table. Shelfmarks and ticked boxes stay on this computer. For a complete mission sheet: Lists → “Archive visit planner”.
+
+### Treasures: how do I ask for help on a forum without showing living people?
+
+✨ Treasures → “💬 The ready-made help-request message”: choose the ancestor (🧩 brick walls first), what you are looking for (their parents, their birth…) and the format (forum or social network). The message uses what the tree knows and what the Research log has already consulted, with no living person, no confidential record and none of your personal notes. Touch it up, then “📋 Copy the message”; “⋯ → 💾 Keep in ‘Help requests’” saves it as a draft in Lists (↶ Undo).
+
+### Treasures: what is the 5-generation challenge?
+
+✨ Treasures → “🏆 The 5-generation challenge” shows the 31 boxes from the starting person to the great-great-grandparents. Each box is worth 5 points (the person, the birth dated and placed, the death, the occupation, a photo) and each married couple 1 point: the percentage gives a medal (bronze at 50 %, silver at 75 %, gold at 90 %, trophy at 100 %). The list “Next boxes to fill” says what to look for; the table and the certificate can be printed. Points gained since the last visit are shown.
+
+### Treasures: how do I make a poster of the ancestors I cannot find?
+
+✨ Treasures → “🧩 The wall of mysteries” puts up wanted notices for the ancestors whose parents are unknown (the 🧩 brick walls in Research): what the tree knows about them and the clues found in the database (same name, witnesses). Choose “To resolve” or “All”, 4 or 6 mysteries per page, print and pin them on the wall during the family reunion. Personal notes are not printed; never a living person or a DNA match.
+
+### Treasures: how do I ask cousins whether they have family papers?
+
+✨ Treasures → “📮 ‘Do you have this document?’” writes the letter to the cousins: for the deceased ancestors of the line (2 to 5 generations), the missing papers (a photo, the family record book, the military record book, the death announcement, the marriage contract, letters…), with a box to tick for whoever has them. Untick what is not needed, add your own requests, sign; “⋯ → 📋 Copy the list” for an e-mail. What you type stays on this computer.
+
+### Treasures: how do I make a book with the transcribed records?
+
+✨ Treasures → “📖 The book of records” brings together the records that have a transcription (Lists → “Record transcriptions”) and are linked to an ancestor: a page with the image of the record, then its copied-out text, with the cover and the table of contents. Sort by date or by name, with or without the images; “🖨 Print” gives the book (⤓ PDF). A record linked to a living person or a confidential record never goes in.
+
+### Treasures: what was my ancestors’ dowry worth in today’s euros?
+
+✨ Treasures → “🪙 Dowries and marriage contracts” takes the “Marriage contract” deeds recorded in Lists → “🏠 Inheritances and estates”: the spouses, what each one brought (the dowry, the trousseau, the land…), the value at the time and an estimate in today’s euros calculated by the 🪙 Old-times converter (↗ for the details). A chart compares the dowries; everything can be printed (📐 Layout). Only deceased ancestors are named.
+
+### Treasures: how do I gather the family’s wills?
+
+✨ Treasures → “🖋 The family’s wills” takes the “Will” deeds from 🏠 Inheritances and estates, oldest first: who wrote it, at what age, how many years before their death, for whom and what they left (with today’s euros). Wills recorded in the tree are added. The deeds’ notes are never included, nor living people or confidential records.
+
+### Treasures: how do I show the family’s books?
+
+✨ Treasures → “📚 The family library” draws a bookshelf with the books from the family heirlooms, the probate inventories and the inheritances. Add your own (title, author, year, whose it was): they stay on this computer and can be removed with ↶ Undo. Choose the wood of the shelf, then print or keep the image.
+
+### Treasures: how do I go and photograph the ancestors’ birth houses?
+
+✨ Treasures → “📷 The birth houses to photograph” lists the birth villages of the deceased ancestors, with the address when it is recorded, on a map and in the order of a tour from nearest to nearest (with the kilometres). Tick the houses already photographed; the printed sheet has a box to stick each photo.
+
+### Treasures: how many inhabitants did my ancestors’ village have?
+
+✨ Treasures → “🏘️ The home village in figures” picks the village where the family lived the most (or the one you want): the population then and now recorded in the 🏘️ Village record, with its source, and what the tree counts there (births, marriages, deaths, names, occupations, years of presence). An A4 poster can be printed.
+
+### Treasures: how do I make a book for a relative’s 80th birthday?
+
+✨ Treasures → “🎂 The ‘80 years of life’ book”: choose the person celebrated (and type their first name if you like, it is not kept anywhere) and the age celebrated. One page per decade tells the story of the family, France and the world (each fact with its source ↗) and the novelties of the time, with lines for the guests’ memories. Everything can be edited (📐 Layout) and printed.
+
+### Treasures: how do I write a birthday or retirement speech?
+
+✨ Treasures → “🎤 The birthday or farewell speech” writes a ready-made speech (birthday, retirement or farewell; tender or funny) with the villages and the occupations of the deceased ancestors. Edit the text, have the computer’s voice read it so you can practise (🔊), then print it in large type.
+
+### Treasures: how do I make a quiz about the person being celebrated?
+
+✨ Treasures → “❓ The quiz about the person celebrated” asks multiple-choice questions about their family: where their parents and grandparents were born, their occupations, their years of birth. Add your own questions (one per line: the question? the answer). Play on screen with the score, or print the questions and the answers separately. Only deceased people are named.
+
+### Treasures: what is the spot-the-anachronism game?
+
+✨ Treasures → “🕵 Spot the anachronism” draws a street or a house in the year an ancestor turned 20 (or the year of your choice), with objects hidden in it that did not exist yet. Tap the intruders: the app says from when the object appeared. “👁 The solution” circles them; the scene prints in landscape, with the solution separately.
+
+### Treasures: how do I make sheets about the family’s trades for school?
+
+✨ Treasures → “🧑‍🏫 The family’s trades as school sheets” makes one A4 sheet per trade of the deceased ancestors: its definition (dictionary of old trades, sources ↗), its tools, who practised it, where and when, questions for the class and a box to draw in. Choose the ancestors (your line or the whole family), then print.
 
 ### How do I translate a record written in Latin?
 
@@ -2855,6 +3215,14 @@ It goes with it: its record, its animal record, its markings, sightings, health,
 ### How do I arrange a single record differently from the others?
 
 On the record: ⋯ → “⚙️ Arrange the sections…” → “For this record only”. The record shows it with a blue dot “Arrangement specific to this record”; “↺ Use the one for all records again” removes the exception (with “↶ Undo”). In Settings, the “Exception for …” frame does the same thing for the open record.
+
+### How do I stop showing a block on the record without going through Settings?
+
+On the record, ⋯ of the block → “👁 Stop showing this block…”, then choose “On all records” (offered first) or “On …’s record only”. The block disappears at once; “↶ Undo” brings it back. Your last choice is remembered for next time. “Only here” creates an arrangement of its own for this record: the record shows it with a blue dot, and “↺ Use the one for all records” removes the exception. Animal records: the same. Settings → Appearance → “Order and visibility of blocks” shows the same change. In view-only mode (kiosk) and for guests, the line does not appear.
+
+### How do I bring back a hidden block, or add a block to a record?
+
+At the bottom of the record: “＋ Add a block”. The window shows the blocks “Hidden on this record” (marked “hidden everywhere” or “hidden here only”), those “Not used yet” and ⭐ My blocks (those from the Block editor not placed yet). Choose at the bottom “on all records” or “on this record only”, then click a card: a hidden block returns to its previous place, a block never used goes to the bottom of the record, with “↶ Undo”. The 🔍 at the top finds a block by its name. No button in view-only mode (kiosk) or for guests.
 
 ### Where do I put the “＋ New sighting” button of an animal’s record?
 

@@ -29,7 +29,7 @@
     const store = {get(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }};
     const ANSWERS = [['', 'Sans réponse', 'grey'], ['yes', 'Oui', 'green'], ['maybe', 'Peut-être', 'yellow'], ['no', 'Non', 'red']];
     const answerOf = v => ANSWERS.find(a => a[0] === (v || '')) || ANSWERS[0];
-    const TABS = [['guests', '👥 Invités'], ['invit', '✉️ Invitations'], ['badges', '🏷 Badges'], ['tree', '🌳 Grand arbre'], ['day', '📅 Jour J'], ['stats', '📊 Chiffres']];
+    const TABS = [['guests', '👥 Invités'], ['invit', '✉️ Invitations'], ['badges', '🏷 Badges'], ['tree', '🌳 Grand arbre'], ['day', '📅 Jour J'], ['orga', '🗂 Organisation'], ['stats', '📊 Chiffres']]; // 🗂 v4b : budget, programme, tâches, sondage, covoiturage, carte, souvenirs, livret (heritage-cousinade-v4b.js)
     const DEFAULT_TEXT = 'Chère {foyer},\n\nLa famille se retrouve ! Tous les descendants de {ancetre} sont invités à « {titre} », le {date} à {lieu}.\n\nViens avec les tiens partager un repas, des photos et des souvenirs, et rencontrer les cousins de toutes les branches.\n\nMerci de répondre avant le {reponse_avant} : {contact}.\n\nÀ très bientôt !';
     const legacyAv = g => { const s = g.gender === 'male' ? 'm' : g.gender === 'female' ? 'f' : 'u'; const ini = `${String(g.first_name || '').trim()[0] || ''}${String(g.last_name || '').trim()[0] || ''}`.toUpperCase() || '?'; return g.portrait ? `<span class="pk-av ${s} cous-av"><img src="media/${encodeURIComponent(g.portrait)}" alt=""></span>` : `<span class="pk-av ${s} cous-av" aria-hidden="true">${esc(ini)}</span>`; };
     const avatar = (g, size = 34) => (g.person_id && UI()?.avatarOr ? UI().avatarOr({id: g.person_id, name: C().fullName(g), gender: g.gender}, size, legacyAv(g)) : legacyAv(g));
@@ -157,7 +157,7 @@
             ${d.hidden ? UI().notice('info', i18n(d.hidden > 1 ? '{n} n’apparaissent plus : sa fiche est devenue confidentielle (ou a été supprimée).' : '{n} n’apparaît plus : sa fiche est devenue confidentielle (ou a été supprimée).', {n: plural(d.hidden, 'invité')})) : ''}
             <div data-cous-tabbody></div></section>`;
         const body = w.querySelector('[data-cous-tabbody]');
-        ({guests: tabGuests, invit: tabInvit, badges: tabBadges, tree: tabTree, day: tabDay, stats: tabStats})[cur.tab](body, d);
+        ({guests: tabGuests, invit: tabInvit, badges: tabBadges, tree: tabTree, day: tabDay, stats: tabStats, orga: (b, dd) => (ext.cousinadeV4b ? ext.cousinadeV4b.tab(b, dd) : (b.innerHTML = UI().notice('info', i18n('Cet onglet n’est pas chargé.'))))})[cur.tab](body, d);
     }
     const saveOptions = async (patch, {quiet = false} = {}) => {
         const d = cur.data; let r; try { r = await post({op: 'options', id: d.id, patch}); } catch (e) { toast(e.message, 'error'); return null; }
@@ -703,5 +703,6 @@
         return {title: d.title || '', ancestor_name: d.ancestor_name || '', date_text: d.date_text || '', place_text: d.place_text || '',
             items: C().foyers(d.guests, {all}).map(f => ({key: f.key, name: f.name, prenoms: C().firstNames(f.members), address: f.address, person_ids: f.members.map(g => g.person_id).filter(Boolean), values: C().foyerValues(f, d, br)}))};
     }
+    ext.cousinadeInternals = {post, get, reload, branchesOf, branchOf, bySort, kinLines, get cur() { return cur; }}; // 🗂 pour l’onglet Organisation (heritage-cousinade-v4b.js)
     ext.cousinade = {open: openList, create: openProjectDialog, buildTree, badgePages, letterOf, reload, list: listProjects, households};
 })();

@@ -411,6 +411,14 @@ try {
         require_once __DIR__ . '/lib/outils_v3a.php';
         outils_v3a_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
+    if ($action === 'cousinade_v4b' || $action === 'cousinade_v4b_write') { // 🎉 cousinade v4b : budget, programme, tâches, sondage de date, covoiturage et hébergement, carte des invités, souvenirs (lib/cousinade_v4b.php)
+        require_once __DIR__ . '/lib/cousinade_v4b.php';
+        cousinade_v4b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'tx_v4b' || $action === 'tx_v4b_write') { // 📜 Atelier v4b : import ALTO / PAGE (parseur sûr), commentaires, relecture à plusieurs, registre entier (lib/transcription_v4b.php)
+        require_once __DIR__ . '/lib/transcription_v4b.php';
+        transcription_v4b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if ($action === 'ep' || $action === 'ep_write') { // 🔎 Enquête photo : enquêtes, images et calques, indices, conclusion, aides (lib/enquete_photo.php)
         require_once __DIR__ . '/lib/enquete_photo.php';
         ep_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
@@ -450,6 +458,8 @@ try {
     if (!$isWrite && in_array($action, ['website_preview', 'website_export', 'website_export_check'], true)) { // 🌐 Mon site web : aperçu isolé, .zip, résumé (lib/website.php)
         website_dispatch($pdo, (string) $action, $_GET);
     }
+    if ($isWrite && $action === 'website_v5a') { website_v5a_dispatch($pdo, is_array($payload) ? $payload : []); } // 🌳 site familial complet : vérifier, fabriquer le .zip (lib/website_v5a.php)
+    if ($isWrite && $action === 'keynote_v5a_privacy') { keynote_v5a_privacy_dispatch($pdo, is_array($payload) ? $payload : []); } // 🎤 page HTML autonome : ce qui peut y paraître, fiches refaites sans personne cachée (lib/slideshows_v5a.php)
     if (in_array($action, ['website_php_run', 'website_live_put', 'website_live'], true)) { // 🐘 pages PHP exécutées à part, aperçu en direct dans un autre navigateur (lib/website_php.php)
         require_once __DIR__ . '/lib/website_php.php';
         website_php_dispatch($pdo, (string) $action, $isWrite, $isWrite ? $payload : $_GET);
@@ -1399,6 +1409,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-faire-part', 'genealogie-sceau-plus', 'genealogie-photo-compare', // 🧰 outils v2a : faire-part, signatures et sceaux, comparer des photos (heritage-vector-cards.js, heritage-vector-seal.js, heritage-photo-compare.js)
         'genealogie-montage-v3a', 'genealogie-anim-v3a', // 🧰 outils v3a : montage (arrêt sur image, envers, LUT, masques, générique, relief, couleurs, aperçu léger) et Studio d’animation (transitions, particules, texte sur tracé, globe, bandeaux nom) (heritage-montage-v3a.js, heritage-anim-v3a.js)
         'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
+        'genealogie-cousinade-v4b', 'genealogie-transcription-v4b', // 🧰 outils v4b : cousinade (organisation : budget, programme, tâches, sondage, covoiturage, carte, souvenirs, livret) et Atelier de transcription (ALTO / PAGE, lignes, commentaires, relecture, registre entier) (heritage-cousinade-v4b.js, heritage-transcribe-v4b.js)
+        'genealogie-presentation-v5a', 'genealogie-site-v5a', // 🧰 outils v5a : présentation (liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz) et site familial complet (personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR) (heritage-keynote-v5a.js, heritage-site-web-v5a.js)
         'genealogie-retouch-outils', 'genealogie-enquete-outils', // 🧰 outils v3b : retouche (yeux rouges, densité, couleurs, histogramme, objectif, fréquences, découpe, fusion) et enquête (ELA, histogramme, déflouter, visages à plusieurs âges, rapport PDF, son) (heritage-retouch-outils.js, heritage-enquete-photo-outils.js, heritage-enquete-son.js)
     ];
 }

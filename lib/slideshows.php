@@ -11,6 +11,8 @@ declare(strict_types=1);
  * nettoyé ici (longueurs, nombres, couleurs, polices, fichiers des médias seulement, petites images data: sûres).
  */
 
+require_once __DIR__ . '/slideshows_v5a.php'; // 🎤 v5a : liens, répétition, commentaires, voix off, sous-titres, quiz de chaque diapositive
+
 const SLIDESHOW_MAX = 8000000; // une présentation (Keynote) peut garder de petites images collées (data:)
 
 function slideshows_ensure(PDO $pdo): void
@@ -214,6 +216,7 @@ function keynote_clean_slide(array $s): ?array
             + (($bd['fx'] ?? '') === 'path' ? ['pk' => in_array($bd['pk'] ?? '', ['line', 'arc', 'wave', 'zigzag', 'loop'], true) ? $bd['pk'] : 'line', 'dx' => kn_num($bd['dx'] ?? 400, -4000, 4000, 400), 'dy' => kn_num($bd['dy'] ?? 0, -4000, 4000, 0)] : []);
     }
     $r['builds'] = $builds;
+    if (function_exists('keynote_v5a_clean_slide') && ($v5 = keynote_v5a_clean_slide($s['v5a'] ?? null))) { $r['v5a'] = $v5; } // 🎤 v5a (lib/slideshows_v5a.php)
     return $r;
 }
 function keynote_clean_show(array $show): array

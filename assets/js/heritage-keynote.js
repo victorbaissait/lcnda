@@ -427,7 +427,7 @@
 .pp .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#8e8e93}.pp .box{position:relative;overflow:hidden;background:#000;border-radius:8px;min-height:0}
 .pp .notes{overflow:auto;background:#2c2c2e;border-radius:8px;padding:12px 14px;line-height:1.45;white-space:normal}.pp .muted{color:#8e8e93}
 .pp ul{list-style:disc;padding-left:1.2em;margin:.2em 0}.pp ol{padding-left:1.4em;margin:.2em 0}`;
-    function openPlayer(show, {start = 0, name = '', onExit, presenter = false} = {}) {
+    function openPlayer(show, {start = 0, name = '', onExit, presenter = false, ...more} = {}) {
         const [W, H] = dims(show), order = show.slides.map((s, i) => i).filter(i => !show.slides[i].skip);
         if (!order.length) { toast(i18n('Aucune diapositive à montrer (toutes sont sautées ?).'), 'error'); return; }
         let pos = order.findIndex(i => i >= start); if (pos < 0) pos = 0;
@@ -450,6 +450,8 @@
             hiddenAt(s, at).forEach(id => { const el = L.querySelector(`[data-kn-o="${CSS.escape(id)}"]`); if (el) el.style.visibility = 'hidden'; }); L._idx = order[i]; return L; };
         const finishAll = () => { transH?.finish(); transH = null; running.forEach(h => h.finish()); running = []; };
         const cur = () => show.slides[order[pos]];
+        // 🎤 v5a (heritage-keynote-v5a.js) : liens entre diapositives, répétition minutée, voix off, sous-titres, quiz
+        const V5 = ext.keynoteV5a?.player?.({show, dlg, pv, stage, W, H, order, opts: more, goto: (i, o) => enter(i, o), get pos() { return pos; }, next: () => next(), prev: () => prev(), exit: () => exit()});
         function armAuto() { clearTimeout(autoT); const s = cur(); if (!s?.auto) return; autoT = setTimeout(() => next(), Math.max(.3, num(s.dur, 5)) * 1000 / (steps.length - si + 1)); }
         function runStep() { running = runBuilds(layer, cur(), steps[si], W, H); si++; armAuto(); presenterUpdate(); }
         function afterEnter() { if (si === 0 && steps.length && steps[0][0].start !== 'click') runStep(); else armAuto(); }
@@ -463,6 +465,7 @@
             else { prevL?.remove(); afterEnter(); }
             $('[data-pidx]').textContent = `${pos + 1} / ${order.length}`;
             presenterUpdate();
+            V5?.enter?.(order[i], layer);
         }
         function next() {
             if (transH) { transH.finish(); return; }
@@ -476,6 +479,7 @@
         function prev() { if (ended) { ended = false; cover.hidden = true; return; } if (transH) transH.finish(); enter(Math.max(0, pos - 1), {at: pos > 0 ? 'end' : 'start', trans: false}); }
         function setCover(kind) { if (!cover.hidden && cover.classList.contains('is-' + kind)) { cover.hidden = true; return; } cover.hidden = false; cover.className = `kn-pcover is-${kind}`; cover.textContent = ''; }
         function exit() {
+            V5?.exit?.(order[pos]);
             finishAll(); clearTimeout(autoT); clearInterval(pTimer); mediaStop(layer); music?.pause();
             window.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', fit);
             try { if (pw && !pw.closed) pw.close(); } catch (_) {}
@@ -515,6 +519,7 @@
         /* ─── touches, souris, pointeur laser ─── */
         function onKey(e) {
             if (e.target?.closest?.('input,textarea,select')) return;
+            if (V5?.key?.(e)) { e.preventDefault(); e.stopPropagation(); return; }
             const k = e.key; let used = true;
             if (/^[0-9]$/.test(k)) typed = (typed + k).slice(-4);
             else if (k === 'Enter' && typed) { enter(clamp(Number(typed) - 1, 0, order.length - 1), {trans: false}); typed = ''; }
@@ -538,7 +543,7 @@
         dlg.addEventListener('cancel', e => { e.preventDefault(); exit(); });
         pv.addEventListener('pointermove', e => { if (laser) { laserEl.style.left = e.clientX + 'px'; laserEl.style.top = e.clientY + 'px'; } hud.classList.add('is-on'); clearTimeout(hudT); hudT = setTimeout(() => hud.classList.remove('is-on'), 1800); });
         pv.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { const a = b.dataset.p; if (a === 'next') next(); if (a === 'prev') prev(); if (a === 'exit') exit(); if (a === 'laser') toggleLaser(); if (a === 'presenter') openPresenter(); if (a === 'help') $('[data-help]').hidden = !$('[data-help]').hidden; return; }
-            if (e.target.closest('video[controls],audio[controls],[data-help]')) return; next(); });
+            if (e.target.closest('video[controls],audio[controls],[data-help]')) return; if (V5?.click?.(e)) return; next(); });
         pv.addEventListener('contextmenu', e => { e.preventDefault(); if (!window.LCNDA_UI?.contextMenu) return prev(); window.LCNDA_UI.contextMenu(e, [{icon: '←', label: i18n('Diapositive précédente'), shortcut: 'ArrowLeft', run: prev}, {icon: '→', label: i18n('Diapositive suivante'), shortcut: 'ArrowRight', run: next}, '-', {icon: '×', label: i18n('Quitter la présentation'), shortcut: 'Échap', run: exit}]); }); // K14 : le menu de l'app (plus de « clic droit = diapo précédente »)
         fit(); requestAnimationFrame(fit); setTimeout(fit, 250);
         enter(pos, {trans: false});
@@ -553,7 +558,7 @@
         const s = {mode: 'keynote', aspect: show.aspect || p.aspect, w: num(show.w, 1920), h: num(show.h, 1080), theme: THEMES[show.theme] ? show.theme : p.theme, colors: show.colors && typeof show.colors === 'object' ? show.colors : {}, fonts: show.fonts && typeof show.fonts === 'object' ? show.fonts : {}, music: show.music || null, musicVol: num(show.musicVol, .5), loop: !!show.loop};
         s.slides = (Array.isArray(show.slides) ? show.slides : []).filter(x => x && typeof x === 'object').map(x => ({id: x.id || uid('s'), type: 'kn', layout: x.layout || 'blank', bg: x.bg && typeof x.bg === 'object' ? x.bg : {type: 'theme'}, trans: x.trans && typeof x.trans === 'object' ? x.trans : {type: p.trans, dur: p.transDur, dir: 'l'}, dur: num(x.dur, 5),
             objs: (Array.isArray(x.objs) ? x.objs : []).filter(o => o && TYPE_LABEL[o.t]).map(o => ({...o, id: o.id || uid(), x: num(o.x), y: num(o.y), w: Math.max(1, num(o.w, 100)), h: Math.max(1, num(o.h, 100))})),
-            builds: (Array.isArray(x.builds) ? x.builds : []).filter(b => b && b.obj).map(b => ({id: b.id || uid('b'), ...b})), notes: String(x.notes || ''), section: String(x.section || ''), skip: !!x.skip, auto: !!x.auto, noMaster: !!x.noMaster}));
+            builds: (Array.isArray(x.builds) ? x.builds : []).filter(b => b && b.obj).map(b => ({id: b.id || uid('b'), ...b})), notes: String(x.notes || ''), section: String(x.section || ''), skip: !!x.skip, auto: !!x.auto, noMaster: !!x.noMaster, ...(x.v5a && typeof x.v5a === 'object' && !Array.isArray(x.v5a) ? {v5a: x.v5a} : {})})); // 🎤 v5a : gardé tel quel (heritage-keynote-v5a.js, nettoyé côté serveur)
         s.master = {objs: (Array.isArray(show.master?.objs) ? show.master.objs : []).filter(o => o && TYPE_LABEL[o.t] && o.t !== 'link').map(o => ({...o, id: o.id || uid()}))};
         return s;
     }
@@ -1181,6 +1186,10 @@
                 const n = normalize({...show, slides: list}).slides; if (adopt) { show.slides = n; cur = 0; } else { show.slides.splice(cur + 1, 0, ...n); cur = cur + n.length; } // la suite d'un import se range après
                 sel = new Set(); paintAll(); commit(); }};
         ext.keynoteCurrent = ctl; // l'éditeur ouvert (pour les essais et les autres outils)
+        // 🎤 v5a (heritage-keynote-v5a.js) : de quoi redessiner, noter dans l'historique, aller à une diapositive, lire avec des options
+        ctl.v5a = {paintAll: () => paintAll(), commit: (now = true) => commit(now), goSlide: i => goSlide(i), stopEdit: () => { if (editing) stopEdit(); }, sel: () => [...sel], ro: () => !!(document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly')),
+            play: (start, o = {}) => { if (editing) stopEdit(); return openPlayer(show, {start, name: $('[data-kn-name]').value, onExit: i => { if (!closed && Number.isInteger(i)) goSlide(i); }, ...o}); }};
+        ext.keynoteV5a?.opened?.(ctl);
         window.LCNDA_UI?.onPrintKey?.(dlg, () => { if (editing) stopEdit(); exportPrint(show, ctl.name, false, cur); }); // L1 : ⌘P
         /* ─── E3 : une seule fenêtre d'export ─── */
         async function exportDialog() {
