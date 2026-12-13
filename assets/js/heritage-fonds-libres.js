@@ -203,7 +203,7 @@
             <h4>${esc(T('À propos des données'))}</h4><p class="muted">${esc(T('Licences lues le {d} sur la page officielle de chaque source (ou dans la fiche de métadonnées du service). Seules les tuiles affichées sont demandées, jamais en masse ; aucun nom ni aucune personne n’est envoyé.', {d: READ}))}</p>
             <div class="cplus-scroll"><table class="data-table lfc-table"><thead><tr><th>${esc(T('Fond'))}</th><th>${esc(T('Attribution sur la carte'))}</th><th>${esc(T('Licence'))}</th><th>${esc(T('Source'))}</th><th>${esc(T('Aperçu'))}</th></tr></thead>
             <tbody>${FONDS.map(row).join('')}${EXISTING.map(ex).join('')}</tbody></table></div>
-            <h4>${esc(T('Pas ajoutés comme fonds (seulement un lien)'))}</h4><ul class="hist-ul">${LINKS_ONLY.map(l => `<li>${link(l.url, l.label + ' ↗')}<br><small class="muted">${esc(T(l.why))}</small></li>`).join('')}</ul>
+            <h4>${esc(T('Pas ajoutés comme fonds (seulement un lien)'))}</h4><ul class="hist-ul">${LINKS_ONLY.map(l => `<li>${link(l.url, T(l.label))}<br><small class="muted">${esc(T(l.why))}</small></li>`).join('')}</ul>
             <p class="muted">${esc(T('Sans Internet, les cartes passent toutes seules au fond « Hors ligne » : la carte du monde Natural Earth (domaine public, livrée avec l’app, 0,4 Mo) et les contours des communes de ta base.'))}</p></section>`;
     }
     function injectPanel() {

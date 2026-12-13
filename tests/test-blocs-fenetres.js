@@ -115,7 +115,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
         }, sel);
         const checkLook = (r, name, {cols = 5, wide = true} = {}) => {
             assert.match(r.cls, /\bblk-pick\b/, `${name} : la classe commune`);
-            if (wide) assert.ok(r.width >= 1650 && r.width <= 1700, `${name} : large (${r.width} px)`);
+            if (wide) assert.ok(r.width >= 1490 && r.width <= 1500, `${name} : large, la largeur commune des grandes fenêtres (--modal-win-w, 1500 px depuis 627d58c) (${r.width} px)`);
             assert.strictEqual(r.cols, cols, `${name} : ${cols} colonnes (${r.cols})`);
             assert.deepStrictEqual(r.card, {tag: 'BUTTON', ico: true, title: true, bold: true, desc: true, dir: 'column', radius: '0px', border: 'solid'}, `${name} : icône en haut, titre en gras, une phrase`);
             assert.strictEqual(r.radios, 0, `${name} : pas de bouton radio`);

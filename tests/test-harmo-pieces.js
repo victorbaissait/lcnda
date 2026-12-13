@@ -78,7 +78,9 @@ const hits = (re, skip = []) => files.filter(f => !skip.includes(f)).flatMap(f =
         // permis : ce qui est collé dans un texte de l'utilisateur (📎 Insérer, choix d'une liste), une vignette ou une épingle de carte,
         // un fichier qu'on télécharge (⤓), un lien posé par l'utilisateur dans une mise en page imprimée
         const OK = [/^app-inserer\.js$/, /^app-listes-choix\.js$/, /^heritage-layout\.js$/];
-        const bad = files.filter(f => !OK.some(r => r.test(f))).flatMap(f => [...all[f].matchAll(RE)].filter(m => !/↗/.test(m[2]) && !LOCAL.test(m[0]) && !/<img\b|<svg\b|^\s*\$\{inner\}/.test(m[2]) && !/^\s*(\$\{i18n\(')?⤓/.test(m[2]) && !/class="cplus-pin"/.test(m[1]))
+        // (même chose pour le lien qu'on a écrit soi-même dans un champ « 🅰️ Texte mis en forme » : l'assainisseur le garde tel quel, ${kids} = le texte de l'utilisateur)
+        const userText = (f, m) => f === 'heritage-champs-textes.js' && /^\$\{kids\}$/.test(m[2]);
+        const bad = files.filter(f => !OK.some(r => r.test(f))).flatMap(f => [...all[f].matchAll(RE)].filter(m => !userText(f, m) && !/↗/.test(m[2]) && !LOCAL.test(m[0]) && !/<img\b|<svg\b|^\s*\$\{inner\}/.test(m[2]) && !/^\s*(\$\{i18n\(')?⤓/.test(m[2]) && !/class="cplus-pin"/.test(m[1]))
             .map(m => `${f}:${all[f].slice(0, m.index).split('\n').length}: ${m[0].slice(0, 110)}`));
         assert.deepEqual(bad, [], 'lien vers un autre site sans « ↗ » : UI.extLink(adresse, nom du site)');
         const n = files.reduce((k, f) => k + (all[f].match(/LCNDA_UI\.extLink\(/g) || []).length, 0);

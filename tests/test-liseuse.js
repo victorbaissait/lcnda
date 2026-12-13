@@ -168,6 +168,10 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForFunction(() => !document.fullscreenElement && !document.querySelector('.lis'));
         });
         await t('🖼 « Voir la ligne de l’image » dans le bloc Transcription : éteinte au départ, puis le morceau d’image de chaque ligne ; à 390 px au-dessus de la ligne', async () => {
+            // (Chromium sans écran garde parfois la fenêtre « plein écran » après exitFullscreen, alors que document.fullscreenElement
+            //  est déjà vide : setViewportSize refuse ensuite. La fenêtre est remise à l’état normal, la page n’y est pour rien.)
+            { const cdp = await p.context().newCDPSession(p); const {windowId} = await cdp.send('Browser.getWindowForTarget');
+                const {bounds} = await cdp.send('Browser.getWindowBounds', {windowId}); if (bounds.windowState !== 'normal') await cdp.send('Browser.setWindowBounds', {windowId, bounds: {windowState: 'normal'}}); await cdp.detach(); }
             await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('genealogie-liseuse')); l.lineImg = false; localStorage.setItem('genealogie-liseuse', JSON.stringify(l)); location.hash = '#documents/1'; });
             await p.waitForSelector('#workspace [data-ong-act] [data-ong-lineimg]', {timeout: 15000});
             assert.equal(await p.getAttribute('#workspace [data-ong-lineimg]', 'aria-pressed'), 'false');

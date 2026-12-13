@@ -45,7 +45,7 @@
 .map-marker.cop-hl { outline: 3px solid var(--cop-hl, #d9480f); outline-offset: 3px; z-index: 4; }
 
 /* ＋ Créer une option */
-dialog.cop-dialog { width: min(720px, calc(100vw - 24px)); max-width: calc(100vw - 24px); border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 6px 6px 0 var(--blue-bright, #2b59c3); padding: 0; }
+dialog.cop-dialog { width: var(--modal-m); max-width: calc(100vw - 24px); border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 6px 6px 0 var(--blue-bright, #2b59c3); padding: 0; }
 .cop-form { display: grid; gap: 12px; padding: 16px 20px; min-width: 0; }
 .cop-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
 .cop-line[hidden] { display: none; }

@@ -46,7 +46,7 @@
     const soonMount = () => { if (!mountTm) mountTm = requestAnimationFrame(runMounts); };
     const mount = fn => { const id = `fxi${Math.random().toString(36).slice(2, 10)}`; MOUNT.set(id, fn); setTimeout(soonMount, 0); return id; };
     new MutationObserver(() => { if (MOUNT.size) soonMount(); }).observe(document.documentElement, {childList: true, subtree: true});
-    const later = fn => { const id = mount(async host => { try { host.innerHTML = await fn(); } catch (e) { host.innerHTML = none('Calcul impossible pour cette fiche.'); } }); return `<div id="${id}"><p class="muted">${esc(T('Chargement…'))}</p></div>`; };
+    const later = fn => { const id = mount(async host => { try { host.innerHTML = await fn(); } catch (e) { host.innerHTML = none('Calcul impossible pour cette fiche.'); } }); return `<div id="${id}">${window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`}</div>`; };
 
     if (!document.getElementById('h-fxi-css')) {
         const st = document.createElement('style'); st.id = 'h-fxi-css';
@@ -290,7 +290,7 @@
         const other = arr(detail.partners).length === 1 ? detail.partners[0] : null, od = other ? pd(other.death_date, other.death_year) : null, both = od && dn(od) <= dn(d);
         return `<div class="h-fxi"><p><strong>${esc(T('À son décès ({d}) : {n} en vie', {d: F.dateText(d) || String(d.y), n: F.plural(left.length, 'enfant', 'enfants')}))}</strong>${gone ? ` <small>${esc(T('({n} mort(s) avant)', {n: String(gone)}))}</small>` : ''}</p>
             <ul>${rows.map(r => `<li>${personBtn(r.c)} — ${r.age === -1 ? esc(T('né(e) après sa mort (enfant posthume)')) : esc(ageTxt(r.age))}${r.age !== null && r.age < 15 ? ` <small>🕯 ${esc(T('orphelin(e)'))}</small>` : ''}</li>`).join('')}</ul>
-            ${young.length ? `<p>${esc(T('{n} de moins de 15 ans : orphelins de {who}', {n: String(young.length), who: T(both ? 'père et de mère' : roleOf(me, 'père', 'mère'))}))}</p>` : `<p class="muted">${esc(T('Aucun enfant de moins de 15 ans.'))}</p>`}</div>`;
+            ${young.length ? `<p>${esc(T('{n} de moins de 15 ans : orphelins de {who}', {n: String(young.length), who: T(both ? 'père et de mère' : roleOf(me, 'père', 'mère'))}))}</p>` : `${window.LCNDA_APP.empty(T('Aucun enfant de moins de 15 ans.'))}`}</div>`;
     }
     /** 18 💔 veuvages et remariages : ses unions dans l'ordre, la mort du conjoint, le délai avant la suivante, l'écart d'âge */
     function widowHtml(detail) {
@@ -400,7 +400,7 @@
             if (calc === 'tree3' && f.quarters) {
                 const pid = num(detail?.person?.id);
                 const id = mount(async host => { if (!pid) return; try { const L = lineage[pid] ||= await A().api('lineage', {id: pid, asc: 3, desc: 0}); host.innerHTML = quartersHtml(L, pid); } catch (e) { host.textContent = e.message; } });
-                return `<div class="bpp-auto" data-bpp-calc="tree3"><span class="section-label">🤖 ${esc(f.label)}</span><div id="${id}">${pid ? `<p class="muted">${esc(T('Chargement…'))}</p>` : ''}</div></div>`;
+                return `<div class="bpp-auto" data-bpp-calc="tree3"><span class="section-label">🤖 ${esc(f.label)}</span><div id="${id}">${pid ? `${window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`}` : ''}</div></div>`;
             }
             if (!ASYNC[calc] && !SYNC[calc]) return orig ? orig(f, b, detail) : '';
             const me = detail?.person; let html;

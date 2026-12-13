@@ -152,7 +152,7 @@ function extractActions(dir = JS) {
         }
         // 3. api.php?action=x (fetch, liens de téléchargement, images) ; pas les « /w/api.php?action=parse » de Wikipédia
         for (const m of src.matchAll(/(?<![\w/.])api\.php\?action=([a-z][a-z0-9_]*)/g)) {
-            const before = src.slice(Math.max(0, m.index - 200), m.index), fe = before.match(/(fetch|sendBeacon)\(\s*[`'"][^`'"]*$/);
+            const before = src.slice(Math.max(0, m.index - 200), m.index), fe = before.match(/(fetch|sendBeacon)\(\s*(?:new URL\(\s*)?[`'"][^`'"]*$/); // (fetch(new URL('api.php?action=…', location.href), {method: 'POST'…}) : heritage-site-web-v5a.js)
             add(m[1], fe && (fe[1] === 'sendBeacon' || isPost(callArgs(src, m.index - fe[0].length + fe[1].length + 1))) ? 'POST' : 'GET', f);
         }
     }

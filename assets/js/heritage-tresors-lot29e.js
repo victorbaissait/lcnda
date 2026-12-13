@@ -67,7 +67,7 @@
     let lifeP = null, lifeAt = 0;
     Z.life = T => { if (!lifeP || Date.now() - lifeAt > 20000) { lifeAt = Date.now(); lifeP = T.api('tresor29e', {what: 'life'}).catch(() => ({})); } return lifeP; };
     window.addEventListener('lcnda:data-changed', () => { lifeP = null; });
-    /** les réglages « ⚙ Réglages de ce trésor » (sujets délicats, version enfants) */
+    /** les réglages « ⚙️ Réglages de ce trésor » (sujets délicats, version enfants) */
     Z.prefs = key => { try { return ext.tresorPrefs?.(key) || {}; } catch (_) { return {}; } };
     const safe = p => H().safe(p);
     Z.alive = (p, y) => B().alive(p, y);
@@ -264,7 +264,7 @@
         if (!list.length) { host.innerHTML = T.empty(i18n('Il faut au moins une personne datée dans l’arbre.'), {icon: '🌩️'}); return; }
         const P = Z.prefs('ce-qu-il-a-traverse'), def = Z.pick(T, tr, list, p => Z.crises(tr, p, crises, P).length);
         const hidden = [(P.wars || P.kids) && i18n('les guerres'), (P.ills || P.kids) && i18n('les épidémies')].filter(Boolean);
-        const pg = Z.page(host, T, {key: 'ce-qu-il-a-traverse', intro: `<p class="h-l21-note">${esc(i18n('Les épidémies, les hivers terribles, les famines, les crises et les guerres de son vivant, là où il vivait (ou dans toute la France), avec son âge à ce moment-là. La liste vient de Listes → « Épidémies, guerres, hivers terribles » (on peut y ajouter celles du village).'))}</p>${hidden.length ? `<p class="h-l21-note" data-cr-hidden>${esc(i18n('Cachés par « ⚙ Réglages de ce trésor → Sujets délicats » : {list}.', {list: T.and(hidden)}))}</p>` : ''}`,
+        const pg = Z.page(host, T, {key: 'ce-qu-il-a-traverse', intro: `<p class="h-l21-note">${esc(i18n('Les épidémies, les hivers terribles, les famines, les crises et les guerres de son vivant, là où il vivait (ou dans toute la France), avec son âge à ce moment-là. La liste vient de Listes → « Épidémies, guerres, hivers terribles » (on peut y ajouter celles du village).'))}</p>${hidden.length ? `<p class="h-l21-note" data-cr-hidden>${esc(i18n('Cachés par « ⚙️ Réglages de ce trésor → Sujets délicats » : {list}.', {list: T.and(hidden)}))}</p>` : ''}`,
             controls: Z.personSel(T, list, def),
             draw: form => { const p = Z.chosen(tr, form, def), rows = Z.crises(tr, p, crises, P), end = Z.end(p), span = Math.max(1, end - p.by), W = 640, rowH = 24, Hh = 60 + rows.length * rowH, sx = a => H().r(30 + a / span * (W - 60)), x = H().x;
                 let s = `<rect width="${W}" height="${Hh}" fill="#fff"/><rect x="30" y="18" width="${W - 60}" height="10" fill="#111"/>`;

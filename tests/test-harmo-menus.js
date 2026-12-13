@@ -83,7 +83,10 @@ step('K14 : « ⋯ » ouvre toujours le menu de l’app ; le clic droit aussi', 
     // 🧺 clic droit sur un bouton panier : ouvre le menu de l'app « Dans quel panier ? » (bkBtn → take → askBasket → UI.menuAt)
     const bk = ([f, , l]) => f === 'heritage-connexions.js' && /bkBtn\(e\.target\)/.test(l);
     if (cm.some(bk)) assert.match(all['heritage-connexions.js'], /UI\(\)\.menuAt\?\.\(ptOf\(anchor\), rows, \{title: n > 1 \? T\('Dans quel panier \? \(\{n\}\)'/);
-    for (const [f, n, l] of cm.filter(x => !bk(x))) assert.ok(/contextMenu|e => e\.preventDefault\(\)\);/.test(l) || /contextMenu/.test(all[f].split('\n').slice(n - 1, n + 6).join('\n')) || viaMethod(f, l) || viaFunction(f, n), `${f}:${n}`);
+    // 🎲 jeux de grille (app-jeu-*.js, démineur, logimages, casse-tête : depuis le 11-12) : le clic droit sur la grille est un coup du jeu
+    // (drapeau, croix, valeur précédente), comme le clic gauche ; il bloque le menu du navigateur sans ouvrir de menu
+    const gameMove = ([f, , l]) => /^app-jeu-/.test(f) && /^\s*board\.addEventListener\('contextmenu', (e|ev) => \{/.test(l) && /\.preventDefault\(\)/.test(l);
+    for (const [f, n, l] of cm.filter(x => !bk(x) && !gameMove(x))) assert.ok(/contextMenu|e => e\.preventDefault\(\)\);/.test(l) || /contextMenu/.test(all[f].split('\n').slice(n - 1, n + 6).join('\n')) || viaMethod(f, l) || viaFunction(f, n), `${f}:${n}`);
     assert.doesNotMatch(all['heritage-keynote.js'], /contextmenu', e => \{ e\.preventDefault\(\); prev\(\); \}/);
     assert.match(all['app-ui.js'], /UI\.menuAt = \(anchor, items, \{title = '', onClose = null, at = null, id = '', reorder = true\}/);
 });

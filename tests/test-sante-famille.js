@@ -133,7 +133,9 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             assert.match(ged, /0 HEAD/); assert.ok(!ged.includes(SECRET), 'santé dans le GEDCOM par défaut');
             const ged2 = await getText('export_gedcom', { gedcom_version: '7', health: '1' });
             assert.ok(ged2.includes(SECRET), 'la case du GEDCOM'); assert.match(ged2, /2 TYPE Handicap/);
-            const site = php(`require 'tests/api_functions.php'; echo website_block_html($pdo, ['kind' => 'person', 'person' => 3], fn($x) => '');`);
+            // (depuis cd31c07, le site ne publie aucune personne peut-être vivante : Rose, sans aucune date, y serait cachée ;
+            //  on lui donne un décès en 1880 le temps de l'appel, annulé ensuite, pour que son bloc soit vraiment fabriqué)
+            const site = php(`require 'tests/api_functions.php'; $pdo->beginTransaction(); $pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,year) VALUES('person',3,(SELECT id FROM event_types WHERE gedcom_tag='DEAT' LIMIT 1),'1880',1880)")->execute(); echo website_block_html($pdo, ['kind' => 'person', 'person' => 3], fn($x) => ''); $pdo->rollBack();`);
             assert.equal(site.status, 0, site.stderr); assert.match(site.stdout, /MAZEL|Rose/i, 'le bloc de la fiche est bien produit'); assert.ok(!site.stdout.includes(SECRET));
             const ms = await getText('mode_simple_data'); assert.ok(ms.length > 50); assert.ok(!ms.includes(SECRET), 'mode simple');
             const fam = await getText('export_csv', { type: 'persons' }).catch(() => ''); assert.ok(!fam.includes(SECRET));

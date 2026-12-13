@@ -352,7 +352,7 @@
             let yy = cy + 12; const put = (txt, size, attrs = '', max = 4) => { const l = wrap(txt, Math.floor(w / (size * 0.5))).slice(0, max); if (!txt || yy + l.length * size * 1.25 > cy + h - 1) return; t += H().lines(r(cx + 3), r(yy), l, size, 1.25, attrs); yy += l.length * size * 1.25 + 1.2; };
             if (mo.season) put(`☼ ${mo.season}`, 2.8, `fill="${ink}" font-weight="700"`, 2);
             put(mo.work, 2.8, '', 3);
-            if (mo.dicton) put(`« ${mo.dicton.text} »`, 2.8, 'font-style="italic" fill="#333"', 5);
+            if (mo.dicton) put(`« ${mo.dicton.text} »`, 2.8, 'font-style="italic" fill="#333" data-i18n-off', 5); // (un vieux dicton français cité tel quel, avec sa source : pas traduit)
             mo.fam.slice(0, 2).forEach(f => put(`✦ ${f.text}`, 2.6, `fill="${ink}"`, 2)); });
         t += `<circle cx="20" cy="287" r="1.4" fill="#fff" stroke="#222" stroke-width="0.3"/><text x="23" y="288" font-size="2.8">${x(i18n('pleine lune'))}</text><circle cx="45" cy="287" r="1.4" fill="#222"/><text x="48" y="288" font-size="2.8">${x(i18n('nouvelle lune'))}</text><text x="190" y="288" text-anchor="end" font-size="2.4" fill="#666">${x(i18n('Dictons : Wikipédia, pages des jours (CC BY-SA 4.0) · lune calculée, à un jour près'))}</text>`;
         return [p1, H().a4(t)]; };
@@ -371,7 +371,7 @@
                 if (D.clim) srcs.push(`🌡 ${Z.link(D.clim.url, D.clim.key === 'CET' ? 'Met Office HadCET' : 'Berkeley Earth')} <span class="h-l28d-src">(${esc(D.clim.licence || '')})</span>`);
                 if (D.bread || D.wage) srcs.push(`🥖 ${esc(i18n('🪙 Convertisseur d’autrefois'))} ${AF?.SOURCE_URL ? Z.link(AF.SOURCE_URL, 'INSEE') : ''}`);
                 D.fairs.forEach(f => srcs.push(`🐄 ${esc(f.n)} ${f.frwiki ? Z.link(`https://fr.wikipedia.org/wiki/${encodeURIComponent(String(f.frwiki).replace(/ /g, '_'))}`, 'Wikipédia') : ''} ${Z.link(`https://www.wikidata.org/wiki/${f.q}`, 'Wikidata')}`));
-                D.months.filter(m => m.dicton).forEach(m => srcs.push(`🌦 ${esc(m.label)} : « ${esc(m.dicton.text)} » ${Z.link(m.dicton.url, m.dicton.day)}`));
+                D.months.filter(m => m.dicton).forEach(m => srcs.push(`🌦 ${esc(m.label)} : <span data-i18n-off>« ${esc(m.dicton.text)} »</span> ${Z.link(m.dicton.url, m.dicton.day)}`));
                 out.insertAdjacentHTML('beforeend', `<div class="h-l28d-box" data-al-src><h3>${esc(i18n('Les sources de l’almanach'))}</h3><ul>${srcs.map(sx => `<li>${sx}</li>`).join('')}</ul><p class="h-l28d-src">${esc(i18n('Les travaux des mois sont des repères généraux de la campagne d’autrefois ; la lune est calculée (à un jour près).'))}</p></div>`); }}, 'almanach-annee');
         void c;
     }

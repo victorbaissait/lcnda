@@ -235,7 +235,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(tmp) });
                         assert.equal(byKey[k], l, k);
                     assert.ok(rows.every(([, , l]) => !/^[＋+]/.test(l)), 'un seul signe : l’icône de l’outil (K11)');
                     const d = await p.evaluate(() => ({ ok: window.LCNDA_EXT.shortcuts.validTarget('create:house'), bad: window.LCNDA_EXT.shortcuts.validTarget('create:<b>'), desc: window.LCNDA_EXT.shortcuts.describe('create:montage') }));
-                    assert.equal(d.ok, true); assert.equal(d.bad, false); assert.deepEqual([d.desc.icon, d.desc.label, d.desc.what], ['🎬', 'Nouveau montage', 'Créer · Montage vidéo']);
+                    assert.equal(d.ok, true); assert.equal(d.bad, false); assert.deepEqual([d.desc.icon, d.desc.label, d.desc.what], ['✂️', 'Nouveau montage', 'Créer · Montage vidéo']); // ✂️ : l’icône du Montage vidéo depuis 91a0bfd (écran des Outils)
                 });
                 await t(`[${tag}] raccourcis : choisis dans la fenêtre, puis un clic ouvre l’outil sur une nouvelle chose`, async () => {
                     await p.evaluate(async () => { await window.LCNDA_APP.setModule('dashboard'); });

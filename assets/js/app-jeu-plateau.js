@@ -118,6 +118,18 @@
             if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'h' && o.onHint && (o.hints?.() ?? 0) > 0 && !over()) { e.preventDefault(); o.onHint(); return; }
             o.keys?.(e);
         }, {signal: api.signal});
+        // ⌘Z / Ctrl+Z dans une partie : le ↶ du jeu, avant le raccourci de l'app (« Annuler la dernière modification d'une fiche », app.js,
+        // écouté sur document en capture : il passait avant et défaisait une fiche au lieu du coup) ; data-own-undo : le ⌘Z du menu aussi
+        host.dataset.ownUndo = 'screen';
+        window.addEventListener('keydown', e => {
+            if (!host.isConnected || !host.offsetParent) return;
+            if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || String(e.key || '').toLowerCase() !== 'z') return;
+            const t = e.target, inHost = t && t.nodeType === 1 && host.contains(t), loose = !t || t === document.body || t === document.documentElement || t === document || t === window;
+            if (!inHost && !loose) return;
+            if (t && t.closest?.('input, textarea, select, [contenteditable], dialog, .ui-actmenu') || document.querySelector('dialog[open]')) return;
+            e.preventDefault(); e.stopPropagation();
+            if (!paused && o.canUndo?.()) o.onUndo?.();
+        }, {capture: true, signal: api.signal});
         // le chrono ne compte pas quand la partie n'est pas à l'écran
         const vis = () => { if (document.hidden && !paused) self.pause(true); };
         document.addEventListener('visibilitychange', vis, {signal: api.signal});

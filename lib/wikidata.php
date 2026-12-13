@@ -47,7 +47,7 @@ function wikidata_apply(PDO $pdo, array $d): array
     assert_person_unlocked($pdo, $id);
     $items = is_array($d['items'] ?? null) ? array_slice($d['items'], 0, 30) : [];
     if (!$items) { throw new LcndaBadInput('Coche au moins une chose à ajouter.'); }
-    $p = $pdo->prepare('SELECT gender, occupation, wikidata_id FROM persons WHERE id=?'); $p->execute([$id]); $before = $p->fetch(PDO::FETCH_ASSOC) ?: [];
+    $p = $pdo->prepare('SELECT gender, occupation, wikidata_id, living_status FROM persons WHERE id=?'); $p->execute([$id]); $before = $p->fetch(PDO::FETCH_ASSOC) ?: [];
     $placesBefore = (int) $pdo->query('SELECT COALESCE(MAX(id),0) FROM places')->fetchColumn();
     $done = ['events' => [], 'notes' => [], 'person' => $before, 'places_from' => $placesBefore];
     $added = [];
@@ -124,6 +124,8 @@ function wikidata_undo(PDO $pdo, array $d): array
     foreach (array_map('intval', (array) ($r['notes'] ?? [])) as $nid) { $pdo->prepare("DELETE FROM notes WHERE id=? AND entity_type='person' AND entity_id=?")->execute([$nid, $id]); }
     $b = (array) ($r['person'] ?? []);
     $pdo->prepare('UPDATE persons SET gender=?, occupation=?, wikidata_id=? WHERE id=?')->execute([(string) ($b['gender'] ?? 'unknown'), (string) ($b['occupation'] ?? ''), (string) ($b['wikidata_id'] ?? ''), $id]);
+    // un décès ajouté a passé la fiche en « Décédé » (add_event) : le statut d'avant revient avec l'↶ Annuler
+    if (isset($b['living_status'])) { $pdo->prepare('UPDATE persons SET living_status=? WHERE id=?')->execute([(string) $b['living_status'], $id]); }
     // les lieux créés pour l'occasion et que plus rien n'utilise
     $from = (int) ($r['places_from'] ?? 0); $to = (int) ($r['places_to'] ?? 0);
     if ($to > $from) { $pdo->prepare('DELETE FROM places WHERE id > ? AND id <= ? AND id NOT IN (SELECT place_id FROM events WHERE place_id IS NOT NULL)')->execute([$from, $to]); }

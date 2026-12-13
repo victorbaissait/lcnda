@@ -198,7 +198,7 @@
         const total = list.reduce((t, i) => t + i.votes, 0);
         const dg = ext.openDialog({eyebrow: i18n('TABLEAU'), title: i18n('🗳 Les votes'), submitLabel: i18n('Fermer'), onSubmit: () => true,
             body: list.length ? `<p class="muted">${esc(i18n('{n} votes en tout. Clic sur une ligne : la montrer sur le tableau.', {n: total}))}</p><ol class="bv4-votes">${list.map(i => `<li><button type="button" class="link-button" data-bv4-see="${esc(i.id)}">${esc(labelOf(c, i))}</button><b>👍 ${Number(i.votes) || 0}</b><span class="bv4-bar" style="width:${Math.round(Number(i.votes) * 100 / Number(list[0].votes)) || 0}%"></span></li>`).join('')}</ol>${ro ? '' : `<button type="button" class="button small secondary" data-bv4-reset>${esc(i18n('↺ Remettre les votes à zéro'))}</button>`}`
-                : `<p class="muted">${esc(i18n('Aucun vote pour l’instant : clic droit sur un élément → « 👍 Voter », ou 🪄 Organiser → « 👍 Voter pour le choix ».'))}</p>`,
+                : `${window.LCNDA_APP.empty(i18n('Aucun vote pour l’instant : clic droit sur un élément → « 👍 Voter », ou 🪄 Organiser → « 👍 Voter pour le choix ».'))}`,
             onOpen: d => d.addEventListener('click', e => {
                 const s = e.target.closest('[data-bv4-see]'); if (s) { const it = V.byId(s.dataset.bv4See); d.close?.(); if (it) { V.setSel([it.id]); V.render(); V.focusOn([it], 1); } return; }
                 if (e.target.closest('[data-bv4-reset]')) { if (!canWrite(c)) return; const before = list.map(i => [i.id, i.votes]); list.forEach(i => { delete i.votes; }); V.render(); V.commit(); d.close?.();

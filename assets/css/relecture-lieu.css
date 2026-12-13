@@ -25,7 +25,7 @@
 .rl-fix { white-space: nowrap; }
 .rl-none { margin: 0; color: var(--muted, #6d6d6d); font-size: 13px; }
 .rl-more { margin: 0; }
-.completion-score .rl-open { margin-left: 12px; }
+.completion-score .rlf-open { margin-left: 12px; } .completion-score:has(> .rlf-open) { flex-wrap: wrap; } /* (« rl-open » est déjà la boîte du réseau local, reseau-local.css) */
 @media (max-width: 480px) {
     .rl-line { grid-template-columns: auto minmax(0, 1fr); }
     .rl-fix { grid-column: 2; justify-self: start; }

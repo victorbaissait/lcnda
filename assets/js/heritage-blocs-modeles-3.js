@@ -238,7 +238,7 @@
         + '.m3-dot{position:absolute;transform:translate(-50%,-50%);min-width:14pt;height:14pt;line-height:14pt;text-align:center;font:bold 8pt sans-serif;background:#fff;border:1.5pt solid #111;border-radius:0}'
         + '.m3-legend,.m3-dates{margin:3pt 0;padding-left:0;list-style:none}.m3-legend li,.m3-dates li{display:flex;gap:6pt;border-bottom:1px solid #ccc}.m3-num,.m3-date{min-width:14mm;font-weight:bold}.m3-calc .ui-badge{margin-right:6pt}';
 
-    /* ═════════ 🤖 pour les blocs des Personnes : 📏 âges et écarts, ➕ total des nombres ═════════ */
+    /* ═════════ 🤖 pour les blocs des Personnes : 📏 âges et écarts, ∑ total des nombres ═════════ */
     const fmtNum = n => (Math.round(n * 100) / 100).toLocaleString(document.documentElement.lang || 'fr-FR', {maximumFractionDigits: 2});
     const numOf = v => { const s = String(v ?? '').replace(/\s/g, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null; };
     const txtOf = v => (v && typeof v === 'object' ? String(v.text || v.name || v.n || '') : String(v ?? ''));
@@ -260,7 +260,7 @@
             + (span ? `<p class="m3-span" data-m3-span><span class="m3-lab">${esc(T('Du premier au dernier'))}</span><b>${esc(gapText(span))}</b></p>` : '')
             + (ref ? '' : `<p class="muted"><small>${esc(T('Sa naissance n’est pas dans sa fiche : les âges ne sont pas calculés.'))}</small></p>`);
     }
-    const CALCS3 = [['gaps', '📏 Âges, durées et écarts (d’après les dates du bloc)'], ['total', '➕ Total des nombres du bloc']];
+    const CALCS3 = [['gaps', '📏 Âges, durées et écarts (d’après les dates du bloc)'], ['total', '∑ Total des nombres du bloc']];
     function hookBpp() {
         const B = ext.bpp; if (!B || B.m3) return;
         B.m3 = true;

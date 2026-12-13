@@ -118,8 +118,9 @@ async function run(viewport) {
         out.cards = await ev(() => [...document.querySelectorAll('.tc-page [data-tc-crit] [data-tc-card]')].map(c => c.dataset.tcCard));
         out.cardLook = await ev(() => { const c = document.querySelector('.tc-page [data-tc-crit] .tc-cc'), s = getComputedStyle(c), h = getComputedStyle(c.querySelector('h3')); return {radius: s.borderRadius, border: s.borderTopWidth, shadow: s.boxShadow, head: h.backgroundColor}; });
         out.dataOff = await ev(() => document.querySelector('.tc-page [data-tc-crit] [data-tc-part="data"]')?.checked);
-        // l'onglet qui garde encore des « bientôt » (les critères « fam », « pers », « work » en ont fait de vrais critères)
-        for (const k of ['jobs', 'mil', 'goods', 'dna', 'ctx', 'work', 'quality', 'expert']) { await tab(k); if (await p.$('.tc-page [data-tc-crit] .is-soon')) break; }
+        // plus aucun « bientôt » (24be553 : tous devenus de vrais critères) : on les compte dans chaque onglet
+        out.soonAll = 0;
+        for (const k of ['jobs', 'mil', 'goods', 'dna', 'ctx', 'work', 'quality', 'expert']) { await tab(k); out.soonAll += await ev(() => document.querySelectorAll('.tc-page [data-tc-crit] .is-soon').length); }
         out.soon = await ev(() => { const s = [...document.querySelectorAll('.tc-page [data-tc-crit] .is-soon')]; return {n: s.length, aria: s.every(x => x.getAttribute('aria-disabled') === 'true'), inputs: s.flatMap(x => [...x.querySelectorAll('input, select')]).every(i => i.disabled), why: s.every(x => (x.title || '').length > 10), txt: s.map(x => x.textContent).join(' ')}; });
         await tab('jobs');
         await p.fill('.tc-page [data-tc-crit] [data-tc-text="metier"]', 'meunier');
@@ -216,7 +217,7 @@ async function run(viewport) {
     t(`[${tag}] ■ Arrêter`, () => { assert.ok(out.stopped.shown, JSON.stringify(out.stopped)); assert.ok(out.stopped.hidden); assert.match(out.stopped.after, /Arrêtée|résultat/); });
     t(`[${tag}] 🌍 pendant une guerre`, () => { const n = (out.war.groups || []).filter(g => g.key === 'persons').flatMap(g => g.items.map(i => i.t)); assert.ok(n.some(x => /Jacques DURAND/.test(x)), JSON.stringify(n)); assert.ok(!n.some(x => /Pierre LACOMBE/.test(x)), 'sans date : pas « pendant » ' + n.join()); });
     t(`[${tag}] 15 onglets, cartes au nouveau dessin`, () => { assert.equal(out.tabs.length, 15, out.tabs.join()); assert.ok(out.cards.length >= 4); assert.equal(out.cardLook.radius, '0px'); assert.equal(out.cardLook.border, '2px'); assert.notEqual(out.cardLook.shadow, 'none'); assert.equal(out.dataOff, false); });
-    t(`[${tag}] « bientôt » : désactivé, avec la raison`, () => { assert.ok(out.soon.n > 0); assert.ok(out.soon.aria); assert.ok(out.soon.inputs); assert.ok(out.soon.why); assert.match(out.soon.txt, /bientôt/); });
+    t(`[${tag}] « bientôt » : il n’en reste plus aucun (24be553), dans aucun onglet`, () => { assert.equal(out.soonAll, 0); assert.equal(out.soon.n, 0); });
     t(`[${tag}] volet → barre : métier:meunier + étiquette`, () => { assert.match(out.mirror.bar, /^meun\* métier:meunier$/); assert.ok(out.mirror.chip.some(c => /^f:metier=.*meunier/.test(c)), 'étiquettes : ' + out.mirror.chip.join()); assert.ok(out.mirrorHits.some(x => /Jean MAZAUD/.test(x)), out.mirrorHits.join()); });
     t(`[${tag}] barre → volet, ✕ et ↶ Annuler`, () => { assert.equal(out.back, 'tisserand'); assert.equal(out.unchip.trim(), ''); assert.ok(out.undo1); assert.equal(out.undoBar, 'métier:tisserand'); });
     t(`[${tag}] ↶ Tout effacer + ↶ Annuler`, () => { assert.equal(out.cleared.trim(), 'meun*'); assert.ok(out.undo2); assert.equal(out.restored, 'meun* année:1780..1800 métier:meunier'); });

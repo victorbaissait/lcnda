@@ -638,7 +638,7 @@
         }
         function drawList() {
             $('[data-ms-title]').textContent = st.media ? `🖼 ${st.media.title || st.media.filename}` : T('Aucune image : choisis-en une.');
-            $('[data-ms-list]').innerHTML = st.shapes.map((s, i) => `<li class="${i === st.sel ? 'is-on' : ''}" data-ms-i="${i}"><span aria-hidden="true">${SHAPE_ICON[s.t]}</span><input type="text" value="${esc(s.label)}" placeholder="${esc(T({line: 'Longueur', poly: 'Ligne brisée', area: 'Surface', angle: 'Angle'}[s.t]))} ${i + 1}" data-ms-label="${i}" maxlength="80" aria-label="${esc(T('Nom de la mesure'))}"><button type="button" class="icon-button small" data-ms-del="${i}" title="${esc(T('Effacer'))}" aria-label="${esc(T('Effacer'))}">🗑</button><span class="h-osc-val" data-ms-val="${i}">${esc(fmt(measureOf(s)))}</span></li>`).join('')
+            $('[data-ms-list]').innerHTML = st.shapes.map((s, i) => `<li class="${i === st.sel ? 'is-on' : ''}" data-ms-i="${i}"><span aria-hidden="true">${SHAPE_ICON[s.t]}</span><input type="text" value="${esc(s.label)}" placeholder="${esc(T({line: 'Longueur', poly: 'Ligne brisée', area: 'Surface', angle: 'Angle'}[s.t]))} ${i + 1}" data-ms-label="${i}" maxlength="80" aria-label="${esc(T('Nom de la mesure'))}"><button type="button" class="icon-button small" data-ms-del="${i}" title="${esc(T('Supprimer'))}" aria-label="${esc(T('Supprimer'))}">🗑</button><span class="h-osc-val" data-ms-val="${i}">${esc(fmt(measureOf(s)))}</span></li>`).join('')
                 || `<li class="muted small">${esc(T('Aucune mesure : choisis un outil (╱ 〰 ⬠ ∠) et clique sur l’image.'))}</li>`;
         }
         async function loadImage() {

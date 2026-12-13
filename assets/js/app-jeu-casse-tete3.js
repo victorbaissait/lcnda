@@ -1,4 +1,4 @@
-/* LCNDA — 🧠 Casse-tête solo, 2e série (1/2) : ➕ Kakuro, 🌉 Les ponts entre les îles, 🔲 Grille binaire (Jeux de la famille,
+/* LCNDA — 🧠 Casse-tête solo, 2e série (1/2) : ∑ Kakuro, 🌉 Les ponts entre les îles, 🔲 Grille binaire (Jeux de la famille,
  * app-jeu-famille.js ; barre commune app-jeu-plateau.js ; moteur app-jeu-casse-tete3-moteur.js). Plus grand / plus petit et embouteillage :
  * app-jeu-casse-tete3b.js. Même façon de faire que les casse-tête de la 1re série (app-jeu-casse-tete.js) : ✓ vérifier, 💡 un conseil,
  * ↶ annuler, record = meilleur temps (sans ↶), parties gardées dans ce navigateur.
@@ -53,14 +53,14 @@
     }
     const avail = host => Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360));
 
-    /* ═════════ ➕ Kakuro (sommes croisées) ═════════ */
+    /* ═════════ ∑ Kakuro (sommes croisées) ═════════ */
     const KK_RULES = () => `<p>${i18n('Remplis les cases blanches avec des chiffres de 1 à 9. Chaque case noire donne une <b>somme</b> : le nombre en haut à droite est la somme des cases blanches à sa droite, celui en bas à gauche la somme des cases en dessous.')}</p>
         <ul><li>${i18n('Dans une même suite de cases, <b>jamais deux fois le même chiffre</b> : 4 en deux cases, c’est 1 + 3, jamais 2 + 2.')}</li>
         <li>${i18n('Touche une case, puis un chiffre (sur le pavé ou au clavier) ; ✏️ pour les notes au crayon. Le panneau montre les combinaisons possibles des deux suites de la case.')}</li>
         <li>${i18n('Quelques grandes grilles donnent un ou deux chiffres de départ, pour qu’il n’y ait qu’une seule solution.')}</li></ul>
         <p>${i18n('✓ Vérifier montre les chiffres faux ; 💡 corrige une erreur ou remplit une case sûre. ↶ (⌘Z) annule ; une partie où l’on a annulé ne compte pas pour le record.')}</p>`;
     J().register({
-        key: 'kakuro', short: 'Kakuro', icon: '➕', label: '➕ Kakuro (sommes croisées)', title: 'Kakuro', eyebrow: 'KAKURO',
+        key: 'kakuro', short: 'Kakuro', icon: '∑', label: '∑ Kakuro (sommes croisées)', title: 'Kakuro', eyebrow: 'KAKURO',
         desc: 'Des sommes croisées : remplis la grille de chiffres de 1 à 9 pour retrouver les sommes des lignes et des colonnes, sans répéter un chiffre.',
         rulesHint: 'Une case, puis un chiffre ; les sommes sont dans les cases noires. Les règles complètes sont dans le « ? » de la partie.',
         namePh: 'Ex : Les sommes du dimanche', fieldsTitle: 'La grille',

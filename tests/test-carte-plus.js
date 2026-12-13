@@ -86,6 +86,7 @@ async function run(viewport) {
         for (const k of ['batailles', 'crues']) { const box = await p.$(`.cpl-calq-pop [data-cpl-calq="${k}"]`); if (box && await box.isEnabled()) { await box.check().catch(() => box.click()); await sleep(300); } }
         await ev(() => document.querySelectorAll('.cpl-calq-pop').forEach(x => x.remove()));
         await ev(() => { const A = window.LCNDA_APP; A.state.mapYearFrom = ''; A.state.mapYearTo = ''; A.setModule('carte'); });
+        await p.waitForSelector('#map-stage', {timeout: 30000}); await sleep(900); // la carte redessinée d'abord (comme disp()), puis ses calques
         await p.waitForFunction(() => document.querySelectorAll('#cpl-html .cpl-ic').length > 0, null, {timeout: 30000}).catch(() => {});
         out.calq = await ev(() => ({icons: document.querySelectorAll('#cpl-html .cpl-ic').length, saved: JSON.parse(localStorage.getItem('genealogie-carte-plus') || '{}').calques || {}}));
         await ev(() => { const P = window.LCNDA_EXT.carteAjouts; P.setPrefs({calques: {}}); window.LCNDA_APP.setModule('carte'); }); await sleep(600);

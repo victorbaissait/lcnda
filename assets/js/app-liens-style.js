@@ -83,7 +83,7 @@
                 <label class="lks-chk"><input type="checkbox" data-lks-i="ihov">${esc(t('Seulement au survol'))}</label>
             </div><div class="lks-emo-host" data-lks-emo-host></div>
             <p class="lks-note">${esc(t('Les liens dans l’app et les liens externes ont chacun leur icône. Les liens externes de l’app commencent déjà par ↗.'))}</p></div>
-            <div class="lks-row lks-foot"><button type="button" class="button small secondary" data-lks-resetall>↺ ${esc(t('Tout remettre par défaut'))}</button><span class="lks-note">${esc(t('Chaque réglage a aussi son ↺. Tout est gardé dans « 💾 Réglages enregistrés ».'))}</span></div>
+            <div class="lks-row lks-foot"><button type="button" class="button small secondary" data-lks-resetall title="${esc(t('Tout remettre par défaut'))}">${esc(t('↺ Remettre comme au départ'))}</button><span class="lks-note">${esc(t('Chaque réglage a aussi son ↺. Tout est gardé dans « 💾 Réglages enregistrés ».'))}</span></div>
             <style data-lks-swcss></style><style data-lks-bcss></style>
         </section>`;
     }

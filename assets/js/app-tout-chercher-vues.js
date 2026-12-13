@@ -224,7 +224,7 @@
         if (cmp.busy) return `<div class="tc-cmp"><p class="tc-note">⏳ ${esc(T('Comparaison avec « {n} »…', {n: cmp.name}))}</p></div>`;
         const tabs = [['a', 'dans A et pas dans B', cmp.onlyA], ['both', 'dans les deux', cmp.both], ['b', 'dans B et pas dans A', cmp.onlyB]];
         const list = (tabs.find(t => t[0] === cmp.show) || tabs[0])[2];
-        return `<div class="tc-cmp" data-tc-cmp><h3>⚖ ${esc(T('A : cette recherche · B : « {n} »', {n: cmp.name}))} <button type="button" class="tc-chip-x" data-tc-cmpclose aria-label="${esc(T('Fermer la comparaison'))}">✕</button></h3>
+        return `<div class="tc-cmp" data-tc-cmp><h3>⚖ ${esc(T('A : cette recherche · B : « {n} »', {n: cmp.name}))} <button type="button" class="tc-chip-x" data-tc-cmpclose aria-label="${esc(T('Fermer la comparaison'))}">×</button></h3>
             <div class="tc-cmp-tabs">${tabs.map(([k, l, xs]) => `<button type="button" class="tc-vbtn${cmp.show === k ? ' on' : ''}" data-tc-cmpshow="${k}" aria-pressed="${cmp.show === k}"><b>${nf(xs.length)}</b> ${esc(T(l))}</button>`).join('')}</div>
             <ul class="tc-list">${list.slice(0, 100).map((it, i) => `<li class="tc-it">${it.g ? `<span class="tc-lbl">${esc(it.g)}</span>` : ''}<button type="button" class="tc-open" data-tc-cmpopen="${esc(cmp.show)}:${i}">${esc(it.t)}</button>${it.s ? ` <span class="tc-sub">${esc(it.s)}</span>` : ''}</li>`).join('')}</ul>
             ${list.length > 100 ? `<p class="tc-note">${esc(T('Les {n} premiers seulement.', {n: 100}))}</p>` : ''}

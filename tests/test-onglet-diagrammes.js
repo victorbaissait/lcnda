@@ -343,7 +343,11 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
                     await DO(go, arg); await p.waitForSelector(sel, {timeout: 20000}); await idle(600);
                     const o = await DO(() => { const w = document.getElementById('workspace'); const page = w.querySelector('[data-dgo-page]'); return {doc: document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth, ws: w.scrollWidth - w.clientWidth, page: page ? Math.round(page.scrollWidth - page.clientWidth) : 0}; });
                     assert.ok(o.doc <= 1 && o.ws <= 1 && o.page <= 1, `${label} : déborde ${JSON.stringify(o)}`);
+                    // (la galerie saute la mise en page des vignettes hors de l'écran : content-visibility:auto, 930f72e ; une rangée sautée garde
+                    //  480 px et ses vignettes « dépassent » de cette boîte provisoire. Le détecteur regarde la vraie mise en page : tout dessiné)
+                    await DO(() => { if (!document.getElementById('zz-cv-off')) document.head.insertAdjacentHTML('beforeend', '<style id="zz-cv-off">#workspace .h-dg-gallery .h-dg-tiles, #workspace .h-dg-gallery .h-dg-mini { content-visibility: visible !important; }</style>'); });
                     const bad = await p.evaluate(detect, {root: '#workspace [data-dgo-page]', min: 4});
+                    await DO(() => document.getElementById('zz-cv-off')?.remove());
                     assert.deepStrictEqual(bad.map(b => `${b.item} dans ${b.box} : ${b.bad.map(x => x.kind + x.side).join(',')}`), [], label);
                 };
                 await check('accueil', () => window.LCNDA_EXT.diagrammesOnglet.go({view: 'home', nav: 'all'}), '#workspace [data-dgo-page="home"] .dgo-card');

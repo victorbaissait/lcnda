@@ -13,6 +13,17 @@
 .jdf-pad [data-jso-dir="u"] { grid-area: u; } .jdf-pad [data-jso-dir="l"] { grid-area: l; } .jdf-pad [data-jso-dir="d"] { grid-area: d; } .jdf-pad [data-jso-dir="r"] { grid-area: r; }
 .jdf-pad .button { min-height: 40px; font-size: 18px; padding: 0; }
 .jdf-pad .button.is-hint { outline: 3px solid #198754; outline-offset: 2px; }
+/* 📦 les paliers (Débutant, Facile… : onglets) et « Aller au niveau » (un numéro) */
+.jso-tiers .jf-seg button small, .jso-tabs > button small { font-weight: 600; opacity: .75; }
+.jdf-lvls.jso-tabs { margin-bottom: 8px; }
+.jdf-lvls.jso-tabs > button { min-width: 0; }
+.jdf-lvls > .jso-pages { flex-basis: 100%; }
+.jdf-lvls.jso-pages > button { font-weight: 700; }
+.jso-go { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; margin: 10px 0 4px; max-width: 100%; }
+.jso-go label { display: grid; gap: 4px; min-width: 0; font-weight: 800; font-size: 13px; }
+.jso-go input { width: 7em; max-width: 100%; min-height: 36px; border: 2px solid #000; border-radius: 0; }
+label.jso-go { display: grid; gap: 4px; margin: 0; font-weight: 800; font-size: 13px; }
+label.jso-go input { width: 7em; }
 
 /* ── 📦 Pousse-cartons ── */
 .jso-scroll { overflow: auto; max-width: 100%; padding: 4px 0; }

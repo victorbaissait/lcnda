@@ -46,7 +46,7 @@ function engine(stored = null) {
         const ix = read('index.php'), head = ix.slice(0, ix.indexOf('</head>'));
         assert.match(head, /<script src="assets\/js\/app-liens-style-core\.js\?v=1"><\/script>/);
         assert.match(head, /assets\/css\/liens-style\.css\?v=1/);
-        assert.match(ix, /<script src="assets\/js\/app-liens-style\.js\?v=1" defer><\/script>/);
+        assert.match(ix, /<script src="assets\/js\/app-liens-style\.js\?v=2" defer><\/script>/); // ?v=2 : le bouton « ↺ Remettre comme au départ » (K3)
     });
     await t('le moteur : sans réglage aucune règle ; nettoyage des couleurs, nombres et de l’icône ; rien d’extérieur', () => {
         const {L} = engine();

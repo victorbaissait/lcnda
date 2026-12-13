@@ -280,7 +280,8 @@
         const sec = card.closest('.fsec'), wrap = wrapOf(card);
         if (wrap?.classList.contains('is-tabs') && sec && sec.hidden) showTab(wrap, sec.dataset.fsec);
         if (sec?.classList.contains('is-folded')) fold(sec, false);
-        if (scroll) { card.scrollIntoView({block: 'start'}); card.classList.add('h-flash'); setTimeout(() => card.classList.remove('h-flash'), 2200); }
+        // (la place d'avant que l'app remet en changeant d'onglet, app.js restoreScrollPosition, voit alors qu'on a défilé : elle ne ramène plus en haut)
+        if (scroll) { const ws = document.getElementById('workspace'); if (ws && ws._lcPut === undefined) ws._lcPut = ws.scrollTop; card.scrollIntoView({block: 'start'}); card.classList.add('h-flash'); setTimeout(() => card.classList.remove('h-flash'), 2200); }
         return true;
     }
     function fold(sec, folded) {

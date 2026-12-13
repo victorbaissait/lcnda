@@ -366,7 +366,7 @@
             return `<li>${edit ? `<label class="checkbox-line"><input type="checkbox" data-fxf-see="${esc(x.key)}" ${on ? 'checked' : ''} ${auto.has(x.key) ? 'disabled' : ''}> ${esc(x.icon)} <b>${esc(x.label)}</b></label>` : `<span>${on ? '☑' : '☐'} ${esc(x.icon)} <b>${esc(x.label)}</b></span>`}
                 ${auto.has(x.key) ? `<small class="h-fxf-ok">✓ ${esc(T('déjà cherché (Journal des recherches)'))}</small>` : x.why ? `<small class="muted">${esc(x.why)}</small>` : ''}${x.href && !ro() ? `<small>${link(x.href, T('ouvrir le site'))}</small>` : ''}</li>`; }).join('')}</ul><small>${esc(T('{n} sur {m} consultées', {n, m: all.length}))}</small>`;
     };
-    const fillSee = (host, ctx, done, edit) => { host.innerHTML = `<p class="muted">${esc(T('Chargement…'))}</p>`; seeList(ctx).catch(e => ({err: e.message})).then(r => { host.innerHTML = seeHtml(r, done, edit); }); };
+    const fillSee = (host, ctx, done, edit) => { host.innerHTML = `${window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`}`; seeList(ctx).catch(e => ({err: e.message})).then(r => { host.innerHTML = seeHtml(r, done, edit); }); };
     F.register({type: 'tosee', icon: '🌍', label: 'Sources à consulter', help: 'Les sites et registres les plus utiles pour cette personne (« Où chercher ? ») : ceux déjà cherchés se cochent tout seuls', cat: 'people', full: true,
         valueEditorHtml: (f, v, c) => `<div class="h-fxf" data-fxf-tosee><input type="hidden" name="${c.name}" value="${esc(JSON.stringify(arr(obj(v).done)))}"><div data-fxf-seehost></div></div>`,
         bind: (box, f, c) => { const h = val(box, c.name), host = box.querySelector('[data-fxf-seehost]'); if (!h || !host) return; fillSee(host, c, new Set(json(h.value, [])), true);
@@ -455,7 +455,7 @@
             out.push(li('👥', T('La population de la commune'), body, L ? link(L.sourceUrl, L.source || T('la source')) : '')); }
         return out;
     }
-    const fillDay = (host, f, o) => { host.innerHTML = `<p class="muted">${esc(T('Chargement…'))}</p>`; dayParts(f, o).then(l => { host.innerHTML = `<ul class="h-fxf-day">${l.join('')}</ul>`; }).catch(e => { host.textContent = e.message; }); };
+    const fillDay = (host, f, o) => { host.innerHTML = `${window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`}`; dayParts(f, o).then(l => { host.innerHTML = `<ul class="h-fxf-day">${l.join('')}</ul>`; }).catch(e => { host.textContent = e.message; }); };
     F.register({type: 'dayctx', icon: '📆', label: 'Ce jour-là', help: 'Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app', cat: 'dates', full: true,
         defaults: () => ({cxMeteo: true, cxJour: true, cxLune: true, cxFete: true, cxPop: true}),
         editorHtml: f => `<fieldset class="span-2"><legend>${esc(T('Ce qui est montré'))}</legend><div class="h-fxf-bar">${CX.map(([k, ic, l]) => `<label class="checkbox-line"><input type="checkbox" data-be="${k}" ${f[k] !== false ? 'checked' : ''}> ${ic} ${esc(T(l))}</label>`).join('')}</div></fieldset>`,
@@ -572,7 +572,7 @@
             if (f?.calc !== 'tree3') return orig ? orig(f, b, detail) : '';
             const pid = Number(detail?.person?.id) || 0;
             const id = mount(async host => { if (!pid) return; try { const L = lineage[pid] ||= await A().api('lineage', {id: pid, asc: 2, desc: 0}); host.innerHTML = treeHtml(L, pid); } catch (e) { host.textContent = e.message; } });
-            return `<div class="bpp-auto" data-bpp-calc="tree3"><span class="section-label">🤖 ${esc(f.label)}</span><div id="${id}">${pid ? `<p class="muted">${esc(T('Chargement…'))}</p>` : ''}</div></div>`;
+            return `<div class="bpp-auto" data-bpp-calc="tree3"><span class="section-label">🤖 ${esc(f.label)}</span><div id="${id}">${pid ? `${window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`}` : ''}</div></div>`;
         };
     }
     hookTree(); document.addEventListener('DOMContentLoaded', hookTree);

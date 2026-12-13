@@ -379,7 +379,7 @@
             <label>${esc(T('Valeur'))} <small>(${esc(T('pour « vaut »'))})</small><input data-be="condVal" value="${esc(f.condVal || '')}" placeholder="${esc(T('Oui, mariage…'))}"></label></span>` : '';
         const more = dflt + width + cond;
         const open = f.dflt || f.width || f.condKey;
-        return help + req + (more ? `<details class="span-2 h-fx-beh"${open ? ' open' : ''}><summary>⚙ ${esc(T('Plus de réglages : valeur par défaut, largeur, affichage'))}</summary><div class="form-grid">${more}</div></details>` : '') + settingsHtmlD(f) + hookHtml('settingsExtra', f, fields); // G : 🔗 lié à… (heritage-champs-toutfaits.js)
+        return help + req + (more ? `<details class="span-2 h-fx-beh"${open ? ' open' : ''}><summary>⚙️ ${esc(T('Plus de réglages : valeur par défaut, largeur, affichage'))}</summary><div class="form-grid">${more}</div></details>` : '') + settingsHtmlD(f) + hookHtml('settingsExtra', f, fields); // G : 🔗 lié à… (heritage-champs-toutfaits.js)
     }
     /** un crochet posé par un autre fichier (LCNDA_FIELDS.settingsExtra, paletteExtra…) : son HTML, '' sinon */
     const hookHtml = (name, ...a) => { try { const fn = window.LCNDA_FIELDS?.[name]; return typeof fn === 'function' ? String(fn(...a) || '') : ''; } catch (e) { console.warn(e); return ''; } };
@@ -475,7 +475,7 @@
             return `<details class="h-fp-cat${c.hidden ? ' is-fp-hidden' : ''}" data-fp-cat="${esc(c.id)}" ${st.closed.includes(c.id) ? '' : 'open'}><summary><span class="h-fp-cat-ico" aria-hidden="true">${esc(c.icon)}</span> ${esc(c.name)} <small class="muted">${list.length}</small>${c.hidden ? ' <small aria-hidden="true">🙈</small>' : ''}</summary><div class="h-be-palette">${list.map(btn).join('')}</div></details>`;
         }).join('');
         return `<div class="h-fp" data-fp><div class="h-fp-bar"><label class="h-fp-search"><span class="sr-only">${esc(T('Chercher une sorte de champ'))}</span><input type="search" data-fp-q placeholder="${esc(T('🔍 Chercher une sorte de champ (nom, à quoi elle sert)…').replace(/^🔍\s*/u, ''))}" autocomplete="off"></label>
-            ${readOnly() ? '' : `<button type="button" class="button small secondary" data-fp-ranger>⚙ ${esc(T('Ranger'))}</button>`}
+            ${readOnly() ? '' : `<button type="button" class="button small secondary" data-fp-ranger>⚙️ ${esc(T('Ranger'))}</button>`}
             ${hiddenCount || show ? `<label class="checkbox-line h-fp-showhidden"><input type="checkbox" data-fp-showhidden ${show ? 'checked' : ''}> ${esc(T('Afficher les masquées'))} <small class="muted">(${hiddenCount})</small></label>` : ''}</div>
             <p class="muted" data-fp-none hidden>${esc(T('Aucune sorte de champ ne correspond.'))}</p>${groups}${hookHtml('paletteExtra')}</div>`; // G : 📦 Tout faits (heritage-champs-toutfaits.js)
     }
@@ -540,7 +540,7 @@
         const moveType = (t, delta) => change(st => { const c = catOfType(t), ids = typeIds(c), i = ids.indexOf(t), j = i + delta; if (i < 0 || j < 0 || j >= ids.length) return false; [ids[i], ids[j]] = [ids[j], ids[i]]; st.order[c] = ids; });
         const placeType = (t, cat, before = '') => change(st => { const from = catOfType(t); const ids = typeIds(cat).filter(x => x !== t); const i = before ? ids.indexOf(before) : -1; ids.splice(i < 0 ? ids.length : i, 0, t); st.order[cat] = ids; if (from && from !== cat) st.order[from] = typeIds(from).filter(x => x !== t); if (get(t)?.cat === cat) delete st.at[t]; else st.at[t] = cat; });
         const body = `<div class="h-fr" data-fr-body data-dnd-off data-ord-off>${rangerBody(load())}</div>`; // ⠿ et ↑ ↓ à nous (heritage-dnd.js n'y touche pas)
-        dlg = open({eyebrow: T('ÉDITEUR DE BLOCS'), title: `⚙ ${T('Ranger les sortes de champs')}`, body, wide: true, submitLabel: T('Fermer'), onSubmit: () => true,
+        dlg = open({eyebrow: T('ÉDITEUR DE BLOCS'), title: `⚙️ ${T('Ranger les sortes de champs')}`, body, wide: true, submitLabel: T('Fermer'), onSubmit: () => true,
             onOpen: d => {
                 d.classList.add('h-fr-dlg');
                 d.addEventListener('click', e => {

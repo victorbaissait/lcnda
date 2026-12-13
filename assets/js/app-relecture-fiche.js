@@ -145,7 +145,7 @@
         // « Score de complétude » : le lien vers la relecture détaillée
         document.querySelectorAll('#workspace .completion-score').forEach(s => {
             if (s.querySelector('[data-rl-open]')) return;
-            s.insertAdjacentHTML('beforeend', `<button type="button" class="link-button rl-open" data-rl-open>🔎 ${esc(T('Relecture de la fiche'))}</button>`);
+            s.insertAdjacentHTML('beforeend', `<button type="button" class="link-button rlf-open" data-rl-open>🔎 ${esc(T('Relecture de la fiche'))}</button>`);
         });
     });
     document.addEventListener('click', e => { const b = e.target.closest?.('[data-rl-open]'); if (!b) return; e.preventDefault(); open(); });

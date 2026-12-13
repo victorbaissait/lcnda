@@ -155,7 +155,6 @@
             paintChips(); paintPanel();
         }
         plug.v4b = {refresh, paintChips};
-        refresh();
         let lastId = plug.t.id;
         if (statusEl) new MutationObserver(() => { if (plug.t.id !== lastId) { lastId = plug.t.id; refresh(); } }).observe(statusEl, {childList: true, subtree: true, characterData: true});
         /* ── 💬 le panneau des commentaires (à droite de l'Atelier, pas une fenêtre : on peut cliquer dans le texte) ── */
@@ -170,9 +169,10 @@
                     <button type="button" class="tx4b-quote" data-tx4b-c="go" title="${esc(i18n('Aller au passage'))}">« ${esc(c.quote || '…')} »${a.lost ? ` <small class="muted">${esc(i18n('(passage changé)'))}</small>` : ''}</button>
                     <p class="tx4b-body">${esc(c.body)}</p><small class="muted">${esc([c.author, when(c.updated_at || c.created_at)].filter(Boolean).join(' · '))}</small>
                     ${ro() ? '' : `<span class="tx4b-cbtns"><label class="checkbox-line"><input type="checkbox" data-tx4b-c="resolve"${c.resolved ? ' checked' : ''}> ${esc(i18n('Réglé'))}</label><button type="button" class="icon-button small" data-tx4b-c="edit" aria-label="${esc(i18n('Modifier'))}">✎</button><button type="button" class="icon-button small danger" data-tx4b-c="del" aria-label="${esc(i18n('Supprimer'))}">🗑</button></span>`}</li>`).join('')}</ul>`
-                : `<p class="muted">${esc(i18n('Aucun commentaire. Choisis un passage dans le texte, puis « ＋ Sur le passage choisi ».'))}</p>`}`;
+                : `${window.LCNDA_APP.empty(i18n('Aucun commentaire. Choisis un passage dans le texte, puis « ＋ Sur le passage choisi ».'))}`}`;
         }
         st.paintPanel = paintPanel;
+        refresh(); // après le panneau (refresh le peint : sans acte enregistré, il arrive tout de suite)
         panel.addEventListener('click', async e => {
             const b = e.target.closest('[data-tx4b-c]'); if (!b) return;
             const k = b.dataset.tx4bC, li = b.closest('[data-tx4b-cid]'), c = li && st.comments.find(x => x.id === Number(li.dataset.tx4bCid));
@@ -284,7 +284,7 @@
         const stateHtml = r => !r || !r.state ? `<p>${esc(i18n('Personne n’a encore demandé de relecture pour cet acte.'))}</p>`
             : r.state === 'ask' ? `<p>${UI().badge ? UI().badge(i18n('À relire'), 'yellow') : ''} ${esc(i18n('Demandé par {who}', {who: r.asked_by || '…'}))} · ${esc(when(r.asked_at))}</p>${r.note ? `<p class="tx4b-note">${esc(r.note)}</p>` : ''}`
             : `<p>${UI().badge ? UI().badge(i18n('Relu'), 'green') : ''} ${esc(i18n('Relu par {who}', {who: r.reviewer}))} · ${esc(when(r.reviewed_at))}</p>${r.note ? `<p class="tx4b-note">${esc(r.note)}</p>` : ''}`;
-        const listHtml = items => items.length ? `<ul class="tx4b-rlist">${items.map(x => `<li><button type="button" class="link-button" data-tx4b-ract="${x.act_id}"${x.hidden || x.act_id === T.id ? ' disabled' : ''}>${esc(x.title)}</button> <small class="muted">${esc(x.state === 'ask' ? i18n('à relire · demandé par {who}', {who: x.asked_by || '…'}) : i18n('relu par {who}', {who: x.reviewer}))}${x.open_comments ? ` · 💬 ${x.open_comments}` : ''}</small></li>`).join('')}</ul>` : `<p class="muted">${esc(i18n('Aucun acte à relire.'))}</p>`;
+        const listHtml = items => items.length ? `<ul class="tx4b-rlist">${items.map(x => `<li><button type="button" class="link-button" data-tx4b-ract="${x.act_id}"${x.hidden || x.act_id === T.id ? ' disabled' : ''}>${esc(x.title)}</button> <small class="muted">${esc(x.state === 'ask' ? i18n('à relire · demandé par {who}', {who: x.asked_by || '…'}) : i18n('relu par {who}', {who: x.reviewer}))}${x.open_comments ? ` · 💬 ${x.open_comments}` : ''}</small></li>`).join('')}</ul>` : `${window.LCNDA_APP.empty(i18n('Aucun acte à relire.'))}`;
         const dg = ext.openDialog({eyebrow: i18n('ATELIER'), title: `👥 ${i18n('Relecture à plusieurs')}`, submitLabel: i18n('Fermer'),
             body: `<p class="muted">${esc(i18n('Sur cet ordinateur ou sur le réseau local : chacun dit qu’il a relu. Un appareil invité voit où en est la relecture, sans rien changer.'))}</p>
                 <section class="tx4b-sec"><h3>${esc(i18n('Cet acte'))}</h3><div data-tx4b-state>${T.id ? stateHtml(R) : `<p class="muted">${esc(i18n('Acte pas encore enregistré.'))}</p>`}</div>

@@ -1,4 +1,4 @@
-/* LCNDA — 🧠 Casse-tête solo, 2e série (➕ Kakuro, 🌉 Les ponts entre les îles, 🔲 Grille binaire, ≶ Plus grand, plus petit, 🚗 Embouteillage) :
+/* LCNDA — 🧠 Casse-tête solo, 2e série (∑ Kakuro, 🌉 Les ponts entre les îles, 🔲 Grille binaire, ≶ Plus grand, plus petit, 🚗 Embouteillage) :
  * les moteurs, sans écran. Testés dans Node (tests/test-jeux-casse-tete2.js). Tous les états sont de simples objets JSON (gardés avec la partie).
  * Chaque grille est générée au hasard (graine de la partie) et n'a qu'UNE solution, vérifiée par un solveur qui compte les solutions.
  * Les 36 niveaux d'embouteillage ont été tirés par le générateur ci-dessous (bcHardest), gardés tels quels ; le test les résout tous.
@@ -17,7 +17,7 @@
         return seen.size === w.filter(Boolean).length;
     }
 
-    /* ═════════ ➕ Kakuro (sommes croisées) ═════════
+    /* ═════════ ∑ Kakuro (sommes croisées) ═════════
      * Une grille N × N (N = n + 1 : la 1re ligne et la 1re colonne ne sont que des cases noires). Une case noire porte jusqu'à deux sommes :
      * celle des cases blanches en dessous (down) et celle des cases blanches à droite (right). Chiffres de 1 à 9, jamais deux fois dans une suite.
      * La partie : {N, n, level, white: [0/1], down: [somme|0], right: [somme|0], sol: [0|1…9], v: [0 vide|1…9], notes: [bits]} */

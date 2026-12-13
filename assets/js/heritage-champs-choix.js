@@ -27,7 +27,7 @@
     F.register({type: 'multi', icon: '✅', label: 'Choix multiples', help: 'Cocher plusieurs réponses parmi celles que tu écris', cat: 'choix', defaultable: true, dfltHint: 'Choix 1, Choix 2', full: true,
         defaults: () => ({options: ['Choix 1', 'Choix 2', 'Choix 3']}),
         editorHtml: f => optionsEditor(f, 'Les choix'),
-        valueEditorHtml: (f, v, c) => { const cur = new Set(arr(v)); const opts = arr(f.options); return opts.length ? `<span class="h-fx-multi">${opts.map(o => `<label class="checkbox-line"><input type="checkbox" name="${c.name}" value="${esc(o)}" ${cur.has(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</span>` : `<small class="muted">${esc(T('Aucun choix : écris-les dans l’Éditeur de blocs.'))}</small>`; },
+        valueEditorHtml: (f, v, c) => { const cur = new Set(arr(v)); const opts = arr(f.options); return opts.length ? `<span class="h-fx-multi">${opts.map(o => `<label class="checkbox-line"><input type="checkbox" name="${c.name}" value="${esc(o)}" ${cur.has(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</span>` : `${window.LCNDA_APP.empty(T('Aucun choix : écris-les dans l’Éditeur de blocs.'))}`; },
         readValue: (box, f, c) => [...box.querySelectorAll(`[name="${c.name}"]`)].filter(x => x.checked).map(x => x.value),
         fromDefault: (f, s) => splitList(s).filter(x => arr(f.options).includes(x)),
         renderHtml: (f, v) => (arr(v).length ? chips(arr(v)) : ''),

@@ -2826,15 +2826,15 @@ Toutes les pages des ✨ Trésors sont rangées pareil : en haut, « ← Tous le
 
 ### Trésors : comment choisir la famille montrée, les dates ou les noms d’un trésor ?
 
-Dans un trésor, ⋯ → « ⚙ Réglages de ce trésor… » (ou clic droit sur sa carte dans l’accueil). En haut, « Ce trésor » ou « Tous les trésors » : un réglage commun vaut partout, et chaque trésor peut avoir le sien. On y choisit la personne de départ, toute la base ou sa famille seulement, le côté du père ou de la mère, le nombre de générations, une période et une région ; qui on montre (conjoints, frères et sœurs, cousins, personnes sans date, vivants) ; les sujets délicats à cacher (enfants morts jeunes, guerres, maladies) ; le format des dates (12 mars 1890, 12/03/1890 ou l’année seule), l’âge, les lieux courts ou avec le département ; les noms (MAJUSCULES, prénom usuel, NOM Prénom) ; la version enfants et la langue du trésor. Tout se voit tout de suite, avec ↶ Annuler et ↺ Remettre comme au départ. « Ce trésor suit : … » dit ce que le trésor reprend ; un trésor qui lit ses données à sa façon ne change pas.
+Dans un trésor, ⋯ → « ⚙️ Réglages de ce trésor… » (ou clic droit sur sa carte dans l’accueil). En haut, « Ce trésor » ou « Tous les trésors » : un réglage commun vaut partout, et chaque trésor peut avoir le sien. On y choisit la personne de départ, toute la base ou sa famille seulement, le côté du père ou de la mère, le nombre de générations, une période et une région ; qui on montre (conjoints, frères et sœurs, cousins, personnes sans date, vivants) ; les sujets délicats à cacher (enfants morts jeunes, guerres, maladies) ; le format des dates (12 mars 1890, 12/03/1890 ou l’année seule), l’âge, les lieux courts ou avec le département ; les noms (MAJUSCULES, prénom usuel, NOM Prénom) ; la version enfants et la langue du trésor. Tout se voit tout de suite, avec ↶ Annuler et ↺ Remettre comme au départ. « Ce trésor suit : … » dit ce que le trésor reprend ; un trésor qui lit ses données à sa façon ne change pas.
 
 ### Trésors : comment figer un trésor pour qu’il ne change plus ?
 
-⋯ → « ⚙ Réglages de ce trésor… » → « Figer ou mettre à jour » → « Figées » : une copie de l’arbre est gardée sur cet ordinateur, et le trésor reste tel quel même si tu modifies les fiches. « 🔄 Mettre à jour la copie figée » la refait à la date du jour ; « Toujours à jour » revient à l’arbre vivant. En consultation, l’arbre à jour est toujours montré (sans les vivants).
+⋯ → « ⚙️ Réglages de ce trésor… » → « Figer ou mettre à jour » → « Figées » : une copie de l’arbre est gardée sur cet ordinateur, et le trésor reste tel quel même si tu modifies les fiches. « 🔄 Mettre à jour la copie figée » la refait à la date du jour ; « Toujours à jour » revient à l’arbre vivant. En consultation, l’arbre à jour est toujours montré (sans les vivants).
 
 ### Trésors : qu’est-ce qui part quand j’envoie ou partage un trésor, et à quoi servent « Mes réglages tout prêts » ?
 
-Dans « ⚙ Réglages de ce trésor… », « Ce qui part au partage » choisit pour 📤 Envoyer vers… et pour le fichier de « 🔗 Partager une branche » : les photos ou non, les dates complètes, les années seules ou rien, les lieux complets, le département seulement ou rien. Les personnes vivantes et les fiches confidentielles ne partent jamais, quel que soit le réglage. « Mes réglages tout prêts » pose d’un clic un ensemble de réglages (👶 Pour les enfants, 🤝 Pour un cousin, 🏡 Les proches seulement) ou ceux que tu as enregistrés sous un nom ; ils voyagent avec 💾 Réglages enregistrés.
+Dans « ⚙️ Réglages de ce trésor… », « Ce qui part au partage » choisit pour 📤 Envoyer vers… et pour le fichier de « 🔗 Partager une branche » : les photos ou non, les dates complètes, les années seules ou rien, les lieux complets, le département seulement ou rien. Les personnes vivantes et les fiches confidentielles ne partent jamais, quel que soit le réglage. « Mes réglages tout prêts » pose d’un clic un ensemble de réglages (👶 Pour les enfants, 🤝 Pour un cousin, 🏡 Les proches seulement) ou ceux que tu as enregistrés sous un nom ; ils voyagent avec 💾 Réglages enregistrés.
 
 ### Trésors : comment envoyer un trésor vers un autre outil, le télécharger ou le retravailler dans la mise en page ?
 
@@ -2850,7 +2850,7 @@ En plus des outils de création, « 📤 Envoyer vers… » range ce que tu envo
 
 ### Trésors : comment changer la forme et la couleur des portraits, ou montrer une silhouette quand il n’y a pas de photo ?
 
-Dans un trésor, ⋯ → « ⚙ Réglages de ce trésor… » → « 🖼 Portraits » : ronds, ovales, carrés ou dans un cadre ; en couleurs, en sépia ou en noir et blanc ; et, pour une fiche sans portrait, une silhouette ou les initiales. « Pour tous les trésors » pose le même choix partout ; « ↶ Annuler » revient en arrière. Le choix vaut aussi à l’impression.
+Dans un trésor, ⋯ → « ⚙️ Réglages de ce trésor… » → « 🖼 Portraits » : ronds, ovales, carrés ou dans un cadre ; en couleurs, en sépia ou en noir et blanc ; et, pour une fiche sans portrait, une silhouette ou les initiales. « Pour tous les trésors » pose le même choix partout ; « ↶ Annuler » revient en arrière. Le choix vaut aussi à l’impression.
 
 ### Trésors : comment donner un style tout prêt à un trésor (parchemin, album, journal ancien, moderne, enfant) ?
 
@@ -2858,7 +2858,7 @@ Dans un trésor, ⋯ → « 🎨 Design de ce trésor… » : les « Styles tout
 
 ### Trésors : comment régler l’impression (papier, marges, en-tête, numéros de page, page de garde) ?
 
-Dans un trésor, ⋯ → « ⚙ Réglages de ce trésor… » → « 🖨 Impression » : le papier (A4, A5, A3), le sens, les marges, un en-tête et un pied de page ({titre} et {date} se remplacent tout seuls), les numéros de page et une page de garde avec son titre. La fenêtre « 🖨 Imprimer » s’ouvre ensuite avec ces choix ; « Pour tous les trésors » les pose partout.
+Dans un trésor, ⋯ → « ⚙️ Réglages de ce trésor… » → « 🖨 Impression » : le papier (A4, A5, A3), le sens, les marges, un en-tête et un pied de page ({titre} et {date} se remplacent tout seuls), les numéros de page et une page de garde avec son titre. La fenêtre « 🖨 Imprimer » s’ouvre ensuite avec ces choix ; « Pour tous les trésors » les pose partout.
 
 ### Trésors : comment faire un livret de plusieurs trésors avec un sommaire ?
 
@@ -2870,7 +2870,7 @@ Clic droit (ou ⋯) sur sa carte dans l’accueil des Trésors, ou ⋯ dans le t
 
 ### Trésors : comment trier l’accueil, changer l’affichage ou choisir le trésor du jour ?
 
-✨ Trésors → sous la recherche : « Trier » (par dossier, de A à Z, les plus ouverts, ouverts récemment, les nouveaux d’abord) et « Affichage » (grandes cartes, petites cartes, liste compacte, icônes seules). « ⋯ Plus » : descriptions, badge « NOUVEAU » (un trésor arrivé que tu n’as pas encore ouvert), « Tout marquer comme vu ». Le « 🎁 Trésor du jour » change chaque jour : « ⚙ Choisir » le prend au hasard, parmi tes favoris ou tes épinglés, dans un dossier, toujours le même, ou aucun ; « 🎲 Un autre » en tire un autre.
+✨ Trésors → sous la recherche : « Trier » (par dossier, de A à Z, les plus ouverts, ouverts récemment, les nouveaux d’abord) et « Affichage » (grandes cartes, petites cartes, liste compacte, icônes seules). « ⋯ » : descriptions, badge « NOUVEAU » (un trésor arrivé que tu n’as pas encore ouvert), « Tout marquer comme vu ». Le « 🎁 Trésor du jour » change chaque jour : « ⚙ Choisir » le prend au hasard, parmi tes favoris ou tes épinglés, dans un dossier, toujours le même, ou aucun ; « 🎲 Un autre » en tire un autre.
 
 ### Comment faire la lettre de famille du mois (💌 Lettre de famille) ?
 
@@ -3030,7 +3030,7 @@ Clic droit (ou ⋯) sur sa carte dans l’accueil des Trésors, ou ⋯ dans le t
 
 ### Trésors : quelles épidémies, guerres ou hivers terribles un ancêtre a-t-il vécus ?
 
-✨ Trésors → « 🌩️ Ce qu’il a traversé » : les crises de Listes → « Épidémies, guerres, hivers terribles » (et celles que tu y as ajoutées) survenues de son vivant, là où il a vécu ou dans toute la France, avec son âge à chaque fois et la source ↗. Les guerres et les épidémies se cachent avec ⋯ → « ⚙ Réglages de ce trésor » → Sujets délicats (ou la version enfants).
+✨ Trésors → « 🌩️ Ce qu’il a traversé » : les crises de Listes → « Épidémies, guerres, hivers terribles » (et celles que tu y as ajoutées) survenues de son vivant, là où il a vécu ou dans toute la France, avec son âge à chaque fois et la source ↗. Les guerres et les épidémies se cachent avec ⋯ → « ⚙️ Réglages de ce trésor » → Sujets délicats (ou la version enfants).
 
 ### Trésors : comment voir les veuvages et les remariages de la famille ?
 

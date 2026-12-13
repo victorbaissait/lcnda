@@ -525,7 +525,7 @@
                 <label class="checkbox-line"><input type="checkbox" name="sanc" ${pf.anc ? 'checked' : ''}> ${esc(i18n('Seulement les ancêtres de la personne de départ'))}</label></div>
                 <div data-sres><div class="loading-block">${esc(i18n('Chargement…'))}</div></div>
                 <p class="muted small">${esc(i18n('Compté depuis les actes où « a signé » ou « n’a pas signé » est noté (époux, épouses, témoins) et les signatures repérées sur les images. Une personne compte une fois par groupe. Les personnes vivantes et confidentielles ne sont pas comptées.'))}</p>
-                <div class="h-sl-btns"><button type="button" class="button small secondary" data-x="csv">⤓ CSV</button><button type="button" class="button small secondary" data-x="print">🖨 ${esc(i18n('Imprimer'))}</button>${layoutBtn()}</div></div>`,
+                <div class="h-sl-btns"><button type="button" class="button small secondary" data-x="csv">${esc(i18n('⤓ Exporter en CSV'))}</button><button type="button" class="button small secondary" data-x="print">🖨 ${esc(i18n('Imprimer'))}</button>${layoutBtn()}</div></div>`,
             onOpen: async dg => { const F = dg.querySelector('form') || dg, cur = () => ({by: F.querySelector('[name=sby]').value, anc: F.querySelector('[name=sanc]').checked});
                 const title = () => i18n('Savait signer — par {what}', {what: i18n(GROUPS.find(g => g[0] === cur().by)?.[1] || '').toLocaleLowerCase('fr-FR')});
                 const list = () => signGroups(data?.rows || [], cur().by, {onlyAnc: cur().anc});

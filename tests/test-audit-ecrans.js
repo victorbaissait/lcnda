@@ -54,7 +54,8 @@ const t = async (name, fn) => { try { await fn(); passed++; console.log('✓', n
     await t('statique : au démarrage, l’écran attend les autres fichiers (DOMContentLoaded) avant de se dessiner', async () => {
         const s = read('assets/js/app.js');
         assert.match(s, /var pageScriptsReady=new Promise\(ok=>\{const end=\(\)=>\{pageScriptsReady\.done=true;ok\(\);\};/);
-        assert.match(s, /if\(pageScriptsReady&&!pageScriptsReady\.done\)\{await pageScriptsReady;if\(renderToken!==state\.workspaceToken\)return;\}\s*renderSidebar\(\);/);
+        // (5895497, perf : en attendant, le titre et « Préparation de la vue… » sont déjà peints ; la colonne et l'écran viennent après l'attente)
+        assert.match(s, /if\(pageScriptsReady&&!pageScriptsReady\.done\)\{titles\(\);keepSnap\?\.\(\);loading\(\);await pageScriptsReady;if\(renderToken!==state\.workspaceToken\)return;\}\s*(?:\/\*[\s\S]*?\*\/\s*)?else if\(state\.hasRendered\)\{[\s\S]{0,1500}?\}\s*else\{titles\(\);loading\(\);\}\s*renderSidebar\(\);/);
     });
 
     let chromium = null;

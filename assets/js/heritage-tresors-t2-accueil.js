@@ -118,7 +118,7 @@
         if (!R) root.querySelector('.h-tr-find')?.insertAdjacentHTML('afterend', `<div class="t2-hubbar" data-t2-bar>
             <label class="t2-hb"><span>${esc(i18n('Trier'))}</span><select data-t2-sort aria-label="${esc(i18n('Trier les trésors'))}">${SORTS.map(([v, l]) => `<option value="${v}"${(p.sort || '') === v ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>
             <label class="t2-hb"><span>${esc(i18n('Affichage'))}</span><select data-t2-view aria-label="${esc(i18n('Affichage des trésors'))}">${VIEWS.map(([v, l]) => `<option value="${v}"${(p.view || '') === v ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>
-            <button type="button" class="button small secondary" data-t2-hubmore aria-haspopup="menu" title="${esc(i18n('Descriptions, badge « nouveau », trésor du jour, portraits et impression pour tous'))}">${esc(i18n('⋯ Plus'))}</button>
+            <button type="button" class="button small secondary" data-t2-hubmore aria-haspopup="menu" title="${esc(i18n('Descriptions, badge « nouveau », trésor du jour, portraits et impression pour tous'))}" aria-label="${esc(i18n('Plus'))}">⋯</button>
             ${ext.tresorLivret ? `<button type="button" class="button small secondary" data-t2-livret title="${esc(i18n('Plusieurs trésors dans un seul livret, avec un sommaire'))}">${esc(i18n('📚 Faire un livret…'))}</button>` : ''}</div>`);
         // 📌 épinglés et 🎁 trésor du jour, au-dessus des favoris
         const pins = (p.pins || []).filter(k => pool.includes(k)).map(fOf).filter(Boolean), dk = dailyKey(p, pool, folders), df = dk ? fOf(dk) : null;

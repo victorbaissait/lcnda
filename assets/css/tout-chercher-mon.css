@@ -11,7 +11,7 @@
 .tc-mon-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 
 /* la fenêtre « ＋ Créer mon critère » */
-.tc-mon-dlg { width: min(980px, calc(100vw - 24px)); max-width: calc(100vw - 24px); border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 6px 6px 0 var(--blue-bright, #2b59c3); padding: 0; }
+.tc-mon-dlg { width: var(--modal-l); max-width: calc(100vw - 24px); border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 6px 6px 0 var(--blue-bright, #2b59c3); padding: 0; }
 .tc-mon-dlg .tc-mon-form { padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .tc-mon-cols { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 12px; min-width: 0; }
 .tc-mon-side, .tc-mon-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; min-width: 0; }

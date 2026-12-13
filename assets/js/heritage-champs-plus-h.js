@@ -69,7 +69,7 @@
         ['prenom', '👶 D’où vient son prénom'], ['photoages', '📷 Ses photos par âge']];
     const LEGI = 'https://www.legifrance.gouv.fr/search/code?tab_selection=code&searchField=ALL&query=L213-2%20code%20du%20patrimoine&page=1&init=true';
     const ACT = {BIRT: 'Naissance', CHR: 'Baptême', BAPM: 'Baptême', MARR: 'Mariage', DEAT: 'Décès', BURI: 'Sépulture'};
-    const later = (detail, fn) => { const id = mount(async host => { try { host.innerHTML = await fn(); } catch (e) { host.innerHTML = none('Calcul impossible pour cette fiche.'); } }); return `<div id="${id}"><p class="muted">${esc(T('Chargement…'))}</p></div>`; };
+    const later = (detail, fn) => { const id = mount(async host => { try { host.innerHTML = await fn(); } catch (e) { host.innerHTML = none('Calcul impossible pour cette fiche.'); } }); return `<div id="${id}">${window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`}</div>`; };
 
     /** 🌍 publication en ligne : la règle des exports « pour partager » (gedcom_share_hidden) — vivant, confidentiel, ou probablement vivant */
     function publishRule(p) {

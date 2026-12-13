@@ -355,7 +355,7 @@
                 <button type="button" class="icon-button small" data-pdf-bar title="${esc(i18n('Ranger la barre : montrer ou cacher des outils'))}" aria-label="${esc(i18n('Ranger la barre : montrer ou cacher des outils'))}">⚙</button>`;
         }
         function arrangeBar() {
-            ext.openDialog({eyebrow: i18n('ÉDITEUR DE PDF'), title: `⚙ ${i18n('Les outils de la barre')}`, submitLabel: i18n('Enregistrer'),
+            ext.openDialog({eyebrow: i18n('ÉDITEUR DE PDF'), title: `⚙️ ${i18n('Les outils de la barre')}`, submitLabel: i18n('Enregistrer'),
                 body: `<p class="muted">${esc(i18n('Décoche les outils que tu ne veux pas voir.'))}</p><div class="h-pdf-form">${TOOLS.map(([k, ic, l]) => `<label class="checkbox-line"><input type="checkbox" data-bar="${k}"${hidden.has(k) ? '' : ' checked'}${k === 'select' ? ' disabled' : ''}> ${ic} ${esc(i18n(l))}</label>`).join('')}</div>`,
                 onSubmit: f => { hidden.clear(); f.querySelectorAll('[data-bar]').forEach(c => { if (!c.checked && !c.disabled) hidden.add(c.dataset.bar); }); setPrefs({hidden: [...hidden]}); if (hidden.has(st.tool)) st.tool = 'select'; drawTools(); }});
         }

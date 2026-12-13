@@ -106,9 +106,11 @@ const get = (url, headers = {}, method = 'GET') => new Promise((res, rej) => { c
     if (!chromium) console.log('  (Playwright absent : partie navigateur sautée)');
     else {
         // Internet coupé par un proxy inexistant (page.route désactiverait le cache du navigateur, qu'on vérifie ici)
-        const browser = await chromium.launch({ proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1' } });
+        // un profil sur le disque, comme l'app (Electron garde son cache HTTP sur le disque) : en navigation privée, le cache n'est qu'en mémoire
+        // et ne garde pas les ~50 Mo de scripts et feuilles de style (la 2e ouverture retéléchargeait alors presque tout)
+        const ctx = await chromium.launchPersistentContext(path.join(tmp, 'profil'), { viewport: { width: 1440, height: 900 }, proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1' } });
+        const browser = ctx;
         try {
-            const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
             await ctx.addInitScript(() => {
                 // compte les appels des observateurs (posé sous app-observateurs.js : chaque appel réel est compté)
                 window.__moCalls = 0; let cur = window.MutationObserver;

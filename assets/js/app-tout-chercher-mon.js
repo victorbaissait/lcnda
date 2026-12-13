@@ -5,7 +5,7 @@
  *  TOUTES les clés, celles des autres lots aussi, sans liste écrite ici). 👁 Aperçu : le nombre qui répond aujourd'hui.
  *  Dans la barre : mon:<nom> (et pas-mon:<nom>), qui se combine avec tout le reste ; un critère « à trous » (A1) : « clé:? » dans sa
  *  définition, la case se remplit à l'usage (mon:"artisans=meunier") ; un critère peut en utiliser un autre (A4) ; le compteur sur la
- *  case (A5) ; ⋯ ✏ Modifier · ⧉ Dupliquer · ↕ Déplacer · 👁 Ne plus afficher · 🗑 Supprimer (↶ Annuler) · 📤 Partager (fichier, Envoyer
+ *  case (A5) ; ⋯ ✏ Modifier · ⧉ Dupliquer · ↕ Déplacer · 👁 Ne plus afficher · 🗑 Supprimer (↶ Annuler) · Partager… (fichier, 📤 Envoyer
  *  vers…, ⤒ importer en un clic : A2) · 🧺 Mettre dans un panier ; 📚 des critères tout faits à copier (A3).
  *  A6 : le critère commun « 🔎 Tout chercher » (heritage-more.js, lib/my_lists.php) le rend utilisable comme filtre dans Listes, Carte,
  *  Graphiques et Paniers (« ＋ Ajouter un critère » → mon:<nom>).

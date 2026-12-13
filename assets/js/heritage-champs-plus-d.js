@@ -39,7 +39,7 @@
     const rowsOf = v => arr(v).filter(r => r && typeof r === 'object');
 
     /* l'Éditeur de blocs : les sous-champs (nom, sorte, réglages de la sorte, obligatoire, format, affichage), ↑ ↓ 🗑 ↶ */
-    // fusion des doublons : la palette ne montre que la tête d'une famille ; si la tête ne va pas dans un groupe (📎 Médias et fichiers),
+    // fusion des doublons : la palette ne montre que la tête d'une famille ; si la tête ne va pas dans un groupe (Médias et fichiers),
     // la première de ses sortes qui y va la remplace, et le réglage de la famille (data-gs-variant) change ensuite la sorte du sous-champ
     const subPick = d => (subOk(d.type) ? d.type : (F.familyOf?.(d.type)?.[2] || []).map(v => v[0]).find(subOk) || '');
     const typeOptions = () => F.arrange().map(c => { const ts = c.types.map(t => [t.def, subPick(t.def)]).filter(x => x[1]); return ts.length ? `<optgroup label="${esc(c.icon)} ${esc(c.name)}">${ts.map(([d, k]) => `<option value="${esc(k)}">${esc(d.icon)} ${esc(T(d.label))}</option>`).join('')}</optgroup>` : ''; }).join('');

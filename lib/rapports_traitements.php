@@ -58,7 +58,7 @@ function rt_dispatch(PDO $pdo, string $action, bool $isWrite, array $data): neve
             });
         }
         if ($action === 'rt_batch_apply') { json_response(['ok' => true, 'result' => rt_batch_apply($pdo, $data)]); } // copie de la base hors transaction, puis sa propre transaction
-        $pdo->beginTransaction();
+        rt_begin_write($pdo);
         try {
             $result = match ($action) {
                 'rt_saved_save' => rt_saved_save($pdo, $data),
@@ -814,6 +814,13 @@ function rt_batch_preview(PDO $pdo, array $raw): array
         'places' => count(array_unique(array_map(static fn($x) => $x['key'], array_filter($rows, static fn($x) => $x['what'] === 'place'))))];
 }
 
+/** Le verrou d'écriture pris dès le début (api.php : begin_write_transaction, comme BEGIN IMMEDIATE) : une écriture faite en même temps
+ *  par la page (journal des fiches ouvertes…) fait attendre (busy_timeout) au lieu de « La base est occupée » tout de suite. */
+function rt_begin_write(PDO $pdo): void
+{
+    if (function_exists('begin_write_transaction')) { begin_write_transaction($pdo); } else { $pdo->beginTransaction(); }
+}
+
 /** Une copie de la base juste avant (dossier des sauvegardes, jamais retirée par la rotation des sauvegardes automatiques) */
 function rt_backup(PDO $pdo): string
 {
@@ -834,7 +841,7 @@ function rt_batch_apply(PDO $pdo, array $data): array
     if (!$recipe['steps']) { throw new LcndaBadInput('Choisis un traitement.'); }
     $skip = array_flip(array_map('strval', array_filter(is_array($data['skip'] ?? null) ? $data['skip'] : [], 'is_scalar')));
     $backup = rt_backup($pdo);
-    $pdo->beginTransaction();
+    rt_begin_write($pdo);
     try {
         $r = rt_run($pdo, $recipe, $skip);
         $s = $r['stats'];

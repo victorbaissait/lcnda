@@ -112,7 +112,8 @@ echo 'ok';`;
             assert.equal(saved.seen, true); assert.equal(saved.how, 'done');
             assert.equal(await page.evaluate(() => !!document.querySelector('.vg-root')), false, 'tout est retiré');
             // seuls les réglages d'écran que l'app garde toute seule en changeant d'écran (dernier écran, onglet) : aucune donnée touchée
-            assert.deepEqual(posts.filter(x => !/action=save_settings$/.test(x)), [], 'aucun POST en regardant seulement');
+            // (fiches_ouvertes_vue : l'historique des « fiches ouvertes » note chaque fiche montrée, 24be553, critère avec:jamais-ouvert — pas une modification)
+            assert.deepEqual(posts.filter(x => !/action=(save_settings|fiches_ouvertes_vue)$/.test(x)), [], 'aucun POST en regardant seulement');
         });
 
         await t('offer() : invitation au premier lancement, jamais deux fois ; « Ne plus proposer »', async () => {

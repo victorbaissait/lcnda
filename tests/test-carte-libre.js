@@ -191,6 +191,7 @@ const browserPart = async () => {
         await t('navigateur : ouvrir depuis 📈 Diagrammes (galerie → « Carte à dessiner ») : calques, carte, style, en plein écran', async () => {
             await p.evaluate(() => { location.hash = '#diagrammes/nouveau/dessin'; });
             const tile = p.locator('.h-dg-tile', {hasText: 'Carte à dessiner'}).first(); await tile.waitFor({timeout: 60000});
+            await p.waitForSelector('.h-dg-gallery[data-dg-ready]', {state: 'attached', timeout: 30000}); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js, 930f72e)
             assert.match(await tile.innerHTML(), /data-carte-libre="1"/, 'aperçu dans la galerie');
             await tile.click(); await toolOpen(p); await loaded(p);
             // une carte neuve est vierge : par où commencer (données, fond, Dessin vectoriel, l'exemple)

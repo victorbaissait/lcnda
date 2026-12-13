@@ -1,6 +1,6 @@
 /**
  * 📐 Mise en page — outils v1b (chargé AVANT heritage-layout.js, branché par ext.layoutV1b) :
- *  - 🔎 Rechercher et remplacer dans tout le document (ou la page), avec la liste des endroits trouvés ;
+ *  - 🔍 Rechercher et remplacer dans tout le document (ou la page), avec la liste des endroits trouvés ;
  *  - ▦ De vrais tableaux dans les blocs de texte (lignes, colonnes, ligne d’en-tête répétée quand le tableau continue) ;
  *  - ¶ Veuves et orphelines : pas une ligne seule en bas ou en haut d’un bloc, un titre jamais seul en bas ;
  *  - ↪ Renvois « voir page X » vers un titre, une personne ou une photo, mis à jour à chaque mise en pages ;
@@ -53,7 +53,7 @@
         return out;
     }
 
-    /* ═════════ 🔎 Rechercher et remplacer : seulement dans le texte (jamais dans les balises) ═════════ */
+    /* ═════════ 🔍 Rechercher et remplacer : seulement dans le texte (jamais dans les balises) ═════════ */
     const ENT = {'&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': '\u00a0', '&#160;': '\u00a0'};
     const unent = t => t.replace(/&(amp|lt|gt|quot|nbsp|#39|#160);/g, m => ENT[m]);
     const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -288,7 +288,7 @@
     /* ═════════ Les menus et les commandes de l’atelier ═════════ */
     API.MENU = {
         fichier: [['-'], ['v1b_import', '⤒ Importer un texte (Word, ODT, Markdown…)…'], ['v1b_printer', '🖨 Sortie imprimeur (PDF/X, CMJN)…']],
-        edition: [['-'], ['v1b_find', '🔎 Rechercher et remplacer…', '⌘F']],
+        edition: [['-'], ['v1b_find', '🔍 Rechercher et remplacer…', '⌘F']],
         objet: [['-'], ['v1b_table', '▦ Tableau (insérer, lignes, colonnes)…'], ['v1b_xref', '↪ Renvoi « voir page… »…'], ['v1b_captions', '🏷 Légendes automatiques des photos…']],
         page: [['-'], ['v1b_sections', '🔢 Numérotation par sections (i, ii… puis 1, 2…)…'], ['v1b_keep', '¶ Veuves, orphelines et titres seuls…']],
     };
@@ -299,10 +299,10 @@
         const isTarget = () => { const t = new Set(); D().pages.forEach(p => p.items.forEach(it => { if (it.next) t.add(it.next); })); D().masters.forEach(m => m.items.forEach(it => { if (it.next) t.add(it.next); })); return t; };
         const textItems = (scope, withMasters) => { const tg = isTarget(), out = []; D().pages.forEach((p, i) => { if (scope === 'page' && i !== L.cur()) return; p.items.forEach(it => { if (it.type === 'text' && !it.auto && !tg.has(it.id) && !it.dyn) out.push({it, page: i}); }); }); if (withMasters) D().masters.forEach(m => m.items.forEach(it => { if (it.type === 'text' && !it.auto) out.push({it, page: -1, master: m.name}); })); return out; };
 
-        /* — 🔎 Rechercher et remplacer — */
+        /* — 🔍 Rechercher et remplacer — */
         function findDialog() {
             L.stopEditing(); const p = prefs().find || {};
-            const dg = dialog({eyebrow: i18n('ÉDITION'), title: i18n('🔎 Rechercher et remplacer'), wide: true, submitLabel: i18n('Remplacer tout'),
+            const dg = dialog({eyebrow: i18n('ÉDITION'), title: i18n('🔍 Rechercher et remplacer'), wide: true, submitLabel: i18n('Remplacer tout'),
                 body: `<div class="form-grid lyv1b-grid"><label><span>${esc(i18n('Chercher'))}</span><input name="find" autocomplete="off" required></label><label><span>${esc(i18n('Remplacer par'))}</span><input name="rep" autocomplete="off"></label></div>
                     <div class="lyv1b-row"><label class="checkbox-line"><input type="checkbox" name="cs"${p.cs ? ' checked' : ''}> ${esc(i18n('Majuscules exactes'))}</label><label class="checkbox-line"><input type="checkbox" name="word"${p.word ? ' checked' : ''}> ${esc(i18n('Mot entier'))}</label>
                     <label><span>${esc(i18n('Où'))}</span><select name="scope"><option value="all">${esc(i18n('Tout le document'))}</option><option value="page">${esc(i18n('Cette page'))}</option><option value="masters">${esc(i18n('Tout, gabarits compris'))}</option></select></label></div>
@@ -445,7 +445,7 @@
         function sectionsDialog() {
             L.stopEditing(); const d = D(); let secs = (d.sections || []).map(s => ({...s}));
             const opt = st => STYLES.map(s => `<option value="${s}"${s === st ? ' selected' : ''}>${esc(i18n({arabic: '1, 2, 3', roman: 'i, ii, iii', ROMAN: 'I, II, III', alpha: 'a, b, c', ALPHA: 'A, B, C', none: 'sans numéro'}[s]))}</option>`).join('');
-            const rows = () => secs.map((s, j) => `<div class="lyv1b-sec" data-j="${j}"><label><span>${esc(i18n('À partir de la page'))}</span><input type="number" min="1" max="${d.pages.length}" data-f="at" value="${s.at + 1}"></label><label><span>${esc(i18n('Chiffres'))}</span><select data-f="style">${opt(s.style)}</select></label><label><span>${esc(i18n('Commence à'))}</span><input type="number" min="1" max="9999" data-f="start" value="${s.start}"></label><label><span>${esc(i18n('Devant'))}</span><input data-f="prefix" maxlength="12" value="${esc(s.prefix || '')}" placeholder="A-"></label><button type="button" class="button small secondary" data-lyv1b-del="${j}" aria-label="${esc(i18n('Retirer'))}">✕</button></div>`).join('') || `<p class="muted">${esc(i18n('Aucune section : les pages sont numérotées 1, 2, 3… d’un bout à l’autre.'))}</p>`;
+            const rows = () => secs.map((s, j) => `<div class="lyv1b-sec" data-j="${j}"><label><span>${esc(i18n('À partir de la page'))}</span><input type="number" min="1" max="${d.pages.length}" data-f="at" value="${s.at + 1}"></label><label><span>${esc(i18n('Chiffres'))}</span><select data-f="style">${opt(s.style)}</select></label><label><span>${esc(i18n('Commence à'))}</span><input type="number" min="1" max="9999" data-f="start" value="${s.start}"></label><label><span>${esc(i18n('Devant'))}</span><input data-f="prefix" maxlength="12" value="${esc(s.prefix || '')}" placeholder="A-"></label><button type="button" class="button small secondary" data-lyv1b-del="${j}" aria-label="${esc(i18n('Retirer'))}">✕</button></div>`).join('') || `${window.LCNDA_APP.empty(i18n('Aucune section : les pages sont numérotées 1, 2, 3… d’un bout à l’autre.'))}`;
             return dialog({eyebrow: i18n('PAGES'), title: i18n('🔢 Numérotation par sections'), wide: true, submitLabel: i18n('Enregistrer'),
                 body: `<p class="muted">${esc(i18n('Comme dans les livres : les pages du début (titre, préface, sommaire) en chiffres romains, puis le récit à partir de 1. Le folio, le sommaire, l’index et les renvois suivent.'))}</p>
                     <div class="lyv1b-row"><button type="button" class="button small" data-lyv1b-preset>${esc(i18n('Pages du début en i, ii, iii… puis 1 à partir de la page {n}', {n: String(L.cur() + 1)}))}</button><button type="button" class="button small secondary" data-lyv1b-add>${esc(i18n('＋ Nouvelle section à cette page'))}</button></div>

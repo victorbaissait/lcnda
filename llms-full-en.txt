@@ -2826,15 +2826,15 @@ All the ✨ Treasures pages are laid out the same way: at the top, “← All tr
 
 ### Treasures: how do I choose the family shown, the dates or the names in a treasure?
 
-In a treasure, ⋯ → “⚙ Settings for this treasure…” (or right-click its card on the Treasures home page). At the top, “This treasure” or “All treasures”: a shared setting applies everywhere, and each treasure can have its own. There you choose the starting person, the whole database or only their family, the father’s or mother’s side, the number of generations, a period and a region; who is shown (spouses, brothers and sisters, cousins, people without dates, living people); the sensitive topics to hide (children who died young, wars, illnesses); the date format (12 March 1890, 12/03/1890 or the year only), the age, short place names or with the département; the names (CAPITALS, usual first name, SURNAME First name); the children’s version and the language of the treasure. Everything shows straight away, with ↶ Undo and ↺ Reset. “This treasure follows: …” says what the treasure takes into account; a treasure that reads its data its own way does not change.
+In a treasure, ⋯ → “⚙️ Settings for this treasure…” (or right-click its card on the Treasures home page). At the top, “This treasure” or “All treasures”: a shared setting applies everywhere, and each treasure can have its own. There you choose the starting person, the whole database or only their family, the father’s or mother’s side, the number of generations, a period and a region; who is shown (spouses, brothers and sisters, cousins, people without dates, living people); the sensitive topics to hide (children who died young, wars, illnesses); the date format (12 March 1890, 12/03/1890 or the year only), the age, short place names or with the département; the names (CAPITALS, usual first name, SURNAME First name); the children’s version and the language of the treasure. Everything shows straight away, with ↶ Undo and ↺ Reset. “This treasure follows: …” says what the treasure takes into account; a treasure that reads its data its own way does not change.
 
 ### Treasures: how do I freeze a treasure so that it no longer changes?
 
-⋯ → “⚙ Settings for this treasure…” → “Freeze or keep up to date” → “Frozen”: a copy of the tree is kept on this computer, and the treasure stays as it is even if you edit the records. “🔄 Update the frozen copy” remakes it as of today; “Always up to date” goes back to the live tree. In viewing mode, the up-to-date tree is always shown (without living people).
+⋯ → “⚙️ Settings for this treasure…” → “Freeze or keep up to date” → “Frozen”: a copy of the tree is kept on this computer, and the treasure stays as it is even if you edit the records. “🔄 Update the frozen copy” remakes it as of today; “Always up to date” goes back to the live tree. In viewing mode, the up-to-date tree is always shown (without living people).
 
 ### Treasures: what goes out when I send or share a treasure, and what are “My ready-made settings” for?
 
-In “⚙ Settings for this treasure…”, “What goes out when sharing” chooses, for 📤 Send to… and for the “🔗 Share a branch” file: photos or not, full dates, years only or nothing, full places, the département only or nothing. Living people and confidential records never go out, whatever the setting. “My ready-made settings” applies a set of settings in one click (👶 For children, 🤝 For a cousin, 🏡 Close family only) or those you saved under a name; they travel with 💾 Saved settings.
+In “⚙️ Settings for this treasure…”, “What goes out when sharing” chooses, for 📤 Send to… and for the “🔗 Share a branch” file: photos or not, full dates, years only or nothing, full places, the département only or nothing. Living people and confidential records never go out, whatever the setting. “My ready-made settings” applies a set of settings in one click (👶 For children, 🤝 For a cousin, 🏡 Close family only) or those you saved under a name; they travel with 💾 Saved settings.
 
 ### Treasures: how do I send a treasure to another tool, download it or rework it in the layout studio?
 
@@ -2850,7 +2850,7 @@ Besides the creation tools, “📤 Send to…” files away what you send: 🧺
 
 ### Treasures: how do I change the shape and colour of the portraits, or show a silhouette when there is no photo?
 
-In a treasure, ⋯ → “⚙ Settings for this treasure…” → “🖼 Portraits”: round, oval, square or in a frame; in colour, sepia or black and white; and, for a record without a portrait, a silhouette or the initials. “For all treasures” applies the same choice everywhere; “↶ Undo” goes back. The choice also applies when printing.
+In a treasure, ⋯ → “⚙️ Settings for this treasure…” → “🖼 Portraits”: round, oval, square or in a frame; in colour, sepia or black and white; and, for a record without a portrait, a silhouette or the initials. “For all treasures” applies the same choice everywhere; “↶ Undo” goes back. The choice also applies when printing.
 
 ### Treasures: how do I give a treasure a ready-made style (parchment, album, old newspaper, modern, for children)?
 
@@ -2858,7 +2858,7 @@ In a treasure, ⋯ → “🎨 Design of this treasure…”: the “Ready-made 
 
 ### Treasures: how do I set up printing (paper, margins, header, page numbers, title page)?
 
-In a treasure, ⋯ → “⚙ Settings for this treasure…” → “🖨 Print”: the paper (A4, A5, A3), the orientation, the margins, a header and a footer ({titre} and {date} are replaced automatically), page numbers and a title page with its title. The “🖨 Print” window then opens with these choices; “For all treasures” applies them everywhere.
+In a treasure, ⋯ → “⚙️ Settings for this treasure…” → “🖨 Print”: the paper (A4, A5, A3), the orientation, the margins, a header and a footer ({titre} and {date} are replaced automatically), page numbers and a title page with its title. The “🖨 Print” window then opens with these choices; “For all treasures” applies them everywhere.
 
 ### Treasures: how do I make a booklet of several treasures with a table of contents?
 
@@ -2870,7 +2870,7 @@ Right-click (or ⋯) on its card on the Treasures home page, or ⋯ in the open 
 
 ### Treasures: how do I sort the home page, change the display or choose the treasure of the day?
 
-✨ Treasures → below the search: “Sort” (by folder, A to Z, most opened, recently opened, newest first) and “Display” (large cards, small cards, compact list, icons only). “⋯ More”: descriptions, “NEW” badge (a treasure that has arrived and that you have not opened yet), “Mark all as seen”. The “🎁 Treasure of the day” changes every day: “⚙ Choose” sets where it comes from: at random, from your favourites or your pinned ones, from a folder, always the same one, or none; “🎲 Another one” draws another.
+✨ Treasures → below the search: “Sort” (by folder, A to Z, most opened, recently opened, newest first) and “Display” (large cards, small cards, compact list, icons only). “⋯”: descriptions, “NEW” badge (a treasure that has arrived and that you have not opened yet), “Mark all as seen”. The “🎁 Treasure of the day” changes every day: “⚙ Choose” sets where it comes from: at random, from your favourites or your pinned ones, from a folder, always the same one, or none; “🎲 Another one” draws another.
 
 ### How do I make this month’s family letter (💌 Family letter)?
 
@@ -3030,7 +3030,7 @@ Right-click (or ⋯) on its card on the Treasures home page, or ⋯ in the open 
 
 ### Treasures: which epidemics, wars or terrible winters did an ancestor live through?
 
-✨ Treasures → “🌩️ What they lived through”: the crises from Lists → “Epidemics, wars, terrible winters” (and the ones you added there) that happened during their lifetime, where they lived or across France, with their age each time and the source ↗. Wars and epidemics can be hidden with ⋯ → “⚙ Settings for this treasure” → Sensitive topics (or the children’s version).
+✨ Treasures → “🌩️ What they lived through”: the crises from Lists → “Epidemics, wars, terrible winters” (and the ones you added there) that happened during their lifetime, where they lived or across France, with their age each time and the source ↗. Wars and epidemics can be hidden with ⋯ → “⚙️ Settings for this treasure” → Sensitive topics (or the children’s version).
 
 ### Treasures: how do I see the family’s widowhoods and remarriages?
 

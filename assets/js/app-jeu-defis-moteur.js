@@ -1,5 +1,6 @@
 /* LCNDA — 🎲 Jeux de défis : les moteurs (sans écran), testés dans Node (tests/test-jeux-defis.js).
- * 📦 Pousse-cartons des archives (pousser des boîtes sur les emplacements : niveaux, coups, solveur),
+ * 📦 Pousse-cartons des archives (pousser des boîtes sur les emplacements : niveaux, coups, solveur borné en états et en temps, conseil qui
+ *    suit la solution gardée ; les 20 premiers niveaux sont ici, les suivants dans app-jeu-defis-niveaux.js, chargé après ce fichier),
  * 🟫 Pentominos (les 12 pièces, rotations et retournements, rectangles 6 × 10, 5 × 12, 4 × 15, 3 × 20, solveur pour l'indice),
  * 🔵 Symboles à repérer (le plan projectif : deux cartes ont toujours exactement un symbole commun),
  * 🔢 Le compte est bon (plaques, cible, solveur exact ou le plus proche),
@@ -42,20 +43,29 @@
         ['##########', '#    #.  #', '# $$ #   #', '#  @   . #', '# $  #   #', '#    #.  #', '##########'],
     ];
     const DIRS = {u: [-1, 0], d: [1, 0], l: [0, -1], r: [0, 1]};
+    /**
+     * Prévu pour plus tard (de nouvelles cases ou de nouveaux objets : trou, sol glissant…) sans toucher aux niveaux d'aujourd'hui :
+     * un caractère hors de « # .$*@+ » est lu comme du sol et noté dans s.special {case: caractère} ; un niveau peut aussi porter
+     * des réglages (META[id], 3e élément de soko.add) — le moteur d'aujourd'hui les ignore. FORMAT dit la version de ces règles.
+     */
+    const FORMAT = 1;
     /** lire un niveau → l'état de départ */
     function parse(lines) {
-        const h = lines.length, w = Math.max(...lines.map(l => l.length)), map = [], boxes = []; let p = -1;
+        const h = lines.length, w = Math.max(...lines.map(l => l.length)), map = [], boxes = []; let p = -1; const special = {};
         for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
             const ch = lines[r][c] || ' ', i = r * w + c;
             map.push(ch === '#' ? '#' : '.+*'.includes(ch) ? '.' : ' ');
             if (ch === '$' || ch === '*') boxes.push(i);
             if (ch === '@' || ch === '+') p = i;
+            if (!'# .$*@+'.includes(ch)) special[i] = ch;
         }
         // le dehors (le sol qu'on n'atteint pas depuis l'archiviste) : ~
         const seen = new Set([p]), todo = [p];
         while (todo.length) { const i = todo.pop(); for (const [dr, dc] of Object.values(DIRS)) { const r = Math.floor(i / w) + dr, c = i % w + dc, j = r * w + c; if (r < 0 || c < 0 || r >= h || c >= w || map[j] === '#' || seen.has(j)) continue; seen.add(j); todo.push(j); } }
         for (let i = 0; i < map.length; i++) if (map[i] !== '#' && !seen.has(i)) map[i] = '~';
-        return {w, h, map: map.join(''), boxes: boxes.sort((a, b) => a - b), p, moves: 0, pushes: 0};
+        const s = {w, h, map: map.join(''), boxes: boxes.sort((a, b) => a - b), p, moves: 0, pushes: 0};
+        if (Object.keys(special).length) s.special = special;
+        return s;
     }
     const level = n => parse(LEVELS[Math.max(0, Math.min(LEVELS.length - 1, n))]);
     const goals = s => [...s.map].map((ch, i) => (ch === '.' ? i : -1)).filter(i => i >= 0);
@@ -93,17 +103,21 @@
     }
     function pathTo(prev, to) { const out = []; let x = to; while (prev.get(x)) { const [i, d] = prev.get(x); out.push(d); x = i; } return out.reverse().join(''); }
     /**
-     * le solveur (largeur d'abord sur les poussées) : rend la suite de pas 'udlr…' qui gagne (le moins de poussées), ou null (impossible, ou trop long : max états)
+     * la recherche (largeur d'abord sur les poussées) → {path: 'udlr…' qui gagne (le moins de poussées) ou null, full: true si tout a été
+     * exploré (donc null = vraiment plus de solution), false si on s'est arrêté avant (max états, ou ms millisecondes : l'écran ne gèle pas)}
      */
-    function solve(s0, max = 400000) {
-        const s = {...s0, boxes: s0.boxes.slice()}; if (won(s)) return '';
-        const dead = deadCells(s); if (s.boxes.some(b => dead.has(b) && s.map[b] !== '.')) return null;
+    function search(s0, max = 400000, ms = 0) {
+        const s = {...s0, boxes: s0.boxes.slice()}; if (won(s)) return {path: '', full: true};
+        const dead = deadCells(s); if (s.boxes.some(b => dead.has(b) && s.map[b] !== '.')) return {path: null, full: true};
+        const until = ms > 0 ? Date.now() + ms : 0;
         const key = (boxes, p) => `${boxes.join(',')}|${Math.min(...reach(s, boxes, p).keys())}`;
         const start = {boxes: s.boxes.slice(), p: s.p, path: '', parent: null};
-        const seen = new Set([key(start.boxes, start.p)]); let layer = [start];
-        while (layer.length && seen.size < max) {
+        const seen = new Set([key(start.boxes, start.p)]); let layer = [start], n = 0;
+        while (layer.length) {
+            if (seen.size >= max) return {path: null, full: false};
             const next = [];
             for (const st of layer) {
+                if (until && (++n & 63) === 0 && Date.now() > until) return {path: null, full: false};
                 const rc = reach(s, st.boxes, st.p);
                 for (const b of st.boxes) for (const d of Object.keys(DIRS)) {
                     const back = {u: 'd', d: 'u', l: 'r', r: 'l'}[d], stand = step(s, b, back), to = step(s, b, d);
@@ -111,19 +125,99 @@
                     const boxes = st.boxes.map(x => (x === b ? to : x)).sort((a, c) => a - c);
                     const k = key(boxes, b); if (seen.has(k)) continue; seen.add(k);
                     const path = st.path + pathTo(rc, stand) + d, nst = {boxes, p: b, path};
-                    if (boxes.every(x => s.map[x] === '.')) return path;
+                    if (boxes.every(x => s.map[x] === '.')) return {path, full: true};
                     next.push(nst);
                 }
             }
             layer = next;
         }
-        return null;
+        return {path: null, full: true};
     }
-    /** le prochain pas d'une solution depuis l'état présent (l'indice) : 'u' | 'd' | 'l' | 'r', '' si gagné, null si plus possible */
-    function hint(s, max) { const p = solve(s, max); return p === null ? null : p.charAt(0); }
+    /** le solveur : la suite de pas 'udlr…' qui gagne (le moins de poussées), ou null (impossible, ou trop long : max états, ms millisecondes) */
+    const solve = (s0, max = 400000, ms = 0) => search(s0, max, ms).path;
+    /* les solutions gardées (niveaux 21 et plus, app-jeu-defis-niveaux.js) : SOLS[n] = 'udlr…' en abrégé (« 3r » = « rrr ») */
+    const SOLS = [];
+    const unpack = t => String(t || '').replace(/(\d+)([udlr])/g, (_, k, d) => d.repeat(Number(k)));
+    const pack = t => String(t || '').replace(/([udlr])\1+/g, m => `${m.length}${m[0]}`);
+    const plans = new Map();
+    /** le plan d'un niveau : avant chaque poussée de la solution gardée, les cartons, la case d'où pousser, le sens, et le carton (from → to) */
+    function plan(n) {
+        if (plans.has(n)) return plans.get(n);
+        let out = null; const sol = unpack(SOLS[n]);
+        if (sol && LEVELS[n]) {
+            const s = level(n); out = [];
+            for (const d of sol) {
+                const at = step(s, s.p, d), box = s.boxes.includes(at), before = s.boxes.join(','), p = s.p;
+                const r = move(s, d); if (!r.moved) { out = null; break; }
+                if (box) out.push({boxes: before, stand: p, d, from: at, to: r.box});
+            }
+            if (out && !won(s)) out = null;
+        }
+        plans.set(n, out); return out;
+    }
+    /**
+     * le conseil depuis l'état présent du niveau n → {d: 'u'|'d'|'l'|'r'} (le prochain pas), {d: ''} (gagné),
+     * {none: true} (plus aucune solution d'ici, c'est sûr), {unknown: true} (pas trouvé à temps : rien n'est perdu pour autant)
+     * D'abord la solution gardée (si les cartons sont là où elle passe), puis le solveur, borné (états et temps) pour ne pas geler l'écran.
+     */
+    function hintAt(s, n, {max = 150000, ms = 700} = {}) {
+        if (won(s)) return {d: ''};
+        const pl = Number.isInteger(n) ? plan(n) : null, key = s.boxes.join(',');
+        if (pl) for (let j = pl.length - 1; j >= 0; j--) {
+            if (pl[j].boxes !== key) continue;
+            const w = walk(s, pl[j].stand); if (w !== null) return {d: w ? w[0] : pl[j].d};
+        }
+        const r = search(s, max, ms);
+        return r.path ? {d: r.path[0]} : r.full ? {none: true} : {unknown: true};
+    }
+    /** le prochain pas d'une solution depuis l'état présent (l'indice) : 'u' | 'd' | 'l' | 'r', '' si gagné, null si plus possible (ou pas trouvé) */
+    function hint(s, max, n) { const r = hintAt(s, n, {max: max || 400000, ms: 0}); return r.d === undefined ? null : r.d; }
     /** le chemin de l'archiviste jusqu'à une case (sans rien pousser) : 'udlr…', '' s'il y est, null si on n'y va pas */
     function walk(s, to) { const prev = reach(s, s.boxes, s.p); return prev.has(to) ? pathTo(prev, to) : null; }
-    const soko = {LEVELS, DIRS, parse, level, goals, won, move, solve, hint, walk, deadCells, count: LEVELS.length};
+    /*
+     * Deux numéros pour un niveau :
+     *  - son identifiant (id) : sa place dans LEVELS, qui ne change JAMAIS (les records « n{id} », la partie en cours « lv » et le choix
+     *    « Commencer au niveau » le gardent) — les niveaux ajoutés plus tard prennent les id suivants ;
+     *  - sa place à l'écran (pos, à partir de 0) : ORDER[pos] = id, rangé par palier puis par difficulté (« Niveau {pos + 1} »).
+     * Ainsi on peut insérer de nouveaux niveaux dans un palier sans que les ✓, les records ou les parties gardées changent de niveau.
+     */
+    /* les paliers (pour l'écran : onglets et choix du niveau) : {name, from} (from : une place à l'écran) ; complétés par app-jeu-defis-niveaux.js */
+    const TIERS = [{name: 'Débutant', from: 0}];
+    const ORDER = LEVELS.map((_, i) => i), POS = new Map();
+    const reindex = () => { POS.clear(); ORDER.forEach((id, pos) => POS.set(id, pos)); };
+    reindex();
+    const META = [];
+    const soko = {FORMAT, LEVELS, SOLS, META, TIERS, ORDER, DIRS, parse, level, goals, won, move, search, solve, hint, hintAt, plan, walk, deadCells, pack, unpack, count: LEVELS.length};
+    /** ajouter des niveaux (à la fin, sans toucher aux id existants) : list = [['ligne|ligne|…', 'solution abrégée', {réglages, facultatif}], …], tiers = [{name, from}] */
+    soko.add = (list, tiers) => {
+        for (const [txt, sol, meta] of list) { SOLS[LEVELS.length] = sol || ''; if (meta && typeof meta === 'object') META[LEVELS.length] = meta; ORDER.push(LEVELS.length); LEVELS.push(String(txt).split('|')); }
+        if (tiers) { TIERS.length = 0; TIERS.push(...tiers); }
+        plans.clear(); soko.count = LEVELS.length; reindex();
+        return soko.count;
+    };
+    /** l'ordre d'affichage : order = tous les id, chacun une fois ; tiers = les paliers (places à l'écran) ; refusé (false) s'il manque un id */
+    soko.setOrder = (order, tiers) => {
+        if (!Array.isArray(order) || order.length !== LEVELS.length || new Set(order).size !== LEVELS.length || order.some(id => !(id >= 0 && id < LEVELS.length && Number.isInteger(id)))) return false;
+        ORDER.length = 0; ORDER.push(...order); reindex();
+        if (tiers) { TIERS.length = 0; TIERS.push(...tiers); }
+        return true;
+    };
+    /** la place à l'écran d'un niveau (id) ; l'id à une place */
+    soko.posOf = id => (POS.has(id) ? POS.get(id) : 0);
+    soko.idAt = pos => ORDER[Math.max(0, Math.min(ORDER.length - 1, pos))];
+    /** une valeur gardée (record, partie, réglage) → un id valable (les anciens numéros 0…259 SONT des id : rien à convertir) */
+    soko.cleanId = v => { const n = Math.floor(Number(v)); return n >= 0 && n < LEVELS.length ? n : 0; };
+    /*
+     * Les parties : la partie 1 (les classiques : murs, cartons, emplacements) est tout ce qui existe aujourd'hui. Une partie 2 (d'autres
+     * mécanismes, son propre moteur) viendra APRÈS, sans toucher à la partie 1 : ses niveaux prendront les id suivants (add, avec
+     * {part: 2, …} en réglages), ses paliers s'ajouteront à la fin de TIERS avec part: 2, et l'écran pourra montrer un onglet par partie.
+     */
+    const PARTS = [{part: 1, name: 'Les classiques'}];
+    soko.PARTS = PARTS;
+    /** la partie d'un niveau (id) : 1 sauf si ses réglages disent autre chose */
+    soko.partOf = id => Number(META[id]?.part) || 1;
+    /** le palier d'une place à l'écran (à partir de 0) → son rang dans TIERS */
+    soko.tierOf = n => { let k = 0; TIERS.forEach((t, i) => { if (n >= t.from) k = i; }); return k; };
 
     /* ═════════ 🟫 Pentominos ═════════ */
     const SHAPES = {

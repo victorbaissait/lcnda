@@ -1,7 +1,7 @@
 'use strict';
 process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
 /**
- * Test des 5 casse-tête solo de la 2e série : ➕ Kakuro, 🌉 Les ponts entre les îles, 🔲 Grille binaire, ≶ Plus grand, plus petit, 🚗 Embouteillage.
+ * Test des 5 casse-tête solo de la 2e série : ∑ Kakuro, 🌉 Les ponts entre les îles, 🔲 Grille binaire, ≶ Plus grand, plus petit, 🚗 Embouteillage.
  *     node tests/test-jeux-casse-tete2.js          (SHOTS=dossier pour garder des captures, NOBROWSER=1 pour la partie Node seule)
  * 1. Les moteurs sans écran (require) : chaque grille générée (toutes les tailles, tous les niveaux) est juste et n'a qu'UNE solution,
  *    comptée par un solveur indépendant écrit ici (pas celui du jeu) quand la taille le permet ; ✓ (cases fausses), 💡 jusqu'à la fin ;
@@ -28,7 +28,7 @@ async function t(name, fn) { if (process.env.ONLY && !name.includes(process.env.
 const LV = ['facile', 'moyen', 'difficile'];
 
 (async () => {
-    console.log('➕ Kakuro (moteur)');
+    console.log('∑ Kakuro (moteur)');
     const K = C.kakuro;
     /** compter les solutions (jusqu'à 2), case par case, sans les combinaisons du jeu */
     const kkCount = s => {
@@ -230,7 +230,7 @@ const LV = ['facile', 'moyen', 'difficile'];
     await t('chaque texte des fichiers des jeux a sa traduction dans les 7 langues', () => {
         const X = require('../scripts/i18n-extract.js'), un = s => s.replace(/\\'/g, "'").replace(/\\\\/g, '\\');
         const FILES = ['app-jeu-casse-tete3.js', 'app-jeu-casse-tete3b.js'].map(f => path.join(__dirname, '..', 'assets/js', f));
-        const extra = ['➕ Kakuro (sommes croisées)', '🌉 Les ponts entre les îles', '🔲 Grille binaire', '≶ Plus grand, plus petit', '🚗 Embouteillage',
+        const extra = ['∑ Kakuro (sommes croisées)', '🌉 Les ponts entre les îles', '🔲 Grille binaire', '≶ Plus grand, plus petit', '🚗 Embouteillage',
             'plus petite que sa voisine de droite', 'plus grande que sa voisine de droite', 'plus petite que celle du dessous', 'plus grande que celle du dessous', 'Camion {id}', 'Voiture {id}', 'se déplace à gauche ou à droite', 'se déplace en haut ou en bas'];
         for (const l of ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl']) {
             const dict = X.loadDict(l), miss = [];
@@ -456,7 +456,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             await p.goto(base); await p.waitForFunction(k => window.LCNDA_LAZY?.load('jeux') && window.LCNDA_APP?.state?.csrf && k.every(x => window.LCNDA_JEUX_FAMILLE?.KEYS?.includes(x)), KEYS, {timeout: 30000});
             await p.evaluate(async () => { await window.LCNDA_APP.setModule('jeu'); }); await p.waitForSelector('select[name="variant"]');
             const opts = await p.$$eval('select[name="variant"] option', l => l.map(o => o.textContent));
-            assert.ok(opts.includes('➕ Kakuro (cross sums)') && opts.includes('🌉 Bridges between the islands') && opts.includes('🚗 Traffic jam'), opts.join(' | '));
+            assert.ok(opts.includes('∑ Kakuro (cross sums)') && opts.includes('🌉 Bridges between the islands') && opts.includes('🚗 Traffic jam'), opts.join(' | '));
             const texts = () => p.evaluate(() => {
                 const el = document.querySelector('.goose-page'), out = new Set(), skip = 'script, style, textarea, svg text, .jf-player input, .side-button strong, .ui-avatar, [data-jf-sub]';
                 const tw = document.createTreeWalker(el, 5); let n = el;

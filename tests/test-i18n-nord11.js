@@ -291,7 +291,8 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding: 'utf8', e
             assert.ok(r.nav.includes('Dasbor') && r.nav.includes('Pengaturan'), r.nav);
             // une autre fiche, par l’adresse : l’id de la langue n’entre pas dans l’adresse
             await page.evaluate(() => { location.hash = '#personnes/3'; });
-            await page.waitForFunction(() => /#3\b/.test(document.querySelector('#workspace .person-page .eyebrow')?.textContent || ''), null, {timeout: 15000}); // la fiche 3 dessinée
+            // la fiche 3 dessinée (plus de « #numéro » dans l'en-tête depuis f3596c8 : on attend son id dans l'état et son nom à l'écran)
+            await page.waitForFunction(() => Number(window.LCNDA_APP.state.currentPersonId) === 3 && /Louis/.test(document.querySelector('#workspace .person-page h2')?.textContent || ''), null, {timeout: 15000});
             const r2 = await page.evaluate(() => ({cur: window.LCNDA_APP.state.currentPersonId, hash: location.hash, page: document.querySelector('#workspace')?.innerText || ''}));
             assert.equal(Number(r2.cur), 3); assert.ok(/^#personnes\/3(\/|$)/.test(r2.hash), r2.hash); assert.ok(/Louis/.test(r2.page), r2.page.slice(0, 200));
             await page.context().close();

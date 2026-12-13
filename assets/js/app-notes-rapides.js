@@ -153,7 +153,7 @@
         return `<li class="qn-item${n.pinned ? ' is-pinned' : ''}${active ? ' is-current' : ''}" draggable="true" data-qn-id="${n.id}">
             <button type="button" class="qn-open" data-qn-open title="${esc(T('Ouvrir cette note'))}"><b class="qn-first">${n.pinned ? '<span aria-label="' + esc(T('Épinglée')) + '">📌</span> ' : ''}${esc(first)}</b>${rest ? `<small class="qn-rest">${esc(rest.slice(0, 140))}</small>` : ''}</button>
             <div class="qn-item-meta">${w ? `<button type="button" class="qn-where" data-qn-go title="${esc(T('Aller à l’endroit où elle a été écrite'))}">↗ ${esc(w)}</button>` : ''}
-                <span class="qn-date">${UI().when ? UI().when(n.updated_at || n.created_at) : esc(String(n.updated_at || '').slice(0, 16))}</span>${P.folder === 'all' ? `<span class="qn-in">📁 ${esc(folderName(n.folder_id))}</span>` : ''}</div>
+                <span class="qn-date">${UI().when ? UI().when(n.updated_at || n.created_at) : esc(String(n.updated_at || n.created_at || ''))}</span>${P.folder === 'all' ? `<span class="qn-in">📁 ${esc(folderName(n.folder_id))}</span>` : ''}</div>
             <button type="button" class="qn-ib qn-more" data-qn-more aria-haspopup="true" title="${esc(T('Plus d’actions'))}" aria-label="${esc(T('Plus d’actions'))}">⋯</button></li>`;
     }
     function paintList() {

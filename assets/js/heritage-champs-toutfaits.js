@@ -171,7 +171,7 @@
             <p class="muted h-tf-intro">${esc(T('Un groupe de champs déjà prêt : tu peux ensuite changer, ajouter ou retirer chaque morceau.'))}</p>
             <div class="h-be-palette">${TF.map(tf => tfBtn('tf:' + tf.id, tf.icon, T(tf.name), T(tf.help))).join('')}</div>
             ${mine.length ? `<p class="h-tf-minehead"><strong>📦 ${esc(T('Mes tout faits'))}</strong></p><div class="h-be-palette" data-tf-mine>${mine.map(m => tfBtn('tfu:' + m.id, m.icon, m.name, T('Mon tout fait'))).join('')}</div>` : ''}
-            <p class="h-tf-manage"><button type="button" class="button small secondary" data-tf-manage>⚙ ${esc(T('Mes tout faits'))}</button> <small class="muted">${esc(T('Pour en créer un : règle un 🔁 groupe, puis « 📦 Enregistrer comme tout fait ».'))}</small></p></details>`;
+            <p class="h-tf-manage"><button type="button" class="button small secondary" data-tf-manage>⚙️ ${esc(T('Mes tout faits'))}</button> <small class="muted">${esc(T('Pour en créer un : règle un 🔁 groupe, puis « 📦 Enregistrer comme tout fait ».'))}</small></p></details>`;
     }
     function refreshPalette() {
         const cat = document.querySelector('[data-fp] [data-fp-cat="toutfaits"]'); if (!cat) return;

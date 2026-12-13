@@ -106,7 +106,7 @@
         return ok.map((p, i) => { const rr = r(1.6 + 3.4 * Math.sqrt((p.n || 1) / max)); return `<circle cx="${PX(p.lng)}" cy="${PY(p.lat)}" r="${rr}" fill="${color}" fill-opacity=".8" stroke="#111" stroke-width="0.3"/>${i < labels ? `<text x="${r(PX(p.lng) + rr + 1)}" y="${r(PY(p.lat) + 1.1)}" font-size="${font}" fill="#111">${H().x(p.label || '')}</text>` : ''}`; }).join('');
     };
 
-    /* ═════════ ➕ Améliorer un trésor qui existe déjà : une partie de plus, sous la page (l'original ne bouge pas) ═════════ */
+    /* ═════════ ＋ Améliorer un trésor qui existe déjà : une partie de plus, sous la page (l'original ne bouge pas) ═════════ */
     const ENH = new Map();
     /** enhance(clé, {icon, title, note, render(box, T)}) : ajoutée sous le trésor existant (s'il n'existe pas : rien) */
     X.enhance = (key, o) => {

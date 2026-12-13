@@ -340,7 +340,7 @@
         if (opt.hyps && (inq.hypotheses || []).length) { h2(T('Les hypothèses')); inq.hypotheses.forEach(h => text(`• ${h.label}${h.place?.name ? ` (${h.place.name})` : ''}${h.date_from ? ` ${h.date_from}${h.date_to && h.date_to !== h.date_from ? '–' + h.date_to : ''}` : ''}${h.note ? ` — ${h.note}` : ''}`)); }
         if (opt.links && (inq.links || []).length) { h2(T('Relié à')); inq.links.filter(l => !(opt.mask && (l.private || l.kind === 'event'))).forEach(l => text(`• ${l.label}`)); } // un événement peut être celui d'un vivant ou privé : tu quand on masque
         if (opt.notes && String(inq.notes || '').trim()) { h2(T('Mes notes')); text(inq.notes); }
-        if (opt.journal && (inq.journal || []).length) { h2(T('Le journal de l’enquête')); inq.journal.slice(0, 60).forEach(j => text(`${String(j.created_at || '').slice(0, 10)} — ${j.what}${j.result ? ` : ${j.result}` : ''}`, {sz: 18})); }
+        if (opt.journal && (inq.journal || []).length) { h2(T('Le journal de l’enquête')); inq.journal.slice(0, 60).forEach(j => text(`${window.LCNDA_UI?.whenText?.(j.created_at) || String(j.created_at || '')} — ${j.what}${j.result ? ` : ${j.result}` : ''}`, {sz: 18})); }
         const urls = [...new Set(clues.map(c => c.url).filter(u => /^https?:\/\//i.test(u || '')))];
         if (opt.clues && urls.length) { h2(T('Les sources')); urls.forEach(u => link(u, u)); }
         return pages;

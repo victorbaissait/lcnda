@@ -77,8 +77,11 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('dans l’app : « 🌐 Depuis un registre en ligne… », regarder, vues 2 à 3, télécharger : le recueil s’ouvre ; ↶ Annuler le supprime', async () => {
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.hRecueil = {id: 0}; A.state.listType = 'recueils'; A.setModule('listes'); });
             await p.waitForSelector('[data-rc-iiif]', {timeout: 20000, state: 'attached'}); // rangé dans « ⋯ » de l'en-tête
-            await p.evaluate(() => { const m = document.querySelector('[data-rc-iiif]').closest('.ui-ph-more'); const s = m?.querySelector('summary, button:not([data-rc-iiif])'); if (m?.tagName === 'DETAILS') m.open = true; else s?.click(); });
-            await p.click('[data-rc-iiif]');
+            // « ⋯ » ouvre le menu de l'app (K14) : on y choisit « 🌐 Depuis un registre en ligne… », comme à la main
+            // (l'en-tête range ses boutons dans « ⋯ » juste après l'avoir dessiné : on attend qu'il soit rangé, ou bien visible)
+            await p.waitForFunction(() => { const b = document.querySelector('[data-rc-iiif]'); return b && (b.closest('.ui-ph-more') || b.getBoundingClientRect().width > 0); }, null, {timeout: 10000});
+            const inMore = await p.evaluate(() => { const s = document.querySelector('[data-rc-iiif]').closest('.ui-ph-more')?.querySelector(':scope > summary'); s?.click(); return !!s; });
+            if (inMore) await p.click('.ui-actmenu .ui-actmenu-i:has-text("Depuis un registre en ligne")'); else await p.click('[data-rc-iiif]');
             await p.fill('.rq-dlg [data-rq-url]', 'https://iiif.test/manifest.json'); await p.click('.rq-dlg [data-rq-look]');
             await p.waitForSelector('.rq-dlg [data-rq-from]'); assert.match(await p.textContent('.rq-dlg .rq-found'), /Registre paroissial de Sancoins.*6 vues/s);
             await p.click('.rq-dlg [data-rq-from]'); await p.fill('.rq-dlg [data-rq-from]', '2'); await p.fill('.rq-dlg [data-rq-to]', '3');

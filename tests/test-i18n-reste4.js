@@ -68,7 +68,11 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         const C = sb.window.LCNDA_EXT.calendarMore;
         assert.equal(C.lsd(5.225), '5 livres 4 sols 6 deniers');
         assert.ok(C.movableFeasts(2024).some(x => x.name === 'Mercredi des Cendres'));
-        assert.equal(dicts.de['Mercredi des Cendres'], undefined);
+        // (depuis 91a0bfd, la 🧮 calculette traduit ses propres fêtes : « Mercredi des Cendres » a donc une traduction ; ici, le nom reste
+        //  en français parce qu'il est posé hors traduction, data-i18n-off — vérifié aussi dans le navigateur plus bas, #h-cm-feasts-out)
+        const cm = fs.readFileSync(path.join(appRoot, 'assets/js/heritage-calendar-more.js'), 'utf8');
+        assert.match(cm, /const fr = x => `<span data-i18n-off>\$\{esc\(x\)\}<\/span>`;/);
+        assert.match(cm, /movableFeasts\(y, julian\)\.map\(x => `<tr.{0,80}<td>\$\{fr\(x\.name\)\}/);
         assert.equal(dicts.de['Heures canoniques'], 'Kanonische Stunden');
     });
 

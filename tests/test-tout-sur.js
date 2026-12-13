@@ -90,6 +90,9 @@ echo json_encode(['ok' => 1, 'even' => $t('EVEN')]);`], {cwd: root, encoding: 'u
         });
         await t('👤 les suggestions : la meilleure d’abord (même lieu, de son vivant), ↗ source, rien pour le vide ni l’erreur', async () => {
             await p.waitForFunction(() => document.querySelectorAll('#workspace [data-ts-block] .ts-sug').length >= 2, null, {timeout: 15000});
+            // (la « Fausse trouvaille » répond 50 ms après les autres : la liste est redessinée à chaque réponse, on attend qu'elle y soit
+            //  avant de regarder l'ordre — elle doit alors passer EN PREMIER)
+            await p.waitForFunction(() => /Jean a vécu/.test(document.querySelector('#workspace [data-ts-block]')?.textContent || ''), null, {timeout: 15000});
             const s = await p.evaluate(() => [...document.querySelectorAll('#workspace [data-ts-block] .ts-sug')].map(li => li.textContent.replace(/\s+/g, ' ')));
             assert.match(s[0], /Jean a vécu à Saint-Léonard/); assert.match(s[0], /même lieu/); assert.match(s[0], /de son vivant/); assert.match(s[0], /tout près/);
             assert.ok(!s.some(x => /Rien du tout|boum|ne doit pas tourner/.test(x)), s.join(' | '));

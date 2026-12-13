@@ -269,7 +269,7 @@
         return payload;
     }
 
-    /* ═════════ 11 Le panneau « ⚙ Réglages de ce trésor » ═════════ */
+    /* ═════════ 11 Le panneau « ⚙️ Réglages de ce trésor » ═════════ */
     let pop = null;
     const close = () => { if (!pop) return; const p = pop; pop = null; p.remove(); document.body.classList.remove('trp-pop-on'); };
     let rerenderT = 0;
@@ -281,7 +281,7 @@
     function panel(key, el = null) {
         key = key || curKey(); if (!key) return null;
         const inline = !!el, f = fOf(key);
-        if (!inline) { if (ro()) return null; close(); ext.tresorDesign?.close?.(); el = document.createElement('div'); el.className = 'trp-pop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', i18n('⚙ Réglages de ce trésor')); el.setAttribute('data-ui-off', '1'); el.tabIndex = -1; pop = el; }
+        if (!inline) { if (ro()) return null; close(); ext.tresorDesign?.close?.(); el = document.createElement('div'); el.className = 'trp-pop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', i18n('⚙️ Réglages de ce trésor')); el.setAttribute('data-ui-off', '1'); el.tabIndex = -1; pop = el; }
         el.dataset.trpKey = key;
         let scope = key; // « Ce trésor » (ou « Tous les trésors »)
         const hist = [];
@@ -306,7 +306,7 @@
             const fz = P.fige && frozen.get(P._figeFrom || scope);
             const scroll = el.querySelector('.trp-body')?.scrollTop || 0;
             const extra = ext.tresorPanelSections.filter(s => s && s.id && typeof s.html === 'function');
-            el.innerHTML = `${inline ? '' : `<div class="trp-head"><div><b>${esc(i18n('⚙ Réglages de ce trésor'))}</b><small>${esc(f ? `${f.icon} ${i18n(f.title)}` : key)}</small></div><button type="button" class="trp-x" data-trp-close aria-label="${esc(i18n('Fermer'))}" title="${esc(i18n('Fermer'))}">×</button></div>`}
+            el.innerHTML = `${inline ? '' : `<div class="trp-head"><div><b>${esc(i18n('⚙️ Réglages de ce trésor'))}</b><small>${esc(f ? `${f.icon} ${i18n(f.title)}` : key)}</small></div><button type="button" class="trp-x" data-trp-close aria-label="${esc(i18n('Fermer'))}" title="${esc(i18n('Fermer'))}">×</button></div>`}
             <div class="trp-bar">${seg('_scope', [[key, 'Ce trésor'], [ALL, 'Tous les trésors']], scope)}<button type="button" class="button small secondary" data-trp-undo${hist.length ? '' : ' disabled'}>${esc(i18n('↶ Annuler'))}</button><button type="button" class="button small secondary" data-trp-reset${Object.keys(o).length ? '' : ' disabled'}>${esc(i18n('↺ Remettre comme au départ'))}</button></div>
             <div class="trp-body">
             <p class="trp-note">${scope === ALL ? esc(i18n('Ces réglages valent pour tous les trésors ; un trésor peut avoir les siens (« Ce trésor »).')) : allSet ? `${esc(i18n('Les réglages communs à tous les trésors s’appliquent ; ce que tu changes ici ne vaut que pour ce trésor.'))}${ownN ? ` <button type="button" class="trp-linkbtn" data-trp-reset>${esc(i18n('Revenir aux réglages communs'))}</button>` : ''}` : esc(i18n('Ce que tu changes ici ne vaut que pour ce trésor.'))}</p>

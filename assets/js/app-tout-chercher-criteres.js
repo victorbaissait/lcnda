@@ -363,7 +363,7 @@
         }
         const saved = ctx.savedCrit();
         return `<h2>${esc(T('＋ Ajouter un critère'))}</h2>
-            <div class="tc-crit-top"><input type="search" data-tc-find value="${esc(st.find || '')}" placeholder="${esc(T('🔎 Chercher un critère : « parrain », « métier », « photo »…'))}" aria-label="${esc(T('Chercher un critère'))}" autocomplete="off">
+            <div class="tc-crit-top"><input type="search" data-tc-find value="${esc(st.find || '')}" placeholder="${esc(T('🔍 Chercher un critère : « parrain », « métier », « photo »…'))}" aria-label="${esc(T('Chercher un critère'))}" autocomplete="off">
                 <button type="button" class="button small secondary" data-tc-foldall>${esc(st.folded.size ? T('Tout déplier') : T('Tout replier'))}</button>
                 <button type="button" class="button small secondary" data-tc-clear>${esc(T('↶ Tout effacer'))}</button>
                 ${ro ? '' : `<button type="button" class="button small secondary" data-tc-savecrit>${esc(T('💾 Enregistrer ces critères'))}</button>`}</div>

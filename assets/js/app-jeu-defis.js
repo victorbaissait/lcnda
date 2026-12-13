@@ -1,7 +1,10 @@
 /* LCNDA — 🎲 Jeux de défis (1/2) : 📦 Pousse-cartons des archives et 🟫 Pentominos (Jeux de la famille, app-jeu-famille.js ;
  * barre commune app-jeu-plateau.js ; moteurs app-jeu-defis-moteur.js, testés dans Node).
- * 📦 Pousser les boîtes d'archives sur les emplacements : 20 niveaux faits main, tous vérifiés par le solveur ; flèches, doigt, clic sur une
- *    case pour y marcher ; ↶ annuler, ↺ recommencer, 💡 le prochain pas (le solveur) ; record de coups par niveau.
+ * 📦 Pousser les boîtes d'archives sur les emplacements : 560 niveaux (1–20 faits main ; les autres originaux, faits par un générateur et
+ *    classés par difficulté : app-jeu-defis-niveaux.js), rangés par paliers (Débutant… Expert, Maître, Grand maître) et pages de 20, avec « Aller au niveau » ;
+ *    chaque niveau garde son identifiant (records, partie en cours) même si des niveaux sont insérés avant lui à l'écran ; flèches, doigt,
+ *    clic sur une case pour y marcher ; ↶ annuler, ↺ recommencer, 💡 le prochain pas (la solution gardée, sinon le solveur borné) ;
+ *    record de coups par niveau.
  * 🟫 Remplir un rectangle (6 × 10, 5 × 12, 4 × 15, 3 × 20) avec les 12 pièces de cinq carrés ; ⟳ tourner, ⇋ retourner ; 💡 une pièce
  *    bien placée (le solveur part des pièces déjà posées).
  * Rien n'est écrit dans la base : la partie se garde dans ce navigateur, comme les autres jeux.
@@ -19,24 +22,118 @@
     const KEYS = {ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd'};
 
     /* ═════════ 📦 Pousse-cartons des archives ═════════ */
+    /* Un niveau a un identifiant (id : records « n{id} », partie « lv », réglage « level » — il ne change jamais) et une place à l'écran
+     * (pos : « Niveau {pos + 1} », rangé par palier puis par difficulté) : soko.posOf(id), soko.idAt(pos) (app-jeu-defis-moteur.js).
+     * Les paliers (Débutant, Facile…, en places) se découpent en pages de 20 (« 21–40 ») pour rester lisibles à 390 px. */
+    const PAGE = 20;
+    const numOf = id => E().soko.posOf(id) + 1;
+    const tierSpan = k => { const T = E().soko.TIERS, a = T[k]?.from ?? 0, b = (T[k + 1]?.from ?? E().soko.count) - 1; return [a, b]; };
+    const span = (a, b) => (a === b ? `${a + 1}` : `${a + 1}–${b + 1}`);
+    const tierRange = k => span(...tierSpan(k));
+    /** les pages d'un palier : [[a, b], …] (places) ; la dernière, si elle est trop courte (moins de 10), rejoint la précédente */
+    const pagesOf = k => { const [a, b] = tierSpan(k), out = []; for (let x = a; x <= b; x += PAGE) out.push([x, Math.min(b, x + PAGE - 1)]); if (out.length > 1 && out[out.length - 1][1] - out[out.length - 1][0] < 9) { const l = out.pop(); out[out.length - 1][1] = l[1]; } return out; };
+    const pageOf = pos => { const pg = pagesOf(E().soko.tierOf(pos)); return pg.find(([a, b]) => pos >= a && pos <= b) || pg[0]; };
+    let sokoSeg = null;
+    /** la préparation : les pages du palier (s'il y en a plusieurs), puis les niveaux de la page */
+    const lvSegHtml = id => {
+        if (!sokoSeg) return '';
+        const pos = E().soko.posOf(id), tk = E().soko.tierOf(pos), pg = pagesOf(tk), [a, b] = pageOf(pos);
+        return `${pg.length > 1 ? `<div class="jso-pages">${sokoSeg('lvpage', pg.map(([x, y]) => [x, span(x, y)]), a)}</div>` : ''}${sokoSeg('level', Array.from({length: b - a + 1}, (_, i) => [E().soko.idAt(a + i), String(a + i + 1)]), id)}`;
+    };
+    function sokoSetupSync(c, form, typing) {
+        if (!form) return;
+        const tk = E().soko.tierOf(E().soko.posOf(c.level));
+        form.querySelectorAll('[data-jf-seg="tier"]').forEach(b => { const on = Number(b.dataset.v) === tk; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); });
+        const box = form.querySelector('[data-jso-lvseg]'); if (box) box.innerHTML = lvSegHtml(c.level);
+        const n = form.querySelector('[data-jso-num]'); if (n && !typing) n.value = numOf(c.level);
+    }
+    /** « Les plus rusés » : le premier niveau du palier Maître s'il existe, sinon d'Expert (« Niveau 501 » : à changer avec le texte si les paliers changent) */
+    const rusePos = () => { const T = E().soko.TIERS; return (T.find(t => t.name === 'Maître') || T.find(t => t.name === 'Expert') || T[T.length - 1]).from; };
     const SOKO_RULES = () => `<p>${i18n('Tu es l’archiviste. <b>Pousse chaque carton d’archives sur un emplacement</b> (les cases marquées d’un rond). On pousse, on ne tire jamais, et un seul carton à la fois.')}</p>
         <p>${i18n('Flèches du clavier, glisser du doigt, boutons ← ↑ → ↓, ou un clic sur une case libre pour y marcher. Un carton coincé dans un coin ne ressort plus : ↶ (⌘Z) annule un pas, ↺ recommence le niveau.')}</p>
         <p>${i18n('💡 donne le prochain pas d’une solution. Le record de chaque niveau est le plus petit nombre de pas.')}</p>`;
+    /* 📦 Partie 2 · Salles spéciales (app-jeu-cartons2*.js, chargés avant ce fichier) : réglages cfg.part (1 ou 2) et cfg.level2
+     * (l'identifiant lisible du niveau, « p2-c03-07 ») ; partie gardée : g.part (absent = 1 : les parties d'avant restent en partie 1)
+     * et g.p2 (l'état de la partie 2). Records inchangés : « n{id} » (partie 1), « p2:{id} » (partie 2). Le changement de partie
+     * remonte le corps de la partie sans recharger : chaque corps a son propre AbortController, arrêté au changement ou à la sortie. */
+    const C2 = () => window.LCNDA_CARTONS2_UI;
+    const cleanPart = v => (Number(v) === 2 && C2() ? 2 : 1);
+    const cleanLevel2 = v => (C2() ? C2().cleanId(String(v || '')) : String(v || '').slice(0, 40));
+    /** la partie 1 est-elle gagnée (tous les cartons sur un emplacement) ? */
+    const won1 = g => !!g.s && Array.isArray(g.s.boxes) && g.s.boxes.every(b => g.s.map[b] === '.');
+    let sokoH = null;
+    const lv2Seg = id => { const U = C2(), lv = U.level(U.cleanId(id)); return sokoSeg ? sokoSeg('level2', U.levelsOfChapter(lv.ch).map((l, k) => [l.id, String(k + 1)]), lv.id) : ''; };
+    function sokoFields(c, h) {
+        sokoH = h; sokoSeg = h.seg;
+        const part = cleanPart(c.part), partRow = C2() ? `<div class="jf-row"><span class="jf-lab">📦 ${h.esc(i18n('Partie 1 ou 2'))}</span>${h.seg('part', [[1, h.esc(i18n('Partie 1 · Classique'))], [2, h.esc(i18n('Partie 2 · Salles spéciales'))]], part)}</div>` : '';
+        if (part === 2) {
+            const U = C2(), lv = U.level(U.cleanId(c.level2));
+            return `${partRow}<div class="jf-row"><span class="jf-lab">🏛 ${h.esc(i18n('Commencer à la salle'))}</span>
+                <div class="jso-tiers">${h.seg('ch2', U.chapters().map(x => [x.n, `${x.icon} ${h.esc(x.title)}`]), lv.ch)}</div>
+                <div class="jdf-lvls" data-c2-lvseg>${lv2Seg(lv.id)}</div></div>${hintsHtml(c, h)}`;
+        }
+        const tk = E().soko.tierOf(E().soko.posOf(c.level)), N = E().soko.count;
+        return `${partRow}<div class="jf-row"><span class="jf-lab">📦 ${h.esc(i18n('Commencer au niveau'))}</span>
+                <div class="jso-tiers">${h.seg('tier', E().soko.TIERS.map((t, k) => [k, `${h.esc(i18n(t.name, {ctx: 'palier'}))} <small>${tierRange(k)}</small>`]), tk)}</div>
+                <div class="jdf-lvls" data-jso-lvseg>${lvSegHtml(c.level)}</div>
+                <label class="jso-go"><span>${h.esc(i18n('Numéro du niveau (1 à {n})', {n: N}))}</span><input type="number" min="1" max="${N}" step="1" inputmode="numeric" value="${numOf(c.level)}" data-jso-num></label></div>${hintsHtml(c, h)}`;
+    }
     J().register({
         key: 'cartons', short: 'Pousse-cartons', icon: '📦', label: '📦 Pousse-cartons des archives', title: 'Pousse-cartons des archives', eyebrow: 'POUSSE-CARTONS',
-        desc: 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 20 niveaux, du plus simple au plus rusé.',
+        desc: C2() ? 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux + 400 salles spéciales, du plus simple au plus rusé.' : 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux, du plus simple au plus rusé.',
         rulesHint: 'Flèches ou glisser du doigt ; on pousse un carton à la fois. Les règles complètes sont dans le « ? » de la partie.',
         namePh: 'Ex : Le rangement du grenier', fieldsTitle: 'Les niveaux',
         scope: false, players: {min: 1, max: 1, def: 1},
-        defaults: () => ({level: 0, hints: 3}),
-        clean: c => ({...c, level: Math.max(0, Math.min(E().soko.count - 1, Math.floor(Number(c.level) || 0))), hints: cleanHints(c.hints)}),
-        ready: [{k: 'debut', name: 'Pour commencer', hint: 'Niveau 1, avec des conseils', cfg: {level: 0, hints: 10}}, {k: 'ruse', name: 'Les plus rusés', hint: 'Niveau 16, sans conseil', cfg: {level: 15, hints: 0}}],
-        fieldsHtml: (c, h) => `<div class="jf-row"><span class="jf-lab">📦 ${h.esc(i18n('Commencer au niveau'))}</span><div class="jdf-lvls">${h.seg('level', Array.from({length: E().soko.count}, (_, i) => [i, String(i + 1)]), c.level)}</div></div>${hintsHtml(c, h)}`,
-        onSeg: (k, v, c) => { if (k === 'level') c.level = Number(v); if (k === 'hints') c.hints = Number(v); },
-        start: c => ({lv: c.level, s: E().soko.level(c.level), hist: [], undos: 0, hintsLeft: c.hints, ms: 0, finished: false, status: i18n('Partie en cours')}),
-        mount(host, g, api) {
+        defaults: () => ({level: 0, hints: 3, part: 1, level2: ''}),
+        clean: c => ({...c, level: E().soko.cleanId(c.level), hints: cleanHints(c.hints), part: cleanPart(c.part), level2: cleanLevel2(c.level2)}), // level : un id (les anciens numéros 0…259 en sont)
+        ready: [{k: 'debut', name: 'Pour commencer', hint: 'Niveau 1, avec des conseils', cfg: {level: 0, hints: 10, part: 1}}, {k: 'ruse', name: 'Les plus rusés', hint: 'Niveau 501, sans conseil', cfg: {level: E().soko.idAt(rusePos()), hints: 0, part: 1}},
+            ...(C2() ? [{k: 'salles', name: 'Les salles spéciales', hint: 'Partie 2, la première salle, avec des conseils', cfg: {part: 2, level2: C2().first(), hints: 10}}] : [])],
+        fieldsHtml: sokoFields,
+        onSeg: (k, v, c, form) => {
+            if (k === 'hints') c.hints = Number(v);
+            if (k === 'part') { c.part = cleanPart(v); const box = form?.querySelector('[data-jf-fields]'); if (box && sokoH) box.innerHTML = sokoFields(c, sokoH); }
+            if (k === 'ch2' && C2()) { const l = C2().levelsOfChapter(Number(v))[0]; if (l) { c.level2 = l.id; const box = form?.querySelector('[data-c2-lvseg]'); if (box) box.innerHTML = lv2Seg(l.id); } }
+            if (k === 'level2') c.level2 = cleanLevel2(v);
+            if (k === 'level') { c.level = E().soko.cleanId(v); const n = form?.querySelector('[data-jso-num]'); if (n) n.value = numOf(c.level); }
+            if (k === 'lvpage') { c.level = E().soko.idAt(Number(v)); sokoSetupSync(c, form); }
+            if (k === 'tier') { const t = E().soko.TIERS[Number(v)]; if (t) { c.level = E().soko.idAt(t.from); sokoSetupSync(c, form); } }
+        },
+        onInput: (t, c, form) => {
+            if (!t.matches('[data-jso-num]')) return;
+            const n = Math.floor(Number(t.value)); if (!(n >= 1 && n <= E().soko.count)) return;
+            c.level = E().soko.idAt(n - 1); sokoSetupSync(c, form, true);
+        },
+        // la partie 1 est toujours prête (lv, s) ; la partie 2 (g.p2) l'est aussi quand on la choisit
+        start: c => { const part = cleanPart(c.part), lv = E().soko.cleanId(c.level); return {lv, s: E().soko.level(lv), hist: [], undos: 0, hintsLeft: c.hints, ms: 0, finished: false, status: i18n('Partie en cours'), part, ...(part === 2 ? {p2: C2().start(cleanLevel2(c.level2))} : {})}; },
+        mount: (host, g, api) => mountCartons(host, g, api),
+    });
+    /** le corps d'une partie : la partie 1 ou la partie 2, chacune sur son sous-AbortController ; le changement remonte l'autre sans recharger */
+    function mountCartons(host, g, api) {
+        let stopCur = null;
+        api.onCleanup(() => stopCur?.());
+        const open = part => {
+            const sub = new AbortController(); let fin = null, done = false;
+            api.signal.addEventListener('abort', () => sub.abort(), {once: true, signal: sub.signal});
+            stopCur = () => { if (done) return; done = true; sub.abort(); try { fin?.(); } catch (_) {} };
+            const a = {...api, signal: sub.signal, onCleanup: fn => { fin = fn; }};
+            g.part = part;
+            if (part === 2) C2().mount(host, g, a, {onPart1: () => switchTo(1)});
+            else mountPart1(host, g, a, C2() ? () => switchTo(2) : null);
+        };
+        function switchTo(part) {
+            stopCur?.(); part = cleanPart(part);
+            if (g.cfg) g.cfg.part = part; // « Rejouer » reste dans la même partie
+            g.finished = part === 2 ? !!g.p2?.finished : won1(g); g.status = g.finished ? g.status : i18n('Partie en cours');
+            open(part); api.save(); api.sidebar();
+        }
+        open(cleanPart(g.part));
+    }
+    /** la partie 1 (le corps d'avant, inchangé) ; onPart2 : le bouton « Partie 2 · Salles spéciales » */
+    function mountPart1(host, g, api, onPart2) {
+        {
             const {esc} = api, c = g.cfg, Pl = P(), S = () => E().soko;
-            let hint = null, msg = '', bump = false;
+            let hint = null, msg = '', bump = false, view = pageOf(S().posOf(g.lv || 0))[0]; // view : la place du début de la page montrée dans « Les niveaux »
+            const pos = () => S().posOf(g.lv);
             const over = () => !!g.finished;
             const sh = Pl.shell(host, g, api, {
                 game: 'cartons', title: 'Pousse-cartons des archives', rulesHtml: SOKO_RULES,
@@ -65,7 +162,7 @@
             }
             function win() {
                 sh.settle(); g.finished = true; const n = g.s.moves;
-                g.status = i18n('Niveau {n} réussi en {moves}', {n: g.lv + 1, moves: api.plural(n, 'coup')});
+                g.status = i18n('Niveau {n} réussi en {moves}', {n: pos() + 1, moves: api.plural(n, 'coup')});
                 const rec = Pl.records.add('cartons', `n${g.lv}`, 'w', {v: n, label: api.plural(n, 'coup'), low: true}, {g, id: `n${g.lv}`});
                 msg = rec.newBest && (rec.rec.w > 1) ? i18n('🏆 Nouveau record pour ce niveau : {n} pas !', {n}) : '';
                 api.sidebar();
@@ -76,15 +173,17 @@
                 api.save(); api.sidebar(); draw();
             }
             function setLevel(n) {
-                sh.settle(); g.lv = Math.max(0, Math.min(S().count - 1, n)); g.s = S().level(g.lv); g.hist = []; g.finished = false; hint = null; msg = ''; g.ms = 0;
+                sh.settle(); g.lv = S().cleanId(n); g.s = S().level(g.lv); view = pageOf(pos())[0]; g.hist = []; g.finished = false; hint = null; msg = ''; g.ms = 0;
                 g._rec = {}; g.status = i18n('Partie en cours'); api.save(); api.sidebar(); draw();
             }
             function restart() { if (!g.s.moves) return; const before = JSON.stringify(g.s); g.s = S().level(g.lv); g.hist = [...(g.hist || []), before].slice(-400); g.finished = false; hint = null; msg = ''; api.save(); draw(); }
             function giveHint() {
                 if (over() || !(g.hintsLeft > 0)) return;
-                const d = S().hint(g.s, 250000);
-                if (d === null) { msg = i18n('Plus de solution d’ici : ↶ annule un pas, ↺ recommence le niveau.'); draw(); return; }
-                hint = d || null; g.hintsLeft--; api.save(); draw();
+                // la solution gardée si on est dessus, sinon le solveur, borné (états et temps) pour ne pas geler l'écran
+                const r = S().hintAt(g.s, g.lv, {max: 150000, ms: 700});
+                if (r.none) { msg = i18n('Plus de solution d’ici : ↶ annule un pas, ↺ recommence le niveau.'); draw(); return; }
+                if (r.unknown) { msg = i18n('Je ne trouve pas de suite depuis ici : ↶ annule ou ↺ recommence.'); draw(); return; }
+                hint = r.d || null; g.hintsLeft--; api.save(); draw();
             }
             function cellHtml(s, i) {
                 const ch = s.map[i], box = s.boxes.includes(i), me = s.p === i, goal = ch === '.', r = Math.floor(i / s.w), cc = i % s.w;
@@ -96,7 +195,7 @@
             function draw() {
                 const s = g.s, done = s.boxes.filter(b => s.map[b] === '.').length, total = s.boxes.length;
                 const wrapW = Math.min(560, (host.clientWidth || 600) - (window.innerWidth < 900 ? 24 : 360)), cell = Math.max(22, Math.min(52, Math.floor(Math.max(220, wrapW) / s.w)));
-                api.sub([i18n('Niveau {n} sur {total}', {n: g.lv + 1, total: S().count}), i18n('{n} cartons à ranger', {n: total})].join(' · '));
+                api.sub([i18n('Niveau {n} sur {total}', {n: pos() + 1, total: S().count}), i18n('{n} cartons à ranger', {n: total})].join(' · '));
                 const best = Pl.records.get('cartons', `n${g.lv}`)?.best?.v || 0;
                 const status = over() ? `🎉 ${esc(i18n('Tous les cartons sont rangés !'))}` : sh.paused ? `⏸ ${esc(i18n('En pause'))}` : esc(i18n('{done} sur {total} cartons rangés', {done, total}));
                 host.innerHTML = `${sh.bar([{name: c.players[0]?.name || i18n('Joueur {n}', {n: 1}), color: c.players[0]?.color, on: !over(), score: s.moves, extra: best ? `<small>${esc(i18n('record {n}', {n: best}))}</small>` : ''}])}
@@ -107,17 +206,28 @@
                       ${msg ? `<p class="jp-newrec">${esc(msg)}</p>` : ''}
                       ${hint && !over() ? `<p class="jpy-hint">💡 ${esc(i18n('Essaie {dir}.', {dir: `${ARROW[hint]} ${i18n(DIR_TXT[hint])}`}))}</p>` : ''}
                       <p class="jf-small">${esc(i18n('{n} pas · {p} poussées', {n: s.moves, p: s.pushes}))}</p>
-                      <div class="jdf-acts">${over() && g.lv < S().count - 1 ? `<button type="button" class="button small" data-jso-next>${esc(i18n('Niveau suivant'))} ▶</button>` : ''}<button type="button" class="button small secondary" data-jso-restart ${s.moves ? '' : 'disabled'}>↺ ${esc(i18n('Recommencer le niveau'))}</button></div>
+                      <div class="jdf-acts">${over() && pos() < S().count - 1 ? `<button type="button" class="button small" data-jso-next>${esc(i18n('Niveau suivant'))} ▶</button>` : ''}<button type="button" class="button small secondary" data-jso-restart ${s.moves ? '' : 'disabled'}>↺ ${esc(i18n('Recommencer le niveau'))}</button>${onPart2 ? `<button type="button" class="button small secondary" data-jso-part2>🏛 ${esc(i18n('Partie 2 · Salles spéciales'))}</button>` : ''}</div>
                       <p class="jf-lab jf-small">${esc(i18n('Les niveaux'))}</p>
-                      <div class="jdf-lvls" role="group" aria-label="${esc(i18n('Les niveaux'))}">${Array.from({length: S().count}, (_, i) => `<button type="button" class="${i === g.lv ? 'is-active' : ''} ${solved(i) ? 'is-done' : ''}" data-jso-lv="${i}" aria-pressed="${i === g.lv}" title="${esc(solved(i) ? i18n('Niveau {n} : réussi', {n: i + 1}) : i18n('Niveau {n}', {n: i + 1}))}">${i + 1}${solved(i) ? '✓' : ''}</button>`).join('')}</div>
-                      ${Pl.records.html('cartons', `n${g.lv}`, i18n('Niveau {n}', {n: g.lv + 1}))}
+                      <div class="jdf-lvls jso-tabs" role="group" aria-label="${esc(i18n('Les paliers'))}">${S().TIERS.map((t, k) => { const [a, b] = tierSpan(k), on = view >= a && view <= b; let n = 0; for (let x = a; x <= b; x++) if (solved(S().idAt(x))) n++; return `<button type="button" class="${on ? 'is-active' : ''}" data-jso-tier="${k}" aria-pressed="${on}" title="${esc(i18n('Niveaux {range} : {n} réussis sur {total}', {range: tierRange(k), n, total: b - a + 1}))}">${esc(i18n(t.name, {ctx: 'palier'}))} <small>${tierRange(k)}</small></button>`; }).join('')}</div>
+                      ${(() => { const pg = pagesOf(S().tierOf(view)); return pg.length > 1 ? `<div class="jdf-lvls jso-tabs jso-pages" role="group" aria-label="${esc(i18n('Les pages du palier'))}">${pg.map(([a, b]) => { let n = 0; for (let x = a; x <= b; x++) if (solved(S().idAt(x))) n++; return `<button type="button" class="${a === view ? 'is-active' : ''}" data-jso-page="${a}" aria-pressed="${a === view}" title="${esc(i18n('Niveaux {range} : {n} réussis sur {total}', {range: span(a, b), n, total: b - a + 1}))}">${span(a, b)}${n === b - a + 1 ? ' ✓' : ''}</button>`; }).join('')}</div>` : ''; })()}
+                      <div class="jdf-lvls" role="group" aria-label="${esc(i18n('Les niveaux'))}">${(() => { const [a, b] = pageOf(view); return Array.from({length: b - a + 1}, (_, k) => a + k); })().map(x => { const i = S().idAt(x); return `<button type="button" class="${i === g.lv ? 'is-active' : ''} ${solved(i) ? 'is-done' : ''}" data-jso-lv="${i}" aria-pressed="${i === g.lv}" title="${esc(solved(i) ? i18n('Niveau {n} : réussi', {n: x + 1}) : i18n('Niveau {n}', {n: x + 1}))}">${x + 1}${solved(i) ? '✓' : ''}</button>`; }).join('')}</div>
+                      <form class="jso-go" data-jso-go novalidate><label><span>${esc(i18n('Aller au niveau'))}</span><input type="number" min="1" max="${S().count}" step="1" inputmode="numeric" name="lv" placeholder="1–${S().count}"></label><button type="submit" class="button small secondary">${esc(i18n('Aller'))}</button></form>
+                      ${Pl.records.html('cartons', `n${g.lv}`, i18n('Niveau {n}', {n: pos() + 1}))}
                       <p class="muted jf-small">${esc(i18n('Flèches du clavier, glisser du doigt ou clic sur une case. ⌘Z annule, H un conseil, Échap pause.'))}</p></aside></div>`;
                 sh.bind(); bump = false;
                 const sig = {signal: api.signal}, board = host.querySelector('.jso-board');
                 host.querySelectorAll('[data-jso-dir]').forEach(b => b.addEventListener('click', () => go(b.dataset.jsoDir), sig));
                 host.querySelectorAll('[data-jso-lv]').forEach(b => b.addEventListener('click', () => setLevel(Number(b.dataset.jsoLv)), sig));
-                host.querySelector('[data-jso-next]')?.addEventListener('click', () => setLevel(g.lv + 1), sig);
+                host.querySelectorAll('[data-jso-tier]').forEach(b => b.addEventListener('click', () => { const k = Number(b.dataset.jsoTier); view = (S().tierOf(pos()) === k ? pageOf(pos()) : pagesOf(k)[0])[0]; draw(); host.querySelector(`[data-jso-tier="${k}"]`)?.focus(); }, sig));
+                host.querySelectorAll('[data-jso-page]').forEach(b => b.addEventListener('click', () => { view = Number(b.dataset.jsoPage); draw(); host.querySelector(`[data-jso-page="${view}"]`)?.focus(); }, sig));
+                host.querySelector('[data-jso-go]')?.addEventListener('submit', e => {
+                    e.preventDefault(); const inp = e.target.querySelector('input'), n = Math.floor(Number(inp.value));
+                    if (!(n >= 1 && n <= S().count)) { inp.setCustomValidity?.(i18n('Un numéro de 1 à {n}.', {n: S().count})); inp.reportValidity?.(); inp.setCustomValidity?.(''); return; }
+                    setLevel(S().idAt(n - 1));
+                }, sig);
+                host.querySelector('[data-jso-next]')?.addEventListener('click', () => setLevel(S().idAt(pos() + 1)), sig);
                 host.querySelector('[data-jso-restart]')?.addEventListener('click', restart, sig);
+                host.querySelector('[data-jso-part2]')?.addEventListener('click', () => onPart2(), sig);
                 board.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !moved) walkTo(Number(b.dataset.i)); }, sig);
                 let st = null, moved = false;
                 board.addEventListener('pointerdown', e => { st = {x: e.clientX, y: e.clientY}; moved = false; }, sig);
@@ -125,8 +235,8 @@
             }
             api.onCleanup(() => { sh.settle(); sh.stop(); api.save(); });
             draw();
-        },
-    });
+        }
+    }
 
     /* ═════════ 🟫 Pentominos ═════════ */
     const COLORS = {F: '#f6c1c1', I: '#bfe3f5', L: '#c9e7b9', N: '#f9dca7', P: '#d9c8f0', T: '#f3c9e4', U: '#b9e1d6', V: '#f0e39a', W: '#c5d3f5', X: '#f7b48a', Y: '#d4e8a1', Z: '#e2c7a8'};

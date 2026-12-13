@@ -45,7 +45,7 @@
     /* 2 🕰️ Heure */
     const timeOk = s => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(s || ''));
     F.register({type: 'time', icon: '🕰️', label: 'Heure', help: 'Une heure : naissance à 14 h 30, rendez-vous…', cat: 'dates', defaultable: true, dfltHint: '08:00',
-        valueEditorHtml: (f, v, c) => `<input type="time" name="${c.name}" value="${esc(timeOk(v) ? String(v).padStart(5, '0') : '')}"${c.req}>`,
+        valueEditorHtml: (f, v, c) => `<input data-ui-time name="${c.name}" value="${esc(timeOk(v) ? String(v).padStart(5, '0') : '')}"${c.req}>`,
         fromDefault: (f, s) => (timeOk(s) ? s : ''),
         toText: (f, v) => { if (!timeOk(v)) return ''; const [h, m] = String(v).split(':'); return window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? `${Number(h)}:${m}` : `${Number(h)} h ${m}`; }});
 

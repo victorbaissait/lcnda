@@ -1855,7 +1855,7 @@
             if (!dl.open || [...document.querySelectorAll('dialog[open]')].at(-1) !== dl) return;
             const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(), inField = e.target.closest?.('input, textarea, select') || (e.target.isContentEditable);
             if (mod && k === 's') { e.preventDefault(); save(); return; }
-            if (mod && k === 'f' && !e.shiftKey && ext.layoutV1b) { e.preventDefault(); exec('v1b_find'); return; } // 🔎 Rechercher et remplacer
+            if (mod && k === 'f' && !e.shiftKey && ext.layoutV1b) { e.preventDefault(); exec('v1b_find'); return; } // 🔍 Rechercher et remplacer
             if (inField) { if (editingId && mod && k === 'z') return; return; }
             if (pen && e.key === 'Enter') { e.preventDefault(); finishPen(false); return; }
             if (pen && e.key === 'Escape') { e.preventDefault(); pen = null; pageEl()?.querySelector('.ly-penline')?.remove(); return; }

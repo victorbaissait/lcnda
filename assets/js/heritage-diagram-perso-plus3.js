@@ -317,7 +317,7 @@
             const ly = t.y0 + fs * .8 + (lane % 3) * fs * .95, lab = `${c.title} ↗`;
             out += `<rect class="dgp3-crisis" x="${r2(x1)}" y="${r2(t.y0)}" width="${r2(w)}" height="${r2(t.h)}" fill="${col}" fill-opacity=".13" style="mix-blend-mode:multiply"><title>${esc(c.title)} (${c.from}${c.to !== c.from ? '–' + c.to : ''}) — ${esc(c.src)}</title></rect>`;
             const txt = `<text x="${r2(x1 + 2)}" y="${r2(ly)}" font-size="${r2(fs * .7)}" fill="${col}" font-weight="600">${esc(lab)}</text>`;
-            out += c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${txt}</a>` : txt;
+            out += c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer"><title>↗ ${esc(c.url)}</title>${txt}</a>` : txt;
         });
         return out ? `<g class="dgp3-crises">${out}<text x="${r2(t.x0 + t.w)}" y="${r2(t.y0 + t.h - 3)}" font-size="${r2(fs * .62)}" text-anchor="end" fill="#666">${esc(i18n('Crises : « Le monde autour » (Wikipédia et autres, CC BY-SA 4.0)'))}</text></g>` : '';
     }
@@ -336,7 +336,7 @@
         const srcs = [...used].map(k => D.sources?.[k]).filter(Boolean), s0 = srcs[0];
         const cap0 = `${i18n('Repère France')} : ${i18n(ind.label)}${rf.sex === 'h' ? ' (' + i18n('hommes') + ')' : rf.sex === 'f' ? ' (' + i18n('femmes') + ')' : ''} — ${String(s0?.label || '').split(/[,«(]/)[0].trim()}${srcs.length > 1 ? ' …' : ''} ↗`;
         const txt = `<text x="${r2(t.x0 + 4)}" y="${r2(ax.y0 + fs * .7)}" font-size="${r2(fs * .7)}" fill="#333" font-weight="600">${esc(cap0)}</text>`;
-        return `<g class="dgp3-ref">${out}${s0?.url && /^https:\/\//.test(s0.url) ? `<a href="${esc(s0.url)}" target="_blank" rel="noopener">${txt}</a>` : txt}</g>`;
+        return `<g class="dgp3-ref">${out}${s0?.url && /^https:\/\//.test(s0.url) ? `<a href="${esc(s0.url)}" target="_blank" rel="noopener noreferrer"><title>↗ ${esc(s0.url)}</title>${txt}</a>` : txt}</g>`;
     }
     function overlay(spec, ctx) { const p = p3Of(spec?.o); if (!p.crises && !p.ref) return ''; return crisesSvg(spec, ctx) + refSvg(spec, ctx); }
 
@@ -591,7 +591,7 @@
     function catsHtml(s) {
         const p = p3Of(s.o), N = names(s), all = [...N.rows, ...N.series.map(x => x)], at = new Map((p.order || []).map((l, i) => [l, i]));
         const list = N.rows.map((l, i) => [l, i]).sort((a, b) => (at.get(a[0]) ?? 1e6 + a[1]) - (at.get(b[0]) ?? 1e6 + b[1])).map(x => x[0]);
-        if (!all.length) return pane(`<p class="muted">${esc(i18n('Pas encore de catégories : ajoute des lignes dans l’onglet Données.'))}</p>`);
+        if (!all.length) return pane(`${window.LCNDA_APP.empty(i18n('Pas encore de catégories : ajoute des lignes dans l’onglet Données.'))}`);
         const li = (l, kind) => { const h = (p.hide || []).includes(l), shown = p.ren?.[l] || l;
             return `<li class="dgp3-cat${h ? ' is-hidden' : ''}" data-dgp3-cat="${esc(l)}" data-k="${kind}"${kind === 'row' && !kiosk() ? ' draggable="true"' : ''}>${kind === 'row' ? `<span class="dgp3-grip" aria-hidden="true">⠿</span>` : '<span class="dgp3-grip" aria-hidden="true">▪</span>'}<span class="dgp3-cname" title="${esc(l)}">${esc(shown)}${shown !== l ? ` <small>(${esc(l)})</small>` : ''}</span>
                 <span class="dgp3-cacts">${kind === 'row' ? `<button type="button" class="icon-button small" data-dgp3-up title="${esc(i18n('Monter'))}" aria-label="${esc(i18n('Monter'))}"${ro()}>↑</button><button type="button" class="icon-button small" data-dgp3-down title="${esc(i18n('Descendre'))}" aria-label="${esc(i18n('Descendre'))}"${ro()}>↓</button>` : ''}<button type="button" class="icon-button small" data-dgp3-ren title="${esc(i18n('Renommer'))}" aria-label="${esc(i18n('Renommer'))}"${ro()}>✎</button><button type="button" class="icon-button small" data-dgp3-hide aria-pressed="${h}" title="${esc(i18n(h ? 'Montrer' : 'Cacher'))}" aria-label="${esc(i18n(h ? 'Montrer' : 'Cacher'))}"${ro()}>${h ? '🙈' : '👁'}</button></span></li>`; };

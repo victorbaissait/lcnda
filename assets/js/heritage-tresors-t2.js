@@ -8,7 +8,7 @@
  *  - 🖨 Impression : papier, sens, marges, en-tête et pied de page ({titre}, {date}), numéros de page, page de garde — autour de la
  *    fenêtre « Imprimer » commune (ext.tresorPrint, heritage-tresors-jeux.js), pour ce trésor ou pour tous.
  *  - Les réglages : localStorage « genealogie-tresors-apparence » = {_tous: réglages communs, clé du trésor: les siens} (💾 Réglages enregistrés).
- *  - Les sections vont dans le panneau commun « ⚙ Réglages de ce trésor » (ext.tresorPanelSections) ; sans lui, une petite fenêtre
+ *  - Les sections vont dans le panneau commun « ⚙️ Réglages de ce trésor » (ext.tresorPanelSections) ; sans lui, une petite fenêtre
  *    « 🖼 Portraits et impression… » (ext.tresorT2.openDialog).
  * API : LCNDA_EXT.tresorT2 = {KEY, read, write, clean, effective, PRESETS, applyPreset, openDialog, sections, silhouette, initials}
  * Essai : tests/test-tresors-t2.js
@@ -145,7 +145,10 @@
     const fill = (s, title) => String(s || '').replace(/\{titre\}/g, title).replace(/\{date\}/g, today());
     /** le nom de famille de la personne de départ (pour la page de garde) */
     let famName = '';
-    const loadFam = () => ext.tresors?.T?.tree?.().then(tr => { const s = ext.tresors.T.start(tr); famName = s?.last ? String(s.last).toUpperCase() : ''; }).catch(() => {});
+    // (lu seulement quand un écran des Trésors est montré : pas l'arbre entier à chaque démarrage, ni sur l'écran d'installation sans base)
+    const trShown = () => !!document.querySelector('#workspace > .h-tr');
+    let famP = null;
+    const loadFam = () => famP || (famP = ext.tresors?.T?.tree?.().then(tr => { const s = ext.tresors.T.start(tr); famName = s?.last ? String(s.last).toUpperCase() : ''; }).catch(() => {}) || null);
     function coverHtml(d, title) {
         const t = fill(d.coverTitle, title) || title, sub = fill(d.coverSub, title) || (famName ? i18n('La famille {name}', {name: famName}) : '');
         return `<div class="t2-cover"><div class="t2-cover-in"><p class="t2-cover-orn">❦</p><h1>${esc(t)}</h1>${sub ? `<p class="t2-cover-sub">${esc(sub)}</p>` : ''}<p class="t2-cover-date">${esc(today())}</p></div></div>`;
@@ -183,12 +186,12 @@
     }
     ext.tresorPrintParts = printParts;
 
-    /* ═════════ Les sections du panneau « ⚙ Réglages de ce trésor » ═════════ */
+    /* ═════════ Les sections du panneau « ⚙️ Réglages de ce trésor » ═════════ */
     const seg = (k, items, val) => `<div class="t2-seg" role="group">${items.map(([v, l]) => `<button type="button" data-t2-set="${k}" data-v="${esc(v)}" aria-pressed="${String(val ?? '') === String(v)}">${esc(i18n(l))}</button>`).join('')}</div>`;
     const row = (lab, field) => `<div class="t2-row"><span class="t2-lab">${esc(i18n(lab))}</span>${field}</div>`;
     const own = key => clean(read()[key || ALL]);
     const scopeNote = key => (key === ALL ? '' : read()[ALL] && Object.keys(clean(read()[ALL])).length ? `<p class="t2-note">${esc(i18n('Des réglages communs à tous les trésors s’appliquent aussi.'))}</p>` : '');
-    const acts = key => `<div class="t2-acts"><button type="button" class="button small secondary" data-t2-undo disabled>${esc(i18n('↶ Annuler'))}</button><button type="button" class="button small secondary" data-t2-reset>${esc(i18n('↺ Comme au départ'))}</button>${key === ALL ? '' : `<button type="button" class="button small secondary" data-t2-toall>${esc(i18n('Pour tous les trésors'))}</button>`}</div>`;
+    const acts = key => `<div class="t2-acts"><button type="button" class="button small secondary" data-t2-undo disabled>${esc(i18n('↶ Annuler'))}</button><button type="button" class="button small secondary" data-t2-reset>${esc(i18n('↺ Remettre comme au départ'))}</button>${key === ALL ? '' : `<button type="button" class="button small secondary" data-t2-toall>${esc(i18n('Pour tous les trésors'))}</button>`}</div>`;
     const portraitSec = key => { const d = effective(key);
         return `<div class="t2-sec" data-t2-sec="pt" data-t2-key="${esc(key)}">${scopeNote(key)}
             ${row('Forme', seg('shape', SHAPES, d.shape))}${row('Couleur des photos', seg('tone', TONES, d.tone))}${row('Sans portrait', seg('none', NONES, d.none))}
@@ -261,13 +264,13 @@
 
     /* ═════════ Branché sur les pages des trésors ═════════ */
     function init() {
-        wrapPortrait(); wrapPrint(); loadFam();
+        wrapPortrait(); wrapPrint(); if (trShown()) loadFam();
         const ws = document.getElementById('workspace');
-        if (ws && !ws.__t2pt) { ws.__t2pt = true; new MutationObserver(() => { const pg = ws.querySelector(':scope > section[data-tr-page]'); if (pg && !pg.__t2) { pg.__t2 = true; wrapPortrait(); paint(pg); } }).observe(ws, {childList: true}); }
+        if (ws && !ws.__t2pt) { ws.__t2pt = true; new MutationObserver(() => { if (trShown()) loadFam(); const pg = ws.querySelector(':scope > section[data-tr-page]'); if (pg && !pg.__t2) { pg.__t2 = true; wrapPortrait(); paint(pg); } }).observe(ws, {childList: true}); }
         paintAll();
     }
     window.addEventListener('storage', e => { if (e.key === KEY) paintAll(); });
-    window.addEventListener('lcnda:data-changed', () => { famName = ''; setTimeout(loadFam, 500); });
+    window.addEventListener('lcnda:data-changed', () => { famName = ''; famP = null; setTimeout(() => { if (trShown()) loadFam(); }, 500); });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once: true}); else init();
     window.addEventListener('load', init, {once: true});
 

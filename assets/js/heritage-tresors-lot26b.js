@@ -234,7 +234,7 @@
     async function renderDictation(host, T) {
         X.css(); host.classList.add('h-l24'); const pref = X.pref('dictee'); let cur = DICTEES.find(d => d.id === pref.id) || DICTEES[0];
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Une dictée comme au certificat d’études : de vrais textes anciens, tombés dans le domaine public. L’ordinateur les lit à voix haute, lentement ; écris, puis corrige. Rien de ce que tu écris n’est gardé.'))}</p>
-            <div class="h-l21-panel h-tr-noprint"><div class="h-l21-seg" role="group" data-dc-pick>${DICTEES.map(d => `<button type="button" data-v="${d.id}" aria-pressed="${d === cur}">${esc(d.t)}</button>`).join('')}</div>
+            <div class="h-l21-panel h-tr-noprint"><div class="h-l21-seg" role="group" data-dc-pick>${DICTEES.map(d => `<button type="button" data-v="${d.id}" aria-pressed="${d === cur}" data-i18n-off>${esc(d.t)}</button>`).join('')}</div>
             <div class="h-l26-row" style="margin-top:10px"><button type="button" class="button" data-dc-say>${esc(i18n('▶ Lire la dictée'))}</button><button type="button" class="button secondary" data-dc-hush>${esc(i18n('⏹ Arrêter'))}</button>
             <label>${esc(i18n('La vitesse'))}<select data-dc-rate><option value="0.6">${esc(i18n('très lente'))}</option><option value="0.75" selected>${esc(i18n('lente'))}</option><option value="0.9">${esc(i18n('normale'))}</option></select></label></div></div>
             <div data-dc-src></div><label class="h-tr-noprint" style="display:grid;gap:5px">${esc(i18n('Écris ici ce que tu entends'))}<textarea class="h-l26-ta" data-dc-typed spellcheck="false" autocomplete="off"></textarea></label>

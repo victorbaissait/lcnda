@@ -1,0 +1,99 @@
+/* LCNDA — 📦 Pousse-cartons des archives, partie 2 « Salles spéciales » (assets/js/app-jeu-cartons2.js).
+ * Même allure que la partie 1 (jeux-defis.css) : bordures noires nettes, coins carrés, ombre bleue décalée, thème sombre ;
+ * rien ne déborde à 390 px (la grille défile dans son cadre). Les nouvelles cases : emoji + motifs CSS, comme la maquette. */
+
+.c2-scroll { overflow: auto; max-width: 100%; padding: 4px 0; }
+.c2-board { display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 0 auto; border: 2px solid #000; touch-action: none; user-select: none; -webkit-user-select: none; }
+.c2-board:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+.c2-board.is-bump { animation: c2-shake .25s; }
+@keyframes c2-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .c2-board.is-bump { animation: none; } }
+
+/* ── les cases ── */
+.c2-c { display: grid; place-items: center; padding: 0; margin: 0; border: 0; border-radius: 0; background: #f4f1ea; color: #111; font-size: calc(var(--cell) * .6); line-height: 1; position: relative; cursor: pointer; min-width: 0; overflow: hidden; }
+.c2-c > * { grid-area: 1 / 1; }
+.c2-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; z-index: 2; }
+.c2-c.is-wall { background: #2b2b2b; box-shadow: inset 0 0 0 1px #000; cursor: default; }
+.c2-c.is-out { background: transparent; cursor: default; }
+.c2-c.is-dark { background: #000; cursor: default; }
+.c2-c.is-fog { filter: grayscale(1); opacity: .45; cursor: default; }
+.c2-board.is-night { background: #000; }
+.c2-o, .c2-e { position: relative; z-index: 1; }
+.c2-small { font-size: .7em; opacity: .85; }
+/* emplacements : rond pointillé bleu ; cotés : la lettre */
+.c2-c.is-goal::before { content: ""; position: absolute; inset: 24%; border: 3px dashed #1d4ed8; border-radius: 50%; }
+.c2-gtag { font: 900 calc(var(--cell) * .38)/1 system-ui, sans-serif; color: #1d4ed8; }
+.c2-c.is-box.is-on, .c2-c.is-big.is-on { background: #cfe9d4; }
+.c2-c.is-box.is-on::before, .c2-c.is-big.is-on::before { border-style: solid; border-color: #198754; inset: 8%; border-radius: 0; }
+.c2-tag, .c2-num, .c2-pnum { position: absolute; z-index: 2; right: 2px; bottom: 1px; font: 900 calc(var(--cell) * .3)/1 system-ui, sans-serif; color: #111; background: #fff; border: 1px solid #000; padding: 0 2px; }
+.c2-pnum { left: 2px; right: auto; top: 1px; bottom: auto; }
+/* trappe ouverte, bouchée */
+.c2-c.is-hole { background: #3a2f25; }
+.c2-c.is-filled { background: repeating-linear-gradient(90deg, #d8cdb6 0 6px, #c4b79c 6px 7px); }
+/* parquet ciré */
+.c2-c.is-ice { background: repeating-linear-gradient(45deg, #cfe3ff 0 4px, #e9f2ff 4px 8px); }
+/* sens unique */
+.c2-c.is-arrow { background: #fff6d6; }
+.c2-arr { font: 900 calc(var(--cell) * .55)/1 system-ui, sans-serif; color: #b45309; }
+.c2-c.is-arrow.is-box .c2-arr, .c2-c.is-arrow.is-me .c2-arr, .c2-c.is-arrow.is-me2 .c2-arr { opacity: .35; }
+/* portes et clés (couleur par numéro) */
+.c2-c.is-door { background: #7a4b22; }
+.c2-c.is-door-open { box-shadow: inset 0 0 0 3px #7a4b22; }
+.c2-k1 { --kc: #b42318; } .c2-k2 { --kc: #1d4ed8; } .c2-k3 { --kc: #198754; }
+.c2-c.is-door .c2-num, .c2-c.is-door-open .c2-num, .c2-c.is-key .c2-num { background: var(--kc, #fff); color: #fff; }
+.c2-keys b { display: inline-block; min-width: 1.4em; text-align: center; color: #fff; background: var(--kc, #000); border: 2px solid #000; }
+/* dalle et grille */
+.c2-c.is-plate { box-shadow: inset 0 0 0 3px #6b7280; background: #e5e7eb; }
+.c2-c.is-gate { background: repeating-linear-gradient(0deg, #444 0 3px, transparent 3px 8px), repeating-linear-gradient(90deg, #444 0 3px, #d1d5db 3px 8px); cursor: default; }
+.c2-c.is-gate-open { box-shadow: inset 0 0 0 2px #6b7280; background: #f4f1ea; }
+.c2-c.is-gate-open::after { content: ""; position: absolute; inset: 3px; border: 2px dashed #6b7280; }
+/* monte-charge */
+.c2-c.is-lift { background: #ede9fe; box-shadow: inset 0 0 0 3px #6d28d9; }
+/* cartons, archivistes */
+.c2-c.is-heavy .c2-o { filter: drop-shadow(1px 1px 0 #000); }
+.c2-c.is-big { background: #e8dcc4; }
+.c2-c.is-big-l { box-shadow: inset 3px 0 0 #000, inset 0 3px 0 #000, inset 0 -3px 0 #000; }
+.c2-c.is-big-r { box-shadow: inset -3px 0 0 #000, inset 0 3px 0 #000, inset 0 -3px 0 #000; }
+.c2-c.is-big-t { box-shadow: inset 0 3px 0 #000, inset 3px 0 0 #000, inset -3px 0 0 #000; }
+.c2-c.is-big-b { box-shadow: inset 0 -3px 0 #000, inset 3px 0 0 #000, inset -3px 0 0 #000; }
+.c2-c.is-me { box-shadow: inset 0 0 0 3px #1d4ed8; }
+.c2-c.is-me2 .c2-o { opacity: .55; }
+.c2-c.is-hint { box-shadow: inset 0 0 0 3px #198754; }
+
+/* ── les compteurs et boutons de la partie 2 ── */
+.c2-hud { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 8px; max-width: 100%; }
+.c2-hud .button { white-space: normal; }
+.c2-pull[aria-pressed="true"] { box-shadow: 3px 3px 0 #2a7de1; }
+.c2-count, .c2-keys { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 2px 8px; border: 2px solid #000; background: #fff; color: #111; font-weight: 800; font-variant-numeric: tabular-nums; }
+.c2-count.is-full { background: #fff6d6; }
+.c2-count.is-over { background: #fde2e1; color: #7a1010; }
+.c2-pad { margin-top: 10px; }
+/* la bulle du premier niveau d'un chapitre */
+.c2-tip { margin: 0 0 8px; padding: 8px 12px; border: 2px solid #000; background: #fff6d6; color: #111; box-shadow: 4px 4px 0 #2a7de1; overflow-wrap: anywhere; }
+.c2-tip p { margin: 0; }
+.c2-tip p + p { margin-top: 4px; }
+/* les règles (« ? ») */
+.c2-rule { border-left: 4px solid #1d4ed8; padding: 2px 0 2px 10px; margin: 8px 0; }
+.c2-rule p { margin: 0; }
+.c2-rule-t { margin-bottom: 4px !important; }
+/* les chapitres */
+.c2-chs > button { min-width: 44px; }
+.c2-chname { margin: 4px 0 8px; font-weight: 800; overflow-wrap: anywhere; }
+
+/* ── 🌙 thème sombre ── */
+:root[data-theme="dark"] .c2-board { border-color: #8a8a8a; }
+:root[data-theme="dark"] .c2-c { background: #e9e6dc; }
+:root[data-theme="dark"] .c2-c.is-wall { background: #555; box-shadow: inset 0 0 0 1px #888; }
+:root[data-theme="dark"] .c2-c.is-out { background: transparent; }
+:root[data-theme="dark"] .c2-c.is-dark, :root[data-theme="dark"] .c2-board.is-night { background: #000; }
+:root[data-theme="dark"] .c2-count, :root[data-theme="dark"] .c2-keys { background: #1e1e1e; color: #eee; border-color: #8a8a8a; }
+:root[data-theme="dark"] .c2-count.is-over { background: #4a1414; color: #fde2e1; }
+:root[data-theme="dark"] .c2-count.is-full { background: #4a3c10; color: #fff6d6; }
+:root[data-theme="dark"] .c2-tip { background: #2a2410; color: #f4f1ea; border-color: #8a8a8a; box-shadow: 4px 4px 0 #23365e; }
+:root[data-theme="dark"] .c2-rule { border-left-color: #6ea0ff; }
+
+/* ── 390 px : des cases plus petites suffisent (la grille défile si besoin), boutons sur toute la largeur ── */
+@media (max-width: 480px) {
+    .c2-hud { justify-content: stretch; }
+    .c2-hud > * { flex: 1 1 100%; justify-content: center; }
+}

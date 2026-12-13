@@ -373,7 +373,7 @@
         const head = window.LCNDA_UI.pageHeader({where: fam ? i18n('Trésors · {fam}', {fam}) : i18n('Trésors'), icon: f.icon, title: i18n(f.title), help: esc(i18n(f.desc)), back, cls: 'h-tr-head', attrs: `data-tr-head="${esc(key)}"`,
             // 🎨 toujours dans le ⋯ (data-ph-more), sauf en consultation
             more: isRO() || !ext.tresorDesign ? [] : [`<button type="button" class="button secondary" data-ph-more data-trd-open="${esc(key)}" title="${esc(i18n('Police, tailles, couleurs, mise en page, forme des blocs'))}">${esc(i18n('🎨 Design de ce trésor…'))}</button>`,
-                ...(ext.tresorPanel ? [`<button type="button" class="button secondary" data-ph-more data-trp-open="${esc(key)}" title="${esc(i18n('La famille montrée, qui, dates, noms, langue, partage'))}">${esc(i18n('⚙ Réglages de ce trésor…'))}</button>`] : []),
+                ...(ext.tresorPanel ? [`<button type="button" class="button secondary" data-ph-more data-trp-open="${esc(key)}" title="${esc(i18n('La famille montrée, qui, dates, noms, langue, partage'))}">${esc(i18n('⚙️ Réglages de ce trésor…'))}</button>`] : []),
                 ...(ext.tresorPageMore || []).flatMap(fn => { try { return fn(key) || []; } catch (_) { return []; } })]}); // ⚙ heritage-tresors-t1-reglages.js ; 📌 📑 heritage-tresors-t2-accueil.js
         ws.innerHTML = `<section class="page h-tr h-tr-page" data-tr-page="${esc(key)}">${head}<div class="h-tr-body" data-tr-body></div></section>`;
         const host = ws.querySelector('[data-tr-body]');

@@ -41,7 +41,7 @@
 .t2-check { display: flex; gap: 6px; align-items: center; }
 .t2-cov { display: grid; gap: 10px; padding-left: 12px; border-left: 3px solid var(--blue-soft, #cfe0ff); }
 .t2-acts { display: flex; flex-wrap: wrap; gap: 6px; }
-.t2-dlg { width: min(640px, calc(100vw - 24px)); }
+.t2-dlg { width: var(--modal-m); }
 .t2-dlg .modal-head small { display: block; color: var(--muted, #667); }
 .t2-dlg-body { display: grid; gap: 16px; padding: 12px; max-height: min(70vh, 720px); overflow: auto; }
 .t2-dlg-sec { border: var(--line, 2px solid #080808); padding: 12px; background: var(--card-bg, #fff); }

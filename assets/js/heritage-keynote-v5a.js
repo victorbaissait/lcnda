@@ -329,7 +329,7 @@ draw();})();`;
             const hits = scan(ctl.show, re, o), n = hits.reduce((a, h) => a + h.n, 0), sl = new Set(hits.map(h => h.i)).size;
             info.textContent = n ? i18n('{n} trouvés sur {s} diapositives', {n, s: sl}) : i18n('Rien trouvé.');
             out.innerHTML = hits.slice(0, 80).map(h => `<li><button type="button" class="link-button" data-kn5-hgo="${h.i}">${h.i + 1}. ${esc(slideTitle(ctl.show.slides[h.i], h.i))}</button> · ${esc(h.where)} : ${hl(h.text, new RegExp(re.source, re.flags))}</li>`).join(''); };
-        dialog({title: i18n('🔎 Rechercher / remplacer'), wide: true, submitLabel: i18n('Remplacer partout'),
+        dialog({title: i18n('🔍 Rechercher / remplacer'), wide: true, submitLabel: i18n('Remplacer partout'),
             body: `<div class="kn5-row">${field('Rechercher', `<input name="find" maxlength="200" autocomplete="off" value="${esc(P.find || '')}">`)}${field('Remplacer par', `<input name="rep" maxlength="400" autocomplete="off" value="${esc(P.rep || '')}">`)}</div>
                 <div class="kn5-row"><label class="checkbox-line"><input type="checkbox" name="cs"${P.cs ? ' checked' : ''}> ${esc(i18n('Majuscules exactes'))}</label><label class="checkbox-line"><input type="checkbox" name="word"${P.word ? ' checked' : ''}> ${esc(i18n('Mot entier'))}</label><label class="checkbox-line"><input type="checkbox" name="notes"${P.notesToo ? ' checked' : ''}> ${esc(i18n('Aussi les notes de l’orateur'))}</label><label class="checkbox-line"><input type="checkbox" name="subs"${P.subsToo !== false ? ' checked' : ''}> ${esc(i18n('Aussi les sous-titres'))}</label></div>
                 <p class="kn5-muted" data-kn5-hinfo aria-live="polite"></p><ul class="kn5-hits" data-kn5-hits></ul>`,

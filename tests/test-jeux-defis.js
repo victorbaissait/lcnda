@@ -3,9 +3,11 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
 /**
  * Test des 5 jeux de défis de la page Jeu : 📦 Pousse-cartons des archives, 🟫 Pentominos, 🔵 Symboles à repérer,
  * 🔢 Le compte est bon, ✏️ Mots en grille.
- *     node tests/test-jeux-defis.js          (SHOTS=dossier pour garder des captures)
- * 1. Les moteurs sans écran (require) : pousse-cartons (les 20 niveaux résolus par le solveur et rejoués jusqu'à la victoire,
- *    règles de poussée, cases perdues, indice) ; pentominos (les 63 positions, rotation et retournement, les 4 rectangles remplis par
+ *     node tests/test-jeux-defis.js          (SHOTS=dossier pour garder des captures ; NO_BROWSER=1 : sans navigateur)
+ * 1. Les moteurs sans écran (require) : pousse-cartons (les 20 premiers niveaux résolus par le solveur et rejoués jusqu'à la victoire ;
+ *    les 480 suivants, app-jeu-defis-niveaux.js : lus, solution gardée rejouée jusqu'à la victoire, pas de doublon même tourné ou
+ *    retourné, de plus en plus durs par palier, 💡 depuis le départ et en route, vite ; identifiants stables : les anciens records
+ *    « n0…n259 » et parties « lv » visent toujours le même niveau, dans le même palier ; règles de poussée, cases perdues, indice) ; pentominos (les 63 positions, rotation et retournement, les 4 rectangles remplis par
  *    le solveur, impossible détecté) ; symboles (plan projectif d'ordre 3, 5, 7 : deux cartes = un seul symbole commun) ;
  *    le compte est bon (opérations permises, solveur exact et vérifié, le plus proche, points) ; mots en grille (grille juste :
  *    chaque mot se lit, chaque suite de lettres est un mot, tout se croise ; mots de tous les jours).
@@ -22,6 +24,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-server');
 const L = require('../assets/js/app-jeu-famille-logique.js');
 const D = require('../assets/js/app-jeu-defis-moteur.js');
+require('../assets/js/app-jeu-defis-niveaux.js'); // les niveaux 21 et plus (ajoutés à D.soko)
 
 let failures = 0;
 const ok = msg => console.log('  ✓ ' + msg);
@@ -30,14 +33,96 @@ async function t(name, fn) { try { await fn(); ok(name); } catch (e) { failures+
 (async () => {
     const S = D.soko, P = D.pento, Y = D.sym, C = D.compte, G = D.grille;
     console.log('📦 Pousse-cartons (moteur)');
-    await t('les 20 niveaux : autant de cartons que d’emplacements, tous résolus par le solveur et rejoués jusqu’à la victoire', () => {
-        assert.equal(S.count, 20);
-        S.LEVELS.forEach((lv, i) => {
+    await t('les 20 premiers niveaux : autant de cartons que d’emplacements, tous résolus par le solveur et rejoués jusqu’à la victoire', () => {
+        assert.ok(S.count >= 560, `${S.count} niveaux`); assert.equal(S.count, S.LEVELS.length);
+        S.LEVELS.slice(0, 20).forEach((lv, i) => {
             const s = S.parse(lv); assert.equal(s.boxes.length, S.goals(s).length, `niveau ${i + 1}`); assert.ok(s.p >= 0); assert.equal(S.won(s), false, `niveau ${i + 1} déjà gagné`);
             const sol = S.solve(s, 600000); assert.ok(typeof sol === 'string' && sol.length > 0, `niveau ${i + 1} sans solution`);
             const u = S.level(i); for (const d of sol) assert.ok(S.move(u, d).moved, `niveau ${i + 1} : pas ${d} refusé`);
             assert.ok(S.won(u), `niveau ${i + 1} : la solution gagne`);
         });
+    });
+    await t('les niveaux 21 et plus : lus, archiviste dedans, autant de cartons que d’emplacements, la solution gardée gagne, taille raisonnable', () => {
+        for (let i = 20; i < S.count; i++) {
+            const s = S.level(i), lv = S.LEVELS[i]; assert.equal(s.boxes.length, S.goals(s).length, `niveau ${i + 1}`); assert.ok(s.boxes.length >= 2, `niveau ${i + 1} : au moins 2 cartons`);
+            assert.ok(s.p >= 0 && s.map[s.p] !== '#' && s.map[s.p] !== '~', `niveau ${i + 1} : l’archiviste dans la salle`); assert.equal(S.won(s), false, `niveau ${i + 1} déjà gagné`);
+            assert.ok(lv.length <= 12 && Math.max(...lv.map(l => l.length)) <= 14, `niveau ${i + 1} trop grand`); assert.ok(/^[# .$*@+]+$/.test(lv.join('')), `niveau ${i + 1} : caractères`);
+            const sol = S.unpack(S.SOLS[i]); assert.ok(/^[udlr]{4,}$/.test(sol), `niveau ${i + 1} : solution gardée`);
+            for (const d of sol) assert.ok(S.move(s, d).moved, `niveau ${i + 1} : pas ${d} refusé`);
+            assert.ok(S.won(s), `niveau ${i + 1} : la solution gagne`); assert.ok(S.plan(i) && S.plan(i).length >= 6, `niveau ${i + 1} : pas trivial`);
+        }
+        for (let i = 0; i < 20; i++) assert.ok(S.plan(i), `niveau ${i + 1} : solution gardée`);
+    });
+    await t('pas de doublon (rotations et miroirs compris), paliers de plus en plus durs (cartons, poussées)', () => {
+        const rot = m => m[0].map((_, c) => m.map(r => r[c]).reverse()), mir = m => m.map(r => r.slice().reverse());
+        const canon = lines => { const w = Math.max(...lines.map(l => l.length)); let m = lines.map(l => [...(l + ' '.repeat(w)).slice(0, w).replace('@', ' ').replace('+', '.')]); const f = []; for (let k = 0; k < 4; k++) { f.push(m.map(r => r.join('')).join('|'), mir(m).map(r => r.join('')).join('|')); m = rot(m); } return f.sort()[0]; };
+        const seen = new Map(); S.LEVELS.forEach((lv, i) => { const k = canon(lv); assert.ok(!seen.has(k), `niveau ${i + 1} = niveau ${seen.get(k) + 1}`); seen.set(k, i); });
+        assert.ok(S.TIERS.length >= 5 && S.TIERS[0].from === 0, 'des paliers'); S.TIERS.forEach((t, k) => { if (k) assert.ok(t.from > S.TIERS[k - 1].from && t.from < S.count); });
+        assert.equal(S.tierOf(0), 0); assert.equal(S.tierOf(S.count - 1), S.TIERS.length - 1);
+        // (par place à l'écran : idAt)
+        const pushes = x => S.plan(S.idAt(x)).length, boxes = x => S.level(S.idAt(x)).boxes.length;
+        const avg = (k, f) => { const a = S.TIERS[k].from, b = S.TIERS[k + 1]?.from ?? S.count; let n = 0; for (let i = a; i < b; i++) n += f(i); return n / (b - a); };
+        for (let k = 1; k < S.TIERS.length; k++) {
+            assert.ok(avg(k, pushes) > avg(k - 1, pushes), `palier ${k + 1} : poussées ${avg(k, pushes)} ≤ ${avg(k - 1, pushes)}`);
+            if (k >= 2) assert.ok(avg(k, boxes) >= avg(k - 1, boxes), `palier ${k + 1} : cartons`); // (les 20 faits main ont souvent 3 ou 4 cartons, les 21–60 en ont 2 ou 3)
+        }
+        const tk = name => S.TIERS.findIndex(t => t.name === name);
+        for (let x = 20; x < S.TIERS[tk('Moyen')].from; x++) assert.ok(boxes(x) >= 2 && boxes(x) <= 3, `niveau ${x + 1} : 2 ou 3 cartons`);
+        for (let x = S.TIERS[tk('Difficile')].from; x < S.TIERS[tk('Maître')].from; x++) assert.ok(boxes(x) >= 4 && boxes(x) <= 7, `niveau ${x + 1} : 4 à 7 cartons`);
+        for (let x = S.TIERS[tk('Maître')].from; x < S.count; x++) assert.ok(boxes(x) >= 6 && boxes(x) <= 8, `niveau ${x + 1} : 6 à 8 cartons`);
+        const size = k => (S.TIERS[k + 1]?.from ?? S.count) - S.TIERS[k].from;
+        for (let k = tk('Facile'); k <= tk('Expert'); k++) assert.ok(size(k) >= 80, `palier ${S.TIERS[k].name} : 80 niveaux`);
+        assert.equal(size(tk('Maître')), 30); assert.equal(size(tk('Grand maître')), 30); assert.equal(tk('Grand maître'), S.TIERS.length - 1, 'Grand maître en dernier');
+        // Maître et Grand maître : plus durs qu'Expert (poussées en moyenne et cartons)
+        assert.ok(avg(tk('Maître'), pushes) > avg(tk('Expert'), pushes) && avg(tk('Grand maître'), pushes) > avg(tk('Maître'), pushes));
+        assert.ok(avg(tk('Maître'), boxes) > avg(tk('Expert'), boxes));
+        // tout est dans la partie 1 (les classiques) ; une partie 2 viendra après
+        assert.deepEqual(S.PARTS.map(p => p.part), [1]); for (let id = 0; id < S.count; id++) assert.equal(S.partOf(id), 1);
+        // à l'intérieur d'un palier, ça monte aussi (en gros) : la seconde moitié demande plus d'effort que la première
+        // (effort = poussées + 1,5 × changements de carton + 2 × cartons, d'après la solution gardée)
+        const effort = x => { const pl = S.plan(S.idAt(x)); let ch = 0; pl.forEach((q, j) => { if (!j || q.from !== pl[j - 1].to) ch++; }); return pl.length + 1.5 * ch + 2 * boxes(x); };
+        for (let k = 1; k < S.TIERS.length; k++) { const a = S.TIERS[k].from, b = S.TIERS[k + 1]?.from ?? S.count, m = Math.floor((a + b) / 2); let p1 = 0, p2 = 0; for (let x = a; x < m; x++) p1 += effort(x); for (let x = m; x < b; x++) p2 += effort(x); assert.ok(p2 / (b - m) >= p1 / (m - a), `palier ${S.TIERS[k].name} : ça monte`); }
+        assert.ok(avg(S.TIERS.length - 1, pushes) >= 35, 'les derniers sont longs');
+    });
+    await t('identifiants stables : les records « n0…n259 » et les parties « lv » d’avant visent le même niveau, dans le même palier ; l’ordre à l’écran', () => {
+        // les 260 niveaux d'avant (id 0 à 259), à l'identique
+        const sum = require('node:crypto').createHash('sha1').update(S.LEVELS.slice(0, 260).map(l => l.join('|')).join('\n')).digest('hex');
+        assert.equal(sum, '9b26ad6ee24d192571a9b9ad8432a84d73093c11', 'les id 0…259 n’ont pas bougé');
+        assert.equal(S.LEVELS[59].join('|'), '########|#    #.#|#      #|#    . #|#$$ $ ##|#+ # ##|######');
+        // l'ordre : chaque id une fois ; posOf et idAt l'un l'autre ; les 20 faits main restent 1 à 20
+        assert.equal(S.ORDER.length, S.count); assert.equal(new Set(S.ORDER).size, S.count);
+        for (let id = 0; id < S.count; id++) assert.equal(S.idAt(S.posOf(id)), id);
+        for (let id = 0; id < 20; id++) assert.equal(S.posOf(id), id);
+        // le palier d'avant (1–20 Débutant, 21–60 Facile, 61–100 Moyen, 101–140 Corsé, 141–180 Difficile, 181–220 Très difficile, 221–260 Expert)
+        const OLD = [[0, 'Débutant'], [20, 'Facile'], [60, 'Moyen'], [100, 'Corsé'], [140, 'Difficile'], [180, 'Très difficile'], [220, 'Expert']];
+        for (let id = 0; id < 260; id++) { const was = OLD.filter(([f]) => id >= f).pop()[1]; assert.equal(S.TIERS[S.tierOf(S.posOf(id))].name, was, `id ${id}`); }
+        // une valeur gardée (record « n{id} », partie « lv », réglage « level ») → le même id ; une valeur abîmée → 0
+        for (const v of [0, 7, 59, 220, 259, '42']) assert.equal(S.cleanId(v), Number(v));
+        for (const v of [-1, S.count, 'x', null, undefined, NaN]) assert.equal(S.cleanId(v), 0);
+        // un ordre faux est refusé (il manquerait un niveau)
+        assert.equal(S.setOrder(S.ORDER.slice(1)), false); assert.equal(S.setOrder([...S.ORDER.slice(0, -1), 0]), false);
+        // plus tard : un caractère inconnu se lit comme du sol et reste noté (s.special)
+        const fut = S.parse(['#####', '#@$.#', '#^  #', '#####']); assert.equal(fut.special[11], '^'); assert.equal(S.parse(S.LEVELS[0]).special, undefined);
+    });
+    await t('💡 sur tous les niveaux : depuis le départ et en route sur la solution, vite ; hors du chemin, le solveur borné ; perdu = « plus de solution »', () => {
+        for (let i = 0; i < S.count; i++) {
+            const s = S.level(i), t0 = Date.now(), sol = S.unpack(S.SOLS[i]), r = S.hintAt(s, i);
+            assert.ok(/^[udlr]$/.test(r.d || ''), `niveau ${i + 1} : 💡 au départ`);
+            // suivre les conseils jusqu'au bout gagne
+            let n = 0; while (!S.won(s) && n++ < sol.length * 3) { const h = S.hintAt(s, i); assert.ok(/^[udlr]$/.test(h.d || ''), `niveau ${i + 1} : 💡 au pas ${n}`); assert.ok(S.move(s, h.d).moved); }
+            assert.ok(S.won(s), `niveau ${i + 1} : les conseils mènent au bout`); assert.deepEqual(S.hintAt(s, i), {d: ''});
+            assert.ok(Date.now() - t0 < 1500, `niveau ${i + 1} : ${Date.now() - t0} ms`);
+        }
+        // l'archiviste fait un détour (sans pousser) : la solution gardée sert encore
+        const i = S.count - 1, s = S.level(i), d0 = ['u', 'd', 'l', 'r'].find(d => { const c = S.parse(S.LEVELS[i]); const m = S.move(c, d); return m.moved && !m.pushed; });
+        if (d0) { S.move(s, d0); const h = S.hintAt(s, i); assert.ok(/^[udlr]$/.test(h.d || ''), 'après un détour'); }
+        // hors du chemin, sur un dur : réponse bornée en temps (trouvée, impossible ou « je ne trouve pas »)
+        const off = S.level(S.count - 1), t1 = Date.now(); for (const d of 'udlrudlr') { const c = JSON.parse(JSON.stringify(off)); if (S.move(c, d).pushed) { Object.assign(off, c); break; } }
+        const h2 = S.hintAt(off, S.count - 1, {max: 150000, ms: 700}); assert.ok(h2.d !== undefined || h2.none || h2.unknown); assert.ok(Date.now() - t1 < 1500, `borné : ${Date.now() - t1} ms`);
+        // un carton coincé : plus de solution, c'est sûr
+        assert.deepEqual(S.hintAt(S.parse(['#####', '#$ .#', '#@  #', '#####'])), {none: true});
+        // sans solution gardée ni temps : la recherche dit qu'elle s'est arrêtée
+        assert.equal(S.search(S.level(S.count - 1), 50).full, false);
     });
     await t('pousser : un carton à la fois, jamais dans un mur ; les coins sont des cases perdues ; l’indice suit une solution', () => {
         const s = S.parse(['#######', '#@$$ .#', '#    .#', '#######']);
@@ -123,7 +208,55 @@ async function t(name, fn) { try { await fn(); ok(name); } catch (e) { failures+
         }
     });
 
-    await browserPart();
+    console.log('📦 Pousse-cartons : partie 1 · classique / partie 2 · salles spéciales (sans navigateur)');
+    await t('réglages (cfg.part, cfg.level2), départ, partie gardée sans « part » = partie 1, changement de partie sur un sous-AbortController, records n… et p2:… inchangés', () => {
+        const defs = new Map(), W = globalThis;
+        const hadWin = 'window' in global, oldWin = global.window;
+        global.window = W;
+        W.LCNDA_JEUX_FAMILLE = {register: d => defs.set(d.key, d)}; W.LCNDA_JEUX_PLATEAU = {shell: () => { throw Object.assign(new Error('partie 1'), {part1: true}); }}; W.LCNDA_DEFIS = D;
+        try {
+            W.LCNDA_CARTONS2 = require('../assets/js/app-jeu-cartons2-moteur.js'); require('../assets/js/app-jeu-cartons2-niveaux.js'); require('../assets/js/app-jeu-cartons2.js');
+            const U = W.LCNDA_CARTONS2_UI; assert.ok(U && U.first() === 'p2-c01-01');
+            delete require.cache[require.resolve('../assets/js/app-jeu-defis.js')]; require('../assets/js/app-jeu-defis.js');
+            const def = defs.get('cartons'); assert.ok(def, 'cartons enregistré');
+            assert.match(def.desc, /560 niveaux \+ 400 salles spéciales/);
+            // réglages : partie 1 par défaut ; partie 2 et son niveau lisible ; valeurs fausses → partie 1, premier niveau
+            const base = def.clean(def.defaults()); assert.equal(base.part, 1); assert.equal(base.level2, 'p2-c01-01'); assert.equal(base.level, 0);
+            assert.equal(def.clean({}).part, 1, 'une préparation d’avant (sans part) : partie 1');
+            const c2 = def.clean({...def.defaults(), part: '2', level2: 'p2-c03-07'}); assert.equal(c2.part, 2); assert.equal(c2.level2, 'p2-c03-07');
+            assert.equal(def.clean({part: 3}).part, 1); assert.equal(def.clean({part: 2, level2: 'p2-c99-99'}).level2, 'p2-c01-01');
+            // départ : la partie 1 est toujours prête ; la partie 2 en plus quand on la choisit
+            const g1 = def.start(def.clean({level: 5})); assert.equal(g1.part, 1); assert.equal(g1.p2, undefined); assert.equal(g1.lv, 5);
+            const g2 = def.start(c2); assert.equal(g2.part, 2); assert.equal(g2.p2.lv, 'p2-c03-07'); assert.ok(g2.s && g2.lv === 0, 'la partie 1 prête aussi');
+            assert.deepEqual(JSON.parse(JSON.stringify(g2)).p2.lv, 'p2-c03-07', 'la partie 2 se garde en JSON');
+            // ensembles prêts : les deux d'avant restent en partie 1, « Les salles spéciales » ouvre la partie 2
+            assert.equal(def.ready.find(r => r.k === 'debut').cfg.part, 1); assert.equal(def.ready.find(r => r.k === 'ruse').cfg.part, 1);
+            const rs = def.ready.find(r => r.k === 'salles'); assert.equal(rs.cfg.part, 2); assert.equal(def.clean({...base, ...rs.cfg}).level2, 'p2-c01-01');
+            // le corps : une partie gardée sans « part » → partie 1 (le corps d'avant, ici arrêté au Pl.shell factice)
+            const mk = () => { const ac = new AbortController(); let fin = null; return {ac, api: {signal: ac.signal, onCleanup: f => { fin = f; }, save: () => {}, sidebar: () => {}, sub: () => {}, esc: x => x, plural: (n, w) => `${n} ${w}`}, stop: () => { ac.abort(); fin?.(); }}; };
+            const old = {lv: 3, s: D.soko.level(3), hist: [], cfg: def.clean({level: 3})}; delete old.cfg.part;
+            let m = mk(); assert.throws(() => def.mount({}, old, m.api), e => e.part1); assert.equal(old.part, 1); assert.equal(old.p2, undefined);
+            // partie 2 : le corps de la partie 2, avec son propre signal ; « Partie 1 » le remplace sans recharger
+            const calls = []; const realMount = U.mount;
+            U.mount = (host, g, a, opts) => { calls.push({a, opts}); a.onCleanup(() => calls.push('cleanup2')); };
+            try {
+                const g = {...def.start(c2), cfg: {...c2}}; m = mk(); def.mount({}, g, m.api);
+                assert.equal(calls.length, 1); const a2 = calls[0].a; assert.notEqual(a2.signal, m.api.signal); assert.equal(a2.signal.aborted, false);
+                assert.equal(typeof calls[0].opts.onPart1, 'function');
+                assert.throws(() => calls[0].opts.onPart1(), e => e.part1, 'le corps de la partie 1 monte');
+                assert.equal(a2.signal.aborted, true, 'le sous-signal de la partie 2 est arrêté'); assert.ok(calls.includes('cleanup2'), 'la partie 2 s’est rangée (chrono, sauvegarde)');
+                assert.equal(g.part, 1); assert.equal(g.cfg.part, 1, '« Rejouer » reste en partie 1'); assert.equal(m.api.signal.aborted, false, 'la page reste ouverte');
+                assert.equal(g.p2.lv, 'p2-c03-07', 'la partie 2 reste gardée');
+                // et la sortie de la page arrête le sous-signal en cours
+                const g3 = {...def.start(c2), cfg: {...c2}}; const m3 = mk(); def.mount({}, g3, m3.api); const a3 = calls[calls.length - 1].a; m3.stop(); assert.equal(a3.signal.aborted, true); assert.ok(calls.filter(x => x === 'cleanup2').length >= 2);
+            } finally { U.mount = realMount; }
+            // les clés de record ne bougent pas
+            assert.equal(U.recordKey('p2-c03-07'), 'p2:p2-c03-07');
+            assert.ok(fs.readFileSync(path.join(__dirname, '../assets/js/app-jeu-defis.js'), 'utf8').includes("Pl.records.add('cartons', `n${g.lv}`"), 'records de la partie 1 : n{id}');
+        } finally { ['LCNDA_JEUX_FAMILLE', 'LCNDA_JEUX_PLATEAU', 'LCNDA_DEFIS'].forEach(k => delete W[k]); if (hadWin) global.window = oldWin; else delete global.window; }
+    });
+
+    if (process.env.NO_BROWSER) console.log('Navigateur\n  (NO_BROWSER : partie navigateur sautée)'); else await browserPart();
     console.log(failures ? `\n${failures} échec(s)` : '\nTout est bon.');
     process.exit(failures ? 1 : 0);
 })();

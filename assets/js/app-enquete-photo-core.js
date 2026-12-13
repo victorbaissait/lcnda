@@ -551,7 +551,7 @@
         return out;
     }
 
-    /* ═════════ ➕ les 8 aides de plus (heritage-enquete-photo-plus8.js) ═════════ */
+    /* ═════════ ＋ les 8 aides de plus (heritage-enquete-photo-plus8.js) ═════════ */
     /** 🍂 quelle saison ? chaque signe coché donne des points à [printemps, été, automne, hiver] */
     const SEASONS = ['printemps', 'été', 'automne', 'hiver'];
     const SEASON_MONTHS = [[3, 4, 5], [6, 7, 8], [9, 10, 11], [12, 1, 2]];

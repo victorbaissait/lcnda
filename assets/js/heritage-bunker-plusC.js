@@ -111,7 +111,7 @@
                 <select data-bkc-jsel aria-label="${esc(i18n('Aller au jour'))}">${pages.map((x, i) => `<option value="${i}" ${i === jIdx ? 'selected' : ''}>${esc(i18n('Jour {n}', {n: x.d}))}</option>`).join('')}</select>
                 <span class="bkc-pnum">${esc(i18n('page {a} sur {b}', {a: jIdx + 1, b: pages.length}))}</span>
                 <button type="button" class="button small secondary" data-bkc="jnext" ${jIdx >= pages.length - 1 ? 'disabled' : ''} aria-label="${esc(i18n('Page suivante'))}">→</button></nav>${pageHtml(g, p)}`
-            : `<p class="muted">${esc(i18n('Pas encore de page : la première s’écrit cette nuit, à minuit.'))}</p>`}
+            : `${window.LCNDA_APP.empty(i18n('Pas encore de page : la première s’écrit cette nuit, à minuit.'))}`}
             ${p ? `<footer class="bk-gz-foot"><button type="button" class="button small secondary" data-bkc="jprint">${esc(i18n('🖨 Imprimer le livret'))}</button>${kit ? `<button type="button" class="button small secondary" data-bkc="jlayout">${esc(i18n('📐 Améliorer dans l’atelier de mise en page'))}</button>` : ''}</footer>` : ''}</div>`;
     }
     function openJournal(i) { jIdx = i; X.overlay(journalHtml()); }
