@@ -6,7 +6,7 @@
  * vraiment (sans lui, le niveau est impossible ou se résout autrement). Rien n'est recopié d'une collection.
  *
  * usage : node tools/cartons2-gen/gen.js <chapitre 1..21> <graine> <nombre> <xmin> <xmax> [minutes] [mécanisme imposé]
- *   C2_HARD=1 (grands mélanges) : plus de cartons au départ et une montée deux fois plus longue → des niveaux plus durs.
+ *   C2_HARD=1 (grands mélanges) : plus de cartons au départ (et une salle un peu plus grande avec 👥) et une montée deux fois plus longue → des niveaux plus durs.
  *   → tools/cartons2-gen/out/chNN-<graine>.jsonl (une ligne par niveau trouvé)
  *   x : la difficulté visée (0 = facile, 1 = la fin des anciens chapitres de 20, jusqu'à 2) ; tirée au hasard entre xmin et xmax.
  *   chapitre 21 : les grands mélanges (chapitres 21 à 23 du jeu) : chaque niveau tire 2 ou 3 mécanismes « de salle » parmi 11
@@ -354,7 +354,7 @@ function params(x) {
     if (has('dalle')) { P.gates = 1; P.plateBox = has('deux') ? rnd() < 0.3 : rnd() < 0.85; P.plates = 1; }
     if (has('noir')) P.dark = x < 0.4 ? 2 : (rnd() < 0.5 ? 1 : 2);
     if (has('deux')) P.boxes = Math.max(1, P.boxes);
-    if (CH >= 21 && has('deux')) { P.boxes = 1 + (rnd() < 0.5 ? 1 : 0); if (has('trappe')) { P.holes = 1; P.extra = 1; } if (has('cotes')) P.coded = 2; P.W = Math.min(P.W, 11); P.H = Math.min(P.H, 9); }
+    if (CH >= 21 && has('deux')) { P.boxes = HARD ? 2 + (rnd() < 0.35 ? 1 : 0) : 1 + (rnd() < 0.5 ? 1 : 0); if (has('trappe')) { P.holes = 1; P.extra = 1; } if (has('cotes')) P.coded = 2; P.W = Math.min(P.W, HARD ? 12 : 11); P.H = Math.min(P.H, HARD ? 10 : 9); }
     if (has('cle') && has('monte')) { P.W = Math.max(P.W, ri(11, 13)); P.H = Math.min(P.H, 9); }
     if (has('cotes') && has('trappe')) P.boxes = Math.max(P.boxes, P.coded);
     return P;

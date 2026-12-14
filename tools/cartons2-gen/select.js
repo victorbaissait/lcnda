@@ -89,12 +89,16 @@ const climbedFrom = new Set(cand.filter(x => x.from).map(x => x.from));
 const mixPool = uniq(cand.filter(x => x.ch >= 21 && x.mech.length >= 3 && !climbedFrom.has(E.canon(x))).sort((a, b) => b.diff - a.diff));
 if (mixPool.length >= 220) {
     const groups = {23: mixPool.slice(0, 20), 22: mixPool.slice(20, 120), 21: mixPool.slice(120, 220)}, rest = mixPool.slice(220);
-    // chaque chapitre couvre les 13 mécanismes : sinon on échange avec le chapitre plus facile (ou le reste)
-    for (const [hi, lo] of [[23, 22], [22, 21], [21, null]]) {
+    // chaque chapitre couvre les 13 mécanismes : sinon on prend le plus dur qui l'a dans les chapitres plus faciles (ou le reste),
+    // en échange du plus facile dont le chapitre peut se passer
+    for (const [hi, lows] of [[23, [22, 21]], [22, [21]], [21, []]]) {
         for (const m of ALL13) {
             const G = groups[hi]; if (G.some(x => x.mech.includes(m))) continue;
-            const src = lo ? groups[lo] : rest;
-            const inn = src.find(x => x.mech.includes(m)); if (!inn) { bad(`chapitre ${hi} : aucun niveau avec ${m}`); continue; }
+            const srcs = [...lows.map(n => groups[n]), rest], cands = srcs.flatMap(a => a.filter(x => x.mech.includes(m)));
+            const need = n => n !== hi && groups[n] && groups[n].filter(x => x.mech.includes(m)).length <= 1; // ne pas en priver un chapitre qui n'en a qu'un
+            const inn = cands.filter(x => !lows.some(n => need(n) && groups[n].includes(x))).sort((a, b) => b.diff - a.diff)[0];
+            if (!inn) { bad(`chapitre ${hi} : aucun niveau avec ${m}`); continue; }
+            const src = srcs.find(a => a.includes(inn));
             G.sort((a, b) => b.diff - a.diff);
             const outIdx = [...G.keys()].reverse().find(i => G[i].mech.every(q => q === m || G.some((y, j) => j !== i && y.mech.includes(q))));
             const out = G[outIdx]; G[outIdx] = inn; src.splice(src.indexOf(inn), 1, out);

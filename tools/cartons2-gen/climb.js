@@ -4,6 +4,7 @@
  * chaque mécanisme sert encore (mêmes vérifications que gen.js). La ligne écrite dit d'où elle vient (from : la forme d'avant),
  * pour que select.js ne garde pas les deux.
  * usage : node tools/cartons2-gen/climb.js <graine> <part> <parts> <pas> <combien> <minutes>  → out/ch21-climb-<graine>-<part>.jsonl
+ *   C2_ONLY=<mécanisme> : ne reprendre que les mélanges qui l'ont (pour qu'il y en ait aussi parmi les plus durs).
  */
 'use strict';
 const fs = require('fs');
@@ -15,7 +16,8 @@ const OUT = path.join(__dirname, 'out');
 const all = [];
 for (const f of fs.readdirSync(OUT).filter(x => /^ch21-/.test(x))) for (const l of fs.readFileSync(path.join(OUT, f), 'utf8').split('\n')) if (l.trim()) { try { all.push(JSON.parse(l)); } catch (_) { /* ligne coupée */ } }
 const from = new Set(all.filter(x => x.from).map(x => x.from)), seen = new Set();
-const top = all.filter(x => !from.has(E.canon(x))).sort((a, b) => b.diff - a.diff)
+const ONLY = process.env.C2_ONLY || ''; // C2_ONLY=deux : seulement les mélanges qui ont ce mécanisme
+const top = all.filter(x => !from.has(E.canon(x)) && (!ONLY || x.mech.includes(ONLY))).sort((a, b) => b.diff - a.diff)
     .filter(x => { const k = E.canon(x); if (seen.has(k)) return false; seen.add(k); return true; })
     .slice(0, TOP).filter((_, k) => k % PARTS === PART);
 const file = path.join(OUT, `ch21-climb-${SEED}-${PART}.jsonl`);
