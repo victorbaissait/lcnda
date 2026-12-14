@@ -1,0 +1,85 @@
+# Générateur des niveaux de la partie 3 (« Les réserves en mouvement »)
+
+Outil de développement : l'application ne charge jamais ce dossier, et Electron ne l'empaquette pas (le filtre
+`extraResources` de `package.json` ne prend que `lib/`, `assets/`, `config/`… ). Il fabrique
+`assets/js/app-jeu-cartons3-niveaux.js` et sert de preuve que les niveaux sont originaux.
+
+Les règles exactes sont dans `REGLES.md` (à lire en premier).
+
+**Rien n'est copié.** Chaque niveau est tiré au hasard puis vérifié par le résolveur (`moteur3.js`) :
+
+1. `gen3.js` tire une salle au hasard, pose les cases et objets du ou des mécanismes, les cartons et les étagères ; le
+   résolveur cherche une solution ; de petites mutations montent la difficulté ; on ne garde le niveau que si **chaque
+   mécanisme sert** (`needsMech` : sans lui, impossible ou une autre solution). Une ligne par niveau dans
+   `out/<mécanismes>-<graine>.jsonl`, écrite **au fur et à mesure**.
+2. `select3.js` choisit les 1 780 niveaux, écarte les doublons (rotations et miroirs compris, avec les parties 1 et 2 et entre
+   eux), rejoue chaque solution avec le moteur de l'app (`assets/js/app-jeu-cartons3-moteur.js`) et celui du générateur, range
+   chaque chapitre du plus facile au plus dur et écrit le fichier des niveaux (et `report.json`, le bilan).
+
+## Le plan : 1 780 niveaux en 17 chapitres
+
+| Ch. | Contenu | Niveaux | Tâches |
+|---|---|---|---|
+| 1 à 8 | un mécanisme chacun (daté, fusion, tapis, tourniquet, fragile, fuite, gardien, reflet) | 150 | graines 101 à 104 (4 tranches de difficulté) |
+| 9 à 14 | gardien + reflet, tourniquet + reflet, daté + fuite, daté + tapis, fusion + gardien, fusion + tourniquet | 60 | graines 201 à 203 |
+| 15 | grands mélanges I : 2 mécanismes (18 paires, hors chapitres 9 à 14) | 100 | graine 301 |
+| 16 | grands mélanges II : 3 mécanismes (20 triplets) | 100 | graine 302 |
+| 17 | le dernier inventaire : les 20 plus durs des mélanges | 20 | graine 401 (`HARD`) + les plus durs de 301 et 302 |
+
+Paires jamais tirées (règles incompatibles) : daté + fusion, daté + fragile, fusion + fragile, fusion + fuite.
+Tapis + gardien et fragile + fuite ne viennent que dans les chapitres 15 à 17.
+
+Les graines 9xx (`jobs-reglage.txt`) sont les essais du réglage de la fusion et du tourniquet ; leurs niveaux sont valables et
+servent aussi de candidats. Les graines 11 à 48 viennent de la phase 1 (prototype) : candidates elles aussi.
+
+## Reprendre après un arrêt (redémarrage du conteneur…)
+
+Tout ce qui est généré est dans `out/` (une ligne JSON par niveau, écrite dès qu'il est trouvé) : rien n'est perdu.
+
+```sh
+cd tools/cartons3-gen
+cat logs/*.log | grep -c FIN                  # combien de tâches sont finies
+for f in out/*-[1-4]0?.jsonl; do echo "$f $(wc -l < $f)"; done   # où en est chaque tâche
+nohup ./run-tout.sh > /dev/null 2>&1 &        # relance TOUT : 4 processus au plus, deux chaînes de 2
+```
+
+`run-tout.sh` lance `jobs-p3a.txt` puis `jobs-p3c1.txt` d'un côté, `jobs-p3b.txt` puis `jobs-p3c2.txt` de l'autre, 2 processus
+chacun. Une tâche relancée **complète** son fichier : `gen3.js` relit les lignes déjà écrites (une ligne coupée à la fin est
+retirée), ne cherche que ce qui manque, et change la graine du hasard pour ne pas retomber sur les mêmes tirages. Une tâche
+déjà complète s'arrête tout de suite. Une tâche peut aussi s'arrêter sur sa limite de temps (dernier argument, en minutes) :
+la relancer lui redonne ce temps.
+
+Une fois les tâches finies (ou assez de candidats) :
+
+```sh
+node tools/cartons3-gen/select3.js --dry      # le bilan sans rien écrire (chapitres incomplets signalés « … »)
+node tools/cartons3-gen/select3.js            # écrit assets/js/app-jeu-cartons3-niveaux.js et report.json
+node tests/test-jeux-cartons3.js              # vérifie tout (NO_BROWSER=1 : sans le navigateur)
+```
+
+Si un chapitre manque de candidats, ajouter une ligne dans un fichier de tâches avec une **nouvelle graine** (par exemple
+`fusion 105 20 1.2 2.0 240`) et lancer ce fichier avec `./run3.sh <fichier> 2` (en gardant 4 processus au plus en tout).
+Changer `select3.js` ou relancer la génération change les niveaux : les records « p3:<id> » des joueurs viseraient alors
+d'autres salles. Une fois la partie 3 publiée, n'ajouter des niveaux qu'**à la fin** des chapitres.
+
+## Les fichiers
+
+- `moteur3.js` : le moteur et le résolveur du générateur (les mêmes règles que le moteur de l'app ; `test3.js` les vérifie).
+- `gen3.js` : le générateur. `node gen3.js <mécanismes> <graine> <nombre> <xmin> <xmax> [minutes]` ; `C3_HARD=1` : montée
+  deux fois plus longue. x va de 0 (facile) à 2 (très dur).
+- `run3.sh <fichier> [parallèle]` : les tâches d'un fichier ; `run-tout.sh` : toute la production.
+- `select3.js` : le choix et l'écriture ; `report.json` : nombre, difficulté minimum, maximum et moyenne par chapitre.
+- `bilan.js` : le bilan des candidats par mécanisme ; `voir.js out/<fichier> [n]` : dessiner des niveaux trouvés.
+- `logs/` : les journaux des tâches (une ligne par niveau, `FIN` à la fin).
+
+## Réglages de la phase 2
+
+- **Fusion** : jusqu'à 4 étagères, et quand c'est dur (x > 0,9) seulement 1 ou 2 cartons normaux, donc plus de dossiers
+  (de 4 à 7). Un objet tiré sur une case morte est reposé sur une case vivante (`liveOnly`), et la recherche initiale a plus de
+  temps (60 000 états, 3 s) : sans cela presque toutes les salles dures étaient impossibles ou trop longues à vérifier.
+  Le résolveur ne compte plus un dossier posé sur une case morte (élagage exact : il ne rejoindra jamais une étagère).
+- **Tourniquet** : 2 pivots dès x > 0,8, un carton de plus et une salle un peu plus grande quand c'est dur, plus de temps de
+  recherche.
+- **Fragile** : les deux règles (cogner un mur sur le ciré, ou plus de 3 cases d'un coup). **Gardien** : il attend devant un
+  carton ou un bras ; la preuve exige toujours qu'il gêne vraiment (sans lui, la solution est plus courte).
+  **Tapis** : il emporte aussi l'archiviste et le reflet.

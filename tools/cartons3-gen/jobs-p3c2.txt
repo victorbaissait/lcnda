@@ -1,0 +1,27 @@
+# partie 3, production C2 : chapitre 15 (suite)
+tapis+reflet 301 8 0.6 1.6 100
+tourniquet+fragile 301 8 0.6 1.6 100
+tourniquet+fuite 301 8 0.6 1.6 100
+tourniquet+gardien 301 8 0.6 1.6 100
+fragile+fuite 301 8 0.6 1.6 100
+fragile+gardien 301 8 0.6 1.6 100
+fragile+reflet 301 8 0.6 1.6 100
+fuite+gardien 301 8 0.6 1.6 100
+fuite+reflet 301 8 0.6 1.6 100
+# chapitre 17 (suite)
+HARD fusion+tourniquet+gardien 401 4 1.5 2.1 180
+HARD tapis+fragile+gardien 401 4 1.5 2.1 180
+HARD fragile+fuite+reflet 401 4 1.5 2.1 180
+HARD tapis+gardien 401 4 1.5 2.1 180
+HARD fragile+fuite 401 4 1.5 2.1 180
+# chapitre 16 (suite)
+tapis+fragile+gardien 302 8 0.6 1.6 150
+tapis+fuite+reflet 302 8 0.6 1.6 150
+tourniquet+fragile+reflet 302 8 0.6 1.6 150
+tourniquet+fuite+gardien 302 8 0.6 1.6 150
+fragile+fuite+reflet 302 8 0.6 1.6 150
+fragile+gardien+reflet 302 8 0.6 1.6 150
+tapis+tourniquet+fragile 302 8 0.6 1.6 150
+chrono+tapis+tourniquet 302 8 0.6 1.6 150
+tourniquet+gardien+reflet 302 8 0.6 1.6 150
+fragile+fuite+gardien 302 8 0.6 1.6 150

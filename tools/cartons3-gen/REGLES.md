@@ -178,7 +178,8 @@ pivot), **rang du gardien**, **compteur de la fuite** (bloqué à `eau`).
   L'espace des états est plus grand (× longueur de la ronde, × `eau`), d'où des salles un peu
   plus petites pour ces mécanismes.
 - Cases mortes : le calcul de la partie 2 (ciré compris) sert, sauf avec les tapis (un tapis
-  peut sortir un carton d'un coin). Les petits cartons comptent pour un demi-carton.
+  peut sortir un carton d'un coin). Les petits cartons comptent pour un demi-carton ;
+  un carton (petit ou grand) posé sur une case morte ne compte plus du tout.
 
 ## 6. « Chaque mécanisme sert » : la preuve demandée à chaque niveau
 

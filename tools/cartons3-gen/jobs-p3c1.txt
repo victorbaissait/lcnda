@@ -1,0 +1,27 @@
+# partie 3, production C1 : chapitre 15 (grands mélanges I, paires hors chapitres 9 à 14) — 8 niveaux par paire
+chrono+tourniquet 301 8 0.6 1.6 100
+chrono+gardien 301 8 0.6 1.6 100
+chrono+reflet 301 8 0.6 1.6 100
+fusion+tapis 301 8 0.6 1.6 100
+fusion+reflet 301 8 0.6 1.6 100
+tapis+tourniquet 301 8 0.6 1.6 100
+tapis+fragile 301 8 0.6 1.6 100
+tapis+fuite 301 8 0.6 1.6 100
+tapis+gardien 301 8 0.6 1.6 100
+# chapitre 17 (le dernier inventaire) : mélanges très durs, montée deux fois plus longue
+HARD chrono+gardien 401 4 1.5 2.1 180
+HARD tapis+tourniquet 401 4 1.5 2.1 180
+HARD fragile+reflet 401 4 1.5 2.1 180
+HARD tourniquet+fuite 401 4 1.5 2.1 180
+HARD chrono+tourniquet+reflet 401 4 1.5 2.1 180
+# chapitre 16 (grands mélanges II, trois mécanismes)
+chrono+tapis+gardien 302 8 0.6 1.6 150
+chrono+fuite+reflet 302 8 0.6 1.6 150
+chrono+tourniquet+reflet 302 8 0.6 1.6 150
+chrono+tapis+fuite 302 8 0.6 1.6 150
+chrono+gardien+reflet 302 8 0.6 1.6 150
+fusion+tapis+reflet 302 8 0.6 1.6 150
+fusion+tourniquet+reflet 302 8 0.6 1.6 150
+fusion+tourniquet+gardien 302 8 0.6 1.6 150
+fusion+gardien+reflet 302 8 0.6 1.6 150
+tapis+tourniquet+reflet 302 8 0.6 1.6 150

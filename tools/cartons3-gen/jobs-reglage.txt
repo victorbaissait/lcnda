@@ -1,0 +1,3 @@
+# réglage de la fusion (4 étagères, plus de dossiers) et du tourniquet (2 pivots, plus de cartons), du moyen au très dur
+fusion 903 8 1.2 2.0 30
+tourniquet 904 8 1.2 2.0 30

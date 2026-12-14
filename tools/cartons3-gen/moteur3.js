@@ -250,7 +250,7 @@ function liveCells(S) {
 function lost(s, live) {
     if (!live || s.S.belts) return false;
     let have = 0, small = 0;
-    for (const v of s.boxes) { const k = v & 7; if (k === 2) small++; else if (live[v >> 3]) have++; }
+    for (const v of s.boxes) { const k = v & 7; if (!live[v >> 3]) continue; if (k === 2) small++; else have++; } // un dossier sur une case morte ne sert plus : il n'en sortira pas, et une fusion là donnerait un carton perdu
     return have + (small >> 1) < s.S.goals.length;
 }
 

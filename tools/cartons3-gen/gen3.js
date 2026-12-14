@@ -131,7 +131,7 @@ function randomLevel(P) {
         for (let k = 0; k < n; k++) if (!box('JKLMN'[k], has('fuite') && k < (P.inZone || 1))) return null;
         let y = ri(1650, 1820); meta.ans = []; for (let k = 0; k < n; k++) { meta.ans.push(y); y += ri(3, 45); }
     } else if (has('fusion')) {
-        const k = Math.max(1, Math.min(3, P.boxes)), m = ri(0, k - 1);
+        const k = Math.max(1, Math.min(4, P.boxes)), m = P.fewBig ? ri(Math.min(1, k - 1), Math.min(2, k - 1)) : ri(0, k - 1);
         for (let j = 0; j < m; j++) if (!box('$', false)) return null;
         for (let j = 0; j < k - m; j++) { const f = free(); if (!f.length) return null; T[f[0][0]][f[0][1]] = '.'; }
         const smalls = 2 * (k - m) + (P.spare || 0);
@@ -143,7 +143,25 @@ function randomLevel(P) {
     // l'archiviste, le reflet
     const pf = free(); if (!pf.length) return null; O[pf[0][0]][pf[0][1]] = '@';
     if (has('reflet')) { const f = free(); if (!f.length) return null; O[f[0][0]][f[0][1]] = 'R'; }
-    return finish(T, O, meta);
+    const out = finish(T, O, meta);
+    return has('fusion') ? liveOnly(out) : out;
+}
+/** fusion (réglage phase 2) : un dossier ou un carton tiré sur une case morte (d'où il ne rejoindra jamais une étagère) est reposé
+ *  sur une case vivante libre ; sinon presque toutes les salles à 4 étagères et 6 dossiers ou plus sont impossibles */
+function liveOnly(lv) {
+    const s = tryParse(lv); if (!s) return null;
+    const S = s.S, live = E.liveCells(S), w = S.w, O = lv.o.split('|').map(r => [...r]);
+    const T = lv.t.split('|'), H = T.length;
+    while (O.length < H) O.push([]);
+    O.forEach(r => { while (r.length < w) r.push(' '); });
+    const free = shuffle([...Array(S.n).keys()].filter(i => live[i] && !S.goal[i] && S.map[i] === ' ' && O[Math.floor(i / w)][i % w] === ' '));
+    for (let i = 0; i < S.n; i++) {
+        const r = Math.floor(i / w), c = i % w, ch = O[r][c];
+        if (!'p$'.includes(ch) || ch === ' ' || live[i]) continue;
+        const j = free.pop(); if (j === undefined) return null;
+        O[r][c] = ' '; O[Math.floor(j / w)][j % w] = ch;
+    }
+    return {...lv, o: O.map(r => r.join('').replace(/\s+$/, '')).join('|').replace(/\|+$/, '')};
 }
 const cellsOf = (g, ok) => { const out = []; for (let r = 0; r < g.length; r++) for (let c = 0; c < g[r].length; c++) if (ok(g[r][c], r, c)) out.push([r, c]); return out; };
 function finish(T, O, meta) {
@@ -326,9 +344,16 @@ function params(x) {
     const P = {W, H, boxes: Math.min(4, 1 + Math.round(x * 1.8 + rnd() * 0.7)), wall: 0.1 + rnd() * 0.12 + Math.min(x, 1.5) * 0.05,
         climb: Math.round((mix > 1 ? 15 : 20) + Math.min(x, 1.8) * 30), max: Math.round((dyn ? 60000 : 20000) + Math.min(x, 1.8) * (dyn ? 150000 : 60000))};
     if (has('chrono')) P.boxes = Math.max(2, Math.min(4, P.boxes + (x > 1 ? 1 : 0)));
-    if (has('fusion')) { P.boxes = Math.min(3, Math.max(1, Math.round(1 + x))); P.spare = rnd() < 0.6 ? 1 : 0; }
+    if (has('fusion')) { // réglage phase 2 : jusqu'à 4 étagères, et surtout des dossiers (peu de cartons normaux) quand c'est dur
+        P.boxes = Math.min(4, Math.max(1, Math.round(1 + x * 1.7 + rnd() * 0.4))); P.spare = x > 1 ? 1 : rnd() < 0.6 ? 1 : 0; P.fewBig = x > 0.9;
+        if (x > 1) { P.W = Math.min(10, P.W); P.H = Math.min(8, P.H); P.evalMax = 60000; P.evalMs = 3000; P.climbMs = 4000; }
+    }
     if (has('tapis')) { P.belts = 1 + (x > 0.6 && rnd() < 0.5 ? 1 : 0); P.beltLen = 3 + Math.round(x * 1.5); }
-    if (has('tourniquet')) { P.pivots = x > 0.9 && rnd() < 0.4 ? 2 : 1; P.arms = x < 0.5 ? 2 : 3; }
+    if (has('tourniquet')) { // réglage phase 2 : deux tourniquets et plus de cartons quand c'est dur
+        P.pivots = x > 0.8 ? 2 : x > 0.5 && rnd() < 0.4 ? 2 : 1; P.arms = x < 0.5 ? 2 : 3;
+        if (x > 1 && MECH.length === 1) { P.boxes = Math.min(4, P.boxes + 1); P.W = Math.min(12, P.W + 1); P.H = Math.min(10, P.H + 1); }
+        if (x > 1) { P.evalMax = 60000; P.evalMs = 3000; P.climbMs = 4000; }
+    }
     if (has('fragile')) { P.ice = 0.2 + rnd() * 0.15; P.fragile = x < 0.6 ? 1 : 2; P.boxes = Math.max(P.boxes, P.fragile); }
     if (has('fuite')) { P.inZone = Math.min(P.boxes, 1 + Math.round(x * 0.8)); P.slack = x < 0.5 ? 2 : x < 1 ? 1 : 0; }
     if (has('gardien')) { P.routeA = 2 + Math.round(x); P.routeB = 1 + Math.round(x * 0.7); }
@@ -342,18 +367,27 @@ function params(x) {
 if (require.main === module) {
     const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, {recursive: true});
     const file = path.join(OUT, `${MECH.join('+')}-${SEED}.jsonl`);
-    const t0 = Date.now(); let tLast = t0, got = 0, tries = 0;
+    // reprise après un arrêt : on garde les lignes déjà écrites (une ligne coupée à la fin est retirée) et l'on change
+    // la graine du hasard, pour ne pas retomber sur les mêmes tirages
+    let got = 0;
+    if (fs.existsSync(file)) {
+        const lines = fs.readFileSync(file, 'utf8').split('\n').filter(l => { try { JSON.parse(l); return true; } catch (_) { return false; } });
+        fs.writeFileSync(file, lines.map(l => l + '\n').join(''));
+        got = lines.length;
+        if (got) { seed = (seed ^ Math.imul(got + 1, 2246822519) ^ (Date.now() & 0xffff)) >>> 0 || 7; process.stderr.write(`reprise : ${got} niveaux déjà là\n`); }
+    }
+    const t0 = Date.now(); let tLast = t0, tries = 0;
     const fails = {gen: 0, eval: 0, pre: 0, post: 0, eau: 0};
     while (got < COUNT && Date.now() - t0 < MINUTES * 60000) {
         tries++;
         const x = XMIN + rnd() * (XMAX - XMIN), P = params(x); CURX = x;
         let lv = randomLevel(P); if (!lv) { fails.gen++; continue; }
         if (has('fuite')) { lv = tighten(lv, Math.min(P.max, 60000), P.slack); if (!lv) { fails.eau++; continue; } }
-        let ev = evaluate(lv, Math.min(P.max, 20000), 500); if (!ev || !ev.ok || !usesMech(lv, ev)) { fails.eval++; continue; }
+        let ev = evaluate(lv, P.evalMax || Math.min(P.max, 20000), P.evalMs || 500); if (!ev || !ev.ok || !usesMech(lv, ev)) { fails.eval++; continue; }
         if (!needsMech(lv, ev, Math.min(P.max, 40000))) { fails.pre++; continue; }
         for (let k = 0; k < P.climb; k++) {
             const m = mutate(lv); if (!m) continue;
-            const e2 = evaluate(m, P.max, 1500); if (!e2 || !e2.ok || !usesMech(m, e2)) continue;
+            const e2 = evaluate(m, P.max, P.climbMs || 1500); if (!e2 || !e2.ok || !usesMech(m, e2)) continue;
             if (e2.diff >= ev.diff) { lv = m; ev = e2; }
         }
         if (has('fuite')) { const t2 = tighten(lv, P.max, P.slack); if (!t2) { fails.eau++; continue; } lv = t2; ev = evaluate(lv, P.max * 2, 6000); if (!ev || !ev.ok) { fails.eau++; continue; } }
@@ -366,4 +400,4 @@ if (require.main === module) {
     }
     process.stderr.write(`${MECH.join('+')} FIN ${got}/${COUNT} en ${Math.round((Date.now() - t0) / 1000)} s ${JSON.stringify(fails)}\n`);
 }
-module.exports = {evaluate, needsMech, usesMech, mutate, tighten, E};
+module.exports = {evaluate, needsMech, usesMech, mutate, tighten, randomLevel, params, E};

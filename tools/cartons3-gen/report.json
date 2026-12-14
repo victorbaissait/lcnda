@@ -1,0 +1,158 @@
+[
+ {
+  "n": 1,
+  "name": "Le classement chronologique",
+  "count": 16,
+  "want": 150,
+  "min": 27,
+  "max": 85.7,
+  "avg": 56.4
+ },
+ {
+  "n": 2,
+  "name": "La fusion des dossiers",
+  "count": 17,
+  "want": 150,
+  "min": 13.8,
+  "max": 77.5,
+  "avg": 44.9
+ },
+ {
+  "n": 3,
+  "name": "Les tapis roulants",
+  "count": 26,
+  "want": 150,
+  "min": 26.7,
+  "max": 87.1,
+  "avg": 59
+ },
+ {
+  "n": 4,
+  "name": "Les tourniquets",
+  "count": 33,
+  "want": 150,
+  "min": 15,
+  "max": 95.1,
+  "avg": 51.1
+ },
+ {
+  "n": 5,
+  "name": "Les cartons fragiles",
+  "count": 25,
+  "want": 150,
+  "min": 21.1,
+  "max": 118.6,
+  "avg": 57.5
+ },
+ {
+  "n": 6,
+  "name": "La fuite d’eau",
+  "count": 26,
+  "want": 150,
+  "min": 22.9,
+  "max": 66.9,
+  "avg": 47.9
+ },
+ {
+  "n": 7,
+  "name": "Le gardien de nuit",
+  "count": 150,
+  "want": 150,
+  "min": 14.7,
+  "max": 93.5,
+  "avg": 55.7
+ },
+ {
+  "n": 8,
+  "name": "Le reflet",
+  "count": 29,
+  "want": 150,
+  "min": 35.1,
+  "max": 76.8,
+  "avg": 56.1
+ },
+ {
+  "n": 9,
+  "name": "Le gardien et le reflet",
+  "count": 6,
+  "want": 60,
+  "min": 33.2,
+  "max": 58.8,
+  "avg": 48.9
+ },
+ {
+  "n": 10,
+  "name": "Tourniquets en miroir",
+  "count": 6,
+  "want": 60,
+  "min": 50.2,
+  "max": 63.2,
+  "avg": 58.2
+ },
+ {
+  "n": 11,
+  "name": "Dates et fuite",
+  "count": 6,
+  "want": 60,
+  "min": 39,
+  "max": 68.3,
+  "avg": 49.8
+ },
+ {
+  "n": 12,
+  "name": "Le classement sur tapis",
+  "count": 6,
+  "want": 60,
+  "min": 33.3,
+  "max": 67.6,
+  "avg": 56
+ },
+ {
+  "n": 13,
+  "name": "Les dossiers de nuit",
+  "count": 6,
+  "want": 60,
+  "min": 42.3,
+  "max": 64,
+  "avg": 56.5
+ },
+ {
+  "n": 14,
+  "name": "Dossiers et tourniquets",
+  "count": 6,
+  "want": 60,
+  "min": 36.8,
+  "max": 67.5,
+  "avg": 51.7
+ },
+ {
+  "n": 15,
+  "name": "Grands mélanges I",
+  "count": 0,
+  "want": 100,
+  "min": 0,
+  "max": 0,
+  "avg": 0,
+  "combos": ""
+ },
+ {
+  "n": 16,
+  "name": "Grands mélanges II",
+  "count": 0,
+  "want": 100,
+  "min": 0,
+  "max": 0,
+  "avg": 0,
+  "combos": ""
+ },
+ {
+  "n": 17,
+  "name": "Le dernier inventaire",
+  "count": 8,
+  "want": 20,
+  "min": 38.8,
+  "max": 66.4,
+  "avg": 49.4,
+  "combos": "tapis+gardien 5, fragile+fuite 3"
+ }
+]

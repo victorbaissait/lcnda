@@ -1,0 +1,26 @@
+# partie 3, production B : chapitres 2, 4, 6, 8 (un mécanisme) et 10, 13, 14 (deux)
+reflet 101 45 0.05 0.5 40
+reflet 102 45 0.5 1.0 90
+reflet 103 45 1.0 1.5 240
+reflet 104 40 1.4 2.0 360
+fuite 101 45 0.05 0.5 40
+fuite 102 45 0.5 1.0 90
+fuite 103 45 1.0 1.5 240
+fuite 104 40 1.4 2.0 360
+fusion 101 45 0.05 0.5 40
+fusion 102 45 0.5 1.0 90
+fusion 103 45 1.0 1.5 240
+fusion 104 40 1.4 2.0 360
+tourniquet 101 45 0.05 0.5 40
+tourniquet 102 45 0.5 1.0 90
+tourniquet 103 45 1.0 1.5 240
+tourniquet 104 40 1.4 2.0 360
+tourniquet+reflet 201 25 0.2 0.8 60
+tourniquet+reflet 202 25 0.8 1.3 150
+tourniquet+reflet 203 25 1.3 1.9 240
+fusion+gardien 201 25 0.2 0.8 60
+fusion+gardien 202 25 0.8 1.3 150
+fusion+gardien 203 25 1.3 1.9 240
+fusion+tourniquet 201 25 0.2 0.8 60
+fusion+tourniquet 202 25 0.8 1.3 150
+fusion+tourniquet 203 25 1.3 1.9 240
