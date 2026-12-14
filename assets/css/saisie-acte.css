@@ -43,7 +43,7 @@
 /* 🖼 l'image de l'acte : dans la fenêtre de source et sous la citation */
 .sacte-media-field { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: end; min-width: 0; }
 .sacte-media-field[hidden] { display: none; }
-.sacte-media-field label { display: grid; gap: .15rem; flex: 1 1 14rem; min-width: 0; }
+.sacte-media-field label { display: grid; gap: .3rem; /* .15rem (2,4 px) : le menu collait à son libellé */ flex: 1 1 14rem; min-width: 0; }
 .sacte-media-field select { width: 100%; min-width: 0; }
 .sacte-media-acts { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; }
 .sacte-media-acts [hidden] { display: none; }

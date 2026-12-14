@@ -204,6 +204,7 @@
 .h-ecr-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;padding:12px}
 .h-ecr-src{display:flex;flex-direction:column;gap:8px;min-width:0}
 .h-ecr-srcbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.h-ecr-zoom{display:inline-flex;align-items:center;gap:6px}
 .h-ecr-srcbar .h-ecr-thumb{width:46px;height:46px;object-fit:cover;border:1px solid var(--line,#999);cursor:pointer;background:#fff}
 .h-ecr-srcbar .h-ecr-thumb.is-active{border:2px solid var(--ink,#111);box-shadow:2px 2px 0 var(--blue,#2f6fed)}
 .h-ecr-view{position:relative;overflow:auto;max-height:62vh;border:1px solid var(--line,#999);background:var(--paper,#f4f1ea);min-height:160px}
@@ -356,6 +357,7 @@
 
     /** 🏷 un titre écrit avec les lettres de l'ancêtre : image (PNG), envoyée vers un outil, ou dans l'atelier de mise en page (texte modifiable) */
     function openTitle(D, fontLabel) {
+        ensureCss(); // la fenêtre du titre peut s'ouvrir seule (sans l'atelier) : sans ces styles, ses champs et boutons se collent
         const p = prefs(); let text = p.titleText || fontLabel || T('Notre famille'), size = Number(p.titleSize) || 120, color = p.titleColor || '#1b1a2e', bg = p.titleBg || 'none';
         const render = (scale = 1) => { const c = document.createElement('canvas'), g = c.getContext('2d'), s = size * scale, w = drawText(g, text, 0, 0, s, color, D, {measure: true}); c.width = Math.max(10, Math.ceil(w + s * 0.6)); c.height = Math.ceil(s * 1.45); if (bg !== 'none') { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); } drawText(g, text, s * 0.3, s * 1.05, s, color, D); return c; };
         const blob = (scale = 2) => new Promise((ok, ko) => render(scale).toBlob(b => (b ? ok(b) : ko(new Error(T('image impossible')))), 'image/png'));

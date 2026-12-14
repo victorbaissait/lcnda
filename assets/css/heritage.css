@@ -4855,6 +4855,8 @@ canvas.is-picking{cursor:crosshair}
 .h-cite-text { margin: 0; padding: 4px 8px; background: var(--surface-muted, #f3f6fb); font-family: Georgia, "Times New Roman", serif; user-select: all; overflow-wrap: anywhere; }
 .h-cite-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 10px; }
 .h-cite-bar .ui-filters { margin: 0; }
+/* « Style [choix] » : sur un écran étroit le menu passe sous son libellé — 6 px entre les deux, jamais collé */
+.h-cite-bar > label { display: inline-flex; flex-wrap: wrap; align-items: center; row-gap: 6px; }
 .h-cite-sp { flex: 1; }
 .h-cite-all { margin: 0; padding-left: 1.6em; display: grid; gap: 6px; }
 .h-cite-all.is-biblio { list-style: none; padding-left: 0; }

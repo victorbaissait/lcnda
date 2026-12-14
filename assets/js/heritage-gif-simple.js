@@ -82,7 +82,9 @@
 .h-gif-list{display:flex;flex-direction:column;gap:4px;list-style:none;margin:0;padding:0}
 .h-gif-list li{display:flex;align-items:center;gap:6px;border:1px solid var(--line,#999);padding:2px 4px;min-width:0}
 .h-gif-list img{width:40px;height:40px;object-fit:cover;flex:none}
-.h-gif-list span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+/* le titre d'une photo (enfant direct) : sur une ligne ; pas le texte de « Aucune photo », qui sinon débordait de la fenêtre */
+.h-gif-list li.is-empty>*{flex:1;min-width:0}
+.h-gif-list li>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 @media (max-width:820px){.h-gif-body{grid-template-columns:minmax(0,1fr)}}
 `; document.head.appendChild(st); };
 

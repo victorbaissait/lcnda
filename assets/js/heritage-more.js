@@ -1547,10 +1547,16 @@
     /** 🖌 le cadre de chaque partie de la fiche, et de toutes (heritage-cadres.js) : cadres {partie: style, __all: style} dans genealogie-village-layout ;
      *  dans un widget ou un onglet (organisation à part), le cadre se voit mais les outils restent cachés */
     function villageCadres(page) {
-        const C = ext.cadres, flow = page?.querySelector(':scope > .h-village-flow'); if (!C || !flow) return null;
+        const C = ext.cadres, flow0 = page?.querySelector(':scope > .h-village-flow'); if (!C || !flow0) return null;
         const label = k => villageDefs(villageSaved(true).auto).find(d => d.id === k)?.label || '';
+        // la fiche de l'onglet peut être redessinée pendant un réglage (la population arrive de Wikipédia, puis tout est redessiné) :
+        // l'aperçu du panneau ouvert, ↶ Annuler et « toutes les parties » suivent alors la fiche à l'écran, pas l'ancienne, détachée
+        // (sinon l'aperçu ne se voyait plus et ↶ laissait la fiche à l'écran avec le cadre annulé)
+        const inWs = !!page.closest('#workspace');
+        const flow = () => (flow0.isConnected || !inWs ? flow0 : document.querySelector('#workspace .h-village > .h-village-flow') || flow0);
+        const pg = () => flow().closest('.h-village') || page;
         return C.blocks({root: flow, sel: ':scope > [data-vsec]', key: el => el.dataset.vsec, name: el => label(el.dataset.vsec) || vTitle(el),
-            ro: () => kiosk() || !!page.closest('.dashboard-widget, .card-body') || !page.closest('#workspace'),
+            ro: () => kiosk() || !!pg().closest('.dashboard-widget, .card-body') || !pg().closest('#workspace'),
             get: () => villageSaved(true).cadres, set: m => { const s0 = villageSaved(true); if (Object.keys(m).length) s0.cadres = m; else delete s0.cadres; try { localStorage.setItem(VKEY, JSON.stringify(s0)); } catch (_) {} },
             allTitle: i18n('toutes les parties de la fiche')});
     }

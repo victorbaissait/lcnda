@@ -108,12 +108,17 @@
         return {w, h, s, x: lng => H().r(ox + (lng - a) * k * s), y: lat => H().r(oy + (d - lat) * s), inv: (x, y) => [a + (x - ox) / (k * s), d - (y - oy) / s]}; };
     X.depPath = (P, dep) => dep.rings.map(poly => poly.map(r => r.map((pt, i) => `${i ? 'L' : 'M'}${P.x(pt[0])},${P.y(pt[1])}`).join('') + 'Z').join('')).join('');
     X.inFrance = pl => pl.lat > 41.2 && pl.lat < 51.3 && pl.lng > -5.5 && pl.lng < 9.8;
+    /** une copie de l'image avec ses propres identifiants (clipPath, dégradés…) : chaque feuille et la planche répètent la même image,
+     *  et deux copies dans la page avec le même id se marchent dessus (url(#id) prend la première, même cachée) */
+    let copyN = 0;
+    X.ownIds = inner => { const ids = new Set([...String(inner).matchAll(/\sid="([^"]+)"/g)].map(m => m[1])); if (!ids.size) return inner; const k = `c${++copyN}`;
+        return String(inner).replace(/(\sid="|url\(#|href="#)([^")]+)/g, (m, a, id) => ids.has(id) ? `${a}${id}-${k}` : m); };
     /** une grande image découpée en feuilles A4 (portrait), avec 10 mm de recouvrement et des repères d'assemblage → [pages SVG] */
     X.tiles = (inner, W, Hh, {title = '', label = ''} = {}) => {
         const PW = 190, PH = 267, ov = 10, step = [PW - ov, PH - ov], cols = Math.max(1, Math.ceil((W - ov) / step[0])), rows = Math.max(1, Math.ceil((Hh - ov) / step[1])), pages = [], x = H().x;
         for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
             const x0 = i * step[0], y0 = j * step[1], id = `${String.fromCharCode(65 + j)}${i + 1}`, cross = (cx, cy) => `<path d="M${cx - 4},${cy} H${cx + 4} M${cx},${cy - 4} V${cy + 4}" stroke="#d00" stroke-width="0.3"/><circle cx="${cx}" cy="${cy}" r="2" fill="none" stroke="#d00" stroke-width="0.3"/>`;
-            let s = `<svg x="10" y="18" width="${PW}" height="${PH}" viewBox="${x0} ${y0} ${PW} ${PH}" overflow="hidden">${inner}</svg><rect x="10" y="18" width="${PW}" height="${PH}" fill="none" stroke="#999" stroke-width="0.3" stroke-dasharray="2 2"/>`;
+            let s = `<svg x="10" y="18" width="${PW}" height="${PH}" viewBox="${x0} ${y0} ${PW} ${PH}" overflow="hidden">${X.ownIds(inner)}</svg><rect x="10" y="18" width="${PW}" height="${PH}" fill="none" stroke="#999" stroke-width="0.3" stroke-dasharray="2 2"/>`;
             if (i < cols - 1) s += `<rect x="${10 + PW - ov}" y="18" width="${ov}" height="${PH}" fill="#2a7de1" fill-opacity="0.07"/>${cross(10 + PW - ov / 2, 30)}${cross(10 + PW - ov / 2, 18 + PH - 12)}`;
             if (j < rows - 1) s += `<rect x="10" y="${18 + PH - ov}" width="${PW}" height="${ov}" fill="#2a7de1" fill-opacity="0.07"/>${cross(22, 18 + PH - ov / 2)}${cross(10 + PW - 12, 18 + PH - ov / 2)}`;
             s += `<text x="10" y="12" font-size="4" font-family="system-ui,sans-serif">${x(title)}${label ? ' · ' + x(label) : ''}</text><text x="200" y="12" text-anchor="end" font-size="6" font-weight="700" font-family="system-ui,sans-serif">${x(i18n('Feuille {id} ({n} sur {t})', {id, n: String(j * cols + i + 1), t: String(cols * rows)}))}</text>
@@ -125,7 +130,7 @@
     /** la petite planche « comment assembler » (la première page des grands gabarits) */
     X.planPage = (inner, W, Hh, cols, rows, title, lines = []) => { const x = H().x, k = Math.min(170 / W, 150 / Hh), ow = W * k, oh = Hh * k, ox = 105 - ow / 2, oy = 40;
         let s = `<text x="105" y="22" text-anchor="middle" font-size="8" font-weight="700">${x(title)}</text><text x="105" y="31" text-anchor="middle" font-size="4">${x(i18n('{w} × {h} cm, en {n} feuilles A4', {w: String(Math.round(W / 10)), h: String(Math.round(Hh / 10)), n: String(cols * rows)}))}</text>
-            <svg x="${H().r(ox)}" y="${oy}" width="${H().r(ow)}" height="${H().r(oh)}" viewBox="0 0 ${W} ${Hh}">${inner}</svg><rect x="${H().r(ox)}" y="${oy}" width="${H().r(ow)}" height="${H().r(oh)}" fill="none" stroke="#111" stroke-width="0.4"/>`;
+            <svg x="${H().r(ox)}" y="${oy}" width="${H().r(ow)}" height="${H().r(oh)}" viewBox="0 0 ${W} ${Hh}">${X.ownIds(inner)}</svg><rect x="${H().r(ox)}" y="${oy}" width="${H().r(ow)}" height="${H().r(oh)}" fill="none" stroke="#111" stroke-width="0.4"/>`;
         const sw = (W - 10) / cols, sh = (Hh - 10) / rows;
         for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) s += `<rect x="${H().r(ox + i * sw * k)}" y="${H().r(oy + j * sh * k)}" width="${H().r(sw * k)}" height="${H().r(sh * k)}" fill="none" stroke="#d00" stroke-width="0.25"/><text x="${H().r(ox + (i + 0.5) * sw * k)}" y="${H().r(oy + (j + 0.5) * sh * k + 1.5)}" text-anchor="middle" font-size="4.5" fill="#d00" font-family="system-ui,sans-serif">${String.fromCharCode(65 + j)}${i + 1}</text>`;
         s += `<line x1="20" y1="${oy + oh + 12}" x2="70" y2="${oy + oh + 12}" stroke="#111" stroke-width="0.8"/><text x="45" y="${oy + oh + 18}" text-anchor="middle" font-size="3.5">${x(i18n('5 cm : vérifier à la règle après l’impression'))}</text>`;

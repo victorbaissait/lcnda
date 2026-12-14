@@ -2647,13 +2647,16 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
      * est remis tout de suite, à sa place de défilement, inerte (ni clic ni focus : aria-busy), le temps que le vrai dessin arrive et le
      * remplace (il refait tout, comme avant : rien de vieux ne reste). Au lieu de « Préparation de la vue… » pendant 1 à 2 s. */
     const VIEW_SNAP=new Map(),VIEW_SNAP_TTL=120000;
-    const viewSnapKey=(m,what)=>JSON.stringify([m,what,state.peopleScope||'',document.documentElement.lang||'']);
+    // (le mode consultation fait partie de la clé : un écran dessiné avec ses outils ⋯ 🖌 n'est jamais resservi en consultation, ni l'inverse ;
+    //  ws.dataset.wsKiosk = le mode dans lequel l'écran à l'écran a été dessiné, lu au départ : on vient peut-être de basculer)
+    const kioskNow=()=>document.body.classList.contains('is-kiosk')?'k':'';
+    const viewSnapKey=(m,what,k=kioskNow())=>JSON.stringify([m,what,state.peopleScope||'',document.documentElement.lang||'',k]);
     /* renvoie de quoi ranger l'écran (fait plus tard, après l'image de l'onglet bleu : setModuleReal) ; la clé est prise tout de suite */
     function viewSnapKeep(){
         const ws=$('#workspace'),m=state.module;if(!ws||!state.hasRendered||ws.dataset.wsMod!==m)return null; // (un écran pas encore remplacé par le précédent clic : pas le sien)
         // ce qui est vraiment à l'écran (l'appelant a souvent déjà changé state.currentPersonId ou l'onglet du tableau de bord)
-        const key=m==='personnes'&&ws.querySelector(':scope > .person-page')&&state.currentPerson?.person?.id?viewSnapKey(m,Number(state.currentPerson.person.id))
-            :m==='dashboard'&&viewSnapKeep.board!==undefined?viewSnapKey(m,viewSnapKeep.board):'';
+        const drawnK=ws.dataset.wsKiosk||'',key=m==='personnes'&&ws.querySelector(':scope > .person-page')&&state.currentPerson?.person?.id?viewSnapKey(m,Number(state.currentPerson.person.id),drawnK)
+            :m==='dashboard'&&viewSnapKeep.board!==undefined?viewSnapKey(m,viewSnapKeep.board,drawnK):'';
         if(!key)return null;
         const top=ws.scrollTop;
         return()=>{
@@ -2703,7 +2706,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         $('#sidebar-title').textContent = ownTab ? menuLabel(ownTab.id, `${ownTab.icon ? ownTab.icon + ' ' : ''}${ownTab.name || 'Mon onglet'}`) : module === 'personnes' && state.peopleScope === 'animals' ? menuLabel('animaux', 'Animaux') : menuLabel(module, modules[module][1]);
         };
         const snap=viewSnapTake();viewSnapKeep.board=module==='dashboard'?(state.dashboardBoard||''):undefined; // (le tableau de bord en train de se dessiner : quelle page)
-        const ws=$('#workspace'),loading=()=>{ws.innerHTML='<section class="loading-screen">'+waitHtml('Préparation de la vue…')+'</section>';ws.dataset.wsMod=module;};
+        const ws=$('#workspace'),loading=()=>{ws.innerHTML='<section class="loading-screen">'+waitHtml('Préparation de la vue…')+'</section>';ws.dataset.wsMod=module;ws.dataset.wsKiosk=kioskNow();};
         // au démarrage, app.js passe avant les autres fichiers (heritage-*.js, defer) : on les attend, sinon un écran qui vient d'eux (Outils de modification, Tableaux, Audios, 📒 Fiches…) s'ouvre vide ou en « ERREUR … reading 'map' »
         if(pageScriptsReady&&!pageScriptsReady.done){titles();keepSnap?.();loading();await pageScriptsReady;if(renderToken!==state.workspaceToken)return;}
         /* ⏱ l'onglet bleu est peint AVANT tout le reste : rien d'autre ne change dans la page pendant ce clic (l'ancien écran est seulement
@@ -2712,7 +2715,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             wsLeaving.tok=renderToken;wsLeaving(true);await paintNow();if(wsLeaving.tok===renderToken)wsLeaving(false); // (un clic plus récent : c'est lui qui montrera)
             if(renderToken!==state.workspaceToken)return;
             titles();keepSnap?.();
-            if(snap){ws.replaceChildren(snap.box);ws.dataset.wsMod=module;ws.scrollTop=snap.top;}else loading();
+            if(snap){ws.replaceChildren(snap.box);ws.dataset.wsMod=module;ws.dataset.wsKiosk=kioskNow();ws.scrollTop=snap.top;}else loading();
         }
         else{titles();loading();}
         renderSidebar();

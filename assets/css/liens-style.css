@@ -14,6 +14,10 @@
 .lks .lks-pv-l { --ink: #080808; --white: #fff; --blue: #0066cc; --blue-bright: #055dff; --muted: #6d6d6d; background: #fff; color: #080808; }
 .lks .lks-pv-d { --ink: #e8e8e8; --white: #242424; --blue: #4d9fff; --blue-bright: #5599ff; --muted: #999; background: #1a1a1a; color: #e8e8e8; }
 .lks .lks-pv .lks-demo-int, .lks .lks-pv .lks-demo-ext { cursor: pointer; }
+/* l'aperçu : les deux thèmes en cases à 12 px du cadre (le fond sombre ne touche plus le bord) ; un lien long qui passe à la ligne
+   reste un bloc (inline-block), sinon sa boîte recouvre la ligne suivante et colle au lien d'après (test-rien-de-colle-3.js) ; */
+.lks .lks-preview { gap: 8px; padding: 8px 12px; }
+.lks .lks-pv .lks-demo-int, .lks .lks-pv .lks-demo-ext { display: inline-block; max-width: 100%; line-height: 1.4; } /* sa hauteur de ligne à lui : avec les 2.1 de l'aperçu, sa boîte touchait la ligne d'en dessous */
 .lks .lks-pv .fl-place-link { color: var(--blue-bright); text-decoration: underline; }
 .lks .lks-tabs { display: flex; width: 100%; margin: 0 0 6px; }
 .lks .lks-tabs > button { flex: 1 1 0; min-width: 0; padding: 9px 6px; white-space: normal; }

@@ -615,7 +615,10 @@ html:not(.nav-bottom)[data-toast-pos="tl"] .toast-region,html:not(.nav-bottom)[d
 .toast-corner.is-on{border:2px solid #111;background:#111}.toast-corner.is-on i{background:#fff}
 .toast-color-rows{display:grid;gap:10px}
 .toast-color-row{display:grid;grid-template-columns:minmax(150px,1fr) auto auto auto;gap:12px;align-items:center}
-@media(max-width:760px){.toast-color-row{grid-template-columns:1fr 1fr}}
+/* étroit : minmax(0, 1fr) et min-width:0 (un « 1fr » seul s'élargit au contenu et poussait les couleurs et « Essayer » hors du panneau) ;
+   sur un téléphone, une seule colonne */
+@media(max-width:760px){.toast-color-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.toast-color-row>*{min-width:0}.toast-color-demo{overflow-wrap:anywhere}}
+@media(max-width:480px){.toast-color-row{grid-template-columns:minmax(0,1fr)}.toast-color-row>.button{justify-self:start}}
 .toast-color-row label{display:flex;align-items:center;gap:6px;font-size:13px}
 .toast-color-demo{padding:9px 12px;font-weight:600;font-size:13.5px;box-shadow:4px 4px 0 rgba(5,93,255,.35)}
 .toast-dur select{min-width:200px}

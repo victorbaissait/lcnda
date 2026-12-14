@@ -247,6 +247,12 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
 
     /* ═════════ 3. le navigateur ═════════ */
     const {start, sleep} = require('./prendre-depuis-seed.js');
+    /* Hors ligne pour de bon (robustesse) : la base de prendre-depuis-seed.js ne coupe que l'annuaire (CX) ; la fiche d'un village
+     * interrogeait pour de vrai les sources en ligne (POP / Mérimée…, jusqu'à 25 s par appel, mesuré dans test-fiche-village-organiser.js),
+     * qui occupaient les 4 PHP du serveur d'essai : l'écran suivant attendait derrière (« 🏘 Village : après rechargement : épaisseur
+     * 2px », vu seulement en ligne). Un dossier vide = pas de réseau (GENEALOGY_TEST=1). Les vérifications sont les mêmes. */
+    const offline = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-cadres-horsligne-'));
+    for (const k of ['BA', 'BNF', 'BO', 'BR', 'CC', 'CELEB', 'CL', 'CPLUS', 'DICOTOPO', 'ELECTIONS', 'ESP', 'GOV', 'GP', 'HIST', 'IIIF', 'INSEE', 'L10O', 'L10T', 'L10V', 'L9A', 'L9B', 'LP', 'METEO', 'MR', 'OPENARCH', 'PM', 'PRENOMS', 'TD', 'TELECHA', 'TM', 'TN', 'TR', 'UKUS']) process.env[`LCNDA_TEST_${k}_DIR`] = offline;
     const B = await start();
     const p = B.page;
     const post = (a, b) => p.evaluate(async ([x, y]) => { const r = await window.LCNDA_APP.api(x, {}, {method: 'POST', body: y}); return r.result ?? r; }, [a, b]);
@@ -914,7 +920,7 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
         });
 
         await t('aucune erreur JavaScript', async () => { assert.deepStrictEqual(B.errs, []); });
-    } finally { await B.stop(); }
+    } finally { await B.stop(); fs.rmSync(offline, {recursive: true, force: true}); }
     console.log(`\n${count} réussi(s), ${fails} échec(s)`);
     process.exit(fails ? 1 : 0);
 })();

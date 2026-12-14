@@ -1503,7 +1503,7 @@ dialog :is(.sv-form, .sv-obs) label:not(.sv-tag, .checkbox-line):has(> :is(input
 dialog .sv-form fieldset { min-width: 0; }
 .fe-dlg .modal-body > p { margin: 0; padding: 12px 20px; }
 dialog.modal > form > :is(.investigation-extra-persons-section, .person-kind-choice, .uft-list), dialog.modal > :is(.empty-box, .empty-state), dialog.modal > form > :is(.empty-box, .empty-state) { margin-left: 20px; margin-right: 20px; }
-dialog.modal > :is(.empty-box, .empty-state), dialog.modal > form > :is(.empty-box, .empty-state) { margin-top: 12px; margin-bottom: 12px; }
+dialog.modal > :is(.empty-box, .empty-state), dialog.modal > form > :is(.empty-box, .empty-state) { margin-top: 12px; margin-bottom: 12px; width: auto; } /* width:auto : .empty-box a width:100%, qui avec les 20 px de marge le faisait dépasser à droite */
 dialog .h-dk-group header > span { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .cx-qi-settings label > select, #database-profile-form label > select, label > #upkeep-filter, .pb-b label:not([class]) > select, .lc-sh-line label > :is(.ui-unit, input), label.h-mtp-speeds > input { margin: 4px 0 0 6px; max-width: calc(100% - 6px); }
 @media (max-width: 640px) {

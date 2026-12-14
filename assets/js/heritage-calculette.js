@@ -249,7 +249,7 @@
 .cm-gf input[type=number]{width:7.5em}.cm-gout{border:1.5px solid var(--cm-soft);background:var(--cm-screen);padding:10px 12px;overflow-wrap:anywhere}
 .cm-gm{color:var(--cm-muted);font-size:12.5px;margin:6px 0 0}.cm-gerr{color:var(--cm-err)}.cm-gbig{font-size:20px;font-weight:800}
 .cm-gt{border-collapse:collapse;width:100%}.cm-gt th{text-align:left;font-weight:600;padding:3px 10px 3px 0;white-space:nowrap;vertical-align:top}.cm-gt td{padding:3px 0}.cm-gt tr.is-key{background:var(--cm-blue-soft)}
-.cm-tabs2.segmented{flex:1 1 100%;flex-wrap:wrap}.cm-tabs2.segmented button{flex:0 1 auto}`;
+/* le bouton qui passe à la ligne garde son margin-left:-1px : 1px de retrait pour rester à 12 px du bord */.cm-tabs2.segmented{flex:1 1 100%;flex-wrap:wrap;padding-left:1px}.cm-tabs2.segmented button{flex:0 1 auto}`;
     function applyPlace() {
         if (!win) return;
         if (isPhone()) { win.style.left = win.style.top = win.style.width = win.style.height = ''; win.classList.add('is-phone'); return; }
@@ -304,18 +304,19 @@
             if (!src) { pretty.innerHTML = last ? `<span class="cm-was">${last.inputHtml || ''}</span>` : ''; if (!last) showResult(null); return; }
             const r = C().evaluate(src, evalOpts());
             pretty.innerHTML = r.inputHtml || esc(src);
-            if (r.ok) { showResult(r, true); showError(null); } else { win.querySelector('[data-cm-out]').innerHTML = ''; win.querySelector('[data-cm-alt]').innerHTML = ''; win.querySelector('[data-cm-result]').classList.add('is-empty'); }
+            if (r.ok) { showResult(r, true); showError(null); } else { win.querySelector('output[data-cm-out]').innerHTML = ''; win.querySelector('[data-cm-alt]').innerHTML = ''; win.querySelector('[data-cm-result]').classList.add('is-empty'); }
         }, 90);
     }
+    /* « output[data-cm-out] » et non « [data-cm-out] » : les cases du volet généalogie (Julien, Pâques…) portent aussi data-cm-out="…" ; le résultat de la calculette est le seul <output>. */
     function showResult(r, isPreview = false) {
-        const out = win.querySelector('[data-cm-out]'), alt = win.querySelector('[data-cm-alt]'), box = win.querySelector('[data-cm-result]');
+        const out = win.querySelector('output[data-cm-out]'), alt = win.querySelector('[data-cm-alt]'), box = win.querySelector('[data-cm-result]');
         box.classList.toggle('is-preview', !!isPreview); box.classList.toggle('is-empty', !r);
         if (!r) { out.innerHTML = ''; alt.innerHTML = ''; return; }
         out.innerHTML = `<span class="cm-eq" aria-hidden="true">${r.approx ? '≈' : '='}</span> ${r.html}`;
         alt.innerHTML = r.alt || '';
         fitOut();
     }
-    const fitOut = () => { const out = win.querySelector('[data-cm-out]'); out.classList.remove('is-small', 'is-tiny'); if (out.scrollWidth > out.clientWidth + 2) out.classList.add('is-small'); if (out.scrollWidth > out.clientWidth + 2) out.classList.add('is-tiny'); };
+    const fitOut = () => { const out = win.querySelector('output[data-cm-out]'); out.classList.remove('is-small', 'is-tiny'); if (out.scrollWidth > out.clientWidth + 2) out.classList.add('is-small'); if (out.scrollWidth > out.clientWidth + 2) out.classList.add('is-tiny'); };
     function showError(r) {
         const box = win.querySelector('[data-cm-err]');
         if (!r) { box.hidden = true; box.innerHTML = ''; input.classList.remove('is-invalid'); input.removeAttribute('aria-invalid'); return; }

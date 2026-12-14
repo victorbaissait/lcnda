@@ -29,6 +29,14 @@ const KEY = 'genealogie-village-layout';
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-vorg-'));
     fs.mkdirSync(path.join(tmp, 'media'));
     const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1'};
+    /* Robustesse : « sans Internet » valait seulement pour le navigateur (ctx.route) ; PHP, lui, allait vraiment en ligne pour les
+     * parties de la fiche du village (POP, Wikidata, Géoplateforme, GBIF…). Sur une machine où un de ces sites répond en 20 s
+     * (api.pop.culture.gouv.fr : plus de 25 s mesurées), ces demandes tenaient les 4 PHP bien après la fiche, et l'écran suivant
+     * (Réglages) restait sur « Préparation de la vue… » plus de 20 s, le temps que ses propres demandes passent : l'essai dépendait
+     * de la vitesse d'Internet. Comme les autres essais (test-lot9-monde-coutumes, test-terre-mots) : chaque outil en ligne lit un
+     * dossier vide (GENEALOGY_TEST=1 + LCNDA_TEST_<OUTIL>_DIR, fichier absent = hors ligne), rien ne part sur Internet. */
+    const offline = path.join(tmp, 'hors-ligne'); fs.mkdirSync(offline);
+    for (const k of ['BA', 'BNF', 'BO', 'BR', 'CC', 'CELEB', 'CL', 'CPLUS', 'CX', 'DICOTOPO', 'ELECTIONS', 'ESP', 'GOV', 'GP', 'HIST', 'IIIF', 'INSEE', 'L10O', 'L10T', 'L10V', 'L9A', 'L9B', 'LP', 'METEO', 'MR', 'OPENARCH', 'PM', 'PRENOMS', 'TD', 'TELECHA', 'TM', 'TN', 'TR', 'UKUS']) env[`LCNDA_TEST_${k}_DIR`] = offline;
     const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
@@ -258,8 +266,13 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             }
         });
         await t('« Nouveau » dans Réglages : un bloc de fiche et un widget ajoutés par un outil arrivent dans leur liste, marqués', async () => {
-            const visit = async (tab, sel) => { await p.evaluate(t => { try { localStorage.setItem('genealogie-reglages-presentation', 'a'); } catch (_) {} const A = window.LCNDA_APP; A.state.maintenanceTab = t; A.setModule('maintenance'); }, tab);
-                for (let i = 0; i < 80 && !(await p.evaluate(x => !!document.querySelector(x), sel)); i++) await sleep(250);
+            /* Robustesse : rouvrir la même page des Réglages (design_sheets après avoir ajouté un bloc) laisse l'ancien écran dans la
+             * page le temps que l'onglet bleu soit peint (caché, pas encore retiré : app.js, setModuleReal) : chercher `sel` partout le
+             * trouvait tout de suite dans CET ANCIEN écran, puis la vérification tombait sur « Préparation de la vue… » du nouveau.
+             * L'ancien écran est donc marqué avant d'ouvrir, et seul le nouveau compte. */
+            const visit = async (tab, sel) => { await p.evaluate(t => { document.querySelectorAll('#workspace > *').forEach(el => el.setAttribute('data-essai-ancien', '')); try { localStorage.setItem('genealogie-reglages-presentation', 'a'); } catch (_) {} const A = window.LCNDA_APP; A.state.maintenanceTab = t; A.setModule('maintenance'); }, tab);
+                const fresh = `#workspace > :not([data-essai-ancien]) ${sel}`;
+                for (let i = 0; i < 80 && !(await p.evaluate(x => !!document.querySelector(x), fresh)); i++) await sleep(250);
                 assert.ok(await p.evaluate(x => !!document.querySelector(x), sel), tab + ' : ' + sel); await sleep(400); };
             const go = async () => { await visit('design', '#dashboard-widget-catalog-order [data-order-key]'); await visit('design_sheets', '[data-fsed-kind="human"] [data-order-key]'); };
             await go();
@@ -275,7 +288,11 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const open = () => p.evaluate(() => { const A = window.LCNDA_APP; A.state.graphPlaceMonograph = {...(A.state.graphPlaceMonograph || {}), id: 1, name: 'Honfleur', county: 'Calvados', showEvents: true}; A.state.graphMode = 'place_monograph'; A.setModule('graphiques'); });
             const panel = async () => { await p.waitForSelector('.place-monograph-sections[data-mp-mounted]', {timeout: 20000}); await sleep(300); await p.evaluate(() => { if (!document.querySelector('.mp-list[data-mp-order]')) document.querySelector('[data-mp-custom]').click(); }); await p.waitForSelector('.mp-list[data-mp-order] li[data-k]'); await sleep(300); };
             await open(); await panel();
-            const before = await p.$$eval('.mp-list li[data-k]', n => n.map(x => x.dataset.k));
+            /* Robustesse : une partie qu'un outil chargé à la demande pose un peu après coup (vu : « c:so-row », les liens « Chercher ce
+             * lieu en ligne » de la fiche du village) peut arriver APRÈS la première lecture de cette liste par l'essai précédent : elle
+             * porte alors déjà, à bon droit, « Nouveau » à cette première ouverture (et le garde pendant la visite). Ce qui est vérifié
+             * ensuite : ce qui était là SANS « Nouveau » avant l'ajout de essai_mono ne le devient pas. */
+            const before = await p.$$eval('.mp-list li[data-k]', n => n.filter(x => !x.querySelector('.org-new')).map(x => x.dataset.k));
             await p.evaluate(() => (window.LCNDA_EXT.monographSections = window.LCNDA_EXT.monographSections || []).push({id: 'essai_mono', icon: '🧪', label: 'Partie d’essai', group: 'Le lieu', defaultOn: true, render: async (place, host) => { host.innerHTML = '<p>essai</p>'; return true; }}));
             await open(); await panel();
             assert.ok(await p.$('.mp-list li[data-k="essai_mono"] .org-new'), await p.$$eval('.mp-list li[data-k]', n => n.map(x => x.dataset.k + (x.querySelector('.org-new') ? '*' : '')).join(',')));

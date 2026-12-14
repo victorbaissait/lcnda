@@ -1,6 +1,8 @@
 /* 🏠 Recensement, foyer partagé et 👥 événements partagés (assets/js/app-sources-partagees-cd.js).
    Bords noirs nets, coins carrés, ombre bleue décalée ; rien ne déborde à 390 px. */
 .rcf-panel { border: 2px solid var(--ink); background: var(--white, #fff); box-shadow: var(--shadow-small, 4px 4px 0 var(--blue)); padding: .6rem .7rem; margin: .7rem 0; min-width: 0; display: grid; gap: .55rem; }
+/* posé directement dans le formulaire du recensement (sans .modal-body) : le cadre à 20 px des bords, comme le reste de la fenêtre */
+dialog.modal > form > .rcf-panel { margin-left: 20px; margin-right: 20px; }
 .rcf-head { display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: baseline; justify-content: space-between; overflow-wrap: anywhere; }
 .rcf-badge { border: 1.5px solid var(--ink); padding: .05rem .4rem; font-size: .78rem; font-weight: 700; white-space: normal; }
 .rcf-muted { margin: 0; color: var(--muted, #555); font-size: .9rem; overflow-wrap: anywhere; }

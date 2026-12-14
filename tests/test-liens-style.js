@@ -42,10 +42,10 @@ function engine(stored = null) {
         assert.deepEqual([...new Set(ui.match(/genealogie-[a-z-]+/g))], [KEY], 'aucune autre clé');
         assert.doesNotMatch(ui, /\bconfirm\(|\bprompt\(/, 'jamais confirm() / prompt()');
     });
-    await t('index.php : le moteur sans defer dans <head>, le réglage et sa feuille en ?v=1', () => {
+    await t('index.php : le moteur sans defer dans <head>, le réglage en ?v=1 et sa feuille en ?v=2', () => {
         const ix = read('index.php'), head = ix.slice(0, ix.indexOf('</head>'));
         assert.match(head, /<script src="assets\/js\/app-liens-style-core\.js\?v=1"><\/script>/);
-        assert.match(head, /assets\/css\/liens-style\.css\?v=1/);
+        assert.match(head, /assets\/css\/liens-style\.css\?v=2/); // ?v=2 : la feuille a changé (l'aperçu ne colle plus, test-rien-de-colle-3.js)
         assert.match(ix, /<script src="assets\/js\/app-liens-style\.js\?v=2" defer><\/script>/); // ?v=2 : le bouton « ↺ Remettre comme au départ » (K3)
     });
     await t('le moteur : sans réglage aucune règle ; nettoyage des couleurs, nombres et de l’icône ; rien d’extérieur', () => {
@@ -160,6 +160,9 @@ function engine(stored = null) {
             await p.selectOption('#lc-liens-panel [data-lks-b="u_style"]', 'dashed');
             await p.fill('#lc-liens-panel [data-lks-b="u_w"]', '4');
             await p.selectOption('#lc-liens-panel [data-lks-b="u_anim"]', 'grow');
+            // l'exemple a « transition: text-decoration-thickness .2s » : lu tout de suite, on tombait au milieu (3,15 px, 3,75 px…) ;
+            // on attend la fin des transitions, la valeur attendue reste 4 px
+            await p.evaluate(() => Promise.all(document.getAnimations().filter(a => typeof CSSTransition !== 'undefined' && a instanceof CSSTransition).map(a => a.finished.catch(() => {}))));
             const pv = await one('#lks-ulprev'); assert.equal(pv.tds, 'dashed'); assert.equal(pv.tdt, '4px');
             await p.fill('#lc-liens-panel [data-lks-name="ul"]', 'Tirets MAZAUD');
             await p.click('#lc-liens-panel [data-lks-keep="ul"]');

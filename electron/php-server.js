@@ -674,9 +674,14 @@ class PhpServer extends EventEmitter {
     try { body = JSON.parse(r.body.toString()); } catch { /* ignore */ }
     if (r.status === 200) return { ok: true, version: body.version };
     const error = String(body.error || ('réponse ' + r.status));
-    // Première utilisation : pas encore de base, l'interface affiche l'écran d'installation.
-    if (/pas encore été importée/.test(error)) return { ok: true, noDatabase: true };
-    return { ok: false, error, detail: typeof body.detail === 'string' ? body.detail.slice(0, 500) : '', ...(body.busy === true ? { busy: true } : {}) };
+    const detail = typeof body.detail === 'string' ? body.detail : '';
+    // Première utilisation : pas encore de base, l'interface affiche l'écran d'installation. `error` est traduit dans la
+    // langue de la fenêtre (en-tête x-lcnda-lang, cookie lcnda_lang posé par la page au 1er lancement) : « The local database
+    // hasn’t been imported yet. » ; seul `detail` garde le message d'origine en français. Lire `error` seul faisait du 2e
+    // lancement sans base (après une fermeture ou un plantage, ordinateur pas en français) un « La base de données n’a pas
+    // pu être ouverte » au lieu de l'écran d'installation.
+    if (/pas encore été importée/.test(detail) || /pas encore été importée/.test(error)) return { ok: true, noDatabase: true };
+    return { ok: false, error, detail: detail.slice(0, 500), ...(body.busy === true ? { busy: true } : {}) };
   }
 
   async stop() {
