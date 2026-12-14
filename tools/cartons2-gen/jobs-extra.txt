@@ -6,3 +6,4 @@ C2_HARD=1 21 950 25 1.4 1.9 90 deux
 C2_HARD=1 21 951 25 1.4 1.9 90 deux
 C2_ONLY=deux climb.js 3 0 1 250 25 120
 boucle : C2_ONLY=deux climb.js 4<k> 0 1 300 2 40 (2 h 30)
+climb.js 5 <0..2> 3 150 150 40
