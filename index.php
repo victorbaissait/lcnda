@@ -2063,7 +2063,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-liens-style.js?v=2" defer></script><!-- 🔗 Style des liens (Réglages → Apparence) -->
 <script src="assets/js/app-designs.js?v=32" defer></script>
 <script src="assets/js/app-sections.js?v=25" defer></script>
-<script src="assets/js/app-fiche-blocs-direct.js?v=1" defer></script><!-- 👁 « Ne plus afficher ce bloc… » dans le ⋯ d’un bloc, « ＋ Ajouter un bloc » en bas de la fiche -->
+<script src="assets/js/app-fiche-blocs-direct.js?v=2" defer></script><!-- 👁 « Ne plus afficher ce bloc… » dans le ⋯ d’un bloc, « ＋ Ajouter un bloc » en bas de la fiche -->
 
 <script src="assets/js/app-premier.js?v=8" defer></script>
 <script src="assets/js/app-visite.js?v=5" defer></script>

@@ -203,7 +203,9 @@
     /* ═════════ sur la fiche : le ⋯ qui manque, le bouton en bas ═════════ */
     function decorate(detail) {
         const page = document.querySelector('#workspace .person-page'); if (!page || !detail?.person?.id) return;
-        page.querySelectorAll('[data-fbd-addrow]').forEach(x => x.remove());
+        /* par les enfants directs, pas querySelectorAll : quand des blocs arrivent en défilant, app-fiche-lazy.js rappelle ext.afterPerson en ne
+         * laissant voir aux querySelector QUE ces blocs-là ; l'ancienne ligne restait alors invisible ici et une de plus s'ajoutait à chaque arrivée */
+        [...page.children].forEach(x => { if (x.hasAttribute('data-fbd-addrow')) x.remove(); });
         if (RO()) return;
         page.querySelectorAll('[data-pblock]').forEach(card => {
             const head = card.querySelector(':scope > .card-head'); if (!head || head.querySelector(MORE)) return;

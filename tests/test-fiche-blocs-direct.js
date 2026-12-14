@@ -225,6 +225,21 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
         });
         await ctx.close();
 
+        // les blocs qui arrivent en défilant (app-fiche-lazy.js, NON coupé ici) rappellent ext.afterPerson en ne montrant que ces blocs :
+        // avant, chaque arrivée ajoutait une ligne « ＋ Ajouter un bloc » de plus (25 en bas de la fiche, vu par une testeuse)
+        await t('blocs arrivés en défilant : toujours UNE seule ligne « ＋ Ajouter un bloc »', async () => {
+            const cL = await browser.newContext({viewport: {width: 1200, height: 500}});
+            await cL.addInitScript(() => { try { localStorage.setItem('genealogie-visite-guidee', JSON.stringify({never: true, done: true})); } catch (_) {} });
+            const q = await cL.newPage(); watch(q);
+            await q.goto(base); await ready(q);
+            await q.evaluate(i => window.LCNDA_APP.openPersonById(i), ID.jean);
+            await q.waitForFunction(() => document.querySelector('#workspace .person-page [data-fbd-addrow]'), null, {timeout: 20000});
+            for (let k = 0; k < 30; k++) { await q.evaluate(() => { document.getElementById('workspace').scrollTop += 300; window.scrollBy(0, 300); }); await sleep(400); }
+            await sleep(2000);
+            assert.strictEqual(await q.evaluate(() => document.querySelectorAll('#workspace .person-page [data-fbd-addrow]').length), 1);
+            await cL.close();
+        });
+
         await t('anglais : la ligne, le choix, la fenêtre', async () => {
             const c2 = await browser.newContext({viewport: {width: 1280, height: 900}});
             await c2.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; try { if (!sessionStorage.getItem('fbd-en')) { localStorage.setItem('lcnda-langue', 'en'); sessionStorage.setItem('fbd-en', '1'); } } catch (_) {} });
