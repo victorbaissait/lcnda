@@ -7353,8 +7353,15 @@ ${backupSectionHtml()}
     function setupDragOrder(list){
         let dragged=null;
         list.addEventListener('dragstart',event=>{const grip=event.target.closest?.('.order-grip');if(!grip){event.preventDefault();return;}dragged=grip.closest('.order-row');if(!dragged)return;dragged.classList.add('is-dragging');event.dataTransfer.effectAllowed='move';});
-        list.addEventListener('dragover',event=>{if(!dragged)return;event.preventDefault();const after=getDragAfterElement(list,event.clientY);if(after==null)list.append(dragged);else list.insertBefore(dragged,after);renumberOrderList(list);});
-        list.addEventListener('dragend',()=>{dragged?.classList.remove('is-dragging');dragged=null;renumberOrderList(list);});
+        // ⏱ une fois par image au plus, et seulement si la ligne change vraiment de place : avant, chaque mouvement de souris la remettait
+        //    au même endroit et renumérotait tout (des changements de page à chaque fois, la centaine d'observateurs derrière : glisser était lent)
+        let pendingY=null;
+        const place=()=>{const y=pendingY;pendingY=null;if(!dragged||y==null)return;const after=getDragAfterElement(list,y);
+            if(after==null){if(list.lastElementChild===dragged)return;list.append(dragged);}else{if(after===dragged.nextElementSibling)return;list.insertBefore(dragged,after);}
+            renumberOrderList(list);};
+        list.addEventListener('dragover',event=>{if(!dragged)return;event.preventDefault();if(pendingY==null)requestAnimationFrame(place);pendingY=event.clientY;});
+        list.addEventListener('drop',()=>place()); // lâché avant l'image suivante : le dernier endroit survolé compte quand même
+        list.addEventListener('dragend',()=>{place();dragged?.classList.remove('is-dragging');dragged=null;renumberOrderList(list);});
     }
     function getDragAfterElement(list,y,selector='.order-row'){return $$(selector+':not(.is-dragging)',list).reduce((closest,child)=>{const box=child.getBoundingClientRect();const offset=y-box.top-box.height/2;return offset<0&&offset>closest.offset?{offset,element:child}:closest;},{offset:Number.NEGATIVE_INFINITY,element:null}).element;}
     function renumberTileCategories(list){$$('.tile-cat-block',list).forEach((cat,i)=>{const num=cat.querySelector('.order-number');if(num)num.textContent=String(i+1).padStart(2,'0');});}
@@ -7387,7 +7394,7 @@ ${backupSectionHtml()}
             }
         });
     }
-    function renumberOrderList(list){$$('.order-row',list).forEach((row,index)=>{$('.order-number',row).textContent=String(index+1).padStart(2,'0');});}
+    function renumberOrderList(list){$$('.order-row',list).forEach((row,index)=>{const n=$('.order-number',row),t=String(index+1).padStart(2,'0');if(n&&n.textContent!==t)n.textContent=t;});} // (rien d'écrit si le numéro est déjà le bon)
     function setupMediaDragOrder(grid,personId,lockSelector='#media-order-lock'){
         if(!grid)return;
         let dragged=null;

@@ -428,6 +428,7 @@
     const HEAD_BUTTONS = [
         ['obs', '👁＋', '＋ Nouvelle observation (fiches d’animaux)', '[data-sv-new-obs].lc-obs-btn'], // 🐾 seulement sur les fiches d'animaux (fiche-sections.html, F9)
         ['story', '✨', 'Récit d’une vie (diaporama tout fait)', '[data-ss-story-person]'],
+        ['recit', '📖', 'Raconter sa vie (récit tiré de la fiche)', '[data-oe-recit-person]'], // heritage-outils-ecran.js : posé à côté des autres, absent de la liste jusque-là
         ['bookmark', '🔖', 'Signet (favori)', '[data-toggle-bookmark]'],
         ['delete', '🗑', 'Supprimer la fiche', '[data-delete-person]'],
         ['lock', '🔓', 'Verrouiller / déverrouiller', '[data-toggle-person-lock]'],

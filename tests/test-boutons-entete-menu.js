@@ -93,6 +93,14 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
             assert.ok(!m.some(x => /Tout ce qui le concerne/.test(x)), '🔎 déjà en bouton : pas répété dans le menu');
             assert.equal(await cfg(page), null, 'rien d’enregistré');
         });
+        // 📖 « Raconter sa vie » (heritage-outils-ecran.js) était posé dans l'en-tête sans ligne dans « Boutons de l'en-tête » : impossible à ranger
+        await t('chaque bouton de l’en-tête a sa ligne dans la liste (rangé, mis dans ⋯ ou caché), 📖 « Raconter sa vie » compris', async () => {
+            const orphans = await page.evaluate(() => { const sels = window.LCNDA_APPARENCE.HEAD_BUTTONS.map(b => b[3]), bar = document.querySelector('#workspace .person-page .person-hero-actions');
+                return [...bar.children].filter(el => el.matches('button, a, .icon-action') && !el.hasAttribute('data-lc-mb') && !sels.some(s => el.matches(s))).map(el => el.getAttribute('aria-label') || el.title || el.textContent.trim()); });
+            assert.deepEqual(orphans, []);
+            assert.ok(await page.$('#workspace .person-hero-actions > [data-oe-recit-person]'), '📖 dans l’en-tête');
+            assert.ok(await page.evaluate(() => window.LCNDA_APPARENCE.HEAD_BUTTONS.some(b => b[0] === 'recit')), '📖 dans la liste');
+        });
         await t('la liste : toutes les actions du menu ⋯ (« Dans ⋯ »), 🔎 ⤓ 🖨 (« Bouton »), ⋯ qu’on ne peut pas cacher ; trois états sur chaque ligne', async () => {
             await toSettings(page);
             const R = await rows(page);
