@@ -112,111 +112,111 @@
  {
   "n": 11,
   "name": "La salle sans lumière",
-  "count": 20,
-  "cand": 51,
+  "count": 80,
+  "cand": 62,
   "d": [
    4.2,
    75.5
   ],
-  "avg": 32.7
+  "avg": 42.8
  },
  {
   "n": 12,
   "name": "Les poussées comptées",
-  "count": 20,
-  "cand": 38,
+  "count": 80,
+  "cand": 62,
   "d": [
    4.2,
-   58.5
+   75.5
   ],
-  "avg": 31.3
+  "avg": 41.5
  },
  {
   "n": 13,
   "name": "Les deux archivistes",
-  "count": 20,
-  "cand": 5,
+  "count": 80,
+  "cand": 62,
   "d": [
    12.3,
-   61.9
+   75.4
   ],
-  "avg": 38.7
+  "avg": 45.2
  },
  {
   "n": 14,
   "name": "Trappes et parquet ciré",
-  "count": 20,
-  "cand": 0,
+  "count": 80,
+  "cand": 62,
   "d": [
    13.9,
-   61.5
+   98.4
   ],
-  "avg": 40.3
+  "avg": 50.3
  },
  {
   "n": 15,
   "name": "Clés et monte-charge",
-  "count": 20,
-  "cand": 0,
+  "count": 80,
+  "cand": 62,
   "d": [
    4.2,
-   46.5
+   87.6
   ],
-  "avg": 29.9
+  "avg": 40.2
  },
  {
   "n": 16,
   "name": "Sens uniques et cartons cotés",
-  "count": 20,
-  "cand": 0,
+  "count": 80,
+  "cand": 62,
   "d": [
    8,
-   67.1
+   116.3
   ],
-  "avg": 49.5
+  "avg": 59.1
  },
  {
   "n": 17,
   "name": "Dalles et deux archivistes",
-  "count": 20,
-  "cand": 0,
+  "count": 80,
+  "cand": 74,
   "d": [
    13,
-   65
+   71.8
   ],
-  "avg": 45.6
+  "avg": 47.1
  },
  {
   "n": 18,
   "name": "Grand mélange : chariot, carton lourd et trappes",
-  "count": 20,
-  "cand": 0,
+  "count": 80,
+  "cand": 62,
   "d": [
    12.2,
-   82.3
+   95.4
   ],
-  "avg": 63
+  "avg": 60.4
  },
  {
   "n": 19,
   "name": "Grand mélange : sens uniques, clés et poussées comptées",
-  "count": 20,
-  "cand": 0,
+  "count": 80,
+  "cand": 62,
   "d": [
    9.3,
-   74.1
+   82.6
   ],
-  "avg": 38.8
+  "avg": 44.6
  },
  {
   "n": 20,
   "name": "Grand mélange : grand carton, dalles, deux archivistes, sans lumière",
-  "count": 20,
-  "cand": 0,
+  "count": 80,
+  "cand": 68,
   "d": [
    24.5,
-   57.8
+   68.9
   ],
-  "avg": 41.7
+  "avg": 42.3
  }
 ]
