@@ -2,118 +2,118 @@
  {
   "n": 1,
   "name": "Les trappes du plancher",
-  "count": 20,
-  "cand": 41,
+  "count": 80,
+  "cand": 62,
   "d": [
    7.2,
-   73.6
+   83.4
   ],
-  "avg": 44.4
+  "avg": 52.6
  },
  {
   "n": 2,
   "name": "Le parquet ciré",
-  "count": 20,
-  "cand": 53,
+  "count": 80,
+  "cand": 62,
   "d": [
    5.2,
-   62.7
-  ],
-  "avg": 29.7
- },
- {
-  "n": 3,
-  "name": "Les sens uniques",
-  "count": 20,
-  "cand": 55,
-  "d": [
-   5.2,
-   67.7
-  ],
-  "avg": 34.5
- },
- {
-  "n": 4,
-  "name": "Les cartons cotés",
-  "count": 20,
-  "cand": 31,
-  "d": [
-   11,
-   137.3
-  ],
-  "avg": 58
- },
- {
-  "n": 5,
-  "name": "Le grand carton",
-  "count": 20,
-  "cand": 0,
-  "d": [
-   3,
-   75.3
-  ],
-  "avg": 28.6
- },
- {
-  "n": 6,
-  "name": "Le carton lourd",
-  "count": 20,
-  "cand": 0,
-  "d": [
-   3,
-   71.2
-  ],
-  "avg": 35.1
- },
- {
-  "n": 7,
-  "name": "Le chariot",
-  "count": 20,
-  "cand": 0,
-  "d": [
-   4.2,
-   73.1
-  ],
-  "avg": 40.2
- },
- {
-  "n": 8,
-  "name": "Les clés et les portes",
-  "count": 20,
-  "cand": 0,
-  "d": [
-   4.2,
-   60.8
-  ],
-  "avg": 32
- },
- {
-  "n": 9,
-  "name": "Les dalles à bascule",
-  "count": 20,
-  "cand": 0,
-  "d": [
-   7.2,
-   96.1
+   92.7
   ],
   "avg": 42.4
  },
  {
-  "n": 10,
-  "name": "Le monte-charge",
-  "count": 20,
-  "cand": 0,
+  "n": 3,
+  "name": "Les sens uniques",
+  "count": 80,
+  "cand": 62,
+  "d": [
+   5.2,
+   83.8
+  ],
+  "avg": 44.4
+ },
+ {
+  "n": 4,
+  "name": "Les cartons cotés",
+  "count": 80,
+  "cand": 62,
+  "d": [
+   11,
+   137.3
+  ],
+  "avg": 63.1
+ },
+ {
+  "n": 5,
+  "name": "Le grand carton",
+  "count": 80,
+  "cand": 62,
   "d": [
    3,
-   56
+   75.3
   ],
-  "avg": 28.4
+  "avg": 41.8
+ },
+ {
+  "n": 6,
+  "name": "Le carton lourd",
+  "count": 80,
+  "cand": 62,
+  "d": [
+   3,
+   105.7
+  ],
+  "avg": 44.1
+ },
+ {
+  "n": 7,
+  "name": "Le chariot",
+  "count": 80,
+  "cand": 62,
+  "d": [
+   4.2,
+   81.3
+  ],
+  "avg": 50.4
+ },
+ {
+  "n": 8,
+  "name": "Les clés et les portes",
+  "count": 80,
+  "cand": 62,
+  "d": [
+   4.2,
+   102.5
+  ],
+  "avg": 42.9
+ },
+ {
+  "n": 9,
+  "name": "Les dalles à bascule",
+  "count": 80,
+  "cand": 62,
+  "d": [
+   7.2,
+   96.1
+  ],
+  "avg": 53.6
+ },
+ {
+  "n": 10,
+  "name": "Le monte-charge",
+  "count": 80,
+  "cand": 62,
+  "d": [
+   3,
+   87.7
+  ],
+  "avg": 43.2
  },
  {
   "n": 11,
   "name": "La salle sans lumière",
   "count": 20,
-  "cand": 0,
+  "cand": 51,
   "d": [
    4.2,
    75.5
@@ -124,7 +124,7 @@
   "n": 12,
   "name": "Les poussées comptées",
   "count": 20,
-  "cand": 0,
+  "cand": 38,
   "d": [
    4.2,
    58.5
@@ -135,7 +135,7 @@
   "n": 13,
   "name": "Les deux archivistes",
   "count": 20,
-  "cand": 0,
+  "cand": 5,
   "d": [
    12.3,
    61.9
