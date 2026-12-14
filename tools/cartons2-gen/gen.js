@@ -6,6 +6,7 @@
  * vraiment (sans lui, le niveau est impossible ou se résout autrement). Rien n'est recopié d'une collection.
  *
  * usage : node tools/cartons2-gen/gen.js <chapitre 1..21> <graine> <nombre> <xmin> <xmax> [minutes] [mécanisme imposé]
+ *   C2_HARD=1 (grands mélanges) : plus de cartons au départ et une montée deux fois plus longue → des niveaux plus durs.
  *   → tools/cartons2-gen/out/chNN-<graine>.jsonl (une ligne par niveau trouvé)
  *   x : la difficulté visée (0 = facile, 1 = la fin des anciens chapitres de 20, jusqu'à 2) ; tirée au hasard entre xmin et xmax.
  *   chapitre 21 : les grands mélanges (chapitres 21 à 23 du jeu) : chaque niveau tire 2 ou 3 mécanismes « de salle » parmi 11
@@ -333,6 +334,7 @@ function mutate(lv) {
 }
 
 /* ─── les réglages de taille selon la difficulté visée x (0 → 2) ─── */
+const HARD = process.env.C2_HARD === '1';
 function params(x) {
     const mix = MECH.filter(m => m !== 'noir' && m !== 'compte').length;
     const big = mix >= 3 ? 1.1 : mix === 2 ? 1.0 : 0.85;
@@ -340,7 +342,7 @@ function params(x) {
     W = Math.min(13, Math.max(5, W)); H = Math.min(x > 1 ? 11 : mix >= 2 ? 9 : 11, Math.max(4, H));
     const boxes = Math.min(x > 1.3 ? 5 : 4, 1 + Math.round(x * 2.4 * big + rnd() * 0.6));
     const P = {W, H, boxes, wall: 0.12 + rnd() * 0.12 + Math.min(x, 1.6) * 0.05, climb: Math.round((mix >= 2 ? 15 : 20) + Math.min(x, 1.8) * (mix >= 2 ? 30 : 45)), max: Math.round(20000 + Math.min(x, 1.8) * 50000)};
-    if (CH >= 21) { P.boxes = 2 + (rnd() < 0.4 ? 1 : 0); P.climb = Math.round(40 + Math.min(x, 1.8) * 40); } // les mélanges : peu de cartons au départ, la montée fait le reste
+    if (CH >= 21) { P.boxes = 2 + (rnd() < 0.4 ? 1 : 0) + (HARD && rnd() < 0.5 ? 1 : 0); P.climb = Math.round(40 + Math.min(x, 1.8) * 40) * (HARD ? 2 : 1); } // les mélanges : peu de cartons au départ, la montée fait le reste (C2_HARD=1 : plus de cartons, montée deux fois plus longue)
     if (has('trappe')) { P.holes = 1 + Math.round(Math.min(x, 1.5) * 1.3 + rnd() * 0.4); P.extra = P.holes; P.boxes = Math.max(1, Math.min(P.boxes, 5 - P.extra)); }
     if (has('cire')) P.ice = 0.18 + rnd() * 0.15;
     if (has('sens')) P.arrows = 2 + Math.round(Math.min(x, 1.5) * 4);

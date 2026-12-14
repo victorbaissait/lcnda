@@ -212,11 +212,47 @@
   "n": 20,
   "name": "Grand mélange : grand carton, dalles, deux archivistes, sans lumière",
   "count": 80,
-  "cand": 68,
+  "cand": 76,
   "d": [
    24.5,
-   68.9
+   81
   ],
-  "avg": 42.3
+  "avg": 43
+ },
+ {
+  "n": 21,
+  "name": "Grand mélange · difficile",
+  "count": 100,
+  "cand": 362,
+  "d": [
+   47.5,
+   59.2
+  ],
+  "avg": 53.9,
+  "cover": 13
+ },
+ {
+  "n": 22,
+  "name": "Grand mélange · très difficile",
+  "count": 100,
+  "cand": 362,
+  "d": [
+   50.8,
+   84.9
+  ],
+  "avg": 70.1,
+  "cover": 13
+ },
+ {
+  "n": 23,
+  "name": "Extrême",
+  "count": 20,
+  "cand": 362,
+  "d": [
+   60.7,
+   122.7
+  ],
+  "avg": 94.7,
+  "cover": 13
  }
 ]
