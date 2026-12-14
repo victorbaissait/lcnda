@@ -1,13 +1,17 @@
-/* LCNDA — 📦 Pousse-cartons des archives, partie 2 « Salles spéciales » : les 400 niveaux (le moteur : app-jeu-cartons2-moteur.js).
- * Des niveaux ORIGINAUX, faits par un générateur (et non recopiés d'une collection) : une salle tirée au hasard (murs, piliers,
- * séparations), les cases spéciales du chapitre, les cartons et les emplacements ; le résolveur (le moins de poussées) les vérifie,
- * de petites mutations montent la difficulté, et l'on garde un niveau seulement si son mécanisme sert vraiment (sans lui :
- * impossible, ou une autre solution). Doublons écartés (rotations et miroirs compris, partie 1 comprise).
- * 20 chapitres de 20 niveaux : 1 à 13 un mécanisme chacun (3 d'apprentissage, puis 17 de plus en plus durs), 14 à 17 deux
- * mécanismes, 18 à 20 trois ou plus. Rangés par difficulté mesurée (poussées, changements de carton, états explorés).
- * Chaque niveau : [identifiant (ne change jamais : records « p2:<id> »), 'décor', 'objets', 'solution', difficulté, {pushes, pulls, dark}]
- *   (le format des deux couches et des pas : en tête de app-jeu-cartons2-moteur.js ; solution abrégée : « 3r » = « rrr »).
- * Doit être chargé après le moteur ; marche aussi dans Node : require('./app-jeu-cartons2-niveaux.js').
+/* LCNDA — 📦 Pousse-cartons des archives, partie 2 « Salles spéciales » : les 1820 niveaux (le moteur : app-jeu-cartons2-moteur.js).
+ * Chargé à la demande (groupe « cartons2 » de app-a-la-demande.js), au premier passage en partie 2 ; marche aussi dans Node.
+ * Fichier ÉCRIT PAR tools/cartons2-gen/select.js (ne pas modifier à la main) : des niveaux ORIGINAUX, faits par un générateur
+ * (tools/cartons2-gen/gen.js) et non recopiés d'une collection : une salle tirée au hasard, les cases spéciales, les cartons et
+ * les emplacements ; le résolveur les vérifie, de petites mutations montent la difficulté, et l'on garde un niveau seulement si
+ * ses mécanismes servent vraiment. Doublons écartés (rotations et miroirs compris, partie 1 comprise).
+ * Chapitres 1 à 13 : un mécanisme, 14 à 17 : deux, 18 à 20 : trois ou plus (80 niveaux : 3 d'apprentissage, puis de plus en plus
+ * durs) ; 21 « Grand mélange · difficile » et 22 « … très difficile » (100), 23 « Extrême » (20) : chaque niveau y mélange
+ * 3 mécanismes ou plus (les siens), et chaque chapitre les couvre tous.
+ * Les identifiants ne changent jamais (records « p2:<id> ») : p2-cNN-01 … 20 sont les 400 premiers niveaux (numéros 560 à 959),
+ * p2-cNN-21 … 80 et p2-c21-001 … les suivants (numéros 960 et plus). Seule la place à l'écran (« Niveau 3-17 ») suit la difficulté.
+ * Par chapitre : ['ordre à l'écran (numéros des identifiants)', 'niveau 1', 'niveau 2', …] ; un niveau :
+ *   'décor;objets;solution;difficulté;extras' — décor et objets en lignes séparées par « | », « !c<n> » = n fois c (n en base 36) ;
+ *   solution abrégée (« 3r » = « rrr ») ; extras : q<limite de poussées>, p<tirages>, n<rayon de vue>, m<mécanismes, une lettre chacun>.
  */
 (function (root) {
     'use strict';
@@ -35,436 +39,1919 @@
         {n: 18, icon: '🏆', name: 'Grand mélange : chariot, carton lourd et trappes', mech: ['chariot', 'lourd', 'trappe']},
         {n: 19, icon: '🏆', name: 'Grand mélange : sens uniques, clés et poussées comptées', mech: ['sens', 'cle', 'compte']},
         {n: 20, icon: '🏆', name: 'Grand mélange : grand carton, dalles, deux archivistes, sans lumière', mech: ['grand', 'dalle', 'deux', 'noir']},
+        {n: 21, icon: '🧩', name: 'Grand mélange · difficile', mech: ['trappe', 'cire', 'sens', 'cotes', 'grand', 'lourd', 'chariot', 'cle', 'dalle', 'monte', 'noir', 'compte', 'deux']},
+        {n: 22, icon: '⚡', name: 'Grand mélange · très difficile', mech: ['trappe', 'cire', 'sens', 'cotes', 'grand', 'lourd', 'chariot', 'cle', 'dalle', 'monte', 'noir', 'compte', 'deux']},
+        {n: 23, icon: '🔥', name: 'Extrême', mech: ['trappe', 'cire', 'sens', 'cotes', 'grand', 'lourd', 'chariot', 'cle', 'dalle', 'monte', 'noir', 'compte', 'deux']},
     ];
     const RAW = [
-        // ── 1 · Les trappes du plancher
-        ['p2-c01-01', '######|#O   #|#  . #|######', '|  $@|  $', '2ldr', 7.2], // 2 cartons · 2 poussées
-        ['p2-c01-02', '######|#    ##|#     #|#. O  #|#######', '| @||  $ $', 'd4rd3l', 8.6], // 2 cartons · 2 poussées
-        ['p2-c01-03', '#######|#     #|#     #|#.   O#|#######', '|   @|    $$', 'rdur2d3l', 15.6], // 2 cartons · 5 poussées
-        ['p2-c01-04', '  ######|### #  #|# # #  #|#   # .#|#      #|### O  #|  ######', '||||   $|     $@', 'lu2lu2ld4rdru', 17.2], // 2 cartons · 7 poussées
-        ['p2-c01-05', '######|#    ###|# .    #|#      #|##  .O #| #######', '||    $$| @  $', '3rl2ur2dld3rulru2ldul', 30.8], // 3 cartons · 9 poussées
-        ['p2-c01-06', ' ########|##   O .#|#       #|### O   #|  # ##  #|  # # . #|  #######', '|  @   $|   $ $|       $', 'drur2d2ruru2ldldrur2dr2u', 30.9], // 4 cartons · 9 poussées
-        ['p2-c01-07', '#######|#   #.###|#.      #|#  #    #|#O# O   #|##   ####| #####', '||  $| $  $  @|     $', 'd2l2u2lu2ld4r2dluru3l2rd3ruldlu', 32.4], // 4 cartons · 11 poussées
-        ['p2-c01-08', '#########|# .     #|#  O .  #|#   # O #|# # #   #|##      #| #####  #|     ####', '||    $  $|  $|     $|    @', 'ru2r2u6ldru5r2d2lu2d2l3urul', 35.3], // 4 cartons · 8 poussées
-        ['p2-c01-09', '  ######|  #    #|  #   O#|### .  #|#     ##|#   .O#|#######', '|     @|   $|     $||  $ $', '2ldrdrd2ldru3ld2rur2uldrdld2lu2ru2r2dlu2ldr', 43.4], // 4 cartons · 12 poussées
-        ['p2-c01-10', '  #######|###  #  #|# # ## ##|#.   #  #|##     ##|#O.  O  #|#  .#   #|#########', '|    $|      @|      $|  $  $|   $', '2d2lu2ldrd2urdld2rd2ruldluru2ldluru2l', 45.8], // 5 cartons · 16 poussées
-        ['p2-c01-11', '#########|# #     #|#  # O# #|##     ##|#       #|#   O  ##|#. #.   #|#########', '|    $||    $|  $$| @', '2rurudld2luru2rdluldrdluldu4r3ul2dldrur2drdl', 48.8], // 4 cartons · 17 poussées
-        ['p2-c01-12', '##########|#     ## #|#        #|#      # #|##.O     #|# ..#    #|#O#  ##  #|#        #|##########', '||    $|  $|  $| @    $|| $', '2r2d4r3u2ldr3u3lu2l2drdul2ur2dur5d4r2uru4luld', 55.3], // 5 cartons · 14 poussées
-        ['p2-c01-13', ' ########|## #.   ##|#  .###  #|#   #    #|#  O     #|#    O#  #|#     #  #|# ##   . #|##########', '|      $||     @|     $|| $ $$', '4dlulu2ld3rd3r6u2l2r3d2l2du2ldl3ulur4d2rd2r', 56.7], // 5 cartons · 18 poussées
-        ['p2-c01-14', '#########|#   #   #|#      ##|#    O #|# ## . ##|# .O    #|####  # #|   ######', '||   $$ $||     $||       @', 'ul3u3d2l2u2l2urdr3d2r3u3lu2ldrdrl2urdr2d2u2ldrurdu2r3d5l2u3rd2u2r3d3l', 57.2], // 4 cartons · 17 poussées
-        ['p2-c01-15', '##########|#   . #  #|#O ## # ##|#  ##    #|#    #   #|#        #|#O   .  ##|#########', '|     @||      $||   $ $|   $', '2dr2dlr2ul2u3l5drudrlul4u3r2dr2d3ldl4u3d2ru2ldl4u2r', 58.3], // 4 cartons · 17 poussées
-        ['p2-c01-16', ' ##########|##. ## # .#|# O#      #|#     O   #|#        ##|### .    ##|  # #  #  #|  #########', '|      @|      $|   $ $|   $|       $', '3dlu2lru4rdrudl2d2lu2ldlulud2ruldl2u2d4rdl', 60.4], // 5 cartons · 16 poussées
-        ['p2-c01-17', '##########|#O      .#|####   ###|#.   #. #|#    #  #|#  #   ###|#        #|#  #O   ##|#########', '|  $ @||    $||     $|    $|     $', '3d2l2d2r2l3u2ru2r5d2lurdr5ulu2rld2l3drd3ldl3u2d5r2u', 64.4], // 5 cartons · 22 poussées
-        ['p2-c01-18', ' #########| #O #    #|## ## .  #|#    #   #|#    #   #|#      # #|###  #  ##|  #. OO  #|  ########', '||||  $ $   $|    $   @|   $', 'u2ld3l2urdld2rl2dl2ur2u3l2d2r2l2urdldr2u2r3dldr4u2ldrur3dld3r4u2d2lul2d', 72.1], // 5 cartons · 26 poussées
-        ['p2-c01-19', '#######|# #   #|#    ####|#       #|#.#  O .#|###    ##|#O  #  .#|#########', '||  $|   $$|   @$|   $', 'urdld2rl4ul2d2lu2rdr2dluru2luldu2rur2dld3rd2ul3dr2u3l2urdld3r', 73.5], // 5 cartons · 24 poussées
-        ['p2-c01-20', '######|#  # ####|#    O  ##|#.       #|#  #  #  #|# #   # ##|#  #    #|#  . O. #|#########', '|||  $$  $| $||  @| $', 'd2ru3r3ulr3d2l2ul2u3l2drurur2du3l2urdldru2r2dr2dld2lul2ur2u2r4d4u2ldrur3d2u2ldl2drd3r2uld3u2ldl2drd3ru2r3u2l4d3lul2ur2u2r4drdl', 73.6], // 5 cartons · 26 poussées
-        // ── 2 · Le parquet ciré
-        ['p2-c02-01', '  ######|###~   #|# .~   #|#  ~   #|########', '||     $|    @', '2ru2l', 5.2], // 1 carton · 2 poussées
-        ['p2-c02-02', '#######|#   ~ ##|#   ~  #|#~   . #|########', '|     @|   $', '3ldru2rd', 7.6], // 1 carton · 2 poussées
-        ['p2-c02-03', '########|#  ~~ .#|#     ~#|#      #|########', '||   $|   @', 'ulu3r', 9.6], // 1 carton · 3 poussées
-        ['p2-c02-04', '  #####|  #   #|###  ##|#~   ##|#~ # ~##|# .~ ~ #|########', '|    @||   $', '4d2l2urur2drdl', 9.6], // 1 carton · 4 poussées
-        ['p2-c02-05', '########|# #  ~ ##|#    ~ ~#|#      ##|##   ~~ #|#    .# #|#########', '||   $|    @', '2uldld2rurd', 12.2], // 1 carton · 4 poussées
-        ['p2-c02-06', '########|#~   # #|#    ~~#|##    ~#|#~~ ~# #|###   .#|  ######', '|    @||  $', '3d2lur2u2ld2rur3dld2r', 15], // 1 carton · 7 poussées
-        ['p2-c02-07', '########|#   .~ #|#. ##~##|#~    ~#|#   ~~##|#   # #|#######', '|||  $@|  $', 'dl2ulu2rl4dlu', 23], // 2 cartons · 6 poussées
-        ['p2-c02-08', '##########|# # #~ # #|#  ~#~   #|##  ~  .##|#.~  ####|##     #| #######', '| @|      $||    $', 'drd5ruld3l2drulu3r2uldrd2ld2l2urdrdl', 23.7], // 2 cartons · 9 poussées
-        ['p2-c02-09', ' #####| # # ###|##~  # #|# ~#   #|#     .#|#~~~~ ##|#    . #|########', '|||     $@|  $', 'l2d4lu4r3l2u2r3dldr', 25.2], // 2 cartons · 8 poussées
-        ['p2-c02-10', '#######|# . ~ #|#   #####|##  ~   #|#   ~~~##|## ## .~#| #      #| ########', '|||   $|  @|     $', 'urdl2d3rur2u3ldl2u2d3rurd', 28], // 2 cartons · 8 poussées
-        ['p2-c02-11', '#######|#.~ ~ #|#.    ##|## ~  ~#| ##~  ~#|  #~  ##|  #####', '||   @ $|     $', '2d3ruldlul2u2rd3ldrd3ruldl2uru2l', 30.3], // 2 cartons · 11 poussées
-        ['p2-c02-12', '#########|#.#  #~ ##|# .  ~   #|#~#~~#   #|#~    # ##|##   ~~~ #|#    #####|######', '||||    $  $|| @', 'ru2rud3r2ulu4lr2d2l2u5rd2ru5l', 31.8], // 2 cartons · 11 poussées
-        ['p2-c02-13', '#######|# #~. ###|#   ~   #|#.   #  #|#  ~    #|### ## ~#|  #~ ####|  ####', '||  $@||  $', 'd2lurdld4rl2u2rdr2dl2uru2lu2ldl2d2r2ud2l', 34.2], // 2 cartons · 12 poussées
-        ['p2-c02-14', '#########|# . ~   ##|# ~#    ~#|#####    #|   ##    #|   #~~~ .#|   #  .###|   #####', '| @ $|     $ $', '4r4dldr3u3rulul3dld2r4u4l', 42.6], // 3 cartons · 15 poussées
-        ['p2-c02-15', '########|#  #  .####|#   ~  ##~#|#  ~   ~  #|#~ ## .~ ~#|# #~  ## ##|##  #    .#| ##~#  ####|  ######', '|||     $   @|      $||     $', '4l2rdr2d2ldl5u2dru2r2d2u2lu2lurd2ld2rurdl3d3r', 45.1], // 3 cartons · 14 poussées
-        ['p2-c02-16', '##########|#~   .  ~#|#..  ~~ ~#|#     #  #|#~# ~ # ~#|#  ##~   #|####### ~#|      ####', '||   $|||      $$@', 'dl3ur2u2ld4ldrd2rdrl4u3rdl2dr2dl3urul3d2l3u2l', 45.6], // 3 cartons · 14 poussées
-        ['p2-c02-17', '  #######| ##... ~##| # ### ~ #| ####~ ~ #|##~  ~   #|#      ###|#~   ~~#|########', '|||||  $ $ $|   @', 'rud2r4uru3l2r4d3lurd2r3uru2lr5d5lu2rdrulurd2r3urul', 46.4], // 3 cartons · 22 poussées
-        ['p2-c02-18', '  ########|  # #..# ##|###       #|#~    ~ ~##|#~    #~###|###       #|  #  #~ ~ #|  ###.  ###|    #####', '||       $|     @||      $ $', '2drl2u3ruldludl2drdrud2ruld2lul3u3rdl2drdluldrdl2ul3u', 47.3], // 3 cartons · 12 poussées
-        ['p2-c02-19', ' #########| # . .   #|####~ ~#~#|#   #  # #|#    #.~ #|##  #~  ##| #    ~  #| ##  ~~ ##|  #######', '|      $||     @||  $|    $', 'rd2r3u4ldrdr4d3lu2r3lur2u2ldrur2dld3rdr4u4drul2u2r3u2l5drul4u2r3dl', 48.9], // 3 cartons · 20 poussées
-        ['p2-c02-20', ' ########|##  ~~  #|# ##    ##|#.# ~    #|#.~ #~   #|#~   ~  ##|#~## ~   #|#.   ~ # #|##########', '|   @|    $ $||       $', 'rdu2r3du2rdld5lurururdrdrd4lr2d3l3u2rdl2r2d3l2u3rd2rd4l', 62.7], // 3 cartons · 23 poussées
-        // ── 3 · Les sens uniques
-        ['p2-c03-01', '#######|#     #|#     #|#.  < #|#######', '|| @|   $', '4rd3l', 5.2], // 1 carton · 2 poussées
-        ['p2-c03-02', ' #####|##   ###|# >  . #|#      #|########', '||   $|      @', '5lu3r', 5.2], // 1 carton · 2 poussées
-        ['p2-c03-03', '########|#.     #|#    > #|###    #|  ######', '|   @|    $', '2dru2ru4l', 9.2], // 1 carton · 4 poussées
-        ['p2-c03-04', '########|#      #|#v     #|#  ##^##|##     #|# .<   #|########', '||     @||   $', '3l2d2rd2ru3l2r2u3l2d', 12.6], // 1 carton · 6 poussées
-        ['p2-c03-05', '########|#>  ## #|#      #|## > . #|#      #|#     ##|#######', '|  @|     $', '2d4ru3lul2d2r2d3lu3rdru', 15.9], // 1 carton · 9 poussées
-        ['p2-c03-06', '#########|#       #|#      <#|###^#v  #|##.     #|#    .  #|#########', '||    $|       @||      $', '2dlu3l2u2rur2drd4l', 23.4], // 2 cartons · 9 poussées
-        ['p2-c03-07', '#####|#^# #####|#   > # #|#.   ##v#|##>  #  #|#       #|###.    #|  #######', '||       @||    $|    $', '4d4lu2r2l2urdl2d2ruldl2uru2lr3d4ru3luld', 30.3], // 2 cartons · 12 poussées
-        ['p2-c03-08', '#######|#.    ###|#       #|#  ##  v#|#.^#    #|#^##   ##|########', '||  $|      $||      @', 'ul2urdu4lul2du6r2dldl2uru4ldlu', 30.6], // 2 cartons · 12 poussées
-        ['p2-c03-09', '#########|#.  .## #|#v#  << #|#       #|#       #|#^  #   #|#########', '|||    $|     $|     @', 'ulud2rul2ru3lu3l2d2ruru2lr3dr2u', 31], // 2 cartons · 9 poussées
-        ['p2-c03-10', '######|# <  #|# #  ###|#      #|#   . v##|#^##  >.#|#########', '||   $| @  $', 'd4ru2lr2ul2d2u2l2drd2rurdldr2ululdldru2r2dr', 34.6], // 2 cartons · 12 poussées
-        ['p2-c03-11', ' ######| #.   ###|##v>    #|#       #|#  # v. #|## # ####| #####', '||     $|   $| @', 'u4rl2urd2r2dluru2lu3l2d2rudr2u2lrd2rd', 34.9], // 2 cartons · 12 poussées
-        ['p2-c03-12', ' ########|## .    ##|#        #|#####   ##|  #^. vv##|  ##     #|####   ^ #|# ##v  .##|#########', '|     $|     $|       @|     $', '2l2dldrurdldr2ul2ur2ul3d3uldrdr2dldlu', 41.2], // 3 cartons · 12 poussées
-        ['p2-c03-13', '#########|#   # ^ ##|#^    . v#|#   .   <#|#  .# ####|# # v  #|##  #  #| #######', '|||  $$ $| @', 'rul2u2rdrdlu3rdlu2l2d2lurdru2l2ur2du3r2ld2ldr', 41.8], // 3 cartons · 11 poussées
-        ['p2-c03-14', '   #######|####^  # #|#        #|# #<  v ##|#   #  .#|# # #   ##|#.   <   #|##########', '||    $ @||     $', '3dludrd3l2u2l2u4rur4dululurur3dr2dlud4lr2u2l2u3rdrdr', 47.6], // 2 cartons · 19 poussées
-        ['p2-c03-15', '##########|#.    ^^ #|#        #|# .    ^ #|#  v     #|#v   #####|#.    #|#######', '|||  $ @|       $|    $', '2lul2dr2d2r4uru3ld6r2d3lu2l2druru2lu2l3d', 48], // 3 cartons · 17 poussées
-        ['p2-c03-16', ' #######|##  .# ##|#   v#  #|#       #|## ^    #|#v#    v#|# ##  v##|#.     .#|#########', '|||   @|    $||    $|     $', '2r2dlurul2dl3ulur2dr2d2r2d2l3u3d2l2r2ul2u2rd2r2uldrdlul3dld2r', 49], // 3 cartons · 21 poussées
-        ['p2-c03-17', '##########|#  <<    #|#       ##|#     ####|##>  #   #|# .  . ###|# v     >#|#      .>#|##########', '||   $|    $||||   @$', '3r2u2lululu2r2d2uru2rd4l3dr3uru3ldldrur2drdl', 49], // 3 cartons · 18 poussées
-        ['p2-c03-18', ' ##########|## #      #|# >#. #  ##|#v##    ##|#  . .  ###|#  # >  > #|#   #>    #|#  >   # ##|##########', '|    @|       $||||      $$', '3r2dld4l3d4r3ud3rd2lulul3u2r4d2u2ldlud2l3d4r2uruld3rd2l3u3ld2l3d4rur2u3l3r2dlurul', 55.9], // 3 cartons · 20 poussées
-        ['p2-c03-19', ' #########|## #   < #|#     #  #|#^   #   #|# .# .#  #|#        #|#>  >.  ##|#########', '||  $|  $| @     $', '2ur2d2urdldld3rurd2ld2ru3r2uldrd2lr3uru4l3du2l3d3ru2ldlu5rdl', 57], // 3 cartons · 20 poussées
-        ['p2-c03-20', '###########|#    < ## #|#^ < . .. #|#     #># #|# ^    #  #|### #     #|#      ^ ##|###.    ##|  #######', '|||   $|    $|     $  $|    @', 'r2ul2u2ldr3d3ul2u2rd5r3d3lulud2luru3r3l2drulu2rl2dr2dl3u', 67.7], // 4 cartons · 21 poussées
-        // ── 4 · Les cartons cotés
-        ['p2-c04-01', '######|#    ##|#  b  #|# a   #|#######', '|| @B|    A', 'ru2rdrd2l', 11], // 2 cartons · 3 poussées
-        ['p2-c04-02', '#####|# b ##|#    #|#a   #|######', '|   @|  B|   A', 'drd2lu', 11.3], // 2 cartons · 3 poussées
-        ['p2-c04-03', '######|#    ##|#  a  #|#b    #|#######', '|    @|  B A', 'ldluldrd3rul', 12.6], // 2 cartons · 3 poussées
-        ['p2-c04-04', '#######|#     ###|#   #a  #|#      ##|#b    ##|#  #  #|#######', '|||    B|  A@', '2ru2lu2l2d3ru2luldrd2rdr2u', 29.3], // 2 cartons · 9 poussées
-        ['p2-c04-05', ' #######|##  ## #|# b    #|##     #|#      #|##   a #| #######', '|   @|     A||    B', '4drururu2lr2dlu2l2ur3dld2r2uru2l', 33.8], // 2 cartons · 11 poussées
-        ['p2-c04-06', ' #######|##   # #|#      #|#      #|## # # #|#  b  a#|########', '|| @|     B|  A', '5rdluld2r2d4lud4r2u2ld2u3ld3ru2r3d2l2urur2d', 36.7], // 2 cartons · 11 poussées
-        ['p2-c04-07', '#########|# #    b#|#a.     #|#####   #|   #    #|   ##  c#|    #####', '||    @$A||      BC', 'u3r3du2l2drur3u2ldu2rd5l5r2dl2ulur3dluru3l', 47.2], // 4 cartons · 15 poussées
-        ['p2-c04-08', ' ########|##     c#|#  a  # #|#  # b  #|#       #|##      #| ########', '|||    B|     CA|       @', 'ludl3uld2u2rl3d2ru2l2d2lururul3dru', 50], // 3 cartons · 13 poussées
-        ['p2-c04-09', '#########|# ##    #|#ca    ##|####    #|#       #|# ## b ##|########', '||     AB||   @C', 'rdrul3u2r2dldlu3rdluldur2uld3l2r2druru3l', 50], // 3 cartons · 16 poussées
-        ['p2-c04-10', ' #########| # #   # #|##   #   #|#d      ##|#   a    #|#     # ##|##  c   #| ##b   ##|  ######', '||||   D|    BA|     C|    @', 'ul2ur2d3u2ld5r2d2lu2dlru2r2u2l', 51.3], // 4 cartons · 9 poussées
-        ['p2-c04-11', ' #######| # #   #| #c    #|###    #|#   b a#|#      #|###    #|  ######', '||||  C B@|   A', 'uldr2d2l2udr3lu2rdr2uru2ldrd2rdld2lulu3r2dlu', 53.2], // 3 cartons · 16 poussées
-        ['p2-c04-12', ' #########|## #     #|#  a     #|####    c#| #   ##  #| ##   b  #|  ###    #|    ######', '||       C|||    A B|      @', 'lurdr2urulr2u2ldrurd3ldldld3rdr3u2d3l2u2r2u2rdl2d2u3ld3rdrdl', 57.7], // 3 cartons · 20 poussées
-        ['p2-c04-13', '#######|# #   ###|#c b    #|#       ##|### #  a #|  #    ###|  #    #|  ######', '||  A|     B@||      C', 'l3dr3ulu2ld2lu3rl3d2r2ul2urdldrd2r2uldu4l2rdrdrd3l2u', 61.2], // 3 cartons · 18 poussées
-        ['p2-c04-14', '   #######|####  #  #|# ##   c #|#        #|##   ## a#| ##  #####|  # b#|  ####', '||    C|   B|    @|   A', '2lu4rululdrdld2lu3rl3dl2ur2u4r2dluru3ldrulul4d3u4r2dluruld3ld2lu5rurd3lur', 67.9], // 3 cartons · 29 poussées
-        ['p2-c04-15', '########|#c b   ##|#  #    #|#  # # ##|#     d ##|#a # #   #|#    #   #|##########', '||    D| CA|     B|      @', 'u2l2d2l3udl2u4d3r2ul3r3u2ld2r2d2l2d2lul2urd4r2u2ld2u2ldl2d4rl2d2lulu2r2l2urdl3d3r4urul3d2luld', 73.6], // 4 cartons · 22 poussées
-        ['p2-c04-16', '##########|#  # c   #|# ##     #|#   a ####|#      #|#  #  b###|# ##   d #|##########', '||     C B|     A|     D|| @', '2u3rd2ru2lu2ldrur2u2rdl2drdl2u2ldrurdr2d2lururdldr2ululdur2uldu4rd2lul3d2lurdr2u2dr2d2l2udr', 79.1], // 4 cartons · 26 poussées
-        ['p2-c04-17', '##########|#        #|# #    # #|#    #  ##|##  # c  #|#    # ###|# a      #|#  #d b  #|##########', '||     D|   C|||     @ A|     B', 'r4u2ldlr2ul4d4u2l2drl2u2r2du3r5d2ru2l4u2ld2l2d2r2d2r2l2u2ldrurdu2l2urd2u3r4d3l3r4u2ldl2d2l2dru3rdr2ud2rdlu3lululd', 82.1], // 4 cartons · 28 poussées
-        ['p2-c04-18', ' #######| # ca  ###|###   b# #|#  #  #  #|#  #  #  #|#        #|#    #   #|##########', '||    C|    A  @||      B', '2d3lur3u2ldrur3dlu2d2r2ld2lurdr2ud2rd2ru4lur3u2ldrur3dlu2d2r2ld2lurdr2ud2rd2ru4lur3u2ld2r2dl2urul5d2lurdr4u', 92], // 3 cartons · 41 poussées
-        ['p2-c04-19', '  #######|###  # b##|# a   c  #|#   #    #|### # #  #|###    ###|#    d##|#######', '||   @D|  C    A||    B', '4d2r4u3rdlu2l4d2l4u3rurdr2dlul2urdrdlu4l4d2r3u3d2l4u3rurd6ldru3r4d2l3u3d2ruldlu2r3u2l5r2dlulul3d3ururdrdlu4ld2lu5rurd2l3d2l2u2d2r3u2l5r2dlul2urdrdlu4ld2lu5rurdr2dl2u4l3d2r2uru3l5r2dlurul', 122.5], // 4 cartons · 53 poussées
-        ['p2-c04-20', '###########|# #b .    #|# #  d#   #|#   #  #  #|#a        #|##  #### c#| #### #   #|      #####', '| @|    D||   CB  $|        A', '2d2r2u4rdr2dr2dl3ur2u4l3d2rlul2u4r2dldur2ul2drdlr2dl4ulu2l3d2rlul2u2l2dl2dru3rul2u2l2d2u2r3d2l2ururd2l3dlur3u4rd2ru4l2rdrdr2dl2ur2u4ld2l2d4r4l2u2ru4r2dldur2uldu3ld2l2d2lurd7r2uldrd7l7r2dl2ur3u4ld2ldld6r5l2u2ru2rdrdrd5l4r3u3ld2lurdldl2dr3u2d2ru', 137.3], // 5 cartons · 61 poussées
-        // ── 5 · Le grand carton
-        ['p2-c05-01', ' #####|##.  #|# .  #|######', '|   {|   }@', 'l', 3], // 1 carton · 1 poussée
-        ['p2-c05-02', ' ####|## .#|#  .#|#####', '|  {| @}', 'r', 3], // 1 carton · 1 poussée
-        ['p2-c05-03', ' ######|## .  #|#  . ##|######', '|  {| @}', 'r', 3], // 1 carton · 1 poussée
-        ['p2-c05-04', ' #######| #     #|##..   #|#   #  #|##   ###|#     #|#######', '||    []|||   @', '4u3rd2l', 8], // 1 carton · 2 poussées
-        ['p2-c05-05', '####|#  ####|#   # #|#  .  #|#  .###|## # #| #####', '||  {@|  }', '2d2l3urdldr', 8.3], // 1 carton · 2 poussées
-        ['p2-c05-06', '########|# ## # #|#      #|#      #|# # .  #|##  .  #| #######', '|||     {|   @ }', '2u2rdrdl', 8.6], // 1 carton · 2 poussées
-        ['p2-c05-07', '  #####| ##   ##|##  #  #|#   .. #|#      #|#   ####|#####', '|||      @|    []', 'dlu3l2drulur', 9.3], // 1 carton · 3 poussées
-        ['p2-c05-08', '#########|#    .  #|#      ##|#    .  #|#    .  #|#########', '|    @||  ${|   }', 'd3l2dr2ud2ru3lu3r', 24.6], // 2 cartons · 7 poussées
-        ['p2-c05-09', ' #######| #   # ##|###     #|#  .. .##|#       #|# #  ####|######', '||     $||  @[]', 'u3rdlu2ruld2l2urdld2rdldlu2lur', 25.7], // 2 cartons · 7 poussées
-        ['p2-c05-10', '#########|#    .  #|### #.  #|#    .  #|#       #|#  #    #|#########', '| @||    {|    }$', '4r2dr2dl2ur2u3l2d2ru2rdl2dlu', 26.3], // 2 cartons · 7 poussées
-        ['p2-c05-11', '  #######| ##     ##|##   #   #|#  #     #|#..  .   #|# #. #   #|# #  #  ##|#      ##|########', '|       @||      $|   []||   $', 'dldld2ldr2dlud3r2urul', 26.7], // 3 cartons · 5 poussées
-        ['p2-c05-12', ' #######|##     ###|#  #     #|#  ..  ###|##  #  ###| #  #   .#| #########', '||    []||  $|  @', 'uru3r2u4ldld4r3l2u2rd2r2dul2d2r', 33.5], // 2 cartons · 11 poussées
-        ['p2-c05-13', '#########|#    .  #|#    . ##|#  # #  #|#       #|#       #|#   .   #|#########', '|  @|  $||   {|   }', '4drdr3u2d3ld2r2ul2u2r', 36.1], // 2 cartons · 11 poussées
-        ['p2-c05-14', '########|#      #|#     ##|#     .###|##       #| ##    . #|  ## .. ##|   #  #  #|   #######', '||  $|    []|||       $|       @', 'ul2u3lurur3d4u3ldld4r', 37.7], // 3 cartons · 10 poussées
-        ['p2-c05-15', '  #######|###.    #|# #.#   #|#  .  # #|#    #  #|# #     #|####   .#|   ######', '||      $|  {| @}|    $', '2rd3rurd4u2l2dl2dlud3rur2ulr3d3l2ururu2l', 38.4], // 3 cartons · 12 poussées
-        ['p2-c05-16', '########|#   #  ###|#    # # #|#    #   #|#    # ..#|#        #|# ##.    #|# #     .#|##########', '|||||     $  $|     @[]', 'lu2ru2r2d2u2ldldr2u2rdluldl2d2r2ud2l', 43.4], // 3 cartons · 11 poussées
-        ['p2-c05-17', '   #######|####   ..#|#.#    # #|#        #|#  # #  ##|#  #     #|# #    . #|# # #  ###|##     #| #######', '||    @|    []|      $|     $', '2r3dldr2lu2r3u3ldr2u4r2dldl2u2lu2r4d2lud2r2u4ldlu', 50.6], // 3 cartons · 15 poussées
-        ['p2-c05-18', '#########|#   #.# #|#       ##|# #      #|#    ##  #|#    #.  #|#.   # ###|#. #####|####', '||| @ $| {| }|   $', 'u3r3d2ldlu3rdlu2l2dr2urur2u3l3du2ru2drulu3rur2drdl2u3ld3l2u3rdru', 54.4], // 3 cartons · 20 poussées
-        ['p2-c05-19', '  ########|###      #|# # ##   #|#    ##  #|#..     .#|#.       #|##  ## # #| #########', '|||       $|      {|   @$ }', 'u2rd2ldlur4u3rdrdr2d4lu3r3lu3l2drdr2ud2lu2rd2ru2r3u4l2d2u3rdr3d5l3ru2l', 55.7], // 3 cartons · 18 poussées
-        ['p2-c05-20', '  ######|  #  # ##|###     ##|# #    . #|#       ###|# #### #. #|#   #  . ##|#      . #|##########', '||    $|    $|      {|      }||        @', 'u2l2u3lurl2urdrdu2l2d2l3d4rur2urul4d3lu2l2u4r2l2urdldr3l3d4rur2ur2u2ldr4d3lu2l2u4rur2du3l3urdld2rurdld4l3d4ru2rdrud5lu2l2u2ru3r2du5l3d5r', 75.3], // 3 cartons · 25 poussées
-        // ── 6 · Le carton lourd
-        ['p2-c06-01', '######|#    #|# .  #|######', '||   H@', 'l', 3], // 1 carton · 1 poussée
-        ['p2-c06-02', '#######|#     #|#     #|#  . ##|######', '||    @|  H', '3ldr', 3], // 1 carton · 1 poussée
-        ['p2-c06-03', '#######|#     #|#  .  #|#     #|#######', '|| @  H', 'u4rdl', 3], // 1 carton · 1 poussée
-        ['p2-c06-04', '####|#  #|#  ###|##.# ###|#      #|#### ###|   ###', '|  @|  H', 'd', 3], // 1 carton · 1 poussée
-        ['p2-c06-05', ' #####|##   ##|#     #|# .   #|####  #| #   ##| #####', '||  @H', 'rurdrd2l', 9.6], // 1 carton · 4 poussées
-        ['p2-c06-06', '  ######|  #    ##|### #.  #|#       #|#       #|# #  # ##|########', '||||  H  @', 'u4ldru2r2dlulu2rdru', 12.2], // 1 carton · 5 poussées
-        ['p2-c06-07', '#######|#.    #|#     #|# .#  #|#     #|#     #|#######', '|   $||    H||  @', 'u2ruru2lru2ld', 20], // 2 cartons · 6 poussées
-        ['p2-c06-08', '#######|#     ###|#      .#|#    .  #|##      #| ###    #|   ######', '|||  $   H@', 'ld4lulu5r', 23.6], // 2 cartons · 7 poussées
-        ['p2-c06-09', '    #####|#####   #|#       #|#     # #|####  . #|   # .# #|   ######', '||     H@||    $', 'uld2r2d2ldlu3r2u2ldu2ldrdrl2ur2d', 30.1], // 2 cartons · 7 poussées
-        ['p2-c06-10', ' ########|##    # #|# .   # #|#       #|##    # #|# # ### #|#.      #|#########', '|   @|     $||    H', '2rdldl3d4r3u3lul3d2u2rdlu3r3d5lr3urul', 32.7], // 2 cartons · 12 poussées
-        ['p2-c06-11', ' #######|##  #. #|# #    #|#      #|# .   ##|# #  ##|##    #| ######', '|||     H||   $@', 'urudl2dl2ulurdru2r2uldrdld2l2urdru2d2l', 38.4], // 2 cartons · 12 poussées
-        ['p2-c06-12', ' #####|## # ###|#.     #|#  .#  ##|##      #| # .    #| ########', '||   $|     H|   @  $', 'd4ru3l2r2uldu3ldrdldr3u2rdrd2lr2u2ldl2dru2rdl', 39.9], // 3 cartons · 12 poussées
-        ['p2-c06-13', ' ########|## #   .#|#    #  #|#    #. #|#       #|##   #  #| ########', '||  $|  H @', 'd3lurlu2rdrd2r3u2ldldld3r2l2urdldr3u2r2dr2dlur3u3l3d2rdr3u', 45.8], // 2 cartons · 16 poussées
-        ['p2-c06-14', '  ######|###  # ##|#.    # #|# #  ## #|#     . #|#       #|#    .  #|#########', '||| @|     $|  H   $', '2d2rd4rululdu3ldl2u3d3rulu2r', 46.5], // 3 cartons · 13 poussées
-        ['p2-c06-15', '##########|# ##  #  #|#     #  #|###      #|#...    ##|##      #| ## ##  #|  #######', '||       $@|       H||   $', 'd3luldldld3ruldlu4r2dluru5l2ru4r2uldrd3luldrd2lr2uld', 57.5], // 3 cartons · 23 poussées
-        ['p2-c06-16', '#########|#   .#  ##|#  .     #|#   #   ##|# . #   #|###   ###| #    #| ######', '||   H|      $|      $@', 'lulu2l3d2rururu3l2r2dlu2d2l3ud2lururdl2drd2r2uru3lul2du3r3d2l2u', 62.2], // 3 cartons · 18 poussées
-        ['p2-c06-17', '##########|#   ..   #|#  # . ###|#       #|#   #   ##|#        #|# ##     #|#    ##  #|##########', '|||       @|       H|     $|      $', 'l2drd2l4urul2d2rdl2d2ruldl2ud5l2d3rud3l2u3rdr3ud2rululr2dlu3l2u2r2l2d2ru', 63], // 3 cartons · 21 poussées
-        ['p2-c06-18', '### #####|# ###   ###|###       #|#         #|#    #    #|##  ## #  #|#    .   ##|##.## .  #| #########', '||     $$||  H|| @', 'rur2u2ldrdrulu3rldl2d3r2ur3u2ldr3d2u2lul3d3u2ru2r2drdluld2r3d3lu2luld3rd2rul2r2u2l2d', 67.2], // 3 cartons · 24 poussées
-        ['p2-c06-19', ' ##########|##     #  #|#         #|#  #      #|#     ## .#|#    # #  #|#####. .  #|    ## #  #|     ######', '||     $||  $H| @', 'r2udrdr2u2r2uldu2ld2rld4rurd4ld3lulu3rurdld3rur3drd3l2r3u3lu2rd2r2ul4drdl', 70.8], // 3 cartons · 33 poussées
-        ['p2-c06-20', '##########|# .      #|#    .  ##|#  #  # ##|#       .#|#  ###   #|#   ## ###|# # ####|#####', '|||       H|  $  $|        @', 'u4l2u3rdu2l2drd2ru2lr2u5ldl2dr3ulurd2r2dlr2u3r2d2l2u3ldl2dr2ulu5rur2du2l2d2l4r2u5ldl2dr2ulu3rul', 71.2], // 3 cartons · 29 poussées
-        // ── 7 · Le chariot
-        ['p2-c07-01', '#######|#     #|#    .#|#     #|#######', '|     $||  @', 'u3rD', 4.2, {pulls: 2}], // 1 carton · 1 poussée (dont 1 tirage)
-        ['p2-c07-02', '######|#  . #|#    #|#    #|######', '||   @|   $', 'Ul2dru', 8.9, {pulls: 2}], // 1 carton · 2 poussées (dont 1 tirage)
-        ['p2-c07-03', '#######|#.    ##|#      #|########', '|     $|    @', 'uLd2ru3l', 9.2, {pulls: 2}], // 1 carton · 4 poussées (dont 1 tirage)
-        ['p2-c07-04', '########|#      #|#      #|#     .#|##     #| #######', '|   $| @', 'u4rdr2D', 16.3, {pulls: 3}], // 1 carton · 5 poussées (dont 2 tirages)
-        ['p2-c07-05', '########|#      #|#     ##|#      #|##    .#| #######', '|  $||   @', '2u2RdlDlurur2dldr', 19.5, {pulls: 4}], // 1 carton · 7 poussées (dont 3 tirages)
-        ['p2-c07-06', ' ######|##    ##|#    . #|#  .  ##|##     ##|#       #|## #    #| ########', '|   @|  $||||    $', 'dRuldr3dUldrdr3u', 28.8, {pulls: 2}], // 2 cartons · 7 poussées (dont 2 tirages)
-        ['p2-c07-07', '#######|#   . #|##   .#|#    ##|# # ##|###  #|  ####', '|   @||  $$', 'dUldU2r2dluRd2lu2r2lur', 31.2, {pulls: 3}], // 2 cartons · 7 poussées (dont 3 tirages)
-        ['p2-c07-08', '#####|#   ###|#   # ##|#      #|#   #  #|# #.   #|##.  # #| #######', '||  $| $|||    @', 'ul2ulRd2lurl2ur2dur3drdl3u2ldrurd', 32.7, {pulls: 1}], // 2 cartons · 10 poussées (dont 1 tirage)
-        ['p2-c07-09', '#####|# . ##|#  # ###|# .#   #|#      #|#  #   #|#      #|########', '||| @||     $|     $', 'd5rdlUr2dluru3l2r2dlurul2d2l4u4d2r2ulr2d2l2u', 39.2, {pulls: 1}], // 2 cartons · 13 poussées (dont 1 tirage)
-        ['p2-c07-10', ' ######| #    ##| #     #| # #   #| ##    #|###   ##|#.  .  #|########', '|     $||    $ @', 'ul2DlDrur2uldl2drd3lr2uru2rdlul2d', 40.4, {pulls: 3}], // 2 cartons · 12 poussées (dont 3 tirages)
-        ['p2-c07-11', '#######|#.   .##|#      #|#   ## #|#  #   #|#     ##|#      #|########', '|||||    $|   $  @', 'lu3ldL4u3dr2Ul2dr2ulurdrulu2r', 43.3, {pulls: 3}], // 2 cartons · 16 poussées (dont 3 tirages)
-        ['p2-c07-12', '##########|#        #|#      ..#|#     ####|#   ##   #|##       #| ##      #|  ########', '| @|| $|||   $', 'drdR2dUlu2drd2ruldl2ululu6r5l2drulu4r', 48, {pulls: 2}], // 2 cartons · 18 poussées (dont 2 tirages)
-        ['p2-c07-13', '  ########| ##  .   #|##     ###|#     # ##|## #    .#|#  #     #|##     . #| #########', '||   $  $|       @|     $', 'dlRd2lu2r2l2uLuldldrur3d2urud3l3d4r', 48.9, {pulls: 2}], // 3 cartons · 13 poussées (dont 2 tirages)
-        ['p2-c07-14', '##########|#        #|#. #     #|#.   #   #|#        #|#        #|# #  #  ##|##   .# #| ########', '||||  @   $||      $|    $', '3rLd2rU4ldl2u2d2r2dr3u3rd3ldl2uru2l', 52.5, {pulls: 2}], // 3 cartons · 16 poussées (dont 2 tirages)
-        ['p2-c07-15', ' #######| #     #|###   ####|#        #|#   ## ###|###      #|  #     ##|  #...   #|  ########', '||    $|   $$@', '2u2l5drdRu2ldr2u2r2u2lr2uldl4d4u2rdlul3drdRuld', 53.8, {pulls: 2}], // 3 cartons · 18 poussées (dont 2 tirages)
-        ['p2-c07-16', '  #######|###   # #|# #     #|#..  # .#|#  # ## #|###     #|  #     #|  #######', '|    $|| @ $|       $', '2ru2ruld2rdr2d3l2uluDr2d3rU2u2lu2ldu2rdld2l2r2uldrdlr3d3r2u', 59.1, {pulls: 2}], // 3 cartons · 15 poussées (dont 2 tirages)
-        ['p2-c07-17', ' #########|##     # #|# .      #|# #  #   #|#        #|#  .   # #|#.   # # #|##########', '|    $|||      $ $|        @', 'u6lr2urDd2rurLu2l3rdrd4luldur2u2ldl3du2rurul', 60.6, {pulls: 2}], // 3 cartons · 18 poussées (dont 2 tirages)
-        ['p2-c07-18', '  ######| ##    ##| #      #| ##. .  #| ##.  ###|##      #|#  ##  ##|## #    #| ########', '|||||    $|     $|     @ $', '3u2ldrurdr2dL2udrUl2drulul3u2rd2luldr2drudLurdr2dl2ul3u2rd2l2dru', 65.1, {pulls: 3}], // 3 cartons · 21 poussées (dont 3 tirages)
-        ['p2-c07-19', '  ########|###      #|#        #|#    ##  #|##  #  # #|#   .    #|# ##     #|#   . # .#|##########', '|   $||   $|   $    @', '2u4ldld2uDdld5r4l2ur2ul3dld2rl3ul2drdrd2r2uldrdld4l2ur3u5rdr3du4ldu4r3u4ldldldr', 69.6, {pulls: 1}], // 3 cartons · 22 poussées (dont 1 tirage)
-        ['p2-c07-20', '  ######|  # #  ####|###     # #|# # #     #|#         #|#   ##    #|# . .#  # #|##.  #   ##| #########', '||      $$|      @|     $', 'd2lru2rDrululdrd2lur2uld2l3dl2d2ruldlur4u3r2d2l2r2uldrdl2u2l4drdl5u2r2dlr2u2l3du2l2d2r2uld', 73.1, {pulls: 1}], // 3 cartons · 25 poussées (dont 1 tirage)
-        // ── 8 · Les clés et les portes
-        ['p2-c08-01', '#######|#.#   #|# #   #|# 1   #|#######', '|| $  1|     @', 'uld3lu', 4.2], // 1 carton · 1 poussée
-        ['p2-c08-02', '######|#  # ###|#  1  .#|########', '|  1| @$', 'urld4r', 9.2], // 1 carton · 4 poussées
-        ['p2-c08-03', '########|#  #   #|#  #   #|#  1  .#|########', '|     @|  $   1', 'drd5l2urdld4r', 11], // 1 carton · 5 poussées
-        ['p2-c08-04', '  ###|  #.####|###1#  #|# #    #|#     ##|#      #|########', '|||| 1  $|    @', 'lu2ld3ruruldl2u', 12], // 1 carton · 4 poussées
-        ['p2-c08-05', '### ######|# ###  # #|#  # #  ##|#  # #   #|# .  #1# #|# ##     #|#####  . #|    ######', '| @||  $||      $|     1', '3d3rdrd2rur2u2l2dldru2lu3l2urd', 14.4], // 2 cartons · 3 poussées
-        ['p2-c08-06', '  #######|###    .#|#       #|#      .#|# ##1####|# #     #|#### #  #|   ######', '||    $|      $||    @|    1', 'd4ud2ru3lu3r', 21.8], // 2 cartons · 5 poussées
-        ['p2-c08-07', '########|#   #  #|#   1  #|# # #  #|## .#  #| ##.####|  ###', '|  @1|  $|     $', 'r2ldrur3d2u3r2dluru3lu2ldrur2d', 23.3], // 2 cartons · 11 poussées
-        ['p2-c08-08', '  ######|  #.   #|###    #|# #    #|# # #  #|#.1    #|########', '||     $| @   $| 1', '2d4ruruludlul2d2u3ru2l2dr2d3l', 30.7], // 2 cartons · 9 poussées
-        ['p2-c08-09', '#########|#   . # #|# 2#    #|#  #    #|### 1####|#       #|#  .  # #|#########', '||    1|  2 @ $||   $', 'u3dlur2u3rd2lul2dl2dr4u4d3lurd2r2uld', 31.2], // 2 cartons · 11 poussées
-        ['p2-c08-10', '### ####|# ###  ###|#      # #|#1##   . #|#  #    .#|#      ###|##   # #| #######', '|| 1   $|    $|     @', 'ur2uld4l4rdr2d2l2ud3rld4lul2u4rurdldr', 32.9], // 2 cartons · 10 poussées
-        ['p2-c08-11', '#########|#   .   #|#    #  #|##   #2##|#    #1#|#      #|# # # .#|########', '|| 2  1||  $|   $| @', '2ur2ul3rd2ldrld2r2u2drl2ul2u3r4d2l3u', 34.3], // 2 cartons · 9 poussées
-        ['p2-c08-12', '  ########|###.1    #|#.  #    #|#   #   ##|#    #   #|#   #    #|##   #  .#| #########', '|     $|   1  $|| $||    @', 'l5u2r2l4d2l2ururu2r2d2r2uldu2lr2drur3dldr', 37.5], // 3 cartons · 12 poussées
-        ['p2-c08-13', '#######|#  ## ###|#  ## #.#|#  ##   #|#   1   #|#   #   #|#   # #.#|#########', '|     @|  $  $|||      1', '2dr2du3ld2lu5rur2du5lul2ur2dld5rdr2u', 38.5], // 2 cartons · 21 poussées
-        ['p2-c08-14', ' ### ####|## # # .##|#  ###   #|#    1   #|#    # .##|# #  # # #|##########', '|      1|      $|      @|  $', 'r2ulr2d6ld2ru4r2uldrd4l2drulu3rdr2ud3ld3lu5rurd', 38.9], // 2 cartons · 19 poussées
-        ['p2-c08-15', '  ########|  # ##.  #| ##  #   #| #  ##   #|## #.1   #|# ## #   #|##   #  .#|#   ######|#####', '||       $|       $|      $||   1|   @', 'ur2u3rl3u2rdldlud2r2du3l', 39.3], // 3 cartons · 10 poussées
-        ['p2-c08-16', '##########|#  . .#  #|##       #|# ##     #|#        #|#    #1#.#|###     ##|  #######', '|    $|    @|    $|   $||      1', 'r2dl2d2r4ululdr2dld2lu5rurd2u4ldrdr2d2lulu2rl2d2r3uruldlu', 39.4], // 3 cartons · 14 poussées
-        ['p2-c08-17', '########|#  ##  #|#  #   #|#. 1   ##|#  #    #|#  ##   #|#  #. . #|#########', '||    @|    $|  $  $|      1', 'rdr2d2ul2d2u3ldlu3dr2ulu4rur2dr2d2l2urd2u4l2uld', 50.9], // 3 cartons · 18 poussées
-        ['p2-c08-18', '#########|#    #  #|#..   # ##|#   ##   #|##   1   #|# #  ##  #|# 2. ##  #|##########', '|   1|  $||    @  $|    $|       2', 'l3u3d3ru2r3dlur2uld4l2ul2dr2drulu3ru2rd4ldl2ud5r2dluru4ldlul3u2rdl3d', 53], // 3 cartons · 22 poussées
-        ['p2-c08-19', '##########|#   ##   ##|# #   #   #|#  #      #|# ##    # #|#. 1    # #|#  ##  ####|##  ## ## #| #    .2. #| ##########', '|      1||     $$$||     2|||     @', 'r3ulu2rur2u2l2r2dld3l2ur2dldrur3d3uru2lul2drd3l3d5rl5u2r2uldrd2ld2l2ur2dldrur3d', 57.1], // 3 cartons · 25 poussées
-        ['p2-c08-20', '  ########|###    . #|#        #|# .. # ###|##1##    #|#  2     #|## #   ###| #######', '|     $  2|        1||       $|    $@', 'ur2u2ru3ldld2l2d3rdr3u2d2ruldlud4l3u3ru2rd4ldl2d3ruru2d4l2uru2ru2rd2lr3d4l2ur2u3rd2luld3r3d4l2ulur3d3rur2u2ldlr2uld', 60.8], // 3 cartons · 23 poussées
-        // ── 9 · Les dalles à bascule
-        ['p2-c09-01', '######|# #  #|# =  #|#_# .#|######', '| @| $  $', 'd2rurd', 7.2], // 2 cartons · 2 poussées
-        ['p2-c09-02', ' ######| #  _ #|###=###|#.    #|#######', '|  @$||  $', 'r2dl', 8], // 2 cartons · 2 poussées
-        ['p2-c09-03', '######|#_#  #|# =  #|# # .#|######', '|| $ $| @', 'u2rurd', 9], // 2 cartons · 3 poussées
-        ['p2-c09-04', ' #####|##   ##|#   _ #|#=### #|#   ###|#   . #|#######', '||   $ @|||  $', 'lu2ldr2l3d2r', 11], // 2 cartons · 3 poussées
-        ['p2-c09-05', '  ######|###  # #|#    = #|#    # #|#   .#_#|########', '||   $  @|      $', 'du2lul2dldr', 12.9], // 2 cartons · 4 poussées
-        ['p2-c09-06', ' ####|## _####|#   ## ##|#   =   #|#   #   #|#   #  .#|#########', '|||  $|      $|  @', '2ulurdrud2rdrurd', 15.6], // 2 cartons · 5 poussées
-        ['p2-c09-07', '########|#   #  #|#    # ##|#_  #   #|# . #   #|#.  =   #|#   ### #|##### ###', '||    @|   $| $    $', '2l3dlud4r2urdrd4lul2ul2d2r2dlu', 33.3], // 3 cartons · 9 poussées
-        ['p2-c09-08', '########|# = #  #|# #    #|#  #   #|# #   ##|#. . _ #|########', '||    $| @|    $|   $', '2d3r3l4u2rdrlu2l4d4r2uldrd3lruru2r2uldrdlul2drdl', 35], // 3 cartons · 13 poussées
-        ['p2-c09-09', '########|# .=   ##|#  #    #|# _     #|#      .#|#    # ##|########', '|     $@| $    $', 'duld2rd4lruru2lr3d3lu5rurd', 38.6], // 3 cartons · 14 poussées
-        ['p2-c09-10', '#########|# .   # #|# _   # #|#     = #|#.  #   #|##  #####| # ##| ###', '|||  $  $ $|     @', 'ud2rud2lul2urdldldlu3rd2ru5luld', 40.5], // 3 cartons · 12 poussées
-        ['p2-c09-11', '#########|#     # #|#      .#|#       #|#  #_   #|#  = .# #|#########', '| @|| $$|  $', '2d2rurdr2d4lud4r2u3ldld3r2ulu3r', 41.8], // 3 cartons · 14 poussées
-        ['p2-c09-12', '##########|#.    #  #|#    =   #|#.   #_. #|##       #|#      # #|#   # ####|#######', '||   $|  $ $|       $|      @', 'u2luludld4ru2rd2ld2lurdru2lulu3rlu3l3d5rur2uld', 55.3], // 4 cartons · 13 poussées
-        ['p2-c09-13', '##########|#   ##  .#|##  #    #|##    ## #|#   # =  #|#..   # ##|#  # _ ##|########', '||  $    $|    $|  $||    @', 'ul2uldrdl2ur2ul2dr2d2r2ulru2r2l3d2l2ul2ur2d2r2d3lud3r2u2ldld2rl3ul2du3r2du3r2u', 57.6], // 4 cartons · 17 poussées
-        ['p2-c09-14', ' #########|##     = #|#     #  #|#.    #  #|### _  # #|##  ### .#|#   #    #|#   .   ##|#########', '||        $|     $|        @||   $|   $', '2dld4l3u2rulu2ldrurd2u4r3d3u4l2drdlul2dldld2r3uru2l', 57.7], // 4 cartons · 20 poussées
-        ['p2-c09-15', '##########|# # .    #|#    #   #|#  ### ###|#  #     #|#  _   #=#|##   .  .#| #########', '||   $  $ @||      $|    $', 'u4ld2l4d3rulu2r2u4d2r2ulr2d6lu2r2l3uru3r4d3u2ru3lr3d2l2d3rl2uld', 59.8], // 4 cartons · 17 poussées
-        ['p2-c09-16', '##########|#    .   #|#.. #    #|#     _  #|#        #|##  ## # #| ###   = #|  #    ###|  ######', '| @     $|||       $|      $|      $', '4rd3ru2l2d2rd4lu2l2drulu3rd3r2d2lud2r2u5ldl2urul2d5ru4ldlu', 62], // 4 cartons · 24 poussées
-        ['p2-c09-17', '  ########|  #  #...#| ### #   #|##   =   #|#    #   #|#    ##  #|##   ###_#| #   # ###| #####', '||        $|       @|  $$||   $', '2ur4d2u4l2dludldrdr2u3luru5rdr2ud6l2drulu4rdr2ud4l2drulu3rdruruldlu', 65.1], // 4 cartons · 30 poussées
-        ['p2-c09-18', '#######|#     #####|# #     _ #|#. #  #   #|#       ###|#  ##=# #|#  #    #|## .   .#| ########', '|     $||     @| $   $||  $', 'ldr3luld3r2u3r5d5l2u2d2ru3r4u2l2drl2ulu3l3d3r2l2dludrd2ru3r3u4d5l3u2r2u3r2l4drd2lur2u2ru2ru4l2d3lul2u3r2d2u3l2drd4rl2u2r4d2u5ldlu', 69], // 4 cartons · 30 poussées
-        ['p2-c09-19', '  #######| ##  .  #|## #  # #|#  =   _#|#  #    #|#  #    #|##      #|#   #.. #|#########', '|      @|    $$|    $||    $', 'l3dr2d2lu2rdr2u2d5l3u2r2d2ur2ul3du2l3d3rurd2u2ld2u2l3d2rurd2u2ruldl2u', 73.2], // 4 cartons · 25 poussées
-        ['p2-c09-20', '##########|#  ## #  #|#       .#|#   # _..#|#####=## #|###   . ##|#        #|##    # ##| ## #    #|  ########', '|     $ @|    $|     $||||    $$', 'd4ld2lu5rd2r2uldrdlu2l3dldru2r3d2l5uru3l5rdlu2l3d2rdlr2d2l2ulurd2ldru3r2d2lul2ur3u2ld2lu6rurd3l3dl2dr4uru3ld2lu6r', 96.1], // 5 cartons · 49 poussées
-        // ── 10 · Le monte-charge
-        ['p2-c10-01', '#######|#  #. #|#  #  #|#T # T#|#######', '||  @ $', 'dlu', 3], // 1 carton · 1 poussée
-        ['p2-c10-02', ' ######|##   T#|#.    #|##T   #| ######', '||     $|     @', 'u3l', 5.2], // 1 carton · 2 poussées
-        ['p2-c10-03', ' #######|## T   #|#    T #|###  . #|  ######', '|  @  $', 'ru2ldldr', 8.6], // 1 carton · 4 poussées
-        ['p2-c10-04', ' ####|##  #|#   ##|#    ##|##  #T#|#  T .#|#######', '|  @|  $', 'dldrur2d', 9.6], // 1 carton · 4 poussées
-        ['p2-c10-05', '  #####|  # T #|### ###|#     #|#T    #|#    .#|#######', '||| @$', 'rdl3dld2r', 12.4], // 1 carton · 5 poussées
-        ['p2-c10-06', '########|# T    #|##     #|# .  T #|#      #|#      #|########', '|     $|||| @', '2ur2uru3ldrdu2r2d3ldlu', 14.6], // 1 carton · 7 poussées
-        ['p2-c10-07', '  #######|### #   #|#.   #  #|#   #   #|# T ## T#|#  .#####|#####', '|      @|       $| $', 'rdl2drd2l2u2rdl2urdldru2l2dr', 14.6], // 2 cartons · 4 poussées
-        ['p2-c10-08', '  ####|###  ####|#.#   # #|#    # T#|#.   #  #|#  T##  #|#########', '|||  $   @|  $', 'druldl2urd2r2uldrd2l', 16.8], // 2 cartons · 7 poussées
-        ['p2-c10-09', '   #####|   #   #|##### T#|#.     #|#    T##|#  #   #|#.   ###|######', '||||  $ $|| @', '3ur2d2u3r2urdlu2d2l2rurul2d3l', 25.5], // 2 cartons · 7 poussées
-        ['p2-c10-10', '#######|#   . #|#.T   ##|##     #|#   T  #|#### # #|   #  ##|   ####', '|||    $$@', 'dlul2urdu4ld2rulu3l2u2r2dlu2r2drurdrdl', 30], // 2 cartons · 10 poussées
-        ['p2-c10-11', '   ######|#### #  #|# #T .  #|#    T ##|#       #|#    ## #|# .   # #|#########', '|||   $|     @|    $', 'lul3drul3ur2d3ld2l2ur2duru', 30], // 2 cartons · 8 poussées
-        ['p2-c10-12', '#######|#   T #|#     #|#T   .#|#.  # #|#     #|#######', '|   $||  $|   @', 'lururururdld2rldl', 31], // 2 cartons · 8 poussées
-        ['p2-c10-13', ' ########| # ##  .#| #      #|##  #   #|#T  #  T#|#   #.  #|##  #   #| ########', '||    @||  $$', 'rd2rd2r2udl2u4r2durudldl2d2rul', 35.1], // 2 cartons · 10 poussées
-        ['p2-c10-14', '### #####|# ###  T#|#. ##   #|#T ###  #|## ##.  #| ####   #|    #   #|    # . #|    #####', '||      $|      @|      $||       $', '2dl2d2rud2l2urd3ur2urdl2drdl2dr4u', 36.3], // 3 cartons · 11 poussées
-        ['p2-c10-15', '  ########| ## #    #|##  # #  #|#    .## #|#     #  #|#    ### #|#  T  ##T#|# .  .####|#######', '|||   $|     @  $|  $', '3ld2urd2r3u2rdr3d4u3l3d2lur2d3l2d3r2u2ld', 37.8], // 3 cartons · 8 poussées
-        ['p2-c10-16', '#########|#   #   ###|##        #|#    ##  .#|#T##     .#|# ## T    #|#  ##  . ##|##########', '|  @|       $|   $|||      $', '2dr2ldr2u2lulu2ru2r2d2u2ldrurd3l2d4rdrul2uldr2d2lu2r', 44.9], // 3 cartons · 15 poussées
-        ['p2-c10-17', '########|#      ##|# .T    #|#.    T.#|##      #|#     # #|####   ##|   #####', '||||   $ $ @|     $', '2lu3l2drudrdru2lul3u2r2d2l2d2rul2uld2ldlurur2d4ldlu4ru2ldrurd4lu', 49.3], // 3 cartons · 15 poussées
-        ['p2-c10-18', '  #######|###  #. #|# # T  ##|# #  # .#|#T      #|#    .  #|##   ####| #####', '||| @|  $|  $$', '4dlur2ul2urd2rdru3lul3dldru3rdru4ld2lul2du4rdr3u2d3ldr', 53], // 3 cartons · 20 poussées
-        ['p2-c10-19', ' ### ######| # ###  # #|##    T   #|#     #   #|# T       #|#  #  .## #|# ## #.  .#|# ## #  # #|##      ###| ########', '||       $|        $|    $| @', 'rur2drd2lr2u2r3d3u3lu4rd2u2rdrl2urdrdu2ldr', 55], // 3 cartons · 14 poussées
-        ['p2-c10-20', ' ##########|##        #|# # #     #|# .       #|# . .##   #|#   ##  T #|#  #T   ###|###    ##|  ######', '|||    $ $|||      $|   @', 'rul2d2l2rurdl3u3ldlru2rd2l2u2l2d2u2r2dldld2l2urd2rur2u2l2dldr2l2drur2u5r2druluru5l', 56], // 3 cartons · 19 poussées
-        // ── 11 · La salle sans lumière
-        ['p2-c11-01', '########|#      #|#  .   #|########', '||    $ @', '2l', 4.2, {dark: 2}], // 1 carton · 1 poussée
-        ['p2-c11-02', '######|# .  ##|#     #|#     #|#######', '||  $@', 'dlu', 4.2, {dark: 2}], // 1 carton · 1 poussée
-        ['p2-c11-03', ' ######|##    #|#     #|#    .#|#######', '||    $|    @', 'lururd', 7.6, {dark: 2}], // 1 carton · 2 poussées
-        ['p2-c11-04', '########|#  #   #|#      #|#    # #|#  ###.#|#### ###', '||  $   @', '2ld3lu4rur2d', 12.6, {dark: 2}], // 1 carton · 6 poussées
-        ['p2-c11-05', '########|#     .#|# # #  #|#   #  #|# #    #|###    #|  ######', '||||    $@', 'd2lu2rdr3u', 12.8, {dark: 2}], // 1 carton · 5 poussées
-        ['p2-c11-06', ' #######|##     #|#. #   #|#      #|#      #|###  ###|  ####', '||     $|     @', 'rululdrd3ldlu', 13.4, {dark: 2}], // 1 carton · 6 poussées
-        ['p2-c11-07', '##########|#       .#|#       ##|#    ## ##|# ##  ##.#|#  #     #|# #      #|##########', '|||  @$||        $', 'rur2dr2dl4ulu4rd3l4d4ru', 24.6, {dark: 2}], // 2 cartons · 12 poussées
-        ['p2-c11-08', ' ########|## #.   #|# ###   #|#  ##   #|#       #|#      .#|#########', '||||    $  @|     $', '3ld2r4lu2rdr3urul', 26.6, {dark: 2}], // 2 cartons · 9 poussées
-        ['p2-c11-09', '#########|#      .#|#     . #|#       #|#   #   #|#  #    #|#########', '|||       @|  $   $', '2dl3ulur2d5l2dr2ulu4r', 27.7, {dark: 2}], // 2 cartons · 10 poussées
-        ['p2-c11-10', '########|# #    #|#      #|#    # #|## # # #|#     ##|# .. ##|######', '|   @|   $ $', 'drdlul3dldr4uru3rd2luldrdlul3d', 28.3, {dark: 2}], // 2 cartons · 13 poussées
-        ['p2-c11-11', '#######|# .   #|#     ##|#.#    #|#      #|# #  ###|######', '||   @||  $ $', '3dr3uruld3l2drl2u2rdr2dl2uru2luld3rul', 29.2, {dark: 2}], // 2 cartons · 11 poussées
-        ['p2-c11-12', '##########|#.       #|# #   # ##|#      # #|###      #|#  #  #  #|#  #  # ##|##.      #| #########', '||     $|||     $|       @', '2u2l2d3ul2urdl2d2ru2ldl2uru2lr3d4r3d4l', 33.1, {dark: 1}], // 2 cartons · 12 poussées
-        ['p2-c11-13', '########|#    # #|##   # #|##     ###|#   .    #|# . #   .#|#     ####|#  #   #|########', '||  $||       $@||    $', 'ld2ld2l5ul2d4rdld2ru4ld2lu2rd2l2dru', 42.9, {dark: 1}], // 3 cartons · 11 poussées
-        ['p2-c11-14', '#########|#   ##  #|##      #|#   #.  #|#    #  #|#  #    #|#    ##.#|#########', '||  $|||  $    @', '3ld2l2ulurd2rd2r3u3luld3rdr2d2lulud2luru4rur4d3lululu3rd2r2uldrdl', 45.2, {dark: 1}], // 2 cartons · 20 poussées
-        ['p2-c11-15', '##########|#   #    #|#       .#|# #    # #|##       ##|#    #    #|#.  .     #|###    #  #|  #########', '||       @||    $$||       $', 'ld2l2du3rdr2u3dl2u3ldl2d2ru3l2u4rdrd2l', 45.8, {dark: 2}], // 3 cartons · 13 poussées
-        ['p2-c11-16', '#########|#      .#|#   # . #|##      ##|##   #   #|#    . # #|##     # #| #########', '||  $  $|      @||  $', 'lud2l2u3r5ldrur3dr2d2l3u2d2r2ul2u2ldrurdld3ru2r2dlu', 49, {dark: 2}], // 3 cartons · 18 poussées
-        ['p2-c11-17', '#########|#. #    #|#       ##|#  #  #  #|#    ## .#|#        #|#       .#|##########', '|||    $@|  $|  $', 'ul3du2lr2d2r4l4u3d6rdru3ld2r', 52.8, {dark: 1}], // 3 cartons · 18 poussées
-        ['p2-c11-18', '##########|#  .     #|#   #.   #|## #  #  #|###     ##|#    #   #|#       .#|##########', '||||    $$|   $|     @', 'r2ur2u2ldld2rdr3uru4lr3d2ldld2rud3r3lulu3rdr2uru2l', 57.6, {dark: 2}], // 3 cartons · 24 poussées
-        ['p2-c11-19', '##### ####|# # ###  ##|# # #   # #|#     # #.#|#         #|#   #     #|#  #     .#|####     .#|   #  #   #|   ########', '||||  $$$||       @', '2u2lu4l2d2ru5rdru6ld2lu5r4lurd2r2u2r4dld2r3u5lurd3r2u2l3dr2d2lu4r', 60.7, {dark: 1}], // 3 cartons · 26 poussées
-        ['p2-c11-20', '#######|#     #|#     #####|#       # #|#   ## #  #|#        ##|#  # .   .#|#     #.  #|###########', '||   $$|  $||||    @', '2ulu2l2ur2dld4r2l2ul2ur3dld2rl4urdrdlul2du3r2d2u3ldl3d2r2urd3r3ld3l2u2rl2u3r2d2u3l2d2rdrlu2l2u3r2drdl', 75.5, {dark: 1}], // 3 cartons · 28 poussées
-        // ── 12 · Les poussées comptées
-        ['p2-c12-01', '  ######|###    #|#     .#|########', '|     @|     $', 'ldr', 4.2, {pushes: 4}], // 1 carton · 1 poussée
-        ['p2-c12-02', '######|# .  ##|#     #|##    #| ######', '||  $|  @', 'u', 4.2, {pushes: 4}], // 1 carton · 1 poussée
-        ['p2-c12-03', '  ######|###    #|#      #|#  .   #|########', '||   $|      @', '2u3ld', 5, {pushes: 4}], // 1 carton · 1 poussée
-        ['p2-c12-04', '### ###|# ### #|#     ###|#       #|#.      #|##    ###| ######', '||    @|     $', 'rdrd4l', 13.2, {pushes: 7}], // 1 carton · 5 poussées
-        ['p2-c12-05', ' ####|##  ####|#   ##.#|#  #   #|#      #|##  #  #| #######', '||||   $@', 'ldlul2urdld4rdr2u', 16.4, {pushes: 11}], // 1 carton · 9 poussées
-        ['p2-c12-06', '#######|#   # ##|# #    #|#   #  #|#  . # #|# #.   #|########', '||     $||  $|    @', '2r3u2lrdr2d2lulu2ldrurdu2l2u2r2d', 17.8, {pushes: 8}], // 2 cartons · 6 poussées
-        ['p2-c12-07', '#########|#  .    #|#   ##  #|# #  #  #|# #.#   #|# #     #|#### #  #|   ######', '||   $  @||      $', 'u3l2d2u3r2dr2dl3uru3l', 22.6, {pushes: 10}], // 2 cartons · 8 poussées
-        ['p2-c12-08', '########|# #    #|#      #|#.#    #|#      #|# .    #|########', '|    @||   $|     $', 'dl2du3rd4ldlu3rdl', 26.5, {pushes: 10}], // 2 cartons · 8 poussées
-        ['p2-c12-09', ' #######| #  #. #|###   ##|#      #|#      #|#   #  #|#.     #|########', '|   @||    $||   $', '2drdldu2r2u4d3l', 27.4, {pushes: 7}], // 2 cartons · 6 poussées
-        ['p2-c12-10', '   ####|####  ####|#      # #|#  .     #|### ##   #|  #.   ###|  #### #|     ###', '||  $   @|      $', 'ld4lu2r3d3ruru3lr2uldl2d2u2rdl', 30.1, {pushes: 10}], // 2 cartons · 9 poussées
-        ['p2-c12-11', '#########|#   ##  #|##      #|#       #|#       #|###  .#.#|  #######', '|   @|  $  $', 'l2dld3r2u2rur3du2ld', 30.4, {pushes: 12}], // 2 cartons · 11 poussées
-        ['p2-c12-12', ' #######|##    .###|# # # ## #|#     ####|# #    ###|#        #|#  # ##  #|#.      ##|#########', '|||   $||   $|        @', 'u5lr2d2lul3u3rdr2u3d3lr4u2r2d4l3d', 34.1, {pushes: 10}], // 2 cartons · 9 poussées
-        ['p2-c12-13', '  #########|  # .   #.#| ##   # # #|## #      #|#  # ##   #|#     #   #|###  . ####|  ######', '|      $||     $|    $||    @', '3u4rdr2ud4l2ul4dldr3u3r2u2l', 38.2, {pushes: 16}], // 3 cartons · 15 poussées
-        ['p2-c12-14', ' #######| # ##  #| ##    ##|##      #|#   #  ##|#.    ##|#.  # #|#######', '|||    $ $@', 'luldluldl2d3rurulu2l2d2u2rdluld2r2d3luldururdu2r2d3l', 41.3, {pushes: 16}], // 2 cartons · 15 poussées
-        ['p2-c12-15', '########|#. .#  ##|#   #   #|#      ##|#  ##   #|#####   #|    #   #|    #####', '|||     @$|     $', 'ur2dr2dlulud2rulu4ldl2ud5r2dluru3lu2l2drulurdru', 41.4, {pushes: 18}], // 2 cartons · 18 poussées
-        ['p2-c12-16', '##########|#. .   # #|#        #|#      . #|#  ##    #|#        #|###    # #|  ########', '|| @||      $|    $ $', '3d3rdr4u2dr3u4l4drd3r3uru3ldlud2r2d2ru', 49.8, {pushes: 18}], // 3 cartons · 18 poussées
-        ['p2-c12-17', '   #######|####     #|# #    #.#|#        #|# #      #|##      .#|#        #|##   .#  #| #########', '|| @||   $$|    $', 'd2r3durud3ru4lu4rdrudl2d5ld2r', 49.8, {pushes: 15}], // 3 cartons · 15 poussées
-        ['p2-c12-18', '  ########|###    # #|# . .    #|# #      #|#        #|#  #     #|#        #|##      ##|# .      #|##########', '|     @||      $|   $   $', '3drur2drd5lr3u3ru2lu2ld2l2d2rl3du2r2ur2u2l2dru', 57.5, {pushes: 17}], // 3 cartons · 17 poussées
-        ['p2-c12-19', '##########|#.       #|#  . #   #|#  #   # #|#       ##|#  # #  #|#  #    ##|#  #   . #|##########', '|||     $| @  $|    $', '4rl3u2r5dldru2lud2r3uldl2u2dlru2r2u4l2dl2dr2ulur', 58, {pushes: 18}], // 3 cartons · 18 poussées
-        ['p2-c12-20', ' ######|## ## ##|#   #  ###|##     ..#|#        #|#     ##.#|#    #   #|####   ###| #     #| #######', '||||        @|  $ $||     $', '2d2ldlru2r2u5l2dlulu5r3l2dr2ulurd2ru2r3d2l2d2l3uru2rurd3ld2luru3r3l2drulu2r', 58.5, {pushes: 22}], // 3 cartons · 22 poussées
-        // ── 13 · Les deux archivistes
-        ['p2-c13-01', '  ######|### .  #|#      #|########', '|   @ $|      &', 'xul', 12.3], // 1 carton · 1 poussée
-        ['p2-c13-02', '#######|#     #|#.    #|##    #| ######', '||   @$&', 'ux3l', 17], // 1 carton · 3 poussées
-        ['p2-c13-03', ' #######|##     #|#    . #|#    ###|######', '|   @|  $|   &', 'x2lu3r', 17.4], // 1 carton · 3 poussées
-        ['p2-c13-04', '########|# .#   #|##    ##|#      #|## # ###| #####', '||   @ $||    &', 'd3rx3urdl2dxlrxuru2ldlu', 25.8], // 1 carton · 6 poussées
-        ['p2-c13-05', '####|#  ##|# # ####|#   ## ##|#       #|### # .##|  ######', '|||  $@|    &', 'ux3lurd4ruxdld3rxd', 25.9], // 1 carton · 6 poussées
-        ['p2-c13-06', '#######|# # #.#|#   # ##|#      #|#   # ##|##  ###| ####', '||  $&|     @', 'xux4lurd3rdxdld2rx2u', 26.7], // 1 carton · 6 poussées
-        ['p2-c13-07', '#########|#  .    #|###   ###|#   #   #|#     # #|#    #  #|#   .   #|#########', '||    &|      $||   @|  $', '4u3rxl4d3rur2ulr3d3l2ur2ux2ldl3d2ld2r', 33.6], // 2 cartons · 7 poussées
-        ['p2-c13-08', '######|# ## #|###  ####|# #  ## #|# .  #  #|#.      #|#########', '||   @| & $|    $', 'x2d4rxr2d3ux3lu2r2uldrdl', 33.7], // 2 cartons · 6 poussées
-        ['p2-c13-09', '##### ####|#   ###  #|#     #  #|##     # #| #  . #  #| ##  .   #| #    # ##| ##  .# #|  #######', '|        &|    @||   $|       $|     $', '3drd3u3ldrx4d2l', 34.8], // 3 cartons · 4 poussées
-        ['p2-c13-10', '########|#    # ##|#      .#|##  # # #|#  #  # #|#    #  #|# #.    #|#########', '|||  $    $||       &|      @', '2l2ur2u3l2dld2rl3u3r2dldx2u3d3l', 36.2], // 2 cartons · 7 poussées
-        ['p2-c13-11', '##########|# #  ##  #|#  #     #|#     #  #|##    # .#|#    ## ##|# ## ##. #|##########', '||      &$|   $ @', 'xruxd3lu2rdrulu2rx4d4ur2d', 43.2], // 2 cartons · 12 poussées
-        ['p2-c13-12', ' #########|##     # #|#.      .#|#     ## #|# #    # #|# #   .  #|#  #     #|# #   # ##|#########', '|      @||   $|        $| $|| &', 'x4u3rur2dldrd2rur2u', 44.5], // 3 cartons · 10 poussées
-        ['p2-c13-13', '#########|#   # ..#|#    #  #|#       #|# ###  ##|### ##  #|     ####', '||   $|  $|      @|       &', '3ulxl2u2lulu2l2d4rdr2urxr2d2lululdld4rdr2u', 44.7], // 2 cartons · 15 poussées
-        ['p2-c13-14', '#########|# #    .#|#      .#|###     #|#    # ##|##  # ##| #     #| #######', '|    @|   $|     $| &', 'd2r2dx2ru2r2u2ldlxu2ldlux2rdrur2lu2r', 49.4], // 2 cartons · 10 poussées
-        ['p2-c13-15', '   ######|   # .. #|####    #|# #  # ##|#      #|###    ##|  #  #  #|  #######', '||    $|    &|   $  @', 'xldlxd2ldlux3rdr3ulul2dld2rdru2l2u3ruld2l2d2r2u', 50.2], // 2 cartons · 16 poussées
-        ['p2-c13-16', '   ######|   #    #|#### ## ##|#. .     #|## ## ####|# #   ###|###.    #|  #######', '|    &||    $|     $|    $|       @', 'x3r2d3lx2l2u2d2lurd2rx2l2r2u3r2d2l2dlx2lr3ul', 51], // 3 cartons · 10 poussées
-        ['p2-c13-17', '#########|# ##    #|#    ####|#    ## #|#       #|#   #   #|# .   . #|#########', '||  $|    $  @|       &', 'x4l2uruxd4l2urd3lu2rlxdl4d2r2u2luldururdl3d2r2ulul2du2l2d4r2u3ld', 51.9], // 2 cartons · 15 poussées
-        ['p2-c13-18', '#######|#     #|### .##|#    #|#  #.###|#    # #|###   .#|#   ####|#####', '||   $|  @$|||   $| &', 'x2rur4uxrlx2d3uldr2dxruxu2d2u2l2drdrudr', 56.4], // 3 cartons · 12 poussées
-        ['p2-c13-19', '   ######|#### #  #|# #   #.#|# #    .#|#.      #|#### # ##|   #  ##|   ####', '|||    $$| &$||     @', 'l2urx2r2uruxlurdxdrdrdru2lu2ld3r2ld2l', 57.6], // 3 cartons · 13 poussées
-        ['p2-c13-20', '#########|#  #  # #|##..    #|#  .# # #|###   # #|#  ##   #|#       #|#########', '||    &|     $|    $|     @$', 'x2lux2u3d2r4u4ld2lxdr2drxru5r4d2l3u3d2ruldl2ud2r3u4l4r3d2l2u2d2r3u3l', 61.9], // 3 cartons · 18 poussées
-        // ── 14 · Trappes et parquet ciré
-        ['p2-c14-01', '  ######|### #~ ##|#    ~  #|# .  ~ O#|#    ~  #|#########', '||   @  $|      $', 'd3rl2urdrd4l', 13.9], // 2 cartons · 5 poussées
-        ['p2-c14-02', '######|#  ~ ##|#  ~  #|##  O.#| ######', '| @|  $ $', '3rdu3ldru2rdldr', 14.3], // 2 cartons · 4 poussées
-        ['p2-c14-03', '  #####|### ~ ###|#   ~   #|#    O .#|#~~     #|#########', '||  $|  @   $', 'lu2ru2r2dr', 18.3], // 2 cartons · 4 poussées
-        ['p2-c14-04', '######|#. O #|# ~~ ##|##    #|#~  # #|##  . #| ######', '|  $||   @|   $|   $', 'l2dr4ul', 18.3], // 3 cartons · 4 poussées
-        ['p2-c14-05', '#########|#   #  .#|#   #   #|#~~  ~O~#|#  ~##  #|# #~   .#|#########', '||   $||      $| @  $', 'u2rd3r2u4l2urdld4rdr2u', 26.9], // 3 cartons · 10 poussées
-        ['p2-c14-06', '#######|#   # ###|##      #|# ~    ##|#.O  #  #|##~~~~~##| #######', '||     $| @|    $', '2r2drud2r3u3luld3rdluldrd2l', 28.3], // 2 cartons · 9 poussées
-        ['p2-c14-07', '########|#  #~  #|#   ~  #|#  #~ ##|#O  ~ ##|#.#.~  #|########', '|  @| $$||  $', 'l2durdld2rd2r2ul2u2rdluld2lul3d4rdl', 37.2], // 3 cartons · 15 poussées
-        ['p2-c14-08', '##########|# ~ ~~ . #|#~  ~# ~ #|### # O  #|####     #|#~#~~  O.#|#   #~  .#|##########', '| @|  $     $||       $|      $|      $', '7r3duld2ldrld2r3u', 39.9], // 5 cartons · 10 poussées
-        ['p2-c14-09', '#########|#  # .. #|#       #|# #  O ~#|#   ~ #~#|# ~~~ O##|########', '|       @|   $$| $|   $', '3ldldr2d2lur2l2u4rdrud2l2dr3u', 44.7], // 4 cartons · 14 poussées
-        ['p2-c14-10', '  ########|###. #~ ~#|#  ~     #|# .   #  #|#    OO ~#|#  ~~~~~##|#  ~##   #|##########', '|    @|      $|       $|       $||  $', 'd2ru2rd3l3r2dluru2lr3d3l2ul2urdl3d3rur2u2ld2l2urdrdldlu', 45.2], // 4 cartons · 15 poussées
-        ['p2-c14-11', '   ########|####  ~ ~ #|# .   ~   #|#~~## ~   #|#~ # #   ##|#~  O   ###|#~##  #  O#|#~   O # ~#|#      .  #|###########', '|         @||         $|||    $   $|  $|     $', 'dl2dl2dr2d4l3u3l2d2r2l2u6rdr2d4l2ud3l2u5rldl2d4r2ul3uru5l2rdr2dldld2ld4r', 46.4], // 5 cartons · 22 poussées
-        ['p2-c14-12', '   ######|   # ~  ##|   ##~ .~#|   #   OO#|####  # ~#|# # ~~  ##|# .    . #|##########', '|      @||      $|    $$|      $|      $', 'dldr2l2drudrld2lur2uru2r3d2l2url2d2r2u', 46.5], // 5 cartons · 10 poussées
-        ['p2-c14-13', '########|#   O~ ##|### ~  ~#|## .  ~ #|# # # ~##|# ..  ~ #|#    O~ #|#########', '||     $$|     $|     $| $  @', '2r2ulu2dululd2rdrd3l2r2u2ldu4ru2lru3ld', 50.2], // 5 cartons · 13 poussées
-        ['p2-c14-14', ' ##### ###| # ~ ### #|##   . ###|#     ####|# ~~~ ~# #|#~  ~  ..#|## ###   #|#     OO~#|##########', '||   $|||  $$|      $@|  $', 'ul2d4l2u5rlu5lururdur2d2ld4r', 51.4], // 5 cartons · 14 poussées
-        ['p2-c14-15', ' #######|##O  O #|#.  #  ##|#~~     #|# ~ #  ##|# ~  ~#~#|#.~ #~# #|#  . ~  #|#########', '|   $|  $$ $|     $|||   @', 'u2rurulud2l2r2u2lduldu3r2d2lul2dlu4drl2u2rdl', 51.8], // 5 cartons · 12 poussées
-        ['p2-c14-16', '   #######|   #  # ~##|##### O   #|#~   . # ~#|#.~  O   ~#|# ~#   ~ ~#|#~### #~ ~#|##~# ~#O ~#| #    ~####| #######', '|||  $   @|      $|    $   $|        $', 'd3rdlr2dl2uru3l2r2dluru2lu2ld3lurd2ru2rd4lu2r', 52.2], // 5 cartons · 16 poussées
-        ['p2-c14-17', '#########|#O   ~~~#|#  ~   ~#|# O  ####|### ~~~ #|#    ~..#|# ## ~  #|#########', '|    $|||   $|   $$|       @', '2u3l2urul3dr2dlulr2ulur3dl2ur2u2ldrur3dld3ru2l3u2rdlul3dldr', 52.4], // 4 cartons · 18 poussées
-        ['p2-c14-18', '  #########|###~  .   #|#~ # .#   #|#~ #  #  O#|#~~~  #.O##|#~~~  ##  #|##~   ~   #| #    ~   #| ##########', '|||        $|||   $   $$$|   @', '2ulu2rdr3ulur6d3r4u3dld2l4u3d3r3ul2u2rdlul2d', 53.5], // 5 cartons · 18 poussées
-        ['p2-c14-19', '##########|#  .  #  #|#     ~ O#|# # # ~  #|#~~   ~  #|#..  ~~ ##|#  O ####|######', '|     $|    $| @     $|     $ $', '2d5ru3l2r2ulrd2rl2drurulu2l2drd3l3u2l2d', 53.8], // 5 cartons · 15 poussées
-        ['p2-c14-20', '##########|# ~~ # ~~#|#  O    .#|#~~ ~#~  #|#~    ##.#|#~  ~    #|#~  # O# #|#   ####.#|#####  ###', '|      $| @||    $|  $    $|   $', '4dr3ulur3d2r2ulu4r3l3d3r5l2dr2ulur2u3rd2r3d3ul2ur2du4ldl2dr2ulu4r', 61.5], // 5 cartons · 21 poussées
-        // ── 15 · Clés et monte-charge
-        ['p2-c15-01', ' ########|## #  T ####|#. 1    #  #|#  #    #T #|#  #    #  #|############', '||  $      @|          1', 'rdld3l', 4.2], // 1 carton · 1 poussée
-        ['p2-c15-02', '###########|#. # T # T##|#  1   #   #|#  #   #   #|############', '||  $|        @ 1', '2ru2lurd4ldlu', 6], // 1 carton · 2 poussées
-        ['p2-c15-03', '############|# .  1  #T #|#    #  #  #|##   #T #  #| ###########', '|      $|          1|          @', 'uluru4l', 9.6], // 1 carton · 4 poussées
-        ['p2-c15-04', '    ########| #### #    #|##  1  # ###|# # #   .  #|#   #  #   #|# T ## #.T #|############', '||||     @1 $$', 'r2u3l3dludru2ldrululd2rdlu2r2u2rd2r', 23.9], // 2 cartons · 5 poussées
-        ['p2-c15-05', '    ######|#####. . #|# T #   ####|#   #   #  #|#   1   #T #|## ###  #  #| ### #######', '|      $|||  $       @|         1', 'dlrul2d5rdrul2urul3dr2u', 24.3], // 2 cartons · 9 poussées
-        ['p2-c15-06', '  #########|### # .#  #|#   1  #  #|#  ##T  .T#|#   #  #  #|#  ##  ####|########', '|| @|  $     $||  1', '3dr2ulu4rdluru2dl2uld', 25.6], // 2 cartons · 8 poussées
-        ['p2-c15-07', '##########|#   # .# ##|#  ##  #  #|#T # # #T #|#  1  .#  #|#  #   # ##|##########', '||         @|         1|  $ $', 'dul2dru3rdr3u2d5lur2dlurduldr2uld4r', 26.4], // 2 cartons · 11 poussées
-        ['p2-c15-08', ' ###########| #T#   #   #|## #.  # # #|#. 1   #   #|#  #  ##  T#|#  #   ### #|## #   # ###| #######', '||        1||  $     @|     $', '2ud2r2dl2drulu3rdrurul2dl2d2ruldl2uru3l', 27.5], // 2 cartons · 12 poussées
-        ['p2-c15-09', '   #### ###|   #  ###.#|####  #   #|#     #   #|#  #  #  T#|#T 1  #   #|## #  #  .#| ##########', '|||  1 $|    @|        $', 'r2uld2l2rdrd2lr2u2ldl2d2l2urdldrur2u3r2d2luldl2ulurdru', 28.4], // 2 cartons · 11 poussées
-        ['p2-c15-10', '   ########|#### #  # ##|#    #  #  #|#    1     #|## . # T#  #|#    # .#T##|###########', '|||         $|   @$|    1', 'drulu3r2drur2ul2du5luld', 29.4], // 2 cartons · 11 poussées
-        ['p2-c15-11', '############|#  1T #. . #|#  #  #    #|## ## #  #.#|#  ####    #|#### # T   #|#  # ##    #|####  ######', '|        $|        $$|| @1', 'r3u2r2ul2ur2dldrd2r3u2l2drdru2lulu', 33], // 3 cartons · 9 poussées
-        ['p2-c15-12', '  ##########| ## # .    #|##  # #    #|# # #  #  T#|#   1  #  .#|#   # T#   #|##  #    ###| #########', '|          @|         1||         $|     $', 'dlrdlud3rur3uru3ldr2d2ru3ld2lu4rurd', 34.9], // 2 cartons · 15 poussées
-        ['p2-c15-13', '    #######| ####  #  ##|##. 1   #  #|#   # .#   #|#   #  #   #|# T #  # T #|##  #  #####| #######', '|     @|      1|||   $ $', 'dr4dl2ur2u3l2d2ldruldr3ulu3rur3dluru3l2r4dr2u', 35.1], // 2 cartons · 17 poussées
-        ['p2-c15-14', '####   #####|#  #####T  #|#. #   #   #|#  1   #   #|#  # . #   #|#  #     # #|#  # T # 2 #|############', '|          @|        1||        2|  $     $', 'd2l2d2r2d2l4u3d3ldrul2uru3ldlu3dr2ulu3rurd', 35.2], // 2 cartons · 17 poussées
-        ['p2-c15-15', '#######|# #  .#|#2#   #####|# 1T  #.  #|# #   # T #|###   ##  #|  #  .#   #|  #########', '||| @| 1  $|   $$|        2', 'du2ru2ld2r3d2l2urdr3u3d2ldr4uldr2ul', 36.9], // 3 cartons · 9 poussées
-        ['p2-c15-16', '########|#T1   .#|# #    #|# #    ####|# # # .#  #|# ##  ##.T#|###    #2##|  ##   ###|   #####', '|     $| @    2|     $||     $  1', 'uld2rd3ru4lr2d2r2dur2u2dldl2dr3ur2u2ldrurd', 40.4], // 3 cartons · 13 poussées
-        ['p2-c15-17', '  #######|  #   # ####|###     #  #|#  #    # T#|#T #   ##  #|#. 1. ### ##|#  #   ## #|###########', '|||         @|  $      1|  $', 'd2urd3rdr2ud4lul2drurdlurd3rdrul3u2rdlul2du2rdld3l3r2uld', 42], // 2 cartons · 18 poussées
-        ['p2-c15-18', ' ###########| # #   #   #|## #   #T  #|#  #   # # #|# .1  T#   #|#. ##  ##  #|#  ##  #####|########', '|  1|||  $ $|| @', '3ur2u3d2ru2r2d2r3u2ldlu4l2drulu3r2u2rdluld2r2d2r3u2ldlu3luld3r2u2rdluldrd2l', 44.1], // 2 cartons · 18 poussées
-        ['p2-c15-19', '###########|#   #   .T#|##  #  #  #|##  1 .#  #|#   #T #  #|#   #  ## #|###########', '||     $|     1   $||     @', 'r2ulr2uldrd3luldr2d2lurdrulu3rdlur2ulur3dl3dr2uluru3luldr2d2lurdrulu3r2u2r', 44.2], // 2 cartons · 25 poussées
-        ['p2-c15-20', '###########|# #  2 #  #|#    ### ##|# # T###  #|# #.   # T#|#.1   ##  #|###      ##|  #.   ###|  ######', '|| 1 $|   $| @   2||     $', '2u3d4rd3rurul3d2l3url3d3r2dluru2lrd3rd2lu4rur2ul2d', 46.5], // 3 cartons · 13 poussées
-        // ── 16 · Sens uniques et cartons cotés
-        ['p2-c16-01', ' ######|##    #|# a < #|##  b##| #####', '||   A @|   B', 'u3l2drl2u3rd2l', 8], // 2 cartons · 2 poussées
-        ['p2-c16-02', '######|#   b##|# a   #|#   > #|#     #|#######', '||   @B|   A', 'l2d3r2u2lu2l2drulu2rdl2dru2ru2l', 18.7], // 2 cartons · 7 poussées
-        ['p2-c16-03', '#########|#      a#|#^   b  #|#       #|#   #   #|#########', '|     @|   B|  A', '3ld2rdldl2udl2u5r', 25.8], // 2 cartons · 9 poussées
-        ['p2-c16-04', '#########|#       #|##v   #^#|#    a  #|#  #   b#|# #   ###|#######', '|       @|   B A', '2ldu2ldr2d2ruldlur2u3l2d2rl2urdrdu2ldrd2r', 39.2], // 2 cartons · 11 poussées
-        ['p2-c16-05', '#######|#<  < ###|#c    <b#|# #  #  #|#       #|#      a#|#########', '||   C|    B||  @ A', '2ru2ruru3ldu2lr2d3rdr2ud3ld2r', 39.8], // 3 cartons · 11 poussées
-        ['p2-c16-06', '########|#  a   #|#   <v###|#  >    #|##  b   #| #   ####| #####', '|      @||    A B', 'l3d2ruld4l3u3r2drd2ld2l2u2r2d2lurdru2l3u3r2drd3ldl3ud2rd2l2uru2r2dld2l2ulur2d4rdl', 45.4], // 2 cartons · 18 poussées
-        ['p2-c16-07', '######|#bd a####|# ^# ## ##|#    ##  ##|#  #  # # #|#   cv# # #|#    ^## v#|#  >     ##|##########', '|   A| B  @|  D|||  C', '3d3ld2rululur2ur2l2dr2dl3u3d3r2ulr2d2l2u4d2rulul3u', 45.6], // 4 cartons · 13 poussées
-        ['p2-c16-08', '#########|# c  #> #|#   #  ^#|#   a   #|#^  ##b #|#   ## ^#|#       #|#########', '||   B||  A    @|  C', 'u5l2urdld3rurd3l3d2lur2ulur4dr2u2d4r3u4ldlul2u2rdu2l2drudr', 51], // 3 cartons · 16 poussées
-        ['p2-c16-09', '#######|# ##  ###|# ^#^   #|#ca<  #b#|#  >    #|#    #  #|###    ##|  ######', '|     @|      C||  B|      A', '3d2r2ulr2d2lul2ur2d4ldrd2r2uru2r2d2lu3l2d2ruru3ld4r2l2d2ruru2lr2d2l2uru2l', 52.1], // 3 cartons · 20 poussées
-        ['p2-c16-10', '#########|#     # ##|##  ^    #|#   b    #|#>  v#  <#|#  #  #  #|#    ac  #|##########', '||      C|     B|  @|  A', 'dld2rl3u2r2drd2r4uld2l2urdu2ldl2dru3rur3drdl4u2lu2ldldrdl2d2r', 54.1], // 3 cartons · 17 poussées
-        ['p2-c16-11', '#########|#   >  a#|##    < #|#     v #|#     b##|# #  # #|#c<   ##|#######', '|||   CB|     A|      @', 'ul2u2l3d2ururd2l2dr2udrl2dl4urdru2lu3rl3dl2d2l', 54.2], // 3 cartons · 15 poussées
-        ['p2-c16-12', '##########|#  a^  ^ #|#       ##|#v #    ^#|#  #c    #|#    # b #|# ## # # #|##########', '|     @|  C  B|    A', '2du2lu2ld3r2l3d2r2ud2rurd2ulul2du2lrd2rdl2u2lu2l3dr2ulur', 55.9], // 3 cartons · 16 poussées
-        ['p2-c16-13', ' ######|## >  #|#     ###|## ^    #| #    b #|####c  <#|# #  > a#|#########', '||   CA||     @|     B', '3uldr2d3l2u2rd2urd3l2d3rl2urdr2d2u2l2drld2ru2l2urdl2d2rul', 57.4], // 3 cartons · 15 poussées
-        ['p2-c16-14', '########|# c a< ##|#>      #|###^b   #|  #     #|  ##  ###|   ####', '||   BC||     A|    @', 'ur2uru2l2d2u2ld2rdr2dl3ud2ruld2rdlu2l2dr2ur2u2l2d2uldrd2ruldludr2dlu', 58.3], // 3 cartons · 19 poussées
-        ['p2-c16-15', '  #####|  # > #|###   ####|#va    # ##|#  c    b #|# > ###< ##|#    d< ##|#########', '||    CD||  A   B@', 'lu2ld3rlu3l2u2r2d2lur2dl2d2l2urld2rurul3rd2lul2d4u2r2drdlu2ld2l2d3rl3u2rdl', 59.1], // 4 cartons · 20 poussées
-        ['p2-c16-16', '##########|#v #c    #|# ##    ^#|# db  #  #|#      a #|# v   #  #|#    ##v #|###<   ###|  ######', '||    B CA|     D|||  @', 'r2u4rur2ul2d2u2l2d2u2rdlrdr2dlu3ldluruld5r3ul2d2u3ldu2rdldlu', 62.6], // 4 cartons · 14 poussées
-        ['p2-c16-17', '##########|# a  b   #|# ##    ##|# ###    #|#     # ##|#   # v> #|#   #^   #|#<  c    #|##########', '||||   A|  B|        @|      C', 'd3l6u4l4dru2r2l2dru2d3rl5ulu3l3d3rl3d2r4ur2u3l3r2dlu2d2l3d3ru2rd3l', 64.1], // 3 cartons · 23 poussées
-        ['p2-c16-18', '  #######| ## >   #| #     ##|###b#  ##|#     > #|#  a  c #|# <     #|#########', '||   @ A|     C||     B', '4d3ru2ldlurul3u3rdl2d2l2urlu2r2du2l4d3ruldlul3u2r2d2rd3lr3u2l2drl2u2r2dldrd4l2urdru2rdl', 64.9], // 3 cartons · 22 poussées
-        ['p2-c16-19', ' ######|##    ##|#    . #|# av b #|#    v##|####  #|   ####', '||   B|    $A|  @', '3u2rdluldr2drud3l2urdldr3u3rd2luld4rdl2dl2urulu2ldl2d2r2l2urdldr3u2rdluld2rdr2dl2ur2u2ldr3l2d2r2l2u3rdr2dl2ud3l2uru3rdu2ldr', 66.7], // 3 cartons · 24 poussées
-        ['p2-c16-20', '   ########|####      #|#b   #  ###|#    >c# ^#|# a  ##   #|#         #|###  << < #|# d  #  # #|###########', '||      C||   DA  @|     B', 'd3lululd2r2dl2u2ldrur2drdl3ul2u2r3d2u2ldluru2ru2rdu2l4d3rd3ldl2urul', 67.1], // 4 cartons · 22 poussées
-        // ── 17 · Dalles et deux archivistes
-        ['p2-c17-01', '######|# .# ##|#  #  #|#_ =  #|#######', '| @| $$ &', 'dxd2lu', 13], // 2 cartons · 2 poussées
-        ['p2-c17-02', '#######|#. #_ ##|#  =   #|#  #   #|########', '|     &| $   @', 'luxd3ldlu', 13.2], // 1 carton · 1 poussée
-        ['p2-c17-03', ' #######|##  =  #|#_  #  #|#   # .#|### ####|  ###', '|  &@|      $', 'd2lx4rd', 13.7], // 1 carton · 1 poussée
-        ['p2-c17-04', ' ########|##  #   #|#   ##  #|#  .  #=##|#  _ .   #|##      .#| ##   # ##|  #######', '|| $    &| @|      $$|     $', 'd2rxr2d2lrdru2lu3l2d2rurul3dru', 44.8], // 4 cartons · 7 poussées
-        ['p2-c17-05', '######|#    ####|#=##### ##|# _   . .#|#.       #|##  #    #| #########', '|  &|| $ $|    $   @|        $', 'u5l2dxl2d6r4ld2rdru', 44.9], // 4 cartons · 11 poussées
-        ['p2-c17-06', '#########|#  =    #|####  # #|# #_  ###|#. #    #|#  .  # #|# .     #|#########', '| &     @|     $||| $$|       $', '3l2dlx3r3d2rxr2ur2duxluldr2d4lurd3r2uldrd2l', 45.2], // 4 cartons · 9 poussées
-        ['p2-c17-07', '########|#      ####|# #  ##.  #|##      ..#| ###  ### #|   #=###  #|   #  ## _#|   ########', '||        $|     $@|    $||     &', '3ruldr3dxl3u4r5l2urdld4r', 45.6], // 3 cartons · 12 poussées
-        ['p2-c17-08', '########|#.  ## #|#    = #|#    # #|#    # #|# #  # #|#._  # #|########', '||  $ $|  @|||      &', 'dl2drx4u2ld2lud2rulul2drdlul2d', 45.7], // 2 cartons · 9 poussées
-        ['p2-c17-09', ' #########|## ##. # #|#  .# _  #|##  #   .#|#   = #  #|#####   ##|   #     #|   #######', '|| &$|  $    $|     @', 'd2r2uruld2ld4lxrdrd2rux3rx2urdld2r2d2l3u', 48.9], // 3 cartons · 13 poussées
-        ['p2-c17-10', '###  #####|# ####  _#|#   #    #|#   =.#  #|##  #    #| ## ##   #|  ## # . #|   ## .###|    ####', '||     $ $&|   $||       $|        @', 'xulx5ux2dr2dlr2ul2dul2d2ulu2lu2ld3r', 49.4], // 4 cartons · 11 poussées
-        ['p2-c17-11', '#########|#    #  #|# # ##  ##|#    =  .#|##   ### #|#.   #   #|##_  #  ##| ########', '|  &||  $    $|||       @', 'xl2drl2u2r2dl3dxur2u4l2d2l2urdu4r3l2d2l', 49.8], // 2 cartons · 14 poussées
-        ['p2-c17-12', '##########|#  # # #.#|##   = ..#|#    #   #|###  #   #|  ####_ ##|     # ##|     ###', '|      &|   $|  $@    $|      $', 'x2dr2dl2u2dxl2ru2r2d2r2ud2lur3ld2lu4r', 50.2], // 4 cartons · 11 poussées
-        ['p2-c17-13', '#########|#    =. #|# #  #  ##|##  _##  ##|#    #  . #|#    #.   #|#   ##  # #|###########', '||       $||   $   $||  @      &', 'x2ululdlx2urdrul3u4r2dr2dlr2ul2u4lxr3u3ldl2dr2udx2r', 50.6], // 3 cartons · 11 poussées
-        ['p2-c17-14', '#####|#   ######|#  _# ## #|#   #    #|##  =    #|## ####  #|#   # #  #|#.  #   .#|## ##  . #| #########', '| @|||     $|| $$     &||      $', 'd2rx2u4lxdl2dxl3uxur2u2ldrurduxl3d5rur3dld2ldrur3u5l2drdl', 51.4], // 4 cartons · 17 poussées
-        ['p2-c17-15', '#########|# # #   #|#   #.  #|#  _#  .#|#   =   #|### ##  #|  # ##  #|  #######', '||||   &  $|      $@', 'xuxu4l4r2dl2u2lxuxluxldld5rurul3dru', 51.5], // 2 cartons · 14 poussées
-        ['p2-c17-16', ' ##########| #   #    #|##   #_#  #|#    =    #|#    ####.#|#. #.# #  #|#  ### ####|####', '|        @|         $|    $ $|   &', '2ldx2urd2rxuxux3r2d5ldululdrdluld', 54.1], // 3 cartons · 13 poussées
-        ['p2-c17-17', '#######|#   #.#|# _ # ###|#   = . #|#   # # #|# # # ###|#######', '||   &|   $ $ @', 'xl2drulux4l2rdxurd2l2dru2rl2uldx2ud2ld2lu4r', 55.5], // 2 cartons · 15 poussées
-        ['p2-c17-18', ' #########|## #  #  #|#  #  =  #|#  . .#  #|#    ##_ #|#  #   ###|##### ##|    ###', '||  &    $|    $   @', '2uldr2dlx2d2rur2uld3ruxudxrd3ld2l2r2uldrdld3l2urd2r3l2drulur', 55.5], // 2 cartons · 16 poussées
-        ['p2-c17-19', '  ######|###    ###|#  #=##  #|#    . # #|## .    .#|#   ## ###|##  # _#| #######', '|      &||   $$|  $ $| @', '2ru3r2dx2l2dl2dx2u2lu2lxud2lxd2uxr2u2rd3r5l2dru', 63.6], // 4 cartons · 14 poussées
-        ['p2-c17-20', '#########|#  # #  #|#  =    #|#  #    #|## #.  ##|#  # .##|#_ #   ##|#  #    #|#########', '|    $||  $|  @|  $  &', 'dldx3u3luxur2u2dldxld4r2lxdxl3dldxr4ulu3rd3r2uldrdld2l2ur2du2r2uldrd2luld', 65], // 3 cartons · 22 poussées
-        // ── 18 · Grand mélange : chariot, carton lourd et trappes
-        ['p2-c18-01', '########|#      #|#  O . #|#    ###|######', '|  $|    H|    @', '2luDlu3r', 12.2, {pulls: 2}], // 2 cartons · 3 poussées (dont 1 tirage)
-        ['p2-c18-02', ' #######|## O   #|#      #|#   .  #|###  ###|  ####', '||  $@|  H', 'Rdlu2ld2r', 12.3, {pulls: 2}], // 2 cartons · 4 poussées (dont 1 tirage)
-        ['p2-c18-03', '#######|#     ###|# .     #|###   O #|  #######', '|   @ $|      H', 'd2rDl2urdld3ru4l', 16.4, {pulls: 2}], // 2 cartons · 7 poussées (dont 1 tirage)
-        ['p2-c18-04', '#########|# #     #|#..   # #|#O  ### #|# #   O##|#.    ##|#     #|#######', '|   $|    H||   @ $|  $$', '2uDdr2dluldl3u2rduDrdld2l4u2rd2u2rd2ld2l3d2ruldl3u2rdrd2l', 60.4, {pulls: 3}], // 5 cartons · 18 poussées (dont 2 tirages)
-        ['p2-c18-05', '#########|#   #  .#|#     #.#|# #  ## #|#      O#|##  #   #| #  # O##| #######', '|||   $|  H  $|  @|   $', 'r2ud3r2l2ulu2l3drdrudUl2drulu4rdr3u2d3l2ul2d2l2urur2du2l2d5rdr2u', 61.5, {pulls: 2}], // 4 cartons · 26 poussées (dont 1 tirage)
-        ['p2-c18-06', ' #####|## # ###|# O    #|##.#   #|#  #   #|##.   ##| # .O  #| #######', '||   @ $|    $|    $|  H $', '2r3dlruRuluL4d2lud2r3u2ru3lrd2rdluldr2d3l2u2d3r2uldl2rdl', 62.4, {pulls: 2}], // 5 cartons · 17 poussées (dont 2 tirages)
-        ['p2-c18-07', '##########|# ##     #|#     ## #|#     #  #|#   .  O.#|##  #   ##|# .O #   #|##   #  ##| ########', '||   $ H| $      H|||       $|       @', '3u2lu3lRr2ur2dldrd2ru2lu2ld2l2ur3d3u2rdrdl3ur2dld3r2lu3ldr', 63.2, {pulls: 1}], // 5 cartons · 20 poussées (dont 1 tirage)
-        ['p2-c18-08', '###########|#  O##  # #|#       # #|##        #|# ##      #|#  ##    ##|#O  .  #  #|##. O     #| ## #  #  #|  #########', '||      H|         $| H|  $    @|  $', '2ur2Ld2ru2lr2ul2dul4d2lR2rd4lu2rd2r2uldrd3lu2ru2rulul2drdl', 63.5, {pulls: 3}], // 5 cartons · 22 poussées (dont 3 tirages)
-        ['p2-c18-09', '##########|# #.   #.#|#  O   # #|####.    #|#        #|# # ##   #|####  O ##| # ##    #| #########', '|| $   $|     H$|   @||       H', 'r3u2r2du4l3Rrdr2dlulu2rdr2ud4lud2rululd', 64.5, {pulls: 3}], // 5 cartons · 16 poussées (dont 3 tirages)
-        ['p2-c18-10', '#########|#  #    ##|#        #|#  ####  #|# .   # O#|##      ##|###  #   #|# . O.   #|##########', '||  @||   $$|    H  $|       $', '3d2rDlulu2r2d2uL3d3r2ululrdr2d2ruld3lulul3u5r4drd5l4r2uldrdl2ulu2l', 68.6, {pulls: 2}], // 5 cartons · 20 poussées (dont 2 tirages)
-        ['p2-c18-11', '  #######|  #     #|###  .# #|#  ## .###|#  ##    #|##  #  O##|#     O #|#.      #|#########', '|     $|       @|||  $| $|   $  H', 'u2ld2lurdrD3d3ldrulRd2lu4rdlu2lDlu3rd2l3ru2rd3lu2r2uldr2d2lurdr3u', 70.5, {pulls: 3}], // 5 cartons · 25 poussées (dont 3 tirages)
-        ['p2-c18-12', '#########|# # #.. ###|#         #|#.#### O  #|#  # # #  #|#O     ## #|#  #    # #|#### #    #|   ########', '|||| $      @|   $  H|       $|      $', '2u7l3d3rd2r3u2d4l2rd2rU4lul2u4ru2rdl3d4ldl2ud5r3u2r2dr3d3l5urul5dLur3u2r2dr3d3l5u', 72.2, {pulls: 2}], // 5 cartons · 26 poussées (dont 2 tirages)
-        ['p2-c18-13', '########|# .##O #|#  #   #|#     O#|##     #|#  . #.#|# #  # #|########', '|      $|      @| $ $|  H|   $', 'ldlRuldld2ru3l2R3dlul2u4rdu5l2urdld2rl2dru2r2uldldl2ud3rdluld', 73.4, {pulls: 3}], // 5 cartons · 23 poussées (dont 3 tirages)
-        ['p2-c18-14', '##########|#   #.  .#|#  .    O#|#    # ###|##     # #|# O#   # #|#  #     #|#   #  ###|########', '||||  $|     H  $|  $ $|     @', 'ur2u2ldUu2l2dl2dr4ulu4rl2d2r2ulu2rdl4d2lud2r2uldldrdrul2ur2u2ldldr2d2r3u2d2lurdru2l2uru2rd3l2d2r2urul', 76.2, {pulls: 1}], // 5 cartons · 29 poussées (dont 1 tirage)
-        ['p2-c18-15', '##########|# #      #|#       .#|#   ##   #|# #   .###|# #   O .#|#   O    #|##########', '|     H|   $H|||   @   $|       $', '3u3r3lDlu3r2l3d2rdrL2uru2r2u2l4dU3ul3rd3lr2dl2dr3u2drl2ur2u2ld2rdld3l2u2rur2d', 79, {pulls: 3}], // 5 cartons · 27 poussées (dont 3 tirages)
-        ['p2-c18-16', '###########|# # ##    #|# # #  #  #|#  O     ##|#   .  # ##|#  # .##  #|###      ##|# ## . O #|##########', '|        $@||  H  H| $||    $', '2lr2d2luDdl3dl3u2ldl2ud5ru2r2u2ldldld3lurd2rururu2r2d2ldlr2ul4d3uld2lu2rdr2dlurur2ul2d', 79.9, {pulls: 1}], // 5 cartons · 24 poussées (dont 1 tirage)
-        ['p2-c18-17', '#######|# .   ###|#   # . #|#   ##.##|#       #|##  ## ##|##O  # ##|#    O  #|#########', '|   H|| $|   $@H||   $', 'l2d3ul2d2uR3dld4r3u2l2r2ulu2l3d2uldld4r3l2drulur3d3r4u4d2lul2u2r2l3u2rdrlu2l6d3r3u3l3u2rdrL', 80.3, {pulls: 2}], // 5 cartons · 25 poussées (dont 2 tirages)
-        ['p2-c18-18', '########|#.  ## ##|#  .    #|#.O ##  #|#  #   O#|#       #|#  ## # #|#########', '||       @|      $$|    $|  H   $', '3d3lruRudR2u5l4rdr2dl2uru4lul2dlu4dr3uru3r3d4ldlur2ulur3dlu', 80.5, {pulls: 2}], // 5 cartons · 28 poussées (dont 2 tirages)
-        ['p2-c18-19', ' ##########| # #   .  #|##  ##  . ##|#   O #O#  #|#  ## #.   #|#   #      #|#    #     #|## #  ##   #| ##   ## # #|  ##########', '|||  $|          $| @      $|       HH', '2u4r2d3rurduLd2ru2ldlud3r2dl2u2dlurur2ulu2l3dldr4u2rdr2d2lr2dlul3u3d2ruru2lr2d2l2u2rdlur3u3ldru2r3d2l2u2dr2dlu', 80.5, {pulls: 1}], // 5 cartons · 25 poussées (dont 1 tirage)
-        ['p2-c18-20', '######|#.   ###|## #   ###|# .    O ##|# ## ##   #|# .     ###|#   #   ###|# O ##    #|###########', '|||      H||     H$@|  $   $', 'dlDr2u3l2u3l2drdul2u3r2dl4r2dluRu2ldrdr4u3l2u2l2dl3d2ru3rdr2uru3l2r2d3l3u3dld2l3ur2urL2dl3d2rur2ulr2u2l', 82.3, {pulls: 3}], // 5 cartons · 31 poussées (dont 3 tirages)
-        // ── 19 · Grand mélange : sens uniques, clés et poussées comptées
-        ['p2-c19-01', '########|# < .1 #|#    # #|#    # #|#    # #|########', '|      @|  $   1', 'du5ld2rdru', 9.3, {pushes: 6}], // 1 carton · 3 poussées
-        ['p2-c19-02', '#########|#   #   #|#   1   #|#  ^#   #|#.  #####|#####', '|       1|       @|  $', 'ud6l2drudr2ulul2d', 10.6, {pushes: 7}], // 1 carton · 4 poussées
-        ['p2-c19-03', '#########|#   #   #|##v #   #|#   1   #|# . #   #|#########', '| @|   1|      $', '2r2d2ru2rd4l2ul2d', 11.6, {pushes: 8}], // 1 carton · 5 poussées
-        ['p2-c19-04', ' #######| #     ##|##   #  ##|#v# >1  v#|#   ##   #|# # ##  ##|###^ #.. #|  ########', '|   1|      $||| @    $', 'u2r3u3rdr2dldur2ulu2ldld3rur3d', 21, {pushes: 8}], // 2 cartons · 6 poussées
-        ['p2-c19-05', ' #######|##> #  #|#^# #  ###|#        #|#1#^     #|#v## .  ##|#     .  #|##########', '||||    $  $|       1|       @', 'ul2u2l2d2u4rd2luldu4l3d4r', 27.4, {pushes: 9}], // 2 cartons · 7 poussées
-        ['p2-c19-06', '#########|#   ## <#|#    1. #|#    ## #|#   ^####|# ^  ###|##.  # #| #######', '|      @|    $  1|||    $', 'dr3ldl3dr3u2l2ur4drdl4u2r', 29.3, {pushes: 13}], // 2 cartons · 11 poussées
-        ['p2-c19-07', '  ######|  #. #v##|### v#  #|#^#  ##2#|#    1  #|# v  #  #|#   .#  #|#########', '||||      $@|      $|      21', '2dlr2u3lul2dul2dr2u4r2dluru3ldl3u', 29.6, {pushes: 15}], // 2 cartons · 13 poussées
-        ['p2-c19-08', '#########|#. < 1  #|#  # # ##|#  v    #|# ^  #  #|#    . ##|########', '||  1|    $|      $|     @', '3l3udl2d2rur2u3d2ruru2lr2u4l2dl2d5r4u2l3dldr', 31.2, {pushes: 13}], // 2 cartons · 11 poussées
-        ['p2-c19-09', '#######|#v <  ##|#      #|##v  #1#|#    ..#|# #  ###|######', '||    1$|| @ $', '2r2urdl2dru2r2u2ldu2r2d2l3u2ldrdrd2r2ululd2l2d3r2l2urdldr', 35.7, {pushes: 14}], // 2 cartons · 13 poussées
-        ['p2-c19-10', ' #######|##  ##.##|#>      #|#       #|#  ^    #|## . 1 <#| ########', '||  $|   $ @|    1', 'dl2ululd2r3dl2ur2d2lulu2rlu2r2d2urdru3d2l', 38.1, {pushes: 12}], // 2 cartons · 11 poussées
-        ['p2-c19-11', ' #########|## 12 .> #|#  # v ^ #|#   <    #|#    v # #|#.#      #|###     ##| #  # . #| ########', '|     $|        1|       $|      2|    $  @', 'l4u2r2d6lul2d2rd2rlulul2u3r2dr3d', 42.2, {pushes: 14}], // 3 cartons · 13 poussées
-        ['p2-c19-12', '  ########|  #    v #|###     ##|#    >  ##|# 2#     #|##1#   > #| # .  >. #| #########', '|   1|     $|      $|      @||    2', 'dldl5ul3r2dulul4d2u3rd2lr2u2l2du2l3d3r2uldrdl2r', 42.8, {pushes: 15}], // 2 cartons · 14 poussées
-        ['p2-c19-13', '  ########|###     ^#|#     #  #|##  <   ^#|#..  ###1#|# ^   #  #|#      .##|#########', '||   $$|     $||| 1  @', '3l6rur3uld4l3d4rur3ulu4l4du2l2d5rlulul2uldrdl2uru2rdluld2rd2luld', 43.4, {pushes: 18}], // 3 cartons · 17 poussées
-        ['p2-c19-14', '  ###|  # ###|###<. #####|# 1  < <  #|#        .#|###    ##2#|  ##^     #|   #. <   #|   ########', '|||    1|     2$ @||       $|        $', 'u4ldrdru2drl2u2ru4ld2lurdrud5r3d4lu3rdr2u', 44.9, {pushes: 15}], // 3 cartons · 14 poussées
-        ['p2-c19-15', ' #########|##  >    #|#   .#   #|#  < #   #|#    1   #|##   #.v^#|##v  #####|# .# # #|########', '||      $$|  $     1||   @', 'ur2ulu5r2d2ul2drd4l2u2l3durdr2ud2rur2ul3d2ld2ld', 45.4, {pushes: 16}], // 3 cartons · 16 poussées
-        ['p2-c19-16', '   #######|  ## ##  #|  #      #|  #2##.  #|###  1 <.#|#    #   #|#^ . <  ##|#   ###^ #|##### ####', '||   2  @|       $||      $$|| 1', '3l3r3d3u2rdlr2dld3l2ul2u4rdrd2lu2r2dldl2u2d2l2ul2u4rur2d', 48.9, {pushes: 13}], // 3 cartons · 13 poussées
-        ['p2-c19-17', '###  #####|# ## # < #|#  ###   #|#v 2   .###|#v## # .  #|#  #.#   ^#|# .< 1    #|#    #   ##|#  # #   #|##########', '|| @|      $||  1     $|    $  $2', '3dr2d2ru2rd2r2u2dlul2ur2ul2du4lul5d3ru3r2uldrd3l5r2ul2d5l', 54.6, {pushes: 13}], // 4 cartons · 13 poussées
-        ['p2-c19-18', ' ##########| # #>#    #|##  ^#    #|# # <     #|#>   #1# ##|#  ... #  #|#  >    ###|#    .    #|# ##>    ##|##########', '|      @||        $||      $|      $1|  $', '2d3l2dr2d3rul3u3dldlurulu2l2dld2rlu2ru2r2ur2ul4dl2d2ru2lur3u3rd2lul3dl2d2ruldlur3u3ldl3d2ru', 67, {pushes: 24}], // 4 cartons · 24 poussées
-        ['p2-c19-19', '  #########|  # # 2   #| ###^ ##  #|##     1  #|#    > # ##|# #v  . .##|# ##     .#|# ##^ <   #|###########', '|        @|        1|    $   $||    $2', '2d2l2dlr2u2ld2lu4r3d2l2u2rul2u3r4d2l2url2d2lulu3rl2u3r3d3u3l2dr3drd2ruldlul3ul2u3r4dldr3lul2u3r2l2u3r3d', 69.4, {pushes: 24}], // 3 cartons · 24 poussées
-        ['p2-c19-20', ' #########|##>#  . <##|# <1. #   #|#  #      #|#  >      #|##v. # ## #| #     ####| #. ####| ####', '|||      $|    $   $|    1 $|  @', 'rur2u3d2rud2l3ur2u2r2dlrd2lul2du2r2d2l3u5rd4luldu3r2u3ldu3r2d2lulurd4l2dr3dru3r2u2ldu2r2d3lr2ur2u4l2dr2d2r3u', 74.1, {pushes: 24}], // 4 cartons · 24 poussées
-        // ── 20 · Grand mélange : grand carton, dalles, deux archivistes, sans lumière
-        ['p2-c20-01', '#########|#  ..#  #|# .  #  #|#    =  #|# _# #  #|#########', '||   []  &|  @$|    $', 'dxd3lx3uxudlu2l2dru', 24.5, {dark: 2}], // 3 cartons · 3 poussées
-        ['p2-c20-02', '########|#  =...##|#  #_   #|#  #    #|#  #   ##|########', '|  &|     []|  $|      @', '2u2lxdl2dr2ulu2r', 29.8, {dark: 2}], // 2 cartons · 5 poussées
-        ['p2-c20-03', ' #####|##   ###|# _  # #|#    # #|#  ..=.#|########', '||   @  &|   []|  $', 'lx2d2lu3ld4rxur2d', 31.6, {dark: 2}], // 2 cartons · 7 poussées
-        ['p2-c20-04', '########|# . =  #|##. #.##|#   #  #|## _#  #|#   #  #|#   ####|#####', '|     @|   {|   } $|||  &', 'x2urudx2d2u2l2r2dr2dl2u', 33.3, {dark: 2}], // 2 cartons · 5 poussées
-        ['p2-c20-05', '#######|#    .#|#.  # #|#._ = #|#  ## #|#######', '||  ${|   } $| @   &', 'urxulxu2dxl2rud3l', 34.4, {dark: 2}], // 3 cartons · 5 poussées
-        ['p2-c20-06', ' #######|## ..= #|#    # #|##   # #|# _  # #|### .# #|  ######', '||  []$|   @||      &', 'dlx4u2lduld2lxudxrdrur2d', 37.4, {dark: 2}], // 2 cartons · 7 poussées
-        ['p2-c20-07', '#######|#  #  #|#  #_.#|#  = .#|#  #  #|## #.##| ##  #|  ####', '||| &$ {|    }||    @', '2uxdru2ruxu3l2urdld2rx2d', 37.5, {dark: 2}], // 2 cartons · 8 poussées
-        ['p2-c20-08', '#########|#   #   #|#  #   .##|#     _  #|#####=####|#     .##|# #   . #|#       #|#########', '|     &||     @||    {$|    }', 'rx4dr2dl4ulu2rl5d2lu2r', 37.8, {dark: 2}], // 2 cartons · 9 poussées
-        ['p2-c20-09', '#########|#    #  #|#  #_## #|#  ..=  #|#  . #  #|#    # ##|# .#  ##|#######', '|   @| ${|  }   $|       &|   $', 'r4dluldurur2u2ldu2r4d3lur3u2rdxu2l', 39.7, {dark: 2}], // 4 cartons · 6 poussées
-        ['p2-c20-10', '#######|# = . ###|### ..# #|  #_    #|  #    ##|  #   ##|  #####', '|||    &[]|   $|    @', 'xurd2rxlud2rul3u2lxld3l2u3dxr3dru', 42.1, {dark: 2}], // 2 cartons · 8 poussées
-        ['p2-c20-11', ' #####| # # #| #   ####|##_  . .#|# #    .#|#=#     #|#   #   #|### ### #|  ### ###', '||   @|| & { $|   }|     $', 'dlx2dx2ux2ru2rul2u2ldrurdld3r2dru', 43.7, {dark: 1}], // 3 cartons · 8 poussées
-        ['p2-c20-12', '   #####|   #_  ##|####    #|#  = .. #|#  ###  #|## #.   #| ########', '||     []|    $  @| &', 'ulu2lxu4r2lxd2r2dxru3r3d2l', 45.3, {dark: 2}], // 2 cartons · 9 poussées
-        ['p2-c20-13', ' ########|## =  # #|# ##  #.#|#..     #|#      _#|#   # # #|#########', '|  &|    []|   $||       @', 'u5lu4rdrx2rdxu4l', 45.5, {dark: 1}], // 2 cartons · 9 poussées
-        ['p2-c20-14', ' #######|##..   #|#  .  _#|###    #|  #=#  #|  #  # #|  ######', '|||   []$$|     @|   &', 'rux2udx2luxu2r2ul', 46.1, {dark: 2}], // 3 cartons · 7 poussées
-        ['p2-c20-15', ' #######| #   # #|###_#####|#   # # #|#   ### #|#. .  = #|# # # ###|#..   #|#######', '|  &||  @|   $|  $ $||   []', 'xrdxr2dl3r2d2lu', 46.2, {dark: 2}], // 4 cartons · 8 poussées
-        ['p2-c20-16', '##########|#   ##   #|#    #   #|#    #  ##|#   .= ..#|###  #   #|  ## #.# #|   ### _ #|     #####', '|        $|  $ &|       $||       []||        @', 'lx2d4rxl5urdl2dxlux2d2r2u2dlxl2du2l2ulul2dld2r', 47, {dark: 2}], // 4 cartons · 9 poussées
-        ['p2-c20-17', '   ####|####. ##|#.##.  ##|#  =.   #|#  # _ ##|#####   #|   #   ##|   #####', '||     $| $    {|  &   }||    @', 'r2uxurxd2rxr2urdrdrxl3u2ld2ldlu3ru2rdlr3dl3urul', 47.8, {dark: 2}], // 3 cartons · 9 poussées
-        ['p2-c20-18', '##########|#   .#   #|#    # # #|#..  = _ #|##   ## ##|#    ##  #|##########', '||  $[]|    @|| $     &', 'x2ux3l2urdld4rxrxr4l2urdx2u2l2d2l2r2uxrdl3rux2r2d2lrxd2ldl2ulur', 52, {dark: 1}], // 3 cartons · 16 poussées
-        ['p2-c20-19', '#########|#       #|#._    .#|#.      #|##  #   #|# ####=##|### #   #|    #####', '|  &|     {|  $@ }', 'ulx4r4dxld2ru2r2ldr2u3r3d2lul2u2rdu2ld2ruxuru5l', 55.2, {dark: 2}], // 2 cartons · 14 poussées
-        ['p2-c20-20', '#########|# ##    #|#.##  ###|#  #  . #|#  = .. #|####_ # #|  #  ####|  ####', '||    @$| $& {|    }', 'dxd2r2dx2rdlul2urdldrx2udxd2lxur3uldr2d2ruldlu2dlx2r4lud3r3ur2d', 57.8, {dark: 1}], // 3 cartons · 15 poussées
+        // ── 1 · Les trappes du plancher : 80 niveaux
+        ['1,2,3,4,21,5,6,22,23,7,24,25,26,27,28,29,8,30,31,32,33,34,35,36,9,37,38,39,10,40,41,11,42,43,44,45,46,47,12,48,49,50,13,14,51,52,53,15,54,16,55,56,57,58,59,17,60,61,62,63,64,65,66,67,68,69,70,18,71,72,73,19,20,74,75,76,77,78,79,80',
+         '!#6|#O   #|#  . #|!#6;|  $@|  $;2ldr;7.2;',
+         '!#6|#! 4##|#! 5#|#. O  #|!#7;| @||  $ $;d4rd3l;8.6;',
+         '!#7|#! 5#|#! 5#|#.   O#|!#7;|   @|! 4$$;rdur2d3l;15.6;',
+         '  !#6|### #  #|# # #  #|#   # .#|#! 6#|### O  #|  !#6;!|4   $|! 5$@;lu2lu2ld4rdru;17.2;',
+         '!#6|#! 4###|# .! 4#|#! 6#|##  .O #| !#7;||! 4$$| @  $;3rl2ur2dld3rulru2ldul;30.8;',
+         ' !#8|##   O .#|#! 7#|### O   #|  # ##  #|  # # . #|  !#7;|  @   $|   $ $|! 7$;drur2d2ruru2ldldrur2dr2u;30.9;',
+         '!#7|#   #.###|#.! 6#|#  #! 4#|#O# O   #|##   !#4| !#5;||  $| $  $  @|! 5$;d2l2u2lu2ld4r2dluru3l2rd3ruldlu;32.4;',
+         '!#9|# .! 5#|#  O .  #|#   # O #|# # #   #|##! 6#| !#5  #|! 5!#4;||! 4$  $|  $|! 5$|! 4@;ru2r2u6ldru5r2d2lu2d2l3urul;35.3;',
+         '  !#6|  #! 4#|  #   O#|### .  #|#! 5##|#   .O#|!#7;|! 5@|   $|! 5$||  $ $;2ldrdrd2ldru3ld2rur2uldrdld2lu2ru2r2dlu2ldr;43.4;',
+         '  !#7|###  #  #|# # ## ##|#.   #  #|##! 5##|#O.  O  #|#  .#   #|!#9;|! 4$|! 6@|! 6$|  $  $|   $;2d2lu2ldrd2urdld2rd2ruldluru2ldluru2l;45.8;',
+         '!#9|# #! 5#|#  # O# #|##! 5##|#! 7#|#   O  ##|#. #.   #|!#9;|! 4$||! 4$|  $$| @;2rurudld2luru2rdluldrdluldu4r3ul2dldrur2drdl;48.8;',
+         '!#a|#! 5## #|#! 8#|#! 6# #|##.O! 5#|# ..#! 4#|#O#  ##  #|#! 8#|!#a;||! 4$|  $|  $| @! 4$|| $;2r2d4r3u2ldr3u3lu2l2drdul2ur2dur5d4r2uru4luld;55.3;',
+         ' !#8|## #.   ##|#  .###  #|#   #! 4#|#  O! 5#|#! 4O#  #|#! 5#  #|# ##   . #|!#a;|! 6$||! 5@|! 5$|| $ $$;4dlulu2ld3rd3r6u2l2r3d2l2du2ldl3ulur4d2rd2r;56.7;',
+         '!#9|#   #   #|#! 6##|#! 4O #|# ## . ##|# .O! 4#|!#4  # #|   !#6;||   $$ $||! 5$||! 7@;ul3u3d2l2u2l2urdr3d2r3u3lu2ldrdrl2urdr2d2u2ldrurdu2r3d5l2u3rd2u2r3d3l;57.2;',
+         '!#a|#   . #  #|#O ## # ##|#  ##! 4#|#! 4#   #|#! 8#|#O   .  ##|!#9;|! 5@||! 6$||   $ $|   $;2dr2dlr2ul2u3l5drudrlul4u3r2dr2d3ldl4u3d2ru2ldl4u2r;58.3;',
+         ' !#a|##. ## # .#|# O#! 6#|#! 5O   #|#! 8##|### .! 4##|  # #  #  #|  !#9;|! 6@|! 6$|   $ $|   $|! 7$;3dlu2lru4rdrudl2d2lu2ldlulud2ruldl2u2d4rdl;60.4;',
+         '!#a|#O! 6.#|!#4   ###|#.   #. #|#! 4#  #|#  #   ###|#! 8#|#  #O   ##|!#9;|  $ @||! 4$||! 5$|! 4$|! 5$;3d2l2d2r2l3u2ru2r5d2lurdr5ulu2rld2l3drd3ldl3u2d5r2u;64.4;',
+         ' !#9| #O #! 4#|## ## .  #|#! 4#   #|#! 4#   #|#! 6# #|###  #  ##|  #. OO  #|  !#8;!|4  $ $   $|! 4$   @|   $;u2ld3l2urdld2rl2dl2ur2u3l2d2r2l2urdldr2u2r3dldr4u2ldrur3dld3r4u2d2lul2d;72.1;',
+         '!#7|# #   #|#! 4!#4|#! 7#|#.#  O .#|###! 4##|#O  #  .#|!#9;||  $|   $$|   @$|   $;urdld2rl4ul2d2lu2rdr2dluru2luldu2rur2dld3rd2ul3dr2u3l2urdld3r;73.5;',
+         '!#6|#  # !#4|#! 4O  ##|#.! 7#|#  #  #  #|# #   # ##|#  #! 4#|#  . O. #|!#9;|||  $$  $| $||  @| $;d2ru3r3ulr3d2l2ul2u3l2drurur2du3l2urdldru2r2dr2dld2lul2ur2u2r4d4u2ldrur3d2u2ldl2drd3r2uld3u2ldl2drd3ru2r3u2l4d3lul2ur2u2r4drdl;73.6;',
+         ' !#6|##.   ###|# ##O   #|## # #  #|# #  #  #|# O   . #|!#9;|! 4$|! 5$|! 7$|! 4$|! 4@;2r3ulu2lr3dld2r;23.4;',
+         ' !#6| # O  #|##   ##|#! 5#|# O  ###|#.! 5#|###  .##|  !#5;|||  @$|   $|  $$;u2r2dlr2dlulurl2u2r3dldr;31.7;',
+         '!#9|#! 4#  #|#! 7#|#  # .  #|# #. #  #|#O! 6#|## O   ##| !#7;||  $|| @! 5$|   $|! 4$;2u4rdl2drd2lur2u3r2uldrdl;31.8;',
+         '!#9|# O! 4.#|# # ##  #|#   #   #|# # #   #|#! 5O##|!#4.  #|   !#5;||| $! 4@$|   $|! 5$;dldu2r2u2d2ld4l2u2rdu2l2d5rdl;32.4;',
+         '  !#6|###.   #|# O  . #|# #   ##|#! 4###|# ##  O#|!#8;||   $| $ $$|   @;r2u3l2d2rururul3d3l2u3r;33.6;',
+         '!#5|#   !#4|# O! 4#|#! 4. #|#! 5O#|# # .  #|!#8;|  $|! 5$|  @|  $$;2r2dluru2ru4ld2r3ld2rurd;34.1;',
+         '  !#7|###  # .#|# O! 5#|#! 7#|# #.! 4#|#  #O  ##|!#8;||   $|  $|! 6$|! 5@$;3u4ld4ru2r2dlud2l2u2rdru;34.2;',
+         '!#9|#O#   . #|#  O !#4|#! 5. #|# #   ###|#! 5#|!#7;||| @$ $$||   $;rl2d2r2udr2udrlulu2r;34.5;',
+         '!#8|#  #O# #|#.   # ##|# O! 5#|#! 6.#|!#9;||! 4$| $  $ $|  @;lud2ruru2d2ruld2l2urdld3r;35.2;',
+         '  !#5|###   #|#! 4###|# # # .##|#! 7#|###  O ##|# .! 4O#|!#9;||   $||! 4$ @|! 6$|! 4$;3l2u4d3r2u3l2u2l2drl2u2r3drdl;36;',
+         '!#b|# O   O## #|#! 6## #|#.! 8#|# #O   !#4|#   ### ###|###! 4.  #|# ##! 4###|!#9;||! 4$|   $| $| @$|! 6$;2ururdruru4ldrdr3d3r;36.5;',
+         ' !#8| # .   O#|###! 5#|#   #   #|# #O  # #|##! 4#.#| ###  ###|   !#4;|! 6$|   $$||! 4@|! 5$;r3ur3l2d2u2rdlr2d2l2u3drdr3ud2l2u3rur3d;37.2;',
+         '!#7|#! 5##|#! 6#|#! 6#|# # OO##|#.# . #|!#7;|| @$$ $|||   $;urdrdlul2d3u3r2d2urdrdlul2d;39;',
+         ' !#7| # #  .#|##  O O#|#.! 5#|### # ##| #! 5#| ##! 4#|  !#6;|||   $|! 5$|! 5$@|! 4$;l3ud3lr3drl3u2r2dldl3ulu2rur;39.6;',
+         '!#9|#! 7#|#.! 5O#|# # O   #|#  .  # #|#  #! 4#|#  #  ###|!#7;|  $|! 6$|! 6$$|||! 4@;u3r2ulru2l2d2u3l3rd2r2d2ldlurul;41.2;',
+         '!#a|#   # #  #|#! 6# #|#! 4.O# #|#! 8#|# #O#! 4#|!#5 . ##|! 4!#5;|   @|  $! 5$|  $|   $;2ldrld4r3ld3rur2d2u4l2urdld2r;43;',
+         '   !#5|   #   !#4|!#5 #  O#|#  ##   O.##|# ##  O! 4#|# ##! 6##|#   #   # #|#! 5.!#4|!#8;||! 8@|! 5$||! 8$|! 5$ $|! 4$;l3dl2dl2u2d2lu2ld4r2ulu5rd2lu2l2drulu3rdru;43.6;',
+         '!#9|# # O   #|#O! 6#|#  #! 4#|# .# ## #|#! 6##|#.! 5#|!#8;|! 6$@|  $   $||! 4$;ldrdlu2l3drd3lu2r3u2l4rdlul2d2u2l4d3ru2ldlu;43.8;',
+         '!#6|#   O###|##! 5#|##! 4.#|#! 6#|#. O   #|!#8;||   $|  $$ @||! 5$;drd2lu2l2ud3ru2lul3drdl;44.2;',
+         '!#9|#. #! 4#|#! 7#|#.  O   #|#   #  O#|!#9;|! 5$|! 4$ $|! 7$|   @;2uru2rd3l4rdldlur2u2ldld2l2urd2ru2rd4lr2d2l2u2rdl;46.7;',
+         '!#8|#   .# ##|#  # #. #|#! 7#|#! 5OO#|#  ## ###|!#7;|   $||  $ $  @|! 4$;2ld2lul3r3l2urldl2d5ru;47;',
+         '  !#6|  #  # !#4| ##  . #  #|##  # #O  #|#   # .O###|##O#   ###|#! 8##|##   #! 4#| !#a;|||   $ $|  @   $||! 5$|! 7$;r2u2r2dr2dl3u3dl2rd2ru4ld2lu4rd2ruldl2u;49.1;',
+         '!#8|#! 6##|#! 7#|# # ##  ##|# #O##O .#|# #! 5##|# ###   ##|#  O # . #|!#a;||  $|   $| @|! 4$ $|! 6$;2u2rdu2rur3dr2dlur3u4l3d3rdru4l3u3r2dr2u4l3d3rur2d;51.7;',
+         '  !#5|###   ##|#! 6#|#! 4#.#|# #  O.#|###  O #|  #! 4#|  !#6;|   @ $|! 4$$||   $;r2dldr2dl2ur2u2ldrurdldr2d2r4ulr4d2l2urlul2ur2dldr2d2r2u2d2l2ur;51.8;',
+         '!#a|#! 8#|#  #! 5#|# #   O# #|#.###! 4#|#. O! 5#|###   O ##|  # #  ##|  !#6;|! 5$|! 5$ @| $|! 7$||   $;r2dld2l2ul2ur3d3u3ldld2u3rd4r2d2ld2l2ru2r2u3l2drd4l;52;',
+         '!#8|#! 6###|# #! 6#|##! 5# #|# #   O  #|# . O   .#|!#a;|! 4$|! 6$|! 5$|! 5$  @;2u2ldldulul2du3r2ul2du3r3d5l2u2rdld3r;53.5;',
+         '!#9|#.  .#  #|#! 7##|##O! 4O #| ##! 6#| #  #! 4#| #! 7#| ### O # #|  #  # ###|  !#6;||! 6$|||! 5$|   $ $  $||   @;r2ur2uru2ldl2uru2ldr3dld2rl2u2r3dr3ulu2ru2ldlu;54;',
+         '!#9|# .   # ##|#.  #! 4#|#! 4O # #|#O! 4.  #|## ###  ##| # ##  ##| !#7;||  $@   $|! 6$|   $|  $;ld2rd4r2u2l2r2d2lud2lu2ld2rul2u2r2drd2r2u2ld2ldru2l2u2rdrd3ldl2u;55.4;',
+         '  !#8|###  O   ##|#! 5#   #|#   ###   #|##   #! 4#|#! 7# #|##   # #  #|#O.   ##O #|!#4.! 5#|   !#8;||  $! 5$|! 7$|   $! 5$!|4! 6@;lul3ulul3d3ulur3d4rur2uru5l4dldrur2d;55.8;',
+         '!#9|# #.! 4##|!#5! 4#|#.  #   O#|##  #   ##|# O! 6#|#   #! 4#|!#a;|||! 7$|   $  $|! 5@|  $;r3ur2d3u3lr4d2ldlru2rd3ru6l2urdld3ru2rd4ldl2urul;56.4;',
+         '!#a|#! 8#|#.! 6##|# # ###O #|#! 5!#4|# #   # #|#   O . #|!#9;|   $|   $ $||  $||! 7@;2lu2ld2l5u2r4d3u2ru2rd4lu2l3drl2d2r2l5u2rdlr3du2l2d4r;57.2;',
+         '!#8|#O  .  #|#! 6##|#  #! 4#|#! 7#|# !#4  #|# # .  O#|!#9;||  $|! 5$$| $| @;3u2ru2r2dlu2d2rl2ur3d2ur3d2l;57.6;',
+         '!#b|# O! 4#  #|## #  # O##|#! 8##|#   #! 5#|##   O   .#|#.! 5## #|##! 5!#4| !#7;||! 4$|   $ $|! 9$|   @|! 6$;2d3r2ur2uldlu2ldl3u2rdu2l5d4rur2u4l2rd2rurdldr2u4l2u2l4drdl;57.8;',
+         '  !#a| ##  #! 5#|## #! 4##O#|#! 7## #|#! 4#! 4##|#! 5##  #|#.# # #  ##|# #. OO   #|!#b;|! 7$|! 6$|! 4$|! 8$||! 5$|! 8@;2uru2lu2luld3rulur2d3lurd2r2uldrdlu2ldl2d2rdu2l2urd2u2rdluldl4d2r2u3luld2u3rdl3d2r2ulul2d;58.3;',
+         '  !#9|###  #O . #|#! 4O! 4#|#! 6#  #|#O! 5#  #|#! 6#  #|# #! 4#.##|# ##   #  #|!#b;||! 9$|! 6$||! 5$|! 4$|! 4@$;4u2druru3lu4rur4d4ur2du3l2dl2dr3ulu2ru2r2dlu;60.4;',
+         '!#9|#  # . O#|#  #   ##|#! 6###|#   # .  #|#   ##   #|# ##. O  #|!#a;|! 6$|! 4$ $|  $|! 7@|! 7$;drdl2ulul2ur4drd2lr3u3ldlu3r2uldrd2ld2lu3ru2r2dl2ud4l2urdld4rurd;61.4;',
+         ' !#9|##! 5# ##|#! 8O#|#! 7# #|#! 4O! 4#|#  O#! 5#|#   # ##  #|#.  # #   #|# ###.  # #|### !#7;||! 4$ $| @! 4$$!|5! 7$;uru2r2du2r2d2url2drdl3urdl2d2ru3l3d3u3lul3d;63;',
+         '!#b|#! 4#! 4#|#! 9#|#   #! 4##|##.  # #O #|#  #   #  #|#. OO  #  #|#   #  #  #|#! 6#  #|!#b;|! 7$| $|! 8$|||! 5$  $||  @;3r2ur4u2rd2ul2dr2dr2dl4ul2u2rd6lul5d2u2rdrdr3uru4lul2drdrdr3d2luldlu;63.9;',
+         ' !#9|##! 7#|#.#! 5###|#   . #   #|# ###  # ##|# O##! 4O#|##! 7##|#O! 4!#4|!#7;|   @!|4! 5$  $|  $   $|! 4$;2d2rdrdrd2l3u4d3lu2rdr3u2d3lul2u2r2u3rd2ld3l2drd3r3ul2uldrd2lr2u3rdluldr4d3lul2u;64.2;',
+         '!#6 !#4|# #  ###  ##|#! 4##.   #|#   .! 4###|#  #  #O   #|#! 4O #   #|# #  # O # #|# ##! 7#|!#c;||! 8$|  @$|! 4$|  $! 7$;dldr3u2rdl4rur5d4l4ul2urdld3r2lu3ld4r3l2drdr2u3d4r5ul2dr3d4l3ururldl3d4r3ulu;64.7;',
+         '!#b|#! 4#! 4#|#! 4O#   #|#   ##. O #|#! 4### ##|#! 9#|#  # O#   #|# ##  .  ##|!#a;||! 8$$|! 7@|   $|  $  $;2urdurdl5d4l2u3rdr3ul2ur4drdluldrdl2u3lulu2l2d6rdr3ul2u2rdluldrdl;65.6;',
+         '  !#6|### # O!#4|#   #   # #|##  O   . #|##! 5O  #|#  #   # .#|#! 9#|#  ##  !#4|!#8;|   @||  $$|||   $   $$;2dul3du4r4ldl2dru3rdr3ulurd4ldld4rdr2ulu3rurd3lur;66.5;',
+         '!#9|# ##! 4#|#.O #   #|#! 6O#|#. ##   #|#! 6##|# #! 4#|!#8;||! 5$||! 6$|  $   $| @;u3rdr2uru4l2drd3rul2ur2uldrd3l2r2dr2ul2u2rdluldrd2lr2d3l3uldr2d3r2u2l2r2d3l2urul;66.8;',
+         ' !#9| #   O   #|##  # #  #|#  .#! 4#|#..! 5##|#  ##! 4#|#   O   ##|!#9;|   $|! 5$|! 6$|! 6$$||! 5@;2u2l2ulu3rdu2r3d4l3u2r2d2u2r2dld2l2rur2u4l2d2l2drulur2u5r3d5l3u3r2drd3l;67.4;',
+         '!#b|#! 6.  #|#   #! 4##|# ### #   #|#! 7# #|#  .#O## ##|#   O! 5#|##   O! 4#| !#a;|   $  @|! 7$|! 7$| $||! 8$;3l5rd2lul3d2ruru2luldu2ld2lu5rdr2d2l2drd3ru4l2u2r2u2l3du2l2d3rd2ru4ldlu;67.7;',
+         '!#c|#  .O .! 4#|#! 4###O ##|###  #! 4##|#! 9O#|#! 5## # #|### #! 6#|#   #   !#4|#  ### ##|!#4 ###;| @! 7$|||! 6$|   $|! 7$||! 6$;d2r2dld2ru2ru2rd4ldlu5r2dld2l2u2d2ruldlu3r2u3l3r2d3lul3u3drd3r2u3ldl3ulu2rl3dl2u;70.1;',
+         '!#b|#  O   #  ##|# #! 4#   #|#  #! 5###|## #  !#4| ###   !#5|   # O! 4O#|   #! 4!#4| ###! 4#| #   . .#| !#8;|! 4$|! a@|! 4$  $|||! 7$||! 4$;2ld2lul3dulur2u2ldrur6dr2d2l6u5d2rurdul2ul4u2ldrur7d;71;',
+         '### !#7|# ###  #  #|#! 5##  #|##  O! 5#| # .. #   #| # ##! 4O#|##! 4#   #|#! 4O !#4|#! 4### #|!#6 ###;||  $|! 5$ $||  $|! 4$||   @;2ul2ur2ul4dr2d2lu4r2u2rurul2d2lu2l2u2rdu2l2dl3d3r2u2r2u2l2r2d2lu3d2lurdr2u2r2u3luldl3d3r2ud2r2u2luld;71.5;',
+         '!#8|#  #   ###|# O   ## #|#  #! 5##|#   # ##  #|#   #  .OO#|#! 9#|#! 6# .#|!#b;|||! 7$| @! 7$|! 5$$|   $;2d4r3u2d2r2ld3rdr2ul2ulr2d3l2ul2ur4dr2d2lu4rurdul2u2l2r2d3l2ul2ur4dr2d2lurdrulur;71.5;',
+         '   !#4 !#4|!#4  ###  #|# #  O #  ##|#! a#|#! 5###  #|#O#   ##  ##|# #! 8#|#   O  ..###|!#a;||| $ $   $||   $! 5$|| @;2rur4uldld2rur3d2lur2u2ld2rur2dld2rd2rur3u4l3d2r2l2u2l2ur5d2rul3u4r2dld;71.8;',
+         '  !#6| ##! 4##|##! 6!#4|#! 6O#  #|#! a#|## # O! 5#|!#4 ###.###|#   O#.   #|# #! 7#|!#b;||| $   $|! 5$ $||| @|! 6$;2rd3ru2rd4l2ru2r2u2lul3r2l2uldl3d2u2rd4r2uldrdlul2du2lu2rd2r2uldrdluldu4l4d5ru2l;72.3;',
+         '  !#8| ##! 4#.##| # O! 5O#|##   ## . #|#! 4#   ##|###! 6#|#! 5O ##|### # # #|  !#7;||! 6@|  $$|   $$|! 5$;2l3d2r2lu2lur3d4r2ur2u4l2dld3rurudl2drulurd3l3u3rdrudl2dru;72.4;',
+         '!#b|#! 5#   #|#  O   O.##|#! 8#|#   ## # #|#   ##   ##|###  ##  .#|#! 5### #|###   O!#4|  !#6;||! 5$|! 5$|! 8@|  $$  $;u2lulu3l3dr2d3u4r4l3dr2dl6u5r3dldr3u5ld2ldrur2dr2dl5ulu5r;73.2;',
+         '   !#6|!#4! 4#|#! 7###|##! 4O   #|#! 4#! 4#|## O #! 4#|#.##. #  ##|#! 9#|# O! 4# ##|!#a;|! 7$||! 8$|! 7$|! 8$@|! 7$;2u2lrdl2duluru2lul2du2rd3rdluldr2d6l6r2uldrd3luldrd4lu6r4u3l2d;73.6;',
+         '!#6|#! 4##|# #   ###|#! 7#|#  O O  #|#. # # .#|##! 4# #| ##   .##|  !#6;|  $|   $$|! 5$|! 7@|  $;u3l3d2lul2u4r4l2u2rdu2l4drd2r3urul4d2lul2u3rur2d2ruld2l2urdld2rurdu6l2u2rdu2l2d2rur4dld2ru3l2u2d2r3u2lr2u2l3d;73.7;',
+         '  !#8|  #  .  O#|  #! 5##|  #  #   #|### ##  ##|#.O! 5O#|#   #! 4#|## ##! 4#| !#9;|! 7$|! 4@  $|||! 7$|! 6$|! 6$;u3rdl3dl2dr5urul5d2rd2l3urdul2ur2dl3d2ruldlulu2l3u3r2drd4l2rdrd2ruldluru5l;74;',
+         ' !#9| #! 4O  #| ###! 5#|##   # ###|#.   .   #|# ## ##  #|#  #! 5#|#.   O  ##|!#9;|! 5$|! 5$||  $|! 7$|! 7$|! 7@;lu2l4urlu2rd2l2d4r2d2l2r2u4l3d2lul2uru2rd4r2d3l3r2uldrd2lr2u3l2d4u2rdu2ld2ldl3d3r3u2l2r3d2rul2r2ul2u2l4drd3l;76.1;',
+         '!#8|#! 4O !#4|#! 5#. .#|#! 4###  #|##! 4.   #| # O # #  #| #   #! 4#| ##  #  ###|  !#7;||  $| $|  $! 4@||   $! 4$;rdrd2ldl2ud2r2u4l3dl2ulu6r4l3u3ld2rur2dld4r5lur2u2ld2rurdl2d3r2d2r3urul3dr2ud6l2urdld2r;76.3;',
+         '!#c|# ##! 7#|# # ##! 5#|# O  # ##  #|#   #! 6#|#! 4O   ###|#  O ## ##|#  #   ###|#! 6..#|!#a;||! 7$ $$|! 4$|! 7$  @;2u2d2ld2l4u2rdlul3d3u3rdr2d3ldlru3r2uldrd2lr2u3l2d2u3r2d2ld4lul3dld6rlu2l2u3ru2r2u3l2drd4lul3dld5r;81.3;',
+         '!#9|#! 4.O #|!#4 .  #|## #  . #|#! 4#  #|#! 5O #|#! 4#  #|!#9;||! 4@ $|! 4$|   $|! 4$  $;d3ruld2l2urdldrur3d2l2u3d2lu2r2u2r3dr4ud3l2drl2u2rdr2dl3u2d4lurd3r2u2ldld2rl2ur2ul3dldr2u3ruldludrdr2dl3uruld2l2drl2u2rdr2dl2u;83.4;',
+        ],
+        // ── 2 · Le parquet ciré : 80 niveaux
+        ['1,2,3,4,5,6,21,7,22,23,8,9,24,25,26,10,27,28,29,30,31,11,32,33,34,12,35,36,37,13,38,39,40,41,42,43,44,14,45,15,46,16,17,47,48,18,49,50,19,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,20,74,75,76,77,78,79,80',
+         '  !#6|###~   #|# .~   #|#  ~   #|!#8;||! 5$|! 4@;2ru2l;5.2;',
+         '!#7|#   ~ ##|#   ~  #|#~   . #|!#8;|! 5@|   $;3ldru2rd;7.6;',
+         '!#8|#  ~~ .#|#! 5~#|#! 6#|!#8;||   $|   @;ulu3r;9.6;',
+         '  !#5|  #   #|###  ##|#~   ##|#~ # ~##|# .~ ~ #|!#8;|! 4@||   $;4d2l2urur2drdl;9.6;',
+         '!#8|# #  ~ ##|#! 4~ ~#|#! 6##|##   ~~ #|#! 4.# #|!#9;||   $|! 4@;2uldld2rurd;12.2;',
+         '!#8|#~   # #|#! 4~~#|##! 4~#|#~~ ~# #|###   .#|  !#6;|! 4@||  $;3d2lur2u2ld2rur3dld2r;15;',
+         '!#8|#   .~ #|#. ##~##|#~! 4~#|#   ~~##|#   # #|!#7;|||  $@|  $;dl2ulu2rl4dlu;23;',
+         '!#a|# # #~ # #|#  ~#~   #|##  ~  .##|#.~  !#4|##! 5#| !#7;| @|! 6$||! 4$;drd5ruld3l2drulu3r2uldrd2ld2l2urdrdl;23.7;',
+         ' !#5| # # ###|##~  # #|# ~#   #|#! 5.#|#!~4 ##|#! 4. #|!#8;|||! 5$@|  $;l2d4lu4r3l2u2r3dldr;25.2;',
+         '!#7|# . ~ #|#   !#5|##  ~   #|#   ~~~##|## ## .~#| #! 6#| !#8;|||   $|  @|! 5$;urdl2d3rur2u3ldl2u2d3rurd;28;',
+         '!#7|#.~ ~ #|#.! 4##|## ~  ~#| ##~  ~#|  #~  ##|  !#5;||   @ $|! 5$;2d3ruldlul2u2rd3ldrd3ruldl2uru2l;30.3;',
+         '!#9|#.#  #~ ##|# .  ~   #|#~#~~#   #|#~! 4# ##|##   ~~~ #|#! 4!#5|!#6;!|4! 4$  $|| @;ru2rud3r2ulu4lr2d2l2u5rd2ru5l;31.8;',
+         '!#7|# #~. ###|#   ~   #|#.   #  #|#  ~! 4#|### ## ~#|  #~ !#4|  !#4;||  $@||  $;d2lurdld4rl2u2rdr2dl2uru2lu2ldl2d2r2ud2l;34.2;',
+         '!#9|# . ~   ##|# ~#! 4~#|!#5! 4#|   ##! 4#|   #~~~ .#|   #  .###|   !#5;| @ $|! 5$ $;4r4dldr3u3rulul3dld2r4u4l;42.6;',
+         '!#8|#  #  .!#4|#   ~  ##~#|#  ~   ~  #|#~ ## .~ ~#|# #~  ## ##|##  #! 4.#| ##~#  !#4|  !#6;|||! 5$   @|! 6$||! 5$;4l2rdr2d2ldl5u2dru2r2d2u2lu2lurd2ld2rurdl3d3r;45.1;',
+         '!#a|#~   .  ~#|#..  ~~ ~#|#! 5#  #|#~# ~ # ~#|#  ##~   #|!#7 ~#|! 6!#4;||   $|||! 6$$@;dl3ur2u2ld4ldrd2rdrl4u3rdl2dr2dl3urul3d2l3u2l;45.6;',
+         '  !#7| ##... ~##| # ### ~ #| !#4~ ~ #|##~  ~   #|#! 6###|#~   ~~#|!#8;!|5  $ $ $|   @;rud2r4uru3l2r4d3lurd2r3uru2lr5d5lu2rdrulurd2r3urul;46.4;',
+         '  !#8|  # #..# ##|###! 7#|#~! 4~ ~##|#~! 4#~###|###! 7#|  #  #~ ~ #|  ###.  ###|! 4!#5;||! 7$|! 5@||! 6$ $;2drl2u3ruldludl2drdrud2ruld2lul3u3rdl2drdluldrdl2ul3u;47.3;',
+         ' !#9| # . .   #|!#4~ ~#~#|#   #  # #|#! 4#.~ #|##  #~  ##| #! 4~  #| ##  ~~ ##|  !#7;|! 6$||! 5@||  $|! 4$;rd2r3u4ldrdr4d3lu2r3lur2u2ldrur2dld3rdr4u4drul2u2r3u2l5drul4u2r3dl;48.9;',
+         ' !#8|##  ~~  #|# ##! 4##|#.# ~! 4#|#.~ #~   #|#~   ~  ##|#~## ~   #|#.   ~ # #|!#a;|   @|! 4$ $||! 7$;rdu2r3du2rdld5lurururdrdrd4lr2d3l3u2rdl2r2d3l2u3rd2rd4l;62.7;',
+         ' !#6|##~  ~###|# ~! 5#|#! 7#|#  ##   #|#.~ ~.  #|!#9;||   $| @||   $;u3rur2dr2d4l2u3rd;22;',
+         '!#6|#~ #~###|#.  ~  #|#~   .##|#~  ~ ##|#! 6#|### # ##|  !#5;|||   $|   $|  @;ururu2l3d3ru;23.3;',
+         '!#8|#~~ ~~.#|#~~#  ##|#~~   .#|#! 6#|##! 5#| !#7;!|4! 4$$|   @;r3u2drdrulu3l2u2r;23.5;',
+         '!#9|#! 7#|#   #  ##|#!~5. #|#   ~~  #|# #  . ##|!#8;|  @|  $   $;2dldr3u4r2d4ldrd3rud2l2urd;26.2;',
+         ' !#7| #.  ~ #|###  ~~#|# ~##. ##|#! 7#|#~! 4# #|### #  ##|  !#6;|! 4@|||  $  $;drdrdld2lurdr3uru3ld2r3d4lu3rdru;26.5;',
+         '   !#4|!#4  #|#   ~!#4|#.~ ~~~ #|#! 7#|#.! 5~#|!#9;!|4 @  $|! 4$;u4rdlrd2ludlu2rul;27;',
+         '!#a|# ~## .# #|##~#! 5#|#~   # #~#|#  #~  # #|#   ~  ~~#|#~ .~   ##|!#9;||! 4@||  $|   $;d2l2d3rdr4u3d5ldr;28.2;',
+         '  ### ###|  # ###.#|### #  .#|#! 7#|#! 7#|##  !~4#| #  ## ~#| !#8;|||! 5$|  @|  $;u4rdr2u3d4ldlur2u2ldrurdld4rdr3u;28.4;',
+         '!#9|#  !~4 #|#  ~! 4#|#~ ~! 4#|#  ~ .~~#|#! 5. #|!#9;|  @|  $|  $;ldrdu3rur2d5ld3r;28.8;',
+         '! 4!#5| !#4   #| # ~! 4#| ##!~4 #|###. #  #|#! 6.#|# #  #  #|!#9;||! 4$||! 4$| @;3rulurlurd2rur2d3u2ldrdlu2ld;29;',
+         '!#8|# ##   #|#~! 4###|#! 5# #|#  ~ #  #|#.  !~4#|# ##   .#|!#9;|||! 4$|! 4$||! 4@;ul3u2rdlul2dld2rud2rurd3lul2u2rdlul2drd2l;29.6;',
+         ' !#8|##~ . # #|#   #   #|#  .~   #|# ~~   ##|###~~#  #|  !#7;||! 5$|! 6$||! 7@;l2u3l2u2rdu2l3d3ruld2lu4ruld4l2u3rdu3l2drulur3d3rul;30.3;',
+         '!#8|#..#   ##|#  ###  #|#   ~   #|#  ~~   #|#~~ ~#  #|#   #  ~#|!#9;!|4! 6$|   $|! 5@;ruru3ld2l3u4dl4u;30.8;',
+         ' !#4 !#4|##  ###  #|#!~4#  ~#|##~~! 5#|#   ~ !#4|#! 5~# #|#..! 6#|!#a;|! 7@||! 7$||! 4$;drd4l2drd3l2ur2ul3d;31.1;',
+         ' !#9|##! 4.  #|# ~~~ ~ ~#|# ~  #  .#|#! 8#|#! 6# #|#   ~#~# #|!#a;|  @||   $|! 5$;2drdrudrdru2l2ulu2rdl2d2rud2l2u3rurd;31.9;',
+         ' !#8|##   ~. #|#~! 6#|#~#  ~#.#|###  ~###| #   ~~#| ## ~ ##|  !#5;||   @|||   $$;2d2r2dludl4u2drdr2ulu2rurd5lu2r;32.8;',
+         '!#8|#~  #  #|#! 6#|#~  ~~ #|##  ~ ##| #.~~ ##| ##~.  #|  !#6;||  $ $||  @;ulurur2durd2r2ul2d3ldrur2dr2uru3lul3d;33.4;',
+         ' !#4 ###|##  ###~#|#~~   # #|##! 6#|#~ ~! 4#|#~! 4~##|###   ..#|  !#7;|  @|! 4$|   $;2drd2r2uldld2rur2dldr3u4l2ur3dld3rurd;34.4;',
+         ' ###| #~!#5|##  ## #|#   ~  #|## #.  ##|#~! 5.#|#!~5###|!#7;||  @|  $$;2du2rd2ru3luld2r3d3lu5r2u4ldu2r3d3lu2rdru;34.7;',
+         '!#8|#~~ #  #|#! 6#|#~ ~# ~#|#~#   ~#|###! 4#|#..  ###|!#6;|| @   $|! 5$;d2rd3r2ul2d2ulr2drd2luldrd2lr3ul2ur4drdl;35;',
+         '!#9|#  #! 4##|#  ~~ #~ #|# ~! 6#|# ~ #! 4#|#   .~# ~#|#~.# ~   #|!#a;|||   @   $||! 7$;2drd3ruru2l2ru4lul2dldr2u3rdr2d2l2uru2lu2l2druruld2l2ur4d;35.8;',
+         '!#9|# .  ~~~#|# ##! 4#|#! 5~ #|# ~! 5#|##  ## ~#|#   . ###|!#7;|| @|! 4$||  $;u3r2dl3dl2ulu2r2l2u3rdr2dl2udl2dldr3ururu2l;37.8;',
+         '!#9|#  .~ # #|##! 6#|##~   #~#|#  #~  ##|# !~4  #|###.   .#|  !#7;|! 7@||! 4$$|||! 5$;d2ldu2ldl2drd3ru2l3udrd3ul4d2rd2l;38.8;',
+         '! 5!#5|! 5#~ .#|! 4##  ##|! 4#   ##|!#7  ##|#~## ~  ~.#|#! 4~  ~~#|!#4.   # #|   !#8;|||! 6@$|||! 7$|! 6$;ur2dr2dl4ulur6dludl2u2r;42.1;',
+         '!#a|#~~ ~ #  #|# #! 6#|### ~! 4#|###~# .# #|# .~! 4##|!#5~  .#|! 4!#6;||! 4$|   $||! 5$@;dlur3ululdldru2r3d3l2u2rdu2l2d2rurdld2rulul2urd;44.6;',
+         ' !#a|##   .##  #|#  ~#! 5#|#~.~! 5~#|#~~# ##   #|#  # ##~~~#|#~~~ #  # #|#~#   .~# #|!#b;|   $|! 8$||! 7$||! 9@;u2luru5lul3dldr5u2rl2dr3dld2rl4u5r2uldrd5l;45.1;',
+         '### ###|# ### ###|# #  ~~~#|#! 6.#|#! 5# #|#   ~  ~#|#.  ~.###|!#7;||| @ $|  $|  $;drdur2dl3u2rdu2rl2d2ldr;46.5;',
+         ' !#6| #..  ###|##! 4. #|#  ~ ~~ ##|## #~~~ ~#|#   #~   #|#! 5## #|#  # ~!#4|!#7;||! 7@|! 4$  $|||! 4$;2drdl3u4ldl3d2rdr4ul2ru2ldludrdr2d2lul3ud2rd3rdl2u4l3d3r3ulur;46.6;',
+         '!#9|#~#~#~# #|# #  ~#.#|#~   ~~ #|###! 5#|#! 5###|#~~~  . #|## #  ~.#| !#8;!|4   $  $@|! 4$;2lu2l2drur2dldr3u2lurd3rud2ld3ld3r;47.5;',
+         '  !#8| ## #! 4#|##! 7#|#.  !~4 #|##~ .! 4#|#~   #  ##|# #! 5~#|#~~  ~ .~#|!#a;||! 7$|||! 6@|! 5$$;d3u2rul2d3l2drdr2ur4uldrd5l5rd2l;48.2;',
+         ' !#8| #.! 4.###|##  ~ ~~~ #|#   ~! 4##|###   #  ##|# # ~#! 4#|# # ~~   ~#|#.  ~ ~~# #|!#b;|||   @  $|! 4$|! 8$;3ru2r3dulu2d2rd5l2udldrd2lr5u2ru2l;49.2;',
+         '  !#8|###  !~4#|#! 4# ~~#|#! 6~##|#! 4# ~.#|# ~! 6#|# ~##  .##|##~ # .  #| !#9;||! 4@|   $$$;2du2rurd3ldld2rlu2lu4r3d4urdldrd;50.2;',
+         '!#9|#~! 4.~#|# .~ # ~##|# ~~   ~~##|#.~#  ##  #|#! 4~ ~###|# ## ~  #|!#5~  #|! 4!#5;|  @|||! 4$$||! 6$;4d2r2u2dru3druruld2lu2l4u4r2d2lulu2rl2dr2dlurulu3ldu2rdr2d2l2u;50.3;',
+         '!#8|#  ~ # !#4|#! 9#|#~ #  .. ##|#  !~4#~##|## #! 4#~#| #! 7.#| !#a;!|5! 4$$ @|! 5$;lu4l2d2ruruluru2lul2du2r4d2rud2rlululuru4ldld3rd2ru;50.6;',
+         '!#b|#~ ~~ #~  #|#  ##! 4##|#! 5#   #|#~~~ # ~ ##|#! 4. #  #|# !~4 ~  #|#.! 6#.#|!#b;|||! 4$   $@|||! 6$;luldu2ld2l2d3rurur2du2ldl2d2rul2rurd3lu5ld4ur2dld3r;50.8;',
+         ' !#7|## ~~# #|# # #  ###|#! 8#|##.! 5~#|# # #   ~#|#~ ~ ~  .#|# ##~## .#|!#a;|||   $ $ @|! 5$;d2l2d2l2ulur3d2r2u2l3r2uldr3d3l3u2rld3rur3d2u3l2urdld2rurd;51.4;',
+         ' !#7|##~ #~~##|#~ .  # ###|##! 4~  ~#|#~##  # #~#|#~.  #~   #|##! 4###~#|#~ ~~! 4.#|!#b;|||! 5$|! 4$  $|||! 6@;lul3u4d5r4u4lul4dld5r3lul3u5r2d2lud2r2u4lul3dl2d2ru2ldlu;53.2;',
+         '!#c|#! 4.   .~#|#~ ~! 6~#|# #~ .   ~~#|#! a#|#  ~#  ~ ~~#|#  #~ ~### #|#.~ #  ~  ##|!#b;|   $   $|! 9$|! 6$!|4! 9@;3l3urul2u2r2d2ru8lu2r3l5d;53.3;',
+         '  !#6|###~~ ~###|# ~  #  ~#|#  ~! 5#|#~.#! 4~#|##  ## #~#|##! 5###|#.. ~###|!#6;||   $||! 5$$|   @;d3r2uru3ldrul2uldl4drdlu4r2uruld2lulul4d4r3u2lu2ld;53.5;',
+         '   !#8|   #~~  ~ #|  !#4   .#| ##~ #~~~.#|##~ ~#   ##|#! 7~ #|#~! 5.# #|#~ # ~~ #~#|!#b;|! 6@|||   $||! 4$$;6d2lur2lu3r2l2uldld3r2d2r3u3d2l2url2d2r3ulurlu2r3d3ldr;54.5;',
+         ' !#5 ###| #.. ### #|###  ~~~ #|#  . ~~~##|# ~! 6#|# ###! 4#|###~  ~ ##|  !#7;!|4   $  $|! 7$|! 5@;uru2druruldluru2lu2ldld2rl2u2rd2ru3lrdr2dl2urul2d2l2u2d2r2ululrdr2d2l2u2rdl;54.8;',
+         ' !#9| # #!~5##|##! 5#. #|# ##~ ##..#|##! 4~   #|# ##! 6#|#~! 5~ ##|###! 5##|  !#7;!|5! 4$$|! 5$|! 6@;2luru2drulu2rdr2ur2ulu2ldldl2du4ru2drudldld4lurdr2ulu3rdru;55.1;',
+         '!#9|# #! 5##|#. #! 5#|#  ~~#~  #|# .~~ ~~ ##|# ~  .~ ~ #|###~## ## #|  !#6 ##|! 7###;||! 4@$ $|! 7$;u2rdlr2d2r2uldul2d2rd3lur3u2ldu2rdlr2d4ldl2ud5r3u2l2dl2drl2uru2r2d2l;55.1;',
+         '  !#4|  #  ###| ##! 4###|##~  #.#.#|#~~~#! 4#|#~~~! 4~#|#.! 4~  #|!#a;||! 4$|||! 4$|! 5@ $;2lu3r3u2luld3r2d2r2dlud3luru2rdru2l2u3l2dld3rd3l4r2u;55.2;',
+         ' !#9| # ~.##  #| ## .  . #|##! 4#  #|#! 6# #|#~~## ~  #|# ##~ ~ ~#|!#4  # ##|   !#6;||! 7$||! 4$|! 5@ $;d3r4u4ldldr3uld4rdr3d2lul2u3d3ruld2l2ud3r3u3l2rdr2d2lululu2rl2d3lurdru;56.2;',
+         '!#b|#   ~! 4.#|#.  ~ #   #|# ~   # ~ #|##  ~   ~.#|#   ~   ~~#|##  ~   ~ #| ###~~  ~ #|   !#8;!|5! 5$|  @$ $;u2rdrud2r2u4ldlu2d5rdrudr2ul3ulur3ld3l;56.8;',
+         ' !#9| #   ~.  #|##   ~~~##|#~.  ~ #~#|#.  # ~  #|##! 4~ ~#| # #  ~ ~#| ###~ !#4|   !#4;|||! 6$||  @! 4$|! 4$;3r2dlur3u2l2drd4ruld2l4urdl3d2ruldl3ul2url2dr2d2ruldluru3luldrdlu4ru3luld;57.2;',
+         '!#9|# . ~~  ###|#! 9#|###~  #  .#|#~~~   ~ .#|#  ~#   # #|# #~~ ~~  #|## ~#~~## #| !#a;||! 4$$|||! 7$ @;u2ldu2lulu2d3r3u2l2d2u2l3d4ru2r3d2l2url2dldl2ud2l2u3r2d3r2u2d2l2ur;58.3;',
+         ' !#9|##~#.   ~##|#~! 4#   #|#~  #! 4~#|# ##   # ~#|#  #~   ~ #|#.~ . # ###|#  #  # #|!#9;||  $|! 7$$||  @;l3u3ru3rdr2dulrdrd4l3u2dldrd2lru4r2u2lr2u2l3drdluld;59.4;',
+         '!#b|# ## ~ ~~ #|#. ~.#~   #|#  ~.! 5#|#~! 4~# ##|#~! 4~   #|!#4~! 5#|###~ ## ~##|#~   #  ##|!#9;!|4   $|! 7@$|! 5$;d2ru3lu2l2dr2u2dr3ul2d2lud5r2dluru3l2ur2u2ld2l2d2rudr2dl2u;59.5;',
+         '  !#8|  #.   ~~#|!#4 .# ~#|#  ~#   ~#|#~  #   .#|#~  #   ##|#~~  ~  ##|## # ~ ~ #| !#9;||! 4@|! 7$|  $$;rd2rurdl3d4lu2l2urdur2du2ldrd2r2l2urdld2rdr5u5dr3uruldlu2r2u3l;60.5;',
+         '  !#4 !#5|  #  ### # #|###  ~! 4.#|#   ~#  ## #|#~~  #   # #|#~~ ~! 5##|#~ ~! 4# ~#|##.~! 6##| ## .#   . #|  !#a;||   $||! 6$|! 8$@|! 9$;2d2ulul2dul2u5d2ru4l5u5r5lul2dldrur4d;60.8;',
+         '!#8|# ~ ~ ~###|#. .#! 4#|# ~#~  ~ #|#  ~~ ~  #|##~#! 5#|## ## # ##|#  .   ~~#|!#a;||! 7$|! 5$|! 7$|! 5@;3ru3lr2uld3ruld2l2ur3drdlr2d5l3u2ru2rdld4u2ldluldu4r4d2r2d5l3u2rdrdu2r2d3lr6u4ldr2dlu;61.6;',
+         ' !#6|##~ #.##|#~~  .~##|##~ .   #| ## #  ##|## ~#   ###|#! 5# # #|##! 5.~~#| ##!~4 ~ #|  !#9;!|4! 6$||! 7$|   $ @ $;d2l4u4d5ru2ldl6u3ldru2r3d2rdu2l2urdl4d3rul2ulr3d2lurl4u;62.7;',
+         '!#c|# .! 4~~  #|#~~  #! 4##|#  ~  #   ##|## ~! 7#|#. ~ ~#  ~ #|#~ !~4! 4#|## #~~  !#4| # # .! 5#| !#b;|||  @! 4$||! 8$|  $;2dld3rd3r2ud2rulul2u2d3lu2ldrdld5ruru2lr2uru5l2d2rd;63.1;',
+         '!#a|#.! 5# #|#   #~ # ##|# .! 4~ ~#|#   ##! 4#|#. #  #~###|#~~ .  #  #|#~#~ ### ~#|# ##~! 5#|!#b;|! 4$|   $  $|! 4$|   @;u3rl2u2ldul3r2d3luld5rd3ru6lul3dld2rl3uld2uru4rdldrd3ru6l;68.6;',
+         '! 7!#4|  !#6  #|  #~ # #  #|  # ## ~  #|###   ~~  #|#.! 4~ .##|# ..  ~ ##|##  ##~ #| !#8;||! 8$||! 5$  $||! 7$|   @;3u3rurdu2rdld6ld4rdrul2u2rd4luldrdlu3r2u3r2ul2dl2d3lu2rurdu2rdld4lur2ldu3ru2rd;71.7;',
+         ' !#b| #! 7. #| #! 6~  #| ## # ##   #| #  #~~. #.#|!#7.   #|#~~~   ~~  #|#!~5 ~~###|### ~ #~ #|  !#8;|! 7$|! 7$|! 5$  @$;u2lur3ld4r2d3lud3r2ulu3ldr2d2rd3r2ulr2d2lu3l3u2rdr2d3l2u2r2l2d2r2d2rul2u2r2uldr3d2lu3l3u3r3d2u2r4d3lud2rul2ururd;74.5;',
+         '!#4! 4###|#  !#6 #|#  .! 6#|#   ~~~ #~#|# # ###~.##|#! 5# . #|#~ ~! 4. #|#~! 4##~##|#~~~#! 5#|#~~~! 4###|!#9;||  $! 4@||   $|   $||   $;4d2lu2lu2dld2ru3lurdru2l3urd2ru3r3d2u6l2d2ru2d4r2lu4l2u3ru3r3d2u4l6d2ru3r3ul2u4l3d4r3ldl2d2r2ulu2rl2d3r2u2d3l2u2r;79.3;',
+         '   !#8|   #  ~ ..##| ###  !~4 #| #~# ###  ~#|##! 5##.~#|#!~4  ~  ##|#! 8.#|##  ###  ##| # ~  # ##| !#8;|! 5@|||! 5$|! 6$|! 6$|  $;dl3d2rul2d2rurl2drur3u3d2lurdr3urul4d6l2dlur2u2ld2ru6r3ulu4l3dld5rdr3ul2u4ldrl3d5r2ulud2ru5lul3dld5rdru6ld5r;92.7;',
+        ],
+        // ── 3 · Les sens uniques : 80 niveaux
+        ['1,2,3,4,5,21,22,23,24,6,25,26,27,28,29,30,7,31,32,33,8,9,34,35,36,37,38,10,39,11,40,41,42,43,12,44,13,45,46,47,14,15,48,16,17,49,50,51,52,53,54,55,56,57,58,59,60,61,18,19,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,20,77,78,79,80',
+         '!#7|#! 5#|#! 5#|#.  < #|!#7;|| @|   $;4rd3l;5.2;',
+         ' !#5|##   ###|# >  . #|#! 6#|!#8;||   $|! 6@;5lu3r;5.2;',
+         '!#8|#.! 5#|#! 4> #|###! 4#|  !#6;|   @|! 4$;2dru2ru4l;9.2;',
+         '!#8|#! 6#|#v! 5#|#  ##^##|##! 5#|# .<   #|!#8;||! 5@||   $;3l2d2rd2ru3l2r2u3l2d;12.6;',
+         '!#8|#>  ## #|#! 6#|## > . #|#! 6#|#! 5##|!#7;|  @|! 5$;2d4ru3lul2d2r2d3lu3rdru;15.9;',
+         '!#9|#! 7#|#! 6<#|###^#v  #|##.! 5#|#! 4.  #|!#9;||! 4$|! 7@||! 6$;2dlu3l2u2rur2drd4l;23.4;',
+         '!#5|#^# !#5|#   > # #|#.   ##v#|##>  #  #|#! 7#|###.! 4#|  !#7;||! 7@||! 4$|! 4$;4d4lu2r2l2urdl2d2ruldl2uru2lr3d4ru3luld;30.3;',
+         '!#7|#.! 4###|#! 7#|#  ##  v#|#.^#! 4#|#^##   ##|!#8;||  $|! 6$||! 6@;ul2urdu4lul2du6r2dldl2uru4ldlu;30.6;',
+         '!#9|#.  .## #|#v#  << #|#! 7#|#! 7#|#^  #   #|!#9;|||! 4$|! 5$|! 5@;ulud2rul2ru3lu3l2d2ruru2lr3dr2u;31;',
+         '!#6|# <  #|# #  ###|#! 6#|#   . v##|#^##  >.#|!#9;||   $| @  $;d4ru2lr2ul2d2u2l2drd2rurdldr2ululdldru2r2dr;34.6;',
+         ' !#6| #.   ###|##v>! 4#|#! 7#|#  # v. #|## # !#4| !#5;||! 5$|   $| @;u4rl2urd2r2dluru2lu3l2d2rudr2u2lrd2rd;34.9;',
+         ' !#8|## .! 4##|#! 8#|!#5   ##|  #^. vv##|  ##! 5#|!#4   ^ #|# ##v  .##|!#9;|! 5$|! 5$|! 7@|! 5$;2l2dldrurdldr2ul2ur2ul3d3uldrdr2dldlu;41.2;',
+         '!#9|#   # ^ ##|#^! 4. v#|#   .   <#|#  .# !#4|# # v  #|##  #  #| !#7;|||  $$ $| @;rul2u2rdrdlu3rdlu2l2d2lurdru2l2ur2du3r2ld2ldr;41.8;',
+         '   !#7|!#4^  # #|#! 8#|# #<  v ##|#   #  .#|# # #   ##|#.   <   #|!#a;||! 4$ @||! 5$;3dludrd3l2u2l2u4rur4dululurur3dr2dlud4lr2u2l2u3rdrdr;47.6;',
+         '!#a|#.! 4^^ #|#! 8#|# .! 4^ #|#  v! 5#|#v   !#5|#.! 4#|!#7;|||  $ @|! 7$|! 4$;2lul2dr2d2r4uru3ld6r2d3lu2l2druru2lu2l3d;48;',
+         ' !#7|##  .# ##|#   v#  #|#! 7#|## ^! 4#|#v#! 4v#|# ##  v##|#.! 5.#|!#9;|||   @|! 4$||! 4$|! 5$;2r2dlurul2dl3ulur2dr2d2r2d2l3u3d2l2r2ul2u2rd2r2uldrdlul3dld2r;49;',
+         '!#a|#  <<! 4#|#! 7##|#! 5!#4|##>  #   #|# .  . ###|# v! 5>#|#! 6.>#|!#a;||   $|! 4$!|4   @$;3r2u2lululu2r2d2uru2rd4l3dr3uru3ldldrur2drdl;49;',
+         ' !#a|## #! 6#|# >#. #  ##|#v##! 4##|#  . .  ###|#  # >  > #|#   #>! 4#|#  >   # ##|!#a;|! 4@|! 7$!|4! 6$$;3r2dld4l3d4r3ud3rd2lulul3u2r4d2u2ldlud2l3d4r2uruld3rd2l3u3ld2l3d4rur2u3l3r2dlurul;55.9;',
+         ' !#9|## #   < #|#! 5#  #|#^   #   #|# .# .#  #|#! 8#|#>  >.  ##|!#9;||  $|  $| @! 5$;2ur2d2urdldld3rurd2ld2ru3r2uldrd2lr3uru4l3du2l3d3ru2ldlu5rdl;57;',
+         '!#b|#! 4< ## #|#^ < . .. #|#! 5#># #|# ^! 4#  #|### #! 5#|#! 6^ ##|###.! 4##|  !#7;|||   $|! 4$|! 5$  $|! 4@;r2ul2u2ldr3d3ul2u2rd5r3d3lulud2luru3r3l2drulu2rl2dr2dl3u;67.7;',
+         ' !#8|##! 6#|#  ##   ##|#<  ###  #|##  #   ##| #. #  v>#| # . <   #| !#9;|! 6@|||  $|! 6$;dr2dldur2dl2ur3u5l3d3u3rd2r4d3l;19;',
+         '! 4!#4|  ###  ##| ## .>  #|## #! 4#|#! 7#|# >#  v.#|# v! 5#|!#9;|||! 4@|! 4$|! 5$;rdr2dlul2ud2rurd;22.2;',
+         ' !#5|##^^.#|#   .###|#! 6#|#   ^ ##|## # ##| !#5;||   $|  $||! 4@;2uld2lururl2drurud2lur;22.9;',
+         ' !#8|##.! 5#|#  <^^ ##|#! 7#|#! 4## #|#.  <  ##|#   ## >#|!#9;|! 4$||! 5$|! 7@;u5lul2du4r2u2l;23.1;',
+         '   !#5|   #  ^#| ###   ##| # # #  #|##^  <  #|#! 6v#|##  ..  #| !#8;|||! 6$|! 4@|! 5$;2u2r3dlru2ld2rur2dl;23.5;',
+         '   !#5|  ## ^ #|  #.   #| ##>   #|##! 4.#|#! 6#|#! 4> #|!#8;|! 6@||! 5$||! 5$;2dldlu2dr3ul4d2ru;24.6;',
+         '!#9|# #  #  ##|#! 5> .#|#<! 5. #|#! 4# # #|##   ^  ##|#   #   <#|!#a;|||! 5$|   $||  @;2uru3r3l2dr2ulu4r;28.5;',
+         '!#8|#! 4. #|#   ^# #|# # > ##|#! 6#|##.<   #| !#4 ##|! 4###;|! 4$|! 6@|   $;u3l2du2lu3rld2l2d3rlu2rdrd3l;29;',
+         '!#9|#v # # <#|# >   # ##|# #^v! 4#|# #   .  #|## ##! 4#|#! 7.#|!#a;|||! 5$$||! 5@;u2l2u2rdul2d3rul2r2du5l2u2rdul2dr;29.6;',
+         '!#9|#! 6.#|# vv! 4#|# #! 5#|##! 6#|#   # ###|# . < #|!#7;|||! 4$@|! 6$;2rd3lr3u2l4d2u3rdr2u2d2l2d2l;30.1;',
+         ' !#8|##! 4#<#|#! 4^# #|# ##! 4#|##<! 4.#|#! 6.#|!#9;||   $|! 6$|! 5@;2ru2l2ul3dld3r2ul2u3ldrur2dr2d2lu3r;30.3;',
+         ' !#7|##! 5##|#.#! 4^#|#! 4v  #|#.>! 5#|#! 6##|#! 5##|!#7;!|5 @ $$;d2r2uru2lrd2rd2ld2l3ud2rdldlu;30.5;',
+         '!#7|#   # ###|#.  #   #|#.#! 5#|#! 7#|# <  ^###|### v #|  !#5;|   @||! 5$|! 5$;2d2ru2rd3ld3l2u2rdrd2lrd2l2ud2ru3rd4lrd2lu;30.5;',
+         '!#a|#   .   .#|# #! 6#|### #^  ##|#  >^   ##|##   ^   #| ##! 6#|  !#8;||! 5$|||! 6$|! 4@;2r3udl2uruldrdrulur;31.6;',
+         '!#a|#. .  v  #|#  #! 5#|#! 8#|#! 6<##|# <! 4^##|#   # ## #|!#a;!|4   $@|! 4$;2lrd2l3u2d4rdlu3l2d2r2ulurdr2urul;31.7;',
+         '!#a|# .#^#   #|#! 4<   #|#! 8#|##   ### #|#>.  #< ##|##! 5##| !#7;||! 6$$||   @;u5r2uld4ldlud4ru2rd5lul2d;32.8;',
+         '!#8|#  ..  #|# < #v##|##! 5##|#! 4# <#|#! 6^#|#  # # ##|!#8;|||! 5@|  $|   $;3ldl2druluru2r2dl3u2lu2r3d2l2drulurdr3u;32.8;',
+         '!#9|# v#  # #|#.! 4# #|#   <   #|#  .! 4#|# ^! 5#|# v   # #|!#9;|! 7@!|4! 4$ $;4dlu3l2drudr2ul2ru4ldlu;33.6;',
+         '!#8|# <.  .#|#! 6#|#  # ^##|#! 6#|##  >v##|#! 6#|!#8;|||! 4@|   $|  $;dr2d3l3ulu3r2dldl2ulur2d3r2ulur4ld2rl2d2r2urul;34.7;',
+         '!#8|# .<  ^#|#.! 4!#4|#  #! 5#|# #   # ##|#! 5>  #|#   <  # #|#  ## !#4|!#7;||! 5$||! 5$|| @;u4rud2r2u2l2d4l3u3rurd3ldl2d2rur2urul4d3r2u2ldluru3l2rul;36.8;',
+         '!#a|# .  < # #|#.! 7#|!#4 >v  #|## #! 5#|#! 7##|#   ^! 4#|!#a;|||! 7$|! 7$||  @;u2r3u4r2dlud2ldl3u2ru3ldr2d3ruru6l;37.5;',
+         ' !#6| # #  #|##! 4##|#  <^  #|#! 5.#|#  v   #|# <.  ##|!#7;||  @|  $|  $;3r4d4l2u3r2u2ldld2rl2u3r2drdl3u3l2d2rdur2dl;37.9;',
+         '! 4!#6| !#4  .<#| # v! 5##| ##  # ^ ^##|## ^! 6.#|#   ## ### #|#  ##! 6#|#> >#! 4. #|!#c;|! 6$!|4  @   $|! 6$;r2ururur3d4r3d5luru2d2rul3r2u2l2u4l2d5r3l2dld3r;40.4;',
+         '!#a|#  .! 4^#|#! 8#|# v! 6#|## ###   #| #! 5# #| ### ^ >.#| #  > .###| !#7;|! 4$|  $|! 7$!|4   @;2r2ur2urur3d3u5lu2ld4rul2r5d;41.5;',
+         '! 4###|! 4# ###| !#4 # #| # .   v#| #! 6#|##> <   #|# .   ###|# > .v #|!#8;||! 7@||! 4$ $|   $;2dlu3l3d2r2ululd3ru2ldr2d4ld2ru2r2u2ldu2r2d2l;42.7;',
+         '!#9|# <! 5#|#.# ##  ##|# ###v   #|#  >! 4v#|#! 8#|#.! 7#|!#a;!|4  $   $|! 5@;4lu3rd3r2ul2drd3l2urd2r2uldrd5ldl3u2d3rd2l;43.5;',
+         '!#b|#! 6#  #|#! 6#  #|##  .! 4##|# ^.   #v##|#  < ^! 4#|#! 7. #|# #  < ##<#|!#b;|||! 6$||  $   $| @;r3urd3rdrd2lrd2l3ur2ur3du2l2d3rul4u5ldrur2d;46.2;',
+         '  !#8| ##! 6#| #> <##^##| #! 6^#|## .! 5#|#! 7##|#  #   ..#|#   # #<>#|!#a;|||! 5$|  $|   $| @;u5r2u2ld3rdldr5u4l2dl2dl2drulu5rurd;48.5;',
+         '!#a|#  #. <  ##|#! 9#|#.#   # ###|##! 6# #|##! 7^#|#<! 7##|#.  < v ##|!#9;|||! 5$|! 5$|! 4$@;2lul2drdl2u4rul2u2dldl2uru2luld6ru2l;49.5;',
+         '!#b|#   # ^#  #|#! 5#  ##|#^#! 5###|# .! 4#  #|###^<   > #|#   <   . #|#   #   .##|!#a;||  $||! 4$|! 9@|! 5$;dld3lu2l2u2rur3dlu2d2r2ul2u2ldrur2dld2rulu5l2urur2drdl;50.4;',
+         ' !#8|## < >  ##|#! 5#^ ##|#! 5# # #|# #  ...<v#|# #   >  ##|#  # ##   #|# ## ##   #|!#b;||! 4$||   $  $|||! 9@;ululu2l2u2lru2ldld2ru2r3d2lu3rl2uldu2ld2rld2rl2urd;51.3;',
+         ' !#8| #   # ^###| #>  #. . #|##! 8#|#! 5<  ##|#v! 5#<#|!#4  # ##| #! 6.#| !#9;|||! 7$|   $||! 4$@;dlur3u3ldrdrur2dld3r2l4uru2r2dlurul2d4lu4rdru;52.8;',
+         '  !#7| ##! 4.##| # ##  # #|##>#<v  v#|#! 7.#|#   <! 4#|#! 4# . #|!#a;|   @|! 5$||! 7$|   $;2r3d2rd2lu3l2drulu4rur2d4ldlulu4rdr3ulur;53.3;',
+         '!#9|#! 7#|#! 7##|##! 7#|##   v ^v#|#   v ## #|#   ...# #|# #! 5<#|!#a;||! 4$|   $$!|4! 7@;lu3l2ul2ur3d2url2urdrdlul2dl2d3r3l2urdldr3u2r2d;53.4;',
+         '!#a|#  <! 5#|# <# < # #|#.##  #  #|#.! 7#|# ##  <  #|# # #   .#|#   <   ##|!#9;!|4! 8$| @! 5$|! 5$;u6rdrdld2l2u2d2ruldlu2r2u5l5rur2dld2lu2d4l3u3rdrd2r2u5l;53.6;',
+         '!#9|#! 6.##|###! 5<#|#! 7v#|# v^ . . #|#   ^! 4#|# #   !#4|##   v  #| !#8;|! 5@|   $|||! 6$|   $;2ldr2dr2dldl2u2l2u5rdr2u3dl2u4l2dr2ul2drd2rudl2u2r3u3ldr2dr2d2lu2l2u3rurd;54;',
+         '!#6|# #  ##|#^   v#|#v! 4#|# # # !#5|###  #.#  #|#! 9#|#   vv   .#|#> #! 5.#|!#b;!|4   $||! 4$||! 6@$;2r2u5l3u4d2lu7rurd5lul2ur2ul4drdld2lu4r2dr2u;54.2;',
+         '  !#8|### ^ .  #|# <! 5##|#   < . .#|#v  < ## #|###! 6#| #   #v  #| ##  # ###|  !#6;||! 4$||! 5$|! 7$@;3lu2l2u3rd2r2d3l2u2lu2ru2rdu2l2drudl2d3r2ulu2l2d2ld4rdr2u;55;',
+         '!#b|#  >  #.  #|#  v  #  ##|#   #! 4##|#  . ^! 4#|#! 6#  #|#v .! 5v#|#! 5^   #|!#b;||! 8@|! 6$$||! 8$;ldrdl2r3dlu2lul2ur2dur2u2d2r3dl2ud4ldl2ud5ruru2lul2du2r2d4l;55.1;',
+         '   !#6|!#4  # ###|#.! 8#|#! 4<! 4#|#.# v! 5#|# #.##^   #|# #v! 4> #|!#b;||! 7$|! 6$$||! 8@;3uldlru3l2rd4luld3ru2l4rd2rdl2dl2uru3lul2d;55.3;',
+         ' !#6|##   v##|# .! 4#|#v! 5##|##! 6#|#! 6v#|#! 4<  #|##<# .. #| !#8;!|5! 5@$|   $  $;3ldr2u4r2dld2l4uru2l4drd2ru2l2u2rd4ldr2u4r3d3luluru2r2drdlu2lurur2d;55.6;',
+         '!#a|#! 4#   #|#! 6#>#|#.  # ^#v#|## #! 5#|#! 8#|# >  ^  ##|# #  v  #|# .  . ##|!#8;||   @||! 5$$|! 5$;dl2dr3d3r3ul2udl3d2u3rul2u4luld4r2drdlul2du2r3d3l2urdldr;57.3;',
+         '!#8|# # . <##|#.! 5^##|#! 4#   #|#.   #  v#|#<! 7#|##  ##v  #|#! 8#|!#a;||! 6@|! 6$||! 7$|   $;d2r2d5l3u3r2drd3l2r2d4l4urul2d2rdl3r2d3l4ulurdru3dldlurul;58.6;',
+         '   !#6|!#4! 4#|#! 7##|# ##! 5#|#^<   v  #|#<.! 4. #|!#4>^ #.#|   # #   #|   !#7;||   $  $| @   $;u3rd2r2l2ur3d3urdr2d2u2ldrurdl2d3l4r2l2u2rdrd;58.7;',
+         '!#7|#! 4^!#4|#v! 4># #|#. ^#^ #.#|#  .! 5#|#  <#! 4#|!#5  # #|   #  !#4|   !#4;||  $$ @|||! 6$;lu2l2dld6rdl2ru3l2u2lul2dld5r2dluru4ldlu4rd3ru4l;59.4;',
+         '!#b|# <#! 6#|#  # ^ #  #|#! 9#|#  # . !#4|#  >   v v#|#   # #   #|#  . .!#5|!#7;||  @|! 5$ $||  $;4du2ru2ru3lr2u4r2d3l2ul3dr3d2lul2ul2urdl2d3r2u2ldl2d2rd2r2ul2u2l2dl2d3r3l2urdldr;61.3;',
+         '!#a|# .^## # ##|#! 6>  #|#v! 7##|# .##! 5#|#  ##>! 4#|#.###! 5#|##  <! 5#| !#a;|||! 5$|! 6$|! 8$|! 7@;ru2lulud2ru4luld4ru4luldrd3rdrd3ru2ldluruldluru3ldlul3d;61.8;',
+         '   !#8| ### #! 4#| #   >   .#|##! 5# ^#|#! 4<.#. #|# #! 7#|# ^##< ## #|#! 7# #|!#b;|! 8@||  $ $|! 4$;4d5l2urdurlu2ldr2dr3u4r3d2l2u2lu4r3d2l2d5l3u2rdr2u2drl2ulu4rur2du2l2d5l3d5r2u;62.2;',
+         '   !#6|  ##  < ##|###! 6##|#   >! 5#|#v  # ## ##|# #   <   #|#! 5#  .#|#  #. #.> #|!#b;||! 6$|! 8$@||! 5$;lu2ldrur3d4lr2ururu2ld2l3d2u3ru2r3drdluldu2l2u2rur3dldru5l2u2l3d2rurd;62.4;',
+         '### !#6|# ### #  #|#  #..  <#|#   #   v#|#v  .   ^#|#! 4# # #|#! 6<>#|##   ### #| !#5 ###;!|4  $  @||  $  $;r2dlr2u3luldul2drldrd2r2u2d2lurdru2l2u3r3l2drulu2rl2d3r3uru2ldr3d3l2u2r2l2drud2r3urul;63.7;',
+         '!#a|#< . #   ##|#.  ^# ^  #|# # #! 5#|#! 5<   #|# ##  .# ##|#! 4#! 4#|# v  ##<  #|!#b;||  $   $|||! 8$|! 7@;rud2lul2u2r2uldu2r2drd6l2ru2r2ur2drd2lu2l2dld3l4url4d3r2u2lr2u2d2ru2rd2ldld3l3ud3rd2rd2r3u3ldldr;63.9;',
+         ' !#9| #  #  #.#|##  # .#^#|#! 8#|#   #! 4#|##  > >  #| #  # #.v#| # >! 4^#| !#9;|! 5@||! 4$  $|||! 5$;2d2l4rdru2dl2d2l2u2r2u4ld2lu4rurd3l2d2ruru3ld2lu4rdrur2d2uru;65;',
+         '!#b|#  ## #<^ #|#   # ..  #|# #! 7#|#^## > >  #|#! 8v#|# #  <# # #|#  .! 4###|!#9;!|5 @ $ $|! 7$;2rdr2u3d3rud3l3u2rdlru2rd2lr2d3l2u3l3u2rd2ru2rdr2d2l2ulur3dr2d3l3u2rdl2r2d3lulu2l3u2rd2rl3d2u2ru2dr2d3l;65.1;',
+         ' !#4 !#5| #  ###< .#|##! 4#   #|#! 4# .  #|#! 9#|## ^##. v #| # ## v^< #| ###! 4. #|   !#8;|  @|  $|   $|! 8$|||! 7$;2drurdld3rdruluru2r2dlulurdrud3l2drulur2dl2dr3u3lu3ld5ruru2r2d2luld3rul;66.3;',
+         ' !#a| #! 4> ^ #|##v^! 4# #|#.! 4# < #|# ## # # ##|#! 9#|#! 5#   #|# .  .# #>#|#.  ### > #|!#5 !#5;|  @||! 4$| $|   $   $;2dl4d2u2rd2ru2r2ld2lu2l2u2r2urdrdl3dldr2u3l2u2r2l2d6rd2ru4ld2lu2l2u2r2urdrd3l2r2drd2luld;66.6;',
+         ' !#9| #! 5v #|###! 6#|# v  ^.  #|# >  # # #|##   >  ##|#! 4#. #|#! 4#. #|!#9;|||   $| @ $|   $;2rdr2u4dlulurdr2ud2r4u3l3d2u2rur5d4u3l2drulu2rur4d3u2l4d2lurdr3ulu2rurd;67.3;',
+         '!#c|#   ##. #  #|# #! 5#  #|##  ^  .# ##| #! 4^   v#|##  < >##v #|#v! 6## #|# #   #   ##|##! 7..#| !#b;|||   $|! 4$||! 5$|! 8@|! 4$;lu2lu2lur2uldldr4d6ru2lu2l3u2d2lur2u2rurd4l5d2r4udl2urdrudl2d2ldrl2u2r3dld4r;72.7;',
+         '!#8|#   #  #|#   >  ###|#! 4^  .#|## >.  ^ #|#   #! 4#|###  .^  #|  !#8;|! 6@||   $   $|  $;4d2r2ulr2d2lul2ur2dl2d2lul2ulu2rl2d2rulrdr2d2lul2uru2rur2d2r2d2lr2uld2lu3lu2rdl2drd2rud2lul3u3rur2d2r2d2lr2uldld2rdr2u;78.2;',
+         ' !#6|##.  <# ###|#! 5### ##|# # # ^# ^.#|#! 6#   #|# ##^! 6#|###! 4#.  #|# .<! 4^  #|#! 5<#   #|!#c;||   $|   $|! 5$|! 5@||! 5$;drd2l3u3l2uru2rdl2r3du2l2urul3d2l2url2d4r2ulul2du2l2d3rl2u2r2dr3d2lurdru2l2urd4rdr2ud4l2d2lurdrulu3rurdrdlu3l2d3l;79.6;',
+         '!#a|#..   v  ##|# .! 7#|#  v# #   #|###  #! 4#|## #! 4# #|#! 4^   ^#|#! 6v^ #|#   ^  ## #|!#b;!|4! 7$||! 4$ @|! 5$;d2lu2ld3rdr2ur3uru5l2dr2du2rdr3uru3lu4l2druru2rd3ldlu2r2dr2dld2rdr2udl2urdr3uru5l;83.8;',
+        ],
+        // ── 4 · Les cartons cotés : 80 niveaux
+        ['1,2,3,4,5,6,21,22,23,7,24,8,9,25,10,26,27,28,11,29,30,31,32,33,34,35,36,12,37,38,39,40,41,42,43,44,45,13,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,14,63,64,65,66,15,67,68,69,70,71,72,16,73,74,17,75,76,77,78,79,18,80,19,20',
+         '!#6|#! 4##|#  b  #|# a   #|!#7;|| @B|! 4A;ru2rdrd2l;11;',
+         '!#5|# b ##|#! 4#|#a   #|!#6;|   @|  B|   A;drd2lu;11.3;',
+         '!#6|#! 4##|#  a  #|#b! 4#|!#7;|! 4@|  B A;ldluldrd3rul;12.6;',
+         '!#7|#! 5###|#   #a  #|#! 6##|#b! 4##|#  #  #|!#7;|||! 4B|  A@;2ru2lu2l2d3ru2luldrd2rdr2u;29.3;',
+         ' !#7|##  ## #|# b! 4#|##! 5#|#! 6#|##   a #| !#7;|   @|! 5A||! 4B;4drururu2lr2dlu2l2ur3dld2r2uru2l;33.8;',
+         ' !#7|##   # #|#! 6#|#! 6#|## # # #|#  b  a#|!#8;|| @|! 5B|  A;5rdluld2r2d4lud4r2u2ld2u3ld3ru2r3d2l2urur2d;36.7;',
+         '!#9|# #! 4b#|#a.! 5#|!#5   #|   #! 4#|   ##  c#|! 4!#5;||! 4@$A||! 6BC;u3r3du2l2drur3u2ldu2rd5l5r2dl2ulur3dluru3l;47.2;',
+         ' !#8|##! 5c#|#  a  # #|#  # b  #|#! 7#|##! 6#| !#8;|||! 4B|! 5CA|! 7@;ludl3uld2u2rl3d2ru2l2d2lururul3dru;50;',
+         '!#9|# ##! 4#|#ca! 4##|!#4! 4#|#! 7#|# ## b ##|!#8;||! 5AB||   @C;rdrul3u2r2dldlu3rdluldur2uld3l2r2druru3l;50;',
+         ' !#9| # #   # #|##   #   #|#d! 6##|#   a! 4#|#! 5# ##|##  c   #| ##b   ##|  !#6;!|4   D|! 4BA|! 5C|! 4@;ul2ur2d3u2ld5r2d2lu2dlru2r2u2l;51.3;',
+         ' !#7| # #   #| #c! 4#|###! 4#|#   b a#|#! 6#|###! 4#|  !#6;!|4  C B@|   A;uldr2d2l2udr3lu2rdr2uru2ldrd2rdld2lulu3r2dlu;53.2;',
+         ' !#9|## #! 5#|#  a! 5#|!#4! 4c#| #   ##  #| ##   b  #|  ###! 4#|! 4!#6;||! 7C|||! 4A B|! 6@;lurdr2urulr2u2ldrurd3ldldld3rdr3u2d3l2u2r2u2rdl2d2u3ld3rdrdl;57.7;',
+         '!#7|# #   ###|#c b! 4#|#! 7##|### #  a #|  #! 4###|  #! 4#|  !#6;||  A|! 5B@||! 6C;l3dr3ulu2ld2lu3rl3d2r2ul2urdldrd2r2uldu4l2rdrdrd3l2u;61.2;',
+         '   !#7|!#4  #  #|# ##   c #|#! 8#|##   ## a#| ##  !#5|  # b#|  !#4;||! 4C|   B|! 4@|   A;2lu4rululdrdld2lu3rl3dl2ur2u4r2dluru3ldrulul4d3u4r2dluruld3ld2lu5rurd3lur;67.9;',
+         '!#8|#c b   ##|#  #! 4#|#  # # ##|#! 5d ##|#a # #   #|#! 4#   #|!#a;||! 4D| CA|! 5B|! 6@;u2l2d2l3udl2u4d3r2ul3r3u2ld2r2d2l2d2lul2urd4r2u2ld2u2ldl2d4rl2d2lulu2r2l2urdl3d3r4urul3d2luld;73.6;',
+         '!#a|#  # c   #|# ##! 5#|#   a !#4|#! 6#|#  #  b###|# ##   d #|!#a;||! 5C B|! 5A|! 5D|| @;2u3rd2ru2lu2ldrur2u2rdl2drdl2u2ldrurdr2d2lururdldr2ululdur2uldu4rd2lul3d2lurdr2u2dr2d2l2udr;79.1;',
+         '!#a|#! 8#|# #! 4# #|#! 4#  ##|##  # c  #|#! 4# ###|# a! 6#|#  #d b  #|!#a;||! 5D|   C|||! 5@ A|! 5B;r4u2ldlr2ul4d4u2l2drl2u2r2du3r5d2ru2l4u2ld2l2d2r2d2r2l2u2ldrurdu2l2urd2u3r4d3l3r4u2ldl2d2l2dru3rdr2ud2rdlu3lululd;82.1;',
+         ' !#7| # ca  ###|###   b# #|#  #  #  #|#  #  #  #|#! 8#|#! 4#   #|!#a;||! 4C|! 4A  @||! 6B;2d3lur3u2ldrur3dlu2d2r2ld2lurdr2ud2rd2ru4lur3u2ldrur3dlu2d2r2ld2lurdr2ud2rd2ru4lur3u2ld2r2dl2urul5d2lurdr4u;92;',
+         '  !#7|###  # b##|# a   c  #|#   #! 4#|### # #  #|###! 4###|#! 4d##|!#7;||   @D|  C! 4A||! 4B;4d2r4u3rdlu2l4d2l4u3rurdr2dlul2urdrdlu4l4d2r3u3d2l4u3rurd6ldru3r4d2l3u3d2ruldlu2r3u2l5r2dlulul3d3ururdrdlu4ld2lu5rurd2l3d2l2u2d2r3u2l5r2dlul2urdrdlu4ld2lu5rurdr2dl2u4l3d2r2uru3l5r2dlurul;122.5;',
+         '!#b|# #b .! 4#|# #  d#   #|#   #  #  #|#a! 8#|##  !#4 c#| !#4 #   #|! 6!#5;| @|! 4D||   CB  $|! 8A;2d2r2u4rdr2dr2dl3ur2u4l3d2rlul2u4r2dldur2ul2drdlr2dl4ulu2l3d2rlul2u2l2dl2dru3rul2u2l2d2u2r3d2l2ururd2l3dlur3u4rd2ru4l2rdrdr2dl2ur2u4ld2l2d4r4l2u2ru4r2dldur2uldu3ld2l2d2lurd7r2uldrd7l7r2dl2ur3u4ld2ldld6r5l2u2ru2rdrdrd5l4r3u3ld2lurdldl2dr3u2d2ru;137.3;',
+         '!#9|#  b! 4#|#  #! 4#|###! 5#|# a! 5#|##! 4c #| !#8;| @|! 4C B||! 4A;3rdr2d2lu2r2u2rdl2d2uldlurul;43;',
+         '!#8|#! 4# #|#c! 5#|##b   a#| #! 5#| ##! 4#|  # #  #|  !#6;|! 4@|  A|! 4BC;3ld2r2d2ru2l2urdldrd2r2u4lrd2r;45.2;',
+         ' !#6| # b  #|##   ###|#! 6#|#c  ## #|# a  ###|##! 4#| !#6;||  AC| @||  B;2drdrul2u2r2u2l2d2ruld2l2d2r2uldu2r2u2l2dru2dl;46.9;',
+         '!#8|#! 6#|#b! 5#|#   #  #|#  c a #|#! 6#|#! 6#|!#8;||  A|! 5B|! 4C|! 4@;r2udldlu2ruru2lu2l2dld3rd2r3u3ldul;48.5;',
+         '!#9|# a   cb#|#! 7#|##! 5##|#! 7#|#  # ## #|##   # ##| !#7;|  C|||! 4A|  @ B;3ulu2r2d2rdlu2l3d2r3udl2u2rdrulurd3lu2r3dl2d2l4u;50.2;',
+         '!#6|#b   ##|#! 5###|#   ##  #|#! 7#|#! 7#|#a   c  #|!#9;|||   B|   C|   A|   @;ru2lur2u2d2r4ld3u3ru2l4d5r2ul2drdl;51.5;',
+         ' !#7| #  ## #|##   a #|#! 6#|#! 4# #|#b#  ###|### c#|  !#4;||   B C|  A|! 6@;u2lul2d2lurd2r2ulul2du2r2d2luld3ru2ru2l2d2lurdru2l2ur2durd2ldrur2d;51.9;',
+         ' !#5|##  a##|#! 5###|# #  c  #|#! 5# #|#   #b  #|!#9;|||   C  B|! 5A|! 6@;r2u2luld3r2d2lud2r2u2lu4l2d2rudr3l2uru2rdr2dul2u2ldrurdr2d2l2udru2lur;52;',
+         '!#9|# #! 5#|#  #   ##|#! 5c #|# #! 4##|#b! 6#|#! 4a  #|!#9;|! 5@|! 5B||   A|   C;3dl2d2lurdr2u2rd3ld2l3u2r2dld2r2ulu2r;53.5;',
+         ' !#8|##c ##  #|#! 5# #|#b! 4# #|#! 7#|#! 7#|#a! 4# #|!#9;|||! 5B|! 4C A@;ld2lud2ru4lul2d3u4rd2ldl2u3d4ru4ldlu;53.8;',
+         '!#a|#! 4a   #|#! 5## #|#! 7##|# c #   #|# b! 4###|###! 6#|  !#8;||! 5B|! 6@|   A|! 5C;2dld2l4urur2dr2d2ldl2ul3u2r2dluld3rdrd3l;54.5;',
+         '   !#7|!#4 b  d#|#   #! 4#|# ##! 5#|#! 4c   #|##! 6##|#! 7#|#! 6a#|!#9;||! 8D||! 5@ B|! 6A|  C;dr2u2ru2dl2d2uldl3u5d4lu3rdr2u;54.8;',
+         '!#8|#! 4b ##|#   ##  #|#  c! 4#|#! 7#|#! 6a#|!#9;|| @A||! 4BC;rur3dld2rud2rululr2dlul2ulu2rl3d2rul;54.9;',
+         '!#a|# # #  b #|#! 5d###|##! 5c#|# ##! 4#|#! 7###|#a! 8#|!#5 !#5|! 4###;||! 4D|! 4CB|! 5@||   A;2d3lu2ru2r2u2ldrdr2ulur2d4lu3r3dlur2u2ld3r;56.4;',
+         ' !#9|## a! 5#|#c   ##  #|#! 5#  #|#! 8#|#  ##! 4#|#   b #  #|!#a;|! 4@|! 7B| C|! 5A;3r2dr2d2lu3l2rd3ru4lr2d3l2uluru2r2dl2udl2dld2r;56.6;',
+         '  !#6|  # a# #|  # b# ##| ###! 4#|##! 4# #|#! 5c #|#   # # #|#! 4#  #|!#9;!|4! 4@B|  A|   C;dru3ldl2drudr2ud2luru2r2l2drulurdr3u3d3r2u2ldlu2dr;57.5;',
+         '!#9|# #c! 4#|#   #   #|#ab! 5#|#  #! 4#|##   #  #| !#8;||! 5A|! 5CB||  @;2ru2ru3l2u2rdu2rdld2l2d2l2ulur3d2r2uludl4r2uldrd3l;57.8;',
+         '!#a|#  a! 5#|#! 8#|#! 4#  c#|#! 8#|##   #   #|#! 4#d b#|!#a;||! 7A|! 4C||! 7B@|! 7D;dlr4u4ldlu2d3rdrurdu2lur;58;',
+         ' !#8|##  a   #|#   ## b#|#   ##  #|#! 4c  #|##  #   #| !#8;|   @ A|! 6C||! 5B;3d2rd2ru4ldlulurd4rur2ul2d2ulr2drd4ldlul2u2rdu2ldrd4rdr2ud5l2urdld2r;59.1;',
+         '   !#6|   # #  #|!#4! 4#|# ##! 4#|#! 6b#|##a   # #| ## #  c#|  !#7;|||! 6A|! 6C|! 4B@;url2urdl3d2r2ulu2ldldr2u2rdluld3r2d2lu2lu2r2u2r3d2u2ldr;59.2;',
+         ' !#8|## #! 4#|#! 7#|#   a   #|#c  !#5|#! 7#|#  b! 4#|!#9;||  C AB||  @;u4r2uldrd3lurdld2lurlu2r3d2u3r2u2ldu2rdld3luld4r2uld;59.3;',
+         '!#9|#b! 6#|#! 4ac##|#! 4#  #|###! 5#|#! 7#|#   #   #|!#9;||   A|! 7@|! 4C B;dld2l2u2d2ru2lu2l2urdr2ldr2u3r4d3l3u2ru3l2drdrulur;60;',
+         '   !#7|!#4   # #|#b   # # #|# ##  a  #|#  c  #  #|#! 5#  #|###! 6#|  !#8;|||! 5A B|! 5C|   @;ur3u2r2dlr2u2l2du3l3d2rd4r2uru3l2r3d2l2ud2lur3l2u3rd2u2r2dl2r3d2l2u3ldl2u2d2rd4r3ul2u2l2drdl;60.1;',
+         '!#9|#! 4b#c##|#a   #   #|#! 4#   #|# #! 6#|###! 6#| #! 5###| !#7;|||! 4@|! 7B|! 4C A;d2ru2rd3l2drurul2d3lur3ulur5d2r2u2ldrdrulurdr3u3d4l2uru2l;60.4;',
+         '!#7|#  a# !#5|#   #  # c#|##  d! 5#|#! 9#|###b! 5##|  ### #  ##|! 4!#4  #|! 7!#4;||  A|  B  D|! 8C@;u2l2drulurdrud5lul2u2ldrur2dr2dlulud2rul2u2ldrur3dl2ulur3d4rul;60.6;',
+         '!#9|#! 5# #|#! 5###|#! 7#|#c#! 5#|!#4 # a#|  #! 4b#|  !#7;||! 4A| @   CB;2u3rdrdu2ldr3d2r2ulr2d2l2ul2u2rd3luld2rd2rl2d2rur2ulr3d3l2u2rurd3l2urdldrur2du2l2d2r;61.5;',
+         '!#a|#  c! 5#|#   #! 4#|#! 5# ##|##! 6b#| ##  #  ##| #! 6##| ##! 4ad#|  !#8;||   @|  B||! 4C  D||! 4A;2ld3rd3r2dldru3l2u2dld3r3ur2u2ldld3r4l2u;62.4;',
+         '### ###|# ### #|#  #  !#4|##! 5# #|#! 6b #|#  #d##  #|##  a! 4#|#c! 5###|!#8;!|4! 5D| @! 5A|! 6B|  C;rdrdl4u4rdl3r2d2ld2l3u3rdu3l3d2ruldlu2l2u5rdrd2ld2l2u2d2ruld2lul2u4rulul2d;62.6;',
+         ' !#7| #  ##a#|##! 5#|#! 6#|#   #b #|# #! 4#|#! 5c#|!#8;||! 4C||  A|   B|! 5@;2l2u2d2l2uru2r2ldl2d2r2ulur2d2rur2uldulrdr2d3l2u2r3l2ur4d3r3ud3ld2l2d4r;62.7;',
+         '!#9|# #! 5#|# a! 4!#4|##  b! 5#|#! 5# ###|#  c !#4|###! 4d###|  ##! 6#|   !#8;||   C|  A||! 4D|! 6B|! 9@;2luld2l2ululu3rdluldur2ul2dr4d2ruldl3ur2u2ldl2drl2uru2r2dldld3r2lu2l2urd;62.7;',
+         '!#8|#a ##  ##|#! 7#|#! 7#|#b  #   #|###c  ###|  !#5;|||! 5C|  A  B@;u3l2d2ruru2lu3l2drl2urdu2rdl2r2d2lud2r3u4l2drl2urdu2rdldluruldlu;63.8;',
+         '!#a|#  b! 4a#|##   # ###|# c  ##  #|#! 7##|#! 7##|#! 5#  #|!#a;||  B|   AC  @;d3lul2ur2dld2lu2r2uldr2d2lurdru2d2rul2u2dlul2u5r3l2dlu3dlu;64.5;',
+         '!#8|#adc  b#|#! 5##|##! 5#|# #   ##|#   #  #|##  #  ##| ###! 4#|   !#6;|! 4D|! 4A|| @ C B;d2rurur2d3u2lr2dlulurul2d3rulru2lr2dlu2d2rdr2dl5ulur;64.9;',
+         '!#b|#  #  #d  #|#  #! 6#|#  a#   # #|#! 6b  #|#   # c   #|# ##! 4###|!#9;|! 4@|! 8B|! 7D|   C|! 5A;d3rdld3l3rd2ruldl2ud3r2ulul2d2lurdrudld3lu2ld4rurd2u3r3d2ld2lud2rurur2u2ldld3ldlulur;65;',
+         '  !#7|###  #  #|#! 5###|# #b! 4#|!#4! 4#|# #! 4##|#a c   #|!#8;|| @|! 5BC||! 6A;4r2d2ruld2l2d2rulul2ur2du2rdl2d2l2u2d2rulr2ul2d2uldrdrd4l3r2uldrdl;65.2;',
+         '!#9|#   a   ##|#! 4# b #|##! 7#|###   # ##|#d! 5c #|# ##   ###|!#4   #|   !#5;|   A|! 4B  D|! 7@|||! 5C;rululdrd3l3dr3ur2u2ldl2du3rl2d3lr3ulur4d4r2u2d2l2drulur;65.2;',
+         '!#a|#   #   d#|# # #  # #|#! 4# c #|#! 5a  #|#  #! 5#|###  b## #|  #! 4###|  !#6;||! 8D| @ C|! 7B|! 6A;2u2r2drd2ru2ru2dld2l2r2uld2lu2ld4rl2dlurul2ru2r2dludluldulu2ld3r;65.6;',
+         ' !#6|## a  ##|#  #  c##|#! 7#|#  ##   #|#! 4# b#|#! 4# ##|!#8;||! 4B|||  CA  @;3ululdu2l2d3rurdldrurdu5ldl2dr3u3d2ruldl2ulu3r2u2ldld2rl2u2rd2r2dlurulu3l2d2rudr2ul2drdru;65.8;',
+         '!#9|#! 4#  #|#! 7#|##! 6#|#  #! 4#|#  ## ba#|#   c#  #|!#9;|||! 7@|  B  C|! 6A;3dlulurul2rd2u4ldldl2dr3uru2rd2l2u2ldr3dld2rl4u3rd2r2ul3d;65.9;',
+         '!#9|#! 4#  ##|###   #  #|#! 4#a d#|#  #! 5#|#  b! 5#|#! 5c# #|#   # ## #|!#a;||! 4A|  @B||! 6DC;2d2r2ul2ur3dr2druluru2r2dluld2ur2d2ld2lurdrulurdrud4lulu2rur2drdl;66.1;',
+         '!#b|#! 7# #|#  c   ## #|#   ##! 4#|#  # #a  ##|#! 4#! 4#|#! 9#|# d b # # #|!#b;||  D||  A|  C! 6@||   B;d7ldru2lurul2u4rur4drd4ld2l2urd3ulu4rur2dr3d3luldl3ulur;66.8;',
+         '!#9|#! 7#|#! 4#  ##|# #! 6#|##   b#  #|#  da##  #|# #! 6#|#c! 7#|!#a;|||! 4D CA|! 4B||! 8@;2ulul2urdu3ldl2drul2u3r2d2l2r2u2ldl4drd2lr6u3r2d2lul2dr2d3r2uru3lr2u2l3d;66.9;',
+         '   !#6|   #  # ##|!#4 c   ##|#  ## ##  #|#  a  ### #|# b! 4#  #|##   d! 4#|#! 4#   ##|!#a;!|4   D A|! 5C|   B   @;luldld2l3urdl2d2ru4rur2ulu3l2d2u3rdr3d5ld2l3u2rldl2d2r2ud2ru2ld4rur2ulu3l3dl2d2l3u2r2dlu2r2u2dl2d2lu;68.2;',
+         '!#a|#  #! 5#|#  #   a #|## ##  # #|#  # d   #|#! 4b# ##|# c   ###|!#7;||! 6D|  @|! 7A|! 4B|   C;2d2rdlurur2uru2r3dlr3u2l2dldl2dr3ur2u2ldrurdu2r3d2l2r3u2l2dldl2dr3ur2u2rdluldu2ld2ru2r3d2l2r3u2l2dld3u3r3d2l;70.6;',
+         '!#8|#   #  #|#   d  ##|# c   # ###|#  # #! 4#|#! 7# #|## #  b!#4|#a! 5#|# #   ##|!#7;||   D||  A C|  B|  @;d2r4u2l2urdldl2dr2d2r4uru2lu2l2dr3durl2ul2u2rdr4du2l2ur2uldl3d3r2u3dr2d2lul2rdrulur;70.8;',
+         '!#a|#  a   b #|### #   ##| ##! 5##| #  #! 4#| ### c  d#|   #! 5#|   !#7;||! 5A C|! 6D|! 5B||! 6@;3u3l2u3r3d3urdl2dr2d2l2udr3urdl3d2r2u2ldr4u4l2d2ru2dur2u2lr3d2r2u;72.5;',
+         '!#b|#  d ##   #|###! 4#  #|#c#   ### #|# #  a#   #|#   # # # #|#! 9#|#! 4b  ###|!#9;||   @||   A| C   D|! 4B;3dldl2u3d2r3u3d2ruld2l2urd2u2rdu2l2drd2ru3l2ur2ul3d2l2dru2rdr2ud3ld2ru3lurdr4u;74.7;',
+         '  !#7|  #c! 4##| ## #! 4#|##   ##  #|#a   #   #|# #! 6#|#  b d!#4|!#7;||! 6@|||   DA  C|! 4B;r2dldldludlu3ru2rd4l2rur3u4l2drdu2ldr3u2rd2r3d2ld2l4u3d3r3l2ur2dldru2ru2rd4ldlur2u2ldl2drl2uru2rd2l;75.8;',
+         '!#6|# #  !#4|#   # # #|#! 7#|## #   b#|#   c #a#|#! 5# #|!#9;!|4  @  BC|  A;u3rdu2rdlu2l3d3lu2rl2u4rdlu3l3d3rud2lur2l2u2rdu2rdlu3l3d3rud2lur2l2u2rd2rurdu5l3d3rud2lur2u2rdluldu2l3d3rud2lul2u2rd2r;76.3;',
+         '!#9|#  #! 4#|##  c   #| ##   # #|  #a  # #|!#5   #|#b! 6#|###! 4##|  !#6;|! 7@|! 6B|! 5C|||! 6A;d2lul2du3r4dlul2u2dr2dl3ud2r3u2luld3r3d2l2u2d2r4u3ldldr2u2rdluld3r3d2l2u2d2r4u3ldl2drl2urdr2dulrdrd4l3ru2r3u2l;77.8;',
+         '!#8|#   #  ###|# #   #a #|##b! 6#| ##! 5##| ##  #  ##|##c  ##  #|#d! 4# ##|!#9;|||   B C|   A@|! 4D;d2ul2rdldl2dr3ur2uldl2d2u2rdluld4ru3l4d2lurdr3ul2drd2lur2u2r2u2l3d2u3rdrud3l2dl;78.3;',
+         '  !#7| ##b! 4#| #   c  #|###! 5#|# d  #  ##|#! 5#  #|###! 6#|  ## a # #|   !#7;|! 5B|   A|||   D @ C;d2lulurur2ul3d2u3ru2l2d2rdrdrd3luludr2dl2ud3r3u3l2rdr2d2lulu2ldrurdldrurd2r4u4ldu2rdrdr2d2lul2udl2ur;78.5;',
+         '  !#4|  #  ##|###   ##|#d #   #|# c! 4#|#  b#  #|#! 6#|###a   #|  !#6;|||! 4A|  DB|! 6@|! 5C;dld2l2u2l2urdldrdrd2r3u2l2r2uldr4d2lulul2urd2rur2dr2d3l2u2d3r2uldldlu3rd2lur2u3l3r2d2lud2l2udrd3r2u2l;79.7;',
+         '!#b|#! 4a dc #|#! 6#  #|#! 4# ## #|#! 9#|# #   #   #|## b#   # #| # #  # ###| !#8;!|4  D  @A|   BC;2ldr2u3ldru2r2dlur3u4rdr2d4l2r2d2lul3u2r2dldl2ud2luru2r2l2drulur2d2r2u2d2l2uru2r2ldl2d2r2ulurd3lur;81.2;',
+         '  !#5| ##   ###|##  ### ##|#  a#c   #|#! 7b#|#   d ## #|#  ###   #|!#4 !#5;!|4   D B| @AC;druru4r4ld2lu4rd2lul2ur2d2ru2rd4lu2ldrl2drurud2l2urd3rdlu3l2drulu3rdru3ldr;82.3;',
+         ' !#7|##a! 4!#4|#d#! 4## #|# #! 4#  #|#   #b   c#|#! 5# ###|# ##! 6#|#! 8##|!#a;||| @|! 8C|! 4B  D|! 4A;2d3rl2u2r2du2rdur3ld4l2d3rud2ruld3ru2ld5l2u3r3l2d3rud2rul4uru3l4dr3l2d3ruru3l2r2d3l4u;82.7;',
+         ' ### ###|##a### !#4|#c d##! 4#|#   ## #  #|#  b! 4# #|#  #! 5##|#! 5##  #|###! 4# ##|  !#8;||  C||! 6B|! 5A D|! 8@;ulu2ldu2l2uldl2drulurd5rd2lu3l2drd2r2uru3l2r2dlurul2d2l4u4d2r2ulr2d2lul2ururd2l2drur2lurdrudl2d2rurul;85.2;',
+         '!#b|#  a! 6#|###! 4## #| #! 7##|!#4 #d   #|#b!#5   #|#c! 8#|#! 4#  ###|!#9;||! 5A|||! 7BC| @D;rd2ru3rud2rul2u2lu2ldlud3rdrurdr2d2lud3ld2lu4rdru2r2uldrd7ldlu7r3u2ldrur2drd2lud5l5rurul;88.3;',
+         '!#a|#   # c b##|# #! 4## #|#! 4#  # #|#! 4#! 4#|## #  d  a#| !#6   #|! 6!#5;|! 6B|   A C|! 4D||! 4@;2r3ulu2rl4d2lulu2l2u2rdu2l3d3rd2r3u2l2r3d2l2ud2lur2l2u2rd2rur3d2u3lu2l3d3ru2d2ru2r2dlu3lu2luru2rur3d2u3l2drulu2rl3d4rululu2d;90.8;',
+         '!#4|#b # !#5|#  ###   #|#! 5c# #|#   d! 4#|!#4 #   #|# a! 4###|!#8;||  C|   D A|! 8@|! 6B;4lurd3lu2r3d2ruru3l4r2u2ldu2r2d2l2d2l3url3d2r2ulul2d2u2ldru2l2ur2dldru3rdr2d3lr2uru3ldr2l2ud4rdr2d2l2ulurd4r2u2ldu2r2d2l2d2l3url3d2r2ul;93;',
+        ],
+        // ── 5 · Le grand carton : 80 niveaux
+        ['1,2,3,4,5,6,7,21,22,23,8,24,9,25,26,10,11,27,28,29,30,31,32,33,34,35,12,36,37,38,13,39,40,14,41,15,42,43,44,45,46,47,16,48,49,50,51,17,52,53,54,55,56,57,58,59,60,61,62,18,63,64,65,19,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,20',
+         ' !#5|##.  #|# .  #|!#6;|   {|   }@;l;3;',
+         ' !#4|## .#|#  .#|!#5;|  {| @};r;3;',
+         ' !#6|## .  #|#  . ##|!#6;|  {| @};r;3;',
+         ' !#7| #! 5#|##..   #|#   #  #|##   ###|#! 5#|!#7;||! 4[]|||   @;4u3rd2l;8;',
+         '!#4|#  !#4|#   # #|#  .  #|#  .###|## # #| !#5;||  {@|  };2d2l3urdldr;8.3;',
+         '!#8|# ## # #|#! 6#|#! 6#|# # .  #|##  .  #| !#7;|||! 5{|   @ };2u2rdrdl;8.6;',
+         '  !#5| ##   ##|##  #  #|#   .. #|#! 6#|#   !#4|!#5;|||! 6@|! 4[];dlu3l2drulur;9.3;',
+         '!#9|#! 4.  #|#! 6##|#! 4.  #|#! 4.  #|!#9;|! 4@||  ${|   };d3l2dr2ud2ru3lu3r;24.6;',
+         ' !#7| #   # ##|###! 5#|#  .. .##|#! 7#|# #  !#4|!#6;||! 5$||  @[];u3rdlu2ruld2l2urdld2rdldlu2lur;25.7;',
+         '!#9|#! 4.  #|### #.  #|#! 4.  #|#! 7#|#  #! 4#|!#9;| @||! 4{|! 4}$;4r2dr2dl2ur2u3l2d2ru2rdl2dlu;26.3;',
+         '  !#7| ##! 5##|##   #   #|#  #! 5#|#..  .   #|# #. #   #|# #  #  ##|#! 6##|!#8;|! 7@||! 6$|   []||   $;dldld2ldr2dlud3r2urul;26.7;',
+         ' !#7|##! 5###|#  #! 5#|#  ..  ###|##  #  ###| #  #   .#| !#9;||! 4[]||  $|  @;uru3r2u4ldld4r3l2u2rd2r2dul2d2r;33.5;',
+         '!#9|#! 4.  #|#! 4. ##|#  # #  #|#! 7#|#! 7#|#   .   #|!#9;|  @|  $||   {|   };4drdr3u2d3ld2r2ul2u2r;36.1;',
+         '!#8|#! 6#|#! 5##|#! 5.###|##! 7#| ##! 4. #|  ## .. ##|   #  #  #|   !#7;||  $|! 4[]|||! 7$|! 7@;ul2u3lurur3d4u3ldld4r;37.7;',
+         '  !#7|###.! 4#|# #.#   #|#  .  # #|#! 4#  #|# #! 5#|!#4   .#|   !#6;||! 6$|  {| @}|! 4$;2rd3rurd4u2l2dl2dlud3rur2ulr3d3l2ururu2l;38.4;',
+         '!#8|#   #  ###|#! 4# # #|#! 4#   #|#! 4# ..#|#! 8#|# ##.! 4#|# #! 5.#|!#a;!|5! 5$  $|! 5@[];lu2ru2r2d2u2ldldr2u2rdluldl2d2r2ud2l;43.4;',
+         '   !#7|!#4   ..#|#.#! 4# #|#! 8#|#  # #  ##|#  #! 5#|# #! 4. #|# # #  ###|##! 5#| !#7;||! 4@|! 4[]|! 6$|! 5$;2r3dldr2lu2r3u3ldr2u4r2dldl2u2lu2r4d2lud2r2u4ldlu;50.6;',
+         '!#9|#   #.# #|#! 7##|# #! 6#|#! 4##  #|#! 4#.  #|#.   # ###|#. !#5|!#4;||| @ $| {| }|   $;u3r3d2ldlu3rdlu2l2dr2urur2u3l3du2ru2drulu3rur2drdl2u3ld3l2u3rdru;54.4;',
+         '  !#8|###! 6#|# # ##   #|#! 4##  #|#..! 5.#|#.! 7#|##  ## # #| !#9;|||! 7$|! 6{|   @$ };u2rd2ldlur4u3rdrdr2d4lu3r3lu3l2drdr2ud2lu2rd2ru2r3u4l2d2u3rdr3d5l3ru2l;55.7;',
+         '  !#6|  #  # ##|###! 5##|# #! 4. #|#! 7###|# !#4 #. #|#   #  . ##|#! 6. #|!#a;||! 4$|! 4$|! 6{|! 6}||! 8@;u2l2u3lurl2urdrdu2l2d2l3d4rur2urul4d3lu2l2u4r2l2urdldr3l3d4rur2ur2u2ldr4d3lu2l2u4rur2du3l3urdld2rurdld4l3d4ru2rdrud5lu2l2u2ru3r2du5l3d5r;75.3;',
+         ' !#7|##! 5#|#! 6#|#   ...#|#! 6#|#! 6#|!#8;||   []||! 4$|! 4@;ululu2rurd;20.1;',
+         '! 4!#4|  ###  #|###  . #|#! 6#|#! 5##|# #   .#|#! 5.#|!#8;!|4   $| @ {|   };u3rdr2ud4l2d4r;21.1;',
+         '  !#7|###! 5#|#! 7#|#! 6.#|#   #   #|#.! 6#|#.! 4# #|!#9;!|4! 5$|   @{|! 4};2u3r2dlud3l2u4r;23.4;',
+         '!#7|# .   ##|#! 6#|## #   #|##   ..#|#! 6#|## #  ##| !#6;|| @|! 4[]|! 4$;r3d3ru2ldl3u2rdu2l2d2r;25.4;',
+         '! 4###|! 4# !#4|!#5! 4##|#! 5#  .#|# # !#4 .#|# . !#5 #|#   # #   #|#! 4.! 4#|!#b;|||   @! 4{|! 8}||  $|! 6$;4dlud5r4l4u2ru2rdru3ld2l4d4ru2rd3l;26.1;',
+         '!#7|# ##  ###|#  .. # #|#! 7#|#! 7#|### .   #|  #! 5#|  !#7;|! 5@||  $|   [];d3ld3r2dl2u3ld2rurd;26.2;',
+         '  !#7| ##  #  ##| #! 7#| ##! 5##|##! 6.#|#  # #   #|#! 5..##|!#9;||  @ $|||! 6[];4rur2dl2dur;26.9;',
+         '!#8|#.! 5#|#! 6#|## #   #|#! 4# #|# .! 4#|# .   ##|!#7;|||  {|  }$|! 4@;3u2l2drdr3uru3l;26.9;',
+         '!#8|#...   #|#! 6#|#! 5##|#  ##  #|#   !#4|#  ##|!#4;||   []@|   $;ldludldl2u;27.4;',
+         '!#9|#   .   ##|#! 5#  #|#! 6###|##! 6#|#  ..   #|!#9;||! 5$  @|  [];lu2ld4ldrur2d3ruldl2u;28.2;',
+         '!#8|#   #  #|#   #  ##|#! 4.  #|#! 4.###|#   #.  #|###! 4##|  !#6;||  {|  }$|  @;l3u2r2d2u2ldr2d2rurd3l3urdld2r;29.7;',
+         ' !#8| #.! 5#|!#6  #|#! 4#.###|#! 5.  #|##! 7#|#  #! 5#|!#a;|! 4@|||  $! 4{|! 7};2r3d2lu3ld4rdr3uru4l3r5d2ruldlu;30.5;',
+         '!#8|#! 6#|##  #  #|#! 6#|#  #.. #|#! 5.#|!#8;|! 6@|  []||  $;3ldu2r4d4l2urdurldld4rur2uld;32.5;',
+         '!#8|#! 4# #|#! 4. #|##  .. #|##! 5#|#! 5##|###  ##|  !#4;|||  $|  []|  @;2r2uldlud2r2dl2ur3u3ld3r2dlur2u3ldrurdldr;33;',
+         '!#9|#! 7#|#. #  # #|#! 7#|#   #..##|#! 7#|# #  #  #|!#9;!|4   $|   []@;2u3l2drul3u2r2d2ldlu4rdrd2ldl2u2lu3rurd;33.4;',
+         '!#9|#  .! 4#|# ##! 4#|#! 7#|#! 6##|#   ..##|!#7;||! 4[]@||! 5$;uldrdluld2l2d3r3udld2ldr2uru2ru2l;33.7;',
+         ' !#7|## #   #|#  #  .#|#! 6#|#  ..  #|#   #  #|!#8;||! 4[]|! 4@$;d2ru3l3r2ul2d2ld2lu3ru2r2dlulur;34;',
+         ' !#7|##   . ###|#! 5.# #|###! 4..#| ### #   #|##! 5# #|#! 8#|##! 4#  #| !#9;!|4! 4$  []||! 4$|! 4@;ulur3ulur4drdr3u3d2r2u;35.8;',
+         '!#9|#! 5. #|# !#4 ##|#! 7#|#  ..   #|##  # ###| !#6;|||   []|! 5$|   @;ulur2l2u5r3d2l2r3u5l2d3r2l2drulur2l2u5r2drd2lur2u5l2d4rdr2u;36.4;',
+         '! 4!#5|  ###   #|  # #   #|###! 5#|#! 7#|# . .   #|# .  ## #|!#9;|||   {|   }   @|! 5$;d3ld2l2u2rd2r3uldrdluld2l2druluru2r2d2l2urd;37.1;',
+         '!#9|# #! 5#|#! 4. ###|###! 6#|  ###! 4#|! 4#  . #|! 4###. #|! 6!#4;|| @! 4$|! 7{|! 7};2rd2r2d3ru2ldlurul2ur2d2u3ld2r3d2ruldl2ul2u2r2dldrurd;38.2;',
+         ' !#8|##  .   #|#   #   #|# ..! 4#|#  #  # #|#! 4#  #|#  !#6|!#4;|||! 4[]||   $   @;2u3l2dlr2ur2u2ld2l2drudl2dr2ulu3rdrur2u3ldu3r2dlurul;38.8;',
+         '!#8|#.  .  #|#   .  #|##! 5#|###! 4#|#   #  #|##! 5#| !#7;|| @|! 4{|! 4}$;4rdl2rdl2d2l2u2d2r2ul3u2ldru2r5d2l4u2d2r3u3l2drdru;39.9;',
+         ' !#7|##   # ##|# #  #  ##|#  .! 5#|###! 6#|#! 4..###|###   .#|  #! 4#|  !#6;|||! 4$$|! 4{|! 4}||! 5@;u2lurul2ur2dl2d3r3ulduldl2d2r2lur;41.9;',
+         ' !#7|##  .  #|#..  # #|#! 5##|#! 5#|#  !#4|!#4;|! 6@||   []|   $;2ld2l2dru2rd2lul2urdldl2dr2ulu2rl2d3ruludldlu;42.2;',
+         '   !#5| ###   ###|##! 5# #|#   #   .#|#  .! 5#|# #   !#4|#! 4..#|!#8;|||  $|! 4$|! 4[]|! 4@;l2urdr2u2d2ldr2ul2uldldr2u3rurdld2r;42.9;',
+         '!#8|# ..   ###|#! 8#|#   .! 4#|#   #. ###|##   !#5|#! 6# #|### #! 4#|  !#8;||  $[]|||  $|   @;l2ulu2rudrurd2ul2d3lu2rd2r2uld;43.3;',
+         '!#8|#! 4# ###|# .   #  #|# #! 6#|#. ##  # #|#.! 5###|#! 6##|#   .   ##|#! 8#|!#a;||   $|! 4@||   $|   {|   };uld2r2d2lrd2l2dlururu2r3ulu3l3dr2dr2d2l2ud2r;45.1;',
+         '!#6|# .  !#4|#! 7###|##! 7.#|##  .! 4.#|#! 9#|#! 4#  ###|#  ##  ##|!#8;|||! 6{|! 6}|! 6$|   $  @;rulr3u2ld3rd4l2dl2u3rdlu2l2dru3l2dr5u;46.6;',
+         '  !#6|### #  ###|#! 6# #|#! 8#|#   #  . #|# #! 6#|!#4.  ..#|   !#7;||   $! 4@|! 4$||! 4[];d2lu3ld2rurdldru3l2d3r2u2r2d2u7lu3rd2r2ul4drdl;48.6;',
+         ' !#9|## ##! 4#|#  ... . #|#! 8#|#   !#4 #|#! 7##|#! 8#|##! 5# #| !#9;|||   $|   $|! 4[] @;d4lul2url2dr2ulu4rd2lu2l2drulu2rdl3d3ru2ldl3u2lur;49.2;',
+         '!#a|#  #! 5#|#! 8#|#! 8#|#! 7##|#.! 5..#|##! 5. #| !#9;||| @ []$||! 5$;u2r2d2rduru4lul2drd4r2ld2r;51.5;',
+         '!#b|#! 6#  #|## #.  ## #|#! 9#|#.#   ##  #|#! 9#|# ..   #  #|#! 9#|!#b;|! 9@!|4   []|! 5$  $;6dl3uru4l2dl2udldr2druru4l2r2d3l2u;51.6;',
+         '  !#8|  # ## # #|  #.   ###| ##.! 4.#|## .! 5#|#! 7##|!#4  #  #|   #! 5#|   !#7;!|4! 4$|! 7{|! 4$  }|! 5@;lur2ulr2dl2u3d3rud2l5u2ldru2rd2rd3l2dl2u2r2u2ld3r;52;',
+         '!#a|# #! 6#|#! 4#   #|# #.! 5#|# # #! 4#|# ###! 4#|#   . .. #|!#a;||! 4$|! 6$||! 5[]|! 5@;ud4l4u2rd3rur3dlud2rd3l2u2r3u4l2d2r2l2urdu2r4d2u2l;52.2;',
+         '!#8|#.! 5#|#  #   ##|## ..   ##|###! 5.#|#! 5#  #|#! 6# #|#! 7##|!#9;||! 5[]|! 6$||  @|  $;ld3rdr2ulu3ru2ldlu2l2u3rdu3l2d2ruru3l2drd4ru2l;52.3;',
+         ' !#a| #  .##   #| #...! 5#|##! 4!#5|#! 9#|#! 5#   #|##! 4### #| #! 5## #| !#a;|||  []|! 6$|! 5$|! 9@;2u4ldl3u2dlu4d2r4ulu3ru2rd4l;52.8;',
+         ' !#4|##  #|#   !#7|# . . ##  #|##  .! 5#|##! 8#|#  #! 6#|# #! 7#|!#4   .  #|   !#8;||   {|   }|! 7$||! 4$|! 6@;2l3u3rd2r2ul4drdl4u6l3ur2dld2r2d2rul2u2l2r3dlu;53;',
+         '!#a|#! 6# #|#! 4#  .#|##   #   #|#! 5.# #|#   #! 4#|# ..! 5#|#! 8#|!#a;|||! 6$|  $[]|  @;u2d3r2ulul2d3uldr2d2lu3r3u2r3d3u2l3drd2rdr3u;53;',
+         '!#4 !#5|#  ###   #|#  ##! 4##|#  ##  ## #|# .! 4#  #|##! 4.   #|#! 5#   #|##  ..  # #| #! 7##| !#9;|||! 6$|! 4[]|! 7$|   @;u4rlul2ur2dld3lur3d4r2u4ldlu4r2ul3du2rd2ru2l;53.3;',
+         '!#a|#! 5#  #|#! 8#|#  .   # #|# #! 6#|#! 7##|#! 7#|#  ... ##|!#8;|! 4@|! 4$  $||! 6[];drdl2rd2r2u2l2dl2drul2ul2ur5d4u3r2d3lul3d;54.1;',
+         '!#a|#! 6# #|#! 8#|#   #..  #|##! 4. ##|#! 8#|#  ##   ##|#   #   .#|!#a;||  $[]$!|5  @;4ul2urdldr2u3r3dld2rur2dldr3u5l2urdururd2ldld3r;54.3;',
+         '! 4!#7|  ###! 5#|###! 6.#|#! 4#! 4#|##! 8#|##.! 7#|# ..  # ###|!#9;||! 4[]|! 6$|! 9@|! 5$;d6l3u3rur3dlud3rd4luldrdl4u4r;54.6;',
+         ' !#9|## #! 5#|#! 4#  .#|##! 5#.#| #   .   #| ##  .   #|  #   # ##|  !#7;||   {|  @}||   $   $;rdr2dl2ul2urdld4r2u2r3d2lurdr2ud4l2drulu3rdru2l3u2l2dldr;55.4;',
+         ' !#8|## ##   ##|#! 8#|#! 7.#|#..   #  #|##  #! 4#|###.##   #|#! 6# #|!#a;||  $|   []|! 5$|||! 6@;2ulu3lulu2rdu3rd2lrd2lr2ul3d3u2ru2rdldr;55.4;',
+         ' !#8| #! 6##| ##   #  #|## #! 5#|#   # !#4|# . ..   #|#   .! 4#|#! 8#|## # #  ##| !#8;!|6! 5{| @ $ }$;2r2u3rdr2dl2uru4ld2r2ldr2u3r3dluru3ldr3lurd2ru2r2dl2urul;56.3;',
+         ' !#6|##! 4###|#   ..  ##|# #   .# #|#! 4##  #|###! 6#|#! 8#|#   .##  #|!#a;||  $|||! 6$|! 5[]|! 8@;u4l3ruld2ld3lurdr3u2l2u3rurd4l2d2ru2r2u3ldr4d3ruld2l2ur2d;58.1;',
+         '! 4!#6|  ###! 4#|  #! 4# #|### # .. #|#! 8#|#! 8#|# #  # . #|##! 4#. #| !#9;||! 6@|   {|   }|! 5$|! 4$;2d2ld2rdr2ud4l2dr2ur3u2l2d3r4ldr2drulu2r2urdldr4u2r3dldlu;59;',
+         ' !#8| # .   .#|###.  # ##|#! 8#|#! 8#|#! 6.##|#.! 4# ##|#   #! 4#|#! 6###|!#8;|! 4$||! 5@| $|! 4{|! 4}|   $;2d2l4u3rl2d4l2du2r2d2r2d2l2udl2u4r5lurdr2u;59.1;',
+         '!#a|#! 5#  ##|###! 4#  #|###. ..#  #|#! 5##  #|# ##! 6#|#   .# !#4|!#4   #|   !#5;|||! 8$|   []! 4@||  $;2uldr2d5lu3l2d2r2l2u4r2uldr2dr2d2lu3l2u2r2l2d3rd2r2ul2u2lur2d3l2d3r2urul2urdl3d5r2uldrd4luld;59.3;',
+         '  !#9|  #! 5# #|### #  ## #|#! 4..   #|# #! 7#|# ##  ##  #|# ## #.   #|#   .! 5#|!#b;|||   $|! 4@|! 4[]||  $;lu2l4d3r2u2d3l4u2rdrur2u2ldu2r2dl4d3l4u3rl2u2rdrdrdl3u3l2d2rurd5l4d3r3u3rur2drd2ld2l2rur2u5lur;62.3;',
+         '!#a|# #  #   ##|### ## #  #|# #! 7#|#   #.. # #|#! 7#.#|#! 4# #  #|###.   # ##|  !#8;!|4! 7$|  []  $||! 5@;r2urulu2rur2du4ldrdl2u2l2d2ldr2uru2r2d2luld4r2d2lud2r4u3ldld2r3ldrurdrd2r2u;62.9;',
+         ' !#9| #   ..  #|##  #   ##|#! 8#|#   # #  #|#! 8#|# #.!#6|# #.#|!#5;||! 7$|! 6[]|! 5$|   @;4ruru3ld3u2r2dr2d4lr2u2rdrd3l4u2ldld2rl3d5u2rd2r3d3lr3ud2l2d;63.5;',
+         '  !#9| ##! 5# #|##  # ### #|#! 4..   #|#   ##   ##|# #! 5##|#! 5#. #|# .! 5##|###  # ##|  !#6;!|4   $! 4@|! 7$|! 4[];u5l2du2l3d6r2u4ld3u5rdluldrd3l3r2d2lud2lu2l2u2rd2r2d2r3urul2d4lu2l2d3rdrulu2rurd;64.5;',
+         '!#8|# ##   ##|# ##..# ##|#! 5.  #|#.! 7#|# !#4   #|!#4   ###|   ##   #|! 4!#5;|||! 4$  $|! 5[]|||! 6@;2uru3lu3ld2ru3rd2ru5ldr3lurd2rur2ul2d3r2dlu4l5ruldlud3lu3r;65.7;',
+         '  !#9|###  .#   #|#! 4.   .#|#   #! 5#|### #! 5#| ##  ###  #|## .## ## #|#! 4# !#4|#! 4# # #|!#6 ###;|! 7@|! 6{ $|! 6}|! 8$;2d2r2dlu3lurd3r3u2ldu2rd5lul4d3u6r2dlur2u2ldldr2u2rdlul2du2r3dluru3ld2rdr2ud4lu;67.3;',
+         ' !#9| # #! 5#|## #! 5#|#  ##   .#|#  ..! 4#|#   # .  #|##! 6##| #  # # #| !#8;||  @||! 6[]|  $|! 5$;2dldru3rurd2rdld2l2r2u5l2drulu4ru2r2dlu2d3l3r2u4ldl2dr2ulu4r3l2d2ru3r3u2ldrd2l3rdl;67.7;',
+         '!#7|# #  .###|# #  #  ##|# #! 6#|#! 7##|#! 4#   #|#   # .# #|#.! 4.# #|!#a;||! 4{|! 4}$$|! 6@;r2uldr2dl2d3l6ur2dl4d2rurur2u3lul4d3u2rdlu3rd2lr3d4lurur3ulur4d2lu3rldl2d2rurur3ul3d;68.1;',
+         '!#a|#   #  . #|#.   # .##|#! 8#|#! 4#   #|# #! 4# #|#. #! 5#|#! 4#   #|!#a;|   @||! 6$|   {|   }|! 7$;2dldr2l3d3rurururu3ldu2lul3du2rd2rl2u2rd2r3d2l3u2r2dldl2u2l2u2r2l2d2ruru5ldlu;72;',
+         '!#b|#   #..   #|#! 8##|## #   #  #|#  #  ##  #|#! 4.! 4#|# # . #   #|##  !#4  #| !#4  !#4;|| @ $ $|||! 7[];r3d2r3ul4rur2dr2d3l3r2uld2u5lu2ldr3drdr2ud3rd2ru2lr3u5lul3dld2rd2r3udld2l3u2rdru3r3d2l;74.9;',
+        ],
+        // ── 6 · Le carton lourd : 80 niveaux
+        ['1,2,3,4,5,6,7,21,22,23,24,25,26,8,27,28,29,30,31,32,9,33,34,35,36,37,38,39,10,40,41,42,11,12,43,44,45,46,47,48,49,13,50,14,51,52,53,54,55,56,57,58,59,60,61,62,63,15,64,65,66,67,68,69,16,70,71,17,72,73,74,75,18,19,20,76,77,78,79,80',
+         '!#6|#! 4#|# .  #|!#6;||   H@;l;3;',
+         '!#7|#! 5#|#! 5#|#  . ##|!#6;||! 4@|  H;3ldr;3;',
+         '!#7|#! 5#|#  .  #|#! 5#|!#7;|| @  H;u4rdl;3;',
+         '!#4|#  #|#  ###|##.# ###|#! 6#|!#4 ###|   ###;|  @|  H;d;3;',
+         ' !#5|##   ##|#! 5#|# .   #|!#4  #| #   ##| !#5;||  @H;rurdrd2l;9.6;',
+         '  !#6|  #! 4##|### #.  #|#! 7#|#! 7#|# #  # ##|!#8;!|4  H  @;u4ldru2r2dlulu2rdru;12.2;',
+         '!#7|#.! 4#|#! 5#|# .#  #|#! 5#|#! 5#|!#7;|   $||! 4H||  @;u2ruru2lru2ld;20;',
+         '!#7|#! 5###|#! 6.#|#! 4.  #|##! 6#| ###! 4#|   !#6;|||  $   H@;ld4lulu5r;23.6;',
+         '! 4!#5|!#5   #|#! 7#|#! 5# #|!#4  . #|   # .# #|   !#6;||! 5H@||! 4$;uld2r2d2ldlu3r2u2ldu2ldrdrl2ur2d;30.1;',
+         ' !#8|##! 4# #|# .   # #|#! 7#|##! 4# #|# # ### #|#.! 6#|!#9;|   @|! 5$||! 4H;2rdldl3d4r3u3lul3d2u2rdlu3r3d5lr3urul;32.7;',
+         ' !#7|##  #. #|# #! 4#|#! 6#|# .   ##|# #  ##|##! 4#| !#6;|||! 5H||   $@;urudl2dl2ulurdru2r2uldrdld2l2urdru2d2l;38.4;',
+         ' !#5|## # ###|#.! 5#|#  .#  ##|##! 6#| # .! 4#| !#8;||   $|! 5H|   @  $;d4ru3l2r2uldu3ldrdldr3u2rdrd2lr2u2ldl2dru2rdl;39.9;',
+         ' !#8|## #   .#|#! 4#  #|#! 4#. #|#! 7#|##   #  #| !#8;||  $|  H @;d3lurlu2rdrd2r3u2ldldld3r2l2urdldr3u2r2dr2dlur3u3l3d2rdr3u;45.8;',
+         '  !#6|###  # ##|#.! 4# #|# #  ## #|#! 5. #|#! 7#|#! 4.  #|!#9;||| @|! 5$|  H   $;2d2rd4rululdu3ldl2u3d3rulu2r;46.5;',
+         '!#a|# ##  #  #|#! 5#  #|###! 6#|#...! 4##|##! 6#| ## ##  #|  !#7;||! 7$@|! 7H||   $;d3luldldld3ruldlu4r2dluru5l2ru4r2uldrd3luldrd2lr2uld;57.5;',
+         '!#9|#   .#  ##|#  .! 5#|#   #   ##|# . #   #|###   ###| #! 4#| !#6;||   H|! 6$|! 6$@;lulu2l3d2rururu3l2r2dlu2d2l3ud2lururdl2drd2r2uru3lul2du3r3d2l2u;62.2;',
+         '!#a|#   ..   #|#  # . ###|#! 7#|#   #   ##|#! 8#|# ##! 5#|#! 4##  #|!#a;|||! 7@|! 7H|! 5$|! 6$;l2drd2l4urul2d2rdl2d2ruldl2ud5l2d3rud3l2u3rdr3ud2rululr2dlu3l2u2r2l2d2ru;63;',
+         '### !#5|# ###   ###|###! 7#|#! 9#|#! 4#! 4#|##  ## #  #|#! 4.   ##|##.## .  #| !#9;||! 5$$||  H|| @;rur2u2ldrdrulu3rldl2d3r2ur3u2ldr3d2u2lul3d3u2ru2r2drdluld2r3d3lu2luld3rd2rul2r2u2l2d;67.2;',
+         ' !#a|##! 5#  #|#! 9#|#  #! 6#|#! 5## .#|#! 4# #  #|!#5. .  #|! 4## #  #|! 5!#6;||! 5$||  $H| @;r2udrdr2u2r2uldu2ld2rld4rurd4ld3lulu3rurdld3rur3drd3l2r3u3lu2rd2r2ul4drdl;70.8;',
+         '!#a|# .! 6#|#! 4.  ##|#  #  # ##|#! 7.#|#  ###   #|#   ## ###|# # !#4|!#5;|||! 7H|  $  $|! 8@;u4l2u3rdu2l2drd2ru2lr2u5ldl2dr3ulurd2r2dlr2u3r2d2l2u3ldl2dr2ulu5rur2du2l2d2l4r2u5ldl2dr2ulu3rul;71.2;',
+         '   !#5|   #   #|   #.  #|   #   #|  ## # #|###  # #|#! 5.#|!#8;||! 5$|! 4H @;2uldr4d2l3urur3d;20.2;',
+         '! 4!#5|!#5   #|# # .   #|#! 5# #|#.   ## #|#! 4!#4|# ##  # #|!#9;||! 5H|! 4@|   $;urdld2luru2ru2rd2l;20.3;',
+         '!#5|#.  ##|#! 4###|#   #  #|#! 5##|##   . #| !#7;||| @ $||! 4H;u2rdl2d2ruldl3urul;20.3;',
+         '  !#7|###! 5#|# #  #.##|#! 7#|#! 7#|## .! 4#| !#8;||| @  H|  $;drurdu2rdru;21;',
+         ' !#7|## .   #|#! 6#|#! 5##|#  #   #|# .! 4#|!#8;||  @|   $||! 4H;dru2r3d2lr3urul;22.2;',
+         '!#9|#! 5# #|#! 5. #|### .   #|#   ##  #|##! 6#| !#8;|||   $  H|! 6@;rul2d3l2uru2rdl2u3ld3r;22.3;',
+         '!#9|# .! 5##|#.#! 6#|#! 8#|#! 4# # #|##  ## # #| ##! 4# #|  !#8;|   H|! 6$|||! 6@;2uru3luldrd2ldlu;25.4;',
+         '!#8|#   #  #|##! 4##|#   .  #|#! 5##|##   .#| !#6;| @|  $|   H;r2dr2ld3rl2u2r2d;25.5;',
+         '!#8|#! 6#|#   .# #|#.! 5#|# #! 4#|#! 6#|!#8;|! 6@||   H|! 4$;3d2l2u2ldr2l2d2ruru2l;27.2;',
+         '!#9|#! 7#|# .   # #|#.! 6#|#  #! 4#|## #   ##| !#7;||! 7@|! 4H $;dld2lud2ru4l3ru2l;28.6;',
+         '   !#6|!#4! 4#|#! 4.# #|#! 6##|#  #! 4#|## ###. #| ### !#4;||   H$|| @;u4r2uldldrurdldrurdu5lu2rd2r2uldldrdru;29;',
+         '!#8|# #! 4#|# .. # #|#! 6#|#! 5##|#  #  #|!#7;||! 4$||   H@;l3urdu2r2d2ldlu2l2drulurd2r2ulr2dlu;29.3;',
+         '!#8|#.  #  ##|#! 7#|#! 7#|#! 4.  #|##! 4# #| !#8;||   $H|! 7@;5l2urdrd2ldl2ud5r2ul2d;30.1;',
+         '!#8|#  .   #|## .  ##|#  #   #|#! 6#|#! 6#|# #  # #|!#8;!|4! 4H|! 4$| @;u3r2urul2d2rdlu2l2dr4urul;30.2;',
+         '!#9|#.#   # #|#! 7#|#! 5###|# # . #|# #  ##|!#6;|| @ H|  $;drururdr2d2lud2r2uldu2ldlu;30.4;',
+         '  !#7|###.! 4#|#! 5. #|#! 4#  #|# ##! 4#|!#4 #  #|   #  ###|   !#4;||  H||! 5$|! 4@;urlu3lu3ru2r2dr2dl3uru3ldr;30.9;',
+         '!#8|# #. # #|#! 4. #|#! 6#|#! 4###|###! 4#|  !#6;|! 4@||! 4$|   H;dldr2dl2uru2rd2ld2l2u2r2dl2u;30.9;',
+         ' !#7|##! 5#|#! 6###|##! 4.  #|#! 8#|#! 4#   #|#! 4#.  #|!#a;||! 4@|   $||  H;ldld3rur2du2l2d2lulu4ru2r2dlu;31.9;',
+         '!#7|#   # ##|# . #  #|#! 6#|#! 6#|###! 4#|  #   .#|  !#6;!|4  $  @|   H;2d2l2urulu2l2drud3rur2d;32.2;',
+         '!#8|#! 6#|#! 5##|#! 5###|#! 7#|#.! 4. #|# #  #  #|!#9;| @|   H $;2r3d3u2r2dl2d2ru4ld3r2u4ld;36.1;',
+         '!#8|#.! 5##|# #! 5#|# ##  . ###|#. #! 6#|#! 5# # #|#! 9#|!#b;|! 5$| H| @|! 4$;2d3rur2uruld2lu2l2d2u2rd2ru3lrd2r2dlur2u2ld2rurd;36.3;',
+         '  !#6|  #! 4#|###! 4##|#! 4.# #|#! 7#|#.! 4# #|#   # ###|!#7;||| @   $||  H;2drdrulurd2r2u2ldr3u2rd2lul3drd2l3ru;37.2;',
+         '!#8|#   #  #|##! 5#|# .! 4#|###   .#|# #  ###|#! 4#|!#6;||   H|||   $|! 4@;lur2u2lu2r3dlur2u2ld2rd2r2uldul2dru3l2urdrdl;41;',
+         '!#7|# ##  ###|###   # #|###! 4.#|#  #! 4#|#! 4.# #|!#4  # #|   !#6;|||! 4$H|! 6@;2lur2ul3d3ruld2l2urdldr2dl2uru2rdluld2u2ld3r;41.3;',
+         '   !#5|   #   #|!#5  ##|#.! 4# ##|#  #  .  #|# ##! 5#|## ###  .#| !#4! 4#|! 4!#6;!|4! 4$H @|! 6$;ld2lu2rlu3l2r2d3r2dlurulu2ld2rd2r2uldldr;41.7;',
+         '   ###|   # !#4|!#4   .#|#! 7#|#! 5###|# .   #|!#4  #|   !#4;!|4 @ $ H;2rd2rud2lur2u2rdluldl2d2r2uld2u2rdl2d2l;41.7;',
+         '!#b|#.! 4#   #|#! 6.# #|#! 4#   ##|#  #! 6#|#  ##   #.#|!#4! 6#|   #! 6#|   !#8;|||! 7H||! 7@|! 8$H;2d2ru2ldl3u2l2u3rdu3l2d2ruru5ldlud3rdrd2r2u;43.1;',
+         '!#7|#! 5##|#! 5.###|#! 8#|#.  # .# #|#! 7##|#! 6##|##! 6#| !#8;||| $|  H|   $|! 5@;2l3uld2u3r4ldrdr2d2lu4rdru;43.5;',
+         '!#8|# # #  ##|##! 6#|# .! 5#|#! 7#|# #! 4##|##.   . #| !#8;|||   $ $|! 5H||! 6@;2uldlu2l2ur3drdl4u2r3d2u2l3d2r;44;',
+         '###  !#5|# !#4   #|##  ## # #|#  . # # #|###! 4# #|  #! 4. #|  #! 6#|  #   .  #|  !#8;||   @||! 5H|! 4$|! 7$;3drd2r2ulrdrd2lud3rdl2u4l2urdld3ru2ldlu;46.3;',
+         ' !#9|##...! 4#|#! 8#|# # #   ##|###! 6#|  ##! 5#|   #   # #|   !#7;|! 6H|! 6@|! 6$||! 6$;ruldrdldluru2lr4dr3uru2l2d2l2u2d2r2ululrd2rul3d2l2u;49.6;',
+         ' !#9| #   ##  #|###. #   #|#! 4.   #|#! 4#   #|# ##! 5#|##   #  .#| ##  #   #|  !#8;|||  $ H  H|||! 4@;3ud3lu4r2l2urdl2drd2ru2r2u2l2du2ldludrd3rurd2u2l;51.1;',
+         '! 4!#7|  ###  ##.#|### ##! 4#|#! 9#|#! 5##  #|##! 8#|# . #  # ##|##! 5.##| !#8;!|5! 4$H   @||! 6$;3ldlul2urd3l2dr2ulu6rdr2u3d5lr2dr3l2urulul2d;52.8;',
+         '  !#7|###   . #|# # ##  #|#! 7#|###.! 4#|  #! 5#|  ##   .#|   !#6;|! 4@|! 6H$|! 5$;2r3d2lur2l2u3r2drdl3ur4d2u3l3d2r2uru3ldrdr2ur2u4l2d3ru;52.9;',
+         '!#4 !#5|#  ###   #|#.   #   #|# ## #  .#|#.##! 5#|#! 8#|# #! 6#|#! 4### #|!#6 ###;!|5! 4$$  H|! 5@;u2l3rul2d3r2u2d4ld3l5u3r2dr2d2lulrd2ru2l2d2l4u4d2r2ulr2d2l2u;53;',
+         '!#6|# #  ##|#! 5###|#! 5# ##|#.   # . #|##! 6.#|##! 6##|#   ##  #|!#9;|||   $||! 4H  $|   @;rulul2urdl2d4ru2rdluldrdlu4l2u2rd2ld4rdru3ld2rdrulur;53.6;',
+         '  !#6| ##  # ###| #! 5# #| #! 7#|##  . .  #|#! 5#  #|#! 6#.#|#! 4##  #|!#a;|||   $$|! 7H||! 6@;l4u2ldru2rd2rd2l2u2ldrd2urdld2rur2du4l2druluru3ldr;53.7;',
+         ' !#a|##! 6# #|#! 6#  #|#  #! 4. #|#   # ##  #|#! 9#|## . . ## #| !#a;||   $|! 7@||   H  $;lu3lul2dl2d2rd2rurd3lurdr2ud4l2urdldrurdul2u4rd2r2d2l2r2u2lu2ld3r2l2d;55.4;',
+         '!#9|#   .## ##|##! 7#|#  .#  # #|#   .  # #|#  ##! 4#|#   ##   #|#   ### ##|!#5 ###;|||   H|  $   $|||   @;ul2urud2lururl2dr2ulur3d2r2ulr3dr2u2d2r3u3l2d2lul2urdl2d3r2u2lul2dld2r;55.9;',
+         '!#b|#! 6.  #|#! 4#! 4#|## #! 6#|# .! 4#  #|#! 5## ##|#! 9#|#! 4#! 4#|##  . #   #| !#a;|||! 7H|! 4$||   $|! 4@;5ulu3r2drur3d2u2ldld2l2dldr2u3rd3ru6ldl2u;56.3;',
+         '!#7|#! 5##|#! 6###|#! 8#|# ## ##  #|#! 5#  #|# .! 4# #|# .  .!#4|!#7;||   $|  H| @! 5$;u2rl2urdr3drd2lu2l2u2rur4dldr4u4r2dluru3lul3drdluldrdl;56.4;',
+         '!#a|#   .! 4#|## ## #  #|#  # .   #|#! 7##|#! 6##|##.! 4#| !#7;|||  H|  $   $| @;uru2d2ruld3ruruldlu2d4l2ur2du2ru3r2u5l2dld3rurudl2drurur2u2l;56.6;',
+         '!#8|#! 6###|# #! 6#|#! 5#  #|#! 4. # #|#.! 6.#|### ##  ##|  #! 5#|  !#7;|! 5@|! 6$|||  H $;4dl2r2d3l2urulu2l2drl2urd2rd2r2d3l2ulurd5r3u2lul3du2ldrd3r;57.1;',
+         ' !#7|##! 5#|#! 6###|##! 6.#|#  .   # #|#! 6# #|###  #   #|#.! 5###|!#8;|   @||  $|  $||! 6H;4d2lu3r2u2l2dldrur2drd2l4r3ud2lurdrd2r3u4luldr2d2rulu2r;57.5;',
+         '! 5!#5|!#6 # ##|#! 9#|#! 6.  #|# #   #   #|# #.# #   #|###! 6##|#  .! 6#|!#b;||! 6@||! 5$  H||! 5H;dld2l2d2rd2r2ururulu2ldl3d4u3r4d2ldl3u3dlul4u3rd2lul2d;58.5;',
+         '!#b|#! 6## #|#! 4##   #|#! 6#.##|##! 7##|#   #! 5#|##! 8#| ## .! 4.#|  !#9;||! 4H||  $| @||! 7H;rur3urd3ldrur3dld6rd3l4ululdld3rurdld2rdr2udrd;60.1;',
+         '   !#5|  ##   #|###! 4###|#! 5## #|# .! 6#|#   #   ##|#! 4. ##|# .# # #|!#8;|||! 4$||   H H||! 4@;ulud2rud2lul2uru2rdldlr2uldl2d2u2rdluldr2d2ruru2lu2ldl2d3r3l2ur2d3u2rdl;60.4;',
+         '!#6|# ## #|# ## ##|# #  .###|#! 5. #|#! 6.#|#   # # #|!#9;|! 4@|||  $$|! 5H;2dldrdld2lurlu2rl2druru2rd3ld2lurururd2l2dru3r4lu3r;60.7;',
+         ' !#8|##! 4# ##|#.! 7#|#  ## #  #|# .   .  #|#  ### ###|# ## ###|# #|# #|###;||  $! 4H|! 7H| @;2u3rurd3l2d6r2u5lul2dld2rl2u6r2dluru5luld5r2d2lud2r2u3lu2ldl2d4r2u3ld;61.9;',
+         '  !#8| ##   #  #|##  #   .##|# #! 7#|#! 9#|#  # # #  #|#.! 5#  #|#.! 5!#4|!#8;|||! 8@||  H! 5$| H;dr2dluru4lul3d2u2ldu2r2dld2lu2rl2uldu5r3d2l2u2d2l3u5ru2r2dl2u;62.5;',
+         ' !#9|##  #! 4##|#! 9#|##  #! 5#|#! 7# ##|# .! 5#  #|# ##.#! 5#|#! 8. #|!#c;!|4! 6HH|   $|| @;2u4rl2d2rur2u3d3l2u2rl2urdr2du4lr2d4rur3u2lul2drd2luld;62.6;',
+         '!#7|#  #  !#4|#! 6. #|#  ##! 4#|#   .  # #|##! 4#  #|##! 7#|# .   #  #|!#a;|||! 7$|! 6@|   H|! 5H;3ldr2dr4uru2rd2ldld3ld2rdrul2u2l2u3rdur2d3l2d2rud2rur2u2ldl2u3l4d;63.8;',
+         ' !#9| # #.! 4#| #! 5###| # #! 4.#|##! 4## #|#  .  ## #|#  #! 4###|# #! 7#|!#b;|||! 4$|! 5H||! 6$|! 6@;ruld2l4u2drudl2drul2u2l2u3rurd2l2dru2rlulul2du2l3d2rdr4udldrdl3u2rul;64.8;',
+         '!#a|#.   #   #|##! 6.#|# #   # ##|#! 6. #|### #! 4#| ##! 4# #| #   ### #| !#5 ###;|! 4@|! 5$|! 4H  $;d2ru2rdldu3lr2dlulu3r2lu2ldr2d2rd3ru2ldlul2u2rur2du3l2drulu3r;65.2;',
+         ' !#a| # .   ## #| #! 5##.#|###! 5. #|#   #! 5#|#! 9#|## #  ##  #| ###   # ##|   !#7;||! 5@|! 5$|   H|   $;ld4rdru2d6l2ud2ld3rdr4ulu2ld2rd2r2uldul2d3r;65.8;',
+         '!#a|#.! 4#  ##|#  ## # # #|#! 9#|## # #! 4#|# .# #! 4#|#! 6.. #|#  #  #   #|!#b;||  $|! 5H $|! 9@|! 6$;3lu2l2rd2ru2ldr2d5l4u4d2r3ulr3d3r3u3lr2u3l4dld6r2uld2u3lr3d2r3ul2u3l3d;73.2;',
+         ' !#a|## ##! 5#|#! 9#|#  #! 5##|#! 9#|#  #   !#4|##.! 6##| #.! 6.#| !#a;||! 6@ $|! 8$|||! 6H;u3rd3lul4du3rul2u2rd2l2dld2l2d2r2udluldrdl5ururdr2d4lr2u2r4dld3ru2l4u4l3du2r3dl;74.6;',
+         '!#a|#   ##   #|##  ##   #|# #! 6#|#   #  # #|# # #! 4#|##  # #  #|#! 6. #|# . .# # #|!#a;||! 7$|! 6@$!|4! 5H;2u2rdlul3d2u2rdluld2r2d2lr2d3ldl2ud4r2ur2u2ldl2d3u3r2d2luld2r2d3ld2l2urdldru4r2u2ld3u2l2d2u2r2d2r2d4l2r4u2l3dld4r;80.5;',
+         '!#a|#  #! 5#|#! 6# ##|# ##! 4# #|#! 5#   #|#! 5## ##|#  #  . . #|#  # .   ##|!#a;|||! 4H|  H $||! 4@;ulurur2d4lu2r2l2u3rur2d2rdr2d3lul2ur2du4l2u3rur2d2rdr3d4lu2rd2r3ulu2l2du2ldr2d2rurd3lurl2ur2d;81.8;',
+         '!#5|#   !#8|# . .##! 4#|## .  #! 4#| # ## #  ###| #! 9#| #! 4# .  #| # #   #   #| #! 4###  #| !#6 !#4;|||! 9$||   H $$||  @;u3ru2rdrul3u3rdlu2l3d2ld3l3u3rdu3l3d2ru3r2ld3lu2rdru2rd2ru6ldl3ur2u2ld2rdl2d5r3u2rdldl2d2ru6ldl3u3rdu2l2u2ldrurdl3d5rurd3ul2drd5ldl3u;105.7;',
+        ],
+        // ── 7 · Le chariot : 80 niveaux
+        ['1,2,3,4,5,21,22,6,7,23,8,24,25,26,27,28,29,30,9,31,32,33,34,35,10,36,37,11,38,39,40,41,42,12,43,13,44,45,14,46,47,48,15,49,50,51,52,53,54,55,56,57,16,58,59,17,60,61,62,63,64,65,66,67,68,69,70,18,71,72,19,73,74,20,75,76,77,78,79,80',
+         '!#7|#! 5#|#! 4.#|#! 5#|!#7;|! 5$||  @;u3rD;4.2;p2',
+         '!#6|#  . #|#! 4#|#! 4#|!#6;||   @|   $;Ul2dru;8.9;p2',
+         '!#7|#.! 4##|#! 6#|!#8;|! 5$|! 4@;uLd2ru3l;9.2;p2',
+         '!#8|#! 6#|#! 6#|#! 5.#|##! 5#| !#7;|   $| @;u4rdr2D;16.3;p3',
+         '!#8|#! 6#|#! 5##|#! 6#|##! 4.#| !#7;|  $||   @;2u2RdlDlurur2dldr;19.5;p4',
+         ' !#6|##! 4##|#! 4. #|#  .  ##|##! 5##|#! 7#|## #! 4#| !#8;|   @|  $!|4! 4$;dRuldr3dUldrdr3u;28.8;p2',
+         '!#7|#   . #|##   .#|#! 4##|# # ##|###  #|  !#4;|   @||  $$;dUldU2r2dluRd2lu2r2lur;31.2;p3',
+         '!#5|#   ###|#   # ##|#! 6#|#   #  #|# #.   #|##.  # #| !#7;||  $| $|||! 4@;ul2ulRd2lurl2ur2dur3drdl3u2ldrurd;32.7;p1',
+         '!#5|# . ##|#  # ###|# .#   #|#! 6#|#  #   #|#! 6#|!#8;||| @||! 5$|! 5$;d5rdlUr2dluru3l2r2dlurul2d2l4u4d2r2ulr2d2l2u;39.2;p1',
+         ' !#6| #! 4##| #! 5#| # #   #| ##! 4#|###   ##|#.  .  #|!#8;|! 5$||! 4$ @;ul2DlDrur2uldl2drd3lr2uru2rdlul2d;40.4;p3',
+         '!#7|#.   .##|#! 6#|#   ## #|#  #   #|#! 5##|#! 6#|!#8;!|5! 4$|   $  @;lu3ldL4u3dr2Ul2dr2ulurdrulu2r;43.3;p3',
+         '!#a|#! 8#|#! 6..#|#! 5!#4|#   ##   #|##! 7#| ##! 6#|  !#8;| @|| $|||   $;drdR2dUlu2drd2ruldl2ululu6r5l2drulu4r;48;p2',
+         '  !#8| ##  .   #|##! 5###|#! 5# ##|## #! 4.#|#  #! 5#|##! 5. #| !#9;||   $  $|! 7@|! 5$;dlRd2lu2r2l2uLuldldrur3d2urud3l3d4r;48.9;p2',
+         '!#a|#! 8#|#. #! 5#|#.   #   #|#! 8#|#! 8#|# #  #  ##|##   .# #| !#8;!|4  @   $||! 6$|! 4$;3rLd2rU4ldl2u2d2r2dr3u3rd3ldl2uru2l;52.5;p2',
+         ' !#7| #! 5#|###   !#4|#! 8#|#   ## ###|###! 6#|  #! 5##|  #...   #|  !#8;||! 4$|   $$@;2u2l5drdRu2ldr2u2r2u2lr2uldl4d4u2rdlul3drdRuld;53.8;p2',
+         '  !#7|###   # #|# #! 5#|#..  # .#|#  # ## #|###! 5#|  #! 5#|  !#7;|! 4$|| @ $|! 7$;2ru2ruld2rdr2d3l2uluDr2d3rU2u2lu2ldu2rdld2l2r2uldrdlr3d3r2u;59.1;p2',
+         ' !#9|##! 5# #|# .! 6#|# #  #   #|#! 8#|#  .   # #|#.   # # #|!#a;|! 4$|||! 6$ $|! 8@;u6lr2urDd2rurLu2l3rdrd4luldur2u2ldl3du2rurul;60.6;p2',
+         '  !#6| ##! 4##| #! 6#| ##. .  #| ##.  ###|##! 6#|#  ##  ##|## #! 4#| !#8;!|5! 4$|! 5$|! 5@ $;3u2ldrurdr2dL2udrUl2drulul3u2rd2luldr2drudLurdr2dl2ul3u2rd2l2dru;65.1;p3',
+         '  !#8|###! 6#|#! 8#|#! 4##  #|##  #  # #|#   .! 4#|# ##! 5#|#   . # .#|!#a;|   $||   $|   $! 4@;2u4ldld2uDdld5r4l2ur2ul3dld2rl3ul2drdrd2r2uldrdld4l2ur3u5rdr3du4ldu4r3u4ldldldr;69.6;p1',
+         '  !#6|  # #  !#4|###! 5# #|# # #! 5#|#! 9#|#   ##! 4#|# . .#  # #|##.  #   ##| !#9;||! 6$$|! 6@|! 5$;d2lru2rDrululdrd2lur2uld2l3dl2d2ruldlur4u3r2d2l2r2uldrdl2u2l4drdl5u2r2dlr2u2l3du2l2d2r2uld;73.1;p1',
+         '!#5|#   ##|# . .#|#! 4#|###  #|#! 4#|!#6;||| @  $|   $;2rUrdlulUr4dr2u;27.7;p3',
+         '!#5|#   ###|#   . ##|## . # #|#! 6#|!#8;| $|  $|  @;r2ulduRd2lurdrDrulu2ld2r2dlur2u2ldrurd;28.3;p2',
+         '!#8|# #! 4##|#! 7#|# #   .##|#.#! 5#|#! 7#|#  #! 4#|!#9;!|4 $|! 6@| $;5l2u2d2r3ulR3d2lU2u4rurdl3d3ldlu;31.5;p2',
+         '!#4 !#5|#  ### # #|#  ##! 4#|#  #! 5#|#! 5#. #|#.! 7#|# #! 6#|!#a;|  $||! 8@|   $;3ldlRuldld3rdru2lu3l2uDl2ur3drdl;33;p2',
+         '!#8|#! 6#|# . #. #|#! 6#|#! 6#|### # ##|  !#5;||! 6$|! 5@|! 6$;dLurUurdu3l3d2ruLd2ru3ldlu;33;p3',
+         '!#7|#  . .#|#! 4##|#! 5#|#! 5##|## #   #| ##   ##|  !#5;|  @| $|   $;dRUr2dlud2luru2r2dlu;33.8;p2',
+         '  !#6|  #! 4#| ##! 4##| #! 4# #|##! 6#|#! 4# ##|#.! 5.#|!#9;|   $|||   $|   @;lur2uDr2dld3r2ul3u2l4drd2l;36.5;p2',
+         '!#8|#! 6#|##! 5#|#  ##  #|#.! 5#|##. ## #| # #   #| !#7;|! 5$|   @  $;2rDd3l3u3r2duLurdr2d4l2u3rdrd3l2r2u3l2d;38.1;p2',
+         '!#9|#! 7#|##! 6#|#! 7#|#! 7#|#..! 5#|#! 4#  #|!#9;|! 5$|||! 6$|| @;3uru3rDrd2u3lul3drdlu5rd4l;39.1;p1',
+         '!#9|#  #! 4#|#   . # #|#   #   #|#  #.#  #|#! 7#|#! 7#|#  ## ###|!#7;|! 7@!|5 $ $;5d4lulUld2rdlRru3l2dr4ulu2r;39.1;p2',
+         '!#9|#! 7##|#  #! 5#|#! 7.#|#! 4#   #|#   #   .#|!#a;|! 4$||! 4$||! 6@;2u2luDd2lu5rur2d2ulu3ldu2l2d5r;39.5;p2',
+         '!#7|# # # #|#! 5###|#! 4#  #|#! 6.#|#   #   #|#! 6.#|!#9;||  $| $|! 5@;lu2lDr2ul3d2uRuldld5r3ld2ld5r;39.6;p3',
+         '!#9|#  .  . #|#  #! 4#|#! 7#|# #! 5#|# #   # #|!#9;|||   $|! 5@|! 4$;l2Ur2dlur2u3l2d2rudr2ul3d2r2u;39.8;p2',
+         '!#9|#   .   ##|#! 6# #|#.  #! 4#|#! 8#|#! 8#|!#a;||! 8@||! 4$|   $;2d5l2Uldl2drur2udl2ur;40;p2',
+         '!#9|#! 4#  #|#! 7#|#! 7#|# # .#  #|#! 4##.#|!#9;| $|  $|   @;uRuldulRdlD4rur2d2u3lu2ldld2rurd;40.3;p4',
+         '!#4  ###|#  !#4 #|#  # #  #|#. #  # #|#! 7#|#   #   #|#. ##  ##|!#8;|| @|! 7$|||! 6$;2d4rdrUrDldluru4lul2du5rLd2ru5ldlu;41.6;p4',
+         '!#9|# #! 4.#|# #! 5#|#! 7#|# #! 5#|#! 6.#|!#9;|||  $| $ @;uRuld2ldu3r2d2lRr2u3l2d2rud3r5l2u5rdr2u;42.8;p3',
+         '!#8|#! 5.##|#.! 4# ##|# ##! 5#|#  ##   ##|#  # #  ##|## .! 5#| !#9;| $|   $| $||! 6@;2ul2u3ld2rur2drdRuldul2u3lRd2lu4r3d2r2d5l2ulu2drd5r2uldrd3l;44.6;p2',
+         '  !#7|### #  .#|#! 5# #|#! 7#|#! 5# #|#! 5#.#|!#9;||| $@|   $;RUr2dlud2lu5r4lurd2r2u2r3du4lurdrud2r2ulR2d2l2ur;45.8;p4',
+         '!#7|# .   ###|#! 5# #|#. #! 4#|#! 4# ##|###! 5#|  #! 5#|  !#7;||! 5@||! 6$||! 5$;dl2d2ru2dlulUurLdl2dr4urul4d2r2ulr2d2l2uru3luld3rul;46.2;p2',
+         ' !#9|##! 7#|#  # # . #|#  #   . #|#   #! 4#|#! 6# #|#   #   ##|#! 7#|!#9;||  $!|5   $  @;2u3ldUul2u5drulu3rdr2ulul2ulR2dr2d2lul3u4rdrDd2lur;46.3;p3',
+         '!#a|#! 4#   #|#  #   . #|#  # .  ##|#  ##! 4#|#! 4#   #|#! 7##|!#9;||  $|||   $|! 4@;uld2l2urdld5rurUl2dr3ulu2lu2l4dld4rlu2l4u2r2drdrdUr2dl2urul;46.3;p2',
+         '  !#5|###   ##|#.  #  ##|#.#! 5#|# #! 5#|#! 7#|#! 7#|!#9;|! 4$|! 6$|||! 4@;2u2rDru3lr2ulr4d4l3u2r2d2uDdrd2ldl3u2d2r2u2r2u2l3drd2ldl2u;48.7;p2',
+         '!#a|# .! 4# #|#! 8#|# #! 6#|##! 7#| # . . ###| ###  ##|   !#4;|||! 4$  $|! 6@ $;uLlul2d3rudrLuru3ldlurul2d5rd2luld;51.8;p2',
+         '! 6###|!#7 ##|#! 4.#  #|#  # #.  #|#.#! 6#|#! 6# #|###! 4# #|  !#8;||! 7$@||! 7$|! 4$;2d3lrurDruldl2d3lur2ud2rdlu2ld2l3u3r2drd3lrur2u2ldldU;52.2;p2',
+         '! 4!#6|   ##! 4#|!#4! 4##|# ##.   .#|#! 8#|### . ## #|  ##  #  #|   ## ## #|! 4!#6;|||! 4$ $|! 5@||! 8$;2uldrd3rd2UldLld2lur2u3rdrdl2u2ld2r3l2drul2u2rdrd2lr2u2l2d2rul;52.9;p3',
+         '  !#7|###! 5#|#! 5###|#! 4###|#.! 5##|# .! 5#|#! 4# ##|#. #! 4#|!#9;|! 5$|! 4$||  @|! 5$;2urur2d2uLdrDl2urdl4drd2r2u4lul2du4ru3l2u2r2drd2l;53.5;p2',
+         ' !#9|##! 5# #|#! 8#|#! 8#|##! 5. #|#! 6. #|#  .! 5#|!#a;||   $   $| $|||! 5@;3u3lRr2ul4d3u2ld5rd2r2ul2du2l2ur2dldr;53.6;p1',
+         ' !#8| #   #. #| ##  # ###|##! 5. #|#   ##.###|##  #  ##| ##! 5#|  !#7;|! 4$|! 4@|   $|||! 5$;Dl2urdld3r3l3d2r2l3uR2r2dld2l2ulu3r2l3d2rurU2ud3l3d3ru;54.3;p3',
+         '!#8|# #! 4##|#! 7##|#   .. # #|# ## . # #|#   ##   #|!#5! 4#|! 4#   ##|! 4!#5;|||   @$||! 6$|! 5$;u2rdld2rdr2dl3u2dRululuLd2rdr2dl3u2l2urdLu2ldr;54.8;p3',
+         '!#a|#   # ## ##|#! 6#  #|#! 9#|#! 9#|# .#   # .#|#   ##  # #|## !#4  .#| ###  !#5;||  @   $|! 7$||! 6$;3rLd4rurd3lu3lul3d6rdr2d2lululu2ru2r3d3u2ldrurd;55.7;p1',
+         '!#a|#  .   # #|# . .! 4#|#! 8#|#! 8#|##! 6##|#! 8#|!#a;||! 7@|! 8$|! 6$|! 4$;dLUl3d2ldl3ud4rud2ru4ldl2ud4ru2l;56.2;p2',
+         ' !#9|##! 7#|#! 6# #|#! 4# # #|##! 4. .#| # # ##  #| ###.#   #|   !#7;|! 4$ $|  $|||  @;2ulu3rDl2ur4d3ururdurld2l2d4r2uDd4l2u2rd2u2r2d;56.5;p2',
+         '!#b|# .! 7#|#  .! 6#|#  #! 6#|#  #   ##.#|# #! 5###|## #  ###| ###   #|   !#5;|! 8@!|4! 4$$$;2d2ldUldUl2dr3uru3ldr3d2rulu3rurd3l2dl2dl4urul;57.3;p2',
+         ' !#5|##   # !#4|#  !#5  #|#  ## ### #|#! 9#|#! 6...#|#  #  ##  #|# ##! 6#|!#b;|||  $|! 8$@|||! 7$;5l3d4rurUl2drulu6lul2ur2dld6ru4ld2l2urdld5r;57.6;p1',
+         '!#a|# ##! 5#|#  #  !#4|#! 5## #|#! 5.###|###! 5.#|#! 5!#4|# #   . ##|###   #  #|  !#8;| $|! 4$||! 5@|   $;3ul5dlu2d2r4u3ld3ru3lul2DruRd2lu3rur2dld3r;58.1;p3',
+         '!#8|#  . . #|#! 6#|##   #.#|##! 5#|# #! 4#|#! 6#|!#8;!|4! 4$ @|! 5$|! 5$;dlUlUu2r4dlul3u2drdrud3l2ul2u2r2dlu;59;p2',
+         '!#a|# # ##   #|#   ## ###|# .#! 4#|# .! 5##|#. #! 5#|##   # ###| #! 7#| !#9;|||  $|! 7$|! 5@|  $;urLu2rdl3d4l2ulu2r2l2urdl2drd2ru2r2u2ld2luld3ru2rd3l2rdr2d2l2urul2d2l2u2d2r2ul;59.5;p1',
+         '!#8|#! 4# ##|#   .   ##|##! 4## #|#.  ###  #|# #! 5##|###! 5##|#  .! 5#|!#a;|||! 8@||   $   $|! 4$;dl2dld2Lul3u3d2ruldl2u2d3rd2l2ulul3u2r2dlr2u2l2dur2dl;59.8;p2',
+         ' !#8|##! 6###|#   #.! 4#|#! 4.#. ##|#! 9#|#! 9#|# ## #  # #|!#b;||  $||   $| $| @;2u5rdru2lu3ludR2uRr2d2lulu2rld2ld2rd2r2uDd2lur;60.6;p3',
+         '!#a|#   # #  #|##! 4## #|#   ##   #|#! 8#|#   .#   #|!#4 #  ##|#   .  .#|!#9;|  $||! 6@| $||! 6$;3d2u4lRuld2uDdldr2ur2ul2drdr3d2r3u3lu2ldrdrl2urdr2d2u2ldr;60.8;p2',
+         '!#a|#! 4#   #|#! 8#|# ..#  # #|## ##  ###|#.! 4## #|#! 6###|!#8;| @! 5$|! 5$!|4! 5$;2dr2d3rUuru3l5ruldlDluru2rd4luldu2l2dr3d3r3uru2lu2l3d3u2rdluld3r3d3l;61.6;p2',
+         '!#b|#! 7# #|# .  !#4.#|#! 6# .#|#! 5##  #|#   #! 5#|# #! 7#|#! 9#|!#b;|! 5$!|4   $| @   $;d2r4urulurLdrDl2ur2dldrurd2l2d5rdr4u3d6l2u2rdu2l2d5rdr3u;62;p2',
+         ' !#a| #! 8#|!#6! 4#|# !#5 # #|# #  #.   #|#! 7.##|#   ## # #|#  ### #.#|!#4 !#5;|! 8$|! 9@|||  $|  $;uldlD2d5lduRd2lu6rur2d2ur3u2l2du2r2d2ld4ldlUl2drulu6r;62.1;p3',
+         ' !#a|##! 8#|#! 7# #|##! 4##  #|#! 5#  ##|# .! 7#|##  #! 5#| # ..#! 4#| !#a;|! 9$|! 6$|||! 9$||! 6@;2u2rLd2ru6l4u4rd3lul5dldr6u5rLd2l3d2rurur2u5ldlDl2ur5d;62.4;p3',
+         '   !#6|  ##! 4#|###! 5##|#! 7.#|#! 8#|##  #  ###|#.! 4##|###.###|  ###;|! 4$|! 4$| $|  @;uRurDd3lurd2ru2r2uldul2d3rd4lr2ul4d3ul2drdl;62.9;p2',
+         ' !#a| #! 8#| ###! 6#|## ##! 5#|#! 9#|#  # #! 4#|#..# !#4 #|# #! 7#|#  .   !#4|!#8;!|4 @  $|! 8$|| $;3r4d3l2u2d2ru6r3u2ldrur2d2u6lr3d4rLld5l2uruDl2d2rur3u2lduldu5rd3r2d4l4r3u5l3drdl;63;p2',
+         '! 4!#5|! 4#   #|!#7 ##|# ##! 5#|#.##! 5#|# #  #   #|#.! 7#|#  .# #  #|!#a;!|4! 6$$||! 8@|! 7$;lUlD2l3u3rdr2d6ldl2ud2ruru2rdu2rdld5lruru2rdrd3luld;64.1;p2',
+         ' !#9| #   #   ##|##! 6# #|#.##   # ##|#.###! 4##|# !#5   #|#.! 8#|#! 9#|!#b;|||! 4@|! 8$|! 7$||! 8$;rd2rdrD6ldl3u2d6r2urdrd7ldl2ud7rUrd7l;64.1;p2',
+         '!#7|#! 5#|#  # !#5|# #   #  #|# .! 6#|#! 4#  ##|# .   #  #|##. #! 4#| !#9;||! 4$|! 4$|   @||! 7$;rDl2urdl2d2rd2r2uluL4l3u3r2drd2l2d2rd2r3u3ld2uld3rdr2d2lu2lr2uldldu2rdl;64.2;p2',
+         '  !#9|  #  #! 4#|!#4! 6#|#! 7# #|#! 5### #|###! 5# #|#! 4. !#4|###.#. #|  !#6;|! 8$|! 5$ $|||! 6@;l2ur2urd2ru2ldldLlu3rd2lul3drdluld3uru2rDr2uldrdlul4d4uru3rd2luldrdlul3d;68;p2',
+         '! 5###|! 5# ##|!#6  ##|#.#! 6#|#.# #! 4#|#! 6# #|#.! 5###|#! 5##|!#7;||! 6$||! 5@ $||! 4$;rL2d2l3u4rdluDr2uldldu2rdld4lr2u2rdrd3l2d2l3u3d2r2ulr2d2l2u2rdl;68.8;p2',
+         '!#a|#! 8#|#! 5## #|#! 7##|#! 5#  #|#   #.#  #|##  #! 4#| ##  ..  #|  !#8;|  $$|   $|! 6@;lulRul2dulDdrur3d5u2l2dulDd2rur2d4u3l2dld2r3d2r2l4u2r3d3u2ldrurd;70.8;p3',
+         '   !#8|!#4  #   #|#..! 7#|###  ### .#|#! 5#   #|# ##! 4# #|#! 6#  #|## ###   ##| ### !#5;!|4! 9@|! 7$|  $|! 7$;2dldlrur4u5l3d2rLu4l2d2r2l2u3rdUr2dl3ulu5rurdl2dld2ldl3u3d2rUrur2u6l6r2dr2dld2lud2rur2u2ld2ldl3u2d3rur2u5l;71.5;p3',
+         '   !#7| ###   # #| #..! 5#|##! 5###|#! 8#|# . ##   #|#! 4#  ##|#   #   #|!#9;|! 6$|||! 8@||! 6$$;dlUl2drudlU3uDl2urdl2drd2ru5luld2u4rdldrd2ru4l2rdr2dl2uru2lu3ldl2d2r3uruld2rdlu2ldl2d2r3u;73.9;p3',
+         ' !#9|##   #.  #|#! 7##|#! 4#   #|# #! 5##|### #   .#|#! 5#  #|# #   .  #|!#a;|   $|  $$!|4   @;3ur2ul2d2lurD2r2u2ld3r4ldru2r2d2r2u4ldrurdu2r3dld2l2u3rur3drdl5u5ldrurdld3rurdldr;75.2;p1',
+         '!#9|#! 7###|#   !#5 #|#! 5#   #|#! 7# #|# #   .  .#|# ## #   .#|# ## #! 4#|#  !#6 #|!#4! 4###;|   $|| $$||| @;2u2r2uldRu2ldrld5r4l2urduDld3ru3l2ur2dld2rd5r2u2l2dld2ru4l2urdrd3r2u2ldld2rlu3ldr;77.1;p2',
+         '!#7|#  .  ##|#  ##. ##|#! 7##|#! 5## #|# . #! 4#|!#4   # #|  #! 6#|  !#8;||  @|||! 6$||! 5$$;2d3rdrdUldLdr3u2drUl2d3r2ulr2d3l3ulu2l2u3rdrd3ldlud3r3d3r2u2l2r2d2lul2ulu3l2u4rdrd2ld2l2ulur3d2ruld2l2ur2d3r3d3r2u2ldl3u;78.4;p3',
+         '!#a|#   #..  #|#   ## # #|# #! 5.#|#   #! 4#|#! 8#|#  !#4  #|#! 8#|!#a;||   $| $|! 5@||  $;u2ld2lDruRd2lurdl2drulu6rdrul2u4ldld4r3lu2l3u2r3dld3r3l2d5r3u2ldr4u2r2dldl2ud2r2u2l4d4l2d5r3ul3u2r2dldl2u3d2ru;80;p2',
+         '!#a|#   .#   #|#   #   ###|# .# #! 4#|##! 4#   #|#  .  #   #|#! 8##|#! 8#|!#a;|  @|! 6$|! 8$|! 8$;5d5ru2rulDr2uldul2du2rdld5ldl5ulu2rdl4d6r2uldrd5ldl3u2d5r5uldrdRdlul2ur4drd4ldlu;81.3;p2',
+        ],
+        // ── 8 · Les clés et les portes : 80 niveaux
+        ['1,2,3,4,21,5,6,22,23,24,7,25,26,27,28,29,30,31,32,33,8,9,34,35,10,36,11,37,38,39,40,41,42,43,44,12,45,13,14,15,16,46,47,48,49,50,51,52,53,54,55,17,56,57,58,59,18,60,61,62,63,64,19,65,66,20,67,68,69,70,71,72,73,74,75,76,77,78,79,80',
+         '!#7|#.#   #|# #   #|# 1   #|!#7;|| $  1|! 5@;uld3lu;4.2;',
+         '!#6|#  # ###|#  1  .#|!#8;|  1| @$;urld4r;9.2;',
+         '!#8|#  #   #|#  #   #|#  1  .#|!#8;|! 5@|  $   1;drd5l2urdld4r;11;',
+         '  ###|  #.!#4|###1#  #|# #! 4#|#! 5##|#! 6#|!#8;!|4 1  $|! 4@;lu2ld3ruruldl2u;12;',
+         '### !#6|# ###  # #|#  # #  ##|#  # #   #|# .  #1# #|# ##! 5#|!#5  . #|! 4!#6;| @||  $||! 6$|! 51;3d3rdrd2rur2u2l2dldru2lu3l2urd;14.4;',
+         '  !#7|###! 4.#|#! 7#|#! 6.#|# ##1!#4|# #! 5#|!#4 #  #|   !#6;||! 4$|! 6$||! 4@|! 41;d4ud2ru3lu3r;21.8;',
+         '!#8|#   #  #|#   1  #|# # #  #|## .#  #| ##.!#4|  ###;|  @1|  $|! 5$;r2ldrur3d2u3r2dluru3lu2ldrur2d;23.3;',
+         '  !#6|  #.   #|###! 4#|# #! 4#|# # #  #|#.1! 4#|!#8;||! 5$| @   $| 1;2d4ruruludlul2d2u3ru2l2dr2d3l;30.7;',
+         '!#9|#   . # #|# 2#! 4#|#  #! 4#|### 1!#4|#! 7#|#  .  # #|!#9;||! 41|  2 @ $||   $;u3dlur2u3rd2lul2dl2dr4u4d3lurd2r2uld;31.2;',
+         '### !#4|# ###  ###|#! 6# #|#1##   . #|#  #! 4.#|#! 6###|##   # #| !#7;|| 1   $|! 4$|! 5@;ur2uld4l4rdr2d2l2ud3rld4lul2u4rurdldr;32.9;',
+         '!#9|#   .   #|#! 4#  #|##   #2##|#! 4#1#|#! 6#|# # # .#|!#8;|| 2  1||  $|   $| @;2ur2ul3rd2ldrld2r2u2drl2ul2u3r4d2l3u;34.3;',
+         '  !#8|###.1! 4#|#.  #! 4#|#   #   ##|#! 4#   #|#   #! 4#|##   #  .#| !#9;|! 5$|   1  $|| $||! 4@;l5u2r2l4d2l2ururu2r2d2r2uldu2lr2drur3dldr;37.5;',
+         '!#7|#  ## ###|#  ## #.#|#  ##   #|#   1   #|#   #   #|#   # #.#|!#9;|! 5@|  $  $|||! 61;2dr2du3ld2lu5rur2du5lul2ur2dld5rdr2u;38.5;',
+         ' ### !#4|## # # .##|#  ###   #|#! 41   #|#! 4# .##|# #  # # #|!#a;|! 61|! 6$|! 6@|  $;r2ulr2d6ld2ru4r2uldrd4l2drulu3rdr2ud3ld3lu5rurd;38.9;',
+         '  !#8|  # ##.  #| ##  #   #| #  ##   #|## #.1   #|# ## #   #|##   #  .#|#   !#6|!#5;||! 7$|! 7$|! 6$||   1|   @;ur2u3rl3u2rdldlud2r2du3l;39.3;',
+         '!#a|#  . .#  #|##! 7#|# ##! 5#|#! 8#|#! 4#1#.#|###! 5##|  !#7;|! 4$|! 4@|! 4$|   $||! 61;r2dl2d2r4ululdr2dld2lu5rurd2u4ldrdr2d2lulu2rl2d2r3uruldlu;39.4;',
+         '!#8|#  ##  #|#  #   #|#. 1   ##|#  #! 4#|#  ##   #|#  #. . #|!#9;||! 4@|! 4$|  $  $|! 61;rdr2d2ul2d2u3ldlu3dr2ulu4rur2dr2d2l2urd2u4l2uld;50.9;',
+         '!#9|#! 4#  #|#..   # ##|#   ##   #|##   1   #|# #  ##  #|# 2. ##  #|!#a;|   1|  $||! 4@  $|! 4$|! 72;l3u3d3ru2r3dlur2uld4l2ul2dr2drulu3ru2rd4ldl2ud5r2dluru4ldlul3u2rdl3d;53;',
+         '!#a|#   ##   ##|# #   #   #|#  #! 6#|# ##! 4# #|#. 1! 4# #|#  ##  !#4|##  ## ## #| #! 4.2. #| !#a;|! 61||! 5$$$||! 52|||! 5@;r3ulu2rur2u2l2r2dld3l2ur2dldrur3d3uru2lul2drd3l3d5rl5u2r2uldrd2ld2l2ur2dldrur3d;57.1;',
+         '  !#8|###! 4. #|#! 8#|# .. # ###|##1##! 4#|#  2! 5#|## #   ###| !#7;|! 5$  2|! 81||! 7$|! 4$@;ur2u2ru3ldld2l2d3rdr3u2d2ruldlud4l3u3ru2rd4ldl2d3ruru2d4l2uru2ru2rd2lr3d4l2ur2u3rd2luld3r3d4l2ulur3d3rur2u2ldlr2uld;60.8;',
+         '! 4###| !#4 #| # #. #| # #  #|##.1  #|#2 #  #|!#7;|! 51||! 4$@|! 4$2;d3u3dludl;13.6;',
+         '  !#6|  # #  #|###  #1#|#   .  #|#! 4# #|#! 4. #|!#8;|! 5@1|||   $$;r2d2ldu2ldrdru;21.9;',
+         '!#7|# # # #|# 1 # #|# #   ##|#.! 5#|#.   ###|!#6;|||   $$|   @|  1;dlul2u2r2drd2lu3ruld3l2u2rdrd2l;23.1;',
+         '  !#6|###! 4#|#! 6#|#  #   #|#  #   #|#. 1. ##|!#7;||  $|  @| 1|! 4$;dl2u2rur2dr2d3l3u2r2d;23.2;',
+         '  !#7|###  ## #|#  # #  #|#  # #  #|#.   1  #|##   # .#| !#8;||! 7@|  $|! 4$ 1;2d3ld2lu4rurd6l2urdldrd2ru2l;24.3;',
+         '!#8|#.  1  #|#  #   #|#! 6#|#.##   #|#  ##  #|!#8;|  $|  1|   $||  @;l3urd2r2u2l2rd2rd4luld;24.8;',
+         '!#9|#! 4#  #|#   .## #|##   1  #|#! 4!#4|#   .#|!#6;|! 61||! 4$  @|  $;2ulr2d3ldluld2ur2d2ld2r;24.9;',
+         '!#9|#.  .#  #|#  # # ##|#! 41  #|###  #  #|  # ##  #|  !#4  #|! 5!#4;|  $! 4@|! 6$!|4! 71;l2dr3duluru3l2u2l2drdr2u;24.9;',
+         ' !#8|##! 6#|#..1! 4#|#  #! 4#|!#4  ###|   !#4;|  @|! 5$$| 1;2dluru3rdu2rd5l2r2druru3l;25.3;',
+         '! 4###|!#5.##|#  ##  ##|#  #! 4#|#  1  # #|#  #! 4#|#  ##.###|!#7;||  1||  $  $||  @;ul3ur2d2rur2du4l2drulu3rdr3u;26.3;',
+         '!#9|#. 1! 4#|#  # ## #|#  #! 4#|#  ### .#|#  # !#4|#  #|!#4;|| 1|! 7$|  @|  $;2ul4dr3ul2u6r2d2u6l2drulu3r2d3r2u5l;26.3;',
+         '!#5 ###|#.  ### #|#   # #2#|#   1   #|# # #   #|#.  #  ##|##  #   #| !#8;||! 51| $! 5@||! 52$;2lu4dr2uru4l2d2l3u2rdlul2d;28.1;',
+         '!#8|#! 5.#|##! 5#|#! 6#|#1! 5#|#   .  #|!#8;||  $$1| @;3r2u2l3d2u3rdru2d5ld2r;30;',
+         ' !#8|##  1 ..#|#! 7#|#   ## ##|#   ##  #|#   #   #|!#9;||   $| 1|  $|   @;2u2ldrurulu4rd3ldl2dr3ulu3r;31.5;',
+         ' !#7| #  #  ##|### 1   #|#   #  .#|#   #  .#|#! 7#|#! 7#|!#9;|||  $|  1|! 5$@;d2lulu2lur2d4rdr2ul2u3l2dld4rdru;31.8;',
+         ' !#9| #  2   .#|##  #   ##|# #! 5#|#.! 5##|# #1!#4|### #|  ###;|  1  $  2|! 5@$;d2r2urldld3l2u2r2d2u2r2dld4l;33.6;',
+         '  !#6|###! 4#|#! 5##|#.! 4###|#! 5# #|#2##  # ##|# #   1 .#|!#a;||! 4$||  $! 4@|! 52|! 71;2d2l4ululdrdlu2l2d3ru2l3r2dld3r;34.6;',
+         '   !#7|!#4 ## .##|# # .1   .#|#   ##! 4#|# !#4! 4#|###  ##   #|! 6!#5;||! 6$|   1! 4$| @! 5$;u2ru4rdru2dru2d2l2uru3l;35;',
+         '  !#5|  #   ##|!#4   #|#..   ###|#! 42# #|#! 4.1 #|#! 5###|#! 6#|!#8;!|4! 71| $2$   @|! 4$;ud2l2dlul2udr2ul3d2l2u;35.5;',
+         '!#4 !#4|#  ###  #|#! 7#|#! 7#|## #! 4#| # #  #.#| # 1 .###| !#6;|||! 4@|  $ $  1;rd2ru3ldr2d3l2u2d3r2uld3u3ld5rur2du5l3d2r;35.5;',
+         '! 4!#5| !#4   ##|##  .! 4#|# ## #1###|#! 7##|#   #! 4#|#! 6. #|!#a;!|4   $   1|   $|! 6@;2ur2d5l2urdu2rdr2ud3ldld4r2u2l2uru2rd2l;36;',
+         '!#a|# ..1! 4#|#   #! 4#|#   #2#  #|# # # # ##|!#4! 5#|   ###   #|! 5!#5;||   $  2$!|4! 61@;lur2ur2u2ldu2rdlu5l2drulu3r4d2r3ulru4l3rdr3d2l3uru2l;36.4;',
+         '!#9|#! 7#|#   ##  ##|#  #  .  #|#! 6###|#  #! 5#|#  2 1 .##|!#9;|! 51|  $|! 72|  @$;ul2u4r3ldl2d4rur2dldr5u3ldldld4rdru;36.4;',
+         ' !#9| #   1   #|### ##   #|#! 8#|# # ##   #|#   .. ###|##  ## #| !#7;|  1|! 7$||   @  $;3ul5rdrd4l2r2u3l2d2l2d5ruru2lr2u3l3du2l2d3rl4u3r2d2l2r2u3l3du2l2d2r;37.4;',
+         '   !#7|   #   # #|!#4   1 #|#   .  # #|#! 4##  #|#! 6# #|#.! 5# #|#! 4.#  #|!#a;||! 5$||! 7@|   $$||! 81;r3d5u3ldl3du2luldr2d2r4ur2uld;38.1;',
+         '  !#4|###  !#4|#! 4## ##|#  #  1  #|#! 4.#  #|##  # #2##| ##. .# #|  !#7;||   $|! 71@|  $! 52||! 4$;3l3dlr2u2ldlul2urdururd2ldld3r2l2u2rdr2d2ulu2l2d2r;40.6;',
+         '!#a|#.! 5. #|#! 6###|# # ##1 ##|!#4 2   #|  #   .  #|  ##   ###|   !#5;|! 4$|   $|! 71|! 4@ $|! 82;d3r2u2dl3ulu3ld3rur3d;41.5;',
+         '  !#8|  #  #   #|###  #   #|#! 4#   #|#  1! 4##|# .  #  ##|#.#! 6#|!#a;||   @|! 7$|! 7$|| 1;dl2dld2u5r2u2rdld2uldrd5lul2d2rd4r2ul2u2rdluldrd4luld;41.9;',
+         '  !#8| ## # ## ##|## .1   ..#|#  ## #   #|## #! 6#| ###! 6#|   ##  ## #|! 4!#7;|   1|| @|! 8$|! 5$ $;rurud2r2d3rdr2ud3l2dl3ud3rdl3u3lr4drulu2rdr2u;42.8;',
+         ' !#6| #  1 ##| ## #  #| #! 5#|!#4   ##|#  2 # .##|## #   ..#| ###! 5#|   !#7;|||! 5$|! 4$|! 42|! 7$|! 41  @;3l3u2d3rul3uld2u2l2d2rur3d2u2ldrurd2l2d2rdru3l2u2rdu2l2d2r;46.1;',
+         '! 6!#5|  !#5   #| ## #! 5#|##.  #! 4#|#! 4#  #2#|##   #.   #|#  # ##   #|# .  1! 4#|!#b;||   @|! 8$|  $1$|! 92;2dur3du2lu3d5ru2rd6l4r5u2rd2lul2d;47.5;',
+         '!#b|#  #   #  #|# .! 6.#|#! 4#! 4#|#.  #! 5#|!#51##  #|   #  ##  #|   ##! 4##|! 4!#6;||! 8$||! 9$||! 8$|! 71@;lr2u2d3l3uru3ru7lul2du5r2dl3d3r4uru6l3r2d2rdr2u;47.5;',
+         '!#7|#   . ##|##! 5###|##! 4## #|# #   # .#|#! 51  #|#.! 7#|!#a;|! 5@|   $|! 4$|   $|! 81;5d2rur3l3ul2dulu3d4rdrud6lur3ulur;48;',
+         '!#9|#.! 6#|#  .   ##|#! 5###|###   # #| ##1#   #| #! 5.#| ### !#4|   ###;|   1|! 5$|   $|   $|! 6@;l2ul2ul2rdldlrdr2d2l4uru2ldldru3r3du2lu3d3r;48.5;',
+         '  !#8|### # 1# #|# .! 4# #|#  #  #  #|##! 7#|##2#.##  #|#! 5#  #|#! 4#  .#|!#a;||! 4$1|! 72@|! 7$||! 7$;lrd3l2u2lr2d3rdr2dlur2u6l2d2rud2l2u5rur3dluru3luld;50.6;',
+         '### !#6|# ### #  #|#! 8#|# #! 6#|#! 7##|#  #1# ##|#.  .  #|!#8;||   $ $||! 5@||! 61;r2d3u2lu2rd2r2uldrd4ld3l2u2rdu3r2d4lr2u2l3du2ru5r2uldrd3lul3d;51.3;',
+         '!#9|#  . #  ###|#  #! 5.#|#  .  # # #|## #  # # #|#! 8##|### #! 5#| #  1  #  #| !#a;| 1|||  $|! 4$|! 8$|! 8@;rulul3u3lu3l2d3rdrd3rdlu2l2drulurdr3u2d2l3u3rl4dld3l2ur2l2u2dr2d2r4u2d2r3u2ld4l2u3rdrdl2d2l3ulur;51.4;',
+         '!#8|# .! 4###|#! 8#|# #! 41##|#. #! 5#|#! 6# #|#. #! 4##|!#9;|! 5@|||! 4$|! 4$ $|  1;d4l4dr2ul2u2rd2r2dl3uru2l2dr2d2ldl2ud3rd2rul2u2rd2luldrd3luld3r3u3ld;51.6;',
+         '! 4!#5|! 4#   #|!#5  !#4|#   1! 4.#|##  #! 5#|#   ##  #2#|##  #   . #|#   # ## .#|#   !#7|!#5;||! 52||   $! 4@||  $! 5$|! 51;u2lul2dr2dldu3rl2u2r2d3u7l3durulu6r5l5d2lurdr4ulu3rurdldrur2dldr;52.4;',
+         '!#a|#   .#   #|# .  #  ##|# .  1   #|#! 4#  ##|###  #  ##| #   #   #| #   #   #| !#9;|  $!|4! 7$|! 4$ 1|! 7@;ul2urdl2d2ruldl3uru4ldlul2u2r6dr3ulu3rur3dl2d2ruldl3uru4l;53.3;',
+         '!#7|#. #  !#4|#. 1! 4.#|#  ##! 4#|#! 8#|#  ## # ##|#! 6##|!#8;||! 7@| 1$|! 5$|  $;2d2l2d4l3udrud2r3l2dr2u2d3r2ur2u4l4r2dlud4l2u6r2d5lud3r2u3l;53.5;',
+         '!#a|#! 4.#  #|##! 4#  #|#! 51  #|###  ##  #|#.   #  ##|!#4 #   #| #.! 4###| !#7;||! 4@|! 4$|! 4$   1|! 7$;l3dr2d2rur2urlu3l3d4ul2drd2lr2u5r2uldrd3lu2l2dr2ulur2d3r3dld3l;53.6;',
+         '  !#6|  # ##.#|###  # ##|#.   #  ##|# ## #   #|#! 4#  ##|#! 41   #|#. # #   #|!#a;|||   @$|! 41|   $   $;2l3d3r2udld3r2urdl2d2ruldl5u4d5l3u2rur3d2ldl2u2d5rd2ru6luld;54.4;',
+         ' !#7|##  ## ###|#! 4# # ##|#! 4#   .#|### .#! 4#|  #  1  # #|  #  #  #.#|  ## ##  ##|   !#7;|||   $|! 9@|! 4$  $||! 71;3l2drd3ud3l3u2ldrdr2dl3ul2urdr2dld3rdrulu2rur2du3lu2rdld3l3u2ldrurd;56.2;',
+         '!#6|# . .!#4|#.   1  ##|#! 4##  #|##2#  #  #|#! 8#|##  #! 4#|#   #  # #|!#a;|  1||! 7$2||  $! 4$|   @;ur4u2l2d2r2drd3r3u2dld2lu2ldl4ulu2rd4rdr2d5ldl4u5r2drd5ldl3urul;57.1;',
+         '! 4!#4|   ##  #|  ##  !#5| ##   #.  #| #! 4##  #|##. # ##  #|#! 51   #|##  # #   #|# .   #   #|!#b;|||   @ $|||! 5$|! 5$|! 41;5drl2u4rdr3urul3d3l2ul2ur3du2l2d4rd2ru6lul2drd2rud2l2u4rd2ru6ldlu;59.8;',
+         '!#4 !#4|#  ###  #|#! 4#  ##|#  ..#   #|#  #.#   #|#  2 1   #|#  !#7|!#4;| 2| 1|   $|! 7$|! 6$| @;5u4d5r2u2rdlrd5l4r2uldrd3l3u2l2dl2dr2ul2u3r3dlr3u3l2drururd3l2urdld2rldl2dr2ulur;61.8;',
+         '!#b|#..   .1  #|#   ## #  #|# # #  ## #|#2#! 7#|# #   # # #|#! 8##|#! 4# ###|!#8;||  $|||! 5@ $|  $   2| 1;dr2ld3lurdr5ulu2rl5d4rud6l4u2r2d2rur2u2rdr2d5ldl2u3d2l4uru4r3d3l2u2d2rur2u3l3d6r3u2l;63.6;',
+         '!#9|#   1 # #|#   #   ##|#.  2! 4#|##  ##. .#|## ##  ###|#! 6#|#! 4# ##|#  # #  #|!#9;!|4   2|  $|! 51|  $ $|! 4@;ulul2uru3r3d2lrur2u3lu2ld5rurdldru4ldl2dl2dr4u3d2ruldl2ud3rur2u3lu2ld4ru2r2dl2d4l2urul3rurd;64.9;',
+         '!#b|#! 5.   #|#! 6#  #|#! 5## ##|#.! 4#   #|#! 6.#1#|#  #  ##  #|##.! 7#| !#a;|  $|! 4$$1||  @|||! 8$;2uru3rdul3d2u2l3d3rl2u4l2ur2d2u2r3d2l2u4ru2r3dr3d6lr6ur;65.4;',
+         '!#a|#.# # #  #|# #2# #  ##|#! 5# # #|#! 51  .#|# .   #   #|##   .#   #| !#6   #|! 6!#5;|||  2 @|| 1  $   $|! 8$$;dld2l3rurdu2r3d2r2ulr2dlulud2rulu6ldl3u2d7r2dluru4luldrdl;65.8;',
+         '!#8|#.1! 4###|# #.  .  #|# ##  #  ##|#! 9#|##   # ## #| ###! 6#|   #.   # #|   !#8;||! 4$  @||   $||! 5$$|! 91;2d2r3du2ldl2udl4r2u4lululu2l3drd2r2u3du2lurdrur3u3lrd2r2dlurul;66.6;',
+         '!#b|# ## ##  .#|#! 9#|#  # #.  ##|#! 5##. #|##! 51  #| #! 5!#4| #  ##  #| !#8;|||! 4$  @|! 4$|! 6$||! 71;u5l4d4rdrlul2ulu2d2lurdru2l2u5rdrulur4d3luludl2dr2u2l2u5rur2du6l2d2rud2l2u4rd2r2uldrdl;67.6;',
+         '!#a|#.. .! 4#|#! 7###|#2##! 6#|# ##! 6#|!#4 #1!#4|   ##! 4##|   ##! 5#|   #   # ##|   !#7;|! 42| 1||! 5@$||! 6$|! 7$;3uld3l3r2d2r2dl2dr6uru5ld2rd4rdlul3dl2dr6uru4ldr2d2r2d2rdlu2l2dr6uru2l;68.5;',
+         '!#4 !#4|#  ### .###|#! 4#  # #|#! 4#   .#|#! 4#  .##|#! 4##   #|#! 41! 4#|#! 4##  ##|# #  #! 4#|!#b;||  $|| 1$ @|  $;u3ldrdurur2dld4rdr3ulur3d4lu3ld6rdr2ud4l3u3l2ur4dld6rdruruldl4u;70.8;',
+         ' !#6| #! 4###|##! 6#|#! 5#1##|##! 7##|#! 5#.  #|#   #! 4##|###  #. . #|  !#9;||! 5$|   $ $||! 51|  @;u3rul2urdldr2u2ldldrd2rd2r4ulr4d2l2urlu2ld2rul2urd2r4drdlu2l2ur2l2urdldr2u2r3d3u2l2drl2d2rurd3l4u2r2d;73.1;',
+         ' !#9| #! 7#| ##! 6#|  ##! 5#|!#61###|#.   .  #|## .   .#| ## ##  ##| #   #   #| !#9;|! 4@ 1|! 4$$$!|4! 4$;2r4dldlu3r2dluru5l4r4uldu2ld2rur4dr2dluruld2lu2ld4rurdul3u2ldrur3drd3l2r2dru;73.7;',
+         '!#a|#   2  . ##|## ##! 5#|#.! 7##|#   . !#4|#.###1!#5|### #! 5#|   ##! 5#|   #   !#4|   !#5;|   $|! 7$|   $|||! 7$|! 71 @|! 62;3ldu2ruld2l6u2rdrdlu2l2d3l3u4rdld2l2ru2rd3lr2u3l2d2u3r2d2ldlru2r2u3l2dldru2rdr3d2ruldl3ulu2ldrul2u3rdrd4l;81.2;',
+         ' !#a| #! 4#   #|##! 8#|#! 4#! 4#|#! 6#1##|# #  # #  #|!#4  #.. #|   #  2 #.#|   !#8;!|4  $  $|! 91|! 4$   2|! 7@;ururl2u2ldlr2u2ldl2dr2ulu4r3ld3ld2rdr2ulu3rd3r2u2ldu2r2dl3dld3l4ulur2d2r2urur4d3u2ldrur2du2ld2l2u3rdld2l3d3rurld2lul2u2ru2r2drdl3ul2ur4d;81.9;',
+         '  !#a|###  #  ## #|#   .1  #  #|## # #! 5#| # #.#. ## #| #   #! 5#| # # ##! 4#|##  .#   # #|#! 4#  !#4|!#9;||  @   $|! 6$$||! 9$||  1;5d5u4rdrl2ur4dl2uru3l3d2l3urur5d4u2r3d2r2dl2ud3rulr2u3l3r3d3l2ulu2drd2ruldlu3r2u3lu3l3d2l3urur2du3rd3r2d3lulu2d4r2u3luldul;102.5;',
+        ],
+        // ── 9 · Les dalles à bascule : 80 niveaux
+        ['1,2,3,4,5,6,21,22,23,7,8,24,25,26,27,28,29,9,30,31,32,33,10,34,11,35,36,37,38,39,40,41,42,43,12,44,45,46,47,13,48,49,14,50,51,52,53,54,15,55,56,57,58,16,59,17,60,61,62,63,64,18,65,66,67,68,69,70,19,71,72,73,74,75,76,77,78,79,80,20',
+         '!#6|# #  #|# =  #|#_# .#|!#6;| @| $  $;d2rurd;7.2;',
+         ' !#6| #  _ #|###=###|#.! 4#|!#7;|  @$||  $;r2dl;8;',
+         '!#6|#_#  #|# =  #|# # .#|!#6;|| $ $| @;u2rurd;9;',
+         ' !#5|##   ##|#   _ #|#=### #|#   ###|#   . #|!#7;||   $ @|||  $;lu2ldr2l3d2r;11;',
+         '  !#6|###  # #|#! 4= #|#! 4# #|#   .#_#|!#8;||   $  @|! 6$;du2lul2dldr;12.9;',
+         ' !#4|## _!#4|#   ## ##|#   =   #|#   #   #|#   #  .#|!#9;|||  $|! 6$|  @;2ulurdrud2rdrurd;15.6;',
+         '!#8|#   #  #|#! 4# ##|#_  #   #|# . #   #|#.  =   #|#   ### #|!#5 ###;||! 4@|   $| $! 4$;2l3dlud4r2urdrd4lul2ul2d2r2dlu;33.3;',
+         '!#8|# = #  #|# #! 4#|#  #   #|# #   ##|#. . _ #|!#8;||! 4$| @|! 4$|   $;2d3r3l4u2rdrlu2l4d4r2uldrd3lruru2r2uldrdlul2drdl;35;',
+         '!#8|# .=   ##|#  #! 4#|# _! 5#|#! 6.#|#! 4# ##|!#8;|! 5$@| $! 4$;duld2rd4lruru2lr3d3lu5rurd;38.6;',
+         '!#9|# .   # #|# _   # #|#! 5= #|#.  #   #|##  !#5| # ##| ###;|||  $  $ $|! 5@;ud2rud2lul2urdldldlu3rd2ru5luld;40.5;',
+         '!#9|#! 5# #|#! 6.#|#! 7#|#  #_   #|#  = .# #|!#9;| @|| $$|  $;2d2rurdr2d4lud4r2u3ldld3r2ulu3r;41.8;',
+         '!#a|#.! 4#  #|#! 4=   #|#.   #_. #|##! 7#|#! 6# #|#   # !#4|!#7;||   $|  $ $|! 7$|! 6@;u2luludld4ru2rd2ld2lurdru2lulu3rlu3l3d5rur2uld;55.3;',
+         '!#a|#   ##  .#|##  #! 4#|##! 4## #|#   # =  #|#..   # ##|#  # _ ##|!#8;||  $! 4$|! 4$|  $||! 4@;ul2uldrdl2ur2ul2dr2d2r2ulru2r2l3d2l2ul2ur2d2r2d3lud3r2u2ldld2rl3ul2du3r2du3r2u;57.6;',
+         ' !#9|##! 5= #|#! 5#  #|#.! 4#  #|### _  # #|##  ### .#|#   #! 4#|#   .   ##|!#9;||! 8$|! 5$|! 8@||   $|   $;2dld4l3u2rulu2ldrurd2u4r3d3u4l2drdlul2dldld2r3uru2l;57.7;',
+         '!#a|# # .! 4#|#! 4#   #|#  ### ###|#  #! 5#|#  _   #=#|##   .  .#| !#9;||   $  $ @||! 6$|! 4$;u4ld2l4d3rulu2r2u4d2r2ulr2d6lu2r2l3uru3r4d3u2ru3lr3d2l2d3rl2uld;59.8;',
+         '!#a|#! 4.   #|#.. #! 4#|#! 5_  #|#! 8#|##  ## # #| ###   = #|  #! 4###|  !#6;| @! 5$|||! 7$|! 6$|! 6$;4rd3ru2l2d2rd4lu2l2drulu3rd3r2d2lud2r2u5ldl2urul2d5ru4ldlu;62;',
+         '  !#8|  #  #...#| ### #   #|##   =   #|#! 4#   #|#! 4##  #|##   ###_#| #   # ###| !#5;||! 8$|! 7@|  $$||   $;2ur4d2u4l2dludldrdr2u3luru5rdr2ud6l2drulu4rdr2ud4l2drulu3rdruruldlu;65.1;',
+         '!#7|#! 5!#5|# #! 5_ #|#. #  #   #|#! 7###|#  ##=# #|#  #! 4#|## .   .#| !#8;|! 5$||! 5@| $   $||  $;ldr3luld3r2u3r5d5l2u2d2ru3r4u2l2drl2ulu3l3d3r2l2dludrd2ru3r3u4d5l3u2r2u3r2l4drd2lur2u2ru2ru4l2d3lul2u3r2d2u3l2drd4rl2u2r4d2u5ldlu;69;',
+         '  !#7| ##  .  #|## #  # #|#  =   _#|#  #! 4#|#  #! 4#|##! 6#|#   #.. #|!#9;|! 6@|! 4$$|! 4$||! 4$;l3dr2d2lu2rdr2u2d5l3u2r2d2ur2ul3du2l3d3rurd2u2ld2u2l3d2rurd2u2ruldl2u;73.2;',
+         '!#a|#  ## #  #|#! 7.#|#   # _..#|!#5=## #|###   . ##|#! 8#|##! 4# ##| ## #! 4#|  !#8;|! 5$ @|! 4$|! 5$!|4! 4$$;d4ld2lu5rd2r2uldrdlu2l3dldru2r3d2l5uru3l5rdlu2l3d2rdlr2d2l2ulurd2ldru3r2d2lul2ur3u2ld2lu6rurd3l3dl2dr4uru3ld2lu6r;96.1;',
+         ' !#7|## = . ##|# _   . #|#! 7#|#! 7#|# #  #  #|!#9;|! 4$||   @  $||! 7$;d3ruru4lur2d3lu4r;24.6;',
+         '!#a|#   _! 4#|#  #! 5#|##! 7#|## .! 4=#|#! 4### #|##   .   #| !#9;|||  $||! 4$|   @  $;rulul2ulu2rl2d3rdl4r2d2l;31;',
+         '!#8|#  ..  ##|#! 7#|# ##  # #|#! 5#_#|#  #  # #|##! 4= #| !#8;||   $||   $|! 7$|! 7@;ud5l2ur2l2u2ru2r2dlurul2dr2dl3u;32.2;',
+         '!#9|#  ..## #|#! 5###|##! 6#| #.! 5#| ###=!#4|  #_   #|  !#6;|  $|   $|! 4$|||! 4$@;l2uruld2l2urdru2dl2u2lur;35.3;',
+         '!#5|#   #|#   !#4|#   ## #|##! 4_#|## .#  #|#   =. #|!#8;!|4   $ @|  $   $;2drud3l2ul2ur2d2r2d3l2urdld2rl4u2ldrur2d;35.5;',
+         '!#7|#   # ##|#! 4_ #|# . ## #|##  ##=#|# .! 4#|!#8;|  $||  $|  @$;u2dr2u2l2ur3d2u2rl3d3r3u3ld2l2urd;35.8;',
+         ' !#7|##! 5##|#! 4.  #|# =#! 4#|#  #  _ #|#! 7#|# #   .##|!#8;|| $$ @|||! 5$;3drdrul4u3l3dld4r2u2rdldl2u;36.4;',
+         '!#8|# #! 4#|#! 6#|## _ #.##| #   #  #| #   =  #| # . # ##| !#7;|| $@|||! 4$ $;4d2r3ul2u2rdluld3r2drd3lulu2d2ulu3rurd;36.6;',
+         '!#8|#! 6##|# _! 5#|#! 4# =#|##   . ##|#! 6#|# ## . #|!#8;!|4   $  @|! 6$;3ldl2u2d2rd2r3uru2lul3dldrurdul3u2ldld2rurdldr;37.1;',
+         '  !#7|  # #  .##| ## #! 4#|##  ##_  #|#   =   .#|#   ##  ##|#   #! 4#|!#a;!|4 $   $@|! 6$;r2dl2u3luldr2d2lurdrulu4r2u2dr2u2lur;38.7;',
+         ' !#8|##.   # #|#! 7#|#! 4#  #|# _  #=##|# # .   #|##  ##  #| !#8;|   @|! 6$|! 4$||! 5$;3dru2d2r2l2ul2u2rd2lul2dr2d3r2uru4ldludld2rurd;39.1;',
+         ' !#7| #   . ##| #! 6#|##! 6#|#! 5_ #|# # #   #|#.=   ###|!#7;||! 5$|   @||! 6$;u2rurdr3dlu3l2d2ruru2lul2d3u3rdl3d3l3rur2uruldlu;39.3;',
+         '!#8|# #   .#|#! 6#|#! 6#|#  #_  #|#  =  .#|!#8;||   @|! 4$| $$;rdr2d4lud4r2u3ldld3r3ulu2r3dldr;40.3;',
+         '  !#7| ##! 4.#| #! 6#|##=#! 4#|#! 6##|##  #_  #|# .   ###|!#7;|||! 5$|! 4@ $|! 7$;2urdldl2d2ruru3lr2u3rdlul2d2u3l3drd2r4ulu2r;41.7;',
+         '!#8|#   =  #|#_  # ##|#.! 5##|#   #   #|#   #.  #|# #  !#4|!#6;|  $|   $||  $| @;rurululur3dlur2urdu2r2ldld2rl2u2r3d3u4ld;42;',
+         '!#9|#  #. # #|#  # _# #|#  = .  #|!#4! 4#|   ##   #|! 4!#5;||  $||! 4@$ $;u2r2dl2u2d2r2u6l2urdld4rl2ur2dldrd2rulru2lr2dlul2u;45.5;',
+         '   !#6| ###! 4##|## #  #  #|#! 5=_##|## !#4. #|#! 8#|#  .#! 4#|!#a;|! 5$||! 5$|  $|! 7@;4u2ldld2ldu2ruru2r4d4ld2lu5rdr2ud5l2u3r2u2r3drd5l4r4u2l2dr4l2dldr3u2ruru2r2d;45.9;',
+         '  !#8| ## #   .#|##  ##   #|# #  #   #|#! 6#=#|#.! 5_ #|#! 8#|!#a;||! 6$||  @ $||! 4$;rurdld4rl2ur2ul3dldrd2r4u3d6l;47.2;',
+         '!#9|#.=! 5#|# #_! 4#|#! 5###|#  #   ##|#. ##   #|###! 5#|  !#7;|! 4$| @|   $||! 5$;d2ru2rd3l2rd2r2dl3uluru2rd2ld2l2url2d2rulu3l3du3ru2ru4l;48.6;',
+         '!#b|#  #! 4..#|#.   _ # ##|###! 5##|  ##   ##|  #  # ##|  ## =  #|   !#6;|! 9@|! 4$   $|! 5$||! 4$;3ld4lrdrdrudr2d2l3urud2lu2rlu4r3l2drulu2r;48.8;',
+         '!#9|#! 5= #|#  _  # #|#.! 6#|### .  .#| #! 4###| #   ##| !#5;|! 4$|! 5$|! 4@$||   $;r2dldl3ud4r3u2l2drdl3u2r2d2lu3luld;49.4;',
+         ' !#6|##! 4##|#.   _ ###|#   ## # #|#=# #! 4#|#! 7##|#   .  ##|# # .  #|!#8;!|4   $ $| $ @  $;2uluru2rdr2drd3l2r3ulu2ldrl3dldrurd3l3u2d5r3u2lul4dldr;50.7;',
+         ' !#8|##! 6##|# #! 4# #|#! 8#|#  ##=# ##|#! 8#|## .  _  #| #.! 4###| !#7;|||   $  $||! 7$||! 6@;u2rul2ulr3d2lur4l2uru3rdr2drdl3ulul4du2rd3l2rd3l;55.1;',
+         '!#a|#. = # . #|#! 5#  #|##! 5. #|#! 4#   #|## #   ###| ##_   #|  !#6;||  $||   $  $|! 5$|! 5@;r2u2d2lurdru2l2u2r4lu2drur2drdlu2rur2u2dld2l2u2rlulu2l;56.2;',
+         '   !#6|   #.   ##|!#4! 5##|#  .! 6#|###! 4_  #|###! 7#|# #! 5#=#|#.! 4#   #|!#b;||! 5@|||! 6$|! 6$$;2d2rdlu2l2drulu2rd3r2d2lu3luldrd2lr4u5rd4ldlu2d4r3uru3ldlu;56.3;',
+         '!#5  ###|#.  !#4 #|#  #_##  #|#! 8#|#= # #   #|#! 6# #|# #! 5.#|###.  # ##|  !#7;||  @|  $  $||! 5$|   $;d2r2dr2ldulud2r2u2l2drd5r2u2ld2ulr2dld2rlu2l2u2ldl2u;57.1;',
+         '!#c|#  =  #! 4#|#  #.! 5##|#  #   ##  #|#.  !#5  #|## . ##! 4#|#   ##! 4##|# #_ .   ##|##   #! 4#| !#a;|! 9$|  $! 5$!|4   $! 4@|! 8$;l2dru5lul3ul2urdl2dr2drd3ruru2rdluldu2r3u4l4r4d3ld3lul2ur2d2u2l2ur2dr2dlurul3u3rd4r4d3ld2ldl2ud3ru2rd2l;57.2;',
+         ' !#9| #   # # #| #! 5# #| # .# _# #| ##! 6#|##  .  . #|#! 4# ###|#! 6= #|!#a;!|4! 5$ $|! 6$|   @|! 4$;d2rl3ul2u2r2drdl3ruldlu3l3d3r2lul4u3rdl2d2ru2l2u2l5d3rud2lul4u2r2dlrdr2d2lul2u;57.6;',
+         '!#a|#! 6. #|#   #  ###|#_   .   #|#! 5#=##|## # .  #| #! 4# #| ##  !#4|  !#4;|! 5@| $$|! 6$|||   $;3ldr2dl2drdr2ud2l2ulu2r2u2ldu4r4d2r2ulr2d2l3u4d3l2u2rl3u3r2dld2lur;57.6;',
+         ' !#9| #..=! 4#|## ##! 4#|#  ## ## #|#! 6_ #|#! 6###|## .#  #|#   # ##|!#7;|||! 5$  $||  $ $||   @;2u2r3u2d3r2u2d3l2drulurl2uru2lrd3r2d3ld2lu2ldrurd2ru2ldl3u;57.9;',
+         '!#b|#.. # #   #|##! 4=   #|#! 4###  #|#! 9#|#  _! 6#|#.   #! 4#|# !#4 #  #|###  !#6;||! 4@$||! 5$|! 4$|! 9$;2drdl3ru4lu2l2dr3urul3d6r2u5l3drd2l4u;58;',
+         '!#a|#.#  = . #|#! 4##  #|# # .   ##|#! 8#|# #! 4# #|# #! 4_ #|##! 5# #| !#9;|! 4$|||! 6$| $   $  @;u3ldul2d2ru3l2uru2lru3r2l3d3l2u2d7r2d3ldl3u;58.6;',
+         '!#8|#.. =  #|### #  #|# #! 4##|#  #! 4#|#! 6_#|#! 5# #|!#9;||! 6$|||   @$ $;rdrul2ur2urdldl2dr3u2d2rdlul2ur2d2l2dr3u2dr4u4lr2d2ruru3l;58.8;',
+         ' !#a|##   ##   #|# #  #  . #|#! 4=! 4#|#! 4# . ##|#  #  _  ##|#   #  #  #|###  #.   #|  #  #! 4#|  !#9;|! 7@||   $|! 4$||! 6$|! 8$;4d3luludrd4rdrdld2l2ulululu3rurd3l2d3rl3d2rulr4u;59.7;',
+         ' !#6 ###|##  . ### #|#  ..  ## #|## #   _  #|##! 8#|#! 5#   #|#! 5=   #|#! 4##   #|!#b;|||! 9$|! 4@|! 4$|! 4$$;ldrl2dr2ulu3ru2r2dlu2d2l3uru2l3dl2dr5u2d4ru3ldlu;59.8;',
+         '!#9|#.! 4# ##|#! 5#  #|#=##  .  #|#   _#   #|##.! 4###| #! 6#| !#8;||  $|! 8$|  $|! 6$|! 5@;r2uru2luld2u3l3drd2r2u2d2lur2l3u2rdl2rd2r2d3lu2l2u3r2d3urdldrldl2d2ru2l;59.9;',
+         '!#9|#.   = .###|# #  #. # #|#   ##  _ #|#   #  #  #|#.  ##! 4#|#! 4#  ###|## !#4 #| ###  ###;||! 6$| $! 5$|! 9$|   $! 4@;2urdld2l2ur2u6l3dr2drul2ur2u4r2dluru3ldldl2dr2u2l2u5r5l2d2ruru2l4r4d2ruru2lr2d2l2u;61.5;',
+         ' !#7| #..   ##|##! 6###|#! 6#  #|#   _! 4##|#.   ##   #|###  #   ##|# #  =! 4#|!#b;|||! 4$ @ $|! 6$||! 7$;u2ldl4d4rur2u2l2r2dlu2d3l5uru2l2d3rdlu2l4d3rururu2lu3l2dr3urul2d2rd4luld;61.8;',
+         '  !#7|### _   ##|#  .##   #|#  ###   ##|#  ###! 4#|#! 6#  #|#.! 5= .#|!#5 !#5|! 4###;|! 6$|! 7$|||! 8$|! 5$|! 5@;uru3ldl3ulur3d4ru2rd3ululdulrdr2dl2d2r4u2l3du2r2d6l;63.3;',
+         ' !#a|##! 8#|#! 9#|#! 9#|!#6=!#4|#   #   . #|#! 8.#|#! 4. _  #|!#b;||! 5$$|! 8$|||  $|! 4@;ululdld5r4ur2ul4dld3ru2l4uldldrur3dldru2r2dludl2ur;66;',
+         '!#a|# ##! 5#|#   # !#5|#! 5##  #|#=#   _  ##|#   #! 5#|#.. ..! 4#|###  ##  ##|  ## ## ##|   !#6;|! 6$|! 5@| $ $|   $|! 6$;d2l2dld2rl2u4r2dlulu2l2d2r3u2lu2l3d2urur3du2r2d2l2ru2ruldld2l3u2rdrdrd2lr2uld;66;',
+         '!#9|#! 5#.#|##  #   ###|###_  .   #|# #! 6.#|#! 9#|#   ###   #|###   = ###|  !#7;|! 4$@||! 7$||! 6$|! 8$;2l4d4ruru4ld5r2dlulurd5l2d4r5u2lu2l3drdld2lu5ru2r2dl2urul;66;',
+         '!#9|# ##! 4#|#  = _  #|#  #   ###|#! 6. #|#   #  # #|# .   .  #|!#a;| @| $$ $|! 6$;2drd4rul2ul2drdl3u3rdl4d3lul2ulu2rl4d3r2u2lru2r2u2l2du2l3du4r3ul4du2l2d2r;67.4;',
+         '!#8|#.   # #|#! 6##|#! 7###|# #! 6.#|##! 4# #=#|#   #   _ #|#! 5# #.#|## #  ##  #| !#a;|! 6$|||! 6$||! 7$ @|! 5$;2l3u2ldrurd2l2d3r3l2u2rdu2l2d2r2u2r2d2l2u2ld2l2drdr5uru4ldlud2rd4r2dlr2u2ld2l2d2r2ulu4r;68.1;',
+         '!#a|#! 4=  .#|#   !#4 #|#  .! 5#|#! 7##|## #.#  ##|#! 6_ #|!#4   # #|   !#7;|| @|! 5$ $|! 7$|! 6$;2d5rd2u2ldludr2d2r3u4l2u6r2d3ldrdru4lul2u6r2dld4l2ulu5r4l3d2ruld3ru2ld3l2urdldrl2d4r3u2ld;69.6;',
+         ' !#7|## ..= #|#   ## #|###  # ###|#! 6# #|# #! 6#|#   #  _ #|# ##.! 4#|!#a;|||   @|! 4$ $|   $| $;rdrdru5l2d2ru2rurdldr2u2lul2u3r3dld2l3ulur4d2r2d3ru2lru2ldulrdrdl3u4l2d2r4u;71.2;',
+         '!#8|#. ##  !#4|#! 5_## #|#  #! 6#|#  #  #  ##|#  =! 6#|#. #! 6#|##.###   ##|#  ##  ###|!#8;!|5! 7$$|! 6$|! 6@;ur2ud2l2ruru2lu2l2drulur3d3luld3rd5ru6lr3ururd4l4d4u2r3d3r2u2ldluru3ldlu;71.3;',
+         '!#a|#.! 4#  #|#! 4##  #|##   #  .#| #  #   ##| #! 4_  #| ##  ## ##|  #. =   #|  !#8;|||   $||! 4$||! 6$@$;2u3ldlul3u2rdldlu2d3ru2r3d3l2u2r3l4u2ldrur3dld3rl2d3r3ud3ldl4uru2l4d3rurur;71.6;',
+         '!#9|# .#.   ##|##_! 4# #|##  #! 4#|#! 5#  ##|## #  ### #|#  #  =   #|!#5 #   #|  #. .  ###|  !#7;|||   $   $| @$|! 4$||! 8$;3r2l2u3r5dulur3u3l2drudrdr3u2l3rul5d2r2d3lr2u4rdlu3l2d2ruru2lr2d2l2ul2ur3d3u2lulu;71.6;',
+         '!#a|# ## #   #|#  #._   #|#! 6# #|#=# ##   ##|#.  #! 5#|# # #  #  #|#! 4#  . #|!#b;||! 8$||! 7$|   $   $@;ulr2u5d2l4u2drur2d4u2ld5l4d2r3ud2l2u3ru2rd4l4rd2r2u2ld4lul2du5rul;72.3;',
+         '!#8|#! 6##|#! 5# ##|# ._#! 4#|#   =! 4#|### #  # #|  #.#  # #|  #.#! 4#|  !#8;||  $|! 7$||! 8@|! 6$|! 6$;2uldldl2drul5u3ldldrd5ruld4l2u3rdrd3lu2ldrur3d3ul2urd2r4drul2u2rd4lu2ldrur2d2ul2u2rdluld;74.5;',
+         '!#b|#.  .##   #|#_  !#4 ##|#  . #! 4#|#! 4# #  #|#  # #  # #|#! 4=! 4#|#   ###   #|!#5 !#5;!|4   @$! 4$| $|! 4$;urd2l2dl3u3d6rd2ru6ldl4u3d7r2u2d7l2u2rdu2l2d4r3u2rdr2d6ldl3ul2url2d2r2ulurd2ldr;75.4;',
+         '!#6|#.   ##|# .   ##|#   _ .##|###=#   #| ##! 4##| #! 6#| ##! 5#|  !#7;|||  @  $|! 6$|! 5$|! 5$;u3rdr2dludl2dr2ur2ulr2dld2l4uru2ld3rdl2r2dlurul2d2l2u2ru2l;75.4;',
+         '  !#a|  #! 7.#| ##  # ### #|##! 4_  # #|# . .! 6#|!#7=!#4|#! 8#|#  .! 4##|!#9;|! 6$||! 5$|   @! 4$||! 4$|! 5$;u2rd3rl3d4lu3rdr3ulud2ru4luldrdl3u3rdu3r5l3d3r2d6ldru5r3u2ld2l2urd;75.9;',
+         '  !#8|###! 4# #|# . _#   #|#.   # #=#|###! 4# #| #! 7#| #! 7#| #  #   .#| !#9;||! 7$|||! 7$$|! 6$|  @;u4rd2r2uldu2ldl3u3drd2r2ur3ulr3d2lu2lul2ur2d2u2r3d2ldl2urul4d4ru3ldl2uru2l;78.1;',
+         '!#b|#   # . . #|#   #! 4.#|#! 4= #_ #|#! 4##   #|#  #! 6#|#! 9#|#! 9#|!#b;||  $|! 4$! 4$| @|! 9$;3ur4dld6rdr3ur2u3ld2ld2l2urdldrur2d3rururu2lr4dr3u4d6lu4rdr3ud4l2u2rud2l2d3rur2u;78.1;',
+         '!#a|#! 5#  ##|#   #! 5#|#   =! 5#|### ### _##|  # #  #  #|  ##! 6#|   ##! 5#|   # ... ##|   !#7;||   $|  $! 4$||! 8$||! 6@;u2r3ul2ur5drd3luldu3r4u3ld2rurdu3lu3ldld5ru2r4drd2luldu2r4u2ldrur4drdluld;78.3;',
+         '  !#4 !#5| ##  ###   #| #   ##! 4#| #   _! 5#| #=#  .! 4#|##   .##   #|# .. # #   #|#! 4#! 5#|!#6  #  #|! 5!#7;!|4! 9$|   $! 4$||! 7$|! 6@$;u2r3ud2ru5ld2l2r2uldrdlu5ru3ld2lu2l2d2u2r2dl2d2lurd2r4u2l2d2u4rd2r2uldrd2luld3r2d2r2dl3uru3l;84.1;',
+         '!#a|#  . = # #|##   #   #|# _  #   #|##  #! 4#|##  #! 4#|#.! 5# #|## .#   ##| !#8;||! 6$|! 4$|! 6$|  @|! 6$;d3r2urdl2drul2uru2rdldlr2uldldu2rdld3ldl3ur3u3r3dldu2rdld2l2r2uldrdl2ur3u2ldl3dl2dr5uru2r5d2lr2ur3u2ld2l3drdl;89.7;',
+         '  !#8| ##. # # #|## . =   #|#! 4#   #|#  ## #  #|#! 6_ #|#.  ##   #|#  #   ###|!#8;|||  $|! 7$|   @$|   $;3r4luluru4rd2r2d5l5r2uld2u5l3d3u2rdluldl2d5rdr3urul3d6l2urdld5rdr2ud6l2drulu5rd2r4u4ldlu5r2dluru4l2rdrdrd6luld;91.4;',
+        ],
+        // ── 10 · Le monte-charge : 80 niveaux
+        ['1,2,3,4,5,6,7,8,21,22,23,24,25,9,26,27,28,29,10,11,30,31,32,12,33,34,35,13,36,14,37,38,39,15,40,41,42,43,44,16,45,46,47,48,49,50,51,52,53,54,17,55,56,57,18,58,59,19,60,61,62,20,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80',
+         '!#7|#  #. #|#  #  #|#T # T#|!#7;||  @ $;dlu;3;',
+         ' !#6|##   T#|#.! 4#|##T   #| !#6;||! 5$|! 5@;u3l;5.2;',
+         ' !#7|## T   #|#! 4T #|###  . #|  !#6;|  @  $;ru2ldldr;8.6;',
+         ' !#4|##  #|#   ##|#! 4##|##  #T#|#  T .#|!#7;|  @|  $;dldrur2d;9.6;',
+         '  !#5|  # T #|### ###|#! 5#|#T! 4#|#! 4.#|!#7;||| @$;rdl3dld2r;12.4;',
+         '!#8|# T! 4#|##! 5#|# .  T #|#! 6#|#! 6#|!#8;|! 5$!|4 @;2ur2uru3ldrdu2r2d3ldlu;14.6;',
+         '  !#7|### #   #|#.   #  #|#   #   #|# T ## T#|#  .!#5|!#5;|! 6@|! 7$| $;rdl2drd2l2u2rdl2urdldru2l2dr;14.6;',
+         '  !#4|###  !#4|#.#   # #|#! 4# T#|#.   #  #|#  T##  #|!#9;|||  $   @|  $;druldl2urd2r2uldrd2l;16.8;',
+         '   !#5|   #   #|!#5 T#|#.! 5#|#! 4T##|#  #   #|#.   ###|!#6;!|4  $ $|| @;3ur2d2u3r2urdlu2d2l2rurul2d3l;25.5;',
+         '!#7|#   . #|#.T   ##|##! 5#|#   T  #|!#4 # #|   #  ##|   !#4;|||! 4$$@;dlul2urdu4ld2rulu3l2u2r2dlu2r2drurdrdl;30;',
+         '   !#6|!#4 #  #|# #T .  #|#! 4T ##|#! 7#|#! 4## #|# .   # #|!#9;|||   $|! 5@|! 4$;lul3drul3ur2d3ld2l2ur2duru;30;',
+         '!#7|#   T #|#! 5#|#T   .#|#.  # #|#! 5#|!#7;|   $||  $|   @;lururururdld2rldl;31;',
+         ' !#8| # ##  .#| #! 6#|##  #   #|#T  #  T#|#   #.  #|##  #   #| !#8;||! 4@||  $$;rd2rd2r2udl2u4r2durudldl2d2rul;35.1;',
+         '### !#5|# ###  T#|#. ##   #|#T ###  #|## ##.  #| !#4   #|! 4#   #|! 4# . #|! 4!#5;||! 6$|! 6@|! 6$||! 7$;2dl2d2rud2l2urd3ur2urdl2drdl2dr4u;36.3;',
+         '  !#8| ## #! 4#|##  # #  #|#! 4.## #|#! 5#  #|#! 4### #|#  T  ##T#|# .  .!#4|!#7;|||   $|! 5@  $|  $;3ld2urd2r3u2rdr3d4u3l3d2lur2d3l2d3r2u2ld;37.8;',
+         '!#9|#   #   ###|##! 8#|#! 4##  .#|#T##! 5.#|# ## T! 4#|#  ##  . ##|!#a;|  @|! 7$|   $|||! 6$;2dr2ldr2u2lulu2ru2r2d2u2ldrurd3l2d4rdrul2uldr2d2lu2r;44.9;',
+         '!#8|#! 6##|# .T! 4#|#.! 4T.#|##! 6#|#! 5# #|!#4   ##|   !#5;!|4   $ $ @|! 5$;2lu3l2drudrdru2lul3u2r2d2l2d2rul2uld2ldlurur2d4ldlu4ru2ldrurd4lu;49.3;',
+         '  !#7|###  #. #|# # T  ##|# #  # .#|#T! 6#|#! 4.  #|##   !#4| !#5;||| @|  $|  $$;4dlur2ul2urd2rdru3lul3dldru3rdru4ld2lul2du4rdr3u2d3ldr;53;',
+         ' ### !#6| # ###  # #|##! 4T   #|#! 5#   #|# T! 7#|#  #  .## #|# ## #.  .#|# ## #  # #|##! 6###| !#8;||! 7$|! 8$|! 4$| @;rur2drd2lr2u2r3d3u3lu4rd2u2rdrl2urdrdu2ldr;55;',
+         ' !#a|##! 8#|# # #! 5#|# .! 7#|# . .##   #|#   ##  T #|#  #T   ###|###! 4##|  !#6;|||! 4$ $|||! 6$|   @;rul2d2l2rurdl3u3ldlru2rd2l2u2l2d2u2r2dldld2l2urd2rur2u2l2dldr2l2drur2u5r2druluru5l;56;',
+         '  ### !#4|### ### .#|# #T ##  #|#! 4#   #|## ### T #| # ##! 4#| #.! 4# #| !#9;||| @! 5$|||! 4$;3rulurl3d3l2ru3r3u;18.2;',
+         '!#9|#T  #   ##|#   ## #.#|# # #! 4#|#   #T  .#|#   ##  ##|!#6  #|! 5!#4;||| @! 4$|! 7$;2u2rdrud2l2drulur;19.8;',
+         '  !#7|### #   #|#  .T   #|##  # T.#|#! 7#|##! 6#| !#8;||! 6$||  @! 4$;2u2ru2ldu2rdl3d3ru2ldl2u2d4ru;20.5;',
+         '   ###|!#4 ###|#T! 4.#|#! 6#|#   .###|# T###|!#4;||   @|! 4$| $;2l2u2rdrulu2r4lu2r;22.3;',
+         '   !#5|   #   #|!#4   #|# T.  ##|#! 5##|###T.  #|  !#6;!|4   $ $|! 5@;2u2d2ld2rurd3u2rdluldrdl;22.7;',
+         '!#8|#   #. #|#  T   #|#! 6#|# T .  #|###! 4#| #   # #| !#7;||  $||! 6@|   $;d2ldl2ur2ul2urd2rdr2u3d2luldruldrd;28.3;',
+         '  !#7|  # .  .#|  #! 5#| ##   # #|##T   #T#|#! 7#|!#5   #|! 4!#5;|! 5$||! 4@|   $;ld3u3rdr2d3rd2ruldl4urul;28.5;',
+         ' !#6|##   .##|#T   . #|#! 4T ##|### #   #|##! 4# #|#! 4!#4|!#6;||  @|! 4$||   $;d2r2u2ldlu2r2dldldl4ulu2rdrdrlur2dld2l2ulu2r;28.6;',
+         '  !#5|  #.  #|###   #|#! 4##|#T! 4##|#! 4T #|##! 4.#| !#7;|||! 4$|! 4$| @;ul2u2d2l2rdld2ru2ru2rul;29.2;',
+         ' !#8|##! 4.T#|#! 7#|#! 5.##|#! 4!#4|###! 5#|  #   T##|  !#6;||   $  @|||! 5$;ruldl2ul2ud2ru3lu3r;30.4;',
+         '!#8|#! 4. #|#  T#  #|#! 4T #|#! 6#|# #.## #|!#8;|! 5@|! 5$|  $;drdldldr3urdluldl2ulu3r;30.5;',
+         ' !#8|##   ## ###|#T   ##   #|# .! 4#  #|### ##   T#|  ### .  .#|! 4##  # #|! 5!#6;||! 4$! 4@|! 8$|! 7$;l2dldrurd4rd3ru2rd5lu3l;30.8;',
+         ' !#8|## #T.. #|# T  #  #|#! 6##|##! 5#|#! 4# #|!#8;|||  $|  $| @;2r2u3r2u2ld3r2d2lu4r3u2ldrd2rurdr2urul3d4lu3rdr2u;32.6;',
+         '!#9|#! 5#.#|## ##   #|## T! 4#|#! 7#|#T! 4###|#  .   #|!#8;!|4  $$||! 4@;u2lu2rdrulu2rdr2u2lu3l2d2r2u2rd2r2ul2drdl;33.7;',
+         ' !#8|##.  #  #|#   #   #|#! 4T# #|#  T! 4#|#! 7#|# .  ## #|!#9;!|4! 6$|   @  $;u2r2dlrd2lud2lr2ulu2l2dr2u3d;34.2;',
+         ' !#8|##! 6#|#.T! 5#|#.  #  ##|#! 5# #|#  #T ###|#  #  #|!#7;|! 5@||! 5$||! 5$;d2l2d2ruru2lul2dlu2ldl2u2r2uldr3uru2lul2dlu2ldlu;35.2;',
+         '!#9|#! 5T #|##! 5##|##   #.#|#! 4# ##|#.   T  #|###! 5#|  !#7;||   $|||! 4$ @;d2l4ulu2r3l3drdlrd3r2u;36.4;',
+         ' !#8|## # #  ##|#   T! 4#|#  ###   #|## #.! 4#| ### T # #|  #.   # #|  #   # .#|  !#8;||! 5$||! 5$|! 8$||! 7@;r3ul2ur4d2u2l2d2l2u2r2ulr2d2ldu2r2d2lu2rd2rd3l;37;',
+         '!#8|#  #   ##|#  #! 4#|#! 7#|#T  T# ##|#  ..   #|!#9;|! 4@|! 4$||! 6$;drd3l2d4rud3l2ululd3ru3rd5l4r2d2l2r2u4luld;37.3;',
+         '! 4!#5| !#4   #|## ##   #|#T   .  #|#  ##  ##|# ### .T#|### #  .#|! 4!#5;||! 6$|  @   $||! 5$;ldlu5r2u2rdl3dlu2dr3u4l4r2uld;40.2;',
+         '!#9|#! 5. ##|#! 4T   #|#  .! 4##|#! 5T  #|###. #   #|  #! 6#|  !#8;|   $||! 4$|! 5$|! 8@;ululdldrulul2d2ulu2rdr3ul2d2l2ur;41.3;',
+         '!#a|# T #! 4#|#! 7##|##! 7#|##  # .# #|#! 4T. ##|#   ##  #|!#9;||! 7@||  $|   $;4lu2ld2lur2u3dr2ulu3rdrdld2rd2rur2dld3rur2d;41.9;',
+         '  !#6|###  T ###|#.! 5T #|#   # # .#|##  #! 4#|# #  ##  #|#! 5#. #|#! 5## #|!#a;||! 4@||! 7$|   $! 4$;l3dr2dl3ul2uru2r2dl2drul2uruldr2drl2ulurdl2d2uruld2l2druluru2rdl2dru3l2u3l;42.7;',
+         ' !#8| #  .   #|## .## T#|#T! 5##|###! 5#|  # #   #|  !#7;||  $   $|! 4@;l2uldu4r2d4l2u4rd2rd2rd2ruldlulu3ld2ldl2ulur3d2rd2ruldluru2ldlu;43.7;',
+         '!#7|#! 5###|##! 6#|# #  T. #|#  T! 4#|#   #   #|#.! 5##|!#8;||   $|||   $|! 5@;2lulurulu2l2drdr3u2rdlul2du3r2drdl3u2l2drdru2d4l;45.7;',
+         '!#b|#T   #! 4#|#! 6.  #|#! 6!#4|#   . ##  #|#! 4#! 4#|## T .! 4#| !#a;|| $|  $|! 8@|! 7$;2d2lurd2r2uldrdlu2ld2l2u2lulu5rdldldldrululu2rdrd2ru2rd2l;46.3;',
+         '!#8|#   T# #|##   !#4| #! 6#|### ### #|# T   ###|#.! 6#|###.#.  #|  !#7;|||   $|| @ $|  $;d3rul2ul2url2dru4du2rdu2l3ulur4drd2l;46.3;',
+         ' !#8| # #! 4#|## .   ##|#   T   ##|# #   # T#|###.#! 4#| #.! 5##| !#8;||! 6@||! 4$|! 6$$;dldlr2d2ruldl3u2rdul2u2l2d2lrur2drd3l2ru3rul2d2ruru2l;46.4;',
+         '  !#9|### ##! 4#|#  .! 4. #|#! 5#.  #|# T# #  T #|#   ##! 4#|#  ##! 4##|#   ##! 4#|!#b;|||   $||  $! 5$| @;rulurulr2dl2u2rdlu2l2drdld2l2ururu4l3r2dl2dr3ur2u2ldrdrdl3urdldrdldl2u;47.2;',
+         '! 4!#6|  ###   T#|###! 6##|#! 6T .#|#! 6#. #|#   # #   #|# ##  ##  #|#   .! 5#|!#b;!|4   $$||! 9$|! 5@;4r3ul3uld4l2drurur3d2u3lu3rdr2ulurdr6d3l6u2r3d;48.2;',
+         ' !#9| #  . .# #| #  T! 4#| ###   # #|   ## #  #|!#4! 5#|# ##   T.#|#! 4##  #|!#a;||   $|||! 5$$@;dr2dld2rl4udluldl3ulur2dlu2ldrurdr2uld2r2u2l2r2dludlur2dlurldru2lurdruldru3r3d;48.6;',
+         '!#a|#! 6T.#|#   T! 4#|#   #! 4#|# .#! 4##|#  #! 4.#|#! 8#|#   #! 4#|!#a;|! 4$ $!|5  $! 4@;4ldl2ud2r2ur3url3dld3r3urulu3rl2dr2d2lu2rdr2ulurdru;48.6;',
+         '!#5|#   !#6|#! 8#|# # T  # #|### # #  #|#T .! 5#|#   . .# #|!#a;||! 4@  $|   $||  $;l3dld3r4u2l3dldru4rur2u5lu2ldrur3d;48.7;',
+         '!#8|#   ## ##|# # T   ###|#.   .#   #|##! 5T  #| ##  #! 4#|###   #  ##|# .! 7#|!#b;|||  $||! 7$$||! 8@;3uldlru2ruldl2d3rdrdr2ud2lu3rdu2ldld2rd2rul4drdl5u2rul2d2lu3rdrdldr;49;',
+         '!#9|#.! 6##|#  #   T #|#! 8#|#   ##  T#|#   #.   #|#! 5!#4|#.#   #|!#7;|! 6$|! 5$|! 6$|||! 4@;ru3ru2ldu3l2rd2r2du4lul4d3u5rdrdl;49.8;',
+         '!#9|#T! 6#|#! 7#|###   # #|### T  ##|# #   . #|#! 4.  #|!#9;|  $   $|! 6@;ru2ld2luld3ru2l2d2r2d2l2urd3ru2l3r4d2l2udrd2rur3du2l2d2r;50.2;',
+         '!#b|#! 4.! 4#|#! 6#  #|# # T! 5#|#.  ##! 4#|# T  #  # #|#  ## #   #|## #  .  ##| !#9;|! 4@  $|   $||   $;d2luld2rdr2ud2ld4r2u2ld2lu2ld3r4ldu4rd3r2u2ldld2rd2r2uldrdlul3drdl;52.8;',
+         '!#7|#! 5!#4|## #. ## #|#   T.#T.#|#  ## #  #|#! 8#|!#5! 4#|   # . ###|   !#5;||  $|   $|  $|  @  $;4rdr2ud6l2urdurldld4r4u3l3dld3r2l4u3r5d2ruldl2u;53.8;',
+         '  !#5|###   ###|#  T #  #|#! 7#|#.  # . #|#! 4T .#|###   ###|  !#5;|! 4@||! 4$|   $|   $;d2l2u2rdurur2du5ldld3rdrurd2l2u2r2dluldu2rur2uld;54.3;',
+         '!#9|#! 7#|# . T  !#4|#! 6#  #|#! 5### #|#   !#5T#|#! 5#   #|#.#  ###  #|#.  ## ## #|!#5   ###;||   $|! 4$||   $|! 8@;rul2d2u2r2d2lrdldululdr2dl2d2rurul2u2l3d2u2rdluld;55;',
+         '!#a|#.  ##   #|#! 5#  #|#   T##  #|#! 4#T  #|#! 7##|#! 5#  #|#.   .  ##|!#9;||! 7$||  $ @||! 7$;2lul3d3u3rur2ul2drdldlul4dldru2rd2r3ur2uldrdld3lulu4dr2u2ru2ldlu;55.3;',
+         '!#8|#   #  #|# #T   ###|#! 6. #|#   #! 4#|# #! 5T#|### #  .##|  ##   .#|   !#6;|||! 5@|  $$|! 5$;2d2l2u2ldru3r2d2lulu3rd2rurd3lur2d3lulu2rulu2luru2ldlul2dldlur2u2r3d3rurd;55.3;',
+         '!#9|#! 4.  ##|#   ## # ##|#! 4#! 4#|##T  #   T#| #.  #   .#| !#4! 4##|   #! 5#|   !#7;|||! 7$|   $  $|! 8@;rurdrdl4u3r4du2rul4d2lu2rdr2ulurdru2r2dl2ul2u4r4du3r2ulu2rl3dl3d3lu2rdrulur;56.2;',
+         '  !#8|###   ## ##|# T  #! 4##|#! a#|#! 4#! 5#|#! 8..#|# ## #   # #|#  #! 6T#|#  #  # .###|!#a;|||  $|! 7@||! 6$|! 9$;dldrd2rl2u4l2d3rurd4u4l2ul3dld7rl2d2r2d2lu7rur2d;58.8;',
+         '!#9|#  T! 4#|#! 4T.##|# # .  #|#   ## #|# #! 4#|### #  ###| #! 4.  #| !#9;|! 4$|||   $||   $|! 8@;2l2u3l2u3r2u2ldu2rdldrd2r2l2uldldr2u2r5dld2l4u2rl2u2rdldruldl3d3r2u;59.4;',
+         ' !#8|##  #   #|#T.! 4###|#  #   . ##|#.! 8#|#   ###   #|### .T#   #|  #! 5###|  !#7;!|4! 4$|  $$! 5@|! 8$;dl3u2lu4l2d2r2u4lu2d4r3ulu2ldl2d2rdl2dr2ud2r2u2l2rd2rd4l5r3d4l2ul3u2r2dldl2u;61.8;',
+         '!#9|#! 4## #|#! 7!#4|#.! 9#|#! 4.#! 4#|# #T  #   ##|# #  ##! 4#|#! 4## ## #|#.! 5.T ##|!#b;||! 6@||  $! 4$|! 4$|! 4$;dl2dld2u2lu6r2dluru2lu2l4dl2d4r4l2urd3l3ur2u4rdr5d5lul3u4rdl3urd;62.5;',
+         '  !#8|###! 5T#|# #.! 5#|#! 6. #|##! 6.#|##   # ###|#  T ###|#! 5#|##! 4#| !#6;|! 4$  $!|5 @$;d3r2u2ldld2rdr5ul2url2d2rul2rurd3lu2rd2rul2d2r3ulu3r2urdrul2d2r2ulu4r;62.6;',
+         '!#5 !#5|# # ###   #|#! 5T  ##|#! 9#|#  ###! 4#|#. !#4  ##|#! 5#   #|#. T.#   ##|!#a;||! 8$|   $|||! 8$@;ldl3uruldlu3lu3ru2l3ulu2rdl4dl2u2d2rurdl2d2ru2ldluluru2luldur2uld2u4r;62.6;',
+         '!#a|#  T.! 4###|#.##! 6.#|#  #! 7#|#! 4#  # .#|#! 4#! 4##|#! 6T   #|#! 4!#4 ##|!#6  ###;|! 5@$|! 9$||! 9$|! 7$;d2ru2l2d5ruld5ld2lul2u2rul2rud2l2u2rurd3lu2rd5l3d2r2uru2lul3d2u2r3d4ldl4u;63.3;',
+         ' !#9| #! 5# #| # ## .  ###| # T! 7#|##! 9#|# .  ###   #|#  #  T  ###|# .#  #  #|##.! 5##| !#8;|! 4@|! 5$|||! 9$|  $! 4$;r2drd3ldl2d2uru7rdl2ulu2lu4l5du2r3d3rur3u2dlr2uru2ldlul2u3l3d;63.7;',
+         '!#7|#  #  #|#  #  !#4|#  #   # ##|#  #  ## .#|#T # #   .#|#  #! 6#|#! 4T  ###|# .##! 4#|!#a;!|6 $! 5$$||! 7@;ul2urdu2rd4lr2dr2ulu2rdrud2l2d2lurdl3ur2ul4d2r2dlur3dlud3ru2rdrulu2rdl2d2lur3d;63.9;',
+         ' !#8|##T  .  #|#.## # T##|#.! 7#|#! 6# #|# ###   ##|#  #! 5#|#   ##   #|!#a;|   $@|||  $||! 7$;l3r3du5ld2ru2r3drd2rululr2dlul2uru4ldlu4r3d2ruldl2uru4ld2ru2r2dluruldl2ud2ru2r;66.3;',
+         '!#8|#T! 5##|#   T   #|#! 7#|#  # .  #|# ###.  #|# # ## .#|###  !#4;|   $|  $| $  @;2ldlu4r2u3l3r2d4lud4r2u2ldul2r2d5rur3d3ulu3ldurdrd2r2l2urdldr2u2r3d3u2l2drd2r2uld;69.4;',
+         ' !#9| # #   # #|## #  T ###|#! 6#  #|#! 4##  .#|#! 9#|#  T#! 4##|#  ..# #  #|!#b;||! 4$$|! 5$|! 9@;d7l2dru2l3dld4rdrulurd5ldlrul2druldl2dld2r2ldluldl2d2rd2ru4lul2dld2rul2dldld2rd2ru4lul2dldr;70.4;',
+         '  !#9| ##! 7#|## # T##  #|#T! 7##|#! 5# . #|#. #  # # #|#! 5#  ##|#.! 6###|!#4  . # #|   !#8;||! 8$|  $|! 4$||! 7$|! 6@;r3uru3ld2lr2d2lul2ul5dldrurdldr5u3l2dulul5d2ldlu4rd3l3ulu3r2d;73.9;',
+         ' !#5|##   !#6|# #   ##  ##|# T! 4# #.#|#! 5##  .#|##! 5.   #|# #  #! 5#|#! a#|#! 6T   #|!#c;!|7   $$@|! 4$;dl2u2dlu2ld5rur2d7rdr2u3d7lur4uldlur2d4rlu2ldlurulu3rdr3u;77.2;',
+         '  ### ###|### ### #|#! 7#|#   #  .##|#   # .  #|# # .! 4#|# #   T  #|#  T! 5#|!#a;|||  $|  $$|||  @;l5u2r4d4u2ldrur3d2u2ldrl3d2rd3lrulu2r3ldu2r3u2l3du2l3d2r2u3d3lrulu2r3ld2u2l3d2ru2d3lrud2r2u2l3rul;78.6;',
+         '### !#6|# ### #. #|# ##! 5##|#T! 4#.. #|# #   #.T##|#! 8#|#! 5#  ##|# ##  #   #|##   !#4 #| !#5  ###;!|4! 4$$|! 4$|   $   @;u2l2udl2u2rl3d2ludldr2l2ud2rurul2d2r2dl3ud3r3u2l2d2lulrd2ru2l2d4rud2l2u3l;79.9;',
+         '   !#7|!#4   ..#|#  .#T # #|#  #! 5#|#  # # # #|#! 6# #|##   #T#.#| ##! 4# #|  !#8;||  $||! 4$   @|! 4$|   $;u2l2d3lr2dlulu3r4l3urdl2drdrd3rur2d2ldu2r2d4uld2lulu2rl2u3rl2d2l2ur3u2d5l2urdld4rl2u2r2d2l2d2ru3r4d2u2lu3d2l2ur3u2d2l2d2ru2r2ld2l4u2ru3d2l2d2rur;87.7;',
+        ],
+        // ── 11 · La salle sans lumière : 80 niveaux
+        ['1,2,3,4,5,6,21,22,7,23,24,8,25,9,10,26,27,11,28,29,30,31,32,33,34,12,35,36,37,38,39,40,13,41,42,43,14,44,15,45,46,47,48,49,50,51,52,53,54,16,55,56,57,58,59,60,61,62,63,64,65,17,66,67,68,18,69,70,71,72,19,73,74,75,76,77,78,79,80,20',
+         '!#8|#! 6#|#  .   #|!#8;||! 4$ @;2l;4.2;n2',
+         '!#6|# .  ##|#! 5#|#! 5#|!#7;||  $@;dlu;4.2;n2',
+         ' !#6|##! 4#|#! 5#|#! 4.#|!#7;||! 4$|! 4@;lururd;7.6;n2',
+         '!#8|#  #   #|#! 6#|#! 4# #|#  ###.#|!#4 ###;||  $   @;2ld3lu4rur2d;12.6;n2',
+         '!#8|#! 5.#|# # #  #|#   #  #|# #! 4#|###! 4#|  !#6;!|4! 4$@;d2lu2rdr3u;12.8;n2',
+         ' !#7|##! 5#|#. #   #|#! 6#|#! 6#|###  ###|  !#4;||! 5$|! 5@;rululdrd3ldlu;13.4;n2',
+         '!#a|#! 7.#|#! 7##|#! 4## ##|# ##  ##.#|#  #! 5#|# #! 6#|!#a;|||  @$||! 8$;rur2dr2dl4ulu4rd3l4d4ru;24.6;n2',
+         ' !#8|## #.   #|# ###   #|#  ##   #|#! 7#|#! 6.#|!#9;!|4! 4$  @|! 5$;3ld2r4lu2rdr3urul;26.6;n2',
+         '!#9|#! 6.#|#! 5. #|#! 7#|#   #   #|#  #! 4#|!#9;|||! 7@|  $   $;2dl3ulur2d5l2dr2ulu4r;27.7;n2',
+         '!#8|# #! 4#|#! 6#|#! 4# #|## # # #|#! 5##|# .. ##|!#6;|   @|   $ $;drdlul3dldr4uru3rd2luldrdlul3d;28.3;n2',
+         '!#7|# .   #|#! 5##|#.#! 4#|#! 6#|# #  ###|!#6;||   @||  $ $;3dr3uruld3l2drl2u2rdr2dl2uru2luld3rul;29.2;n2',
+         '!#a|#.! 7#|# #   # ##|#! 6# #|###! 6#|#  #  #  #|#  #  # ##|##.! 6#| !#9;||! 5$|||! 5$|! 7@;2u2l2d3ul2urdl2d2ru2ldl2uru2lr3d4r3d4l;33.1;n1',
+         '!#8|#! 4# #|##   # #|##! 5###|#   .! 4#|# . #   .#|#! 5!#4|#  #   #|!#8;||  $||! 7$@||! 4$;ld2ld2l5ul2d4rdld2ru4ld2lu2rd2l2dru;42.9;n1',
+         '!#9|#   ##  #|##! 6#|#   #.  #|#! 4#  #|#  #! 4#|#! 4##.#|!#9;||  $|||  $! 4@;3ld2l2ulurd2rd2r3u3luld3rdr2d2lulud2luru4rur4d3lululu3rd2r2uldrdl;45.2;n1',
+         '!#a|#   #! 4#|#! 7.#|# #! 4# #|##! 7##|#! 4#! 4#|#.  .! 5#|###! 4#  #|  !#9;||! 7@||! 4$$||! 7$;ld2l2du3rdr2u3dl2u3ldl2d2ru3l2u4rdrd2l;45.8;n2',
+         '!#9|#! 6.#|#   # . #|##! 6##|##   #   #|#! 4. # #|##! 5# #| !#9;||  $  $|! 6@||  $;lud2l2u3r5ldrur3dr2d2l3u2d2r2ul2u2ldrurdld3ru2r2dlu;49;n2',
+         '!#9|#. #! 4#|#! 7##|#  #  #  #|#! 4## .#|#! 8#|#! 7.#|!#a;|||! 4$@|  $|  $;ul3du2lr2d2r4l4u3d6rdru3ld2r;52.8;n1',
+         '!#a|#  .! 5#|#   #.   #|## #  #  #|###! 5##|#! 4#   #|#! 7.#|!#a;!|4! 4$$|   $|! 5@;r2ur2u2ldld2rdr3uru4lr3d2ldld2rud3r3lulu3rdr2uru2l;57.6;n2',
+         '!#5 !#4|# # ###  ##|# # #   # #|#! 5# #.#|#! 9#|#   #! 5#|#  #! 5.#|!#4! 5.#|   #  #   #|   !#8;!|4  $$$||! 7@;2u2lu4l2d2ru5rdru6ld2lu5r4lurd2r2u2r4dld2r3u5lurd3r2u2l3dr2d2lu4r;60.7;n1',
+         '!#7|#! 5#|#! 5!#5|#! 7# #|#   ## #  #|#! 8##|#  # .   .#|#! 5#.  #|!#b;||   $$|  $!|4! 4@;2ulu2l2ur2dld4r2l2ul2ur3dld2rl4urdrdlul2du3r2d2u3ldl3d2r2urd3r3ld3l2u2rl2u3r2d2u3l2d2rdrlu2l2u3r2drdl;75.5;n1',
+         '!#8|#! 6#|#.! 5#|#! 6#|#.! 5#|#! 6#|!#8;||  $$ @;u2l2duld2rd2l;21.8;n2',
+         '!#9|#   ##  #|# ##. # #|#! 7#|# #! 5#|!#4  # #| #.   ###| !#6;||! 7@|! 6$|! 6$;d2ldlu3rd2lul2drd2l;24;n2',
+         '   !#4|!#4  ###|#.! 6#|#   . ###|#  #! 4#|# ##! 4#|!#9;||! 5$||! 5@$;d2ru2ldluru3ldluru2rur2dl2d2ruldlu;26.1;n2',
+         '!#9|#! 6.#|# .   ###|###   ###|  #! 5#|  #! 4##|  ##! 4#|   !#6;|   $!|4! 4$|! 7@;3l3ululu4rld2l;26.3;n2',
+         '### ###|# ### #|#.! 4#|#! 5#|#! 5#|#! 4.#|!#7;|||  $$|  @;u2ru2l3r2d;26.7;n2',
+         ' !#5| #.  ###|## #   #|#! 6#|#! 6#|# #. ###|### ##|  ###;||! 5$|! 5$|||   @;2u3ru2l2rul2d3l3u2r2dldl2ud3rdluld;28.5;n2',
+         '!#9|#   #  .#|#! 4#  #|# #! 5#|#! 7#|## # # .#| !#8;||   $|! 4$@;d2lu3rdr2u2d6l3u2r2du2l2d5rurd;28.7;n2',
+         '! 4###|  ### #|### . #|#.   !#4|# #! 5#|#! 6##|#   !#4|!#5;!|4   $| @  $;2ru2rd2ld2l3u2r2dldl2ud2ruru;29.2;n2',
+         '!#7|#  .  #|## #  #|#! 4###|#! 5.#|#  #  ##|## #  #| !#6;||  $|  $||! 4@;u3lurd2r3u2l2drdr2urul2d3ld4r;30.8;n2',
+         '!#a|#.   .   #|# ##   # #|##! 7#|##  #! 4#|#! 5#  #|!#a;||! 5$|   $|  @;u2r2u2rdlr2dlulud2r2u4l2r2dru;31.4;n2',
+         '!#7|#! 4.###|#! 6.#|##   # ##|#! 7#|# #! 5#|##! 4# #| !#8;|| @|   $||! 4$;rdr2dr3ulur5drulurdr2ud2l2u2r;32;n2',
+         '  !#6| ##  . ##|##! 5.#|#! 7#|#! 6##|#  # # #|!#8;|||   $| @ $;u4rd2l3rulurd5l2drulu3rdr2u;32.2;n1',
+         '!#6|#.   ###|#   #  ##|#! 7#|# .! 5#|# #! 4##|!#4   #|   !#5;||   $ @|||! 5$;2drdldlul2ul2urdl2drd2rulu2ldl2ud3rdl;32.3;n1',
+         '!#9|#! 6.#|#  #! 4#|##! 6#| # # ## #| # ##   #| # !#4.#| ###  ###;||  $ $|! 7@;5lulu3rdu2r4l2d4rur3d;32.7;n2',
+         '!#9|#  #   .#|##! 6##| #! 4#  #| # #   .##| ###   ##|   !#5;||   $$|||! 4@;2ur2ul2d2lu4rl3dlu3r2u4ldrurdld2r;33.8;n1',
+         '!#9|#   .   #|#! 7#|#! 5. #|# .! 4##|#! 7#|#! 5# #|!#9;|! 6$||   $||! 4$|   @;ur2ululdr3d2r2uluru2ru2l;34;n2',
+         '!#8|#! 6#|#! 5##|#! 4##|#! 5##|#. # # #|#  .   #|!#8;|||   $||! 4$|   @;r3u2luld2u4rd2lul4dldr3uld;34.8;n2',
+         '! 4!#6|! 4#  # #|!#5! 4#|#   #   ##|#! 8#|#.. #  # #|!#a;||| @   $|   $;d4ru2rd5luld4rur2ul2drd3luld;36.1;n2',
+         '  !#7|  #  . .#|### #   #|#! 6##|#! 7#|##  # ###| ##  ##|  !#4;||   $ @||! 5$;u2ldu2r2dld2lu2rl2u2rdr2dl2u2dlul2u3r2d4l2drulu2rdr2u;38.5;n2',
+         ' !#9|## ## #  #|#! 5. ##|#! 5. ##|###  ### #|  #   #  #| ###! 5#| # .! 5#| !#9;|||  $||! 4$|! 6$@;ld2l4ulu2rdl2drdrd2l5u3ld4r;40.2;n1',
+         '!#7|#! 4.#|#   !#6|##! 7#|##! 7#|#.! 5. #|# ## #   #|!#a;|  @|   $|! 7$|! 6$;2drulu2rl3d3rd2r2uldu4lul2drdl;43.2;n1',
+         '!#a|#! 5#  #|##  .#   #|###! 6#|#! 4.# ##|# #   .  #|# #  #   #|# #! 6#|!#a;||! 7@|! 7$|   $   $;rdldu2ldlul2ur2dr2d2l2udr3u2ldr3d3rd2rul;45;n1',
+         '!#a|#. #  ## ##|# .## ##  #|#  ##  #  #|#! 5#   #|#! 9#|#! 4###  #|!#4.## ###|   !#6;!|5  $@  $|   $;ldrurdu3ru2rd6ldl3u3dl4u;45;n2',
+         '! 4!#6|!#5! 4#|#  #.! 4#|##.! 6#| #  #! 4#| #  #   .#| #  ##  ##| #! 4#  #| !#9;||! 8$|||   $  @$;dr3ul2u2r3d2uld4ldl2dr2ulu2ruru2rd2lrd3l;45.7;n2',
+         '!#9|#   . . #|##! 6#|##! 4# #|#! 7#|#.! 6#|#! 4# ##|!#8;||  $|! 5@|   $|! 4$;3ld2rl2dr3u2dr3ud2l2ul3drdl4u3r2dlu;46.2;n1',
+         '  !#4|###  ###|#! 6##|#! 7#|###! 5#|#.! 4###|#   .. #|!#8;||! 5$|   $ @|   $;lu2ldrdur2d2lru3r2ul3d2u2l2ur4d;46.3;n1',
+         '!#a|#  #! 5#|#! 4## ##|#! 8#|#! 4#   #|##  # . ##|#   # .  #|!#a;|! 4@|! 4$|   $;dld3r4l2drulu3rl2u3r2drdl3u3l2d2r2d2u2l2u3r2drdluld;46.3;n1',
+         '  !#6|  #! 4###|  ##! 5#|###! 6#|#! 5#  #|##! 4# ##| ### .  .#|   #  #. #|   !#7;||! 5$|! 7$|   $ @;ulururdr4d2l3urur3d2u4ldld2rd3r3u2l2d;46.6;n2',
+         '!#b|#! 7. #|#! 4#! 4#|# #! 6.#|##  ##! 4#|#   ## #  #|##  #! 5#|# .! 7#|!#b;|! 4$|! 7@|||   $||! 8$;2dr2drd6l3u3d2rur3u2lulu4r3dl3d3l4ur2u2ldrurdld5r;47.5;n1',
+         '  !#8|### # #  #|#! 6# #|# #   # .#|#  #! 4.#|#! 8#|#.! 6##|!#9;!|4! 4$|   $|   @$;lu2rud2rd4l5rulurdru3l2u2ldrurdld3r;47.6;n1',
+         ' !#7|##! 5#|#   #  ##|#   #   #|#   #  .#|#! 6.#|#.! 5##|!#8;|||   $   @||! 4$$;2dldlud2lu3r2uld3u2l4d2rd3l4rulur;47.8;n1',
+         '!#9|#! 6.#|##! 6#| ##! 5#|## .#   #|#.! 4# #|## #  # #| ##  ## #|  !#7;|! 4@|! 4$|! 5$|! 6$;dl3d2r3udl2u2rd3l2du2r2d3luru4rdlu3l2d2ruru2luld;48;n2',
+         '!#a|#! 4.   #|##! 6##|#! 7##|#   # #  #|### # .  #|  #! 5##|  # # .##|  !#6;||! 6$|  $|! 5$||   @;3u2r2d3urur3du4l3d2rurd3l2u2lu3ru2rdrdrdld2l4u;48.3;n2',
+         '!#9|#! 7#|##   #. #|#! 6##|##.# #  #|## ###  #|#  .! 4#|!#9;|   @|   $$|! 4$;l2d3r3l2u2rdldr2u2r3d3u2l2dr3l3d5r2ulu2drd3l2r3u2l2u2l2d;48.4;n2',
+         '   !#4|  ##  #|  #.  #|###   !#4|#! 8#|##.! 6#| ##   . ##|  #! 6#|  !#8;|||! 5$|! 4$ $@;ld2lud2ruld2l3u2r3dululdrdld2r4ul;49.6;n1',
+         '!#a|#   #  # #|#! 7.#|#  #! 5#|##! 4#  #| #  # # .#| ### .   #|   !#7;||  $$||  @|! 7$;ul2urd3rurdld2r2drd2lr4ur2du3ld3lulu6r;49.6;n1',
+         '!#9|# # . ..#|#! 5# #|#! 7#|###! 5#|#! 7#|##   ## #|#  # !#4|!#6;||! 4$||   @ $|! 6$;2rululu2r2d2r2dludl2urdr2u2d4l2dr4u;49.7;n1',
+         ' !#7| #! 5###| ###! 5##| #! 8#| ##.#! 5#| ##! 5.##|##! 5###|#   ##. #|!#9;||! 4$@||! 5$|! 5$;uldrdr2dlr2uldr2d3l3u4rur2d3ldldrurd3lu;50.7;n1',
+         '!#a|# #   #. #|#! 5#. #|#! 8#|#   #  .##|#   # #  #|### #   ##|  !#7;||  $$|! 6$||! 5@;2urdrur2ul3du2l2u2l2d2lu3rurdld2rdr2ud5l2drulu4rdrud2l2d2ru;51.2;n1',
+         '!#9|#   ##  ##|#! 5#  #|#! 5## #|#! 5## #|#! 6. #|#.! 5# #|##.###.  #| ### !#5;|| $|   $|  @|   $|! 6$;u2rur2dldl3rdulu3l2d5ul4d;51.4;n2',
+         '!#b|# .! 7#|##  #! 4##|# #! 7#|#! 9#|#! 5!#5|#! 7. #|#. #! 5##|!#a;||   $  $||! 7@||! 5$;2ulul3du2lu4d4r3l2urd4u2l5drd2ru4luld;51.6;n2',
+         ' !#5 ###| #   ### #| #   ##  ##| #! 5.  #|##! 4#.# #|#! 6#  #|#  #! 6#|#   .! 5#|!#b;||   $@|   $|   $;u2ldrldrdu3rld3ldrur2d3ul2urdld2r3d3rur2ululd2r3d3lul2ur;51.8;n1',
+         ' !#9| #! 4# .#| ##! 5.#|## #! 5#|#! 6# #|#  #   . #|#! 6# #|## ##! 4#| !#9;||! 6@|||  $ $|! 5$;5dlul3u2d2rd4lulu4rdr2ulu2rdru3lu2ld4r;51.8;n1',
+         '  !#7|  #! 4.##|  ##   # #|###! 4#.#|# #  # # #|#! 8#|#.! 7#|!#a;|! 6@|||   $|! 4$|! 6$;2d3ldu3r2drd3l2u2d2lu5rdr2ud4lulu2rl2d2r3ulur;52;n2',
+         '!#9|#! 4#  #|##.! 4.!#4|#! a#|###! 7##|##! 4##   #|#! 6.   #|!#7 #  #|! 6!#6;!|4! 5$ $|! 4$|   @;ur2u2rdldul2d2rl2u2r2ld2l2uruld6r2dluruldlu;52.1;n2',
+         '! 4!#6|!#5  #.#|#! 6. #|###   #  #| #! 7#|###! 6#|#! 8#|#! 6.##|!#9;||! 4@|! 4$|   $$;l4d2urud3rdr3u3ld2lu3rl4d3ld4r;53.8;n2',
+         '!#a|#.! 7#|#.  ##   #|#   ##  ##|#! 6# #|#! 7.#|###  # ###|  !#6;!|4! 5$|  $   $|! 6@;u2lu3ldru2r2dl3ul2u4r3d4luru3d2l2u2d6rl4u4l;54.1;n1',
+         '!#b|#! 7# #|##! 8#|#! 9#|#! 7#.#|##! 6. #|#! 7. #|##! 5!#4| !#7;||! 4$ @||  $$;u2ldl3d2u5rurd8ld5rurdldr5ld5r;55.1;n2',
+         '!#b|#.  #! 4.#|##   #! 4#|#! 9#|#! 6#  #|#  #! 4# #|#! 6!#4|#. #   #|!#8;||! 9@|! 4$|! 4$|! 4$;d6ldrdur2d3l4urul4dld3ru2rulu3rdr2u;58.5;n2',
+         ' !#8| #! 6#|###  #  ###|#! 9#|#! 5#   #|#! 7###|##! 6##| #.#..   #| !#9;|! 6@||! 7$|! 4$|! 7$;2dr2ld2lul3d3u5rd2ru4l3d2r2uru2l2u2l5du3r2u2ld2l2ur3dldrurd;58.6;n1',
+         '!#b|#  .! 6#|###! 6##|# . #  #  #|##! 4## ##|#  .! 5##|# ### #   #|# ##! 6#|!#5! 4##|! 4!#6;||! 7$|||! 7$||! 7@$;drurulu3l2d2ruru2l2r3u4lul2du2r2d2ldlur2u5r5d3l5uru2ldr3dl;58.6;n1',
+         '!#a|#   .! 4##|#   .! 5#|#  . #! 4#|# #  #! 4#|# ##! 6#|#! 9#|##! 7##| !#9;!|4! 8$|! 8$|! 6@ $;3u3rd2ldl3uru2ldr2d3rd4ldl3u4d4r4uru2lu2ldlru2rd2lr3d2l2u2l2urd;59.3;n1',
+         '  !#7|  #  #  #|!#4   !#4|# ###   # #|#! 6## #|# ##  ##  #|#. ..! 5#|##! 8#| ## !#4  #|  ###  !#4;!|4   $|||   $  $@;u2ld2ru2r2dluru3ld2lu2ld5ru3ld2lul2u3r2d2l2rurur2ul3dl2d2ru2l5r2dluru4l;62.2;n2',
+         ' !#8| #  #   ##| ## #! 4#|##! 5# #|#   ##   #|#  .! 4.#|### #  ###|  #.   #|  !#6;||! 5$ $|! 6$| @;d5ru2r2ulu2ldr2drd2l2d2l4u2rur2d2r2ulul2d3l4d2r2ul3rur2u2l2drd2lr2u3l3d3u3r2d2l;62.5;n2',
+         '!#b|#.   # #  #|#   ##! 4#|#! 9#|#   ##  ###|#  #! 4###|#  #.  .  #|!#b;|||! 6$|! 7$|  $|! 8@;l3u5ldl2u4dr2ulu5rurd2r2uldrd2lul3drd2lur2ur2d;64.9;n2',
+         '!#b|#. #  ##  #|# ###! 5#|#! 5#   #|#! 8##|#  #! 6#|#.#! 6##|#.! 5#  #|!#b;||! 6$||! 7$|! 6$ @;u2ldu4lul2d2u4ru2r4d2luldrd3lrur2u3ru2r2uldrdluldrd6ldl3u;65.1;n2',
+         '  !#9|  # # .   #|###! 7#|# #   ## .#|# #   #  ##|#! 4##   #|##! 8#| #.! 7#| !#a;!|4   $|! 4$|! 4$   @;4l3uld2u5rurdl5d6l2urdr3ulu4r2l2dl3dlu4r2ur2uru2l;65.9;n1',
+         '!#b|#! 4.  . #|#  ### #  #|#  !#4 # #|# .! 7#|#! 9#|# # #  .  #|##! 7##|#! 5#  #|!#a;|! 7$|| @||   $|! 5$|! 5$;2d2r2d2r2ulr2dr3u3lrdr2d2l2ul2u2d2ruld2rd3r2dlul2u5l4u6r6l2drulu3r;70.6;n2',
+         '!#9|#   ##  ##|#! 8#|## # #   #|#  # #   #|#   .  # #|## .   # #|#  . !#5|!#6;||! 4$|  $|! 7$||! 8@;2ul2u4lu2ldr2dld2rd2rurur2u4lul3dldr3u2r3drdlu2r2uru4lul2du2r5d2l2urd2rur3u2l3drdl4u2l2dld2r;72.7;n2',
+         '!#9|#  . .. #|#! 5# #|!#4 !#4| #.! 4##| ##! 5###|  #! 7#|  #! 4!#4|  !#6;||   $||! 4$|! 4$ @|! 4$;2l3ulu2r4ld2rur3dr3d2l2urul3dr5uru2ldr4druruldl3ulurd3lur;75.4;n1',
+        ],
+        // ── 12 · Les poussées comptées : 80 niveaux
+        ['1,2,3,4,5,6,21,7,22,23,24,8,9,25,26,27,28,29,30,31,10,32,11,33,34,35,36,37,38,39,40,12,41,42,43,13,44,14,15,45,46,47,48,49,50,51,52,53,54,55,16,17,56,57,58,59,60,61,62,63,64,65,66,67,68,69,18,19,70,20,71,72,73,74,75,76,77,78,79,80',
+         '  !#6|###! 4#|#! 5.#|!#8;|! 5@|! 5$;ldr;4.2;q4',
+         '!#6|# .  ##|#! 5#|##! 4#| !#6;||  $|  @;u;4.2;q4',
+         '  !#6|###! 4#|#! 6#|#  .   #|!#8;||   $|! 6@;2u3ld;5;q4',
+         '### ###|# ### #|#! 5###|#! 7#|#.! 6#|##! 4###| !#6;||! 4@|! 5$;rdrd4l;13.2;q7',
+         ' !#4|##  !#4|#   ##.#|#  #   #|#! 6#|##  #  #| !#7;!|4   $@;ldlul2urdld4rdr2u;16.4;q11',
+         '!#7|#   # ##|# #! 4#|#   #  #|#  . # #|# #.   #|!#8;||! 5$||  $|! 4@;2r3u2lrdr2d2lulu2ldrurdu2l2u2r2d;17.8;q8',
+         '!#9|#  .! 4#|#   ##  #|# #  #  #|# #.#   #|# #! 5#|!#4 #  #|   !#6;||   $  @||! 6$;u3l2d2u3r2dr2dl3uru3l;22.6;q10',
+         '!#8|# #! 4#|#! 6#|#.#! 4#|#! 6#|# .! 4#|!#8;|! 4@||   $|! 5$;dl2du3rd4ldlu3rdl;26.5;q10',
+         ' !#7| #  #. #|###   ##|#! 6#|#! 6#|#   #  #|#.! 5#|!#8;|   @||! 4$||   $;2drdldu2r2u4d3l;27.4;q7',
+         '   !#4|!#4  !#4|#! 6# #|#  .! 5#|### ##   #|  #.   ###|  !#4 #|! 5###;||  $   @|! 6$;ld4lu2r3d3ruru3lr2uldl2d2u2rdl;30.1;q10',
+         '!#9|#   ##  #|##! 6#|#! 7#|#! 7#|###  .#.#|  !#7;|   @|  $  $;l2dld3r2u2rur3du2ld;30.4;q12',
+         ' !#7|##! 4.###|# # # ## #|#! 5!#4|# #! 4###|#! 8#|#  # ##  #|#.! 6##|!#9;|||   $||   $|! 8@;u5lr2d2lul3u3rdr2u3d3lr4u2r2d4l3d;34.1;q10',
+         '  !#9|  # .   #.#| ##   # # #|## #! 6#|#  # ##   #|#! 5#   #|###  . !#4|  !#6;|! 6$||! 5$|! 4$||! 4@;3u4rdr2ud4l2ul4dldr3u3r2u2l;38.2;q16',
+         ' !#7| # ##  #| ##! 4##|##! 6#|#   #  ##|#.! 4##|#.  # #|!#7;|||! 4$ $@;luldluldl2d3rurulu2l2d2u2rdluld2r2d3luldururdu2r2d3l;41.3;q16',
+         '!#8|#. .#  ##|#   #   #|#! 6##|#  ##   #|!#5   #|! 4#   #|! 4!#5;|||! 5@$|! 5$;ur2dr2dlulud2rulu4ldl2ud5r2dluru3lu2l2drulurdru;41.4;q18',
+         '!#a|#. .   # #|#! 8#|#! 6. #|#  ##! 4#|#! 8#|###! 4# #|  !#8;|| @||! 6$|! 4$ $;3d3rdr4u2dr3u4l4drd3r3uru3ldlud2r2d2ru;49.8;q18',
+         '   !#7|!#4! 5#|# #! 4#.#|#! 8#|# #! 6#|##! 6.#|#! 8#|##   .#  #| !#9;|| @||   $$|! 4$;d2r3durud3ru4lu4rdrudl2d5ld2r;49.8;q15',
+         '  !#8|###! 4# #|# . .! 4#|# #! 6#|#! 8#|#  #! 5#|#! 8#|##! 6##|# .! 6#|!#a;|! 5@||! 6$|   $   $;3drur2drd5lr3u3ru2lu2ld2l2d2rl3du2r2ur2u2l2dru;57.5;q17',
+         '!#a|#.! 7#|#  . #   #|#  #   # #|#! 7##|#  # #  #|#  #! 4##|#  #   . #|!#a;|||! 5$| @  $|! 4$;4rl3u2r5dldru2lud2r3uldl2u2dlru2r2u4l2dl2dr2ulur;58;q18',
+         ' !#6|## ## ##|#   #  ###|##! 5..#|#! 8#|#! 5##.#|#! 4#   #|!#4   ###| #! 5#| !#7;!|4! 8@|  $ $||! 5$;2d2ldlru2r2u5l2dlulu5r3l2dr2ulurd2ru2r3d2l2d2l3uru2rurd3ld2luru3r3l2drulu2r;58.5;q22',
+         ' !#7|## # # #|# .   .#|# #! 4#|#! 6#|#   #  #|!#8;|||! 4$|  $|! 5@;ululu2r4l2drdr2urul;22;q9',
+         '!#8|#! 6#|# !#4 #|#.! 5#|#. #   #|#  # ###|#! 5#|!#7;|||! 4$||  $|  @;ud2r2uru3l2r3d2l2u2d2r3u2r2u5l2d2u5r2d4l;25.6;q9',
+         ' !#8| #   # .#|## # #  #|#! 7#|#  #! 4#|# .! 4##|!#8;|||! 5$| @  $;u3rdu2rdr2u2dld3l;25.8;q9',
+         '!#5|#   ##|#! 4!#4|#.! 5.#|#! 4# ##|#   #   #|!#9;|||! 5$|  $|! 7@;l2u2ld2lu4r2ldld2lu;26.4;q10',
+         '!#9|#! 6.#|#! 6.#|# #! 5#|#! 7#|#! 7#|!#9;|  $||   $||  @;urud2l3u5r4ld4r;27.7;q11',
+         '!#9|# #  #  #|# #! 5#|#  #! 4#|# #  .  #|#! 4## #|###! 4.#|  !#7;||! 4@$|! 4$;du2rurdl2dr2d3lulur2u3r3d;28;q9',
+         '!#4|#..#|#  ###|#! 4#|#! 4###|#! 6#|# #! 4#|!#8;|||! 4@||   $ $;3dl2uru2ldl2u3d2rd3ru2ldl2uruldl2u;28.9;q14',
+         '!#9|#.#! 5#|#! 6.#|#! 4#  #|#   #   #|#! 4## #|!#9;|||   $|  $@;udl2u4r2ldl2d2l3u;29;q10',
+         '!#5|#   ##|#! 4#|#   .!#4|#! 4#. #|#! 7#|!#5  ##|! 4!#4;|   @|||  $$;3du2ld2rld2rudrdru;29;q9',
+         '!#9|# .## # #|#  #! 4#|#  .#   #|##  #   #|#! 7#|#! 5# #|!#9;|||! 6$|   $|! 7@;2ulul2drd3lu2dl4u;29.6;q12',
+         '!#9|#.  #   #|#! 7#|#  #! 4#|#. #  # #|## #  # #| !#8;||! 6$||! 4$|! 5@;l2uru3lul2du3rd3ru5ldlu;29.8;q14',
+         '  !#8|###   ##.#|#! 5.  #|#! 4##  #|##! 7#| ##! 6#|  ##   # #|   !#7;!|4! 4$$|! 6@;2l2ud3rdr3u3lu2ld2r;30.2;q11',
+         ' !#7| # .   #| #! 5#|## ##  #|#! 6#|#! 5##|#  . ##|!#6;||! 4$||! 5$||! 4@;2u2l2u2ru2r3d3l2r2uru2ld2l3dldr;30.4;q11',
+         '!#8|#. #   ##|# #! 5#|#! 5# #|#! 7#|###! 4.#|  !#7;!|4   $$|! 6@;3lu3rlu3ldl2ud2ru4r2d;30.4;q9',
+         '!#9|#! 4.  #|#! 7#|#! 7#|##   #  #|#  ### .#|!#4 !#4;|| @! 4$|  $;d5rur2d3ul;30.7;q9',
+         '!#9|# #. ## #|##! 6#|# #! 5#|#! 6##|#! 7#|#.! 6#|!#9;||! 6@|||! 4$ $;3d2ldl4u3d4rd5l;31.9;q11',
+         '!#a|#   .! 4#|#! 6.##|#! 8#|#! 6# #|#! 7##|###! 5#|  !#7;| @!|4  $$;3d3r2dl4ulur3d2ld4rdr3ulur;32;q13',
+         '!#8|#! 4. #|##! 5#|#   #. #|#! 4# #|##   ###| !#5;|! 4@||  $$;d2ldldrd2rul2u3dlulurdrulu2rurd3lu2r;32;q13',
+         '!#7|# #   ##|# #  # #|#! 6#|#  #   #|#! 6#|#.  .###|!#6;|! 5@|   $|  $;l4d2lulu3r2uldr3d2l2urur3du2rul2d3l2urur2drd3luld;33.7;q15',
+         '!#7|# #   ###|# .#! 4##|#  #! 5#|#! 7.#|##! 5###| !#7;||! 6$|! 7$||   @;u5rululdulul2drd2ldl2ud5r;34;q12',
+         '   !#5|!#4  .##|# ##! 4#|#! 7#|##   #. #|#! 5###|# #   #|!#7;!|4! 4$| @  $;2rd2rululu2rl3dl2ulu2ru3r2dl2u2ldrurd;34.5;q12',
+         ' !#4|##  #|#   !#6|#.   ##  #|# #  ### #|###! 6#| # .   # #| # .! 5#| !#9;!|5! 7$|! 6$|! 4$   @;2u4ldl2uru2lr3d2rdl2rud2r2u4luld;37;q14',
+         '!#9|# ##! 4##|# .! 6#|!#4! 5#|!#5   ##|#   #! 4#|#.! 6##|!#9;||   @||! 6$|! 7$;rd2rdl2d2r3u2dluldrd4l3r3u3ru5l;37;q15',
+         '!#a|#! 4##..#|#  #! 5#|#  # #   #|# #! 6#|#! 4#   #|##! 7#| #! 4#  #| !#9;|| @|! 4$|||   $;u3r2d2u2l2dl2drd5rdr5u4d4lulu3rdr3u;38.3;q17',
+         '!#8|#! 6#|#! 5###|##  ## .#|##! 6#|#   #  .#|###! 5#|  !#7;|! 5@|   $|  $;2l3dlur2u2ldrur2dld3r2d2lulu2rl2d2ru2r2uldr2d4l2u3rl2d2r2u2ldr;42.4;q18',
+         '!#a|#! 8##|#! 5.#  #|#  #! 6#|#! 9#|#   .   # #|#  #.! 5#|!#b;||  $! 5$||   $|! 9@;2u3l2u2rdrd2ldlul2u3l3dr2ldr3u2r3du2ldr;45.5;q12',
+         ' ### !#5|## ###   ##|#   #  #  #|#.# ##! 4#|#   #.  # #|#  ##   # #|#! 9#|#! 4.# ###|!#9;||! 6@||! 7$|  $|  $;dr2d2u2r3d2lu2l2d4lurud2rdr2u2rdluld3lul3u2r2dldlu;45.6;q13',
+         '!#9|#   .   #|##! 5##|# .! 5#|#! 7#|#  #   ##|#. #! 4#|!#9;!|5  $  $$|! 6@;2udldl4u2d3ru3ld3l2drul2uru2r2d2lul2du3rul;46;q15',
+         ' !#7|##   # ###|#   ###  #|### ..   #|#! 6###|# .  # #|#! 6#|###! 4#|  !#6;|  @||   $||   $|  $;drdr2dlr2uld2l2d2ru2dr3u2d3l2u2rurl2dru;47.1;q12',
+         '!#a|#! 8#|##! 5###|#! 6###|#! 4#   #|# .   .  #|# # #! 4#|#.   ##  #|!#a;||! 5$|! 4$|! 4$|||! 4@;l5u2rdldulul2drdlul2d3ur2u4r3dr2d2lu2l;47.6;q14',
+         '  !#7|###  #  ##|# #! 6#|#.  .! 4#|#  #! 5#|#! 5# ##|##! 7#| ##  #.  #|  !#8;||! 6$||! 7@|! 5$|! 4$;2u3luldrd2l3d3r2u2drl2uruld2r2drdl;47.8;q14',
+         '!#6  !#4|#! 4!#4. #|## # #! 5#|#! a#|##! 8##|#.! 4## # #|#! 5.#   #|## #! 7#| !#b;|||! 7$|! 6@||! 4$! 4$;u2rdr2u2dl3d2ruldl2u2d4luru3l2u7rd3lul2dldr;48.1;q17',
+         '   !#7|!#4   . #|#! 8#|#! 8#|#! 7##|#! 6.##|#.! 7#|###   ## #|  !#8;||  $|! 4$ $|   @;2ur3drd3l3ulu5r2duru2d2ldr;48.7;q15',
+         '!#a|#! 4#   #|##   #   #|#  .! 5#|#! 7##|#   ##   #|##..###  #| !#4 !#4;||   $   $||! 7$|! 6@;rulu2lulul4d2u4r2u2rdlul2du2rd2lrd3lul2du3ru2l;49.6;q18',
+         '!#a|#   .! 4#|# # #! 4#|#   .   .##|##! 8#| #  ## #  #|##   ##  ##|#! 5!#4|!#7;|! 6@||  $|! 4$ $;2dldlu3rd2l3u4l2d6r5l2dr3ud2rdlu2l2drulur2l2u2r;49.7;q16',
+         ' !#9| #! 5. #|##  #! 4#|#  #! 5#|#! 6###|#! 4#   #|##! 6.#|#   .   ##|!#9;|   @|! 5$||  $$;dl2d3r2udr2du2l2d3rulu5ld2rur2d2u2l3u4r;50.2;q15',
+         '  !#8|###.! 5#|#.#! 6#|#.! 7#|#   #! 4#|#  ## #  #|# !#4   #|###  !#5;||! 5$||! 6$$@;dluru3lud3ldlu4rdr3u2l2d4r2dluru6l;50.5;q19',
+         '!#7|#.! 4!#4|#! 8#|# #! 6#|#! 4#  .#|# #! 6#|#! 5.  #|##! 4!#4| !#6;||! 4$  $|! 5$|||! 7@;3uru2l3d2l2u3rurd5l2u2rd3lrd2rur3d2lu3l2u;50.8;q15',
+         ' !#a|##  #! 5#|#.  # #  ##|##! 8#|#  .! 6#|# # #! 5#|#! 4. #  #|##   # #  #| !#a;|||! 4@|! 7$$||   $;3rdu2rd4l3rd2ld2ldl3u2d3r2uld2u2ldluruld3rdl;51.3;q15',
+         '!#b|#! 7# #|#! 6#  #|###  ##  .#|#! 9#|## # #! 4#|#  # #! 4#|#! 9#|# ## .  . #|!#b;|! 4@|! 4$|||! 8$|! 7$;5d2u2r2drur2dur2u7l3d3rd2r2uldrdl;51.4;q15',
+         '!#8|#   ## ##|#! 7#|##! 6#| # #   .#|!#4   .#|#! 6##|### #.  #|  !#7;|  @|! 5$|! 5$||! 4$;2d4ru2l3r2dl2d2lur2u3l2urdld4rurdl2d2lur2u2ldrur4d;51.8;q19',
+         '!#a|#.! 7#|#.#! 6#|#! 5#  #|#.  ###  #|##   ##  #|#! 7##|!#4  # #|   !#6;||   $! 4@|! 7$|   $;2dl2uru5ldulrdrdlduldludr2d2ruldlurul;51.9;q16',
+         '###  !#5|# !#4   #|# .  #  .#|##! 6##|#   #  . #|##! 7#|#! 6###|# ##   #|!#8;!|4   $|  @$|! 5$;r2u2d2r2ulul4drdr3u2dru3l2u3rl2d2r2ulurd2ldr;52.1;q15',
+         ' !#9|##! 7#|# #! 6#|#! 8#|#! 8#|#.! 7#|#.! 7#|# .! 6#|!#a;|! 4@|! 6$|! 7$||! 4$;2r5du4luldrd5rd4l5u4r2drd6l;53.3;q21',
+         '!#9|#.! 6##|##! 7##|#! 9#|###! 6##|  ##! 6#|   # .# # #|   ##! 4.#|! 4!#7;|||! 5$$  @|! 6$;ld2lr2ul2du2ldl2uru2l2drdrd2rur2d3u2ldl2drd3rl3u2ld;53.3;q16',
+         ' !#a|##! 4#   #|#! 7. #|# #! 7#|#! 4#! 4#|# # #! 4##|#! 5.#. #|!#b;|||! 4$|  $$@;ul2d3u4rur4d3u7l2drl2d4r2l3ud2l2u6r;55.2;q22',
+         '###  !#7|# #  #   # #|# !#4! 5#|#.  ##! 4##|#! 7#  #|# .##! 6#|##  # .   ##|#   ## !#4|#  ### #|!#4 ###;|! 6@|! 6$$|! 7$;4d3r2u2lr2uldldu2rdld5ldlu6r2uldrd4luld;56.6;q20',
+         '!#8|#! 4# #|#! 6###|##..! 5#|#! 5#  #|# .#  #  #|# #! 5##|#! 8#|##  #   ##| !#8;!|4! 8@||! 4$ $|! 6$;dldlrdlur3u2ld3ldl2d3r3urul3r3d2lr2dl4u3dl2uru2lr2u2l2d2rulu3rd2l;57;q19',
+         '!#8|#  ##  #|#   #  ###|#! 8#|#   #   .#|#  #  ##.#|# ### # .#|# ## ### #|!#6 ###;||  $|! 4$  $!|4 @;4u4rdrud2ru5l2r2ur2dld2rur2d2u5ld2lu4rurdld2rurdu7l2urdld4rurdld2r;57.4;q30',
+         ' !#a| # ##  #  #|## ##  # ##|#   #! 5#|#! 9#|#  ##  .  #|# ##   #  #|!#4 # .. #|   !#8;|! 5@|! 5$||! 7$|! 5$;2drd3l4rur3drdl3u5lu2ld6rur3du2ldluru3lu2ld5rurd;58;q29',
+         '! 6!#4|   !#4  ##|!#4   #  #|#! 8##|#! 4# .  #|#! 4#! 4#|#  #! 6#|# #   . . #|!#b;|||   $| @|  $ $;dr2u3rur4dld2ru3l2ulu2rur3dr2d2lurdr2ud3l2u2ldr2u3r3d2l2ulu2rur4d;58.9;q29',
+         ' !#a|##  # .   #|#! 5#  .#|#  #  .   #|#  #! 5##|#! 6###|## #! 5#| !#9;||  $  $||  $||  @;2ul2u2r2l3d3r2u3r2u2ldu2r3d3lu3rdrulur2d2ld4lul2u3r3d2l2ulu2rl3d2r2u3r2u2ldu2r3d3lu2rdrudld4l3u2rd4r2u3ldldrd2r2urul;58.9;q22',
+         ' !#9|##! 6.#|# #! 6##|#! 9#|# #.! 4# #|#  .### ###|##! 6##| ###! 5##|  #! 7#|  !#9;|! 4$||| @||   $|! 7$;drd3r2d2r4u3d2lurdr2ud4l5u4rdrd4lul2du2l2drd5r2ul2u2rd4luld;59;q26',
+         '!#9|#.! 6###|#. # #! 4#|#! 4#  # #|#.! 8#|#   ##! 4#|!#6  # #|! 4#   # #|! 4!#7;|! 6@|! 7$||! 8$|! 7$;rd2r2d2lud5ldl2ud5r2druru6l7r2u2ldluru5l;59.5;q25',
+         '! 4!#4|!#5  #|#! 6!#5|#! 7#  #|#! a#|##! 9#|#   #   # .#|#! 4## #  #|#! 6..  #|!#c;|||   $$$|! 7@;ulul2dld5rurdu3lulu2l2dld3rur3d4ulu3l5drd3r3lu2ld4r;62;q26',
+         '!#a|#! 4##  #|#  .#! 4##|#! 9#|# .#! 6#|#. ##  #  #|# ###  #  #|### #  ## #|! 4!#7;|||! 7$|! 4@$|! 6$;u2r2dluru4lul2du3rdr3dr2ul3u3rd5lrdrdruruld2lulu2l2dru2rd2ru3l2u2ldrd;62.4;q23',
+         '!#8|#   #  !#4|#   #  # .#|##! 7.#|#! 4# #  #|# .  ##   #|# #! 5. #|!#5! 5#|  #! 5###|  !#7;|||! 5$|   @|! 4$||! 5$  $;u5rdru4dlu4l2u2d2r2dlud2rulu2rdr3ulu5lul2dr2d4r;64.1;q22',
+         '!#9|# ##! 4#|#! 6###|#  #! 5#|##! 6##|#   #   ##|# #  #  .#|# .! 5.#|!#a;||  $ $|! 6$|||! 6@;2ul2ur4d5u2ldr2d3lulu3rdurur3d3l2rdrurdldr3ulu4l2dr3d4r6l2urur2drdl;67.3;q25',
+         ' !#4 !#5|##  ###   #|#! 4#! 4#|#! 8##|#! 9#|# .#! 4# #|# ###.   .#|!#4  ## .#|   !#8;||! 4@  $|! 5$ $$;2d2ru3lul2du4rur3dld2rl2u2r2d2u2l3u2rdld2ul3dl2d3r2u2ldulul2drd2r;72.2;q25',
+         '!#a|#   ##   #|#! 6# #|###! 6#|#! 7##|### #! 4#|### .! 4#|#   .  .##|!#9;||! 4$|! 4$|   $||! 5@;2l2u2r2uldulu2ld4r4d2l3udr2uld2r3drdl5u2lu2ld3rd4r2u2l5dldr4u2lurd3r2u2l4drd2l;75.5;q31',
+        ],
+        // ── 13 · Les deux archivistes : 80 niveaux
+        ['1,2,3,4,5,6,21,22,23,7,8,9,24,25,10,26,27,28,29,30,31,32,33,34,35,36,37,38,11,39,40,41,42,12,43,13,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,14,60,61,15,62,63,16,64,65,17,66,67,68,69,18,70,71,72,19,73,74,75,76,77,78,79,20,80',
+         '  !#6|### .  #|#! 6#|!#8;|   @ $|! 6&;xul;12.3;',
+         '!#7|#! 5#|#.! 4#|##! 4#| !#6;||   @$&;ux3l;17;',
+         ' !#7|##! 5#|#! 4. #|#! 4###|!#6;|   @|  $|   &;x2lu3r;17.4;',
+         '!#8|# .#   #|##! 4##|#! 6#|## # ###| !#5;||   @ $||! 4&;d3rx3urdl2dxlrxuru2ldlu;25.8;',
+         '!#4|#  ##|# # !#4|#   ## ##|#! 7#|### # .##|  !#6;|||  $@|! 4&;ux3lurd4ruxdld3rxd;25.9;',
+         '!#7|# # #.#|#   # ##|#! 6#|#   # ##|##  ###| !#4;||  $&|! 5@;xux4lurd3rdxdld2rx2u;26.7;',
+         '!#9|#  .! 4#|###   ###|#   #   #|#! 5# #|#! 4#  #|#   .   #|!#9;||! 4&|! 6$||   @|  $;4u3rxl4d3rur2ulr3d3l2ur2ux2ldl3d2ld2r;33.6;',
+         '!#6|# ## #|###  !#4|# #  ## #|# .  #  #|#.! 6#|!#9;||   @| & $|! 4$;x2d4rxr2d3ux3lu2r2uldrdl;33.7;',
+         '!#5 !#4|#   ###  #|#! 5#  #|##! 5# #| #  . #  #| ##  .   #| #! 4# ##| ##  .# #|  !#7;|! 8&|! 4@||   $|! 7$|! 5$;3drd3u3ldrx4d2l;34.8;',
+         '!#8|#! 4# ##|#! 6.#|##  # # #|#  #  # #|#! 4#  #|# #.! 4#|!#9;|||  $! 4$||! 7&|! 6@;2l2ur2u3l2dld2rl3u3r2dldx2u3d3l;36.2;',
+         '!#a|# #  ##  #|#  #! 5#|#! 5#  #|##! 4# .#|#! 4## ##|# ## ##. #|!#a;||! 6&$|   $ @;xruxd3lu2rdrulu2rx4d4ur2d;43.2;',
+         ' !#9|##! 5# #|#.! 6.#|#! 5## #|# #! 4# #|# #   .  #|#  #! 5#|# #   # ##|!#9;|! 6@||   $|! 8$| $|| &;x4u3rur2dldrd2rur2u;44.5;',
+         '!#9|#   # ..#|#! 4#  #|#! 7#|# ###  ##|### ##  #|! 5!#4;||   $|  $|! 6@|! 7&;3ulxl2u2lulu2l2d4rdr2urxr2d2lululdld4rdr2u;44.7;',
+         '!#9|# #! 4.#|#! 6.#|###! 5#|#! 4# ##|##  # ##| #! 5#| !#7;|! 4@|   $|! 5$| &;d2r2dx2ru2r2u2ldlxu2ldlux2rdrur2lu2r;49.4;',
+         '   !#6|   # .. #|!#4! 4#|# #  # ##|#! 6#|###! 4##|  #  #  #|  !#7;||! 4$|! 4&|   $  @;xldlxd2ldlux3rdr3ulul2dld2rdru2l2u3ruld2l2d2r2u;50.2;',
+         '   !#6|   #! 4#|!#4 ## ##|#. .! 5#|## ## !#4|# #   ###|###.! 4#|  !#7;|! 4&||! 4$|! 5$|! 4$|! 7@;x3r2d3lx2l2u2d2lurd2rx2l2r2u3r2d2l2dlx2lr3ul;51;',
+         '!#9|# ##! 4#|#! 4!#4|#! 4## #|#! 7#|#   #   #|# .   . #|!#9;||  $|! 4$  @|! 7&;x4l2uruxd4l2urd3lu2rlxdl4d2r2u2luldururdl3d2r2ulul2du2l2d4r2u3ld;51.9;',
+         '!#7|#! 5#|### .##|#! 4#|#  #.###|#! 4# #|###   .#|#   !#4|!#5;||   $|  @$|||   $| &;x2rur4uxrlx2d3uldr2dxruxu2d2u2l2drdrudr;56.4;',
+         '   !#6|!#4 #  #|# #   #.#|# #! 4.#|#.! 6#|!#4 # ##|   #  ##|   !#4;|||! 4$$| &$||! 5@;l2urx2r2uruxlurdxdrdrdru2lu2ld3r2ld2l;57.6;',
+         '!#9|#  #  # #|##..! 4#|#  .# # #|###   # #|#  ##   #|#! 7#|!#9;||! 4&|! 5$|! 4$|! 5@$;x2lux2u3d2r4u4ld2lxdr2drxru5r4d2l3u3d2ruldl2ud2r3u4l4r3d2l2u2d2r3u3l;61.9;',
+         '!#8|#.! 5#|#   #  #|##  #  #|# .  # #|#   !#4|!#5;|! 5@|   $|  $|   &;x2ux3l2d;29.8;',
+         '!#5|#   #|#   !#4|#   ##.#|#! 6##|#.#  #  #|!#9;|| @$&|| $;drd4rdxuldldrurdld3rldxu3lu2ld;32.1;',
+         '  !#8|###  #   #|# # #  # #|#   #  # #|##! 5#.#|#   #. # #|#   ##   #|!#a;||   &! 4$|||   $! 4@;x2dl2drulu2rxd2l3uld2uru2r2d;33.5;',
+         '!#9|# ..! 4#|# #! 4##|#   !#5|##! 6#| ##  # ##|  !#6;|! 7&|! 5$||   $@;xld2lu3l2d2rurulrxdl3u;34.8;',
+         '!#9|# ## #  #|#.! 6#|#! 7#|##! 5.#|#  #! 4#|#  #! 4#|!#9;||   $|  $&  @;d4ldxru2ldlxux5rurd;35.5;',
+         '  !#5| ##. .###| #! 6#|## #   ##|#! 5# #|##! 6#| !#8;|! 4$|   &|  @|  $;uxr3d2lulxdx3rdrul2urul3dr2u;37;',
+         '!#7|#! 4.##|#  ### ##|#! 7#|#  ##   #|##   .###| ##  ##|  !#4;|  $| @|   $|! 5&;xuruxd4rlxdl2d3l3ulu3r2l4d3r2u2rdluld;37.7;',
+         ' !#4| #  #|##. !#4|#! 6#|#   #  #|##  #  #| #. #  #| !#7;||   &|   $|  $|   @;xux2urxdl2dlxldlu2d;37.8;',
+         '!#9|#  ## # #|#.  #   #|#! 7#|#  . # ##|## ##   #| !#4   #|! 4!#5;||! 6$|   @|  $|! 5&;2r2uxr2urulrxdrd3lu2l2drurul;38.5;',
+         '!#9|#.! 6#|#! 6##|# #  !#5|# #! 6#|# #! 4# #|# #! 4. #|!#a;||   @| $|   $|| &;2rx4u2rdr2dl2ur2u2ldrur4dld3r;39.5;',
+         '! 4!#5|!#5   ##|#  ##! 4#|#   #  # #|#  #  # ##|##  #   ##| # .  .  #| !#9;|||  @||! 6$|! 6$&;3d3ruxlr2uxrd2rxdldl2uxlu2ldl;39.8;',
+         ' !#8|##  #   #|#.! 5##|#! 4#  #|#.#   # #|##! 5##| !#7;|! 6@|   $ $||   &;xul2urduxd2ld2luld3ru2l;40.1;',
+         '!#7|#! 4.#|##! 4#|#   #.#|# # ###|##  ##| #   #| !#5;||  $|! 5@||  &$;2u4lxdr3uludxrd2rurd3lu2r;41.9;',
+         ' !#7| #   . #|## ##  ##|#! 7#|#! 4## #|#! 6.#|#! 4#  #|!#9;|   @$|! 6$|||! 5&;xl2ur2urdldl2d3r2u4lxr2l3dld5r;42;',
+         '!#8|#  #.# ###|#   .# # #|##! 7#|#   #! 4#|# ##! 5#|!#5   ##|! 4!#5;|||  $! 5@|! 5& $;4lu2luxu2ldludlxld2rdrudr2d2ruru4lu2l2drulur;42.3;',
+         '!#8|# #  # ##|# #  #  #|#! 7#|#! 4#. #|##  # .##| #! 5#| !#7;||! 4@|! 5$|  $|! 6&;x4uxdrldldlulur3d3rurur2ul2du2ld2lu3rx2d;42.6;',
+         '!#9|#! 7#|#   #  .#|#  #! 4##|#.  ##  .#|#   # #  #|# # #! 4#|!#5! 4#|! 4!#6;||! 6$|  @||  $! 4$||! 6&;dl2dxu2r2ul3u4ldl2drdl4u3r2drd2r2dluxur4u3rdr2dr;42.8;',
+         '!#8|# .! 4#|## #  ##|## #  .#|#! 6#|!#4 ###|  #   #|  !#5;|   &|! 5$|! 4@|   $;2dxl3dr2lx2ud2l3u3rdu3l3d2r2udr2u2l;43;',
+         '!#9|#  #  . #|#! 7#|## #! 4#| ###  #.#|##! 6#|#  #! 4#|!#9;| @|   $ $!|4  &;xu2r3uruxd3rd3r2uldr3d2l2ururd3lurdru;43.2;',
+         '!#a|#! 5.  #|## #! 5#| # ##  . #| ###! 5#| ## #   .#| #! 5###| !#7;|! 4&$|! 5$ @$;2dxrldrd2r2ur3du3lurd2r2uld;43.6;',
+         '!#a|#.   ##  #|###  ### #|#   .##  #|##! 6.#| #   # ###| !#7;|  $|   $|   $! 4@|! 4&;x2uxd6lur2dxdld4r3l3uldulrdr2d2lur;44.1;',
+         '!#8|#.  .# #|### #  #|#! 5##|#! 4##|#  # #|!#6;||! 6&|   $|   $|  @;2ur2urxldldl2ux2lxd2l2drulurdr2uxr;44.2;',
+         '!#9|#! 4. .#|## # ## #|#! 7#|!#4 !#4|#! 4#|!#6;| &|! 7@|   $  $;u3l3dxr2drl2u3rx2u2dx2r2d2lxu2l2u4r4l2d2rud2l2u2r;44.5;',
+         '  !#7|###! 4.#|# #! 4##|#! 6#|#! 4# ##|#.  #   #|#   # # #|!#9;||! 5$||! 4@ $|! 7&;2uxl3ud3l2u2rdur2d2lr2u2l2drd2luld;44.7;',
+         ' !#7| #. #  #|##  #  ###|#   #   .#|#  #  #  #|#  #  ## #|# .! 4###|!#8;||   & $||  $! 5$|! 8@;xd2l3d5rxulul2ul4dld2l4ux3l;44.8;',
+         '!#6 ###|#  . ### #|#! 5## #|#   . ##.#|#  !#4  #|##! 7#| ##  ##  #|  !#8;||! 4$||  $|  &   $|! 8@;2ulx3ururd3lur4d5rdr2u;45;',
+         '!#9|#  ##   #|#! 5. #|# #! 5#|# # ##  #|# #! 4##|#  # #.#|!#8;|! 7@|   & $||   $;xlx3dld3l2u2drdxrd3r2uldr3d3l3urdr2l2d3rur2ul3d2u2lur;45.1;',
+         ' !#8| #.! 5#| #.   ###|### # ###|#! 7#|###! 5#|  # # ###|  !#5;!|4 & $@|! 5$;dlu2dx2rud3rd2lx2u2r2u2l2r2d2l2urul;45.2;',
+         '!#8|#! 5.#|##. ## ##|##   ## #|#! 5# #|#  ##   #|#! 4# ##|!#8;|   & @|||  $$;x2lx2l2dldl2dr4u3dxr2d2rdlrxur2ulu3r2l3dlu;45.2;',
+         '!#8|# #! 4#|#! 6#|#! 5##|#  . ##|#.##  #|!#7;||! 5$|   @|! 4$|! 4&;lxul3u3rd2lul2du2rdld2l2r2uldu2l2d;45.7;',
+         '!#7|#  .  ##|#! 6#|##.##  #| # #   #| # #   #| # #   #| !#7;|| &|! 5$|! 4@|! 5$;2r2u4ldx5r2dluru3lu2lxu3r2dl2dr3uru3lxrd;45.7;',
+         '!#a|# #  .   #|#! 5# .#|# ##! 5#|#   ##   #|#  ##! 4#|# !#4 ###|###  ###;||! 4@|! 6&$||! 7$;u3rdr2d2l2dxd2rdlx2urur2u3l2d2ruru2lr3dru;45.8;',
+         '!#8|# #  # ###|#! 4#   #|#! 4# # #|#! 4#   #|#   . .. #|!#4 !#5|   ###;|| & $! 4@|||  $  $;x2rur2dl2d3r3l2urdld2rlu3ld2r;46.8;',
+         '   !#7|!#4 . # #|#  ##  # ##|#   #! 5#|#! 5# ###|!#4 ##   #|# .! 5.##|!#a;|! 6@|! 6$|! 7&||! 4$|! 7$;x2drd5lxl3dldulx4r3u2l2urdl2dl2d3r3ulr3d3l2ur2u;47.4;',
+         '  !#8|###  # . #|#! 8#|# #  # . #|##  ##   #| #   #   #| ##. # # #|  !#8;||! 7$||! 6$ &|   $! 4@;l2ululxd2l2u2r2ul2dlxr2ldl2d3u3ru2r2dludr2dlu;47.4;',
+         '   !#7|   #! 5#|!#4! 4##|# #! 6#|#  ##.   #|#! 7.#|#   ##   #|!#4.   ##|   !#6;||! 4$||  @|! 4$|! 6&|! 5$;x3u3lxd3r4ulduxru2r2dld2r2d2lr5uld;47.5;',
+         '!#b|#! 4# ## #|#   ##.  .#|#.! 7##|#! 4# #  #|#  # ##   #|# #  #  ###|#! 4#  ##|# #  #   #|!#a;|||! 6$ $|| &| $! 5@;x2u5rdxur2ulrxururld3l4d3l3u;47.5;',
+         '!#b|#! 9#|###! 7#|#   #! 5#|!#5 # ###|  #  .  . #|  ## #.  ##|  #! 6#|  !#8;!|5   &$|! 4$   $|! 5@;x2r2lxlud2rur3u2l2drl2u2r2dxr2d4rul;48;',
+         '!#a|#! 8#|#   # # .#|###! 6#|#  #  ## #|##   .##.#|# # # !#4|### ###|  ###;||   & $|! 7$|! 4$   @;xd2r2d2lx3u5l2drdu3rur2dxr2ul2u2rdu2l2d4rxu;48.9;',
+         '!#a|#.   ##  #|#! 4##  #|##  ##   ##|#  # # #  #|#  #! 4###|#! 5.##|!#4.  #|   !#5;|  &||  $|! 8@||  $ $;u2l2d2ldux3dl2dr4urul5d3r;49.5;',
+         '   !#7| ###  #  #| #  . #  #|##  ##   #|# . #! 4#|#! 8#|##.   ## #|#   #   ##|!#9;|! 7&|   $ @||! 7$|   $;x3drdlu2ld2ldlur2ulur3dlud3ru2rd4luldur2uld;49.6;',
+         '! 4!#5|! 4# # ###|  ###! 5#|  # # #   #| !#4 #   #|## #   ## #|#.  #! 4.#|###! 4.  #|  !#9;||! 8$|! 5&  $|||  $|   @;2ru4r2u2l2u2luxu2r2d2r2u3lr2d2r3d5lx5dx2r3lulrd3r2ul3u2rdrur3d;50.8;',
+         '!#a|#! 4#.  #|#   #.   #|#! 8#|#   ##  ##|#   #! 4#|# # #  # #|!#a;| &||  $$   @;rxdrd3r2l2dluru2ru2r2dl2ud3lu2ld4ru2r2dlurul;50.8;',
+         '!#5|# . !#6|##   #   #|#   ##  ##|###   #  #|  #   #  #|### ##   #|#  ..! 4#|!#a;||| @||! 7$|   $   &|! 7$;ru2rxld3l4udrxldludr4d3ru2rd4l2ru2r2ul2drd3l;51.5;',
+         '!#8|#! 6##|# ##! 4#|# .   # ##|#  ##  # #|#.  #  # ##|# # ##.   #|# #! 5###|!#9;|||! 4$$||  &! 5@|! 7$;xr2d3r3uludxdld4l2ul2ul2u5rdld3l3r2uldrd2lr2u3l3d;51.8;',
+         '!#a|#  .  ## #|##.! 6#|##! 4# ##|#  .  #  #|!#a;||   @  $|  $  $ &;xu2lrxurdl2d2rudxldlurul3d2lud2r2uld;52.5;',
+         '! 4!#5| !#4   ###|##   #.## #|#.! 5#  #|##  #! 5#| # ##! 5#| !#4 # #.#|! 4!#7;|||! 8&|! 7$$|! 5@   $;2rdxdl2rdlrxul2u2d2ru2ldluru4l;54.1;',
+         '!#4 ###|#  ### ###|##   #   #|#! 4..  #|## #! 4##| ## # #.#|  #! 5#|  !#7;||! 7$|  $|  @  &|! 5$;xulu2luxulxdrd3r2uxru2rd4rul4d2lud2r3u3ld2rldxdr2d2lulu2ld2r;54.5;',
+         '   !#8|!#4  #   #|#! 9#|#.! 4# # #|# .#! 4# #|!#7 # #|! 6# #.#|! 6!#5;||   $|   $&|! 4@ $;r2u2r3dxd2r2lx2ud2lu3lurd2ru3rur4d3u4luldrd2luld;55.3;',
+         '  !#6|  # ## #|###! 4##|#! 7#|# #   # #|#.   ## #|#  . !#4|!#6;|! 6&|   @ $$;d4rxdld2l2uxlu2l2dx3d2u3rd2luld2l3d3ruld2l3u2r2dl;56.7;',
+         '  !#6|###! 4##|#! 5# #|# #   # #|###  #  #|  #   # #|  #  . .#|  !#7;||   $|! 4@  &||   $;2uldlx3d2lululuxrlxdr2dl3u2r2ul2dlxru2r2dl2dld3rlul2ur2ul4dldr;57.1;',
+         '!#a|# ..! 5##|##   ##   #|#.! 7##|# ###! 4##|# !#4! 4#|# # ##! 4#|###! 7#|  !#9;|||! 5@ $| $! 6$| &;xuxd2r2udrd3u5l2d2rdr2d3ruldl4uru4l;57.3;',
+         '!#a|#   ##   #|#  .! 5#|##   . ###| !#5 #| # #   ##|##   #  #|#  . #  #|!#9;|! 6@|! 4$|||! 6$|   $  &;x3ululd2r2d2l2d2l2uxrdl3d2ldld2lxd2ru2r2u4l2urdld2rxru2ru2r3u2l;58.3;',
+         ' !#9|##   ##  #|#! 5. .#|## ## #  #|#! 4##  #|#! 4## ##|#! 4.# #|!#9;!|4  $$   &@||! 4$;2u7lx2u5l2dl2dr3uxrlxu2r2l3d2ruldl2u2dxru2rd3r3lu2ld3r3l2dr2dr;58.8;',
+         '  !#8|  # .#   #|!#4! 5#|#   .#   #|#! 4#  ##|!#4 #   #|   !#4 ##|! 4#   .#|! 4!#6;|||  $|! 6$|! 7$&||! 5@;2r2u2dlx2l2ur3d5uld2ldxr3uluru2lxu2d3lu2r;59.4;',
+         '!#b|#. . ##   #|#! 8##|#  # #! 4#|#! 8##|# # # # # #|!#5   # #|! 4# #  .#|! 4!#7;||! 7&||! 5$ $|! 9@||! 8$;x3l2dr2d2r3uru5lr2d2r4l2ulur3d3r2d2r3uru6ldlu2d4r2d2rdr;60.8;',
+         '  !#6|###  #.###|#  # #   #|#  # #.  #|#! 4#   #|# #  #   #|### .  # #|  !#4 # #|! 5!#5;|   @!|4   $  &$|! 5$;x2dxr5drl2u2lxu3lur2uxr2d3r3ud2rdluxdl2d3ru2r2u2lud2r2d2lu2d3l2urd;60.9;',
+         '  !#5|###.  #|#   ..!#4|##! 5# #| #! 7#| # ###   #| ### #   #|! 5!#5;|! 4$|||   @ &$|! 7$;ldxr2d2r2u5l2u2lx2u2dx2r2d3r2druru5l2u2lx2u3r2ulr2d2lurux2r;61.4;',
+         '   !#8| ### #  # #| # #! 6#|## #.! 4##|#  #   #  #|##. #! 4##|# #   #   #|# .! 7#|!#b;||  &! 5@|! 8$|  $||! 8$;x2dx2du2l2dr2d2ruldlud2l4u3r3du2lrd2rd6lu2r2urul;61.8;',
+         '   !#6|!#4! 4#|#! 6##|#.   ###|#.#   #|#.# ###|### #|  ###;|! 5@|   $$$|  &;xrd2rxl2dl2dxlu2luxurulr2uxr2d2rx2dl2dxlu2l2rdrxuruluru2rdlul2dl2dxl2u3l2d2u2rdlu2rxurulu2ldu2rdl;75.4;',
+        ],
+        // ── 14 · Trappes et parquet ciré : 80 niveaux
+        ['1,2,3,4,5,21,6,22,23,24,25,26,27,7,28,29,30,8,31,32,33,34,35,36,9,37,38,10,39,40,41,11,12,42,43,44,45,13,46,14,47,15,16,17,48,49,50,18,19,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,20,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80',
+         '  !#6|### #~ ##|#! 4~  #|# .  ~ O#|#! 4~  #|!#9;||   @  $|! 6$;d3rl2urdrd4l;13.9;',
+         '!#6|#  ~ ##|#  ~  #|##  O.#| !#6;| @|  $ $;3rdu3ldru2rdldr;14.3;',
+         '  !#5|### ~ ###|#   ~   #|#! 4O .#|#~~! 5#|!#9;||  $|  @   $;lu2ru2r2dr;18.3;',
+         '!#6|#. O #|# ~~ ##|##! 4#|#~  # #|##  . #| !#6;|  $||   @|   $|   $;l2dr4ul;18.3;',
+         '!#9|#   #  .#|#   #   #|#~~  ~O~#|#  ~##  #|# #~   .#|!#9;||   $||! 6$| @  $;u2rd3r2u4l2urdld4rdr2u;26.9;',
+         '!#7|#   # ###|##! 6#|# ~! 4##|#.O  #  #|##!~5##| !#7;||! 5$| @|! 4$;2r2drud2r3u3luld3rdluldrd2l;28.3;',
+         '!#8|#  #~  #|#   ~  #|#  #~ ##|#O  ~ ##|#.#.~  #|!#8;|  @| $$||  $;l2durdld2rd2r2ul2u2rdluld2lul3d4rdl;37.2;',
+         '!#a|# ~ ~~ . #|#~  ~# ~ #|### # O  #|!#4! 5#|#~#~~  O.#|#   #~  .#|!#a;| @|  $! 5$||! 7$|! 6$|! 6$;7r3duld2ldrld2r3u;39.9;',
+         '!#9|#  # .. #|#! 7#|# #  O ~#|#   ~ #~#|# ~~~ O##|!#8;|! 7@|   $$| $|   $;3ldldr2d2lur2l2u4rdrud2l2dr3u;44.7;',
+         '  !#8|###. #~ ~#|#  ~! 5#|# .   #  #|#! 4OO ~#|#  !~5##|#  ~##   #|!#a;|! 4@|! 6$|! 7$|! 7$||  $;d2ru2rd3l3r2dluru2lr3d3l2ul2urdl3d3rur2u2ld2l2urdrdldlu;45.2;',
+         '   !#8|!#4  ~ ~ #|# .   ~   #|#~~## ~   #|#~ # #   ##|#~  O   ###|#~##  #  O#|#~   O # ~#|#! 6.  #|!#b;|! 9@||! 9$|||! 4$   $|  $|! 5$;dl2dl2dr2d4l3u3l2d2r2l2u6rdr2d4l2ud3l2u5rldl2d4r2ul3uru5l2rdr2dldld2ld4r;46.4;',
+         '   !#6|   # ~  ##|   ##~ .~#|   #   OO#|!#4  # ~#|# # ~~  ##|# .! 4. #|!#a;|! 6@||! 6$|! 4$$|! 6$|! 6$;dldr2l2drudrld2lur2uru2r3d2l2url2d2r2u;46.5;',
+         '!#8|#   O~ ##|### ~  ~#|## .  ~ #|# # # ~##|# ..  ~ #|#! 4O~ #|!#9;||! 5$$|! 5$|! 5$| $  @;2r2ulu2dululd2rdrd3l2r2u2ldu4ru2lru3ld;50.2;',
+         ' !#5 ###| # ~ ### #|##   . ###|#! 5!#4|# ~~~ ~# #|#~  ~  ..#|## ###   #|#! 5OO~#|!#a;||   $|||  $$|! 6$@|  $;ul2d4l2u5rlu5lururdur2d2ld4r;51.4;',
+         ' !#7|##O  O #|#.  #  ##|#~~! 5#|# ~ #  ##|# ~  ~#~#|#.~ #~# #|#  . ~  #|!#9;|   $|  $$ $|! 5$|||   @;u2rurulud2l2r2u2lduldu3r2d2lul2dlu4drl2u2rdl;51.8;',
+         '   !#7|   #  # ~##|!#5 O   #|#~   . # ~#|#.~  O   ~#|# ~#   ~ ~#|#~### #~ ~#|##~# ~#O ~#| #! 4~!#4| !#7;|||  $   @|! 6$|! 4$   $|! 8$;d3rdlr2dl2uru3l2r2dluru2lu2ld3lurd2ru2rd4lu2r;52.2;',
+         '!#9|#O   ~~~#|#  ~   ~#|# O  !#4|### ~~~ #|#! 4~..#|# ## ~  #|!#9;|! 4$|||   $|   $$|! 7@;2u3l2urul3dr2dlulr2ulur3dl2ur2u2ldrur3dld3ru2l3u2rdlul3dldr;52.4;',
+         '  !#9|###~  .   #|#~ # .#   #|#~ #  #  O#|#~~~  #.O##|#~~~  ##  #|##~   ~   #| #! 4~   #| !#a;|||! 8$|||   $   $$$|   @;2ulu2rdr3ulur6d3r4u3dld2l4u3d3r3ul2u2rdlul2d;53.5;',
+         '!#a|#  .  #  #|#! 5~ O#|# # # ~  #|#~~   ~  #|#..  ~~ ##|#  O !#4|!#6;|! 5$|! 4$| @! 5$|! 5$ $;2d5ru3l2r2ulrd2rl2drurulu2l2drd3l3u2l2d;53.8;',
+         '!#a|# ~~ # ~~#|#  O! 4.#|#~~ ~#~  #|#~! 4##.#|#~  ~! 4#|#~  # O# #|#   !#4.#|!#5  ###;|! 6$| @||! 4$|  $! 4$|   $;4dr3ulur3d2r2ulu4r3l3d3r5l2dr2ulur2u3rd2r3d3ul2ur2du4ldl2dr2ulu4r;61.5;',
+         '!#6|# ~~~#|##~  ##|#O~  .##|# ~#   #|#   #  #|#. #~ O#|!#8;||   $|   $ @| $   $;3lururdldr3l2d;27.1;',
+         '! 4!#4|### #. #|# ###  #|#~  ~~~#|#! 5.#|###O  O#|  !#6;|| @|  $|   $ $|! 4$;d2r2d2r3urd;30.4;',
+         '!#5|#O. ###|#! 5#|#! 4!#4|# #O~~~ #|###  ~~.#|#! 7#|!#9;|||! 4$||   $$|  @   $;r4urdl2d2ruldl2uruldlu;31;',
+         '  !#8|###~! 5#|#~! 4~  #|#~##.  # #|#!~4#O  #|#~! 4#O #|#~~~ .  ##|!#9;|! 6$|  $@   $|! 6$;3r2d2r2u3lul4dldr2u3l2u2rurd;33.9;',
+         '!#8|#~O ~  #|# # ~  ##|# #! 4~#|#~ ~ ~O~#|#  # # ##|#. . ###|!#6;||| $   @|! 4$|  $ $;2ldr3l2d3r4uru2l3dldldr2ur3u2l4d;35.5;',
+         '   !#4 ###|   #  ### #|!#4O  ~  #|#! 4~~O###|#! 4#  ~ #|##! 4~ ~##| #! 6~#| #~##.~.##| !#4 O~#|! 4!#5;||! 8$|   $$|! 9$|   $ @;l2udldld2rurdulu2lur2d3r3u2l2dld3rur2d;35.6;',
+         ' !#6|## ~ ~##|#~~O~  ##|#  #~   #|#  #~# ~#|#  . O~ #|#  .  ###|!#7;|  $||  $  $$| @;2ur3dldru2r3u2r2dululd2rdrd3l;36.4;',
+         '!#7|# ~.  ###|##  ~#  #|#   ~.  #|## ~~# ##|#O  ~   #|##! 4O #| !#8;||   $|  $||! 6$|  @ $;5ru2ld2l2uluru;38;',
+         '!#8|#! 4#O###|!#4! 5#|## ~   #.#|#  ~.   ~#|#  ~.# ~ #|# ~~   ###|#  ## O  #|!#a;| $@|! 4$|||  $|! 5$$;2r2drdr2d3u3l3d2rdr2ud5lur2u3rd2rdru;39;',
+         '!#9|# ~ .~  #|#~! 4#O#|#~   ~~ #|#! 4O~ #|###~ #  #|  ##  .##|   !#5;|! 7@|! 5$|   $|! 4$  $;2ld3ldrdr2u2drur2d;39.6;',
+         '!#a|#O~~   ..#|#~ # O  ~#|#  ##~~###|!#4! 5#|   #! 5#|   ##! 4#|! 4!#6;||! 4@|  $|! 6$|! 6$$;u2r2dl3d2rul3u4dl5u2rdl3d2ruldl3ulur;40.7;',
+         '!#8|#O  .~ ##|#.~~   ~#|##   # O#| #! 6#| ##~  ~ #|  !#7;|||! 6$|   @ $ $|! 4$;2rdl3ruludldl3u2d2ruru3l;41.4;',
+         '!#8|#O#~##~##|#   .   #|#  ###~ #|#O .~   #|# ~ ~  ##|#~~ ~   #|!#9;||   $||  $| @! 4$|! 5$;2rul2u3r3l4d4r2ur2uldulrdrd2l;42;',
+         ' !#8| #  ~~..#| #~#~ O #|!#4~   #|#~~# ~O #|##! 6#| ##   .##|  #! 4#|  !#6;|   $||! 7$||! 4$$$|! 4@;r4ulur3dldldrd2r3ur2u3d3ldr;42.2;',
+         '!#a|#! 4OO  #|#  #  #  #|##   ~  ##|#  # ~~~ #|#! 4~ ###|#!~5##|# ...~ #|!#8;|| $  $|  $||  $||! 4$ @;3lu2l2urdldrldru2rdr6ul4d4u2l4d;42.8;',
+         '!#4  ###|#  !#4.#|## ~~#~~#|#   ##  #|#  ~ #  #|#O O   .#|##! 4~~#| !#8;|  @||  $$  $|||! 5$;dr2d2lurur2dld4rdl2r4ul2dr2d2lur;44.1;',
+         '!#6 !#4|#.   ###. #|# #  ~#~ ##|#.! 4~# #|# ~# ##  ##|#~~#~~  OO#|!#4! 4#~#|  # ~!#6|  !#4;||! 4$|   $$@  $||! 7$;ul2duludlruru2lr2dr2d3rur2u;44.7;',
+         '!#a|#  #! 5#|#!~4 # ##|# O~~O  ~#|##  ~  # #|#.~  ## ~#|# ~#   ~ #|# ~ ~.#  #|!#a;| @|! 5$ $|! 7$|||! 6$;d3rur3dl2d3rur2u2ld2l2urdrdl3u2rdu2l3dl2d3rur2u2ld2l2urdrdlul3d3uldrd2l2d2r;45;',
+         '   !#6|!#4   ~!#5|#~#! 9#|#! 4~~## .O#|# # ~  ~##O #|# #  .#! 4~#|#~  O #  ~ ##|###! 4#! 4#|  # #~~#~ ###|  !#9;|! 6@|! 4$|  $||! 8$|! a$|! 4$;2l3dldru3rdr2d2r2ud2lurdr2u;45.3;',
+         '!#9|#.O! 5#|!#6 ~#| ##~   ##| #! 4~ #| # ~ O .#| !#8;|! 6$@|! 6$||! 5$|! 4$;l2d2u3l3r2d2ldld2rudru2lurdr2uru5l;45.6;',
+         '   ###| ###~!#5|##.   ~# ##|#! 5~#  #|#~  ~! 4.#|#~   ~~  ##|### .~   O#|  #~  # O #|  !#9;!|4! 6@|  $! 4$$|! 8$|! 4$;2d2rulur7ldru3r2d2l3udrd3ul;46.2;',
+         '### !#6|#.### #  #|#~##  ## #|#   .O   #|#! 5O~.#|#  !~5 #|##  #~  ~#|# ~~~ ~ ##|!#9;|! 7@||! 6$|! 4$$||! 7$| $;r2d2lr2drd2ldlud2l2urudrd3rul2u5ldlu2d4rud2r2u2l;46.5;',
+         '!#9|#.  O#  #|#~#  O  #|# # ~#  #|#  ~ ~~~#|###~! 4#|  #~   .#|  !#7;||   $|||! 5$$|! 4@$;rurul2dru2l3udluru2l;47;',
+         '! 4!#8|!#5 ##.~~#|# #  ~~ O  #|# #~ ~~  ~ #|#  #  ~ ## #|#! 4~ ~O .#|##  ~~! 4##|#  O ~#   #|!#b;||! 7$||! 4$! 5@|! 6$|  $! 4$;u4lur2d2ldrd2rdrulur5l2ulu4rdru;47.1;',
+         '   !#6|  ## ~  ##|### ~~  ~#|#  . ~O  #|#~ #..  ~#|#  #~~#~~#|#  ~#! 4#|#  O# #  #|!#a;|! 6$|! 6$$!|4  $   $|! 8@;3u3l2drl5ur2d2ruld2l2urdrdlu2ld2l2dl2dr2ul2u4rd2rdr2dl2uru2lu5l2drulur;47.2;',
+         '!#7|#  #~ #|#   ~##|##  ~!#5|## ~ . .O###|#  #~O ~~  #|#  ## #!~4#|#! 6!#5|#O! 6#|!#9;|  $|   $|  $$||! 9$||! 6@;4l3u2r2uldul4d2u4rdrd3ru4lu4l2dld3rdr3u;51.2;',
+         '! 5!#5|! 5#~~ ##| !#6~  #|## ##.~ . ##|#~~ ~O~#  ~#|###! 4#O###|#~~~   # O~#|###~! 6##| #  #   ###| !#8;!|4! 8$||! 4$|! 4$ $|! 6$@;l2ulu2ldrld2r4u3rdu2ldl2dr2ulu2ru2r2dl3dldl3u2d2r3ur2u2ldl;51.7;',
+         '!#a|#! 4##  ##|!#4~~~. ~#|#~! 7O#|#.   # ~ ~#|#! 4~~  ##|#O   ##   #|##   # . ##| !#9;| $|! 8$|   $|! 8$||   @$;druluru2lur2d3rur2durulu2ruld2lu2l2du2r2d3ldlurul;52.5;',
+         '!#9|# .   ~~#|#   #   #|#! 4O ###|# #  !~4#|#~# .~  O#|#~~  ~~  #|###  # . #|  !#8;|! 5$|  $  $||   $|||! 4$   @;ulu4lu3r3uldu2l2r5d4l4urd2rd2r2uld2u2ldld2rd2r2ul2drdlu2l2d2ru2rd;52.5;',
+         '!#7|#!~5##|#~~   ~!#4|#~   O~ . #|#~! 6. #|#~~##~ O###|## ##  #O #| !#4! 5#|!#4! 6#|# ~~   ~  #|!#b;|||   @|  $||! 5$|! 5$|! 5$ $;2ld3r2u2r3dludr4druruldl3ulu2rl5d2lurdr4ul2u2rdldlulu3r;52.5;',
+         '!#9|# . . ~ #|#.  # #~#|#  ~  ###|#  ~O  ##|## # ~~~#| #O~  ~ #| !#8;||! 5$|! 4$|! 5$|! 4$|! 4$  @;3lu2ru2lru3l2u3r2dl2d2ruldlu2d2l2ulud4ruldl2ulur3dl2u;54;',
+         '!#6|#!~4###|#~.O # ###|#! 5~ ~#|#! 4O   #|#~#   .#~#|!#6. ~#|# # #   ~#|### !#6;|||   $ $ $|  $|   $|! 7@;lu2l2ulr2u2ldl2drud4ruld3ruld4lu2l2u3r2dld2rdrd2r3u2l2d2uld2lu2l2u3r2dld2rurd;54.3;',
+         ' !#7|##   # ###|#~~~.! 4#|# ##O~. ~#|###~~~!#4|# ##   ~#|# #   O~##|#~ .   ~ #|!#a;||! 5@ $|||! 4$$|! 4$|! 6$;3d2r2d2luludrdl4u4ru2ldldl2dr2ulu2rul3rdl;54.8;',
+         '   !#5|!#4 ~ #|#~ O~~!#5|## O..  .~#|#   ##   ~#|#  ~ ~#   #|#~ ~  # #~#|# #   #  ~#|!#b;|! 4$|||  $! 4$|! 4$|  $|! 5@;u2lu2lurdrud2ld2rd2r2u2l2druruldlud2l2uru4rdrdrulu5ldl2drurud2luru2r2l2drulur;54.9;',
+         ' !#8|##. ~   ###|#  #~ #~~~#|##. ~##  ##|#  #O! 5#|##  # #   #|#~~##  #  #|#~   O ~  #|#~~~O #   #|!#b;|||! 7$$|! 7$ $|||   $@;ldl6ud2r2u3rdr4drd3lul2u2r2l3d3l4u2r2u3rdr4drd6ldl4u;55;',
+         ' !#a|##   #  # #|#.#! 6.#|#~ O! 4~ #|#~# ~~~   #|# ~  ~ .# #|# #~ ~# ~ #|!#4 O! 4#|   !#8;||! 5@|! 4$$|! 9$| $ $;ldu2rd5l2d2u2rd2r2d2l2udr2u2lr2d2l2u2rd4r2d2r3ud4ldr;55.3;',
+         '!#9|#! 7#|# # O.!#5|# #.  ###~#|#~ ~! 4# #|# ~  # ~#O#|#   ~  ~~~#|#   O   ###|# ~### ##|!#4 ###;|   $   @!|5 $$|   $ $;2l3dr3dlulu3ldr2dl3u3r2dlu2l2dr3ulur2d2r2ulurdrudl2dlu;55.5;',
+         '!#9|# # ~#~ #|#! 4## #|# O   O.#|#! 6.#|#~#~~ ~ #|# ##~# .#|# #~~ ~ #|!#9;||  $! 4$||  $ $|! 5$||! 5@;l3udr2u4lu2rur2dldru3ldru2r2d2rurd3lu2rdru2lu3ld4r;55.5;',
+         '!#6|#! 4!#4|#~# # ~.#|#~#! 5!#4|#! 5#   ~#|#~   ## ~~~#|#O O ~ ~~~O#|#.  #  !#5|#  # ~ #|!#8;||! 5$|   $|  $ $|||  @  $;2u2rud3l4u2r3dlru3rldldlrd3r3u4l2u2l3d2rdlul2d;55.7;',
+         '  !#8|###  O   #|# ##  O~##|##   ~#~~##|#! 4~# # #|#~##~! 4.#|# . ~ ##  #|## O  ### #| !#6 ###;||! 5$|   $|  $|! 7$|! 8@$;u3l3u2dl2d3l2u2rlu2rd2ur2dld4r3ld2l;57.7;',
+         '!#9|# ~O . .#|## ~  ~ #|#  ~ #~ #|#! 4#~O#|#! 4#  #|###  ## #|  !#7;|||  $! 4$| $ $|  @;urdr2ulur2ldldu2r2dluluru2ru2rdrd2u3ldr2l2drulu2ru2r2dlurul4dr3u;57.7;',
+         '  !#6|  # ~  #|  #O O !#4|  #  # ##~#|###! 5~~#|#.~~# ~  ##|#. ~O~##~ #|#  #  # ~~#|##   ~   ##| !#9;||! 4$|   $  @!|4! 4$$|! 4$;2u2l2d2u2r4d2r3d3ludl2ul5u3r3d2luld3rd2r3d3l3ud3ldlu4ruru2luld2r2d3l;58.3;',
+         '!#a|#~   # ~ #|#~##.#   #|# ~~   ~~#|!#4  #~ #|   #~ ~ ##|!#4. . O#|# ##O !#4|!#7;||! 7$$|||! 5$ $|! 5@ $;2r2ur2ulrd3l2dulu3dr3u2r2uldrdlr2d2lulu3l2u3r4d3r2u2ldlu;58.9;',
+         '### !#7|# # #! 5#|# !#4! 4#|#.O ~  ## #|# ##.  ##~#|#~### ~O  #|#! 5## ~#|#. ~~ ~  ##|!#a;||! 7$|! 6$||! 8$|  @$|! 5$;d2ru2ldl3u2d4r2ur2urul3rd2lul3d2u3r3d3l2r2d3l2urul3d3l;60.6;',
+         '!#c|#! 4O  .  #|#   ##   ~##|#  #~~ ~ #.#|#  #O #~~# #|#  ~~ #~O  #|##  !~4# ~#| ##  ##~~  #|  #~~! 6#|  !#a;||! 6$| $|! 5$|||! 9$@|! a$;ld2l5u2l2d2u3r2u2ldu2r3dl4d3l2ur3ur2u2r4dr2d2lu2l3u2rur2dld2rdr2ud2l3u2lur;61.3;',
+         '  !#5 ###|  #   ### #| ## . # # #| # .  #~~~#|##.   O   #|#!~6   #|!#4! 5##|   #O! 4#|   !#7;||! 9$|! 4@$|! 7$$||! 4$;ur4drd2l4u2d5r2uldul2du2rdld3ldl3urul3d4r2uldrd3ldl2uru2l;61.8;',
+         '!#c|#! 4##!~4#|##! 6!#4|##! 5###|# O# ~~  ###|!#4~#O ## #|#~! 5~#  #|# ### .. O #|### !#4   #|! 7!#5;| @$|! 4$|   $ $|||! a$;rd2ru2ld2r2d2r2u2ldrurdu2lu2ldrld3rur4dldr4u3l2urdld2rur4d;62;',
+         '   !#9|   # O . ~ #|   # ~ ##~~#| ### ~!#4 #|##~   ~!#5|# ~ #  ~ ###|#! 6~~ O#|#~~~## #.  #|#   #O#~# ##|#! 6~###|!#9;||! 4$||! 4$|! 5$|   @|| $$;2r5uldr4d2l2url2d2r4uld2u2rdl4d2l2urur2du2l2d3r3l3dl2ulu5ru2rd;62.5;',
+         '!#b|#! 4~ ~# #|#.  ~ O  ~#|# ##  #  ~#|#~## ### ~#|#   .# . ~#|# #  ~ ~ ~#|##~  # ~#O#| !#a;||! 7$|! 4@||  $   $ $|! 4$;2dl2dru4r2ur2u4ldl2dld4rur2uru6lu2l4d2r2l4u2rdl2r3dld3rdru3l4u3rdr2drd3l2r4u3ldl2dl2dru;62.6;',
+         '!#a|#! 4#  ~##|#  #~~! 4#|#.~#   ~  #|#! 4~ O  #|# #~ ~O!#4|#.O  ### #|##~  ~~  #| !#9;|! 7$|! 6@$|! 5$  $|! 6$;ur3dluld3l3u2r3drdluldrd3l2u8rulu2ldrdlu2ldrdluldrd2l;64.1;',
+         ' !#a|##! 7~##|#!~5! 4~#|# O! 4#.#O#|#~! 4~ ~# #|## ###~##  #|#! 4### ~ #|#   #~~~O# #|# .! 5!#4|!#9;|! 5$|||! 7$  $||! 8@|  $|! 4$;rur3u2l2d4l2u2ru3ld2l2dr2dr2d2r3l5u2rdlul3dl2dr5ulu6rurd2l2d4l4d3ru2rd4l;67.4;',
+         '!#4 !#6|#  ### ~# ##|#  ~O! 6#|#~ #  #! 4#|#  # .  ## #|#~ ~  #   ~#|###O! 4O.~#|#~   # !#5|# ~~##  #|!#9;||! 5@ $$|! 9$||! 7$|||! 6$;rurd2l2d2rd3r2ulu2l2d2u2l4d2r2l2u2rd3u2rdlu3l2d2ruru4l4d4r3lu3l2ul2ur3dld3rdru;70.4;',
+         '  !#7| ##O ~ ~#|##  ~~!#4|#! 7O#|!#4! 5#| #~  ~~#.#| #   ###.#| #~  # #.#| !#5 ###;|! 6@|   $|   $$|! 7$|   $;ldld2lu2rur2drdrld2lu2rulu2ld5r3d3u2ldrur2du2ld2ld2lurdr2ur2u2ldrurdld3rurd;72;',
+         ' !#9| #..   # #| #   O # #|###.# ~~ #|#O~# ~#  #|##   ~   #| ### ~  ~#|   ## ~~~#|! 4!#6;||! 4$ $|   @||   $|! 6$$;uru2rdl5drudr2ur2u2l2r2dlu2d2lurdru2l3uru3ld2r3d3r2ulr2dlud2l3u3d2rurul2d2l2uru2luld3ru2l;73;',
+         '  !#7|###! 4O#|#. ##   #|#! 4~  #|#   ## ##|# ~~.~O##|#  #~## #|#  .~~###|!#7;||! 5$$|  $$|   @|| $;dl2dlur2ul2urdr2ldrurdld4r2ulud2l4rululdrd2l2r2d3lu2l2ur3d4r2u3ld2l2ur2drdr2d3l4u2drdldr;75.2;',
+         '!#5 !#6|# . ###  O #|#  # ~ ~#. #|#  #  #~  ##|#O! 5O ~ #|# # #  ##  #|###~  ## # #|###   ~~   #|# ~   ~ #  #|# ~  ~ #   #|!#c;| @|  $|||   $||   $|! 9$|! 9$;2dru2d3r2d2ldr2d2lu2rdr4u2d5r2dlur4ulu2lu2ldld2r3l3d6rdr3u2d3ldld4lu2rdr4ud2l2u5r2ldl2d5r2ul2u;75.7;',
+         '!#a|#! 4# O ##|## ###  O #|#! 4~   ##|#.O # ~~~###|#  ~~# #  ~#|# #~! 5~~#|#~~~# ## . #|!#4! 6##|   !#8;|  @||  $   $||! 9$|! 4$||! 8$;2d3rdr2d2l6ruld3l2u2rd2ululd3l2drd4r2u2ldu2r2d3lr3u3l2d2l2d2r2ul2u3rdr2d2lu3l2d2ruruludl2u3rd2r2ul3d2u3l3d5rurd6ld2l2u;77.1;',
+         '!#c|#! 4#  #~~#|#  ## .  ~ ##|#! 5#  #~~#|# ~#~~~ #  ~#|#   ###   #O#|##  ~##~.   #|!#4~  ~~ O #|#! 4~~ O ###|!#b;|   @|  $! 7$|  $  $||   $;2l2d2rl3d2rd3r5u2ldu4rurd2ldl2d2rurur3d2ld5lu2l3u2rdrlu3l2urdld2rl3d2rd3r2u2rur2u2ldl2d3u2ldu2r5d3lu2l3u2rdrlu2l3d2rd3r3ud2rur2u5ldu5r2dld2l2urul5d3lu2l3u2rdru3l3d2rd3r2u2rur2u2ldl2du2lu3l3d2rd3rld3rul2uru2r2d2l;80.9;',
+         '   !#8|!#4 .O   ##|#  ~#   ~  #|###~~~##   #|# #  O  ~ ~#|# #. ## ~  #|#! 5# ~#O#|### #  #   #|  !#4~ ~ ~#|! 5!#7;||! 6$|! 8$$|| @|   $|! 9$;d2r3u2ru3rdrl2urdrdldr4d2lud2ruldl2ul2url2drd2r2ul2uru2ldu2l2rdrd4l2u2d4rdldluru4luld;90.3;',
+         '!#9|# ##~# O###|#! 5~## ##|##~   ~! 4#|# ~  #~! 4#|#.~O ~~! 4#|#  #   #. ##|#~ ~O! 5#|# ~#~#~ #~#|!#b;||   @ $|! 4$   $$!|4  $;dr2d2r3ulr2d3rul2d4l2urur2d2ru3lr2d2lul2ur4d4urdl4d2r2u2lu2l2dld4r2u3r2dldl3ur2u2lul4d2u2l3d3r2u3r2dldlul2ul2u2rdu2l2d2rdururdr2d7ldl2u;98.4;',
+        ],
+        // ── 15 · Clés et monte-charge : 80 niveaux
+        ['1,2,3,21,22,23,24,25,26,27,28,4,5,29,30,6,31,7,32,33,34,8,35,36,9,10,37,38,39,11,40,41,42,12,13,14,43,15,44,45,16,46,47,17,48,49,50,18,19,51,52,53,54,55,20,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80',
+         ' !#8|## #  T !#4|#. 1! 4#  #|#  #! 4#T #|#  #! 4#  #|!#c;||  $! 6@|! a1;rdld3l;4.2;',
+         '!#b|#. # T # T##|#  1   #   #|#  #   #   #|!#c;||  $|! 8@ 1;2ru2lurd4ldlu;6;',
+         '!#c|# .  1  #T #|#! 4#  #  #|##   #T #  #| !#b;|! 6$|! a1|! a@;uluru4l;9.6;',
+         '! 4!#8| !#4 #! 4#|##  1  # ###|# # #   .  #|#   #  #   #|# T ## #.T #|!#c;!|4! 5@1 $$;r2u3l3dludru2ldrululd2rdlu2r2u2rd2r;23.9;',
+         '! 4!#6|!#5. . #|# T #   !#4|#   #   #  #|#   1   #T #|## ###  #  #| ### !#7;|! 6$|||  $! 7@|! 91;dlrul2d5rdrul2urul3dr2u;24.3;',
+         '  !#9|### # .#  #|#   1  #  #|#  ##T  .T#|#   #  #  #|#  ##  !#4|!#8;|| @|  $! 5$||  1;3dr2ulu4rdluru2dl2uld;25.6;',
+         '!#a|#   # .# ##|#  ##  #  #|#T # # #T #|#  1  .#  #|#  #   # ##|!#a;||! 9@|! 91|  $ $;dul2dru3rdr3u2d5lur2dlurduldr2uld4r;26.4;',
+         ' !#b| #T#   #   #|## #.  # # #|#. 1   #   #|#  #  ##  T#|#  #   ### #|## #   # ###| !#7;||! 81||  $! 5@|! 5$;2ud2r2dl2drulu3rdrurul2dl2d2ruldl2uru3l;27.5;',
+         '   !#4 ###|   #  ###.#|!#4  #   #|#! 5#   #|#  #  #  T#|#T 1  #   #|## #  #  .#| !#a;|||  1 $|! 4@|! 8$;r2uld2l2rdrd2lr2u2ldl2d2l2urdldrur2u3r2d2luldl2ulurdru;28.4;',
+         '   !#8|!#4 #  # ##|#! 4#  #  #|#! 41! 5#|## . # T#  #|#! 4# .#T##|!#b;|||! 9$|   @$|! 41;drulu3r2drur2ul2du5luld;29.4;',
+         '!#c|#  1T #. . #|#  #  #! 4#|## ## #  #.#|#  !#4! 4#|!#4 # T   #|#  # ##! 4#|!#4  !#6;|! 8$|! 8$$|| @1;r3u2r2ul2ur2dldrd2r3u2l2drdru2lulu;33;',
+         '  !#a| ## # .! 4#|##  # #! 4#|# # #  #  T#|#   1  #  .#|#   # T#   #|##  #! 4###| !#9;|! a@|! 91||! 9$|! 5$;dlrdlud3rur3uru3ldr2d2ru3ld2lu4rurd;34.9;',
+         '! 4!#7| !#4  #  ##|##. 1   #  #|#   # .#   #|#   #  #   #|# T #  # T #|##  #  !#5| !#7;|! 5@|! 61|||   $ $;dr4dl2ur2u3l2d2ldruldr3ulu3rur3dluru3l2r4dr2u;35.1;',
+         '!#4   !#5|#  !#5T  #|#. #   #   #|#  1   #   #|#  # . #   #|#  #! 5# #|#  # T # 2 #|!#c;|! a@|! 81||! 82|  $! 5$;d2l2d2r2d2l4u3d3ldrul2uru3ldlu3dr2ulu3rurd;35.2;',
+         '!#7|# #  .#|#2#   !#5|# 1T  #.  #|# #   # T #|###   ##  #|  #  .#   #|  !#9;||| @| 1  $|   $$|! 82;du2ru2ld2r3d2l2urdr3u3d2ldr4uldr2ul;36.9;',
+         '!#8|#T1   .#|# #! 4#|# #! 4!#4|# # # .#  #|# ##  ##.T#|###! 4#2##|  ##   ###|   !#5;|! 5$| @! 42|! 5$||! 5$  1;uld2rd3ru4lr2d2r2dur2u2dldl2dr3ur2u2ldrurd;40.4;',
+         '  !#7|  #   # !#4|###! 5#  #|#  #! 4# T#|#T #   ##  #|#. 1. ### ##|#  #   ## #|!#b;|||! 9@|  $! 61|  $;d2urd3rdr2ud4lul2drurdlurd3rdrul3u2rdlul2du2rdld3l3r2uld;42;',
+         ' !#b| # #   #   #|## #   #T  #|#  #   # # #|# .1  T#   #|#. ##  ##  #|#  ##  !#5|!#8;|  1|||  $ $|| @;3ur2u3d2ru2r2d2r3u2ldlu4l2drulu3r2u2rdluld2r2d2r3u2ldlu3luld3r2u2rdluldrd2l;44.1;',
+         '!#b|#   #   .T#|##  #  #  #|##  1 .#  #|#   #T #  #|#   #  ## #|!#b;||! 5$|! 51   $||! 5@;r2ulr2uldrd3luldr2d2lurdrulu3rdlur2ulur3dl3dr2uluru3luldr2d2lurdrulu3r2u2r;44.2;',
+         '!#b|# #  2 #  #|#! 4### ##|# # T###  #|# #.   # T#|#.1   ##  #|###! 6##|  #.   ###|  !#6;|| 1 $|   $| @   2||! 5$;2u3d4rd3rurul3d2l3url3d3r2dluru2lrd3rd2lu4rur2ul2d;46.5;',
+         ' !#6  !#4|## T1 !#4  #|# # # #  #  #|#   #! 4# T#|#   #! 4#  #|###.##   #  #|  # #! 4#. #|  !#b;||! 81|! 7@|  $|! a$;urd3l2u2l2d3ur2d2ldrurd;12.4;',
+         ' !#a|##  1 #.# ###|#   #.  # # #|#   #   #  T#|#T# #   #   #|!#5   # ###|! 4!#7;||| @! 5$|! 5$   1;d2l2r2uru3r2drdr2u3d2l2u;13.4;',
+         '!#9|#T  1 . !#5|# # #   #   #|#  ##   #   #|##  #   #  T#|#  ##  .#  ##|!#c;||! 6$|  1|! 6$|  @;2ul2uld4r3dr2udrd;18.8;',
+         '!#c|#   #  # # #|#   #! 6#|#! 4###   #|# # 1 T# T #|#.  #  #   #|#  .# ##  ##|!#b;|||  $! 71||  $|! 5@;2urud3ldlr3u2ldrur3d;18.9;',
+         '###   !#4|# !#5  ##|#  ## #  .#|# T#  #   #|# .#  #  T#|## 1 ##   #|#  #  ##  #|!#b;||! 51  $|! 8$|! 4@;uru2dld2lul2urdlulurl2urdrdu2l2drulur;19.2;',
+         '!#c|# .  1T ## #|#.   #  #  #|#! 4#  #  #|#! 4#  #  #|#! 4!#4T #|!#6  !#4;||  $! 6@|! 71|   $;4drulurd2ld2l3dr3urul;20.4;',
+         ' !#b|## #   #   ##|#  ##  ###  #|# T#   #! 4#|# ##   #! 4#|#  #   #  T #|#  1. .# ## #|!#d;|! a1|! 5$||! 6$||! 8@;3u2r2u3drdl3d3r3u2r2d4ul3drdluld;20.6;',
+         '  !#b|  #  #  #   #|###  #  #   #|# # ### # # #|# T  ## #  .#|!#4 1  #   #|  #  ## #. T#|  !#b;||! 7@  $|||! 71  $;3d3lu3l4ururd2l2d2rdluld3u2rd;20.9;',
+         '### !#9|#.###  # T  #|#  1  ##! 4#|#  #! 7.#|##! 4T##   #|#! 6#   ##|!#c;|! 51|! a$$|||  @;u2r2uru3d2rdldlud4ldluru3ldlu;25;',
+         '   !#7|!#4  .# ###|# ##   # # #|#  #   # T #|#  1  .#   #|#  #  #   ##|#T #   !#4|!#8;!|4! 5$   1|  $! 6@;3u4r4l2dlurulu3rdr3ulur;25.3;',
+         '!#d|#   #   #  T#|##  # T## . #|## ##  #! 4#|#   1  #! 4#|###2#  #.  ##|  # #  ### #|  !#6 ###;|  @1||! 62  $|! a$;rdl2d3r3ur3dld2l2urdru2dl;26.1;',
+         ' !#8| #  #   ###|##  #   # ##|#T  #   #  #|#   1   #  #|## .##  #  #| #  #  .# T#| !#b;||! 9@|! 6$|! 7$ 1;4drd3r2urdr2du4lu2lurdrurd;26.5;',
+         '! 4!#9|!#5  # #  #|# ##   #! 4#|#   T  #   T#|#  #   #! 4#|#  1   #.  ##|##  #  # #. #| !#c;|! 5@! 41||! 8$|  $;2dl2ud2l2d2u3r2d3l2urdld3ru2r2dl2uruldlul3d;27;',
+         '!#b|#! 5T#  #|##  ## #  #|#   1 .#  #|#   #  # T#|#.  # ## ##|!#a;|||! 5$|  $|! 5@  1;ur3ul2d2ur2d3l2d2l2urdu3r2l2dl;27;',
+         ' ###  !#7|##.!#4! 5#|#. ## #! 5#|#  ##  # T .#|# #T1  #.## #|#  2#  # #  #|# # #  ###  #|#  ### #! 4#|!#4 !#8;||  $! 6$ $|! 51@| $||! 62;l3dr2u3l2u2rdlul2d2u3rd2ld2l2uru;27.9;',
+         '!#d|#  T # .#   #|#! 4## #T ##|#! 4# .# ##|#! 41  # #|# #  #   ##|!#a;|! a1|  $|! 4@|! 6$;ulurdl2dldru2rd2rdr3u2d3lu2ld4rdru;28.2;',
+         '!#b|#  #.   T #|#T ##  #  #|## #   #  #|## #   #  #|#. 1   ## #|# ## # #  #|!#b;|  @||! 5$|! 5$  1;l3d3urd2l3dl2udldrd3l3u3l;29.7;',
+         '   !#8| ###  #   #|## #  #  ##|# ## ##  T#|#2#  ##   #|#.1  ##   #|#T# # #.  #|##! 4#  .#| !#a;|! 41|! 8$|! 82|! 8$||! 9$|  @;r3ur3u4d3l2d2l2ur2drdl3ul2ur2dldrdru;31.1;',
+         '   !#9|   #T  . # #|!#4  #! 4#|#  #  #  . #|#  #! 4T  #|#  #  ##   #|#  1  #! 4#|!#c;||| @  $$|| 1;3d3r4urd2u3ldl2ud3r2u2rdl2u4l2u2d2lulurulur;31.3;',
+         '!#a|#   #.   ##|##  #! 5#|#  T#! 4!#4|#  #! 6# #|#   1  . #T #|#   #! 4#  #|!#d;|||  $|! 6$|   @|  1;dl3u2d2ru2rurdld4l2urdl2ul3dld3ru2r2dl4u;33.8;',
+         '!#c|#.  #  ##  #|#   #  ## ##|#T  #   #  #|#   1   # .#|#  ## #2# T#|#   #   # ##|!#b;||   $! 51||| $! 7@|! 52;3u3dr2ur2dld3r3l2dl2u4ru2rd4luldl2dr4urul;34.5;',
+         '!#7|#T #  ##|#. #   !#4|# ##   ## #|# ##   ## #|#. 1  ##  #|#  #  ##T #|!#b;|||! 4$$   1||! 8@;r2u2dl4d3ru2r2uldul2du2rdld3ldl3u2d4r2uldrd3l;34.8;',
+         '!#5  !#6|#T  !#4  . #|#.  #  #! 4#|# # 1 ##! 4#|### # ##! 4#|### #  #! 4#|#   #  #   T#|#   ## #.   #|!#d;|! 9$|! 51@   $||! a$;ld2lu2l2u2l2urur4d2u3l3d5ur;35.3;',
+         '!#6   !#4|#.   ##  #  #|##! 4!#4 T#|# T  1   #  #|#! 4#   #  #|!#42## ##. #|   # !#5  #|   ###   !#4;|||! 4$ $|! 41! 6@|! b2;2ur2dru2rluldluru2ldrd3rd2ru5ldlul3d;36.9;',
+         '!#d|#! 4#  #   #|#! 4# .#   #|#T   # .#   #|#  #! 4#  T#|#! 41  #   #|##  ##   #  #| !#c;|||  $|! 4@|   $! 71;2u2ldldrl2ur2d5rdr3ud3lu2ldld5rdr2u;37.5;',
+         '   !#8|  ##.  #  ##| ##! 4#   #| # #   #   #|## # T #  .#|#  1   #   #|#  #  .#   #|#  # ###T  #|!#6 !#5;||! 8$||| 1  $| @! 8$;u4rurdr2ul4ul5drdlu2r2dldl4u;41.7;',
+         '   ### !#4|!#4 ###  ##|#. 1   #   #|#  #   # # #|#  # # # # #|#. . T # # #|#  # . #  T#|#  #   ### #|!#8 ###;|||! a$||  $ $| $| @1;r2ul2urdldr2dlur4u2rd2r3d2l3uru3l2rd2r2d2l4u2r3d;41.8;',
+         ' !#b|##  #   #  #|#   1   ## #|#   #.T #  #|### #  .#  ##|##  #   #   #|#   # # ## T#|#  # . .!#5|!#9;||! 5$||! 6$   @|! 5$ $   1;drldr3d4u4ld2lu4r4d2uruldrululd;42.2;',
+         '!#9|# #! 5###|# 1 #  .#T#|#T##! 6#|!#4! 4# #|   #! 4# #| ###   .# #| # .! 4###| !#8;|||! 6$$|! 6$  1||! 9@;4u2ru2rd2r3duludl2urd2l3drdl;42.3;',
+         '  !#6|  #   .!#4|### .  #T #|# #! 4#  #|#2#! 4## #|# 1! 4#  #|#T#! 4# ##|###.  !#4|  !#5;||! 9@|! 4$|! 4$|! 52  1|! 5$;3dlr2ulu2ruru2r3d2l2urldld3r4u;42.9;',
+         '!#d|# T#1 ##   .#|#   #  # .  #|#.  ## #! 4#|# # #  #! 4#|#   # ##2#  #|#   #  #T   #|#   ##! 6#|!#d;!|4   1! 4$|   @|! a$$|! 72;2l4urd2l3r4u2l2d2u3rul5dr5u4d3l2d2rul2u2r2d2ld;44.2;',
+         '! 4!#6|!#5  # !#4|#! 6# T  #|#  #   ##   #|## # T #! 4#|#  ## .#! 4#|#  #  .#! 4#|#  1.  #! 4#|!#d;|! 8@|! a1|! 6$|||  $! 6$;druldru5dl4urul2urur4d3u2ldrur2d2u4l4dld2r;44.8;',
+         ' !#b|## ##  #  T#|# ##   #   #|# ##   # ###|#.##   # # #|#  1  .#   #|#  ##  # ###|#T #.  # #|!#a;|||! 5$||  $| @$|! 81;d2l5d5u2r2u4rurul2d4l2dlurulu3rur2drdl5ul2drd3ldlu;45.1;',
+         '!#9|#T #! 4##|#  #   # ###|# .1   # # #|#. #   #   #|#2##   #  T#|#  #   #   #|!#4.   !#4|   !#6;|  2|! 4$|! 4$   1|! 5$||! a@;l2ulud2r2d3r2d2rulru2l3d3u2luld4r2uldrd2l;45.6;',
+         '!#c|#.   #! 5#|#.   #  #  #|#! 6T#.##|#! 41   T##|#! 4#  #  #|##   #! 5#| #   # !#5| !#7;|! 7@||  $$|   $||! a1;3drulul2d2ld2l3u2drud3rdrulu2lu2lrul;46;',
+         '!#d|#. #  ## #. #|#  #  #  # T#|#  #! 4##  #|#. 1! 5#  #|#  # T   #  #|## #  #  #  #| !#c;|  1||  @  $! 4$$;2u3d2r2urdrd4ldl3u2d5rdl2dru3dl4uru4l;47.6;',
+         '!#a|#  # T # !#4|#! 8#  #|#  #   . #  #|## #! 5#  #|#  # . .# T #|#  1! 5#  #|#  ##   ### #|!#9 ###;|||! a$||! 6$|  $  1|  @;l2ur3u2r4drurdr2ul2ulur2ul2drdl2d2rulurdl3d2u2l3dld5rdrul2u2ld3u2l4d2ru2r2dlu;49.4;',
+         ' !#6 !#4|## #  ###  #|#  #! 4#  #|#. 1  # #  #|#. #  . #  #|## #  # #T #| ###   T# ##|   #   . ##|   !#7;||  @  $|! 4$|! 4$! 4$|  1;3d2u2rdr2dl2u3r2u2ld3luld3rdr3uldrd3l2r3d3r2uld;51.3;',
+         '!#4 !#7|#  ###  #  #|# T # #! 4#|#.  # #! 4#|## 1  #! 4#| # # ##T.  #| ###  #! 4#|   #  # . .#|   !#9;||! 8$$|! 8$|||! 8$|! 41@;l3ululur2d2urur2ul4dldrurd2u3l2ur2drdldluldr2u2r2ul3drdl;51.3;',
+         '  !#8|### # . .#|# # ##   !#4|###  # . # T#|#! 41   ## #|##  ##   #  #|#! 4#T  !#4|#! 4!#5|!#6;||! 6$||! 6$! 41|! a@|   $;r2uru3luld3r2u2d4l3d2rululu5rdr3u2d5l3d2lurdr2ulu4rdru;52.4;',
+         '!#9|# #.# 2 ##|#   # #  ###|#.  #.# #  #|#   1   #  #|#   #  .# T#|#   #   #  #|#   # T! 4#|!#c;||   $ 1||   $|  $|! 6$@ 2;2u2l2u2d3luru4dlulu4r2druruldlu2dr2d3lu;52.9;',
+         '!#b|#. #   #  #|#T 1   #  ##|#  #  ##   #|#  #   # .T#|# ## # #.  #|!#8   #|! 7#  .#|! 7!#5;||! 4$|! 4$! 4$|! 81|! 9$@;urd2ldrdrulu3ru2rd4ldlul3dldr5ul2d5r2dluru3l;53.8;',
+         ' ###  !#4| # !#4  #| ### # #1###|### .  .  T#|#! 4#! 5#|#! 42 . . #|!#4 !#7|  #  T  #|  !#7;|||   1@|! 8$$|   $  $||! 72;7r4l2drud2ru3lu3l2d2rud2rulu2lrd3rul2d4lu2ld4r;53.9;',
+         '!#c|#T 1   #  .#|#  ##  #. T##|# ##   #! 4#|!#4  ##! 4#|   ##  #! 4#|! 4#  #   ##|! 4#  #.   #|! 4!#9;|! 5@||! 8$|! 5$|! 9$||! 51;4dr2dl5uru4ldlu2l2dru4dulu2d2rdl5ulur3dlu;54.8;',
+         '   !#a|   #.  #   T#|  ##! 4#   #|###! 5# #2#|#  1 T  #   #|## # . .#.  #| ###! 4### #|   #   ## ###|   !#5;||! 5$! 4$|   @ $| 1  2|! a$;rdurudr2uld2rdld2ldrl2d2r2u3dlul3u2r2u2ldrur2du2l3d3rul2urd;55.8;',
+         '  !#6|### #  #|# # #  !#5|#   #  #.  #|#T  1  #  T#|##. #  #   #|#   #  # # #|# # # .#.  #|!#c;||   1|! 5$|  $  $||! 8$|! 9@;r3u2ru2dl3rur3d5ul2drd3lulduld2l2urdrul3d2l3u2ruldlul2d;56.9;',
+         '!#7 !#5|#   # ### . #|#! 4##.#   #|##   #T ##  #|##   #  #   #|#! 4#  # # #|##   1  #  ##| #   #.! 4T#| !#c;|  @|  $! 7$||  $||  1;r5dl2ur3u2ldrur4dulu3d4rurd3u4l2r3ur2u2dl3d2lu3l4ulu2ldrur4dld4r2uru4l4u;57;',
+         '!#b|#   #   # ##|#   1  ##  ##|#   #  #! 4#|# T # .#! 4#|# . ## #  # #|!#6 #T #2#|! 5#.# .# #|! 5!#8;|! 61|   $ @|  2  $|! 9$|! 8$;urd3lu2ld4rur5d2uluru3lu2ld4rur2du5l2dr2uldu2r2ul4d;57.8;',
+         '!#a|#  .#! 4!#4|#   #! 5# #|#   1! 4#  #|#.  ##  .#  #|# T###  #  T#|#. !#4  #  #|##  ## ### ##| !#7 ###;|  $|! 7$   1|   $   $|  @;dl3uru3dl3u4r2u3rdld5lul3d4ur2d4rdr2ululdrd4luld;58.3;',
+         '!#c|#  ##  .#  #|# . 1  .# T#|#   ##  ## #|#   ##  ##2#|#   #   #  #|# T #   !#4|#  ##   #|!#9;||   $! 5@|   $||  $||  1! 42;r2u2l3drl2ur3u4rurd5l2drulu3ru2rd4ld2l2urd4r2dr2u4l2dldl2druldr3ud2l2u5r3l2dlu;59.5;',
+         '!#a|#. 1.! 4#|#  ##  # #|#  ##! 4!#4|#  #! 5#T #|#  # #   #  #|#  #  . #  ##|# T#  #. ###|!#a;|! 8@||! 5$| $$|! 6$1;4dluldu2l2d2rurd3ululd2u3l2dl2dr2u4drul2ur2ul2u4r2dr3d2l2urur2d4u5l2drulu2rl4dl3u;60;',
+         ' !#b|##  ##   # ##|#! 4#   # T#|# #  #   #  #|# .  1  .#  #|# #T #   #  #|!#4.#   ## #|   #.#   #  #|   !#a;||! 7$  1|   $! 4$||! a@|! 7$;3ur3uldu2l2d2rur3d2u2r3ur2dl4drurulru4l2r2u2rdld3l2u3l2d2rur2du3r2dluru4l;61.4;',
+         '!#d|# ##! 5#  #|#  #! 7T#|#  1! 4.## #|#. ##! 5# #|#  #T! 5###|#  #2#  ###|#. #  . #|!#9;||! 6$|  @|! 6$|! 82|  $|  1  $;2dl2drl4u4r2d3ru2ldluru4l2ru3rurd2rur2drl2uldr2u3l2dl2drul2ur2ul4dr2ulu3ru2rd4luld;63;',
+         '!#9 ###|#  # # T###.#|#! 4#  #.  #|#! 41  #   #|#! 4#  # T #|#! 4#  #   #|## #2#  #.  #| ### # .## ##|   !#9;||! 7$   $|  2|  $   1|! 7@|! 6$;ulu5ld2ru4rulur2udlul3d2ur6dl3uru3lu2ld4rur4d3u4l2drulu3rdr2ulurulr2d2l2u;67.9;',
+         '!#b|#  . #  # #|# #  # T#2##|###  1 .#. #|#! 4#  #T #|#! 4#  # ##|#! 4#  # ##|#! 4#  #  #|!#c;||! 6$|! 42||! 6$  @|  $|! a1;2drl3uldrul2dldur2urdld2l4d2l2ulurd2r2u3r2dluru3l2d2lur2u3drulu3rdru4dl3uru3luldr2d2lurdrulu3r;68.5;',
+         ' !#9|##  #! 4#|#.  #! 4#|#   1   ##|# . #   !#4|#T. #   ## #|#   #  ###.#|#   #  # #T#|!#8 ###;||   $| $! 4$|   $||! a@|   1;2d2r2ululu4rurdrdlu4l2urdld3ru2rd4lul3dru2dldlur3u3ru2rd4lul2du4r2dluru3luld;68.7;',
+         '!#c|#   #   #  #|#   #! 42 #|# ###  T#.T#|#   1   # .#|#   #   #  #|#   #   #. #|#   #   #  #|!#c;!|4! 7@|  $   2|! 5$$|! 91;dl3ur4dl5ur4dl4ulu3r2l5dl2uru3l2d2lurlu4rdr2ulu2rl2dr2ul4durur2l2dr2uldrd5l2drulu3rdr2ulururd;70.6;',
+         '!#d|#   #   #   #|# # #   #   #|#   #   #   #|# . 1 . #  T#|#   #   #   #|#   #   #   #|# T ##.##   #|!#d;||! a$|! b1||! a$|! b$|! 9@;4u2r2uldl5d2r2ud2l2u2r2u2ldr2d2lurur2ulu3rur3d2u3l3dl2drulul2ur2dr2u2ldr2d2lurur2ulu3rurd3l3dl2drulur2u2ldrdlur2ulu3ru2rd4l2r2dru;80;',
+         '!#a|#   ##   !#4|##  1! 4#  #|# . # #.##T #|# T # # .# ##|#   #! 4# #|##  #  # # ##|#   #  2 #  #|!#d;|  1|   $|   $|! 5$| @! 82;2ur2u4d3ur3d3u3rur3dr3d2l2ur2l2u4d3r2ul3u4luldr3dl2dr4u2d2l2uru4rurd5ldl2d2r2ulu4ru2rd5luld;80.8;',
+         '!#c|#! 4# ##  #|## T #  # 2##|# .  #  #   #|# .  # .#  T#|#! 4#  #   #|#! 41  #   #|# #  # .#   #|!#d;||  1||! a$| 2! 4$   $|   $|! 4@;4u2ludru2ldrl2drurur2dlu2ldrur3dr2dl2ul2u2rdldlur2ul2drurdlur4d4r2uldrd3ldlul2u2rdld3rdr2ud5lur3uldr3dld3rurd;87.6;',
+        ],
+        // ── 16 · Sens uniques et cartons cotés : 80 niveaux
+        ['1,2,3,21,22,23,24,25,4,5,26,6,7,27,28,29,30,31,8,32,33,9,34,35,10,11,12,36,37,13,38,39,40,41,42,14,43,44,15,45,46,47,48,49,50,51,16,52,53,54,55,56,17,57,58,59,60,18,61,19,62,20,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80',
+         ' !#6|##! 4#|# a < #|##  b##| !#5;||   A @|   B;u3l2drl2u3rd2l;8;',
+         '!#6|#   b##|# a   #|#   > #|#! 5#|!#7;||   @B|   A;l2d3r2u2lu2l2drulu2rdl2dru2ru2l;18.7;',
+         '!#9|#! 6a#|#^   b  #|#! 7#|#   #   #|!#9;|! 5@|   B|  A;3ld2rdldl2udl2u5r;25.8;',
+         '!#9|#! 7#|##v   #^#|#! 4a  #|#  #   b#|# #   ###|!#7;|! 7@|   B A;2ldu2ldr2d2ruldlur2u3l2d2rl2urdrdu2ldrd2r;39.2;',
+         '!#7|#<  < ###|#c! 4<b#|# #  #  #|#! 7#|#! 6a#|!#9;||   C|! 4B||  @ A;2ru2ruru3ldu2lr2d3rdr2ud3ld2r;39.8;',
+         '!#8|#  a   #|#   <v###|#  >! 4#|##  b   #| #   !#4| !#5;|! 6@||! 4A B;l3d2ruld4l3u3r2drd2ld2l2u2r2d2lurdru2l3u3r2drd3ldl3ud2rd2l2uru2r2dld2l2ulur2d4rdl;45.4;',
+         '!#6|#bd a!#4|# ^# ## ##|#! 4##  ##|#  #  # # #|#   cv# # #|#! 4^## v#|#  >! 5##|!#a;|   A| B  @|  D|||  C;3d3ld2rululur2ur2l2dr2dl3u3d3r2ulr2d2l2u4d2rulul3u;45.6;',
+         '!#9|# c  #> #|#   #  ^#|#   a   #|#^  ##b #|#   ## ^#|#! 7#|!#9;||   B||  A! 4@|  C;u5l2urdld3rurd3l3d2lur2ulur4dr2u2d4r3u4ldlul2u2rdu2l2drudr;51;',
+         '!#7|# ##  ###|# ^#^   #|#ca<  #b#|#  >! 4#|#! 4#  #|###! 4##|  !#6;|! 5@|! 6C||  B|! 6A;3d2r2ulr2d2lul2ur2d4ldrd2r2uru2r2d2lu3l2d2ruru3ld4r2l2d2ruru2lr2d2l2uru2l;52.1;',
+         '!#9|#! 5# ##|##  ^! 4#|#   b! 4#|#>  v#  <#|#  #  #  #|#! 4ac  #|!#a;||! 6C|! 5B|  @|  A;dld2rl3u2r2drd2r4uld2l2urdu2ldl2dru3rur3drdl4u2lu2ldldrdl2d2r;54.1;',
+         '!#9|#   >  a#|##! 4< #|#! 5v #|#! 5b##|# #  # #|#c<   ##|!#7;|||   CB|! 5A|! 6@;ul2u2l3d2ururd2l2dr2udrl2dl4urdru2lu3rl3dl2d2l;54.2;',
+         '!#a|#  a^  ^ #|#! 7##|#v #! 4^#|#  #c! 4#|#! 4# b #|# ## # # #|!#a;|! 5@|  C  B|! 4A;2du2lu2ld3r2l3d2r2ud2rurd2ulul2du2lrd2rdl2u2lu2l3dr2ulur;55.9;',
+         ' !#6|## >  #|#! 5###|## ^! 4#| #! 4b #|!#4c  <#|# #  > a#|!#9;||   CA||! 5@|! 5B;3uldr2d3l2u2rd2urd3l2d3rl2urdr2d2u2l2drld2ru2l2urdl2d2rul;57.4;',
+         '!#8|# c a< ##|#>! 6#|###^b   #|  #! 5#|  ##  ###|   !#4;||   BC||! 5A|! 4@;ur2uru2l2d2u2ld2rdr2dl3ud2ruld2rdlu2l2dr2ur2u2l2d2uldrd2ruldludr2dlu;58.3;',
+         '  !#5|  # > #|###   !#4|#va! 4# ##|#  c! 4b #|# > ###< ##|#! 4d< ##|!#9;||! 4CD||  A   B@;lu2ld3rlu3l2u2r2d2lur2dl2d2l2urld2rurul3rd2lul2d4u2r2drdlu2ld2l2d3rl3u2rdl;59.1;',
+         '!#a|#v #c! 4#|# ##! 4^#|# db  #  #|#! 6a #|# v   #  #|#! 4##v #|###<   ###|  !#6;||! 4B CA|! 5D|||  @;r2u4rur2ul2d2u2l2d2u2rdlrdr2dlu3ldluruld5r3ul2d2u3ldu2rdldlu;62.6;',
+         '!#a|# a  b   #|# ##! 4##|# ###! 4#|#! 5# ##|#   # v> #|#   #^   #|#<  c! 4#|!#a;!|4   A|  B|! 8@|! 6C;d3l6u4l4dru2r2l2dru2d3rl5ulu3l3d3rl3d2r4ur2u3l3r2dlu2d2l3d3ru2rd3l;64.1;',
+         '  !#7| ## >   #| #! 5##|###b#  ##|#! 5> #|#  a  c #|# <! 5#|!#9;||   @ A|! 5C||! 5B;4d3ru2ldlurul3u3rdl2d2l2urlu2r2du2l4d3ruldlul3u2r2d2rd3lr3u2l2drl2u2r2dldrd4l2urdru2rdl;64.9;',
+         ' !#6|##! 4##|#! 4. #|# av b #|#! 4v##|!#4  #|   !#4;||   B|! 4$A|  @;3u2rdluldr2drud3l2urdldr3u3rd2luld4rdl2dl2urulu2ldl2d2r2l2urdldr3u2rdluld2rdr2dl2ur2u2ldr3l2d2r2l2u3rdr2dl2ud3l2uru3rdu2ldr;66.7;',
+         '   !#8|!#4! 6#|#b   #  ###|#! 4>c# ^#|# a  ##   #|#! 9#|###  << < #|# d  #  # #|!#b;||! 6C||   DA  @|! 5B;d3lululd2r2dl2u2ldrur2drdl3ul2u2r3d2u2ldluru2ru2rdu2l4d3rd3ldl2urul;67.1;',
+         '  !#8|  #! 5b#|!#4^! 4##|#  d! 6#|# <>  ^#> #|#c! 5!#4|# # <###|#a! 4#|!#7;|! 6B|! 6D|| C  @|| A;3u2rdurd2l3d4ldu3r2u3ldu4ru2rd3l;35.4;',
+         '  !#7|  #   # #|###c# > #|#   #b> #|# a! 5#|###   ###| #  v  #| !#7;||| @|   C BA;d2rd2ru2lu2ldrur2u2rd2r2d2ld2l2u2d2ru2l;35.6;',
+         '!#b|#b#! 4a> #|#   < # # #|# cv  #  ^#|#  #  #  ##|#  #  #d  #|# ^ ##  #>#|##! 6###| !#8;|| B   @|! 5A D||  C;d2u2r2d2u2ld3ldlu2ru4r2dr2dl2d5l3ul2u2ru4r3d3u2l2dl2dr3u2lu3r;36.8;',
+         '!#8|#  # >c#|#  #   ###|#! 6#a#|## >>v   #|# ## b   #|#! 4### #|!#6 ###;||  C  B|  @|! 8A;2rurlu2r3drdru2lul2dr2u5l2urdld4r2dr3u2d2rd2l;38.4;',
+         '!#a|# #  b # #|# #   a  #|#c! 4^# #|#! 4###^#|#! 8#|###^  <  #|  #! 6#|  !#8;|! 4B|||! 4A|! 7C||! 8@;2u4l2ulu2r2lur6dl3uru2l;38.8;',
+         '!#9|# a! 5#|##   #  #|#! 7#|#! 4<>v#|##! 4b #|#c! 4v##|!#8;||  A   B|||! 5@C;l2u2luru3rdrd2l2r2d4luldrdl4u2r2dld2r;44.6;',
+         '!#8|# v! 4#|## <   #|#  v  ##|#   b #|# c  ##|##   a#| !#6;|! 6@|||  B C|   A;d4l2drdru3ld2rld2rl2u2r2uldrd2l2dru3l2urd;46.5;',
+         '  !#6|  #c  b###|  #v## v ##|### ## #  #|#   #  d <#|#   <  #v #|###! 4##v#|  #a   ## #|  !#9;|! 5C|||! 5@|! 5AB|! 5D;rdlur3u2l2r4d3lu2ldrur2drd2r5u5d2lurdr2ulur;46.9;',
+         '!#b|#  b! 4>c#|###! 5###| #! 6a #| #! 4v!#4|##! 6# #|#d! 8#|#<>v   # ##|!#a;|! 7C||! 4A|||  D B|! 8@;u2ld2l2ud2l3u5rulur2d2ldldl3uru4r;47.7;',
+         '!#7|# ##  ###|##^! 4c#|#! 6##|#! 7#|#  a< b^#|!#9;||! 4B||   CA@;d2lulu3rdluld2ururdl2d2rud2lurur2d;49.2;',
+         '!#7|#cv# a!#4|#! 8#|#! 7##|#b> ##  #|#! 4#  #|#v   #v #|!#9;|||! 5CA|   B||  @;urud2l3u3rdlu4r2dlu2l3ruldlu4l2d2rululd3ru2ldlu;50.2;',
+         '!#7|# a   ##|#  # b #|#! 6#|# >   v#|# v  #c#|!#8;|||   AC|   B @;lul2r2uldu2ldl2d2ru2rurd3l2drulur2u2ldld2rdr2uru2lr3drurd;51.1;',
+         '!#8|#! 6###|#! 8##|# #! 5d #|#^  c#! 4#|# #>a! 4##|#  ^^#  ##|# b! 4^ #|!#a;||! 4A||! 6CD|! 7@||! 5B;u2dld3lr4u3r2dlurul2u2l3d2u2rdluld;51.8;',
+         '! 4!#6| !#4  # #|## #b  # ##|#a! 5c  #|#! 5#   #|#   d<#   #|#   v#> # #|#<   #  > #|!#b;|||! 5B|! 4@   C|   A|  D;d2lu3ruruld2r2drulu2ldl3d2lul2ud2r2u4rd2rul;53.1;',
+         '!#b|#! 5#b> #|#! 8c#|#  # #! 4#|#a^! 5###|#! 5d  ##|##^  ##   #| # #  <>  #| !#a;|  @|   D   BC||! 4A;drurd2rdrurdl2d4lurd2l3u2r2dld2rl3u2r2dldl2ud2r2u4lul2d;53.8;',
+         '!#b|#! 9#|# # #  # ##|#! 7###|#v! 6< #|#cd! 7#|#  a#^   >#|#  ^#b   ##|!#a;|||  C   D@|||! 6A|! 7B;3lr2u2l3duld2rdl4u2l2drdrd4rdrd2luru3luld2u2ld;56.2;',
+         '### !#5|# ###   #|#b<   a^#|# ##! 4#|#! 6##|#^#! 5#|# #! 4c#|!#9;|||! 4A|   @|   CB;2r2uldu3l2d4rdr2u3d2l2u2dlurur2u4l2d3rudr2u2lrd2r2dldr3ulu3l;57.1;',
+         '! 4!#5| !#4   ###|##d #>c   #|#   #^ b ##|#  >! 4###|#  <#   # #|#! 9#|#! 4a  > #|!#b;|||! 6C||  @|! 4DB|  A;dld2rul2u4ru4dl2ud2ldr2l4ud4rdru;57.5;',
+         '  !#7|###   b #|# #v   ##|# v! 5#|#! 7#|## #  a##|#c <  <#|!#8;||! 4B|! 5@|! 5C|! 4A;2uldul2dru2r3dldlud2l2uru2rdr2u3dl2u2ldrdururdl2d3l;57.6;',
+         '!#9|#! 5a #|#! 7#|#! 7#|#b^  c  #|#   <  v#|# > ### #|!#5 ###;|||   C B|! 7@|! 5A;ld3lur2u2ldrurdldr2u2rd3lu2l3drld2r4udl2u3rd4ld;57.6;',
+         ' !#8|##v a# c#|#! 7#|##! 6#|#  ^^   #|##! 6#|#   b  ##|!#8;||! 5B|! 6C|! 6A|! 4@;2u2rul3dr2udr2uld3l2urdldr2l2d3rur2ul3drdl3ulu;58.1;',
+         ' !#9|##  #   ^#|#   # #  #|#  a b   #|##>   <  #|#vc! 4# #|## ##   ##| !#8;||  C|! 6B|   A|! 4@;2ul2uldrd2r2u2r2dlr2u2l2d2rd2lu2lu2ld4r2dludl2ud2r3u2r2dlr2u2l2d2rd2ld2l2urdrd2l2ul2urd;58.2;',
+         ' !#7|##  < v#|#! 6##|#  a>   #|#b! 5c#|### > ###|#! 4##|!#6;|| @  C|   B|! 4A;2d4r3u2l2d2rulru2ldldru2r2d3l3ru2rdl2u3ld2rurdu3l3d2r2udr2u2lru2ld;58.6;',
+         '!#b|#! 4#   >#|#! 6d  #|#^  ##! 4#|# # >  # c#|# #<! 5##|###<#a! 4#| #  # b ###| !#8;| @||! 8D|! 5A|! 7C|! 6B;drdrd2rdrd2r3u2l2drdl2r2ur2ulu2l2d2rurd;59;',
+         '!#8|#ca! 4##|# # v  ^#|###! 5#| #   >  #|## <   b#|#  ##   #|!#9;|||   A BC|||  @;2u4rul2ul2d2r2d4lu4rurdu2l2urdu3l2drd3ru3l2d2lur2ud2r2u3lr2d3r2d2lu2ru2ldl2ud2r2u2l;59.3;',
+         ' !#6|##! 4###|#  <  #^##|#  a! 5#|##   c  ##| #^< ##b#| #! 4###| !#6;||! 5A|! 4CB|! 6@;2lud2ruld2lul2u3r2drd3lur2l2u2rdrdu3ld2rd2rurd3l2urdl3d2l2ururu3ldr;59.6;',
+         '!#9|#  >  # ##|#  #! 5#|#  a! 5#|#  v   c##|#<  #   #|# # #b v#|!#9;||! 4CA B|||! 6@;2u2ruld5l2u2rdur2d2l4ruld3l2dlulu5rurdl2dluru2l2ur4d;59.9;',
+         '!#a|# # #  .a#|# >! 6#|# c! 6#|#< # #   #|!#4   v #|   #  #b<#|   !#7;|! 6$|   C  B|! 4A||! 8@;2u3lur2ld3lu2rd5r2ul3d2u2lur2d3lurd2r2uldrd3l3r2d2l2ulu4rdru2dld;60.8;',
+         ' !#6| #<   ###|## <  a #|#b c! 4#|## >   ##|#! 4#  #|#! 5###|!#7;||! 4A  @|! 4C|! 4B;d4l2r2uld2l2d2r2d3lur2u2ru2r2dlulurd3l3d2r2uru3l2drdr2urul;61.2;',
+         '!#7|#<  > !#4|#! 5^  #|#c! 4v  #|###   #  #|#  #  a b#|#   d! 4#|#^ ## #  #|!#a;||! 5B|||  @ C|! 5D A;d2r2uru3l2u3r2dl2d2rdlu3rdlu3l2urdld3rdru3ldru2r2dlurul2urd;61.4;',
+         '   !#5| ### cv##|##! 4> #|#  av   #|# #! 5#|# b  >###|##! 4#| !#6;|||   A B|| @  C;rd2ru3l2urur2d2u4r2d3l2d2lurud2l2uru3rdrdl2u3ldl2d2r2ulu2rurd2r2d2l2u2dlr2u2l2du2l2drd2rul3u2r2dldlu;62.1;',
+         '!#b|#! 6d  #|#! 9#|# #! 4>a##|#v# #  ^  #|#   #  ## #|# b! 5vc#|#   #v #  #|!#b;|! 8D|! 6B|! 6@|   A|! 9C;2ru3luld5rul3drdul2u2l4d3l3u3d2r3ul2u2ldr3d3u2rurdldr3d3l3u4r;62.7;',
+         '!#a|#  ^b<   #|#! 4a   ##|#  ##! 5#|# ^   c   #|#vd! 5# #|##! 5#  #|#  ### #>>#|!#4 !#6;|! 7B|   C  A|! 7D|! 4@;r2ur2d2ru2lul2drd2ld2l4u3r3d2lu2ru3r2u2l2d2ru2lul;63.1;',
+         '  !#a|  #b! 7#|  ##a  #v  #| ##! 4>c< #|##   #! 4d#|#! 6v# ^#|#> #! 7#|## ##! 4###| !#9;||! a@|! 5B! 4D||! 6C|! 6A;d2ldl2dlu2dlul4u2rdl3rdl2dl2u2d2l4ud2r2dldl3ur2ulr2d2r;63.6;',
+         '! 4!#5|!#5v# ##|# ##  #  #|#! 4##  #|#ac<  #  #|#! 4b  ##|#^^! 4d #|# #! 5<#|!#a;|||! 7D||! 5@|   AC B;2dlud3rulurur2ul3d2lu3ld2r2dlur2u2ldrdru2d2r2ulu3ldrdrurul3drul2ul;63.7;',
+         '!#8|#! 6#|# #! 4###|#! 4vb  #|#  #! 5#|# a   >###|#v#^  c#|!#8;|||  A C|  @! 4B;lurl2u2rdr2d2ru2rd3lr3u5l4d3r2udrdldru3l2urur2d2ururdl3d2l;63.8;',
+         '!#a|#! 4b   #|#! 6#^##|#   v! 4a#|#  ### d^##|#  #! 5<#|!#4! 4#<#|  #  #c  ##|  !#8;|! 4@|   B|! 6D||! 5C A;drdrdrdr2ul2dl2dr3u2d3lurd2r2ul2du2r4u2l3du2rl3d2lurdrul4u4ld2ru2r2dlu;64.3;',
+         '!#9|#  v #  #|##   ## #|#c#! 5#|#! 5a^#|#b< <   #|!#9;|||   B C @|  A;l2d5lu4rl2uldrdrd2r2u3ldrdrud5lu3rurdrdl2r2uld2l2uldrd2lrd2lu4rd2lu3ruld2l2urdld2rd3l;64.3;',
+         '   !#6|   #   >#|  ##  vb#|  #! 4a#|###  ##c#|#! 7#|##   >  #| ##! 4v#|  !#7;|! 4@|! 4A|! 4C|! 4B;r2d2r2d4l2urdur2ul2dl2d3rdr3ulr2d4l2urdld3rdr2ud3l4u2r2dlul2dld3rdru;64.5;',
+         '   ###| ### ###| #! 5###|##^  b   #|#! 4<c ##|#! 5v>#|# #a! 4#|### ## ##|  !#6;|||! 6A|! 4B|   C|! 6@;3lul3urdrd2u2rdrdl2d3lulur2d2rululurd2ldr3u3r2d2lul2d3u3r4d2lul2u2rurd3l2drulur;64.8;',
+         ' !#4 !#4|##  ###  #|#! 4<   #|# c ^ #  #|##! 6##|##  ##vav#|#! 4b   #|!#a;||   A||   CB||! 4@;lul2urdul2urdl4d5r2u4l3r2d4l2u2r2uldu2ldrd4r2dr3u3d4lud4r2u4ldlu2r2ul3dld2rl2u4rur2ul3d;66.3;',
+         '!#9|# ##! 4###|#! 4#^b< #|#! 5v #a#|##  >   # #|# c! 5#^#|!#4d <   #|   ##! 4##|! 4!#6;||! 4B! 4@||! 9A|! 4DC;2lu3ldl2d2rulrdrdrd2lurur3u3ld2l3d2rlu2rd2ruldrd2lu2lul2urdldru2rdrd3lu3rdr2u3d2r2u;66.7;',
+         '!#a|#  #! 4^#|#! 7##|##  #! 4#| # a#   ##| #! 7#| #^ > c<##| ##b  ###|  !#5;||! 5A|! 7@|! 5C||   B;2ldur2ul2du2l3d2r2d2l3ul2u3r2drd2lr3u3l2drdul2ur2dldr3u2r5d2l3u2d2rulr3u3l2dr2d2ul2urd;69;',
+         '!#7|#  <  !#4|#bd c <  #|#  >   ###|#! 4^   #|#^##   >##|# #! 4a #|###! 4###|  !#6;||  C D@!|4! 5BA;lu2l2dldru2rulr5druruldl3urulu3l3d2rlu4r2d2lu2lul2urdl2d3rdr3u3l3rdr2d2l2ud2lu;69.4;',
+         '!#9|#  > . b##|#>^## #  #|#! 8#|# ## #   #|#! 8#|#  #^ca ^#|###d! 5#|  !#8;|! 4$ B||! 4C||! 5DA||! 4@;ru2r2uldrdld2l2ur4l2u5r3drd2ludl4ur2url2drd2r2ul2drdluldrdld2l2url2u2r2d2u4l2u2r;69.9;',
+         '### ###|# ### #|# #   ###|#va   # #|#  ># # ##|#  <# < ^#|#! 4b  ##|#c   d  #|!#9;!|4  D| C   @|  B A;2u3ldu3r4d2lu2rd4lu3rd3r2u2l2u3l3dldr3ul2d3rdru3ldru2rd2ru4ldr2lul2uru3r2d2u3ldl2dr2u;70.4;',
+         '!#7|# ^  b###|###! 4c#|# #   #^#|# < .   #|# >  # ##|##  a  #| !#7;||   B  $||! 4@|   C|! 5A;3uldr2d3ld2rdr2ur2u2l2durd3ld2rdr2u2r2dlr2ur2u2lu2l3d2rud2lurl2urd2r3l2d2r2uld;70.8;',
+         '  !#8|  #a  ## #|### #d#  #|#  #! 5#|#v! 4<  #|#>! 4#c##|# # ^b#^ #|##! 7#| !#9;|! 4A||  @  B C||   D;2d2r2ur2ulr3dldl2d2r4u4d2r3ur2uldrd3lurl2d2lurdrulur4d2r3ur2uldrd3lur2ldldrurd2l2d4r3ur2ul2d;71.8;',
+         '!#8|#   #  #|#! 6###|# #<   c #|# < a# ^ #|# #! 4###|# > b ##|!#7;||   B|! 5A| @|! 5C;2d2r2ur2u2rdlr2dld2l2u2l2u3r3l4d2r2urudl2dr2ud2r4uldr3d2lu3l2u3r3l4d2r2uru2d2r2ulr2uldr3d2lu3l2u3r3d3url3d2r2ululdururdldr;72.4;',
+         '### !#6|# ###! 4#|#v  #   d#|#! 8#|# ^  #   #|#   ^#vc##|#a >#  b #|!#5! 4#|! 4!#6;||! 5B|   C  D| A||! 8@;l2ulu2ldldl2u4rd2rul2u2ld2r2dlu2ldldl2u4rl2urdr3d3u2ldrur2du6l2d;72.6;',
+         ' !#8| # ^ v  ##|### #v## #|#b#a  >!#4|#  ^ < # c#|#! 9#|#! 5#   #|# #! 4d ##|!#a;!|5 B D|! 4CA|! 6@;lud2lur2lurd2l2ud2r2ur2dl2d4r2u3ldlu2d2rudrlulu4rdru6lu;72.9;',
+         '!#b|#   >##v  #|#  a! 5v##|#c^ #   ^  #|#   # d # ##|# #! 8#|# # <#! 4##|!#5   #b#|! 4!#7;|| @  A|! 7C B||! 4D;2d2rd2r3ul3r2d2urur5d3l2u2d2ruldluruldl2ud2r2uldul3d2lul3urd2l2d2rd2r3u3luld4r3d2l2u;73.9;',
+         '!#c|#! 5a # <#|# < # #  e #|#! 5# #< #|###v! 4c <#|!#4 ##d## #|#! a#|## #   #  v#| ##   b# v>#|  !#a;|  A|! 8E||! 4C||! 7D  @|! 6B;4ld2l3u3r2url4d2ldl2ud3r5u4l2drl2u2r2d2u2r5d3l2u3r3u4l2drlu2lu2r2drd3r3u2l2dld2rl3u2r3d2lu2l2u2r;75.6;',
+         '!#9|#! 7#|# ##  <##|!#4  c #|!#4 >  #|# ^   b #|#! 5a #|!#9;!|4! 6A|! 4C B| @;3r3u3r2dlr2ul2drdl3u2l2drl2ur2ul2d2rdr2dlu2ldru2r2u3ldu3r2dluru2lr2dld2lu2rlu3r2dlu2ldru2r2u2lul2du3r2dludld2lu2r;75.6;',
+         ' !#9|##   a#  #|#! 5# v#|# # !#4 #|# db! 5#|#   v#   #|#! 4#> ##|#c>! 5^#|!#a;|||   B|  A! 4@||  DC;4lu2d2l3uru2rdl3d2lurdr3u2d2l2ururdurd3l5d2r2u2d4r3u4ld2l3u2r2dlr2u2l4d2u3r2dl2ud2ldr2u2r3dl2u2d4r3u4ld2l3u2rd;75.8;',
+         '!#9|#! 6b#|# # ### ###|# #   ca  #|# <   #   #|# <   #d  #|##   # < ^#| #! 5v^ #| !#a;| @! 4B!|4! 4C|   AD;2r3d2rdl2u3r2u4l2d4r2drd2ld2l3ulu3rl2dl2d2lurdr3uld2u2r2dl2d2lurdr3ul3u4r3d3u4l3d2rurld2lu2rd4l3u5r;82.6;',
+         ' !#9|##   c   #|#  >! 5#|#   b >  #|# #   ^  #|#   !#4d#|#  a  #  #|#  >## > #|!#a;|! 6C|  A|||  B@|  D;2u2l2drl2drurud2l3u3r2u2ldld2rlu2rd3l3d2r2u2d2lurdru2l2u2r2l2d2rud2l3u4r2dlur2u3l2dr2d2u4r2uld2r2d2u3ld3l2u2rd;85.6;',
+         '   !#6|   # c  #|   #^   #|!#5 ^>##|# a   #  #|# >  d  ##|# b! 4##|#! 4v##|!#7;!|4 @|! 4CA|   DB;4rdlu3l3d3rulu2d2lurdru2l2u3rdr3u2d4l3d3ru3l2u4rdrd2lr2uldu3ld2ru2l3d2ru2l2u4r2d2lurul;87.4;',
+         '  !#9|###   # <^#|#   a d # #|#   ##v  ##|#   ##! 4#|#v! 4b   #|#  # ## ^ #|#c!#5>###|###   ###;||| C|! 7D @|! 5B  A;dl2ulul3d3l3u2l4drur2u2ldr2u5rdrdlrd5l4r3ul2drd3l2rur2u4ldldl2dr2ul2u5r3d3l3rur2u4l2d2lurdl2dr3u2d3r2lululu4r3l2drulur;94.3;',
+         '  !#9| ## ##^^  #|##  #! 5#|#  ## #   #|#^#! 6d#|#   < ##> #|#v   ba # #|#  # c   ##|!#a;||! 5@  A||! 8C||! 5BD;2rd2r2uldl2d2ld2ldrdr3u3d2ru2l2u2r2u2ldu2r2d2l2u4r2d3lr2u2l4du2lu4r2ld2ldrdr3u2r2u2ldu2r2d2l2u4rdlrd3l2r2u3l3d2lu5r3ld2ldrdr3u2d2rdlul2u3r2u3ldu3r2d3l2u2rdrd2lr2u2l3d2lu2rd2ld2r4u2r2dlr2u2l3d;116.3;',
+        ],
+        // ── 17 · Dalles et deux archivistes : 80 niveaux
+        ['1,2,3,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,4,45,5,6,46,7,47,8,48,49,50,51,52,53,54,55,9,56,10,57,11,12,58,59,13,60,61,14,15,62,63,64,65,16,66,67,68,69,17,18,70,71,72,73,74,75,76,77,19,20,78,79,80',
+         '!#6|# .# ##|#  #  #|#_ =  #|!#7;| @| $$ &;dxd2lu;13;',
+         '!#7|#. #_ ##|#  =   #|#  #   #|!#8;|! 5&| $   @;luxd3ldlu;13.2;',
+         ' !#7|##  =  #|#_  #  #|#   # .#|### !#4|  ###;|  &@|! 6$;d2lx4rd;13.7;',
+         ' !#8|##  #   #|#   ##  #|#  .  #=##|#  _ .   #|##! 6.#| ##   # ##|  !#7;|| $! 4&| @|! 6$$|! 5$;d2rxr2d2lrdru2lu3l2d2rurul3dru;44.8;',
+         '!#6|#! 4!#4|#=!#5 ##|# _   . .#|#.! 7#|##  #! 4#| !#9;|  &|| $ $|! 4$   @|! 8$;u5l2dxl2d6r4ld2rdru;44.9;',
+         '!#9|#  =! 4#|!#4  # #|# #_  ###|#. #! 4#|#  .  # #|# .! 5#|!#9;| &! 5@|! 5$||| $$|! 7$;3l2dlx3r3d2rxr2ur2duxluldr2d4lurd3r2uldrd2l;45.2;',
+         '!#8|#! 6!#4|# #  ##.  #|##! 6..#| ###  ### #|   #=###  #|   #  ## _#|   !#8;||! 8$|! 5$@|! 4$||! 5&;3ruldr3dxl3u4r5l2urdld4r;45.6;',
+         '!#8|#.  ## #|#! 4= #|#! 4# #|#! 4# #|# #  # #|#._  # #|!#8;||  $ $|  @|||! 6&;dl2drx4u2ld2lud2rulul2drdlul2d;45.7;',
+         ' !#9|## ##. # #|#  .# _  #|##  #   .#|#   = #  #|!#5   ##|   #! 5#|   !#7;|| &$|  $! 4$|! 5@;d2r2uruld2ld4lxrdrd2rux3rx2urdld2r2d2l3u;48.9;',
+         '###  !#5|# !#4  _#|#   #! 4#|#   =.#  #|##  #! 4#| ## ##   #|  ## # . #|   ## .###|! 4!#4;||! 5$ $&|   $||! 7$|! 8@;xulx5ux2dr2dlr2ul2dul2d2ulu2lu2ld3r;49.4;',
+         '!#9|#! 4#  #|# # ##  ##|#! 4=  .#|##   ### #|#.   #   #|##_  #  ##| !#8;|  &||  $! 4$|||! 7@;xl2drl2u2r2dl3dxur2u4l2d2l2urdu4r3l2d2l;49.8;',
+         '!#a|#  # # #.#|##   = ..#|#! 4#   #|###  #   #|  !#4_ ##|! 5# ##|! 5###;|! 6&|   $|  $@! 4$|! 6$;x2dr2dl2u2dxl2ru2r2d2r2ud2lur3ld2lu4r;50.2;',
+         '!#9|#! 4=. #|# #  #  ##|##  _##  ##|#! 4#  . #|#! 4#.   #|#   ##  # #|!#b;||! 7$||   $   $||  @! 6&;x2ululdlx2urdrul3u4r2dr2dlr2ul2u4lxr3u3ldl2dr2udx2r;50.6;',
+         '!#5|#   !#6|#  _# ## #|#   #! 4#|##  =! 4#|## !#4  #|#   # #  #|#.  #   .#|## ##  . #| !#9;| @|||! 5$|| $$! 5&||! 6$;d2rx2u4lxdl2dxl3uxur2u2ldrurduxl3d5rur3dld2ldrur3u5l2drdl;51.4;',
+         '!#9|# # #   #|#   #.  #|#  _#  .#|#   =   #|### ##  #|  # ##  #|  !#7;!|4   &  $|! 6$@;xuxu4l4r2dl2u2lxuxluxldld5rurul3dru;51.5;',
+         ' !#a| #   #! 4#|##   #_#  #|#! 4=! 4#|#! 4!#4.#|#. #.# #  #|#  ### !#4|!#4;|! 8@|! 9$|! 4$ $|   &;2ldx2urd2rxuxux3r2d5ldululdrdluld;54.1;',
+         '!#7|#   #.#|# _ # ###|#   = . #|#   # # #|# # # ###|!#7;||   &|   $ $ @;xl2drulux4l2rdxurd2l2dru2rl2uldx2ud2ld2lu4r;55.5;',
+         ' !#9|## #  #  #|#  #  =  #|#  . .#  #|#! 4##_ #|#  #   ###|!#5 ##|! 4###;||  &! 4$|! 4$   @;2uldr2dlx2d2rur2uld3ruxudxrd3ld2l2r2uldrdld3l2urd2r3l2drulur;55.5;',
+         '  !#6|###! 4###|#  #=##  #|#! 4. # #|## .! 4.#|#   ## ###|##  # _#| !#7;|! 6&||   $$|  $ $| @;2ru3r2dx2l2dl2dx2u2lu2lxud2lxd2uxr2u2rd3r5l2dru;63.6;',
+         '!#9|#  # #  #|#  =! 4#|#  #! 4#|## #.  ##|#  # .##|#_ #   ##|#  #! 4#|!#9;|! 4$||  $|  @|  $  &;dldx3u3luxur2u2dldxld4r2lxdxl3dldxr4ulu3rd3r2uldrdld2l2ur2du2r2uldrd2luld;65;',
+         '!#8|#  # = #|#.   ###|#_   # #|# ## ###|!#4.#|   ###;|! 4@ &||  $ $;d3ldxlxdxldldluxu2rur2d;27.1;',
+         '!#a|# #   #  #|# #   # ##|#! 5# ##|### . =  #|#  ##_#.##|#! 5# #|!#9;|! 7&|! 5$|! 7$|||   @;2rux3dlx2uxldxdrx2ul2ur2dxl;28.8;',
+         '!#8|#  # _.#|#   .  ##|# # ##  #|# # #   #|##  = # #| !#8;| &|   $  @|   $;dxd4ruxu2dld2lxd3lx2uxr;32.9;',
+         '!#9|#! 7#|#.# ##  #|#  . =  #|# _ ##  #|## !#6| ###;||! 6$|  @ $|   &;dx3u4r2d3lxlx2ldxu2r2u3rdrd3l;34.4;',
+         '   !#6|!#4 .  #|#  # #  #|#  # _ ##|#  # ## #|#  =   .#|!#9;|! 7@|! 4$ $|| &;3l3durxd3rlxrurul2d2l2d2r;34.7;',
+         '  !#6|  #_ # ##| ### #  #|##  .# ##|#   ## ##|#.   =  #|#! 4#  #|!#9;||! 6&||  $|  @ $;r2ur2ulx3d3ld2l2url2d2r2udl2ur;35.8;',
+         '!#9|#  = .  #|#  #  _ #|#  #! 4#|## #! 4#|#  # #. #|!#9;|  $   @||  &  $|! 4$;d2ldrurduxulu3r2d2rd;35.9;',
+         '! 4!#5|!#5   #|#  #! 4#|# =#   ##|##! 6#| #. _#. #| !#8;||! 6$|! 5$|! 5&|   @;rx3lux3urdrd3ldxd2r2urur3d;37;',
+         '### ###|# ### ###|#_  #   #|#   =   #|#.  #   #|##  #.  #| !#8;||   @  &|! 6$|   $ $;dl2drul2ulxl2du2luldrdl;37.7;',
+         '!#9|# _  .  #|#! 7#|##=!#6| #   # ##| #.# #  #| ##! 5#|  !#7;|! 4$ &|! 4$!|4! 6@;xd3lulx2l2u2luxldrlx2u2rdlulduxr2d;38.6;',
+         '!#8|#  #   ##|#_ # #  #|#  =   .#|#  #! 4#|#  #! 4#|#  #.   #|!#9;|! 5&||  $| @! 5$;2urdulxr4drulu5l2drulu3rd2rulr2u2l4d;38.9;',
+         '!#9|#.  =   #|#_  # ###|#  .#   #|#! 7#|### ### #|  ### ###;||! 5$|! 6@|   &  $;xdxrd3lxul2ulx2l3u4rx2d4r2u2d3l2ulx4l;40.3;',
+         '! 4!#4|! 4#  #|!#5_ #|#   #  #|#   =  #|#.# #  #|!#5 .#|! 4!#4;||! 6$||  @  $||! 5&;xur2ulux2rx2d3ux2r2dlur2uluxr4du4luld;41.2;',
+         '  !#6| ##  # #| #! 4.#|!#4=###|#! 6#|#! 4_ #|#   .###|!#6;||! 6&||  $ $@;dx2l2d3uxu2ldr3lu2rdr2udlxld2rl2d2rdluld;41.6;',
+         '   !#5|!#4   #|# ##   ##|# = #   #|# ## _ ##|#   #   #|##  .  .#| !#8;||! 6$|   &|! 6$|! 7$|   @;2r2uxlxu2rxl2drd3r5urduxl2dldr4ul3drdl;41.7;',
+         ' !#7|## ##  !#4|#! 4# ## #|#   # .   #|#   = #   #|#   #   . #|#   # # . #|#   ## _ ##|!#a;|||! 7$@||! 6$|! 7$|   &;4dlx3u2rd2rlxu2r2uldrxrurul;42.1;',
+         '!#7|#   # ##|#_  #  ##|#   #  .#|#.  =   #|### #  ##|  !#6;|! 5&|  $$|  @||! 5$;x3drdxl2u2r2dul2d3r2uxulurd3l3u2l2d;42.2;',
+         '!#b|#.   #   .#|#   ##  # #|# #  #! 4#|!#4 = _ .#|  #  # !#4|  ## # #|   !#5;|  $|! 9$|! 6$  @||! 4&;d2lxu2rxux2rxdlxlxlx2uldxr2lul2uldrdrd4ruru;42.6;',
+         '!#9|# ## #  #|#. # ## #|#! 4# _#|#.   =  #|###  #  #|  #  #  #|  !#7;|! 4$||! 6@|  $   $||! 7&;x3uxd2lu3ldru2r2dluru2ldlud6r2dluru5l;42.7;',
+         '! 4!#6|! 4# # _#|!#5! 4##|#   #! 4.#|#   # #   #|#   #! 5#|# # = .# ##|#  .# ##  #|!#b;||! 7@$||! 9$||   &|  $;urx2r3u4rxduxl2d2ld2lx2d2lul3d3u2rurxru4rud4ld2lu2l2dr;43.5;',
+         '!#9|# = # # #|##! 6#|# # .   #|#! 5._#|#   # # #|!#9;| &|   $$|! 7@;dx2rx2u2luxdr2dldxd2ldxlu3rl2u2rdl;43.5;',
+         '  !#4|  #  #|###  ###|#   ## ###|#  _ =   #|#.  #! 4#|##  ##  .#| !#9;||   $| @$||! 5& $;d2rxux2ux4lurd2rxdxrd2rurdu6luld;43.7;',
+         '!#b|#  #.! 5#|#   #! 5#|## # ##=###|#! 9#|## # . _ ##| ##! 6##| #  .! 5#| !#a;|! 6$ &|! 6$!|4! 5@|! 6$  $;u2rx3ldrur2dxdxdrd2l2r2d3l;44;',
+         '!#6|#! 4###|!#4   ##|#. #! 4##|# #! 6#|#! 8#|#=#.  _. #|# ##! 5#|!#a;!|4! 5@| $! 4$|! 5$| &;2r2dlxuxdx2ud5rd2l2u3rd;44;',
+         '  !#7|  #! 4.#|  #! 4_#|  #! 5#| !#4=###|## #   #|# .! 4#|!#8;|! 4&|! 5$|! 6$|||! 5@;ulxdru2r2dlr2u2ldrl3drd3l2r3u2ru;44.8;',
+         '! 6!#5|!#7   #|#  .#! 4.#|#   #! 5#|# # # ##  #|# # #  # ##|# # #_#  #|### = .###|  !#6;|! 9@|! 6$&|   $! 5$;dld3l4dxd2l3dxlx4urd2rdrul2uldrd2lul4dxr2l4u;45.2;',
+         '!#8|#_! 5#|#.  # !#4|#=#! 4. #|#! 8#|#  !#4  #|#   .  # #|###! 5##|  !#7;|||   &  $|! 5$|! 7@|   $;x2u2lxu5l2drlul2ud2ru3r;45.6;',
+         '!#6 !#4|# #  ###  #|# .  =! 4#|#   .###  #|#! 4#! 4#|#  _ # #  #|#.!#4  # #|#! 4#   ##|!#a;|   $|   $  $||  $||| @! 4&;3ururdur2ux3u2r2u3lxdl2drd2luld;46;',
+         ' !#9|##! 7#|#! 8#|!#5=!#4|#.! 6.#|##  #  ###| ##_! 4#|  ##.  ##|   !#5;|  $@|! 6$||! 6$|||! 5$&;xu3lxd2r2drl3u2rdlul2dx3rdl2uru4l5r;46.4;',
+         '!#8|#   ## #|#! 6##|### .  .#|# #! 5#|# = # _ #|!#9;||   $ $|| & @;2rdrxd2r2u3r2ux2u2lurxdux2lu2ld4r2d2ru2ldxdldr;46.4;',
+         '!#7|#! 5!#4|#  .# #  #|#! 6# #|#! 4##. #|#. _  #  #|# #   =  #|!#a;|| $|! 4$   @||! 7$$|! 4&;x2ul3u2l3d3u4r2dld2l2ur2dr2d3rud4l3u;46.7;',
+         '! 4###|! 4# ##|!#5 _###|#. #! 5#|# .! 6#|#=# !#6|# ###|###;|||! 5$|   @$|| &;rururxuxldrd4luxu7ru2luldrd3l;47.1;',
+         '!#a|#! 4#   #|##   ##  #|# ## #  .#|# #  #  _#|# # .= .##|#! 4#  #|!#9;||   $|! 7$|! 6$|! 6&|! 6@;r2urxlxluldu2r2uldr2dxr2urdld2l4u2ldrur3d;47.7;',
+         '!#a|#. ##! 4#|# !#4.  #|#   =! 4#|#   # #  #|### ###.##| #  # ###| #_ #| !#4;|! 8@| $! 5$|   $| &||   $;x2r2dldx2d5ld2l2ud5r2u2rdl2d;47.9;',
+         '!#7|#  ## !#4|# ### #  #|#.! 4_  #|!#5 ##=#| #! 7#| ##.! 5#|  !#8;||! 5$|! 7$||! 6$@|! 8&;d2l3urx2uxl3d2rxulr2d2l2r2u6l3r2drd2l;48;',
+         ' !#8|## # #  #|#  #! 4#|# _#.#  #|# ##! 4#|# ##   ##|# .=  ##|!#7;||! 5$|| &! 4$|! 4@;xurx2rur2uldrdld2l3url3d2rulrur2ul2drdl2u2l3drd2lru2ruldlu;49.1;',
+         '!#9|# ._ =  #|#  # #  #|#.   #. #|###   ###|  #  ##|  #  #|  !#4;| &|! 6$|||   $$|   @;x3rxr2ulul2urxrxl2drdr2u2drxl2rdu3lr5dl2uru2l;49.6;',
+         '   !#6|!#4 .# #|#  =  _ #|#  #   ##|#  ##  #|# ##.  #|!#4  ##|   !#4;|! 7@|! 4$$|! 6$|| &;dlx3u2rxd2ludrdxrd2rurxuluruxldl2dx2du2rxr2u2lxldlu2drdl;50.3;',
+         ' !#a| #  # #.  #| #  #   ###|##   ##   #|#   # #   #|##  #  _ ##|##  =.  # #|#   #! 4.#|!#b;|||! 8$@|! 8$||! 7$|   &   $;dldlxu2rxrxd2rululux2ldxd2r3u5dr;50.5;',
+         '!#a|#! 4#.  ##|# #  =  # ##|#.#  # #   #|#! 4# _  ##|#! 4###.  #|###  #! 4##|  #  ## # #|  !#9;| &||! 9$| $! 4@  $|! 4$;rx2rd3rxrd2rx2d2rurd3lxlu2lx2u2l2dl2dr3ulu2rl3d3luxl2u;50.9;',
+         ' !#7| #. #  ##|## ##   #|#   #   #|#   # _ #|#.  =.  #|# # #   #|# # ##  #|!#9;||| @$|   $|! 5$|! 6&;x2uxdru2d3r3l2urdxl2dru4l3u3d3r2urdrdl;51.1;',
+         '!#7|#! 5###|# # #. .#|#   =.  #|#  !#4_#|## #! 4#| !#8;|| $! 4$|   $  $|  &|! 6@;ruxur2u2r2dx2ulr2dxrxudx3l2u2l2d3r;51.9;',
+         '  ### !#4|  # ###  #|###   #  #|#.! 4=  #|# .   #  #|#! 5!#4|## _# ##| #  #. #| !#7;|   @|   $|! 5$|||  &  $;xrxd2rdrxu2ruxlu2ldu2rd3l2rdld2rd;52.4;',
+         '!#9|#  #! 4#|#_ ##   ##|#   # . .#|#   =! 4#|##  #! 4#|#  #! 4##|!#9;||  $! 4&||   @ $;u2lux2d4lu2ld2rxuxu2luxr2drd4rdru5lu2ld4rdru;53.3;',
+         '!#9|#  .#   #|#   _ # #|#  #! 4##|#  #..   #|##=!#7| #  #| # ##| ###;|! 6@|  $||! 5$||  $|  &;ld2lu2ld2rldlx5u2rd2rdlulu3lurd2rd3r2u2l2d;53.3;',
+         '!#9|#.   ##_#|#  #! 4#|#  =   ##|# ##   ##|##! 4. #| ##! 4##|  !#6;||! 4@  &||! 6$|! 4$;2drd2rxl2d2uruxld2l2uru2lxdl3dldl2ur2ulu2ldl2dxlx2uru2r3dr2d2lu2r;54.4;',
+         '!#9|#! 5# ###|# #  ##  _#|#  #  =   #|# .   #  .#|#! 4##  ##|#! 5!#4|#  .   #|!#8;|! 4&||! 5$   $|! 7@|  $! 5$;2u2rx2d2rxdxru2rx4ld3l2dldr4ul2u2rdrdrd2l;54.7;',
+         ' !#9| #   # #.#| #   #   #|##. _### #|#! 4=   #|#! 4#  .#|##   #  ##| # # !#4| !#5;|  $! 5@|! 8$||! 7$|   $||  &;dlx2urdr2u2rd2r3u3d2lur4l2urdxr2d5ldlu;55.2;',
+         '!#6|#! 4##|##  # ##|# .#_  ##|##=#! 4#|#! 6##|#.! 5#|!#8;||  &  @|! 5$|! 6$;dlx3dx2rdrxd4ru2l2urdulxld3ldl2ud4r2ul2drd4l;55.3;',
+         '! 4###|!#5 ###|#  ##._ #|#! 4# ##|#   =   #|## #! 4#|#   #. .#|!#9;|||  $|   $||   & @$;2ur2uxl2u2rxrxrdr2ud5l2urdld4rlxl2dl2drl2u2rdluld;56.9;',
+         '!#a|#.! 4#  ##|## #  =   #|#  #  #_  #|#  #  ##  #|# .#  ## ##|#! 5!#4|##.   #| !#6;|  $! 5@|  $|! 8&||! 5$;dldxu3l2dl2dr3ulu2rxrxrdxru4lul5drd2lur5u2l3d;57.2;',
+         ' !#7|## # . #|# _#   ##|#  =! 4#|#  #! 4#|#  #  # #|# ## .###|!#7;|  @||  $||! 4$&;2duxdlur2u4l2drulu3ru2r2dlu2dluru2lxdux2rud4l2drulu3rur3d;57.4;',
+         '  !#7| ##   # ##|##! 4# _#|#! 5.  #|#! 5## #|# # ##   #|!#4 #   #|   # =  .#|   !#7;||| @$|   $|||! 4&;d2ru4rurx2r2u2r2u5l2dxd5ld2lu2ru2r2dlr2u2ldruxuru3rur4d3u3ld3lu3r;58.4;',
+         '   !#6| ### _  #| #  .   #| ###=!#6|##! 6# #|#.   #! 4#|#! 4. #  #|#   ## !#4|!#8;||  & $|||! 8$| $! 6@;x2rurxru2lu3l3uxrdlux3dl3d2lu5ruru3ldldru2lurdr2u;58.9;',
+         ' !#8|##.! 5#|#   _!#5|#  #  .  #|# #! 6#|!#6=###|  # .! 4#|  !#8;!|4 @   $$||! 6$ &;2u3rx2l2urx2drul2urxu2ldl2udxldxd2rdxuldrd4rdlu3luxu2dl;59.7;',
+         '  !#9| ##_#.! 4#|##  ##! 4#|#   =   #.#|##  #! 5#|!#7   #|# # #   ###|### # #.#|! 4!#5;||! 6$|  &  $|! 6@|! 7$;xuruxu2lxdldlxl2ux5rurd2ul3dr2d2urdru;61.4;',
+         '!#9|#   #   #|##   # ###|# _ =! 4#|#.  #. ###|#   #! 4#|### # !#4|  !#5;|||! 6$&|  @|  $;ux3lxdr2dxld2ldruru3rux2ulur2uldrd2r2d2rx2dl2dxlrxur2u2lu2ldrdl;61.6;',
+         '!#9|#! 4#  ###|# .###! 4#|#.. !#4  #|#  # # #  #|##   #! 4#|#! 4=  ###|# #  # _  #|!#b;|   &   $| $|! 9@|! 8$||! 7$;2d3l2drxl5d4ru2rxul2uxl2dxdrd3ldlul5uldr4d4r2ux2u2r2uldrd2l2dxdrd3lulr2dlul3u3d2ruldl2u;67.8;',
+         '!#5 !#5|#   ###   #|##! 4=   #|#_  !#4  #|#   # #  .#|#! 5# # #|!#4  #  .#|#   .!#4 #|!#6  ###;|! 7&|   @ $|  $|||! 4$;2d2luxd2lxd2r3uxlxdldldx2ldlxd2r2ulu6rur4d3u6l3drdu3lurdr2ulu6rur2d;68.6;',
+         '  !#5|  # # ###|  #! 4_#|  ##! 4#|!#4=!#5|# .   #  #|###  ## ##|  #   ..#|  !#7;||! 6$|! 6@|||   $$|! 4&;rux3uxd2lu2lxur2uxrd3ruxdl5dlur4uruxldlrurxdl4dul2d3r2l5u2rdlul4dld2r;71.8;',
+        ],
+        // ── 18 · Grand mélange : chariot, carton lourd et trappes : 80 niveaux
+        ['1,2,3,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,4,55,56,57,5,58,59,60,6,61,62,63,7,8,64,9,65,66,67,68,69,10,70,71,72,73,11,74,12,13,14,75,76,15,77,16,17,18,19,78,20,79,80',
+         '!#8|#! 6#|#  O . #|#! 4###|!#6;|  $|! 4H|! 4@;2luDlu3r;12.2;p2',
+         ' !#7|## O   #|#! 6#|#   .  #|###  ###|  !#4;||  $@|  H;Rdlu2ld2r;12.3;p2',
+         '!#7|#! 5###|# .! 5#|###   O #|  !#7;|   @ $|! 6H;d2rDl2urdld3ru4l;16.4;p2',
+         '!#9|# #! 5#|#..   # #|#O  ### #|# #   O##|#.! 4##|#! 5#|!#7;|   $|! 4H||   @ $|  $$;2uDdr2dluldl3u2rduDrdld2l4u2rd2u2rd2ld2l3d2ruldl3u2rdrd2l;60.4;p3',
+         '!#9|#   #  .#|#! 5#.#|# #  ## #|#! 6O#|##  #   #| #  # O##| !#7;|||   $|  H  $|  @|   $;r2ud3r2l2ulu2l3drdrudUl2drulu4rdr3u2d3l2ul2d2l2urur2du2l2d5rdr2u;61.5;p2',
+         ' !#5|## # ###|# O! 4#|##.#   #|#  #   #|##.   ##| # .O  #| !#7;||   @ $|! 4$|! 4$|  H $;2r3dlruRuluL4d2lud2r3u2ru3lrd2rdluldr2d3l2u2d3r2uldl2rdl;62.4;p2',
+         '!#a|# ##! 5#|#! 5## #|#! 5#  #|#   .  O.#|##  #   ##|# .O #   #|##   #  ##| !#8;||   $ H| $! 6H|||! 7$|! 7@;3u2lu3lRr2ur2dldrd2ru2lu2ld2l2ur3d3u2rdrdl3ur2dld3r2lu3ldr;63.2;p1',
+         '!#b|#  O##  # #|#! 7# #|##! 8#|# ##! 6#|#  ##! 4##|#O  .  #  #|##. O! 5#| ## #  #  #|  !#9;||! 6H|! 9$| H|  $! 4@|  $;2ur2Ld2ru2lr2ul2dul4d2lR2rd4lu2rd2r2uldrd3lu2ru2rulul2drdl;63.5;p3',
+         '!#a|# #.   #.#|#  O   # #|!#4.! 4#|#! 8#|# # ##   #|!#4  O ##| # ##! 4#| !#9;|| $   $|! 5H$|   @||! 7H;r3u2r2du4l3Rrdr2dlulu2rdr2ud4lud2rululd;64.5;p3',
+         '!#9|#  #! 4##|#! 8#|#  !#4  #|# .   # O#|##! 6##|###  #   #|# . O.   #|!#a;||  @||   $$|! 4H  $|! 7$;3d2rDlulu2r2d2uL3d3r2ululrdr2d2ruld3lulul3u5r4drd5l4r2uldrdl2ulu2l;68.6;p2',
+         '  !#7|  #! 5#|###  .# #|#  ## .###|#  ##! 4#|##  #  O##|#! 5O #|#.! 6#|!#9;|! 5$|! 7@|||  $| $|   $  H;u2ld2lurdrD3d3ldrulRd2lu4rdlu2lDlu3rd2l3ru2rd3lu2r2uldr2d2lurdr3u;70.5;p3',
+         '!#9|# # #.. ###|#! 9#|#.!#4 O  #|#  # # #  #|#O! 5## #|#  #! 4# #|!#4 #! 4#|   !#8;!|4 $! 6@|   $  H|! 7$|! 6$;2u7l3d3rd2r3u2d4l2rd2rU4lul2u4ru2rdl3d4ldl2ud5r3u2r2dr3d3l5urul5dLur3u2r2dr3d3l5u;72.2;p2',
+         '!#8|# .##O #|#  #   #|#! 5O#|##! 5#|#  . #.#|# #  # #|!#8;|! 6$|! 6@| $ $|  H|   $;ldlRuldld2ru3l2R3dlul2u4rdu5l2urdld2rl2dru2r2uldldl2ud3rdluld;73.4;p3',
+         '!#a|#   #.  .#|#  .! 4O#|#! 4# ###|##! 5# #|# O#   # #|#  #! 5#|#   #  ###|!#8;!|4  $|! 5H  $|  $ $|! 5@;ur2u2ldUu2l2dl2dr4ulu4rl2d2r2ulu2rdl4d2lud2r2uldldrdrul2ur2u2ldldr2d2r3u2d2lurdru2l2uru2rd3l2d2r2urul;76.2;p1',
+         '!#a|# #! 6#|#! 7.#|#   ##   #|# #   .###|# #   O .#|#   O! 4#|!#a;|! 5H|   $H|||   @   $|! 7$;3u3r3lDlu3r2l3d2rdrL2uru2r2u2l4dU3ul3rd3lr2dl2dr3u2drl2ur2u2ld2rdld3l2u2rur2d;79;p3',
+         '!#b|# # ##! 4#|# # #  #  #|#  O! 5##|#   .  # ##|#  # .##  #|###! 6##|# ## . O #|!#a;|! 8$@||  H  H| $||! 4$;2lr2d2luDdl3dl3u2ldl2ud5ru2r2u2ldldld3lurd2rururu2r2d2ldlr2ul4d3uld2lu2rdr2dlurur2ul2d;79.9;p1',
+         '!#7|# .   ###|#   # . #|#   ##.##|#! 7#|##  ## ##|##O  # ##|#! 4O  #|!#9;|   H|| $|   $@H||   $;l2d3ul2d2uR3dld4r3u2l2r2ulu2l3d2uldld4r3l2drulur3d3r4u4d2lul2u2r2l3u2rdrlu2l6d3r3u3l3u2rdrL;80.3;p2',
+         '!#8|#.  ## ##|#  .! 4#|#.O ##  #|#  #   O#|#! 7#|#  ## # #|!#9;||! 7@|! 6$$|! 4$|  H   $;3d3lruRudR2u5l4rdr2dl2uru4lul2dlu4dr3uru3r3d4ldlur2ulur3dlu;80.5;p2',
+         ' !#a| # #   .  #|##  ##  . ##|#   O #O#  #|#  ## #.   #|#   #! 6#|#! 4#! 5#|## #  ##   #| ##   ## # #|  !#a;|||  $|! a$| @! 6$|! 7HH;2u4r2d3rurduLd2ru2ldlud3r2dl2u2dlurur2ulu2l3dldr4u2rdr2d2lr2dlul3u3d2ruru2lr2d2l2u2rdlur3u3ldru2r3d2l2u2dr2dlu;80.5;p1',
+         '!#6|#.   ###|## #   ###|# .! 4O ##|# ## ##   #|# .! 5###|#   #   ###|# O ##! 4#|!#b;|||! 6H||! 5H$@|  $   $;dlDr2u3l2u3l2drdul2u3r2dl4r2dluRu2ldrdr4u3l2u2l2dl3d2ru3rdr2uru3l2r2d3l3u3dld2l3ur2urL2dl3d2rur2ulr2u2l;82.3;p3',
+         '!#8|# O # .#|#! 4# #|# O  . #|#! 6#|##  ## #| !#7;|||   H$| $ @  $;lRdlu3rurd4l2urd2rdr2ud4l2drulu2r;37.6;p2',
+         ' !#6| #! 4#|##  # ###|# #! 5#|# .  O. #|#! 5###|#O#   #|!#7;|   $||! 5H @|! 7$|   $;2l2u2l2dr2dRdlulurul2u2r2drd3l3rL;40.5;p3',
+         '!#8|#! 6#|#! 6#|###! 4#| ##! 4#|##.  O #|#! 4.O#|!#8;| $ $|||! 5@|! 4$|   H;2u2lD2dldr3ur2u2ld3rur4du3l2drul2u2rdluldrdl;40.7;p2',
+         ' !#5| # # !#4|##   ## #|#  #O . #|#   .   #|#! 4# ##|#! 5##|!#7;|! 4@|! 4$||| $  H;3dldlRdrud3lu2rul2u2rdrdl2u2l4d2r2uruRd2lurdld2lur;41.6;p3',
+         '  !#8|###! 6#|#.  O.   #|#  #! 5#|#! 7##|#  #  #  #|# #! 6#|!#a;|! 4$|  H|! 5@|||   $;3dlRulUr2dl3ud2lulu3rD2r2uld3l2d3ru;43.2;p4',
+         ' !#6|##! 4##|# # #  ##|#! 4#  #|#! 4.  #|# O O.###|!#7;|| @ $||  $$  H;drdrurdulDrul2u2rdrdrd2ld2lu2lur2d3rur2ulu2l3dr2ld2r;43.3;p2',
+         '!#8|#  O   ##|# .#! 4#|#! 4O###|#  #  # #|#.! 6#|#   #   #|!#9;||! 4$|! 4@|! 4H|! 5$$;urul2d2l2d2r2u2dLl2u2rdrd3l4u2rdu2l4d3rd2ruldl3u2lr2d2l2u;44.5;p1',
+         '!#7|#  .  ##|##  O  ##|##  #   #|#   #  ##|##..! 4#|#   O   #|!#9;||   $ $|   H H| $! 4@;2u3l2dlR2uRu2l3duru;45.7;p2',
+         ' !#8| #   #  #|##   #  #|# #   . #|# #! 5#|#.  O   #|!#9;|! 6$|! 4H|! 5$|! 5@;Dru2luld3urdldrd2r2uDr2ul3drd5lr2u2r;46.6;p3',
+         '!#6|#  ..##|#! 5#|##  O #|#   O #|#! 5#|!#7;|   H||! 5$| $| $  @;r2u2d2lulRdl2uruRuldrLldru2lur2d2ru;47.5;p4',
+         '!#b|#  ##  O# #|# O! 7#|#   ##.   #|# .## #  O#|#! 6# ##|!#6 # ##|! 4#! 5#|! 4!#7;||! 6H $H| $ $||! 8@;2ulu2l2rLdrdr3d2l2u4lulurLdr3ul2dr2d4r2d2r4u2lu3l3rd2rul2dr3d2l2u4l2ul2ur2du3rurd;50;p2',
+         '!#9|#   .   #|#   ##  #|# #  #  #|# .   # #|#  O   O#|##  #  ##| !#7;|! 4$|  $@|   H|||   $;lul2d2u5rdrDl2ur4d2lu2ludlRrd3r4u5ldl2drl3u5r2dr2d2lululd2l3u2r2drdldU2u2l3drdr4ulur;51.4;p4',
+         ' !#a|##! 8#|#O# ## #  ##|# # #! 6#|# ##   . O #|#! 4#O.#  #|##   # #   #| ##  #   ###|  #  #  ##|  !#7;|! 9$|! 6@|! 8H|! 5$|! a$|! 4$;2dRruruD4ldrurdul2u2rdur3d2lururdrd2l;51.5;p2',
+         '!#9|#  ##   #|#   #.# ##|#! 8#|#! 7O#|# O! 6#|# #  . ###|!#8;|  @  $|| H|  H| $;2d3ru2Drur2u2l3drd4ludRu2lu3rdrud4ld3rurd;51.8;p3',
+         '  !#7|  # O # #|### #  .#|#! 4O# #|##   .  #|#   .  ##|#! 4###|!#6;||! 5$$| @||  $H|  $;rd2r2dluR2u2ld2r2dl2udlUu3rurldl3d3lu2r;53.6;p2',
+         '!#c|#! a##|#.! 6###O#|#! 6#! 4#|#! 4#O! 5#|##  ### ##  #|#  .# # #   #|#! 5#! 5#|##  O! 6##| !#b;||| H! 8$|! 4H! 6$|||! 7$|! 7@;3u2d2rur2uL3lu3ld2lu5rdr3d2rururu4l4d2lu2l4u3rUld2l4d2rd2r4ulul2u2rd3lul4d;53.8;p2',
+         '!#8|# ##  O#|# #  . !#4|#  #O! 5#|#! 7# #|# ## O   ##|!#4! 4###|  #! 5. #|  ## !#4 #|   ###  ###;| $|||   $||! 4HH @|! 4$;d2l2R3u3l2drdr3u2lRr3dru3l2u3ruldlu;54;p3',
+         '!#8|#! 6##|#! 4## #|# # O   ##|###  #. O#|#! 4#  ##|#! 5.##|!#8;|| $ H|||   $|  @$;Lu2rdr5ul2dulRu2ld2rurdld2rl2d3ldru2rd2r2uDd2lu2ld3r;54.2;p3',
+         '!#b|#  ##! 5#|#  O#.  !#4|#  ##   O  #|#  #  # ## #|## # ##! 4#|#! 5#   .#|# #! 8#|# #! 6O #|!#c;!|4  H! 7H|! 9$|   $||! 4$  @;u3lUr2d2lu3rdr4u2d3ru2ldlu2d2lul2uru5r2d3lud3r2u4lr4d2lul2uru;55.3;p1',
+         '  !#b|  # ## ##   #|  ##   #! 4#|!#4O #! 5#|# .! 5O   #|!#4   #! 4#|# .# ###! 4#|#! 4#  #   #|#   #   ##O #|#! 8#  #|!#d;||! a$|||! 4$   H|! 8@||! 6$| $;r5ur2drd2l2dluru6l2rdRu2l3dl2d4r2uldrd4lulUr2dl2u;55.8;p2',
+         ' !#7| #   # ###|### #  #O#|#! 8#|##O .! 4#|#   #! 4#|#.! 5.##|!#9;|   $H||! 6$||  $H! 4@;2u2luldrd4ld2uru2Dlu3rur3dldr3ludl2ur;56;p2',
+         ' !#5   ###|##   !#5 ##|#  ##! 7#|#  ## ## O###|#   #! 4# O#|#! 7# ..#|#! 9O##|!#5! 7#|   #! 8#|   !#a;|  @$!|5! 4H|! 9H $|! a$;4d3r3d4rudruLdrudLurUuldl2d2r2ulurd2ldrdr2u;56.1;p3',
+         ' !#9| #! 7##|##   #! 4##|#! 4##   O#|#   #! 6#|#! 4#! 5#|#.#   O.   #|#! 4O ##  #|!#5! 6#|! 4#  ##  #|! 4!#8;|||  @|! 5$  $|||! 4$|! 6H   $;2dr2dr2ul4u3rdrdr2drd3ldl2dr2ulur2d3rL2l3u2rdrdrd4ldl2uru2ldluru2luld;56.5;p1',
+         '  !#5|  #.O ###| ##   # #| #.#  # #| #! 6#|## #! 4#|#O! 4###|!#7;|! 5$|! 5$||! 7$|! 4H @;uLuDd2ru4l2r2dlud2l2u2d2rurul2urdl2d2ruldl4uLd2rul;56.8;p4',
+         '###  !#4|# #  #  ##|# !#5  !#4|# ##  ## ## #|#  O#  #   O#|#! 9. #|#! 4# . !#4|###   # O #|  ## ##  ##|   !#4 ##|! 6###;|||! 5$|! a$||  $@|   $   H;UlUld7ru2rdlul4dlur2u4l2dlulu7r;56.9;p2',
+         '!#a|# #! 6#|#! 7O#|##  #! 4#|#! 4#   #|##! 7#|#.   # #.#|###! 4.O#|  !#8;|   H| $ @|||  $$||! 6H;l2Rrdr2d2lu2ld5rur2du4ld2l4u4rur3dldrurd4l2d2r;57.2;p2',
+         '!#7|# O   #|#! 4##|#! 4##|#! 5###|###   # #|#   O ..#|!#9;|   $|   H|| $  $@;d2lulRur2d3ulD2ld2rur2dld3rl2ul3ul2dldrur2dld2r;57.6;p2',
+         '!#c|# .O  # #  #|#! a#|# #  # ##  #|# .! 5#  #|##  # #! 4#|# #   #O#  #|#   #   #  #|#O! 6## #|!#c;!|4! 4H  $||| $H|! 5$@;2lr4u2l3d2Uu3rL4d2l6u6r3d2lu3lr2d2l4urul;57.7;p3',
+         ' !#9| # #! 5!#4| #! 7#  #| ###! 4##  #|  ##   O! 4#| ##   # ##  #|##! 6##  #|#  ###  .  ##|#.! 4##   #|#  O! 6O#|!#c;|! 7$!|4! 7@||! 7$|  H  $|! 9$;dld2rd2ru2ldrUrdluldrd5luLd2ruld3l2uru4rdru5ldl2drud2ru2l;58.1;p2',
+         '!#c|#! 7#  ##|#! 8O  #|#  # # ..  ##|#  #! 4#   #|#   O  #! 4#|##O! 5#   #| #! 6# # #| ###! 5!#4|   !#7;|! 7H|||! 7$  @|! 9H|! a$|! 4$;dUr2d2lud2r2ulu4l5d2lulu2rdr4ud2l2u4rd2rdr2dlulud2rulu2l2r2dlurul;58.6;p1',
+         '!#9|#! 6O#|##! 6#| ##O! 4#| # .#   #| #   #  #| ##  .  #|  !#7;|! 4$$|! 5$|||   @  H;d3r2ululuDrD2r2u3luld4r2dluru3ldrur3drdl4u2lul2d;58.8;p3',
+         '! 4!#6| !#4! 4##|##.##.  O #|#! 5##  #|#! 6#  #|#  OO! 4##|#! 4# # ##|!#4   #  #|   #! 6#|   !#8;||| @||! 7$$|   H|! 4H|! 8$;d4rdr3d2r3u3l3rD2d4l3u3rLulu2ldrdr2u2dr3d2r3u3lr2d2l3uru2ldlu;59.3;p2',
+         '!#a|#! 4#   #|# ##  ## ###|!#4! 4.  #|#  .# . #  #|#   #! 6#|# O! 5# ##|# O # # ###|!#9;|||! 4$ @$||! 6$H|   $;rd2l2d2l4rululdrd3lulUldrdrud2ru4r2u2ldu2r2d2lu2lu2r3dlu;59.5;p1',
+         '!#c|# #! 8#|#! 7O.##|#! 8###|#! 5O  . #|# # # ##   #|#   ## O  ##|#! 4##  ##|# #  #! 4#|!#b;|! 4$   $||! 4H|   @! 6$!|4! 8H;u2ru2r2d2rLd2ruldl3u3ldru2r2dlururul2d2lurDl2u2r2dldru2lu2r;59.8;p2',
+         '   !#a| ###  #   . #|## ##! 5# #|#   #   .#O #|#! 6### ##|#! 4#  !#5|##   ##   # #|# #! 5##  #|#O   ##! 4##|#   O! 6#|!#c;|! 7$||   @||   H|||  $H! 4$;d2r2u3ruRd2lu2rdld2l2dr4d2ruldl2u3l3u2rdr3drd5luRd2lurdr4ud2l2u3rl3d3r2ululu2r;61.1;p2',
+         '!#9|#! 7#|!#6  #|#.O ## ##|#! 7#|## O.   #| ##! 5#|  !#7;|||! 6@|! 4H|! 6$|   $  $;drd4lUr2dluruldlud4rU2l2d2ruru2ld3l2urdldrd2r2u2ldlurul;61.1;p3',
+         '!#9|#  #! 4##|## #  # .##|#! 8O#|!#4! 6#|#   O   .###|#  O! 7#|##   ## !#4| ##  #  #|  ###   #|! 4!#5;|! 7$||! 4H  @|||! a$|! 7$|   $;uD3dUrd3l5u2r3drd3l3uldr2d3l2d2rud2l2u5rdr3u4ldr2dld2l2u4rdrulururd;61.1;p2',
+         '!#b|#  #O! 5#|#.! 6#.#|##! 5## #|#! 4O #  #|#   #  ## #|#  .!#7|###  #|  !#4;| H! 4$|! 4H $|! 9$||  @;2u3rulrLd2rul2ru3ldrdld2l2url2dru2r2uld2l3rdlul3d3uru5rdU;62;p2',
+         '!#a|#O.! 6#|#! 8##|#  !#4   #|##  O! 5#| ###  #   #|   # .! 4#|   ###   .#|! 5!#6;|   $$|! 5H|! 7$ $|||! 6@;r2ur2ul4dld2r5u4lruRd2lu2ld4ru3l4r4drd2l;62.1;p1',
+         '!#9|#   O   ###|#! 9#|###O.## ###| ###.#   ##| #! 8##| ## ##! 5#|  #  # ##O##|  !#4  ###|! 5!#4;|   $|! 5H||! 7H|! 8$|! 6@||! 6$;2ru4l3u2lu4rdr2dLdr2u2d3l4u2rdlrLul2d2u3rd2luld;62.1;p2',
+         '!#b|#! 5#   #|#! 4#  # #|#  O! 6#|#   O  # O#|###   ##  #|# .  ##   #|#.  !#5 #|!#5   ###;|  $||  $ H$| $||! 9@;ul2u2ldld2lulul2urdldrdRu2ld2r2urdl2d2ruru2lul4dldLu2rdluru2rulul2drdl;62.4;p2',
+         '   !#8|!#4 .#   ##|#  ##   O  #|#.  # #   ##|#! a#|#! 5##   #|!#4 #! 5#|   # .   O #|   !#9;|! 4$! 4@|||! 7$|! 4$||! 6H$;2ld2l3dlu4rur4dlRulUr2dl2uru2l2u2l3dl2d2ru2r2u2l2r2d2ld2l2ur3u2d3ldru5r2d2ld2l2uru3ldlu7r3d2l;62.9;p2',
+         '!#8|#! 4#.#|###  . #|#! 5O#|#O! 5#|#! 6#|!#8;|   $||  $|  $H|! 4@;lul2r2ulduDr2d2lur2lu4r2dlur2ululd2r2dlud2lu3rdr2ud3lur;63;p2',
+         '!#b|#  ##! 5#|#! 9#|#! 9#|#. #! 5O#|#.! 8#|#! 4### .#|# #O # #  #|!#6 !#4;|! 9$|! 6@|! 8$H||! 9$|  H;2rd2uLdrDl2urdl3drdr2u4luldrd3l3u7r3d2u7luld;63.7;p2',
+         '!#a|#! 5O# #|#   ### O##|# #  ##   #|#! 4#  # #|##! 5#  #|#.   #O#  #|##  ## #  #| ##! 6.#|  !#9;|! 4$@|||   $|||! 6$ H|! 7H;2l4drd2l2ul3urdrD5d3r3u2lu3l3u2r3dld3rldl2d3r2uDd3l3u3rd2uru2r5d3l3r5u2ldl3d3uru2r5d2lRr5u2ldl4d2r;65.3;p3',
+         '  !#9| ##   ##  #| #! 7##|## ###! 4#|#! 6#  #|#.  #  # ##|#  #  O   #|#! 6O  #|#.O   #   #|!#b;|! 5$|! 6H||! 6$|! 6@|! 9$||! 7$;lu3l2u4r4d2rLl3u2r3dr2dludR2u3luldrd4luld3ru4rdUr2dluru3ldl2uru3l3r2u4l2drdl;66.3;p3',
+         ' !#8|##.   # ##|# #   #  ##|#.  !#4  #|#! 4.! 4#|#  #  #   #|#   O   ###|#O   #   #|!#a;|! 4@||   $|! 7$| $H $;dldld2r2d3lud3r2uLldldr3uldr3d2r2uru2lr3d2l3ulurdr2urul3dl2dl2u3r2d3ruru2l;66.5;p1',
+         '  !#7|  #! 5#|!#5   ##|#! 5. O#|# #! 6#|### ###  #|#O  #   .#|#   ## . #|!#a;||! 5$|! 4@|! 4$|   $   H||! 8H;ld3r3lU3r2uldr2d2lu4rdlr2dl2urulu2l2d2rur2du4lRu2ld3rl2u2r4d;66.6;p2',
+         '!#b|#   O   # ##|#  O #! 5#|# #! 5. ##|#  O ###.  #|#  ##   ## #|#! a#|#  #! 5###|#  #   #   #|!#c;|  $||   $H! 4$!|4  H|! a@;2l2u7l2drulu3rd2r2uld3l2ul3u5rd3rdldr2u2lu5ldl4d9ruD8l2ul3u5r2d2rd2rdul2u2lu5ldl4d8rL6l2ul3u5r2d2rd2r2d7l7r2ul2u2lu5ldl5dr2ulu3ruRr2u4ldl2d2ru4rurdulu3ldu2ldl2d2ru4r;68.4;p3',
+         '!#b|# # .O #  #|#! 6#  #|# O #! 4##|# ###! 5#|# ##! 6#|# #  ## # #|#! 7# #|# ## O##  #|##  .! 5#| !#a;||! 5H| $||! 4H||! 7$| @|! 9$;5u4d3r2d4rur3u2ldU2ulul3d4r3dldL3l2u3r3uru2ldl3u2ldrur2du3lR2rdr2d3r4d4l3rur3u2l2d6l5u3ru2r2dlurul;68.8;p3',
+         '!#b|# .# #! 4#|# .  # #  ##|# . O! 6#|#  # # #  O#|###! 5#  #|# ##! 4#  #|#! 4#  #  #|!#c;|! 6$|! 8H@||! 4$|! 9$||! 7H;3d2u3luD2d2l2u5r2u3ldu3r2d6lu2l2dr2ud6rdrdr2dl3uluLl2u3r2d6lu2l2dru4r2u2rdrd6l;69.3;p2',
+         ' !#6| #  . #|##  O !#4|#  O   # #|#   .! 4#|#  ###  ##|#.! 7#|!#a;||  H|| H $ @||  $  $;r2dRulUr2dlurulul2u3l2dldur2u3r2dr3d4l3u3d4r3u2ldlru2rd2l2r2d4l2ulu3rdl3r2d4l2ulurdru2r2u3l2drulur2d2ld2r;69.8;p2',
+         '  !#5|  #O  #|!#4  ###|#! 6.#|#   #  ##|#   ##.##|#! 5O.#|!#9;|! 5@|! 4$$|! 4H|| $|   $;2d2l2dlRu2ldrd3r3l2urdld4r3ul2uldrdr3d3l3u2rUldl3d3r2uDd3l3u3rd;70.2;p3',
+         '  !#7|### # # !#4|#  .  #! 4#|## # O   . #|#! 6O   #|#! 4O! 4##|# ### #! 4#|##! 6## #| #  ##  !#4| !#8;|||  @|! a$| $ H|! 8$|! 7$;d4ru2rdrLu2rdluldrd3lu4ldru2r3drdr2ud2l3uru2r2d2lr2d2l3u2ld4rl2u2rdr2dl2ud2l2u2r2d3l2d2ruru2lr2d2l3uruldlurul;70.6;p1',
+         '!#a|#  ##O   #|#! 8#|# O..#   #|#  #. #  #|#! 4# # #|#! 8#|!#a;||  $H  $|! 7$|! 7H||! 4@;4r3ululrdr3d4lu2lul3ur2d2ruld2l2ur2d2r3d4r4u5l3rUrd3ld3l2urdld2r2l2dru2d6r4u4ldul3rd2r3d4lu2lulur2d2rud2l2ul2ur3dld2rdru;78;p1',
+         '###  !#6|# !#4! 4##|#! 4#! 5#|#! 4#! 5#|# .  #  #  #|#.#  O O#  #|# # ###! 4#|## O! 5# #| ##   # ## #|  !#a;|! 6H|! 8H| $||! 9$$| @;2uruRuldldrur4d4ru2r2urd2u2lr2u2l3du2rulul2d2r3dLlul2u3r2drd2lr3u3l2drdrd4ldl3uru2luld2r3d4r2ul2ur3drd4ldl3urul;78.7;p2',
+         '!#d|#   # # #   #|#   #   # # #|#   #O   # .#|##  ##  #O  #|##  #! 7#|#  O! 8#|#! 4# # !#4|# ## #  .##|# #  #! 4#|!#b;|  $|! 9$||   $! 6@|  H!|4! 4$;2d6ld2l2ur2ul2d3uDrDlul2ur3d2ur5d2lu5r3l2uldr2d2lu4ru3r3d2l2urur2du3lu5rdr2u;79.7;p2',
+         '  !#8| ## ##.  #|## . #   #|#! 4#  O#|# . O! 4#|#  #! 5#|#   # #  #|!#6   #|! 5!#5;|! 6$|  $||! 5@|! 4$  H|! 7H;r2uDd2rdlr2dlur2ul3ul2drd3lu2lDlu2rd5r2dluru5l2urdld2rdr3u2d2r2dluruld2lulu3l2drulurdrud2rd2ru4l;81.2;p2',
+         '! 4!#5|!#5   #|#.  # #O#|# .  ## #|# #! 5#|#! 6O#|#.#! 5#|!#9;!|4! 6H$|! 5$@|! 5$$;lUlUl2d4ru2d3luruldludUruldrd2l5ru2ld2l2urdrdldlur2ulu2l3d3u2rdl2r2dlud2l2u2d2rurul;85.5;p3',
+         '  !#a|###   O##  #|#! 8. #|#! 5##   #|# O #! 6#|#  ###   # #|#  #! 4## #|#! 5# O#.#|#  #! 5###|!#a;!|6  H| H! 8@|! 4$$$;3u2ldld2ldU2r2dlr2u3ld2ldl3u2d3rU3r2d2lulu2rl2d2r3ulurdr2uru5luldrdlul3dl2dr3u3d2ru3r2d2lulu2rl2d2r3ulu3rur3d4u9ldrdrulu6r;95.4;p2',
+        ],
+        // ── 19 · Grand mélange : sens uniques, clés et poussées comptées : 80 niveaux
+        ['1,2,3,21,22,23,4,24,25,26,27,28,5,29,6,7,8,30,31,32,33,34,9,35,10,36,37,38,39,40,41,42,43,11,44,12,45,46,13,14,47,48,15,49,50,51,52,53,16,54,55,56,57,58,59,60,61,62,17,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,18,19,78,20,79,80',
+         '!#8|# < .1 #|#! 4# #|#! 4# #|#! 4# #|!#8;|! 6@|  $   1;du5ld2rdru;9.3;q6',
+         '!#9|#   #   #|#   1   #|#  ^#   #|#.  !#5|!#5;|! 71|! 7@|  $;ud6l2drudr2ulul2d;10.6;q7',
+         '!#9|#   #   #|##v #   #|#   1   #|# . #   #|!#9;| @|   1|! 6$;2r2d2ru2rd4l2ul2d;11.6;q8',
+         ' !#7| #! 5##|##   #  ##|#v# >1  v#|#   ##   #|# # ##  ##|###^ #.. #|  !#8;|   1|! 6$||| @! 4$;u2r3u3rdr2dldur2ulu2ldld3rur3d;21;q8',
+         ' !#7|##> #  #|#^# #  ###|#! 8#|#1#^! 5#|#v## .  ##|#! 5.  #|!#a;!|4! 4$  $|! 71|! 7@;ul2u2l2d2u4rd2luldu4l3d4r;27.4;q9',
+         '!#9|#   ## <#|#! 41. #|#! 4## #|#   ^!#4|# ^  ###|##.  # #| !#7;|! 6@|! 4$  1|||! 4$;dr3ldl3dr3u2l2ur4drdl4u2r;29.3;q13',
+         '  !#6|  #. #v##|### v#  #|#^#  ##2#|#! 41  #|# v  #  #|#   .#  #|!#9;!|4! 6$@|! 6$|! 621;2dlr2u3lul2dul2dr2u4r2dluru3ldl3u;29.6;q15',
+         '!#9|#. < 1  #|#  # # ##|#  v! 4#|# ^  #  #|#! 4. ##|!#8;||  1|! 4$|! 6$|! 5@;3l3udl2d2rur2u3d2ruru2lr2u4l2dl2d5r4u2l3dldr;31.2;q13',
+         '!#7|#v <  ##|#! 6#|##v  #1#|#! 4..#|# #  ###|!#6;||! 41$|| @ $;2r2urdl2dru2r2u2ldu2r2d2l3u2ldrdrd2r2ululd2l2d3r2l2urdldr;35.7;q14',
+         ' !#7|##  ##.##|#>! 6#|#! 7#|#  ^! 4#|## . 1 <#| !#8;||  $|   $ @|! 41;dl2ululd2r3dl2ur2d2lulu2rlu2r2d2urdru3d2l;38.1;q12',
+         ' !#9|## 12 .> #|#  # v ^ #|#   <! 4#|#! 4v # #|#.#! 6#|###! 5##| #  # . #| !#8;|! 5$|! 81|! 7$|! 62|! 4$  @;l4u2r2d6lul2d2rd2rlulul2u3r2dr3d;42.2;q14',
+         '  !#8|  #! 4v #|###! 5##|#! 4>  ##|# 2#! 5#|##1#   > #| # .  >. #| !#9;|   1|! 5$|! 6$|! 6@||! 42;dldl5ul3r2dulul4d2u3rd2lr2u2l2du2l3d3r2uldrdl2r;42.8;q15',
+         '  !#8|###! 5^#|#! 5#  #|##  <   ^#|#..  ###1#|# ^   #  #|#! 6.##|!#9;||   $$|! 5$||| 1  @;3l6rur3uld4l3d4rur3ulu4l4du2l2d5rlulul2uldrdl2uru2rdluld2rd2luld;43.4;q18',
+         '  ###|  # ###|###<. !#5|# 1  < <  #|#! 8.#|###! 4##2#|  ##^! 5#|   #. <   #|   !#8;|||! 41|! 52$ @||! 7$|! 8$;u4ldrdru2drl2u2ru4ld2lurdrud5r3d4lu3rdr2u;44.9;q15',
+         ' !#9|##  >! 4#|#   .#   #|#  < #   #|#! 41   #|##   #.v^#|##v  !#5|# .# # #|!#8;||! 6$$|  $! 51||   @;ur2ulu5r2d2ul2drd4l2u2l3durdr2ud2rur2ul3d2ld2ld;45.4;q16',
+         '   !#7|  ## ##  #|  #! 6#|  #2##.  #|###  1 <.#|#! 4#   #|#^ . <  ##|#   ###^ #|!#5 !#4;||   2  @|! 7$||! 6$$|| 1;3l3r3d3u2rdlr2dld3l2ul2u4rdrd2lu2r2dldl2u2d2l2ul2u4rur2d;48.9;q13',
+         '###  !#5|# ## # < #|#  ###   #|#v 2   .###|#v## # .  #|#  #.#   ^#|# .< 1! 4#|#! 4#   ##|#  # #   #|!#a;|| @|! 6$||  1! 5$|! 4$  $2;3dr2d2ru2rd2r2u2dlul2ur2ul2du4lul5d3ru3r2uldrd3l5r2ul2d5l;54.6;q13',
+         ' !#a| # #>#! 4#|##  ^#! 4#|# # <! 5#|#>   #1# ##|#  ... #  #|#  >! 4###|#! 4.! 4#|# ##>! 4##|!#a;|! 6@||! 8$||! 6$|! 6$1|  $;2d3l2dr2d3rul3u3dldlurulu2l2dld2rlu2ru2r2ur2ul4dl2d2ru2lur3u3rd2lul3dl2d2ruldlur3u3ldl3d2ru;67;q24',
+         '  !#9|  # # 2   #| ###^ ##  #|##! 51  #|#! 4> # ##|# #v  . .##|# ##! 5.#|# ##^ <   #|!#b;|! 8@|! 81|! 4$   $||! 4$2;2d2l2dlr2u2ld2lu4r3d2l2u2rul2u3r4d2l2url2d2lulu3rl2u3r3d3u3l2dr3drd2ruldlul3ul2u3r4dldr3lul2u3r2l2u3r3d;69.4;q24',
+         ' !#9|##>#  . <##|# <1. #   #|#  #! 6#|#  >! 6#|##v. # ## #| #! 5!#4| #. !#4| !#4;|||! 6$|! 4$   $|! 41 $|  @;rur2u3d2rud2l3ur2u2r2dlrd2lul2du2r2d2l3u5rd4luldu3r2u3ldu3r2d2lulurd4l2dr3dru3r2u2ldu2r2d3lr2ur2u4l2dr2d2r3u;74.1;q24',
+         ' !#8| #^.  < #|##   .  #|#  # <  #|!#5   #| !#41###| #! 5#| !#7;|! 4$||! 6$|||   @1;2r2ururulru3l;13;q5',
+         '!#9|#   1  .#|#   # > #|#>v #   #|##  #.  #| # ##v# #| # !#4 #| ###  ###;|||   $ @|! 6$|! 71;2r2dulul2u2ldl2dr2ulu4r;19.2;q9',
+         '   !#5|!#4   #|#  #v  #|# ^#  ##|#  1   #|# ##  ##|#.<#.  #|!#8;!|4! 4$1|! 4$@;uldu2l2ul3d;19.3;q8',
+         '   !#4|!#4  ###|#! 4.  #|#   v.v##|# #  >##|# 1  ##|!#6;|! 51|  $|  $@;ururdl3d3l2urlu3rurdl2dlulu2r;21.5;q10',
+         '!#8|#! 4v ##|#! 5^ #|#v! 6#|# ^ ### #|#  1!#5|#. . #|!#6;||! 4$||| $|   @1;rl5urdrdlul3d3u2l3d;21.5;q8',
+         '!#8|#  .   ##|#1#! 5#|#   #  ##|##! 4# ##|#  <^. v #|# #! 6#|!#a;||! 5$|  $|||   1   @;4lr2ul3u2r3d3u4l2drdr2u;21.8;q8',
+         '!#a|#  1.! 4#|#  # ^   #|# ^! 6#|##! 7#|# v  v   #|#! 5.###|!#8;|  $||! 81|! 4$|| @;2r3u5r4l2dld2rl2u2l2ulu2r;22.8;q8',
+         '  !#6|  # ># #|### v  ##|# #! 5#|#  #  #1#|#v.! 5#|#  .  > #|!#9;|   1||! 5@$|! 5$;2l2u2d2rdl2d3ru4l4r2ulul2du2r2d2luldrdl;25.9;q12',
+         '  !#8| ##   #v #|##<   1  #|#  #>! 4#|##   .## #|##  >.##2#|#! 5!#4|!#7;||! 5$| 2|! 81|   $|  @;2u3ru3rd2u3lu2ldrur3d3ldrd2rud2lur;28.4;q9',
+         '   !#6| ###.# ^#|##   1 .#|#  v # 2#|#! 7#|###! 4##| #   > ^#| !#8;|! 61||| @ 2|! 5$$;5r3u3d2l2d2r3u2dlul2u2r2d3l2dr4u;31.2;q10',
+         '!#9|#. < v  #|#.! 6#|#! 4#1 #|# #! 4##|# #v   #|!#8;||! 6@1|  $ $;rdld2lud2r2u3lru3l2dru2ru2ld2r2dluru2l;31.6;q10',
+         ' !#6|##.1  ###|#  #  # #|##  #  v#|# .#  < #|##! 4< #|#! 7#|!#9;|  1|! 5$|! 6@||! 4$;l3d2lul4u3r2d2u3l5d3ruld2l5u2rdr2dldldl4u4d5ru4ldlu;32.9;q14',
+         '!#8|#  < 1 ###|#! 4#  .#|#2#! 6#|#! 8#|#! 4v ^##|##  >.###| !#6;|  1| @ $|||   $2;urdr3dldr3u3r2u2ldld4rdrud5l2dr;34.5;q11',
+         '!#5  ###|#   !#4 #|#! 8#|# . #  > #|##^! 6#|#   ## ^ #|#.  1   <#|!#a;!|4   $  $ 1| @;r3u3rd3rd3l2u2l3d3u2r2dl2r2d4lur2ud2r2u2luld;35.5;q12',
+         ' !#4  ###|##  !#4 #|# # v.#  #|# # . #1##|# #! 4< #|#  >! 5#|#  ##v  ##|##  2  ##| !#7;|||! 52||  $|  @   $|! 61;lu3r2urdrdl2dr2u2ru3l3d3l2u2rudr2dr2u2ru2ldl2u;35.8;q16',
+         '!#7|#  #  ###|#! 4#  ##|#  # . . #|#  1. < ##|#  #  > #|#< #  # #|#  <>  ##|!#8;|||! 4$|! 51 $|! 4$||! 5@;3ud2ru5l2u2rdrd2l2r2dlur2ulu2ldl2dru2rdrul2u2ldld2r;38.5;q11',
+         ' ### !#5| # ###.  #|##2# ^   #|# <! 4#<#|# . #! 4#|##   1   #|##   #   #|#.   # < #|!#a;|! 72|| @|! 6$$|||  $   1;d2ru3r2drdrd2luru4l2dl2u6ruldl3u;39;q13',
+         '!#a|# .! 41 ##|# # # ##  #|#   v#  . #|#! 8^#|# ##.! 5#|# # ^   ###|#! 4>v #|!#9;|! 4$|| 1|  $! 4$|||  @;l4ud4rd3r2u2ldrd2l3rudr3ulu5l;40.2;q11',
+         '!#9|# ##! 4##|#! 4^   #|## >  ^###|#! 6#|#1#  .##|#   . #|#   >.#|!#7;|! 61|! 4$||  $|! 4$|   @;2urur2ur2l2dr3d2lurd3l2uru2r2dur2d3ulu2l2d2rurd;40.4;q11',
+         '!#7|#! 4.##|# #.   #|#1##2# ###|!#4 >   #|###>! 4<#|#.! 4> ##|!#9;| 2$| @! 41|||! 6$|! 4$;u2rd3r2drd2ldl2u2d2l2r2u2r2u3lurd2r3d2l2ud2r2u2l;40.4;q12',
+         '!#9|# . <1  #|# v  #  #|#! 6.#|##  v   #|##  . # #|#<! 4# #|!#9;|   @||  $   1|   $|   $;2d3rdl2d3lur2u3r2u5l2d2rud3r2u3l;41.2;q10',
+         '!#4|#^># ###|#  ### !#4|##  .1.  .#|#! 4##v# #|#! 4#  ###|#^v  # ##|#! 4# #|!#8;||! 61|   $! 4@|  $||   $;2lud2l4dlud2l3u2rlu6r5ldl3dr3ulu3r2l2dru;41.5;q15',
+         '!#7|#   >.##|#   ## #|##  .  #|#^  <  ###|#  .   2 #|!#4 v<#1#|   ##! 4#|! 4!#6;| @|! 61|  $  $|   $||! 42;d2r2dld2rdurur2udld3l2ulu2r4d2r2d3r2u4lru2l3ur;42;q13',
+         '!#a|#v<.! 4>#|#   ^ # .#|#! 5.  #|##   ^ #1#|#! 6# #|# #  #   #|!#a;||! 5$|  $||   1  $| @;u2rululurdrudr2urdu2r2dr3d2lu2l2u3r3l2d2ru2d2r3u;42.7;q10',
+         '!#a|#! 4. . #|# < v.   #|#1##! 5#|# > > ## #|#  ^#  # #|#! 5!#4|## #! 5#| !#9;|! 6$||! 6$@|! 81||   $;rdu2lulur3ld2l4d3rdru2l2u2r2uru3ld2lu3rld2l4d4r3u;43;q16',
+         '!#a|#  ^^! 4#|#.! 7#|#  v #1###|##! 6##|#  . #   #|###! 4< #|  # ##   #|  !#8;|  @|||! 51$||! 6$;3d3rl2u2r2drdrd2l3ud2l2drl4uru2rd5l2d4rd2r2d2l2uru3l2ul2d;43;q17',
+         ' !#9|##   2 # #|# <! 6#|# #1#<#  #|#   <! 4#|#..! 6#|!#4 .vv #|   ## #  #|! 4!#6;||   $|! 71|! 7$|! 6$@||! 82;r2ulrd6ld3ru2rdluldu2r2u3lul3d2u2l2d2r2u4r3d4l;45.1;q13',
+         ' !#8|##>   #.##|#! 4#   #|#.! 41 .#|# < ^ #  #|# >   #  #|#! 4##  #|!#a;||  $||! 7$@|! 4$|! 71;2dl4ud2l2dldl2udr2uld2l2u2rdlururdld4r;45.3;q15',
+         '  !#6|  #^  v###| ##! 6#| #>   ##2#|###^   > #|# 1! 4# #|###! 4..#|  #  #.  #|  !#8;||! 5$$ 1|||! 5@2|! 7$;ru2r2u5d2l3ulul2ur4du3r2u2l2r5d2lurlu2ld2r2ulul2ur4dldrurd;46.8;q14',
+         '! 4!#7|   ##  #. #| ###v! 4##| #^   v.  #|##! 5^  #|#! 9#|#   > #   #|### . 1  ##|  !#8;!|4! 4$ $ $||   @|   1;d3urur3du3r3u2l2dldrul2u2rdr3dlu2d2l2u2ru;47.3;q12',
+         '   !#5|!#4   #|#   ..1#|## < # ##|#v! 5<#|#! 4# ##|# <  #. #|!#9;|! 61|||  $|   $$|   @;rud3lu2rur3u2rd2l2drlu2ldr2dr3u2lu2ru2r4du2l2d3lu2rdr3u;48.3;q16',
+         '!#a|#   <##  #|# >! 4#1#|#   ^#  .#|##   #  ##|#! 5#  #|# >   2..#|!#a;|  @|   21$||  $|! 7$;rdrl3dludrd4r2ulurlulr2dr2d2lulul3u2l2drlu2r3d2ld6r3ulu2l2r2dr2d2lululu2l2u2r4d2ld5r;48.6;q23',
+         '!#7|#   < ##|#! 4^ #|#! 4# ###|# v   1. #|#  ^ .#  #|# #! 6#|#.# > #  #|!#a;|| $$||! 4@|! 7$|   1;2dl5uldul5d3u2rd4rdrd2lr2u4l2urdld3rldldld2ru;48.6;q16',
+         '!#d|#>   ##   v #|# # ^ #! 4##|#.<  .! 6#|##! 4. #2###|#  #<! 7#|#! 7#  ##|#  #v ^ #   #|#  1   . #  #|!#d;||! 7$|   $! 51|! 72|! 9$|! 7@||! 6$;3u2r2dr2dluru3ldludl2dr3ul2u2l5r2uldrd2lr2d2lulu2l;49.7;q12',
+         '!#a|#^<! 5.#|#   >   .#|# #! 6#|#! 6###|#   ## ###|#1#! 4^ #|# 2  .##<#|!#a;|! 6@|! 5$|! 81|! 52||! 4$|   $;3dlu3r3lu2dr2d2l2r3u3l2u4r2dld3ld2l2d2r4u4drul2u2l2u6r;50.6;q16',
+         '   !#5|  ##   !#4|###<! 5.#|#   v  >. #|#! 6>  #|#v# ##1#  #|#>! 5# ##|#   .  ###|!#8;|||! 5$   @|! 5$|! 91|! 5$;2d3u3l4d2l2r4u2l2drud2l2dldru3r2ulur2u2ld4r2ldr;50.8;q13',
+         '! 6!#5|!#7   #|#.##<!#4v#|# >   1.  #|#! 5#   #|# .   #   #|#! 5#^  #|#< #  #   #|!#b;|! 9@|||! 81|   $$|  $;3dlu3l3dl2udl2u3rld4l2drudr2uldl2u2d4r2dluru2l;51.1;q15',
+         '!#b|# . #! 4.#|#>^   #  ##|#! 5#1# #|#! 4#.   #|#^ >! 6#|##! 5## #| #>>  !#5| !#6;!|4! 8$|! 4$|   @$|! 51;rdrul2udrdru3ruldl3u3d3lul2u2rd2ldluru2ru3r3l2d3lu;51.1;q16',
+         '!#9|#. 1 .  ##|# v#  <  #|#! 5^v #|#   ##   #|#.  <! 4#|#  #! 4##|!#4 ## #|   !#6;|| $! 5$||! 8@|! 7$|! 41;2l2d2lruru2rd3lru2r2u3lu4ldu6r4d4lu2l2dr2uru2r2u4l3d2rurudld2l3u3r2d2ldl2u;53;q18',
+         '!#a|# . 1! 4#|#  # ^ . #|#! 5# ^#|# #! 6#|# <   ^  #|#.! 7#|!#a;||| @|! 5$$|! 7$1;3d7rudl3u3d2lul2urdl2d3r2u2ldl3udr2u2lr3d3r2d5l;53.1;q16',
+         '   !#8|!#4 >  > #|#! 5< 1 #|#.! 4>   #|###! 4#  #| ##   >#  #| #  .  <#2#| ###  .   #|   !#8;|! 61| @|! 5$||! 92|! 4$|! 5$;3ru3r2dr2dr3u4l2dldldrd2ruldl3urd2u3lr3drd2rul3u3r2dr2d2l;53.5;q15',
+         '!#4 !#6|#  ###! 4#|# #! 5^ #|#   #! 4<#|#! 5#1# #|#.! 7##|# .< v< > #|#.! 4#  ##|### #  ###|  !#6;|! 61||  $   $|  $|! 5@;3urudrdlul2du2r2d4lrd3l3url4d3r2u2lru2r2u2l2dul3d2u2rdluld2r2d2l;54.3;q16',
+         '!#9|#! 5< ##|#   ##   #|#! 7.#|#  #   <v#|#  #1#   ##|#  >! 6#|#.##. >   #|!#b;| 1|  $! 4@|||  $! 5$;u6ldrurdld4ru2r3d2l2url3drd2ru4lr2u2l2d3u2ldl2dr2ul2u2rdlul4d;55.5;q20',
+         ' !#5|## . #|# < >!#5|#   # . .#|#v#! 4> ##|# 1.! 4^v#|###! 5###| #! 5##| !#7;|! 4@||  $$|! 41|! 5$|! 4$;l3drdrdl2r2ulu2rld3l2u2ldrl2d4rdr2u3l2u3dr2dlu;56.6;q17',
+         '!#9|#  # 1  ###|#.. .#v   #|# >  2! 4#|#^   #  # #|#! 6## #|# ##   v >#|!#4! 6#|   !#8;| 1||! 4$||! 6$| 2  @$;u3ld5u2d2r2dr2drurud2l2ul2uru2r2d2ldluru2lr3drd2r2udldlu2ruru3l2r2d2lulu2d3r2ur2u3ldl2dru;56.9;q16',
+         '  !#6| ##v # #|##! 5###|#! 4^ . #|#! 7^#|#>^ #. .##|# < # #  #|#   1  # #|!#a;|! 61||  $$|||   $ @;4urud4ldrurdld3rdrud2l2d2lud2r3ulu3ld4r2ur2dl3d2l2u2d2r3u2rdluldulu2ld3r2ur2dldru3l3d2ru;57.9;q22',
+         ' !#9| #  ## . ##|###! 7#|# vv! 6#|###.  #  ^#| #< v  >. #| # #! 5##| ## # ##  #|  #.  1   #|  !#9;||! 4@$  $|! 7$|||! 8$||! 41;4dr2dlr5u2rdr3drd5lr5ulurd2r2uldrd2luldrdlrd4r3ul2dulu;58.3;q18',
+         '!#c|#>  ## #   #|#vv! 4##  #|##  >  1   #| #! 5#   #|## ..<  ^ ##|#! 9##|### ###2#  #|  ### #.  ##|! 6!#5;|  @   2|   $! 5$|! 8$!|4! 91;rd3ru5d3rd4u2l3r2uldrd2ldr2d2lulul2ur3d2ld2rur2dur3ulrdr2d2lulul2ur2d2u3l2dr2d3ru2l;59.2;q19',
+         '!#b|#  .<   #.#|#  #  #   #|#! 6>  #|#.#! 5#1#|#  #^! 5#|# <  #   ##|#! 4#^   #|!#b;||  1  $|||! 6$$||! 8@;u2lul2u3lud3ru3drulu3rulu2l4drd2ruldluru2ld4r3u2lu2l2d4l4d2rur2uru3luld3rurul;59.2;q19',
+         '  !#a|  # ## . ^ #|### ###.. >#|#  2# #  v #|# #! 6. #|#<   #  >  #|##   #  !#4|# #^  #1#|##  #   ###| ##! 5^ #|  !#9;|||! 8$ 2|! 5@   $1||! 4$||! 6$;rd4ru2ludl5d2lurdr7u6d2lulul2u5r5l2drulu3rdr2u;62.7;q22',
+         '!#a|# ..#! 4#|#   1! 4#|##.##   <#|#  ^  ^ ##|#<   ^ # #|#! 8#|#! 6# #|!#a;||! 6$|  1||! 4$   @|! 7$;d2ld2lulul3u3r2dldl2d2ru2lururu2ru4l2r2dl2dr3uru2lr2dld2l3ulur4d2rur2u2l2r2dld2l3u3dr2dl3u;62.9;q22',
+         ' !#a| #  ##! 4#|##  > >  ##|#! 9#|### #  #  #|#..! 41 ##|#v>! 4#  #|##.<  ##  #| !#a;|   1||! 4$$|! 8$||! 8@;3u2l2d3l4ud2r3d2ulr2drdluldrdl2ul2ul2ur3du2r2d3lr3u4rurdldl2d2ruru3l2d3l3u2r2drd3ldrdl;63;q25',
+         ' !#7|## #   !#4|#  1! 6#|#< #! 5^#|# . < #   #|##! 5!#4|### .! 4#|#! 4. ^<#|!#a;|| 1  $  $|! 4@$;rd3l2ul3rur5d4u2rdlul2du2rd2r2u3lul2du3l3drd3ru2ldlul3u2rdr2du2ld3rdl;63.4;q23',
+         '!#b|#   >! 4<#|# ^v! 6#|#2# #  ## #|# # .! 5#|#..  #  < #|###  #! 4#| #   1 !#4| !#7;||! 5$  $|   1  $|||! 4@|! 62;2ulu4d3r3u3r2u2lu2l2d2u2rdluld4r2d5l5r2u3ldu3r2d4lr3d2l2u3l4u2r4dr2d2r3u2l2r2uldr4d2l2u3l4u2r3drd2l2r2dlurul2d3r3ul;63.6;q21',
+         '!#b|#^   #  . #|#! 4# <  #|#v#  #   ##|#! 41! 4#|## > # . .#| #> ##  # #| #   #  # #| !#a;||! 6$ 1||! 4$ $ @;2ud2ld2l2u3l2d6rurdldrldluru3l2u3l2d6rur2u2l2drd3l2rd2r3u2d4l2u3l2d5rurd;64;q31',
+         '!#8|#! 6!#4|#.1   #   #|# #^  < ^ #|#<! 6. #|# #   < # #|# #  .# > #|### # # #.#| # !#6 #| ###! 4###;||   @|! 7$|! 4$$   1||! 4$;r2dl2druru4r2u2ld2ld3r2ur4d2u2ld4lurud3ru2lu3l;66.2;q19',
+         '!#a|#  #..   #|#  ^ #  ##|#   #   <#|# # #! 4#|# < #! 4#|#   1   ##|#.  #  v #|!#a;!|4 $ $ $||! 61@;l3ul2drd3lu2l2u2rdul2ul5d4rdr5uru2lr5d5l3u2r2d2ld4rdr5urul;66.7;q34',
+         '!#b|#.##  1   ##|#.##  #^#  #|# <   # !#4|#  # ## ## #|#! 5# # v#|# v  .# ^>##|#! 5# ^##|#! 4.# ##|# #  # ##|!#8;|||! 4$||! 4$|   $   1|   $|! 7@;7u2ldld3l4d3rurd2ul2u2d2l2drurul2d2l5u5d2r2ul2dl4u2d3r2ur2ul4dldr;69.9;q24',
+         '!#b|#  .# ##^ #|#.! 4.>  #|#! 4v# # #|#  # .  # #|#! 8<#|# # ^#2!#4|#   ## #|##  >1 #| !#7;|! 51||   $2|  @|! 5$||  $   $;2u2rdurudldlrd2rd2l3u3l2dr2ulur4dl2drdrud3r3uru2ldl2ulu2rld2l2d3r4l2d2ru2d3r3u4lr2d2l4u2d6rul;76.3;q28',
+         '! 5!#4| ### #. ###|## ###.>  #|#! 4#^.#2#|#! 4#  . #|#! 4>  >##|#! 7###|# <  #< 1 #|!#b;|||   2|   $|   $   $|! 5$ @| 1;3l3u2ldrld2r2dlu4r2u2d3lu2rdrud5lu2rd2r4u3r2d2ldl3u3r2d2l2d3lu2rdrud3lul2urdldrd2r4u3r2d2ldlu2d2lu2rdrulurlu;82.6;q29',
+        ],
+        // ── 20 · Grand mélange : grand carton, dalles, deux archivistes, sans lumière : 80 niveaux
+        ['1,2,3,21,4,22,23,24,5,25,26,27,28,29,30,6,7,8,31,32,33,34,35,36,37,38,39,40,41,9,42,43,44,45,46,47,48,49,50,51,52,10,53,54,55,56,57,58,11,59,60,61,62,12,63,13,64,65,14,15,66,67,68,16,69,17,70,71,72,73,74,75,18,76,19,77,20,78,79,80',
+         '!#9|#  ..#  #|# .  #  #|#! 4=  #|# _# #  #|!#9;||   []  &|  @$|! 4$;dxd3lx3uxudlu2l2dru;24.5;n2',
+         '!#8|#  =...##|#  #_   #|#  #! 4#|#  #   ##|!#8;|  &|! 5[]|  $|! 6@;2u2lxdl2dr2ulu2r;29.8;n2',
+         ' !#5|##   ###|# _  # #|#! 4# #|#  ..=.#|!#8;||   @  &|   []|  $;lx2d2lu3ld4rxur2d;31.6;n2',
+         '!#8|# . =  #|##. #.##|#   #  #|## _#  #|#   #  #|#   !#4|!#5;|! 5@|   {|   } $|||  &;x2urudx2d2u2l2r2dr2dl2u;33.3;n2',
+         '!#7|#! 4.#|#.  # #|#._ = #|#  ## #|!#7;||  ${|   } $| @   &;urxulxu2dxl2rud3l;34.4;n2',
+         ' !#7|## ..= #|#! 4# #|##   # #|# _  # #|### .# #|  !#6;||  []$|   @||! 6&;dlx4u2lduld2lxudxrdrur2d;37.4;n2',
+         '!#7|#  #  #|#  #_.#|#  = .#|#  #  #|## #.##| ##  #|  !#4;||| &$ {|! 4}||! 4@;2uxdru2ruxu3l2urdld2rx2d;37.5;n2',
+         '!#9|#   #   #|#  #   .##|#! 5_  #|!#5=!#4|#! 5.##|# #   . #|#! 7#|!#9;|! 5&||! 5@||! 4{$|! 4};rx4dr2dl4ulu2rl5d2lu2r;37.8;n2',
+         '!#9|#! 4#  #|#  #_## #|#  ..=  #|#  . #  #|#! 4# ##|# .#  ##|!#7;|   @| ${|  }   $|! 7&|   $;r4dluldurur2u2ldu2r4d3lur3u2rdxu2l;39.7;n2',
+         '!#7|# = . ###|### ..# #|  #_! 4#|  #! 4##|  #   ##|  !#5;|||! 4&[]|   $|! 4@;xurd2rxlud2rul3u2lxld3l2u3dxr3dru;42.1;n2',
+         ' !#5| # # #| #   !#4|##_  . .#|# #! 4.#|#=#! 5#|#   #   #|### ### #|  ### ###;||   @|| & { $|   }|! 5$;dlx2dx2ux2ru2rul2u2ldrurdld3r2dru;43.7;n1',
+         '   !#5|   #_  ##|!#4! 4#|#  = .. #|#  ###  #|## #.   #| !#8;||! 5[]|! 4$  @| &;ulu2lxu4r2lxd2r2dxru3r3d2l;45.3;n2',
+         ' !#8|## =  # #|# ##  #.#|#..! 5#|#! 6_#|#   # # #|!#9;|  &|! 4[]|   $||! 7@;u5lu4rdrx2rdxu4l;45.5;n1',
+         ' !#7|##..   #|#  .  _#|###! 4#|  #=#  #|  #  # #|  !#6;|||   []$$|! 5@|   &;rux2udx2luxu2r2ul;46.1;n2',
+         ' !#7| #   # #|###_!#5|#   # # #|#   ### #|#. .  = #|# # # ###|#..   #|!#7;|  &||  @|   $|  $ $||   [];xrdxr2dl3r2d2lu;46.2;n2',
+         '!#a|#   ##   #|#! 4#   #|#! 4#  ##|#   .= ..#|###  #   #|  ## #.# #|   ### _ #|! 5!#5;|! 8$|  $ &|! 7$||! 7[]||! 8@;lx2d4rxl5urdl2dxlux2d2r2u2dlxl2du2l2ulul2dld2r;47;n2',
+         '   !#4|!#4. ##|#.##.  ##|#  =.   #|#  # _ ##|!#5   #|   #   ##|   !#5;||! 5$| $! 4{|  &   }||! 4@;r2uxurxd2rxr2urdrdrxl3u2ld2ldlu3ru2rdlr3dl3urul;47.8;n2',
+         '!#a|#   .#   #|#! 4# # #|#..  = _ #|##   ## ##|#! 4##  #|!#a;||  $[]|! 4@|| $! 5&;x2ux3l2urdld4rxrxr4l2urdx2u2l2d2l2r2uxrdl3rux2r2d2lrxd2ldl2ulur;52;n1',
+         '!#9|#! 7#|#._! 4.#|#.! 6#|##  #   #|# !#4=##|### #   #|! 4!#5;|  &|! 5{|  $@ };ulx4r4dxld2ru2r2ldr2u3r3d2lul2u2rdu2ld2ruxuru5l;55.2;n2',
+         '!#9|# ##! 4#|#.##  ###|#  #  . #|#  = .. #|!#4_ # #|  #  !#4|  !#4;||! 4@$| $& {|! 4};dxd2r2dx2rdlul2urdldrx2udxd2lxur3uldr2d2ruldlu2dlx2r4lud3r3ur2d;57.8;n1',
+         '  !#9|  #. #  ._#|###  =! 4#|# # .#! 4#|#   .### ##|# #   !#4|!#7;||   $$|   {   @| & };2u2rx2r2u4rdru;32.1;n1',
+         ' !#6|## .. #|# #  ###|#! 4# #|##  .= #|#_   ###|!#6;|| $  $|  @|  []  &;2r2d3lx2lul2ur2d3lxrudxrdr2u;33.3;n2',
+         '!#7|#..   #|###  !#4| # #! 4#|##   ## #|# .  = _#|!#9;|   []@||  $|   $&;xu3r2dxl4d2lurd2rx2u3ldurx2lur3ul;33.3;n2',
+         '  !#7|### = . #|#  .# . #|#_#! 5#|# # # # #|#   #  ##|!#8;|! 5{ @|! 5}|! 5&$;x2lux2d3lxdu2ldxl2urxu2ruxr2d2lu2l3d2r2u;33.8;n2',
+         ' !#8| #   #  ##|!#4   . #|#..! 4_##|#  ## #  #|#=##! 5#|#! 5## #|!#a;|! 4@||! 4&| []|! 6$;dr4dx3r2dl2rx2ud2r3u3ld2rl3d4l2u2d3ru3r2u;35.8;n2',
+         ' !#6|##  . #|#! 5###|###_! 4#|# =  !#4|###   . #|  ##  .##|   !#5;||! 4$$|| & {|   }@;2ulx2rlxru2dld2r;35.9;n2',
+         '!#9|#  #! 4#|#   #   #|### #  .#|#_  # #.#|#   =  .#|!#9;|| @   &{|! 6}|   $;2r2d2lx3d2lxdxu2lx5rl2ur2urd;36.5;n2',
+         '!#8|# . #  ##|# . #   #|##  #   #|##  =  .#|#_  !#5|!#5;|! 5&| @ {  $|   };u2rdl3dlxr2dldr3ldl2u;36.5;n2',
+         '!#9|#   #  .#|# ###  .#|#   =   #|#_  #.  #|### # ###| #  # #| !#6;|  &   {|! 6}|   $||! 5@;xl3dx2u2lxuxd2lx4rurdrdl;36.8;n2',
+         '!#9|#! 7#|#   _  .#|!#4..  #|  #   . #| ###=## #| #! 4###| !#6;|! 7@|! 5$$||! 4[]||! 4&;3ldxuxlxu2rur2ul2d2u2ld2r;37;n1',
+         ' !#6|##! 4###|#.! 6#|#_..! 4#|!#4=!#4|  #   #|  !#5;|! 4@|  []|! 5&$;2d3lxldx3ru3rd2lrxur2u2ldu2rd3l;38.5;n2',
+         '!#b|#  #! 4# #|#.   #  # #|#  ...   _#|#  #! 4# #|!#5=!#5|#! 8#|!#a;||  $[]  @||! 5$   &;xuxd3ldrdx2ldluxu2r3u3ld2l;38.6;n2',
+         '!#9|#! 4_. #|#! 5. #|#  #! 4#|#=### ###|#! 4##|#.! 4#|!#7;|! 4{|   $}|! 5@|| &;2uxux2dx3u3rd2lul4d3u4r;38.8;n1',
+         '  !#8|###   #  #|#! 4=   #|# .  #  ##|# . ## . #|# _ ###  #|#! 4##  #|!#a;||! 6$||   {|   }|! 4&   @;2ul3uxlul3u2rdluldu4rdx2du3ldl3dlu;38.9;n1',
+         '!#a|# #   #  #|#   # #  #|#.! 4#  #|#.! 4#  #|#  # #_  #|#  .  =  #|!#a;||! 7@|  {|  }|! 7$| &;2dr2dlulx3r2u2l2d5rur2ul2drd4l;38.9;n2',
+         '!#7|#! 5#|# #  _###|#  #  . #|#   . # #|#   .  ##|# # ##= #|!#4   ##|   !#5;!|4 @$  {|! 5}||! 5&;3u2rd2rxruxu4l3d2rdr2udlxul4u2ldrurdldr;38.9;n1',
+         '  !#5|###  .##|# ## . ##|#  # _  #|#  #! 4#|#  =! 4#|# ### # #|#. #! 4#|!#9;||| &| $  {|! 4}||! 7@;4u2lxr2d2ruxr2dr2d2l3ud3l2ul3du4r2u;39;n1',
+         '!#9|#   #.#_#|#   #   #|##  # ..#|##  =   #|#   # # #|##  #   #| !#8;||! 6$@||! 5[]&;ux2d2l2ulxdlduxr2u4d2r2u;39.1;n2',
+         '!#6|#! 4#|## . !#4|#_ . ## #|#.   =  #|# #  # ##|!#8;|! 4&|  $ @|! 4{|! 4};ld2lxdl3drurx2r2urduxl2ulul2du2r3dlul;39.1;n2',
+         '  !#6|  # #  #|  #  . #|###_   #|# =  . #|# #  .##|###  ##|  !#4;|   $|   @|| & ${|! 4};dxrxd2uxrurx2dxlxlxdr2dludxrdr2ulur;39.3;n1',
+         '!#5  ###|#   !#4 #|#! 4##  #|# ..  #  #|# .   =  #|## _## # #| #! 4!#4| ##   #|  !#5;|||! 7$|   []|! 8&|! 4@;l2udx3uldrd5l2rul;39.3;n2',
+         '!#9|#  ..  .#|# ##   _#|#! 7#|!#4 #=##|   ###  #|! 5!#4;| @   []|! 5&|  $;3r2d2rurxdrdx3lu3l2d4rxur2u2ldrdru;39.7;n2',
+         '!#7|#! 5#|#! 5!#4|##! 4#  #|#! 5## #|#! 5=_.#|#   ..## #|!#a;||   $|| &|! 4[]|! 8@;ulxr2u2rur2dl2d2urdldrxrux2r;39.7;n1',
+         ' !#8|##_  #  #|# # ## ##|#   .#  #|#  ..#  #|#! 4# ##|## # =  #| !#8;|! 4@||   $  &|  {|  };2lx3dlxr2d2lxlulurul2drdxd2r2uxulu2lurxd;40.1;n1',
+         '   !#6| ### #  #|## ### .#|#! 4=  #|# _  #  #|#! 5..#|#  # #  #|!#9;||! 6@|  &|! 6[]|  $;xdl2dr2ux2du2l2d3l2u5rdru;40.4;n1',
+         '!#7|#   # ###|# ### = #|#.!#5 #|#! 7#|#! 4.  #|#.   ._ #|!#9;||! 5&||! 4@| ${$|  };2d2rx2r2d5lx3lururxld3ru2ldlu;40.6;n2',
+         ' !#7| # ..# ##|###  =  #|#   .#  #|#! 4#_##|#! 4#  #|#! 4#  #|!#9;||   $||  []|! 6&@;x2uxluxu2luldrdlr2d3lurdr3u2d2lu2r;40.7;n2',
+         ' !#9| # ## .  #|##  ##   #|#  ###   #|## ### _.#|#! 4=   #|### ##.. #| #  ###  #| !#4 !#4;||! 6$| &! 5@||   $  []||   $;2duxr2d3rxdrdx2ruxu2l3u;41.1;n1',
+         ' !#6|##. ..#|#! 4##|#! 4#|!#4=###|  #._  #|  ### ##|! 4###;|| &$[]|   $||! 5@;lxd2rurdxrxdxlxu3lururl2d2ruldlu;41.1;n1',
+         '!#4 !#5|#  ### _ #|# #  #   #|# ## #  ##|#! 4=  .#|#  # #   #|#! 4#.. #|!#a;| @|! 6&|! 6[]|   $;x2d3urx3d5rdur;41.2;n1',
+         ' !#7|##.! 4#|#..! 4#|#! 4_ #|!#4=###|#! 6#|!#8;||   $  @|  []||! 5&;dlxlux2u3ldldr2u2rdluxu2lud3ru2l;41.9;n2',
+         '   !#7| ### #   #|##   #   #|# #  = . #|# # ##  .#|# #  #  .#|# _ ## ###|# # !#4|!#5;|! 8@|  &! 5{|! 8}|! 6$;xr4dlxl4dluru3lu2lxr3ur2uxr4dlxdld3r2u2r2d;42;n1',
+         '!#8|#   #  ###|### #! 4#|#   =  . #|#   # #  #|# #_# #..#|#  ##.   #|!#a;| @|! 6$| &   []|! 5$;2r4dx4r2d2url2urdr2d2u2ldr;42.6;n1',
+         ' !#7|## _   ##|# . .   #|!#4   ##|#! 4.  #|# #  .  #|#=   #  #|# #   ###|!#7;||   $|! 5$|   {|   }|! 6@| &;5u3lxu3r2urululru2rdl3dld3l2u3r;42.7;n2',
+         ' !#9|##! 7#|#! 4_=  #|#! 4#   #|#! 4##  #|# # . #  #|###.. #  #|  !#8;|! 8@|! 7$|   []|   &;3ldxl3u6rdldxl3d4u3rd2lul3d;43.1;n2',
+         '!#9|# #! 5#|#.. #  ##|#  #! 4#|#   # # #|#  =  _.#|!#9;|! 4@|! 6$|! 6$| []| &;r4drx4r3uxr2ulr2d3lx2dxr3l2u2d4r;43.1;n2',
+         '! 4###|! 4# #|!#5=###|#! 5. #|#! 4_ ##|### ..##|  # ###|  ###;|! 5&||   []| $  $||   @;u2rux2dxrxdxuluxd2lulur2d2ruldludx2d3lu3r;43.2;n2',
+         '!#a|#   # #  ##|# ## ## ..#|#.! 4#   #|### # =   #|# #   # ###|#   _!#4|## .  #| !#6;|||! 7$[]|! 8@|! 4$|   $|! 5&;xluxud2lxdxlu2l3d3u2r2dldl2ud2r2u3l;43.6;n2',
+         '!#8|#  # # ##|#.. .   #|###_  # #|### #=###|#! 7#|##! 6#| !#8;||! 5[]|! 4@  &||! 6$;lxu3ldr3d2ruldl2uxru2rxululxl;43.9;n1',
+         '!#5 !#4|#. _###  #|# #  # # ##|#! 5##  #|#! 4.#  ##|#  # .#  #|#! 5=  #|#   # #.##|!#9;|  $|   {|   }! 4&| @||! 7$;u2r2ux2dld2l3ulrxdulrdr4d2l2ur2urdldr;44.4;n1',
+         '!#9|#   # _ #|#   =  .#|##  # . #|#  ## . #|### #   #|  ###   #|! 4!#5;|! 7@|! 5$||! 5{|! 5}&;lx3u2lx5dl2uxrurdux2u2lu2ld5r;44.7;n2',
+         ' !#9| # ...= _#| # #  #  #|##! 4#  #|#! 5# ##|#   # # ##|# #   #  #|!#a;||! 4[]|||! 5@ $|! 7&;x3ur2ux2u3l2u5rx2dldxr2dlurulrx3u2l2d2ul2dl3d2r4u;45;n2',
+         '   !#8|   #! 5.#| !#4 .## #|##  # .. _#|#   #! 5#|##  =  #  #| ### #! 4#|   ##  !#4|! 4!#4;|! 8@|! 9$||! 5{|  &  }$;2l3d2r2d2l2uru2rx3r2urlxu4d3l2u;45.4;n2',
+         '! 4###|   ## #|!#4  !#5|#  .=  .  #|## _#  .  #|### #! 4##|# # #   ###|#   # . # #|!#b;|||! 6{|! 6}|! 6$| @! 4$&;d2r3uxuldl2uru2l;45.7;n1',
+         '!#8|# _! 4##|## ##=# #|#  .! 4#|#  .! 4#|#  .##  #|#! 4## #|!#9;|! 5&@||! 4{$$|! 4};x3lxl2dx2dlx2l3rd2luldrxr;46;n2',
+         '!#6|# ##.##|#   . #|##   _#|#  .  #|#   #=#|### # #|  !#5;|| @$|  {|  }||! 5&;2rd2rx2ulululxuluxrd2rx2dl2d2lurdrulurxdlu;46.2;n2',
+         '!#7|# #   ##|#  .#  ##|#_  =   #|#.. #  ##|#  .# ##|### # #|  !#5;|||  $@ []&|   $;u2l2drulx3lxuxlrxdurdrd;46.3;n2',
+         '!#7|# _  .##|#! 4. ##|#.#   # ##|#.# # #  #|# ##  #  #|#! 5= ##|#   !#5|!#5;|   @|||! 5{ &| $   }|! 4$;lx2d2l3u3d2ld2l3u3d2ruldl2u;46.6;n2',
+         '!#5 ###|#   # # ##|##  ###  ##|#! 4#! 4#|#   ###. _#|#   .##.# #|###   # ###| #! 4= . #| !#a;||! 7@{|! 7$}|  $|||  $ &;4d2u2rx3r6uxuldl2dx2drdrxd2lulul2uldld2r;47.5;n2',
+         '!#8|#  #   #|## =   #|#  #_ .#|#  # . #|#  # .##|## #   #| !#7;|! 5$|! 5$| &|! 4{ @|! 4};u2lxru2rx2r2uxr4dlur3u2lxdl3dluxrur2d;47.8;n2',
+         '!#5|#.. ##|#! 4!#5|# #  ##  #|#  # ##  #|# ..  =  #|#  #  # _#|#! 5## #|!#a;|| []|||! 7@|! 4$$|! 8&;xux5l2d3rud3l2u4rxludrxl2dluru2l5r2uldrd4l2d2lul4u;48.2;n2',
+         '!#9|#! 4## #|##   #  #|##_ #  ##|#   ##  #|# #! 5#|#.   =  #|#.   #. #|!#9;!|5! 4&|  ${|   }@;xrx2ulu2l3d2r2lurdru2l2uruxd2ldxdrd2ulxlu3rurd;48.5;n1',
+         '!#a|#   ..## #|#! 5#  #|##! 4= _#|#! 5#  #|#.! 4#  #|#! 5#  #|#   # !#4|!#7;||! 4[]|! 7@||  &  $;rxd3r2ulu2rxuldux2r2dlurulrxd2lud2lul2drdl;49.6;n2',
+         '!#b|#. #  #.. #|#! 5=  .#|# ### #   #|#! 5# # #|#! 5# # #|# ##. #  _#|# !#5   #|###   !#5;|! 9@|   []||! 5$| $  $| &;5dx4u5rx3uludr3dx5l2d3rdr2ud4l2u7r;49.8;n1',
+         '  !#7|  #  # _#|### ### #|#! 7#|#.! 4..#|!#6= #|! 5# ##|! 5###;|   @$||! 6&|  [] $;xr2ux2drdru4ldru5r2dlulu3ld2rulux2d3lrxdrd2l3r;51.4;n2',
+         '  !#5|### . #|#  _. ###|# .! 5#|###  #  #|  #=## ##|  #  ###|  !#4;|| @$| & { $|   };2ru2rdldxu2rlxr2u2ldxdr2dxu2r2dlr2uldrx2ulurxd2l;54.2;n2',
+         '!#5 ###|# # ### #|#   #.. #|#.  #  ##|# _ #   #|## .=  ##| #  ## #| !#7;| @||! 5[]||! 5$$|! 6&;3drxu3l3rdxr2dlu3r2urdrxu4luxld3l2ulr2d3r2uldrd2l;55.7;n2',
+         '!#a|#  # #   #|#! 4# # #|# # .=  ##|#   ##_..#|# #  #   #|#.###! 4#|### !#6;||  $|   $|  &|! 6$[]|! 8@;2luxl2u2r2l2d2ruru2lul4du2ru4rxu2drulux2l;60.2;n2',
+         ' !#4| #. !#5|##   #  #|# .  =  #|# . _#  #|###  #  #|  !#7;||   ${  &|! 4}|   $|   @;rulu2ld2rul2ur2d2lxd3ldlrul2dxdrlxur2ululd2r2dluruluxr2u2rdl;68.9;n2',
+         '  !#8| ## _##  #|## . .# ##|#! 4.#  #|## #  =  #|##   !#5|#.   #|!#6;|! 8$|  & {|! 4}||  $|  $ @;xdlx2l2uxrururxd2ru2rx2du2ld2rurd3l3d2r2u2dxluldxlul2ur2urx2rxdldr2l3d2r3ulxl2uluxl2d2rud2l2u2r;81;n1',
+        ],
+        // ── 21 · Grand mélange · difficile : 100 niveaux
+        ['1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100',
+         '   !#8|!#4~ ~~ .#|#~ ~  ~!#4|# ~  #! 4###|#.! 5~ #  #|# # # #!~4##|#! 5#  ~  #|## ##   # .##| #  ~   ~   #| #  ~#  ~~###| !#a;||! 5@| H|||  $  $;l2d3l2d2r4u2ldrdr2dl2d3r3u3d3l2u2rl2u4r3d2l2ud2l2u3ru2r2dlu2dr3uldl2ulu3r2l3drd3rd;63.4;q20,mchq',
+         '!#d|#  >! 8#|## >#! 6.#|#v^#   # >  #|### >#! 6#|  #  ^! 5##|  ##>   ### #|  #! 9#| ## #! 5. #| #! 9##| !#b;||  @||! aH!|4! b$;u3r2dr2d4r2uru4lul6dld2ru2rdrLdruluLldrd2r2u2ldr2l3ulu3rdr2ud2l2u2r;64.1;p2,mshp',
+         '   !#6| ### 1  ##| #   #   ##|##  #! 5#|#! 4#   ##|##   #  # #| #  ##. # #| !#4! 5#|! 4##! 4#|! 5#  ba#|! 5!#6;|||! 7B|  1||  @|! 8A|! 7$;4u2ru2rdr4dl2drl2urdl2d3r2ulr2dlud2lurl2urdl2d3r2u2ldlu2d2rl2urd;64.4;q17,mkoq',
+         ' !#c|##! 5#! 4#|# # .! 7#|#   #! 6>#|#>#  v! 6#|#! b#|#! 5# <   #|#  ^   #>   #|#  <  #! 5#|#! 6^  . #|!#d;||   H|! 7@!|6   $;ulu3l3dr5dRulUu2lu4rl4dl3ulu2rlul2u2rdrd2rdrd2l2uruldluru2l3d4rur4d;64.4;p2,mshp',
+         '!#a|#! 4##  ##|#   #  O  #|#   O  !#5|# #   #! 4#|# # .  #   #|### .  .  O#| #! 7###| #! 8#| !#a;||   {|   }|   $|! 9$$||! 8@|! 4$;3urdur2d5ldl4ul2dr2dldr3uldr2d2lu4rdrul2ul2u2l2u2ldrur4dr3d2lurdru;64.5;q27,mtgq',
+         ' !#b| # #  #^ #^#|## <  #  # ##|#   .! 7#|#  ^  ##   ##|##  !#4! 4#|# ##v### # v#|# ##v ^# #  #|#.! a#|!#d;|||   H! 5$@;d2lu3lu3ld2rdru3rd2ru6l2urdld4r3lu3ld5rur5d3u2ru5l3r2d2r3d8l;64.7;q36,mshq',
+         '!#c|# # O  O#  #|#~  # #! 4#|# #~#  #   #|#  #   ~~  #|#! 4.. ~ O#|#! 4#~  #.#|#  ~#~! 5#|#! 6~ ~##|!#b;||  $|! 5$||! 9@||  $   [] $;l3dlud5l2ulu9r2d2ld2l2u2drur2u2l2drulu3rurd2l3d5l3ur;64.7;mtcg',
+         '!#c|#  #v   b v#|#   ## # # ##|#! 4>! 6#|#  <  #! 5#|#  > #  ##  #|##   ^##! 4#|#! b#|# ## #<! 4##|!#7a ^ #|! 6!#6;| @|||  A|||! 4B;4drulu3r3dld6rdr4u3d6l4u3rl2u2r2drd2ru2ldr3d6l4u3rdr2u2drur3drd2luldrdluld;64.8;q32,mskq',
+         '!#d|#T ## ~! 4~#|# ~ ##~ ~. ~#|# ~   ~#~   #|# ~ . #~! 4#|# ~##~~#! 4#|#! 4T~   ###|#  # ~! 4#|#! 5#   ##|# ~ ~###   #|!#6 !#5;|! 7@| $||! 5$;dr4d2lululu3l2urd2r4u2ld3lu2l2udrd2r4u2ld3lul5dld2rdruruR2ulu4l4u2druld4rdr5ulu2ld2ld2l2urdldr;65.3;p1,mcpm',
+         '!#c|#! 4#! 5#|# #  #! 4##|##   =  #  #| # # #! 4##| ## _## # ##| # # #  #  #| #  .#  #  #| #  .##  ###| !#9;|! 4@||! 7$|! 7$|||! a$|   &;xur2ux2d2rdrul2u2rdluldrd2lrdrdx2ul2ur3du2ru3r2dlr2u2ld3ldx2ud2r2u2luldrd2lxu4d4ul2ur5d;65.4;q26,mbqx',
+         '! 6!#7|!#7! 5#|# #   #  > ##|#^! 4<! 5#|# <#<  v! 4#|# v## #  # .#|!#4! 5<#.#| #! 7#  #| !#5  ## .#|! 5## #   #|! 6!#7;|! 9@|! 8{|! 5$  };r2d2l2ul2d2lu2ldrur4dld2rdrulurdr3urur2u2ldl3drurur2u2ldld2rlu2rdldrur4d4u6l4drdrulurdr3urur2u2ldld2rlu2rdldrurd;66.3;q37,msgq',
+         ' !#5|##~~ ## ###|#~##  ### #|# ~ ~   ~~#|# ~~~#~   ###|#! 8~~~#|# ## ~ #   .#|#! 7# ..#|#~! 6~# ~#|#  #! 5~# #|!#d;|||! 5$|! 7[]!|4! 7@;ul4urd2rd4ldlu2l2u4r2d2lud2r2u2l2rd2ru3lul2dld4ru2r2dlu4lu3lur2d4r2ulul2d2ld6rl2u2r2dldrurdu3lurur2dld2r;66.8;q35,mcgq',
+         '   !#8|!#4  #v# ###|# #  a#! 5#|#! 6#   >#|##   T #  ###|# #  ##  !#4|#v   ^#v ## #|# #! 6# v#|#   >! 5T>#|###  b### # #|  !#5 !#5;!|6   B|! 8A||! 4@;l4ur2u2ldrur3dld2rd3r4ur2ul5dld2lur2l4u2rd4l2r3ul2drdlu4l2d2rud2l6u3rd2lu4lr2d2l5ulurdrulurd2rd4luld;66.9;mskm',
+         '!#9|#. .! 4##|# ~! 6!#4|# ## ##! 5#|##~#  #~   ##| #~~  # #   #| ##~#1# ~~# #| #~~   ~ ~###| #!~4## ~ #| !#b;|| 1|||! 5$|! 7@|! 5$;4u6l3r2drd2l2d3r3l2u2rdu2l2d2r3ul2u3r4d2r2dluruldl4uru2lu2l4dr2d2r5u2l2r4d2r2dluruldl4uru2lr5d2l3ul2u3dr2d2r5u2lu3l3rd2r5d2l3ul2urul;67.1;q28,mcoq',
+         '  !#7|  #! 4.!#4| ##   O ## #| # ##.! 5#| ##  .! 4##|##  #! 6#|# # # O   ##|#   ##! 4#|#O! 5# ##|!#a;|||! 6$ @||   $ $|! 8{|! 8}|! 5$;2ld3l2d2u3rdr2dld4l4rur3u4l3d3u3rur2u2l2dr2dr2dld3l4u2rur3dl4ulu2rl4d4rd2l2u4l4d3r3urul;67.6;q25,mtgq',
+         '  !#a|  #  a! 5#|!#5  #   #|# # ##  # ##|#! 5_! 4#|# #! 4# ###|###b=!#6| # #! 6##|## #  # #  #|#! 5#   ##|!#b;|! 4@   B!|7! 5A;rdr2d3r3u2lrdr2d2luluDd3r3u3l2drdld2lurdl4drulu3r2d2r2u4ldl3urur3u2rdr2d2luldldLlu3rd2luldu3r3u2rdr2d3ld2lurdr3u2d3r3u3l;67.6;p2,mkpb',
+         '!#d|#~ .! 5~  #|# #   ~  ~  #|#  ~~! 4~  #|# ### v^> v #|# #~~vv>^   #|# ~### #   ~#|## ~#  ~  ~##| ### #~! 4~#| #.   ~ ~ ###| !#a;||| $$!|5! 9@;7u8l2drlUu2r2dlR5r2u7l2d6ru4rdl2dl2u2lul6drd4l3r2u2rur4uru6l;67.6;p2,mcsp',
+         ' !#a|##  #b  < #|#! 6#<##|# a #   # ##|##< ##! 5#|#v  #>! 4##|###! 7##| ## >#! 5#| #! 5>## #| !#b;|! 9@||  A|! 8B;3ld5ldru3rdr2d3ru2lul2drd2lr2d3l5ulu3rur3dr2d3l3r2uldrd2lr2d3l5ulu2rl6d3r2u2l2r3uludr5d3l5u3d3r4u3luld;67.9;q32,mskq',
+         '!#d|# >#! 7^#|# >.#! 4^  #|#   <! 7#|#.  O! 7#|!#5 O##< O#|#! 8# v#|#! 8#  #|##! 7# ##| !#b;|! 9@|! a$|  $|   $|! 5$|! a$;r2drd3lu2ldl2d3u3ldr2lud4r2dl2dr4uru3ld2lurdrud2ru3rd6l;67.9;q25,mtsq',
+         '!#d|#   .! 7#|#! 6v>#  #|#  #! 8#|#v# !#5 v #|#! 5#! 5#|#<! a#|#>   ^! 6#|#  ## #  ## #|#! 7..###|!#b;|! b@||! 7[]!|6  $;5l2d2r2l2u4r5drdlu6ld2ldld5rl3urdrdUu3ld2l2d5r2ulu2ru2r2dl3u2dl2d3u3r2u6lulUr2dlu2ldl2dr4d5r;68;p2,msgp',
+         '!#d|#~! 4~   a #|#~ #! 6###|#! 4~~~ ~b #|#  #~  ~## ##|#~! 6# # #|#  #~~  #  ~#|## # ~ ~   ##|## ##~ ~! 4#|#~~  ~ #! 4#|!#d;!|5! 9@!|4! 9BA;3dUrdU2l2drud2ru3l2ruld2lu2l2dru3ruld2l2ulurdrudl2dr4ulurudru2lu3r;69.1;p2,mckp',
+         '! 9###|!#8 # ##|#.. ## # #  #|#! 4# ### ##|## #! 8#|#! 6#   ##|# ###! 4#  #|!#4a! 4!#4|   ##  #b#|   #! 5#|   !#7;|||  []|! 7@B|! 8A;rd2ru4l3d2r2urul2d2lu2l2ulr2d2l2u2d4rul2d3r2u2ld4l2u2rdu2l2d3rd3r2u2l2d2ul3d2rurdu2lu4l2u2rdu2l2d2rur2drdl;69.5;q28,mkgq',
+         '!#c|#~##  . ~ ~#|#  ~#~ ~   #|# O.~  ~# ##|#   ~  O   #|#  ## #~~  #|# #~! 6~#|# ##  #   ~#|# #  O#~##~#|# ~  ~~###~#|!#8 ###;||! 8@ $|! 9$||! 9$|| $   $;ldldl3du2rururdrdlu2ld2l4u4r2dr2d3lururdrdl4u2ldldl5d4l4ururu2ru4r3d2ldlru2rd2lurur2u2ldld4ldl4d2rurur3ulurdr2u3r4d3lrurur2u2ldld4ldl4d2rurur3urul;69.7;q26,mtcq',
+         ' !#9|##  ##   ##|# #   #   #|# #. ##   #|# #. =  ###|# #  #! 4#|#  _ #! 4#|# #  # .# #|!#b;|||! 9@|! 6$|! 4{|! 4}|   &;xux2ld3l2uxdr2ud2lxl3d3u2rxrurul3uxl3dl2dx3d4ruxr3ul2urdld3rdx3d2u3l3dl2u;69.8;q25,mgbqx',
+         '!#c|#! 5# #~ #|# ~ ## ~ O##|# ~   .v># ##|# ##  O  ~ .#|# ~##~# #^ ##|# ~#O  ~~ # #|##~~>  >   <#| #  # ># ~ ~#| ### <# ~!#4|   !#7;|   $ @|| $||! 7$||! 5$   $;2ld2l3dr2d4rurud2r2u2l2dr2d2ruldluru3ld2rd2ruldluru2l2ulu5l2dr2d3rud3ru2lr2ulu2ld6r3l2dldl3ulur;70.9;mtcs',
+         '!#c|#! 5~~  ~#|#  ~#~! 5#|#   ~~  #  #|### # #   ~#| ##  #! 4~#|##~   #   ~#|#. ~ ### #~#|#.! 4# ~ ##|!#b;|! 9@!|4! 9$||! 8$;3drd2ld2Ur2dludl3u2d2ruldlu2r2u2luld3r2d2lul2u2rdluldu3l5d3u2ru2rdl2u3l5drd2l2rd2l;71.2;p2,n2,mcpn',
+         '  !#7| ##  .  ##|##! 4#  #|# #  #   #|# #! 6#|#! 5.###|# # ##   #|##  #  # #| !#9;!|4! 7H|! 6$|! 7&|! 8@;xlulul3u3r2dldu2rd3ld2l3ulxu2lu2lul3u4r3d3ldl2ud3rur2u2ldldlxru4r3dld3lu2rl2uru2r2dld2l2ulur;71.2;n2,mhnx',
+         '! 5!#8|! 5#! 5~#|   !#5   .#|!#4 ~ #~   #|#   ~~#~~ ~##|## ~! 6~~#|#  ~# ~  # ##|#.~  ~# ~# ~#|# #  # ## . #|### ~  ##  ##|  !#a;||! 9@!|4 $||! 4$|! a$;3dr3dU2u7ldlR3drulu2lurdr2ulu2rurdld3rdrud3ldldl3ulu2rurdld3rurur2ul2dr2d5lu2l2drdl2u5ru2rdr2ulur;71.3;p2,n2,mcpn',
+         '! 4!#6|!#5  ..##|#! 4.#   #|# . ##! 4#|#! 9#|#   #! 5#|#   #   ###|!#4! 6#|   !#8;||! 7$|||! 7H|! 6[]|! 4@;r2u2r2l2drul2uru2r2ul2drd4lr2drulurdru2rd2ldlurul3r2ulu3ld2ldl2drul2u3ru2rd2r2dl2u2d5lulu2rl3dlu;71.4;q25,mghq',
+         '!#c|#! 4#! 5#|#! 9##|#  #  ## ###|#! a#|#  .#! 6#|# #! 7##|#! 4#  #  #|##! 9#| #! 7#.#| !#b;|  $|  H!|7   @;5ululur2Dl2ur2d2u5rur3drd2lul3drd3lu3l2urur2du2l2d2rurd2l2dr3u2d6rurd;71.5;p2,n2,mhpn',
+         '!#c|#.  ~~# #~~#|### # #   ##|##~ ~! 4~###|#~ .# #~# ~ #|#  ##~  # ###|#  ###~~~   #|#   ~~ ###  #|#~   # #~ ~ #|#~ #~! 4!#4|!#a;||! 9$||  @!|5! 8$;u7rD2d3l3drL4ur3u2r2du2l3d3r2d2ldlru2r2u4l2dU2l2d2r3ur3u2r2d2u4l2drdrudl3d2ru2r2ul3u4l2d2rd3r2d2ld2l3ur3u2l2drdrud2r3u3lr3dld4l3ur2u2dl3d4r2ur2u2l2u3lr2d;71.5;p3,n1,mcpn',
+         '!#b|#! 9#|#  #! 5##|# #! 4#  #|# . ### 1 #|##! 4#   #|# .   #   #|#  #  2 # #|#! 9#|#   #! 5#|!#b;|! 6$@||! 6$ 12;d2lu2rdlUrdrD3dl2d2l3u2l2uru2ru2r4drdlul2du2r2d6ldl4ur2uru3rur4drdlul2du2r2d6ldl2u;71.6;p2,n2,mpon',
+         '! 4!#9|   ##! 6.#| ### .! 4###|## #! 6# #|#! 5#! 5#|##   #  # # #| !#4! 5# #|  #! 5# ###|  ###! 7#|  #! 4##   #|  !#b;|! 7@|||! 9H!|5! b$;2d2rd2l4d2rdrLu2rdlulUu2l2d2rd2ru4l4u2r3du2l2d2rd2ru2l2u2ld2l2dr2ulu2r2u2r4d2l2url2d2r6ulu2rl5d2ld2l2dr2ulurdr4uru2l;71.7;p2,n2,mhpn',
+         '!#c|#! 5=  #b#|###   #! 4##|#! 5#! 5#|# #   #   # #|#! 5#  #  #|#! 6#   ##|#! 4##! 4#|# a ###! 4#|#_ ## #  ###|!#4  !#4;||! 5@|! 4$!|4! 7B A;dlul4drd2lul2d5u2r2u4r4dr3drulRdl5ulu2rdrudr2dldldl4uruldluru4ldlDr2ul5drdluld;71.8;p2,n1,mkpbn',
+         ' !#b| #  O  ~   #|##~~##! 4##|#O~~ # # #~##|#  ##  # ~~~#|# ## #   ~~##|#~ ~ !#4~#O#|#~! a#|#   #~   ~~ #|#~ #.. ###  #|!#8 !#4;!|6! 4$|   $$  $  $||! b@;2uldl3uruldl3uru6l2dldl2d2rdrlu2l2ur3u4r4d3r3d3lurd2r4ul3u5l2dldl3d4rd2rurd3lu2r4lu2l2ur3u4r4d3r2drd4luldrdl2u3r5lu2l2ur3u4r4d3r2drd4luld;71.9;n1,mtcn',
+         '!#c|#.# .##! 4#|#! 5O#   #|#! 4#  #  #|#! 5#! 4#|#  ##! 6#|#! 4O O#  #|#! 5#! 4#|#  ## 1! 4#|!#c;|   1|! 5$||! 7$|! 6@||   $! 4$|  $;lul3uld3rdrdrd2l3r3d2lurdr2uru3l2ulu2l2dr2d3ld2rur2ul2u2rdr2dld4l2u3rdrd4ldl5u2d4rd4r3d4lud2ru2r2u3ld3ldl4ulu2rdru;71.9;n2,mton',
+         '!#c|#. #! 7#|#~  .~! 4##|#   #   #~##|# .# ~   ~~#|#! 6# ~ #|#! 6~  ~#|# ## # ~  ~#|!#4! 5###|   !#7;|! 5@! 4$|||! 4$||  $;4rLdrDd3ld2lDru2lrur3u4r4drd2ld2l4ulu2ldldl2dr2u2drururu2rul6d2l2uru2ld2l4u2rdldlu3dru;72;p3,n1,mcpn',
+         '  !#9|### v  ##^##|# #! 8#|# v  #   # #|#   #   ^###|#  ^#^  >  #|### #! 5^#| ## #  #   #| #   b  ac #| !#b;|! 5@|! 4A C!|5! 8B;r3dr2drdrd2lr2u2ldld2l6u2rur2dr3d2l2urur2d2r3d3l2u2rl2uld3r2dld2lulu3rd2rdlur2ul2d;72;n2,mskn',
+         '!#9|#~O ~ # ##|#~#   ~  ###|#~ ## ~   .#|#~ #~! 4# #|# ##O ~#~###|#~   !#5|#O .~  ##|#~! 6#|!#9;|   $|! 4$   @||! 7$||   $$;2dl2u2lu2ldrur2d2u4l5drd2r2u2rud2lurdrulu4rlu2l3d2l2d2lur2l5u4r3dl2d2u2rdlul2dl2d2rul;72.1;q25,mtcq',
+         '!#d|#   #! 4a  #|# b  ##  #  #|##   #  ##  #|##   #! 6#|#! 5# # # #|#! b#|#! 5#! 5#|# ### #! 5#|!#4  #! 5#|   !#a;!|4! aB| A!|4! 8@;3ur2uLl2d2lu3lRuldld7rdru2r2u3l3r2d2lud2r5u3ldl3du2r2d6ldl4u3d9r3ulUr2dl2urul;72.2;p3,n1,mkpn',
+         '!#d|#! 4#   ##v#|#   ## <# > #|##! 5##   #|##! 4. #v  #|# #^ >   ## #|#! 4###! 4#|##   ^## # b#|#! 6## # #|#   >a ##   #|!#d;!|4! 7@|! 4A|! aB||! 5$;3l2dl2drudld3ru2lu2l2drul2ur2ur3du2ldr2d2rul3u2dldldr5urd4rd2rdr3ululu2r4d3lululu2ldrl4dldr;72.4;n2,mskn',
+         '   ###! 4###|!#4 #  ### #|#  # !#4 ~~#|#  # ## ### #|#! 5#  ~~ #|#  # ~~##~~ #|#~! 6~ ~ #|## ~## .#   #| # ###! 4~~#| ##! 4. ~# #|  !#b;||| $$!|6! 8@;ul2ululu3lDlur2ul3drd2r2ulr2d2lul2urd2r2d2lRr2u3l2d6rlulu3ldld5r2d3rur2ul2drd2ld2l3ur2dldru2rur2ul2drd2lr2u2ldl2dru2rdl;72.4;p2,n2,mcpn',
+         '!#9|#! 7###|#! 6#  #|# # ## #  #|#! 5T .##|#! 6#  ##|#! 6# T #|#! 6#   #|#! 6#.# #|!#c;!|5! 6@|! 4$|! 5$;2d2l2udlU2ruldl2u2dl2dr3u2l2u4rur2du5l2d2rud3rdl3u4ld3rur2du3l3d3rul2d2urdlurdlruldruldUrdlurd2l2u;72.4;p2,n2,mpmn',
+         '!#b|#   a! 5#|#  #   # ###|#  #   # # #|#  #! 7#|# b##   #  ##|#  #! 4# # #|#! 5#! 5#|##   ##! 5#| !#c;|||! 4@||! 9B|||! aA;d5rdu2l3d4rd3lul3u2r2d2u2l3drd2rul3u2l3dU2u2r4d2l3u3d2ruldlu2r3u3l2dL4u3d2rd2ldlDlul6u2rd2rul6d2ldl2u;72.5;p3,n2,mkpn',
+         '!#c|#~~~ ~ ~~ <#|# # # ## #<#|#~ ~  v #  #|# ~~# v ~~##|# >! 8#|# ~ > #  >.#|# # #~~#   #|#. ~~# #   #|!#c;!|5! 6$|! 5$||! 6@;ul2u2rurd5l2u2rdu2l2d4ru2rd5l6r2d2lu2ru5l2u2ld2l2d2rud2rulr2u2ld2l2d2ru2r2u3l3r2u2ldu2l6d2u6rurdld2r;72.5;n2,mcsn',
+         '   !#9|   # ## .~~##|  ## #~ ~## #|  #~   ~##  #|  #  ~ ~### #|!#4~ ##  ~ #|# # #.  ##  #|#! 5~#~  ~#|#~  ~~  ~  ~#|#  ~~#~~! 4#|!#d;!|7! 9$|! 9@|! 8$;lUrd3l5r2uldrd5lu4l2drulu2rl2drur3u3d2lurdr3ul2ur2d2urdr2uruR;72.6;p2,n1,mcpn',
+         '  !#a|  # . ~.   #|###~~#  # O#|#  #~~  ~  #|#  ##  ##~ #|#~ ~ O! 4~#|##   ~  #  #|#! 5# # ##|#~~  O###  #|!#7 !#4;|||! a$|||  $|  $ $$|! 9@;3u2ld2ldu2ldrdrud4lur2u2d2rdr4ud4l2urdld4rur3u2l2drdr2u2dl2dr3u2l2u3r2dluru2lr2d3r2ul;72.9;q27,mtcq',
+         '  !#8|###   #  ##|# #! 7##|#! a#|# # # #! 4#|##! 4# .  #|#! 4.  #  #|#   #. #   #|##! 5#  ##| !#a;|! 7@|||   {|   }H;2d4l2d2u2r2dldlu3dlulu3rl2d2r3ud2r4u3ldl2dld2rurdu2l3u2r2du2r3d2lr2dl4u4d2l2urul2u5rur2drdl2u4l2d;72.9;n2,mghn',
+         '!#c|#! 4#! 5#|#! 8###|## !#4! 4#|#! 5# #  #|###! 8#|#! 5#! 4#|#! 5# . ##|#! 4#! 4.#|!#c;|   $|   H!|4! 7@;4u3lulrd3r3d2lu3l2uDdrd4r3u3lu2l2du4rur2d2r2d4lu2lRd5r2u2ld2u5l2d2rd4r3lDlu3r2u2r2drdld2l2urd2r2ul3du2l2d2r;73.1;p3,n2,mhpn',
+         '!#c|# # ##  . .##|#! 4T! 6#|#   #   #T# #|#   # ## #  #|#   #! 4!#4|#   1   ##|#! 4#  #|!#9;|! 8@1|||  $|||  $;r5dldlRulUlD3r2l2uldldrd2ruru2r2dluruldl3u3dld2lu3ru2r2dlul3ur2u4rd2lrd2rud2l3d2ruldl3uru2ru2rd2lrdr2u3r2d2rulur;73.2;p3,n2,mpomn',
+         '!#b|#.   ~! 4##|#  ~! 5# ##|## #  !#4 ~#|#~T~  # ##  #|#   ~  ~ ~  #|#   ~ #~~# ##|!#4~   !~4#|  #! 4#~  T#|  !#4  ~.# #|! 5!#8;!|8! 4@$$;u4r2d2lud2r2u2lr2u2ldl2dr2ulu4r2d2r2ur2ul2d2l4d2lud2r2u3ldl3uruld6rdu2l3d4rur3dld2rl2u3lul2u2l2d3ldl6uru3ld2r6d2rd2r;73.2;q37,mcmq',
+         '!#a|# ##~~~  #|#~  #  # ##|#~  #  #  ###|##~! 5~~  #|# ~# #   ~  #|#b~ !#4! 4#|#a#! 8##|#~! 5#   #|!#5 ~# ~ #|! 4!#8;||! 6@!|5   B|! 5A;2d4l2drdrdrdrulu2r4lu2l2d4rdrulur3lul2u4rd2rdr2dl4u6l2drd4r4lul2u4rd2rdr2dl2ur2u3l3u2r2drd6luld4rd2rd2ruru8l3rd2r2d5lululd2rd5r3u5luld4rd2r2d5lul;73.3;n2,mckn',
+         '!#6 !#6|#  # # #! 4#|#. # ###! 4#|#.   #! 4.##|#! 6#   ##|#! 4#! 6#|## #! 6###| ##! 7###| #! 4#! 5#| ## #! 7#|  !#b;!|4  H|||! 4{|! 4}|   @;ur3u3lu2rur3d2rdr2d2lud2r4ulu2l2d2rdld2lururduru2rd3ld2r2d2lul3u2d3rdr4ud2lu4ldlu5ru2rdrulururd;73.3;q33,mghq',
+         '!#c|# #  #.   O#|#! 4## #  #|# # # !#4 #|# #   O! 4#|#! 5..   #|#! 4O   # #|#! 4#! 4##|##  #   ###| !#8;|   @! 5$|  $|   $|! 4[]|  $;4d3ulr3dr2d2lurdrulu4rdrulu2rdr4u3l2rdr3d6ld3lu5rdruru3ld4l3u2r2d2u2l3d4r;73.4;q32,mtgq',
+         '! 4!#6|### #   ~#|#~!#4 ~ #|# ~   ~~ #|#  ##~ ~ ##|#   #~ ~~ #|#   ~~  ###|#! 4#  !#5|## #~~! 6#|#~a# #~ b.  #|!#d;!|8! 6A  B @|! 7H;d3lur2l2u3l2d2rdru2rd2ru4ldr2l2ud2l2uru2r2d2u2ldrurdl3d2ruldl2ud2l2uru2r3d2u4lul3du2rd2rdr;73.5;mckh',
+         '### !#9|#O###O# # . #|# # #2# #   #|#   = 1 #   #|#  !#4! 5#|#O_  #   #  #|##   #! 4# #|#! 4##   #.#|!#4 #! 6#|   !#4   ###|! 6!#5;||! 9$2|| $$! 4$|! 8$|   $|   @|! 41;rd2uldluru2l2urdu5rd2rur2uldr2d3ldu3rdr3d2l2ululu3r2uldr2dr3d2l2ul2uru2r3dul3u;73.7;mtob',
+         '!#c|#   #! 6#|#.  #! 6#|#   #  #   #|#! 5##   #|##  1.#! 4#|#   #! 6#|# ## #! 5#|##! 6## #| !#b;|   @!|4  1||! 7$|! 6$;4dl3rdrdrlUr2dluru2rdl5u2ldl3d2rl2drur4uru3lul2du3r5d2lurdr4uru3luld3r4d3luluLd2ru2ldl2urul3d3rd2rur3u3l2d;73.7;p2,n2,mpon',
+         '!#d|#~#~## .  # #|# ~~! 5~  #|## T## #.# ##|# #! 5T~~ #|#~ ##  # ~  #|#~~  #~~~   #|#  ~~   # ###|### #.~   #|  # ~~  ~##|  !#8;|||! 6$   $!|4! 9$||   @;2ru4rud2l2ul3ud3l2u2r2dr2d2l2urdrdlu2lu4rl4d2u3l2uruld2r4dl2d4lur4u3drdur2u4r4l2dr2d2l2ururur2ululd;73.8;q22,mcmq',
+         '!#d|#   ##! 6#|#! 9# #|#! 5# ##  #|# #  #! 6#|## #! 4#   #|#! 7##  #|##b #  ##   #| # #  a! 5#| !#c;||   A!|5! 9B|! a@;4l3u2l2u2lu4rur2du2ldl2d2ru3rd2r2ul4dRdl3uru3lrdr3d3l2rur4ur2u2ld4ldl2d3r2ud3rur2u2ld5ld2l2urdldrur3drd2ldlD;74;p2,n1,mkpn',
+         '!#6 !#6|#  # ###! 4#|#! 6=! 4#|#! 6#! 4#|##! 5#! 4#|#! 6# # _#|## # . #! 4#|#   # ##  # #|#   .! 7#|## ### !#4 #| ### ###  ###;||! b$||! 5@   H|! aH;4d3r2u2r3u2ldr3u2r3d2u8ld2l2ur6dld2rul2u2rdr2d3r2u2r3uru8ld2l2urdld3rur3d;74;q40,mhbq',
+         ' !#c|##   #! 6#|#.! 4#  #  #|#! 4#! 6#|#! 4# #! 4#|#! 5#  !#4|# #  #! 6#|# #   T! 5#|#. T #! 6#|#   #! 7#|!#d;|! 9@|! a$|! b$;r2dLl2u2rdrd2l2rdl3u2l6drd2ldlur3ur2u2rdlul4drd2lu2l3u2rdUr2dl4uru2l3dl3d2r2dluru2l3u2rdUr2dluru2lul3d;74;p3,n2,mpmn',
+         '  !#b| ##! 4# ^  #|##! 9##|#! b#|# #  #! 5##|#! 7# # #|#  > <   <a^#|#  ##   <  b#|#<   #  ^  ##|## ##! 7#| !#c;|! 8B|! 7A!|6! 6@;5u2rulrDruld3l2ur3du2ruld2l2ur2d2l2d2r2l2u2rdr4dld3rurUl2dr2u3lu3lu2rur4dld3rurUl2drulur;74.3;p3,mskp',
+         '   !#a| ### #~  ~  #|## ~~ #~   ~#|#! 6~ #  #|# #! 4~~#  #|#! 7# ~ #|#~  ~   #   #|!#4   ~# # #| #  ~  #  ~ #| ##. . ##~# #|  !#b;!|5! b$|! 9$|||! b@;4u3d2l2uruRdl3urd2u3luld3r3dLdr3uru3lul2drdl2d2u2lul4d2rL2dl3u3rdlul2d;74.5;p3,n1,mcpn',
+         '!#d|#! 7##  #|###  # #  # #|#.   # # #  #|# #  # #! 4#|# #.#  #! 4#|#  #   1! 4#|#! 6#! 4#|#! 6#! 4#|!#d;||! 9@||! 6$|||! 91 $;l4d2rdLdruru5luldrd4lul3u2r2u3r4dld3ru2rd4luldrd3ld2l4u4d2rul2rurur4u2l2d2lR2u3r6d4lul3url3dr2dl4u3d3rurur4u2ldl2d;74.5;p2,n2,mpon',
+         '!#b|#~! 6a ##|#~   #  ~# #|# #  ~###b #|#! 5# # ~#|# ~~  ~~~  #|#~  # ~ ~ ##|##  ~~~#   #|# ~  #  ~ ~#|!#c;|! 7B||! aA|||! 5@;u4rurDl2urdldLdrur2uldrdld3ld3l3u2r2drd2ldl5ur2u2rd2ru4l3d3l2u2rDru2d3l2u2rur3dld2r2ul2u3r3l4drd4r2u;74.6;p3,mckp',
+         ' !#b|## # >   # #|#! 5>#  v#|#  v. .#  ##|#   ##! 5#|# #! 8#|##  <! 6#|#   #! 4v #|#! 6^   #|##>! 6###| !#9;|  $||  $|! a@;4lulu3lduDldruDl2urdur5dld3rdr3ur2ululu3ldldr2ur5dld3rdrul2ur2u2dl2dr2ulu2lul2u2rdrL2u4r3d2lulrdr2dl2u;74.7;p3,n1,mspn',
+         ' !#b|##! 9#|#! 4# .   #|## ### #   #|#  #   # # #|#  #! 6##|#   ##! 5#|#   #! 4..#|#  #! 6##|!#b;||! 6H|||! 5H @|| $;lu2ld3rdr3ur2u3l3dld2rl4u3rdl3dldr5u4ld2l5dRu2l2dr6uruRd2lu5rl4d2r3uDr2ul5dld2rl2urd;74.8;p3,n2,mhpn',
+         ' !#a| #! 5#  #| #! 8#|###  #! 4#|#b   #! 4#|###  .   a#| # ###  # #| !#4   # #|! 4!#7;|||! 6A||! 7HB|! 6@;r2u2rdl3u2ldu2l3d2rdrur3u2l2d2u2r2dlr2uldu3l3d2r2u2d2r2uld2u3lul2drd2lrd3ru2rd2l;74.8;q23,mkhq',
+         '!#8|# #  b !#5|# a! 5## #|#! a#|#.   ##   ##|#. #! 7#|#   #  #   #|!#7! 4#|! 6#! 4#|! 6!#6;|! 4B| @||! 9A|! 9{|! 9};2rur4d4r2d2ruldlurul2ur2d2u5l2d3r2u2r2dr2dlulud2rululr2dlulud2rulu4l2uldrd2luldrd2rd3ruru5ldlu;74.9;q29,mkgq',
+         '!#b|# .#  1   ##|##   #! 5#| #  .!#4  #|### #  #   #|#! 6#   #|#! 4#! 5#|###  # . # #|#  # ##! 4#|#! 7## #|!#c;!|4! a$|! 6$|||  1 $  @;d5lud2r2ul2u2rLl3uru2rd3r2dL2d2lu2l2rd2ru2r2ul2drdlul2dl2d3l3ul3uruldlu2ru2rd3r4dr2d2l2u2lu2ldl2u3dr2d3rur4ur3u5ld2ldr;74.9;p2,n1,mpon',
+         '!#c|# # <.^#   #|#  _ . #^v #|#   >! 6#|### ##=### #| ##! 6# #| #   # # # #| #! 4^!#5|## # v##|#  <  #|!#7;|||  $$ $|||   @;3u3rulu2l4dr2d2lurdrulurl3u2ldrur3dr2dl4u3r2d2l2r3u3l3d2u2lu3rld2ru2l3dr2dl4ulu2r;74.9;n2,msbn',
+         '!#d|#! 6#! 4#|#! 8#  #|#! 9# #|#! b#|#! 9# #|##! 6##b #|#  ##! 4#a #|#! 4# ##   #|#! 4# #! 4#|!#d;|  @|   A|! 5B;d3rdu2rd3ld3ru2rd2r3u3ldl2d3r3l2urdld2rul2u2rdr5dldLdr2ur6u3l3d2rlul2u2rdr5dldLdru;74.9;p2,n1,mkpn',
+         '!#c|#  #  #  ~~#|## ~~~ #~  #|#   ~! 6#|#  #~# #  ##|# #! 4###~#|#  ~~.  #~ #|#~# ##.#   #|#! a#|!#c;|||   @!|4! 9$|  $;ldl4d4r2l2u3rdU3l2d3r4ud2l2u4ru2rd5lr5d4r2uldrd4l2u3l2d2r2l2u3rdU3l2d3r4ud2l2u4ru2rd4lu4ldrurdrur4d3u2l2dldr;75;p2,n2,mcpn',
+         '!#d|# # #~  ##~ #|#   ~! 7#|#   ~ # ~   #|#! 5~~#.  #|# ~#   #~. ##|#! 4##  ###|# ~#  # ##|# #   ~##|# ~ ~  #|!#8;!|6   H|| $ @;d2lud2rur2ulr3d3l2ur3u2dRr2u3lurdrudldl2dr3ulu2rd2rulu5rd2r2ul2drdluldrdl3u4ld3lu7rd2r2uldrdluldr2dlR;75.3;p2,mchp',
+         '### !#8|# ###! 5.#|#! 4#OO  .#|#  ##! 5O#|# #  ##  # #|#2! 7# #|#! 81 #|# #   # ## #|# #! 6# #|!#c;|! 6$||! 8$||! 7$1|  @! 4$|| 2! 4$;5rur2u2dldrl2d2l3u3r2uldr2d2lurdr2ulu2r2uldrdr3d2l2ulu2rl3d2r4ud2l2d2ldl2d2r2ulurdr2ulu2rl3d2r3u;75.3;n2,mton',
+         ' !#b| # #! 4#  ##|## #   ##b  #|#a! 5#! 4#|###! 9#|  ##! 4## ##|   ## ##! 4#|   #  ##! 4#|   #   #! 4#|   !#a;|! 5@||  B|||! aA;2d2l2Ruldld5ru2r3dl2dr4ur2u2ldldr2u2rdl3dl2dr4ur2u2ldu2rdldlud4ldluru3l;75.5;p2,n1,mkpn',
+         '!#b|# #  ##   ##|##.#   #   #|##.! 4#   #|#! 6## ##|#! 6#   #|# 2! 4#   #|#  ##  #  ##|!#5  1   #|! 4!#8;|! 41||! 5@   $||! a$||  2;ulu5dr2d3r3ur2ul2ur5duLdr3u3dl2drul2u2rdlul2drd3lulUr2dl4uru3ldlu2drd2r2d3r3ur2ul2ur4drdlul2drd3lulUr2dl4uru3l;75.6;p3,n2,mpon',
+         ' !#c|## #   ~~   #|#  #! 5~# #|#   #! 7#|#  #~   ~#  #|## #! 4#~~ #|#  # ~~  ~  #|## ~~ #  ~#~#|#a  # ##~  ~#|## # ~  b~  #| !#c;||! 4A B||! 5@;2urlRul3dldr4u2r4du2ldrd2r2l2urdldrdrd3r2ululd2ld2rdrdl3u2lu3ldrd2ldl4ul2ur5drdl;75.7;p1,mckp',
+         ' !#b|##  ~~~! 4##|#  #   #  # #|##   ~#~~ ###|#~  ~## ~~.#|##~   #~~ ##| # ~   #~  #| #~##  ~   ##| ##! 4~ ~  #| #.~! 5~~ #| !#c;||! 5$|||! 5$|||! 4@;r2uD3r6u2ldlul4dr2d2u2ldrurdr3d2lu2r2uldr2d2r2u2d4lu2rd2r5ulur4d2lulul4u4r5dr2d2lurdr2ul4urdldr4drd6l;75.8;p1,n2,mcpn',
+         '!#c|#! 4O   # #|# #! 8##|#  #! 8#|##.   #! 5#|#! 5# # # #|## ##  O! 4#|#  O! 4!#5|#! 7#|#  ##  .#|!#9;||   $||   $! 4H$ $||! 6@;lu3lu2rur3dr2d2lu2rdr5u2rdu2l3d4r2u2ld2u2ldru2rdr2d3lr2uru4lul5drd3lrur4u2r5d2u2lu3l2dl2dr4u;76;q34,mthq',
+         '   !#a|  ##a~! 6#|### #! 5b #|# # #! 4## #|#~   #~! 5#|#   #   ~ # #|##~~  ###   #|# ~~! 7##|#~   ~! 4##|#! 4~#~~##|!#a;||   @!|6! 7B|  A;7dRulUld2ru4r2dlurur2u4l3d2rlu2rl2drur3u3d2lurdr2u2r2u2l2r2d2lul2ulu2ru2r3d4ldl3urul;76.1;p2,mckp',
+         '   !#7|  ##  ## ##|  #! 7#|  ##! 4# ##|  ##.! 6##|###   #  ##.#|#  #  ##! 4#|#   #1#! 5#|#! 9###|#  ##! 42 #|!#c;|! 4$||! 92!|5  H|! 51  @;3lu2lu2ld4rd2ruldl5ul2uDd2r2ulul2du2r2dludR2ul5d6ul2drd2rdr3d5lu2ld6rdrulurdrulu2rdru;76.1;p2,n2,mhpon',
+         '!#9|#! 7###|## #  #   ##| ##! 8#|  #~ #  ~# #|  ##~  ##  #|  # # ~ O. #|###~~~#~O ##|#! 4~###.##|#  O  ~ #~ #|!#c;|||! 5$  $||! 6@|||! 4$|! 4$  $;2l2u2rl2u2r2du2rdldlr2uldl2dld2r2l3d2lurdr3ur3u2rdlul2d2u2l2drd3r3lul2u2r2dld2rl3u4r2dl2d2ur2u2ld2l2d2r;76.3;n2,mtcn',
+         '!#b|# #! 5# #|#   ##! 4#|#! 5##  #|## # ## a##|#   T   T #|#  b  # ###|#! 4#! 4#|!#b;||   &|||  A|  B|  @;xdrxlur2u3d2ruldl2ud2r3ulu4ld2ldruru3rd2r3dlul2ulxlrxur3dldrd2r4ulu4ldl4druxlul3dldrd2ru;76.3;mkmx',
+         ' !#c|##! 4~~#   #|# ~ ~#~ #~~ #|#   ~  ~#.  #|#  ### # # .#|#! 4#  ~# ##|## ~ #! 4~~#|## # ~ ~   ##|#! 4~~! 5#|!#d;!|5 $$|! 4@;2l2udRdlul2u2rlUldru2rdrlu2ldr2u3r5dr2d2lu4rdr4ur2u2ldrdrudl2d2lu2l4u2l2drl2u2r5dr2d2lu4rdr4urul2ur2d;76.4;p2,n2,mcpn',
+         '!#7 !#4|# ##  ### ~##|#~###  ##~  #|#! 6~# b #|#~  #  ##  a#|#~~# ~~   ~##|#~#! 4#  ~~#|#~  #! 4## #|# ~  .   ~###|!#b;|||  A|  B|||  $|! 4@;3lurl4u3r3l2drulu2rdldl3d4r2u2ldld2rl2ururur2ul3dldld2l4u3rldldl2d2rururur2ul2du2ldldl2d2ru2rlu2rdu3rdr2ud4ldld2rdr2ud2l2u3rdrulur;76.7;q31,mckq',
+         '! 5!#7|! 4##   . #| !#4O   # #|##.# #! 4##|#  # # #O!#4|#! 6# #  #|#! 4##  #  #|## # ##! 4##| #   ##   O #| ##  =! 4_ #|  !#b;||! 6$|! 6$|! 6$|||! 8@|! 4$|! 4$   $;dUl2dr6ulRulRu2l2drur6dld2r5l2ud2l3u4rud3ldl2d2rd3r3ur4u2lu2r8d4lu2l3u4r2u2d3ldl2d2r2u3d3r3ur3u2l2d3ldl2u;76.7;p3,n1,mtpbn',
+         '   !#9|   #! 4.# #|   ##   #  #|   ##! 6#|  ## ##  # #| ##! 8#|##! 6#  #|#  .#.! 4##|#   #! 6#|!#c;|||! 6$   @||! 4H|! a$;2dUu2l2drL2ulu2ld2r3d4lu3r2d3rurulr2u2ldl2u4d4ulur2d3r2d2luld2r2d2ldlul2u2rd3luld2r2d3ru2l;76.8;p2,n2,mhpn',
+         '!#d|#! 9#b#|##! 5###  #|#! 4##! 4a#|## # #! 6#| ### #! 6#| #   !#6 #| ##! 9#|  ##! 8#|   ## #  # ##|! 4!#8;|   B @!|6   A;d2lDr4dRdl5u2l2urdr2ldrur4dld7rdr6u5d7l6u2rdlul5dld7rdr4u;76.9;p2,n1,mkpn',
+         ' !#b|##   #! 5#|#! a#|#! 4#! 5#|#  #! 7#|#! 6#  ##|# # #! 5##|### ##  #  #|# # ### !#4|#ab! 8#|!#c;||! 8A|   @! 6B;u3ru2r2drLu2rd3l2rd4l2r2uldrdl2u2l2d2u2r2dldlrur2u2l2dr2drdr2d4l3uD2d4r3ul2u2lu2l2dr3d3ul2u2rdrdlrdrdr2d5lr3uD2d4r3ulu3l3d3u2rdrdr2d4l;77;p3,n2,mkpn',
+         '!#c|#! 5## # #|#  # # #   #|#! a#|#! 4# ##  #|# #a##! 5#|#! 4# #  ##|#  #! 7#|## #  #   ##| #! 6b #| !#a;!|4 @||| B||! 7A;2dUu2r2dldl3uruRd2lu7rur2drd3lr3dlUr2dlud2l2u2rdr2urulr2u3l3d3u3r2d2lr4d3l2u2rl3ud2r3d3ur2u6ld2l2urdldrurd;77.9;p3,n2,mkpn',
+         ' !#9| #  v#   #|##   #   ###|#   <! 4# #|### ## < # #|#! 5## # #|#! 8> #|#   # ##   #|#   v b! 4#|#>a   v #v##|!#b;|||! 7A|! 8B|||  @;u6r2u2l2u2r5drd3l2r4u2lur4l6d2r2u2d2l3u3rl2d3r4u2l2u2r5drd3l2r5u5l3d4r4l3d2r2ud3r4u2d5lul3d2u6r2u2l2u2r5drd2l;78.1;n2,mskn',
+         ' !#c|##  # #! 5#|#! 8>  #|#   # #! 5#|#! 4#   #  #|# <  ^.v! 4#|#v! 4. ##v #|# ##! 8#|###  ##   # #|  #   <! 5#|  !#b;|| $! 8@|| $;u2ld6lR2dlRu2lu5r3l4d3r2urur2ul5d3lu3lur2u5r4d3lul2ulu4r3l4d3r2urur2ul3drd2r2d5lur2ur2dl2u2rd2r2d3l2d3l2uru2rd2lur2ur2u4l4d2rdrudr2d3l2u7r4u3lu5l4d2r;78.4;p2,n2,mspn',
+         '  !#9|###  >  # #|# #! 4v  ##|#  #! 4>  ##|#! 4#! 6#|#. #! 5## #|#. ><v##! 4#|#<! a#|#! 8#  #|## ^   # # ##| !#b;|! 4$||! 5@|! b$;ulDruRd2lurlu2r3d4rLl2d3r2u3l3d6l3u2rd3rl2urdr2drd6ldl3u2d6r3u2ldrur2drd6ldl2ud6r2u4lu2lul2du3rdr2d3l2u2d6r2u4lu2luld;78.5;p3,n2,mspn',
+         '!#c|#! a##|#  # a! 6#|#! 4##! 5#|#  T # # !#4|#! a#|#   #  # !#4|#! 5T! 5#|#! 7!#5|#! 4# b #|!#a;||  @|||! aB|||! 7A;dr2dru2l3u4rL2dlr2uL3l2u2ldld5r2dlu2r4uru4lul3dl2u2l2ur3l2u2l4dld5ruldrdur4uru3l;78.8;p2,n1,mkpmn',
+         '  ### !#6|### ###~~~ #|#T  ##~! 4##|###  ~T#~   #| #.  ~## .~~#| ###  ~~ ## #| #   # ~. ~##| ##  # ~ ###| #   #~  #| !#9;||  $|||! 4$|! 9@|! 6$;l2d2lur2u2lul2dl2dr3ur2u2lulr2drl2u2ldul2dr2u2rdrdlrd3rdr2u3d2luru2lul2dl2dr3ur2u2ldrurdld2rd2r2ur3u2ldr3d4ur2d;78.9;n2,mcmn',
+         '   !#5|!#4   #|#  .  ###|###^v.  #|#   ^  ##|#.  < >!#4|##  ^  <# ##| ##! 4. > #|  #  #! 4##|  !#9;|! 5$|! 5$||  $   @||! 6$;ulDd2l3u2r4d4uD2d2l2d3rl2u2l3urur4d4lurdru3d2r3u3drd2ru4ldl2ud3rDrululu3ldrd3rulu2l2u;78.9;p3,n1,mspn',
+         '!#c|# # ##! 5#|#..! 5#  #|# ### ##   #|#! 6#   #|#! 6#   #|#! 7T# #|#! 6#   #|#   T  # # #|###  # #   #|  !#a;||! 9$|! 9$!|5  @;rdr3urDdldl5u2r2uru3r3dldrur2d2ul2urdl2dldl2urdrL2d2r2ulr2d2l2u2r2ul2ur3du2ldl2urdrL2u4r5u4dl3d2r2ulr2d2l2u2r6u3ld4l2r5d3ldl5u;79;p3,n1,mpmn',
+         '  !#8| ##! 6##|##  a #   #|#! 4### ##|##! 4#  ##|##b  #! 4#|#! 5#   #|# ##! 5##|!#5 ##  #| # ###! 4#| ### !#6;!|5! 9A|! 4@   B;d4r2uLd2rul2d3lul5u3rdr3dul2du2rdld3lulU4u3rdr3dldrd3lulU4u3rdr5d4l4u2d2ldr5u2rdlul3drdl4u4rdr5d4l4u;79.2;p3,n1,mkpn',
+         '!#b|#! 6##.##|## #  #   .#|#! 51   ##|#! 5# #  #|#! 6#  ##|#  #  # #  #|#! 5#! 4#|#! 5#   ##|!#b;||  1||   @|||   $|  $;dl2dUl2dr3u2d2rdr4ulu2lUu2r2d4rur4drdld2lurdr6ud4ld4lu7rur4drdld2lurdr5ulur;79.3;p2,n2,mpon',
+        ],
+        // ── 22 · Grand mélange · très difficile : 100 niveaux
+        ['1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100',
+         '!#a|# #! 6#|#  _   ###|!#5=## ##|##! 8#|#! 7# #|#! 4#  . #|#! 4#  #.#|!#b;| @|||! 4$$||! 6&;d2rxul2uxu3rdlrx2u2ldrlxul3dld2r4lu2rdr2uxu3rdlrx2u2ldrlxul3dldru2rdu2ldrd2r2l2urdldr2u2r2d;77;q27,mbqx',
+         ' !#c|##~# #  ~~  #|#  ~~#   #  #|##~! 4#  ~##|#  ~~  # ~ ~#|### ~  ~! 4#|### #~  ### #|#a  ##  # ###|## # ~#~  ~ #|#! 4~~~   b#|!#d;|||   B|||! 6@|   A;u3ldU2rdrdr2d5l2ur2ur3u2ldrurd2ldrd2rl2urdrdu2ldrdrl2urdr2d2u2ldrurdu4l2dl2d8r8l2ur2u2rd2r2drd5l4r4u4l2dldUr2u2rdrdr2d5lud5r4u4l2dl;77.4;p2,mckp',
+         '!#d|#! 8## #|# #<< #! 5#|#  #  # #v ^#|#   ### # ^##|#   !#5   #|# #! 9#|### b<#a <  #|#! 6#  ^##|#! 6# ###|!#a;|  A!|4! 9B@;3ul3dr2d2lurur3u2lu6l5rd2r3d2r2dluruld7l2ululuD2d2rd7r4u2lu7l3drdRu2ldrur3dr2d2lurdr2ulu6r6l2ulul2u6rd2r3drd6l7rd3lurur3u2lu7l4d2r2dr2d2lurdru;77.5;p2,mskp',
+         '!#a|# #! 6###|#! 4#   # #|##   #! 5#| ## #O! 5#|### ## O   #|#! 5# #  #|##! 4##   #| # ...! 4O#| !#b;| @|  $ $|! 9$|! 8$!|4! 6[];drd2rulu3r3d2rd2r2ul4dld3l4r4u2l2urdldrur4drd4l;77.8;q26,mtgq',
+         '!#b|#   ^#! 4##|# ## ##  # #|#^ #^ O! 4#|# O! 6>.#|#  > ^##. ^#|#  #O  #   #|#   #  # ^##|# #! 5# #|#! 5#  ##|!#a;||! 7$$|! a$|||  $  $||   @;ul3u5rurDlur2uldr2d6l3drd2rurul2u3r2uldrd4l6ru2ld4l2dr2d2lul3u6r2uldrd4l2dr2d2lul3u5rurdr;78;p1,mtsp',
+         ' !#b|## .O! 6#|#  #! 5###|#! 8!#4|!#5 #1### #|#! 4#   ## #|#! b#|## ###! 6#|## O  O! 5#|#! 7#  .#|!#d;|  1! 5$| @$|||  $|||  $|! 6$;d3ruru2rLd2ru6ldld5rur4dld4rur2d4ld5lud5r3u6lu2rd3rdr2d5l2u2d5r3u4lu2ld5rdr5uru4l;78.1;p1,mtpo',
+         '  !#b|  #O #   O. #| ### #! 4# #|## #! 8#|#! 6# # ##|###! 9#|#  # ###! 4#|#! 5. # ###|# #  ##   O#|#   # #  ###|!#a;|! 7@|! 6H|! a$||! b$|! 9$|! 5$;ldrdr3dr2d2lu3l4u3rur2du2l2d2l3dld2l2u2rdr3ulu2rdrulu2rl2d2l2d3rd2r3u4lul2du4r3ulu4r2d2lr2d2l3ulu2r2dl3dr2d2lu3ldld2l2u4r;78.2;q36,mthq',
+         '  !#a| ##! 8#| #   . #O# ##| # #   #! 4#|##   #! 6#|#   .  #! 4#|## #.   ##  #|#   #   O   #|## ## O! 5#| !#c;|! 9$!|4! 5{   $|  @  }|! b$|! 8$;u3rl2u2r2du2rdru2r2dluru4lrd2r3d3lul2u2l2u2r3dr2d2lud2rul4u2l2drl2u2r2du2rd2r3d5l2ul3u2r2dldl3ud2l2u2r4dr2druru2l;78.6;q28,mtgq',
+         '!#d|#! 8## #|## ##  O  # #|###   # ..  #|#  #! 4#   #|#   T   =  T#|#! 5### O #|#! 7# # #|#! 5_ ##  #|#! 4O  ##  #|!#d;||! 6$! 4$||! 4$ $|! 7$ $@;uld2u2ldlrur2u3ldrl5dldr5uldrd5l3ru2rdru2d2r2dluruldl2ul2u2lu4ldld2rdr2ud2l2u2rurdr2d2rdrurururu3ldld2rdr2ud2l2u2rurd;79;q30,mtbmq',
+         ' !#a|##   # ## ##|#b! 9#|#! 5#  . #|#   #! 5##|##! 9#|#   #! 6#|#a  #  # # #|#   #   !#4|!#9;||! 9H|! 8A||! a@|  B;l2ulul2drd3lu2ru3ru6lul2dl2dr2dl4uruld3r2d2l2r2u2ldl2du6rdr2ud6l2dl;79.2;q33,mkhq',
+         '!#a|#  ~#  # ##|#   ~! 4~#|#! 9#|#~! 4#c~~#|###   # ###|#  a ~   ##|#~   #  # #|#   ~ #b  #|!#b;|||  B|   C|| @! 5A;2r2u2l2urdr2ld2r2d3rdr3uru2lul2d2u2ldr2d2u2rldldld3r2l2urd3u3r2dl3du3l4u3rd;79.4;q25,mckq',
+         '!#d|#b! 4#! 5#|# #   #   # #|##! 6#   #|#! 5## # a#|#! 5#! 4##|#! b#|#! b#|#! b#|!#d;|! a@|! 7A|! 9B;3ldu4r2dlRdl2d5l3urL3d2ru3rur3u2ld2ldlr2u4r3dlDd5l2ul2ur3dld4rdru4l3u2ru2rdr2d2ulu2ld2l3d2ru2r2d2rul2u2d6ldl5uru2lr2d4ru2rdrl2u2r2d;79.4;p3,n1,mkpn',
+         '  !#7| ##   # !#4|##   #   # #|# #  # ### ##|#! 4# ##  b#|# #! 6#  #|## # # #! 4#|#! aa#|##   #! 4# #| !#c;|||! 6B||! 6A|||! 9@;2ulu3lruD2d2l2ul2ur3du2rDd2ld2lu5rd2r2ulu3lr3d2ru4l2ul2ur3du2r2d2ld2lu6rdru3l2u2rd2rdr2u2d2ld2lu3r;79.6;p2,n1,mkpn',
+         '!#d|#!~4 #~ ~~~#|##! 6~  ~#|#~!#4 ##   #|#! 4#  #  ##|#   ~#~~ ~ ##|# ~ #  ~#   #|###.  #~# ###|  #   . . ~ #|  #~#   ~ ###|  !#9;||! 6$||! aH|  $|! a@;3ulu4lu2ld4ru2r3du2rulul2dr2d3l3d2r2uru3luld3u3r2drd2lr3u3l2dr3d2u2r3d2ld2l3url3d2rul3r3u2ld2ld2l3uldr2d2ruru3r4d3lur2u2ldldru2l2u2ldrurd;79.7;q33,mchq',
+         ' !#9|##! 7#|# # _! 4#|#! 4#  ##|#  #! 5#|## !#4 ##|#   ##   #|# ##! 5#|# =! 6#|#. #.! 4#|!#a;||   $!|5! 4$   @;3lRd2lu2rdr5ul2u3ldu5rd3lr2dr4d6l2ur3uru3rur6drd4lu2rur2u3lud3r4d5l2ru2rur2u3lulu3rur7drd3l2urur2u3lu2l3dl2d;79.8;p1,n2,mpbn',
+         '!#c|# ~~ # ##  #|##  ~  ~  ##| #~##   ##~##|### # ~! 5#|#   # #! 4##|#~  # ## # ~#|#! 7~#.~#|##~ # ~~  ###|#  #~ ~ ~  .#|!#d;||  $@ $;RrdrDrulul4d4ulu2ld3rdrDrulul3du2rdr2d5lu2ld5rd2r4u3l2d2u2rdr3d2lu3l4rdr2ud3l3u2rd2rur2du2l2d5lu2ld6r2l3u2rdr3dld3r;80;p3,n1,mcpn',
+         '!#c|#  # b! 5#|#! 4#! 5#|#! 6##  #|#! 5#! 4#|#  #! 7#|#! 4#! 5#|##! 9#|#   # # ##a#|!#c;|! 8@!|6! 9B|  A;dr4drd5lr2u2ldldlUr2dlururu2r2d2l3u2ldld2rl2drul3u2r2d2u2l2drdr2u2d5rurd2u5l2u2ldrurdld4rdr4uru4l;80.2;p1,n1,mkpn',
+         '!#d|#.! 7~  #|# !~4##   ~#|#! 4#  # ~ #|# .# ~~~#   #|# #! 7~ #|## ~###~#~  #|#~! a#|#  ~   ~~# ##|!#c;!|5! 6@||! 4$|! 4$;3l2d3rd2lu2lUr2d2lu4rd2rud2lur3l2u5r5l3d4ru2r5uru8l2d2r2d4rl2d2r5uru7ldlDr2ul2d;80.3;p2,n2,mcpn',
+         '!#d|#~ ~# ~ #  ~#|#~~#~ ~! 4~#|#~ ## ~  #~ #|##! 7#  #|#  ~###! 4~#|#! 6~ # ##|#   # # ~   #|#~  ..#~! 4#|# ~##~~  #  #|!#d;||! 5$!|4! 4@||! 9H;3r2d2ru2r2dl6uru3ld2l2ul2drdr2d4l2u3rur2d2ul2ur3dr4dluru4l4r2uldrd2lr2u4l3dld2rl4u4r2d4lul2dldr2u5r3d2lud2r3u4ldldr2u2rd;80.3;q40,mchq',
+         '!#d|#  ~~! 7#|#  ~~#~! 4~#|#~! 6#   #|!#4  ~  ~~~#|#  !#4= #  #|# ~#.~  !#5|#_! 7~~##|#  #  ~ ~   #|#   # # . ###|!#b;|| $$!|4 @|||! 5$;d3rdr2Urd4l2ru3r5u5ldRu2ldrld5rur5dldr7u3ldld3rur5d3rdld2lud2r2ulduldlurul;80.3;p3,mcpb',
+         '!#8|#! 4# #|# #  #_# ###|##   # ###.##|#! 4#! 6#|#  ###! 6#|#! 4=   !#4|##  ##! 5#| ##  #! 5#|  !#4   .##|! 5!#6;!|5 $|   $|! 7@|! 9$;2d2ruru3ldl5u3d3ldl3uldurDdRdlul2urdld6rur3dldr3u6l3u2rdlul2dld6rdr2ulu2rdru;80.5;p2,n1,mpbn',
+         '!#c|# O ~ .  ~~#|#~# #! 5##|#~ ## #   #|##! 6# #| # #~~  # #| !#4~ #  #| # O.~O   ##| ##~## #~  #| #  ## ~ ###| !#9;|! 7$|! 6$|! 5$ $$|! 7@;ur2uldu2l3d3u2l4rdlul3d2ruru2lul3dldrur3dl5u2d3lul2u4r;80.5;q28,mtcq',
+         '!#c|# # # b! 4#|#a! 4##   #|#! 4#! 5#|#! 6#   #|#! 7#  #|#! 6#   #|#! 4#! 5#|#! a#|#! 6#   #|!#c;|! 7A||  B!|6  @;5ulu2rur5dld5rdr7ud3ld2l2uru2r2ldl2d2ru2ruDruru2ldulrdr5d3l4u2rur5drd8ldl6u;80.5;p1,n1,mkpn',
+         '!#b|#a1! 5# ##|# #  !#4  #|#! a#|### ##! 5#|#   #   # ##|#! 4## #  #|###   ###b #| #! 4###  #| ##! 4!#5|  !#6;|||! 5A! 4@|||  B 1;7l3drlu2ldrurdr2dl5ur2u3l2d5r2l2uldrdl3rd2ru4lul4dr2dl5ur2u3l2d2rud5rd2r2ul4d3u5l2u2l;80.7;n2,mkon',
+         ' !#8|##~#~# ~##|#~ ~~#  ~###|##   1  #  ##| ##  #  ## ~#|###. # ~2  ~#|# ~~ #   #  #|## .  # #~  #|#~ # #  ~ ~ #|#~  ~#! 4~ #|!#d;|||! 9@||! 42|! b$||! 71|  $;r5d3l5u3l4d2ldld2rl2u2rdU2l2d2r5ulu3rur5d2u4r2dl2d4lu3rdr3u2dLdr2ur2u3ld2l2uru3lul3d2u3r3dr2d2rururu3ld2l2uru3lul2d;80.8;p2,n1,mcpon',
+         '!#b|#  ##  #  ##|#. #  O! 4#|#  2  ## .###|#  !#4  #  #|## !#5! 4#|##! 4#! 5#|#! 6# #  #|#  O  ##! 4#|#! 61O   #|!#d;||! 9$!|4   1|   2! 6$|  $ $@  $;u2ludrdu3l2dr5u5d6r2ud2r2ulul3urdl2drd2rul3d2l5uru4ld3ldlu3ru4r4d2ruldl3u6d3l3u3l3u2ru4rurd;81;q30,mtoq',
+         '!#d|#a ~~ ~#~  ~#|#1  ~ #~! 4#|# # ###   #~#|#~ ~~~ ~ # ~#|##! 7#  #|!#42# #! 4#|#! 5#! 5#|# !~5 ##~b#|# ~ # #~#~ ~#|!#d;|! 5@|||! 61|! a2||! 8A B;d2l2d3rd2rd2rudr2dluru2lr2ur2u2ldl2d4l3d3rur3u3dru2r2dluru2ldl2ul3u2rdluldu4r4d3l2ul2u2rdluldrd2l2rd3l3r2dld2lul2ul3u2l2drdr3u2d4rur3d2u5l2uru2ldr3dr3d3ru3rurd;81.3;n1,mckon',
+         '!#c|#  #.! 5T##|#  #! 5#  #|#   O###   ##|###  #  O # #|#   ##! 4# #|#! 9T #|### ##! 4# #|  #O   .! 4#|  #  # .#   #|  !#b;||! b$|   $||! 8{|! 4$ $ }|! 7@;uru2ld3lu2ld6rdr3ur2dl2d2luru4lu2ld6rdr2ur2ul2u2r2d3l6u4dldrd3r2u5l;81.4;mtgm',
+         '! 4!#9|   ##~ ~ ~  #|  ##  1! 4##| ##   #2#  ##|##! 7#. #|#~#~  ##  ~.#|#! 4~ ~   ~#|# ~ # #  ##~#|##! 4#! 4##| #  ~   ~  ~#| !#c;|! 61! 42!|6 $|  $|! a@;u2l4u3l3urdl4d2ldlRu2ldru3r2d2lulu2rl3dl2ulu3rl2d2r5ulu5rur2du5l4d4rulu3l2u4rdrdr2d7lul2dld2rdr6ulu5rur2du5l2d3rd2r;81.6;p1,n2,mcpon',
+         '!#d|#~  ~! 4~  #|#O #  O! 5#|### . ~ ~  ##|# ~ ## #   ##|#~! 5#~~ ~#|# ~ #   ~!#4|# ~~  O  ~ ~#|### ## ~~# ##|#.  ~ ~   ##|!#b;||! 4$|! 4$|! a@|! 4H|||! 6$   H;u4l2d2lrd2r3dl2u3lul2ur2dld3r2u2l2u2r2uldrdr3dr2dlul2u2l2u2r2l2d3r2url2dl2dr3u2d2r3u2lu4rd3lul6drd5lr4u3r2ul;81.7;mtch',
+         '!#d|#  # #  # #.#|#  #! 6# #|#! 4#! 4# #|#! 4=   ## #|#   # #   # #|#! 4#! 6#|#  #  #! 5#|# # _ # .   #|###   # ## ##|  !#a;|||  $|   H|! b@!|4! 4$;d2lul3u4l2dluRdld2lururl3d2r2dUululu4r2u2ldld2rl2u2rd2r2dlur2u2ldrur4dld2rurdrd2l3ul3u4l2d3rur2dld3rdr5u;82.1;p2,mhpb',
+         '!#d|#! 4#! 6#|# #  #! 4###|#! 41  #   #|# #  #! 4# #|#a#   #! 5#|#b  ##  #   #|!#5  #! 4#|! 4#! 5###|! 4#  ## #|! 4!#7;|||   1|   @|! aA|||! 8B;u3rdr2dl2d2rurU2ru2lu2l2dl2d3rur2u2l2r2dlurul3d3l2ur3ud2rdlur2u2luldrd3luld3rd2rdr3d3l2ur3ud2r2u2luldrd5l2r2dlurul2u2l4d4u2r2dlr2u2l3d;82.1;p1,n1,mkpon',
+         '!#6 ###|#! 4### ##|#! 4=  _ #|###  # # ##|#   # .   #|#! 4#.   #|#! 5# # #|!#b;|  $! 5&|! 9@|   $||  $;ldxdxd2l2u3l2d3uldr2d2l2d2r3ur2u2ld3rxux2r3ldl3dlulurdr2ur2u2ld3rx2d2ux2r2lxd2l3d3ruld2l3u2r2dl2rd2l;82.1;q29,mbqx',
+         '!#c|#   #! 6#|#! a#|# ## #   # #|#   #   ## #|# # .! 6#|#  #   ## ##|#! 5.# ##|# ##..! 4#|!#b;||! 8[]!|5  H H|! 8@;4lur2u2lu2l3d3rdr2uru4r3u2luld6l2d2rdrdururd4r3u3l2d2ld2r4lu2l3d3rdr2ululu2l2u5r4d2lurdrur3u3r3d4lr2uldl3d3u2rd2l;82.5;q32,n2,mghnq',
+         ' !#b|##! 4. .  #|# ##! 4#  #|#! 4#! 5#|##  #! 6#|# #  #! 5#|#! 5## # #|#! 6#   #|#  #   1   #|!#c;!|5   $|   @$||! 91;d2ru2lDr2ul2uru2r3d2r3dr3lu3lud2lu2rdrd4r5ulu3ldl3dld2rl2urdrdu2ldrd3r3l2urdld2rululul2uru2r3d2r2dUu2r3d2l4ulurdr2urul2d2lu3ldl4drd3rlululul2uru2r3d2r2dUu2r3d2l4uru2ldl2u;82.5;p3,n2,mpon',
+         '  !#7|###! 5!#4|# #! 4a #b#|# ## # # # #|#! 4# #   #|#! 4# #   #|#! 5#! 4#|!#4! 7#|#! 7# ##|!#4! 4#  #|   !#9;!|4! aA|! 4@|   B;2ldr2ur2u4r2drLd2rul3d5lul2ur2u4r4drd4lul3u3dr2dl4u3d3rur4ulu4ld2ru2rdr5d3lul3u4d3rur4ulu2ld2ru4ld2rl5d3rur3uD3d3lul5u3rdr3dr2d2lu2rdr4ud2l2ulu2ldr;82.9;p2,n1,mkpn',
+         '  !#b| ##a! 8#|## #  ##! 4#|#! 7# # #|## ##! 4## #|##  #   # ###|# #! 8#|#   ##! 5##|#! b#|#! 5#   b #|!#d;|! 6B!|4   A!|4   @;3uDd3r5ul2u3rd2ru5ldlD2l2dr2dld4ru2r2dl2uruldl3ul3uldr2d2ruldl2ulu4rd2ru6ldr4d2lul2u2rur3d2u3l2drd3rur2dld3rurd;82.9;p2,n1,mkpn',
+         '!#c|#~   #.# # #|#_ ~ # ### #|#! 4#~  ~~#|#! 4=~~  ~#|#! 4# ~#  #|#~~  # ~  ##|##   #.~~ ##|#! 4#! 4~#|!#c;!|5  @|   $|   $|  $;2dUu2r3d2lur2ulur2d2l3ud7rurd5l2dl2dr3ulu3ru3rd2l2d2ruru2lu2l3d2u2lu2ld6ru2r2dluru3ldl2u;83.1;p1,mcpb',
+         '!#c|#! 6v   #|##! 4#! 4#|# #  #! 5#|#  #! 5# #|#..v! 4^<##|#   <  # # #|#v! 7> #|#   #! 6#|!#c;||! 8$|! 9$||! 7@;3urdLuru2rdldlr2uldldu2rdldlr2uldldu2rdldlr2uldldu2rdld4lulUr3d3rur2uldrd3ldlu;83.3;p2,n1,mspn',
+         '!#7  ###|#~! 4#  #~#|## ~# !#4 #|##  # ## ~ #|#   #   #  #|#~  # ~  . #|#! 5~   .#|###~  ~##.##|  #~ ~~  ##|  !#8;|   $|  @|! a$|  $;u2rl2dl2dld4r4uD2d4rurDl2ur2d4ld3l5u2r4d3rdlu2ldl2d2r2u2ldrdr2ur2ulr2d2lurd3l5u2r4dr2d2lu4rurd3lu2r;83.4;p2,n2,mcpn',
+         '!#c|#   # #! 4#|#  O# #! 4#|#! 4.#! 4#|# ###2## # #|# #  O1  # #|# #  .#! 4#|# # # #  O##|#! 5#! 4#|!#c;|| 1! 52 $| @$||! 4$! 5$||! 8$;u6d2r3u5r3ulu3rdldl3d2r3u3d3l2drul2u2l2u3l3r2d3r2ul2ur3du2r3d2ldlu3r3u2l2d3ld2lurdl2d2l5u4r3du3r2u2r3d2ldluru3ld2lurdr2u2d2l2d2ru;83.6;n1,mton',
+         '!#d|#O~ ~.~ #   #|#! 4#~~ #  #|!#4O### #  #|#  ~   !~4##|##~# #~! 5#| ##~ # ~ O ~#|###   #~  # #|#~ . ~##  ###|#~  !#4  #|!#5  !#4;|   $|   $||! 5@|! 8$|! 6$ $;rd2rl2drul2ur2ulu5ldrur3d2rdrdr2u2rd2ldlulu2l3u2rd2r2d3l4rdldlur3ulu3l5dl2dr6u2d2rd2ru3l3r2ulu3l6drdl6u2lur;83.7;q34,mtcq',
+         '!#a|#   .. # ###|#   # #! 4#|#! 5##  ##|## # # # _ #|#  #   =   #|#! 6!#5|#! 8###|# #! 5## #|!#c;||! a@|! 8$|! a$|! 5$;l2dLu2d3ldl2ud4r2urdulD2rdl3uldrdRd4ld4l5u3r2d2lr3d2ruldl2u2d2l4uru2r2d2lu2lu3rl2dr3d2l4ulu2r;83.7;p3,n1,mpbn',
+         ' !#c|##! 4a # # #|#! 5#! 4b#|#! 5#   ###|#! 6#! 4#|#  ###! 4# #|#  #! 7##|#! 4#! 4# #|#! b#|#! b#|!#d;|! 4B|! 9A|||  @;3u2rDru2lul6dld6rdr6urDlulu2r5d5url5dl2d2ru7ldl6ulu3rdrulur;83.7;p2,n1,mkpn',
+         ' !#c|##! a#|#! 5#   ###|#a! a#|!#5 #1!#5|#  b #! 6#|##  #! 5# #|#! 4#! 6#|#   ## ###  #|#! b#|!#d;||! 5B|||! b1|||! 6@|! 4A;3u5r4d8lu2ld5r2u4r2d3l3r2u4ldU2ur4u2ldld2rl2u2r5drd2r2d4l3uruR2dl4u3dl2d3ur2ur2uldrd6l5r4d3r2d7lulUldrdr3u;84.1;p3,mkpo',
+         '!#d|#   # ~   #~#|#  #~~   #~ #|#! 5~ #   #|#! 5#. # ##|# #   #. ~ #|#~ ~~#~! 4##|#~ ##~  #  ~#|#  # ~~# ~  #|#~.~  #~ ~~ #|!#d;|||! a$@|||! a{|! a};l2dl3d2ruldluru2lu2r2uRul4dl2d2ruldl2ul2ulu2l2dld2l3d2ruru2r3u2d3ru2ldlu2dldld3l3ur3ururu3rd3l3dld2l3d2rururur3ul2u2rd2lul2d2r4dldld3l3ur3u3r2ur2d3l2drul2u2rd4lul6drdR;84.2;p2,mcgp',
+         '!#c|#! 4^##   #|##v. ^##   #|#  ^! 7#|#>! 4#v   #|# . >  ^#  #|##  # #  ###|# ###! 6#|#! 9##|!#b;!|7! 5$| @   $;4r4ulu4ru2rd5l5drurUrd2ldl4u2l2urd4ru2rd5ld2l2urdrdl3u2l4drudlUru;85.5;p2,n1,mspn',
+         '!#d|#   #  # ##>#|#   ## < #  #|##! a#|## # #   #  #|#   v! 7#|#v # ### ^ ##|#< #! 6. #|#  # ##  !#4|#>! 4.  #|!#a;|||   H!|4  $! 4@;2d5l6u7rl2d2rur2ul3d2u7l2u2ldrurdld7rl2d2rur2ul2drd2lr2u2l2d2u4l4d6rudl2uld3u2rdrd2lr2d5l4r2ur2u2l3d3u4l5du5r2ul2u6l6d3r;85.6;q45,mshq',
+         '  !#a|  #~~   ~# #| ## ~  ~ # #|##~! 4#   #|# # #~~#  O#|#   ~~   # #|#  ~ ~##  ~#|### #   O ~#| ###  O.##~#| #~   . ~ ##| !#a;|! a@|! 8$|   $! 5$$!|4! 9$;6dlulu2l4u2r5drd3l2r3u2ruldld3l2d5u2l2d2u5r4drd3lr2d3lu2ru2r2u3l2du3lu5rl3u2r4drd3l2d2lu2ru2r2u3l3dldr;85.8;n2,mtcn',
+         '!#d|#b  #! 7#|#  # ###! 4#|#! 6#! 4#|#! 6# #  #|#! 6# #a #|# #! 4# ## #|##! 9##| ### #! 6#|   !#a;|||! 5A|| @! 6B;u5ru3ld2l2ur2dld4rurdl2d3r4ur2ul6drd2lu2l2urdld2rlUldrd2r5uruRuldldrur2du2l4d4lulUr2dl3uru2ldl2u;85.9;p3,n1,mkpn',
+         '! 4!#6| !#4 ## ##|## # _! 4##|#! 4##! 4#|#! 5##   #|##  ## #=###|#   ..   # #|#  ###   # #|#   .##! 4#|# #  ##! 4#|!#c;||! 6$|! 4@! 5$|||  $|  $;u3rd2rLlu3l2dl2dlduRuldl2drudrlulu2r3uru3rdrd2rululdu2lrdr4dl2d2ruldl2uru2l;86;p2,n2,mpbn',
+         '!#d|#! 6#   ~#|##! 4#! 5#| # #   #~ ~##|!#4! 5~~ #|#  .##~## ~ #|#.! 4##  ~ #|#! 5#   #~#|#! a##|##~! 4#~ ~#| !#b;|   $|! 4$!|7! 9@;5u3lul2uld2lu2rdr2dlurulrDl2ur2dld6rL3lul2u3ld2rur2dld4rur4d4ur2drdluldl3d2ru7ldl2urul2d5rururdl2d2ru6ldl3u;86;p2,n2,mcpn',
+         '!#8|#! 6!#5|#! 5#! 4##|#O#  #! 4# #|# # ##! 6#|#! 4=  T  ##|# ## #  OO  #|###! 5#   #|#! 4#_  #T #|#   .# . !#4|!#a;||  $$$||! 9$|! a$|! 6$   @;ulur2l2urdldldl2d2u3l3ulu3rdlul3d3u2l4d4rl2d2rur2ul2drd2lr2u2l3d3u4r2ul2u2lul5d;86.2;q32,mtbmq',
+         '   !#9|   #   #   #|   #  # ## #| !#4! 6#| #   .#  < #| ### ^ > ^ #|##! 5<   #|#! 4.  # ##|#.! 4!#5|#  #><#|!#7;|||! 7$$|! 7@$;u2ldl2d2ru2rd2r3u2l2d2u2r3d5l3u2rDrDd3l2ul3drd3l2u4ru2rd2r3u2l2d2u2r3d5l3u2rdrDd3l2ul2d2uru3r2d2u2r3d4ldlu2ldruru;87.1;p3,n2,mspn',
+         '!#d|#b  a#! 6#|#  #! 8#|#  ##  #! 4#|#! 5#! 5#|#  #! 4#   #|#   #   #   #|# ##! 8#|# #! 4#! 4#|!#d;|| @! 6B|! 8A;u3rd4rd2ur5drd3l3urur3drd2lr3u2l2d2l2dr2ur2u2r3d3ldl3uluLl3u2rdr2d2lrdrd2ruldlu2rur2u4lu2l2dl2dr2ud2rLlul2u3rdr2d3l2ulu2rl4dl3u;87.5;p2,n2,mkpn',
+         '  !#a|### #a! 5#|#b  #! 4# ##|# #   #! 5#|# #  #! 6#|#! 4!#5 ##|#! b#|# ##! 4##  #|#  #  #  #  #|# ## #   #  #|!#d;|! 6B|  A!|7 @;7url3d2r2uDrur2u4rl2d2ruD2l2u2r5dr2dluru6ldl3ud3l3u2r3dld3rd2ru3r3u2lu3ldl3d5r5lu3l3u2r2drd2ldl3u2d2r2u2ru2r2d3r2dr2dl4uru3ldl2uru2l;88;p2,n1,mkpn',
+         '!#6 ###|#! 4### ##|#! 4=   _#|###  # # ##|#   #! 5#|#! 4#! 4#|#! 4#.  .#|!#b;|  $| @|   $||  $|! 7&;x2ur2urx2r2d3uldr2d2l2d2r3ur2u2ld3rxlux2rxdrx3ldl3dlulurdr2ur2u2ld3rxld2ux2rl2dlxd2l3d3ruld2l3u2r3dul2dr4u2l3d;88.2;q31,mbqx',
+         '!#b|#! 4#  ~~#|#~#  v~ # #|#< >! 5^#|# ~~~! 4~#|#~~  ## ~ #|# ~ # >##~#|###~! 4~ #|# . .>! 4#|!#b;||! 7$|! 5$|! 5@;lurd4r3u2l2dr2dr2d6l3uru2rdrl2urdrdu2ldrdrl2urdrdu2ldru4ldl2d5rLd2ruld2lu3l3u6rdu5ldl3d5ru4l4rLd2ru4l4r3u5ldl2d3u4rd2r2d5ldlru5r3u5ldl2drdR;89.5;p3,mcsp',
+         '!#4   !#5|#  !#5 # #|##! 4#  # #| # OO #  T #|##! 9#|#! 5#! 4#|#T #  # O  #|###! 4#   #| #  #.#  . #| ###  ## ###|   !#7;||  @ $|  $||   $! 4H|! a$;2d3r2u2l2r2d2rdru6l2u2d5ru2ru2rdrulu3rur2du2rdldlulu2l2u3l2d5rd2ru3l3ru2rul2u3r5dululu4rur2dldrur2d;90.5;mthm',
+         '!#c|#  O#~ ~   #|#   ~#! 5#|#! 5#  # #|#  # #  .#~#|#O  ~1  # ##|#~ # #  # .#|#! 5#! 4#|#~   #! 4~#|#~ ~ # ~ O~#|!#c;||! 71@||! 6$|  $||! 4$|  $|! 8$;l7dr2ul2u3l2u2l3dldrldrd2r4u2l2drl2drur2u2d2lurdru2l2u4rdr3u2d5l2u2rdu2l2d4rdr2ur3u2ldr5dr2d2lu3rdr2u3l6ur2d;90.5;mtco',
+         '!#d|# #.! 6# #|# #.! 8#|# ## # # # ##|#   ###! 5#|#! 6# #  #|#  #   # # ##|#! b#|# .  #! 4# #|#! 5#  !#4|!#a;|! 9$|||! b$|| @! 8H;d9r3uLl3uLd2ru5ld4r5d2r2urul3d2l5u2r2dlr2u2l5d2r2urul3d3l2dr6u4d2r3ulr2u6l4r4d2u2r3d7ld2l2urd;90.6;p2,n1,mhpn',
+         '!#d|#~! 4~# ~  #|#~  #  ~#~ ~#|#  #   # ~. #|# ~# ~ # ~~ #|#  .!#4   ~#|# ~! 5# ###|##  ~# #~   #|#~#! 9#|#   ~ ~#~  ~#|!#d;||! 5$!|5  $||  @;r4ul4u4r2dluru3ldlDl2ur4dr2dRulu2ldrdrl2urdrdu2ldrd5rdr7uD5d3l2u2ldld5rdr5ulurd2r3u2l6drd5ldlu2r2u2ldlu;90.6;p3,n1,mcpn',
+         '### !#5 ###|# # #   ### #|#.!#4   ## #|#  ##! 7#|#.#v !#4  ##|# #  <<! 5#|#  <! 4>#v #|#  >  #! 5#|#! 8#  #|#! 7>  ##|!#c;|! 7$|! 7@||! 9$;D2rdu3l2urdld3rdr3d3l2u2rur3dr2uluDl2ur2d3l4d3ruru3l3r2ul2d2ldld3ruru2l2r2u4l2d2u3r2d2ld6ldl6u4d3ru3rdrd6ldl4u;90.9;p2,n1,mspn',
+         '!#d|# ##   .#   #|# # .   #   #|#! 4# #! 4#|# # #   # # #|#! 6#! 4#|#   #  #   ##|#  #   #  # #|# # #  1! 4#|#! 6#  ###|!#b;|||  1||! b$| @||! a$;3u2r2d2r3d4rLurUurLdl2drul2ur2u2r2dldlrur2u2l2dl2drd3ldl3u2d3r3u2rdlul2drd3ldl2u2d4l4u4r2ldldl2d4r3ur3u6d5l4u4rdr2ud3l3uru3rdlu2l2dl2d2rur2ulur;91.1;p3,n1,mpon',
+         '!#c|#  #! 7#|#   < < <  #|#   # # ## #|## ##   # ##|#! 4^  #  #|# ..^! 5##|## .v  <   #| ##! 5#  #|  !#a;!|6   $! 4$|! 6$|! 6@;3ud2rdrDru4l2urul2dl3ud2r2u4ldl4dru2d2r5ud2r2u2l2dr4d3l2ul3ul2ur4dLdrdrd2r6u2ldl2drdu2ldr3ul2ur4d;91.3;p2,n1,mspn',
+         '! 4!#7|!#5! 5#|# #! 5O #|#  # O #  #|#.  O #   #|#! 5#   #|#. #   #  #|# ##   #  #|###! 7#|  !#9;|! 7$|! 5$$$||! 9@|! 4$;3u3ld2r6d2l2ulu2lu2ld3rdr3uLur3d3uD2dl2d2ruldluru3luld3r3d4r7u3ldu2rdldlr2uldldu2rdluldrd3l;92.4;p2,n1,mtpn',
+         ' !#9| #~! 4~ ##| #~! 6~##|##   ~ ##  #|#~   ##! 4#|# # #.! 4##|# #  #! 4~#|# ~# .~~#  #|#! 4# #~  #|# ~ #! 4~ #|!#c;!|4  $!|4 $|! 5@;r2u2ld2lul3url3dr2dl4u3d3r2ul3udlRulu6r2ld2ldl2dr2d2lul3url4d3r2ul3ulu4rd2ldl2drd2r2uru2ruD2d2ld3lul5u5rdr3d3ulu2ld2r2ld2ldl2drd2r2uru2ruDdldldl2d2rururu3ld3lul4u6r3dldldl2d2rururu2lu2ldu2rdl2r3d3lud2rur2u2ldlurul;92.6;p3,n1,mcpn',
+         '  !#9| ## . # # ##| #   <#! 4#| #< ^! 6#|##   <  #v^#|#! 5#   .#|#! 5#! 4#|#! 4v # #.#|##! 5<   #|#! 6#   #|!#c;|! 7$|! 7@|! 7$$;drulDrur3d2lulu2rlDluru2rdu2l3d3rdlul2du2r2d2l3u2r2ul2drdlu2l2urur3dr3d2l2ururd3lu2rdl2d3ldl7u;93.4;p2,n1,mspn',
+         '!#c|#   . #! 4#|#   .! 6#|#   #! 6#|#! 6## ##|#! 5=  _##|#! 4#! 5#|#  #! 5###|#  #   .   #|!#c;|! 9$!|4  @|! 7{|  $! 4};dl2dr5ulu7rd2r2ul3d3ul2d2l2d2rdl2dl3ud3r2u2dld4l3ur2u2rdlu4rd3luldu3l3d2ru2l2u5rur2d3l4dldr2u3r2u2dld4l3ur2u3ru2rd4l2dlurul;93.6;q48,n2,mgbnq',
+         '!#c|#   O! 6#|#   #   O. #|##! 4# # .#|#! a#|#   #! 5##|#! 6### #|#! a#|#! 6O   #|!#c;|||  $| $| $! 4H| @|! 7$;r3ud4rdl2d3rd2ru4ldl3urdld3rd2ru4ldlulul2u5rdr2u2d3l2dl2ud2l2u5r3lu2l2u2ldrur2dld4rdr2ud2l2u4rurd3l3d2r2u;94.2;q46,mthq',
+         '!#c|#   ~#   ~~#|##~~! 7##|#~~#  #   #b#|#~   #   #~~#|###! 4# ~  #|#a  ## #  ~ #|#! 4~##   ~#|#! 4~#! 5#|# !~4#  ~~ #|!#d;|||! 9@|||! 6B||! 8A;ld2ldU2r3dr2dl6uru4ldl2drLu2l3u2r2du3r2dld2l2rur2u5l2dr2dl2dr3u3rur2u2ldld2u2l2drl2u5r2dld2l2udl2d2ul2u5rur6dr2d2lu3rdr4u3lu2ld3ldl2d2ru2ldlu;94.3;p2,mckp',
+         ' !#c|##  . #! 5#|# ##  #! 5#|#.! 4#  # ##|#  #  #   ###|#   # #  #  #|# ##  =  # ##|#! 4#! 5##|# # _ ## #  #|#! 5#! 5#|!#d;|  @!|6  $! 7$|! a$;2r2d2l2dl2d2r2l4u3rdr2dldu2rd3rL2d2r2ulr2d2l6ul2u2rdlul4drd3l3u3l2dl4d4ruluDdlud2l6u3rdr2dld2lr2d2l5uruRrdr2dldl2d2ruldlurul2d2l6u2rl2dl4d2r2ulr2d2l5u3d3rur2ul2u;95.6;p3,n2,mpbn',
+         '!#d|#   #  ##   #|#  #.#! 6#|#! 6O..# #|#  # #   ## #|#O! 7#  #|#! 5##  # #|#! 7#  .#|###! 5#O  #| #! 6##  #| !#c;||! bH|   $ H|! 6$[]|! 8$|| @;uru2r2ulr2d2r3udlru3ru2r6d5u5l3d4lul2ur3dr2d2lu2rdr2u2r2u3l3r2d2lud2l2u4r2dr2u2ru2r5d2lul2u2drd2r5u2ld4lrur3d3l2u2d4rdrd2r6u2ld2r5dl2dru;95.9;q37,mtghq',
+         '!#d|#  ##! 6.#|#! 5#_! 4#|# ##  # !#5|#=!#5 #   #|#! 7# # #|#   ##   ## #|#   #! 7#|# ##   ###  #|!#5  1   .#|! 4!#9;||! 4$!|5! 6$|! a$|! 81 @;2l2ruru3l2r2d4l3uru4l3rd2rdl6u2ld3l3ru2r4d4ld2lu5rdr4u5d3r2d4l3uru4ld2lu5rdr3u2d6l3u4ru2r5drdlul2dld5r2u2lul5u3r;98.3;q55,mobq',
+         '!#b|#   #! 5##|#! 4. ### #|#! 6#   #|#! a#|# ##   # ###|# #! 5#  #|# # # ##   #|# .! 5.  #|!#c;| @! 6$|! 4$|! 6H;2d4rurdld3r2l3urL2d3lurd2r2uL6d5urDl2urdl4d2l2d5ru2rd7l2ur2u4ru2rd4ldlul2u2rdu2l2drud3ru2rd4lul4du2l2d4r;98.7;p3,n1,mhpn',
+         '!#c|#! 5#! 4#|##   #! 5##|#! 4# O! 4#|#  .# # #   #|#! 5# #   #|#  #O! 5###|# .. # #! 4#|# #  #! 4###|#O  ###  # #|!#5 !#6;|! 9@|! a$||! 7$|   []! 4$|! 7$;rdl4d4lul2d2l4u2d2rd2r2d3r3ururu4l2d2u3r2dluru2lul2du2r3d4lu3l2d2ruru2lu2l2drulurd2rd5r3u2l2d2u2r3d4lu3l2d2ruru2lr2d2lul2ur2dldr4u2r2uldrdlul4d;99.4;n1,mtgn',
+         '!#d|#   #. .  # #|#! 4#! 6#|#! 5#  #  #|#  #   #! 4#|# #  O ##   #|#   #   O   #|#! 4##! 5#|##O! 6#  #| !#c;|  $|||! b@|| $! 4$|! 8$|! 5$;3d3ld4lu3l3uruRu2lurdrDr2dld2l3u2rl2urdr2d2u2ldrurd2ldl2d2ru2rd3r2dlud3lul2u2rd4rdr4uru3ldluru2ldrdrdr2d3l2ululdu2ldl2d2ru2rurdld4rdr4uru3ldlu;99.8;p2,n2,mtpn',
+         '!#d|#~ O#.   # ~#|#! 6~ ~ ~#|#! 4##~  # #|#! 4~# #  .#|#  ~~! 7#|# #~# #O  ###|#  ~   ##~#|# ~ O   ~##|!#a;|| $||! 7@|! 6$||  $  $|! 5$;2u3l3d4rdr3ud2r2u7ld2l2ul2d3ruld2l2urdldrur3d2l3d5ruld4lurdrurdr2ud2l4ulu3rl3d4rdr3ud2r2u2ld2l2u2ldr2l3d3r3uru2ld4rur2d;100.5;q48,mtcq',
+         '  !#9|  #~ ~~ ~ ##| ##! 4#   ##|##~! 4#  ~~#|#! 4#! 4~ #|#~ ~   # # ##|#~ ~ # ~#~ ~#|#! 4~ #   ~#|#! 4~##~  ##|#..   ~.  ~ #|!#d;|! 9$|! 5@  $$;u3r2d2rulDdr5d5l2ur3u3r3l3u2r2d2urdu3l3d3rl2urdr3drdlul2drd8l4u4ru3rur3d2uLurd4l3dl2d3r2uru2rdlul2drd7l4u3ru4r2drdlul2drd2l;100.7;p2,n1,mcpn',
+         '!#c|#   # #! 4#|#! a#|#O! 4##   #|#! 4#! 4O#|#  # =! 5#|#! 4#! 5#|##O ## _ # #|##  #! 6#|# . .#  ## #|!#c;|  $! 4$|||  $| $||   $|! 6$|! 7@;l3ur2ur2u5lul2drdr2dl2dldr3ul3u3dl4u7rur4drd2luldu2lr2drdr5uru6lul5d2r2ul2u2rd2lul6d;101.3;q54,mtbq',
+         ' !#6| #! 4##|## b#T # ###|#! 4. # # #|### # !#4 #|#! 7# T#|#a! 4##   #|#   !#5  #|#  ##  # ###|!#4   ###;||   H|   B||! 5A|! a@;u3l2drl2ur4drdru3l2drurul4u2rdlurd2l2ruldru2l4drdlu2ru2d2ld2l2urdur4u2rdlurd2l2ruldru2l4dldr2l2drur4u2r2d2l2d2l2url2drur2ud2rd2ld2l2url2d2r2udlu3r2uruldru2ldldr2u2rdlurdl2d2l2ur;101.6;mkhm',
+         '!#b|# ~ ~~ # a#|#~! 5#  #|#b ~# ~~~ #|#~# #  #~ #|# #! 4~# #|#  ~   .  #|###  ##~  #|#! 4#   ~#|##   # ~ ~#| !#a;||! 8H!|4! 4A! 4@|! 8B;dldluru2lu3l2drulu2r2u4r2uldrd2lrdr2d4l2urudl2dr2ulurl2ur3du2rdr2u4d2luldl3uru2lul3du2l3d2rdru3l3u2r2d3u2r3dlr3u2ld2l3d2r2u2d3r4u4luld;101.8;mckh',
+         '!#d|#! 4>  #   #|#<! 7v  #|#   #! 7#|# ^! 6^ ##|#  ^#   #   #|#  . ##<! 4#|## <! 8#|#   . #! 5#|!#d;|||  $! 5@||  $;2r4d6lu2lul2url2dr2ul3d2r3ud2r2ulu2ld4rurdrd2r4d6lu2lul2uru3rd4rld5lulu4rurdld2ru5ld2l3d3rd4rurur2ur2ul5drd6ld3l2u2rdrdl2ul2u2ru4rlu5ld2l3d3rd4rurur2ur2ul5drd6ldlu2ldrl2urL;102.2;p1,n2,mspn',
+         '!#c|#! 6# # ##|#   ##O! 5#|# #  O! 4###|##! 5#  # #|#   ##! 4. #|!#4! 6###|###! 4#.###|# #O   #.  #|!#6 #  ##|! 5!#6;|! 4$||! 6{|! 4$ } $|! 7@|! 6$;dlu2r2uru3ld2u3l3drul2u3r2d2r3d2ld2lu3rur2u2l2drdlu3rdl4u2lu3l3d2rlul2u3r2d2r2d2lud2r2u2l5d2lurdr3u2rd2ld2lurdrurur2u3l3r3d2l2ulu3rur2dldr3u3lu3l2d2r2l2u3r4drdl2d2lurdrulu2rul2u2r3d;103.1;q49,mtgq',
+         ' !#a| #   ##   ###|## #  #! 5#|#! 7. #=#|##! 4_# #. #|#! 4#  #  ##|#! 6#! 4#|#  ##  #! 4#|#! b#|##  #  #  # #| !#c;||! a$!|4 $   H||! 8@;2l2u2lu3ldu3rdluld3r2d4lud4r2u3ldld4rdr4ud2lu3ldr2d6r2ururur2u3luldrd2l4d3u2l2urdldru2ru4r2dl4d7ldl3ulurdrulurdrulu3r4dld3rdr2ulurdr2u3d4l5ur;103.2;n1,mhbn',
+         '!#d|#! 5#   # #|#! b#|##! 8# #|#  #! 8#|#  #! 8#|#  ## !#4=##|# ##! 5_ b#|!#6 ###  #|   #   a! 4#|   !#a;|| AB!|5! 7@|! 6$;3r2d4lud4r2u3lR2r2d4l2u2r3l6u3l3d2uRu2ld7rur2d7ldl2dr3ur2u2ld6rur3dld2rl2urdr3d4l2d4rurul3u2ldrur3dr2d5l2u4rdrd3l;103.5;p2,mkpb',
+         '  !#8|###   ## ##|# # # #   #|!#4! 6#|  #  .#   #|  ## = #  #|### #  # ##|# #   #   #|# .   _   #|#.   #! 4#|!#b;||! 7$|! 4$ @ $|||   $;lRrd2r2ul5drd4lu2ld2r4ulu3rD2r2ul5dld4l3rd3ru4lu2ld2r5u2rur5dld2lu2l2dru2rd3ru2lur4u3l5d2lurdr3ul2u3rdr4d4luldrd2l;103.8;p2,n1,mpbn',
+         '   !#a|   # #!~4# #|!#4 #  #~~ #|#! 4!#6 #|##   ~! 6#|## ##   O   #|#~! 6O# .#|# ~~ ~ ##~ ##|#~~ ##~ ##.O#|!#d;|||  $|! 4$   $ $||! a@| $;ulu2ld2lu2luld3rd2ru3lr2d4ldu4r2ulu2l2d2u2rdluld3r3d4lu4rdrulu6ru7lu2l2d2u2rdluld3r3d4lu4rdrulu5rurdu9ldu3r3d4lu4rdrulu4rur3d;104.2;q52,mtcq',
+         '!#b|#T! 5#  #|# # ##  # #|#! 6O  #|# O #  #  #|# OT! 4. #|# .##   . #|##! 4# ###| !#4  ##|! 4!#4;!|4! 5$$|! 6${|! 5@ }|   $;2u2d2rul2u3l2u3rdu3l8drd2r2lul6u2rdr2dl2u3d3lul8u3r3du2lr3d2ruldl2urul4d3lul7u4drl3u2l3drd3r4ur2u6l2u2rud2l3drd3r4ul2r2u4l4r5dld3l3ur2ud3r2u4lr3dld;106;mtgm',
+         '! 5!#7|   ### #   ##|   #! 8#|   #! 4#   #|   ##! 7#|!#4! 6O #|# ## O## #  #|#   #! 42  #|#   # # ##  #|#  O1   #.. #|!#d;||! 5$! 4$|! 72||| @|| 1 $! 7$|! 6$;2du2r2d2r2u3r3ulu3lu4rur2drd2lr3ur2drd2l2u2l2dldr3u2r2dl2du2l2urd4r3d4l2d2l2u3r3u3r3dl2drul2ur2u2ldl2drl3u2ldrur2d2u3r2dl2du3l2d2l2u3r3u3r2dl2drdl3ur2u2ldl2drl3u3r2dl2d;106.2;n2,mton',
+         '   !#9|   # O! 5#|!#4vv! 5#|#  ## #   .##|#   #>  O. >#|#> #! 8#|#   >  O # ##|#! 5## <  #|#! 4!#4   #|#! 6##   #|!#d;!|6  $! 5@ $|| $|! 4$! 6$;u2r2d2u4ldldldUldlRdlud2ru3l2u5rldldlud2luru5r2ldldlulu3ru5r2d2lulu2ld2r3u2r2dl2r2d2lul3u2r2dldl2ud2r4u3ld3rurdl3d2l2ur2u2ld2rur2d;106.3;p2,mtsp',
+         '!#d|#! 6# ## #|#! 4#   #  #|###  = _ #  #|### T #! 5#|#! 4#   # ##|#   #   #   #|# # # ##.  ##|### #! 7#|  ## .   T  #|   !#a;|   @!|4! 4$|  $||! 6$;5dlurLdr3ur2u2ldrurdl3druld3lu4rdlur5ur2uldrd3ldlu3r5dlu2rl2u2rdrdRu2ldrurdu2lu2l2dl2dru4l2ururu2rl2u2ldrurdldrdld2l2d3rurur2ur2ul5dl2dlu2ru5l3rdl4u3r2drd2rldld2l2d3rurur2ur2ul5dl2dlu2ru2l2ur2u2ldld2l2drd2ru;106.7;p2,mpbm',
+         '!#5  !#6|# # !#4  #~#|#  ## O## ~ #|#~ ~ # #   ##|#   #   ~~ ~#|#! 5# ~ # #|# # ~.#.~ O #|#! 7~~  #|#   # ###   #|#   !#4~~#O#|!#5  !#6;|||  $|  $! 4$||! b$||! a$|  @;2ul3url2ur2dur3d2u2ldrurd2l2d6r2l2u2ldu2l2d2ru2rd2r2uru3r4dlr4u2l4du4lu2ld4r2uru3r4d2l4ulururdl5d2r4ulu2ld3r3dldl4ulururdl4d2r3ulu2l2drdlrd5l2uru2r2ld4l3d2r2ud2l2u3r2d4r3u3ld;106.9;n2,mtcn',
+         '  !#9|###  ##   ###|# #  .! 4# #|# #   #! 5#|#   # #! 4##|#! 6#! 4#|!#4  #! 5#| #b a  #! 4#| ## #! 4# ##|  ###! 6#|! 4!#8;||! 9H @|||! 9BA;d3l2urdl4drud2rululr2dlul2u2d2ruldlul3u2rd4l2r2drud2rulu3lr2dru5d2lul4u2l2urdldrl2dr2drd3r5ulu2l4d3u2l2urdldrur3d3u2r2dr4d2lu3lr2urd4u2ru2rd3lr2dr4d2lul;107.2;q39,mkhq',
+         '!#c|# #   O  # #|# #   #! 4#|#! 7#  #|# O #! 6#|#b  ##O #  #|##! 5#   #|# a #! 5##|##! 9#| !#b;|! 5$ $|! 8$||! 7A B!|4! 4@;ru3rur2ur2u2luldu2l3d2rlul2u2rd3r2dlurul5d3lu3l3u2rd3r2lul2u2r2d4l3d2rd3rur2u2luld4r2uldululd2rdrd3ldlul3u2r2d3lul2du4ru2r2d2lul3dl2d2ruldluru3ldlu4r3u3l2dl3d3r2u2luld;107.4;n2,mtkn',
+         '!#c|#! 6#   #|# #_! 7#|#  #   ##  #|#! 6#.# #|#  # #   .##|#  ###! 5#|# #  #! 5#|#= #! 7#|#! a#|!#c;|||  @| $  H|| $;d2r2ldlu3ru2rd3lr3u3l2drdRr3u3l3d4rur2dr2dl4ulu3ru2rd6l2d2r5d4lul3u4d3ru2r6u2lRul2d2u3l2drdR2rur4dr2d2lu3rdr3ulu2l4u5l3d4rur4dr2d2lu2rdr4u;107.6;p3,n1,mhpbn',
+         ' !#c|##T   #! 5#|#a # ##! 5#|# ## ###! 4#|#! 4## ## ##|###! 9#|#   # b! 4##|#! 4#! 5##|#  #  #! 5#|#! 5# T   #|!#d;|! 9@!|4! bA|||  B;2dr2dLdr3ul2ur6dl2d2ru3ldl2d3r3u2l3uru4lul2dldl2dr2ulur3d2r2ul2ud2l2drur2u2rdrdrdrdl2d2r3d2lurdr2u2rdrdr2d2r3d2lrd6rdr3ul2ur6dl2d2ru3ldldUr4u4lu3lud3r3u2l2urul;107.8;p2,n2,mkpmn',
+         '  !#7|###   # ###|#! 4.! 4#|!#4 . !#4|   ##a! 4#|!#4   # ##|# # ##! 4#|###! 7#|##! 5#  #|#! 4# b  #|!#b;||! 7B @|! 6A||! 6{|! 6};3ldldr2drdr2d2lulu2rul3u2l2urdldrur4drdl2d2rurul3ulr5d2l5u2r2dldr2d2l2ud2lu3rurd3u2ldul2ur2d2r3dr2d3lulur2d3r3ul2u2l2drdl2d3r2u2l2r2d3l4u2d2rdrdl5u2ldludr3d2lurdr3ud2r2u2l;109.8;n1,mkgn',
+         ' !#5 !#5| # ~~###   #|## .  ~! 4#|# ###  # ###|# #~##  ~  #|# !~5  ###|#! 5# ~ ~#|#  #~   ~  #|#ab# ~  ~  #|!#c;||! 5B @||! 7$||   A;3lu2ld6r2dld2ld2lu2l2druru4rur2u2l2d2u2ru2rdlul3dl3d2l2urur2du2l2d2r2lu4lu5rur2d3rdlu2l2urd3l3d4r2ulr2dlu3ldluru3lul2d2u6rdr3u4d3ldluru2lul2d2u4r3u2ru2rd6l;110;n1,mckn',
+         ' !#5  ###|## ~~!#4 ###|#   ~! 5~ #|#~ #  # ~b~ #|#! 4##  ~  #|## a  ~~~# ~#| ## ### ## ~#| #~~ ~! 6#| #  # # #~~ #| # ~ ~~#~~~##| !#b;||! 9B!|6  @  A;d3rud2l2u6rdr3uru3ldl2uru3l2rd3ru5ldld2l3u2r3d2ulul2dld2r3d4r2u3l3r3u2ldldl3d4r2u3luld4r2d2l2d2lulur2u2d6rdr3urul2u5ldldldl2ulu6r3drulurd2r2u7lul2dld2rl2u2r2d2u3r3d3l;112.6;n2,mckn',
+        ],
+        // ── 23 · Extrême : 20 niveaux
+        ['1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20',
+         '!#5  ###|# # !#4.#|#! 4## .#|##  T###O#| #! 7#|###! 4# #|# ##  T  #|!#a;|| &$|  $|   @$;3uxrx2d2r2u2ld3lur2lxrdu2lxur2uxrd3r2u2l2dr2dxdl2drd2ru2rld3lu3r2d2l2urdld2rlu2r2u2d2ldr2url2d2r2dlu2r4u4d2ldr2url2dlu2r3u;92;mtmx',
+         '!#d|#   # # #   #|###! 7#=#|#a! 4b#! 4#|#   ###   # #|#   # ## ## #|#! 9# #|#  #! 5#  #|#! b#|#  #   _#  ##|!#c;|! 9B|! 5$ A!|5! 7@;ur4urDdl2d5l3u3ru2ldlDluru2rdlul3dld5r4l4u4rld3l3dr2d6rur4u2ldl3d4u3r5d3luld2ur3u3r2u2ldu2r2d2ldl2d5l4u5r5d4u3r2u2ldu2r2d2lul4d3u3r5d8lr2u4rdu6ldl2dr5ulu4ru3rd3r5d9ldl5u;112.1;p2,mkpb',
+         '  ### !#6| ## # #! 4#|##  !#4   #|# >  ###b ##|# v! 6> #|#! 5<  # #|##<  ##  # #|#! 5# . a#|# ^  ^###  #|##! 4##  >#| !#b;||! 8@||! 7$|   A|! 4B;2d3ldldlu3drul2u2l2u2r4d2u2ruldl2drulur2ul2dr4dludl2urdr3uld2u4rdr2ur2ul5dld2rl3u4l5d2l2urdr3ulu4rd2lu2rdr2ur2ul5d2u5l2drulu4rdru;112.5;n2,mskn',
+         '!#c|#~ # ~ #~. #|#~! 5##~ #|#  ~# #   ~#|# ###  ##  #|##~~~..   ~#|#! 7# .#|#~ ##~#~## #|!#7~   #|! 6!#6;||   $| @|! 5[]||   $;u3ru2rd3l2r3dldru3ldru6rdr2d3l2u2lu2r4ld2ru2r3d3r3u5ldr4lurd3ru3rdr2d3l2ulu2rld4lu3rul2u2ld2lu3rur4drdr2d3r2ul3u3dr2d3l2ulur3ldru2r3d3r3u5ldr4lurd3ru3rdr2d3l2ulu3rurd3ld4lur;113.8;n2,mcgn',
+         '!#b|#! 4#! 4##|#  #! 7##|#   #   # #O#|#! 7#   #|#   ##! 4O #|#! 5T! 5#|# # .#  # # #|#  T.#   ##O#|##   #! 6#| !#c;!|4! a$|! 6$| $! 8$||! 4$ @;uruld2r2ud2ldl2ulu4rd2urdld5ruldrd3lul3u2r2drdl3u2l2d4l4dr4u3d2ruldl2ud2r3u2lul2du3r3d2l2ud3lr2uru2rdlul2drd2l2ulu2l2dr2dld2r3dl2u2l2r2dr3ur2lul2ur2dld2rdldr2uldrudl2u3l2d2r;117.4;q52,mtmq',
+         '!#d|#  #  #  ~#b#|#~   ##  #  #|#! a~#|## ##   ~~~ #|#! 4# #  ###|#  ~~### ~~a#|## #   ~~  ~#| #~   ~ ### #| #~ # ~  !#4| !#9;| @!|6! 6A  B;2dr5d5ru2l3ru2rd4ld4l2u2rd2u2l2u3rd3r3d3ld2ldl5u2d2rdrd2ldl4ud2rd4r4u4lu3ld7r4d4l2u2lu2d2rd4r4u4lu3ld6rur2d2rul3dlu2d4l2u2l2u7rd2r2uldrdluldul3d3u6l3d2rd4r3urdld2rd5ld3l2u2rdrd2ldl5u2d2rd4r4u4lu3ld9rdr2u;117.9;q70,mckq',
+         '!#c|#~~! 6~ ##|#  #~~ #  # #|#~ ~~# #! 4#|# ~~# ~! 5#|#~ .#~~  # ##|#.  ~ #  ###|#. #~ ~ ~  ##|# #! 5#  ~#|#~~ ~   #   #|!#d;||! 8$  @|! a$|||! 8$;dld2ldl2drul2ul3u2rdrdrd3l2drulul3u2rdr2d2l2r2uldrdl3u2l3d3u2r3dl3d2l2urlDd2rur2ul2drd3ldluru3l3u2ru2r2dl2d2u2rdluld2r2d2ldlu3r2u2ld2lr2d2ruldlurul3d3l2urudl2d2rur2ul2u2l2dur2u2ru2r3dld3l;118;p1,n2,mcpn',
+         '   !#9|  ##~#~~## #|  #  #~~~# #| ###~~   # #| #! 4#! 4#|### ~ !#4~#|# #! 4### #|#!~5! 4c#|#~  #~#  #b#|##~ ~~##  a#| !#b;!|4  @|||! 9A|  C! 5B;r5dlur4uru3rd3r3d3l3r3u2lu3l4d2ld2lur2d3r2urululd3u3rd3r3d4l4r2d2lud2r2u3l3r3u2lu3l3d2l3d2r2u2d2l5uru3rd3r3d4lulu2l4d2r2u2d2l2url2urd3u3rd3r3d4lulu2l4d2r2u2d2l2u6r6l2urdld5r2lululd3u3rd3r4d4u2lu3l4d4r3lu3ld5r2lul3u2rd3r3d3u2lu3l4d4r;118.7;n1,mckn',
+         ' !#c|## ~~ ##! 4#|#  .b#! 5~#|# a# # ~   ~#|##  ## ~ ##~#|## #  ~  ~#~#|#~ #~  #~  ##|#~! 4~  ###|#~   ##~ ~~#|#   # ~  # #|!#c;|! b@|! aB!|4  $   A;d2luldrdlu2ldr2dldur2ul2d2r2d4l2u2rdu2r2d2lu2l2d2l5ulur6d2rulru2rd2ld3l2urdl2d2rurul2d2lurdru2l2urd2r2l6u2rdlul5dldrl2dr6ulu2rl6d2ruldl5ulur5d2ru2rd3ldl4u;119;n1,mckn',
+         '!#c|#~~ ~ # ~  #|###   ~#  ###|#~ #O~~   # #|#  # ~ #  b #|##~   ~# ~ O#|#! 4##~ ## #|##! 4#   ~ #|# O ~  # ~~~#|#a   #~#~ # #|!#d;!|4! 6A   B@|! 8$||   $|   $;ldlul3d5urdl4dr2dl5ud2rulu4l2dl3dl2ulurdr3ur2u2ld2rd4r2dluru4ldlu2d2rulu3rurdl2d2ruldluru4l2u2ldr3dl2drulur4ur2dr2dlr2u2l3d2urdrulu3rurdldru3l2d2ldl2d2ru2lul2drdl;119.4;q58,mtckq',
+         '!#b|# .#~! 5#|#. ~. #   #|#   # #  ##|##~ ~# #~ #|# # #! 4~#|# ~ #~#   #|#  ~! 4~ #|# ~# ~ #~ #|!#b;|||! 7@$|! 9$|! 7$;ur3drDl2ur2dldL2l2u2r2l2d2l5uru3r2dr2dr2d5lr2u2rdu2rdld3l2u2rdrdl2ur4u3ld2l4d2l2drulurdr3ul2u2ru3r2dr2d3l2d2l4u3d2l2drulurdr3u3d2r2u2r2d4lu2l2dru3r2u3r4u3ld3l2dru4d2lurdr3u3d2r2u3r4u3ld2lru3r2dr4d5l4ulur;120.4;p2,n2,mcpn',
+         '!#c|# ~O! 4O# #|##~# #~  # #|!#4. ~ #  #|#~  ##~ #  #|##! 8~#|###~# #! 4#|#   .~#~ ~ #|#   ~! 6#|# ~#O #  #~#|!#c;!|4  @|  $$|||   $ $|! 7$;rd2r2dldlrur2u2l2d2l2drulu3rdlu2l2drulu2r2u4r3d2l2u2d2lurdru2l2u3r3l2d2ru2d2r6ulur7d2lu2l2u3rl3d2r5ul2u2rdl3d2l2d4l2drulu3rdr2ud2l2u2r3d2r7ul2dr5d2l3url3d2r5ul2u2rdluldrdldulrdr4d2l3urur3drd5lu2l2drulu2r;121.4;q58,mtcq',
+         '!#a|# #  # # ###|#  #! 7#|#! 9##|#   # #! 4#|# # #   O###|#   #! 4O #|##   ###O ##|##  # ##   #|#a! 4b! 4#|!#c;||! a@| $! 5$B$|! 7A;lduld5ld2l2urd3r2d2rud2l3u3rd5l3d2l2url2urdl3d2r2u2d2l2urur5dld6ru2rd8l3ur3u3rur2du2l2d3rul2u2rd6ld2l2urdldrur5dld3r;122;n1,mtkn',
+         '! 4!#9|   ##   #   #|!#4 #b#! 4#|#  2 #a# T ##|#   #T #   ##|#   1  #! 4#|!#5  #! 4#| # #  .#  # #| !#c;|! 62|! 9A|! aB| @| 1|! a$;d5rulurl3d3rdlu2l2drul4uru2rdl2d2l2urur2du2l4drud2ruld2l4u2r2d2u2l2drl2drud2rul2u3d2l2url2drurud2l3uru2rdluldldrd3lu2ld4ruldr2d2ul2d2r2u2d2lurdru2l2uru2rdluldldrd3lu2ld4rdr3udld2rud2l2uru2rdluldldrd3lu2ld4rdr2u;123.6;mkom',
+         ' !#b|##! 7# #|#! 5.!#5|#! 4.  ##|##   #   ###| #  ##  #  #|## #  ##  .#|#! 5###  #|##! 9#|#! 5##   #|!#c;|||! 6$!|4   @|! 5HH;2d2ru3rd2ru5ld2l2ururd2l2dru4rd2ru5lu2ldl4ur2u3rdr2dluru3luldrdl2u2ldr4d4u3rurdr2dl2u2ldldl2dr2drulRru2lr2d2l5u4d7rdr2ud5lu3l3ur2u2ld3r;123.7;p1,n1,mhpn',
+         '!#d|#! 5# 2   #|#   # ##   ##|#! b#|##O  O #  #O#|#! 6#  # #|#1###   ### #|#! 4#! 6#|#  #  .  ##.#|#! 5#! 5#|!#d;|||   $  $   H||! 91 @|! 5$|! 9H||! a2;4d3l2ululu2l2u4r2dr2ul2u2rdluldrd4l2u2l3d3u2r2dlr2u2l2dr2d2r3d2lu3l2u4rl2uldu3r3dr3d4r2u2l2r2d3lu4lu3l2u3r2u2r4d4u2l2drl2u2r2d5l2d3rd3rd4r2u3l3r2d3lu4lu3l2u5r2durd3r2l2dlud4r6ulu2ld2l2d5l2d3rd3rdru2l2urd3r2ldl2ul3u2ru2rdr4d;125.5;n1,mthon',
+         ' !#8|##! 6#|#! 5# ##|#   #! 4#|# O O!#5|##  ### #| # #  # #|##! 4O ###|#! 9##|#! 4#   ..#|!#c;|   $$|! 5$|   $||  @|||! 5$;3d4rd2ru5ldl7urduDl2u3rldlrLul6d2urul3u3rd2luldl2d2rud2l2urd2u2rdl3dl2dr2d2lu5rlu3l2ur2ul4dr2d2lu4ru3l4ur2ul6dr2d2lu2rdrulu4rdu2ldrd3r3l2urdld2r;131.7;p2,n1,mtpn',
+         '!#d|#! 5##  # #|#! 5#   # #|#   #  #! 4#|#  #! 4#   #|#  #. . #O ##|# O#  # #   #|#! 8O  #|#  # #! 4###|##  #! 4##| !#9;||! 8$|   @||! 7$  $|! b$|! b$;u2r2d2r2du2l2d4rurudLdrudLu2rd2ld2lurdr7uldrd2rdl2drd8l6r2ur2ul3drd6l5r4uRdlul2ur5drd4lr3ululu2ldl2dl3dr6u3r4dldlr2u3r2d3l3ur2u2ldl3dl2dr5ulu3rur3dl3dlr3ur2u2ldl3dl2dr5ulu3rur2dr2dr2d2lul2url3d3r2u2l2urd;136.1;p3,n2,mtpn',
+         '!#c|#~~#! 4#~ #|#  #! 4#  #|##   ~! 5#|#. ~#  #  ##|##~~ O# O  #|#! 4#.! 4#|# #   ##  ##|#~! 6~  #|# ~  O## #~#|!#c;||! 4$ $|   $   $@!|4! 5$;l2u2ldrld3rdrur2ul4drdl3u3l2urdld2rdru5d5l3ululu3ru2rd3r2ul3du2lu2ld3rdrur2ul2d6l5d5rururu2l2d4ur2drdlul2drd5ldl2ur2ul2u2r2uldrdl4r5d4lul2ul2u6rdrur2ul4drdlul2drd5ldl3urululu6rdrur2ul4drd3lr2d4l2u2lurul;141.5;q82,mtcq',
+         '! 4!#7|!#5   # ##|#~## #  #  #|# #  #  O. #|#O   # O . #|#   ##! 4~#|#  ~  ~  ###|## !~4! 4#| ##! 4#~# #|  !#a;||! 9$|! 4@|   $|! 7$|  $||! 4$;ldldld4r2dl2u2l2ur2drd4r2uldl3u3d4ldru3r3ur2ul4drd3ld2lulurur2dld2rd2r5u3d2rdl2ul2ur2ul4drd3l2drulurd3lulurur2d3ru2r2d2l2urdrd2ld2lud2r2u3lu2ldrdru4rdr2u2d2ld2lulu4rdrud2ldlulurd2r3url2drurud2lur;143.3;q65,mtcq',
+        ],
     ];
-    const byN = new Map(CHAPTERS.map(c => [c.n, c]));
+    const MECH = {t: 'trappe', c: 'cire', s: 'sens', k: 'cotes', g: 'grand', h: 'lourd', p: 'chariot', o: 'cle', b: 'dalle', m: 'monte', n: 'noir', q: 'compte', x: 'deux'};
+    const unrle = s => s.replace(/!(.)([0-9a-z])/g, (_, c, n) => c.repeat(parseInt(n, 36)));
     C.CHAPTERS = CHAPTERS;
-    C.LEVELS = RAW.map(([id, t, o, sol, d, x = {}]) => { const ch = Number(id.slice(4, 6)); return {id, ch, rank: Number(id.slice(7, 9)), mech: byN.get(ch).mech, t, o, sol, d, pushes: x.pushes || 0, pulls: x.pulls || 0, dark: x.dark || 0}; });
-    /* correspondance avec les identifiants numériques de la partie 1 (0 à 559, records « n{id} ») : la partie 2 prend 560 à 959,
-     * dans l'ordre des chapitres, si l'écran veut une seule liste. Les records de la partie 2 restent « p2:<id> » (C.recordKey). */
+    C.LEVELS = []; C.byCh = new Map();
+    /* les numéros : 560 + (chapitre − 1) × 20 + (rang − 1) pour les 400 premiers ; 960, 961… pour les suivants, dans l'ordre des identifiants */
     C.NUM_BASE = 560;
-    C.LEVELS.forEach((l, k) => { l.num = C.NUM_BASE + k; });
+    let num = 960;
+    CHAPTERS.forEach((c, k) => {
+        const [order, ...list] = RAW[k], ids = list.map((_, i) => `p2-c${String(c.n).padStart(2, '0')}-${String(i + 1).padStart(c.n > 20 ? 3 : 2, '0')}`);
+        const nums = ids.map((_, i) => (c.n <= 20 && i < 20 ? C.NUM_BASE + (c.n - 1) * 20 + i : num++));
+        const L = (order ? order.split(',') : []).map((x, r) => {
+            const i = Number(x) - 1, [t, o, sol, d, ex = ''] = list[i].split(';');
+            const lv = {id: ids[i], ch: c.n, rank: r + 1, mech: c.mech, mix: false, t: unrle(t), o: unrle(o), sol, d: Number(d), pushes: 0, pulls: 0, dark: 0, num: nums[i]};
+            for (const e of ex ? ex.split(',') : []) { const v = e.slice(1); if (e[0] === 'q') lv.pushes = Number(v); else if (e[0] === 'p') lv.pulls = Number(v); else if (e[0] === 'n') lv.dark = Number(v); else if (e[0] === 'm') { lv.mech = [...v].map(ch => MECH[ch]); lv.mix = true; } }
+            return lv;
+        });
+        C.byCh.set(c.n, L); C.LEVELS.push(...L);
+    });
     C.byId = new Map(C.LEVELS.map(l => [l.id, l]));
     C.byNum = new Map(C.LEVELS.map(l => [l.num, l]));
     C.numOf = id => C.byId.get(id)?.num ?? -1;

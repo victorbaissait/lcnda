@@ -117,7 +117,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/jeux-autrefois.css?v=1"><!-- 🦊 Renard et poules, ⛁ Alquerque, ☗ Échecs japonais, 💍 Bésigue -->
     <link rel="stylesheet" href="assets/css/jeux-reflexion.css?v=1"><!-- 🔢 2048, 💧 Démineur, 🀄 Mahjong, ⚫ Reversi, ⚪ Go -->
     <link rel="stylesheet" href="assets/css/jeux-defis.css?v=3"><!-- 📦 Pousse-cartons, 🟫 Pentominos, 🔵 Symboles, 🔢 Le compte est bon, ✏️ Mots en grille -->
-    <link rel="stylesheet" href="assets/css/jeux-cartons2.css?v=1"><!-- 📦 Pousse-cartons, partie 2 : salles spéciales -->
+    <link rel="stylesheet" href="assets/css/jeux-cartons2.css?v=2"><!-- 📦 Pousse-cartons, partie 2 : salles spéciales -->
     <link rel="stylesheet" href="assets/css/jeux-mots.css?v=1"><!-- 🔎 Mot mystère, 🪢 Pendu, 🔀 Anagrammes, 🔢 Code secret, 🧩 Taquin, 📐 Tangram -->
     <link rel="stylesheet" href="assets/css/jeux-mots2.css?v=1"><!-- 🔤 Le mot le plus long, 🅰️ Petit bac, 🧩 Charades -->
     <link rel="stylesheet" href="assets/css/jeux-des-rebus.css?v=1"><!-- ♦️ Poker d’as, 🐷 Le cochon, ⚀ Zanzibar, 🔣 Rébus -->
@@ -1328,7 +1328,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lieux-doublons.js?v=2" defer></script>
 <script src="assets/js/app-media-picker.js?v=5" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
-<script src="assets/js/app-a-la-demande.js?v=28" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
+<script src="assets/js/app-a-la-demande.js?v=29" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
 <script src="assets/js/app-jeu.js?v=41" defer></script>
 <script src="assets/js/app-chronologie.js?v=19" defer></script>
 <script src="assets/js/app-comparaison.js?v=13" defer></script>

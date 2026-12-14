@@ -66,6 +66,10 @@
     function sokoFields(c, h) {
         sokoH = h; sokoSeg = h.seg;
         const part = cleanPart(c.part), partRow = C2() ? `<div class="jf-row"><span class="jf-lab">📦 ${h.esc(i18n('Partie 1 ou 2'))}</span>${h.seg('part', [[1, h.esc(i18n('Partie 1 · Classique'))], [2, h.esc(i18n('Partie 2 · Salles spéciales'))]], part)}</div>` : '';
+        if (part === 2 && !C2().loaded()) { // les salles se chargent à la demande : on redessine quand elles sont là
+            C2().ensure().then(ok => { if (!ok) return; document.querySelectorAll('[data-c2-wait]').forEach(el => { const box = el.closest('[data-jf-fields]'); if (box && cleanPart(c.part) === 2) box.innerHTML = sokoFields(c, h); }); });
+            return `${partRow}<p class="muted jf-small" data-c2-wait role="status">⏳ ${h.esc(i18n('On prépare les salles spéciales…'))}</p>${hintsHtml(c, h)}`;
+        }
         if (part === 2) {
             const U = C2(), lv = U.level(U.cleanId(c.level2));
             return `${partRow}<div class="jf-row"><span class="jf-lab">🏛 ${h.esc(i18n('Commencer à la salle'))}</span>
@@ -80,7 +84,7 @@
     }
     J().register({
         key: 'cartons', short: 'Pousse-cartons', icon: '📦', label: '📦 Pousse-cartons des archives', title: 'Pousse-cartons des archives', eyebrow: 'POUSSE-CARTONS',
-        desc: C2() ? 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux + 400 salles spéciales, du plus simple au plus rusé.' : 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux, du plus simple au plus rusé.',
+        desc: C2() ? 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux + 1 820 salles spéciales, du plus simple au plus rusé.' : 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux, du plus simple au plus rusé.',
         rulesHint: 'Flèches ou glisser du doigt ; on pousse un carton à la fois. Les règles complètes sont dans le « ? » de la partie.',
         namePh: 'Ex : Le rangement du grenier', fieldsTitle: 'Les niveaux',
         scope: false, players: {min: 1, max: 1, def: 1},
@@ -104,7 +108,11 @@
             c.level = E().soko.idAt(n - 1); sokoSetupSync(c, form, true);
         },
         // la partie 1 est toujours prête (lv, s) ; la partie 2 (g.p2) l'est aussi quand on la choisit
-        start: c => { const part = cleanPart(c.part), lv = E().soko.cleanId(c.level); return {lv, s: E().soko.level(lv), hist: [], undos: 0, hintsLeft: c.hints, ms: 0, finished: false, status: i18n('Partie en cours'), part, ...(part === 2 ? {p2: C2().start(cleanLevel2(c.level2))} : {})}; },
+        start: async c => {
+            const part = cleanPart(c.part), lv = E().soko.cleanId(c.level);
+            if (part === 2 && !(await C2().ensure())) return {error: i18n('Les salles spéciales n’ont pas pu se charger : recharge la page.')};
+            return {lv, s: E().soko.level(lv), hist: [], undos: 0, hintsLeft: c.hints, ms: 0, finished: false, status: i18n('Partie en cours'), part, ...(part === 2 ? {p2: C2().start(cleanLevel2(c.level2))} : {})};
+        },
         mount: (host, g, api) => mountCartons(host, g, api),
     });
     /** le corps d'une partie : la partie 1 ou la partie 2, chacune sur son sous-AbortController ; le changement remonte l'autre sans recharger */

@@ -1,7 +1,9 @@
 /* LCNDA — 📦 Pousse-cartons des archives, partie 2 « Salles spéciales » : l'écran (dessin des cases, contrôles, règles).
- * Moteur : app-jeu-cartons2-moteur.js (window.LCNDA_CARTONS2) ; niveaux : app-jeu-cartons2-niveaux.js (chargés avant ce fichier).
+ * Moteur : app-jeu-cartons2-moteur.js (window.LCNDA_CARTONS2) ; niveaux : app-jeu-cartons2-niveaux.js, chargé à la demande
+ * (groupe « cartons2 » de app-a-la-demande.js : ensure() → Promise<bool>, au premier passage en partie 2 ; loaded() → bool).
  * Ce fichier ne touche pas à l'écran de la partie 1 (app-jeu-defis.js) : il expose window.LCNDA_CARTONS2_UI, à brancher là-bas :
- *   - chapters() / levelsOfChapter(n) / level(id) / first() : les 20 chapitres et leurs 20 niveaux (dans l'ordre de difficulté) ;
+ *   - chapters() / levelsOfChapter(n) / level(id) / first() : les 23 chapitres et leurs niveaux (dans l'ordre de difficulté ;
+ *     l'identifiant ne change jamais, la place à l'écran peut changer) ; pages de 20 dans les chapitres de 80 ou 100 ;
  *   - start(id) : un état de partie {lv: id, s, seen, hist, pull, finished, over} ;
  *   - boardHtml(p, opts) / renderBoard(host, p, opts) : la grille (nouvelles cases en emoji et CSS, brouillard de la salle sans lumière) ;
  *   - hudHtml(p) : 👥 Changer d'archiviste, 🛒 tirages restants (et le mode « tirer »), ⏱️ « Poussées : x / N » ;
@@ -68,19 +70,35 @@
 
     /* ═════════ les chapitres et les niveaux ═════════ */
     const chapters = () => (E()?.CHAPTERS || []).map(c => ({...c, title: i18n(c.name, {ctx: 'cartons2'})}));
-    const levelsOfChapter = n => (E()?.LEVELS || []).filter(l => l.ch === Number(n));
-    const level = id => (E()?.LEVELS || []).find(l => l.id === id) || null;
-    const first = () => (E()?.LEVELS || [])[0]?.id || '';
-    const cleanId = id => (level(id) ? id : first());
+    const loaded = () => !!(E() && E().LEVELS);
+    const levelsOfChapter = n => (E()?.byCh?.get(Number(n)) || (E()?.LEVELS || []).filter(l => l.ch === Number(n)));
+    const level = id => (E()?.byId ? E().byId.get(id) || null : (E()?.LEVELS || []).find(l => l.id === id) || null);
+    const FIRST = 'p2-c01-01', ID_RE = /^p2-c\d\d-\d{2,3}$/;
+    const first = () => (E()?.LEVELS || [])[0]?.id || FIRST;
+    /** un identifiant valable ; avant le chargement des niveaux, on garde un identifiant bien formé (il sera vérifié au départ) */
+    const cleanId = id => (loaded() ? (level(id) ? id : first()) : ID_RE.test(String(id || '')) ? String(id) : FIRST);
+    /** les niveaux (≈ 1 820) se chargent à la demande, une seule fois : → Promise<bool> */
+    let loading = null;
+    function ensure() {
+        if (loaded()) return Promise.resolve(true);
+        const LZ = window.LCNDA_LAZY;
+        if (!LZ || !(LZ.files?.('cartons2') || []).length) return Promise.resolve(false);
+        if (!loading) loading = LZ.load('cartons2').then(ok => { loading = null; return !!ok && loaded(); }, () => { loading = null; return false; });
+        return loading;
+    }
+    const PAGE = 20;
+    /** les pages d'un chapitre : [[a, b], …] (places, de 0) ; une seule page pour 20 niveaux */
+    const pagesOf = n => { const N = levelsOfChapter(n).length, out = []; for (let a = 0; a < N; a += PAGE) out.push([a, Math.min(N, a + PAGE) - 1]); return out; };
     const recordKey = id => `p2:${id}`;
     /** le rang d'un niveau dans son chapitre (1 à 20) */
-    const rankOf = id => { const lv = level(id); return lv ? levelsOfChapter(lv.ch).indexOf(lv) + 1 : 0; };
+    const rankOf = id => { const lv = level(id); return lv ? lv.rank || levelsOfChapter(lv.ch).indexOf(lv) + 1 : 0; };
     const nextId = id => { const L = E()?.LEVELS || [], k = L.findIndex(l => l.id === id); return k >= 0 && k < L.length - 1 ? L[k + 1].id : ''; };
     const mechsOf = lv => (lv?.mech || []).filter(m => MECH[m]);
 
     /* ═════════ une partie ═════════ */
     /** l'état d'une partie de la partie 2 (il se garde en JSON) */
     function start(id) {
+        if (!loaded()) return null;
         const lv = level(cleanId(id)); if (!lv) return null;
         const p = {lv: lv.id, s: E().parse(lv), seen: [], hist: [], pull: false, finished: false, over: false};
         look(p); return p;
@@ -223,9 +241,18 @@
         return `<p>${i18n('Les règles de la partie 1 restent : on pousse les cartons, un seul à la fois, et on gagne quand <b>chaque emplacement</b> porte un carton qui lui va (s’il reste des cartons en trop, ce n’est pas grave).')}</p>${list.map(rulesHtml).join('')}
             <p>${i18n('💡 donne le prochain pas d’une solution. ↶ (⌘Z) annule un pas, ↺ recommence le niveau.')}</p>`;
     }
-    /** la petite bulle du premier niveau d'un chapitre (rien pour les autres niveaux) */
+    /** les règles d'un niveau : celles de ses mécanismes (dans les grands mélanges, chaque niveau a les siens) */
+    function levelRulesHtml(id) {
+        const lv = level(id); if (!lv) return chapterRulesHtml();
+        return `<p>${i18n('Les règles de la partie 1 restent : on pousse les cartons, un seul à la fois, et on gagne quand <b>chaque emplacement</b> porte un carton qui lui va (s’il reste des cartons en trop, ce n’est pas grave).')}</p>${mechsOf(lv).map(rulesHtml).join('')}
+            <p>${i18n('💡 donne le prochain pas d’une solution. ↶ (⌘Z) annule un pas, ↺ recommence le niveau.')}</p>`;
+    }
+    /** la petite bulle du premier niveau d'un chapitre (rien pour les autres niveaux) ; dans les grands mélanges (21 à 23),
+     *  une ligne à chaque niveau : les mécanismes de cette salle */
     function tipHtml(p) {
-        const lv = level(p.lv); if (!lv || rankOf(lv.id) !== 1) return '';
+        const lv = level(p.lv); if (!lv) return '';
+        if (lv.mix) return `<div class="c2-tip c2-tip-mix" role="note"><p><b>${esc(i18n('Dans cette salle :'))}</b> ${mechsOf(lv).map(m => `<span class="c2-mech">${MECH[m].icon} ${esc(i18n(MECH[m].name, {ctx: 'cartons2'}))}</span>`).join(' ')}</p></div>`;
+        if (rankOf(lv.id) !== 1) return '';
         return `<div class="c2-tip" role="note">${mechsOf(lv).map(m => `<p>${MECH[m].icon} <b>${esc(i18n(MECH[m].name, {ctx: 'cartons2'}))}</b> · ${esc(i18n(MECH[m].tip))}</p>`).join('')}</div>`;
     }
     const chapterName = c => `${c.icon} ${i18n(c.name, {ctx: 'cartons2'})}`;
@@ -236,15 +263,27 @@
      * api : celle des Jeux de la famille (esc, save, sub, sidebar, plural, signal, onCleanup). opts : {onPart1: () => …} pour revenir à la partie 1.
      */
     function mount(host, g, api, opts = {}) {
-        const Pl = P(); if (!Pl || !E() || !E().LEVELS) return;
+        const Pl = P(); if (!Pl || !E()) return;
+        if (!loaded()) { // le premier passage : on charge les niveaux, puis on remonte
+            host.innerHTML = `<p class="goose-status jf-big c2-loading" role="status">⏳ ${esc(i18n('On prépare les salles spéciales…'))}</p>`;
+            ensure().then(ok => {
+                if (api.signal?.aborted) return;
+                if (ok) { mount(host, g, api, opts); return; }
+                host.innerHTML = `<p class="goose-status jf-big" role="alert">${esc(i18n('Les salles spéciales n’ont pas pu se charger : recharge la page.'))}</p>${opts.onPart1 ? `<p><button type="button" class="button small secondary" data-c2-part1>📦 ${esc(i18n('Partie 1 · Classique'))}</button></p>` : ''}`;
+                host.querySelector('[data-c2-part1]')?.addEventListener('click', () => opts.onPart1(), {signal: api.signal});
+            });
+            return;
+        }
         const c = g.cfg || {};
         if (!g.p2 || !level(g.p2.lv)) g.p2 = start(cleanId(c.level2));
         g.finished = !!g.p2.finished; // la barre (chrono, « PARTIE TERMINÉE ») suit le niveau de la partie 2
         if (g.hintsLeft == null) g.hintsLeft = c.hints ?? 3;
-        let hintA = null, msg = '', bump = false, view = level(g.p2.lv).ch;
+        let hintA = null, msg = '', bump = false, view = level(g.p2.lv).ch, page = Math.floor((rankOf(g.p2.lv) - 1) / PAGE);
+        /** la page qui montre le niveau en cours (si on regarde son chapitre), sinon la première */
+        const pageFor = n => (n === level(p().lv).ch ? Math.floor((rankOf(p().lv) - 1) / PAGE) : 0);
         const p = () => g.p2, S = () => p().s;
         const sh = Pl.shell(host, g, api, {
-            game: 'cartons', title: 'Pousse-cartons des archives', rulesHtml: () => chapterRulesHtml(level(p().lv).ch),
+            game: 'cartons', title: 'Pousse-cartons des archives', rulesHtml: () => levelRulesHtml(p().lv),
             canUndo: () => (p().hist || []).length > 0, hints: () => (c.hints ? g.hintsLeft : null), onUndo: doUndo, onHint: giveHint,
             onPause: () => { api.save(); draw(); },
             keys: e => { if (sh.paused) return false; const a = keyToAction(e, p()); if (!a) return false; e.preventDefault(); go(a); return true; },
@@ -279,7 +318,7 @@
             api.sidebar?.();
         }
         function doUndo() { if (!undo(p())) return; g.finished = !!p().finished; g.undos = (g.undos || 0) + 1; hintA = null; msg = ''; g.status = i18n('Partie en cours'); api.save(); api.sidebar?.(); draw(); }
-        function setLevel(id) { sh.settle(); g.p2 = start(id); g.finished = false; view = level(g.p2.lv).ch; hintA = null; msg = ''; g.ms = 0; g._rec = {}; g.status = i18n('Partie en cours'); api.save(); api.sidebar?.(); draw(); }
+        function setLevel(id) { sh.settle(); g.p2 = start(id); g.finished = false; view = level(g.p2.lv).ch; page = pageFor(view); hintA = null; msg = ''; g.ms = 0; g._rec = {}; g.status = i18n('Partie en cours'); api.save(); api.sidebar?.(); draw(); }
         function doRestart() { if (!restart(p())) return; g.finished = !!p().finished; hintA = null; msg = ''; api.save(); draw(); }
         function giveHint() {
             if (p().finished || !(g.hintsLeft > 0)) return;
@@ -306,14 +345,15 @@
                   <p class="jf-small">${esc(i18n('{n} pas · {p} poussées', {n: s.moves, p: s.pushes}))}${s.pulls ? ` · ${esc(i18n('{n} tirages', {n: s.pulls}))}` : ''}</p>
                   <div class="jdf-acts">${p().finished && nextId(lv.id) ? `<button type="button" class="button small" data-c2-next>${esc(i18n('Niveau suivant'))} ▶</button>` : ''}<button type="button" class="button small secondary" data-c2-restart ${s.moves || s.pulls ? '' : 'disabled'}>↺ ${esc(i18n('Recommencer le niveau'))}</button>${opts.onPart1 ? `<button type="button" class="button small secondary" data-c2-part1>📦 ${esc(i18n('Partie 1 · Classique'))}</button>` : ''}</div>
                   ${chaptersHtml(view, solved)}
-                  ${levelsHtml(view, lv.id, solved)}
+                  ${levelsHtml(view, lv.id, solved, page)}
                   ${Pl.records.html('cartons', recordKey(lv.id), i18n('Niveau {n}', {n: `${lv.ch}-${rank}`}))}
                   <p class="muted jf-small">${esc(i18n('Flèches, glisser du doigt ou clic sur une case. Maj + flèche tire (🛒), Tab change d’archiviste (👥). ⌘Z annule, H un conseil, Échap pause.'))}</p></aside></div>`;
             sh.bind(); bump = false;
             const sig = {signal: api.signal}, board = host.querySelector('.c2-board');
             host.querySelectorAll('[data-c2-dir]').forEach(b => b.addEventListener('click', () => go(p().pull && S().pl > 0 ? b.dataset.c2Dir.toUpperCase() : b.dataset.c2Dir), sig));
             host.querySelectorAll('[data-c2-lv]').forEach(b => b.addEventListener('click', () => setLevel(b.dataset.c2Lv), sig));
-            host.querySelectorAll('[data-c2-ch]').forEach(b => b.addEventListener('click', () => { view = Number(b.dataset.c2Ch); draw(); host.querySelector(`[data-c2-ch="${view}"]`)?.focus(); }, sig));
+            host.querySelectorAll('[data-c2-page]').forEach(b => b.addEventListener('click', () => { page = Number(b.dataset.c2Page); draw(); host.querySelector(`[data-c2-page="${page}"]`)?.focus(); }, sig));
+            host.querySelectorAll('[data-c2-ch]').forEach(b => b.addEventListener('click', () => { view = Number(b.dataset.c2Ch); page = pageFor(view); draw(); host.querySelector(`[data-c2-ch="${view}"]`)?.focus(); }, sig));
             host.querySelector('[data-c2-next]')?.addEventListener('click', () => setLevel(nextId(lv.id)), sig);
             host.querySelector('[data-c2-restart]')?.addEventListener('click', doRestart, sig);
             host.querySelector('[data-c2-swap]')?.addEventListener('click', () => go('x'), sig);
@@ -334,14 +374,21 @@
             return `<button type="button" class="${on ? 'is-active' : ''} ${n === L.length && n ? 'is-done' : ''}" data-c2-ch="${c.n}" aria-pressed="${on}" title="${esc(`${chapterName(c)} : ${i18n('{n} réussis sur {total}', {n, total: L.length})}`)}"><span aria-hidden="true">${c.icon}</span> ${c.n}</button>`;
         }).join('')}</div><p class="jf-small c2-chname">${esc((() => { const c = chapters().find(x => x.n === view); return c ? chapterName(c) : ''; })())}</p>`;
     }
-    /** les niveaux d'un chapitre */
-    function levelsHtml(view, cur, solved = () => false) {
-        return `<div class="jdf-lvls" role="group" aria-label="${esc(i18n('Les niveaux'))}">${levelsOfChapter(view).map((l, k) => `<button type="button" class="${l.id === cur ? 'is-active' : ''} ${solved(l.id) ? 'is-done' : ''}" data-c2-lv="${esc(l.id)}" aria-pressed="${l.id === cur}" title="${esc(solved(l.id) ? i18n('Niveau {n} : réussi', {n: k + 1}) : i18n('Niveau {n}', {n: k + 1}))}">${k + 1}${solved(l.id) ? '✓' : ''}</button>`).join('')}</div>`;
+    /** les niveaux d'un chapitre : par pages de 20 (« 1–20 · 21–40… », ✓ quand toute la page est réussie) */
+    function levelsHtml(view, cur, solved = () => false, page = 0) {
+        const L = levelsOfChapter(view), pg = pagesOf(view), [a, b] = pg[Math.max(0, Math.min(pg.length - 1, page))] || [0, L.length - 1];
+        const span = (x, y) => `${x + 1}–${y + 1}`;
+        const tabs = pg.length > 1 ? `<div class="jdf-lvls jso-tabs jso-pages c2-pages" role="group" aria-label="${esc(i18n('Les pages du chapitre'))}">${pg.map(([x, y], k) => {
+            let n = 0; for (let i = x; i <= y; i++) if (solved(L[i].id)) n++;
+            const on = x === a;
+            return `<button type="button" class="${on ? 'is-active' : ''} ${n === y - x + 1 ? 'is-done' : ''}" data-c2-page="${k}" aria-pressed="${on}" title="${esc(i18n('Niveaux {range} : {n} réussis sur {total}', {range: span(x, y), n, total: y - x + 1}))}">${span(x, y)}${n === y - x + 1 ? ' ✓' : ''}</button>`;
+        }).join('')}</div>` : '';
+        return `${tabs}<div class="jdf-lvls" role="group" aria-label="${esc(i18n('Les niveaux'))}">${L.slice(a, b + 1).map((l, j) => [l, a + j]).map(([l, k]) => `<button type="button" class="${l.id === cur ? 'is-active' : ''} ${solved(l.id) ? 'is-done' : ''}" data-c2-lv="${esc(l.id)}" aria-pressed="${l.id === cur}" title="${esc(solved(l.id) ? i18n('Niveau {n} : réussi', {n: k + 1}) : i18n('Niveau {n}', {n: k + 1}))}">${k + 1}${solved(l.id) ? '✓' : ''}</button>`).join('')}</div>`;
     }
 
     window.LCNDA_CARTONS2_UI = {
-        MECH, MECH_ORDER, chapters, levelsOfChapter, level, first, cleanId, recordKey, rankOf, nextId,
+        MECH, MECH_ORDER, PAGE, chapters, levelsOfChapter, pagesOf, level, first, cleanId, recordKey, rankOf, nextId, loaded, ensure,
         start, act, undo, restart, look, hint, stepText, keyToAction,
-        cellHtml, boardHtml, renderBoard, hudHtml, rulesHtml, chapterRulesHtml, tipHtml, chaptersHtml, levelsHtml, mount,
+        cellHtml, boardHtml, renderBoard, hudHtml, rulesHtml, chapterRulesHtml, levelRulesHtml, tipHtml, chaptersHtml, levelsHtml, mount,
     };
 })();

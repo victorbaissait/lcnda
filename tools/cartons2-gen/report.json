@@ -223,36 +223,36 @@
   "n": 21,
   "name": "Grand mélange · difficile",
   "count": 100,
-  "cand": 549,
+  "cand": 720,
   "d": [
-   62.8,
-   71.5
+   63.4,
+   79.3
   ],
-  "avg": 66.6,
+  "avg": 72.6,
   "cover": 13
  },
  {
   "n": 22,
   "name": "Grand mélange · très difficile",
   "count": 100,
-  "cand": 549,
+  "cand": 720,
   "d": [
-   71,
-   96.5
+   77,
+   112.6
   ],
-  "avg": 79.6,
+  "avg": 89.7,
   "cover": 13
  },
  {
   "n": 23,
   "name": "Extrême",
   "count": 20,
-  "cand": 549,
+  "cand": 720,
   "d": [
-   96.5,
-   136.6
+   92,
+   143.3
   ],
-  "avg": 109.9,
-  "cover": 12
+  "avg": 121.5,
+  "cover": 13
  }
 ]

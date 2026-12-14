@@ -88,7 +88,17 @@ for (const c of OLDCH) {
 const climbedFrom = new Set(cand.filter(x => x.from).map(x => x.from));
 const mixPool = uniq(cand.filter(x => x.ch >= 21 && x.mech.length >= 3 && !climbedFrom.has(E.canon(x))).sort((a, b) => b.diff - a.diff));
 if (mixPool.length >= 220) {
-    const groups = {23: mixPool.slice(0, 20), 22: mixPool.slice(20, 120), 21: mixPool.slice(120, 220)}, rest = mixPool.slice(220);
+    // du plus dur au plus facile : 20 pour le 23, 100 pour le 22, 100 pour le 21 ; variété : un niveau qui ferait passer un mécanisme
+    // au-delà de 55 % du chapitre attend le chapitre suivant
+    const groups = {}, left = mixPool.slice();
+    for (const [n, size] of [[23, 20], [22, 100], [21, 100]]) {
+        const G = groups[n] = [], cnt = {}, cap = Math.floor(size * 0.55);
+        for (let i = 0; i < left.length && G.length < size;) {
+            const x = left[i]; if (x.mech.some(m => (cnt[m] || 0) >= cap)) { i++; continue; }
+            x.mech.forEach(m => { cnt[m] = (cnt[m] || 0) + 1; }); G.push(x); left.splice(i, 1);
+        }
+    }
+    const rest = left;
     // chaque chapitre couvre les 13 mécanismes : sinon on prend le plus dur qui l'a dans les chapitres plus faciles (ou le reste),
     // en échange du plus facile dont le chapitre peut se passer
     for (const [hi, lows] of [[23, [22, 21]], [22, [21]], [21, []]]) {

@@ -209,7 +209,7 @@ async function t(name, fn) { try { await fn(); ok(name); } catch (e) { failures+
     });
 
     console.log('📦 Pousse-cartons : partie 1 · classique / partie 2 · salles spéciales (sans navigateur)');
-    await t('réglages (cfg.part, cfg.level2), départ, partie gardée sans « part » = partie 1, changement de partie sur un sous-AbortController, records n… et p2:… inchangés', () => {
+    await t('réglages (cfg.part, cfg.level2), départ, partie gardée sans « part » = partie 1, changement de partie sur un sous-AbortController, records n… et p2:… inchangés', async () => {
         const defs = new Map(), W = globalThis;
         const hadWin = 'window' in global, oldWin = global.window;
         global.window = W;
@@ -219,15 +219,15 @@ async function t(name, fn) { try { await fn(); ok(name); } catch (e) { failures+
             const U = W.LCNDA_CARTONS2_UI; assert.ok(U && U.first() === 'p2-c01-01');
             delete require.cache[require.resolve('../assets/js/app-jeu-defis.js')]; require('../assets/js/app-jeu-defis.js');
             const def = defs.get('cartons'); assert.ok(def, 'cartons enregistré');
-            assert.match(def.desc, /560 niveaux \+ 400 salles spéciales/);
+            assert.match(def.desc, /560 niveaux \+ 1 820 salles spéciales/);
             // réglages : partie 1 par défaut ; partie 2 et son niveau lisible ; valeurs fausses → partie 1, premier niveau
             const base = def.clean(def.defaults()); assert.equal(base.part, 1); assert.equal(base.level2, 'p2-c01-01'); assert.equal(base.level, 0);
             assert.equal(def.clean({}).part, 1, 'une préparation d’avant (sans part) : partie 1');
             const c2 = def.clean({...def.defaults(), part: '2', level2: 'p2-c03-07'}); assert.equal(c2.part, 2); assert.equal(c2.level2, 'p2-c03-07');
             assert.equal(def.clean({part: 3}).part, 1); assert.equal(def.clean({part: 2, level2: 'p2-c99-99'}).level2, 'p2-c01-01');
             // départ : la partie 1 est toujours prête ; la partie 2 en plus quand on la choisit
-            const g1 = def.start(def.clean({level: 5})); assert.equal(g1.part, 1); assert.equal(g1.p2, undefined); assert.equal(g1.lv, 5);
-            const g2 = def.start(c2); assert.equal(g2.part, 2); assert.equal(g2.p2.lv, 'p2-c03-07'); assert.ok(g2.s && g2.lv === 0, 'la partie 1 prête aussi');
+            const g1 = await def.start(def.clean({level: 5})); assert.equal(g1.part, 1); assert.equal(g1.p2, undefined); assert.equal(g1.lv, 5);
+            const g2 = await def.start(c2); assert.equal(g2.part, 2); assert.equal(g2.p2.lv, 'p2-c03-07'); assert.ok(g2.s && g2.lv === 0, 'la partie 1 prête aussi');
             assert.deepEqual(JSON.parse(JSON.stringify(g2)).p2.lv, 'p2-c03-07', 'la partie 2 se garde en JSON');
             // ensembles prêts : les deux d'avant restent en partie 1, « Les salles spéciales » ouvre la partie 2
             assert.equal(def.ready.find(r => r.k === 'debut').cfg.part, 1); assert.equal(def.ready.find(r => r.k === 'ruse').cfg.part, 1);
@@ -240,7 +240,7 @@ async function t(name, fn) { try { await fn(); ok(name); } catch (e) { failures+
             const calls = []; const realMount = U.mount;
             U.mount = (host, g, a, opts) => { calls.push({a, opts}); a.onCleanup(() => calls.push('cleanup2')); };
             try {
-                const g = {...def.start(c2), cfg: {...c2}}; m = mk(); def.mount({}, g, m.api);
+                const g = {...await def.start(c2), cfg: {...c2}}; m = mk(); def.mount({}, g, m.api);
                 assert.equal(calls.length, 1); const a2 = calls[0].a; assert.notEqual(a2.signal, m.api.signal); assert.equal(a2.signal.aborted, false);
                 assert.equal(typeof calls[0].opts.onPart1, 'function');
                 assert.throws(() => calls[0].opts.onPart1(), e => e.part1, 'le corps de la partie 1 monte');
@@ -248,7 +248,7 @@ async function t(name, fn) { try { await fn(); ok(name); } catch (e) { failures+
                 assert.equal(g.part, 1); assert.equal(g.cfg.part, 1, '« Rejouer » reste en partie 1'); assert.equal(m.api.signal.aborted, false, 'la page reste ouverte');
                 assert.equal(g.p2.lv, 'p2-c03-07', 'la partie 2 reste gardée');
                 // et la sortie de la page arrête le sous-signal en cours
-                const g3 = {...def.start(c2), cfg: {...c2}}; const m3 = mk(); def.mount({}, g3, m3.api); const a3 = calls[calls.length - 1].a; m3.stop(); assert.equal(a3.signal.aborted, true); assert.ok(calls.filter(x => x === 'cleanup2').length >= 2);
+                const g3 = {...await def.start(c2), cfg: {...c2}}; const m3 = mk(); def.mount({}, g3, m3.api); const a3 = calls[calls.length - 1].a; m3.stop(); assert.equal(a3.signal.aborted, true); assert.ok(calls.filter(x => x === 'cleanup2').length >= 2);
             } finally { U.mount = realMount; }
             // les clés de record ne bougent pas
             assert.equal(U.recordKey('p2-c03-07'), 'p2:p2-c03-07');

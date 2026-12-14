@@ -68,6 +68,9 @@
 .c2-count.is-full { background: #fff6d6; }
 .c2-count.is-over { background: #fde2e1; color: #7a1010; }
 .c2-pad { margin-top: 10px; }
+/* la croix de flèches, comme dans la partie 1 : ↑ au-dessus, ← ↓ → en dessous (les zones de jeux-defis.css visent data-jso-dir) */
+.jdf-pad.c2-pad [data-c2-dir="u"] { grid-area: u; } .jdf-pad.c2-pad [data-c2-dir="l"] { grid-area: l; }
+.jdf-pad.c2-pad [data-c2-dir="d"] { grid-area: d; } .jdf-pad.c2-pad [data-c2-dir="r"] { grid-area: r; }
 /* la bulle du premier niveau d'un chapitre */
 .c2-tip { margin: 0 0 8px; padding: 8px 12px; border: 2px solid #000; background: #fff6d6; color: #111; box-shadow: 4px 4px 0 #2a7de1; overflow-wrap: anywhere; }
 .c2-tip p { margin: 0; }
@@ -77,7 +80,12 @@
 .c2-rule p { margin: 0; }
 .c2-rule-t { margin-bottom: 4px !important; }
 /* les chapitres */
-.c2-chs > button { min-width: 44px; }
+/* 23 onglets : une grille régulière qui reste lisible à 390 px (7 ou 8 par ligne) */
+.jdf-lvls.c2-chs { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 4px; }
+.jdf-lvls.c2-chs > button { min-width: 0; padding: 2px 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jdf-lvls.c2-pages { margin: 4px 0 6px; }
+.c2-tip-mix .c2-mech { display: inline-block; margin-right: 6px; white-space: nowrap; }
+.c2-loading { padding: 24px 0; }
 .c2-chname { margin: 4px 0 8px; font-weight: 800; overflow-wrap: anywhere; }
 
 /* ── 🌙 thème sombre ── */
