@@ -6,6 +6,7 @@
  *
  * usage : node tools/cartons3-gen/gen3.js <mécanisme[+mécanisme]> <graine> <nombre> <xmin> <xmax> [minutes]
  *   mécanismes : chrono fusion tapis tourniquet fragile fuite gardien reflet
+ *   C3_HARD=1 : montée deux fois plus longue et recherche plus large (les niveaux de fin de chapitre).
  *   → tools/cartons3-gen/out/<mécanismes>-<graine>.jsonl ; chaque ligne garde « secs » (le temps de calcul pour ce niveau)
  */
 'use strict';
@@ -332,7 +333,8 @@ function params(x) {
     if (has('fuite')) { P.inZone = Math.min(P.boxes, 1 + Math.round(x * 0.8)); P.slack = x < 0.5 ? 2 : x < 1 ? 1 : 0; }
     if (has('gardien')) { P.routeA = 2 + Math.round(x); P.routeB = 1 + Math.round(x * 0.7); }
     if (has('reflet')) { P.boxes = Math.min(P.boxes, 3); }
-    if (dyn) P.boxes = Math.min(P.boxes, x > 1.2 ? 3 : 3);
+    if (dyn) P.boxes = Math.min(P.boxes, 3);
+    if (process.env.C3_HARD === '1') { P.climb *= 2; P.max = Math.round(P.max * 1.5); } // C3_HARD=1 : montée deux fois plus longue (fins de chapitre)
     return P;
 }
 

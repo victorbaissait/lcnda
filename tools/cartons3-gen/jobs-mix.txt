@@ -1,0 +1,8 @@
+chrono+tapis 41 6 0.5 1.3 7
+fusion+tourniquet 42 6 0.5 1.3 7
+fragile+fuite 43 6 0.5 1.3 7
+gardien+reflet 44 6 0.5 1.3 7
+tapis+gardien 45 6 0.5 1.3 7
+chrono+fuite 46 6 0.5 1.3 7
+tourniquet+reflet 47 6 0.5 1.3 7
+fusion+gardien 48 6 0.5 1.3 7

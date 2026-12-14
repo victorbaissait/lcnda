@@ -1,0 +1,8 @@
+chrono 31 5 1.4 2.0 6
+fusion 32 5 1.4 2.0 6
+tapis 33 5 1.4 2.0 6
+tourniquet 34 5 1.4 2.0 6
+fragile 35 5 1.4 2.0 6
+fuite 36 5 1.4 2.0 6
+gardien 37 5 1.4 2.0 6
+reflet 38 5 1.4 2.0 6
