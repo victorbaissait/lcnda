@@ -17,6 +17,7 @@ const MECH = String(process.argv[2] || 'chrono').split('+');
 const SEED = Number(process.argv[3] || 1), COUNT = Number(process.argv[4] || 10);
 const XMIN = Number(process.argv[5] || 0.2), XMAX = Number(process.argv[6] || 1.2), MINUTES = Number(process.argv[7] || 30);
 const has = m => MECH.includes(m);
+let CURX = 0; // la difficulté visée du niveau en cours
 let seed = (SEED * 2654435761 + MECH.join('').length * 97) >>> 0 || 1;
 const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
 const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
@@ -61,7 +62,7 @@ function randomLevel(P) {
             const ok = ([r, c]) => { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (T[r + dr]?.[c + dc] !== ' ' || O[r + dr][c + dc] !== ' ' || reserved.has(K(r + dr, c + dc))) return false; return true; };
             const f = free().filter(ok); if (!f.length) return null;
             const [r, c] = f[0]; T[r][c] = '+';
-            const arms = shuffle([0, 1, 2, 3]).slice(0, ri(1, P.arms || 2));
+            const arms = shuffle([0, 1, 2, 3]).slice(0, ri(Math.min(2, P.arms || 2), P.arms || 2));
             for (const a of arms) { const [dr, dc] = DV[a]; O[r + dr][c + dc] = '%'; }
             for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr && dc) reserved.add(K(r + dr, c + dc)); // les coins : pas de carton au départ
         }
@@ -207,7 +208,7 @@ function usesMech(lv, ev) {
     const st = ev.st;
     if (has('fusion') && st.merges < 1) return false;
     if (has('tapis') && st.carried < 1) return false;
-    if (has('tourniquet') && st.rots < 1) return false;
+    if (has('tourniquet') && st.rots < (CURX >= 0.6 ? 2 : 1)) return false;
     if (has('fragile') && st.fragIce < 1) return false;
     if (has('reflet') && st.moves < 2) return false;
     return true;
@@ -343,7 +344,7 @@ if (require.main === module) {
     const fails = {gen: 0, eval: 0, pre: 0, post: 0, eau: 0};
     while (got < COUNT && Date.now() - t0 < MINUTES * 60000) {
         tries++;
-        const x = XMIN + rnd() * (XMAX - XMIN), P = params(x);
+        const x = XMIN + rnd() * (XMAX - XMIN), P = params(x); CURX = x;
         let lv = randomLevel(P); if (!lv) { fails.gen++; continue; }
         if (has('fuite')) { lv = tighten(lv, Math.min(P.max, 60000), P.slack); if (!lv) { fails.eau++; continue; } }
         let ev = evaluate(lv, Math.min(P.max, 20000), 500); if (!ev || !ev.ok || !usesMech(lv, ev)) { fails.eval++; continue; }
