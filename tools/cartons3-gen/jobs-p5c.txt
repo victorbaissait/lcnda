@@ -1,0 +1,31 @@
+# phase 5, suite : le chapitre 17 puis les paires du chapitre 15
+LONG HARD chrono+gardien 601 5 1.6 2.1 240
+LONG HARD tapis+tourniquet 601 5 1.6 2.1 240
+LONG HARD fragile+reflet 601 5 1.6 2.1 240
+LONG HARD tourniquet+fuite 601 5 1.6 2.1 240
+LONG HARD fragile+gardien 601 5 1.6 2.1 240
+LONG HARD tapis+gardien 601 5 1.6 2.1 240
+LONG HARD fragile+fuite 601 5 1.6 2.1 240
+LONG HARD tapis+fuite 601 5 1.6 2.1 240
+LONG HARD fuite+gardien 601 5 1.6 2.1 240
+LONG HARD chrono+tourniquet+reflet 601 5 1.6 2.1 240
+LONG HARD fusion+tourniquet+gardien 601 5 1.6 2.1 240
+LONG HARD chrono+gardien+reflet 601 5 1.6 2.1 240
+LONG tourniquet+fuite 503 4 0.6 1.8 120
+LONG tapis+gardien 503 4 0.6 1.8 120
+LONG fuite+gardien 503 4 0.6 1.8 120
+LONG fragile+fuite 503 4 0.6 1.8 120
+LONG chrono+gardien 503 4 0.6 1.8 120
+LONG fragile+reflet 503 4 0.6 1.8 120
+LONG tapis+reflet 503 4 0.6 1.8 120
+LONG tapis+fuite 503 4 0.6 1.8 120
+LONG tourniquet+gardien 503 4 0.6 1.8 120
+LONG fusion+tapis 503 4 0.6 1.8 120
+LONG tapis+fragile 503 4 0.6 1.8 120
+LONG chrono+reflet 503 4 0.6 1.8 120
+LONG fusion+reflet 503 4 0.6 1.8 120
+LONG fragile+gardien 503 4 0.6 1.8 120
+LONG tourniquet+fragile 503 4 0.6 1.8 120
+LONG chrono+tourniquet 503 4 0.6 1.8 120
+LONG fuite+reflet 503 4 0.6 1.8 120
+LONG tapis+tourniquet 503 4 0.6 1.8 120

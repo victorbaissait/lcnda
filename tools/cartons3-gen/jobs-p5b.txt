@@ -1,0 +1,21 @@
+# phase 5, suite : d'abord les triplets du chapitre 16 (le plus en retard)
+LONG chrono+tourniquet+reflet 503 4 0.6 1.8 150
+LONG chrono+tapis+fuite 503 4 0.6 1.8 150
+LONG chrono+tapis+gardien 503 4 0.6 1.8 150
+LONG fusion+tourniquet+reflet 503 4 0.6 1.8 150
+LONG chrono+tapis+tourniquet 503 4 0.6 1.8 150
+LONG fusion+gardien+reflet 503 4 0.6 1.8 150
+LONG fusion+tourniquet+gardien 503 4 0.6 1.8 150
+LONG fusion+tapis+reflet 503 4 0.6 1.8 150
+LONG chrono+gardien+reflet 503 4 0.6 1.8 150
+LONG chrono+fuite+reflet 503 4 0.6 1.8 150
+LONG fragile+fuite+gardien 503 4 0.6 1.8 150
+LONG tourniquet+gardien+reflet 503 4 0.6 1.8 150
+LONG tapis+tourniquet+reflet 503 4 0.6 1.8 150
+LONG fragile+fuite+reflet 503 4 0.6 1.8 150
+LONG tapis+fragile+gardien 503 4 0.6 1.8 150
+LONG tapis+fuite+reflet 503 4 0.6 1.8 150
+LONG tourniquet+fragile+reflet 503 4 0.6 1.8 150
+LONG tourniquet+fuite+gardien 503 4 0.6 1.8 150
+LONG fragile+gardien+reflet 503 4 0.6 1.8 150
+LONG tapis+tourniquet+fragile 503 4 0.6 1.8 150
