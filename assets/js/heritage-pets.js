@@ -26,8 +26,8 @@
     const fmt = n => Number(n || 0).toLocaleString('fr-FR');
     const isCurrent = token => token === S().workspaceToken && S().module === 'listes' && S().listType === 'pets';
     const personLink = (id, name) => id ? `<button type="button" class="table-link" data-h-person="${Number(id)}">${esc(name || 'Personne')}</button>` : esc(name || '');
-    const SPECIES_ICON0 = {chien: '🐕', chat: '🐈', cheval: '🐎', lapin: '🐇', rongeur: '🐹', oiseau: '🐦', poisson: '🐟', reptile: '🐢', ferme: '🐄', sauvage: '🦊', marin: '🐬', autre: '🐾'};
-    const SPECIES0 = {chien: 'Chien', chat: 'Chat', cheval: 'Cheval, poney, âne', lapin: 'Lapin', rongeur: 'Rongeur (cochon d’Inde, hamster…)', oiseau: 'Oiseau', poisson: 'Poisson', reptile: 'Reptile, tortue', ferme: 'Animal de la ferme (vache, chèvre, mouton…)', sauvage: 'Mammifère sauvage (loup, cerf, singe…)', marin: 'Animal marin (dauphin, baleine, phoque…)', autre: 'Autre'};
+    const SPECIES_ICON0 = {chien: '🐕', chat: '🐈', cheval: '🐎', lapin: '🐇', rongeur: '🐹', oiseau: '🐦', poisson: '🐟', reptile: '🐢', ferme: '🐄', sauvage: '🦊', marin: '🐬', abeilles: '🐝', autre: '🐾'};
+    const SPECIES0 = {chien: 'Chien', chat: 'Chat', cheval: 'Cheval, poney, âne', lapin: 'Lapin', rongeur: 'Rongeur (cochon d’Inde, hamster…)', oiseau: 'Oiseau', poisson: 'Poisson', reptile: 'Reptile, tortue', ferme: 'Animal de la ferme (vache, chèvre, mouton…)', sauvage: 'Mammifère sauvage (loup, cerf, singe…)', marin: 'Animal marin (dauphin, baleine, phoque…)', abeilles: 'Abeilles (ruche)', autre: 'Autre'};
     /* Réglages des animaux (Réglages → Animaux) : espèces (les siennes, ordre, cachées), parties et champs du formulaire, pour tous ou par espèce */
     const PREFS_KEY = 'genealogie-pet-prefs';
     const EDITOR_SECS = [['pe1', '🪪 Identité'], ['pe2', '🔖 Identification'], ['pe3', '🌳 Parents'], ['pe4', '🏠 Maîtres'], ['pe5', '🏆 Titres'], ['pe6', '🩺 Santé'], ['pe7', '📏 Mesures'], ['pe8', '📅 Vie'], ['pe9', '📖 Histoire'], ['pe10', '📷 Photos']];
@@ -264,7 +264,7 @@
             ${sec('titles', '🏆 Titres, expositions, concours', table([['date', 'Date'], ['event', 'Exposition / concours'], ['place', 'Lieu'], ['title', 'Titre, qualificatif'], ['result', 'Classement'], ['judge', 'Juge']], d.titles))}
             ${sec('health', '🩺 Santé', `${dl([['Vétérinaire', d.vet], ['Assurance', d.insurance], ['Allergies', d.allergies], ['Alimentation', d.food]])}${d.medical ? `<p>${nl(d.medical)}</p>` : ''}${d.vaccines.length ? `<h4>Vaccins et traitements</h4>${table([['date', 'Date'], ['vaccine', 'Vaccin / traitement'], ['vet', 'Vétérinaire'], ['next', 'Rappel']], d.vaccines)}` : ''}${d.tests.length ? `<h4>Tests de santé et ADN</h4>${table([['date', 'Date'], ['test', 'Test'], ['result', 'Résultat'], ['lab', 'Laboratoire / lecteur']], d.tests)}` : ''}`.replace(/^\s*$/, ''))}
             ${sec('measures', '📏 Poids et taille', table([['date', 'Date'], ['weight', 'Poids'], ['height', 'Taille'], ['note', 'Note']], d.measures) + weightChart(d.measures))}
-            ${sec('life', '📅 Sa vie', `${d.events.length ? `<ol class="h-pet-timeline">${d.events.map(e => `<li><span class="h-pet-when">${esc(e.date || '—')}</span><span><strong>${esc(e.kind || '')}</strong> ${esc(e.text)}${e.place ? ` <small class="muted">· ${esc(e.place)}</small>` : ''}</span></li>`).join('')}</ol>` : ''}${dl([['Caractère', d.character], ['Habitudes, jeux', d.habits]])}`)}
+            ${sec('life', '📅 Sa vie', `${d.events.length ? `<ol class="h-pet-timeline">${d.events.map(e => `<li><span class="h-pet-when">${esc(e.date || '—')}</span><span><strong>${esc(e.kind || '')}</strong> ${esc(e.text)}${e.place ? ` <small class="muted">· ${esc(e.place)}</small>` : ''}${ext.suiviPlus?.lifeNote ? ext.suiviPlus.lifeNote(e, d) : ''}</span></li>`).join('')}</ol>` : ''}${dl([['Caractère', d.character], ['Habitudes, jeux', d.habits]])}`)}
             ${sec('story', '📖 Son histoire et nos souvenirs', `${d.story ? `<div class="h-transcription">${nl(d.story)}</div>` : ''}${d.memories ? `<h4>Souvenirs</h4><div class="h-transcription">${nl(d.memories)}</div>` : ''}`)}
             ${sec('notes', '🗒️ Notes et sources', `${d.notes ? `<p>${nl(d.notes)}</p>` : ''}${d.sources ? `<p class="muted">${nl(d.sources)}</p>` : ''}`)}
             ${(p.boards || []).length ? sec('boards', `🧩 Tableaux <small class="muted">${fmt(p.boards.length)}</small>`, `<div class="h-pet-minis">${p.boards.map(bd => `<button type="button" class="h-pet-mini" data-bd-goto-board="${bd.id}"><span class="h-pet-mini-ic">🧩</span><span><strong>${esc(bd.title)}</strong>${(bd.parts || []).length ? `<small>${esc(bd.parts.join(' · '))}</small>` : ''}</span></button>`).join('')}</div>`) : ''}
@@ -331,16 +331,20 @@
         events: {label: 'moment', cols: [['date', 'Date'], ['kind', 'Quoi', EVENT_KINDS], ['text', 'Ce qui s’est passé'], ['place', 'Lieu']]},
     };
     let rowSeq = 0;
+    // 🐣 les champs d'un « moment » posés par la saillie et la mise bas (heritage-suivi-plus.js) : gardés tels quels par le formulaire
+    const EV_EXTRA = ['ref', 'mate_id', 'mate', 'gest', 'outcome', 'litter_n', 'remind', 'birth_ref'];
+    const petExtra = r => { const x = {}; EV_EXTRA.forEach(k => { if (r[k] !== undefined && r[k] !== '' && r[k] !== null) x[k] = r[k]; }); return Object.keys(x).length ? `<input type="hidden" data-pet-extra value="${esc(JSON.stringify(x))}">` : ''; };
     function rowHtml(list, r = {}) {
         const n = 'r' + (++rowSeq);
         return `<div class="h-pet-row" data-pet-row="${list}">${LISTS[list].cols.map(([k, l, opts]) => k === 'person'
             ? `<div class="h-pet-pf" data-pet-pname="${esc(r.name || '')}"><span class="pk-lab">${esc(l)}</span>${window.LCNDA_PICKER.pickerField({name: 'pp_' + n, kind: 'person', allowFree: true, value: Number(r.person_id) ? Number(r.person_id) : (r.name ? 'txt:' + r.name : null)})}</div>`
             : typeof opts === 'string' ? `<label>${esc(l)}<input data-k="${k}" inputmode="decimal" data-unit="${esc(opts)}" value="${esc(r[k] || '')}"></label>` // K17 : l'unité dans la case
             : opts ? `<label>${esc(l)}<select data-k="${k}">${[...new Set(['', ...opts, r[k] || ''])].map(o => `<option ${o === (r[k] || '') ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`
-            : `<label>${esc(l)}<input data-k="${k}" value="${esc(r[k] || '')}"></label>`).join('')}<button type="button" class="h-pet-x" data-pet-rowdel title="Retirer" aria-label="Retirer">×</button></div>`;
+            : `<label>${esc(l)}<input data-k="${k}" value="${esc(r[k] || '')}"></label>`).join('')}${list === 'events' ? petExtra(r) : ''}<button type="button" class="h-pet-x" data-pet-rowdel title="Retirer" aria-label="Retirer">×</button></div>`;
     }
     const readRows = (form, list) => [...form.querySelectorAll(`[data-pet-row="${list}"]`)].map(row => {
         const o = {}; row.querySelectorAll('[data-k]').forEach(x => { o[x.dataset.k] = x.value.trim(); });
+        const ex = row.querySelector('[data-pet-extra]'); if (ex) { try { Object.assign(o, JSON.parse(ex.value)); } catch (_) { /* rien à garder */ } }
         if (list === 'owners') { // menu de choix unique : une fiche (id) ou un nom sans fiche (« txt:… »)
             const raw = row.querySelector('.pk > input[type=hidden]')?.value || '';
             if (raw.startsWith('txt:')) { o.person_id = 0; o.name = raw.slice(4).trim(); } else { o.person_id = Number(raw) || 0; o.name = o.person_id ? (row.querySelector('[data-pet-pname]')?.dataset.petPname || '').trim() : ''; }
@@ -461,6 +465,7 @@
                         <div class="h-pp-addf"><input data-nf-label placeholder="Nouveau champ (ex. Groupe sanguin)" maxlength="80"><select data-nf-type>${FTYPES.map(([t, l]) => `<option value="${t}">${esc(l)}</option>`).join('')}</select><input data-nf-opts placeholder="choix séparés par ;" hidden maxlength="600"><button type="button" class="button small secondary" data-nf-add>＋ Champ</button></div></div>`; }).join('')}
                     <div class="h-pp-add"><input class="h-pp-icon" data-cs-newicon value="🗂️" readonly title="Choisir une icône" aria-label="Icône"><input data-cs-newlabel placeholder="Nouvelle catégorie (ex. Génétique, Dressage)" maxlength="60"><button type="button" class="button small" data-cs-add>＋ Catégorie</button></div></div></section></div></section>`;
             ws.querySelector('[data-presets-slot]')?.replaceWith(frame); frame.refresh();
+            ext.suiviPlus?.settingsPanel?.(ws); // 🐾 Suivi : durées de gestation, seuils, catégories de dépenses, choix des visites de ruche
         };
         // ce qui est à l'écran → pr
         const collect = () => {
@@ -548,7 +553,8 @@
             // « Titres et concours », « Descendance », « Frères et sœurs », « Ses maîtres » vides : pas montrés (comme sur l'ancienne page)
             if (!s0 && ['animal_titles', 'animal_siblings'].includes(key)) return '';
             const head = key === 'animal_parents' ? `🌳 Pedigree <small class="muted">consanguinité : <strong title="Coefficient de Wright, d’après les ancêtres connus">${coiText(coi(a.id, a.ancestors || {}))}</strong></small>` : esc(title);
-            const big = key === 'animal_parents' ? `<button type="button" class="button small secondary" data-pet-pedfor="${a.id}" title="Le pedigree en grand, sur plusieurs générations">⛶ Grand</button>` : '';
+            const big = key === 'animal_parents' ? `<button type="button" class="button small secondary" data-spl-mating="${a.id}" title="${esc(i18n('Comparer plusieurs partenaires : la consanguinité du futur petit'))}">${esc(i18n('🧬 Simuler un accouplement…'))}</button><button type="button" class="button small secondary" data-pet-pedfor="${a.id}" title="Le pedigree en grand, sur plusieurs générations">⛶ Grand</button>`
+                : key === 'animal_life' && ext.suiviPlus?.lifeActions ? ext.suiviPlus.lifeActions(a) : '';
             // le titre peut contenir du HTML déjà échappé (« consanguinité : 0 % ») ; span-12 : largeur réglable comme tout bloc
             return A().card(index, '\u0001', '', s0?.body || '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📭</span><span class="empty-line-text">Rien pour l’instant.</span></p>', 'span-12', `${big}<button type="button" class="button small secondary" data-pet-editfor="${a.id}" data-pet-jump="${pe}" title="Modifier">✎</button>`).replace('\u0001', head);
         };
@@ -588,7 +594,7 @@
             ['Consanguinité', Object.keys(anc).length > 1 ? coiText(f) : ''], ['Petits', (a.offspring || []).length ? fmt(a.offspring.length) : ''], ['Titres', (d.titles || []).length ? d.titles.map(t => t.title).filter(Boolean).join(', ') : ''],
             ...pr.customFields.filter(cf => cf.sec === 'pe1' || cf.sec === 'pe2').map(cf => [cf.label, cus[cf.k] || ''])]);
         const body = `<div class="h-pet-animalblock">${a.media?.[0] ? photoHtml(a.media[0], 'is-mini') : `<span class="h-pet-hero-ic">${iconOf(d.species)}</span>`}
-            <dl class="h-pet-dl">${rows || '<div><dd class="muted">Ses caractéristiques (race, puce, éleveur, santé…) : « ✎ Modifier ».</dd></div>'}</dl></div>`;
+            <dl class="h-pet-dl">${rows || '<div><dd class="muted">Ses caractéristiques (race, puce, éleveur, santé…) : « ✎ Modifier ».</dd></div>'}</dl></div>${ext.suiviPlus?.pastureLine ? ext.suiviPlus.pastureLine(a.id) : ''}`;
         return A().card(index, `${iconOf(d.species)} ${i18n('Caractéristiques')}`, '', body, 'span-12',
             `<button type="button" class="button small secondary" data-pet-editfor="${a.id}" title="Modifier les caractéristiques">✎</button>`);
     };
@@ -596,8 +602,8 @@
     ext.personBlocks.animal_health = (index, detail) => {
         const a = detail.heritage?.animal; if (detail.person?.kind !== 'animal' || !a) return '';
         const secs = secsOf(a), h = secs.find(x => x.k === 'health'), m = secs.find(x => x.k === 'measures');
-        const parts = `${h?.body || ''}${m ? `<h4>📏 Poids et taille</h4>${m.body}` : ''}`;
-        const sv = ext.suivi?.healthHolder ? ext.suivi.healthHolder(a.id) : '';
+        const parts = `${h?.body || ''}${m ? `<h4>📏 Poids et taille</h4>${m.body}` : ''}`; // (la partie « Alimentation » reste écrite ici ; 🥕 Ration, juste dessous, peut la convertir)
+        const sv = `${ext.suiviPlus?.rationHolder ? ext.suiviPlus.rationHolder(a.id, a.data?.food || '') : ''}${ext.suivi?.healthHolder ? ext.suivi.healthHolder(a.id) : ''}`;
         return A().card(index, '🩺 Santé', a.suivi?.health || '', `${parts ? `<div class="h-pet-health-notes">${parts}</div>` : ''}${sv}`, 'span-12', `<button type="button" class="button small secondary" data-pet-editfor="${a.id}" data-pet-jump="pe6" title="Modifier la santé">✎</button>`);
     };
     document.addEventListener('click', async e => {

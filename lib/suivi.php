@@ -229,6 +229,7 @@ function suivi_get(PDO $pdo, array $get): array
         'group' => suivi_group($pdo, safe_int($get['id'] ?? 0)),
         'share' => (static function () use ($pdo, $get) { if (function_exists('kiosk_state') && kiosk_state()['on']) { throw new RuntimeException('Mode consultation : pas de partage.'); } require_once __DIR__ . '/suivi_share.php'; return suivi_share_build($pdo, $get); })(), // 📤 lib/suivi_share.php
         'imports' => ['items' => $pdo->query('SELECT * FROM animal_gps_imports ORDER BY id DESC LIMIT 200')->fetchAll(PDO::FETCH_ASSOC)],
+        'plus_animal', 'plus_expenses', 'plus_pastures', 'plus_mating' => suivi_plus_get($pdo, $op, $get), // 🐣 🧬 💶 🐝 🌾 🥕 lib/suivi_plus.php
         default => throw new RuntimeException('Demande inconnue.'),
     };
 }
@@ -392,7 +393,8 @@ function suivi_animal(PDO $pdo, int $id): array
         'profile' => $profile, 'guess' => suivi_guess_profile((string) ($d['species'] ?? ''), (string) ($pr['taxon'] ?? ''), (string) ($d['breed'] ?? '')),
         'marks' => $marks, 'observations' => array_map(static fn($o) => suivi_obs_out($o, $places, $people), $obsRows), 'health' => array_map(static fn($h) => suivi_health_out($h, $places, $people), $hRows),
         'members' => $members, 'imports' => array_map(static fn($i) => ['id' => (int) $i['id'], 'filename' => (string) $i['filename'], 'format' => (string) $i['format'], 'points' => (int) $i['points'], 'first_t' => (int) $i['first_t'], 'last_t' => (int) $i['last_t'], 'km' => $i['km'] !== null ? (float) $i['km'] : null, 'nights' => (int) $i['nights'], 'created_at' => (string) $i['created_at']], $imports),
-        'gps' => ['n' => (int) ($g['n'] ?? 0), 't0' => $g['t0'] !== null ? (int) $g['t0'] : null, 't1' => $g['t1'] !== null ? (int) $g['t1'] : null]];
+        'gps' => ['n' => (int) ($g['n'] ?? 0), 't0' => $g['t0'] !== null ? (int) $g['t0'] : null, 't1' => $g['t1'] !== null ? (int) $g['t1'] : null],
+        'expenses' => (static function () use ($pdo, $id) { suivi_plus_schema($pdo); $s = $pdo->prepare('SELECT * FROM animal_expenses WHERE pet_id=? AND health_id IS NOT NULL'); $s->execute([$id]); return array_map('sp_expense_out', $s->fetchAll(PDO::FETCH_ASSOC)); })()]; // 💶 le coût d'un soin
 }
 
 /** Les points GPS d'un animal entre deux instants (au plus « max », pris régulièrement si trop nombreux) */
@@ -448,6 +450,8 @@ function suivi_write(PDO $pdo, array $data): array
         'delete' => suivi_delete($pdo, $data),
         'gps_import' => suivi_gps_import($pdo, $data),
         'gps_undo' => suivi_gps_undo($pdo, $data),
+        'expense_save', 'ration_save', 'hive_visit_save', 'hive_queen_save', 'hive_harvest_save', 'hive_swarm_save', 'parcel_save', 'move_save', 'move_undo', 'trans_save',
+        'remind_set', 'remind_clear', 'plus_delete', 'plus_restore' => suivi_plus_write($pdo, $op, $data), // 🐣 🧬 💶 🐝 🌾 🥕 lib/suivi_plus.php
         'share_analyze', 'share_apply', 'share_undo' => (static function () use ($pdo, $data, $op) { require_once __DIR__ . '/suivi_share.php'; return suivi_share_write($pdo, $op, $data); })(), // 📤 recevoir, fusionner
         default => throw new RuntimeException('Action inconnue.'),
     };
@@ -743,6 +747,7 @@ function suivi_forget_pet(PDO $pdo, int $id): void
     try { $pdo->query('SELECT 1 FROM animal_profiles LIMIT 1'); } catch (Throwable) { return; }
     foreach (['animal_profiles', 'animal_marks', 'animal_health', 'animal_memberships', 'animal_gps', 'animal_gps_imports'] as $t) { $pdo->prepare("DELETE FROM {$t} WHERE pet_id=?")->execute([$id]); }
     $pdo->prepare('UPDATE animal_observations SET pet_id=NULL WHERE pet_id=?')->execute([$id]);
+    suivi_plus_forget_pet($pdo, $id); // 💶 🐝 🥕 🌾 lib/suivi_plus.php
 }
 
 /**
@@ -810,7 +815,7 @@ function picker_pets(PDO $pdo, string $q, int $offset, int $limit): array
     }
     $facts = function_exists('pet_facts') ? pet_facts($pdo, array_column($rows, 'person_id')) : [];
     $ids = picker_ids(); $needle = picker_fold($q); $items = [];
-    $icons = ['chien' => '🐕', 'chat' => '🐈', 'cheval' => '🐎', 'lapin' => '🐇', 'rongeur' => '🐹', 'oiseau' => '🐦', 'poisson' => '🐟', 'reptile' => '🐢', 'ferme' => '🐄', 'sauvage' => '🦊', 'marin' => '🐬'];
+    $icons = ['chien' => '🐕', 'chat' => '🐈', 'cheval' => '🐎', 'lapin' => '🐇', 'rongeur' => '🐹', 'oiseau' => '🐦', 'poisson' => '🐟', 'reptile' => '🐢', 'ferme' => '🐄', 'sauvage' => '🦊', 'marin' => '🐬', 'abeilles' => '🐝'];
     foreach ($rows as $r) {
         $id = (int) $r['id'];
         if ($ids && !in_array($id, $ids, true)) { continue; }
@@ -845,3 +850,5 @@ function picker_agroups(PDO $pdo, string $q, int $offset, int $limit): array
     return ['total' => $total, 'items' => array_map(static fn($r) => ['kind' => 'agroup', 'id' => (int) $r['id'], 'title' => (string) $r['name'] ?: 'Groupe #' . $r['id'],
         'meta' => implode(' · ', array_filter([ucfirst((string) $r['kind']), (string) $r['species'], (int) $r['n'] . ' membre' . ((int) $r['n'] > 1 ? 's' : '')])), 'badge' => '', 'badge_style' => '', 'group' => 'agroup', 'icon' => '👥', 'short' => (string) $r['kind']], $rows)];
 }
+
+require_once __DIR__ . '/suivi_plus.php'; // 🐣 🧬 💶 🐝 🌾 🥕 six nouveautés du suivi (maquette docs/design/suivi-animaux-plus.html)

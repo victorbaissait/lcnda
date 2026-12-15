@@ -232,7 +232,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/insee-donnees.css?v=2">
     <link rel="stylesheet" href="assets/css/place-photos.css?v=1">
     <link rel="stylesheet" href="assets/css/journee.css?v=1">
-    <link rel="stylesheet" href="assets/css/suivi.css?v=5">
+    <link rel="stylesheet" href="assets/css/suivi.css?v=6">
     <link rel="stylesheet" href="assets/css/photo-courriers.css?v=3">
     <link rel="stylesheet" href="assets/css/sante.css?v=1">
     <link rel="stylesheet" href="assets/css/cousinade.css?v=2">
@@ -284,8 +284,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=59" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=108" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=60" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=109" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1315,7 +1315,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=195"></script>
+<script src="assets/js/app-i18n.js?v=196"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=14" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1323,7 +1323,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=741" defer></script>
+<script src="assets/js/app.js?v=742" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=13" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1555,7 +1555,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-editorkeys.js?v=23" defer></script>
 <script src="assets/js/heritage-livrets.js?v=21" defer></script>
 
-<script src="assets/js/heritage-pets.js?v=38" defer></script>
+<script src="assets/js/heritage-pets.js?v=39" defer></script>
 <script src="assets/js/heritage-especes-animales.js?v=5" defer></script><!-- 🐾 Espèces animales et 🌱 plantes : catalogue, fiche d’une espèce (Wikidata, Commons, GBIF), pack « photos et aires de répartition », bouton « 🐾 L’espèce » des animaux, plantes de la famille -->
 <script src="assets/js/heritage-board-shapes.js?v=2" defer></script>
 <script src="assets/js/heritage-board-kit.js?v=34" defer></script>
@@ -2050,15 +2050,17 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/noms-lieux-monde.js?v=4" defer></script><!-- 🔎 Noms de lieux d’autrefois, tous pays : « un nom → le lieu d’aujourd’hui » (vue de 🗺 Anciens noms de lieux, 📊 Récap, ⌘K) -->
 <script src="assets/js/heritage-fiche-edifice.js?v=7" defer></script>
 <script src="assets/js/app-suivi-core.js?v=2" defer></script>
-<script src="assets/js/heritage-suivi.js?v=17" defer></script>
+<script src="assets/js/app-suivi-plus-core.js?v=1" defer></script>
+<script src="assets/js/heritage-suivi.js?v=18" defer></script>
 <script src="assets/js/heritage-suivi-audit.js?v=1" defer></script>
-<script src="assets/js/heritage-suivi-fiche.js?v=9" defer></script>
+<script src="assets/js/heritage-suivi-fiche.js?v=10" defer></script>
 <script src="assets/js/heritage-suivi-partage.js?v=2" defer></script>
 <script src="assets/js/heritage-partage.js?v=4" defer></script>
 <script src="assets/js/heritage-echanges.js?v=6" defer></script>
 <script src="assets/js/plus-famille.js?v=1" defer></script>
 <script src="assets/js/plus-famille-lettre.js?v=1" defer></script>
 <script src="assets/js/plus-famille-relecture.js?v=2" defer></script>
+<script src="assets/js/heritage-suivi-plus.js?v=1" defer></script>
 <script src="assets/js/plus-famille-latin.js?v=2" defer></script>
 <script src="assets/js/heritage-wikidata.js?v=2" defer></script>
 <script src="assets/js/heritage-wikidata-autour.js?v=1" defer></script>
@@ -2069,7 +2071,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-apparence.js?v=42" defer></script>
 <script src="assets/js/app-liens-style.js?v=2" defer></script><!-- 🔗 Style des liens (Réglages → Apparence) -->
 <script src="assets/js/app-designs.js?v=32" defer></script>
-<script src="assets/js/app-sections.js?v=26" defer></script>
+<script src="assets/js/app-sections.js?v=27" defer></script>
 <script src="assets/js/app-fiche-blocs-direct.js?v=2" defer></script><!-- 👁 « Ne plus afficher ce bloc… » dans le ⋯ d’un bloc, « ＋ Ajouter un bloc » en bas de la fiche -->
 
 <script src="assets/js/app-premier.js?v=8" defer></script>

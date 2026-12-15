@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 const PET_SPECIES = ['chien' => 'Chien', 'chat' => 'Chat', 'cheval' => 'Cheval, poney, âne', 'lapin' => 'Lapin', 'rongeur' => 'Rongeur (cochon d’Inde, hamster…)', 'oiseau' => 'Oiseau',
     'poisson' => 'Poisson', 'reptile' => 'Reptile, tortue', 'ferme' => 'Animal de la ferme (vache, chèvre, mouton…)',
-    'sauvage' => 'Mammifère sauvage (loup, cerf, singe…)', 'marin' => 'Animal marin (dauphin, baleine, phoque…)', 'autre' => 'Autre']; // sauvage, marin : 🐾 Suivi des animaux
+    'sauvage' => 'Mammifère sauvage (loup, cerf, singe…)', 'marin' => 'Animal marin (dauphin, baleine, phoque…)', 'abeilles' => 'Abeilles (ruche)', 'autre' => 'Autre']; // sauvage, marin : 🐾 Suivi des animaux ; abeilles : 🐝 une fiche par ruche (lib/suivi_plus.php)
 const PET_TEXT_FIELDS = ['name' => 120, 'registered_name' => 200, 'call_name' => 80, 'species' => 20, 'breed' => 120, 'variety' => 120, 'sex' => 1, 'neutered_date' => 40,
     'color' => 120, 'markings' => 300, 'coat' => 120, 'eyes' => 80, 'height' => 40, 'weight' => 40, 'birth_date' => 40, 'birth_place' => 200, 'death_date' => 40, 'death_place' => 200,
     'death_cause' => 300, 'burial' => 300, 'microchip' => 40, 'tattoo' => 40, 'passport' => 60, 'registry' => 120, 'registration' => 80, 'pedigree_number' => 80, 'ueln' => 40,
@@ -28,7 +28,8 @@ const PET_LIST_FIELDS = [
     'vaccines' => ['date' => 40, 'vaccine' => 200, 'vet' => 200, 'next' => 40],
     'tests' => ['date' => 40, 'test' => 200, 'result' => 200, 'lab' => 200],
     'measures' => ['date' => 40, 'weight' => 40, 'height' => 40, 'note' => 200],
-    'events' => ['date' => 40, 'kind' => 60, 'text' => 600, 'place' => 200],
+    'events' => ['date' => 40, 'kind' => 60, 'text' => 600, 'place' => 200,
+        'ref' => 20, 'mate_id' => 'int', 'mate' => 200, 'gest' => 40, 'outcome' => 20, 'litter_n' => 8, 'remind' => 8, 'birth_ref' => 20], // 🐣 saillie : le mâle, l'espèce de gestation, la suite (pas de petits / mise bas), le rappel (lib/suivi_plus.php)
 ];
 
 function pet_clean(array $d): array
@@ -449,7 +450,8 @@ function delete_pet(PDO $pdo, array $data): array
  * fiche d'animal restait seule et la fiche complète revenait à l'ouverture. Tout est gardé dans la ligne du journal
  * (« _snapshot.pets » d'une fiche, « _pet » d'un animal sans fiche) : « Restaurer » (Journal des modifications, tableau
  * de bord) ou « ↶ Annuler » rend tout, la fiche, l'animal et son suivi. Les tables, dans l'ordre où on les remet. */
-const PET_TRASH_TABLES = ['pet_people', 'animal_profiles', 'animal_marks', 'animal_health', 'animal_memberships', 'animal_gps_imports', 'animal_gps', 'animal_observations'];
+const PET_TRASH_TABLES = ['pet_people', 'animal_profiles', 'animal_marks', 'animal_health', 'animal_memberships', 'animal_gps_imports', 'animal_gps', 'animal_observations',
+    'animal_expenses', 'hive_visits', 'hive_queens', 'hive_harvests', 'hive_swarms', 'animal_rations', 'pasture_moves']; // 💶 🐝 🥕 🌾 lib/suivi_plus.php
 
 /** ce que la suppression d'un animal efface ou change (pour le rendre tel quel) */
 function pet_trash_snapshot(PDO $pdo, int $id): array

@@ -56,7 +56,7 @@
     // personnes : les blocs qui ouvrent une section (les autres restent dans la section en cours : l'ordre ne bouge pas)
     const H_ANCHOR = {identity: 's_ident', ascendants: 's_family', descendants: 's_family', bio: 's_life', event_map: 's_life', media: 's_docs', sources: 's_docs', notes: 's_docs'};
     // animaux : chaque bloc du suivi dans sa section, tout le reste dans 🪪 Fiche
-    const A_NAT = {animal_marks: 's_marks', animal_obs: 's_obs', animal_health: 's_health', animal_group: 's_group', animal_map: 's_map'};
+    const A_NAT = {animal_marks: 's_marks', animal_hive: 's_marks', animal_obs: 's_obs', animal_health: 's_health', animal_expenses: 's_health', animal_group: 's_group', animal_map: 's_map'};
     // l'ancienne page simple « fiche d'animal » : ses parties → les blocs de la fiche complète
     const PET_PART = {identity: 'animal', ident: 'animal', parents: 'animal_parents', offspring: 'animal_offspring', siblings: 'animal_siblings', owners: 'animal_owners', titles: 'animal_titles', health: 'animal_health', measures: 'animal_health', life: 'animal_life', story: 'animal_story', notes: 'notes', boards: 'boards', photos: 'media'};
 

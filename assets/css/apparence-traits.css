@@ -6373,6 +6373,30 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root.lc-frame .sv-mthumb, :root .sv-mthumb:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--sv-line)}
 :root.lc-frame .sv-mthumb:hover, :root .sv-mthumb:hover:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .sv-mthumb:focus-visible, :root .sv-mthumb:focus-visible:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue-bright)}
 :root[data-theme="dark"].lc-frame .sv-metal, :root[data-theme="dark"] .sv-metal:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root.lc-frame .sp-frise-bar, :root .sp-frise-bar:is([data-lc-lines], [data-lc-lines] *) {border:calc(1.5px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-mcard, :root .sp-mcard:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-mcard.is-on, :root .sp-mcard.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue-bright)}
+:root.lc-frame .sp-mdetail, :root .sp-mdetail:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-gauge, :root .sp-gauge:is([data-lc-lines], [data-lc-lines] *) {border:calc(1.5px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-svgbox, :root .sp-svgbox:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--sv-line)}
+:root.lc-frame .sp-kpis > div, :root .sp-kpis > div:is([data-lc-lines], [data-lc-lines] *) {border:calc(1.5px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-exp-row, :root .sp-exp-row:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--sv-line)}
+:root.lc-frame .sp-exp-c i, :root .sp-exp-c i:is([data-lc-lines], [data-lc-lines] *) {border:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-hsec, :root .sp-hsec:is([data-lc-lines], [data-lc-lines] *) {border:calc(1.5px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-qdot, :root .sp-qdot:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-qleg i, :root .sp-qleg i:is([data-lc-lines], [data-lc-lines] *) {border:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-visit, :root .sp-visit:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--sv-line)}
+:root.lc-frame .sp-drawbar, :root .sp-drawbar:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #e8590c}
+:root.lc-frame .sp-parcel > i, :root .sp-parcel > i:is([data-lc-lines], [data-lc-lines] *) {border:calc(1.5px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-rot, :root .sp-rot:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-rot.is-late, :root .sp-rot.is-late:is([data-lc-lines], [data-lc-lines] *) {border-color:#e8590c}
+:root.lc-frame .sp-estive, :root .sp-estive:is([data-lc-lines], [data-lc-lines] *) {border:calc(1.5px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .sp-ration, :root .sp-ration:is([data-lc-lines], [data-lc-lines] *) {border-top:1.5px solid var(--sv-line)}
+:root.lc-frame .sp-rline, :root .sp-rline:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--sv-line)}
+:root.lc-frame .sp-rrow input.is-ask, :root .sp-rrow input.is-ask:is([data-lc-lines], [data-lc-lines] *) {border-color:#e8590c}
+:root.lc-frame .sp-oldtext, :root .sp-oldtext:is([data-lc-lines], [data-lc-lines] *) {border-left:3px solid var(--sv-line)}
+:root.lc-frame .sp-exp-table tr, :root .sp-exp-table tr:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--sv-line)}
+:root.lc-frame .sp-exp-table td, :root .sp-exp-table td:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .sp-exp-table th, :root .sp-exp-table th:is([data-lc-lines], [data-lc-lines] *) {border:0}
 /* photo-courriers.css */
 :root.lc-frame .pa-ph, :root .pa-ph:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .pa-fbox, :root .pa-fbox:is([data-lc-lines], [data-lc-lines] *) {border:2px dashed #9aa0a6}

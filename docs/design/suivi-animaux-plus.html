@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suivi des animaux, six nouveautés</title>
+<style>
+/* Les jetons et les composants de l’app recopiés ici pour que la maquette s’ouvre seule. */
+:root{
+  color-scheme:light;
+  --ink:#080808;--paper:#fff;--card-bg:#fff;--card-head-bg:#fafafa;--card-line:#080808;
+  --blue:#0066cc;--blue-bright:#055dff;--blue-soft:#eaf2ff;--on-blue:#fff;--line-color:#d6d6d6;--muted:#6d6d6d;
+  --shadow:6px 6px 0 rgba(5,93,255,.34);--shadow-small:4px 4px 0 rgba(5,93,255,.28);--shadow-btn:3px 3px 0 rgba(5,93,255,.25);--shadow-modal:10px 10px 0 rgba(5,93,255,.45);
+  --ui-ink:#111;--ui-bg:#fff;--ui-soft:#eaf1ff;--ui-line:#e3e5ea;--ui-muted:#666;--ui-blue:#055dff;
+  --eyebrow:#0066cc;--btn2-bg:#fff;--btn2-line:#080808;--btn2-ink:#080808;
+  --seg-bg:#fff;--seg-ink:#111;--seg-line:#111;--seg-on-bg:#055dff;--seg-on-ink:#fff;
+  --grid:rgba(0,102,204,.035);--topbar:#fff;--topline:#080808;
+  --toggle-off:#b8bec9;--kbd-line:#c9ccd3;--link:#2b6cb0;
+  --green:#1a7f37;--green-soft:#eaf6ee;--orange:#d9480f;--orange-soft:#fff1e8;--red:#c62828;--red-soft:#fdecec;--yel-soft:#fff8d6;--yel-ink:#7a5d00;--fog:#9aa0a8;
+  --toast-bg:#111;--toast-ink:#fff;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --ink:#e8e8e8;--paper:#1a1a1a;--card-bg:#242424;--card-head-bg:#2e2e2e;--card-line:#3a3a3a;
+  --blue:#4d9fff;--blue-bright:#5599ff;--blue-soft:#1a2a3d;--on-blue:#111;--line-color:#555;--muted:#a3a3a3;
+  --shadow:6px 6px 0 rgba(77,159,255,.25);--shadow-small:4px 4px 0 rgba(77,159,255,.2);--shadow-btn:3px 3px 0 rgba(5,93,255,.25);--shadow-modal:10px 10px 0 rgba(77,159,255,.28);
+  --ui-ink:#e8e8e8;--ui-bg:#1f1f1f;--ui-soft:#1d2f4d;--ui-line:#3a3a3a;--ui-muted:#a8a8a8;--ui-blue:#3d7dff;
+  --eyebrow:#aaa;--btn2-bg:#2a2a2a;--btn2-line:#555;--btn2-ink:#e8e8e8;
+  --seg-bg:#242424;--seg-ink:#bbb;--seg-line:#e8e8e8;--seg-on-bg:#4d9fff;--seg-on-ink:#111;
+  --topbar:#1e1e1e;--topline:#3a3a3a;
+  --toggle-off:#555;--kbd-line:#555;--link:#6aa8ff;
+  --green:#4cc070;--green-soft:#15281c;--orange:#ff8a4c;--orange-soft:#2e1e14;--red:#ff6b6b;--red-soft:#2e1717;--yel-soft:#2c2612;--yel-ink:#f0d276;
+  --toast-bg:#e8e8e8;--toast-ink:#111;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#e8e8e8;--paper:#1a1a1a;--card-bg:#242424;--card-head-bg:#2e2e2e;--card-line:#3a3a3a;
+  --blue:#4d9fff;--blue-bright:#5599ff;--blue-soft:#1a2a3d;--on-blue:#111;--line-color:#555;--muted:#a3a3a3;
+  --shadow:6px 6px 0 rgba(77,159,255,.25);--shadow-small:4px 4px 0 rgba(77,159,255,.2);--shadow-btn:3px 3px 0 rgba(5,93,255,.25);--shadow-modal:10px 10px 0 rgba(77,159,255,.28);
+  --ui-ink:#e8e8e8;--ui-bg:#1f1f1f;--ui-soft:#1d2f4d;--ui-line:#3a3a3a;--ui-muted:#a8a8a8;--ui-blue:#3d7dff;
+  --eyebrow:#aaa;--btn2-bg:#2a2a2a;--btn2-line:#555;--btn2-ink:#e8e8e8;
+  --seg-bg:#242424;--seg-ink:#bbb;--seg-line:#e8e8e8;--seg-on-bg:#4d9fff;--seg-on-ink:#111;
+  --topbar:#1e1e1e;--topline:#3a3a3a;
+  --toggle-off:#555;--kbd-line:#555;--link:#6aa8ff;
+  --green:#4cc070;--green-soft:#15281c;--orange:#ff8a4c;--orange-soft:#2e1e14;--red:#ff6b6b;--red-soft:#2e1717;--yel-soft:#2c2612;--yel-ink:#f0d276;
+  --toast-bg:#e8e8e8;--toast-ink:#111;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 var(--font);padding:24px 24px 56px;overflow-wrap:break-word}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:is(button,input,select,textarea,a,[tabindex]):focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1440px;margin:0 auto}
+
+
+/* ── composants de l'app ── */
+.eyebrow{color:var(--eyebrow);font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--ink);background:var(--blue);color:var(--on-blue);padding:11px 15px;min-height:42px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-small);transition:.15s ease;white-space:nowrap;border-radius:0;text-decoration:none}
+:root[data-theme="dark"] .button:not(.secondary){border-color:var(--blue)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .button:not(.secondary){border-color:var(--blue)}}
+.button:hover{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.button.secondary{color:var(--btn2-ink);background:var(--btn2-bg);border-color:var(--btn2-line)}
+.button.small{min-height:32px;padding:6px 10px;font-size:11.5px;box-shadow:var(--shadow-btn)}
+.button.small:hover{box-shadow:1px 1px 0 var(--ink)}
+.button.icon{font-size:18px;line-height:1;padding:9px 13px}
+.link-button{border:0;background:none;padding:0;color:var(--link);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:13px}
+.segmented{display:inline-flex;flex-wrap:wrap;padding:1px 0 0 1px;flex:none;max-width:100%}
+.segmented button{min-height:32px;margin:-1px 0 0 -1px;position:relative;border:2px solid var(--seg-line);background:var(--seg-bg);color:var(--seg-ink);cursor:pointer;font-size:12px;font-weight:700;padding:1px 9px;white-space:nowrap;border-radius:0}
+.segmented button[aria-pressed="true"]{z-index:1;background:var(--seg-on-bg);color:var(--seg-on-ink)}
+.segmented.sm button{min-height:28px;font-size:11.5px;padding:1px 7px}
+.ui-listbar-btn{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ui-ink);background:var(--ui-bg);color:var(--ui-ink);padding:5px 9px;min-height:34px;font:600 13px/1.2 var(--font);cursor:pointer;white-space:nowrap;border-radius:0}
+.ui-listbar-btn:hover{background:var(--ui-soft)}
+.ui-listbar-btn[aria-pressed="true"]{background:var(--ui-soft);border-color:var(--ui-blue);box-shadow:inset 0 -3px 0 var(--ui-blue)}
+.ui-listbar-chip{display:inline-flex;align-items:center;gap:4px;background:var(--ui-soft);border:1.5px solid var(--ui-blue);color:var(--ui-blue);padding:3px 8px;font:700 12px/1.3 var(--font);cursor:pointer;border-radius:0}
+.ui-listbar-chip.off{background:transparent;border-color:var(--line-color);color:var(--muted);text-decoration:line-through}
+.ui-select{appearance:none;border:2px solid var(--ui-ink);border-radius:0;background:var(--ui-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--ui-ink);padding:5px 28px 5px 9px;font:600 13px var(--font);min-height:34px;max-width:100%;min-width:0}
+.ui-toggle{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;position:relative;user-select:none;min-height:30px}
+.ui-toggle>input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.ui-toggle>i{width:34px;height:20px;border-radius:12px;background:var(--toggle-off);position:relative;flex:none;transition:background .15s}
+.ui-toggle>i::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;transition:left .15s}
+.ui-toggle>input:checked+i{background:var(--ui-blue)}
+.ui-toggle>input:checked+i::after{left:17px}
+.ui-toggle>input:disabled+i{opacity:.55}
+.ui-toggle>input:focus-visible+i{outline:3px solid rgba(5,93,255,.5);outline-offset:2px}
+.ui-num{display:inline-flex;align-items:center;border:2px solid var(--ui-ink);background:var(--ui-bg);min-height:30px}
+.ui-num input{width:50px;border:0;background:transparent;padding:3px 7px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ui-ink);outline:0}
+.ui-num span{padding:0 7px 0 0;font-size:12px;color:var(--muted)}
+.ui-badge{display:inline-block;font:800 10px/1.5 var(--font);letter-spacing:.06em;text-transform:uppercase;padding:0 6px;border:1.5px solid var(--ui-ink);white-space:nowrap;vertical-align:1px}
+.ui-badge.is-blue{background:var(--ui-blue);border-color:var(--ui-blue);color:#fff}
+.ui-badge.is-green{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.ui-badge.is-grey{border-color:var(--line-color);color:var(--muted)}
+.ui-badge.is-orange{border-color:var(--orange);color:var(--orange);background:var(--orange-soft)}
+.lbl{font-size:12px;font-weight:700;white-space:nowrap}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.card{background:var(--card-bg);border:2px solid var(--card-line);box-shadow:var(--shadow-small);min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;padding:12px 15px;border-bottom:2px solid var(--card-line);background:var(--card-head-bg)}
+.card-head h3{margin:0;font-size:16px;line-height:1.2}
+.card-head h3 small{color:var(--muted);font-weight:400;font-size:12.5px}
+.card-body{padding:14px 15px}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-table th{text-align:left;padding:9px 10px;color:var(--on-blue);background:var(--blue);border-bottom:2px solid var(--ink);white-space:nowrap;font-weight:800}
+.data-table td{padding:9px 10px;border-bottom:1px solid var(--line-color);vertical-align:top}
+.data-table tr:hover td{background:var(--blue-soft)}
+.data-table td small{display:block;color:var(--muted);font-size:11.5px}
+.tw{max-width:100%;overflow-x:auto;position:relative}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;border:1.5px solid var(--line-color);background:var(--card-bg);font-size:13px;margin-left:3px;color:var(--ink);cursor:pointer;padding:0;vertical-align:middle}
+.ib:hover{border-color:var(--ui-blue);background:var(--ui-soft)}
+.ib.on{border-color:var(--ui-blue);background:var(--ui-soft)}
+.src a,.srca{font:700 11px var(--font);border:1px solid var(--line-color);padding:1px 6px;color:var(--blue);background:var(--blue-soft);text-decoration:none;white-space:nowrap}
+.toast{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;align-items:center;gap:12px;max-width:min(470px,calc(100vw - 32px));background:var(--toast-bg);color:var(--toast-ink);padding:11px 14px;font:500 14px/1.35 var(--font);box-shadow:5px 5px 0 rgba(5,93,255,.45)}
+.toast button{border:1.5px solid currentColor;background:transparent;color:inherit;font-weight:700;font-size:13px;padding:3px 9px;cursor:pointer;white-space:nowrap}
+
+/* ── la fenêtre de l'app : barre du haut ── */
+.app{border:2px solid var(--topline);background:var(--paper);min-width:0}
+.topbar{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:center;background:var(--topbar);border-bottom:2px solid var(--topline);min-height:72px}
+.brand{height:100%;border-right:2px solid var(--topline);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;align-items:end;padding:12px 24px 9px;font-size:12px;line-height:1;letter-spacing:.04em;position:relative;overflow:hidden}
+.brand::after{content:"";position:absolute;width:130px;height:130px;right:-62px;top:-85px;background:repeating-radial-gradient(circle,var(--blue) 0 1px,transparent 1px 4px);transform:rotate(-8deg)}
+.brand span{background:var(--topbar);border:1px solid var(--blue);color:var(--blue);justify-self:end;padding:3px 5px;transform:rotate(-5deg);z-index:1;text-transform:uppercase}
+.brand strong{background:var(--blue);color:var(--on-blue);justify-self:start;padding:4px 6px;transform:rotate(-5deg);z-index:1;text-transform:uppercase}
+.brand small{grid-column:1/-1;font-size:10px;letter-spacing:.18em;align-self:end;text-align:center;color:var(--muted)}
+.main-nav{display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;padding:8px 16px;gap:8px;min-width:0}
+.nav-item{border:2px solid transparent;background:transparent;font-weight:700;padding:6px 12px;white-space:nowrap;line-height:1.1;font-size:15px;color:var(--ink);text-align:left}
+.nav-item span{display:block;font-size:9px;line-height:1;color:var(--blue);letter-spacing:.12em;margin-bottom:4px}
+.nav-item.is-active{background:var(--blue);border-color:var(--ink);color:var(--on-blue);box-shadow:var(--shadow-small)}
+.nav-item.is-active span{color:var(--on-blue)}
+.workspace{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.page{padding:28px 3.5% 34px}
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin:0 0 16px}
+.page-header h2{margin:6px 0 0;font-size:clamp(26px,3vw,34px);line-height:1.02;letter-spacing:-.03em}
+.page-header p{margin:6px 0 0;color:var(--muted);font-size:13.5px;max-width:640px}
+.ph-ico{font-size:.86em;margin-right:.19em}
+.page-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ld-source{margin:-4px 0 12px;color:var(--muted);font-size:13px}
+.ld-bar-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ld-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.ld-count{font-weight:700;margin-right:4px;font-size:14px}
+.kiosk{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line-color);margin:14px 0 0;padding:9px 0 0}
+
+/* ── modale (app.css .modal) ── */
+.modal{border:3px solid var(--ink);box-shadow:var(--shadow-modal);background:var(--card-bg);min-width:0}
+:root[data-theme="dark"] .modal{border-color:#555}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .modal{border-color:#555}}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:2px solid var(--card-line);background:var(--card-head-bg)}
+.modal-head h2{margin:4px 0 0;font-size:21px;letter-spacing:-.01em}
+.modal-body{padding:14px 18px}
+
+/* ── la maquette autour ── */
+:root{--c-b:#055dff;--c-m:#6929c4;--c-s:#3c3c3c;--map-land:#f4f1ea;--map-line:#9a9488;--map-water:#cfe0f2}
+:root[data-theme="dark"]{--c-b:#5b93ff;--c-m:#b48cff;--c-s:#d0d0d0;--map-land:#22252a;--map-line:#6b6f78;--map-water:#1d2d40}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-b:#5b93ff;--c-m:#b48cff;--c-s:#d0d0d0;--map-land:#22252a;--map-line:#6b6f78;--map-water:#1d2d40}}
+.mock{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 24px;flex-wrap:wrap;margin:0 0 18px}
+.mock h1{margin:5px 0 6px;font-size:22px;letter-spacing:-.01em}
+.mock p{margin:0;max-width:860px;color:var(--muted);font-size:14px;line-height:1.45}
+.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 26px}
+.toc a{text-decoration:none;border:2px solid var(--card-line);background:var(--card-bg);padding:6px 11px;font-size:13px;font-weight:700;box-shadow:var(--shadow-btn)}
+.toc a:hover{background:var(--ui-soft)}
+.toc a small{color:var(--muted);font-weight:600;margin-left:4px}
+.sec{margin:46px 0 0}
+.sec-h{margin:0 0 16px;max-width:900px}
+.sec-h h2{margin:4px 0 4px;font-size:24px;letter-spacing:-.02em}
+.sec-h p{margin:0;color:var(--muted);font-size:14px}
+.sub-h{margin:28px 0 10px;font-size:17px}
+.callout{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;background:var(--orange);color:#fff;font:800 12px/1 var(--font);border-radius:11px;vertical-align:2px}
+.tag-new{display:inline-block;font:800 10px/1.5 var(--font);letter-spacing:.08em;text-transform:uppercase;background:var(--ui-blue);color:#fff;padding:0 6px;margin-right:6px;vertical-align:1px}
+.tag-have{display:inline-block;font:800 10px/1.5 var(--font);letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--line-color);color:var(--muted);padding:0 6px;margin-right:6px;vertical-align:1px}
+.had{outline:2px dashed var(--line-color);outline-offset:4px;position:relative}
+.had::before{content:"existait déjà";position:absolute;top:-14px;right:6px;font:800 9.5px/1.6 var(--font);letter-spacing:.06em;text-transform:uppercase;background:var(--paper);color:var(--muted);padding:0 5px;border:1.5px solid var(--line-color)}
+.isnew{outline:3px solid var(--ui-blue);outline-offset:4px;position:relative}
+.isnew::before{content:"nouveau";position:absolute;top:-15px;right:6px;font:800 9.5px/1.6 var(--font);letter-spacing:.06em;text-transform:uppercase;background:var(--ui-blue);color:#fff;padding:0 5px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+/* légende sous chaque idée */
+.cap{border:2px solid var(--card-line);background:var(--card-bg);margin:22px 0 0;max-width:980px;font-size:13.5px}
+.cap>div{padding:9px 13px;border-bottom:1px solid var(--line-color);display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px}
+.cap>div:last-child{border-bottom:0}
+.cap b.k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cap ul{margin:0;padding-left:18px}
+.cap li{margin:0 0 4px}
+.rec{color:var(--green);font-weight:800;white-space:nowrap}
+@media (max-width:640px){.cap>div{grid-template-columns:1fr}}
+/* graphiques */
+.chart{display:block;width:100%;max-width:820px;height:auto;font-family:var(--font)}
+.chart .gr{stroke:var(--line-color);stroke-width:1}
+.chart .yr{stroke:var(--line-color);stroke-width:1;stroke-dasharray:3 3}
+.chart .ax{fill:var(--muted);font-size:11px}
+.chart .yrt{font-weight:700;fill:var(--ink)}
+.chart .ln{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.chart .s-b{stroke:var(--c-b)}.chart .s-m{stroke:var(--c-m)}.chart .s-s{stroke:var(--c-s)}
+.chart circle.pt{fill:var(--orange);stroke:var(--paper);stroke-width:2}
+.chart .val{fill:var(--ink);font-size:11.5px;font-weight:800}
+.chart .med{stroke:var(--c-s);stroke-width:1.2;stroke-dasharray:5 4;opacity:.7}
+.chart .med-t{font-style:italic}
+.chart .spike{fill:var(--orange-soft);stroke:var(--orange);stroke-width:1.5;stroke-dasharray:4 3}
+.chart .spk-t{fill:var(--orange);font-size:11px;font-weight:800}
+.chart .gap{fill:url(#hatch);stroke:none}
+.chart .bar{fill:var(--c-s);opacity:.55}
+.chart .bar.is-hot{fill:var(--orange);opacity:1}
+.chart .bar.s-mb{fill:var(--c-m);opacity:.85}
+.chart .bar.is-low{opacity:.4}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin:6px 0 0;align-items:center}
+.legend i{display:inline-block;width:18px;height:4px;vertical-align:3px;margin-right:5px}
+.legend label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.legend input{accent-color:var(--ui-blue)}
+.alert{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;border:2px solid var(--orange);background:var(--orange-soft);padding:10px 12px;font-size:13.5px;margin:10px 0 0}
+.alert .ico{font-size:20px;line-height:1.2}
+.alert p{margin:2px 0 0}
+.alert .ev{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--ink);background:var(--card-bg);padding:4px 8px;margin:6px 0 0;font-size:13px}
+.alert .row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.alert.soft{border-color:var(--line-color);background:var(--card-bg)}
+.srca{font:700 11px var(--font);border:1px solid var(--line-color);padding:1px 6px;color:var(--blue);background:var(--blue-soft);text-decoration:none;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--card-line);margin:0 0 12px}
+.tabs span{padding:7px 12px;font-weight:700;font-size:13px;border:2px solid transparent;border-bottom:0;margin-bottom:-2px;white-space:nowrap}
+.tabs span.on{border-color:var(--card-line);background:var(--card-bg);box-shadow:inset 0 3px 0 var(--ui-blue)}
+.prog{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:0 0 10px}
+.bar2{display:inline-block;width:140px;height:9px;border:1.5px solid var(--ink);vertical-align:middle;margin-left:6px;position:relative}
+.bar2 b{position:absolute;left:0;top:0;bottom:0;background:var(--green)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin:0 0 12px}
+.kpis div{border:1.5px solid var(--line-color);padding:7px 10px;font-size:12.5px;color:var(--muted)}
+.kpis b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tools-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:0 0 8px}
+/* histogramme du recueil (existant, heritage-recueil-sens.js) */
+.rsn-hist{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:2px solid var(--ink);padding:0 2px}
+.rsn-hist i{flex:1;display:flex;flex-direction:column-reverse;min-width:3px}
+.rsn-hist i b{display:block}
+.rsn-hist i.is-gap{height:100%;background:repeating-linear-gradient(45deg,var(--line-color) 0 2px,transparent 2px 6px)}
+.rsn-hx{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:2px 0 8px}
+.re-msg{border-left:4px solid var(--ui-blue);background:var(--ui-soft);padding:7px 10px;font-size:13px;margin:6px 0}
+.re-msg.is-warn{border-color:#f59f00;background:var(--yel-soft)}
+.rf-dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 12px;font-size:13px;margin:10px 0 0}
+.rf-dl dt{color:var(--muted)}.rf-dl dd{margin:0}
+@media (max-width:560px){.rf-dl{grid-template-columns:1fr}.rf-dl dd{margin-bottom:6px}}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.cols2{grid-template-columns:1fr}}
+/* téléphone */
+.phone{width:100%;max-width:390px;border:2px solid var(--ink);background:var(--paper);box-shadow:var(--shadow-small);overflow:hidden}
+.phone .ptop{display:flex;align-items:center;gap:8px;background:var(--topbar);border-bottom:2px solid var(--topline);padding:9px 12px;font-weight:800;font-size:14px}
+.phone .ptop span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone .pbody{padding:12px 16px 16px;font-size:13.5px}
+.phone-wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.phone-wrap .notes{flex:1 1 260px;font-size:13.5px;max-width:460px}
+.phone .alert{grid-template-columns:24px minmax(0,1fr);padding:8px 10px}
+/* Atelier : panneau de droite */
+.atl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border:2px solid var(--card-line);background:var(--card-bg)}
+@media (max-width:860px){.atl{grid-template-columns:1fr}}
+.atl>*{min-width:0}
+.atl-img{background:#3a3d44;padding:14px;display:flex;justify-content:center;align-items:flex-start}
+.parch{background:#e8d6ae;color:#4a3218;font:italic 13px/1.9 Georgia,serif;padding:14px 16px 26px;width:100%;max-width:380px;box-shadow:inset 0 0 24px rgba(80,50,10,.35)}
+.parch mark{background:#f59f0055;color:inherit;outline:1.5px solid #e07a2c;padding:0 2px}
+.atl-side{border-left:2px solid var(--card-line);display:flex;flex-direction:column}
+@media (max-width:860px){.atl-side{border-left:0;border-top:2px solid var(--card-line)}}
+.side-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-bottom:2px solid var(--card-line);background:var(--card-head-bg);font-weight:800;font-size:14px}
+.side-b{padding:10px 12px;font-size:13px}
+.rub{border:1.5px solid var(--line-color);margin:0 0 8px}
+.rub>p{margin:0;padding:6px 9px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line-color)}
+.rub ul{list-style:none;margin:0;padding:0}
+.rub li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 9px;border-bottom:1px solid var(--line-color)}
+.rub li:last-child{border-bottom:0}
+.rub li small{display:block;color:var(--muted)}
+.pin-n{width:20px;height:20px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--ui-blue);display:inline-flex;align-items:center;justify-content:center}
+.pin-n b{transform:rotate(45deg);color:#fff;font:800 10.5px var(--font)}
+.pin-n.q{background:var(--fog)}
+.pin-n.home{background:var(--orange)}
+/* carte */
+.map{position:relative;border:2px solid var(--card-line);background:var(--map-water)}
+.map svg{display:block;width:100%;height:auto}
+.map .land{fill:var(--map-land);stroke:var(--map-line);stroke-width:1}
+.map .commune{fill:none;stroke:var(--map-line);stroke-width:.8;stroke-dasharray:2 2}
+.map .river{fill:none;stroke:#7fb0dc;stroke-width:2}
+.map .road{fill:none;stroke:var(--line-color);stroke-width:1}
+.map .lbl{fill:var(--ink);font:600 11px var(--font)}
+.map .lbl.s{fill:var(--muted);font-size:10px;font-weight:500}
+.map .link{stroke:var(--orange);stroke-width:1.8;stroke-dasharray:5 4;fill:none}
+.map .km{fill:var(--orange);font:800 10.5px var(--font)}
+.map .pin{stroke:var(--paper);stroke-width:2}
+.map .pin.b{fill:var(--ui-blue)}.map .pin.o{fill:var(--orange)}
+.map .pin-t{fill:#fff;font:800 10px var(--font)}
+.map-tools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.map-tools span{width:30px;height:28px;border:2px solid var(--ink);background:var(--card-bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.map-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);padding:5px 8px;border-top:2px solid var(--card-line);background:var(--card-bg)}
+/* répertoire */
+.rep{display:grid;grid-template-columns:240px minmax(0,1fr);gap:0;border:2px solid var(--card-line);background:var(--card-bg)}
+@media (max-width:860px){.rep{grid-template-columns:1fr}}
+.rep>*{min-width:0}
+.rep-l{border-right:2px solid var(--card-line)}
+@media (max-width:860px){.rep-l{border-right:0;border-bottom:2px solid var(--card-line)}}
+.rep-l ul{list-style:none;margin:0;padding:0}
+.rep-l li{padding:8px 11px;border-bottom:1px solid var(--line-color);font-size:13px}
+.rep-l li.on{background:var(--ui-soft);box-shadow:inset 4px 0 0 var(--ui-blue)}
+.rep-l li b{display:block}
+.rep-l li small{color:var(--muted)}
+.rep-r{padding:12px 14px}
+.natures{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px}
+.ui-listbar-chip.n{background:var(--card-bg);border-color:var(--line-color);color:var(--ink);font-weight:600}
+.ui-listbar-chip.n.on{background:var(--ui-soft);border-color:var(--ui-blue);color:var(--ui-blue);font-weight:800}
+.st{display:inline-block;font:800 10px/1.6 var(--font);padding:0 6px;border:1.5px solid;white-space:nowrap}
+.st.ok{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+.st.no{color:var(--muted);border-color:var(--line-color)}
+.st.q{color:var(--yel-ink);border-color:#f59f00;background:var(--yel-soft)}
+.gab{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:13px}
+.gab .k{color:var(--muted)}
+.gab .v{border:1.5px solid var(--line-color);padding:4px 8px;background:var(--ui-bg);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gab .v.got{border-color:var(--green);background:var(--green-soft)}
+.gab .v.empty{border-style:dashed;color:var(--muted);font-style:italic}
+@media (max-width:560px){.gab{grid-template-columns:96px minmax(0,1fr)}.gab .a{grid-column:2}}
+/* relevé */
+.check{list-style:none;margin:8px 0;padding:0;font-size:13.5px;border:1.5px solid var(--line-color)}
+.check li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line-color);align-items:center}
+.check li:last-child{border-bottom:0}
+.decide li{margin:0 0 12px;font-size:14px;line-height:1.45}
+.dropped{columns:2 300px;font-size:13px;margin:8px 0 0;padding-left:18px}
+.dropped li{margin:0 0 5px;break-inside:avoid}
+@media (max-width:520px){body{padding:16px 16px 48px}.modal-head,.modal-body,.modal-actions{padding-left:12px;padding-right:12px}.phone{border-width:2px}}
+
+/* ── propre à cette maquette ── */
+:root{--k1:#055dff;--k2:#1a7f37;--k3:#d9480f;--k4:#6929c4;--k5:#8a8f98;--q-blue:#1f6fe0;--q-white:#f4f4f4;--q-yel:#f2c200;--q-red:#d62828;--q-green:#2b9348;--past:#e7efe3;--past-line:#5a8a4a}
+:root[data-theme="dark"]{--k1:#5b93ff;--k2:#4cc070;--k3:#ff8a4c;--k4:#b48cff;--k5:#9aa0a8;--past:#25311f;--past-line:#7fb36a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--k1:#5b93ff;--k2:#4cc070;--k3:#ff8a4c;--k4:#b48cff;--k5:#9aa0a8;--past:#25311f;--past-line:#7fb36a}}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-top:2px solid var(--card-line)}
+.modal-actions .spacer{flex:1}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
+.grid>*{min-width:0}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media (max-width:900px){.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+.sv-hist{list-style:none;margin:0;padding:0;font-size:13px}
+.sv-hist li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:6px 10px;padding:7px 0;border-bottom:1px solid var(--line-color);align-items:start}
+.sv-hist li:last-child{border-bottom:0}
+.sv-hist li>b{font-variant-numeric:tabular-nums}
+@media (max-width:520px){.sv-hist li{grid-template-columns:minmax(0,1fr) auto}.sv-hist li>b{grid-column:1/-1}}
+.fld{display:grid;gap:4px;font-size:12px;font-weight:700}
+.fld>span.in,.fld>select{border:2px solid var(--ui-ink);background:var(--ui-bg);padding:6px 9px;font-weight:500;font-size:13.5px;min-height:36px;border-radius:0;min-width:0}
+.fld>span.in.ph{color:var(--muted);font-style:italic}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px 12px}
+.form .wide{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.due{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center}
+.due .big{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.due .big small{display:block;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:4px}
+.win{position:relative;height:34px;border:2px solid var(--ink);background:var(--card-bg);margin:14px 0 22px}
+.win .done{position:absolute;left:0;top:0;bottom:0;background:var(--blue-soft)}
+.win .range{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--green-soft) 0 6px,transparent 6px 12px);border-left:2px solid var(--green);border-right:2px solid var(--green)}
+.win .mark{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--orange)}
+.win .mark.today{background:var(--ui-blue)}
+.win .t{position:absolute;top:100%;margin-top:3px;font-size:11px;color:var(--muted);white-space:nowrap;transform:translateX(-50%)}
+.win .t.l{transform:none}.win .t.r{transform:translateX(-100%)}
+@media (max-width:560px){.due{grid-template-columns:1fr}.win .t.mid{display:none}}
+.win .t.up{top:auto;bottom:100%;margin:0 0 6px;font-weight:800;color:var(--ink)}
+.gest{width:100%;border-collapse:collapse;font-size:13px}
+.gest td,.gest th{padding:6px 8px;border-bottom:1px solid var(--line-color);text-align:left}
+.gest th{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.gest .ui-num input{width:44px}
+.lvl{display:inline-block;font:800 11px/1.6 var(--font);padding:0 7px;border:2px solid;white-space:nowrap}
+.lvl.lo{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+.lvl.mid{color:var(--yel-ink);border-color:#f59f00;background:var(--yel-soft)}
+.lvl.hi{color:var(--red);border-color:var(--red);background:var(--red-soft)}
+.gauge{position:relative;height:16px;border:2px solid var(--ink);display:flex;margin:6px 0 18px}
+.gauge i{display:block;height:100%}
+.gauge .g1{background:var(--green-soft);flex:3.125}.gauge .g2{background:var(--yel-soft);flex:3.125;border-left:1.5px dashed var(--ink)}.gauge .g3{background:var(--red-soft);flex:6.25;border-left:1.5px dashed var(--ink)}
+.gauge .cur{position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--ink)}
+.gauge .gt{position:absolute;top:100%;font-size:10.5px;color:var(--muted);transform:translateX(-50%);margin-top:2px;white-space:nowrap}
+.cmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.cmp>div{border:2px solid var(--card-line);background:var(--card-bg);padding:10px 12px;font-size:13px}
+.cmp>div.best{box-shadow:var(--shadow-small);border-color:var(--green)}
+.cmp h4{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.cmp .f{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0}
+.cmp ul{margin:6px 0 0;padding-left:17px}
+.ped{display:block;width:100%;max-width:760px;height:auto;font-family:var(--font)}
+.ped rect{fill:var(--card-bg);stroke:var(--ink);stroke-width:1.5}
+.ped rect.f{fill:var(--orange-soft);stroke:var(--orange);stroke-width:2}
+.ped rect.kid{fill:var(--blue-soft);stroke:var(--ui-blue);stroke-dasharray:5 3;stroke-width:2}
+.ped text{fill:var(--ink);font-size:12px;font-weight:700}
+.ped text.s{fill:var(--muted);font-size:10.5px;font-weight:500}
+.ped path{fill:none;stroke:var(--line-color);stroke-width:1.5}
+.ped path.hot{stroke:var(--orange);stroke-width:2.5}
+.sw{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border:1px solid var(--ink)}
+.money{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.data-table .money{text-align:right}
+.chart .k1{fill:var(--k1)}.chart .k2{fill:var(--k2)}.chart .k3{fill:var(--k3)}.chart .k4{fill:var(--k4)}.chart .k5{fill:var(--k5)}
+.chart .hn{fill:var(--k2)}
+.ex-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line-color);font-size:13px}
+.ex-line small{color:var(--muted)}
+.queen{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.qdot{width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);flex:none;display:flex;align-items:center;justify-content:center;font:800 13px var(--font);color:#fff}
+.qcode{display:flex;gap:4px;flex-wrap:wrap;font-size:11px;margin:8px 0 0}
+.qcode span{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line-color);padding:1px 6px}
+.qcode i{width:10px;height:10px;border-radius:50%;border:1px solid var(--ink);display:inline-block}
+.qcode span.on{border-color:var(--ui-blue);background:var(--ui-soft);font-weight:800}
+.lin{display:block;width:100%;max-width:560px;height:auto;font-family:var(--font)}
+.lin rect{fill:var(--card-bg);stroke:var(--ink);stroke-width:1.5}
+.lin rect.lost{stroke-dasharray:4 3;stroke:var(--fog)}
+.lin text{fill:var(--ink);font-size:12px;font-weight:700}
+.lin text.s{fill:var(--muted);font-size:10.5px;font-weight:500}
+.lin path{fill:none;stroke:var(--ink);stroke-width:1.5}
+.lin path.lost{stroke:var(--fog);stroke-dasharray:4 3}
+.map .parc{stroke:var(--past-line);stroke-width:2;fill:var(--past);fill-opacity:.9}
+.map .parc.on{fill:var(--green-soft);stroke:var(--green);stroke-width:3}
+.map .parc.rest{fill:url(#hatch);stroke:var(--past-line);stroke-dasharray:5 3}
+.map .route{fill:none;stroke:var(--orange);stroke-width:2.4;stroke-dasharray:7 5}
+.map .stop{fill:var(--orange);stroke:var(--paper);stroke-width:2}
+.map .draw{fill:none;stroke:var(--ui-blue);stroke-width:2;stroke-dasharray:3 3}
+.map .vx{fill:var(--paper);stroke:var(--ui-blue);stroke-width:2}
+.gantt{font-size:12.5px}
+.gantt .row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line-color)}
+.gantt .bar{position:relative;height:24px;background:var(--card-bg)}
+.gantt .seg{position:absolute;top:2px;bottom:2px;border:1.5px solid var(--ink);font:700 10.5px/19px var(--font);padding:0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#fff}
+.gantt .seg.c1{background:var(--k2)}.gantt .seg.c2{background:var(--k1)}.gantt .seg.c3{background:var(--k3)}.gantt .seg.c4{background:var(--k4)}
+.gantt .seg.now{box-shadow:inset -4px 0 0 var(--ink)}
+.gantt .ax{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding-left:160px}
+@media (max-width:560px){.gantt .row{grid-template-columns:1fr}.gantt .ax{padding-left:0}}
+.route-l{list-style:none;margin:0;padding:0;counter-reset:r;font-size:13px}
+.route-l li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line-color)}
+.route-l li::before{counter-increment:r;content:counter(r);width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font:800 11px/22px var(--font);text-align:center}
+.ration td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
+.moment{display:inline-block;font:700 11px/1.6 var(--font);padding:0 6px;border:1.5px solid var(--line-color)}
+.oldtxt{border:2px dashed var(--line-color);padding:10px 12px;font-size:13.5px;background:var(--card-bg)}
+.oldtxt q{font-style:italic}
+.diff ins{text-decoration:none;color:var(--green);font-weight:700}
+.diff del{color:var(--red)}
+.conv{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:10px;align-items:center}
+.conv .arrow{font-size:22px;text-align:center}
+@media (max-width:700px){.conv{grid-template-columns:1fr}.conv .arrow{transform:rotate(90deg)}}
+.allc ol{margin:0;padding-left:22px}
+.allc li{margin:0 0 10px;font-size:14px;line-height:1.45}
+.allc h3{margin:18px 0 8px;font-size:16px}
+.vis{display:grid;gap:8px}
+.vis .opt{display:flex;flex-wrap:wrap;gap:0}
+.ptab{display:flex;overflow:hidden;border-bottom:2px solid var(--card-line);font-size:12px;font-weight:700}
+.ptab span{padding:7px 9px;white-space:nowrap}
+.ptab span.on{box-shadow:inset 0 -3px 0 var(--ui-blue)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="transparent"/><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa0a8" stroke-width="2"/></pattern></defs></svg>
+<div class="wrap">
+
+<header class="mock">
+  <div>
+    <span class="eyebrow">Maquette · à valider · rien n’est construit</span>
+    <h1>🐾 Suivi des animaux : six nouveautés</h1>
+    <p>Naissance prévue, simulation d’accouplement, dépenses, ruches, pâtures et transhumance, plan de ration. Chaque idée est rangée là où elle vit déjà dans l’app (la fiche de l’animal, ses blocs de suivi, ⚙️ Réglages des animaux, la page 🐾 Suivi des animaux). Ce qui existe déjà est marqué <span class="tag-have">existait déjà</span> (cadre gris pointillé), ce qui est nouveau <span class="tag-new">nouveau</span> (cadre bleu). Sous chaque idée : où elle se range, ce qui change, et les choix à faire (mon conseil marqué <span class="rec">conseillé</span>). Tout reste sur l’ordinateur : rien n’est envoyé en ligne.</p>
+  </div>
+  <span class="segmented" role="group" aria-label="Thème"><button type="button" data-theme-set="auto" aria-pressed="true">Auto</button><button type="button" data-theme-set="light" aria-pressed="false">☀️ Clair</button><button type="button" data-theme-set="dark" aria-pressed="false">🌙 Sombre</button></span>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <a href="#f1">🐣 1 · Naissance prévue</a>
+  <a href="#f1p">🐣 1 bis · Téléphone <small>390 px</small></a>
+  <a href="#f2">🧬 2 · Simuler un accouplement</a>
+  <a href="#f3">💶 3 · Dépenses</a>
+  <a href="#f3p">💶 3 bis · Téléphone <small>390 px</small></a>
+  <a href="#f4">🐝 4 · Ruches</a>
+  <a href="#f4p">🐝 4 bis · Téléphone <small>390 px</small></a>
+  <a href="#f5">🌾 5 · Pâtures et transhumance</a>
+  <a href="#f6">🥕 6 · Plan de ration</a>
+  <a href="#choix">✅ Tous les choix</a>
+</nav>
+
+<!-- ═════════ 1 · Naissance prévue ═════════ -->
+<section class="sec" id="f1">
+  <div class="sec-h"><span class="eyebrow">1 · Fiche de l’animal → 📅 Les moments de sa vie</span><h2>🐣 Date de naissance prévue</h2>
+    <p>On note la saillie comme aujourd’hui. L’app compte la durée de gestation de l’espèce et affiche la date prévue, avec une fenêtre « au plus tôt / au plus tard » et un rappel quelques jours avant.</p></div>
+
+  <div class="grid">
+    <div class="s7">
+      <section class="card isnew">
+        <header class="card-head"><h3>🐣 Naissance attendue <small>· Brume, jument (élevage MAZAUD)</small></h3><button class="button small secondary">✎ Modifier</button></header>
+        <div class="card-body">
+          <div class="due">
+            <div class="big">7 avril 2027<small>dans 113 jours · jour 227 sur 340</small></div>
+            <div class="small">Saillie le <b>2 mai 2026</b> avec <a href="#" class="link-button">Tonnerre</a>. Jument : <b>340 jours</b> en moyenne, <b>entre 320 et 360</b>.<br><span class="muted">Donc entre le 18 mars et le 27 avril 2027.</span></div>
+          </div>
+          <div class="win" role="img" aria-label="Gestation de Brume : jour 227 sur 340, naissance attendue entre le 18 mars et le 27 avril 2027">
+            <span class="done" style="width:61.4%"></span>
+            <span class="range" style="left:86.5%;width:10.8%"></span>
+            <span class="mark today" style="left:61.4%"></span>
+            <span class="mark" style="left:82.7%;background:var(--muted)"></span>
+            <span class="mark" style="left:91.9%"></span>
+            <span class="t l" style="left:0">2 mai 2026</span>
+            <span class="t up" style="left:61.4%">aujourd’hui</span>
+            <span class="t mid" style="left:80%">🔔 4 mars</span>
+            <span class="t up" style="left:91.9%">🐣 7 avr.</span>
+            <span class="t r" style="left:100%">27 avr.</span>
+          </div>
+          <p class="small" style="margin:0 0 8px">🔔 <b>Rappel</b> le 4 mars 2027 (14 jours avant le début de la fenêtre) dans ⏰ Rappels. <button class="link-button">Changer</button></p>
+          <div class="page-actions"><button class="button small">🐾 Elle a mis bas…</button><button class="button small secondary">Saillie sans suite</button></div>
+        </div>
+      </section>
+      <p class="muted small" style="margin:8px 0 0">Ce bloc s’ouvre en haut de la fiche de la mère tant qu’une naissance est attendue, puis disparaît.</p>
+    </div>
+
+    <div class="s5">
+      <section class="card had">
+        <header class="card-head"><h3>📅 Les moments de sa vie</h3><button class="button small">＋ Ajouter</button></header>
+        <div class="card-body">
+          <ol class="sv-hist">
+            <li><b>2 mai 2026</b><span>💞 <b>Saillie</b> avec Tonnerre · haras LACOMBE<br><span class="isnew" style="display:inline-block;margin-top:14px;padding:3px 6px;font-size:12.5px">🐣 naissance prévue le <b>7 avril 2027</b> <span class="muted">(18 mars – 27 avr.)</span></span></span><span></span></li>
+            <li><b>6 juin 2026</b><span>🐾 <b>Mise bas / portée</b> — Lilas, brebis · 2 agneaux<br><span class="isnew" style="display:inline-block;margin-top:14px;padding:3px 6px;font-size:12.5px">✓ prévue le 9 juin : <b>3 jours plus tôt</b> · <a href="#" class="link-button">Portée du 6 juin 2026 →</a></span></span><span></span></li>
+            <li><b>12 mars 2025</b><span>🩺 Vermifuge</span><span></span></li>
+          </ol>
+        </div>
+      </section>
+    </div>
+
+    <div class="s7">
+      <div class="modal isnew">
+        <div class="modal-head"><div><span class="eyebrow">📅 MOMENT DE SA VIE · BRUME</span><h2>Saillie</h2></div><button class="button small secondary" aria-label="Fermer">✕</button></div>
+        <div class="modal-body">
+          <div class="form">
+            <label class="fld">Date<span class="in">2 mai 2026</span></label>
+            <label class="fld">Avec (le mâle)<span class="in">Tonnerre</span></label>
+            <label class="fld">Lieu<span class="in">Haras LACOMBE</span></label>
+          </div>
+          <div class="re-msg" style="margin-top:12px">🐣 <b>Naissance prévue le 7 avril 2027</b> (jument : 340 j, entre 320 et 360). <label class="ui-toggle" style="margin-left:6px"><input type="checkbox" checked><i></i>🔔 Me rappeler</label> <span class="ui-num"><input value="14" aria-label="Jours avant"><span>j avant</span></span></div>
+        </div>
+        <div class="modal-actions"><span class="spacer"></span><button class="button secondary">Annuler</button><button class="button">Enregistrer</button></div>
+      </div>
+    </div>
+
+    <div class="s5">
+      <section class="card isnew">
+        <header class="card-head"><h3>⚙️ Durées de gestation</h3><small class="muted">Réglages des animaux</small></header>
+        <div class="card-body" style="padding:6px 10px">
+          <table class="gest">
+            <thead><tr><th>Espèce</th><th>Moyenne</th><th>Fenêtre ±</th></tr></thead>
+            <tbody>
+              <tr><td>🐴 Jument</td><td><span class="ui-num"><input value="340"><span>j</span></span></td><td><span class="ui-num"><input value="20"><span>j</span></span></td></tr>
+              <tr><td>🫏 Ânesse</td><td><span class="ui-num"><input value="365"><span>j</span></span></td><td><span class="ui-num"><input value="25"><span>j</span></span></td></tr>
+              <tr><td>🐄 Vache</td><td><span class="ui-num"><input value="283"><span>j</span></span></td><td><span class="ui-num"><input value="8"><span>j</span></span></td></tr>
+              <tr><td>🐑 Brebis</td><td><span class="ui-num"><input value="150"><span>j</span></span></td><td><span class="ui-num"><input value="5"><span>j</span></span></td></tr>
+              <tr><td>🐐 Chèvre</td><td><span class="ui-num"><input value="150"><span>j</span></span></td><td><span class="ui-num"><input value="5"><span>j</span></span></td></tr>
+              <tr><td>🐖 Truie</td><td><span class="ui-num"><input value="114"><span>j</span></span></td><td><span class="ui-num"><input value="3"><span>j</span></span></td></tr>
+              <tr><td>🐕 Chienne</td><td><span class="ui-num"><input value="63"><span>j</span></span></td><td><span class="ui-num"><input value="5"><span>j</span></span></td></tr>
+              <tr><td>🐈 Chatte</td><td><span class="ui-num"><input value="65"><span>j</span></span></td><td><span class="ui-num"><input value="5"><span>j</span></span></td></tr>
+              <tr><td>🐇 Lapine</td><td><span class="ui-num"><input value="31"><span>j</span></span></td><td><span class="ui-num"><input value="2"><span>j</span></span></td></tr>
+            </tbody>
+          </table>
+          <p class="muted small" style="margin:8px 2px">Une espèce ajoutée dans le catalogue (fiche de l’espèce) peut recevoir sa durée. <button class="link-button">↺ Remettre les durées habituelles</button></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div><b class="k">Où</b><span>Fiche de l’animal (la mère) : bloc 🐣 en haut tant qu’on attend ; dans 📅 Les moments de sa vie, sous l’événement « saillie ». Les durées : ⚙️ Réglages des animaux (et fiche de l’espèce du catalogue).</span></div>
+    <div><b class="k">Nouveau</b><span>Calcul de la date et de la fenêtre ; bloc 🐣 Naissance attendue ; rappel automatique ; bouton « 🐾 Elle a mis bas… » qui crée la mise bas et relie la saillie à la portée ; écart « 3 jours plus tôt ».</span></div>
+    <div><b class="k">Existait déjà</b><span>Les événements « saillie » et « mise bas / portée », la portée et la descendance, ⏰ Rappels, le catalogue des espèces.</span></div>
+    <div><b class="k">Choix ouverts</b><ul>
+      <li>Rappel par défaut : <b>14 j avant le début de la fenêtre</b> <span class="rec">conseillé</span> · 7 j avant la date prévue · aucun.</li>
+      <li>Plusieurs saillies rapprochées (ex. deux saillies à 2 jours) : calculer depuis <b>la dernière</b> <span class="rec">conseillé</span> · la première.</li>
+      <li>« Saillie sans suite » : garder l’événement avec la mention <b>« pas de petits »</b> <span class="rec">conseillé</span> · l’effacer.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="sec" id="f1p">
+  <div class="sec-h"><span class="eyebrow">1 bis · Téléphone</span><h2>🐣 Sur un téléphone (390 px de large)</h2></div>
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="ptop">←<span>🐕 Noisette · chienne</span>⋯</div>
+      <div class="pbody">
+        <div class="alert isnew" style="margin:16px 0 12px"><span class="ico">🐣</span><div><b>Naissance attendue le 22 décembre</b><p>Dans 7 jours · jour 56 sur 63. Fenêtre : 17 – 27 déc.</p></div></div>
+        <div class="win" style="margin-top:22px">
+          <span class="done" style="width:82.4%"></span>
+          <span class="range" style="left:85.3%;width:14.7%"></span>
+          <span class="mark today" style="left:82.4%"></span>
+          <span class="mark" style="left:92.6%"></span>
+          <span class="t l" style="left:0">20 oct.</span>
+          <span class="t up r" style="left:82.4%">aujourd’hui</span>
+          <span class="t r" style="left:100%">27 déc.</span>
+        </div>
+        <p class="small" style="margin:0 0 4px">💞 Saillie le 20 octobre avec <a href="#" class="link-button">Sirocco</a> (élevage DURAND).</p>
+        <p class="small muted" style="margin:0 0 12px">🔔 Rappel envoyé le 10 décembre.</p>
+        <div style="display:grid;gap:8px"><button class="button">🐾 Elle a mis bas…</button><button class="button secondary">✎ Modifier la saillie</button></div>
+      </div>
+    </div>
+    <div class="notes">
+      <p>Sur le téléphone, le bloc 🐣 passe tout en haut de la fiche, sous forme d’alerte. La frise tient dans la largeur : les dates du milieu sont cachées, seules « aujourd’hui » et les deux bouts restent.</p>
+      <p>« 🐾 Elle a mis bas… » ouvre la fenêtre de mise bas déjà existante, avec la date du jour, la mère et le père remplis.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 2 · Simuler un accouplement ═════════ -->
+<section class="sec" id="f2">
+  <div class="sec-h"><span class="eyebrow">2 · Fiche de l’animal → 🌳 Parents et pedigree</span><h2>🧬 Simuler un accouplement</h2>
+    <p>Avant de faire saillir : on choisit une femelle et un ou plusieurs mâles. L’app calcule la consanguinité qu’auraient les petits (même calcul de Wright que le pedigree), montre les ancêtres communs et compare les mâles côte à côte.</p></div>
+
+  <div class="modal isnew">
+    <div class="modal-head"><div><span class="eyebrow">🧬 SIMULER UN ACCOUPLEMENT</span><h2>Câline, chèvre — avec quel bouc ?</h2></div><button class="button small secondary" aria-label="Fermer">✕</button></div>
+    <div class="modal-body">
+      <div class="form" style="margin:0 0 14px">
+        <label class="fld">Femelle<span class="in">🐐 Câline (élevage VALOMBRE)</span></label>
+        <div class="fld wide">Mâles à comparer<div class="chips"><span class="ui-listbar-chip">Pistache ✕</span><span class="ui-listbar-chip">Oural ✕</span><span class="ui-listbar-chip">Sirocco ✕</span><button class="ui-listbar-btn">＋ Ajouter un mâle</button><button class="ui-listbar-btn">＋ Tous les mâles de l’espèce</button></div></div>
+      </div>
+
+      <div class="cmp">
+        <div class="best">
+          <h4>Sirocco <span class="lvl lo">faible</span></h4>
+          <div class="f">0 %</div>
+          <span class="muted small">Aucun ancêtre commun connu (5 générations).</span>
+          <p class="small" style="margin:6px 0 0">✓ Le plus éloigné des trois.</p>
+        </div>
+        <div>
+          <h4>Pistache <span class="lvl mid">moyen</span></h4>
+          <div class="f">3,125 %</div>
+          <span class="muted small">Ancêtre commun :</span>
+          <ul class="small"><li><b>Mirabelle</b> (grand-mère des deux côtés) · 3,125 %</li></ul>
+        </div>
+        <div>
+          <h4>Oural <span class="lvl hi">élevé</span></h4>
+          <div class="f">12,5 %</div>
+          <span class="muted small">Ancêtre commun :</span>
+          <ul class="small"><li><b>Hiver</b> (même père : demi-frère) · 12,5 %</li></ul>
+        </div>
+      </div>
+
+      <h3 class="sub-h">Pistache × Câline : d’où vient le 3,125 %</h3>
+      <div class="gauge" role="img" aria-label="3,125 % : au seuil entre faible et moyen">
+        <i class="g1"></i><i class="g2"></i><i class="g3"></i>
+        <span class="cur" style="left:25%"></span>
+        <span class="gt" style="left:0;transform:none">0 %</span><span class="gt" style="left:25%">3,125 %</span><span class="gt" style="left:50%">6,25 %</span><span class="gt" style="left:100%;transform:translateX(-100%)">12,5 % et plus</span>
+      </div>
+      <svg class="ped" viewBox="0 0 760 220" role="img" aria-label="Pedigree simulé : le futur petit, Pistache et Câline, puis Anis, Myrtille, Hiver, Bergamote ; Mirabelle est la mère d’Anis et d’Hiver.">
+        <path d="M130 110 C150 110 150 55 170 55"/><path d="M130 110 C150 110 150 165 170 165"/>
+        <path class="hot" d="M300 55 C320 55 320 25 340 25"/><path d="M300 55 C320 55 320 80 340 80"/>
+        <path class="hot" d="M300 165 C320 165 320 140 340 140"/><path d="M300 165 C320 165 320 195 340 195"/>
+        <path class="hot" d="M470 25 C520 25 520 110 565 110"/><path class="hot" d="M470 140 C520 140 520 110 565 110"/>
+        <rect class="kid" x="10" y="88" width="120" height="44"/><text x="20" y="107">Le futur petit</text><text class="s" x="20" y="123">F = 3,125 %</text>
+        <rect x="170" y="33" width="130" height="44"/><text x="180" y="52">♂ Pistache</text><text class="s" x="180" y="68">DURAND</text>
+        <rect x="170" y="143" width="130" height="44"/><text x="180" y="162">♀ Câline</text><text class="s" x="180" y="178">VALOMBRE</text>
+        <rect x="340" y="8" width="130" height="36"/><text x="350" y="31">♂ Anis</text>
+        <rect x="340" y="62" width="130" height="36"/><text x="350" y="85">♀ Myrtille</text>
+        <rect x="340" y="122" width="130" height="36"/><text x="350" y="145">♂ Hiver</text>
+        <rect x="340" y="177" width="130" height="36"/><text x="350" y="200">♀ Bergamote</text>
+        <rect class="f" x="565" y="86" width="190" height="48"/><text x="575" y="106">♀ Mirabelle</text><text class="s" x="575" y="123">ancêtre commun · 2 + 2 génér.</text>
+      </svg>
+      <p class="small muted" style="margin:6px 0 0">Calcul : (½)<sup>2+2+1</sup> × (1 + 0) = 3,125 %. En orange, le chemin qui fait la parenté.</p>
+      <p style="margin:10px 0 0"><button class="button small secondary">📐 Améliorer dans l’atelier de mise en page</button></p>
+    </div>
+    <div class="modal-actions"><span class="muted small">Seuils : faible sous 3,125 % · moyen jusqu’à 6,25 % · élevé au-delà.</span><span class="spacer"></span><button class="button secondary">⚙️ Seuils…</button><button class="button">💞 Noter une saillie avec Sirocco</button></div>
+  </div>
+
+  <div class="grid" style="margin-top:22px">
+    <div class="s6">
+      <section class="card had">
+        <header class="card-head"><h3>🌳 Parents et pedigree <small>consanguinité : <b>0 %</b></small></h3></header>
+        <div class="card-body small">
+          <p style="margin:0 0 10px">Père : Hiver · Mère : Bergamote · Ancêtres communs : aucun.</p>
+          <div class="page-actions"><button class="button small secondary">⛶ Voir le pedigree en grand</button><span class="isnew" style="display:inline-block;margin-top:10px"><button class="button small">🧬 Simuler un accouplement…</button></span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div><b class="k">Où</b><span>Bouton « 🧬 Simuler un accouplement… » dans le bloc 🌳 Parents et pedigree de la fiche (la femelle ou le mâle déjà choisi), et dans le ⋯ de la liste 🐾 Animaux.</span></div>
+    <div><b class="k">Nouveau</b><span>La fenêtre de simulation, la comparaison de plusieurs mâles, la jauge à trois couleurs, le pedigree du « futur petit » avec le chemin en orange, le bouton qui note directement la saillie.</span></div>
+    <div><b class="k">Existait déjà</b><span>Le calcul de Wright et la liste des ancêtres communs (heritage-pets.js), le pedigree en grand.</span></div>
+    <div><b class="k">Choix ouverts</b><ul>
+      <li>Seuils des couleurs : <b>3,125 % / 6,25 %</b> <span class="rec">conseillé</span> (petits-cousins / cousins) · 6,25 % / 12,5 %. Réglables dans tous les cas.</li>
+      <li>Profondeur du calcul : <b>5 générations</b> <span class="rec">conseillé</span> · tout ce qui est connu (plus lent sur de grands élevages).</li>
+      <li>« ＋ Tous les mâles de l’espèce » : seulement les <b>mâles vivants</b> <span class="rec">conseillé</span> · tous.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ═════════ 3 · Dépenses ═════════ -->
+<section class="sec" id="f3">
+  <div class="sec-h"><span class="eyebrow">3 · Fiche de l’animal → bloc 💶 · et page 🐾 Suivi des animaux</span><h2>💶 Dépenses par animal</h2>
+    <p>Chaque dépense : une date, une catégorie, un montant, une note, et si on veut le lien vers un soin. Totaux par année et par animal, un graphique simple, export CSV. Rien en ligne.</p></div>
+
+  <div class="grid">
+    <div class="s7">
+      <section class="card isnew">
+        <header class="card-head"><h3>💶 Dépenses de Brume <small>· 2026</small></h3><div class="page-actions"><span class="segmented sm"><button aria-pressed="false">2025</button><button aria-pressed="true">2026</button><button aria-pressed="false">Tout</button></span><button class="button small">＋ Dépense</button></div></header>
+        <div class="card-body">
+          <div class="kpis">
+            <div><b>1 635 €</b>en 2026</div>
+            <div><b>1 480 €</b>en 2025</div>
+            <div><b>136 €</b>par mois en moyenne</div>
+          </div>
+          <div class="tw"><table class="data-table">
+            <thead><tr><th>Date</th><th>Catégorie</th><th>Note</th><th class="money">Montant</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>2 déc. 2026</td><td><span class="sw" style="background:var(--k2)"></span>Nourriture</td><td>Foin, 40 bottes<small>Ferme LACOMBE</small></td><td class="money">320,00 €</td><td><span class="ib">✎</span><span class="ib">🗑</span></td></tr>
+              <tr><td>14 nov. 2026</td><td><span class="sw" style="background:var(--k1)"></span>Vétérinaire</td><td>Échographie de gestation<small>🩺 lié au soin du 14 nov.</small></td><td class="money">85,00 €</td><td><span class="ib">✎</span><span class="ib">🗑</span></td></tr>
+              <tr><td>3 oct. 2026</td><td><span class="sw" style="background:var(--k3)"></span>Matériel</td><td>Couverture d’hiver</td><td class="money">135,00 €</td><td><span class="ib">✎</span><span class="ib">🗑</span></td></tr>
+              <tr><td>1 janv. 2026</td><td><span class="sw" style="background:var(--k4)"></span>Assurance</td><td>Cotisation annuelle</td><td class="money">180,00 €</td><td><span class="ib">✎</span><span class="ib">🗑</span></td></tr>
+            </tbody>
+          </table></div>
+          <p class="muted small" style="margin:8px 0 0">… 11 autres lignes · <button class="link-button">⤓ CSV de Brume</button></p>
+        </div>
+      </section>
+    </div>
+    <div class="s5">
+      <section class="card isnew">
+        <header class="card-head"><h3>Par année</h3></header>
+        <div class="card-body">
+          <svg class="chart" viewBox="0 0 400 240" role="img" aria-label="Dépenses de Brume par année : 1 210 € en 2024, 1 480 € en 2025, 1 635 € en 2026, la nourriture d’abord.">
+            <line class="gr" x1="50" x2="390" y1="200" y2="200"/><text class="ax" x="44" y="204" text-anchor="end">0</text>
+            <line class="gr" x1="50" x2="390" y1="154" y2="154"/><text class="ax" x="44" y="158" text-anchor="end">500</text>
+            <line class="gr" x1="50" x2="390" y1="108" y2="108"/><text class="ax" x="44" y="112" text-anchor="end">1 000</text>
+            <line class="gr" x1="50" x2="390" y1="62" y2="62"/><text class="ax" x="44" y="66" text-anchor="end">1 500</text>
+            <line class="gr" x1="50" x2="390" y1="16" y2="16"/><text class="ax" x="44" y="20" text-anchor="end">2 000 €</text>
+            <rect class="k1" x="80" y="171.5" width="70" height="28.5"/><rect class="k2" x="80" y="112.6" width="70" height="58.9"/><rect class="k3" x="80" y="104.3" width="70" height="8.3"/><rect class="k4" x="80" y="88.7" width="70" height="15.6"/>
+            <rect class="k1" x="185" y="165" width="70" height="35"/><rect class="k2" x="185" y="98.8" width="70" height="66.2"/><rect class="k3" x="185" y="84.1" width="70" height="14.7"/><rect class="k4" x="185" y="68" width="70" height="16.1"/><rect class="k5" x="185" y="63.9" width="70" height="4.1"/>
+            <rect class="k1" x="290" y="161.4" width="70" height="38.6"/><rect class="k2" x="290" y="82.3" width="70" height="79.1"/><rect class="k3" x="290" y="69.9" width="70" height="12.4"/><rect class="k4" x="290" y="53.3" width="70" height="16.6"/><rect class="k5" x="290" y="49.6" width="70" height="3.7"/>
+            <text class="val" x="115" y="82" text-anchor="middle">1 210</text><text class="val" x="220" y="57" text-anchor="middle">1 480</text><text class="val" x="325" y="43" text-anchor="middle">1 635</text>
+            <text class="ax" x="115" y="218" text-anchor="middle">2024</text><text class="ax" x="220" y="218" text-anchor="middle">2025</text><text class="ax yrt" x="325" y="218" text-anchor="middle">2026</text>
+          </svg>
+          <div class="legend"><span><i style="background:var(--k1)"></i>Vétérinaire</span><span><i style="background:var(--k2)"></i>Nourriture</span><span><i style="background:var(--k3)"></i>Matériel</span><span><i style="background:var(--k4)"></i>Assurance</span><span><i style="background:var(--k5)"></i>Autre</span></div>
+          <p style="margin:10px 0 0"><button class="button small secondary">📐 Améliorer dans l’atelier de mise en page</button></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="s7">
+      <section class="card isnew">
+        <header class="card-head"><h3>💶 Dépenses de tous les animaux <small>· 2026</small></h3><button class="button small secondary">⤓ Exporter en CSV</button></header>
+        <div class="card-body">
+          <div class="tw"><table class="data-table">
+            <thead><tr><th>Animal</th><th class="money">Vétérinaire</th><th class="money">Nourriture</th><th class="money">Autres</th><th class="money">Total</th></tr></thead>
+            <tbody>
+              <tr><td><b>Brume</b><small>jument · MAZAUD</small></td><td class="money">420 €</td><td class="money">860 €</td><td class="money">355 €</td><td class="money"><b>1 635 €</b></td></tr>
+              <tr><td><b>Gentiane</b><small>vache · LACOMBE</small></td><td class="money">210 €</td><td class="money">640 €</td><td class="money">90 €</td><td class="money"><b>940 €</b></td></tr>
+              <tr><td><b>Noisette</b><small>chienne · DURAND</small></td><td class="money">265 €</td><td class="money">192 €</td><td class="money">55 €</td><td class="money"><b>512 €</b></td></tr>
+              <tr><td><b>La Bourdonne</b><small>ruche · VALOMBRE</small></td><td class="money">—</td><td class="money">25 €</td><td class="money">60 €</td><td class="money"><b>85 €</b></td></tr>
+              <tr><td><b>Tous</b></td><td class="money"><b>895 €</b></td><td class="money"><b>1 717 €</b></td><td class="money"><b>560 €</b></td><td class="money"><b>3 172 €</b></td></tr>
+            </tbody>
+          </table></div>
+          <p class="muted small" style="margin:8px 0 0">Le CSV : une ligne par dépense (date ; animal ; catégorie ; montant ; note ; soin lié), séparateur point-virgule, virgule décimale, pour s’ouvrir tel quel dans un tableur.</p>
+        </div>
+      </section>
+    </div>
+    <div class="s5">
+      <div class="toast" role="status" style="position:static;max-width:100%">🗑 Dépense supprimée : couverture d’hiver, 135,00 € <button type="button">↶ Annuler</button></div>
+      <p class="muted small" style="margin:6px 0 0">Jamais de question « Es-tu sûr ? » : on supprime, et « ↶ Annuler » la remet.</p>
+      <section class="card had" style="margin-top:22px">
+        <header class="card-head"><h3>🩺 Événement de santé</h3></header>
+        <div class="card-body small">14 nov. 2026 · Échographie de gestation · ✓ pleine
+          <p class="isnew" style="margin:16px 0 0;padding:5px 7px">💶 85,00 € · Vétérinaire <button class="link-button">voir la dépense</button></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div><b class="k">Où</b><span>Un bloc 💶 Dépenses dans la fiche de chaque animal (rangé comme les autres blocs du suivi) ; un bloc « 💶 Dépenses de tous les animaux » qu’on peut poser sur une page de 🐾 Suivi des animaux ; un champ « 💶 Coût » dans la fenêtre d’un événement de santé.</span></div>
+    <div><b class="k">Nouveau</b><span>Les lignes de dépense, les cinq catégories, les totaux par année et par animal, le graphique, l’export CSV, le lien soin ↔ dépense.</span></div>
+    <div><b class="k">Existait déjà</b><span>Les événements de santé, le champ « Assurance » (texte), les blocs et pages du suivi, « Ouvrir dans le tableur ».</span></div>
+    <div><b class="k">Choix ouverts</b><ul>
+      <li>Une dépense pour plusieurs animaux (ex. 40 bottes pour tout le troupeau) : <b>la partager à parts égales entre les animaux choisis</b> <span class="rec">conseillé</span> · la mettre sur un groupe · l’interdire.</li>
+      <li>Catégories : les cinq fixes <b>plus des catégories à soi dans les Réglages</b> <span class="rec">conseillé</span> · cinq fixes seulement.</li>
+      <li>Monnaie : <b>euro seulement</b> <span class="rec">conseillé</span> · une monnaie par ligne.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="sec" id="f3p">
+  <div class="sec-h"><span class="eyebrow">3 bis · Téléphone</span><h2>💶 Noter une dépense sur un téléphone (390 px)</h2></div>
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="ptop">✕<span>＋ Dépense · Noisette</span></div>
+      <div class="pbody">
+        <div class="form" style="grid-template-columns:1fr 1fr">
+          <label class="fld">Date<span class="in">15 déc. 2026</span></label>
+          <label class="fld">Montant<span class="in">42,50 €</span></label>
+          <div class="fld wide">Catégorie<span class="segmented sm"><button aria-pressed="true">🩺 Vétérinaire</button><button aria-pressed="false">🥕 Nourriture</button><button aria-pressed="false">🧰 Matériel</button><button aria-pressed="false">🛡 Assurance</button><button aria-pressed="false">Autre</button></span></div>
+          <label class="fld wide">Note<span class="in">Vermifuge et contrôle</span></label>
+          <label class="fld wide">Soin lié (facultatif)<select class="ui-select"><option>🩺 15 déc. 2026 · contrôle avant mise bas</option></select></label>
+        </div>
+        <div style="display:grid;gap:8px;margin-top:14px"><button class="button">Enregistrer</button></div>
+        <h4 style="margin:18px 0 4px">Ce mois-ci</h4>
+        <div class="ex-line"><span>🩺 Échographie<br><small>2 déc. · Vétérinaire</small></span><b class="money">60,00 €</b></div>
+        <div class="ex-line"><span>🥕 Croquettes chiot<br><small>28 nov. · Nourriture</small></span><b class="money">48,90 €</b></div>
+        <p class="small" style="margin:8px 0 0"><b>Total 2026 : 512 €</b></p>
+      </div>
+    </div>
+    <div class="notes">
+      <p>Le clavier numérique s’ouvre sur « Montant ». Les catégories passent à la ligne au lieu de déborder. Pas de tableau sur le téléphone : une liste, montant à droite.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 4 · Ruches ═════════ -->
+<section class="sec" id="f4">
+  <div class="sec-h"><span class="eyebrow">4 · Listes → 🐾 Animaux → une ruche</span><h2>🐝 Ruches</h2>
+    <p>Chaque ruche a sa fiche, comme un animal : visites, reine, essaims, récoltes de miel, traitements. Le rucher est un groupe ; sa place sur la carte est un site de suivi.</p></div>
+
+  <div class="grid">
+    <div class="s12">
+      <div class="topline"><div><span class="eyebrow">Ruche · rucher des Tilleuls (VALOMBRE)</span><h3 style="margin:4px 0 0;font-size:22px">🐝 La Bourdonne</h3></div><div class="page-actions"><button class="button">＋ Visite</button><button class="button secondary">＋ Récolte</button><button class="button secondary">＋ Traitement</button></div></div>
+      <div class="tabs"><span>🪪 Identité</span><span class="on">🐝 Ruche</span><span>👁 Observations</span><span>👥 Groupe</span><span>💶 Dépenses</span></div>
+    </div>
+
+    <div class="s5">
+      <section class="card isnew">
+        <header class="card-head"><h3>👑 Reine</h3><button class="button small secondary">✎ Modifier</button></header>
+        <div class="card-body">
+          <div class="queen"><span class="qdot" style="background:var(--q-blue)">25</span><div class="small"><b>Née en 2025</b> · marquée <b>bleu</b><br>Origine : élevée sur place (remérage naturel)<br><span class="muted">Introduite en juin 2025 · 2ᵉ saison</span></div></div>
+          <div class="qcode" aria-label="Couleur de marquage par année"><span><i style="background:var(--q-white)"></i>1 / 6 blanc</span><span><i style="background:var(--q-yel)"></i>2 / 7 jaune</span><span><i style="background:var(--q-red)"></i>3 / 8 rouge</span><span><i style="background:var(--q-green)"></i>4 / 9 vert</span><span class="on"><i style="background:var(--q-blue)"></i>5 / 0 bleu</span></div>
+          <p class="muted small" style="margin:8px 0 0">La couleur se met toute seule d’après l’année (dernier chiffre). Reines d’avant : 2022, jaune · 2025, remplacée.</p>
+        </div>
+      </section>
+      <section class="card isnew" style="margin-top:22px">
+        <header class="card-head"><h3>🌀 Essaims</h3><button class="button small secondary">＋ Essaim</button></header>
+        <div class="card-body">
+          <svg class="lin" viewBox="0 0 420 170" role="img" aria-label="Lignée : La Bourdonne a donné Tilleul II (essaim recueilli le 18 mai 2026) et un essaim perdu le 2 juin 2025.">
+            <path d="M150 50 C180 50 180 40 210 40"/><path class="lost" d="M150 50 C180 50 180 125 210 125"/>
+            <rect x="10" y="28" width="140" height="44"/><text x="20" y="47">La Bourdonne</text><text class="s" x="20" y="63">ruche mère · 2021</text>
+            <rect x="210" y="18" width="200" height="44"/><text x="220" y="37">Tilleul II</text><text class="s" x="220" y="53">recueilli le 18 mai 2026</text>
+            <rect class="lost" x="210" y="103" width="200" height="44"/><text x="220" y="122">Essaim perdu</text><text class="s" x="220" y="138">sorti le 2 juin 2025, non recueilli</text>
+          </svg>
+          <p style="margin:8px 0 0"><button class="button small secondary">📐 Améliorer dans l’atelier de mise en page</button></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="s7">
+      <section class="card isnew">
+        <header class="card-head"><h3>👁 Visites <small>(14)</small></h3><button class="button small">＋ Visite</button></header>
+        <div class="card-body">
+          <div class="tw"><table class="data-table">
+            <thead><tr><th>Date</th><th>Couvain</th><th>Réserves</th><th>Humeur</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td>28 oct. 2026</td><td>Peu (hiver)</td><td>✓ Bonnes<small>≈ 16 kg</small></td><td>😌 Calme</td><td>Mise en hivernage, grille d’entrée posée.</td></tr>
+              <tr><td>14 sept. 2026</td><td>Compact<small>5 cadres</small></td><td>Moyennes<small>≈ 10 kg</small></td><td>😌 Calme</td><td>Nourrissement d’appoint.</td></tr>
+              <tr><td>2 août 2026</td><td>Compact<small>7 cadres</small></td><td>Bonnes</td><td>😠 Nerveuse</td><td>Orage proche.</td></tr>
+              <tr><td>18 mai 2026</td><td>En mosaïque<small>4 cadres</small></td><td>Faibles</td><td>😌 Calme</td><td>Essaimage ce matin → Tilleul II.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <div class="grid" style="margin-top:22px">
+        <div class="s6">
+          <section class="card isnew">
+            <header class="card-head"><h3>🍯 Récoltes</h3></header>
+            <div class="card-body">
+              <svg class="chart" viewBox="0 0 330 180" role="img" aria-label="Miel récolté : 15 kg en 2023, 18 kg en 2024, 24 kg en 2025, 21 kg en 2026.">
+                <line class="gr" x1="34" x2="320" y1="150" y2="150"/><text class="ax" x="28" y="154" text-anchor="end">0</text>
+                <line class="gr" x1="34" x2="320" y1="110" y2="110"/><text class="ax" x="28" y="114" text-anchor="end">10</text>
+                <line class="gr" x1="34" x2="320" y1="70" y2="70"/><text class="ax" x="28" y="74" text-anchor="end">20</text>
+                <line class="gr" x1="34" x2="320" y1="30" y2="30"/><text class="ax" x="28" y="34" text-anchor="end">30 kg</text>
+                <rect class="hn" x="50" y="90" width="48" height="60" opacity=".55"/><rect class="hn" x="118" y="78" width="48" height="72" opacity=".55"/><rect class="hn" x="186" y="54" width="48" height="96" opacity=".55"/><rect class="hn" x="254" y="66" width="48" height="84"/>
+                <text class="val" x="74" y="84" text-anchor="middle">15</text><text class="val" x="142" y="72" text-anchor="middle">18</text><text class="val" x="210" y="48" text-anchor="middle">24</text><text class="val" x="278" y="60" text-anchor="middle">21</text>
+                <text class="ax" x="74" y="168" text-anchor="middle">2023</text><text class="ax" x="142" y="168" text-anchor="middle">2024</text><text class="ax" x="210" y="168" text-anchor="middle">2025</text><text class="ax yrt" x="278" y="168" text-anchor="middle">2026</text>
+              </svg>
+              <p class="small" style="margin:4px 0 0">2026 : 12 kg le 20 juin (printemps), 9 kg le 22 août (été).</p>
+              <p style="margin:8px 0 0"><button class="button small secondary">📐 Améliorer dans l’atelier de mise en page</button></p>
+            </div>
+          </section>
+        </div>
+        <div class="s6">
+          <section class="card isnew">
+            <header class="card-head"><h3>💊 Traitements</h3></header>
+            <div class="card-body">
+              <ol class="sv-hist">
+                <li><b>20 déc. 2026</b><span>Acide oxalique, par égouttement<br><small class="muted">🔔 prévu · hors couvain</small></span><span></span></li>
+                <li><b>25 août 2026</b><span>Lanières contre le varroa<br><small class="muted">retirées le 6 oct.</small></span><span></span></li>
+                <li><b>18 déc. 2025</b><span>Acide oxalique, par égouttement</span><span></span></li>
+              </ol>
+              <p class="muted small" style="margin:6px 0 0">Les traitements sont des événements de santé de la ruche, avec leur rappel.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div><b class="k">Où</b><span>Une nouvelle espèce « 🐝 Abeilles (ruche) » dans le catalogue : on crée une fiche par ruche dans Listes → 🐾 Animaux. Sa fiche reçoit l’onglet 🐝 Ruche à la place des marques. Le rucher = un 👥 groupe ; son emplacement = un 🏞 site de suivi.</span></div>
+    <div><b class="k">Nouveau</b><span>Visites (couvain, réserves, humeur), reine avec le code couleur de l’année, essaims avec la lignée ruche mère → fille, récoltes en kg et leur graphique.</span></div>
+    <div><b class="k">Existait déjà</b><span>La fiche animal, les groupes, les sites, la carte, les observations, la santé avec rappels (utilisée pour les traitements), le bloc 💶 (feature 3).</span></div>
+    <div><b class="k">Choix ouverts</b><ul>
+      <li>Une fiche <b>par ruche</b> <span class="rec">conseillé</span> · une fiche par rucher seulement.</li>
+      <li>La reine : <b>un encart dans la fiche de la ruche</b> <span class="rec">conseillé</span> · une fiche à elle (pedigree des reines).</li>
+      <li>Réserves : <b>trois niveaux + kg facultatif</b> <span class="rec">conseillé</span> · kg obligatoires · nombre de cadres.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="sec" id="f4p">
+  <div class="sec-h"><span class="eyebrow">4 bis · Téléphone</span><h2>🐝 Une visite au rucher, sur un téléphone (390 px)</h2></div>
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="ptop">✕<span>＋ Visite · La Bourdonne</span></div>
+      <div class="pbody">
+        <div class="vis">
+          <label class="fld">Date<span class="in">15 déc. 2026</span></label>
+          <div class="fld">Couvain<span class="segmented sm"><button aria-pressed="false">Compact</button><button aria-pressed="false">En mosaïque</button><button aria-pressed="true">Peu</button><button aria-pressed="false">Aucun</button></span></div>
+          <div class="fld">Réserves<span class="segmented sm"><button aria-pressed="false">Faibles</button><button aria-pressed="false">Moyennes</button><button aria-pressed="true">Bonnes</button></span></div>
+          <div class="fld">Humeur<span class="segmented sm"><button aria-pressed="true">😌 Calme</button><button aria-pressed="false">😠 Nerveuse</button><button aria-pressed="false">🔥 Agressive</button></span></div>
+          <label class="ui-toggle"><input type="checkbox" checked><i></i>Reine vue (ou œufs frais)</label>
+          <label class="fld">Note<span class="in ph">Pesée à la main, bruit régulier…</span></label>
+          <button class="button">Enregistrer la visite</button>
+        </div>
+        <div class="alert soft" style="margin-top:14px"><span class="ico">💊</span><div><b>Traitement prévu le 20 décembre</b><p class="small">Acide oxalique, hors couvain.</p></div></div>
+      </div>
+    </div>
+    <div class="notes">
+      <p>Au rucher, avec des gants : de gros boutons, pas de texte à taper sauf la note. Chaque groupe de choix passe à la ligne s’il le faut.</p>
+      <p>Les choix de couvain, de réserves et d’humeur sont réglables (⚙️ Réglages des animaux), sans aucune marque de matériel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 5 · Pâtures ═════════ -->
+<section class="sec" id="f5">
+  <div class="sec-h"><span class="eyebrow">5 · Page 🐾 Suivi des animaux → bloc 🌾 Pâtures</span><h2>🌾 Pâtures et transhumance</h2>
+    <p>Les parcelles (nom, surface, dessin sur la carte hors ligne de l’app), qui est sur quelle parcelle depuis quand, les rappels de rotation, et la montée / descente d’estive avec ses étapes.</p></div>
+
+  <div class="grid">
+    <div class="s8">
+      <section class="card isnew">
+        <header class="card-head"><h3>🌾 Parcelles de la ferme MAZAUD</h3><div class="page-actions"><button class="button small">✎ Dessiner une parcelle</button></div></header>
+        <div class="card-body" style="padding:0">
+          <div class="map" style="border:0">
+            <svg viewBox="0 0 640 360" role="img" aria-label="Carte hors ligne : quatre parcelles autour de la ferme, et le chemin d’estive vers la Serre au nord-est.">
+              <rect class="land" x="0" y="0" width="640" height="360"/>
+              <path class="river" d="M0 300 C120 280 180 320 300 300 S520 250 640 270"/>
+              <path class="road" d="M40 360 L200 210 L330 190 L460 110 L600 30"/>
+              <path class="parc" d="M70 200 L180 170 L200 250 L90 280Z"/><text class="lbl" x="98" y="225">Pré du Moulin</text><text class="lbl s" x="98" y="240">2,4 ha · Brume, Tonnerre</text>
+              <path class="parc on" d="M210 120 L330 100 L345 180 L225 200Z"/><text class="lbl" x="236" y="145">La Combe</text><text class="lbl s" x="236" y="160">3,1 ha · brebis, 21 j</text>
+              <path class="parc rest" d="M230 215 L350 195 L370 270 L250 285Z"/><text class="lbl" x="262" y="242">Les Genêts</text><text class="lbl s" x="262" y="257">1,8 ha · au repos</text>
+              <path class="parc rest" d="M60 60 L190 40 L200 140 L80 160Z"/><text class="lbl" x="88" y="95">Le Communal</text><text class="lbl s" x="88" y="110">5,0 ha · au repos</text>
+              <path class="draw" d="M390 220 L470 200 L500 260"/><circle class="vx" cx="390" cy="220" r="5"/><circle class="vx" cx="470" cy="200" r="5"/><circle class="vx" cx="500" cy="260" r="5"/><text class="lbl s" x="420" y="285">nouvelle parcelle : clique pour poser les coins</text>
+              <path class="route" d="M180 200 L330 190 L460 110 L590 40"/>
+              <circle class="stop" cx="180" cy="200" r="7"/><circle class="stop" cx="330" cy="190" r="7"/><circle class="stop" cx="460" cy="110" r="7"/><circle class="stop" cx="590" cy="40" r="7"/>
+              <text class="lbl" x="470" y="104">Col de la Bastide</text><text class="lbl" x="520" y="62">Cabane de la Serre</text>
+            </svg>
+            <div class="map-tools"><span>＋</span><span>−</span></div>
+            <div class="map-foot"><span>Fond : carte hors ligne de l’app (pas de tuiles en ligne)</span><span>— — chemin d’estive</span></div>
+          </div>
+          <div style="padding:10px 15px"><button class="button small secondary">📐 Améliorer dans l’atelier de mise en page</button></div>
+        </div>
+      </section>
+    </div>
+    <div class="s4">
+      <div class="alert isnew" style="margin:0 0 22px"><span class="ico">🔄</span><div><b>Rotation : changer les brebis de parcelle</b><p>Sur La Combe depuis le 24 nov. (21 j). Prochaine conseillée : <b>Les Genêts</b> (au repos depuis 21 j).</p><div class="row"><button class="button small">Déplacer vers Les Genêts…</button><button class="button small secondary">Dans 7 jours</button></div></div></div>
+      <section class="card isnew">
+        <header class="card-head"><h3>⛰ Estive 2026</h3></header>
+        <div class="card-body small">
+          <p style="margin:0 0 8px">⬆ Montée le <b>12 juin</b> · ⬇ Descente le <b>28 sept.</b> <span class="muted">(108 j)</span><br>Troupeau des brebis (124 bêtes) · Estive de la Serre</p>
+          <ol class="route-l">
+            <li><span>Ferme MAZAUD</span><small class="muted">6 h</small></li>
+            <li><span>Pont de Vernière</span><small class="muted">8 h 30</small></li>
+            <li><span>Col de la Bastide</span><small class="muted">11 h</small></li>
+            <li><span>Cabane de la Serre</span><small class="muted">15 h</small></li>
+          </ol>
+          <p style="margin:8px 0 0"><button class="link-button">＋ Étape</button> · <button class="link-button">⇅ Même chemin à la descente</button></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="s12">
+      <section class="card isnew">
+        <header class="card-head"><h3>Qui était où, en 2026</h3><span class="segmented sm"><button aria-pressed="false">Par animal</button><button aria-pressed="true">Par parcelle</button></span></header>
+        <div class="card-body">
+          <div class="gantt" role="img" aria-label="Occupation des parcelles en 2026">
+            <div class="row"><b>Pré du Moulin</b><div class="bar"><span class="seg c1" style="left:16.4%;width:12.4%">brebis</span><span class="seg c2 now" style="left:83.3%;width:12.3%">Brume, Tonnerre</span></div></div>
+            <div class="row"><b>La Combe</b><div class="bar"><span class="seg c1" style="left:28.8%;width:15.9%">brebis</span><span class="seg c1 now" style="left:89.9%;width:5.7%">brebis</span></div></div>
+            <div class="row"><b>Les Genêts</b><div class="bar"><span class="seg c3" style="left:32.9%;width:33.7%">vaches (Gentiane…)</span><span class="seg c1" style="left:74.3%;width:15.6%">brebis</span></div></div>
+            <div class="row"><b>Le Communal</b><div class="bar"><span class="seg c2" style="left:24.7%;width:58.6%">Brume, Tonnerre</span></div></div>
+            <div class="row"><b>⛰ Estive de la Serre</b><div class="bar"><span class="seg c1" style="left:44.7%;width:29.6%">brebis · estive</span></div></div>
+            <div class="ax"><span>janv.</span><span>mars</span><span>mai</span><span>juil.</span><span>sept.</span><span>nov.</span><span>déc.</span></div>
+          </div>
+          <p style="margin:10px 0 0"><button class="button small secondary">📐 Améliorer dans l’atelier de mise en page</button></p>
+        </div>
+      </section>
+    </div>
+    <div class="s6">
+      <div class="toast" role="status" style="position:static;max-width:100%">🗑 Parcelle « Les Genêts » retirée de la carte <button type="button">↶ Annuler</button></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div><b class="k">Où</b><span>Un bloc 🌾 Pâtures sur une page de 🐾 Suivi des animaux ; une parcelle est un 🏞 site de suivi d’un nouveau genre « parcelle » (avec sa surface et son contour) ; dans la fiche d’un animal ou d’un groupe, une ligne « 🌾 Sur La Combe depuis le 24 nov. ».</span></div>
+    <div><b class="k">Nouveau</b><span>Dessin du contour (la surface se calcule toute seule), frise d’occupation, rappels de rotation, fiche d’estive (dates, étapes horaires, chemin sur la carte).</span></div>
+    <div><b class="k">Existait déjà</b><span>La carte hors ligne et son fond, les sites de suivi, les groupes, le domaine vital, les rappels.</span></div>
+    <div><b class="k">Choix ouverts</b><ul>
+      <li>Rotation : <b>une durée par parcelle</b> (21 j par défaut) <span class="rec">conseillé</span> · une seule durée pour toute la ferme.</li>
+      <li>On déplace <b>un groupe entier d’un coup</b> <span class="rec">conseillé</span> (on peut toujours sortir un animal) · animal par animal.</li>
+      <li>Surface : <b>calculée depuis le dessin, modifiable à la main</b> <span class="rec">conseillé</span> · toujours tapée.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ═════════ 6 · Plan de ration ═════════ -->
+<section class="sec" id="f6">
+  <div class="sec-h"><span class="eyebrow">6 · Fiche de l’animal → 🩺 Santé</span><h2>🥕 Plan de ration</h2>
+    <p>Une vraie liste : aliment, quantité, unité, moment de la journée. Chaque changement est daté et gardé. Le vieux champ « Alimentation » reste visible et peut être converti.</p></div>
+
+  <div class="grid">
+    <div class="s7">
+      <section class="card isnew">
+        <header class="card-head"><h3>🥕 Ration de Brume <small>· depuis le 1ᵉʳ nov. 2026 (hiver)</small></h3><div class="page-actions"><button class="button small">✎ Changer la ration…</button></div></header>
+        <div class="card-body">
+          <div class="tw"><table class="data-table ration">
+            <thead><tr><th>Aliment</th><th>Quantité</th><th>Unité</th><th>Moment</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>Foin de pré</td><td>5</td><td>kg</td><td><span class="moment">🌅 Matin</span></td><td><span class="ib">🗑</span></td></tr>
+              <tr><td>Orge aplatie</td><td>0,5</td><td>kg</td><td><span class="moment">🌅 Matin</span></td><td><span class="ib">🗑</span></td></tr>
+              <tr><td>Carottes</td><td>1</td><td>kg</td><td><span class="moment">☀️ Midi</span></td><td><span class="ib">🗑</span></td></tr>
+              <tr><td>Foin de pré</td><td>6</td><td>kg</td><td><span class="moment">🌙 Soir</span></td><td><span class="ib">🗑</span></td></tr>
+              <tr><td>Pierre à sel</td><td>—</td><td>à volonté</td><td><span class="moment">Toute la journée</span></td><td><span class="ib">🗑</span></td></tr>
+            </tbody>
+          </table></div>
+          <p class="small" style="margin:8px 0 0"><b>Par jour :</b> 11 kg de foin · 0,5 kg d’orge · 1 kg de carottes.</p>
+        </div>
+      </section>
+      <div class="toast" role="status" style="position:static;max-width:100%;margin-top:16px">🗑 Ligne retirée : carottes, 1 kg, midi <button type="button">↶ Annuler</button></div>
+    </div>
+    <div class="s5">
+      <section class="card isnew">
+        <header class="card-head"><h3>Les changements</h3></header>
+        <div class="card-body">
+          <ol class="sv-hist diff">
+            <li><b>1 nov. 2026</b><span>Rentrée à l’écurie<br><ins>＋ foin 5 kg matin, 6 kg soir</ins> · <ins>＋ carottes 1 kg midi</ins> · <del>− herbe à volonté</del></span><span></span></li>
+            <li><b>15 avr. 2026</b><span>Mise au pré<br><ins>＋ herbe à volonté</ins> · orge <del>0,8</del> → <ins>0,3 kg</ins></span><span></span></li>
+            <li><b>2 janv. 2026</b><span>Première ration (convertie depuis le texte)</span><span></span></li>
+          </ol>
+          <p class="muted small" style="margin:6px 0 0">Clic sur une date : la ration de ce jour-là.</p>
+        </div>
+      </section>
+      <section class="card had" style="margin-top:22px">
+        <header class="card-head"><h3>🩺 Santé</h3></header>
+        <div class="card-body small">Vétérinaire : cabinet DURAND · Allergies : —<br><b>Alimentation (texte) :</b> <q>Foin matin et soir, un peu d’orge, carottes le midi quand il y en a.</q></div>
+      </section>
+    </div>
+
+    <div class="s12">
+      <div class="modal isnew">
+        <div class="modal-head"><div><span class="eyebrow">🥕 RATION · BRUME</span><h2>Convertir le texte « Alimentation » en ration</h2></div><button class="button small secondary" aria-label="Fermer">✕</button></div>
+        <div class="modal-body">
+          <div class="conv">
+            <div class="oldtxt"><span class="eyebrow">Le texte d’avant</span><p style="margin:6px 0 0"><q>Foin matin et soir, un peu d’orge, carottes le midi quand il y en a.</q></p></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="tw"><table class="data-table ration">
+              <thead><tr><th>Aliment</th><th>Quantité</th><th>Unité</th><th>Moment</th></tr></thead>
+              <tbody>
+                <tr><td>Foin</td><td class="muted">?</td><td>kg</td><td>🌅 Matin</td></tr>
+                <tr><td>Foin</td><td class="muted">?</td><td>kg</td><td>🌙 Soir</td></tr>
+                <tr><td>Orge</td><td class="muted">un peu</td><td>kg</td><td>—</td></tr>
+                <tr><td>Carottes</td><td class="muted">?</td><td>kg</td><td>☀️ Midi</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <p class="re-msg is-warn">Les quantités n’étaient pas écrites : à compléter (« ? »). Le texte d’avant <b>reste</b> dans la fiche, en gris, sous la ration.</p>
+        </div>
+        <div class="modal-actions"><span class="spacer"></span><button class="button secondary">Annuler</button><button class="button">Créer la ration (datée du 15 déc. 2026)</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div><b class="k">Où</b><span>Fiche de l’animal → partie 🩺 Santé, juste sous « Alimentation ». Bouton « ⇢ Convertir en ration… » à côté du texte tant qu’il n’y a pas de ration. Pour un groupe (troupeau), la même ration sur la fiche 👥 du groupe.</span></div>
+    <div><b class="k">Nouveau</b><span>Liste structurée, moments de la journée, total par jour, historique daté avec ce qui a changé, conversion du texte.</span></div>
+    <div><b class="k">Existait déjà</b><span>Le champ « Alimentation » (texte libre, partie 🩺 Santé) : il reste, jamais effacé.</span></div>
+    <div><b class="k">Choix ouverts</b><ul>
+      <li>Conversion : <b>l’app propose des lignes à vérifier</b> <span class="rec">conseillé</span> · lignes vides à remplir à la main.</li>
+      <li>Moments : <b>Matin / Midi / Soir / Toute la journée</b> <span class="rec">conseillé</span> · des heures précises.</li>
+      <li>Lien avec 💶 Dépenses : <b>non pour l’instant</b> <span class="rec">conseillé</span> · coût estimé de la ration par mois.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ═════════ Tous les choix ═════════ -->
+<section class="sec allc" id="choix">
+  <div class="sec-h"><span class="eyebrow">À décider</span><h2>✅ Tous les choix ouverts</h2><p>Mon conseil est en premier, marqué <span class="rec">conseillé</span>.</p></div>
+  <div class="card"><div class="card-body">
+    <h3>🐣 1 · Naissance prévue</h3>
+    <ol>
+      <li>Rappel par défaut : 14 j avant le début de la fenêtre <span class="rec">conseillé</span> · 7 j avant la date prévue · aucun.</li>
+      <li>Plusieurs saillies : calculer depuis la dernière <span class="rec">conseillé</span> · la première.</li>
+      <li>Saillie sans suite : garder avec « pas de petits » <span class="rec">conseillé</span> · effacer.</li>
+    </ol>
+    <h3>🧬 2 · Simuler un accouplement</h3>
+    <ol start="4">
+      <li>Seuils : 3,125 % / 6,25 % <span class="rec">conseillé</span> · 6,25 % / 12,5 %.</li>
+      <li>Profondeur : 5 générations <span class="rec">conseillé</span> · tout ce qui est connu.</li>
+      <li>« Tous les mâles » : seulement les vivants <span class="rec">conseillé</span> · tous.</li>
+    </ol>
+    <h3>💶 3 · Dépenses</h3>
+    <ol start="7">
+      <li>Dépense commune : partagée à parts égales <span class="rec">conseillé</span> · sur un groupe · interdite.</li>
+      <li>Catégories : cinq fixes + les siennes <span class="rec">conseillé</span> · cinq fixes.</li>
+      <li>Monnaie : euro seulement <span class="rec">conseillé</span> · une par ligne.</li>
+    </ol>
+    <h3>🐝 4 · Ruches</h3>
+    <ol start="10">
+      <li>Une fiche par ruche <span class="rec">conseillé</span> · par rucher.</li>
+      <li>Reine : encart dans la ruche <span class="rec">conseillé</span> · fiche à elle.</li>
+      <li>Réserves : trois niveaux + kg facultatif <span class="rec">conseillé</span> · kg · cadres.</li>
+    </ol>
+    <h3>🌾 5 · Pâtures et transhumance</h3>
+    <ol start="13">
+      <li>Rotation : une durée par parcelle <span class="rec">conseillé</span> · une seule pour la ferme.</li>
+      <li>Déplacer un groupe entier <span class="rec">conseillé</span> · animal par animal.</li>
+      <li>Surface calculée et modifiable <span class="rec">conseillé</span> · toujours tapée.</li>
+    </ol>
+    <h3>🥕 6 · Plan de ration</h3>
+    <ol start="16">
+      <li>Conversion : lignes proposées à vérifier <span class="rec">conseillé</span> · lignes vides.</li>
+      <li>Moments : Matin / Midi / Soir / Toute la journée <span class="rec">conseillé</span> · heures précises.</li>
+      <li>Coût de la ration : pas pour l’instant <span class="rec">conseillé</span> · coût estimé par mois.</li>
+    </ol>
+  </div></div>
+</section>
+
+</div>
+
+<script>
+(function(){var root=document.documentElement;
+document.querySelectorAll('[data-theme-set]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.themeSet;if(t==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',t);document.querySelectorAll('[data-theme-set]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});});});
+document.addEventListener('click',function(e){var b=e.target.closest('.segmented button');if(!b||b.dataset.themeSet)return;b.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});});
+})();
+</script>
+
+</body>
+</html>

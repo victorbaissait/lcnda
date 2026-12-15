@@ -493,7 +493,7 @@
         setTimeout(() => { A().renderDashboard(); A().renderSidebar?.(); }, 0);
         return r;
     }
-    const SPECIES_OPTS = () => [['', 'Toutes les espèces'], ...['oiseau', 'chat', 'chien', 'cheval', 'ferme', 'poisson', 'reptile', 'sauvage', 'marin', 'lapin', 'rongeur', 'autre'].map(k => [k, `${speciesIcon(k)} ${(ext.speciesLabel?.(k) || k).split(/[ ,(]/)[0]}`])];
+    const SPECIES_OPTS = () => [['', 'Toutes les espèces'], ...['oiseau', 'chat', 'chien', 'cheval', 'ferme', 'poisson', 'reptile', 'sauvage', 'marin', 'lapin', 'rongeur', 'abeilles', 'autre'].map(k => [k, `${speciesIcon(k)} ${(ext.speciesLabel?.(k) || k).split(/[ ,(]/)[0]}`])];
     function pageDialog(page = null) {
         const isNew = !page, f = page?.filter || {};
         let siteTitle = f.siteTitle || '';
