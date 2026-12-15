@@ -22,7 +22,7 @@
             'app-puzzle.js?v=12', 'app-labyrinthe-core.js?v=1', 'app-labyrinthe.js?v=6',
             'app-jeu-famille-logique.js?v=6', 'app-jeu-famille.js?v=7', 'app-jeu-quiestce.js?v=2', 'app-jeu-memory.js?v=3', 'app-jeu-timeline.js?v=4',
             'app-jeu-morpion.js?v=3', 'app-jeu-naval.js?v=6', 'app-jeu-cables.js?v=7', 'app-jeu-patience-regles.js?v=7', 'app-jeu-patience.js?v=9',
-            'app-jeu-plateau.js?v=5', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=3', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=3',
+            'app-jeu-plateau.js?v=6', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=3', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=3',
             'app-jeu-dominos-moteur.js?v=1', 'app-jeu-dominos.js?v=4', 'app-jeu-yams-moteur.js?v=1', 'app-jeu-yams.js?v=3',
             'app-jeu-plateau2.js?v=1', 'app-jeu-backgammon-moteur.js?v=1', 'app-jeu-backgammon.js?v=1', 'app-jeu-awale-moteur.js?v=1', 'app-jeu-awale.js?v=1',
             'app-jeu-moulin-moteur.js?v=1', 'app-jeu-moulin.js?v=1', 'app-jeu-halma-moteur.js?v=1', 'app-jeu-halma.js?v=1', 'app-jeu-421-moteur.js?v=1', 'app-jeu-421.js?v=1', 'app-jeu-dixmille-moteur.js?v=1', 'app-jeu-dixmille.js?v=1',

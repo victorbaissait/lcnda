@@ -118,7 +118,7 @@
             if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'h' && o.onHint && (o.hints?.() ?? 0) > 0 && !over()) { e.preventDefault(); o.onHint(); return; }
             o.keys?.(e);
         }, {signal: api.signal});
-        // ⌘Z / Ctrl+Z dans une partie : le ↶ du jeu, avant le raccourci de l'app (« Annuler la dernière modification d'une fiche », app.js,
+        // Le raccourci Annuler (touche Z) dans une partie : le ↶ du jeu, avant le raccourci de l'app (« Annuler la dernière modification d'une fiche », app.js,
         // écouté sur document en capture : il passait avant et défaisait une fiche au lieu du coup) ; data-own-undo : le ⌘Z du menu aussi
         host.dataset.ownUndo = 'screen';
         window.addEventListener('keydown', e => {
