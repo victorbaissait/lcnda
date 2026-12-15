@@ -296,7 +296,7 @@ const each = (A, f) => A.forEach((r, y) => r.forEach((ch, c) => f(ch, y, c, r)))
         const vm = require('node:vm'), fs = require('node:fs'), read = f => fs.readFileSync(path.join(__dirname, '../assets/js', f), 'utf8');
         let loads = 0;
         const ctx = {console, setTimeout, Promise}; ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
-        ctx.LCNDA_LAZY = {files: g => (g === 'cartons3' ? ['app-jeu-cartons3-niveaux.js?v=1'] : []), load: g => { loads++; return new Promise(res => setTimeout(() => { vm.runInContext(read('app-jeu-cartons3-niveaux.js'), ctx); res(g === 'cartons3'); }, 20)); }};
+        ctx.LCNDA_LAZY = {files: g => (g === 'cartons3' ? ['app-jeu-cartons3-niveaux.js?v=2'] : []), load: g => { loads++; return new Promise(res => setTimeout(() => { vm.runInContext(read('app-jeu-cartons3-niveaux.js'), ctx); res(g === 'cartons3'); }, 20)); }};
         vm.runInContext(read('app-jeu-cartons3-moteur.js'), ctx); vm.runInContext(read('app-jeu-cartons3.js'), ctx);
         const U = ctx.LCNDA_CARTONS3_UI; assert.ok(U);
         assert.equal(U.loaded(), false); assert.equal(U.first(), 'p3-c01-001'); assert.equal(U.cleanId('p3-c05-133'), 'p3-c05-133'); assert.equal(U.cleanId('p2-c05-33'), 'p3-c01-001'); assert.equal(U.start('p3-c01-001'), null);
@@ -518,4 +518,4 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
         await ctxEn.close();
     } finally { await browser.close(); proc.kill(); fs.rmSync(dir, {recursive: true, force: true}); }
 }
-const FINGERPRINT = '48b1aae2598673f7'; // l'empreinte des 1 780 niveaux (identifiant, décor, objets) : la changer seulement en connaissance de cause
+const FINGERPRINT = '302f81a4a6ebd0ff'; // l'empreinte des 1 780 niveaux (identifiant, décor, objets) : la changer seulement en connaissance de cause

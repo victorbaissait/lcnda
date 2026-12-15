@@ -50,7 +50,7 @@
         // 📦 les 1 820 niveaux de la partie 2 du Pousse-cartons : au premier passage en partie 2 (app-jeu-cartons2.js : ensure())
         cartons2: ['app-jeu-cartons2-niveaux.js?v=2'],
         // 📦 les 1 780 niveaux de la partie 3 du Pousse-cartons : au premier passage en partie 3 (app-jeu-cartons3.js : ensure())
-        cartons3: ['app-jeu-cartons3-niveaux.js?v=1']
+        cartons3: ['app-jeu-cartons3-niveaux.js?v=2']
     };
     var base = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/[^/]*$/, '') : 'assets/js/'; })();
     var files = {}, groups = {};

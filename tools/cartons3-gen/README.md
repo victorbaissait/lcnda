@@ -91,3 +91,11 @@ d'autres salles. Une fois la partie 3 publiée, n'ajouter des niveaux qu'**à la
   et `HARD fuite 105` sont en tête de `jobs-p3c2.txt`.
   Résultat : pas mieux (reflet 67–77, fuite 61–67 sur 6 essais chacun) ; les deux tâches ont été arrêtées. Le reflet et la fuite
   seuls restent un peu en dessous (vers 80 et 90 au plus, contre 100–130 pour les autres).
+
+## Réglage de la phase 4 : montée longue (fuite et reflet)
+
+- `C3_LONG=1` (avec x > 1,5 et un seul mécanisme, reflet ou fuite) : salles serrées (7 à 9 × 7 à 8, comme les gardiens les plus
+  durs), 3 cartons (4 parfois pour le reflet), pour la fuite 2 ou 3 cartons dans la zone et aucun pas de marge, et surtout une
+  montée bien plus longue (400 mutations, `C3_CLIMB` pour changer) avec 3 s par essai.
+- Tâches : `C3_LONG=1 ./run3.sh jobs-long.txt 4` (graines 106, 107, 108). Résultat en un peu plus d'une heure : le reflet monte
+  jusqu'à 136,5 et la fuite jusqu'à 101 (contre 80,5 et 89,6 avant). Seuls les chapitres 6 et 8 ont changé à la nouvelle sélection.
