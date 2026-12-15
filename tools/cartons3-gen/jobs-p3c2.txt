@@ -1,3 +1,6 @@
+# réglage phase 3 : le reflet et la fuite seuls, plus durs (fin des chapitres 6 et 8)
+HARD reflet 105 20 1.6 2.1 240
+HARD fuite 105 20 1.6 2.1 240
 # partie 3, production C2 : chapitre 15 (suite)
 tapis+reflet 301 8 0.6 1.6 100
 tourniquet+fragile 301 8 0.6 1.6 100

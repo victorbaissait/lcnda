@@ -359,6 +359,10 @@ function params(x) {
     if (has('gardien')) { P.routeA = 2 + Math.round(x); P.routeB = 1 + Math.round(x * 0.7); }
     if (has('reflet')) { P.boxes = Math.min(P.boxes, 3); }
     if (dyn) P.boxes = Math.min(P.boxes, 3);
+    if (x > 1.5 && MECH.length === 1 && (has('reflet') || has('fuite'))) { // réglage phase 3 : le reflet et la fuite seuls montent aussi haut que les autres
+        if (has('reflet')) P.boxes = rnd() < 0.5 ? 4 : 3;
+        P.evalMax = 120000; P.evalMs = 6000; P.climbMs = 6000;
+    }
     if (process.env.C3_HARD === '1') { P.climb *= 2; P.max = Math.round(P.max * 1.5); } // C3_HARD=1 : montée deux fois plus longue (fins de chapitre)
     return P;
 }
