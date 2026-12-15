@@ -1,0 +1,6 @@
+# réglage phase 4 : montée longue pour la fuite (chapitre 6) et le reflet (chapitre 8), avec C3_LONG=1
+# usage : C3_LONG=1 ./run3.sh jobs-long.txt 4
+reflet 106 15 1.6 2.1 300
+reflet 107 15 1.6 2.1 300
+fuite 106 15 1.6 2.1 300
+fuite 107 15 1.6 2.1 300
