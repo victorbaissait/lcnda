@@ -72,6 +72,22 @@ let problems = 0;
 const bad = m => { console.error('⛔ ' + m); problems++; };
 /** un candidat valable : rejoué (moteur de l'app et du générateur), pas trop grand, pas un doublon */
 const okCache = new Map();
+/** les mécanismes dont la solution gardée se sert vraiment (comme le test) : un niveau où l'un d'eux ne sert pas est écarté */
+function used(lv) {
+    let s = A.parse(lv); const u = new Set(), S = s.S;
+    if (lv.ans && s.boxes.some(v => (v & 7) >= 3)) u.add('chrono');
+    if (S.eau && s.boxes.some(v => S.water[v >> 3])) u.add('fuite');
+    if (S.route.length) u.add('gardien');
+    for (const a of A.unpack(lv.sol)) {
+        const r = A.move(s, a); if (!r.moved) break;
+        if (r.s.boxes.length < s.boxes.length) u.add('fusion'); if (r.info.carried) u.add('tapis'); if (r.rot) u.add('tourniquet');
+        if (s.r >= 0 && r.s.r !== s.r) u.add('reflet');
+        if (r.pushed && r.info.slid >= 2) { const v = s.boxes.find(x => (x >> 3) === r.s.p); if (v !== undefined && (v & 7) === 1) u.add('fragile'); }
+        if (r.info.wait) u.add('gardien');
+        s = r.s;
+    }
+    return u;
+}
 function valid(x) {
     if (okCache.has(x)) return okCache.get(x);
     let ok = false;
@@ -79,6 +95,7 @@ function valid(x) {
         const rows = x.t.split('|');
         const a = A.replay(A.parse(x), x.sol), g = G.replay(G.parse(x), x.sol);
         ok = !!(a.won && g.won && !a.lost && rows.length <= 12 && Math.max(...rows.map(r => r.length)) <= 13);
+        if (ok) { const u = used(x); ok = (x.mech || []).every(m => u.has(m)); }
     } catch (_) { ok = false; }
     okCache.set(x, ok); return ok;
 }

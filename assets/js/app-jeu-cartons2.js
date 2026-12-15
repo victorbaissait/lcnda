@@ -260,7 +260,8 @@
     /* ═════════ une partie complète (à appeler depuis l'écran du Pousse-cartons) ═════════ */
     /**
      * g : la partie gardée par les Jeux de la famille ; g.p2 : la partie 2 en cours (créée si besoin, niveau g.cfg.level2 ou le premier) ;
-     * api : celle des Jeux de la famille (esc, save, sub, sidebar, plural, signal, onCleanup). opts : {onPart1: () => …} pour revenir à la partie 1.
+     * api : celle des Jeux de la famille (esc, save, sub, sidebar, plural, signal, onCleanup). opts : {onPart1: () => …} pour revenir à la partie 1,
+     * {onPart3: () => …} pour passer à la partie 3 (le bouton « Partie 3 · 1 780 »).
      */
     function mount(host, g, api, opts = {}) {
         const Pl = P(); if (!Pl || !E()) return;
@@ -343,7 +344,7 @@
                   ${msg ? `<p class="jp-newrec">${esc(msg)}</p>` : ''}
                   ${hintA && !p().finished ? `<p class="jpy-hint">💡 ${esc(stepText(hintA))}</p>` : ''}
                   <p class="jf-small">${esc(i18n('{n} pas · {p} poussées', {n: s.moves, p: s.pushes}))}${s.pulls ? ` · ${esc(i18n('{n} tirages', {n: s.pulls}))}` : ''}</p>
-                  <div class="jdf-acts">${p().finished && nextId(lv.id) ? `<button type="button" class="button small" data-c2-next>${esc(i18n('Niveau suivant'))} ▶</button>` : ''}<button type="button" class="button small secondary" data-c2-restart ${s.moves || s.pulls ? '' : 'disabled'}>↺ ${esc(i18n('Recommencer le niveau'))}</button>${opts.onPart1 ? `<button type="button" class="button small secondary" data-c2-part1>📦 ${esc(i18n('Partie 1 · Classique'))}</button>` : ''}</div>
+                  <div class="jdf-acts">${p().finished && nextId(lv.id) ? `<button type="button" class="button small" data-c2-next>${esc(i18n('Niveau suivant'))} ▶</button>` : ''}<button type="button" class="button small secondary" data-c2-restart ${s.moves || s.pulls ? '' : 'disabled'}>↺ ${esc(i18n('Recommencer le niveau'))}</button>${opts.onPart1 ? `<button type="button" class="button small secondary" data-c2-part1>📦 ${esc(i18n('Partie 1 · Classique'))}</button>` : ''}${opts.onPart3 ? `<button type="button" class="button small secondary" data-c2-part3>📦 ${esc(i18n('Partie 3 · {n}', {n: '1 780'}))}</button>` : ''}</div>
                   ${chaptersHtml(view, solved)}
                   ${levelsHtml(view, lv.id, solved, page)}
                   ${Pl.records.html('cartons', recordKey(lv.id), i18n('Niveau {n}', {n: `${lv.ch}-${rank}`}))}
@@ -359,6 +360,7 @@
             host.querySelector('[data-c2-swap]')?.addEventListener('click', () => go('x'), sig);
             host.querySelector('[data-c2-pull]')?.addEventListener('click', () => { p().pull = !p().pull; draw(); }, sig);
             host.querySelector('[data-c2-part1]')?.addEventListener('click', () => opts.onPart1(), sig);
+            host.querySelector('[data-c2-part3]')?.addEventListener('click', () => opts.onPart3(), sig);
             let st = null, moved = false;
             board?.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !moved) walkTo(Number(b.dataset.i)); }, sig);
             board?.addEventListener('pointerdown', e => { st = {x: e.clientX, y: e.clientY}; moved = false; }, sig);

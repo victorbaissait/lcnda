@@ -394,7 +394,7 @@ if (require.main === module) {
             const e2 = evaluate(m, P.max, P.climbMs || 1500); if (!e2 || !e2.ok || !usesMech(m, e2)) continue;
             if (e2.diff >= ev.diff) { lv = m; ev = e2; }
         }
-        if (has('fuite')) { const t2 = tighten(lv, P.max, P.slack); if (!t2) { fails.eau++; continue; } lv = t2; ev = evaluate(lv, P.max * 2, 6000); if (!ev || !ev.ok) { fails.eau++; continue; } }
+        if (has('fuite')) { const t2 = tighten(lv, P.max, P.slack); if (!t2) { fails.eau++; continue; } lv = t2; ev = evaluate(lv, P.max * 2, 6000); if (!ev || !ev.ok || !usesMech(lv, ev)) { fails.eau++; continue; } } // la solution resserrée doit encore se servir de chaque mécanisme
         if (!needsMech(lv, ev, P.max * 2)) { fails.post++; continue; }
         const now = Date.now();
         const rec = {mech: MECH, x: Math.round(x * 100) / 100, ...lv, sol: E.pack(ev.path), diff: Math.round(ev.diff * 10) / 10, push: ev.st.pushes + ev.st.rpushes + ev.st.rots, moves: ev.st.moves, n: ev.n, st: ev.st, secs: Math.round((now - tLast) / 100) / 10};

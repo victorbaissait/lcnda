@@ -57,15 +57,35 @@
      * et g.p2 (l'état de la partie 2). Records inchangés : « n{id} » (partie 1), « p2:{id} » (partie 2). Le changement de partie
      * remonte le corps de la partie sans recharger : chaque corps a son propre AbortController, arrêté au changement ou à la sortie. */
     const C2 = () => window.LCNDA_CARTONS2_UI;
-    const cleanPart = v => (Number(v) === 2 && C2() ? 2 : 1);
+    /* 📦 Partie 3 · Les réserves en mouvement (app-jeu-cartons3*.js, chargés avant ce fichier) : réglage cfg.level3 (« p3-c04-017 »),
+     * partie gardée g.p3 (et g.p3home : l'accueil de la partie 3) ; records « p3:{id} ». Même changement de partie que la partie 2. */
+    const C3 = () => window.LCNDA_CARTONS3_UI;
+    const cleanPart = v => (Number(v) === 2 && C2() ? 2 : Number(v) === 3 && C3() ? 3 : 1);
     const cleanLevel2 = v => (C2() ? C2().cleanId(String(v || '')) : String(v || '').slice(0, 40));
+    const cleanLevel3 = v => (C3() ? C3().cleanId(String(v || '')) : String(v || '').slice(0, 40));
     /** la partie 1 est-elle gagnée (tous les cartons sur un emplacement) ? */
     const won1 = g => !!g.s && Array.isArray(g.s.boxes) && g.s.boxes.every(b => g.s.map[b] === '.');
     let sokoH = null;
     const lv2Seg = id => { const U = C2(), lv = U.level(U.cleanId(id)); return sokoSeg ? sokoSeg('level2', U.levelsOfChapter(lv.ch).map((l, k) => [l.id, String(k + 1)]), lv.id) : ''; };
+    /** partie 3 : les pages de 20 du chapitre, puis les niveaux de la page */
+    const lv3Seg = id => {
+        const U = C3(), lv = U.level(U.cleanId(id)); if (!sokoSeg || !lv) return '';
+        const L = U.levelsOfChapter(lv.ch), pg = U.pagesOf(lv.ch), k = lv.rank - 1, [a, b] = pg.find(([x, y]) => k >= x && k <= y) || pg[0];
+        return `${pg.length > 1 ? `<div class="jso-pages">${sokoSeg('lv3page', pg.map(([x, y]) => [L[x].id, `${x + 1}–${y + 1}`]), L[a].id)}</div>` : ''}${sokoSeg('level3', L.slice(a, b + 1).map((l, j) => [l.id, String(a + j + 1)]), lv.id)}`;
+    };
     function sokoFields(c, h) {
         sokoH = h; sokoSeg = h.seg;
-        const part = cleanPart(c.part), partRow = C2() ? `<div class="jf-row"><span class="jf-lab">📦 ${h.esc(i18n('Partie 1 ou 2'))}</span>${h.seg('part', [[1, h.esc(i18n('Partie 1 · Classique'))], [2, h.esc(i18n('Partie 2 · Salles spéciales'))]], part)}</div>` : '';
+        const part = cleanPart(c.part), partRow = C2() ? `<div class="jf-row"><span class="jf-lab">📦 ${h.esc(i18n(C3() ? 'Partie 1, 2 ou 3' : 'Partie 1 ou 2'))}</span>${h.seg('part', [[1, h.esc(i18n('Partie 1 · Classique'))], [2, h.esc(i18n('Partie 2 · Salles spéciales'))], ...(C3() ? [[3, h.esc(i18n('Partie 3 · Les réserves en mouvement'))]] : [])], part)}</div>` : '';
+        if (part === 3 && !C3().loaded()) { // les niveaux de la partie 3 se chargent à la demande, comme ceux de la partie 2
+            C3().ensure().then(ok => { if (!ok) return; document.querySelectorAll('[data-c3-wait]').forEach(el => { const box = el.closest('[data-jf-fields]'); if (box && cleanPart(c.part) === 3) box.innerHTML = sokoFields(c, h); }); });
+            return `${partRow}<p class="muted jf-small" data-c3-wait role="status">⏳ ${h.esc(i18n('On prépare les réserves en mouvement…'))}</p>${hintsHtml(c, h)}`;
+        }
+        if (part === 3) {
+            const U = C3(), lv = U.level(U.cleanId(c.level3));
+            return `${partRow}<div class="jf-row"><span class="jf-lab">🏛 ${h.esc(i18n('Commencer à la salle'))}</span>
+                <div class="jso-tiers">${h.seg('ch3', U.chapters().map(x => [x.n, `${x.icon} ${h.esc(x.title)}`]), lv.ch)}</div>
+                <div class="jdf-lvls" data-c3-lvseg>${lv3Seg(lv.id)}</div></div>${hintsHtml(c, h)}`;
+        }
         if (part === 2 && !C2().loaded()) { // les salles se chargent à la demande : on redessine quand elles sont là
             C2().ensure().then(ok => { if (!ok) return; document.querySelectorAll('[data-c2-wait]').forEach(el => { const box = el.closest('[data-jf-fields]'); if (box && cleanPart(c.part) === 2) box.innerHTML = sokoFields(c, h); }); });
             return `${partRow}<p class="muted jf-small" data-c2-wait role="status">⏳ ${h.esc(i18n('On prépare les salles spéciales…'))}</p>${hintsHtml(c, h)}`;
@@ -84,20 +104,24 @@
     }
     J().register({
         key: 'cartons', short: 'Pousse-cartons', icon: '📦', label: '📦 Pousse-cartons des archives', title: 'Pousse-cartons des archives', eyebrow: 'POUSSE-CARTONS',
-        desc: C2() ? 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux + 1 820 salles spéciales, du plus simple au plus rusé.' : 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux, du plus simple au plus rusé.',
+        desc: C3() ? 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux + 1 820 salles spéciales + 1 780 réserves en mouvement, du plus simple au plus rusé.' : C2() ? 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux + 1 820 salles spéciales, du plus simple au plus rusé.' : 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux, du plus simple au plus rusé.',
         rulesHint: 'Flèches ou glisser du doigt ; on pousse un carton à la fois. Les règles complètes sont dans le « ? » de la partie.',
         namePh: 'Ex : Le rangement du grenier', fieldsTitle: 'Les niveaux',
         scope: false, players: {min: 1, max: 1, def: 1},
-        defaults: () => ({level: 0, hints: 3, part: 1, level2: ''}),
-        clean: c => ({...c, level: E().soko.cleanId(c.level), hints: cleanHints(c.hints), part: cleanPart(c.part), level2: cleanLevel2(c.level2)}), // level : un id (les anciens numéros 0…259 en sont)
+        defaults: () => ({level: 0, hints: 3, part: 1, level2: '', level3: ''}),
+        clean: c => ({...c, level: E().soko.cleanId(c.level), hints: cleanHints(c.hints), part: cleanPart(c.part), level2: cleanLevel2(c.level2), level3: cleanLevel3(c.level3)}), // level : un id (les anciens numéros 0…259 en sont)
         ready: [{k: 'debut', name: 'Pour commencer', hint: 'Niveau 1, avec des conseils', cfg: {level: 0, hints: 10, part: 1}}, {k: 'ruse', name: 'Les plus rusés', hint: 'Niveau 501, sans conseil', cfg: {level: E().soko.idAt(rusePos()), hints: 0, part: 1}},
-            ...(C2() ? [{k: 'salles', name: 'Les salles spéciales', hint: 'Partie 2, la première salle, avec des conseils', cfg: {part: 2, level2: C2().first(), hints: 10}}] : [])],
+            ...(C2() ? [{k: 'salles', name: 'Les salles spéciales', hint: 'Partie 2, la première salle, avec des conseils', cfg: {part: 2, level2: C2().first(), hints: 10}}] : []),
+            ...(C3() ? [{k: 'reserves', name: 'Les réserves en mouvement', hint: 'Partie 3, la première salle, avec des conseils', cfg: {part: 3, level3: C3().first(), hints: 10}}] : [])],
         fieldsHtml: sokoFields,
         onSeg: (k, v, c, form) => {
             if (k === 'hints') c.hints = Number(v);
             if (k === 'part') { c.part = cleanPart(v); const box = form?.querySelector('[data-jf-fields]'); if (box && sokoH) box.innerHTML = sokoFields(c, sokoH); }
             if (k === 'ch2' && C2()) { const l = C2().levelsOfChapter(Number(v))[0]; if (l) { c.level2 = l.id; const box = form?.querySelector('[data-c2-lvseg]'); if (box) box.innerHTML = lv2Seg(l.id); } }
             if (k === 'level2') c.level2 = cleanLevel2(v);
+            if (k === 'ch3' && C3()) { const l = C3().levelsOfChapter(Number(v))[0]; if (l) { c.level3 = l.id; const box = form?.querySelector('[data-c3-lvseg]'); if (box) box.innerHTML = lv3Seg(l.id); } }
+            if (k === 'lv3page' && C3()) { c.level3 = cleanLevel3(v); const box = form?.querySelector('[data-c3-lvseg]'); if (box) box.innerHTML = lv3Seg(c.level3); }
+            if (k === 'level3') c.level3 = cleanLevel3(v);
             if (k === 'level') { c.level = E().soko.cleanId(v); const n = form?.querySelector('[data-jso-num]'); if (n) n.value = numOf(c.level); }
             if (k === 'lvpage') { c.level = E().soko.idAt(Number(v)); sokoSetupSync(c, form); }
             if (k === 'tier') { const t = E().soko.TIERS[Number(v)]; if (t) { c.level = E().soko.idAt(t.from); sokoSetupSync(c, form); } }
@@ -111,7 +135,8 @@
         start: async c => {
             const part = cleanPart(c.part), lv = E().soko.cleanId(c.level);
             if (part === 2 && !(await C2().ensure())) return {error: i18n('Les salles spéciales n’ont pas pu se charger : recharge la page.')};
-            return {lv, s: E().soko.level(lv), hist: [], undos: 0, hintsLeft: c.hints, ms: 0, finished: false, status: i18n('Partie en cours'), part, ...(part === 2 ? {p2: C2().start(cleanLevel2(c.level2))} : {})};
+            if (part === 3 && !(await C3().ensure())) return {error: i18n('Les réserves en mouvement n’ont pas pu se charger : recharge la page.')};
+            return {lv, s: E().soko.level(lv), hist: [], undos: 0, hintsLeft: c.hints, ms: 0, finished: false, status: i18n('Partie en cours'), part, ...(part === 2 ? {p2: C2().start(cleanLevel2(c.level2))} : {}), ...(part === 3 ? {p3: C3().start(cleanLevel3(c.level3))} : {})};
         },
         mount: (host, g, api) => mountCartons(host, g, api),
     });
@@ -125,19 +150,21 @@
             stopCur = () => { if (done) return; done = true; sub.abort(); try { fin?.(); } catch (_) {} };
             const a = {...api, signal: sub.signal, onCleanup: fn => { fin = fn; }};
             g.part = part;
-            if (part === 2) C2().mount(host, g, a, {onPart1: () => switchTo(1)});
-            else mountPart1(host, g, a, C2() ? () => switchTo(2) : null);
+            const to3 = C3() ? () => { g.p3home = !g.p3; switchTo(3); } : null; // la première fois : l'accueil de la partie 3
+            if (part === 3) C3().mount(host, g, a, {onPart1: () => switchTo(1), onPart2: C2() ? () => switchTo(2) : null});
+            else if (part === 2) C2().mount(host, g, a, {onPart1: () => switchTo(1), onPart3: to3});
+            else mountPart1(host, g, a, C2() ? () => switchTo(2) : null, to3);
         };
         function switchTo(part) {
             stopCur?.(); part = cleanPart(part);
             if (g.cfg) g.cfg.part = part; // « Rejouer » reste dans la même partie
-            g.finished = part === 2 ? !!g.p2?.finished : won1(g); g.status = g.finished ? g.status : i18n('Partie en cours');
+            g.finished = part === 3 ? !!g.p3?.finished : part === 2 ? !!g.p2?.finished : won1(g); g.status = g.finished ? g.status : i18n('Partie en cours');
             open(part); api.save(); api.sidebar();
         }
         open(cleanPart(g.part));
     }
     /** la partie 1 (le corps d'avant, inchangé) ; onPart2 : le bouton « Partie 2 · Salles spéciales » */
-    function mountPart1(host, g, api, onPart2) {
+    function mountPart1(host, g, api, onPart2, onPart3) {
         {
             const {esc} = api, c = g.cfg, Pl = P(), S = () => E().soko;
             let hint = null, msg = '', bump = false, view = pageOf(S().posOf(g.lv || 0))[0]; // view : la place du début de la page montrée dans « Les niveaux »
@@ -214,7 +241,7 @@
                       ${msg ? `<p class="jp-newrec">${esc(msg)}</p>` : ''}
                       ${hint && !over() ? `<p class="jpy-hint">💡 ${esc(i18n('Essaie {dir}.', {dir: `${ARROW[hint]} ${i18n(DIR_TXT[hint])}`}))}</p>` : ''}
                       <p class="jf-small">${esc(i18n('{n} pas · {p} poussées', {n: s.moves, p: s.pushes}))}</p>
-                      <div class="jdf-acts">${over() && pos() < S().count - 1 ? `<button type="button" class="button small" data-jso-next>${esc(i18n('Niveau suivant'))} ▶</button>` : ''}<button type="button" class="button small secondary" data-jso-restart ${s.moves ? '' : 'disabled'}>↺ ${esc(i18n('Recommencer le niveau'))}</button>${onPart2 ? `<button type="button" class="button small secondary" data-jso-part2>🏛 ${esc(i18n('Partie 2 · Salles spéciales'))}</button>` : ''}</div>
+                      <div class="jdf-acts">${over() && pos() < S().count - 1 ? `<button type="button" class="button small" data-jso-next>${esc(i18n('Niveau suivant'))} ▶</button>` : ''}<button type="button" class="button small secondary" data-jso-restart ${s.moves ? '' : 'disabled'}>↺ ${esc(i18n('Recommencer le niveau'))}</button>${onPart2 ? `<button type="button" class="button small secondary" data-jso-part2>🏛 ${esc(i18n('Partie 2 · Salles spéciales'))}</button>` : ''}${onPart3 ? `<button type="button" class="button small secondary" data-jso-part3>📦 ${esc(i18n('Partie 3 · {n}', {n: '1 780'}))}</button>` : ''}</div>
                       <p class="jf-lab jf-small">${esc(i18n('Les niveaux'))}</p>
                       <div class="jdf-lvls jso-tabs" role="group" aria-label="${esc(i18n('Les paliers'))}">${S().TIERS.map((t, k) => { const [a, b] = tierSpan(k), on = view >= a && view <= b; let n = 0; for (let x = a; x <= b; x++) if (solved(S().idAt(x))) n++; return `<button type="button" class="${on ? 'is-active' : ''}" data-jso-tier="${k}" aria-pressed="${on}" title="${esc(i18n('Niveaux {range} : {n} réussis sur {total}', {range: tierRange(k), n, total: b - a + 1}))}">${esc(i18n(t.name, {ctx: 'palier'}))} <small>${tierRange(k)}</small></button>`; }).join('')}</div>
                       ${(() => { const pg = pagesOf(S().tierOf(view)); return pg.length > 1 ? `<div class="jdf-lvls jso-tabs jso-pages" role="group" aria-label="${esc(i18n('Les pages du palier'))}">${pg.map(([a, b]) => { let n = 0; for (let x = a; x <= b; x++) if (solved(S().idAt(x))) n++; return `<button type="button" class="${a === view ? 'is-active' : ''}" data-jso-page="${a}" aria-pressed="${a === view}" title="${esc(i18n('Niveaux {range} : {n} réussis sur {total}', {range: span(a, b), n, total: b - a + 1}))}">${span(a, b)}${n === b - a + 1 ? ' ✓' : ''}</button>`; }).join('')}</div>` : ''; })()}
@@ -236,6 +263,7 @@
                 host.querySelector('[data-jso-next]')?.addEventListener('click', () => setLevel(S().idAt(pos() + 1)), sig);
                 host.querySelector('[data-jso-restart]')?.addEventListener('click', restart, sig);
                 host.querySelector('[data-jso-part2]')?.addEventListener('click', () => onPart2(), sig);
+                host.querySelector('[data-jso-part3]')?.addEventListener('click', () => onPart3(), sig);
                 board.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !moved) walkTo(Number(b.dataset.i)); }, sig);
                 let st = null, moved = false;
                 board.addEventListener('pointerdown', e => { st = {x: e.clientX, y: e.clientY}; moved = false; }, sig);
