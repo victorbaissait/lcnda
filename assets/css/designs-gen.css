@@ -4285,6 +4285,10 @@
 :root[data-lc-density] .h-be-tgs{gap:calc(3px * var(--lc-sp))}
 :root .h-be-tg:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-be-tg{padding:0 calc(4px * var(--lc-sp))}
+:root[data-lc-density] .h-be-filter>button{padding:0 calc(6px * var(--lc-sp))}
+@media (max-width:520px){
+  :root[data-lc-density] .h-be-filter>button{padding:0 calc(3px * var(--lc-sp))}
+}
 :root .mb-gone:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .mb-gone{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 /* champs-plus.css */
@@ -9294,6 +9298,47 @@
 :root .ap3-side-g section:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ap3-side-g section{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ap3-prefs{gap:calc(6px * var(--lc-sp))}
+/* atelier-registre.css */
+:root[data-lc-density] .atr-pane{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .atr-sum{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atr-chip{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atr-chip{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .atr-tools{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atr-legend{gap:calc(4px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .atr-legend span{gap:calc(5px * var(--lc-sp))}
+:root[data-lc-density] .atr-chartbox{padding:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atr-nav{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .atr-alerts{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .atr-alert{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .atr-alert{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .atr-evs{padding-left:calc(18px * var(--lc-sp))}
+:root[data-lc-density] .atr-acts{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atr-table th,:root[data-lc-density] .atr-table td,:root[data-lc-density] .atr-not-t th,:root[data-lc-density] .atr-not-t td{padding:calc(3px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atr-actlist{padding-left:calc(18px * var(--lc-sp))}
+:root[data-lc-density] .atr-actlist{gap:calc(3px * var(--lc-sp))}
+:root[data-lc-density] .atr-colors{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .atr-color{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .atr-f{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .atr-pins{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .atr-pin{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .atr-pin{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atr-not-grid{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .atr-not-list{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atr-not-item{gap:calc(2px * var(--lc-sp))}
+:root[data-lc-density] .atr-not-item{padding:calc(7px * var(--lc-sp)) calc(9px * var(--lc-sp))}
+:root[data-lc-density] .atr-not-main{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .atr-not-h{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .atr-not-bar{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atr-rep{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .atr-rep{margin-top:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .atr-rep-h{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atr-rep-line{padding:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .atr-rep-line legend{padding:0 calc(4px * var(--lc-sp))}
+:root[data-lc-density] .atr-rep-grid{gap:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atr-rep-acts{gap:calc(6px * var(--lc-sp))}
+@media (max-width: 600px){
+  :root[data-lc-density] .atr-chartbox{padding:calc(2px * var(--lc-sp))}
+}
 /* atelier-pages-noms.css */
 :root[data-lc-density] .apn-bar{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .apn-rows{gap:calc(10px * var(--lc-sp))}

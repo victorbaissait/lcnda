@@ -5303,6 +5303,19 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root.lc-frame .ap3-tw, :root .ap3-tw:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .ap3-tw.is-linked, :root .ap3-tw.is-linked:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--ap3-add)}
 :root.lc-frame .ap3-side-g section, :root .ap3-side-g section:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
+/* atelier-registre.css */
+:root.lc-frame .atr-chip, :root .atr-chip:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--atr-ink)}
+:root.lc-frame .atr-chip i, :root .atr-chip i:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .atr-legend i, :root .atr-legend i:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--atr-ink)}
+:root.lc-frame .atr-chip.is-peak, :root .atr-chip.is-peak:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--atr-peak)}
+:root.lc-frame .atr-chartbox, :root .atr-chartbox:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--atr-ink)}
+:root.lc-frame .atr-alert, :root .atr-alert:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--atr-ink);border-left:6px solid var(--atr-peak)}
+:root.lc-frame .atr-table th, :root .atr-table th:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .atr-table td, :root .atr-table td:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .atr-not-t th, :root .atr-not-t th:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .atr-not-t td, :root .atr-not-t td:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--atr-ink)}
+:root.lc-frame .atr-map, :root .atr-map:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--atr-ink)}
+:root.lc-frame .atr-pin, :root .atr-pin:is([data-lc-lines], [data-lc-lines] *) {border:1px solid transparent}
+:root.lc-frame .atr-pin.is-on, :root .atr-pin.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--atr-ink)}
+:root.lc-frame .atr-not-item, :root .atr-not-item:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--atr-ink)}
+:root.lc-frame .atr-not-item.is-unknown, :root .atr-not-item.is-unknown:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
+:root.lc-frame .atr-rep-line, :root .atr-rep-line:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--atr-ink)}
 /* atelier-pages-noms.css */
 :root.lc-frame .apn-img img, :root .apn-img img:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line2,var(--apn-line) )}
 :root.lc-frame .apn-txt, :root .apn-txt:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}

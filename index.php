@@ -30,7 +30,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/app.css?v=313">
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=2">
-    <link rel="stylesheet" href="assets/css/heritage.css?v=303">
+    <link rel="stylesheet" href="assets/css/heritage.css?v=304">
     <link rel="stylesheet" href="assets/css/champs-plus.css?v=2"><!-- 🧩 champs des blocs : palette en catégories, ⚙ Ranger, nouvelles sortes (heritage-champs-*.js) -->
     <link rel="stylesheet" href="assets/css/champs-plus-3.css?v=2"><!-- 🧩 champs 📝 textes et 🖼️ médias (heritage-champs-textes.js, heritage-champs-medias.js) -->
     <link rel="stylesheet" href="assets/css/recueil-etat.css?v=12">
@@ -283,8 +283,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=57" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=106" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=58" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=107" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1314,7 +1314,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=193"></script>
+<script src="assets/js/app-i18n.js?v=194"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=14" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1870,7 +1870,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-atelier-aides.js?v=3" defer></script>
 <script src="assets/js/heritage-atelier-plus2-data.js?v=1" defer></script>
 <script src="assets/js/heritage-atelier-plus2.js?v=2" defer></script><!-- 📜 Atelier, outils en plus (2) : mots d’autrefois, latin, lettres du scribe, voix, résumé, seconde lecture, relevé, objectif (lib/atelier_plus2.php) -->
-<script src="assets/js/heritage-atelier-registre.js?v=1" defer></script><!-- 📚 un registre entier : 📈 statistiques et pics, 🗺 carte des lieux, 📒 répertoire des notaires (lib/atelier_registre.php) -->
+<script src="assets/js/heritage-atelier-registre.js?v=2" defer></script><!-- 📚 un registre entier : 📈 statistiques et pics, 🗺 carte des lieux, 📒 répertoire des notaires (lib/atelier_registre.php) -->
 <script src="assets/js/heritage-atelier-plus3-data.js?v=2" defer></script>
 <script src="assets/js/heritage-atelier-plus3.js?v=4" defer></script><!-- 📜 Atelier, outils en plus (3) : plan, personnes et croquis, rayé / ajout / marge, mots douteux, dictée, relevé comparé, actes jumeaux (lib/atelier_plus3.php) -->
 <script src="assets/js/heritage-atelier-pages-noms-data.js?v=1" defer></script>

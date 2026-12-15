@@ -2298,7 +2298,6 @@
  "{n} acte(s) relevé(s), {d} dans la base": "{n} akte(n) genoteerd, {d} in de database",
  "{n} acte(s) relié(s) à la fiche.": "{n} akte(n) gekoppeld aan de fiche.",
  "{n} actes": "{n} akten",
- "{n} actes sans date lisible ne comptent pas dans les courbes.": "{n} akten zonder leesbare datum tellen niet mee in de curven.",
  "{n} actes transcrits": "{n} getranscribeerde akten",
  "{n} actes trouvés": "{n} akten gevonden",
  "{n} actualités": "{n} nieuwsberichten",
@@ -15290,6 +15289,10 @@
  "Acte retiré du relevé": "Akte uit de lijst verwijderd",
  "Acte révélé": "Ontwikkelde akte",
  "acte sans année": "akte zonder jaar",
+ "acte sans date lisible": {
+  "one": "akte zonder leesbare datum",
+  "other": "akten zonder leesbare datum"
+ },
  "Acte sans titre": "Akte zonder titel",
  "Acte sans titre (importé le {d})": "Akte zonder titel (geïmporteerd op {d})",
  "Acte suivant": "Volgende akte",
@@ -49058,6 +49061,7 @@
  "Hors de ma généalogie": "Buiten mijn stamboom",
  "Hors de Paris (Boulogne-Billancourt pour l’instant ; Paris est dans la boussole des rues).": "Buiten Parijs (voorlopig Boulogne-Billancourt; Parijs staat in het straatkompas).",
  "Hors de ses années": "Buiten de levensjaren",
+ "Hors des courbes : {x}.": "Niet in de curven: {x}.",
  "hors des frontières connues": "buiten de bekende grenzen",
  "Hors des frontières connues": "Buiten de bekende grenzen",
  "Hors des valeurs connues.": "Buiten de bekende waarden.",

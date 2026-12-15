@@ -2300,7 +2300,6 @@
  "{n} acte(s) relevé(s), {d} dans la base": "{n} ato(s) registado(s), {d} na base",
  "{n} acte(s) relié(s) à la fiche.": "{n} registo(s) ligado(s) à ficha.",
  "{n} actes": "{n} atos",
- "{n} actes sans date lisible ne comptent pas dans les courbes.": "{n} atos sem data legível não contam nas curvas.",
  "{n} actes transcrits": "{n} registos transcritos",
  "{n} actes trouvés": "{n} atos encontrados",
  "{n} actualités": "{n} notícias",
@@ -15349,6 +15348,11 @@
  "Acte retiré du relevé": "Ato retirado do levantamento",
  "Acte révélé": "Ato revelado",
  "acte sans année": "registo sem ano",
+ "acte sans date lisible": {
+  "one": "ato sem data legível",
+  "other": "atos sem data legível",
+  "many": "atos sem data legível"
+ },
  "Acte sans titre": "Ato sem título",
  "Acte sans titre (importé le {d})": "Registo sem título (importado a {d})",
  "Acte suivant": "Registo seguinte",
@@ -49434,6 +49438,7 @@
  "Hors de ma généalogie": "Fora da minha genealogia",
  "Hors de Paris (Boulogne-Billancourt pour l’instant ; Paris est dans la boussole des rues).": "Fora de Paris (Boulogne-Billancourt por agora; Paris está na bússola das ruas).",
  "Hors de ses années": "Fora dos seus anos",
+ "Hors des courbes : {x}.": "Fora das curvas: {x}.",
  "hors des frontières connues": "fora das fronteiras conhecidas",
  "Hors des frontières connues": "Fora das fronteiras conhecidas",
  "Hors des valeurs connues.": "Fora dos valores conhecidos.",

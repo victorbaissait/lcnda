@@ -166,7 +166,7 @@
                 <p class="atr-legend">${SER.map(([s, l]) => `<span><i style="background:${C[s]}"></i>${esc(i18n(l))}</span>`).join('')}${st.mode !== 'moy' ? `<span><i style="background:${C.peak}"></i>${esc(st.mode === 'month' ? i18n('mois au moins 3 fois au-dessus de l’habitude') : i18n('pic de sépultures'))}</span>` : ''}</p>
                 <div class="atr-chartbox" data-atr-chart>${chartHtml()}</div><p class="atr-bubble muted" data-atr-bubble role="status" aria-live="polite"></p>${lentHint()}
                 ${st.mode === 'month' ? `<p class="muted">${esc(i18n('Un clic sur une barre montre ses actes.'))}</p>` : ''}
-                ${D.nodate ? `<p class="muted">${esc(i18n('{n} actes sans date lisible ne comptent pas dans les courbes.', {n: D.nodate}))}</p>` : ''}
+                ${D.nodate ? `<p class="muted">${esc(i18n('Hors des courbes : {x}.', {x: plural(D.nodate, 'acte sans date lisible', 'actes sans date lisible')}))}</p>` : ''}
                 <div class="atr-alerts">${(D.peaks || []).map(peakHtml).join('')}</div>${tableHtml()}`;
         }
         paint();

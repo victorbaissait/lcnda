@@ -6196,7 +6196,9 @@ button.lb-acts-chip.is-unlinked{border-style:dashed}
 .h-be-targets small{flex-basis:100%}
 .h-be-tgs{display:inline-flex;gap:3px;vertical-align:middle}
 .h-be-tg{display:inline-block;border:1px solid var(--ink,#111);padding:0 4px;line-height:1.4}
-.h-be-filter{margin:.6rem 0;flex-wrap:wrap}
+.h-be-filter{margin:.6rem 0;display:flex;flex-wrap:nowrap} /* « Tous · Personnes · Enquêtes · Fiches » : toujours sur une seule ligne */
+.h-be-filter>button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+@media (max-width:520px){.h-be-filter>button{font-size:11px;padding:0 3px}}
 .h-be-part.is-bad{border-color:#c0392b}
 .h-be-part .h-be-field-head{flex-wrap:wrap}.h-be-part .h-be-field-head input{min-width:8rem}.h-be-part .h-be-field-head .h-row-actions{margin-left:auto}
 .h-be-warn{color:#b5523b;margin:.2rem 0 0;font-size:.9em}

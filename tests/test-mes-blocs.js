@@ -160,6 +160,13 @@ echo json_encode(['e' => $e, 'part' => $asPart, 'f' => $f['kit'] ?? null, 'gone'
             assert.ok(!await p.$(`#workspace [data-be-block="${d.id}"]`), 'filtre Fiches : caché');
             await p.click('#workspace [data-be-filter="enquete"]'); await sleep(500); assert.ok(await p.$(`#workspace [data-be-block="${d.id}"]`));
             await p.click('#workspace [data-be-filter=""]'); await sleep(400);
+            // « Tous · Personnes · Enquêtes · Fiches » : sur une seule ligne, en grand comme à 390 px
+            for (const w of [1440, 390]) {
+                await p.setViewportSize({width: w, height: 900}); await sleep(250);
+                const tops = await p.$$eval('#workspace .h-be-filter > button', bs => bs.map(b => Math.round(b.getBoundingClientRect().top)));
+                assert.ok(tops.length === 4 && new Set(tops).size === 1, `filtre sur une ligne à ${w} px : ${tops}`);
+            }
+            await p.setViewportSize({width: 1440, height: 900});
             // dans l'enquête
             await p.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, ID.inv);
             await p.waitForSelector('.investigation-detail [data-enq-grid]', {timeout: 20000}); await sleep(400);

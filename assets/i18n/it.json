@@ -2300,7 +2300,6 @@
  "{n} acte(s) relevé(s), {d} dans la base": "{n} atto/i trascritto/i, {d} nella base",
  "{n} acte(s) relié(s) à la fiche.": "{n} atto/i collegato/i alla scheda.",
  "{n} actes": "{n} atti",
- "{n} actes sans date lisible ne comptent pas dans les courbes.": "{n} atti senza data leggibile non contano nelle curve.",
  "{n} actes transcrits": "{n} atti trascritti",
  "{n} actes trouvés": "{n} atti trovati",
  "{n} actualités": "{n} notizie",
@@ -15349,6 +15348,11 @@
  "Acte retiré du relevé": "Atto tolto dalla trascrizione",
  "Acte révélé": "Atto rivelato",
  "acte sans année": "atto senza anno",
+ "acte sans date lisible": {
+  "one": "atto senza data leggibile",
+  "other": "atti senza data leggibile",
+  "many": "atti senza data leggibile"
+ },
  "Acte sans titre": "Atto senza titolo",
  "Acte sans titre (importé le {d})": "Atto senza titolo (importato il {d})",
  "Acte suivant": "Atto successivo",
@@ -49434,6 +49438,7 @@
  "Hors de ma généalogie": "Fuori dalla mia genealogia",
  "Hors de Paris (Boulogne-Billancourt pour l’instant ; Paris est dans la boussole des rues).": "Fuori Parigi (per ora Boulogne-Billancourt; Parigi è nella bussola delle strade).",
  "Hors de ses années": "Fuori dai suoi anni",
+ "Hors des courbes : {x}.": "Escluso dalle curve: {x}.",
  "hors des frontières connues": "fuori dai confini noti",
  "Hors des frontières connues": "Fuori dai confini noti",
  "Hors des valeurs connues.": "Fuori dai valori noti.",

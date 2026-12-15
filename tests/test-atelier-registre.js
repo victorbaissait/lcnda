@@ -85,6 +85,20 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
         const toasts = () => p.evaluate(() => [...document.querySelectorAll('.ui-toast')].map(x => x.textContent).join(' | '));
         const undoToast = re => p.evaluate(src => { const r = new RegExp(src); const x = [...document.querySelectorAll('.ui-toast')].reverse().find(y => r.test(y.textContent)); const b = x && [...x.querySelectorAll('button')].find(z => /Annuler/.test(z.textContent)); if (b) b.click(); return !!b; }, re.source);
         const closeDialogs = () => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+        /** 📐 l'atelier de mise en page s'ouvre pour de bon, avec le dessin dedans (une image PNG non vide, cadre du titre et de la légende) */
+        const layoutOpened = async (click, title) => {
+            await p.evaluate(() => document.querySelectorAll('dialog.ly-editor').forEach(d => { d.close(); d.remove(); }));
+            await click();
+            await p.waitForSelector('dialog.ly-editor[open] [data-ly-board] image', {state: 'attached', timeout: 20000}); await sleep(300);
+            const r = await p.evaluate(() => { const d = document.querySelector('dialog.ly-editor[open]'); const im = [...d.querySelectorAll('[data-ly-board] image')].map(i => i.getAttribute('href') || '');
+                return {name: d.querySelector('[data-ly-name]')?.value || '', board: d.querySelector('[data-ly-board]').textContent.replace(/\s+/g, ' '), img: im.find(s => /^data:image\/png/.test(s)) || '', nimg: im.length}; });
+            assert.ok(r.img.length > 2000, `une vraie image dans le cadre (${r.nimg} image(s), ${r.img.length} octets)`);
+            const px = await p.evaluate(src => new Promise(ok => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const D = g.getImageData(0, 0, c.width, c.height).data; let dark = 0; for (let i = 0; i < D.length; i += 4) if (D[i] + D[i + 1] + D[i + 2] < 600) dark++; ok({w: c.width, dark}); }; im.onerror = () => ok({w: 0, dark: 0}); im.src = src; }), r.img);
+            assert.ok(px.w > 300 && px.dark > 500, `le dessin n’est pas une page blanche (${JSON.stringify(px)})`);
+            assert.match(r.name, title); assert.match(r.board, title);
+            await p.evaluate(() => document.querySelectorAll('dialog.ly-editor').forEach(d => { d.close(); d.remove(); }));
+            return r;
+        };
         const dlg = 'dialog[open].atr-dlg';
 
         /* ═════════ 📈 statistiques ═════════ */
@@ -152,6 +166,16 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
             assert.ok(await p.locator('dialog[open] [data-tx4b-releve]').count());
         });
 
+        await t('📐 la courbe « Courbes et pics » → « Améliorer dans l’atelier de mise en page » : l’atelier s’ouvre avec la courbe dedans', async () => {
+            await closeDialogs();
+            await p.evaluate(() => window.LCNDA_EXT.atelierRegistre.openStats({recueil: 1, title: 'Registre de Sancoins 1705-1712'}));
+            await p.waitForSelector(`${dlg} [data-atr-layout]`, {timeout: 20000});
+            assert.match((await p.textContent(dlg)).replace(/\s+/g, ' '), /Hors des courbes : 1 acte sans date lisible\./, 'au singulier pour 1');
+            const r = await layoutOpened(() => p.click(`${dlg} [data-atr-layout]`), /Registre de Sancoins 1705-1712 · Par année/);
+            assert.match(r.board, /Baptêmes : 21/);
+            await closeDialogs();
+        });
+
         /* ═════════ 📋 relevé ═════════ */
         await t('📋 relevé d’un recueil : est-il prêt ? (vue sans acte, actes pas relus, sans date) ; ordre par date ou par vue ; colonne « Relu »', async () => {
             const R = await api('atelier_registre', {op: 'ready', scope: 'recueil', recueil: 1});
@@ -183,6 +207,14 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
             const r2 = await api('atelier_registre', {op: 'places', names: 'Valombre-le-Haut'}); assert.equal(r2.places['Valombre-le-Haut'].id, 3);
             await post('atelier_registre_write', {op: 'place_alias', name: 'Valombre-le-Haut', place_id: al.prev || 0});
             assert.equal((await api('atelier_registre', {op: 'places', names: 'Valombre-le-Haut'})).places['Valombre-le-Haut'], null);
+            await p.evaluate(() => document.querySelector('#atr-test-map')?.remove());
+        });
+        await t('📐 la carte des lieux → « Améliorer dans l’atelier de mise en page » : l’atelier s’ouvre avec la carte dedans', async () => {
+            await p.evaluate(() => { const d = document.createElement('div'); d.id = 'atr-test-map'; d.className = 'h-tf-map'; d.style.width = '600px'; document.body.appendChild(d);
+                window.LCNDA_EXT.atelierRegistre.mountPlacesMap(d, {places: [{name: 'Givardon', s: -1, e: -1}, {name: 'Sancoins', s: -1, e: -1}], actPlace: 'Sancoins', text: ''}); });
+            await p.waitForSelector('#atr-test-map [data-atr-maplayout]', {timeout: 15000});
+            const r = await layoutOpened(() => p.click('#atr-test-map [data-atr-maplayout]'), /Les lieux de l’acte/);
+            assert.match(r.board, /Givardon/);
             await p.evaluate(() => document.querySelector('#atr-test-map')?.remove());
         });
         await t('🗺 « 🧭 Ce que l’app a trouvé » → 📍 Lieux : « Liste | Carte », retenu', async () => {
