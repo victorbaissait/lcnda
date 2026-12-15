@@ -247,7 +247,8 @@
                 el.setAttribute('aria-label', T('Carte : molette, pincement ou + − pour zoomer ; glisser ou flèches pour se déplacer'));
             }
             el.dataset.mmReady = '1';
-            this.nb = nbOn(); this.syncNb();
+            this.nbLock = cfg.nb === true; // ◐ imposé (ex. la carte des lieux d'un acte : toujours hors ligne, aucune tuile)
+            this.nb = this.nbLock || nbOn(); this.syncNb();
             this.tileMap = new Map();
             if (live) this.bind();
             this.view = null;
@@ -432,7 +433,7 @@
             this.vec.style.display = this.nb ? '' : 'none';
             if (!this.nb) { this.vec.innerHTML = ''; this.vecAt = null; }
         }
-        setNb(on) { this.nb = !!on; setNb(this.nb); this.syncNb(); this.render(true); }
+        setNb(on) { if (this.nbLock) { this.nb = true; this.syncNb(); return; } this.nb = !!on; setNb(this.nb); this.syncNb(); this.render(true); }
         vecSoon(now) {
             if (now || !this.vecAt) { this.drawVec(); return; }
             // pendant le geste : on déplace le dessin déjà fait, on le refait quand on s'arrête

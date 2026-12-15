@@ -15,7 +15,7 @@ declare(strict_types=1);
  * (titre puis texte), et chacun se modifie dans l'Atelier. Les textes d'avant qui différaient : gardés l'un sous l'autre
  * (migration 102, act_doc_text_merge_all).
  */
-const TRANSCRIPTION_KINDS = ['apreciser', 'naissance', 'bapteme', 'mariage', 'deces', 'sepulture', 'notarial', 'notoriete', 'recensement', 'militaire', 'lettre', 'autre'];
+const TRANSCRIPTION_KINDS = ['apreciser', 'naissance', 'bapteme', 'mariage', 'deces', 'sepulture', 'notarial', 'notoriete', 'recensement', 'militaire', 'lettre', 'autre', 'repertoire']; // 📒 repertoire : une page du répertoire d'un notaire (lib/atelier_registre.php)
 
 function act_transcriptions_ensure(PDO $pdo): void
 {
@@ -286,6 +286,13 @@ function act_transcriptions_page(PDO $pdo, array $q): array
     if (in_array($status, ['todo', 'doing', 'checked', 'done'], true)) { $where[] = "$statusSql = ?"; $args[] = $status; }
     if (!empty($q['zones'])) { $where[] = "COALESCE(json_array_length(t.data_json, '$.zones'), 0) > 0"; }
     if (!empty($q['linked'])) { $where[] = "EXISTS (SELECT 1 FROM json_each(t.data_json, '$.people') j WHERE CAST(json_extract(j.value, '$.person_id') AS INTEGER) > 0)"; }
+    // 📒 Filtrer ▾ → Notaire : les actes notariés (et pages de répertoire) d'un notaire, rangés par lib/atelier_registre.php
+    $notary = mb_substr(trim((string) ($q['notary'] ?? '')), 0, 200);
+    if ($notary !== '') {
+        require_once __DIR__ . '/atelier_registre.php';
+        $nids = atr_notary_act_ids($pdo, $notary);
+        $where[] = $nids ? 't.id IN (' . implode(',', array_map('intval', $nids)) . ')' : '0';
+    }
     $sql = ' FROM act_transcriptions t LEFT JOIN media m ON m.id=t.media_id' . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
     $order = ['recent' => 't.updated_at DESC, t.id DESC', 'old' => 't.updated_at ASC, t.id ASC', 'date' => 'act_year(t.date_text) IS NULL, act_year(t.date_text) ASC, t.date_text ASC, t.id ASC',
         'az' => 't.title COLLATE NOCASE ASC, t.id ASC', 'za' => 't.title COLLATE NOCASE DESC, t.id DESC'][(string) ($q['sort'] ?? '')] ?? 't.updated_at DESC, t.id DESC';
@@ -304,7 +311,9 @@ function act_transcriptions_page(PDO $pdo, array $q): array
     // le nombre de chaque sorte d'acte (pour « Filtrer ▾ »), sur toute la base
     $kindCounts = [];
     foreach ($pdo->query('SELECT kind, count(*) AS n FROM act_transcriptions GROUP BY kind')->fetchAll() as $r) { $kindCounts[(string) $r['kind']] = (int) $r['n']; }
-    return ['items' => $items, 'total' => $total, 'offset' => $offset, 'limit' => $limit, 'kinds' => $kindCounts, 'all' => array_sum($kindCounts)];
+    $notaries = [];
+    if ($offset === 0 && (($kindCounts['notarial'] ?? 0) + ($kindCounts['repertoire'] ?? 0)) > 0) { try { require_once __DIR__ . '/atelier_registre.php'; $notaries = atr_notary_options($pdo); } catch (Throwable $_) { $notaries = []; } }
+    return ['items' => $items, 'total' => $total, 'offset' => $offset, 'limit' => $limit, 'kinds' => $kindCounts, 'all' => array_sum($kindCounts)] + ($notaries ? ['notaries' => $notaries] : []);
 }
 
 /** les transcriptions d'actes faites sur une image (pour la visionneuse) */
@@ -421,7 +430,19 @@ function act_transcription_clean_data(PDO $pdo, $data): array
             $xk = is_array($x) ? (string) ($x['key'] ?? '') : ''; $xl = is_array($x) ? mb_substr(safe_text(is_scalar($x['label'] ?? '') ? (string) ($x['label'] ?? '') : ''), 0, 60) : '';
             if (preg_match('/^x_[a-z0-9_]{1,22}$/', $xk) && $xl !== '' && !in_array($xk, array_column($gx, 'key'), true)) { $gx[] = ['key' => $xk, 'label' => $xl]; }
         }
-        $gabarit = ['kind' => $gb['kind'], 'fields' => (object) $gf] + ($gx ? ['extra' => $gx] : []);
+        // 📒 « Ligne de répertoire » : une ligne du gabarit par ligne de la page (n°, date, nature, parties, droit, renvoi), 300 au plus ;
+        // t : la ligne du texte, ok : les cases vérifiées, link : la minute transcrite reliée (heritage-atelier-registre.js)
+        $gl = [];
+        if ($gb['kind'] === 'repertoire') {
+            foreach (array_slice(is_array($gb['lines'] ?? null) ? $gb['lines'] : [], 0, 300) as $l) {
+                if (!is_array($l)) { continue; }
+                $row = [];
+                foreach (['num', 'date', 'nature', 'parties', 'droit', 'renvoi'] as $lk) { $lv = mb_substr(safe_text(is_scalar($l[$lk] ?? '') ? (string) ($l[$lk] ?? '') : ''), 0, 300); if ($lv !== '') { $row[$lk] = $lv; } }
+                $ok = array_values(array_intersect(is_array($l['ok'] ?? null) ? array_map('strval', $l['ok']) : [], ['num', 'date', 'nature', 'parties', 'droit', 'renvoi']));
+                $gl[] = $row + ($ok ? ['ok' => $ok] : []) + (safe_int($l['t'] ?? 0) > 0 ? ['t' => min(100000, safe_int($l['t']))] : []) + (safe_int($l['link'] ?? 0) > 0 ? ['link' => safe_int($l['link'])] : []);
+            }
+        }
+        $gabarit = ['kind' => $gb['kind'], 'fields' => (object) $gf] + ($gx ? ['extra' => $gx] : []) + ($gl ? ['lines' => $gl] : []);
     }
     // 📜 le texte lu autour de l'acte sur une capture d'écran (« Saint-Amand-Montrond, 1807-1809, N, M, D », « 139 / 268 ») : pour la source
     $frame = mb_substr(safe_text(is_string($data['frame_text'] ?? null) ? $data['frame_text'] : ''), 0, 600);

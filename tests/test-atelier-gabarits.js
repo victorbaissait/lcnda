@@ -152,7 +152,7 @@ echo json_encode([$d['gabarit'] ?? null, $e['gabarit'] ?? null]);`);
             const opts = await p.$$eval(`${D} [data-tx="kind"] option`, o => o.map(x => x.value));
             assert.ok(opts.includes('notoriete'));
             const keys = await p.evaluate(() => window.LCNDA_EXT.txGabarit.G.notoriete.map(x => x[0])); assert.deepEqual(keys, ['date', 'juge', 'personne', 'atteste', 'temoins']);
-            assert.equal(Object.keys(await p.evaluate(() => window.LCNDA_EXT.txGabarit.G)).length, 9, '9 gabarits prêts'); assert.equal(Object.keys(await p.evaluate(() => window.LCNDA_EXT.txGabarit.KIND_NAME)).length, 11, '+ Lettre et Autre, pour ses propres gabarits');
+            assert.equal(Object.keys(await p.evaluate(() => window.LCNDA_EXT.txGabarit.G)).length, 10, '10 gabarits prêts (dont 📒 Répertoire de notaire)'); assert.equal(Object.keys(await p.evaluate(() => window.LCNDA_EXT.txGabarit.KIND_NAME)).length, 12, '+ Lettre et Autre, pour ses propres gabarits');
         });
         await t('réglage « Modèle d’acte » (menu ⋯) : « Texte à trous » → plus d’onglet, « 🧩 Modèle » colle le texte à trous ; retour au gabarit', async () => {
             await p.click(`${D} [data-gab-menu]`); await p.waitForSelector('.ui-actmenu .ui-actmenu-i');

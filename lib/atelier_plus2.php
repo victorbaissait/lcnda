@@ -19,7 +19,7 @@ require_once __DIR__ . '/atelier_idees.php';
 require_once __DIR__ . '/atelier_plus2_data.php';
 
 const TXP2_KIND_LABELS = ['apreciser' => 'À préciser', 'naissance' => 'Naissance', 'bapteme' => 'Baptême', 'mariage' => 'Mariage', 'deces' => 'Décès', 'sepulture' => 'Sépulture',
-    'notarial' => 'Acte notarié', 'notoriete' => 'Acte de notoriété', 'recensement' => 'Recensement', 'militaire' => 'Registre militaire', 'lettre' => 'Lettre', 'autre' => 'Autre'];
+    'notarial' => 'Acte notarié', 'notoriete' => 'Acte de notoriété', 'recensement' => 'Recensement', 'militaire' => 'Registre militaire', 'lettre' => 'Lettre', 'autre' => 'Autre', 'repertoire' => 'Répertoire de notaire'];
 
 function txp2_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): never
 {
@@ -31,7 +31,8 @@ function txp2_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload):
             json_response(match ($op) {
                 'letters' => txp2_letters($pdo, safe_int($_GET['act_id'] ?? 0), (string) ($_GET['hand'] ?? '')),
                 'hand' => txp2_hand($pdo, safe_int($_GET['act_id'] ?? 0), (string) ($_GET['hand'] ?? '')),
-                'releve' => txp2_releve($pdo, (string) ($_GET['scope'] ?? 'act'), safe_int($_GET['act_id'] ?? 0), !empty($_GET['private'])),
+                'releve' => txp2_releve($pdo, (string) ($_GET['scope'] ?? 'act'), safe_int($_GET['act_id'] ?? 0), !empty($_GET['private']),
+                    ['recueil' => safe_int($_GET['recueil'] ?? 0), 'order' => (string) ($_GET['order'] ?? ''), 'relu' => !empty($_GET['relu']), 'skip_unreviewed' => !empty($_GET['skip_unreviewed'])]),
                 'pile' => txp2_pile($pdo, (string) ($_GET['pile'] ?? 'todo'), safe_int($_GET['act_id'] ?? 0), (string) ($_GET['register'] ?? '')),
                 default => throw new LcndaBadInput('Opération inconnue.'),
             });
@@ -202,24 +203,48 @@ function txp2_recent(array $a, int $year): bool
 }
 
 /**
- * GET releve {scope: act|register|all, act_id, private} → {columns: [[clé, nom]], rows: [{…}], hidden: {private, recent}}
+ * GET releve {scope: act|register|recueil|all, act_id, recueil, private, order, relu, skip_unreviewed}
+ *   → {columns: [[clé, nom]], rows: [{…}], hidden: {private, recent, unreviewed}}
  * private : garder aussi les actes où une personne reliée est vivante ou confidentielle, et les actes récents (le choix de la personne).
+ * 📚 scope « recueil » : les actes transcrits sur les pages d'un recueil (lib/recueil_sens.php) ; order : « date » ou « vue »
+ * (sinon l'ordre où on les a faits) ; relu : une colonne « Relu » (oui / non) ; skip_unreviewed : les actes pas relus laissés de côté.
  */
-function txp2_releve(PDO $pdo, string $scope, int $actId, bool $private): array
+function txp2_releve(PDO $pdo, string $scope, int $actId, bool $private, array $opt = []): array
 {
-    $ids = match ($scope) { 'register' => txp2_register_ids($pdo, $actId), 'all' => array_keys(txp2_all_acts($pdo)), default => $actId ? [$actId] : [] };
+    $ids = match ($scope) { 'register' => txp2_register_ids($pdo, $actId), 'all' => array_keys(txp2_all_acts($pdo)),
+        'recueil' => function_exists('recueil_sens_acts') ? array_map(static fn($a) => (int) $a['id'], recueil_sens_acts($pdo, [(int) ($opt['recueil'] ?? 0)])) : [], default => $actId ? [$actId] : [] };
     $hiddenP = []; foreach ($pdo->query("SELECT id FROM persons WHERE COALESCE(is_private,0)=1 OR living_status='living'") as $r) { $hiddenP[(int) $r['id']] = true; }
-    $rows = []; $nPriv = 0; $nRecent = 0; $year = (int) date('Y');
+    if (($opt['order'] ?? '') === 'date') { require_once __DIR__ . '/atelier_registre.php'; }
+    $relu = !empty($opt['relu']); $skipUnrev = !empty($opt['skip_unreviewed']); $order = (string) ($opt['order'] ?? '');
+    $reviews = [];
+    if ($relu || $skipUnrev) { try { foreach ($pdo->query("SELECT act_id, state FROM act_tx_reviews") as $r) { $reviews[(int) $r['act_id']] = (string) $r['state']; } } catch (Throwable $_) { /* pas encore de relecture à plusieurs */ } }
+    $rows = []; $keys = []; $nPriv = 0; $nRecent = 0; $nUnrev = 0; $year = (int) date('Y');
     foreach (array_slice($ids, 0, 5000) as $id) {
         $a = txi_act_row($pdo, (int) $id); if (!$a) { continue; }
         $priv = false; foreach ((array) ($a['data']['people'] ?? []) as $p) { if (is_array($p) && isset($hiddenP[(int) ($p['person_id'] ?? 0)])) { $priv = true; break; } }
         $recent = txp2_recent($a, $year);
         if (!$private && ($priv || $recent)) { if ($priv) { $nPriv++; } else { $nRecent++; } continue; }
-        $rows[] = txp2_releve_row($a);
+        $isRelu = ($reviews[(int) $id] ?? '') === 'done' || in_array((string) ($a['data']['status'] ?? ''), ['checked', 'done'], true);
+        if ($skipUnrev && !$isRelu) { $nUnrev++; continue; }
+        $row = txp2_releve_row($a);
+        if ($relu) { $row['relu'] = $isRelu ? i18n_t('oui') : i18n_t('non'); }
+        $rows[] = $row;
+        if ($order === 'date') {
+            $y = 0; $mo = 0; $d = 0;
+            if (function_exists('atr_date')) { [$y, $mo, $d] = atr_date((string) $a['date_text']); } elseif (preg_match('/\b(1\d{3}|20\d{2})\b/', (string) $a['date_text'], $m)) { $y = (int) $m[1]; }
+            $keys[] = [$y ?: 9999, $mo, $d, (int) $id];
+        } elseif ($order === 'vue') {
+            $reg = is_array($a['data']['reg'] ?? null) ? $a['data']['reg'] : [];
+            $v = (int) ($reg['view'] ?? 0);
+            if (!$v && $scope === 'recueil' && ($rec = txi_recueil_of($pdo, (int) ($a['media_id'] ?? 0)))) { $v = $rec['index'] + 1; }
+            $keys[] = [$v ?: 999999, (int) $id, 0, 0];
+        }
     }
+    if ($keys) { array_multisort($keys, $rows); }
     $cols = [['date', 'Date'], ['type', 'Type d’acte'], ['nom', 'Nom'], ['prenom', 'Prénom'], ['pere', 'Père'], ['mere', 'Mère'], ['conjoint', 'Conjoint'], ['parrain', 'Parrain'], ['marraine', 'Marraine'],
         ['temoins', 'Témoins'], ['lieu', 'Lieu'], ['cote', 'Cote'], ['vue', 'Vue'], ['notes', 'Notes']];
-    return ['columns' => array_map(static fn($c) => [$c[0], i18n_t($c[1])], $cols), 'rows' => $rows, 'hidden' => ['private' => $nPriv, 'recent' => $nRecent], 'total' => count($ids)];
+    if ($relu) { $cols[] = ['relu', 'Relu']; }
+    return ['columns' => array_map(static fn($c) => [$c[0], i18n_t($c[1])], $cols), 'rows' => $rows, 'hidden' => ['private' => $nPriv, 'recent' => $nRecent] + ($skipUnrev ? ['unreviewed' => $nUnrev] : []), 'total' => count($ids)];
 }
 
 /* ═════════ 🎯 21. La pile d'actes du petit objectif ═════════ */

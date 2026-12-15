@@ -41,7 +41,8 @@
     }
 
     /* ─── le dessin ─── */
-    function html(d, {title = '', gapBtn = true} = {}) {
+    const evLine = n => (n.events?.length ? ` ${esc(T('Au même moment :'))} ${n.events.map(e => `${esc(e.icon || '')} <b data-i18n-off>${esc(e.title)}</b>${e.url ? ` ${window.LCNDA_UI?.extLink ? window.LCNDA_UI.extLink(e.url, window.LCNDA_UI.siteName?.(e.url) || '') : ''}` : ''}`).join(' · ')}` : '');
+    function html(d, {title = '', gapBtn = true, curves = false} = {}) {
         if (!d.acts) return `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">💡</span><span class="empty-line-text">${esc(T('Rien à montrer pour l’instant : transcris des actes dans l’Atelier (sur les photos des pages), l’app en tire les années, les noms, les métiers, les lieux.'))}</span></p>`;
         const years = d.years.length ? Array.from({length: d.years[1] - d.years[0] + 1}, (_, i) => d.years[0] + i) : [];
         const max = Math.max(1, ...Object.values(d.by_year).map(k => Object.values(k).reduce((a, b) => a + b, 0)));
@@ -51,11 +52,12 @@
             return `<i style="height:${Math.max(4, tot / max * 100)}%" title="${esc(`${y} : ${Object.entries(k).map(([x, n]) => `${n} ${kindLabel(x)}`).join(', ')}`)}">${Object.entries(k).map(([x, n]) => `<b style="height:${n / tot * 100}%;background:${KIND_COLOR[x] || '#8a8f99'}"></b>`).join('')}</i>`; }).join('')}</div>
             <div class="rsn-hx"><span>${d.years[0]}</span><span>${d.years[1]}</span></div>` : '';
         const notes = opt('remarques') ? d.notes.map((n, i) => n.type === 'gap' ? `<div class="re-msg is-warn">⚠️ <b>${esc(n.from === n.to ? T('{y} : aucun acte', {y: String(n.from)}) : T('{a}-{b} : aucun acte', {a: String(n.from), b: String(n.to)}))}</b> — ${esc(T('registre perdu, ailleurs, ou pas encore transcrit ?'))}${gapBtn ? ` <button type="button" class="button small secondary" data-rsn-gap="${i}">${esc(T('Marquer une lacune'))}</button>` : ''}</div>`
-            : `<div class="re-msg">📈 <b>${esc(T('{y} : {n} décès ou sépultures', {y: String(n.year), n: String(n.n)}))}</b> — ${esc(T('au moins deux fois plus que d’habitude ({m}) : épidémie, disette, guerre ? À vérifier.', {m: String(n.median)}))}</div>`).join('') : '';
+            : `<div class="re-msg">📈 <b>${esc(T('{y} : {n} décès ou sépultures', {y: String(n.year), n: String(n.n)}))}</b> — ${esc(n.events?.length && n.ratio >= 2 ? T('{k} fois plus que d’habitude ({m}).', {k: String(Math.floor(n.ratio)), m: String(n.median)}) : T('au moins deux fois plus que d’habitude ({m}) : épidémie, disette, guerre ? À vérifier.', {m: String(n.median)}))}${evLine(n)}${curves ? ` <button type="button" class="button small secondary" data-rsn-curves="${n.year}">📈 ${esc(T('Voir les courbes'))}</button>` : ''}</div>`).join('') : '';
         const list = (o, max = 8) => Object.entries(o).slice(0, max).map(([k, n]) => `${esc(k)} <small class="muted">(${n})</small>`).join(' · ');
         const row = (k, v) => (v ? `<dt>${esc(T(k))}</dt><dd>${v}</dd>` : '');
         const signTot = d.signs + d.nosign;
-        return `${title}${hist}${notes}<dl class="rf-dl">
+        const tools = curves ? `<div class="rsn-tools"><button type="button" class="button small secondary" data-rsn-curves="">📈 ${esc(T('Courbes et pics'))}</button></div>` : '';
+        return `${title}${tools}${hist}${notes}<dl class="rf-dl">
             ${row('Actes transcrits', String(d.acts))}${row('Sortes d’actes', Object.entries(d.kinds).map(([k, n]) => `${n} ${esc(kindLabel(k))}`).join(' · '))}
             ${row('Personnes citées', esc(T('{n} ({l} reliées à une fiche)', {n: String(d.people), l: String(d.linked)})))}${row('Noms les plus fréquents', list(d.names))}
             ${row('Métiers', list(d.jobs))}${row('Lieux', list(d.places))}${row('Signatures', signTot ? esc(T('{p} % signent ({s} sur {t} actes qui le disent)', {p: String(Math.round(d.signs / signTot * 100)), s: String(d.signs), t: String(signTot)})) : '')}
@@ -78,7 +80,9 @@
     /** le bloc du Résumé d'un recueil */
     function block(ctx, el) {
         const r = ctx.D().recueil;
-        A().api('recueil_sens', {id: r.id}).then(d => { if (!el.isConnected) return; el.innerHTML = html(d); bindGaps(el, d, {recueil: r}); })
+        A().api('recueil_sens', {id: r.id}).then(d => { if (!el.isConnected) return; const AR = ext.atelierRegistre; el.innerHTML = html(d, {curves: !!AR}); bindGaps(el, d, {recueil: r});
+            // 📈 « Courbes et pics » : la même fenêtre que l'Atelier (onglet 📈 Statistiques), calculée sur les pages du recueil (heritage-atelier-registre.js)
+            el.querySelectorAll('[data-rsn-curves]').forEach(b => b.addEventListener('click', () => AR?.openStats({recueil: r.id, title: r.title, focus: Number(b.dataset.rsnCurves) || 0}))); })
             .catch(e => { if (el.isConnected) el.innerHTML = `<p class="muted">${esc(e.message || '')}</p>`; });
         return `${window.LCNDA_UI.spinner(T('Calcul…'))}`;
     }

@@ -179,7 +179,7 @@
         const RO = ext.recueilOnglets, tabs = RO ? RO.tabs(tabs0, D.pages, s.page && s.tab === 'pages' ? 'pages' : '') : tabs0; // 🗂 l'ordre, les montrés, les onglets à moi (heritage-recueil-onglets.js)
         if (!tabs.some(t => t[0] === s.tab)) s.tab = tabs[0][0];
         const own = RO?.custom?.(s.tab) || null;
-        const more = RO?.moreHtml?.() || '';
+        const more = (RO?.moreHtml?.() || '') + (ext.txReleve && !document.body.classList.contains('is-kiosk') ? `<button type="button" data-rc-releve>📋 ${esc(i18n('Relevé pour l’entraide…'))}</button>` : ''); // 📋 le relevé des actes transcrits sur les pages du recueil (heritage-atelier-plus2.js)
         ws.innerHTML = `<section class="page collection-page h-rc h-rc-one">
             <header class="page-header"><div><button type="button" class="back-link" data-rc-back>← Tous les recueils</button><span class="eyebrow">RECUEIL</span><h2>${esc(r.icon || '📚')} ${esc(r.title)}</h2>
                 <p class="muted">${esc([r.service ? (r.service.short_name || r.service.name) : r.place_text, r.fonds, r.reference, r.date_text].filter(Boolean).join(' · ')) || '&nbsp;'}</p></div>
@@ -194,6 +194,7 @@
         sec.querySelector('[data-rc-add]').addEventListener('click', () => addPhotosDialog());
         sec.querySelectorAll('[data-rc-tab]').forEach(b => b.addEventListener('click', () => { s.tab = b.dataset.rcTab; s.page = 0; s.compare = 0; paint(); }));
         sec.querySelector('[data-rc-org]')?.addEventListener('click', () => RO.open(tabs0, () => { if (document.querySelector('.h-rc-one') && st().id === D.recueil.id) paint(); }, k => { s.tab = k; s.page = 0; s.compare = 0; paint(); })); // 🗂 Organiser les onglets
+        sec.querySelector('[data-rc-releve]')?.addEventListener('click', e => { e.target.closest('details')?.removeAttribute('open'); ext.txReleve.open({recueil: {id: D.recueil.id, title: D.recueil.title}}); });
         sec.querySelector('[data-rc-goloose]')?.addEventListener('click', () => { s.tab = 'pages'; s.page = 0; paint(); sec.querySelector('.h-rc-loose')?.scrollIntoView({block: 'center'}); });
         const body = sec.querySelector('.h-rc-body');
         if (s.page && (s.tab === 'pages' || own)) return paintPage(body);

@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Registre entier et plus</title>
+<style>
+/* Les jetons et les composants de l'app (assets/css/app.css, ui.css, listes-donnees.css, fiche-village-organiser.css), recopiés ici pour que la maquette s'ouvre seule — même base que onglet-diagrammes.html et diagrammes-donnees.html. */
+:root{
+  color-scheme:light;
+  --ink:#080808;--paper:#fff;--card-bg:#fff;--card-head-bg:#fafafa;--card-line:#080808;
+  --blue:#0066cc;--blue-bright:#055dff;--blue-soft:#eaf2ff;--on-blue:#fff;--line-color:#d6d6d6;--muted:#6d6d6d;
+  --shadow:6px 6px 0 rgba(5,93,255,.34);--shadow-small:4px 4px 0 rgba(5,93,255,.28);--shadow-btn:3px 3px 0 rgba(5,93,255,.25);--shadow-modal:10px 10px 0 rgba(5,93,255,.45);
+  --ui-ink:#111;--ui-bg:#fff;--ui-soft:#eaf1ff;--ui-line:#e3e5ea;--ui-muted:#666;--ui-blue:#055dff;
+  --eyebrow:#0066cc;--btn2-bg:#fff;--btn2-line:#080808;--btn2-ink:#080808;
+  --seg-bg:#fff;--seg-ink:#111;--seg-line:#111;--seg-on-bg:#055dff;--seg-on-ink:#fff;
+  --grid:rgba(0,102,204,.035);--topbar:#fff;--topline:#080808;
+  --toggle-off:#b8bec9;--kbd-line:#c9ccd3;--link:#2b6cb0;
+  --green:#1a7f37;--green-soft:#eaf6ee;--orange:#d9480f;--orange-soft:#fff1e8;--red:#c62828;--red-soft:#fdecec;--yel-soft:#fff8d6;--yel-ink:#7a5d00;--fog:#9aa0a8;
+  --toast-bg:#111;--toast-ink:#fff;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --ink:#e8e8e8;--paper:#1a1a1a;--card-bg:#242424;--card-head-bg:#2e2e2e;--card-line:#3a3a3a;
+  --blue:#4d9fff;--blue-bright:#5599ff;--blue-soft:#1a2a3d;--on-blue:#111;--line-color:#555;--muted:#a3a3a3;
+  --shadow:6px 6px 0 rgba(77,159,255,.25);--shadow-small:4px 4px 0 rgba(77,159,255,.2);--shadow-btn:3px 3px 0 rgba(5,93,255,.25);--shadow-modal:10px 10px 0 rgba(77,159,255,.28);
+  --ui-ink:#e8e8e8;--ui-bg:#1f1f1f;--ui-soft:#1d2f4d;--ui-line:#3a3a3a;--ui-muted:#a8a8a8;--ui-blue:#3d7dff;
+  --eyebrow:#aaa;--btn2-bg:#2a2a2a;--btn2-line:#555;--btn2-ink:#e8e8e8;
+  --seg-bg:#242424;--seg-ink:#bbb;--seg-line:#e8e8e8;--seg-on-bg:#4d9fff;--seg-on-ink:#111;
+  --topbar:#1e1e1e;--topline:#3a3a3a;
+  --toggle-off:#555;--kbd-line:#555;--link:#6aa8ff;
+  --green:#4cc070;--green-soft:#15281c;--orange:#ff8a4c;--orange-soft:#2e1e14;--red:#ff6b6b;--red-soft:#2e1717;--yel-soft:#2c2612;--yel-ink:#f0d276;
+  --toast-bg:#e8e8e8;--toast-ink:#111;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#e8e8e8;--paper:#1a1a1a;--card-bg:#242424;--card-head-bg:#2e2e2e;--card-line:#3a3a3a;
+  --blue:#4d9fff;--blue-bright:#5599ff;--blue-soft:#1a2a3d;--on-blue:#111;--line-color:#555;--muted:#a3a3a3;
+  --shadow:6px 6px 0 rgba(77,159,255,.25);--shadow-small:4px 4px 0 rgba(77,159,255,.2);--shadow-btn:3px 3px 0 rgba(5,93,255,.25);--shadow-modal:10px 10px 0 rgba(77,159,255,.28);
+  --ui-ink:#e8e8e8;--ui-bg:#1f1f1f;--ui-soft:#1d2f4d;--ui-line:#3a3a3a;--ui-muted:#a8a8a8;--ui-blue:#3d7dff;
+  --eyebrow:#aaa;--btn2-bg:#2a2a2a;--btn2-line:#555;--btn2-ink:#e8e8e8;
+  --seg-bg:#242424;--seg-ink:#bbb;--seg-line:#e8e8e8;--seg-on-bg:#4d9fff;--seg-on-ink:#111;
+  --topbar:#1e1e1e;--topline:#3a3a3a;
+  --toggle-off:#555;--kbd-line:#555;--link:#6aa8ff;
+  --green:#4cc070;--green-soft:#15281c;--orange:#ff8a4c;--orange-soft:#2e1e14;--red:#ff6b6b;--red-soft:#2e1717;--yel-soft:#2c2612;--yel-ink:#f0d276;
+  --toast-bg:#e8e8e8;--toast-ink:#111;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 var(--font);padding:24px 24px 56px;overflow-wrap:break-word}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:is(button,input,select,textarea,a,[tabindex]):focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1440px;margin:0 auto}
+
+
+/* ── composants de l'app ── */
+.eyebrow{color:var(--eyebrow);font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--ink);background:var(--blue);color:var(--on-blue);padding:11px 15px;min-height:42px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-small);transition:.15s ease;white-space:nowrap;border-radius:0;text-decoration:none}
+:root[data-theme="dark"] .button:not(.secondary){border-color:var(--blue)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .button:not(.secondary){border-color:var(--blue)}}
+.button:hover{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.button.secondary{color:var(--btn2-ink);background:var(--btn2-bg);border-color:var(--btn2-line)}
+.button.small{min-height:32px;padding:6px 10px;font-size:11.5px;box-shadow:var(--shadow-btn)}
+.button.small:hover{box-shadow:1px 1px 0 var(--ink)}
+.button.icon{font-size:18px;line-height:1;padding:9px 13px}
+.link-button{border:0;background:none;padding:0;color:var(--link);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:13px}
+.segmented{display:inline-flex;flex-wrap:wrap;padding:1px 0 0 1px;flex:none;max-width:100%}
+.segmented button{min-height:32px;margin:-1px 0 0 -1px;position:relative;border:2px solid var(--seg-line);background:var(--seg-bg);color:var(--seg-ink);cursor:pointer;font-size:12px;font-weight:700;padding:1px 9px;white-space:nowrap;border-radius:0}
+.segmented button[aria-pressed="true"]{z-index:1;background:var(--seg-on-bg);color:var(--seg-on-ink)}
+.segmented.sm button{min-height:28px;font-size:11.5px;padding:1px 7px}
+.ui-listbar-btn{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ui-ink);background:var(--ui-bg);color:var(--ui-ink);padding:5px 9px;min-height:34px;font:600 13px/1.2 var(--font);cursor:pointer;white-space:nowrap;border-radius:0}
+.ui-listbar-btn:hover{background:var(--ui-soft)}
+.ui-listbar-btn[aria-pressed="true"]{background:var(--ui-soft);border-color:var(--ui-blue);box-shadow:inset 0 -3px 0 var(--ui-blue)}
+.ui-listbar-chip{display:inline-flex;align-items:center;gap:4px;background:var(--ui-soft);border:1.5px solid var(--ui-blue);color:var(--ui-blue);padding:3px 8px;font:700 12px/1.3 var(--font);cursor:pointer;border-radius:0}
+.ui-listbar-chip.off{background:transparent;border-color:var(--line-color);color:var(--muted);text-decoration:line-through}
+.ui-select{appearance:none;border:2px solid var(--ui-ink);border-radius:0;background:var(--ui-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--ui-ink);padding:5px 28px 5px 9px;font:600 13px var(--font);min-height:34px;max-width:100%;min-width:0}
+.ui-toggle{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;position:relative;user-select:none;min-height:30px}
+.ui-toggle>input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.ui-toggle>i{width:34px;height:20px;border-radius:12px;background:var(--toggle-off);position:relative;flex:none;transition:background .15s}
+.ui-toggle>i::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;transition:left .15s}
+.ui-toggle>input:checked+i{background:var(--ui-blue)}
+.ui-toggle>input:checked+i::after{left:17px}
+.ui-toggle>input:disabled+i{opacity:.55}
+.ui-toggle>input:focus-visible+i{outline:3px solid rgba(5,93,255,.5);outline-offset:2px}
+.ui-num{display:inline-flex;align-items:center;border:2px solid var(--ui-ink);background:var(--ui-bg);min-height:30px}
+.ui-num input{width:50px;border:0;background:transparent;padding:3px 7px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ui-ink);outline:0}
+.ui-num span{padding:0 7px 0 0;font-size:12px;color:var(--muted)}
+.ui-badge{display:inline-block;font:800 10px/1.5 var(--font);letter-spacing:.06em;text-transform:uppercase;padding:0 6px;border:1.5px solid var(--ui-ink);white-space:nowrap;vertical-align:1px}
+.ui-badge.is-blue{background:var(--ui-blue);border-color:var(--ui-blue);color:#fff}
+.ui-badge.is-green{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.ui-badge.is-grey{border-color:var(--line-color);color:var(--muted)}
+.ui-badge.is-orange{border-color:var(--orange);color:var(--orange);background:var(--orange-soft)}
+.lbl{font-size:12px;font-weight:700;white-space:nowrap}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.card{background:var(--card-bg);border:2px solid var(--card-line);box-shadow:var(--shadow-small);min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;padding:12px 15px;border-bottom:2px solid var(--card-line);background:var(--card-head-bg)}
+.card-head h3{margin:0;font-size:16px;line-height:1.2}
+.card-head h3 small{color:var(--muted);font-weight:400;font-size:12.5px}
+.card-body{padding:14px 15px}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-table th{text-align:left;padding:9px 10px;color:var(--on-blue);background:var(--blue);border-bottom:2px solid var(--ink);white-space:nowrap;font-weight:800}
+.data-table td{padding:9px 10px;border-bottom:1px solid var(--line-color);vertical-align:top}
+.data-table tr:hover td{background:var(--blue-soft)}
+.data-table td small{display:block;color:var(--muted);font-size:11.5px}
+.tw{max-width:100%;overflow-x:auto;position:relative}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;border:1.5px solid var(--line-color);background:var(--card-bg);font-size:13px;margin-left:3px;color:var(--ink);cursor:pointer;padding:0;vertical-align:middle}
+.ib:hover{border-color:var(--ui-blue);background:var(--ui-soft)}
+.ib.on{border-color:var(--ui-blue);background:var(--ui-soft)}
+.src a,.srca{font:700 11px var(--font);border:1px solid var(--line-color);padding:1px 6px;color:var(--blue);background:var(--blue-soft);text-decoration:none;white-space:nowrap}
+.toast{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;align-items:center;gap:12px;max-width:min(470px,calc(100vw - 32px));background:var(--toast-bg);color:var(--toast-ink);padding:11px 14px;font:500 14px/1.35 var(--font);box-shadow:5px 5px 0 rgba(5,93,255,.45)}
+.toast button{border:1.5px solid currentColor;background:transparent;color:inherit;font-weight:700;font-size:13px;padding:3px 9px;cursor:pointer;white-space:nowrap}
+
+/* ── la fenêtre de l'app : barre du haut ── */
+.app{border:2px solid var(--topline);background:var(--paper);min-width:0}
+.topbar{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:center;background:var(--topbar);border-bottom:2px solid var(--topline);min-height:72px}
+.brand{height:100%;border-right:2px solid var(--topline);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;align-items:end;padding:12px 24px 9px;font-size:12px;line-height:1;letter-spacing:.04em;position:relative;overflow:hidden}
+.brand::after{content:"";position:absolute;width:130px;height:130px;right:-62px;top:-85px;background:repeating-radial-gradient(circle,var(--blue) 0 1px,transparent 1px 4px);transform:rotate(-8deg)}
+.brand span{background:var(--topbar);border:1px solid var(--blue);color:var(--blue);justify-self:end;padding:3px 5px;transform:rotate(-5deg);z-index:1;text-transform:uppercase}
+.brand strong{background:var(--blue);color:var(--on-blue);justify-self:start;padding:4px 6px;transform:rotate(-5deg);z-index:1;text-transform:uppercase}
+.brand small{grid-column:1/-1;font-size:10px;letter-spacing:.18em;align-self:end;text-align:center;color:var(--muted)}
+.main-nav{display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;padding:8px 16px;gap:8px;min-width:0}
+.nav-item{border:2px solid transparent;background:transparent;font-weight:700;padding:6px 12px;white-space:nowrap;line-height:1.1;font-size:15px;color:var(--ink);text-align:left}
+.nav-item span{display:block;font-size:9px;line-height:1;color:var(--blue);letter-spacing:.12em;margin-bottom:4px}
+.nav-item.is-active{background:var(--blue);border-color:var(--ink);color:var(--on-blue);box-shadow:var(--shadow-small)}
+.nav-item.is-active span{color:var(--on-blue)}
+.workspace{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.page{padding:28px 3.5% 34px}
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin:0 0 16px}
+.page-header h2{margin:6px 0 0;font-size:clamp(26px,3vw,34px);line-height:1.02;letter-spacing:-.03em}
+.page-header p{margin:6px 0 0;color:var(--muted);font-size:13.5px;max-width:640px}
+.ph-ico{font-size:.86em;margin-right:.19em}
+.page-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ld-source{margin:-4px 0 12px;color:var(--muted);font-size:13px}
+.ld-bar-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ld-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.ld-count{font-weight:700;margin-right:4px;font-size:14px}
+.kiosk{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line-color);margin:14px 0 0;padding:9px 0 0}
+
+/* ── modale (app.css .modal) ── */
+.modal{border:3px solid var(--ink);box-shadow:var(--shadow-modal);background:var(--card-bg);min-width:0}
+:root[data-theme="dark"] .modal{border-color:#555}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .modal{border-color:#555}}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:2px solid var(--card-line);background:var(--card-head-bg)}
+.modal-head h2{margin:4px 0 0;font-size:21px;letter-spacing:-.01em}
+.modal-body{padding:14px 18px}
+
+/* ── la maquette autour ── */
+:root{--c-b:#055dff;--c-m:#6929c4;--c-s:#3c3c3c;--map-land:#f4f1ea;--map-line:#9a9488;--map-water:#cfe0f2}
+:root[data-theme="dark"]{--c-b:#5b93ff;--c-m:#b48cff;--c-s:#d0d0d0;--map-land:#22252a;--map-line:#6b6f78;--map-water:#1d2d40}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-b:#5b93ff;--c-m:#b48cff;--c-s:#d0d0d0;--map-land:#22252a;--map-line:#6b6f78;--map-water:#1d2d40}}
+.mock{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 24px;flex-wrap:wrap;margin:0 0 18px}
+.mock h1{margin:5px 0 6px;font-size:22px;letter-spacing:-.01em}
+.mock p{margin:0;max-width:860px;color:var(--muted);font-size:14px;line-height:1.45}
+.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 26px}
+.toc a{text-decoration:none;border:2px solid var(--card-line);background:var(--card-bg);padding:6px 11px;font-size:13px;font-weight:700;box-shadow:var(--shadow-btn)}
+.toc a:hover{background:var(--ui-soft)}
+.toc a small{color:var(--muted);font-weight:600;margin-left:4px}
+.sec{margin:46px 0 0}
+.sec-h{margin:0 0 16px;max-width:900px}
+.sec-h h2{margin:4px 0 4px;font-size:24px;letter-spacing:-.02em}
+.sec-h p{margin:0;color:var(--muted);font-size:14px}
+.sub-h{margin:28px 0 10px;font-size:17px}
+.callout{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;background:var(--orange);color:#fff;font:800 12px/1 var(--font);border-radius:11px;vertical-align:2px}
+.tag-new{display:inline-block;font:800 10px/1.5 var(--font);letter-spacing:.08em;text-transform:uppercase;background:var(--ui-blue);color:#fff;padding:0 6px;margin-right:6px;vertical-align:1px}
+.tag-have{display:inline-block;font:800 10px/1.5 var(--font);letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--line-color);color:var(--muted);padding:0 6px;margin-right:6px;vertical-align:1px}
+.had{outline:2px dashed var(--line-color);outline-offset:4px;position:relative}
+.had::before{content:"existait déjà";position:absolute;top:-14px;right:6px;font:800 9.5px/1.6 var(--font);letter-spacing:.06em;text-transform:uppercase;background:var(--paper);color:var(--muted);padding:0 5px;border:1.5px solid var(--line-color)}
+.isnew{outline:3px solid var(--ui-blue);outline-offset:4px;position:relative}
+.isnew::before{content:"nouveau";position:absolute;top:-15px;right:6px;font:800 9.5px/1.6 var(--font);letter-spacing:.06em;text-transform:uppercase;background:var(--ui-blue);color:#fff;padding:0 5px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+/* légende sous chaque idée */
+.cap{border:2px solid var(--card-line);background:var(--card-bg);margin:22px 0 0;max-width:980px;font-size:13.5px}
+.cap>div{padding:9px 13px;border-bottom:1px solid var(--line-color);display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px}
+.cap>div:last-child{border-bottom:0}
+.cap b.k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cap ul{margin:0;padding-left:18px}
+.cap li{margin:0 0 4px}
+.rec{color:var(--green);font-weight:800;white-space:nowrap}
+@media (max-width:640px){.cap>div{grid-template-columns:1fr}}
+/* graphiques */
+.chart{display:block;width:100%;max-width:820px;height:auto;font-family:var(--font)}
+.chart .gr{stroke:var(--line-color);stroke-width:1}
+.chart .yr{stroke:var(--line-color);stroke-width:1;stroke-dasharray:3 3}
+.chart .ax{fill:var(--muted);font-size:11px}
+.chart .yrt{font-weight:700;fill:var(--ink)}
+.chart .ln{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.chart .s-b{stroke:var(--c-b)}.chart .s-m{stroke:var(--c-m)}.chart .s-s{stroke:var(--c-s)}
+.chart circle.pt{fill:var(--orange);stroke:var(--paper);stroke-width:2}
+.chart .val{fill:var(--ink);font-size:11.5px;font-weight:800}
+.chart .med{stroke:var(--c-s);stroke-width:1.2;stroke-dasharray:5 4;opacity:.7}
+.chart .med-t{font-style:italic}
+.chart .spike{fill:var(--orange-soft);stroke:var(--orange);stroke-width:1.5;stroke-dasharray:4 3}
+.chart .spk-t{fill:var(--orange);font-size:11px;font-weight:800}
+.chart .gap{fill:url(#hatch);stroke:none}
+.chart .bar{fill:var(--c-s);opacity:.55}
+.chart .bar.is-hot{fill:var(--orange);opacity:1}
+.chart .bar.s-mb{fill:var(--c-m);opacity:.85}
+.chart .bar.is-low{opacity:.4}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin:6px 0 0;align-items:center}
+.legend i{display:inline-block;width:18px;height:4px;vertical-align:3px;margin-right:5px}
+.legend label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.legend input{accent-color:var(--ui-blue)}
+.alert{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;border:2px solid var(--orange);background:var(--orange-soft);padding:10px 12px;font-size:13.5px;margin:10px 0 0}
+.alert .ico{font-size:20px;line-height:1.2}
+.alert p{margin:2px 0 0}
+.alert .ev{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--ink);background:var(--card-bg);padding:4px 8px;margin:6px 0 0;font-size:13px}
+.alert .row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.alert.soft{border-color:var(--line-color);background:var(--card-bg)}
+.srca{font:700 11px var(--font);border:1px solid var(--line-color);padding:1px 6px;color:var(--blue);background:var(--blue-soft);text-decoration:none;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--card-line);margin:0 0 12px}
+.tabs span{padding:7px 12px;font-weight:700;font-size:13px;border:2px solid transparent;border-bottom:0;margin-bottom:-2px;white-space:nowrap}
+.tabs span.on{border-color:var(--card-line);background:var(--card-bg);box-shadow:inset 0 3px 0 var(--ui-blue)}
+.prog{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:0 0 10px}
+.bar2{display:inline-block;width:140px;height:9px;border:1.5px solid var(--ink);vertical-align:middle;margin-left:6px;position:relative}
+.bar2 b{position:absolute;left:0;top:0;bottom:0;background:var(--green)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin:0 0 12px}
+.kpis div{border:1.5px solid var(--line-color);padding:7px 10px;font-size:12.5px;color:var(--muted)}
+.kpis b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tools-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:0 0 8px}
+/* histogramme du recueil (existant, heritage-recueil-sens.js) */
+.rsn-hist{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:2px solid var(--ink);padding:0 2px}
+.rsn-hist i{flex:1;display:flex;flex-direction:column-reverse;min-width:3px}
+.rsn-hist i b{display:block}
+.rsn-hist i.is-gap{height:100%;background:repeating-linear-gradient(45deg,var(--line-color) 0 2px,transparent 2px 6px)}
+.rsn-hx{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:2px 0 8px}
+.re-msg{border-left:4px solid var(--ui-blue);background:var(--ui-soft);padding:7px 10px;font-size:13px;margin:6px 0}
+.re-msg.is-warn{border-color:#f59f00;background:var(--yel-soft)}
+.rf-dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 12px;font-size:13px;margin:10px 0 0}
+.rf-dl dt{color:var(--muted)}.rf-dl dd{margin:0}
+@media (max-width:560px){.rf-dl{grid-template-columns:1fr}.rf-dl dd{margin-bottom:6px}}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.cols2{grid-template-columns:1fr}}
+/* téléphone */
+.phone{width:100%;max-width:390px;border:2px solid var(--ink);background:var(--paper);box-shadow:var(--shadow-small);overflow:hidden}
+.phone .ptop{display:flex;align-items:center;gap:8px;background:var(--topbar);border-bottom:2px solid var(--topline);padding:9px 12px;font-weight:800;font-size:14px}
+.phone .ptop span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone .pbody{padding:12px 16px 16px;font-size:13.5px}
+.phone-wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.phone-wrap .notes{flex:1 1 260px;font-size:13.5px;max-width:460px}
+.phone .alert{grid-template-columns:24px minmax(0,1fr);padding:8px 10px}
+/* Atelier : panneau de droite */
+.atl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border:2px solid var(--card-line);background:var(--card-bg)}
+@media (max-width:860px){.atl{grid-template-columns:1fr}}
+.atl>*{min-width:0}
+.atl-img{background:#3a3d44;padding:14px;display:flex;justify-content:center;align-items:flex-start}
+.parch{background:#e8d6ae;color:#4a3218;font:italic 13px/1.9 Georgia,serif;padding:14px 16px 26px;width:100%;max-width:380px;box-shadow:inset 0 0 24px rgba(80,50,10,.35)}
+.parch mark{background:#f59f0055;color:inherit;outline:1.5px solid #e07a2c;padding:0 2px}
+.atl-side{border-left:2px solid var(--card-line);display:flex;flex-direction:column}
+@media (max-width:860px){.atl-side{border-left:0;border-top:2px solid var(--card-line)}}
+.side-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-bottom:2px solid var(--card-line);background:var(--card-head-bg);font-weight:800;font-size:14px}
+.side-b{padding:10px 12px;font-size:13px}
+.rub{border:1.5px solid var(--line-color);margin:0 0 8px}
+.rub>p{margin:0;padding:6px 9px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line-color)}
+.rub ul{list-style:none;margin:0;padding:0}
+.rub li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 9px;border-bottom:1px solid var(--line-color)}
+.rub li:last-child{border-bottom:0}
+.rub li small{display:block;color:var(--muted)}
+.pin-n{width:20px;height:20px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--ui-blue);display:inline-flex;align-items:center;justify-content:center}
+.pin-n b{transform:rotate(45deg);color:#fff;font:800 10.5px var(--font)}
+.pin-n.q{background:var(--fog)}
+.pin-n.home{background:var(--orange)}
+/* carte */
+.map{position:relative;border:2px solid var(--card-line);background:var(--map-water)}
+.map svg{display:block;width:100%;height:auto}
+.map .land{fill:var(--map-land);stroke:var(--map-line);stroke-width:1}
+.map .commune{fill:none;stroke:var(--map-line);stroke-width:.8;stroke-dasharray:2 2}
+.map .river{fill:none;stroke:#7fb0dc;stroke-width:2}
+.map .road{fill:none;stroke:var(--line-color);stroke-width:1}
+.map .lbl{fill:var(--ink);font:600 11px var(--font)}
+.map .lbl.s{fill:var(--muted);font-size:10px;font-weight:500}
+.map .link{stroke:var(--orange);stroke-width:1.8;stroke-dasharray:5 4;fill:none}
+.map .km{fill:var(--orange);font:800 10.5px var(--font)}
+.map .pin{stroke:var(--paper);stroke-width:2}
+.map .pin.b{fill:var(--ui-blue)}.map .pin.o{fill:var(--orange)}
+.map .pin-t{fill:#fff;font:800 10px var(--font)}
+.map-tools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.map-tools span{width:30px;height:28px;border:2px solid var(--ink);background:var(--card-bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.map-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);padding:5px 8px;border-top:2px solid var(--card-line);background:var(--card-bg)}
+/* répertoire */
+.rep{display:grid;grid-template-columns:240px minmax(0,1fr);gap:0;border:2px solid var(--card-line);background:var(--card-bg)}
+@media (max-width:860px){.rep{grid-template-columns:1fr}}
+.rep>*{min-width:0}
+.rep-l{border-right:2px solid var(--card-line)}
+@media (max-width:860px){.rep-l{border-right:0;border-bottom:2px solid var(--card-line)}}
+.rep-l ul{list-style:none;margin:0;padding:0}
+.rep-l li{padding:8px 11px;border-bottom:1px solid var(--line-color);font-size:13px}
+.rep-l li.on{background:var(--ui-soft);box-shadow:inset 4px 0 0 var(--ui-blue)}
+.rep-l li b{display:block}
+.rep-l li small{color:var(--muted)}
+.rep-r{padding:12px 14px}
+.natures{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px}
+.ui-listbar-chip.n{background:var(--card-bg);border-color:var(--line-color);color:var(--ink);font-weight:600}
+.ui-listbar-chip.n.on{background:var(--ui-soft);border-color:var(--ui-blue);color:var(--ui-blue);font-weight:800}
+.st{display:inline-block;font:800 10px/1.6 var(--font);padding:0 6px;border:1.5px solid;white-space:nowrap}
+.st.ok{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+.st.no{color:var(--muted);border-color:var(--line-color)}
+.st.q{color:var(--yel-ink);border-color:#f59f00;background:var(--yel-soft)}
+.gab{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:13px}
+.gab .k{color:var(--muted)}
+.gab .v{border:1.5px solid var(--line-color);padding:4px 8px;background:var(--ui-bg);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gab .v.got{border-color:var(--green);background:var(--green-soft)}
+.gab .v.empty{border-style:dashed;color:var(--muted);font-style:italic}
+@media (max-width:560px){.gab{grid-template-columns:96px minmax(0,1fr)}.gab .a{grid-column:2}}
+/* relevé */
+.check{list-style:none;margin:8px 0;padding:0;font-size:13.5px;border:1.5px solid var(--line-color)}
+.check li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line-color);align-items:center}
+.check li:last-child{border-bottom:0}
+.decide li{margin:0 0 12px;font-size:14px;line-height:1.45}
+.dropped{columns:2 300px;font-size:13px;margin:8px 0 0;padding-left:18px}
+.dropped li{margin:0 0 5px;break-inside:avoid}
+@media (max-width:520px){body{padding:16px 16px 48px}.modal-head,.modal-body,.modal-actions{padding-left:12px;padding-right:12px}.phone{border-width:2px}}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="transparent"/><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa0a8" stroke-width="2"/></pattern></defs></svg>
+<div class="wrap">
+
+<header class="mock">
+  <div>
+    <span class="eyebrow">Maquette · à valider · rien n’est construit</span>
+    <h1>📜 Atelier de transcription et 📚 Recueils : un registre entier, et un peu plus</h1>
+    <p>Seulement ce qui n’existe pas encore. J’ai vérifié chaque idée dans le code : ce qui existe déjà est marqué <span class="tag-have">existait déjà</span> (cadre gris pointillé), ce qui est nouveau <span class="tag-new">nouveau</span> (cadre bleu). Sous chaque idée : où elle se range, ce qui change, et les choix à faire (mon conseil marqué <span class="rec">conseillé</span>). Exemple fictif : le registre BMS de Saint-Aubin-des-Combes, 1700-1720, curé LACOMBE, notaires DURAND et VALOMBRE, famille MAZAUD.</p>
+  </div>
+  <span class="segmented" role="group" aria-label="Thème"><button type="button" data-theme-set="auto" aria-pressed="true">Auto</button><button type="button" data-theme-set="light" aria-pressed="false">☀️ Clair</button><button type="button" data-theme-set="dark" aria-pressed="false">🌙 Sombre</button></span>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <a href="#s1">1 · 📈 Statistiques du registre <small>dans l’Atelier</small></a>
+  <a href="#s1b">1 bis · 📈 Les mêmes courbes <small>dans un recueil</small></a>
+  <a href="#s1c">1 ter · Sur téléphone <small>390 px</small></a>
+  <a href="#s2">2 · 🗺 Carte des lieux de l’acte</a>
+  <a href="#s3">3 · 📒 Répertoire de notaire</a>
+  <a href="#s4">4 · 📋 Relevé d’un registre entier</a>
+  <a href="#s5">5 · À décider</a>
+</nav>
+
+<!-- ══════════ 1 ══════════ -->
+<section class="sec" id="s1">
+  <div class="sec-h"><span class="eyebrow">1 · Atelier de transcription</span><h2>📈 Statistiques du registre : baptêmes, mariages, sépultures, année par année et mois par mois</h2>
+    <p>Dans la fenêtre « 📚 Registre entier » (Fichier → Registre entier…, ou la pastille « 📚 12 / 268 » au-dessus de l’image), un deuxième onglet « 📈 Statistiques ». Les chiffres viennent des actes déjà transcrits du registre (leur sorte et leur date, comme « Ce que l’app a trouvé »). Quand les sépultures montent d’un coup, l’app le dit et cherche dans sa propre liste « 🌍 Le monde autour » un événement connu à cette date et dans ce département.</p></div>
+
+  <div class="modal">
+    <div class="modal-head">
+      <div><span class="eyebrow">Atelier</span><h2>📚 Registre entier</h2><p class="muted small" style="margin:4px 0 0">BMS Saint-Aubin-des-Combes 1700-1720 · cote GG 2 · ✍ Curé J. LACOMBE</p></div>
+      <button class="x" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs"><span class="had" style="outline-offset:0">📚 Vues · 12 / 268</span><span class="on isnew" style="outline-offset:0">📈 Statistiques</span></div>
+      <div class="kpis">
+        <div><b>632</b>baptêmes</div><div><b>164</b>mariages</div><div><b>571</b>sépultures</div><div><b>1 367</b>actes transcrits</div><div><b>3</b>années à regarder</div>
+      </div>
+      <div class="tools-row">
+        <span class="segmented sm" role="group" aria-label="Vue"><button aria-pressed="true">Par année</button><button aria-pressed="false">Mois par mois</button><button aria-pressed="false">Mois de l’année</button></span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="button small secondary">⤓ Image ou tableur</button>
+          <button class="button small secondary">📐 Améliorer dans l’atelier de mise en page</button>
+        </span>
+      </div>
+      <div class="legend">
+        <label><input type="checkbox" checked> <i style="background:var(--c-b)"></i>Baptêmes</label>
+        <label><input type="checkbox" checked> <i style="background:var(--c-m)"></i>Mariages</label>
+        <label><input type="checkbox" checked> <i style="background:var(--c-s)"></i>Sépultures</label>
+        <span class="muted"><i style="background:repeating-linear-gradient(45deg,#9aa0a8 0 2px,transparent 2px 5px);height:10px;vertical-align:-1px"></i>aucun acte (1716)</span>
+      </div>
+      <div style="margin-top:6px"><svg class="chart" viewBox="0 0 680 250" role="img" aria-label="Actes par année, 1700 à 1720 : baptêmes, mariages, sépultures. Pics de sépultures en 1709, 1710 et 1719."><rect class="spike" x="303.4" y="16" width="63.4" height="204"/><text class="spk-t" x="335.1" y="28" text-anchor="middle">❄️ 1709</text><rect class="spike" x="620.4" y="16" width="31.7" height="204"/><text class="spk-t" x="636.3" y="28" text-anchor="middle">🦠 1719</text><rect class="gap" x="525.4" y="16" width="31.7" height="204"/><line class="gr" x1="34" x2="668" y1="220.0" y2="220.0"/><text class="ax" x="28" y="224.0" text-anchor="end">0</text><line class="gr" x1="34" x2="668" y1="169.0" y2="169.0"/><text class="ax" x="28" y="173.0" text-anchor="end">20</text><line class="gr" x1="34" x2="668" y1="118.0" y2="118.0"/><text class="ax" x="28" y="122.0" text-anchor="end">40</text><line class="gr" x1="34" x2="668" y1="67.0" y2="67.0"/><text class="ax" x="28" y="71.0" text-anchor="end">60</text><line class="gr" x1="34" x2="668" y1="16.0" y2="16.0"/><text class="ax" x="28" y="20.0" text-anchor="end">80</text><text class="ax" x="34.0" y="238" text-anchor="start">1700</text><text class="ax" x="192.5" y="238" text-anchor="middle">1705</text><text class="ax" x="351.0" y="238" text-anchor="middle">1710</text><text class="ax" x="509.5" y="238" text-anchor="middle">1715</text><text class="ax" x="668.0" y="238" text-anchor="end">1720</text><line class="med" x1="34" x2="668" y1="158.8" y2="158.8"/><text class="ax med-t" x="38" y="173.8">sépultures d’habitude : 24</text><polyline class="ln s-b" points="34.0,133.3 65.7,140.9 97.4,128.2 129.1,135.9 160.8,146.0 192.5,130.8 224.2,138.4 255.9,143.5 287.6,135.9 319.3,171.5 351.0,176.7 382.7,123.1 414.4,128.2 446.1,133.3 477.8,140.9 509.5,135.9"/><polyline class="ln s-b" points="572.9,130.8 604.6,138.4 636.3,143.5 668.0,133.3"/><polyline class="ln s-m" points="34.0,202.2 65.7,197.0 97.4,199.6 129.1,204.7 160.8,194.5 192.5,199.6 224.2,202.2 255.9,197.0 287.6,199.6 319.3,212.3 351.0,184.3 382.7,189.4 414.4,197.0 446.1,199.6 477.8,202.2 509.5,197.0"/><polyline class="ln s-m" points="572.9,199.6 604.6,202.2 636.3,204.7 668.0,197.0"/><polyline class="ln s-s" points="34.0,163.9 65.7,156.2 97.4,171.5 129.1,151.2 160.8,158.8 192.5,166.5 224.2,153.7 255.9,161.3 287.6,148.6 319.3,39.0 351.0,97.6 382.7,169.0 414.4,163.9 446.1,156.2 477.8,161.3 509.5,158.8"/><polyline class="ln s-s" points="572.9,166.5 604.6,153.7 636.3,87.4 668.0,158.8"/><circle class="pt s-s" cx="319.3" cy="39.0" r="4.5"><title>1709 : 71 sépultures</title></circle><text class="val" x="326.3" y="43.0">71</text><circle class="pt s-s" cx="351.0" cy="97.6" r="4.5"><title>1710 : 48 sépultures</title></circle><text class="val" x="358.0" y="101.6">48</text><circle class="pt s-s" cx="636.3" cy="87.4" r="4.5"><title>1719 : 52 sépultures</title></circle><text class="val" x="643.3" y="91.4">52</text></svg></div>
+
+      <div class="alert isnew" style="margin-top:22px">
+        <span class="ico">❄️</span>
+        <div><b>1709 : 71 sépultures, trois fois plus que d’habitude (24 par an). 1710 : encore 48.</b>
+          <p>Au même moment, d’après l’app :</p>
+          <span class="ev">❄️ <b>Grand Hiver de 1709</b> <span class="muted">· France · « le Grand Hiver gèle tout le royaume »</span> <a class="srca" href="#">↗ Wikipédia</a></span>
+          <p class="muted small">Le plus fort : janvier à avril 1709 (42 sépultures en 4 mois). C’est une piste, pas une preuve : à vérifier dans les actes.</p>
+          <div class="row"><button class="button small">👁 Voir les 71 actes</button><button class="button small secondary">📅 Mois par mois</button><button class="button small secondary">✎ Noter dans le registre</button><button class="button small secondary">✕ Pas ça</button></div>
+        </div>
+      </div>
+      <div class="alert isnew">
+        <span class="ico">🦠</span>
+        <div><b>1719 : 52 sépultures, deux fois plus que d’habitude, surtout d’août à octobre.</b>
+          <span class="ev">🦠 <b>Dysenterie de 1719</b> <span class="muted">· France · « une épidémie de dysenterie frappe le pays »</span> <a class="srca" href="#">↗ Wikipédia</a></span>
+          <div class="row"><button class="button small">👁 Voir les 52 actes</button><button class="button small secondary">📅 Mois par mois</button><button class="button small secondary">✕ Pas ça</button></div>
+        </div>
+      </div>
+      <div class="alert soft isnew">
+        <span class="ico">❓</span>
+        <div><b>Si l’app ne connaît rien à cette date :</b> « Aucun événement connu de l’app en 1734 près d’ici. » <button class="link-button">＋ Noter un événement à moi</button> <span class="muted small">(la liste « mes événements » du Monde autour, qui existe déjà : une inondation, un incendie au village…)</span></div>
+      </div>
+
+      <h3 class="sub-h">Mois par mois (un clic sur 1709, ou sur « 📅 Mois par mois »)</h3>
+      <div class="legend"><span><i style="background:var(--c-s);opacity:.55;height:10px"></i>Sépultures</span><span><i style="background:var(--orange);height:10px"></i>mois au moins 3 fois au-dessus de l’habitude</span><span><i style="background:var(--c-b)"></i>Baptêmes</span></div>
+      <svg class="chart" viewBox="0 0 680 210" role="img" aria-label="Sépultures et baptêmes mois par mois, 1708 à 1711. Pic de janvier à avril 1709."><rect class="spike" x="192.5" y="14" width="52.8" height="166"/><text class="spk-t" x="218.9" y="26" text-anchor="middle">❄️ janv.–avr. 1709</text><line class="gr" x1="34" x2="668" y1="180.0" y2="180.0"/><text class="ax" x="28" y="184.0" text-anchor="end">0</text><line class="gr" x1="34" x2="668" y1="138.5" y2="138.5"/><text class="ax" x="28" y="142.5" text-anchor="end">4</text><line class="gr" x1="34" x2="668" y1="97.0" y2="97.0"/><text class="ax" x="28" y="101.0" text-anchor="end">8</text><line class="gr" x1="34" x2="668" y1="55.5" y2="55.5"/><text class="ax" x="28" y="59.5" text-anchor="end">12</text><line class="gr" x1="34" x2="668" y1="14.0" y2="14.0"/><text class="ax" x="28" y="18.0" text-anchor="end">16</text><line class="yr" x1="34.0" x2="34.0" y1="14" y2="180"/><text class="ax yrt" x="113.2" y="198" text-anchor="middle">1708</text><line class="yr" x1="192.5" x2="192.5" y1="14" y2="180"/><text class="ax yrt" x="271.8" y="198" text-anchor="middle">1709</text><line class="yr" x1="351.0" x2="351.0" y1="14" y2="180"/><text class="ax yrt" x="430.2" y="198" text-anchor="middle">1710</text><line class="yr" x1="509.5" x2="509.5" y1="14" y2="180"/><text class="ax yrt" x="588.8" y="198" text-anchor="middle">1711</text><rect class="bar" x="35.5" y="148.9" width="10.2" height="31.1"><title>janv. 1708 : 3 sépultures</title></rect><rect class="bar" x="48.7" y="148.9" width="10.2" height="31.1"><title>févr. 1708 : 3 sépultures</title></rect><rect class="bar" x="61.9" y="159.2" width="10.2" height="20.8"><title>mars 1708 : 2 sépultures</title></rect><rect class="bar" x="75.1" y="159.2" width="10.2" height="20.8"><title>avr. 1708 : 2 sépultures</title></rect><rect class="bar" x="88.3" y="148.9" width="10.2" height="31.1"><title>mai 1708 : 3 sépultures</title></rect><rect class="bar" x="101.5" y="159.2" width="10.2" height="20.8"><title>juin 1708 : 2 sépultures</title></rect><rect class="bar" x="114.8" y="159.2" width="10.2" height="20.8"><title>juil. 1708 : 2 sépultures</title></rect><rect class="bar" x="128.0" y="159.2" width="10.2" height="20.8"><title>août 1708 : 2 sépultures</title></rect><rect class="bar" x="141.2" y="148.9" width="10.2" height="31.1"><title>sept. 1708 : 3 sépultures</title></rect><rect class="bar" x="154.4" y="159.2" width="10.2" height="20.8"><title>oct. 1708 : 2 sépultures</title></rect><rect class="bar" x="167.6" y="159.2" width="10.2" height="20.8"><title>nov. 1708 : 2 sépultures</title></rect><rect class="bar" x="180.8" y="159.2" width="10.2" height="20.8"><title>déc. 1708 : 2 sépultures</title></rect><rect class="bar is-hot" x="194.0" y="86.6" width="10.2" height="93.4"><title>janv. 1709 : 9 sépultures</title></rect><rect class="bar is-hot" x="207.2" y="34.8" width="10.2" height="145.2"><title>févr. 1709 : 14 sépultures</title></rect><rect class="bar is-hot" x="220.4" y="65.9" width="10.2" height="114.1"><title>mars 1709 : 11 sépultures</title></rect><rect class="bar is-hot" x="233.6" y="97.0" width="10.2" height="83.0"><title>avr. 1709 : 8 sépultures</title></rect><rect class="bar is-hot" x="246.8" y="117.8" width="10.2" height="62.2"><title>mai 1709 : 6 sépultures</title></rect><rect class="bar" x="260.0" y="128.1" width="10.2" height="51.9"><title>juin 1709 : 5 sépultures</title></rect><rect class="bar" x="273.2" y="138.5" width="10.2" height="41.5"><title>juil. 1709 : 4 sépultures</title></rect><rect class="bar" x="286.5" y="148.9" width="10.2" height="31.1"><title>août 1709 : 3 sépultures</title></rect><rect class="bar" x="299.7" y="148.9" width="10.2" height="31.1"><title>sept. 1709 : 3 sépultures</title></rect><rect class="bar" x="312.9" y="148.9" width="10.2" height="31.1"><title>oct. 1709 : 3 sépultures</title></rect><rect class="bar" x="326.1" y="159.2" width="10.2" height="20.8"><title>nov. 1709 : 2 sépultures</title></rect><rect class="bar" x="339.3" y="148.9" width="10.2" height="31.1"><title>déc. 1709 : 3 sépultures</title></rect><rect class="bar is-hot" x="352.5" y="117.8" width="10.2" height="62.2"><title>janv. 1710 : 6 sépultures</title></rect><rect class="bar is-hot" x="365.7" y="107.4" width="10.2" height="72.6"><title>févr. 1710 : 7 sépultures</title></rect><rect class="bar is-hot" x="378.9" y="117.8" width="10.2" height="62.2"><title>mars 1710 : 6 sépultures</title></rect><rect class="bar" x="392.1" y="128.1" width="10.2" height="51.9"><title>avr. 1710 : 5 sépultures</title></rect><rect class="bar" x="405.3" y="128.1" width="10.2" height="51.9"><title>mai 1710 : 5 sépultures</title></rect><rect class="bar" x="418.5" y="138.5" width="10.2" height="41.5"><title>juin 1710 : 4 sépultures</title></rect><rect class="bar" x="431.8" y="148.9" width="10.2" height="31.1"><title>juil. 1710 : 3 sépultures</title></rect><rect class="bar" x="445.0" y="148.9" width="10.2" height="31.1"><title>août 1710 : 3 sépultures</title></rect><rect class="bar" x="458.2" y="148.9" width="10.2" height="31.1"><title>sept. 1710 : 3 sépultures</title></rect><rect class="bar" x="471.4" y="159.2" width="10.2" height="20.8"><title>oct. 1710 : 2 sépultures</title></rect><rect class="bar" x="484.6" y="159.2" width="10.2" height="20.8"><title>nov. 1710 : 2 sépultures</title></rect><rect class="bar" x="497.8" y="159.2" width="10.2" height="20.8"><title>déc. 1710 : 2 sépultures</title></rect><rect class="bar" x="511.0" y="159.2" width="10.2" height="20.8"><title>janv. 1711 : 2 sépultures</title></rect><rect class="bar" x="524.2" y="159.2" width="10.2" height="20.8"><title>févr. 1711 : 2 sépultures</title></rect><rect class="bar" x="537.4" y="159.2" width="10.2" height="20.8"><title>mars 1711 : 2 sépultures</title></rect><rect class="bar" x="550.6" y="169.6" width="10.2" height="10.4"><title>avr. 1711 : 1 sépultures</title></rect><rect class="bar" x="563.8" y="159.2" width="10.2" height="20.8"><title>mai 1711 : 2 sépultures</title></rect><rect class="bar" x="577.0" y="159.2" width="10.2" height="20.8"><title>juin 1711 : 2 sépultures</title></rect><rect class="bar" x="590.2" y="169.6" width="10.2" height="10.4"><title>juil. 1711 : 1 sépultures</title></rect><rect class="bar" x="603.5" y="159.2" width="10.2" height="20.8"><title>août 1711 : 2 sépultures</title></rect><rect class="bar" x="616.7" y="159.2" width="10.2" height="20.8"><title>sept. 1711 : 2 sépultures</title></rect><rect class="bar" x="629.9" y="169.6" width="10.2" height="10.4"><title>oct. 1711 : 1 sépultures</title></rect><rect class="bar" x="643.1" y="159.2" width="10.2" height="20.8"><title>nov. 1711 : 2 sépultures</title></rect><rect class="bar" x="656.3" y="169.6" width="10.2" height="10.4"><title>déc. 1711 : 1 sépultures</title></rect><polyline class="ln s-b" points="40.6,148.9 53.8,159.2 67.0,148.9 80.2,148.9 93.4,148.9 106.6,159.2 119.9,148.9 133.1,148.9 146.3,148.9 159.5,148.9 172.7,159.2 185.9,148.9 199.1,148.9 212.3,159.2 225.5,159.2 238.7,169.6 251.9,169.6 265.1,169.6 278.4,169.6 291.6,159.2 304.8,159.2 318.0,169.6 331.2,159.2 344.4,169.6 357.6,169.6 370.8,169.6 384.0,169.6 397.2,169.6 410.4,169.6 423.6,169.6 436.9,159.2 450.1,159.2 463.3,159.2 476.5,159.2 489.7,159.2 502.9,169.6 516.1,148.9 529.3,148.9 542.5,138.5 555.7,148.9 568.9,148.9 582.1,148.9 595.4,148.9 608.6,148.9 621.8,138.5 635.0,148.9 648.2,148.9 661.4,148.9"/></svg>
+      <p class="muted small">Les baptêmes s’effondrent neuf mois après le début du froid : en 1710, presque plus de naissances. Un clic sur une barre montre ses actes.</p>
+
+      <h3 class="sub-h">Mois de l’année (tous les ans ensemble)</h3>
+      <svg class="chart" viewBox="0 0 680 180" role="img" aria-label="Mariages par mois de l’année, tous les ans ensemble : très peu en mars (Carême) et en décembre (Avent)."><line class="gr" x1="34" x2="668" y1="152.0" y2="152.0"/><text class="ax" x="28" y="156.0" text-anchor="end">0</text><line class="gr" x1="34" x2="668" y1="96.0" y2="96.0"/><text class="ax" x="28" y="100.0" text-anchor="end">10</text><line class="gr" x1="34" x2="668" y1="40.0" y2="40.0"/><text class="ax" x="28" y="44.0" text-anchor="end">20</text><rect class="bar s-mb" x="40.0" y="51.2" width="40.8" height="100.8"><title>janv. : 18 mariages</title></rect><text class="ax" x="60.4" y="169" text-anchor="middle">janv.</text><rect class="bar s-mb" x="92.8" y="28.8" width="40.8" height="123.2"><title>févr. : 22 mariages</title></rect><text class="ax" x="113.3" y="169" text-anchor="middle">févr.</text><rect class="bar s-mb is-low" x="145.7" y="140.8" width="40.8" height="11.2"><title>mars : 2 mariages</title></rect><text class="ax" x="166.1" y="169" text-anchor="middle">mars</text><rect class="bar s-mb" x="198.5" y="118.4" width="40.8" height="33.6"><title>avr. : 6 mariages</title></rect><text class="ax" x="218.9" y="169" text-anchor="middle">avr.</text><rect class="bar s-mb" x="251.3" y="101.6" width="40.8" height="50.4"><title>mai : 9 mariages</title></rect><text class="ax" x="271.8" y="169" text-anchor="middle">mai</text><rect class="bar s-mb" x="304.2" y="107.2" width="40.8" height="44.8"><title>juin : 8 mariages</title></rect><text class="ax" x="324.6" y="169" text-anchor="middle">juin</text><rect class="bar s-mb" x="357.0" y="118.4" width="40.8" height="33.6"><title>juil. : 6 mariages</title></rect><text class="ax" x="377.4" y="169" text-anchor="middle">juil.</text><rect class="bar s-mb" x="409.8" y="124.0" width="40.8" height="28.0"><title>août : 5 mariages</title></rect><text class="ax" x="430.3" y="169" text-anchor="middle">août</text><rect class="bar s-mb" x="462.7" y="129.6" width="40.8" height="22.4"><title>sept. : 4 mariages</title></rect><text class="ax" x="483.1" y="169" text-anchor="middle">sept.</text><rect class="bar s-mb" x="515.5" y="112.8" width="40.8" height="39.2"><title>oct. : 7 mariages</title></rect><text class="ax" x="535.9" y="169" text-anchor="middle">oct.</text><rect class="bar s-mb" x="568.3" y="17.6" width="40.8" height="134.4"><title>nov. : 24 mariages</title></rect><text class="ax" x="588.8" y="169" text-anchor="middle">nov.</text><rect class="bar s-mb is-low" x="621.2" y="146.4" width="40.8" height="5.6"><title>déc. : 1 mariages</title></rect><text class="ax" x="641.6" y="169" text-anchor="middle">déc.</text><text class="val" x="166.1" y="134.8" text-anchor="middle">Carême</text><text class="val" x="641.6" y="140.4" text-anchor="middle">Avent</text></svg>
+      <p class="muted small">Pas de mariage pendant le Carême et l’Avent. <span class="tag-have">existait déjà</span> « 💒 Les temps clos » (Les règles de sa vie) fait ce calcul pour une paroisse à partir des fiches : ici, c’est à partir des actes du registre, le même dessin.</p>
+
+      <details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:700">Les chiffres en tableau (pour un lecteur d’écran, et pour vérifier)</summary>
+        <div class="tw" style="margin-top:8px"><table class="data-table"><thead><tr><th>Année</th><th>Baptêmes</th><th>Mariages</th><th>Sépultures</th><th>Remarque</th></tr></thead><tbody>
+          <tr><td>1708</td><td>33</td><td>8</td><td>28</td><td></td></tr>
+          <tr><td>1709</td><td>19</td><td>3</td><td><b>71</b></td><td>❄️ Grand Hiver de 1709</td></tr>
+          <tr><td>1710</td><td>17</td><td>14</td><td><b>48</b></td><td>suite de l’hiver ; beaucoup de remariages</td></tr>
+          <tr><td>1716</td><td colspan="3" class="muted">aucun acte</td><td>⚠️ lacune ?</td></tr>
+          <tr><td>1719</td><td>30</td><td>6</td><td><b>52</b></td><td>🦠 Dysenterie de 1719</td></tr>
+        </tbody></table></div>
+      </details>
+    </div>
+    <div class="modal-actions"><span class="spacer"></span><button class="button">Fermer</button></div>
+  </div>
+
+  <div class="cap">
+    <div><b class="k">Où</b><span>Atelier → Fichier → « 📚 Registre entier… » → nouvel onglet « 📈 Statistiques ». Seulement quand l’acte vient d’un registre (comme la bande « Acte suivant »).</span></div>
+    <div><b class="k">Existait déjà</b><span>La fenêtre « 📚 Registre entier » (vues, état, progression) ; la liste « 🌍 Le monde autour » (351 événements datés, dont les épidémies, famines et hivers, avec leur source) et « mes événements » ; les mariages par mois d’une paroisse (💒 temps clos). À ne pas confondre : « 📊 Ma progression » de l’Atelier compte <i>mon travail</i> mois par mois, pas les actes du registre.</span></div>
+    <div><b class="k">Nouveau</b><span>Les courbes par année, mois par mois et par mois de l’année ; le repérage des pics de sépultures ; le lien vers l’événement connu ; « Voir les actes » d’une année ou d’un mois.</span></div>
+    <div><b class="k">À choisir</b><ul>
+      <li>Quand parler d’un pic : <b>une année au moins 2 fois l’habitude, ou un mois au moins 3 fois</b> <span class="rec">conseillé</span> (la même règle que la remarque des recueils), ou seulement les années.</li>
+      <li>Les événements proposés : <b>ceux qui touchent la France ou le département du registre</b> <span class="rec">conseillé</span>, ou aussi ceux d’Europe et du monde.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ══════════ 1 bis ══════════ -->
+<section class="sec" id="s1b">
+  <div class="sec-h"><span class="eyebrow">1 bis · Recueils</span><h2>📈 Les mêmes courbes dans un recueil</h2>
+    <p>Un recueil (Documents → Recueils), onglet 📋 Résumé, bloc « 💡 Ce qu’on trouve dans ce recueil ». Ce bloc a déjà les actes par année en barres, les années sans acte hachurées et une remarque quand une année a deux fois plus de décès. On garde tout, on ajoute un bouton qui ouvre les courbes et le lien vers l’événement connu.</p></div>
+
+  <div class="card">
+    <div class="card-head"><h3>💡 Ce qu’on trouve dans ce recueil <small>· BMS Saint-Aubin-des-Combes 1700-1720</small></h3>
+      <span style="display:flex;gap:6px;flex-wrap:wrap"><button class="button small isnew">📈 Courbes et pics</button><button class="button small secondary">⋯</button></span></div>
+    <div class="card-body">
+      <div class="had" style="padding:6px">
+        <div class="rsn-hist" role="img" aria-label="Actes par année, de 1700 à 1720 (le dessin qui existe déjà)"><i style="height:60%" title="1700 : 34 baptêmes, 7 mariages, 22 sépultures"><b style="height:54%;background:var(--c-b)"></b><b style="height:11%;background:var(--c-m)"></b><b style="height:35%;background:var(--c-s)"></b></i><i style="height:62%" title="1701 : 31 baptêmes, 9 mariages, 25 sépultures"><b style="height:48%;background:var(--c-b)"></b><b style="height:14%;background:var(--c-m)"></b><b style="height:38%;background:var(--c-s)"></b></i><i style="height:60%" title="1702 : 36 baptêmes, 8 mariages, 19 sépultures"><b style="height:57%;background:var(--c-b)"></b><b style="height:13%;background:var(--c-m)"></b><b style="height:30%;background:var(--c-s)"></b></i><i style="height:63%" title="1703 : 33 baptêmes, 6 mariages, 27 sépultures"><b style="height:50%;background:var(--c-b)"></b><b style="height:9%;background:var(--c-m)"></b><b style="height:41%;background:var(--c-s)"></b></i><i style="height:60%" title="1704 : 29 baptêmes, 10 mariages, 24 sépultures"><b style="height:46%;background:var(--c-b)"></b><b style="height:16%;background:var(--c-m)"></b><b style="height:38%;background:var(--c-s)"></b></i><i style="height:61%" title="1705 : 35 baptêmes, 8 mariages, 21 sépultures"><b style="height:55%;background:var(--c-b)"></b><b style="height:12%;background:var(--c-m)"></b><b style="height:33%;background:var(--c-s)"></b></i><i style="height:62%" title="1706 : 32 baptêmes, 7 mariages, 26 sépultures"><b style="height:49%;background:var(--c-b)"></b><b style="height:11%;background:var(--c-m)"></b><b style="height:40%;background:var(--c-s)"></b></i><i style="height:59%" title="1707 : 30 baptêmes, 9 mariages, 23 sépultures"><b style="height:48%;background:var(--c-b)"></b><b style="height:15%;background:var(--c-m)"></b><b style="height:37%;background:var(--c-s)"></b></i><i style="height:66%" title="1708 : 33 baptêmes, 8 mariages, 28 sépultures"><b style="height:48%;background:var(--c-b)"></b><b style="height:12%;background:var(--c-m)"></b><b style="height:41%;background:var(--c-s)"></b></i><i style="height:89%" title="1709 : 19 baptêmes, 3 mariages, 71 sépultures"><b style="height:20%;background:var(--c-b)"></b><b style="height:3%;background:var(--c-m)"></b><b style="height:76%;background:var(--c-s)"></b></i><i style="height:75%" title="1710 : 17 baptêmes, 14 mariages, 48 sépultures"><b style="height:22%;background:var(--c-b)"></b><b style="height:18%;background:var(--c-m)"></b><b style="height:61%;background:var(--c-s)"></b></i><i style="height:67%" title="1711 : 38 baptêmes, 12 mariages, 20 sépultures"><b style="height:54%;background:var(--c-b)"></b><b style="height:17%;background:var(--c-m)"></b><b style="height:29%;background:var(--c-s)"></b></i><i style="height:64%" title="1712 : 36 baptêmes, 9 mariages, 22 sépultures"><b style="height:54%;background:var(--c-b)"></b><b style="height:13%;background:var(--c-m)"></b><b style="height:33%;background:var(--c-s)"></b></i><i style="height:64%" title="1713 : 34 baptêmes, 8 mariages, 25 sépultures"><b style="height:51%;background:var(--c-b)"></b><b style="height:12%;background:var(--c-m)"></b><b style="height:37%;background:var(--c-s)"></b></i><i style="height:58%" title="1714 : 31 baptêmes, 7 mariages, 23 sépultures"><b style="height:51%;background:var(--c-b)"></b><b style="height:11%;background:var(--c-m)"></b><b style="height:38%;background:var(--c-s)"></b></i><i style="height:63%" title="1715 : 33 baptêmes, 9 mariages, 24 sépultures"><b style="height:50%;background:var(--c-b)"></b><b style="height:14%;background:var(--c-m)"></b><b style="height:36%;background:var(--c-s)"></b></i><i class="is-gap" title="1716 : aucun acte"></i><i style="height:61%" title="1717 : 35 baptêmes, 8 mariages, 21 sépultures"><b style="height:55%;background:var(--c-b)"></b><b style="height:12%;background:var(--c-m)"></b><b style="height:33%;background:var(--c-s)"></b></i><i style="height:62%" title="1718 : 32 baptêmes, 7 mariages, 26 sépultures"><b style="height:49%;background:var(--c-b)"></b><b style="height:11%;background:var(--c-m)"></b><b style="height:40%;background:var(--c-s)"></b></i><i style="height:84%" title="1719 : 30 baptêmes, 6 mariages, 52 sépultures"><b style="height:34%;background:var(--c-b)"></b><b style="height:7%;background:var(--c-m)"></b><b style="height:59%;background:var(--c-s)"></b></i><i style="height:64%" title="1720 : 34 baptêmes, 9 mariages, 24 sépultures"><b style="height:51%;background:var(--c-b)"></b><b style="height:13%;background:var(--c-m)"></b><b style="height:36%;background:var(--c-s)"></b></i></div><div class="rsn-hx"><span>1700</span><span>1720</span></div>
+        <div class="re-msg is-warn">⚠️ <b>1716 : aucun acte</b> — registre perdu, ailleurs, ou pas encore transcrit ? <button class="link-button">Marquer une lacune</button></div>
+        <div class="re-msg">📈 <b>1709 : 71 décès ou sépultures</b> — au moins deux fois plus que d’habitude (24) : épidémie, disette, guerre ? À vérifier.</div>
+      </div>
+      <div class="isnew" style="padding:8px;margin-top:22px">
+        <p style="margin:0 0 4px;font-size:13.5px">La remarque gagne le nom de l’événement et son lien, et un clic ouvre les courbes :</p>
+        <div class="re-msg">📈 <b>1709 : 71 décès ou sépultures</b> — trois fois plus que d’habitude (24). Au même moment : ❄️ <b>Grand Hiver de 1709</b> <a class="srca" href="#">↗ Wikipédia</a> <button class="link-button">📈 Voir les courbes</button></div>
+        <div class="re-msg">📈 <b>1719 : 52 décès ou sépultures</b> — deux fois plus que d’habitude. Au même moment : 🦠 <b>Dysenterie de 1719</b> <a class="srca" href="#">↗ Wikipédia</a> <button class="link-button">📈 Voir les courbes</button></div>
+      </div>
+      <dl class="rf-dl had" style="margin-top:22px;padding:6px">
+        <dt>Actes transcrits</dt><dd>1 367</dd><dt>Sortes d’actes</dt><dd>632 Baptême · 164 Mariage · 571 Sépulture</dd><dt>Noms les plus fréquents</dt><dd>MAZAUD <small class="muted">(84)</small> · LACOMBE <small class="muted">(61)</small> · DURAND <small class="muted">(40)</small></dd><dt>Années couvertes</dt><dd>1700–1720 · <span class="muted">sans acte : 1716</span></dd>
+      </dl>
+    </div>
+  </div>
+  <p class="muted small" style="margin-top:10px">« 📈 Courbes et pics » ouvre la même fenêtre que dans l’Atelier (onglet 📈 Statistiques), calculée sur les pages du recueil. Pour un service d’archives (tous ses recueils), le bloc existant reste tel quel : pas de courbes mélangeant plusieurs paroisses.</p>
+
+  <div class="cap">
+    <div><b class="k">Où</b><span>Recueil → 📋 Résumé → bloc « 💡 Ce qu’on trouve dans ce recueil » : bouton « 📈 Courbes et pics » et lien dans les remarques.</span></div>
+    <div><b class="k">Existait déjà</b><span>Les barres par année, les années sans acte (avec « Marquer une lacune »), la remarque « deux fois plus de décès », les noms, métiers, lieux. Les pages manquantes et les trous de numérotation (onglet 🗂 État).</span></div>
+    <div><b class="k">Nouveau</b><span>Le nom de l’événement connu et son lien dans la remarque ; les courbes par année et mois par mois ; les pics au mois près.</span></div>
+    <div><b class="k">À choisir</b><ul><li>Les courbes : <b>dans une fenêtre, la même que l’Atelier</b> <span class="rec">conseillé</span>, ou dessinées dans le bloc du Résumé (plus long à faire défiler).</li></ul></div>
+  </div>
+</section>
+
+<!-- ══════════ 1 ter ══════════ -->
+<section class="sec" id="s1c">
+  <div class="sec-h"><span class="eyebrow">1 ter · Téléphone</span><h2>Sur un téléphone (390 px de large)</h2>
+    <p>La courbe prend toute la largeur, les années de 10 en 10, les pics en orange. Les alertes passent sous la courbe ; rien ne déborde.</p></div>
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="ptop">✕ <span>📚 Registre entier</span></div>
+      <div class="pbody">
+        <div class="tabs" style="margin-bottom:10px"><span>📚 Vues</span><span class="on">📈 Statistiques</span></div>
+        <span class="segmented sm" role="group" aria-label="Vue"><button aria-pressed="true">Par année</button><button aria-pressed="false">Mois</button><button aria-pressed="false">Saisons</button></span>
+        <div class="legend"><span><i style="background:var(--c-b)"></i>Baptêmes</span><span><i style="background:var(--c-m)"></i>Mariages</span><span><i style="background:var(--c-s)"></i>Sépultures</span></div>
+        <div style="margin-top:4px"><svg class="chart" viewBox="0 0 340 210" role="img" aria-label="Actes par année, 1700 à 1720 : baptêmes, mariages, sépultures. Pics de sépultures en 1709, 1710 et 1719."><rect class="spike" x="157.2" y="12" width="30.4" height="172"/><text class="spk-t" x="172.4" y="24" text-anchor="middle">❄️ 1709</text><rect class="spike" x="309.2" y="12" width="15.2" height="172"/><text class="spk-t" x="316.8" y="24" text-anchor="middle">🦠 1719</text><rect class="gap" x="263.6" y="12" width="15.2" height="172"/><line class="gr" x1="28" x2="332" y1="184.0" y2="184.0"/><text class="ax" x="22" y="188.0" text-anchor="end">0</text><line class="gr" x1="28" x2="332" y1="141.0" y2="141.0"/><text class="ax" x="22" y="145.0" text-anchor="end">20</text><line class="gr" x1="28" x2="332" y1="98.0" y2="98.0"/><text class="ax" x="22" y="102.0" text-anchor="end">40</text><line class="gr" x1="28" x2="332" y1="55.0" y2="55.0"/><text class="ax" x="22" y="59.0" text-anchor="end">60</text><line class="gr" x1="28" x2="332" y1="12.0" y2="12.0"/><text class="ax" x="22" y="16.0" text-anchor="end">80</text><text class="ax" x="28.0" y="202" text-anchor="start">1700</text><text class="ax" x="180.0" y="202" text-anchor="middle">1710</text><text class="ax" x="332.0" y="202" text-anchor="end">1720</text><line class="med" x1="28" x2="332" y1="132.4" y2="132.4"/><polyline class="ln s-b" points="28.0,110.9 43.2,117.4 58.4,106.6 73.6,113.0 88.8,121.6 104.0,108.8 119.2,115.2 134.4,119.5 149.6,113.0 164.8,143.2 180.0,147.4 195.2,102.3 210.4,106.6 225.6,110.9 240.8,117.4 256.0,113.0"/><polyline class="ln s-b" points="286.4,108.8 301.6,115.2 316.8,119.5 332.0,110.9"/><polyline class="ln s-m" points="28.0,168.9 43.2,164.7 58.4,166.8 73.6,171.1 88.8,162.5 104.0,166.8 119.2,168.9 134.4,164.7 149.6,166.8 164.8,177.6 180.0,153.9 195.2,158.2 210.4,164.7 225.6,166.8 240.8,168.9 256.0,164.7"/><polyline class="ln s-m" points="286.4,166.8 301.6,168.9 316.8,171.1 332.0,164.7"/><polyline class="ln s-s" points="28.0,136.7 43.2,130.2 58.4,143.2 73.6,126.0 88.8,132.4 104.0,138.9 119.2,128.1 134.4,134.6 149.6,123.8 164.8,31.4 180.0,80.8 195.2,141.0 210.4,136.7 225.6,130.2 240.8,134.6 256.0,132.4"/><polyline class="ln s-s" points="286.4,138.9 301.6,128.1 316.8,72.2 332.0,132.4"/><circle class="pt s-s" cx="164.8" cy="31.4" r="4.5"><title>1709 : 71 sépultures</title></circle><circle class="pt s-s" cx="180.0" cy="80.8" r="4.5"><title>1710 : 48 sépultures</title></circle><circle class="pt s-s" cx="316.8" cy="72.2" r="4.5"><title>1719 : 52 sépultures</title></circle></svg></div>
+        <div class="alert"><span class="ico">❄️</span><div><b>1709 : 71 sépultures (×3)</b><span class="ev">❄️ Grand Hiver de 1709 <a class="srca" href="#">↗</a></span><div class="row"><button class="button small">👁 Les 71 actes</button></div></div></div>
+        <div class="alert"><span class="ico">🦠</span><div><b>1719 : 52 sépultures (×2)</b><span class="ev">🦠 Dysenterie de 1719 <a class="srca" href="#">↗</a></span></div></div>
+        <p style="margin:12px 0 0"><button class="button small secondary">📐 Améliorer dans l’atelier de mise en page</button></p>
+      </div>
+    </div>
+    <div class="notes">
+      <p><b>Ce qui change sur téléphone</b></p>
+      <ul class="small">
+        <li>« Mois de l’année » devient « Saisons » (mot plus court).</li>
+        <li>Toucher un point : une bulle « 1709 : 19 baptêmes, 3 mariages, 71 sépultures ».</li>
+        <li>« Mois par mois » montre 2 ans à la fois, on glisse à gauche et à droite.</li>
+        <li>Le tableau des chiffres reste plié en bas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 2 ══════════ -->
+<section class="sec" id="s2">
+  <div class="sec-h"><span class="eyebrow">2 · Atelier de transcription</span><h2>🗺 La carte des lieux cités dans l’acte</h2>
+    <p>Dans « 🧭 Ce que l’app a trouvé » (panneau de droite), la rubrique 📍 Lieux a déjà sa liste. On lui ajoute « Liste | Carte » : la petite carte de l’app en ◐ noir et blanc (contours des communes livrés avec l’app, aucune tuile, rien ne part sur Internet), une épingle numérotée par lieu, la distance depuis le lieu de l’acte.</p></div>
+
+  <div class="atl">
+    <div class="atl-img">
+      <div class="parch">
+        L’an mil sept cent neuf et le dix-huit février, ont été mariés Jean MAZAUD, laboureur, fils de feu Pierre, du village de <mark>Chez-Mazaud</mark>, paroisse de <mark>Saint-Aubin-des-Combes</mark>, et Marie LACOMBE, fille de Léonard, de <mark>Valombre-le-Haut</mark>, en présence de Pierre DURAND, marchand à <mark>Puy-Durand</mark>, et de Jacques LACOMBE, du lieu de <mark>la Combe-Basse</mark>…
+      </div>
+    </div>
+    <div class="atl-side">
+      <div class="side-h">🧭 Ce que l’app a trouvé <span class="ui-badge is-grey">Mariage · 1709</span></div>
+      <div class="side-b">
+        <div class="rub">
+          <p><span>📍 Lieux <span class="muted">(5)</span></span><span class="segmented sm isnew" role="group" aria-label="Montrer"><button aria-pressed="false">Liste</button><button aria-pressed="true">🗺 Carte</button></span></p>
+          <div class="map" style="border-width:0 0 2px 0">
+            <svg viewBox="0 0 420 260" role="img" aria-label="Carte : 4 lieux placés autour de Saint-Aubin-des-Combes, un lieu pas encore placé.">
+              <path class="land" d="M0 0H420V260H0Z"/>
+              <path class="commune" d="M40 30 L190 20 L230 110 L160 170 L50 150Z"/>
+              <path class="commune" d="M190 20 L360 35 L390 140 L230 110Z"/>
+              <path class="commune" d="M50 150 L160 170 L230 110 L270 240 L60 250Z"/>
+              <path class="commune" d="M230 110 L390 140 L400 245 L270 240Z"/>
+              <path class="river" d="M0 200 C80 180 130 210 200 150 S330 90 420 100"/>
+              <path class="road" d="M20 60 L130 95 L250 90 L400 70"/>
+              <text class="lbl s" x="70" y="50">SAINT-AUBIN-DES-COMBES</text>
+              <text class="lbl s" x="250" y="52">VALOMBRE</text>
+              <text class="lbl s" x="80" y="232">LA COMBE</text>
+              <text class="lbl s" x="300" y="225">PUY-DURAND</text>
+              <line class="link" x1="128" y1="92" x2="300" y2="78"/><text class="km" x="205" y="76">11 km</text>
+              <line class="link" x1="128" y1="92" x2="320" y2="185"/><text class="km" x="230" y="150">14 km</text>
+              <line class="link" x1="128" y1="92" x2="112" y2="196"/><text class="km" x="124" y="150">7 km</text>
+              <circle class="pin o" cx="128" cy="92" r="11"/><text class="pin-t" x="128" y="96" text-anchor="middle">1</text>
+              <circle class="pin b" cx="300" cy="78" r="11"/><text class="pin-t" x="300" y="82" text-anchor="middle">2</text>
+              <circle class="pin b" cx="320" cy="185" r="11"/><text class="pin-t" x="320" y="189" text-anchor="middle">3</text>
+              <circle class="pin b" cx="112" cy="196" r="11"/><text class="pin-t" x="112" y="200" text-anchor="middle">4</text>
+              <text class="lbl" x="142" y="108">Saint-Aubin</text>
+              <text class="lbl" x="286" y="104" text-anchor="end">Valombre-le-Haut</text>
+            </svg>
+            <div class="map-tools" aria-hidden="true"><span>＋</span><span>−</span><span>⤢</span><span>◐</span></div>
+          </div>
+          <ul>
+            <li><span class="pin-n home"><b>1</b></span><span><b>Saint-Aubin-des-Combes</b><small>lieu de l’acte · paroisse des époux</small></span><span class="muted small">l. 3</span></li>
+            <li><span class="pin-n"><b>2</b></span><span><b>Valombre-le-Haut</b><small>d’où vient Marie LACOMBE · 11 km</small></span><span class="muted small">l. 4</span></li>
+            <li><span class="pin-n"><b>3</b></span><span><b>Puy-Durand</b><small>Pierre DURAND, témoin · 14 km</small></span><span class="muted small">l. 5</span></li>
+            <li><span class="pin-n"><b>4</b></span><span><b>la Combe-Basse</b><small>Jacques LACOMBE, témoin · 7 km</small></span><span class="muted small">l. 6</span></li>
+            <li><span class="pin-n q"><b>?</b></span><span><b>Chez-Mazaud</b><small>village : pas trouvé dans les lieux de la base</small></span><button class="button small secondary">📍 Placer…</button></li>
+          </ul>
+        </div>
+        <p class="muted small" style="margin:0">Un clic sur une épingle surligne le mot dans le texte (et l’inverse). « 📍 Placer… » ouvre le choix de lieu habituel de l’app ; rien n’est cherché en ligne.</p>
+        <p style="margin:8px 0 0"><button class="button small secondary">📐 Améliorer dans l’atelier de mise en page</button></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div><b class="k">Où</b><span>Atelier → panneau « 🧭 Ce que l’app a trouvé » → rubrique 📍 Lieux → « Liste | 🗺 Carte » (retenu pour la fois suivante).</span></div>
+    <div><b class="k">Existait déjà</b><span>La liste 📍 Lieux et « ＋ Ajouter à une fiche… » ; la petite carte de l’app (zoom, ⤢ Tout voir, ◐ noir et blanc sans tuile, avec les contours des communes) ; le choix de lieu commun.</span></div>
+    <div><b class="k">Nouveau</b><span>La carte dans la rubrique, les épingles numérotées reliées au texte, la distance depuis le lieu de l’acte, « 📍 Placer… » pour un lieu inconnu.</span></div>
+    <div><b class="k">À choisir</b><ul>
+      <li>Le fond : <b>◐ noir et blanc, livré avec l’app, toujours hors ligne</b> <span class="rec">conseillé</span>, ou le fond choisi dans les Réglages (qui peut charger des tuiles en ligne).</li>
+      <li>Les lieux pas trouvés : <b>montrés sous la carte avec « 📍 Placer… »</b> <span class="rec">conseillé</span>, ou cachés.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ══════════ 3 ══════════ -->
+<section class="sec" id="s3">
+  <div class="sec-h"><span class="eyebrow">3 · Atelier de transcription</span><h2>📒 Le répertoire de notaire</h2>
+    <p>Deux choses. <b>A</b> : une vue qui range tous les actes notariés transcrits, notaire par notaire, par date et par nature (vente, testament, contrat de mariage…). <b>B</b> : un gabarit pour transcrire les lignes du répertoire d’un notaire (le registre où il notait chaque acte qu’il passait), une ligne à la fois.</p></div>
+
+  <h3 class="sub-h">A · Les actes notariés, rangés par notaire</h3>
+  <div class="modal">
+    <div class="modal-head"><div><span class="eyebrow">Atelier</span><h2>📒 Répertoire des notaires</h2></div><button class="x" aria-label="Fermer">✕</button></div>
+    <div class="rep">
+      <div class="rep-l">
+        <ul>
+          <li class="on"><b>Me Pierre DURAND</b><small>Saint-Aubin-des-Combes · 1702-1731 · 14 actes</small></li>
+          <li><b>Me Jean VALOMBRE</b><small>Valombre-le-Haut · 1695-1712 · 6 actes</small></li>
+          <li><b>Me Antoine LACOMBE</b><small>Puy-Durand · 1715-1740 · 3 actes</small></li>
+          <li><b class="muted">Notaire pas trouvé</b><small>2 actes : à compléter</small></li>
+        </ul>
+      </div>
+      <div class="rep-r">
+        <div class="ld-bar-row">
+          <button class="ui-listbar-btn">🔍 Chercher</button>
+          <button class="ui-listbar-btn">Filtrer ▾</button>
+          <button class="ui-listbar-btn">Trier : date ▾</button>
+          <button class="ui-listbar-btn">⤓ Tableur</button>
+        </div>
+        <div class="natures"><span class="ui-listbar-chip n on">Tout (14)</span><span class="ui-listbar-chip n">Vente (5)</span><span class="ui-listbar-chip n">Contrat de mariage (3)</span><span class="ui-listbar-chip n">Testament (2)</span><span class="ui-listbar-chip n">Bail à ferme (2)</span><span class="ui-listbar-chip n">Inventaire (1)</span><span class="ui-listbar-chip n">Quittance (1)</span></div>
+        <div class="tw"><table class="data-table" style="min-width:620px"><thead><tr><th>Date</th><th>Nature</th><th>Parties</th><th>Prix</th><th>Cote · vue</th><th>État</th></tr></thead><tbody>
+          <tr><td>12 mars 1704</td><td>Vente</td><td>Léonard MAZAUD à Jean DURAND<small>un pré au Puy-Durand</small></td><td>120 livres</td><td>3 E 41/2 · 18</td><td><span class="st ok">✓ relu</span></td></tr>
+          <tr><td>2 févr. 1709</td><td>Contrat de mariage</td><td>Jean MAZAUD et Marie LACOMBE</td><td>dot 300 livres</td><td>3 E 41/3 · 7</td><td><span class="st ok">✓ relu</span></td></tr>
+          <tr><td>9 avril 1709</td><td>Testament</td><td>Pierre MAZAUD, malade</td><td>—</td><td>3 E 41/3 · 22</td><td><span class="st q">à relire</span></td></tr>
+          <tr><td>17 nov. 1711</td><td>Bail à ferme</td><td>Jacques LACOMBE à Antoine VALOMBRE</td><td>40 livres par an</td><td>3 E 41/4 · 3</td><td><span class="st no">en cours</span></td></tr>
+        </tbody></table></div>
+        <p class="muted small" style="margin:8px 0 0">Un clic sur une ligne rouvre l’acte dans l’Atelier. Les cases viennent du gabarit « Acte notarié » déjà rempli (notaire, sorte, parties, prix). Une personne vivante ou confidentielle reste masquée comme ailleurs.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-h">B · Le gabarit « Ligne de répertoire »</h3>
+  <div class="cols2">
+    <div class="card isnew">
+      <div class="card-head"><h3>🧩 Gabarit : Ligne de répertoire <small>· ligne 3 de la page</small></h3><span class="ui-badge is-blue">nouveau gabarit</span></div>
+      <div class="card-body">
+        <div class="gab">
+          <span class="k">N° d’ordre</span><span class="v got">214</span><span class="a">✓</span>
+          <span class="k">Date</span><span class="v got">2 février 1709</span><span class="a">✓</span>
+          <span class="k">Nature</span><span class="v got">Contrat de mariage</span><span class="a">✓</span>
+          <span class="k">Parties</span><span class="v got">Jean MAZAUD, Marie LACOMBE</span><span class="a">✓</span>
+          <span class="k">Droit perçu</span><span class="v">3 livres 10 sols</span><span class="a"></span>
+          <span class="k">Renvoi</span><span class="v empty">minute f° 7 ?</span><span class="a"></span>
+        </div>
+        <div class="msg" style="border-left:4px solid var(--green);background:var(--green-soft);padding:8px 10px;font-size:13px;margin:12px 0 0">🔗 <b>Minute déjà transcrite ?</b> Contrat de mariage MAZAUD–LACOMBE, 2 févr. 1709 (3 E 41/3, vue 7). <button class="link-button">Relier</button></div>
+        <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="button small">＋ Ligne suivante</button><button class="button small secondary">⇣ Remplir d’après la ligne de texte</button></p>
+      </div>
+    </div>
+    <div class="small">
+      <p style="margin:0 0 8px"><b>Comment ça marche</b></p>
+      <ul style="margin:0;padding-left:18px">
+        <li>Une page de répertoire = un acte dans l’Atelier, de sorte « Répertoire de notaire ». Chaque ligne de la page devient une ligne du gabarit (numéro, date, nature, parties, droit, renvoi).</li>
+        <li>« ⇣ Remplir d’après la ligne de texte » : comme 🧭 Repérer pour les autres gabarits, sans écraser une case vérifiée.</li>
+        <li>Une ligne de répertoire qui correspond à une minute transcrite (même date, mêmes parties) propose « Relier ». Les lignes sans minute montrent les actes à aller chercher.</li>
+        <li>Ces lignes entrent aussi dans le répertoire A, marquées « 📒 d’après le répertoire, minute pas transcrite ».</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div><b class="k">Où</b><span>A : Atelier → Outils → « 📒 Répertoire des notaires… », et Listes → « 📜 Transcriptions d’actes » → Filtrer ▾ → Notaire. B : le choix « Modèle d’acte » (gabarits), sorte « Répertoire de notaire ».</span></div>
+    <div><b class="k">Existait déjà</b><span>Le gabarit « Acte notarié » (date, notaire, lieu, sorte, parties, objet, prix, témoins) et sa lecture automatique ; la liste des transcriptions avec ses filtres.</span></div>
+    <div><b class="k">Nouveau</b><span>La vue par notaire ; le filtre Notaire ; le gabarit des lignes de répertoire ; le lien entre une ligne du répertoire et la minute transcrite.</span></div>
+    <div><b class="k">À choisir</b><ul>
+      <li>Une page de répertoire : <b>un seul acte, une ligne du gabarit par ligne de la page</b> <span class="rec">conseillé</span>, ou un acte par ligne (beaucoup d’actes minuscules).</li>
+      <li>Le même notaire écrit de deux façons (« Me Durand », « Pierre Durand notaire royal ») : <b>regroupés si le nom et la commune vont ensemble, avec « ⤵ Fusionner » à la main</b> <span class="rec">conseillé</span>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ══════════ 4 ══════════ -->
+<section class="sec" id="s4">
+  <div class="sec-h"><span class="eyebrow">4 · Atelier et Recueils</span><h2>📋 Le relevé pour l’entraide d’un registre entier</h2>
+    <p>Bonne nouvelle en vérifiant : la fenêtre « 📋 Relevé pour l’entraide » sait <b>déjà</b> faire « Cet acte · Ce registre · Tous les actes ». Ce qui manque : y arriver depuis le registre lui-même, et savoir avant d’envoyer ce qui n’est pas prêt (vues pas lues, actes pas relus, cases vides).</p></div>
+
+  <div class="modal">
+    <div class="modal-head"><div><span class="eyebrow">Entraide</span><h2>📋 Relevé pour l’entraide</h2><p class="muted small" style="margin:4px 0 0">BMS Saint-Aubin-des-Combes 1700-1720</p></div><button class="x" aria-label="Fermer">✕</button></div>
+    <div class="modal-body">
+      <div class="had" style="padding:8px">
+        <p class="small muted" style="margin:0 0 6px">Le tableau des relevés des cercles généalogiques : date, type d’acte, nom, prénom, père, mère, parrain, marraine, témoins, lieu, cote, vue.</p>
+        <span class="segmented sm" role="group" aria-label="Quels actes"><button aria-pressed="false">Cet acte</button><button aria-pressed="true">Ce registre</button><button aria-pressed="false">Tous les actes</button></span>
+        <p style="margin:8px 0 0"><label class="ui-toggle"><input type="checkbox"><i></i>Garder aussi les personnes vivantes ou confidentielles (déconseillé)</label></p>
+      </div>
+      <div class="isnew" style="padding:8px;margin-top:24px">
+        <p style="margin:0;font-weight:800">Avant d’exporter : ce registre est-il prêt ?</p>
+        <ul class="check">
+          <li><span>✓</span><span><b>1 367 lignes</b> prêtes (actes transcrits)</span><span></span></li>
+          <li><span>⚠️</span><span><b>256 vues pas encore transcrites</b> sur 268 <small class="muted">— elles ne seront pas dans le relevé</small></span><button class="link-button">▶ Continuer la transcription</button></li>
+          <li><span>👁</span><span><b>38 actes pas relus</b></span><button class="link-button">Voir</button></li>
+          <li><span>❓</span><span><b>9 actes sans date</b> et <b>4 sans nom</b></span><button class="link-button">Voir</button></li>
+        </ul>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px">
+          <span><span class="lbl">Ordre :</span> <span class="segmented sm" role="group"><button aria-pressed="true">par date</button><button aria-pressed="false">par vue</button></span></span>
+          <span><span class="lbl">Actes pas relus :</span> <span class="segmented sm" role="group"><button aria-pressed="true">avec, colonne « Relu »</button><button aria-pressed="false">sans</button></span></span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions"><span class="spacer"></span><button class="button secondary">Annuler</button><button class="button">Exporter 1 367 lignes…</button></div>
+  </div>
+
+  <div class="mini" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;align-items:flex-start">
+    <div class="card isnew" style="flex:1 1 300px"><div class="card-head"><h3>📚 Registre entier <small>(Atelier)</small></h3></div><div class="card-body small">Sous la progression des vues : <button class="button small secondary">📋 Relevé pour l’entraide…</button> qui ouvre la fenêtre déjà réglée sur « Ce registre ».</div></div>
+    <div class="card isnew" style="flex:1 1 300px"><div class="card-head"><h3>📚 Un recueil <small>(menu ⋯)</small></h3></div><div class="card-body small">« 📋 Relevé pour l’entraide… » : les actes transcrits sur les pages du recueil, la même fenêtre.</div></div>
+  </div>
+
+  <div class="cap">
+    <div><b class="k">Où</b><span>La fenêtre existante (Atelier → Fichier → « 📋 Relevé pour l’entraide (CSV)… »), plus un bouton dans « 📚 Registre entier » et une ligne dans le ⋯ d’un recueil.</span></div>
+    <div><b class="k">Existait déjà</b><span>Le relevé avec « Cet acte · Ce registre · Tous les actes », les personnes vivantes ou récentes laissées de côté, l’export CSV, tableur, Excel.</span></div>
+    <div><b class="k">Nouveau</b><span>Le départ depuis le registre et le recueil ; la vérification « est-il prêt ? » ; l’ordre par date ou par vue ; la colonne « Relu ».</span></div>
+    <div><b class="k">À choisir</b><ul><li>Les actes pas relus : <b>exportés avec une colonne « Relu : oui / non »</b> <span class="rec">conseillé</span>, ou laissés de côté.</li></ul></div>
+  </div>
+</section>
+
+<!-- ══════════ 5 ══════════ -->
+<section class="sec" id="s5">
+  <div class="sec-h"><span class="eyebrow">5</span><h2>À décider</h2><p>Six choix en tout. Si tu dis « comme conseillé », je construis avec les réponses en vert.</p></div>
+  <ol class="decide">
+    <li><b>Pic de sépultures</b> : une année au moins 2 fois l’habitude, ou un mois au moins 3 fois. <span class="rec">conseillé</span></li>
+    <li><b>Événements proposés</b> : ceux de la France et du département du registre. <span class="rec">conseillé</span></li>
+    <li><b>Courbes d’un recueil</b> : dans la même fenêtre que l’Atelier. <span class="rec">conseillé</span></li>
+    <li><b>Fond de la carte des lieux</b> : ◐ noir et blanc, toujours hors ligne. <span class="rec">conseillé</span></li>
+    <li><b>Page de répertoire de notaire</b> : un seul acte, une ligne du gabarit par ligne de la page. <span class="rec">conseillé</span></li>
+    <li><b>Relevé d’un registre</b> : les actes pas relus exportés avec une colonne « Relu ». <span class="rec">conseillé</span></li>
+  </ol>
+  <div class="card" style="margin-top:20px"><div class="card-head"><h3>Retiré de la liste parce que ça existe déjà</h3></div><div class="card-body">
+    <ul class="dropped">
+      <li>🕳 Trous d’un registre : onglet 🗂 État des recueils, années sans acte, trous de numérotation, Lacunes d’archives.</li>
+      <li>🔤 Alphabet de paléographie : « 🔤 Alphabet de l’époque » et « ✍️ Ce scribe ».</li>
+      <li>🏛 Prénoms latins : 📖 Aide à la lecture et la recherche (Joannes = Jean, avec les déclinaisons).</li>
+      <li>🔢 7bre, Xbre, dates en toutes lettres : 📅 Date en toutes lettres et l’Aide à la lecture.</li>
+      <li>📸 Refaire la photo : « ⟷ Avant / après » avec curseur (Zooms).</li>
+      <li>✉️ Dos de photo, cartes postales : dos côte à côte, guide du dos divisé.</li>
+      <li>📚 Album d’origine : 📒 Classement d’un album.</li>
+      <li>👥 Qui manque sur la photo de groupe : 🎓 Qui devrait y être.</li>
+      <li>🕰 Frise des photos d’une personne : par année, 🕳 années sans photo, 🏘 même lieu.</li>
+      <li>🖨 Rapport d’enquête à imprimer : 📖 Raconter, « Imprimer ou PDF… ».</li>
+      <li>🤝 Enquête à plusieurs : 👪 Enquêter à plusieurs.</li>
+    </ul>
+  </div></div>
+</section>
+
+</div>
+
+<div class="toast" role="status" style="position:static;margin:40px 0 0;max-width:520px">✎ Noté dans le registre : « 1709, Grand Hiver » <button type="button">↶ Annuler</button></div>
+<p class="muted small" style="margin-top:6px">Le message après « ✎ Noter dans le registre » : jamais de question « Es-tu sûr ? », toujours « ↶ Annuler ».</p>
+
+<script>
+(function(){var root=document.documentElement;
+document.querySelectorAll('[data-theme-set]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.themeSet;if(t==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',t);document.querySelectorAll('[data-theme-set]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});});});
+document.addEventListener('click',function(e){var b=e.target.closest('.segmented button');if(!b||b.dataset.themeSet)return;b.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});});
+})();
+</script>
+
+</body>
+</html>

@@ -103,7 +103,11 @@
                 out.push(`<section class="h-tf-sec" data-tf-sec="people">${head('people', ppl.length)}${ppl.map(card).join('') || `${window.LCNDA_APP.empty(i18n('Aucune personne repérée.'))}`}
                     ${rf.rejected.length ? `<details class="h-tf-rej"${st.open.has('rej') ? ' open' : ''} data-tf-rej><summary>${esc(i18n('Écartés : pas des noms ({n})', {n: rf.rejected.length}))}</summary><ul>${rf.rejected.map(r => `<li><button type="button" class="link-button"${gotoAttr(r.s, r.e)}>${raw(r.label)}</button> <small class="muted">${esc(i18n({particle: 'finit par une particule seule', letters: 'lettres mal lues', common: 'mot courant', job: 'c’est un métier', place: 'c’est un lieu', user: 'ignoré par toi'}[r.why] || 'pas un nom'))}</small>${r.why === 'user' && ctx.nameUndoIgnore ? ` <button type="button" class="link-button" data-tf-unignore="${esc(r.label)}">↶ ${esc(i18n('C’est une personne'))}</button>` : ''}</li>`).join('')}</ul></details>` : ''}</section>`);
             }
-            if (P.show.places) out.push(`<section class="h-tf-sec" data-tf-sec="places">${head('places', rf.places.length)}<div class="h-tf-list">${rf.places.map(p => { const m = st.match?.places?.[p.name] || [];
+            // 🗺 « Liste | Carte » (heritage-atelier-registre.js) : la carte des lieux de l'acte, ◐ noir et blanc, sans tuile ni Internet
+            const AR = ext.atelierRegistre, pv = AR && rf.places.length ? AR.placesView() : 'list';
+            const pvSeg = AR && rf.places.length ? ` <span class="segmented h-tf-pview" role="group" aria-label="${esc(i18n('Façon de montrer les lieux'))}">${[['list', i18n('Liste')], ['map', `🗺 ${i18n('Carte')}`]].map(([k, l]) => `<button type="button" class="${pv === k ? 'is-active' : ''}" aria-pressed="${pv === k}" data-tf-pview="${k}">${esc(l)}</button>`).join('')}</span>` : '';
+            if (P.show.places && pv === 'map') out.push(`<section class="h-tf-sec" data-tf-sec="places">${head('places', rf.places.length, pvSeg)}<div class="h-tf-map" data-tf-map></div></section>`);
+            else if (P.show.places) out.push(`<section class="h-tf-sec" data-tf-sec="places">${head('places', rf.places.length, pvSeg)}<div class="h-tf-list">${rf.places.map(p => { const m = st.match?.places?.[p.name] || [];
                 return item(p.key, raw(p.name), esc(i18n(PLACE_KIND[p.kind] || 'lieu')), `${m.length ? ` <span class="h-tf-base" title="${esc(i18n('Lieu de ta base'))}">↔ ${m.map(x => raw(x.name)).join(', ')}${m[0].same ? '' : ` <span class="h-txa-badge is-warn">${esc(i18n('à vérifier'))}</span>`}</span>` : ''}<button type="button" class="icon-button" data-tf-setplace="${p.key}" title="${esc(i18n('Lieu de l’acte'))}">⇢</button>`, p); }).join('')}</div></section>`);
             if (P.show.dates) out.push(`<section class="h-tf-sec" data-tf-sec="dates">${head('dates', rf.dates.length)}<div class="h-tf-list">${rf.dates.map(d => item(d.key, raw(d.label), [d.act ? esc(i18n('date de l’acte')) : '', d.repub ? esc(i18n('calendrier républicain')) : '', d.fromField ? esc(i18n('d’après le champ Date')) : ''].filter(Boolean).join(' · '), d.fromField ? '' : `<button type="button" class="icon-button" data-tf-setdate="${d.key}" title="${esc(i18n('Date de l’acte'))}">⇢</button>`, d)).join('')}</div></section>`);
             if (P.show.ages) out.push(`<section class="h-tf-sec" data-tf-sec="ages">${head('ages', rf.ages.length)}<div class="h-tf-list">${rf.ages.map(a => { const o = rf.people.find(p => p.key === a.owner);
@@ -131,6 +135,7 @@
             el.innerHTML = `<div class="h-tf" data-tf><div class="h-tf-top"><span><b>🔎 ${esc(i18n('Repéré dans le texte'))}</b> <small class="muted">${esc(counts())}</small></span>
                 <button type="button" class="icon-button" data-tf-prefs title="${esc(i18n('Réglages du repérage'))}" aria-label="${esc(i18n('Réglages du repérage'))}">⚙️</button></div>${aiLine()}${sections()}
                 <p class="ui-hint">${esc(i18n('Tout est proposé : garde, écarte ou ajoute à une fiche. Rien n’est écrit sans ton clic.'))}</p></div>`;
+            const mp = el.querySelector('[data-tf-map]'); if (mp) ext.atelierRegistre?.mountPlacesMap(mp, {places: rf.places, text: ctx.text, actPlace: ctx.place, kind: ctx.kind, date: ctx.date, whereOf: (a, b) => whereOf(a, b), title: ctx.title});
         }
         paint();
         /* — les ressemblances avec la base (une fois par texte) — */
@@ -186,6 +191,7 @@
         function keepPerson(p, pid = 0) { if (!p?.name) return; ctx.keep?.({label: p.name, role: ({temoin: 'témoin', parrain: 'parrain', marraine: 'marraine', defunt: 'défunt', declarant: 'déclarant', conjoint: 'conjoint', sujet: 'sujet'})[p.fields.role?.value] || '', s: Math.max(0, p.s), e: Math.max(0, p.e), mentions: p.mentions || []}, pid); }
         el.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b || !el.contains(b)) return; const d = b.dataset;
+            if (d.tfPview) { ext.atelierRegistre?.setPlacesView(d.tfPview); paint(); return; }
             if (d.tfMore) { UI().menuAt?.(b, itemsFor(d.tfMore), {title: (() => { const x = byKey(d.tfMore); return x ? (x.name || x.label || x.text || '') : ''; })()}); return; }
             if (d.tfAdd) return void addToFiche(d.tfAdd);
             if (d.tfKeep) return void keepPerson(byKey(d.tfKeep));

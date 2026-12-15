@@ -93,5 +93,22 @@ function recueil_sens_data(PDO $pdo, array $g): array
     }
     $rid = safe_int($g['id'] ?? 0); $r = recueil_row($pdo, $rid);
     if (function_exists('recueil_hidden_in_kiosk') && recueil_hidden_in_kiosk($pdo, $r)) { throw new RuntimeException('Mode consultation : ce recueil n’est pas communicable.'); }
-    return recueil_sens($pdo, [$rid]) + ['recueils' => 1];
+    $out = recueil_sens($pdo, [$rid]) + ['recueils' => 1];
+    // 📈 un pic de décès : l'événement connu de l'app au même moment, en France ou dans le département du recueil (jamais inventé ;
+    // docs/design/atelier-registre-et-plus.html, partie 1 bis) — « ✕ Pas ça » dit dans les courbes est respecté ici aussi
+    if (array_filter($out['notes'], static fn($n) => $n['type'] === 'deaths')) {
+        try {
+            require_once __DIR__ . '/atelier_registre.php';
+            atelier_registre_ensure($pdo);
+            $dept = atr_dept($pdo, array_merge([(string) ($r['place_text'] ?? ''), (string) ($r['title'] ?? '')], array_slice(array_keys($out['places']), 0, 10)));
+            $no = []; foreach (atr_marks($pdo, 'r:' . $rid) as $mk) { if ($mk['kind'] === 'no') { $no[$mk['year'] . '|' . $mk['event_id']] = true; } }
+            foreach ($out['notes'] as &$n) {
+                if ($n['type'] !== 'deaths') { continue; }
+                $n['ratio'] = $n['median'] > 0 ? round($n['n'] / $n['median'], 1) : 0;
+                $n['events'] = array_values(array_filter(atr_events($pdo, (int) $n['year'], $dept), static fn($e) => !isset($no[$n['year'] . '|' . $e['id']])));
+            }
+            unset($n);
+        } catch (Throwable $_) { /* les remarques restent sans événement */ }
+    }
+    return $out;
 }

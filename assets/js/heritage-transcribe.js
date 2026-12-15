@@ -105,7 +105,7 @@
     const XK = k => { const r = TXX()?.KINDS.find(q => q[0] === k); return r ? `${r[1]} ${i18n(r[2])}` : ''; };
     const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.parentNode.removeChild(a); setTimeout(() => URL.revokeObjectURL(a.href), 3000); };
 
-    const KINDS = [['apreciser', i18n('À préciser')], ['bapteme', i18n('Baptême')], ['naissance', i18n('Naissance')], ['mariage', i18n('Mariage')], ['deces', i18n('Décès')], ['sepulture', i18n('Sépulture')], ['notarial', i18n('Acte notarié')], ['notoriete', i18n('Acte de notoriété')], ['recensement', i18n('Recensement')], ['militaire', i18n('Registre militaire')], ['lettre', i18n('Lettre')], ['autre', i18n('Autre')]];
+    const KINDS = [['apreciser', i18n('À préciser')], ['bapteme', i18n('Baptême')], ['naissance', i18n('Naissance')], ['mariage', i18n('Mariage')], ['deces', i18n('Décès')], ['sepulture', i18n('Sépulture')], ['notarial', i18n('Acte notarié')], ['notoriete', i18n('Acte de notoriété')], ['recensement', i18n('Recensement')], ['militaire', i18n('Registre militaire')], ['lettre', i18n('Lettre')], ['autre', i18n('Autre')], ['repertoire', i18n('Répertoire de notaire')]];
     const COLORS = ['#f6c343', '#7cc4f0', '#9be08f', '#f59ab0', '#c3a6f2', '#f7a35c', '#6fd6c8', '#e6e15a'];
     /* 24 (audit ; maquette atelier-etapes.html) : la couleur d'une zone se choisit parmi 8 couleurs qui ont un nom (plus de « #9BE08F ») */
     const ZCOLORS = [['#f6c343', 'jaune'], ['#7cc4f0', 'bleu clair'], ['#9be08f', 'vert clair'], ['#f59ab0', 'rose'], ['#c3a6f2', 'lilas'], ['#f7a35c', 'orange'], ['#6fd6c8', 'turquoise'], ['#b8bcc4', 'gris']];

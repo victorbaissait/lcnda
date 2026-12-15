@@ -13,11 +13,12 @@
     const UI = () => window.LCNDA_UI || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const KEY = 'act_transcriptions_list', STEP = 50;
-    const KINDS = [['apreciser', 'À préciser'], ['bapteme', 'Baptême'], ['naissance', 'Naissance'], ['mariage', 'Mariage'], ['deces', 'Décès'], ['sepulture', 'Sépulture'], ['notarial', 'Acte notarié'], ['notoriete', 'Acte de notoriété'], ['recensement', 'Recensement'], ['militaire', 'Registre militaire'], ['lettre', 'Lettre'], ['autre', 'Autre']];
+    const KINDS = [['apreciser', 'À préciser'], ['bapteme', 'Baptême'], ['naissance', 'Naissance'], ['mariage', 'Mariage'], ['deces', 'Décès'], ['sepulture', 'Sépulture'], ['notarial', 'Acte notarié'], ['notoriete', 'Acte de notoriété'], ['recensement', 'Recensement'], ['militaire', 'Registre militaire'], ['lettre', 'Lettre'], ['autre', 'Autre'], ['repertoire', 'Répertoire de notaire']];
     const kindLabel = k => i18n((KINDS.find(x => x[0] === k) || [, k || 'Acte'])[1]); // 34 (audit) : sortes, états et bulles traduits
     const STATUS = {todo: ['À faire', '⚪'], doing: ['En cours', '🟡'], checked: ['Relue', '🔵'], done: ['Finie', '🟢']};
     const plural = (n, w, many) => (A().plural ? A().plural(n, w, many) : `${n} ${n > 1 ? many || w + 's' : w}`);
     let kindCounts = null; // le nombre de chaque sorte, pour « Filtrer ▾ » (relu à chaque affichage)
+    let notaries = null; // 📒 les notaires des actes notariés, pour « Filtrer ▾ → Notaire » : [[clé, nom, nombre]]
 
     /** les réglages de la barre → les paramètres de la route */
     function params(b, offset) {
@@ -30,6 +31,7 @@
         if (yr(f.from)) p.from = yr(f.from); if (yr(f.to)) p.to = yr(f.to);
         if (f.status) p.status = f.status;
         if (f.zones) p.zones = 1; if (f.linked) p.linked = 1;
+        if (f.notary) p.notary = String(f.notary); // 📒 Filtrer ▾ → Notaire (lib/atelier_registre.php)
         return p;
     }
     const thumbOf = r => (r.thumb ? `<img src="media/${esc(encodeURIComponent(r.thumb))}" alt="" loading="lazy">` : '<span class="ui-card-ico">📜</span>');
@@ -50,7 +52,7 @@
     ext.lists[KEY] = async token => {
         const S = A().state, ws = A().$('#workspace'), U = UI();
         const isCurrent = () => token === S.workspaceToken;
-        try { const first = await A().api('act_transcriptions_page', {limit: 1}); kindCounts = first.kinds || {}; } catch (e) { kindCounts = {}; }
+        try { const first = await A().api('act_transcriptions_page', {limit: 1}); kindCounts = first.kinds || {}; notaries = first.notaries || null; } catch (e) { kindCounts = {}; }
         if (!isCurrent()) return;
         const total0 = Object.values(kindCounts).reduce((a, b) => a + b, 0);
         ws.innerHTML = `<section class="page collection-page h-atl">
@@ -77,7 +79,7 @@
             try {
                 const r = await A().api('act_transcriptions_page', params(b, append ? items.length : 0));
                 if (n !== loading || !isCurrent()) return;
-                items = append ? [...items, ...(r.items || [])] : (r.items || []); total = r.total || 0; kindCounts = r.kinds || kindCounts; paint();
+                items = append ? [...items, ...(r.items || [])] : (r.items || []); total = r.total || 0; kindCounts = r.kinds || kindCounts; if (r.notaries) notaries = r.notaries; paint();
             } catch (e) { if (n === loading) body.innerHTML = U.notice ? U.notice('error', e.message) : `<p>⛔ ${esc(e.message)}</p>`; }
         }
         if (U.listBar) {
@@ -88,6 +90,7 @@
                     {id: 'place', label: i18n('Lieu'), group: i18n('Personne et lieu'), type: 'place', chipPrefix: '📍'},
                     {id: 'from', label: i18n('De l’année'), group: i18n('Période'), type: 'text', placeholder: i18n('ex. 1750'), chipPrefix: i18n('Depuis')},
                     {id: 'to', label: i18n('À l’année'), group: i18n('Période'), type: 'text', placeholder: i18n('ex. 1800'), chipPrefix: i18n('Jusqu’à')},
+                    ...(notaries?.length ? [{id: 'notary', label: i18n('Notaire'), type: 'radio', options: [['', i18n('Tous les notaires')], ...notaries.map(([k, l, n]) => [k, `${l} (${n})`, l])], dflt: ''}] : []),
                     {id: 'status', label: i18n('État'), type: 'radio', options: [['', i18n('Tous les états')], ['todo', i18n('À faire'), i18n('À faire')], ['doing', i18n('En cours'), i18n('En cours')], ['checked', i18n('Relue'), i18n('Relues')], ['done', i18n('Finie'), i18n('Finies')]], dflt: ''},
                     {id: 'zones', label: i18n('Avec des zones'), group: i18n('Autres'), type: 'check', text: i18n('Avec des zones sur l’image')},
                     {id: 'linked', label: i18n('Reliée à une fiche'), group: i18n('Autres'), type: 'check', text: i18n('Avec une personne reliée à sa fiche')},

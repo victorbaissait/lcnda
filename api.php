@@ -431,6 +431,10 @@ try {
         require_once __DIR__ . '/lib/atelier_plus2.php';
         txp2_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
+    if ($action === 'atelier_registre' || $action === 'atelier_registre_write') { // 📚 Atelier : statistiques d'un registre, carte des lieux, répertoire des notaires, relevé prêt ? (lib/atelier_registre.php)
+        require_once __DIR__ . '/lib/atelier_registre.php';
+        atelier_registre_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if ($action === 'atelier_plus3' || $action === 'atelier_plus3_write') { // 📜 Atelier, outils en plus (3) : mots douteux, actes jumeaux, vie privée (lib/atelier_plus3.php)
         require_once __DIR__ . '/lib/atelier_plus3.php';
         txp3_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
@@ -1411,6 +1415,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-recueil-onglets', // 🗂 un recueil : ordre des onglets, montrés, onglets à moi (heritage-recueil-onglets.js)
         'genealogie-recueils-dossiers', // 📁 Recueils : l’arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
         'genealogie-faire-part', 'genealogie-sceau-plus', 'genealogie-photo-compare', // 🧰 outils v2a : faire-part, signatures et sceaux, comparer des photos (heritage-vector-cards.js, heritage-vector-seal.js, heritage-photo-compare.js)
+        'genealogie-atelier-registre', // 📚 un registre entier : couleurs des courbes, Liste ou Carte des lieux, ordre du relevé (heritage-atelier-registre.js)
         'genealogie-montage-v3a', 'genealogie-anim-v3a', // 🧰 outils v3a : montage (arrêt sur image, envers, LUT, masques, générique, relief, couleurs, aperçu léger) et Studio d’animation (transitions, particules, texte sur tracé, globe, bandeaux nom) (heritage-montage-v3a.js, heritage-anim-v3a.js)
         'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
         'genealogie-cousinade-v4b', 'genealogie-transcription-v4b', // 🧰 outils v4b : cousinade (organisation : budget, programme, tâches, sondage, covoiturage, carte, souvenirs, livret) et Atelier de transcription (ALTO / PAGE, lignes, commentaires, relecture, registre entier) (heritage-cousinade-v4b.js, heritage-transcribe-v4b.js)

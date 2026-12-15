@@ -320,31 +320,72 @@
         return dg;
     }
 
-    /* ═════════ 📋 Relevé pour l'indexation collective ═════════ */
-    async function openReleve(plug) {
-        if (plug.isDirty() || !plug.t.id) { await plug.save(); if (!plug.t.id) return; }
-        let scope = plug.reg?.register || plug.t.data.reg?.register ? 'register' : 'act', priv = false;
-        const seg = () => (UI().segmented ? UI().segmented({label: i18n('Quels actes'), items: [['act', i18n('Cet acte')], ['register', i18n('Ce registre')], ['all', i18n('Tous les actes')]].map(([k, l]) => ({on: k === scope, attrs: `data-ap2-scope="${k}"`, html: esc(l)}))}) : '');
-        const fetchRows = () => get({op: 'releve', scope, act_id: plug.t.id, private: priv ? 1 : 0});
-        ext.openDialog({eyebrow: i18n('ENTRAIDE'), title: `📋 ${i18n('Relevé pour l’entraide')}`, submitLabel: i18n('Exporter…'),
-            body: `<p class="ui-hint">${esc(i18n('Le tableau des relevés des cercles généalogiques : date, type d’acte, nom, prénom, père, mère, parrain, marraine, témoins, lieu, cote, vue — d’après ce que l’app a trouvé dans l’acte et ce que tu as corrigé (le gabarit).'))}</p>
+    /* ═════════ 📋 Relevé pour l'indexation collective ═════════
+     * 📚 aussi depuis « 📚 Registre entier » (portée « Ce registre ») et depuis le ⋯ d'un recueil (portée « Ce recueil », sans Atelier ouvert) :
+     * « Avant d'exporter : ce registre est-il prêt ? » (vues pas transcrites, actes pas relus, sans date, sans nom : lib/atelier_registre.php),
+     * l'ordre (par date, par vue) et les actes pas relus (avec une colonne « Relu : oui / non », conseillé, ou sans eux). */
+    const RL_KEY = 'genealogie-atelier-registre';
+    const rlPref = () => { const o = lsJson(RL_KEY, {}); return o && typeof o === 'object' ? o : {}; };
+    const rlSet = patch => lsSet(RL_KEY, JSON.stringify({...rlPref(), ...patch}));
+    const isRo = () => !!(document.body?.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly'));
+    async function openReleve(plug, o = {}) {
+        if (plug && (plug.isDirty() || !plug.t.id)) { await plug.save(); if (!plug.t.id) return; }
+        const rec = o.recueil || null, kiosk = isRo();
+        let scope = rec ? 'recueil' : (o.scope || (plug.reg?.register || plug.t.data.reg?.register ? 'register' : 'act')), priv = false;
+        let order = rlPref().releveOrder === 'vue' ? 'vue' : 'date', relu = rlPref().releveRelu !== 'without';
+        const scopes = rec ? [['recueil', i18n('Ce recueil')], ['all', i18n('Tous les actes')]] : [['act', i18n('Cet acte')], ['register', i18n('Ce registre')], ['all', i18n('Tous les actes')]];
+        const seg = () => (UI().segmented ? UI().segmented({label: i18n('Quels actes'), items: scopes.map(([k, l]) => ({on: k === scope, attrs: `data-ap2-scope="${k}"`, html: esc(l)}))}) : '');
+        const seg2 = (attr, cur, items, label) => (UI().segmented ? UI().segmented({label, items: items.map(([k, l]) => ({on: k === cur, attrs: `${attr}="${k}"`, html: esc(l)}))}) : '');
+        const q = () => ({op: 'releve', scope, act_id: plug?.t.id || 0, recueil: rec?.id || 0, private: priv ? 1 : 0, order, relu: relu ? 1 : 0, skip_unreviewed: relu ? 0 : 1});
+        const fetchRows = () => get(q());
+        const openAct = id => { if (plug) plug.switchTo({id}); else ext.openActTranscriber?.({id}); };
+        let dlg = null, last = 0;
+        dlg = ext.openDialog({eyebrow: i18n('ENTRAIDE'), title: `📋 ${i18n('Relevé pour l’entraide')}`, submitLabel: i18n('Exporter…'), wide: !!(rec || scope === 'register'),
+            body: `${rec ? `<p><b data-i18n-off>${esc(rec.title || '')}</b></p>` : ''}<p class="ui-hint">${esc(i18n('Le tableau des relevés des cercles généalogiques : date, type d’acte, nom, prénom, père, mère, parrain, marraine, témoins, lieu, cote, vue — d’après ce que l’app a trouvé dans l’acte et ce que tu as corrigé (le gabarit).'))}</p>
                 <div data-ap2-seg>${seg()}</div>
-                <label class="ui-toggle"><input type="checkbox" data-ap2-priv><i></i>${esc(i18n('Garder aussi les personnes vivantes ou confidentielles et les naissances ou mariages de moins de 75 ans (déconseillé pour un relevé partagé)'))}</label>
+                ${kiosk ? '' : `<label class="ui-toggle"><input type="checkbox" data-ap2-priv><i></i>${esc(i18n('Garder aussi les personnes vivantes ou confidentielles et les naissances ou mariages de moins de 75 ans (déconseillé pour un relevé partagé)'))}</label>`}
+                <section class="ap2-ready" data-ap2-ready hidden></section>
+                <div class="ap2-rl-opts"><span class="ap2-rl-lab">${esc(i18n('Ordre :'))}</span>${seg2('data-ap2-order', order, [['date', i18n('par date')], ['vue', i18n('par vue')]], i18n('Ordre'))}</div>
+                <div class="ap2-rl-opts"><span class="ap2-rl-lab">${esc(i18n('Actes pas relus :'))}</span>${seg2('data-ap2-relu', relu ? 'with' : 'without', [['with', i18n('avec, colonne « Relu »')], ['without', i18n('sans')]], i18n('Actes pas relus'))}</div>
                 <p class="ap2-count" data-ap2-count role="status">…</p>`,
             onOpen: dg => {
-                const count = async () => { const el = dg.querySelector('[data-ap2-count]'); el.textContent = '…'; try { const r = await fetchRows(); const h = r.hidden || {};
-                    el.textContent = [A().plural ? A().plural(r.rows.length, 'ligne') : String(r.rows.length), h.private ? i18n('{n} laissés de côté : personnes vivantes ou confidentielles', {n: h.private}) : '', h.recent ? i18n('{n} laissés de côté : moins de 75 ans', {n: h.recent}) : ''].filter(Boolean).join(' · '); } catch (e) { el.textContent = e.message; } };
-                dg.addEventListener('click', e => { const b = e.target.closest('[data-ap2-scope]'); if (!b) return; scope = b.dataset.ap2Scope; UI().segPick?.(b); count(); });
-                dg.querySelector('[data-ap2-priv]').addEventListener('change', e => { priv = e.target.checked; count(); });
-                count();
+                const sub = dg.querySelector('[type=submit]');
+                const count = async () => { const el = dg.querySelector('[data-ap2-count]'), n0 = ++last; el.textContent = '…'; try { const r = await fetchRows(); if (n0 !== last) return; const h = r.hidden || {};
+                    el.textContent = [A().plural ? A().plural(r.rows.length, 'ligne') : String(r.rows.length), h.private ? i18n('{n} laissés de côté : personnes vivantes ou confidentielles', {n: h.private}) : '', h.recent ? i18n('{n} laissés de côté : moins de 75 ans', {n: h.recent}) : '', h.unreviewed ? i18n('{n} laissés de côté : pas relus', {n: h.unreviewed}) : ''].filter(Boolean).join(' · ');
+                    if (sub) sub.textContent = r.rows.length ? i18n('Exporter {n} lignes…', {n: r.rows.length}) : i18n('Exporter…'); } catch (e) { el.textContent = e.message; } };
+                const ready = async () => {
+                    const box = dg.querySelector('[data-ap2-ready]'); if (!box) return;
+                    if (scope !== 'register' && scope !== 'recueil') { box.hidden = true; return; }
+                    let R; try { R = await A().api('atelier_registre', {op: 'ready', scope, act_id: plug?.t.id || 0, recueil: rec?.id || 0}); } catch (_) { box.hidden = true; return; }
+                    const list = (k, items) => `<ul class="ap2-rl-list" data-ap2-list="${k}" hidden>${items.map(x => `<li><button type="button" class="link-button" data-ap2-act="${x.id}"${x.hidden ? ' disabled' : ''}>${esc(x.title)}</button></li>`).join('')}</ul>`;
+                    box.hidden = false;
+                    box.innerHTML = `<h3>${esc(i18n('Avant d’exporter : ce registre est-il prêt ?'))}</h3>
+                        <p>✓ ${esc(i18n('{n} actes transcrits', {n: R.acts}))}</p>
+                        ${R.views_todo ? `<p>⚠️ ${esc(i18n('{n} vues pas encore transcrites sur {t} — elles ne seront pas dans le relevé', {n: R.views_todo, t: R.views_total}))}${R.next_view && !kiosk ? ` <button type="button" class="button small secondary" data-ap2-next>▶ ${esc(i18n('Continuer la transcription'))}</button>` : ''}</p>` : R.views_total ? `<p>✓ ${esc(i18n('Toutes les vues ont un acte.'))}</p>` : ''}
+                        ${R.n_unreviewed ? `<p>👁 ${esc(A().plural ? A().plural(R.n_unreviewed, 'acte pas relu', 'actes pas relus') : String(R.n_unreviewed))} <button type="button" class="link-button" data-ap2-see="u">${esc(i18n('Voir'))}</button></p>${list('u', R.unreviewed)}` : ''}
+                        ${R.n_nodate || R.n_noname ? `<p>❓ ${esc(i18n('{a} actes sans date et {b} sans nom', {a: R.n_nodate, b: R.n_noname}))} <button type="button" class="link-button" data-ap2-see="q">${esc(i18n('Voir'))}</button></p>${list('q', [...R.nodate, ...R.noname.filter(x => !R.nodate.some(y => y.id === x.id))])}` : ''}`;
+                    box._next = R.next_view;
+                };
+                dg.addEventListener('click', e => {
+                    const b = e.target.closest('[data-ap2-scope]'); if (b) { scope = b.dataset.ap2Scope; UI().segPick?.(b); count(); ready(); return; }
+                    const or = e.target.closest('[data-ap2-order]'); if (or) { order = or.dataset.ap2Order; UI().segPick?.(or); rlSet({releveOrder: order}); return; }
+                    const rl = e.target.closest('[data-ap2-relu]'); if (rl) { relu = rl.dataset.ap2Relu === 'with'; UI().segPick?.(rl); rlSet({releveRelu: relu ? 'with' : 'without'}); count(); return; }
+                    const see = e.target.closest('[data-ap2-see]'); if (see) { const l = dg.querySelector(`[data-ap2-list="${see.dataset.ap2See}"]`); if (l) l.hidden = !l.hidden; return; }
+                    const ac = e.target.closest('[data-ap2-act]'); if (ac) { dg.close(); openAct(Number(ac.dataset.ap2Act)); return; }
+                    if (e.target.closest('[data-ap2-next]')) { const nv = dg.querySelector('[data-ap2-ready]')._next; dg.close(); if (plug && ext.txV4b?.openRegister) ext.txV4b.openRegister(plug); else if (nv) ext.openActTranscriber?.({mediaId: nv.media_id, filename: nv.filename}); }
+                });
+                dg.querySelector('[data-ap2-priv]')?.addEventListener('change', e => { priv = e.target.checked; count(); });
+                count(); ready();
             },
             onSubmit: () => {
                 const title = i18n('Relevé pour l’entraide');
-                setTimeout(() => UI().exportRows?.({title, name: `${title} - ${plug.t.data.reg?.register || plug.$('[data-tx="title"]')?.value || ''}`.trim(), info: priv ? i18n('Avec les personnes vivantes ou confidentielles (ton choix).') : i18n('Sans les personnes vivantes ou confidentielles.'),
+                setTimeout(() => UI().exportRows?.({title, name: `${title} - ${rec?.title || plug?.t.data.reg?.register || plug?.$('[data-tx="title"]')?.value || ''}`.trim(), info: priv ? i18n('Avec les personnes vivantes ou confidentielles (ton choix).') : i18n('Sans les personnes vivantes ou confidentielles.'),
                     rows: async () => { const r = await fetchRows(); return [r.columns.map(c => c[1]), ...r.rows.map(x => r.columns.map(c => x[c[0]] ?? ''))]; }}), 30);
                 return true;
             }});
+        return dlg;
     }
+    ext.txReleve = {open: (o = {}) => openReleve(o.plug || null, o)};
 
     /* ═════════ 🎯 Le petit objectif du jour ═════════ */
     const goalGet = () => D().cleanGoal(lsJson(GOAL_KEY, D().GOAL_DEFAULT));
@@ -422,7 +463,7 @@
         // 📚 registre entier : « Acte suivant » / « Vue suivante » reprennent aussi les réglages « Mieux voir » (sans l'inclinaison, propre à chaque vue)
         const sw = plug.switchTo;
         plug.switchTo = next => { if (next?.atelierNext && on('vue')) { const v = {...(plug.t.data.view || {})}; delete v.tilt; next = {...next, atelierNext: {...next.atelierNext, view: v}}; } sayStop(plug); return sw(next); };
-        plug.plus2 = {say: () => (st.say ? sayStop(plug) : sayStart(plug)), saying: () => !!st.say, summary: () => openSummary(plug), second: () => openSecond(plug), releve: () => openReleve(plug), goal: () => openGoal(plug),
+        plug.plus2 = {say: () => (st.say ? sayStop(plug) : sayStart(plug)), saying: () => !!st.say, summary: () => openSummary(plug), second: () => openSecond(plug), releve: (o = {}) => openReleve(plug, o), goal: () => openGoal(plug),
             scribe: () => plug.aides?.openSec?.('scribe'), crop: () => startCrop(plug), hover: text => hover(text, {lang: $('[data-tx-lang]')?.value || ''}), units: () => unitsOf(plug)};
         paintSum(plug);
         const iv = setInterval(() => { if (!dlg.isConnected) return; goalTrack(plug); }, 1500);

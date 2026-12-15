@@ -1,0 +1,103 @@
+/* LCNDA — 📚 Un registre entier, et un peu plus (heritage-atelier-registre.js) :
+ * 📈 statistiques (atr-pane, atr-chart, atr-alert) · 🗺 carte des lieux (atr-map, atr-pins) · 📒 répertoire des notaires (atr-not) · gabarit « Ligne de répertoire » (atr-rep).
+ * Bords noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; rien ne dépasse à 390 px. */
+.atr-pane, .atr-dlg, .atr-rep, .h-tf-map { --atr-ink: var(--ui-ink, #111); --atr-bg: var(--ui-bg, #fff); --atr-shadow: var(--ui-shadow, #2a5db0); --atr-soft: #f3f6fb; --atr-muted: #5a6270; --atr-peak: #e8590c; --atr-grid: #dde1e8; }
+:root[data-theme="dark"] .atr-pane, :root[data-theme="dark"] .atr-dlg, :root[data-theme="dark"] .atr-rep, :root[data-theme="dark"] .h-tf-map { --atr-ink: var(--ui-ink, #e8eaee); --atr-bg: var(--ui-bg, #16191f); --atr-soft: #1f242d; --atr-muted: #a5abb6; --atr-grid: #343a46; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .atr-pane, :root:not([data-theme="light"]) .atr-dlg, :root:not([data-theme="light"]) .atr-rep, :root:not([data-theme="light"]) .h-tf-map { --atr-ink: var(--ui-ink, #e8eaee); --atr-bg: var(--ui-bg, #16191f); --atr-soft: #1f242d; --atr-muted: #a5abb6; --atr-grid: #343a46; } }
+
+/* ─── 📈 statistiques ─── */
+.atr-pane { display: grid; gap: 10px; min-width: 0; }
+.atr-sum { display: flex; flex-wrap: wrap; gap: 6px; }
+.atr-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 2px solid var(--atr-ink); border-radius: 0; background: var(--atr-bg); font-size: 13px; }
+.atr-chip i, .atr-legend i { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--atr-ink); }
+.atr-chip.is-peak { border-color: var(--atr-peak); color: var(--atr-peak); font-weight: 700; }
+.atr-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.atr-tools .spacer { flex: 1; }
+.atr-short { display: none; }
+.atr-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 12.5px; }
+.atr-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.atr-chartbox { border: 2px solid var(--atr-ink); border-radius: 0; background: var(--atr-bg); box-shadow: 4px 4px 0 var(--atr-shadow); padding: 6px; min-width: 0; overflow: hidden; }
+.atr-chart { display: block; width: 100%; height: auto; max-height: 360px; }
+.atr-grid { stroke: var(--atr-grid); stroke-width: 1; }
+.atr-tick { font-size: 11px; fill: var(--atr-muted); }
+.atr-hit { fill: transparent; cursor: pointer; }
+.atr-pt:focus-visible .atr-hit, .atr-bar:focus-visible .atr-hit, .atr-pt:hover .atr-hit, .atr-bar:hover .atr-hit { fill: var(--atr-soft); }
+.atr-pt:focus, .atr-bar:focus { outline: none; }
+.atr-gap { stroke: var(--atr-muted); stroke-dasharray: 3 3; }
+.atr-hatch-bg { fill: var(--atr-soft); }
+.atr-hatch-l { stroke: var(--atr-muted); }
+.atr-gap-t { font-size: 10px; fill: var(--atr-muted); }
+.atr-peak-t { font-size: 11px; font-weight: 700; }
+.atr-nav { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; }
+.atr-bubble { min-height: 1.2em; margin: 0; font-size: 13px; }
+.atr-alerts { display: grid; gap: 10px; }
+.atr-alert { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 10px 12px; border: 2px solid var(--atr-ink); border-left: 6px solid var(--atr-peak); border-radius: 0; background: var(--atr-bg); box-shadow: 3px 3px 0 var(--atr-shadow); min-width: 0; overflow-wrap: anywhere; }
+.atr-alert p { margin: 0 0 4px; }
+.atr-alert-ico { font-size: 22px; line-height: 1; }
+.atr-ev-h { font-weight: 600; }
+.atr-evs { margin: 0 0 4px; padding-left: 18px; }
+.atr-note { font-style: italic; }
+.atr-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.atr-table summary { cursor: pointer; font-weight: 600; }
+.atr-tablewrap { overflow-x: auto; max-width: 100%; }
+.atr-table table, .atr-not-t { border-collapse: collapse; width: 100%; font-size: 13px; }
+.atr-table th, .atr-table td, .atr-not-t th, .atr-not-t td { border: 1px solid var(--atr-ink); padding: 3px 6px; text-align: left; vertical-align: top; }
+.atr-table tr.is-peak th, .atr-table tr.is-peak td { background: var(--atr-soft); font-weight: 600; }
+.atr-actlist { margin: 0; padding-left: 18px; display: grid; gap: 3px; max-height: 50vh; overflow: auto; }
+.atr-colors { display: grid; gap: 8px; }
+.atr-color { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.atr-f { display: grid; gap: 4px; }
+.atr-f input { width: 100%; min-width: 0; }
+
+/* ─── 🗺 carte des lieux de l'acte ─── */
+.h-tf-map { display: grid; gap: 8px; min-width: 0; }
+.atr-map { border: 2px solid var(--atr-ink); border-radius: 0; box-shadow: 3px 3px 0 var(--atr-shadow); overflow: hidden; }
+.atr-map .h-map-point.is-on circle { stroke: var(--atr-peak); stroke-width: 4; }
+.atr-pins { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.atr-pin { display: flex; align-items: flex-start; gap: 8px; padding: 4px 6px; border: 1px solid transparent; min-width: 0; overflow-wrap: anywhere; }
+.atr-pin.is-on { border-color: var(--atr-ink); background: var(--atr-soft); }
+.atr-pin-b { flex: 1; min-width: 0; }
+.atr-pin-n { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #0b57d0; color: #fff; font-weight: 700; font-size: 12px; }
+.atr-pin-n.is-act { background: var(--atr-peak); }
+.atr-pin.is-unknown .atr-pin-n { background: var(--atr-muted); }
+.atr-map-foot { font-size: 12px; margin: 0; }
+
+/* ─── 📒 répertoire des notaires ─── */
+.atr-not-grid { display: grid; grid-template-columns: minmax(170px, 230px) 1fr; gap: 12px; min-width: 0; }
+.atr-not-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: start; max-height: 60vh; overflow: auto; }
+.atr-not-item { display: grid; gap: 2px; width: 100%; text-align: left; padding: 7px 9px; border: 2px solid var(--atr-ink); border-radius: 0; background: var(--atr-bg); color: var(--atr-ink); cursor: pointer; font: inherit; }
+.atr-not-item small { color: var(--atr-muted); }
+.atr-not-item.is-on { background: var(--atr-soft); box-shadow: 3px 3px 0 var(--atr-shadow); }
+.atr-not-item.is-unknown { border-style: dashed; }
+.atr-not-main { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.atr-not-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.atr-not-h h3 { margin: 0; }
+.atr-not-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.atr-not-q { flex: 1 1 160px; min-width: 0; }
+.atr-not-row { cursor: pointer; }
+.atr-not-row:hover td, .atr-not-row:focus td { background: var(--atr-soft); }
+.atr-not-row.is-rep td { font-style: italic; }
+
+/* ─── 📒 gabarit « Ligne de répertoire » ─── */
+.atr-rep { display: grid; gap: 8px; margin-top: 8px; min-width: 0; }
+.atr-rep-h { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.atr-rep-h .spacer { flex: 1; }
+.atr-rep-line { margin: 0; padding: 8px; border: 2px solid var(--atr-ink); border-radius: 0; background: var(--atr-bg); box-shadow: 3px 3px 0 var(--atr-shadow); min-width: 0; }
+.atr-rep-line legend { font-weight: 600; font-size: 12.5px; padding: 0 4px; }
+.atr-rep-grid { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 6px; align-items: center; }
+.atr-rep-k { font-size: 12.5px; }
+.atr-rep-grid input { width: 100%; min-width: 0; }
+.atr-rep-link { font-size: 12.5px; overflow-wrap: anywhere; }
+.atr-rep-link:empty { display: none; }
+.atr-rep-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+
+@media (max-width: 600px) {
+    .atr-long { display: none; }
+    .atr-short { display: inline; }
+    .atr-chartbox { padding: 2px; margin: 0 -4px; }
+    .atr-not-grid { grid-template-columns: 1fr; }
+    .atr-not-list { max-height: none; grid-auto-flow: column; grid-auto-columns: minmax(170px, 80%); overflow-x: auto; }
+    .atr-alert { grid-template-columns: 1fr; }
+    .atr-alert-ico { display: none; }
+    .atr-table { display: block; }
+}

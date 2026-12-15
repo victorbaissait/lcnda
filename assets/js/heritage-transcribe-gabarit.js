@@ -63,8 +63,11 @@
             ['ne', 'Né le', (ex, s) => rx(s, BORN, 1)], ['lieu', 'Lieu', ex => placeOf(ex)], ['signalement', 'Signalement', (ex, s) => rx(s, /\b(?:cheveux|yeux|taille)\b[^.\n]{0,100}/i)],
             ['regiment', 'Régiment', (ex, s) => rx(s, /\b\d+\s*(?:e|ème|eme|er)?\s*(?:régiment|regiment|bataillon|escadron|demi-brigade)\b[^,.;\n]{0,50}/i)],
             ['campagnes', 'Campagnes', (ex, s) => rx(s, /\bcampagnes?\b[^.\n]{0,100}/i)], ['blessures', 'Blessures', (ex, s) => rx(s, /\bbless[ée]e?s?(?![a-zà-ÿ])[^.\n]{0,80}/i)]],
+        // 📒 une page du répertoire d'un notaire : le notaire et sa commune en tête ; les lignes (n°, date, nature, parties, droit, renvoi) sont
+        // dessinées sous les cases par heritage-atelier-registre.js (data.gabarit.lines, une ligne du gabarit par ligne de la page)
+        repertoire: [['notaire', 'Notaire', (ex, s) => rx(s, /\b(?:ma[iî]tre|Me|M\.?e)\s+([^,.;\n]{3,60})/i, 1) || rx(s, /\bnotaire\b[^,.;\n]{0,60}/i)], ['lieu', 'Lieu', ex => placeOf(ex)]],
     };
-    const KIND_NAME = {bapteme: 'Baptême', naissance: 'Naissance', mariage: 'Mariage', deces: 'Décès', sepulture: 'Sépulture', notarial: 'Acte notarié', notoriete: 'Acte de notoriété', recensement: 'Recensement', militaire: 'Registre militaire', lettre: 'Lettre', autre: 'Autre'};
+    const KIND_NAME = {bapteme: 'Baptême', naissance: 'Naissance', mariage: 'Mariage', deces: 'Décès', sepulture: 'Sépulture', notarial: 'Acte notarié', notoriete: 'Acte de notoriété', recensement: 'Recensement', militaire: 'Registre militaire', lettre: 'Lettre', autre: 'Autre', repertoire: 'Répertoire de notaire'};
     /* ─── étape 3 : « 🧩 Mes gabarits » (pour toute une sorte, gardé sur cet ordinateur) et « ＋ Ajouter une case » (dans un acte) ───
      * perso = {sorte: {add: [{key: 'x_…', label}], hide: ['cure', …]}} ; « Lettre » et « Autre » n'ont pas de cases au départ : on y crée les siennes. */
     const PERSO_KEY = 'genealogie-gabarits-perso';
@@ -86,6 +89,7 @@
     function fill(gab, kind, ex, text) {
         const out = {kind, fields: {...(gab && gab.kind === kind ? gab.fields || {} : {})}};
         if (gab && gab.kind === kind && Array.isArray(gab.extra) && gab.extra.length) out.extra = gab.extra.slice();
+        if (gab && gab.kind === kind && Array.isArray(gab.lines) && gab.lines.length) out.lines = gab.lines; // 📒 les lignes d'un répertoire de notaire
         if (!G[kind]) return out;
         G[kind].forEach(([k, , f]) => {
             const cur = out.fields[k]; if (cur && (cur.ok || cur.own)) return;
@@ -113,6 +117,7 @@
                     <span class="h-gab-a">${f?.ok ? '<span class="h-gab-ok" title="' + esc(i18n('Vérifié')) + '">✓</span>' : `<button type="button" class="icon-button small" data-gab-ok="${k}" ${f?.v ? '' : 'disabled'} title="${esc(i18n('Vérifié'))}" aria-label="${esc(i18n('Vérifié'))}">✓</button>`}${w ? ` <button type="button" class="link-button" data-tx-goto="${f.s}:${f.e}">${esc(w)}</button>` : ''}${own ? ` <button type="button" class="icon-button small" data-gab-del="${k}" title="${esc(i18n('Retirer cette case'))}" aria-label="${esc(i18n('Retirer cette case'))}">×</button>` : ''}</span>`; }).join('')}</div>
             <div class="h-gab-add"><button type="button" class="button small secondary" data-gab-add>＋ ${esc(i18n('Ajouter une case'))}</button><span class="h-gab-addrow" data-gab-addrow hidden><input type="text" data-gab-newlabel maxlength="60" placeholder="${esc(i18n('Nom de la case (ex. Profession du parrain)'))}" aria-label="${esc(i18n('Nom de la case'))}" spellcheck="false" autocomplete="off"><button type="button" class="button small" data-gab-addok>＋ ${esc(i18n('Ajouter'))}</button></span></div>
             <p class="muted h-gab-hint">${esc(i18n('Vert : rempli par « 🧭 Repérer », à vérifier · Entrée : ✓ vérifié · un clic sur « l. 3 » montre le passage.'))}</p>`;
+        if (ext.txRepertoire && ext.txRepertoire.kinds.includes(kind)) ext.txRepertoire.renderLines(box, {...o, gab}); // 📒 les lignes du répertoire (heritage-atelier-registre.js)
     }
     /* ─── étape 2 : « ✓ Ajouter à la généalogie » part des cases ─── */
     // une case de personne → le rôle repéré (et pour qui elle est parent)

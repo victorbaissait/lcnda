@@ -314,21 +314,33 @@
 
     /* ═════════ 📚 111. Registre entier ═════════ */
     const ST = {'': ['○', 'pas commencée'], todo: ['◔', 'à faire'], doing: ['◑', 'en cours'], done: ['●', 'lue'], checked: ['✓', 'relue']};
-    async function openRegister(plug) {
+    async function openRegister(plug, {tab = 'views'} = {}) {
         const T = plug.t; let R;
         try { R = await get({op: 'register', act_id: T.id || 0, media_id: T.media_id || 0}); } catch (e) { return toast(e.message, 'error'); }
         if (!R.register) return toast(i18n('Cet acte ne vient pas d’un registre (recueil ou vues en ligne).'), 'error');
         const pct = (a, b) => (b ? Math.round(a / b * 100) : 0), nxt = nextTodo(R.views, R.current);
+        const AR = ext.atelierRegistre, tabs = AR ? [['views', `📚 ${i18n('Vues')} · ${R.done} / ${R.total}`], ['stats', `📈 ${i18n('Statistiques')}`]] : [];
+        if (!AR) tab = 'views';
         const dg = ext.openDialog({eyebrow: i18n('ATELIER'), title: `📚 ${i18n('Registre entier')}`, submitLabel: i18n('Fermer'), wide: true,
             body: `${R.title ? `<p><b data-i18n-off>${esc(R.title)}</b></p>` : ''}
+                ${tabs.length ? `<div class="ui-tabs tx4b-tabs" role="tablist" aria-label="${esc(i18n('Registre entier'))}">${tabs.map(([k, l]) => `<button type="button" role="tab" class="ui-tab${k === tab ? ' is-active' : ''}" aria-selected="${k === tab}" data-tx4b-tab="${k}">${esc(l)}</button>`).join('')}</div>` : ''}
+                <div data-tx4b-pane="views"${tab === 'views' ? '' : ' hidden'}>
                 <div class="tx4b-prog"><span>${esc(i18n('Vues lues : {n} / {total}', {n: R.done, total: R.total}))}</span><span class="tx4b-bar"><b style="width:${pct(R.done, R.total)}%"></b></span>
                 <span>${esc(i18n('Vues relues : {n} / {total}', {n: R.reviewed, total: R.total}))}</span><span class="tx4b-bar is-rev"><b style="width:${pct(R.reviewed, R.total)}%"></b></span></div>
-                <div class="tx4b-acts">${nxt && !ro() ? `<button type="button" class="button" data-tx4b-view="${nxt.view}">▶ ${esc(i18n('Continuer : vue {n}', {n: nxt.view}))}</button>` : `<p class="muted">${esc(i18n('Toutes les vues ont un acte.'))}</p>`}</div>
+                <div class="tx4b-acts">${nxt && !ro() ? `<button type="button" class="button" data-tx4b-view="${nxt.view}">▶ ${esc(i18n('Continuer : vue {n}', {n: nxt.view}))}</button>` : `<p class="muted">${esc(i18n('Toutes les vues ont un acte.'))}</p>`}${plug.plus2?.releve && T.id && !ro() ? `<button type="button" class="button secondary" data-tx4b-releve>📋 ${esc(i18n('Relevé pour l’entraide…'))}</button>` : ''}</div>
                 <p class="muted tx4b-legend">${Object.values(ST).map(([s, l]) => `${s} ${esc(i18n(l))}`).join(' · ')}</p>
-                <div class="tx4b-views" role="list">${R.views.map(v => { const s = viewState(v); return `<button type="button" role="listitem" class="tx4b-view is-${s || 'none'}${v.view === R.current ? ' is-here' : ''}" data-tx4b-view="${v.view}"${(!v.media_id && !v.acts.length) || v.view === R.current || (ro() && !v.acts.length) ? ' disabled' : ''} title="${esc(i18n('vue {n}', {n: v.view}))} · ${esc(i18n(ST[s][1]))}${v.acts.length > 1 ? ` · ${esc(i18n('{n} actes', {n: v.acts.length}))}` : ''}"><b>${v.view}</b><span aria-hidden="true">${ST[s][0]}</span></button>`; }).join('')}</div>`,
+                <div class="tx4b-views" role="list">${R.views.map(v => { const s = viewState(v); return `<button type="button" role="listitem" class="tx4b-view is-${s || 'none'}${v.view === R.current ? ' is-here' : ''}" data-tx4b-view="${v.view}"${(!v.media_id && !v.acts.length) || v.view === R.current || (ro() && !v.acts.length) ? ' disabled' : ''} title="${esc(i18n('vue {n}', {n: v.view}))} · ${esc(i18n(ST[s][1]))}${v.acts.length > 1 ? ` · ${esc(i18n('{n} actes', {n: v.acts.length}))}` : ''}"><b>${v.view}</b><span aria-hidden="true">${ST[s][0]}</span></button>`; }).join('')}</div></div>
+                ${tabs.length ? `<div data-tx4b-pane="stats"${tab === 'stats' ? '' : ' hidden'}></div>` : ''}`,
             onSubmit: () => true});
         dg.classList.add('tx4b-dlg');
+        // 📈 l'onglet « Statistiques » : les courbes du registre (heritage-atelier-registre.js), dessinées la première fois qu'on l'ouvre
+        const showTab = k => { dg.querySelectorAll('[data-tx4b-tab]').forEach(b => { const on = b.dataset.tx4bTab === k; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); });
+            dg.querySelectorAll('[data-tx4b-pane]').forEach(p => { p.hidden = p.dataset.tx4bPane !== k; });
+            const p = dg.querySelector('[data-tx4b-pane="stats"]'); if (k === 'stats' && p && !p.dataset.done) { p.dataset.done = '1'; AR.statsPane(p, {act_id: T.id || 0, media_id: T.media_id || 0}, {plug, dlg: dg}); } };
+        if (tab === 'stats') showTab('stats');
         dg.addEventListener('click', e => {
+            const tb = e.target.closest('[data-tx4b-tab]'); if (tb) { showTab(tb.dataset.tx4bTab); return; }
+            if (e.target.closest('[data-tx4b-releve]')) { dg.close(); plug.plus2.releve({scope: 'register'}); return; }
             const b = e.target.closest('[data-tx4b-view]'); if (!b || b.disabled) return;
             const v = R.views.find(x => x.view === Number(b.dataset.tx4bView)); if (!v) return;
             dg.close();
