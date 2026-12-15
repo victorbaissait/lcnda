@@ -368,6 +368,10 @@ function params(x) {
             P.climb = Number(process.env.C3_CLIMB || 400); P.max = 300000; P.evalMax = 100000; P.evalMs = 4000; P.climbMs = 3000;
         }
     }
+    if (process.env.C3_LONG === '1' && MECH.length > 1 && x > 1) { // réglage phase 5 (montée longue des mélanges) : salles serrées, montée bien plus longue
+        P.W = Math.min(P.W, 7 + Math.floor(rnd() * 4)); P.H = Math.min(P.H, 7 + Math.floor(rnd() * 3));
+        P.climb = Number(process.env.C3_CLIMB || 250); P.max = Math.max(P.max, 300000); P.evalMax = 100000; P.evalMs = 4000; P.climbMs = 3000;
+    }
     if (process.env.C3_HARD === '1') { P.climb *= 2; P.max = Math.round(P.max * 1.5); } // C3_HARD=1 : montée deux fois plus longue (fins de chapitre)
     return P;
 }

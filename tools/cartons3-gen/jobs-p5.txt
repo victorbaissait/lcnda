@@ -1,0 +1,69 @@
+# partie 3, agrandissement (phase 5) : chapitres 9 à 16 à 150 niveaux, 17 à 50.
+# usage : ./run3.sh jobs-p5.txt 4   (LONG = montée longue C3_LONG=1, HARD = C3_HARD=1)
+# chapitres 9 à 14 : le bas et le milieu de l'échelle
+gardien+reflet 501 45 0.2 1.0 150
+tourniquet+reflet 501 45 0.2 1.0 150
+chrono+fuite 501 45 0.2 1.0 150
+chrono+tapis 501 45 0.2 1.0 150
+fusion+gardien 501 45 0.2 1.0 150
+fusion+tourniquet 501 45 0.2 1.0 150
+# chapitres 9 à 14 : le haut de l'échelle, en montée longue
+LONG gardien+reflet 502 50 1.0 2.0 360
+LONG tourniquet+reflet 502 50 1.0 2.0 360
+LONG chrono+fuite 502 50 1.0 2.0 360
+LONG chrono+tapis 502 50 1.0 2.0 360
+LONG fusion+gardien 502 50 1.0 2.0 360
+LONG fusion+tourniquet 502 50 1.0 2.0 360
+# chapitre 17 : les plus durs des mélanges
+LONG HARD chrono+gardien 601 5 1.6 2.1 240
+LONG HARD tapis+tourniquet 601 5 1.6 2.1 240
+LONG HARD fragile+reflet 601 5 1.6 2.1 240
+LONG HARD tourniquet+fuite 601 5 1.6 2.1 240
+LONG HARD fragile+gardien 601 5 1.6 2.1 240
+LONG HARD tapis+gardien 601 5 1.6 2.1 240
+LONG HARD fragile+fuite 601 5 1.6 2.1 240
+LONG HARD tapis+fuite 601 5 1.6 2.1 240
+LONG HARD fuite+gardien 601 5 1.6 2.1 240
+LONG HARD chrono+tourniquet+reflet 601 5 1.6 2.1 240
+LONG HARD fusion+tourniquet+gardien 601 5 1.6 2.1 240
+LONG HARD chrono+gardien+reflet 601 5 1.6 2.1 240
+# chapitre 15 : paires hors chapitres 9 à 14
+LONG tourniquet+fuite 503 4 0.6 1.8 120
+LONG tapis+gardien 503 4 0.6 1.8 120
+LONG fuite+gardien 503 4 0.6 1.8 120
+LONG fragile+fuite 503 4 0.6 1.8 120
+LONG chrono+gardien 503 4 0.6 1.8 120
+LONG fragile+reflet 503 4 0.6 1.8 120
+LONG tapis+reflet 503 4 0.6 1.8 120
+LONG tapis+fuite 503 4 0.6 1.8 120
+LONG tourniquet+gardien 503 4 0.6 1.8 120
+LONG fusion+tapis 503 4 0.6 1.8 120
+LONG tapis+fragile 503 4 0.6 1.8 120
+LONG chrono+reflet 503 4 0.6 1.8 120
+LONG fusion+reflet 503 4 0.6 1.8 120
+LONG fragile+gardien 503 4 0.6 1.8 120
+LONG tourniquet+fragile 503 4 0.6 1.8 120
+LONG chrono+tourniquet 503 4 0.6 1.8 120
+LONG fuite+reflet 503 4 0.6 1.8 120
+LONG tapis+tourniquet 503 4 0.6 1.8 120
+# chapitre 16 : triplets
+LONG chrono+tourniquet+reflet 503 4 0.6 1.8 150
+LONG chrono+tapis+fuite 503 4 0.6 1.8 150
+LONG chrono+tapis+gardien 503 4 0.6 1.8 150
+LONG fusion+tourniquet+reflet 503 4 0.6 1.8 150
+LONG chrono+tapis+tourniquet 503 4 0.6 1.8 150
+LONG fusion+gardien+reflet 503 4 0.6 1.8 150
+LONG fusion+tourniquet+gardien 503 4 0.6 1.8 150
+LONG fusion+tapis+reflet 503 4 0.6 1.8 150
+LONG chrono+gardien+reflet 503 4 0.6 1.8 150
+LONG chrono+fuite+reflet 503 4 0.6 1.8 150
+LONG fragile+fuite+gardien 503 4 0.6 1.8 150
+LONG tourniquet+gardien+reflet 503 4 0.6 1.8 150
+LONG tapis+tourniquet+reflet 503 4 0.6 1.8 150
+LONG fragile+fuite+reflet 503 4 0.6 1.8 150
+LONG tapis+fragile+gardien 503 4 0.6 1.8 150
+LONG tapis+fuite+reflet 503 4 0.6 1.8 150
+LONG tourniquet+fragile+reflet 503 4 0.6 1.8 150
+LONG tourniquet+fuite+gardien 503 4 0.6 1.8 150
+LONG fragile+gardien+reflet 503 4 0.6 1.8 150
+LONG tapis+tourniquet+fragile 503 4 0.6 1.8 150

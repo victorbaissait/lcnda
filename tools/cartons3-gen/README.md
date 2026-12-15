@@ -12,19 +12,19 @@ Les règles exactes sont dans `REGLES.md` (à lire en premier).
    résolveur cherche une solution ; de petites mutations montent la difficulté ; on ne garde le niveau que si **chaque
    mécanisme sert** (`needsMech` : sans lui, impossible ou une autre solution). Une ligne par niveau dans
    `out/<mécanismes>-<graine>.jsonl`, écrite **au fur et à mesure**.
-2. `select3.js` choisit les 1 780 niveaux, écarte les doublons (rotations et miroirs compris, avec les parties 1 et 2 et entre
+2. `select3.js` choisit les 2 450 niveaux, écarte les doublons (rotations et miroirs compris, avec les parties 1 et 2 et entre
    eux), rejoue chaque solution avec le moteur de l'app (`assets/js/app-jeu-cartons3-moteur.js`) et celui du générateur, range
    chaque chapitre du plus facile au plus dur et écrit le fichier des niveaux (et `report.json`, le bilan).
 
-## Le plan : 1 780 niveaux en 17 chapitres
+## Le plan : 2 450 niveaux en 17 chapitres (1 780 dans la première version)
 
 | Ch. | Contenu | Niveaux | Tâches |
 |---|---|---|---|
 | 1 à 8 | un mécanisme chacun (daté, fusion, tapis, tourniquet, fragile, fuite, gardien, reflet) | 150 | graines 101 à 104 (4 tranches de difficulté) |
-| 9 à 14 | gardien + reflet, tourniquet + reflet, daté + fuite, daté + tapis, fusion + gardien, fusion + tourniquet | 60 | graines 201 à 203 |
-| 15 | grands mélanges I : 2 mécanismes (18 paires, hors chapitres 9 à 14) | 100 | graine 301 |
-| 16 | grands mélanges II : 3 mécanismes (20 triplets) | 100 | graine 302 |
-| 17 | le dernier inventaire : les 20 plus durs des mélanges | 20 | graine 401 (`HARD`) + les plus durs de 301 et 302 |
+| 9 à 14 | gardien + reflet, tourniquet + reflet, daté + fuite, daté + tapis, fusion + gardien, fusion + tourniquet | 150 (60 avant) | graines 201 à 203, puis 501 et 502 (`LONG`) |
+| 15 | grands mélanges I : 2 mécanismes (18 paires, hors chapitres 9 à 14) | 150 (100 avant) | graines 301, 503 (`LONG`) |
+| 16 | grands mélanges II : 3 mécanismes (20 triplets) | 150 (100 avant) | graines 302, 503 (`LONG`) |
+| 17 | le dernier inventaire : les plus durs des mélanges | 50 (20 avant) | graines 401 (`HARD`), 601 (`LONG HARD`) + les plus durs des autres |
 
 Paires jamais tirées (règles incompatibles) : daté + fusion, daté + fragile, fusion + fragile, fusion + fuite.
 Tapis + gardien et fragile + fuite ne viennent que dans les chapitres 15 à 17.
@@ -99,3 +99,13 @@ d'autres salles. Une fois la partie 3 publiée, n'ajouter des niveaux qu'**à la
   montée bien plus longue (400 mutations, `C3_CLIMB` pour changer) avec 3 s par essai.
 - Tâches : `C3_LONG=1 ./run3.sh jobs-long.txt 4` (graines 106, 107, 108). Résultat en un peu plus d'une heure : le reflet monte
   jusqu'à 136,5 et la fuite jusqu'à 101 (contre 80,5 et 89,6 avant). Seuls les chapitres 6 et 8 ont changé à la nouvelle sélection.
+
+## Agrandissement (phase 5) : 2 450 niveaux, sans changer les records
+
+- `base-p3.json` garde les 1 780 niveaux de la première version publiée. `select3.js` les reprend **tels quels, avec leur
+  identifiant** (les records « p3:<id> » visent donc toujours le même niveau) : les chapitres 1 à 8 ne changent pas du tout ; les
+  chapitres 9 à 17 reçoivent des niveaux neufs, rangés parmi les anciens par difficulté, avec les identifiants suivants
+  (p3-c09-061…, p3-c15-101…, p3-c17-021…), numérotés dans l'ordre de difficulté. Dans le fichier des niveaux, l'extra `n<nombre>`
+  donne l'identifiant quand il diffère du rang. Le test vérifie l'empreinte de ces 1 780 niveaux.
+- Tâches : `./run3.sh jobs-p5.txt 4`. Le préfixe `LONG` (C3_LONG=1) donne aux mélanges une montée longue (250 mutations, salles
+  serrées) au-dessus de x = 1, comme pour la fuite et le reflet seuls.
