@@ -942,7 +942,7 @@ function fix_place(PDO $pdo, array $data): array
     $before = $pdo->query('SELECT * FROM places WHERE id=' . $id)->fetch();
     $pdo->prepare('UPDATE places SET latitude=?, longitude=? WHERE id=?')->execute([$lat, $lon, $id]);
     if (!empty($data['insee'])) { $pdo->prepare('UPDATE places SET admin4_code=? WHERE id=?')->execute([safe_text($data['insee']), $id]); }
-    log_change($pdo, 'place', $id, 'update', 'Coordonnées du lieu corrigées : ' . ($before['name'] ?? '#' . $id), $before ?: null, ['latitude' => $lat, 'longitude' => $lon]);
+    log_change($pdo, 'place', $id, 'update', 'Coordonnées du lieu corrigées : ' . (($before['name'] ?? '') ?: 'sans nom'), $before ?: null, ['latitude' => $lat, 'longitude' => $lon]);
     return ['ok' => true];
 }
 
@@ -1435,7 +1435,7 @@ function compare_people(PDO $pdo, int $a, int $b): array
 {
     $one = static function (int $id) use ($pdo): array {
         $p = collection_people($pdo, [$id])[$id] ?? null;
-        if (!$p) { throw new RuntimeException('Fiche introuvable : #' . $id); }
+        if (!$p) { throw new RuntimeException('Fiche introuvable : elle a peut-être été supprimée.'); }
         $ev = $pdo->prepare("SELECT t.label, t.gedcom_tag, e.date_text, e.year, pl.name AS place FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id WHERE e.person_id=? OR e.family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?) ORDER BY COALESCE(e.year,9999)");
         $ev->execute([$id, $id, $id]);
         $names = static fn(array $ids) => array_values(array_map(static fn($x) => trim($x['first_name'] . ' ' . $x['last_name']) . ($x['birth_year'] ? ' (' . $x['birth_year'] . ')' : ''), collection_people($pdo, $ids)));

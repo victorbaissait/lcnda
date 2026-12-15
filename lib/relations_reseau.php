@@ -293,7 +293,7 @@ function rs_save(PDO $pdo, array $d): array
         } elseif ($lid) { $pdo->prepare('DELETE FROM source_links WHERE id=?')->execute([$lid]); }
     }
     $after = rs_row($pdo, $id);
-    if (function_exists('log_change')) { log_change($pdo, 'person', $pid, $before ? 'update' : 'create', ($before ? 'Relation changée : ' : 'Relation ajoutée : ') . rs_label($type, '', $label) . ' — ' . ($other ? '#' . $other : $otherName), $before, $after); }
+    if (function_exists('log_change')) { log_change($pdo, 'person', $pid, $before ? 'update' : 'create', ($before ? 'Relation changée : ' : 'Relation ajoutée : ') . rs_label($type, '', $label) . ' — ' . ($other ? (function_exists('person_label_by_id') ? person_label_by_id($pdo, (int) $other) : $otherName) : $otherName), $before, $after); }
     return ['id' => $id, 'before' => $before, 'row' => $after];
 }
 

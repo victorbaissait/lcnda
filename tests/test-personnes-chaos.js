@@ -139,6 +139,71 @@ echo json_encode($I);`);
             assert.equal(JSON.parse((await raw('undo_candidate')).text).summary, 'Ajout d’un événement au couple Louis MAZAUD et Anne LACOMBE');
         });
 
+        await t('serveur : un enregistrement partiel garde Artiste, Hors de ma généalogie, Bloc militaire et la discipline', async () => {
+            const id = (await W('save_person', {first_name: 'Lucie', last_name: 'VALOMBRE'})).id; assert.ok(id);
+            php(String.raw`require 'lib/bootstrap.php'; db()->exec("UPDATE persons SET is_artist=1, outside_genealogy=1, show_military_block=1, artist_discipline='peinture', artist_events_display='both' WHERE id=${id}");`);
+            const flags = () => JSON.parse(php(String.raw`require 'lib/bootstrap.php'; echo json_encode(db()->query('SELECT first_name, is_artist, outside_genealogy, show_military_block, artist_discipline, artist_events_display FROM persons WHERE id=${id}')->fetch(PDO::FETCH_ASSOC));`).stdout.trim().split('\n').pop());
+            const r = await W('save_person', {id, first_name: 'Lucienne', last_name: 'VALOMBRE'}); assert.ok(!r.error, r.error);
+            assert.deepStrictEqual(flags(), {first_name: 'Lucienne', is_artist: 1, outside_genealogy: 1, show_military_block: 1, artist_discipline: 'peinture', artist_events_display: 'both'});
+            await W('save_person', {id, first_name: 'Lucienne', last_name: 'VALOMBRE', is_artist: 0}); // une case envoyée seule : seule elle change
+            assert.deepStrictEqual(flags(), {first_name: 'Lucienne', is_artist: 0, outside_genealogy: 1, show_military_block: 1, artist_discipline: 'peinture', artist_events_display: 'both'});
+            await W('save_person', {id, first_name: 'Lucienne', last_name: 'VALOMBRE', heritage_flags: '1'}); // la fenêtre Identité (cases décochées = pas envoyées)
+            assert.deepStrictEqual(flags(), {first_name: 'Lucienne', is_artist: 0, outside_genealogy: 0, show_military_block: 0, artist_discipline: '', artist_events_display: 'events'});
+        });
+
+        await t('serveur : date impossible ou décès avant la naissance → enregistré quand même, avec un avertissement ; « -5 » et « 1e5 » ne deviennent pas 5 et 1', async () => {
+            const id = (await W('save_person', {first_name: 'Hugo', last_name: 'DURAND'})).id;
+            const deat = Number(php(String.raw`require 'lib/bootstrap.php'; echo (int) db()->query("SELECT id FROM event_types WHERE gedcom_tag='DEAT' ORDER BY id LIMIT 1")->fetchColumn();`).stdout.trim().split('\n').pop());
+            const year = ev => JSON.parse(php(String.raw`require 'lib/bootstrap.php'; echo json_encode(db()->query('SELECT year, date_text FROM events WHERE id=${ev}')->fetch(PDO::FETCH_ASSOC));`).stdout.trim().split('\n').pop());
+            for (const [d, warn] of [['31/02/1900', true], ['13/13/1900', true], ['3000', true], ['-5', true], ['1e5', true], ['vers 1850', false], ['avant 1700', false], ['29/02/2000', false], ['1850 - 1860', false]]) {
+                const r = await W('add_event', {person_id: id, event_type_id: birt, date_text: d}); assert.ok(r.id, d + ' ' + r.error);
+                const w = r.date_warnings || [];
+                if (warn) assert.deepStrictEqual(w, ['⚠️ Date impossible : ' + d], d); else assert.ok(!w.some(x => /Date impossible/.test(x)), d + ' : ' + w);
+                if (d === '-5' || d === '1e5') assert.deepStrictEqual(year(r.id), {year: null, date_text: d}, 'texte gardé tel quel, sans fausse année');
+                await W('delete_event', {id: r.id});
+            }
+            assert.ok((await W('add_event', {person_id: id, event_type_id: birt, date_text: '12/05/1900'})).id);
+            const d1 = await W('add_event', {person_id: id, event_type_id: deat, date_text: '1850'}); assert.ok(d1.id, d1.error);
+            assert.deepStrictEqual(d1.date_warnings, ['⚠️ Décès avant la naissance']);
+            const d2 = await W('save_event', {id: d1.id, person_id: id, event_type_id: deat, date_text: '1950'}); assert.ok(!d2.error, d2.error);
+            assert.deepStrictEqual(d2.date_warnings || [], []);
+        });
+
+        await t('serveur : un parent marié à son enfant (ou un grand-parent à son petit-enfant) est refusé, dans les deux sens', async () => {
+            const mk = async f => (await W('save_person', {first_name: f, last_name: 'LACOMBE'})).id;
+            const g = await mk('Germain'), pa = await mk('Pascal'), k = await mk('Karine');
+            assert.ok(!(await W('add_relation', {person_id: pa, related_id: g, relation_type: 'parent'})).error);
+            assert.ok(!(await W('add_relation', {person_id: k, related_id: pa, relation_type: 'parent'})).error);
+            for (const [x, y] of [[pa, k], [k, pa], [g, k], [k, g], [g, pa]]) assert.match((await W('add_relation', {person_id: x, related_id: y, relation_type: 'spouse'})).error || '', /seraient à la fois en couple et l’ancêtre/, `${x}+${y}`);
+            // le lien dans l'autre ordre : d'abord le couple, ensuite « parent » ou « enfant »
+            const s1 = await mk('Sylvain'), s2 = await mk('Sophie'), s3 = await mk('Simon');
+            assert.ok(!(await W('add_relation', {person_id: s1, related_id: s2, relation_type: 'spouse'})).error);
+            assert.match((await W('add_relation', {person_id: s1, related_id: s2, relation_type: 'parent'})).error || '', /seraient à la fois en couple/);
+            assert.match((await W('add_relation', {person_id: s1, related_id: s2, relation_type: 'child'})).error || '', /seraient à la fois en couple/);
+            assert.ok(!(await W('add_relation', {person_id: s2, related_id: s3, relation_type: 'parent'})).error); // Simon père de Sophie
+            assert.match((await W('add_relation', {person_id: s3, related_id: s1, relation_type: 'parent'})).error || '', /seraient à la fois en couple/, 'Sylvain père de Simon = grand-père de sa femme');
+            assert.match((await W('add_relation', {person_id: s1, related_id: s3, relation_type: 'child'})).error || '', /seraient à la fois en couple/, 'même lien, dit dans l’autre sens');
+            assert.doesNotMatch(JSON.stringify(await W('add_relation', {person_id: g, related_id: s1, relation_type: 'spouse'})), /seraient/, 'deux personnes sans lien de sang');
+        });
+
+        await t('serveur : journal sans « #N » (recensement, média rattaché, source d’un événement, fusion)', async () => {
+            const v = ID.v6, name = 'Paul6 VALOMBRE';
+            const last = () => php(String.raw`require 'lib/bootstrap.php'; echo json_encode(db()->query('SELECT summary FROM change_log ORDER BY id DESC LIMIT 1')->fetchColumn());`).stdout.trim().split('\n').pop();
+            assert.ok((await W('save_census_record', {person_id: v, year: 1906})).id); assert.equal(JSON.parse(last()), 'Ajout du recensement 1906 pour ' + name);
+            const m = Number(php(String.raw`require 'lib/bootstrap.php'; echo (int) db()->query('SELECT id FROM media ORDER BY id LIMIT 1')->fetchColumn();`).stdout.trim().split('\n').pop());
+            php(String.raw`require 'lib/bootstrap.php'; db()->exec("INSERT INTO media_links(media_id, entity_type, entity_id) VALUES(${m}, 'person', ${v})");`);
+            const ev = (await W('add_event', {person_id: v, event_type_id: birt, date_text: '1901'})).id;
+            const ml = await W('add_media_link', {media_id: m, person_id: v, entity_type: 'event', entity_id: ev}); assert.ok(!ml.error, ml.error);
+            assert.match(JSON.parse(last()), /^Rattachement ajouté : .+ de Paul6 VALOMBRE$/); assert.doesNotMatch(last(), /#\d/);
+            const src = await W('add_web_source', {person_id: v, title: 'Registre paroissial', entity_type: 'event', event_id: ev}); assert.ok(!src.error, src.error);
+            assert.match(JSON.parse(last()), /l’événement .*Paul6 VALOMBRE/); assert.doesNotMatch(last(), /#\d/);
+            const a = (await W('save_person', {first_name: 'Odile', last_name: 'MAZAUD'})).id, b = (await W('save_person', {first_name: 'Odile', last_name: 'MAZAUD'})).id;
+            const mg = await W('merge_people', {target_id: a, source_id: b}); assert.ok(!mg.error, mg.error);
+            const all = JSON.parse(php(String.raw`require 'lib/bootstrap.php'; echo json_encode(db()->query('SELECT summary FROM change_log')->fetchAll(PDO::FETCH_COLUMN));`).stdout.trim().split('\n').pop());
+            assert.ok(all.includes('Fusion de la fiche « Odile MAZAUD » dans « Odile MAZAUD »'), 'fusion par le nom');
+            assert.deepStrictEqual(all.filter(x => /#\d/.test(x)), [], 'un « #N » dans le journal');
+        });
+
         await t('serveur : jeton CSRF exigé ; /media/../ refusé (pas de sortie du dossier des médias)', async () => {
             assert.equal((await raw('delete_person', {body: {id: ID.v3}, token: ''})).status, 419);
             assert.equal((await raw('delete_person', {body: {id: ID.v3}, token: 'faux'})).status, 419);
@@ -273,6 +338,30 @@ echo json_encode($I);`);
             assert.ok(await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].some(d => /Fermer sans enregistrer/.test(d.textContent))), 'question « Fermer sans enregistrer ? »');
             await closeDialogs();
             assert.equal((await api('people', {q: 'Echap', limit: 20})).people.length, 0);
+        });
+
+        await t('écran : une date impossible s’enregistre avec « ⚠️ Date impossible : 31/02/1900 » (pas de fenêtre du navigateur)', async () => {
+            await open(ID.v5); await closeDialogs();
+            await p.evaluate(() => document.querySelectorAll('.ui-toast [data-toast-x]').forEach(b => b.click())); await sleep(300);
+            await p.evaluate(() => document.querySelector('[data-add-event-inline]').click()); await p.waitForSelector('#event-dialog[open]');
+            await p.evaluate(b => { const f = document.querySelector('#event-form'); f.elements.event_type_id.value = String(b); f.elements.event_type_id.dispatchEvent(new Event('change', {bubbles: true})); f.elements.date_text.value = '31/02/1900'; f.elements.date_text.dispatchEvent(new Event('input', {bubbles: true})); }, birt);
+            await p.evaluate(() => document.querySelector('#event-form').requestSubmit());
+            await p.waitForFunction(() => [...document.querySelectorAll('.ui-toast')].some(x => /Date impossible : 31\/02\/1900/.test(x.textContent)), null, {timeout: 10000});
+            await p.waitForFunction(() => (window.LCNDA_APP.state.currentPerson?.events || []).filter(e => e.date_text === '31/02/1900').length === 1, null, {timeout: 10000}); // enregistré quand même
+        });
+
+        await t('écran : 4 messages d’erreur empilés ne couvrent pas « ＋ Nouvelle fiche » (1440 et 390 px, thème sombre)', async () => {
+            for (const [w, h, theme] of [[1440, 900, 'light'], [1440, 900, 'dark'], [390, 844, 'dark']]) {
+                await p.setViewportSize({width: w, height: h}); await p.evaluate(th => { document.documentElement.dataset.theme = th; }, theme);
+                await p.evaluate(() => document.querySelectorAll('.ui-toast [data-toast-x]').forEach(b => b.click())); await sleep(300);
+                await p.evaluate(() => document.getElementById('new-person').scrollIntoView({block: 'end'})); await sleep(200);
+                await p.evaluate(() => { for (let i = 0; i < 4; i++) window.LCNDA_APP.toast('⛔ Erreur ' + i + ' : un message assez long pour tenir sur deux lignes à l’écran', 'error'); }); await sleep(400);
+                const hit = await p.evaluate(() => { const r = document.getElementById('new-person').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#new-person') ? 'ok' : document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.className; });
+                assert.equal(hit, 'ok', `${w} px ${theme} : le bouton est couvert`);
+                assert.equal(await p.evaluate(() => document.querySelectorAll('.ui-toast').length), 4, 'les messages restent visibles');
+            }
+            await p.evaluate(() => document.querySelectorAll('.ui-toast [data-toast-x]').forEach(b => b.click())); await sleep(300);
+            await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
         });
 
         await t('écran : 200 enfants, très longs textes, RTL et émojis ; thème sombre et 390 px au milieu d’une modification → rien ne déborde', async () => {

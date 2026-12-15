@@ -405,7 +405,7 @@ function onglets_api_post(PDO $pdo, array $d): array
             $vals[] = $id;
             $pdo->prepare('UPDATE media SET ' . implode(',', $set) . ' WHERE id=?')->execute($vals);
             $after = $mediaRow($id);
-            log_change($pdo, 'media', $id, 'update', 'Document modifié dans l’onglet Documents : « ' . mb_substr((string) ($after['title'] ?: '#' . $id), 0, 120) . ' »', $m, $after);
+            log_change($pdo, 'media', $id, 'update', 'Document modifié dans l’onglet Documents : « ' . mb_substr((string) ($after['title'] ?: ($after['filename'] ?? '') ?: 'sans titre'), 0, 120) . ' »', $m, $after);
             return ['before' => $before, 'after' => ['title' => (string) $after['title'], 'date_text' => (string) $after['date_text'], 'document_reference' => (string) $after['document_reference'], 'place_id' => (int) ($after['place_id'] ?? 0)]];
         }
         case 'doc_people': {

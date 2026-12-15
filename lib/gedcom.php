@@ -1815,7 +1815,7 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
     };
     $nameOf = static function (int $id) use ($pdo): string {
         $s = $pdo->prepare("SELECT trim(COALESCE(first_name,'')||' '||COALESCE(last_name,'')) FROM persons WHERE id=?"); $s->execute([$id]);
-        return (string) $s->fetchColumn() ?: 'fiche #' . $id;
+        return (string) $s->fetchColumn() ?: 'Personne sans nom'; // (jamais « fiche #N »)
     };
     foreach ($records as $rec) {
         if ($rec->tag !== 'FAM') { continue; }

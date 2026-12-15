@@ -309,7 +309,7 @@ function lp_cell_edit(PDO $pdo, array $d): array
         } else { throw new RuntimeException('Cette case ne se modifie pas ici.'); }
         unset($before['place_name']);
         $s2 = $pdo->prepare('SELECT * FROM events WHERE id=?'); $s2->execute([$id]);
-        log_change($pdo, 'event', $id, 'update', 'Modification de l’événement #' . $id . ' (dans la liste)', $before, $s2->fetch(PDO::FETCH_ASSOC) ?: null);
+        log_change($pdo, 'event', $id, 'update', 'Modification de l’événement ' . (function_exists('event_label_by_id') ? event_label_by_id($pdo, (int) $id) : '') . ' (dans la liste)', $before, $s2->fetch(PDO::FETCH_ASSOC) ?: null);
         if ($before['person_id'] && function_exists('rebuild_search')) { rebuild_search($pdo, (int) $before['person_id']); }
         return ['old' => $old, 'value' => $value];
     }

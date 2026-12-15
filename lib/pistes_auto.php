@@ -170,7 +170,7 @@ function pst_scope_label(PDO $pdo, string $scope): string
 {
     if ($scope === 'all' || $scope === '') { return i18n_t('Tout l’arbre'); }
     if ($scope === 'sosa') { return i18n_t('Mes ancêtres (Sosa)'); }
-    $name = static function (int $id) use ($pdo): string { $s = $pdo->prepare('SELECT first_name, last_name FROM persons WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC); return $r ? trim($r['first_name'] . ' ' . mb_strtoupper((string) $r['last_name'])) : '#' . $id; };
+    $name = static function (int $id) use ($pdo): string { $s = $pdo->prepare('SELECT first_name, last_name FROM persons WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC); return $r ? trim($r['first_name'] . ' ' . mb_strtoupper((string) $r['last_name'])) : 'Personne sans nom'; };
     if (preg_match('/^desc:(\d+)$/', $scope, $m)) { return i18n_t('Descendants de {n}', ['n' => $name((int) $m[1])]); }
     if (preg_match('/^person:(\d+)$/', $scope, $m)) { return $name((int) $m[1]); }
     if (preg_match('/^branch:(\d+)$/', $scope, $m)) { $s = $pdo->prepare('SELECT name FROM branches WHERE id=?'); $s->execute([(int) $m[1]]); return i18n_t('Branche {n}', ['n' => (string) ($s->fetchColumn() ?: $m[1])]); }

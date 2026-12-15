@@ -99095,5 +99095,10 @@
  "帥將 général · 仕士 conseiller · 相象 éléphant · 傌馬 cheval · 俥車 char · 炮砲 canon · 兵卒 soldat": "帥將 generale · 仕士 consigliere · 相象 elefante · 傌馬 cavallo · 俥車 carro · 炮砲 cannone · 兵卒 soldato",
  "玉王 roi · 飛 tour · 角 fou · 金 or · 銀 argent · 桂 cavalier · 香 lance · 歩 pion · promues : 龍 dragon · 馬 cheval-dragon · 全 圭 杏 と comme l’or": "玉王 re · 飛 torre · 角 alfiere · 金 oro · 銀 argento · 桂 cavallo · 香 lancia · 歩 pedone · promossi: 龍 drago · 馬 cavallo drago · 全 圭 杏 と come l’oro",
  "飛 Idéogrammes": "飛 Ideogrammi",
- "Puzzle, labyrinthe, Pousse-cartons, cartes, échecs… tous les jeux de la famille, en un clic depuis le menu.": "Puzzle, labirinto, Spingi scatole, carte, scacchi… tutti i giochi di famiglia, a un clic dal menu."
+ "Puzzle, labyrinthe, Pousse-cartons, cartes, échecs… tous les jeux de la famille, en un clic depuis le menu.": "Puzzle, labirinto, Spingi scatole, carte, scacchi… tutti i giochi di famiglia, a un clic dal menu.",
+ "⚠️ Date impossible : {date}": "⚠️ Data impossibile: {date}",
+ "⚠️ Décès avant la naissance": "⚠️ Morte prima della nascita",
+ "⚠️ Inhumation avant la naissance": "⚠️ Sepoltura prima della nascita",
+ "⚠️ Crémation avant la naissance": "⚠️ Cremazione prima della nascita",
+ "Impossible : {a} et {b} seraient à la fois en couple et l’ancêtre et le descendant l’un de l’autre (parent et enfant, grand-parent et petit-enfant…). Vérifie qu’il s’agit bien des bonnes fiches (homonymes ?) et le sens du lien.": "Impossibile: {a} e {b} sarebbero allo stesso tempo una coppia e l’uno antenato e discendente dell’altro (genitore e figlio, nonno e nipote…). Verifica che siano le schede giuste (omonimi?) e il verso del legame."
 }

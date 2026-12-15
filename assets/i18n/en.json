@@ -98328,5 +98328,10 @@
  "帥將 général · 仕士 conseiller · 相象 éléphant · 傌馬 cheval · 俥車 char · 炮砲 canon · 兵卒 soldat": "帥將 general · 仕士 advisor · 相象 elephant · 傌馬 horse · 俥車 chariot · 炮砲 cannon · 兵卒 soldier",
  "玉王 roi · 飛 tour · 角 fou · 金 or · 銀 argent · 桂 cavalier · 香 lance · 歩 pion · promues : 龍 dragon · 馬 cheval-dragon · 全 圭 杏 と comme l’or": "玉王 king · 飛 rook · 角 bishop · 金 gold · 銀 silver · 桂 knight · 香 lance · 歩 pawn · promoted: 龍 dragon · 馬 dragon horse · 全 圭 杏 と like gold",
  "飛 Idéogrammes": "飛 Ideograms",
- "Puzzle, labyrinthe, Pousse-cartons, cartes, échecs… tous les jeux de la famille, en un clic depuis le menu.": "Jigsaw, maze, Box pusher, cards, chess… all the family games, one click away in the menu."
+ "Puzzle, labyrinthe, Pousse-cartons, cartes, échecs… tous les jeux de la famille, en un clic depuis le menu.": "Jigsaw, maze, Box pusher, cards, chess… all the family games, one click away in the menu.",
+ "⚠️ Date impossible : {date}": "⚠️ Impossible date: {date}",
+ "⚠️ Décès avant la naissance": "⚠️ Death before birth",
+ "⚠️ Inhumation avant la naissance": "⚠️ Burial before birth",
+ "⚠️ Crémation avant la naissance": "⚠️ Cremation before birth",
+ "Impossible : {a} et {b} seraient à la fois en couple et l’ancêtre et le descendant l’un de l’autre (parent et enfant, grand-parent et petit-enfant…). Vérifie qu’il s’agit bien des bonnes fiches (homonymes ?) et le sens du lien.": "Not possible: {a} and {b} would be both a couple and each other’s ancestor and descendant (parent and child, grandparent and grandchild…). Check that these are the right records (namesakes?) and the direction of the link."
 }

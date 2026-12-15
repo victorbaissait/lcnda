@@ -1079,7 +1079,7 @@ function fc_set_event(PDO $pdo, int $pid, string $tag, array $v, array &$ops, bo
         $pdo->prepare("INSERT INTO events(scope, person_id, event_type_id, date_text, year, place_id) VALUES('person',?,?,?,?,?)")->execute([$pid, fc_type_id($pdo, $tag), $date, fc_year_of($date), fc_place_id($pdo, $place)]);
         $id = (int) $pdo->lastInsertId();
         $ops[] = ['t' => 'ins', 'table' => 'events', 'id' => $id];
-        log_change($pdo, 'event', $id, 'create', '👪 ' . i18n_t(FC_FIELD_LABELS[$tag] ?? $tag) . ' ajouté(e) à la fiche #' . $pid);
+        log_change($pdo, 'event', $id, 'create', '👪 ' . i18n_t(FC_FIELD_LABELS[$tag] ?? $tag) . ' ajouté(e) à ' . (static function () use ($pdo, $pid): string { $s = $pdo->prepare('SELECT first_name, last_name FROM persons WHERE id=?'); $s->execute([$pid]); $p = $s->fetch(PDO::FETCH_ASSOC); $n = $p ? fc_person_name($p) : ''; return $n !== '' ? $n : i18n_t('Personne sans nom'); })()); // (le nom, jamais « fiche #N »)
         return;
     }
     $before = ['date_text' => (string) $e['date_text'], 'year' => $e['year'] === null ? null : (int) $e['year'], 'place_id' => $e['place_id'] === null ? null : (int) $e['place_id']];
@@ -1089,7 +1089,7 @@ function fc_set_event(PDO $pdo, int $pid, string $tag, array $v, array &$ops, bo
     if ($after === $before) { return; }
     $pdo->prepare('UPDATE events SET date_text=?, year=?, place_id=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$after['date_text'], $after['year'], $after['place_id'], (int) $e['id']]);
     $ops[] = ['t' => 'upd', 'table' => 'events', 'id' => (int) $e['id'], 'before' => $before, 'after' => $after];
-    log_change($pdo, 'event', (int) $e['id'], 'update', '👪 ' . i18n_t(FC_FIELD_LABELS[$tag] ?? $tag) . ' corrigé(e) sur la fiche #' . $pid, $before, $after);
+    log_change($pdo, 'event', (int) $e['id'], 'update', '👪 ' . i18n_t(FC_FIELD_LABELS[$tag] ?? $tag) . ' corrigé(e) sur ' . (static function () use ($pdo, $pid): string { $s = $pdo->prepare('SELECT first_name, last_name FROM persons WHERE id=?'); $s->execute([$pid]); $p = $s->fetch(PDO::FETCH_ASSOC); $n = $p ? fc_person_name($p) : ''; return $n !== '' ? $n : i18n_t('Personne sans nom'); })(), $before, $after);
 }
 /** Une copie de la photo jointe dans les médias (nom tiré au hasard), reliée à la fiche (et à l'événement corrigé). */
 function fc_attach_media(PDO $pdo, array $prop, string $title, string $desc, array $links, array &$ops): void

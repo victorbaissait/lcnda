@@ -412,7 +412,7 @@ function save_media_archive(PDO $pdo, array $data): array
     $series = mb_substr(safe_text($data['archive_series'] ?? ''), 0, 120);
     $pdo->prepare('UPDATE media SET archive_service_id=?, archive_series=? WHERE id=?')->execute([$svc, $series, $id]);
     if (array_key_exists('document_reference', $data)) { $pdo->prepare('UPDATE media SET document_reference=? WHERE id=?')->execute([mb_substr(safe_text($data['document_reference']), 0, 300), $id]); }
-    log_change($pdo, 'media', $id, 'update', 'Service d’archives du média « ' . ($old['title'] ?: '#' . $id) . ' »', $old, null);
+    log_change($pdo, 'media', $id, 'update', 'Service d’archives du média « ' . ($old['title'] ?: ($old['filename'] ?? '') ?: 'sans titre') . ' »', $old, null);
     return ['media_id' => $id, 'archive_service_id' => $svc, 'archive_series' => $series];
 }
 

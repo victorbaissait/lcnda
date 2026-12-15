@@ -1383,11 +1383,12 @@ function saved_search_label(array $c): string
     if ($c['ancestors']) { $parts[] = 'ancêtres seulement'; }
     if (function_exists('qf_labels')) { array_push($parts, ...qf_labels($c, $c['gender'])); }
     if (function_exists('qp_labels')) { array_push($parts, ...qp_labels($c)); }
-    if ($c['same_birthday']) { $parts[] = 'né le même jour que la fiche #' . $c['same_birthday']; }
+    $nameOf = static function (int $id): string { try { $s = db()->prepare("SELECT trim(first_name||' '||last_name) FROM persons WHERE id=?"); $s->execute([$id]); return (string) $s->fetchColumn(); } catch (Throwable $_) { return ''; } };
+    if ($c['same_birthday']) { $parts[] = 'né le même jour que ' . (($nameOf((int) $c['same_birthday'])) ?: 'une personne sans nom'); } // (le nom, jamais « fiche #N »)
     if ($c['relation'] !== '' && $c['relation_of']) {
         $n = '';
         try { $s = db()->prepare("SELECT trim(first_name||' '||last_name) FROM persons WHERE id=?"); $s->execute([$c['relation_of']]); $n = (string) $s->fetchColumn(); } catch (Throwable $_) {}
-        array_unshift($parts, SEARCH_RELATIONS[$c['relation']][1] . ' de ' . ($n !== '' ? $n : 'la fiche #' . $c['relation_of']));
+        array_unshift($parts, SEARCH_RELATIONS[$c['relation']][1] . ' de ' . ($n !== '' ? $n : 'une personne sans nom'));
     }
     return implode(' · ', $parts);
 }

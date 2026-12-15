@@ -7117,7 +7117,7 @@ function change_entity_label(PDO $pdo,array $row,array $before=[],array $after=[
         return full_name($data) ?: 'Personne supprimée';
     }
     if($type==='event'){
-        if($id){$stmt=$pdo->prepare("SELECT e.*,t.label AS type_label,p.first_name,p.middle_name,p.last_name,p.prefix,p.suffix FROM events e LEFT JOIN event_types t ON t.id=e.event_type_id LEFT JOIN persons p ON p.id=e.person_id WHERE e.id=?");$stmt->execute([$id]);if($event=$stmt->fetch()){return trim(($event['type_label']?:'Événement').' · '.(full_name($event) ?: '#'.$id));}}
+        if($id){$stmt=$pdo->prepare("SELECT e.*,t.label AS type_label,p.first_name,p.middle_name,p.last_name,p.prefix,p.suffix FROM events e LEFT JOIN event_types t ON t.id=e.event_type_id LEFT JOIN persons p ON p.id=e.person_id WHERE e.id=?");$stmt->execute([$id]);if($event=$stmt->fetch()){return trim(($event['type_label']?:'Événement').' · '.(full_name($event) ?: 'sans nom'));}}
         $label=(string)($data['type_label']??'Événement supprimé');
         if(!empty($data['person_id'])){$stmt=$pdo->prepare('SELECT * FROM persons WHERE id=?');$stmt->execute([(int)$data['person_id']]);if($person=$stmt->fetch())$label.=' · '.full_name($person);}
         return $label;
@@ -7143,7 +7143,7 @@ function change_entity_label(PDO $pdo,array $row,array $before=[],array $after=[
     if($type==='view')return (string)($data['name']??'Vue enregistrée');
     if($type==='settings')return 'Réglages du site';
     if($type==='pet')return (string)($data['title']??'Animal');
-    return $type ? $type.' #'.($id?:'—') : 'Élément';
+    return 'Élément'; // (jamais « person #12 » : docs/REGLES-INTERFACE.md)
 }
 
 function restore_change_state(PDO $pdo,array $row,array $before=[]): array
@@ -7323,7 +7323,7 @@ function restore_last_delete(PDO $pdo,array $data): array
             if(!in_array($childTable,$childTables,true)||!is_array($rows))continue;
             foreach($rows as $child)if(is_array($child)&&$child)insert_snapshot_row($pdo,$childTable,$child,true);
         }
-        log_change($pdo,$type,$id,'restore','Suppression annulée #'.$id,null,['restored_from_change_id'=>(int)$change['id']]);
+        log_change($pdo,$type,$id,'restore','Suppression annulée : '.change_entity_label($pdo,['entity_type'=>$type,'entity_id'=>$id]),null,['restored_from_change_id'=>(int)$change['id']]);
         return ['entity_type'=>$type,'entity_id'=>$id];
     }
     $allowed=['event','note','source','media','battue','battue_item','battue_alias','investigation','investigation_item','investigation_media','pet'];
@@ -7452,7 +7452,7 @@ function restore_deleted_event(PDO $pdo,array $change,array $before): array
     foreach(($snapshot['witnesses']??[]) as $row){if(record_exists($pdo,'persons',(int)($row['person_id']??0)))insert_snapshot_row($pdo,'event_witnesses',$row,true);}
     evp_restore_rows($pdo,is_array($snapshot['participants']??null)?$snapshot['participants']:[]); // 👥
     if(!empty($event['person_id']))rebuild_search($pdo,(int)$event['person_id']);
-    log_change($pdo,'event',$eventId,'restore','Restauration de l’événement supprimé #'.$eventId,null,['restored_from_change_id'=>(int)$change['id'],'event_id'=>$eventId]);
+    log_change($pdo,'event',$eventId,'restore','Restauration de l’événement supprimé : '.event_label_by_id($pdo,(int)$eventId),null,['restored_from_change_id'=>(int)$change['id'],'event_id'=>$eventId]);
     return ['entity_type'=>'event','entity_id'=>$eventId];
 }
 
@@ -7476,7 +7476,7 @@ function restore_deleted_media(PDO $pdo,array $change,array $before): array
         $personId=safe_int($personId);
         if($personId&&record_exists($pdo,'persons',$personId))$pdo->prepare('UPDATE persons SET portrait_media_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND portrait_media_id IS NULL')->execute([$mediaId,$personId]);
     }
-    log_change($pdo,'media',$mediaId,'restore','Restauration du média supprimé #'.$mediaId,null,['restored_from_change_id'=>(int)$change['id'],'media_id'=>$mediaId]);
+    log_change($pdo,'media',$mediaId,'restore','Restauration du média supprimé « '.media_title_by_id($pdo,(int)$mediaId).' »',null,['restored_from_change_id'=>(int)$change['id'],'media_id'=>$mediaId]);
     return ['entity_type'=>'media','entity_id'=>$mediaId];
 }
 
@@ -7488,7 +7488,7 @@ function restore_deleted_note(PDO $pdo,array $change,array $before): array
     if(!entity_target_exists($pdo,(string)($note['entity_type']??''),safe_int($note['entity_id']??0)))throw new RuntimeException('Le rattachement de la note n’existe plus.');
     insert_snapshot_row($pdo,'notes',$note);
     foreach(($before['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
-    log_change($pdo,'note',$noteId,'restore','Restauration de la note supprimée #'.$noteId,null,['restored_from_change_id'=>(int)$change['id'],'note_id'=>$noteId]);
+    log_change($pdo,'note',$noteId,'restore','Restauration d’une note supprimée',null,['restored_from_change_id'=>(int)$change['id'],'note_id'=>$noteId]);
     return ['entity_type'=>'note','entity_id'=>$noteId];
 }
 
@@ -7503,7 +7503,7 @@ function restore_deleted_source(PDO $pdo,array $change,array $before): array
         foreach(($before['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
     }elseif(!record_exists($pdo,'sources',$sourceId))throw new RuntimeException('La source liée à cette citation n’existe plus.');
     foreach(($before['source_links']??[]) as $row)insert_snapshot_row($pdo,'source_links',$row);
-    log_change($pdo,'source',$sourceId,'restore','Restauration de la source/citation supprimée #'.$sourceId,null,['restored_from_change_id'=>(int)$change['id'],'source_id'=>$sourceId]);
+    log_change($pdo,'source',$sourceId,'restore','Restauration de la source/citation supprimée « '.(((string)($pdo->query('SELECT title FROM sources WHERE id='.(int)$sourceId)->fetchColumn()))?:'sans titre').' »',null,['restored_from_change_id'=>(int)$change['id'],'source_id'=>$sourceId]);
     return ['entity_type'=>'source','entity_id'=>$sourceId];
 }
 
@@ -7519,7 +7519,7 @@ function restore_deleted_battue(PDO $pdo,array $change,array $before): array
     foreach(($before['statuses']??[]) as $row)insert_snapshot_row($pdo,'battue_commune_statuses',$row,true);
     foreach(($before['items']??[]) as $row)insert_snapshot_row($pdo,'battue_search_items',$row,true);
     foreach(($before['media_links']??[]) as $row)if(record_exists($pdo,'media',safe_int($row['media_id']??0)))insert_snapshot_row($pdo,'media_links',$row,true);
-    log_change($pdo,'battue',$battueId,'restore','Restauration de la battue supprimée #'.$battueId,null,['restored_from_change_id'=>(int)$change['id'],'battue_id'=>$battueId]);
+    log_change($pdo,'battue',$battueId,'restore','Restauration d’une battue supprimée',null,['restored_from_change_id'=>(int)$change['id'],'battue_id'=>$battueId]);
     return ['entity_type'=>'battue','entity_id'=>$battueId];
 }
 
@@ -7534,7 +7534,7 @@ function restore_deleted_battue_item(PDO $pdo,array $change,array $before): arra
     insert_snapshot_row($pdo,'battue_search_items',$item);
     foreach(($before['media_links']??[]) as $row)insert_snapshot_row($pdo,'media_links',$row);
     $pdo->prepare('UPDATE battues SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$battueId]);
-    log_change($pdo,'battue_item',$itemId,'restore','Restauration de l’annotation de battue #'.$itemId,null,['restored_from_change_id'=>(int)$change['id'],'item_id'=>$itemId]);
+    log_change($pdo,'battue_item',$itemId,'restore','Restauration d’une annotation de battue',null,['restored_from_change_id'=>(int)$change['id'],'item_id'=>$itemId]);
     return ['entity_type'=>'battue_item','entity_id'=>$itemId,'battue_id'=>$battueId];
 }
 
@@ -7553,7 +7553,7 @@ function restore_deleted_battue_alias(PDO $pdo,array $change,array $before): arr
             ->execute(array_merge([$aliasId],$itemIds,[$battueId,(string)($alias['insee_code']??'')]));
     }
     $pdo->prepare('UPDATE battues SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$battueId]);
-    log_change($pdo,'battue_alias',$aliasId,'restore','Restauration de la commune liée #'.$aliasId,null,['restored_from_change_id'=>(int)$change['id'],'alias_id'=>$aliasId]);
+    log_change($pdo,'battue_alias',$aliasId,'restore','Restauration d’une commune liée',null,['restored_from_change_id'=>(int)$change['id'],'alias_id'=>$aliasId]);
     return ['entity_type'=>'battue_alias','entity_id'=>$aliasId,'battue_id'=>$battueId];
 }
 
@@ -7572,7 +7572,7 @@ function restore_deleted_investigation(PDO $pdo,array $change,array $before): ar
     foreach(($before['media_items']??[]) as $row){
         if(record_exists($pdo,'investigation_media',safe_int($row['investigation_media_id']??0))&&record_exists($pdo,'investigation_items',safe_int($row['investigation_item_id']??0)))insert_snapshot_row($pdo,'investigation_media_items',$row,true);
     }
-    log_change($pdo,'investigation',$investigationId,'restore','Restauration de l’enquête supprimée #'.$investigationId,null,['restored_from_change_id'=>(int)$change['id'],'investigation_id'=>$investigationId]);
+    log_change($pdo,'investigation',$investigationId,'restore','Restauration d’une enquête supprimée',null,['restored_from_change_id'=>(int)$change['id'],'investigation_id'=>$investigationId]);
     return ['entity_type'=>'investigation','entity_id'=>$investigationId];
 }
 
@@ -7586,7 +7586,7 @@ function restore_deleted_investigation_item(PDO $pdo,array $change,array $before
     insert_snapshot_row($pdo,'investigation_items',$item);
     foreach(($before['media_items']??[]) as $row)if(record_exists($pdo,'investigation_media',safe_int($row['investigation_media_id']??0)))insert_snapshot_row($pdo,'investigation_media_items',$row,true);
     $pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$investigationId]);
-    log_change($pdo,'investigation_item',$itemId,'restore','Restauration de la piste supprimée #'.$itemId,null,['restored_from_change_id'=>(int)$change['id'],'item_id'=>$itemId]);
+    log_change($pdo,'investigation_item',$itemId,'restore','Restauration d’une piste supprimée',null,['restored_from_change_id'=>(int)$change['id'],'item_id'=>$itemId]);
     return ['entity_type'=>'investigation_item','entity_id'=>$itemId,'investigation_id'=>$investigationId];
 }
 
@@ -7601,7 +7601,7 @@ function restore_deleted_investigation_media(PDO $pdo,array $change,array $befor
     insert_snapshot_row($pdo,'investigation_media',$link);
     foreach(($before['media_items']??[]) as $row)if(record_exists($pdo,'investigation_items',safe_int($row['investigation_item_id']??0)))insert_snapshot_row($pdo,'investigation_media_items',$row,true);
     $pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$investigationId]);
-    log_change($pdo,'investigation_media',$linkId,'restore','Restauration du média d’enquête #'.$linkId,null,['restored_from_change_id'=>(int)$change['id'],'link_id'=>$linkId]);
+    log_change($pdo,'investigation_media',$linkId,'restore','Restauration d’un média d’enquête',null,['restored_from_change_id'=>(int)$change['id'],'link_id'=>$linkId]);
     return ['entity_type'=>'investigation_media','entity_id'=>$linkId,'investigation_id'=>$investigationId];
 }
 
@@ -9432,7 +9432,7 @@ function save_event_witnesses(PDO $pdo, array $data): array
     $pdo->prepare('DELETE FROM event_witnesses WHERE event_id=?')->execute([$eventId]);
     $stmt = $pdo->prepare('INSERT INTO event_witnesses(event_id,person_id,note,position,signed) VALUES(?,?,?,?,?)');
     foreach ($want as [$pid, $note, $pos, $signed]) $stmt->execute([$eventId, $pid, $note, $pos, $signed]);
-    log_change($pdo, 'event', $eventId, 'update', 'Mise à jour des témoins - événement #' . $eventId);
+    log_change($pdo, 'event', $eventId, 'update', 'Mise à jour des témoins - ' . event_label_by_id($pdo, $eventId));
     return ['event_id' => $eventId];
 }
 
@@ -9445,14 +9445,14 @@ function save_event_precise(PDO $pdo, array $data): array
     $clear = isset($data['clear']) && $data['clear'];
     if ($clear) {
         $pdo->prepare('UPDATE events SET precise_lat=NULL,precise_lon=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);
-        log_change($pdo,'event',$id,'update','Suppression de la position précise - événement #'.$id);
+        log_change($pdo,'event',$id,'update','Suppression de la position précise - '.event_label_by_id($pdo,$id));
         return ['event_id'=>$id,'precise_lat'=>null,'precise_lon'=>null];
     }
     $lat = isset($data['precise_lat']) && $data['precise_lat'] !== '' ? (float)$data['precise_lat'] : null;
     $lon = isset($data['precise_lon']) && $data['precise_lon'] !== '' ? (float)$data['precise_lon'] : null;
     if ($lat === null || $lon === null) throw new RuntimeException('Coordonnées manquantes');
     $pdo->prepare('UPDATE events SET precise_lat=?,precise_lon=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$lat,$lon,$id]);
-    log_change($pdo,'event',$id,'update','Position précise enregistrée - événement #'.$id);
+    log_change($pdo,'event',$id,'update','Position précise enregistrée - '.event_label_by_id($pdo,$id));
     return ['event_id'=>$id,'precise_lat'=>$lat,'precise_lon'=>$lon];
 }
 
@@ -10268,7 +10268,7 @@ function delete_archive_visit_plan(PDO $pdo, array $data): array
     $id=safe_int($data['id']??0);$old=archive_visit_plan_row($pdo,$id);if(!$old)throw new RuntimeException('Feuille de mission introuvable.');
     $pdo->prepare("DELETE FROM label_links WHERE entity_type='archive_visit' AND entity_id=?")->execute([$id]);
     $pdo->prepare('DELETE FROM archive_visit_plans WHERE id=?')->execute([$id]);
-    log_change($pdo,'archive_visit_plan',$id,'delete','Feuille de mission supprimée : '.($old['title']??'#'.$id),$old,null);
+    log_change($pdo,'archive_visit_plan',$id,'delete','Feuille de mission supprimée : '.(($old['title']??'')?:'sans titre'),$old,null);
     return ['id'=>$id];
 }
 
@@ -11564,6 +11564,34 @@ function person_label_by_id(PDO $pdo, int $id): string
     return $name!==''?$name:i18n_t('Personne sans nom'); // (jamais « fiche #N » : docs/REGLES-INTERFACE.md)
 }
 
+/** Le titre d'un média pour le journal (son titre, sinon son fichier, sinon « sans titre »), jamais « média #N ». */
+function media_title_by_id(PDO $pdo, int $mediaId): string
+{
+    $stmt=$pdo->prepare("SELECT COALESCE(NULLIF(title,''),NULLIF(filename,'')) FROM media WHERE id=?");$stmt->execute([$mediaId]);
+    return (string)($stmt->fetchColumn()?:'sans titre');
+}
+
+/** Ce à quoi un média est rattaché, pour le journal : « Paul MAZAUD », « Naissance de Paul MAZAUD », « la source « … » »… */
+function media_link_target_label(PDO $pdo, string $entityType, int $entityId): string
+{
+    if($entityType==='person')return person_label_by_id($pdo,$entityId);
+    if($entityType==='event')return event_label_by_id($pdo,$entityId);
+    if($entityType==='family')return 'le couple '.family_couple_label($pdo,$entityId);
+    if($entityType==='source'){$st=$pdo->prepare('SELECT title FROM sources WHERE id=?');$st->execute([$entityId]);return 'la source « '.((string)$st->fetchColumn()?:'sans titre').' »';}
+    if($entityType==='census')return 'un recensement';
+    return 'un élément';
+}
+
+/** « Naissance de Paul MAZAUD », « Mariage de Louis MAZAUD et Anne LACOMBE » : un événement pour le journal et ⌘Z, jamais « événement #N ». */
+function event_label_by_id(PDO $pdo, int $eventId): string
+{
+    $stmt=$pdo->prepare('SELECT e.person_id,e.family_id,t.label FROM events e LEFT JOIN event_types t ON t.id=e.event_type_id WHERE e.id=?');$stmt->execute([$eventId]);$e=$stmt->fetch();
+    if(!$e)return 'un événement';
+    $what=trim((string)($e['label']??''))?:'Événement';
+    $who=!empty($e['person_id'])?person_label_by_id($pdo,(int)$e['person_id']):(!empty($e['family_id'])?family_couple_label($pdo,(int)$e['family_id']):'');
+    return $who!==''?$what.' de '.$who:$what;
+}
+
 /** « Louis MAZAUD et Anne LACOMBE » : un couple par ses noms (pour le journal et ⌘Z), jamais « famille #N ». */
 function family_couple_label(PDO $pdo, int $familyId): string
 {
@@ -11711,6 +11739,12 @@ function person_is_ancestor_of(PDO $pdo, int $ancestorId, int $personId): bool
     return (bool)$stmt->fetchColumn();
 }
 
+/** « Impossible : Louis MAZAUD et Pierre MAZAUD seraient en couple alors que l'un est l'ancêtre de l'autre… » */
+function relation_line_couple_message(PDO $pdo,int $a,int $b): string
+{
+    return i18n_t('Impossible : {a} et {b} seraient à la fois en couple et l’ancêtre et le descendant l’un de l’autre (parent et enfant, grand-parent et petit-enfant…). Vérifie qu’il s’agit bien des bonnes fiches (homonymes ?) et le sens du lien.',['a'=>person_label_by_id($pdo,$a),'b'=>person_label_by_id($pdo,$b)]);
+}
+
 function add_relation(PDO $pdo,array $data): array
 {
     $personId=safe_int($data['person_id']??0);$relatedId=safe_int($data['related_id']??0);$type=safe_text($data['relation_type']??'');
@@ -11733,6 +11767,17 @@ function add_relation(PDO $pdo,array $data): array
     // Pas de boucle dans l'arbre : un parent ne peut pas être aussi un descendant de son enfant.
     [$parentId,$childId]=$type==='parent'?[$relatedId,$personId]:($type==='child'?[$personId,$relatedId]:[0,0]);
     if($parentId&&person_is_ancestor_of($pdo,$childId,$parentId))throw new RuntimeException('Impossible : cette personne serait à la fois l’ancêtre et le descendant de l’autre. Vérifie le sens du lien (parent ou enfant).');
+    // Pas de couple entre un ancêtre et son descendant (parent ↔ enfant, grand-parent ↔ petit-enfant…), dans les deux sens : un
+    // conjoint ajouté, ou un lien de parenté ajouté entre deux fiches déjà en couple. Les animaux (élevage) ne sont pas concernés.
+    if(person_kind_of($pdo,$personId)!=='animal'){
+        if($type==='spouse'&&(person_is_ancestor_of($pdo,$personId,$relatedId)||person_is_ancestor_of($pdo,$relatedId,$personId)))throw new RuntimeException(relation_line_couple_message($pdo,$personId,$relatedId));
+        if($parentId){
+            $spouses=static function(int $id)use($pdo):array{$st=$pdo->prepare('SELECT CASE WHEN partner1_id=? THEN partner2_id ELSE partner1_id END FROM families WHERE (partner1_id=? OR partner2_id=?) AND partner1_id IS NOT NULL AND partner2_id IS NOT NULL');$st->execute([$id,$id,$id]);return array_map('intval',$st->fetchAll(PDO::FETCH_COLUMN));};
+            // le parent ne doit pas être en couple avec l'enfant ou un de ses descendants ; l'enfant, pas avec le parent ou un de ses ancêtres
+            foreach($spouses($parentId) as $sp)if($sp===$childId||person_is_ancestor_of($pdo,$childId,$sp))throw new RuntimeException(relation_line_couple_message($pdo,$parentId,$sp));
+            foreach($spouses($childId) as $sp)if($sp===$parentId||person_is_ancestor_of($pdo,$sp,$parentId))throw new RuntimeException(relation_line_couple_message($pdo,$childId,$sp));
+        }
+    }
     if($type==='parent')add_parent_child($pdo,$relatedId,$personId);
     elseif($type==='child'){$pdo->prepare("UPDATE persons SET children_status='unknown' WHERE id=?")->execute([$personId]);add_parent_child($pdo,$personId,$relatedId);}
     else{
@@ -12101,7 +12146,7 @@ function save_census_record(PDO $pdo,array $data): array
     if($memberId)$pdo->prepare('UPDATE census_members SET first_name=?,display_name=?,age_text=?,birth_place=?,occupation=?,employer=?,nationality=?,household_position=?,personal_status=?,extra_info=?,is_primary=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$memberValues,$isPrimary,$memberId]);
     else $pdo->prepare('INSERT INTO census_members(census_id,person_id,first_name,display_name,age_text,birth_place,occupation,employer,nationality,household_position,personal_status,extra_info,is_primary) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$id,$personId,...$memberValues,$isPrimary]);
     $stmt=$pdo->prepare('SELECT * FROM census_records WHERE id=?');$stmt->execute([$id]);$after=$stmt->fetch();
-    log_change($pdo,'census',$id,$old?'update':'create',($old?'Modification':'Ajout').' du recensement '.$year.' pour la fiche #'.$personId,$old,$after);
+    log_change($pdo,'census',$id,$old?'update':'create',($old?'Modification':'Ajout').' du recensement '.$year.' pour '.person_label_by_id($pdo,(int)$personId),$old,$after);
     return ['id'=>$id,'person_id'=>$personId];
 }
 
@@ -12362,13 +12407,13 @@ function merge_people(PDO $pdo,array $data): array
     assert_person_unlocked($pdo,$target);assert_person_unlocked($pdo,$source);
     if(person_kind_of($pdo,$target)!==person_kind_of($pdo,$source))throw new RuntimeException('Fusion impossible : on ne fusionne pas une personne avec un animal.');
     // Deux fiches d'un même couple, ou un ancêtre et son descendant, ne sont pas des doublons : la fusion casserait l'arbre.
-    $na=trim(full_name($a))?:'la fiche #'.$target;$nb=trim(full_name($b))?:'la fiche #'.$source;
+    $na=trim(full_name($a))?:i18n_t('Personne sans nom');$nb=trim(full_name($b))?:i18n_t('Personne sans nom');
     if(couple_family_id($pdo,$target,$source))throw new RuntimeException(i18n_t('Fusion impossible : {a} et {b} forment un couple. Deux conjoints ne sont pas la même personne.',['a'=>$na,'b'=>$nb]));
     if(person_is_ancestor_of($pdo,$target,$source)||person_is_ancestor_of($pdo,$source,$target)){
         [$anc,$desc]=person_is_ancestor_of($pdo,$target,$source)?[$na,$nb]:[$nb,$na];
         throw new RuntimeException(i18n_t('Fusion impossible : {a} est un ancêtre de {b}. Un ancêtre et son descendant ne sont pas la même personne.',['a'=>$anc,'b'=>$desc]));
     }
-    $pdo->prepare("INSERT INTO name_variants(person_id,type,first_name,middle_name,last_name,source_note,position) VALUES(?,'merged',?,?,?,'Nom conservé avant fusion de la fiche #{$source}',(SELECT COALESCE(max(position),0)+1 FROM name_variants WHERE person_id=?))")->execute([$target,$b['first_name']??'',$b['middle_name']??'',$b['last_name']??'',$target]);
+    $pdo->prepare("INSERT INTO name_variants(person_id,type,first_name,middle_name,last_name,source_note,position) VALUES(?,'merged',?,?,?,'Nom conservé avant la fusion des deux fiches',(SELECT COALESCE(max(position),0)+1 FROM name_variants WHERE person_id=?))")->execute([$target,$b['first_name']??'',$b['middle_name']??'',$b['last_name']??'',$target]);
     merge_person_references($pdo,$target,$source);
     if(function_exists('succ_after_merge'))succ_after_merge($pdo,$target,$source); // ⚖️ les dossiers de succession des deux fiches (rattachements, journal des deux)
     if(function_exists('periodical_links_person'))periodical_links_person($pdo,$source,$target);
@@ -12383,7 +12428,7 @@ function merge_people(PDO $pdo,array $data): array
     $pdo->prepare('DELETE FROM persons WHERE id=?')->execute([$source]);
     $pdo->prepare('DELETE FROM person_search WHERE person_id=CAST(? AS INTEGER)')->execute([$source]);
     rebuild_search($pdo,$target);
-    log_change($pdo,'person',$target,'merge','Fusion de la fiche #'.$source.' dans #'.$target,['target'=>$a,'source'=>$b],summary_person($pdo,$target));
+    log_change($pdo,'person',$target,'merge','Fusion de la fiche « '.$nb.' » dans « '.$na.' »',['target'=>$a,'source'=>$b],summary_person($pdo,$target));
     return ['target_id'=>$target,'source_id'=>$source];
 }
 
@@ -12532,7 +12577,7 @@ function delete_investigation(PDO $pdo,array $data): array
     $pdo->prepare('DELETE FROM investigation_battues WHERE investigation_id=?')->execute([$id]);
     $pdo->prepare('DELETE FROM investigation_media_folders WHERE investigation_id=?')->execute([$id]);
     $pdo->prepare('DELETE FROM investigations WHERE id=?')->execute([$id]);
-    log_change($pdo,'investigation',$id,'delete','Suppression de l’enquête « '.($investigation['title']??'#'.$id).' »',$snapshot,null);
+    log_change($pdo,'investigation',$id,'delete','Suppression de l’enquête « '.(($investigation['title']??'')?:'sans titre').' »',$snapshot,null);
     return ['id'=>$id];
 }
 
@@ -12622,7 +12667,7 @@ function set_investigation_item_reminder_done(PDO $pdo,array $data): array
     $doneAt=$done?date('Y-m-d H:i:s'):'';
     $pdo->prepare('UPDATE investigation_items SET reminder_done=?,reminder_done_at=? WHERE id=?')->execute([$done,$doneAt,$id]);
     if(!empty($old['investigation_id']))$pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([(int)$old['investigation_id']]);
-    log_change($pdo,'investigation_item',$id,'update',($done?'Rappel fait : ':'Rappel remis à faire : ').($old['title']??'#'.$id),$old,['id'=>$id,'reminder_done'=>$done,'reminder_done_at'=>$doneAt]);
+    log_change($pdo,'investigation_item',$id,'update',($done?'Rappel fait : ':'Rappel remis à faire : ').(($old['title']??'')?:'sans titre'),$old,['id'=>$id,'reminder_done'=>$done,'reminder_done_at'=>$doneAt]);
     return ['id'=>$id,'investigation_id'=>(int)($old['investigation_id']??0),'reminder_done'=>$done,'reminder_done_at'=>$doneAt];
 }
 
@@ -12640,7 +12685,7 @@ function update_investigation_item_reminder(PDO $pdo,array $data): array
     if($due==='')throw new RuntimeException('Date du rappel obligatoire.');
     $pdo->prepare('UPDATE investigation_items SET reminder_mode=?,reminder_due_at=? WHERE id=?')->execute([$mode,$due,$id]);
     if(!empty($old['investigation_id']))$pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([(int)$old['investigation_id']]);
-    log_change($pdo,'investigation_item',$id,'update','Rappel modifié : '.($old['title']??'#'.$id),$old,['id'=>$id,'reminder_mode'=>$mode,'reminder_due_at'=>$due]);
+    log_change($pdo,'investigation_item',$id,'update','Rappel modifié : '.(($old['title']??'')?:'sans titre'),$old,['id'=>$id,'reminder_mode'=>$mode,'reminder_due_at'=>$due]);
     return ['id'=>$id,'investigation_id'=>(int)($old['investigation_id']??0),'reminder_mode'=>$mode,'reminder_due_at'=>$due];
 }
 
@@ -12656,7 +12701,7 @@ function clear_investigation_item_reminder(PDO $pdo,array $data): array
     if(!$old)throw new RuntimeException('Piste introuvable.');
     $pdo->prepare("UPDATE investigation_items SET reminder_mode='none',reminder_due_at='',reminder_done=0,reminder_done_at='' WHERE id=?")->execute([$id]);
     if(!empty($old['investigation_id']))$pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([(int)$old['investigation_id']]);
-    log_change($pdo,'investigation_item',$id,'update','Rappel supprimé : '.($old['title']??'#'.$id),$old,['id'=>$id,'reminder_mode'=>'none','reminder_due_at'=>'']);
+    log_change($pdo,'investigation_item',$id,'update','Rappel supprimé : '.(($old['title']??'')?:'sans titre'),$old,['id'=>$id,'reminder_mode'=>'none','reminder_due_at'=>'']);
     return ['id'=>$id,'investigation_id'=>(int)($old['investigation_id']??0)];
 }
 
@@ -12722,7 +12767,7 @@ function delete_standalone_reminder(PDO $pdo,array $data): array
     $old = $stmt->fetch();
     if (!$old) throw new RuntimeException('Rappel introuvable.');
     $pdo->prepare('DELETE FROM standalone_reminders WHERE id=?')->execute([$id]);
-    log_change($pdo,'standalone_reminder',$id,'delete','Rappel supprimé : '.($old['title'] ?? '#'.$id),$old,null);
+    log_change($pdo,'standalone_reminder',$id,'delete','Rappel supprimé : '.(($old['title']??'')?:'sans titre'),$old,null);
     return ['id'=>$id];
 }
 
@@ -12778,7 +12823,7 @@ function delete_research_budget_item(PDO $pdo,array $data): array
     $old = $stmt->fetch();
     if (!$old) throw new RuntimeException('Ligne de budget introuvable.');
     $pdo->prepare('DELETE FROM research_budget WHERE id=?')->execute([$id]);
-    log_change($pdo,'research_budget',$id,'delete','Budget supprimé : '.($old['title'] ?? '#'.$id),$old,null);
+    log_change($pdo,'research_budget',$id,'delete','Budget supprimé : '.(($old['title']??'')?:'sans titre'),$old,null);
     return ['id'=>$id];
 }
 
@@ -12949,7 +12994,7 @@ function delete_courrier(PDO $pdo,array $data): array
     $old = $stmt->fetch();
     if (!$old) throw new RuntimeException('Courrier introuvable.');
     $pdo->prepare('DELETE FROM courriers WHERE id=?')->execute([$id]);
-    log_change($pdo,'courrier',$id,'delete','Courrier supprimé : '.($old['destinataire'] ?? '#'.$id),$old,null);
+    log_change($pdo,'courrier',$id,'delete','Courrier supprimé : '.(($old['destinataire']??'')?:'sans titre'),$old,null);
     return ['id'=>$id];
 }
 
@@ -12966,7 +13011,7 @@ function set_courrier_fait(PDO $pdo,array $data): array
     if (!in_array($faitType, ['utilise', 'non_utilise'], true)) $faitType = 'utilise';
     if (!$fait) $faitType = '';
     $pdo->prepare('UPDATE courriers SET fait=?,fait_type=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$fait,$faitType,$id]);
-    log_change($pdo,'courrier',$id,'update',($fait ? 'Courrier classé dans les faits : ' : 'Courrier remis en cours : ').($old['destinataire'] ?? '#'.$id),$old,['id'=>$id,'fait'=>$fait,'fait_type'=>$faitType]);
+    log_change($pdo,'courrier',$id,'update',($fait ? 'Courrier classé dans les faits : ' : 'Courrier remis en cours : ').(($old['destinataire']??'')?:'sans titre'),$old,['id'=>$id,'fait'=>$fait,'fait_type'=>$faitType]);
     return ['id'=>$id,'fait'=>$fait,'fait_type'=>$faitType];
 }
 
@@ -13043,7 +13088,7 @@ function set_reminder_done(PDO $pdo,array $data): array
         if (!$old) throw new RuntimeException('Rappel introuvable.');
         $doneAt = $done ? date('Y-m-d H:i:s') : '';
         $pdo->prepare('UPDATE standalone_reminders SET reminder_done=?,reminder_done_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$done,$doneAt,$id]);
-        log_change($pdo,'standalone_reminder',$id,'update',($done?'Rappel fait : ':'Rappel remis à faire : ').($old['title']??'#'.$id),$old,['id'=>$id,'reminder_done'=>$done,'reminder_done_at'=>$doneAt]);
+        log_change($pdo,'standalone_reminder',$id,'update',($done?'Rappel fait : ':'Rappel remis à faire : ').(($old['title']??'')?:'sans titre'),$old,['id'=>$id,'reminder_done'=>$done,'reminder_done_at'=>$doneAt]);
         return ['id'=>$id,'source_type'=>'standalone','reminder_done'=>$done,'reminder_done_at'=>$doneAt];
     }
     return set_investigation_item_reminder_done($pdo,$data);
@@ -13066,7 +13111,7 @@ function delete_investigation_item(PDO $pdo,array $data): array
     ];
     $pdo->prepare('DELETE FROM investigation_items WHERE id=?')->execute([$id]);
     if(!empty($item['investigation_id']))$pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([(int)$item['investigation_id']]);
-    log_change($pdo,'investigation_item',$id,'delete','Suppression de la piste « '.($item['title']??'#'.$id).' »',$snapshot,null);
+    log_change($pdo,'investigation_item',$id,'delete','Suppression de la piste « '.(($item['title']??'')?:'sans titre').' »',$snapshot,null);
     return ['id'=>$id,'investigation_id'=>(int)($item['investigation_id']??0)];
 }
 
@@ -13206,7 +13251,7 @@ function delete_battue_alias(PDO $pdo,array $data): array
     ];
     $pdo->prepare('DELETE FROM battue_commune_aliases WHERE id=?')->execute([$id]);
     if($battueId)$pdo->prepare('UPDATE battues SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$battueId]);
-    log_change($pdo,'battue_alias',$id,'delete','Suppression de la commune liée « '.($alias['name']??'#'.$id).' »',$snapshot,null);
+    log_change($pdo,'battue_alias',$id,'delete','Suppression de la commune liée « '.(($alias['name']??'')?:'sans titre').' »',$snapshot,null);
     return ['id'=>$id,'battue_id'=>$battueId];
 }
 
@@ -13263,7 +13308,7 @@ function delete_battue_search_item(PDO $pdo,array $data): array
     $pdo->prepare("DELETE FROM media_links WHERE entity_type='battue_item' AND entity_id=?")->execute([$id]);
     $pdo->prepare('DELETE FROM battue_search_items WHERE id=?')->execute([$id]);
     if($battueId)$pdo->prepare('UPDATE battues SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$battueId]);
-    log_change($pdo,'battue_item',$id,'delete','Suppression de l’annotation de battue « '.($item['title']?:$item['period']?:'#'.$id).' »',$snapshot,null);
+    log_change($pdo,'battue_item',$id,'delete','Suppression de l’annotation de battue « '.($item['title']?:$item['period']?:'sans titre').' »',$snapshot,null);
     return ['id'=>$id,'battue_id'=>$battueId];
 }
 
@@ -13335,7 +13380,7 @@ function unlink_investigation_media(PDO $pdo,array $data): array
     ];
     $pdo->prepare('DELETE FROM investigation_media WHERE id=?')->execute([$id]);
     if(!empty($link['investigation_id']))$pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([(int)$link['investigation_id']]);
-    log_change($pdo,'investigation_media',$id,'delete','Retrait du média d’enquête « '.($link['title']?:$link['filename']?:'#'.$id).' »',$snapshot,null);
+    log_change($pdo,'investigation_media',$id,'delete','Retrait du média d’enquête « '.($link['title']?:$link['filename']?:'sans titre').' »',$snapshot,null);
     return ['id'=>$id,'investigation_id'=>(int)($link['investigation_id']??0)];
 }
 
@@ -13369,10 +13414,10 @@ function link_event_to_investigation_item(PDO $pdo,array $data): array
     }
     if($eventPersonLabel==='')$eventPersonLabel=$personLabel;
     if($eventPersonLabel!=='')$label=$eventPersonLabel.' — '.$label;
-    if((int)($old['linked_event_id']??0)>0&&(int)$old['linked_event_id']!==$eventId&&empty($data['replace'])){require_once __DIR__.'/lib/connexions.php';$lid=cx_add_event_to_item($pdo,$itemId,$eventId);$pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$old['investigation_id']]);log_change($pdo,'investigation_item',$itemId,'update','Événement ajouté à la piste « '.($old['title']??'#'.$itemId).' » : '.$label,null,['id'=>$itemId,'link_id'=>$lid,'event_id'=>$eventId]);return ['id'=>$itemId,'linked_event_id'=>(int)$old['linked_event_id'],'added_link_id'=>$lid,'linked_event_label'=>$label];} // 🧺 une piste tient plusieurs événements : le 2e s'ajoute (lib/connexions.php)
+    if((int)($old['linked_event_id']??0)>0&&(int)$old['linked_event_id']!==$eventId&&empty($data['replace'])){require_once __DIR__.'/lib/connexions.php';$lid=cx_add_event_to_item($pdo,$itemId,$eventId);$pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$old['investigation_id']]);log_change($pdo,'investigation_item',$itemId,'update','Événement ajouté à la piste « '.(($old['title']??'')?:'sans titre').' » : '.$label,null,['id'=>$itemId,'link_id'=>$lid,'event_id'=>$eventId]);return ['id'=>$itemId,'linked_event_id'=>(int)$old['linked_event_id'],'added_link_id'=>$lid,'linked_event_label'=>$label];} // 🧺 une piste tient plusieurs événements : le 2e s'ajoute (lib/connexions.php)
     $pdo->prepare('UPDATE investigation_items SET linked_event_id=?,linked_event_label=? WHERE id=?')->execute([$eventId,$label,$itemId]);
     $pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$old['investigation_id']]);
-    log_change($pdo,'investigation_item',$itemId,'update','Événement lié à la piste « '.($old['title']??'#'.$itemId).' » : '.$label,$old,['id'=>$itemId,'linked_event_id'=>$eventId,'linked_event_label'=>$label]);
+    log_change($pdo,'investigation_item',$itemId,'update','Événement lié à la piste « '.(($old['title']??'')?:'sans titre').' » : '.$label,$old,['id'=>$itemId,'linked_event_id'=>$eventId,'linked_event_label'=>$label]);
     return ['id'=>$itemId,'linked_event_id'=>$eventId,'linked_event_label'=>$label];
 }
 function unlink_event_from_investigation_item(PDO $pdo,array $data): array
@@ -13381,7 +13426,7 @@ function unlink_event_from_investigation_item(PDO $pdo,array $data): array
     $before=$pdo->prepare('SELECT * FROM investigation_items WHERE id=?');$before->execute([$itemId]);$old=$before->fetch();
     if(!$old)throw new RuntimeException('Piste introuvable.');
     $pdo->prepare('UPDATE investigation_items SET linked_event_id=0,linked_event_label=\'\' WHERE id=?')->execute([$itemId]);
-    log_change($pdo,'investigation_item',$itemId,'update','Événement délié de la piste « '.($old['title']??'#'.$itemId).' »',$old,['id'=>$itemId,'linked_event_id'=>0]);
+    log_change($pdo,'investigation_item',$itemId,'update','Événement délié de la piste « '.(($old['title']??'')?:'sans titre').' »',$old,['id'=>$itemId,'linked_event_id'=>0]);
     return ['id'=>$itemId];
 }
 
@@ -13632,17 +13677,21 @@ function save_person(PDO $pdo,array $data): array
     $allowed=['first_name','middle_name','last_name','prefix','suffix','gender','living_status','reference_number','surname_group_id','occupation','height_text','physical_description','eye_color','skin_color','nationality','ethnicity','verify_status','mort_pour_la_france'];
     $set=[];$values=[];
     foreach($allowed as $field)if(array_key_exists($field,$data)){$set[]="$field=?";$values[]=$field==='surname_group_id'?(safe_int($data[$field])?:null):safe_text($data[$field]);}
-    $set[]="outside_genealogy=?";$values[]=(isset($data['outside_genealogy'])&&$data['outside_genealogy']?1:0);
-    $set[]="is_artist=?";$values[]=(isset($data['is_artist'])&&$data['is_artist']?1:0);
-    $set[]="artist_discipline=?";$values[]=safe_text($data['artist_discipline']??'');
+    // Cases « Hors de ma généalogie », « Artiste » (et sa discipline), « Bloc militaire » : la fenêtre Identité envoie toujours
+    // heritage_flags (une case décochée n'est pas envoyée = 0) ; un enregistrement partiel (une seule case, un autre écran)
+    // ne touche que ce qu'il envoie, sans remettre les autres à zéro
+    $flagsForm=array_key_exists('heritage_flags',$data);$sent=static fn(string $k)=>$flagsForm||array_key_exists($k,$data);
+    if($sent('outside_genealogy')){$set[]="outside_genealogy=?";$values[]=(isset($data['outside_genealogy'])&&$data['outside_genealogy']?1:0);}
+    if($sent('is_artist')){$set[]="is_artist=?";$values[]=(isset($data['is_artist'])&&$data['is_artist']?1:0);}
+    if($sent('artist_discipline')){$set[]="artist_discipline=?";$values[]=safe_text($data['artist_discipline']??'');}
     $validDisplays=['events','block','both'];$artistDisplay=in_array($data['artist_events_display']??'',$validDisplays,true)?$data['artist_events_display']:'events';
-    $set[]="artist_events_display=?";$values[]=$artistDisplay;
-    $set[]="show_military_block=?";$values[]=(isset($data['show_military_block'])&&$data['show_military_block']?1:0);
+    if($sent('artist_events_display')){$set[]="artist_events_display=?";$values[]=$artistDisplay;}
+    if($sent('show_military_block')){$set[]="show_military_block=?";$values[]=(isset($data['show_military_block'])&&$data['show_military_block']?1:0);}
     // Blocs à afficher sur demande (cases de la fenêtre Identité) : départs, enfant placé, blason, poilu
     foreach(['show_voyage_block','show_placement_block','show_heraldry_block','show_poilu_block','show_language_block','show_resistance_block','show_voter_block'] as $flag)if(array_key_exists('heritage_flags',$data)){$set[]="$flag=?";$values[]=(isset($data[$flag])&&$data[$flag]?1:0);}
     if(!$set)return $before;
     $values[]=$id;$pdo->prepare('UPDATE persons SET '.implode(',',$set).',updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute($values);
-    if(function_exists('profils_sync_artist'))profils_sync_artist($pdo,$id,isset($data['is_artist'])&&$data['is_artist']?1:0); // 🧩 la case « Artiste » = le profil « artist »
+    if(function_exists('profils_sync_artist')&&$sent('is_artist'))profils_sync_artist($pdo,$id,isset($data['is_artist'])&&$data['is_artist']?1:0); // 🧩 la case « Artiste » = le profil « artist »
     $stmt->execute([$id]);$after=$stmt->fetch();log_change($pdo,'person',$id,'update','Modification de '.full_name($after),$before,$after);
     rebuild_search($pdo,$id);return $after;
 }
@@ -13833,7 +13882,7 @@ function set_primary_variant(PDO $pdo,array $data): array
         ->execute([safe_text($variant['first_name']??''),safe_text($variant['middle_name']??''),safe_text($variant['last_name']??''),$personId]);
     $pdo->prepare('UPDATE name_variants SET first_name=?,middle_name=?,last_name=? WHERE id=?')
         ->execute([$person['first_name']??'',$person['middle_name']??'',$person['last_name']??'',$id]);
-    log_change($pdo,'person',$personId,'set-primary-name','Changement de prénom/nom principal via variante #'.$id);
+    log_change($pdo,'person',$personId,'set-primary-name','Changement de prénom/nom principal de '.person_label_by_id($pdo,(int)$personId));
     rebuild_search($pdo,$personId);
     return ['id'=>$personId];
 }
@@ -13920,8 +13969,60 @@ function event_year_from_text(string $text): ?int
     // les jours devant un mois (« 7 mai », « 1er juin ») ne sont pas des années
     $months = 'janv|f[ée]vr|mars|avr|mai|juin|juil|ao[uû]t|sept|oct|nov|d[ée]c|jan|feb|mar|apr|may|jun|jul|aug|sep|dec';
     $t = preg_replace('/(?<!\d)\d{1,2}\s*(?:er|e)?\s+(?=(?:' . $months . '))/iu', ' ', $t) ?? $t;
+    // (« -5 » ou « 1e5 » : pas l'an 5 ni l'an 1 ; la date reste telle qu'elle est tapée, sans année de tri)
+    if (preg_match('/^\s*[-−]\s*\d|\de[+\-]?\d/iu', $t)) return null;
     if (preg_match('/(?<![\d°\/#])(\d{1,3})(?![\d°\/])/u', $t, $m)) { $y = (int) $m[1]; return $y >= 1 ? $y : null; }
     return null;
+}
+
+/**
+ * ⚠️ Une date qui ne peut pas exister : 31/02, mois 13, l'an 0, une année au-delà de l'an prochain, une année négative, « 1e5 ».
+ * Rien n'est refusé (une date de généalogie est souvent incertaine : « vers 1850 », « avant 1700 » vont très bien) : l'écran
+ * prévient après l'enregistrement. Calendriers grégorien et julien seulement (les autres ont leurs propres mois).
+ */
+function event_date_is_impossible(string $date, string $calendar = 'gregorian'): bool
+{
+    $t = ' ' . strtolower(ascii_fold(trim($date))) . ' ';
+    if (trim($t) === '' || !in_array($calendar, ['', 'gregorian', 'julian'], true) || preg_match('/@#d(?!gregorian|julian)/', $t)) return false;
+    if (preg_match('/^\s*[-−]\s*\d|\de[+\-]?\d/u', $t)) return true;           // « -5 », « 1e5 »
+    $max = (int) date('Y') + 1;
+    if (preg_match_all('/(?<!\d)\d{4,}(?!\d)/', $t, $all)) foreach ($all[0] as $y) if ((int) $y > $max || (int) $y === 0) return true; // 9999, l'an 0
+    $days = static function (int $mo, int $y) use ($calendar): int {
+        if ($mo === 2) return ($calendar === 'julian' ? $y % 4 === 0 : ($y % 4 === 0 && ($y % 100 !== 0 || $y % 400 === 0))) || $y === 0 ? 29 : 28;
+        return in_array($mo, [4, 6, 9, 11], true) ? 30 : 31;
+    };
+    $bad = static fn(int $d, int $mo, int $y): bool => $mo < 1 || $mo > 12 || $d < 1 || $d > $days($mo, $y);
+    if (preg_match_all('/(?<![\d\/.\-])(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{1,4})(?![\d\/.\-])/', $t, $m, PREG_SET_ORDER)) foreach ($m as $x) if ($bad((int) $x[1], (int) $x[2], (int) $x[3])) return true;
+    if (preg_match_all('/(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/', $t, $m, PREG_SET_ORDER)) foreach ($m as $x) if ($bad((int) $x[3], (int) $x[2], (int) $x[1])) return true;
+    $months = ['janv' => 1, 'fevr' => 2, 'fev' => 2, 'mars' => 3, 'avr' => 4, 'mai' => 5, 'juin' => 6, 'juil' => 7, 'aout' => 8, 'sept' => 9, 'oct' => 10, 'nov' => 11, 'dec' => 12,
+        'jan' => 1, 'feb' => 2, 'mar' => 3, 'apr' => 4, 'may' => 5, 'jun' => 6, 'jul' => 7, 'aug' => 8, 'sep' => 9];
+    if (preg_match_all('/(?<!\d)(\d{1,2})(?:er)?\s+(janv|fevr|fev|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec|jan|feb|mar|apr|may|jun|jul|aug|sep)[a-z]*\.?\s+(\d{1,4})(?!\d)/', $t, $m, PREG_SET_ORDER))
+        foreach ($m as $x) if ($bad((int) $x[1], $months[$x[2]], (int) $x[3])) return true;
+    return false;
+}
+
+/** ⚠️ Ce que l'écran dit après l'enregistrement d'un événement : date impossible, décès / inhumation / crémation avant la naissance. */
+function event_date_warnings(PDO $pdo, int $eventId): array
+{
+    $st = $pdo->prepare('SELECT e.date_text, e.date_calendar, e.person_id, t.gedcom_tag FROM events e LEFT JOIN event_types t ON t.id=e.event_type_id WHERE e.id=?'); $st->execute([$eventId]); $e = $st->fetch();
+    if (!$e) return [];
+    $out = [];
+    if (event_date_is_impossible((string) $e['date_text'], (string) ($e['date_calendar'] ?? 'gregorian'))) $out[] = i18n_t('⚠️ Date impossible : {date}', ['date' => trim((string) $e['date_text'])]);
+    $births = ['BIRT', 'CHR', 'BAPM']; $ends = ['DEAT' => '⚠️ Décès avant la naissance', 'BURI' => '⚠️ Inhumation avant la naissance', 'CREM' => '⚠️ Crémation avant la naissance'];
+    $tag = (string) ($e['gedcom_tag'] ?? '');
+    if (!empty($e['person_id']) && (in_array($tag, $births, true) || isset($ends[$tag]))) {
+        $q = $pdo->prepare("SELECT t.gedcom_tag, e.year, e.sort_date, e.date_text FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=? AND t.gedcom_tag IN ('BIRT','CHR','BAPM','DEAT','BURI','CREM') AND e.year IS NOT NULL");
+        $q->execute([(int) $e['person_id']]);
+        $key = static function (array $r): array { $sd = (string) ($r['sort_date'] ?? ''); return preg_match('/^\d{4}-\d{2}-\d{2}$/', $sd) ? [(int) $r['year'], $sd] : [(int) $r['year'], '']; };
+        $birth = null; $rows = $q->fetchAll();
+        foreach ($rows as $r) if (in_array($r['gedcom_tag'], $births, true) && !event_date_is_impossible((string) $r['date_text'])) { $k = $key($r); if ($birth === null || $k[0] < $birth[0] || ($k[0] === $birth[0] && $k[1] !== '' && ($birth[1] === '' || $k[1] < $birth[1]))) $birth = $k; }
+        if ($birth) foreach ($ends as $et => $msg) foreach ($rows as $r) {
+            if ($r['gedcom_tag'] !== $et || event_date_is_impossible((string) $r['date_text'])) continue;
+            $k = $key($r);
+            if ($k[0] < $birth[0] || ($k[0] === $birth[0] && $k[1] !== '' && $birth[1] !== '' && $k[1] < $birth[1])) { $out[] = i18n_t($msg); break; }
+        }
+    }
+    return array_values(array_unique($out));
 }
 
 function add_event(PDO $pdo,array $data): array
@@ -13965,7 +14066,7 @@ function add_event(PDO $pdo,array $data): array
     link_event_confidence_media($pdo,$id,$confidenceMediaId);
     log_change($pdo,'event',$id,'create',$scope==='family'?'Ajout d’un événement au couple '.family_couple_label($pdo,$familyId):'Ajout d’un événement à '.person_label_by_id($pdo,$personId)); // le nom (⌘Z le montre), jamais « fiche #N »
     $statusAuto=event_auto_deceased($pdo,$id);
-    return ['id'=>$id]+($statusAuto?['status_auto'=>$statusAuto]:[]);
+    return ['id'=>$id]+($statusAuto?['status_auto'=>$statusAuto]:[])+(($dw=event_date_warnings($pdo,$id))?['date_warnings'=>$dw]:[]); // ⚠️ prévenir, sans refuser
 }
 
 /**
@@ -14065,9 +14166,10 @@ function save_event(PDO $pdo,array $data): array
     if(array_key_exists('research_note',$data))$pdo->prepare('UPDATE events SET research_note=? WHERE id=?')->execute([mb_substr(safe_text($data['research_note']),0,2000),$id]); // 📝 note de recherche du fait
     link_event_confidence_media($pdo,$id,$confidenceMediaId);
     $stmt->execute([$id]);$after=$stmt->fetch();
-    log_change($pdo,'event',$id,'update','Modification de l’événement #'.$id,$before,$after);
+    log_change($pdo,'event',$id,'update','Modification de l’événement '.event_label_by_id($pdo,(int)$id),$before,$after);
     // ⚰️ l'événement devient un décès (ou une inhumation) : la fiche « À vérifier » passe « Décédée » (pas à chaque enregistrement : un « ↶ Annuler » reste acquis)
     if((int)$before['event_type_id']!==$typeId&&($statusAuto=event_auto_deceased($pdo,$id)))$after['status_auto']=$statusAuto;
+    if($dw=event_date_warnings($pdo,$id))$after['date_warnings']=$dw; // ⚠️ date impossible, décès avant la naissance : prévenir, sans refuser
     return $after;
 }
 
@@ -14098,7 +14200,7 @@ function delete_event(PDO $pdo,array $data): array
     $pdo->prepare("DELETE FROM notes WHERE entity_type='event' AND entity_id=?")->execute([$id]);
     $pdo->prepare("DELETE FROM label_links WHERE entity_type='event' AND entity_id=?")->execute([$id]);
     $pdo->prepare('DELETE FROM events WHERE id=?')->execute([$id]);
-    log_change($pdo,'event',$id,'delete','Suppression de l’événement « '.($before['type_label'] ?: '#'.$id).' »',$snapshot,null);
+    log_change($pdo,'event',$id,'delete','Suppression de l’événement « '.($before['type_label'] ?: 'sans type').' »',$snapshot,null);
     return ['id'=>$id];
 }
 
@@ -14149,7 +14251,7 @@ function save_online_sheet(PDO $pdo,array $data): array
     $stmt = $pdo->prepare('INSERT INTO person_online_sheets(person_id,label,site,url,notes,checks_json,screenshot_media_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)');
     $stmt->execute([$personId,$label,$site,$url,$notes,$checksJson,$shot]);
     $newId = (int)$pdo->lastInsertId();
-    log_change($pdo,'person_online_sheet',$newId,'create','Ajout d’une fiche en ligne « '.$label.' » à la fiche #'.$personId);
+    log_change($pdo,'person_online_sheet',$newId,'create','Ajout d’une fiche en ligne « '.$label.' » à '.person_label_by_id($pdo,(int)$personId));
     $stmt = $pdo->prepare('SELECT * FROM person_online_sheets WHERE id=?'); $stmt->execute([$newId]);
     return $stmt->fetch();
 }
@@ -14181,7 +14283,7 @@ function save_note(PDO $pdo,array $data): array
     if(!$before)throw new RuntimeException('Note introuvable');
     if($before['entity_type']==='person')assert_person_unlocked($pdo,(int)$before['entity_id']);
     $pdo->prepare('UPDATE notes SET title=?,body=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([safe_text($data['title']??''),$body,$id]);
-    $stmt->execute([$id]);$after=$stmt->fetch();log_change($pdo,'note',$id,'update','Modification de la note #'.$id,$before,$after);return $after;
+    $stmt->execute([$id]);$after=$stmt->fetch();log_change($pdo,'note',$id,'update','Modification d’une note'.($before['entity_type']==='person'?' de '.person_label_by_id($pdo,(int)$before['entity_id']):''),$before,$after);return $after;
 }
 
 function delete_note(PDO $pdo,array $data): array
@@ -14198,7 +14300,7 @@ function delete_note(PDO $pdo,array $data): array
     ];
     $pdo->prepare("DELETE FROM label_links WHERE entity_type='note' AND entity_id=?")->execute([$id]);
     $pdo->prepare('DELETE FROM notes WHERE id=?')->execute([$id]);
-    log_change($pdo,'note',$id,'delete','Suppression de la note #'.$id,$snapshot,null);return ['id'=>$id];
+    log_change($pdo,'note',$id,'delete','Suppression d’une note'.($before['entity_type']==='person'?' de '.person_label_by_id($pdo,(int)$before['entity_id']):''),$snapshot,null);return ['id'=>$id];
 }
 
 function add_web_source(PDO $pdo,array $data): array
@@ -14215,7 +14317,7 @@ function add_web_source(PDO $pdo,array $data): array
         if($reTitle===false)throw new RuntimeException('Source introuvable : elle a peut-être été supprimée ou fusionnée.');
         $pdo->prepare('INSERT INTO source_links(entity_type,entity_id,source_record_id,page,quality,note) VALUES(?,?,?,?,?,?)')->execute([$entityType,$entityId,$reuseId,safe_text($data['page']??''),source_quality($data),safe_text($data['note']??'')]);
         $linkId=(int)$pdo->lastInsertId();store_citation($pdo,$linkId,$data);
-        log_change($pdo,'source',$reuseId,'update','Source « '.$reTitle.' » citée aussi pour '.($entityType==='event'?'l’événement #'.$entityId:'la fiche #'.$personId));
+        log_change($pdo,'source',$reuseId,'update','Source « '.$reTitle.' » citée aussi pour '.($entityType==='event'?'l’événement '.event_label_by_id($pdo,(int)$entityId):person_label_by_id($pdo,(int)$personId)));
         return ['id'=>$reuseId,'link_id'=>$linkId,'reused'=>true];
     }
     if($url!==''&&(!filter_var($url,FILTER_VALIDATE_URL)||!in_array(parse_url($url,PHP_URL_SCHEME),['http','https'],true)))throw new RuntimeException('Adresse Internet invalide');
@@ -14226,7 +14328,7 @@ function add_web_source(PDO $pdo,array $data): array
     $linkId=(int)$pdo->lastInsertId();
     store_citation($pdo,$linkId,$data); // référence détaillée (service d'archives, cote, vue, acte…)
     archive_service_store_source($pdo,$sourceId,$data); // 🏛 service d'archives, série et cote (lib/archive_services.php)
-    log_change($pdo,'source',$sourceId,'create','Ajout de la source « '.$title.' » à '.($entityType==='event'?'l’événement #'.$entityId:'la fiche #'.$personId));
+    log_change($pdo,'source',$sourceId,'create','Ajout de la source « '.$title.' » à '.($entityType==='event'?'l’événement '.event_label_by_id($pdo,(int)$entityId):person_label_by_id($pdo,(int)$personId)));
     return ['id'=>$sourceId,'link_id'=>$linkId];
 }
 
@@ -14308,7 +14410,7 @@ function delete_source(PDO $pdo,array $data): array
         'label_links'=>$sourceDeleted?$sourceLabelLinks:[],
         'source_deleted'=>$sourceDeleted,
     ];
-    log_change($pdo,'source',$sourceId,'delete','Suppression de la citation/source « '.($source['title']?:'#'.$sourceId).' »',$snapshot,null);
+    log_change($pdo,'source',$sourceId,'delete','Suppression de la citation/source « '.($source['title']?:'sans titre').' »',$snapshot,null);
     return ['id'=>$sourceId,'link_id'=>$linkId];
 }
 
@@ -14357,7 +14459,7 @@ function save_media(PDO $pdo,array $data): array
     }
     $pdo->prepare('UPDATE media SET title=?,description=?,date_text=?,date_calendar=?,document_reference=?,document_title=?,document_url=?,document_pages=?,is_person_photo=?,media_subject_type=?,transcription=?,correspondence_type=?,correspondent_name=?,correspondent_json=?,correspondence_reply_to_media_id=? WHERE id=?')->execute([$title,$description,$date,$dateCalendar,$documentReference,$documentTitle,$documentUrl,$documentPages,$isPersonPhoto,$mediaSubjectType,$transcription,$correspondenceType,$correspondentName,$correspondentJson,$replyTo,$mediaId]);
     $stmt->execute([$mediaId]);$after=$stmt->fetch();
-    log_change($pdo,'media',$mediaId,'update','Modification du média « '.($title?:'#'.$mediaId).' »',$before,$after);return $after;
+    log_change($pdo,'media',$mediaId,'update','Modification du média « '.($title?:'sans titre').' »',$before,$after);return $after;
 }
 
 function delete_media(PDO $pdo,array $data): array
@@ -14383,7 +14485,7 @@ function delete_media(PDO $pdo,array $data): array
     doc_links_forget($pdo, $mediaId); // 🔗 ses liens avec d'autres documents
     $pdo->prepare("DELETE FROM label_links WHERE entity_type='media' AND entity_id=?")->execute([$mediaId]);
     $pdo->prepare('DELETE FROM media WHERE id=?')->execute([$mediaId]);
-    log_change($pdo,'media',$mediaId,'delete','Suppression du média « '.($before['title']?:$before['filename']?:'#'.$mediaId).' » de la base locale',$snapshot,null);
+    log_change($pdo,'media',$mediaId,'delete','Suppression du média « '.($before['title']?:$before['filename']?:'sans titre').' » de la base locale',$snapshot,null);
     return ['id'=>$mediaId];
 }
 
@@ -14421,7 +14523,7 @@ function save_media_transcription(PDO $pdo,array $data): array
     $mediaId=safe_int($data['media_id']??0);if(!$mediaId)throw new RuntimeException('Média manquant');
     $stmt=$pdo->prepare('SELECT transcription,title FROM media WHERE id=?');$stmt->execute([$mediaId]);$before=$stmt->fetch();if(!$before)throw new RuntimeException('Média introuvable');
     $transcription=media_doc_text_accept($pdo,$mediaId,(string)($data['transcription']??''),(string)$before['transcription'],true);$pdo->prepare('UPDATE media SET transcription=? WHERE id=?')->execute([$transcription,$mediaId]); // 📄 un seul texte : l'acte de l'Atelier suit
-    log_change($pdo,'media',$mediaId,'transcription','Transcription du média « '.($before['title']?:'#'.$mediaId).' » modifiée',['transcription'=>$before['transcription']],['transcription'=>$transcription]);return ['id'=>$mediaId,'transcription'=>$transcription];
+    log_change($pdo,'media',$mediaId,'transcription','Transcription du média « '.($before['title']?:'sans titre').' » modifiée',['transcription'=>$before['transcription']],['transcription'=>$transcription]);return ['id'=>$mediaId,'transcription'=>$transcription];
 }
 
 function media_file_path(string $filename): string
@@ -14482,7 +14584,7 @@ function rotate_media_image(PDO $pdo,array $data): array
     @touch($path);
     $after=$before;
     $after['_rotated_at']=date('c');
-    log_change($pdo,'media',$mediaId,'rotate','Rotation du média « '.($before['title']?:$before['filename']?:'#'.$mediaId).' »',['filename'=>$before['filename'],'direction'=>$direction],['filename'=>$before['filename'],'rotated_at'=>$after['_rotated_at']]);
+    log_change($pdo,'media',$mediaId,'rotate','Rotation du média « '.($before['title']?:$before['filename']?:'sans titre').' »',['filename'=>$before['filename'],'direction'=>$direction],['filename'=>$before['filename'],'rotated_at'=>$after['_rotated_at']]);
     $stmt->execute([$mediaId]);
     return $stmt->fetch() ?: $after;
 }
@@ -15075,7 +15177,7 @@ function remove_grave_person(PDO $pdo, array $data): array
     $countStmt->execute([$graveId]);
     if ((int)$countStmt->fetchColumn() <= 1) throw new RuntimeException('Impossible de retirer la dernière personne : supprime la sépulture si besoin');
     $pdo->prepare('DELETE FROM grave_persons WHERE grave_id=? AND person_id=?')->execute([$graveId, $personId]);
-    log_change($pdo, 'grave', $graveId, 'unlink-person', 'Retrait d’une personne de la sépulture #'.$graveId);
+    log_change($pdo, 'grave', $graveId, 'unlink-person', 'Retrait d’une personne d’une sépulture');
     return ['grave_id' => $graveId, 'person_id' => $personId];
 }
 
@@ -15126,7 +15228,7 @@ function add_media_link(PDO $pdo, array $data): array
     $position = (int)$pdo->query("SELECT COALESCE(MAX(position),0)+1 FROM media_links WHERE entity_type='" . $entityType . "' AND entity_id=" . $entityId)->fetchColumn();
     $pdo->prepare('INSERT INTO media_links(media_id,entity_type,entity_id,position) VALUES(?,?,?,?)')->execute([$mediaId, $entityType, $entityId, $position]);
     $linkId = (int)$pdo->lastInsertId();
-    log_change($pdo, 'media', $mediaId, 'link-media', 'Rattachement ajouté : ' . $entityType . ' #' . $entityId);
+    log_change($pdo, 'media', $mediaId, 'link-media', 'Rattachement ajouté : ' . media_link_target_label($pdo, $entityType, (int) $entityId));
     return ['media_id' => $mediaId, 'link_id' => $linkId, 'entity_type' => $entityType, 'entity_id' => $entityId];
 }
 
@@ -15143,7 +15245,7 @@ function remove_media_link(PDO $pdo, array $data): array
     $total = (int)$pdo->prepare('SELECT count(*) FROM media_links WHERE media_id=?')->execute([$mediaId]) ? (int)$pdo->query("SELECT count(*) FROM media_links WHERE media_id=$mediaId")->fetchColumn() : 0;
     if ($total <= 1) throw new RuntimeException('Impossible de retirer le dernier rattachement — supprime le média si tu veux le retirer complètement');
     $pdo->prepare('DELETE FROM media_links WHERE media_id=? AND entity_type=? AND entity_id=?')->execute([$mediaId, $entityType, $entityId]);
-    log_change($pdo, 'media', $mediaId, 'unlink-media', 'Rattachement retiré : ' . $entityType . ' #' . $entityId);
+    log_change($pdo, 'media', $mediaId, 'unlink-media', 'Rattachement retiré : ' . media_link_target_label($pdo, $entityType, (int) $entityId));
     return ['media_id' => $mediaId, 'entity_type' => $entityType, 'entity_id' => $entityId];
 }
 
@@ -15202,7 +15304,7 @@ function save_media_tag(PDO $pdo, array $data): array
         $pos=(int)$pdo->query("SELECT COALESCE(MAX(position),0)+1 FROM media_links WHERE entity_type='person' AND entity_id=".(int)$personId)->fetchColumn();
         $pdo->prepare("INSERT INTO media_links(media_id,entity_type,entity_id,position,media_tag_id) VALUES(?,'person',?,?,?)")->execute([$mediaId,$personId,$pos,$tagId]);
     }
-    log_change($pdo,'media',$mediaId,'tag',($tagType==='signature'?'Signature':'Identification').' de '.trim($person['first_name'].' '.$person['last_name']).' sur le média #'.$mediaId);
+    log_change($pdo,'media',$mediaId,'tag',($tagType==='signature'?'Signature':'Identification').' de '.trim($person['first_name'].' '.$person['last_name']).' sur le média « '.media_title_by_id($pdo,(int)$mediaId).' »');
     $out=$pdo->prepare("SELECT mt.id,mt.media_id,mt.person_id,COALESCE(mt.tag_type,'person') AS tag_type,mt.x,mt.y,mt.w,mt.h,mt.confidence,mt.note,p.first_name,p.last_name FROM media_tags mt JOIN persons p ON p.id=mt.person_id WHERE mt.id=?");$out->execute([$tagId]);return $out->fetch();
 }
 
@@ -15237,7 +15339,7 @@ function update_media_tag(PDO $pdo, array $data): array
     } else {
         $pdo->prepare("UPDATE media_links SET media_tag_id=? WHERE media_id=? AND entity_type='person' AND entity_id=? AND media_tag_id IS NULL")->execute([$tagId,$mediaId,$personId]);
     }
-    log_change($pdo,'media',$mediaId,'tag','Modification de '.($tagType==='signature'?'la signature':'l\'identification').' de '.trim($person['first_name'].' '.$person['last_name']).' sur le média #'.$mediaId);
+    log_change($pdo,'media',$mediaId,'tag','Modification de '.($tagType==='signature'?'la signature':'l\'identification').' de '.trim($person['first_name'].' '.$person['last_name']).' sur le média « '.media_title_by_id($pdo,(int)$mediaId).' »');
     $out=$pdo->prepare("SELECT mt.id,mt.media_id,mt.person_id,COALESCE(mt.tag_type,'person') AS tag_type,mt.x,mt.y,mt.w,mt.h,mt.confidence,mt.note,p.first_name,p.last_name FROM media_tags mt JOIN persons p ON p.id=mt.person_id WHERE mt.id=?");$out->execute([$tagId]);return $out->fetch();
 }
 
@@ -15250,7 +15352,7 @@ function delete_media_tag(PDO $pdo, array $data): array
     if((int)$remaining->fetchColumn()===0){
         $pdo->prepare("DELETE FROM media_links WHERE media_id=? AND entity_type='person' AND entity_id=? AND media_tag_id IS NOT NULL")->execute([$tag['media_id'],$tag['person_id']]);
     }
-    log_change($pdo,'media',$tag['media_id'],'untag','Suppression de '.($tag['tag_type']==='signature'?'la signature':'l\'identification').' de '.trim($tag['first_name'].' '.$tag['last_name']).' sur le média #'.$tag['media_id']);
+    log_change($pdo,'media',$tag['media_id'],'untag','Suppression de '.($tag['tag_type']==='signature'?'la signature':'l\'identification').' de '.trim($tag['first_name'].' '.$tag['last_name']).' sur le média « '.media_title_by_id($pdo,(int)$tag['media_id']).' »');
     return ['id'=>$tagId,'media_id'=>$tag['media_id'],'person_id'=>$tag['person_id']];
 }
 

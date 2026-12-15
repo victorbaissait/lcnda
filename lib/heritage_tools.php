@@ -343,7 +343,7 @@ function save_parish(PDO $pdo, array $data): array
         $pdo->prepare('INSERT INTO place_parishes(place_id, place_text, parish_name, parish_place_id, until_year, from_year, note) VALUES(?,?,?,?,?,?,?)')->execute($fields);
         $id = (int) $pdo->lastInsertId();
     }
-    log_change($pdo, 'place', $placeId, 'update', 'Paroisse d’Ancien Régime : ' . ($placeText ?: '#' . $placeId) . ' → ' . $parishName);
+    log_change($pdo, 'place', $placeId, 'update', 'Paroisse d’Ancien Régime : ' . ($placeText ?: 'lieu sans nom') . ' → ' . $parishName);
     return ['id' => $id];
 }
 
