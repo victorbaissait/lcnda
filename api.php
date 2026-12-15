@@ -3889,7 +3889,7 @@ function list_data(PDO $pdo): never
         'media' => media_list_rows($pdo, $like, $fetchLimit, $offset, safe_text($_GET['scope'] ?? ''), safe_int($_GET['person_id'] ?? 0), $mediaCity, $mediaDateFrom, $mediaDateTo),
         'labels' => labels_list_rows($pdo, $like, $fetchLimit, $offset),
         'census' => census_list_rows($pdo,$like,$fetchLimit,$offset),
-        'changes' => $pdo->query("SELECT * FROM change_log ORDER BY created_at DESC,id DESC LIMIT {$fetchLimit} OFFSET {$offset}")->fetchAll(),
+        'changes' => change_log_hide_private($pdo, $pdo->query("SELECT * FROM change_log ORDER BY created_at DESC,id DESC LIMIT {$fetchLimit} OFFSET {$offset}")->fetchAll()), // 🔒 consultation : sans les événements confidentiels
         'occupations' => occupation_list_rows($pdo, $like, $fetchLimit, $offset),
         'employers' => employer_list_all($pdo, $like, $fetchLimit, $offset),
         'reminders' => reminder_list_rows($pdo, $like, $fetchLimit, $offset, $reminderMode, $reminderCategory),
@@ -7009,7 +7009,24 @@ function delete_empty_families(PDO $pdo): never
 function changes_data(PDO $pdo): never
 {
     $rows=$pdo->query('SELECT * FROM change_log ORDER BY created_at DESC,id DESC LIMIT 300')->fetchAll();
-    json_response(['changes'=>decorate_change_rows($pdo,$rows)]);
+    json_response(['changes'=>decorate_change_rows($pdo,change_log_hide_private($pdo,$rows))]);
+}
+
+/**
+ * 🔒 Le journal lu en consultation (ou par un invité du réseau) : sans la ligne d'un événement confidentiel, ni une copie
+ * « avant / après » qui en contient un (sa description, sa note de recherche y sont en clair). Les vues de
+ * private_events_shadow() ne couvrent pas change_log (les exports y écrivent).
+ */
+function change_log_hide_private(PDO $pdo,array $rows): array
+{
+    if(!function_exists('private_events_masked')||!private_events_masked())return $rows;
+    try{$priv=array_flip(array_map('intval',$pdo->query('SELECT id FROM main.events WHERE COALESCE(is_private,0)=1')->fetchAll(PDO::FETCH_COLUMN)));}
+    catch(Throwable $_){$priv=[];}
+    return array_values(array_filter($rows,static function($r)use($priv){
+        if(($r['entity_type']??'')==='event'&&isset($priv[(int)($r['entity_id']??0)]))return false;
+        $json=(string)($r['before_json']??'').(string)($r['after_json']??'');
+        return !preg_match('/"is_private":"?1"?[,}]/',$json);
+    }));
 }
 
 function decorate_change_rows(PDO $pdo,array $rows): array
@@ -7047,7 +7064,7 @@ function person_history_data(PDO $pdo): never
             if (count($filtered) >= 300) break;
         }
     }
-    json_response(['changes'=>decorate_change_rows($pdo,$filtered)]);
+    json_response(['changes'=>decorate_change_rows($pdo,change_log_hide_private($pdo,$filtered))]);
 }
 
 function change_mentions_person(array $row,array $before,array $after,int $personId): bool
@@ -11544,7 +11561,15 @@ function person_label_by_id(PDO $pdo, int $id): string
 {
     $stmt=$pdo->prepare('SELECT * FROM persons WHERE id=?');$stmt->execute([$id]);$row=$stmt->fetch();
     $name=$row?trim(full_name($row)):'';
-    return $name!==''?$name:'la fiche #'.$id;
+    return $name!==''?$name:i18n_t('Personne sans nom'); // (jamais « fiche #N » : docs/REGLES-INTERFACE.md)
+}
+
+/** « Louis MAZAUD et Anne LACOMBE » : un couple par ses noms (pour le journal et ⌘Z), jamais « famille #N ». */
+function family_couple_label(PDO $pdo, int $familyId): string
+{
+    $stmt=$pdo->prepare('SELECT partner1_id,partner2_id FROM families WHERE id=?');$stmt->execute([$familyId]);$f=$stmt->fetch();
+    $names=$f?array_map(fn($id)=>person_label_by_id($pdo,(int)$id),array_values(array_filter([$f['partner1_id'],$f['partner2_id']]))):[];
+    return $names?implode(' et ',$names):i18n_t('Personne sans nom');
 }
 
 /** Famille du couple (a,b), quel que soit l'ordre des partenaires ; 0 s'il n'existe pas. */
@@ -13554,6 +13579,13 @@ function assert_text_sizes(string $action, array $data): void
     }
 }
 
+/** Un prénom ou un nom fait seulement d'espaces insécables, d'espaces de largeur nulle ou de caractères invisibles : vide pour la fiche
+ *  (sinon une ligne blanche, impossible à retrouver, dans la colonne des Personnes). */
+function person_name_is_blank(string $name): bool
+{
+    return preg_replace('/[\s\p{Z}\p{Cc}\p{Cf}]+/u', '', $name) === '';
+}
+
 function save_person(PDO $pdo,array $data): array
 {
     $id=safe_int($data['id']??0);
@@ -13561,7 +13593,7 @@ function save_person(PDO $pdo,array $data): array
     assert_person_name_lengths($data);
     if(!$id){
         $first=safe_text($data['first_name']??'');$last=safe_text($data['last_name']??'');
-        if($first===''&&$last==='')throw new RuntimeException('Indique au moins un prénom ou un nom');
+        if(person_name_is_blank($first)&&person_name_is_blank($last))throw new RuntimeException('Indique au moins un prénom ou un nom');
         $stmt=$pdo->prepare('INSERT INTO persons(first_name,middle_name,last_name,prefix,suffix,gender,living_status,reference_number,surname_group_id,occupation,height_text,physical_description,eye_color,skin_color,nationality,ethnicity,verify_status,outside_genealogy,is_artist,artist_discipline,artist_events_display,show_military_block) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
         $validDisplaysI=['events','block','both'];$artistDisplayI=in_array($data['artist_events_display']??'',$validDisplaysI,true)?$data['artist_events_display']:'events';
         $stmt->execute([$first,safe_text($data['middle_name']??''),$last,safe_text($data['prefix']??''),safe_text($data['suffix']??''),safe_text($data['gender']??'unknown'),safe_text($data['living_status']??'unknown'),safe_text($data['reference_number']??''),safe_int($data['surname_group_id']??0)?:null,safe_text($data['occupation']??''),safe_text($data['height_text']??''),safe_text($data['physical_description']??''),safe_text($data['eye_color']??''),safe_text($data['skin_color']??''),safe_text($data['nationality']??''),safe_text($data['ethnicity']??''),in_array(($data['verify_status']??'normal'),['normal','verify'],true)?($data['verify_status']??'normal'):'normal',(isset($data['outside_genealogy'])&&$data['outside_genealogy']?1:0),(isset($data['is_artist'])&&$data['is_artist']?1:0),safe_text($data['artist_discipline']??''),$artistDisplayI,(isset($data['show_military_block'])&&$data['show_military_block']?1:0)]);
@@ -13596,7 +13628,7 @@ function save_person(PDO $pdo,array $data): array
     // comme à la création : une fiche garde au moins un prénom ou un nom
     $firstAfter=array_key_exists('first_name',$data)?safe_text($data['first_name']):safe_text($before['first_name']??'');
     $lastAfter=array_key_exists('last_name',$data)?safe_text($data['last_name']):safe_text($before['last_name']??'');
-    if($firstAfter===''&&$lastAfter===''&&(safe_text($before['first_name']??'')!==''||safe_text($before['last_name']??'')!==''))throw new RuntimeException('Indique au moins un prénom ou un nom');
+    if(person_name_is_blank($firstAfter)&&person_name_is_blank($lastAfter)&&(safe_text($before['first_name']??'')!==''||safe_text($before['last_name']??'')!==''))throw new RuntimeException('Indique au moins un prénom ou un nom');
     $allowed=['first_name','middle_name','last_name','prefix','suffix','gender','living_status','reference_number','surname_group_id','occupation','height_text','physical_description','eye_color','skin_color','nationality','ethnicity','verify_status','mort_pour_la_france'];
     $set=[];$values=[];
     foreach($allowed as $field)if(array_key_exists($field,$data)){$set[]="$field=?";$values[]=$field==='surname_group_id'?(safe_int($data[$field])?:null):safe_text($data[$field]);}
@@ -13931,7 +13963,7 @@ function add_event(PDO $pdo,array $data): array
     if(array_key_exists('is_private',$data))$pdo->prepare('UPDATE events SET is_private=? WHERE id=?')->execute([!empty($data['is_private'])&&$data['is_private']!=='0'?1:0,$id]); // 🔒 événement confidentiel (migration 111)
     if(array_key_exists('research_note',$data))$pdo->prepare('UPDATE events SET research_note=? WHERE id=?')->execute([mb_substr(safe_text($data['research_note']),0,2000),$id]); // 📝 note de recherche du fait
     link_event_confidence_media($pdo,$id,$confidenceMediaId);
-    log_change($pdo,'event',$id,'create',$scope==='family'?'Ajout d’un événement à la famille #'.$familyId:'Ajout d’un événement à la fiche #'.$personId);
+    log_change($pdo,'event',$id,'create',$scope==='family'?'Ajout d’un événement au couple '.family_couple_label($pdo,$familyId):'Ajout d’un événement à '.person_label_by_id($pdo,$personId)); // le nom (⌘Z le montre), jamais « fiche #N »
     $statusAuto=event_auto_deceased($pdo,$id);
     return ['id'=>$id]+($statusAuto?['status_auto'=>$statusAuto]:[]);
 }
@@ -14139,7 +14171,7 @@ function add_note(PDO $pdo,array $data): array
     $personId=safe_int($data['person_id']??0);$body=safe_text($data['body']??'');if(!$personId||$body==='')throw new RuntimeException('Personne ou contenu manquant');
     if(!person_exists($pdo,$personId))throw new RuntimeException('Personne introuvable : la fiche a peut-être été supprimée.');
     assert_person_unlocked($pdo,$personId);
-    $stmt=$pdo->prepare("INSERT INTO notes(entity_type,entity_id,title,body,created_at,updated_at) VALUES('person',?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");$stmt->execute([$personId,safe_text($data['title']??''),$body]);$id=(int)$pdo->lastInsertId();log_change($pdo,'note',$id,'create','Ajout d’une note à la fiche #'.$personId);return ['id'=>$id];
+    $stmt=$pdo->prepare("INSERT INTO notes(entity_type,entity_id,title,body,created_at,updated_at) VALUES('person',?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");$stmt->execute([$personId,safe_text($data['title']??''),$body]);$id=(int)$pdo->lastInsertId();log_change($pdo,'note',$id,'create','Ajout d’une note à '.person_label_by_id($pdo,$personId));return ['id'=>$id];
 }
 
 function save_note(PDO $pdo,array $data): array

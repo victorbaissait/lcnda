@@ -791,6 +791,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const src=el.getAttribute(attr)||el.getAttribute('xlink:href')||'';const alt=offlineTileFallback.get(src);
         if(alt&&src!==alt){el.setAttribute(attr,alt);if(el.hasAttribute('xlink:href'))el.setAttribute('xlink:href',alt);}},true);
     window.addEventListener('offline',()=>{toast('Pas d’Internet : les cartes passent au fond hors ligne.');if(['carte','enquetes','personnes','listes'].includes(state.module))setModule(state.module,false);});
+    // la connexion revient : on redessine aussi (les cartes repassent en ligne ; la colonne des Personnes, vidée pendant la coupure quand
+    // l'app est ouverte depuis un autre appareil du réseau, restait sur « Chargement… »)
+    window.addEventListener('online',()=>{if(['carte','enquetes','personnes','listes'].includes(state.module))setModule(state.module,false);});
     // CARTO demande maintenant une clé (ses tuiles affichaient « API KEY REQUIRED ») : Claire, Sombre, Minimaliste, Routes passent aux fonds Esri sans clé, Voyager à OSM France
     function mapTileUrlOnline(bg,z,x,y){
         {const xb=Object.prototype.hasOwnProperty.call(window.LCNDA_EXT?.mapBackgrounds||{},bg)?window.LCNDA_EXT.mapBackgrounds[bg]:null;if(xb&&typeof xb.url==='function'){try{const u=xb.url(z,x,y);if(u)return u;}catch(_){}}} // 🗺 fonds libres en plus (heritage-fonds-libres.js)
@@ -3179,6 +3182,17 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             // Fiche supprimée (ici, dans une autre fenêtre, ou base restaurée) : on ouvre une autre fiche au lieu d'une page d'erreur
             const fallback=Number(state.people?.find(p=>Number(p.id)!==personId)?.id||state.bootstrap?.startPersonId||0);
             if(fallback&&fallback!==personId&&/introuvable/i.test(String(error.message||''))){toast('Cette fiche n’existe plus : une autre est affichée.');return selectPerson(fallback,refreshList);}
+            // pas pu la lire (hors ligne, serveur occupé) : la fiche encore affichée redevient « la fiche ouverte » (sinon la colonne,
+            // l'adresse et les actions comme 🖼 Portrait visaient la fiche cliquée, et la page en montrait une autre)
+            const shownId=Number(state.currentPerson?.person?.id||0);
+            if(shownId&&shownId!==personId&&state.currentPersonId===personId&&document.querySelector('#workspace > .person-page')){
+                state.currentPersonId=shownId;
+                $$('.person-list-item').forEach(item=>item.classList.toggle('is-active',Number(item.dataset.personId)===shownId));
+                if(state.module==='personnes'){const url=new URL(location.href);url.hash=moduleHash('personnes').slice(1);if(url.href!==location.href)history.replaceState(null,'',url);}
+                persistUiState();
+                toast(error.message||String(error),'error'); // (un clic dans la colonne n'attend pas la réponse : sans ce message, rien ne se passait)
+                return;
+            }
             throw error;
         }
         if(seq!==personSeq||state.currentPersonId!==personId)return;
@@ -4156,8 +4170,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             const data = await api('person_history', {id: personId});
             const rows = data.changes || [];
             body.innerHTML = rows.length ? `<div class="person-history-list">${rows.map(row => {
-                const label = row.entity_label || `${row.entity_type || 'élément'} #${row.entity_id || '—'}`;
-                const technical = `${row.entity_type || 'élément'} #${row.entity_id || '—'} · ${row.action || ''}`;
+                const label = row.entity_label || row.entity_type || 'élément';
+                const technical = `${row.entity_type || 'élément'} · ${row.action || ''}`; // (jamais « person #12 » : le nom est juste avant)
                 const restore = row.restore_available
                     ? `<button type="button" class="button small secondary" data-person-history-restore="${row.id}">Restaurer</button>`
                     : row.restore_blocked
