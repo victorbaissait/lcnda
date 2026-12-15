@@ -990,6 +990,7 @@ try {
         'blocs' => json_response(blocs_api_get($pdo, $_GET)), // 📰 🏆 🎓 blocs communs (lib/blocs.php)
         'cousinade' => json_response(cousinade_api_get($pdo, $_GET)), // 🎉 organiser une cousinade (lib/cousinade.php)
         'sante' => json_response(sante_api_get($pdo, $_GET)), // 🩺 santé de la famille, privée (lib/sante.php)
+        'catplus' => json_response(catplus_api_get($pdo, $_GET)), // 🎨 catalogue raisonné, en plus (lib/catalogue_plus.php)
         'creations' => (static function () use ($pdo) { require_once __DIR__ . '/lib/creations.php'; json_response(creations_api_get($pdo, $_GET)); })(), // 🎨 Listes « Créations et carrières » (lecture seule)
         'onglets' => (static function () use ($pdo) { require_once __DIR__ . '/lib/onglets.php'; json_response(onglets_api_get($pdo, $_GET)); })(), // 📄 Documents et 🎨 Catalogue raisonné : onglets du haut (lecture seule, lib/onglets.php)
         'suivi' => json_response(suivi_get($pdo, $_GET)), // 🐾 Suivi des animaux (lib/suivi.php)
@@ -1284,6 +1285,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-edittools-display', 'genealogie-video-export', 'genealogie-recit-vie', 'genealogie-calculette-genealogie', // 🛠️ Outils de modification : onglets par familles, export vidéo commun, récit d’une vie, calculette (heritage-outils-ecran.js)
         'genealogie-audio-bwf', 'genealogie-audio-lot-recettes', // 🧰 Son : fiche d’archive des WAV (BWF) et recettes du traitement par lot (heritage-audio-fx-plus.js)
         'genealogie-tableur-v1a', // 🧾 Tableur : seuil des doublons approchants (heritage-tableur-v1a.js)
+        'genealogie-catalogue-plus', // 🎨 Catalogue raisonné, en plus (heritage-catalogue-plus*.js)
         'genealogie-texte-autotexte', 'genealogie-texte-v1a', // 📝 Traitement de texte : textes automatiques, objectif du jour (heritage-traitement-texte-v1a.js)
         'genealogie-vector-outils', 'genealogie-vector-symboles', 'genealogie-reglages-vector-nuancier', 'genealogie-reglages-vector-styles', 'genealogie-reglages-vector-effets', 'genealogie-layout-outils', // ✒️ 📐 outils v1b du dessin vectoriel et de la mise en page (heritage-vector-v1b.js, heritage-layout-v1b.js)
         'genealogie-champs-rangement', // 🧩 Éditeur de blocs : rangement de la palette des sortes de champs (heritage-champs-registre.js)
@@ -11192,6 +11194,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'face_ignore' => face_ignore($pdo,$data),
             'faces_reset' => faces_reset($pdo,$data),
             'update_media_tag' => update_media_tag($pdo,$data),
+            'catplus_write' => catplus_api_post($pdo,$data), // 🎨 catalogue raisonné, en plus : numéros sautés, paires écartées
             'delete_media_tag' => delete_media_tag($pdo,$data),
             'save_site_defaults' => save_site_defaults($pdo,$data),
             'delete_insee_import' => delete_insee_import($pdo,$data),

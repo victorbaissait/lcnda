@@ -1,0 +1,128 @@
+/* LCNDA — 🎨 Catalogue raisonné, en plus (assets/js/heritage-catalogue-plus*.js) : maquette docs/design/catalogue-raisonne-plus.html.
+   Couleurs : variables de l'app (--ink, --white, --paper, --blue…) ; bords noirs nets, coins carrés, ombre bleue décalée ; le mode sombre est en bas. */
+
+.ong-wsrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; min-width: 0; }
+.ong-wsrow .ong-wsview { margin: 0; }
+.crp-filterbtn .crp-badge { display: inline-block; min-width: 16px; padding: 0 4px; margin-left: 4px; background: var(--blue, #055dff); color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
+.crp-fbanner { margin: 0 0 10px; flex-wrap: wrap; }
+.crp-roles { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; min-width: 0; }
+.crp-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border: 1.5px solid var(--ink, #111); background: var(--white, #fff); font-size: 11.5px; line-height: 1.5; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.crp-chip.is-role { background: #eef3ff; }
+.crp-chip.is-n { background: #fff6d6; }
+.crp-chip.is-miss { border-color: #b00020; color: #b00020; }
+.crp-chip.is-theme { background: #f1ecff; }
+.crp-small { font-size: 12px; }
+.crp-alert { border: 2px solid var(--ink, #111); background: #fff6d6; padding: 8px 10px; margin: 8px 0; box-shadow: 4px 4px 0 rgba(5, 93, 255, .28); }
+.crp-scroll { overflow: auto; max-width: 100%; }
+.crp-scroll svg { display: block; max-width: none; }
+.crp-tools, .crp-wallact { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.crp-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; }
+
+/* 🔢 numéros */
+.crp-strip { display: flex; flex-wrap: wrap; gap: 3px; margin: 8px 0; }
+.crp-num { min-width: 30px; padding: 2px 4px; border: 1.5px solid var(--ink, #111); background: var(--white, #fff); font: 600 11.5px/1.4 system-ui, sans-serif; text-align: center; }
+.crp-num.is-gap { background: #ffe1e1; border-style: dashed; }
+.crp-num.is-dup { background: #fff0b3; }
+.crp-num.is-skip { background: #e8e8e8; color: #666; text-decoration: line-through; }
+.crp-nlist { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; }
+.crp-nrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(0, 0, 0, .12); }
+.crp-nact { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+
+/* ✅ à compléter */
+.crp-prog { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.crp-bar { flex: 1; height: 12px; border: 1.5px solid var(--ink, #111); background: var(--white, #fff); position: relative; overflow: hidden; }
+.crp-bar > i { position: absolute; inset: 0 auto 0 0; background: var(--blue, #055dff); }
+.crp-todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.crp-needs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+
+/* 🕸 arbre, 👥 réseau */
+.crp-tree text, .crp-net text { font: 11px system-ui, sans-serif; fill: var(--ink, #111); }
+.crp-tnode, .crp-nnode { cursor: pointer; }
+.crp-tnode:focus, .crp-nnode:focus { outline: 2px solid var(--blue, #055dff); }
+.crp-netbox { min-width: 0; }
+
+/* 💶 prix, ⚖️ domaine public */
+.crp-prices { width: 100%; border-collapse: collapse; font-size: 13px; }
+.crp-prices td, .crp-prices th { border-bottom: 1px solid rgba(0, 0, 0, .15); padding: 3px 4px; text-align: left; vertical-align: top; }
+.crp-t { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.crp-dp { margin: 6px 0; }
+
+/* 📊 statistiques en plus */
+.crp-stack { display: flex; align-items: flex-end; gap: 4px; height: 160px; overflow-x: auto; max-width: 100%; padding-bottom: 18px; }
+.crp-scol { display: flex; flex-direction: column-reverse; width: 26px; flex: 0 0 26px; position: relative; height: 100%; justify-content: flex-start; }
+.crp-scol > small { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; white-space: nowrap; }
+.crp-sbar { display: block; width: 100%; border: 1px solid var(--ink, #111); border-bottom: 0; }
+.crp-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; margin: 6px 0; }
+.crp-sw { display: inline-block; width: 18px; height: 18px; border: 1.5px solid var(--ink, #111); vertical-align: middle; margin-right: 2px; }
+.crp-sw.is-big { width: 32px; height: 32px; }
+.crp-palgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.crp-pal { border: 2px solid var(--ink, #111); background: var(--white, #fff); padding: 6px; min-width: 0; }
+.crp-pal-sw { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; }
+
+/* 🎨 la boîte « En plus » d'une fiche */
+.crp-panel h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.crp-themes { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.crp-sec { margin: 8px 0; min-width: 0; }
+.crp-sec > summary { cursor: pointer; font-weight: 700; }
+.crp-line { overflow-wrap: anywhere; }
+.crp-themes-edit { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.crp-tchip { display: inline-flex; align-items: center; gap: 4px; }
+.crp-tnew { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.crp-see { margin-top: 8px; }
+
+/* 🗺 la carte */
+.crp-map { min-width: 0; }
+.crp-maptools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+.crp-mapyear { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.crp-mapyear input[type=range] { width: 160px; max-width: 50vw; }
+
+/* 📄 prêts */
+.crp-loans { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 8px; }
+.crp-loan { border: 2px solid var(--ink, #111); background: var(--white, #fff); padding: 8px; box-shadow: 4px 4px 0 rgba(5, 93, 255, .28); min-width: 0; }
+.crp-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; padding: 0; }
+.crp-steps li { padding: 2px 6px; border: 1.5px solid var(--ink, #111); font-size: 12px; background: var(--white, #fff); color: #666; }
+.crp-steps li.is-done { background: #e3f4e6; color: var(--ink, #111); }
+.crp-steps li.is-cur { background: var(--blue, #055dff); color: #fff; font-weight: 700; }
+.crp-bell { position: relative; }
+.crp-bell b { position: absolute; top: -4px; right: -4px; min-width: 15px; padding: 0 3px; background: #b00020; color: #fff; font-size: 10px; line-height: 15px; text-align: center; }
+.crp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.crp-form label { display: grid; gap: 4px; min-width: 0; }
+.crp-form .span-2 { grid-column: 1 / -1; }
+
+/* 🪞 sosies, ✍️ signatures, 🔖 dos, 🔬 examens */
+.crp-twins { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.crp-twin { border: 2px solid var(--ink, #111); padding: 8px; background: var(--white, #fff); min-width: 0; }
+.crp-twinimgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.crp-twinimgs > button { display: grid; gap: 2px; text-align: left; min-width: 0; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
+.crp-tcov { width: 100%; height: 120px; object-fit: contain; border: 1.5px solid var(--ink, #111); background: var(--paper, #f4f1ea); }
+.crp-sigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 6px 0; }
+.crp-sig { display: grid; gap: 3px; border: 2px solid var(--ink, #111); background: var(--white, #fff); padding: 4px; margin: 0; min-width: 0; cursor: pointer; text-align: left; color: inherit; font: inherit; }
+.crp-sig img { width: 100%; height: 90px; object-fit: contain; background: var(--paper, #f4f1ea); }
+.crp-sig small { overflow-wrap: anywhere; }
+.crp-sig.is-check { border-color: #b00020; box-shadow: 0 0 0 2px #b00020; }
+.crp-crop { position: relative; display: inline-block; max-width: 100%; touch-action: none; user-select: none; cursor: crosshair; }
+.crp-crop img { display: block; max-width: 100%; max-height: 60vh; }
+.crp-cropbox, .crp-mark { position: absolute; border: 2px dashed var(--blue, #055dff); background: rgba(5, 93, 255, .12); pointer-events: none; }
+.crp-mark { border-style: solid; border-color: #b5651d; background: rgba(181, 101, 29, .12); }
+.crp-mark b { position: absolute; top: -2px; left: -2px; background: #b5651d; color: #fff; font-size: 11px; padding: 0 4px; }
+.crp-marks { margin: 8px 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.crp-markform { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.crp-markform input { flex: 1; min-width: 140px; }
+.crp-bib { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow: auto; border: 2px solid var(--ink, #111); background: var(--white, #fff); padding: 8px; font-size: 12.5px; }
+
+@media (max-width: 520px) {
+    .crp-twinimgs { grid-template-columns: 1fr; }
+    .crp-nact { margin-left: 0; }
+}
+
+/* mode sombre */
+:root[data-theme="dark"] .crp-chip.is-role { background: #1f2a44; }
+:root[data-theme="dark"] .crp-chip.is-n, :root[data-theme="dark"] .crp-alert { background: #3a3218; }
+:root[data-theme="dark"] .crp-chip.is-theme { background: #2a2140; }
+:root[data-theme="dark"] .crp-chip.is-miss { border-color: #ff6b81; color: #ff6b81; }
+:root[data-theme="dark"] .crp-num.is-gap { background: #4a1f25; }
+:root[data-theme="dark"] .crp-num.is-dup { background: #4a3f12; }
+:root[data-theme="dark"] .crp-num.is-skip { background: #33363c; color: #aaa; }
+:root[data-theme="dark"] .crp-steps li { color: #aaa; }
+:root[data-theme="dark"] .crp-steps li.is-done { background: #1e3b26; color: var(--ink); }
+:root[data-theme="dark"] .crp-tcov, :root[data-theme="dark"] .crp-sig img { background: #23262b; }

@@ -85,11 +85,11 @@
     const CLASSES = {
         albums: ['💽', 'Par albums'], songs: ['🎵', 'Par chansons'], label: ['🏷', 'Par label'], genre: ['🎼', 'Par genre'],
         period: ['🕰', 'Par période'], technique: ['🖌', 'Par technique'], holder: ['🏛', 'Par lieu de conservation'], catref: ['🔢', 'Par n° de catalogue'],
-        year: ['📅', 'Par année'], az: ['🔤', 'A → Z'], kind: ['✦', 'Par sorte de fiche']};
+        year: ['📅', 'Par année'], az: ['🔤', 'A → Z'], kind: ['✦', 'Par sorte de fiche'], theme: ['🏷', 'Par thème']}; // 🏷 thème : heritage-catalogue-plus.js
     function classesFor(st) {
         const out = [], music = st.of('release').length || st.of('track_work').length, art = st.of('work').length;
         if (music) out.push('albums', 'songs', 'label', 'genre');
-        if (art) out.push('period', 'technique', 'holder', 'catref');
+        if (art) out.push('period', 'technique', 'holder', 'catref', ...(ext.catPlus?.themeGroups ? ['theme'] : []));
         out.push('year', 'az', 'kind');
         return out;
     }
@@ -132,6 +132,7 @@
         if (by === 'technique') return by1(items(['work']), it => String(it.data?.technique || '').trim(), k => k, 'Sans technique');
         if (by === 'holder') return by1(items(['work']), it => U().refTitle(it.data?.holder) || U().placeTitle(it.data?.location) || '', k => k, 'Lieu inconnu');
         if (by === 'catref') return [{key: 'catref', flat: true, items: items(['work']).sort((a, b) => num(a.data?.catref) - num(b.data?.catref) || t(a.title).localeCompare(t(b.title), 'fr'))}];
+        if (by === 'theme' && ext.catPlus?.themeGroups) return ext.catPlus.themeGroups(items(['work']), sorter).map(g => ({...g, key: `theme:${g.key}`}));
         if (by === 'year') return by1(items(), it => yearOf(it) ? String(yearOf(it)) : '', k => k, 'Sans date');
         if (by === 'kind') return by1(items(), it => it.kind, k => `${ART().defs[k]?.icon || '✦'} ${ART().defs[k]?.many || k}`, 'Autres');
         return [{key: 'az', flat: true, letters: true, items: items().sort((a, b) => t(a.title).localeCompare(t(b.title), 'fr'))}];
@@ -306,10 +307,11 @@
             ${UI().pageHeader({where: crumb(group), icon: def.icon || '✦', title: it.title || 'Sans titre', help: esc(help), detail: true,
                 primary: ro() ? '' : '<button type="button" class="button" data-ong-edit>✎ Modifier</button>',
                 actions: ['<button type="button" class="button secondary" data-ong-open-cat>↗ Ouvrir dans le catalogue</button>'],
-                more: ['<button type="button" data-ong-artist-page>🎨 Page de l’artiste</button>', '<button type="button" data-ong-export>⤓ Exporter la fiche</button>']})}
+                more: ['<button type="button" data-ong-artist-page>🎨 Page de l’artiste</button>', '<button type="button" data-ong-export>⤓ Exporter la fiche</button>', ...(ext.catPlus?.itemMore?.(store, it) || [])]})}
             <button type="button" class="button small secondary ong-back" data-ong-back>← Liste</button>
             ${ro() ? `<p class="ong-ro">${UI().badge ? UI().badge(kiosk() ? '🔒 Consultation' : '🔒 Fiche verrouillée', 'grey') : ''}</p>` : ''}
             <div class="ong-arhost ar-ro">${ART().readHtml(store, it)}</div>${it.kind === 'track_work' || song ? appsHtml(s2) : ''}</section>`;
+        ext.catPlus?.afterItem?.(ws, store, it); // 🎨 catalogue raisonné, en plus (heritage-catalogue-plus.js) : prêts, certificat, arbre, palette…
     }
     function paintSong(ws, song) {
         ws.innerHTML = `<section class="page ong-page ong-catpage" data-ong-page="catalogue">
@@ -320,7 +322,7 @@
             ${appsHtml(song)}</section>`;
     }
     /* ─── la page de l'artiste : ▦ Vignettes · 🖼 Mur d'images · 📊 Chiffres · 🕰 Frise ─── */
-    const HOME_VIEWS = [['cards', '▦ Vignettes'], ['wall', '🖼 Mur d’images'], ['stats', '📊 Chiffres'], ['time', '🕰 Frise']];
+    const HOME_VIEWS = [['cards', '▦ Vignettes'], ['wall', '🖼 Mur d’images'], ['stats', '📊 Chiffres'], ['time', '🕰 Frise'], ['map', '🗺 Carte']]; // 🗺 : heritage-catalogue-plus-b.js
     const homeView = () => { const v = readPref().homeView; return HOME_VIEWS.some(x => x[0] === v) ? v : 'cards'; };
     const wallSize = () => Math.max(90, Math.min(320, Number(readPref().wallSize) || 160));
     const wallPick = new Set(); // 🖨 les œuvres cochées pour la planche (le temps de la séance)
@@ -349,7 +351,7 @@
         return `<div class="ong-stats" data-ong-stats><div class="ong-stat-row">${tile(d.works.length, T('œuvres'))}${tile(d.exhibitions.length, T('expositions'))}${tile(d.sales.length, T('ventes et achats'))}${tile(d.priced.length ? fmt(Math.round(d.total)) : '—', T('total des prix notés'))}</div>
             <div class="ong-stat-grid"><section class="card ong-sec"><h3>📅 ${esc(T('Œuvres par décennie'))}</h3>${barsHtml(d.decades.map(([k, n]) => [`${k}–${Number(k) + 9}`, n]), T('Œuvres par décennie'))}</section>
             <section class="card ong-sec"><h3>🖌 ${esc(T('Œuvres par technique'))}</h3>${barsHtml(d.techniques, T('Œuvres par technique'))}</section>
-            <section class="card ong-sec"><h3>🏛 ${esc(T('Expositions par pays'))}</h3>${barsHtml(d.countries, T('Expositions par pays'))}</section>
+            ${ext.catPlus?.statsExtra?.(store, d) || ''}<section class="card ong-sec"><h3>🏛 ${esc(T('Expositions par pays'))}</h3>${barsHtml(d.countries, T('Expositions par pays'))}</section>
             <section class="card ong-sec"><h3>💶 ${esc(T('Ventes et prix'))}</h3>${d.sales.length ? `<p>${esc(T('{n} ventes ou achats notés dans la provenance, {p} avec un prix.', {n: String(d.sales.length), p: String(d.priced.length)}))}</p>${d.max ? `<p>${esc(T('Le plus haut : {x} pour « {t} » ({d}).', {x: d.max.raw, t: d.max.it.title, d: d.max.date || '?'}))}</p>` : ''}<ul class="ong-sales">${d.sales.slice(0, 12).map(x => `<li><button type="button" class="table-link" data-ong-item="${x.it.id}">${esc(x.it.title)}</button> <small class="muted">${esc([x.date, x.raw].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Aucune vente notée : ajoute-les dans la provenance des œuvres (« Comment : vente », un prix).'))}`}</section></div></div>`;
     }
     function timeHtml() {
@@ -370,22 +372,27 @@
     function wallHtml(main) {
         const size = wallSize();
         return `<div class="ong-wallbar"><label class="ong-wallsize">${esc(T('Taille des images'))} <input type="range" min="90" max="320" step="10" value="${size}" data-ong-wallsize aria-label="${esc(T('Taille des images'))}"></label>
-            <span class="muted" data-ong-wallcount>${esc(wallPick.size ? T('{n} cochées pour la planche', {n: String(wallPick.size)}) : T('Coche des œuvres pour la planche à imprimer (sinon : toutes).'))}</span></div>
+            ${ext.catPlus?.wallActions?.(store) || ''}<span class="muted" data-ong-wallcount>${esc(wallPick.size ? T('{n} cochées pour la planche', {n: String(wallPick.size)}) : T('Coche des œuvres pour la planche à imprimer (sinon : toutes).'))}</span></div>
             <div class="ong-wall" data-ong-wall style="--ong-wall:${size}px">${main.map(it => `<figure class="ong-tile${wallPick.has(it.id) ? ' is-picked' : ''}"><button type="button" class="ong-tile-img" data-ong-item="${it.id}" title="${esc(it.title)}">${U().cover(it, 'ong-cov')}</button>
                 <figcaption><label class="ong-tile-pick"><input type="checkbox" data-ong-wallpick="${it.id}" ${wallPick.has(it.id) ? 'checked' : ''} aria-label="${esc(T('Cocher pour la planche'))}"></label><span>${esc(it.title)}</span><small>${esc(lineOf(it))}</small></figcaption></figure>`).join('')}</div>`;
     }
-    function paintHome(ws) {
+    function paintHome(ws) { // 👤 « Seulement cette personne » (heritage-catalogue-plus.js) : toutes les vues sur ses œuvres, tous catalogues
+        const PF = ext.catPlus?.filterStore?.(store); if (!PF) return paintHome0(ws);
+        const real = store; store = PF; try { paintHome0(ws); } finally { store = real; }
+    }
+    function paintHome0(ws) {
         const music = store.of('release').length > 0, works = store.of('work'), main = homeMain();
         const a = (artists || []).find(x => x.id === store.pid), v = homeView();
         const seg = `<div class="ong-wsview segmented" role="tablist" aria-label="${esc(T('Montrer le catalogue'))}">${HOME_VIEWS.map(([k, l]) => `<button type="button" class="${v === k ? 'is-active' : ''}" data-ong-homeview="${k}" aria-pressed="${v === k}">${esc(T(l))}</button>`).join('')}</div>`;
         const body = !main.length && v !== 'stats' ? A().emptyState({icon: '🎨', text: `Le catalogue de ${store.name} est vide pour l’instant`, hint: 'Ajoute ses œuvres, ses disques, ses livres dans son catalogue.', action: ro() ? null : {label: '＋ Ajouter une œuvre', attrs: 'data-empty-click="[data-ong-open-cat]"'}})
-            : v === 'wall' ? wallHtml(main) : v === 'stats' ? statsHtml() : v === 'time' ? timeHtml() : UI().cardsHtml(main.map(it => ({thumb: U().cover(it), name: it.title, open: `data-ong-item="${it.id}"`, lines: [lineOf(it)].filter(Boolean), badges: badgeOf(it) ? [{text: badgeOf(it), kind: 'grey'}] : []})));
+            : v === 'wall' ? wallHtml(main) : v === 'stats' ? statsHtml() : v === 'time' ? timeHtml() : v === 'map' ? (ext.catPlus?.mapHtml?.(store, main) || '') : UI().cardsHtml(main.map(it => ({thumb: U().cover(it), name: it.title, open: `data-ong-item="${it.id}"`, lines: [lineOf(it)].filter(Boolean), badges: badgeOf(it) ? [{text: badgeOf(it), kind: 'grey'}] : []})));
         ws.innerHTML = `<section class="page ong-page" data-ong-page="catalogue">
             ${UI().pageHeader({where: 'Catalogue raisonné', icon: '🎨', title: store.name, help: esc([a && (a.birth || a.death) ? `${a.birth || '?'}–${a.death || ''}` : '', plural(mainItems(store).length, 'fiche'), music ? plural(songsOf(store).size, 'chanson') : ''].filter(Boolean).join(' · ') + ' — la liste à gauche, la fiche à droite.'),
                 primary: ro() ? '' : `<button type="button" class="button" data-ong-book>${music && !works.length ? '💿 Discographie' : '📖 Nouveau catalogue raisonné'}</button>`,
                 actions: [`<button type="button" class="button secondary" data-ong-exportlist>${esc(T('⤓ Exporter ▾'))}</button>`, `<button type="button" class="button secondary" data-ong-planche>${esc(T('🖨 Imprimer une planche'))}</button>`],
-                more: ['<button type="button" data-ong-artist-page>🎨 Page de l’artiste</button>', ro() ? '' : '<button type="button" data-ong-open-cat>＋ Ajouter une œuvre</button>'].filter(Boolean)})}
-            ${seg}<div class="ong-cards" data-ong-home="${v}">${body}</div></section>`;
+                more: ['<button type="button" data-ong-artist-page>🎨 Page de l’artiste</button>', ro() ? '' : '<button type="button" data-ong-open-cat>＋ Ajouter une œuvre</button>', ...(ext.catPlus?.homeMore?.(store) || [])].filter(Boolean)})}
+            ${ext.catPlus?.banner?.(store) || ''}<div class="ong-wsrow">${seg}${ext.catPlus?.filterButton?.(store) || ''}</div><div class="ong-cards" data-ong-home="${v}">${body}</div></section>`;
+        ext.catPlus?.afterHome?.(ws, store, v);
         const range = ws.querySelector('[data-ong-wallsize]');
         range?.addEventListener('input', () => { ws.querySelector('[data-ong-wall]')?.style.setProperty('--ong-wall', `${range.value}px`); });
         range?.addEventListener('change', () => writePref(p => { p.wallSize = Number(range.value); }));
@@ -459,7 +466,8 @@
     ext.onglets = ext.onglets || {};
     ext.onglets.catalogue = {sidebar, render, hash: () => { const m = location.hash.match(/^#catalogue(?:\/(\d{1,12})(?:\/(\d{1,12}))?)?\/?$/); if (m && m[1]) { writePref(p => { p.pid = Number(m[1]); }); cur = {id: Number(m[2] || 0), song: m[2] ? '' : cur.song}; } return hashFor(); },
         songsOf, groups: (by, q = '', sort = 'date') => (store ? groups(store, by, fold(q), sort) : []), store: () => store, select,
-        stats: () => (store ? statsData() : null), classement: () => (store ? classementRows() : null)};
+        stats: () => (store ? statsData() : null), classement: () => (store ? classementRows() : null),
+        wallPicked: () => [...wallPick], periods: pid => periodsOf(pid), reload: async () => { await loadStore(store?.pid || pidNow(), true); songCache = {st: null, map: null}; paintList(); render(); }}; // 🎨 heritage-catalogue-plus*.js
     // l'app a pu ouvrir l'onglet avant que ce fichier soit chargé (adresse « #catalogue » au démarrage) : on dessine maintenant
     const late = () => { const st = A()?.state; if (st?.module !== 'catalogue') return; if (document.querySelector('#workspace .loading-screen')) render(); if (!document.querySelector('#sidebar-content [data-ong-side="catalogue"]')) A().renderSidebar?.(); };
     if (document.readyState === 'complete') setTimeout(late, 0); else addEventListener('load', () => setTimeout(late, 0), {once: true});

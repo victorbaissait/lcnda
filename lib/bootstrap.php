@@ -93,6 +93,7 @@ require_once __DIR__ . '/artist_catalog.php'; // 🎨 catalogue d'un artiste : b
 require_once __DIR__ . '/oeuvres.php'; // 🧩 types d'œuvres (sculpture, affiche, concerto, pièce, ferronnerie… 131 types) : clés permises du moteur
 require_once __DIR__ . '/profils.php'; // 🧩 profils d'une personne (politique, sportif, militaire… et les siens) : sortes du moteur, « Cette personne était… »
 require_once __DIR__ . '/sciences.php'; // 🔬 inventions, découvertes, publications, expéditions (sur le moteur lib/art_engine.php)
+require_once __DIR__ . '/catalogue_plus.php'; // 🎨 catalogue raisonné, en plus : 👤 seulement cette personne, 🗺 carte, 📚 bibliographie, 🔨 ventes aux enchères…
 require_once __DIR__ . '/blocs.php'; // 📰 🏆 🎓 blocs communs à toute personne : médias, récompenses, formation
 require_once __DIR__ . '/faces.php'; // 🏷️ « Qui est qui ? » : empreintes des visages (reconnaissance en local)
 require_once __DIR__ . '/question_more.php'; // 🔎 questions en français qui demandent un calcul (parenté, records, moyennes…)

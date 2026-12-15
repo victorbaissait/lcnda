@@ -3536,6 +3536,29 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .ong-piece-main, :root .ong-piece-main:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .ong-pcmiss, :root .ong-pcmiss:is([data-lc-lines], [data-lc-lines] *) {border-left:3px solid #d9a400}
 :root.lc-frame .ong-pc, :root .ong-pc:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
+/* catalogue-plus.css */
+:root.lc-frame .crp-chip, :root .crp-chip:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--ink, #111)}
+:root.lc-frame .crp-chip.is-miss, :root .crp-chip.is-miss:is([data-lc-lines], [data-lc-lines] *) {border-color:#b00020}
+:root.lc-frame .crp-alert, :root .crp-alert:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .crp-num, :root .crp-num:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--ink, #111)}
+:root.lc-frame .crp-num.is-gap, :root .crp-num.is-gap:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
+:root.lc-frame .crp-nrow, :root .crp-nrow:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid rgba(0, 0, 0, .12)}
+:root.lc-frame .crp-bar, :root .crp-bar:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--ink, #111)}
+:root.lc-frame .crp-prices td, :root .crp-prices td:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .crp-prices th, :root .crp-prices th:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid rgba(0, 0, 0, .15)}
+:root.lc-frame .crp-sbar, :root .crp-sbar:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--ink, #111);border-bottom:0}
+:root.lc-frame .crp-sw, :root .crp-sw:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--ink, #111)}
+:root.lc-frame .crp-pal, :root .crp-pal:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .crp-loan, :root .crp-loan:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .crp-steps li, :root .crp-steps li:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--ink, #111)}
+:root.lc-frame .crp-twin, :root .crp-twin:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .crp-twinimgs > button, :root .crp-twinimgs > button:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame .crp-tcov, :root .crp-tcov:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--ink, #111)}
+:root.lc-frame .crp-sig, :root .crp-sig:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .crp-sig.is-check, :root .crp-sig.is-check:is([data-lc-lines], [data-lc-lines] *) {border-color:#b00020}
+:root.lc-frame .crp-cropbox, :root .crp-cropbox:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .crp-mark, :root .crp-mark:is([data-lc-lines], [data-lc-lines] *) {border:2px dashed var(--blue, #055dff)}
+:root.lc-frame .crp-mark, :root .crp-mark:is([data-lc-lines], [data-lc-lines] *) {border-style:solid;border-color:#b5651d}
+:root.lc-frame .crp-bib, :root .crp-bib:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root[data-theme="dark"].lc-frame .crp-chip.is-miss, :root[data-theme="dark"] .crp-chip.is-miss:is([data-lc-lines], [data-lc-lines] *) {border-color:#ff6b81}
 /* audit-chrono.css */
 :root.lc-frame .chrono-saved-open, :root .chrono-saved-open:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .chrono-page .is-anomaly .timeline-card, :root .chrono-page .is-anomaly .timeline-card:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .chrono-page .timeline-card-line.is-anomaly, :root .chrono-page .timeline-card-line.is-anomaly:is([data-lc-lines], [data-lc-lines] *) {border-color:#d93025}

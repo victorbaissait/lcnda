@@ -6026,6 +6026,68 @@
 :root .ong-pc:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ong-pc{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ong-modebar .segmented.ong-mode.is-grid{padding:calc(2px * var(--lc-sp)) 0 0 calc(2px * var(--lc-sp))}
+/* catalogue-plus.css */
+:root[data-lc-density] .ong-wsrow{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .crp-roles{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-chip{gap:calc(3px * var(--lc-sp))}
+:root[data-lc-density] .crp-chip{padding:1px calc(6px * var(--lc-sp))}
+:root .crp-alert:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .crp-alert{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .crp-alert:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .crp-alert:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .crp-tools,:root[data-lc-density] .crp-wallact{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .crp-strip{gap:calc(3px * var(--lc-sp))}
+:root[data-lc-density] .crp-num{padding:calc(2px * var(--lc-sp)) calc(4px * var(--lc-sp))}
+:root .crp-num:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .crp-nlist{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-nrow{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .crp-nrow{padding:calc(4px * var(--lc-sp)) 0}
+:root[data-lc-density] .crp-nact{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-prog{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .crp-todo{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-needs{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .crp-prices td,:root[data-lc-density] .crp-prices th{padding:calc(3px * var(--lc-sp)) calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-stack{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-stack{padding-bottom:calc(18px * var(--lc-sp))}
+:root .crp-sbar:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .crp-legend{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .crp-palgrid{gap:calc(8px * var(--lc-sp))}
+:root .crp-pal:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .crp-pal{padding:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .crp-pal-sw{gap:calc(2px * var(--lc-sp))}
+:root[data-lc-density] .crp-panel h3{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .crp-themes{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-themes-edit{gap:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .crp-tchip{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-tnew{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .crp-see{margin-top:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .crp-loans{gap:calc(8px * var(--lc-sp))}
+:root .crp-loan:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .crp-loan{padding:calc(8px * var(--lc-sp))}
+:root .crp-loan:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .crp-loan:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .crp-steps{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-steps li{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .crp-steps li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .crp-bell b{padding:0 calc(3px * var(--lc-sp))}
+:root[data-lc-density] .crp-form{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .crp-form label{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-twins{gap:calc(10px * var(--lc-sp))}
+:root .crp-twin:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .crp-twin{padding:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .crp-twinimgs{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .crp-twinimgs > button{gap:calc(2px * var(--lc-sp))}
+:root .crp-tcov:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .crp-sigs{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .crp-sig{gap:calc(3px * var(--lc-sp))}
+:root .crp-sig:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .crp-sig{padding:calc(4px * var(--lc-sp))}
+:root .crp-cropbox:is([data-lc-r], [data-lc-r] *), :root .crp-mark:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .crp-mark b{padding:0 calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-marks{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .crp-markform{gap:calc(6px * var(--lc-sp))}
+:root .crp-bib:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .crp-bib{padding:calc(8px * var(--lc-sp))}
 /* audit-chrono.css */
 :root[data-lc-density] .chrono-listbar{margin-bottom:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .chrono-saved{gap:calc(4px * var(--lc-sp))}

@@ -1,0 +1,645 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalogue raisonné, en plus</title>
+<style>
+:root{--bg:#f4f5f7;--paper:#fff;--ink:#111;--muted:#555;--soft:#777;--line:#eceef2;--line2:#c9ced8;--blue:#055dff;--blue-bg:#eef4ff;--blue-ink:#1a3d8f;--green:#1a7f37;--green-bg:#eaf6ee;--yel:#d4a800;--yel-bg:#fff8d6;--yel-ink:#7a5d00;--red:#c62828;--red-bg:#fdecec;--vio:#6929c4;--vio-bg:#f3ecff;--grey-bg:#f1f2f4;--shadow:rgba(5,93,255,.25);--bar:#141414;--bar-ink:#fff;--sheet:#fffdf8;--map:#e9eef5;--map-line:#9aa6b8;--toast-bg:#111;--toast-ink:#fff}
+@media (prefers-color-scheme:dark){:root:not(:has(#th-l:checked)){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--soft:#9aa0aa;--line:#2c3038;--line2:#454b55;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel:#e0b93a;--yel-bg:#2c2612;--yel-ink:#f0d276;--red:#ff6b6b;--red-bg:#331a1a;--vio:#b48cff;--vio-bg:#261d38;--grey-bg:#262a31;--shadow:rgba(91,147,255,.22);--bar:#000;--bar-ink:#eceef2;--sheet:#23262b;--map:#1a2230;--map-line:#56627a;--toast-bg:#e8e8e8;--toast-ink:#111}}
+:root:has(#th-d:checked){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--soft:#9aa0aa;--line:#2c3038;--line2:#454b55;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel:#e0b93a;--yel-bg:#2c2612;--yel-ink:#f0d276;--red:#ff6b6b;--red-bg:#331a1a;--vio:#b48cff;--vio-bg:#261d38;--grey-bg:#262a31;--shadow:rgba(91,147,255,.22);--bar:#000;--bar-ink:#eceef2;--sheet:#23262b;--map:#1a2230;--map-line:#56627a;--toast-bg:#e8e8e8;--toast-ink:#111}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);padding:28px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);margin:0;line-height:1.45;overflow-x:hidden}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:19px;margin:40px 0 6px}
+.part{font:800 12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:46px 0 0;border-top:3px solid var(--ink);padding-top:10px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:14px;max-width:1000px}
+.wrap{max-width:1240px;margin:0 auto}
+.theme{position:fixed;top:10px;right:10px;z-index:60;display:flex;border:2px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--shadow)}
+body>input[name=th]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0}
+.theme label{padding:5px 9px;font:700 12px system-ui;cursor:pointer;border-right:1.5px solid var(--ink)}
+.theme label:last-of-type{border-right:0}
+#th-a:checked~.theme label[for=th-a],#th-l:checked~.theme label[for=th-l],#th-d:checked~.theme label[for=th-d]{background:var(--blue);color:#fff}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.sum a{background:var(--paper);border:2px solid var(--ink);padding:6px 10px;box-shadow:3px 3px 0 var(--shadow);color:var(--ink);text-decoration:none;font-size:12.5px;min-width:0}
+.sum a b{font-size:14px;margin-right:4px}
+.badge{font:700 10.5px/1.2 system-ui;border:1.5px solid var(--ink);padding:3px 6px;letter-spacing:.03em;display:inline-block;text-transform:uppercase;white-space:nowrap;vertical-align:middle}
+.badge.new{border-color:var(--blue);color:#fff;background:var(--blue)}
+.badge.re{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+.badge.have{border-color:#8a8f99;color:var(--muted);background:var(--grey-bg)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:700 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);text-align:left;padding:7px 8px;border-bottom:2px solid var(--ink)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+code{font:11.5px ui-monospace,Menlo,Consolas,monospace;color:var(--muted);word-break:break-word}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 26px}
+.grid>*{min-width:0}.wide{grid-column:1 / -1}
+.case{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);padding:16px 18px 18px;min-width:0}
+.case .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.case .tag{font:700 11px/1.3 system-ui;letter-spacing:.1em;color:var(--blue);text-transform:uppercase}
+.num-b{display:inline-block;background:var(--blue);color:#fff;font:800 12px system-ui;padding:3px 7px;margin-right:6px;letter-spacing:0}
+.case h3{margin:8px 0 10px;font-size:17px}
+.path{font-size:12px;color:var(--blue-ink);background:var(--blue-bg);border:1px dashed #9db8f0;padding:6px 10px;margin:0 0 10px}
+.path b{color:var(--blue)}
+.cap{margin-top:14px;border-top:2px solid var(--ink);padding-top:9px;font-size:12.5px;color:var(--muted)}
+.cap p{margin:0 0 5px}.cap b{color:var(--ink)}
+.cap ol{margin:3px 0 0;padding-left:20px}.cap li{margin:2px 0}
+.cons{font:800 10px system-ui;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--green);padding:2px 5px;margin-left:4px;white-space:nowrap}
+.had{font:800 10px system-ui;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1.5px solid #8a8f99;background:var(--grey-bg);padding:1px 5px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);background:var(--paper);font:700 13px system-ui;padding:6px 10px;box-shadow:3px 3px 0 var(--shadow);color:var(--ink);white-space:nowrap;max-width:100%}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.small{font-size:12px;padding:4px 8px;box-shadow:none}
+.btn.ghost{border-color:var(--line2);box-shadow:none;color:var(--muted)}
+.btn.lay{border-style:dashed;border-color:var(--blue);color:var(--blue-ink);box-shadow:none;font-size:12px;padding:4px 8px;white-space:normal}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lab{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
+.mini{font-size:12px;color:var(--muted)}
+.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.scrollx>table{min-width:640px}
+.msg{border-left:4px solid var(--blue);background:var(--blue-bg);padding:8px 12px;font-size:13px;margin:10px 0}
+.msg.warn{border-color:var(--yel);background:var(--yel-bg)}.msg.ok{border-color:var(--green);background:var(--green-bg)}.msg.red{border-color:var(--red);background:var(--red-bg)}
+.toastx{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--toast-bg);color:var(--toast-ink);padding:9px 12px;font:500 13px/1.35 system-ui;box-shadow:5px 5px 0 rgba(5,93,255,.45);margin-top:12px;max-width:520px}
+.toastx span.u{border:1.5px solid currentColor;font-weight:700;font-size:12px;padding:2px 8px;white-space:nowrap}
+.pill{display:inline-block;font:700 11px/1.2 system-ui;padding:2px 6px;border:1.5px solid var(--line2);background:var(--grey-bg);color:var(--muted);white-space:nowrap}
+.pill.blue{border-color:var(--blue);background:var(--blue-bg);color:var(--blue-ink)}
+.pill.ok{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.pill.q{border-color:var(--yel);background:var(--yel-bg);color:var(--yel-ink)}
+.pill.red{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.pill.vio{border-color:var(--vio);background:var(--vio-bg);color:var(--vio)}
+/* fenêtre / page de l'artiste */
+.win{border:2px solid var(--ink);background:var(--paper);min-width:0}
+.win-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:2px solid var(--ink);background:var(--grey-bg);flex-wrap:wrap;justify-content:space-between}
+.win-bar .eyebrow{font:700 10.5px system-ui;letter-spacing:.12em;color:var(--soft);text-transform:uppercase;display:block}
+.win-bar b{font-size:14px}
+.win-body{padding:12px;min-width:0}
+.vtabs{display:flex;flex-wrap:wrap;border:2px solid var(--ink);max-width:100%}
+.vtabs span{padding:5px 9px;font:700 12px system-ui;border-right:1.5px solid var(--ink);background:var(--paper);white-space:nowrap}
+.vtabs span:last-child{border-right:0}
+.vtabs span.on{background:var(--blue);color:#fff}
+.vtabs span.nw{background:var(--blue-bg);color:var(--blue-ink)}
+.vtabs span.nw.on{background:var(--blue);color:#fff}
+.rtabs{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--ink);font-size:12.5px}
+.rtabs span{padding:6px 9px;border-right:1px solid var(--line);white-space:nowrap}
+.rtabs span.on{background:var(--blue);color:#fff;font-weight:700}
+.rtabs span.nw{color:var(--blue-ink);font-weight:700}
+.menu{border:2px solid var(--ink);background:var(--paper);box-shadow:6px 6px 0 rgba(0,0,0,.14);font-size:13px;max-width:330px}
+.menu h6{margin:0;padding:6px 10px;font:800 10.5px system-ui;letter-spacing:.1em;color:var(--soft);text-transform:uppercase;background:var(--grey-bg);border-bottom:1px solid var(--line)}
+.menu div{padding:6px 10px;border-bottom:1px solid var(--line)}
+.menu div.nw{background:var(--blue-bg);color:var(--blue-ink);font-weight:700}
+.menu div small{display:block;color:var(--muted);font-weight:400}
+/* œuvres */
+.th{display:inline-block;width:46px;height:46px;border:1.5px solid var(--ink);flex:none;vertical-align:middle}
+.thl{width:100%;aspect-ratio:4/3;border:1.5px solid var(--ink);display:block}
+.g1{background:linear-gradient(160deg,#7fa6c9 0 45%,#c9b27a 45% 70%,#5d7a4a 70%)}
+.g2{background:linear-gradient(200deg,#e9c46a 0 30%,#2a9d8f 30% 60%,#264653 60%)}
+.g3{background:radial-gradient(circle at 40% 35%,#e8d3b9 0 22%,#7a4a3a 23% 40%,#2f2a2a 41%)}
+.g4{background:linear-gradient(170deg,#d8e2dc 0 40%,#9d8189 40% 55%,#6d6875 55%)}
+.g5{background:linear-gradient(120deg,#f4a261 0 35%,#e76f51 35% 55%,#3d5a80 55%)}
+.g6{background:linear-gradient(180deg,#a8c5da 0 50%,#d4a373 50% 62%,#606c38 62%)}
+.g7{background:repeating-linear-gradient(45deg,#ccc 0 6px,#bbb 6px 12px)}
+.wl{list-style:none;margin:0;padding:0;font-size:13px}
+.wl li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);align-items:center}
+.wl li small{display:block;color:var(--muted)}
+.wl li .roles{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cards>div{border:1.5px solid var(--line2);background:var(--paper);padding:6px;font-size:12px;min-width:0}
+.cards>div b{display:block;font-size:12.5px;margin-top:4px}
+.cards>div small{color:var(--muted)}
+/* filtre ⚖️ réutilisé */
+.band{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--yel-bg);border:2px solid var(--yel);color:var(--ink);padding:6px 10px;font-size:13px}
+.band .t{flex:1 1 200px;min-width:0}
+.band .x{border:1.5px solid var(--ink);background:var(--paper);font-weight:800;padding:0 7px;line-height:22px}
+.band u{color:var(--blue-ink);text-decoration:underline;white-space:nowrap}
+/* carte */
+.map{background:var(--map);border:1.5px solid var(--line2);display:block;width:100%;max-width:480px;height:auto}
+.map .fr{fill:var(--paper);stroke:var(--map-line);stroke-width:1.5}
+.map text{fill:var(--ink);font:600 10px system-ui}
+.map .sm{fill:var(--muted);font:500 9px system-ui}
+.lg{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin:6px 0;flex-wrap:wrap}
+.lg i{display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--ink)}
+/* feuille imprimée */
+.sheet{background:var(--sheet);border:1.5px solid var(--line2);box-shadow:0 2px 10px rgba(0,0,0,.12);padding:18px 22px;font:12.5px/1.5 Georgia,"Times New Roman",serif;color:var(--ink);max-width:720px;margin:0 auto;min-width:0}
+.sheet h5{font:700 15px Georgia,serif;text-align:center;margin:0 0 2px;letter-spacing:.04em}
+.sheet .c{text-align:center;margin:0 0 12px;font-size:12px}
+.sheet h6{font:700 12.5px Georgia,serif;margin:12px 0 4px;border-bottom:1px solid var(--line2);padding-bottom:2px}
+.sheet table{font:12px Georgia,serif}
+.sign{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.sign div{border-top:1px solid var(--ink);padding-top:4px;font-size:11px;min-height:40px}
+.warnband{border:2px solid var(--red);background:var(--red-bg);color:var(--red);font:700 12px system-ui;padding:6px 10px;margin-bottom:10px}
+/* cartels */
+.cartels{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.cartel{background:var(--sheet);border:1px solid var(--line2);padding:10px 12px;font:12px/1.4 Georgia,serif;min-width:0}
+.cartel b{font:700 13px system-ui;display:block}
+.cartel i{display:block}
+.cartel small{display:block;color:var(--muted);margin-top:4px;font:11px system-ui}
+/* listes de contrôle */
+.ck{list-style:none;margin:0;padding:0;font-size:13px}
+.ck li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);align-items:center}
+.ck li small{display:block;color:var(--muted)}
+.miss{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.miss span{font:700 11px system-ui;border:1.5px solid var(--red);color:var(--red);background:var(--red-bg);padding:1px 5px}
+.bar{height:10px;background:var(--line);border:1.5px solid var(--ink);position:relative}.bar b{position:absolute;left:0;top:0;bottom:0;background:var(--green)}
+/* numéros */
+.nums{display:flex;flex-wrap:wrap;gap:4px}
+.nums span{min-width:42px;text-align:center;border:1.5px solid var(--ink);padding:4px 2px;font:700 12px ui-monospace,Menlo,monospace;background:var(--paper)}
+.nums span.gap{border-style:dashed;border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.nums span.dup{border-color:var(--yel);background:var(--yel-bg);color:var(--yel-ink)}
+.nums span.skip{border-style:dashed;color:var(--soft);background:var(--grey-bg)}
+/* comparaison */
+.cmp{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr) 22px;font-size:12.5px;border:1.5px solid var(--line2)}
+.cmp>div{padding:5px 7px;border-bottom:1px solid var(--line);min-width:0}
+.cmp .h{font:700 10.5px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);background:var(--grey-bg)}
+.cmp .k{color:var(--muted)}
+.cmp .y{color:var(--green);font-weight:800}.cmp .n{color:var(--red);font-weight:800}.cmp .m{color:var(--yel-ink);font-weight:800}
+.score{display:inline-flex;align-items:center;gap:6px;font:800 12px system-ui}
+.score i{display:inline-block;width:70px;height:8px;background:var(--line);position:relative}
+.score i b{position:absolute;left:0;top:0;bottom:0;background:var(--yel)}
+/* signatures */
+.sigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sigs>div{border:1.5px solid var(--line2);background:var(--sheet);padding:6px;font-size:11.5px;min-width:0}
+.sigs>div.doubt{border:2px solid var(--red)}
+.sigs svg{display:block;width:100%;height:46px}
+.sigs svg text{fill:var(--ink);font:italic 24px "Brush Script MT","Segoe Script","Snell Roundhand",cursive}
+.per{font:800 10.5px system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:10px 0 5px}
+/* palette */
+.pal{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 10px;align-items:center;font-size:12.5px}
+.sw{display:flex;height:22px;border:1.5px solid var(--ink);min-width:0}
+.sw i{display:block;height:100%}
+/* deux côte à côte */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.duo .pane{border:2px solid var(--ink);position:relative;overflow:hidden;aspect-ratio:4/3}
+.duo .pane .z{position:absolute;inset:0;transform:scale(1.8);transform-origin:35% 40%}
+.duo .pane .lens{position:absolute;left:28%;top:30%;width:22%;height:24%;border:2px solid #fff;outline:2px solid var(--blue)}
+.duo small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+/* diaporama */
+.stage{background:#0b0b0b;color:#eee;padding:16px;border:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:center}
+.stage .thl{border-color:#444}
+.stage .cl{font:13px/1.45 Georgia,serif}
+.stage .cl b{font:700 16px system-ui;display:block}
+.film{display:flex;gap:6px;overflow-x:auto;padding:8px 0;max-width:100%}
+.film span{flex:none;width:58px;height:42px;border:1.5px solid var(--ink)}
+.film span.on{outline:3px solid var(--blue);outline-offset:1px}
+/* fiche personne */
+.pcard{border:2px solid var(--ink);background:var(--paper)}
+.pcard .ph{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.pcard .av{width:44px;height:44px;border:2px solid var(--ink);background:var(--vio-bg);display:flex;align-items:center;justify-content:center;font-weight:800}
+.pcard .blk{padding:10px;border-bottom:1px solid var(--line)}
+.pcard .blk h5{margin:0 0 6px;font-size:13.5px}
+.phone{width:100%;max-width:390px;border:10px solid #222;border-radius:26px;background:var(--paper);overflow:hidden;margin:0 auto}
+.phone .ptop{display:flex;align-items:center;gap:6px;background:var(--bar);color:var(--bar-ink);padding:8px 10px;font-size:13px;font-weight:700}
+.phone .ptop .sp{flex:1}
+.phone .pbody{padding:10px;font-size:13px}
+.dv{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px;align-items:start}
+.dv>*{min-width:0}
+.dv .capt{font:800 10.5px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+.filt{border:2px solid var(--ink);background:var(--paper);padding:10px;font-size:13px;max-width:360px}
+.filt .lab{margin-top:0}
+.fpick{border:1.5px solid var(--line2);padding:5px 8px;display:flex;align-items:center;gap:6px;background:var(--paper)}
+.cks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;font-size:12.5px;margin-top:6px}
+.cb{width:13px;height:13px;border:2px solid var(--ink);display:inline-block;vertical-align:-2px;margin-right:4px}
+.cb.on{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--paper)}
+/* svg communs */
+svg.d{display:block;width:100%;max-width:780px;height:auto}
+svg.d text{fill:var(--ink);font:600 11px system-ui}
+svg.d .sm{fill:var(--muted);font:500 10px system-ui}
+svg.d .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+svg.d .ln2{stroke:var(--line2);stroke-width:1.2;fill:none}
+svg.d .bx{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+svg.d .bxb{fill:var(--blue-bg);stroke:var(--blue);stroke-width:2}
+svg.d .bxg{fill:var(--grey-bg);stroke:var(--line2);stroke-width:1.5;stroke-dasharray:4 3}
+svg.d .ax{stroke:var(--line2)}
+/* rayons X */
+.xr{position:relative;border:2px solid var(--ink);aspect-ratio:4/3;overflow:hidden}
+.xr .a{position:absolute;inset:0}
+.xr .b{position:absolute;inset:0 0 0 55%;background:repeating-linear-gradient(0deg,#d9d9d9 0 2px,#bdbdbd 2px 4px);filter:contrast(1.1)}
+.xr .b::before{content:"";position:absolute;left:-40%;top:18%;width:60%;height:50%;border:3px solid #666;border-radius:50% 50% 40% 40%;opacity:.7}
+.xr .cut{position:absolute;top:0;bottom:0;left:55%;width:3px;background:var(--blue)}
+.xr .knob{position:absolute;top:45%;left:55%;transform:translate(-50%,-50%);background:var(--blue);color:#fff;font:800 12px system-ui;padding:3px 6px}
+/* jeux */
+.games{display:grid;grid-template-columns:220px minmax(0,1fr);border:2px solid var(--ink);background:var(--paper)}
+.games .col{border-right:2px solid var(--ink);font-size:12.5px}
+.games .col div{padding:6px 10px;border-bottom:1px solid var(--line)}
+.games .col div.on{background:var(--blue);color:#fff;font-weight:700}
+.games .col div.nw:not(.on){background:var(--blue-bg);color:var(--blue-ink);font-weight:700}
+.games .col h6{margin:0;padding:6px 10px;font:800 10.5px system-ui;letter-spacing:.1em;color:var(--soft);text-transform:uppercase;background:var(--grey-bg)}
+.games .main{padding:12px;min-width:0}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.ans span{border:2px solid var(--ink);padding:8px;text-align:center;font-weight:700}
+.ans span.ok{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.ans span.no{border-color:var(--red);background:var(--red-bg);color:var(--red);text-decoration:line-through}
+.tagc{display:flex;flex-wrap:wrap;gap:5px}
+.tagc span{border:1.5px solid var(--ink);padding:2px 7px;font-size:12px;background:var(--paper)}
+.tagc span.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.exist td:first-child{white-space:nowrap;font-weight:700}
+@media (max-width:980px){.dv{grid-template-columns:1fr}}
+@media (max-width:900px){.grid,.grid[style]{grid-template-columns:1fr !important}.games{grid-template-columns:1fr}.games .col{border-right:0;border-bottom:2px solid var(--ink)}}
+@media (max-width:760px){
+ body{padding:12px 16px}
+ .case{padding:12px}
+ .sheet{padding:12px}
+ .stage{grid-template-columns:1fr}
+ .cmp{grid-template-columns:78px minmax(0,1fr) minmax(0,1fr) 18px;font-size:12px}
+ .pal{grid-template-columns:1fr}
+ .phone{border-width:0;border-radius:0}
+ .theme{top:auto;bottom:10px}
+ .btn{white-space:normal}
+}
+</style></head><body>
+<input type="radio" name="th" id="th-a" checked><input type="radio" name="th" id="th-l"><input type="radio" name="th" id="th-d">
+<div class="theme" aria-label="Thème de la maquette"><label for="th-a">Auto</label><label for="th-l">☀ Clair</label><label for="th-d">☾ Sombre</label></div>
+<div class="wrap">
+
+<h1>🎨 Catalogue raisonné : vingt-et-un outils de plus</h1>
+<p class="sub">Maquette à valider, <b>rien n’est construit</b>. Suite de <code>artistes.html</code>, <code>profils-et-oeuvres.html</code> et <code>onglets-documents-catalogue.html</code>. Tout est <b>fictif</b> : le peintre Lucien MAZAUD (1884-1952), la collectionneuse Hélène LACOMBE, la galerie DURAND, Jeanne VALOMBRE (son modèle). Badges : <span class="badge new">nouveau</span> <span class="badge re">fait évoluer l’existant</span> <span class="badge have">existait déjà</span>. Sous chaque cadre : <b>où</b>, <b>ce qui est nouveau</b>, <b>ce qui existait déjà</b>, et les choix à faire, l’option <span class="cons">conseillé</span> marquée. Bouton du thème en haut à droite (Auto · Clair · Sombre).</p>
+<p class="sub"><b>Règles communes</b> : rien ne part en ligne (les images sont comparées et analysées sur l’ordinateur) ; chaque geste a son « ↶ Annuler » et aucune question « Êtes-vous sûr ? » ; chaque dessin, carte ou feuille propose <b>📐 Améliorer dans l’atelier de mise en page</b> ; l’app range et met en page, elle ne certifie, n’authentifie et n’analyse rien à ta place.</p>
+<nav class="sum">
+ <a href="#f0"><b>0</b>Ce qui existe déjà</a><a href="#f1"><b>1</b>🗺 Carte</a><a href="#f2"><b>2</b>🔢 Numéros manquants</a><a href="#f3"><b>3</b>🪞 Sosies</a><a href="#f4"><b>4</b>✍️ Signatures</a><a href="#f5"><b>5</b>🏷 Cartels</a><a href="#f6"><b>6</b>📄 Prêt</a><a href="#f7"><b>7</b>📜 Certificat</a><a href="#f8"><b>8</b>⚖️ Domaine public</a><a href="#f9"><b>9</b>🎨 Palette</a><a href="#f10a"><b>10</b>✅ ◧ 📚 🖼</a><a href="#f11"><b>11</b>👤 Seulement cette personne</a><a href="#f12"><b>12</b>🕸 Arbre</a><a href="#f13"><b>13</b>👥 Réseau</a><a href="#f14"><b>14</b>🗺 Voyages</a><a href="#f15"><b>15</b>💶 Prix</a><a href="#f16"><b>16</b>🔨 Enchères</a><a href="#f17"><b>17</b>🔖 Dos</a><a href="#f18"><b>18</b>🔬 Examens</a><a href="#f19"><b>19</b>📐 Échelle</a><a href="#f20"><b>20</b>🏷 Thèmes</a><a href="#f21"><b>21</b>🎲 Quiz</a><a href="#fz"><b>Z</b>Décisions</a>
+</nav>
+
+<!-- ═════════ 0 ═════════ -->
+<h2 id="f0">0. Ce qui existe déjà <span class="badge have">relevé dans le code</span></h2>
+<p class="sub">Lu dans le code avant de dessiner. Rien de ce tableau n’est redessiné ; les nouveaux outils s’appuient dessus.</p>
+<div class="case"><div class="scrollx"><table class="exist" style="min-width:820px"><thead><tr><th>Quoi</th><th>Où</th><th>Fichier</th><th>Repris par</th></tr></thead><tbody>
+<tr><td>Fiche d’une œuvre</td><td>N° du catalogue, technique, dimensions (texte), « Signé, daté », <b>Lieu peint</b> (un lieu), provenance (étapes, prix, « Vente : Drouot 1987, lot 112 »), expositions (« Prêtée par »), bibliographie, « Où est-elle » (collection, propriétaire, <b>lieu</b>), états et restaurations (« Un constat »), valeur et assurance, œuvres liées (étude, esquisse, réplique, variante, gravure d’après, pendant, série), statut « Prêtée », « Perdue, disparue », provenance « volée »</td><td><code>heritage-artist-art.js</code></td><td>presque tous</td></tr>
+<tr><td>Photos d’une œuvre</td><td>Étiquettes Face · Dos · <b>Signature</b> · Détail · <b>UV</b> · Photo ancienne · Cadre ; grande photo au clic</td><td><code>heritage-artist-art.js</code> PHOTO, <code>heritage-artist-fields.js</code></td><td>4, 9, 17, 18</td></tr>
+<tr><td>Filtres de la liste des œuvres</td><td>Technique, période, « Où est l’œuvre », lieu de conservation, <b>Propriétaire</b> (une personne), attribution, exposée, <b>Sans photo</b>, citée dans un livre</td><td><code>heritage-artist-art.js</code> filters</td><td>10 ✅, 11</td></tr>
+<tr><td>« 🎨 Cité dans des catalogues d’artistes »</td><td>Bloc sur la fiche d’une personne : les fiches qui la citent, avec ses rôles</td><td><code>heritage-artist.js</code> artist_cited · <code>art_person_cited()</code> · table <code>item_people</code></td><td>11</td></tr>
+<tr><td>Page de l’artiste</td><td>Formation (« Élève de » 👤), groupes et membres, influences, prix, presse ; organisations (galerie, agent, éditeur, musée)</td><td><code>heritage-artist-page.js</code>, <code>heritage-artist-books.js</code></td><td>13</td></tr>
+<tr><td>Onglet 🎨 Catalogue raisonné</td><td>4 vues ▦ Vignettes · 🖼 Mur · 📊 Chiffres · 🕰 Frise ; « Classer : » période, technique, lieu, n° ; planche contact ; ⤓ Exporter</td><td><code>heritage-onglets-catalogue.js</code></td><td>1, 9, 14, 20</td></tr>
+<tr><td>Livre du catalogue</td><td>Notices, concordances, « Œuvres non retrouvées »</td><td><code>heritage-artist-catalogue.js</code></td><td>2, 5</td></tr>
+<tr><td>Arbre des enregistrements (musique)</td><td>Une prise → ses mixages → leurs remasters, dessinés en arbre</td><td><code>heritage-artist-music.js</code></td><td>12 (même dessin)</td></tr>
+<tr><td><b>🔍 Comparer deux photos</b></td><td>Côte à côte, fondu, <b>rideau</b>, zoom et déplacement <b>synchronisés</b>, grille de 3 photos et plus</td><td><code>heritage-photo-compare.js</code></td><td>10 ◧, 18</td></tr>
+<tr><td>🎞️ Présentation et diaporama</td><td>Plein écran, légendes, voix, export vidéo / PDF</td><td><code>heritage-slideshow.js</code></td><td>10 🖼</td></tr>
+<tr><td>❝ Citation toute prête</td><td>4 styles (classique à la française, Evidence Explained, Chicago, Généanet) pour les <b>sources</b> ; export RIS / BibTeX des sources</td><td><code>heritage-citations.js</code>, <code>lib/citation_styles.php</code>, <code>app-sources-liste.js</code></td><td>10 📚</td></tr>
+<tr><td>Couleurs principales d’une image</td><td>k-moyennes, couleurs nommées en français (enquête photo)</td><td><code>app-epv-core.js</code> dominantColors</td><td>9</td></tr>
+<tr><td>Dos d’une photo de famille</td><td>Étape « dos » de l’enquête photo : tampon, cachet, timbre, texte au crayon</td><td><code>heritage-enquete-photo.js</code></td><td>17</td></tr>
+<tr><td>💱 Anciens francs (↗ Insee)</td><td>Successions : valeur nominale (100 AF = 1 NF, 6,55957 F = 1 €) + lien vers le convertisseur de l’Insee</td><td><code>heritage-successoral-plus7(-core).js</code></td><td>15</td></tr>
+<tr><td>⚖️ filtre « Seulement le dossier… »</td><td>Bandeau jaune avec « Changer… » et ✕</td><td><code>heritage-successoral-dossiers.js</code></td><td>11 (même bandeau)</td></tr>
+<tr><td>🎲 Jeux de la famille</td><td>Qui est-ce ?, Memory, 📅 La bonne date (aussi en mode photos), Morpion ; inscription par <code>LCNDA_JEUX_FAMILLE.register()</code></td><td><code>app-jeu-famille.js</code>, <code>app-jeu-timeline.js</code></td><td>21</td></tr>
+<tr><td>« Sujet » en texte libre</td><td>Sur certains types (dessin, fresque, vitrail…), pas sur la peinture</td><td><code>heritage-oeuvres-types.js</code></td><td>20</td></tr>
+</tbody></table></div></div>
+
+<!-- ═════════ PARTIE A ═════════ -->
+<p class="part">Partie A · les neuf outils validés</p>
+<div class="grid">
+
+<!-- 1 carte -->
+<section class="case wide" id="f1"><div class="head"><span class="tag"><span class="num-b">1</span>Page de l’artiste · nouvelle vue</span><span class="badge new">nouveau</span></div>
+<h3>🗺 Carte des œuvres : où elles sont, où elles ont été montrées</h3>
+<p class="path">Onglet <b>🎨 Catalogue raisonné</b> → l’artiste → vues : ▦ Vignettes · 🖼 Mur · 📊 Chiffres · 🕰 Frise · <b>🗺 Carte</b></p>
+<div class="win"><div class="win-bar"><div><span class="eyebrow">Lucien MAZAUD · 312 œuvres</span><b>🗺 Carte</b></div><div class="vtabs"><span>▦</span><span>🖼</span><span>📊</span><span>🕰</span><span class="nw on">🗺 Carte</span></div></div>
+<div class="win-body"><div class="row" style="margin-bottom:8px"><div class="vtabs"><span class="on">🏛 Où elles sont (214)</span><span>🖼 Expositions (41)</span><span>✏️ Lieux de création (outil 14)</span></div><span class="mini">98 œuvres sans lieu → <u>les voir</u></span></div>
+<div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px">
+<svg class="map" viewBox="0 0 320 300" role="img" aria-label="Carte de France avec les lieux des œuvres">
+<path class="fr" d="M128 22 L168 32 L210 26 L252 58 L258 98 L242 124 L258 172 L278 208 L252 248 L202 258 L166 280 L126 266 L74 254 L86 204 L64 164 L32 124 L22 98 L62 88 L94 62 Z"/>
+<circle cx="168" cy="78" r="16" fill="var(--blue)" opacity=".85"/><text x="190" y="74">Paris</text><text class="sm" x="190" y="86">62 œuvres</text>
+<circle cx="146" cy="182" r="20" fill="var(--blue)" opacity=".85"/><text x="52" y="168">Brive</text><text class="sm" x="40" y="180">88 (musée 41)</text>
+<circle cx="172" cy="262" r="9" fill="var(--blue)" opacity=".85"/><text x="186" y="268">Collioure 14</text>
+<circle cx="216" cy="168" r="11" fill="var(--blue)" opacity=".85"/><text x="232" y="166">Lyon 22</text>
+<circle cx="92" cy="206" r="7" fill="var(--blue)" opacity=".85"/><text class="sm" x="62" y="226">Bordeaux 4</text>
+<rect x="232" y="232" width="10" height="10" fill="var(--red)"/><text x="246" y="242" style="fill:var(--red)">volée 1979</text>
+<rect x="10" y="262" width="108" height="30" fill="var(--paper)" stroke="var(--ink)"/><text x="16" y="275">Hors de France</text><text class="sm" x="16" y="287">Bruxelles 6 · New York 2</text>
+</svg>
+<div><div class="lg"><span><i style="background:var(--blue)"></i>taille = nombre d’œuvres</span><span><i style="background:var(--red)"></i>perdue, volée (dernier lieu connu)</span></div>
+<span class="lab">Brive · 88 œuvres</span><ul class="wl"><li><span class="th g1"></span><span><b>La Corrèze à l’aube</b><small>MZ 112 · 1925 · Musée de Valombre, Brive</small></span><span class="pill">musée</span></li><li><span class="th g3"></span><span><b>Portrait de Jeanne</b><small>MZ 140 · 1928 · coll. Hélène LACOMBE</small></span><span class="pill">privée</span></li><li><span class="th g6"></span><span><b>Le pont Cardinal</b><small>MZ 47 · 1919 · lieu connu, précis à la ville</small></span><span class="pill q">≈ ville</span></li></ul>
+<div class="row" style="margin-top:10px"><span class="btn small">⤓ Exporter la carte</span><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div></div></div></div></div>
+<div class="cap"><p><b>Où :</b> une 5ᵉ vue de la page de l’artiste, sur la carte de l’app, qui marche hors ligne.</p><p><b>Nouveau :</b> les points sur la carte, la bascule « où elles sont / expositions », la liste du lieu cliqué. <b>Existait déjà :</b> le lieu de « Où est-elle », le lieu de chaque exposition, le classement « 🏛 lieu de conservation » <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>Une œuvre privée : point à la ville seulement <span class="cons">conseillé</span> · ou à l’adresse exacte.</li><li>Où mettre la carte : 5ᵉ vue de la page <span class="cons">conseillé</span> · ou dans le menu ⋯.</li></ol></div></section>
+
+<!-- 2 numéros -->
+<section class="case" id="f2"><div class="head"><span class="tag"><span class="num-b">2</span>⋯ de la liste des œuvres</span><span class="badge new">nouveau</span></div>
+<h3>🔢 Numéros manquants du catalogue</h3>
+<p class="path">Catalogue → liste des œuvres → <b>⋯</b> → <b>🔢 Numéros manquants</b></p>
+<div class="msg warn"><b>3 trous et 1 doublon</b> dans la suite MZ 1 → MZ 312.</div>
+<div class="nums"><span>MZ 43</span><span>MZ 44</span><span>MZ 45</span><span>MZ 46</span><span class="gap">47 ?</span><span>MZ 48</span><span>MZ 49</span><span class="dup">MZ 50 ×2</span><span>MZ 51</span><span class="skip">52 sauté</span><span>MZ 53</span><span class="gap">54 ?</span><span class="gap">55 ?</span><span>MZ 56</span></div>
+<ul class="ck" style="margin-top:10px"><li><span class="pill red">47</span><span><b>Entre « Le Moulin » (46) et « Moissons » (48), 1919</b><small>Un numéro sans fiche.</small></span><span class="btn small">＋ Fiche « non retrouvée »</span></li>
+<li><span class="pill q">50</span><span><b>Deux fiches portent MZ 50</b><small>« Vue de Brive » et « Brive, le soir »</small></span><span class="btn small">◧ Comparer</span></li>
+<li><span class="pill">52</span><span><b>Marqué « sauté exprès »</b><small>par toi le 3 mars : n’apparaît plus comme un trou</small></span><span class="btn small ghost">Défaire</span></li></ul>
+<div class="toastx">MZ 52 est marqué « numéro sauté exprès ». <span class="u">↶ Annuler</span></div>
+<div class="cap"><p><b>Où :</b> menu ⋯ de la liste, et une ligne d’alerte dans 📊 Chiffres.</p><p><b>Nouveau :</b> le calcul des trous et des doublons, « sauté exprès ». <b>Existait déjà :</b> le classement « 🔢 n° de catalogue » et le chapitre « Œuvres non retrouvées » du livre <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>Numéros « 50 bis », « 50a » : comptés à part, jamais comme un trou <span class="cons">conseillé</span>.</li><li>Quelle suite : celle du champ « Catalogue raisonné » <span class="cons">conseillé</span> · ou aussi l’inventaire de famille.</li></ol></div></section>
+
+<!-- 3 sosies -->
+<section class="case" id="f3"><div class="head"><span class="tag"><span class="num-b">3</span>⋯ de la liste · et sur la fiche</span><span class="badge new">nouveau</span></div>
+<h3>🪞 Œuvres qui se ressemblent</h3>
+<p class="path">Catalogue → <b>⋯</b> → <b>🪞 Œuvres qui se ressemblent</b> · sur une fiche : « 🪞 1 sosie possible »</p>
+<div class="cmp"><div class="h"></div><div class="h">MZ 50</div><div class="h">MZ 50 (2ᵉ)</div><div class="h"></div>
+<div class="k">Image</div><div><span class="thl g6" style="aspect-ratio:3/2"></span></div><div><span class="thl g6" style="aspect-ratio:3/2;filter:saturate(.7)"></span></div><div></div>
+<div class="k">Titre</div><div>Vue de Brive</div><div>Brive, le soir</div><div class="m">≈</div>
+<div class="k">Dimensions</div><div>46 × 55 cm</div><div>46 × 55 cm</div><div class="y">✓</div>
+<div class="k">Date</div><div>1921</div><div>vers 1921</div><div class="y">✓</div>
+<div class="k">Image proche</div><div colspan="2" style="grid-column:2/4"><span class="score"><i><b style="width:88%"></b></i>très proche</span></div><div class="y">✓</div></div>
+<div class="row" style="margin-top:10px"><span class="btn blue">C’est la même : réunir les deux fiches</span><span class="btn small">Lier comme réplique</span><span class="btn small ghost">Deux œuvres différentes</span></div>
+<div class="toastx">Retenu : « deux œuvres différentes ». Elles ne seront plus proposées. <span class="u">↶ Annuler</span></div>
+<div class="cap"><p><b>Où :</b> menu ⋯ de la liste ; une pastille sur la fiche concernée.</p><p><b>Nouveau :</b> la recherche de paires (titre, dimensions, date, empreinte de l’image calculée sur l’ordinateur, seulement les images de ta base, rien en ligne). <b>Existait déjà :</b> le lien « réplique » dans les œuvres liées <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>« Réunir » : garde tout des deux fiches, rien n’est effacé <span class="cons">conseillé</span>.</li><li>Les paires déjà liées (réplique, variante) : cachées <span class="cons">conseillé</span> · ou montrées grisées.</li></ol></div></section>
+
+<!-- 4 signatures -->
+<section class="case wide" id="f4"><div class="head"><span class="tag"><span class="num-b">4</span>Page de l’artiste · ⋯</span><span class="badge new">nouveau</span></div>
+<h3>✍️ Signatures et monogrammes côte à côte</h3>
+<p class="path">Page de l’artiste → <b>⋯</b> → <b>✍️ Signatures</b> · ou sur une fiche : « ✍️ Comparer cette signature »</p>
+<div class="row" style="margin-bottom:6px"><span class="mini">Prises des photos étiquetées « Signature », recadrées à la main une fois (✂), rangées par période.</span><span class="btn small">✂ Recadrer une signature</span></div>
+<div class="per">Brive, jeunesse · 1902-1905</div>
+<div class="sigs"><div><svg viewBox="0 0 160 46"><text x="6" y="32">L. Mazaud</text></svg>MZ 3 · 1903</div><div><svg viewBox="0 0 160 46"><text x="6" y="32">L. Mazaud 04</text></svg>MZ 9 · 1904</div></div>
+<div class="per">Paris · 1905-1920</div>
+<div class="sigs"><div><svg viewBox="0 0 160 46"><text x="6" y="32" style="font-size:28px">LM</text><text x="44" y="32" style="font-size:16px">1912</text></svg>MZ 31 · monogramme</div><div><svg viewBox="0 0 160 46"><text x="6" y="32">Lucien Mazaud</text></svg>MZ 46 · 1919</div><div class="doubt"><svg viewBox="0 0 160 46"><text x="6" y="32" style="letter-spacing:2px">L.Mazaud</text></svg><b style="color:var(--red)">À comparer</b> · vente 2024, attribuée</div></div>
+<div class="per">Collioure · 1921-1930</div>
+<div class="sigs"><div><svg viewBox="0 0 160 46"><text x="6" y="32">Mazaud</text></svg>MZ 112 · 1925</div><div><svg viewBox="0 0 160 46"><text x="6" y="32">Mazaud 28</text></svg>MZ 140 · 1928</div></div>
+<div class="row" style="margin-top:10px"><span class="btn small">🔍 Ouvrir deux signatures dans « Comparer deux photos »</span><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div>
+<div class="cap"><p><b>Où :</b> menu ⋯ de la page de l’artiste ; un bouton sur la fiche quand une photo « Signature » existe.</p><p><b>Nouveau :</b> la planche des signatures rangée par période, le cadre rouge « à comparer ». <b>Existait déjà :</b> l’étiquette de photo « Signature », le champ « Signé, daté », l’outil « 🔍 Comparer deux photos » <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>Le recadrage : une copie recadrée, la photo d’origine reste entière <span class="cons">conseillé</span>.</li><li>Les périodes : celles de l’artiste, sinon par décennie <span class="cons">conseillé</span>.</li><li>L’app dit seulement « à comparer », jamais « fausse » <span class="cons">conseillé</span>.</li></ol></div></section>
+
+<!-- 5 cartels -->
+<section class="case" id="f5"><div class="head"><span class="tag"><span class="num-b">5</span>Menu 🖨 Imprimer</span><span class="badge new">nouveau</span></div>
+<h3>🏷 Cartels d’exposition à imprimer</h3>
+<p class="path">Mur d’images → cocher des œuvres → <b>🖨 Imprimer ▾</b> → Planche contact · <b>🏷 Cartels</b> · ou depuis une fiche d’exposition</p>
+<div class="cartels"><div class="cartel"><b>Lucien MAZAUD</b><span>(Brive 1884 – Brive 1952)</span><i>La Corrèze à l’aube</i>1925<br>Huile sur toile · 46 × 55 cm<small>Prêt du Musée de Valombre, Brive · MZ 112</small></div>
+<div class="cartel"><b>Lucien MAZAUD</b><span>(1884 – 1952)</span><i>Portrait de Jeanne</i>1928<br>Huile sur carton · 61 × 50 cm<small>Collection Hélène LACOMBE · MZ 140</small></div></div>
+<div class="row" style="margin-top:10px"><span class="seg vtabs"><span class="on">10 × 15 cm</span><span>A6</span><span>Bande 25 cm</span></span><span class="btn small">Prêteur : ☑ montrer</span><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div>
+<div class="cap"><p><b>Où :</b> le menu 🖨 Imprimer du mur d’images et de la fiche d’exposition.</p><p><b>Nouveau :</b> la mise en cartel. <b>Existait déjà :</b> titre, date, technique, dimensions, « Prêtée par » dans l’exposition, la planche contact <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>Le prêteur privé : « Collection particulière » par défaut <span class="cons">conseillé</span> · ou son nom.</li><li>Format de départ : 10 × 15 cm, 6 par page A4 <span class="cons">conseillé</span>.</li></ol></div></section>
+
+<!-- 6 prêt -->
+<section class="case wide" id="f6"><div class="head"><span class="tag"><span class="num-b">6</span>Fiche d’une œuvre · nouvel onglet</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>📄 Prêt d’une œuvre : fiche de prêt et constat d’état</h3>
+<p class="path">Fiche d’une œuvre → onglets : L’œuvre · Provenance · Expositions · États · <b>📄 Prêts</b> · « ＋ Un prêt »</p>
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px">
+<div><div class="rtabs"><span>L’œuvre</span><span>Provenance</span><span>Expositions</span><span>🩺 États</span><span class="on">📄 Prêts</span></div>
+<div style="padding:10px 0"><b>Prêt au Musée de Valombre</b> · 2 mai → 30 sept. 2027<div class="row" style="margin:6px 0;gap:0"><span class="pill ok">Préparé</span><span class="pill ok">Parti 28/04</span><span class="pill q">Chez l’emprunteur</span><span class="pill">Revenu</span><span class="pill">Constat de retour</span></div>
+<span class="mini">Valeur d’assurance 18 000 € (reprise de « Valeur et assurance ») · clou à clou</span>
+<div class="msg warn">Retour prévu dans 12 jours : rappel dans la cloche 🔔 le 23 sept.</div>
+<div class="row"><span class="btn small">✓ Marquer « revenu »</span><span class="btn small">📷 Photos du retour</span><span class="btn small">🖨 Fiche de prêt</span></div></div></div>
+<div class="sheet"><h5>FICHE DE PRÊT ET CONSTAT D’ÉTAT</h5><p class="c">MZ 112 · <i>La Corrèze à l’aube</i>, 1925 · huile sur toile, 46 × 55 cm</p>
+<table><tr><td>Prêteur</td><td>Hélène LACOMBE</td></tr><tr><td>Emprunteur</td><td>Musée de Valombre, Brive</td></tr><tr><td>Exposition</td><td>« MAZAUD et la Corrèze »</td></tr><tr><td>Du – au</td><td>2 mai 2027 – 30 septembre 2027</td></tr><tr><td>Valeur d’assurance</td><td>18 000 € · clou à clou</td></tr></table>
+<h6>État au départ (28 avril 2027)</h6><p style="margin:0">Petit manque de matière en bas à gauche, déjà vu au constat du 4 février 2019. Cadre doré, éclat à l’angle haut droit. <span class="mini">[3 photos]</span></p>
+<h6>État au retour</h6><p style="margin:0;color:var(--soft)">…………………………………………………</p>
+<div class="sign"><div>Pour le prêteur, date et signature</div><div>Pour l’emprunteur, date et signature</div></div></div></div>
+<div class="row" style="margin-top:8px"><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div>
+<div class="cap"><p><b>Où :</b> un onglet 📄 Prêts sur la fiche ; les prêts en cours dans la cloche 🔔 et dans un filtre « En prêt ».</p><p><b>Nouveau :</b> la fiche d’un prêt (emprunteur, dates, suivi en 5 étapes, photos au départ et au retour), la feuille à signer. <b>Existait déjà :</b> le statut « Prêtée », l’étape de provenance « prêtée », « Prêtée par » des expositions, « Valeur et assurance », le constat des « États et restaurations » <span class="had">existait déjà</span> : le constat de départ et de retour <b>s’écrit dans ce même champ</b>.</p><p><b>À choisir :</b></p><ol><li>Le prêt met le statut « Prêtée » tout seul, et le remet au retour <span class="cons">conseillé</span> (avec ↶ Annuler).</li><li>Le constat est copié dans « États et restaurations » <span class="cons">conseillé</span> · ou gardé seulement dans le prêt.</li></ol></div></section>
+
+<!-- 7 certificat -->
+<section class="case" id="f7"><div class="head"><span class="tag"><span class="num-b">7</span>Fiche · 🖨 Imprimer</span><span class="badge new">nouveau</span></div>
+<h3>📜 Certificat d’authenticité : la mise en page</h3>
+<p class="path">Fiche d’une œuvre → <b>🖨 Imprimer ▾</b> → <b>📜 Certificat à relire et signer</b></p>
+<div class="warnband">⚠️ L’app ne certifie rien. Elle met en page ce qui est écrit dans la fiche. Seule la personne qui signe s’engage.</div>
+<div class="sheet"><h5>CERTIFICAT</h5><p class="c">Je soussigné(e) ……………………, ayant droit / expert(e), certifie que l’œuvre ci-dessous est de Lucien MAZAUD (1884-1952).</p>
+<div class="row" style="align-items:start;flex-wrap:nowrap"><span class="th g1" style="width:90px;height:70px"></span><table><tr><td>Titre</td><td><i>La Corrèze à l’aube</i></td></tr><tr><td>Date</td><td>1925</td></tr><tr><td>Technique</td><td>Huile sur toile, 46 × 55 cm</td></tr><tr><td>Signature</td><td>en bas à droite « Mazaud »</td></tr><tr><td>Catalogue</td><td>MZ 112</td></tr></table></div>
+<div class="sign"><div>Fait à ………… le …………</div><div>Signature</div></div></div>
+<div class="row" style="margin-top:8px"><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div>
+<div class="cap"><p><b>Où :</b> menu 🖨 Imprimer de la fiche.</p><p><b>Nouveau :</b> la page, les champs repris de la fiche, l’avertissement. <b>Existait déjà :</b> tous les champs repris <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>Le nom du signataire : laissé en blanc <span class="cons">conseillé</span> · ou prérempli.</li><li>L’avertissement imprimé en bas de la feuille aussi <span class="cons">conseillé</span>.</li><li>Fiche « Attribuée » ou « Douteuse » : bandeau rouge et texte « à vérifier » <span class="cons">conseillé</span>.</li></ol></div></section>
+
+<!-- 8 domaine public -->
+<section class="case" id="f8"><div class="head"><span class="tag"><span class="num-b">8</span>Page de l’artiste · et fiche</span><span class="badge new">nouveau</span></div>
+<h3>⚖️ Quand l’œuvre entre dans le domaine public</h3>
+<p class="path">Page de l’artiste, en haut : <b>⚖️ Domaine public</b> · une ligne sur chaque fiche</p>
+<table><thead><tr><th>Œuvre</th><th>Cas</th><th>Libre le</th></tr></thead><tbody>
+<tr><td>Lucien MAZAUD, †1952</td><td>70 ans après la mort</td><td><span class="pill ok">1ᵉʳ janv. 2023</span></td></tr>
+<tr><td>« Les Saisons », avec Hélène LACOMBE †1991</td><td>Œuvre de collaboration : 70 ans après le dernier mort</td><td><span class="pill q">1ᵉʳ janv. 2062</span></td></tr>
+<tr><td>Marcel DURAND, †1916, « mort pour la France »</td><td>+ 30 ans ; prorogations de guerre</td><td><span class="pill q">1ᵉʳ janv. 2017 ? à vérifier</span></td></tr></tbody></table>
+<div class="msg">Indicatif. Code de la propriété intellectuelle, art. L123-1 (70 ans), L123-2 (collaboration), L123-10 (mort pour la France) <span class="pill q">à vérifier</span> · <u>↗ Légifrance</u></div>
+<div class="cap"><p><b>Où :</b> en haut de la page de l’artiste ; une ligne sur chaque fiche ; un filtre « encore protégée ».</p><p><b>Nouveau :</b> tout, rien n’existait.</p><p><b>À choisir :</b></p><ol><li>Le texte reste « indicatif » avec le lien ↗ Légifrance <span class="cons">conseillé</span>.</li><li>Les prorogations de guerre : signalées « à vérifier », sans calcul <span class="cons">conseillé</span> · ou calculées.</li><li>« Mort pour la France » : lu dans la fiche de la personne s’il y est <span class="cons">conseillé</span>.</li></ol></div></section>
+
+<!-- 9 palette -->
+<section class="case wide" id="f9"><div class="head"><span class="tag"><span class="num-b">9</span>Page de l’artiste · 📊 Chiffres</span><span class="badge new">nouveau</span></div>
+<h3>🎨 La palette de l’artiste, période par période</h3>
+<p class="path">Page de l’artiste → <b>📊 Chiffres</b> → nouvelle partie <b>🎨 Palette</b> · sur chaque fiche : ses 5 couleurs</p>
+<div class="pal"><span><b>Brive</b> 1902-1905<br><small class="mini">18 images</small></span><div class="sw"><i style="width:30%;background:#5d4a3a"></i><i style="width:25%;background:#7a6a4a"></i><i style="width:20%;background:#3d4a3a"></i><i style="width:15%;background:#a89a7a"></i><i style="width:10%;background:#20201c"></i></div>
+<span><b>Paris</b> 1905-1920<br><small class="mini">71 images</small></span><div class="sw"><i style="width:28%;background:#6d6875"></i><i style="width:22%;background:#9d8189"></i><i style="width:20%;background:#d8e2dc"></i><i style="width:18%;background:#4a5a6a"></i><i style="width:12%;background:#2b2b2b"></i></div>
+<span><b>Collioure</b> 1921-1930<br><small class="mini">64 images</small></span><div class="sw"><i style="width:30%;background:#e9c46a"></i><i style="width:24%;background:#2a9d8f"></i><i style="width:20%;background:#f4a261"></i><i style="width:16%;background:#e76f51"></i><i style="width:10%;background:#264653"></i></div>
+<span><b>Brive</b> 1931-1952<br><small class="mini">53 images</small></span><div class="sw"><i style="width:32%;background:#a8c5da"></i><i style="width:24%;background:#606c38"></i><i style="width:20%;background:#d4a373"></i><i style="width:14%;background:#7fa6c9"></i><i style="width:10%;background:#3a3a30"></i></div></div>
+<p class="mini">Un clic sur une couleur : les œuvres où elle domine. « Collioure : ocre jaune, bleu-vert, orangé. » Couleurs calculées sur l’ordinateur, à partir de la photo « Face ».</p>
+<div class="row"><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div>
+<div class="cap"><p><b>Où :</b> une partie de plus dans 📊 Chiffres ; 5 pastilles sur la fiche.</p><p><b>Nouveau :</b> la palette par œuvre et par période. <b>Existait déjà :</b> le calcul des couleurs principales de l’enquête photo (<code>dominantColors</code>), les périodes de l’artiste <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>Seulement les photos « Face » <span class="cons">conseillé</span> (pas les photos anciennes en noir et blanc).</li><li>Prévenir : « la couleur dépend de la photo » sous la palette <span class="cons">conseillé</span>.</li></ol></div></section>
+</div>
+
+<!-- ═════════ PARTIE B ═════════ -->
+<p class="part">Partie B · quatre de plus (« d’autres choses qu’on n’a pas »)</p>
+<div class="grid">
+
+<section class="case" id="f10a"><div class="head"><span class="tag"><span class="num-b">10a</span>⋯ de la liste · 📊 Chiffres</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>✅ Fiches à compléter</h3>
+<p class="path">Catalogue → <b>⋯</b> → <b>✅ Fiches à compléter</b></p>
+<div class="row" style="gap:10px"><div class="bar" style="flex:1 1 160px"><b style="width:68%"></b></div><span class="mini"><b>212 / 312</b> complètes</span></div>
+<ul class="ck" style="margin-top:8px"><li><span class="th g7"></span><span><b>Le pont Cardinal</b> · MZ 47<div class="miss"><span>image</span><span>dimensions</span><span>lieu</span></div></span><span class="btn small">✎ Compléter</span></li>
+<li><span class="th g4"></span><span><b>Femme lisant</b> · MZ 88<div class="miss"><span>date</span><span>technique</span></div></span><span class="btn small">✎ Compléter</span></li>
+<li><span class="th g2"></span><span><b>Le port</b> · MZ 118<div class="miss"><span>lieu</span></div></span><span class="btn small">✎ Compléter</span></li></ul>
+<div class="row" style="margin-top:6px"><span class="mini">Ce qui compte :</span><span class="tagc"><span class="on">image</span><span class="on">date</span><span class="on">dimensions</span><span class="on">technique</span><span class="on">lieu</span><span>provenance</span></span></div>
+<div class="cap"><p><b>Nouveau :</b> la liste de tout ce qui manque, à cocher. <b>Existait déjà :</b> le filtre « Sans photo » <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>Les 5 champs demandés au départ, les autres à cocher <span class="cons">conseillé</span>.</li><li>« ✎ Compléter » ouvre la fiche au bon champ <span class="cons">conseillé</span>.</li></ol></div></section>
+
+<section class="case" id="f10b"><div class="head"><span class="tag"><span class="num-b">10b</span>Fiche · ⋯</span><span class="badge have">existait déjà</span><span class="badge re">nouvelle porte</span></div>
+<h3>◧ Deux œuvres côte à côte, zoom ensemble</h3>
+<p class="path">Fiche d’une œuvre → <b>⋯</b> → <b>◧ Comparer avec une autre œuvre…</b> → ouvre <b>🔍 Comparer deux photos</b></p>
+<div class="duo"><div><div class="pane"><div class="z thl g1" style="border:0;height:100%"></div><span class="lens"></span></div><small>MZ 112 · 1925 · 46 × 55</small></div><div><div class="pane"><div class="z thl g6" style="border:0;height:100%"></div><span class="lens"></span></div><small>MZ 115 · 1926 · 46 × 55</small></div></div>
+<div class="row" style="margin-top:8px"><span class="vtabs"><span class="on">🔗 Zoom ensemble</span><span>Chacun le sien</span></span><span class="btn small">Rideau</span><span class="btn small">Fondu</span><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div>
+<div class="cap"><p><b>Existait déjà :</b> tout l’outil 🔍 Comparer deux photos (côte à côte, zoom et déplacement synchronisés, rideau, fondu) <span class="had">existait déjà</span>. <b>Nouveau :</b> seulement la porte depuis une fiche d’œuvre, le choix d’une autre œuvre (pas d’une photo), et la ligne titre · date · dimensions sous chaque image.</p><p><b>À choisir :</b> enregistrer la comparaison sur les deux fiches <span class="cons">conseillé</span>.</p></div></section>
+
+<section class="case" id="f10c"><div class="head"><span class="tag"><span class="num-b">10c</span>⤓ Exporter</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>📚 Bibliographie au format standard</h3>
+<p class="path">Page de l’artiste → <b>⤓ Exporter ▾</b> → <b>📚 Bibliographie…</b> · ou sur une fiche : ❝</p>
+<div class="row" style="margin-bottom:8px"><span class="mini">Style :</span><span class="vtabs"><span class="on">Classique à la française</span><span>Chicago</span><span>RIS</span><span>BibTeX</span></span></div>
+<div class="sheet" style="font-size:12px"><p style="margin:0 0 6px">DURAND (Marcel), <i>Lucien Mazaud, peintre de la Corrèze</i>, Brive, Éditions de Valombre, 1962, p. 41, n° 112, repr.</p><p style="margin:0">LACOMBE (Hélène), « Les étés de Collioure », <i>Revue du Limousin</i>, n° 12, 1958, p. 9-14.</p></div>
+<div class="row" style="margin-top:8px"><span class="btn small">📋 Copier tout</span><span class="btn small">⤓ Fichier</span></div>
+<div class="cap"><p><b>Existait déjà :</b> les styles de citation et l’export RIS / BibTeX… mais pour les <b>sources</b> seulement <span class="had">existait déjà</span>. <b>Nouveau :</b> les mêmes styles appliqués aux livres, articles et catalogues d’exposition du catalogue de l’artiste (bibliographie de chaque œuvre, avec page et n°).</p><p><b>À choisir :</b> reprendre les styles des sources, sans en inventer <span class="cons">conseillé</span>.</p></div></section>
+
+<section class="case" id="f10d"><div class="head"><span class="tag"><span class="num-b">10d</span>Mur d’images · cocher</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>🖼 Exposition virtuelle en plein écran</h3>
+<p class="path">Mur d’images → cocher des œuvres → <b>🎞 Faire une exposition virtuelle</b> → s’ouvre dans <b>🎞️ Présentation et diaporama</b></p>
+<div class="stage"><span class="thl g2"></span><div class="cl"><b>Le port de Collioure</b>1923 · huile sur toile · 54 × 65 cm<br><span style="color:#aaa">Coll. Hélène LACOMBE</span><p style="margin:8px 0 0">« Il peignait le matin, avant que la lumière ne blanchisse tout. »</p></div></div>
+<div class="film"><span class="g1"></span><span class="g2 on"></span><span class="g3"></span><span class="g5"></span><span class="g6"></span><span class="g4"></span></div>
+<div class="row"><span class="btn small">▶ Plein écran</span><span class="btn small">✎ Légendes</span><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div>
+<div class="cap"><p><b>Existait déjà :</b> l’outil 🎞️ Présentation et diaporama (plein écran, voix, musique, export vidéo) <span class="had">existait déjà</span>. <b>Nouveau :</b> le remplir avec les œuvres cochées, une diapositive par œuvre, le cartel (outil 5) comme légende.</p><p><b>À choisir :</b> une salle titre par période <span class="cons">conseillé</span> · ou les œuvres à la suite.</p></div></section>
+</div>
+
+<!-- ═════════ PARTIE C ═════════ -->
+<p class="part" id="f11">Partie C · « Je veux voir que cette personne »</p>
+<div class="grid">
+<section class="case wide" id="f11a"><div class="head"><span class="tag"><span class="num-b">11a</span>Onglet 🎨 Catalogue raisonné · Filtrer ▾</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>👤 Seulement cette personne : ses œuvres et celles où elle apparaît</h3>
+<p class="path">Onglet <b>🎨 Catalogue raisonné</b> → <b>Filtrer ▾</b> → <b>👤 Seulement cette personne</b> · tous les catalogues, toutes les vues</p>
+<div class="dv"><div><p class="capt">Grand écran</p>
+<div class="win"><div class="win-bar"><div><span class="eyebrow">Catalogue raisonné · tous les artistes</span><b>Œuvres</b></div><div class="vtabs"><span class="on">▦</span><span>🖼</span><span>📊</span><span>🕰</span><span>🗺</span></div></div>
+<div class="band"><span aria-hidden="true">👤</span><span class="t"><b>Seulement Jeanne VALOMBRE</b> : 14 œuvres sur 312, dans 3 catalogues.</span><u>Changer…</u><span class="x" title="Tout montrer">✕</span></div>
+<div class="win-body"><div class="grid" style="grid-template-columns:minmax(0,1fr) 260px;gap:14px">
+<ul class="wl"><li><span class="th g3"></span><span><b>Portrait de Jeanne</b> <small>Lucien MAZAUD · MZ 140 · 1928</small><span class="roles"><span class="pill vio">modèle</span><span class="pill blue">propriétaire 1931-1958</span></span></span><span class="mini">2 rôles</span></li>
+<li><span class="th g4"></span><span><b>Femme lisant</b> <small>Lucien MAZAUD · MZ 88 · vers 1916</small><span class="roles"><span class="pill vio">modèle</span></span></span><span></span></li>
+<li><span class="th g1"></span><span><b>La Corrèze à l’aube</b> <small>Lucien MAZAUD · MZ 112 · 1925</small><span class="roles"><span class="pill">dédicataire</span><span class="pill">prêteuse · expo 1938</span></span></span><span></span></li>
+<li><span class="th g5"></span><span><b>Nature morte aux citrons</b> <small>Jeanne VALOMBRE · 1934</small><span class="roles"><span class="pill ok">autrice</span></span></span><span></span></li>
+<li><span class="th g2"></span><span><b>« Les Saisons »</b> (disque) <small>Hélène LACOMBE · 1958</small><span class="roles"><span class="pill">membre du groupe</span><span class="pill">co-autrice</span></span></span><span></span></li></ul>
+<div class="filt"><span class="lab">👤 Seulement cette personne</span><div class="fpick"><span>👩</span><b>Jeanne VALOMBRE</b> <small class="mini">1899-1987</small><span style="margin-left:auto">×</span></div>
+<span class="lab">Dans quels rôles</span><div class="cks"><span><i class="cb on"></i>Artiste, autrice (1)</span><span><i class="cb on"></i>Co-autrice (1)</span><span><i class="cb on"></i>Modèle, sujet (6)</span><span><i class="cb on"></i>Propriétaire (4)</span><span><i class="cb on"></i>Dédicataire (2)</span><span><i class="cb on"></i>Prêteuse (2)</span><span><i class="cb on"></i>Membre, musicienne (1)</span><span><i class="cb on"></i>Autres (1)</span></div>
+<div class="row" style="margin-top:8px"><span class="mini">Les rôles viennent de « Lié à » : rien à ressaisir.</span></div></div></div></div></div></div>
+<div><p class="capt">Téléphone · 390 px</p>
+<div class="phone"><div class="ptop">☰ <span class="sp">🎨 Catalogue</span>🔍</div>
+<div class="band" style="border-left:0;border-right:0;font-size:12.5px"><span>👤</span><span class="t"><b>Seulement Jeanne VALOMBRE</b> : 14 œuvres.</span><u>Changer…</u><span class="x">✕</span></div>
+<div class="pbody"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="btn small">Filtrer ▾ <span class="pill blue">1</span></span><span class="vtabs"><span class="on">▦</span><span>🖼</span><span>🗺</span></span></div>
+<ul class="wl"><li><span class="th g3"></span><span><b>Portrait de Jeanne</b><small>MAZAUD · 1928</small><span class="roles"><span class="pill vio">modèle</span><span class="pill blue">propriétaire</span></span></span><span></span></li>
+<li><span class="th g4"></span><span><b>Femme lisant</b><small>MAZAUD · vers 1916</small><span class="roles"><span class="pill vio">modèle</span></span></span><span></span></li>
+<li><span class="th g1"></span><span><b>La Corrèze à l’aube</b><small>MAZAUD · 1925</small><span class="roles"><span class="pill">dédicataire</span><span class="pill">prêteuse</span></span></span><span></span></li>
+<li><span class="th g5"></span><span><b>Nature morte aux citrons</b><small>VALOMBRE · 1934</small><span class="roles"><span class="pill ok">autrice</span></span></span><span></span></li></ul></div></div></div></div>
+<div class="toastx">Filtre retiré : tout le catalogue est montré. <span class="u">↶ Annuler</span></div>
+<div class="cap"><p><b>Où :</b> le menu « Filtrer ▾ » de l’onglet 🎨 Catalogue raisonné, valable dans toutes les vues (▦ 🖼 📊 🕰 🗺) ; le même bandeau jaune avec « Changer… » et ✕ que le filtre ⚖️ des successions.</p>
+<p><b>Nouveau :</b> une personne choisie → ses œuvres et toutes celles où elle paraît, <b>dans tous les catalogues</b>, avec ses rôles en pastilles. <b>Existait déjà, en partie :</b> le filtre « Propriétaire » de la liste des œuvres (propriétaire actuel seulement, un artiste à la fois) et l’index « Lié à » (<code>item_people</code>) qui connaît déjà tous ces rôles <span class="had">existait déjà</span>.</p>
+<p><b>À choisir :</b></p><ol><li>Portée : tous les catalogues <span class="cons">conseillé</span> · ou l’artiste ouvert seulement.</li><li>Le bandeau reste dans l’onglet Catalogue seulement <span class="cons">conseillé</span> · ou dans toute l’app comme ⚖️.</li><li>Propriétaire : tous ceux de la provenance <span class="cons">conseillé</span> · ou l’actuel seulement.</li><li>Une personne vivante en mode consultation : pas proposée <span class="cons">conseillé</span> (comme la liste des artistes).</li></ol></div></section>
+
+<section class="case wide" id="f11b"><div class="head"><span class="tag"><span class="num-b">11b</span>Fiche d’une personne</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>🎨 Voir ses œuvres et celles où elle apparaît</h3>
+<p class="path">Fiche de la personne → bloc « 🎨 Cité dans des catalogues d’artistes » → <b>🎨 Voir ses œuvres et celles où elle apparaît</b> · aussi dans le menu ⋯ de la fiche</p>
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px">
+<div class="pcard"><div class="ph"><span class="av">JV</span><div><b>Jeanne VALOMBRE</b><br><small class="mini">1899 Brive – 1987 Brive · peintre, modèle</small></div></div>
+<div class="blk"><h5>🎨 Cité dans des catalogues d’artistes <span class="pill">13</span></h5><ul class="mini" style="margin:0;padding-left:18px"><li>Portrait de Jeanne (1928) · modèle, propriétaire</li><li>Femme lisant (vers 1916) · modèle</li><li>La Corrèze à l’aube (1925) · dédicataire, prêteuse</li><li>… 10 de plus</li></ul>
+<div class="row" style="margin-top:8px"><span class="btn blue">🎨 Voir ses œuvres et celles où elle apparaît (14)</span></div></div>
+<div class="blk"><h5>🎨 Artiste : sa page</h5><span class="mini">1 œuvre</span></div></div>
+<div><div class="menu"><h6>⋯ de la fiche</h6><div>✎ Modifier</div><div>🖨 Imprimer</div><div class="nw">🎨 Voir ses œuvres et celles où elle apparaît<small>ouvre le Catalogue, filtré sur elle</small></div><div>🗑 Supprimer</div></div>
+<p class="mini" style="margin-top:10px">Le clic ouvre l’onglet 🎨 Catalogue raisonné avec le bandeau jaune « 👤 Seulement Jeanne VALOMBRE » (11a). Le compte « 14 » = 13 citations + son œuvre à elle.</p></div></div>
+<div class="cap"><p><b>Existait déjà :</b> le bloc « 🎨 Cité dans des catalogues d’artistes » (la liste, avec les rôles) et le bloc « 🎨 Artiste : sa page » <span class="had">existait déjà</span>. <b>Nouveau :</b> le bouton qui ouvre tout le catalogue filtré, dans toutes les vues (carte, frise, chiffres…).</p><p><b>À choisir :</b> le bouton n’apparaît que si la personne est citée ou artiste <span class="cons">conseillé</span>.</p></div></section>
+</div>
+
+<!-- ═════════ PARTIE D ═════════ -->
+<p class="part">Partie D · dix de plus (12 à 21)</p>
+<div class="grid">
+
+<!-- 12 arbre -->
+<section class="case wide" id="f12"><div class="head"><span class="tag"><span class="num-b">12</span>Fiche d’une œuvre · Œuvres liées</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>🕸 L’arbre d’une œuvre</h3>
+<p class="path">Fiche → section <b>Œuvres liées</b> → bascule <b>Tableau | 🕸 Arbre</b></p>
+<svg class="d" viewBox="0 0 760 230" role="img" aria-label="Arbre de l’œuvre">
+<rect class="bx" x="10" y="20" width="150" height="46"/><text x="20" y="40">Étude au crayon</text><text class="sm" x="20" y="56">1923 · MZ 104</text>
+<rect class="bx" x="10" y="90" width="150" height="46"/><text x="20" y="110">Esquisse à l’huile</text><text class="sm" x="20" y="126">1924 · MZ 108</text>
+<rect class="bxg" x="10" y="160" width="150" height="46"/><text x="20" y="180">Étude de ciel</text><text class="sm" x="20" y="196">connue par une lettre</text>
+<path class="ln" d="M160 43 H230 V113 H290 M160 113 H290 M160 183 H230 V113"/>
+<rect class="bxb" x="290" y="85" width="190" height="56"/><text x="300" y="107" style="font-weight:800">La Corrèze à l’aube</text><text class="sm" x="300" y="125">1925 · MZ 112 · version finale</text>
+<path class="ln" d="M480 113 H540 V43 H580 M540 113 H580 M540 113 V183 H580"/>
+<rect class="bx" x="580" y="20" width="170" height="46"/><text x="590" y="40">Réplique réduite</text><text class="sm" x="590" y="56">1931 · MZ 170</text>
+<rect class="bx" x="580" y="90" width="170" height="46"/><text x="590" y="110">Gravure d’après</text><text class="sm" x="590" y="126">1935 · par M. DURAND</text>
+<rect class="bx" x="580" y="160" width="170" height="46"/><text x="590" y="180">Pendant : Le soir</text><text class="sm" x="590" y="196">1925 · MZ 113</text>
+<text class="sm" x="180" y="20">avant</text><text class="sm" x="500" y="20">après</text></svg>
+<div class="row"><span class="mini">Cadre en pointillé : une œuvre connue sans fiche.</span><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div>
+<div class="cap"><p><b>Nouveau :</b> le dessin (avant à gauche, après à droite). <b>Existait déjà :</b> les liens « étude, esquisse, réplique, gravure d’après, pendant » des Œuvres liées, et le même genre d’arbre pour les enregistrements de musique <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>Montrer aussi les liens des liens (l’étude de l’étude) <span class="cons">conseillé</span>, jusqu’à 3 niveaux.</li><li>Arbre ouvert par défaut quand il y a 3 liens ou plus <span class="cons">conseillé</span>.</li></ol></div></section>
+
+<!-- 13 réseau -->
+<section class="case wide" id="f13"><div class="head"><span class="tag"><span class="num-b">13</span>Page de l’artiste · section</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>👥 Le réseau de l’artiste</h3>
+<p class="path">Page de l’artiste → nouvelle section <b>👥 Réseau</b> (à ranger comme les autres)</p>
+<svg class="d" viewBox="0 0 760 330" role="img" aria-label="Réseau autour de l’artiste">
+<circle cx="380" cy="165" r="120" fill="none" stroke="var(--line2)" stroke-dasharray="3 4"/>
+<g class="ln2"><path d="M380 165 L210 60"/><path d="M380 165 L190 165"/><path d="M380 165 L210 270"/><path d="M380 165 L560 60"/><path d="M380 165 L580 165"/><path d="M380 165 L560 270"/><path d="M380 165 L380 30"/><path d="M380 165 L380 300"/></g>
+<path d="M380 165 L560 60" stroke="var(--blue)" stroke-width="6"/><path d="M380 165 L580 165" stroke="var(--blue)" stroke-width="3"/>
+<rect class="bxb" x="310" y="145" width="140" height="40"/><text x="322" y="170" style="font-weight:800">Lucien MAZAUD</text>
+<rect class="bx" x="130" y="42" width="160" height="36"/><text x="138" y="58">🎓 maître</text><text class="sm" x="138" y="71">École de Brive, 1900-1903</text>
+<rect class="bx" x="100" y="147" width="170" height="36"/><text x="108" y="163">🧑‍🎨 élève</text><text class="sm" x="108" y="176">Jeanne VALOMBRE, 1918-1922</text>
+<rect class="bx" x="120" y="252" width="170" height="36"/><text x="128" y="268">🤝 ami</text><text class="sm" x="128" y="281">Marcel DURAND (graveur)</text>
+<rect class="bx" x="490" y="42" width="190" height="36"/><text x="498" y="58">🖼 galerie</text><text class="sm" x="498" y="71">Galerie DURAND · 38 œuvres</text>
+<rect class="bx" x="520" y="147" width="190" height="36"/><text x="528" y="163">💼 collectionneuse</text><text class="sm" x="528" y="176">Hélène LACOMBE · 12 œuvres</text>
+<rect class="bx" x="490" y="252" width="190" height="36"/><text x="498" y="268">🏛 musée</text><text class="sm" x="498" y="281">Musée de Valombre · 41</text>
+<rect class="bxg" x="300" y="12" width="160" height="30"/><text x="310" y="31">Influences (texte)</text>
+<rect class="bx" x="300" y="290" width="160" height="34"/><text x="310" y="306">🎨 modèle</text><text class="sm" x="310" y="318">Jeanne VALOMBRE · 6</text></svg>
+<div class="row"><span class="vtabs"><span class="on">Tous</span><span>Formation</span><span>Marché</span><span>Proches</span></span><span class="mini">Trait épais = beaucoup d’œuvres en commun.</span><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div>
+<div class="cap"><p><b>Nouveau :</b> le dessin autour de l’artiste, les élèves trouvés à l’envers (ceux dont la fiche dit « Élève de : MAZAUD »), l’épaisseur selon le nombre d’œuvres. <b>Existait déjà :</b> « Formation · Élève de » (en texte), les organisations (galerie, agent, musée), les propriétaires de la provenance, les personnes citées <span class="had">existait déjà</span>. Rien à ressaisir.</p><p><b>À choisir :</b></p><ol><li>Un cercle seulement (les liens directs) <span class="cons">conseillé</span> · ou deux cercles (les amis des amis).</li><li>Un clic sur une personne → « 👤 Seulement cette personne » (11a) <span class="cons">conseillé</span>.</li></ol></div></section>
+
+<!-- 14 voyages -->
+<section class="case wide" id="f14"><div class="head"><span class="tag"><span class="num-b">14</span>Vue 🗺 Carte · 3ᵉ calque</span><span class="badge new">nouveau</span></div>
+<h3>🗺 Voyages et lieux de création, année par année</h3>
+<p class="path">Page de l’artiste → <b>🗺 Carte</b> (outil 1) → calque <b>✏️ Lieux de création</b></p>
+<div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px">
+<svg class="map" viewBox="0 0 320 300" role="img" aria-label="Trajet de l’artiste">
+<path class="fr" d="M128 22 L168 32 L210 26 L252 58 L258 98 L242 124 L258 172 L278 208 L252 248 L202 258 L166 280 L126 266 L74 254 L86 204 L64 164 L32 124 L22 98 L62 88 L94 62 Z"/>
+<path d="M146 182 L168 78 L172 262 L146 182" fill="none" stroke="var(--vio)" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="146" cy="182" r="9" fill="var(--vio)"/><text x="86" y="200">① Brive</text><text class="sm" x="60" y="212">1902-05 · 1931-52 ④</text>
+<circle cx="168" cy="78" r="9" fill="var(--vio)"/><text x="182" y="76">② Paris 1905-20</text>
+<circle cx="172" cy="262" r="7" fill="var(--vio)"/><text x="186" y="266">③ Collioure, étés 1921-30</text>
+<circle cx="250" cy="196" r="4" fill="var(--vio)" opacity=".6"/><text class="sm" x="196" y="214">Menton, 1 hiver 1927</text></svg>
+<div><span class="lab">Le temps</span><svg class="d" viewBox="0 0 320 70"><line class="ax" x1="10" y1="40" x2="310" y2="40"/><rect x="10" y="30" width="18" height="20" fill="#7a6a4a"/><rect x="28" y="30" width="90" height="20" fill="#6d6875"/><rect x="118" y="30" width="60" height="20" fill="#2a9d8f"/><rect x="178" y="30" width="132" height="20" fill="#7fa6c9"/><text class="sm" x="10" y="64">1902</text><text class="sm" x="110" y="64">1921</text><text class="sm" x="280" y="64">1952</text><text class="sm" x="140" y="22">▲ 1925</text></svg>
+<p class="mini">Faire glisser l’année : la carte montre où il peignait. « 1925 : Collioure l’été (14 œuvres), Brive l’hiver (6). »</p>
+<div class="row"><span class="btn small">▶ Animer</span><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div></div></div>
+<div class="cap"><p><b>Nouveau :</b> le trajet, les périodes de chaque lieu, le curseur des années. <b>Existait déjà :</b> le champ « Lieu peint » de chaque œuvre et sa date, les périodes de l’artiste <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>Avec la carte des œuvres (1) : <b>un 3ᵉ calque de la même carte</b> <span class="cons">conseillé</span> (on voit d’un coup où il peignait et où les œuvres sont parties) · ou un onglet à part.</li><li>Les lieux viennent des œuvres, plus les lieux de vie de sa fiche <span class="cons">conseillé</span>.</li></ol></div></section>
+
+<!-- 15 prix -->
+<section class="case" id="f15"><div class="head"><span class="tag"><span class="num-b">15</span>Fiche · Provenance · 📊 Chiffres</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>💶 Prix d’hier en euros d’aujourd’hui</h3>
+<p class="path">Fiche → <b>Provenance</b>, colonne Prix : « ≈ € 2026 » · et dans <b>📊 Chiffres</b> → Ventes et prix</p>
+<div class="scrollx"><table style="min-width:420px"><thead><tr><th>Année</th><th class="num">Prix</th><th class="num">Valeur nominale</th><th class="num">≈ € 2026</th></tr></thead><tbody>
+<tr><td>1921</td><td class="num">12 000 F</td><td class="num">1 829 €</td><td class="num"><b>≈ 13 000 €</b></td></tr>
+<tr><td>1956</td><td class="num">450 000 AF</td><td class="num">686 €</td><td class="num"><b>≈ 9 800 €</b></td></tr>
+<tr><td>1987</td><td class="num">85 000 F</td><td class="num">12 958 €</td><td class="num"><b>≈ 24 000 €</b></td></tr></tbody></table></div>
+<div class="msg">Indicatif : pouvoir d’achat, d’après les coefficients de l’Insee. <u>↗ Insee : convertisseur franc-euro</u> <span class="mini">(chiffres de la maquette, inventés)</span></div>
+<div class="cap"><p><b>Existait déjà :</b> le 💱 anciens francs des successions (100 AF = 1 NF, 6,55957 F = 1 €, lien ↗ Insee) <span class="had">existait déjà</span> : <b>même calcul, même lien, même texte</b>. <b>Nouveau :</b> la colonne sur la provenance, et le pouvoir d’achat d’aujourd’hui.</p><p><b>À choisir :</b> garder dans l’app la table des coefficients de l’Insee pour donner un chiffre hors ligne <span class="cons">conseillé</span> · ou la valeur nominale seule et le lien.</p></div></section>
+
+<!-- 16 enchères -->
+<section class="case" id="f16"><div class="head"><span class="tag"><span class="num-b">16</span>Catalogue · nouvelle sorte de fiche</span><span class="badge new">nouveau</span></div>
+<h3>🔨 Ventes aux enchères</h3>
+<p class="path">Catalogue → <b>＋ Ajouter ▾</b> → <b>🔨 Vente aux enchères</b> · liste « 🔨 Ventes »</p>
+<div class="win"><div class="win-bar"><div><span class="eyebrow">Vente</span><b>Hôtel des ventes LACOMBE · 12 juin 1987</b></div><span class="pill">📎 catalogue.pdf</span></div>
+<div class="win-body"><table><thead><tr><th>Lot</th><th>Œuvre</th><th class="num">Estimation</th><th class="num">Adjugé</th></tr></thead><tbody><tr><td>112</td><td>Vue de Brive · MZ 50</td><td class="num">60-80 000 F</td><td class="num">85 000 F</td></tr><tr><td>113</td><td>Le soir · MZ 113</td><td class="num">40-50 000 F</td><td class="num">invendu</td></tr></tbody></table></div></div>
+<svg class="d" viewBox="0 0 420 70" style="margin-top:10px"><rect class="bxb" x="2" y="18" width="88" height="34"/><text x="10" y="40">🔨 Vente</text><path class="ln" d="M90 35 H120"/><rect class="bx" x="120" y="18" width="70" height="34"/><text x="128" y="40">lot 112</text><path class="ln" d="M190 35 H220"/><rect class="bx" x="220" y="18" width="80" height="34"/><text x="228" y="40">MZ 50</text><path class="ln" d="M300 35 H330"/><rect class="bx" x="330" y="10" width="88" height="50"/><text x="336" y="30">Provenance</text><text class="sm" x="336" y="46">« vendue, lot 112 »</text></svg>
+<div class="toastx">Étape « vendue, 12 juin 1987, lot 112, 85 000 F » ajoutée à la provenance de MZ 50. <span class="u">↶ Annuler</span></div>
+<div class="cap"><p><b>Nouveau :</b> une fiche par vente (maison, lieu, date, lots, estimation, adjugé, catalogue joint), liée aux œuvres. <b>Existait déjà :</b> le champ texte « Vente : Drouot 1987, lot 112 » et le prix dans la provenance <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>Ajouter un lot remplit tout seul l’étape de provenance <span class="cons">conseillé</span> (avec ↶ Annuler).</li><li>Les anciens textes « Vente : … » : proposer de les transformer en fiches <span class="cons">conseillé</span>, un par un.</li></ol></div></section>
+
+<!-- 17 dos -->
+<section class="case wide" id="f17"><div class="head"><span class="tag"><span class="num-b">17</span>Fiche · photo « Dos »</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>🔖 Cachets et étiquettes au dos</h3>
+<p class="path">Fiche → Photos → la photo <b>Dos</b> → <b>🔖 Noter les marques</b> · Page de l’artiste → ⋯ → <b>🔖 Comparer les dos</b></p>
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px">
+<div><svg class="d" viewBox="0 0 320 230" role="img" aria-label="Dos d’un tableau"><rect x="4" y="4" width="312" height="222" fill="#c8b48a" stroke="var(--ink)" stroke-width="2"/><rect x="18" y="18" width="284" height="194" fill="none" stroke="#8a7350" stroke-width="10"/>
+<rect x="40" y="40" width="110" height="50" fill="#f3ead2" stroke="#555"/><text x="48" y="60" style="fill:#333">Galerie DURAND</text><text x="48" y="76" style="fill:#555;font-size:9px">n° 2218</text>
+<circle cx="230" cy="70" r="24" fill="none" stroke="#7a2a2a" stroke-width="3"/><text x="214" y="74" style="fill:#7a2a2a">H.L.</text>
+<rect x="60" y="140" width="120" height="34" fill="#fff" stroke="#555"/><text x="66" y="160" style="fill:#333;font-size:9px">Expo Bruxelles 1938 · 14</text>
+<rect x="36" y="34" width="122" height="62" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="40" y="110" style="fill:var(--blue)">①</text><rect x="202" y="42" width="56" height="56" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="262" y="50" style="fill:var(--blue)">②</text><rect x="54" y="134" width="132" height="46" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="190" y="160" style="fill:var(--blue)">③</text></svg></div>
+<div><ul class="ck"><li><span class="pill blue">①</span><span><b>Étiquette de marchand</b><small>Galerie DURAND, n° 2218 → provenance « galerie DURAND »</small></span><span class="btn small">→ Provenance</span></li><li><span class="pill blue">②</span><span><b>Cachet de collection</b><small>« H.L. » : Hélène LACOMBE ?</small></span><span class="pill q">à vérifier</span></li><li><span class="pill blue">③</span><span><b>Étiquette d’exposition</b><small>Bruxelles 1938, n° 14</small></span><span class="btn small">→ Exposition</span></li></ul>
+<span class="lab">Le même cachet ailleurs</span><div class="row"><span class="th g1"></span><span class="th g3"></span><span class="th g5"></span><span class="mini">« H.L. » au dos de 3 autres œuvres</span></div></div></div>
+<div class="row" style="margin-top:8px"><span class="mini">Marques :</span><span class="tagc"><span class="on">Étiquette de marchand</span><span>Cachet de collection</span><span>Étiquette d’exposition</span><span>Douane</span><span>Encadreur</span><span>Fournisseur de toile</span><span>Inscription</span></span><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div>
+<div class="cap"><p><b>Nouveau :</b> les cadres numérotés sur la photo du dos, la liste des marques, les boutons vers la provenance ou l’exposition, la planche des dos qui se ressemblent. <b>Existait déjà :</b> l’étiquette de photo « Dos » ; l’étape « dos » de l’enquête photo (pastilles tampon, cachet, timbre) dont on reprend la façon de faire <span class="had">existait déjà</span>.</p><p><b>À choisir :</b> « → Provenance » ajoute une étape marquée « d’après le dos » <span class="cons">conseillé</span> · ou seulement une note.</p></div></section>
+
+<!-- 18 examens -->
+<section class="case" id="f18"><div class="head"><span class="tag"><span class="num-b">18</span>Fiche · Photos</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>🔬 Examens : rayons X, infrarouge, UV</h3>
+<p class="path">Fiche → Photos → étiquettes <b>Rayons X</b> · <b>Infrarouge</b> · UV → <b>🔬 Superposer</b></p>
+<div class="xr"><div class="a thl g3" style="border:0;height:100%"></div><div class="b"></div><span class="cut"></span><span class="knob">⇔</span></div>
+<div class="row" style="margin-top:8px"><span class="vtabs"><span>UV</span><span class="on">Rayons X</span><span>Infrarouge</span></span><span class="btn small">📍 Noter un repentir</span></div>
+<p class="mini">« Sous le portrait, un autre visage tourné à gauche » : note écrite par toi, rapport du laboratoire joint.</p>
+<div class="cap"><p><b>Nouveau :</b> les étiquettes Rayons X et Infrarouge, la superposition calée sur la photo de face, les notes posées sur l’image. <b>L’app n’analyse rien</b> : tu ajoutes les images faites par un laboratoire. <b>Existait déjà :</b> l’étiquette « UV » ; le rideau et le fondu de « 🔍 Comparer deux photos » <span class="had">existait déjà</span>.</p><p><b>À choisir :</b> reprendre le rideau de l’outil existant <span class="cons">conseillé</span> · ou un outil à part.</p></div></section>
+
+<!-- 19 échelle -->
+<section class="case" id="f19"><div class="head"><span class="tag"><span class="num-b">19</span>Mur d’images · ⋯</span><span class="badge new">nouveau</span></div>
+<h3>📐 Les œuvres à leur vraie taille</h3>
+<p class="path">Mur d’images → cocher → <b>⋯</b> → <b>📐 À l’échelle</b></p>
+<svg class="d" viewBox="0 0 420 220" role="img" aria-label="Œuvres à l’échelle avec une silhouette"><line class="ax" x1="0" y1="200" x2="420" y2="200"/>
+<rect x="10" y="10" width="64" height="190" fill="none" stroke="var(--line2)" stroke-width="2" stroke-dasharray="4 3"/><text class="sm" x="12" y="214">porte 2,04 m</text>
+<g fill="var(--soft)"><circle cx="105" cy="45" r="11"/><rect x="95" y="58" width="20" height="70"/><rect x="96" y="128" width="8" height="72"/><rect x="106" y="128" width="8" height="72"/></g><text class="sm" x="88" y="214">1,70 m</text>
+<rect x="140" y="100" width="51" height="43" style="fill:#7fa6c9;stroke:var(--ink)"/><text class="sm" x="140" y="160">46×55</text>
+<rect x="210" y="40" width="150" height="122" style="fill:#e9c46a;stroke:var(--ink)"/><text class="sm" x="210" y="176">Les Moissons, 130×162</text>
+<rect x="378" y="120" width="26" height="20" style="fill:#9d8189;stroke:var(--ink)"/><text class="sm" x="372" y="154">24×30</text></svg>
+<div class="row"><span class="vtabs"><span class="on">🧍 Silhouette</span><span>🚪 Porte</span><span>🛋 Canapé</span></span><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div>
+<div class="cap"><p><b>Nouveau :</b> le dessin à l’échelle. <b>Existait déjà :</b> le champ Dimensions (« 46 × 55 cm » lu dans le texte) <span class="had">existait déjà</span>.</p><p><b>À choisir :</b> une œuvre sans dimensions : listée à part, pas dessinée <span class="cons">conseillé</span>.</p></div></section>
+
+<!-- 20 thèmes -->
+<section class="case wide" id="f20"><div class="head"><span class="tag"><span class="num-b">20</span>Fiche · Classer · 📊 Chiffres</span><span class="badge re">fait évoluer l’existant</span></div>
+<h3>🏷 Thèmes et sujets</h3>
+<p class="path">Fiche → champ <b>Thèmes</b> · Catalogue → <b>Classer : 🏷 par thème</b> · <b>📊 Chiffres</b> → Sujets par décennie</p>
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px">
+<div><span class="lab">Thèmes de « Portrait de Jeanne »</span><div class="tagc"><span class="on">Portrait</span><span class="on">Figure féminine</span><span>Paysage</span><span>Nature morte</span><span>Scène religieuse</span><span>Marine</span><span>Scène de genre</span><span>Nu</span><span>＋ Un thème à moi</span></div>
+<span class="lab">Classer : 🏷 par thème</span><ul class="wl"><li><span class="th g1"></span><span><b>Paysage</b><small>124 œuvres</small></span><span>▸</span></li><li><span class="th g3"></span><span><b>Portrait</b><small>58 œuvres</small></span><span>▸</span></li><li><span class="th g5"></span><span><b>Nature morte</b><small>41 œuvres</small></span><span>▸</span></li></ul></div>
+<div><span class="lab">📊 Sujets par décennie</span><svg class="d" viewBox="0 0 360 190" role="img" aria-label="Sujets par décennie">
+<line class="ax" x1="30" y1="160" x2="350" y2="160"/>
+<g><rect x="40" y="120" width="40" height="40" fill="var(--blue)"/><rect x="40" y="100" width="40" height="20" fill="var(--vio)"/><rect x="40" y="92" width="40" height="8" fill="var(--yel)"/></g>
+<g><rect x="100" y="90" width="40" height="70" fill="var(--blue)"/><rect x="100" y="50" width="40" height="40" fill="var(--vio)"/><rect x="100" y="38" width="40" height="12" fill="var(--yel)"/></g>
+<g><rect x="160" y="60" width="40" height="100" fill="var(--blue)"/><rect x="160" y="40" width="40" height="20" fill="var(--vio)"/><rect x="160" y="22" width="40" height="18" fill="var(--yel)"/></g>
+<g><rect x="220" y="80" width="40" height="80" fill="var(--blue)"/><rect x="220" y="66" width="40" height="14" fill="var(--vio)"/><rect x="220" y="40" width="40" height="26" fill="var(--yel)"/></g>
+<g><rect x="280" y="120" width="40" height="40" fill="var(--blue)"/><rect x="280" y="108" width="40" height="12" fill="var(--vio)"/><rect x="280" y="96" width="40" height="12" fill="var(--yel)"/></g>
+<text class="sm" x="44" y="176">1900</text><text class="sm" x="104" y="176">1910</text><text class="sm" x="164" y="176">1920</text><text class="sm" x="224" y="176">1930</text><text class="sm" x="284" y="176">1940</text></svg>
+<div class="lg"><span><i style="background:var(--blue)"></i>Paysage</span><span><i style="background:var(--vio)"></i>Portrait</span><span><i style="background:var(--yel)"></i>Nature morte</span></div>
+<div class="row"><span class="btn lay">📐 Améliorer dans l’atelier de mise en page</span></div></div></div>
+<div class="cap"><p><b>Nouveau :</b> un champ « Thèmes » à pastilles sur toutes les œuvres, le classement par thème, le graphique dans 📊 Chiffres. <b>Existait déjà, en partie :</b> un « Sujet » en texte libre sur certains types (dessin, fresque, vitrail), pas sur la peinture ; le menu « Classer : » et 📊 Chiffres <span class="had">existait déjà</span>.</p><p><b>À choisir :</b></p><ol><li>Une liste de départ + tes propres thèmes <span class="cons">conseillé</span> · ou tout libre.</li><li>Reprendre l’ancien « Sujet » texte comme premier thème <span class="cons">conseillé</span>.</li></ol></div></section>
+
+<!-- 21 quiz -->
+<section class="case wide" id="f21"><div class="head"><span class="tag"><span class="num-b">21</span>Menu Jeux · Jeux de la famille</span><span class="badge new">nouveau</span></div>
+<h3>🎲 Quiz des œuvres</h3>
+<p class="path">Menu <b>Jeux</b> → colonne des jeux de la famille → <b>🎨 Quiz des œuvres</b> · aussi « 🎲 Jouer » sur la page de l’artiste</p>
+<div class="games"><div class="col"><h6>Jeux de la famille</h6><div>🕵️ Qui est-ce ?</div><div>🃏 Memory</div><div>📅 La bonne date</div><div>❌ Morpion</div><div class="nw on">🎨 Quiz des œuvres</div><h6>Autres jeux</h6><div>🧩 Puzzle · 🌀 Labyrinthe…</div></div>
+<div class="main"><div class="row" style="justify-content:space-between"><b>Question 4 / 10</b><span class="pill ok">Score 3</span><span class="mini">❤️❤️🤍</span></div>
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:8px"><span class="thl g2"></span><div><b style="font-size:16px">Quelle année ?</b><p class="mini">Lucien MAZAUD · huile sur toile</p><div class="ans"><span>1912</span><span class="ok">1923 ✓</span><span class="no">1931</span><span>1945</span></div><p class="mini">« Le port de Collioure », 1923 : ses étés à Collioure ont commencé en 1921.</p></div></div>
+<div class="row" style="margin-top:8px"><span class="mini">Questions :</span><span class="tagc"><span class="on">Quelle année ?</span><span class="on">Quelle technique ?</span><span class="on">Quel titre ?</span><span>Quel lieu ?</span></span><span class="mini">Artistes : ☑ MAZAUD ☐ VALOMBRE</span></div></div></div>
+<div class="cap"><p><b>Nouveau :</b> un jeu de questions à 4 réponses tiré de ton propre catalogue (seulement les œuvres avec une image), inscrit comme les autres avec <code>LCNDA_JEUX_FAMILLE.register()</code>, même allure noir et blanc, parties gardées dans ce navigateur. <b>Existait déjà :</b> les Jeux de la famille, et « 📅 La bonne date » avec son mode photos <span class="had">existait déjà</span>. Pas de copie d’un jeu du commerce.</p><p><b>À choisir :</b></p><ol><li>Un jeu à part dans la colonne <span class="cons">conseillé</span> · ou un mode « œuvres » de La bonne date.</li><li>Fausses réponses prises dans le même catalogue (années et techniques proches) <span class="cons">conseillé</span>.</li></ol></div></section>
+</div>
+
+<!-- ═════════ Z ═════════ -->
+<p class="part" id="fz">Partie Z · ordre conseillé et décisions</p>
+<div class="case"><ol style="margin:0;padding-left:20px;font-size:13.5px">
+<li><b>D’abord, ce qui s’appuie sur des données déjà là</b> : 11 👤 Seulement cette personne, 2 🔢 Numéros, 10a ✅ À compléter, 12 🕸 Arbre, 13 👥 Réseau, 15 💶 Prix.</li>
+<li><b>Ensuite, les cartes</b> : 1 🗺 Carte puis 14 ✏️ Lieux de création (même carte, 3ᵉ calque).</li>
+<li><b>Les feuilles à imprimer</b> : 5 🏷 Cartels, 6 📄 Prêt, 7 📜 Certificat, 8 ⚖️ Domaine public, 10c 📚 Bibliographie.</li>
+<li><b>Les images</b> : 3 🪞 Sosies, 4 ✍️ Signatures, 9 🎨 Palette, 17 🔖 Dos, 18 🔬 Examens, 19 📐 Échelle, 10b ◧ et 10d 🖼 (portes vers des outils existants).</li>
+<li><b>Enfin</b> : 16 🔨 Enchères (nouvelle sorte de fiche), 20 🏷 Thèmes, 21 🎲 Quiz.</li></ol>
+<p class="mini" style="margin-top:10px">Toutes les décisions sont sous chaque cadre ; l’option <span class="cons">conseillé</span> est celle qui sera construite si tu dis « oui à tout ».</p></div>
+
+</div></body></html>
