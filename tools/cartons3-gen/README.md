@@ -89,3 +89,5 @@ d'autres salles. Une fois la partie 3 publiée, n'ajouter des niveaux qu'**à la
 - **Reflet** et **fuite** seuls plafonnaient plus bas que les autres (vers 70–90 contre 100–130). Pour x > 1,5 et un seul
   mécanisme : le reflet peut avoir 4 cartons, et la recherche a plus de temps (120 000 états, 6 s). Les tâches `HARD reflet 105`
   et `HARD fuite 105` sont en tête de `jobs-p3c2.txt`.
+  Résultat : pas mieux (reflet 67–77, fuite 61–67 sur 6 essais chacun) ; les deux tâches ont été arrêtées. Le reflet et la fuite
+  seuls restent un peu en dessous (vers 80 et 90 au plus, contre 100–130 pour les autres).
