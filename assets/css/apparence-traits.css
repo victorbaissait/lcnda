@@ -4678,6 +4678,7 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root[data-theme="dark"].lc-frame .jgo-score th, :root[data-theme="dark"] .jgo-score th:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jgo-score td, :root[data-theme="dark"] .jgo-score td:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 /* jeux-defis.css */
 :root.lc-frame .jdf-lvls > button, :root .jdf-lvls > button:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .jso-go input, :root .jso-go input:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
 :root.lc-frame .jso-c, :root .jso-c:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .jpe-board, :root .jpe-board:is([data-lc-lines], [data-lc-lines] *) {border:3px solid #000}
 :root.lc-frame .jpe-c, :root .jpe-c:is([data-lc-lines], [data-lc-lines] *) {border:0;border-right:1px solid #d6d6d6;border-bottom:1px solid #d6d6d6}
@@ -4698,6 +4699,37 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root[data-theme="dark"].lc-frame .jsy-who i, :root[data-theme="dark"] .jsy-who i:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root[data-theme="dark"].lc-frame .jcb-target, :root[data-theme="dark"] .jcb-target:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root[data-theme="dark"].lc-frame .jgr-c, :root[data-theme="dark"] .jgr-c:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+/* jeux-cartons2.css */
+:root.lc-frame .c2-board, :root .c2-board:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .c2-c, :root .c2-c:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame .c2-tag, :root .c2-tag:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .c2-num, :root .c2-num:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .c2-pnum, :root .c2-pnum:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #000}
+:root.lc-frame .c2-keys b, :root .c2-keys b:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .c2-count, :root .c2-count:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .c2-keys, :root .c2-keys:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .c2-tip, :root .c2-tip:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .c2-rule, :root .c2-rule:is([data-lc-lines], [data-lc-lines] *) {border-left:4px solid #1d4ed8}
+:root[data-theme="dark"].lc-frame .c2-board, :root[data-theme="dark"] .c2-board:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .c2-count, :root[data-theme="dark"] .c2-count:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .c2-keys, :root[data-theme="dark"] .c2-keys:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .c2-tip, :root[data-theme="dark"] .c2-tip:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .c2-rule, :root[data-theme="dark"] .c2-rule:is([data-lc-lines], [data-lc-lines] *) {border-left-color:#6ea0ff}
+/* jeux-cartons3.css */
+:root.lc-frame .c3-year, :root .c3-year:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .c3-ftag, :root .c3-ftag:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .c3-rtag, :root .c3-rtag:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #000}
+:root.lc-frame .c3-ftag, :root .c3-ftag:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .c3-rtag, :root .c3-rtag:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame .c3-dot-l, :root .c3-dot-l:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .c3-dot-r, :root .c3-dot-r:is([data-lc-lines], [data-lc-lines] *) {border-top:3px dotted #b91c1c}
+:root.lc-frame .c3-dot-u, :root .c3-dot-u:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .c3-dot-d, :root .c3-dot-d:is([data-lc-lines], [data-lc-lines] *) {border-left:3px dotted #b91c1c}
+:root.lc-frame .c3-leg-s sup, :root .c3-leg-s sup:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #000}
+:root.lc-frame .c3-lg, :root .c3-lg:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #000}
+:root.lc-frame .c3-lg-arm, :root .c3-lg-arm:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .c3-lg.c3-water, :root .c3-lg.c3-water:is([data-lc-lines], [data-lc-lines] *) {border:2px dashed #1d4ed8}
+:root.lc-frame .c3-lg-route, :root .c3-lg-route:is([data-lc-lines], [data-lc-lines] *) {border:0;border-top:3px dotted #b91c1c}
+:root.lc-frame .c3-lg.c3-gnext, :root .c3-lg.c3-gnext:is([data-lc-lines], [data-lc-lines] *) {border:3px solid #b91c1c}
+:root.lc-frame .c3-lostbox, :root .c3-lostbox:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .c3-home, :root .c3-home:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .c3-card, :root .c3-card:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .c3-card-n, :root .c3-card-n:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root[data-theme="dark"].lc-frame .c3-leg-s sup, :root[data-theme="dark"] .c3-leg-s sup:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .c3-lg, :root[data-theme="dark"] .c3-lg:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .c3-lostbox, :root[data-theme="dark"] .c3-lostbox:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .c3-home, :root[data-theme="dark"] .c3-home:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .c3-card, :root[data-theme="dark"] .c3-card:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .c3-card-n, :root[data-theme="dark"] .c3-card-n:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 /* jeux-mots.css */
 :root.lc-frame .jmo-keys button, :root .jmo-keys button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .jmo-tile, :root .jmo-tile:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .jcd-pad button, :root .jcd-pad button:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
 :root.lc-frame .jmo-word span, :root .jmo-word span:is([data-lc-lines], [data-lc-lines] *) {border-bottom:3px solid #000}
