@@ -212,13 +212,14 @@
         const allBtn = `<button type="button" role="tab" class="fsec-tab is-all${active === '__all' ? ' is-active' : ''}" data-fsec-tab="__all" aria-selected="${active === '__all'}">▦ Tout voir</button>`;
         const tabsBar = tabs ? `<div class="fsec-tabs-wrap is-place-${o.place}"><div class="segmented fsec-tabs" role="tablist" aria-label="Sections de la fiche">${o.all === 'left' ? allBtn : ''}${shown.map(x => `<button type="button" role="tab" class="fsec-tab${x.sec.id === active ? ' is-active' : ''}${x.items.length ? '' : ' is-empty'}" data-fsec-tab="${esc(x.sec.id)}" aria-selected="${x.sec.id === active}">${x.sec.icon ? `<span aria-hidden="true">${esc(x.sec.icon)}</span> ` : ''}${esc(x.sec.name)}${o.count && x.count ? ` <small>(${x.count})</small>` : ''}</button>`).join('')}${o.all === 'right' ? allBtn : ''}</div>${ro ? '' : '<button type="button" class="icon-button small fsec-gear" data-fsec-arrange title="⚙️ Ranger les sections…" aria-label="Ranger les sections">⚙️</button>'}</div>` : '';
         const secHtml = (x, i) => {
-            const folded = !tabs && isFolded(kind, x.sec, i, o), empty = !x.items.length, hide = tabs && active !== '__all' && active !== x.sec.id;
+            const vis = x.items.filter(h => !HIDDEN_BLOCK.test(h)).length; // un bloc caché tant qu'il est vide ne compte pas (refreshMeta le recompte quand il s'affiche)
+            const folded = !tabs && isFolded(kind, x.sec, i, o), empty = !vis, hide = tabs && active !== '__all' && active !== x.sec.id;
             const num = o.nums ? `<span class="fsec-num">${esc(numText(x.no, o.numW))}</span>` : '';
             const fr = x.sec.frame && ext.cadres?.attrs ? ext.cadres.attrs(m.cadres[`sec:${x.sec.id}`]) : null; // 🖌 « Cadre autour de la section : oui »
             return `<section class="fsec${empty ? ' is-empty' : ''}${folded ? ' is-folded' : ''}${fr ? ` cadre-box is-framed ${fr.cls}` : ''}" data-fsec="${esc(x.sec.id)}"${hide ? ' hidden' : ''}${fr && fr.css ? ` style="${fr.css}"` : ''}>
-                <header class="fsec-head${fr ? ' cadre-head' : ''}"><button type="button" class="fsec-toggle" data-fsec-fold aria-expanded="${!folded}"${o.fold && !tabs ? '' : ' disabled'}>${num}${x.sec.icon ? `<span class="fsec-ic" aria-hidden="true">${esc(x.sec.icon)}</span>` : ''}<span class="fsec-name">${esc(x.sec.name)}</span><span class="fsec-meta">· ${empty ? 'vide' : esc(plural(x.items.length, 'bloc'))}</span></button>
+                <header class="fsec-head${fr ? ' cadre-head' : ''}"><button type="button" class="fsec-toggle" data-fsec-fold aria-expanded="${!folded}"${o.fold && !tabs ? '' : ' disabled'}>${num}${x.sec.icon ? `<span class="fsec-ic" aria-hidden="true">${esc(x.sec.icon)}</span>` : ''}<span class="fsec-name">${esc(x.sec.name)}</span><span class="fsec-meta" data-fsec-meta>· ${empty ? esc(i18n('vide')) : esc(plural(vis, 'bloc'))}</span></button>
                 <span class="fsec-tools">${ro ? '' : `<button type="button" class="icon-button small fsec-more" data-fsec-more title="Plus d’actions sur la section" aria-label="${i18n('Plus d’actions sur la section « {name} »', {name: esc(tn(x.sec.name))})}">⋯</button>`}${o.fold && !tabs ? `<button type="button" class="fsec-chev" data-fsec-chev aria-expanded="${!folded}" title="${esc(i18n(folded ? 'Déplier' : 'Replier'))}" aria-label="${esc(i18n(folded ? 'Déplier' : 'Replier'))} « ${esc(tn(x.sec.name))} »">▾</button>` : ''}</span></header>
-                <div class="card-grid fsec-body"${folded ? ' hidden' : ''}>${x.items.join('') || (A().empty ? A().empty('Rien dans cette section pour l’instant.', {icon: x.sec.icon || '📭'}) : '')}</div></section>`;
+                <div class="card-grid fsec-body"${folded ? ' hidden' : ''}>${x.items.join('')}${A().empty ? `<div class="fsec-none" data-fsec-none${vis ? ' hidden' : ''}>${A().empty('Rien dans cette section pour l’instant.', {icon: x.sec.icon || '📭'})}</div>` : ''}</div></section>`;
         };
         const own = m.personId && hasException(m.personId) && !ro ? `<p class="fsec-own"><span class="fsec-own-dot" aria-hidden="true"></span>Rangement propre à cette fiche <button type="button" class="link-button" data-fsec-unown>↺ Reprendre celui de toutes les fiches</button></p>` : '';
         return `<div class="fsec-wrap is-${o.style}${tabs ? ` is-tabs${active === '__all' ? ' is-all' : ''}` : ''}" data-fsec-kind="${kind}" data-fsec-person="${m.personId}">${own}${tabsBar}${shown.map(secHtml).join('')}${looseItems.length ? `<section class="fsec is-loose" data-fsec="__loose"><div class="card-grid fsec-body">${looseItems.join('')}</div></section>` : ''}</div>`;
@@ -363,9 +364,27 @@
             {icon: '🖌', label: i18n('Cadre de tous les blocs…'), run: () => cadreEdit(btn, m, '__all', i18n('tous les blocs de la fiche'))},
         ].filter(Boolean);
     }
+    /* ── « · 1 bloc » : seulement les blocs visibles. Certains blocs arrivent cachés et ne s'affichent que s'ils ont quelque chose à montrer :
+     *  on recompte quand un bloc de la fiche s'affiche ou se cache (sinon « 1 bloc » et rien en dessous) ── */
+    const HIDDEN_BLOCK = /^\s*<section\b[^>]*\shidden[\s>=]/;
+    function refreshMeta(root = document) {
+        root.querySelectorAll?.('.fsec-wrap > .fsec:not(.is-loose)').forEach(sec => {
+            const body = sec.querySelector(':scope > .fsec-body'); if (!body) return;
+            const n = [...body.children].filter(c => c.matches('section[data-pblock]') && !c.hidden).length;
+            const meta = sec.querySelector(':scope > .fsec-head [data-fsec-meta]'), txt = `· ${n ? plural(n, 'bloc') : i18n('vide')}`;
+            if (meta && meta.textContent !== txt) meta.textContent = txt;
+            if (sec.classList.contains('is-empty') !== !n) sec.classList.toggle('is-empty', !n);
+            const none = body.querySelector(':scope > [data-fsec-none]'); if (none && none.hidden !== !!n) none.hidden = !!n;
+            const tab = sec.closest('.fsec-wrap')?.querySelector(`[data-fsec-tab="${CSS.escape(sec.dataset.fsec || '')}"]`); if (tab && tab.classList.contains('is-empty') !== !n) tab.classList.toggle('is-empty', !n);
+        });
+    }
+    let metaQueued = false;
+    const queueMeta = () => { if (metaQueued) return; metaQueued = true; requestAnimationFrame(() => { metaQueued = false; refreshMeta(); }); };
     let bound = false;
     function bindSheet() {
         if (bound) return; bound = true;
+        try { new MutationObserver(list => { if (list.some(r => r.target.closest?.('.fsec-wrap') || [...(r.addedNodes || [])].some(n => n.nodeType === 1 && (n.matches('.fsec-wrap, section[data-pblock]') || n.querySelector?.('.fsec-wrap'))))) queueMeta(); })
+            .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']}); } catch (_) {}
         document.addEventListener('click', e => {
             const t = e.target; if (!t.closest?.('#workspace .fsec-wrap, #workspace .person-page')) return;
             const f = t.closest('[data-fsec-fold], [data-fsec-chev]'); if (f && !f.disabled) { const sec = f.closest('.fsec'); fold(sec, !sec.classList.contains('is-folded')); return; }
@@ -835,6 +854,6 @@
     const cadreBlock = {
         style: el => { const wrap = wrapOf(el), key = el?.closest?.('[data-pblock]')?.dataset.pblock; if (!wrap || !key || !ext.cadres?.merge) return null; const m = targetModel(wrap); return ext.cadres.merge(m.cadres.__all, m.cadres[key]); },
     };
-    window.LCNDA_SECTIONS = {cadreBlock, OPT_KEY, FOLD_KEY, TAB_KEY, OPT0, SEC0, STYLES, PLACES, opts, saveOpts, cleanOpts, cleanSections, derive, model, groups, save, renderSheet, revealBlock, showTab, editorHtml, mountEditor, presPanelHtml, sectionsPanelHtml, blocksPanelHtml, previewHtml, refreshLive, slugOf, secFromSlug, applyRoute, arrangeSheetsPage, openArrangeDialog, openSheetsPage, personMenuItems, migratePetLayout, numText, hasException,
+    window.LCNDA_SECTIONS = {cadreBlock, OPT_KEY, FOLD_KEY, TAB_KEY, OPT0, SEC0, STYLES, PLACES, opts, saveOpts, cleanOpts, cleanSections, derive, model, groups, save, renderSheet, refreshMeta, revealBlock, showTab, editorHtml, mountEditor, presPanelHtml, sectionsPanelHtml, blocksPanelHtml, previewHtml, refreshLive, slugOf, secFromSlug, applyRoute, arrangeSheetsPage, openArrangeDialog, openSheetsPage, personMenuItems, migratePetLayout, numText, hasException,
         _resetPetLayout: () => { petLayoutDone = false; }, _liveReset: () => { LIVE.pick = {}; LIVE.cache.clear(); }};
 })();

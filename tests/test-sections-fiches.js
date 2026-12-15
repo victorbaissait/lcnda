@@ -298,6 +298,29 @@ echo 'ok';`);
                 await page.click(`.fsec[data-fsec="${id}"] [data-fsec-fold]`);
                 await setLS(page, 'genealogie-sheet-sections', null);
             });
+            await t('« · N blocs » ne compte que les blocs visibles : un bloc caché (vide) ne fait pas « 1 bloc » sans rien en dessous', async () => {
+                await toPerson(page, 1); await page.waitForSelector('.fsec [data-fsec-meta]');
+                const r = await page.evaluate(async () => {
+                    const sec = [...document.querySelectorAll('#workspace .fsec-wrap > .fsec:not(.is-loose)')].find(s => s.querySelector(':scope > .fsec-body > section[data-pblock]:not([hidden])'));
+                    const vis = [...sec.querySelectorAll(':scope > .fsec-body > section[data-pblock]:not([hidden])')];
+                    const meta = () => sec.querySelector('[data-fsec-meta]').textContent.trim(), none = () => !sec.querySelector('[data-fsec-none]').hidden;
+                    const frame = () => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+                    const out = {start: meta(), startNone: none(), n: vis.length};
+                    vis.forEach(b => { b.hidden = true; }); await frame();
+                    out.allHidden = meta(); out.allHiddenNone = none(); out.empty = sec.classList.contains('is-empty');
+                    vis[0].hidden = false; await frame();
+                    out.one = meta(); out.oneNone = none();
+                    vis.forEach(b => { b.hidden = false; }); await frame(); out.back = meta();
+                    return out;
+                });
+                assert.equal(r.start, `· ${r.n} bloc${r.n > 1 ? 's' : ''}`, JSON.stringify(r)); assert.equal(r.startNone, false);
+                assert.equal(r.allHidden, '· vide', 'tous les blocs cachés : « vide »'); assert.equal(r.allHiddenNone, true, 'et la petite phrase « Rien dans cette section »'); assert.ok(r.empty);
+                assert.equal(r.one, '· 1 bloc'); assert.equal(r.oneNone, false, 'un bloc qui s’affiche : la petite phrase part');
+                assert.equal(r.back, r.start);
+                // aucune section n'annonce un bloc sans bloc visible en dessous
+                const bad = await page.evaluate(() => [...document.querySelectorAll('#workspace .fsec-wrap > .fsec:not(.is-loose)')].filter(s => !/vide/.test(s.querySelector('[data-fsec-meta]').textContent) && !s.querySelector(':scope > .fsec-body > section[data-pblock]:not([hidden])')).map(s => s.dataset.fsec));
+                assert.deepEqual(bad, []);
+            });
             await t('éditeur « Comme avant » (départ) : largeur, case, Déplacer vers, nouvelle section, supprimer + ↶ Annuler', async () => {
                 await toPerson(page, 1); await toSheets(page); await page.waitForSelector('#fsec-blocks .fsed.is-avant [data-fsed-block]');
                 assert.equal(await page.locator('#fsec-pres .is-active').textContent(), 'Comme avant');
