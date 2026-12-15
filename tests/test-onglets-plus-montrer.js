@@ -75,6 +75,24 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             assert.equal(await vis('animaux').isChecked(), false, 'la case suit');
         });
 
+        await t('🎲 Jeux : dans la liste (caché au départ), dans le catalogue ; coché, l’onglet ouvre les jeux ; ↶ Annuler le recache', async () => {
+            await order();
+            assert.ok(!(await navKeys()).includes('jeu'), 'pas dans le menu au départ');
+            assert.equal(await vis('jeu').isChecked(), false);
+            assert.ok(await page.evaluate(() => !!window.LCNDA_EXT.tabsPlus.catalog().find(x => x.k === 'jeu' && x.module === 'jeu')), 'dans « ＋ Ajouter un onglet »');
+            await vis('jeu').check(); await page.waitForTimeout(400);
+            const keys = await navKeys();
+            assert.ok(keys.includes('jeu'), 'dans le menu'); assert.ok(keys.indexOf('jeu') < keys.indexOf('maintenance'), 'avant Réglages');
+            assert.equal(await page.evaluate(() => localStorage.getItem('genealogie-menu-jeu')), '1');
+            await undo('remis dans le menu');
+            assert.ok(!(await navKeys()).includes('jeu'), 'recaché');
+            await vis('jeu').check(); await page.waitForTimeout(400); await closeAll();
+            await page.click('.main-nav > .nav-item[data-module="jeu"]');
+            await page.waitForFunction(() => window.LCNDA_APP.state.module === 'jeu' && document.querySelector('.main-nav > .nav-item[data-module="jeu"]').classList.contains('is-active'), null, {timeout: 20000});
+            await page.evaluate(() => window.LCNDA_APP.setModule('dashboard')); await order(); await vis('jeu').uncheck(); await page.waitForTimeout(400);
+            assert.ok(!(await navKeys()).includes('jeu'), 'décoché : plus dans le menu');
+        });
+
         await t('décocher cache l’onglet ; Réglages → Menus le montre décoché, et l’inverse', async () => {
             await vis('graphiques').uncheck();
             await page.waitForTimeout(400);
