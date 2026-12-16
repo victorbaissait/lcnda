@@ -43,7 +43,8 @@
     const defaultFam = key => FAMILIES.find(f => f.tools.includes(key))?.key || 'other';
     /** la famille d'un outil (⚙️ Ranger peut le déplacer : prefs.fam = {clé: famille}) */
     const famOf = (key, prefs = {}) => { const f = prefs?.fam?.[key]; return f && (FAMILIES.some(x => x.key === f) || f === 'other') ? f : defaultFam(key); };
-    const famList = () => [...FAMILIES, OTHER];
+    /** les familles dans l'ordre choisi (⚙️ Ranger les outils : prefs.famOrder = [clé, …]) ; celles qui n'y sont pas gardent leur place d'origine, après */
+    const famList = (prefs = {}) => { const all = [...FAMILIES, OTHER], o = Array.isArray(prefs?.famOrder) ? prefs.famOrder : []; return [...o.map(k => all.find(f => f.key === k)).filter((f, i, a) => f && a.indexOf(f) === i), ...all.filter(f => !o.includes(f.key))]; };
 
     /* ═════════ 🎬 la page « Faire une vidéo » (un onglet sans projets) ═════════ */
     const HUB = [
@@ -401,7 +402,7 @@
 .h-oe-seg button{border:0;background:var(--white);color:var(--ink);font:inherit;font-size:13px;padding:5px 9px;cursor:pointer;min-height:30px}
 .h-oe-seg button+button{border-left:var(--line)}
 .h-oe-seg button.is-active{background:var(--ink);color:var(--paper)}
-.h-et-fams{display:flex;overflow-x:auto;border:var(--line);background:var(--card-bg);scrollbar-width:thin;max-width:100%}
+.h-et-fams{display:flex;overflow-x:auto;border:var(--line);background:var(--card-bg);scrollbar-width:thin;width:fit-content;max-width:100%}
 .h-et-fams button{flex:0 0 auto;border:0;border-right:var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;padding:8px 12px;white-space:nowrap;cursor:pointer}
 .h-et-fams button:last-child{border-right:0}
 .h-et-fams button.is-active{background:var(--ink);color:var(--paper)}
@@ -455,6 +456,7 @@
 .h-oe-bmcat legend{font-weight:700;font-size:13px;padding:0 4px}
 .h-oe-arr-fam{font-weight:700;background:var(--card-head-bg);padding:6px 10px;border-bottom:1px solid var(--line-color);display:flex;gap:8px;align-items:center}
 .h-oe-arr-fam select{margin-left:auto}
+.h-oe-arr-fam [data-fup]{margin-left:auto}
 .h-pet-lrow select.h-oe-famsel{max-width:9.5em;font-size:12px}
 @media (max-width:560px){.h-et-table .h-et-thumb{display:none}.h-et-table td:nth-child(5),.h-et-table th:nth-child(5){display:none}.h-oe-sonseg button{padding:2px 5px}}
 `;

@@ -396,6 +396,10 @@ try {
         require_once __DIR__ . '/lib/tresors_lot30.php';
         tresor30_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'tresor_listes' || $action === 'tresor_listes_write') { // ✨ Trésors ↔ 📋 Listes (lot 32) : pages du carnet = journal des recherches, ↶ des lignes liées, « 📋 Mettre dans la liste » (lib/tresors_listes.php)
+        require_once __DIR__ . '/lib/tresors_listes.php';
+        tresor_listes_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
     if ($action === 'tresor29f') { // ✨ Trésors lot 29 (F, recherche) : actes à chercher par dépôt, murs de brique, déjà cherché, actes transcrits (lib/tresors_lot29f.php)
         require_once __DIR__ . '/lib/tresors_lot29f.php';
         tresor29f_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -1411,6 +1415,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-tresors-lot28d', // ✨ Trésors lot 28 (D) : les réglages de chaque trésor (éventail, boîte à musique, photo façon ancienne, almanach, jeu de cartes, « D’où vient ton prénom ? ») (heritage-tresors-lot28d.js)
         'genealogie-tresors-lot29h', // ✨ Trésors lot 29 (H) : les réglages de chaque trésor (dots et contrats, testaments, bibliothèque, maisons natales, village en chiffres, livre « 80 ans », discours, quiz, intrus d’époque, métiers pour l’école) ; jamais les prénoms tapés à la main (heritage-tresors-lot29h.js)
         'genealogie-tresors-lot31', // ✨ Trésors lot 31 (33 de plus) : les réglages de chaque trésor (olympiades, chamboule-tout, passe-tête, affiches, gabarits…) ; jamais ce qu'on y tape (genealogie-tresors-lot31-ici reste sur cet ordinateur)
+        'genealogie-tresors-lot32', // ✨ Trésors lot 32 (12 de plus) : les réglages de chaque trésor (gabarits, nombre de cartes, motif…) ; jamais ce qu'on y tape (genealogie-tresors-lot32-ici reste sur cet ordinateur)
+        'genealogie-tresors-liens', // ✨ Trésors ↔ 📋 Listes (lot 32) : les bandeaux repliés ▴ (le « Mettre dans la liste » déjà fait reste dans genealogie-tresors-liens-ici)
         'genealogie-tresors-lot29e', // ✨ Trésors lot 29 (E) : les réglages de chaque trésor (place dans la société, rayon de sa vie, famille à chaque âge, ce qu’il a traversé, veuvage, orphelins, nourrices, apprentissage, en service, mariages entre cousins) (heritage-tresors-lot29e.js)
         'genealogie-tresors-lot29f', // ✨ Trésors lot 29 (F) : les réglages de chaque trésor (racines les plus profondes, carnet de visite aux archives, message pour l’entraide, défi des 5 générations, mur des énigmes, « Avez-vous ce document ? », livre des actes) ; jamais la signature ni les cotes tapées (heritage-tresors-lot29f.js)
         'genealogie-tresors-lot29g', // ✨ Trésors lot 29 (G) : les réglages de chaque trésor (livre des noms, origines en parts, femmes de la lignée, nombre de cousins, affiche de notre lien, prénoms d’usage, carte d’identité d’une branche, berceau du nom, ressemblances) ; jamais les noms tapés à la main ni les ressemblances notées (heritage-tresors-lot29g.js)

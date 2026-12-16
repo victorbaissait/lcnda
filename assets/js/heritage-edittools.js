@@ -77,7 +77,7 @@
     // + (maquette outils-ecran) fam : {outil: famille} quand un outil a changé de famille ; hidden peut contenir _recent, _fav, _video
     const ORDER_KEY = 'genealogie-edit-tools-order';
     const OE = () => ext.outilsEcran || null;
-    const toolPrefs = () => { try { const v = JSON.parse(localStorage.getItem(ORDER_KEY) || '{}'); return {order: Array.isArray(v?.order) ? v.order : [], hidden: Array.isArray(v?.hidden) ? v.hidden : [], fam: v?.fam && typeof v.fam === 'object' && !Array.isArray(v.fam) ? v.fam : {}}; } catch (_) { return {order: [], hidden: [], fam: {}}; } };
+    const toolPrefs = () => { try { const v = JSON.parse(localStorage.getItem(ORDER_KEY) || '{}'); return {order: Array.isArray(v?.order) ? v.order : [], hidden: Array.isArray(v?.hidden) ? v.hidden : [], fam: v?.fam && typeof v.fam === 'object' && !Array.isArray(v.fam) ? v.fam : {}, famOrder: Array.isArray(v?.famOrder) ? v.famOrder.filter(k => typeof k === 'string') : []}; } catch (_) { return {order: [], hidden: [], fam: {}, famOrder: []}; } };
     /** les outils de l'écran : ceux des fichiers, et la page 🎬 « Faire une vidéo » (heritage-outils-ecran.js) */
     const screenTools = () => (OE()?.VIDEO_TOOL ? [OE().VIDEO_TOOL, ...baseTools()] : baseTools());
     const orderedTools = () => { const all = screenTools(), p = toolPrefs(); return [...p.order.map(k => all.find(t => t.key === k)).filter(Boolean), ...all.filter(t => !p.order.includes(t.key))]; };
@@ -87,12 +87,19 @@
         const p = toolPrefs(), O = OE(), disp = O ? O.display() : 'flat';
         const li = t => `<li class="h-pet-lrow" data-k="${esc(t.key)}"><input type="checkbox" ${p.hidden.includes(t.key) ? '' : 'checked'} title="${esc(i18n('Montrer'))}" aria-label="${esc(i18n('Montrer'))}"><span>${t.icon} ${esc(i18n(t.label))}</span><button type="button" class="h-bt" data-up title="${esc(i18n('Monter'))}">↑</button><button type="button" class="h-bt" data-down title="${esc(i18n('Descendre'))}">↓</button></li>`;
         // la liste à ranger : les titres des familles, puis leurs outils (un outil passe d'une famille à l'autre avec ↑ / ↓)
-        const famsHtml = O ? O.famList().map(f => { const ts = orderedTools().filter(t => O.famOf(t.key, p) === f.key); return f.key === 'other' && !ts.length ? '' : `<li class="h-oe-arr-fam" data-fam="${f.key}">${f.icon} ${esc(i18n(f.label))}</li>${ts.map(li).join('')}`; }).join('') : orderedTools().map(li).join('');
+        const famsHtml = O ? O.famList(p).map(f => { const ts = orderedTools().filter(t => O.famOf(t.key, p) === f.key); return f.key === 'other' && !ts.length ? '' : `<li class="h-oe-arr-fam" data-fam="${f.key}"><span>${f.icon} ${esc(i18n(f.label))}</span><button type="button" class="h-bt" data-fup title="${esc(i18n('Monter'))}" aria-label="${esc(i18n('Monter'))} — ${esc(i18n(f.label))}">↑</button><button type="button" class="h-bt" data-fdown title="${esc(i18n('Descendre'))}" aria-label="${esc(i18n('Descendre'))} — ${esc(i18n(f.label))}">↓</button></li>${ts.map(li).join('')}`; }).join('') : orderedTools().map(li).join('');
         ext.openDialog({eyebrow: i18n('OUTILS DE MODIFICATION'), title: `⚙️ ${i18n('Ranger les outils')}`, submitLabel: i18n('Enregistrer'),
             body: `${O ? `<fieldset class="h-oe-f"><legend>${esc(i18n('Comment montrer les onglets ?'))}</legend><label class="checkbox-line"><input type="radio" name="disp" value="fam" ${disp === 'fam' ? 'checked' : ''}> <span><b>${esc(i18n('Par familles'))}</b> : ${esc(i18n('Image, Son et vidéo, Texte et pages…'))}</span></label><label class="checkbox-line"><input type="radio" name="disp" value="flat" ${disp === 'flat' ? 'checked' : ''}> <span><b>${esc(i18n('Tous à plat'))}</b> : ${esc(i18n('comme avant, tous les onglets les uns à côté des autres'))}</span></label></fieldset>
                 <p class="h-oe-f"><span>${esc(i18n('Tous les outils'))}</span><span><label class="checkbox-line"><input type="checkbox" name="x_recent" ${crossOn('_recent') ? 'checked' : ''}> 🕘 ${esc(i18n('Récents'))}</label> <label class="checkbox-line"><input type="checkbox" name="x_fav" ${crossOn('_fav') ? 'checked' : ''}> ⭐ ${esc(i18n('Favoris'))}</label></span></p>` : ''}
                 <p class="muted">${i18n(O ? 'Range les onglets avec ↑ / ↓ (un outil passe ainsi d’une famille à l’autre) et décoche ceux que tu ne veux pas voir.' : 'Range les onglets avec la poignée ⠿ (ou Alt + ↑ / ↓) et décoche ceux que tu ne veux pas voir.')}</p><ol class="h-pet-layout" data-list>${famsHtml}</ol><button type="button" class="button small secondary" data-reset>↺ ${esc(i18n('Remettre comme au départ'))}</button>`,
             onOpen: dg => dg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const li = b.closest('[data-k]');
+                // ↑ / ↓ sur le titre d'une famille : toute la famille (titre + ses outils) passe avant ou après sa voisine
+                const fh = b.closest('[data-fam]');
+                if (fh && (b.hasAttribute('data-fup') || b.hasAttribute('data-fdown'))) { const block = h => { const out = [h]; let n = h.nextElementSibling; while (n && !n.dataset.fam) { out.push(n); n = n.nextElementSibling; } return out; };
+                    const heads = [...fh.parentElement.children].filter(x => x.dataset.fam), i = heads.indexOf(fh);
+                    if (b.hasAttribute('data-fup') && i > 0) heads[i - 1].before(...block(fh));
+                    else if (b.hasAttribute('data-fdown') && i < heads.length - 1) { const nb = block(heads[i + 1]); nb[nb.length - 1].after(...block(fh)); }
+                    b.focus(); return; }
                 // ↑ au-dessus du titre de la famille d'avant : l'outil change de famille (la première reste la première)
                 if (b.hasAttribute('data-up')) { const prev = li.previousElementSibling; if (prev && !(prev.dataset.fam && !prev.previousElementSibling)) prev.before(li); }
                 else if (b.hasAttribute('data-down')) li.nextElementSibling?.after(li);
@@ -102,7 +109,8 @@
                 [...f.querySelectorAll('[data-list] > li')].forEach(x => { if (x.dataset.fam) cur = x.dataset.fam; else if (O && cur && O.defaultFam(x.dataset.k) !== cur) fam[x.dataset.k] = cur; });
                 if (f.elements.x_recent && !f.elements.x_recent.checked) hidden.push('_recent'); if (f.elements.x_fav && !f.elements.x_fav.checked) hidden.push('_fav');
                 if (O && f.elements.disp) O.setDisplay(f.elements.disp.value);
-                try { localStorage.setItem(ORDER_KEY, JSON.stringify({order: li.map(x => x.dataset.k), hidden, ...(Object.keys(fam).length ? {fam} : {})})); } catch (_) {} onDone?.(); }});
+                const famOrder = [...f.querySelectorAll('[data-list] > [data-fam]')].map(x => x.dataset.fam);
+                try { localStorage.setItem(ORDER_KEY, JSON.stringify({order: li.map(x => x.dataset.k), hidden, ...(Object.keys(fam).length ? {fam} : {}), ...(O && famOrder.length ? {famOrder} : {})})); } catch (_) {} onDone?.(); }});
     }
     ext.arrangeEditTools = arrangeTools;
     /** ouvrir Listes → 🛠️ Outils de modification sur un outil (les raccourcis de la barre du haut) */
@@ -195,7 +203,7 @@
             const toolBtn = x => `<button type="button" class="${x.key === tab ? 'is-active ' : ''}enquetes-tab-btn" data-et-tab="${x.key}"><span class="enquetes-tab-icon" aria-hidden="true">${x.icon}</span><span>${esc(i18n(x.label))}</span></button>`;
             const segDisp = O ? `<div class="h-oe-disp"><span class="small muted">${esc(i18n('Onglets :'))}</span><div class="h-oe-seg" role="group" aria-label="${esc(i18n('Affichage des onglets'))}"><button type="button" class="${O.display() === 'fam' ? 'is-active' : ''}" data-oe-disp="fam" aria-pressed="${O.display() === 'fam'}">${esc(i18n('Par familles'))}</button><button type="button" class="${O.display() === 'flat' ? 'is-active' : ''}" data-oe-disp="flat" aria-pressed="${O.display() === 'flat'}">${esc(i18n('Tous à plat (comme avant)'))}</button></div></div>` : '';
             if (!O || O.display() === 'flat') return `${segDisp}<div class="segmented enquetes-tab-toggle h-et-tabs">${cross.map(k => crossBtn(k)).join('')}${tools.map(toolBtn).join('')}</div>`;
-            const p = toolPrefs(), fams = O.famList().map(f => ({...f, tools: tools.filter(t => O.famOf(t.key, p) === f.key)})).filter(f => f.tools.length);
+            const p = toolPrefs(), fams = O.famList(p).map(f => ({...f, tools: tools.filter(t => O.famOf(t.key, p) === f.key)})).filter(f => f.tools.length);
             const curFam = isCross() ? tab : (fams.find(f => f.tools.some(t => t.key === tab))?.key || fams[0]?.key);
             // les outils des autres familles restent dans la page (cachés) : un raccourci ou un ancien lien vers un onglet marche toujours
             return `${segDisp}<div class="h-et-fams" role="tablist" aria-label="${esc(i18n('Familles d’outils'))}">${cross.map(k => { const c = O.CROSS.find(x => x.key === k); return `<button type="button" role="tab" class="${curFam === k ? 'is-active' : ''}" data-et-fam="${k}" aria-selected="${curFam === k}" title="${esc(i18n(c.title))}">${c.icon} ${esc(i18n(c.label))}</button>`; }).join('')}${fams.map(f => `<button type="button" role="tab" class="${curFam === f.key ? 'is-active' : ''}" data-et-fam="${f.key}" aria-selected="${curFam === f.key}">${f.icon} ${esc(i18n(f.label))}<span class="h-oe-n">${f.tools.filter(t => !t.hub).length}</span></button>`).join('')}</div>

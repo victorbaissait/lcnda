@@ -252,11 +252,29 @@ function research_journal_data(PDO $pdo, array $q = []): array
         }
     }
 
+    // 📒 les pages du carnet du généalogiste (table research_journal ; « sans fiche » permis) — &with_notes=1 (la liste du journal, lot 32)
+    if (!empty($q['with_notes']) && journal_has_table($pdo, 'research_journal')) {
+        $hid = function_exists('tresor_hidden_people') ? tresor_hidden_people($pdo) : [];
+        $st = $pdo->query("SELECT rj.*, p.first_name, p.last_name, p.gender FROM research_journal rj LEFT JOIN persons p ON p.id=rj.person_id ORDER BY rj.id DESC LIMIT 3000");
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $n) {
+            $pid = $n['person_id'] !== null ? (int) $n['person_id'] : 0;
+            if ($pid && isset($hid[$pid])) { continue; }
+            $rows[] = [
+                'key' => 'note:' . (int) $n['id'], 'kind' => 'note', 'id' => (int) $n['id'], 'title' => trim((string) $n['title']) ?: 'Page du carnet',
+                'cote' => '', 'service' => '', 'commune' => '', 'years' => '', 'record_type' => '', 'record_label' => '',
+                'result' => '', 'result_label' => '', 'status' => '', 'status_label' => trim((string) $n['next_step']) !== '' ? 'À faire : ' . mb_substr(trim((string) $n['next_step']), 0, 120) : '',
+                'date' => (string) ($n['updated_at'] ?: $n['created_at']), 'date_label' => 'Modifié', 'note' => trim((string) ($n['result'] ?: $n['body'])),
+                'people' => $pid && $n['first_name'] !== null ? [['id' => $pid, 'title' => journal_person_title($n), 'gender' => (string) $n['gender'], 'role' => 'sought']] : [],
+                'open' => ['kind' => 'note', 'id' => (int) $n['id']],
+            ];
+        }
+    }
+
     if ($personId) { $rows = array_values(array_filter($rows, static fn($r) => in_array($personId, array_column($r['people'], 'id'), true))); }
     usort($rows, static fn($a, $b) => [$b['date'], $b['key']] <=> [$a['date'], $a['key']]);
     $total = count($rows);
     return ['rows' => array_slice($rows, 0, $limit), 'total' => $total, 'results' => $results,
-        'kinds' => ['digest' => '📜 Dépouillements', 'visit' => '🗄️ Visites faites', 'lead' => '🔍 Pistes d’enquête', 'battue' => '🔦 Battues', 'request' => '📮 Demandes']];
+        'kinds' => ['digest' => '📜 Dépouillements', 'visit' => '🗄️ Visites faites', 'lead' => '🔍 Pistes d’enquête', 'battue' => '🔦 Battues', 'request' => '📮 Demandes', 'note' => '📒 Pages du carnet']];
 }
 
 /**

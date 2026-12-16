@@ -432,7 +432,7 @@
         Z.acts(host, T, pg, 'en-service', () => i18n('En service'));
     }
     F.push({key: 'en-service', group: 'decouvrir', icon: '🧹', title: 'En service', desc: 'Les domestiques de la famille (servantes, valets, cuisinières, cochers…) : à quel âge, dans quelles maisons, d’après les fiches, les recensements et le réseau.', render: renderService});
-    ext.tresorRelated['en-service'] = [[i18n('🏠 Les recensements (Listes)'), () => { const A = window.LCNDA_APP; A.state.listType = 'recensement'; A.setModule('listes'); }]];
+    ext.tresorRelated['en-service'] = [[i18n('🏠 Les recensements (Listes)'), () => { const A = window.LCNDA_APP; A.state.listType = 'census'; A.setModule('listes'); }]];
 
     /* ═════════ 🔗 10. Les mariages entre cousins ═════════ */
     /** les couples apparentés → [{f, a, b, c: {anc, ga, gb, pathA, pathB}, canon, civil, F, word, disp}] */

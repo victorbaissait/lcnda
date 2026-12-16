@@ -165,12 +165,13 @@
 
     /* ═════════ 🏛️ 12. Le carnet de visite aux archives ═════════ */
     const GAP_KIND = {birth: N('Acte de naissance ou de baptême'), marriage: N('Acte de mariage'), death: N('Acte de décès ou de sépulture'), parents: N('Les parents (acte de mariage ou de naissance)'), census: N('Recensements'), socface: N('Recensements'), military: N('Registre matricule'), succession: N('Déclaration de succession'), contract: N('Contrat de mariage')};
-    const gapKind = k => i18n(GAP_KIND[k] || N('Un acte'));
+    const gapKind = k => i18n(GAP_KIND[k] || N('Un acte')); L.gapKind = gapKind; // (aussi pour « 📋 Mettre dans la liste », heritage-tresors-listes-liens.js)
     async function renderArchives(host, T) {
         css(); host.classList.add('h-l24', 'h-l29f'); const tr = await T.tree(), isRo = ro(), pr = L.pref('carnet-archives');
         let gen = ['5', '7', '10'].includes(pr.gen) ? pr.gen : '7', depot = pr.depot || '', show = pr.show === 'all' ? 'all' : 'todo', data = null;
         const book = () => { const d = L.data('carnet'); return {items: d.items && typeof d.items === 'object' ? d.items : {}}; };
         let mine = book(); const keep = () => L.setData('carnet', mine);
+        if (ext.tresorLinks?.archives) mine = await ext.tresorLinks.archives.load(mine).catch(() => mine); // 📋 lot 32 : la liste « Planificateur de visite d’archives » est la source (heritage-tresors-listes-liens.js)
         const savePref = () => { if (!isRo) L.setPref('carnet-archives', {gen, depot, show}); };
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Avant d’aller aux archives : pour chaque dépôt, les actes qui manquent à la lignée, la commune, les années et la série où chercher. Note la cote trouvée dans l’inventaire, coche ce qui est vu ; le carnet s’imprime pour la salle de lecture.'))}</p>
             <form class="h-l21-panel h-l21-form h-tr-noprint" data-ca-form onsubmit="return false"><div><span class="pk-lab">${esc(i18n('La lignée sur'))}</span>${H().seg('gen', [['5', i18n('5 générations')], ['7', i18n('7 générations')], ['10', i18n('10 générations')]], gen)}</div>
@@ -204,8 +205,10 @@
         sel.addEventListener('change', () => { depot = sel.value; savePref(); draw(); });
         host.querySelector('[data-ca-gaps]').addEventListener('click', () => { A().state.researchKind = 'gaps'; A().setModule('recherche'); });
         out.addEventListener('change', e => { if (isRo) return; const art = e.target.closest('[data-ca]'); if (!art) return; const k = art.dataset.ca, m = mine.items[k] = mine.items[k] || {};
-            if (e.target.matches('[data-ca-vu]')) { m.vu = e.target.checked; keep(); if (m.vu && show === 'todo') { draw(); undoToast(i18n('Marqué comme vu.'), () => { m.vu = false; keep(); draw(); }); } else art.classList.toggle('is-done', m.vu); }
-            if (e.target.matches('[data-ca-cote]')) { m.cote = e.target.value.trim(); keep(); T.toast(i18n('Enregistré.'), 'success'); } });
+            if (e.target.matches('[data-ca-vu]')) { m.vu = e.target.checked; keep(); if (m.vu && show === 'todo') { draw(); undoToast(i18n('Marqué comme vu.'), () => { m.vu = false; keep(); draw(); if (m._id) ext.tresorLinks?.archives?.put(m, {}).catch(() => {}); }); } else art.classList.toggle('is-done', m.vu); }
+            if (e.target.matches('[data-ca-cote]')) { m.cote = e.target.value.trim(); keep(); T.toast(i18n('Enregistré.'), 'success'); }
+            const it = (data?.items || []).find(x => x.key === k), dep = data?.archives?.find(a => a.key === depot)?.label || depot; // 📋 lot 32 : aussi dans la liste (un ancêtre disparu, jamais un vivant)
+            if (it && ext.tresorLinks?.archives) ext.tresorLinks.archives.put(m, {key: k, title: `${gapKind(it.kind)} · ${who(it)}`, place: it.place || '', depot: dep}).then(() => keep()).catch(err => T.toast(err.message || String(err), 'error')); });
         const title = () => { const a = data?.archives?.find(v => v.key === depot); return i18n('Carnet de visite : {depot}', {depot: a?.label || ''}); };
         const printIt = () => { const list = rows(); if (!list.length) return T.toast(i18n('Rien à imprimer pour ce dépôt.'), 'error');
             const byPlace = new Map(); list.forEach(it => { const k = it.place || i18n('Commune inconnue'); if (!byPlace.has(k)) byPlace.set(k, []); byPlace.get(k).push(it); });

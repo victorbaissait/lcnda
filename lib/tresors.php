@@ -242,7 +242,7 @@ function tresor_hidden_people(PDO $pdo): array
  * Les pages des Trésors gardent leurs champs (ingrédients, air, sens…) : ils vont dans family_memories.data_json ; le texte lisible
  * partout (content, origin_text, notes) est écrit aussi, pour la liste « Mémoire familiale ». Les anciens éléments des Trésors y sont
  * déplacés une fois, sans rien perdre (médias, personne). Les identifiants sont « m12 » : jamais confondus avec ceux des Trésors. */
-const TRESOR_MEM_KINDS = ['recipe', 'song', 'sense'];
+const TRESOR_MEM_KINDS = ['recipe', 'song', 'sense', 'remedy', 'quote', 'value']; // lot 32 (lib/tresors_listes.php) : 🌿 remèdes, 💬 phrases cultes, 🧭 valeurs = trois sortes de plus de la Mémoire familiale (« 📋 Mettre dans la liste ? » une fois pour les anciens)
 
 function tresor_mem_ensure(PDO $pdo): void
 {
@@ -262,6 +262,12 @@ function tresor_mem_text(string $kind, string $body, array $d): array
         $origin = trim(($from !== '' ? 'La recette de ' . $from : '') . (($d['serves'] ?? '') !== '' ? ($from !== '' ? ', ' : '') . (string) $d['serves'] : ''));
     } elseif ($kind === 'song') {
         $content = $body; $origin = trim(($from !== '' ? 'Chantée par ' . $from : '') . (($d['tune'] ?? '') !== '' ? ($from !== '' ? ', ' : '') . 'sur l’air de « ' . $d['tune'] . ' »' : ''));
+    } elseif (in_array($kind, ['remedy', 'quote', 'value'], true)) { // lot 32 : le texte lisible dans la Mémoire familiale (les champs restent dans data_json)
+        $sv = static fn($k) => is_scalar($d[$k] ?? null) ? trim((string) $d[$k]) : '';
+        if ($kind === 'remedy') { $content = ($sv('forwhat') !== '' ? 'Contre : ' . $sv('forwhat') . "\n" : '') . ($sv('ingredients') !== '' ? "Ingrédients :\n" . $sv('ingredients') . "\n\n" : '') . $body; $origin = $sv('region'); }
+        elseif ($kind === 'quote') { $content = $sv('text') !== '' ? $sv('text') : $body; $origin = implode(' · ', array_filter([$sv('author'), $sv('when')], static fn($x) => $x !== '')); }
+        else { $content = $body !== '' ? $body : implode("\n", array_filter([$sv('saying'), $sv('why'), $sv('example')], static fn($x) => $x !== '')); $origin = $sv('value'); }
+        $content = trim($content);
     } else {
         $content = $body; $origin = implode(' · ', array_filter([$from !== '' ? 'ça rappelle ' . $from : '', (string) ($d['place'] ?? ''), (string) ($d['when'] ?? '')], static fn($x) => $x !== ''));
     }
@@ -442,6 +448,7 @@ function tresors_dispatch(PDO $pdo, string $action, bool $isWrite, array $payloa
         }
         if (!$isWrite && $action === 'tresor_memories') {
             $kind = (string) ($_GET['kind'] ?? ''); if ($kind !== '' && !in_array($kind, TRESOR_MEM_KINDS, true)) { $kind = 'recipe'; }
+            if ($kind === 'quote' && tresor_kiosk()) { json_response(['items' => []]); } // lot 32 : les phrases des vivants d'aujourd'hui, jamais en consultation
             json_response(['items' => tresor_mem_list($pdo, $kind, safe_int($_GET['person_id'] ?? 0))]);
         }
         if ($isWrite && $action === 'tresor_memory_write') {

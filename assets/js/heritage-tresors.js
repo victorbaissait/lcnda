@@ -103,9 +103,11 @@
             const g = (m, f, v) => T.g(p, m, f, v), out = [], at = id => (id ? ' ' + T.at(T.place(tr, id)) : '');
             if (p.by) out.push(g('Il est né {when}{where}.', 'Elle est née {when}{where}.', {when: T.on(p.bd, p.by), where: at(p.bplace)}));
             if (p.occ) out.push(g('Il était {occ}.', 'Elle était {occ}.', {occ: p.occ}));
-            (tr.fams.get(p.id) || []).forEach(fa => { const o = tr.byId.get(fa.a === p.id ? fa.b : fa.a); if (o) out.push(g('Il a épousé {name}{when}{where}.', 'Elle a épousé {name}{when}{where}.', {name: T.name(o), when: fa.my ? ' ' + T.on(fa.md, fa.my) : '', where: at(fa.mplace)})); });
+            const shown = o => !!o && !o.living && !o.priv && !o.sh; // 🔒 un conjoint ou un enfant vivant, confidentiel ou à part n'est jamais nommé (ce qui s'imprime aussi)
+            (tr.fams.get(p.id) || []).forEach(fa => { const o = tr.byId.get(fa.a === p.id ? fa.b : fa.a); if (shown(o)) out.push(g('Il a épousé {name}{when}{where}.', 'Elle a épousé {name}{when}{where}.', {name: T.name(o), when: fa.my ? ' ' + T.on(fa.md, fa.my) : '', where: at(fa.mplace)})); });
             const kids = [...new Set(tr.kids.get(p.id) || [])].map(k => tr.byId.get(k)).filter(Boolean), kl = kids.map(k => k.first || T.name(k)).join(', ');
-            if (kids.length) out.push(out.kids = kids.length === 1 ? g('Il a eu un enfant : {list}.', 'Elle a eu un enfant : {list}.', {list: kl}) : g('Il a eu {n} enfants : {list}.', 'Elle a eu {n} enfants : {list}.', {n: String(kids.length), list: kl}));
+            if (kids.length && !kids.every(shown)) out.push(out.kids = kids.length === 1 ? g('Il a eu un enfant.', 'Elle a eu un enfant.') : g('Il a eu {n} enfants.', 'Elle a eu {n} enfants.', {n: String(kids.length)})); // 🔒 un enfant à ne pas nommer : le nombre seulement
+            else if (kids.length) out.push(out.kids = kids.length === 1 ? g('Il a eu un enfant : {list}.', 'Elle a eu un enfant : {list}.', {list: kl}) : g('Il a eu {n} enfants : {list}.', 'Elle a eu {n} enfants : {list}.', {n: String(kids.length), list: kl}));
             if (p.dy) { const a = T.ageAt(p, p.dd, p.dy); out.push(g('Il est mort {when}{age}{where}.', 'Elle est morte {when}{age}{where}.', {when: T.on(p.dd, p.dy), age: a != null ? i18n(', à {n} ans', {n: String(a)}) : '', where: p.dplace ? ', ' + T.at(T.place(tr, p.dplace)) : ''})); }
             return out;
         },

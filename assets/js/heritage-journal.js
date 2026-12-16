@@ -20,7 +20,7 @@
     const i18n = (text, vars) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(text, vars) : String(text ?? '')); // 🌐 app-i18n.js
     const KEY = 'listes:research_journal';
     const RESULTS = {found: ['Trouvé', 'green'], none: ['Rien trouvé', 'grey'], partial: ['En partie', 'yellow'], not_consulted: ['Pas consulté', 'grey']};
-    const KINDS = {digest: ['📜', 'Dépouillement', 'Dépouillements'], visit: ['🗄️', 'Visite faite', 'Visites faites'], lead: ['🔍', 'Piste d’enquête', 'Pistes d’enquête'], battue: ['🔦', 'Battue', 'Battues'], request: ['📮', 'Demande', 'Demandes']};
+    const KINDS = {digest: ['📜', 'Dépouillement', 'Dépouillements'], visit: ['🗄️', 'Visite faite', 'Visites faites'], lead: ['🔍', 'Piste d’enquête', 'Pistes d’enquête'], battue: ['🔦', 'Battue', 'Battues'], request: ['📮', 'Demande', 'Demandes'], note: ['📒', 'Page du carnet', 'Pages du carnet']};
     const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const badge = r => (RESULTS[r] ? (UI()?.badge ? UI().badge(RESULTS[r][0], RESULTS[r][1]) : `<span class="ui-badge is-${RESULTS[r][1]}">${esc(RESULTS[r][0])}</span>`) : '');
     /** le menu fixe du résultat (un simple menu déroulant : choix fixes) */
@@ -37,6 +37,7 @@
         if (o.kind === 'visit') { Object.assign(st, {listType: 'archive_visits', archiveVisitFilter: 'done', archiveVisitFocus: Number(o.id)}); return app.setModule('listes'); }
         if (o.kind === 'investigation') { Object.assign(st, {currentInvestigationId: Number(o.id), enquetesTab: 'enquetes'}); return app.setModule('enquetes'); }
         if (o.kind === 'battue') { Object.assign(st, {currentBattueId: Number(o.id), enquetesTab: 'battues'}); return app.setModule('enquetes'); }
+        if (o.kind === 'note') { if (ext.tresors?.open) { st.tlNoteFocus = Number(o.id); return ext.tresors.open('carnet-genealogiste'); } return; } // 📒 le carnet du généalogiste (Trésors, lot 32)
         if (o.kind === 'request') { Object.assign(st, {researchKind: 'archive_digest', archiveDigestAdding: false, archiveDigestOpenRequests: true}); st.archiveDigestSearch = {}; return app.setModule('recherche'); }
     }
     const openAttr = o => `data-rj-open="${esc(JSON.stringify(o || {}))}"`;
@@ -114,7 +115,7 @@
             more: [ext.textDocTools ? '<button type="button" data-rj-report title="Un compte rendu des recherches montrées (avec les filtres), dans le traitement de texte">📝 Compte rendu</button>' : '']});
         ws.innerHTML = `<section class="page h-rj">${header}<div data-rj-bar></div><div data-rj-list>${UI().spinner('Chargement du journal…')}</div></section>`;
         let data;
-        try { data = await A().api('research_journal'); } catch (e) { if (isCurrent()) ws.querySelector('[data-rj-list]').innerHTML = `<div class="ui-notice ui-notice-error" role="alert"><span class="ui-notice-ico" aria-hidden="true">⛔</span><span>${esc(e.message || 'Chargement impossible.')}</span></div>`; return; }
+        try { data = await A().api('research_journal', {with_notes: 1}); } catch (e) { if (isCurrent()) ws.querySelector('[data-rj-list]').innerHTML = `<div class="ui-notice ui-notice-error" role="alert"><span class="ui-notice-ico" aria-hidden="true">⛔</span><span>${esc(e.message || 'Chargement impossible.')}</span></div>`; return; }
         if (!isCurrent()) return;
         const all = data.rows || [];
         const count = (fn) => all.filter(fn).length;

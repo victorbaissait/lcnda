@@ -236,7 +236,7 @@ const PRIVATE = ['mots-enfants', 'carnet-voyage', 'fetes-famille', 'annuaire-fam
                 const r = await page.evaluate(async () => { const A = window.LCNDA_APP, n = k => A.api('tresors', { kind: k }).then(x => x.items.length);
                     const lc = await A.api('list', { type: 'living_contacts' }).then(x => (x.rows || []).length, () => 0);
                     const w = await A.api('tresor_write', {}, { method: 'POST', body: { op: 'save', item: { kind: 'kidword', title: 'x', data: { child: 'x', word: 'x' } } } }).then(() => 'écrit', e => e.message);
-                    return { kidword: await n('kidword'), trip: await n('trip'), visit: await n('visit'), value: await n('value'), lc, w }; });
+                    return { kidword: await n('kidword'), trip: await n('trip'), visit: await n('visit'), value: await n('value') + await A.api('tresor_memories', { kind: 'value' }).then(x => (x.items || []).length, () => 0), lc, w }; }); // lot 32 : 🧭 les valeurs sont une sorte de la Mémoire familiale (tresor_memories)
                 assert.deepEqual([r.kidword, r.trip, r.visit, r.lc], [0, 0, 0, 0], JSON.stringify(r)); assert.equal(r.value, 1, 'les valeurs restent');
                 assert.notEqual(r.w, 'écrit', 'aucune écriture');
                 const posts = []; const onReq = q => { if (q.method() === 'POST' && !/action=(save_settings|kiosk_exit)/.test(q.url())) posts.push(q.url()); }; page.on('request', onReq);

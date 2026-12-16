@@ -125,6 +125,21 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
             await page.waitForTimeout(300);
             const fam = await page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-edit-tools-order') || '{}').fam || {});
             eq(fam.rapports, 'map', 'Rapports déplacé dans la famille d’avant');
+            // ↑ sur le titre d'une famille : toute la famille passe avant sa voisine (son ordre est gardé, ses outils la suivent)
+            await page.evaluate(() => document.querySelector('[data-et-arrange]').click()); await page.waitForSelector('dialog[open] [data-list] .h-oe-arr-fam');
+            await page.evaluate(() => document.querySelector('dialog[open] [data-fam="fam"] [data-fup]').click());
+            const inDlg = await page.$$eval('dialog[open] [data-list] > li', l => l.map(x => x.dataset.fam || x.dataset.k));
+            ok(inDlg.indexOf('fam') < inDlg.indexOf('data') && inDlg.indexOf('cousinade') > inDlg.indexOf('fam') && inDlg.indexOf('cousinade') < inDlg.indexOf('data'), 'Ranger : « Famille et événements » passe avant « Données », avec ses outils');
+            await page.evaluate(() => document.querySelector('dialog[open] [data-fam="img"] [data-fdown]').click());
+            const inDlg2 = await page.$$eval('dialog[open] [data-list] > li', l => l.map(x => x.dataset.fam || x.dataset.k));
+            eq(inDlg2[0], 'av', '↓ sur la première famille : la suivante devient la première (une famille reste en tête)');
+            await page.evaluate(() => document.querySelector('dialog[open] form').requestSubmit()); await page.waitForTimeout(400);
+            const pr = await page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-edit-tools-order') || '{}'));
+            eq(pr.famOrder.slice(0, 5), ['av', 'img', 'txt', 'map', 'fam'], 'l’ordre des familles est retenu');
+            eq(pr.fam.rapports, 'map', 'Rapports reste dans Cartes');
+            eq(await page.$$eval('.h-et-fams [data-et-fam]', b => b.map(x => x.dataset.etFam).slice(2, 7)), ['av', 'img', 'txt', 'map', 'fam'], 'les onglets suivent le nouvel ordre');
+            const w = await page.evaluate(() => { const r = document.querySelector('.h-et-fams'), last = [...r.querySelectorAll('button')].pop(); return Math.round(r.getBoundingClientRect().right - last.getBoundingClientRect().right); });
+            ok(w <= 3, `la rangée s’arrête au dernier onglet (pas de vide étiré : ${w} px)`);
             await page.evaluate(() => localStorage.removeItem('genealogie-edit-tools-order'));
         });
 

@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Structure n°6 (lib/migrations.php).
  */
 
-const MEMORY_KINDS = ['recipe' => 'Recette', 'expression' => 'Expression', 'song' => 'Chanson', 'nickname' => 'Surnom', 'tradition' => 'Tradition', 'story' => 'Histoire', 'testimony' => 'Témoignage', 'sense' => 'Souvenir des sens', 'other' => 'Autre']; // testimony : réponse d'un proche (Questions aux proches), montrée dans « Témoignages / souvenirs » de la fiche
+const MEMORY_KINDS = ['recipe' => 'Recette', 'expression' => 'Expression', 'song' => 'Chanson', 'nickname' => 'Surnom', 'tradition' => 'Tradition', 'story' => 'Histoire', 'testimony' => 'Témoignage', 'sense' => 'Souvenir des sens', 'remedy' => 'Remède', 'quote' => 'Phrase culte', 'value' => 'Valeur', 'other' => 'Autre']; // remedy, quote, value : lot 32 (🌿 💬 🧭 des Trésors, lib/tresors_listes.php) // testimony : réponse d'un proche (Questions aux proches), montrée dans « Témoignages / souvenirs » de la fiche
 
 function collection_people(PDO $pdo, array $ids): array
 {
@@ -141,6 +141,7 @@ function family_memories_data(PDO $pdo, int $personId = 0, string $q = '', strin
     if ($personId) { $where[] = 'm.id IN (SELECT memory_id FROM family_memory_people WHERE person_id=?)'; $params[] = $personId; }
     if ($q !== '') { $where[] = "(m.title LIKE ? OR m.content LIKE ? OR m.origin_text LIKE ? OR m.id IN (SELECT ll.entity_id FROM label_links ll JOIN labels l ON l.id=ll.label_id WHERE ll.entity_type='family_memory' AND l.name LIKE ?))"; array_push($params, "%{$q}%", "%{$q}%", "%{$q}%", "%{$q}%"); }
     if ($kind !== '' && isset(MEMORY_KINDS[$kind])) { $where[] = 'm.kind=?'; $params[] = $kind; }
+    if (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { $where[] = "m.kind<>'quote'"; } // lot 32 : 💬 les phrases cultes (souvent des vivants) ne se montrent pas en consultation
     $stmt = $pdo->prepare('SELECT m.* FROM family_memories m' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY m.kind, m.title COLLATE NOCASE, m.id');
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
