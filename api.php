@@ -226,6 +226,7 @@ try {
     }
     if ($action === 'bootstrap') { access_log_purge($pdo); } // 📜 les lignes plus vieilles que la durée réglée (une fois par jour)
     if (str_starts_with((string) $action, 'sd_')) { json_response(sd_dispatch($pdo, (string) $action, is_array($payload) ? $payload : [], $isWrite)); } // 🔄 deux ordinateurs
+    if (str_starts_with((string) $action, 'bpb_')) { require_once __DIR__ . '/lib/boards_plus_b.php'; bpb_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🧩 Tableaux, la suite B : fil qui calcule, points communs, modèles dans la base, notes du présentateur, verser dans l'enquête, fiche qui a changé (lib/boards_plus_b.php)
     if (str_starts_with((string) $action, 'dplus_')) { require_once __DIR__ . '/lib/donnees_plus.php'; donnees_plus_api($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📊 Données, en plus : notes, lieux à placer, versions, partages (lib/donnees_plus.php)
     // 🔒 événements confidentiels (lib/heritage_tools.php) : jamais dans un export, le partage ou le site ; cachés en consultation
     if (is_string($action) && private_events_hidden_for($action, $isWrite) && !private_events_shadow($pdo)) { // jamais montré faute d'avoir pu le cacher
@@ -832,6 +833,7 @@ try {
         'topic_folders' => json_response(topic_folders_get($pdo)), // 📁 les dossiers de « Mes fiches » (lib/topic_sheets.php)
         'cadres_overview' => json_response(['groups' => cadres_overview($pdo)]), // 🖼 Tous les cadres (lib/cadres.php), lecture seule
         'periodicals' => json_response(periodicals_all($pdo)),
+        'boards_plus_a' => json_response(bpa_get($pdo, $_GET)), // 🔎 chercher dans tous les tableaux, ⏯ historique du rejeu (lib/boards_plus_a.php)
         'diagrams' => json_response(diagrams_all($pdo, $_GET)),
         'vector_docs' => json_response(['docs' => vector_docs_list($pdo)]),
         'enquetes_plus' => json_response(function_exists('enqm_get_guard') ? enqm_get_guard($pdo, $_GET, static fn() => enqp_get($pdo, $_GET)) : enqp_get($pdo, $_GET)), // 🕵️ lib/enquetes_plus.php (🔐 enquête confidentielle : lib/enquete_modeles.php)
@@ -1433,7 +1435,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-recueils-dossiers', // 📁 Recueils : l’arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
         'genealogie-faire-part', 'genealogie-sceau-plus', 'genealogie-photo-compare', // 🧰 outils v2a : faire-part, signatures et sceaux, comparer des photos (heritage-vector-cards.js, heritage-vector-seal.js, heritage-photo-compare.js)
         'genealogie-montage-v3a', 'genealogie-anim-v3a', // 🧰 outils v3a : montage (arrêt sur image, envers, LUT, masques, générique, relief, couleurs, aperçu léger) et Studio d’animation (transitions, particules, texte sur tracé, globe, bandeaux nom) (heritage-montage-v3a.js, heritage-anim-v3a.js)
-        'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
+        'genealogie-tableaux-plus-a', // 🧩 Tableaux plus-a : pression du stylet, barre de téléphone, minuteur, prénom des commentaires, filtres et choix d’export par tableau (heritage-boards-plus-a.js)
+        'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', 'genealogie-tableaux-plus-b', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
         'genealogie-cousinade-v4b', 'genealogie-transcription-v4b', // 🧰 outils v4b : cousinade (organisation : budget, programme, tâches, sondage, covoiturage, carte, souvenirs, livret) et Atelier de transcription (ALTO / PAGE, lignes, commentaires, relecture, registre entier) (heritage-cousinade-v4b.js, heritage-transcribe-v4b.js)
         'genealogie-presentation-v5a', 'genealogie-site-v5a', // 🧰 outils v5a : présentation (liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz) et site familial complet (personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR) (heritage-keynote-v5a.js, heritage-site-web-v5a.js)
         'genealogie-maison-v5b', // 🧰 outils v5b : maison (façades et styles régionaux, export GLB et OBJ, terrain, mètre 3D, meubles d’après un inventaire, pièces d’après un recensement, QR) (heritage-house-v5b.js)
@@ -11014,6 +11017,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'delete_dna_kit' => delete_dna_kit($pdo,$data),
             'save_dna_match' => save_dna_match($pdo,$data),
             'import_dna_matches' => import_dna_matches($pdo,$data),
+            'boards_plus_a' => bpa_post($pdo,$data), // ⏯ 📸 un état du rejeu gardé comme instantané (lib/boards_plus_a.php)
             'undo_dna_import' => undo_dna_import($pdo,$data), // ↶ Annuler un import de correspondances ou de segments
             'import_undo' => import_undo($pdo,$data), // ↶ Annuler un import d'arbre (lib/imports.php)
             'person_wikidata_set' => person_wikidata_set($pdo,$data), // 🌐 Wikidata (lib/wikidata.php)

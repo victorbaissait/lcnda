@@ -178,6 +178,13 @@ function board_clean_item(array $it): ?array
         $out['points'] = array_values(array_map(static fn($p) => [round($num($p[0] ?? 0), 1), round($num($p[1] ?? 0), 1)], array_slice(array_filter($it['points'], 'is_array'), 0, 20000)));
     }
     if (isset($it['votes']) && (int) $it['votes'] > 0) { $out['votes'] = min(9999, (int) $it['votes']); } // 👍 v4a : les votes d'un élément (heritage-boards-v4a.js)
+    // 🧵 suite B (heritage-boards-plus-b.js) : poids d'un indice (1 à 3), côté pour / contre d'un cadre, parenté calculée d'un fil, point commun validé, case « à choisir » d'un modèle
+    if (isset($it['iw']) && (int) $it['iw'] >= 1 && (int) $it['iw'] <= 3) { $out['iw'] = (int) $it['iw']; } // « iw » : le poids d'un indice (« weight » est déjà la graisse du texte)
+    if (in_array($it['side'] ?? '', ['pour', 'contre'], true)) { $out['side'] = (string) $it['side']; }
+    if (isset($it['kin']) && is_array($it['kin'])) { $out['kin'] = ['label' => mb_substr(is_scalar($it['kin']['label'] ?? null) ? (string) $it['kin']['label'] : '', 0, 200), 'path' => mb_substr(is_scalar($it['kin']['path'] ?? null) ? (string) $it['kin']['path'] : '', 0, 800), 'show' => !empty($it['kin']['show']), 'calc' => !empty($it['kin']['calc'])]; }
+    if (isset($it['common']) && preg_match('/^[a-z]{3,10}:[0-9a-f]{16}$/', (string) $it['common'])) { $out['common'] = (string) $it['common']; }
+    if (in_array($it['ph'] ?? '', ['person', 'media'], true)) { $out['ph'] = (string) $it['ph']; }
+    if (function_exists('bpa_clean_item')) { $out = bpa_clean_item($it, $out); } // 🖊 pression du stylet, 💬 prénom d'un commentaire (lib/boards_plus_a.php)
     return $out;
 }
 
@@ -220,6 +227,7 @@ function save_board(PDO $pdo, array $data): array
         }
     }
     if ($id && isset($fields['data_json'])) { board_auto_version($pdo, $id, $fields['data_json']); }
+    if ($id && isset($fields['data_json']) && function_exists('bpa_history_record')) { bpa_history_record($pdo, $id, $fields['data_json']); } // ⏯ l'historique du rejeu, par minute (lib/boards_plus_a.php)
     if ($id) {
         $set = implode(', ', array_map(static fn($k) => "$k=?", array_keys($fields)));
         $s = $pdo->prepare("UPDATE boards SET $set, updated_at=CURRENT_TIMESTAMP WHERE id=?"); $s->execute([...array_values($fields), $id]);
@@ -556,3 +564,5 @@ function board_place_search(PDO $pdo, string $q, int $limit = 15): array
     }
     return $rows;
 }
+
+require_once __DIR__ . '/boards_plus_a.php'; // 🧩 Tableaux plus-a : pression, prénom des commentaires, recherche dans tout le contenu, historique du rejeu

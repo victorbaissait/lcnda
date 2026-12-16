@@ -1,0 +1,99 @@
+/* LCNDA — 🧩 Tableaux, la suite B (assets/js/heritage-boards-plus-b.js) : fil qui calcule, points communs, modèles,
+ * vue présentateur, verser dans l'enquête, fiche qui a changé. Bords noirs nets, coins carrés, ombre bleue décalée ; clair et sombre ; 390 px. */
+.bpb-kin{display:grid;gap:10px}
+.bpb-kinpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bpb-kinpair span{border:2px solid var(--ui-ink,#111);background:var(--ui-bg,#fff);padding:6px 8px;display:grid;min-width:0;overflow-wrap:anywhere}
+.bpb-kinbox{border:2px solid var(--ui-ink,#111);box-shadow:4px 4px 0 var(--ui-blue,#055dff);background:var(--ui-soft,#eaf1ff);padding:10px 12px;display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.bpb-kinbox.is-none{background:var(--ui-bg,#fff)}
+.bpb-kinword{font-size:1.25em}
+.bpb-kinpath0{margin:4px 0 0;font-size:.92em}
+.bpb-kinopts{border:2px solid var(--ui-line,#e3e5ea);padding:8px;display:grid;gap:4px;margin:0;min-width:0}
+.bpb-kinopts input[name=mine]{width:100%;box-sizing:border-box}
+.h-bi-linelabel .bpb-kinpath{display:block;font-weight:400;font-size:.78em;opacity:.85;white-space:normal;max-width:360px}
+
+/* 🔍 points communs : un panneau à droite du tableau (en bas sur un téléphone) */
+.bpb-panel{position:absolute;top:56px;right:12px;z-index:45;width:min(400px,calc(100% - 24px));max-height:calc(100% - 70px);display:flex;flex-direction:column;background:var(--ui-bg,#fff);color:var(--ui-ink,#111);border:2px solid var(--ui-ink,#111);box-shadow:5px 5px 0 var(--ui-blue,#055dff);box-sizing:border-box}
+.bpb-panel header{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:2px solid var(--ui-ink,#111)}
+.bpb-panel header h3{margin:0;font-size:15px;flex:1;min-width:0}
+.bpb-crits{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid var(--ui-line,#e3e5ea)}
+.bpb-chip{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ui-ink,#111);padding:2px 6px;font-size:12px;cursor:pointer;background:var(--ui-bg,#fff)}
+.bpb-chip:has(input:checked){background:var(--ui-soft,#eaf1ff)}
+.bpb-cplist{overflow:auto;padding:8px 10px;display:grid;gap:8px;min-height:0;flex:1}
+.bpb-find{border:2px dashed var(--ui-ink,#111);padding:6px 8px;display:grid;gap:2px;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.bpb-find.is-done{border-style:solid;opacity:.8}
+.bpb-find p{margin:0}.bpb-who{font-size:13px}
+.bpb-act{display:flex;gap:6px;justify-content:flex-end}.bpb-ok{color:#1a7f37;font-weight:700}
+.bpb-cplist footer{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding-top:4px}
+.bpb-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible}
+.bpb-preview line{stroke:#c92a2a;stroke-width:2.5;stroke-dasharray:6 6;stroke-linecap:round;opacity:.85}
+
+/* ⚖️ poids des indices, totaux */
+.h-bi > .bpb-w{position:absolute;right:4px;bottom:4px;z-index:3;font:700 13px/1 system-ui;letter-spacing:1px;padding:2px 5px;background:var(--ui-bg,#fff);color:#111;border:2px solid #111;cursor:pointer}
+.h-bi > .bpb-w:disabled{cursor:default;opacity:.85}
+.h-bi > .bpb-total{position:absolute;top:6px;right:8px;z-index:3;font:700 13px/1 system-ui;padding:4px 6px;background:#fff;color:#111;border:2px solid #111;box-shadow:2px 2px 0 var(--ui-blue,#055dff);pointer-events:none}
+.h-bi > .bpb-total.is-pour{border-color:#1a7f37}.h-bi > .bpb-total.is-contre{border-color:#c62828}
+
+/* 🔔 a changé */
+.h-bi > .bpb-chgbadge{position:absolute;top:-12px;left:-6px;z-index:4;font:700 12px/1 system-ui;padding:3px 6px;background:#fff1e0;color:#7a3d00;border:2px solid #b85c00;box-shadow:2px 2px 0 var(--ui-blue,#055dff);cursor:pointer;white-space:nowrap}
+.bpb-chghead{border-color:#b85c00 !important}
+.bpb-scroll{overflow-x:auto;max-width:100%}
+.bpb-diff{border-collapse:collapse;width:100%;font-size:14px}
+.bpb-diff th,.bpb-diff td{border:1px solid var(--ui-line,#e3e5ea);padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.bpb-chglist{margin:0;padding-left:18px;display:grid;gap:6px}
+
+/* ↗ verser dans l'enquête */
+.bpb-verser{display:grid;gap:4px}.bpb-verser h4{margin:8px 0 2px}
+.bpb-vrow{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;overflow-wrap:anywhere}
+.bpb-vrow.is-sent{opacity:.6}
+.bpb-leadlink{margin:4px 0}
+
+/* 🎤 notes, minuteur, vue présentateur */
+.bpb-notes{display:grid;gap:8px}
+.bpb-nrow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;border:2px solid var(--ui-ink,#111);padding:6px 8px;min-width:0}
+.bpb-nrow details{grid-column:1/-1}.bpb-nrow textarea{width:100%;box-sizing:border-box}
+.bpb-nn{font-weight:700;border:2px solid var(--ui-ink,#111);padding:0 6px}
+.bpb-min input,.bpb-plan input{width:64px}
+.bpb-plan{display:flex;flex-wrap:wrap;gap:10px}
+.h-bd-presentbar .bpb-ptimer{font:600 13px/1 system-ui;padding:4px 6px;white-space:nowrap}
+.bpb-ptimer.is-warn,.bpb-ptime.is-warn{color:#b85c00}.bpb-ptimer.is-over,.bpb-ptime.is-over{color:#c62828}
+.bpb-presenter{position:absolute;left:12px;bottom:64px;z-index:60;width:min(560px,calc(100% - 24px));max-height:calc(100% - 140px);overflow:auto;background:var(--ui-bg,#fff);color:var(--ui-ink,#111);border:2px solid var(--ui-ink,#111);box-shadow:5px 5px 0 var(--ui-blue,#055dff);box-sizing:border-box}
+.bpb-presenter .bpb-pv{display:grid;gap:8px;padding:10px;grid-template-columns:2fr 1fr}
+.bpb-presenter section{border:2px solid var(--ui-ink,#111);padding:6px 8px;min-width:0;overflow-wrap:anywhere}
+.bpb-presenter h3,.bpb-presenter h4{margin:0 0 4px;font-size:14px}
+.bpb-presenter .bpb-pvnotes,.bpb-presenter .bpb-pvbtns{grid-column:1/-1}
+.bpb-presenter .bpb-ptime{font-size:1.6em}
+.bpb-presenter .bpb-pvbtns{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0}
+.bpb-presenter .bpb-pvbtns button{font:inherit;font-size:13px;background:var(--ui-bg,#fff);color:var(--ui-ink,#111);border:2px solid var(--ui-ink,#111);box-shadow:2px 2px 0 var(--ui-blue,#055dff);padding:4px 8px;cursor:pointer}
+.bpb-presenter .bpb-pvbtns button:disabled{opacity:.45;cursor:default}
+
+/* 🗂 modèles */
+.bpb-tpls .h-bd-tpl{position:relative}
+.bpb-tpls em,.bpb-mrow em{font-style:normal;font-size:11px;font-weight:700;border:1px solid currentColor;padding:0 4px;margin-left:4px}
+.bpb-new{color:var(--ui-blue,#055dff)}.bpb-mod{color:#b85c00}.bpb-hid{color:var(--ui-muted,#666)}.bpb-mine{color:#1a7f37}
+.bpb-ask{border:2px solid var(--ui-ink,#111);box-shadow:4px 4px 0 var(--ui-blue,#055dff);padding:8px 10px;margin-top:8px}
+.bpb-ask h4{margin:0 0 6px}.bpb-askrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.bpb-mgrlink{margin:8px 0 0}
+.bpb-mgr{display:grid;gap:8px}
+.bpb-mgrbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bpb-mgrbar input[type=search]{flex:1 1 180px;min-width:0}
+.bpb-mrow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border:2px solid var(--ui-ink,#111);padding:6px 8px;min-width:0}
+.bpb-mrow.is-hidden{opacity:.6;border-style:dashed}
+.bpb-mico{font-size:20px}.bpb-mname{min-width:0;overflow-wrap:anywhere;display:grid}
+.bpb-macts{display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end}
+.bpb-tplbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 12px;background:#fff8d6;color:#5c4600;border-bottom:2px solid #111}
+.bpb-tplbar span{flex:1 1 220px;min-width:0;font-weight:600}
+.bpb-setmgr{margin:0 0 10px}
+
+@media (max-width:600px){
+    .bpb-panel{top:auto;bottom:8px;right:8px;left:8px;width:auto;max-height:60%}
+    .bpb-presenter{left:8px;right:8px;width:auto;bottom:60px}
+    .bpb-presenter .bpb-pv{grid-template-columns:1fr}
+    .bpb-mrow{grid-template-columns:auto 1fr}.bpb-macts{grid-column:1/-1;justify-content:flex-start}
+    .bpb-kinpair{grid-template-columns:1fr}
+}
+/* 📱 barre compacte (heritage-boards-plus-a.js) : le 🧩 à côté du ⋯ ; caché sur ordinateur */
+.bpb-cmore{display:none}
+/* (boards-plus-a.css cache tout le reste du haut avec !important : il faut plus précis) */
+.h-board.bpa-compact .h-board-headend>.bpb-cmore[data-bpb-cmore]:not(#bpb-none){display:inline-flex!important} /* :not(#…) : plus précis que la liste de boards-plus-a.css, quelle qu’elle soit */
+/* ▶ en présentation, la barre d'outils de gauche est cachée (editeurs.css) mais sa colonne reste : la scène prend toute la largeur */
+.h-board.is-present .h-board-main>.h-board-stage{grid-column:1/-1}
+.h-board.is-present .bpb-presenter{z-index:70}

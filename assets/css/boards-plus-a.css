@@ -1,0 +1,104 @@
+/* LCNDA — 🧩 Tableaux : ajouts « plus-a » (heritage-boards-plus-a.js) — maquette docs/design/tableaux-plus.html, cartes 1 à 3, 6 à 11, 18 à 22 */
+.bpa-press{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid var(--ui-blue,#2f6fed);border-radius:50%;pointer-events:none;z-index:30;animation:bpa-press .5s linear forwards}
+@keyframes bpa-press{from{transform:scale(.4);opacity:.4}to{transform:scale(1);opacity:1}}
+.h-bd-cmtby{font-weight:700}
+
+/* ⏷ filtres · 🎯 focus */
+.h-board-item.bpa-faded,[data-bi].bpa-faded{opacity:.18!important;filter:grayscale(1)}
+.bpa-focus [data-bi].bpa-dim{opacity:.28!important;pointer-events:none!important}
+.bpa-focusbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100% - 20px);padding:6px 10px;background:var(--ui-bg,#fff);color:var(--ui-ink,#111);border:2px solid #000;box-shadow:3px 3px 0 var(--ui-blue,#2f6fed);font-weight:700;font-size:13px}
+[data-bpa-filter].is-on{border-color:var(--ui-blue,#2f6fed)!important;color:var(--ui-blue,#2f6fed);font-weight:700}
+
+/* les petites fenêtres (filtres, minuteur) */
+.bpa-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:60;width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--ui-bg,#fff);color:var(--ui-ink,#111);border:2px solid #000;border-radius:0;box-shadow:4px 4px 0 var(--ui-blue,#2f6fed);font-size:13px;box-sizing:border-box}
+.bpa-pop header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bpa-frow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+.bpa-frow>span:first-child{font-weight:700;margin-right:2px}
+.bpa-chip,.bpa-seg button{border:1px solid #000;border-radius:0;background:transparent;color:inherit;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer;min-height:28px}
+.bpa-chip[aria-pressed="true"],.bpa-seg button[aria-pressed="true"],.bpa-seg button[aria-checked="true"]{background:var(--ui-blue,#2f6fed);color:#fff;border-color:#000;font-weight:700}
+.bpa-sw{padding:3px;width:28px}.bpa-sw i{display:block;width:100%;height:18px;border:1px solid #0004}
+.bpa-seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0}
+.bpa-seg>span{margin-right:6px;font-weight:700}
+.bpa-seg button+button{border-left:0}
+.bpa-tpop .ui-range,.bpa-tpop label{max-width:100%}
+
+/* ✒️ pression dans la barre du pinceau */
+.bpa-pbtn{white-space:nowrap}
+
+/* 🛡 le bandeau des vivants dans la fenêtre d'export */
+.bpa-priv{border:2px solid #000;border-left:6px solid #e08a00;padding:8px 10px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px;background:#fff8e6;color:#111}
+.bpa-priv p{margin:0}
+.bpa-priv .bpa-seg button{background:#fff}
+.bpa-priv .bpa-seg button[aria-checked="true"]{background:var(--ui-blue,#2f6fed);color:#fff}
+.bpa-xinfo{margin:4px 0;font-size:13px}
+
+/* ⏯ rejouer */
+.bpa-replay{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.bpa-replay>*{pointer-events:auto}
+.bpa-rshield{flex:1;pointer-events:auto;background:transparent}
+.bpa-rhead,.bpa-rbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--ui-bg,#fff);color:var(--ui-ink,#111);border:2px solid #000;box-shadow:3px 3px 0 var(--ui-blue,#2f6fed);margin:8px}
+.bpa-rhead{justify-content:space-between}
+.bpa-rbar{flex-direction:column;align-items:stretch}
+.bpa-rbar input[type=range]{width:100%}
+.bpa-rdates{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.bpa-rbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bpa-rinfo{font-weight:700;font-size:13px}
+
+/* 🔎 trouvailles dans tout le contenu */
+.bpa-scope{margin-top:8px}
+.bpa-found{margin:12px 0;display:flex;flex-direction:column;gap:10px}
+.bpa-found h3{margin:0;font-size:15px}
+.bpa-fboard{border:2px solid #000;box-shadow:3px 3px 0 var(--ui-blue,#2f6fed);background:var(--ui-bg,#fff);color:var(--ui-ink,#111);padding:8px 10px;min-width:0}
+.bpa-fboard header{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;overflow-wrap:anywhere}
+.bpa-fboard .bpa-n{margin-left:auto;border:1px solid #000;padding:0 6px;font-size:12px}
+.bpa-fboard ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.bpa-fhit{display:block;width:100%;text-align:left;background:transparent;border:0;border-left:3px solid transparent;color:inherit;font:inherit;font-size:13px;padding:4px 6px;cursor:pointer;overflow-wrap:anywhere}
+.bpa-fhit:hover,.bpa-fhit:focus-visible{border-left-color:var(--ui-blue,#2f6fed);background:#2f6fed14}
+.bpa-fk{font-weight:700;white-space:nowrap}
+.bpa-fhit mark{background:#ffe066;color:#111}
+
+/* 📐 mise en page */
+.bpa-form{display:flex;flex-direction:column;gap:10px}
+.bpa-form select{min-width:0}
+
+/* 📱 la barre compacte du téléphone */
+.bpa-bar,.bpa-topmore{display:none}
+.h-board.bpa-compact{display:flex!important;flex-direction:column!important}
+.h-board.bpa-compact>.h-board-head{order:1;flex-wrap:nowrap;gap:6px;padding:4px 8px}
+.h-board.bpa-compact>.h-board-main{order:2;flex:1 1 auto;min-height:0}
+.h-board.bpa-compact>.h-board-main.h-board-main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.h-board.bpa-compact>.h-board-main>.h-board-stage{grid-column:1/-1!important;grid-row:1/-1!important;min-width:0}
+.h-board.bpa-compact>.h-board-toolbar{order:3;display:flex;flex-wrap:nowrap;overflow-x:auto;padding:2px 6px;min-height:0;border-top:1px solid #0003}
+.h-board.bpa-compact>.h-board-toolbar>:not([data-bd-opts]):not([data-bd-add]){display:none!important}
+.h-board.bpa-compact>.h-board-toolbar>[data-bd-opts]:empty{display:none}
+.h-board.bpa-compact>.bpa-bar{order:4;display:flex}
+.h-board.bpa-compact>.ed-status{display:none!important}
+.h-board.bpa-compact .h-bd-rail,.h-board.bpa-compact .h-board-inspector,.h-board.bpa-compact .h-board-owner,.h-board.bpa-compact .h-board-links,.h-board.bpa-compact .h-board-path,.h-board.bpa-compact .h-board-state,.h-board.bpa-compact [data-bd-redo],.h-board.bpa-compact .h-board-headend>:not(.bpa-topmore):not(.bpb-cmore):not([data-bd-close]):not([data-bd-save]):not(.h-bd-menuwrap){display:none!important}
+/* 💾 reste en haut (une icône) ; le vrai « ＋ Ajouter » de la barre d'outils se pose sur la case ＋ de la barre du bas */
+.h-board.bpa-compact [data-bd-save]{font-size:0!important;padding:4px 8px!important;min-width:36px}
+.h-board.bpa-compact [data-bd-save]::before{content:'💾';font-size:16px}
+.h-board.bpa-compact{position:relative}
+.h-board.bpa-compact>.h-board-toolbar{position:static}
+.h-board.bpa-compact>.h-board-toolbar>[data-bd-add]{display:flex!important;position:absolute;z-index:6;bottom:calc(2px + env(safe-area-inset-bottom,0px));left:calc(2px + (100% - 4px) * 5 / 7);width:calc((100% - 4px) / 7);height:48px;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin:0;padding:2px;border:0;border-radius:0;background:transparent;color:var(--ui-ink,#111);font-size:10px;box-shadow:none;min-width:0}
+.h-board.bpa-compact>.h-board-toolbar>[data-bd-add] span{font-size:19px;font-weight:700;line-height:1}
+.h-board.bpa-compact .bpa-bar [data-bpa-add]{visibility:hidden}
+:root[data-theme="dark"] .h-board.bpa-compact>.h-board-toolbar>[data-bd-add]{color:#e8e8e8}
+.h-board.bpa-compact .h-board-headend>.h-bd-menuwrap{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden}
+.h-board.bpa-compact .h-board-title{flex:1 1 auto;min-width:0}
+.h-board.bpa-compact .h-board-name{width:100%;min-width:0}
+.h-board.bpa-compact .bpa-topmore{display:inline-flex}
+.h-board.bpa-compact .h-board-headtools{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden} /* gardés (leurs boutons servent au ⋯), sans prendre de place ; leurs fenêtres s'ouvrent en bas, fixes */
+.h-board.bpa-compact :is(.h-board-headtools,.h-board-headend) :is(.h-bd-pop,.h-bd-search,.bpa-pop,.h-bd-layers,[role=dialog],[role=menu]){visibility:visible;position:fixed;left:8px;right:8px;top:auto;bottom:76px;width:auto;max-width:none;max-height:60vh;overflow:auto;z-index:80}
+.bpa-bar{justify-content:space-around;align-items:stretch;gap:0;border-top:2px solid #000;background:var(--ui-bg,#fff);color:var(--ui-ink,#111);padding:2px 2px calc(2px + env(safe-area-inset-bottom,0px))}
+.bpa-bar button{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px}
+.bpa-bar button b{font-size:19px;line-height:1}
+.bpa-bar button small{font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bpa-bar button.is-on{background:var(--ui-blue,#2f6fed);color:#fff}
+
+/* sombre */
+:root[data-theme="dark"] .bpa-pop,:root[data-theme="dark"] .bpa-focusbar,:root[data-theme="dark"] .bpa-rhead,:root[data-theme="dark"] .bpa-rbar,:root[data-theme="dark"] .bpa-fboard,:root[data-theme="dark"] .bpa-bar{background:#242424;color:#e8e8e8;border-color:#000}
+:root[data-theme="dark"] .bpa-chip,:root[data-theme="dark"] .bpa-seg button{border-color:#8a8a8a}
+:root[data-theme="dark"] .bpa-priv{background:#3a2e12;color:#f2e6cc}
+:root[data-theme="dark"] .bpa-priv .bpa-seg button{background:#242424;color:#e8e8e8}
+:root[data-theme="dark"] .bpa-priv .bpa-seg button[aria-checked="true"]{background:var(--ui-blue,#2f6fed);color:#fff}
+@media (prefers-reduced-motion:reduce){.bpa-press{animation:none}}

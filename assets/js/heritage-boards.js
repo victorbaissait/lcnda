@@ -162,6 +162,7 @@
     const seeded = seed => { let s = 0; for (const c of String(seed)) s = (s * 31 + c.charCodeAt(0)) % 2147483647; s = s || 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
     /** Le dessin d'un trait à main levée, selon son pinceau */
     function drawSvg(it) {
+        if (it.pw?.length > 1 && ext.boardsPlusA?.pressureSvg) { const ps = ext.boardsPlusA.pressureSvg(it); if (ps) return ps; } // 🖊 trait au stylet sensible à la pression (heritage-boards-plus-a.js)
         const hard = it.hard ?? 100;
         if (hard < 100 && (it.sw || 3) > 0) { const sd = ((it.sw || 3) * (100 - hard) / 220).toFixed(2), fid = 'bdh-' + String(it.id || 'x').replace(/[^\w-]/g, ''); return `<defs><filter id="${fid}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${sd}"/></filter></defs><g filter="url(#${fid})">${drawSvg({...it, hard: 100})}</g>`; }
         const pts = it.points || [], c = it.color || '#111', sw = it.sw || 3, b = it.brush || 'pen';
@@ -861,6 +862,7 @@
         function save() { saveChain = saveChain.then(save1, save1); return saveChain; }
         const saveNow = () => { clearTimeout(saveT); status('Enregistrement…'); return save(); };
         async function save1() {
+            if (ext.boardsPlusA?.holdSave?.(root)) return; // ⏯ pendant le rejeu, le tableau montré n'est pas le vrai : rien n'est enregistré (heritage-boards-plus-a.js)
             clearTimeout(thumbT);
             let thumb = '';
             if (Date.now() - (save.lastThumb || 0) > 8000) { try { thumb = await thumbnail(320, 200); save.lastThumb = Date.now(); } catch (_) {} }
@@ -881,7 +883,7 @@
         }
         // ── miniature (et image PNG) : les éléments redessinés sur un canevas ──
         async function thumbnail(W, H, scale0 = 0, type = 'image/png', onlySel = false) {
-            const items = (onlySel && sel.size ? items0().filter(i => sel.has(i.id)) : items0()).filter(i => !hiddenIds.has(i.id)); // masqué : ni dessiné, ni compté dans le cadrage
+            const items = (ext.boardsPlusA?.exportList || (l => l))((onlySel && sel.size ? items0().filter(i => sel.has(i.id)) : items0()).filter(i => !hiddenIds.has(i.id))); // masqué : ni dessiné, ni compté dans le cadrage ; 🛡 vivants masqués, une partie du tableau (heritage-boards-plus-a.js)
             const bb = bbox(items) || {x: 0, y: 0, w: W, h: H};
             const k = scale0 || Math.min(W / (bb.w + 40), H / (bb.h + 40));
             const cw = scale0 ? Math.ceil((bb.w + 80) * k) : W, ch = scale0 ? Math.ceil((bb.h + 80) * k) : H;
@@ -922,7 +924,8 @@
                 } else if (it.type === 'draw') {
                     const sx = it.w / (it.vw || it.w), sy = it.h / (it.vh || it.h);
                     x.translate(it.x, it.y); x.scale(sx, sy); x.strokeStyle = it.color || '#111'; x.lineWidth = it.sw || 3; x.lineCap = 'round'; x.lineJoin = 'round'; if (it.brush === 'highlight') x.globalAlpha = .38;
-                    if (['fountain', 'calligraphy', 'brushstroke'].includes(it.brush) && (it.points || []).length > 1) { x.fillStyle = it.color || '#111'; x.fill(new Path2D(ribbon(it.points, it.sw || 3, it.brush))); }
+                    if (it.pw?.length > 1 && ext.boardsPlusA?.pressurePath) { x.fillStyle = it.color || '#111'; x.fill(new Path2D(ext.boardsPlusA.pressurePath(it))); } // 🖊 pression (heritage-boards-plus-a.js)
+                    else if (['fountain', 'calligraphy', 'brushstroke'].includes(it.brush) && (it.points || []).length > 1) { x.fillStyle = it.color || '#111'; x.fill(new Path2D(ribbon(it.points, it.sw || 3, it.brush))); }
                     else if (it.brush === 'fill') { x.fillStyle = it.color || '#111'; x.fill(new Path2D(smooth(it.points || []) + ' Z')); }
                     else { if (it.brush === 'watercolor') x.globalAlpha = .5; if (it.brush === 'dotted') x.setLineDash([0.1, (it.sw || 3) * 2.2]); x.stroke(new Path2D(smooth(it.points || []))); }
                 } else if (it.type === 'line') {
@@ -1171,6 +1174,15 @@
             if (['move', 'resize', 'erase'].includes(d.kind)) commit();
         };
         stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+        // ✋ un 2ᵉ doigt arrive (pincer, glisser à deux doigts) : ce que le 1er doigt commençait est défait, sans trace (heritage-boards-plus-a.js)
+        const cancelDrag = () => {
+            const d = drag; if (!d) return; drag = null; cancelAnimationFrame(edgeRaf); edgeRaf = 0; edgeEv = null; root.querySelector('[data-bd-marquee]').hidden = true; guides.innerHTML = '';
+            const gone = d.kind === 'draw' ? d.d : d.kind === 'newshape' ? d.it : d.kind === 'end' && d.fresh ? d.line : null; if (gone) items = items.filter(i => i !== gone);
+            if (d.kind === 'move') endMoveFrame();
+            (d.start || []).forEach(s0 => { const it = byId(s0.id); if (it) Object.assign(it, {x: s0.x, y: s0.y}, s0.w ? {w: s0.w, h: s0.h} : {}, s0.pts ? {points: s0.pts} : {}); });
+            if (d.dupOrig) { const ids = new Set(d.start.map(s0 => s0.id)); items = items.filter(i => !ids.has(i.id)); sel = new Set(d.dupOrig); }
+            render();
+        };
         function eraseAt(e) {
             if (eraserMode === 'stroke') {
                 const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-bi]'), it = el && byId(el.dataset.bi);
@@ -1267,7 +1279,7 @@
             items.push(l); sel = new Set([l.id]); render(); commit();
             if (ask) setTimeout(() => inspector.querySelector('[data-bd-str="text"]')?.focus(), 60);
         }
-        const filLabel = (from, to, anchor) => window.LCNDA_UI.menuAt(anchor || stage, [...FIL_LABELS.map(l => ({icon: '🧵', label: i18n(l), run: () => makeFil(from, to, i18n(l))})), '-', {icon: '✏️', label: i18n('Autre (à écrire)…'), run: () => makeFil(from, to, '', true)}], {title: i18n('🧵 Fil rouge')});
+        const filLabel = (from, to, anchor) => ext.boardsPlusB?.filMenu?.(from, to, anchor || stage, makeFil) || window.LCNDA_UI.menuAt(anchor || stage, [...FIL_LABELS.map(l => ({icon: '🧵', label: i18n(l), run: () => makeFil(from, to, i18n(l))})), '-', {icon: '✏️', label: i18n('Autre (à écrire)…'), run: () => makeFil(from, to, '', true)}], {title: i18n('🧵 Fil rouge')}); // 🧵 entre deux fiches : la parenté calculée d'abord (heritage-boards-plus-b.js)
         function placeCompare(two) {
             const [a, b2] = two, s0 = (i, n) => i.type === 'webimage' ? {['url' + n]: i.url} : {['media_id' + n]: i.media_id}, bb = bbox(two);
             place({type: 'compare', title: i18n('Deux actes côte à côte'), ...s0(a, ''), ...s0(b2, '2'), w: 680, h: 400}, [bb.x + bb.w / 2, bb.y + bb.h + 230]);
@@ -2061,6 +2073,13 @@
         // 🪄 v4a (heritage-boards-v4a.js) : relier les fiches posées, ranger, vue Kanban, votes, liens vers le tableau ou un élément
         Object.assign(ext.boardsInternals.current, {v4a: {get items() { return items; }, render, commit, ro, kiosk: kioskOn, isLocked: () => boardLocked, sel: () => [...sel], setSel: ids => { sel = new Set(ids); }, byId, topZ, uid, personData, focusOn, freeSpot, toWorld, root, stage, layer: () => activeLayer, hidden: id0 => hiddenIds.has(id0)}});
         ext.boardsV4a?.opened?.(ext.boardsInternals.current);
+        // ➕ plus-a (heritage-boards-plus-a.js) : gestes au doigt, stylet, barre de téléphone, exports en plus, filtres, minuteur réglable, rejeu, focus, mise en page
+        Object.assign(ext.boardsInternals.current, {plusA: {view, applyView, zoomAt, fitAll, cancelDrag, get drag() { return drag; }, setItems: l => { items = l; }, undo: () => restore(hpos - 1), thumbnail, bbox, framed, els, media, steps: () => steps, hiddenIds: () => hiddenIds,
+            baseState: () => history[hpos], timerStart: m => tmStart(m), timerShow: () => { if (tmBtn) tmShow(); }, timerOn: () => !!tm, saveNow, tool: () => tool, setTool, title: boardTitle, place}});
+        ext.boardsPlusA?.opened?.(ext.boardsInternals.current);
+        // 🧵 plus-b (heritage-boards-plus-b.js) : fil qui calcule, points communs, modèles, notes du présentateur, verser dans l'enquête, fiche qui a changé
+        Object.assign(ext.boardsInternals.current, {plusB: {board: b, steps: () => steps, queueSave, glideTo, makeFil, thumbnail, bbox, hiddenIds: () => hiddenIds, saveNow, title: boardTitle, els, place}});
+        ext.boardsPlusB?.opened?.(ext.boardsInternals.current);
         // ── « Ajouter » : tout ce qu'on peut poser ──
         function addMenu() {
             if (noAdd()) return;
@@ -2324,9 +2343,10 @@
                     {id: 'file', label: i18n('💾 Fichier léger'), hint: i18n('sans les photos : petit, pour garder une copie'), ext: 'lcnda-tableau.json', run: o => exportFile(false, o.filename)},
                     {id: 'file2', label: i18n('💾 Fichier complet'), hint: used ? i18n('avec {n} : pour une autre base', {n: A().plural(used, 'photo')}) : i18n('pareil : pas de photo de l’app'), ext: 'lcnda-tableau.json', quality: false, run: o => exportFile(true, o.filename)}]),
             ];
-            UI.openExportDialog({title: fileBase() + (onlySel ? ' ' + i18n('(sélection)') : ''), defaultName: fileBase() + (onlySel ? ' ' + i18n('(sélection)') : ''), quality: 300, saveCopy: !!A().importMediaFile,
+            const plusA = ext.boardsPlusA?.exportExtras?.(ext.boardsInternals.current, onlySel) || {}; // 🛡 le bandeau des vivants et fiches confidentielles (heritage-boards-plus-a.js)
+            UI.openExportDialog({title: fileBase() + (onlySel ? ' ' + i18n('(sélection)') : ''), defaultName: fileBase() + (onlySel ? ' ' + i18n('(sélection)') : ''), quality: 300, saveCopy: !!A().importMediaFile, fields: plusA.fields, checks: plusA.checks, onPick: plusA.onPick,
                 info: onlySel ? A().plural(sel.size, 'élément choisi', 'éléments choisis') : A().plural(items.length, 'élément'),
-                preview: () => thumbnail(360, 240, 0, 'image/png', onlySel), formats,
+                preview: () => thumbnail(360, 240, 0, 'image/png', onlySel), formats: [...formats, ...(plusA.formats || [])],
                 // + WebP (et PDF de la sélection), 📤 le tableau en image vers un outil de l'app (Mise en page, Présentation, Montage…) : la fenêtre d'export commune (app-fiche-exports.js)
                 content: {kind: 'image', title: fileBase(), image: async (mime, o) => (await fetch(await boardImage(mime, Number(o?.quality) || 150, onlySel))).blob()}});
         }
@@ -2338,7 +2358,9 @@
         }
         // ⤓ Exporter ▾ : un seul menu (tout le tableau, la sélection, en faire un modèle)
         async function exportMenu(btn) {
-            popMenu(btn, [['all', i18n('⤓ Exporter le tableau… (PDF, image, impression, fichier)')], ['sel', i18n('⤓ Exporter la sélection en image…'), !sel.size], ...(ext.sendTo ? ['-', ['send', i18n('📤 Envoyer le tableau en image vers…')]] : []), '-', ['tpl', i18n('⭐ En faire un modèle (pour les nouveaux tableaux)')]], k => {
+            popMenu(btn, [['all', i18n('⤓ Exporter le tableau… (PDF, image, impression, fichier)')], ['sel', i18n('⤓ Exporter la sélection en image…'), !sel.size], ...(ext.sendTo ? ['-', ['send', i18n('📤 Envoyer le tableau en image vers…')]] : []), ...(ext.boardsPlusA?.exportMenuRows?.() || []), ...(ext.boardsPlusB?.exportMenuRows?.() || []), '-', ['tpl', i18n('⭐ En faire un modèle (pour les nouveaux tableaux)')]], k => {
+                if (ext.boardsPlusA?.exportMenuPick?.(k, btn)) return; // 📐 Améliorer dans l'atelier de mise en page (heritage-boards-plus-a.js)
+                if (ext.boardsPlusB?.exportMenuPick?.(k, btn)) return; // 🎞 une diapo par étape vers la Présentation (heritage-boards-plus-b.js)
                 if (k === 'tpl') return saveTemplate();
                 if (k === 'send') return sendBoardImage(btn);
                 openExport(k === 'sel');
@@ -2446,6 +2468,8 @@
             }
             cancelAnimationFrame(mmRaf); mmRaf = requestAnimationFrame(drawMinimap);
             ext.boardsV4a?.afterRender?.(root); // 👍 les votes (heritage-boards-v4a.js)
+            ext.boardsPlusA?.afterRender?.(root); // ⏷ filtres, 🎯 focus (heritage-boards-plus-a.js)
+            ext.boardsPlusB?.afterRender?.(root); // 🔔 a changé, ⚖️ poids et totaux, 🌳 chemin sous le fil (heritage-boards-plus-b.js)
         }
         root.querySelector('[data-bd-hypcount]').addEventListener('click', () => {
             const todo = items.filter(i => i.hyp === 'todo' && !hiddenIds.has(i.id)).sort((a, b2) => a.y - b2.y || a.x - b2.x);
@@ -2456,17 +2480,18 @@
         function cmtBubble(it) {
             const l = it.cmt || []; if (!l.length) return '';
             const open = l.filter(c => !c.done);
-            return `<button type="button" class="h-bi-cmt ${open.length ? '' : 'is-done'}" data-bd-cmt title="${esc(l.map(c => (c.done ? '✓ ' : '') + (c.w ? c.w + ' : ' : '') + c.t).join('\n'))}">💬 ${open.length ? `${esc(open[0].w || 'Note')}${open.length > 1 ? ` +${open.length - 1}` : ''}` : '✓'}</button>`;
+            return `<button type="button" class="h-bi-cmt ${open.length ? '' : 'is-done'}" data-bd-cmt title="${esc(l.map(c => (c.done ? '✓ ' : '') + (c.by ? c.by + ' · ' : '') + (c.w ? c.w + ' : ' : '') + c.t).join('\n'))}">💬 ${open.length ? `${esc(open[0].w || 'Note')}${open.length > 1 ? ` +${open.length - 1}` : ''}` : '✓'}</button>`;
         }
         function commentsDialog(it) {
             const words = () => P().cmtWords || [i18n('À vérifier'), i18n('Question'), i18n('Idée')];
-            const list = () => (it.cmt || []).length ? (it.cmt || []).map((c, i) => `<article class="h-bd-cmtrow ${c.done ? 'is-done' : ''}"><label class="checkbox-line" title="${esc(i18n('Réglé'))}"><input type="checkbox" data-cdone="${i}" ${c.done ? 'checked' : ''}></label><div data-i18n-off>${c.w ? `<span class="h-bd-cmtword">${esc(c.w)}</span>` : ''} ${esc(c.t)}<small class="muted">${esc(String(c.at || '').slice(0, 16).replace('T', ' '))}</small></div><button type="button" class="h-bd-unlink" data-cdel="${i}" title="${esc(i18n('Supprimer'))}" aria-label="${esc(i18n('Supprimer'))}">×</button></article>`).join('') : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📝</span><span class="empty-line-text">${esc(i18n('Pas encore de commentaire sur cet élément.'))}</span></p>`;
+            const list = () => (it.cmt || []).length ? (it.cmt || []).map((c, i) => `<article class="h-bd-cmtrow ${c.done ? 'is-done' : ''}"><label class="checkbox-line" title="${esc(i18n('Réglé'))}"><input type="checkbox" data-cdone="${i}" ${c.done ? 'checked' : ''}></label><div data-i18n-off>${c.by ? `<b class="h-bd-cmtby">${esc(c.by)}</b> · ` : ''}${c.w ? `<span class="h-bd-cmtword">${esc(c.w)}</span>` : ''} ${esc(c.t)}<small class="muted">${esc(String(c.at || '').slice(0, 16).replace('T', ' '))}</small></div><button type="button" class="h-bd-unlink" data-cdel="${i}" title="${esc(i18n('Supprimer'))}" aria-label="${esc(i18n('Supprimer'))}">×</button></article>`).join('') : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📝</span><span class="empty-line-text">${esc(i18n('Pas encore de commentaire sur cet élément.'))}</span></p>`;
             const wordSel = () => `<select data-cword>${words().map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('')}<option value="">${esc(i18n('(sans mot)'))}</option><option value="__new">${esc(i18n('＋ un autre mot…'))}</option></select>`;
             const save0 = () => { sigs.delete(it.id); render(); commit(); };
             ext.openDialog({eyebrow: 'TABLEAU', title: '💬 Commentaires', submitLabel: 'Fermer', onSubmit: () => true,
                 body: `<div class="h-bd-cmts"><div data-clist>${list()}</div><div class="h-bd-cmtnew"><span data-cwordbox>${wordSel()}</span><input data-cnewword placeholder="Ton mot (ex. « Piste », « Archives »)" maxlength="30" hidden><textarea data-ctext rows="2" placeholder="Ton commentaire…" maxlength="2000"></textarea><button type="button" class="button small" data-cadd>Ajouter</button></div>
                     <details class="h-bd-cmtwords"><summary>Mes mots</summary><p class="muted">Les mots proposés pour les bulles (tu en ajoutes avec « ＋ un autre mot… »).</p><div data-cwords></div></details></div>`,
                 onOpen: d => {
+                    ext.boardsPlusA?.commentsOpened?.(d); // 💬 « Écrire en tant que… » (heritage-boards-plus-a.js)
                     const refresh = () => { d.querySelector('[data-clist]').innerHTML = list(); d.querySelector('[data-cwords]').innerHTML = words().map(w => `<span class="h-bd-chip">${esc(w)}<button type="button" data-cwdel="${esc(w)}" title="${esc(i18n('Retirer ce mot'))}" aria-label="${esc(i18n('Retirer'))}">×</button></span>`).join(''); };
                     refresh();
                     d.addEventListener('change', e => {
@@ -2481,7 +2506,8 @@
                             let w = d.querySelector('[data-cword]').value; const t = d.querySelector('[data-ctext]').value.trim();
                             if (w === '__new') { w = d.querySelector('[data-cnewword]').value.trim(); if (w && !words().includes(w)) { const p = JSON.parse(JSON.stringify(P())); p.cmtWords = [...(p.cmtWords || []), w]; KIT().savePrefs?.(p); } }
                             if (!t && !w) return window.LCNDA_UI.fail(d.querySelector('[data-ctext]'), i18n('Écris un commentaire ou choisis un mot.'));
-                            it.cmt = [...(it.cmt || []), {id: uid(), w, t, done: false, at: new Date().toISOString()}];
+                            const by = ext.boardsPlusA?.commentBy?.(d) || ''; // 💬 le prénom, gardé sur cet ordinateur (heritage-boards-plus-a.js)
+                            it.cmt = [...(it.cmt || []), {id: uid(), w, t, done: false, at: new Date().toISOString(), ...(by ? {by} : {})}];
                             d.querySelector('[data-ctext]').value = ''; d.querySelector('[data-cnewword]').value = ''; d.querySelector('[data-cwordbox]').innerHTML = wordSel(); d.querySelector('[data-cnewword]').hidden = true;
                             save0(); refresh();
                         }
@@ -2685,6 +2711,7 @@
                 onSubmit: form => {
                     const its = (form.elements.only?.checked ? selItems() : items).map(clone).map(i => { if (form.elements.empty.checked && i.type !== 'frame' && 'text' in i && ['note', 'text', 'shape'].includes(i.type)) i.text = ''; delete i.cmt; return i; });
                     const tpl = {id: 't' + Date.now().toString(36), name: form.elements.name.value.trim() || i18n('Mon modèle'), icon: form.elements.icon.value.trim() || '⭐', hint: form.elements.hint.value.trim(), items: its, bg, bgColor, bgPattern, layers: clone(layers)};
+                    if (ext.boardsPlusB?.saveTemplate) { ext.boardsPlusB.saveTemplate(tpl); return; } // ⚙️ « mes modèles » gardés dans la généalogie (heritage-boards-plus-b.js)
                     const list = myTemplates(); list.push(tpl);
                     try { localStorage.setItem(TPL_KEY, JSON.stringify(list)); } catch (_) { toast(i18n('Modèle trop lourd pour être gardé (des formes faites d’une image ?).'), 'error'); return false; }
                     toast(i18n('Modèle « {name} » enregistré : il est dans « Nouveau tableau ».', {name: tpl.name}));
@@ -2819,7 +2846,8 @@
         // ── présenter : un parcours d'étapes (des vues gardées) que le tableau suit en zoomant ──
         const stepRect = () => { const r = stage.getBoundingClientRect(); return {x: -view.x / view.k, y: -view.y / view.k, w: r.width / view.k, h: r.height / view.k}; };
         function presentMenu(btn) {
-            popMenu(btn, [['play', steps.length ? i18n('▶ Lancer la présentation ({n})', {n: plural(steps.length, 'étape')}) : i18n('▶ Lancer la présentation')], '-', ['addview', i18n('＋ La vue actuelle comme étape')], ['addsel', i18n('＋ La sélection comme étape'), !sel.size], ['frames', i18n('＋ Une étape par cadre'), !items.some(i => i.type === 'frame')], '-', ['manage', i18n('☰ Les étapes (renommer, ordre…)'), !steps.length]], k => {
+            popMenu(btn, [['play', steps.length ? i18n('▶ Lancer la présentation ({n})', {n: plural(steps.length, 'étape')}) : i18n('▶ Lancer la présentation')], '-', ['addview', i18n('＋ La vue actuelle comme étape')], ['addsel', i18n('＋ La sélection comme étape'), !sel.size], ['frames', i18n('＋ Une étape par cadre'), !items.some(i => i.type === 'frame')], '-', ['manage', i18n('☰ Les étapes (renommer, ordre…)'), !steps.length], ...(ext.boardsPlusB?.presentMenuRows?.() || [])], k => {
+                if (ext.boardsPlusB?.presentMenuPick?.(k)) return; // 🎤 notes pour moi, minutes, vue présentateur (heritage-boards-plus-b.js)
                 if (k === 'play') return present();
                 if (k === 'manage') return stepsDialog();
                 if (ro()) return;
@@ -2857,13 +2885,14 @@
             const saved = {...view}; let n = 0;
             sel.clear(); render(); root.classList.add('is-present');
             const bar = document.createElement('div'); bar.className = 'h-bd-presentbar'; stage.appendChild(bar);
-            const show = () => { bar.innerHTML = `<button type="button" data-pv="-1" ${n ? '' : 'disabled'} title="${esc(i18n('Étape d’avant'))}" data-shortcut="←">◀</button><span><strong data-i18n-off>${esc(list[n].name || '')}</strong> <small>${n + 1} / ${list.length}</small></span><button type="button" data-pv="1" ${n < list.length - 1 ? '' : 'disabled'} title="${esc(i18n('Étape suivante'))}" data-shortcut="${esc(i18n('→ ou Espace'))}">▶</button><button type="button" data-pend title="${esc(i18n('Quitter'))}" data-shortcut="${esc(i18n('Échap'))}">✕</button>`; setTimeout(() => glideTo(list[n]), 30); };
+            const show = () => { bar.innerHTML = `<button type="button" data-pv="-1" ${n ? '' : 'disabled'} title="${esc(i18n('Étape d’avant'))}" data-shortcut="←">◀</button><span><strong data-i18n-off>${esc(list[n].name || '')}</strong> <small>${n + 1} / ${list.length}</small></span><button type="button" data-pv="1" ${n < list.length - 1 ? '' : 'disabled'} title="${esc(i18n('Étape suivante'))}" data-shortcut="${esc(i18n('→ ou Espace'))}">▶</button><button type="button" data-pend title="${esc(i18n('Quitter'))}" data-shortcut="${esc(i18n('Échap'))}">✕</button>`; setTimeout(() => glideTo(list[n]), 30); ext.boardsPlusB?.presentShow?.(bar, n, list); }; // ⏱ minuteur dans la barre, 🎤 vue présentateur (heritage-boards-plus-b.js)
             let over = false;
             const onFs = () => { if (!document.fullscreenElement) end(); }; // Échap quitte d'abord le plein écran : la présentation s'arrête aussi
-            const end = () => { if (over) return; over = true; document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('keydown', key, true); bar.remove(); root.classList.remove('is-present'); Object.assign(view, saved); setTimeout(applyView, 30); try { document.fullscreenElement && document.exitFullscreen(); } catch (_) {} };
+            const end = () => { if (over) return; over = true; ext.boardsPlusB?.presentEnd?.(); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('keydown', key, true); bar.remove(); root.classList.remove('is-present'); Object.assign(view, saved); setTimeout(applyView, 30); try { document.fullscreenElement && document.exitFullscreen(); } catch (_) {} };
             const key = e => { if (!root.isConnected) return end(); const k = e.key; if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(k)) { e.preventDefault(); e.stopImmediatePropagation(); if (n < list.length - 1) { n++; show(); } } else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); e.stopImmediatePropagation(); if (n) { n--; show(); } } else if (k === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); end(); } else e.stopImmediatePropagation(); };
             bar.addEventListener('click', e => { const b0 = e.target.closest('[data-pv]'); if (b0) { n = Math.max(0, Math.min(list.length - 1, n + Number(b0.dataset.pv))); show(); } if (e.target.closest('[data-pend]')) end(); });
             bar.addEventListener('pointerdown', e => e.stopPropagation());
+            ext.boardsPlusB?.presentStart?.({list, getN: () => n, go: i => { n = Math.max(0, Math.min(list.length - 1, i)); show(); }, end: () => end(), bar}); // 🎤 (heritage-boards-plus-b.js)
             window.addEventListener('keydown', key, true);
             try { root.requestFullscreen?.().then(() => document.addEventListener('fullscreenchange', onFs)).catch(() => {}); } catch (_) {}
             show();
@@ -2871,11 +2900,14 @@
         root.querySelector('[data-bd-present]').addEventListener('click', e => presentMenu(e.currentTarget));
         // ── ⏱ minuteur de séance : 25 minutes (en pause d'un clic) ; à la fin, ce qui a été ajouté ou changé (d'après l'historique ↶) ──
         let tm = null; const tmBtn = root.querySelector('[data-bd-timer]');
-        const tmShow = () => { const s0 = tm ? Math.max(0, Math.ceil(tm.left / 1000)) : 1500; tmBtn.textContent = `${tm?.paused ? '⏸' : '⏱'} ${Math.floor(s0 / 60)}:${String(s0 % 60).padStart(2, '0')}`; tmBtn.classList.toggle('is-on', !!tm); };
+        const tmMin = () => ext.boardsPlusA?.timerMinutes?.() || 25; // ⏱ la durée : de 5 à 90 min, la dernière choisie (heritage-boards-plus-a.js)
+        const tmShow = () => { const s0 = tm ? Math.max(0, Math.ceil(tm.left / 1000)) : tmMin() * 60; tmBtn.textContent = `${tm?.paused ? '⏸' : '⏱'} ${Math.floor(s0 / 60)}:${String(s0 % 60).padStart(2, '0')}`; tmBtn.classList.toggle('is-on', !!tm); };
         const tmTick = () => { if (!root.isConnected) { clearInterval(tm?.iv); tm = null; return; } if (!tm || tm.paused) return; const now = Date.now(); tm.left -= now - tm.last; tm.last = now; tmShow(); if (tm.left <= 0) tmEnd(); };
         function tmEnd() {
-            const t0 = tm; clearInterval(t0.iv); tm = null; tmShow();
-            const h0 = JSON.parse(t0.base || '{}'), old = new Map((Array.isArray(h0) ? h0 : h0.items || []).map(i => [i.id, JSON.stringify(i)]));
+            const t0 = tm; clearInterval(t0.iv); tm = null; tmShow(); ext.boardsPlusA?.timerEnd?.(); tmSummary(t0.base); // timerEnd : le petit son, si choisi
+        }
+        function tmSummary(base) { // le résumé de fin de séance (aussi pour le minuteur réglable de heritage-boards-plus-a.js)
+            const h0 = JSON.parse(base || '{}'), old = new Map((Array.isArray(h0) ? h0 : h0.items || []).map(i => [i.id, JSON.stringify(i)]));
             const name = i => String(i.title || i.text || i.label || '').replace(/<[^>]*>/g, '').trim().slice(0, 70) || i18n({note: 'Note', text: 'Texte', shape: 'Forme', line: 'Trait', media: 'Média', person: 'Fiche', frame: 'Cadre', columns: 'Colonnes'}[i.type] || 'Élément');
             const added = items.filter(i => !old.has(i.id)), changed = items.filter(i => old.has(i.id) && old.get(i.id) !== JSON.stringify(i)), gone = [...old.keys()].filter(k => !byId(k)).length;
             const rows = (l, ic) => l.slice(0, 40).map(i => `<li><button type="button" class="h-bd-tmrow" data-tmgo="${esc(i.id)}">${ic} <span data-i18n-off>${esc(name(i))}</span></button></li>`).join('');
@@ -2884,9 +2916,10 @@
                 onOpen: d => d.addEventListener('click', e => { const g = e.target.closest('[data-tmgo]'); const it = g && byId(g.dataset.tmgo); if (it) { d.close(); sel = new Set([it.id]); render(); focusOn([it]); } })});
         }
         tmBtn?.addEventListener('click', () => {
-            if (!tm) { tm = {left: 25 * 60000, last: Date.now(), paused: false, base: history[hpos], iv: setInterval(tmTick, 1000)}; tmShow(); toast(i18n('⏱ Séance de 25 minutes : c’est parti.')); return; }
-            popMenu(tmBtn, [['pause', i18n(tm.paused ? '▶ Reprendre' : '⏸ Mettre en pause')], ['end', i18n('⏹ Finir la séance maintenant')]], k => { if (!tm) return; if (k === 'pause') { tm.paused = !tm.paused; tm.last = Date.now(); tmShow(); } if (k === 'end') tmEnd(); });
+            if (!tm) { tmStart(tmMin()); return; }
+            popMenu(tmBtn, [['pause', i18n(tm.paused ? '▶ Reprendre' : '⏸ Mettre en pause')], ['end', i18n('⏹ Finir la séance maintenant')], ...(ext.boardsPlusA?.timerRows?.() || [])], k => { if (!tm) return; if (k === 'pause') { tm.paused = !tm.paused; tm.last = Date.now(); tmShow(); } if (k === 'end') tmEnd(); if (k === 'plus5') { tm.left += 5 * 60000; tmShow(); } else ext.boardsPlusA?.timerPick?.(k, tmBtn); }); // plus5 : ＋ 5 min ; les autres (une autre durée) : heritage-boards-plus-a.js
         });
+        function tmStart(min) { clearInterval(tm?.iv); tm = {left: min * 60000, last: Date.now(), paused: false, base: history[hpos], iv: setInterval(tmTick, 1000)}; tmShow(); toast(min === 25 ? i18n('⏱ Séance de 25 minutes : c’est parti.') : i18n('⏱ Séance de {n} minutes : c’est parti.', {n: String(min)})); }
         setTool('select'); applyView(); render(); history = [snap()]; hpos = 0; showLock();
         if (!b.data?.view && items.length) fitAll();
         root.focus();
@@ -2935,6 +2968,7 @@
         ['family', '👪', 'Arbre à la main', 'Des cases pour une famille, à relier.', () => [{type: 'text', text: i18n('Arbre à la main'), x: 0, y: 0, w: 400, h: 40, fs: 28, bold: true}, ...[['Père', 100, 100], ['Mère', 420, 100], ['Enfant', 260, 330]].map(([t, x, y], i) => ({id: 'f' + i, type: 'shape', shape: 'round', text: i18n(t), x, y, w: 220, h: 90, fill: '#f1f1f1', stroke: '#444', sw: 2, fs: 18})), {type: 'line', from: 'f0', to: 'f2', points: [[0, 0], [0, 0]], color: '#444', sw: 2}, {type: 'line', from: 'f1', to: 'f2', points: [[0, 0], [0, 0]], color: '#444', sw: 2}]],
     ];
     async function newBoard(owner = {}) {
+        if (ext.boardsPlusB?.newBoard) return ext.boardsPlusB.newBoard(owner, {TEMPLATES, api, go, uid, clone, personData, myTemplates, NOTE_COLORS}); // 🗂 13 modèles, ⚙️ gestionnaire (heritage-boards-plus-b.js)
         const mine = myTemplates();
         ext.openDialog({eyebrow: 'TABLEAUX', title: 'Nouveau tableau', submitLabel: 'Créer le tableau',
             body: `<div class="form-grid"><label class="span-2">Titre<input name="title" placeholder="Qui est le père de Marie ?" required></label>${owner.owner_type ? `<label class="span-2">Partie <small class="muted">(facultatif)</small><input name="part" placeholder="Piste 1, les témoins…"></label>` : ''}</div>
@@ -2968,6 +3002,7 @@
     }
     ext.openBoardById = go;
     ext.newBoard = owner => newBoard(owner); // « ＋ Nouveau tableau » d'ailleurs (raccourci de la barre du haut)
+    ext.boardTemplatesKit = {TEMPLATES, api, go, uid, clone, personData, myTemplates, NOTE_COLORS}; // ⚙️ le gestionnaire des modèles, ouvert aussi des Réglages (heritage-boards-plus-b.js)
     // 🛠️ Listes → Outils de modification : les tableaux aussi (les dossiers d'un tableau restent dedans)
     ext.editToolsExtra = ext.editToolsExtra || [];
     ext.editToolsExtra.push({key: 'boards', icon: '🧩', label: 'Tableaux', what: 'tableau',
@@ -3006,6 +3041,7 @@
         ws.innerHTML = `<section class="page h-boards"><header class="page-header"><div><span class="eyebrow">ENQUÊTES</span><h2>Tableaux</h2><p>Une toile libre, comme un grand tableau de liège : on y pose des notes, des formes, des flèches, des dessins, des photos, des sons, des PDF, des fiches, des écrans de l’app… Chaque tableau peut être libre ou rangé dans une enquête, une battue ou un projet de l’Atelier.</p></div><div class="page-actions">${kioskOn() ? '' : '<button type="button" class="button" data-bd-new>＋ Nouveau tableau</button>'}</div></header>
             ${rows.length ? (asList ? boardsTable(rows) : `<div class="h-bd-grid">${rows.map(cardHtml).join('')}</div>`) : (st.boardsQ || (st.boardsFilter && st.boardsFilter !== 'all') ? A().emptyState({icon: '🔍', text: 'Aucun tableau ici.'}) : A().emptyState({icon: '🧩', text: 'Aucun tableau pour l’instant', hint: 'Vide, mur d’indices, carte mentale, frise…', action: kioskOn() ? null : {label: '＋ Nouveau tableau', attrs: 'data-bd-new'}}))}</section>`;
         if (asList) UIx.listTableSort?.(ws.querySelector('.h-boards'), {key: 'enquetes-tableaux'});
+        ext.boardsPlusA?.listShown?.(ws, st); // 🔎 chercher dans tout le contenu des tableaux (heritage-boards-plus-a.js)
         ws.querySelectorAll('[data-bd-new]').forEach(b => b.addEventListener('click', () => newBoard()));
         ws.querySelectorAll('[data-bd-go]').forEach(x => x.addEventListener('click', () => go(Number(x.dataset.bdGo))));
     };
