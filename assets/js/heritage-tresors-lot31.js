@@ -242,7 +242,8 @@
                     if (e.target.closest('[data-ol-deal]')) { const pl = Z.lines(pane.querySelector('[data-ol-players]').value, 80, 40); if (pl.length < 2) { T.toast(i18n('Écris au moins deux joueurs.'), 'error'); return; }
                         s.teams = [i18n('Les Rouges'), i18n('Les Bleus'), i18n('Les Verts'), i18n('Les Jaunes')]; const sh = Z.shuffle(pl); save(); draw();
                         pane.querySelector('[data-ol-deal-out]').innerHTML = `<ul class="h-l31-list" data-ol-teams>${s.teams.map((t, i) => `<li><b style="color:${TEAM_COL[i]}">${esc(t)}</b><span>${esc(sh.filter((_, k) => k % 4 === i).join(', '))}</span></li>`).join('')}</ul>`; } });
-                pane.addEventListener('contextmenu', e => { const c = e.target.closest('[data-ol-cell]'); if (c) { e.preventDefault(); bump(c, -1); } });
+                pane._olBump = bump; // ➖ clic droit sur une case : « Enlever un point » dans le menu de l'app (UI.ctxExtras, K14), plus de menu à part
+                if (!window.__lcndaOlCtx && window.LCNDA_UI) { window.__lcndaOlCtx = true; (window.LCNDA_UI.ctxExtras = window.LCNDA_UI.ctxExtras || []).push(ev => { const c = ev.target?.closest?.('[data-ol-cell]'); if (!c || c.disabled) return []; let el = c; while (el && !el._olBump) el = el.parentElement; return el ? [{icon: '➖', label: i18n('Enlever un point'), run: () => el._olBump(c, -1)}] : []; }); }
                 T.actions(host, {print: [{label: i18n('Le podium (A4 paysage)'), run: () => H().print(i18n('Le podium des Olympiades'), [Z.podiumSvg(s, ev(), ink)], true)}, {label: i18n('Les médailles à découper'), run: () => H().print(i18n('Les médailles'), Z.medalsSvg(s, ev(), ink))}],
                     layout: () => Z.layout(T, i18n('Le podium des Olympiades'), Z.podiumSvg(s, ev(), ink), Z.LAND)});
             }],

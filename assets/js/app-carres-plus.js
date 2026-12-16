@@ -350,9 +350,7 @@
                 onOpen: el => el.addEventListener('click', e => {
                     if (e.target.closest('[data-cr-qrs]')) dl(new Blob([svg], {type: 'image/svg+xml'}), 'qr-ecran.svg');
                     if (e.target.closest('[data-cr-qrl]')) { p.close(); C.toLayout(T('QR code de l’écran'), svg, [url]); }
-                    if (e.target.closest('[data-cr-qrp]')) { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0'; document.body.appendChild(f);
-                        f.contentDocument.open(); f.contentDocument.write(`<!doctype html><meta charset="utf-8"><title>QR</title><style>body{font:12pt Georgia,serif;text-align:center;margin:20mm}svg{width:70mm;height:70mm}</style>${svg}<p>${esc(screenTitle())}</p>`); f.contentDocument.close();
-                        setTimeout(() => { try { f.contentWindow.print(); } catch (_) {} setTimeout(() => f.remove(), 2000); }, 200); }
+                    if (e.target.closest('[data-cr-qrp]')) { p.close(); const doc = `<!doctype html><meta charset="utf-8"><title>QR</title><style>body{font:12pt Georgia,serif;text-align:center;margin:20mm}svg{width:70mm;height:70mm}</style>${svg}<p>${esc(screenTitle())}</p>`; /* 🖨 la fenêtre d'impression commune (K13) */ if (window.LCNDA_UI?.printDocument) window.LCNDA_UI.printDocument(doc, {title: T('QR code de l’écran')}); }
                 })}); }});
     reg({id: 'imprimer', icon: '🖨', label: 'Imprimer cet écran', tip: 'Imprimer cet écran (⌘ P : « Imprimer la fiche ou l’écran » ; existait déjà)', group: 'Petits outils', go: () => sk('print')});
     /* ☕ le rappel de pause : un message doux toutes les N minutes (muet avec 🔕) */
