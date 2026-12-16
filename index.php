@@ -245,6 +245,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/successoral-plus6.css?v=1"><!-- 🧭 Successions : six aides (autres héritiers ?, usufruit, langues, modèles, délais moyens, exemple) -->
     <link rel="stylesheet" href="assets/css/successoral-plus7.css?v=1"><!-- 🧷 Successions : vingt ajouts (onglet Compléments, carnet d’adresses, RGPD…) -->
     <link rel="stylesheet" href="assets/css/complements.css?v=3">
+    <link rel="stylesheet" href="assets/css/successoral-plus8.css?v=1"><!-- ⏳ 🪪 🚦 ⚱️ 🕶 Successions : cinq outils de plus -->
     <link rel="stylesheet" href="assets/css/verrou.css?v=2">
     <link rel="stylesheet" href="assets/css/reseau-local.css?v=4">
     <link rel="stylesheet" href="assets/css/indicateurs.css?v=2">
@@ -285,8 +286,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=63" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=112" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=64" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=113" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1316,7 +1317,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=199"></script>
+<script src="assets/js/app-i18n.js?v=200"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=14" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1326,7 +1327,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
 <script src="assets/js/app.js?v=742" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
-<script src="assets/js/app-verrou.js?v=13" defer></script>
+<script src="assets/js/app-verrou.js?v=14" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
 <script src="assets/js/app-indicateurs.js?v=2" defer></script>
 <script src="assets/js/app-picker.js?v=39" defer></script>
@@ -1815,16 +1816,17 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-cousinade-v4b.js?v=4" defer></script><!-- 🗂 cousinade v4b : budget, programme, tâches, sondage de date, covoiturage et hébergement, carte des invités, souvenirs, livret -->
 <script src="assets/js/heritage-successoral-core.js?v=7" defer></script>
 <script src="assets/js/heritage-successoral-outils-core.js?v=2" defer></script>
-<script src="assets/js/heritage-successoral-plus2-core.js?v=5" defer></script>
+<script src="assets/js/heritage-successoral-plus2-core.js?v=6" defer></script>
 <script src="assets/js/heritage-successoral-plus3-core.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-plus4-core.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-plus6-core.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-plus7-core.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral.js?v=26" defer></script>
-<script src="assets/js/heritage-successoral-dossiers.js?v=15" defer></script>
+<script src="assets/js/heritage-successoral-dossiers.js?v=16" defer></script>
 <script src="assets/js/heritage-successoral-outils.js?v=5" defer></script>
-<script src="assets/js/heritage-successoral-plus2.js?v=7" defer></script>
+<script src="assets/js/heritage-successoral-plus2.js?v=8" defer></script>
 <script src="assets/js/heritage-successoral-plus2b.js?v=6" defer></script>
+<script src="assets/js/heritage-successoral-plus8-core.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-plus3.js?v=2" defer></script><!-- 🧰 Successions : dix outils de plus (boîte à outils d’un dossier) -->
 <script src="assets/js/heritage-successoral-droit-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral-droit.js?v=5" defer></script>
@@ -1837,6 +1839,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-complements.js?v=5" defer></script>
 <script src="assets/js/heritage-complements-2.js?v=5" defer></script>
 <script src="assets/js/heritage-blocs-school.js?v=4" defer></script>
+<script src="assets/js/heritage-successoral-plus8.js?v=2" defer></script><!-- ⏳ 🪪 🚦 ⚱️ 🕶 Successions : pièces trop anciennes, contrôle d’identité, prêt pour le notaire, décès le même jour, copie anonymisée -->
 <script src="assets/js/heritage-creations.js?v=5" defer></script>
 <script src="assets/js/app-correspondances-core.js?v=2" defer></script>
 <script src="assets/js/heritage-onglets-documents.js?v=44" defer></script>

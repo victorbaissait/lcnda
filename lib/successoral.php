@@ -32,6 +32,7 @@ require_once __DIR__ . '/successoral_plus3.php'; // 🧰 dix outils de plus : bo
 require_once __DIR__ . '/successoral_plus4.php'; // 🧮 quatorze ajouts : onglet « Succession » d'un dossier, rentabilité, rapport annuel (tables créées par succ_p4_ensure, sans migration)
 require_once __DIR__ . '/successoral_plus6.php'; // 🧭 six aides : autres héritiers ?, usufruit, langues, modèles, délais moyens, dossier d'exemple (succ_p6_ensure, sans migration)
 require_once __DIR__ . '/successoral_plus7.php'; // 🧷 vingt ajouts : arbre d'un héritier, relances, accusés, .ics, carnet d'adresses, RGPD, fusion… (succ_p7_ensure, sans migration)
+require_once __DIR__ . '/successoral_plus8.php'; // ⏳ 🪪 🚦 🕶 ⚱️ cinq outils de plus : relevés d'identité, ordre des décès, copie anonymisée (clé « p8 », sans migration)
 require_once __DIR__ . '/successoral_droit.php'; // ⚖️ le droit en plus : loi de l'époque, testament, cascade, régime, droits, suivi des héritiers // ⚰️ 📋 📞 📮 🧾 📈 🤝 🗺 📝 💶 🔗 🗓 👥 🕵️ 📦 : quinze outils de plus et cinq idées (migration 97)
 
 const SUCC_STATES = ['ouvert', 'recherche', 'trouves', 'remis', 'clos', 'archive'];
@@ -350,6 +351,7 @@ function succ_case_out(PDO $pdo, array $r): array
         'p3' => function_exists('succ_p3_case_extra') ? succ_p3_case_extra($pdo, $id, $r) : new stdClass(), // 🧰 boîte à outils (successoral_plus3.php)
         'p4' => function_exists('succ_p4_case_extra') ? succ_p4_case_extra($pdo, $id, $r) : new stdClass(), // 🧮 onglet « Succession » (successoral_plus4.php)
         'p6' => function_exists('succ_p6_case_extra') ? succ_p6_case_extra($pdo, $id, $r) : new stdClass(), // 🧭 aides (successoral_plus6.php)
+        'p8' => function_exists('succ_p8_case_extra') ? succ_p8_case_extra($pdo, $id, $r) : new stdClass(), // ⏳ 🪪 🚦 🕶 ⚱️ (successoral_plus8.php)
         'p7' => function_exists('succ_p7_case_extra') ? succ_p7_case_extra($pdo, $id, $r) : new stdClass(), // 🧷 compléments (successoral_plus7.php)
         'updated_at' => (string) $r['updated_at'], 'created_at' => (string) $r['created_at']];
 }
@@ -704,6 +706,7 @@ function successoral_api_get(PDO $pdo, array $g): array
     succ_p6_ensure($pdo); // 🎓 la colonne is_example (dossier d'exemple, successoral_plus6.php)
     $op = scalar_text($g['op'] ?? 'list', 'op');
     $p6 = succ_p6_get($pdo, $op, $g); if ($p6 !== null) { return $p6; } // 🧭 six aides (successoral_plus6.php)
+    $p8 = succ_p8_get($pdo, $op, $g); if ($p8 !== null) { return $p8; } // ⏳ 🪪 🚦 🕶 ⚱️ (successoral_plus8.php)
     $p7 = succ_p7_get($pdo, $op, $g); if ($p7 !== null) { return $p7; } // 🧷 vingt ajouts (successoral_plus7.php)
     $p2 = succ_p2_get($pdo, $op, $g); if ($p2 !== null) { return $p2; } // ⚖️ outils de plus (successoral_plus2.php)
     $p3 = succ_p3_get($pdo, $op, $g); if ($p3 !== null) { return $p3; } // 🧰 boîte à outils (successoral_plus3.php)
@@ -738,6 +741,7 @@ function successoral_api_post(PDO $pdo, array $d): array
     succ_p6_ensure($pdo); // 🎓 la colonne is_example (dossier d'exemple, successoral_plus6.php)
     $op = scalar_text($d['op'] ?? '', 'op');
     $p6 = succ_p6_post($pdo, $op, $d); if ($p6 !== null) { return $p6; } // 🧭 six aides (successoral_plus6.php)
+    $p8 = succ_p8_post($pdo, $op, $d); if ($p8 !== null) { return $p8; } // ⏳ 🪪 🚦 🕶 ⚱️ (successoral_plus8.php) ; 📋 p2_q_apply passe par là
     $p7 = succ_p7_post($pdo, $op, $d); if ($p7 !== null) { return $p7; } // 🧷 vingt ajouts (successoral_plus7.php)
     $p2 = succ_p2_post($pdo, $op, $d); if ($p2 !== null) { return $p2; } // ⚖️ outils de plus (successoral_plus2.php)
     $p3 = succ_p3_post($pdo, $op, $d); if ($p3 !== null) { return $p3; } // 🧰 boîte à outils (successoral_plus3.php)

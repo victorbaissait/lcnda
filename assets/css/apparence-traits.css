@@ -6579,6 +6579,28 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root.lc-frame .compl-ce-gr, :root .compl-ce-gr:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--line, #e2ded6)}
 :root.lc-frame .compl-dtw-n, :root .compl-dtw-n:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .compl-vm-ph img, :root .compl-vm-ph img:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line, #d8d4cc)}
+/* successoral-plus8.css */
+:root.lc-frame .sp8-age-band, :root .sp8-age-band:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--sp8-ink)}
+:root.lc-frame .sp8-filter, :root .sp8-filter:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--sp8-ink)}
+:root.lc-frame .sp8-bar, :root .sp8-bar:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--sp8-ink)}
+:root.lc-frame .sp8-dot, :root .sp8-dot:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--sp8-ink)}
+:root.lc-frame .sp8-rcard, :root .sp8-rcard:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--sp8-ink)}
+:root.lc-frame .sp8-squares i, :root .sp8-squares i:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--sp8-ink)}
+:root.lc-frame .sp8-squares i.is-opt, :root .sp8-squares i.is-opt:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
+:root.lc-frame .sp8-pill, :root .sp8-pill:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--sp8-ink)}
+:root.lc-frame .sp8-gap, :root .sp8-gap:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--sp8-ink);border-left-width:calc(6px * var(--lc-frame-k))}
+:root.lc-frame .sp8-gap.is-same, :root .sp8-gap.is-same:is([data-lc-lines], [data-lc-lines] *) {border-left-color:var(--sp8-g)}
+:root.lc-frame .sp8-gap.is-check, :root .sp8-gap.is-check:is([data-lc-lines], [data-lc-lines] *) {border-left-color:var(--sp8-y)}
+:root.lc-frame .sp8-gap.is-more, :root .sp8-gap.is-more:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
+:root.lc-frame .sp8-relform, :root .sp8-relform:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--sp8-ink)}
+:root.lc-frame .sp8-como-band, :root .sp8-como-band:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--sp8-ink)}
+:root.lc-frame .sp8-tl-day, :root .sp8-tl-day:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--sp8-ink)}
+:root.lc-frame .sp8-clear, :root .sp8-clear:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--sp8-ink)}
+:root.lc-frame .sp8-col, :root .sp8-col:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--sp8-ink)}
+:root.lc-frame .sp8-col-l > li, :root .sp8-col-l > li:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--sp8-soft)}
+:root.lc-frame .sp8-choice, :root .sp8-choice:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--sp8-ink)}
+:root.lc-frame .sp8-paper, :root .sp8-paper:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--sp8-ink)}
+:root.lc-frame .sp8-leak, :root .sp8-leak:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--sp8-ink)}
 /* verrou.css */
 :root.lc-frame .gl-card, :root .gl-card:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--gl-line)}
 :root.lc-frame .gl-input, :root .gl-input:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--gl-line)}

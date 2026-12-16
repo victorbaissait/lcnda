@@ -47,6 +47,12 @@ const SUCC_P2_SPEC = [
     'share_names' => ['initials', ['initials', 'numbers']], 'share_amounts' => ['yes', ['yes', 'no']],
     // 🧰 boîte à outils (successoral_plus3.php) : 🗄 conservation après la clôture, 💼 coût d'une heure, 🧭 plan de la tournée
     'keep_years' => [5, 'int:1:50'], 'rent_rate' => [60, 'int:1:1000'], 'tour_map' => ['commune', ['commune', 'none']],
+    // ⏳ 🪪 🚦 🕶 ⚱️ cinq outils de plus (successoral_plus8.php) : l'option conseillée d'abord
+    'piece_age' => [3, 'int:0:120'], 'piece_age_level' => ['review', ['review', 'miss']], 'piece_age_at' => ['today', ['today', 'remise']], 'piece_nodate' => ['review', ['review', 'ignore']],
+    'id_src' => ['both', ['both', 'typed']], 'id_oneletter' => ['gap', ['gap', 'near']], 'id_done' => ['all', ['all', 'now']], 'id_new' => ['review', ['review', 'keep']],
+    'ready_option' => ['optional', ['optional', 'counted']], 'ready_gone' => ['grey', ['grey', 'hidden']], 'ready_where' => ['all', ['all', 'notary']], 'ready_board' => ['yes', ['yes', 'no']],
+    'anon_format' => ['both', ['both', 'pdf']], 'anon_rare' => ['yes', ['yes', 'no']],
+    'como_banner' => ['exact', ['exact', 'partial']], 'como_unknown' => ['apart', ['apart', 'none']], 'como_source' => ['required', ['required', 'optional']], 'como_multi' => ['orders', ['orders', 'pairs']],
 ];
 const SUCC_P2_CABINET = ['name' => '', 'address' => '', 'siret' => '', 'vat' => '', 'mentions' => '', 'required' => ['name']];
 const SUCC_P2_CABINET_REQ = ['name', 'address', 'siret', 'vat', 'mentions'];
@@ -704,6 +710,7 @@ function succ_p2_group_letters(PDO $pdo, array $d): array
     $groups = array_slice(is_array($d['groups'] ?? null) ? $d['groups'] : [], 0, 40);
     $date = succ_txt($d['date_envoi'] ?? date('Y-m-d'), 10); if (!succ_date_ok($date)) { throw new LcndaBadInput('Date incorrecte.'); }
     $delay = max(0, min(365, safe_int($d['relance_jours'] ?? 30)));
+    $renew = !empty($d['renew']); // ⏳ « Redemander » des copies récentes (successoral_plus8) : la pièce reste « en main »
     $ids = [];
     foreach ($groups as $g) {
         if (!is_array($g)) { continue; }
@@ -711,14 +718,14 @@ function succ_p2_group_letters(PDO $pdo, array $d): array
         $letter = succ_txt($g['letter'] ?? '', 20000, true);
         if ($to === '' || !$keys || $letter === '') { continue; }
         $pdo->prepare("INSERT INTO courriers(organisme, destinataire, objet, date_envoi, statut, relance_delai_jours, relance_date, notes) VALUES('autre',?,?,?,'en_attente',?,?,?)")
-            ->execute([$to, 'Demande d’actes (' . count($keys) . ')', $date, $delay, $delay ? date('Y-m-d', strtotime($date . ' +' . $delay . ' days')) : '', $letter]);
+            ->execute([$to, ($renew ? 'Demande de copies récentes (' : 'Demande d’actes (') . count($keys) . ')', $date, $delay, $delay ? date('Y-m-d', strtotime($date . ' +' . $delay . ' days')) : '', $letter]);
         $kid = (int) $pdo->lastInsertId();
         $pdo->prepare("UPDATE courriers SET succ_case_id=?, succ_kind='acte' WHERE id=?")->execute([$cid, $kid]);
-        foreach ($keys as $k) { succ_piece_set($pdo, ['case_id' => $cid, 'key' => $k, 'state' => 'asked', 'courrier_id' => $kid, 'quiet' => 1]); }
+        if (!$renew) { foreach ($keys as $k) { succ_piece_set($pdo, ['case_id' => $cid, 'key' => $k, 'state' => 'asked', 'courrier_id' => $kid, 'quiet' => 1]); } }
         $ids[] = $kid;
     }
     if (!$ids) { throw new LcndaBadInput('Aucune lettre à ranger.'); }
-    succ_journal($pdo, $cid, 'courrier', '📮 Demandes d’actes regroupées : ' . count($ids) . ' lettre(s) (n° ' . implode(', ', $ids) . ')');
+    succ_journal($pdo, $cid, 'courrier', ($renew ? '⏳ Copies récentes redemandées : ' : '📮 Demandes d’actes regroupées : ') . count($ids) . ' lettre(s) (n° ' . implode(', ', $ids) . ')');
     return ['ids' => $ids];
 }
 /** ↶ : les lettres retirées, les pièces remises « d'après la fiche » */

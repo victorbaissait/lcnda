@@ -423,7 +423,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 await t(`navigateur ${tag} : tableau de bord des dossiers, onglet 🧑‍🤝‍🧑 Personnes, vue par dossier, sans erreur ni défilement de côté`, async () => {
                     const { ctx, pg, errs } = await open(w0, h0, dark);
                     await pg.waitForSelector('.succ-board, .ui-cards [data-succ-brow]', { timeout: 15000 });
-                    if (tag !== '390') { const head = await pg.$$eval('.succ-board thead th', ths => ths.map(x => x.textContent.trim())); assert.deepEqual(head.slice(1), ['Dossier', 'État', 'Notaire', 'Prochaine échéance', 'Héritiers', 'Pièces', 'Temps', 'Avancement', 'Rangé dans']); }
+                    if (tag !== '390') { const head = await pg.$$eval('.succ-board thead th', ths => ths.map(x => x.textContent.trim())); assert.deepEqual(head.slice(1), ['Dossier', 'État', 'Notaire', 'Prochaine échéance', 'Héritiers', 'Pièces', 'Temps', 'Avancement', '🚦', 'Rangé dans']); }
                     await pg.waitForFunction(() => [...document.querySelectorAll('.succ-bpct b, [data-succ-brow] b')].some(b => /%/.test(b.textContent)), null, { timeout: 15000 });
                     await noSide(pg); await shot(pg, `tableau-${tag}`);
                     await pg.click(`[data-succ-open="${A}"]`); await pg.waitForSelector('[data-succ-tab="people"]');

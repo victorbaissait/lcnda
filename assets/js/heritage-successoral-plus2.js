@@ -39,7 +39,7 @@
     /* ═════ Les réglages (successoral.json, « p2 » et « cabinet ») ═════ */
     let SET = null;
     const cfg = () => C().settings(SET?.p2);
-    SP.cfg = cfg; SP.cabinet = () => SET?.cabinet || {};
+    SP.cfg = cfg; SP.groupDialog = (...a) => groupDialog(...a); SP.cabinet = () => SET?.cabinet || {};
     SP.siret = () => SET?.cabinet?.siret || '';
     SP.protected = () => !!SET?.protected; // 🔐 généalogie protégée par un mot de passe : archive et copie pour le notaire toujours chiffrées
     async function loadSettings(force = false) {
@@ -527,16 +527,18 @@
         return true;
     };
     if (!wrapChecklist()) document.addEventListener('DOMContentLoaded', wrapChecklist, {once: true});
-    function groupDialog(D, R, P_) {
-        const groups = C().groupMissing(D, P_, {scope: cfg().group_scope, t: i18n});
-        const letter = g => [i18n('Madame, Monsieur,'), i18n('Pour une recherche, je vous serais reconnaissant(e) de m’adresser une copie des actes suivants :'), g.items.map(it => `– ${it.what}${it.act ? ' (' + it.act + ')' : ''}`).join('\n'), i18n('Je vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées.')].join('\n\n');
-        ext.openDialog({eyebrow: '📮', title: i18n('Les actes manquants, regroupés'), wide: true, submitLabel: i18n('📮 Ranger dans le Registre de courriers'),
+    /** opt.keys : seulement ces pièces (⏳ « Redemander » de plus8 : des pièces en main, « une copie récente » ajouté à chaque ligne) */
+    function groupDialog(D, R, P_, opt = {}) {
+        const renew = Array.isArray(opt.keys);
+        const groups = renew ? C().groupMissing(D, {...P_, list: (P_.list || []).filter(i => opt.keys.includes(i.key)).map(i => ({...i, state: 'missing'}))}, {scope: 'missing', t: i18n}) : C().groupMissing(D, P_, {scope: cfg().group_scope, t: i18n});
+        const letter = g => [i18n('Madame, Monsieur,'), i18n('Pour une recherche, je vous serais reconnaissant(e) de m’adresser une copie des actes suivants :'), g.items.map(it => `– ${it.what}${it.act ? ' (' + it.act + ')' : ''}${renew ? ' — ' + i18n('une copie récente') : ''}`).join('\n'), i18n('Je vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées.')].join('\n\n');
+        ext.openDialog({eyebrow: renew ? `📮 ${D.number}` : '📮', title: renew ? i18n('Les actes à redemander, regroupés') : i18n('Les actes manquants, regroupés'), wide: true, submitLabel: i18n('📮 Ranger dans le Registre de courriers'),
             body: `<p class="muted">${esc(i18n('Une seule lettre par service au lieu d’une par acte : moins de timbres, moins de relances. Relis et corrige chaque lettre.'))} ${setLink('group_scope')}</p>
                 ${groups.map((g, gi) => `<fieldset class="sp2-group"><legend>${ck(`${g.service} · ${plural(g.keys.length, 'acte')}`, `data-sp2-g="${gi}"`, true)}</legend><label>${esc(i18n('Destinataire'))}<input data-sp2-gs="${gi}" value="${esc(g.service)}" maxlength="200"></label><textarea data-sp2-gl="${gi}" rows="7" class="cl-letter">${esc(letter(g))}</textarea></fieldset>`).join('')}
                 <div class="succ-2"><label>${esc(i18n('Envoyé le'))}<input type="date" name="date_envoi" value="${today()}"></label><label>${esc(i18n('Relance dans (jours)'))}<input type="number" name="relance_jours" min="0" max="365" value="30"></label></div>`,
             onSubmit: async f => {
                 const gs = groups.map((g, gi) => ({g, gi})).filter(({gi}) => f.querySelector(`[data-sp2-g="${gi}"]`)?.checked).map(({g, gi}) => ({service: f.querySelector(`[data-sp2-gs="${gi}"]`).value, keys: g.keys, letter: f.querySelector(`[data-sp2-gl="${gi}"]`).value}));
-                let r; try { r = await post({op: 'p2_group_letters', case_id: D.id, groups: gs, date_envoi: f.date_envoi.value, relance_jours: Number(f.relance_jours.value) || 0}); } catch (e) { toast(e.message, 'error'); return false; }
+                let r; try { r = await post({op: 'p2_group_letters', case_id: D.id, groups: gs, date_envoi: f.date_envoi.value, relance_jours: Number(f.relance_jours.value) || 0, ...(renew ? {renew: 1} : {})}); } catch (e) { toast(e.message, 'error'); return false; }
                 A().undoToast(i18n('{n} rangées dans le Registre de courriers', {n: plural(r.ids.length, 'lettre')}), {undo: async () => { await post({op: 'p2_group_undo', case_id: D.id, ids: r.ids}); reload(); }});
                 reload();
             }});

@@ -1,0 +1,664 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Successoral, cinq outils de plus</title>
+<style>
+/* Couleurs : clair par défaut ; sombre selon l'ordinateur, ou forcé par le choix « Thème » en haut à droite (sans script : :has) */
+:root{--bg:#f4f5f7;--paper:#fff;--ink:#111;--muted:#555;--soft:#777;--line:#eceef2;--line2:#c9ced8;--blue:#055dff;--blue-bg:#eef4ff;--blue-ink:#1a3d8f;--green:#1a7f37;--green-bg:#eaf6ee;--yel:#d4a800;--yel-bg:#fff8d6;--yel-ink:#7a5d00;--red:#c62828;--red-bg:#fdecec;--vio:#6929c4;--vio-bg:#f3ecff;--grey-bg:#f1f2f4;--shadow:rgba(5,93,255,.25);--bar:#141414;--bar-ink:#fff;--sheet:#fffdf8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--soft:#9aa0aa;--line:#2c3038;--line2:#454b55;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel:#e0b93a;--yel-bg:#2c2612;--yel-ink:#f0d276;--red:#ff6b6b;--red-bg:#331a1a;--vio:#b48cff;--vio-bg:#261d38;--grey-bg:#262a31;--shadow:rgba(91,147,255,.22);--bar:#000;--bar-ink:#eceef2;--sheet:#23262b;color-scheme:dark}}
+:root[data-theme="dark"],:root:has(#th-d:checked){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--soft:#9aa0aa;--line:#2c3038;--line2:#454b55;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel:#e0b93a;--yel-bg:#2c2612;--yel-ink:#f0d276;--red:#ff6b6b;--red-bg:#331a1a;--vio:#b48cff;--vio-bg:#261d38;--grey-bg:#262a31;--shadow:rgba(91,147,255,.22);--bar:#000;--bar-ink:#eceef2;--sheet:#23262b;color-scheme:dark}
+:root:has(#th-l:checked){--bg:#f4f5f7;--paper:#fff;--ink:#111;--muted:#555;--soft:#777;--line:#eceef2;--line2:#c9ced8;--blue:#055dff;--blue-bg:#eef4ff;--blue-ink:#1a3d8f;--green:#1a7f37;--green-bg:#eaf6ee;--yel:#d4a800;--yel-bg:#fff8d6;--yel-ink:#7a5d00;--red:#c62828;--red-bg:#fdecec;--vio:#6929c4;--vio-bg:#f3ecff;--grey-bg:#f1f2f4;--shadow:rgba(5,93,255,.25);--bar:#141414;--bar-ink:#fff;--sheet:#fffdf8;color-scheme:light}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{background:var(--bg);padding:28px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);margin:0;line-height:1.45}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:19px;margin:40px 0 6px}
+.part{font:800 12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:46px 0 0;border-top:3px solid var(--ink);padding-top:10px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:14px;max-width:1000px}
+.wrap{max-width:1240px;margin:0 auto}
+.theme{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;margin:-14px 0 8px}
+.theme .seg{background:var(--paper);box-shadow:3px 3px 0 var(--shadow)}
+.theme input{position:absolute;opacity:0;pointer-events:none}
+.theme label{padding:5px 10px;font:700 12px system-ui;border-right:1.5px solid var(--ink);cursor:pointer;background:var(--paper);color:var(--ink)}
+.theme label:last-child{border-right:0}
+.theme b{padding:5px 10px;font:800 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border-right:1.5px solid var(--ink)}
+:root:has(#th-a:checked) label[for=th-a],:root:has(#th-l:checked) label[for=th-l],:root:has(#th-d:checked) label[for=th-d]{background:var(--blue);color:#fff}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.sum div{background:var(--paper);border:2px solid var(--ink);padding:8px 14px;box-shadow:4px 4px 0 var(--shadow)}
+.sum b{font-size:18px;display:block}.sum span{font-size:12px;color:var(--muted)}
+.badge{font:700 10.5px/1.2 system-ui;border:1.5px solid var(--ink);padding:3px 6px;letter-spacing:.03em;display:inline-block;text-transform:uppercase;white-space:nowrap;vertical-align:middle}
+.badge.new{border-color:var(--blue);color:#fff;background:var(--blue)}
+.badge.re{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+.badge.have{border-color:#8a8f99;color:var(--muted);background:var(--grey-bg)}
+.badge.ok{border-color:var(--green);color:var(--green)}.badge.warn{border-color:var(--yel);color:var(--yel-ink);background:var(--yel-bg)}.badge.red{border-color:var(--red);color:var(--red);background:var(--red-bg)}.badge.blue{border-color:var(--blue);color:var(--blue)}.badge.grey{border-color:#8a8f99;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:700 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);text-align:left;padding:8px;border-bottom:2px solid var(--ink)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.c,th.c{text-align:center}
+code{font:11.5px ui-monospace,Menlo,Consolas,monospace;color:var(--muted);word-break:break-word}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 26px}
+.wide{grid-column:1 / -1}
+.grid>*{min-width:0}
+.case{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);padding:16px 18px 18px;min-width:0}
+.case .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.case .tag{font:700 11px/1 system-ui;letter-spacing:.1em;color:var(--blue);text-transform:uppercase}
+.num-b{display:inline-block;background:var(--blue);color:#fff;font:800 12px system-ui;padding:3px 7px;margin-right:6px;letter-spacing:0}
+.case h3{margin:8px 0 10px;font-size:17px}
+.path{font-size:12px;color:var(--blue-ink);background:var(--blue-bg);border:1px dashed #9db8f0;padding:6px 10px;margin:0 0 10px}
+.path b{color:var(--blue)}
+.reuse{font-size:12px;color:var(--green);background:var(--green-bg);border:1px dashed #9bcfa9;padding:7px 10px;margin-top:12px}
+.reuse b{font-weight:800}
+.msg{border-left:4px solid var(--blue);background:var(--blue-bg);padding:9px 12px;font-size:13px;margin:12px 0}
+.msg.warn{border-color:var(--yel);background:var(--yel-bg)}.msg.ok{border-color:var(--green);background:var(--green-bg)}.msg.red{border-color:var(--red);background:var(--red-bg)}
+.dec{border:2px dashed var(--vio);background:var(--vio-bg);padding:10px 14px;margin:14px 0 0;font-size:13px}
+.dec>b:first-child{display:block;font:800 11px system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--vio);margin-bottom:6px}
+.dec ol,.dec ul{margin:4px 0 0;padding-left:20px}.dec li{margin:3px 0}
+.cons{font:800 10px system-ui;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--green);padding:2px 5px;margin-left:4px;white-space:nowrap}
+.legend{border-top:2px solid var(--ink);margin-top:14px;padding-top:10px;font-size:13px}
+.legend p{margin:4px 0}
+.legend .k{font:800 10.5px system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-right:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);background:var(--paper);font:700 13px system-ui;padding:7px 11px;box-shadow:3px 3px 0 var(--shadow);color:var(--ink);white-space:nowrap}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.small{font-size:12px;padding:4px 8px;box-shadow:none}
+.btn.ghost{border-color:var(--line2);box-shadow:none;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lab{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
+.input{border:1.5px solid var(--line2);padding:5px 8px;font-size:13.5px;background:var(--paper);width:100%;min-height:30px}
+.seg{display:inline-flex;border:2px solid var(--ink);flex-wrap:wrap;max-width:100%}.seg span{padding:5px 9px;font:700 12px system-ui;border-right:1.5px solid var(--ink);background:var(--paper)}.seg span:last-child{border-right:0}.seg span.on{background:var(--blue);color:#fff}
+.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.hint{font-size:11.5px;color:var(--soft);margin-top:4px;display:none}
+.mini{font-size:12px;color:var(--muted)}
+.win{border:2px solid var(--ink);background:var(--paper);min-width:0}
+.win-bar{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:2px solid var(--ink);background:var(--grey-bg);flex-wrap:wrap;justify-content:space-between}
+.win-bar .eyebrow{font:700 10.5px system-ui;letter-spacing:.12em;color:var(--soft);text-transform:uppercase}
+.win-bar b{font-size:14px}
+.win-body{padding:12px;min-width:0}
+.win-foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;border-top:2px solid var(--ink);flex-wrap:wrap}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--ink);flex-wrap:wrap;font-size:12.5px}
+.tabs span{padding:6px 9px;border-right:1px solid var(--line);white-space:nowrap}
+.tabs span.on{background:var(--blue);color:#fff;font-weight:700}
+.dhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:2px solid var(--ink)}
+.dhead h4{margin:0;font-size:16px}.dhead small{color:var(--soft);display:block;font-size:12px}
+.pill{display:inline-block;font:700 11px/1.2 system-ui;padding:2px 6px;border:1.5px solid var(--line2);background:var(--grey-bg);color:var(--muted);white-space:nowrap}
+.pill.q{border-color:var(--yel);background:var(--yel-bg);color:var(--yel-ink)}
+.pill.ok{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.pill.red{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.pill.blue{border-color:var(--blue);background:var(--blue-bg);color:var(--blue-ink)}
+.cb{width:14px;height:14px;border:2px solid var(--ink);display:inline-block;flex:none;vertical-align:-2px}
+.cb.on{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--paper)}
+.cb.lock{background:var(--grey-bg);border-color:var(--line2)}
+.ck-l{list-style:none;margin:0;padding:0;font-size:13px}
+.ck-l li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);align-items:start}
+.ck-l .s{font-size:15px;line-height:1.2}
+.ck-l small{display:block;color:var(--muted)}
+.ck-l li.bad b{color:var(--red)}.ck-l li.wa b{color:var(--yel-ink)}
+.ck-l a{color:var(--blue);font-weight:700;text-decoration:none;white-space:nowrap;font-size:12px}
+.phone{width:100%;max-width:390px;border:10px solid #222;border-radius:26px;background:var(--paper);overflow:hidden;margin:0 auto}
+.phone .ptop{display:flex;align-items:center;gap:6px;background:var(--bar);color:var(--bar-ink);padding:8px 10px;font-size:13px;font-weight:700}
+.phone .ptop .sp{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone .pbody{padding:10px;font-size:13px}
+.dv{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px;align-items:start;margin-top:12px}
+.dv>*{min-width:0}
+.dv .cap,.cap{font:800 10.5px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+.toast{display:flex;gap:12px;align-items:center;background:var(--bar);color:var(--bar-ink);padding:9px 12px;font-size:13px;max-width:460px;border:2px solid var(--bar);position:relative;flex-wrap:wrap;margin-top:10px}
+.toast u{color:#ffd166;text-decoration:none;font-weight:800;white-space:nowrap}
+.toast:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:62%;background:var(--blue)}
+.toast.ok{background:var(--green);border-color:var(--green);color:#fff}
+/* ⏳ âge d'une pièce */
+.age{display:inline-flex;align-items:center;gap:6px;font:700 12px system-ui;white-space:nowrap}
+.age i{display:inline-block;width:64px;height:8px;background:var(--line);position:relative;border:1px solid var(--line2)}
+.age i b{position:absolute;left:0;top:0;bottom:0;background:var(--green)}
+.age i em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.age.w i b{background:var(--yel)}.age.r i b{background:var(--red)}
+tr.old td{background:var(--red-bg)}tr.soon td{background:var(--yel-bg)}
+/* 🪪 comparaison */
+.idc{display:grid;grid-template-columns:118px repeat(4,minmax(0,1fr));font-size:12.5px;border:1.5px solid var(--line2);min-width:700px}
+.idc>div{padding:6px 7px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.idc .h{font:700 10.5px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);background:var(--grey-bg)}
+.idc .k{color:var(--muted);font-weight:700}
+.idc .y{color:var(--green)}.idc .n{color:var(--red);font-weight:700;background:var(--red-bg)}.idc .m{color:var(--yel-ink);font-weight:700;background:var(--yel-bg)}
+.idc .e{color:var(--soft)}
+.gap{border:2px solid var(--ink);margin-top:10px}
+.gap .gh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border-bottom:1.5px solid var(--line2);background:var(--grey-bg)}
+.gap .gb{padding:8px 10px;font-size:12.5px}
+.gap.done{border-color:var(--green)}.gap.done .gh{background:var(--green-bg)}
+/* 🚦 feu vert */
+.lights{display:inline-flex;gap:3px;vertical-align:middle}
+.lights i{width:12px;height:12px;border:1.5px solid var(--ink);display:inline-block;background:var(--paper)}
+.lights i.g{background:var(--green);border-color:var(--green)}.lights i.y{background:var(--yel);border-color:var(--yel)}.lights i.r{background:var(--red);border-color:var(--red)}.lights i.o{background:var(--grey-bg);border-color:var(--line2);border-style:dashed}
+.fv{font:800 12px system-ui;padding:3px 7px;border:2px solid;white-space:nowrap;display:inline-block}
+.fv.g{border-color:var(--green);color:var(--green);background:var(--green-bg)}.fv.y{border-color:var(--yel);color:var(--yel-ink);background:var(--yel-bg)}.fv.r{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.mx td,.mx th{text-align:center;padding:6px 5px}.mx td:first-child,.mx th:first-child{text-align:left}
+.mx th{font-size:10px;letter-spacing:.02em;text-transform:none;line-height:1.2}
+.mx .s{font-size:15px;text-decoration:none;color:inherit}
+.mx .s small{display:block;font-size:10px;color:var(--muted)}
+.hcard{border:2px solid var(--ink);margin-top:8px}
+.hcard .hh{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border-bottom:1.5px solid var(--line2);flex-wrap:wrap}
+.hcard ul{list-style:none;margin:0;padding:4px 9px 8px;font-size:12.5px}
+.hcard li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:6px;padding:3px 0;border-bottom:1px dotted var(--line)}
+.hcard li:last-child{border-bottom:0}
+.hcard li a{color:var(--blue);font-weight:700;text-decoration:none;font-size:11.5px}
+/* 🕶 anonymisée */
+.two{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px}
+.two>*{min-width:0}
+.opt{border:1.5px solid var(--line2);padding:8px 10px;margin-bottom:8px;font-size:12.5px}
+.opt b{display:block;font-size:13px;margin-bottom:4px}
+.opt .seg span{font-size:11.5px;padding:4px 7px}
+.who{list-style:none;margin:0;padding:0;font-size:12.5px;border:1.5px solid var(--line2)}
+.who li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.who li small{display:block;color:var(--muted)}
+.who li.off{background:var(--grey-bg);color:var(--soft)}
+.sheet{background:var(--sheet);border:1.5px solid var(--line2);box-shadow:0 2px 10px rgba(0,0,0,.12);padding:18px 22px;font:12.5px/1.5 Georgia,"Times New Roman",serif;color:var(--ink)}
+.sheet h5{font:700 15px Georgia,serif;margin:0 0 2px}
+.sheet h6{font:700 13px Georgia,serif;margin:12px 0 4px;border-bottom:1px solid var(--line2);padding-bottom:2px}
+.sheet .c{font-size:11.5px;color:var(--muted);margin:0 0 8px}
+.sheet table{font:12px Georgia,serif}
+.sheet mark{background:var(--blue-bg);color:var(--blue-ink);padding:0 2px}
+.tree svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+.tree svg text{fill:var(--ink);font:11px system-ui}
+.tree svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.tree svg .bx{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+.tree svg .bx.dead{fill:var(--grey-bg)}
+.tree svg .bx.h{stroke:var(--blue);stroke-width:2.5}
+/* ⚱️ comourience */
+.timeline svg{width:100%;max-width:640px;height:auto;display:block;margin:8px 0}
+.timeline svg text{fill:var(--ink);font:12px system-ui}
+.timeline svg .mut{fill:var(--muted);font-size:11px}
+.timeline svg .ax{stroke:var(--ink);stroke-width:2}
+.timeline svg .dot{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.timeline svg .q{fill:var(--yel-bg);stroke:var(--yel);stroke-width:2}
+.sbs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:10px}
+.sbs>div{border:2px solid var(--ink);min-width:0}
+.sbs .sh{padding:7px 10px;border-bottom:2px solid var(--ink);background:var(--grey-bg);font-weight:800;font-size:13px}
+.sbs .sh small{display:block;font-weight:400;color:var(--muted)}
+.sbs table td{font-size:12.5px}
+.sbs tr.diff td{background:var(--yel-bg)}
+.choice{border:2px solid var(--ink);padding:10px 12px;margin-top:12px}
+.choice label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;padding:5px 0;font-size:13px;align-items:start}
+.choice .rd{width:14px;height:14px;border:2px solid var(--ink);border-radius:50%;display:inline-block;margin-top:2px}
+.choice .rd.on{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--paper)}
+.law{color:var(--blue);font-weight:700;text-decoration:none;white-space:nowrap}
+@media (max-width:1100px){.dv{grid-template-columns:1fr}}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}.sbs{grid-template-columns:1fr}}
+@media (max-width:760px){
+ body{padding:14px}
+ .hint{display:block}
+ .case{padding:12px}
+ .sheet{padding:12px}
+ .phone{border-width:0;border-radius:0}
+ .theme{margin-top:-6px}
+ .theme b{display:none}
+}
+</style></head><body>
+<input type="radio" name="th" id="th-a" checked hidden><input type="radio" name="th" id="th-l" hidden><input type="radio" name="th" id="th-d" hidden>
+<div class="wrap">
+<div class="theme"><span class="seg"><b>Thème</b><label for="th-a">Auto</label><label for="th-l">☀ Clair</label><label for="th-d">☾ Sombre</label></span></div>
+
+<h1>⚖️ Successoral : cinq outils de plus</h1>
+<p class="sub">Maquette à valider, rien n’est construit. Suite de <code>successoral-plus-2.html</code> et des outils déjà faits (plus3, plus4, plus6, plus7, audit). Avant de dessiner, chaque outil a été cherché dans le code (<code>assets/js/heritage-successoral*.js</code>, <code>lib/successoral*.php</code>, <code>heritage-complements.js</code>, <code>lib/homonymes_contact.php</code>) : <b>aucun n’existe en entier, quatre existent en partie</b>. On ne dessine que ce qui manque. Tout est <b>fictif</b> (dossiers 2026-014 MAZAUD, 2026-019 DURAND, 2026-021 LACOMBE ; famille VALOMBRE). Badges : <span class="badge new">nouveau</span> <span class="badge re">fait évoluer l’existant</span> <span class="badge have">existait déjà</span>. Cadres violets en pointillés : <b>choix à faire</b>, l’option <span class="cons">conseillé</span> d’abord.</p>
+<p class="sub"><b>Règle commune</b> (celle de l’onglet) : l’app range, compare, rappelle et met en page. Elle ne décide <b>jamais</b> : aucun héritier n’est déclaré mort sans ton clic, aucun texte juridique n’est écrit, aucun délai légal n’est calculé, aucun service extérieur n’est interrogé. Rien ne part en ligne. Rien en mode consultation ni en mode simple. Les articles de loi sont des liens ↗ vers Légifrance ou service-public.fr ; les montants sont « indicatifs, à vérifier par le notaire ». Chaque geste a son « ↶ Annuler », jamais de question avant.</p>
+<div class="sum">
+ <div><b>0</b><span>Ce qui existait déjà</span></div>
+ <div><b>1</b><span>⏳ Pièces trop anciennes</span></div>
+ <div><b>2</b><span>🪪 Contrôle d’identité</span></div>
+ <div><b>3</b><span>🚦 Prêt pour le notaire</span></div>
+ <div><b>4</b><span>🕶 Copie anonymisée</span></div>
+ <div><b>5</b><span>⚱️ Décès le même jour</span></div>
+ <div><b>C</b><span>Ordre et choix</span></div>
+</div>
+
+<!-- ═════════════ 0. EXISTANT ═════════════ -->
+<h2>0. Ce qui existait déjà <span class="badge have">relevé dans le code</span></h2>
+<p class="sub">Lu fichier par fichier. Ce tableau dit, pour chacun des cinq, ce qui est déjà là (et n’est pas redessiné) et ce qui manque (et est dessiné plus bas).</p>
+<div class="case wide"><div class="scrollx"><table style="min-width:900px"><thead><tr><th>Outil demandé</th><th>Ce qui existait déjà</th><th>Fichier · fonction</th><th>Ce qui manque (dessiné ici)</th></tr></thead><tbody>
+ <tr><td><b>1 ⏳ Pièces trop anciennes</b><br><span class="badge re">en partie</span></td><td>📑 Pièces → bouton 📅 sur chaque pièce : « Copie délivrée le » + « Durée de validité demandée par ton notaire (mois) », <b>aucune durée par défaut</b> ; « valable jusqu’au… » sous la pièce ; la 🔔 cloche prévient 15 jours avant (réglage <code>validity_warn</code>)</td><td><code>heritage-successoral-plus2.js</code> <code>piecesExtra()</code>, <code>issuedDialog()</code> · <code>lib/successoral_plus2.php</code> <code>succ_p2_piece_issued()</code> · <code>succ_pieces.issued_on</code>, <code>valid_months</code></td><td>une durée <b>générale</b> (3 mois conseillé) pour les pièces où tu n’as rien tapé ; l’âge de chaque pièce d’un coup d’œil ; la <b>liste des pièces à redemander</b> ; « 📮 Redemander » ; un point de plus dans 📋 Avant de remettre ; les pièces sans date de délivrance signalées</td></tr>
+ <tr><td><b>2 🪪 Contrôle d’identité</b><br><span class="badge re">en partie</span></td><td>⚠️ Homonyme <b>dans toute la base</b> avant un courrier, un appel, un questionnaire (« ✓ C’est bien lui » / « ✕ Pas la même personne », retenu) · homonymes d’un <b>autre dossier</b> (⇆ Comparer) · relecture ancien / nouveau à l’import d’un 📋 questionnaire · 🔎 Lire la pièce (OCR, noms et dates proposés, notés au journal seulement) · ⚰️ INSEE (décès, pas identité) · 🛡 Conflit d’intérêts (même fiche dans un autre dossier ouvert) · 🔗 Double preuve (nombre de pièces par lien)</td><td><code>heritage-complements.js</code> <code>attachHomonyms()</code> · <code>lib/homonymes_contact.php</code> <code>homonym_check()</code> · <code>succ_homonyms()</code> · <code>heritage-successoral-audit.js</code> <code>readPiece()</code> · <code>proofLinks()</code></td><td>la comparaison <b>fiche ↔ ce que disent les pièces</b> (date et lieu de naissance, nom, prénoms, parents), héritier par héritier, avec un choix gardé par écart ; un état « identité contrôlée » par héritier ; le rappel de l’homonyme déjà trouvé (pas un second détecteur)</td></tr>
+ <tr><td><b>3 🚦 Prêt pour le notaire</b><br><span class="badge re">en partie</span></td><td>📋 Avant de remettre (B3) : 9 points <b>pour tout le dossier</b> (acte de décès, arbre, liens prouvés, actes demandés, adresses, contrats, introuvables, total des parts, retards) + 🔗 double preuve ; chaque point mène à son onglet ; avertit, n’empêche pas · 🗂 Suivi des héritiers (à trouver → trouvé → contacté → contrat signé → pièces reçues) · <code>contact_state</code> · ✍️ Options des héritiers · 🔒 Avant de fermer (plus7)</td><td><code>heritage-successoral-outils-core.js</code> <code>checklist()</code> · <code>heritage-successoral-plus2.js</code> <code>wrapChecklist()</code> · <code>heritage-successoral-droit.js</code> (Suivi) · <code>heritage-successoral-plus4-core.js</code> <code>OPTIONS</code></td><td>la vue <b>héritier par héritier</b> (un feu par héritier, 7 cases) ; les deux nouveaux points (pièces récentes, identité) dans la liste du dossier ; le feu dans 👥 Héritiers et sur le téléphone. <b>Aucune nouvelle donnée gardée</b> : tout est lu</td></tr>
+ <tr><td><b>4 🕶 Copie anonymisée</b><br><span class="badge re">en partie (à l’écran)</span></td><td>🙈 Écran partagé : initiales ou « Héritier 1, 2… », adresses en •••, montants masqués (réglage) — <b>à l’écran seulement</b>, aucun fichier · 🤝 Copie pour le notaire (tout, chiffrée) · 🛡 Partager sans risque de l’🔎 Enquête photo (notes, journal et noms des vivants retirés, visages floutés) · 📤 Partager avec la famille (« Voilà ce qui part », relecture anti-fuite)</td><td><code>heritage-successoral-plus2.js</code> <code>maskPage()</code>, <code>share_names</code> · <code>heritage-enquete-photo-aides.js</code> <code>storyHtml({safe})</code> · <code>heritage-partage.js</code></td><td>un <b>fichier</b> anonymisé du dossier (page .html ou PDF) : noms remplacés (Héritier A, B…), communes et dates au choix, montants retirés, aperçu, <b>relecture anti-fuite</b> du fichier fabriqué</td></tr>
+ <tr><td><b>5 ⚱️ Décès le même jour</b><br><span class="badge re">en partie</span></td><td>Même jour (ou date incomplète) → statut « Inconnu » : « l’ordre des décès n’est pas connu ; le statut reste Inconnu, à vérifier sur les actes » ; le calcul compte l’héritier « s’il vit » et fait une hypothèse « mort avant » · 🔮 Et si… (un statut changé, avant / après, « Appliquer » puis ↶) · 🔗 successions en cascade (mort après → sa part à ses héritiers) · Statut retenu « Mort avant / Mort après le défunt »</td><td><code>heritage-successoral-core.js</code> <code>cmpDate()</code>, <code>baseTiming()</code> · <code>heritage-successoral-plus4-core.js</code> <code>simulate()</code> · <code>heritage-successoral-droit-core.js</code> <code>cascade()</code> · <code>OV</code> (heritage-successoral.js)</td><td>l’explication en clair + lien ↗ art. 725-1 ; les deux dévolutions <b>côte à côte</b> (le moteur existant, deux fois) ; le choix noté avec sa source</td></tr>
+</tbody></table></div><p class="hint">↔ Faire glisser le tableau.</p></div>
+
+<div class="part">Les cinq outils</div>
+
+<!-- ═════════════ 1 PIÈCES TROP ANCIENNES ═════════════ -->
+<h2>1. ⏳ Pièces trop anciennes <span class="badge re">complète le 📅 date de délivrance</span></h2>
+<div class="grid">
+ <div class="case wide">
+  <div class="head"><span class="tag"><span class="num-b">1</span>onglet 📑 Pièces</span><span class="badge blue">avertit, n’empêche pas</span></div>
+  <h3>Avant d’envoyer au notaire : les copies d’actes trop anciennes, à redemander</h3>
+  <div class="path">⚖️ Successions → un dossier → <b>📑 Pièces</b> → bandeau « ⏳ 3 pièces trop anciennes » + colonne « Délivrée · âge » · aussi : un point dans <b>🖨 Pour le notaire → 📋 Avant de remettre</b> · réglage : Réglages → ⚖️ Successoral → <b>Pièces : ancienneté</b></div>
+  <div class="win">
+   <div class="dhead"><div><h4>2026-014 · Succession de Paul MAZAUD</h4><small>† 12 mars 2026, Tulle · Notaire : Me VIALLE · En recherche · 64 %</small></div><div class="row"><span class="btn small ghost">⏱</span><span class="btn small ghost">⋯</span></div></div>
+   <div class="tabs"><span>📁 Dossier</span><span>👥 Héritiers</span><span>🌳 Arbre</span><span class="on">📑 Pièces</span><span>✉️ Contactés</span><span>🖨 Pour le notaire</span><span>🕓 Journal</span><span>🧮 Succession</span><span>🧷 Compléments</span></div>
+   <div class="win-body">
+    <div class="msg red" style="margin-top:0">⏳ <b>3 copies ont plus de 3 mois</b>, 1 aura plus de 3 mois avant le 15 janvier, 1 n’a pas de date de délivrance. Les notaires demandent en général des copies <b>récentes</b> (c’est un usage, pas une règle de loi : ton notaire peut demander autre chose). <span class="row" style="margin-top:6px"><span class="btn small blue">📮 Redemander les 3 (+1)</span><span class="btn small ghost">Ne montrer qu’elles</span><span class="btn small ghost">⚙️ 3 mois</span></span></div>
+    <div class="scrollx"><table style="min-width:820px"><thead><tr><th>Pièce</th><th>Pour</th><th>État</th><th>Délivrée le</th><th>Âge</th><th></th></tr></thead><tbody>
+     <tr class="old"><td><b>Décès</b> de Paul MAZAUD <small class="mini">copie intégrale · mairie de Tulle</small></td><td>le défunt</td><td><span class="pill ok">en main</span></td><td>20 mars 2026 📅</td><td><span class="age r"><i><b style="width:100%"></b><em style="left:33%"></em></i>8 mois · ⛔ trop ancienne</span></td><td><span class="btn small">📮 Redemander</span></td></tr>
+     <tr class="old"><td><b>Naissance</b> de Paul MAZAUD <small class="mini">copie intégrale</small></td><td>le défunt</td><td><span class="pill ok">en main</span></td><td>2 avr. 2026 📅</td><td><span class="age r"><i><b style="width:100%"></b><em style="left:33%"></em></i>8 mois · ⛔</span></td><td><span class="btn small">📮 Redemander</span></td></tr>
+     <tr><td><b>Naissance</b> de Jeanne MAZAUD</td><td>Jeanne</td><td><span class="pill ok">en main</span></td><td>4 nov. 2026 📅</td><td><span class="age"><i><b style="width:12%"></b><em style="left:33%"></em></i>1 mois · ✓</span></td><td></td></tr>
+     <tr class="soon"><td><b>Mariage</b> Jeanne MAZAUD × ROUSSILHE</td><td>Jeanne</td><td><span class="pill ok">en main</span></td><td>10 oct. 2026 📅</td><td><span class="age w"><i><b style="width:23%"></b><em style="left:33%"></em></i>2 mois · ⚠️ trop ancienne le 10 janv.</span></td><td><span class="btn small ghost">📮 Redemander</span></td></tr>
+     <tr><td><b>Naissance</b> d’André MAZAUD</td><td>André</td><td><span class="pill ok">en main</span></td><td><span class="pill q">❔ date non notée</span> <span class="btn small ghost">📅 Noter</span></td><td class="mini">—</td><td></td></tr>
+     <tr><td><b>Décès</b> de Robert MAZAUD <small class="mini">(représenté)</small></td><td>Hélène, Luc</td><td><span class="pill ok">en main</span></td><td>12 juin 2026 📅</td><td><span class="age"><i><b style="width:50%"></b><em style="left:100%"></em></i>6 mois · ✓ <small class="mini">12 mois tapés pour cette pièce</small></span></td><td></td></tr>
+     <tr><td><b>Naissance</b> d’Hélène MAZAUD</td><td>Hélène</td><td><span class="pill ok">en main</span></td><td>28 nov. 2026 📅</td><td><span class="age"><i><b style="width:6%"></b><em style="left:33%"></em></i>17 jours · ✓</span></td><td></td></tr>
+     <tr class="old"><td><b>Naissance</b> de Luc MAZAUD <small class="mini">Service central d’état civil (Nantes)</small></td><td>Luc</td><td><span class="pill ok">en main</span></td><td>15 août 2026 📅</td><td><span class="age r"><i><b style="width:44%"></b><em style="left:33%"></em></i>4 mois · ⛔</span></td><td><span class="btn small">📮 Redemander</span></td></tr>
+     <tr><td><b>Mariage</b> d’André MAZAUD</td><td>André</td><td><span class="pill q">demandé le 2 déc.</span></td><td class="mini">pas encore reçue</td><td class="mini">—</td><td></td></tr>
+    </tbody></table></div>
+    <p class="hint">↔ Faire glisser le tableau.</p>
+    <p class="mini">La barre : la longueur = l’âge de la copie ; le trait noir = la limite (3 mois, ou la durée tapée pour cette pièce). Âge compté <b>à aujourd’hui</b> (15 déc. 2026).</p>
+   </div>
+  </div>
+
+  <div class="dv">
+   <div>
+    <p class="cap">« 📮 Redemander les 3 (+1) » → la fenêtre existante « 📮 Une lettre par service », déjà cochée</p>
+    <div class="win">
+     <div class="win-bar"><div><div class="eyebrow">📮 2026-014</div><b>Les actes à redemander, regroupés</b></div></div>
+     <div class="win-body">
+      <p class="mini" style="margin-top:0">Une seule lettre par service. Relis et corrige chaque lettre (c’est la fenêtre de 🔗 Double preuve, rien de nouveau dans le texte : « une copie <b>récente</b> » est ajouté à la ligne de chaque acte).</p>
+      <div class="opt"><b><span class="cb on"></span> Mairie de Tulle · 3 actes</b><span class="mini">Décès de Paul MAZAUD (2026) · Naissance de Paul MAZAUD (1936) · Mariage MAZAUD × ROUSSILHE (1963)</span></div>
+      <div class="opt"><b><span class="cb on"></span> Service central d’état civil, Nantes · 1 acte</b><span class="mini">Naissance de Luc MAZAUD (1972, Alger)</span></div>
+      <div class="row"><span class="mini">Envoyé le</span><span class="input" style="width:130px">15/12/2026</span><span class="mini">Relance dans</span><span class="input" style="width:60px">30</span><span class="mini">jours</span></div>
+     </div>
+     <div class="win-foot"><span class="btn ghost">Annuler</span><span class="btn blue">📮 Ranger dans le Registre de courriers</span></div>
+    </div>
+    <div class="toast">2 lettres rangées dans le Registre de courriers · les 4 pièces passent « redemandées » <u>↶ Annuler</u></div>
+   </div>
+   <div>
+    <p class="cap">Réglages → ⚖️ Successoral → Pièces : ancienneté</p>
+    <div class="win"><div class="win-body">
+     <b>Une copie d’acte est « trop ancienne » après</b>
+     <div class="row" style="margin-top:6px"><span class="seg"><span class="on">3 mois</span><span>6 mois</span><span>autre…</span><span>jamais</span></span></div>
+     <p class="mini">Usage courant des études : une copie de moins de 3 mois. Ce n’est pas un texte de loi. Une durée tapée sur une pièce (📅) passe avant.</p>
+     <b style="display:block;margin-top:10px">Compter l’âge</b>
+     <div class="row" style="margin-top:6px"><span class="seg"><span class="on">à aujourd’hui</span><span>à la date de remise prévue</span></span></div>
+     <b style="display:block;margin-top:10px">Une pièce sans date de délivrance</b>
+     <div class="row" style="margin-top:6px"><span class="seg"><span class="on">« à revoir »</span><span>ignorée</span></span></div>
+     <b style="display:block;margin-top:10px">Ce que ça vise</b>
+     <p class="mini" style="margin:4px 0 0"><span class="cb on"></span> Actes d’état civil (naissance, mariage, décès) · <span class="cb"></span> Autres pièces · 🪪 pièces d’identité : <b>non</b>, elles ont déjà leur date d’expiration (plus7).</p>
+    </div></div>
+    <p class="cap" style="margin-top:14px">📋 Avant de remettre : une ligne de plus</p>
+    <ul class="ck-l" style="border:1.5px solid var(--line2)">
+     <li class="bad"><span class="s">⛔</span><div><b>Copies trop anciennes : 3</b><small>Décès et naissance de Paul MAZAUD, naissance de Luc MAZAUD (plus de 3 mois)</small></div><a>📑 Pièces →</a></li>
+     <li class="wa"><span class="s">⚠️</span><div><b>Date de délivrance non notée : 1</b><small>Naissance d’André MAZAUD</small></div><a>📑 Pièces →</a></li>
+    </ul>
+   </div>
+  </div>
+
+  <div class="dec"><b>Choix à faire · 1</b>
+   <ol>
+    <li><b>Durée par défaut</b> : 3 mois <span class="cons">conseillé</span> (usage des études) · 6 mois · aucune (comme aujourd’hui : seulement ce que tu tapes pièce par pièce).</li>
+    <li><b>Dans 📋 Avant de remettre</b> : « à revoir » (⚠️, n’empêche rien) <span class="cons">conseillé</span> · « manque » (⛔, compte comme un manque, n’empêche toujours pas).</li>
+    <li><b>Âge compté</b> : à aujourd’hui <span class="cons">conseillé</span> · à la date de remise prévue (si une échéance « remise au notaire » existe).</li>
+    <li><b>Pièce sans date de délivrance</b> : « à revoir » <span class="cons">conseillé</span> · ignorée.</li>
+   </ol>
+  </div>
+  <div class="legend">
+   <p><span class="k">Où</span>📑 Pièces (bandeau + colonne), 📋 Avant de remettre (une ligne), Réglages → ⚖️ Successoral.</p>
+   <p><span class="k">Existait déjà</span>la date de délivrance et une durée tapée pièce par pièce (📅), l’alerte de la 🔔 cloche, la fenêtre « 📮 Une lettre par service ».</p>
+   <p><span class="k">Nouveau</span>une durée générale (3 mois), l’âge visible de chaque copie, la liste « à redemander » et son bouton, la ligne dans 📋 Avant de remettre. Rien de nouveau dans la base : un réglage de plus (<code>p2.piece_age</code>).</p>
+  </div>
+ </div>
+</div>
+
+<!-- ═════════════ 2 IDENTITÉ ═════════════ -->
+<h2>2. 🪪 Contrôle d’identité d’un héritier <span class="badge new">nouveau</span> <span class="badge re">reprend l’homonyme existant</span></h2>
+<div class="grid">
+ <div class="case wide">
+  <div class="head"><span class="tag"><span class="num-b">2</span>onglet 👥 Héritiers</span><span class="badge blue">signale, tu décides</span></div>
+  <h3>La fiche et les pièces disent-elles la même chose de cet héritier ?</h3>
+  <div class="path">⚖️ Successions → un dossier → <b>👥 Héritiers</b> → pastille « 🪪 2 écarts » sur la ligne de l’héritier → fenêtre <b>🪪 Contrôle d’identité</b> · aussi : bouton « 🪪 Contrôler l’identité » dans 🗂 Suivi des héritiers</div>
+  <div class="dv">
+   <div>
+    <p class="cap">Grand écran · la fenêtre de Luc MAZAUD</p>
+    <div class="win">
+     <div class="win-bar"><div><div class="eyebrow">🪪 Contrôle d’identité · 2026-014</div><b>Luc MAZAUD, neveu (représente Robert MAZAUD)</b></div><span class="pill q">2 écarts · 1 à compléter</span></div>
+     <div class="win-body">
+      <p class="mini" style="margin-top:0">Ce que dit la fiche, à côté de ce que disent les pièces. Rien n’est changé tout seul : tu choisis pour chaque écart.</p>
+      <div class="scrollx"><div class="idc">
+       <div class="h">Critère</div><div class="h">Fiche</div><div class="h">Acte de naissance<br><small>SCEC Nantes, 15 août 2026</small></div><div class="h">📋 Questionnaire<br><small>reçu le 30 nov.</small></div><div class="h">🪪 Carte d’identité<br><small>relevé à la main</small></div>
+       <div class="k">Nom</div><div>MAZAUD</div><div class="y">✓ MAZAUD</div><div class="y">✓ MAZAUD</div><div class="y">✓ MAZAUD</div>
+       <div class="k">Prénoms</div><div>Luc</div><div class="m">≈ Luc Robert</div><div class="m">≈ Luc Robert</div><div class="y">✓ Luc, Robert</div>
+       <div class="k">Né le</div><div>3 juin 1972</div><div class="y">✓ 3 juin 1972</div><div class="n">✕ 6 mars 1972</div><div class="y">✓ 03.06.1972</div>
+       <div class="k">Né à</div><div>Alger (Algérie)</div><div class="y">✓ Alger</div><div class="y">✓ Alger</div><div class="y">✓ Alger (Algérie)</div>
+       <div class="k">Père</div><div>Robert MAZAUD</div><div class="y">✓ Robert MAZAUD</div><div class="e">—</div><div class="e">—</div>
+       <div class="k">Mère</div><div>Odette VALOMBRE</div><div class="n">✕ Odette VALLOMBRE</div><div class="e">—</div><div class="e">—</div>
+      </div></div>
+      <p class="hint">↔ Faire glisser le tableau.</p>
+
+      <div class="gap"><div class="gh"><b>✕ Né le : 3 juin 1972 (fiche, acte, carte) · 6 mars 1972 (questionnaire)</b><span class="pill">jour et mois inversés ?</span></div>
+       <div class="gb"><div class="row"><span class="btn small blue">✓ C’est bien la même personne</span><span class="btn small">⚠️ À vérifier</span><span class="btn small ghost">✎ Ouvrir la fiche</span></div><span class="lab" style="margin-top:8px">Note (gardée avec le choix)</span><div class="input">L’acte et la carte disent 3 juin ; erreur de saisie dans le questionnaire.</div></div></div>
+      <div class="gap"><div class="gh"><b>✕ Mère : VALOMBRE (fiche) · VALLOMBRE (acte)</b><span class="pill">une lettre de différence</span></div>
+       <div class="gb"><div class="row"><span class="btn small blue">✓ C’est bien la même personne</span><span class="btn small">⚠️ À vérifier</span><span class="btn small ghost">✎ Ouvrir la fiche d’Odette</span></div></div></div>
+      <div class="gap done"><div class="gh"><b>≈ Prénoms : la fiche n’a que « Luc »</b><span class="pill ok">à compléter, pas un écart</span></div>
+       <div class="gb"><div class="row"><span class="btn small">＋ Ajouter « Robert » sur la fiche</span><span class="btn small ghost">Laisser</span></div></div></div>
+
+      <div class="msg warn">⚠️ <b>Homonyme déjà signalé</b> : Luc MAZAUD, ° 1973 à Bordeaux, est aussi dans la base. Retenu le 2 déc. : « ✕ Pas la même personne » (outil existant ⚠️ Homonyme avant de contacter). <u>Revoir</u></div>
+     </div>
+     <div class="win-foot"><span class="btn ghost">Fermer</span><span class="btn">＋ Relever une autre pièce</span><span class="btn blue">✓ Identité contrôlée</span></div>
+    </div>
+    <div class="toast">Luc MAZAUD : identité contrôlée · noté au 🕓 Journal <u>↶ Annuler</u></div>
+   </div>
+   <div>
+    <p class="cap">« ＋ Relever une pièce » : ce que dit la pièce</p>
+    <div class="win"><div class="win-body">
+     <b>Acte de naissance de Luc MAZAUD</b>
+     <p class="mini">Pré-rempli par 🔎 Lire la pièce (lecture automatique, à vérifier). Corrige ce qui est faux.</p>
+     <span class="lab">Nom</span><div class="input">MAZAUD</div>
+     <span class="lab">Prénoms</span><div class="input">Luc Robert</div>
+     <span class="lab">Né le · à</span><div class="input">3 juin 1972 · Alger</div>
+     <p class="mini">✓ Compris : 3 juin 1972</p>
+     <span class="lab">Père · Mère</span><div class="input">Robert MAZAUD · Odette VALLOMBRE</div>
+     <div class="row" style="margin-top:10px"><span class="btn small blue">Enregistrer le relevé</span><span class="btn small ghost">Annuler</span></div>
+    </div></div>
+    <p class="cap" style="margin-top:14px">Dans 👥 Héritiers</p>
+    <div class="win"><div class="win-body" style="padding:0"><table><tbody>
+     <tr><td><b>Jeanne MAZAUD</b> <span class="pill ok">🪪 contrôlée</span></td><td class="num">1/3</td></tr>
+     <tr><td><b>André MAZAUD</b> <span class="pill">🪪 pas encore</span></td><td class="num">1/3</td></tr>
+     <tr><td>↳ Hélène MAZAUD <span class="pill ok">🪪 contrôlée</span></td><td class="num">1/6</td></tr>
+     <tr><td>↳ Luc MAZAUD <span class="pill q">🪪 2 écarts</span></td><td class="num">1/6</td></tr>
+    </tbody></table></div></div>
+   </div>
+  </div>
+
+  <div class="reuse"><b>Reprend</b> : les noms pliés (sans accents ni tirets) de <code>succ_fold_name()</code> ; la lecture 🔎 de <code>readPiece()</code> pour pré-remplir ; les réponses « Son état civil » du 📋 questionnaire ; le choix déjà retenu par ⚠️ Homonyme (<code>succ_homonym_no</code>) — <b>pas de second détecteur d’homonymes</b>. <b>Ne refait pas</b> 🔗 Double preuve (combien de pièces par lien) ni 🛡 Conflit d’intérêts (la même fiche dans un autre dossier). <b>Nouveau à garder</b> : le relevé d’une pièce (5 champs) et le choix par écart, avec sa note.</div>
+  <div class="dec"><b>Choix à faire · 2</b>
+   <ol>
+    <li><b>D’où viennent les valeurs des pièces</b> : relevé tapé (pré-rempli par la lecture 🔎) + réponses du questionnaire <span class="cons">conseillé</span> · relevé tapé seulement.</li>
+    <li><b>Une lettre de différence</b> (VALOMBRE / VALLOMBRE) : montrée comme écart <span class="cons">conseillé</span> (les notaires s’y arrêtent) · montrée comme « ≈ proche », sans demander de choix.</li>
+    <li><b>« Identité contrôlée »</b> : possible seulement quand chaque écart a un choix <span class="cons">conseillé</span> · possible tout de suite (les écarts restent affichés).</li>
+    <li><b>Un nouveau relevé arrive après</b> « contrôlée » : l’état repasse à « à revoir » s’il y a un nouvel écart <span class="cons">conseillé</span> · reste « contrôlée ».</li>
+   </ol>
+  </div>
+  <div class="legend">
+   <p><span class="k">Où</span>👥 Héritiers (pastille et fenêtre), 🗂 Suivi des héritiers (bouton).</p>
+   <p><span class="k">Existait déjà</span>l’alerte homonyme dans toute la base avant un contact, les homonymes d’un autre dossier, la relecture à l’import du questionnaire, la lecture 🔎 d’une pièce (notée au journal), 🔗 Double preuve, 🛡 Conflit d’intérêts.</p>
+   <p><span class="k">Nouveau</span>le tableau fiche ↔ pièces pour un héritier, le relevé d’une pièce, « C’est bien la même personne / À vérifier » par écart, l’état « 🪪 identité contrôlée ».</p>
+  </div>
+ </div>
+</div>
+
+<!-- ═════════════ 3 FEU VERT ═════════════ -->
+<h2>3. 🚦 Feu vert « prêt pour le notaire » <span class="badge re">complète 📋 Avant de remettre</span></h2>
+<div class="grid">
+ <div class="case wide">
+  <div class="head"><span class="tag"><span class="num-b">3</span>onglet 🖨 Pour le notaire</span><span class="badge blue">rien de nouveau gardé : tout est lu</span></div>
+  <h3>Héritier par héritier : qu’est-ce qui manque encore ?</h3>
+  <div class="path">⚖️ Successions → un dossier → <b>🖨 Pour le notaire</b> → en haut, l’encadré « 📋 Avant de remettre » devient <b>🚦 Prêt pour le notaire</b> (2 onglets : « Par héritier » | « Tout le dossier ») · le feu de chaque héritier aussi dans 👥 Héritiers et sur les cartes de 🗂 Suivi des héritiers · chaque case mène à son onglet</div>
+  <div class="dv">
+   <div>
+    <p class="cap">Grand écran · 1440</p>
+    <div class="win">
+     <div class="dhead"><div><h4>2026-014 · Succession de Paul MAZAUD</h4><small>† 12 mars 2026, Tulle · Notaire : Me VIALLE</small></div><span class="fv y">🚦 2 prêts sur 4</span></div>
+     <div class="tabs"><span>📁 Dossier</span><span>👥 Héritiers</span><span>📑 Pièces</span><span class="on">🖨 Pour le notaire</span><span>🕓 Journal</span><span>🧮 Succession</span></div>
+     <div class="win-body">
+      <div class="row" style="justify-content:space-between"><span class="seg"><span class="on">Par héritier</span><span>Tout le dossier</span></span><span class="mini">✓ prêt · ⚠️ à revoir · ⛔ manque · ○ facultatif</span></div>
+      <div class="scrollx" style="margin-top:10px"><table class="mx" style="min-width:760px"><thead><tr><th>Héritier</th><th>🔗<br>Lien prouvé</th><th>📑<br>Pièces reçues</th><th>⏳<br>Pièces récentes</th><th>🪪<br>Identité</th><th>📝<br>Contrat signé</th><th>📇<br>Coordonnées</th><th>✍️<br>Option<br><small>facultatif</small></th><th>Feu</th></tr></thead><tbody>
+       <tr><td><b>Jeanne MAZAUD</b><br><small class="mini">sœur · 1/3</small></td><td><a class="s">✓<small>2 pièces</small></a></td><td><a class="s">✓</a></td><td><a class="s">⚠️<small>10 janv.</small></a></td><td><a class="s">✓</a></td><td><a class="s">✓<small>2 oct.</small></a></td><td><a class="s">✓</a></td><td><a class="s">✓<small>pure et simple</small></a></td><td><span class="fv g">🟢 Prête</span></td></tr>
+       <tr><td><b>André MAZAUD</b><br><small class="mini">frère · 1/3</small></td><td><a class="s">✓</a></td><td><a class="s">⚠️<small>mariage demandé</small></a></td><td><a class="s">⚠️<small>date ?</small></a></td><td><a class="s">⚠️<small>pas fait</small></a></td><td><a class="s">✓</a></td><td><a class="s">✓</a></td><td><a class="s">○<small>pas encore</small></a></td><td><span class="fv y">🟡 3 à revoir</span></td></tr>
+       <tr><td>↳ <b>Hélène MAZAUD</b><br><small class="mini">nièce · 1/6</small></td><td><a class="s">✓</a></td><td><a class="s">✓</a></td><td><a class="s">✓</a></td><td><a class="s">✓</a></td><td><a class="s">✓</a></td><td><a class="s">✓</a></td><td><a class="s">○</a></td><td><span class="fv g">🟢 Prête</span></td></tr>
+       <tr><td>↳ <b>Luc MAZAUD</b><br><small class="mini">neveu · 1/6</small></td><td><a class="s">⚠️<small>1 pièce</small></a></td><td><a class="s">✓</a></td><td><a class="s">⛔<small>4 mois</small></a></td><td><a class="s">⚠️<small>2 écarts</small></a></td><td><a class="s">⛔<small>répondu oui</small></a></td><td><a class="s">✓</a></td><td><a class="s">○</a></td><td><span class="fv r">🔴 2 manques</span></td></tr>
+      </tbody></table></div>
+      <p class="hint">↔ Faire glisser le tableau.</p>
+      <p class="mini">Clic sur une case → l’onglet qui la règle : 🔗 → fenêtre Double preuve · 📑 et ⏳ → 📑 Pièces filtré sur l’héritier · 🪪 → Contrôle d’identité · 📝 → ✉️ Contactés · 📇 → Répertoire des vivants · ✍️ → 🧮 Succession → Options.</p>
+      <span class="lab">« Tout le dossier » : ce qui manque encore (la liste 📋 existante, plus les nouveaux points)</span>
+      <ul class="ck-l" style="border:1.5px solid var(--line2)">
+       <li class="bad"><span class="s">⛔</span><div><b>Copies trop anciennes : 3</b><small>Décès et naissance de Paul MAZAUD, naissance de Luc MAZAUD</small></div><a>📑 Pièces →</a></li>
+       <li class="bad"><span class="s">⛔</span><div><b>Contrats pas encore signés : 1</b><small>Luc MAZAUD a répondu « oui », pas de date de signature</small></div><a>✉️ Contactés →</a></li>
+       <li class="wa"><span class="s">⚠️</span><div><b>Identité à contrôler : 2</b><small>André (pas encore), Luc (2 écarts)</small></div><a>👥 Héritiers →</a></li>
+       <li class="wa"><span class="s">⚠️</span><div><b>Liens prouvés par une seule pièce : 1</b><small>Robert MAZAUD, fils de Louis (relie Luc et Hélène)</small></div><a>🔗 Voir →</a></li>
+       <li class="wa"><span class="s">⚠️</span><div><b>Actes demandés, pas encore reçus : 1</b><small>Mariage d’André MAZAUD · demandé le 2 déc.</small></div><a>📑 Pièces →</a></li>
+       <li><span class="s">✓</span><div><b>Acte de décès de Paul MAZAUD en main</b> · <b>Arbre complet</b> · <b>Parts : le total fait 1</b> · <b>Aucune échéance en retard</b> · <b>Adresses : 4 sur 4</b></div><span></span></li>
+      </ul>
+      <div class="msg" style="margin-bottom:0">Ça avertit, ça n’empêche pas : « Remis au notaire » reste possible, avec une ligne au 🕓 Journal (comme aujourd’hui).</div>
+     </div>
+    </div>
+   </div>
+   <div>
+    <p class="cap">Téléphone · 390 px</p>
+    <div class="phone"><div class="ptop">← <span class="sp">🚦 Prêt pour le notaire · 2026-014</span></div><div class="pbody">
+     <div class="row" style="justify-content:space-between"><span class="fv y">🚦 2 prêts sur 4</span><span class="seg"><span class="on">Héritiers</span><span>Dossier</span></span></div>
+     <div class="hcard"><div class="hh"><b>Jeanne MAZAUD</b><span class="fv g">🟢 Prête</span></div><div style="padding:6px 9px"><span class="lights"><i class="g"></i><i class="g"></i><i class="y"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></span> <small class="mini">copie de mariage : 10 janv.</small></div></div>
+     <div class="hcard"><div class="hh"><b>André MAZAUD</b><span class="fv y">🟡 3 à revoir</span></div>
+      <ul><li><span>⚠️</span><span>Acte de mariage demandé</span><a>📑 →</a></li><li><span>⚠️</span><span>Date de délivrance non notée</span><a>📑 →</a></li><li><span>⚠️</span><span>Identité pas contrôlée</span><a>🪪 →</a></li></ul></div>
+     <div class="hcard"><div class="hh"><b>Hélène MAZAUD</b><span class="fv g">🟢 Prête</span></div><div style="padding:6px 9px"><span class="lights"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="o"></i></span></div></div>
+     <div class="hcard"><div class="hh"><b>Luc MAZAUD</b><span class="fv r">🔴 2 manques</span></div>
+      <ul><li><span>⛔</span><span>Acte de naissance : 4 mois</span><a>📮 →</a></li><li><span>⛔</span><span>Contrat : « oui », pas signé</span><a>✉️ →</a></li><li><span>⚠️</span><span>Identité : 2 écarts</span><a>🪪 →</a></li><li><span>⚠️</span><span>Lien : 1 seule pièce</span><a>🔗 →</a></li></ul></div>
+     <p class="mini" style="margin-bottom:0">Les 7 carrés : 🔗 📑 ⏳ 🪪 📝 📇 ✍️, dans cet ordre. Un carré en pointillés = facultatif.</p>
+    </div></div>
+   </div>
+  </div>
+
+  <span class="lab">D’où vient chaque case (rien de nouveau dans la base)</span>
+  <div class="scrollx"><table style="min-width:760px"><thead><tr><th>Case</th><th>Lu dans</th><th>✓ / ⚠️ / ⛔</th></tr></thead><tbody>
+   <tr><td>🔗 Lien prouvé</td><td><code>proofLinks()</code> (🔗 Double preuve) pour les liens de la chaîne de l’héritier (<code>P.perHeir</code>)</td><td>assez de pièces · une seule (ou « une pièce me suffit » coché = ✓) · aucune</td></tr>
+   <tr><td>📑 Pièces reçues</td><td><code>succ_pieces.state</code> des pièces de l’héritier</td><td>toutes en main · demandée · manquante</td></tr>
+   <tr><td>⏳ Pièces récentes</td><td>outil 1 (<code>issued_on</code>, <code>valid_months</code>, réglage 3 mois)</td><td>récentes · bientôt trop anciennes ou date inconnue · trop anciennes</td></tr>
+   <tr><td>🪪 Identité</td><td>outil 2</td><td>contrôlée · pas encore ou écarts · —</td></tr>
+   <tr><td>📝 Contrat signé</td><td>Registre de courriers (<code>signe_le</code>, <code>reponse</code>), comme le point 6 de B3 ; colonne « contrat signé » du 🗂 Suivi</td><td>signé ou refus noté · — · pas signé</td></tr>
+   <tr><td>📇 Coordonnées</td><td><code>living_contacts</code> (Répertoire des vivants) et <code>contact_state</code> (🔎 introuvable, 🔇 ne répond pas)</td><td>adresse · introuvable / ne répond pas · aucune adresse</td></tr>
+   <tr><td>✍️ Option</td><td>✍️ Options des héritiers (<code>OPTIONS</code>, plus4)</td><td>choisie · pas encore (○, ne compte pas) · —</td></tr>
+  </tbody></table></div>
+  <p class="hint">↔ Faire glisser le tableau.</p>
+
+  <div class="dec"><b>Choix à faire · 3</b>
+   <ol>
+    <li><b>L’option de l’héritier</b> (acceptation, renonciation) : montrée mais facultative <span class="cons">conseillé</span> (elle se fait souvent chez le notaire, après la remise) · comptée comme les autres.</li>
+    <li><b>Un héritier renonçant ou introuvable</b> : sa ligne reste, grisée, avec « renonce » ou « introuvable » à la place du feu <span class="cons">conseillé</span> · sa ligne est retirée.</li>
+    <li><b>Où mettre le feu</b> : 🖨 Pour le notaire + une pastille dans 👥 Héritiers et sur les cartes du 🗂 Suivi <span class="cons">conseillé</span> · seulement dans 🖨 Pour le notaire.</li>
+    <li><b>Le feu du dossier</b> dans le tableau des dossiers (colonne « 🚦 ») : oui <span class="cons">conseillé</span> · non.</li>
+   </ol>
+  </div>
+  <div class="legend">
+   <p><span class="k">Où</span>🖨 Pour le notaire (en haut), 👥 Héritiers, 🗂 Suivi des héritiers, téléphone.</p>
+   <p><span class="k">Existait déjà</span>📋 Avant de remettre pour tout le dossier (9 points + 🔗), chaque point menant à son onglet ; Suivi des héritiers ; état du contact ; options des héritiers.</p>
+   <p><span class="k">Nouveau</span>la vue héritier par héritier (7 cases, un feu), les deux nouveaux points (pièces récentes, identité). Aucune donnée nouvelle : tout est lu.</p>
+  </div>
+ </div>
+</div>
+
+<!-- ═════════════ 4 ANONYMISÉE ═════════════ -->
+<h2>4. 🕶 Copie anonymisée d’un dossier <span class="badge new">nouveau</span> <span class="badge re">même remplacement que 🙈 écran partagé</span></h2>
+<div class="grid">
+ <div class="case wide">
+  <div class="head"><span class="tag"><span class="num-b">4</span>⋯ d’un dossier</span><span class="badge blue">rien ne part en ligne</span></div>
+  <h3>Demander l’avis d’un confrère sans rien dévoiler</h3>
+  <div class="path">⚖️ Successions → un dossier → <b>⋯</b> → « 🕶 Copie anonymisée… » (sous « 🙈 Écran partagé ») · la page .html se garde sur l’ordinateur ; c’est toi qui l’envoies</div>
+  <div class="win">
+   <div class="win-bar"><div><div class="eyebrow">🕶 Copie anonymisée · 2026-019</div><b>Ce qui part, et comment</b></div><span class="mini">à gauche les réglages, à droite l’aperçu exact</span></div>
+   <div class="win-body">
+    <div class="two">
+     <div>
+      <div class="opt"><b>Les noms</b><span class="seg"><span class="on">Héritier A, B…</span><span>Initiales</span></span><p class="mini" style="margin:4px 0 0">Le défunt devient « le défunt » ; les autres sont nommés par leur lien (« grands-parents paternels »). Jamais un nom, jamais un numéro de fiche.</p></div>
+      <div class="opt"><b>Les communes</b><span class="seg"><span>garder</span><span class="on">département seulement</span><span>Commune 1, 2…</span><span>rien</span></span></div>
+      <div class="opt"><b>Les dates</b><span class="seg"><span>exactes</span><span class="on">l’année</span><span>la décennie</span></span><p class="mini" style="margin:4px 0 0">L’ordre des événements reste juste (un « même jour » reste « même jour »).</p></div>
+      <div class="opt"><b>Les montants</b><span class="seg"><span class="on">retirés</span><span>arrondis (ordre d’idée)</span></span></div>
+      <div class="opt"><b>Ce qui part</b>
+       <ul class="who" style="margin-top:4px">
+        <li><span class="cb on"></span><span>Arbre de dévolution<small>noms remplacés</small></span></li>
+        <li><span class="cb on"></span><span>Héritiers, liens, parts (fractions)</span></li>
+        <li><span class="cb on"></span><span>Liste des pièces : sorte et année<small>sans cote, sans service</small></span></li>
+        <li><span class="cb"></span><span>Ma question au confrère<small>tapée ici, relue par l’anti-fuite</small></span></li>
+        <li class="off"><span class="cb lock"></span><span>Notes, 🕓 Journal, 📞 Échanges<small>jamais</small></span></li>
+        <li class="off"><span class="cb lock"></span><span>Adresses, téléphones, courriels<small>jamais</small></span></li>
+        <li class="off"><span class="cb lock"></span><span>Images des actes, noms des fichiers<small>jamais (un acte scanné montre les noms)</small></span></li>
+        <li class="off"><span class="cb lock"></span><span>Notaire, numéro du dossier, cabinet<small>jamais (« Dossier X »)</small></span></li>
+       </ul>
+      </div>
+     </div>
+     <div>
+      <div class="sheet">
+       <h5>Dossier X — demande d’avis</h5>
+       <p class="c">Copie anonymisée faite le 15 déc. 2026 · noms, lieux et dates modifiés</p>
+       <h6>Le défunt</h6>
+       <p style="margin:0">Le défunt, homme, né en 1931, † en 2026 (Haute-Vienne). Sans conjoint, sans descendant, père et mère morts avant lui.</p>
+       <h6>L’arbre</h6>
+       <div class="tree"><svg viewBox="0 0 560 130" role="img" aria-label="Arbre anonymisé">
+        <path class="ln" d="M110 40 V58 H420 V40 M265 58 V74 M110 58 V94 M420 58 V80 H355 V94 M420 80 H485 V94"/>
+        <rect class="bx dead" x="20" y="14" width="180" height="26"/><text x="110" y="31" text-anchor="middle">Grands-parents paternels</text>
+        <rect class="bx dead" x="330" y="14" width="180" height="26"/><text x="420" y="31" text-anchor="middle">Grands-parents maternels</text>
+        <rect class="bx dead" x="200" y="74" width="130" height="26"/><text x="265" y="91" text-anchor="middle">Le défunt · † 2026</text>
+        <rect class="bx h" x="40" y="94" width="140" height="26"/><text x="110" y="111" text-anchor="middle">Héritier A · ° 1950</text>
+        <rect class="bx h" x="295" y="94" width="120" height="26"/><text x="355" y="111" text-anchor="middle">Héritier B · ° 1958</text>
+        <rect class="bx h" x="425" y="94" width="120" height="26"/><text x="485" y="111" text-anchor="middle">Héritier C · ° 1961</text>
+       </svg></div>
+       <h6>Héritiers et parts (indicatif)</h6>
+       <table><tbody>
+        <tr><td>Héritier A</td><td>cousin germain, branche paternelle</td><td class="num">1/2</td></tr>
+        <tr><td>Héritier B</td><td>cousine germaine, branche maternelle</td><td class="num">1/4</td></tr>
+        <tr><td>Héritier C</td><td>cousin germain, branche maternelle</td><td class="num">1/4</td></tr>
+       </tbody></table>
+       <h6>Pièces</h6>
+       <p style="margin:0">Naissance du défunt (1931) · Décès du défunt (2026) · 4 naissances, 2 mariages, 3 décès dans les branches (1898 → 1961).</p>
+       <h6>Ma question</h6>
+       <p style="margin:0"><mark>La branche maternelle a-t-elle d’autres cousins germains ? Une tante née vers 1925 n’a pas été retrouvée.</mark></p>
+      </div>
+      <div class="msg ok">🔍 <b>Relecture anti-fuite du fichier fabriqué</b> : aucun nom, prénom, commune, numéro d’acte, cote ou numéro de dossier du dossier n’y figure. <span class="mini">(28 noms et 9 communes cherchés)</span></div>
+      <div class="msg warn">⚠️ Exemple de ce qu’elle attrape : « <b>Saint-Junien</b> » trouvé dans ta question → remplacé par « (commune) ». <u>Voir</u> · <u>Garder quand même</u></div>
+     </div>
+    </div>
+   </div>
+   <div class="win-foot"><span class="btn ghost">Annuler</span><span class="btn">🖨 Imprimer ou PDF…</span><span class="btn blue">⤓ Enregistrer la page (.html)</span></div>
+  </div>
+  <div class="toast ok">✓ Copie anonymisée enregistrée · ligne au 🕓 Journal et au 📜 Qui a vu quoi (sans le contenu)</div>
+
+  <div class="reuse"><b>Reprend</b> : le remplacement des noms de 🙈 Écran partagé (<code>maskName()</code>, réglage <code>share_names</code>) ; l’idée « notes et journal retirés » de 🛡 Partager sans risque (Enquête photo) ; la relecture finale de 📤 Partager avec la famille ; l’arbre <code>treeSvg()</code> et la liste des pièces de 🖨 Pour le notaire ; la fenêtre d’impression commune ; le registre <code>access_log</code>. <b>Nouveau</b> : la fabrication d’une page à partir de ces morceaux, et la relecture du fichier lui-même (chercher chaque nom, prénom, commune, cote du dossier dans le texte fabriqué).</div>
+  <div class="dec"><b>Choix à faire · 4</b>
+   <ol>
+    <li><b>Format</b> : page .html autonome + 🖨 PDF <span class="cons">conseillé</span> · PDF seulement.</li>
+    <li><b>Communes</b> : département seulement <span class="cons">conseillé</span> · garder · « Commune 1, 2… » · rien.</li>
+    <li><b>Dates</b> : l’année <span class="cons">conseillé</span> · exactes · la décennie.</li>
+    <li><b>Montants</b> : retirés <span class="cons">conseillé</span> · arrondis.</li>
+    <li><b>Un prénom rare</b> (ex. « Fulbert ») dans une note de lien : la relecture le signale aussi <span class="cons">conseillé</span> · seulement les noms de famille.</li>
+   </ol>
+  </div>
+  <div class="legend">
+   <p><span class="k">Où</span>⋯ d’un dossier, sous 🙈 Écran partagé.</p>
+   <p><span class="k">Existait déjà</span>🙈 Écran partagé (noms remplacés, à l’écran seulement), 🤝 Copie pour le notaire (tout, chiffré), 🛡 Partager sans risque (Enquête photo), 📤 Partager avec la famille.</p>
+   <p><span class="k">Nouveau</span>un fichier anonymisé avec aperçu et relecture anti-fuite ; jamais notes, journal, échanges, adresses, images ni noms de fichiers.</p>
+  </div>
+ </div>
+</div>
+
+<!-- ═════════════ 5 COMOURIENCE ═════════════ -->
+<h2>5. ⚱️ Décès le même jour (comourience) <span class="badge re">reprend 🔮 Et si… et le moteur</span></h2>
+<div class="grid">
+ <div class="case wide">
+  <div class="head"><span class="tag"><span class="num-b">5</span>onglet 👥 Héritiers</span><span class="badge blue">l’app ne choisit pas l’ordre</span></div>
+  <h3>Le défunt et un héritier sont morts le même jour : les deux dévolutions côte à côte</h3>
+  <div class="path">⚖️ Successions → un dossier → <b>👥 Héritiers</b> → bandeau jaune « ⚱️ Pierre LACOMBE est mort le même jour que le défunt » → <b>Voir les deux possibilités</b> · aussi : 🧮 Succession → 🔮 Et si… (raccourci) · le message actuel « le statut reste Inconnu » mène ici</div>
+  <div class="win">
+   <div class="dhead"><div><h4>2026-021 · Succession de Marcel LACOMBE</h4><small>† 14 févr. 2026, Brive (accident de la route) · Notaire : Me SERRE</small></div><div class="row"><span class="btn small ghost">⋯</span></div></div>
+   <div class="tabs"><span>📁 Dossier</span><span class="on">👥 Héritiers</span><span>🌳 Arbre</span><span>📑 Pièces</span><span>🖨 Pour le notaire</span><span>🧮 Succession</span></div>
+   <div class="win-body">
+    <div class="msg warn" style="margin-top:0">⚱️ <b>Pierre LACOMBE (fils) est mort le même jour que le défunt</b>, le 14 févr. 2026. L’ordre des décès n’est pas connu : son statut est « Inconnu ». Les parts changent selon l’ordre. <span class="btn small" style="margin-left:6px">Voir les deux possibilités</span></div>
+
+    <div class="timeline"><svg viewBox="0 0 640 92" role="img" aria-label="Deux décès le même jour">
+     <line class="ax" x1="20" y1="46" x2="620" y2="46"/>
+     <text class="mut" x="20" y="80">13 févr.</text><text class="mut" x="560" y="80">15 févr.</text>
+     <rect class="q" x="230" y="30" width="180" height="32"/><text x="320" y="51" text-anchor="middle">14 févr. 2026 · heure ?</text>
+     <text x="236" y="20">† Marcel (le défunt)</text><text x="300" y="86" class="mut">† Pierre, son fils</text>
+    </svg></div>
+
+    <span class="lab">En clair</span>
+    <p style="margin:0;font-size:13px;max-width:900px">Quand deux personnes qui héritent l’une de l’autre meurent <b>dans un même événement</b>, on cherche l’ordre des décès par tous moyens (heures sur les actes, rapport de gendarmerie, certificat médical). Si on ne peut pas le savoir, chacune hérite <b>sans l’autre</b> ; les enfants de l’une peuvent la représenter quand la représentation est admise. <a class="law">↗ C. civ. art. 725-1 (Légifrance)</a> <span class="badge warn">à vérifier sur le texte</span></p>
+    <p class="mini">Même jour ne veut pas dire même événement : deux décès le même jour à deux endroits différents ne sont pas forcément concernés. C’est à toi (et au notaire) de dire.</p>
+
+    <div class="sbs">
+     <div><div class="sh">Si Pierre est mort <u>avant</u> son père<small>Ses enfants le représentent (comme « ordre inconnu », à vérifier)</small></div>
+      <table><tbody>
+       <tr><td>Sophie DURAND née LACOMBE <small class="mini">fille</small></td><td class="num"><b>1/2</b></td></tr>
+       <tr class="diff"><td>Léa LACOMBE <small class="mini">petite-fille, représente Pierre</small></td><td class="num"><b>1/4</b></td></tr>
+       <tr class="diff"><td>Hugo LACOMBE <small class="mini">petit-fils, représente Pierre</small></td><td class="num"><b>1/4</b></td></tr>
+       <tr class="diff"><td>Claire LACOMBE <small class="mini">veuve de Pierre</small></td><td class="num">rien</td></tr>
+      </tbody></table></div>
+     <div><div class="sh">Si Pierre est mort <u>après</u> son père<small>Sa part passe dans sa propre succession (🔗 cascade)</small></div>
+      <table><tbody>
+       <tr><td>Sophie DURAND née LACOMBE <small class="mini">fille</small></td><td class="num"><b>1/2</b></td></tr>
+       <tr class="diff"><td>Pierre LACOMBE → sa succession</td><td class="num"><b>1/2</b></td></tr>
+       <tr class="diff"><td>&nbsp;&nbsp;↳ Claire LACOMBE <small class="mini">conjointe : ¼ en propriété ou l’usufruit de tout (son choix)</small></td><td class="num">1/8 <small class="mini">ou usufruit</small></td></tr>
+       <tr class="diff"><td>&nbsp;&nbsp;↳ Léa et Hugo LACOMBE</td><td class="num">3/16 chacun</td></tr>
+      </tbody></table></div>
+    </div>
+    <p class="mini">Les deux colonnes : le calcul de 👥 Héritiers, fait deux fois (Statut retenu « Mort avant » puis « Mort après »), comme 🔮 Et si… Parts indicatives, à vérifier par le notaire. Les lignes jaunes changent d’une colonne à l’autre.</p>
+
+    <div class="choice"><b>Ce que je retiens pour ce dossier</b>
+     <label><span class="rd"></span><span><b>Pierre est mort avant son père</b> <small class="mini">→ Statut retenu « Mort avant le défunt »</small></span></label>
+     <label><span class="rd"></span><span><b>Pierre est mort après son père</b> <small class="mini">→ Statut retenu « Mort après le défunt »</small></span></label>
+     <label><span class="rd on"></span><span><b>On ne peut pas savoir</b> <small class="mini">→ chacun hérite sans l’autre (art. 725-1, à vérifier) : même calcul que « mort avant » ; noté « ordre inconnu »</small></span></label>
+     <label><span class="rd"></span><span><b>Je ne sais pas encore</b> <small class="mini">→ « Inconnu », comme aujourd’hui</small></span></label>
+     <span class="lab">Source (obligatoire pour retenir un ordre)</span>
+     <div class="input">Rapport de gendarmerie de Brive du 15 févr. 2026 : les deux décès constatés sur place, sans heure distincte.</div>
+     <div class="row" style="margin-top:8px"><span class="btn small blue">✓ Retenir</span><span class="btn small ghost">Annuler</span></div>
+    </div>
+    <div class="toast">Pierre LACOMBE : « ordre inconnu » retenu, dévolution recalculée · source au 🕓 Journal <u>↶ Annuler</u></div>
+   </div>
+  </div>
+
+  <div class="reuse"><b>Reprend</b> : la détection « même jour » de <code>cmpDate()</code> (aujourd’hui → « Inconnu ») ; <code>simulate()</code> de 🔮 Et si… appelé deux fois (<code>dead_before</code>, <code>dead_after</code>) ; <code>cascade()</code> du droit en plus pour la colonne « après » ; le Statut retenu existant (<code>overrides_json</code>, op <code>override</code>) ; le lien Légifrance de <code>lawLinks()</code>. <b>Nouveau</b> : le bandeau, les deux colonnes, la phrase en clair, la valeur « ordre inconnu » du choix et la source gardée avec lui. <b>Article</b> : 725-1 du Code civil (loi du 3 décembre 2001) ; il n’est pas encore dans la liste des liens directs de l’app (<code>LEGI_IDS</code>) : le lien ouvre la section des successions sur Légifrance, le lien direct est <b>à vérifier</b> avant de l’ajouter.</div>
+  <div class="dec"><b>Choix à faire · 5</b>
+   <ol>
+    <li><b>Quand afficher le bandeau</b> : même jour exact <span class="cons">conseillé</span> · aussi quand une des deux dates est incomplète (même mois ou même année).</li>
+    <li><b>« On ne peut pas savoir »</b> : un choix à part, noté « ordre inconnu », calculé comme « mort avant » <span class="cons">conseillé</span> · pas de choix à part (tu prends « mort avant » et tu l’écris dans la source).</li>
+    <li><b>La source</b> : obligatoire pour retenir un ordre <span class="cons">conseillé</span> · facultative.</li>
+    <li><b>Plus de deux personnes</b> (trois morts dans le même accident) : une colonne par ordre possible, 6 au plus, puis « trop de cas : choisis d’abord une personne » <span class="cons">conseillé</span> · seulement par paires.</li>
+   </ol>
+  </div>
+  <div class="legend">
+   <p><span class="k">Où</span>👥 Héritiers (bandeau + fenêtre), raccourci dans 🧮 Succession → 🔮 Et si…</p>
+   <p><span class="k">Existait déjà</span>le statut « Inconnu » le même jour, l’hypothèse « mort avant », 🔮 Et si… (un statut à la fois), la cascade « mort après », le Statut retenu.</p>
+   <p><span class="k">Nouveau</span>l’explication en clair avec le lien ↗ art. 725-1, les deux dévolutions côte à côte, « ce que je retiens » avec sa source. L’app ne choisit jamais l’ordre.</p>
+  </div>
+ </div>
+</div>
+
+<!-- ═════════════ C ═════════════ -->
+<div class="part">Partie C</div>
+<h2>C. Ordre de construction et choix</h2>
+<div class="grid">
+ <div class="case">
+  <h3>Ordre proposé</h3>
+  <ol style="font-size:13px;margin:0;padding-left:20px">
+   <li><b>1 ⏳ Pièces trop anciennes</b> : petit, tout est déjà en base ; sert au 3.</li>
+   <li><b>2 🪪 Contrôle d’identité</b> : le seul qui garde du nouveau (relevé d’une pièce, choix par écart) ; sert au 3.</li>
+   <li><b>3 🚦 Prêt pour le notaire</b> : lit le 1, le 2 et l’existant.</li>
+   <li><b>5 ⚱️ Décès le même jour</b> : le moteur et 🔮 Et si… existent.</li>
+   <li><b>4 🕶 Copie anonymisée</b> : à part, le plus de vérifications (anti-fuite).</li>
+  </ol>
+  <p class="mini">Pour chacun : un essai dans <code>tests/</code> (comme <code>test-successoral-plus7.js</code>), rien en mode consultation ni en mode simple, chaque choix ci-dessous devient un réglage (l’option conseillée par défaut).</p>
+ </div>
+ <div class="case">
+  <h3>Ce qui ne change pas</h3>
+  <ul style="font-size:13px;margin:0;padding-left:20px">
+   <li>Aucun délai légal calculé : les 3 mois sont un usage, réglable.</li>
+   <li>Aucune fiche changée sans ton clic (identité, ordre des décès).</li>
+   <li>Aucun texte juridique écrit : une phrase en clair + le lien ↗ officiel, marqué « à vérifier ».</li>
+   <li>Rien n’est envoyé : la copie anonymisée est un fichier que tu gardes.</li>
+   <li>Jamais un numéro de fiche à la place d’un nom : des noms, ou « Héritier A ».</li>
+  </ul>
+ </div>
+ <div class="case wide">
+  <h3>Tous les choix, avec la réponse conseillée</h3>
+  <div class="scrollx"><table style="min-width:760px"><thead><tr><th>Outil</th><th>Choix</th><th>Conseillé</th><th>Autres</th></tr></thead><tbody>
+   <tr><td>1 ⏳</td><td>Durée par défaut</td><td><b>3 mois</b></td><td>6 mois · aucune</td></tr>
+   <tr><td>1 ⏳</td><td>Dans 📋 Avant de remettre</td><td><b>« à revoir »</b></td><td>« manque »</td></tr>
+   <tr><td>1 ⏳</td><td>Âge compté</td><td><b>à aujourd’hui</b></td><td>à la date de remise prévue</td></tr>
+   <tr><td>1 ⏳</td><td>Pièce sans date de délivrance</td><td><b>« à revoir »</b></td><td>ignorée</td></tr>
+   <tr><td>2 🪪</td><td>Valeurs des pièces</td><td><b>relevé tapé (pré-rempli par 🔎) + questionnaire</b></td><td>relevé seulement</td></tr>
+   <tr><td>2 🪪</td><td>Une lettre de différence</td><td><b>un écart</b></td><td>« ≈ proche »</td></tr>
+   <tr><td>2 🪪</td><td>« Identité contrôlée »</td><td><b>quand chaque écart a un choix</b></td><td>tout de suite</td></tr>
+   <tr><td>2 🪪</td><td>Nouveau relevé après</td><td><b>repasse « à revoir »</b></td><td>reste « contrôlée »</td></tr>
+   <tr><td>3 🚦</td><td>Option de l’héritier</td><td><b>facultative</b></td><td>comptée</td></tr>
+   <tr><td>3 🚦</td><td>Renonçant ou introuvable</td><td><b>ligne grisée</b></td><td>retiré</td></tr>
+   <tr><td>3 🚦</td><td>Où</td><td><b>🖨 + 👥 + 🗂 Suivi</b></td><td>🖨 seulement</td></tr>
+   <tr><td>3 🚦</td><td>Colonne 🚦 au tableau des dossiers</td><td><b>oui</b></td><td>non</td></tr>
+   <tr><td>4 🕶</td><td>Format</td><td><b>.html + 🖨 PDF</b></td><td>PDF seulement</td></tr>
+   <tr><td>4 🕶</td><td>Communes · dates · montants</td><td><b>département · année · retirés</b></td><td>garder / Commune 1, 2 / rien · exactes / décennie · arrondis</td></tr>
+   <tr><td>4 🕶</td><td>Prénoms rares</td><td><b>signalés aussi</b></td><td>noms de famille seulement</td></tr>
+   <tr><td>5 ⚱️</td><td>Bandeau</td><td><b>même jour exact</b></td><td>aussi dates incomplètes</td></tr>
+   <tr><td>5 ⚱️</td><td>« On ne peut pas savoir »</td><td><b>choix à part, calculé comme « mort avant »</b></td><td>pas de choix à part</td></tr>
+   <tr><td>5 ⚱️</td><td>Source</td><td><b>obligatoire</b></td><td>facultative</td></tr>
+   <tr><td>5 ⚱️</td><td>Plus de deux morts</td><td><b>une colonne par ordre, 6 au plus</b></td><td>par paires</td></tr>
+  </tbody></table></div>
+  <p class="hint">↔ Faire glisser le tableau.</p>
+ </div>
+</div>
+<p class="sub" style="margin-top:30px">Maquette statique, sans script : le choix « Thème » en haut change clair / sombre. Rien n’est construit avant ton accord.</p>
+</div></body></html>

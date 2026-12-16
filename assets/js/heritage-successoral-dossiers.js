@@ -441,8 +441,9 @@
         if (synced.get(D.id) !== sig) { try { const r = await post({op: 'sync_calc', case_id: D.id, heirs: m.heirs, inter: m.inter}); synced.set(D.id, sig); if (r.added || r.removed) MEM.at = 0; } catch (_) {} }
         await settings();
         const pr = S().progress(D, R, P_, {weights: cfg().weights, refuseDone: cfg().refuse_done !== false});
-        const psig = JSON.stringify([pr.pct, pr.steps.map(s => [s.frac, s.done, s.total])]);
-        if (synced.get('p' + D.id) !== psig) { try { await post({op: 'progress', case_id: D.id, pct: pr.pct, steps: pr.steps, pieces: pr.pieces, heirs: pr.heirs}); synced.set('p' + D.id, psig); IDX.at = 0; } catch (_) {} }
+        let ready = null; try { ready = ext.succPlus8?.readySum?.(D, R, P_) || null; } catch (_) { ready = null; } // 🚦 prêt pour le notaire (heritage-successoral-plus8.js)
+        const psig = JSON.stringify([pr.pct, pr.steps.map(s => [s.frac, s.done, s.total]), ready]);
+        if (synced.get('p' + D.id) !== psig) { try { await post({op: 'progress', case_id: D.id, pct: pr.pct, steps: pr.steps, pieces: pr.pieces, heirs: pr.heirs, ready}); synced.set('p' + D.id, psig); IDX.at = 0; } catch (_) {} }
     };
     /* ── fiche ⋯ → « ⚖️ Dossiers… » ── */
     ext.personMoreItems.push(detail => {
@@ -664,6 +665,9 @@
         const dueTxt = r => { if (!r.next_due) return '—'; const n = daysTo(r.next_due); return n != null && n < 0 ? i18n('{d} · passée', {d: fmtDate(r.next_due)}) : fmtDate(r.next_due); };
         const heirsTxt = r => (r.found ? [r.found.found ? i18n('Trouvés : {n}', {n: r.found.found}) : '', r.found.unknown ? i18n('À trouver : {n}', {n: r.found.unknown}) : ''].filter(Boolean).join(' · ') || '—' : r.heirs ? plural(r.heirs, 'héritier') : '—');
         const timeTxt = m => (m ? i18n('{h} h {m}', {h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0')}) : '—');
+        // 🚦 le feu du dossier (prêt pour le notaire, heritage-successoral-plus8.js) : réglage « ready_board »
+        const readyCol = () => !!ext.succPlus8 && ext.succPlus2?.cfg?.()?.ready_board !== 'no';
+        const readyCell = r => { const x = r.ready; if (!x || x.level === 'none') return '<span class="muted">—</span>'; return `<span class="sp8-dot is-${esc(x.level)}" aria-hidden="true"></span> <small>${esc(i18n('{n} sur {m}', {n: x.ok, m: x.total}))}</small>`; };
         const bar100 = p => (p == null ? `<span class="muted">…</span>` : `<span class="succ-pbar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Number(p) || 0))}%"></i></span> <b>${Number(p) || 0} %</b>`);
         const where = r => (r.here ? `${r.base.main ? '🌳' : '⚖️'} ${esc(r.base.name)}` : `<button type="button" class="table-link" data-succ-away="${esc(r.key)}">↗ ${r.base.main ? '🌳' : '⚖️'} ${esc(r.base.name)}</button>`);
         function draw(st = bar.state) {
@@ -685,10 +689,10 @@
                     badges: [{text: stateLabel(r.state), kind: stateKind(r.state)}, r.late ? {text: i18n('Échéance passée'), kind: 'red'} : null, {text: (r.base.main ? '🌳 ' : '⚖️ ') + r.base.name, kind: 'grey'}].filter(Boolean),
                     quick: chk(r)})));
             } else {
-                box.innerHTML = `<div class="succ-scroll"><table class="succ-table succ-board"><thead><tr><th></th><th>${esc(i18n('Dossier'))}</th><th>${esc(i18n('État'))}</th><th>${esc(i18n('Notaire'))}</th><th>${esc(i18n('Prochaine échéance'))}</th><th>${esc(i18n('Héritiers'))}</th><th>${esc(i18n('Pièces'))}</th><th>${esc(i18n('Temps'))}</th><th>${esc(i18n('Avancement'))}</th><th>${esc(i18n('Rangé dans'))}</th></tr></thead>
+                box.innerHTML = `<div class="succ-scroll"><table class="succ-table succ-board"><thead><tr><th></th><th>${esc(i18n('Dossier'))}</th><th>${esc(i18n('État'))}</th><th>${esc(i18n('Notaire'))}</th><th>${esc(i18n('Prochaine échéance'))}</th><th>${esc(i18n('Héritiers'))}</th><th>${esc(i18n('Pièces'))}</th><th>${esc(i18n('Temps'))}</th><th>${esc(i18n('Avancement'))}</th>${readyCol() ? `<th title="${esc(i18n('🚦 Prêt pour le notaire'))}">🚦</th>` : ''}<th>${esc(i18n('Rangé dans'))}</th></tr></thead>
                     <tbody>${list.map(r => `<tr data-succ-brow="${esc(r.key)}" class="${r.late ? 'is-late' : ''}"><td>${chk(r)}</td><td><button type="button" class="table-link" ${open(r)}><b>${esc(r.number)}</b> ${esc(r.deceased || r.title)}</button>${whoOf(r) ? ` <small class="succ-who" data-succ-who="${r.id}">👤 ${esc(whoOf(r))}</small>` : ''}</td>
                         <td>${badge(stateLabel(r.state), stateKind(r.state))}</td><td>${r.here && r.office ? `<button type="button" class="table-link" data-compl-etude="${Number(r.office.id)}" title="${esc(i18n('↗ Ouvrir'))}">${esc(r.office.name)}${r.office.notary ? ` · ${esc(r.office.notary)}` : ''}</button>` : `${esc(r.notary || '—')}${r.notary_typed ? ` ${badge(i18n('texte'), 'grey')}` : ''}`}</td><td class="${r.late ? 'succ-late' : ''}">${esc(dueTxt(r))}</td><td>${esc(heirsTxt(r))}</td>
-                        <td>${r.pieces ? esc(`${r.pieces.have} / ${r.pieces.total}`) : '—'}</td><td>${esc(timeTxt(r.minutes))}</td><td class="succ-bpct">${bar100(r.progress)}</td><td>${where(r)}</td></tr>`).join('')}</tbody></table></div>
+                        <td>${r.pieces ? esc(`${r.pieces.have} / ${r.pieces.total}`) : '—'}</td><td>${esc(timeTxt(r.minutes))}</td><td class="succ-bpct">${bar100(r.progress)}</td>${readyCol() ? `<td class="succ-bready">${readyCell(r)}</td>` : ''}<td>${where(r)}</td></tr>`).join('')}</tbody></table></div>
                     <p class="ui-hint succ-swipe">${esc(i18n('↔ Faire glisser le tableau.'))}</p>`;
             }
             paintSel();

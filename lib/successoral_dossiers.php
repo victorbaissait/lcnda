@@ -196,7 +196,7 @@ function succ_index_rows(PDO $pdo, bool $active = false): array
             'next_due' => (string) ($r['next_due'] ?? ''), 'late' => (int) $r['late'], 'opened_at' => (string) $r['opened_at'], 'updated_at' => (string) $r['updated_at'],
             'heirs' => is_array($snap['shares'] ?? null) ? count($snap['shares']) : 0, 'unknown' => is_array($snap['unknown'] ?? null) ? count($snap['unknown']) : 0,
             'progress' => $r['progress'] === null ? null : (int) $r['progress'], 'steps' => is_array($prog['steps'] ?? null) ? $prog['steps'] : null,
-            'pieces' => is_array($prog['pieces'] ?? null) ? $prog['pieces'] : null, 'found' => is_array($prog['heirs'] ?? null) ? $prog['heirs'] : null,
+            'pieces' => is_array($prog['pieces'] ?? null) ? $prog['pieces'] : null, 'found' => is_array($prog['heirs'] ?? null) ? $prog['heirs'] : null, 'ready' => is_array($prog['ready'] ?? null) ? $prog['ready'] : null,
             'minutes' => (int) ($pdo->query('SELECT COALESCE(SUM(minutes),0) FROM succ_fees WHERE case_id=' . (int) $r['id'] . " AND kind='time' AND deleted_at IS NULL")->fetchColumn()),
             // 🔔 la cloche : échéances et relances jusqu'à 7 jours devant (pas pour un dossier clos ou archivé)
             'due_items' => in_array((string) $r['state'], ['clos', 'archive'], true) || !function_exists('succ_due_items') ? [] : array_merge(succ_due_items($pdo, (int) $r['id']),
@@ -1152,7 +1152,9 @@ function succ_progress_save(PDO $pdo, array $d): array
     }
     $pieces = is_array($d['pieces'] ?? null) ? ['have' => max(0, safe_int($d['pieces']['have'] ?? 0)), 'total' => max(0, safe_int($d['pieces']['total'] ?? 0))] : null;
     $heirs = is_array($d['heirs'] ?? null) ? ['found' => max(0, safe_int($d['heirs']['found'] ?? 0)), 'unknown' => max(0, safe_int($d['heirs']['unknown'] ?? 0))] : null;
-    $pdo->prepare('UPDATE succ_cases SET progress=?, progress_json=? WHERE id=?')->execute([$pct, json_encode(['steps' => $steps, 'pieces' => $pieces, 'heirs' => $heirs, 'at' => date('c')], JSON_UNESCAPED_UNICODE), $id]);
+    // 🚦 prêt pour le notaire (successoral_plus8) : n héritiers prêts sur m, et la couleur du feu ; lu, jamais saisi
+    $ready = is_array($d['ready'] ?? null) && in_array($d['ready']['level'] ?? '', ['green', 'yellow', 'red', 'none'], true) ? ['ok' => max(0, safe_int($d['ready']['ok'] ?? 0)), 'total' => max(0, safe_int($d['ready']['total'] ?? 0)), 'level' => (string) $d['ready']['level']] : null;
+    $pdo->prepare('UPDATE succ_cases SET progress=?, progress_json=? WHERE id=?')->execute([$pct, json_encode(['steps' => $steps, 'pieces' => $pieces, 'heirs' => $heirs, 'ready' => $ready, 'at' => date('c')], JSON_UNESCAPED_UNICODE), $id]);
     return ['ok' => true];
 }
 

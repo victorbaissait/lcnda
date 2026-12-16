@@ -86,6 +86,30 @@
             {key: 'rent_rate', def: 60, options: [[60, '60 € / h'], [45, '45 € / h'], [90, '90 € / h']], custom: [1, 1000], help: 'Ce que coûte une heure de ton travail, pour comparer le temps passé aux honoraires attendus. Un repère, pas une facture.'}]},
         {tool: '🧭 Tournée de visites', items: [
             {key: 'tour_map', def: 'commune', options: [['commune', 'Plan simple à la commune (base de l’app)'], ['none', 'Pas de plan']], help: 'Le plan place chaque visite sur sa commune, d’après la base déjà dans l’app : aucune adresse n’est envoyée en ligne.'}]},
+        // ⏳ 🪪 🚦 🕶 ⚱️ cinq outils de plus (heritage-successoral-plus8.js, maquette docs/design/successoral-plus-8.html)
+        {tool: '⏳ Pièces : ancienneté', items: [
+            {key: 'piece_age', def: 3, options: [[3, '3 mois'], [6, '6 mois'], [0, 'Jamais (seulement la durée tapée sur chaque pièce)']], custom: [1, 120], help: 'Une copie d’acte est « trop ancienne » après cette durée. Usage courant des études : une copie de moins de 3 mois. Ce n’est pas un texte de loi ; une durée tapée sur une pièce (📅) passe avant.'},
+            {key: 'piece_age_level', def: 'review', options: [['review', '« À revoir » (⚠️, n’empêche rien)'], ['miss', '« Manque » (⛔, n’empêche toujours pas)']], help: 'Les copies trop anciennes dans « 📋 Avant de remettre ».'},
+            {key: 'piece_age_at', def: 'today', options: [['today', 'À aujourd’hui'], ['remise', 'À la date de remise prévue (échéance « remise au notaire »)']], help: 'Compter l’âge des copies.'},
+            {key: 'piece_nodate', def: 'review', options: [['review', '« À revoir »'], ['ignore', 'Ignorée']], help: 'Une pièce en main sans date de délivrance notée.'}]},
+        {tool: '🪪 Contrôle d’identité', items: [
+            {key: 'id_src', def: 'both', options: [['both', 'Relevé tapé (pré-rempli par 🔎) et réponses du questionnaire'], ['typed', 'Relevé tapé seulement']], help: 'D’où viennent les valeurs comparées à la fiche.'},
+            {key: 'id_oneletter', def: 'gap', options: [['gap', 'Un écart (les notaires s’y arrêtent)'], ['near', '« ≈ proche », sans demander de choix']], help: 'Une lettre de différence (VALOMBRE / VALLOMBRE).'},
+            {key: 'id_done', def: 'all', options: [['all', 'Quand chaque écart a un choix'], ['now', 'Tout de suite (les écarts restent affichés)']], help: '« ✓ Identité contrôlée » possible.'},
+            {key: 'id_new', def: 'review', options: [['review', 'Repasse « à revoir » s’il y a un nouvel écart'], ['keep', 'Reste « contrôlée »']], help: 'Un nouveau relevé arrive après « contrôlée ».'}]},
+        {tool: '🚦 Prêt pour le notaire', items: [
+            {key: 'ready_option', def: 'optional', options: [['optional', 'Montrée mais facultative'], ['counted', 'Comptée comme les autres']], help: 'L’option de l’héritier (acceptation, renonciation) : elle se fait souvent chez le notaire, après la remise.'},
+            {key: 'ready_gone', def: 'grey', options: [['grey', 'Sa ligne reste, grisée'], ['hidden', 'Sa ligne est retirée']], help: 'Un héritier renonçant ou introuvable.'},
+            {key: 'ready_where', def: 'all', options: [['all', '🖨 Pour le notaire, 👥 Héritiers et 🗂 Suivi'], ['notary', 'Seulement 🖨 Pour le notaire']], help: 'Où montrer le feu de chaque héritier.'},
+            {key: 'ready_board', def: 'yes', options: [['yes', 'Oui'], ['no', 'Non']], help: 'Le feu du dossier dans le tableau des dossiers (colonne « 🚦 »).'}]},
+        {tool: '🕶 Copie anonymisée', items: [
+            {key: 'anon_format', def: 'both', options: [['both', 'Page .html autonome et 🖨 PDF'], ['pdf', 'PDF seulement']], help: 'Ce que la copie anonymisée propose d’enregistrer.'},
+            {key: 'anon_rare', def: 'yes', options: [['yes', 'Les prénoms aussi (un prénom rare se reconnaît)'], ['no', 'Seulement les noms de famille']], help: 'Ce que la relecture anti-fuite cherche dans le texte fabriqué.'}]},
+        {tool: '⚱️ Décès le même jour', items: [
+            {key: 'como_banner', def: 'exact', options: [['exact', 'Même jour exact'], ['partial', 'Aussi quand une date est incomplète (même mois ou même année)']], help: 'Quand afficher le bandeau dans 👥 Héritiers.'},
+            {key: 'como_unknown', def: 'apart', options: [['apart', 'Un choix à part, noté « ordre inconnu », calculé comme « mort avant »'], ['none', 'Pas de choix à part']], help: '« On ne peut pas savoir l’ordre des décès ».'},
+            {key: 'como_source', def: 'required', options: [['required', 'Obligatoire pour retenir un ordre'], ['optional', 'Facultative']], help: 'La source du choix (acte, rapport, certificat).'},
+            {key: 'como_multi', def: 'orders', options: [['orders', 'Une colonne par ordre possible (6 au plus)'], ['pairs', 'Seulement par paires']], help: 'Plus de deux décès le même jour.'}]},
     ];
     const DEFAULTS = Object.fromEntries(SPEC.flatMap(g => g.items.map(i => [i.key, i.def])));
     const settings = s => ({...DEFAULTS, ...(s && typeof s === 'object' ? s : {})});

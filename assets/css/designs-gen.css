@@ -12267,6 +12267,68 @@
 /* complements.css */
 :root .compl-set-f:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .compl-dtw-n:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+/* successoral-plus8.css */
+:root[data-lc-density] .sp8-acts{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .sp8-age-band{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .sp8-age-band:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .sp8-age-band:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .sp8-age-band:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .sp8-filter{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .sp8-filter:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .sp8-age{gap:calc(2px * var(--lc-sp))}
+:root[data-lc-density] .sp8-ready .sp8-rbar{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .sp8-rcards{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .sp8-rcard{padding:calc(10px * var(--lc-sp))}
+:root .sp8-rcard:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .sp8-rcard:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .sp8-rcard:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .sp8-rcard-h{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .sp8-rcard ul{padding-left:calc(18px * var(--lc-sp))}
+:root[data-lc-density] .sp8-squares{gap:calc(3px * var(--lc-sp))}
+:root .sp8-squares i:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .sp8-heir-bits,:root[data-lc-density] .sp8-card-bits{gap:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root[data-lc-density] .sp8-pill{padding:1px calc(6px * var(--lc-sp))}
+:root[data-lc-density] .sp8-gap{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .sp8-gap:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .sp8-note{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .sp8-relform{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .sp8-relform:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .sp8-relform:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .sp8-relform:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .sp8-grid{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .sp8-grid label{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .sp8-como-band{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .sp8-como-band:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .sp8-como-band:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .sp8-como-band:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .sp8-tl{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .sp8-tl-day{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .sp8-tl-day:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .sp8-tl-marks{gap:calc(4px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .sp8-clear{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .sp8-clear:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .sp8-cols{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .sp8-col{padding:calc(10px * var(--lc-sp))}
+:root .sp8-col:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .sp8-col:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .sp8-col:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .sp8-col-l li{padding:calc(3px * var(--lc-sp)) calc(4px * var(--lc-sp))}
+:root[data-lc-density] .sp8-col-l > li{gap:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .sp8-col-l ul li{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .sp8-col-l ul li{padding-left:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .sp8-choice{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .sp8-choice:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .sp8-choice{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .sp8-pick{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .sp8-anon{gap:calc(14px * var(--lc-sp))}
+:root[data-lc-density] .sp8-anon-opts{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .sp8-q{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .sp8-paper{padding:calc(14px * var(--lc-sp))}
+:root .sp8-paper:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .sp8-paper:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .sp8-leak{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .sp8-leak:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .sp8-leak ul{padding-left:calc(18px * var(--lc-sp))}
 /* verrou.css */
 :root[data-lc-density] .gl-screen{padding:calc(24px * var(--lc-sp)) calc(16px * var(--lc-sp))}
 :root .gl-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
