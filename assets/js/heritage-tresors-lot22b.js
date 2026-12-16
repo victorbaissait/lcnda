@@ -236,6 +236,7 @@
             exports: [{icon: '⤓', label: i18n('Le plan (SVG)'), name: 'qui-habitait-la.svg', make: async () => planSvg(true), media: false}]});
         newRound(); draw();
     }
+    ext.L22bVillages = villages; // 🛣 lot 31 : le tapis de jeu du village reprend ce même plan simplifié (jamais un fond de carte)
     F.push({key: 'qui-habitait', group: 'jouer', icon: '🗺', title: '« Qui habitait là ? »', desc: 'Un jeu sur le plan du village : place chaque ancêtre dans la bonne maison, d’après les résidences, les recensements et les adresses.', render: renderWhoLived});
     ext.tresorRelated['qui-habitait'] = [[i18n('🏡 Les maisons dans le temps'), () => ext.tresors.open('maisons')]];
 

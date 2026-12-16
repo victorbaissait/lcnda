@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trente-trois trésors de plus</title>
+<style>
+/* Les jetons et les composants de l'app (assets/css/app.css, ui.css, listes-donnees.css, fiche-village-organiser.css), recopiés ici pour que la maquette s'ouvre seule — même base que onglet-diagrammes.html et diagrammes-donnees.html. */
+:root{
+  color-scheme:light;
+  --ink:#080808;--paper:#fff;--card-bg:#fff;--card-head-bg:#fafafa;--card-line:#080808;
+  --blue:#0066cc;--blue-bright:#055dff;--blue-soft:#eaf2ff;--on-blue:#fff;--line-color:#d6d6d6;--muted:#6d6d6d;
+  --shadow:6px 6px 0 rgba(5,93,255,.34);--shadow-small:4px 4px 0 rgba(5,93,255,.28);--shadow-btn:3px 3px 0 rgba(5,93,255,.25);--shadow-modal:10px 10px 0 rgba(5,93,255,.45);
+  --ui-ink:#111;--ui-bg:#fff;--ui-soft:#eaf1ff;--ui-line:#e3e5ea;--ui-muted:#666;--ui-blue:#055dff;
+  --eyebrow:#0066cc;--btn2-bg:#fff;--btn2-line:#080808;--btn2-ink:#080808;
+  --seg-bg:#fff;--seg-ink:#111;--seg-line:#111;--seg-on-bg:#055dff;--seg-on-ink:#fff;
+  --grid:rgba(0,102,204,.035);--topbar:#fff;--topline:#080808;
+  --toggle-off:#b8bec9;--kbd-line:#c9ccd3;--link:#2b6cb0;
+  --green:#1a7f37;--green-soft:#eaf6ee;--orange:#d9480f;--orange-soft:#fff1e8;--red:#c62828;--red-soft:#fdecec;--yel-soft:#fff8d6;--yel-ink:#7a5d00;--fog:#9aa0a8;
+  --toast-bg:#111;--toast-ink:#fff;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --ink:#e8e8e8;--paper:#1a1a1a;--card-bg:#242424;--card-head-bg:#2e2e2e;--card-line:#3a3a3a;
+  --blue:#4d9fff;--blue-bright:#5599ff;--blue-soft:#1a2a3d;--on-blue:#111;--line-color:#555;--muted:#a3a3a3;
+  --shadow:6px 6px 0 rgba(77,159,255,.25);--shadow-small:4px 4px 0 rgba(77,159,255,.2);--shadow-btn:3px 3px 0 rgba(5,93,255,.25);--shadow-modal:10px 10px 0 rgba(77,159,255,.28);
+  --ui-ink:#e8e8e8;--ui-bg:#1f1f1f;--ui-soft:#1d2f4d;--ui-line:#3a3a3a;--ui-muted:#a8a8a8;--ui-blue:#3d7dff;
+  --eyebrow:#aaa;--btn2-bg:#2a2a2a;--btn2-line:#555;--btn2-ink:#e8e8e8;
+  --seg-bg:#242424;--seg-ink:#bbb;--seg-line:#e8e8e8;--seg-on-bg:#4d9fff;--seg-on-ink:#111;
+  --topbar:#1e1e1e;--topline:#3a3a3a;
+  --toggle-off:#555;--kbd-line:#555;--link:#6aa8ff;
+  --green:#4cc070;--green-soft:#15281c;--orange:#ff8a4c;--orange-soft:#2e1e14;--red:#ff6b6b;--red-soft:#2e1717;--yel-soft:#2c2612;--yel-ink:#f0d276;
+  --toast-bg:#e8e8e8;--toast-ink:#111;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#e8e8e8;--paper:#1a1a1a;--card-bg:#242424;--card-head-bg:#2e2e2e;--card-line:#3a3a3a;
+  --blue:#4d9fff;--blue-bright:#5599ff;--blue-soft:#1a2a3d;--on-blue:#111;--line-color:#555;--muted:#a3a3a3;
+  --shadow:6px 6px 0 rgba(77,159,255,.25);--shadow-small:4px 4px 0 rgba(77,159,255,.2);--shadow-btn:3px 3px 0 rgba(5,93,255,.25);--shadow-modal:10px 10px 0 rgba(77,159,255,.28);
+  --ui-ink:#e8e8e8;--ui-bg:#1f1f1f;--ui-soft:#1d2f4d;--ui-line:#3a3a3a;--ui-muted:#a8a8a8;--ui-blue:#3d7dff;
+  --eyebrow:#aaa;--btn2-bg:#2a2a2a;--btn2-line:#555;--btn2-ink:#e8e8e8;
+  --seg-bg:#242424;--seg-ink:#bbb;--seg-line:#e8e8e8;--seg-on-bg:#4d9fff;--seg-on-ink:#111;
+  --topbar:#1e1e1e;--topline:#3a3a3a;
+  --toggle-off:#555;--kbd-line:#555;--link:#6aa8ff;
+  --green:#4cc070;--green-soft:#15281c;--orange:#ff8a4c;--orange-soft:#2e1e14;--red:#ff6b6b;--red-soft:#2e1717;--yel-soft:#2c2612;--yel-ink:#f0d276;
+  --toast-bg:#e8e8e8;--toast-ink:#111;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 var(--font);padding:24px 24px 56px;overflow-wrap:break-word}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:is(button,input,select,textarea,a,[tabindex]):focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1440px;margin:0 auto}
+
+
+/* ── composants de l'app ── */
+.eyebrow{color:var(--eyebrow);font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--ink);background:var(--blue);color:var(--on-blue);padding:11px 15px;min-height:42px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-small);transition:.15s ease;white-space:nowrap;border-radius:0;text-decoration:none}
+:root[data-theme="dark"] .button:not(.secondary){border-color:var(--blue)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .button:not(.secondary){border-color:var(--blue)}}
+.button:hover{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.button.secondary{color:var(--btn2-ink);background:var(--btn2-bg);border-color:var(--btn2-line)}
+.button.small{min-height:32px;padding:6px 10px;font-size:11.5px;box-shadow:var(--shadow-btn)}
+.button.small:hover{box-shadow:1px 1px 0 var(--ink)}
+.button.icon{font-size:18px;line-height:1;padding:9px 13px}
+.link-button{border:0;background:none;padding:0;color:var(--link);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:13px}
+.segmented{display:inline-flex;flex-wrap:wrap;padding:1px 0 0 1px;flex:none;max-width:100%}
+.segmented button{min-height:32px;margin:-1px 0 0 -1px;position:relative;border:2px solid var(--seg-line);background:var(--seg-bg);color:var(--seg-ink);cursor:pointer;font-size:12px;font-weight:700;padding:1px 9px;white-space:nowrap;border-radius:0}
+.segmented button[aria-pressed="true"]{z-index:1;background:var(--seg-on-bg);color:var(--seg-on-ink)}
+.segmented.sm button{min-height:28px;font-size:11.5px;padding:1px 7px}
+.ui-listbar-btn{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ui-ink);background:var(--ui-bg);color:var(--ui-ink);padding:5px 9px;min-height:34px;font:600 13px/1.2 var(--font);cursor:pointer;white-space:nowrap;border-radius:0}
+.ui-listbar-btn:hover{background:var(--ui-soft)}
+.ui-listbar-btn[aria-pressed="true"]{background:var(--ui-soft);border-color:var(--ui-blue);box-shadow:inset 0 -3px 0 var(--ui-blue)}
+.ui-listbar-chip{display:inline-flex;align-items:center;gap:4px;background:var(--ui-soft);border:1.5px solid var(--ui-blue);color:var(--ui-blue);padding:3px 8px;font:700 12px/1.3 var(--font);cursor:pointer;border-radius:0}
+.ui-listbar-chip.off{background:transparent;border-color:var(--line-color);color:var(--muted);text-decoration:line-through}
+.ui-select{appearance:none;border:2px solid var(--ui-ink);border-radius:0;background:var(--ui-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--ui-ink);padding:5px 28px 5px 9px;font:600 13px var(--font);min-height:34px;max-width:100%;min-width:0}
+.ui-toggle{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;position:relative;user-select:none;min-height:30px}
+.ui-toggle>input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.ui-toggle>i{width:34px;height:20px;border-radius:12px;background:var(--toggle-off);position:relative;flex:none;transition:background .15s}
+.ui-toggle>i::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;transition:left .15s}
+.ui-toggle>input:checked+i{background:var(--ui-blue)}
+.ui-toggle>input:checked+i::after{left:17px}
+.ui-toggle>input:disabled+i{opacity:.55}
+.ui-toggle>input:focus-visible+i{outline:3px solid rgba(5,93,255,.5);outline-offset:2px}
+.ui-num{display:inline-flex;align-items:center;border:2px solid var(--ui-ink);background:var(--ui-bg);min-height:30px}
+.ui-num input{width:50px;border:0;background:transparent;padding:3px 7px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ui-ink);outline:0}
+.ui-num span{padding:0 7px 0 0;font-size:12px;color:var(--muted)}
+.ui-badge{display:inline-block;font:800 10px/1.5 var(--font);letter-spacing:.06em;text-transform:uppercase;padding:0 6px;border:1.5px solid var(--ui-ink);white-space:nowrap;vertical-align:1px}
+.ui-badge.is-blue{background:var(--ui-blue);border-color:var(--ui-blue);color:#fff}
+.ui-badge.is-green{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.ui-badge.is-grey{border-color:var(--line-color);color:var(--muted)}
+.ui-badge.is-orange{border-color:var(--orange);color:var(--orange);background:var(--orange-soft)}
+.lbl{font-size:12px;font-weight:700;white-space:nowrap}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.card{background:var(--card-bg);border:2px solid var(--card-line);box-shadow:var(--shadow-small);min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;padding:12px 15px;border-bottom:2px solid var(--card-line);background:var(--card-head-bg)}
+.card-head h3{margin:0;font-size:16px;line-height:1.2}
+.card-head h3 small{color:var(--muted);font-weight:400;font-size:12.5px}
+.card-body{padding:14px 15px}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-table th{text-align:left;padding:9px 10px;color:var(--on-blue);background:var(--blue);border-bottom:2px solid var(--ink);white-space:nowrap;font-weight:800}
+.data-table td{padding:9px 10px;border-bottom:1px solid var(--line-color);vertical-align:top}
+.data-table tr:hover td{background:var(--blue-soft)}
+.data-table td small{display:block;color:var(--muted);font-size:11.5px}
+.tw{max-width:100%;overflow-x:auto;position:relative}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;border:1.5px solid var(--line-color);background:var(--card-bg);font-size:13px;margin-left:3px;color:var(--ink);cursor:pointer;padding:0;vertical-align:middle}
+.ib:hover{border-color:var(--ui-blue);background:var(--ui-soft)}
+.ib.on{border-color:var(--ui-blue);background:var(--ui-soft)}
+.src a,.srca{font:700 11px var(--font);border:1px solid var(--line-color);padding:1px 6px;color:var(--blue);background:var(--blue-soft);text-decoration:none;white-space:nowrap}
+.toast{position:fixed;left:24px;bottom:24px;z-index:50;display:flex;align-items:center;gap:12px;max-width:min(470px,calc(100vw - 32px));background:var(--toast-bg);color:var(--toast-ink);padding:11px 14px;font:500 14px/1.35 var(--font);box-shadow:5px 5px 0 rgba(5,93,255,.45)}
+.toast button{border:1.5px solid currentColor;background:transparent;color:inherit;font-weight:700;font-size:13px;padding:3px 9px;cursor:pointer;white-space:nowrap}
+
+/* ── la fenêtre de l'app : barre du haut ── */
+.app{border:2px solid var(--topline);background:var(--paper);min-width:0}
+.topbar{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:center;background:var(--topbar);border-bottom:2px solid var(--topline);min-height:72px}
+.brand{height:100%;border-right:2px solid var(--topline);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;align-items:end;padding:12px 24px 9px;font-size:12px;line-height:1;letter-spacing:.04em;position:relative;overflow:hidden}
+.brand::after{content:"";position:absolute;width:130px;height:130px;right:-62px;top:-85px;background:repeating-radial-gradient(circle,var(--blue) 0 1px,transparent 1px 4px);transform:rotate(-8deg)}
+.brand span{background:var(--topbar);border:1px solid var(--blue);color:var(--blue);justify-self:end;padding:3px 5px;transform:rotate(-5deg);z-index:1;text-transform:uppercase}
+.brand strong{background:var(--blue);color:var(--on-blue);justify-self:start;padding:4px 6px;transform:rotate(-5deg);z-index:1;text-transform:uppercase}
+.brand small{grid-column:1/-1;font-size:10px;letter-spacing:.18em;align-self:end;text-align:center;color:var(--muted)}
+.main-nav{display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;padding:8px 16px;gap:8px;min-width:0}
+.nav-item{border:2px solid transparent;background:transparent;font-weight:700;padding:6px 12px;white-space:nowrap;line-height:1.1;font-size:15px;color:var(--ink);text-align:left}
+.nav-item span{display:block;font-size:9px;line-height:1;color:var(--blue);letter-spacing:.12em;margin-bottom:4px}
+.nav-item.is-active{background:var(--blue);border-color:var(--ink);color:var(--on-blue);box-shadow:var(--shadow-small)}
+.nav-item.is-active span{color:var(--on-blue)}
+.workspace{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.page{padding:28px 3.5% 34px}
+.page-header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin:0 0 16px}
+.page-header h2{margin:6px 0 0;font-size:clamp(26px,3vw,34px);line-height:1.02;letter-spacing:-.03em}
+.page-header p{margin:6px 0 0;color:var(--muted);font-size:13.5px;max-width:640px}
+.ph-ico{font-size:.86em;margin-right:.19em}
+.page-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ld-source{margin:-4px 0 12px;color:var(--muted);font-size:13px}
+.ld-bar-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ld-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.ld-count{font-weight:700;margin-right:4px;font-size:14px}
+.kiosk{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line-color);margin:14px 0 0;padding:9px 0 0}
+
+/* ── modale (app.css .modal) ── */
+.modal{border:3px solid var(--ink);box-shadow:var(--shadow-modal);background:var(--card-bg);min-width:0}
+:root[data-theme="dark"] .modal{border-color:#555}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .modal{border-color:#555}}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:2px solid var(--card-line);background:var(--card-head-bg)}
+.modal-head h2{margin:4px 0 0;font-size:21px;letter-spacing:-.01em}
+.modal-body{padding:14px 18px}
+
+/* ── la maquette autour ── */
+:root{--c-b:#055dff;--c-m:#6929c4;--c-s:#3c3c3c;--map-land:#f4f1ea;--map-line:#9a9488;--map-water:#cfe0f2}
+:root[data-theme="dark"]{--c-b:#5b93ff;--c-m:#b48cff;--c-s:#d0d0d0;--map-land:#22252a;--map-line:#6b6f78;--map-water:#1d2d40}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-b:#5b93ff;--c-m:#b48cff;--c-s:#d0d0d0;--map-land:#22252a;--map-line:#6b6f78;--map-water:#1d2d40}}
+.mock{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 24px;flex-wrap:wrap;margin:0 0 18px}
+.mock h1{margin:5px 0 6px;font-size:22px;letter-spacing:-.01em}
+.mock p{margin:0;max-width:860px;color:var(--muted);font-size:14px;line-height:1.45}
+.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 26px}
+.toc a{text-decoration:none;border:2px solid var(--card-line);background:var(--card-bg);padding:6px 11px;font-size:13px;font-weight:700;box-shadow:var(--shadow-btn)}
+.toc a:hover{background:var(--ui-soft)}
+.toc a small{color:var(--muted);font-weight:600;margin-left:4px}
+.sec{margin:46px 0 0}
+.sec-h{margin:0 0 16px;max-width:900px}
+.sec-h h2{margin:4px 0 4px;font-size:24px;letter-spacing:-.02em}
+.sec-h p{margin:0;color:var(--muted);font-size:14px}
+.toc a small{color:var(--muted);font-weight:600;margin-left:4px}
+.sec{margin:50px 0 0}
+.sec-h{margin:0 0 6px;max-width:900px;border-top:3px solid var(--ink);padding-top:14px}
+.sec-h h2{margin:4px 0 4px;font-size:24px;letter-spacing:-.02em}
+.sec-h p{margin:0;color:var(--muted);font-size:14px}
+@media (max-width:600px){body{padding:16px 16px 48px}.topbar{grid-template-columns:minmax(0,1fr)}.brand{display:none}}
+
+/* ── un trésor : sa carte du catalogue + sa vue ── */
+.tr{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:16px 22px;margin:34px 0 0;align-items:start}
+@media (max-width:860px){.tr{grid-template-columns:minmax(0,1fr)}}
+.tcard{background:var(--card-bg);border:2px solid var(--card-line);box-shadow:var(--shadow-small);padding:14px;display:grid;gap:6px;min-width:0;position:relative;overflow-wrap:anywhere}
+.tcard .ico{font-size:34px;line-height:1}
+.tcard h3{margin:0;font-size:16.5px;line-height:1.2}
+.tcard p{margin:0;font-size:13px;color:var(--muted)}
+.tcard .fam{font-size:10.5px;font-weight:800;color:var(--eyebrow);letter-spacing:.1em;text-transform:uppercase}
+.tcard .badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.view{min-width:0}
+.view .card-body{min-width:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px;min-width:0}
+.ctl label{display:inline-flex;align-items:center;gap:6px;font-size:13px;min-width:0;flex-wrap:wrap}
+.ctl input[type=text],.ctl input[type=number]{border:2px solid var(--ui-ink);background:var(--ui-bg);padding:4px 7px;min-height:30px;min-width:0;max-width:100%;border-radius:0}
+.ui-select{appearance:none;border:2px solid var(--ui-ink);border-radius:0;background:var(--ui-bg);color:var(--ui-ink);padding:4px 24px 4px 8px;min-height:30px;font-size:13px;max-width:100%}
+.prev{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;min-width:0}
+.a4{background:#fff;color:#111;border:2px solid var(--ink);box-shadow:var(--shadow-small);width:220px;max-width:100%;flex:0 1 auto;min-width:0}
+.a4.land{width:310px}.a4.wide{width:100%;max-width:520px}
+.a4 svg,.scr svg{display:block;width:100%;height:auto}
+.a4 figcaption{font-size:11px;color:#555;padding:4px 6px;border-top:1px solid #ddd;background:#fafafa}
+figure{margin:0}
+.scr{border:2px solid var(--card-line);background:var(--paper);padding:10px;min-width:0;flex:1 1 240px;overflow-wrap:anywhere}
+.scr h4{margin:0 0 8px;font-size:14px}
+.scr ul,.scr ol{margin:0;padding-left:20px;font-size:13px}.scr li{margin:0 0 4px}
+.cap{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted);border-left:4px solid var(--blue);padding:4px 0 4px 10px;max-width:980px}
+.cap b{color:var(--ink)}
+.rec{display:inline-block;background:var(--green-soft);color:var(--green);border:1.5px solid var(--green);font:800 9.5px/1.5 var(--font);padding:0 5px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;vertical-align:1px}
+.foot-act{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.lock{font-size:12px;border:1.5px dashed var(--line-color);padding:5px 8px;margin:8px 0 0;color:var(--muted)}
+.score{width:100%;border-collapse:collapse;font-size:13px}
+.score th,.score td{border:1.5px solid var(--card-line);padding:5px 6px;text-align:center}
+.score th{background:var(--blue);color:var(--on-blue)}
+.score td:first-child,.score th:first-child{text-align:left}
+.big{font:800 clamp(30px,7vw,46px)/1.05 Georgia,serif;margin:0}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:0 0 6px}
+.chk input{margin-top:3px}
+.del{border:1.5px solid var(--line-color);background:var(--card-bg);color:var(--ink);font-size:12px;padding:1px 6px;cursor:pointer;margin-left:auto;flex:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{border:1.5px solid var(--card-line);padding:2px 8px;font-size:12px;font-weight:700;background:var(--card-head-bg)}
+.timer{font:800 28px/1 var(--font);font-variant-numeric:tabular-nums;border:2px solid var(--ink);padding:6px 10px;background:var(--yel-soft);color:var(--yel-ink)}
+.q{font:19px/1.35 Georgia,serif;margin:0 0 10px}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:330px}
+.mem div{aspect-ratio:1;border:2px solid var(--ink);display:grid;place-items:center;font-size:22px;background:var(--blue-soft)}
+.mem div.back{background:repeating-linear-gradient(45deg,var(--blue) 0 6px,var(--blue-bright) 6px 12px)}
+.mem div.ok{background:var(--green-soft);outline:3px solid var(--green);outline-offset:-5px}
+/* téléphones */
+.phones{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.phones>div{min-width:0;flex:0 1 390px;max-width:100%}
+.phone{width:390px;max-width:100%;border:3px solid var(--ink);background:var(--paper);box-shadow:var(--shadow);min-width:0;overflow-wrap:anywhere}
+.phone .pbar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid var(--card-line);background:var(--card-head-bg);font-weight:800;font-size:15px}
+.phone .pbar .ib{margin-left:auto}
+.phone .pbody{padding:12px}
+.phone .button{width:100%}
+.phone-cap{font-size:12px;color:var(--muted);margin:6px 0 0;max-width:390px}
+/* choix ouverts */
+.choices{width:100%;border-collapse:collapse;font-size:13px}
+.choices th,.choices td{border-bottom:1px solid var(--line-color);padding:8px;vertical-align:top;text-align:left}
+.choices th{background:var(--blue);color:var(--on-blue);border-bottom:2px solid var(--ink)}
+.choices td:first-child{white-space:nowrap;font-weight:700}
+@media (max-width:600px){.choices td:first-child{white-space:normal}.choices thead{display:none}.choices tr{display:block;border-bottom:2px solid var(--card-line);padding:6px 0}.choices td{display:block;border:0;padding:3px 0}}
+.toast{position:fixed;left:16px;bottom:16px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="pt" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e9e2d3"/><circle cx="20" cy="15" r="7.5" fill="#8a7a62"/><path d="M5 40c1-10 8-15 15-15s14 5 15 15z" fill="#8a7a62"/></symbol>
+    <symbol id="ptb" viewBox="0 0 40 40"><rect width="40" height="40" fill="#dfe8f5"/><circle cx="20" cy="15" r="7.5" fill="#5f7390"/><path d="M5 40c1-10 8-15 15-15s14 5 15 15z" fill="#5f7390"/></symbol>
+    <symbol id="house" viewBox="0 0 60 50"><path d="M6 24 30 6l24 18v24H6z" fill="#f3ead8" stroke="#111" stroke-width="2"/><path d="M2 26 30 4l28 22" fill="none" stroke="#111" stroke-width="2.5"/><rect x="25" y="32" width="10" height="16" fill="#8a5a3c" stroke="#111" stroke-width="1.5"/><rect x="12" y="28" width="8" height="8" fill="#cfe0f2" stroke="#111" stroke-width="1.5"/><rect x="40" y="28" width="8" height="8" fill="#cfe0f2" stroke="#111" stroke-width="1.5"/></symbol>
+  </defs>
+</svg>
+<div class="wrap">
+
+<header class="mock">
+  <div>
+    <div class="eyebrow">Maquette · Trésors · lot « 33 de plus »</div>
+    <h1>✨ Trente-trois trésors de plus</h1>
+    <p>Pour chacun : la carte du catalogue des ✨ Trésors (à gauche) et sa vue principale (écran avec réglages et aperçu, ou les feuilles A4 à imprimer). Dessous : où il vit, « nouveau » ou « existait déjà » (alors seule l'extension est dessinée), et les choix encore ouverts, avec celui qui est <span class="rec">conseillé</span>.</p>
+    <p style="margin-top:6px">Règles de toujours : les vivants ne vont jamais en ligne ; consultation et invités en lecture seule ; les fiches confidentielles sont retirées de ce qui s'imprime ; ce qu'on tape sur des vivants (prénom d'un enfant, poids de naissance…) reste sur cet ordinateur. Chaque visuel a son « 📐 Améliorer dans l'atelier de mise en page ». On ne demande jamais « Es-tu sûr ? » : une suppression montre « ↶ Annuler ».</p>
+  </div>
+  <span class="segmented" role="group" aria-label="Thème"><button type="button" data-theme-set="auto" aria-pressed="true">Auto</button><button type="button" data-theme-set="light" aria-pressed="false">☀️ Clair</button><button type="button" data-theme-set="dark" aria-pressed="false">🌙 Sombre</button></span>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <a href="#cousinade">🎪 Cousinade <small>1–10</small></a>
+  <a href="#petits">🧸 Pour les petits <small>11–18</small></a>
+  <a href="#fabriquer">✂️ À fabriquer <small>19–24</small></a>
+  <a href="#liens">💗 Les liens <small>25–33</small></a>
+  <a href="#telephone">📱 Sur téléphone</a>
+  <a href="#choix">❓ Choix ouverts</a>
+</nav>
+
+<!-- ═════════════════ COUSINADE ═════════════════ -->
+<section class="sec" id="cousinade">
+<div class="sec-h"><div class="eyebrow">Section 1</div><h2>🎪 Cousinade</h2><p>Dix trésors pour le jour J. Ils se rangent dans « 🎲 Jouer en famille » ou « 🎨 Créer et fabriquer », et chacun propose un lien vers 🎪 Le kit de la cousinade (budget, tâches, covoiturage) au lieu de refaire ce qui y est.</p></div>
+
+<!-- 1 -->
+<article class="tr" id="t1">
+  <div class="tcard isnew"><span class="ico">🏅</span><span class="fam">🎲 Jouer en famille</span><h3>Les Olympiades de la famille</h3><p>Des épreuves par équipes, les points à l'écran, un podium et des médailles à imprimer avec le nom de l'équipe.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🏅 Les Olympiades de la famille <small>· 4 équipes, 5 épreuves</small></h3><span class="segmented sm"><button aria-pressed="true">Scores</button><button aria-pressed="false">Épreuves</button><button aria-pressed="false">Podium</button><button aria-pressed="false">Médailles</button></span></div>
+    <div class="card-body">
+      <div class="ctl"><label>Équipes <select class="ui-select"><option>Une par branche</option><option>Au hasard</option></select></label><button class="button small secondary">＋ Une épreuve</button></div>
+      <div class="prev">
+        <div class="scr" style="flex-basis:300px"><div class="tw"><table class="score"><thead><tr><th>Épreuve</th><th>MAZAUD</th><th>LACOMBE</th><th>DURAND</th><th>VALOMBRE</th></tr></thead><tbody>
+          <tr><td>🥔 Course à la cuillère</td><td>3</td><td>5</td><td>2</td><td>4</td></tr>
+          <tr><td>🧺 Lancer de béret</td><td>4</td><td>2</td><td>5</td><td>3</td></tr>
+          <tr><td>🧠 Quiz des ancêtres</td><td>5</td><td>4</td><td>3</td><td>2</td></tr>
+          <tr><td>🪢 Tir à la corde</td><td>2</td><td>5</td><td>4</td><td>3</td></tr>
+          <tr><td><b>Total</b></td><td><b>14</b></td><td><b>16</b></td><td><b>14</b></td><td><b>12</b></td></tr></tbody></table></div>
+          <p class="note">Un clic sur une case : ＋1 / −1. Ex æquo départagés par le quiz.</p></div>
+        <figure class="a4 land"><svg viewBox="0 0 297 210"><rect width="297" height="210" fill="#fff"/><text x="148" y="26" text-anchor="middle" font-size="15" font-weight="800" font-family="Georgia">Le podium des Olympiades</text><rect x="118" y="70" width="62" height="110" fill="#f2c94c" stroke="#111" stroke-width="2"/><rect x="52" y="100" width="62" height="80" fill="#cfd4dc" stroke="#111" stroke-width="2"/><rect x="184" y="124" width="62" height="56" fill="#d59a6a" stroke="#111" stroke-width="2"/><text x="149" y="130" text-anchor="middle" font-size="26" font-weight="800">1</text><text x="83" y="148" text-anchor="middle" font-size="22" font-weight="800">2</text><text x="215" y="160" text-anchor="middle" font-size="20" font-weight="800">3</text><text x="149" y="62" text-anchor="middle" font-size="10" font-weight="700">LACOMBE · 16</text><text x="83" y="92" text-anchor="middle" font-size="10" font-weight="700">MAZAUD · 14</text><text x="215" y="116" text-anchor="middle" font-size="10" font-weight="700">DURAND · 14</text><line x1="30" y1="180" x2="267" y2="180" stroke="#111" stroke-width="2"/><text x="148" y="198" text-anchor="middle" font-size="8" fill="#555">Cousinade de l'été · à afficher pendant la remise des médailles</text></svg><figcaption>Le podium (A4 paysage)</figcaption></figure>
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g font-family="Georgia" text-anchor="middle"><g transform="translate(55 60)"><path d="M-12-52 0-28 12-52" fill="#055dff"/><circle r="34" fill="#f2c94c" stroke="#111" stroke-width="2"/><circle r="26" fill="none" stroke="#111" stroke-dasharray="2 2"/><text y="-6" font-size="6" font-weight="700">OLYMPIADES</text><text y="8" font-size="14" font-weight="800">1er</text><text y="20" font-size="5.5">LACOMBE</text></g><g transform="translate(155 60)"><path d="M-12-52 0-28 12-52" fill="#055dff"/><circle r="34" fill="#cfd4dc" stroke="#111" stroke-width="2"/><circle r="26" fill="none" stroke="#111" stroke-dasharray="2 2"/><text y="-6" font-size="6" font-weight="700">OLYMPIADES</text><text y="8" font-size="14" font-weight="800">2e</text><text y="20" font-size="5.5">MAZAUD</text></g><g transform="translate(55 150)"><circle r="34" fill="#d59a6a" stroke="#111" stroke-width="2"/><text y="8" font-size="14" font-weight="800">3e</text></g><g transform="translate(155 150)"><circle r="34" fill="#fff" stroke="#111" stroke-width="2"/><text y="-2" font-size="8">Bravo pour</text><text y="10" font-size="8">la course à</text><text y="22" font-size="8">la cuillère</text></g></g><text x="105" y="280" text-anchor="middle" font-size="7" fill="#555">Couper le rond, percer, passer un ruban.</text></svg><figcaption>Médailles à découper</figcaption></figure>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button><button class="button small secondary">🎪 Ouvrir le kit de la cousinade</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b> · 🎲 Jouer en famille. Les épreuves de départ : un mélange de jeux d'autrefois (cuillère, béret, sac) et d'épreuves tirées de l'arbre (quiz). Choix : équipes <b>une par branche (nom de famille)</b> <span class="rec">conseillé</span> ou tirées au hasard ; les scores gardés <b>sur cet ordinateur jusqu'au soir</b> <span class="rec">conseillé</span> ou effacés à la fermeture.</p>
+</article>
+
+<!-- 2 -->
+<article class="tr" id="t2">
+  <div class="tcard had"><span class="ico">🏅</span><span class="fam">🎨 Créer et fabriquer</span><h3>Les trophées rigolos de la cousinade</h3><p>Diplômes et médailles déjà là. <b>En plus :</b> le déroulé de la remise des prix.</p><div class="badges"><span class="ui-badge is-grey">existait déjà</span><span class="ui-badge is-blue">extension</span></div></div>
+  <div class="card view">
+    <div class="card-head"><h3>🏆 La remise des prix <small>· nouvel onglet des trophées</small></h3><span class="segmented sm"><button aria-pressed="false">Diplômes</button><button aria-pressed="false">Médailles</button><button aria-pressed="true">La remise des prix</button></span></div>
+    <div class="card-body">
+      <div class="prev">
+        <div class="scr"><h4>Le déroulé (à lire au micro)</h4><ol><li>🥁 « Le prix du plus long voyage pour venir est attribué à… » <span class="pill">Inès</span></li><li>🥁 Le roi de la sieste <span class="pill">tiré au sort</span></li><li>🥁 La plus belle tarte <span class="pill">Paul</span></li><li>🥁 La palme de l'ancêtre le mieux connu <span class="pill">Rose</span></li></ol><div class="row" style="margin-top:10px"><button class="button small">🎲 Tirer le prochain prix</button><button class="button small secondary">🥁 Roulement de tambour</button></div><p class="note">Les prénoms tapés ici ne sont gardés nulle part (comme les diplômes).</p></div>
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><text x="105" y="34" text-anchor="middle" font-size="15" font-weight="800" font-family="Georgia">Fiches du présentateur</text><g font-size="9"><rect x="18" y="50" width="174" height="66" fill="none" stroke="#111" stroke-dasharray="3 2"/><text x="26" y="68" font-weight="800">Prix 1 — Le plus long voyage</text><text x="26" y="84">« Venue de très loin, avec deux enfants</text><text x="26" y="96">et un gâteau intact… »</text><rect x="18" y="124" width="174" height="66" fill="none" stroke="#111" stroke-dasharray="3 2"/><text x="26" y="142" font-weight="800">Prix 2 — Le roi de la sieste</text><text x="26" y="158">« Il a dormi pendant le quiz… »</text></g></svg><figcaption>Fiches à tenir en main</figcaption></figure>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer les fiches</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Existait déjà</b> : 🏅 Les trophées rigolos de la cousinade (heritage-tresors-lot21quater-d.js). Seule l'extension est dessinée : un onglet « La remise des prix » (ordre d'appel, phrases du présentateur, tirage au sort, roulement de tambour joué à l'écran). Choix : <b>onglet dans les trophées</b> <span class="rec">conseillé</span> ou trésor à part.</p>
+</article>
+
+<!-- 3 -->
+<article class="tr" id="t3">
+  <div class="tcard isnew"><span class="ico">🥫</span><span class="fam">🎲 Jouer en famille</span><h3>Le chamboule-tout des ancêtres</h3><p>Des bandes à enrouler autour des boîtes de conserve : un portrait d'ancêtre, son prénom et des points.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🥫 Le chamboule-tout <small>· 10 boîtes, pyramide 4-3-2-1</small></h3></div>
+    <div class="card-body">
+      <div class="ctl"><label>Boîtes <select class="ui-select"><option>Conserve 400 g (Ø 7,5 cm)</option><option>Conserve 800 g (Ø 10 cm)</option><option>Gobelet carton</option></select></label><label>Points <select class="ui-select"><option>Plus l'ancêtre est vieux, plus il rapporte</option><option>Tous à 10</option></select></label></div>
+      <div class="prev">
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g font-family="Georgia"><g transform="translate(0 20)"><rect x="10" y="0" width="190" height="78" fill="#fff8e6" stroke="#111" stroke-width="1.5"/><use href="#pt" x="18" y="12" width="52" height="52"/><text x="80" y="32" font-size="13" font-weight="800">Jeanne</text><text x="80" y="48" font-size="9">MAZAUD · 1872–1951</text><text x="180" y="62" text-anchor="end" font-size="20" font-weight="800">50</text></g><g transform="translate(0 110)"><rect x="10" y="0" width="190" height="78" fill="#eef4ff" stroke="#111" stroke-width="1.5"/><use href="#ptb" x="18" y="12" width="52" height="52"/><text x="80" y="32" font-size="13" font-weight="800">Pierre</text><text x="80" y="48" font-size="9">LACOMBE · 1868–1940</text><text x="180" y="62" text-anchor="end" font-size="20" font-weight="800">60</text></g><g transform="translate(0 200)"><rect x="10" y="0" width="190" height="78" fill="#fff8e6" stroke="#111" stroke-width="1.5"/><use href="#pt" x="18" y="12" width="52" height="52"/><text x="80" y="32" font-size="13" font-weight="800">Rose</text><text x="80" y="48" font-size="9">VALOMBRE · 1901–1988</text><text x="180" y="62" text-anchor="end" font-size="20" font-weight="800">20</text></g></g></svg><figcaption>3 bandes par feuille (24 cm × 8 cm)</figcaption></figure>
+        <div class="scr"><h4>La pyramide</h4><svg viewBox="0 0 200 120"><g fill="var(--blue-soft)" stroke="currentColor" stroke-width="1.5"><rect x="20" y="90" width="38" height="28"/><rect x="62" y="90" width="38" height="28"/><rect x="104" y="90" width="38" height="28"/><rect x="146" y="90" width="38" height="28"/><rect x="41" y="60" width="38" height="28"/><rect x="83" y="60" width="38" height="28"/><rect x="125" y="60" width="38" height="28"/><rect x="62" y="30" width="38" height="28"/><rect x="104" y="30" width="38" height="28"/><rect x="83" y="0" width="38" height="28"/></g><text x="102" y="18" text-anchor="middle" font-size="9" fill="currentColor">60</text></svg><p class="note">La feuille des scores : 3 balles par joueur, on additionne les points des boîtes tombées.</p></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer les bandes</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b> · 🎲 Jouer en famille. Portraits : seulement les ancêtres morts, sans fiche confidentielle ; sans photo, la silhouette. Choix : points <b>selon l'ancienneté</b> <span class="rec">conseillé</span> (on apprend qui est le plus vieux) ou tous égaux.</p>
+</article>
+
+<!-- 4 -->
+<article class="tr" id="t4">
+  <div class="tcard isnew"><span class="ico">📸</span><span class="fam">🎨 Créer et fabriquer</span><h3>Le panneau passe-tête d'autrefois</h3><p>Une silhouette d'époque avec un trou pour le visage, en grand, imprimée en plusieurs A4 à assembler sur un carton.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>📸 Le passe-tête <small>· 3 × 4 feuilles = 63 × 119 cm</small></h3></div>
+    <div class="card-body">
+      <div class="ctl"><label>Personnage <select class="ui-select"><option>La mariée de 1900</option><option>Le facteur à vélo</option><option>La lavandière</option><option>Le boulanger</option><option>Le métier d'un ancêtre…</option></select></label><label>Taille <select class="ui-select"><option>3 × 4 feuilles (adulte)</option><option>2 × 3 feuilles (enfant)</option><option>4 × 5 feuilles</option></select></label></div>
+      <div class="prev">
+        <figure class="a4" style="width:230px"><svg viewBox="0 0 180 240"><rect width="180" height="240" fill="#fff"/><path d="M60 64c0-22 60-22 60 0l8 40 20 130H32l20-130z" fill="#f3eee2" stroke="#111" stroke-width="2"/><path d="M58 40c8-26 56-26 64 0-10-6-54-6-64 0z" fill="#fff" stroke="#111" stroke-width="1.5"/><ellipse cx="90" cy="52" rx="15" ry="19" fill="#fff" stroke="#111" stroke-width="2" stroke-dasharray="4 2"/><text x="90" y="55" text-anchor="middle" font-size="6">découper</text><path d="M72 120h36M68 150h44M64 180h52" stroke="#b9ab8e" stroke-width="1.5"/><text x="90" y="226" text-anchor="middle" font-size="9" font-family="Georgia" font-weight="700">La mariée de 1900</text><g stroke="#055dff" stroke-width="1" stroke-dasharray="3 3" fill="none"><line x1="60" y1="0" x2="60" y2="240"/><line x1="120" y1="0" x2="120" y2="240"/><line x1="0" y1="60" x2="180" y2="60"/><line x1="0" y1="120" x2="180" y2="120"/><line x1="0" y1="180" x2="180" y2="180"/></g><g font-size="6" fill="#055dff"><text x="3" y="9">A1</text><text x="63" y="9">A2</text><text x="123" y="9">A3</text><text x="3" y="69">B1</text></g></svg><figcaption>Aperçu : 12 feuilles, repères A1…D3</figcaption></figure>
+        <div class="scr"><h4>Pour l'assembler</h4><ol><li>Imprimer « taille réelle » (sans ajustement).</li><li>Couper la marge grise, aligner les croix, scotcher au dos.</li><li>Coller sur un carton de déménagement, découper le visage.</li></ol><p class="note">Chaque feuille porte une mini-carte qui dit où elle va.</p></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer les 12 feuilles</button><button class="button small secondary">⬇ Une seule image (PNG) pour un imprimeur</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b> · 🎨 Créer et fabriquer, à côté de 🖼 Le cadre photo géant (qui, lui, encadre tout le monde). Les costumes viennent du même jeu de dessins que « habiller l'ancêtre ». Choix : taille <b>3 × 4 feuilles</b> <span class="rec">conseillé</span> ; personnage proposé d'après <b>le métier le plus fréquent de l'arbre</b> <span class="rec">conseillé</span> ou liste fixe.</p>
+</article>
+
+<!-- 5 -->
+<article class="tr" id="t5">
+  <div class="tcard isnew"><span class="ico">🎭</span><span class="fam">🎨 Créer et fabriquer</span><h3>Le spectacle des enfants</h3><p>L'affiche et le programme du spectacle donné par les enfants à la cousinade ou à Noël.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🎭 Le spectacle des enfants</h3><span class="segmented sm"><button aria-pressed="true">Affiche</button><button aria-pressed="false">Programme</button></span></div>
+    <div class="card-body">
+      <div class="ctl"><label>Titre <input type="text" value="Le grand show du grenier" size="20"></label><label>Heure <input type="text" value="17 h" size="4"></label></div>
+      <div class="prev">
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#1d2b4a"/><path d="M0 0h210v40C150 60 60 60 0 40z" fill="#c0392b"/><path d="M0 0v260c20-80 24-180 30-260zM210 0v260c-20-80-24-180-30-260z" fill="#a93226"/><g font-family="Georgia" text-anchor="middle" fill="#fff"><text x="105" y="104" font-size="12" letter-spacing="3">CE SOIR · 17 H</text><text x="105" y="140" font-size="22" font-weight="800">Le grand show</text><text x="105" y="166" font-size="22" font-weight="800">du grenier</text><text x="105" y="200" font-size="10">Chansons · tours de magie · une pièce</text><text x="105" y="216" font-size="10">sur la vie de l'arrière-grand-mère Jeanne</text><text x="105" y="252" font-size="9" fill="#f2c94c">Entrée : un applaudissement</text></g></svg><figcaption>L'affiche</figcaption></figure>
+        <div class="scr"><h4>Le programme</h4><ol><li>🎵 Une chanson du carnet de la famille — <i>Léo, Nina</i></li><li>🎩 Le tour de magie des âges — <i>Inès</i></li><li>🎭 « Jeanne au lavoir » (pièce en 3 scènes) — <i>tous</i></li><li>🙇 Le salut</li></ol><p class="note">Les numéros viennent, au choix, du 🎶 carnet de chansons, du 🎩 tour de magie des âges ou du théâtre de papier.</p></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b> (à ne pas confondre avec 📺 Le programme télé rigolo). Les prénoms des enfants, vivants, sont tapés à la main et <b>non gardés</b> <span class="rec">conseillé</span> (ou gardés sur cet ordinateur seulement). Choix : programme <b>sur la même feuille que l'affiche (A4 recto verso)</b> <span class="rec">conseillé</span> ou en petites cartes A6.</p>
+</article>
+
+<!-- 6 -->
+<article class="tr" id="t6">
+  <div class="tcard isnew"><span class="ico">🐺</span><span class="fam">🎲 Jouer en famille</span><h3>La veillée des rôles cachés</h3><p>Un jeu de veillée à rôles secrets dans le village d'autrefois : chaque carte est un ancêtre avec son métier et un pouvoir.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🐺 La veillée des rôles cachés <small>· 8 à 16 joueurs</small></h3></div>
+    <div class="card-body">
+      <div class="ctl"><label>Joueurs <span class="ui-num"><input value="10"><span>joueurs</span></span></label><label>Le meneur <select class="ui-select"><option>Un adulte lit les règles</option><option>L'écran mène la partie</option></select></label></div>
+      <div class="prev">
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g font-family="Georgia" text-anchor="middle"><g transform="translate(12 14)"><rect width="88" height="128" fill="#2b2140" stroke="#111" stroke-width="1.5"/><text x="44" y="20" font-size="8" fill="#f2c94c" font-weight="800">LE LOUP DES BOIS</text><circle cx="44" cy="62" r="26" fill="#3c3157"/><path d="M30 70l6-24 8 10 8-10 6 24z" fill="#9aa0a8"/><text x="44" y="104" font-size="6" fill="#fff">Chaque nuit, il choisit</text><text x="44" y="112" font-size="6" fill="#fff">une maison à visiter.</text></g><g transform="translate(110 14)"><rect width="88" height="128" fill="#fff8e6" stroke="#111" stroke-width="1.5"/><text x="44" y="20" font-size="8" font-weight="800">LA SAGE-FEMME</text><use href="#pt" x="22" y="30" width="44" height="44"/><text x="44" y="86" font-size="7">Augustine LACOMBE</text><text x="44" y="104" font-size="6">Chaque nuit, elle protège</text><text x="44" y="112" font-size="6">un joueur.</text></g><g transform="translate(12 154)"><rect width="88" height="128" fill="#fff8e6" stroke="#111" stroke-width="1.5"/><text x="44" y="20" font-size="8" font-weight="800">LE GARDE CHAMPÊTRE</text><use href="#ptb" x="22" y="30" width="44" height="44"/><text x="44" y="86" font-size="7">Émile MAZAUD</text><text x="44" y="104" font-size="6">Une fois, il regarde</text><text x="44" y="112" font-size="6">une carte en secret.</text></g><g transform="translate(110 154)"><rect width="88" height="128" fill="#fff8e6" stroke="#111" stroke-width="1.5"/><text x="44" y="20" font-size="8" font-weight="800">LE MEUNIER</text><use href="#pt" x="22" y="30" width="44" height="44"/><text x="44" y="86" font-size="7">Louis VALOMBRE</text><text x="44" y="104" font-size="6">Un villageois : il vote</text><text x="44" y="112" font-size="6">pour trouver le loup.</text></g></g></svg><figcaption>8 cartes par feuille, dos commun</figcaption></figure>
+        <div class="scr"><h4>La répartition pour 10</h4><ul><li>🐺 2 loups des bois</li><li>🩺 1 sage-femme (protège)</li><li>🔎 1 garde champêtre (regarde une carte)</li><li>📯 1 crieur public (parle en premier)</li><li>🌾 5 villageois (meunier, lavandière, forgeron…)</li></ul><p class="note">Les règles tiennent sur une feuille, avec le texte du meneur pour « la nuit tombe sur le village… ».</p></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer cartes + règles</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>, nom générique (« La veillée des rôles cachés »), règles écrites pour LCNDA. Les rôles reçoivent un ancêtre au métier proche (meunier, sage-femme…), sinon un ancêtre mort au hasard. Choix : <b>un adulte mène, l'écran ne sert qu'à imprimer</b> <span class="rec">conseillé</span> ou « l'écran mène » avec minuteur et voix.</p>
+</article>
+
+<!-- 7 -->
+<article class="tr" id="t7">
+  <div class="tcard isnew"><span class="ico">🙊</span><span class="fam">🎲 Jouer en famille</span><h3>Ni oui ni non sur les ancêtres</h3><p>On répond aux questions sur la famille sans jamais dire « oui » ni « non ». Les questions viennent de l'arbre.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🙊 Ni oui ni non</h3><span class="timer">0:42</span></div>
+    <div class="card-body">
+      <p class="q">« Ton arrière-grand-mère Jeanne était bien lavandière à Rodez ? »</p>
+      <div class="row"><button class="button">❌ Perdu ! (il a dit « oui »)</button><button class="button secondary">Question suivante ➜</button></div>
+      <p class="note">Le joueur tient 60 secondes : 1 point par question tenue. La réponse vraie s'affiche en petit pour le meneur : <i>« Couturière, à Rodez de 1890 à 1912. »</i></p>
+      <div class="foot-act"><button class="button small secondary">🖨 Les 40 questions en cartes</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b> · 🎲 Jouer en famille. Les questions piègent volontairement (un faux métier, un faux lieu) pour pousser à répondre. Ancêtres morts et non confidentiels seulement. Choix : <b>à l'écran avec minuteur</b> <span class="rec">conseillé</span> + cartes à imprimer en secours.</p>
+</article>
+
+<!-- 8 -->
+<article class="tr" id="t8">
+  <div class="tcard had"><span class="ico">🎲</span><span class="fam">🎲 Jouer en famille</span><h3>Les dés à raconter</h3><p>Métier, lieu, objet : déjà à lancer et à découper. <b>En plus :</b> le dé des ancêtres (portraits) et la feuille d'histoire.</p><div class="badges"><span class="ui-badge is-grey">existait déjà</span><span class="ui-badge is-blue">extension</span></div></div>
+  <div class="card view">
+    <div class="card-head"><h3>🎲 Le 4e dé : les ancêtres</h3></div>
+    <div class="card-body">
+      <div class="prev">
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g stroke="#111" stroke-width="1.5" fill="#fff"><rect x="75" y="20" width="56" height="56"/><rect x="19" y="76" width="56" height="56"/><rect x="75" y="76" width="56" height="56"/><rect x="131" y="76" width="56" height="56"/><rect x="75" y="132" width="56" height="56"/><rect x="75" y="188" width="56" height="56"/></g><g><use href="#pt" x="88" y="26" width="30" height="30"/><use href="#ptb" x="32" y="82" width="30" height="30"/><use href="#pt" x="88" y="82" width="30" height="30"/><use href="#ptb" x="144" y="82" width="30" height="30"/><use href="#pt" x="88" y="138" width="30" height="30"/><use href="#ptb" x="88" y="194" width="30" height="30"/></g><g font-size="6" text-anchor="middle"><text x="103" y="66">Jeanne</text><text x="47" y="122">Pierre</text><text x="103" y="122">Rose</text><text x="159" y="122">Louis</text><text x="103" y="178">Marie</text><text x="103" y="234">Émile</text></g><g fill="#ddd" stroke="#111" stroke-width="1"><path d="M75 20l8-8h40l8 8z"/><path d="M19 76l-8 8v40l8 8z"/></g><text x="105" y="280" text-anchor="middle" font-size="7" fill="#555">Couper, plier les pointillés, coller les languettes grises.</text></svg><figcaption>Le patron du dé des ancêtres</figcaption></figure>
+        <div class="scr"><h4>Le tirage</h4><p style="margin:0 0 6px;font-size:22px">🧓 Rose · 🔨 forgeron · 📍 Quimper · 🕰 un moulin à café</p><p class="note">« Il était une fois Rose, qui voulait devenir forgeron à Quimper… » — une feuille à lignes pour écrire l'histoire, avec les 4 dessins en haut.</p></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer le 4e dé</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Existait déjà</b> : 🎲 Les dés à raconter (heritage-tresors-lot25c.js : métier, lieu, objet, à lancer ou à découper). Extension seule : un dé « ancêtres » à portraits (morts seulement) et la feuille d'histoire. Choix : <b>4e dé en option, décoché au départ</b> <span class="rec">conseillé</span> ou toujours présent.</p>
+</article>
+
+<!-- 9 -->
+<article class="tr" id="t9">
+  <div class="tcard isnew"><span class="ico">🧠</span><span class="fam">🎲 Jouer en famille</span><h3>Le memory des voix</h3><p>Retrouver qui parle : une carte voix, une carte portrait. Les sons viennent du 🎧 mur des voix.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🧠 Le memory des voix <small>· 6 paires</small></h3><span class="pill">Coups : 9</span></div>
+    <div class="card-body">
+      <div class="prev">
+        <div class="mem" aria-label="Plateau"><div class="back"></div><div>🔊</div><div class="back"></div><div class="ok"><svg viewBox="0 0 40 40" width="100%"><use href="#pt"/></svg></div><div class="back"></div><div class="back"></div><div class="ok">🔊</div><div class="back"></div><div class="back"></div><div class="back"></div><div class="back"></div><div class="back"></div></div>
+        <div class="scr"><h4>🔊 « … et ce jour-là, la Garonne était montée jusqu'au lavoir. »</h4><p class="note">La carte voix joue 6 secondes de l'enregistrement. Au bout, on retourne une carte portrait. Paire trouvée : le nom et l'année de l'enregistrement s'affichent.</p></div>
+      </div>
+      <div class="lock">🔒 Les voix de personnes vivantes ne jouent que sur cet ordinateur ; en consultation et sur le site, seules les voix des personnes décédées non confidentielles.</div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>, comme un mode du Memory des portraits (app-jeu-memory.js, mêmes records) qui puise dans 🎧 Le mur des voix (lot21b). Rien n'est enregistré de nouveau. Choix : <b>mode dans le Memory des portraits + une carte au catalogue qui l'ouvre</b> <span class="rec">conseillé</span> ; extrait de <b>6 s</b> <span class="rec">conseillé</span> ou 10 s.</p>
+</article>
+
+<!-- 10 -->
+<article class="tr" id="t10">
+  <div class="tcard isnew"><span class="ico">💿</span><span class="fam">🎨 Créer et fabriquer</span><h3>La pochette de disque de la famille</h3><p>Un recto avec une photo de famille, un verso avec la liste des « titres » (chansons du carnet, voix du mur), à plier en boîtier.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>💿 La pochette de disque</h3><span class="segmented sm"><button aria-pressed="true">Petit disque 12 cm</button><button aria-pressed="false">Grand disque 31 cm</button></span></div>
+    <div class="card-body">
+      <div class="prev">
+        <figure class="a4 land"><svg viewBox="0 0 297 210"><rect width="297" height="210" fill="#fff"/><rect x="20" y="40" width="120" height="120" fill="#f2c94c" stroke="#111" stroke-width="1.5"/><rect x="34" y="54" width="92" height="66" fill="#e9e2d3" stroke="#111"/><use href="#house" x="55" y="62" width="50" height="50"/><text x="80" y="138" text-anchor="middle" font-family="Georgia" font-size="13" font-weight="800">Les VALOMBRE</text><text x="80" y="151" text-anchor="middle" font-size="7">chantent la famille · vol. 1</text><rect x="150" y="40" width="120" height="120" fill="#fff" stroke="#111" stroke-width="1.5" stroke-dasharray="3 2"/><g font-size="7"><text x="160" y="58" font-weight="800">FACE A</text><text x="160" y="72">1. La chanson du lavoir (1958)</text><text x="160" y="84">2. Grand-père raconte la crue</text><text x="160" y="96">3. Berceuse de Rose</text><text x="160" y="114" font-weight="800">FACE B</text><text x="160" y="128">4. La valse de la noce</text><text x="160" y="140">5. Les rires de la cousinade</text></g><text x="148" y="190" text-anchor="middle" font-size="7" fill="#555">Couper le trait plein, plier au milieu.</text></svg><figcaption>Recto + verso (12 × 12 cm)</figcaption></figure>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">⬇ Image carrée (PNG)</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>. Les titres sont proposés depuis 🎶 Le carnet de chansons et 🎧 Le mur des voix, modifiables à la main. Choix : <b>petit disque 12 cm (tient sur un A4)</b> <span class="rec">conseillé</span> ; le grand 31 cm sort en 4 feuilles à assembler.</p>
+</article>
+</section>
+
+<!-- ═════════════════ PETITS ═════════════════ -->
+<section class="sec" id="petits">
+<div class="sec-h"><div class="eyebrow">Section 2</div><h2>🧸 Pour les petits</h2><p>Huit trésors autour des tout-petits et des enfants. Ce qui concerne un enfant vivant (prénom, date, poids) est tapé à la main et reste sur cet ordinateur.</p></div>
+
+<!-- 11 -->
+<article class="tr" id="t11">
+  <div class="tcard isnew"><span class="ico">🖼</span><span class="fam">🕯️ Garder la mémoire</span><h3>L'affiche de naissance</h3><p>Prénom, date, heure, poids, taille, et en bas les prénoms des ancêtres qui l'attendaient.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🖼 L'affiche de naissance</h3></div>
+    <div class="card-body">
+      <div class="ctl"><label>Prénom <input type="text" value="Nina" size="8" data-nosave></label><label>Le <input type="text" value="3 mars 2026" size="10"></label><label>Poids <input type="text" value="3,2 kg" size="6"></label><label>Style <select class="ui-select"><option>Aquarelle</option><option>Typographie</option><option>Herbier</option></select></label></div>
+      <div class="prev">
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fbf7ef"/><circle cx="105" cy="96" r="58" fill="#f6dcd2" opacity=".8"/><circle cx="140" cy="70" r="30" fill="#d9e8f6" opacity=".8"/><g font-family="Georgia" text-anchor="middle"><text x="105" y="104" font-size="34" font-weight="700">Nina</text><text x="105" y="178" font-size="10">née le 3 mars 2026 à 6 h 40</text><text x="105" y="194" font-size="10">3,2 kg · 49 cm</text><line x1="50" y1="214" x2="160" y2="214" stroke="#111" stroke-width=".7"/><text x="105" y="232" font-size="8">Elle continue l'histoire de</text><text x="105" y="246" font-size="8" font-style="italic">Jeanne, Pierre, Rose, Louis, Augustine…</text></g></svg><figcaption>A4 ou A3</figcaption></figure>
+        <div class="scr"><h4>Les prénoms du bas</h4><label class="ui-toggle"><input type="checkbox" checked><i></i>Ancêtres morts de la lignée (4 générations)</label><br><label class="ui-toggle"><input type="checkbox"><i></i>Ajouter le jour de la semaine et la Lune (🍼 Le jour de ta naissance)</label><p class="note">Le prénom et les mesures ne sont gardés nulle part.</p></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>, à côté de 🍼 Le jour de ta naissance et 🌌 Le ciel de naissance (qui donnent des pages de contexte, pas l'affiche). Choix : <b>rien gardé</b> <span class="rec">conseillé</span> ou gardé sur cet ordinateur ; style par défaut <b>aquarelle</b> <span class="rec">conseillé</span>.</p>
+</article>
+
+<!-- 12 -->
+<article class="tr" id="t12">
+  <div class="tcard isnew"><span class="ico">📚</span><span class="fam">🎨 Créer et fabriquer</span><h3>Le livre d'éveil en tissu</h3><p>Des pages carrées très contrastées (la maison, mamie, le chien, le village) à imprimer sur papier transfert et à repasser sur du tissu.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>📚 Le livre en tissu <small>· 8 pages de 15 × 15 cm</small></h3></div>
+    <div class="card-body">
+      <div class="ctl"><label class="ui-toggle"><input type="checkbox" checked><i></i>Imprimer en miroir (papier transfert)</label><label>Papier <select class="ui-select"><option>Transfert tissu clair</option><option>Transfert tissu foncé (pas de miroir)</option><option>Papier ordinaire (essai)</option></select></label></div>
+      <div class="prev">
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g transform="translate(210 0) scale(-1 1)"><rect x="30" y="20" width="150" height="120" fill="#fff" stroke="#111" stroke-dasharray="3 2"/><use href="#house" x="65" y="30" width="80" height="70"/><text x="105" y="124" text-anchor="middle" font-size="16" font-weight="800" font-family="Georgia">la maison</text><rect x="30" y="156" width="150" height="120" fill="#fff" stroke="#111" stroke-dasharray="3 2"/><use href="#pt" x="75" y="166" width="60" height="60"/><text x="105" y="258" text-anchor="middle" font-size="16" font-weight="800" font-family="Georgia">Mamie Rose</text></g></svg><figcaption>Imprimé à l'envers : c'est normal</figcaption></figure>
+        <div class="scr"><h4>Les 8 pages</h4><ol><li>la maison de famille</li><li>Mamie Rose (photo)</li><li>Papi Louis (photo)</li><li>le chien</li><li>le village</li><li>les vaches de la ferme</li><li>coucou ! (miroir en tissu à coudre)</li><li>« je t'aime »</li></ol></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>. Les photos de vivants (grands-parents) ne viennent que de cet ordinateur, jamais du site. Choix : <b>miroir coché par défaut</b> <span class="rec">conseillé</span> (avec un avertissement visible) ; une feuille d'essai sur papier ordinaire d'abord.</p>
+</article>
+
+<!-- 13 -->
+<article class="tr" id="t13">
+  <div class="tcard had"><span class="ico">🏷️</span><span class="fam">🎨 Créer et fabriquer</span><h3>Les étiquettes de la famille</h3><p>Confiture, vin, bocaux : déjà là. <b>En plus :</b> le modèle « nominatives » pour le cartable et les vêtements.</p><div class="badges"><span class="ui-badge is-grey">existait déjà</span><span class="ui-badge is-blue">extension</span></div></div>
+  <div class="card view">
+    <div class="card-head"><h3>🏷 Étiquettes nominatives</h3><span class="segmented sm"><button aria-pressed="false">Confiture</button><button aria-pressed="false">Vin</button><button aria-pressed="false">Bocal</button><button aria-pressed="true">Nominatives</button></span></div>
+    <div class="card-body">
+      <div class="ctl"><label>Prénom NOM <input type="text" value="Léo DURAND" size="12"></label><label>Dessin <select class="ui-select"><option>Le blason rigolo de la famille</option><option>Un animal</option><option>Aucun</option></select></label><label>Planche <select class="ui-select"><option>Autocollantes 24 par A4</option><option>Thermocollantes (vêtements)</option></select></label></div>
+      <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g font-family="Georgia" font-size="9" font-weight="700"><g id="lbl"><rect x="12" y="14" width="88" height="30" rx="0" fill="#eef4ff" stroke="#111"/><circle cx="26" cy="29" r="9" fill="#f2c94c" stroke="#111"/><text x="40" y="33">Léo DURAND</text></g><use href="#lbl" x="98"/><use href="#lbl" y="34"/><use href="#lbl" x="98" y="34"/><use href="#lbl" y="68"/><use href="#lbl" x="98" y="68"/><use href="#lbl" y="102"/><use href="#lbl" x="98" y="102"/><use href="#lbl" y="136"/><use href="#lbl" x="98" y="136"/></g><text x="105" y="200" text-anchor="middle" font-size="7" fill="#555">… 24 étiquettes, marges réglées pour les planches courantes</text></svg><figcaption>Planche A4</figcaption></figure>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Existait déjà</b> : 🏷️ Les étiquettes de la famille (confiture, vin, bocaux). Extension seule : le modèle « Nominatives ». Le nom tapé est celui d'un enfant vivant : <b>non gardé</b> <span class="rec">conseillé</span>. Choix : format de planche <b>24 par A4 (70 × 37 mm)</b> <span class="rec">conseillé</span>, avec réglage fin des marges.</p>
+</article>
+
+<!-- 14 -->
+<article class="tr" id="t14">
+  <div class="tcard isnew"><span class="ico">🛣</span><span class="fam">🗺️ Lieux et voyages</span><h3>Le tapis de jeu du village</h3><p>Les routes du village de la famille, en grand, pour les petites voitures : la place, l'école, la ferme, le lavoir, imprimés en plusieurs A4.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🛣 Le tapis de jeu <small>· Saint-Aurel · 4 × 3 feuilles</small></h3></div>
+    <div class="card-body">
+      <div class="ctl"><label>Village <select class="ui-select"><option>Saint-Aurel (12 ancêtres y sont nés)</option><option>Rodez</option></select></label><label>Taille <select class="ui-select"><option>4 × 3 feuilles (84 × 63 cm)</option><option>6 × 4 feuilles</option></select></label></div>
+      <figure class="a4 wide"><svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#cfe7b8"/><path d="M0 120h400M200 0v240M60 0c40 60 40 180 0 240M260 120c40-40 100-40 140-80" stroke="#6b6f78" stroke-width="22" fill="none"/><path d="M0 120h400M200 0v240M60 0c40 60 40 180 0 240M260 120c40-40 100-40 140-80" stroke="#fff" stroke-width="2" stroke-dasharray="10 8" fill="none"/><path d="M300 180c30 10 60 40 100 40" stroke="#7cb0e0" stroke-width="14" fill="none"/><g font-size="9" font-weight="700" text-anchor="middle"><rect x="212" y="56" width="50" height="34" fill="#f3ead8" stroke="#111"/><text x="237" y="76">mairie</text><rect x="120" y="140" width="50" height="34" fill="#f3ead8" stroke="#111"/><text x="145" y="160">école</text><rect x="300" y="140" width="56" height="30" fill="#f3ead8" stroke="#111"/><text x="328" y="158">lavoir</text><rect x="100" y="40" width="54" height="34" fill="#f3ead8" stroke="#111"/><text x="127" y="60">ferme</text><text x="127" y="70" font-size="6" font-weight="400">MAZAUD</text><circle cx="230" cy="150" r="20" fill="#e9e2d3" stroke="#111"/><text x="230" y="153">place</text></g><g stroke="#055dff" stroke-dasharray="4 4"><line x1="100" y1="0" x2="100" y2="240"/><line x1="200" y1="0" x2="200" y2="240"/><line x1="300" y1="0" x2="300" y2="240"/><line x1="0" y1="80" x2="400" y2="80"/><line x1="0" y1="160" x2="400" y2="160"/></g></svg><figcaption>Le tapis entier ; pointillés bleus = les 12 feuilles</figcaption></figure>
+      <div class="foot-act"><button class="button small">🖨 Imprimer les 12 feuilles</button><button class="button small secondary">✏ Placer les bâtiments</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b> · 🗺️ Lieux et voyages, à côté de 🗺 « Qui habitait là ? » (même plan du village). Choix : <b>plan dessiné simplement d'après le plan du village déjà dans l'app (routes larges, bâtiments à placer)</b> <span class="rec">conseillé</span> ou tracé exact des rues depuis le fond de carte, s'il est déjà sur l'ordinateur (illisible pour un tapis).</p>
+</article>
+
+<!-- 15 -->
+<article class="tr" id="t15">
+  <div class="tcard isnew"><span class="ico">✈️</span><span class="fam">🎲 Jouer en famille</span><h3>Avions et bateaux en papier</h3><p>Des feuilles à plier avec le portrait d'un ancêtre sur l'aile ou la voile, et la feuille du concours de vol.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>✈️ Avions et bateaux <small>· 4 modèles</small></h3><span class="segmented sm"><button aria-pressed="true">Planeur</button><button aria-pressed="false">Flèche</button><button aria-pressed="false">Bateau</button><button aria-pressed="false">Concours</button></span></div>
+    <div class="card-body">
+      <div class="prev">
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g stroke="#111" fill="none"><path d="M105 0v297" stroke-dasharray="5 3"/><path d="M105 0 0 105M105 0l105 105" stroke-dasharray="5 3"/><path d="M105 60 30 160M105 60l75 100" stroke-dasharray="2 3"/></g><g font-size="9" font-weight="800" fill="#055dff"><text x="60" y="40">1</text><text x="140" y="40">1</text><text x="58" y="120">2</text><text x="140" y="120">2</text></g><use href="#pt" x="30" y="190" width="50" height="50"/><use href="#pt" x="130" y="190" width="50" height="50"/><text x="55" y="256" text-anchor="middle" font-size="8">Pierre</text><text x="155" y="256" text-anchor="middle" font-size="8">Pierre</text><text x="105" y="284" text-anchor="middle" font-size="7" fill="#555">Le portrait se retrouve sur les deux ailes.</text></svg><figcaption>Le planeur, plis numérotés</figcaption></figure>
+        <div class="scr"><h4>Le concours de vol</h4><table class="score"><thead><tr><th>Pilote</th><th>Avion</th><th>Distance</th></tr></thead><tbody><tr><td>Inès</td><td>« Pierre »</td><td>7,40 m</td></tr><tr><td>Léo</td><td>« Jeanne »</td><td>6,10 m</td></tr><tr><td>Paul</td><td>« Louis »</td><td>5,85 m</td></tr></tbody></table><p class="note">Trois catégories : le plus loin, le plus long en l'air, le plus beau looping. Diplômes via 🏅 les trophées.</p></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b> (seule la 🐦 cocotte en papier existait, autre pliage). Choix : <b>feuille du concours sur papier, scores non gardés</b> <span class="rec">conseillé</span> ou tableau à l'écran gardé jusqu'au soir.</p>
+</article>
+
+<!-- 16 -->
+<article class="tr" id="t16">
+  <div class="tcard isnew"><span class="ico">🕺</span><span class="fam">🎨 Créer et fabriquer</span><h3>Le pantin articulé de l'ancêtre</h3><p>Le corps, les bras et les jambes à découper, à relier avec des attaches parisiennes, et une ficelle qui fait danser.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🕺 Le pantin <small>· Louis VALOMBRE, tenue des années 1920</small></h3></div>
+    <div class="card-body">
+      <div class="ctl"><label>Ancêtre <select class="ui-select"><option>Louis VALOMBRE (1899–1975)</option></select></label><label>Tenue <select class="ui-select"><option>D'après l'époque (« habiller l'ancêtre »)</option><option>À colorier (trait seul)</option></select></label></div>
+      <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g stroke="#111" stroke-width="1.5"><circle cx="70" cy="50" r="24" fill="#f6e0c8"/><use href="#ptb" x="52" y="32" width="36" height="36"/><rect x="45" y="78" width="50" height="80" fill="#5f7390"/><rect x="120" y="30" width="18" height="70" fill="#5f7390"/><rect x="150" y="30" width="18" height="70" fill="#5f7390"/><rect x="120" y="120" width="20" height="90" fill="#3c3c3c"/><rect x="150" y="120" width="20" height="90" fill="#3c3c3c"/></g><g fill="#fff" stroke="#111"><circle cx="129" cy="38" r="3"/><circle cx="159" cy="38" r="3"/><circle cx="130" cy="128" r="3"/><circle cx="160" cy="128" r="3"/><circle cx="52" cy="86" r="3"/><circle cx="88" cy="86" r="3"/></g><text x="105" y="250" text-anchor="middle" font-size="8">○ = percer et passer une attache parisienne</text><text x="105" y="264" text-anchor="middle" font-size="8">Coller sur du carton léger avant de découper.</text></svg><figcaption>Une feuille, 7 pièces</figcaption></figure>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>. Reprend les tenues d'époque de « habiller l'ancêtre » au lieu d'en dessiner d'autres. Choix : <b>tenue en couleur</b> <span class="rec">conseillé</span> ou trait à colorier ; visage = portrait si l'ancêtre en a un, sinon silhouette.</p>
+</article>
+
+<!-- 17 -->
+<article class="tr" id="t17">
+  <div class="tcard had"><span class="ico">🖍️</span><span class="fam">🎨 Créer et fabriquer</span><h3>Le coloriage d'une photo</h3><p>Dessin au trait déjà calculé. <b>En plus :</b> le mode « magique », chaque zone a un numéro = une couleur.</p><div class="badges"><span class="ui-badge is-grey">existait déjà</span><span class="ui-badge is-blue">extension</span></div></div>
+  <div class="card view">
+    <div class="card-head"><h3>🎨 Coloriage magique</h3><span class="segmented sm"><button aria-pressed="false">Trait seul</button><button aria-pressed="true">Magique (numéros)</button></span></div>
+    <div class="card-body">
+      <div class="ctl"><label>Couleurs <select class="ui-select"><option>8 couleurs (dès 5 ans)</option><option>5 couleurs</option><option>12 couleurs</option></select></label><label>Zones <select class="ui-select"><option>Grosses</option><option>Moyennes</option></select></label></div>
+      <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g stroke="#111" fill="none" stroke-width="1.2"><rect x="20" y="20" width="170" height="200"/><path d="M20 140c40-30 80-20 170 0"/><path d="M20 180c60-20 120-10 170 10"/><circle cx="150" cy="60" r="20"/><path d="M60 140V90l30-24 30 24v50"/><path d="M83 140v-22h14v22"/></g><g font-size="9" font-weight="700" text-anchor="middle"><text x="150" y="63">1</text><text x="50" y="60">2</text><text x="90" y="110">3</text><text x="90" y="134">4</text><text x="150" y="160">5</text><text x="60" y="200">6</text><text x="160" y="205">5</text></g><g font-size="8"><rect x="20" y="236" width="12" height="12" fill="#f2c94c" stroke="#111"/><text x="36" y="246">1 jaune</text><rect x="80" y="236" width="12" height="12" fill="#7cb0e0" stroke="#111"/><text x="96" y="246">2 bleu ciel</text><rect x="140" y="236" width="12" height="12" fill="#c0392b" stroke="#111"/><text x="156" y="246">3 rouge</text><rect x="20" y="256" width="12" height="12" fill="#8a5a3c" stroke="#111"/><text x="36" y="266">4 marron</text><rect x="80" y="256" width="12" height="12" fill="#6fae4f" stroke="#111"/><text x="96" y="266">5 vert</text><rect x="140" y="256" width="12" height="12" fill="#3d7a2f" stroke="#111"/><text x="156" y="266">6 vert foncé</text></g></svg><figcaption>La photo de la ferme, en 6 couleurs</figcaption></figure>
+      <div class="foot-act"><button class="button small">🖨 Imprimer (+ le modèle en couleur au dos)</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Existait déjà</b> : 🖍️ Le coloriage d'une photo (lot21c, contours calculés sur l'ordinateur). Extension seule : le mode magique (couleurs réduites, zones fusionnées, numéros, légende). Choix : <b>8 couleurs, grosses zones</b> <span class="rec">conseillé</span> ; modèle couleur imprimé <b>au dos</b> <span class="rec">conseillé</span>.</p>
+</article>
+
+<!-- 18 -->
+<article class="tr" id="t18">
+  <div class="tcard isnew"><span class="ico">📒</span><span class="fam">🎨 Créer et fabriquer</span><h3>Le bulletin rigolo de la cousinade</h3><p>Un faux bulletin pour rire : « sieste : 19/20 », « vol de dessert : en progrès ». Un vrai déguisement de papier, pas un document.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>📒 Le bulletin rigolo</h3></div>
+    <div class="card-body">
+      <div class="ctl"><label>Prénom <input type="text" value="Léo" size="6"></label><label>Matières <select class="ui-select"><option>Tirées au sort (24)</option><option>Je choisis</option></select></label></div>
+      <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fffbe8"/><rect x="10" y="10" width="190" height="277" fill="none" stroke="#e67e22" stroke-width="3" stroke-dasharray="8 4"/><g font-family="Georgia"><text x="105" y="38" text-anchor="middle" font-size="14" font-weight="800">Bulletin de la cousinade</text><text x="105" y="52" text-anchor="middle" font-size="8" fill="#c0392b" font-weight="700">★ POUR RIRE ★ POUR RIRE ★ POUR RIRE ★</text><text x="20" y="74" font-size="10">Élève : Léo · Classe : les grands cousins</text></g><g font-size="9"><line x1="20" y1="84" x2="190" y2="84" stroke="#111"/><text x="20" y="100">Sieste après le déjeuner</text><text x="190" y="100" text-anchor="end" font-weight="800">19/20</text><text x="20" y="118">Récupération de dessert</text><text x="190" y="118" text-anchor="end" font-weight="800">en progrès</text><text x="20" y="136">Questions sur Mémé Jeanne</text><text x="190" y="136" text-anchor="end" font-weight="800">18/20</text><text x="20" y="154">Rangement des chaussures</text><text x="190" y="154" text-anchor="end" font-weight="800">2/20 😅</text><text x="20" y="172">Rires pendant le repas</text><text x="190" y="172" text-anchor="end" font-weight="800">20/20</text><line x1="20" y1="184" x2="190" y2="184" stroke="#111"/><text x="20" y="204" font-style="italic">Appréciation : « Élève très doué pour</text><text x="20" y="218" font-style="italic">le cache-cache. Peut mieux faire au dodo. »</text></g><text x="150" y="262" font-size="9" font-family="Georgia">Signé : le jury des tantes</text></svg><figcaption>A4, bordure d'étiquette de fête</figcaption></figure>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>. Volontairement pas réaliste : bordure de fête, « pour rire » en bandeau, aucun en-tête d'établissement, aucun nom d'école. Prénom non gardé. Choix : <b>matières tirées au sort dans une liste douce (jamais vexante)</b> <span class="rec">conseillé</span> ou choisies.</p>
+</article>
+</section>
+
+<!-- ═════════════════ À FABRIQUER ═════════════════ -->
+<section class="sec" id="fabriquer">
+<div class="sec-h"><div class="eyebrow">Section 3</div><h2>✂️ À fabriquer</h2><p>Six bricolages : chaque fois une feuille de gabarit à taille réelle, la liste du matériel et les étapes. Tout dans « 🎨 Créer et fabriquer ».</p></div>
+
+<!-- 19 -->
+<article class="tr" id="t19">
+  <div class="tcard isnew"><span class="ico">❄️</span><span class="fam">🎨 Créer et fabriquer</span><h3>La boule à neige de la maison de famille</h3><p>La maison de famille en petite découpe plastifiée, à glisser dans un pot de confiture avec de l'eau et des paillettes.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>❄️ La boule à neige</h3></div>
+    <div class="card-body">
+      <div class="ctl"><label>Maison <select class="ui-select"><option>La maison de Saint-Aurel (🏠)</option></select></label><label>Pot <select class="ui-select"><option>Pot de confiture 370 g (Ø 7 cm)</option><option>Petit pot 200 g</option></select></label></div>
+      <div class="prev">
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><use href="#house" x="20" y="30" width="80" height="66"/><use href="#house" x="110" y="30" width="80" height="66" transform="translate(300 0) scale(-1 1)"/><path d="M20 96h80M110 96h80" stroke="#111" stroke-width="1"/><text x="60" y="110" text-anchor="middle" font-size="7">recto</text><text x="150" y="110" text-anchor="middle" font-size="7">verso</text><circle cx="105" cy="180" r="35" fill="none" stroke="#111" stroke-dasharray="3 2"/><text x="105" y="183" text-anchor="middle" font-size="7">gabarit du couvercle Ø 7 cm</text><text x="105" y="250" text-anchor="middle" font-size="8">Plastifier ou recouvrir de scotch large,</text><text x="105" y="262" text-anchor="middle" font-size="8">coller sur une capsule au fond du couvercle.</text></svg><figcaption>Taille réelle</figcaption></figure>
+        <div class="scr"><h4>Le matériel</h4><ul><li>un pot propre et son couvercle</li><li>eau + 1 c. à soupe de glycérine</li><li>paillettes blanches</li><li>colle résistante à l'eau</li></ul><p class="note">Un adulte pour la colle et la fermeture.</p></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>. La maison vient de 🏠 La maison de famille (photo détourée ou dessin de la 🏘️ maquette en papier). Choix : <b>le dessin de la maquette (net, lisible sous l'eau)</b> <span class="rec">conseillé</span> ou la photo.</p>
+</article>
+
+<!-- 20 -->
+<article class="tr" id="t20">
+  <div class="tcard isnew"><span class="ico">🧂</span><span class="fam">🎨 Créer et fabriquer</span><h3>L'arbre en pâte à sel</h3><p>Un gabarit à taille réelle (tronc, branches, médaillons à prénoms) et la recette de la pâte.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🧂 L'arbre en pâte à sel <small>· 3 générations, 14 médaillons</small></h3></div>
+    <div class="card-body">
+      <div class="prev">
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><path d="M95 270V170c-30-10-50-40-60-70M115 270V170c30-10 50-40 60-70M105 170V60" stroke="#111" stroke-width="2" fill="none" stroke-dasharray="4 3"/><g fill="none" stroke="#111" stroke-dasharray="2 2"><circle cx="35" cy="90" r="16"/><circle cx="75" cy="70" r="16"/><circle cx="105" cy="50" r="16"/><circle cx="135" cy="70" r="16"/><circle cx="175" cy="90" r="16"/><circle cx="60" cy="130" r="16"/><circle cx="150" cy="130" r="16"/></g><g font-size="6" text-anchor="middle"><text x="35" y="92">Jeanne</text><text x="75" y="72">Pierre</text><text x="105" y="52">Rose</text><text x="135" y="72">Louis</text><text x="175" y="92">Marie</text><text x="60" y="132">Émile</text><text x="150" y="132">Augustine</text></g><text x="105" y="290" text-anchor="middle" font-size="7" fill="#555">Poser la pâte sur le gabarit, graver les prénoms avec un cure-dent.</text></svg><figcaption>Gabarit (A4 ou A3)</figcaption></figure>
+        <div class="scr"><h4>La recette</h4><ul><li>2 verres de farine</li><li>1 verre de sel fin</li><li>1 verre d'eau tiède</li></ul><p class="note">Pétrir 10 min, épaisseur 1 cm. Sécher 2 jours à l'air ou 3 h au four à 100 °C. Peindre, vernir.</p><p class="note">Les médaillons des vivants restent vides par défaut : on les écrit à la main.</p></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer gabarit + recette</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b> (voisin de 🎂 Le gâteau-arbre, qui est un gabarit de gâteau). Choix : <b>3 générations sur un A4</b> <span class="rec">conseillé</span>, 4 sur A3 ; prénoms des vivants <b>laissés vides</b> <span class="rec">conseillé</span> ou écrits depuis cet ordinateur.</p>
+</article>
+
+<!-- 21 -->
+<article class="tr" id="t21">
+  <div class="tcard isnew"><span class="ico">🪨</span><span class="fam">🎨 Créer et fabriquer</span><h3>Les galets peints aux prénoms</h3><p>Des prénoms en lettres creuses à la taille d'un galet, à décalquer puis peindre, avec des petits motifs.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🪨 Les galets aux prénoms</h3></div>
+    <div class="card-body">
+      <div class="ctl"><label>Prénoms <select class="ui-select"><option>Les arrière-grands-parents</option><option>Toute une génération</option><option>Je les tape</option></select></label><label>Galet <select class="ui-select"><option>Moyen (8 cm)</option><option>Petit (5 cm)</option></select></label></div>
+      <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g fill="#eceae4" stroke="#111"><ellipse cx="60" cy="60" rx="44" ry="30"/><ellipse cx="155" cy="60" rx="44" ry="30"/><ellipse cx="60" cy="140" rx="44" ry="30"/><ellipse cx="155" cy="140" rx="44" ry="30"/></g><g font-family="Georgia" font-size="16" font-weight="800" fill="#fff" stroke="#111" stroke-width=".8" text-anchor="middle"><text x="60" y="66">Jeanne</text><text x="155" y="66">Pierre</text><text x="60" y="146">Rose</text><text x="155" y="146">Louis</text></g><g fill="none" stroke="#111"><path d="M30 80q6-6 12 0t12 0"/><path d="M125 80l4-6 4 6"/></g><text x="105" y="210" text-anchor="middle" font-size="8">Décalquer au crayon gris, repasser au feutre acrylique.</text></svg><figcaption>4 galets par feuille</figcaption></figure>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>. Choix : prénoms proposés = <b>ancêtres morts</b> <span class="rec">conseillé</span>, les vivants seulement tapés à la main ; un dos de galet avec les années (option).</p>
+</article>
+
+<!-- 22 -->
+<article class="tr" id="t22">
+  <div class="tcard isnew"><span class="ico">🌳</span><span class="fam">🎨 Créer et fabriquer</span><h3>L'arbre à photos</h3><p>Une vraie branche dans un pot, des petites photos à suspendre avec des pinces, et les étiquettes-drapeaux des prénoms.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🌳 L'arbre à photos <small>· 12 photos 5 × 5 cm</small></h3></div>
+    <div class="card-body">
+      <div class="prev">
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g stroke="#111"><g fill="#fff"><rect x="15" y="15" width="56" height="64"/><rect x="77" y="15" width="56" height="64"/><rect x="139" y="15" width="56" height="64"/><rect x="15" y="85" width="56" height="64"/><rect x="77" y="85" width="56" height="64"/><rect x="139" y="85" width="56" height="64"/></g></g><use href="#pt" x="18" y="18" width="50" height="50"/><use href="#ptb" x="80" y="18" width="50" height="50"/><use href="#pt" x="142" y="18" width="50" height="50"/><use href="#ptb" x="18" y="88" width="50" height="50"/><use href="#pt" x="80" y="88" width="50" height="50"/><use href="#ptb" x="142" y="88" width="50" height="50"/><g font-size="6" text-anchor="middle"><text x="43" y="76">Jeanne 1872</text><text x="105" y="76">Pierre 1868</text><text x="167" y="76">Rose 1901</text><text x="43" y="146">Louis 1899</text><text x="105" y="146">Marie 1904</text><text x="167" y="146">Émile 1897</text></g><g fill="#f2c94c" stroke="#111"><path d="M20 180h50l-8 9 8 9H20z"/><path d="M85 180h50l-8 9 8 9H85z"/><path d="M150 180h40l-8 9 8 9h-40z"/></g><g font-size="7" font-weight="700"><text x="26" y="192">MAZAUD</text><text x="90" y="192">LACOMBE</text><text x="154" y="192">DURAND</text></g></svg><figcaption>Photos + drapeaux des branches</figcaption></figure>
+        <div class="scr"><h4>Le plan d'accrochage</h4><svg viewBox="0 0 160 120"><path d="M80 118V60M80 80 40 30M80 70l40-40M80 60V20" stroke="currentColor" stroke-width="3" fill="none"/><g fill="var(--blue)"><rect x="34" y="30" width="10" height="10"/><rect x="116" y="30" width="10" height="10"/><rect x="75" y="20" width="10" height="10"/></g><g font-size="7" fill="currentColor"><text x="12" y="48">arr.-grands-parents</text><text x="104" y="48">en haut</text></g></svg><p class="note">Les plus anciens en haut, une branche par côté de la famille.</p></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>. Choix : <b>photos des ancêtres morts seulement</b> <span class="rec">conseillé</span>, les photos de vivants ajoutées depuis cet ordinateur ; taille <b>5 × 5 cm</b> <span class="rec">conseillé</span> ou 7 × 7.</p>
+</article>
+
+<!-- 23 -->
+<article class="tr" id="t23">
+  <div class="tcard isnew"><span class="ico">🐦</span><span class="fam">🎨 Créer et fabriquer</span><h3>Le nichoir de naissance</h3><p>Un nichoir à fabriquer pour une naissance : la liste des planches à couper et la plaque gravée « prénom + date ».</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🐦 Le nichoir de naissance</h3><span class="segmented sm"><button aria-pressed="true">La plaque</button><button aria-pressed="false">Les planches</button></span></div>
+    <div class="card-body">
+      <div class="ctl"><label>Prénom <input type="text" value="Nina" size="6"></label><label>Date <input type="text" value="3 mars 2026" size="10"></label><label>Oiseau <select class="ui-select"><option>Mésange (trou 28 mm)</option><option>Moineau (trou 32 mm)</option></select></label></div>
+      <div class="prev">
+        <figure class="a4 land"><svg viewBox="0 0 297 210"><rect width="297" height="210" fill="#fff"/><rect x="40" y="30" width="217" height="80" fill="#e9d6b8" stroke="#111" stroke-width="2"/><text x="148" y="70" text-anchor="middle" font-family="Georgia" font-size="26" font-weight="700">Nina</text><text x="148" y="94" text-anchor="middle" font-family="Georgia" font-size="11">née le 3 mars 2026 · une mésange pour elle</text><g font-size="8"><rect x="40" y="130" width="60" height="40" fill="none" stroke="#111"/><text x="70" y="154" text-anchor="middle">façade</text><rect x="110" y="130" width="60" height="40" fill="none" stroke="#111"/><text x="140" y="154" text-anchor="middle">dos</text><rect x="180" y="130" width="40" height="40" fill="none" stroke="#111"/><text x="200" y="154" text-anchor="middle">côté ×2</text></g><text x="148" y="194" text-anchor="middle" font-size="7" fill="#555">Plaque 12 × 4 cm à décalquer puis pyrograver ou peindre · planches de 15 mm</text></svg><figcaption>Plaque taille réelle + plan de coupe</figcaption></figure>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>, cousin de 🌳 Les arbres plantés pour les naissances. Prénom et date non gardés. Choix : <b>mésange (trou 28 mm)</b> <span class="rec">conseillé</span> ; ajouter le nichoir au registre des arbres de naissance (option, sur cet ordinateur).</p>
+</article>
+
+<!-- 24 -->
+<article class="tr" id="t24">
+  <div class="tcard isnew"><span class="ico">🌱</span><span class="fam">🎨 Créer et fabriquer</span><h3>La carte à planter</h3><p>Une carte en papier ensemencé : on la plante et des fleurs poussent. Le gabarit, le texte, et la recette du papier maison.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🌱 La carte à planter</h3><span class="segmented sm"><button aria-pressed="true">Naissance</button><button aria-pressed="false">Souvenir</button><button aria-pressed="false">Cousinade</button></span></div>
+    <div class="card-body">
+      <div class="prev">
+        <figure class="a4 land"><svg viewBox="0 0 297 210"><rect width="297" height="210" fill="#fff"/><rect x="20" y="20" width="125" height="170" fill="#fbf7ef" stroke="#111"/><path d="M60 120c0-30 20-40 22-60 2 20 22 30 22 60" fill="#6fae4f" stroke="#111"/><text x="82" y="150" text-anchor="middle" font-family="Georgia" font-size="11">Plante-moi !</text><text x="82" y="166" text-anchor="middle" font-size="7">Des fleurs des champs du village</text><rect x="155" y="20" width="125" height="170" fill="#fff" stroke="#111"/><path d="M190 70c0-20 20-30 28-14 8-16 28-6 28 14 0 18-28 36-28 36s-28-18-28-36z" fill="none" stroke="#111" stroke-dasharray="3 2"/><text x="218" y="128" text-anchor="middle" font-size="7">cœur en papier ensemencé</text><text x="218" y="140" text-anchor="middle" font-size="7">à coller ici</text></svg><figcaption>Carte pliée A5 + forme pour le papier graines</figcaption></figure>
+        <div class="scr"><h4>Le papier ensemencé maison</h4><ol><li>Mixer du papier recyclé trempé.</li><li>Ajouter des graines de fleurs locales.</li><li>Étaler en cœur sur le gabarit, sécher 24 h.</li></ol><p class="note">Ne pas passer de papier à graines dans l'imprimante.</p></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>. Choix : <b>carte imprimée normalement + forme en papier graines collée dessus</b> <span class="rec">conseillé</span> (sûr pour l'imprimante) ou impression directe sur papier ensemencé acheté (marges larges, papier épais).</p>
+</article>
+</section>
+
+<!-- ═════════════════ LIENS ═════════════════ -->
+<section class="sec" id="liens">
+<div class="sec-h"><div class="eyebrow">Section 4</div><h2>💗 Les liens</h2><p>Neuf trésors entre générations. Ils parlent surtout de vivants : tout ce qu'on y tape reste sur cet ordinateur ; en consultation et pour les invités, on regarde sans modifier.</p></div>
+
+<!-- 25 -->
+<article class="tr" id="t25">
+  <div class="tcard isnew"><span class="ico">💗</span><span class="fam">🕯️ Garder la mémoire</span><h3>Les 100 raisons de t'aimer</h3><p>On écrit, peu à peu, cent petites raisons. Elles s'impriment en cartes à glisser dans un bocal, ou en petit livre.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>💗 Les 100 raisons <small>· pour Mamie Rose</small></h3><span class="pill">37 / 100</span></div>
+    <div class="card-body">
+      <div class="ctl"><input type="text" value="… parce que tu fais les crêpes en forme de lettres" style="flex:1 1 220px"><button class="button small">＋ Ajouter</button><button class="button small secondary">💡 Une idée</button></div>
+      <div class="prev">
+        <div class="scr"><ol start="35"><li class="row">parce que tu connais tous les oiseaux <button class="del" data-del>🗑</button></li><li class="row">parce que tu racontes le lavoir de ta mère <button class="del" data-del>🗑</button></li><li class="row">parce que tu ris en dormant <button class="del" data-del>🗑</button></li></ol></div>
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><g font-family="Georgia" font-size="8" text-anchor="middle"><g fill="#fdecec" stroke="#111" stroke-dasharray="3 2"><rect x="10" y="10" width="95" height="44"/><rect x="105" y="10" width="95" height="44"/><rect x="10" y="54" width="95" height="44"/><rect x="105" y="54" width="95" height="44"/><rect x="10" y="98" width="95" height="44"/><rect x="105" y="98" width="95" height="44"/></g><text x="57" y="30">35</text><text x="57" y="42">… tu connais tous les oiseaux</text><text x="152" y="30">36</text><text x="152" y="42">… le lavoir de ta mère</text><text x="57" y="74">37</text><text x="57" y="86">… tu ris en dormant</text></g><text x="105" y="170" text-anchor="middle" font-size="8" fill="#555">12 cartes par feuille · étiquette « 100 raisons » pour le bocal</text></svg><figcaption>Cartes à rouler dans un bocal</figcaption></figure>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📖 En petit livre</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>. Les raisons sont gardées <b>sur cet ordinateur seulement</b> (réglage à part, comme les livres du lot 29h) ; une raison effacée revient avec « ↶ Annuler ». Choix : <b>cartes pour bocal</b> <span class="rec">conseillé</span> + petit livre en option ; plusieurs listes (une par personne fêtée).</p>
+</article>
+
+<!-- 26 -->
+<article class="tr" id="t26">
+  <div class="tcard isnew"><span class="ico">✅</span><span class="fam">🕯️ Garder la mémoire</span><h3>Les choses à faire avec les grands-parents</h3><p>Une liste à cocher : apprendre la recette de la tarte, visiter le village, enregistrer une histoire… avec la date où on l'a fait.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>✅ À faire ensemble <small>· 9 sur 30</small></h3></div>
+    <div class="card-body">
+      <div class="prev">
+        <div class="scr"><label class="chk"><input type="checkbox" checked> <span><s>Apprendre la tarte aux pommes de Mamie</s> <small class="muted">· fait le 12 août</small></span></label><label class="chk"><input type="checkbox"> <span>Aller voir la maison natale de Jeanne à Saint-Aurel <small class="muted">· idée tirée de l'arbre</small></span></label><label class="chk"><input type="checkbox"> <span>Enregistrer Papi qui raconte la crue (🎧 mur des voix)</span></label><label class="chk"><input type="checkbox"> <span>Planter un arbre ensemble</span></label><button class="button small secondary">＋ Une chose</button></div>
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><text x="105" y="32" text-anchor="middle" font-family="Georgia" font-size="13" font-weight="800">30 choses à faire avec Papi et Mamie</text><g font-size="8"><g stroke="#111" fill="#fff"><rect x="20" y="52" width="9" height="9"/><rect x="20" y="70" width="9" height="9"/><rect x="20" y="88" width="9" height="9"/><rect x="20" y="106" width="9" height="9"/><rect x="20" y="124" width="9" height="9"/></g><path d="M21 56l3 4 5-8" stroke="#1a7f37" stroke-width="2" fill="none"/><text x="36" y="60">Apprendre la tarte aux pommes</text><text x="36" y="78">Visiter Saint-Aurel</text><text x="36" y="96">Enregistrer une histoire</text><text x="36" y="114">Planter un arbre</text><text x="36" y="132">Pêcher au lavoir</text></g></svg><figcaption>L'affiche du frigo</figcaption></figure>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>, s'accorde avec le planning des visites aux aînés (une visite peut cocher une chose). Choix : <b>30 idées de départ dont 10 tirées de l'arbre (lieux, métiers)</b> <span class="rec">conseillé</span> ; liste gardée sur cet ordinateur.</p>
+</article>
+
+<!-- 27 -->
+<article class="tr" id="t27">
+  <div class="tcard isnew"><span class="ico">🤝</span><span class="fam">🎨 Créer et fabriquer</span><h3>Le contrat de grand-parent</h3><p>Un contrat pour rire, à signer à la naissance ou pour une fête : « le grand-parent s'engage à raconter la même histoire au moins douze fois ».</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🤝 Le contrat de grand-parent</h3></div>
+    <div class="card-body">
+      <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fffbe8"/><rect x="10" y="10" width="190" height="277" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 3"/><g font-family="Georgia"><text x="105" y="40" text-anchor="middle" font-size="14" font-weight="800">Contrat de grand-parent</text><text x="105" y="54" text-anchor="middle" font-size="8" fill="#c0392b">(très sérieux, mais pas du tout)</text><g font-size="8"><text x="20" y="80"><tspan font-weight="700">Article 1.</tspan> Le grand-parent raconte la même</text><text x="20" y="92">histoire au moins douze fois, avec des variantes.</text><text x="20" y="112"><tspan font-weight="700">Article 2.</tspan> Les bonbons sont autorisés</text><text x="20" y="124">« juste un, mais ne le dis pas ».</text><text x="20" y="144"><tspan font-weight="700">Article 3.</tspan> Il montre les photos des</text><text x="20" y="156">ancêtres : Jeanne, Pierre, Rose et les autres.</text></g><text x="40" y="240" font-size="8">Le grand-parent</text><text x="130" y="240" font-size="8">Le petit-enfant</text><path d="M30 262h60M120 262h60" stroke="#111"/><text x="155" y="256" font-size="7" fill="#555">(empreinte de pouce)</text></g></svg><figcaption>A4, 8 articles au choix</figcaption></figure>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">✏ Choisir les articles</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>. Ton de fête, rien d'officiel (pas de cachet, pas de « fait à… »). Choix : <b>8 articles parmi 24</b> <span class="rec">conseillé</span>, modifiables ; version « petit-enfant s'engage aussi » en option.</p>
+</article>
+
+<!-- 28 -->
+<article class="tr" id="t28">
+  <div class="tcard isnew"><span class="ico">📜</span><span class="fam">🕯️ Garder la mémoire</span><h3>La charte de la famille</h3><p>Ce qui compte chez nous, en dix phrases illustrées : « on se dit bonjour », « à table on se parle », « on garde les histoires ».</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>📜 La charte de la famille</h3></div>
+    <div class="card-body">
+      <div class="prev">
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><text x="105" y="34" text-anchor="middle" font-family="Georgia" font-size="15" font-weight="800">Chez les DURAND</text><g font-size="9"><g font-size="16"><text x="20" y="68">👋</text><text x="20" y="100">🍲</text><text x="20" y="132">📖</text><text x="20" y="164">🤗</text><text x="20" y="196">🌳</text></g><text x="44" y="64">On se dit bonjour, même pressés.</text><text x="44" y="96">À table, on se parle (et on goûte).</text><text x="44" y="128">On garde les histoires des anciens.</text><text x="44" y="160">On a le droit de se tromper.</text><text x="44" y="192">On prend soin des plus petits et des aînés.</text></g></svg><figcaption>Affiche A4 ou A3</figcaption></figure>
+        <div class="scr"><h4>Les phrases</h4><p class="note">10 phrases à choisir ou à écrire, chacune avec un petit dessin. Une citation d'ancêtre peut s'y glisser depuis 📖 les expressions de la famille.</p><label class="ui-toggle"><input type="checkbox" checked><i></i>Ajouter « Fondée par… » avec les plus anciens connus</label></div>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>. Choix : <b>dessins simples (pictos)</b> <span class="rec">conseillé</span> ou cadres pour coller des dessins d'enfants ; phrases de départ neutres, sans morale imposée.</p>
+</article>
+
+<!-- 29 -->
+<article class="tr" id="t29">
+  <div class="tcard isnew"><span class="ico">💐</span><span class="fam">🎨 Créer et fabriquer</span><h3>Les cartes de fête</h3><p>Fête des mères, des pères, des grands-mères, des grands-pères : une carte pliée avec la lignée des mamans (ou des papas) de la famille.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>💐 Les cartes de fête</h3><span class="segmented sm"><button aria-pressed="true">Mères</button><button aria-pressed="false">Pères</button><button aria-pressed="false">Grands-mères</button><button aria-pressed="false">Grands-pères</button></span></div>
+    <div class="card-body">
+      <figure class="a4 land"><svg viewBox="0 0 297 210"><rect width="297" height="210" fill="#fff"/><line x1="148" y1="0" x2="148" y2="210" stroke="#111" stroke-dasharray="4 3"/><g font-family="Georgia" text-anchor="middle"><text x="74" y="80" font-size="16" font-weight="800">Bonne fête</text><text x="74" y="100" font-size="16" font-weight="800">Maman !</text><circle cx="74" cy="140" r="20" fill="#f6dcd2"/><text x="74" y="145" font-size="16">💐</text><text x="222" y="40" font-size="9" font-weight="700">Cinq générations de mamans</text></g><g font-size="7"><use href="#pt" x="170" y="52" width="22" height="22"/><text x="198" y="66">Augustine LACOMBE · 1844</text><use href="#pt" x="170" y="80" width="22" height="22"/><text x="198" y="94">Jeanne MAZAUD · 1872</text><use href="#pt" x="170" y="108" width="22" height="22"/><text x="198" y="122">Rose VALOMBRE · 1901</text><rect x="170" y="136" width="22" height="22" fill="#eee" stroke="#111"/><text x="198" y="150">Mamie … (écrite à la main)</text><rect x="170" y="164" width="22" height="22" fill="#eee" stroke="#111"/><text x="198" y="178">Maman …</text></g></svg><figcaption>Carte A5 pliée : devant / intérieur</figcaption></figure>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>, ton laïque. La lignée : ancêtres morts en portrait, vivants en case vide à remplir à la main. Choix : <b>lignée maternelle directe pour « mères »</b> <span class="rec">conseillé</span> ; ajouter la date de la fête de l'année au rappel du 📅 carnet des fêtes (option).</p>
+</article>
+
+<!-- 30 -->
+<article class="tr" id="t30">
+  <div class="tcard isnew"><span class="ico">🎁</span><span class="fam">🎲 Jouer en famille</span><h3>La liste de souhaits</h3><p>Chacun note ses envies de cadeaux ; les autres peuvent « réserver » une idée sans que la personne le voie.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>🎁 La liste de souhaits <small>· Noël</small></h3><span class="segmented sm"><button aria-pressed="true">Léo</button><button aria-pressed="false">Inès</button><button aria-pressed="false">Mamie Rose</button></span></div>
+    <div class="card-body">
+      <div class="scr"><ul style="list-style:none;padding:0"><li class="row">🧩 Un puzzle de 500 pièces avec une carte <span class="ui-badge is-green">réservé</span><button class="del" data-del>🗑</button></li><li class="row">📚 Un livre sur les dinosaures <button class="button small secondary">Je l'offre</button><button class="del" data-del>🗑</button></li><li class="row">🎨 Des feutres pour les galets peints <button class="button small secondary">Je l'offre</button><button class="del" data-del>🗑</button></li></ul></div>
+      <div class="lock">🔒 Liste sur cet ordinateur seulement (jamais sur le site). « Réservé » est caché quand c'est Léo qui regarde (mode « c'est ma liste »). Pas de liens vers des magasins.</div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer la liste</button><button class="button small secondary">🎁 Ouvrir le père Noël secret</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>, branché sur 🎁 Le père Noël secret par branche (chacun voit la liste de la personne qu'il a tirée). Choix : <b>lié au père Noël secret</b> <span class="rec">conseillé</span> ou listes libres ; aucune adresse web ni marque dans les idées.</p>
+</article>
+
+<!-- 31 -->
+<article class="tr" id="t31">
+  <div class="tcard isnew"><span class="ico">📷</span><span class="fam">🎲 Jouer en famille</span><h3>Le défi photo de la semaine</h3><p>Chaque lundi, un thème tiré de l'arbre : « un métier d'un ancêtre », « une rue qui porte un prénom de la famille ». On partage, on vote.</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>📷 Le défi photo <small>· semaine 51</small></h3></div>
+    <div class="card-body">
+      <div class="prev">
+        <div class="scr" style="flex-basis:220px"><p class="q">« Photographie un outil de meunier » <small class="muted">— Louis VALOMBRE était meunier.</small></p><div class="row"><button class="button small">📷 Ajouter ma photo</button><button class="button small secondary">↻ Autre thème</button></div></div>
+        <div class="scr"><h4>Les 4 photos de la semaine</h4><div class="mem" style="max-width:260px"><div>🖼</div><div>🖼</div><div>🖼</div><div>🖼</div></div><p class="note">Photos rangées ensuite dans l'album « Défis photo ».</p></div>
+      </div>
+      <div class="foot-act"><button class="button small secondary">🖨 Les 52 thèmes de l'année</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>, à côté de 🏅 Les défis de la semaine (qui sont des défis de recherche) et 🏆 Le concours photo de la cousinade (un seul jour). Photos de vivants : sur cet ordinateur, jamais en ligne. Choix : <b>trésor à part qui reprend le tirage de la semaine</b> <span class="rec">conseillé</span> ou 4e défi dans « les défis de la semaine ».</p>
+</article>
+
+<!-- 32 -->
+<article class="tr" id="t32">
+  <div class="tcard had"><span class="ico">🗣</span><span class="fam">🗺️ Lieux et voyages</span><h3>Les langues de la famille</h3><p>Qui parlait quoi, sur une carte : déjà là. <b>En plus :</b> « Dire bonjour », avec la prononciation écrite.</p><div class="badges"><span class="ui-badge is-grey">existait déjà</span><span class="ui-badge is-blue">extension</span></div></div>
+  <div class="card view">
+    <div class="card-head"><h3>👋 Dire bonjour dans les langues des ancêtres</h3><span class="segmented sm"><button aria-pressed="false">La carte</button><button aria-pressed="true">Dire bonjour</button></span></div>
+    <div class="card-body">
+      <div class="prev">
+        <div class="scr" style="flex-basis:320px"><div class="tw"><table class="score"><thead><tr><th>Langue</th><th>Bonjour</th><th>Se dit</th><th>Pourquoi</th></tr></thead><tbody><tr><td>occitan</td><td>Adiu</td><td>« a-di-ou »</td><td>Jeanne, née en Rouergue</td></tr><tr><td>breton</td><td>Demat</td><td>« dé-matt »</td><td>Rose, née à Quimper</td></tr><tr><td>italien</td><td>Buongiorno</td><td>« bouonn-djor-no »</td><td>Pierre, né à Turin</td></tr><tr><td>polonais</td><td>Dzień dobry</td><td>« djègne do-bré »</td><td>Marie, née à Cracovie</td></tr><tr><td>portugais</td><td>Bom dia</td><td>« bon dji-a »</td><td>Émile, né à Porto</td></tr></tbody></table></div><p class="note">La langue vient d'abord de la langue notée sur la fiche, sinon du pays ou de la région du lieu de naissance. Prononciations simples, « à vérifier avec la famille ».</p></div>
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#fff"/><text x="105" y="34" text-anchor="middle" font-family="Georgia" font-size="14" font-weight="800">Bonjour, les ancêtres !</text><g font-family="Georgia"><g font-size="15" font-weight="800"><text x="20" y="74">Adiu</text><text x="20" y="114">Demat</text><text x="20" y="154">Buongiorno</text><text x="20" y="194">Dzień dobry</text><text x="20" y="234">Bom dia</text></g><g font-size="8" fill="#555"><text x="20" y="86">« a-di-ou » · occitan · Jeanne</text><text x="20" y="126">« dé-matt » · breton · Rose</text><text x="20" y="166">« bouonn-djor-no » · italien · Pierre</text><text x="20" y="206">« djègne do-bré » · polonais · Marie</text><text x="20" y="246">« bon dji-a » · portugais · Émile</text></g></g></svg><figcaption>L'affiche (aussi en cartes)</figcaption></figure>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">🔊 Écouter (voix de l'ordinateur)</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Existait déjà</b> : 🗣 Les langues de la famille (lot26c) ; 🌍 Ton prénom dans toutes les langues est voisin. Extension seule : l'onglet « Dire bonjour » (petite table de « bonjour » par langue, livrée avec l'app, hors ligne). Choix : <b>langues régionales incluses</b> <span class="rec">conseillé</span> ; « 🔊 Écouter » seulement si l'ordinateur a une voix pour la langue, sinon bouton absent.</p>
+</article>
+
+<!-- 33 -->
+<article class="tr" id="t33">
+  <div class="tcard isnew"><span class="ico">⏳</span><span class="fam">🔭 Découvrir</span><h3>Les siècles vécus ensemble</h3><p>On additionne les années vécues par toute la famille : 6 912 ans, soit 69 siècles. Et quand a-t-on passé le cap du millénaire ?</p><button class="button small" type="button">Ouvrir</button></div>
+  <div class="card view">
+    <div class="card-head"><h3>⏳ Les siècles vécus ensemble</h3></div>
+    <div class="card-body">
+      <div class="prev">
+        <div class="scr"><p class="big">6 912 ans</p><p style="margin:2px 0 10px;font-weight:700">soit 69 siècles, vécus par 147 personnes de l'arbre</p><svg viewBox="0 0 300 90" role="img" aria-label="Cumul des années vécues au fil du temps"><path d="M10 80h280" stroke="currentColor"/><path d="M10 80C80 78 120 70 160 55S240 20 290 10" stroke="var(--blue)" stroke-width="3" fill="none"/><g fill="var(--orange)"><circle cx="128" cy="68" r="4"/><circle cx="214" cy="38" r="4"/></g><g font-size="8" fill="currentColor"><text x="96" y="60">1000 ans en 1802</text><text x="170" y="30">5000 ans en 1931</text><text x="10" y="90">1650</text><text x="262" y="90">2026</text></g></svg><p class="note">Le plus long : Augustine, 94 ans. Les vivants comptent dans le total, sans nom ni âge.</p></div>
+        <figure class="a4"><svg viewBox="0 0 210 297"><rect width="210" height="297" fill="#1d2b4a"/><g font-family="Georgia" text-anchor="middle" fill="#fff"><text x="105" y="70" font-size="11" letter-spacing="2">LA FAMILLE DURAND</text><text x="105" y="130" font-size="40" font-weight="800" fill="#f2c94c">6 912</text><text x="105" y="152" font-size="14">années vécues ensemble</text><text x="105" y="190" font-size="10">69 siècles · 147 vies · 11 générations</text><path d="M60 230h90" stroke="#f2c94c"/><text x="105" y="252" font-size="8">« Le premier millénaire a été atteint en 1802. »</text></g></svg><figcaption>L'affiche</figcaption></figure>
+      </div>
+      <div class="foot-act"><button class="button small">🖨 Imprimer</button><button class="button small secondary">📐 Améliorer dans l'atelier de mise en page</button></div>
+    </div>
+  </div>
+  <p class="cap"><b>Nouveau</b>, voisin de 🔢 Notre famille en chiffres (qui donne la durée de vie moyenne, pas le cumul). Vies sans date de décès : estimées seulement si la naissance a moins de 110 ans, sinon ignorées (dit en petit). Choix : <b>les vivants comptent, de façon anonyme</b> <span class="rec">conseillé</span> ou seulement les morts ; <b>trésor à part</b> <span class="rec">conseillé</span> plutôt qu'une case de plus dans « en chiffres ».</p>
+</article>
+</section>
+
+<!-- ═════════════════ TÉLÉPHONE ═════════════════ -->
+<section class="sec" id="telephone">
+<div class="sec-h"><div class="eyebrow">À 390 px</div><h2>📱 Sur téléphone</h2><p>Cinq trésors à la largeur d'un téléphone : une colonne, boutons pleine largeur, aucun défilement de côté (les tableaux larges défilent dans leur cadre).</p></div>
+<div class="phones">
+  <div><div class="phone"><div class="pbar">🏅 Olympiades<button class="ib" aria-label="Fermer">✕</button></div><div class="pbody">
+    <div class="segmented sm" style="margin-bottom:10px"><button aria-pressed="true">Scores</button><button aria-pressed="false">Podium</button><button aria-pressed="false">Médailles</button></div>
+    <div class="tw"><table class="score"><thead><tr><th>Épreuve</th><th>MAZ.</th><th>LAC.</th><th>DUR.</th><th>VAL.</th></tr></thead><tbody><tr><td>🥔 Cuillère</td><td>3</td><td>5</td><td>2</td><td>4</td></tr><tr><td>🧠 Quiz</td><td>5</td><td>4</td><td>3</td><td>2</td></tr><tr><td><b>Total</b></td><td><b>14</b></td><td><b>16</b></td><td><b>14</b></td><td><b>12</b></td></tr></tbody></table></div>
+    <p class="note">Toucher une case : ＋1. Appui long : −1.</p><button class="button">🏆 Voir le podium</button></div></div><p class="phone-cap">Les noms d'équipes s'abrègent ; le nom entier est dans l'en-tête de colonne au toucher.</p></div>
+
+  <div><div class="phone"><div class="pbar">🙊 Ni oui ni non<button class="ib" aria-label="Fermer">✕</button></div><div class="pbody">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="timer">0:42</span><span class="pill">Score : 4</span></div>
+    <p class="q">« Ton arrière-grand-mère Jeanne était bien lavandière ? »</p>
+    <div style="display:grid;gap:8px"><button class="button">❌ Perdu !</button><button class="button secondary">Question suivante ➜</button></div></div></div><p class="phone-cap">Le téléphone sert de « meneur » : on le tient, l'autre répond.</p></div>
+
+  <div><div class="phone"><div class="pbar">💗 100 raisons<span class="pill" style="margin-left:auto">37/100</span></div><div class="pbody">
+    <input type="text" value="… parce que tu fais les crêpes en lettres" style="width:100%;border:2px solid var(--ui-ink);background:var(--ui-bg);padding:8px;border-radius:0;margin-bottom:8px">
+    <button class="button">＋ Ajouter</button>
+    <ol start="35" style="padding-left:22px;font-size:14px;margin:12px 0 0"><li class="row">tu connais tous les oiseaux <button class="del" data-del>🗑</button></li><li class="row">tu ris en dormant <button class="del" data-del>🗑</button></li></ol></div></div><p class="phone-cap">🗑 retire la raison tout de suite, « ↶ Annuler » la rend.</p></div>
+
+  <div><div class="phone"><div class="pbar">⏳ Siècles vécus<button class="ib" aria-label="Fermer">✕</button></div><div class="pbody">
+    <p class="big">6 912 ans</p><p style="margin:2px 0 10px;font-weight:700">69 siècles · 147 vies</p>
+    <svg viewBox="0 0 300 90" style="width:100%;height:auto" aria-hidden="true"><path d="M10 80h280" stroke="currentColor"/><path d="M10 80C80 78 120 70 160 55S240 20 290 10" stroke="var(--blue)" stroke-width="3" fill="none"/><circle cx="128" cy="68" r="4" fill="var(--orange)"/><text x="96" y="60" font-size="9" fill="currentColor">1000 ans en 1802</text></svg>
+    <button class="button" style="margin-top:8px">🖨 L'affiche</button><button class="button secondary" style="margin-top:8px">📐 Améliorer dans l'atelier de mise en page</button></div></div></div>
+
+  <div><div class="phone"><div class="pbar">🧠 Memory des voix<span class="pill" style="margin-left:auto">Coups : 9</span></div><div class="pbody">
+    <div class="mem" style="max-width:none"><div class="back"></div><div>🔊</div><div class="back"></div><div class="ok"><svg viewBox="0 0 40 40" width="100%"><use href="#pt"/></svg></div><div class="back"></div><div class="back"></div><div class="ok">🔊</div><div class="back"></div></div>
+    <p class="note">🔊 « … la Garonne était montée jusqu'au lavoir. »</p></div></div><p class="phone-cap">4 colonnes, cartes carrées plus grandes qu'un doigt.</p></div>
+</div>
+</section>
+
+<!-- ═════════════════ CHOIX ═════════════════ -->
+<section class="sec" id="choix">
+<div class="sec-h"><div class="eyebrow">À trancher</div><h2>❓ Tous les choix ouverts</h2><p>Le choix <span class="rec">conseillé</span> est celui dessiné plus haut.</p></div>
+<div class="card"><div class="card-body tw">
+<table class="choices"><thead><tr><th>Trésor</th><th>Question</th><th>Conseillé</th><th>Autre possibilité</th></tr></thead><tbody>
+<tr><td>🏅 1 Olympiades</td><td>Comment faire les équipes ?</td><td>Une par branche (nom de famille)</td><td>Au hasard</td></tr>
+<tr><td>🏅 1 Olympiades</td><td>Garder les scores ?</td><td>Sur cet ordinateur jusqu'au soir</td><td>Effacés à la fermeture</td></tr>
+<tr><td>🏆 2 Remise des prix</td><td>Où la mettre ?</td><td>Onglet des 🏅 trophées rigolos (existant)</td><td>Trésor à part</td></tr>
+<tr><td>🥫 3 Chamboule-tout</td><td>Les points</td><td>Selon l'ancienneté de l'ancêtre</td><td>Tous égaux</td></tr>
+<tr><td>📸 4 Passe-tête</td><td>Taille / personnage</td><td>3 × 4 feuilles ; personnage d'après le métier le plus fréquent</td><td>4 × 5 ; liste fixe</td></tr>
+<tr><td>🎭 5 Spectacle</td><td>Prénoms des enfants / format</td><td>Non gardés ; affiche + programme en A4 recto verso</td><td>Gardés ici ; cartes A6</td></tr>
+<tr><td>🐺 6 Rôles cachés</td><td>Qui mène ?</td><td>Un adulte ; l'écran ne sert qu'à imprimer</td><td>L'écran mène (minuteur, voix)</td></tr>
+<tr><td>🙊 7 Ni oui ni non</td><td>Support</td><td>À l'écran avec minuteur, cartes en secours</td><td>Cartes seules</td></tr>
+<tr><td>🎲 8 Dés</td><td>Le dé des ancêtres</td><td>En option, décoché au départ</td><td>Toujours présent</td></tr>
+<tr><td>🧠 9 Memory des voix</td><td>Où / durée</td><td>Mode du Memory des portraits + carte au catalogue ; extrait de 6 s</td><td>Trésor séparé ; 10 s</td></tr>
+<tr><td>💿 10 Pochette</td><td>Format</td><td>Petit disque 12 cm (un A4)</td><td>Grand 31 cm en 4 feuilles</td></tr>
+<tr><td>🖼 11 Affiche de naissance</td><td>Garder / style</td><td>Rien gardé ; aquarelle</td><td>Gardé ici ; typographie, herbier</td></tr>
+<tr><td>📚 12 Livre en tissu</td><td>Miroir</td><td>Coché par défaut + feuille d'essai</td><td>Décoché</td></tr>
+<tr><td>🏷 13 Nominatives</td><td>Planche</td><td>24 par A4 (70 × 37 mm), nom non gardé</td><td>Autres formats ; nom gardé ici</td></tr>
+<tr><td>🛣 14 Tapis du village</td><td>Le dessin</td><td>Plan simplifié d'après le plan du village de l'app</td><td>Rues exactes du fond de carte</td></tr>
+<tr><td>✈️ 15 Avions</td><td>Scores du concours</td><td>Feuille papier, non gardés</td><td>Tableau à l'écran</td></tr>
+<tr><td>🕺 16 Pantin</td><td>Tenue</td><td>En couleur (habiller l'ancêtre)</td><td>Trait à colorier</td></tr>
+<tr><td>🎨 17 Coloriage magique</td><td>Couleurs / modèle</td><td>8 couleurs, grosses zones ; modèle au dos</td><td>5 ou 12 ; sans modèle</td></tr>
+<tr><td>📒 18 Bulletin</td><td>Les matières</td><td>Tirées au sort dans une liste douce</td><td>Choisies à la main</td></tr>
+<tr><td>❄️ 19 Boule à neige</td><td>L'image</td><td>Le dessin de la maquette en papier</td><td>La photo</td></tr>
+<tr><td>🧂 20 Pâte à sel</td><td>Taille / vivants</td><td>3 générations en A4 ; médaillons des vivants vides</td><td>4 en A3 ; prénoms écrits</td></tr>
+<tr><td>🪨 21 Galets</td><td>Prénoms proposés</td><td>Ancêtres morts ; vivants tapés à la main</td><td>Tous</td></tr>
+<tr><td>🌳 22 Arbre à photos</td><td>Photos / taille</td><td>Ancêtres morts ; 5 × 5 cm</td><td>Avec vivants depuis cet ordinateur ; 7 × 7</td></tr>
+<tr><td>🐦 23 Nichoir</td><td>L'oiseau</td><td>Mésange (trou 28 mm)</td><td>Moineau (32 mm)</td></tr>
+<tr><td>🌱 24 Carte à planter</td><td>Impression</td><td>Carte normale + forme en papier graines collée</td><td>Impression directe sur papier ensemencé</td></tr>
+<tr><td>💗 25 100 raisons</td><td>Sortie</td><td>Cartes pour bocal (+ livre en option)</td><td>Livre seul</td></tr>
+<tr><td>✅ 26 À faire ensemble</td><td>Idées de départ</td><td>30, dont 10 tirées de l'arbre</td><td>Liste vide</td></tr>
+<tr><td>🤝 27 Contrat</td><td>Articles</td><td>8 parmi 24, modifiables</td><td>Texte fixe</td></tr>
+<tr><td>📜 28 Charte</td><td>Illustrations</td><td>Pictos simples</td><td>Cadres pour dessins d'enfants</td></tr>
+<tr><td>💐 29 Cartes de fête</td><td>La lignée</td><td>Directe (mère de la mère…), vivants en case vide</td><td>Toutes les femmes / tous les hommes d'une génération</td></tr>
+<tr><td>🎁 30 Souhaits</td><td>Lien</td><td>Branché sur le père Noël secret</td><td>Listes libres</td></tr>
+<tr><td>📷 31 Défi photo</td><td>Où le mettre ?</td><td>Trésor à part, même tirage de la semaine</td><td>4e défi dans « les défis de la semaine »</td></tr>
+<tr><td>👋 32 Dire bonjour</td><td>Langues / écoute</td><td>Langues régionales incluses ; 🔊 seulement si une voix existe</td><td>Langues nationales seules</td></tr>
+<tr><td>⏳ 33 Siècles vécus</td><td>Vivants / place</td><td>Comptés de façon anonyme ; trésor à part</td><td>Morts seulement ; case dans « en chiffres »</td></tr>
+</tbody></table>
+</div></div>
+<p class="kiosk">Rappels pour tous : consultation et invités en lecture seule (boutons ＋ et 🗑 absents) ; rien sur les vivants ne part sur le site ; les fiches confidentielles sont retirées des impressions par défaut (case « Inclure les fiches confidentielles » décochée dans 🖨).</p>
+</section>
+
+</div>
+
+<div class="toast" role="status" hidden id="toast"><span id="toast-txt">Raison retirée</span><button type="button" id="toast-undo">↶ Annuler</button></div>
+
+<script>
+(function(){var root=document.documentElement;
+document.querySelectorAll('[data-theme-set]').forEach(function(b){b.addEventListener('click',function(){var t=b.dataset.themeSet;if(t==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',t);document.querySelectorAll('[data-theme-set]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});});});
+document.addEventListener('click',function(e){var b=e.target.closest('.segmented button');if(!b||b.dataset.themeSet)return;b.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});});
+var toast=document.getElementById('toast'),last=null,timer=null;
+document.addEventListener('click',function(e){var d=e.target.closest('[data-del]');if(!d)return;var li=d.closest('li');if(!li)return;li.hidden=true;last=li;toast.hidden=false;clearTimeout(timer);timer=setTimeout(function(){toast.hidden=true;},6000);});
+document.getElementById('toast-undo').addEventListener('click',function(){if(last)last.hidden=false;toast.hidden=true;});
+})();
+</script>
+
+</body>
+</html>

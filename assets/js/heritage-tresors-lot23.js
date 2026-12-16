@@ -126,32 +126,38 @@
     X.memoryPairs = (T, tr, n, seed) => { const R = T.rng(seed), pool = tr.people.filter(H().play).filter(p => X.first(p) && (p.portrait || p.by));
         const withFace = pool.filter(p => p.portrait), rest = pool.filter(p => !p.portrait), pick = [...withFace, ...rest].map(p => ({p, k: R() + (p.portrait ? 0 : 1)})).sort((a, b) => a.k - b.k).slice(0, n).map(x => x.p);
         return pick; };
-    async function renderMemory(host, T) {
-        css(); host.classList.add('h-l22'); const tr = await T.tree();
+    async function renderMemory(host, T, opt = {}) {
+        css(); host.classList.add('h-l22'); const tr = await T.tree(), L31 = ext.L31; // 🧠 lot 31 : le mode « voix » (les sons du 🎧 mur des voix, ext.L31.voices)
+        let voices = null; const loadVoices = async () => { if (!voices) voices = L31 ? await L31.voices(T, tr) : []; return voices; };
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le memory existait déjà à l’écran (🎲 Jeux) : ici, une partie rapide avec les ancêtres disparus, et les cartes à imprimer et découper (le dos aussi).'))}</p>
             <form class="h-l21-panel h-l23-form h-tr-noprint" data-mem-form onsubmit="return false"><label>${esc(i18n('Nombre de paires'))}<input type="number" name="n" min="3" max="12" value="6" style="width:5em"></label>
-                <div><span class="pk-lab">${esc(i18n('Les paires'))}</span>${H().seg('kind', [['nom', i18n('Portrait et nom')], ['double', i18n('Deux fois le portrait')], ['annee', i18n('Portrait et année de naissance')]], 'nom')}</div>
+                <div><span class="pk-lab">${esc(i18n('Les paires'))}</span>${H().seg('kind', [['nom', i18n('Portrait et nom')], ['double', i18n('Deux fois le portrait')], ['annee', i18n('Portrait et année de naissance')], ...(L31 ? [['voix', i18n('La voix et le portrait')]] : [])], opt.kind || 'nom')}</div>
                 ${X.colorSlot('back', i18n('Le dos des cartes'), '#1f4e9a')}<input type="hidden" name="seed" value="${Date.now() % 100000}"></form>
             <p data-mem-score aria-live="polite"></p><div class="h-l23-mem" data-mem-grid></div>`;
         const form = host.querySelector('[data-mem-form]'), grid = host.querySelector('[data-mem-grid]'), score = host.querySelector('[data-mem-score]'); X.setup(form, 'memory-portraits', ['seed']);
-        let cards = [], up = [], moves = 0, found = 0, lock = false, people = [];
+        if (opt.kind) form.querySelectorAll('[data-seg="kind"] [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === opt.kind)));
+        let cards = [], up = [], moves = 0, found = 0, lock = false, people = [], voiceOf = new Map(), lastPair = '';
         const opts = () => ({n: Math.max(3, Math.min(12, Number(form.elements.n.value) || 6)), kind: H().segVal(form, 'kind') || 'nom', seed: Number(form.elements.seed.value) || 1, back: X.color(form, 'back', '#1f4e9a')});
-        const face = (c, big = false) => (c.side === 'face' ? (T.portraitUrl(c.p) ? `<img src="${esc(T.portraitUrl(c.p))}" alt="${esc(T.name(c.p))}">` : `<span style="font-size:${big ? 28 : 22}px;font-weight:800">${esc((c.p.first || '?')[0] + (c.p.last || '')[0])}</span>`)
+        const face = (c, big = false) => (c.side === 'voix' ? `<span style="font-size:${big ? 34 : 28}px" aria-hidden="true">🔊</span>` : c.side === 'face' ? (T.portraitUrl(c.p) ? `<img src="${esc(T.portraitUrl(c.p))}" alt="${esc(T.name(c.p))}">` : `<span style="font-size:${big ? 28 : 22}px;font-weight:800">${esc((c.p.first || '?')[0] + (c.p.last || '')[0])}</span>`)
             : c.side === 'annee' ? `<span style="font-size:22px;font-weight:800">${esc(String(c.p.by || '?'))}</span>` : `<span>${esc(T.name(c.p))}</span>`);
-        const build = () => { const o = opts(); people = X.memoryPairs(T, tr, o.n, o.seed); const R = T.rng(o.seed + 7);
-            cards = people.flatMap(p => [{p, side: 'face'}, {p, side: o.kind === 'double' ? 'face' : o.kind === 'annee' ? 'annee' : 'nom'}]).map(c => ({...c, k: R()})).sort((a, b) => a.k - b.k).map((c, i) => ({...c, i, ok: false}));
+        const build = async () => { const o = opts(); L31?.stopClip(); const R = T.rng(o.seed + 7);
+            if (o.kind === 'voix') { const vs = (await loadVoices()).map(v => ({v, k: R()})).sort((a, b) => a.k - b.k).slice(0, o.n).map(x => x.v); people = vs.map(v => v.p); voiceOf = new Map(vs.map(v => [v.p.id, v])); }
+            else people = X.memoryPairs(T, tr, o.n, o.seed);
+            cards = people.flatMap(p => [{p, side: 'face'}, {p, side: o.kind === 'voix' ? 'voix' : o.kind === 'double' ? 'face' : o.kind === 'annee' ? 'annee' : 'nom'}]).map(c => ({...c, k: R()})).sort((a, b) => a.k - b.k).map((c, i) => ({...c, i, ok: false}));
             up = []; moves = 0; found = 0; draw(); };
         const draw = () => { const o = opts();
-            if (people.length < 3) { grid.innerHTML = ''; score.innerHTML = T.empty(i18n('Il faut au moins trois ancêtres disparus pour jouer.'), {icon: '🃏'}); return; }
-            score.textContent = found === people.length ? i18n('Bravo ! Toutes les paires en {n} coups.', {n: String(moves)}) : i18n('Coups : {n} · paires trouvées : {f} sur {t}', {n: String(moves), f: String(found), t: String(people.length)});
+            if (people.length < 3) { grid.innerHTML = ''; score.innerHTML = o.kind === 'voix' ? T.empty(i18n('Il faut au moins trois voix rattachées à une personne dans le mur des voix.'), {icon: '🧠', hint: i18n('Dans 🎧 Le mur des voix, les entretiens et les sons ajoutés avec une personne.')}) : T.empty(i18n('Il faut au moins trois ancêtres disparus pour jouer.'), {icon: '🃏'}); return; }
+            score.textContent = (found === people.length ? i18n('Bravo ! Toutes les paires en {n} coups.', {n: String(moves)}) : i18n('Coups : {n} · paires trouvées : {f} sur {t}', {n: String(moves), f: String(found), t: String(people.length)})) + (lastPair ? ` · ${lastPair}` : '');
             grid.innerHTML = cards.map(c => `<button type="button" data-mem-card="${c.i}" class="${c.ok ? 'is-ok' : up.includes(c.i) ? 'is-up' : ''}" style="${c.ok || up.includes(c.i) ? '' : `background:${o.back}`}" aria-label="${esc(c.ok || up.includes(c.i) ? T.name(c.p) : i18n('Carte retournée'))}">${c.ok || up.includes(c.i) ? face(c) : '✦'}</button>`).join(''); };
         grid.addEventListener('click', e => { const b = e.target.closest('[data-mem-card]'); if (!b || lock) return; const c = cards[Number(b.dataset.memCard)]; if (c.ok || up.includes(c.i)) return;
-            up.push(c.i); if (up.length === 2) { moves++; const [a, z] = up.map(i => cards[i]);
-                if (a.p.id === z.p.id) { a.ok = z.ok = true; found++; up = []; draw(); if (found === people.length) T.toast(i18n('Bravo ! Toutes les paires en {n} coups.', {n: String(moves)}), 'success'); return; }
+            up.push(c.i); if (c.side === 'voix') { const v = voiceOf.get(c.p.id); if (v) L31.playClip(v.src, 6); }
+            if (up.length === 2) { moves++; const [a, z] = up.map(i => cards[i]);
+                if (a.p.id === z.p.id) { a.ok = z.ok = true; found++; up = []; const v = voiceOf.get(a.p.id); lastPair = v ? `🔊 ${T.name(a.p)}${v.year ? ` (${v.year})` : ''} — « ${v.title} »` : ''; draw(); if (found === people.length) T.toast(i18n('Bravo ! Toutes les paires en {n} coups.', {n: String(moves)}), 'success'); return; }
                 draw(); lock = true; setTimeout(() => { up = []; lock = false; draw(); }, 900); return; }
             draw(); });
         form.addEventListener('change', build); form.addEventListener('click', e => { if (e.target.closest('[data-seg] [data-v]')) setTimeout(build, 0); });
         const pages = () => { const o = opts(), r = H().r, x = H().x, all = people.flatMap(p => [{p, side: 'face'}, {p, side: o.kind === 'double' ? 'face' : o.kind === 'annee' ? 'annee' : 'nom'}]);
+            if (o.kind === 'voix') o.kind = 'nom'; // (une voix ne s'imprime pas : les cartes portrait et nom)
             const card = c => (cx, cy) => `<g><rect x="${cx}" y="${cy}" width="45" height="45" fill="#fff" stroke="#111" stroke-width="0.4"/>${c.side === 'face' ? H().face(T, c.p, r(cx + 3), r(cy + 3), 39, 39)
                 : c.side === 'annee' ? `<text x="${r(cx + 22.5)}" y="${r(cy + 27)}" text-anchor="middle" font-size="12" font-weight="700">${x(c.p.by || '?')}</text>` : H().lines(r(cx + 22.5), r(cy + 20), H().wrap(T.name(c.p), 14).slice(0, 3), 4.4, 1.25, 'text-anchor="middle" font-weight="700"')}</g>`;
             const back = () => (cx, cy) => `<g><rect x="${cx}" y="${cy}" width="45" height="45" fill="${o.back}" stroke="#111" stroke-width="0.4"/><text x="${r(cx + 22.5)}" y="${r(cy + 26)}" text-anchor="middle" font-size="10" fill="#fff">✦</text></g>`;
@@ -163,6 +169,7 @@
             more: [{label: i18n('🎲 Le memory des Jeux'), run: () => A().setModule('jeu')}]});
         build();
     }
+    X.renderMemory = renderMemory; // 🧠 lot 31 : la carte « Le memory des voix » ouvre cette page en mode voix
     F.push({key: 'memory-portraits', group: 'jouer', icon: '🃏', title: 'Le memory des portraits', desc: 'Retrouver les paires : un portrait et son nom, ou son année de naissance. Une partie à l’écran, et les cartes à imprimer.', render: renderMemory});
     ext.tresorRelated['memory-portraits'] = [[i18n('🗺️ Le mémory des lieux'), () => ext.tresors.open('memory-lieux')]];
 

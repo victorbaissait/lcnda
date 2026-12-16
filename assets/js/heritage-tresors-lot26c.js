@@ -83,6 +83,7 @@
     /* ═════════ 🗣 48. Les langues de la famille ═════════ */
     const LANG_COL = ['#e63946', '#1d3557', '#2a9d8f', '#f4a261', '#6a4c93', '#8ac926', '#ff595e', '#1982c4', '#b5838d', '#6d597a'];
     async function renderLangs(host, T) {
+        if (ext.L31?.hello && !host.dataset.l31Sub) return ext.L31.tabs(host, T, 'langues-famille', [['carte', i18n('La carte'), h => renderLangs(h, T)], ['bonjour', i18n('👋 Dire bonjour'), h => ext.L31.hello(h, T)]]); // 👋 lot 31
         X.css(); host.classList.add('h-l24'); const [tr, d] = await Promise.all([T.tree(), get(T, 'languages')]);
         const rows = (d.rows || []).map(r => ({...r, p: tr.byId.get(r.person_id)})).filter(r => H().safe(r.p)), by = new Map();
         rows.forEach(r => { const k = r.language.toLowerCase(); if (!by.has(k)) by.set(k, {lang: r.language, people: []}); if (!by.get(k).people.includes(r.p)) by.get(k).people.push(r.p); });

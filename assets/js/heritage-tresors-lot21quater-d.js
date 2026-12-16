@@ -225,6 +225,7 @@
     /* ═════════ 🏅 46. Les trophées rigolos ═════════ */
     const TROPHIES = [N('Le plus long voyage pour venir'), N('Le plus beau rire'), N('Le roi ou la reine de la sieste'), N('Le meilleur conteur d’histoires de famille'), N('Le champion de la pétanque'), N('Le plus gourmand du dessert'), N('Le meilleur photographe'), N('La meilleure mémoire des prénoms')];
     async function renderTrophies(host, T) {
+        if (ext.L31?.tabs && !host.dataset.l31Sub) return ext.L31.tabs(host, T, 'trophees', [['diplomes', i18n('Diplômes et médailles'), h => renderTrophies(h, T)], ['remise', i18n('La remise des prix'), h => ext.L31.awards(h, T)]]); // 🏆 lot 31 : l'onglet de la remise des prix
         Q().css(); await T.tree(); const def = TROPHIES.map(x => `${i18n(x)} = `).join('\n');
         H().creation(host, T, {intro: `<p class="h-l21-note">${esc(i18n('Une ligne par trophée : « le trophée = le prénom ». Deux diplômes par feuille, avec une médaille à découper. Rien n’est gardé.'))}</p>`,
             controls: `<label class="h-l21t-wide">${esc(i18n('Les trophées'))}<textarea name="list" rows="6" maxlength="2000">${esc(def)}</textarea></label><label>${esc(i18n('L’événement'))}<input name="ev" maxlength="50" value="${esc(i18n('La cousinade {y}', {y: String(new Date().getFullYear())}))}"></label>${Q().palSeg('or')}`,

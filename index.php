@@ -1317,7 +1317,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=200"></script>
+<script src="assets/js/app-i18n.js?v=203"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=14" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1608,9 +1608,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-listes.js?v=7" defer></script>
 <script src="assets/js/heritage-tresors-epoque.js?v=3" defer></script>
 <script src="assets/js/heritage-tresors-jeux2.js?v=5" defer></script>
-<script src="assets/js/heritage-tresors-lot21.js?v=4" defer></script><!-- ✨ Trésors lot 21 : créer, jouer (aides communes ext.L21) -->
+<script src="assets/js/heritage-tresors-lot21.js?v=5" defer></script><!-- ✨ Trésors lot 21 : créer, jouer (aides communes ext.L21) -->
 <script src="assets/js/heritage-tresors-lot21b.js?v=2" defer></script><!-- ✨ Trésors lot 21 : découvrir, garder (toise, dessins, boîte à secrets…) -->
-<script src="assets/js/heritage-tresors-lot21c.js?v=1" defer></script><!-- ✨ Trésors lot 21 bis : arbres plantés, avant/après, 3D, podcast… -->
+<script src="assets/js/heritage-tresors-lot21c.js?v=2" defer></script><!-- ✨ Trésors lot 21 bis : arbres plantés, avant/après, 3D, podcast… -->
 <script src="assets/js/heritage-tresors-lot21ter.js?v=1" defer></script><!-- ✨ Trésors lot 21 ter : créer (boules, cartes de vœux, BD, vitrail…) ; aides communes ext.L21t -->
 <script src="assets/js/heritage-tresors-lot21ter-b.js?v=2" defer></script><!-- ✨ Trésors lot 21 ter : jouer (vrai ou faux, différences, blind test…) + widgets 🕰️ horloge, 💡 le saviez-vous -->
 <script src="assets/js/heritage-tresors-lot21ter-c.js?v=2" defer></script><!-- ✨ Trésors lot 21 ter : découvrir (jour de naissance, prénoms, pays…) -->
@@ -1618,20 +1618,20 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-lot21quater.js?v=1" defer></script><!-- ✨ Trésors lot 21 quater : papier et déco (papier cadeau, billet de jeu, calendrier perpétuel…) ; aides communes ext.L21q -->
 <script src="assets/js/heritage-tresors-lot21quater-b.js?v=4" defer></script><!-- ✨ Trésors lot 21 quater : jeux sur papier (rébus, sudoku, cherche-et-trouve, petit bac…) -->
 <script src="assets/js/heritage-tresors-lot21quater-c.js?v=1" defer></script><!-- ✨ Trésors lot 21 quater : jouer ensemble, écrire (qui a dit ça, Kim, cartes à comparer, haïkus…) -->
-<script src="assets/js/heritage-tresors-lot21quater-d.js?v=1" defer></script><!-- ✨ Trésors lot 21 quater : ateliers et cousinade (aimants, mandala, juste prix, corvées…) -->
+<script src="assets/js/heritage-tresors-lot21quater-d.js?v=2" defer></script><!-- ✨ Trésors lot 21 quater : ateliers et cousinade (aimants, mandala, juste prix, corvées…) -->
 <script src="assets/js/heritage-tresors-lot22.js?v=1" defer></script><!-- ✨ Trésors lot 22 : escape game, marque-page, surnoms, homonymes, gâteau-arbre ; aides communes ext.L22 (lib/tresors_lot22.php) -->
-<script src="assets/js/heritage-tresors-lot22b.js?v=1" defer></script><!-- ✨ Trésors lot 22 : lettres retrouvées, atlas des écoles, carnet de bal, livre d’or, « Qui habitait là ? », rues à notre nom, remèdes -->
-<script src="assets/js/heritage-tresors-lot23.js?v=2" defer></script><!-- ✨ Trésors lot 23 : memory des portraits, chanson des prénoms, une année dans la vie, plan de table, motif tissu, « Nous venons de… », métiers en cartes ; aides communes ext.L23 (lib/tresors_lot23.php) -->
+<script src="assets/js/heritage-tresors-lot22b.js?v=2" defer></script><!-- ✨ Trésors lot 22 : lettres retrouvées, atlas des écoles, carnet de bal, livre d’or, « Qui habitait là ? », rues à notre nom, remèdes -->
+<script src="assets/js/heritage-tresors-lot23.js?v=3" defer></script><!-- ✨ Trésors lot 23 : memory des portraits, chanson des prénoms, une année dans la vie, plan de table, motif tissu, « Nous venons de… », métiers en cartes ; aides communes ext.L23 (lib/tresors_lot23.php) -->
 <script src="assets/js/heritage-tresors-lot23b.js?v=8" defer></script><!-- ✨ Trésors lot 23 : 18 trésors existants améliorés (jours de souvenir, grille à l’écran, blason inventé, capsule 10 ans…) -->
 <script src="assets/js/heritage-tresors-lot24.js?v=1" defer></script><!-- ✨ Trésors lot 24 : lettre « tes ancêtres », nuage des prénoms, mini-arbre, accordéon, arbre en briques ; aides communes ext.L24 -->
 <script src="assets/js/heritage-tresors-lot24b.js?v=2" defer></script><!-- ✨ Trésors lot 24 : carte à gratter, fond d’écran-arbre, « Mes 4 grands-parents », ancêtre du jour à table ; + promenade GPX, menu de noces, musique de jeunesse, météo des mariages, cartes « plus vieux », cachettes -->
 <script src="assets/js/heritage-tresors-lot25.js?v=3" defer></script><!-- ✨ Trésors lot 25 : pendu, charades, anagrammes, « Devine le lien », roue à table, quiz des gentilés ; aides communes ext.L25 (lib/tresors_lot25.php) -->
 <script src="assets/js/heritage-tresors-lot25b.js?v=1" defer></script><!-- ✨ Trésors lot 25 : villages sur la carte (km d’écart), bataille navale des villages, puzzle des départements -->
-<script src="assets/js/heritage-tresors-lot25c.js?v=2" defer></script><!-- ✨ Trésors lot 25 : labyrinthe de l’arbre, relie les points, pions-portraits, taquin, dés à raconter, cocotte, magie des âges -->
+<script src="assets/js/heritage-tresors-lot25c.js?v=3" defer></script><!-- ✨ Trésors lot 25 : labyrinthe de l’arbre, relie les points, pions-portraits, taquin, dés à raconter, cocotte, magie des âges -->
 <script src="assets/js/heritage-tresors-lot25d.js?v=1" defer></script><!-- ✨ Trésors lot 25 : monogramme et sceau, lettrine, calligramme, fanions, fil tendu, pyrogravure, pochoir mural, panneau de village, carte de visite -->
 <script src="assets/js/heritage-tresors-lot26.js?v=1" defer></script><!-- ✨ Trésors lot 26 : théâtre de papier, tableau périodique, constellation, carte au trésor, frise à marcher, cahier d’écriture, cartes de conversation ; aides communes ext.L26 -->
 <script src="assets/js/heritage-tresors-lot26b.js?v=2" defer></script><!-- ✨ Trésors lot 26 : « À combien de vies de… », vies croisées, distance de l’amour, jours de marche, boussole des origines, année de travail, potager d’autrefois, dictée, calcul à l’ancienne -->
-<script src="assets/js/heritage-tresors-lot26c.js?v=2" defer></script><!-- ✨ Trésors lot 26 : parrains et marraines, animaux, langues, musée, carnet des cousins, arbre d’une recette (lib/tresors_lot26.php) ; + « À qui je transmets », l’ancêtre moyen, la mélodie de la lignée -->
+<script src="assets/js/heritage-tresors-lot26c.js?v=3" defer></script><!-- ✨ Trésors lot 26 : parrains et marraines, animaux, langues, musée, carnet des cousins, arbre d’une recette (lib/tresors_lot26.php) ; + « À qui je transmets », l’ancêtre moyen, la mélodie de la lignée -->
 <script src="assets/js/heritage-tresors-lot27.js?v=1" defer></script><!-- ✨ Trésors lot 27 : marque-places, sous-verres, cadre photo géant, arbre vivant, carte murale à punaises, marionnettes à doigts, boîtes gigognes ; aides communes ext.L27 (lib/tresors_lot27.php) -->
 <script src="assets/js/heritage-tresors-lot27b.js?v=1" defer></script><!-- ✨ Trésors lot 27 : livre à rabats, carnet d’explorateur, diorama, globe en fuseaux, bandeau de tasse, planche d’autocollants -->
 <script src="assets/js/heritage-tresors-lot27c.js?v=1" defer></script><!-- ✨ Trésors lot 27 (2e moitié) : étiquettes à code QR des objets, CV de l’ancêtre, interview imaginaire, la famille en une minute, affiche « Avez-vous connu… ? », lettre à un cousin retrouvé ; aides ext.L27b (lib/tresors_lot27b.php) -->
@@ -1645,8 +1645,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-lot29f.js?v=1" defer></script><!-- ✨ Trésors lot 29 (F, recherche) : les racines les plus profondes, le carnet de visite aux archives, le message prêt pour l’entraide, le défi des 5 générations, le mur des énigmes, « Avez-vous ce document ? », le livre des actes ; aides ext.L29f (lib/tresors_lot29f.php) -->
 <script src="assets/js/heritage-tresors-lot29g.js?v=1" defer></script><!-- ✨ Trésors lot 29 (G, noms et lignées) : livre des noms, mes origines en parts, les femmes de la lignée, le nombre de tes cousins, l’affiche de notre lien, les prénoms d’usage, la carte d’identité d’une branche, le berceau du nom, les ressemblances ; aides ext.L29g (lib/tresors_lot29g.php) -->
 <script src="assets/js/heritage-tresors-mes.js?v=2" defer></script><!-- 🪄 Créer son trésor : moteur (morceaux, {mots}, widget, bloc de fiche, onglet) -->
-<script src="assets/js/heritage-tresors-mes-atelier.js?v=2" defer></script><!-- 🪄 Créer son trésor : « Par quoi commencer ? », atelier, Mes trésors, partager -->
 <script src="assets/js/heritage-tresors-lot30.js?v=1" defer></script><!-- ✨ Trésors lot 30 (9 idées de plus) : tombola de la cousinade, soirée enquête d’époque, pronostics de naissance, karaoké, bande photomaton, bande-annonce, lettre de valeurs, carte à tampons des visites ; le 🍾 millésime est dans les étiquettes (lot 21) ; ext.L30 (lib/tresors_lot30.php) -->
+<script src="assets/js/heritage-tresors-lot31.js?v=1" defer></script><!-- ✨ Trésors lot 31 (33 de plus, 1/4 : aides ext.L31 et 🎪 cousinade) : olympiades, remise des prix, chamboule-tout, passe-tête, spectacle des enfants, veillée des rôles cachés, ni oui ni non, memory des voix, pochette de disque -->
+<script src="assets/js/heritage-tresors-lot31b.js?v=1" defer></script><!-- ✨ Trésors lot 31 (2/4 : 🧸 pour les petits) : affiche de naissance, livre en tissu, tapis du village, avions et bateaux, pantin, bulletin rigolo, coloriage magique -->
+<script src="assets/js/heritage-tresors-lot31c.js?v=1" defer></script><!-- ✨ Trésors lot 31 (3/4 : 🔨 à fabriquer) : boule à neige, arbre en pâte à sel, galets aux prénoms, arbre à photos, nichoir de naissance, carte à planter -->
+<script src="assets/js/heritage-tresors-lot31d.js?v=1" defer></script><!-- ✨ Trésors lot 31 (4/4 : 💗 les liens) : 100 raisons, à faire avec les grands-parents, contrat pour rire, charte, cartes de fête, liste de souhaits, défi photo, dire bonjour, siècles vécus -->
+<script src="assets/js/heritage-tresors-mes-atelier.js?v=2" defer></script><!-- 🪄 Créer son trésor : « Par quoi commencer ? », atelier, Mes trésors, partager -->
 <script src="assets/js/heritage-tresors-t4-formats.js?v=1" defer></script><!-- ⤓ Télécharger · 📋 Copier : le menu commun, beaucoup de formats (ext.downloadMenu, ext.downloadAs) -->
 <script src="assets/js/heritage-tresors-t4-envoyer.js?v=1" defer></script><!-- 📤 Envoyer vers… : 12 destinations de plus (panier, fiche, enquête, tableau de bord, Livre, carte, diagramme, agenda, jeu, son, mes trésors, médias) -->
 <script src="assets/js/heritage-tresors-t2.js?v=2" defer></script><!-- ✨ Trésors : 🖼 portraits (forme, sépia, silhouette), 🎨 styles tout prêts, 🖨 impression (papier, marges, en-tête, numéros, page de garde) -->

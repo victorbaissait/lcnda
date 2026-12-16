@@ -287,6 +287,28 @@
             s += `<ellipse cx="${H.r(a.cx)}" cy="${H.r(a.cy)}" rx="${H.r(rw)}" ry="${H.r(rh)}" fill="${H.safe(p) ? '#e8f3e1' : '#7cb342'}" stroke="${ink}" stroke-width="0.25"/>`;
             if (H.safe(p) && first(p)) s += `<text x="${H.r(a.cx)}" y="${H.r(a.cy + rh * 0.4)}" text-anchor="middle" font-size="${H.r(Math.min(2.6, rw * 0.42))}">${H.x(first(p).slice(0, 12))}</text>`; }));
         return s; };
+    /** 🎒 les étiquettes nominatives (cartable, vêtements) : le prénom tapé n'est jamais gardé (un enfant vivant) ; le blason vient du nom tapé, pas de l'arbre */
+    const nameLabels = (form, famName) => {
+        const e = form.elements, iron = H.segVal(form, 'nsheet') === 'iron', deco = H.segVal(form, 'ndeco') || 'blason', animal = e.nanimal?.value || '🦊';
+        const typed = String(e.nname?.value || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30), name = typed || i18n('Prénom NOM');
+        const parts = name.split(' '), ini = (parts.length > 1 ? parts[parts.length - 1] : famName || name)[0]?.toUpperCase() || '?';
+        const dy = Math.max(-10, Math.min(15, Number(e.nmt?.value) || 0)), dx = Math.max(-10, Math.min(15, Number(e.nml?.value) || 0));
+        form.querySelector('[data-ml-iron]').hidden = !iron;
+        const [cols, rows, w, h, gx, gy, x0, y0] = iron ? [3, 18, 62, 13, 4, 2.5, 6, 10] : [3, 8, 70, 37, 0, 0, 0, 0.5];
+        const pal = ['#c0392b', '#1f4e9a', '#2f6b3a', '#b26a00'], col = pal[(ini.charCodeAt(0) || 0) % pal.length];
+        const shield = (x, y, sz) => `<path d="M${H.r(x)} ${H.r(y)} h${H.r(sz)} v${H.r(sz * 0.55)} q0 ${H.r(sz * 0.4)} ${H.r(-sz / 2)} ${H.r(sz * 0.5)} q${H.r(-sz / 2)} ${H.r(-sz * 0.1)} ${H.r(-sz / 2)} ${H.r(-sz * 0.5)} z" fill="${col}" stroke="#111" stroke-width="0.4"/><path d="M${H.r(x)} ${H.r(y + sz * 0.3)} h${H.r(sz)}" stroke="#f3d36b" stroke-width="${H.r(sz * 0.08)}"/><text x="${H.r(x + sz / 2)}" y="${H.r(y + sz * 0.72)}" text-anchor="middle" font-size="${H.r(sz * 0.42)}" font-weight="800" fill="#fff">${H.x(ini)}</text>`;
+        let s = '';
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+            const x = x0 + dx + i * (w + gx), y = y0 + dy + j * (h + gy), sz = h * (iron ? 0.78 : 0.5), has = deco !== 'none', tx = has ? x + sz + (iron ? 3 : 7) : x + 3, tw = x + w - 3 - tx;
+            const fs = Math.min(h * (iron ? 0.5 : 0.24), tw / Math.max(4, name.length * 0.56));
+            s += `<rect x="${H.r(x)}" y="${H.r(y)}" width="${w}" height="${h}" rx="${iron ? 1 : 3}" fill="#fff" stroke="#bbb" stroke-width="0.25" stroke-dasharray="${iron ? '1 1' : 'none'}"/>`;
+            if (deco === 'blason') s += shield(x + (iron ? 1.5 : 4), y + (h - sz * 1.05) / 2, sz);
+            else if (deco === 'animal') s += `<text x="${H.r(x + (iron ? 1.5 : 4) + sz / 2)}" y="${H.r(y + h / 2 + sz * 0.33)}" text-anchor="middle" font-size="${H.r(sz * 0.9)}">${animal}</text>`;
+            s += `<text x="${H.r(has ? tx + tw / 2 : x + w / 2)}" y="${H.r(y + h / 2 + fs * 0.35)}" text-anchor="middle" font-size="${H.r(fs)}" font-weight="800" fill="#111">${H.x(name)}</text>`;
+        }
+        if (iron && e.nmirror?.checked) s = `<g transform="translate(210 0) scale(-1 1)">${s}</g>`;
+        return {pages: [H.a4(s)], title: i18n('Étiquettes nominatives'), name: 'etiquettes-nominatives'};
+    };
     async function renderLabels(host, T) {
         const tr = await T.tree(), last = surnameOf(T, tr), places = [...new Set(tr.people.filter(H.safe).flatMap(p => [T.place(tr, p.bplace), T.place(tr, p.dplace)]).filter(Boolean))].sort();
         const recipes = await T.api('tresor_memories', {kind: 'recipe'}).then(r => r.items || []).catch(() => []);
@@ -295,12 +317,19 @@
         const couples = tr.families.filter(f => f.my && show(tr.byId.get(f.a)) && show(tr.byId.get(f.b))).sort((a, b) => b.my - a.my).slice(0, 400);
         const nm = p => (H.safe(p) ? T.name(p) : i18n('une personne vivante')), coupleName = f => `${nm(tr.byId.get(f.a))} & ${nm(tr.byId.get(f.b))} · ${f.my}`; // un vivant n'est jamais nommé, même dans la liste
         const born = tr.people.filter(p => p.by && H.safe(p)).sort((a, b) => T.name(a).localeCompare(T.name(b), 'fr')).slice(0, 2000);
-        H.creation(host, T, {controls: `<div><span class="pk-lab">${esc(i18n('Pour'))}</span>${H.seg('kind', [['jam', i18n('🍓 Confiture (couvercle rond)')], ['wine', i18n('🍷 Bouteille')], ['jar', i18n('🫙 Bocal')]], 'jam')}</div>
-                <label>${esc(i18n('Ce qu’il y a dedans'))}<input name="what" maxlength="40" placeholder="${esc(i18n('Confiture de mirabelles'))}" value="${esc(i18n('Confiture de mirabelles'))}"></label>
-                ${recipes.length ? `<label>${esc(i18n('Ou une recette de la famille'))}<select name="recipe"><option value="">—</option>${recipes.map(r => `<option>${esc(r.title)}</option>`).join('')}</select></label>` : ''}
-                <label>${esc(i18n('De la part de'))}<input name="from" maxlength="50" value="${esc(i18n('La cuisine de la famille {name}', {name: last || 'LACOMBE'}))}"></label>
-                <label>${esc(i18n('Le lieu'))}<select name="place"><option value="">—</option>${places.map(p => `<option>${esc(p)}</option>`).join('')}</select></label>
-                <div><span class="pk-lab">${esc(i18n('L’année'))}</span>${H.seg('ymode', [['hand', i18n('Tapée à la main')], ['tree', i18n('🍾 Un millésime de l’arbre')]], 'hand')}</div>
+        H.creation(host, T, {controls: `<div><span class="pk-lab">${esc(i18n('Pour'))}</span>${H.seg('kind', [['jam', i18n('🍓 Confiture (couvercle rond)')], ['wine', i18n('🍷 Bouteille')], ['jar', i18n('🫙 Bocal')], ['nom', i18n('🎒 Nominatives')]], 'jam')}</div>
+                <label data-ml-nom hidden>${esc(i18n('Prénom NOM (tapé ici, jamais gardé)'))}<input name="nname" maxlength="30" data-nosave autocomplete="off" placeholder="${esc(i18n('ex. Léo DURAND'))}"></label>
+                <div data-ml-nom hidden><span class="pk-lab">${esc(i18n('Le dessin'))}</span>${H.seg('ndeco', [['blason', i18n('Le blason rigolo de la famille')], ['animal', i18n('Un animal')], ['none', i18n('Aucun')]], 'blason')}</div>
+                <label data-ml-nom hidden>${esc(i18n('L’animal'))}<select name="nanimal">${['🦊', '🐻', '🐰', '🐱', '🐶', '🦉', '🐢', '🦋', '🐞', '🐳'].map(a => `<option>${a}</option>`).join('')}</select></label>
+                <div data-ml-nom hidden><span class="pk-lab">${esc(i18n('La planche'))}</span>${H.seg('nsheet', [['sticker', i18n('Autocollantes · 24 par A4 (70 × 37 mm)')], ['iron', i18n('Thermocollantes (vêtements) · 54 par A4')]], 'sticker')}</div>
+                <label data-ml-nom hidden>${esc(i18n('Décaler en haut (mm)'))}<input name="nmt" type="number" min="-10" max="15" step="0.5" value="0" style="width:80px"></label>
+                <label data-ml-nom hidden>${esc(i18n('Décaler à gauche (mm)'))}<input name="nml" type="number" min="-10" max="15" step="0.5" value="0" style="width:80px"></label>
+                <label class="checkbox-line" data-ml-nom data-ml-iron hidden><input type="checkbox" name="nmirror" checked> ${esc(i18n('↔ En miroir (papier transfert pour tissu clair)'))}</label>
+                <label data-ml-food>${esc(i18n('Ce qu’il y a dedans'))}<input name="what" maxlength="40" placeholder="${esc(i18n('Confiture de mirabelles'))}" value="${esc(i18n('Confiture de mirabelles'))}"></label>
+                ${recipes.length ? `<label data-ml-food>${esc(i18n('Ou une recette de la famille'))}<select name="recipe"><option value="">—</option>${recipes.map(r => `<option>${esc(r.title)}</option>`).join('')}</select></label>` : ''}
+                <label data-ml-food>${esc(i18n('De la part de'))}<input name="from" maxlength="50" value="${esc(i18n('La cuisine de la famille {name}', {name: last || 'LACOMBE'}))}"></label>
+                <label data-ml-food>${esc(i18n('Le lieu'))}<select name="place"><option value="">—</option>${places.map(p => `<option>${esc(p)}</option>`).join('')}</select></label>
+                <div data-ml-food><span class="pk-lab">${esc(i18n('L’année'))}</span>${H.seg('ymode', [['hand', i18n('Tapée à la main')], ['tree', i18n('🍾 Un millésime de l’arbre')]], 'hand')}</div>
                 <label data-ml-hand>${esc(i18n('L’année'))}<input name="year" type="number" min="1900" max="2200" value="${year}" style="width:90px"></label>
                 <div data-ml-tree hidden><span class="pk-lab">${esc(i18n('Le millésime de'))}</span>${H.seg('mof', [['mariage', i18n('un mariage')], ['naissance', i18n('une naissance')]], 'mariage')}</div>
                 <label data-ml-couple hidden>${esc(i18n('Le couple'))}<select name="couple">${couples.length ? couples.map(f => `<option value="${f.id}">${esc(coupleName(f))}</option>`).join('') : `<option value="">${esc(i18n('(aucun mariage daté dans l’arbre)'))}</option>`}</select></label>
@@ -308,8 +337,10 @@
                 <label data-ml-names hidden>${esc(i18n('Les prénoms à écrire (tapés ici, jamais gardés)'))}<input name="names" maxlength="40" data-nosave autocomplete="off" placeholder="${esc(i18n('ex. Jeanne & Pierre'))}"></label>
                 <label class="checkbox-line" data-ml-treebox hidden><input type="checkbox" name="mtree" checked> ${esc(i18n('🌳 Un petit arbre sur l’étiquette (2 générations au-dessus)'))}</label>
                 <p class="h-l21-note" data-ml-note hidden></p>
-                <div><span class="pk-lab">${esc(i18n('Le style'))}</span>${H.seg('style', [['old', i18n('À l’ancienne')], ['check', i18n('Vichy')]], 'old')}</div>`,
+                <div data-ml-food><span class="pk-lab">${esc(i18n('Le style'))}</span>${H.seg('style', [['old', i18n('À l’ancienne')], ['check', i18n('Vichy')]], 'old')}</div>`,
             draw: form => {
+                const nom = H.segVal(form, 'kind') === 'nom'; form.querySelectorAll('[data-ml-food]').forEach(x => { x.hidden = nom; }); form.querySelectorAll('[data-ml-nom]').forEach(x => { x.hidden = !nom; });
+                if (nom) { ['hand', 'tree', 'couple', 'born', 'names', 'treebox', 'note'].forEach(k => { form.querySelector(`[data-ml-${k}]`).hidden = true; }); return nameLabels(form, last); } // 🎒 lot 31 : les étiquettes nominatives
                 const e = form.elements, kind = H.segVal(form, 'kind'), st = H.segVal(form, 'style'), what = (e.recipe?.value || e.what.value || '').trim(), vin = H.segVal(form, 'ymode') === 'tree', mof = H.segVal(form, 'mof') || 'mariage';
                 // 🍾 le millésime : l'année vient de l'arbre ; les noms des vivants ne s'impriment jamais (seulement les prénoms tapés ici)
                 const fam = vin && mof === 'mariage' ? tr.families.find(f => f.id === Number(e.couple?.value)) : null, who = vin && mof === 'naissance' ? tr.byId.get(Number(e.born?.value)) : null;
