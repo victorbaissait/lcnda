@@ -356,7 +356,7 @@
                 const ready = async () => {
                     const box = dg.querySelector('[data-ap2-ready]'); if (!box) return;
                     if (scope !== 'register' && scope !== 'recueil') { box.hidden = true; return; }
-                    let R; try { R = await A().api('atelier_registre', {op: 'ready', scope, act_id: plug?.t.id || 0, recueil: rec?.id || 0}); } catch (_) { box.hidden = true; return; }
+                    let R; try { R = await A().api('atelier_actes', {op: 'ready', scope, act_id: plug?.t.id || 0, recueil: rec?.id || 0}); } catch (_) { box.hidden = true; return; }
                     const list = (k, items) => `<ul class="ap2-rl-list" data-ap2-list="${k}" hidden>${items.map(x => `<li><button type="button" class="link-button" data-ap2-act="${x.id}"${x.hidden ? ' disabled' : ''}>${esc(x.title)}</button></li>`).join('')}</ul>`;
                     box.hidden = false;
                     box.innerHTML = `<h3>${esc(i18n('Avant d’exporter : ce registre est-il prêt ?'))}</h3>

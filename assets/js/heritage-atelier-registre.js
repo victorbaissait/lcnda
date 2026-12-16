@@ -23,8 +23,8 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const toast = (...a) => A().toast(...a);
     const undo = (msg, o) => (A().undoToast || A().toast)(msg, o);
-    const get = q => A().api('atelier_registre', q);
-    const post = b => A().api('atelier_registre_write', {}, {method: 'POST', body: b}).then(r => r?.result ?? r);
+    const get = q => A().api('atelier_actes', q);
+    const post = b => A().api('atelier_actes_write', {}, {method: 'POST', body: b}).then(r => r?.result ?? r);
     const ro = () => !!(document.body?.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly'));
     const plural = (n, one, many) => (A()?.plural ? A().plural(n, one, many) : `${n} ${n > 1 ? many || one + 's' : one}`);
     const nf = n => (window.LCNDA_I18N?.fmtNumber ? window.LCNDA_I18N.fmtNumber(n) : Number(n).toLocaleString('fr-FR'));

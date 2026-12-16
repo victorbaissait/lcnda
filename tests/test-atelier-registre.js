@@ -103,7 +103,7 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
 
         /* ═════════ 📈 statistiques ═════════ */
         await t('📈 serveur : totaux, années, lacune 1711, pic 1709 (≥ 2 × l’habitude) avec le Grand Hiver (France), le plus fort de janvier à avril', async () => {
-            const d = await api('atelier_registre', {op: 'stats', recueil: 1});
+            const d = await api('atelier_actes', {op: 'stats', recueil: 1});
             assert.ok(!d.error, d.error);
             assert.deepEqual([d.totals.b, d.totals.m, d.totals.s], [21, 7, 44], JSON.stringify(d.totals));
             assert.deepEqual(d.years, [1705, 1712]); assert.deepEqual(d.gaps, [[1711, 1711]]); assert.equal(d.nodate, 1);
@@ -113,16 +113,16 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
             assert.ok(pk.events.some(e => /Grand Hiver/i.test(e.title) && e.scope === 'France'), JSON.stringify(pk.events));
             assert.deepEqual([pk.best.from, pk.best.to, pk.best.n], [1, 4, 12], JSON.stringify(pk.best));
             assert.equal(d.by_month['1709-01'].s, 4); assert.ok(d.month_peaks.some(x => x.ym === '1709-01'), JSON.stringify(d.month_peaks)); assert.equal(d.moy[6].m, 7, 'les mariages de juin');
-            const acts = await api('atelier_registre', {op: 'acts', recueil: 1, year: 1709, series: 's'}); assert.equal(acts.items.length, 16);
+            const acts = await api('atelier_actes', {op: 'acts', recueil: 1, year: 1709, series: 's'}); assert.equal(acts.items.length, 16);
         });
         await t('📈 « ✎ Noter dans le registre » et « ✕ Pas ça » sont gardés avec le registre (et s’enlèvent)', async () => {
-            const n = await post('atelier_registre_write', {op: 'mark', recueil: 1, year: 1709, kind: 'note', text: '1709, Grand Hiver'}); assert.ok(n.id, JSON.stringify(n));
-            let d = await api('atelier_registre', {op: 'stats', recueil: 1}); assert.equal(d.peaks[0].notes[0].text, '1709, Grand Hiver');
+            const n = await post('atelier_actes_write', {op: 'mark', recueil: 1, year: 1709, kind: 'note', text: '1709, Grand Hiver'}); assert.ok(n.id, JSON.stringify(n));
+            let d = await api('atelier_actes', {op: 'stats', recueil: 1}); assert.equal(d.peaks[0].notes[0].text, '1709, Grand Hiver');
             const ev = d.peaks[0].events.find(e => /Grand Hiver/i.test(e.title));
-            const no = await post('atelier_registre_write', {op: 'mark', recueil: 1, year: 1709, kind: 'no', event_id: ev.id});
-            d = await api('atelier_registre', {op: 'stats', recueil: 1}); assert.ok(!d.peaks[0].events.some(e => e.id === ev.id), 'écarté');
-            await post('atelier_registre_write', {op: 'mark_delete', id: no.id}); await post('atelier_registre_write', {op: 'mark_delete', id: n.id});
-            d = await api('atelier_registre', {op: 'stats', recueil: 1}); assert.ok(d.peaks[0].events.some(e => e.id === ev.id)); assert.equal((d.peaks[0].notes || []).length, 0);
+            const no = await post('atelier_actes_write', {op: 'mark', recueil: 1, year: 1709, kind: 'no', event_id: ev.id});
+            d = await api('atelier_actes', {op: 'stats', recueil: 1}); assert.ok(!d.peaks[0].events.some(e => e.id === ev.id), 'écarté');
+            await post('atelier_actes_write', {op: 'mark_delete', id: no.id}); await post('atelier_actes_write', {op: 'mark_delete', id: n.id});
+            d = await api('atelier_actes', {op: 'stats', recueil: 1}); assert.ok(d.peaks[0].events.some(e => e.id === ev.id)); assert.equal((d.peaks[0].notes || []).length, 0);
         });
         await t('📈 la fenêtre « Courbes et pics » d’un recueil : résumé, courbe par année (lacune hachurée), alerte, Noter puis ↶ Annuler, mois par mois, saisons', async () => {
             await p.evaluate(() => window.LCNDA_EXT.atelierRegistre.openStats({recueil: 1, title: 'Registre de Sancoins 1705-1712'}));
@@ -178,7 +178,7 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
 
         /* ═════════ 📋 relevé ═════════ */
         await t('📋 relevé d’un recueil : est-il prêt ? (vue sans acte, actes pas relus, sans date) ; ordre par date ou par vue ; colonne « Relu »', async () => {
-            const R = await api('atelier_registre', {op: 'ready', scope: 'recueil', recueil: 1});
+            const R = await api('atelier_actes', {op: 'ready', scope: 'recueil', recueil: 1});
             assert.equal(R.acts, 72); assert.deepEqual([R.views_total, R.views_todo], [8, 1]); assert.equal(R.next_view.view, 7); assert.equal(R.n_unreviewed, 72 - 8); assert.ok(R.n_nodate >= 1);
             const byDate = await api('atelier_plus2', {op: 'releve', scope: 'recueil', recueil: 1, order: 'date', relu: 1, private: 1});
             assert.deepEqual(byDate.columns.slice(-1)[0], ['relu', 'Relu']); assert.equal(byDate.rows[0].relu, 'oui'); assert.ok(byDate.rows.some(r => r.relu === 'non'));
@@ -196,17 +196,17 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
 
         /* ═════════ 🗺 carte des lieux ═════════ */
         await t('🗺 lieux de l’acte : épingles numérotées, distance depuis le lieu de l’acte, lieu pas trouvé → « 📍 Placer… » (alias) puis ↶ Annuler', async () => {
-            const r = await api('atelier_registre', {op: 'places', names: 'Givardon|Valombre-le-Haut', act_place: 'Sancoins'});
+            const r = await api('atelier_actes', {op: 'places', names: 'Givardon|Valombre-le-Haut', act_place: 'Sancoins'});
             assert.equal(r.places.Givardon.id, 2); assert.equal(r.places['Valombre-le-Haut'], null); assert.equal(r.act.id, 1);
             await p.evaluate(() => { const d = document.createElement('div'); d.id = 'atr-test-map'; d.className = 'h-tf-map'; d.style.width = '600px'; document.body.appendChild(d);
                 window.LCNDA_EXT.atelierRegistre.mountPlacesMap(d, {places: [{name: 'Givardon', s: -1, e: -1}, {name: 'Valombre-le-Haut', s: -1, e: -1}], actPlace: 'Sancoins', text: ''}); });
             await p.waitForSelector('#atr-test-map .atr-pins', {timeout: 15000});
             const m = await p.evaluate(() => { const d = document.querySelector('#atr-test-map'); return {pts: d.querySelectorAll('.h-map-point').length, nb: !!d.querySelector('.map-bg-grid'), txt: d.textContent.replace(/\s+/g, ' '), place: d.querySelectorAll('[data-atr-place]').length, tiles: d.querySelectorAll('img').length}; });
             assert.equal(m.pts, 1); assert.ok(m.nb, 'fond ◐ noir et blanc'); assert.equal(m.tiles, 0, 'aucune tuile'); assert.match(m.txt, /Givardon\s*\d+ km/); assert.match(m.txt, /Valombre-le-Haut\s*pas trouvé dans les lieux de la base/); assert.equal(m.place, 1);
-            const al = await post('atelier_registre_write', {op: 'place_alias', name: 'Valombre-le-Haut', place_id: 3});
-            const r2 = await api('atelier_registre', {op: 'places', names: 'Valombre-le-Haut'}); assert.equal(r2.places['Valombre-le-Haut'].id, 3);
-            await post('atelier_registre_write', {op: 'place_alias', name: 'Valombre-le-Haut', place_id: al.prev || 0});
-            assert.equal((await api('atelier_registre', {op: 'places', names: 'Valombre-le-Haut'})).places['Valombre-le-Haut'], null);
+            const al = await post('atelier_actes_write', {op: 'place_alias', name: 'Valombre-le-Haut', place_id: 3});
+            const r2 = await api('atelier_actes', {op: 'places', names: 'Valombre-le-Haut'}); assert.equal(r2.places['Valombre-le-Haut'].id, 3);
+            await post('atelier_actes_write', {op: 'place_alias', name: 'Valombre-le-Haut', place_id: al.prev || 0});
+            assert.equal((await api('atelier_actes', {op: 'places', names: 'Valombre-le-Haut'})).places['Valombre-le-Haut'], null);
             await p.evaluate(() => document.querySelector('#atr-test-map')?.remove());
         });
         await t('📐 la carte des lieux → « Améliorer dans l’atelier de mise en page » : l’atelier s’ouvre avec la carte dedans', async () => {
@@ -237,7 +237,7 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
 
         /* ═════════ 📒 répertoire des notaires ═════════ */
         await t('📒 serveur : Me Jean DURAND et « Maître DURAND » à Sancoins regroupés ; la personne vivante masquée ; la ligne de répertoire sans minute', async () => {
-            const D = await api('atelier_registre', {op: 'notaires'});
+            const D = await api('atelier_actes', {op: 'notaires'});
             const du = D.notaries.find(g => g.key === 'durand|sancoins'); assert.ok(du, JSON.stringify(D.notaries.map(g => g.key)));
             assert.equal(du.name, 'Jean DURAND'); assert.equal(du.count, 3); assert.deepEqual([du.from, du.to], [1750, 1752]);
             const ids = du.acts.map(a => a.id); assert.ok(ids.includes(S.n1) && ids.includes(S.n2) && ids.includes(S.r1));
@@ -248,7 +248,7 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
             const L = await api('act_transcriptions_page', {limit: 50, notary: 'durand|sancoins'});
             assert.deepEqual(L.items.map(x => x.id).sort((a, b) => a - b), [S.n1, S.n2, S.r1].sort((a, b) => a - b));
             const L0 = await api('act_transcriptions_page', {limit: 1}); assert.ok(L0.notaries.some(o => o[0] === 'durand|sancoins' && o[2] === 3), JSON.stringify(L0.notaries));
-            const m = await api('atelier_registre', {op: 'rep_match', act_id: S.r1, date: '12 mars 1750', parties: 'MAZAUD, LACOMBE'}); assert.equal(m.items[0].id, S.n1);
+            const m = await api('atelier_actes', {op: 'rep_match', act_id: S.r1, date: '12 mars 1750', parties: 'MAZAUD, LACOMBE'}); assert.equal(m.items[0].id, S.n1);
         });
         await t('📒 la fenêtre : un notaire par carte, natures, tableau ; « ⤵ Fusionner » Me LACAMBE avec Me LACOMBE puis ↶ Annuler', async () => {
             await p.evaluate(() => window.LCNDA_EXT.atelierRegistre.openNotaires());
@@ -262,7 +262,7 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
             await p.click(`${dlg} [data-atr-nsel="lacambe|givardon"]`); await p.click(`${dlg} [data-atr-merge]`);
             await p.locator('.ui-actmenu [role=menuitem]').filter({hasText: 'LACOMBE'}).first().click(); await sleep(800);
             await p.waitForFunction(d => document.querySelectorAll(`${d} .atr-not-item`).length === 2, dlg, {timeout: 10000});
-            const D = await api('atelier_registre', {op: 'notaires'}); assert.equal(D.notaries.find(g => g.key === 'lacombe|givardon').count, 2);
+            const D = await api('atelier_actes', {op: 'notaires'}); assert.equal(D.notaries.find(g => g.key === 'lacombe|givardon').count, 2);
             await sleep(500); assert.ok(await undoToast(/Notaires fusionnés/));
             await p.waitForFunction(d => document.querySelectorAll(`${d} .atr-not-item`).length === 3 && document.querySelector(`${d} .atr-not-item.is-on`)?.dataset.atrNsel === 'lacambe|givardon', dlg, {timeout: 10000});
             await p.click(`${dlg} [data-atr-nsel="durand|sancoins"]`);
@@ -295,8 +295,8 @@ echo json_encode(['ok' => 1, 'first' => $first, 'n1' => $n1, 'n2' => $n2, 'n3' =
             await closeDialogs();
             fs.writeFileSync(S.kiosk, JSON.stringify({hash: 'x', since: '2026-01-01'}));
             try {
-                const w = await post('atelier_registre_write', {op: 'mark', recueil: 1, year: 1709, kind: 'note', text: 'x'}); assert.ok(w.error, JSON.stringify(w));
-                const D = await api('atelier_registre', {op: 'notaires'}); assert.equal(D.readonly, true);
+                const w = await post('atelier_actes_write', {op: 'mark', recueil: 1, year: 1709, kind: 'note', text: 'x'}); assert.ok(w.error, JSON.stringify(w));
+                const D = await api('atelier_actes', {op: 'notaires'}); assert.equal(D.readonly, true);
             } finally { fs.rmSync(S.kiosk, {force: true}); }
             await p.evaluate(() => document.body.classList.add('is-kiosk'));
             await p.evaluate(() => window.LCNDA_EXT.atelierRegistre.openStats({recueil: 1}));

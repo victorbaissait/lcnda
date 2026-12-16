@@ -435,7 +435,7 @@ try {
         require_once __DIR__ . '/lib/atelier_plus2.php';
         txp2_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
-    if ($action === 'atelier_registre' || $action === 'atelier_registre_write') { // 📚 Atelier : statistiques d'un registre, carte des lieux, répertoire des notaires, relevé prêt ? (lib/atelier_registre.php)
+    if ($action === 'atelier_actes' || $action === 'atelier_actes_write') { // 📚 Atelier : statistiques d'un registre, carte des lieux, répertoire des notaires, relevé prêt ? (lib/atelier_registre.php)
         require_once __DIR__ . '/lib/atelier_registre.php';
         atelier_registre_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }

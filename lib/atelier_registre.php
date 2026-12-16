@@ -551,7 +551,7 @@ function atelier_registre_dispatch(PDO $pdo, string $action, bool $isWrite, arra
 {
     try {
         atelier_registre_ensure($pdo);
-        if (!$isWrite && $action === 'atelier_registre') {
+        if (!$isWrite && $action === 'atelier_actes') {
             json_response(match ((string) ($_GET['op'] ?? '')) {
                 'stats' => atr_stats($pdo, $_GET),
                 'acts' => atr_acts($pdo, $_GET),
@@ -562,7 +562,7 @@ function atelier_registre_dispatch(PDO $pdo, string $action, bool $isWrite, arra
                 default => throw new LcndaBadInput(i18n_t('Demande inconnue.')),
             });
         }
-        if ($isWrite && $action === 'atelier_registre_write') {
+        if ($isWrite && $action === 'atelier_actes_write') {
             if (atr_kiosk()) { throw new LcndaBadInput(i18n_t('Mode consultation : rien ne peut être modifié.')); }
             json_response(['result' => match ((string) ($payload['op'] ?? '')) {
                 'mark' => atr_mark($pdo, $payload),
