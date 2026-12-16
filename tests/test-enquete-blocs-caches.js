@@ -65,8 +65,8 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
         const post = (a, b) => p.evaluate(async ([x, y]) => { try { const r = await window.LCNDA_APP.api(x, {}, {method: 'POST', body: y}); return r.result ?? r; } catch (e) { return {error: e.message}; } }, [a, b]);
         const perso = async id => (await api('enquetes_plus', {op: 'detail', id})).extras.perso || {};
         const C = await p.evaluate(() => { const E = window.LCNDA_EXT; return {more: E.enqPerso.MORE.map(m => m[0]), x2: E.enqBlocs2.MORE.map(m => m[0]), bkeys: E.enqPerso.BUILTIN.map(b => b[0])}; });
-        const CORE = C.more.filter(k => !C.x2.includes(k)), OFF0 = ['progress', ...C.more];
-        assert.ok(CORE.length === 20 && C.x2.length === 15, 'deux fournées : 20 + 15');
+        const CORE = C.more.filter(k => !C.x2.includes(k) && k !== 'annonces'), OFF0 = ['progress', ...C.more];
+        assert.ok(CORE.length === 20 && C.x2.length === 15, 'deux fournées : 20 + 15'); assert.strictEqual(C.more.filter(k => k === 'annonces').length, 1, '📣 « Mes annonces » : un bloc à part, après les deux fournées'); assert.strictEqual(C.more.length, 36);
         const closeDialogs = () => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => { d.dataset.ownClose = '1'; delete d.dataset.dirty; d.close(); })).then(() => sleep(150));
         const openInv = async id => { await closeDialogs(); await p.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, id);
             await p.waitForFunction(i => window.LCNDA_APP.state.currentInvestigationId === i && document.querySelector('.investigation-detail [data-enq-grid] [data-enq-blk]'), id, {timeout: 30000}); await sleep(600); };
@@ -121,7 +121,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
 
         /* ═════════ 2. déjà abîmées ═════════ */
         // ce que l'ancien glisser-déposer a écrit : toutes les clés dans order, hidden d'avant ; plus un bloc vraiment ajouté (📌 Post-it, dans order avant)
-        store(ID.broken, {layout: {order: C.bkeys, hidden: ['progress'], widths: {}, folded: []}});
+        store(ID.broken, {layout: {order: C.bkeys.filter(k => k !== 'annonces'), hidden: ['progress'], widths: {}, folded: []}}); // (📣 « Mes annonces » est venu après : l'ancien glisser-déposer ne le connaissait pas)
         await t('enquête déjà abîmée (les 35 blocs en plus montrés d’un coup) : réparée toute seule, et ça tient après un enregistrement', async () => {
             await openInv(ID.broken);
             assert.deepStrictEqual(await shownMore(), []);

@@ -152,6 +152,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-pages-noms.css?v=2">
     <link rel="stylesheet" href="assets/css/enquete-photo.css?v=13">
     <link rel="stylesheet" href="assets/css/enquete-photo-video.css?v=2">
+    <link rel="stylesheet" href="assets/css/annonce.css?v=1"><!-- 📣 Préparer une annonce -->
     <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=12">
     <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=5">
     <link rel="stylesheet" href="assets/css/enquete-photo-plaques.css?v=2">
@@ -287,8 +288,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=65" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=114" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=66" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=115" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1318,7 +1319,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=206"></script>
+<script src="assets/js/app-i18n.js?v=207"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=14" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1342,7 +1343,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-carte-couleurs.js?v=7" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
 <script src="assets/js/app-carte.js?v=33" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=34" defer></script>
-<script src="assets/js/app-enquetes.js?v=34" defer></script>
+<script src="assets/js/app-enquetes.js?v=36" defer></script>
 <script src="assets/js/app-enquetes-six.js?v=5" defer></script><!-- 🕵️ Enquêtes : 📷 Enquête photo et 📌 Pistes (grille 3 × 2) -->
 <script src="assets/js/heritage-enquete-blocs2.js?v=2" defer></script><!-- 🧱 15 blocs de plus pour une enquête : chargé avant la page à la carte -->
 <script src="assets/js/heritage-blocs-communs.js?v=7" defer></script><!-- 🧱 bibliothèque commune des blocs riches (enquête et fiches) : tableau, frise, galerie, liens, fiche à champs, compteur, questions-réponses, bloc composé (chargé avant la page à la carte) -->
@@ -1360,7 +1361,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-blocs-succ.js?v=2" defer></script><!-- ⚖️ bloc partagé « Dossier de succession » (enquêtes et fiches) -->
 <script src="assets/js/heritage-fiches-plus2.js?v=1" defer></script><!-- 📒 🖨 mise en page à l’impression, 📕 page de garde, 8 modèles, Réglages « Fiches : impression » -->
 <script src="assets/js/heritage-mes-blocs.js?v=1" defer></script><!-- ⭐ « Mes blocs » dans les enquêtes et les fiches : un bloc fait dans l’Éditeur de blocs, qui suit sa définition (chargé avant la page à la carte) -->
-<script src="assets/js/heritage-enquete-perso.js?v=23" defer></script><!-- 🧩 page d’une enquête à la carte : blocs, cadres à soi, documents, cotes, états et champs des pistes, frise / carte / tableau, modèles -->
+<script src="assets/js/heritage-enquete-perso.js?v=25" defer></script><!-- 🧩 page d’une enquête à la carte : blocs, cadres à soi, documents, cotes, états et champs des pistes, frise / carte / tableau, modèles -->
 <script src="assets/js/heritage-cotes.js?v=4" defer></script><!-- 🏷 cotes d’archives : fiche d’une cote (reconnue partout), menu 🧺 📎, liste « 🏷 Cotes » (lib/cotes.php) -->
 
 <script src="assets/js/app-chrono-recherche.js?v=1" defer></script>
@@ -2105,7 +2106,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-photo-maisons.js?v=1" defer></script><!-- 🏡 maisons traditionnelles : « 📍 Où on la trouve » (fonds de carte livrés), près de chez mes ancêtres, maisons typiques d’un lieu -->
 <script src="assets/js/heritage-enquete-photo-plaques-data.js?v=1" defer></script><!-- 🚘 plaques d’immatriculation du monde, coques et avions : les faits (formats, couleurs, années), chacun avec sa source ↗ -->
 <script src="assets/js/heritage-enquete-photo-plaques.js?v=1" defer></script><!-- 🚘 Lire une plaque, ⚓ une coque, ✈ un avion : tout se calcule ici, jamais de recherche du propriétaire -->
-<script src="assets/js/heritage-enquete-photo.js?v=13" defer></script>
+<script src="assets/js/heritage-enquete-photo.js?v=14" defer></script>
 <script src="assets/js/heritage-enquete-photo-onglets.js?v=1" defer></script><!-- 🔎 ⋯ ranger les onglets du panneau de droite : Affiché / Dans ⋯ / Masqué, gardé pour toutes les enquêtes photo -->
 <script src="assets/js/app-epv-core.js?v=1" defer></script><!-- 📷 🎞 📰 🔎 le moteur local : placer un zoom, netteté, couleurs, bords, mots coupés, indices de date, liens ↗ (aussi dans epv-worker.js) -->
 <script src="assets/js/heritage-enquete-photo-zooms.js?v=2" defer></script><!-- 📷 Vue d’ensemble et zooms (🪄 placer le zoom tout seul) -->
@@ -2119,6 +2120,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides2-data.js?v=1" defer></script><!-- 🔎 19 guides de plus : les faits (coiffures, accessoires, jouets, mobilier urbain, devantures, races, robes, classes, bateaux, avions, machines, ponts, tombes, oblitérations, montagnes, Panoramax, instruments, journaux, murs peints), chacun avec sa source ↗ -->
 <script src="assets/js/heritage-enquete-photo-guides2.js?v=2" defer></script><!-- 🔎 19 guides de plus : critères, croquis, ＋ Indice ; ponts et journaux livrés avec l’app ; rien ne part sur Internet -->
+<script src="assets/js/heritage-annonce.js?v=1" defer></script><!-- 📣 Préparer une annonce depuis toute enquête et l’enquête photo : texte, Markdown, BBCode, image carrée, affiche à languettes, vérification avant export, « Où l’ai-je publiée ? » ; rien n’est publié par l’app -->
 <script src="assets/js/heritage-enquete-photo-classement.js?v=3" defer></script>
 <script src="assets/js/heritage-enquete-photo-plus8.js?v=1" defer></script><!-- 🔎 8 aides de plus : saison, heure (horloge), relief stéréo, panorama, négatif → positif, écritures de la famille, enquêter à plusieurs -->
 <script src="assets/js/app-enquete-photo-core9.js?v=1" defer></script><!-- 🔎 20 aides de plus : les calculs (pièces, calendrier, formats, bords, codes du film, ordre, latitude…) -->

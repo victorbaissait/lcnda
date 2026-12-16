@@ -9738,6 +9738,42 @@
 :root[data-lc-density] .deja-cmp-dlg > .ui-topbar{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .deja-cmp{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .deja-cmp{padding:calc(10px * var(--lc-sp))}
+/* annonce.css */
+:root[data-lc-density] .ann-dlg{padding:calc(14px * var(--lc-sp))}
+:root[data-lc-density] .ann-dlg .modal-head{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .ann-never{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .ann-tabs{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .ann-tabs button{padding:calc(5px * var(--lc-sp)) calc(9px * var(--lc-sp))}
+:root[data-lc-density] .ann-form{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .ann-form > label{gap:calc(3px * var(--lc-sp))}
+:root[data-lc-density] .ann-form input[type=text],:root[data-lc-density] .ann-form textarea,:root[data-lc-density] .ann-addplace input,:root[data-lc-density] .ann-addreply input{padding:calc(5px * var(--lc-sp)) calc(7px * var(--lc-sp))}
+:root[data-lc-density] .ann-two{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .ann-list,:root[data-lc-density] .ann-photos{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .ann-list legend,:root[data-lc-density] .ann-photos legend{padding:0 calc(4px * var(--lc-sp))}
+:root[data-lc-density] .ann-li{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .ann-pgrid{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .ann-ph{gap:calc(3px * var(--lc-sp))}
+:root[data-lc-density] .ann-ph{padding:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .ann-row{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .ann-color{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .ann-out{padding:calc(8px * var(--lc-sp))}
+:root .ann-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .ann-flyer:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .ann-addplace{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .ann-place{padding:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .ann-ph-head{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .ann-replies li{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .ann-replies li{padding:calc(5px * var(--lc-sp)) 0}
+:root[data-lc-density] .ann-addreply{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .ann-check{margin-top:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .ann-check{padding:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .ann-warn li,:root[data-lc-density] .ann-info li{padding:calc(4px * var(--lc-sp)) 0}
+:root[data-lc-density] .ann-blist li{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .ann-blist li{padding:calc(5px * var(--lc-sp)) 0}
+:root[data-lc-density] .ann-bact{gap:calc(4px * var(--lc-sp))}
+@media (max-width: 640px){
+  :root[data-lc-density] .ann-dlg{padding:calc(10px * var(--lc-sp))}
+}
 /* enquete-photo-galeries.css */
 :root[data-lc-density] .epg{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .epg-bar{gap:calc(6px * var(--lc-sp))}

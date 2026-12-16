@@ -133,7 +133,7 @@
         /* ─── la charpente ─── */
         render() {
             const U = UI(), n = this.images.length;
-            const extra = `<span class="ep-count">${esc(plural(n, 'image'))} · ${esc(plural(this.clues.length, 'indice'))}</span>${ext.enquetePhotoPlus?.badge ? ext.enquetePhotoPlus.badge(this.inq) : ''}`;
+            const extra = `<span class="ep-count">${esc(plural(n, 'image'))} · ${esc(plural(this.clues.length, 'indice'))}</span>${ext.enquetePhotoPlus?.badge ? ext.enquetePhotoPlus.badge(this.inq) : ''}${ext.annonce && !this.ro ? ext.annonce.button('data-ep-cmd="annonce"') : ''}`; // 📣 heritage-annonce.js
             const top = U.editorTopbar ? U.editorTopbar({icon: '🔎', name: this.inq.title, nameAttrs: `data-ep-name ${this.ro ? 'readonly' : ''} placeholder="${esc(T('Nom de l’enquête'))}"`, menus: [{html: '<nav data-ep-menus></nav>'}], undo: !this.ro, status: this.ro ? '' : 'saved', extra,
                 buttons: {customize: {attrs: 'data-ep-cmd="prefs"', html: `⚙️ ${esc(T('Personnaliser'))}`}, export: {attrs: 'data-ep-cmd="export"', label: `⤓ ${T('Exporter')} ▾`}, full: {attrs: 'data-full-toggle="enquete-photo"'}, close: {attrs: 'data-ep-cmd="close"'}}})
                 : `<header class="ui-topbar"><span>🔎</span><input class="ui-topbar-name" data-ep-name value="${esc(this.inq.title)}"><span class="ui-topbar-spacer"></span><span data-ui-status></span><button type="button" class="icon-button" data-ep-cmd="close" aria-label="${esc(T('Fermer'))}">×</button></header>`;
@@ -165,6 +165,7 @@
                 else if (k === 'prefs') this.openPrefs();
                 else if (k === 'export') this.exportMenu(c);
                 else if (k === 'level') ext.enquetePhotoPlus?.open('niveau', this.api());
+                else if (k === 'annonce') ext.annonce?.openPhoto(this.api()); // 📣 Préparer une annonce (heritage-annonce.js)
             });
             d.addEventListener('keydown', e => {
                 if (e.target.closest('input, textarea, select, [contenteditable]')) return;
@@ -611,7 +612,7 @@
         }
         exportMenu(btn) {
             const X = ext.enquetePhotoAides, items = [{icon: '🖼', label: T('L’image avec les calques (PNG)'), run: () => this.exportImage(true)}, {icon: '🖼', label: T('L’image sans les calques (PNG)'), run: () => this.exportImage(false)}];
-            if (X) items.push('-', {icon: '📖', label: T('Raconter l’enquête…'), run: () => X.story(this.api())}, {icon: '🛡', label: T('Partager sans risque…'), run: () => X.safeShare(this.api())}, {icon: '✉️', label: T('Demander à un cousin (fiche à imprimer)…'), run: () => X.cousin(this.api())}, {icon: '📄', label: T('Le dossier en tableau (CSV)'), run: () => this.exportCsv()});
+            if (X) items.push('-', {icon: '📖', label: T('Raconter l’enquête…'), run: () => X.story(this.api())}, {icon: '🛡', label: T('Partager sans risque…'), run: () => X.safeShare(this.api())}, {icon: '✉️', label: T('Demander à un cousin (fiche à imprimer)…'), run: () => X.cousin(this.api())}, ...(ext.annonce && !this.ro ? [{icon: '📣', label: T('Préparer une annonce…'), run: () => ext.annonce.openPhoto(this.api())}] : []), {icon: '📄', label: T('Le dossier en tableau (CSV)'), run: () => this.exportCsv()});
             UI().menuAt?.(btn || document.body, items, {title: T('⤓ Exporter')});
         }
         exportCsv() {
