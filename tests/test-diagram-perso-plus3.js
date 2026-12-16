@@ -102,6 +102,8 @@ async function browserPart() {
             await t(`navigateur (${label}) : ranger (glisser), clic droit sur une barre, aperçu daltonien, avant / après`, async () => {
                 await openSecs(); // glisser « A » sur « B » (souris fine : les flèches ↑ ↓ communes sont cachées, la poignée ⠿ reste)
                 const down = p.locator('.h-dg-dlg [data-dgp3-cat="A"] [data-dgp3-down]');
+                // heritage-dnd.js range la ligne un peu après (≤ 600 ms) et cache alors ↑ ↓ : regarder les flèches seulement une fois la ligne rangée
+                await p.waitForFunction(() => !!document.querySelector('.h-dg-dlg [data-dgp3-cat="A"] [data-dgp3-down]')?.closest('[data-ord-row]'), null, {timeout: 5000});
                 if (await down.isVisible()) await down.click(); else await p.locator('.h-dg-dlg [data-dgp3-cat="A"]').dragTo(p.locator('.h-dg-dlg [data-dgp3-cat="B"]'));
                 await p.waitForFunction(() => JSON.stringify(document.querySelector('.h-dg-dlg')._spec().o.p3?.order) === '["B","A"]');
                 // clic droit sur une barre : Couleur, Étiquette, Cacher
@@ -267,7 +269,7 @@ async function browserPart() {
         const doc = JSON.parse(src('assets/data/monde-autour.json')); P3._data.crises.set(doc);
         const out = R.svg(cols({crises: 'france'}, {}, [['1860', 3], ['1880', 5], ['1900', 4], ['1920', 6]]), 700);
         assert.match(out, /<rect class="dgp3-crisis"[^>]*mix-blend-mode:multiply/);
-        const titles = [...out.matchAll(/<a href="(https:[^"]+)"[^>]*><text[^>]*>([^<]*↗)<\/text><\/a>/g)];
+        const titles = [...out.matchAll(/<a href="(https:[^"]+)"[^>]*><title>↗ [^<]*<\/title><text[^>]*>([^<]*↗)<\/text><\/a>/g)]; // (le lien porte son infobulle « ↗ adresse » depuis 0696f5c8)
         assert.ok(titles.length >= 1, 'au moins une crise, avec son lien'); titles.forEach(m => assert.ok(doc.events.some(e => e.crisis && e.url && m[1] === e.url.replace(/&/g, '&amp;'))));
         assert.match(out, /CC BY-SA 4.0/);
         assert.doesNotMatch(R.svg(cols({crises: 'france'}), 700), /Vendée/, 'la France seulement'); assert.match(R.svg(cols({crises: 'all'}), 700), /Guerres de Vendée ↗/, 'aussi les crises locales');
@@ -279,7 +281,7 @@ async function browserPart() {
         const s = {kind: 'line', series: [{name: 'Âge au mariage'}], rows: [['1740', 26], ['1760', 27], ['1780', 28], ['1800', 27]].map(([label, s0]) => ({label, s0})), o: {p3: {ref: {ind: 'age_marriage', sex: 'h'}}}};
         const out = R.svg(s, 700);
         assert.match(out, /<g class="dgp3-ref">/); assert.match(out, /stroke-dasharray="6 3"><title>France \(1740-1789\) : 27–28,5/);
-        const a = out.match(/<a href="(https:[^"]+)"[^>]*><text[^>]*>(Repère France[^<]*↗)<\/text><\/a>/); assert.ok(a, 'la source, avec ↗'); assert.equal(a[1], doc.sources.henry_houdaille_1979.url);
+        const a = out.match(/<a href="(https:[^"]+)"[^>]*><title>↗ [^<]*<\/title><text[^>]*>(Repère France[^<]*↗)<\/text><\/a>/); assert.ok(a, 'la source, avec ↗'); assert.equal(a[1], doc.sources.henry_houdaille_1979.url);
         assert.doesNotMatch(R.svg({...s, o: {p3: {ref: {ind: 'nope'}}}}, 700), /dgp3-ref/);
     });
 

@@ -9526,7 +9526,12 @@ function investigation_event_label(PDO $pdo,int $eventId,string $fallbackPersonL
 function investigation_detail(PDO $pdo,int $id): never
 {
     if(function_exists('enqm_guard'))enqm_guard($pdo,$id); // 🔐 confidentielle (consultation) ou protégée par un mot de passe (lib/enquete_modeles.php)
-    $stmt=$pdo->prepare("SELECT i.*,trim(replace(replace(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,''),'  ',' '),'  ',' ')) AS person_name FROM investigations i JOIN persons p ON p.id=i.person_id WHERE i.id=?");$stmt->execute([$id]);$investigation=$stmt->fetch();if(!$investigation)json_response(['error'=>'Enquête introuvable'],404);
+    // les tables créées à la demande d'abord, avant toute lecture : une lecture laissée ouverte garde une image figée de la base (WAL) ; si une
+    // autre requête crée la table entre-temps, « CREATE TABLE IF NOT EXISTS » ne la voit pas, veut écrire sur cette image périmée et
+    // échoue tout de suite en « database is locked » (SQLITE_BUSY_SNAPSHOT, sans attendre busy_timeout)
+    ensure_investigation_item_persons($pdo);
+    require_once __DIR__.'/lib/connexions.php';cx_schema($pdo);
+    $stmt=$pdo->prepare("SELECT i.*,trim(replace(replace(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,''),'  ',' '),'  ',' ')) AS person_name FROM investigations i JOIN persons p ON p.id=i.person_id WHERE i.id=?");$stmt->execute([$id]);$investigation=$stmt->fetch();$stmt->closeCursor(); /* une ligne lue : la lecture se ferme (sinon elle reste ouverte jusqu'à la fin) */if(!$investigation)json_response(['error'=>'Enquête introuvable'],404);
     $items=$pdo->prepare("SELECT ii.*,ade.city_name AS archive_digest_city,ade.city_alias AS archive_digest_alias,ade.archive_reference AS archive_digest_reference,ade.year_text AS archive_digest_year,ade.record_type AS archive_digest_record_type,p.name AS archive_digest_place_name
         FROM investigation_items ii
         LEFT JOIN archive_digest_entries ade ON ade.id=ii.archive_digest_id

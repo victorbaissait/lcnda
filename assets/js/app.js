@@ -1765,6 +1765,11 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         }
         if(footLift)toastRegion.style.bottom=footLift+'px';else toastRegion.style.removeProperty('bottom'); // (pas « is-lifted » : celui-là est pour les fenêtres)
         toastRegion.classList.toggle('is-lifted',lift>0);
+        // posé au-dessus du pied, le message couvre le bas de la liste de la colonne : la liste gagne autant de place en bas (padding et
+        // scroll-padding), pour que son dernier élément puisse toujours défiler au-dessus du message (survolé, il ne s’en va pas)
+        const side=document.getElementById('sidebar-content');let cover=0;
+        if(side&&footLift){const a=side.getBoundingClientRect(),t=toastRegion.getBoundingClientRect();if(a.width&&t.height&&a.left<t.right&&a.right>t.left&&t.top<a.bottom&&t.bottom>a.top)cover=Math.round(a.bottom-t.top+8);}
+        if(side){if(cover>0){side.style.setProperty('--toast-cover',cover+'px');side.classList.add('has-toast-cover');}else if(side.classList.contains('has-toast-cover')){side.classList.remove('has-toast-cover');side.style.removeProperty('--toast-cover');}}
         if(lift)toastRegion.style.setProperty('--toast-lift',lift+'px');else toastRegion.style.removeProperty('--toast-lift');
     }
     window.addEventListener('resize',()=>{if(toastRegion?.children.length)liftToastSoon();});
@@ -1807,7 +1812,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const resume=()=>{if(item.matches(':hover')||item.contains(document.activeElement))return;paused=false;last=performance.now();item.classList.remove('is-paused');};
         item.addEventListener('mouseenter',pause);item.addEventListener('mouseleave',resume);
         item.addEventListener('focusin',pause);item.addEventListener('focusout',()=>setTimeout(resume));
-        function close(){if(closed)return;closed=true;cancelAnimationFrame(raf);item.classList.add('is-leaving');setTimeout(()=>{item.remove();if(toastRegion&&!toastRegion.children.length){try{toastRegion.hidePopover?.();}catch(_){}}},160);}
+        function close(){if(closed)return;closed=true;cancelAnimationFrame(raf);item.classList.add('is-leaving');setTimeout(()=>{item.remove();if(toastRegion&&!toastRegion.children.length){try{toastRegion.hidePopover?.();}catch(_){}liftToastRegion();/* la colonne rend sa place du bas */}},160);}
         item.close=close;
         // pas plus de 4 messages à la fois : le plus ancien part
         const old=[...region.querySelectorAll('.toast:not(.is-leaving)')];if(old.length>=4)old[0].close?.()??old[0].remove();
