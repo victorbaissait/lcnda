@@ -1,0 +1,561 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carrés : la suite</title><style>:root{--bg:#f4f5f7;--paper:#fff;--ink:#111;--muted:#555;--line:#d9dde4;--blue:#055dff;--blue-bg:#eef4ff;--blue-ink:#1a3d8f;--green:#1a7f37;--green-bg:#eaf6ee;--yel-bg:#fff8d6;--yel-ink:#7a5d00;--grey-bg:#f1f2f4;--shadow:#2a7de1;--field:#fff;--red:#c62828;--red-bg:#fdeaea;--org:#b85c00;--org-bg:#fff1e0;--dot:#e8590c;--bdg:#c92a2a;--moon-d:#c9ced8;--moon-l:#fff6cf}
+@media (prefers-color-scheme:dark){:root:not(:has(#th-l:checked)){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--line:#3a3f48;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel-bg:#2c2612;--yel-ink:#f0d276;--grey-bg:#262a31;--shadow:#4d8dff;--field:#15181c;--red:#ff6b6b;--red-bg:#3a1a1a;--org:#ffad5c;--org-bg:#33240f;--dot:#ff922b;--bdg:#e03131;--moon-d:#3a3f48;--moon-l:#f3e7a6}}
+:root:has(#th-d:checked){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--line:#3a3f48;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel-bg:#2c2612;--yel-ink:#f0d276;--grey-bg:#262a31;--shadow:#4d8dff;--field:#15181c;--red:#ff6b6b;--red-bg:#3a1a1a;--org:#ffad5c;--org-bg:#33240f;--dot:#ff922b;--bdg:#e03131;--moon-d:#3a3f48;--moon-l:#f3e7a6}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);margin:0;padding:28px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;overflow-x:hidden}
+@media (max-width:600px){body{padding:52px 14px 28px}}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:21px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h2.grp{font-size:26px;margin:48px 0 0;padding:6px 12px;background:var(--ink);color:var(--bg);display:block}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px;max-width:960px}
+code{font-size:12.5px;background:var(--grey-bg);padding:0 3px;overflow-wrap:anywhere}
+body>input[name=th]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0}
+.theme{position:fixed;top:10px;right:10px;z-index:60;display:flex;border:2px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--shadow)}
+.theme label{padding:5px 9px;font:700 12px system-ui;cursor:pointer;border-right:1.5px solid var(--ink);color:var(--ink)}
+.theme label:last-of-type{border-right:0}
+#th-a:checked~.theme label[for=th-a],#th-l:checked~.theme label[for=th-l],#th-d:checked~.theme label[for=th-d]{background:var(--blue);color:#fff}
+.rule{background:var(--yel-bg);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:10px 14px;margin:0 0 14px;font-size:14px;max-width:960px;overflow-wrap:anywhere}
+.rule ul{margin:4px 0 0;padding-left:20px}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.sum a{background:var(--paper);border:2px solid var(--ink);padding:5px 9px;box-shadow:3px 3px 0 var(--shadow);color:var(--ink);text-decoration:none;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.tr{border-top:3px solid var(--ink);margin:40px 0 0;padding-top:14px}
+.badge{font:700 10.5px/1.2 system-ui;border:1.5px solid var(--ink);padding:3px 6px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.badge.new{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge.ext{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.badge.amp{background:var(--org-bg);border-color:var(--org);color:var(--org)}
+.cap{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:10px 14px;margin:0 0 16px;font-size:14px;max-width:960px;overflow-wrap:anywhere}
+.cap p{margin:0 0 5px}.cap ul,.cap ol{margin:2px 0 6px;padding-left:20px}.cap li{margin:0 0 4px}
+.old{border:1.5px dashed var(--muted);padding:6px 9px;margin:6px 0 0;color:var(--muted);font-size:13px}
+.old b{color:var(--ink)}
+.ro{border-left:4px solid var(--ink);padding:2px 8px;margin:6px 0 0;font-size:13px;background:var(--grey-bg)}
+.rec{background:var(--green-bg);color:var(--green);border:1.5px solid var(--green);padding:0 5px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px;align-items:start}
+.grid>*{min-width:0}
+.lab{font:800 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin:0 0 6px}
+.muted{color:var(--muted)}.s{font-size:12.5px;margin:0;overflow-wrap:anywhere}
+/* ── la barre du haut, comme dans l'app ── */
+.tb{display:flex;align-items:stretch;border:2px solid var(--ink);background:var(--paper);min-width:0;box-shadow:6px 6px 0 var(--shadow)}
+.tb .brand{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 12px;border-right:2px solid var(--ink);font:800 14px system-ui;min-height:48px}
+.tb .meta{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:6px;padding:8px 10px 8px 12px;font-size:11px;color:var(--muted);min-width:0}
+.tb .cnt{white-space:nowrap;padding-left:4px}
+.sq{display:inline-flex;align-items:center;justify-content:center;width:32px;height:30px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);margin-right:5px;font:15px/1 system-ui;position:relative;flex:none}
+.sq.more{font-size:18px;font-weight:900}
+.sq.on{background:var(--blue-bg);box-shadow:inset 0 -3px 0 var(--shadow)}
+.sq.nw{outline:2px dashed var(--blue);outline-offset:2px}
+.sq.wide{width:auto;padding:0 6px;gap:4px}
+.sq .t{font:800 11px system-ui}
+.bdg{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 3px;display:inline-flex;align-items:center;justify-content:center;font:800 10px/1 system-ui;background:var(--bdg);color:#fff;border:1px solid var(--ink)}
+.bdg.blue{background:var(--shadow)}
+.bdg.dot{min-width:10px;width:10px;height:10px;padding:0;top:-4px;right:-4px;background:var(--dot)}
+.bdg.dot.red{background:var(--bdg)}
+.tip{display:inline-block;background:var(--ink);color:var(--paper);font-size:11.5px;padding:4px 7px;max-width:100%;overflow-wrap:anywhere}
+/* ── le petit panneau sous un carré (lc-cr-pop) ── */
+.demo{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0}
+.strip{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:6px;border:2px solid var(--ink);border-left-style:dashed;background:var(--paper);padding:7px 4px 7px 10px;max-width:100%;font-size:11px;color:var(--muted)}
+.pop{width:100%;max-width:360px;border:2px solid var(--ink);background:var(--paper);box-shadow:5px 5px 0 var(--shadow);display:flex;flex-direction:column;min-width:0;font-size:13.5px}
+.pop.w{max-width:560px}
+.ph{display:flex;align-items:baseline;gap:8px;padding:10px 12px 6px;border-bottom:1px solid var(--ink);min-width:0}
+.ph h3{margin:0;font-size:1rem;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.ph h3 small{margin-left:6px;font-weight:500;color:var(--muted);font-size:12px}
+.ph .x{margin-left:auto;flex:none;width:30px;height:28px;border:1px solid var(--ink);display:grid;place-items:center;font-size:13px}
+.pb{padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--ink)}
+.li{display:flex;align-items:baseline;gap:8px;padding:6px 8px;border:1px solid var(--ink);background:var(--paper);min-width:0}
+.li>b,.li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap;flex:none}
+.li.on{box-shadow:inset 4px 0 0 var(--shadow)}
+.li.ml>span{white-space:normal}
+.grpl{margin:6px 0 0;font:800 11px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.in{border:2px solid var(--ink);background:var(--field);color:var(--ink);padding:6px 8px;min-width:0;width:100%;font:inherit}
+.btn{display:inline-block;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:700 12.5px system-ui;padding:5px 9px;min-width:0}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--ink)}
+.btn.lk{border-color:transparent;text-decoration:underline;color:var(--blue);padding-inline:2px}
+.btn.dg{border-color:var(--red);color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1.5px solid var(--ink);padding:2px 7px;font-size:12.5px;background:var(--paper);white-space:nowrap}
+.chip.on{background:var(--blue-bg);border-color:var(--blue);color:var(--blue-ink);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;border:2px solid var(--ink);width:max-content;max-width:100%}
+.seg span{padding:4px 9px;border-right:1.5px solid var(--ink);font-size:13px}.seg span:last-child{border-right:0}
+.seg .on{background:var(--blue);color:#fff;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.stats>div{border:1px solid var(--ink);padding:6px 8px;min-width:0}
+.stats b{font-size:1.3rem;display:block}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center;font-size:12.5px}
+.bar{height:12px;border:1px solid var(--ink);background:var(--paper)}.bar i{display:block;height:100%;background:var(--shadow)}
+.bar i.lo{background:var(--dot)}
+.chk{display:flex;gap:6px;align-items:flex-start;font-size:13px}
+.chk i{font-style:normal;flex:0 0 auto}
+.path{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px}
+.path span{border:1px solid var(--ink);padding:1px 6px;background:var(--paper)}.path .c{background:var(--yel-bg);font-weight:700}
+.kbd{display:inline-block;border:1.5px solid var(--ink);border-bottom-width:3px;padding:0 5px;font:700 11.5px ui-monospace,monospace;background:var(--paper);white-space:nowrap}
+.quote{border-left:4px solid var(--shadow);padding:6px 10px;font:italic 15px/1.45 Georgia,serif;background:var(--grey-bg);margin:0}
+.warn{border:2px solid var(--org);background:var(--org-bg);padding:6px 8px;font-size:13px}
+.okl{border:2px solid var(--green);background:var(--green-bg);padding:6px 8px;font-size:13px}
+.banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--yel-bg);border:2px solid var(--ink);padding:6px 10px;font-size:13px;font-weight:700}
+.toast{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:8px 12px;font-size:13px;box-shadow:3px 3px 0 var(--shadow);flex-wrap:wrap}.toast b{text-decoration:underline}
+/* une fenêtre de l'app, très simplifiée */
+.app{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);min-width:0;overflow:hidden}
+.apph{background:var(--ink);color:var(--paper);font:700 12px system-ui;padding:6px 10px;display:flex;gap:10px;flex-wrap:wrap}
+.appb{padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:0}
+.prow{display:flex;gap:8px;align-items:center;border:1px solid var(--ink);padding:5px 7px;min-width:0}
+.prow .ph0{width:30px;height:30px;border:1px solid var(--ink);flex:none;background:repeating-linear-gradient(45deg,var(--grey-bg) 0 4px,var(--paper) 4px 8px)}
+.prow div{min-width:0}.prow small{color:var(--muted);display:block}
+.blur{filter:blur(5px);user-select:none}
+.liv{font-style:italic;color:var(--muted)}
+/* réglages : la liste des boutons */
+.order{display:flex;flex-direction:column;min-width:0}
+.orow{display:grid;grid-template-columns:16px 24px 18px 26px minmax(0,1fr) auto;gap:7px;align-items:center;border:1.5px solid var(--ink);border-top-width:0;padding:6px 9px;background:var(--paper);font-size:13px}
+.orow:first-child{border-top-width:1.5px}
+.orow.nw{background:var(--blue-bg)}
+.orow b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.orow .n{font:800 11px ui-monospace,monospace;color:var(--muted)}
+.orow .g{color:var(--muted)}
+.tag{font:700 10px system-ui;border:1.5px solid var(--blue);color:var(--blue-ink);background:var(--blue-bg);padding:1px 4px;white-space:nowrap}
+.tag.o{border-color:var(--org);color:var(--org);background:var(--org-bg)}
+.tag.g{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+@media (max-width:600px){.orow{grid-template-columns:14px 18px 24px minmax(0,1fr)}.orow .n,.orow .g{display:none}}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tools .in{flex:1 1 180px;width:auto}
+/* téléphone 390 */
+.phone{width:390px;max-width:100%;border:3px solid var(--ink);background:var(--bg);margin:0 auto;overflow:hidden;box-shadow:6px 6px 0 var(--shadow)}
+.phone .ptop{display:flex;align-items:center;gap:6px;background:var(--paper);border-bottom:2px solid var(--ink);padding:8px;min-width:0}
+.phone .ptop b{font:800 14px system-ui;margin-right:auto}
+.phone .sq{width:34px;height:32px;margin:0}
+.phone .pin{padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.phone .pop{max-width:none}
+.tblw{overflow-x:auto;max-width:100%}
+.tbl{border-collapse:collapse;width:100%;background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);font-size:13.5px}
+.tbl th,.tbl td{border:1.5px solid var(--ink);padding:6px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.tbl th{background:var(--grey-bg)}.tbl ul{margin:0;padding-left:18px}
+.never{border:3px solid var(--red);background:var(--red-bg);box-shadow:6px 6px 0 var(--ink);padding:12px 16px;margin:0;max-width:960px;overflow-wrap:anywhere}
+.never h3{margin:0 0 8px;color:var(--red);font-size:19px}.never ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.never li{font-weight:600;padding-left:28px;position:relative}.never li::before{content:"⛔";position:absolute;left:0}
+.deja{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;margin:0 0 14px}
+.deja>div{border:2px solid var(--ink);background:var(--paper);padding:7px 9px;font-size:13px;display:flex;gap:8px;align-items:flex-start;min-width:0}
+.deja .sq{margin:0}
+.deja div div{min-width:0;overflow-wrap:anywhere}
+.deja small{color:var(--muted);display:block}
+.found{border:2px solid var(--org);background:var(--org-bg);padding:10px 14px;max-width:960px;font-size:14px;box-shadow:4px 4px 0 var(--shadow)}
+.found h3{margin:0 0 6px;font-size:16px}
+.found ul{margin:0;padding-left:20px}.found li{margin:0 0 5px}
+.opt{border:2px solid var(--ink);padding:8px;background:var(--paper);display:flex;flex-direction:column;gap:6px;min-width:0}
+.opt h4{margin:0;font-size:14px}
+.moon svg{width:84px;height:84px;flex:none}
+.moonrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.moonrow>div{min-width:0;flex:1 1 160px}
+</style></head><body>
+<input type="radio" name="th" id="th-a" checked><input type="radio" name="th" id="th-l"><input type="radio" name="th" id="th-d">
+<div class="theme"><label for="th-a">Auto</label><label for="th-l">☀️ Clair</label><label for="th-d">🌙 Sombre</label></div>
+<div class="wrap">
+<h1>▦ Carrés du haut : ce qu’on pourrait ajouter</h1>
+<p class="sub">Maquette seulement : rien n’est fabriqué. Les carrés sont les petits boutons en haut à droite (Réglages → Apparence → « Boutons en haut à droite »). Il y en a déjà beaucoup. Voici 18 propositions en 4 familles (une amélioration, des raccourcis vers ce qui existe, du vraiment nouveau, du presque nouveau), puis où on les choisit, puis les choix à faire. J’ai vérifié dans <code>app-carres.js</code>, <code>app-carres-plus.js</code>, <code>app-carres-perso.js</code>, <code>carres.css</code> et <code>app-apparence.js</code>.</p>
+<div class="rule"><b>Les règles, pour tous les carrés de cette page :</b><ul>
+<li>Rien ne part en ligne : tout se calcule dans ta généalogie, sur ton ordinateur (même la lune).</li>
+<li>🔒 Mode consultation (kiosque) et invités du réseau de la maison : lecture seule, et aucune personne vivante ni fiche confidentielle n’apparaît.</li>
+<li>Tes choix (carrés montrés, ordre, réglages) restent dans des clés <code>genealogie-*</code> de cet ordinateur, comme aujourd’hui (<code>genealogie-topbar-buttons</code>, <code>genealogie-carres-donnees</code>).</li>
+<li>Nouveaux carrés <b>cachés au départ</b> : tu coches ceux que tu veux.</li></ul>
+Exemples inventés : MAZAUD, LACOMBE, DURAND, VALOMBRE.</div>
+<nav class="sum"><a href="#deja">♻️ Existait déjà</a><a href="#barre">▦ La barre</a><a href="#c1">💾 1. Sauvegarde</a><a href="#c2">🔎 2. Tout chercher</a><a href="#c3">👶 3. Prénom</a><a href="#c4">🔤 4. Alphabets</a><a href="#c5">◔ 5. À compléter</a><a href="#c6">📎 6. Sans source</a><a href="#c7">📊 7. Complétude</a><a href="#c8">⌨ 8. Raccourcis</a><a href="#c9">▤ 9. Densité</a><a href="#c10">🎂 10. Dates à fêter</a><a href="#c11">⏮ 11. Où j’en étais</a><a href="#c12">📌 12. Pistes</a><a href="#c13">🙈 13. Cacher les vivants</a><a href="#c14">🌙 14. Lune</a><a href="#c15">💬 15. Citation</a><a href="#c16">№ 16. Sosa</a><a href="#c17">🗑 17. Corbeille</a><a href="#c18">📛 18. Prénom du jour</a><a href="#ou">⋯ Où les choisir</a><a href="#non">⛔ Pas proposé</a><a href="#choix">❓ À décider</a></nav>
+
+<!-- ═══════════ EXISTAIT DÉJÀ ═══════════ -->
+<section class="tr" id="deja"><h2>♻️ Existait déjà : pas de maquette pour eux <span class="badge ext">existait déjà</span></h2>
+<p class="sub">Tu as demandé de vérifier. Ces carrés (ou boutons du haut) sont déjà dans l’app : je ne les redessine pas.</p>
+<div class="deja">
+<div><span class="sq">👤</span><div><b>Nouvelle personne</b><small>action rapide, cachée au départ</small></div></div>
+<div><span class="sq">📝</span><div><b>Notes rapides</b><small>montré au départ, jamais en consultation</small></div></div>
+<div><span class="sq">🧺</span><div><b>Panier</b><small>posé tout seul quand il n’est pas vide</small></div></div>
+<div><span class="sq">🧮</span><div><b>Calculette</b><small>son réglage à elle</small></div></div>
+<div><span class="sq">🔐</span><div><b>Verrouiller maintenant</b><small>si la généalogie a un mot de passe</small></div></div>
+<div><span class="sq">🔒</span><div><b>Mode consultation</b><small>la famille regarde sans rien changer</small></div></div>
+<div><span class="sq">🧭</span><div><b>Je veux…</b><small>dire ce qu’on veut faire</small></div></div>
+<div><span class="sq">◫</span><div><b>Deux écrans</b><small>diviser l’écran en deux</small></div></div>
+<div><span class="sq">📅</span><div><b>Convertisseur de dates</b><small>calendrier républicain compris</small></div></div>
+<div><span class="sq">📖</span><div><b>Mots anciens</b><small>abréviations, métiers d’autrefois</small></div></div>
+<div><span class="sq">💾</span><div><b>Sauvegarder maintenant</b><small>⌘⇧B — amélioré en carte 1</small></div></div>
+</div>
+<div class="found"><h3>🔍 Trouvé en vérifiant (ça change un peu la liste)</h3><ul>
+<li><b>💾 a déjà un point orange après 7 jours</b> sans copie (<code>app-carres-plus.js</code>). Ce qui manque : le rouge, le texte « il y a 12 jours » et un petit panneau → carte 1.</li>
+<li><b>🎂 Anniversaires du jour existe déjà en carré</b>, et son widget est devenu « 🎂 Dates à fêter » (<code>heritage-dates-feter.js</code>). Plutôt qu’un carré 🎉 en plus, je propose d’<b>agrandir 🎂</b> → carte 10.</li>
+<li><b>Icônes déjà prises :</b> 📚 = « Dernière source utilisée », 🔢 = « Âge rapide », 🧩 = « Tableaux », 🔍 = « Loupe ». Je propose donc 📎 Sans source, № Sosa, ◔ Fiches à compléter (et 🔎, différent de 🔍).</li>
+<li><b>La lune est déjà calculée</b> sans internet (<code>app-lune-core.js</code>) et déjà montrée sur la fiche (bloc « 🌒 La Lune et le ciel » : « Nuit de pleine lune » pour chaque événement daté). Le carré 🌙 ne fait que la mettre à portée de clic → carte 14.</li>
+<li><b>Le numéro Sosa → la personne est déjà calculé</b> dans un coin (les éventails à imprimer, <code>heritage-tresors-lot28d.js</code>) et 🔎 Tout chercher comprend déjà <code>sosa:13</code>. Le carré № reprend ce calcul → carte 16.</li>
+<li><b>Le widget « Prénom et saint du jour » existe</b> : il montre les personnes <b>nées ou baptisées ce jour</b> et dit combien portent le prénom. Il ne montre pas <b>tous</b> ceux qui portent le prénom du jour → carte 18.</li>
+<li><b>« ＋ Créer un carré » peut déjà lancer une commande</b> (par exemple « Afficher la liste des raccourcis », F1). Les cartes 8 et 9 restent utiles : un vrai panneau, sans rien fabriquer soi-même.</li>
+<li><b>🔎 Tout chercher sait déjà chercher dans la Corbeille</b> (diagrammes surtout). Le carré 🗑 rassemble pour <b>remettre</b>, pas pour chercher → carte 17.</li></ul></div>
+</section>
+
+<!-- ═══════════ LA BARRE ═══════════ -->
+<section class="tr" id="barre"><h2>▦ La barre du haut, telle qu’elle est</h2>
+<div class="cap"><p>Dessinée d’après le code : chaque carré fait 32 × 30, bord noir fin, coins carrés. Pastille rouge pour un nombre, point orange pour « à regarder », bleu en dessous quand un carré est allumé. Quand la place manque, les derniers carrés passent dans <b>⋯</b> (sa pastille fait la somme), juste avant <b>?</b>.</p></div>
+<div class="tb"><div class="brand">🌳 LCNDA</div><div class="meta"><span class="sq">◫</span><span class="sq">🔒</span><span class="sq">🧮</span><span class="sq">🧺<span class="bdg blue">3</span></span><span class="sq">🌳</span><span class="sq">⚠️<span class="bdg">12</span></span><span class="sq">💾<span class="bdg dot"></span></span><span class="sq">📝</span><span class="sq more">⋯<span class="bdg">2</span></span><span class="sq">?</span><span class="cnt">1 284 personnes</span></div></div>
+<p class="s muted" style="margin-top:12px">Dans la suite, chaque carte montre seulement le bout de barre qui compte (bord gauche en pointillés), avec le nouveau carré entouré de bleu en pointillés, puis son panneau.</p>
+</section>
+
+<!-- ═══════════ A ═══════════ -->
+<h2 class="grp">A · Une amélioration</h2>
+<section class="tr" id="c1"><h2>💾 1. « Sauvegarder maintenant » prévient quand la copie est vieille <span class="badge amp">amélioré</span></h2>
+<div class="cap"><p>Le carré change de couleur selon l’âge de la dernière sauvegarde. Un clic ouvre un petit panneau qui dit <b>depuis quand</b>, puis un bouton pour sauvegarder. Seuils conseillés : <b>7 jours → orange, 30 jours → rouge</b>.</p>
+<p class="old"><b>Existait déjà :</b> le carré 💾 (⌘⇧B), sa bulle « dernière copie : … » et un point orange après 7 jours. Le clic sauvegardait tout de suite, sans panneau.</p></div>
+<div class="grid">
+<div><p class="lab">Trois états</p>
+<div class="demo" style="align-items:flex-start">
+<div class="strip"><span class="sq">💾</span><span class="s">moins de 7 jours : rien</span></div>
+<div class="strip"><span class="sq nw" style="border-color:var(--org)">💾<span class="bdg dot"></span></span><span class="s">7 à 29 jours : point orange</span></div>
+<div class="strip"><span class="sq nw" style="background:var(--red-bg);border-color:var(--red)">💾<span class="bdg">!</span></span><span class="s">30 jours et plus : rouge, « ! »</span></div>
+<span class="tip">Sauvegarder maintenant — dernière copie il y a 12 jours (4 déc. 2026)</span></div></div>
+<div><p class="lab">Le panneau</p>
+<div class="demo"><div class="strip">… <span class="sq">📝</span><span class="sq nw on">💾<span class="bdg dot"></span></span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>💾 Sauvegarde</h3><span class="x">✕</span></div>
+<div class="pb"><div class="warn"><b>Dernière sauvegarde : il y a 12 jours</b><br><span class="s">vendredi 4 décembre 2026 à 18 h 40 · dans « Mes sauvegardes »</span></div>
+<p class="s">Depuis : <b>86 fiches changées</b>, 14 photos ajoutées.</p>
+<label class="chk"><i>☑</i> Me rappeler aussi à la fermeture de l’app</label></div>
+<div class="pf"><span class="btn pri">💾 Sauvegarder maintenant</span><span class="btn lk">Réglages de la sauvegarde</span></div></div>
+<div class="toast">✓ Sauvegardé · 4,8 Mo <b>Ouvrir le dossier</b></div></div></div>
+</div>
+<p class="ro">🔒 En consultation et pour un invité : le carré ne s’affiche pas (rien à sauvegarder pour eux).</p>
+</section>
+
+<!-- ═══════════ B ═══════════ -->
+<h2 class="grp">B · Des raccourcis vers ce qui existe déjà</h2>
+<p class="sub" style="margin-top:10px">Ici, <b>la fonction existait déjà</b> ailleurs dans l’app : seul le carré est nouveau. Il ouvre un petit panneau, puis « → » emmène à l’écran complet.</p>
+
+<section class="tr" id="c2"><h2>🔎 2. Tout chercher <span class="badge ext">la fonction existait déjà</span><span class="badge new">nouveau raccourci</span></h2>
+<div class="cap"><p>Une case de recherche directement dans le panneau. On tape, les premiers résultats viennent par sortes ; Entrée ouvre l’écran complet.</p>
+<p class="old"><b>Existait déjà :</b> 🔎 Tout chercher (<code>app-tout-chercher.js</code>), avec ses mots-clés (<code>sosa:</code>, <code>dans:</code>…). En consultation, il cache déjà l’atelier, les successions, la corbeille.</p></div>
+<div class="demo"><div class="strip">… <span class="sq">🌳</span><span class="sq nw on">🔎</span><span class="sq">📝</span><span class="sq">?</span></div>
+<div class="pop w"><div class="ph"><h3>🔎 Tout chercher</h3><span class="x">✕</span></div>
+<div class="pb"><input class="in" value="mazaud 1868" aria-label="Chercher"><div class="chips"><span class="chip on">Tout</span><span class="chip">Personnes</span><span class="chip">Sources</span><span class="chip">Enquêtes</span><span class="chip">Lieux</span></div>
+<p class="grpl">Personnes · 3</p>
+<div class="li"><b>Pierre MAZAUD</b><small>1868 – 1931</small></div><div class="li"><b>Jean MAZAUD</b><small>mariage 1868</small></div>
+<p class="grpl">Sources · 2</p>
+<div class="li"><span>Registre de Combelongue, mariages 1868</span><small>📜</small></div>
+<p class="grpl">Enquêtes · 1</p>
+<div class="li"><span>Le père de Jean MAZAUD</span><small>🔍</small></div></div>
+<div class="pf"><span class="btn pri">Tout voir (6) →</span><span class="s muted">Entrée · Échap pour fermer</span></div></div></div>
+</section>
+
+<section class="tr" id="c3"><h2>👶 3. Prénom <span class="badge ext">la fonction existait déjà</span><span class="badge new">nouveau raccourci</span></h2>
+<div class="cap"><p>On tape un prénom : son origine, sa fête, combien de fois il est dans la famille, et <b>d’où il vient</b> (parrain, marraine, grand-parent…). Avec une fiche ouverte, son prénom est déjà rempli.</p>
+<p class="old"><b>Existait déjà :</b> Graphiques → « Prénoms : la famille et la France » et la transmission des prénoms (<code>heritage-prenoms-france.js</code>).</p></div>
+<div class="demo"><div class="strip">… <span class="sq nw on">👶</span><span class="sq">📝</span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>👶 Prénom <small>Alice</small></h3><span class="x">✕</span></div>
+<div class="pb"><input class="in" value="Alice" aria-label="Prénom">
+<div class="stats"><div><span class="s muted">Fête</span><b>16 déc.</b></div><div><span class="s muted">Dans la famille</span><b>4</b></div></div>
+<p class="s"><b>Origine :</b> forme ancienne d’Adélaïde, d’un mot germanique qui veut dire « noble ».</p>
+<p class="grpl">D’où il vient</p>
+<div class="path"><span>Alice MAZAUD 1872</span>→ <span class="c">Alice LACOMBE 1901</span><small class="muted">marraine</small></div>
+<div class="path"><span>Marie-Alice DURAND 1840</span>→ <span class="c">Alice MAZAUD 1872</span><small class="muted">grand-mère</small></div></div>
+<div class="pf"><span class="btn">Ouvrir dans Graphiques →</span></div></div></div>
+</section>
+
+<section class="tr" id="c4"><h2>🔤 4. Alphabets des actes <span class="badge ext">la fonction existait déjà</span><span class="badge new">nouveau raccourci</span></h2>
+<div class="cap"><p>Pour un acte dans une autre langue ou une écriture ancienne : « Quelle langue ? », l’alphabet d’une langue, les lettres anciennes (ſ, r rond…), le petit clavier cyrillique et grec.</p>
+<p class="old"><b>Existait déjà :</b> « 🔤 Alphabets et langues des actes » (<code>heritage-alphabets.js</code>, dans Réglages → Calendrier / mesures) et les lettres anciennes de l’Aide à la lecture (<code>app-aide-lecture.js</code>). Différent de 📖 Mots anciens, qui cherche des mots.</p></div>
+<div class="demo"><div class="strip">… <span class="sq">📖</span><span class="sq nw on">🔤</span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>🔤 Alphabets des actes</h3><span class="x">✕</span></div>
+<div class="pb"><div class="seg"><span>Une langue</span><span class="on">Quelle langue ?</span><span>Cyrillique et grec</span></div>
+<input class="in" value="Szczepan" aria-label="Lettres ou mot">
+<div class="li"><b>polonais</b><small>très probable</small></div><div class="li"><span>tchèque</span><small>possible</small></div>
+<p class="grpl">Lettres anciennes</p>
+<div class="chips"><span class="chip">ſ = s long</span><span class="chip">ꝛ = r rond</span><span class="chip">ꝑ = per</span><span class="chip">ꝯ = con</span></div></div>
+<div class="pf"><span class="btn">Tout ouvrir →</span></div></div></div>
+</section>
+
+<section class="tr" id="c5"><h2>◔ 5. Fiches à compléter <span class="badge ext">la fonction existait déjà</span><span class="badge new">nouveau raccourci</span></h2>
+<div class="cap"><p>« Que manque-t-il ? » en un clic : les fiches les plus importantes à compléter d’abord (tes ancêtres directs avant les cousins). La pastille dit combien sont prioritaires.</p>
+<p class="old"><b>Existait déjà :</b> l’assistant « Que manque-t-il ? » (<code>heritage-research-gaps.js</code>) et la priorité du tableau de bord. Icône ◔ (cercle à moitié rempli) car 🧩 est déjà « Tableaux ».</p></div>
+<div class="demo"><div class="strip">… <span class="sq">⚠️<span class="bdg">12</span></span><span class="sq nw on">◔<span class="bdg">7</span></span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>◔ Fiches à compléter <small>7 prioritaires</small></h3><span class="x">✕</span></div>
+<div class="pb"><div class="li"><b>Louis DURAND</b><small>Sosa 6 · décès ?</small></div><div class="li"><b>Marie LACOMBE</b><small>Sosa 13 · naissance ?</small></div><div class="li"><b>Antoine VALOMBRE</b><small>Sosa 24 · parents ?</small></div><div class="li"><b>Rose VALOMBRE</b><small>Sosa 25 · mariage ?</small></div>
+<p class="s muted">Le plus près de toi d’abord · puis ce qui se trouve le plus facilement</p></div>
+<div class="pf"><span class="btn pri">Que manque-t-il ? →</span></div></div></div>
+</section>
+
+<section class="tr" id="c6"><h2>📎 6. Sans source <span class="badge ext">la fonction existait déjà</span><span class="badge new">nouveau raccourci</span></h2>
+<div class="cap"><p>Deux chiffres : <b>personnes</b> et <b>événements</b> sans aucune source, puis les premiers de la liste (Sosa d’abord). Un clic sur une ligne ouvre la fiche, à la bonne section.</p>
+<p class="old"><b>Existait déjà :</b> la liste « Sans source » (Sources) et le compteur du tableau de bord. Icône 📎 car 📚 est déjà « Dernière source utilisée ».</p></div>
+<div class="demo"><div class="strip">… <span class="sq">📚</span><span class="sq nw on">📎<span class="bdg blue">214</span></span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>📎 Sans source</h3><span class="x">✕</span></div>
+<div class="pb"><div class="stats"><div><b>214</b><span class="s">personnes</span></div><div><b>538</b><span class="s">événements</span></div></div>
+<div class="seg"><span class="on">Personnes</span><span>Événements</span></div>
+<div class="li"><b>Jeanne DURAND</b><small>Sosa 3</small></div><div class="li"><b>Louis DURAND</b><small>Sosa 6</small></div><div class="li"><b>Pierre MAZAUD</b><small>Sosa 8</small></div></div>
+<div class="pf"><span class="btn">Toute la liste →</span></div></div></div>
+</section>
+
+<section class="tr" id="c7"><h2>📊 7. Complétude par génération <span class="badge ext">la fonction existait déjà</span><span class="badge new">nouveau raccourci</span></h2>
+<div class="cap"><p>Une barre par génération : combien d’ancêtres sont trouvés sur combien possibles. Le bouton ouvre le vrai diagramme.</p>
+<p class="old"><b>Existait déjà :</b> le diagramme « Complétude » (📈 Diagrammes, <code>heritage-diagram-plus.js</code>).</p></div>
+<div class="demo"><div class="strip">… <span class="sq nw on">📊</span><span class="sq">📝</span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>📊 Complétude <small>depuis Paul MAZAUD</small></h3><span class="x">✕</span></div>
+<div class="pb"><div class="bars">
+<span>G2</span><span class="bar"><i style="width:100%"></i></span><span>2 / 2</span>
+<span>G3</span><span class="bar"><i style="width:100%"></i></span><span>4 / 4</span>
+<span>G4</span><span class="bar"><i style="width:88%"></i></span><span>7 / 8</span>
+<span>G5</span><span class="bar"><i style="width:69%"></i></span><span>11 / 16</span>
+<span>G6</span><span class="bar"><i style="width:44%"></i></span><span>14 / 32</span>
+<span>G7</span><span class="bar"><i class="lo" style="width:23%"></i></span><span>15 / 64</span>
+<span>G8</span><span class="bar"><i class="lo" style="width:9%"></i></span><span>11 / 128</span></div>
+<p class="s muted">Total : 64 ancêtres sur 254 (25 %)</p></div>
+<div class="pf"><span class="btn pri">Ouvrir le diagramme →</span></div></div></div>
+</section>
+
+<section class="tr" id="c8"><h2>⌨ 8. Raccourcis clavier <span class="badge ext">la fonction existait déjà</span><span class="badge new">nouveau raccourci</span></h2>
+<div class="cap"><p>Les raccourcis les plus utiles, avec une case pour chercher. « Toute la liste » ouvre la feuille F1.</p>
+<p class="old"><b>Existait déjà :</b> la liste des raccourcis (F1, ou ? hors d’une case). On pouvait déjà faire ce carré soi-même avec « ＋ Créer un carré » → commande ; ici il est tout prêt, avec un aperçu.</p></div>
+<div class="demo"><div class="strip">… <span class="sq nw on">⌨</span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>⌨ Raccourcis clavier</h3><span class="x">✕</span></div>
+<div class="pb"><input class="in" placeholder="🔎 Chercher un raccourci" aria-label="Chercher un raccourci">
+<div class="li"><span>Recherche rapide</span><small><span class="kbd">Ctrl</span> <span class="kbd">K</span></small></div>
+<div class="li"><span>Annuler</span><small><span class="kbd">Ctrl</span> <span class="kbd">Z</span></small></div>
+<div class="li"><span>Signet sur la fiche</span><small><span class="kbd">Ctrl</span> <span class="kbd">D</span></small></div>
+<div class="li"><span>Sauvegarder</span><small><span class="kbd">⌘</span> <span class="kbd">⇧</span> <span class="kbd">B</span></small></div>
+<div class="li"><span>Écran précédent</span><small><span class="kbd">Alt</span> <span class="kbd">←</span></small></div></div>
+<div class="pf"><span class="btn">Toute la liste (F1) →</span></div></div></div>
+</section>
+
+<section class="tr" id="c9"><h2>▤ 9. Densité <span class="badge ext">la fonction existait déjà</span><span class="badge new">nouveau raccourci</span></h2>
+<div class="cap"><p>Passer d’un écran aéré à un écran serré (plus de lignes visibles), sans aller dans les réglages. C’est <b>le même réglage</b> : changer ici change là-bas.</p>
+<p class="old"><b>Existait déjà :</b> Réglages → Apparence → « A2 Densité ». Proche de 🔠 Taille du texte, qui existe déjà en carré.</p></div>
+<div class="demo"><div class="strip">… <span class="sq">🔠</span><span class="sq nw on">▤</span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>▤ Densité</h3><span class="x">✕</span></div>
+<div class="pb"><div class="seg"><span>Aérée</span><span>Normale</span><span class="on">Compacte</span></div>
+<div class="li"><b>Jean MAZAUD</b><small>1841 – 1902</small></div><div class="li" style="padding:2px 8px"><b>Pierre MAZAUD</b><small>1868 – 1931</small></div><div class="li" style="padding:2px 8px"><b>Alice LACOMBE</b><small>1901 – 1987</small></div>
+<p class="s muted">Aperçu · compacte : environ 30 % de lignes en plus</p></div>
+<div class="pf"><span class="btn lk">Réglages → A2 Densité</span></div></div></div>
+</section>
+
+<section class="tr" id="c10"><h2>🎂 10. Dates à fêter (« il y a 100, 150, 200 ans ») <span class="badge ext">existait déjà en carré</span><span class="badge amp">agrandi</span></h2>
+<div class="cap"><p>Plutôt qu’un carré 🎉 de plus, le carré 🎂 qui existe devient <b>Dates à fêter</b>, comme son widget : aujourd’hui, cette semaine, ce mois-ci ; les anniversaires ronds d’ancêtres mis en avant.</p>
+<p class="old"><b>Existait déjà :</b> le carré 🎂 Anniversaires du jour (aujourd’hui seulement) et le widget « 🎂 Dates à fêter » (<code>heritage-dates-feter.js</code>) avec « il y a 150 ans », noces d’or, 🔔 rappel. Les fiches confidentielles n’y sont jamais.</p></div>
+<div class="grid">
+<div class="demo"><div class="strip">… <span class="sq nw on">🎂<span class="bdg">3</span></span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>🎂 Dates à fêter</h3><span class="x">✕</span></div>
+<div class="pb"><div class="seg"><span class="on">Aujourd’hui</span><span>Semaine</span><span>Mois</span></div>
+<div class="li ml on"><span>🎉 <b>il y a 150 ans</b> : naissance d’Émile MAZAUD</span><small>1876</small></div>
+<div class="li ml on"><span>🎉 <b>il y a 100 ans</b> : mariage de Louis VALOMBRE et Rose LACOMBE</span><small>1926</small></div>
+<div class="li ml"><span>il y a 200 ans : baptême de Jean VALOMBRE</span><small>1826</small></div>
+<div class="li ml"><span>Léa DURAND a 40 ans</span><small>vivante</small></div></div>
+<div class="pf"><span class="btn">🔔 Rappel</span><span class="btn lk">Tout le widget →</span></div></div></div>
+<div><p class="lab">En consultation 🔒</p><div class="pop"><div class="ph"><h3>🎂 Dates à fêter</h3><span class="x">✕</span></div><div class="pb">
+<div class="li ml"><span>🎉 il y a 150 ans : naissance d’Émile MAZAUD</span><small>1876</small></div>
+<div class="li ml"><span>🎉 il y a 100 ans : mariage de Louis VALOMBRE et Rose LACOMBE</span><small>1926</small></div>
+<div class="li ml"><span>il y a 200 ans : baptême de Jean VALOMBRE</span><small>1826</small></div>
+<p class="s muted">Les vivants ne sont pas montrés. Pas de 🔔.</p></div></div></div>
+</div>
+</section>
+
+<!-- ═══════════ C ═══════════ -->
+<h2 class="grp">C · Vraiment nouveau</h2>
+
+<section class="tr" id="c11"><h2>⏮ 11. Où j’en étais <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Le dernier de chaque sorte de travail, <b>un clic chacun</b> : la dernière enquête, le dernier tableau, la dernière piste, la dernière fiche, le dernier projet d’atelier, la dernière transcription. Pour reprendre le lendemain sans chercher.</p>
+<p class="old"><b>Ce qui existait :</b> 🕘 Dernières fiches ouvertes (seulement des fiches, les 10 dernières) et ⬅️ Écran précédent. Ici : un seul de chaque sorte. Gardé dans <code>genealogie-carres-donnees</code>, sur cet ordinateur.</p></div>
+<div class="demo"><div class="strip">… <span class="sq">🕘</span><span class="sq nw on">⏮</span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>⏮ Où j’en étais</h3><span class="x">✕</span></div>
+<div class="pb">
+<div class="li"><span>🔍 <b>Le père de Jean MAZAUD</b></span><small>il y a 2 h →</small></div>
+<div class="li"><span>🧩 <b>Les VALOMBRE de Saint-Aubin</b></span><small>hier →</small></div>
+<div class="li"><span>📌 <b>Registre de 1868 à revoir</b></span><small>hier →</small></div>
+<div class="li"><span>👤 <b>Pierre MAZAUD</b></span><small>il y a 10 min →</small></div>
+<div class="li"><span>📚 <b>Livret « Les DURAND »</b></span><small>lundi →</small></div>
+<div class="li"><span>✍ <b>Acte de mariage, 1868</b></span><small>lundi →</small></div></div>
+<div class="pf"><span class="btn pri">↻ Tout rouvrir comme hier</span><span class="btn lk">Oublier</span></div></div></div>
+<p class="ro">🔒 En consultation : seulement 👤 la dernière fiche regardée (jamais une personne vivante), pas les enquêtes ni l’atelier.</p>
+</section>
+
+<section class="tr" id="c12"><h2>📌 12. Pistes à vérifier, de partout <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Les pistes des <b>enquêtes</b> et les ❓ « à vérifier » des <b>tableaux</b>, ensemble, dans un seul panneau. Deux façons de faire : agrandir le carré 📌 qui existe (conseillé), ou un carré ❓ à part.</p>
+<p class="old"><b>Existait déjà :</b> 📌 Mes pistes à suivre (ouvre Enquêtes → Pistes, sans panneau ni pastille) et le ❓ de chaque tableau (pistes à vérifier de ce tableau seulement).</p></div>
+<div class="grid">
+<div class="opt"><h4>Option 1 · agrandir 📌 <span class="rec">conseillé</span></h4>
+<div class="demo"><div class="strip">… <span class="sq nw on">📌<span class="bdg">9</span></span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>📌 Pistes à suivre <small>9</small></h3><span class="x">✕</span></div>
+<div class="pb"><div class="chips"><span class="chip on">Tout 9</span><span class="chip">🔍 Enquêtes 5</span><span class="chip">🧩 Tableaux 4</span></div>
+<div class="li ml"><span>🔍 Chercher le contrat de mariage, 1868</span><small>Le père de Jean</small></div>
+<div class="li ml"><span>🧩 ❓ Pierre fils d’Antoine ?</span><small>Les VALOMBRE</small></div>
+<div class="li ml"><span>🔍 Recensement de 1872, Combelongue</span><small>Le père de Jean</small></div>
+<div class="li ml"><span>🧩 ❓ Même Louis DURAND que le témoin ?</span><small>Les DURAND</small></div></div>
+<div class="pf"><span class="btn">✓ Vérifiée</span><span class="btn lk">Enquêtes → Pistes →</span></div></div></div>
+<p class="s">Un seul carré, rien de plus dans la barre.</p></div>
+<div class="opt"><h4>Option 2 · un carré ❓ à part</h4>
+<div class="demo"><div class="strip">… <span class="sq">📌</span><span class="sq nw on">❓<span class="bdg">4</span></span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>❓ À vérifier, tous tableaux <small>4</small></h3><span class="x">✕</span></div>
+<div class="pb"><div class="li ml"><span>❓ Pierre fils d’Antoine ?</span><small>Les VALOMBRE</small></div>
+<div class="li ml"><span>❓ Même Louis DURAND que le témoin ?</span><small>Les DURAND</small></div></div></div></div>
+<p class="s">Deux carrés proches (📌 et ❓), et ❓ ressemble au « ? » de l’aide.</p></div>
+</div>
+</section>
+
+<section class="tr" id="c13"><h2>🙈 13. Cacher les vivants à l’écran <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Un clic, et <b>partout à l’écran</b> les personnes vivantes deviennent floues (ou « Personne vivante ») : noms, dates, photos. Pour montrer ton écran à quelqu’un, faire une capture, travailler dans le train. Un bandeau reste en haut tant que c’est allumé. Rien n’est changé dans la base, rien n’est envoyé.</p>
+<p class="old"><b>Ce qui existait :</b> les vivants cachés <b>dans les exports</b> et en mode consultation 🔒 (là, toujours cachés : le carré n’y sert pas). Rien pour l’écran de tous les jours.</p></div>
+<div class="grid">
+<div><p class="lab">Allumé : flou (conseillé)</p>
+<div class="app"><div class="banner">🙈 Vivants cachés à l’écran <span class="btn">Montrer</span></div>
+<div class="appb"><div class="prow"><span class="ph0"></span><div><b>Pierre MAZAUD</b><small>1868 – 1931 · Combelongue</small></div></div>
+<div class="prow"><span class="ph0 blur"></span><div class="blur"><b>Léa DURAND</b><small>née en 1986 · Mas-Rouge</small></div></div>
+<div class="prow"><span class="ph0"></span><div><b>Alice LACOMBE</b><small>1901 – 1987</small></div></div>
+<div class="prow"><span class="ph0 blur"></span><div class="blur"><b>Hugo MAZAUD</b><small>né en 2012</small></div></div></div></div></div>
+<div><p class="lab">Allumé : remplacé par un texte</p>
+<div class="app"><div class="banner">🙈 Vivants cachés à l’écran <span class="btn">Montrer</span></div>
+<div class="appb"><div class="prow"><span class="ph0"></span><div><b>Pierre MAZAUD</b><small>1868 – 1931 · Combelongue</small></div></div>
+<div class="prow"><span class="ph0" style="background:var(--grey-bg)"></span><div class="liv"><b>Personne vivante</b><small>—</small></div></div>
+<div class="prow"><span class="ph0"></span><div><b>Alice LACOMBE</b><small>1901 – 1987</small></div></div>
+<div class="prow"><span class="ph0" style="background:var(--grey-bg)"></span><div class="liv"><b>Personne vivante</b><small>—</small></div></div></div></div></div>
+<div><p class="lab">Le carré</p>
+<div class="demo" style="align-items:flex-start"><div class="strip"><span class="sq nw">🙈</span><span class="s">éteint</span></div>
+<div class="strip"><span class="sq nw on">🙈</span><span class="s">allumé (bleu en dessous)</span></div>
+<span class="tip">Cacher les vivants à l’écran (un clic pour montrer à nouveau)</span>
+<p class="s">Un survol d’une ligne floue ne la montre <b>pas</b> : il faut éteindre. Les captures 📸 et l’impression 🖨 suivent le même choix.</p></div></div>
+</div>
+</section>
+
+<section class="tr" id="c14"><h2>🌙 14. Phase de la lune <span class="badge new">nouveau carré</span><span class="badge ext">calcul existait déjà</span></h2>
+<div class="cap"><p>La lune d’aujourd’hui, d’une date qu’on tape, et celle des grands jours de la famille. Calculée sur ton ordinateur, sans internet.</p>
+<p class="old"><b>Existait déjà :</b> le calcul (<code>app-lune-core.js</code>), le bloc de fiche « 🌒 La Lune et le ciel » et « 🌙 La lune » de l’enquête photo. Le carré ajoute « aujourd’hui » et « une date au choix ».</p></div>
+<div class="demo"><div class="strip">… <span class="sq">🕰</span><span class="sq nw on">🌙</span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>🌙 La lune</h3><span class="x">✕</span></div>
+<div class="pb"><div class="moonrow moon"><svg viewBox="0 0 100 100" role="img" aria-label="Premier croissant, 43 % éclairée"><circle cx="50" cy="50" r="40" fill="var(--moon-d)" stroke="var(--ink)" stroke-width="2"/><path d="M50 10 A40 40 0 0 1 50 90 A5.6 40 0 0 0 50 10Z" fill="var(--moon-l)" stroke="var(--ink)" stroke-width="1"/></svg>
+<div><b>Aujourd’hui, 16 décembre 2026</b><br>🌒 Premier croissant · 7 jours<br><span class="s muted">43 % éclairée · pleine lune le 24</span></div></div>
+<p class="grpl">Une autre date</p><input class="in" value="12/05/1868" aria-label="Date">
+<p class="s">🌖 Gibbeuse décroissante, 71 % éclairée</p>
+<p class="grpl">Dans la famille</p>
+<div class="li ml"><span>🌕 Mariage de Paul DURAND et Alice LACOMBE</span><small>6 juin 1925</small></div>
+<div class="li ml"><span>🌖 Naissance de Pierre MAZAUD</span><small>12 mai 1868</small></div></div>
+<div class="pf"><span class="btn lk">Les éclipses vues par la famille →</span></div></div></div>
+</section>
+
+<section class="tr" id="c15"><h2>💬 15. Citation de famille <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Une phrase tirée de <b>tes</b> récits, lettres et notes, une par jour (ou ↻ une autre). Le lien ↗ ouvre la fiche d’où elle vient. Jamais une phrase d’une personne vivante, ni d’une fiche confidentielle.</p>
+<p class="old"><b>Ce qui existait :</b> 💡 L’astuce du jour (des astuces de l’app, pas tes textes) et les citations dans les faire-part.</p></div>
+<div class="demo"><div class="strip">… <span class="sq">💡</span><span class="sq nw on">💬</span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>💬 Citation de famille <small>16 déc.</small></h3><span class="x">✕</span></div>
+<div class="pb"><p class="quote">« Les blés sont beaux cette année, dis à la mère que je rentrerai pour la moisson. »</p>
+<p class="s">— <b>Jean MAZAUD</b>, lettre à sa sœur, 1916 <span class="btn lk">↗ la lettre</span></p></div>
+<div class="pf"><span class="btn">↻ Une autre</span><span class="btn lk">⚙ Où chercher</span></div></div></div>
+<p class="ro">🔒 En consultation : seulement des textes de personnes décédées et non confidentielles (comme toujours). Le lien ↗ ouvre la fiche en lecture.</p>
+</section>
+
+<!-- ═══════════ D ═══════════ -->
+<h2 class="grp">D · En partie nouveau</h2>
+
+<section class="tr" id="c16"><h2>№ 16. Numéro Sosa → personne <span class="badge new">nouveau carré</span><span class="badge ext">l’inverse existait déjà</span></h2>
+<div class="cap"><p>On tape un numéro, on voit la personne <b>et le chemin</b> pour y arriver (père, mère, père…). Un clic ouvre la fiche. Si la place est vide : « pas encore trouvé », avec l’enfant connu.</p>
+<p class="old"><b>Existait déjà :</b> le numéro Sosa <b>sur la fiche</b> (personne → numéro), <code>sosa:13</code> dans 🔎 Tout chercher, et le calcul numéro → personne dans les éventails à imprimer. Icône № car 🔢 est déjà « Âge rapide ».</p></div>
+<div class="demo"><div class="strip">… <span class="sq">🏠</span><span class="sq nw on">№</span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>№ Numéro Sosa</h3><span class="x">✕</span></div>
+<div class="pb"><input class="in" value="13" aria-label="Numéro Sosa">
+<div class="li on"><b>Marie LACOMBE</b><small>1859 – 1934 →</small></div>
+<p class="s muted">Génération 4 (Sosa 8 à 15) · arrière-grand-mère</p>
+<div class="path"><span>1 Paul MAZAUD</span>→ mère <span>3 Jeanne DURAND</span>→ père <span>6 Louis DURAND</span>→ mère <span class="c">13 Marie LACOMBE</span></div>
+<div class="chips"><span class="chip">↑ son père : 26</span><span class="chip">↑ sa mère : 27</span><span class="chip">↓ son enfant : 6</span></div></div>
+<div class="pf"><span class="btn pri">Ouvrir la fiche</span></div></div></div>
+</section>
+
+<section class="tr" id="c17"><h2>🗑 17. Corbeille, toutes ensemble <span class="badge new">nouveau carré</span><span class="badge ext">les corbeilles existaient déjà</span></h2>
+<div class="cap"><p>Les corbeilles sont éparpillées : diagrammes, projets de l’atelier, doublons fusionnés… Ce carré les rassemble : on voit ce qui a été jeté, <b>↺ Remettre</b> en un clic, et combien de jours il reste.</p>
+<p class="old"><b>Existait déjà :</b> 🗑 Corbeille des diagrammes (30 jours, vidée toute seule), corbeille des projets de recherche, 🗑 Corbeille des doublons d’images, et la partie « Corbeille » de 🔎 Tout chercher.</p></div>
+<div class="demo"><div class="strip">… <span class="sq">↶</span><span class="sq nw on">🗑<span class="bdg blue">7</span></span><span class="sq">?</span></div>
+<div class="pop w"><div class="ph"><h3>🗑 Corbeille <small>7 choses</small></h3><span class="x">✕</span></div>
+<div class="pb"><div class="chips"><span class="chip on">Tout 7</span><span class="chip">📈 Diagrammes 3</span><span class="chip">📚 Atelier 1</span><span class="chip">👯 Doublons 2</span><span class="chip">🔍 Enquêtes 1</span></div>
+<div class="li"><span>📈 Éventail des MAZAUD</span><small>il y a 3 j · reste 27 j</small><span class="btn">↺</span></div>
+<div class="li"><span>📈 Roue de l’année</span><small>il y a 26 j · reste 4 j</small><span class="btn">↺</span></div>
+<div class="li"><span>👯 Fusion : 2 photos de Jean MAZAUD</span><small>il y a 1 j</small><span class="btn">↺</span></div>
+<div class="li"><span>📚 Brouillon « Les LACOMBE »</span><small>il y a 9 j · reste 21 j</small><span class="btn">↺</span></div></div>
+<div class="pf"><span class="btn dg">Vider la corbeille…</span><span class="s muted">Gardé 30 jours, puis effacé tout seul</span></div></div></div>
+<p class="ro">🔒 En consultation et pour un invité : pas de carré 🗑 (comme dans 🔎 Tout chercher).</p>
+</section>
+
+<section class="tr" id="c18"><h2>📛 18. Prénom du jour : qui le porte dans la famille <span class="badge amp">amélioré</span><span class="badge new">nouveau carré</span></h2>
+<div class="cap"><p>Le prénom fêté aujourd’hui, et <b>toutes</b> les personnes de la famille qui le portent (premier ou deuxième prénom). Au départ : seulement les <b>personnes décédées</b> ; les vivants s’ajoutent si tu coches, et <b>jamais</b> en consultation.</p>
+<p class="old"><b>Existait déjà :</b> le saint du jour (<code>heritage-calendar-more.js</code>) et le widget « Prénom et saint du jour » : les personnes <b>nées ou baptisées ce jour-là</b>, et combien parmi elles portent le prénom. Pas encore la liste de tous ceux qui le portent.</p></div>
+<div class="grid">
+<div class="demo"><div class="strip">… <span class="sq">👶</span><span class="sq nw on">📛<span class="bdg blue">3</span></span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>📛 Prénom du jour <small>16 décembre</small></h3><span class="x">✕</span></div>
+<div class="pb"><p style="margin:0;font-size:18px"><b>Alice</b></p>
+<p class="grpl">Dans la famille · 3</p>
+<div class="li"><b>Alice MAZAUD</b><small>1872 – 1950</small></div>
+<div class="li"><b>Alice LACOMBE</b><small>1901 – 1987</small></div>
+<div class="li"><b>Marie-Alice DURAND</b><small>1840 – 1911 · 2ᵉ prénom</small></div>
+<label class="chk"><i>☐</i> Montrer aussi les vivants (1)</label></div>
+<div class="pf"><span class="btn lk">👶 Tout sur ce prénom</span></div></div></div>
+<div><p class="lab">Et dans le widget du tableau de bord</p>
+<div class="app"><div class="apph">Prénom et saint du jour</div><div class="appb"><p style="margin:0"><b>16 décembre</b> : Alice</p>
+<p class="s muted">Nés ou baptisés ce jour : Jean VALOMBRE (1826)</p>
+<p class="s" style="border-top:1.5px dashed var(--line);padding-top:6px"><span class="tag">nouveau</span> <b>Portent ce prénom :</b> Alice MAZAUD, Alice LACOMBE, Marie-Alice DURAND</p></div></div></div>
+</div>
+</section>
+
+<!-- ═══════════ OÙ ═══════════ -->
+<h2 class="grp">Où on les trouve</h2>
+<section class="tr" id="ou"><h2>⋯ Dans « ⋯ », dans les réglages, sur un téléphone</h2>
+<div class="cap"><p>Les nouveaux carrés rejoignent les <b>groupes qui existent</b> (Heure, Affichage, Fiches, Outils, Échéances et alertes, Découvrir, Mon travail, Aller vite…). On les coche dans Réglages → Apparence → « Boutons en haut à droite », avec « 🔎 Chercher un bouton », le choix du groupe, ⠿ pour ranger. Sur un écran étroit, ceux qui ne tiennent pas passent dans ⋯.</p></div>
+<div class="grid">
+<div><p class="lab">Réglages → Apparence → Boutons en haut à droite</p>
+<div class="tools"><input class="in" placeholder="🔎 Chercher un bouton" aria-label="Chercher un bouton"><span class="btn">Tous les groupes ▾</span><span class="btn">☑ Tout cocher</span><span class="btn">☐ Tout décocher</span></div>
+<div class="order">
+<div class="orow"><span>⠿</span><span class="n">14</span><span>☑</span><span>💾</span><b>Sauvegarder maintenant <span class="tag o">amélioré</span></b><span class="g">Outils</span></div>
+<div class="orow nw"><span>⠿</span><span class="n">15</span><span>☐</span><span>🔎</span><b>Tout chercher <span class="tag g">raccourci</span></b><span class="g">Aller vite</span></div>
+<div class="orow nw"><span>⠿</span><span class="n">16</span><span>☐</span><span>№</span><b>Numéro Sosa → personne <span class="tag">nouveau</span></b><span class="g">Aller vite</span></div>
+<div class="orow nw"><span>⠿</span><span class="n">17</span><span>☑</span><span>🙈</span><b>Cacher les vivants à l’écran <span class="tag">nouveau</span></b><span class="g">Affichage</span></div>
+<div class="orow nw"><span>⠿</span><span class="n">18</span><span>☐</span><span>▤</span><b>Densité <span class="tag g">raccourci</span></b><span class="g">Affichage</span></div>
+<div class="orow nw"><span>⠿</span><span class="n">19</span><span>☐</span><span>⏮</span><b>Où j’en étais <span class="tag">nouveau</span></b><span class="g">Mon travail</span></div>
+<div class="orow nw"><span>⠿</span><span class="n">20</span><span>☐</span><span>🌙</span><b>Phase de la lune <span class="tag">nouveau</span></b><span class="g">Heure</span></div>
+<div class="orow nw"><span>⠿</span><span class="n">21</span><span>☐</span><span>💬</span><b>Citation de famille <span class="tag">nouveau</span></b><span class="g">Découvrir</span></div>
+<div class="orow nw"><span>⠿</span><span class="n">22</span><span>☐</span><span>🗑</span><b>Corbeille <span class="tag">nouveau</span></b><span class="g">Outils</span></div>
+<div class="orow"><span>⠿</span><span class="n">23</span><span>☑</span><span>?</span><b>Aide : la FAQ et « Je veux faire »</b><span class="g">Déjà là</span></div>
+</div>
+<p class="s muted" style="margin-top:6px">Les autres (👶 🔤 ◔ 📎 📊 ⌨ 📛) sont dans leurs groupes, plus bas. Bleu = nouveau. Gardé dans <code>genealogie-topbar-buttons</code>.</p></div>
+<div><p class="lab">Le menu ⋯ (place manquante)</p>
+<div class="demo"><div class="strip">… <span class="sq">📝</span><span class="sq more on">⋯<span class="bdg">9</span></span><span class="sq">?</span></div>
+<div class="pop"><div class="ph"><h3>⋯ Plus de boutons</h3><span class="x">✕</span></div>
+<div class="pb"><input class="in" placeholder="🔎 Chercher un bouton" aria-label="Chercher un bouton">
+<p class="grpl">Affichage</p><div class="li on"><span>🙈 Cacher les vivants à l’écran</span></div>
+<p class="grpl">Échéances et alertes</p><div class="li"><span>📌 Pistes à suivre</span><small><span class="bdg" style="position:static">9</span></small></div>
+<p class="grpl">Aller vite</p><div class="li"><span>🔎 Tout chercher</span></div><div class="li"><span>№ Numéro Sosa</span></div>
+<p class="grpl">Mon travail</p><div class="li"><span>⏮ Où j’en étais</span></div></div>
+<div class="pf"><span class="btn lk">⚙ Ranger les boutons…</span></div></div></div></div>
+</div>
+<p class="lab" style="margin-top:26px">Sur un téléphone (390 px de large)</p>
+<div class="grid">
+<div class="phone"><div class="ptop"><span class="sq">☰</span><b>🌳 LCNDA</b><span class="sq on">🙈</span><span class="sq more">⋯<span class="bdg">9</span></span><span class="sq">?</span></div>
+<div class="banner" style="border-width:0 0 2px">🙈 Vivants cachés <span class="btn">Montrer</span></div>
+<div class="pin"><div class="pop"><div class="ph"><h3>⋯ Plus de boutons</h3><span class="x">✕</span></div>
+<div class="pb"><input class="in" placeholder="🔎 Chercher un bouton" aria-label="Chercher un bouton">
+<p class="grpl">Heure</p><div class="li"><span>🌙 Phase de la lune</span><small>🌒</small></div>
+<p class="grpl">Échéances et alertes</p><div class="li"><span>💾 Sauvegarder maintenant</span><small><span class="bdg dot" style="position:static;display:inline-block"></span></small></div><div class="li"><span>📌 Pistes à suivre</span><small>9</small></div>
+<p class="grpl">Aller vite</p><div class="li"><span>⏮ Où j’en étais</span></div><div class="li"><span>№ Numéro Sosa</span></div></div>
+<div class="pf"><span class="btn lk">⚙ Ranger les boutons…</span></div></div></div></div>
+<div class="phone"><div class="ptop"><span class="sq">☰</span><b>🌳 LCNDA</b><span class="sq on">№</span><span class="sq more">⋯</span><span class="sq">?</span></div>
+<div class="pin"><div class="pop"><div class="ph"><h3>№ Numéro Sosa</h3><span class="x">✕</span></div>
+<div class="pb"><input class="in" value="13" aria-label="Numéro Sosa"><div class="li on"><b>Marie LACOMBE</b><small>1859 – 1934 →</small></div>
+<div class="path"><span>1 Paul</span>→ <span>3 Jeanne</span>→ <span>6 Louis</span>→ <span class="c">13 Marie</span></div></div>
+<div class="pf"><span class="btn pri">Ouvrir la fiche</span></div></div>
+<p class="s muted">Sur un téléphone, le panneau prend toute la largeur (8 px de chaque côté), comme aujourd’hui. Les carrés marqués « mobile » restent à côté de « ? ».</p></div></div>
+</div>
+</section>
+
+<!-- ═══════════ PAS PROPOSÉ ═══════════ -->
+<section class="tr" id="non"><h2>⛔ Ce que je ne propose pas, exprès</h2>
+<div class="never"><h3>Rien en ligne, rien d’intrusif</h3><ul>
+<li>Pas de lune, de citation ou de prénom chargés d’un site : tout est calculé ou lu dans ta généalogie.</li>
+<li>Pas de 🙈 « cacher les vivants » enregistré sur un serveur ou partagé : c’est ton écran, ton choix.</li>
+<li>Pas de carré qui s’allume tout seul : les nouveaux sont cachés au départ.</li>
+<li>Pas de personne vivante ni de fiche confidentielle en consultation ou pour un invité, dans aucun carré.</li></ul></div>
+</section>
+
+<!-- ═══════════ À DÉCIDER ═══════════ -->
+<section class="tr" id="choix"><h2>❓ À décider</h2><p class="sub">Le choix <span class="rec">conseillé</span> est celui que je ferais si tu ne dis rien.</p>
+<div class="tblw"><table class="tbl"><thead><tr><th>Sujet</th><th>Choix</th></tr></thead><tbody>
+<tr><td>💾 1. Seuils de la sauvegarde</td><td><ul><li><span class="rec">7 jours → orange, 30 jours → rouge (conseillé)</span></li><li>3 jours → orange, 14 jours → rouge (pour qui travaille tous les jours)</li><li>Seuils réglables dans Réglages → Sauvegarde, 7 / 30 au départ</li></ul></td></tr>
+<tr><td>📌 12. Pistes de partout</td><td><ul><li><span class="rec">Agrandir le carré 📌 : panneau, pastille, filtres Enquêtes / Tableaux (conseillé)</span></li><li>Un nouveau carré ❓ à part (seulement les tableaux)</li></ul></td></tr>
+<tr><td>🙈 13. Cacher les vivants : comment</td><td><ul><li><span class="rec">Flou (on voit qu’il y a quelqu’un, la mise en page ne bouge pas) (conseillé)</span></li><li>Remplacé par « Personne vivante » (plus sûr pour une capture, mais les listes changent de taille)</li></ul></td></tr>
+<tr><td>🙈 13. Après avoir fermé l’app</td><td><ul><li><span class="rec">Reste allumé jusqu’à ce qu’on l’éteigne, gardé sur cet ordinateur (conseillé : on ne se fait pas surprendre)</span></li><li>S’éteint à la fermeture</li></ul></td></tr>
+<tr><td>💬 15. Où chercher les citations</td><td><ul><li><span class="rec">Récits et lettres (transcriptions comprises) de personnes décédées (conseillé)</span></li><li>+ les notes des fiches (plus de choix, mais des notes de travail peuvent sortir)</li><li>Seulement les phrases que tu marques ⭐ « citation »</li></ul></td></tr>
+<tr><td>🗑 17. Combien de temps on garde</td><td><ul><li><span class="rec">30 jours partout, comme les diagrammes aujourd’hui (conseillé)</span></li><li>90 jours</li><li>Jusqu’à ce qu’on vide soi-même</li></ul></td></tr>
+<tr><td>📛 18. Les vivants dans « Prénom du jour »</td><td><ul><li><span class="rec">Décédés seulement au départ, case pour ajouter les vivants, jamais en consultation (conseillé)</span></li><li>Tout le monde au départ</li></ul></td></tr>
+<tr><td>🎂 10. Dates à fêter</td><td><ul><li><span class="rec">Agrandir le carré 🎂 qui existe (conseillé)</span></li><li>Un carré 🎉 en plus</li></ul></td></tr>
+<tr><td>▦ Lesquels montrés au départ</td><td><ul><li><span class="rec">Aucun : tu choisis dans Réglages → Apparence (conseillé). Seul 💾 change, s’il est déjà montré.</span></li><li>🔎 Tout chercher et ⏮ Où j’en étais montrés au départ</li></ul></td></tr>
+</tbody></table></div></section>
+</div></body></html>
