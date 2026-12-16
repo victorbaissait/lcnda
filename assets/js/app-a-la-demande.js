@@ -10,7 +10,7 @@
  *     Seul app-jeu.js (le Jeu : oie, serpents, petits chevaux) reste dans index.php : il appelle LCNDA_LAZY.load('jeux')
  *     en ouvrant le Jeu (« On prépare les jeux… »), puis redessine sa colonne. Personne d'autre ne s'en sert.
  *   - cartons2 : les niveaux de la partie 2 du 📦 Pousse-cartons (≈ 1 820), demandés par app-jeu-cartons2.js au premier passage en partie 2.
- *   - cartons3 : les niveaux de la partie 3 du 📦 Pousse-cartons (≈ 1 780), demandés par app-jeu-cartons3.js au premier passage en partie 3.
+ *   - cartons3 : les niveaux de la partie 3 du 📦 Pousse-cartons (≈ 2 450), demandés par app-jeu-cartons3.js au premier passage en partie 3.
  *
  *  ⚠️ Un fichier d'un groupe modifié : incrémenter son ?v= ICI (plus dans index.php).
  *  Essai : tests/test-chargement-perf.js (« modules à la demande »).
@@ -33,7 +33,7 @@
             'app-jeu-casse-tete3-moteur.js?v=2', 'app-jeu-casse-tete3.js?v=2', 'app-jeu-casse-tete3b.js?v=1',
             'app-jeu-casse-tete4a-moteur.js?v=1', 'app-jeu-casse-tete4a.js?v=1',
             'app-jeu-casse-tete4b-moteur.js?v=1', 'app-jeu-casse-tete4b.js?v=1',
-            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=3', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=1', 'app-jeu-defis.js?v=6', 'app-jeu-defis2.js?v=1',
+            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=4', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=2', 'app-jeu-defis.js?v=7', 'app-jeu-defis2.js?v=1',
             'app-jeu-famille2-moteur.js?v=2', 'app-jeu-famille2.js?v=1', 'app-jeu-famille2b.js?v=1',
             'app-jeu-famille3-moteur.js?v=1', 'app-jeu-famille3.js?v=1', 'app-jeu-famille3b.js?v=1', 'app-jeu-quiz-oeuvres.js?v=1',
             'app-jeu-plateau3-hex-moteur.js?v=1', 'app-jeu-plateau3-hex.js?v=1', 'app-jeu-plateau3-fanorona-moteur.js?v=1', 'app-jeu-plateau3-fanorona.js?v=1',
@@ -49,8 +49,8 @@
         ],
         // 📦 les 1 820 niveaux de la partie 2 du Pousse-cartons : au premier passage en partie 2 (app-jeu-cartons2.js : ensure())
         cartons2: ['app-jeu-cartons2-niveaux.js?v=2'],
-        // 📦 les 1 780 niveaux de la partie 3 du Pousse-cartons : au premier passage en partie 3 (app-jeu-cartons3.js : ensure())
-        cartons3: ['app-jeu-cartons3-niveaux.js?v=2']
+        // 📦 les 2 450 niveaux de la partie 3 du Pousse-cartons : au premier passage en partie 3 (app-jeu-cartons3.js : ensure())
+        cartons3: ['app-jeu-cartons3-niveaux.js?v=3']
     };
     var base = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/[^/]*$/, '') : 'assets/js/'; })();
     var files = {}, groups = {};

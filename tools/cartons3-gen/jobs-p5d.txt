@@ -1,0 +1,10 @@
+# phase 5, fin du chapitre 16 (relance après redémarrage du conteneur) : triplets les plus rapides, graine 504
+# arrêtées dès 150/150 au chapitre 16 (les dernières tâches de cette liste n'ont pas tourné ou pas jusqu'au bout)
+LONG tourniquet+gardien+reflet 503 4 0.6 1.8 150
+LONG tourniquet+gardien+reflet 504 4 0.6 1.8 150
+LONG chrono+gardien+reflet 504 4 0.6 1.8 150
+LONG chrono+tourniquet+reflet 504 4 0.6 1.8 150
+LONG fusion+tourniquet+gardien 504 4 0.6 1.8 150
+LONG fusion+tourniquet+reflet 504 4 0.6 1.8 150
+LONG fusion+gardien+reflet 504 4 0.6 1.8 150
+LONG chrono+tapis+gardien 504 4 0.6 1.8 150

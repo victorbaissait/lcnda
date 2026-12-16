@@ -109,3 +109,5 @@ d'autres salles. Une fois la partie 3 publiée, n'ajouter des niveaux qu'**à la
   donne l'identifiant quand il diffère du rang. Le test vérifie l'empreinte de ces 1 780 niveaux.
 - Tâches : `./run3.sh jobs-p5.txt 4`. Le préfixe `LONG` (C3_LONG=1) donne aux mélanges une montée longue (250 mutations, salles
   serrées) au-dessus de x = 1, comme pour la fuite et le reflet seuls.
+- Fin du chapitre 16 (après un redémarrage du conteneur) : `./run3.sh jobs-p5d.txt 4` (graine 504 et `tourniquet+gardien+reflet 503`),
+  arrêté dès 150/150 au chapitre 16 ; les autres triplets (tapis+fragile+gardien…) ne sortent presque jamais.

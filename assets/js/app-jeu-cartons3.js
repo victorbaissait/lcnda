@@ -50,7 +50,7 @@
             tip: 'Ton reflet fait les mêmes pas que toi, en miroir : quand tu vas à gauche, il va à droite.'},
     };
     const MECH_ORDER = ['chrono', 'fusion', 'tapis', 'tourniquet', 'fragile', 'fuite', 'gardien', 'reflet'];
-    const TOTAL_TXT = '1 780';
+    const TOTAL_TXT = '2 450';
 
     /* ═════════ les chapitres et les niveaux ═════════ */
     const chapters = () => (E()?.CHAPTERS || []).map(c => ({...c, title: i18n(c.name, CTX)}));
@@ -62,7 +62,7 @@
     /** un identifiant valable ; avant le chargement des niveaux, on garde un identifiant bien formé (il sera vérifié au départ) */
     const cleanId = id => (loaded() ? (level(id) ? id : first()) : ID_RE.test(String(id || '')) ? String(id) : FIRST);
     let loading = null;
-    /** les niveaux (≈ 1 780) se chargent à la demande, une seule fois : → Promise<bool> */
+    /** les niveaux (≈ 2 450) se chargent à la demande, une seule fois : → Promise<bool> */
     function ensure() {
         if (loaded()) return Promise.resolve(true);
         const LZ = window.LCNDA_LAZY;
