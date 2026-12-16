@@ -35,6 +35,7 @@ require_once __DIR__ . '/blocs_enquetes3.php'; // 🧱 blocs d'enquête, 3e sér
 require_once __DIR__ . '/blocs_fiches3.php'; // 📒 blocs des fiches, 3e série : mot d'époque, la vie d'un jour, chanson ou poème, source à lire, questions pour aller plus loin, remerciements et crédits
 require_once __DIR__ . '/blocs_modeles3.php'; // 🧩 pièces des modèles de blocs, 3e série : photo numérotée, âges et durées calculés
 require_once __DIR__ . '/blocs_succ.php'; // ⚖️ bloc partagé « Dossier de succession » (enquête et fiches)
+require_once __DIR__ . '/enquete_modeles.php'; // 🗂 modèles d'enquête et blocs du lot 7 (démarches, sources par série, personnes impliquées, limites, fiche matricule…)
 require_once __DIR__ . '/fiches_plus.php'; // 📒 Fiches, 10 blocs de plus (recette, objet, lettre, chiffres clés, arbre, chronologie mondiale, carte, notes, le saviez-vous, audio / vidéo)
 
 function enqp_ensure(PDO $pdo): void
@@ -53,6 +54,7 @@ function enqp_ensure(PDO $pdo): void
     $pdo->exec("CREATE INDEX IF NOT EXISTS idx_inv_neg_media ON investigation_negative_media(media_id)");
     $cols = array_column($pdo->query('PRAGMA table_info(investigation_negatives)')->fetchAll(PDO::FETCH_ASSOC), 'name');
     if (!in_array('folder_path', $cols, true)) { $pdo->exec("ALTER TABLE investigation_negatives ADD COLUMN folder_path TEXT NOT NULL DEFAULT ''"); }
+    if (!in_array('why', $cols, true)) { $pdo->exec("ALTER TABLE investigation_negatives ADD COLUMN why TEXT NOT NULL DEFAULT ''"); } // ❓ pourquoi rien (heritage-enquete-modeles.js : ENQP_NEG_WHY)
     // 🧩 la page à la carte : un texte JSON par enquête (heritage-enquete-perso.js)
     $cols = array_column($pdo->query('PRAGMA table_info(investigation_extras)')->fetchAll(PDO::FETCH_ASSOC), 'name');
     if (!in_array('perso', $cols, true)) { $pdo->exec("ALTER TABLE investigation_extras ADD COLUMN perso TEXT NOT NULL DEFAULT ''"); }
@@ -115,10 +117,12 @@ function enqp_perso_store(PDO $pdo, int $id, array $perso): void
  *    relus dans la base, notes vocales seulement dans leur dossier. En consultation, enqp_custom_kiosk masque les vivants et
  *    les fiches confidentielles. Les tâches datées et les réponses attendues ont leur rappel (enqp_reminders_sync). ── */
 const ENQP_NEW_KINDS = ['map', 'query', 'excerpt', 'grid', 'kanban', 'sched', 'mail', 'chrono', 'ptree', 'htree', 'inv', 'voice', 'sketch'];
-const ENQP_CUSTOM_KINDS = ['text', 'list', 'budget', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', 'mine', ...ENQP_NEW_KINDS, ...ENQP3_E, ...ENQP5_E, ...ENQ7_E, ...ENQ7_SHARE_E, ...FP_E, ...SD_E, ...ENQ8_KINDS, ...BF3_KINDS, ...BM3_KINDS];
-const ENQP_PART_KINDS = ['text', 'list', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', ...ENQP_NEW_KINDS, ...ENQP3_E, 'datecalc', ...ENQP5_E, ...ENQ7_SHARE_E, ...FP_E, ...ENQ8_PART, ...BF3_PART, ...BM3_PART]; // + 🔢 ◧ 🎞 ❓ partagés depuis les Fiches (🎞 reste hors des composés)
+const ENQP_CUSTOM_KINDS = ['text', 'list', 'budget', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', 'mine', ...ENQP_NEW_KINDS, ...ENQP3_E, ...ENQP5_E, ...ENQ7_E, ...ENQ7_SHARE_E, ...FP_E, ...SD_E, ...ENQ8_KINDS, ...BF3_KINDS, ...BM3_KINDS, ...ENQM_KINDS];
+const ENQP_PART_KINDS = ['text', 'list', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', ...ENQP_NEW_KINDS, ...ENQP3_E, 'datecalc', ...ENQP5_E, ...ENQ7_SHARE_E, ...FP_E, ...ENQ8_PART, ...BF3_PART, ...BM3_PART, ...ENQM_PART]; // + 🔢 ◧ 🎞 ❓ partagés depuis les Fiches (🎞 reste hors des composés)
 // dans une fiche : pas de frise, galerie ni liens (ceux des Fiches), ni ce qui ne sert qu'à une enquête (compteur, kanban, échéancier, courriers, temps)
-const ENQP_FICHE_KINDS = ['text', 'table', 'fields', 'qa', 'compose', 'mine', 'map', 'query', 'excerpt', 'grid', 'ptree', 'htree', 'inv', 'voice', 'sketch', ...ENQP3_F, ...ENQP5_F, ...ENQ7_F, ...ENQ7_SHARE_F, ...FP_F, ...SD_F, ...ENQ8_KINDS, ...BF3_KINDS, ...BM3_KINDS];
+const ENQP_FICHE_KINDS = ['text', 'table', 'fields', 'qa', 'compose', 'mine', 'map', 'query', 'excerpt', 'grid', 'ptree', 'htree', 'inv', 'voice', 'sketch', ...ENQP3_F, ...ENQP5_F, ...ENQ7_F, ...ENQ7_SHARE_F, ...FP_F, ...SD_F, ...ENQ8_KINDS, ...BF3_KINDS, ...BM3_KINDS, ...ENQM_KINDS];
+// ❓ « Recherches sans résultat » : pourquoi rien (registre lacunaire, illisible, mauvaise commune, dates incompatibles, pas encore en ligne, autre)
+const ENQP_NEG_WHY = ['', 'gap', 'illegible', 'wrong_place', 'dates', 'not_online', 'other'];
 const ENQP_COL_TYPES = ['text', 'number', 'date', 'check', 'choice', 'person', 'link'];
 const ENQP_LETTER_ACTS = ['naissance', 'bapteme', 'mariage', 'deces', 'sepulture', 'autre'];
 const ENQP_AUDIO_RE = '~^enquetes-audio/(?:enq|fiche)\d{1,9}-[a-f0-9]{16}\.(?:webm|ogg|m4a)$~';
@@ -381,6 +385,7 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
             break;
         }
         default:
+            if (in_array($kind, ENQM_KINDS, true)) { enqm_one($c, $out, $media); break; } // 🗂 lot 7 (lib/enquete_modeles.php)
             if (in_array($kind, BM3_KINDS, true)) { bm3_one($c, $out, $media); break; } // 🧩 pièces des modèles, 3e série (lib/blocs_modeles3.php)
             if (in_array($kind, BF3_KINDS, true)) { bf3_one($c, $out, $media); break; } // 📒 blocs des fiches, 3e série (lib/blocs_fiches3.php)
             if (in_array($kind, ENQ8_KINDS, true)) { enq8_one($pdo, $c, $out, $media, $host); break; } // 🧱 3e série (lib/blocs_enquetes3.php)
@@ -447,6 +452,7 @@ function enqp_custom_fix(PDO $pdo, array $list, array $refs): array
             foreach ($c['nodes'] as &$n) { foreach ($n['ev'] as &$e) { if ($e['k'] === 'media') { $r = $rows[$e['ref']] ?? null; if (!$r) { $e['k'] = ''; $e['ref'] = 0; $e['n'] = ''; } elseif ($e['n'] === '') { $e['n'] = mb_substr((string) $r['title'], 0, 120); } } } unset($e); }
             unset($n);
         }
+        enqm_fix($c, $rows); // 🗂 lot 7 : les images (fiche matricule, médailles, signatures)
         enqp5_fix($c, $rows); // 🧱 lots 5 et 6 : ↔ avant / après, 🎞 visite guidée, 🎏 bandeau
         enq7_fix($c, $rows); // 🧱 2e série : ✒️ les écritures
         bf3_fix($c, $rows); // 📃 l'image de l'acte
@@ -470,6 +476,7 @@ function enqp_custom_kiosk(PDO $pdo, array $list): array
         foreach ($c['its'] ?? [] as $it) { if (is_array($it)) { $mids[] = (int) ($it['media_id'] ?? 0); } }
         foreach ($c['nodes'] ?? [] as $n) { foreach (is_array($n) ? ($n['ev'] ?? []) : [] as $e) { if (is_array($e) && ($e['k'] ?? '') === 'media') { $mids[] = (int) ($e['ref'] ?? 0); } } }
         if (in_array($c['kind'] ?? '', ['cadas', 'photod', 'illeg'], true)) { $mids[] = (int) ($c['mid'] ?? 0); }
+        array_push($mids, ...enqm_mids($c)); // 🗂 lot 7
         array_push($mids, ...enqp5_mids($c)); // 🧱 lots 5 et 6
         array_push($mids, ...enq7_mids($c)); // 🧱 2e série
         array_push($mids, ...bf3_mids($c)); // 📒 fiches, 3e série
@@ -510,6 +517,7 @@ function enqp_custom_kiosk(PDO $pdo, array $list): array
         }
         if (is_array($c['parts'] ?? null)) { $c['parts'] = array_values(array_filter(array_map(static fn($pp) => is_array($pp) ? $fix($pp) : $pp, $c['parts']), static fn($pp) => $pp !== null)); }
         $c = enqp3_kiosk($c, $mini, $priv); // 🧱 lots 3 et 4 : le bloc privé disparaît (null), les vivants et les ADN sans nom
+        if ($c !== null) { $c = enqm_kiosk($c, $mini, $priv); } // 🗂 lot 7 : 👥 vivants sans nom, images privées retirées
         return $c === null ? null : bm3_kiosk(bf3_kiosk(enq8_kiosk(sd_kiosk(fp_kiosk(enq7_kiosk(enqp5_kiosk($c, $mini, $priv), $mini, $priv), $mini, $priv)), $mini), $mini, $priv), $mini, $priv); // 🧱 lots 5 et 6 : vivants, images privées, votes sans nom ; 2e série : la personne choisie, les écritures
     };
     return array_values(array_filter(array_map(static fn($c) => is_array($c) ? $fix($c) : $c, $list), static fn($c) => $c !== null));
@@ -730,7 +738,7 @@ function enqp_negatives(PDO $pdo, int $id): array
     $s = $pdo->prepare('SELECT * FROM investigation_negatives WHERE investigation_id=? ORDER BY searched_on DESC, id DESC'); $s->execute([$id]);
     return array_map(static fn($r) => ['id' => (int) $r['id'], 'investigation_id' => (int) $r['investigation_id'], 'repository' => $r['repository'], 'cote' => $r['cote'],
         'year_from' => (int) $r['year_from'], 'year_to' => (int) $r['year_to'], 'searched_on' => $r['searched_on'], 'note' => $r['note'], 'created_at' => $r['created_at'],
-        'folder_path' => (string) ($r['folder_path'] ?? ''), 'media' => enqp_negative_media($pdo, (int) $r['id'])], $s->fetchAll(PDO::FETCH_ASSOC));
+        'folder_path' => (string) ($r['folder_path'] ?? ''), 'why' => (string) ($r['why'] ?? ''), 'media' => enqp_negative_media($pdo, (int) $r['id'])], $s->fetchAll(PDO::FETCH_ASSOC));
 }
 
 /** 📎 les images jointes à une recherche négative (seulement celles encore dans l'app), dans l'ordre choisi */
@@ -928,6 +936,7 @@ function enqp_post(PDO $pdo, array $d): array
             // 📎 pièces jointes : seulement si la fenêtre les envoie (une ancienne fenêtre ne les efface pas)
             if (array_key_exists('media_ids', $d)) { enqp_set_negative_media($pdo, $nid, is_array($d['media_ids']) ? $d['media_ids'] : explode(',', (string) $d['media_ids'])); }
             if (array_key_exists('folder_path', $d)) { $pdo->prepare('UPDATE investigation_negatives SET folder_path=? WHERE id=?')->execute([enqp_folder_path($d['folder_path']), $nid]); }
+            if (array_key_exists('why', $d)) { $pdo->prepare('UPDATE investigation_negatives SET why=? WHERE id=?')->execute([in_array($d['why'], ENQP_NEG_WHY, true) ? (string) $d['why'] : '', $nid]); } // ❓ pourquoi rien
             $pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);
             return ['id' => $nid];
         }
@@ -948,7 +957,7 @@ function enqp_post(PDO $pdo, array $d): array
             $pdo->prepare('INSERT OR IGNORE INTO investigation_negatives(id, investigation_id, repository, cote, year_from, year_to, searched_on, note, created_at) VALUES(?,?,?,?,?,?,?,?,?)')
                 ->execute([$nid, $inv, safe_text($r['repository'] ?? ''), safe_text($r['cote'] ?? ''), safe_int($r['year_from'] ?? 0), safe_int($r['year_to'] ?? 0), safe_text($r['searched_on'] ?? ''), safe_text($r['note'] ?? ''), safe_text($r['created_at'] ?? '') ?: date('Y-m-d H:i:s')]);
             // 📎 ses pièces jointes reviennent aussi (le dossier et les images encore dans l'app)
-            $pdo->prepare('UPDATE investigation_negatives SET folder_path=? WHERE id=?')->execute([enqp_folder_path($r['folder_path'] ?? ''), $nid]);
+            $pdo->prepare('UPDATE investigation_negatives SET folder_path=?, why=? WHERE id=?')->execute([enqp_folder_path($r['folder_path'] ?? ''), in_array($r['why'] ?? '', ENQP_NEG_WHY, true) ? (string) $r['why'] : '', $nid]);
             if (is_array($r['media_ids'] ?? null) && $r['media_ids']) { enqp_set_negative_media($pdo, $nid, $r['media_ids']); }
             return ['id' => $nid];
         }

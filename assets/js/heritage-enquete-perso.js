@@ -130,7 +130,7 @@
     const X3 = () => ext.blocsCommuns; // 🧱 la bibliothèque commune des blocs riches (heritage-blocs-communs.js et …2.js, chargés avant ; aussi dans les Fiches) : tableau, frise, galerie, liens, fiche à champs, compteur, questions-réponses, bloc composé, carte, recherche enregistrée, extrait d’acte…
     Object.assign(KINDS, X3()?.KINDS || {});
     const isX3 = c => !!(c && X3()?.KINDS?.[c.kind]);
-    const PRESETS = [['Hypothèses', '🧪', 'list'], ['À demander aux archives', '📮', 'list'], ['Contacts', '📇', 'list'], ['Cotes à consulter', '🏷', 'list'], ['Budget', '💶', 'budget'], ['Notes', '📝', 'text']];
+    const PRESETS = [['Préparer une rencontre', '🤝', 'list', 'meet'] /* 🗂 enquete-modeles : avec sa liste toute prête (heritage-blocs-communs7.js) */, ['Hypothèses', '🧪', 'list'], ['À demander aux archives', '📮', 'list'], ['Contacts', '📇', 'list'], ['Cotes à consulter', '🏷', 'list'], ['Budget', '💶', 'budget'], ['Notes', '📝', 'text']];
     const BUTTONS = [['edit', '✎', 'Modifier'], ['export', '⤓', 'Exporter'], ['print', '🖨', 'Imprimer'], ['more', '⋯', 'Plus d’actions (⋯)'], ['star', '⭐', 'Raccourci (⭐)'], ['chrono', '⏱', 'Chronomètre']];
     /* 🔘 les boutons du haut et les actions du ⋯ : Bouton / Dans ⋯ / Caché, dans l'ordre choisi (comme « ⚙️ Boutons de l'en-tête » de la fiche,
      * app-apparence.js) ; clé, icône, nom, où le trouver, où il est au départ, ce qu'il ne peut pas être.
@@ -459,7 +459,7 @@
         if (c.kind === 'text') return c.text ? rich(c.text) : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📝</span><span class="empty-line-text">${esc(T(ro ? 'Vide.' : 'Vide : ✎ pour écrire.'))}</span></p>`;
         const items = Array.isArray(c.items) ? c.items : [], budget = c.kind === 'budget';
         const total = items.reduce((s, x) => s + num(x.amount), 0);
-        return `<ul class="enq-clist${budget ? ' is-budget' : ''}">${items.map((x, i) => `<li class="${x.done ? 'is-done' : ''}" data-enq-ci="${i}">${budget ? '' : `<input type="checkbox" data-enq-ci-done="${i}"${x.done ? ' checked' : ''}${ro ? ' disabled' : ''} aria-label="${esc(T('Fait'))}">`}<span class="enq-ci-t">${rich(x.t, {}).replace(/^<div class="enq-rt"><p>|<\/p><\/div>$/g, '')}</span>${budget ? `<span class="enq-ci-amt">${esc(money(num(x.amount)))}</span>` : ''}${ro ? '' : `<button type="button" class="icon-button small" data-enq-ci-del="${i}" aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}">×</button>`}</li>`).join('')}</ul>${budget ? `<p class="enq-budget-total" data-enq-budget-total>${esc(T('Total'))} : <b>${esc(money(total))}</b></p>` : ''}${ro ? '' : `<form class="enq-ci-add" data-enq-ci-add><input name="t" maxlength="300" placeholder="${esc(T(budget ? 'Une dépense…' : 'Ajouter une ligne…'))}" aria-label="${esc(T('Nouvelle ligne'))}">${budget ? `<input name="amount" inputmode="decimal" maxlength="20" placeholder="${esc(T('Montant'))}" aria-label="${esc(T('Montant'))}">` : ''}<button type="submit" class="button small secondary">＋</button></form>`}`;
+        return `<ul class="enq-clist${budget ? ' is-budget' : ''}">${items.map((x, i) => `<li class="${x.done ? 'is-done' : ''}" data-enq-ci="${i}">${budget ? '' : `<input type="checkbox" data-enq-ci-done="${i}"${x.done ? ' checked' : ''}${ro ? ' disabled' : ''} aria-label="${esc(T('Fait'))}">`}<span class="enq-ci-t">${rich(x.t, {}).replace(/^<div class="enq-rt"><p>|<\/p><\/div>$/g, '')}</span>${budget ? `<span class="enq-ci-amt">${esc(money(num(x.amount)))}</span>` : ''}${ro ? '' : `<button type="button" class="icon-button small" data-enq-ci-del="${i}" aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}">×</button>`}</li>`).join('')}</ul>${!budget && !items.length && !ro && ext.blocsCommuns7 ? `<p class="enq-k7-ready"><button type="button" class="button small secondary" data-k7-ready="meet">🤝 ${esc(T('Contenu prêt : préparer une rencontre'))}</button></p>` : ''}${budget ? `<p class="enq-budget-total" data-enq-budget-total>${esc(T('Total'))} : <b>${esc(money(total))}</b></p>` : ''}${ro ? '' : `<form class="enq-ci-add" data-enq-ci-add><input name="t" maxlength="300" placeholder="${esc(T(budget ? 'Une dépense…' : 'Ajouter une ligne…'))}" aria-label="${esc(T('Nouvelle ligne'))}">${budget ? `<input name="amount" inputmode="decimal" maxlength="20" placeholder="${esc(T('Montant'))}" aria-label="${esc(T('Montant'))}">` : ''}<button type="submit" class="button small secondary">＋</button></form>`}`;
     }
 
     /* ═════════ 🧱 les blocs en plus (bibliothèque : Sur la personne, Pour chercher, Pour s'organiser, Pour conclure) ═════════
@@ -925,7 +925,7 @@
             group ? it('＋', T('Ajouter un bloc dans cette section'), {enqGadd: key}) : null,
             group && C ? it('▣', g?.frame ? T('Cadre autour : oui (toucher pour non)') : T('Cadre autour : non (toucher pour oui)'), {enqGframe: key}) : null,
             group && C ? it('🖌', T('Cadre de tous les blocs de cette section…'), {enqGcadre: key}) : null,
-            '-', it('×', T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'), {enqBhide: key}),
+            '-', e.custom.find(c => c.id === key)?.keep ? null : it('×', T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'), {enqBhide: key}), /* ⛔ enquete-modeles : « Ce que l'outil ne fera jamais » ne se retire pas */
             OFF0.includes(key) ? it('🙈', T('Masquer les blocs que je n’ai pas ajoutés'), {enqHideunadded: ''}) : null,
             group ? it('🗑', T('Retirer la section (ses blocs restent sur la page)'), {enqGdel: key}, true) : null].filter(x => x !== null);
         UI().menuAt?.(btn, items, {title: blockLabel(e, key)});
@@ -1266,7 +1266,7 @@
         dlg.addEventListener('click', async ev => {
             const s = ev.target.closest('[data-enq-lib-show]'), pr = ev.target.closest('[data-enq-lib-preset]'), bl = ev.target.closest('[data-enq-lib-blank]'), gr = ev.target.closest('[data-enq-lib-group]');
             if (s) { dlg.close(); const k = s.dataset.enqLibShow; await save(p => { const L = own(p, 'layout'); L.hidden = L.hidden.filter(x => x !== k); if (OFF0.includes(k) && !L.added.includes(k)) L.added.push(k); if (target && !isGroup(k)) { L.parent = obj(L.parent); L.parent[k] = target; L.order = [...L.order.filter(x => x !== k), k]; } }, target ? T('Bloc « {b} » ajouté dans « {s} »', {b: blockLabel(e, k), s: g.title}) : T('Bloc « {b} » ajouté', {b: blockLabel(e, k)})); }
-            else if (pr) { dlg.close(); const [n, ic, k] = PRESETS[Number(pr.dataset.enqLibPreset)]; await addCustom({title: T(n), icon: ic, kind: k, group: target}); }
+            else if (pr) { dlg.close(); const [n, ic, k, ready] = PRESETS[Number(pr.dataset.enqLibPreset)]; await addCustom({title: T(n), icon: ic, kind: k, group: target, items: ready ? ext.blocsCommuns7?.readyItems?.(ready) : undefined}); }
             else if (bl) { dlg.close(); openCustomDialog(null, target); }
             else if (gr) { dlg.close(); openGroupDialog(null); }
             else if (ev.target.closest('[data-enq-lib-fb]')) { dlg.close(); addFb(ev.target.closest('[data-enq-lib-fb]').dataset.enqLibFb, target); }
@@ -1276,9 +1276,9 @@
             else if (ev.target.closest('[data-enq-lib-xkind]')) { dlg.close(); const k = ev.target.closest('[data-enq-lib-xkind]').dataset.enqLibXkind; await addCustom({title: T(KINDS[k][1]), icon: KINDS[k][0], kind: k, group: target}); }
         });
     }
-    async function addCustom({title, icon, kind, group = '', color = ''}) {
+    async function addCustom({title, icon, kind, group = '', color = '', items}) {
         const k = KINDS[kind] ? kind : 'text';
-        const c = {id: uid('c_'), title: String(title).slice(0, 80), icon: String(icon || '').slice(0, 8), kind: k, text: '', items: [], ...(X3()?.KINDS?.[k] ? X3().fresh(k) : {}), ...(/^#[0-9a-f]{6}$/i.test(String(color || '')) ? {color} : {})};
+        const c = {id: uid('c_'), title: String(title).slice(0, 80), icon: String(icon || '').slice(0, 8), kind: k, text: '', items: [], ...(X3()?.KINDS?.[k] ? X3().fresh(k) : {}), ...(/^#[0-9a-f]{6}$/i.test(String(color || '')) ? {color} : {}), ...(Array.isArray(items) && items.length ? {items} : {})};
         const top = !group && arr(X3()?.TOP).includes(k), wide = arr(X3()?.WIDE).includes(k); // 📌 « À retenir » : en haut de la page ; 🗺 🗂 🎏… en pleine largeur
         await save(p => { own(p, 'custom').push(c); const L = own(p, 'layout'); const rest = L.order.filter(x => x !== c.id); L.order = top ? [c.id, ...rest] : [...rest, c.id]; L.hidden = L.hidden.filter(x => x !== c.id); if (wide) { L.widths = obj(L.widths); L.widths[c.id] = '12'; } if (group) { L.parent = obj(L.parent); L.parent[c.id] = group; } }, T('Cadre « {t} » ajouté', {t: c.title}));
     }
@@ -1524,7 +1524,7 @@
         }, T('Disposition de départ remise (tes blocs à toi restent)'));
     }
     /* 🗂 mes modèles */
-    const models = () => (Array.isArray(lsGet(MKEY, [])) ? lsGet(MKEY, []) : []).filter(m => m && m.id && m.name);
+    const models = () => (ext.enqModeles ? ext.enqModeles.mine() /* 🗂 enquete-modeles : rangés dans la généalogie */ : (Array.isArray(lsGet(MKEY, [])) ? lsGet(MKEY, []) : [])).filter(m => m && m.id && m.name);
     function openSaveModelDialog() {
         const e = E(), inv = cur.ctx?.inv || {}, items = cur.data?.items || [];
         const dlg = dialog('enq-model-dlg', T('MODÈLES D’ENQUÊTE'), `🗂 ${T('Enregistrer comme modèle')}`, `<div class="form-grid"><label class="span-2">${esc(T('Nom du modèle'))}<input name="name" maxlength="80" required value="${esc(inv.title || '')}"></label><label>${esc(T('Icône'))}<input name="icon" maxlength="8" value="${esc(e.look.icon || '🧩')}"></label></div><div class="enq-check-list"><label class="checkbox-line"><input type="checkbox" checked disabled> ${esc(T('Les blocs, les cadres à toi, les états et les champs des pistes, les boutons, l’apparence'))}</label><label class="checkbox-line"><input type="checkbox" name="question"${inv.question ? ' checked' : ''}> ${esc(T('La question'))}</label><label class="checkbox-line"><input type="checkbox" name="items"${items.length ? ' checked' : ''}> ${esc(T('Les pistes ({n}), sans leurs notes', {n: items.length}))}</label><label class="checkbox-line"><input type="checkbox" name="content"> ${esc(T('Le contenu des cadres à toi et des blocs à remplir (courriers, questions, liens, post-it, pour et contre)'))}</label></div>`);
@@ -1535,12 +1535,14 @@
                 items: f.items.checked ? items.map(it => [it.kind, it.title, ['to_explore_priority', 'to_explore'].includes(it.status) ? it.status : 'to_explore', it.url || '']) : [],
                 perso: {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked && c.kind !== 'priv' ? clone(c) : custSkeleton(c))), /* 🔐 un bloc privé : jamais son contenu dans un modèle */ statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, head: e.head, look: {...e.look, cover: 0}}};
             dlg.close();
+            if (ext.enqModeles) { ext.enqModeles.saveMine({...m, id: ''}).catch(er => toast(er.message, 'error')); return; } // 🗂 enquete-modeles : dans la généalogie
             const act = () => lsSet(MKEY, [...models(), m]);
             if (A().undoLocalChange) A().undoLocalChange(T('Modèle « {n} » enregistré : « 🗂 Depuis un modèle… »', {n: m.name}), [MKEY], act); else { act(); toast(T('Modèle « {n} » enregistré', {n: m.name})); }
         });
     }
     const modelTemplates = () => models().map(m => ({key: 'm:' + m.id, model: m.id, icon: m.icon || '🧩', name: m.name, hint: [T('mon modèle'), m.items?.length ? T('{n} pistes préparées', {n: m.items.length}) : '', T('{n} blocs', {n: eff(m.perso).layout.order.filter(k => !eff(m.perso).layout.hidden.includes(k)).length})].filter(Boolean).join(' · '), title: '', question: m.question || '', known: '', items: Array.isArray(m.items) ? m.items : [], perso: m.perso || {}}));
     async function renameModel(id) {
+        if (ext.enqModeles) return ext.enqModeles.renameMine(id); // 🗂 enquete-modeles
         const m = models().find(x => x.id === id); if (!m) return;
         const name = A().askText ? await A().askText({title: T('Renommer le modèle'), label: T('Nom du modèle'), value: m.name}) : window.prompt(T('Nom du modèle'), m.name);
         const n = String(name ?? '').trim(); if (!n || n === m.name) return;
@@ -1548,6 +1550,7 @@
         if (A().undoLocalChange) A().undoLocalChange(T('Modèle renommé'), [MKEY], act); else act();
     }
     function deleteModel(id, after) {
+        if (ext.enqModeles) return ext.enqModeles.deleteMine(id, after); // 🗂 enquete-modeles
         const m = models().find(x => x.id === id); if (!m) return;
         const act = () => lsSet(MKEY, models().filter(x => x.id !== id));
         if (A().undoLocalChange) A().undoLocalChange(T('Modèle « {n} » supprimé', {n: m.name}), [MKEY], act, () => after?.()); else act();
@@ -1613,7 +1616,7 @@
             if (d.enqResetdisp !== undefined) return resetDisposition();
             if (d.enqBup || d.enqBdown) { const k = d.enqBup || d.enqBdown, up = !!d.enqBup; return save(p => { const L = own(p, 'layout'), box = x => obj(L.parent)[x] || '', vis = L.order.filter(x => !L.hidden.includes(x) && box(x) === box(k)); const i = vis.indexOf(k), j = i + (up ? -1 : 1); if (i < 0 || j < 0 || j >= vis.length) return; const other = vis[j], a = L.order.indexOf(k), b = L.order.indexOf(other); [L.order[a], L.order[b]] = [L.order[b], L.order[a]]; }, T('Bloc « {b} » déplacé', {b: blockLabel(e(), k)})); }
             if (d.enqBw) { const [k, w] = d.enqBw.split(':'); return save(p => { own(p, 'layout').widths[k] = w; }, T('Largeur de « {b} » : {w}', {b: blockLabel(e(), k), w: WIDTHS.find(x => x[0] === w)?.[1] || w})); }
-            if (d.enqBhide) { const k = d.enqBhide; return save(p => { const L = own(p, 'layout'); if (!L.hidden.includes(k)) L.hidden.push(k); L.added = L.added.filter(x => x !== k); }, T('Bloc « {b} » caché : « ＋ Ajouter un bloc » pour le remettre', {b: blockLabel(e(), k)})); }
+            if (d.enqBhide) { const k = d.enqBhide; if (e().custom.find(c => c.id === k)?.keep) return toast(T('Ce bloc ne peut pas être retiré.')); return save(p => { const L = own(p, 'layout'); if (!L.hidden.includes(k)) L.hidden.push(k); L.added = L.added.filter(x => x !== k); }, T('Bloc « {b} » caché : « ＋ Ajouter un bloc » pour le remettre', {b: blockLabel(e(), k)})); }
             if (d.enqBfold) { const k = d.enqBfold; return save(p => { const L = own(p, 'layout'); L.folded = L.folded.includes(k) ? L.folded.filter(x => x !== k) : [...L.folded, k]; }, '', {quiet: true}); }
             if (d.enqCedit) return openCustomDialog(d.enqCedit);
             if (d.enqFold) { const k = d.enqFold, c = custIn(e().custom, k); if (!c) return; const on = !c.fold, m = MORE.find(x => x[0] === FOLD[c.kind]); return save(p => { const x = custOf(p, k); if (x) x.fold = on; }, T(on ? '« {b} » montré dans ce bloc' : '« {b} » retiré de ce bloc', {b: m ? T(m[2]) : ''})); } // ⇄

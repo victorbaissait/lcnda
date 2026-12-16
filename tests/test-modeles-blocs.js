@@ -60,9 +60,13 @@ echo json_encode(['pierre' => (int) $pdo->lastInsertId()]);`], {cwd: root, encod
         const fitsTg = (m, tg) => tg.length && tg.every(x => m.targets.includes(x));
 
         await t('le compte : 4 modèles d’avant + 63 nouveaux + 11 fondus (74 demandés), chacun dans une famille connue ; aucun nom en double', async () => {
-            assert.strictEqual(M.models.length, 67); assert.strictEqual(M.models.filter(m => m.old !== undefined).length, 4);
+            // + 7 modèles « k7_* » ajoutés par heritage-blocs-communs7.js (🗂 modèles d’enquête : démarches, fiche matricule, états de service…)
+            const K7 = ['k7_demarch', 'k7_fmatri', 'k7_services', 'k7_medals', 'k7_pension', 'k7_worklife', 'k7_censuss'];
+            assert.deepStrictEqual(M.models.filter(m => m.id.startsWith('k7_')).map(m => m.id).sort(), [...K7].sort(), 'les 7 modèles k7');
+            assert.strictEqual(M.models.length, 67 + K7.length); assert.strictEqual(M.models.filter(m => !m.id.startsWith('k7_')).length, 67);
+            assert.strictEqual(M.models.filter(m => m.old !== undefined).length, 4);
             assert.deepStrictEqual(M.models.filter(m => m.old !== undefined).map(m => m.old).sort(), [0, 1, 2, 3]);
-            assert.strictEqual(M.models.filter(m => m.old === undefined).length + M.merged.length, 74, '74 modèles demandés (56, puis 18 de modeles-blocs-3)');
+            assert.strictEqual(M.models.filter(m => m.old === undefined && !m.id.startsWith('k7_')).length + M.merged.length, 74, '74 modèles demandés (56, puis 18 de modeles-blocs-3)');
             assert.ok(M.models.every(m => M.fams.includes(m.family)));
             const names = M.models.map(m => m.name); assert.strictEqual(new Set(names).size, names.length, 'noms uniques');
             const ids = M.models.map(m => m.id); assert.strictEqual(new Set(ids).size, ids.length);

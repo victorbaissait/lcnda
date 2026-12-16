@@ -479,7 +479,7 @@
     const TONES = [['info', '📌', 'À retenir'], ['warn', '⚠️', 'Attention'], ['ok', '✅', 'C’est sûr'], ['idea', '💡', 'Une idée']];
     function pinHtml(c, o, H) {
         const tn = TONES.find(x => x[0] === c.tone) || TONES[0];
-        const t = tools(o, `${btn('data-enq-k5-pin-edit', `✎ ${esc(T(c.text ? 'Modifier' : 'Écrire'))}`, c.text ? 'button small secondary' : 'button small')}<label class="enq-k-inline">${esc(T('Ton'))} <select data-enq-k5-pin-tone>${TONES.map(([k, i, n]) => `<option value="${k}"${k === tn[0] ? ' selected' : ''}>${i} ${esc(T(n))}</option>`).join('')}</select></label>`);
+        const t = (window.LCNDA_EXT?.blocsCommuns7?.lockTools || ((oo, cc, h) => tools(oo, h)))(o, c, `${btn('data-enq-k5-pin-edit', `✎ ${esc(T(c.text ? 'Modifier' : 'Écrire'))}`, c.text ? 'button small secondary' : 'button small')}<label class="enq-k-inline">${esc(T('Ton'))} <select data-enq-k5-pin-tone>${TONES.map(([k, i, n]) => `<option value="${k}"${k === tn[0] ? ' selected' : ''}>${i} ${esc(T(n))}</option>`).join('')}</select></label>`); // 🔒 texte verrouillé (heritage-blocs-communs7.js)
         if (!String(c.text || '').trim()) return empty('📌', T('La phrase à ne pas oublier : elle reste en haut de la page.')) + t;
         return `<div class="enq-k5-pin is-${tn[0]}"><span aria-hidden="true">${tn[1]}</span><div>${H.rich ? H.rich(c.text, {plain: !!o.plain}) : esc(c.text)}</div></div>${t}`;
     }

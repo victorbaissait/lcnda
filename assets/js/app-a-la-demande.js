@@ -11,6 +11,7 @@
  *     en ouvrant le Jeu (« On prépare les jeux… »), puis redessine sa colonne. Personne d'autre ne s'en sert.
  *   - cartons2 : les niveaux de la partie 2 du 📦 Pousse-cartons (≈ 1 820), demandés par app-jeu-cartons2.js au premier passage en partie 2.
  *   - cartons3 : les niveaux de la partie 3 du 📦 Pousse-cartons (≈ 2 450), demandés par app-jeu-cartons3.js au premier passage en partie 3.
+ *   - enqModeles : les 362 modèles d'enquête fournis (guerres, métiers, autres), demandés par heritage-enquete-modeles.js.
  *
  *  ⚠️ Un fichier d'un groupe modifié : incrémenter son ?v= ICI (plus dans index.php).
  *  Essai : tests/test-chargement-perf.js (« modules à la demande »).
@@ -50,7 +51,9 @@
         // 📦 les 1 820 niveaux de la partie 2 du Pousse-cartons : au premier passage en partie 2 (app-jeu-cartons2.js : ensure())
         cartons2: ['app-jeu-cartons2-niveaux.js?v=2'],
         // 📦 les 2 450 niveaux de la partie 3 du Pousse-cartons : au premier passage en partie 3 (app-jeu-cartons3.js : ensure())
-        cartons3: ['app-jeu-cartons3-niveaux.js?v=3']
+        cartons3: ['app-jeu-cartons3-niveaux.js?v=3'],
+        // 🗂 les 362 modèles d'enquête fournis (≈ 200 Ko), demandés par heritage-enquete-modeles.js à l'ouverture du choix d'un modèle
+        enqModeles: ['enquete-modeles-data-guerres.js?v=1', 'enquete-modeles-data-metiers.js?v=1', 'enquete-modeles-data-autres.js?v=1']
     };
     var base = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/[^/]*$/, '') : 'assets/js/'; })();
     var files = {}, groups = {};

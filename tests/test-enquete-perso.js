@@ -400,7 +400,10 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             await orgMore('[data-enq-savemodel]'); await p.waitForSelector('dialog.enq-model-dlg[open]');
             await p.fill('dialog.enq-model-dlg [name=name]', 'Mariage en Corrèze'); await p.uncheck('dialog.enq-model-dlg [name=items]');
             await p.click('dialog.enq-model-dlg [data-ok]'); await sleep(500); await done();
-            const m = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-enquete-modeles')));
+            // mes modèles sont rangés dans la généalogie (table enquete_modeles, heritage-enquete-modeles.js), plus dans le navigateur
+            const mineNow = () => p.evaluate(async () => { const E = window.LCNDA_EXT.enqModeles; await E.loadStore(true); return E.mine(); });
+            assert.strictEqual(await p.evaluate(() => localStorage.getItem('genealogie-enquete-modeles')), null, 'rien dans le navigateur');
+            const m = await mineNow();
             assert.strictEqual(m.length, 1); assert.strictEqual(m[0].perso.statuses.length, 5);
             await p.click('#new-investigation-template'); await p.waitForSelector('.enq-tpl-dialog[open]');
             await p.check(`.enq-tpl-dialog input[value="m:${m[0].id}"]`);
@@ -422,10 +425,10 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             await p.waitForFunction(() => /Mariages corréziens/.test(document.querySelector('.enq-tpl-dialog .enq-tpl-list')?.textContent || ''), null, {timeout: 5000});
             await p.click(`.enq-tpl-dialog [data-enq-tpl-del="${m[0].id}"]`); await sleep(300);
             assert.ok(!(await p.textContent('.enq-tpl-dialog .enq-tpl-list')).includes('Mariages corréziens'));
-            assert.strictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-enquete-modeles')).length), 0);
+            assert.strictEqual((await mineNow()).length, 0);
             await closeDialogs();
             await toastUndo('supprimé');
-            assert.strictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-enquete-modeles')).length), 1, '↶ le modèle revient');
+            assert.strictEqual((await mineNow()).length, 1, '↶ le modèle revient');
             await post('delete_investigation', {id: nid});
         });
 
@@ -448,7 +451,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         });
 
         /* ═════════ 15. 🧱 la bibliothèque commune des blocs riches (heritage-blocs-communs.js, heritage-blocs-communs2.js) ═════════ */
-        await t('🧱 bibliothèque commune : 🔍 recherche, rubriques ; les 120 sortes se créent dans le cadre commun, se remplissent (↶), se lisent en consultation, s’impriment', async () => {
+        await t('🧱 bibliothèque commune : 🔍 recherche, rubriques ; les 132 sortes se créent dans le cadre commun, se remplissent (↶), se lisent en consultation, s’impriment', async () => {
             const K21 = ['table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', 'map', 'query', 'excerpt', 'grid', 'kanban', 'sched', 'mail', 'chrono', 'ptree', 'htree', 'inv', 'voice', 'sketch',
                 // 🧱 lots 3 et 4 (heritage-blocs-communs3.js / 4.js ; essais à part : tests/test-blocs-communs34.js)
                 'cands', 'parishes', 'depouil', 'dnam', 'epoque', 'press', 'proof', 'next', 'share', 'files', 'thread', 'priv', 'tags',
@@ -469,12 +472,14 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
                 // 📒 blocs-fiches-3 (heritage-blocs-fiches-3.js ; essais à part : tests/test-blocs-fiches-3.js) : 6 nouveaux, aussi dans l’enquête
                 'oldword', 'dayl', 'song', 'plainsrc', 'further', 'credits',
                 // 🧩 modeles-blocs-3 (heritage-blocs-modeles-3.js ; essais à part : tests/test-modeles-blocs-3.js) : 2 pièces nouvelles, aussi dans les fiches
-                'photonum', 'dcalc'];
+                'photonum', 'dcalc',
+                // 🗂 lot 7 (heritage-blocs-communs7.js ; essais à part : tests/test-enquete-modeles.js) : 12 blocs des modèles d’enquête, aussi dans les fiches
+                'demarch', 'srcser', 'involved', 'limits', 'fmatri', 'crew', 'services', 'medals', 'pension', 'sigcmp', 'worklife', 'censuss'];
             const keep = await perso(ID.inv2);
             await openInv(ID.inv2); await organise();
             await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open] [data-blk-lib-q]');
             const lib = await p.evaluate(() => { const d = document.querySelector('dialog.enq-lib[open]'); return {x: [...d.querySelectorAll('[data-enq-lib-xkind]')].map(b => [b.dataset.enqLibXkind, b.closest('[data-blk-lib-grp]')?.dataset.blkLibGrp]), grps: [...d.querySelectorAll('[data-blk-lib-grp]')].map(x => x.dataset.blkLibGrp)}; });
-            assert.deepStrictEqual(lib.x.map(x => x[0]).sort(), [...K21].sort(), 'les 120 sortes, une fois chacune (74 + 23 de blocs-enquetes-2 + 8 de fiches-plus + 1 de blocs-succ + 6 de blocs-enquetes-3 + 6 de blocs-fiches-3 + 2 de modeles-blocs-3)');
+            assert.deepStrictEqual(lib.x.map(x => x[0]).sort(), [...K21].sort(), 'les 132 sortes, une fois chacune (74 + 23 de blocs-enquetes-2 + 8 de fiches-plus + 1 de blocs-succ + 6 de blocs-enquetes-3 + 6 de blocs-fiches-3 + 2 de modeles-blocs-3 + 12 du lot 7)');
             assert.ok(lib.x.every(([, g]) => ['person', 'search', 'organize', 'conclude', 'epoque', 'share'].includes(g)), 'rangées dans les rubriques de l’enquête (et, lots 5 et 6, « Le lieu et l’époque », « Raconter et mettre en page ») : ' + JSON.stringify(lib.x));
             assert.deepStrictEqual(lib.grps.filter(g => ['person', 'search', 'organize', 'conclude', 'fiches'].includes(g)), ['person', 'search', 'organize', 'conclude', 'fiches'], 'les rubriques de toujours, d’abord et dans l’ordre');
             const shown = () => p.evaluate(() => { const d = document.querySelector('dialog.enq-lib[open]'); return {cards: [...d.querySelectorAll('[data-blk-lib-card]')].filter(x => !x.hidden).map(x => x.dataset.enqLibXkind || x.textContent.trim().slice(0, 20)), none: !d.querySelector('[data-blk-lib-none]').hidden}; });

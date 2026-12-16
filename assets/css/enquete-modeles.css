@@ -1,0 +1,117 @@
+/* LCNDA — 🗂 Les modèles d'enquête (heritage-enquete-modeles.js) et les 12 blocs du lot 7 (heritage-blocs-communs7.js).
+ * Bords noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. */
+
+/* ═════════ le choix d'un modèle, le gestionnaire, l'éditeur ═════════ */
+dialog.enqm-picker, dialog.enqm-manager, dialog.enqm-editor, dialog.enqm-create { width: min(860px, calc(100vw - 24px)); max-width: calc(100vw - 24px); box-sizing: border-box; }
+dialog.enqm-picker > form, dialog.enqm-editor > form { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.enqm-search { display: block; margin: 0 0 8px; }
+.enqm-search input { width: 100%; box-sizing: border-box; border: 2px solid var(--ink, #111); border-radius: 0; padding: 8px 10px; font: inherit; background: var(--card-bg, #fff); color: var(--ink, #111); }
+.enqm-search input:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--blue-bright, #2a6df4); }
+.enqm-list, .enqm-mbody { max-height: min(52vh, 560px); overflow: auto; overscroll-behavior: contain; padding: 2px 6px 6px 2px; min-width: 0; }
+.enqm-grp { margin: 0 0 12px; min-width: 0; }
+.enqm-grp > h3 { margin: 10px 0 6px; font-size: 1rem; border-bottom: 2px solid var(--ink, #111); padding-bottom: 3px; }
+.enqm-grp > h3 small { font-weight: 400; opacity: .75; }
+.enqm-fam { border: 2px solid var(--ink, #111); border-radius: 0; margin: 0 0 6px; background: var(--card-bg, #fff); }
+.enqm-fam > summary { cursor: pointer; padding: 6px 10px; font-weight: 700; list-style-position: inside; overflow-wrap: anywhere; }
+.enqm-fam[open] > summary { border-bottom: 2px solid var(--ink, #111); }
+.enqm-fam > .enqm-cards, .enqm-fam > .enqm-rows, .enqm-fam > .enqm-note { margin: 6px; }
+.enqm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 6px; min-width: 0; }
+.enqm-card { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 8px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #111); cursor: pointer; }
+.enqm-card:hover, .enqm-card:focus-within { box-shadow: 4px 4px 0 var(--blue-bright, #2a6df4); }
+.enqm-card:has(input:checked) { box-shadow: 4px 4px 0 var(--blue-bright, #2a6df4); outline: 2px solid var(--blue-bright, #2a6df4); outline-offset: -4px; }
+.enqm-card > input { flex: none; margin-top: 3px; }
+.enqm-card .enq-tpl-ico { flex: none; font-size: 1.3em; line-height: 1; }
+.enqm-card-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.enqm-card-t small { line-height: 1.3; }
+.enqm-card .enq-tpl-acts { display: flex; gap: 2px; flex: none; }
+.enqm-badge { display: inline-block; margin: 0 4px 0 0; padding: 0 5px; border: 1.5px solid var(--ink, #111); border-radius: 0; font-size: .72rem; font-weight: 700; line-height: 1.5; white-space: nowrap; background: var(--card-bg, #fff); color: var(--ink, #111); vertical-align: middle; }
+.enqm-badge.is-edit { background: #fff3c4; color: #111; }
+.enqm-badge.is-news { background: #dff0ff; color: #111; }
+.enqm-badge.is-conf { background: #ffe1e1; color: #111; }
+.enqm-badge.is-sobre { background: #eee; color: #111; }
+.enqm-badge.is-hidden { opacity: .8; }
+.enqm-conf-btn { cursor: pointer; font-size: .8rem; }
+.enqm-orig { border: 2px solid var(--ink, #111); padding: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--card-bg, #fff); }
+.enqm-orig select { max-width: 100%; }
+.enqm-mtools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.enqm-mtools .enqm-search { flex: 1 1 220px; margin: 0; }
+.enqm-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.enqm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); min-width: 0; }
+.enqm-row.is-hidden { opacity: .65; }
+.enqm-row-ico { font-size: 1.2em; flex: none; }
+.enqm-row-t { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.enqm-row-t small { display: block; }
+.enqm-row-a { display: flex; flex-wrap: wrap; gap: 2px; }
+.enqm-from .enqm-pick { width: 100%; text-align: left; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #111); padding: 6px 8px; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.enqm-from .enqm-pick:hover, .enqm-from .enqm-pick:focus-visible { box-shadow: 4px 4px 0 var(--blue-bright, #2a6df4); }
+.enqm-from { max-height: 46vh; overflow: auto; }
+.enqm-banner { margin: 0; padding: 6px 10px; border: 2px solid var(--ink, #111); background: #fff3c4; color: #111; font-weight: 700; box-shadow: 4px 4px 0 var(--blue-bright, #2a6df4); }
+.enqm-tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 2px solid var(--ink, #111); }
+.enqm-tabs > button { border: 2px solid var(--ink, #111); border-bottom: 0; border-radius: 0; margin: 0 -2px 0 0; padding: 6px 10px; background: var(--card-bg, #fff); color: var(--ink, #111); font: inherit; cursor: pointer; }
+.enqm-tabs > button[aria-selected="true"] { background: var(--ink, #111); color: var(--card-bg, #fff); }
+.enqm-pane { max-height: min(50vh, 520px); overflow: auto; min-width: 0; }
+.enqm-blocks, .enqm-items { margin: 6px 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.enqm-blocks > li, .enqm-items > li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 4px 6px; border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); min-width: 0; }
+.enqm-b-t { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.enqm-b-a { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.enqm-items input[data-enqm-it] { flex: 1 1 180px; min-width: 0; }
+.enqm-items select { max-width: 100%; }
+.enqm-iconbtn { font-size: 1.2em; }
+.enqm-why-tag { display: inline-block; border: 1.5px solid var(--ink, #111); padding: 0 4px; font-size: .75rem; }
+.enqm-why select { max-width: 100%; }
+
+/* ═════════ les blocs du lot 7 ═════════ */
+.enq-k7-scroll { overflow-x: auto; max-width: 100%; }
+.enq-k7-tbl { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.enq-k7-tbl th, .enq-k7-tbl td { border: 1.5px solid var(--ink, #111); padding: 3px 6px; text-align: left; vertical-align: top; }
+.enq-k7-tbl tr.is-me td { font-weight: 700; }
+.enq-k7-rt { white-space: nowrap; }
+.enq-k7-dl { margin: 0 0 6px; display: flex; flex-direction: column; gap: 2px; }
+.enq-k7-dl > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.enq-k7-dl dt { font-weight: 700; }
+.enq-k7-dl dd { margin: 0; overflow-wrap: anywhere; }
+.enq-k7-thumb { max-width: 120px; max-height: 80px; border: 2px solid var(--ink, #111); }
+.enq-k7-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
+.enq-k7-col { border: 2px solid var(--ink, #111); padding: 6px; }
+.enq-k7-col.is-done { background: rgba(40, 160, 80, .08); }
+.enq-k7-col h5 { margin: 0 0 4px; }
+.enq-k7-col ul { margin: 0; padding-left: 16px; }
+.enq-k7-sigs { display: flex; flex-wrap: wrap; gap: 8px; }
+.enq-k7-sigs figure { margin: 0; width: min(100%, 200px); border: 2px solid var(--ink, #111); padding: 4px; }
+.enq-k7-sigs img { max-width: 100%; max-height: 90px; display: block; }
+.enq-k7-noimg { font-size: 2em; text-align: center; padding: 8px; }
+.enq-k7-verdict { font-weight: 700; }
+.enq-k7-approx { opacity: .75; }
+.enq-k7-official { margin: 0 0 6px; padding: 4px 8px; border: 2px solid var(--ink, #111); background: #eef5ff; color: #111; }
+.enq-k7-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; }
+.enq-k7-bar { flex: 1 1 120px; height: 10px; border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); }
+.enq-k7-bar > span { display: block; height: 100%; background: var(--blue-bright, #2a6df4); }
+.enq-k7-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.enq-k7-step { border: 2px solid var(--ink, #111); padding: 6px 8px; background: var(--card-bg, #fff); min-width: 0; overflow-wrap: anywhere; }
+.enq-k7-step.is-done { opacity: .75; }
+.enq-k7-step.is-late { box-shadow: 4px 4px 0 #d33; }
+.enq-k7-sh { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+.enq-k7-meta { margin: 2px 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .85rem; }
+.enq-k7-rel { font-weight: 700; }
+.enq-k7-checks { list-style: none; margin: 4px 0; padding-left: 8px; }
+.enq-k7-sacts, .enq-k7-lacts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.enq-k7-lim { border: 2px solid var(--ink, #111); background: #fff0f0; color: #111; }
+details.enq-k7-lim > summary { padding: 6px 10px; cursor: pointer; font-weight: 700; }
+details.enq-k7-lim[open] > summary { border-bottom: 2px solid var(--ink, #111); }
+.enq-k7-limits { margin: 6px 10px 6px 26px; padding: 0; }
+.enq-k7-lim > p { margin: 6px 10px; }
+.enq-k7-keep { font-size: .8rem; }
+.enq-k7-ready { margin: 4px 0; }
+
+:root[data-theme="dark"] .enqm-badge.is-edit, :root[data-theme="dark"] .enqm-badge.is-news, :root[data-theme="dark"] .enqm-badge.is-conf, :root[data-theme="dark"] .enqm-badge.is-sobre,
+:root[data-theme="dark"] .enqm-banner, :root[data-theme="dark"] .enq-k7-official, :root[data-theme="dark"] .enq-k7-lim { color: #111; }
+:root[data-theme="dark"] .enq-k7-lim .muted, :root[data-theme="dark"] .enq-k7-lim small { color: #333; }
+:root[data-theme="dark"] .enqm-card, :root[data-theme="dark"] .enqm-row, :root[data-theme="dark"] .enqm-fam, :root[data-theme="dark"] .enqm-orig, :root[data-theme="dark"] .enq-k7-step,
+:root[data-theme="dark"] .enqm-blocks > li, :root[data-theme="dark"] .enqm-items > li, :root[data-theme="dark"] .enqm-from .enqm-pick, :root[data-theme="dark"] .enqm-search input { background: var(--card-bg, #1d1d1d); color: var(--ink, #eee); border-color: var(--ink, #eee); }
+
+@media (max-width: 520px) {
+    dialog.enqm-picker, dialog.enqm-manager, dialog.enqm-editor, dialog.enqm-create { width: calc(100vw - 12px); max-width: calc(100vw - 12px); padding: 10px; }
+    .enqm-list, .enqm-mbody { max-height: 46vh; }
+    .enqm-row-a .button { white-space: normal; }
+    .enq-k7-tbl { font-size: .8rem; }
+}

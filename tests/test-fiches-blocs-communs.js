@@ -43,7 +43,9 @@ const SHARED = ['table', 'fields', 'qa', 'compose', 'map', 'query', 'excerpt', '
     // 📒 blocs-fiches-3 (heritage-blocs-fiches-3.js ; essais à part : tests/test-blocs-fiches-3.js) : 6 nouveaux
     'oldword', 'dayl', 'song', 'plainsrc', 'further', 'credits',
     // 🧩 modeles-blocs-3 (heritage-blocs-modeles-3.js ; essais à part : tests/test-modeles-blocs-3.js) : 2 pièces nouvelles
-    'photonum', 'dcalc'];
+    'photonum', 'dcalc',
+    // 🗂 lot 7 (heritage-blocs-communs7.js ; essais à part : tests/test-enquete-modeles.js) : les 12 blocs des modèles d’enquête, aussi dans les Fiches
+    'demarch', 'srcser', 'involved', 'limits', 'fmatri', 'crew', 'services', 'medals', 'pension', 'sigcmp', 'worklife', 'censuss'];
 const ENQ_ONLY = ['timeline', 'gallery', 'links', 'chrono', 'list', 'parishes', 'depouil', 'next', 'oneline', 'handover', 'tofiche'];
 const HABITUELS = ['text', 'images', 'people', 'dates', 'quote', 'links', 'divider', 'screen', 'diagram', 'widget', 'photomap', 'auto', 'basket', 'data'];
 

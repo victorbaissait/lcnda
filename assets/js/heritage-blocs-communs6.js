@@ -438,7 +438,7 @@
 
     /* ═════════ ＋ En savoir plus · ␣ Espace · ✂ Saut de page · 🎏 Bandeau ═════════ */
     function moreHtml(c, o, H) {
-        const t = tools(o, setBtn(c.text ? 'Modifier' : 'Écrire le texte', !c.text));
+        const t = (window.LCNDA_EXT?.blocsCommuns7?.lockTools || ((oo, cc, h) => tools(oo, h)))(o, c, setBtn(c.text ? 'Modifier' : 'Écrire le texte', !c.text)); // 🔒 texte verrouillé (heritage-blocs-communs7.js)
         if (!String(c.text || '').trim()) return empty('➕', T('Un texte replié : ceux qui veulent en savoir plus l’ouvrent.')) + t;
         const inner = H.rich ? H.rich(c.text, {plain: !!o.plain}) : esc(c.text);
         if (o.plain) return `<div class="enq-k5-more is-print"><p><b>${esc(c.sum || T('En savoir plus'))}</b></p>${inner}</div>`;

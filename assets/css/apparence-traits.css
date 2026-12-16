@@ -3839,6 +3839,31 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root[data-theme="dark"].lc-frame .enq-k5-read, :root[data-theme="dark"] .enq-k5-read:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .enq-k5-vote li, :root[data-theme="dark"] .enq-k5-vote li:is([data-lc-lines], [data-lc-lines] *) {border-left-color:var(--lc-frame-color)}
 :root[data-theme="dark"].lc-frame .enq-k5-vote li.is-top, :root[data-theme="dark"] .enq-k5-vote li.is-top:is([data-lc-lines], [data-lc-lines] *) {border-left-color:#3b7bff}
 :root.lc-frame .enq-k5-ba-print.is-side img, :root .enq-k5-ba-print.is-side img:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+/* enquete-modeles.css */
+:root.lc-frame .enqm-search input, :root .enqm-search input:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enqm-grp > h3, :root .enqm-grp > h3:is([data-lc-lines], [data-lc-lines] *) {border-bottom:2px solid var(--ink, #111)}
+:root.lc-frame .enqm-fam, :root .enqm-fam:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enqm-fam[open] > summary, :root .enqm-fam[open] > summary:is([data-lc-lines], [data-lc-lines] *) {border-bottom:2px solid var(--ink, #111)}
+:root.lc-frame .enqm-card, :root .enqm-card:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enqm-badge, :root .enqm-badge:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--ink, #111)}
+:root.lc-frame .enqm-orig, :root .enqm-orig:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enqm-row, :root .enqm-row:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enqm-from .enqm-pick, :root .enqm-from .enqm-pick:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enqm-banner, :root .enqm-banner:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enqm-tabs, :root .enqm-tabs:is([data-lc-lines], [data-lc-lines] *) {border-bottom:2px solid var(--ink, #111)}
+:root.lc-frame .enqm-tabs > button, :root .enqm-tabs > button:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111);border-bottom:0}
+:root.lc-frame .enqm-blocks > li, :root .enqm-blocks > li:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .enqm-items > li, :root .enqm-items > li:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enqm-why-tag, :root .enqm-why-tag:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--ink, #111)}
+:root.lc-frame .enq-k7-tbl th, :root .enq-k7-tbl th:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .enq-k7-tbl td, :root .enq-k7-tbl td:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--ink, #111)}
+:root.lc-frame .enq-k7-thumb, :root .enq-k7-thumb:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enq-k7-col, :root .enq-k7-col:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enq-k7-sigs figure, :root .enq-k7-sigs figure:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enq-k7-official, :root .enq-k7-official:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enq-k7-bar, :root .enq-k7-bar:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enq-k7-step, :root .enq-k7-step:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .enq-k7-lim, :root .enq-k7-lim:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame details.enq-k7-lim[open] > summary, :root details.enq-k7-lim[open] > summary:is([data-lc-lines], [data-lc-lines] *) {border-bottom:2px solid var(--ink, #111)}
+:root[data-theme="dark"].lc-frame .enqm-card, :root[data-theme="dark"] .enqm-card:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .enqm-row, :root[data-theme="dark"] .enqm-row:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .enqm-fam, :root[data-theme="dark"] .enqm-fam:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .enqm-orig, :root[data-theme="dark"] .enqm-orig:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .enq-k7-step, :root[data-theme="dark"] .enq-k7-step:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .enqm-blocks > li, :root[data-theme="dark"] .enqm-blocks > li:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .enqm-items > li, :root[data-theme="dark"] .enqm-items > li:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .enqm-from .enqm-pick, :root[data-theme="dark"] .enqm-from .enqm-pick:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .enqm-search input, :root[data-theme="dark"] .enqm-search input:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--ink, #eee)}
 /* blocs-enquetes-2.css */
 :root.lc-frame .enq-k7-sugg, :root .enq-k7-sugg:is([data-lc-lines], [data-lc-lines] *) {border:2px dashed var(--ink, #111)}
 :root.lc-frame .enq-k7-st, :root .enq-k7-st:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--ink, #111)}

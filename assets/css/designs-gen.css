@@ -6606,6 +6606,64 @@
   :root[data-lc-density] .enq-k5-banner{padding:calc(12px * var(--lc-sp))}
   :root[data-lc-density] .enq-k5-tabs [role=tab]{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 }
+/* enquete-modeles.css */
+:root[data-lc-density] dialog.enqm-picker > form{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .enqm-search input{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .enqm-list,:root[data-lc-density] .enqm-mbody{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp)) calc(6px * var(--lc-sp)) calc(2px * var(--lc-sp))}
+:root[data-lc-density] .enqm-grp > h3{padding-bottom:calc(3px * var(--lc-sp))}
+:root[data-lc-density] .enqm-fam > summary{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .enqm-cards{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .enqm-card{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .enqm-card{padding:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .enqm-card-t{gap:calc(2px * var(--lc-sp))}
+:root[data-lc-density] .enqm-card .enq-tpl-acts{gap:calc(2px * var(--lc-sp))}
+:root .enqm-orig:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .enqm-orig{padding:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .enqm-orig{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .enqm-mtools{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .enqm-rows{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .enqm-row{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .enqm-row{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .enqm-row-a{gap:calc(2px * var(--lc-sp))}
+:root[data-lc-density] .enqm-from .enqm-pick{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .enqm-banner{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .enqm-banner:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .enqm-tabs > button{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .enqm-blocks,:root[data-lc-density] .enqm-items{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .enqm-blocks > li,:root[data-lc-density] .enqm-items > li{gap:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root[data-lc-density] .enqm-blocks > li,:root[data-lc-density] .enqm-items > li{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .enqm-blocks > li:is([data-lc-r], [data-lc-r] *), :root .enqm-items > li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .enqm-b-a{gap:calc(2px * var(--lc-sp))}
+:root .enqm-why-tag:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .enqm-why-tag{padding:0 calc(4px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-tbl th,:root[data-lc-density] .enq-k7-tbl td{padding:calc(3px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-dl{gap:calc(2px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-dl > div{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-cols{gap:calc(8px * var(--lc-sp))}
+:root .enq-k7-col:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .enq-k7-col{padding:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-col ul{padding-left:calc(16px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-sigs{gap:calc(8px * var(--lc-sp))}
+:root .enq-k7-sigs figure:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .enq-k7-sigs figure{padding:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-noimg{padding:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-official{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .enq-k7-official:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .enq-k7-progress{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-steps{gap:calc(6px * var(--lc-sp))}
+:root .enq-k7-step:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .enq-k7-step{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .enq-k7-step.is-late:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .enq-k7-step.is-late:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .enq-k7-sh{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-meta{gap:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-checks{padding-left:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .enq-k7-sacts,:root[data-lc-density] .enq-k7-lacts{gap:calc(4px * var(--lc-sp))}
+:root .enq-k7-lim:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] details.enq-k7-lim > summary{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+@media (max-width: 520px){
+  :root[data-lc-density] dialog.enqm-picker,:root[data-lc-density] dialog.enqm-manager,:root[data-lc-density] dialog.enqm-create{padding:calc(10px * var(--lc-sp))}
+}
 /* blocs-enquetes-2.css */
 :root[data-lc-density] .enq-k7-who,:root[data-lc-density] .enq-k7-head{gap:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .enq-k7-rows{padding-left:calc(20px * var(--lc-sp))}

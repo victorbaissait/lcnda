@@ -834,7 +834,8 @@ try {
         'periodicals' => json_response(periodicals_all($pdo)),
         'diagrams' => json_response(diagrams_all($pdo, $_GET)),
         'vector_docs' => json_response(['docs' => vector_docs_list($pdo)]),
-        'enquetes_plus' => json_response(enqp_get($pdo, $_GET)), // 🕵️ lib/enquetes_plus.php
+        'enquetes_plus' => json_response(function_exists('enqm_get_guard') ? enqm_get_guard($pdo, $_GET, static fn() => enqp_get($pdo, $_GET)) : enqp_get($pdo, $_GET)), // 🕵️ lib/enquetes_plus.php (🔐 enquête confidentielle : lib/enquete_modeles.php)
+        'enquete_modeles' => json_response(enqm_get($pdo, $_GET)), // 🗂 modèles d’enquête, enquête confidentielle (lib/enquete_modeles.php)
         'dna_plus' => json_response(dna_plus_get($pdo, $_GET)), // 🧬 phasage, rappels (lib/dna.php)
         'dna' => json_response(dna_all($pdo, $_GET)),
         'dna_lines' => json_response(dna_lines($pdo, safe_int($_GET['person_id'] ?? 0), safe_int($_GET['depth'] ?? 10))),
@@ -1439,6 +1440,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-retouch-outils', 'genealogie-enquete-outils', // 🧰 outils v3b : retouche (yeux rouges, densité, couleurs, histogramme, objectif, fréquences, découpe, fusion) et enquête (ELA, histogramme, déflouter, visages à plusieurs âges, rapport PDF, son) (heritage-retouch-outils.js, heritage-enquete-photo-outils.js, heritage-enquete-son.js)
         'genealogie-suivi-plus', // 🐾 suivi des animaux : gestation, seuils de consanguinité, rappels, catégories de dépenses, visites de ruche
         'genealogie-carres-villes', 'genealogie-carres-horloge', 'genealogie-carres-perso', 'genealogie-carres-donnees', // 🕰 ⌚ les carrés de la barre du haut (app-carres*.js) : villes, rectangle heure et date, carrés faits maison, petits outils
+        'genealogie-enquete-modeles-ui', // 🗂 Modèles d’enquête : familles ouvertes et dernière recherche du choix d’un modèle (heritage-enquete-modeles.js)
     ];
 }
 
@@ -2895,6 +2897,7 @@ function person_detail(PDO $pdo, int $id): never
         $invRow['person_name']=$main['person_name']??'';
     }unset($invRow);
     $investigationRows=attach_labels_to_rows($pdo,'investigation',$rawInvestigationRows);
+    if(function_exists('enqm_filter_rows'))$investigationRows=enqm_filter_rows($pdo,$investigationRows); // 🔐 confidentielle : absente en consultation
     $eventRows=evp_decorate_events($pdo,$id,attach_labels_to_rows($pdo,'event',$eventRows)); // 👥 participants d'un événement partagé (lib/evenements_partages.php)
     // Attach witnesses to each event
     $eventIds = array_column($eventRows, 'id');
@@ -9490,6 +9493,7 @@ function investigations_data(PDO $pdo): never
         FROM investigations i JOIN persons p ON p.id=i.person_id".($where?' WHERE '.implode(' AND ',$where):'')." ORDER BY CASE i.status WHEN 'open' THEN 0 ELSE 1 END,i.updated_at DESC,i.id DESC";
     $stmt=$pdo->prepare($sql);$stmt->execute($params);$rows=$stmt->fetchAll();
     if(function_exists('enq7_onelines'))$rows=enq7_onelines($pdo,$rows); // 💬 le résumé en une phrase (lib/blocs_enquetes2.php)
+    if(function_exists('enqm_filter_rows'))$rows=enqm_filter_rows($pdo,$rows); // 🔐 confidentielle : absente en consultation (lib/enquete_modeles.php)
     json_response(['investigations'=>$rows]);
 }
 
@@ -9521,6 +9525,7 @@ function investigation_event_label(PDO $pdo,int $eventId,string $fallbackPersonL
 
 function investigation_detail(PDO $pdo,int $id): never
 {
+    if(function_exists('enqm_guard'))enqm_guard($pdo,$id); // 🔐 confidentielle (consultation) ou protégée par un mot de passe (lib/enquete_modeles.php)
     $stmt=$pdo->prepare("SELECT i.*,trim(replace(replace(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,''),'  ',' '),'  ',' ')) AS person_name FROM investigations i JOIN persons p ON p.id=i.person_id WHERE i.id=?");$stmt->execute([$id]);$investigation=$stmt->fetch();if(!$investigation)json_response(['error'=>'Enquête introuvable'],404);
     $items=$pdo->prepare("SELECT ii.*,ade.city_name AS archive_digest_city,ade.city_alias AS archive_digest_alias,ade.archive_reference AS archive_digest_reference,ade.year_text AS archive_digest_year,ade.record_type AS archive_digest_record_type,p.name AS archive_digest_place_name
         FROM investigation_items ii
@@ -10998,6 +11003,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'delete_succession' => delete_succession($pdo,$data),
             'restore_succession' => restore_succession($pdo,$data),
             'enquetes_plus' => enqp_post($pdo,$data), // 🕵️ lib/enquetes_plus.php
+            'enquete_modeles' => enqm_post($pdo,$data), // 🗂 modèles d’enquête, enquête confidentielle (lib/enquete_modeles.php)
             'dna_plus' => dna_plus_post($pdo,$data), // 🧬 ↶ Annuler, phasage, rappels (lib/dna.php)
             'save_dna_kit' => save_dna_kit($pdo,$data),
             'delete_dna_kit' => delete_dna_kit($pdo,$data),

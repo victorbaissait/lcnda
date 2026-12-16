@@ -99,7 +99,7 @@ function enqp5_one(?PDO $pdo, array $c, array &$out, array &$refs, string $host)
                 if (isset($who[$k])) { $out['votes'][$who[$k]]['o'] = $o; continue; } $who[$k] = count($out['votes']); $out['votes'][] = ['id' => enqp_sid($x['id'] ?? '', 'v'), 'who' => $w, 'o' => $o]; } // une voix par nom
             break;
         }
-        case 'pin': { $out['text'] = enqp_str($c['text'] ?? '', 2000); $out['tone'] = in_array($c['tone'] ?? '', ENQP5_TONES, true) ? (string) $c['tone'] : 'info'; break; }
+        case 'pin': { $out['text'] = enqp_str($c['text'] ?? '', 2000); $out['tone'] = in_array($c['tone'] ?? '', ENQP5_TONES, true) ? (string) $c['tone'] : 'info'; $out['lock'] = !empty($c['lock']); break; } // 🔒 texte verrouillé (heritage-blocs-communs7.js)
         case 'read': {
             $out['text'] = enqp_str($c['text'] ?? '', 20000); $out['src'] = ($c['src'] ?? '') === 'page' ? 'page' : 'own';
             $r = enqp3_num($c['rate'] ?? 1, 0.5, 1.5); $out['rate'] = $r === null ? 1.0 : round($r, 2);
@@ -133,7 +133,7 @@ function enqp5_one(?PDO $pdo, array $c, array &$out, array &$refs, string $host)
             $on = (string) ($c['on'] ?? ''); $out['on'] = in_array($on, array_column($out['parts'], 'id'), true) ? $on : '';
             break;
         }
-        case 'more': { $out['sum'] = enqp_str($c['sum'] ?? '', 120); $out['text'] = enqp_str($c['text'] ?? '', 20000); break; }
+        case 'more': { $out['sum'] = enqp_str($c['sum'] ?? '', 120); $out['text'] = enqp_str($c['text'] ?? '', 20000); $out['lock'] = !empty($c['lock']); break; } // 🔒 texte verrouillé
         case 'space': { $out['h'] = max(8, min(200, (int) ($c['h'] ?? 32))); $out['line'] = !empty($c['line']); break; }
         case 'pbreak': { $out['text'] = ''; break; }
         case 'banner': {
