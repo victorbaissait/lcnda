@@ -277,7 +277,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 await pg.click('dialog[open] [data-sp3-part-add]'); await pg.locator('dialog[open] .sp3-part').last().locator('[data-p=frac]').fill('25 %');
                 assert.match(await pg.textContent('dialog[open] [data-sp3-sum]'), /Total : 1 ✓/); await shot(pg, 'indivision-fenetre-1440');
                 await closeDlg(pg);
-                await tool(pg, 'visite'); assert.ok(await pg.$('.sp3-panel .dnd-grip'), '⠿ glisser-déposer posé sur la tournée (souris : les flèches ↑ ↓ cachées, le lâcher les presse)');
+                await tool(pg, 'visite'); assert.ok(await pg.waitForSelector('.sp3-panel .dnd-grip', {timeout: 3000}).catch(() => null), /* heritage-dnd.js pose les poignées quand la page s'est calmée, au plus ≈ 680 ms : on les attend au lieu de regarder une seule fois à 150 ms */ '⠿ glisser-déposer posé sur la tournée (souris : les flèches ↑ ↓ cachées, le lâcher les presse)');
                 await pg.$eval(`[data-sp3-move^="${(await p3(A)).items.visite[1].id}:-1"]`, b => b.click()); await waitToast(pg, /Ordre de la tournée changé/);
                 assert.equal((await p3(A)).items.visite[0].who, 'Mairie de Naves');
                 await undo(pg); assert.equal((await p3(A)).items.visite[0].who, 'Rose LACOMBE', '↶ Annuler remet l’ordre');
