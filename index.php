@@ -1315,7 +1315,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=196"></script>
+<script src="assets/js/app-i18n.js?v=198"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=14" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1606,13 +1606,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-listes.js?v=7" defer></script>
 <script src="assets/js/heritage-tresors-epoque.js?v=3" defer></script>
 <script src="assets/js/heritage-tresors-jeux2.js?v=5" defer></script>
-<script src="assets/js/heritage-tresors-lot21.js?v=3" defer></script><!-- ✨ Trésors lot 21 : créer, jouer (aides communes ext.L21) -->
+<script src="assets/js/heritage-tresors-lot21.js?v=4" defer></script><!-- ✨ Trésors lot 21 : créer, jouer (aides communes ext.L21) -->
 <script src="assets/js/heritage-tresors-lot21b.js?v=2" defer></script><!-- ✨ Trésors lot 21 : découvrir, garder (toise, dessins, boîte à secrets…) -->
 <script src="assets/js/heritage-tresors-lot21c.js?v=1" defer></script><!-- ✨ Trésors lot 21 bis : arbres plantés, avant/après, 3D, podcast… -->
 <script src="assets/js/heritage-tresors-lot21ter.js?v=1" defer></script><!-- ✨ Trésors lot 21 ter : créer (boules, cartes de vœux, BD, vitrail…) ; aides communes ext.L21t -->
 <script src="assets/js/heritage-tresors-lot21ter-b.js?v=2" defer></script><!-- ✨ Trésors lot 21 ter : jouer (vrai ou faux, différences, blind test…) + widgets 🕰️ horloge, 💡 le saviez-vous -->
 <script src="assets/js/heritage-tresors-lot21ter-c.js?v=2" defer></script><!-- ✨ Trésors lot 21 ter : découvrir (jour de naissance, prénoms, pays…) -->
-<script src="assets/js/heritage-tresors-lot21ter-d.js?v=1" defer></script><!-- ✨ Trésors lot 21 ter : garder (mots d'enfants, annuaire, visites…) -->
+<script src="assets/js/heritage-tresors-lot21ter-d.js?v=2" defer></script><!-- ✨ Trésors lot 21 ter : garder (mots d'enfants, annuaire, visites…) -->
 <script src="assets/js/heritage-tresors-lot21quater.js?v=1" defer></script><!-- ✨ Trésors lot 21 quater : papier et déco (papier cadeau, billet de jeu, calendrier perpétuel…) ; aides communes ext.L21q -->
 <script src="assets/js/heritage-tresors-lot21quater-b.js?v=4" defer></script><!-- ✨ Trésors lot 21 quater : jeux sur papier (rébus, sudoku, cherche-et-trouve, petit bac…) -->
 <script src="assets/js/heritage-tresors-lot21quater-c.js?v=1" defer></script><!-- ✨ Trésors lot 21 quater : jouer ensemble, écrire (qui a dit ça, Kim, cartes à comparer, haïkus…) -->
@@ -1644,6 +1644,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-lot29g.js?v=1" defer></script><!-- ✨ Trésors lot 29 (G, noms et lignées) : livre des noms, mes origines en parts, les femmes de la lignée, le nombre de tes cousins, l’affiche de notre lien, les prénoms d’usage, la carte d’identité d’une branche, le berceau du nom, les ressemblances ; aides ext.L29g (lib/tresors_lot29g.php) -->
 <script src="assets/js/heritage-tresors-mes.js?v=2" defer></script><!-- 🪄 Créer son trésor : moteur (morceaux, {mots}, widget, bloc de fiche, onglet) -->
 <script src="assets/js/heritage-tresors-mes-atelier.js?v=2" defer></script><!-- 🪄 Créer son trésor : « Par quoi commencer ? », atelier, Mes trésors, partager -->
+<script src="assets/js/heritage-tresors-lot30.js?v=1" defer></script><!-- ✨ Trésors lot 30 (9 idées de plus) : tombola de la cousinade, soirée enquête d’époque, pronostics de naissance, karaoké, bande photomaton, bande-annonce, lettre de valeurs, carte à tampons des visites ; le 🍾 millésime est dans les étiquettes (lot 21) ; ext.L30 (lib/tresors_lot30.php) -->
 <script src="assets/js/heritage-tresors-t4-formats.js?v=1" defer></script><!-- ⤓ Télécharger · 📋 Copier : le menu commun, beaucoup de formats (ext.downloadMenu, ext.downloadAs) -->
 <script src="assets/js/heritage-tresors-t4-envoyer.js?v=1" defer></script><!-- 📤 Envoyer vers… : 12 destinations de plus (panier, fiche, enquête, tableau de bord, Livre, carte, diagramme, agenda, jeu, son, mes trésors, médias) -->
 <script src="assets/js/heritage-tresors-t2.js?v=2" defer></script><!-- ✨ Trésors : 🖼 portraits (forme, sépia, silhouette), 🎨 styles tout prêts, 🖨 impression (papier, marges, en-tête, numéros, page de garde) -->

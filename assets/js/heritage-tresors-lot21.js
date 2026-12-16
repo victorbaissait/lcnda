@@ -275,32 +275,71 @@
     F.push({key: 'ex-libris', group: 'creer', icon: '📚', title: 'L’ex-libris de la famille', desc: 'Le petit papier collé dans les livres de la famille : initiales, nom, lieu. Raccourci vers « Signatures et sceaux », et une planche de 12.', render: renderExLibris});
 
     /* ═════════ 🏷️ Les étiquettes (confiture, vin, bocaux) ═════════ */
+    /** 🍾 le petit arbre du millésime : la personne (ou le couple) en bas, 2 générations au-dessus ; les disparus avec leur prénom, les vivants en feuilles sans nom */
+    const vintageTree = (tr, roots, x, y, w, h, ink = '#1e6b3a') => {
+        const levels = [roots]; for (let g = 1; g <= 2; g++) levels.push(levels[g - 1].flatMap(p => (p ? [tr.byId.get(p.father) || null, tr.byId.get(p.mother) || null] : [null, null])));
+        const pos = (g, i) => ({cx: x + w * (i + 0.5) / levels[g].length, cy: y + h * [0.8, 0.48, 0.16][g]}), first = p => String(p?.first || '').split(/[\s-]/)[0];
+        let s = `<path d="M${H.r(x + w / 2)},${H.r(y + h)} L${H.r(x + w / 2)},${H.r(y + h * 0.8)}" stroke="#6d4c41" stroke-width="${H.r(Math.max(0.6, w / 40))}"/>`;
+        levels.forEach((lv, g) => lv.forEach((p, i) => { if (!p) return; const a = pos(g, i);
+            if (g === 0 && lv.length > 1) s += `<line x1="${H.r(a.cx)}" y1="${H.r(a.cy)}" x2="${H.r(x + w / 2)}" y2="${H.r(y + h * 0.8)}" stroke="#6d4c41" stroke-width="0.4"/>`;
+            if (g > 0) { const c = pos(g - 1, Math.floor(i / 2)); s += `<line x1="${H.r(a.cx)}" y1="${H.r(a.cy)}" x2="${H.r(c.cx)}" y2="${H.r(c.cy)}" stroke="#6d4c41" stroke-width="0.35"/>`; } }));
+        levels.forEach((lv, g) => lv.forEach((p, i) => { if (!p) return; const a = pos(g, i), rw = Math.min(w / lv.length * 0.46, 9), rh = Math.min(h * 0.1, 3.4);
+            s += `<ellipse cx="${H.r(a.cx)}" cy="${H.r(a.cy)}" rx="${H.r(rw)}" ry="${H.r(rh)}" fill="${H.safe(p) ? '#e8f3e1' : '#7cb342'}" stroke="${ink}" stroke-width="0.25"/>`;
+            if (H.safe(p) && first(p)) s += `<text x="${H.r(a.cx)}" y="${H.r(a.cy + rh * 0.4)}" text-anchor="middle" font-size="${H.r(Math.min(2.6, rw * 0.42))}">${H.x(first(p).slice(0, 12))}</text>`; }));
+        return s; };
     async function renderLabels(host, T) {
         const tr = await T.tree(), last = surnameOf(T, tr), places = [...new Set(tr.people.filter(H.safe).flatMap(p => [T.place(tr, p.bplace), T.place(tr, p.dplace)]).filter(Boolean))].sort();
         const recipes = await T.api('tresor_memories', {kind: 'recipe'}).then(r => r.items || []).catch(() => []);
-        const year = new Date().getFullYear();
+        const year = new Date().getFullYear(), kioskOn = document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST, show = p => !!p && (kioskOn ? H.safe(p) : !p.priv);
+        // 🍾 le millésime : un mariage (l'année des noces) ou une naissance, choisis dans l'arbre ; en consultation, seulement les disparus
+        const couples = tr.families.filter(f => f.my && show(tr.byId.get(f.a)) && show(tr.byId.get(f.b))).sort((a, b) => b.my - a.my).slice(0, 400);
+        const nm = p => (H.safe(p) ? T.name(p) : i18n('une personne vivante')), coupleName = f => `${nm(tr.byId.get(f.a))} & ${nm(tr.byId.get(f.b))} · ${f.my}`; // un vivant n'est jamais nommé, même dans la liste
+        const born = tr.people.filter(p => p.by && H.safe(p)).sort((a, b) => T.name(a).localeCompare(T.name(b), 'fr')).slice(0, 2000);
         H.creation(host, T, {controls: `<div><span class="pk-lab">${esc(i18n('Pour'))}</span>${H.seg('kind', [['jam', i18n('🍓 Confiture (couvercle rond)')], ['wine', i18n('🍷 Bouteille')], ['jar', i18n('🫙 Bocal')]], 'jam')}</div>
                 <label>${esc(i18n('Ce qu’il y a dedans'))}<input name="what" maxlength="40" placeholder="${esc(i18n('Confiture de mirabelles'))}" value="${esc(i18n('Confiture de mirabelles'))}"></label>
                 ${recipes.length ? `<label>${esc(i18n('Ou une recette de la famille'))}<select name="recipe"><option value="">—</option>${recipes.map(r => `<option>${esc(r.title)}</option>`).join('')}</select></label>` : ''}
                 <label>${esc(i18n('De la part de'))}<input name="from" maxlength="50" value="${esc(i18n('La cuisine de la famille {name}', {name: last || 'LACOMBE'}))}"></label>
                 <label>${esc(i18n('Le lieu'))}<select name="place"><option value="">—</option>${places.map(p => `<option>${esc(p)}</option>`).join('')}</select></label>
-                <label>${esc(i18n('L’année'))}<input name="year" type="number" min="1900" max="2200" value="${year}" style="width:90px"></label>
+                <div><span class="pk-lab">${esc(i18n('L’année'))}</span>${H.seg('ymode', [['hand', i18n('Tapée à la main')], ['tree', i18n('🍾 Un millésime de l’arbre')]], 'hand')}</div>
+                <label data-ml-hand>${esc(i18n('L’année'))}<input name="year" type="number" min="1900" max="2200" value="${year}" style="width:90px"></label>
+                <div data-ml-tree hidden><span class="pk-lab">${esc(i18n('Le millésime de'))}</span>${H.seg('mof', [['mariage', i18n('un mariage')], ['naissance', i18n('une naissance')]], 'mariage')}</div>
+                <label data-ml-couple hidden>${esc(i18n('Le couple'))}<select name="couple">${couples.length ? couples.map(f => `<option value="${f.id}">${esc(coupleName(f))}</option>`).join('') : `<option value="">${esc(i18n('(aucun mariage daté dans l’arbre)'))}</option>`}</select></label>
+                <label data-ml-born hidden>${esc(i18n('La personne'))}<select name="born">${born.map(p => `<option value="${p.id}">${esc(T.name(p))} · ${p.by}</option>`).join('')}</select></label>
+                <label data-ml-names hidden>${esc(i18n('Les prénoms à écrire (tapés ici, jamais gardés)'))}<input name="names" maxlength="40" data-nosave autocomplete="off" placeholder="${esc(i18n('ex. Jeanne & Pierre'))}"></label>
+                <label class="checkbox-line" data-ml-treebox hidden><input type="checkbox" name="mtree" checked> ${esc(i18n('🌳 Un petit arbre sur l’étiquette (2 générations au-dessus)'))}</label>
+                <p class="h-l21-note" data-ml-note hidden></p>
                 <div><span class="pk-lab">${esc(i18n('Le style'))}</span>${H.seg('style', [['old', i18n('À l’ancienne')], ['check', i18n('Vichy')]], 'old')}</div>`,
             draw: form => {
-                const e = form.elements, kind = H.segVal(form, 'kind'), st = H.segVal(form, 'style'), what = (e.recipe?.value || e.what.value || '').trim(), sub = [e.from.value, e.place.value, e.year.value].filter(Boolean);
+                const e = form.elements, kind = H.segVal(form, 'kind'), st = H.segVal(form, 'style'), what = (e.recipe?.value || e.what.value || '').trim(), vin = H.segVal(form, 'ymode') === 'tree', mof = H.segVal(form, 'mof') || 'mariage';
+                // 🍾 le millésime : l'année vient de l'arbre ; les noms des vivants ne s'impriment jamais (seulement les prénoms tapés ici)
+                const fam = vin && mof === 'mariage' ? tr.families.find(f => f.id === Number(e.couple?.value)) : null, who = vin && mof === 'naissance' ? tr.byId.get(Number(e.born?.value)) : null;
+                const roots = fam ? [tr.byId.get(fam.a), tr.byId.get(fam.b)].filter(Boolean) : who ? [who] : [], vy = fam ? fam.my : who ? who.by : null;
+                const typed = String(e.names?.value || '').replace(/[<>]/g, '').trim().slice(0, 40), names = typed || (roots.length && roots.every(H.safe) ? roots.map(p => String(p.first || '').split(/[\s-]/)[0]).filter(Boolean).join(' & ') : '');
+                const tree = vin && e.mtree?.checked && roots.length && kind !== 'jam', yv = vin ? (vy ? i18n('Millésime {y}', {y: String(vy)}) : '') : e.year.value;
+                form.querySelector('[data-ml-hand]').hidden = vin; form.querySelector('[data-ml-tree]').hidden = !vin; form.querySelector('[data-ml-couple]').hidden = !vin || mof !== 'mariage'; form.querySelector('[data-ml-born]').hidden = !vin || mof !== 'naissance';
+                form.querySelector('[data-ml-names]').hidden = !vin; form.querySelector('[data-ml-treebox]').hidden = !vin;
+                const nt = form.querySelector('[data-ml-note]'); nt.hidden = !vin || !roots.length; nt.textContent = roots.some(p => !H.safe(p)) ? i18n('Vivants : leur nom ne s’imprime pas, seulement les prénoms tapés. Dans le petit arbre, les ancêtres disparus ont leur prénom, les vivants sont des feuilles sans nom.') : i18n('Dans le petit arbre, les ancêtres disparus ont leur prénom, les vivants sont des feuilles sans nom.') + (kind === 'jam' ? ' ' + i18n('(Pas de petit arbre sur les couvercles de confiture : trop petits.)') : '');
+                const sub = [e.from.value, e.place.value, vin ? '' : e.year.value].filter(Boolean);
                 const deco = (x, y, w, h) => st === 'check' ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${vid})"/>` : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fbf3df"/>`;
                 // le motif Vichy : posé une seule fois (un id par dessin), toutes les étiquettes le reprennent
                 const vid = 'vichy' + (++vichyN); // un id par dessin (l'aperçu et la fenêtre d'impression peuvent être dans la page ensemble)
                 let s = st === 'check' ? `<defs><pattern id="${vid}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="6" fill="#e9a3a3" opacity=".6"/><rect width="6" height="3" fill="#e9a3a3" opacity=".6"/></pattern></defs>` : '', n = 0;
                 if (kind === 'jam') { for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) { const cx = 40 + i * 65, cy = 45 + j * 66; n++;
-                    s += `<clipPath id="c${n}"><circle cx="${cx}" cy="${cy}" r="30"/></clipPath><g clip-path="url(#c${n})">${deco(cx - 30, cy - 30, 60, 60)}</g><circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="#111" stroke-width="0.8"/><circle cx="${cx}" cy="${cy}" r="18" fill="#fff" stroke="#8a2a2a" stroke-width="0.5"/>${H.lines(cx, cy - 3, H.wrap(what, 16).slice(0, 2), 4.2, 1.2, 'text-anchor="middle" font-weight="700"')}<text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="3.4">${H.x(e.year.value)}</text><text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="2.6">${H.x((e.from.value || '').slice(0, 34))}</text>`; } }
+                    s += `<clipPath id="c${n}"><circle cx="${cx}" cy="${cy}" r="30"/></clipPath><g clip-path="url(#c${n})">${deco(cx - 30, cy - 30, 60, 60)}</g><circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="#111" stroke-width="0.8"/><circle cx="${cx}" cy="${cy}" r="18" fill="#fff" stroke="#8a2a2a" stroke-width="0.5"/>${H.lines(cx, cy - 3, H.wrap(what, 16).slice(0, 2), 4.2, 1.2, 'text-anchor="middle" font-weight="700"')}<text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="${vin ? 2.8 : 3.4}">${H.x(yv)}</text>${vin && names ? `<text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="2.4" font-style="italic">${H.x(names)}</text>` : ''}<text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="2.6">${H.x((e.from.value || '').slice(0, 34))}</text>`; } }
                 else { const [cols, rows, w, h] = kind === 'wine' ? [2, 2, 85, 115] : [2, 5, 88, 50];
                     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = 14 + i * (w + 8), y = 14 + j * (h + 6);
-                        s += `${deco(x, y, w, h)}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#111" stroke-width="0.8"/><rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" fill="${st === 'check' ? '#fff' : 'none'}" stroke="#111" stroke-width="0.3"/>${H.lines(x + w / 2, y + h * 0.38, H.wrap(what, kind === 'wine' ? 18 : 26).slice(0, 3), kind === 'wine' ? 8 : 6, 1.2, 'text-anchor="middle" font-weight="700"')}${H.lines(x + w / 2, y + h * 0.72, sub, kind === 'wine' ? 4.4 : 3.4, 1.3, 'text-anchor="middle" fill="#333"')}`; } }
-                return {pages: [H.a4(s)], title: i18n('Étiquettes : {what}', {what}), name: `etiquettes-${what}`};
+                        s += `${deco(x, y, w, h)}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#111" stroke-width="0.8"/><rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" fill="${st === 'check' ? '#fff' : 'none'}" stroke="#111" stroke-width="0.3"/>`;
+                        if (!vin) { s += `${H.lines(x + w / 2, y + h * 0.38, H.wrap(what, kind === 'wine' ? 18 : 26).slice(0, 3), kind === 'wine' ? 8 : 6, 1.2, 'text-anchor="middle" font-weight="700"')}${H.lines(x + w / 2, y + h * 0.72, sub, kind === 'wine' ? 4.4 : 3.4, 1.3, 'text-anchor="middle" fill="#333"')}`; continue; }
+                        if (kind === 'wine') { s += `${H.lines(x + w / 2, y + 15, H.wrap(what, 20).slice(0, 2), 6.4, 1.2, 'text-anchor="middle" font-weight="700"')}<text x="${x + w / 2}" y="${y + 33}" text-anchor="middle" font-size="7.4" font-weight="700" fill="#7a1f2b">${H.x(yv)}</text>${names ? `<text x="${x + w / 2}" y="${y + 41}" text-anchor="middle" font-size="4.6" font-style="italic">${H.x(names)}</text>` : ''}`;
+                            if (tree) s += vintageTree(tr, roots, x + 6, y + 45, w - 12, 50);
+                            s += H.lines(x + w / 2, y + (tree ? 102 : 80), sub, 3.6, 1.3, 'text-anchor="middle" fill="#333"'); }
+                        else { const tx = tree ? x + w * 0.3 : x + w / 2; s += `${H.lines(tx, y + 13, H.wrap(what, tree ? 16 : 26).slice(0, 2), 4.8, 1.2, 'text-anchor="middle" font-weight="700"')}<text x="${tx}" y="${y + 27}" text-anchor="middle" font-size="5.2" font-weight="700" fill="#7a1f2b">${H.x(yv)}</text>${names ? `<text x="${tx}" y="${y + 33}" text-anchor="middle" font-size="3.4" font-style="italic">${H.x(names)}</text>` : ''}${H.lines(tx, y + 40, sub.slice(0, 2), 2.8, 1.2, 'text-anchor="middle" fill="#333"')}`;
+                            if (tree) s += vintageTree(tr, roots, x + w * 0.56, y + 4, w * 0.4, h - 8); } } }
+                const label = vin && vy ? i18n('Millésime {y}', {y: String(vy)}) : what;
+                return {pages: [H.a4(s)], title: i18n('Étiquettes : {what}', {what: label}), name: `etiquettes-${label}`};
             }});
     }
-    F.push({key: 'etiquettes', group: 'creer', icon: '🏷️', title: 'Les étiquettes de la famille', desc: 'Pour les pots de confiture, les bouteilles et les bocaux : le nom de la recette, de qui ça vient, le lieu et l’année. Une planche A4.', render: renderLabels});
+    F.push({key: 'etiquettes', group: 'creer', icon: '🏷️', title: 'Les étiquettes de la famille', desc: 'Pour les pots de confiture, les bouteilles et les bocaux : le nom de la recette, de qui ça vient, le lieu et l’année — ou le millésime d’un mariage ou d’une naissance, avec un petit arbre. Une planche A4.', render: renderLabels});
 
     /* ═════════ 🎫 Le timbre-poste de la famille (de fantaisie) ═════════ */
     H.FANTASY = 'TIMBRE DE FANTAISIE · SANS VALEUR POSTALE';

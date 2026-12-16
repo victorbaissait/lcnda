@@ -391,6 +391,10 @@ try {
         require_once __DIR__ . '/lib/tresors_lot29h.php';
         tresor29h_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'tresor30' || $action === 'tresor30_write') { // ✨ Trésors lot 30 : la tombola, les pronostics de naissance, la lettre de valeurs, la carte à tampons — gardés sur cet ordinateur, jamais en consultation (lib/tresors_lot30.php)
+        require_once __DIR__ . '/lib/tresors_lot30.php';
+        tresor30_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
     if ($action === 'tresor29f') { // ✨ Trésors lot 29 (F, recherche) : actes à chercher par dépôt, murs de brique, déjà cherché, actes transcrits (lib/tresors_lot29f.php)
         require_once __DIR__ . '/lib/tresors_lot29f.php';
         tresor29f_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -1403,6 +1407,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js ; SVG assaini par fonds_perso_clean_value)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js ; SVG assaini par cadre_traits_clean)
+        'genealogie-tresors-lot30', // ✨ Trésors lot 30 : les réglages de chaque trésor (soirée enquête, photomaton, bande-annonce, karaoké, tombola, pronostics, lettre de valeurs, carte à tampons) ; jamais les prénoms tapés à la main, ni les lots, bulletins, lettres ou tampons (gardés à part sur cet ordinateur, lib/tresors_lot30.php) (heritage-tresors-lot30.js)
         'genealogie-avatar-shapes', // formes des avatars (app-apparence.js)
         'genealogie-person-header', // en-tête des fiches (app-apparence.js)
         'genealogie-topbar-buttons', // boutons en haut à droite : ordre et boutons cachés (app-apparence.js)
