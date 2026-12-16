@@ -1,0 +1,670 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tableaux : la suite</title><style>:root{--bg:#f4f5f7;--paper:#fff;--ink:#111;--muted:#555;--line:#d9dde4;--blue:#055dff;--blue-bg:#eef4ff;--blue-ink:#1a3d8f;--green:#1a7f37;--green-bg:#eaf6ee;--yel-bg:#fff8d6;--yel-ink:#7a5d00;--grey-bg:#f1f2f4;--shadow:#2a7de1;--bar:#141414;--bar-ink:#fff;--toast-bg:#111;--toast-ink:#fff;--field:#fff;--red:#c62828;--red-bg:#fdeaea;--org:#b85c00;--org-bg:#fff1e0;--sbg:#fafaf6;--dot:#d5d8de;--rsi:#d0021b}
+@media (prefers-color-scheme:dark){:root:not(:has(#th-l:checked)){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--line:#3a3f48;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel-bg:#2c2612;--yel-ink:#f0d276;--grey-bg:#262a31;--shadow:#2f5fb8;--bar:#000;--bar-ink:#eceef2;--toast-bg:#e8e8e8;--toast-ink:#111;--field:#15181c;--red:#ff6b6b;--red-bg:#3a1a1a;--org:#ffad5c;--org-bg:#33240f;--sbg:#202328;--dot:#3a3f48;--rsi:#ff7b7b}}
+:root:has(#th-d:checked),.dk{--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--line:#3a3f48;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel-bg:#2c2612;--yel-ink:#f0d276;--grey-bg:#262a31;--shadow:#2f5fb8;--bar:#000;--bar-ink:#eceef2;--toast-bg:#e8e8e8;--toast-ink:#111;--field:#15181c;--red:#ff6b6b;--red-bg:#3a1a1a;--org:#ffad5c;--org-bg:#33240f;--sbg:#202328;--dot:#3a3f48;--rsi:#ff7b7b}
+.lt{--bg:#f4f5f7;--paper:#fff;--ink:#111;--muted:#555;--line:#d9dde4;--blue:#055dff;--blue-bg:#eef4ff;--blue-ink:#1a3d8f;--green:#1a7f37;--green-bg:#eaf6ee;--yel-bg:#fff8d6;--grey-bg:#f1f2f4;--shadow:#2a7de1;--bar:#141414;--bar-ink:#fff;--field:#fff;--red:#c62828;--red-bg:#fdeaea;--sbg:#fafaf6;--dot:#d5d8de;--rsi:#d0021b}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);margin:0;padding:28px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;overflow-x:hidden}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:21px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h2.grp{font-size:28px;margin:48px 0 0;padding:6px 12px;background:var(--ink);color:var(--bg);display:block}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px;max-width:960px}
+code{font-size:12.5px;background:var(--grey-bg);padding:0 3px;overflow-wrap:anywhere}
+body>input[name=th]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0}
+.theme{position:fixed;top:10px;right:10px;z-index:60;display:flex;border:2px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--shadow)}
+.theme label{padding:5px 9px;font:700 12px system-ui;cursor:pointer;border-right:1.5px solid var(--ink);color:var(--ink)}
+.theme label:last-of-type{border-right:0}
+#th-a:checked~.theme label[for=th-a],#th-l:checked~.theme label[for=th-l],#th-d:checked~.theme label[for=th-d]{background:var(--blue);color:#fff}
+.rule{background:var(--yel-bg);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:10px 14px;margin:0 0 14px;font-size:14px;max-width:960px;overflow-wrap:anywhere}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.sum a{background:var(--paper);border:2px solid var(--ink);padding:5px 9px;box-shadow:3px 3px 0 var(--shadow);color:var(--ink);text-decoration:none;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.tr{border-top:3px solid var(--ink);margin:40px 0 0;padding-top:14px}
+.badge{font:700 10.5px/1.2 system-ui;border:1.5px solid var(--ink);padding:3px 6px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.badge.new{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge.ext{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.cap{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:10px 14px;margin:0 0 16px;font-size:14px;max-width:960px;overflow-wrap:anywhere}
+.cap p{margin:0 0 5px}.cap ul,.cap ol{margin:2px 0 6px;padding-left:20px}.cap li{margin:0 0 4px}
+.exp{border-top:1.5px dashed var(--line);padding-top:6px;margin-top:6px}
+.rec{background:var(--green-bg);color:var(--green);border:1.5px solid var(--green);padding:0 5px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:22px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;align-items:start}
+.grid>*,.grid3>*{min-width:0}
+.lab{font:800 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin:0 0 6px}
+.app{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);min-width:0;overflow:hidden}
+.bar{background:var(--bar);color:var(--bar-ink);font:700 12px system-ui;padding:6px 10px;display:flex;gap:12px;flex-wrap:wrap}
+.bar-m{opacity:.75;font-weight:500}
+.body{padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.btn{display:inline-block;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:600 13px system-ui;padding:5px 9px;box-shadow:2px 2px 0 var(--shadow);min-width:0}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.sm{font-size:12px;padding:3px 7px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sp{flex:1 1 auto}
+.fld{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-weight:600}
+.in{border:2px solid var(--ink);background:var(--field);padding:4px 8px;font-weight:400;min-width:0;overflow-wrap:anywhere;flex:1 1 160px}
+.chk{display:flex;gap:6px;align-items:flex-start}
+.chk i{font-style:normal;flex:0 0 auto}
+.range{flex:1 1 120px;height:10px;border:2px solid var(--ink);background:var(--field);display:block}.range i{display:block;height:100%;background:var(--blue)}
+.muted{color:var(--muted)}.s{font-size:12.5px;margin:0;overflow-wrap:anywhere}
+.chip{border:1.5px solid var(--ink);padding:2px 7px;font-size:12.5px;background:var(--paper);white-space:nowrap}
+.chip.on{background:var(--blue-bg);border-color:var(--blue);color:var(--blue-ink);font-weight:700}
+.kinds{display:flex;gap:5px;flex-wrap:wrap}
+.seg{display:flex;flex-wrap:wrap;border:2px solid var(--ink);width:max-content;max-width:100%}
+.seg span{padding:4px 9px;border-right:1.5px solid var(--ink);font-size:13px}.seg span:last-child{border-right:0}
+.seg .on{background:var(--blue);color:#fff;font-weight:700}
+.newbox{border:2px solid var(--blue);background:var(--blue-bg);padding:8px;display:flex;flex-direction:column;gap:6px}
+.old-box{border:1.5px dashed var(--muted);padding:6px 8px;margin:0;color:var(--muted);font-size:12.5px}
+.toast{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--toast-bg);color:var(--toast-ink);border:2px solid var(--ink);padding:8px 12px;font-size:13.5px;box-shadow:3px 3px 0 var(--shadow);flex-wrap:wrap}.toast b{text-decoration:underline;white-space:nowrap}
+.tblw{overflow-x:auto;max-width:100%}
+.tbl{border-collapse:collapse;width:100%;background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);font-size:13.5px}
+.tbl th,.tbl td{border:1.5px solid var(--ink);padding:6px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.tbl th{background:var(--grey-bg)}.tbl ul{margin:0;padding-left:18px}
+.never{border:3px solid var(--red);background:var(--red-bg);box-shadow:6px 6px 0 var(--ink);padding:12px 16px;margin:0;max-width:960px;overflow-wrap:anywhere}
+.never h3{margin:0 0 8px;color:var(--red);font-size:19px}.never ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.never li{font-weight:600;padding-left:28px;position:relative}.never li::before{content:"⛔";position:absolute;left:0}
+.never p{margin:10px 0 0}
+.warn{border:2px solid var(--org);background:var(--org-bg);padding:6px 8px;font-size:13px}
+.okl{border:2px solid var(--green);background:var(--green-bg);padding:6px 8px;font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--ink)}.tabs span{padding:4px 9px;border:2px solid var(--ink);border-bottom:0;margin-right:-2px;font-size:12.5px;background:var(--grey-bg)}.tabs .on{background:var(--blue);color:#fff;font-weight:700}
+/* le tableau dessiné */
+.bd{border:2px solid var(--ink);background:var(--paper);min-width:0;overflow:hidden;box-shadow:6px 6px 0 var(--shadow)}
+.bdh,.bdt{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:5px 7px;border-bottom:2px solid var(--ink);font-size:12px;min-width:0}
+.bdh .nm{font-weight:700;font-size:13.5px;border:1.5px solid var(--ink);padding:1px 6px;background:var(--field);min-width:0;overflow-wrap:anywhere}
+.ow{color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}.ow u{color:var(--blue)}
+.hb{border:1.5px solid var(--ink);padding:2px 6px;font-size:11.5px;background:var(--paper);white-space:nowrap;font-weight:600}
+.hb.nw{background:var(--blue);color:#fff;border-color:var(--ink)}.hb.on{background:var(--blue-bg);color:var(--blue-ink);border-color:var(--blue)}
+.hb.ok{border-color:transparent;color:var(--green);font-weight:600}
+.bdm{display:flex;min-width:0}
+.rail{display:flex;flex-direction:column;border-right:2px solid var(--ink);flex:0 0 auto}
+.rail span{width:28px;height:27px;display:grid;place-items:center;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+.rail .on{background:var(--blue);color:#fff}
+.stg{flex:1 1 auto;min-width:0;background-color:var(--sbg);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:14px 14px;position:relative}
+.stg svg,.fig svg{display:block;width:100%;height:auto}
+.menu{border:2px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--shadow);font-size:13px;min-width:0}
+.menu>div{padding:5px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.menu>div:last-child{border-bottom:0}
+.menu .nw{background:var(--blue-bg);color:var(--blue-ink);font-weight:700}.menu hr{border:0;border-top:2px solid var(--ink);margin:0}
+.dlg{border:2px solid var(--ink);background:var(--paper);box-shadow:6px 6px 0 var(--shadow);min-width:0;overflow:hidden}
+.dlg>header{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:2px solid var(--ink)}
+.dlg>header small{display:block;font:800 10.5px system-ui;letter-spacing:.12em;color:var(--blue)}
+.dlg>header b{font-size:16px;overflow-wrap:anywhere}
+.dlg .db{padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:0}
+.dlg footer{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;padding:8px 12px;border-top:2px solid var(--ink)}
+.fmts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,118px),1fr));gap:6px}
+.fmts span{border:2px solid var(--ink);padding:5px 7px;font-weight:700;font-size:12.5px;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.fmts small{font-weight:400;color:var(--muted);font-size:11px}
+.fmts .on{background:var(--blue-bg);border-color:var(--blue)}.fmts .on small{color:var(--blue-ink)}
+.fmts .nw{position:relative}.fmts .nw::after{content:"nouveau";position:absolute;top:-8px;right:4px;background:var(--blue);color:#fff;font:700 9px system-ui;padding:1px 4px}
+.res{border:2px solid var(--ink);padding:6px 8px;display:flex;flex-direction:column;gap:3px;box-shadow:2px 2px 0 var(--shadow)}
+.res small{color:var(--muted);overflow-wrap:anywhere}
+.hit{background:var(--yel-bg);font-weight:700}
+.pc{border:2px solid var(--ink);padding:6px 8px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.pc>div{min-width:0;flex:1 1 200px}.pc .act{display:flex;gap:4px}
+.yes{border:2px solid var(--green);color:var(--green);background:var(--green-bg);font-weight:800;padding:1px 8px}
+.no{border:2px solid var(--red);color:var(--red);background:var(--red-bg);font-weight:800;padding:1px 8px}
+.path{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px}
+.path span{border:1.5px solid var(--ink);padding:1px 6px;background:var(--paper)}.path .c{background:var(--yel-bg);font-weight:700}
+.tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.tpl>div{border:2px solid var(--ink);padding:6px;display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:0;background:var(--paper)}
+.tpl>div.on{border-color:var(--blue);background:var(--blue-bg);box-shadow:3px 3px 0 var(--shadow)}
+.tpl b{font-size:13px}.tpl svg{width:100%;height:auto;display:block;border:1px solid var(--line);background:var(--sbg)}
+.mgr{display:flex;flex-direction:column;gap:0;border:2px solid var(--ink)}
+.mgr>div{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 8px;border-bottom:1.5px solid var(--line);font-size:12.5px}
+.mgr>div:last-child{border-bottom:0}.mgr .nmx{flex:1 1 150px;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.mgr .hid{opacity:.5}
+.tag{font:700 10px system-ui;border:1.5px solid var(--org);color:var(--org);background:var(--org-bg);padding:1px 4px;white-space:nowrap}
+.tag.b{border-color:var(--blue);color:var(--blue-ink);background:var(--blue-bg)}
+.pres{background:#111;color:#eee;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);min-width:0;overflow:hidden}
+.pres .pg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;padding:8px}
+.pres .cur,.pres .nx{border:2px solid #555;background:#fafaf6;color:#111;min-width:0}
+.pres .lbl{font:700 11px system-ui;color:#aaa;letter-spacing:.08em;text-transform:uppercase;margin:0 0 3px}
+.pres .notes{background:#1d1d1d;border:2px solid #555;padding:6px 8px;font-size:13.5px;color:#eee}
+.pres .clock{font:800 26px/1 ui-monospace,monospace;color:#fff}
+.pres .pbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:6px 8px;border-top:2px solid #555;font-size:12.5px}
+.pres .pbar span{border:1.5px solid #777;padding:2px 7px}
+@media (max-width:560px){.pres .pg{grid-template-columns:minmax(0,1fr)}}
+.phone{width:min(390px,100%);border:3px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:6px 6px 0 var(--shadow);overflow:hidden;margin:0 auto}
+.phone .notch{height:22px;background:var(--bar);color:var(--bar-ink);font:600 11px system-ui;display:flex;justify-content:space-between;padding:3px 12px;gap:8px}
+.mtop{display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-bottom:2px solid var(--ink);font-size:14px;gap:6px;min-width:0}
+.mtop b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}
+.mtop span{border:1.5px solid var(--ink);padding:1px 7px;flex:0 0 auto}
+.mbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--ink);background:var(--paper)}
+.mbar span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 0 6px;font-size:17px;border-right:1px solid var(--line);min-height:48px}
+.mbar span:last-child{border-right:0}.mbar small{font-size:9.5px;color:var(--muted)}
+.mbar .on{background:var(--blue);color:#fff}.mbar .on small{color:#fff}
+.mopts{display:flex;gap:6px;overflow:hidden;flex-wrap:wrap;padding:6px 8px;border-top:2px solid var(--ink);font-size:12px;align-items:center}
+.sw{display:inline-block;width:18px;height:18px;border:1.5px solid var(--ink);vertical-align:middle}
+.gest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.gest>div{border:2px solid var(--ink);padding:6px;font-size:12.5px;display:flex;flex-direction:column;gap:4px;min-width:0;background:var(--paper)}
+.gest svg{width:100%;height:auto;display:block}
+.badgec{display:inline-block;background:var(--org);color:#fff;font:800 10px system-ui;padding:1px 5px}
+.diff{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);font-size:12.5px}
+.diff>div{padding:4px 6px;border-bottom:1.5px solid var(--line);border-right:1.5px solid var(--line);overflow-wrap:anywhere}
+.diff .h{font-weight:700;background:var(--grey-bg)}.diff .o{text-decoration:line-through;color:var(--muted)}.diff .n{background:var(--green-bg);font-weight:600}
+.slider{position:relative;height:12px;border:2px solid var(--ink);background:var(--field)}.slider i{position:absolute;left:0;top:0;bottom:0;background:var(--blue)}
+.slider b{position:absolute;top:-6px;width:12px;height:20px;background:var(--paper);border:2px solid var(--ink)}
+.cmt{border:2px solid var(--ink);padding:6px 8px;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.cmt .who{font-weight:800;color:var(--blue-ink)}
+.sheets{display:grid;gap:0;border:2px solid var(--ink);aspect-ratio:1.414/1;background:var(--sbg)}
+@media (max-width:640px){body{padding:16px;padding-top:54px}.theme{top:8px;right:8px}h1{font-size:20px}h2.grp{font-size:21px}h2{font-size:18px}}
+/* dessins SVG */
+svg text{font-family:system-ui,sans-serif}
+.f{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}.fb{fill:var(--blue-bg);stroke:var(--ink);stroke-width:1.5}
+.t{fill:var(--ink)}.m{fill:var(--muted)}.w{fill:#fff}.k{fill:#111}.bl{fill:var(--blue)}
+.n1{fill:#fff3a3;stroke:#111;stroke-width:1}.n2{fill:#caffbf;stroke:#111;stroke-width:1}.n3{fill:#bde0fe;stroke:#111;stroke-width:1}.n4{fill:#ffd6a5;stroke:#111;stroke-width:1}.n5{fill:#e4c1f9;stroke:#111;stroke-width:1}.n6{fill:#f6c3c3;stroke:#111;stroke-width:1}
+.rs{stroke:#d0021b;stroke-width:2.5;fill:none}.rsd{stroke:#d0021b;stroke-width:2;fill:none;stroke-dasharray:6 4}
+.rl{fill:var(--paper);stroke:#d0021b;stroke-width:1.5}.rt{fill:var(--rsi);font-weight:700}
+.ar{stroke:var(--ink);stroke-width:1.5;fill:none}.ln{stroke:var(--muted);stroke-width:1.2;fill:none}
+.fr{fill:var(--blue-bg);stroke:#7f9fd0;stroke-width:1.5}.frh{fill:#7f9fd0}
+.sP{fill:none;stroke:#1a7f37;stroke-width:2}.sPt{fill:#1a7f37;font-weight:800}
+.sQ{fill:none;stroke:#055dff;stroke-width:2}.sQt{fill:#055dff;font-weight:800}
+.sR{fill:none;stroke:#c62828;stroke-width:2}.sRt{fill:#c62828;font-weight:800}
+.fade{opacity:.18}.hl{fill:none;stroke:var(--blue);stroke-width:3}
+.cb{fill:#ffe14d;stroke:#111}.ch{fill:var(--org)}
+.mm{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}.mmv{fill:none;stroke:var(--blue);stroke-width:1.5}
+.gh{fill:var(--blue);fill-opacity:.25;stroke:var(--blue);stroke-width:1.5}
+.pz{fill:var(--grey-bg);stroke:var(--ink);stroke-width:1}
+.dim{fill:#000;fill-opacity:.45}
+</style></head><body>
+<input type="radio" name="th" id="th-a" checked><input type="radio" name="th" id="th-l"><input type="radio" name="th" id="th-d">
+<div class="theme"><label for="th-a">Auto</label><label for="th-l">☀️ Clair</label><label for="th-d">🌙 Sombre</label></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs></svg>
+<div class="wrap">
+<h1>🧩 Tableaux : ce qu’on pourrait ajouter</h1>
+<p class="sub">Maquette seulement : rien n’est fabriqué. Les tableaux (Enquêtes → Tableaux) sont déjà très complets. Voici 22 ajouts, rangés en 9 familles, puis ce que je ne propose pas exprès, puis les choix à faire. Chaque carte dit ce qui <b>existait déjà</b> (vérifié dans <code>heritage-boards.js</code>, <code>heritage-boards-v4a.js</code>, <code>heritage-board-*.js</code>, <code>lib/boards.php</code>).</p>
+<p class="rule">Exemples inventés : MAZAUD, LACOMBE, DURAND, VALOMBRE, villages de Combelongue et du Mas-Rouge. Rien ne part sur internet : tout se calcule dans ta généalogie, sur ton ordinateur.</p>
+<nav class="sum"><a href="#deja">♻️ Existait déjà</a><a href="#c1">✋ 1. Gestes</a><a href="#c2">🖊 2. Stylet</a><a href="#c3">📱 3. Téléphone</a><a href="#c4">🧵 4. Fil qui calcule</a><a href="#c5">🔍 5. Points communs</a><a href="#c6">📄 6. PDF en pages</a><a href="#c7">🧱 7. Affiche A4</a><a href="#c8">✒️ 8. SVG</a><a href="#c9">🛡 9. Vivants</a><a href="#c10">🔎 10. Tous les tableaux</a><a href="#c11">⏷ 11. Filtres</a><a href="#c12">🗂 12. Modèles</a><a href="#c13">⚙️ 13. Gestionnaire</a><a href="#c14">🎤 14. Vue présentateur</a><a href="#c15">📤 15. Vers Présentation</a><a href="#c16">❓ 16. Vers l’enquête</a><a href="#c17">🔔 17. « a changé »</a><a href="#c18">⏱ 18. Minuteur</a><a href="#c19">💬 19. Prénom</a><a href="#c20">⏯ 20. Rejouer</a><a href="#c21">🎯 21. Focus</a><a href="#c22">📐 22. Mise en page</a><a href="#non">⛔ Pas proposé</a><a href="#choix">❓ À décider</a></nav>
+
+<!-- ═══════════ EXISTAIT DÉJÀ ═══════════ -->
+<section class="tr" id="deja"><h2>♻️ Ce qui existe déjà (pour se repérer) <span class="badge ext">existait déjà</span></h2>
+<div class="cap"><p>Le tableau tel qu’il est aujourd’hui. En haut : ↶ ↷ près du nom, l’enquête du tableau, l’état, puis 📸 Instantanés, ⧉ Copie, ❓ (pistes à vérifier), 🔍, 🗂 Calques, 🗺 Mini-carte, ⏱ Séance, ▶ Présenter, et à droite ✓ Enregistré · ⚙️ Personnaliser · ⤓ Exporter ▾ · 💾 · ⛶ · ×. À gauche le rail d’outils. Les cartes plus bas redessinent ce cadre avec juste ce qui change.</p></div>
+<div class="grid">
+<div class="bd">
+<div class="bdh"><span class="hb">↶</span><span class="hb">↷</span><span class="nm">Qui est le père de Jean MAZAUD ?</span><span class="ow">🔍 Enquête : Les MAZAUD de Combelongue <u>changer</u></span><span class="hb">● En cours ▾</span><span class="hb">📸 Instantanés</span><span class="hb">⧉ Copie</span><span class="hb">❓ 2</span><span class="hb">🔍</span><span class="hb">🗂</span><span class="hb">🗺</span><span class="hb">⏱ 25:00</span><span class="hb">▶ Présenter</span><span class="sp"></span><span class="hb ok">✓ Enregistré</span><span class="hb">⚙️ Personnaliser</span><span class="hb">⤓ Exporter ▾</span><span class="hb">💾 Enregistrer</span><span class="hb">⛶</span><span class="hb">×</span></div>
+<div class="bdt"><span class="hb nw">＋ Ajouter</span><span class="hb">📎</span><span class="hb">🧺</span><span class="muted">│ (options de l’outil)</span><span class="sp"></span><span class="hb">−</span><span class="hb">100 %</span><span class="hb">+</span><span class="hb">⤢</span><span class="hb">⧉</span></div>
+<div class="bdm"><div class="rail"><span class="on">↖</span><span>✋</span><span>T</span><span>🗒</span><span>⬠</span><span>╱</span><span>➝</span><span>✍︎</span><span>⌫</span><span>▦</span></div>
+<div class="stg"><svg viewBox="0 0 420 270" role="img" aria-label="Un tableau avec des fiches, des notes, un fil rouge et un tampon">
+<rect class="fr" x="8" y="8" width="196" height="150"/><rect class="frh" x="8" y="8" width="196" height="16"/><text class="w" x="14" y="20" font-size="10" font-weight="700">▭ Branche paternelle</text>
+<rect class="f" x="20" y="34" width="120" height="44"/><text class="t" x="28" y="51" font-size="11" font-weight="700">Jean MAZAUD</text><text class="m" x="28" y="66" font-size="9.5">1842 – 1907 · tisserand</text>
+<rect class="f" x="70" y="104" width="124" height="44"/><text class="t" x="78" y="121" font-size="11" font-weight="700">Pierre MAZAUD ?</text><text class="m" x="78" y="136" font-size="9.5">vers 1810 – ?</text>
+<g transform="rotate(-10 165 145)"><rect class="sQ" x="136" y="136" width="58" height="18"/><text class="sQt" x="165" y="149" font-size="9.5" text-anchor="middle">PROBABLE</text></g>
+<rect class="f" x="244" y="30" width="130" height="44"/><text class="t" x="252" y="47" font-size="11" font-weight="700">Louis DURAND</text><text class="m" x="252" y="62" font-size="9.5">1845 – 1911 · maçon</text>
+<path class="rs" d="M140 56 C190 40 210 50 244 52"/><rect class="rl" x="153" y="40" width="78" height="16"/><text class="rt" x="192" y="52" font-size="9.5" text-anchor="middle">même témoin</text>
+<rect class="n1" x="236" y="104" width="120" height="70"/><text class="k" x="244" y="122" font-size="10.5" font-weight="700">❓ À vérifier</text><text class="k" x="244" y="138" font-size="10">Pierre est-il le fils</text><text class="k" x="244" y="151" font-size="10">d’Antoine ?</text>
+<rect class="n2" x="30" y="180" width="130" height="62"/><text class="k" x="38" y="198" font-size="10.5" font-weight="700">✅ Confirmée</text><text class="k" x="38" y="214" font-size="10">Mariage 1868 vu</text><text class="k" x="38" y="227" font-size="10">aux archives</text>
+<g transform="rotate(-8 120 200)"><rect class="sP" x="100" y="226" width="54" height="17"/><text class="sPt" x="127" y="238" font-size="9.5" text-anchor="middle">PROUVÉ</text></g>
+<circle cx="356" cy="104" r="9" fill="var(--blue)"/><text class="w" x="356" y="108" font-size="10" text-anchor="middle">💬</text>
+<rect class="mm" x="330" y="200" width="84" height="62"/><rect class="mmv" x="338" y="210" width="40" height="28"/><rect x="342" y="214" width="8" height="5" fill="var(--muted)"/><rect x="356" y="220" width="10" height="6" fill="var(--muted)"/><rect x="390" y="212" width="10" height="6" fill="var(--muted)"/><text class="m" x="372" y="256" font-size="8.5" text-anchor="middle">🗺 Mini-carte</text>
+</svg></div></div></div>
+<div class="tblw"><table class="tbl"><thead><tr><th>Ce qui existe</th><th>Où</th></tr></thead><tbody>
+<tr><td>Rail ↖ ✋ T 🗒 ⬠ ╱ ➝ ✍︎ ⌫ ▦ (V, H, T, N, S, L, A, P, E, G), 18 pinceaux, gomme fine / gomme à traits</td><td><code>heritage-boards.js</code> (TOOL_DEFS, BRUSHES)</td></tr>
+<tr><td>＋ Ajouter : fichiers, médias, lignes d’acte, fiche, données, panier, écran de l’app, widget, recueil, étiquette, tableur, dossier, 🌳 arbre auto, 🗓 frise vivante, 🗺 carte, ▭ cadre, 🧵 fil rouge (avec un mot), 🔎 ce qui manque, 🧮 calculette d’âge, ☐ liste, 📋 colonnes, 🔍 deux actes côte à côte, 🎙 mémo vocal, ⤒ importer</td><td><code>addMenu()</code></td></tr>
+<tr><td>Liens tout prêts (« frère de »…, mot choisi à la main) ; fils rouges « même témoin / même parrain / même maison » ; tampons Prouvé / Probable / Supposé / Réfuté ; pistes ❓ ✅ ❌ sur les notes</td><td><code>FIL_LABELS</code>, <code>STAMPS</code>, <code>HYP</code></td></tr>
+<tr><td>💬 Commentaires (texte + un mot, sans auteur), cochés « réglé »</td><td><code>heritage-boards.js</code></td></tr>
+<tr><td>▶ Présenter : étapes (vues ou cadres), ◀ ▶ au clavier</td><td><code>heritage-boards.js</code></td></tr>
+<tr><td>⤓ Exporter : PDF d’<b>une</b> page A4 (une image), PNG, JPG, WebP, impression, <code>.lcnda-tableau.json</code> léger ou complet ; 📤 Envoyer le tableau <b>en image</b> vers… (Mise en page, Présentation…)</td><td><code>openExport()</code>, fenêtre commune <code>app-ui.js</code></td></tr>
+<tr><td>⌘F chercher dans <b>un</b> tableau ; la liste des tableaux se cherche par titre et partie seulement</td><td><code>heritage-boards.js</code></td></tr>
+<tr><td>Modèles : Vide, Mur d’indices, Carte mentale, Frise, Arbre à la main + ⭐ Mes modèles (« En faire un modèle »)</td><td><code>TEMPLATES</code></td></tr>
+<tr><td>⏱ Séance de 25 min fixes, pause, résumé « ajoutés / changés / enlevés » ; 🗺 mini-carte ; zoom au Ctrl + molette ou aux boutons (pas de gestes au doigt)</td><td><code>heritage-boards.js</code></td></tr>
+<tr><td>🔗 Relier les fiches posées (parent → enfant, couple), 🧮 ranger tout seul, 🗂 vue Kanban, 👍 votes, liens <code>#enquetes/tableaux/…</code></td><td><code>heritage-boards-v4a.js</code></td></tr>
+<tr><td>📸 Instantanés + versions automatiques (⏱) : revenir à un état</td><td><code>lib/boards.php</code> (board_snapshots)</td></tr>
+<tr><td>Le calcul de parenté entre deux personnes (« cousin germain », chemin) existe <b>ailleurs</b> dans l’app</td><td><code>lib/champs_plus_b.php</code> (kinship, qm_kinship)</td></tr>
+</tbody></table></div>
+</div></section>
+
+<!-- ═══════════ 1. TACTILE ═══════════ -->
+<h2 class="grp">1 · Au doigt : tablette et téléphone</h2>
+<section class="tr" id="c1"><h2>✋ 1. Les gestes au doigt <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Aujourd’hui on zoome avec <b>Ctrl + molette</b> ou les boutons − 100 % +. Sur une tablette, rien ne marche au doigt. On ajoute les gestes habituels :</p><ul><li><b>Pincer</b> = zoomer, autour des doigts.</li><li><b>Deux doigts</b> qui glissent = se déplacer (même avec l’outil Note ou Dessin choisi).</li><li><b>Un doigt</b> = l’outil choisi (choisir, dessiner…).</li><li><b>Appui long</b> (½ seconde) sur un élément = le même menu que le clic droit (🧵 Relier par un fil rouge à…, 🏷 Tampon ›, Dupliquer…). Sur le vide : Coller, Ajouter ici.</li><li><b>Double tape</b> = zoom × 2 ; double tape à deux doigts = ↶ Annuler.</li></ul>
+<div class="exp"><p><b>Existait déjà :</b> le clic droit (menu contextuel) et ✋ Se déplacer. On les rend accessibles au doigt.</p></div></div>
+<div class="grid">
+<div class="app"><div class="bar"><span>Les gestes</span><span class="bar-m">sur le tableau</span></div><div class="body"><div class="gest">
+<div><svg viewBox="0 0 120 80" aria-label="Pincer"><rect class="f" x="30" y="20" width="60" height="40"/><circle class="gh" cx="40" cy="62" r="9"/><circle class="gh" cx="82" cy="20" r="9"/><path class="ar" d="M34 68 L22 78 M88 14 L100 4" color="var(--ink)" marker-end="url(#ah)"/></svg><b>🤏 Pincer</b><span class="muted">zoom de 10 % à 400 %</span></div>
+<div><svg viewBox="0 0 120 80" aria-label="Deux doigts"><rect class="f" x="10" y="14" width="50" height="34"/><circle class="gh" cx="62" cy="50" r="8"/><circle class="gh" cx="80" cy="50" r="8"/><path class="ar" d="M70 62 L106 62" color="var(--ink)" marker-end="url(#ah)"/></svg><b>✌️ Deux doigts</b><span class="muted">se déplacer</span></div>
+<div><svg viewBox="0 0 120 80" aria-label="Appui long"><rect class="f" x="20" y="12" width="70" height="40"/><circle class="gh" cx="54" cy="34" r="10"/><circle cx="54" cy="34" r="16" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="3 3"/><text class="t" x="60" y="72" font-size="10" text-anchor="middle">½ s</text></svg><b>☝️ Appui long</b><span class="muted">menu de l’élément</span></div>
+<div><svg viewBox="0 0 120 80" aria-label="Double tape"><rect class="f" x="20" y="12" width="70" height="40"/><circle class="gh" cx="54" cy="32" r="7"/><circle cx="54" cy="32" r="13" fill="none" stroke="var(--blue)" stroke-width="1.5"/><text class="t" x="60" y="72" font-size="10" text-anchor="middle">× 2</text></svg><b>👆👆 Double tape</b><span class="muted">zoom × 2</span></div>
+</div></div></div>
+<div class="app"><div class="bar"><span>Appui long sur une fiche</span><span class="bar-m">tablette</span></div><div class="body">
+<div class="stg" style="border:2px solid var(--ink)"><svg viewBox="0 0 360 120" aria-label="Une fiche appuyée longuement"><rect class="f" x="20" y="30" width="140" height="48" stroke="var(--blue)" stroke-width="3"/><text class="t" x="30" y="50" font-size="12" font-weight="700">Anne VALOMBRE</text><text class="m" x="30" y="67" font-size="10">1849 – 1920 · Mas-Rouge</text><circle class="gh" cx="110" cy="60" r="12"/><circle cx="110" cy="60" r="20" fill="none" stroke="var(--blue)" stroke-width="2"/></svg></div>
+<div class="menu" style="max-width:270px;margin-left:auto"><div>🧵 Relier par un fil rouge à…</div><div>🏷 Tampon ›</div><div>💬 Commenter</div><div>⧉ Dupliquer</div><div>🔒 Verrouiller</div><hr><div>👤 Ouvrir la fiche</div><div>🗑 Enlever du tableau</div></div>
+<p class="s muted">Le même menu qu’au clic droit. Un petit rond bleu montre que l’appui est compté.</p>
+</div></div>
+</div></section>
+
+<section class="tr" id="c2"><h2>🖊 2. Le stylet sensible à la pression <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Avec un stylet (tablette, écran tactile), appuyer plus fort fait un trait <b>plus épais</b> ; plus léger, un trait plus fin. Seulement avec ✍︎ Dessin. Le doigt reste à l’épaisseur choisie. Avec le stylet, la paume posée sur l’écran ne dessine pas (le doigt sert alors à se déplacer).</p>
+<div class="exp"><p><b>Existait déjà :</b> 18 pinceaux (Stylo, Calame, Aquarelle…) et 5 épaisseurs (1, 3, 6, 12, 24). On ajoute un réglage « Pression » dans la barre du pinceau.</p></div></div>
+<div class="grid">
+<div class="bd"><div class="bdt"><span class="hb on">🖊 Stylo ▾</span><span class="hb">1</span><span class="hb on">3</span><span class="hb">6</span><span class="hb">12</span><span class="hb">24</span><span class="sw" style="background:#111"></span><span class="sw" style="background:#d0021b"></span><span class="sw" style="background:#2a7de1"></span><span class="hb nw">✒️ Pression : forte ▾</span></div>
+<div class="stg"><svg viewBox="0 0 400 150" aria-label="Traits dont l’épaisseur suit la pression"><path d="M20 40 C80 20 120 70 180 46 S300 20 380 50" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text class="m" x="20" y="22" font-size="10">sans pression (aujourd’hui) : 3 px partout</text>
+<path d="M20 110 C40 98 60 96 90 102 C120 108 140 124 180 118 C220 112 250 92 290 96 C320 100 350 112 380 108 L380 112 C350 120 320 114 290 108 C250 106 220 132 180 134 C140 136 120 120 90 112 C60 106 40 108 20 112Z" fill="var(--ink)"/><text class="m" x="20" y="88" font-size="10">avec pression : de 1 à 9 px selon l’appui</text></svg></div>
+<div class="body"><div class="menu" style="max-width:300px"><div>✒️ Pression : <b>aucune</b> (épaisseur fixe)</div><div>✒️ Pression : <b>douce</b> (× 0,5 à × 1,5)</div><div class="nw">✒️ Pression : <b>forte</b> (× 0,3 à × 3) ✓</div><hr><div>☐ La paume ne dessine pas (stylet seulement)</div></div></div></div>
+</div></section>
+
+<section class="tr" id="c3"><h2>📱 3. Le tableau sur un téléphone (390 px) <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Sur un écran étroit, la barre du haut ne tient pas. On la remplace par une <b>barre d’outils compacte en bas</b>, sous le pouce : ↖ ✋ T 🗒 ✍︎ ＋ et ⋯ (le reste : formes, traits, flèches, gomme, tableur, calques, mini-carte, séance, présenter, exporter). En haut : le nom, ↶ et un menu ⋯. Les options de l’outil (couleurs, épaisseur) montent dans une petite bande juste au-dessus de la barre. En clair et en sombre, comme le reste de l’app.</p>
+<div class="exp"><p><b>Existait déjà :</b> ⚙️ Personnaliser → disposition de la barre (haut, gauche…), ordre et outils cachés. On ajoute une disposition « en bas, compacte », choisie toute seule sous 600 px.</p></div></div>
+<div class="grid">
+<div><p class="lab">Clair</p><div class="phone lt">
+<div class="notch"><span>9:41</span><span>●●● 🔋</span></div>
+<div class="mtop"><span>‹</span><b>Qui est le père de Jean ?</b><span>↶</span><span>⋯</span></div>
+<div class="stg" style="height:auto"><svg viewBox="0 0 384 360" aria-label="Le tableau sur téléphone">
+<rect class="f" x="18" y="24" width="150" height="50"/><text class="t" x="28" y="45" font-size="13" font-weight="700">Jean MAZAUD</text><text class="m" x="28" y="62" font-size="11">1842 – 1907</text>
+<rect class="f" x="200" y="110" width="160" height="50"/><text class="t" x="210" y="131" font-size="13" font-weight="700">Pierre MAZAUD ?</text><text class="m" x="210" y="148" font-size="11">vers 1810</text>
+<path class="rs" d="M168 50 C230 50 260 70 280 110"/><rect class="rl" x="200" y="64" width="90" height="18"/><text class="rt" x="245" y="77" font-size="10.5" text-anchor="middle">même parrain</text>
+<rect class="n1" x="30" y="190" width="150" height="90"/><text class="k" x="40" y="212" font-size="12" font-weight="700">❓ À vérifier</text><text class="k" x="40" y="232" font-size="11.5">Baptême de 1842</text><text class="k" x="40" y="249" font-size="11.5">à Combelongue</text>
+<path d="M210 230 C240 200 260 260 300 220 S350 240 360 210" fill="none" stroke="#d0021b" stroke-width="3"/>
+<rect class="mm" x="300" y="300" width="70" height="48"/><rect class="mmv" x="306" y="306" width="30" height="22"/>
+</svg></div>
+<div class="mopts"><span class="muted">✍︎ Stylo</span><span class="sw" style="background:#111"></span><span class="sw" style="background:#d0021b"></span><span class="sw" style="background:#2a7de1"></span><span class="chip">3 px</span><span class="chip on">✒️ pression</span></div>
+<div class="mbar"><span>↖<small>Choisir</small></span><span>✋<small>Bouger</small></span><span>T<small>Texte</small></span><span>🗒<small>Note</small></span><span class="on">✍︎<small>Dessin</small></span><span>＋<small>Ajouter</small></span><span>⋯<small>Plus</small></span></div>
+</div></div>
+<div><p class="lab">Sombre</p><div class="phone dk">
+<div class="notch"><span>9:41</span><span>●●● 🔋</span></div>
+<div class="mtop"><span>‹</span><b>Qui est le père de Jean ?</b><span>↶</span><span>⋯</span></div>
+<div class="stg"><svg viewBox="0 0 384 250" aria-label="Le tableau sur téléphone, en sombre, menu Plus ouvert">
+<rect class="f" x="18" y="24" width="150" height="50"/><text class="t" x="28" y="45" font-size="13" font-weight="700">Jean MAZAUD</text><text class="m" x="28" y="62" font-size="11">1842 – 1907</text>
+<rect class="f" x="200" y="110" width="160" height="50"/><text class="t" x="210" y="131" font-size="13" font-weight="700">Pierre MAZAUD ?</text><text class="m" x="210" y="148" font-size="11">vers 1810</text>
+<path class="rs" d="M168 50 C230 50 260 70 280 110"/>
+<rect class="n1" x="30" y="170" width="150" height="70"/><text class="k" x="40" y="192" font-size="12" font-weight="700">❓ À vérifier</text><text class="k" x="40" y="212" font-size="11.5">Baptême de 1842</text>
+</svg></div>
+<div class="menu" style="border-left:0;border-right:0;box-shadow:none"><div><b>⋯ Plus d’outils</b></div><div>⬠ Formes · ╱ Trait · ➝ Flèche · ⌫ Gomme · ▦ Tableur</div><div>🗂 Calques · 🗺 Mini-carte · ⏱ Séance</div><div>▶ Présenter · ⤓ Exporter · ⚙️ Personnaliser</div></div>
+<div class="mbar"><span class="on">↖<small>Choisir</small></span><span>✋<small>Bouger</small></span><span>T<small>Texte</small></span><span>🗒<small>Note</small></span><span>✍︎<small>Dessin</small></span><span>＋<small>Ajouter</small></span><span>⋯<small>Plus</small></span></div>
+</div></div>
+</div></section>
+
+<!-- ═══════════ 2. FILS ROUGES INTELLIGENTS ═══════════ -->
+<h2 class="grp">2 · Des fils rouges qui savent</h2>
+<section class="tr" id="c4"><h2>🧵 4. Relier deux fiches : la vraie parenté <span class="badge new">nouveau</span><span class="badge ext">fil rouge et calcul de parenté existaient déjà</span></h2>
+<div class="cap"><p>Quand tu tends un fil rouge entre <b>deux fiches</b>, l’app cherche dans ton arbre ce qu’elles sont l’une pour l’autre, et le propose en premier dans la liste des mots : « <b>cousins germains</b> ». Le chemin est montré sous le mot (on peut le cacher). Si rien n’est trouvé : « aucune parenté trouvée dans l’arbre », et tu choisis un mot à toi comme aujourd’hui.</p>
+<div class="exp"><p><b>Existait déjà :</b> 🧵 le fil rouge avec un mot (même témoin, même parrain, même maison) et, ailleurs dans l’app, le calcul de parenté (<code>qm_kinship</code>). On les branche ensemble. Le mot calculé <b>suit l’arbre</b> : si tu corriges un parent, le fil se met à jour (avec le badge 🔔 de la carte 17).</p></div></div>
+<div class="grid">
+<div class="bd"><div class="bdt"><span class="hb on">🧵 Fil rouge</span><span class="muted">Jean MAZAUD ⟷ Louis DURAND</span></div>
+<div class="stg"><svg viewBox="0 0 420 180" aria-label="Fil rouge calculé : cousins germains">
+<rect class="f" x="14" y="30" width="130" height="46"/><text class="t" x="22" y="49" font-size="11.5" font-weight="700">Jean MAZAUD</text><text class="m" x="22" y="65" font-size="9.5">1842 – 1907</text>
+<rect class="f" x="276" y="30" width="130" height="46"/><text class="t" x="284" y="49" font-size="11.5" font-weight="700">Louis DURAND</text><text class="m" x="284" y="65" font-size="9.5">1845 – 1911</text>
+<path class="rs" d="M144 53 L276 53"/><rect class="rl" x="160" y="42" width="100" height="22"/><text class="rt" x="210" y="57" font-size="11" text-anchor="middle">cousins germains</text>
+<text class="m" x="210" y="80" font-size="9" text-anchor="middle">🌳 calculé dans l’arbre</text>
+<rect x="14" y="104" width="392" height="66" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+<text class="t" x="22" y="120" font-size="10" font-weight="700">Le chemin :</text>
+<text class="t" x="22" y="138" font-size="10">Jean ← Pierre MAZAUD ← <tspan font-weight="800">Antoine MAZAUD &amp; Marguerite LACOMBE</tspan></text>
+<text class="t" x="22" y="156" font-size="10">→ Jeanne MAZAUD (ép. DURAND) → Louis</text>
+</svg></div>
+<div class="body"><div class="menu" style="max-width:330px"><div class="nw">🌳 cousins germains <span class="muted">(calculé)</span></div><div>🧵 même témoin</div><div>🧵 même parrain</div><div>🧵 même maison</div><div>✏️ Un mot à moi…</div><hr><div>☑ Montrer le chemin sous le fil</div></div></div></div>
+<div class="dlg"><header><div><small>FIL ROUGE</small><b>🧵 Anne VALOMBRE ⟷ Louis DURAND</b></div><span>×</span></header>
+<div class="db"><div class="warn">🌳 <b>Aucune parenté trouvée dans l’arbre.</b> Elles ne sont pas reliées par des parents connus (ou il manque un maillon).</div>
+<p class="s">Le plus proche : les deux ont un ancêtre à Combelongue, mais l’arbre s’arrête avant (Anne : 3 générations, Louis : 4).</p>
+<div class="kinds"><span class="chip">même témoin</span><span class="chip">même parrain</span><span class="chip">même maison</span><span class="chip on">✏️ voisins ?</span></div>
+<p class="s muted">Les alliances comptent aussi : « belle-sœur », « beau-frère du père » si un mariage les relie.</p></div>
+<footer><span class="btn sm">Annuler</span><span class="btn sm pri">Tendre le fil</span></footer></div>
+</div></section>
+
+<section class="tr" id="c5"><h2>🔍 5. Le panneau « Points communs » <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Un bouton <b>🔍 Points communs</b> dans la barre du haut. L’app regarde les <b>fiches posées</b> sur le tableau et cherche dans ta généalogie ce qu’elles partagent : même témoin, même parrain ou marraine, même lieu, même date, même métier, même maison. Chaque trouvaille est <b>proposée</b> en pointillé ; tu valides ✓ (le fil devient plein) ou tu refuses ✗ (il disparaît et ne revient plus). <b>Rien n’est fait tout seul, rien ne part sur internet.</b></p>
+<div class="exp"><p><b>Existait déjà :</b> les mots « même témoin / parrain / maison » mis à la main, et 🔗 Relier les fiches posées (parents, couples). Ici, l’app <i>trouve</i> le lien et tu décides.</p></div></div>
+<div class="grid">
+<div class="bd"><div class="bdh"><span class="nm">Les témoins de 1868</span><span class="sp"></span><span class="hb nw">🔍 Points communs (4)</span><span class="hb">▶ Présenter</span></div>
+<div class="stg"><svg viewBox="0 0 420 220" aria-label="Fils proposés en pointillé">
+<rect class="f" x="14" y="20" width="124" height="42"/><text class="t" x="22" y="38" font-size="11" font-weight="700">Jean MAZAUD</text><text class="m" x="22" y="53" font-size="9.5">tisserand</text>
+<rect class="f" x="282" y="20" width="124" height="42"/><text class="t" x="290" y="38" font-size="11" font-weight="700">Louis DURAND</text><text class="m" x="290" y="53" font-size="9.5">maçon</text>
+<rect class="f" x="40" y="150" width="134" height="42"/><text class="t" x="48" y="168" font-size="11" font-weight="700">Anne VALOMBRE</text><text class="m" x="48" y="183" font-size="9.5">tisserande</text>
+<rect class="f" x="262" y="150" width="140" height="42"/><text class="t" x="270" y="168" font-size="11" font-weight="700">Rose LACOMBE</text><text class="m" x="270" y="183" font-size="9.5">Mas-Rouge</text>
+<path class="rsd" d="M138 41 L282 41"/><rect class="rl" x="160" y="31" width="100" height="18" stroke-dasharray="3 2"/><text class="rt" x="210" y="44" font-size="9.5" text-anchor="middle">? même témoin</text>
+<path class="rsd" d="M76 62 L100 150"/><rect class="rl" x="40" y="96" width="92" height="18" stroke-dasharray="3 2"/><text class="rt" x="86" y="109" font-size="9.5" text-anchor="middle">? même métier</text>
+<path class="rs" d="M344 62 L332 150"/><rect class="rl" x="300" y="96" width="92" height="18"/><text class="rt" x="346" y="109" font-size="9.5" text-anchor="middle">même maison</text>
+<path class="rsd" d="M174 171 L262 171"/><rect class="rl" x="178" y="176" width="80" height="18" stroke-dasharray="3 2"/><text class="rt" x="218" y="189" font-size="9.5" text-anchor="middle">? même date</text>
+</svg></div></div>
+<div class="dlg"><header><div><small>TABLEAU</small><b>🔍 Points communs entre les fiches posées</b></div><span>×</span></header>
+<div class="db">
+<div class="kinds"><span class="chip on">👁 même témoin</span><span class="chip on">🕊 même parrain</span><span class="chip on">🏠 même maison</span><span class="chip">📍 même lieu</span><span class="chip">📅 même date</span><span class="chip">🔨 même métier</span></div>
+<div class="pc"><div><b>👁 Même témoin : Étienne VALOMBRE</b><br><span class="muted s">Jean MAZAUD (mariage, 1868) · Louis DURAND (baptême d’un fils, 1871)</span></div><span class="act"><span class="yes">✓</span><span class="no">✗</span></span></div>
+<div class="pc"><div><b>🏠 Même maison : « la Borie haute »</b><br><span class="muted s">Louis DURAND (recensement 1872) · Rose LACOMBE (décès, 1880)</span></div><span class="act"><span class="yes">✓ fait</span></span></div>
+<div class="pc"><div><b>🔨 Même métier : tisserand(e)</b><br><span class="muted s">Jean MAZAUD · Anne VALOMBRE — dans le même village</span></div><span class="act"><span class="yes">✓</span><span class="no">✗</span></span></div>
+<div class="pc"><div><b>📅 Même date : 14 février 1871</b><br><span class="muted s">Anne VALOMBRE (baptême d’une fille) · Rose LACOMBE (marraine)</span></div><span class="act"><span class="yes">✓</span><span class="no">✗</span></span></div>
+<p class="s muted">Les fiches des vivants et les fiches confidentielles ne sont pas fouillées. Les ✗ sont retenus pour ce tableau.</p>
+</div><footer><span class="btn sm">✗ Tout refuser</span><span class="btn sm">✓ Tout accepter</span><span class="btn sm pri">Fermer</span></footer></div>
+</div></section>
+
+<!-- ═══════════ 3. EXPORTS ═══════════ -->
+<h2 class="grp">3 · Exporter autrement</h2>
+<section class="tr" id="c6"><h2>📄 6. Le PDF en plusieurs pages <span class="badge new">nouveau</span><span class="badge ext">PDF d’une page existait déjà</span></h2>
+<div class="cap"><p>Aujourd’hui le PDF fait <b>une seule page A4</b> avec une image du tableau entier : sur un grand tableau, on ne lit plus rien. Nouveau choix dans la même fenêtre d’export : <b>📚 PDF en pages</b> — une page par <b>cadre</b> ou par <b>étape de présentation</b>, avec une page de <b>sommaire</b> au début (numéros de page) et, si on veut, la vue d’ensemble en dernière page.</p></div>
+<div class="grid">
+<div class="dlg"><header><div><small>EXPORTER</small><b>⤓ Qui est le père de Jean MAZAUD ?</b></div><span>×</span></header>
+<div class="db"><div class="fmts"><span>📄 PDF<small>1 page A4</small></span><span class="on nw">📚 PDF en pages<small>cadres ou étapes</small></span><span class="nw">🧱 Affiche A4<small>à assembler</small></span><span class="nw">✒️ SVG<small>vectoriel</small></span><span>🖼 PNG<small>image</small></span><span>📷 JPG<small>image</small></span><span>WebP<small>image</small></span><span>🖨 Imprimer<small>tout de suite</small></span><span>💾 Fichier léger<small>sans les photos</small></span><span>💾 Fichier complet<small>avec les photos</small></span></div>
+<div class="fld">Une page par <span class="seg"><span class="on">▭ cadre (5)</span><span>▶ étape (8)</span></span></div>
+<label class="chk"><i>☑</i> Sommaire au début</label><label class="chk"><i>☑</i> Vue d’ensemble à la fin</label><label class="chk"><i>☐</i> Les 💬 commentaires en bas de page</label>
+<div class="fld">Papier <span class="seg"><span class="on">A4</span><span>A3</span></span><span class="seg"><span class="on">↔ paysage</span><span>↕ portrait</span></span></div>
+<div class="fld">Nom du fichier <span class="in">qui-est-le-pere-de-jean.pdf</span></div></div>
+<footer><span class="btn sm">Annuler</span><span class="btn sm pri">⤓ Exporter en PDF en pages</span></footer></div>
+<div class="app"><div class="bar"><span>Aperçu</span><span class="bar-m">7 pages</span></div><div class="body"><div class="fig"><svg viewBox="0 0 360 160" aria-label="Les pages du PDF : sommaire, une page par cadre">
+<g><rect class="f" x="6" y="10" width="100" height="70"/><text class="t" x="14" y="26" font-size="9.5" font-weight="800">Sommaire</text><text class="t" x="14" y="40" font-size="8">1 Branche paternelle …… 2</text><text class="t" x="14" y="51" font-size="8">2 Les témoins ……………… 3</text><text class="t" x="14" y="62" font-size="8">3 Sources à voir ………… 4</text><text class="m" x="56" y="92" font-size="8.5" text-anchor="middle">page 1</text></g>
+<g><rect class="f" x="128" y="10" width="100" height="70"/><rect class="fr" x="134" y="16" width="88" height="58"/><rect class="frh" x="134" y="16" width="88" height="9"/><rect class="f" x="140" y="32" width="36" height="14"/><rect class="f" x="180" y="52" width="36" height="14"/><text class="m" x="178" y="92" font-size="8.5" text-anchor="middle">page 2</text></g>
+<g><rect class="f" x="250" y="10" width="100" height="70"/><rect class="fr" x="256" y="16" width="88" height="58"/><rect class="frh" x="256" y="16" width="88" height="9"/><rect class="n1" x="262" y="32" width="30" height="24"/><rect class="n2" x="300" y="40" width="30" height="24"/><text class="m" x="300" y="92" font-size="8.5" text-anchor="middle">page 3</text></g>
+<text class="m" x="180" y="122" font-size="10" text-anchor="middle">… pages 4 à 6 : les autres cadres</text><text class="m" x="180" y="140" font-size="10" text-anchor="middle">page 7 : tout le tableau, réduit</text></svg></div>
+<p class="s muted">Le texte reste du vrai texte dans le PDF (on peut le chercher), pas une photo de l’écran.</p></div></div>
+</div></section>
+
+<section class="tr" id="c7"><h2>🧱 7. L’affiche géante en feuilles A4 <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Pour accrocher un grand tableau au mur avec une simple imprimante : l’app coupe le tableau en <b>feuilles A4</b> (de 2 × 2 à 6 × 6). Chaque feuille porte des <b>repères de collage</b> (✂ traits de coupe, lettre-chiffre « B2 » dans un coin) et un <b>recouvrement</b> de quelques millimètres pour coller une feuille sur l’autre. Une page 1 montre le plan d’assemblage.</p></div>
+<div class="grid">
+<div class="dlg"><header><div><small>EXPORTER</small><b>🧱 Affiche en feuilles A4</b></div><span>×</span></header>
+<div class="db"><div class="fld">Feuilles <span class="seg"><span>2 × 2</span><span class="on">3 × 3</span><span>4 × 4</span><span>5 × 5</span><span>6 × 6</span></span></div>
+<p class="s">→ 9 feuilles, affiche de <b>59 × 84 cm</b> une fois assemblée.</p>
+<div class="fld">Recouvrement <span class="range"><i style="width:30%"></i></span><span>10 mm</span></div>
+<label class="chk"><i>☑</i> Repères de collage et traits de coupe</label><label class="chk"><i>☑</i> Page 1 : plan d’assemblage</label><label class="chk"><i>☐</i> Ne pas imprimer les feuilles vides</label></div>
+<footer><span class="btn sm">Annuler</span><span class="btn sm pri">⤓ Exporter 10 pages (PDF)</span></footer></div>
+<div class="app"><div class="bar"><span>Plan d’assemblage</span><span class="bar-m">page 1</span></div><div class="body"><div class="fig"><svg viewBox="0 0 330 240" aria-label="Le tableau coupé en 3 × 3 feuilles">
+<rect class="f" x="15" y="10" width="300" height="212"/>
+<rect class="fr" x="30" y="24" width="110" height="80"/><rect class="f" x="44" y="40" width="70" height="24"/><rect class="f" x="70" y="72" width="60" height="22"/><path class="rs" d="M114 52 L220 60"/><rect class="f" x="200" y="46" width="80" height="26"/><rect class="n1" x="60" y="130" width="70" height="56"/><rect class="n2" x="190" y="140" width="80" height="56"/><path d="M150 120 C170 100 190 130 210 110" fill="none" stroke="#d0021b" stroke-width="2"/>
+<g stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 3"><line x1="115" y1="10" x2="115" y2="222"/><line x1="215" y1="10" x2="215" y2="222"/><line x1="15" y1="80.7" x2="315" y2="80.7"/><line x1="15" y1="151.3" x2="315" y2="151.3"/></g>
+<g fill="var(--blue)" font-size="10" font-weight="800"><text x="20" y="22">A1</text><text x="120" y="22">A2</text><text x="220" y="22">A3</text><text x="20" y="93">B1</text><text x="120" y="93">B2</text><text x="220" y="93">B3</text><text x="20" y="164">C1</text><text x="120" y="164">C2</text><text x="220" y="164">C3</text></g>
+<text class="m" x="165" y="236" font-size="9.5" text-anchor="middle">pointillés bleus : où les feuilles se rejoignent</text></svg></div>
+<div class="fig"><svg viewBox="0 0 330 120" aria-label="Une feuille avec repères">
+<rect class="f" x="80" y="6" width="150" height="106"/><rect x="216" y="6" width="14" height="106" fill="var(--blue)" fill-opacity=".15"/><text class="m" x="223" y="64" font-size="7.5" text-anchor="middle" transform="rotate(90 223 60)">coller ici · 10 mm</text>
+<path d="M80 14 h-8 M88 6 v-6 M222 6 v-6 M80 104 h-8" stroke="var(--ink)" stroke-width="1"/><text class="t" x="88" y="22" font-size="11" font-weight="800">B2</text><text class="m" x="155" y="104" font-size="8" text-anchor="middle">✂ ← B1 · B3 → · ↑ A2 · ↓ C2</text></svg></div></div></div>
+</div></section>
+
+<section class="tr" id="c8"><h2>✒️ 8. L’export SVG (vectoriel) <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Un fichier <b>.svg</b> : formes, traits, flèches, textes et fils restent des dessins nets à toutes les tailles, modifiables dans un logiciel de dessin. Les photos sont incluses dedans (ou laissées de côté pour un petit fichier). Utile pour une très grande impression chez un imprimeur.</p></div>
+<div class="grid">
+<div class="dlg"><header><div><small>EXPORTER</small><b>⤓ Qui est le père de Jean MAZAUD ?</b></div><span>×</span></header>
+<div class="db"><div class="fmts"><span>📄 PDF<small>1 page A4</small></span><span>📚 PDF en pages<small>cadres ou étapes</small></span><span>🧱 Affiche A4<small>à assembler</small></span><span class="on nw">✒️ SVG<small>vectoriel</small></span><span>🖼 PNG<small>image</small></span></div>
+<div class="fld">Les photos <span class="seg"><span class="on">dedans</span><span>sans (cadre gris)</span></span></div>
+<label class="chk"><i>☑</i> Les textes restent des textes (modifiables)</label><label class="chk"><i>☐</i> Seulement la sélection (4 éléments)</label>
+<p class="s muted">Les dessins à main levée et les fils rouges deviennent des chemins. Les écrans vivants (une liste, une carte) deviennent leur image du moment.</p></div>
+<footer><span class="btn sm">Annuler</span><span class="btn sm pri">⤓ Exporter en SVG</span></footer></div>
+</div></section>
+
+<section class="tr" id="c9"><h2>🛡 9. Avant d’exporter : les vivants et le confidentiel <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Un tableau peut contenir des <b>personnes vivantes</b> ou des fiches <b>confidentielles</b>. Avant tout export (PDF, affiche, SVG, image, fichier), un bandeau prévient et propose de <b>flouter</b> ou <b>cacher</b> leurs détails. Le choix est retenu pour ce tableau.</p>
+<div class="exp"><p><b>Existait déjà :</b> 🔎 Ce qui manque ignore les vivants et les confidentiels ; l’Enquête photo a « 🛡 Partager sans risque ». On reprend la même règle ici.</p></div></div>
+<div class="grid">
+<div class="dlg"><header><div><small>EXPORTER</small><b>⤓ La famille de Rose LACOMBE</b></div><span>×</span></header>
+<div class="db"><div class="warn">🛡 <b>Ce tableau montre 3 personnes vivantes et 1 fiche confidentielle.</b></div>
+<div class="fld">Pour elles <span class="seg"><span>tout montrer</span><span class="on">nom seul, détails cachés</span><span>flouter la fiche</span><span>enlever</span></span></div>
+<label class="chk"><i>☑</i> Flouter aussi les photos où elles sont</label><label class="chk"><i>☑</i> Enlever les 💬 commentaires et les mémos vocaux</label>
+<div class="fig"><svg viewBox="0 0 340 70" aria-label="Avant, après">
+<rect class="f" x="6" y="10" width="150" height="48"/><text class="t" x="14" y="28" font-size="11" font-weight="700">Claire DURAND</text><text class="m" x="14" y="44" font-size="9.5">née le 3 mai 1984 · Lyon</text>
+<text class="t" x="170" y="38" font-size="16">→</text>
+<rect class="f" x="186" y="10" width="150" height="48"/><text class="t" x="194" y="28" font-size="11" font-weight="700">Claire DURAND</text><rect x="194" y="36" width="110" height="10" fill="var(--muted)" opacity=".5"/><text class="m" x="194" y="54" font-size="8">🛡 vivante : détails cachés</text></svg></div></div>
+<footer><span class="btn sm">Annuler</span><span class="btn sm pri">Continuer</span></footer></div>
+</div></section>
+
+<!-- ═══════════ 4. CHERCHER ═══════════ -->
+<h2 class="grp">4 · Chercher et filtrer</h2>
+<section class="tr" id="c10"><h2>🔎 10. Chercher dans tous les tableaux <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Dans la liste des tableaux, la recherche fouille aussi <b>dedans</b> : notes, textes, fiches posées, mots des fils, commentaires, noms des cadres. Les résultats sont <b>rangés par tableau</b> ; un clic ouvre le tableau, zoome sur l’élément et le fait clignoter.</p>
+<div class="exp"><p><b>Existait déjà :</b> ⌘F dans <b>un</b> tableau ouvert, et la recherche de la liste par <b>titre et partie</b> seulement.</p></div></div>
+<div class="grid">
+<div class="app"><div class="bar"><span>🧩 Tableaux</span><span class="bar-m">Enquêtes → Tableaux</span></div><div class="body">
+<div class="row"><span class="in">🔍 Borie</span><span class="seg"><span>Titres</span><span class="on">Tout le contenu</span></span></div>
+<p class="s muted">7 trouvailles dans 3 tableaux</p>
+<div class="res"><b>🧩 Les témoins de 1868 <span class="muted">· 4</span></b><small>🧵 fil « même maison » : <span class="hit">Borie</span> haute · Louis DURAND ⟷ Rose LACOMBE</small><small>🗒 note : « Recensement 1872, la <span class="hit">Borie</span> haute »</small><small>💬 commentaire : « voir le cadastre de la <span class="hit">Borie</span> »</small><small class="muted">+ 1 autre</small></div>
+<div class="res"><b>🔍 Les MAZAUD de Combelongue › Qui est le père de Jean ? <span class="muted">· 2</span></b><small>▭ cadre : « La <span class="hit">Borie</span> et ses voisins »</small><small>👤 fiche : Rose LACOMBE (née à la <span class="hit">Borie</span>)</small></div>
+<div class="res"><b>📚 Atelier : Livre de famille <span class="muted">· 1</span></b><small>T texte : « la <span class="hit">Borie</span>, maison des DURAND »</small></div>
+</div></div>
+</div></section>
+
+<section class="tr" id="c11"><h2>⏷ 11. Filtrer dans un tableau <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Un bouton <b>⏷ Filtrer</b> à côté de 🔍. On coche ce qu’on veut voir : un <b>tampon</b> (Prouvé, Probable, Supposé, Réfuté), une <b>piste</b> (❓ ✅ ❌), une <b>sorte d’élément</b> (fiches, notes, images, fils…), les <b>commentaires encore ouverts</b>, une <b>couleur</b>. Ce qui ne correspond pas <b>s’efface</b> (reste visible en très pâle) ; rien n’est caché ni déplacé. Le bouton montre « ⏷ 2 » tant qu’un filtre est actif.</p>
+<div class="exp"><p><b>Existait déjà :</b> 🗂 Calques (montrer, cacher, verrouiller un calque) et ❓ qui saute à la piste suivante.</p></div></div>
+<div class="grid">
+<div class="bd"><div class="bdh"><span class="nm">Qui est le père de Jean MAZAUD ?</span><span class="sp"></span><span class="hb">🔍</span><span class="hb nw">⏷ 2</span><span class="hb">🗂</span></div>
+<div class="stg"><svg viewBox="0 0 420 200" aria-label="Les éléments filtrés restent nets, les autres pâlissent">
+<g><rect class="n1" x="20" y="20" width="110" height="60"/><text class="k" x="28" y="38" font-size="10.5" font-weight="700">❓ À vérifier</text><text class="k" x="28" y="54" font-size="9.5">Pierre fils d’Antoine ?</text></g>
+<g class="fade"><rect class="n2" x="150" y="20" width="110" height="60"/><text class="k" x="158" y="38" font-size="10.5" font-weight="700">✅ Confirmée</text></g>
+<g class="fade"><rect class="f" x="280" y="20" width="120" height="44"/><text class="t" x="288" y="38" font-size="11" font-weight="700">Jean MAZAUD</text></g>
+<g><rect class="f" x="40" y="110" width="130" height="44"/><text class="t" x="48" y="128" font-size="11" font-weight="700">Pierre MAZAUD ?</text><g transform="rotate(-8 140 150)"><rect class="sQ" x="110" y="140" width="60" height="16"/><text class="sQt" x="140" y="152" font-size="9" text-anchor="middle">PROBABLE</text></g></g>
+<g class="fade"><rect class="f" x="230" y="110" width="130" height="44"/><text class="t" x="238" y="128" font-size="11" font-weight="700">Antoine MAZAUD</text><g transform="rotate(-8 330 150)"><rect class="sP" x="300" y="140" width="56" height="16"/><text class="sPt" x="328" y="152" font-size="9" text-anchor="middle">PROUVÉ</text></g></g>
+<g class="fade"><path class="rs" d="M170 132 L230 132"/></g>
+<g><rect class="n1" x="250" y="170" width="120" height="26"/><text class="k" x="258" y="187" font-size="10">❓ Acte de 1810 ?</text></g>
+</svg></div>
+<div class="body"><div class="menu"><div><b>⏷ Montrer seulement…</b> <span class="muted">(le reste pâlit)</span></div>
+<div><span class="muted">Tampon :</span> <span class="chip">Prouvé</span> <span class="chip on">Probable</span> <span class="chip">Supposé</span> <span class="chip">Réfuté</span></div>
+<div><span class="muted">Piste :</span> <span class="chip on">❓ À vérifier</span> <span class="chip">✅</span> <span class="chip">❌</span></div>
+<div><span class="muted">Sorte :</span> <span class="chip">👤 fiches</span> <span class="chip">🗒 notes</span> <span class="chip">🖼 images</span> <span class="chip">🧵 fils</span> <span class="chip">▭ cadres</span></div>
+<div><span class="muted">Autre :</span> <span class="chip">💬 commentaire ouvert</span> <span class="chip">🎨 couleur ▾</span></div>
+<div class="row"><span class="seg"><span class="on">l’un ou l’autre</span><span>tous à la fois</span></span><span class="sp"></span><span class="btn sm">✕ Plus de filtre</span></div></div></div></div>
+</div></section>
+
+<!-- ═══════════ 5. MODÈLES ═══════════ -->
+<h2 class="grp">5 · Nouveaux modèles de départ</h2>
+<section class="tr" id="c12"><h2>🗂 12. Huit modèles de plus dans « Nouveau tableau » <span class="badge new">nouveau</span><span class="badge ext">5 modèles existaient déjà</span></h2>
+<div class="cap"><p>La fenêtre <b>Nouveau tableau</b> garde « Pour commencer » (⬜ Vide, 📌 Mur d’indices, 🧠 Carte mentale, 🗓️ Frise, 👪 Arbre à la main) et « ⭐ Mes modèles ». On ajoute 8 modèles généalogiques. Ceux qui demandent une personne la font choisir au départ et posent tout seuls ses fiches, sa frise ou sa carte.</p></div>
+<div class="tpl">
+<div><span class="muted">existait déjà</span><b>⬜ Vide</b><small class="muted">Une toile libre.</small></div>
+<div><span class="muted">existait déjà</span><b>📌 Mur d’indices</b><small class="muted">Liège, question au centre.</small></div>
+<div><span class="muted">existait déjà</span><b>🧠 Carte mentale</b><small class="muted">Une idée, des branches.</small></div>
+<div><span class="muted">existait déjà</span><b>🗓️ Frise</b><small class="muted">Une flèche du temps.</small></div>
+<div><span class="muted">existait déjà</span><b>👪 Arbre à la main</b><small class="muted">Des cases à relier.</small></div>
+</div>
+<div class="tpl" style="margin-top:12px">
+<div class="on"><svg viewBox="0 0 140 70"><line x1="8" y1="40" x2="132" y2="40" stroke="var(--ink)" stroke-width="2"/><rect class="n3" x="8" y="10" width="30" height="20"/><rect class="n2" x="44" y="48" width="30" height="16"/><rect class="n4" x="80" y="10" width="30" height="20"/><rect class="f" x="108" y="48" width="26" height="16"/></svg><b>🧭 Frise d’une vie</b><small class="muted">Naissance → décès d’une personne, ses actes, ses lieux ; trous en ❓.</small><span class="badge new">nouveau</span></div>
+<div><svg viewBox="0 0 140 70"><rect class="f" x="56" y="4" width="28" height="12"/><rect class="f" x="20" y="26" width="28" height="12"/><rect class="f" x="92" y="26" width="28" height="12"/><rect class="fb" x="6" y="50" width="24" height="12"/><rect class="fb" x="36" y="50" width="24" height="12"/><rect class="fb" x="80" y="50" width="24" height="12"/><rect class="fb" x="110" y="50" width="24" height="12"/><path class="ln" d="M70 16V22H34V26M70 22H106V26M34 38V46H18V50M34 46H48V50M106 38V46H92V50M106 46H122V50"/></svg><b>🌿 Arbre des cousins</b><small class="muted">Un couple d’ancêtres, enfants, petits-enfants : cousins germains côte à côte.</small><span class="badge new">nouveau</span></div>
+<div><svg viewBox="0 0 140 70"><rect class="n1" x="40" y="4" width="60" height="14"/><rect class="n2" x="6" y="24" width="60" height="12"/><rect class="n2" x="6" y="40" width="44" height="12"/><rect class="n6" x="74" y="24" width="60" height="12"/><rect class="n6" x="74" y="40" width="36" height="12"/><text class="t" x="70" y="66" font-size="8" text-anchor="middle">pour 7 · contre 3</text></svg><b>⚖️ Hypothèses pour / contre</b><small class="muted">Une hypothèse, deux colonnes, chaque indice avec un poids (1 à 3).</small><span class="badge new">nouveau</span></div>
+<div><svg viewBox="0 0 140 70"><rect class="pz" x="34" y="6" width="72" height="44"/><circle cx="52" cy="24" r="6" fill="var(--muted)"/><circle cx="70" cy="22" r="6" fill="var(--muted)"/><circle cx="88" cy="25" r="6" fill="var(--muted)"/><text x="52" y="44" font-size="8" text-anchor="middle" class="t">1</text><text x="70" y="44" font-size="8" text-anchor="middle" class="t">2</text><text x="88" y="44" font-size="8" text-anchor="middle" class="t">3</text><rect class="n1" x="6" y="54" width="40" height="12"/><rect class="n1" x="50" y="54" width="40" height="12"/><rect class="n1" x="94" y="54" width="40" height="12"/></svg><b>📷 Qui est sur la photo ?</b><small class="muted">La photo au centre, un numéro par visage, une note par numéro.</small><span class="badge new">nouveau</span></div>
+<div><svg viewBox="0 0 140 70"><path d="M10 50 C30 20 50 60 70 30 S110 10 130 20" fill="none" stroke="var(--muted)" stroke-width="1"/><circle cx="14" cy="48" r="4" class="bl"/><circle cx="68" cy="32" r="4" class="bl"/><circle cx="126" cy="20" r="4" class="bl"/><path class="ar" d="M18 46 L62 34 M72 30 L120 21" color="var(--blue)" stroke="var(--blue)" marker-end="url(#ah)"/></svg><b>🧳 Migrations d’une famille</b><small class="muted">La carte de la famille et une flèche par départ, avec l’année.</small><span class="badge new">nouveau</span></div>
+<div><svg viewBox="0 0 140 70"><rect class="f" x="6" y="6" width="40" height="58"/><rect class="f" x="50" y="6" width="40" height="58"/><rect class="f" x="94" y="6" width="40" height="58"/><rect class="n1" x="10" y="18" width="32" height="10"/><rect class="n1" x="10" y="32" width="32" height="10"/><rect class="n3" x="54" y="18" width="32" height="10"/><rect class="n2" x="98" y="18" width="32" height="10"/></svg><b>🗺 Plan de recherche</b><small class="muted">Question · sources à voir · où · fait / à faire.</small><span class="badge new">nouveau</span></div>
+<div><svg viewBox="0 0 140 70"><rect class="f" x="6" y="6" width="56" height="20"/><rect class="f" x="78" y="6" width="56" height="20"/><text class="t" x="70" y="20" font-size="10" text-anchor="middle">≟</text><line x1="6" y1="34" x2="134" y2="34" stroke="var(--line)"/><line x1="6" y1="46" x2="134" y2="46" stroke="var(--line)"/><line x1="6" y1="58" x2="134" y2="58" stroke="var(--line)"/><text x="70" y="44" font-size="8" text-anchor="middle" fill="var(--green)">✓ ✓</text><text x="70" y="56" font-size="8" text-anchor="middle" fill="var(--red)">✗</text></svg><b>👥 Comparer deux homonymes</b><small class="muted">Deux Jean MAZAUD : dates, lieux, conjoints, témoins, ligne par ligne.</small><span class="badge new">nouveau</span></div>
+<div><svg viewBox="0 0 140 70"><path class="pz" d="M10 10h40v20h-6a6 6 0 0 0 0 10h6v20H10z"/><path class="pz" d="M56 10h36v50H56z"/><path class="pz" d="M98 10h34v24h-34z"/><path class="pz" d="M98 38h34v22h-34z" stroke-dasharray="3 2" fill="none"/><text class="m" x="115" y="52" font-size="9" text-anchor="middle">?</text></svg><b>🧩 Puzzle de la maison / du village</b><small class="muted">Le plan en morceaux : qui habitait où, année par année ; les trous en pointillé.</small><span class="badge new">nouveau</span></div>
+</div>
+<div class="grid" style="margin-top:18px">
+<div class="bd"><div class="bdh"><span class="nm">⚖️ Pierre MAZAUD est-il le fils d’Antoine ?</span></div>
+<div class="stg"><svg viewBox="0 0 420 220" aria-label="Le modèle Hypothèses pour / contre">
+<rect class="n1" x="110" y="8" width="200" height="34"/><text class="k" x="210" y="30" font-size="11.5" font-weight="700" text-anchor="middle">L’hypothèse</text>
+<rect class="fr" x="10" y="52" width="195" height="160" style="fill:var(--green-bg);stroke:var(--green)"/><text x="18" y="70" font-size="11" font-weight="800" fill="var(--green)">👍 POUR · total 7</text>
+<rect class="n2" x="18" y="80" width="178" height="30"/><text class="k" x="26" y="99" font-size="10">Prénom du grand-père</text><text class="k" x="188" y="99" font-size="10" text-anchor="end">●○○</text>
+<rect class="n2" x="18" y="116" width="178" height="30"/><text class="k" x="26" y="135" font-size="10">Antoine témoin</text><text class="k" x="188" y="135" font-size="10" text-anchor="end">●●●</text>
+<rect class="n2" x="18" y="152" width="178" height="30"/><text class="k" x="26" y="171" font-size="10">Même maison en 1836</text><text class="k" x="188" y="171" font-size="10" text-anchor="end">●●●</text>
+<rect class="fr" x="215" y="52" width="195" height="160" style="fill:var(--red-bg);stroke:var(--red)"/><text x="223" y="70" font-size="11" font-weight="800" fill="var(--red)">👎 CONTRE · total 3</text>
+<rect class="n6" x="223" y="80" width="178" height="30"/><text class="k" x="231" y="99" font-size="10">Âge au décès : 4 ans</text><text class="k" x="393" y="99" font-size="10" text-anchor="end">●●○</text>
+<rect class="n6" x="223" y="116" width="178" height="30"/><text class="k" x="231" y="135" font-size="10">Pas de baptême trouvé</text><text class="k" x="393" y="135" font-size="10" text-anchor="end">●○○</text>
+</svg></div><div class="body"><p class="s">Un clic sur ●○○ change le poids. Les totaux se refont tout seuls. Une note glissée d’une colonne à l’autre change de côté.</p></div></div>
+</div></section>
+
+<section class="tr" id="c13"><h2>⚙️ 13. Le gestionnaire des modèles de tableaux <span class="badge new">nouveau</span><span class="badge ext">« En faire un modèle » existait déjà</span></h2>
+<div class="cap"><p><b>Où :</b> Nouveau tableau → « ⚙️ Gérer les modèles… », et Réglages → Tableaux. Même idée que le gestionnaire des modèles d’enquête : les modèles <b>fournis</b> et <b>mes modèles</b> dans une seule liste.</p>
+<ul><li><b>＋ Créer</b> un modèle vierge, ou à partir d’un autre modèle (le tableau s’ouvre en mode « modèle », on pose, on enregistre).</li><li><b>✎ Modifier</b> n’importe quel modèle, même fourni. Un modèle fourni changé porte l’étiquette « modifié » et un bouton <b>↺ Remettre comme à l’origine</b>.</li><li><b>⧉ Dupliquer</b>, <b>🙈 Cacher</b> (un fourni dont on ne se sert pas), <b>🗑 Supprimer</b> (les miens) avec un toast « ↶ Annuler ».</li><li><b>⤓ Exporter / ⤒ Importer</b> un modèle (petit fichier <code>.lcnda-modele-tableau.json</code>) : sans les fiches de ta base, elles deviennent des cases vides « à choisir ».</li></ul>
+<div class="exp"><p><b>Existait déjà :</b> ⤓ Exporter ▾ → « ⭐ En faire un modèle » (nom, icône, petite phrase), qui apparaît sous « Mes modèles » dans Nouveau tableau.</p></div></div>
+<div class="grid">
+<div class="dlg"><header><div><small>TABLEAUX</small><b>⚙️ Les modèles de tableaux</b></div><span>×</span></header>
+<div class="db"><div class="row"><span class="in">🔍 Chercher un modèle</span><span class="btn sm pri">＋ Créer un modèle</span><span class="btn sm">⤒ Importer</span></div>
+<div class="mgr">
+<div><span class="nmx">📌 Mur d’indices <span class="tag">modifié</span></span><span class="hb">✎</span><span class="hb">↺ Remettre</span><span class="hb">⧉</span><span class="hb">🙈</span><span class="hb">⤓</span></div>
+<div><span class="nmx">⚖️ Hypothèses pour / contre</span><span class="hb">✎</span><span class="hb">⧉</span><span class="hb">🙈</span><span class="hb">⤓</span></div>
+<div class="hid"><span class="nmx">🧩 Puzzle du village <span class="tag b">caché</span></span><span class="hb">👁 Montrer</span></div>
+<div><span class="nmx">🧭 Frise d’une vie</span><span class="hb">✎</span><span class="hb">⧉</span><span class="hb">🙈</span><span class="hb">⤓</span></div>
+<div><span class="nmx">⭐ Mes témoins de mariage <span class="tag b">à moi</span></span><span class="hb">✎</span><span class="hb">⧉</span><span class="hb">🗑</span><span class="hb">⤓</span></div>
+<div><span class="nmx">⭐ Les DURAND du Mas-Rouge <span class="tag b">à moi</span></span><span class="hb">✎</span><span class="hb">⧉</span><span class="hb">🗑</span><span class="hb">⤓</span></div>
+</div>
+<div class="toast"><span>🗑 « Brouillon VALOMBRE » supprimé.</span><b>↶ Annuler</b></div>
+</div></div>
+<div class="dlg"><header><div><small>MODÈLE</small><b>＋ Créer un modèle de tableau</b></div><span>×</span></header>
+<div class="db"><div class="fld">Partir de <span class="seg"><span>⬜ vierge</span><span class="on">un modèle ▾</span><span>ce tableau</span></span></div>
+<div class="fld">Modèle <span class="in">⚖️ Hypothèses pour / contre</span></div>
+<div class="fld">Nom <span class="in">Hypothèses avec 3 colonnes</span></div>
+<div class="fld">Icône <span class="in" style="flex:0 0 50px">⚖️</span> Petite phrase <span class="in">Pour, contre, à vérifier</span></div>
+<div class="fld">Demander au départ <span class="seg"><span>rien</span><span class="on">une personne</span><span>deux personnes</span></span></div>
+<p class="s muted">⚠️ Vu dans le code : « mes modèles » sont gardés dans les réglages de l’app. L’export permet de les passer sur un autre ordinateur.</p></div>
+<footer><span class="btn sm">Annuler</span><span class="btn sm pri">Créer et ouvrir</span></footer></div>
+</div></section>
+
+<!-- ═══════════ 6. PRÉSENTATION ═══════════ -->
+<h2 class="grp">6 · Présenter</h2>
+<section class="tr" id="c14"><h2>🎤 14. Notes et vue présentateur <span class="badge new">nouveau</span><span class="badge ext">▶ Présenter et les étapes existaient déjà</span></h2>
+<div class="cap"><p>Chaque étape reçoit un champ <b>« Notes pour moi »</b> (jamais montré au public, jamais exporté). En présentant sur deux écrans (ou un écran + la tablette), la <b>vue présentateur</b> montre l’étape actuelle, la suivante, les notes et un <b>minuteur</b> (temps passé, et temps prévu si on en donne un). Sur un seul écran, le minuteur s’affiche discrètement dans la barre ◀ ▶.</p></div>
+<div class="grid">
+<div class="pres"><div class="pg">
+<div><p class="lbl">Étape 3 / 8 · Les témoins</p><div class="cur"><svg viewBox="0 0 300 160" aria-label="Étape actuelle"><rect x="0" y="0" width="300" height="160" fill="#fafaf6"/><rect x="16" y="20" width="110" height="40" fill="#fff" stroke="#111" stroke-width="1.5"/><text x="24" y="44" font-size="11" font-weight="700" fill="#111">Jean MAZAUD</text><rect x="174" y="20" width="110" height="40" fill="#fff" stroke="#111" stroke-width="1.5"/><text x="182" y="44" font-size="11" font-weight="700" fill="#111">Louis DURAND</text><path class="rs" d="M126 40 L174 40"/><rect x="80" y="96" width="140" height="44" fill="#fff" stroke="#111" stroke-width="1.5"/><text x="88" y="122" font-size="11" font-weight="700" fill="#111">Étienne VALOMBRE</text><path class="rs" d="M70 60 L120 96 M230 60 L180 96"/></svg></div></div>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><div><p class="lbl">Suivante : 4 · La maison</p><div class="nx"><svg viewBox="0 0 300 120" aria-label="Étape suivante"><rect width="300" height="120" fill="#fafaf6"/><rect x="40" y="20" width="220" height="80" fill="#eef4ff" stroke="#7f9fd0"/><text x="150" y="66" font-size="13" text-anchor="middle" fill="#111">▭ La Borie haute</text></svg></div></div>
+<div><p class="lbl">Temps</p><div class="row"><span class="clock">06:42</span><span style="color:#aaa">/ 15:00 prévu</span></div></div></div>
+</div>
+<div style="padding:0 8px 8px"><p class="lbl">Notes pour moi</p><div class="notes">• Dire que l’acte de 1868 est aux archives de Combelongue.<br>• Montrer la signature d’Étienne (zoomer).<br>• Ne pas parler de la branche DURAND vivante.</div></div>
+<div class="pbar"><span>◀ Avant</span><span>⏸ Pause minuteur</span><span>↺ Remettre à 0</span><span>Suivante ▶</span><span>⏹ Finir</span></div></div>
+<div class="dlg"><header><div><small>TABLEAU</small><b>▶ Les étapes de la présentation</b></div><span>×</span></header>
+<div class="db"><div class="mgr">
+<div><b>1</b><span class="nmx">La question</span><span class="hb">🗒 notes</span><span class="hb">⏱ 1 min</span></div>
+<div><b>2</b><span class="nmx">Branche paternelle</span><span class="hb">🗒 notes</span><span class="hb">⏱ 2 min</span></div>
+<div style="background:var(--blue-bg)"><b>3</b><span class="nmx">Les témoins</span><span class="hb on">🗒 notes (3)</span><span class="hb">⏱ 3 min</span></div>
+<div><b>4</b><span class="nmx">La maison</span><span class="hb">🗒 notes</span><span class="hb">⏱ —</span></div></div>
+<div class="fld">Notes pour moi <span class="in" style="min-height:52px">Dire que l’acte de 1868 est aux archives…</span></div>
+<label class="chk"><i>☑</i> Vue présentateur sur cet écran, le tableau sur l’autre</label><label class="chk"><i>☑</i> Minuteur dans la barre ◀ ▶ · prévu : 15 min (prévenir à 13 min)</label></div>
+<footer><span class="btn sm pri">Fermer</span></footer></div>
+</div></section>
+
+<section class="tr" id="c15"><h2>📤 15. « Envoyer vers Présentation » : une diapo par étape <span class="badge new">nouveau</span><span class="badge ext">envoi en une seule image existait déjà</span></h2>
+<div class="cap"><p>Aujourd’hui, ⤓ Exporter ▾ → « 📤 Envoyer le tableau en image vers… » donne <b>une seule image</b> à l’outil Présentation de l’app. Nouveau : <b>une diapo par étape</b> (ou par cadre), avec son titre, les <b>notes pour moi</b> devenues les notes de la diapo, et les fils, notes et fiches restés <b>modifiables</b> quand c’est possible (sinon une image nette).</p></div>
+<div class="grid">
+<div class="menu" style="max-width:420px"><div>⤓ Exporter le tableau… (PDF, image, impression, fichier)</div><div>⤓ Exporter la sélection en image…</div><hr><div>📤 Envoyer le tableau en image vers… <span class="muted">(existait déjà)</span></div><div class="nw">🎞 Envoyer vers Présentation : une diapo par étape…</div><div class="nw">📐 Améliorer dans l’atelier de mise en page…</div><hr><div>⭐ En faire un modèle (pour les nouveaux tableaux)</div></div>
+<div class="dlg"><header><div><small>PRÉSENTATION</small><b>🎞 Le tableau en diapos</b></div><span>×</span></header>
+<div class="db"><div class="fld">Une diapo par <span class="seg"><span class="on">▶ étape (8)</span><span>▭ cadre (5)</span></span></div>
+<label class="chk"><i>☑</i> Une première diapo avec le titre et la question</label><label class="chk"><i>☑</i> Les « notes pour moi » vont dans les notes des diapos</label><label class="chk"><i>☑</i> 🛡 Détails des vivants cachés (carte 9)</label>
+<div class="fig"><svg viewBox="0 0 330 70" aria-label="Diapos"><g><rect class="f" x="4" y="6" width="74" height="48"/><text class="t" x="41" y="34" font-size="8" text-anchor="middle" font-weight="700">Qui est le père…</text><text class="m" x="41" y="66" font-size="8" text-anchor="middle">titre</text></g><g><rect class="f" x="86" y="6" width="74" height="48"/><rect class="f" x="92" y="16" width="26" height="12"/><rect class="f" x="128" y="16" width="26" height="12"/><path class="rs" d="M118 22h10" stroke-width="1.5"/><text class="m" x="123" y="66" font-size="8" text-anchor="middle">1 · La question</text></g><g><rect class="f" x="168" y="6" width="74" height="48"/><rect class="fr" x="174" y="12" width="62" height="36"/><text class="m" x="205" y="66" font-size="8" text-anchor="middle">2 · Branche pat.</text></g><g><rect class="f" x="250" y="6" width="74" height="48"/><text class="m" x="287" y="34" font-size="10" text-anchor="middle">…</text><text class="m" x="287" y="66" font-size="8" text-anchor="middle">+ 6</text></g></svg></div></div>
+<footer><span class="btn sm">Annuler</span><span class="btn sm pri">🎞 Créer 9 diapos</span></footer></div>
+</div></section>
+
+<!-- ═══════════ 7. VERS L'ENQUÊTE ═══════════ -->
+<h2 class="grp">7 · Du tableau à l’enquête</h2>
+<section class="tr" id="c16"><h2>❓ 16. Les notes deviennent des pistes et des choses à faire <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Un tableau rangé dans une enquête : bouton <b>« ↗ Verser dans l’enquête »</b>. Les notes <b>❓ À vérifier</b> deviennent des <b>pistes</b> de l’enquête ; les lignes <b>☐</b> non cochées des listes deviennent des <b>« à faire »</b>. On voit la liste avant, on décoche ce qu’on ne veut pas. Chaque piste garde un lien vers sa note (↗ ouvre le tableau sur elle). Rien n’est envoyé deux fois.</p>
+<div class="exp"><p><b>Existait déjà :</b> les pistes ❓ ✅ ❌ sur les notes, ☐ la liste à cocher, et le tableau rangé dans une enquête (avec sa partie). Il manquait le passage de l’un à l’autre.</p></div></div>
+<div class="grid">
+<div class="dlg"><header><div><small>ENQUÊTE</small><b>↗ Verser dans « Les MAZAUD de Combelongue »</b></div><span>×</span></header>
+<div class="db"><p class="lab">Pistes (3)</p>
+<label class="chk"><i>☑</i> ❓ Pierre est-il le fils d’Antoine ? <span class="muted">→ nouvelle piste</span></label>
+<label class="chk"><i>☑</i> ❓ Acte de 1810 à Combelongue ? <span class="muted">→ nouvelle piste</span></label>
+<label class="chk"><i>☐</i> ❓ Baptême de 1842 <span class="tag b">déjà versée</span></label>
+<p class="lab">À faire (2)</p>
+<label class="chk"><i>☑</i> ☐ Demander le registre paroissial 1805-1815 <span class="muted">→ à faire</span></label>
+<label class="chk"><i>☑</i> ☐ Voir le cadastre de la Borie <span class="muted">→ à faire</span></label>
+<div class="fld">Les ✅ et ❌ <span class="seg"><span class="on">les laisser</span><span>aussi verser (conclues)</span></span></div>
+<div class="fld">Partie <span class="in">Piste 1 — les témoins</span></div></div>
+<footer><span class="btn sm">Annuler</span><span class="btn sm pri">↗ Verser 4 éléments</span></footer></div>
+<div class="app"><div class="bar"><span>🔍 Enquête</span><span class="bar-m">Les MAZAUD de Combelongue</span></div><div class="body">
+<div class="res"><b>❓ Pierre est-il le fils d’Antoine ?</b><small>🧩 depuis le tableau « Qui est le père de Jean MAZAUD ? » ↗</small></div>
+<div class="res"><b>❓ Acte de 1810 à Combelongue ?</b><small>🧩 depuis le tableau ↗</small></div>
+<div class="toast"><span>↗ 2 pistes et 2 « à faire » versés dans l’enquête.</span><b>↶ Annuler</b></div></div></div>
+</div></section>
+
+<section class="tr" id="c17"><h2>🔔 17. Le badge « a changé » sur une fiche posée <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Une fiche posée sur le tableau montre ce qu’elle disait <b>au moment où on l’a posée</b> (c’est voulu : le tableau garde la trace du raisonnement). Si la fiche change ensuite dans l’arbre (une date corrigée, un parent ajouté), un petit badge orange <b>🔔 a changé</b> apparaît. Un clic : <b>« Voir ce qui a changé »</b> (avant / maintenant) ou <b>« Mettre à jour »</b> (avec ↶). Un bouton en haut : « 🔔 3 fiches ont changé — tout voir ».</p></div>
+<div class="grid">
+<div class="bd"><div class="bdh"><span class="nm">Qui est le père de Jean MAZAUD ?</span><span class="sp"></span><span class="hb nw">🔔 1 fiche a changé</span></div>
+<div class="stg"><svg viewBox="0 0 420 130" aria-label="Une fiche avec le badge a changé">
+<rect class="f" x="30" y="30" width="160" height="52"/><text class="t" x="40" y="50" font-size="12" font-weight="700">Pierre MAZAUD</text><text class="m" x="40" y="68" font-size="10">vers 1810 – ?</text>
+<rect class="ch" x="128" y="20" width="76" height="18"/><text class="w" x="166" y="33" font-size="10" font-weight="800" text-anchor="middle">🔔 a changé</text>
+<rect class="f" x="240" y="30" width="150" height="52"/><text class="t" x="250" y="50" font-size="12" font-weight="700">Jean MAZAUD</text><text class="m" x="250" y="68" font-size="10">1842 – 1907</text><path class="ar" d="M190 56 L240 56" color="var(--ink)" marker-end="url(#ah)"/>
+</svg></div>
+<div class="body"><div class="menu" style="max-width:300px"><div class="nw">🔔 Voir ce qui a changé</div><div>⟳ Mettre à jour la fiche posée</div><div>✓ Garder comme avant (ne plus prévenir)</div></div></div></div>
+<div class="dlg"><header><div><small>FICHE POSÉE</small><b>🔔 Pierre MAZAUD a changé</b></div><span>×</span></header>
+<div class="db"><p class="s muted">Posée le 2 mars · changée dans l’arbre le 9 décembre</p>
+<div class="diff"><div class="h">Champ</div><div class="h">Sur le tableau</div><div class="h">Dans l’arbre</div>
+<div>Naissance</div><div class="o">vers 1810</div><div class="n">12 mai 1811, Combelongue</div>
+<div>Père</div><div class="o">—</div><div class="n">Antoine MAZAUD</div>
+<div>Métier</div><div>tisserand</div><div>tisserand</div></div>
+<p class="s">🧵 Le fil « cousins germains » vers Louis DURAND sera recalculé.</p></div>
+<footer><span class="btn sm">Garder comme avant</span><span class="btn sm pri">⟳ Mettre à jour</span></footer></div>
+</div></section>
+
+<!-- ═══════════ 8. PETITS PLUS ═══════════ -->
+<h2 class="grp">8 · Petits plus</h2>
+<section class="tr" id="c18"><h2>⏱ 18. Le minuteur de séance réglable <span class="badge new">nouveau</span><span class="badge ext">séance de 25 min existait déjà</span></h2>
+<div class="cap"><p>Aujourd’hui la séance dure toujours 25 minutes. On laisse choisir de <b>5 à 90 minutes</b> (et on retient le dernier choix), avec ⏸ pause, + 5 min, et le même résumé de fin « ajoutés, changés, enlevés ».</p></div>
+<div class="grid3">
+<div class="menu"><div><b>⏱ Une séance de…</b></div><div class="row"><span class="chip">5</span><span class="chip">15</span><span class="chip on">25</span><span class="chip">45</span><span class="chip">60</span><span class="chip">90</span><span class="muted">min</span></div><div class="row"><span class="range"><i style="width:24%"></i></span><b>25 min</b></div><div>☑ Un petit son à la fin</div><div class="nw">▶ Commencer</div></div>
+<div class="menu"><div><b>⏱ 12:48</b> restantes</div><div>⏸ Mettre en pause</div><div class="nw">＋ 5 minutes</div><div>⏹ Finir la séance maintenant</div></div>
+</div></section>
+
+<section class="tr" id="c19"><h2>💬 19. Un prénom sur les commentaires <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Les commentaires n’ont pas d’auteur. Quand on est deux à regarder un tableau sur le même ordinateur (ou un invité en lecture sur le réseau de la maison), on ne sait plus qui a écrit quoi. On ajoute un <b>prénom</b> demandé une fois, <b>gardé sur cet ordinateur</b> seulement (rien sur le réseau, aucun compte). On peut le changer ou le laisser vide.</p>
+<div class="exp"><p><b>Existait déjà :</b> 💬 commentaires avec un mot (« à vérifier »…), cochés « réglé ».</p></div></div>
+<div class="grid">
+<div class="dlg"><header><div><small>TABLEAU</small><b>💬 Commentaires · Pierre MAZAUD ?</b></div><span>×</span></header>
+<div class="db"><div class="cmt"><span><span class="who">Hélène</span> · <span class="chip">à vérifier</span> · <span class="muted">hier</span></span><span>Le prénom Pierre revient trois fois, attention aux homonymes.</span></div>
+<div class="cmt"><span><span class="who">Marc</span> · <span class="muted">aujourd’hui</span></span><span>J’ai trouvé l’acte de 1811, je le pose à côté.</span></div>
+<div class="cmt" style="opacity:.6"><span>✓ réglé · <span class="muted">sans prénom</span></span><span>Voir le cadastre.</span></div>
+<div class="fld">Écrire en tant que <span class="in" style="flex:0 1 120px">Marc</span> <span class="muted s">gardé sur cet ordinateur</span></div>
+<div class="in">Ton commentaire…</div></div>
+<footer><span class="btn sm pri">💬 Ajouter</span></footer></div>
+</div></section>
+
+<section class="tr" id="c20"><h2>⏯ 20. Rejouer la construction du tableau <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Revoir, en accéléré, comment le tableau s’est rempli : les fiches qui arrivent, les fils qui se tendent, les tampons qui changent. Une <b>réglette</b> pour aller à un moment, une vitesse (× 2 à × 50), et ⏸. On peut s’arrêter et faire « 📸 Garder cet état comme instantané ». Utile pour expliquer un raisonnement, ou retrouver quand une note a disparu.</p>
+<div class="exp"><p><b>Existait déjà :</b> ↶ ↷ (pendant la séance seulement), 📸 Instantanés et les versions automatiques ⏱. Le rejeu demande de <b>garder un historique</b> plus fin : voir « À décider ».</p></div></div>
+<div class="grid">
+<div class="bd"><div class="bdh"><span class="nm">⏯ Rejouer : Qui est le père de Jean MAZAUD ?</span><span class="sp"></span><span class="hb">× Fermer</span></div>
+<div class="stg"><svg viewBox="0 0 420 150" aria-label="Le tableau à un moment passé">
+<rect class="f" x="20" y="20" width="120" height="44"/><text class="t" x="28" y="40" font-size="11" font-weight="700">Jean MAZAUD</text>
+<rect class="f" x="270" y="20" width="130" height="44"/><text class="t" x="278" y="40" font-size="11" font-weight="700">Louis DURAND</text>
+<path class="rs" d="M140 42 L220 42" /><circle cx="222" cy="42" r="5" fill="#d0021b"/>
+<rect class="n1" x="40" y="88" width="120" height="50" opacity=".5"/><text class="k" x="48" y="108" font-size="10" opacity=".6">❓ arrive…</text>
+<text class="m" x="400" y="140" font-size="10" text-anchor="end">12 mars, 15:42 · 37 / 112 changements</text></svg></div>
+<div class="body"><div class="slider"><i style="width:33%"></i><b style="left:calc(33% - 6px)"></b></div>
+<div class="row" style="font-size:11px"><span class="muted">2 mars</span><span class="sp"></span><span class="muted">aujourd’hui</span></div>
+<div class="row"><span class="btn sm">⏮</span><span class="btn sm pri">⏸</span><span class="btn sm">⏭</span><span class="seg"><span>× 2</span><span class="on">× 10</span><span>× 50</span></span><span class="btn sm">📸 Garder cet état</span></div></div></div>
+</div></section>
+
+<section class="tr" id="c21"><h2>🎯 21. Le mode focus sur un cadre <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Clic droit (ou appui long) sur un cadre → <b>🎯 Travailler dans ce cadre</b>. Le reste du tableau s’assombrit et ne bouge plus ; on zoome sur le cadre ; ce qu’on ajoute va dedans. Échap ou « × Sortir du focus » revient au tableau entier. Pratique sur un grand mur d’indices.</p>
+<div class="exp"><p><b>Existait déjà :</b> ▭ cadres (qui emportent leur contenu, se replient), 📁 dossiers (sous-tableaux), ⛶ plein écran.</p></div></div>
+<div class="grid">
+<div class="bd"><div class="bdh"><span class="hb nw">🎯 Focus : Branche paternelle</span><span class="sp"></span><span class="hb">× Sortir du focus</span></div>
+<div class="stg"><svg viewBox="0 0 420 200" aria-label="Un cadre en focus, le reste assombri">
+<rect class="f" x="300" y="20" width="100" height="40"/><rect class="n1" x="300" y="120" width="100" height="60"/><rect class="f" x="10" y="160" width="80" height="30"/>
+<rect class="dim" x="0" y="0" width="420" height="200"/>
+<rect class="fr" x="40" y="20" width="240" height="150" style="fill:var(--sbg)"/><rect class="frh" x="40" y="20" width="240" height="18"/><text class="w" x="48" y="33" font-size="10.5" font-weight="700">▭ Branche paternelle</text>
+<rect class="f" x="56" y="54" width="110" height="40"/><text class="t" x="64" y="72" font-size="10.5" font-weight="700">Jean MAZAUD</text>
+<rect class="f" x="150" y="112" width="116" height="40"/><text class="t" x="158" y="130" font-size="10.5" font-weight="700">Pierre MAZAUD</text>
+<path class="ar" d="M190 112 L130 94" color="var(--ink)" marker-end="url(#ah)"/></svg></div></div>
+</div></section>
+
+<!-- ═══════════ 9. ATELIER ═══════════ -->
+<h2 class="grp">9 · Vers l’atelier de mise en page</h2>
+<section class="tr" id="c22"><h2>📐 22. « Améliorer dans l’atelier de mise en page » <span class="badge new">nouveau pour les tableaux</span><span class="badge ext">existait déjà ailleurs</span></h2>
+<div class="cap"><p><b>Vérifié dans le code :</b> « 📐 Améliorer dans l’atelier de mise en page » existe déjà pour les faire-part (<code>heritage-vector-cards.js</code>), la comparaison de photos (<code>heritage-photo-compare.js</code>), le livret des trésors et des pages de création (<code>heritage-tresors-*.js</code>), via <code>ext.layoutKit</code>. <b>Pas pour les tableaux</b> : un tableau ne peut aller vers « Mise en page » qu’en <b>une seule image</b> (📤 Envoyer en image vers…).</p>
+<p>Nouveau : depuis ⤓ Exporter ▾, le tableau (ou un cadre, ou chaque étape) devient une <b>page de l’atelier</b> à la taille choisie : les notes et textes deviennent des <b>blocs de texte</b> modifiables, les photos des <b>cadres d’image</b>, les dessins, fils et formes une image nette. On y ajoute un titre, une légende, une marge, puis on imprime au propre.</p></div>
+<div class="grid">
+<div class="dlg"><header><div><small>MISE EN PAGE</small><b>📐 Améliorer dans l’atelier de mise en page</b></div><span>×</span></header>
+<div class="db"><div class="fld">Quoi <span class="seg"><span class="on">tout le tableau</span><span>le cadre choisi</span><span>une page par étape</span></span></div>
+<div class="fld">Page <span class="seg"><span class="on">A4</span><span>A3</span><span>carrée</span></span><span class="seg"><span class="on">↔</span><span>↕</span></span></div>
+<label class="chk"><i>☑</i> Notes et textes → blocs de texte modifiables</label><label class="chk"><i>☑</i> Photos → cadres d’image</label><label class="chk"><i>☑</i> Ajouter un titre et la date</label><label class="chk"><i>☑</i> 🛡 Détails des vivants cachés</label></div>
+<footer><span class="btn sm">Annuler</span><span class="btn sm pri">📐 Ouvrir dans l’atelier</span></footer></div>
+<div class="app"><div class="bar"><span>📐 Atelier de mise en page</span><span class="bar-m">page A4 paysage</span></div><div class="body"><div class="fig"><svg viewBox="0 0 340 220" aria-label="La page dans l’atelier">
+<rect class="f" x="10" y="10" width="320" height="200"/>
+<text class="t" x="24" y="34" font-size="15" font-weight="800">Qui est le père de Jean MAZAUD ?</text><rect x="22" y="20" width="250" height="20" fill="none" stroke="var(--blue)" stroke-dasharray="3 2"/>
+<rect class="f" x="26" y="56" width="90" height="32"/><text class="t" x="32" y="76" font-size="9.5" font-weight="700">Jean MAZAUD</text>
+<rect class="f" x="210" y="56" width="100" height="32"/><text class="t" x="216" y="76" font-size="9.5" font-weight="700">Louis DURAND</text><path class="rs" d="M116 72 L210 72" stroke-width="2"/>
+<rect class="n1" x="30" y="110" width="110" height="60"/><text class="k" x="38" y="128" font-size="9">❓ Pierre fils</text><text class="k" x="38" y="140" font-size="9">d’Antoine ?</text><rect x="28" y="108" width="114" height="64" fill="none" stroke="var(--blue)" stroke-dasharray="3 2"/>
+<rect class="pz" x="180" y="104" width="130" height="80"/><text class="m" x="245" y="148" font-size="10" text-anchor="middle">🖼 acte de 1868</text>
+<text class="m" x="24" y="200" font-size="8.5">Tiré du tableau · 16 décembre 2026 — pointillés bleus : blocs modifiables</text></svg></div></div></div>
+</div></section>
+
+<!-- ═══════════ PAS PROPOSÉ ═══════════ -->
+<section class="tr" id="non"><h2>⛔ Ce que je ne propose pas, exprès</h2>
+<div class="never"><h3>Rien en ligne</h3><ul>
+<li>Pas de <b>lien public</b> vers un tableau (« toute personne avec le lien peut voir »).</li>
+<li>Pas de <b>co-édition en ligne</b> à plusieurs en même temps, à distance.</li>
+<li>Pas de recherche de « points communs » dans des bases sur internet.</li></ul>
+<p>Un tableau parle souvent de <b>personnes vivantes</b> (cousins, enfants, adresses) : rien ne doit partir sur un serveur. Ce qui existe suffit : un <b>invité sur le réseau de la maison</b> peut regarder en <b>lecture seule</b> ; pour partager, on <b>exporte</b> (PDF, affiche, fichier) avec les vivants cachés (carte 9).</p></div>
+</section>
+
+<!-- ═══════════ À DÉCIDER ═══════════ -->
+<section class="tr" id="choix"><h2>❓ À décider</h2><p class="sub">Le choix <span class="rec">conseillé</span> est celui que je ferais si tu ne dis rien.</p>
+<div class="tblw"><table class="tbl"><thead><tr><th>Sujet</th><th>Choix</th></tr></thead><tbody>
+<tr><td>📱 3. Barre en bas sur téléphone</td><td><ul><li><span class="rec">Toute seule sous 600 px de large, changeable dans ⚙️ Personnaliser (conseillé)</span></li><li>Seulement si on la choisit</li></ul></td></tr>
+<tr><td>🖊 2. Pression du stylet</td><td><ul><li><span class="rec">« Douce » par défaut avec un stylet, rien au doigt (conseillé)</span></li><li>Aucune par défaut</li><li>« Forte »</li></ul></td></tr>
+<tr><td>🧵 4. Mot calculé (cousins germains)</td><td><ul><li><span class="rec">Proposé en premier, on choisit (conseillé)</span></li><li>Mis tout seul dès qu’on relie deux fiches</li></ul></td></tr>
+<tr><td>🔍 5. Points communs : cochés au départ</td><td><ul><li><span class="rec">Témoin, parrain / marraine, maison (conseillé) — les plus parlants ; lieu, date, métier à cocher (trop de bruit : tout le village est tisserand)</span></li><li>Tous cochés</li><li>Seulement témoin et parrain</li></ul></td></tr>
+<tr><td>🧱 7. Affiche : taille maximale</td><td><ul><li><span class="rec">6 × 6 feuilles (environ 1,2 × 1,7 m) (conseillé)</span></li><li>4 × 4 (environ 80 cm × 1,2 m), plus simple</li><li>8 × 8</li></ul></td></tr>
+<tr><td>🛡 9. Vivants à l’export</td><td><ul><li><span class="rec">« Nom seul, détails cachés » coché d’office, retenu par tableau (conseillé)</span></li><li>Tout montrer d’office, avec le bandeau</li><li>Enlever d’office</li></ul></td></tr>
+<tr><td>⏷ 11. Filtres : sont-ils gardés ?</td><td><ul><li><span class="rec">Gardés pour ce tableau sur cet ordinateur, avec « ⏷ 2 » bien visible (conseillé)</span></li><li>Oubliés à la fermeture</li><li>Enregistrés dans le tableau (vus par tous)</li></ul></td></tr>
+<tr><td>🗂 12. Combien de modèles fournis ?</td><td><ul><li><span class="rec">Les 8 nouveaux + les 5 actuels = 13 (conseillé), cachables un par un</span></li><li>Seulement 4 (Frise d’une vie, Hypothèses, Homonymes, Plan de recherche)</li><li>Une vingtaine, rangés par sorte</li></ul></td></tr>
+<tr><td>⚙️ 13. Où garder « mes modèles » ?</td><td><ul><li><span class="rec">Dans la généalogie (ils suivent la base), + export / import (conseillé)</span></li><li>Comme aujourd’hui, dans les réglages de l’app</li></ul></td></tr>
+<tr><td>🎤 14. Vue présentateur</td><td><ul><li><span class="rec">Proposée toute seule quand un 2ᵉ écran est branché (conseillé)</span></li><li>Seulement depuis le menu ▶</li></ul></td></tr>
+<tr><td>🔔 17. Fiche qui a changé</td><td><ul><li><span class="rec">Badge + on choisit de mettre à jour (conseillé)</span></li><li>Mise à jour toute seule (on perd la trace du raisonnement)</li></ul></td></tr>
+<tr><td>⏱ 18. Minuteur</td><td><ul><li><span class="rec">5 à 90 min, 25 min par défaut, dernier choix retenu (conseillé)</span></li><li>Seulement 15 / 25 / 45</li></ul></td></tr>
+<tr><td>💬 19. Prénom</td><td><ul><li><span class="rec">Demandé au premier commentaire, gardé sur cet ordinateur (conseillé)</span></li><li>Pris dans le profil de l’app</li></ul></td></tr>
+<tr><td>⏯ 20. Rejeu : combien d’historique garder ?</td><td><ul><li><span class="rec">Les changements des 90 derniers jours, regroupés par minute (environ 200 Ko à 2 Mo par tableau) (conseillé)</span></li><li>Tout, depuis la création (peut dépasser 10 Mo pour un gros tableau)</li><li>Seulement les versions automatiques ⏱ déjà gardées (rejeu par sauts, sans place en plus)</li></ul></td></tr>
+<tr><td>🎯 21. Focus</td><td><ul><li><span class="rec">Le reste assombri mais visible (conseillé)</span></li><li>Le reste caché</li></ul></td></tr>
+<tr><td>⛔ Rien en ligne</td><td><ul><li><span class="rec">D’accord : pas de lien public, pas de co-édition à distance ; invités du réseau local en lecture seule (conseillé)</span></li></ul></td></tr>
+</tbody></table></div></section>
+</div></body></html>
