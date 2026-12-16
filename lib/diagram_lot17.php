@@ -249,6 +249,10 @@ function diagram_lot17_data(PDO $pdo, array $q): array
         require_once __DIR__ . '/diagram_plus40b.php';
         return diagram_plus40b_texts($pdo, $q);
     }
+    if (str_starts_with($what, 'p7')) { // 📊 les 7 diagrammes manquants : l'entonnoir, commune par commune (lib/diagram_plus7.php)
+        require_once __DIR__ . '/diagram_plus7.php';
+        return diagram_plus7_data($pdo, $what, $q);
+    }
     if (str_starts_with($what, 'p25')) { // ➕ « plus 25 » : délais, parrains, mères, noms dits, signatures, propriétaires, fiches, sources, cités, photos, lettres, ADN (lib/diagram_plus25.php)
         require_once __DIR__ . '/diagram_plus25.php';
         return diagram_plus25_data($pdo, $what, $q);

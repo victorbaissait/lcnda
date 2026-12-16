@@ -390,7 +390,7 @@
                 .forEach(([layout, icon, label]) => out.push({kind: k, icon, label, group: kind.group, o: {layout}}));
             if (k === 'timeline') { out.push({kind: k, icon: '🌳', label: 'Frise de vies (des personnes de la base)', group: kind.group, preset: 'lives'}); out.push({kind: k, icon: '🗓️', label: 'Planning (tâches d’une enquête, Gantt)', group: kind.group, preset: 'gantt'}); }
             // kind.presets = [{id, icon, label, sample}] : des modèles prêts, chacun sa tuile (🔀 logigramme : « Où chercher un acte ? »… heritage-diagram-logigramme.js) ; le premier est l'exemple de la sorte
-            if (Array.isArray(kind.presets)) kind.presets.slice(1).forEach(p => { if (p && p.id && typeof p.sample === 'function') out.push({kind: k, icon: p.icon || kind.icon, label: p.label, group: kind.group, preset: p.id}); });
+            if (Array.isArray(kind.presets)) kind.presets.slice(1).forEach(p => { if (p && p.id && typeof p.sample === 'function') out.push({kind: k, icon: p.icon || kind.icon, label: p.label, group: p.group || kind.group, preset: p.id}); }); // p.group : un modèle rangé dans un autre groupe (🧬 l'éventail du chromosome X, dans « ADN »)
         }
         return out;
     };
