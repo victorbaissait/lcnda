@@ -984,6 +984,7 @@ try {
         'socface_context', 'socface_list', 'socface_person' => json_response(socface_api_get($pdo, (string) $action, $_GET)), // 🧾 Recensements SocFace (lib/socface.php) : lecture seule, aucune requête vers FranceArchives
         'controle' => json_response(controle_page_data($pdo, $_GET)), // ✅ Contrôle de la base (lib/controle.php) : alertes, exceptions, fiches citées
         'controle_summary' => json_response(controle_summary($pdo)), // ✅ widget : nombres par sorte, % des fiches sans alerte
+        'carres_jour' => (static function () use ($pdo) { require_once __DIR__ . '/lib/carres.php'; json_response(carres_jour($pdo)); })(), // 📈 🎯 📚 carrés de la barre du haut : le travail du jour (lib/carres.php, lecture seule)
         'controle_person' => json_response(controle_person($pdo, safe_int($_GET['id'] ?? 0))), // ✅ bandeau « ⚠️ N choses à vérifier » de la fiche
         'controle_scope' => json_response(['ids' => controle_scope_ids($pdo, mb_substr(safe_text($_GET['scope'] ?? ''), 0, 40))]), // ✅ filtre branche / Sosa / descendants
         'controle_seuils' => json_response(['values' => controle_seuils($pdo), 'bounds' => CONTROLE_SEUILS]),
@@ -992,11 +993,11 @@ try {
         'artist_items' => json_response(['items' => artist_items_for($pdo, safe_int($_GET['person_id'] ?? 0))]),
         'scene' => json_response(scene_api_get($pdo, $_GET)), // 🎤 scène : coordonnées des lieux (lib/scene.php)
         'art' => json_response(art_api_get($pdo, $_GET)), // 🎨 moteur des catalogues d'artistes (lib/art_engine.php)
+        'catplus' => json_response(catplus_api_get($pdo, $_GET)), // 🎨 catalogue raisonné, en plus (lib/catalogue_plus.php)
         'sciences' => json_response(sciences_api_get($pdo, $_GET)), // 🔬 coordonnées des lieux (lib/sciences.php)
         'blocs' => json_response(blocs_api_get($pdo, $_GET)), // 📰 🏆 🎓 blocs communs (lib/blocs.php)
         'cousinade' => json_response(cousinade_api_get($pdo, $_GET)), // 🎉 organiser une cousinade (lib/cousinade.php)
         'sante' => json_response(sante_api_get($pdo, $_GET)), // 🩺 santé de la famille, privée (lib/sante.php)
-        'catplus' => json_response(catplus_api_get($pdo, $_GET)), // 🎨 catalogue raisonné, en plus (lib/catalogue_plus.php)
         'creations' => (static function () use ($pdo) { require_once __DIR__ . '/lib/creations.php'; json_response(creations_api_get($pdo, $_GET)); })(), // 🎨 Listes « Créations et carrières » (lecture seule)
         'onglets' => (static function () use ($pdo) { require_once __DIR__ . '/lib/onglets.php'; json_response(onglets_api_get($pdo, $_GET)); })(), // 📄 Documents et 🎨 Catalogue raisonné : onglets du haut (lecture seule, lib/onglets.php)
         'suivi' => json_response(suivi_get($pdo, $_GET)), // 🐾 Suivi des animaux (lib/suivi.php)
@@ -1287,11 +1288,11 @@ function site_defaults_allowed_keys(): array
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
         'genealogie-meteo', // 🌦 Météo d’autrefois
+        'genealogie-catalogue-plus', // 🎨 Catalogue raisonné, en plus (heritage-catalogue-plus*.js)
         'genealogie-outils-v2b', 'genealogie-tile-wms', // 🗺️ Carte, 🖌 Cartes à dessiner, 🌳 Arbre décoratif : réglages des ajouts v2b, mes fonds WMS (heritage-carte-v2b.js et cie)
         'genealogie-edittools-display', 'genealogie-video-export', 'genealogie-recit-vie', 'genealogie-calculette-genealogie', // 🛠️ Outils de modification : onglets par familles, export vidéo commun, récit d’une vie, calculette (heritage-outils-ecran.js)
         'genealogie-audio-bwf', 'genealogie-audio-lot-recettes', // 🧰 Son : fiche d’archive des WAV (BWF) et recettes du traitement par lot (heritage-audio-fx-plus.js)
         'genealogie-tableur-v1a', // 🧾 Tableur : seuil des doublons approchants (heritage-tableur-v1a.js)
-        'genealogie-catalogue-plus', // 🎨 Catalogue raisonné, en plus (heritage-catalogue-plus*.js)
         'genealogie-texte-autotexte', 'genealogie-texte-v1a', // 📝 Traitement de texte : textes automatiques, objectif du jour (heritage-traitement-texte-v1a.js)
         'genealogie-vector-outils', 'genealogie-vector-symboles', 'genealogie-reglages-vector-nuancier', 'genealogie-reglages-vector-styles', 'genealogie-reglages-vector-effets', 'genealogie-layout-outils', // ✒️ 📐 outils v1b du dessin vectoriel et de la mise en page (heritage-vector-v1b.js, heritage-layout-v1b.js)
         'genealogie-champs-rangement', // 🧩 Éditeur de blocs : rangement de la palette des sortes de champs (heritage-champs-registre.js)
@@ -1402,15 +1403,15 @@ function site_defaults_allowed_keys(): array
         'genealogie-tresors-lot28c', // ✨ Trésors lot 28 (C) : les réglages de chaque trésor (apprenti archiviste, message chiffré, course des générations, sondage, passeport de la cousinade, parrainage de recherche) (heritage-tresors-lot28c.js)
         'genealogie-tresors-lot28d', // ✨ Trésors lot 28 (D) : les réglages de chaque trésor (éventail, boîte à musique, photo façon ancienne, almanach, jeu de cartes, « D’où vient ton prénom ? ») (heritage-tresors-lot28d.js)
         'genealogie-tresors-lot29h', // ✨ Trésors lot 29 (H) : les réglages de chaque trésor (dots et contrats, testaments, bibliothèque, maisons natales, village en chiffres, livre « 80 ans », discours, quiz, intrus d’époque, métiers pour l’école) ; jamais les prénoms tapés à la main (heritage-tresors-lot29h.js)
-        'genealogie-tresors-lot29e', // ✨ Trésors lot 29 (E) : les réglages de chaque trésor (place dans la société, rayon de sa vie, famille à chaque âge, ce qu’il a traversé, veuvage, orphelins, nourrices, apprentissage, en service, mariages entre cousins) (heritage-tresors-lot29e.js)
         'genealogie-tresors-lot31', // ✨ Trésors lot 31 (33 de plus) : les réglages de chaque trésor (olympiades, chamboule-tout, passe-tête, affiches, gabarits…) ; jamais ce qu'on y tape (genealogie-tresors-lot31-ici reste sur cet ordinateur)
+        'genealogie-tresors-lot29e', // ✨ Trésors lot 29 (E) : les réglages de chaque trésor (place dans la société, rayon de sa vie, famille à chaque âge, ce qu’il a traversé, veuvage, orphelins, nourrices, apprentissage, en service, mariages entre cousins) (heritage-tresors-lot29e.js)
         'genealogie-tresors-lot29f', // ✨ Trésors lot 29 (F) : les réglages de chaque trésor (racines les plus profondes, carnet de visite aux archives, message pour l’entraide, défi des 5 générations, mur des énigmes, « Avez-vous ce document ? », livre des actes) ; jamais la signature ni les cotes tapées (heritage-tresors-lot29f.js)
         'genealogie-tresors-lot29g', // ✨ Trésors lot 29 (G) : les réglages de chaque trésor (livre des noms, origines en parts, femmes de la lignée, nombre de cousins, affiche de notre lien, prénoms d’usage, carte d’identité d’une branche, berceau du nom, ressemblances) ; jamais les noms tapés à la main ni les ressemblances notées (heritage-tresors-lot29g.js)
+        'genealogie-tresors-lot30', // ✨ Trésors lot 30 : les réglages de chaque trésor (soirée enquête, photomaton, bande-annonce, karaoké, tombola, pronostics, lettre de valeurs, carte à tampons) ; jamais les prénoms tapés à la main, ni les lots, bulletins, lettres ou tampons (gardés à part sur cet ordinateur, lib/tresors_lot30.php) (heritage-tresors-lot30.js)
         'genealogie-enquete-photo-onglets', // 🔎 Enquête photo : l’ordre des onglets du panneau de droite, ceux « Dans ⋯ » et ceux masqués (heritage-enquete-photo-onglets.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js ; SVG assaini par fonds_perso_clean_value)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js ; SVG assaini par cadre_traits_clean)
-        'genealogie-tresors-lot30', // ✨ Trésors lot 30 : les réglages de chaque trésor (soirée enquête, photomaton, bande-annonce, karaoké, tombola, pronostics, lettre de valeurs, carte à tampons) ; jamais les prénoms tapés à la main, ni les lots, bulletins, lettres ou tampons (gardés à part sur cet ordinateur, lib/tresors_lot30.php) (heritage-tresors-lot30.js)
         'genealogie-avatar-shapes', // formes des avatars (app-apparence.js)
         'genealogie-person-header', // en-tête des fiches (app-apparence.js)
         'genealogie-topbar-buttons', // boutons en haut à droite : ordre et boutons cachés (app-apparence.js)
@@ -1423,9 +1424,9 @@ function site_defaults_allowed_keys(): array
         'genealogie-succ-blocs', // ⚙︎ Successions : disposition des blocs de chaque onglet d’un dossier (ordre, largeur, montrés ; ui-page-blocs.js)
         'genealogie-page-blocs', // ⚙︎ Disposition des blocs de chaque page et sous-onglet qui n’a pas déjà son rangement (ui-page-blocs.js)
         'genealogie-recueil-onglets', // 🗂 un recueil : ordre des onglets, montrés, onglets à moi (heritage-recueil-onglets.js)
+        'genealogie-atelier-registre', // 📚 un registre entier : couleurs des courbes, Liste ou Carte des lieux, ordre du relevé (heritage-atelier-registre.js)
         'genealogie-recueils-dossiers', // 📁 Recueils : l’arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
         'genealogie-faire-part', 'genealogie-sceau-plus', 'genealogie-photo-compare', // 🧰 outils v2a : faire-part, signatures et sceaux, comparer des photos (heritage-vector-cards.js, heritage-vector-seal.js, heritage-photo-compare.js)
-        'genealogie-atelier-registre', // 📚 un registre entier : couleurs des courbes, Liste ou Carte des lieux, ordre du relevé (heritage-atelier-registre.js)
         'genealogie-montage-v3a', 'genealogie-anim-v3a', // 🧰 outils v3a : montage (arrêt sur image, envers, LUT, masques, générique, relief, couleurs, aperçu léger) et Studio d’animation (transitions, particules, texte sur tracé, globe, bandeaux nom) (heritage-montage-v3a.js, heritage-anim-v3a.js)
         'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
         'genealogie-cousinade-v4b', 'genealogie-transcription-v4b', // 🧰 outils v4b : cousinade (organisation : budget, programme, tâches, sondage, covoiturage, carte, souvenirs, livret) et Atelier de transcription (ALTO / PAGE, lignes, commentaires, relecture, registre entier) (heritage-cousinade-v4b.js, heritage-transcribe-v4b.js)
@@ -1433,6 +1434,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-maison-v5b', // 🧰 outils v5b : maison (façades et styles régionaux, export GLB et OBJ, terrain, mètre 3D, meubles d’après un inventaire, pièces d’après un recensement, QR) (heritage-house-v5b.js)
         'genealogie-retouch-outils', 'genealogie-enquete-outils', // 🧰 outils v3b : retouche (yeux rouges, densité, couleurs, histogramme, objectif, fréquences, découpe, fusion) et enquête (ELA, histogramme, déflouter, visages à plusieurs âges, rapport PDF, son) (heritage-retouch-outils.js, heritage-enquete-photo-outils.js, heritage-enquete-son.js)
         'genealogie-suivi-plus', // 🐾 suivi des animaux : gestation, seuils de consanguinité, rappels, catégories de dépenses, visites de ruche
+        'genealogie-carres-villes', 'genealogie-carres-horloge', 'genealogie-carres-perso', 'genealogie-carres-donnees', // 🕰 ⌚ les carrés de la barre du haut (app-carres*.js) : villes, rectangle heure et date, carrés faits maison, petits outils
     ];
 }
 
@@ -11157,11 +11159,11 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'museum_sign' => museum_sign($pdo,$data),
             'delete_museum_guestbook' => museum_delete_guestbook($pdo,$data),
             'delete_museum' => museum_delete($pdo,$data),
+            'museum_fill' => museum_fill($pdo,$data), // ✨ remplir une salle d'un coup
+            'museum_unfill' => museum_unfill($pdo,$data), // ↶ Annuler le remplissage
             'create_act_request' => create_act_request($pdo,$data),
             'act_open_reminder' => act_open_reminder($pdo,$data),
             'vault_delete' => vault_delete($pdo,$data),
-            'museum_fill' => museum_fill($pdo,$data), // ✨ remplir une salle d'un coup
-            'museum_unfill' => museum_unfill($pdo,$data), // ↶ Annuler le remplissage
             'apply_variants' => apply_variants($pdo,$data),
             'undo_harmonize' => undo_harmonize($pdo,$data),
             'fix_place' => fix_place($pdo,$data),
@@ -11198,6 +11200,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'artist_fetch_image' => artist_fetch_image($pdo,$data),
             'artist_upload_image' => artist_upload_image($pdo,$data),
             'art_write' => art_api_post($pdo,$data),
+            'catplus_write' => catplus_api_post($pdo,$data), // 🎨 catalogue raisonné, en plus : numéros sautés, paires écartées
             'sciences_remote' => sciences_remote($data), // 🔬 publications : DOI (Crossref), ORCID, HAL
             'blocs_write' => blocs_api_post($pdo,$data),
             'cousinade_write' => cousinade_api_post($pdo,$data), // 🎉 organiser une cousinade (lib/cousinade.php)
@@ -11205,7 +11208,6 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'face_ignore' => face_ignore($pdo,$data),
             'faces_reset' => faces_reset($pdo,$data),
             'update_media_tag' => update_media_tag($pdo,$data),
-            'catplus_write' => catplus_api_post($pdo,$data), // 🎨 catalogue raisonné, en plus : numéros sautés, paires écartées
             'delete_media_tag' => delete_media_tag($pdo,$data),
             'save_site_defaults' => save_site_defaults($pdo,$data),
             'delete_insee_import' => delete_insee_import($pdo,$data),

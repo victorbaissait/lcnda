@@ -446,8 +446,8 @@
         'genealogie-tresors-lot29e', // ✨ Trésors lot 29 (E) : les réglages de chaque trésor (place dans la société, rayon de sa vie, famille à chaque âge, ce qu’il a traversé, veuvage, orphelins, nourrices, apprentissage, en service, mariages entre cousins) (heritage-tresors-lot29e.js)
         'genealogie-tresors-lot29f', // ✨ Trésors lot 29 (F) : les réglages de chaque trésor (racines les plus profondes, carnet de visite aux archives, message pour l’entraide, défi des 5 générations, mur des énigmes, « Avez-vous ce document ? », livre des actes) ; jamais la signature ni les cotes tapées (heritage-tresors-lot29f.js)
         'genealogie-tresors-lot29g', // ✨ Trésors lot 29 (G) : les réglages de chaque trésor (livre des noms, origines en parts, femmes de la lignée, nombre de cousins, affiche de notre lien, prénoms d’usage, carte d’identité d’une branche, berceau du nom, ressemblances) ; jamais les noms tapés à la main ni les ressemblances notées (heritage-tresors-lot29g.js)
-        'genealogie-enquete-photo-onglets', // 🔎 Enquête photo : l’ordre des onglets du panneau de droite, ceux « Dans ⋯ » et ceux masqués (heritage-enquete-photo-onglets.js)
         'genealogie-tresors-lot30', // ✨ Trésors lot 30 : les réglages de chaque trésor (soirée enquête, photomaton, bande-annonce, karaoké, tombola, pronostics, lettre de valeurs, carte à tampons) ; jamais les prénoms tapés à la main, ni les lots, bulletins, lettres ou tampons (gardés à part sur cet ordinateur, lib/tresors_lot30.php) (heritage-tresors-lot30.js)
+        'genealogie-enquete-photo-onglets', // 🔎 Enquête photo : l’ordre des onglets du panneau de droite, ceux « Dans ⋯ » et ceux masqués (heritage-enquete-photo-onglets.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js)
@@ -462,8 +462,8 @@
         'genealogie-succ-blocs', // ⚙︎ Successions : disposition des blocs de chaque onglet d’un dossier (ordre, largeur, montrés ; ui-page-blocs.js)
         'genealogie-page-blocs', // ⚙︎ Disposition des blocs de chaque page et sous-onglet qui n’a pas déjà son rangement (ui-page-blocs.js)
         'genealogie-recueil-onglets', // 🗂 un recueil : ordre des onglets, montrés, onglets à moi (heritage-recueil-onglets.js)
-        'genealogie-recueils-dossiers', // 📁 Recueils : l’arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
         'genealogie-atelier-registre', // 📚 un registre entier : couleurs des courbes, Liste ou Carte des lieux, ordre du relevé (heritage-atelier-registre.js)
+        'genealogie-recueils-dossiers', // 📁 Recueils : l’arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
         'genealogie-faire-part', 'genealogie-sceau-plus', 'genealogie-photo-compare', // 🧰 outils v2a : faire-part (QR, réponse, imposition, deux langues, petit arbre), signatures et sceaux (miroir, banderole, statistiques), comparer des photos (loupe, GIF, annotations)
         'genealogie-montage-v3a', 'genealogie-anim-v3a', // 🧰 outils v3a : montage (arrêt sur image, envers, LUT, masques, générique, relief, couleurs, aperçu léger) et Studio d’animation (transitions, particules, texte sur tracé, globe, bandeaux nom) (heritage-montage-v3a.js, heritage-anim-v3a.js)
         'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
@@ -472,6 +472,7 @@
         'genealogie-maison-v5b', // 🧰 outils v5b : maison (façades et styles régionaux, export GLB et OBJ, terrain, mètre 3D, meubles d’après un inventaire, pièces d’après un recensement, QR) (heritage-house-v5b.js)
         'genealogie-retouch-outils', 'genealogie-enquete-outils', // 🧰 outils v3b : retouche (yeux rouges, densité, couleurs, histogramme, objectif, fréquences, découpe, fusion) et enquête (ELA, histogramme, déflouter, visages à plusieurs âges, rapport PDF, son) (heritage-retouch-outils.js, heritage-enquete-photo-outils.js, heritage-enquete-son.js)
         'genealogie-suivi-plus', // 🐾 suivi des animaux : durées de gestation, seuils de consanguinité, rappel d'une naissance, catégories de dépenses, choix des visites de ruche
+        'genealogie-carres-villes', 'genealogie-carres-horloge', 'genealogie-carres-perso', 'genealogie-carres-donnees', // 🕰 ⌚ les carrés de la barre du haut (app-carres*.js) : villes, rectangle heure et date, carrés faits maison, petits outils
     ];
     const DEFAULT_PERSON_BADGE_COLORS = {
         // K8 (validé) : bleu plein pour le Sosa, vert vivant, noir décès, jaune à vérifier, gris hors généalogie
@@ -2412,6 +2413,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function cleanPresetColors(p,base=BUILTIN_DESIGN_PRESETS.portfolio){const out={};PRESET_COLOR_KEYS.forEach(([k])=>{out[k]=isHex(p?.[k])?p[k].toLowerCase():(base[k]||presetInkDefault(!!p?.dark));});out.lineW=presetLineW(p?.lineW);out.dark=!!p?.dark;return out;}
     function allDesignPresets(){const st=presetStore();const out={...BUILTIN_DESIGN_PRESETS};Object.entries(st.custom).forEach(([id,p])=>{if(/^my_[a-z0-9]+$/.test(id))out[id]=cleanPresetColors(p);});return out;}
     window.LCNDA_ALL_DESIGN_PRESETS=()=>allDesignPresets(); // lu par app-apparence.js (couleur principale reprise du thème choisi)
+    window.LCNDA_DESIGN_PRESET_LIST=()=>orderedDesignPresets(); // 🎨 le carré « Changer de design » (app-carres-plus.js) : les designs dans l'ordre choisi, avec leur nom
     const presetLabel=id=>BUILTIN_PRESET_LABELS[id]||presetStore().custom[id]?.name||id;
     /** Les presets dans l'ordre choisi : [{id, label, own, hidden}] */
     function orderedDesignPresets(){

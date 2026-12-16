@@ -50,6 +50,7 @@
             ['math', 'Mathématiques', '± × ÷ − ≠ ≤ ≥ ≈ ≡ ∞ √ ∑ ∏ ∫ ∂ ∆ ∈ ∉ ∩ ∪ ⊂ ∀ ∃ ∅ ¬ ∧ ∨ ∴ ∵ µ π Ω'.split(' ')],
         ];
     };
+    ext.glyphSets = () => GLYPHS(); // Ω les mêmes jeux pour le carré « Caractères spéciaux » de la barre du haut (app-carres-plus.js)
     const GLYPH_NAMES = {' ': 'espace fine insécable (avant ; : ! ? »)', ' ': 'espace insécable', '⚭': 'marié', '∞': 'marié (autre signe)', '⚮': 'divorcé', '†': 'décédé', '°': 'né', '⚰': 'inhumé', '✝': 'décédé (croix)', 'ſ': 's long', 'ꝑ': 'p barré (par)', 'ꝓ': 'p à crosse (pro)', '⁊': 'et (note tironienne)', '♂': 'homme', '♀': 'femme', '№': 'numéro'};
 
     /* ═════════ Les modèles ═════════ */

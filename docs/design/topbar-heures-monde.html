@@ -1,0 +1,884 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heures du monde en haut</title>
+<style>
+:root{--bg:#f4f5f7;--paper:#fff;--ink:#111;--muted:#555;--soft:#777;--line:#d9dce2;--blue:#055dff;--blue-bg:#e8f0ff;--blue-ink:#0a3fa8;--green:#137a3a;--green-bg:#e6f4ea;--yel-bg:#fff6d6;--shadow:rgba(5,93,255,.25);--bar:#fff;--night:#26304a;--day:#fff3c4;--hover:#eef3ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--soft:#9aa0aa;--line:#2c3038;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel-bg:#2c2612;--shadow:rgba(91,147,255,.22);--bar:#1e1e1e;--night:#c9d3f0;--day:#4a3f14;--hover:#1f2a40}}
+:root[data-theme="dark"]{--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--soft:#9aa0aa;--line:#2c3038;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel-bg:#2c2612;--shadow:rgba(91,147,255,.22);--bar:#1e1e1e;--night:#c9d3f0;--day:#4a3f14;--hover:#1f2a40}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{background:var(--bg);margin:0;padding:28px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);line-height:1.45}
+@media (max-width:600px){body{padding:16px}}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:14px;max-width:900px}
+.eyebrow{font:800 12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:0 0 6px}
+.case{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);padding:18px 20px 22px;margin:0 0 28px;min-width:0}
+@media (max-width:600px){.case{padding:14px 12px 16px;box-shadow:4px 4px 0 var(--shadow)}}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.tagnew,.tagold{display:inline-block;font:800 10px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;padding:3px 5px;border:1.5px solid var(--blue);color:var(--blue);vertical-align:middle;margin-left:4px}
+.tagold{border-color:var(--soft);color:var(--soft)}
+/* interrupteur de thème */
+.theme{display:inline-flex;border:2px solid var(--ink);margin:0 0 20px}
+.theme button{font:700 13px system-ui;padding:6px 12px;border:0;border-right:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.theme button:last-child{border-right:0}
+.theme button[aria-pressed="true"]{background:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* la barre du haut */
+.screen{border:2px solid var(--ink);background:var(--bg);position:relative;min-width:0;overflow:hidden}
+.topbar{display:flex;align-items:center;height:58px;background:var(--bar);border-bottom:2px solid var(--ink);min-width:0}
+.brand{flex:none;width:210px;height:100%;border-right:2px solid var(--ink);display:flex;align-items:center;gap:6px;padding:0 14px;font:900 13px system-ui;letter-spacing:.04em}
+.brand b{background:var(--ink);color:var(--bar);padding:2px 5px}
+.nav{flex:1;min-width:0;display:flex;gap:4px;overflow:hidden;padding:0 10px;white-space:nowrap}
+.nav span{font:700 12px system-ui;padding:6px 9px;border:1.5px solid transparent;color:var(--ink)}
+.nav span.on{border-color:var(--ink);background:var(--blue-bg)}
+.meta{flex:none;display:flex;align-items:center;gap:6px;padding:0 16px 0 8px;font-size:11px;color:var(--muted);white-space:nowrap}
+.sq{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:32px;height:30px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:600 13px system-ui;padding:0;cursor:pointer;position:relative}
+.sq:hover{background:var(--hover)}
+.sq.clk[aria-expanded="true"]{background:var(--blue);color:#fff;border-color:var(--ink)}
+.sq .tiny{font:800 10.5px ui-monospace,Menlo,monospace;letter-spacing:-.02em;padding-right:5px}
+.sq.clk.wide{padding-left:5px}
+.dot{width:9px;height:9px;background:#22aa66;border:1.5px solid var(--ink);border-radius:50%}
+.newmark{position:absolute;top:-7px;right:-7px;background:var(--blue);color:#fff;font:900 9px/1 system-ui;padding:2px 3px;border:1px solid var(--ink)}
+.body-fake{height:520px;padding:20px;display:grid;grid-template-columns:240px 1fr;gap:16px}
+.body-fake i{display:block;background:var(--paper);border:1.5px solid var(--line)}
+@media (max-width:900px){.brand{width:150px}.body-fake{grid-template-columns:1fr}}
+
+/* le petit panneau */
+.pop{position:absolute;z-index:3;width:340px;max-width:calc(100% - 16px);background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);color:var(--ink)}
+.pop-head{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-bottom:2px solid var(--ink)}
+.pop-head h3{margin:0;font-size:14px;flex:1;min-width:0}
+.pop-head small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.x{width:28px;height:28px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:700 14px system-ui;cursor:pointer;flex:none}
+.cities{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto}
+.city{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.city:last-child{border-bottom:0}
+.city .sun{font-size:15px;grid-row:1/3}
+.city .nm{font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.city .nm em{font-style:normal;font-weight:600;color:var(--blue);font-size:11px;margin-left:4px}
+.city .sm{grid-column:2;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.city .tm{grid-row:1/3;grid-column:3;font:800 24px/1 ui-monospace,Menlo,monospace;letter-spacing:-.03em;text-align:right}
+.city .tm small{font-size:12px;color:var(--muted);font-weight:700}
+.city.here{background:var(--blue-bg)}
+.city .dd{display:inline-block;border:1px solid var(--ink);padding:0 3px;font-size:10.5px;font-weight:700;color:var(--ink);background:var(--yel-bg)}
+.pop-foot{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;border-top:2px solid var(--ink)}
+.btn{font:700 12.5px system-ui;padding:6px 10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.link{border-color:transparent;text-decoration:underline;color:var(--blue);padding-inline:4px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* le choix des villes */
+.ed-row{display:grid;grid-template-columns:18px 22px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;background:var(--paper)}
+.grip{cursor:grab;color:var(--soft);font-size:15px;text-align:center}
+.num{font:800 11px ui-monospace,monospace;color:var(--soft)}
+.ed-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-row b small{font-weight:500;color:var(--muted)}
+.mini{display:flex;gap:3px}
+.mini button{width:26px;height:26px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:700 12px system-ui;cursor:pointer;padding:0}
+.ed-row.drag{box-shadow:4px 4px 0 var(--shadow);border:2px solid var(--blue);position:relative;z-index:1}
+.ed-row.drop{border-top:3px solid var(--blue)}
+.search{padding:10px 12px;border-top:2px solid var(--ink)}
+.search label{display:block;font:700 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.search input{width:100%;font:500 14px system-ui;padding:7px 9px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0}
+.res{list-style:none;margin:6px 0 0;padding:0;border:1.5px solid var(--ink);max-height:170px;overflow:auto}
+.res li{padding:6px 9px;font-size:13px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+.res li:last-child{border-bottom:0}
+.res li[aria-selected="true"]{background:var(--blue-bg);outline:2px solid var(--blue);outline-offset:-2px}
+.res li small{color:var(--muted);white-space:nowrap}
+.res li.tz{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.toast{display:flex;align-items:center;gap:10px;justify-content:space-between;border:2px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--shadow);padding:8px 10px;font:700 12px system-ui;margin:10px 12px}
+.ro{margin:0;padding:8px 12px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);background:var(--bg)}
+
+/* placements des maquettes */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.grid2>*,.set>*{min-width:0}
+@media (max-width:600px){#clk-pop{right:8px!important;left:8px;width:auto}}
+@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.lab{display:block;font:700 11px/1.3 system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.static-pop{position:static;width:100%;max-width:360px}
+.phone{width:390px;max-width:100%;border:2px solid var(--ink);background:var(--bg);position:relative;overflow:hidden;margin:0 auto}
+.phone .top{height:54px;border-bottom:2px solid var(--ink);background:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+.phone .top .brand{width:auto;border:0;padding:0}
+.phone .navm{height:46px;border-bottom:2px solid var(--ink);background:var(--bar);display:flex;gap:4px;padding:8px;overflow:hidden;white-space:nowrap}
+.phone .navm span{font:700 12px system-ui;padding:5px 8px;border:1.5px solid var(--line)}
+.phone .pop{left:8px;right:8px;top:62px;width:auto;max-width:none}
+.phone .fill{height:560px}
+
+/* réglages : boutons en haut à droite */
+.order-row{display:grid;grid-template-columns:18px 26px 24px 26px minmax(0,1fr) auto;gap:8px;align-items:center;border:1.5px solid var(--ink);border-top-width:0;padding:7px 10px;background:var(--paper);font-size:13.5px}
+.order-row:first-child{border-top-width:1.5px}
+.order-row.new{background:var(--blue-bg)}
+.order-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.order-row b small{font-weight:500;color:var(--muted)}
+.order-row input{width:17px;height:17px;margin:0;accent-color:var(--blue)}
+@media (max-width:600px){.order-row{grid-template-columns:16px 22px 22px minmax(0,1fr) auto}.order-row .num{display:none}}
+
+/* choix */
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.choice{border:2px solid var(--ink);padding:12px 14px;background:var(--paper)}
+.choice h4{margin:0 0 8px;font-size:14px}
+.choice ol{margin:0;padding-left:20px;font-size:13px}
+.choice li{margin:0 0 5px}
+.reco{display:inline-block;font:800 10px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;background:var(--blue);color:#fff;padding:3px 5px;margin-left:4px;vertical-align:middle}
+.legend{font-size:13.5px;max-width:960px}
+.legend dt{font-weight:800;margin-top:10px}
+.legend dd{margin:2px 0 0;color:var(--muted)}
+
+/* le rectangle heure / date */
+.rect{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 8px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:600 12.5px system-ui;white-space:nowrap;cursor:pointer;overflow:hidden;max-width:420px;position:relative}
+.rect:hover{filter:brightness(.97)}
+.rect .t{font-variant-numeric:tabular-nums}
+.rect .sep{opacity:.45}
+.rect .mut{opacity:.7;font-weight:500}
+.rect svg{flex:none}
+.rect .roll{display:inline-block;animation:roll 9s steps(1) infinite}
+.bar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;justify-content:flex-end;border:2px solid var(--ink);background:var(--bar);padding:12px 14px;overflow:hidden;min-width:0;margin:0 0 10px}
+.bar .stat{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);white-space:nowrap}
+.bar .cap{margin-right:auto;font:700 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.set{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:900px){.set{grid-template-columns:minmax(0,1fr)}}
+.form{border:2px solid var(--ink);background:var(--paper)}
+.form fieldset{border:0;border-bottom:1.5px solid var(--line);margin:0;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;min-width:0}
+.form fieldset:last-child{border-bottom:0}
+.form legend{float:left;width:100%;font:800 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0;margin:0 0 4px}
+.form label{display:inline-flex;align-items:center;gap:5px;font-size:13px;max-width:100%;min-width:0}
+.form label select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}
+.form select,.form input[type=number]{font:500 13px system-ui;padding:4px 6px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;max-width:100%}
+.form input[type=color]{width:34px;height:26px;padding:0;border:1.5px solid var(--ink);background:var(--paper)}
+.form input[type=checkbox],.form input[type=radio]{accent-color:var(--blue);margin:0}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.prev-box{position:sticky;top:12px;display:grid;gap:10px}
+.prev-bar{display:flex;align-items:center;justify-content:flex-end;gap:6px;border:2px dashed var(--line);background:var(--bar);padding:14px 10px;overflow:hidden;min-height:62px}
+.tip{border:2px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--shadow);padding:8px 10px;font-size:12.5px}
+.tip b{display:block}
+.bar .rect{flex-shrink:0;max-width:100%}
+@media (max-width:700px){.bar{flex-wrap:wrap;justify-content:flex-start}.bar .cap{flex-basis:100%;white-space:normal}.bar .stat,.bar:not(.keep) .sq:nth-of-type(-n+4){display:none}}
+
+/* 16 carrés de plus */
+.sixteen{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.sixteen>*{min-width:0}
+.card16{border:2px solid var(--ink);background:var(--paper);display:flex;flex-direction:column}
+.card16 header{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1.5px solid var(--ink)}
+.card16 header b{flex:1;min-width:0;font-size:13.5px}
+.card16 .n{font:800 11px ui-monospace,monospace;color:var(--soft)}
+.card16 .tt{margin:8px 10px 0;font-size:11.5px;background:var(--ink);color:var(--paper);padding:4px 7px;align-self:flex-start;max-width:calc(100% - 20px)}
+.card16 .view{margin:8px 10px;border:1.5px solid var(--ink);padding:8px;font-size:12.5px;background:var(--bg);flex:1}
+.card16 .view ul{list-style:none;margin:0;padding:0}
+.card16 .view li{display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px solid var(--line)}
+.card16 .view li:last-child{border-bottom:0}
+.card16 .view li small{color:var(--muted);white-space:nowrap}
+.card16 .view .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card16 .view input,.card16 .view select{font:500 12.5px system-ui;padding:4px 6px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;min-width:0;max-width:100%}
+.card16 footer{padding:6px 10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.card16 footer b{color:var(--ink)}
+.tg{display:inline-block;font:800 9.5px/1 system-ui;letter-spacing:.05em;text-transform:uppercase;padding:3px 4px;border:1.5px solid var(--soft);color:var(--soft);white-space:nowrap}
+.tg.nw{border-color:var(--blue);color:var(--blue)}
+.tg.al{border-color:var(--green);color:var(--green)}
+.badge{position:absolute;top:-6px;right:-6px;min-width:15px;height:15px;padding:0 3px;background:#c0392b;color:#fff;border:1px solid var(--ink);font:800 9.5px/13px system-ui;text-align:center}
+.grp{font:800 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+.ovf{position:relative;display:flex;justify-content:flex-end;align-items:center;gap:6px;border:2px solid var(--ink);background:var(--bar);padding:12px 14px;overflow:visible;min-height:58px}
+.ovf .menu{position:absolute;top:52px;right:60px;width:270px;max-width:calc(100% - 16px);background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);z-index:2;list-style:none;margin:0;padding:4px 0}
+.ovf .menu li{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:13px}
+.ovf .menu li[aria-selected="true"],.ovf .menu li:hover{background:var(--blue-bg)}
+.ovf .menu li span:first-child{width:20px;text-align:center}
+.ovf .menu .hr{border-top:1px solid var(--line);padding:6px 10px;font-size:11.5px;color:var(--muted)}
+@media (max-width:700px){.ovf .sq.cut{display:none}.ovf .menu{right:8px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style></head><body>
+<div class="wrap">
+<p class="eyebrow">Maquette · barre du haut</p>
+<h1>🕰 Les heures du monde, en haut à droite</h1>
+<p class="sub">Un nouveau petit carré parmi les boutons en haut à droite, <b>caché au départ</b>. Un clic ouvre un petit panneau avec <b>tes villes, dans ton ordre</b> : l’heure en grand, le décalage avec ici, jour ou nuit, la date si ce n’est pas le même jour. Tout vient de l’horloge de l’ordinateur : rien n’est envoyé sur Internet.</p>
+
+<div class="theme" role="group" aria-label="Thème de la maquette">
+  <button type="button" data-th="auto" aria-pressed="true">Auto</button><button type="button" data-th="light" aria-pressed="false">☀️ Clair</button><button type="button" data-th="dark" aria-pressed="false">🌙 Sombre</button>
+</div>
+
+<!-- 1. ordinateur -->
+<section class="case">
+  <p class="eyebrow">1 · Ordinateur, 1440 px</p>
+  <h2>Le carré 🕰 et son panneau</h2>
+  <div class="screen" id="desk">
+    <div class="topbar">
+      <div class="brand">MA <b>FAMILLE</b></div>
+      <div class="nav" aria-hidden="true"><span class="on">01 Tableau de bord</span><span>02 Personnes</span><span>02 📄 Documents</span><span>03 Graphiques</span><span>04 Cartes</span><span>05 Listes</span><span>06 Enquêtes</span><span>07 Réglages</span></div>
+      <div class="meta">
+        <button class="sq" type="button" title="Diviser l’écran en deux" aria-label="Diviser l’écran en deux">◫</button>
+        <button class="sq" type="button" title="Ouvrir dans une nouvelle fenêtre" aria-label="Ouvrir dans une nouvelle fenêtre">↗</button>
+        <button class="sq" type="button" title="Mode consultation" aria-label="Mode consultation">🔒</button>
+        <button class="sq" type="button" title="Signaler un bug" aria-label="Signaler un bug">🐞</button>
+        <button class="sq" type="button" title="Mes généalogies" aria-label="Mes généalogies">🌳</button>
+        <button class="sq" type="button" title="Notes rapides" aria-label="Notes rapides">📝</button>
+        <button class="sq clk" id="clk-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="clk-pop" title="Heures du monde : tes villes" aria-label="Heures du monde"><span aria-hidden="true">🕰</span><span class="newmark" aria-hidden="true">NOUVEAU</span></button>
+        <button class="sq" type="button" title="Aide" aria-label="Aide">?</button>
+        <span class="dot"></span><span>Base locale</span>
+      </div>
+    </div>
+    <div class="body-fake" aria-hidden="true"><i></i><i></i></div>
+    <div class="pop" id="clk-pop" role="dialog" aria-labelledby="clk-pop-h" style="top:64px;right:74px">
+      <div class="pop-head"><h3 id="clk-pop-h">🕰 Heures du monde<small>Ici : <span data-here>Paris</span></small></h3><button class="x" type="button" aria-label="Fermer (Échap)" title="Fermer (Échap)">✕</button></div>
+      <ul class="cities" data-cities aria-live="off"></ul>
+      <div class="pop-foot"><button class="btn pri" type="button">✎ Choisir les villes</button><button class="btn link" type="button">Ouvrir 🕰 Heures du monde ↗</button></div>
+    </div>
+  </div>
+  <p class="note">Le panneau s’ouvre sous le carré, aligné à sa droite ; Échap ou un clic à côté le ferme et rend le focus au carré. Le carré se range comme les autres (Réglages → Apparence → « Boutons en haut à droite »). Ici : la variante <b>icône seule</b>.</p>
+
+  <div class="grid2" style="margin-top:18px">
+    <div>
+      <span class="lab">Variante au choix : le carré montre l’heure de la 1ʳᵉ ville</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <button class="sq" type="button" aria-label="Heures du monde">🕰</button>
+        <span style="font-size:12px;color:var(--muted)">icône seule</span>
+        <span style="width:14px"></span>
+        <button class="sq clk wide" type="button" aria-label="Heures du monde — Montréal 03:41"><span aria-hidden="true">🕰</span><span class="tiny" data-first>03:41</span></button>
+        <span style="font-size:12px;color:var(--muted)">icône + heure (le nom de la ville dans la bulle)</span>
+      </div>
+    </div>
+    <div>
+      <span class="lab">Au clavier et au lecteur d’écran</span>
+      <p class="note" style="margin:0">Le carré : <code>aria-haspopup="dialog"</code>, <code>aria-expanded</code>. Chaque ville est lue en une phrase : « Tokyo, 17 h 41, huit heures de plus qu’ici, il fait nuit, demain mardi 16 décembre ». Les heures ne sont pas relues chaque seconde (pas d’annonce en boucle).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 1b. le rectangle -->
+<section class="case">
+  <p class="eyebrow">1 bis · En option : un rectangle heure et / ou date <span class="tagnew">nouveau</span></p>
+  <h2>Un rectangle dans la barre, aussi personnalisable qu’on veut</h2>
+  <p class="note" style="margin:0 0 12px">Caché au départ, comme le carré 🕰 ; il se coche et se range dans la même liste « Boutons en haut à droite ». Un clic ouvre le panneau 🕰 (ci-dessus). Six exemples dans la barre telle qu’elle est aujourd’hui (◫ ↗ 🌳 🤖 🧮 📝 ?) :</p>
+  <div data-examples></div>
+  <p class="note">La bulle (survol ou focus) donne toujours tout en long : « mardi 15 décembre 2026, 14 h 41 (Paris) · semaine 51 · 25 frimaire an 235 ». Les heures se mettent à jour une fois par minute (une fois par seconde seulement si les secondes sont montrées), et ne sont pas relues au lecteur d’écran à chaque fois.</p>
+</section>
+
+<!-- 1c. réglages du rectangle -->
+<section class="case">
+  <p class="eyebrow">1 ter · Les réglages du rectangle, avec l’aperçu en direct</p>
+  <h2>Sous la ligne « ⌚ Heure et date » de « Boutons en haut à droite » (bouton ⚙)</h2>
+  <div class="set">
+    <form class="form" id="rf" onsubmit="return false" aria-label="Réglages du rectangle heure et date">
+      <fieldset><legend>Modèles tout prêts</legend><div class="presets" data-presets></div></fieldset>
+      <fieldset><legend>Ce qu’on montre</legend>
+        <label><input type="checkbox" name="time" checked> Heure</label>
+        <label><input type="checkbox" name="sec"> Secondes</label>
+        <label><input type="checkbox" name="date" checked> Date</label>
+        <label><input type="checkbox" name="wd" checked> Jour de la semaine</label>
+        <label><input type="checkbox" name="week"> N° de semaine</label>
+        <label><input type="checkbox" name="city"> Nom de la ville</label>
+      </fieldset>
+      <fieldset><legend>Format</legend>
+        <label>Heures <select name="h12"><option value="0">24 h (14:41)</option><option value="1">12 h (2:41 PM)</option></select></label>
+        <label>Date <select name="df"><option value="short">courte (15/12)</option><option value="mid" selected>moyenne (15 déc.)</option><option value="long">longue (15 décembre 2026)</option><option value="num">numérique (15/12/2026)</option><option value="iso">ISO (2026-12-15)</option></select></label>
+        <label>Langue <select name="lang"><option value="app">celle de l’app</option><option value="fr">français</option><option value="en">anglais</option><option value="de">allemand</option></select></label>
+        <label>Ordre <select name="order"><option value="td">heure puis date</option><option value="dt">date puis heure</option><option value="stack">l’une sur l’autre</option></select></label>
+      </fieldset>
+      <fieldset><legend>Calendrier en plus <span class="tagold">existait déjà</span></legend>
+        <label>Aussi <select name="cal"><option value="">rien (grégorien seul)</option><option value="julian">julien</option><option value="rep">républicain</option><option value="hebrew">hébraïque</option><option value="islamic">hégirien</option></select></label>
+        <span class="note" style="margin:0;font-size:12px">Les conversions du convertisseur de calendriers de l’app. Républicain : hors période officielle (après l’an XIV), seulement en « continué » (choix G).</span>
+      </fieldset>
+      <fieldset><legend>Quelle heure</legend>
+        <label>Ville <select name="zone"><option value="here">ici (l’ordinateur)</option><option value="first">la 1ʳᵉ ville du panneau 🕰</option><option value="side">plusieurs, côte à côte</option><option value="roll">plusieurs, qui défilent (toutes les 4 s)</option></select></label>
+        <span class="note" style="margin:0;font-size:12px">« plusieurs » : les villes du panneau 🕰, dans leur ordre (n’importe quelle ville des 200+ ou n’importe quel fuseau).</span>
+      </fieldset>
+      <fieldset><legend>Allure</legend>
+        <label>Montrer <select name="kind"><option value="digital">chiffres</option><option value="both">mini-cadran + chiffres</option><option value="analog">mini-cadran seul</option></select></label>
+        <label>Cadran <select name="shape"><option value="round">rond</option><option value="square">carré</option><option value="rounded">arrondi</option><option value="hexagon">hexagone</option></select></label>
+        <label>Police <select name="font"><option value="system">système</option><option value="serif">à empattements</option><option value="mono">machine à écrire</option><option value="rounded">arrondie</option></select></label>
+        <label>Taille <input type="number" name="size" min="10" max="18" value="13" style="width:56px"> px</label>
+        <label><input type="checkbox" name="bold" checked> Gras</label>
+        <label><input type="checkbox" name="ital"> Italique</label>
+        <label><input type="checkbox" name="caps"> Petites capitales</label>
+      </fieldset>
+      <fieldset><legend>Couleurs et cadre</legend>
+        <label><input type="checkbox" name="auto" checked> Comme la barre (suit Clair / Sombre)</label>
+        <label>Texte <input type="color" name="fg" value="#111111"></label>
+        <label>Fond <input type="color" name="bg" value="#ffffff"></label>
+        <label>Aiguilles / accent <input type="color" name="acc" value="#c0392b"></label>
+        <label>Bordure <select name="bd"><option value="1">fine</option><option value="2">épaisse</option><option value="0">aucune</option></select></label>
+        <label><input type="checkbox" name="shadow"> Ombre bleue</label>
+        <span class="note" style="margin:0;font-size:12px">Dans l’app : le sélecteur de couleur commun (UI.colorField : palette, pipette, couleurs récentes).</span>
+      </fieldset>
+      <fieldset><legend>Un clic sur le rectangle</legend>
+        <label><input type="radio" name="click" value="pop" checked> ouvre le panneau 🕰 <span class="reco">conseillé</span></label>
+        <label><input type="radio" name="click" value="list"> ouvre 🕰 Heures du monde</label>
+        <label><input type="radio" name="click" value="none"> rien</label>
+      </fieldset>
+      <fieldset><legend>Sur petit écran (moins de 1180 px)</legend>
+        <label><input type="radio" name="small" value="time" checked> l’heure seule <span class="reco">conseillé</span></label>
+        <label><input type="radio" name="small" value="hide"> caché</label>
+        <label><input type="radio" name="small" value="same"> pareil</label>
+      </fieldset>
+    </form>
+    <div class="prev-box">
+      <span class="lab">Aperçu en direct</span>
+      <div class="prev-bar"><button class="sq" type="button" aria-label="Notes rapides">📝</button><span data-preview></span><button class="sq" type="button" aria-label="Aide">?</button></div>
+      <div class="tip" data-tip></div>
+      <div class="pop-foot" style="border:2px solid var(--ink);background:var(--paper)"><button class="btn" type="button">↺ Revenir au départ</button><button class="btn" type="button">⇪ Exporter ce style</button></div>
+      <p class="note" style="margin:0">Chaque changement s’applique tout de suite à la vraie barre aussi ; « ↺ Revenir au départ » remet le modèle « Sobre », avec ↶ Annuler.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. choisir les villes -->
+<section class="case">
+  <p class="eyebrow">2 · « ✎ Choisir les villes » (dans le même panneau)</p>
+  <h2>Ajouter, retirer, ranger</h2>
+  <div class="grid2">
+    <div>
+      <span class="lab">Ranger : glisser ⠿, ou ↑ ↓ (Alt + ↑ / ↓ au clavier)</span>
+      <div class="pop static-pop" role="dialog" aria-labelledby="ed-h">
+        <div class="pop-head"><h3 id="ed-h">✎ Mes villes en haut<small>Dans l’ordre du panneau</small></h3><button class="x" type="button" aria-label="Fini, revenir aux heures">✓</button></div>
+        <div role="list" aria-label="Mes villes, dans l’ordre">
+          <div class="ed-row" role="listitem"><span class="grip" aria-hidden="true">⠿</span><span class="num">01</span><b>Montréal <small>· Canada</small></b><span class="mini"><button type="button" aria-label="Monter Montréal" disabled>↑</button><button type="button" aria-label="Descendre Montréal">↓</button><button type="button" aria-label="Retirer Montréal">✕</button></span></div>
+          <div class="ed-row drag" role="listitem"><span class="grip" aria-hidden="true">⠿</span><span class="num">02</span><b>Tokyo <small>· Japon</small></b><span class="mini"><button type="button" aria-label="Monter Tokyo">↑</button><button type="button" aria-label="Descendre Tokyo">↓</button><button type="button" aria-label="Retirer Tokyo">✕</button></span></div>
+          <div class="ed-row drop" role="listitem"><span class="grip" aria-hidden="true">⠿</span><span class="num">03</span><b>New York <small>· États-Unis</small></b><span class="mini"><button type="button" aria-label="Monter New York">↑</button><button type="button" aria-label="Descendre New York">↓</button><button type="button" aria-label="Retirer New York">✕</button></span></div>
+          <div class="ed-row" role="listitem"><span class="grip" aria-hidden="true">⠿</span><span class="num">04</span><b>Saint-Denis <small>· La Réunion</small></b><span class="mini"><button type="button" aria-label="Monter Saint-Denis">↑</button><button type="button" aria-label="Descendre Saint-Denis">↓</button><button type="button" aria-label="Retirer Saint-Denis">✕</button></span></div>
+          <div class="ed-row" role="listitem"><span class="grip" aria-hidden="true">⠿</span><span class="num">05</span><b>Nouméa <small>· Nouvelle-Calédonie</small></b><span class="mini"><button type="button" aria-label="Monter Nouméa">↑</button><button type="button" aria-label="Descendre Nouméa" disabled>↓</button><button type="button" aria-label="Retirer Nouméa">✕</button></span></div>
+        </div>
+        <div class="toast" role="status">« Paris » retirée <button class="btn" type="button">↶ Annuler</button></div>
+        <p class="note" style="margin:0 12px 10px">Ici, Tokyo est glissée au-dessus de New York (le trait bleu montre où elle tombera).</p>
+      </div>
+    </div>
+    <div>
+      <span class="lab">Ajouter : chercher dans les 200+ villes, ou n’importe quel fuseau</span>
+      <div class="pop static-pop">
+        <div class="search" style="border-top:0">
+          <label for="q">Ajouter une ville</label>
+          <input id="q" type="search" value="sai" role="combobox" aria-expanded="true" aria-controls="res" aria-activedescendant="r2" autocomplete="off">
+          <ul class="res" id="res" role="listbox" aria-label="Villes trouvées">
+            <li role="option" id="r1" aria-selected="false">Saint-Denis (La Réunion) <small>+3 h · déjà là</small></li>
+            <li role="option" id="r2" aria-selected="true">Saint-Louis du Sénégal <small>−1 h</small></li>
+            <li role="option" id="r3" aria-selected="false">Saint-Pierre (St-Pierre-et-Miquelon) <small>−4 h</small></li>
+            <li role="option" id="r4" aria-selected="false">Saïgon (Hô Chi Minh-Ville) <small>+6 h</small></li>
+            <li role="option" id="r5" aria-selected="false" class="tz">Fuseau : America/Sao_Paulo <small>−4 h</small></li>
+          </ul>
+        </div>
+        <p class="note" style="margin:0 12px 12px">↑ ↓ pour choisir, Entrée pour ajouter (en bas de la liste ; elle se range ensuite). On cherche aussi par pays (« Japon ») ou par fuseau (« Asia/ »). Une ville déjà là est marquée et ne s’ajoute pas deux fois. 60 villes au plus.</p>
+        <div class="pop-foot"><button class="btn" type="button">⇣ Reprendre celles de 🕰 Heures du monde</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. téléphone -->
+<section class="case">
+  <p class="eyebrow">3 · Téléphone, 390 px</p>
+  <h2>Le carré reste à côté de ?, le rectangle n’y garde que l’heure, le panneau prend la largeur</h2>
+  <div class="grid2">
+    <div class="phone" id="phone">
+      <div class="top"><div class="brand">MA <b>FAMILLE</b></div><div style="display:flex;gap:6px"><span data-small></span><button class="sq clk" type="button" aria-haspopup="dialog" aria-expanded="true" aria-label="Heures du monde">🕰</button><button class="sq" type="button" aria-label="Aide">?</button></div></div>
+      <div class="navm" aria-hidden="true"><span>Tableau de bord</span><span>Personnes</span><span>Documents</span><span>Graphiques</span></div>
+      <div class="fill"></div>
+      <div class="pop" role="dialog" aria-label="Heures du monde">
+        <div class="pop-head"><h3>🕰 Heures du monde<small>Ici : <span data-here>Paris</span></small></h3><button class="x" type="button" aria-label="Fermer">✕</button></div>
+        <ul class="cities" data-cities></ul>
+        <div class="pop-foot"><button class="btn pri" type="button">✎ Choisir les villes</button><button class="btn link" type="button">Ouvrir 🕰 Heures du monde ↗</button></div>
+      </div>
+    </div>
+    <div>
+      <span class="lab">En mode consultation 🔒 (la famille regarde)</span>
+      <div class="pop static-pop" role="dialog" aria-label="Heures du monde, consultation">
+        <div class="pop-head"><h3>🕰 Heures du monde<small>Ici : <span data-here>Paris</span></small></h3><button class="x" type="button" aria-label="Fermer">✕</button></div>
+        <ul class="cities" data-cities data-n="3"></ul>
+        <p class="ro">🔒 Consultation : on regarde les heures, on ne change pas les villes.</p>
+        <div class="pop-foot"><button class="btn pri" type="button" disabled title="Pas en consultation">✎ Choisir les villes</button><button class="btn link" type="button">Ouvrir 🕰 Heures du monde ↗</button></div>
+      </div>
+      <p class="note">Aujourd’hui, sous 1180 px de large, la barre ne garde que « ? » (et 🧓, la pastille du panier). Le carré 🕰, s’il est coché, resterait aussi (choix D). Le panneau : 8 px de marge de chaque côté, jamais plus large que l’écran.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. réglages -->
+<section class="case">
+  <p class="eyebrow">4 · Réglages → Apparence → « Boutons en haut à droite »</p>
+  <h2>Le montrer : une case à cocher, comme les autres</h2>
+  <div style="max-width:640px">
+    <div class="order-row"><span class="grip" aria-hidden="true">⠿</span><span class="num">07</span><input type="checkbox" checked aria-label="Montrer Mes généalogies"><span aria-hidden="true">🌳</span><b>Mes généalogies</b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <div class="order-row"><span class="grip" aria-hidden="true">⠿</span><span class="num">08</span><input type="checkbox" checked aria-label="Montrer Notes rapides"><span aria-hidden="true">📝</span><b>Notes rapides</b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">09</span><input type="checkbox" aria-label="Montrer Heures du monde"><span aria-hidden="true">🕰</span><b>Heures du monde <small>(tes villes, dans ton ordre · caché au départ)</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">10</span><input type="checkbox" aria-label="Montrer Heure et date"><span aria-hidden="true">⌚</span><b>Heure et date <small>(un rectangle · caché au départ)</small></b><span class="mini"><button type="button" aria-label="Réglages du rectangle">⚙</button><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <div class="order-row"><span class="grip" aria-hidden="true">⠿</span><span class="num">11</span><input type="checkbox" checked aria-label="Montrer Aide"><span aria-hidden="true">?</span><b>Aide : la FAQ et « Je veux faire »</b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+  </div>
+  <p class="note">Sous la ligne 🕰 (quand elle est cochée), trois petits réglages : <b>Le carré montre</b> [icône seule ▾ / icône + heure de la 1ʳᵉ ville] · <b>Heures</b> [24 h ▾ / 12 h] · <b>Secondes</b> [non ▾ / oui]. Les mêmes sont aussi dans le panneau, sous « ✎ Choisir les villes ».</p>
+</section>
+
+<!-- 5. choix -->
+<section class="case">
+  <p class="eyebrow">5 · Choix ouverts</p>
+  <h2>À décider</h2>
+  <div class="choices">
+    <div class="choice"><h4>A · Quelle liste de villes ?</h4><ol>
+      <li><b>Sa liste à elle, remplie au départ avec celles de 🕰 Heures du monde</b> <span class="reco">conseillé</span> — on peut garder 3 villes en haut et 20 dans la liste ; « ⇣ Reprendre celles de Heures du monde » pour recopier.</li>
+      <li>La même liste que Heures du monde (et le widget) : ranger ici range là-bas aussi.</li></ol></div>
+    <div class="choice"><h4>B · Le carré lui-même</h4><ol>
+      <li><b>Icône 🕰 seule</b> <span class="reco">conseillé</span> — tous les carrés gardent la même taille.</li>
+      <li>Icône + heure de la 1ʳᵉ ville (« 🕰 03:41 »), le nom de la ville dans la bulle.</li></ol></div>
+    <div class="choice"><h4>C · Format de l’heure</h4><ol>
+      <li><b>Celui de 🕰 Heures du monde (24 h par défaut), sans secondes</b> <span class="reco">conseillé</span> — un panneau calme ; changeable ici.</li>
+      <li>12 h (AM / PM).</li>
+      <li>Avec les secondes.</li></ol></div>
+    <div class="choice"><h4>D · Sur téléphone et petit écran</h4><ol>
+      <li><b>Le carré 🕰 reste, à côté de ?, s’il est coché</b> <span class="reco">conseillé</span></li>
+      <li>Il disparaît comme les autres ; on passe par Listes → Heures du monde.</li></ol></div>
+    <div class="choice"><h4>E · « Ici » dans le panneau</h4><ol>
+      <li><b>Pas de ligne « ici » à part : la ville d’ici, si elle est dans la liste, est surlignée (« ici »)</b> <span class="reco">conseillé</span></li>
+      <li>Toujours une première ligne « Ici », en plus des villes.</li></ol></div>
+    <div class="choice"><h4>F · Le rectangle et le carré 🕰</h4><ol>
+      <li><b>Deux lignes séparées dans la liste (on peut avoir l’un, l’autre ou les deux)</b> <span class="reco">conseillé</span></li>
+      <li>Un seul bouton : le carré 🕰 devient le rectangle quand on le règle.</li></ol></div>
+    <div class="choice"><h4>G · Le calendrier républicain aujourd’hui</h4><ol>
+      <li><b>Pas proposé hors période (le convertisseur de l’app s’arrête à l’an XIV)</b> <span class="reco">conseillé</span></li>
+      <li>« Continué » (an 235), marqué « continué » dans la bulle.</li></ol></div>
+    <div class="choice"><h4>H · Réglages du rectangle</h4><ol>
+      <li><b>Un style à lui, avec les modèles de 🕰 Horloges du monde (Classique, Gare, Nuit, Ancienne…)</b> <span class="reco">conseillé</span></li>
+      <li>Le même style que 🕰 Heures du monde (changer l’un change l’autre).</li></ol></div>
+  </div>
+</section>
+
+<!-- 7. seize carrés de plus -->
+<section class="case">
+  <p class="eyebrow">6 · Seize autres carrés, tous cachés au départ</p>
+  <h2>Des raccourcis vers ce qui existe, et quatre petits outils</h2>
+  <p class="note" style="margin:0 0 14px">Vérifié dans le code : aucun de ces seize n’est aujourd’hui un carré de « Boutons en haut à droite » (TB_ITEMS et raccourcis d’outils d’app-apparence.js). Seule exception : 🧺, qui est déjà une pastille de la barre quand le panier n’est pas vide. Chaque carte montre le carré, sa bulle (en noir) et ce qui s’ouvre.</p>
+  <div class="sixteen"><article class="card16"><header><span class="n">01</span><button class="sq" type="button" aria-label="Sauvegarder maintenant" title=" 💾 Sauvegarder maintenant — dernière copie : aujourd’hui 09:12 (il y a 3 h) "><span aria-hidden="true">💾</span></button><b>Sauvegarder maintenant</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« 💾 Sauvegarder maintenant — dernière copie : aujourd’hui 09:12 (il y a 3 h) »</span><div class="view">Action directe : la copie part dans le dossier de sauvegarde (Réglages → Sauvegarde, heritage-sauvegarde.js), puis un message « Copie faite » avec « Ouvrir le dossier ». Point orange sur le carré si la dernière copie a plus de 7 jours.</div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">02</span><button class="sq" type="button" aria-label="Clair / sombre" title=" Thème : Auto → ☀️ Clair → 🌙 Sombre (clic pour changer) "><span aria-hidden="true">🌓</span></button><b>Clair / sombre</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Thème : Auto → ☀️ Clair → 🌙 Sombre (clic pour changer) »</span><div class="view"><div class="row"><span class="tg">Auto</span>→<span class="tg nw">☀️ Clair</span>→<span class="tg">🌙 Sombre</span></div><p class="note" style="margin:6px 0 0">Un clic passe au suivant ; le carré montre l’état (◐ / ☀️ / 🌙). Le même réglage que Réglages → Thème.</p></div><footer>390 px : <b>Reste</b></footer></article><article class="card16"><header><span class="n">03</span><button class="sq" type="button" aria-label="Taille du texte" title=" Taille du texte : 100 % (A− / A+) "><span aria-hidden="true">🔠</span></button><b>Taille du texte</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Taille du texte : 100 % (A− / A+) »</span><div class="view"><div class="row"><button class="btn" type="button">A−</button><b style="font-size:15px">100 %</b><button class="btn" type="button">A+</button><button class="btn link" type="button">↺ 100 %</button></div><p class="note" style="margin:6px 0 0">Petit panneau ; le même réglage que Réglages → Thème et couleurs (taille de toute l’app). Ctrl + molette non touché.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">04</span><button class="sq" type="button" aria-label="Plein écran" title=" Plein écran (F11 ou Échap pour sortir) "><span aria-hidden="true">⛶</span></button><b>Plein écran</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Plein écran (F11 ou Échap pour sortir) »</span><div class="view">Action directe : tout l’écran pour l’app (le navigateur le permet ; la carte et le diaporama le font déjà chacun pour eux). Le carré devient ⛶̸ « Quitter le plein écran ».</div><footer>390 px : Caché</footer></article><article class="card16"><header><span class="n">05</span><button class="sq" type="button" aria-label="Mes signets" title=" Mes signets : 12 fiches "><span aria-hidden="true">🔖</span></button><b>Mes signets</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Mes signets : 12 fiches »</span><div class="view"><ul><li>★ Louise BORIE <small>1872–1951</small></li><li>★ Jean-Marie CASSAGNE <small>1840–?</small></li><li>★ Ferme de la Borie <small>lieu</small></li></ul><p class="note" style="margin:6px 0 0">Les fiches marquées ★ (« Ajouter aux signets », Ctrl + D, existe). Recherche dans la liste, clic = ouvrir.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">06</span><button class="sq" type="button" aria-label="Dernières fiches ouvertes" title=" Les 10 dernières fiches ouvertes "><span aria-hidden="true">🕘</span></button><b>Dernières fiches ouvertes</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Les 10 dernières fiches ouvertes »</span><div class="view"><ul><li>Louise BORIE <small>à l’instant</small></li><li>Pierre VIDAL <small>11:02</small></li><li>Marie ESCANDE <small>hier</small></li><li style="color:var(--muted)">… 7 de plus</li></ul><p class="note" style="margin:6px 0 0">La même liste que le widget « Fiches récentes » du tableau de bord.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">07</span><button class="sq" type="button" aria-label="Dernières modifications" title=" Dernières modifications (Ctrl + Z annule la dernière) "><span aria-hidden="true">↶</span></button><b>Dernières modifications</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Dernières modifications (Ctrl + Z annule la dernière) »</span><div class="view"><ul><li>Naissance de Louise BORIE <small>2 min <button class="btn" type="button" style="padding:1px 5px">↶</button></small></li><li>Photo ajoutée à Pierre VIDAL <small>10 min <button class="btn" type="button" style="padding:1px 5px">↶</button></small></li><li>Lieu fusionné <small>1 h <button class="btn" type="button" style="padding:1px 5px">↶</button></small></li></ul><p class="note" style="margin:6px 0 0">Le journal (widget « Dernières modifications ») et l’annulation qui existent ; « Tout le journal ↗ ». Pas en consultation.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">08</span><button class="sq" type="button" aria-label="Anniversaires du jour" title=" Anniversaires du jour : 3 "><span aria-hidden="true">🎂</span><span class="badge">3</span></button><b>Anniversaires du jour</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Anniversaires du jour : 3 »</span><div class="view"><ul><li>🎂 Louise BORIE <small>154 ans</small></li><li>💍 Jean & Marie VIDAL <small>noces de 1898</small></li><li>🕯 Pierre ESCANDE <small>†1916</small></li></ul><p class="note" style="margin:6px 0 0">Le widget « Anniversaires du jour » en petit. Pastille rouge = nombre ; pas de pastille s’il n’y en a aucun.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">09</span><button class="sq" type="button" aria-label="Mon panier" title=" Mon panier : 5 éléments "><span aria-hidden="true">🧺</span><span class="badge">5</span></button><b>Mon panier</b></header><div style="padding:6px 10px 0"><span class="tg al">existe déjà dans la barre</span></div><span class="tt" aria-hidden="true">« Mon panier : 5 éléments »</span><div class="view"><b>Existe déjà dans la barre</b> : la pastille 🧺 (#cx-pill, heritage-connexions.js) apparaît toute seule quand le panier n’est pas vide, et ouvre le panier. Nouveau seulement : une ligne dans la liste pour choisir « toujours visible » (même vide) ou « seulement quand il y a quelque chose » (comme aujourd’hui).</div><footer>390 px : <b>Reste</b> (comme aujourd’hui)</footer></article><article class="card16"><header><span class="n">10</span><button class="sq" type="button" aria-label="Dictée" title=" Dicter dans la case où est le curseur (fr-FR) "><span aria-hidden="true">🎤</span></button><b>Dictée</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Dicter dans la case où est le curseur (fr-FR) »</span><div class="view"><div class="row"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#c0392b"></span><b>J’écoute…</b><button class="btn" type="button">■ Arrêter</button></div><p class="note" style="margin:6px 0 0">La dictée de Réglages → Accessibilité (app-access.js). Grisé si aucune case de texte n’a le focus ou si le navigateur ne sait pas faire. Pas en consultation.</p></div><footer>390 px : <b>Reste</b></footer></article><article class="card16"><header><span class="n">11</span><button class="sq" type="button" aria-label="Lire à voix haute" title=" Lire à voix haute la sélection, ou la fiche ouverte "><span aria-hidden="true">🔊</span></button><b>Lire à voix haute</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Lire à voix haute la sélection, ou la fiche ouverte »</span><div class="view"><div class="row"><button class="btn" type="button">▶ Lire</button><button class="btn" type="button">⏸</button><button class="btn" type="button">■</button><select aria-label="Vitesse"><option>vitesse 1×</option></select></div><p class="note" style="margin:6px 0 0">La lecture à voix haute qui existe (app-access.js, voix françaises de l’ordinateur).</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">12</span><button class="sq" type="button" aria-label="Langue de l’app" title=" Langue : Français "><span aria-hidden="true">🌐</span></button><b>Langue de l’app</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Langue : Français »</span><div class="view"><ul><li><b>✓ Français</b><small>FR</small></li><li>English<small>EN</small></li><li>Deutsch<small>DE</small></li><li style="color:var(--muted)">… les langues de l’app</li></ul><p class="note" style="margin:6px 0 0">Le même choix que celui de l’installation et des Réglages (app-i18n.js).</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">13</span><button class="sq" type="button" aria-label="Convertisseur de dates" title=" Convertir une date : républicain, julien, hébraïque, hégirien ↔ grégorien "><span aria-hidden="true">📅</span></button><b>Convertisseur de dates</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Convertir une date : républicain, julien, hébraïque, hégirien ↔ grégorien »</span><div class="view"><div class="row"><select aria-label="Calendrier"><option>républicain</option><option>julien</option><option>hébraïque</option><option>hégirien</option></select><input aria-label="Date" value="25 frimaire an II" style="width:130px"></div><p style="margin:6px 0 0;font-weight:800">= dimanche 15 décembre 1793 <button class="btn" type="button" style="padding:1px 5px">⧉</button></p><p class="note" style="margin:4px 0 0">Les conversions qui existent (app.js, « Tous les calendriers ») ; marche dans les deux sens.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">14</span><button class="sq" type="button" aria-label="Lien de parenté rapide" title=" Quel lien entre deux personnes ? "><span aria-hidden="true">🧬</span></button><b>Lien de parenté rapide</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Quel lien entre deux personnes ? »</span><div class="view"><div class="row"><input aria-label="Première personne" value="Louise BORIE" style="width:110px">↔<input aria-label="Deuxième personne" value="Paul VIDAL" style="width:100px"></div><p style="margin:6px 0 0;font-weight:800">Paul est le cousin germain de Louise (ancêtre commun : Jean BORIE).</p><p class="note" style="margin:4px 0 0">Le calcul de Graphiques → Parenté (app-recherche-outils.js). « Voir le chemin ↗ » ouvre le diagramme.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">15</span><button class="sq" type="button" aria-label="Minuteur de recherche" title=" Minuteur : 18:42 de travail · aujourd’hui 1 h 15 "><span aria-hidden="true">⏱</span></button><b>Minuteur de recherche</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau, sur un moteur qui existe</span></div><span class="tt" aria-hidden="true">« Minuteur : 18:42 de travail · aujourd’hui 1 h 15 »</span><div class="view"><div class="row"><b style="font:800 22px ui-monospace,monospace">18:42</b><span class="tg nw">travail</span><button class="btn" type="button">⏸</button><button class="btn" type="button">↺</button></div><p class="note" style="margin:6px 0 0">25 min de travail / 5 min de pause, sonnerie douce ; temps par jour gardé sur cet ordinateur. Le minuteur Pomodoro du widget de l’Atelier existe déjà : on reprend son moteur. Le carré montre le temps qui reste pendant qu’il tourne.</p></div><footer>390 px : <b>Reste</b> s’il tourne</footer></article><article class="card16"><header><span class="n">16</span><button class="sq" type="button" aria-label="Capture d’écran" title=" Capturer l’écran et le ranger dans les médias "><span aria-hidden="true">📸</span></button><b>Capture d’écran</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Capturer l’écran et le ranger dans les médias »</span><div class="view"><div class="row"><button class="btn" type="button">▭ Cette page</button><button class="btn" type="button">⬚ Une zone</button></div><p class="note" style="margin:6px 0 0">Puis : nom, lien à la fiche ouverte (proposé), « Ranger dans les médias ». Le navigateur demande l’autorisation de capturer ; rien n’est envoyé. Pas en consultation.</p></div><footer>390 px : Caché</footer></article></div>
+
+  <h2 style="margin-top:26px">Réglages → Apparence → « Boutons en haut à droite », par groupes</h2>
+  <div style="max-width:640px">
+    <p class="grp">Déjà là</p>
+    <div class="order-row"><span class="grip" aria-hidden="true">⠿</span><span class="num">01</span><input type="checkbox" checked aria-label="Montrer Diviser l’écran"><span aria-hidden="true">◫</span><b>Diviser l’écran … <small>· ↗ 🔒 🐞 🌳 🤖 🧮 📝 ? (inchangés)</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <p class="grp">Heure</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">11</span><input type="checkbox" aria-label="Montrer Heures du monde"><span aria-hidden="true">🕰</span><b>Heures du monde <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Heures du monde">↑</button><button type="button" aria-label="Descendre Heures du monde">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">12</span><input type="checkbox" aria-label="Montrer Heure et date (rectangle)"><span aria-hidden="true">⌚</span><b>Heure et date (rectangle) <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Heure et date (rectangle)">↑</button><button type="button" aria-label="Descendre Heure et date (rectangle)">↓</button></span></div><p class="grp">Affichage</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">13</span><input type="checkbox" aria-label="Montrer Clair / sombre"><span aria-hidden="true">🌓</span><b>Clair / sombre <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Clair / sombre">↑</button><button type="button" aria-label="Descendre Clair / sombre">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">14</span><input type="checkbox" aria-label="Montrer Taille du texte"><span aria-hidden="true">🔠</span><b>Taille du texte <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Taille du texte">↑</button><button type="button" aria-label="Descendre Taille du texte">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">15</span><input type="checkbox" aria-label="Montrer Plein écran"><span aria-hidden="true">⛶</span><b>Plein écran <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Plein écran">↑</button><button type="button" aria-label="Descendre Plein écran">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">16</span><input type="checkbox" aria-label="Montrer Langue de l’app"><span aria-hidden="true">🌐</span><b>Langue de l’app <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Langue de l’app">↑</button><button type="button" aria-label="Descendre Langue de l’app">↓</button></span></div><p class="grp">Fiches</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">17</span><input type="checkbox" aria-label="Montrer Mes signets"><span aria-hidden="true">🔖</span><b>Mes signets <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Mes signets">↑</button><button type="button" aria-label="Descendre Mes signets">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">18</span><input type="checkbox" aria-label="Montrer Dernières fiches ouvertes"><span aria-hidden="true">🕘</span><b>Dernières fiches ouvertes <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Dernières fiches ouvertes">↑</button><button type="button" aria-label="Descendre Dernières fiches ouvertes">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">19</span><input type="checkbox" aria-label="Montrer Dernières modifications"><span aria-hidden="true">↶</span><b>Dernières modifications <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Dernières modifications">↑</button><button type="button" aria-label="Descendre Dernières modifications">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">20</span><input type="checkbox" aria-label="Montrer Anniversaires du jour"><span aria-hidden="true">🎂</span><b>Anniversaires du jour <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Anniversaires du jour">↑</button><button type="button" aria-label="Descendre Anniversaires du jour">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">21</span><input type="checkbox" aria-label="Montrer Mon panier (toujours visible)"><span aria-hidden="true">🧺</span><b>Mon panier (toujours visible) <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Mon panier (toujours visible)">↑</button><button type="button" aria-label="Descendre Mon panier (toujours visible)">↓</button></span></div><p class="grp">Sécurité</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">22</span><input type="checkbox" aria-label="Montrer Sauvegarder maintenant"><span aria-hidden="true">💾</span><b>Sauvegarder maintenant <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Sauvegarder maintenant">↑</button><button type="button" aria-label="Descendre Sauvegarder maintenant">↓</button></span></div><p class="grp">Voix</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">23</span><input type="checkbox" aria-label="Montrer Dictée"><span aria-hidden="true">🎤</span><b>Dictée <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Dictée">↑</button><button type="button" aria-label="Descendre Dictée">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">24</span><input type="checkbox" aria-label="Montrer Lire à voix haute"><span aria-hidden="true">🔊</span><b>Lire à voix haute <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Lire à voix haute">↑</button><button type="button" aria-label="Descendre Lire à voix haute">↓</button></span></div><p class="grp">Petits outils</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">25</span><input type="checkbox" aria-label="Montrer Convertisseur de dates"><span aria-hidden="true">📅</span><b>Convertisseur de dates <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Convertisseur de dates">↑</button><button type="button" aria-label="Descendre Convertisseur de dates">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">26</span><input type="checkbox" aria-label="Montrer Lien de parenté rapide"><span aria-hidden="true">🧬</span><b>Lien de parenté rapide <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Lien de parenté rapide">↑</button><button type="button" aria-label="Descendre Lien de parenté rapide">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">27</span><input type="checkbox" aria-label="Montrer Minuteur de recherche"><span aria-hidden="true">⏱</span><b>Minuteur de recherche <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Minuteur de recherche">↑</button><button type="button" aria-label="Descendre Minuteur de recherche">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">28</span><input type="checkbox" aria-label="Montrer Capture d’écran"><span aria-hidden="true">📸</span><b>Capture d’écran <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Capture d’écran">↑</button><button type="button" aria-label="Descendre Capture d’écran">↓</button></span></div>
+  </div>
+  <p class="note">Les groupes servent à lire la liste ; l’ordre de la barre reste celui qu’on range (⠿ ou ↑ ↓), groupes mélangés si on veut. Une case « Tout cocher / tout décocher » par groupe.</p>
+
+  <h2 style="margin-top:26px">Trop de carrés : le carré « ⋯ » à la fin, sur une seule ligne</h2>
+  <div class="ovf">
+    <button class="sq" type="button" aria-label="Diviser">◫</button><button class="sq" type="button" aria-label="Fenêtre">↗</button><button class="sq cut" type="button" aria-label="Mes généalogies">🌳</button><button class="sq cut" type="button" aria-label="Notes">📝</button><button class="sq cut" type="button" aria-label="Heures du monde">🕰</button><button class="sq cut" type="button" aria-label="Sauvegarder">💾</button><button class="sq" type="button" aria-label="Anniversaires">🎂<span class="badge">3</span></button>
+    <button class="sq" type="button" aria-haspopup="menu" aria-expanded="true" aria-label="Plus de boutons (6)" title="Plus de boutons (6)" style="background:var(--blue);color:#fff">⋯<span class="badge" style="background:var(--ink);color:var(--paper)">6</span></button>
+    <button class="sq" type="button" aria-label="Aide">?</button>
+    <ul class="menu" role="menu" aria-label="Plus de boutons">
+      <li role="menuitem" aria-selected="true"><span>🔖</span>Mes signets</li><li role="menuitem"><span>🕘</span>Dernières fiches ouvertes</li><li role="menuitem"><span>↶</span>Dernières modifications</li><li role="menuitem"><span>🌓</span>Clair / sombre</li><li role="menuitem"><span>📅</span>Convertisseur de dates</li><li role="menuitem"><span>⏱</span>Minuteur de recherche</li>
+      <li class="hr">⚙ Ranger les boutons…</li>
+    </ul>
+  </div>
+  <div style="height:250px" aria-hidden="true"></div>
+  <p class="note">Quand la place manque, les derniers carrés (dans l’ordre choisi) passent dans « ⋯ », avant « ? » qui reste toujours. Le menu garde le même ordre, avec l’icône et le nom ; ↑ ↓ et Entrée au clavier, Échap ferme. Une pastille (🎂 3, 🧺 5) passe sur « ⋯ » si son carré y est. Sur téléphone (390 px), les carrés gardés sont ?, 🧺, 🌓, 🎤, ⏱ qui tourne (et 🕰 si choix D) ; les autres cochés vont dans « ⋯ ».</p>
+
+  <div class="choices" style="margin-top:16px">
+    <div class="choice"><h4>I · Quand la barre est pleine</h4><ol>
+      <li><b>Les carrés en trop passent dans « ⋯ » à la fin, l’ordre gardé, une seule ligne</b> <span class="reco">conseillé</span></li>
+      <li>Chaque carré a « Bouton / Dans ⋯ / Caché » (comme les boutons du haut des fiches, qui le font déjà), sans débordement automatique.</li>
+      <li>Les deux : « Dans ⋯ » au choix, et débordement automatique en plus.</li></ol></div>
+    <div class="choice"><h4>J · Sur téléphone</h4><ol>
+      <li><b>?, 🧺, 🌓, 🎤 et ⏱ qui tourne restent ; les autres cochés vont dans « ⋯ »</b> <span class="reco">conseillé</span></li>
+      <li>Comme aujourd’hui : seuls ? et 🧺 restent, le reste disparaît.</li></ol></div>
+    <div class="choice"><h4>K · 🧺 Mon panier</h4><ol>
+      <li><b>Comme aujourd’hui (seulement quand il n’est pas vide), avec la ligne pour le ranger</b> <span class="reco">conseillé</span></li>
+      <li>Toujours visible, même vide.</li></ol></div>
+    <div class="choice"><h4>L · 💾 et 🎂 : les signaux</h4><ol>
+      <li><b>Pastille 🎂 avec le nombre ; point orange 💾 si plus de 7 jours sans copie</b> <span class="reco">conseillé</span></li>
+      <li>Pas de pastille : le carré reste neutre.</li></ol></div>
+    <div class="choice"><h4>M · ⏱ Minuteur</h4><ol>
+      <li><b>25 / 5 min, réglables ; le carré montre le temps restant quand il tourne</b> <span class="reco">conseillé</span></li>
+      <li>Un simple compte à rebours, sans pauses.</li></ol></div>
+    <div class="choice"><h4>N · 📸 Capture</h4><ol>
+      <li><b>Cette page ou une zone, puis ranger dans les médias avec un lien à la fiche ouverte</b> <span class="reco">conseillé</span></li>
+      <li>Toute la fenêtre seulement, sans zone.</li></ol></div>
+  </div>
+</section>
+
+<!-- 8. quinze carrés de plus -->
+<section class="case">
+  <p class="eyebrow">7 · Quinze autres carrés, tous cachés au départ</p>
+  <h2>Découvrir, vérifier, la fiche ouverte, et quelques nouveautés</h2>
+  <p class="note" style="margin:0 0 14px">Vérifié dans le code : aucun n’est aujourd’hui un carré de la barre, sauf 📌 Pistes, qu’on peut déjà cocher comme raccourci d’Enquêtes (sans le nombre), et la pastille « 🖧 N » du partage réseau, que 📶 remplacerait. Numérotés à la suite des seize de la section 6.</p>
+  <div class="sixteen"><article class="card16"><header><span class="n">17</span><button class="sq" type="button" aria-label="Une fiche au hasard" title=" Ouvrir une fiche au hasard (⇧ + clic : seulement mes ancêtres) "><span aria-hidden="true">🎲</span></button><b>Une fiche au hasard</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Ouvrir une fiche au hasard (⇧ + clic : seulement mes ancêtres) »</span><div class="view">Action directe : ouvre une fiche tirée au sort, comme le widget « Personne au hasard » du tableau de bord. Petit message « 🎲 Encore ? » pour retirer.</div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">18</span><button class="sq" type="button" aria-label="Ce jour-là dans la famille" title=" Le 15 décembre dans la famille : 4 événements "><span aria-hidden="true">📆</span><span class="badge">4</span></button><b>Ce jour-là dans la famille</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Le 15 décembre dans la famille : 4 événements »</span><div class="view"><ul><li>1872 · naissance de Louise BORIE <small>154 ans</small></li><li>1898 · mariage VIDAL × ESCANDE</li><li>1916 · décès de Pierre ESCANDE</li></ul><p class="note" style="margin:6px 0 0">Ce que calculent déjà « Anniversaires du jour » et « Cette semaine dans l’histoire familiale », pour la date d’aujourd’hui, toutes années.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">19</span><button class="sq" type="button" aria-label="Mes pistes à suivre" title=" Pistes à suivre : 7 ouvertes "><span aria-hidden="true">📌</span><span class="badge">7</span></button><b>Mes pistes à suivre</b></header><div style="padding:6px 10px 0"><span class="tg al">existe en partie</span></div><span class="tt" aria-hidden="true">« Pistes à suivre : 7 ouvertes »</span><div class="view"><b>Existe déjà</b> comme raccourci d’Enquêtes (« 📌 Pistes », enq_pistes, coché à la main). <b>Nouveau</b> : la pastille du nombre de pistes ouvertes et un petit panneau des 5 plus récentes.<ul style="margin-top:6px"><li>Registre de Saint-Céré 1870 <small>Louise</small></li><li>Matricule militaire <small>Pierre</small></li></ul></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">20</span><button class="sq" type="button" aria-label="Doublons à vérifier" title=" Doublons probables : 4 groupes "><span aria-hidden="true">🧹</span><span class="badge">4</span></button><b>Doublons à vérifier</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Doublons probables : 4 groupes »</span><div class="view"><ul><li>Jean VIDAL ×2 <small>94 %</small></li><li>Marie ESCANDE ×2 <small>88 %</small></li></ul><p class="note" style="margin:6px 0 0">Le calcul du widget « Doublons » ; « Comparer ↗ » ouvre la fusion qui existe. Pastille = nombre.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">21</span><button class="sq" type="button" aria-label="Incohérences" title=" À vérifier : 12 (dates, âges, parents) "><span aria-hidden="true">⚠️</span><span class="badge">12</span></button><b>Incohérences</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« À vérifier : 12 (dates, âges, parents) »</span><div class="view"><ul><li>Mère de 9 ans à la naissance <small>Anne B.</small></li><li>Décès avant le baptême <small>Paul V.</small></li><li>Mariage après le décès <small>Jean E.</small></li></ul><p class="note" style="margin:6px 0 0">Le contrôle qui existe (widget « Incohérences et conflits », heritage-controle.js). « Tout voir ↗ ».</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">22</span><button class="sq" type="button" aria-label="Ma journée" title=" Aujourd’hui : 3 fiches créées, 11 modifiées, 2 sources "><span aria-hidden="true">📈</span></button><b>Ma journée</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau, sur des données qui existent</span></div><span class="tt" aria-hidden="true">« Aujourd’hui : 3 fiches créées, 11 modifiées, 2 sources »</span><div class="view"><div class="row"><b style="font-size:18px">3</b> créées · <b style="font-size:18px">11</b> modifiées · <b style="font-size:18px">2</b> sources</div><p class="note" style="margin:6px 0 0">Calculé depuis le journal des modifications (existe) ; le « Bilan de recherche » fait déjà le mois et l’année. Rien n’est envoyé.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">23</span><button class="sq" type="button" aria-label="Mots anciens" title=" Chercher un mot ancien, une abréviation, un métier d’autrefois "><span aria-hidden="true">📖</span></button><b>Mots anciens</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Chercher un mot ancien, une abréviation, un métier d’autrefois »</span><div class="view"><div class="row"><input aria-label="Mot" value="brassier" style="width:120px"></div><p style="margin:6px 0 0"><b>brassier</b> : ouvrier agricole qui ne louait que ses bras.</p><p class="note" style="margin:4px 0 0">Le dictionnaire de l’Aide à la lecture des actes (heritage-lecture-autrefois.js, app-aide-lecture.js) dans un petit panneau : on reste sur son écran.</p></div><footer>390 px : <b>Reste</b></footer></article><article class="card16"><header><span class="n">24</span><button class="sq" type="button" aria-label="Mini-arbre de la fiche ouverte" title=" Mini-arbre de Louise BORIE (parents, grands-parents, enfants) "><span aria-hidden="true">🌳</span></button><b>Mini-arbre de la fiche ouverte</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau, sur des données qui existent</span></div><span class="tt" aria-hidden="true">« Mini-arbre de Louise BORIE (parents, grands-parents, enfants) »</span><div class="view"><svg viewBox="0 0 220 90" width="100%" height="90" aria-label="Mini-arbre" role="img" style="color:var(--ink)"><g fill="var(--paper)" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="48" height="18"/><rect x="58" y="4" width="48" height="18"/><rect x="114" y="4" width="48" height="18"/><rect x="168" y="4" width="48" height="18"/><rect x="30" y="36" width="56" height="18"/><rect x="134" y="36" width="56" height="18"/><rect x="82" y="68" width="56" height="18" stroke="var(--blue)" stroke-width="2.5"/></g><g stroke="currentColor"><path d="M28 22v6h54v8M138 22v6h54v8M58 54v6h104v-6M110 60v8"/></g><text x="110" y="81" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">Louise</text></svg><p class="note" style="margin:4px 0 0">Les liens qui existent ; clic sur une case = ouvrir. Grisé s’il n’y a pas de fiche ouverte.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">25</span><button class="sq" type="button" aria-label="Mini-carte des lieux de la fiche" title=" Les lieux de Louise BORIE : 4 (carte hors ligne) "><span aria-hidden="true">🗺</span></button><b>Mini-carte des lieux de la fiche</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau, sur des données qui existent</span></div><span class="tt" aria-hidden="true">« Les lieux de Louise BORIE : 4 (carte hors ligne) »</span><div class="view"><svg viewBox="0 0 220 90" width="100%" height="90" role="img" aria-label="Mini-carte"><rect width="220" height="90" fill="var(--blue-bg)"/><path d="M40 10 L120 6 L170 30 L160 80 L70 84 L30 50Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><g fill="#c0392b" stroke="var(--paper)" stroke-width="1.5"><circle cx="90" cy="40" r="5"/><circle cx="110" cy="52" r="5"/><circle cx="130" cy="34" r="5"/><circle cx="80" cy="66" r="5"/></g></svg><p class="note" style="margin:4px 0 0">Seulement le fond de carte hors ligne de l’app (monde-50m, déjà utilisé) : rien n’est chargé d’Internet. « Ouvrir la carte ↗ ».</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">26</span><button class="sq" type="button" aria-label="Copier le lien de l’écran" title=" Copier le lien de cet écran (pour le rouvrir ou l’envoyer sur le réseau de la maison) "><span aria-hidden="true">🔗</span></button><b>Copier le lien de l’écran</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Copier le lien de cet écran (pour le rouvrir ou l’envoyer sur le réseau de la maison) »</span><div class="view">Action directe : copie l’adresse de l’écran ouvert (fiche, liste, diagramme), puis « Lien copié ». Seulement l’adresse : aucune donnée n’est envoyée.</div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">27</span><button class="sq" type="button" aria-label="Changer de design" title=" Design : Classique (clic : changer) "><span aria-hidden="true">🎨</span></button><b>Changer de design</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Design : Classique (clic : changer) »</span><div class="view"><ul><li><b>✓ Classique</b></li><li>Papier ancien</li><li>Contraste fort</li><li style="color:var(--muted)">… mes designs</li></ul><p class="note" style="margin:6px 0 0">Les designs qui existent (genealogie-design, LCNDA_DESIGNS) ; survol = aperçu, clic = appliqué, « ↶ Annuler ».</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">28</span><button class="sq" type="button" aria-label="Ne pas déranger" title=" Ne pas déranger : sons et notifications coupés jusqu’à la fermeture "><span aria-hidden="true">🔕</span></button><b>Ne pas déranger</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Ne pas déranger : sons et notifications coupés jusqu’à la fermeture »</span><div class="view"><div class="row"><span class="tg nw">🔕 activé</span><select aria-label="Durée"><option>jusqu’à la fermeture</option><option>1 h</option><option>jusqu’à demain</option></select></div><p class="note" style="margin:6px 0 0">Coupe les sons (minuteur, rappels), les messages qui s’ouvrent seuls et les pastilles. Les erreurs restent montrées.</p></div><footer>390 px : <b>Reste</b> s’il est actif</footer></article><article class="card16"><header><span class="n">29</span><button class="sq" type="button" aria-label="Importer vite" title=" Déposer ici une photo, un GEDCOM, un PDF… (ou clic pour choisir) "><span aria-hidden="true">📥</span></button><b>Importer vite</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Déposer ici une photo, un GEDCOM, un PDF… (ou clic pour choisir) »</span><div class="view"><div style="border:2px dashed var(--blue);padding:10px;text-align:center;font-weight:700">⇣ Lâche le fichier sur 📥</div><p class="note" style="margin:6px 0 0">Photo / PDF → médias (lien à la fiche ouverte proposé) ; GEDCOM, Gramps… → l’import qui existe, avec son aperçu avant. Pas en consultation.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">30</span><button class="sq" type="button" aria-label="L’astuce du jour" title=" L’astuce du jour (une par jour, jamais deux fois la même) "><span aria-hidden="true">💡</span></button><b>L’astuce du jour</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« L’astuce du jour (une par jour, jamais deux fois la même) »</span><div class="view"><p style="margin:0"><b>Ctrl + D</b> met la fiche ouverte dans tes signets ★.</p><div class="row" style="margin-top:6px"><button class="btn" type="button">Suivante ›</button><button class="btn link" type="button">Voir dans l’aide ↗</button></div><p class="note" style="margin:6px 0 0">Tirées de la FAQ et des raccourcis qui existent. Un point bleu tant qu’elle n’est pas lue.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">31</span><button class="sq" type="button" aria-label="Qui regarde ? 2 appareils connectés" title="2 appareils regardent sur le réseau de la maison (lecture seule)"><span aria-hidden="true">📶</span><span class="badge">2</span></button><b>Qui regarde ?</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau, sur une fonction qui existe</span></div><span class="tt" aria-hidden="true">« 2 appareils regardent sur le réseau de la maison (lecture seule) »</span><div class="view"><ul><li>🟢 Téléphone de Marie <small>connecté maintenant · 👁 lecture seule</small></li><li>🟢 Portable salon <small>connecté maintenant · 👁 lecture seule</small></li></ul><div class="row" style="margin-top:6px"><button class="btn" type="button">🖧 Plusieurs ordinateurs ↗</button><button class="btn" type="button">⏻ Tout couper</button></div><p class="note" style="margin:6px 0 0">Le partage existe : Réglages → Données → « 🖧 Plusieurs ordinateurs » (app-reseau-local.js ; invités en lecture seule, lib/reseau_local.php). Qui est connecté : <code>window.lcnda.reseau.status()</code> → appareils avec <code>connected</code>, nom, sorte (ordinateur / 📱 terrain), dernière visite. Le carré n’apparaît que si au moins un appareil est connecté ; il remplace la pastille « 🖧 N » qui existe déjà (montrée dès que le partage est ouvert, même à 0, et pas rangeable). Pas sur un appareil invité.</p></div><footer>390 px : <b>Reste</b> s’il y a quelqu’un</footer></article></div>
+
+  <h2 style="margin-top:26px">La cloche 🔔 des retours de prêt : une vraie ligne de la liste</h2>
+  <div class="grid2">
+    <div>
+      <span class="lab">Aujourd’hui : deux cloches, dont une qu’on ne peut ni cacher ni ranger</span>
+      <div class="bar keep" style="justify-content:flex-start"><button class="sq" type="button" aria-label="Retours de prêt : 2">🔔<span class="badge">2</span></button><button class="sq" type="button" aria-label="Diviser">◫</button><button class="sq" type="button" aria-label="Fenêtre">↗</button><button class="sq" type="button" aria-label="Échéances du jour">🔔<span class="badge">5</span></button><button class="sq" type="button" aria-label="Aide">?</button></div>
+      <p class="note" style="margin:0">La cloche du catalogue (heritage-catalogue-plus-b.js) s’ajoute seule au début de la barre, en dehors de la liste, quand un prêt revient dans les 14 jours. L’autre (🔔 Échéances du jour) n’existe qu’en usage successoral.</p>
+    </div>
+    <div>
+      <span class="lab">Proposé : une seule cloche, rangée comme les autres</span>
+      <div class="bar keep" style="justify-content:flex-start"><button class="sq" type="button" aria-label="Diviser">◫</button><button class="sq" type="button" aria-label="Fenêtre">↗</button><button class="sq" type="button" aria-label="Échéances : 7" aria-haspopup="menu">🔔<span class="badge">7</span></button><button class="sq" type="button" aria-label="Aide">?</button></div>
+      <div class="tip" style="max-width:340px"><b>🔔 7 échéances</b>⚖️ Dossiers : 3 en retard, 2 aujourd’hui<br>📄 Prêts : 2 retours avant le 29 déc.</div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:26px">« Boutons en haut à droite » : les nouvelles lignes</h2>
+  <div style="max-width:640px">
+    <p class="grp">Sections 1 à 6</p>
+    <div class="order-row"><span class="grip" aria-hidden="true">⠿</span><span class="num">01</span><input type="checkbox" checked aria-label="Montrer les boutons de départ"><span aria-hidden="true">◫</span><b>… les 28 lignes d’avant <small>· inchangées</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <p class="grp">Échéances et alertes</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">29</span><input type="checkbox" aria-label="Montrer Échéances et retours de prêt (une seule cloche)"><span aria-hidden="true">🔔</span><b>Échéances et retours de prêt (une seule cloche) <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Échéances et retours de prêt (une seule cloche)">↑</button><button type="button" aria-label="Descendre Échéances et retours de prêt (une seule cloche)">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">30</span><input type="checkbox" aria-label="Montrer Incohérences"><span aria-hidden="true">⚠️</span><b>Incohérences <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Incohérences">↑</button><button type="button" aria-label="Descendre Incohérences">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">31</span><input type="checkbox" aria-label="Montrer Doublons à vérifier"><span aria-hidden="true">🧹</span><b>Doublons à vérifier <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Doublons à vérifier">↑</button><button type="button" aria-label="Descendre Doublons à vérifier">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">32</span><input type="checkbox" aria-label="Montrer Mes pistes à suivre (avec le nombre)"><span aria-hidden="true">📌</span><b>Mes pistes à suivre (avec le nombre) <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Mes pistes à suivre (avec le nombre)">↑</button><button type="button" aria-label="Descendre Mes pistes à suivre (avec le nombre)">↓</button></span></div><p class="grp">Fiche ouverte</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">33</span><input type="checkbox" aria-label="Montrer Mini-arbre"><span aria-hidden="true">🌳</span><b>Mini-arbre <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Mini-arbre">↑</button><button type="button" aria-label="Descendre Mini-arbre">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">34</span><input type="checkbox" aria-label="Montrer Mini-carte des lieux"><span aria-hidden="true">🗺</span><b>Mini-carte des lieux <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Mini-carte des lieux">↑</button><button type="button" aria-label="Descendre Mini-carte des lieux">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">35</span><input type="checkbox" aria-label="Montrer Copier le lien de l’écran"><span aria-hidden="true">🔗</span><b>Copier le lien de l’écran <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Copier le lien de l’écran">↑</button><button type="button" aria-label="Descendre Copier le lien de l’écran">↓</button></span></div><p class="grp">Découvrir</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">36</span><input type="checkbox" aria-label="Montrer Une fiche au hasard"><span aria-hidden="true">🎲</span><b>Une fiche au hasard <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Une fiche au hasard">↑</button><button type="button" aria-label="Descendre Une fiche au hasard">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">37</span><input type="checkbox" aria-label="Montrer Ce jour-là dans la famille"><span aria-hidden="true">📆</span><b>Ce jour-là dans la famille <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Ce jour-là dans la famille">↑</button><button type="button" aria-label="Descendre Ce jour-là dans la famille">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">38</span><input type="checkbox" aria-label="Montrer L’astuce du jour"><span aria-hidden="true">💡</span><b>L’astuce du jour <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter L’astuce du jour">↑</button><button type="button" aria-label="Descendre L’astuce du jour">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">39</span><input type="checkbox" aria-label="Montrer Mots anciens"><span aria-hidden="true">📖</span><b>Mots anciens <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Mots anciens">↑</button><button type="button" aria-label="Descendre Mots anciens">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">40</span><input type="checkbox" aria-label="Montrer Ma journée"><span aria-hidden="true">📈</span><b>Ma journée <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Ma journée">↑</button><button type="button" aria-label="Descendre Ma journée">↓</button></span></div><p class="grp">Affichage</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">41</span><input type="checkbox" aria-label="Montrer Changer de design"><span aria-hidden="true">🎨</span><b>Changer de design <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Changer de design">↑</button><button type="button" aria-label="Descendre Changer de design">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">42</span><input type="checkbox" aria-label="Montrer Ne pas déranger"><span aria-hidden="true">🔕</span><b>Ne pas déranger <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Ne pas déranger">↑</button><button type="button" aria-label="Descendre Ne pas déranger">↓</button></span></div><p class="grp">Fichiers et partage</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">43</span><input type="checkbox" aria-label="Montrer Importer vite"><span aria-hidden="true">📥</span><b>Importer vite <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Importer vite">↑</button><button type="button" aria-label="Descendre Importer vite">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">44</span><input type="checkbox" aria-label="Montrer Qui regarde ?"><span aria-hidden="true">📶</span><b>Qui regarde ? <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Qui regarde ?">↑</button><button type="button" aria-label="Descendre Qui regarde ?">↓</button></span></div>
+  </div>
+  <p class="note">Avec une trentaine de lignes, la liste a un champ « 🔎 Chercher un bouton » en haut, et chaque groupe se replie.</p>
+
+  <h2 style="margin-top:26px">« ⋯ » avec une trentaine de carrés possibles</h2>
+  <div class="ovf">
+    <button class="sq" type="button" aria-label="◫">◫</button><button class="sq" type="button" aria-label="↗">↗</button><button class="sq cut" type="button" aria-label="🌳">🌳</button><button class="sq cut" type="button" aria-label="📝">📝</button><button class="sq cut" type="button" aria-label="🕰">🕰</button><button class="sq cut" type="button" aria-label="💾">💾</button><button class="sq" type="button" aria-label="🎂">🎂</button>
+    <button class="sq" type="button" aria-haspopup="menu" aria-expanded="true" aria-label="Plus de boutons (19)" title="Plus de boutons (19)" style="background:var(--blue);color:#fff">⋯<span class="badge">19</span></button>
+    <button class="sq" type="button" aria-label="Aide">?</button>
+    <ul class="menu" role="menu" aria-label="Plus de boutons" style="max-height:300px;overflow:auto">
+      <li class="hr" style="border-top:0"><input aria-label="Chercher un bouton" placeholder="🔎 Chercher…" style="width:100%;font:500 13px system-ui;padding:5px 7px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink)"></li>
+      <li class="hr">Échéances et alertes</li>
+      <li role="menuitem" aria-selected="true"><span>⚠️</span>Incohérences <b style="margin-left:auto">12</b></li><li role="menuitem"><span>🧹</span>Doublons à vérifier <b style="margin-left:auto">4</b></li>
+      <li class="hr">Fiche ouverte</li>
+      <li role="menuitem"><span>🌳</span>Mini-arbre</li><li role="menuitem"><span>🗺</span>Mini-carte des lieux</li>
+      <li class="hr">Découvrir</li>
+      <li role="menuitem"><span>🎲</span>Une fiche au hasard</li><li role="menuitem"><span>📆</span>Ce jour-là <b style="margin-left:auto">4</b></li><li role="menuitem"><span>💡</span>L’astuce du jour</li>
+      <li class="hr">⚙ Ranger les boutons…</li>
+    </ul>
+  </div>
+  <div style="height:360px" aria-hidden="true"></div>
+  <p class="note">Toujours une seule ligne. Au-delà de 12 éléments, le menu « ⋯ » montre les groupes et un champ de recherche (taper filtre, Entrée ouvre). La pastille de « ⋯ » est la somme des pastilles cachées dedans (🎂 3 + ⚠️ 12 + 🧹 4 = 19) ; sans pastille, pas de nombre. Clavier : ↑ ↓, Début / Fin, Échap.</p>
+
+  <div class="choices" style="margin-top:16px">
+    <div class="choice"><h4>O · La cloche des prêts</h4><ol>
+      <li><b>Une seule 🔔 « Échéances » qui regroupe les dossiers et les prêts, rangeable et cachable</b> <span class="reco">conseillé</span></li>
+      <li>Deux lignes séparées (🔔 Échéances, 📄 Retours de prêt).</li></ol></div>
+    <div class="choice"><h4>P · Les compteurs (⚠️ 🧹 📌 📆)</h4><ol>
+      <li><b>Calculés à l’ouverture puis toutes les 10 min, et après un import</b> <span class="reco">conseillé</span></li>
+      <li>Seulement au clic (pas de pastille).</li></ol></div>
+    <div class="choice"><h4>Q · Pastille de « ⋯ »</h4><ol>
+      <li><b>La somme des pastilles cachées dedans</b> <span class="reco">conseillé</span></li>
+      <li>Un simple point, sans nombre.</li>
+      <li>Le nombre de boutons cachés dedans.</li></ol></div>
+    <div class="choice"><h4>R · Mini-arbre / mini-carte sans fiche ouverte</h4><ol>
+      <li><b>Grisés, avec « Ouvre une fiche d’abord » dans la bulle</b> <span class="reco">conseillé</span></li>
+      <li>Ils montrent la personne de départ (Sosa 1).</li></ol></div>
+    <div class="choice"><h4>S · 📶 Qui regarde ? et la pastille 🖧 N</h4><ol>
+      <li><b>Un seul carré 📶, rangeable dans la liste, montré seulement quand au moins un appareil est connecté ; il remplace la pastille 🖧 N</b> <span class="reco">conseillé</span></li>
+      <li>Garder la pastille 🖧 N telle quelle (visible dès que le partage est ouvert) et ajouter 📶 à côté.</li>
+      <li>Montrer 📶 dès que le partage est ouvert, même à 0 (comme la pastille aujourd’hui).</li></ol></div>
+    <div class="choice"><h4>T · 🔕 Ne pas déranger</h4><ol>
+      <li><b>Jusqu’à la fermeture de l’app, par défaut</b> <span class="reco">conseillé</span></li>
+      <li>1 h, puis ça se rallume tout seul.</li></ol></div>
+  </div>
+</section>
+
+<!-- 9. douze carrés de plus -->
+<section class="case">
+  <p class="eyebrow">8 · Douze autres carrés, tous cachés au départ</p>
+  <h2>Mon travail, aller vite, petits outils</h2>
+  <p class="note" style="margin:0 0 14px">Vérifié dans le code : aucun n’est un carré de la barre aujourd’hui. Existent déjà ailleurs : l’historique des écrans (Alt + ←), la personne de départ (Sosa 1), l’agenda et les calendriers, le rapport de sauvegarde, l’objectif de mots et les tâches de l’Atelier.</p>
+  <div class="sixteen"><article class="card16"><header><span class="n">32</span><button class="sq" type="button" aria-label="Objectif du jour" title=" Objectif du jour : sourcer 10 fiches — 6 / 10 "><span aria-hidden="true">🎯</span><span class="badge">6</span></button><b>Objectif du jour</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau, sur un moteur qui existe</span></div><span class="tt" aria-hidden="true">« Objectif du jour : sourcer 10 fiches — 6 / 10 »</span><div class="view"><p style="margin:0"><b>Sourcer 10 fiches</b> · 6 / 10</p><div style="height:10px;border:1.5px solid var(--ink);margin:6px 0;background:var(--paper)"><div style="width:60%;height:100%;background:var(--blue)"></div></div><div class="row"><select aria-label="Objectif"><option>sourcer N fiches</option><option>créer N fiches</option><option>transcrire N actes</option><option>vérifier N incohérences</option></select></div><p class="note" style="margin:6px 0 0">Compté depuis le journal. L’Atelier a déjà un « 🎯 Objectif de mots » du jour : même allure, même « 🎉 atteint ».</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">33</span><button class="sq" type="button" aria-label="Ma liste à faire" title=" À faire : 4 (2 pour aujourd’hui) "><span aria-hidden="true">✅</span><span class="badge">4</span></button><b>Ma liste à faire</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« À faire : 4 (2 pour aujourd’hui) »</span><div class="view"><ul><li><label><input type="checkbox"> Écrire à la mairie de Saint-Céré</label></li><li><label><input type="checkbox" checked> <s>Scanner le livret de famille</s></label></li><li><label><input type="checkbox"> Relire l’acte de 1872 <small>→ Louise</small></label></li></ul><p class="note" style="margin:6px 0 0">Des cases à cocher, une date et une fiche liée en option ; ≠ 📝 Notes rapides (texte libre). Le « À faire avant… » de l’Atelier reste par projet.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">34</span><button class="sq" type="button" aria-label="Mini-calendrier du mois" title=" Décembre 2026 : 6 anniversaires, 2 rendez-vous "><span aria-hidden="true">🗓</span></button><b>Mini-calendrier du mois</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Décembre 2026 : 6 anniversaires, 2 rendez-vous »</span><div class="view"><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font:600 10.5px system-ui;text-align:center"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span><span style="border:1px solid var(--line);padding:2px 0;">1</span><span style="border:1px solid var(--line);padding:2px 0;">2</span><span style="border:1px solid var(--line);padding:2px 0;font-weight:900;text-decoration:underline;">3</span><span style="border:1px solid var(--line);padding:2px 0;">4</span><span style="border:1px solid var(--line);padding:2px 0;">5</span><span style="border:1px solid var(--line);padding:2px 0;">6</span><span style="border:1px solid var(--line);padding:2px 0;">7</span><span style="border:1px solid var(--line);padding:2px 0;font-weight:900;text-decoration:underline;">8</span><span style="border:1px solid var(--line);padding:2px 0;">9</span><span style="border:1px solid var(--line);padding:2px 0;">10</span><span style="border:1px solid var(--line);padding:2px 0;">11</span><span style="border:1px solid var(--line);padding:2px 0;">12</span><span style="border:1px solid var(--line);padding:2px 0;">13</span><span style="border:1px solid var(--line);padding:2px 0;">14</span><span style="border:1px solid var(--line);padding:2px 0;background:var(--blue);color:#fff;font-weight:900;text-decoration:underline;">15</span><span style="border:1px solid var(--line);padding:2px 0;">16</span><span style="border:1px solid var(--line);padding:2px 0;">17</span><span style="border:1px solid var(--line);padding:2px 0;">18</span><span style="border:1px solid var(--line);padding:2px 0;">19</span><span style="border:1px solid var(--line);padding:2px 0;">20</span><span style="border:1px solid var(--line);padding:2px 0;font-weight:900;text-decoration:underline;">21</span><span style="border:1px solid var(--line);padding:2px 0;">22</span><span style="border:1px solid var(--line);padding:2px 0;">23</span><span style="border:1px solid var(--line);padding:2px 0;">24</span><span style="border:1px solid var(--line);padding:2px 0;">25</span><span style="border:1px solid var(--line);padding:2px 0;">26</span><span style="border:1px solid var(--line);padding:2px 0;font-weight:900;text-decoration:underline;">27</span><span style="border:1px solid var(--line);padding:2px 0;">28</span></div><p class="note" style="margin:6px 0 0">Souligné = anniversaire 🎂 ou rendez-vous de recherche (le widget « Agenda » et les calendriers qui existent). Clic sur un jour = la liste.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">35</span><button class="sq" type="button" aria-label="Écran précédent / suivant" title=" Écran précédent (Alt + ←) · clic droit : la liste "><span aria-hidden="true">⬅️➡️</span></button><b>Écran précédent / suivant</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Écran précédent (Alt + ←) · clic droit : la liste »</span><div class="view"><div class="row"><button class="btn" type="button">← Louise BORIE</button><button class="btn" type="button" disabled>Suivant →</button></div><p class="note" style="margin:6px 0 0">Deux carrés côte à côte (←, →). L’historique des écrans existe déjà (Alt + ← / Alt + →).</p></div><footer>390 px : <b>Reste</b> (← seul)</footer></article><article class="card16"><header><span class="n">36</span><button class="sq" type="button" aria-label="Ma fiche" title=" Ma fiche : Marc BORIE (Sosa 1) "><span aria-hidden="true">🏠</span></button><b>Ma fiche</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Ma fiche : Marc BORIE (Sosa 1) »</span><div class="view">Action directe : ouvre la personne de départ (Sosa 1, déjà réglée dans l’app). Sans Sosa 1 : « Choisir ma fiche… ».</div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">37</span><button class="sq" type="button" aria-label="Mes écrans favoris" title=" Mes écrans favoris : 5 "><span aria-hidden="true">🗂</span></button><b>Mes écrans favoris</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Mes écrans favoris : 5 »</span><div class="view"><ul><li>📋 Liste « Poilus de 14-18 »</li><li>🔍 Enquête « Le grand-père italien »</li><li>🗺 Carte « Quercy 1850 »</li><li>📊 Diagramme « Éventail 6 g. »</li></ul><p class="note" style="margin:6px 0 0">« ☆ Épingler cet écran » en haut du panneau ; rangement ⠿ ↑ ↓. Les signets 🔖 restent pour les fiches.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">38</span><button class="sq" type="button" aria-label="Presse-papiers de l’app" title=" Les 10 dernières choses copiées dans l’app "><span aria-hidden="true">📋</span></button><b>Presse-papiers de l’app</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Les 10 dernières choses copiées dans l’app »</span><div class="view"><ul><li>« Saint-Céré, Lot » <small>lieu</small></li><li>« 12 frimaire an III » <small>date</small></li><li>Louise BORIE <small>fiche</small></li></ul><p class="note" style="margin:6px 0 0">Seulement ce qu’on copie <b>dans l’app</b>, gardé sur cet ordinateur ; clic = recopier, ✕ = oublier, « Tout effacer ». Pas en consultation.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">39</span><button class="sq" type="button" aria-label="Dernière source utilisée" title=" Dernière source : Registre paroissial Saint-Céré 1870 — clic : l’ajouter à la fiche ouverte "><span aria-hidden="true">📚</span></button><b>Dernière source utilisée</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Dernière source : Registre paroissial Saint-Céré 1870 — clic : l’ajouter à la fiche ouverte »</span><div class="view"><p style="margin:0"><b>Registre paroissial Saint-Céré 1870</b><br><small>AD Lot, 3E 245, vue 18</small></p><div class="row" style="margin-top:6px"><button class="btn pri" type="button">＋ À Louise BORIE</button><button class="btn" type="button">Les 5 dernières ▾</button></div><p class="note" style="margin:6px 0 0">Un clic, avec « ↶ Annuler ». Grisé sans fiche ouverte. Pas en consultation.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">40</span><button class="sq" type="button" aria-label="Âge rapide" title=" Âge rapide : entre deux dates, ou d’une fiche à une date "><span aria-hidden="true">🔢</span></button><b>Âge rapide</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Âge rapide : entre deux dates, ou d’une fiche à une date »</span><div class="view"><div class="row"><input aria-label="Naissance" value="15/12/1872" style="width:96px">→<input aria-label="Date" value="03/08/1914" style="width:96px"></div><p style="margin:6px 0 0;font-weight:800">41 ans, 7 mois, 19 jours</p><p class="note" style="margin:4px 0 0">Accepte les dates approximatives (« vers 1870 » → « environ 44 ans ») et le calendrier républicain.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">41</span><button class="sq" type="button" aria-label="Loupe d’écran" title=" Loupe : grossir ce qui est sous la souris (Échap pour sortir) "><span aria-hidden="true">🔍</span></button><b>Loupe d’écran</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Loupe : grossir ce qui est sous la souris (Échap pour sortir) »</span><div class="view"><div class="row"><span style="display:inline-grid;place-items:center;width:70px;height:70px;border-radius:50%;border:3px solid var(--ink);font:900 24px Georgia,serif;box-shadow:4px 4px 0 var(--shadow)">1872</span><select aria-label="Grossissement"><option>× 2</option><option>× 3</option><option>× 4</option></select></div><p class="note" style="margin:6px 0 0">Pour lire un acte ou une petite date. Différent de « Taille du texte » (toute l’app) qui existe.</p></div><footer>390 px : <b>Reste</b></footer></article><article class="card16"><header><span class="n">42</span><button class="sq" type="button" aria-label="Santé de la base" title=" Base : 184 Mo · 12 Go libres · vérifiée il y a 3 jours "><span aria-hidden="true">💽</span></button><b>Santé de la base</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Base : 184 Mo · 12 Go libres · vérifiée il y a 3 jours »</span><div class="view"><ul><li>Taille <small>184 Mo</small></li><li>Place libre <small>12 Go</small></li><li>Dernière vérification <small>il y a 3 j ✓</small></li><li>Dernière copie <small>aujourd’hui 09:12</small></li></ul><div class="row" style="margin-top:6px"><button class="btn" type="button">Vérifier maintenant</button></div><p class="note" style="margin:6px 0 0">Les chiffres du « Rapport de sauvegarde » (Maintenance) ; point orange si moins de 1 Go libre.</p></div><footer>390 px : Caché (dans ⋯)</footer></article><article class="card16"><header><span class="n">43</span><button class="sq" type="button" aria-label="Musique pendant le travail" title=" Musique : Chansons de Mamie (3 / 12) "><span aria-hidden="true">🎵</span></button><b>Musique pendant le travail</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Musique : Chansons de Mamie (3 / 12) »</span><div class="view"><div class="row"><button class="btn" type="button">⏮</button><button class="btn" type="button">⏸</button><button class="btn" type="button">⏭</button><input type="range" aria-label="Volume" style="width:80px"></div><p class="note" style="margin:6px 0 0">Les fichiers son de l’ordinateur ou des médias de l’app (aucun site de musique). Coupée par 🔕 Ne pas déranger ? Non : c’est toi qui la lances.</p></div><footer>390 px : <b>Reste</b> si elle joue</footer></article></div>
+  <h2 style="margin-top:26px">« Boutons en haut à droite » : les nouvelles lignes</h2>
+  <div style="max-width:640px">
+    <p class="grp">Sections 1 à 7</p>
+    <div class="order-row"><span class="grip" aria-hidden="true">⠿</span><span class="num">01</span><input type="checkbox" checked aria-label="Montrer les boutons d’avant"><span aria-hidden="true">◫</span><b>… les 44 lignes d’avant <small>· inchangées</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <p class="grp">Mon travail</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">45</span><input type="checkbox" aria-label="Montrer Objectif du jour"><span aria-hidden="true">🎯</span><b>Objectif du jour <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Objectif du jour">↑</button><button type="button" aria-label="Descendre Objectif du jour">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">46</span><input type="checkbox" aria-label="Montrer Ma liste à faire"><span aria-hidden="true">✅</span><b>Ma liste à faire <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Ma liste à faire">↑</button><button type="button" aria-label="Descendre Ma liste à faire">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">47</span><input type="checkbox" aria-label="Montrer Mini-calendrier du mois"><span aria-hidden="true">🗓</span><b>Mini-calendrier du mois <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Mini-calendrier du mois">↑</button><button type="button" aria-label="Descendre Mini-calendrier du mois">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">48</span><input type="checkbox" aria-label="Montrer Dernière source utilisée"><span aria-hidden="true">📚</span><b>Dernière source utilisée <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Dernière source utilisée">↑</button><button type="button" aria-label="Descendre Dernière source utilisée">↓</button></span></div><p class="grp">Aller vite</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">49</span><input type="checkbox" aria-label="Montrer Écran précédent / suivant"><span aria-hidden="true">⬅️</span><b>Écran précédent / suivant <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Écran précédent / suivant">↑</button><button type="button" aria-label="Descendre Écran précédent / suivant">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">50</span><input type="checkbox" aria-label="Montrer Ma fiche"><span aria-hidden="true">🏠</span><b>Ma fiche <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Ma fiche">↑</button><button type="button" aria-label="Descendre Ma fiche">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">51</span><input type="checkbox" aria-label="Montrer Mes écrans favoris"><span aria-hidden="true">🗂</span><b>Mes écrans favoris <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Mes écrans favoris">↑</button><button type="button" aria-label="Descendre Mes écrans favoris">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">52</span><input type="checkbox" aria-label="Montrer Presse-papiers de l’app"><span aria-hidden="true">📋</span><b>Presse-papiers de l’app <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Presse-papiers de l’app">↑</button><button type="button" aria-label="Descendre Presse-papiers de l’app">↓</button></span></div><p class="grp">Petits outils</p><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">53</span><input type="checkbox" aria-label="Montrer Âge rapide"><span aria-hidden="true">🔢</span><b>Âge rapide <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Âge rapide">↑</button><button type="button" aria-label="Descendre Âge rapide">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">54</span><input type="checkbox" aria-label="Montrer Loupe d’écran"><span aria-hidden="true">🔍</span><b>Loupe d’écran <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Loupe d’écran">↑</button><button type="button" aria-label="Descendre Loupe d’écran">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">55</span><input type="checkbox" aria-label="Montrer Santé de la base"><span aria-hidden="true">💽</span><b>Santé de la base <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Santé de la base">↑</button><button type="button" aria-label="Descendre Santé de la base">↓</button></span></div><div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">56</span><input type="checkbox" aria-label="Montrer Musique pendant le travail"><span aria-hidden="true">🎵</span><b>Musique pendant le travail <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter Musique pendant le travail">↑</button><button type="button" aria-label="Descendre Musique pendant le travail">↓</button></span></div>
+  </div>
+  <div class="choices" style="margin-top:16px">
+    <div class="choice"><h4>U · ⬅️➡️ Précédent / suivant</h4><ol>
+      <li><b>Deux carrés (← et →), → grisé quand il n’y a rien après</b> <span class="reco">conseillé</span></li>
+      <li>Un seul carré ← avec la liste des écrans au clic droit / appui long.</li></ol></div>
+    <div class="choice"><h4>V · 🎯 Objectif du jour</h4><ol>
+      <li><b>Un objectif à la fois, choisi dans une liste (sourcer, créer, transcrire, vérifier)</b> <span class="reco">conseillé</span></li>
+      <li>Plusieurs objectifs, en barres empilées.</li></ol></div>
+    <div class="choice"><h4>W · 📋 Presse-papiers</h4><ol>
+      <li><b>Seulement ce qui est copié dans l’app, gardé jusqu’à la fermeture</b> <span class="reco">conseillé</span></li>
+      <li>Gardé d’un jour à l’autre sur cet ordinateur.</li></ol></div>
+  </div>
+</section>
+<!-- 10. créer mon carré -->
+<section class="case">
+  <p class="eyebrow">9 · ✨ Créer mon carré <span class="tagnew">nouveau</span></p>
+  <h2>« ＋ Créer un carré », dans « Boutons en haut à droite »</h2>
+  <p class="note" style="margin:0 0 14px">Rien à programmer : seulement des choix. Le carré créé se range avec les autres (⠿, ↑ ↓, « ⋯ »). Pas en consultation ni sur un appareil invité du réseau de la maison.</p>
+  <span class="lab">Quatre exemples de carrés faits maison</span>
+  <div class="bar keep" style="justify-content:flex-start;flex-wrap:wrap">
+    <button class="sq" type="button" title="Ouvre la liste « Poilus de 14-18 » (filtre enregistré) · 23" style="background:#5a3e1b;color:#f6ecd2;border-color:#111">🎖<span class="badge">23</span></button>
+    <button class="sq" type="button" title="1. Ouvre la carte « Quercy 1850 » · 2. Montre les lieux de la fiche ouverte" style="padding:0 8px;gap:5px;font-weight:800">🗺 Quercy</button>
+    <button class="sq" type="button" title="Petit panneau : widget « Bilan de recherche »" style="background:var(--blue);color:#fff;box-shadow:3px 3px 0 var(--shadow)">📊</button>
+    <button class="sq" type="button" title="↗ Ouvre dans le navigateur : https://archives.lot.fr/ (lien du web)" style="padding:0 8px;gap:5px">🏛 AD Lot <span aria-hidden="true">↗</span></button>
+  </div>
+  <p class="note" style="margin:0 0 16px">🎖 un filtre enregistré avec son nombre · 🗺 deux étapes · 📊 un widget du tableau de bord en petit panneau · 🏛 un lien du web, toujours marqué ↗.</p>
+
+  <div class="set">
+    <form class="form" id="cf" onsubmit="return false" aria-label="Créer un carré">
+      <fieldset><legend>Allure</legend>
+        <label>Icône <input name="ic" value="🎖" maxlength="4" style="width:52px;font:500 16px system-ui;padding:3px 6px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink)"></label>
+        <button class="btn" type="button">🖼 Bibliothèque d’icônes…</button>
+        <label>Texte <input name="tx" value="" maxlength="12" placeholder="(rien)" style="width:110px;font:500 13px system-ui;padding:4px 6px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink)"></label>
+        <label>Forme <select name="sh"><option value="sq">carré</option><option value="wide">rectangle large</option></select></label>
+        <label>Taille <select name="sz"><option value="n">normale</option><option value="b">grande</option></select></label>
+        <span class="note" style="margin:0;font-size:12px">Bibliothèque : la grille d’icônes de l’app (UI.iconPicker, app-icones.js : récentes, recherche, « 😀 Tous les emojis »).</span>
+      </fieldset>
+      <fieldset><legend>Couleurs et cadre</legend>
+        <label><input type="checkbox" name="auto"> Comme les autres carrés</label>
+        <label>Fond <input type="color" name="bg" value="#5a3e1b"></label>
+        <label>Icône / texte <input type="color" name="fg" value="#f6ecd2"></label>
+        <label>Bordure <select name="bd"><option value="1">fine</option><option value="2">épaisse</option><option value="0">aucune</option></select></label>
+        <label><input type="checkbox" name="shadow"> Ombre bleue</label>
+        <span class="note" style="margin:0;font-size:12px">Dans l’app : UI.colorField (palette, pipette, récentes). Contraste trop faible → « peu lisible » et une couleur proposée.</span>
+      </fieldset>
+      <fieldset><legend>Pastille</legend>
+        <label>Nombre <select name="badge"><option value="">aucune</option><option value="flt" selected>un filtre enregistré : « Poilus de 14-18 »</option><option value="basket">le panier</option><option value="pistes">les pistes ouvertes</option><option value="bday">les anniversaires du jour</option><option value="todo">ma liste à faire</option></select></label>
+      </fieldset>
+      <fieldset><legend>Bulle</legend>
+        <label style="flex:1">Texte <input name="tip" value="Mes poilus de 14-18" maxlength="80" style="flex:1;min-width:0;font:500 13px system-ui;padding:4px 6px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink)"></label>
+      </fieldset>
+      <fieldset><legend>Au clic</legend>
+        <label><input type="radio" name="act" value="screen" checked> ouvrir un écran</label>
+        <label><input type="radio" name="act" value="action"> faire une action de l’app</label>
+        <label><input type="radio" name="act" value="pop"> petit panneau (un widget)</label>
+        <label><input type="radio" name="act" value="link"> fichier ou lien ↗</label>
+        <label><input type="radio" name="act" value="seq"> 2 ou 3 étapes</label>
+        <div style="flex-basis:100%" data-actbox></div>
+      </fieldset>
+    </form>
+    <div class="prev-box">
+      <span class="lab">Aperçu en direct</span>
+      <div class="prev-bar"><button class="sq" type="button" aria-label="Notes rapides">📝</button><span data-cprev></span><button class="sq" type="button" aria-label="Aide">?</button></div>
+      <div class="tip" data-cdoes></div>
+      <div class="pop-foot" style="border:2px solid var(--ink);background:var(--paper)"><button class="btn pri" type="button">✓ Ajouter à la barre</button><button class="btn" type="button">⇪ Partager…</button></div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:22px">
+    <div>
+      <span class="lab">⇪ Partager : un petit fichier ou un code à copier</span>
+      <div class="pop static-pop" style="max-width:none">
+        <div class="pop-head"><h3>⇪ Partager « Mes poilus de 14-18 »</h3><button class="x" type="button" aria-label="Fermer">✕</button></div>
+        <div style="padding:10px 12px;display:grid;gap:8px;font-size:13px">
+          <div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn pri" type="button">💾 Fichier .lcnda-carre</button><button class="btn" type="button">⧉ Copier le code</button></div>
+          <code style="display:block;border:1.5px solid var(--ink);padding:6px;font-size:11px;word-break:break-all;background:var(--bg)">LCNDA-CARRE-1:eyJpYyI6IvCfjpYiLCJiZyI6IiM1YTNlMWIiLCJhY3QiOnsia2luZCI6InNjcmVlbiIsImxpc3QiOiJmaWx0ZXIifX0</code>
+          <label style="display:flex;gap:6px;align-items:flex-start"><input type="checkbox" checked disabled> Allure, bulle, action (toujours)</label>
+          <label style="display:flex;gap:6px;align-items:flex-start"><input type="checkbox"> Inclure les règles du filtre « Poilus de 14-18 » (sans noms)</label>
+          <label style="display:flex;gap:6px;align-items:flex-start"><input type="checkbox"> Inclure la fiche visée (nom, dates)</label>
+          <p class="toast" style="margin:0;box-shadow:none">⚠️ Cochée, cette case met dans le code le nom et les dates d’une personne de ton arbre.</p>
+          <p class="note" style="margin:0">Par défaut, rien de ton arbre : pas de nom, pas de numéro de fiche. Celui qui l’importe choisit sa propre fiche, son propre filtre.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <span class="lab">Importer : on voit exactement ce qu’il fait avant de l’ajouter</span>
+      <div class="pop static-pop" style="max-width:none">
+        <div class="pop-head"><h3>⇣ Importer un carré</h3><button class="x" type="button" aria-label="Fermer">✕</button></div>
+        <div style="padding:10px 12px;display:grid;gap:8px;font-size:13px">
+          <div style="display:flex;gap:10px;align-items:center"><button class="sq" type="button" style="padding:0 8px;gap:5px">🏛 AD Lot ↗</button><b>« Archives du Lot »</b></div>
+          <div style="border:2px solid var(--ink);padding:8px;background:var(--bg)"><b>Ce carré va :</b><ol style="margin:4px 0 0;padding-left:20px"><li>ouvrir dans ton navigateur ↗ <code style="word-break:break-all">https://archives.lot.fr/rechercher/etat-civil</code></li></ol><p class="note" style="margin:6px 0 0">Il ne contient aucun programme, seulement des choix. Rien de l’arbre de la personne qui l’a fait.</p></div>
+          <p class="note" style="margin:0">Liens refusés : tout ce qui n’est pas http(s) (« javascript: », « file: »…). Un lien est toujours montré en entier.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn pri" type="button">✓ Ajouter (caché, à cocher)</button><button class="btn" type="button">✎ Modifier d’abord</button><button class="btn" type="button">Annuler</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:26px">« Mes carrés »</h2>
+  <div style="max-width:640px">
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">57</span><input type="checkbox" checked aria-label="Montrer Mes poilus"><span aria-hidden="true">🎖</span><b>Mes poilus de 14-18 <small>· fait maison · écran</small></b><span class="mini"><button type="button" aria-label="Modifier">✎</button><button type="button" aria-label="Dupliquer">⧉</button><button type="button" aria-label="Partager">⇪</button><button type="button" aria-label="Supprimer">✕</button></span></div>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">58</span><input type="checkbox" checked aria-label="Montrer Quercy"><span aria-hidden="true">🗺</span><b>Quercy <small>· fait maison · 2 étapes</small></b><span class="mini"><button type="button" aria-label="Modifier">✎</button><button type="button" aria-label="Dupliquer">⧉</button><button type="button" aria-label="Partager">⇪</button><button type="button" aria-label="Supprimer">✕</button></span></div>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">59</span><input type="checkbox" aria-label="Montrer AD Lot"><span aria-hidden="true">🏛</span><b>AD Lot ↗ <small>· importé · lien du web</small></b><span class="mini"><button type="button" aria-label="Modifier">✎</button><button type="button" aria-label="Dupliquer">⧉</button><button type="button" aria-label="Partager">⇪</button><button type="button" aria-label="Supprimer">✕</button></span></div>
+    <div class="toast" role="status" style="margin:8px 0">« Bilan » supprimé <button class="btn" type="button">↶ Annuler</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn pri" type="button">＋ Créer un carré</button><button class="btn" type="button">⇣ Importer un carré…</button></div>
+  </div>
+
+  <div class="choices" style="margin-top:18px">
+    <div class="choice"><h4>X · Ce qu’un carré peut faire</h4><ol>
+      <li><b>Les cinq : écran, action de l’app (la liste de « 🧭 Je veux… »), widget en petit panneau, fichier ou lien ↗, 2–3 étapes</b> <span class="reco">conseillé</span></li>
+      <li>Seulement ouvrir un écran ou un lien (plus simple).</li></ol></div>
+    <div class="choice"><h4>Y · Liens du web</h4><ol>
+      <li><b>http(s) seulement, ouverts dans le navigateur, adresse montrée en entier à l’import</b> <span class="reco">conseillé</span></li>
+      <li>Pas de liens du web du tout.</li></ol></div>
+    <div class="choice"><h4>Z · Partage</h4><ol>
+      <li><b>Fichier .lcnda-carre et code à copier ; rien de l’arbre par défaut ; un carré importé arrive caché</b> <span class="reco">conseillé</span></li>
+      <li>Aussi un « paquet » de plusieurs carrés à la fois (toute sa barre).</li></ol></div>
+    <div class="choice"><h4>AA · Combien de carrés faits maison</h4><ol>
+      <li><b>Jusqu’à 20</b> <span class="reco">conseillé</span></li>
+      <li>Sans limite (« ⋯ » prend le reste).</li></ol></div>
+  </div>
+</section>
+
+<!-- 6. légende -->
+<!-- 11. huit carrés de plus -->
+<section class="case">
+  <p class="eyebrow">10 · Huit autres carrés, tous cachés au départ <span class="tagnew">nouveau</span></p>
+  <h2>Mesurer, copier, imprimer, se reposer, se rappeler</h2>
+  <p class="note" style="margin:0 0 14px">Vérifié dans le code : aucun n’est un carré de la barre aujourd’hui. Existent déjà ailleurs : les mesures anciennes (🪙 Convertisseur d’autrefois), les caractères spéciaux (Traitement de texte), le générateur de codes QR, « Imprimer la fiche ou l’écran » (⌘ P), la liste des rappels, l’envoi d’un mémo vocal dans les médias. Numérotés à la suite des douze de la section 8.</p>
+  <div class="sixteen">
+    <article class="card16"><header><span class="n">44</span><button class="sq" type="button" aria-label="Mesures anciennes" title="Convertir une mesure ancienne (aune, toise, arpent, setier…)"><span aria-hidden="true">📏</span></button><b>Mesures anciennes</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Convertir une mesure ancienne (aune, toise, arpent, setier…) »</span><div class="view"><div class="row"><input value="3 arpents" aria-label="Mesure" style="width:120px"><select aria-label="Région"><option>Paris</option><option>Quercy</option></select></div><p style="margin:6px 0 0"><b>= 1,02 ha</b> <small>(arpent de Paris)</small> ⧉</p><p class="note" style="margin:6px 0 0">Le 📏 « Mesures anciennes » du 🪙 Convertisseur d’autrefois (app-autrefois-engine.js), avec ses variantes régionales, dans un petit panneau.</p></div><footer>390 px : Caché (dans ⋯)</footer></article>
+    <article class="card16"><header><span class="n">45</span><button class="sq" type="button" aria-label="Caractères spéciaux" title="Copier un caractère spécial (⚭ † ° ſ « » …)"><span aria-hidden="true">Ω</span></button><b>Caractères spéciaux</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Copier un caractère spécial (⚭ † ° ſ « » …) »</span><div class="view"><div class="row"><select aria-label="Groupe"><option>Généalogie</option><option>Typographie française</option><option>Lettres anciennes</option></select></div><p style="margin:6px 0 0;font-size:18px;letter-spacing:.3em">° ⚭ ∞ † ✝ ♂ ♀ ~ ≈ ⚔</p><p class="note" style="margin:6px 0 0">Clic = copié (« ⚭ copié »), ou tapé dans la case où était le curseur. Les mêmes jeux que le Traitement de texte.</p></div><footer>390 px : Caché (dans ⋯)</footer></article>
+    <article class="card16"><header><span class="n">46</span><button class="sq" type="button" aria-label="QR code de l’écran" title="Le code QR de cet écran, pour le rouvrir sur un appareil de la maison"><span aria-hidden="true">▦</span></button><b>QR code de l’écran</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau, sur un moteur qui existe</span></div><span class="tt" aria-hidden="true">« Le code QR de cet écran, pour le rouvrir sur un appareil de la maison »</span><div class="view"><div style="width:84px;height:84px;margin:0 auto;background:repeating-conic-gradient(var(--ink) 0 25%,var(--paper) 0 50%) 0 0/14px 14px;border:4px solid var(--paper);outline:1.5px solid var(--ink)"></div><p class="note" style="margin:6px 0 0">Fabriqué sur cet ordinateur par le générateur de codes QR de l’app : rien n’est envoyé en ligne. 🖨 Imprimer, ⤓ SVG, 📐 Améliorer dans l’atelier de mise en page.</p></div><footer>390 px : Caché (dans ⋯)</footer></article>
+    <article class="card16"><header><span class="n">47</span><button class="sq" type="button" aria-label="Imprimer cet écran" title="Imprimer cet écran (⌘ P)"><span aria-hidden="true">🖨</span></button><b>Imprimer cet écran</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Imprimer cet écran (⌘ P) »</span><div class="view"><p style="margin:0">Action directe : la même impression que le raccourci « Imprimer la fiche ou l’écran » (la fiche ouverte, ou l’écran tel qu’il est).</p></div><footer>390 px : Caché (dans ⋯)</footer></article>
+    <article class="card16"><header><span class="n">48</span><button class="sq" type="button" aria-label="Rappel de pause" title="Rappel de pause : toutes les 50 min"><span aria-hidden="true">☕</span></button><b>Rappel de pause</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Rappel de pause : toutes les 50 min (prochaine à 15:31) »</span><div class="view"><div class="row"><label><input type="checkbox" checked> Me rappeler de faire une pause</label></div><div class="row" style="margin-top:6px"><select aria-label="Toutes les"><option>30 min</option><option selected>50 min</option><option>1 h 30</option></select></div><p class="note" style="margin:6px 0 0">Un message doux « ☕ Une petite pause ? », sans son si 🔕 Ne pas déranger est allumé. Le compte repart à chaque pause.</p></div><footer>390 px : Caché (dans ⋯)</footer></article>
+    <article class="card16"><header><span class="n">49</span><button class="sq" type="button" aria-label="Mode concentration" title="Mode concentration : seulement l’écran ouvert (Échap pour sortir)"><span aria-hidden="true">◎</span></button><b>Mode concentration</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau</span></div><span class="tt" aria-hidden="true">« Mode concentration : seulement l’écran ouvert (Échap pour sortir) »</span><div class="view"><p style="margin:0">Action directe : la colonne de gauche et le menu se cachent, l’écran prend toute la place ; un petit « ◎ Sortir » reste en haut. Ne touche à aucune donnée.</p></div><footer>390 px : Caché (dans ⋯)</footer></article>
+    <article class="card16"><header><span class="n">50</span><button class="sq" type="button" aria-label="Mes rappels" title="Mes rappels : 3 à faire (1 en retard)"><span aria-hidden="true">⏰</span><span class="badge">3</span></button><b>Mes rappels</b></header><div style="padding:6px 10px 0"><span class="tg al">raccourci vers un outil qui existe</span></div><span class="tt" aria-hidden="true">« Mes rappels : 3 à faire (1 en retard) »</span><div class="view"><ul><li>Écrire aux AD du Lot <small>en retard</small></li><li>Relire l’acte VALOMBRE <small>avant le 20/12</small></li></ul><p class="note" style="margin:6px 0 0">Listes → Rappels, qui existe ; « Tous les rappels ↗ ». Pastille = rappels pour aujourd’hui ou en retard.</p></div><footer>390 px : Caché (dans ⋯)</footer></article>
+    <article class="card16"><header><span class="n">51</span><button class="sq" type="button" aria-label="Note vocale" title="Enregistrer une note vocale (gardée dans les médias)"><span aria-hidden="true">🎙</span></button><b>Note vocale</b></header><div style="padding:6px 10px 0"><span class="tg nw">nouveau, sur un envoi qui existe</span></div><span class="tt" aria-hidden="true">« Enregistrer une note vocale (gardée dans les médias) »</span><div class="view"><div class="row"><button class="btn pri" type="button">● Enregistrer</button><span>00:12</span><button class="btn" type="button">■ Arrêter</button></div><p class="note" style="margin:6px 0 0">Le micro de l’ordinateur, enregistré sur place ; puis rangé dans les médias de la fiche ouverte (ou d’une fiche choisie), comme un mémo vocal. « ↶ Annuler » le retire. Pas en consultation.</p></div><footer>390 px : Caché (dans ⋯)</footer></article>
+  </div>
+  <h2 style="margin-top:26px">« Boutons en haut à droite » : les nouvelles lignes</h2>
+  <div style="max-width:640px">
+    <p class="grp">Sections 1 à 9</p>
+    <div class="order-row"><span class="grip" aria-hidden="true">⠿</span><span class="num">01</span><input type="checkbox" checked aria-label="Montrer les boutons d’avant"><span aria-hidden="true">◫</span><b>… les lignes d’avant <small>· inchangées</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <p class="grp">Petits outils</p>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">57</span><input type="checkbox" aria-label="Montrer Mesures anciennes"><span aria-hidden="true">📏</span><b>Mesures anciennes <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">58</span><input type="checkbox" aria-label="Montrer Caractères spéciaux"><span aria-hidden="true">Ω</span><b>Caractères spéciaux <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">59</span><input type="checkbox" aria-label="Montrer QR code de l’écran"><span aria-hidden="true">▦</span><b>QR code de l’écran <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">60</span><input type="checkbox" aria-label="Montrer Imprimer cet écran"><span aria-hidden="true">🖨</span><b>Imprimer cet écran <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <p class="grp">Mon rythme</p>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">61</span><input type="checkbox" aria-label="Montrer Rappel de pause"><span aria-hidden="true">☕</span><b>Rappel de pause <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">62</span><input type="checkbox" aria-label="Montrer Mode concentration"><span aria-hidden="true">◎</span><b>Mode concentration <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">63</span><input type="checkbox" aria-label="Montrer Mes rappels"><span aria-hidden="true">⏰</span><b>Mes rappels <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+    <div class="order-row new"><span class="grip" aria-hidden="true">⠿</span><span class="num">64</span><input type="checkbox" aria-label="Montrer Note vocale"><span aria-hidden="true">🎙</span><b>Note vocale <small>· caché au départ</small></b><span class="mini"><button type="button" aria-label="Monter">↑</button><button type="button" aria-label="Descendre">↓</button></span></div>
+  </div>
+  <div class="choices" style="margin-top:16px">
+    <div class="choice"><h4>AB · ▦ QR code de l’écran</h4><ol>
+      <li><b>L’adresse de l’écran seule, fabriquée sur cet ordinateur ; jamais de données de l’arbre</b> <span class="reco">conseillé</span></li>
+      <li>Aussi un QR avec le nom et les dates de la fiche ouverte.</li></ol></div>
+    <div class="choice"><h4>AC · 🎙 Note vocale sans fiche ouverte</h4><ol>
+      <li><b>On choisit la fiche après l’enregistrement (fiches récentes)</b> <span class="reco">conseillé</span></li>
+      <li>Grisé tant qu’aucune fiche n’est ouverte.</li></ol></div>
+    <div class="choice"><h4>AD · ☕ Rappel de pause</h4><ol>
+      <li><b>Toutes les 50 min, un message doux ; muet avec 🔕</b> <span class="reco">conseillé</span></li>
+      <li>Une sonnerie en plus.</li></ol></div>
+  </div>
+</section>
+
+<section class="case">
+  <p class="eyebrow">Où ça vit · ce qui existait déjà</p>
+  <dl class="legend">
+    <dt>Le carré 🕰 dans la barre du haut <span class="tagnew">nouveau</span></dt>
+    <dd>À côté des autres carrés (<code>.topbar-meta</code>), après 📝 et avant ?. Caché au départ : on le coche dans Réglages → Apparence → « Boutons en haut à droite » (une ligne de plus dans la liste qu’on range déjà en glissant ⠿ ou avec ↑ ↓).</dd>
+    <dt>Le petit panneau, « ✎ Choisir les villes », recherche, ↶ Annuler <span class="tagnew">nouveau</span></dt>
+    <dd>Comme le panneau de 🔔 ou de 📝 : s’ouvre sous le carré, Échap le ferme. Ranger : ⠿ ou ↑ ↓ (Alt + ↑ / ↓), comme les autres listes à ranger de l’app. Retirer : jamais de question « Êtes-vous sûr ? », un « ↶ Annuler » à la place. En consultation 🔒 : on regarde, on ne change rien.</dd>
+    <dt>Le rectangle « ⌚ Heure et date » et ses réglages <span class="tagnew">nouveau</span></dt>
+    <dd>Caché au départ, coché et rangé dans « Boutons en haut à droite » (bouton ⚙ pour ses réglages). Ce qu’on montre, formats, ville(s), police, taille, couleurs, cadre, mini-cadran : tout se règle, avec un aperçu en direct. Le mini-cadran est celui de 🕰 Horloges du monde (mêmes formes, mêmes modèles). Les calendriers julien, hébraïque, hégirien et républicain viennent du convertisseur de calendriers qui existe déjà.</dd>
+    <dt>Seize autres carrés (section 6) <span class="tagnew">nouveau</span> · leurs outils <span class="tagold">existait déjà</span></dt>
+    <dd>Douze raccourcis vers ce qui existe (sauvegarde, thème, taille du texte, signets ★, fiches récentes, journal et Ctrl + Z, anniversaires, dictée et lecture à voix haute, langue, convertisseur de calendriers, calcul de parenté) ; 🧺 est déjà dans la barre (pastille) ; ⏱ reprend le minuteur Pomodoro de l’Atelier ; ⛶ et 📸 sont nouveaux. Le carré « ⋯ » pour ce qui ne tient pas est nouveau.</dd>
+    <dt>Quinze autres carrés (section 7) <span class="tagnew">nouveau</span></dt>
+    <dd>Raccourcis vers ce qui existe : 🎲 (Personne au hasard), 📆 (anniversaires et « cette semaine »), 🧹 (doublons et fusion), ⚠️ (contrôle des incohérences), 📖 (dictionnaire de l’Aide à la lecture), 🎨 (designs), 📥 (import). 📌 existe déjà comme raccourci d’Enquêtes (sans nombre). Nouveaux : 📈, 🌳, 🗺, 📶 (sur des données ou une fonction qui existent : 📶 reprend le partage « 🖧 Plusieurs ordinateurs » et sa pastille), 🔗, 🔕, 💡. La cloche des prêts, qui existait hors de la liste, y entre.</dd>
+    <dt>Douze autres carrés (section 8) <span class="tagnew">nouveau</span></dt>
+    <dd>Raccourcis vers ce qui existe : ⬅️➡️ (historique des écrans, Alt + ←), 🏠 (Sosa 1), 🗓 (agenda et calendriers), 💽 (rapport de sauvegarde). Sur un moteur qui existe : 🎯 (objectif de l’Atelier). Nouveaux : ✅, 🗂, 📋, 📚, 🔢, 🔍, 🎵.</dd>
+    <dt>✨ Créer mon carré (section 9) <span class="tagnew">nouveau</span></dt>
+    <dd>Dans « Boutons en haut à droite » : « ＋ Créer un carré », « ⇣ Importer », « Mes carrés ». Réutilise la grille d’icônes (UI.iconPicker), le choix de couleur (UI.colorField), les widgets du tableau de bord et le registre des actions de « 🧭 Je veux… » (app-je-veux-moteur.js). Jamais de code tapé, jamais de « Êtes-vous sûr ? » : « ↶ Annuler ».</dd>
+    <dt>Huit autres carrés (section 10) <span class="tagnew">nouveau</span></dt>
+    <dd>Raccourcis vers ce qui existe : 📏 (🪙 Convertisseur d’autrefois, mesures anciennes), Ω (caractères spéciaux du Traitement de texte), 🖨 (« Imprimer la fiche ou l’écran »), ⏰ (Listes → Rappels). Sur un moteur qui existe : ▦ (le générateur de codes QR de l’app, sans rien envoyer en ligne), 🎙 (l’envoi d’un mémo vocal dans les médias). Nouveaux : ☕, ◎.</dd>
+    <dt>🕰 Heures du monde (Listes) et le widget « 🕰 Horloges du monde » <span class="tagold">existait déjà</span></dt>
+    <dd>Les 200+ villes, les fuseaux, le décalage, jour / nuit (☀️ / 🌙), « demain / hier », le style (12 / 24 h, secondes) : on réutilise tout. La liste de Heures du monde a déjà son ordre (↑ ↓) ; le widget en prend une partie, dans le même ordre. Le lien « Ouvrir 🕰 Heures du monde » y mène.</dd>
+    <dt>Rien en ligne</dt>
+    <dd>L’heure vient de l’ordinateur et des fuseaux du navigateur. Les villes du carré sont gardées sur cet ordinateur, comme les autres réglages de la barre.</dd>
+  </dl>
+</section>
+</div>
+
+<script>
+(function(){
+  // thème
+  var root=document.documentElement;
+  document.querySelectorAll('[data-th]').forEach(function(b){b.addEventListener('click',function(){
+    var v=b.dataset.th; if(v==='auto')root.removeAttribute('data-theme'); else root.setAttribute('data-theme',v);
+    document.querySelectorAll('[data-th]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+  });});
+  // les villes de la maquette : [nom, pays, fuseau, lat, lon]
+  var C=[['Montréal','Canada','America/Toronto',45.5,-73.57],['Tokyo','Japon','Asia/Tokyo',35.68,139.69],['New York','États-Unis','America/New_York',40.71,-74.01],['Saint-Denis','La Réunion','Indian/Reunion',-20.88,55.45],['Nouméa','Nouvelle-Calédonie','Pacific/Noumea',-22.27,166.44],['Paris','France','Europe/Paris',48.86,2.35]];
+  var HERE='Europe/Paris'; try{HERE=Intl.DateTimeFormat().resolvedOptions().timeZone||HERE;}catch(e){}
+  var DAYS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'],MON=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  function parts(tz,t){var o={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',weekday:'short'}).formatToParts(new Date(t)).forEach(function(p){o[p.type]=p.value;});return {y:+o.year,mo:+o.month,d:+o.day,h:+o.hour%24,mi:+o.minute,wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)};}
+  function off(tz,t){var p=parts(tz,t);return Math.round((Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi)-Math.floor(t/60000)*60000)/60000);}
+  function sun(lat,lon,t){var d=new Date(t),day=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5,dec=-23.44*Math.cos(2*Math.PI/365*(day+10))*Math.PI/180,ha=((d.getUTCHours()+d.getUTCMinutes()/60-12)*15+lon)*Math.PI/180,la=lat*Math.PI/180;return Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha)>-0.0145;}
+  var pad=function(n){return String(n).padStart(2,'0');};
+  function offTxt(m){if(!m)return 'même heure';var s=m>0?'+':'−',a=Math.abs(m),h=Math.floor(a/60),r=a%60;return s+h+' h'+(r?' '+pad(r):'');}
+  function draw(){
+    var t=Date.now(),hp=parts(HERE,t),ho=off(HERE,t);
+    var hereName=(C.find(function(c){return c[2]===HERE;})||[HERE.split('/').pop().replace(/_/g,' ')])[0];
+    document.querySelectorAll('[data-here]').forEach(function(e){e.textContent=hereName;});
+    document.querySelectorAll('[data-cities]').forEach(function(ul){
+      var n=+(ul.dataset.n||6);
+      ul.innerHTML=C.slice(0,n).map(function(c){
+        var p=parts(c[2],t),o=off(c[2],t)-ho,up=sun(c[3],c[4],t),same=p.d===hp.d&&p.mo===hp.mo,isHere=c[2]===HERE;
+        var rel=same?'':((p.y*400+p.mo*32+p.d)>(hp.y*400+hp.mo*32+hp.d)?'demain':'hier');
+        var say=c[0]+', '+p.h+' h '+pad(p.mi)+', '+(o?offTxt(o).replace('−','moins ').replace('+','plus ')+' par rapport à ici':'même heure qu’ici')+', '+(up?'il fait jour':'il fait nuit')+(same?'':', '+rel+' '+DAYS[p.wd]+' '+p.d+' '+MON[p.mo-1]);
+        return '<li class="city'+(isHere?' here':'')+'"><span class="sr">'+say+'</span><span class="sun" aria-hidden="true" title="'+(up?'Il fait jour':'Il fait nuit')+'">'+(up?'☀️':'🌙')+'</span>'+
+          '<span class="nm" aria-hidden="true">'+c[0]+(isHere?'<em>ici</em>':'')+'</span>'+
+          '<span class="tm" aria-hidden="true">'+pad(p.h)+':'+pad(p.mi)+'</span>'+
+          '<span class="sm" aria-hidden="true">'+c[1]+' · '+offTxt(o)+(same?'':' · <span class="dd">'+rel+' '+DAYS[p.wd]+' '+p.d+'</span>')+'</span></li>';
+      }).join('');
+    });
+    var f=parts(C[0][2],t);document.querySelectorAll('[data-first]').forEach(function(e){e.textContent=pad(f.h)+':'+pad(f.mi);});
+  }
+  draw(); setInterval(draw,15000);
+
+  /* ── le rectangle ── */
+  function svgClock(p,shape,ring,hand,acc,sz){
+    var sh={round:'<circle cx="50" cy="50" r="45"',square:'<rect x="5" y="5" width="90" height="90"',rounded:'<rect x="5" y="5" width="90" height="90" rx="20"',hexagon:'<polygon points="50,4 90,27 90,73 50,96 10,73 10,27"'}[shape]||'<circle cx="50" cy="50" r="45"';
+    var ah=((p.h%12)+p.mi/60)*30,am=p.mi*6,m='';for(var i=0;i<12;i++){var a=i*30*Math.PI/180;m+='<line x1="'+(50+34*Math.sin(a)).toFixed(1)+'" y1="'+(50-34*Math.cos(a)).toFixed(1)+'" x2="'+(50+41*Math.sin(a)).toFixed(1)+'" y2="'+(50-41*Math.cos(a)).toFixed(1)+'" stroke="'+ring+'" stroke-width="'+(i%3?3:6)+'"/>';}
+    return '<svg viewBox="0 0 100 100" width="'+sz+'" height="'+sz+'" aria-hidden="true">'+sh+' fill="none" stroke="'+ring+'" stroke-width="7"/>'+m+'<line x1="50" y1="54" x2="50" y2="26" stroke="'+hand+'" stroke-width="8" stroke-linecap="round" transform="rotate('+ah+' 50 50)"/><line x1="50" y1="56" x2="50" y2="14" stroke="'+acc+'" stroke-width="5" stroke-linecap="round" transform="rotate('+am+' 50 50)"/><circle cx="50" cy="50" r="5" fill="'+acc+'"/></svg>';
+  }
+  function week(t){var d=new Date(t);d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var n=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-n);var y=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil(((d-y)/864e5+1)/7);}
+  var LOC={app:'fr-FR',fr:'fr-FR',en:'en-GB',de:'de-DE'};
+  function calTxt(cal,t){try{
+    if(cal==='hebrew')return new Intl.DateTimeFormat('fr-FR-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).format(t);
+    if(cal==='islamic')return new Intl.DateTimeFormat('fr-FR-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(t).replace(/ AH$| ap\. ?H\.?$/,'')+' (hég.)';
+    if(cal==='julian'){var j=new Date(t-13*864e5);return new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'}).format(j)+' (julien)';}
+    if(cal==='rep'){var d=new Date(t),y=d.getFullYear(),s=new Date(y,8,22);if(d<s){s=new Date(y-1,8,22);}var n=Math.floor((d-s)/864e5),M=['vendémiaire','brumaire','frimaire','nivôse','pluviôse','ventôse','germinal','floréal','prairial','messidor','thermidor','fructidor','sansculottides'];return (n%30+1)+' '+M[Math.floor(n/30)]+' an '+(s.getFullYear()-1791);}
+  }catch(e){}return '';}
+  function oneCity(c,cfg,t,small){
+    var p=parts(c[2],t),loc=LOC[cfg.lang]||'fr-FR',bits=[],dt=new Date(t);
+    var tm='';if(cfg.time||small){tm=cfg.h12==='1'?((p.h%12)||12)+':'+pad(p.mi)+(cfg.sec&&!small?':'+pad(new Date(t).getSeconds()):'')+' '+(p.h<12?'AM':'PM'):pad(p.h)+':'+pad(p.mi)+(cfg.sec&&!small?':'+pad(new Date(t).getSeconds()):'');}
+    if(small)return '<span class="t">'+tm+'</span>';
+    var o={timeZone:c[2]};if(cfg.wd)o.weekday=cfg.df==='long'?'long':'short';
+    var ds='';if(cfg.date){if(cfg.df==='iso')ds=p.y+'-'+pad(p.mo)+'-'+pad(p.d);else{if(cfg.df==='short'){o.day='2-digit';o.month='2-digit';}else if(cfg.df==='num'){o.day='2-digit';o.month='2-digit';o.year='numeric';}else{o.day='numeric';o.month=cfg.df==='long'?'long':'short';if(cfg.df==='long')o.year='numeric';}ds=new Intl.DateTimeFormat(loc,o).format(dt);}if(cfg.df==='iso'&&cfg.wd)ds=new Intl.DateTimeFormat(loc,{weekday:'short',timeZone:c[2]}).format(dt)+' '+ds;}
+    else if(cfg.wd)ds=new Intl.DateTimeFormat(loc,{weekday:'long',timeZone:c[2]}).format(dt);
+    var dial=cfg.kind!=='digital'?svgClock(p,cfg.shape,'currentColor','currentColor',cfg.auto?'var(--blue)':cfg.acc,cfg.order==='stack'?26:18):'';
+    var nm=cfg.city||cfg.zone==='side'||cfg.zone==='roll'?'<span class="mut">'+c[0]+'</span>':'';
+    var tmS=cfg.kind!=='analog'&&tm?'<span class="t">'+tm+'</span>':'';
+    var extra=[];if(cfg.week)extra.push('<span class="mut">S'+week(t)+'</span>');if(cfg.cal)extra.push('<span class="mut">'+calTxt(cfg.cal,t)+'</span>');
+    var dS=ds?'<span>'+ds+'</span>':'';
+    if(cfg.order==='stack')return dial+nm+'<span style="display:inline-grid;line-height:1.05;text-align:left">'+(tmS||'')+'<span style="font-size:.78em">'+[ds].concat(extra.map(function(x){return x.replace(/<[^>]+>/g,'');})).filter(Boolean).join(' · ')+'</span></span>';
+    var seq=cfg.order==='dt'?[dS,tmS]:[tmS,dS];
+    return [dial,nm].concat(seq.filter(Boolean).join('<span class="sep">·</span>')).concat(extra.length?['<span class="sep">·</span>'+extra.join('<span class="sep">·</span>')]:[]).filter(Boolean).join(' ');
+  }
+  var DEF={time:1,sec:0,date:1,wd:1,week:0,city:0,h12:'0',df:'mid',lang:'app',order:'td',cal:'',zone:'here',kind:'digital',shape:'round',font:'system',size:13,bold:1,ital:0,caps:0,auto:1,fg:'#111111',bg:'#ffffff',acc:'#c0392b',bd:'1',shadow:0,click:'pop',small:'time'};
+  var PRE=[['Sobre',{}],['Gare',{kind:'both',auto:0,fg:'#000000',bg:'#f4f4f4',acc:'#d0021b',bd:'2',date:0,wd:0,sec:1,size:14}],['Nuit',{kind:'both',shape:'rounded',auto:0,fg:'#f3ead2',bg:'#12151d',acc:'#c8a24a',font:'mono'}],['Ancienne',{kind:'both',auto:0,fg:'#3b2a14',bg:'#efe3c2',acc:'#8a2b0f',font:'serif',bold:0,ital:1,df:'long',cal:'rep'}],['Agenda',{df:'long',week:1,wd:1,order:'stack',size:14}],['Voyage',{zone:'side',date:0,wd:0,font:'mono'}]];
+  var FONT={system:'system-ui,sans-serif',serif:'Georgia,serif',mono:'ui-monospace,Menlo,monospace',rounded:'"Arial Rounded MT Bold",Nunito,system-ui,sans-serif'};
+  var rollI=0;
+  function rect(cfg,t,small){
+    cfg=Object.assign({},DEF,cfg);
+    var here=C.find(function(c){return c[2]===HERE;})||[HERE.split('/').pop().replace(/_/g,' '),'',HERE];
+    var cities=cfg.zone==='here'?[here]:cfg.zone==='first'?[C[0]]:cfg.zone==='side'?C.slice(0,3):[C[rollI%4]];
+    var inner=cities.map(function(c){return oneCity(c,cfg,t,small);}).join('<span class="sep" style="opacity:.3">│</span>');
+    var st='font-family:'+FONT[cfg.font]+';font-size:'+cfg.size+'px;font-weight:'+(cfg.bold?800:500)+';'+(cfg.ital?'font-style:italic;':'')+(cfg.caps?'font-variant:small-caps;':'')+(cfg.auto?'':'color:'+cfg.fg+';background:'+cfg.bg+';')+'border-width:'+cfg.bd+'px;'+(cfg.bd==='0'?'border-color:transparent;':'')+(cfg.shadow?'box-shadow:3px 3px 0 var(--shadow);':'')+(cfg.order==='stack'&&!small?'height:36px;':'');
+    var long=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:cities[0][2]}).format(t);
+    return '<button type="button" class="rect" style="'+st+'" aria-haspopup="'+(cfg.click==='pop'?'dialog':'false')+'" aria-label="'+long+' ('+cities[0][0]+')" title="'+long+' ('+cities[0][0]+') · semaine '+week(t)+'">'+inner+'</button>';
+  }
+  function tipTxt(cfg,t){cfg=Object.assign({},DEF,cfg);return '<b>Bulle au survol</b>'+new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}).format(t)+' (ici) · semaine '+week(t)+(cfg.cal?' · '+calTxt(cfg.cal,t):'')+'<br><span style="color:var(--muted)">Clic : '+({pop:'ouvre le panneau 🕰',list:'ouvre 🕰 Heures du monde',none:'rien'})[cfg.click]+'.</span>';}
+  var EX=[['Sobre : jour, date, heure',{}],['Gare : mini-cadran + heure avec secondes',PRE[1][1]],['Voyage : trois villes côte à côte',PRE[5][1]],['Ancienne + calendrier républicain continué',PRE[3][1]],['Agenda : sur deux lignes, n° de semaine',PRE[4][1]],['Qui défile : une ville toutes les 4 s',{zone:'roll',date:0,wd:0,kind:'both'}]];
+  var SQ='<button class="sq" type="button" aria-label="Diviser l’écran">◫</button><button class="sq" type="button" aria-label="Nouvelle fenêtre">↗</button><button class="sq" type="button" aria-label="Mes généalogies">🌳</button><button class="sq" type="button" aria-label="Assistant IA">🤖</button><button class="sq" type="button" aria-label="Calculette">🧮</button><button class="sq" type="button" aria-label="Notes rapides">📝</button>';
+  var form=document.getElementById('rf');
+  function readForm(){var c={};Array.prototype.forEach.call(form.elements,function(e){if(!e.name)return;if(e.type==='checkbox')c[e.name]=e.checked?1:0;else if(e.type==='radio'){if(e.checked)c[e.name]=e.value;}else c[e.name]=e.type==='number'?+e.value:e.value;});return c;}
+  function setForm(c){c=Object.assign({},DEF,c);Array.prototype.forEach.call(form.elements,function(e){if(!e.name||!(e.name in c))return;if(e.type==='checkbox')e.checked=!!c[e.name];else if(e.type==='radio')e.checked=e.value===c[e.name];else e.value=c[e.name];});}
+  document.querySelector('[data-presets]').innerHTML=PRE.map(function(p,i){return '<button type="button" class="btn" data-pre="'+i+'">'+p[0]+'</button>';}).join('');
+  document.querySelector('[data-presets]').addEventListener('click',function(e){var b=e.target.closest('[data-pre]');if(b){setForm(PRE[+b.dataset.pre][1]);drawRect();}});
+  form.addEventListener('input',drawRect);form.addEventListener('change',drawRect);
+  function drawRect(){
+    var t=Date.now();
+    document.querySelector('[data-examples]').innerHTML=EX.map(function(x){return '<div class="bar"><span class="cap">'+x[0]+'</span>'+SQ+rect(x[1],t)+'<button class="sq" type="button" aria-label="Aide">?</button><span class="stat"><span class="dot"></span>3 861 personnes / 4 animaux</span></div>';}).join('');
+    var c=readForm();document.querySelector('[data-preview]').innerHTML=rect(c,t);document.querySelector('[data-tip]').innerHTML=tipTxt(c,t);
+    document.querySelector('[data-small]').innerHTML=rect({},t,true);
+  }
+  drawRect(); setInterval(function(){rollI++;drawRect();},4000);
+
+  /* ── créer mon carré ── */
+  var cf=document.getElementById('cf');
+  var ACT={screen:'<label>Écran <select><option>Liste : filtre « Poilus de 14-18 »</option><option>Une enquête…</option><option>Une carte…</option><option>Un diagramme…</option><option>Une fiche…</option><option>Un onglet de Réglages…</option></select></label>',
+    action:'<label>Action <select><option>🧭 Nouvelle personne</option><option>🧭 Importer un GEDCOM</option><option>🧭 Sauvegarder maintenant</option><option>🧭 Chercher dans les archives…</option></select></label> <span class="note" style="margin:0;font-size:12px">La liste de « 🧭 Je veux… » (registre des intentions).</span>',
+    pop:'<label>Widget <select><option>📊 Bilan de recherche</option><option>🎂 Anniversaires du jour</option><option>🕘 Fiches récentes</option><option>⚠️ Incohérences</option></select></label>',
+    link:'<label style="flex:1">Lien ↗ <input value="https://archives.lot.fr/" style="min-width:0;width:220px;font:500 13px system-ui;padding:4px 6px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink)"></label> <button class="btn" type="button">📄 Un fichier…</button> <span class="note" style="margin:0;font-size:12px">http(s) seulement ; ouvert dans le navigateur.</span>',
+    seq:'<ol style="margin:0;padding-left:20px;font-size:13px"><li>ouvrir la carte « Quercy 1850 »</li><li>montrer les lieux de la fiche ouverte</li><li><button class="btn" type="button">＋ une 3ᵉ étape</button></li></ol>'};
+  var DOES={screen:'ouvrir la liste « Poilus de 14-18 » (filtre enregistré)',action:'lancer « Nouvelle personne » (comme 🧭 Je veux…)',pop:'montrer le widget « Bilan de recherche » dans un petit panneau',link:'ouvrir dans le navigateur ↗ https://archives.lot.fr/',seq:'1. ouvrir la carte « Quercy 1850 » · 2. montrer les lieux de la fiche ouverte'};
+  var BAD={flt:'23',basket:'5',pistes:'7',bday:'3',todo:'4'};
+  function cDraw(){
+    var f={};Array.prototype.forEach.call(cf.elements,function(e){if(!e.name)return;if(e.type==='checkbox')f[e.name]=e.checked;else if(e.type==='radio'){if(e.checked)f[e.name]=e.value;}else f[e.name]=e.value;});
+    var st=(f.auto?'':'background:'+f.bg+';color:'+f.fg+';')+'border-width:'+f.bd+'px;'+(f.bd==='0'?'border-color:transparent;':'')+(f.shadow?'box-shadow:3px 3px 0 var(--shadow);':'')+(f.sh==='wide'||f.tx?'padding:0 8px;gap:5px;':'')+(f.sz==='b'?'height:36px;min-width:38px;font-size:16px;':'')+'font-weight:800';
+    var txt=f.tx.replace(/[<>&"]/g,'');
+    var ic=f.ic.replace(/[<>&"]/g,'');
+    document.querySelector('[data-cprev]').innerHTML='<button class="sq" type="button" style="'+st+'" title="'+f.tip.replace(/[<>&"]/g,'')+'" aria-label="'+f.tip.replace(/[<>&"]/g,'')+'"><span aria-hidden="true">'+ic+'</span>'+(txt?'<span>'+txt+'</span>':'')+(f.act==='link'?'<span aria-hidden="true">↗</span>':'')+(f.badge?'<span class="badge">'+BAD[f.badge]+'</span>':'')+'</button>';
+    document.querySelector('[data-cdoes]').innerHTML='<b>Ce carré va :</b>'+DOES[f.act]+'<br><span style="color:var(--muted)">Bulle : « '+f.tip.replace(/[<>&"]/g,'')+' »</span>';
+    var box=document.querySelector('[data-actbox]');if(box.dataset.k!==f.act){box.dataset.k=f.act;box.innerHTML=ACT[f.act];}
+  }
+  cf.addEventListener('input',cDraw);cf.addEventListener('change',cDraw);cDraw();
+})();
+</script>
+</body></html>
