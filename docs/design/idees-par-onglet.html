@@ -1,0 +1,624 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Idées par onglet</title><style>:root{--bg:#f4f5f7;--paper:#fff;--ink:#111;--muted:#555;--line:#d9dde4;--blue:#055dff;--blue-bg:#eef4ff;--blue-ink:#1a3d8f;--green:#1a7f37;--green-bg:#eaf6ee;--yel-bg:#fff8d6;--yel-ink:#7a5d00;--grey-bg:#f1f2f4;--shadow:#2a7de1;--field:#fff;--red:#c62828;--red-bg:#fdeaea;--org:#b85c00;--org-bg:#fff1e0;--dot:#e8590c;--bdg:#c92a2a;--moon-d:#c9ced8;--moon-l:#fff6cf}
+@media (prefers-color-scheme:dark){:root:not(:has(#th-l:checked)){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--line:#3a3f48;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel-bg:#2c2612;--yel-ink:#f0d276;--grey-bg:#262a31;--shadow:#4d8dff;--field:#15181c;--red:#ff6b6b;--red-bg:#3a1a1a;--org:#ffad5c;--org-bg:#33240f;--dot:#ff922b;--bdg:#e03131;--moon-d:#3a3f48;--moon-l:#f3e7a6}}
+:root:has(#th-d:checked){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--line:#3a3f48;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel-bg:#2c2612;--yel-ink:#f0d276;--grey-bg:#262a31;--shadow:#4d8dff;--field:#15181c;--red:#ff6b6b;--red-bg:#3a1a1a;--org:#ffad5c;--org-bg:#33240f;--dot:#ff922b;--bdg:#e03131;--moon-d:#3a3f48;--moon-l:#f3e7a6}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);margin:0;padding:28px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;overflow-x:hidden}
+@media (max-width:600px){body{padding:52px 14px 28px}}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:21px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h2.grp{font-size:26px;margin:48px 0 0;padding:6px 12px;background:var(--ink);color:var(--bg);display:block}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px;max-width:960px}
+code{font-size:12.5px;background:var(--grey-bg);padding:0 3px;overflow-wrap:anywhere}
+body>input[name=th]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0}
+.theme{position:fixed;top:10px;right:10px;z-index:60;display:flex;border:2px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--shadow)}
+.theme label{padding:5px 9px;font:700 12px system-ui;cursor:pointer;border-right:1.5px solid var(--ink);color:var(--ink)}
+.theme label:last-of-type{border-right:0}
+#th-a:checked~.theme label[for=th-a],#th-l:checked~.theme label[for=th-l],#th-d:checked~.theme label[for=th-d]{background:var(--blue);color:#fff}
+.rule{background:var(--yel-bg);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:10px 14px;margin:0 0 14px;font-size:14px;max-width:960px;overflow-wrap:anywhere}
+.rule ul{margin:4px 0 0;padding-left:20px}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.sum a{background:var(--paper);border:2px solid var(--ink);padding:5px 9px;box-shadow:3px 3px 0 var(--shadow);color:var(--ink);text-decoration:none;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.tr{border-top:3px solid var(--ink);margin:40px 0 0;padding-top:14px}
+.badge{font:700 10.5px/1.2 system-ui;border:1.5px solid var(--ink);padding:3px 6px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.badge.new{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge.ext{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.badge.amp{background:var(--org-bg);border-color:var(--org);color:var(--org)}
+.cap{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:10px 14px;margin:0 0 16px;font-size:14px;max-width:960px;overflow-wrap:anywhere}
+.cap p{margin:0 0 5px}.cap ul,.cap ol{margin:2px 0 6px;padding-left:20px}.cap li{margin:0 0 4px}
+.old{border:1.5px dashed var(--muted);padding:6px 9px;margin:6px 0 0;color:var(--muted);font-size:13px}
+.old b{color:var(--ink)}
+.ro{border-left:4px solid var(--ink);padding:2px 8px;margin:6px 0 0;font-size:13px;background:var(--grey-bg)}
+.rec{background:var(--green-bg);color:var(--green);border:1.5px solid var(--green);padding:0 5px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px;align-items:start}
+.grid>*{min-width:0}
+.lab{font:800 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin:0 0 6px}
+.muted{color:var(--muted)}.s{font-size:12.5px;margin:0;overflow-wrap:anywhere}
+/* ── la barre du haut, comme dans l'app ── */
+.tb{display:flex;align-items:stretch;border:2px solid var(--ink);background:var(--paper);min-width:0;box-shadow:6px 6px 0 var(--shadow)}
+.tb .brand{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 12px;border-right:2px solid var(--ink);font:800 14px system-ui;min-height:48px}
+.tb .meta{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:6px;padding:8px 10px 8px 12px;font-size:11px;color:var(--muted);min-width:0}
+.tb .cnt{white-space:nowrap;padding-left:4px}
+.sq{display:inline-flex;align-items:center;justify-content:center;width:32px;height:30px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);margin-right:5px;font:15px/1 system-ui;position:relative;flex:none}
+.sq.more{font-size:18px;font-weight:900}
+.sq.on{background:var(--blue-bg);box-shadow:inset 0 -3px 0 var(--shadow)}
+.sq.nw{outline:2px dashed var(--blue);outline-offset:2px}
+.sq.wide{width:auto;padding:0 6px;gap:4px}
+.sq .t{font:800 11px system-ui}
+.bdg{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 3px;display:inline-flex;align-items:center;justify-content:center;font:800 10px/1 system-ui;background:var(--bdg);color:#fff;border:1px solid var(--ink)}
+.bdg.blue{background:var(--shadow)}
+.bdg.dot{min-width:10px;width:10px;height:10px;padding:0;top:-4px;right:-4px;background:var(--dot)}
+.bdg.dot.red{background:var(--bdg)}
+.tip{display:inline-block;background:var(--ink);color:var(--paper);font-size:11.5px;padding:4px 7px;max-width:100%;overflow-wrap:anywhere}
+/* ── le petit panneau sous un carré (lc-cr-pop) ── */
+.demo{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0}
+.strip{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:6px;border:2px solid var(--ink);border-left-style:dashed;background:var(--paper);padding:7px 4px 7px 10px;max-width:100%;font-size:11px;color:var(--muted)}
+.pop{width:100%;max-width:360px;border:2px solid var(--ink);background:var(--paper);box-shadow:5px 5px 0 var(--shadow);display:flex;flex-direction:column;min-width:0;font-size:13.5px}
+.pop.w{max-width:560px}
+.ph{display:flex;align-items:baseline;gap:8px;padding:10px 12px 6px;border-bottom:1px solid var(--ink);min-width:0}
+.ph h3{margin:0;font-size:1rem;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.ph h3 small{margin-left:6px;font-weight:500;color:var(--muted);font-size:12px}
+.ph .x{margin-left:auto;flex:none;width:30px;height:28px;border:1px solid var(--ink);display:grid;place-items:center;font-size:13px}
+.pb{padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--ink)}
+.li{display:flex;align-items:baseline;gap:8px;padding:6px 8px;border:1px solid var(--ink);background:var(--paper);min-width:0}
+.li>b,.li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap;flex:none}
+.li.on{box-shadow:inset 4px 0 0 var(--shadow)}
+.li.ml>span{white-space:normal}
+.grpl{margin:6px 0 0;font:800 11px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.in{border:2px solid var(--ink);background:var(--field);color:var(--ink);padding:6px 8px;min-width:0;width:100%;font:inherit}
+.btn{display:inline-block;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:700 12.5px system-ui;padding:5px 9px;min-width:0}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--ink)}
+.btn.lk{border-color:transparent;text-decoration:underline;color:var(--blue);padding-inline:2px}
+.btn.dg{border-color:var(--red);color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1.5px solid var(--ink);padding:2px 7px;font-size:12.5px;background:var(--paper);white-space:nowrap}
+.chip.on{background:var(--blue-bg);border-color:var(--blue);color:var(--blue-ink);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;border:2px solid var(--ink);width:max-content;max-width:100%}
+.seg span{padding:4px 9px;border-right:1.5px solid var(--ink);font-size:13px}.seg span:last-child{border-right:0}
+.seg .on{background:var(--blue);color:#fff;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.stats>div{border:1px solid var(--ink);padding:6px 8px;min-width:0}
+.stats b{font-size:1.3rem;display:block}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center;font-size:12.5px}
+.bar{height:12px;border:1px solid var(--ink);background:var(--paper)}.bar i{display:block;height:100%;background:var(--shadow)}
+.bar i.lo{background:var(--dot)}
+.chk{display:flex;gap:6px;align-items:flex-start;font-size:13px}
+.chk i{font-style:normal;flex:0 0 auto}
+.path{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px}
+.path span{border:1px solid var(--ink);padding:1px 6px;background:var(--paper)}.path .c{background:var(--yel-bg);font-weight:700}
+.kbd{display:inline-block;border:1.5px solid var(--ink);border-bottom-width:3px;padding:0 5px;font:700 11.5px ui-monospace,monospace;background:var(--paper);white-space:nowrap}
+.quote{border-left:4px solid var(--shadow);padding:6px 10px;font:italic 15px/1.45 Georgia,serif;background:var(--grey-bg);margin:0}
+.warn{border:2px solid var(--org);background:var(--org-bg);padding:6px 8px;font-size:13px}
+.okl{border:2px solid var(--green);background:var(--green-bg);padding:6px 8px;font-size:13px}
+.banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--yel-bg);border:2px solid var(--ink);padding:6px 10px;font-size:13px;font-weight:700}
+.toast{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:8px 12px;font-size:13px;box-shadow:3px 3px 0 var(--shadow);flex-wrap:wrap}.toast b{text-decoration:underline}
+/* une fenêtre de l'app, très simplifiée */
+.app{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);min-width:0;overflow:hidden}
+.apph{background:var(--ink);color:var(--paper);font:700 12px system-ui;padding:6px 10px;display:flex;gap:10px;flex-wrap:wrap}
+.appb{padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:0}
+.prow{display:flex;gap:8px;align-items:center;border:1px solid var(--ink);padding:5px 7px;min-width:0}
+.prow .ph0{width:30px;height:30px;border:1px solid var(--ink);flex:none;background:repeating-linear-gradient(45deg,var(--grey-bg) 0 4px,var(--paper) 4px 8px)}
+.prow div{min-width:0}.prow small{color:var(--muted);display:block}
+.blur{filter:blur(5px);user-select:none}
+.liv{font-style:italic;color:var(--muted)}
+/* réglages : la liste des boutons */
+.order{display:flex;flex-direction:column;min-width:0}
+.orow{display:grid;grid-template-columns:16px 24px 18px 26px minmax(0,1fr) auto;gap:7px;align-items:center;border:1.5px solid var(--ink);border-top-width:0;padding:6px 9px;background:var(--paper);font-size:13px}
+.orow:first-child{border-top-width:1.5px}
+.orow.nw{background:var(--blue-bg)}
+.orow b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.orow .n{font:800 11px ui-monospace,monospace;color:var(--muted)}
+.orow .g{color:var(--muted)}
+.tag{font:700 10px system-ui;border:1.5px solid var(--blue);color:var(--blue-ink);background:var(--blue-bg);padding:1px 4px;white-space:nowrap}
+.tag.o{border-color:var(--org);color:var(--org);background:var(--org-bg)}
+.tag.g{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+@media (max-width:600px){.orow{grid-template-columns:14px 18px 24px minmax(0,1fr)}.orow .n,.orow .g{display:none}}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tools .in{flex:1 1 180px;width:auto}
+/* téléphone 390 */
+.phone{width:390px;max-width:100%;border:3px solid var(--ink);background:var(--bg);margin:0 auto;overflow:hidden;box-shadow:6px 6px 0 var(--shadow)}
+.phone .ptop{display:flex;align-items:center;gap:6px;background:var(--paper);border-bottom:2px solid var(--ink);padding:8px;min-width:0}
+.phone .ptop b{font:800 14px system-ui;margin-right:auto}
+.phone .sq{width:34px;height:32px;margin:0}
+.phone .pin{padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.phone .pop{max-width:none}
+.tblw{overflow-x:auto;max-width:100%}
+.tbl{border-collapse:collapse;width:100%;background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);font-size:13.5px}
+.tbl th,.tbl td{border:1.5px solid var(--ink);padding:6px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.tbl th{background:var(--grey-bg)}.tbl ul{margin:0;padding-left:18px}
+.never{border:3px solid var(--red);background:var(--red-bg);box-shadow:6px 6px 0 var(--ink);padding:12px 16px;margin:0;max-width:960px;overflow-wrap:anywhere}
+.never h3{margin:0 0 8px;color:var(--red);font-size:19px}.never ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.never li{font-weight:600;padding-left:28px;position:relative}.never li::before{content:"⛔";position:absolute;left:0}
+.deja{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;margin:0 0 14px}
+.deja>div{border:2px solid var(--ink);background:var(--paper);padding:7px 9px;font-size:13px;display:flex;gap:8px;align-items:flex-start;min-width:0}
+.deja .sq{margin:0}
+.deja div div{min-width:0;overflow-wrap:anywhere}
+.deja small{color:var(--muted);display:block}
+.found{border:2px solid var(--org);background:var(--org-bg);padding:10px 14px;max-width:960px;font-size:14px;box-shadow:4px 4px 0 var(--shadow)}
+.found h3{margin:0 0 6px;font-size:16px}
+.found ul{margin:0;padding-left:20px}.found li{margin:0 0 5px}
+.opt{border:2px solid var(--ink);padding:8px;background:var(--paper);display:flex;flex-direction:column;gap:6px;min-width:0}
+.opt h4{margin:0;font-size:14px}
+.moon svg{width:84px;height:84px;flex:none}
+.moonrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.moonrow>div{min-width:0;flex:1 1 160px}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:26px;align-items:start;margin-top:18px}
+.grid2>*{min-width:0}
+.card{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px;min-width:0;scroll-margin-top:60px}
+.card>h3{margin:0;font-size:18px;line-height:1.25;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.card>h3 .num{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 5px;background:var(--ink);color:var(--paper);font:800 14px system-ui}
+.card>h3 .ttl{min-width:0;overflow-wrap:anywhere}
+.badges{display:flex;flex-wrap:wrap;gap:5px}
+.badge.top{background:var(--yel-bg);border-color:var(--ink);color:var(--yel-ink)}
+.card .what{margin:0;font-size:14px}
+.card .where{margin:0;font:700 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.grp-sub{margin:8px 0 0;color:var(--muted);font-size:14px}
+.appb .w{border:1.5px solid var(--ink);padding:8px;display:flex;flex-direction:column;gap:5px;min-width:0;background:var(--paper)}
+.appb .w.nw,.nwbox{outline:2px dashed var(--blue);outline-offset:3px}
+.wh{display:flex;gap:8px;align-items:baseline;font-weight:800;font-size:13.5px;min-width:0}
+.wh small{margin-left:auto;color:var(--muted);font-weight:600;white-space:nowrap}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+.li.ml{align-items:flex-start}.li.ml>span{white-space:normal;overflow:visible}
+.li .act{margin-left:auto;display:flex;gap:4px;flex:none}
+.side{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px;min-width:0}
+@media (max-width:600px){.side{grid-template-columns:minmax(0,1fr)}}
+.smenu{display:flex;flex-direction:column;border:1.5px solid var(--ink);min-width:0}
+.smenu span{padding:4px 7px;border-bottom:1px solid var(--line);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smenu span:last-child{border-bottom:0}.smenu .on{background:var(--blue-bg);box-shadow:inset 3px 0 0 var(--shadow);font-weight:700}
+.smenu .nw{background:var(--blue-bg);color:var(--blue-ink);font-weight:700}
+.smenu .h{font:800 10.5px system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--grey-bg)}
+.frise{position:relative;height:56px;border:1.5px solid var(--ink);background:var(--paper);margin:4px 0;min-width:0}
+.frise .ax{position:absolute;left:0;right:0;bottom:16px;border-top:2px solid var(--ink)}
+.frise .ev{position:absolute;bottom:11px;width:10px;height:10px;margin-left:-5px;background:var(--blue);border:1.5px solid var(--ink)}
+.frise .yr{position:absolute;bottom:0;font:700 10px system-ui;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+.frise .gap{position:absolute;bottom:20px;top:4px;background:repeating-linear-gradient(45deg,var(--org-bg) 0 5px,var(--paper) 5px 10px);border:1.5px dashed var(--org);font:700 10.5px system-ui;color:var(--org);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.frise .band{position:absolute;top:4px;height:16px;font:700 10px/16px system-ui;padding:0 4px;color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:1px solid var(--ink)}
+.frise.tall{height:78px}
+.sheet{background:#fff;color:#111;border:1.5px solid #111;box-shadow:3px 3px 0 var(--shadow);padding:10px 12px;font-size:12.5px;min-width:0}
+.sheet h4{margin:0 0 6px;font-size:15px;border-bottom:2px solid #111;padding-bottom:3px}
+.sheet table{border-collapse:collapse;width:100%}.sheet td,.sheet th{border:1px solid #111;padding:3px 5px;text-align:left;font-size:12px;vertical-align:top}
+.sheet th{background:#eee}
+.sheet .box{display:inline-block;width:12px;height:12px;border:1.5px solid #111;vertical-align:-2px}
+.sheet .hand{color:#777;font-style:italic}
+.docimg{position:relative;aspect-ratio:4/3;border:1.5px solid var(--ink);background:repeating-linear-gradient(0deg,#efe6cf 0 17px,#e3d6b4 17px 18px);overflow:hidden;min-width:0}
+.docimg .zone{position:absolute;border:2.5px solid var(--blue);background:rgba(5,93,255,.12)}
+.docimg .zone b{position:absolute;top:-2px;left:-2px;background:var(--blue);color:#fff;font:800 11px system-ui;padding:0 5px}
+.docimg .zone.cur{border-color:var(--dot);background:rgba(232,89,12,.15)}.docimg .zone.cur b{background:var(--dot)}
+.docimg .ln{position:absolute;left:8%;right:8%;height:2px;background:#8a7a5a;opacity:.5}
+.mapbox{position:relative;aspect-ratio:16/9;border:1.5px solid var(--ink);overflow:hidden;min-width:0;background:linear-gradient(135deg,#dfe9d4,#cfdcc0)}
+.mapbox.old{background:repeating-linear-gradient(30deg,#e9dcc0 0 9px,#e2d2b0 9px 10px)}
+.mapbox .riv{position:absolute;left:-5%;right:-5%;top:55%;height:6px;background:#8fb3d9;transform:rotate(-8deg)}
+.mapbox .pin{position:absolute;transform:translate(-50%,-100%);font-size:20px;line-height:1}
+.mapbox .lbl{position:absolute;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);font-size:11px;padding:2px 5px;max-width:60%;box-shadow:2px 2px 0 var(--shadow)}
+.mapbox .fond{position:absolute;right:6px;top:6px;background:var(--ink);color:var(--paper);font:700 11px system-ui;padding:2px 6px}
+.slider{display:flex;align-items:center;gap:8px;font-size:12.5px;min-width:0}
+.slider .tr2{flex:1;height:6px;background:var(--grey-bg);border:1px solid var(--ink);position:relative;min-width:40px}
+.slider .tr2 i{position:absolute;top:-6px;width:14px;height:16px;background:var(--blue);border:1.5px solid var(--ink)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cols3>div{border:1.5px solid var(--ink);padding:5px 6px;min-width:0;font-size:12.5px}
+.cols3 b{display:block;font-size:12px;margin-bottom:3px}
+.cols3 ul{margin:0;padding-left:15px}
+@media (max-width:600px){.cols3{grid-template-columns:minmax(0,1fr)}}
+.cmp{width:100%;border-collapse:collapse;font-size:12.5px}
+.cmp th,.cmp td{border:1px solid var(--ink);padding:4px 6px;text-align:left;overflow-wrap:anywhere}
+.cmp th{background:var(--grey-bg)}
+.cmp td.lo{background:var(--org-bg);color:var(--org);font-weight:700}
+.cmp td.hi{background:var(--green-bg);color:var(--green);font-weight:700}
+.sig{font:italic 20px/1.1 Georgia,"Times New Roman",serif;border:1px solid var(--ink);padding:6px 6px 2px;background:var(--paper);min-width:0;text-align:center}
+.sig small{display:block;font:600 10.5px system-ui;color:var(--muted);margin-top:3px;font-style:normal}
+.sig.warn{border:2px solid var(--org);background:var(--org-bg)}
+.sigrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;position:relative}
+.flash{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);background:var(--yel-bg);padding:16px 10px;text-align:center;font:italic 26px Georgia,serif;min-width:0}
+.flash small{display:block;font:600 12px system-ui;color:var(--muted);font-style:normal;margin-top:4px}
+.boxes{display:flex;gap:4px;flex-wrap:wrap}.boxes span{border:1.5px solid var(--ink);padding:2px 6px;font-size:11.5px}
+.boxes span b{margin-left:3px}
+.board{position:relative;height:150px;border:1.5px solid var(--ink);background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/14px 14px,var(--paper);overflow:hidden;min-width:0}
+.pit{position:absolute;width:74px;padding:3px 4px;font-size:10.5px;line-height:1.2;color:#111;border:1px solid #111;box-shadow:2px 2px 0 rgba(0,0,0,.2)}
+.pit b{display:block;font-size:10px}
+.pit.y{background:#ffe97a}.pit.p{background:#ffc2d6}.pit.g{background:#bfeac2}.pit.b{background:#c4dcff}
+.board .axe{position:absolute;left:10px;right:10px;top:50%;border-top:2px solid var(--ink)}
+.spark{width:100%;height:auto;display:block;color:var(--blue)}
+.tree{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0}
+.tree .row{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.tree .n{border:1.5px solid var(--ink);padding:2px 5px;font-size:11px;background:var(--paper);white-space:nowrap}
+.tree .n.add{background:var(--green-bg);border-color:var(--green);color:var(--green);font-weight:700}
+.tree .n.gone{text-decoration:line-through;color:var(--muted);border-style:dashed}
+.tiles{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);background:var(--paper);position:relative;aspect-ratio:1.41/1;min-width:0}
+.tiles>div{border:1.5px dashed var(--muted);display:flex;align-items:flex-end;justify-content:flex-end;padding:3px;font:700 10.5px system-ui;color:var(--muted)}
+.tiles .over{position:absolute;inset:14% 12%;border:2px solid var(--ink);background:var(--blue-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:6px}
+.tiles .over b{font-size:15px}.tiles .over span{font-size:11px;color:var(--muted)}
+.ok{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+.gjeux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px}
+.gjeux>div{border:1.5px solid var(--ink);padding:6px;font-size:12.5px;min-width:0}
+.gjeux b{display:block;font-size:13px}
+.prof{display:flex;flex-wrap:wrap;gap:6px}
+.prof span{border:2px solid var(--ink);padding:4px 10px;font-weight:700;font-size:13px}
+.prof .on{background:var(--blue);color:#fff}
+.lnk{color:var(--blue);text-decoration:underline}
+.found2{border:2px solid var(--org);background:var(--org-bg);padding:10px 14px;max-width:960px;font-size:14px;box-shadow:4px 4px 0 var(--shadow);margin:0 0 14px}
+.found2 h3{margin:0 0 6px;font-size:16px}.found2 ul{margin:0;padding-left:20px}.found2 li{margin:0 0 5px}
+.toplist{columns:2 300px;column-gap:24px;margin:6px 0 0;padding-left:22px;font-size:14px}
+.toplist li{break-inside:avoid;margin:0 0 4px}
+.toplist a{color:var(--ink)}
+.mini{font-size:12px;color:var(--muted);margin:0}
+</style></head><body>
+<input type="radio" name="th" id="th-a" checked aria-label="Thème automatique"><input type="radio" name="th" id="th-l" aria-label="Thème clair"><input type="radio" name="th" id="th-d" aria-label="Thème sombre">
+<div class="theme"><label for="th-a">Auto</label><label for="th-l">☀️ Clair</label><label for="th-d">🌙 Sombre</label></div>
+<div class="wrap">
+<h1>💡 Des idées nouvelles, onglet par onglet</h1>
+<p class="sub">Maquette seulement : rien n’est fabriqué. 36 idées, rangées par onglet, chacune dessinée là où elle irait dans l’app. Pour chacune, j’ai revérifié dans le code (<code>assets/js</code>, <code>lib</code>, <code>assets/i18n/src</code>) qu’elle n’existe pas déjà ; ce qui existait en partie est marqué <span class="badge amp">en partie déjà là</span>. Les 15 plus utiles ont une ⭐.</p>
+<div class="rule"><b>Les règles, pour toutes les idées de cette page :</b><ul>
+<li>Rien ne part en ligne sur une personne vivante ou une fiche confidentielle. Aucune recherche de personnes sur internet.</li>
+<li>ADN : seulement les correspondances <b>déjà importées</b> ; l’app ne pousse jamais à faire un test (en France, les tests ADN « récréatifs » sont interdits).</li>
+<li>🔒 Mode consultation (kiosque) et invités du réseau de la maison : lecture seule, sans vivants ni fiches confidentielles.</li>
+<li>Tes réglages restent dans des clés <code>genealogie-*</code>, comme aujourd’hui.</li>
+<li>Pas de marque, de logo, ni de symbole politique ou religieux. Noms inventés : MAZAUD, LACOMBE, DURAND, VALOMBRE ; villages inventés : Valombre, Combelac.</li></ul></div>
+<div class="found2"><h3>🔍 Trouvé en vérifiant (ça change un peu les idées)</h3><ul>
+<li><b>🕳 Années blanches (n° 4)</b> : la « 🔎 Relecture de la fiche » signale déjà un trou de <b>plus de 30 ans</b> (« Rien entre 1851 et 1885 »). L’idée devient : un seuil plus fin, la bande sur la frise, et quoi chercher.</li>
+<li><b>🔀 Avant / après (n° 10)</b> : « ↔ Deux diagrammes à curseur (avant, après) » existe déjà, mais ne calcule pas les différences.</li>
+<li><b>⚖️ Comparer deux listes (n° 13)</b> : les Paniers ont déjà « ⇄ Comparer avec un autre panier… » (seulement ici / dans les deux / seulement là-bas). On reprend la même fenêtre pour les Listes.</li>
+<li><b>🖨 Feuille de terrain (n° 21)</b> : le Suivi des animaux a déjà une « 🖨 Fiche de terrain » à cases. La Battue ne l’a pas.</li>
+<li><b>💤 Pistes (n° 24)</b> : la liste range déjà « non faites d’abord, puis par date », sans dire l’âge des pistes.</li>
+<li><b>📆 Ce jour (n° 1)</b> : « Ce jour-là dans la famille » existe (les événements de la famille), pas pour <b>ton travail</b>.</li>
+<li><b>🏆 Palmarès (n° 32)</b> : les records sont gardés sous <code>lcnda-jeux-plateau-records</code> et <code>genealogie-jeux-memory-records</code>, sans nom de joueur.</li>
+<li>Aucune idée n’existait <b>en entier</b> : les 36 cartes restent.</li></ul></div>
+<div class="cap"><p><b>⭐ Le top 15</b></p><ol class="toplist"><li><a href="#i4">🕳 Les années blanches</a> <span class="muted">(n° 4)</span></li><li><a href="#i19">👪 Retrouver une famille par ses prénoms</a> <span class="muted">(n° 19)</span></li><li><a href="#i28">🧷 Le lien colle-t-il ?</a> <span class="muted">(n° 28)</span></li><li><a href="#i20">🧊 La relecture à froid</a> <span class="muted">(n° 20)</span></li><li><a href="#i24">💤 Pistes : celles qui dorment</a> <span class="muted">(n° 24)</span></li><li><a href="#i21">🖨 Battue : la feuille de terrain</a> <span class="muted">(n° 21)</span></li><li><a href="#i22">🃏 Atelier : réviser à petites doses</a> <span class="muted">(n° 22)</span></li><li><a href="#i13">⚖️ Comparer deux listes</a> <span class="muted">(n° 13)</span></li><li><a href="#i2">🧊 Les fiches oubliées</a> <span class="muted">(n° 2)</span></li><li><a href="#i27">🎲 Le contrôle au hasard</a> <span class="muted">(n° 27)</span></li><li><a href="#i11">🕰 Le fond qui suit l’année</a> <span class="muted">(n° 11)</span></li><li><a href="#i18">🔤 Phonétique d’Europe de l’Est</a> <span class="muted">(n° 18)</span></li><li><a href="#i1">📆 Ce jour dans ta recherche</a> <span class="muted">(n° 1)</span></li><li><a href="#i29">🌳 Deux branches côte à côte</a> <span class="muted">(n° 29)</span></li><li><a href="#i14">🏖 Rappels : tout décaler</a> <span class="muted">(n° 14)</span></li></ol></div>
+<nav class="sum"><a href="#g-tdb">🏠 Tableau de bord</a><a href="#g-pers">👤 Personnes (la fiche)</a><a href="#g-anim">🐾 Animaux</a><a href="#g-suivi">🐦 Suivi des animaux</a><a href="#g-docs">📄 Documents</a><a href="#g-cat">🎨 Catalogue raisonné</a><a href="#g-diag">📈 Diagrammes</a><a href="#g-carte">🗺 Carte</a><a href="#g-listes">📋 Listes</a><a href="#g-chrono">🕰 Chronologie</a><a href="#g-rech">🔎 Recherche</a><a href="#g-enq">🕵️ Enquêtes</a><a href="#g-fiches">📑 Fiches</a><a href="#g-paniers">🧺 Paniers</a><a href="#g-donnees">🗃 Données</a><a href="#g-adn">🧬 ADN</a><a href="#g-comp">⚖️ Comparaison</a><a href="#g-tresors">✨ Trésors de famille</a><a href="#g-jeux">🎲 Jeux</a><a href="#g-regl">⚙️ Réglages</a><a href="#choix">❓ À décider</a></nav>
+<h2 class="grp" id="g-tdb">01 · 🏠 Tableau de bord</h2><div class="grid2"><article class="card" id="i1"><h3><span class="num">1</span><span class="ttl">⭐ 📆 Ce jour dans ta recherche</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge new">nouveau widget</span></div>
+<p class="where">📍 Tableau de bord → ＋ Ajouter un widget</p>
+<p class="what">Un widget du Tableau de bord qui relit le <b>Journal des modifications</b> à la même date les années d’avant : « Il y a un an jour pour jour, tu ajoutais l’acte de mariage de Jean ». Ça motive, et ça fait remonter une piste oubliée.</p>
+<div class="app"><div class="apph">🏠 Tableau de bord</div><div class="appb wgrid">
+<div class="w"><div class="wh">⏰ Rappels proches <small>3</small></div><p class="s muted">Écrire à la mairie de Valombre…</p></div>
+<div class="w nw"><div class="wh">📆 Ce jour dans ta recherche <small>16 déc.</small></div>
+<div class="li ml"><b>2025</b><span>tu ajoutais l’acte de mariage de Jean MAZAUD et Anne LACOMBE</span></div>
+<div class="li ml"><b>2024</b><span>tu créais la fiche de Pierre DURAND (1798)</span></div>
+<div class="li ml"><b>2023</b><span>tu notais la piste « registres de Combelac, 1790-1802 » · <i>toujours ouverte</i></span></div>
+<span class="btn lk">Voir le journal →</span></div></div></div>
+<p class="old"><b>Existait déjà :</b> le Journal des modifications (Réglages) garde déjà tout ton travail fait à la main. Le carré « Ce jour-là dans la famille » (<code>app-carres-plus.js</code>) montre les <b>événements de la famille</b> à cette date, pas <b>ton travail</b> : c’est différent. Jamais en consultation (c’est ton carnet de travail).</p></article><article class="card" id="i2"><h3><span class="num">2</span><span class="ttl">⭐ 🧊 Les fiches oubliées</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge new">nouveau widget</span></div>
+<p class="where">📍 Tableau de bord → ＋ Ajouter un widget</p>
+<p class="what">Les personnes que tu n’as pas touchées depuis <b>2 ans et plus</b>, alors qu’il leur manque encore des actes. Tes ancêtres directs d’abord. Ça fait revenir les branches laissées de côté sans le vouloir.</p>
+<div class="app"><div class="apph">🏠 Tableau de bord</div><div class="appb">
+<div class="w nw"><div class="wh">🧊 Les fiches oubliées <small>5</small></div>
+<div class="li ml"><b>Louis DURAND</b><span class="muted">Sosa 6 · pas touchée depuis 3 ans · manque : décès</span></div>
+<div class="li ml"><b>Marie VALOMBRE</b><span class="muted">Sosa 13 · depuis 2 ans · manque : naissance, parents</span></div>
+<div class="li ml"><b>Antoine LACOMBE</b><span class="muted">Sosa 22 · depuis 4 ans · manque : mariage</span></div>
+<div class="chips"><span class="btn pri">Ouvrir la première</span><span class="btn">Pas maintenant (6 mois)</span></div></div></div></div>
+<p class="old"><b>Existait déjà :</b> les widgets du Tableau de bord et l’assistant « Que manque-t-il ? » (<code>heritage-research-gaps.js</code>). L’app ne garde pas la date où l’on <b>ouvre</b> une fiche : on prend la <b>dernière modification</b> du Journal des modifications. Rien de nouveau n’est enregistré.</p></article><article class="card" id="i3"><h3><span class="num">3</span><span class="ttl">🚪 Archives fermées bientôt</span></h3>
+<div class="badges"><span class="badge ext">prolonge le Planificateur de visite</span></div>
+<p class="where">📍 Listes → Planificateur de visite d’archives</p>
+<p class="what">Dans le Planificateur de visite d’archives, une vraie <b>date de fermeture</b> (travaux, congés d’été). Elle apparaît sur le Tableau de bord <b>3 semaines avant</b>, et te prévient si une visite prévue tombe dedans.</p>
+<div class="app"><div class="apph">📋 Listes › Planificateur de visite d’archives</div><div class="appb">
+<label class="s"><b>Horaires</b> <span class="muted">(texte libre, comme aujourd’hui)</span></label><input class="in" value="lun-ven 9 h – 17 h" aria-label="Horaires">
+<div class="nwbox" style="padding:6px"><label class="s"><b>🚪 Fermé</b> du</label><div class="chips"><input class="in" style="width:130px" value="04/08/2026" aria-label="Fermé du"><span class="s">au</span><input class="in" style="width:130px" value="22/08/2026" aria-label="Fermé au"></div></div></div></div>
+<div class="banner">🚪 Archives départementales fermées du 4 au 22 août · ta visite du 11 août tombe dedans <span class="btn">Déplacer la visite</span></div>
+<p class="old"><b>Existait déjà :</b> Listes → Planificateur de visite d’archives (<code>archive_visits</code>) avec sa feuille de mission. Les horaires y sont aujourd’hui en <b>texte libre</b> : l’app ne peut pas savoir qu’un centre est fermé.</p></article></div><h2 class="grp" id="g-pers">02 · 👤 Personnes (la fiche)</h2><div class="grid2"><article class="card" id="i4"><h3><span class="num">4</span><span class="ttl">⭐ 🕳 Les années blanches</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge amp">en partie déjà là</span><span class="badge ext">prolonge Relecture de la fiche</span></div>
+<p class="where">📍 Personnes → la fiche → bloc « 🕳 Années blanches »</p>
+<p class="what">Sur la fiche, les périodes de <b>15 ans ou plus sans aucun événement</b>, en bande sur la frise, avec ce qu’on pourrait chercher pour ces années-là (recensements, listes de tirage au sort, listes électorales). Tu vois tout de suite où sa vie a des trous.</p>
+<div class="app"><div class="apph">👤 Jean MAZAUD (1831 – 1902) › 🕳 Années blanches</div><div class="appb">
+<div class="frise"><div class="ax"></div>
+<i class="ev" style="left:4%"></i><i class="ev" style="left:22%"></i><i class="ev" style="left:28%"></i><i class="ev" style="left:72%"></i><i class="ev" style="left:96%"></i>
+<div class="gap" style="left:29%;width:42%">21 ans sans rien</div>
+<span class="yr" style="left:4%">1831</span><span class="yr" style="left:28%">1851</span><span class="yr" style="left:72%">1872</span><span class="yr" style="left:95%">1902</span></div>
+<p class="grpl">Pour 1851 – 1872, cherche :</p>
+<div class="chips"><span class="chip on">👪 Recensements 1856, 1861, 1866</span><span class="chip">🎖 Tirage au sort, classe 1851</span><span class="chip">🗳 Listes électorales</span><span class="chip">💍 Mariages des frères et sœurs</span></div>
+<span class="btn">＋ Ajouter une piste</span></div></div>
+<p class="old"><b>Existait déjà :</b> <b>trouvé en vérifiant :</b> la « 🔎 Relecture de la fiche » (<code>app-relecture-fiche.js</code>) signale déjà « Rien entre 1851 et 1885 (34 ans) », mais <b>seulement au-delà de 30 ans</b>, sans bande sur la frise ni idée de quoi chercher. Ici : un seuil plus fin (15 ans), la bande, et les sources de ces années.</p></article><article class="card" id="i5"><h3><span class="num">5</span><span class="ttl">🧒 La biographie « pour un enfant »</span></h3>
+<div class="badges"><span class="badge ext">prolonge 📖 Biographie</span></div>
+<p class="where">📍 Personnes → la fiche → 📖 Biographie</p>
+<p class="what">Un 3e ton à côté de « Neutre » et « Chaleureux » : phrases courtes, mots simples, pour lire l’histoire d’un ancêtre à un petit-enfant.</p>
+<div class="app"><div class="apph">👤 Jean MAZAUD › 📖 Biographie</div><div class="appb">
+<p class="grpl">Longueur</p><div class="seg"><span>Courte</span><span class="on">Normale</span><span>Détaillée</span></div>
+<p class="grpl">Ton</p><div class="seg"><span>Neutre</span><span>Chaleureux</span><span class="on">🧒 Pour un enfant</span></div>
+<p class="quote">Jean est né il y a très longtemps, en 1831, dans un petit village qui s’appelle Valombre. Son papa faisait du pain. Quand Jean a grandi, il est devenu boulanger, lui aussi !</p></div></div>
+<p class="old"><b>Existait déjà :</b> 📖 Biographie (<code>heritage-biographie.js</code>) : longueurs Courte / Normale / Détaillée et tons Neutre / Chaleureux. Le ton « enfant » n’existe pas.</p></article></div><h2 class="grp" id="g-anim">02 · 🐾 Animaux</h2><div class="grid2"><article class="card" id="i6"><h3><span class="num">6</span><span class="ttl">📝 La feuille pour qui garde l’animal</span></h3>
+<div class="badges"><span class="badge ext">prolonge la fiche de l’animal</span></div>
+<p class="where">📍 Animaux → la fiche → 🖨 Imprimer ▾ → Feuille de garde</p>
+<p class="what">Une page à imprimer, à laisser au voisin ou à la famille pendant les vacances : repas, soins en cours, habitudes, peurs (l’orage…), vétérinaire. Tout vient des champs déjà remplis.</p>
+<div class="sheet"><h4>🐾 Pour garder Filou</h4><table>
+<tr><th>🍽 Repas</th><td>2 fois par jour, croquettes (1 verre)</td></tr>
+<tr><th>💊 Soins en cours</th><td>Gouttes dans l’oreille, le soir, jusqu’au 28/12</td></tr>
+<tr><th>🎾 Habitudes</th><td>Sort le matin vers 7 h · aime la balle rouge</td></tr>
+<tr><th>⚡ Peurs</th><td>L’orage et l’aspirateur : il se cache sous le lit</td></tr>
+<tr><th>🩺 Vétérinaire</th><td>Clinique des Combes</td></tr>
+<tr><th>📞 Pour me joindre</th><td class="hand">(à écrire à la main)</td></tr></table></div>
+<p class="old"><b>Existait déjà :</b> la fiche de l’animal (<code>heritage-pets.js</code>) a déjà Alimentation, Allergies, Vétérinaire, « Habitudes, jeux », Caractère, Vaccins et traitements. Son « 🖨 Imprimer » imprime la fiche entière (pedigree), pas une feuille de garde. Ton numéro de téléphone n’est pas enregistré : on l’écrit à la main.</p></article></div><h2 class="grp" id="g-suivi">02 · 🐦 Suivi des animaux</h2><div class="grid2"><article class="card" id="i7"><h3><span class="num">7</span><span class="ttl">🐦 Les premières arrivées de l’année</span></h3>
+<div class="badges"><span class="badge new">nouveau bloc</span></div>
+<p class="where">📍 Suivi des animaux → ＋ Ajouter un bloc</p>
+<p class="what">Pour chaque espèce, la date de la <b>première observation</b> de l’année, année après année (la première hirondelle, le premier hérisson), avec une petite courbe : ça avance ou ça recule ?</p>
+<div class="app"><div class="apph">🐾 Suivi des animaux › 🐦 Premières arrivées</div><div class="appb">
+<table class="cmp"><tr><th>Espèce</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th></tr>
+<tr><td>Hirondelle rustique</td><td>2 avr.</td><td>25 mars</td><td>21 mars</td><td class="hi">19 mars</td></tr>
+<tr><td>Hérisson</td><td>12 avr.</td><td>3 avr.</td><td>9 avr.</td><td>30 mars</td></tr></table>
+<svg class="spark" viewBox="0 0 300 70" role="img" aria-label="Hirondelle : 14 jours plus tôt en 4 ans"><polyline fill="none" stroke="currentColor" stroke-width="3" points="20,14 110,38 200,48 280,56"/><g fill="currentColor"><circle cx="20" cy="14" r="4"/><circle cx="110" cy="38" r="4"/><circle cx="200" cy="48" r="4"/><circle cx="280" cy="56" r="4"/></g></svg>
+<p class="s">🐦 Hirondelle : <b>14 jours plus tôt</b> qu’en 2023.</p></div></div>
+<p class="old"><b>Existait déjà :</b> Suivi des animaux : « 📊 Retours » (par animal bagué : sa première année et les années où on l’a revu) et « 🔔 Pas revu depuis… » (<code>heritage-suivi-audit.js</code>). Rien ne compare la <b>date d’arrivée</b> d’une espèce d’une année à l’autre.</p></article></div><h2 class="grp" id="g-docs">02 · 📄 Documents</h2><div class="grid2"><article class="card" id="i8"><h3><span class="num">8</span><span class="ttl">🎯 La visite commentée d’un document</span></h3>
+<div class="badges"><span class="badge ext">prolonge les zooms de l’Enquête photo</span></div>
+<p class="where">📍 Documents → un document → 🎯 Visite commentée</p>
+<p class="what">Tu poses des zones sur un acte (la signature, la mention en marge, le nom du parrain) avec une phrase chacune, puis ▶ : la vue zoome d’une zone à l’autre. C’est fait pour montrer un acte à la famille.</p>
+<div class="app"><div class="apph">📄 Acte de naissance de Jean MAZAUD › 🎯 Visite commentée</div><div class="appb">
+<div class="docimg"><i class="ln" style="top:18%"></i><i class="ln" style="top:30%"></i><i class="ln" style="top:42%"></i><i class="ln" style="top:54%"></i><i class="ln" style="top:66%"></i>
+<div class="zone" style="left:3%;top:10%;width:20%;height:56%"><b>1</b></div>
+<div class="zone cur" style="left:30%;top:36%;width:40%;height:14%"><b>2</b></div>
+<div class="zone" style="left:55%;top:76%;width:36%;height:16%"><b>3</b></div></div>
+<div class="li ml on"><b>2 / 3</b><span>Le parrain : Pierre DURAND, son oncle, boulanger.</span></div>
+<div class="chips"><span class="btn">◀</span><span class="btn pri">▶ Lecture</span><span class="btn">▶</span><span class="btn">＋ Une zone</span></div></div></div>
+<p class="old"><b>Existait déjà :</b> les « Vue d’ensemble et zooms » de l’Enquête photo (<code>heritage-enquete-photo-zooms.js</code>) posent déjà des cadres sur une image ; la « ▶ Visite guidée » du musée va d’<b>œuvre en œuvre</b>. Rien n’enchaîne les zones <b>d’un même document</b>. En consultation : on regarde la visite, on ne la modifie pas.</p></article></div><h2 class="grp" id="g-cat">02 · 🎨 Catalogue raisonné</h2><div class="grid2"><article class="card" id="i9"><h3><span class="num">9</span><span class="ttl">📅 Dater une œuvre sans date</span></h3>
+<div class="badges"><span class="badge new">nouveau</span></div>
+<p class="where">📍 Catalogue raisonné → une œuvre sans date</p>
+<p class="what">Pour une œuvre sans date, l’app propose une <b>fourchette</b> d’après les œuvres datées qui lui ressemblent (même technique, mêmes dimensions, même signature, même lieu), avec la liste de ces œuvres pour justifier. C’est une proposition, jamais écrite toute seule.</p>
+<div class="app"><div class="apph">🎨 Catalogue raisonné › Gabriel VALOMBRE › « Le moulin »</div><div class="appb">
+<div class="li"><b>Date</b><small>sans date</small></div>
+<div class="okl">📅 Probablement <b>entre 1885 et 1892</b> · d’après 4 œuvres qui lui ressemblent</div>
+<div class="li ml"><b>1886</b><span>« La rivière » · huile sur toile · 46 × 55 · signé en bas à droite</span></div>
+<div class="li ml"><b>1888</b><span>« Le pont » · huile sur toile · 46 × 55 · même signature</span></div>
+<div class="li ml"><b>1891</b><span>« Les Combes » · huile sur toile · même lieu peint</span></div>
+<div class="chips"><span class="btn pri">Noter « vers 1885 – 1892 »</span><span class="btn">Non merci</span></div></div></div>
+<p class="old"><b>Existait déjà :</b> le Catalogue raisonné (<code>heritage-artist-catalogue.js</code>) range déjà les œuvres par décennie, avec un groupe « Sans date ». Rien ne propose de date.</p></article></div><h2 class="grp" id="g-diag">03 · 📈 Diagrammes</h2><p class="grp-sub">Graphiques : rien de neuf de solide, les 46 statistiques couvrent déjà ce que j’imaginais.</p><div class="grid2"><article class="card" id="i10"><h3><span class="num">10</span><span class="ttl">🔀 Avant / après entre deux versions figées</span></h3>
+<div class="badges"><span class="badge amp">en partie déjà là</span><span class="badge ext">prolonge ↔ Deux diagrammes à curseur</span></div>
+<p class="where">📍 Diagrammes → un diagramme figé → 🔀 Comparer avec une autre version</p>
+<p class="what">On choisit deux versions 📌 figées d’un même diagramme : ce qui a été <b>ajouté</b> apparaît en vert, ce qui a <b>disparu</b> barré. Tu vois d’un coup d’œil ce qu’une année de recherche a changé.</p>
+<div class="app"><div class="apph">📈 Diagrammes › Arbre des ascendants › 🔀 Avant / après</div><div class="appb">
+<div class="chips"><span class="chip">📌 Figée le 3 janv. 2026</span><span class="s">→</span><span class="chip on">📌 Figée le 15 déc. 2026</span></div>
+<div class="tree"><div class="row"><span class="n">Louis D.</span><span class="n">Rose M.</span><span class="n add">＋ Antoine L.</span><span class="n add">＋ Marie V.</span></div>
+<div class="row"><span class="n">Pierre DURAND</span><span class="n">Anne LACOMBE</span></div><div class="row"><span class="n">Jean MAZAUD</span></div></div>
+<p class="s"><span class="ok">＋ 12 ancêtres</span> · <span class="ko">− 1 lien retiré</span> · 9 dates corrigées</p></div></div>
+<p class="old"><b>Existait déjà :</b> <b>trouvé en vérifiant :</b> « ↔ Deux diagrammes à curseur (avant, après) » existe déjà (<code>heritage-diagram-plus25.js</code>) : un rideau qu’on glisse entre deux diagrammes enregistrés. Il ne <b>calcule pas</b> les différences : ici, elles sont trouvées et coloriées toutes seules.</p></article></div><h2 class="grp" id="g-carte">04 · 🗺 Carte</h2><div class="grid2"><article class="card" id="i11"><h3><span class="num">11</span><span class="ttl">⭐ 🕰 Le fond qui suit l’année</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge ext">prolonge le mode Animation</span></div>
+<p class="where">📍 Carte → Mode C Animation → Options</p>
+<p class="what">En mode Animation, le fond change tout seul avec l’année : <b>Cassini</b> avant 1815, <b>état-major</b> jusqu’en 1900, puis ton fond habituel. Seulement des fonds <b>déjà dans l’app</b>.</p>
+<div class="app"><div class="apph">🗺 Carte</div><div class="appb"><div class="side">
+<div class="smenu"><span class="h">Mode</span><span>A Carte</span><span>B Superposition</span><span class="on">C Animation</span><span>D Itinéraire</span><span>E Cimetières</span><span class="h">Options</span><span class="nw">☑ 🕰 Le fond suit l’année</span></div>
+<div style="min-width:0;display:flex;flex-direction:column;gap:6px"><div class="mapbox old"><i class="riv"></i><span class="pin" style="left:30%;top:45%">📍</span><span class="pin" style="left:62%;top:70%">📍</span><span class="fond">Cassini (18e s.)</span></div>
+<div class="slider"><span>▶</span><div class="tr2"><i style="left:22%"></i></div><b>1792</b></div>
+<p class="mini">avant 1815 : Cassini · 1815 – 1900 : état-major · après : ton fond</p></div></div></div></div>
+<p class="old"><b>Existait déjà :</b> le mode « C Animation » de la Carte (<code>app-carte.js</code>) et les fonds anciens déjà là : « Carte de Cassini (18e s.) » et « Carte d’état-major (1820-1866) » (<code>app.js</code>). Aujourd’hui le fond reste le même pendant toute l’animation.</p></article><article class="card" id="i12"><h3><span class="num">12</span><span class="ttl">🥾 La carte de mes sorties</span></h3>
+<div class="badges"><span class="badge ext">prolonge Circuits et Planificateur</span></div>
+<p class="where">📍 Carte → Mode → 🥾 Mes sorties</p>
+<p class="what">Les centres d’archives, mairies et cimetières où <b>tu es vraiment allé</b>, avec la date et ce que tu y as trouvé. Un souvenir, et une aide pour ne pas refaire deux fois le même registre.</p>
+<div class="app"><div class="apph">🗺 Carte › 🥾 Mes sorties</div><div class="appb">
+<div class="mapbox"><i class="riv"></i><span class="pin" style="left:25%;top:40%">🏛</span><span class="pin" style="left:58%;top:72%">⛪</span><span class="pin" style="left:80%;top:35%">✝</span>
+<span class="lbl" style="left:30%;top:10%">🏛 Archives départementales · 11 août 2026 · 3 actes trouvés</span></div>
+<div class="li"><span>⛪ Mairie de Valombre</span><small>2 mai 2025 · rien</small></div>
+<div class="li"><span>✝ Cimetière de Combelac</span><small>2 mai 2025 · 2 tombes</small></div></div></div>
+<p class="old"><b>Existait déjà :</b> les visites cochées « ✓ Fait le… » et leur « 📝 Compte rendu » dans le Planificateur de visite d’archives, et les Circuits sur le terrain. Ils ne sont dessinés <b>nulle part</b> sur une carte.</p></article></div><h2 class="grp" id="g-listes">05 · 📋 Listes</h2><p class="grp-sub">Toutes les listes, Rappels, Signatures, Budget de recherche.</p><div class="grid2"><article class="card" id="i13"><h3><span class="num">13</span><span class="ttl">⭐ ⚖️ Comparer deux listes</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge amp">en partie déjà là</span><span class="badge ext">prolonge ⇄ Comparer des Paniers</span></div>
+<p class="where">📍 Listes → ⋯ → ⚖️ Comparer avec…</p>
+<p class="what">On pose deux listes ou deux filtres côte à côte : qui est dans l’une et pas dans l’autre. Par exemple, les Poilus qui n’ont pas encore de fiche matricule.</p>
+<div class="app"><div class="apph">📋 Listes › ⚖️ Comparer deux listes</div><div class="appb">
+<div class="chips"><span class="chip on">A · Poilus 14-18</span><span class="s">avec</span><span class="chip on">B · filtre « a une fiche matricule »</span></div>
+<div class="cols3"><div><b>Seulement dans A (7)</b><ul><li>Louis DURAND</li><li>Paul MAZAUD</li><li>…</li></ul></div><div><b>Dans les deux (12)</b><ul><li>Henri LACOMBE</li><li>…</li></ul></div><div><b>Seulement dans B (2)</b><ul><li>Émile VALOMBRE</li></ul></div></div>
+<span class="btn">🧺 Mettre les 7 dans un panier</span></div></div>
+<p class="old"><b>Existait déjà :</b> <b>trouvé en vérifiant :</b> les Paniers ont déjà « ⇄ Comparer avec un autre panier… » avec ces 3 colonnes (<code>app-paniers.js</code>). Les <b>Listes</b> et leurs filtres ne l’ont pas : on reprend la même fenêtre.</p></article><article class="card" id="i14"><h3><span class="num">14</span><span class="ttl">⭐ 🏖 Rappels : tout décaler</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge ext">prolonge Rappels</span></div>
+<p class="where">📍 Listes → ⏰ Rappels</p>
+<p class="what">« Je pars 3 semaines » : tous les rappels de la période sont reportés d’un coup, et reviennent à ton retour au lieu de s’empiler en retard.</p>
+<div class="app"><div class="apph">📋 Listes › ⏰ Rappels</div><div class="appb">
+<div class="chips"><span class="btn">＋ Rappel</span><span class="btn pri">🏖 Je pars…</span></div>
+<div class="pop" style="max-width:none;box-shadow:none"><div class="ph"><h3>🏖 Je pars</h3><span class="x">✕</span></div><div class="pb">
+<div class="chips"><span class="s">du</span><input class="in" style="width:120px" value="20/12/2026" aria-label="Départ"><span class="s">au</span><input class="in" style="width:120px" value="10/01/2027" aria-label="Retour"></div>
+<p class="s"><b>6 rappels</b> tombent pendant ton absence. Ils seront décalés de 3 semaines.</p>
+<div class="li"><span>Écrire à la mairie de Valombre</span><small>22 déc. → 12 janv.</small></div></div>
+<div class="pf"><span class="btn pri">Décaler les 6</span><span class="btn lk">↶ Annuler après</span></div></div></div></div>
+<p class="old"><b>Existait déjà :</b> Listes → Rappels (<code>app-listes.js</code>) : ＋ Rappel, filtres par échéance et catégorie. Pas de report groupé : il faut changer chaque date à la main.</p></article><article class="card" id="i15"><h3><span class="num">15</span><span class="ttl">✍️ Une signature au fil de la vie</span></h3>
+<div class="badges"><span class="badge ext">prolonge la liste Signatures</span></div>
+<p class="where">📍 Listes → ✍️ Signatures → une personne</p>
+<p class="what">Toutes les signatures d’une même personne, rangées par date sur une ligne : on voit la main qui change avec l’âge, et ça aide à repérer un <b>homonyme</b>.</p>
+<div class="app"><div class="apph">📋 Listes › ✍️ Signatures › Jean MAZAUD</div><div class="appb">
+<div class="sigrow"><div class="sig">J. Mazaud<small>1853 · mariage</small></div><div class="sig">Jean Mazaud<small>1861 · témoin</small></div><div class="sig warn" style="font-family:cursive">I. Mazeau<small>1874 · ⚠ très différente</small></div><div class="sig" style="font-size:17px">J Mazaud<small>1899 · témoin</small></div></div>
+<div class="warn">⚠ La signature de 1874 ne ressemble pas aux autres : un homonyme ? <span class="lnk">Comparer en grand</span></div></div></div>
+<p class="old"><b>Existait déjà :</b> la liste « Signatures » (les signatures relevées dans les actes) et ⚖️ Comparaison → Images (rideau, différence). Rien ne montre <b>toutes</b> les signatures d’une personne dans l’ordre.</p></article><article class="card" id="i16"><h3><span class="num">16</span><span class="ttl">💶 Ce que coûte un ancêtre</span></h3>
+<div class="badges"><span class="badge ext">prolonge Budget de recherche</span></div>
+<p class="where">📍 Listes → 💶 Budget de recherche</p>
+<p class="what">Le budget divisé par les actes trouvés et par les ancêtres ajoutés, année par année. Ça aide à voir quels abonnements valent vraiment le coup.</p>
+<div class="app"><div class="apph">📋 Listes › 💶 Budget de recherche</div><div class="appb">
+<table class="cmp"><tr><th>Année</th><th>Dépensé</th><th>Actes trouvés</th><th>€ / acte</th><th>€ / ancêtre ajouté</th></tr>
+<tr><td>2024</td><td>240 €</td><td>31</td><td class="lo">7,74 €</td><td class="lo">20,00 €</td></tr>
+<tr><td>2025</td><td>180 €</td><td>45</td><td>4,00 €</td><td>12,00 €</td></tr>
+<tr><td>2026</td><td>95 €</td><td>38</td><td class="hi">2,50 €</td><td class="hi">5,00 €</td></tr></table>
+<p class="s">Par sorte : Abonnement 62 % · Acte payant 21 % · Déplacement aux archives 17 %</p></div></div>
+<p class="old"><b>Existait déjà :</b> Budget de recherche : dépenses par catégorie (Acte payant, Abonnement, Déplacement aux archives…) et son résumé. Le nombre d’actes et d’ancêtres vient du Journal des modifications. Pas de nom de site : c’est toi qui nommes tes dépenses.</p></article></div><h2 class="grp" id="g-chrono">06 · 🕰 Chronologie</h2><div class="grid2"><article class="card" id="i17"><h3><span class="num">17</span><span class="ttl">📚 Les chapitres d’une vie</span></h3>
+<div class="badges"><span class="badge ext">prolonge la frise de vie</span></div>
+<p class="where">📍 Chronologie → ＋ Un chapitre</p>
+<p class="what">Tu nommes des périodes à toi sur la frise (« Les années à Lyon », « Le service militaire », « Le veuvage ») : des bandes de couleur, reprises dans la biographie et les livres.</p>
+<div class="app"><div class="apph">🕰 Chronologie › Jean MAZAUD</div><div class="appb">
+<div class="frise tall"><div class="ax"></div>
+<span class="band" style="left:22%;width:12%;background:#2a7de1">Service militaire</span>
+<span class="band" style="left:36%;width:26%;background:#1a7f37;top:24px">Les années à Lyon</span>
+<span class="band" style="left:76%;width:20%;background:#7a5d00">Le veuvage</span>
+<i class="ev" style="left:3%"></i><i class="ev" style="left:35%"></i><i class="ev" style="left:62%"></i><i class="ev" style="left:76%"></i><i class="ev" style="left:96%"></i>
+<span class="yr" style="left:3%">1831</span><span class="yr" style="left:35%">1858</span><span class="yr" style="left:76%">1887</span><span class="yr" style="left:95%">1902</span></div>
+<span class="btn">＋ Un chapitre</span></div></div>
+<p class="old"><b>Existait déjà :</b> la Chronologie (<code>app-chronologie.js</code>) : frise de vie, frises parallèles, barres de vie. Le « Livre dont tu es le héros » des Trésors fabrique des chapitres pour <b>un jeu</b>, pas des périodes que tu nommes.</p></article></div><h2 class="grp" id="g-rech">07 · 🔎 Recherche</h2><div class="grid2"><article class="card" id="i18"><h3><span class="num">18</span><span class="ttl">⭐ 🔤 Phonétique d’Europe de l’Est</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge ext">prolonge « Toujours phonétique »</span></div>
+<p class="where">📍 Recherche → 🔎 Tout chercher → Options</p>
+<p class="what">Une 2e règle phonétique (Daitch-Mokotoff) pour les noms polonais, allemands, yiddish, où « Schmidt / Szmit / Smit » se ressemblent. À cocher, en plus de la règle française.</p>
+<div class="app"><div class="apph">🔎 Tout chercher</div><div class="appb">
+<input class="in" value="Schmidt" aria-label="Chercher">
+<div class="chips"><span class="chip on">✓ Phonétique française</span><span class="chip on">✓ 🔤 + Europe de l’Est</span></div>
+<div class="li"><b>Anna SZMIT</b><small>code 463000 · 1871</small></div>
+<div class="li"><b>Karl SCHMIDT</b><small>code 463000 · 1868</small></div>
+<div class="li"><b>Józef SMIT</b><small>code 463000 · 1902</small></div>
+<p class="mini">La règle française seule n’en trouvait qu’un.</p></div></div>
+<p class="old"><b>Existait déjà :</b> « Toujours phonétique » (liste des Personnes, <code>app.js</code>) et la phonétique de 🔎 Tout chercher (<code>lib/tout_chercher.php</code>, Soundex français). Aucune règle pour les noms d’Europe de l’Est. Tout se calcule sur ton ordinateur.</p></article><article class="card" id="i19"><h3><span class="num">19</span><span class="ttl">⭐ 👪 Retrouver une famille par ses prénoms</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge new">nouveau</span></div>
+<p class="where">📍 Recherche → 👪 Une famille par ses prénoms</p>
+<p class="what">On tape « Jean, Marie, Pierre, Anne » dans l’ordre : l’app trouve les couples dont les enfants portent cette suite de prénoms. Très utile pour reconnaître une famille dans un registre ou un relevé. Seulement dans ta généalogie, jamais en ligne.</p>
+<div class="app"><div class="apph">🔎 Recherche › 👪 Une famille par ses prénoms</div><div class="appb">
+<input class="in" value="Jean, Marie, Pierre, Anne" aria-label="Prénoms des enfants">
+<div class="chips"><span class="chip on">dans l’ordre</span><span class="chip">d’autres enfants entre deux, c’est permis</span></div>
+<div class="li ml on"><b>Jean MAZAUD × Anne LACOMBE</b><span class="muted">4 sur 4 · Jean 1853, Marie 1855, Pierre 1857, Anne 1860</span></div>
+<div class="li ml"><b>Pierre DURAND × Rose VALOMBRE</b><span class="muted">3 sur 4 · Jean, Marie, Anne</span></div></div></div>
+<p class="old"><b>Existait déjà :</b> Tout chercher sait chercher un prénom, un âge, un Sosa, mais pas une <b>suite de prénoms d’une fratrie</b>. En consultation, les familles avec des vivants n’apparaissent pas.</p></article></div><h2 class="grp" id="g-enq">08 · 🕵️ Enquêtes</h2><p class="grp-sub">Enquêtes, Battue, Atelier, Tableaux, Pistes. Enquête photo : rien de neuf de solide, tout y est déjà.</p><div class="grid2"><article class="card" id="i20"><h3><span class="num">20</span><span class="ttl">⭐ 🧊 La relecture à froid</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge ext">prolonge les enquêtes « En pause »</span></div>
+<p class="where">📍 Enquêtes → 🔍 Enquêtes → 🧊 Relecture à froid</p>
+<p class="what">Les enquêtes « En pause » depuis <b>6 mois et plus</b> te sont reproposées une à la fois : on relit le résumé, puis on choisit de la reprendre, la garder en pause ou la classer.</p>
+<div class="pop w" style="max-width:none"><div class="ph"><h3>🧊 Relecture à froid <small>1 / 3</small></h3><span class="x">✕</span></div><div class="pb">
+<p class="s"><b>Qui sont les parents de Louise VALOMBRE ?</b> · en pause depuis 8 mois</p>
+<p class="quote">Pas trouvée à Combelac. Peut-être née dans la commune voisine, vers 1835.</p>
+<div class="li"><span>📌 Dernière piste : registres de Valombre 1830-1840</span><small>pas faite</small></div></div>
+<div class="pf"><span class="btn pri">▶ Reprendre</span><span class="btn">⏸ Garder en pause</span><span class="btn">📦 Classer (Impasse)</span></div></div>
+<p class="old"><b>Existait déjà :</b> les états d’une enquête (En cours, En pause, Terminées, Impasse) dans 🕵️ Enquêtes (<code>app-enquetes.js</code>). Rien ne fait revenir une enquête en pause.</p></article><article class="card" id="i21"><h3><span class="num">21</span><span class="ttl">⭐ 🖨 Battue : la feuille de terrain</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge ext">prolonge la Feuille de mission</span></div>
+<p class="where">📍 Enquêtes → 🔦 Battue → 🖨 Feuille de terrain</p>
+<p class="what">Une grille vierge à imprimer par commune et par registre (année, cote, cases « vu / rien / trouvé »), à remplir aux archives au crayon, puis à recopier d’un clic dans la battue.</p>
+<div class="sheet"><h4>🔦 Battue · Valombre · Baptêmes, mariages, sépultures</h4><table>
+<tr><th>Année</th><th>Cote</th><th>Vu</th><th>Rien</th><th>Trouvé</th><th>Note</th></tr>
+<tr><td>1793</td><td class="hand">2 E 41</td><td><span class="box"></span></td><td><span class="box"></span></td><td><span class="box"></span></td><td></td></tr>
+<tr><td>1794</td><td></td><td><span class="box"></span></td><td><span class="box"></span></td><td><span class="box"></span></td><td></td></tr>
+<tr><td>1795</td><td></td><td><span class="box"></span></td><td><span class="box"></span></td><td><span class="box"></span></td><td></td></tr></table></div>
+<span class="btn">⌨ Recopier la feuille dans la battue</span>
+<p class="old"><b>Existait déjà :</b> la Battue a « 🖨 Imprimer », qui imprime la battue <b>telle qu’elle est</b> ; le Planificateur a sa Feuille de mission. <b>Trouvé en vérifiant :</b> le Suivi des animaux a déjà une « 🖨 Fiche de terrain » à cases (<code>heritage-suivi-audit.js</code>) : on reprend la même idée pour la Battue.</p></article><article class="card" id="i22"><h3><span class="num">22</span><span class="ttl">⭐ 🃏 Atelier : réviser à petites doses</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge ext">prolonge Mon glossaire</span></div>
+<p class="where">📍 Enquêtes → 📚 Atelier → 🃏 Réviser</p>
+<p class="what">Les mots et abréviations de « Mon glossaire » reviennent en petites cartes : ceux que tu rates reviennent plus souvent, ceux que tu sais s’espacent. Pour apprendre à lire les vieilles écritures.</p>
+<div class="app"><div class="apph">📚 Atelier › 🃏 Réviser</div><div class="appb">
+<div class="flash">dlle<small>Que veut dire… ?</small></div>
+<div class="chips"><span class="btn">😕 Je ne savais pas</span><span class="btn pri">🙂 Je savais</span></div>
+<div class="boxes"><span>À revoir aujourd’hui<b>12</b></span><span>Presque su<b>18</b></span><span>Su<b>40</b></span></div></div></div>
+<p class="old"><b>Existait déjà :</b> « Mon glossaire » de l’Atelier (<code>heritage-atelier-plus2.js</code>) explique tes mots au survol. Le « 🎓 Entraîner la lecture » (<code>lib/atelier_entrainer.php</code>) entraîne <b>l’ordinateur</b>, pas toi.</p></article><article class="card" id="i23"><h3><span class="num">23</span><span class="ttl">⏳ Tableaux : ranger les post-its en frise</span></h3>
+<div class="badges"><span class="badge ext">prolonge 🧮 Ranger automatiquement</span></div>
+<p class="where">📍 Enquêtes → 🧩 Tableaux → 🧮 Ranger</p>
+<p class="what">Un clic aligne tous les post-its qui ont une date sur une frise, dans l’ordre. Le mur d’enquête devient une chronologie.</p>
+<div class="app"><div class="apph">🧩 Tableaux › Les parents de Louise › 🧮 Ranger ▾</div><div class="appb">
+<div class="chips"><span class="chip">En grille</span><span class="chip">Par sorte</span><span class="chip">Par génération</span><span class="chip on">⏳ En frise</span></div>
+<div class="board"><i class="axe"></i>
+<div class="pit y" style="left:4%;top:12%"><b>1831</b>Naissance de Jean</div>
+<div class="pit p" style="left:28%;top:56%"><b>1853</b>Mariage à Combelac</div>
+<div class="pit g" style="left:52%;top:12%"><b>1861</b>Témoin, chez Pierre</div>
+<div class="pit b" style="left:76%;top:56%"><b>1902</b>Décès</div></div>
+<p class="mini">Les post-its sans date restent où ils sont. ↶ Annuler remet tout.</p></div></div>
+<p class="old"><b>Existait déjà :</b> « 🧮 Ranger automatiquement » des Tableaux (<code>heritage-boards-v4a.js</code>) : en grille, par sorte d’élément, ou les fiches par génération. Pas encore « par date ».</p></article><article class="card" id="i24"><h3><span class="num">24</span><span class="ttl">⭐ 💤 Pistes : celles qui dorment</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge ext">prolonge 📌 Pistes</span></div>
+<p class="where">📍 Enquêtes → 📌 Pistes</p>
+<p class="what">Les pistes que personne n’a touchées depuis longtemps remontent en haut avec leur âge (« ouverte il y a 14 mois »), pour les relancer ou les fermer. Rien ne se perd.</p>
+<div class="app"><div class="apph">📌 Pistes</div><div class="appb">
+<p class="grpl">💤 Elles dorment (3)</p>
+<div class="li ml"><span><b>Registres de Combelac 1790-1802</b><br><small class="muted" style="margin:0">ouverte il y a 14 mois · « Les parents de Louise »</small></span><span class="act"><span class="btn">↗ Relancer</span><span class="btn">✓ Fermer</span></span></div>
+<div class="li ml"><span><b>Écrire au notaire de Valombre</b><br><small class="muted" style="margin:0">ouverte il y a 9 mois</small></span><span class="act"><span class="btn">↗</span><span class="btn">✓</span></span></div>
+<p class="grpl">Les autres</p><div class="li"><span>Recensement 1866</span><small>il y a 3 semaines</small></div></div></div>
+<p class="old"><b>Existait déjà :</b> 📌 Pistes (<code>app-enquetes-six.js</code>) range déjà « les non faites d’abord, puis par date », avec « ✓ Marquer fait ». Elle ne dit pas <b>depuis combien de temps</b> une piste attend.</p></article></div><h2 class="grp" id="g-fiches">08 · 📑 Fiches</h2><div class="grid2"><article class="card" id="i25"><h3><span class="num">25</span><span class="ttl">🖼 Le panneau d’exposition</span></h3>
+<div class="badges"><span class="badge ext">prolonge 🧩 Impression en plusieurs feuilles</span></div>
+<p class="where">📍 Fiches → 🖨 Imprimer → 🖼 Panneau</p>
+<p class="what">Une fiche imprimée en grand (A2 ou A1), découpée en feuilles A4 à assembler, pour une cousinade ou une petite expo à la mairie.</p>
+<div class="app"><div class="apph">🖨 Imprimer › Jean MAZAUD › 🖼 Panneau</div><div class="appb">
+<div class="chips"><span class="chip on">A2 · 4 feuilles A4</span><span class="chip">A1 · 8 feuilles A4</span><span class="chip">recouvrement 1 cm</span></div>
+<div class="tiles"><div>1</div><div>2</div><div>3</div><div>4</div><div class="over"><b>Jean MAZAUD</b><span>1831 – 1902 · boulanger à Valombre</span><span>photo · frise · signature</span></div></div>
+<span class="btn">📐 Plan d’assemblage</span></div></div>
+<p class="old"><b>Existait déjà :</b> « 🧩 Impression en plusieurs feuilles » (<code>ext.tiledPrint</code>, <code>heritage-carte-v2b.js</code>) existe pour la Carte et l’Arbre décoratif. Pas pour une fiche. Pour une personne vivante ou confidentielle : on te demande avant, et jamais en consultation.</p></article></div><h2 class="grp" id="g-paniers">08 · 🧺 Paniers</h2><div class="grid2"><article class="card" id="i26"><h3><span class="num">26</span><span class="ttl">🧮 Ce que va coûter ce panier</span></h3>
+<div class="badges"><span class="badge ext">prolonge Paniers et Budget</span></div>
+<p class="where">📍 Paniers → un panier</p>
+<p class="what">Le total estimé des actes à commander dans le panier, d’après les prix que tu as déjà notés au Budget, avant d’envoyer les demandes.</p>
+<div class="app"><div class="apph">🧺 Paniers › À commander aux archives</div><div class="appb">
+<div class="li"><span>📜 Contrat de mariage (notaire)</span><small>≈ 4,00 €</small></div>
+<div class="li"><span>🎖 Registre matricule, photo</span><small>≈ 1,50 €</small></div>
+<div class="li"><span>📜 Copie d’acte de naissance (mairie)</span><small>gratuit</small></div>
+<div class="li on"><b>Total estimé</b><small><b>≈ 5,50 €</b></small></div>
+<p class="mini">D’après tes dépenses « Acte payant » du Budget de recherche. Rien n’est payé ici.</p>
+<span class="btn">✉ Lettres de demande</span></div></div>
+<p class="old"><b>Existait déjà :</b> les Paniers (<code>app-paniers.js</code>) font déjà « ✉ lettres de demande » ; le Budget a la catégorie « Acte payant ». Personne ne fait le total avant.</p></article></div><h2 class="grp" id="g-donnees">05 · 🗃 Données</h2><div class="grid2"><article class="card" id="i27"><h3><span class="num">27</span><span class="ttl">⭐ 🎲 Le contrôle au hasard</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge new">nouveau</span></div>
+<p class="where">📍 Données → 🎲 Contrôle au hasard</p>
+<p class="what">5 éléments d’un thème tirés au sort, à revérifier contre leur source. C’est la méthode des archivistes pour juger la qualité d’une saisie sans tout relire.</p>
+<div class="app"><div class="apph">🗃 Données › 🎲 Contrôle au hasard</div><div class="appb">
+<div class="chips"><span class="chip on">Mariages</span><span class="chip">5 tirés au sort</span><span class="btn">🎲 Retirer</span></div>
+<div class="li"><span>Jean MAZAUD × Anne LACOMBE · 1853</span><small class="ok">✓ conforme</small></div>
+<div class="li"><span>Pierre DURAND × Rose VALOMBRE · 1829</span><small class="ok">✓ conforme</small></div>
+<div class="li"><span>Louis DURAND × Marie VALOMBRE · 1858</span><small class="ko">✗ date fausse</small></div>
+<div class="li"><span>Antoine LACOMBE × Jeanne MAZAUD · 1841</span><small>? pas de source</small></div>
+<div class="okl">3 sur 4 justes · sur 5, c’est une indication, pas une preuve.</div></div></div>
+<p class="old"><b>Existait déjà :</b> « ✅ Contrôle de la base » (<code>heritage-controle.js</code>) cherche les incohérences par des <b>règles</b> (âges, dates). Ici on revérifie <b>à la main, contre l’acte</b>. Pas en consultation.</p></article></div><h2 class="grp" id="g-adn">08 · 🧬 ADN</h2><div class="grid2"><article class="card" id="i28"><h3><span class="num">28</span><span class="ttl">⭐ 🧷 Le lien colle-t-il ?</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge ext">prolonge 📍 Placer un cousin</span></div>
+<p class="where">📍 ADN → 📍 Placer un cousin</p>
+<p class="what">Pour une correspondance <b>déjà placée</b> dans l’arbre, on compare les cM partagés avec le lien de parenté de l’arbre. Une alerte s’affiche si c’est très improbable (erreur d’arbre ou mauvaise branche). Seulement avec les données <b>déjà importées</b>.</p>
+<div class="app"><div class="apph">🧬 ADN › 📍 Placer un cousin › Paul LACOMBE</div><div class="appb">
+<p class="s"><b>212 cM</b> partagés · dans l’arbre : <b>cousin germain</b></p>
+<div class="slider"><span class="mini">0</span><div class="tr2" style="height:12px"><span style="position:absolute;left:24.7%;width:62.6%;top:0;bottom:0;background:var(--blue-bg);border-left:2px solid var(--blue);border-right:2px solid var(--blue)"></span><i style="left:13%;background:var(--dot)"></i></div><span class="mini">1 600</span></div>
+<p class="mini">Fourchette d’un cousin germain : 396 – 1 397 cM (Shared cM Project v4)</p>
+<div class="warn">⚠ <b>Très improbable.</b> 212 cM va mieux avec un cousin issu de germain (moyenne 229 cM). Vérifie le lien dans l’arbre.</div></div></div>
+<p class="old"><b>Existait déjà :</b> « 📍 Placer un cousin » (<code>heritage-dna.js</code>) dit déjà « 🎯 Déjà placée dans l’arbre : ancêtres communs… », mais ne vérifie pas que les cM collent. L’app ne propose jamais de faire un test : en France, les tests ADN « récréatifs » sont interdits.</p></article></div><h2 class="grp" id="g-comp">09 · ⚖️ Comparaison</h2><div class="grid2"><article class="card" id="i29"><h3><span class="num">29</span><span class="ttl">⭐ 🌳 Deux branches côte à côte</span></h3>
+<div class="badges"><span class="badge top">⭐ Top 15</span><span class="badge ext">prolonge ⚖️ Comparaison</span></div>
+<p class="where">📍 Comparaison → 🌳 Branches</p>
+<p class="what">Les chiffres de deux branches face à face : ancêtres connus, part sourcée, métiers, villages, âge au décès. Tu vois laquelle a le plus besoin de travail.</p>
+<div class="app"><div class="apph">⚖️ Comparaison</div><div class="appb">
+<div class="seg"><span>Personnes</span><span>Acte</span><span>Images</span><span class="on">🌳 Branches</span><span>🏘 Villages</span></div>
+<table class="cmp"><tr><th></th><th>Côté du père (MAZAUD)</th><th>Côté de la mère (LACOMBE)</th></tr>
+<tr><td>Ancêtres connus</td><td>48</td><td>31</td></tr>
+<tr><td>Avec une source</td><td class="hi">82 %</td><td class="lo">54 %</td></tr>
+<tr><td>Métiers</td><td>cultivateur, boulanger</td><td>tisserand, sabotier</td></tr>
+<tr><td>Villages</td><td>6</td><td>11</td></tr>
+<tr><td>Âge moyen au décès</td><td>61 ans</td><td>58 ans</td></tr></table>
+<p class="s">👉 La branche LACOMBE a le plus besoin de travail.</p></div></div>
+<p class="old"><b>Existait déjà :</b> ⚖️ Comparaison (<code>app-comparaison.js</code>) compare deux <b>personnes</b>, une personne et un <b>acte</b>, ou deux <b>images</b>. Pas deux branches.</p></article><article class="card" id="i30"><h3><span class="num">30</span><span class="ttl">🏘 Deux villages d’origine côte à côte</span></h3>
+<div class="badges"><span class="badge ext">prolonge la Fiche d’un village</span></div>
+<p class="where">📍 Comparaison → 🏘 Villages</p>
+<p class="what">Deux Fiches d’un village face à face : nombre d’habitants, métiers, familles de ta généalogie, registres disponibles.</p>
+<div class="app"><div class="apph">⚖️ Comparaison › 🏘 Villages</div><div class="appb">
+<table class="cmp"><tr><th></th><th>Valombre</th><th>Combelac</th></tr>
+<tr><td>Personnes de ta généalogie</td><td>64</td><td>27</td></tr>
+<tr><td>Familles</td><td>MAZAUD, DURAND</td><td>LACOMBE, VALOMBRE</td></tr>
+<tr><td>Métiers les plus vus</td><td>cultivateur</td><td>tisserand</td></tr>
+<tr><td>Registres que tu as vus</td><td class="hi">1700 – 1902</td><td class="lo">1790 – 1850</td></tr></table></div></div>
+<p class="old"><b>Existait déjà :</b> la Fiche d’un village (<code>heritage-lot10-voir-village.js</code>) montre un village à la fois. Les chiffres viennent de ta généalogie et de ce que la fiche a déjà.</p></article></div><h2 class="grp" id="g-tresors">09 · ✨ Trésors de famille</h2><div class="grid2"><article class="card" id="i31"><h3><span class="num">31</span><span class="ttl">📚 Les livres de sa jeunesse</span></h3>
+<div class="badges"><span class="badge ext">prolonge Les tubes de chaque époque</span></div>
+<p class="where">📍 Trésors → Découvrir → 📚 Les livres de sa jeunesse</p>
+<p class="what">Pour chaque ancêtre, ce qu’on lisait l’année de ses 15 ans : des <b>liens</b> vers les livres parus cette année-là. Seule l’année part dans le lien, jamais un nom.</p>
+<div class="app"><div class="apph">✨ Trésors › 📚 Les livres de sa jeunesse</div><div class="appb">
+<div class="li ml"><b>1846</b><span>Les 15 ans de Jean MAZAUD · <span class="lnk">Livres de 1846 ↗</span> · <span class="lnk">Romans parus en 1846 ↗</span></span></div>
+<div class="li ml"><b>1874</b><span>Les 15 ans d’Anne LACOMBE · <span class="lnk">Livres de 1874 ↗</span></span></div>
+<p class="mini">Des liens vers les catalogues publics de la bibliothèque nationale et vers l’encyclopédie libre, comme pour les chansons.</p></div></div>
+<p class="old"><b>Existait déjà :</b> « 🎶 Les tubes de chaque époque » (<code>heritage-tresors-lot21b.js</code>) : des liens seulement, vers les chansons et partitions de l’année. Les autres idées de Trésors sont dans la réponse d’avant.</p></article></div><h2 class="grp" id="g-jeux">🎲 Jeux</h2><div class="grid2"><article class="card" id="i32"><h3><span class="num">32</span><span class="ttl">🏆 Le palmarès de la famille</span></h3>
+<div class="badges"><span class="badge ext">prolonge les records des jeux</span></div>
+<p class="where">📍 Jeux → 🏆 Palmarès</p>
+<p class="what">Chacun choisit sa fiche avant de jouer, et un tableau réunit les victoires de tout le monde, tous jeux confondus.</p>
+<div class="app"><div class="apph">🎲 Jeux › 🏆 Palmarès</div><div class="appb">
+<table class="cmp"><tr><th>Joueur</th><th>Victoires</th><th>Meilleur jeu</th></tr>
+<tr><td>🥇 Léa DURAND</td><td>14</td><td>🃏 Memory des portraits</td></tr>
+<tr><td>🥈 Paul MAZAUD</td><td>11</td><td>♟ Échecs</td></tr>
+<tr><td>🥉 Hugo LACOMBE</td><td>6</td><td>🐎 Petits chevaux</td></tr></table>
+<p class="mini">🔒 Sur cet ordinateur seulement. Caché en consultation.</p></div></div>
+<p class="old"><b>Existait déjà :</b> les records des jeux (<code>app-jeu-plateau.js</code> : victoires, nulles, défaites, record avec la date) sont gardés dans ce navigateur, <b>sans le nom du joueur</b> ; le Memory dit « Joueur 1, Joueur 2 ». Les joueurs sont des vivants : leurs noms restent sur cet ordinateur.</p></article><article class="card" id="i33"><h3><span class="num">33</span><span class="ttl">🎲 Quel jeu ce soir ?</span></h3>
+<div class="badges"><span class="badge new">nouveau</span></div>
+<p class="where">📍 Jeux → en haut de l’onglet</p>
+<p class="what">On dit combien de joueurs, leurs âges et le temps qu’on a : l’app propose 3 jeux de l’onglet qui conviennent.</p>
+<div class="app"><div class="apph">🎲 Jeux › Quel jeu ce soir ?</div><div class="appb">
+<div class="chips"><span class="chip on">👥 4 joueurs</span><span class="chip on">🧒 de 7 à 75 ans</span><span class="chip on">⏱ 30 min</span></div>
+<div class="gjeux"><div><b>🐎 Petits chevaux</b>2 à 4 · tout âge</div><div><b>🃏 Memory des portraits</b>1 à 4 · dès 5 ans</div><div><b>🕵️ Qui est-ce ? des ancêtres</b>2 et plus · dès 7 ans</div></div></div></div>
+<p class="old"><b>Existait déjà :</b> chaque jeu dit déjà son nombre de joueurs (<code>players: {min, max}</code> dans <code>app-jeu-famille.js</code>). Il manque l’âge et la durée, et l’endroit qui choisit pour toi.</p></article></div><h2 class="grp" id="g-regl">10 · ⚙️ Réglages</h2><p class="grp-sub">Étiquettes, Accessibilité, Travail à deux. Successions : rien de neuf de solide, tout y est déjà.</p><div class="grid2"><article class="card" id="i34"><h3><span class="num">34</span><span class="ttl">🗂 Des groupes d’étiquettes</span></h3>
+<div class="badges"><span class="badge new">nouveau</span></div>
+<p class="where">📍 Réglages → 🏷 Étiquettes</p>
+<p class="what">Ranger les étiquettes dans des familles (« Lieux », « État de la recherche », « Projets ») au lieu d’une seule longue liste.</p>
+<div class="app"><div class="apph">⚙️ Réglages › 🏷 Étiquettes</div><div class="appb">
+<p class="grpl">📍 Lieux</p><div class="chips"><span class="chip">Valombre</span><span class="chip">Combelac</span></div>
+<p class="grpl">🔎 État de la recherche</p><div class="chips"><span class="chip">à vérifier</span><span class="chip">bloqué</span><span class="chip">fini</span></div>
+<p class="grpl">📁 Projets</p><div class="chips"><span class="chip">cousinade 2027</span><span class="chip">livre de famille</span></div>
+<p class="grpl">Sans groupe</p><div class="chips"><span class="chip">photo à scanner</span></div>
+<span class="btn">＋ Un groupe</span></div></div>
+<p class="old"><b>Existait déjà :</b> les étiquettes existent (filtre du Tableau de bord, listes…), mais en <b>une seule liste</b> : aucun groupe dans le code ni dans la base.</p></article><article class="card" id="i35"><h3><span class="num">35</span><span class="ttl">👵 Des profils à basculer</span></h3>
+<div class="badges"><span class="badge ext">prolonge Accessibilité</span></div>
+<p class="where">📍 Réglages → ♿ Accessibilité</p>
+<p class="what">« Moi » et « Mamie » : chaque profil garde ses réglages (gros texte, voix, grandes cibles…), et on passe de l’un à l’autre d’un clic quand quelqu’un d’autre s’assoit devant l’écran.</p>
+<div class="app"><div class="apph">⚙️ Réglages › ♿ Accessibilité</div><div class="appb">
+<div class="prof"><span>👤 Moi</span><span class="on">👵 Mamie</span><span>＋</span></div>
+<div class="li"><span>Taille du texte</span><small>150 %</small></div>
+<div class="li"><span>Grandes cibles</span><small>✓</small></div>
+<div class="li"><span>Lecture à voix haute</span><small>✓</small></div>
+<div class="li"><span>Une chose à la fois</span><small>✓</small></div></div></div>
+<p class="old"><b>Existait déjà :</b> Réglages → Accessibilité (<code>app-access.js</code>) : un seul jeu de réglages, gardé dans <code>genealogie-accessibilite</code>. Les profils iraient dans <code>genealogie-accessibilite-profils</code>, sur cet ordinateur.</p></article><article class="card" id="i36"><h3><span class="num">36</span><span class="ttl">📝 Un mot pour l’autre ordinateur</span></h3>
+<div class="badges"><span class="badge ext">prolonge Travail à deux</span></div>
+<p class="where">📍 Réglages → 👥 Travail à deux</p>
+<p class="what">Une petite note qui part <b>avec la synchronisation</b> (« J’ai fusionné les deux Pierre, vérifie ») et s’affiche à l’ouverture sur l’autre ordinateur.</p>
+<div class="app"><div class="apph">⚙️ Réglages › 👥 Travail à deux › 🔄 Deux ordinateurs</div><div class="appb">
+<label class="s"><b>📝 Un mot pour l’autre ordinateur</b></label>
+<input class="in" value="J’ai fusionné les deux Pierre DURAND, vérifie." aria-label="Un mot">
+<span class="btn pri">Synchroniser</span></div></div>
+<div class="toast">📝 Un mot de l’autre ordinateur (hier, 21 h) : J’ai fusionné les deux Pierre DURAND, vérifie. <b>✓ Lu</b></div>
+<p class="old"><b>Existait déjà :</b> Réglages → Travail à deux → « 🔄 Deux ordinateurs » (dossier partagé, synchroniser : <code>heritage-sauvegarde.js</code>). Le mot passe par cette synchronisation et rien d’autre : aucun nouveau chemin sur le réseau.</p></article></div>
+<section class="tr" id="choix"><h2>❓ À décider</h2><p class="sub">Le choix <span class="rec">conseillé</span> est celui que je ferais si tu ne dis rien.</p>
+<div class="tblw"><table class="tbl"><thead><tr><th>Sujet</th><th>Choix</th></tr></thead><tbody><tr><td>🕳 Années blanches : à partir de combien d’années</td><td><ul><li><span class="rec">15 ans, et la Relecture de la fiche passe aussi à 15 (une seule règle) (conseillé)</span></li><li>15 ans sur la fiche, la Relecture garde 30 ans</li><li>10 ans (plus de bandes, plus de bruit)</li><li>Réglable dans Réglages, 15 au départ</li></ul></td></tr><tr><td>🧊 Relecture à froid : après combien de temps en pause</td><td><ul><li><span class="rec">6 mois (conseillé)</span></li><li>3 mois</li><li>1 an</li></ul></td></tr><tr><td>💤 Pistes qui dorment : après combien de temps</td><td><ul><li><span class="rec">6 mois sans être touchée (conseillé)</span></li><li>3 mois</li><li>1 an</li></ul></td></tr><tr><td>🧊 Fiches oubliées : après combien de temps, et lesquelles</td><td><ul><li><span class="rec">2 ans sans modification, ancêtres directs d’abord (conseillé)</span></li><li>1 an</li><li>5 ans</li><li>Toutes les fiches, pas seulement les ancêtres</li></ul></td></tr><tr><td>🔤 Phonétique d’Europe de l’Est : quand</td><td><ul><li><span class="rec">Une case « + Europe de l’Est », éteinte au départ, en plus de la règle française (conseillé)</span></li><li>Toujours les deux règles ensemble</li><li>Seulement pour les noms qui ont l’air d’Europe de l’Est (sz, cz, w…)</li></ul></td></tr><tr><td>🕰 Le fond qui suit l’année : les seuils</td><td><ul><li><span class="rec">Cassini avant 1815, état-major de 1815 à 1900, puis ton fond habituel (conseillé)</span></li><li>Ajouter la carte IGN des années 1950 entre 1900 et 1960 (déjà dans l’app)</li><li>Seuils réglables</li></ul></td></tr><tr><td>🎲 Contrôle au hasard : combien d’éléments</td><td><ul><li><span class="rec">5 (rapide, une indication) (conseillé)</span></li><li>10</li><li>20 (plus sûr, plus long)</li></ul></td></tr><tr><td>🏆 Palmarès : où on le garde</td><td><ul><li><span class="rec">Sur cet ordinateur seulement (<code>genealogie-jeux-palmares</code>), joueurs choisis parmi les fiches, jamais en consultation ni dans la synchronisation (conseillé)</span></li><li>Un surnom libre au lieu d’une fiche (« Mamie »), sur cet ordinateur aussi</li></ul></td></tr><tr><td>👵 Profils d’accessibilité</td><td><ul><li><span class="rec">2 profils au départ, « Moi » et « Invité », sur cet ordinateur (<code>genealogie-accessibilite-profils</code>), bascule dans Réglages et dans le carré ♿ (conseillé)</span></li><li>Jusqu’à 5 profils</li><li>Demander le profil à chaque ouverture</li></ul></td></tr><tr><td>📝 Un mot pour l’autre ordinateur</td><td><ul><li><span class="rec">Seulement par la synchronisation qui existe (« 🔄 Deux ordinateurs »), effacé quand l’autre a cliqué « ✓ Lu » (conseillé)</span></li><li>Garder l’historique des mots</li></ul></td></tr><tr><td>⚖️ Comparer deux listes : où</td><td><ul><li><span class="rec">Dans Listes, la même fenêtre à 3 colonnes que « ⇄ Comparer » des Paniers (conseillé)</span></li><li>Passer par les Paniers (mettre chaque liste dans un panier, puis comparer)</li></ul></td></tr><tr><td>🏖 Tout décaler : comment</td><td><ul><li><span class="rec">Décaler chaque rappel de la durée de l’absence (les écarts restent) (conseillé)</span></li><li>Tout mettre au jour du retour</li></ul></td></tr><tr><td>🖼 Panneau d’exposition : la taille au départ</td><td><ul><li><span class="rec">A2, 4 feuilles A4 (conseillé)</span></li><li>A1, 8 feuilles A4</li></ul></td></tr><tr><td>📚 Livres de sa jeunesse</td><td><ul><li><span class="rec">Des liens seulement, comme les chansons (seule l’année part) (conseillé)</span></li><li>Une liste écrite dans l’app (plus de travail, sources à citer)</li></ul></td></tr><tr><td>🧒 Biographie pour un enfant</td><td><ul><li><span class="rec">Un 3e ton à côté de Neutre et Chaleureux (conseillé)</span></li><li>Une case à part « pour un enfant », avec n’importe quel ton</li></ul></td></tr></tbody></table></div></section>
+</div></body></html>
