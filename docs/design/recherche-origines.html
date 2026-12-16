@@ -1,0 +1,367 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retrouver ses origines</title><style>:root{--bg:#f4f5f7;--paper:#fff;--ink:#111;--muted:#555;--line:#d9dde4;--blue:#055dff;--blue-bg:#eef4ff;--blue-ink:#1a3d8f;--green:#1a7f37;--green-bg:#eaf6ee;--yel-bg:#fff8d6;--yel-ink:#7a5d00;--grey-bg:#f1f2f4;--shadow:#2a7de1;--bar:#141414;--bar-ink:#fff;--toast-bg:#111;--toast-ink:#fff;--field:#fff;--stage:#101010;--hl:#ffe14d}
+@media (prefers-color-scheme:dark){:root:not(:has(#th-l:checked)){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--line:#3a3f48;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel-bg:#2c2612;--yel-ink:#f0d276;--grey-bg:#262a31;--shadow:#2f5fb8;--bar:#000;--bar-ink:#eceef2;--toast-bg:#e8e8e8;--toast-ink:#111;--field:#15181c;--stage:#000;--hl:#ffd84a}}
+:root:has(#th-d:checked){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--line:#3a3f48;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel-bg:#2c2612;--yel-ink:#f0d276;--grey-bg:#262a31;--shadow:#2f5fb8;--bar:#000;--bar-ink:#eceef2;--toast-bg:#e8e8e8;--toast-ink:#111;--field:#15181c;--stage:#000;--hl:#ffd84a}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);margin:0;padding:28px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;overflow-x:hidden}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:21px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h2.grp{font-size:28px;margin:48px 0 0;padding:6px 12px;background:var(--ink);color:var(--bg);display:block}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px;max-width:960px}
+code{font-size:12.5px;background:var(--grey-bg);padding:0 3px;overflow-wrap:anywhere}
+body>input[name=th]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0}
+.theme{position:fixed;top:10px;right:10px;z-index:60;display:flex;border:2px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--shadow)}
+.theme label{padding:5px 9px;font:700 12px system-ui;cursor:pointer;border-right:1.5px solid var(--ink);color:var(--ink)}
+.theme label:last-of-type{border-right:0}
+#th-a:checked~.theme label[for=th-a],#th-l:checked~.theme label[for=th-l],#th-d:checked~.theme label[for=th-d]{background:var(--blue);color:#fff}
+.rule{background:var(--yel-bg);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:10px 14px;margin:0 0 14px;font-size:14px;max-width:960px;overflow-wrap:anywhere}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.sum a{background:var(--paper);border:2px solid var(--ink);padding:5px 9px;box-shadow:3px 3px 0 var(--shadow);color:var(--ink);text-decoration:none;font-size:13px;min-width:0}
+.tr{border-top:3px solid var(--ink);margin:40px 0 0;padding-top:14px}
+.badge{font:700 10.5px/1.2 system-ui;border:1.5px solid var(--ink);padding:3px 6px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.badge.new{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge.ext{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.cap{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:10px 14px;margin:0 0 16px;font-size:14px;max-width:960px;overflow-wrap:anywhere}
+.cap p{margin:0 0 5px}.cap ul{margin:2px 0 6px;padding-left:20px}.cap li{margin:0 0 4px}
+.exp{border-top:1.5px dashed var(--line);padding-top:6px;margin-top:6px}
+.rec{background:var(--green-bg);color:var(--green);border:1.5px solid var(--green);padding:0 5px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:22px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;align-items:start}
+.grid>*,.grid3>*{min-width:0}
+.lab{font:800 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin:0 0 6px}
+.app{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);min-width:0;overflow:hidden}
+.bar{background:var(--bar);color:var(--bar-ink);font:700 12px system-ui;padding:6px 10px;display:flex;gap:12px;flex-wrap:wrap}
+.bar-m{opacity:.75;font-weight:500}
+.back{display:flex;flex-wrap:wrap;gap:4px 10px;padding:8px 12px 0;font-size:13px}
+.back a{color:var(--blue);text-decoration:underline}
+.ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:6px 12px 10px;border-bottom:2px solid var(--ink)}
+.ph h4{margin:0;font-size:17px;min-width:0;overflow-wrap:anywhere}
+.ph-act{display:flex;gap:6px;flex-wrap:wrap}
+.body{padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.btn{display:inline-block;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:600 13px system-ui;padding:5px 9px;box-shadow:2px 2px 0 var(--shadow);min-width:0;cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--ink);color:#fff}
+.btn.big{font-size:17px;padding:10px 14px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fld{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-weight:600}
+.in{border:2px solid var(--ink);background:var(--field);padding:4px 8px;font-weight:400;min-width:0;overflow-wrap:anywhere;flex:1 1 160px}
+.chk{display:flex;gap:6px;align-items:flex-start}
+.range{flex:1 1 120px;height:10px;border:2px solid var(--ink);background:var(--field);display:block}.range i{display:block;height:100%;background:var(--blue)}
+.sw{display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);vertical-align:middle}
+.muted{color:var(--muted)}.s{font-size:12.5px;margin:0}
+.chip{border:1.5px solid var(--ink);padding:2px 7px;font-size:12.5px;background:var(--paper)}
+.chip.on{background:var(--blue-bg);border-color:var(--blue);color:var(--blue-ink);font-weight:700}
+.kinds{display:flex;gap:5px;flex-wrap:wrap}
+.seg{display:flex;flex-wrap:wrap;border:2px solid var(--ink);width:max-content;max-width:100%}
+.seg span{padding:4px 9px;border-right:1.5px solid var(--ink);font-size:13px}.seg span:last-child{border-right:0}
+.seg .on{background:var(--blue);color:#fff;font-weight:700}
+.newbox{border:2px solid var(--blue);background:var(--blue-bg);padding:8px;display:flex;flex-direction:column;gap:6px}
+.old-box{border:1.5px dashed var(--muted);padding:6px 8px;margin:0;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:6px}
+.memo{border-left:4px solid var(--ink);padding:2px 10px}.memo p{margin:0;font-style:italic}.memo small{color:var(--muted)}
+/* viewer stage (the 3D visit keeps white walls / black lines in both themes) */
+.stage{position:relative;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);background:#fff;overflow:hidden;color:#111}
+.v3{display:block;width:100%;height:auto}
+.lm-top{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;background:rgba(255,255,255,.96);border-bottom:2px solid #111;padding:5px 8px;font:12px system-ui;color:#111}
+.lm-t{display:flex;flex-direction:column;min-width:0}.lm-t span{color:#555}
+.lm-act{display:flex;gap:4px;flex-wrap:wrap}
+.lm-act span{border:1.5px solid #111;padding:2px 6px;background:#fff;font-size:11.5px}
+.lm-act .old{opacity:.6}.lm-act .nw,.mtop .nw{background:#055dff;color:#fff;border-color:#111;font-weight:700}
+.lm-cap{border-top:2px solid #111;background:#fff;color:#111;padding:6px 9px;font-size:12.5px;overflow-wrap:anywhere}
+.sheet{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;border-top:2px solid #111}
+.sheet-img{border-right:2px solid #111}.sheet-t{padding:8px;font-size:12.5px}.sheet-t h5{margin:0 0 4px;font-size:15px}.cart{margin:0 0 8px;color:#333}
+.stage .btn{background:#fff;color:#111;border-color:#111}.stage .btn.pri{background:#055dff;color:#fff}
+/* phone */
+.phone{width:min(390px,100%);border:3px solid var(--ink);background:var(--paper);box-shadow:6px 6px 0 var(--shadow);overflow:hidden;margin:0 auto}
+.phone .notch{height:22px;background:var(--bar);color:var(--bar-ink);font:600 11px system-ui;display:flex;justify-content:space-between;padding:3px 12px;gap:8px}
+.mtop{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:2px solid var(--ink);font-size:14px;gap:8px}
+.mtop .nw{border:1.5px solid var(--ink);padding:2px 7px}
+.pbody{padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.search{border:2px solid var(--ink);padding:8px;font-size:16px;background:var(--field)}
+.res{border:2px solid var(--ink);padding:8px;display:flex;flex-direction:column;gap:4px;box-shadow:2px 2px 0 var(--shadow)}.res small{color:var(--muted);overflow-wrap:anywhere}
+.zoom{background:#111}.zbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px;background:#fff;border-top:2px solid #111;color:#111}
+.easy{background:#000;color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:12px}.easy h5{font-size:27px;line-height:1.15;margin:0}.easy p{font-size:20px;margin:0}.easy .easy-k{font-size:13px;letter-spacing:.2em;font-weight:800}
+.easy .btn{background:#000;color:#fff;border-color:#fff;box-shadow:3px 3px 0 #5b93ff}
+.hint{border:2px solid var(--ink);background:var(--yel-bg);padding:8px;margin:0;font-weight:600}
+.hunt{display:flex;gap:6px;flex-wrap:wrap}.hunt span{border:2px solid var(--ink);padding:6px 8px;font-size:18px;min-width:44px;text-align:center}.hunt .got{background:var(--green-bg);border-color:var(--green);color:var(--green);font-size:15px}
+.polar{background:#fff;border:2px solid #111;padding:10px 10px 4px;box-shadow:4px 4px 0 var(--shadow)}.polar .v3{border:1.5px solid #111}.pol-t{font:13px Georgia,serif;color:#111;text-align:center;margin:8px 0 4px}
+/* printed pieces (use the paper colour like the atelier) */
+.poster,.ticket,.dip,.mapp,.pc,.frise{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);color:var(--ink)}
+.poster{padding:16px;font-family:Georgia,serif;text-align:center}.poster h5{font-size:28px;margin:4px 0}.pk{font:800 11px system-ui;letter-spacing:.2em;margin:0;color:var(--blue)}.pd{font-weight:700}
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) 84px;font-family:Georgia,serif}.tk-l{padding:12px;border-right:2px dashed var(--ink)}.tk-l h5{font-size:21px;margin:2px 0 8px}.tk-l p{margin:0 0 6px;overflow-wrap:anywhere}.tk-r{display:flex;flex-direction:column;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);gap:6px;font-family:system-ui}
+.dip{padding:18px;text-align:center;font-family:Georgia,serif}.dip h5{font-size:24px;margin:4px 0 10px}.dip p{margin:0 0 6px}
+.mapp,.frise,.pc{padding:10px}
+.atl{border:2px dashed var(--blue);background:var(--blue-bg);padding:10px;margin-top:14px}.atl p{margin:8px 0 0;font-size:13px;color:var(--blue-ink)}
+.toast{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--toast-bg);color:var(--toast-ink);border:2px solid var(--ink);padding:8px 12px;font-size:13.5px;margin:12px 0 0;box-shadow:3px 3px 0 var(--shadow);flex-wrap:wrap}.toast b{text-decoration:underline;white-space:nowrap}
+.tblw{overflow-x:auto;max-width:100%}
+.tbl{border-collapse:collapse;width:100%;background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);font-size:13.5px}
+.tbl th,.tbl td{border:1.5px solid var(--ink);padding:6px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.tbl th{background:var(--grey-bg)}.tbl ul{margin:0;padding-left:18px}
+@media (max-width:640px){body{padding:16px;padding-top:54px}.theme{top:8px;right:8px}h1{font-size:20px}h2{font-size:18px}.sheet{grid-template-columns:1fr}.sheet-img{border-right:0;border-bottom:2px solid #111}.tbl td:first-child{width:34%}}
+:root{--red:#b3261e;--red-bg:#fdecea;--org:#8a4b00;--org-bg:#fff1e0}
+@media (prefers-color-scheme:dark){:root:not(:has(#th-l:checked)){--red:#ff8a80;--red-bg:#3a1714;--org:#ffb366;--org-bg:#33240f}}
+:root:has(#th-d:checked){--red:#ff8a80;--red-bg:#3a1714;--org:#ffb366;--org-bg:#33240f}
+.badge.law{background:var(--yel-bg);color:var(--yel-ink);border-color:var(--yel-ink)}
+.kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.kb>div{border:2px solid var(--ink);background:var(--grey-bg);padding:6px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.kb h5{margin:0;font-size:12.5px;display:flex;justify-content:space-between;gap:4px}
+.kc{background:var(--paper);border:1.5px solid var(--ink);padding:5px 6px;font-size:12px;box-shadow:2px 2px 0 var(--shadow);overflow-wrap:anywhere}
+.kc small{display:block;color:var(--muted)}
+.kb .good{border-color:var(--green);background:var(--green-bg)}.kb .bad{border-color:var(--red);background:var(--red-bg)}.kb .wait{border-color:var(--org);background:var(--org-bg)}
+.kb .bad .kc{text-decoration:none}.kb .bad .kc b{text-decoration:line-through}
+.prog{height:16px;border:2px solid var(--ink);background:var(--field);display:flex}.prog i{display:block;height:100%}
+.tl{list-style:none;margin:0;padding:0 0 0 16px;border-left:3px solid var(--ink);display:flex;flex-direction:column;gap:7px}
+.tl li{position:relative;font-size:13px;overflow-wrap:anywhere}.tl li::before{content:"";position:absolute;left:-23px;top:3px;width:11px;height:11px;border:2px solid var(--ink);background:var(--paper)}
+.tl li.ok::before{background:var(--green)}.tl li.now::before{background:var(--blue)}
+.ck{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.ck li{display:flex;gap:6px;align-items:flex-start;font-size:13px;overflow-wrap:anywhere}
+.ck .b{flex:0 0 auto;width:15px;height:15px;border:2px solid var(--ink);display:inline-block;margin-top:2px;text-align:center;font:700 10px/11px system-ui}
+.ck .b.on{background:var(--blue);color:#fff;border-color:var(--ink)}
+.letter{background:var(--paper);border:1.5px solid var(--ink);padding:10px;font:13px Georgia,serif;overflow-wrap:anywhere}.letter p{margin:0 0 6px}
+.letter mark{background:var(--blue-bg);color:var(--blue-ink);padding:0 3px}
+.conf{display:inline-flex;gap:2px;vertical-align:middle}.conf i{width:9px;height:9px;border:1.5px solid var(--ink);display:inline-block}.conf i.on{background:var(--blue)}
+.pc2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:6px}
+.pc2>div{border:2px solid var(--ink);padding:6px;font-size:12.5px}.pc2 .pro{background:var(--green-bg);border-color:var(--green)}.pc2 .con{background:var(--red-bg);border-color:var(--red)}
+.pc2 ul{margin:2px 0 0;padding-left:16px}
+.legal{border:3px solid var(--ink);background:var(--yel-bg);box-shadow:5px 5px 0 var(--shadow);padding:10px 14px;font-size:14px;overflow-wrap:anywhere}
+.legal h3{margin:0 0 6px;font-size:16px}.legal p{margin:0 0 6px}
+.never{border:3px solid var(--red);background:var(--red-bg);box-shadow:6px 6px 0 var(--ink);padding:12px 16px;margin:18px 0;max-width:960px;overflow-wrap:anywhere}
+.never h3{margin:0 0 8px;color:var(--red);font-size:19px}.never ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.never li{font-weight:600;padding-left:28px;position:relative}.never li::before{content:"⛔";position:absolute;left:0}
+.never p{margin:10px 0 0}
+.out{background:var(--field);border:2px solid var(--ink);padding:8px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--ink)}.tabs span{padding:4px 9px;border:2px solid var(--ink);border-bottom:0;margin-right:-2px;font-size:12.5px;background:var(--grey-bg)}.tabs .on{background:var(--blue);color:#fff;font-weight:700}
+.warn{border:2px solid var(--org);background:var(--org-bg);padding:6px 8px;font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.okl{border:2px solid var(--green);background:var(--green-bg);padding:6px 8px;font-size:13px}
+.flyer{background:#fff;color:#111;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);font-family:Georgia,serif;max-width:520px}
+.flyer .fh{background:#111;color:#fff;text-align:center;padding:8px;font:800 20px system-ui;letter-spacing:.12em}
+.flyer .fb{padding:10px 12px;display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:10px;font-size:13px}
+.flyer .fb p{margin:0 0 5px}
+.strips{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:2px dashed #111}
+.strips span{writing-mode:vertical-rl;transform:rotate(180deg);font:11px system-ui;padding:6px 2px;border-right:1.5px dashed #111;height:118px;text-align:center;overflow:hidden;color:#111}
+.strips span:last-child{border-right:0}
+.card-img{border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);max-width:330px;width:100%;aspect-ratio:1/1;background:#f1e9d8;color:#111;display:flex;flex-direction:column;overflow:hidden}
+.card-img .ct{background:#111;color:#fff;font:800 15px system-ui;padding:8px 10px;letter-spacing:.04em}
+.card-img .cb{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px;font:12.5px Georgia,serif;min-height:0}
+.card-img .cf{border-top:2px solid #111;padding:6px 10px;font:700 12px system-ui;background:#fff}
+.mini{border:2px solid var(--ink);background:var(--paper);padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.dot{display:inline-block;width:10px;height:10px;border:1.5px solid var(--ink);vertical-align:middle;margin-right:3px}
+.ex{background:var(--green-bg);border:1.5px solid var(--green);color:var(--ink);padding:5px 8px;font-size:12.5px}
+.ex b{color:var(--green)}
+</style></head><body>
+<input type="radio" name="th" id="th-a" checked><input type="radio" name="th" id="th-l"><input type="radio" name="th" id="th-d">
+<div class="theme"><label for="th-a">Auto</label><label for="th-l">☀️ Clair</label><label for="th-d">🌙 Sombre</label></div>
+<div class="wrap">
+<h1>🧭 Retrouver ses origines ou un proche perdu · 📣 Préparer une annonce</h1>
+<p class="sub">Maquette (rien n’est codé). Deux demandes : <b>A.</b> un espace d’enquête très complet pour une personne née « sous X », adoptée ou placée (ASE), ou pour quelqu’un qui cherche un parent, un frère, une sœur ou un enfant perdu de vue, avec l’avancement (à faire, fait, bonnes pistes, fausses pistes…). <b>B.</b> depuis une enquête photo (ou ce dossier), fabriquer une annonce complète à poster soi-même sur un forum de généalogie, dans un groupe d’entraide ou en petite annonce. Noms inventés : MAZAUD, LACOMBE, DURAND, VALOMBRE.</p>
+<div class="rule"><b>Pour tout ce qui suit :</b> le dossier est <b>confidentiel d’office</b> ; les personnes vivantes retrouvées ne sont jamais publiées ; l’app ne contacte personne et ne publie rien : c’est toujours toi qui écris, poses ou postes. Supprimer = toast « ↶ Annuler ».</div>
+
+<section class="tr" id="deja"><h2>♻️ Existait déjà (vérifié dans le code) — on s’en sert au lieu de refaire</h2>
+<div class="tblw"><table class="tbl"><thead><tr><th>Ce qui existe</th><th>Où (fichiers)</th><th>Ce qu’on en refait ici</th></tr></thead><tbody>
+<tr><td>🕵️ <b>Enquêtes</b> : dossiers, pistes, pistes en colonnes, ✅ conclure, 🚫 recherches négatives (« rien trouvé », avec la cote et les années), 🗂 modèles d’enquête, 🖨 rapport d’enquête, ⏱ temps passé</td><td><code>app-enquetes.js</code>, <code>lib/enquetes_plus.php</code>, tables <code>investigations</code>, <code>investigation_items</code>, <code>investigation_negatives</code>, <code>investigation_time_log</code></td><td>Le dossier « origines » <b>est une enquête</b> faite à partir d’un nouveau <b>modèle d’enquête</b>. Les fausses pistes réutilisent les recherches négatives.</td></tr>
+<tr><td>🧩 <b>Page d’enquête à la carte</b> : blocs Question, Ce que je sais, Journal, 📊 Avancement… et blocs communs 🧷 Kanban (À faire / En cours / Fait), 📅 Échéancier (rappels), ✉️ Courriers (envoyé, reçu, relance + lettre type aux archives), ⚖ Confiance, 🔐 Bloc privé, 📎 Fichiers joints, 🧬 ADN, « Version à partager », arbre des hypothèses</td><td><code>heritage-enquete-perso.js</code>, <code>heritage-blocs-communs2.js</code>, <code>heritage-blocs-communs3.js</code></td><td>Le tableau à 6 colonnes = le Kanban existant avec 3 colonnes de plus. Les relances = l’Échéancier + les Rappels de l’app. Le registre des contacts = le bloc Courriers.</td></tr>
+<tr><td>⚖️ <b>Hypothèses à comparer</b> (« Jean né à Naves ou à Tulle ? »)</td><td><code>heritage-hypotheses.js</code>, table <code>hypotheses</code></td><td>Repris avec deux colonnes « pour / contre ».</td></tr>
+<tr><td>🗓 <b>Journal des recherches</b> (pour ne pas chercher deux fois au même endroit) ; 🔍 « Que manque-t-il ? »</td><td><code>heritage-journal.js</code>, <code>lib/research_journal.php</code>, <code>heritage-research-gaps.js</code></td><td>Le journal daté du dossier y est versé.</td></tr>
+<tr><td>🧬 <b>Onglet ADN</b> (masqué au départ), avec <b>mise en garde sur la loi française en tête</b> ; rien n’est envoyé ailleurs</td><td><code>heritage-dna.js</code>, <code>lib/dna.php</code></td><td>On y renvoie : pas de nouvel outil ADN.</td></tr>
+<tr><td>🧩 <b>Adoption</b> déjà connue : liens « adopté / adoptif / accueil » (foster) dans l’arbre et le GEDCOM (<code>ADOP</code>), adoption simple ou plénière dans les successions</td><td><code>heritage-links.js</code>, <code>heritage-successoral-outils.js</code></td><td>La filiation trouvée se range avec ces liens.</td></tr>
+<tr><td>🔐 <b>Mot de passe de la généalogie</b> + 📜 « Qui a vu quoi » ; 🔐 bloc privé (jamais en consultation, imprimé, exporté ni partagé)</td><td><code>app-verrou.js</code>, <code>lib/verrou.php</code>, <code>heritage-blocs-communs3.js</code></td><td>Le verrou en plus du dossier s’appuie dessus.</td></tr>
+<tr><td>🔎 <b>Enquête photo</b> : 🛡 Partager sans risque (visages des vivants floutés, noms des vivants, notes et journal retirés), 📋 Rapport d’expert « pour un musée, un archiviste, un forum d’entraide », ✉️ Demander à un cousin, comparer en ligne (on découpe, on floute, <i>la personne dépose elle-même</i>), lecture des métadonnées EXIF</td><td><code>heritage-enquete-photo-aides.js</code>, <code>heritage-enquete-photo-plus.js</code></td><td>« Préparer une annonce » part de là : même floutage, même règle « rien de privé ». <b>Ce qui manque :</b> texte court à coller (forum), Markdown/BBCode, image carrée, affiche à languettes, retrait des EXIF à l’export, suivi « où l’ai-je publiée ».</td></tr>
+<tr><td>📣 <b>« Avis de recherche (lettre aux cousins, remplie) »</b> dans les modèles du traitement de texte</td><td><code>heritage-traitement-texte-fusion.js</code> (clé <code>f_avis</code>)</td><td>Sa phrase d’ouverture sert de texte de départ à l’annonce.</td></tr>
+<tr><td>📐 <b>Atelier de mise en page</b> (<code>ext.layoutKit</code>, A4/A3, thèmes)</td><td><code>heritage-carte-v2b.js</code> (<code>ext.v2bToLayout.image</code>)</td><td>La carte et l’affiche y partent par le bouton 📐.</td></tr>
+</tbody></table></div>
+<p class="sub" style="margin-top:10px">Rien de trouvé pour « né sous X », « CNAOP », « ASE » ni pour un suivi des publications : c’est neuf.</p></section>
+
+<nav class="sum"><a href="#c1">🧭 1. La porte d’entrée</a><a href="#c2">🧷 2. Le tableau d’avancement</a><a href="#c3">📅 3. Frise et journal</a><a href="#c4">🏛 4. Démarches officielles</a><a href="#c5">✉️ 5. Lettres types</a><a href="#c6">🤝 6. Le secret de la mère</a><a href="#c7">📄 7. Ce que je sais</a><a href="#c8">🔦 8. Les pistes</a><a href="#c9">⚖️ 9. Hypothèses</a><a href="#c10">🧬 10. ADN : loi française</a><a href="#c11">📇 11. Contacts et courriers</a><a href="#c12">💛 12. Le côté émotionnel</a><a href="#c13">🔐 13. Confidentialité</a><a href="#c14">⛔ 14. Ce que l’outil ne fera jamais</a><a href="#c15">📣 15. Préparer une annonce</a><a href="#c16">📋 16. Texte, Markdown, BBCode</a><a href="#c17">🖼 17. Image carrée</a><a href="#c18">✂️ 18. Affiche à languettes</a><a href="#c19">🛡 19. Vérification avant export</a><a href="#c20">📌 20. Où l’ai-je publiée ?</a><a href="#choix">❓ À décider</a></nav>
+
+<h2 class="grp">A. 🧭 Retrouver ses origines / un proche perdu</h2>
+
+<section class="tr" id="c1"><h2>🧭 1. La porte d’entrée : « Quelle est ta situation ? » <span class="badge new">nouveau</span><span class="badge ext">existait déjà (en partie)</span></h2>
+<div class="cap"><p><b>Où :</b> 08 Enquêtes → « ＋ Nouvelle enquête » → modèle <b>« 🧭 Retrouver ses origines / un proche »</b> (les modèles d’enquête existent déjà). Aussi dans « Je veux… » : « retrouver mes parents de naissance ».</p><p>On choisit sa situation : le dossier se remplit avec les bonnes démarches, les bons blocs et une page d’explications simples. On peut changer plus tard.</p></div>
+<div class="grid"><div><p class="lab">Ordinateur · nouvelle enquête</p><div class="app"><div class="bar">LCNDA <span class="bar-m">08 Enquêtes › Nouvelle enquête</span></div><div class="ph"><h4>🧭 Retrouver ses origines / un proche</h4><div class="ph-act"><span class="btn">Annuler</span><span class="btn pri">Créer le dossier</span></div></div>
+<div class="body"><p class="s"><b>Quelle est ta situation ?</b></p>
+<div class="kinds"><span class="chip on">👶 Je suis né(e) « sous X »</span><span class="chip">🏡 J’ai été adopté(e)</span><span class="chip">🏠 J’ai été placé(e) (ASE)</span><span class="chip">👨‍👩‍👧 Je cherche un parent</span><span class="chip">👫 Je cherche un frère / une sœur</span><span class="chip">🧒 Je cherche mon enfant</span><span class="chip">❔ Autre</span></div>
+<div class="fld">Qui cherche ? <span class="in">Moi : Camille DURAND, née le 12/03/1979</span></div>
+<div class="fld">Lieu de naissance connu <span class="in">Limoges (Haute-Vienne)</span></div>
+<div class="newbox"><b>Ce qui sera prêt :</b><ul class="ck"><li><span class="b on">✓</span>6 démarches officielles (CNAOP, dossier ASE, maternité, acte intégral, Archives départementales, jugement)</li><li><span class="b on">✓</span>Tableau d’avancement, frise, journal</li><li><span class="b on">✓</span>Confidentiel d’office · 🔐 verrou proposé</li></ul></div></div></div></div>
+<div><p class="lab">Téléphone · 390 px</p><div class="phone"><div class="notch"><span>9:41</span><span>Enquêtes</span></div><div class="mtop"><b>🧭 Nouveau dossier</b><span class="nw">Créer</span></div><div class="pbody"><p class="s"><b>Quelle est ta situation ?</b></p><div class="list"><span class="btn pri">👶 Né(e) « sous X »</span><span class="btn">🏡 Adopté(e)</span><span class="btn">🏠 Placé(e) (ASE)</span><span class="btn">👨‍👩‍👧 Je cherche un proche</span></div><p class="s muted">Tout reste sur ton ordinateur. Rien n’est envoyé.</p></div></div></div></div></section>
+
+<section class="tr" id="c2"><h2>🧷 2. Le tableau d’avancement (6 colonnes) <span class="badge new">nouveau</span><span class="badge ext">Kanban existant, élargi</span></h2>
+<div class="cap"><p>Le bloc 🧷 Kanban existe déjà (À faire, En cours, Fait). Pour ce dossier, il a <b>6 colonnes</b> : À faire · En cours · ⏳ En attente de réponse · Fait · ✅ Bonnes pistes · ❌ Fausses pistes. On glisse les cartes (ou ← → au clavier).</p><ul><li>Une carte qui part en « Fausse piste » demande <b>pourquoi</b> (« dates incompatibles », « la personne a répondu non », « mauvaise commune »…) : la raison reste écrite, pour ne pas y revenir. Elle va aussi dans les 🚫 recherches négatives.</li><li>« En attente » affiche depuis combien de jours et la date de relance.</li><li>En haut : une <b>barre d’avancement</b> (démarches faites / prévues) et le nombre de pistes vivantes.</li></ul></div>
+<p class="lab">Ordinateur · le tableau</p><div class="app"><div class="bar">LCNDA <span class="bar-m">Enquêtes › 🧭 Origines de Camille · 🔐 confidentiel</span></div><div class="body">
+<div class="row" style="justify-content:space-between"><b>Avancement : 9 étapes sur 16</b><span class="muted s">3 pistes vivantes · 2 fausses pistes · 2 réponses attendues</span></div>
+<div class="prog" role="img" aria-label="56 % fait"><i style="width:44%;background:var(--green)"></i><i style="width:12%;background:var(--blue)"></i><i style="width:13%;background:var(--org)"></i></div>
+<p class="s muted"><span class="dot" style="background:var(--green)"></span>fait <span class="dot" style="background:var(--blue)"></span>en cours <span class="dot" style="background:var(--org)"></span>en attente <span class="dot"></span>à faire</p>
+<div class="kb">
+<div><h5>À faire <span>4</span></h5><div class="kc">Demander le jugement d’adoption<small>greffe du tribunal</small></div><div class="kc">Préparer les questions pour la rencontre</div></div>
+<div><h5>En cours <span>2</span></h5><div class="kc">Relire le dossier ASE reçu<small>12 pages sur 31</small></div></div>
+<div class="wait"><h5>⏳ En attente <span>2</span></h5><div class="kc">Demande au CNAOP<small>envoyée le 04/09 · 103 j · relance le 04/01</small></div><div class="kc">Archives de la maternité<small>envoyée le 20/11 · relance le 20/12</small></div></div>
+<div><h5>Fait <span>9</span></h5><div class="kc">Acte de naissance intégral reçu<small>02/09</small></div><div class="kc">Dossier ASE demandé et reçu<small>15/10</small></div></div>
+<div class="good"><h5>✅ Bonnes pistes <span>3</span></h5><div class="kc">Mère : 19 ans en 1979, région Limousin<small>éléments non identifiants · <span class="conf"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></small></div></div>
+<div class="bad"><h5>❌ Fausses pistes <span>2</span></h5><div class="kc"><b>Famille VALOMBRE de Tulle</b><small>Pourquoi : dates incompatibles (naissance de la fille en 1983)</small></div></div>
+</div></div></div></section>
+
+<section class="tr" id="c3"><h2>📅 3. La frise des étapes et le journal de chaque action <span class="badge new">nouveau</span><span class="badge ext">Journal existant</span></h2>
+<div class="cap"><p><b>La frise</b> montre les grandes étapes dans l’ordre (fait, maintenant, à venir). <b>Le journal</b> note <b>toute action avec sa date</b>, toute seule quand on déplace une carte, envoie un courrier ou reçoit une réponse ; on peut aussi écrire une ligne à la main. Le journal est versé dans le 🗓 Journal des recherches existant (partie confidentielle).</p></div>
+<div class="grid"><div><p class="lab">La frise</p><div class="mini"><ol class="tl"><li class="ok"><b>Juin 2026</b> · Décision de chercher, dossier créé</li><li class="ok"><b>Septembre</b> · Acte intégral reçu · demande au CNAOP envoyée</li><li class="ok"><b>Octobre</b> · Dossier ASE consulté au département</li><li class="now"><b>Maintenant</b> · Attente du CNAOP et de la maternité</li><li><b>Ensuite</b> · Jugement d’adoption, Archives départementales</li><li><b>Un jour, peut-être</b> · Préparer une rencontre</li></ol></div></div>
+<div><p class="lab">Le journal daté</p><div class="tblw"><table class="tbl"><thead><tr><th>Date</th><th>Action</th></tr></thead><tbody><tr><td>16/12/2026</td><td>⏳ Relance programmée : maternité (20/12)</td></tr><tr><td>20/11/2026</td><td>✉️ Lettre envoyée à la maternité (copie gardée)</td></tr><tr><td>15/10/2026</td><td>📄 Dossier ASE reçu (31 pages) → 4 éléments notés</td></tr><tr><td>02/10/2026</td><td>❌ Piste VALOMBRE abandonnée : dates incompatibles</td></tr><tr><td>04/09/2026</td><td>✉️ Demande au CNAOP envoyée en recommandé</td></tr></tbody></table></div></div></div></section>
+
+<section class="tr" id="c4"><h2>🏛 4. Les démarches officielles en France, pas à pas <span class="badge new">nouveau</span><span class="badge law">à vérifier sur le site officiel ↗</span></h2>
+<div class="cap"><p>Chaque démarche est une <b>liste à cocher</b> avec : à qui écrire, quoi joindre, une <b>lettre type</b> (carte 5), le <b>délai habituel</b> et un rappel <b>« relancer dans N jours »</b> (l’Échéancier et les Rappels existent déjà). Chaque fiche a un lien ↗ vers la page officielle (service public, CNAOP), car les règles peuvent changer.</p></div>
+<div class="grid3">
+<div class="mini"><b>1. Demande au CNAOP</b><p class="s muted">Conseil national pour l’accès aux origines personnelles. C’est lui qui cherche si un secret a été laissé et qui sert d’intermédiaire.</p><ul class="ck"><li><span class="b on">✓</span>Remplir la demande (formulaire officiel ↗)</li><li><span class="b on">✓</span>Joindre pièce d’identité + acte de naissance</li><li><span class="b on">✓</span>Envoyer en recommandé, garder la copie</li><li><span class="b"></span>Relancer dans <b>90 jours</b> sans nouvelles</li></ul></div>
+<div class="mini"><b>2. Mon dossier ASE au département</b><p class="s muted">Aide sociale à l’enfance : le dossier est gardé par le conseil départemental qui s’occupait de toi.</p><ul class="ck"><li><span class="b on">✓</span>Écrire au président du conseil départemental</li><li><span class="b on">✓</span>Demander à consulter sur place ou une copie</li><li><span class="b"></span>Sans réponse après 1 mois : voir le recours (fiche ↗)</li><li><span class="b"></span>Relancer dans <b>30 jours</b></li></ul></div>
+<div class="mini"><b>3. Archives de la maternité / l’hôpital</b><p class="s muted">Le dossier de naissance. Les éléments protégés par le secret restent cachés.</p><ul class="ck"><li><span class="b on">✓</span>Trouver l’établissement de l’époque (fusions, fermetures)</li><li><span class="b"></span>Écrire au service des archives</li><li><span class="b"></span>Relancer dans <b>30 jours</b></li></ul></div>
+<div class="mini"><b>4. Acte de naissance intégral</b><p class="s muted">Copie intégrale, avec la filiation : à demander à la mairie du lieu de naissance (ou au service central de l’état civil pour une naissance à l’étranger).</p><ul class="ck"><li><span class="b on">✓</span>Demander la copie intégrale</li><li><span class="b on">✓</span>Reçu le 02/09 → rangé dans « Documents reçus »</li></ul></div>
+<div class="mini"><b>5. Archives départementales</b><p class="s muted">Registres, dossiers de pupilles anciens, presse locale. L’app connaît déjà les séries (assistant « Que manque-t-il ? »).</p><ul class="ck"><li><span class="b"></span>Demander les délais de communication</li><li><span class="b"></span>Prendre rendez-vous en salle de lecture</li></ul></div>
+<div class="mini"><b>6. Jugement d’adoption</b><p class="s muted">Au greffe du tribunal qui l’a prononcé. Il dit la date, le tribunal, parfois le nom de naissance.</p><ul class="ck"><li><span class="b"></span>Trouver le tribunal (lieu du domicile des adoptants)</li><li><span class="b"></span>Écrire au greffe · relancer dans <b>45 jours</b></li></ul></div>
+</div>
+<div class="legal" style="margin-top:14px"><h3>👤 Le correspondant départemental du CNAOP</h3><p>Dans chaque département, des personnes du conseil départemental sont les <b>correspondants du CNAOP</b>. Ce sont elles qui reçoivent une mère qui accouche « sous X », lui expliquent ses droits, recueillent les renseignements qu’elle veut laisser, et plus tard <b>accompagnent</b> la personne qui cherche (et la mère si elle est retrouvée). La fiche « Correspondant » du dossier garde son nom de service, la date des échanges et ce qui a été dit. L’app ne cherche pas ses coordonnées : tu les recopies toi-même depuis le site du département ↗.</p></div></section>
+
+<section class="tr" id="c5"><h2>✉️ 5. Les lettres types, remplies toutes seules <span class="badge new">nouveau</span><span class="badge ext">lettre aux archives existante</span></h2>
+<div class="cap"><p>Le bloc ✉️ Courriers a déjà une lettre de demande aux archives. On ajoute <b>5 modèles</b> : CNAOP, dossier ASE, maternité, mairie (acte intégral), greffe (jugement). Les <mark>zones bleues</mark> viennent du dossier ; on relit, on imprime ou on copie dans sa messagerie. À l’envoi : la carte passe « En attente » et la relance est posée.</p></div>
+<div class="grid"><div class="letter"><p>Camille DURAND<br><mark>[ton adresse]</mark></p><p>À l’attention du service de l’aide sociale à l’enfance<br>Conseil départemental de la <mark>Haute-Vienne</mark></p><p><b>Objet : demande d’accès à mon dossier</b></p><p>Madame, Monsieur,</p><p>Née le <mark>12 mars 1979</mark> à <mark>Limoges</mark>, j’ai été confiée au service de l’aide sociale à l’enfance. Je souhaite consulter mon dossier personnel, sur place ou par copie.</p><p>Vous trouverez ci-joint une copie de ma pièce d’identité.</p><p>…</p></div>
+<div class="mini"><b>Après la lettre</b><div class="row"><span class="btn">🖨 Imprimer</span><span class="btn">📋 Copier le texte</span><span class="btn pri">✅ Je l’ai envoyée</span></div><div class="fld">Envoyée le <span class="in">20/11/2026</span></div><div class="fld">Comment <span class="in">Recommandé avec accusé de réception</span></div><div class="fld">Relancer dans <span class="seg"><span>15 j</span><span class="on">30 j</span><span>60 j</span><span>90 j</span></span></div><p class="s muted">L’app n’envoie rien : elle prépare le texte et se souvient.</p></div></div></section>
+
+<section class="tr" id="c6"><h2>🤝 6. Le secret de la mère est respecté <span class="badge new">explication dans l’app</span></h2>
+<div class="legal"><h3>Ce qu’il faut savoir (écrit en tête du dossier « né sous X »)</h3><p>En France, une femme peut accoucher <b>dans le secret</b>. Ce choix est protégé par la loi.</p><p>Le <b>CNAOP</b> fait <b>l’intermédiaire</b> : s’il retrouve la mère, il lui demande si elle accepte que son identité soit donnée. <b>Son identité n’est révélée que si elle est d’accord</b> (les cas particuliers, comme un parent décédé, sont expliqués par le CNAOP ↗).</p><p>Une mère peut aussi, à tout moment, lever le secret elle-même ou laisser des renseignements qui ne disent pas qui elle est.</p><p><b>Notre outil ne cherche jamais à contourner ce secret.</b> Il t’aide à faire les démarches officielles, à ranger ce que tu reçois et à suivre où tu en es.</p></div></section>
+
+<section class="tr" id="c7"><h2>📄 7. Ce que je sais : documents reçus et éléments non identifiants <span class="badge new">nouveau</span><span class="badge ext">Fichiers joints existants</span></h2>
+<div class="cap"><p>Deux listes. <b>Documents reçus</b> : chaque pièce (acte, dossier ASE, lettre du CNAOP…) avec sa date d’arrivée, qui l’a envoyée, le scan (📎 Fichiers joints existe déjà). <b>Éléments non identifiants</b> : ce qui a été dit sans dévoiler l’identité (âge, région, circonstances, santé, métier, description), avec la pièce d’où ça vient.</p></div>
+<div class="grid"><div class="tblw"><table class="tbl"><thead><tr><th>Document reçu</th><th>De</th><th>Le</th></tr></thead><tbody><tr><td>📄 Acte de naissance intégral</td><td>Mairie de Limoges</td><td>02/09/2026</td></tr><tr><td>📁 Dossier ASE (31 p.)</td><td>Département</td><td>15/10/2026</td></tr><tr><td>✉️ Accusé de réception</td><td>CNAOP</td><td>18/09/2026</td></tr></tbody></table></div>
+<div class="mini"><b>Éléments non identifiants</b><ul class="ck"><li>🎂 Mère : <b>19 ans</b> à la naissance <small class="muted">(dossier ASE p. 4)</small></li><li>📍 Région : <b>Limousin</b>, études en cours <small class="muted">(p. 4)</small></li><li>💬 Circonstances : « ne pouvait pas élever l’enfant seule » <small class="muted">(p. 5)</small></li><li>🩺 Rien de particulier sur la santé <small class="muted">(p. 7)</small></li><li class="muted">＋ Ajouter un élément</li></ul></div></div></section>
+
+<section class="tr" id="c8"><h2>🔦 8. Les pistes : niveau de confiance et sources ↗ <span class="badge ext">existait déjà (pistes + ⚖ Confiance)</span><span class="badge new">nouveau : vue dédiée</span></h2>
+<div class="cap"><p>Chaque piste a un <b>niveau de confiance</b> (4 carrés : faible → très forte), ses <b>sources</b> (document du dossier ou lien ↗ que tu as trouvé toi-même), et un état (vivante, à vérifier, abandonnée avec la raison). Les pistes alimentent les colonnes « Bonnes / Fausses pistes » de la carte 2.</p></div>
+<div class="tblw"><table class="tbl"><thead><tr><th>Piste</th><th>Confiance</th><th>Sources</th><th>État</th></tr></thead><tbody>
+<tr><td>Mère née vers 1960, Limousin</td><td><span class="conf"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> forte</td><td>Dossier ASE p. 4 ↗</td><td>✅ vivante</td></tr>
+<tr><td>Prénom donné à la naissance : « Claire »</td><td><span class="conf"><i class="on"></i><i class="on"></i><i></i><i></i></span> moyenne</td><td>Acte intégral ↗ · note manuscrite</td><td>🔎 à vérifier</td></tr>
+<tr><td>Famille VALOMBRE de Tulle</td><td><span class="conf"><i class="on"></i><i></i><i></i><i></i></span> faible</td><td>Souvenir d’une voisine</td><td>❌ abandonnée : dates incompatibles</td></tr></tbody></table></div></section>
+
+<section class="tr" id="c9"><h2>⚖️ 9. Les hypothèses avec « pour / contre » <span class="badge ext">existait déjà</span><span class="badge new">nouveau : 2 colonnes</span></h2>
+<div class="cap"><p>Les hypothèses à comparer existent (heritage-hypotheses.js). Ici chacune a deux colonnes, <b>pour</b> et <b>contre</b>, chaque argument relié à une pièce. On peut la marquer « retenue » ou « écartée » (et elle passe en fausse piste avec la raison).</p></div>
+<div class="mini"><b>🤔 « La mère a accouché à la maternité de Limoges, pas à Brive »</b><div class="pc2"><div class="pro"><b>👍 Pour</b><ul><li>Acte établi à Limoges</li><li>Dossier ASE ouvert en Haute-Vienne</li></ul></div><div class="con"><b>👎 Contre</b><ul><li>Une lettre parle d’un « séjour en Corrèze »</li></ul></div></div><div class="row"><span class="btn">✅ Retenue</span><span class="btn">❌ Écartée…</span><span class="btn">＋ Argument</span></div></div></section>
+
+<section class="tr" id="c10"><h2>🧬 10. ADN : la loi française d’abord <span class="badge ext">onglet ADN existant</span><span class="badge law">information</span></h2>
+<div class="legal"><h3>⚠️ Tests ADN « récréatifs » en France</h3><p>En France, faire un test génétique en dehors d’un cadre médical ou judiciaire est <b>interdit</b> (une amende est prévue). Les tests vendus en ligne pour trouver de la famille n’y sont donc <b>pas légaux</b>.</p><p>Si tu as <b>déjà</b> des résultats, l’app peut les <b>ranger</b> (onglet 🧬 ADN existant, rien n’est envoyé ailleurs) et les relier au dossier, avec cette note d’information. <b>L’app n’encourage jamais à faire un test</b>, ne propose pas de lien pour en acheter un et n’envoie aucun fichier ADN où que ce soit.</p></div>
+<div class="row" style="margin-top:10px"><span class="btn">🧬 Ouvrir mes résultats déjà rangés</span><span class="muted s">(bouton visible seulement si l’onglet ADN a des données)</span></div></section>
+
+<section class="tr" id="c11"><h2>📇 11. Contacts et courriers : à qui ai-je écrit ? <span class="badge ext">bloc ✉️ Courriers existant</span></h2>
+<div class="cap"><p>Un registre simple : <b>qui</b> (service ou personne), <b>quand</b>, <b>comment</b> (lettre, courriel, téléphone, rendez-vous), <b>réponse reçue ?</b>, et la copie. Une réponse reçue peut créer une piste (« ➜ En faire une piste »).</p></div>
+<div class="tblw"><table class="tbl"><thead><tr><th>À qui</th><th>Envoyé</th><th>Comment</th><th>Réponse</th></tr></thead><tbody>
+<tr><td>CNAOP</td><td>04/09</td><td>✉️ recommandé</td><td>Accusé reçu 18/09 · ⏳ réponse attendue</td></tr>
+<tr><td>Correspondant CNAOP (Haute-Vienne)</td><td>10/10</td><td>📞 téléphone</td><td>✅ rendez-vous le 15/10</td></tr>
+<tr><td>Maternité (archives)</td><td>20/11</td><td>✉️ lettre</td><td>⏳ relance le 20/12</td></tr>
+<tr><td>Association d’entraide</td><td>01/12</td><td>📧 courriel</td><td>✅ réponse : groupe de parole en janvier</td></tr></tbody></table></div></section>
+
+<section class="tr" id="c12"><h2>💛 12. Le côté émotionnel <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Chercher ses origines remue beaucoup. Quatre outils discrets, tous dans le dossier confidentiel :</p></div>
+<div class="grid3">
+<div class="mini"><b>📔 Mon journal intime</b><p class="s">Ce que je ressens, jour après jour. <b>Jamais exporté, jamais imprimé</b> (le 🔐 bloc privé existe déjà).</p><div class="memo"><p>« Reçu le dossier aujourd’hui. J’ai pleuré en lisant qu’elle avait 19 ans. »</p><small>15/10/2026</small></div></div>
+<div class="mini"><b>🤝 Préparer une rencontre</b><ul class="ck"><li><span class="b"></span>Passer par le correspondant CNAOP ou l’association</li><li><span class="b"></span>Choisir un lieu neutre, prévoir un retour au calme</li><li><span class="b"></span>Être accompagné(e) le jour même</li><li><span class="b"></span>Accepter que l’autre ait besoin de temps</li></ul></div>
+<div class="mini"><b>❓ Les questions à poser</b><ul class="ck"><li><span class="b"></span>Qui était mon père ?</li><li><span class="b"></span>Ai-je des frères et sœurs ?</li><li><span class="b"></span>Y a-t-il des maladies dans la famille ?</li><li><span class="b"></span>Pourquoi ce choix, si tu veux bien le dire ?</li><li class="muted">＋ Ma question</li></ul></div>
+<div class="mini"><b>🫂 Se faire aider</b><p class="s">Descriptions simples, sans logo : <i>associations de personnes nées sous X ou adoptées</i>, <i>groupes de parole</i>, <i>accompagnement psychologique</i>, <i>le correspondant CNAOP du département</i>. On ajoute soi-même les adresses que l’on connaît.</p></div>
+</div></section>
+
+<section class="tr" id="c13"><h2>🔐 13. Confidentiel d’office <span class="badge new">nouveau</span><span class="badge ext">verrou existant</span></h2>
+<div class="cap"><p>Tout le dossier est <b>confidentiel dès sa création</b> :</p><ul><li>jamais dans le site de famille exporté, ni dans « 📤 Partager avec la famille », ni sur la borne (kiosque), ni pour les invités du réseau local ;</li><li>absent des recherches globales, du tableau de bord et des rapports, sauf si on ouvre le dossier ;</li><li><b>verrou en plus</b> (facultatif) : un mot de passe pour ce dossier, sur le modèle du 🔐 mot de passe de la généalogie (app-verrou.js) ; « 📜 Qui a vu quoi » note chaque ouverture ;</li><li>les <b>personnes vivantes retrouvées</b> sont marquées vivantes et confidentielles : <b>jamais publiées</b>, même si on change plus tard la règle des vivants.</li></ul><div class="exp"><p><b>🌐 Site exporté / 📤 partage :</b> absent. <b>🔒 Borne / invité réseau :</b> absent, même le titre.</p></div></div>
+<div class="grid"><div class="mini"><b>🔐 Verrou du dossier</b><div class="chk"><span class="b" style="border:2px solid var(--ink);width:15px;height:15px;background:var(--blue)"></span><span>Demander un mot de passe pour ouvrir ce dossier</span></div><div class="fld">Mot de passe <span class="in">••••••••</span></div><p class="s muted">Phrase honnête reprise du verrou existant : le fichier n’est pas chiffré ; pour plus de sûreté, chiffre ton disque.</p></div>
+<div class="phone"><div class="notch"><span>9:41</span><span>Enquêtes</span></div><div class="pbody" style="align-items:center;text-align:center"><p style="font-size:40px;margin:10px 0 0">🔐</p><b>Dossier protégé</b><span class="search" style="width:100%">Mot de passe</span><span class="btn pri">Ouvrir</span></div></div></div></section>
+
+<section class="tr" id="c14"><h2>⛔ 14. Ce que l’outil ne fera jamais</h2>
+<div class="never"><h3>⛔ Limites fermes (écrites dans l’app, en tête du dossier et de l’annonce)</h3><ul>
+<li>Pas de recherche de personnes sur internet.</li>
+<li>Pas d’aspiration de sites (« scraping »).</li>
+<li>Pas de reconnaissance de visages, et pas de recherche de visages en ligne.</li>
+<li>Pas de recherche d’adresses ni de numéros de téléphone de personnes vivantes.</li>
+<li>Aucun contact automatique de qui que ce soit (ni courriel, ni message, ni publication).</li>
+</ul><p><b>C’est toujours toi qui contactes</b>, toi-même ou par l’intermédiaire officiel (CNAOP, son correspondant, le service du département). L’app prépare, range et se souvient ; elle ne va jamais chercher ni écrire à ta place.</p></div></section>
+
+<h2 class="grp">B. 📣 Préparer une annonce</h2>
+
+<section class="tr" id="c15"><h2>📣 15. Préparer une annonce, depuis une enquête photo ou un dossier « origines » <span class="badge new">nouveau</span><span class="badge ext">s’appuie sur Rapport d’expert et Partager sans risque</span></h2>
+<div class="cap"><p><b>Où :</b> enquête photo → barre « 📣 Préparer une annonce » (à côté de 🛡 Partager sans risque et 📋 Rapport d’expert) ; dossier 🧭 → même bouton. Une fenêtre en 4 étapes : <b>1.</b> titre, <b>2.</b> texte court (repris de l’« Avis de recherche » existant), <b>3.</b> ce que l’on sait / ce que l’on cherche (cochés depuis les indices ou les éléments non identifiants), <b>4.</b> photos choisies par toi et comment te répondre (une adresse que <i>tu</i> tapes).</p></div>
+<div class="grid"><div><p class="lab">Ordinateur · le préparateur</p><div class="app"><div class="bar">LCNDA <span class="bar-m">Enquête photo › « Mariage devant la grange »</span></div><div class="ph"><h4>📣 Préparer une annonce</h4><div class="ph-act"><span class="btn pri">Suivant : vérifier ›</span></div></div><div class="body">
+<div class="fld">Titre <span class="in">Qui reconnaît ce mariage ? Corrèze, vers 1925</span></div>
+<div class="fld">Texte court <span class="in">Je cherche à identifier les personnes et le lieu de cette photo de famille LACOMBE.</span></div>
+<p class="s"><b>Ce que l’on sait</b> (indices de l’enquête)</p><ul class="ck"><li><span class="b on">✓</span>Mariage, été, années 1920 (robe, tirage)</li><li><span class="b on">✓</span>Photographe de Brive (cachet au dos)</li><li><span class="b"></span>Note privée de tante Lucie</li></ul>
+<p class="s"><b>Ce que l’on cherche</b></p><ul class="ck"><li><span class="b on">✓</span>Le nom des mariés</li><li><span class="b on">✓</span>La commune et la ferme</li></ul>
+<div class="fld">Photos <span class="chip on">🖼 photo entière</span><span class="chip on">🔍 le cachet au dos</span><span class="chip">＋</span></div>
+<div class="fld">Me répondre <span class="in">par message privé sur le forum · ou : mon.adresse@exemple.fr</span></div></div></div></div>
+<div><p class="lab">Téléphone · même étapes</p><div class="phone"><div class="notch"><span>9:41</span><span>Annonce 2/4</span></div><div class="mtop"><b>📣 Annonce</b><span class="nw">Suivant</span></div><div class="pbody"><div class="fld">Texte court <span class="in">Je cherche à identifier…</span></div><p class="s"><b>On sait</b></p><ul class="ck"><li><span class="b on">✓</span>Années 1920</li><li><span class="b on">✓</span>Photographe de Brive</li></ul><p class="s muted">Les notes privées ne sont jamais cochées d’office.</p></div></div></div></div></section>
+
+<section class="tr" id="c16"><h2>📋 16. Texte simple, Markdown ou BBCode, à copier dans un forum <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Trois onglets, un bouton « 📋 Copier ». <b>Texte simple</b> pour une petite annonce ou un message ; <b>Markdown</b> et <b>BBCode</b> pour les forums de généalogie (gras, listes, citations). Les photos sont fournies à côté, à joindre soi-même.</p></div>
+<div class="grid"><div><div class="tabs"><span>Texte simple</span><span>Markdown</span><span class="on">BBCode</span></div><pre class="out">[b]Qui reconnaît ce mariage ? Corrèze, vers 1925[/b]
+
+Je cherche à identifier les personnes et le lieu
+de cette photo de famille LACOMBE.
+
+[b]Ce que l’on sait[/b]
+[list]
+[*]Mariage en été, années 1920
+[*]Photographe de Brive (cachet au dos)
+[/list]
+
+[b]Ce que l’on cherche[/b]
+[list]
+[*]Le nom des mariés
+[*]La commune et la ferme
+[/list]
+
+Merci de me répondre par message privé.</pre><div class="row" style="margin-top:8px"><span class="btn pri">📋 Copier</span><span class="btn">⤓ Photos prêtes (.zip)</span></div></div>
+<div><div class="tabs"><span>Texte simple</span><span class="on">Markdown</span><span>BBCode</span></div><pre class="out">**Qui reconnaît ce mariage ? Corrèze, vers 1925**
+
+Je cherche à identifier les personnes et le lieu
+de cette photo de famille LACOMBE.
+
+**Ce que l’on sait**
+- Mariage en été, années 1920
+- Photographe de Brive (cachet au dos)
+
+**Ce que l’on cherche**
+- Le nom des mariés
+- La commune et la ferme</pre></div></div></section>
+
+<section class="tr" id="c17"><h2>🖼 17. Une image carrée (PNG) pour les publications <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Une carte carrée 1 080 × 1 080 : titre en bandeau, la photo, 3 lignes « on sait / on cherche », et en bas comment répondre. ⤓ Télécharger le PNG ; 📐 l’améliorer dans l’atelier.</p></div>
+<div class="grid"><div class="card-img" role="img" aria-label="Aperçu de l’image carrée"><div class="ct">📣 QUI RECONNAÎT CE MARIAGE ?</div><div class="cb"><svg viewBox="0 0 120 140" width="100%" aria-hidden="true"><rect x="2" y="2" width="116" height="136" fill="#d8ccb0" stroke="#111" stroke-width="2"/><rect x="8" y="70" width="104" height="60" fill="#b9a885"/><path d="M14 70 l20 -30 l20 30 z" fill="#a8946e" stroke="#111"/><g fill="#efe7d6" stroke="#111"><circle cx="45" cy="80" r="7"/><circle cx="62" cy="80" r="7"/><circle cx="79" cy="82" r="7"/><circle cx="96" cy="82" r="7"/></g><g fill="#5c4a36"><rect x="38" y="88" width="14" height="30"/><rect x="72" y="90" width="14" height="28"/><rect x="89" y="90" width="14" height="28"/></g><rect x="55" y="88" width="14" height="32" fill="#fff" stroke="#111"/></svg><div><p style="margin:0 0 6px"><b>Corrèze, vers 1925</b></p><p style="margin:0 0 6px">✔ mariage d’été<br>✔ photographe de Brive</p><p style="margin:0">❓ les mariés<br>❓ la ferme</p></div></div><div class="cf">Répondre : message privé · famille LACOMBE</div></div>
+<div class="atl"><button class="btn pri" type="button">📐 Améliorer dans l’atelier de mise en page</button><p>La carte part dans l’atelier (ext.v2bToLayout.image) : la photo dans un cadre, titre et lignes en blocs de texte modifiables, thème et polices des réglages de mise en page. Même bouton pour l’affiche (carte 18).</p></div></div></section>
+
+<section class="tr" id="c18"><h2>✂️ 18. L’affiche « Avis de recherche » A4 à languettes <span class="badge new">nouveau</span></h2>
+<div class="cap"><p>Pour un panneau de mairie, une salle des fêtes, une épicerie, un salon de généalogie : une page A4 avec la photo, le texte, et en bas <b>8 languettes</b> à détacher avec la façon de répondre. 🖨 Imprimer ou PDF ; 📐 l’améliorer dans l’atelier.</p></div>
+<div class="flyer"><div class="fh">AVIS DE RECHERCHE</div><div class="fb"><svg viewBox="0 0 120 140" width="100%" aria-hidden="true"><rect x="2" y="2" width="116" height="136" fill="#d8ccb0" stroke="#111" stroke-width="2"/><g fill="#efe7d6" stroke="#111"><circle cx="40" cy="60" r="9"/><circle cx="62" cy="60" r="9"/><circle cx="84" cy="62" r="9"/></g><g fill="#5c4a36"><rect x="31" y="70" width="18" height="50"/><rect x="75" y="72" width="18" height="48"/></g><rect x="53" y="70" width="18" height="52" fill="#fff" stroke="#111"/></svg><div><p><b>Qui reconnaît ce mariage ?</b></p><p>Photo de la famille LACOMBE, Corrèze, vers 1925. Photographe de Brive.</p><p><b>Je cherche :</b> le nom des mariés, la commune, la ferme.</p><p>Même un petit souvenir peut aider. Merci !</p></div></div><div class="strips"><span>Mariage 1925 · ✉ mon.adresse@exemple.fr</span><span>Mariage 1925 · ✉ mon.adresse@exemple.fr</span><span>Mariage 1925 · ✉ mon.adresse@exemple.fr</span><span>Mariage 1925 · ✉ mon.adresse@exemple.fr</span><span>Mariage 1925 · ✉ mon.adresse@exemple.fr</span><span>Mariage 1925 · ✉ mon.adresse@exemple.fr</span><span>Mariage 1925 · ✉ mon.adresse@exemple.fr</span><span>Mariage 1925 · ✉ mon.adresse@exemple.fr</span></div></div>
+<div class="row" style="margin-top:12px"><span class="btn pri">🖨 Imprimer ou PDF…</span><span class="btn">📐 Améliorer dans l’atelier de mise en page</span></div></section>
+
+<section class="tr" id="c19"><h2>🛡 19. La vérification avant export <span class="badge new">nouveau</span><span class="badge ext">floutage existant</span></h2>
+<div class="cap"><p>Avant tout « Copier », « Télécharger » ou « Imprimer », un contrôle s’affiche. Il <b>prévient</b> si l’annonce contient :</p><ul><li>le <b>nom d’une personne vivante</b> (d’après l’arbre) ;</li><li>une <b>adresse</b> ou un <b>numéro de téléphone</b> (repérés dans le texte) ;</li><li>le <b>visage d’un enfant</b> ou d’une personne vivante (visages déjà marqués dans l’enquête photo).</li></ul><p>Il propose de <b>flouter</b> ces visages (floutage fait sur l’ordinateur, comme « Partager sans risque ») et <b>retire toujours les métadonnées EXIF / GPS</b> des photos (l’app sait déjà les lire ; ici elle les enlève en ré-enregistrant l’image).</p></div>
+<div class="grid"><div class="mini"><b>🛡 Avant de partager</b>
+<div class="warn"><span>⚠️ « Lucie DURAND » est une personne vivante.</span><span class="btn">Remplacer par « une cousine »</span></div>
+<div class="warn"><span>⚠️ Un numéro de téléphone dans le texte.</span><span class="btn">Le retirer</span></div>
+<div class="warn"><span>⚠️ 1 visage d’enfant sur la photo.</span><span class="btn pri">▦ Flouter</span></div>
+<div class="okl">✅ Métadonnées EXIF et position GPS retirées des 2 photos.</div>
+<div class="row"><span class="btn">‹ Revenir</span><span class="btn pri">Tout est bon : exporter</span></div></div>
+<div class="phone"><div class="notch"><span>9:41</span><span>Vérifier</span></div><div class="pbody"><div class="warn">⚠️ 1 visage d’enfant</div><svg viewBox="0 0 300 160" width="100%" role="img" aria-label="Visage flouté"><rect width="300" height="160" fill="#d8ccb0" stroke="#111" stroke-width="2"/><circle cx="110" cy="60" r="22" fill="#efe7d6" stroke="#111"/><rect x="186" y="44" width="40" height="40" fill="#9a8f7a"/><g fill="#b3a88f"><rect x="186" y="44" width="10" height="10"/><rect x="206" y="54" width="10" height="10"/><rect x="196" y="64" width="10" height="10"/><rect x="216" y="74" width="10" height="10"/></g><rect x="90" y="82" width="40" height="70" fill="#5c4a36"/><rect x="190" y="86" width="32" height="60" fill="#5c4a36"/></svg><span class="btn pri">▦ Flouté sur l’ordinateur</span><div class="okl">✅ EXIF / GPS retirés</div></div></div></div></section>
+
+<section class="tr" id="c20"><h2>📌 20. « Où l’ai-je publiée ? » et les réponses <span class="badge new">nouveau</span></h2>
+<div class="cap"><p><b>L’app ne publie nulle part et ne se connecte à aucun forum.</b> Tu copies ou télécharges, puis tu postes toi-même. Ensuite, tu notes à la main où tu l’as mise : un forum de généalogie, un groupe d’entraide, un journal local, un panneau… Pour chaque endroit : la date, un lien ↗ si tu veux, et les réponses reçues. Une réponse utile → « ➜ En faire une piste » : elle arrive dans le tableau d’avancement (carte 2), en « À vérifier ».</p></div>
+<div class="tblw"><table class="tbl"><thead><tr><th>Où</th><th>Le</th><th>Réponses</th><th></th></tr></thead><tbody>
+<tr><td>Un forum de généalogie (rubrique Corrèze) ↗</td><td>02/12</td><td>2 · « La ferme ressemble à celle des MAZAUD à Meymac »</td><td><span class="btn">➜ En faire une piste</span></td></tr>
+<tr><td>Un groupe d’entraide (photos anciennes)</td><td>05/12</td><td>0</td><td><span class="btn">＋ Réponse</span></td></tr>
+<tr><td>Affiche en mairie de Meymac</td><td>08/12</td><td>1 · appel d’une dame, à rappeler</td><td><span class="btn">➜ En faire une piste</span></td></tr></tbody></table></div>
+<p class="ex" style="margin-top:12px"><b>Pour le dossier 🧭 :</b> même annonce possible (« Je recherche ma mère de naissance, née vers 1960… »), mais seulement avec les <b>éléments non identifiants</b> cochés par toi, sans nom d’une personne vivante, et avec un rappel : passer d’abord par le CNAOP est la voie officielle qui respecte le secret.</p></section>
+
+<section class="tr" id="choix"><h2>❓ À décider</h2><p class="sub">Le choix <span class="rec">conseillé</span> est celui que je ferais si tu ne dis rien.</p><div class="tblw"><table class="tbl"><thead><tr><th>Sujet</th><th>Choix</th></tr></thead><tbody>
+<tr><td>🧭 1. Où vit le dossier</td><td><ul><li><span class="rec">Un modèle d’enquête dans 08 Enquêtes (conseillé, on réutilise tout)</span> · ou un onglet à part.</li></ul></td></tr>
+<tr><td>🧷 2. Colonnes du tableau</td><td><ul><li><span class="rec">Les 6 colonnes, toujours (conseillé)</span> · ou on peut en cacher.</li><li>Fausse piste : <span class="rec">la raison est demandée (conseillé)</span> · ou facultative.</li></ul></td></tr>
+<tr><td>⏳ 4. Relances par défaut</td><td><ul><li><span class="rec">30 j pour les services, 90 j pour le CNAOP (conseillé)</span> · ou 30 j partout.</li></ul></td></tr>
+<tr><td>🏛 4. Pays</td><td><ul><li><span class="rec">France seulement pour l’instant (conseillé)</span> · ou des démarches « génériques » pour les autres pays.</li></ul></td></tr>
+<tr><td>📔 12. Journal intime</td><td><ul><li><span class="rec">Jamais exporté ni imprimé (conseillé)</span> · ou imprimable seul, sur demande.</li></ul></td></tr>
+<tr><td>🫂 12. Associations</td><td><ul><li><span class="rec">Descriptions génériques + adresses ajoutées par toi (conseillé)</span> · ou aucune liste.</li></ul></td></tr>
+<tr><td>🔐 13. Verrou du dossier</td><td><ul><li><span class="rec">Proposé à la création, facultatif (conseillé)</span> · ou obligatoire · ou le seul mot de passe de la généalogie.</li></ul></td></tr>
+<tr><td>🧬 10. ADN</td><td><ul><li><span class="rec">Un simple lien vers l’onglet ADN existant, avec la note de loi (conseillé)</span> · ou rien du tout dans ce dossier.</li></ul></td></tr>
+<tr><td>📣 15. Annonce pour quelles enquêtes</td><td><ul><li><span class="rec">Enquête photo + dossier 🧭 (conseillé)</span> · ou aussi toutes les enquêtes classiques.</li></ul></td></tr>
+<tr><td>🛡 19. Floutage</td><td><ul><li><span class="rec">Visages d’enfants et de vivants floutés d’office, décochable (conseillé)</span> · ou seulement proposé.</li></ul></td></tr>
+<tr><td>🖼 17. Format de l’image</td><td><ul><li><span class="rec">Carré 1 080 px (conseillé)</span> · ou aussi un format vertical.</li></ul></td></tr>
+<tr><td>✂️ 18. Languettes</td><td><ul><li><span class="rec">8 languettes (conseillé)</span> · 10 · ou aucune.</li></ul></td></tr>
+<tr><td>📌 20. Une réponse reçue</td><td><ul><li><span class="rec">Bouton « ➜ En faire une piste », jamais automatique (conseillé)</span> · ou chaque réponse devient une piste « À vérifier ».</li></ul></td></tr>
+</tbody></table></div></section>
+</div></body></html>
