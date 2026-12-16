@@ -204,6 +204,8 @@
     function openDiagram(id, o = {}) { if (tabOn()) return ext.diagrammesOnglet.open(Number(id), o); return openInGraphs(Number(id)); }
     function openInGraphs(id) { document.querySelectorAll('dialog[open]').forEach(d => { if (!d.closest('.h-dg-dlg')) try { d.close(); } catch (_) {} }); const st = S(); st.graphMode = 'diagram'; st.graphDiagramId = id; st.graphTab = 'types'; A().setModule('graphiques'); }
     ext.diagramSvg = async id => { const d = await get(id); return d ? svgOf(d) : ''; };
+    /** 🏛 le dessin tel qu'on peut le partager (sans les vivants, figé) et son nom : l'instantané d'un diagramme accroché au musée (heritage-museum.js) */
+    ext.diagramShareSvg = async id => { const d = await get(id); return d ? {svg: drawSpec(await resolveLive(specOf(d), {share: true})), title: d.name || d.spec?.o?.title || ''} : null; };
     ext.openDiagram = openDiagram;
     ext.openDiagramInGraphs = openInGraphs;
 

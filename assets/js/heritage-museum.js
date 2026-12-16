@@ -11,9 +11,17 @@
     const toast = (...args) => A().toast(...args);
     const S = () => A().state;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
-    const KINDS = {photo: '🖼️ Photo', document: '📜 Document', artwork: '🎨 Œuvre', object: '🏺 Objet', text: '🔤 Texte au mur', decor: '🪴 Décor', seat: '🪑 Siège'};
+    const KINDS = {photo: '🖼️ Photo', document: '📜 Document', artwork: '🎨 Œuvre', object: '🏺 Objet', text: '🔤 Texte au mur', decor: '🪴 Décor', seat: '🪑 Siège',
+        video: '🎬 Vidéo', tree: '🌳 Arbre au mur', map: '🗺 Carte des origines', diagram: '📈 Diagramme', stairs: '🪜 Escalier'}; // Musée+ (maquette musee-plus-20)
+    const SPECIAL = ['video', 'tree', 'map', 'diagram', 'stairs']; // leur sorte ne se change pas dans la fiche
+    const V = () => window.LCNDA_MUSEUM_VIEWER;
+    const inKiosk = () => document.body.classList.contains('is-kiosk');
+    /** 📐 Améliorer dans l'atelier de mise en page : l'image dessinée devient une page modifiable (heritage-carte-v2b.js) */
+    const toLayout = o => ext.v2bToLayout?.image ? ext.v2bToLayout.image(o) : toast(i18n('L’atelier de mise en page n’est pas disponible ici.'), 'error');
+    const layoutBtn = attr => `<button type="button" class="button small secondary" ${attr} title="${esc(i18n('Améliorer dans l’atelier de mise en page'))}">📐 ${esc(i18n('Améliorer dans l’atelier de mise en page'))}</button>`;
+    const isHommage = it => it?.kind === 'decor' && it?.settings?.model === 'hommage';
     const WALLS = {back: 'Mur du fond', left: 'Mur de gauche', right: 'Mur de droite', front: 'Mur d’entrée', center: 'Au milieu de la salle'};
-    const MODELS = {bench: 'Banc', chair: 'Chaise', sofa: 'Canapé', plant: 'Plante', column: 'Colonne', pedestal: 'Socle', rope: 'Cordon', rug: 'Tapis', lamp: 'Lampadaire', vase: 'Vase sur socle', piano: 'Piano', table: 'Table', screen: 'Paravent'};
+    const MODELS = {bench: 'Banc', chair: 'Chaise', sofa: 'Canapé', plant: 'Plante', column: 'Colonne', pedestal: 'Socle', rope: 'Cordon', rug: 'Tapis', lamp: 'Lampadaire', vase: 'Vase sur socle', piano: 'Piano', table: 'Table', screen: 'Paravent', hommage: '🕯 Coin hommage'};
     const SEATS = ['bench', 'chair', 'sofa'];
     let threePromise = null;
     const loadThree = () => (threePromise ??= import('../vendor/three.module.js'));
@@ -52,6 +60,7 @@
             onExit: () => { dlg.close(); A().openArchiveRoom?.(); },
             onEdit: i => { dlg.close(); openEditor(data.id, i); },
             onSign: async (name, message) => (await post('museum_sign', {museum_id: data.id, name, message})).result.guestbook,
+            toLayout: inKiosk() ? null : toLayout, // 📐 jamais en consultation (ni dans le site exporté)
         });
     }
     ext.openMuseum = openMuseum;
@@ -67,6 +76,9 @@
         const dlg = document.createElement('dialog');
         dlg.className = 'modal h-modal h-modal-wide h-museum-editor'; dlg.id = 'h-museum-editor';
         const readOnly = Number(data.imported) === 1;
+        const levels = Number(data.settings?.levels) || 1, floor = levelOf(room), today = new Date().toISOString().slice(0, 10);
+        const roomReserve = r => V().expoState?.(r, today) === 'ended' && (r.settings.expo.after || 'reserve') === 'reserve';
+        const expoTag = r => { const st = V().expoState?.(r, today); return st ? ` <small class="h-me-tag">🗓 ${esc(st === 'open' ? i18n('exposition en cours') : st === 'soon' ? i18n('exposition à venir') : i18n('exposition finie'))}</small>` : ''; };
         const thumb = it => it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy">` : `<span>${esc((KINDS[it.kind] || '').split(' ')[0] || '•')}</span>`;
         dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">MUSÉE DE FAMILLE</span><h2>${readOnly ? 'Musée reçu : ' : 'Aménager : '}${esc(data.title)}</h2></div><span class="h-avx-headbtns">${ext.fullButton ? ext.fullButton('museum') : ''}<button class="icon-button" type="button" data-me-close aria-label="Fermer">×</button></span></div>
             <div class="h-me-grid">
@@ -74,30 +86,37 @@
                 <section><h3>Le musée</h3>${readOnly ? `<p>${esc(data.subtitle || '')}</p><p class="muted">Reçu${data.author ? ' de ' + esc(data.author) : ''}. Un musée reçu se visite ; il ne se modifie pas.</p>` : `<form data-me-museum class="h-me-form">
                     <label>Nom<input name="title" value="${esc(data.title)}" maxlength="120"></label><label>Sous-titre<input name="subtitle" value="${esc(data.subtitle)}" maxlength="200"></label>
                     <label>Mot d’accueil<textarea name="intro" rows="3">${esc(data.intro)}</textarea></label><label>Conçu par<input name="author" value="${esc(data.author)}" maxlength="120" placeholder="Ton nom (affiché dans le catalogue et quand tu partages)"></label>
-                    <label class="checkbox-line"><input type="checkbox" name="guestbook" ${data.settings.guestbook === false ? '' : 'checked'}> Livre d’or à l’entrée</label><button class="button small" type="submit">Enregistrer</button></form>`}</section>
-                <section><h3>Les salles</h3><ol class="h-me-rooms">${data.rooms.map((r, i) => `<li class="${r.id === room?.id ? 'is-active' : ''}"><button type="button" class="link-button" data-me-room="${i}">${esc(r.name)}</button> <small>${r.items.length}</small>${readOnly ? '' : `<span><button type="button" class="icon-button" data-me-room-up="${i}" title="Monter" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon-button" data-me-room-down="${i}" title="Descendre" ${i < data.rooms.length - 1 ? '' : 'disabled'}>↓</button></span>`}</li>`).join('')}</ol>
-                    ${readOnly ? '' : '<button type="button" class="button small secondary" data-me-room-add>＋ Nouvelle salle</button>'}</section>
+                    <label class="checkbox-line"><input type="checkbox" name="guestbook" ${data.settings.guestbook === false ? '' : 'checked'}> Livre d’or à l’entrée</label>
+                    <label>🪜 ${esc(i18n('Étages'))}<select name="levels">${[1, 2, 3].map(n => `<option value="${n}" ${(Number(data.settings.levels) || 1) === n ? 'selected' : ''}>${n === 1 ? esc(i18n('Un seul niveau')) : esc(A().plural(n, 'niveau', 'niveaux'))}</option>`).join('')}</select></label>
+                    ${musicField('museum', data.settings, data.music)}
+                    <span class="h-me-buttons"><button type="button" class="button small secondary" data-me-hunt>🧒 ${esc(i18n('Chasse aux objets'))}${(data.settings.hunt?.items || []).length ? ` (${data.settings.hunt.items.length})` : ''}</button></span>
+                    <button class="button small" type="submit">Enregistrer</button></form>`}</section>
+                <section><h3>Les salles</h3><ol class="h-me-rooms">${data.rooms.map((r, i) => `<li class="${r.id === room?.id ? 'is-active' : ''}${roomReserve(r) ? ' is-reserve' : ''}"><button type="button" class="link-button" data-me-room="${i}">${r.settings?.garden ? '🌿 ' : r.settings?.corridor ? '⏳ ' : ''}${esc(r.name)}</button> <small>${r.items.length}${levels > 1 ? ` · ${esc(V().draw ? levelLabel(r) : '')}` : ''}</small>${roomReserve(r) ? ` <small class="h-me-tag">${esc(i18n('Réserve'))}</small>${readOnly ? '' : `<button type="button" class="link-button" data-me-reopen="${i}">${esc(i18n('Rouvrir'))}</button>`}` : expoTag(r)}${readOnly ? '' : `<span><button type="button" class="icon-button" data-me-room-up="${i}" title="Monter" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon-button" data-me-room-down="${i}" title="Descendre" ${i < data.rooms.length - 1 ? '' : 'disabled'}>↓</button></span>`}</li>`).join('')}</ol>
+                    ${readOnly ? '' : `<span class="h-me-buttons"><button type="button" class="button small secondary" data-me-room-add>＋ Nouvelle salle</button><button type="button" class="button small secondary" data-me-room-add="corridor">＋ ⏳ ${esc(i18n('Couloir du temps'))}</button><button type="button" class="button small secondary" data-me-room-add="garden">＋ 🌿 ${esc(i18n('Jardin'))}</button></span>`}</section>
                 <section><h3>Partager</h3><p class="muted">Un <b>site web</b> s’ouvre d’un double-clic sur n’importe quel ordinateur (ou se met en ligne) ; un <b>fichier LCNDA</b> s’importe dans LCNDA par un proche.</p>
-                    <div class="h-me-buttons"><a class="button small secondary" href="api.php?action=museum_export&id=${data.id}&format=site" download>🌐 Site web (.zip)</a><a class="button small secondary" href="api.php?action=museum_export&id=${data.id}&format=lcnda" download>📦 Fichier LCNDA</a><button type="button" class="button small secondary" data-me-print>🗂 Catalogue</button></div></section>
+                    <div class="h-me-buttons"><a class="button small secondary" href="api.php?action=museum_export&id=${data.id}&format=site" download>🌐 Site web (.zip)</a><a class="button small secondary" href="api.php?action=museum_export&id=${data.id}&format=lcnda" download>📦 Fichier LCNDA</a><button type="button" class="button small secondary" data-me-print>🗂 Catalogue</button><button type="button" class="button small secondary" data-me-share="ticket">🎟 ${esc(i18n('Billet et plan'))}</button><button type="button" class="button small secondary" data-me-share="cards">💌 ${esc(i18n('Cartes postales'))}</button></div>
+                    <p class="muted h-me-note">${esc(i18n('Les personnes vivantes et les fiches confidentielles ne partent jamais dans le site ni dans le fichier : leurs éléments restent ici.'))}</p></section>
                 <section><h3>Musées</h3><ul class="h-me-museums">${museums.map(m => `<li class="${Number(m.id) === data.id ? 'is-active' : ''}"><button type="button" class="link-button" data-me-museum-open="${m.id}">${esc(m.title)}</button><small>${Number(m.imported) ? 'reçu' + (m.author ? ' de ' + esc(m.author) : '') : 'le mien'} · ${A().plural(m.rooms, 'salle')}</small>${Number(m.imported) ? `<button type="button" class="icon-button danger" data-me-museum-del="${m.id}" title="Supprimer ce musée reçu">🗑</button>` : ''}</li>`).join('')}</ul>
                     <button type="button" class="button small secondary" data-me-import>⤒ Importer un musée reçu…</button></section>
                 ${data.guestbook.length ? `<section><h3>Livre d’or</h3><ul class="h-me-book">${data.guestbook.map(g => `<li><p>${esc(g.message)}</p><small>${esc(g.name)} · ${esc(g.date)}</small>${readOnly ? '' : `<button type="button" class="icon-button danger" data-me-book-del="${g.id}" title="Supprimer ce message">🗑</button>`}</li>`).join('')}</ul></section>` : ''}
             </aside>
-            <section class="h-me-main"><section class="h-me-mplan"><div class="h-me-plan-head"><h3>🗺️ Plan du musée</h3><small class="muted">${readOnly ? 'Vu de dessus : les salles et leurs portes.' : 'Vu de dessus, comme un plan de maison : glisse une salle pour la placer, tire un de ses bords ou un coin pour l’agrandir (⇧ Maj sur un coin : garder les proportions). Deux salles collées par un mur sont reliées par une porte ; clic sur une porte pour la fermer ou la rouvrir. Clic sur une salle pour l’aménager.'}</small></div>
+            <section class="h-me-main"><section class="h-me-mplan"><div class="h-me-plan-head"><h3>🗺️ Plan du musée</h3>${levels > 1 ? `<span class="h-me-floors" role="tablist">${[0, 1, 2].slice(0, levels).map(l => `<button type="button" role="tab" class="button small ${l === floor ? '' : 'secondary'}" aria-selected="${l === floor}" data-me-floor="${l}">${esc(levelLabel({settings: {level: l}}))}</button>`).join('')}</span>` : ''}<small class="muted">${readOnly ? 'Vu de dessus : les salles et leurs portes.' : 'Vu de dessus, comme un plan de maison : glisse une salle pour la placer, tire un de ses bords ou un coin pour l’agrandir (⇧ Maj sur un coin : garder les proportions). Deux salles collées par un mur sont reliées par une porte ; clic sur une porte pour la fermer ou la rouvrir. Clic sur une salle pour l’aménager.'}</small></div>
                 <svg data-me-mplan aria-label="Plan du musée" preserveAspectRatio="xMidYMid meet"></svg>${data.settings?.plan ? '' : `<p class="muted h-me-mplan-note">${readOnly ? '' : 'Pour l’instant, les salles s’enchaînent l’une après l’autre (portes sur le mur d’entrée). Dès que tu déplaces une salle, la visite suit ce plan.'}</p>`}</section>
                 ${room ? `
                 ${readOnly ? `<h3>${esc(room.name)}</h3>${room.intro ? `<p>${esc(room.intro)}</p>` : ''}` : `<form data-me-roomform class="h-me-form h-me-roomform"><label class="span-2">Nom de la salle<input name="name" value="${esc(room.name)}" maxlength="120"></label>
                     <label class="span-2">Texte d’accueil de la salle <small>(lu au début de la visite guidée)</small><textarea name="intro" rows="2">${esc(room.intro)}</textarea></label>
                     <label>Taille<select name="size">${[['small', 'Petite (10 × 8 m)'], ['medium', 'Moyenne (14 × 10 m)'], ['large', 'Grande (18 × 12 m)'], ['custom', 'Sur mesure…']].map(([v, l]) => `<option value="${v}" ${(room.settings.size || 'medium') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                     <span class="h-me-size-custom" data-me-size-custom ${room.settings.size === 'custom' ? '' : 'hidden'}><label>Largeur<input data-unit="m" type="number" name="width" min="8" max="40" step="0.5" value="${esc(room.settings.width ?? 14)}"></label><label>Profondeur<input data-unit="m" type="number" name="depth" min="8" max="40" step="0.5" value="${esc(room.settings.depth ?? 10)}"></label></span>
-                    <label>Sol<select name="floor">${[['light', 'Clair'], ['wood', 'Parquet'], ['stone', 'Pierre'], ['dark', 'Sombre']].map(([v, l]) => `<option value="${v}" ${(room.settings.floor || 'light') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                    <label>Sol<select name="floor">${[['light', 'Clair'], ['wood', 'Parquet'], ['stone', 'Pierre'], ['dark', 'Sombre'], ['grass', i18n('Herbe')]].map(([v, l]) => `<option value="${v}" ${(room.settings.floor || 'light') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                     <label>Couleur des murs<input type="color" name="wall" value="${esc(room.settings.wall || '#ffffff')}"></label>
                     <div class="h-me-audio">${audioField('room', room)}</div>
+                    ${roomExtras(room, data)}
                     <div class="span-2 h-me-buttons"><button class="button small secondary danger" type="button" data-me-room-del>Supprimer la salle</button><span style="flex:1"></span><button class="button small" type="submit">Enregistrer la salle</button></div></form>`}
                 <section class="h-me-plan"><div class="h-me-plan-head"><h3>Plan de la salle</h3><small class="muted">${readOnly ? 'Vu de dessus.' : 'Vu de dessus : glisse chaque élément où tu veux. Contre un mur, il y est accroché ; au milieu, il est posé au sol. Clique sur un élément pour régler sa hauteur, sa taille, son orientation.'}</small></div>
                     <div class="h-me-plan-wrap"><svg data-me-plan aria-label="Plan de la salle"></svg><aside class="h-me-plan-side" data-me-plan-side><p class="muted">Clique sur un élément du plan.</p></aside></div></section>
-                <div class="h-me-items-head"><h3>Dans cette salle</h3>${readOnly ? '' : `<div class="h-me-buttons"><button type="button" class="button small" data-me-add="media">＋ Photo ou document de la base</button><button type="button" class="button small secondary" data-me-add="object">＋ Objet de famille</button><button type="button" class="button small secondary" data-me-add="upload">＋ Image de l’ordinateur</button><button type="button" class="button small secondary" data-me-add="text">＋ Texte au mur</button><button type="button" class="button small secondary" data-me-add="decor">＋ Décor ou siège</button></div>`}</div>
-                ${room.items.length ? `<ol class="h-me-items">${room.items.map((it, k) => `<li><span class="h-me-thumb">${thumb(it)}<b class="h-me-n">${k + 1}</b></span><div><strong>${esc(it.title || it.source_title || MODELS[it.settings?.model] || 'Sans titre')}</strong><small>${esc(KINDS[it.kind] || it.kind)} · ${esc(WALLS[it.wall] || '')}${Number(it.in_tour) && !['decor', 'seat'].includes(it.kind) ? ' · visite guidée' : ''}${it.audio ? ' · 🎧' : ''}</small></div>
+                <div class="h-me-items-head"><h3>Dans cette salle</h3>${readOnly ? '' : `<div class="h-me-buttons"><button type="button" class="button small" data-me-add="media">＋ Photo ou document de la base</button><button type="button" class="button small secondary" data-me-add="object">＋ Objet de famille</button><button type="button" class="button small secondary" data-me-add="upload">＋ Image de l’ordinateur</button><button type="button" class="button small secondary" data-me-add="text">＋ Texte au mur</button><button type="button" class="button small secondary" data-me-add="decor">＋ Décor ou siège</button>
+                    <button type="button" class="button small secondary" data-me-add="video">＋ 🎬 ${esc(i18n('Vidéo'))}</button><button type="button" class="button small secondary" data-me-add="tree">＋ 🌳 ${esc(i18n('Arbre au mur'))}</button><button type="button" class="button small secondary" data-me-add="map">＋ 🗺 ${esc(i18n('Carte des origines'))}</button><button type="button" class="button small secondary" data-me-add="diagram">＋ 📈 ${esc(i18n('Diagramme'))}</button><button type="button" class="button small secondary" data-me-add="hommage">＋ 🕯 ${esc(i18n('Coin hommage'))}</button>${levels > 1 ? `<button type="button" class="button small secondary" data-me-add="stairs">＋ 🪜 ${esc(i18n('Escalier'))}</button>` : ''}<button type="button" class="button small" data-me-fill>✨ ${esc(i18n('Remplir la salle'))}</button></div>`}</div>
+                ${room.items.length ? `<ol class="h-me-items">${room.items.map((it, k) => `<li><span class="h-me-thumb">${thumb(it)}<b class="h-me-n">${k + 1}</b></span><div><strong>${esc(it.title || it.source_title || MODELS[it.settings?.model] || 'Sans titre')}</strong><small>${esc(isHommage(it) ? MODELS.hommage : KINDS[it.kind] || it.kind)} · ${esc(WALLS[it.wall] || '')}${it.settings?.spot ? ' · 💡' : ''}${Number(it.in_tour) && !['decor', 'seat'].includes(it.kind) ? ' · visite guidée' : ''}${it.audio ? ' · 🎧' : ''}</small></div>
                     ${readOnly ? '' : `<span class="h-me-item-actions"><button type="button" class="icon-button" data-me-up="${k}" title="Avant" ${k ? '' : 'disabled'}>↑</button><button type="button" class="icon-button" data-me-down="${k}" title="Après" ${k < room.items.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="icon-button" data-me-edit="${k}" title="Modifier">✎</button><button type="button" class="icon-button danger" data-me-del="${k}" title="Retirer du musée (la photo reste dans la base)">🗑</button></span>`}</li>`).join('')}</ol>
                     <p class="muted">L’ordre de la liste est l’ordre de la visite guidée et, mur par mur, l’ordre d’accrochage de gauche à droite.</p>` : '<p class="muted">Salle vide : ajoute des photos, des objets, des textes…</p>'}` : A().emptyState({icon: '🏛️', text: 'Aucune salle pour l’instant', action: {label: '＋ Nouvelle salle', attrs: 'data-me-room-add'}})}
             </section></div>
@@ -110,7 +129,16 @@
         const guard = fn => async (...args) => { try { await fn(...args); } catch (error) { toast(error.message, 'error'); } };
         dlg.querySelectorAll('[data-me-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
         const planDoors = window.LCNDA_MUSEUM_VIEWER?.museumDoors?.(data.rooms, data.settings) || null;
-        if (!readOnly || data.settings?.plan) mountMuseumPlan(dlg, data, data.rooms.indexOf(room), readOnly, i => again(i));
+        if (!readOnly || data.settings?.plan) mountMuseumPlan(dlg, data, data.rooms.indexOf(room), readOnly, i => again(i), levels > 1 ? floor : null);
+        dlg.querySelectorAll('[data-me-floor]').forEach(b => b.addEventListener('click', () => { const l = Number(b.dataset.meFloor), i = data.rooms.findIndex(r => levelOf(r) === l); if (i >= 0) again(i); else if (!readOnly) addRoom({level: l}); else toast(i18n('Aucune salle à cet étage.')); }));
+        dlg.querySelectorAll('[data-me-share]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.meShare; dlg.close(); openMuseum(data.id, 0).then(() => document.querySelector(`#h-museum-dialog [data-lm-tool="${k}"]`)?.click()); }));
+        const siteLink = dlg.querySelector('a[href*="format=site"]');
+        siteLink?.addEventListener('click', async e => { // ⚖️ un musée très lourd : on prévient avant (vidéos, musiques)
+            if (siteLink.dataset.checked) { delete siteLink.dataset.checked; return; }
+            e.preventDefault();
+            try { const r = await api('museum_export_size', {id: data.id}); if (r.big) toast(i18n('Musée lourd (environ {size}) : le fichier peut être long à fabriquer et à envoyer.', {size: (r.bytes / 1048576).toFixed(0) + ' Mo'}), 'warning'); } catch (_) {}
+            siteLink.dataset.checked = '1'; siteLink.click();
+        });
         if (room) mountPlan(dlg, room, readOnly, () => again(), {first: data.rooms.indexOf(room) === 0, last: data.rooms.indexOf(room) === data.rooms.length - 1, doors: planDoors?.[data.rooms.indexOf(room)] || null, rooms: data.rooms});
         dlg.querySelector('[data-me-visit]').addEventListener('click', () => { dlg.close(); openMuseum(data.id, Math.max(0, data.rooms.indexOf(room))); });
         dlg.querySelector('[data-me-print]').addEventListener('click', () => { dlg.close(); openMuseum(data.id, 0).then(() => document.querySelector('#h-museum-dialog [data-lm-catalog]')?.click()); });
@@ -126,15 +154,25 @@
         if (readOnly) return;
         dlg.querySelector('[data-me-museum]')?.addEventListener('submit', guard(async e => {
             e.preventDefault(); const f = e.target;
-            await post('save_museum', {id: data.id, title: f.title.value, subtitle: f.subtitle.value, intro: f.intro.value, author: f.author.value, settings: {...data.settings, guestbook: f.guestbook.checked}}); // le plan du musée reste
+            await post('save_museum', {id: data.id, title: f.title.value, subtitle: f.subtitle.value, intro: f.intro.value, author: f.author.value, settings: {...data.settings, guestbook: f.guestbook.checked, levels: Number(f.levels.value), ...musicValues(f)}}); // le plan du musée reste
             toast('Musée enregistré.'); again();
         }));
-        dlg.querySelectorAll('[data-me-room-add]').forEach(b => b.addEventListener('click', guard(async () => { await post('save_museum_room', {museum_id: data.id, name: `Salle ${data.rooms.length + 1}`, settings: {size: 'medium', floor: 'light', wall: '#ffffff'}}); again(data.rooms.length); })));
+        async function addRoom(extra = {}) {
+            const kind = extra.kind; delete extra.kind;
+            const settings = kind === 'corridor' ? {size: 'custom', width: 8, depth: 24, floor: 'wood', wall: '#ffffff', corridor: true} : kind === 'garden' ? {size: 'custom', width: 18, depth: 14, floor: 'grass', wall: '#ffffff', garden: true} : {size: 'medium', floor: 'light', wall: '#ffffff'};
+            const name = kind === 'corridor' ? i18n('Couloir du temps') : kind === 'garden' ? i18n('Jardin') : `Salle ${data.rooms.length + 1}`;
+            await post('save_museum_room', {museum_id: data.id, name, settings: {...settings, level: extra.level ?? floor}}); again(data.rooms.length);
+        }
+        dlg.querySelectorAll('[data-me-room-add]').forEach(b => b.addEventListener('click', guard(() => addRoom({kind: b.dataset.meRoomAdd || ''}))));
+        dlg.querySelectorAll('[data-me-reopen]').forEach(b => b.addEventListener('click', guard(async () => { const r = data.rooms[Number(b.dataset.meReopen)]; const before = r.settings.expo; await post('save_museum_room', {id: r.id, name: r.name, intro: r.intro, settings: {...r.settings, expo: {...before, to: ''}}}); A().undoToast(i18n('Salle « {name} » rouverte', {name: r.name}), {undo: async () => { await post('save_museum_room', {id: r.id, name: r.name, intro: r.intro, settings: {...r.settings, expo: before}}); again(); }}); again(Number(b.dataset.meReopen)); })));
+        bindMusic(dlg.querySelector('[data-me-museum]'), 'museum', data, () => again());
+        dlg.querySelector('[data-me-hunt]')?.addEventListener('click', () => huntDialog(data, () => again()));
         const reorder = async (what, list, from, to) => { const ids = list.map(x => x.id); const [m] = ids.splice(from, 1); ids.splice(to, 0, m); await post('museum_reorder', {what, ids}); };
         dlg.querySelectorAll('[data-me-room-up],[data-me-room-down]').forEach(b => b.addEventListener('click', guard(async () => { const i = Number(b.dataset.meRoomUp ?? b.dataset.meRoomDown), to = b.dataset.meRoomUp !== undefined ? i - 1 : i + 1; const ids = data.rooms.map(r => r.id); const [mv] = ids.splice(i, 1); ids.splice(to, 0, mv); await post('museum_reorder', {what: 'rooms', ids}); again(ids.indexOf(room?.id)); })));
         if (!room) return;
         const rf = dlg.querySelector('[data-me-roomform]');
-        rf.addEventListener('submit', guard(async e => { e.preventDefault(); await post('save_museum_room', {id: room.id, name: rf.name.value, intro: rf.intro.value, settings: {mx: room.settings.mx, mz: room.settings.mz, size: rf.size.value, floor: rf.floor.value, wall: rf.wall.value, ...(rf.size.value === 'custom' ? {width: rf.width.value, depth: rf.depth.value} : {})}}); toast('Salle enregistrée.'); again(); }));
+        rf.addEventListener('submit', guard(async e => { e.preventDefault(); await post('save_museum_room', {id: room.id, name: rf.name.value, intro: rf.intro.value, settings: {...roomValues(rf, room), size: rf.size.value, floor: rf.floor.value, wall: rf.wall.value, ...(rf.size.value === 'custom' ? {width: rf.width.value, depth: rf.depth.value} : {})}}); toast('Salle enregistrée.'); again(); })); // les autres réglages (plan, musique, exposition…) restent
+        bindRoomExtras(rf, room, data, () => again());
         const ri0 = data.rooms.indexOf(room);
         dlg.querySelector('[data-me-room-del]').addEventListener('click', () => A().deleteWithUndo({action: 'delete_museum_room', body: {id: room.id}, type: 'museum_room', id: room.id, message: i18n('Salle « {name} » supprimée', {name: room.name}), after: how => again(how === 'undo' ? ri0 : 0)})); // H7 : la salle et ce qui y est exposé reviennent avec ↶ Annuler
         bindAudio(rf, 'room', room, () => again());
@@ -151,16 +189,24 @@
             if (what === 'text') return itemDialog(room, {kind: 'text', wall: 'back', title: '', description: '', in_tour: 1, settings: {}}, () => again());
             if (what === 'decor') return itemDialog(room, {kind: 'decor', wall: 'center', title: '', in_tour: 0, settings: {model: 'bench'}}, () => again());
             if (what === 'upload') return itemDialog(room, {kind: 'photo', wall: 'back', title: '', in_tour: 1, settings: {}, _upload: true}, () => again());
+            if (what === 'video') return addVideo(room, () => again());
+            if (what === 'tree') { const df = ext.layoutKit?.defaults?.() || {}; return itemDialog(room, {kind: 'tree', wall: 'back', title: i18n('Notre arbre'), in_tour: 1, settings: {dir: 'anc', gens: 4, person: A().state?.bootstrap?.startPersonId || null, accent: df.accent, font: df.titleFont}}, () => again()); }
+            if (what === 'map') return mapDialog(room, {kind: 'map', wall: 'back', title: i18n('D’où venons-nous ?'), in_tour: 1, settings: {gens: 6, who: 'anc', person: A().state?.bootstrap?.startPersonId || null}}, () => again());
+            if (what === 'diagram') return addDiagram(room, () => again());
+            if (what === 'hommage') return itemDialog(room, {kind: 'decor', wall: 'center', title: '', in_tour: 1, settings: {model: 'hommage', memories: []}}, () => again());
+            if (what === 'stairs') return guard(async () => { await post('save_museum_item', {room_id: room.id, kind: 'stairs', wall: 'center', title: i18n('Escalier'), in_tour: 0, settings: {}}); toast(i18n('Escalier posé : il mène à l’étage voisin.')); again(); })();
         }));
+        dlg.querySelector('[data-me-fill]')?.addEventListener('click', () => fillDialog(room, () => again()));
     }
     ext.openMuseumEditor = openEditor;
 
     /* ───────── 🗺️ Plan du musée : les salles vues de dessus, à placer et agrandir, et leurs portes ───────── */
-    function mountMuseumPlan(dlg, data, current, readOnly, openRoom) {
+    function mountMuseumPlan(dlg, data, current, readOnly, openRoom, floor = null) {
         const V = window.LCNDA_MUSEUM_VIEWER, svg = dlg.querySelector('[data-me-mplan]');
         if (!V?.museumRects || !svg) return;
         const rooms = data.rooms, snap = v => Math.round(v * 2) / 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
         let rects = V.museumRects(rooms), drag = null, view = null;
+        const shown = i => floor === null || levelOf(rooms[i]) === floor, same = (i, j) => levelOf(rooms[i]) === levelOf(rooms[j]); // 🪜 un étage à la fois
         const closed = () => new Set(Array.isArray(data.settings?.closed) ? data.settings.closed : []);
         // les portes possibles (même calcul que la visite, sans tenir compte des portes fermées) pour les dessiner toutes
         const allDoors = () => { const d = V.museumDoors(rooms.map((r, i) => ({...r, settings: {...r.settings, mx: rects[i].x, mz: rects[i].z, size: 'custom', width: rects[i].W, depth: rects[i].D}})), {plan: true}) || []; const seen = new Map(); d.forEach((list, i) => list.forEach(x => { if (!seen.has(x.key)) seen.set(x.key, {...x, from: i}); })); return [...seen.values()]; };
@@ -172,13 +218,14 @@
         };
         const draw = () => {
             // le cadre ne bouge pas pendant un glisser (sinon l'échelle change sous la souris) ; une marge pour placer une salle autour
-            if (!drag || !view) { const m = 6; view = [Math.min(...rects.map(r => r.x)) - m, Math.min(...rects.map(r => r.z)) - m, Math.max(...rects.map(r => r.x + r.W)) + m, Math.max(...rects.map(r => r.z + r.D)) + m]; }
+            if (!drag || !view) { const m = 6, vis = rects.filter((r, i) => shown(i)), R = vis.length ? vis : rects; view = [Math.min(...R.map(r => r.x)) - m, Math.min(...R.map(r => r.z)) - m, Math.max(...R.map(r => r.x + r.W)) + m, Math.max(...R.map(r => r.z + r.D)) + m]; }
             const [x0, z0, x1, z1] = view;
             svg.setAttribute('viewBox', `${x0} ${z0} ${x1 - x0} ${z1 - z0}`);
             let h = '';
             for (let x = Math.ceil(x0); x < x1; x++) h += `<line x1="${x}" y1="${z0}" x2="${x}" y2="${z1}" class="pl-grid"/>`;
             for (let z = Math.ceil(z0); z < z1; z++) h += `<line x1="${x0}" y1="${z}" x2="${x1}" y2="${z}" class="pl-grid"/>`;
             rects.forEach((r, i) => {
+                if (!shown(i)) return;
                 h += `<g class="mp-room${i === current ? ' is-cur' : ''}" data-mp="${i}"><rect x="${r.x}" y="${r.z}" width="${r.W}" height="${r.D}" class="mp-rect"/>
                     <text x="${r.x + r.W / 2}" y="${r.z + r.D / 2 - 0.2}" class="mp-name">${i + 1}. ${esc(rooms[i].name || 'Salle')}</text><text x="${r.x + r.W / 2}" y="${r.z + r.D / 2 + 1}" class="mp-size${drag?.handle && drag.i === i ? ' is-live' : ''}">${String(r.W).replace('.', ',')} × ${String(r.D).replace('.', ',')} m${drag?.ratio && drag.i === i ? ' 🔗' : ''}</text>
                     <text x="${r.x + r.W / 2}" y="${r.z + 0.9}" class="mp-wall">fond</text><text x="${r.x + r.W / 2}" y="${r.z + r.D - 0.45}" class="${i === 0 ? 'mp-in' : 'mp-wall'}">${i === 0 ? '▲ entrée du musée' : 'entrée'}</text>
@@ -186,6 +233,7 @@
             });
             const shut = closed();
             allDoors().forEach(d => {
+                if (!shown(d.from)) return;
                 const P = rects[d.from], horiz = d.wall === 'back' || d.wall === 'front';
                 const cx = horiz ? P.x + P.W / 2 + (d.wall === 'front' ? -d.along : d.along) : (d.wall === 'right' ? P.x + P.W : P.x), cz = horiz ? (d.wall === 'front' ? P.z + P.D : P.z) : P.z + P.D / 2 + (d.wall === 'right' ? -d.along : d.along);
                 const off = shut.has(d.key);
@@ -197,7 +245,7 @@
         // aimant : un bord qui passe près du bord d'une autre salle s'y colle (pour qu'elles se touchent et aient une porte)
         const magnet = (i, x, z) => {
             const r = rects[i], M = 0.7; let bx = x, bz = z, dx = M, dz = M;
-            rects.forEach((o, j) => { if (j === i) return;
+            rects.forEach((o, j) => { if (j === i || !same(i, j)) return;
                 [[o.x + o.W - x], [o.x - (x + r.W)], [o.x - x], [o.x + o.W - (x + r.W)]].forEach(([d]) => { if (Math.abs(d) < dx) { dx = Math.abs(d); bx = x + d; } });
                 [[o.z + o.D - z], [o.z - (z + r.D)], [o.z - z], [o.z + o.D - (z + r.D)]].forEach(([d]) => { if (Math.abs(d) < dz) { dz = Math.abs(d); bz = z + d; } }); });
             return [bx, bz];
@@ -251,7 +299,7 @@
                     return openRoom(current);
                 }
                 if (!d.moved) return openRoom(d.i); // un clic : aménager cette salle
-                if (rects.some((o, j) => j !== d.i && o.x < rects[d.i].x + rects[d.i].W - 0.05 && rects[d.i].x < o.x + o.W - 0.05 && o.z < rects[d.i].z + rects[d.i].D - 0.05 && rects[d.i].z < o.z + o.D - 0.05)) {
+                if (rects.some((o, j) => j !== d.i && same(j, d.i) && o.x < rects[d.i].x + rects[d.i].W - 0.05 && rects[d.i].x < o.x + o.W - 0.05 && o.z < rects[d.i].z + rects[d.i].D - 0.05 && rects[d.i].z < o.z + o.D - 0.05)) {
                     toast('Deux salles ne peuvent pas se chevaucher.', 'error'); rects = V.museumRects(rooms); draw(); return;
                 }
                 await save(d.i, d.handle ? {size: 'custom', width: rects[d.i].W, depth: rects[d.i].D} : {});
@@ -265,15 +313,15 @@
     /* ───────── Plan de la salle (vu de dessus, comme un plan d'architecte) ───────── */
 
     const FOOT = {bench: [1.8, 0.45], chair: [0.5, 0.5], sofa: [2, 0.85], plant: [0.6, 0.6, 'c'], column: [0.56, 0.56, 'c'], pedestal: [0.6, 0.6], rope: [2.1, 0.12], rug: [3, 2],
-        lamp: [0.4, 0.4, 'c'], vase: [0.5, 0.5], piano: [1.5, 1.6], table: [1.6, 0.9], screen: [2.4, 0.3], vitrine: [0.8, 0.8]};
-    const ICON = {photo: '🖼️', document: '📜', artwork: '🎨', object: '🏺', text: '🔤', decor: '🪴', seat: '🪑'};
+        lamp: [0.4, 0.4, 'c'], vase: [0.5, 0.5], piano: [1.5, 1.6], table: [1.6, 0.9], screen: [2.4, 0.3], vitrine: [0.8, 0.8], stairs: [2, 3], hommage: [1.4, 0.8]};
+    const ICON = {photo: '🖼️', document: '📜', artwork: '🎨', object: '🏺', text: '🔤', decor: '🪴', seat: '🪑', video: '🎬', tree: '🌳', map: '🗺', diagram: '📈', stairs: '🪜'};
     function mountPlan(dlg, room, readOnly, reopen, pos = {}) {
         const V = window.LCNDA_MUSEUM_VIEWER, svg = dlg.querySelector('[data-me-plan]'), side = dlg.querySelector('[data-me-plan-side]');
         if (!V || !svg) return;
         let selected = null, drag = null;
         const num = v => v !== null && v !== undefined && v !== '' && !isNaN(Number(v));
         const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-        const canHang = it => !['decor', 'seat'].includes(it.kind);
+        const canHang = it => !['decor', 'seat', 'stairs'].includes(it.kind);
         const toWorld = (wall, along, W, D) => wall === 'back' ? [along, -D / 2] : wall === 'front' ? [-along, D / 2] : wall === 'left' ? [-W / 2, along] : [W / 2, -along];
         const draw = () => {
             const {W, D, spots} = V.layoutRoom(room, pos.doors || null);
@@ -302,7 +350,7 @@
                 const sp = spots.get(it); if (!sp) return;
                 const sel = selected === it ? ' is-sel' : '', label = esc(it.title || it.source_title || MODELS[it.settings?.model] || '');
                 if (sp.center) {
-                    const m = it.kind === 'decor' || it.kind === 'seat' ? (it.settings?.model || (it.kind === 'seat' ? 'bench' : 'plant')) : it.kind === 'object' ? 'vitrine' : 'easel';
+                    const m = it.kind === 'stairs' ? 'stairs' : it.kind === 'decor' || it.kind === 'seat' ? (it.settings?.model || (it.kind === 'seat' ? 'bench' : 'plant')) : it.kind === 'object' ? 'vitrine' : 'easel';
                     const [fw, fd, round] = FOOT[m] || [1, 0.5];
                     const shape = round ? `<circle r="${fw / 2}" class="pl-item${sel}"/>` : `<rect x="${-fw / 2}" y="${-fd / 2}" width="${fw}" height="${fd}" class="pl-item${sel}"/>`;
                     h += `<g class="pl-g" data-pl="${k}" transform="translate(${sp.x} ${sp.z}) rotate(${-(sp.rot || 0) * 180 / Math.PI})"><title>${label}</title>${shape}<path d="M -0.12 ${fd / 2 + 0.05} L 0.12 ${fd / 2 + 0.05} L 0 ${fd / 2 + 0.22} Z" class="pl-front"/><text y="0.12" class="pl-num">${k + 1}</text></g>`;
@@ -321,7 +369,7 @@
             side.innerHTML = `<p><strong>${ICON[it.kind] || ''} ${esc(it.title || it.source_title || MODELS[st.model] || 'Sans titre')}</strong><br><small class="muted">${sp?.center ? 'Au milieu de la salle' : esc(WALLS[it.wall] || '')}</small></p>
                 ${readOnly ? '' : `${sp?.center ? `<label>Orientation <output>${Math.round((sp.rot || 0) * 180 / Math.PI)}°</output><input type="range" min="-180" max="180" step="15" value="${Math.round((sp.rot || 0) * 180 / Math.PI)}" data-pl-set="rot"></label>`
                     : `<label>Hauteur au mur <output>${(sp?.y ?? 1.6).toFixed(2)} m</output><input type="range" min="0.8" max="2.8" step="0.05" value="${sp?.y ?? (it.kind === 'text' ? 1.9 : 1.6)}" data-pl-set="y"></label>`}
-                ${['decor', 'seat'].includes(it.kind) ? '' : `<label>Taille <output>× ${Number(st.scale || 1).toFixed(1)}</output><input type="range" min="0.5" max="2.5" step="0.1" value="${st.scale || 1}" data-pl-set="scale"></label>`}
+                ${['decor', 'seat', 'stairs'].includes(it.kind) ? '' : `<label>Taille <output>× ${Number(st.scale || 1).toFixed(1)}</output><input type="range" min="0.5" max="2.5" step="0.1" value="${st.scale || 1}" data-pl-set="scale"></label>`}
                 <div class="h-me-buttons"><button type="button" class="button small secondary" data-pl-edit>✎ Cartel, audio…</button><button type="button" class="button small secondary" data-pl-auto title="L’app le place toute seule">↺ Placement auto</button></div>`}`;
             side.querySelectorAll('[data-pl-set]').forEach(inp => {
                 inp.addEventListener('input', () => { const k = inp.dataset.plSet; it.settings = {...(it.settings || {}), [k]: Number(inp.value)}; inp.previousElementSibling.textContent = k === 'rot' ? inp.value + '°' : k === 'y' ? Number(inp.value).toFixed(2) + ' m' : '× ' + Number(inp.value).toFixed(1); draw(); });
@@ -444,38 +492,303 @@
         search();
     }
 
-    /** Modifier un élément exposé : titre, cartel, description, place, taille, audio, visite guidée. */
+    /* ───────── Musée+ : étages, musique, exposition, décor, jardin, couloir du temps (maquette musee-plus-20) ───────── */
+    const levelOf = r => (V()?.levelOf ? V().levelOf(r || {}) : 0);
+    const levelLabel = r => { const l = levelOf(r); return l === 0 ? i18n('Rez-de-chaussée') : l === 1 ? i18n('1er étage') : i18n('2e étage'); };
+    const DECORS = () => [['none', i18n('Aucun (murs unis)')], ['1900', i18n('Salon 1900')], ['artdeco', i18n('Art déco')], ['50s', i18n('Années 50')], ['70s', i18n('Années 70')]];
+    const fmtDay = iso => V()?.fmtDay?.(iso) || iso || '';
+    const imgPrint = (title, src, landscape = false) => window.LCNDA_UI.openPrintDialog({title, orientation: landscape ? 'landscape' : 'portrait', photos: false,
+        html: `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{margin:0}img{display:block;max-width:100%;max-height:100%;margin:auto}</style></head><body><img src="${src}" alt=""></body></html>`});
+    function musicField(kind, st, url) {
+        return `<fieldset class="span-2 h-me-fs" data-me-music="${kind}"><legend>🎵 ${esc(kind === 'museum' ? i18n('Musique d’ambiance du musée') : i18n('Musique d’ambiance de la salle'))}</legend>
+            ${url ? `<audio controls src="${esc(url)}"></audio>` : `<small class="muted">${esc(kind === 'museum' ? i18n('Aucune musique.') : i18n('Aucune : celle du musée, s’il y en a une.'))}</small>`}
+            <span class="h-me-buttons"><button type="button" class="button small secondary" data-me-music-file>${esc(i18n('Choisir un fichier son…'))}</button>${url ? `<button type="button" class="link-button" data-me-music-del>${esc(i18n('Retirer la musique'))}</button>` : ''}</span>
+            <label>${esc(i18n('Volume'))}<input type="range" name="music_vol" min="0" max="1" step="0.05" value="${esc(st.music_vol ?? 0.35)}"></label>
+            <label class="checkbox-line"><input type="checkbox" name="music_duck" ${st.music_duck === false ? '' : 'checked'}> ${esc(i18n('Plus bas pendant les commentaires'))}</label>
+            <label class="checkbox-line"><input type="checkbox" name="music_loop" ${st.music_loop === false ? '' : 'checked'}> ${esc(i18n('En boucle'))}</label>
+            <small class="muted">${esc(i18n('Une musique libre de droits ou un enregistrement de la famille : le site exporté l’emporte avec lui.'))}</small></fieldset>`;
+    }
+    const musicValues = f => (f?.music_vol ? {music_vol: Number(f.music_vol.value), music_duck: f.music_duck.checked, music_loop: f.music_loop.checked} : {});
+    function bindMusic(box, kind, rec, done) {
+        if (!box) return;
+        const fs = box.querySelector(`[data-me-music="${kind}"]`); if (!fs) return;
+        fs.querySelector('[data-me-music-file]')?.addEventListener('click', () => {
+            const input = Object.assign(document.createElement('input'), {type: 'file', accept: 'audio/*,.mp3,.m4a,.wav,.ogg'});
+            input.addEventListener('change', async () => { try { if (!input.files[0]) return; const fd = new FormData(); fd.append('file', input.files[0]); fd.append('target', kind === 'museum' ? 'museum_music' : 'room_music'); fd.append('id', rec.id); await postForm('museum_upload', fd); toast(i18n('Musique ajoutée.')); done(); } catch (error) { toast(error.message, 'error'); } });
+            input.click();
+        });
+        fs.querySelector('[data-me-music-del]')?.addEventListener('click', async () => {
+            try { if (kind === 'museum') await post('save_museum', {id: rec.id, title: rec.title, subtitle: rec.subtitle, intro: rec.intro, author: rec.author, settings: {...rec.settings, music: ''}}); else await post('save_museum_room', {id: rec.id, name: rec.name, intro: rec.intro, settings: {...rec.settings, music: ''}}); toast(i18n('Musique retirée.')); done(); }
+            catch (error) { toast(error.message, 'error'); }
+        });
+    }
+    function roomExtras(room, data) {
+        const st = room.settings || {}, levels = Number(data.settings?.levels) || 1, e = st.expo || {}, P = window.LCNDA_PICKER;
+        return `${levels > 1 ? `<label>🪜 ${esc(i18n('Étage'))}<select name="level">${[0, 1, 2].slice(0, levels).map(l => `<option value="${l}" ${levelOf(room) === l ? 'selected' : ''}>${esc(levelLabel({settings: {level: l}}))}</option>`).join('')}</select></label>` : ''}
+            <label>🏛 ${esc(i18n('Décor d’époque'))}<select name="decor">${DECORS().map(([k, l]) => `<option value="${k}" ${(st.decor || 'none') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+            <span class="h-me-buttons span-2" data-me-decor-tools ${st.decor && st.decor !== 'none' ? '' : 'hidden'}><small class="muted">${esc(i18n('Papier peint, moulures et lustre, aux couleurs des murs.'))}</small>${layoutBtn('data-me-wallpaper')}</span>
+            ${musicField('room', st, room.music)}
+            <fieldset class="span-2 h-me-fs"><legend>🗓 ${esc(i18n('Exposition temporaire'))}</legend>
+                <label class="checkbox-line"><input type="checkbox" name="expo_on" ${st.expo ? 'checked' : ''}> ${esc(i18n('Cette salle est une exposition temporaire'))}</label>
+                <div class="h-me-expo" data-me-expo ${st.expo ? '' : 'hidden'}><label class="span-2">${esc(i18n('Titre de l’exposition'))}<input name="expo_title" maxlength="120" value="${esc(e.title || '')}" placeholder="${esc(room.name || '')}"></label>
+                    <label>${esc(i18n('Du'))}<input type="date" name="expo_from" value="${esc(e.from || '')}"></label><label>${esc(i18n('Au'))}<input type="date" name="expo_to" value="${esc(e.to || '')}"></label>
+                    <label class="span-2">${esc(i18n('À la fin'))}<select name="expo_after"><option value="reserve" ${e.after !== 'ended' ? 'selected' : ''}>${esc(i18n('La salle ferme et va dans la « Réserve »'))}</option><option value="ended" ${e.after === 'ended' ? 'selected' : ''}>${esc(i18n('Elle reste ouverte, marquée « terminée »'))}</option></select></label>
+                    <img class="h-me-preview h-me-poster" data-me-poster alt="${esc(i18n('Affiche de l’exposition'))}">
+                    <span class="h-me-buttons span-2"><button type="button" class="button small secondary" data-me-poster-print>🖨 ${esc(i18n('Imprimer l’affiche'))}</button>${layoutBtn('data-me-poster-layout')}</span></div></fieldset>
+            ${st.garden ? `<fieldset class="span-2 h-me-fs"><legend>🌿 ${esc(i18n('Le grand arbre du jardin'))}</legend><div><span class="pk-lab">${esc(i18n('Les ancêtres de'))}</span>${P?.pickerField ? P.pickerField({name: 'tree_person', kind: 'person', allowCreate: false, value: st.tree_person || null}) : ''}</div>
+                <label class="checkbox-line"><input type="checkbox" name="tree_plain" ${st.tree_plain ? 'checked' : ''}> ${esc(i18n('Un arbre sans noms (juste le jardin)'))}</label><small class="muted">${esc(i18n('Quatre générations ; une personne vivante est une case vide « personne vivante ».'))}</small>
+                <span class="h-me-buttons">${layoutBtn('data-me-garden-layout')}</span></fieldset>` : ''}
+            ${st.corridor ? `<fieldset class="span-2 h-me-fs"><legend>⏳ ${esc(i18n('Couloir du temps'))}</legend><p class="muted">${esc(i18n('La frise du mur de gauche range par date tous les éléments datés du musée, une graduation par décennie.'))}</p><img class="h-me-preview" data-me-frieze alt=""><span class="h-me-buttons">${layoutBtn('data-me-frieze-layout')}</span></fieldset>` : ''}`;
+    }
+    function roomValues(rf, room) {
+        const st = {...room.settings, ...musicValues(rf)};
+        if (rf.level) st.level = Number(rf.level.value);
+        if (rf.decor) st.decor = rf.decor.value;
+        st.expo = rf.expo_on?.checked ? {title: rf.expo_title.value, from: rf.expo_from.value, to: rf.expo_to.value, after: rf.expo_after.value} : null;
+        if (rf.tree_plain) { st.tree_person = Number(rf.elements.tree_person?.value) || null; st.tree_plain = rf.tree_plain.checked; }
+        return st;
+    }
+    const posterOf = (rf, room, index) => {
+        const e = {title: rf.expo_title?.value || '', from: rf.expo_from?.value || '', to: rf.expo_to?.value || ''}, df = ext.layoutKit?.defaults?.() || {};
+        const dates = e.from && e.to ? i18n('du {from} au {to}', {from: fmtDay(e.from), to: fmtDay(e.to)}) : e.to ? i18n('jusqu’au {to}', {to: fmtDay(e.to)}) : e.from ? i18n('à partir du {from}', {from: fmtDay(e.from)}) : '';
+        return {canvas: V().draw.poster({kicker: i18n('EXPOSITION TEMPORAIRE'), title: e.title || rf.name.value || room.name, dates, room: `${i18n('Salle {n}', {n: index + 1})} · ${rf.name.value || room.name || ''}`, accent: df.accent, font: df.titleFont}), title: e.title || rf.name.value || room.name, dates};
+    };
+    function datedItems(data) { return data.rooms.flatMap(r => r.items.filter(it => Number(it.year) && !['decor', 'seat', 'stairs', 'text'].includes(it.kind)).map(it => ({year: Number(it.year), label: it.title || it.source_title || ''}))); }
+    function bindRoomExtras(rf, room, data, done) {
+        const D = V()?.draw; if (!D) return;
+        const index = data.rooms.indexOf(room);
+        bindMusic(rf, 'room', room, done);
+        rf.decor?.addEventListener('change', () => { rf.querySelector('[data-me-decor-tools]').hidden = rf.decor.value === 'none'; });
+        rf.querySelector('[data-me-wallpaper]')?.addEventListener('click', () => { // 📐 le papier peint : 3 × 2 carreaux
+            const tile = D.wallpaper(rf.decor.value, rf.wall.value, 400), c = document.createElement('canvas'); c.width = 1200; c.height = 800; const g = c.getContext('2d');
+            for (let x = 0; x < 3; x++) for (let y = 0; y < 2; y++) g.drawImage(tile, x * 400, y * 400);
+            toLayout({src: c.toDataURL('image/png'), title: i18n('Papier peint « {name} »', {name: DECORS().find(d => d[0] === rf.decor.value)?.[1] || ''}), caption: rf.name.value || room.name, w: c.width, h: c.height});
+        });
+        const expoBox = rf.querySelector('[data-me-expo]'), poster = rf.querySelector('[data-me-poster]');
+        const paint = () => { if (!expoBox || expoBox.hidden) return; poster.src = posterOf(rf, room, index).canvas.toDataURL('image/png'); };
+        rf.expo_on?.addEventListener('change', () => { expoBox.hidden = !rf.expo_on.checked; paint(); });
+        ['expo_title', 'expo_from', 'expo_to', 'name'].forEach(n => rf[n]?.addEventListener('input', () => { clearTimeout(paint.t); paint.t = setTimeout(paint, 250); }));
+        paint();
+        rf.querySelector('[data-me-poster-print]')?.addEventListener('click', () => { const p = posterOf(rf, room, index); imgPrint(p.title, p.canvas.toDataURL('image/png')); });
+        rf.querySelector('[data-me-poster-layout]')?.addEventListener('click', () => { const p = posterOf(rf, room, index); toLayout({src: p.canvas.toDataURL('image/png'), title: p.title, caption: p.dates, w: p.canvas.width, h: p.canvas.height}); });
+        rf.querySelector('[data-me-garden-layout]')?.addEventListener('click', () => {
+            if (!room.tree?.length) return toast(i18n('Choisis la personne de l’arbre, puis enregistre la salle.'), 'error');
+            const df = ext.layoutKit?.defaults?.() || {}, {canvas} = D.tree(room.tree, {accent: df.accent, font: df.titleFont, livingLabel: i18n('personne vivante')});
+            toLayout({src: canvas.toDataURL('image/png'), title: i18n('Notre arbre'), caption: rf.name.value || room.name, w: canvas.width, h: canvas.height});
+        });
+        const fr = rf.querySelector('[data-me-frieze]');
+        if (fr) {
+            const df = ext.layoutKit?.defaults?.() || {}, make = () => D.frieze(datedItems(data), {len: 24, accent: df.accent, font: df.titleFont, empty: i18n('Aucun élément daté pour l’instant.')}).canvas;
+            fr.src = make().toDataURL('image/png');
+            rf.querySelector('[data-me-frieze-layout]').addEventListener('click', () => { const c = make(); toLayout({src: c.toDataURL('image/png'), title: i18n('Couloir du temps'), caption: data.title || '', w: c.width, h: c.height}); });
+        }
+    }
+
+    /* ───────── 🎬 vidéo, 🗺 carte des origines, 📈 diagramme, ✨ remplir, 🧒 chasse ───────── */
+    async function addVideo(room, done) {
+        const P = window.LCNDA_PICKER; if (!P?.openMediaPicker) return toast(i18n('La fenêtre des médias n’est pas disponible.'), 'error');
+        const list = await P.openMediaPicker({types: ['video'], multiple: false, eyebrow: 'MUSÉE', title: i18n('Choisir une vidéo'), okLabel: i18n('Accrocher dans la salle'), intro: i18n('Un film de famille de Médias : il se lance quand on clique sur l’écran, avec le son.')});
+        const m = list?.[0]; if (!m) return;
+        itemDialog(room, {kind: 'video', wall: 'back', media_id: m.id, person_id: Number((m.people_ids || [])[0]) || null, title: m.title || '', cartel: m.date_text || '', in_tour: 1, settings: {}}, done);
+    }
+    let geoCache = {};
+    const geo = name => (geoCache[name] ??= fetch(`assets/data/geo/${name}.json`).then(r => r.json()).catch(() => null));
+    function topoRings(raw) { // TopoJSON (format des fonds de carte des diagrammes) → anneaux [lon, lat]
+        const t = raw?.topo; if (!t?.arcs || !t.objects?.z?.geometries) return [];
+        const [sx, sy] = t.transform?.scale || [1, 1], [tx, ty] = t.transform?.translate || [0, 0];
+        const arcs = t.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [x * sx + tx, y * sy + ty]; }); });
+        const ring = idx => { const out = []; idx.forEach(i => { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; a.forEach((p, j) => { if (j || !out.length) out.push(p); }); }); return out; };
+        return t.objects.z.geometries.flatMap(g => (g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : []).flatMap(poly => poly.map(ring)));
+    }
+    /** 🗺 la carte des origines dessinée ici, sans aucune tuile téléchargée : le contour du monde (et des départements en France) et les lieux */
+    async function drawOrigins(places, title) {
+        const W = 2000, H = 1400, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), df = ext.layoutKit?.defaults?.() || {}, accent = df.accent || '#055dff';
+        const pts = places.filter(p => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon)));
+        let [x0, x1, y0, y1] = pts.length ? [Math.min(...pts.map(p => +p.lon)), Math.max(...pts.map(p => +p.lon)), Math.min(...pts.map(p => +p.lat)), Math.max(...pts.map(p => +p.lat))] : [-10, 30, 35, 60];
+        const inFrance = pts.length && x0 > -5.5 && x1 < 9.8 && y0 > 41 && y1 < 51.5;
+        const span = Math.max(x1 - x0, (y1 - y0) * 1.4, inFrance ? 4 : 8), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const k = Math.cos(cy * Math.PI / 180), lonSpan = span * 1.5, latSpan = lonSpan * k * (H - 160) / W;
+        const X = lon => (lon - (cx - lonSpan / 2)) / lonSpan * W, Y = lat => 160 + ((cy + latSpan / 2) - lat) / latSpan * (H - 160);
+        g.fillStyle = '#eaf2fb'; g.fillRect(0, 0, W, H);
+        const draw = (rings, fill, lw) => { g.lineWidth = lw; g.strokeStyle = '#111'; rings.forEach(r => { g.beginPath(); r.forEach(([lo, la], i) => (i ? g.lineTo(X(lo), Y(la)) : g.moveTo(X(lo), Y(la)))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } g.stroke(); }); };
+        draw(topoRings(await geo('monde-110m')), '#fbf8f1', 2);
+        if (inFrance) draw(topoRings(await geo('fr-departements')), null, 0.8);
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, 150); g.fillStyle = '#111'; g.fillRect(0, 148, W, 4);
+        g.font = `800 64px "${String(df.titleFont || 'Georgia').replace(/"/g, '')}", Georgia, serif`; g.textBaseline = 'middle'; g.fillText(String(title || '').slice(0, 60), 50, 76);
+        const out = [], max = Math.max(1, ...pts.map(p => Number(p.n) || 1));
+        pts.sort((a, b) => (b.n || 1) - (a.n || 1)).forEach((p, i) => {
+            const x = X(+p.lon), y = Y(+p.lat), r = 12 + 26 * Math.sqrt((Number(p.n) || 1) / max); if (x < 0 || x > W || y < 150 || y > H) return;
+            g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = accent; g.globalAlpha = .85; g.fill(); g.globalAlpha = 1; g.lineWidth = 3; g.strokeStyle = '#111'; g.stroke();
+            if (i < 14) { g.font = '600 30px Georgia, serif'; g.fillStyle = '#111'; g.textBaseline = 'middle'; const t = String(p.name || '').split(',')[0]; g.strokeStyle = '#fff'; g.lineWidth = 7; g.strokeText(t, x + r + 8, y); g.fillText(t, x + r + 8, y); }
+            const sur = Array.isArray(p.surnames) ? p.surnames.join(', ') : String(p.surnames || '');
+            out.push({x: Math.round(x / W * 1e4) / 1e4, y: Math.round(y / H * 1e4) / 1e4, label: `${p.name} — ${A().plural(Number(p.n) || 1, 'ancêtre', 'ancêtres')}${sur ? ' : ' + sur : ''}`.slice(0, 200)});
+        });
+        g.lineWidth = 8; g.strokeStyle = '#111'; g.strokeRect(4, 4, W - 8, H - 8);
+        return {canvas: c, points: out};
+    }
+    const uploadCanvas = (id, canvas) => new Promise((ok, ko) => canvas.toBlob(async blob => { try { const fd = new FormData(); fd.append('file', blob, 'image.png'); fd.append('target', 'item_image'); fd.append('id', id); await postForm('museum_upload', fd); ok(); } catch (e) { ko(e); } }, 'image/png'));
+    function mapDialog(room, it, done) {
+        const st = it.settings || {}, P = window.LCNDA_PICKER; let made = null;
+        const d = ext.openDialog({eyebrow: 'MUSÉE · ' + (room.name || ''), title: '🗺 ' + i18n('Carte des origines'), wide: true, submitLabel: it.id ? i18n('Enregistrer') : i18n('Accrocher dans la salle'),
+            body: `<div class="form-grid"><label class="span-2">${esc(i18n('Titre'))}<input name="title" maxlength="200" value="${esc(it.title || '')}"></label>
+                <label>${esc(i18n('Qui'))}<select name="who"><option value="anc" ${st.who !== 'all' ? 'selected' : ''}>${esc(i18n('Les ancêtres d’une personne'))}</option><option value="all" ${st.who === 'all' ? 'selected' : ''}>${esc(i18n('Toutes les personnes du musée'))}</option></select></label>
+                <label>${esc(i18n('Générations'))}<select name="gens">${[3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${(st.gens || 6) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+                <div class="span-2" data-me-mapwho><span class="pk-lab">${esc(i18n('Personne'))}</span>${P?.pickerField ? P.pickerField({name: 'person_id', kind: 'person', allowCreate: false, value: st.person || null}) : ''}</div>
+                <p class="span-2 muted">${esc(i18n('Dessinée ici, sans carte en ligne. Jamais une personne vivante ni une fiche confidentielle.'))}</p>
+                <div class="span-2 h-me-mapprev"><button type="button" class="button small secondary" data-me-mapdraw>🗺 ${esc(i18n('Dessiner la carte'))}</button><span class="muted" data-me-mapinfo></span><img class="h-me-preview" data-me-mapimg alt="" hidden>${layoutBtn('data-me-maplayout hidden')}</div></div>`,
+            onSubmit: async form => {
+                if (!made) await redraw(); if (!made) return false;
+                const f = form.elements, settings = {...st, who: f.who.value, gens: Number(f.gens.value), person: Number(f.person_id?.value) || null, points: made.points};
+                const saved = await post('save_museum_item', {...itemPayload(it), room_id: room.id, kind: 'map', wall: it.wall === 'center' ? 'back' : it.wall || 'back', title: f.title.value, cartel: it.cartel || made.cartel, settings});
+                await uploadCanvas(saved.result.id, made.canvas); toast(i18n('Carte accrochée.')); done();
+            }});
+        const f = d.querySelector('form').elements, info = d.querySelector('[data-me-mapinfo]'), img = d.querySelector('[data-me-mapimg]'), lay = d.querySelector('[data-me-maplayout]');
+        const syncWho = () => { d.querySelector('[data-me-mapwho]').hidden = f.who.value === 'all'; }; f.who.addEventListener('change', () => { syncWho(); made = null; }); syncWho();
+        async function redraw() {
+            const pid = Number(f.person_id?.value) || 0;
+            if (f.who.value !== 'all' && !pid) { window.LCNDA_UI.fail(d.querySelector('[data-me-mapwho]'), i18n('Choisis une personne.')); return; }
+            info.textContent = i18n('Dessin…');
+            try {
+                const r = await api('museum_origins', {person_id: pid, gens: f.gens.value, who: f.who.value, museum_id: current.id});
+                made = await drawOrigins(r.places || [], f.title.value);
+                made.cartel = `${A().plural((r.places || []).length, 'lieu', 'lieux')} · ${A().plural(r.people || 0, 'personne', 'personnes')}`;
+                img.src = made.canvas.toDataURL('image/png'); img.hidden = false; lay.hidden = false; info.textContent = made.cartel;
+            } catch (error) { info.textContent = error.message; }
+        }
+        d.querySelector('[data-me-mapdraw]').addEventListener('click', redraw);
+        lay.addEventListener('click', () => made && toLayout({src: made.canvas.toDataURL('image/png'), title: f.title.value, caption: made.cartel, w: made.canvas.width, h: made.canvas.height}));
+        ['gens', 'title'].forEach(n => f[n].addEventListener('change', () => { made = null; }));
+        if (st.person || st.who === 'all') redraw();
+    }
+    /** 📈 l'instantané d'un diagramme (comme on le partage : sans les vivants), en image */
+    async function diagramSnap(id) {
+        const r = await ext.diagramShareSvg?.(id); if (!r?.svg) throw new Error(i18n('Diagramme introuvable.'));
+        const m = r.svg.match(/viewBox="[\d.\-]+ [\d.\-]+ ([\d.]+) ([\d.]+)"/) || r.svg.match(/width="([\d.]+)"[^>]*height="([\d.]+)"/), w0 = Number(m?.[1]) || 800, h0 = Number(m?.[2]) || 600, k = Math.min(3, 2400 / Math.max(w0, h0));
+        const svg = /\swidth=/.test(r.svg.slice(0, 300)) ? r.svg : r.svg.replace('<svg', `<svg width="${w0}" height="${h0}"`);
+        return {canvas: await ext.v2bToLayout.svgToCanvas(svg, w0 * k, h0 * k, '#ffffff'), title: r.title};
+    }
+    async function addDiagram(room, done) {
+        if (!ext.pickDiagram) return toast(i18n('Les diagrammes ne sont pas disponibles ici.'), 'error');
+        const id = await ext.pickDiagram({title: i18n('Accrocher un diagramme')}); if (!id) return;
+        try {
+            const snap = await diagramSnap(id), day = new Date().toISOString().slice(0, 10);
+            const saved = await post('save_museum_item', {room_id: room.id, kind: 'diagram', wall: 'back', title: snap.title, cartel: i18n('Diagramme · état du {date}', {date: fmtDay(day)}), in_tour: 1, settings: {diagram: Number(id), snap: day}});
+            await uploadCanvas(saved.result.id, snap.canvas); toast(i18n('Diagramme accroché (✎ pour le cartel, ↻ pour le mettre à jour).')); done();
+        } catch (error) { toast(error.message, 'error'); }
+    }
+    function fillDialog(room, done) {
+        const P = window.LCNDA_PICKER;
+        const d = ext.openDialog({eyebrow: 'MUSÉE · ' + (room.name || ''), title: '✨ ' + i18n('Remplir la salle'), wide: true, submitLabel: i18n('Remplir'),
+            body: `<div class="form-grid"><fieldset class="span-2 h-me-fs"><legend>${esc(i18n('Avec quoi'))}</legend>${[['person', i18n('Une personne')], ['branch', i18n('Une branche')], ['period', i18n('Une période')]].map(([v, l], i) => `<label class="checkbox-line"><input type="radio" name="mode" value="${v}" ${i ? '' : 'checked'}> ${esc(l)}</label>`).join('')}</fieldset>
+                <div class="span-2" data-me-fwho><span class="pk-lab">${esc(i18n('Personne'))}</span>${P?.pickerField ? P.pickerField({name: 'person_id', kind: 'person', allowCreate: false, value: A().state?.bootstrap?.startPersonId || null}) : ''}</div>
+                <label data-me-fdir hidden>${esc(i18n('Branche'))}<select name="dir"><option value="desc">${esc(i18n('ses descendants'))}</option><option value="anc">${esc(i18n('ses ancêtres'))}</option></select></label>
+                <span data-me-fper hidden class="span-2 h-me-row"><label>${esc(i18n('De'))}<input type="number" name="from" min="1000" max="2100" placeholder="1900"></label><label>${esc(i18n('À'))}<input type="number" name="to" min="1000" max="2100" placeholder="1950"></label></span>
+                <fieldset class="span-2 h-me-fs"><legend>${esc(i18n('Ce qu’on accroche'))}</legend>${[['photo', i18n('Photos')], ['document', i18n('Documents')], ['object', i18n('Objets de famille')], ['text', i18n('Un texte par personne')]].map(([v, l]) => `<label class="checkbox-line"><input type="checkbox" name="take_${v}" ${v === 'text' ? '' : 'checked'}> ${esc(l)}</label>`).join('')}</fieldset>
+                <label>${esc(i18n('Au plus'))}<select name="max">${[12, 24, 40].map(n => `<option value="${n}" ${n === 24 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+                <p class="span-2 muted">${esc(i18n('Ajouté à la suite de ce qui est déjà là, les plus anciens d’abord. Les fiches confidentielles restent dehors.'))}</p></div>`,
+            onSubmit: async form => {
+                const f = form.elements, mode = f.mode.value;
+                const r = (await post('museum_fill', {room_id: room.id, mode, person_id: Number(f.person_id?.value) || 0, dir: f.dir.value, from: f.from.value, to: f.to.value, max: Number(f.max.value),
+                    take: Object.fromEntries(['photo', 'document', 'object', 'text'].map(k => [k, f['take_' + k].checked ? 1 : 0]))})).result;
+                done();
+                if (!r.added) { toast(i18n('Rien de nouveau à accrocher.') + (r.private ? ' ' + i18n('Les fiches confidentielles restent dehors.') : '')); return; }
+                const ids = r.ids;
+                A().undoToast(A().plural(r.added, 'élément ajouté à la salle', 'éléments ajoutés à la salle') + (r.found > r.added ? ' ' + i18n('({n} trouvés)', {n: r.found}) : ''), {icon: '✨', undo: async () => { await post('museum_unfill', {ids}); done(); }});
+            }});
+        const f = d.querySelector('form').elements;
+        const sync = () => { const m = f.mode.value; d.querySelector('[data-me-fwho]').hidden = m === 'period'; d.querySelector('[data-me-fdir]').hidden = m !== 'branch'; d.querySelector('[data-me-fper]').hidden = m !== 'period'; };
+        d.querySelectorAll('[name=mode]').forEach(r => r.addEventListener('change', sync)); sync();
+    }
+    function huntDialog(data, done) {
+        const chosen = new Map((data.settings?.hunt?.items || []).map(h => [Number(h.id), h.hint || '']));
+        const items = data.rooms.flatMap((r, ri) => r.items.filter(it => !['decor', 'seat', 'stairs', 'text'].includes(it.kind)).map(it => ({it, ri, r})));
+        const d = ext.openDialog({eyebrow: 'MUSÉE', title: '🧒 ' + i18n('Chasse aux objets'), wide: true, submitLabel: i18n('Enregistrer'),
+            body: `<p class="muted">${esc(i18n('Choisis de 3 à 10 éléments et écris un indice pour chacun. Les enfants les cherchent dans la visite ; l’objet brille au bout de 2 minutes.'))}</p>
+                ${items.length ? `<ol class="h-me-hunt">${items.map(({it, ri, r}) => `<li><label class="checkbox-line"><input type="checkbox" data-hunt="${it.id}" ${chosen.has(it.id) ? 'checked' : ''}> ${esc(it.title || it.source_title || i18n('Sans titre'))} <small class="muted">${esc(i18n('Salle {n}', {n: ri + 1}))} · ${esc(r.name || '')}</small></label><input data-hint="${it.id}" maxlength="200" value="${esc(chosen.get(it.id) || '')}" placeholder="${esc(i18n('Indice : « Je brille et je donne l’heure… »'))}" ${chosen.has(it.id) ? '' : 'hidden'}></li>`).join('')}</ol>` : `<p>${esc(i18n('Le musée est vide.'))}</p>`}`,
+            onSubmit: async () => {
+                const list = [...d.querySelectorAll('[data-hunt]:checked')].map(c => ({id: Number(c.dataset.hunt), hint: d.querySelector(`[data-hint="${c.dataset.hunt}"]`).value.trim()}));
+                if (list.length && (list.length < 3 || list.length > 10)) { window.LCNDA_UI.fail(d.querySelector('.h-me-hunt'), i18n('De 3 à 10 éléments (aucun : pas de chasse).')); return false; }
+                await post('save_museum', {id: data.id, title: data.title, subtitle: data.subtitle, intro: data.intro, author: data.author, settings: {...data.settings, hunt: {items: list}}});
+                toast(list.length ? i18n('Chasse aux objets prête : « 🧒 Jouer » dans la visite.') : i18n('Pas de chasse aux objets.')); done();
+            }});
+        d.querySelectorAll('[data-hunt]').forEach(c => c.addEventListener('change', () => { d.querySelector(`[data-hint="${c.dataset.hunt}"]`).hidden = !c.checked; }));
+    }
+
+    const mmss = v => { const n = Number(v) || 0; return n ? `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, '0')}` : ''; };
+    const secs = v => { const t = String(v || '').trim(); if (!t) return null; const m = t.match(/^(\d+):(\d{1,2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : Number(t.replace(',', '.')) || null; };
+    /** Modifier un élément exposé : titre, cartel, description, place, taille, audio, visite guidée (et les réglages des nouvelles sortes). */
     function itemDialog(room, it, done) {
-        const isDecor = ['decor', 'seat'].includes(it.kind), isNew = !it.id;
-        const st = it.settings || {};
-        const d = ext.openDialog({eyebrow: 'MUSÉE · ' + (room.name || ''), title: isNew ? (isDecor ? 'Ajouter du décor' : it.kind === 'text' ? 'Texte au mur' : 'Ajouter une image') : 'Modifier', wide: true, submitLabel: isNew ? 'Ajouter' : 'Enregistrer',
+        const hom = isHommage(it), isDecor = ['decor', 'seat'].includes(it.kind) && !hom, isNew = !it.id, special = SPECIAL.includes(it.kind), P = window.LCNDA_PICKER;
+        const st = it.settings || {}, spotable = !isDecor && !['text', 'stairs'].includes(it.kind) && !hom;
+        const walls = Object.entries(WALLS).filter(([k]) => !(special && k === 'center'));
+        const title = hom ? '🕯 ' + i18n('Coin hommage') : special ? (KINDS[it.kind] || '') : isNew ? (isDecor ? 'Ajouter du décor' : it.kind === 'text' ? 'Texte au mur' : 'Ajouter une image') : 'Modifier';
+        const mem = (st.memories || []).map(m => ({...m}));
+        const memRow = (m, i) => `<li data-mem="${i}"><textarea rows="2" maxlength="600" data-mem-text placeholder="${esc(i18n('Un souvenir, une phrase qu’elle disait…'))}">${esc(m.text || '')}</textarea><input data-mem-by maxlength="80" value="${esc(m.by || '')}" placeholder="${esc(i18n('Écrit par'))}"><button type="button" class="icon-button danger" data-mem-del title="${esc(i18n('Retirer ce souvenir'))}" aria-label="${esc(i18n('Retirer ce souvenir'))}">🗑</button></li>`;
+        const d = ext.openDialog({eyebrow: 'MUSÉE · ' + (room.name || ''), title, wide: true, submitLabel: isNew ? 'Ajouter' : 'Enregistrer',
             body: `<div class="form-grid">
-                ${isDecor ? `<label>Élément<select name="model">${Object.entries(MODELS).map(([k, l]) => `<option value="${k}" ${st.model === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><span></span>` : `<label>Sorte<select name="kind">${Object.entries(KINDS).filter(([k]) => !['decor', 'seat'].includes(k)).map(([k, l]) => `<option value="${k}" ${it.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-                <label>Où<select name="wall">${Object.entries(WALLS).map(([k, l]) => `<option value="${k}" ${it.wall === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
+                ${isDecor ? `<label>Élément<select name="model">${Object.entries(MODELS).filter(([k]) => k !== 'hommage').map(([k, l]) => `<option value="${k}" ${st.model === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><span></span>`
+                    : hom || it.kind === 'stairs' ? '' : special ? `<input type="hidden" name="kind" value="${esc(it.kind)}"><label>Où<select name="wall">${walls.map(([k, l]) => `<option value="${k}" ${it.wall === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><span></span>`
+                    : `<label>Sorte<select name="kind">${Object.entries(KINDS).filter(([k]) => !['decor', 'seat', ...SPECIAL].includes(k)).map(([k, l]) => `<option value="${k}" ${it.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                <label>Où<select name="wall">${walls.map(([k, l]) => `<option value="${k}" ${it.wall === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
+                ${hom ? `<div class="span-2"><span class="pk-lab">${esc(i18n('En hommage à'))}</span>${P?.pickerField ? P.pickerField({name: 'person_id', kind: 'person', allowCreate: false, value: st.person || null}) : ''}<small class="muted">${esc(i18n('Une personne décédée : son portrait, ses dates et une bougie. Jamais une fiche confidentielle hors de l’app.'))}</small></div>` : ''}
                 <label class="span-2">${it.kind === 'text' ? 'Titre (en grand)' : 'Titre'}<input name="title" value="${esc(it.title || '')}" maxlength="200"></label>
-                ${it.kind === 'text' ? '' : `<label class="span-2">Cartel <small>(une ligne par information : date, auteur, technique, dimensions, prêt de…)</small><textarea name="cartel" rows="3">${esc(it.cartel || '')}</textarea></label>`}
-                <label class="span-2">${it.kind === 'text' ? 'Texte' : 'Description, histoire'}<textarea name="description" rows="${it.kind === 'text' ? 5 : 4}">${esc(it.description || '')}</textarea></label>
-                ${isDecor ? '' : `<label>Taille <small>(1 = normale)</small><input type="range" name="scale" min="0.5" max="2.5" step="0.1" value="${esc(st.scale ?? 1)}"></label><label class="checkbox-line"><input type="checkbox" name="in_tour" ${Number(it.in_tour ?? 1) ? 'checked' : ''}> Dans la visite guidée</label>`}
+                ${it.kind === 'text' || hom ? '' : `<label class="span-2">Cartel <small>(une ligne par information : date, auteur, technique, dimensions, prêt de…)</small><textarea name="cartel" rows="3">${esc(it.cartel || '')}</textarea></label>`}
+                <label class="span-2">${it.kind === 'text' ? 'Texte' : hom ? esc(i18n('Quelques mots')) : 'Description, histoire'}<textarea name="description" rows="${it.kind === 'text' ? 5 : 4}">${esc(it.description || '')}</textarea></label>
+                ${it.kind === 'video' ? `<label>${esc(i18n('Début'))} <small>(min:s)</small><input name="t0" value="${esc(mmss(st.t0))}" placeholder="0:00" inputmode="numeric"></label><label>${esc(i18n('Fin'))} <small>(min:s)</small><input name="t1" value="${esc(mmss(st.t1))}" placeholder="${esc(i18n('jusqu’au bout'))}" inputmode="numeric"></label>${it.video ? `<video class="span-2 h-me-preview" controls preload="metadata" src="${esc(it.video)}"></video>` : ''}<p class="span-2 muted">${esc(i18n('Le film se lance quand on clique sur l’écran, avec le son ; il baisse quand on s’éloigne.'))}</p>` : ''}
+                ${it.kind === 'tree' ? `<div class="span-2"><span class="pk-lab">${esc(i18n('L’arbre de'))}</span>${P?.pickerField ? P.pickerField({name: 'person_id', kind: 'person', allowCreate: false, value: st.person || null}) : ''}</div>
+                    <label>${esc(i18n('Sens'))}<select name="dir"><option value="anc" ${st.dir !== 'desc' ? 'selected' : ''}>${esc(i18n('ses ancêtres'))}</option><option value="desc" ${st.dir === 'desc' ? 'selected' : ''}>${esc(i18n('ses descendants'))}</option></select></label>
+                    <label>${esc(i18n('Générations'))}<select name="gens">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${(st.gens || 4) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+                    <p class="span-2 muted">${esc(i18n('Le style (police, couleur) vient des réglages de mise en page. Une personne vivante est une case vide « personne vivante ».'))}</p>
+                    ${it.tree?.length ? `<img class="span-2 h-me-preview" data-me-treeimg alt=""><span class="span-2 h-me-buttons">${layoutBtn('data-me-treelayout')}</span>` : ''}` : ''}
+                ${(it.kind === 'map' || it.kind === 'diagram') && it.image ? `<img class="span-2 h-me-preview" src="${esc(it.image)}" alt=""><span class="span-2 h-me-buttons">${it.kind === 'map' ? `<button type="button" class="button small secondary" data-me-remap>🗺 ${esc(i18n('Refaire la carte…'))}</button>` : `<button type="button" class="button small secondary" data-me-resnap>↻ ${esc(i18n('Mettre à jour'))}</button><small class="muted">${esc(st.snap ? i18n('Image du {date}', {date: fmtDay(st.snap)}) : '')}</small>`}${layoutBtn('data-me-imglayout')}</span>` : ''}
+                ${hom ? `<fieldset class="span-2 h-me-fs"><legend>${esc(i18n('Les souvenirs de la famille'))}</legend><ol class="h-me-mem" data-mem-list>${mem.map(memRow).join('')}</ol><button type="button" class="button small secondary" data-mem-add>＋ ${esc(i18n('Un souvenir'))}</button></fieldset>` : ''}
+                ${isDecor || hom || it.kind === 'stairs' ? '' : `<label>Taille <small>(1 = normale)</small><input type="range" name="scale" min="0.5" max="2.5" step="0.1" value="${esc(st.scale ?? 1)}"></label>`}
+                ${isDecor || it.kind === 'stairs' ? '' : `<label class="checkbox-line"><input type="checkbox" name="in_tour" ${Number(it.in_tour ?? 1) ? 'checked' : ''}> Dans la visite guidée</label>`}
+                ${spotable ? `<label class="checkbox-line"><input type="checkbox" name="spot" ${(st.spot ?? Number(it.in_tour ?? 1)) ? 'checked' : ''}> 💡 ${esc(i18n('Un spot l’éclaire le soir et la nuit'))}</label>` : ''}
                 <fieldset class="span-2 h-me-place"><legend>Place au milieu de la salle <small>(laisser « auto » pour un placement automatique)</small></legend><label class="checkbox-line"><input type="checkbox" name="auto" ${st.px === undefined || st.px === null ? 'checked' : ''}> auto</label>
                     <label>Gauche ↔ droite<input type="range" name="px" min="-1" max="1" step="0.05" value="${esc(st.px ?? 0)}"></label><label>Fond ↔ entrée<input type="range" name="pz" min="-1" max="1" step="0.05" value="${esc(st.pz ?? 0)}"></label></fieldset>
-                ${it._upload || (!isDecor && it.kind !== 'text' && it.file) ? `<label class="span-2">Image depuis l’ordinateur<input type="file" name="image" accept="image/*"></label>` : ''}
-                ${isNew || isDecor || it.kind === 'text' ? '' : `<div class="span-2 h-me-audio">${audioField('item', it)}</div>`}
-                ${isNew && !isDecor ? '<p class="span-2 muted">Le commentaire audio s’ajoute une fois l’élément enregistré (✎).</p>' : ''}</div>`,
+                ${it._upload || (!isDecor && !special && !hom && it.kind !== 'text' && it.file) ? `<label class="span-2">Image depuis l’ordinateur<input type="file" name="image" accept="image/*"></label>` : ''}
+                ${isNew || isDecor || hom || it.kind === 'text' || it.kind === 'stairs' ? '' : `<div class="span-2 h-me-audio">${audioField('item', it)}</div>`}
+                ${isNew && !isDecor && !hom && it.kind !== 'stairs' ? '<p class="span-2 muted">Le commentaire audio s’ajoute une fois l’élément enregistré (✎).</p>' : ''}</div>`,
             onSubmit: async form => {
                 const f = form.elements, auto = f.auto?.checked;
                 const settings = {...st, scale: f.scale ? Number(f.scale.value) : st.scale, px: auto ? null : Number(f.px.value), pz: auto ? null : Number(f.pz.value)};
                 if (isDecor) settings.model = f.model.value;
-                const kind = isDecor ? (SEATS.includes(f.model.value) ? 'seat' : 'decor') : f.kind.value;
+                if (f.spot) settings.spot = f.spot.checked;
+                if (it.kind === 'video') { settings.t0 = secs(f.t0.value); settings.t1 = secs(f.t1.value); if (settings.t1 && settings.t0 && settings.t1 <= settings.t0) return window.LCNDA_UI.fail(f.t1, i18n('La fin vient après le début.')); }
+                if (it.kind === 'tree') { settings.person = Number(f.person_id?.value) || null; settings.dir = f.dir.value; settings.gens = Number(f.gens.value); if (!settings.person) return window.LCNDA_UI.fail(form.querySelector('.pk, [name=person_id]')?.closest('div') || f.title, i18n('Choisis une personne.')); }
+                if (hom) {
+                    const pid = Number(f.person_id?.value) || 0; if (!pid) return window.LCNDA_UI.fail(form.querySelector('[name=person_id]')?.closest('div') || f.title, i18n('Choisis une personne.'));
+                    try { const pp = (await api('person', {id: pid})).person || {}; if (pp.living_status === 'living') return window.LCNDA_UI.fail(form.querySelector('[name=person_id]').closest('div'), i18n('Le coin hommage est pour une personne décédée.')); } catch (_) {}
+                    settings.model = 'hommage'; settings.person = pid;
+                    settings.memories = [...form.querySelectorAll('[data-mem]')].map(li => ({text: li.querySelector('[data-mem-text]').value.trim(), by: li.querySelector('[data-mem-by]').value.trim()})).filter(m => m.text);
+                }
+                const kind = isDecor ? (SEATS.includes(f.model.value) ? 'seat' : 'decor') : hom ? 'decor' : it.kind === 'stairs' ? 'stairs' : f.kind.value;
                 const file = f.image?.files?.[0];
                 if (it._upload && !file && isNew) return window.LCNDA_UI.fail(f.image, 'Choisis une image.');
-                const saved = await post('save_museum_item', {...itemPayload(it), id: it.id, room_id: room.id, kind, wall: isDecor ? 'center' : f.wall.value, title: f.title.value, cartel: f.cartel?.value || '', description: f.description.value, in_tour: f.in_tour ? (f.in_tour.checked ? 1 : 0) : 0, settings});
+                const saved = await post('save_museum_item', {...itemPayload(it), id: it.id, room_id: room.id, kind, wall: isDecor || hom || kind === 'stairs' ? 'center' : f.wall.value, person_id: hom ? null : it.person_id, title: f.title.value, cartel: f.cartel?.value || '', description: f.description.value, in_tour: f.in_tour ? (f.in_tour.checked ? 1 : 0) : 0, settings});
                 it.id = saved.result.id; it.room_id = room.id; // si l'envoi de l'image échoue, un nouvel essai modifie cet élément au lieu d'en créer un autre
                 if (file) { const fd = new FormData(); fd.append('file', file); fd.append('target', 'item_image'); fd.append('id', saved.result.id); await postForm('museum_upload', fd); }
                 toast('Enregistré.'); done();
             }});
-        const toggle = () => { const wall = d.querySelector('[name=wall]')?.value; d.querySelector('.h-me-place').hidden = !(isDecor || wall === 'center'); d.querySelectorAll('.h-me-place input[type=range]').forEach(r => { r.disabled = d.querySelector('[name=auto]').checked; }); };
+        const toggle = () => { const wall = d.querySelector('[name=wall]')?.value; d.querySelector('.h-me-place').hidden = !(isDecor || hom || it.kind === 'stairs' || wall === 'center'); d.querySelectorAll('.h-me-place input[type=range]').forEach(r => { r.disabled = d.querySelector('[name=auto]').checked; }); };
         d.querySelector('[name=wall]')?.addEventListener('change', toggle); d.querySelector('[name=auto]').addEventListener('change', toggle); toggle();
         if (!isNew) bindAudio(d, 'item', it, () => { d.close(); done(); });
+        const timg = d.querySelector('[data-me-treeimg]');
+        if (timg && V()?.draw) { const {canvas} = V().draw.tree(it.tree, {accent: st.accent, font: st.font, dir: st.dir, livingLabel: i18n('personne vivante')}); timg.src = canvas.toDataURL('image/png');
+            d.querySelector('[data-me-treelayout]').addEventListener('click', () => toLayout({src: timg.src, title: it.title || i18n('Notre arbre'), caption: it.cartel || '', w: canvas.width, h: canvas.height})); }
+        d.querySelector('[data-me-imglayout]')?.addEventListener('click', () => { const im = d.querySelector('img.h-me-preview'); toLayout({src: im.src, title: it.title || '', caption: it.cartel || '', w: im.naturalWidth || 1600, h: im.naturalHeight || 1100}); });
+        d.querySelector('[data-me-remap]')?.addEventListener('click', () => { d.close(); mapDialog(room, it, done); });
+        d.querySelector('[data-me-resnap]')?.addEventListener('click', async e => { // ↻ l'image du diagramme refaite (après une mise à jour des chiffres)
+            e.target.disabled = true;
+            try { const snap = await diagramSnap(st.diagram), day = new Date().toISOString().slice(0, 10); await post('save_museum_item', {...itemPayload(it), settings: {...st, snap: day}}); await uploadCanvas(it.id, snap.canvas); toast(i18n('Diagramme mis à jour.')); d.close(); done(); }
+            catch (error) { toast(error.message, 'error'); e.target.disabled = false; }
+        });
+        const ml = d.querySelector('[data-mem-list]');
+        if (ml) {
+            d.querySelector('[data-mem-add]').addEventListener('click', () => { ml.insertAdjacentHTML('beforeend', memRow({}, ml.children.length)); ml.lastElementChild.querySelector('textarea').focus(); });
+            ml.addEventListener('click', e => { const b = e.target.closest('[data-mem-del]'); if (!b) return; const li = b.closest('li'), next = li.nextSibling; li.remove(); A().undoToast(i18n('Souvenir retiré'), {undo: () => { ml.insertBefore(li, next && next.parentNode === ml ? next : null); }}); });
+        }
     }
 
     // La porte « Musée » de la pièce d'archives (version sans 3D) ouvre la visite

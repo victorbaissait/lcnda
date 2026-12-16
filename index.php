@@ -50,7 +50,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/onglets-organiser.css?v=1"><!-- 🗂 Organiser les onglets : au style de l’app -->
     <link rel="stylesheet" href="assets/css/page-blocs.css?v=7"><!-- ⚙︎ Disposition des blocs d’une page (ui-page-blocs.js) -->
     <link rel="stylesheet" href="assets/css/layout.css?v=17">
-    <link rel="stylesheet" href="assets/css/museum.css?v=1">
+    <link rel="stylesheet" href="assets/css/museum.css?v=2">
+    <link rel="stylesheet" href="assets/css/musee-plus.css?v=1"><!-- 🏛 Musée+ : l’aménagement (maquette musee-plus-20) -->
     <link rel="stylesheet" href="assets/css/tresors.css?v=18">
     <link rel="stylesheet" href="assets/css/tresors-design.css?v=1"><!-- 🎨 Design de chaque trésor -->
     <link rel="stylesheet" href="assets/css/tresors-t4.css?v=2"><!-- 📤 Envoyer vers… (destinations en plus) · ⤓ Télécharger (menu commun) -->
@@ -284,8 +285,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=60" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=109" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=63" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=112" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1315,7 +1316,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=198"></script>
+<script src="assets/js/app-i18n.js?v=199"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=14" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1656,7 +1657,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=21" defer></script>
 <script src="assets/js/heritage-diagrams-render.js?v=18" defer></script>
-<script src="assets/js/heritage-diagrams.js?v=60" defer></script>
+<script src="assets/js/heritage-diagrams.js?v=61" defer></script>
 <script src="assets/js/app-diagrammes-onglet.js?v=10" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=15" defer></script>
 <script src="assets/js/heritage-diagram-source.js?v=4" defer></script><!-- 🎯 Qui, les années, ce qui est compté : seulement dans « Partir des données » ; ＋ plusieurs données par type -->
@@ -1952,8 +1953,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-gif-simple.js?v=3" defer></script><!-- 🎞 GIF simple du Montage -->
 <script src="assets/js/heritage-dna.js?v=29" defer></script>
 <script src="assets/js/heritage-press-ads.js?v=11" defer></script>
-<script src="assets/js/museum-viewer.js?v=11" defer></script>
-<script src="assets/js/heritage-museum.js?v=20" defer></script>
+<script src="assets/js/museum-viewer.js?v=12" defer></script>
+<script src="assets/js/heritage-museum.js?v=21" defer></script>
 <script src="assets/js/heritage-questions.js?v=5" defer></script>
 <script src="assets/js/heritage-photo-ask.js?v=3" defer></script>
 <script src="assets/js/heritage-courriers-actes.js?v=5" defer></script>

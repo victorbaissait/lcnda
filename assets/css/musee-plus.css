@@ -1,0 +1,26 @@
+/* 🏛 Musée+ (maquette docs/design/musee-plus-20.html) : l'aménagement — étages, musique, exposition, décor, jardin, couloir du temps,
+ * vidéo, arbre, carte des origines, diagramme, coin hommage, remplir la salle, chasse aux objets. La visite : museum.css. */
+.h-me-fs { border:2px solid var(--ink, #111); padding:8px 10px 10px; margin:0; display:grid; gap:6px; min-width:0; }
+.h-me-fs legend { font-weight:700; padding:0 4px; }
+.h-me-fs audio { width:100%; }
+.h-me-preview { display:block; max-width:100%; max-height:320px; object-fit:contain; border:2px solid var(--ink, #111); background:#fff; justify-self:start; }
+.h-me-poster { max-height:260px; }
+.h-me-expo { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px 10px; }
+.h-me-expo[hidden], [data-me-decor-tools][hidden], [data-me-mapwho][hidden], [data-me-fwho][hidden], [data-me-fdir][hidden], [data-me-fper][hidden] { display:none; }
+.h-me-expo .span-2, .h-me-expo .h-me-preview { grid-column:1 / -1; }
+.h-me-tag { border:1px solid var(--ink, #111); padding:0 5px; font-size:12px; background:var(--white, #fff); color:var(--ink, #111); }
+.h-me-rooms li.is-reserve > .link-button { opacity:.6; font-style:italic; }
+.h-me-floors { display:inline-flex; gap:4px; flex-wrap:wrap; margin:0 0 6px; }
+.h-me-floors .button { border-radius:0; }
+.h-me-note { font-size:12px; }
+.h-me-row { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.h-me-mapprev { display:grid; gap:6px; justify-items:start; }
+.h-me-mapprev [hidden] { display:none; }
+.h-me-mem { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.h-me-mem li { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 160px) auto; gap:6px; align-items:start; }
+.h-me-hunt { list-style:decimal inside; margin:0; padding:0; display:grid; gap:4px; max-height:52vh; overflow:auto; }
+.h-me-hunt li { display:grid; gap:4px; padding:4px 0; border-bottom:1px dotted var(--muted, #999); }
+.h-me-hunt input[hidden] { display:none; }
+:root[data-theme="dark"] .h-me-preview { border-color:var(--ink, #eee); }
+:root[data-theme="dark"] .h-me-tag { background:transparent; color:var(--ink, #eee); border-color:var(--ink, #eee); }
+@media (max-width:560px) { .h-me-expo, .h-me-row { grid-template-columns:minmax(0, 1fr); } .h-me-mem li { grid-template-columns:minmax(0, 1fr) auto; } .h-me-mem li textarea { grid-column:1 / -1; } }

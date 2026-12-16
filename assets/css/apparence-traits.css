@@ -2963,6 +2963,29 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .lm-book-list, :root .lm-book-list:is([data-lc-lines], [data-lc-lines] *) {border-top:1px solid #111;border-bottom:1px solid #111}
 :root.lc-frame .lm-book-list article, :root .lm-book-list article:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px dotted #bbb}
 :root.lc-frame .lm-book input, :root .lm-book input:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .lm-book textarea, :root .lm-book textarea:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #111}
+:root.lc-frame .lm-tools button, :root .lm-tools button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .lm-light, :root .lm-light:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .lm-status button, :root .lm-status button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .lm-hunt button, :root .lm-hunt button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .lm-row button, :root .lm-row button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .lm-easy-bar button, :root .lm-easy-bar button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .lm-zoom-bar button, :root .lm-zoom-bar button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .lm-zoombtns button, :root .lm-zoombtns button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .lm-links button, :root .lm-links button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .lm-results button, :root .lm-results button:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
+:root.lc-frame .lm-light select, :root .lm-light select:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame .lm-hunt, :root .lm-hunt:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
+:root.lc-frame .lm-hunt-s span, :root .lm-hunt-s span:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
+:root.lc-frame .lm-hunt-s span.is-cur, :root .lm-hunt-s span.is-cur:is([data-lc-lines], [data-lc-lines] *) {border-color:#055dff}
+:root.lc-frame .lm-zoom-mini, :root .lm-zoom-mini:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #fff}
+:root.lc-frame .lm-zoom-mini span, :root .lm-zoom-mini span:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #055dff}
+:root.lc-frame .lm-zoom-bar, :root .lm-zoom-bar:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
+:root.lc-frame .lm-easy, :root .lm-easy:is([data-lc-lines], [data-lc-lines] *) {border:3px solid #111}
+:root.lc-frame .lm-easy.is-dark, :root .lm-easy.is-dark:is([data-lc-lines], [data-lc-lines] *) {border-color:#ffef5a}
+:root.lc-frame .lm-search input[type=search], :root .lm-search input[type=search]:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .lm-field input, :root .lm-field input:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
+:root.lc-frame .lm-results, :root .lm-results:is([data-lc-lines], [data-lc-lines] *) {border-top:1px solid #111}
+:root.lc-frame .lm-results li, :root .lm-results li:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px dotted #bbb}
+:root.lc-frame .lm-cards img, :root .lm-cards img:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #111}
+:root.lc-frame .lm-plan svg, :root .lm-plan svg:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #111}
+:root.lc-frame .lm-vidbox, :root .lm-vidbox:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
+/* musee-plus.css */
+:root.lc-frame .h-me-fs, :root .h-me-fs:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .h-me-preview, :root .h-me-preview:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .h-me-tag, :root .h-me-tag:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--ink, #111)}
+:root.lc-frame .h-me-hunt li, :root .h-me-hunt li:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px dotted var(--muted, #999)}
+:root[data-theme="dark"].lc-frame .h-me-preview, :root[data-theme="dark"] .h-me-preview:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--ink, #eee)}
+:root[data-theme="dark"].lc-frame .h-me-tag, :root[data-theme="dark"] .h-me-tag:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--ink, #eee)}
 /* tresors.css */
 :root.lc-frame .h-tr-card, :root .h-tr-card:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .h-tr-card:hover, :root .h-tr-card:hover:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .h-tr-card:focus-visible, :root .h-tr-card:focus-visible:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue, #2a7de1)}
