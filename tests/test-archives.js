@@ -185,6 +185,23 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         eq(sec.evil, { entries: ['bon.txt'], refused: ['../../evil.txt'] }, 'ZIP : « ../ » refusé, compté');
         eq(sec.tarEvil, { entries: [], refused: ['../x.txt'] }, 'TAR : « ../ » refusé, compté');
 
+        /* — un RAR reçu (v4 et v5) s'ouvre avec libarchive : 7-Zip est livré sans son code RAR (pas libre) — */
+        const rarB64 = ['test-v4.rar', 'test-v5.rar'].map(n => require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'archives-rar', n)).toString('base64'));
+        const rar = await page.evaluate(async list => {
+            const R = window.LCNDA_ARCHIVER, out = [];
+            for (const [i, b64] of list.entries()) {
+                const u8 = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+                try { const r = await R.open(new File([u8], `essai-v${i ? 5 : 4}.rar`)); const f = r.entries.find(e => !e.dir && e.size > 0); const d = f ? await r.read(f.path) : null; out.push({n: r.entries.length, read: !!d && d.length === f.size}); }
+                catch (e) { out.push({err: e.message}); }
+            }
+            let multi = ''; try { await R.open([new File([new Uint8Array(8)], 'a.part1.rar'), new File([new Uint8Array(8)], 'a.part2.rar')]); } catch (e) { multi = e.message; }
+            const sevenInfo = await (async () => { const m = await R._load.sevenZip(); let t = ''; const s = await m({print: x => t += x + '\n', printErr: () => {}}); s.callMain(['i']); return t; })();
+            return {out, multi, sevenRar: /\bRar/i.test(sevenInfo.split('Codecs:')[0].split('Formats:')[1] || '') || /\bRar[0-9]?\b/.test(sevenInfo)};
+        }, rarB64);
+        ok(rar.out.every(r => r.n > 0 && r.read), `RAR v4 et v5 reçus : ouverts et lus avec libarchive (${JSON.stringify(rar.out)})`);
+        ok(/plusieurs parties/.test(rar.multi), 'RAR en plusieurs parties : message clair (pas de lecteur libre)');
+        ok(!rar.sevenRar, '7-Zip livré sans le code RAR (licence unRAR, pas libre)');
+
         /* — les anciens appelants du ZIP — */
         const old = await page.evaluate(async () => {
             const SH = window.LCNDA_SHEET, E = window.LCNDA_EXT, out = {};

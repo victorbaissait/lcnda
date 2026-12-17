@@ -9,8 +9,8 @@
  * Bibliothèques libres, chargées seulement à la demande (assets/vendor, chacune avec LICENSE et README.txt) :
  *   zip.js 2.7.62 (BSD-3-Clause)         ZIP avec mot de passe AES-256, niveaux, lecture des ZIP chiffrés
  *   libarchive.js 2.0.2 (MIT ; libarchive BSD-2-Clause, zlib, bzip2, xz)  TAR.BZ2/XZ/LZ/LZMA/Z, CPIO, AR, SHAR, ISO, WARC ;
- *                                        ouverture de CAB, LHA, RPM, DEB, ISO, XAR, WARC…
- *   7z-wasm 1.2.0 (7-Zip 24.09, LGPL 2.1 + restriction unRAR)  7z avec mot de passe et noms chiffrés ; ouverture des 7z, RAR,
+ *                                        ouverture de RAR, CAB, LHA, RPM, DEB, ISO, XAR, WARC…
+ *   7z-wasm 1.2.0 (7-Zip 24.09 recompilé SANS le code RAR, LGPL 2.1)  7z avec mot de passe et noms chiffrés ; ouverture des 7z,
  *                                        DMG, WIM, ARJ, ZIP en parties .z01, et des .bz2 / .xz / .lzma / .lz seuls
  *   @bokuweb/zstd-wasm 0.0.27 (MIT ; Zstandard BSD) et fzstd 0.1.1 (MIT)    .zst (compresser / ouvrir)
  *   lz4js 0.2.0 (ISC)                    .lz4
@@ -567,7 +567,8 @@
         const j = joinParts(files); if (!j.blob) throw new Error(T('Aucun fichier.'));
         if (j.blob.size > lim.file) throw new Error(T('fichier trop gros (plus de {n} Mo)', {n: String(Math.round(lim.file / MB))}));
         const name = j.name || '';
-        if (j.kind === 'span') return open7z(j.files, name, /\.rar$/i.test(name) ? 'rar' : 'zip', {password, lim});
+        if (j.kind === 'span' && /\.rar$/i.test(name)) { if (j.files.length > 1) throw new Error(T('RAR en plusieurs parties : pas de lecteur libre ici. Ouvre-le avec le logiciel qui l’a fait, puis refais un ZIP ou un 7z.')); return open(j.files[0], {password, limits}); } // RAR : libarchive (le code RAR de 7-Zip n'est pas libre, il n'est pas inclus)
+        if (j.kind === 'span') return open7z(j.files, name, 'zip', {password, lim});
         const head = await u8of(j.blob.slice(0, 40000));
         const fmt = sniff(head, name) || ({'7z': '7z', rar: 'rar', dmg: 'dmg', wim: 'wim', arj: 'arj', zip: 'zip', iso: 'iso'}[extOf(name)] || '');
         if (fmt === 'ace') throw new Error(T('ACE : aucun lecteur libre. Ouvre-le avec le logiciel qui l’a fait, puis refais un ZIP.'));
@@ -578,7 +579,11 @@
             if (!plain || fmt === 'lz') try { const r = await openLibarchive(one, `tar.${fmt}`, {password, lim}); if (r.entries.length) return r; } catch (e) { if (/refusée/.test(e.message)) throw e; }
             return open7z([one], name || `archive.${fmt}`, fmt, {password, lim});
         }
-        if (['7z', 'rar', 'dmg', 'wim', 'arj'].includes(fmt)) return open7z([one], name || `archive.${fmt}`, fmt, {password, lim});
+        if (fmt === 'rar') { // libarchive (BSD) : le code RAR de 7-Zip n'est pas libre, il n'est pas inclus
+            try { return await openLibarchive(one, 'rar', {password, lim}); }
+            catch (e) { if (e.needsPassword || /refusée/.test(e.message)) throw e; throw new Error(T('Ce RAR ne s’ouvre pas ici (protégé par mot de passe, en plusieurs parties, ou abîmé). Ouvre-le avec le logiciel qui l’a fait, puis refais un ZIP ou un 7z.')); }
+        }
+        if (['7z', 'dmg', 'wim', 'arj'].includes(fmt)) return open7z([one], name || `archive.${fmt}`, fmt, {password, lim});
         if (fmt === 'gz' || fmt === 'zst' || fmt === 'lz4') {
             const u8 = await u8of(j.blob), cap = Math.min(lim.total, Math.max(MB, u8.length * lim.ratio));
             const inner = fmt === 'gz' ? await gunzip(u8, cap) : fmt === 'zst' ? await zstdDecompress(u8, cap) : await lz4Decompress(u8, cap);
