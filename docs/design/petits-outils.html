@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petits outils</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--paper:#fff;--card:#fff;--muted:#555;--blue:#2f6fde;--line:2px solid #111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--line:2px solid #f2f2f2}}
+:root[data-theme="dark"]{--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--line:2px solid #f2f2f2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:16px}
+.wrap{max-width:1060px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 8px}.muted{color:var(--muted)}
+.card{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:14px;margin:12px 0}
+.btn{border:var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:6px 10px;cursor:pointer}
+.btn.pri{background:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.search{border:var(--line);padding:8px 10px;width:100%;max-width:520px;background:var(--paper);color:var(--ink);font:inherit}
+.grp{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 6px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.tool{border:var(--line);background:var(--card);padding:8px 10px;font-size:14px;position:relative}
+.tool b{display:block}.tool small{color:var(--muted)}
+.tool .tag{position:absolute;top:6px;right:6px;font-size:11px;font-weight:700;border:1px solid currentColor;padding:0 4px}
+.tool.new .tag{color:var(--blue)}.tool .star{position:absolute;bottom:6px;right:8px}
+.strip{display:flex;gap:6px;overflow-x:auto;border:var(--line);padding:8px}
+.fr{flex:0 0 86px;height:64px;border:var(--line);display:grid;place-items:center;font-size:12px;position:relative}
+.fr i{position:absolute;bottom:2px;right:4px;font-style:normal;font-size:10px}
+.f1{background:linear-gradient(160deg,#c9b38f,#7d6a4f)}.f2{background:linear-gradient(160deg,#b8a27e,#6c5a40)}.f3{background:linear-gradient(160deg,#a8926e,#5c4a30)}.f4{background:linear-gradient(160deg,#9fb3c9,#4f627d)}
+.f{display:grid;grid-template-columns:140px 1fr;gap:8px;align-items:center;margin:6px 0}
+.seg{display:flex;flex-wrap:wrap;border:var(--line);width:fit-content;max-width:100%}.seg span{padding:5px 9px;border-right:var(--line);font-weight:700;font-size:13px}.seg span:last-child{border-right:0}.seg .on{background:var(--ink);color:var(--paper)}
+.meme{width:100%;max-width:420px;aspect-ratio:4/3;background:linear-gradient(160deg,#9aa9b8,#3c4a5a);border:var(--line);position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:10px;text-align:center}
+.meme span{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-size:34px;line-height:1.05;color:#fff;text-transform:uppercase;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:0 0 2px #000}
+.note{border-left:4px solid #d98b00;padding:6px 10px;background:rgba(255,190,80,.12);font-size:14px;margin:8px 0}
+.ann{border-left:4px solid var(--blue);padding:4px 10px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid rgba(127,127,127,.5);padding:6px 8px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}
+@media (max-width:500px){.f{grid-template-columns:1fr}.meme span{font-size:24px}}
+</style></head><body><div class="wrap">
+<h1>🧰 Petits outils : tout sous la main, sans fourre-tout</h1>
+<p class="muted">Maquette. Une seule page qui <b>rassemble</b> les petits outils (beaucoup existent déjà, éparpillés), avec recherche et ⭐ favoris — et les nouveaux : 🎞 Faiseur de GIF, 😂 Mèmes, et 9 outils qui manquent vraiment (vérifiés dans le code).</p>
+
+<h2>1 · La page « 🧰 Petits outils »</h2>
+<p class="muted">Dans le menu Outils (et un carré 🧰 en haut, caché au départ comme les autres). Un outil peut être ⭐ mis en favori : il remonte en tête.</p>
+<div class="card">
+ <input class="search" placeholder="🔍 Chercher un outil… (ex. « romain », « gif », « qr »)">
+ <div class="grp">⭐ Mes favoris</div>
+ <div class="tools">
+  <div class="tool"><span class="tag">existe</span><b>📅 Convertisseur de dates</b><small>républicain, julien, jour de la semaine</small><span class="star">⭐</span></div>
+  <div class="tool new"><span class="tag">nouveau</span><b>🎞 Faiseur de GIF</b><small>des images ou une vidéo → GIF</small><span class="star">⭐</span></div>
+ </div>
+ <div class="grp">🖼 Images et sons</div>
+ <div class="tools">
+  <div class="tool new"><span class="tag">nouveau</span><b>😂 Mèmes</b><small>texte blanc bordé de noir sur une photo</small></div>
+  <div class="tool new"><span class="tag">nouveau</span><b>🎨 Palette d'une image</b><small>les couleurs d'une photo, pour un livre ou un site</small></div>
+  <div class="tool"><span class="tag">existe</span><b>👯 Doublons d'images</b><small>photos en double</small></div>
+  <div class="tool"><span class="tag">existe</span><b>🔍 Comparer deux photos</b><small>côte à côte, rideau</small></div>
+  <div class="tool"><span class="tag">existe</span><b>📏 Mesurer sur une image</b></div>
+  <div class="tool"><span class="tag">existe</span><b>📸 Capture d'écran</b></div>
+  <div class="tool new"><span class="tag">nouveau</span><b>🎙 Transcrire un enregistrement</b><small>un son → du texte, sans Internet</small></div>
+ </div>
+ <div class="grp">📁 Fichiers</div>
+ <div class="tools">
+  <div class="tool new"><span class="tag">en cours</span><b>🔄 Convertisseur</b><small>formats, poids</small></div>
+  <div class="tool new"><span class="tag">maquette</span><b>🗜 Archives</b><small>ZIP, 7z… créer, ouvrir</small></div>
+  <div class="tool new"><span class="tag">nouveau</span><b>👁 Regarder un fichier</b><small>sans l'importer</small></div>
+  <div class="tool"><span class="tag">existe</span><b>📠 Scanner de documents</b></div>
+ </div>
+ <div class="grp">🔤 Textes et codes</div>
+ <div class="tools">
+  <div class="tool new"><span class="tag">nouveau</span><b>🔤 Outils texte</b><small>comparer deux textes, nettoyer, accents, majuscules</small></div>
+  <div class="tool new"><span class="tag">nouveau</span><b>🔢 Numéros de généalogie</b><small>Sosa ↔ d'Aboville, chiffres romains, 7bre → septembre</small></div>
+  <div class="tool new"><span class="tag">nouveau</span><b>▦ QR code</b><small>pour n'importe quel texte ou lien</small></div>
+  <div class="tool new"><span class="tag">nouveau</span><b>📷 Lire un QR / code-barres</b><small>avec la caméra</small></div>
+ </div>
+ <div class="grp">🧮 Calculs et temps</div>
+ <div class="tools">
+  <div class="tool"><span class="tag">existe</span><b>🧮 Calculette</b><small>Sosa, Pâques, pouvoir d'achat</small></div>
+  <div class="tool"><span class="tag">existe</span><b>🪙 Monnaies et mesures anciennes</b></div>
+  <div class="tool"><span class="tag">existe</span><b>🧭 Distances entre lieux</b></div>
+  <div class="tool"><span class="tag">existe</span><b>⏱ Minuteur de recherche</b></div>
+  <div class="tool new"><span class="tag">nouveau</span><b>⏳ Compte à rebours</b><small>durée libre, sonnerie douce</small></div>
+ </div>
+</div>
+<div class="ann">Les outils qui existent déjà ne bougent pas : la page les <b>montre</b> et y emmène. Rien n'est recréé.</div>
+
+<h2>2 · 🎞 Le faiseur de GIF</h2>
+<div class="card">
+ <div class="f"><label><b>Partir de</b></label><div class="seg"><span class="on">🖼 Des images</span><span>🎬 Un bout de vidéo</span><span>🧩 Un tableau / un diagramme animé</span></div></div>
+ <div class="strip"><div class="fr f1">1<i>0,3 s</i></div><div class="fr f2">2<i>0,3 s</i></div><div class="fr f3">3<i>0,3 s</i></div><div class="fr f4">4<i>1 s</i></div><div class="fr" style="border-style:dashed">＋</div></div>
+ <p class="muted" style="font-size:13px">Glisser pour ranger, une durée par image, ⧉ dupliquer, × enlever (↶).</p>
+ <div class="f"><label>Vitesse</label><input type="range" min="1" max="30" value="8"></div>
+ <div class="f"><label>Effets</label><div class="seg"><span class="on">Aucun</span><span>Fondu</span><span>Aller-retour</span><span>Zoom doux</span></div></div>
+ <div class="f"><label>Texte</label><span>une légende en bas, ou un texte façon mème (voir 3)</span></div>
+ <div class="f"><label>Taille</label><div class="seg"><span>320</span><span class="on">480</span><span>720</span><span>Origine</span></div></div>
+ <div class="f"><label>Boucle</label><div class="seg"><span class="on">Sans fin</span><span>1 fois</span><span>3 fois</span></div></div>
+ <details><summary><b>⚙️ Réglages avancés</b></summary><p class="muted" style="font-size:14px">Nombre de couleurs (256 → 32), tramage, images par seconde, recadrage, et d'autres sorties : WebP animé, APNG, petite vidéo MP4/WebM (plus légère qu'un GIF) — chacune expliquée.</p></details>
+ <p style="margin:10px 0 0"><span class="muted">Poids estimé : 2,4 Mo</span> · <button class="btn">▶ Aperçu</button> <button class="btn pri">🎞 Fabriquer le GIF</button></p>
+ <div class="ann">Le GIF se fait avec le moteur qui existe déjà (celui des animations) : pas de deuxième fabricant.</div>
+</div>
+
+<h2>3 · 😂 Les mèmes</h2>
+<div class="row">
+ <div class="meme"><span>Quand tu trouves enfin</span><span>l'acte de 1782</span></div>
+ <div style="flex:1 1 300px">
+  <div class="f"><label>Photo</label><span><button class="btn">Choisir…</button> (de l'appli ou de l'ordinateur)</span></div>
+  <div class="f"><label>Texte en haut</label><input class="search" value="Quand tu trouves enfin"></div>
+  <div class="f"><label>Texte en bas</label><input class="search" value="l'acte de 1782"></div>
+  <div class="f"><label>Style</label><div class="seg"><span class="on">Classique (blanc bordé noir)</span><span>Légende sous l'image</span><span>Bulle</span></div></div>
+  <div class="f"><label>Police</label><div class="seg"><span class="on">Anton</span><span>Impact (si elle est sur l'ordinateur)</span></div></div>
+  <p class="muted" style="font-size:13px">Taille du texte, épaisseur du contour, majuscules automatiques, textes en plus où on veut. ⤓ PNG / JPG, ou 🎞 en GIF (avec le faiseur de GIF). 📐 Atelier de mise en page.</p>
+ </div>
+</div>
+<div class="note"><b>La police Impact n'est pas libre</b> (elle appartient à Monotype et vient avec Windows) : on ne peut pas la mettre dans l'appli. On met <b>Anton</b>, une police libre (licence SIL OFL) presque identique. Si Impact est déjà installée sur l'ordinateur, l'appli peut s'en servir (sans la copier).</div>
+<div class="ann">Aucun modèle de mème célèbre fourni (ces images appartiennent à quelqu'un) : on part de ses propres photos. Un mème reste sur l'ordinateur : il ne part nulle part tout seul, et une photo d'une personne vivante ou 🔒 confidentielle n'est pas proposée en consultation ni aux invités.</div>
+
+<h2>4 · Les 9 outils qui manquent vraiment (vérifiés)</h2>
+<div class="tw"><table>
+<tr><th>Outil</th><th>Ce qu'il fait</th><th>Ce qui existe déjà à côté</th></tr>
+<tr><td>👁 Regarder un fichier</td><td>ouvrir un .docx, tableur, PDF, son, vidéo, image, .ged reçu, sans l'importer</td><td>la visionneuse, mais seulement pour ce qui est déjà dans l'appli</td></tr>
+<tr><td>▦ QR code</td><td>n'importe quel texte ou lien, grand (jusqu'à 2 000 caractères), ⤓ PNG / SVG, 🖨</td><td>QR de l'écran, du site, des faire-part (petits textes)</td></tr>
+<tr><td>📷 Lire un QR / code-barres</td><td>avec la caméra ou une photo (plaques de tombe récentes, cartels, cotes)</td><td>rien</td></tr>
+<tr><td>🔤 Outils texte</td><td><b>comparer plusieurs textes</b> (2, 3, 5… : transcriptions d'un même acte, versions d'un récit, témoignages) : ce qui est pareil partout, ce qui ne l'est que dans certains, en couleurs, avec « ✓ garder cette version » mot par mot ; nettoyer un texte collé ; enlever les accents ; majuscules ; compter</td><td>« ⚖️ Comparer les lectures » (transcriptions) et « ⇄ Comparer deux versions » (traitement de texte) : on les réutilise et on les ouvre à n'importe quels textes</td></tr>
+<tr><td>🔢 Numéros de généalogie</td><td>passer d'un numéro Sosa au numéro d'Aboville de la même personne (et l'inverse), chiffres romains ↔ arabes, « 7bre, 8bre, Xbre » → mois</td><td>existe : les listes Sosa et d'Aboville, l'onglet Sosa de la Calculette (père, mère, génération) — manque seulement le passage de l'un à l'autre</td></tr>
+<tr><td>🎨 Palette d'une image</td><td>les 5 à 10 couleurs d'une photo → ⧉ copier, « utiliser dans mes couleurs »</td><td>pipettes de la Retouche et du Dessin</td></tr>
+<tr><td>⏳ Compte à rebours</td><td>durée libre, plusieurs à la fois, sonnerie douce</td><td>minuteur 25 / 5 min seulement</td></tr>
+<tr><td>🎙 Transcrire un enregistrement</td><td>une interview → du texte, sans Internet (modèle libre Whisper, ~75 Mo à télécharger une seule fois, avec ton accord)</td><td>la dictée (souvent en ligne)</td></tr>
+<tr><td>🧰 La page Petits outils</td><td>tout au même endroit, recherche, ⭐ favoris</td><td>les outils sont éparpillés</td></tr>
+</table></div>
+</div></body></html>
