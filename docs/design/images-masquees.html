@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Images masquées</title>
+<style>
+:root{--ink:#111;--paper:#fff;--card:#fff;--muted:#555;--blue:#2f6fde;--line:2px solid #111;--veil:#e9e9e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--line:2px solid #f2f2f2;--veil:#2a2d34}}
+:root[data-theme="dark"]{--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--line:2px solid #f2f2f2;--veil:#2a2d34}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:16px}
+.wrap{max-width:1040px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 8px}.muted{color:var(--muted)}
+.card{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:14px;margin:12px 0}
+.btn{border:var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:6px 10px;cursor:pointer}
+.btn.pri{background:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{border:var(--line);background:var(--card)}
+.tile .img{height:120px;border-bottom:var(--line)}
+.tile .cap{padding:6px 8px;font-size:13px}
+.photo1{background:linear-gradient(160deg,#c9b38f,#7d6a4f)}.photo2{background:linear-gradient(160deg,#9fb3c9,#4f627d)}.photo3{background:linear-gradient(160deg,#b9c99f,#5f7d4f)}
+.hidden{background:var(--veil);display:grid;place-items:center;text-align:center;font-size:13px;color:var(--muted)}
+.hidden b{display:block;font-size:26px;line-height:1.2}
+.menu{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);width:280px;font-size:14px}
+.menu div{padding:7px 12px;border-bottom:1px solid rgba(127,127,127,.3)}.menu div:last-child{border-bottom:0}.menu .on{background:var(--blue);color:#fff}
+.big{border:var(--line);background:var(--veil);height:300px;display:grid;place-items:center;text-align:center;padding:16px}
+.big p{max-width:420px;margin:6px auto}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.ann{border-left:4px solid var(--blue);padding:4px 10px;margin:8px 0}
+.no{border-left:4px solid #c0392b;padding:4px 10px;margin:8px 0}
+fieldset{border:var(--line);padding:10px 12px;margin:0 0 10px}legend{font-weight:700;padding:0 6px}
+label{display:block;margin:4px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid rgba(127,127,127,.5);padding:6px 8px;text-align:left;font-size:14px}
+</style></head><body><div class="wrap">
+<h1>🙈 Masquer une image</h1>
+<p class="muted">Maquette. Une image choquante (violence, nudité, accident, autopsie, scène de guerre…) peut être masquée. <b>Pas floutée : on ne voit rien du tout</b> — ni formes, ni couleurs, ni la vignette. Rien n'est envoyé nulle part : l'appli ne « devine » pas toute seule, c'est toi qui choisis.</p>
+
+<h2>1 · Masquer : clic droit ou ⋯ sur une image</h2>
+<div class="row">
+ <div class="menu"><div>🔍 Ouvrir</div><div>✏️ Retoucher</div><div>🏷 Étiquettes…</div><div class="on">🙈 Masquer cette image…</div><div>🗑 Supprimer</div></div>
+ <div class="card" style="flex:1 1 320px;margin:0">
+  <b>🙈 Masquer cette image</b>
+  <p class="muted" style="margin:6px 0">Pourquoi ? (facultatif, c'est ce qu'on lira à la place de l'image)</p>
+  <label><input type="radio" name="r" checked> Image choquante</label>
+  <label><input type="radio" name="r"> Violence ou blessure</label>
+  <label><input type="radio" name="r"> Nudité</label>
+  <label><input type="radio" name="r"> Mort, défunt, autopsie</label>
+  <label><input type="radio" name="r"> Autre : <input type="text" style="border:var(--line);background:var(--paper);color:var(--ink);padding:3px 6px"></label>
+  <p style="margin:10px 0 0"><button class="btn pri">🙈 Masquer</button> <span class="muted">puis « ↶ Annuler » quelques secondes</span></p>
+ </div>
+</div>
+<div class="ann">Marche partout où il y a une image : Documents, galeries, fiche d'une personne, enquête photo, tableaux, albums, sources.</div>
+
+<h2>2 · À la place de l'image : un carré neutre</h2>
+<p class="muted">La vraie image n'est même pas chargée (pas de vignette, pas de couleur moyenne) : impossible d'en deviner quoi que ce soit.</p>
+<div class="grid">
+ <div class="tile"><div class="img photo1"></div><div class="cap">Mariage DURAND, 1921</div></div>
+ <div class="tile"><div class="img hidden"><span><b>🙈</b>Image masquée<br>Violence ou blessure</span></div><div class="cap">Registre militaire</div></div>
+ <div class="tile"><div class="img photo2"></div><div class="cap">Maison VALOMBRE</div></div>
+ <div class="tile"><div class="img hidden"><span><b>🙈</b>Image masquée<br>Image choquante</span></div><div class="cap">Coupure de presse 1932</div></div>
+ <div class="tile"><div class="img photo3"></div><div class="cap">Jean MAZAUD</div></div>
+</div>
+
+<h2>3 · La voir quand même (si on est adulte et qu'on le veut)</h2>
+<div class="big"><div>
+ <b style="font-size:40px">🙈</b>
+ <p><b>Image masquée : violence ou blessure</b></p>
+ <p class="muted">Elle a été masquée parce qu'elle peut choquer.</p>
+ <p><button class="btn">👁 Afficher cette fois</button> <button class="btn">Ne plus la masquer…</button></p>
+ <p class="muted" style="font-size:13px">Elle se cache de nouveau dès que tu fermes ou changes de page.</p>
+</div></div>
+<div class="ann">« Afficher cette fois » n'est jamais retenu : la prochaine fois, elle est de nouveau masquée.</div>
+
+<h2>4 · Réglages → 🙈 Images masquées</h2>
+<div class="card">
+ <fieldset><legend>Qui peut les afficher ?</legend>
+  <label><input type="radio" name="w" checked> Tout le monde, en cliquant « Afficher cette fois »</label>
+  <label><input type="radio" name="w"> 🔒 Seulement avec le code de l'appli (si un enfant utilise l'ordinateur)</label>
+  <label><input type="radio" name="w"> Personne : pas de bouton « Afficher » (il faut d'abord changer ce réglage, avec le code)</label>
+ </fieldset>
+ <fieldset><legend>Les images masquées (3)</legend>
+  <table><tr><th></th><th>Image</th><th>Pourquoi</th><th></th></tr>
+  <tr><td>🙈</td><td>Registre militaire, p. 12</td><td>Violence ou blessure</td><td><button class="btn">Ne plus masquer</button></td></tr>
+  <tr><td>🙈</td><td>Coupure de presse 1932</td><td>Image choquante</td><td><button class="btn">Ne plus masquer</button></td></tr>
+  <tr><td>🙈</td><td>Photo d'autopsie (archives)</td><td>Mort, défunt, autopsie</td><td><button class="btn">Ne plus masquer</button></td></tr>
+  </table>
+ </fieldset>
+</div>
+
+<h2>5 · Là où elle n'apparaît jamais, même pas en carré</h2>
+<ul>
+ <li>Diaporamas, économiseur d'écran, « photo du jour », jeux et puzzles, mosaïques, trésors.</li>
+ <li>Impressions, livres, PDF, exports, site web, partages : l'image est laissée de côté (on te dit combien).</li>
+ <li>Mode consultation (kiosque) et invités sur le réseau : jamais, sans bouton « Afficher ».</li>
+</ul>
+<div class="no">Ce qu'on ne fait pas : pas de détection automatique (ni sur Internet, ni « intelligence artificielle ») — l'appli ne regarde pas tes images. Une image n'est jamais supprimée : elle est seulement cachée.</div>
+</div></body></html>
