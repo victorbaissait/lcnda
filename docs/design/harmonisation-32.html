@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonisation, 32 points</title>
+<meta name="claude:search" content="Maquette des 32 points d'harmonisation d'une application de généalogie : liens à créer entre outils, pièces communes (dates, téléchargement, lieux, dépôt de fichiers), outils faits plusieurs fois et noms déroutants. Chaque point est revérifié dans le code actuel, marqué toujours vrai, en partie réglé ou réglé, et montré avant → après avec ce que ça apporte et ce que ça coûte. Quand un point toucherait à des données ou retirerait quelque chose, il est présenté comme un choix.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--ink:#111;--paper:#fff;--card:#fff;--soft:#f4f5f7;--muted:#5a5f69;--blue:#2f6fde;--ok:#1d7a3a;--warn:#b36b00;--red:#c0392b;--line:2px solid #111;--thin:1px solid rgba(17,17,17,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--soft:#262a33;--muted:#a9adb6;--blue:#5b8ff0;--ok:#5fcf86;--warn:#f0a73c;--red:#ff8a7a;--line:2px solid #f2f2f2;--thin:1px solid rgba(242,242,242,.35)}}
+:root[data-theme="dark"]{--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--soft:#262a33;--muted:#a9adb6;--blue:#5b8ff0;--ok:#5fcf86;--warn:#f0a73c;--red:#ff8a7a;--line:2px solid #f2f2f2;--thin:1px solid rgba(242,242,242,.35)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:34px 0 8px;padding-top:6px;border-top:var(--line)}h3{font-size:17px;margin:0 0 6px}
+.muted{color:var(--muted)}small.ref,.ref{display:block;color:var(--muted);font-size:12px;margin-top:4px;word-break:break-word}
+code{font-size:12px}
+.card{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:14px;margin:16px 0 22px;scroll-margin-top:12px}
+.head{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:6px}
+.rank{font-weight:800;font-size:13px;border:var(--line);padding:1px 7px;background:var(--ink);color:var(--paper)}
+.id{font-weight:800;font-size:13px;border:var(--line);padding:1px 6px}
+.st{font-size:12px;font-weight:700;border:2px solid currentColor;padding:0 6px;white-space:nowrap}
+.st.v{color:var(--warn)}.st.p{color:var(--blue)}.st.r{color:var(--ok)}
+.sz{font-size:12px;font-weight:700;padding:1px 6px;background:var(--soft);border:var(--thin)}
+.fact{border-left:4px solid var(--ink);padding:4px 10px;margin:8px 0;font-size:14px}
+.fact b.l{display:inline-block;min-width:22px}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:8px;align-items:stretch;margin:10px 0}
+.ba .arrow{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--blue)}
+.side{display:flex;flex-direction:column;gap:4px}
+.side>.lab{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.side.bef>.lab{color:var(--muted)}.side.aft>.lab{color:var(--blue)}
+.mock{border:var(--thin);background:var(--paper);padding:10px;font-size:13.5px;flex:1}
+.side.aft .mock{border:2px solid var(--blue)}
+.wt{font-weight:700;border-bottom:var(--thin);padding-bottom:5px;margin-bottom:7px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.fld{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 8px;align-items:center;margin:5px 0}
+.fld>span{color:var(--muted);font-size:12.5px}
+.in{border:var(--thin);background:var(--card);padding:4px 7px;overflow-wrap:anywhere;min-height:28px;display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
+.in.bad{border-color:var(--red)}
+.help{font-size:12px;margin-top:2px}.help.ok{color:var(--ok)}.help.bad{color:var(--red)}
+.bt{display:inline-block;border:var(--line);background:var(--card);color:var(--ink);font-weight:700;padding:3px 8px;font-size:12.5px;margin:2px 2px 2px 0;white-space:nowrap}
+.bt.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.bt.new{outline:2px dashed var(--blue);outline-offset:2px}
+.menu{border:var(--line);background:var(--card);width:fit-content;max-width:100%;font-size:13px}
+.menu div{padding:4px 10px;border-bottom:var(--thin)}.menu div:last-child{border-bottom:0}
+.menu .n{color:var(--blue);font-weight:700}
+.menu .sep{padding:0;border-bottom:var(--line)}
+.toast{border:var(--line);background:var(--ink);color:var(--paper);padding:6px 10px;font-size:12.5px}
+.ban{border:2px solid var(--blue);padding:5px 8px;font-size:12.5px;margin:6px 0;background:var(--soft)}
+.chip{display:inline-block;border:var(--thin);padding:0 6px;font-size:12px;margin:1px 2px 1px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 0;border-bottom:var(--thin)}.li:last-child{border-bottom:0}
+.pc{font-size:13.5px;margin-top:8px}.pc .p{color:var(--ok)}.pc .c{color:var(--red)}
+.choice{border:2px dashed var(--warn);padding:8px 10px;margin:10px 0 4px}
+.choice>b{display:block;margin-bottom:4px}
+.opt{display:grid;grid-template-columns:26px minmax(0,1fr);gap:2px 6px;padding:5px 0;border-top:var(--thin);font-size:13.5px}
+.opt:first-of-type{border-top:0}
+.opt .k{font-weight:800;border:var(--line);text-align:center;height:22px;line-height:18px;font-size:12px}
+.opt.rec .k{background:var(--blue);border-color:var(--blue);color:#fff}
+.keep{font-size:12.5px;color:var(--ok);font-weight:600;margin-top:4px}
+.summary{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:12px 14px;margin:14px 0}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 10px}
+.cnt{border:var(--line);padding:8px 10px}.cnt b{display:block;font-size:26px;line-height:1.1}
+.cnt.v b{color:var(--warn)}.cnt.p b{color:var(--blue)}.cnt.r b{color:var(--ok)}
+.jump{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.jump a{border:var(--line);padding:2px 7px;font-size:12.5px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--card)}
+.jump a.v{border-color:var(--warn)}.jump a.p{border-color:var(--blue)}.jump a.r{border-color:var(--ok)}
+.jump a:hover{background:var(--soft)}
+.legend{font-size:13px}
+.tw{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;font-size:13px;width:100%;min-width:420px}th,td{border:var(--thin);padding:4px 6px;text-align:left;vertical-align:top}th{background:var(--soft)}
+.dot{display:inline-block;width:26px;height:26px;border-radius:50%;text-align:center;line-height:26px;font-weight:800;font-size:11.5px;color:#fff;margin-right:4px;vertical-align:middle}
+.seg{display:inline-flex;flex-wrap:wrap;border:var(--line)}.seg span{padding:2px 8px;border-right:var(--line);font-size:12.5px;font-weight:700}.seg span:last-child{border-right:0}.seg .on{background:var(--ink);color:var(--paper)}
+.drop{border:2px dashed currentColor;padding:10px;text-align:center;font-size:12.5px;color:var(--muted);margin:4px 0}
+.tag-new{color:var(--blue);font-weight:800;font-size:11px}
+.note{border-left:4px solid var(--warn);padding:6px 10px;background:rgba(255,190,80,.12);font-size:14px;margin:10px 0}
+@media (max-width:700px){.ba{grid-template-columns:1fr}.ba .arrow{transform:rotate(90deg);height:24px}.fld{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+
+<h1>🧩 Harmonisation : les 32 points</h1>
+<p class="muted">Maquette, rien n'est encore changé dans l'app. Ce sont les 32 endroits où l'app fait la même chose de plusieurs façons, où deux outils parlent de la même chose sans se connaître, ou bien où un nom embrouille. J'ai <b>tout revérifié dans l'app d'aujourd'hui</b> (17 décembre), parce que beaucoup de choses ont été faites depuis l'analyse. Pour chaque point : ce qui est vrai maintenant, puis <b>avant → après</b> tel que tu le verrais à l'écran. Les exemples (MAZAUD, LACOMBE, DURAND, Valombre) sont inventés.</p>
+
+<div class="summary" id="haut">
+ <h3>Où on en est</h3>
+ <div class="counts">
+  <div class="cnt v"><b>28</b>toujours vrai</div>
+  <div class="cnt p"><b>3</b>en partie réglé</div>
+  <div class="cnt r"><b>1</b>réglé ✓</div>
+  <div class="cnt"><b>20 · 10 · 2</b>petits · moyens · gros</div>
+ </div>
+ <p class="legend"><b>Les 15 plus utiles d'abord</b> (ils regroupent 23 des 32 points), puis <b>les 9 autres</b> rangés A, B, C, D.</p>
+ <div class="jump">
+  <a class="v" href="#t1">1 · B1</a><a class="v" href="#t2">2 · C1 A1</a><a class="v" href="#t3">3 · B3 B4</a><a class="v" href="#t4">4 · A2</a><a class="v" href="#t5">5 · D4</a><a class="r" href="#t6">6 · A8 C7 D8</a><a class="v" href="#t7">7 · A3</a><a class="v" href="#t8">8 · D1 D2</a><a class="v" href="#t9">9 · A5</a><a class="v" href="#t10">10 · C3</a><a class="v" href="#t11">11 · B2 C2</a><a class="v" href="#t12">12 · C6</a><a class="v" href="#t13">13 · A7 C4</a><a class="v" href="#t14">14 · D3</a><a class="p" href="#t15">15 · B5 B6</a>
+ </div>
+ <div class="jump">
+  <a class="v" href="#a4">A4</a><a class="p" href="#a6">A6</a><a class="v" href="#b7">B7</a><a class="v" href="#b8">B8</a><a class="v" href="#b9">B9</a><a class="v" href="#c5">C5</a><a class="v" href="#d5">D5</a><a class="v" href="#d6">D6</a><a class="v" href="#d7">D7</a>
+ </div>
+ <p class="legend"><span class="st v">toujours vrai</span> rien n'a bougé · <span class="st p">en partie réglé</span> c'est mieux, il en reste · <span class="st r">réglé ✓</span> plus rien à faire (ou presque) · <span class="sz">petit</span> une demi-journée · <span class="sz">moyen</span> quelques jours · <span class="sz">gros</span> plus d'une semaine, à faire par morceaux.</p>
+ <p class="legend">A = liens à créer entre deux outils · B = une pièce commune pour la même chose · C = le même outil fait plusieurs fois · D = trop compliqué ou déroutant.</p>
+</div>
+
+<div class="note"><b>Ta règle, appliquée partout :</b> rien n'est retiré, aucune donnée n'est perdue sans ton accord. Quand un point voudrait dire « fusionner » ou « retirer », je le présente comme un <b>choix</b> (cadre en pointillés orange), avec l'option que je conseille en bleu et ce qui est gardé.</div>
+
+<h2>⭐ Les 15 plus utiles</h2>
+
+<!-- ═══════ 1 · B1 ═══════ -->
+<section class="card" id="t1">
+ <div class="head"><span class="rank">1</span><span class="id">B1</span><h3>Écrire une date comme on la lit dans les actes, partout</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">gros</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> la case de date « souple » (on écrit « vers 1784 », « an II », « entre 1780 et 1785 », elle répond « ✓ Compris ») existe et sert à <b>107</b> endroits. Mais <b>227</b> cases de date restent le petit calendrier du navigateur, qui refuse tout ce qui n'est pas un jour exact, dans 95 fichiers (surtout les Listes, les fiches, les profils, les successions, les blocs communs). Aucun essai ne surveille encore ce point.
+  <small class="ref">type=date / type:'date' : 227 dans 95 fichiers (app-listes-donnees.js 12, app-listes.js 10, heritage.js 9, heritage-profils-politique.js 9, heritage-successoral-plus2.js 7…) · UI.dateField / data-ui-date : 107 dans 42 fichiers (app-ui.js l. 606)</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">Mariage de Jean MAZAUD</div>
+   <div class="fld"><span>Date</span><div class="in bad">jj / mm / aaaa <span>📅</span></div></div>
+   <div class="help bad">« vers 1784 » ne rentre pas : la case n'accepte qu'un jour précis.</div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">Mariage de Jean MAZAUD</div>
+   <div class="fld"><span>Date</span><div class="in">vers 1784 <span>📅</span></div></div>
+   <div class="help ok">✓ Compris : vers 1784 (à 5 ans près)</div>
+   <div class="fld"><span>Me le rappeler le</span><div class="in">18/01/2027 <span>📅</span></div></div>
+   <div class="help muted">Les échéances (rappels, relances) gardent le petit calendrier : là, il faut un vrai jour.</div></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ on écrit une date d'acte comme on la lit, partout pareil, avec la même aide</span> · <span class="c">✗ environ 70 fichiers à reprendre un par un et chaque enregistrement à revérifier ; les dates déjà saisies restent lisibles telles quelles</span></div>
+</section>
+
+<!-- ═══════ 2 · C1 + A1 ═══════ -->
+<section class="card" id="t2">
+ <div class="head"><span class="rank">2</span><span class="id">C1</span><span class="id">A1</span><h3>Les hypothèses : 7 façons de faire la même chose</h3></div>
+ <div class="head"><span class="st v">C1 toujours vrai (7 au lieu de 6)</span><span class="st v">A1 toujours vrai</span><span class="sz">gros (A1 seul : petit)</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> on peut peser des hypothèses à <b>7</b> endroits qui ne se parlent pas : ⚖️ Hypothèses à comparer, ⚖️ Dossiers de preuve, le tableau « Hypothèses pour / contre », le champ de fiche du même nom, le bloc d'enquête « 🎲 Hypothèses en % », l'enquête photo « Hypothèses concurrentes », et <b>un nouveau</b> : le même bloc « 🎲 Hypothèses en % » dans les 362 modèles d'enquête. Les Hypothèses et les Dossiers de preuve ne se citent toujours pas.
+  <small class="ref">heritage-hypotheses.js (table hypotheses) · heritage-preuve.js (proof_cases) · heritage-boards-plus-b.js · heritage-champs-plus-c.js · heritage-enquete-blocs2.js · heritage-enquete-photo-aides.js l. 228 (photo_inquiry_hypotheses) · heritage-modeles-blocs.js l. 291 (nouveau) · aucun renvoi « dossier de preuve » dans heritage-hypotheses.js</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">« Né à Valombre ou à Tulle ? »</div>
+   <div class="row"><span class="chip">⚖️ Hypothèses</span><span class="chip">⚖️ Preuve</span><span class="chip">⚖️ Tableau</span><span class="chip">⚖️ Champ</span><span class="chip">🎲 Bloc %</span><span class="chip">⚖ Photo</span><span class="chip">🎲 Modèle</span></div>
+   <p class="help muted">La même question peut être pesée à 7 endroits, chacun avec ses propres preuves. Ce qu'on note dans l'un n'apparaît pas dans les autres.</p></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">🤔 Né à Valombre ou à Tulle ?</div>
+   <div class="li"><span>Valombre · 3 preuves</span><b>+5</b></div><div class="li"><span>Tulle · 1 preuve</span><b>+1</b></div>
+   <div class="ban">Montrée aussi dans : 🔎 enquête « Origines MAZAUD » · 🗂 tableau · 👤 fiche de Jean</div>
+   <span class="bt new">✅ Ouvrir un dossier de preuve sur « Valombre »</span>
+   <p class="help muted">Le dossier reprend l'hypothèse retenue et ses preuves ; il garde un lien ↗ vers ici.</p></div></div>
+ </div>
+ <div class="choice"><b>À toi de choisir</b>
+  <div class="opt rec"><span class="k">1</span><div><b>Juste des liens « voir aussi »</b> entre les 7 et le bouton « ouvrir un dossier de preuve ». Rien ne bouge, chaque outil reste comme il est. <span class="sz">petit</span></div></div>
+  <div class="opt"><span class="k">2</span><div><b>Un seul endroit où les hypothèses vivent</b> (les Hypothèses à comparer) ; le tableau, le champ, les blocs et l'enquête photo les <b>montrent</b> au lieu d'avoir les leurs. Les anciennes sont recopiées dedans. <span class="sz">gros</span></div></div>
+  <div class="opt"><span class="k">3</span><div><b>Ne rien changer.</b></div></div>
+  <div class="keep">Gardé dans tous les cas : chaque hypothèse et chaque preuve déjà notées, là où elles sont.</div>
+ </div>
+ <div class="pc"><span class="p">✓ une question = un endroit ; le dossier de preuve démarre déjà rempli</span> · <span class="c">✗ l'option 2 change la façon dont 6 outils rangent leurs hypothèses (à faire par étapes)</span></div>
+</section>
+
+<!-- ═══════ 3 · B3 + B4 ═══════ -->
+<section class="card" id="t3">
+ <div class="head"><span class="rank">3</span><span class="id">B3</span><span class="id">B4</span><h3>Un seul « ⤓ Télécharger », et 📐 mise en page dans chaque export d'image</h3></div>
+ <div class="head"><span class="st v">B3 toujours vrai</span><span class="st v">B4 toujours vrai (un peu mieux)</span><span class="sz">moyen</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> la fenêtre d'export commune sert dans <b>45</b> fichiers, mais <b>136</b> fabriquent encore leur propre lien de téléchargement (et 113 ont leur propre petite fonction pour ça) : nom du fichier, message de fin et choix du format changent d'un outil à l'autre. Le bouton « 📐 Améliorer dans l'atelier de mise en page » est maintenant dans <b>71</b> fichiers (62 il y a quelques jours) ; <b>124</b> fabriquent une image, donc beaucoup d'images n'ont pas encore cette porte.
+  <small class="ref">UI.openExportDialog / downloadMenu : 45 fichiers (app-ui.js l. 1268) · « .download = » : 136 fichiers · fonction download/dl à soi : 113 · toLayout / layoutKit : 71 · toDataURL / toBlob : 124 · pas de UI.download commun</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">🌳 Éventail de Marie LACOMBE</div>
+   <span class="bt">⤓ PNG</span>
+   <p class="help muted">Le fichier arrive sous le nom <code>image (3).png</code>, sans message. Ailleurs : un menu, un autre nom, parfois un SVG, parfois pas.</p></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">⤓ Télécharger</div>
+   <div class="seg"><span class="on">PNG</span><span>JPEG</span><span>SVG</span><span>PDF</span></div>
+   <div class="fld"><span>Nom</span><div class="in">Eventail-LACOMBE-2026-12-17.png</div></div>
+   <span class="bt pri">⤓ Télécharger</span> <span class="bt new">📐 Améliorer dans l'atelier de mise en page</span>
+   <div class="toast" style="margin-top:6px">✓ Téléchargé : Eventail-LACOMBE-2026-12-17.png</div></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ même fenêtre, même nom de fichier propre, même message partout ; la mise en page arrive d'office sur chaque image</span> · <span class="c">✗ beaucoup de fichiers à toucher (travail répétitif, sans risque pour les données)</span></div>
+</section>
+
+<!-- ═══════ 4 · A2 ═══════ -->
+<section class="card" id="t4">
+ <div class="head"><span class="rank">4</span><span class="id">A2</span><h3>Une note rapide qui devient journal, rappel ou piste</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> la note rapide retient bien la fiche ou l'enquête qui était ouverte, mais on ne peut pas la transformer : aucun passage vers le 📒 Journal des recherches, les ⏰ Rappels ou les 📌 pistes d'enquête.
+  <small class="ref">app-notes-rapides.js l. 44-50 (contexte retenu) ; aucune mention du journal, des rappels ni des pistes</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">📝 « Regarder le registre de Valombre 1802 » <span>⋯</span></div>
+   <div class="menu"><div>✏️ Modifier</div><div>📋 Copier</div><div>🗑 Supprimer</div></div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">📝 « Regarder le registre de Valombre 1802 » <span>⋯</span></div>
+   <div class="menu"><div>✏️ Modifier</div><div>📋 Copier</div><div class="sep"></div><div class="n">📒 Mettre dans le Journal</div><div class="n">⏰ En faire un rappel…</div><div class="n">📌 En faire une piste de « Origines DURAND »</div><div class="sep"></div><div>🗑 Supprimer</div></div>
+   <p class="help muted">La note reste, avec un petit lien ↗ vers ce qu'elle est devenue.</p></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ une idée notée en vitesse trouve sa place en un clic</span> · <span class="c">✗ trois choix de plus dans le menu ⋯</span></div>
+</section>
+
+<!-- ═══════ 5 · D4 ═══════ -->
+<section class="card" id="t5">
+ <div class="head"><span class="rank">5</span><span class="id">D4</span><h3>Une corbeille commune</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">moyen</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> <b>31</b> sortes de choses gardent 30 jours ce qu'on supprime, mais chaque partie a sa propre corbeille (Diagrammes, Atelier, Trésors, Animaux, Cartes…). « Tout chercher » trouve ce qui est supprimé ; pour les diagrammes il ouvre maintenant directement leur corbeille, mais pour le reste il répond encore « ouvre sa partie pour le remettre ».
+  <small class="ref">31 tables avec deleted_at (lib/*.php) · app-tout-chercher.js l. 520 (diagrammes : ouvre la corbeille) et l. 523 (« ouvre sa partie pour le remettre »)</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">🔎 Tout chercher : « carte DURAND »</div>
+   <div class="toast">« Carte des DURAND » est dans la corbeille (Cartes) : ouvre sa partie pour le remettre.</div>
+   <p class="help muted">Il faut savoir où aller, puis retrouver la corbeille de cette partie.</p></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">🗑 Corbeille <span class="muted">(30 jours)</span></div>
+   <div class="seg"><span class="on">Tout</span><span>Cartes</span><span>Diagrammes</span><span>Trésors</span><span>…</span></div>
+   <div class="li"><span>🗺 Carte des DURAND <span class="muted">· il y a 3 j</span></span><span class="bt">↶ Remettre</span></div>
+   <div class="li"><span>📈 Éventail MAZAUD <span class="muted">· il y a 12 j</span></span><span class="bt">↶ Remettre</span></div>
+   <div class="li"><span>✨ Lettre de Marie <span class="muted">· il y a 27 j</span></span><span class="bt">↶ Remettre</span></div></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ un seul endroit pour tout retrouver ; les corbeilles de chaque partie restent</span> · <span class="c">✗ une page de plus ; elle ne fait que montrer et remettre (vider pour de bon reste dans chaque partie)</span></div>
+</section>
+
+<!-- ═══════ 6 · A8 + C7 + D8 ═══════ -->
+<section class="card" id="t6">
+ <div class="head"><span class="rank">6</span><span class="id">A8</span><span class="id">C7</span><span class="id">D8</span><h3>« Ma liste à faire » et les rappels</h3></div>
+ <div class="head"><span class="st v">A8 toujours vrai</span><span class="st v">C7 toujours vrai</span><span class="st r">D8 réglé ✓</span><span class="sz">moyen</span></div>
+ <div class="fact"><b>Aujourd'hui :</b>
+  <br><b>D8, bonne nouvelle :</b> la crainte était fausse ou est réglée. « Ma liste à faire », le temps du minuteur et le temps de recherche sont rangés comme des réglages, et ces réglages sont <b>recopiés dans la base</b> : ils suivent la sauvegarde et un autre ordinateur. Seul reste sur l'ordinateur : le chronomètre des Successions (petit, voir le n° 13).
+  <br><b>A8 et C7 restent vrais :</b> la liste du carré n'est pas une vraie liste de l'app (pas dans les Rappels, le Calendrier ni Tout chercher), et il existe 5 listes « à faire » : le carré, les ⏰ Rappels, le champ de fiche « ☑️ Liste de tâches », le widget « à faire » de l'Atelier et les tâches de la cousinade.
+  <small class="ref">app-carres-plus.js l. 239 (todo dans genealogie-carres-donnees) · app.js l. 89-93 (clés « genealogie-* » recopiées dans la base) · lcnda-succ-chrono : seulement local · heritage-champs-textes.js l. 153 · standalone_reminders</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">✅ Ma liste à faire</div>
+   <div class="li"><span>☐ Écrire à la mairie de Valombre</span></div><div class="li"><span>☐ Scanner le livret DURAND</span></div>
+   <p class="help muted">Le carré voisin « ⏰ Mes rappels » montre une autre liste. Rien de celle-ci dans le Calendrier.</p></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">✅ Ma liste à faire <span class="chip">⏰ dans les Rappels · « À faire »</span></div>
+   <div class="li"><span>☐ Écrire à la mairie de Valombre</span><span class="muted">sans date</span></div><div class="li"><span>☐ Scanner le livret DURAND</span><span class="muted">ven. 20</span></div>
+   <div class="ban">📋 Il y a aussi des tâches dans : fiche de Jean MAZAUD (2) · Atelier (1) · cousinade (4) ↗</div></div></div>
+ </div>
+ <div class="choice"><b>À toi de choisir</b>
+  <div class="opt rec"><span class="k">A</span><div><b>Le carré écrit dans les Rappels</b>, catégorie « À faire » (date facultative). Les tâches déjà dans le carré y sont recopiées une fois.</div></div>
+  <div class="opt"><span class="k">B</span><div><b>Le carré garde sa liste</b>, avec un petit « ⏰ » par tâche pour l'envoyer dans les Rappels quand on veut.</div></div>
+  <div class="opt"><span class="k">C</span><div><b>Ne rien changer</b> (la liste suit déjà la base).</div></div>
+  <div class="keep">Gardé dans tous les cas : chaque tâche du carré, cochée ou non ; les 4 autres listes ne bougent pas, elles sont seulement signalées.</div>
+ </div>
+ <div class="pc"><span class="p">✓ une tâche notée dans le carré apparaît dans les rappels et le Calendrier</span> · <span class="c">✗ avec A, la liste du carré devient une liste de l'app (plus rangée dans les réglages)</span></div>
+</section>
+
+<!-- ═══════ 7 · A3 ═══════ -->
+<section class="card" id="t7">
+ <div class="head"><span class="rank">7</span><span class="id">A3</span><h3>Pistes automatiques : « 📌 Garder comme piste d'enquête »</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> une piste trouvée toute seule par l'app peut être ajoutée à la fiche ou refusée, jamais mise de côté dans une enquête. Où chercher, les Murs de brique et les Tableaux ❓ savent déjà le faire : il suffit de reprendre leur bouton.
+  <small class="ref">lib/pistes_auto.php et heritage-pistes-auto.js : aucun renvoi aux pistes d'enquête (investigation_items) · déjà fait ailleurs : ouc_make_lead, board_leads</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">🔎 Piste trouvée</div>
+   <p style="margin:0 0 6px">Pierre DURAND serait né à <b>Valombre</b> vers 1802 (même nom au recensement de 1806).</p>
+   <span class="bt pri">✓ Ajouter à la fiche</span> <span class="bt">✗ Refuser</span></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">🔎 Piste trouvée</div>
+   <p style="margin:0 0 6px">Pierre DURAND serait né à <b>Valombre</b> vers 1802 (même nom au recensement de 1806).</p>
+   <span class="bt pri">✓ Ajouter à la fiche</span> <span class="bt new">📌 Garder comme piste ▾</span> <span class="bt">✗ Refuser</span>
+   <div class="menu" style="margin-top:4px"><div>🔎 Origines DURAND</div><div>🔎 Les DURAND de Valombre</div><div class="n">＋ Nouvelle enquête…</div></div></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ une piste prometteuse mais pas sûre n'est plus perdue : elle attend dans l'enquête</span> · <span class="c">✗ un bouton de plus sur chaque piste</span></div>
+</section>
+
+<!-- ═══════ 8 · D1 + D2 ═══════ -->
+<section class="card" id="t8">
+ <div class="head"><span class="rank">8</span><span class="id">D1</span><span class="id">D2</span><h3>⚖️ veut dire 7 choses, et deux « successions » aux noms jumeaux</h3></div>
+ <div class="head"><span class="st v">D1 toujours vrai</span><span class="st v">D2 toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> la balance ⚖ apparaît <b>627</b> fois et sert pour : les dossiers de succession (16), « Successoral » (8), « Comparer » (34), les hypothèses (10), les dossiers de preuve (8), le jeu « Plus vieux ou plus jeune ? » (10), « Droit et parts » (12). Et deux parties presque homonymes : « 🏠 Héritages et successions » (24 fois, dans les Listes : les vieux testaments et inventaires) et l'onglet appelé tantôt « Dossiers de succession » (25), tantôt « Généalogiste successoral » (16) (la recherche d'héritiers).
+  <small class="ref">comptes faits sur assets/js/*.js · heritage-successions.js (succession_acts) · heritage-successoral*.js (succ_cases)</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">Le menu</div>
+   <div class="menu"><div>🏠 Héritages et successions</div><div>⚖️ Dossiers de succession</div><div>⚖️ Hypothèses à comparer</div><div>⚖️ Dossiers de preuve</div><div>⚖ Comparer</div></div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après (proposition)</span><div class="mock"><div class="wt">Le menu</div>
+   <div class="menu"><div>📜 Héritages des ancêtres</div><div>⚖️ Recherche d'héritiers</div><div class="n">🤔 Hypothèses à comparer</div><div class="n">🔬 Dossiers de preuve</div><div class="n">↔ Comparer</div></div></div></div>
+ </div>
+ <div class="choice"><b>À toi de choisir les noms</b> (seuls le nom et l'icône changent, rien d'autre)
+  <div class="tw"><table><tr><th>Aujourd'hui</th><th>Option 1 (conseillée)</th><th>Option 2</th><th>Option 3</th></tr>
+   <tr><td>🏠 Héritages et successions</td><td>📜 Héritages des ancêtres</td><td>🏠 Successions anciennes</td><td>garder</td></tr>
+   <tr><td>⚖️ Dossiers de succession / Généalogiste successoral</td><td>⚖️ Recherche d'héritiers</td><td>⚖️ Dossiers de succession (un seul nom)</td><td>garder</td></tr>
+   <tr><td>⚖️ Hypothèses</td><td>🤔</td><td>❓</td><td>garder ⚖️</td></tr>
+   <tr><td>⚖️ Dossiers de preuve</td><td>🔬</td><td>✅</td><td>garder ⚖️</td></tr>
+   <tr><td>⚖ Comparer</td><td>↔</td><td>🆚</td><td>garder ⚖</td></tr></table></div>
+  <div class="keep">Gardé : tout le contenu ; les anciens noms restent trouvables dans « Tout chercher » et l'aide.</div>
+ </div>
+ <div class="pc"><span class="p">✓ ⚖️ = successions, on ne se trompe plus de porte</span> · <span class="c">✗ tu dois réapprendre 2 noms et 4 icônes ; l'aide et la FAQ à relire</span></div>
+</section>
+
+<!-- ═══════ 9 · A5 ═══════ -->
+<section class="card" id="t9">
+ <div class="head"><span class="rank">9</span><span class="id">A5</span><h3>Héritages anciens ↔ recherche d'héritiers, pour le même défunt</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> les actes anciens (testament, inventaire, partage) et les dossiers d'héritiers sont deux mondes : ni l'un ni l'autre ne signale que l'autre parle de la même personne.
+  <small class="ref">heritage-successoral-dossiers.js : 0 renvoi vers succession_acts · heritage-successions.js : 0 renvoi vers succ_cases</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">⚖️ Dossier n° 12 · succession de Jean MAZAUD († 1911)</div>
+   <div class="li"><span>Héritiers trouvés</span><b>4</b></div><div class="li"><span>Actes demandés</span><b>2</b></div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">⚖️ Dossier n° 12 · succession de Jean MAZAUD († 1911)</div>
+   <div class="ban">📜 Il y a déjà 2 actes anciens pour Jean : testament (1908), inventaire après décès (1911) ↗</div>
+   <div class="li"><span>Héritiers trouvés</span><b>4</b></div><div class="li"><span>Actes demandés</span><b>2</b></div>
+   <p class="help muted">Et dans l'autre sens, sur le testament : « ⚖️ Un dossier d'héritiers existe pour Jean ↗ ».</p></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ on ne recherche pas deux fois un testament déjà trouvé</span> · <span class="c">✗ rien (un bandeau seulement quand il y a quelque chose)</span></div>
+</section>
+
+<!-- ═══════ 10 · C3 ═══════ -->
+<section class="card" id="t10">
+ <div class="head"><span class="rank">10</span><span class="id">C3</span><h3>Les vieux mots : un seul dictionnaire</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> le trésor « 📜 Les vieux mots des actes » a toujours sa propre liste d'environ 90 mots écrite à part, alors que 📜 l'Aide à la lecture a le vrai dictionnaire (aussi ouvert par Réglages → Glossaire et le carré « 📖 Mots anciens »). Un mot ajouté à l'un n'est pas dans l'autre.
+  <small class="ref">heritage-tresors-decouvrir.js l. 169 (const WORDS) · LCNDA_AIDE_LECTURE · liste de données « Mots anciens et latin des actes »</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">Deux dictionnaires</div>
+   <div class="li"><span>📜 Aide à la lecture</span><span>« brassier » ✓ « affin » ✗</span></div>
+   <div class="li"><span>✨ Trésor vieux mots</span><span>« brassier » ✓ « affin » ✓</span></div>
+   <p class="help muted">Pas les mêmes mots, pas toujours la même explication.</p></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">📜 Un seul dictionnaire</div>
+   <p style="margin:0 0 4px"><b>affin</b> : parent par alliance</p>
+   <div class="ban">Le même partout : Aide à la lecture · trésor · carré 📖 · Glossaire. Voir aussi : 📋 Mots anciens et latin (en ligne) ↗</div></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ un mot ajouté une fois sert partout ; les mots propres au trésor rejoignent le dictionnaire (aucun perdu)</span> · <span class="c">✗ rien de visible, sauf des définitions qui s'alignent</span></div>
+</section>
+
+<!-- ═══════ 11 · B2 + C2 ═══════ -->
+<section class="card" id="t11">
+ <div class="head"><span class="rank">11</span><span class="id">B2</span><span class="id">C2</span><h3>Lire une date et calculer un âge, d'une seule façon</h3></div>
+ <div class="head"><span class="st v">B2 toujours vrai (un peu plus)</span><span class="st v">C2 toujours vrai</span><span class="sz">moyen</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> la lecture commune des dates sert dans 19 fichiers, mais <b>87</b> petites lectures « trouver l'année » sont écrites à la main (78 il y a quelques jours : ça grandit). L'âge entre deux dates se calcule de <b>4</b> façons : le carré 🔢 Âge rapide (sa propre lecture), le Calendrier, la 🧮 Calculette (qui comprend déjà « vers »), et deux calculs dans le mode simple et la frise.
+  <small class="ref">UI.readDate : 19 fichiers (app-ui.js l. 553) ; pas de UI.yearOf · « const yearOf » : 87 · app-carres-plus.js l. 292 (parseD) · app-calculette-engine.js l. 1204 · ageAt / ageAtTimelineDate (app.js)</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">Marie LACOMBE, née « vers 1784 », mariée le 12/05/1826</div>
+   <div class="li"><span>🔢 Âge rapide</span><b>42 ans</b></div><div class="li"><span>📆 Calendrier</span><b>?</b></div><div class="li"><span>🧮 Calculette</span><b>env. 42 ans</b></div><div class="li"><span>Frise</span><b>41 ans</b></div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">Marie LACOMBE, née « vers 1784 », mariée le 12/05/1826</div>
+   <div class="li"><span>🔢 Âge rapide</span><b>env. 42 ans</b></div><div class="li"><span>📆 Calendrier</span><b>env. 42 ans</b></div><div class="li"><span>🧮 Calculette</span><b>env. 42 ans</b></div><div class="li"><span>Frise</span><b>env. 42 ans</b></div></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ partout la même réponse, et « vers » compris partout</span> · <span class="c">✗ beaucoup de petits morceaux à remplacer ; à l'écran, quelques âges deviennent « env. »</span></div>
+</section>
+
+<!-- ═══════ 12 · C6 ═══════ -->
+<section class="card" id="t12">
+ <div class="head"><span class="rank">12</span><span class="id">C6</span><h3>Les modèles de listes qui refont des outils existants</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> l'éditeur de listes propose toujours les modèles « 🚗 Circuits », « 🔎 Projets de recherche » et « 📅 Rendez-vous et visites ». Ils refont, sans lien, les vrais 🚗 Circuits sur le terrain, les 🔎 Enquêtes et les visites aux archives.
+  <small class="ref">heritage-records.js l. 45, 51, 56 · field_trips · investigations · archive_visits</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">📇 Nouvelle liste : choisir un modèle</div>
+   <div class="row"><span class="bt">🚗 Circuits</span><span class="bt">🔎 Projets de recherche</span><span class="bt">📅 Rendez-vous et visites</span><span class="bt">…</span></div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après (option B)</span><div class="mock"><div class="wt">📇 Nouvelle liste : choisir un modèle</div>
+   <div class="ban">🚗 Pour un circuit, il y a un vrai outil : <b>Circuits sur le terrain</b> (carte, jours, logistique) ↗ · <span class="muted">ou faire quand même une liste</span></div>
+   <div class="row"><span class="bt">🚗 Circuits ↗</span><span class="bt">🔎 Enquêtes ↗</span><span class="bt">📅 Visites aux archives ↗</span><span class="bt">…</span></div></div></div>
+ </div>
+ <div class="choice"><b>À toi de choisir</b>
+  <div class="opt"><span class="k">A</span><div><b>Garder les 3 modèles</b>, avec un bandeau « il existe aussi l'outil… ↗ ».</div></div>
+  <div class="opt rec"><span class="k">B</span><div><b>Le modèle montre d'abord l'outil</b> (comme ci-dessus), et garde « faire quand même une liste ».</div></div>
+  <div class="opt"><span class="k">C</span><div><b>Retirer les 3 modèles</b> de la liste des modèles.</div></div>
+  <div class="keep">Gardé dans tous les cas : les listes déjà créées avec ces modèles, intactes, avec en plus « 📤 Copier dans les Circuits / Enquêtes » si tu veux les y passer.</div>
+ </div>
+ <div class="pc"><span class="p">✓ on tombe sur le bon outil, plus complet</span> · <span class="c">✗ un écran de plus avant de créer ce genre de liste (B), ou un choix en moins (C)</span></div>
+</section>
+
+<!-- ═══════ 13 · A7 + C4 ═══════ -->
+<section class="card" id="t13">
+ <div class="head"><span class="rank">13</span><span class="id">A7</span><span class="id">C4</span><h3>Un seul temps de recherche, un seul Pomodoro</h3></div>
+ <div class="head"><span class="st v">A7 toujours vrai</span><span class="st v">C4 toujours vrai</span><span class="sz">moyen</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> le ⏱ Temps de recherche additionne déjà celui des Successions et de l'Atelier, mais pas celui des enquêtes ni celui du carré « ⏱ Minuteur ». Il y a toujours <b>5</b> chronomètres et <b>2</b> Pomodoro (25 min + 5 min) : le carré Minuteur (aussi rangé dans les Petits outils) et le widget de l'Atelier. Le chronomètre des Successions est le seul à rester sur l'ordinateur.
+  <small class="ref">app-chrono-recherche.js l. 50-62 (others() : lcnda-succ-chrono, genealogie-atelier-timers) · investigation_time_log (lib/enquete_blocs.php) non lu · app-carres-plus.js l. 137-141 (timerDay) · heritage-atelier-widgets.js l. 30 · app-petits-outils.js l. 63</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">⏱ Temps de recherche</div>
+   <div class="li"><span>Aujourd'hui</span><b>1 h 10</b></div>
+   <p class="help muted">⚖️ Succession 40 min · 📚 Atelier 30 min. Les 55 min de l'enquête et les 25 min du minuteur n'y sont pas.</p></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">⏱ Temps de recherche</div>
+   <div class="li"><span>Aujourd'hui</span><b>2 h 30</b></div>
+   <p class="help muted" style="margin:2px 0">🔎 Origines DURAND 55 min · ⚖️ Succession 40 min · 📚 Atelier 30 min · ⏱ Minuteur 25 min</p>
+   <span class="bt">🍅 Pomodoro 25 + 5</span> <span class="muted" style="font-size:12px">le même dans le carré et dans l'Atelier</span></div></div>
+ </div>
+ <div class="choice"><b>À toi de choisir pour le Pomodoro</b>
+  <div class="opt rec"><span class="k">A</span><div><b>Un seul Pomodoro</b>, affiché dans le carré et dans l'Atelier (le même compte à rebours).</div></div>
+  <div class="opt"><span class="k">B</span><div><b>Garder les deux</b> ; seul le total du jour est mis en commun.</div></div>
+  <div class="keep">Gardé : tous les temps déjà comptés ; chaque chronomètre reste à sa place, seul le total est commun. Le chronomètre des Successions suivrait enfin la base.</div>
+ </div>
+ <div class="pc"><span class="p">✓ un vrai total du jour, juste</span> · <span class="c">✗ avec A, le réglage du Pomodoro devient le même aux deux endroits</span></div>
+</section>
+
+<!-- ═══════ 14 · D3 ═══════ -->
+<section class="card" id="t14">
+ <div class="head"><span class="rank">14</span><span class="id">D3</span><h3>Une page « Partager » qui explique les 5 façons</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> 5 portes pour partager, rangées à 5 endroits : 👪 Site familial (10 mentions), 📤 Partager avec la famille (13), 🌐 Mon site / Mon site web (70 et 40, deux noms), 📶 le partage sur le réseau de la maison, 🧺 « Envoyer à un compte » dans les paniers. Rien n'explique laquelle choisir.
+  <small class="ref">lib/comptes_famille.php · lib/family_share.php · app-reseau-local.js · paniers (« Envoyer à un compte »)</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">Pour montrer l'arbre à ma cousine…</div>
+   <div class="row"><span class="chip">👪 Site familial</span><span class="chip">📤 Partager…</span><span class="chip">🌐 Mon site</span><span class="chip">📶 Réseau</span><span class="chip">🧺 Envoyer</span></div>
+   <p class="help muted">Cinq endroits, sans savoir lequel convient.</p></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">📤 Partager</div>
+   <div class="li"><span>👪 <b>Comptes de la famille</b> : chacun voit et peut écrire</span><span class="bt">↗</span></div>
+   <div class="li"><span>📤 <b>Un lien à envoyer</b> : on regarde, sans compte</span><span class="bt">↗</span></div>
+   <div class="li"><span>🌐 <b>Mon site web</b> : public, sur Internet</span><span class="bt">↗</span></div>
+   <div class="li"><span>📶 <b>Réseau de la maison</b> : sur une autre machine de la maison</span><span class="bt">↗</span></div>
+   <div class="li"><span>🧺 <b>Envoyer un panier</b> à un compte de l'app</span><span class="bt">↗</span></div></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ on comprend la différence en 10 secondes et on y va</span> · <span class="c">✗ une page de plus (elle ne fait qu'expliquer et mener, les 5 restent comme elles sont) ; et choisir entre « Mon site » et « Mon site web »</span></div>
+</section>
+
+<!-- ═══════ 15 · B5 + B6 ═══════ -->
+<section class="card" id="t15">
+ <div class="head"><span class="rank">15</span><span class="id">B5</span><span class="id">B6</span><h3>Choisir un lieu, déposer un fichier : la même pièce partout</h3></div>
+ <div class="head"><span class="st p">B5 en partie réglé</span><span class="st p">B6 en partie réglé</span><span class="sz">moyen</span></div>
+ <div class="fact"><b>Aujourd'hui :</b>
+  <br><b>Lieux :</b> bien mieux, le choix de lieu commun est utilisé <b>134</b> fois (67 il y a quelques jours). Il reste environ <b>47</b> cases « lieu / commune / ville » toutes simples dans 32 fichiers ; certaines sont des filtres de recherche, c'est normal.
+  <br><b>Dépôt de fichier :</b> mieux, la zone commune « 📁 Glisse ici… » sert maintenant dans 8 outils (Petits outils, QR code, transcrire, traitements en lot, apparence, puzzle, suivi…) au lieu d'1. Mais il reste <b>11</b> zones faites à la main, dont 3 nouvelles (le convertisseur, la carte libre, le site web), et plus de 200 phrases « Glisse… / Dépose… » écrites chacune à sa façon.
+  <small class="ref">kind:'place' : 134 · inputs name=place/lieu/commune/ville sans menu : ~47 dans 32 fichiers · UI.dropZone (app-ui.js l. 1410) : 8 outils · zones faites main : tm-, h-rc-, lpx-, sv-, pz-, mpk-, h-board-, cv- (app-convertir.js), clo- (heritage-carte-libre-outils.js), lcb- (heritage-site-web-blocs.js) · 91 écouteurs drop dans 71 fichiers</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock">
+   <div class="fld"><span>Commune</span><div class="in">valombre</div></div>
+   <div class="drop" style="border-style:dotted">Déposer ici une photo…</div>
+   <div class="drop">Glisse tes fichiers ici</div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock">
+   <div class="fld"><span>Commune</span><div class="in">📍 Valombre <span class="muted">Corrèze, France ✓</span></div></div>
+   <div class="drop">📁 Glisse ici un fichier, ou clique pour le choisir</div>
+   <p class="help muted">Même zone, même phrase, même bleu au survol, ⌘V pour coller, partout.</p></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ les lieux sont reliés (carte, fiche du lieu) au lieu d'être du texte ; on reconnaît tout de suite où déposer</span> · <span class="c">✗ une quarantaine de cases et 11 zones à reprendre ; les lieux déjà écrits en texte restent, l'app propose de les relier</span></div>
+</section>
+
+<h2>Les 9 autres points</h2>
+
+<h3 style="margin-top:18px">A · Liens à créer</h3>
+
+<section class="card" id="a4">
+ <div class="head"><span class="id">A4</span><h3>Le coût d'une piste ↔ 💶 Budget de recherche</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> une piste d'enquête a une case « coût », le budget est une liste à part : rien ne les relie. (Le budget de la cousinade est déjà repéré dans la maquette Trésors ↔ Listes.)
+  <small class="ref">lib/enquetes_plus.php l. 663 (cost) · research_budget : aucun lien vers les enquêtes</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">📌 Acte de naissance DURAND</div>
+   <div class="fld"><span>Coût</span><div class="in">15 €</div></div><p class="help muted">Le budget n'en sait rien.</p></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">📌 Acte de naissance DURAND</div>
+   <div class="fld"><span>Coût</span><div class="in">15 € <span class="bt new">💶 Ajouter au budget</span></div></div>
+   <div class="ban">💶 Budget : « Acte DURAND · 15 € » ↗ venant de l'enquête « Origines DURAND »</div></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ ce qu'on dépense pour une enquête se retrouve dans le budget</span> · <span class="c">✗ un bouton de plus ; rien n'est ajouté au budget sans qu'on clique</span></div>
+</section>
+
+<section class="card" id="a6">
+ <div class="head"><span class="id">A6</span><h3>Atelier : le projet « Enquête » ↔ les vraies 🔎 Enquêtes</h3></div>
+ <div class="head"><span class="st p">en partie réglé</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> un projet d'Atelier de sorte « Enquête » crée toujours tout seul ses dossiers « Hypothèses, Pistes, Preuves, Conclusions » sans lien avec une vraie enquête. Mais on peut maintenant y ranger, à la main, un élément « 🔍 Une enquête » qui mène à la vraie.
+  <small class="ref">heritage-research.js l. 51 (plan « enquete ») · l. 598-602 (élément « Une enquête » venant du logiciel)</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">📚 Projet « Les DURAND »</div>
+   <div class="li"><span>📁 Hypothèses</span></div><div class="li"><span>📁 Pistes</span></div><div class="li"><span>📁 Preuves</span></div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">📚 Projet « Les DURAND »</div>
+   <div class="ban">🔎 Il y a aussi une enquête « Origines DURAND » : <span class="bt">Relier</span> <span class="bt">Non merci</span></div>
+   <div class="li"><span>🔍 Enquête « Origines DURAND » ↗</span></div><div class="li"><span>📁 Hypothèses</span></div><div class="li"><span>📁 Pistes</span></div></div></div>
+ </div>
+ <div class="choice"><b>À toi de choisir</b>
+  <div class="opt rec"><span class="k">A</span><div><b>Proposer de relier</b> le projet à une enquête (bandeau ci-dessus).</div></div>
+  <div class="opt"><span class="k">B</span><div><b>Retirer la sorte de projet « Enquête »</b> des choix de nouveau projet.</div></div>
+  <div class="opt"><span class="k">C</span><div><b>Ne rien changer.</b></div></div>
+  <div class="keep">Gardé dans tous les cas : les projets « Enquête » déjà faits et tous leurs dossiers.</div>
+ </div>
+ <div class="pc"><span class="p">✓ l'écriture (Atelier) et la recherche (Enquête) se retrouvent</span> · <span class="c">✗ un bandeau une fois par projet</span></div>
+</section>
+
+<h3 style="margin-top:18px">B · Une pièce commune</h3>
+
+<section class="card" id="b7">
+ <div class="head"><span class="id">B7</span><h3>Un nom tapé à la main : « c'est peut-être… »</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> le choix de personne commun est partout, mais il reste environ <b>24</b> cases « Personne / Qui / Témoin » en texte libre (blocs communs, tableaux, échanges…). Souvent voulu : un témoin peut ne pas être dans l'arbre.
+  <small class="ref">inputs name=person/qui/witness… sans menu : ~24 · heritage-blocs-communs2 à 5, heritage-boards.js, heritage-echanges.js</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="fld"><span>Témoin</span><div class="in">Pierre Durand</div></div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="fld"><span>Témoin</span><div class="in">Pierre Durand</div></div>
+   <div class="help">👤 C'est peut-être <b>Pierre DURAND</b> (1780-1841) ? <span class="bt">Relier</span> <span class="bt">Non, texte libre</span></div></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ le texte libre reste possible, mais on ne rate plus un lien évident</span> · <span class="c">✗ une petite ligne sous la case</span></div>
+</section>
+
+<section class="card" id="b8">
+ <div class="head"><span class="id">B8</span><h3>Les ronds d'initiales</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> le rond commun sert dans <b>50</b> fichiers ; d'autres calculent encore les initiales eux-mêmes (tableur, designs, plusieurs trésors…), avec d'autres couleurs.
+  <small class="ref">UI.avatar : 50 fichiers · initiales à la main : heritage-tableur.js, app-designs.js, heritage-tresors-*.js</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><span class="dot" style="background:#7a4ccc">MD</span><span class="dot" style="background:#888;border-radius:0">M</span><span class="dot" style="background:#d07a00">JM</span><p class="help muted">Marie DURAND, trois ronds différents selon l'écran.</p></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><span class="dot" style="background:#2f6fde">MD</span><span class="dot" style="background:#2f6fde">MD</span><span class="dot" style="background:#2f6fde">MD</span><p class="help muted">Le même rond partout (ou sa photo s'il y en a une).</p></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ on reconnaît une personne d'un coup d'œil, d'un écran à l'autre</span> · <span class="c">✗ presque rien</span></div>
+</section>
+
+<section class="card" id="b9">
+ <div class="head"><span class="id">B9</span><h3>Les boutons « onglets » collés</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> la pièce commune sert dans <b>44</b> fichiers (41 avant) ; plus de 80 fichiers ont encore les leurs. À l'écran ça se ressemble déjà : c'est surtout du rangement, sans urgence.
+  <small class="ref">UI.segmented : 44 fichiers (app-ui.js l. 646) · « seg » fait main : ~84 fichiers · docs/harmonisation.md § 2</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="seg"><span class="on">Liste</span><span>Fiches</span></div> <p class="help muted">Selon l'outil : le clavier et la lecture d'écran marchent ou non.</p></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="seg"><span class="on">Liste</span><span>Fiches</span></div> <p class="help muted">Pareil à l'œil, mais toujours utilisable au clavier.</p></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ le clavier marche partout pareil</span> · <span class="c">✗ aucun changement visible : à faire quand on passe dans le fichier pour autre chose</span></div>
+</section>
+
+<h3 style="margin-top:18px">C · Le même outil fait plusieurs fois</h3>
+
+<section class="card" id="c5">
+ <div class="head"><span class="id">C5</span><h3>« Ce jour-là » : une icône, et des liens entre les versions</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> 5 « Ce jour-là » (carré famille, deux trésors, champ de fiche météo-lune, mode simple) et « Anniversaires du jour » (11 fois) ; trois icônes : 📅 (12 fois), 📆 (1), 🎂 (1). Elles ne se citent pas.
+  <small class="ref">app-carres-plus.js (Ce jour-là dans la famille) · heritage-tresors-*.js · champ « 📆 Ce jour-là : météo, monde, lune » · mode simple « 🎂 Ce jour-là »</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="row"><span class="chip">📅 Ce jour-là</span><span class="chip">📆 Ce jour-là</span><span class="chip">🎂 Ce jour-là</span><span class="chip">🎂 Anniversaires</span></div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">📅 Ce jour-là · 17 décembre</div>
+   <div class="li"><span>Dans la famille : mariage de Jean MAZAUD (1826)</span></div>
+   <div class="ban">Voir aussi : 🌍 dans le monde · 🌙 météo et lune · 🎂 anniversaires du jour</div></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ une seule icône pour une seule idée, et on passe de l'un à l'autre</span> · <span class="c">✗ deux icônes changent (📆 et 🎂 → 📅 ; 🎂 reste pour les anniversaires)</span></div>
+</section>
+
+<h3 style="margin-top:18px">D · Trop compliqué ou déroutant</h3>
+
+<section class="card" id="d5">
+ <div class="head"><span class="id">D5</span><h3>Murs de brique : un seul nom</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> « 🧱 Je bloque ici » (8 fois), « Murs de brique » (24), « Mur de brique » (8) : la même chose sous deux noms.
+  <small class="ref">comptes sur assets/js/*.js</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="row"><span class="bt">🧱 Je bloque ici</span><span class="chip">Murs de brique</span></div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="row"><span class="bt">🧱 Je bloque ici</span><span class="muted">→ ouvre</span><span class="chip">🧱 Je bloque ici (murs de brique)</span></div></div></div>
+ </div>
+ <div class="choice"><b>À toi de choisir le nom affiché</b>
+  <div class="opt rec"><span class="k">1</span><div>« 🧱 Je bloque ici » partout (parlant), « murs de brique » en petit à côté.</div></div>
+  <div class="opt"><span class="k">2</span><div>« 🧱 Murs de brique » partout (le mot des généalogistes).</div></div>
+  <div class="keep">Gardé : tous les murs déjà notés ; seul le nom change.</div>
+ </div>
+ <div class="pc"><span class="p">✓ on sait que c'est la même chose</span> · <span class="c">✗ un nom à réapprendre</span></div>
+</section>
+
+<section class="card" id="d6">
+ <div class="head"><span class="id">D6</span><h3>Le bouton du bas des fenêtres</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">petit</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> pour la même action, « Enregistrer » (106 fois), mais aussi « Garder » (15), « OK » (9), « Appliquer » (9), « Noter » (2), dans l'Atelier, la présentation, le dessin vectoriel, les paniers, les successions…
+  <small class="ref">textes de boutons dans assets/js/*.js</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="row"><span class="bt">Annuler</span><span class="bt pri">Garder</span></div><div class="row"><span class="bt">Annuler</span><span class="bt pri">OK</span></div><div class="row"><span class="bt">Annuler</span><span class="bt pri">Noter</span></div></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="row"><span class="bt">Annuler</span><span class="bt pri">Enregistrer</span></div><div class="row"><span class="bt">Annuler</span><span class="bt pri">Créer le panier</span></div><p class="help muted">« Appliquer » seulement quand la fenêtre reste ouverte après.</p></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ on sait toujours sur quoi cliquer</span> · <span class="c">✗ quelques mots changent sur une douzaine d'écrans</span></div>
+</section>
+
+<section class="card" id="d7">
+ <div class="head"><span class="id">D7</span><h3>Les Listes : 116 sortes, des groupes très inégaux</h3></div>
+ <div class="head"><span class="st v">toujours vrai</span><span class="sz">moyen</span></div>
+ <div class="fact"><b>Aujourd'hui :</b> 116 sortes de listes dans 10 groupes : Médias et documents 20, Créations et carrières 19, Personnes et familles 17, Recherche et organisation 15, Archives et sources 13, Lieux 9, Histoire 9, Trésors 7, Créer et raconter 6, et « Données »… 1 seule.
+  <small class="ref">app-listes.js l. 104-113 (LG_DEFAULT)</small></div>
+ <div class="ba">
+  <div class="side bef"><span class="lab">Avant</span><div class="mock"><div class="wt">🖼️ Médias et documents <span class="muted">20</span></div>
+   <p class="help muted">Médias, à trier, sons, vidéos, cartes postales, papiers de famille, … une longue colonne.</p></div></div>
+  <div class="arrow">→</div>
+  <div class="side aft"><span class="lab">Après</span><div class="mock"><div class="wt">⭐ Les plus utilisées</div>
+   <div class="row"><span class="chip">Personnes</span><span class="chip">Lieux</span><span class="chip">Médias</span><span class="chip">Rappels</span><span class="chip">Sources</span><span class="chip">…</span></div>
+   <div class="wt" style="margin-top:6px">🖼️ Médias et documents</div>
+   <div class="li"><span>▸ Images et sons <span class="muted">6</span></span></div><div class="li"><span>▸ Papiers de famille <span class="muted">8</span></span></div><div class="li"><span>▸ Presse <span class="muted">6</span></span></div></div></div>
+ </div>
+ <div class="pc"><span class="p">✓ on trouve plus vite ; aucune liste retirée</span> · <span class="c">✗ certaines listes changent de place (Tout chercher et « ⭐ » aident à les retrouver)</span></div>
+</section>
+
+<h2>Déjà fait, pour mémoire</h2>
+<p class="muted" style="font-size:14px">Ces liens et pièces communes existaient déjà à l'analyse et sont toujours en place : Tableaux ❓ → enquête ; Murs de brique et Où chercher → pistes d'enquête ; Battues ↔ dépouillements ↔ Journal ; une seule table pour les tombes ; Suivi des animaux → Rappels ; le Calendrier rassemble relances, circuits, renouvellements et rappels ; 📤 Envoyer vers… entre outils ; couleurs, curseurs, nombres, heures, recherche, icônes, Imprimer, Versions, menus ⋯, tri des listes, étiquettes, liens ↗ ; un seul moteur pour la Lune, les QR codes, le Convertisseur d'autrefois et la Calculette.</p>
+<p style="margin-top:20px"><a href="#haut" style="color:var(--blue);font-weight:700">↑ Revenir au résumé</a></p>
+
+</div></body></html>
