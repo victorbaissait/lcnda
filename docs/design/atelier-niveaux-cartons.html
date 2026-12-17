@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier de niveaux</title>
+<meta name="claude:search" content="Maquette d'un éditeur de niveaux pour un jeu de réflexion où l'on pousse des cartons sur leurs emplacements. On dessine sa grille, l'application vérifie les erreurs sans IA, on prouve le niveau en le finissant soi-même, puis on le partage en famille par un code.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--ink:#111;--paper:#fff;--card:#fff;--muted:#555;--blue:#2f6fde;--ok:#1d7a3a;--bad:#c0392b;--line:2px solid #111;--floor:#efe6d2;--wall:#5b4a3a;--goal:#2f6fde}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--ok:#5fcf86;--bad:#ff8a7a;--line:2px solid #f2f2f2;--floor:#3a352c;--wall:#8a7560}}
+:root[data-theme="dark"]{--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--ok:#5fcf86;--bad:#ff8a7a;--line:2px solid #f2f2f2;--floor:#3a352c;--wall:#8a7560}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:clip}
+.wrap{max-width:1060px;margin:0 auto}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 8px}.muted{color:var(--muted)}
+.card{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:14px;margin:12px 0}
+.btn{display:inline-block;border:var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:6px 10px;min-height:36px}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.on{background:var(--ink);color:var(--paper)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;border:var(--line);width:fit-content;max-width:100%}.seg span{padding:5px 9px;border-right:var(--line);font-weight:700;font-size:13px}.seg span:last-child{border-right:0}.seg .on{background:var(--ink);color:var(--paper)}
+.ed{display:grid;grid-template-columns:200px minmax(0,1fr) 260px;gap:14px;align-items:start}
+.pal b{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+.pal .t{display:inline-flex;align-items:center;gap:4px;border:var(--line);padding:3px 6px;margin:0 4px 4px 0;font-size:13px;background:var(--card)}
+.pal .t.on{outline:3px solid var(--blue);outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:var(--line);width:100%;max-width:400px;margin:0 auto}
+.c{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(14px,3.4vw,22px);background:var(--floor);border:1px solid rgba(0,0,0,.08)}
+.c.w{background:var(--wall)}.c.g{box-shadow:inset 0 0 0 4px var(--goal)}.c.bad{outline:3px solid var(--bad);outline-offset:-3px}
+.chk div{font-size:14px;margin:4px 0}.ok{color:var(--ok)}.ko{color:var(--bad)}.wait{color:var(--muted)}
+.pc{font-size:13px;margin-top:4px}.pc .p{color:var(--ok)}.pc .n{color:var(--bad)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.opt{border:var(--line);padding:10px;background:var(--card)}
+.ann{border-left:4px solid var(--blue);padding:4px 10px;margin:8px 0;font-size:14px}
+.badge{display:inline-block;border:var(--line);padding:2px 8px;font-weight:700;font-size:13px}
+.list{display:grid;gap:8px}.lv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:var(--line);padding:8px 10px;background:var(--card)}
+.code{font:13px ui-monospace,monospace;border:1px dashed currentColor;padding:6px 8px;overflow-wrap:anywhere}
+@media (max-width:860px){.ed{grid-template-columns:1fr}.pal{display:flex;flex-wrap:wrap;gap:4px}.pal b{width:100%}}
+</style></head><body><div class="wrap">
+
+<h1>🛠 Atelier de niveaux — 📦 Pousse-cartons des archives</h1>
+<p class="muted">Maquette. Le jeu a déjà 3 parties, des centaines de niveaux et un résolveur (celui du 💡). Ce qui manque : <b>créer ses propres niveaux</b>, les <b>vérifier soi-même</b> (pas d'IA : des règles simples, et l'on doit finir son niveau pour le prouver), puis les <b>partager en famille</b>. Niveaux d'exemple inventés.</p>
+<p class="ann">Sur l'accueil du jeu, à côté des parties 1, 2 et 3 : <b>🛠 Atelier de niveaux</b> et <b>📂 Mes niveaux</b>.</p>
+
+<h2>1 · Dessiner son niveau</h2>
+<div class="card">
+ <div class="row" style="margin-bottom:10px"><span class="muted" style="font-size:13px">Règles du niveau :</span>
+  <div class="seg"><span class="on">Partie 1 · classique</span><span>Partie 2 · salles spéciales</span><span>Partie 3 · réserves en mouvement</span></div></div>
+ <div class="ed">
+  <div class="pal">
+   <b>Outils</b><span class="t on">✏️ Crayon</span><span class="t">🧽 Gomme</span><span class="t">▭ Rectangle de murs</span><span class="t">🪣 Remplir</span>
+   <b>Décor</b><span class="t on">🧱 Mur</span><span class="t">⬜ Sol</span><span class="t">🎯 Emplacement</span>
+   <b>Objets</b><span class="t">🧑 Archiviste</span><span class="t">📦 Carton</span>
+   <b>Partie 2 (si choisie)</b><span class="t">🕳 Trappe</span><span class="t">🧴 Ciré</span><span class="t">➡️ Sens unique</span><span class="t">🔑 Clé + 🚪 porte</span><span class="t">🛗 Monte-charge</span><span class="t">🏋 Lourd</span><span class="t">🗄 Grand carton</span>
+   <b>Partie 3 (si choisie)</b><span class="t">🔁 Tapis</span><span class="t">🌀 Tourniquet</span><span class="t">💧 Fuite d'eau</span><span class="t">🥚 Fragile</span><span class="t">📅 Cartons datés</span><span class="t">🔦 Gardien</span>
+  </div>
+  <div>
+   <div class="grid" id="g"></div>
+   <div class="row" style="justify-content:center;margin-top:8px"><span class="btn">↶</span><span class="btn">↷</span><span class="btn">⟳ Tourner</span><span class="btn">⇋ Miroir</span><span class="btn">⤡ Taille 9 × 7</span></div>
+  </div>
+  <div class="chk">
+   <b>✅ Vérifications (en direct)</b>
+   <div class="ok">✓ Un archiviste</div>
+   <div class="ok">✓ 3 cartons pour 3 emplacements</div>
+   <div class="ok">✓ La salle est fermée par des murs</div>
+   <div class="ko">✗ Un carton est coincé dans un coin dès le départ (case entourée) : il ne pourra jamais bouger</div>
+   <div class="ok">✓ Tous les cartons sont atteignables</div>
+   <div class="wait">… Pas encore fini par toi</div>
+   <small class="muted">Selon la partie : chaque porte a sa clé, les monte-charges vont par deux, chaque carton daté a son année…</small>
+  </div>
+ </div>
+</div>
+
+<h2>2 · Prouver qu'il marche</h2>
+<div class="opts">
+ <div class="opt"><b>▶ Le jouer moi-même</b> <span class="badge">obligatoire pour partager</span><br>On joue son niveau comme un vrai. Quand on le finit : « ✓ Vérifié par toi, en 34 poussées ». Si on le modifie ensuite, il faut le refaire.
+  <div class="pc"><span class="p">✓ preuve sûre, et c'est le plaisir du créateur</span> · <span class="n">✗ il faut savoir le résoudre soi-même</span></div></div>
+ <div class="opt"><b>🔍 Chercher une solution (le résolveur du jeu)</b><br>Le même calcul que le 💡 : il essaie les coups un par un, sans rien inventer. Réponses possibles : « ✓ solution trouvée en 28 poussées (la voir pas à pas) », « ✗ impossible (prouvé) », ou « ? pas trouvé à temps : ça ne veut pas dire impossible ».
+  <div class="pc"><span class="p">✓ dit si on a laissé une solution plus courte que prévu</span> · <span class="n">✗ sur les grands niveaux il peut abandonner</span></div></div>
+ <div class="opt"><b>⭐ Difficulté estimée</b><br>D'après le nombre de poussées et de positions essayées par le résolveur : ⭐ à ⭐⭐⭐⭐⭐, comme les paliers du jeu (Débutant… Grand maître).
+  <div class="pc"><span class="p">✓ aide à ranger et à défier</span> · <span class="n">✗ une estimation, pas une vérité</span></div></div>
+</div>
+
+<h2>3 · Mes niveaux et le partage</h2>
+<div class="card">
+ <div class="list">
+  <div class="lv"><div><b>« Le grenier de VALOMBRE »</b> · Partie 1 · ⭐⭐⭐ · ✓ vérifié · record famille : 41 poussées</div><div class="row"><span class="btn">▶</span><span class="btn">✏️</span><span class="btn">📤</span></div></div>
+  <div class="lv"><div><b>« Les trappes de la cave »</b> · Partie 2 · brouillon (pas encore fini)</div><div class="row"><span class="btn">✏️</span></div></div>
+ </div>
+ <p style="margin:12px 0 4px"><b>📤 Partager un niveau</b> <small class="muted">(seulement s'il est vérifié)</small></p>
+ <div class="opts">
+  <div class="opt"><b>🔤 Un code à copier</b><div class="code">PC1-9x7-mGv2…Qx8</div><div class="pc"><span class="p">✓ tient dans un SMS ou un mail</span> · <span class="n">✗ peu lisible pour un humain</span></div></div>
+  <div class="opt"><b>▦ Un QR code</b> (l'outil QR existe)<div class="pc"><span class="p">✓ on le scanne sur l'écran d'un autre</span> · <span class="n">✗ il faut une caméra</span></div></div>
+  <div class="opt"><b>👪 Partage famille</b> (existe)<div class="pc"><span class="p">✓ arrive directement dans « Mes niveaux » des autres</span> · <span class="n">✗ seulement avec les comptes famille</span></div></div>
+  <div class="opt"><b>🖨 Imprimer</b> la grille, pour jouer sur papier<div class="pc"><span class="p">✓ pour les enfants, un cadeau</span> · <span class="n">✗ pas d'annulation sur papier</span></div></div>
+ </div>
+ <p class="ann">« ⤒ Ajouter un niveau reçu » : coller un code, scanner un QR, ou l'ouvrir depuis le partage famille. Rien ne passe par Internet.</p>
+</div>
+
+<h2>4 · Pour aller plus loin (au choix)</h2>
+<div class="opts">
+ <div class="opt"><b>🏆 Défi de la famille</b><br>Chaque niveau partagé garde le record de chacun (« Mamie : 41 poussées »).</div>
+ <div class="opt"><b>📅 Cartons aux années des ancêtres</b> (Partie 3)<br>Les cartons datés prennent les années de naissance d'ancêtres décédés, à ranger dans l'ordre. Jamais de vivants.</div>
+ <div class="opt"><b>🎲 Point de départ au hasard</b><br>« Une salle vide pour commencer » : murs tirés au hasard, on ajoute ses cartons.</div>
+</div>
+
+</div>
+<script>
+{const L=["#########","#$  #   #","# @ $ . #","#  ##$  #","#      .#","#.    # #","#########"];
+const g=document.getElementById('g');
+g.innerHTML=L.map((r,y)=>[...r].map((ch,x)=>{const w=ch==='#',goal=ch==='.',bad=(x===1&&y===1);return `<div class="c${w?' w':''}${goal?' g':''}${bad?' bad':''}">${ch==='@'?'🧑':ch==='$'?'📦':''}</div>`}).join('')).join('');}
+</script>
+</body></html>
