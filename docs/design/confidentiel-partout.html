@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confidentiel partout</title>
+<style>
+:root{--ink:#111;--paper:#fff;--card:#fff;--muted:#555;--blue:#2f6fde;--line:2px solid #111;--veil:#e9e9e6;--lock:#7a4b00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--line:2px solid #f2f2f2;--veil:#2a2d34;--lock:#ffcf7a}}
+:root[data-theme="dark"]{--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--line:2px solid #f2f2f2;--veil:#2a2d34;--lock:#ffcf7a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:16px}
+.wrap{max-width:1040px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 8px}.muted{color:var(--muted)}
+.card{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:14px;margin:12px 0}
+.btn{border:var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:6px 10px;cursor:pointer}
+.btn.pri{background:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.menu{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);width:270px;font-size:14px}
+.menu div{padding:7px 12px;border-bottom:1px solid rgba(127,127,127,.3)}.menu div:last-child{border-bottom:0}.menu .on{background:var(--blue);color:#fff}
+.vis{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:12px;flex:1 1 330px;max-width:460px}
+.opt{display:grid;grid-template-columns:28px 1fr;gap:6px;border:var(--line);padding:8px;margin:8px 0}
+.opt small{display:block;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{border:var(--line);background:var(--card);position:relative}
+.tile .img{height:110px;border-bottom:var(--line)}
+.tile .cap{padding:6px 8px;font-size:13px}
+.p1{background:linear-gradient(160deg,#c9b38f,#7d6a4f)}.p2{background:linear-gradient(160deg,#9fb3c9,#4f627d)}.p3{background:linear-gradient(160deg,#b9c99f,#5f7d4f)}
+.hid{background:var(--veil);display:grid;place-items:center;text-align:center;font-size:13px;color:var(--muted)}.hid b{display:block;font-size:24px}
+.badge{position:absolute;top:6px;right:6px;background:var(--card);border:var(--line);font-size:12px;font-weight:700;padding:1px 6px;color:var(--lock)}
+.line{display:flex;gap:8px;align-items:center;border-bottom:1px solid rgba(127,127,127,.35);padding:6px 0}
+.line .lk{color:var(--lock);font-weight:700}
+.share{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);max-width:560px}
+.share header{border-bottom:var(--line);padding:10px 14px}.share .b{padding:12px 14px}.share footer{border-top:var(--line);padding:10px 14px;display:flex;gap:8px;justify-content:flex-end}
+.note{border-left:4px solid var(--lock);padding:6px 10px;background:rgba(255,190,80,.12);margin:8px 0}
+.ann{border-left:4px solid var(--blue);padding:4px 10px;margin:8px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid rgba(127,127,127,.5);padding:6px 8px;text-align:left;font-size:14px}
+ul{padding-left:20px}
+</style></head><body><div class="wrap">
+<h1>🔒 Confidentiel, pour tout (pas seulement les personnes)</h1>
+<p class="muted">Maquette. Aujourd'hui, l'appli sait déjà garder confidentiels : une <b>fiche</b> (vivante ou « Fiche confidentielle »), un <b>événement</b> 🔒, un <b>album</b>, une <b>enquête photo</b>. Demain : <b>n'importe quel élément</b> — une image, un document, une source, une note, un lieu, une liste, un tableau… Même mot, même cadenas 🔒, même règle : <b>ça ne sort jamais</b>.</p>
+
+<h2>1 · Une seule entrée, partout : « Visibilité… »</h2>
+<p class="muted">Pour ne pas surcharger : une seule ligne dans le clic droit / le menu ⋯ de chaque élément. Elle ouvre un petit panneau avec les deux réglages possibles (celui de la maquette « Masquer une image » est rangé ici aussi).</p>
+<div class="row">
+ <div class="menu"><div>🔍 Ouvrir</div><div>✏️ Modifier</div><div>🏷 Étiquettes…</div><div class="on">🔒 Visibilité…</div><div>🗑 Supprimer</div></div>
+ <div class="vis">
+  <b>🔒 Visibilité — « Lettre de l'oncle Paul, 1958 »</b>
+  <label class="opt"><input type="checkbox" checked><span><b>🔒 Confidentiel</b><small>Reste sur cet ordinateur et pour moi : jamais partagé, exporté, imprimé dans un livre, mis sur le site, ni montré en consultation ou aux invités.</small></span></label>
+  <label class="opt"><input type="checkbox"><span><b>🙈 Masqué à l'écran</b><small>Image choquante : un carré neutre à la place, « Afficher cette fois » (images seulement).</small></span></label>
+  <p class="muted" style="font-size:13px;margin:6px 0 0">Raccourci : <b>Ctrl + Maj + L</b> sur un élément choisi. « ↶ Annuler » quelques secondes.</p>
+ </div>
+</div>
+
+<h2>2 · On le voit d'un coup d'œil, sans gêner</h2>
+<p class="muted">Un petit 🔒 dans le coin, rien de plus. Pour moi, l'élément reste normal et utilisable.</p>
+<div class="grid">
+ <div class="tile"><div class="img p1"></div><div class="cap">Mariage DURAND, 1921</div></div>
+ <div class="tile"><span class="badge">🔒</span><div class="img p2"></div><div class="cap">Lettre de l'oncle Paul</div></div>
+ <div class="tile"><span class="badge">🔒</span><div class="img hid"><span><b>🙈</b>Image masquée</span></div><div class="cap">Coupure de presse 1932</div></div>
+ <div class="tile"><div class="img p3"></div><div class="cap">Ferme VALOMBRE</div></div>
+</div>
+<div class="card" style="max-width:560px">
+ <div class="line"><span>📄</span><span>Acte de naissance de Jean MAZAUD</span></div>
+ <div class="line"><span>📝</span><span>Note : soupçons sur l'héritage LACOMBE</span><span class="lk">🔒</span></div>
+ <div class="line"><span>📍</span><span>Adresse actuelle de la tante</span><span class="lk">🔒</span></div>
+</div>
+<div class="ann">Dans un formulaire de création, une case discrète « 🔒 Confidentiel » en bas, comme pour un événement aujourd'hui.</div>
+
+<h2>3 · Au moment de partager : c'est automatique, et on te le dit</h2>
+<div class="share">
+ <header><b>📤 Partager / exporter</b></header>
+ <div class="b">
+  <p>Arbre de Jean MAZAUD · GEDCOM</p>
+  <div class="note">🔒 <b>4 éléments confidentiels ne partiront pas</b> : 1 image, 1 note, 1 lieu, 1 événement. <a href="#">Voir lesquels</a><br><span class="muted" style="font-size:13px">Et comme toujours : les personnes vivantes et les fiches confidentielles.</span></div>
+ </div>
+ <footer><button class="btn">Annuler</button><button class="btn pri">Partager</button></footer>
+</div>
+<div class="ann">Pas de case « partager quand même » : pour partager un élément, on enlève d'abord le 🔒 (c'est voulu, pour ne jamais se tromper).</div>
+
+<h2>4 · Tout ce qui est confidentiel, au même endroit</h2>
+<p class="muted">Réglages → Confidentialité → « 🔒 Ce qui est confidentiel » : une seule liste, triée par sorte, avec « Ouvrir » et « Ne plus rendre confidentiel » (↶).</p>
+<div class="card">
+ <table><tr><th>Sorte</th><th>Nombre</th><th></th></tr>
+ <tr><td>👤 Fiches confidentielles</td><td>3</td><td><button class="btn">Voir</button></td></tr>
+ <tr><td>📅 Événements 🔒</td><td>5</td><td><button class="btn">Voir</button></td></tr>
+ <tr><td>🖼 Images et documents</td><td>2</td><td><button class="btn">Voir</button></td></tr>
+ <tr><td>📚 Sources</td><td>1</td><td><button class="btn">Voir</button></td></tr>
+ <tr><td>📝 Notes</td><td>4</td><td><button class="btn">Voir</button></td></tr>
+ <tr><td>📍 Lieux, 📋 listes, 🧩 tableaux, 🔎 enquêtes, 📒 albums</td><td>6</td><td><button class="btn">Voir</button></td></tr>
+ </table>
+</div>
+
+<h2>5 · Les règles (les mêmes que pour une fiche confidentielle)</h2>
+<ul>
+ <li><b>Ne sort jamais</b> : partages, exports (GEDCOM, CSV, PDF, livres, site web, cartes postales…), copie pour la famille, sauvegarde envoyée, consultation (kiosque) et invités du réseau.</li>
+ <li><b>Ce qui est lié suit</b> : une image attachée à un événement 🔒 ou à une fiche confidentielle l'est déjà aujourd'hui ; ça ne change pas.</li>
+ <li><b>Une sauvegarde à moi</b> (pour mon propre ordinateur) garde tout, 🔒 compris — sinon on perdrait des données.</li>
+ <li>Le mot reste <b>« confidentiel »</b> avec 🔒, comme partout dans l'appli aujourd'hui (pas un nouveau mot « privé »).</li>
+</ul>
+</div></body></html>
