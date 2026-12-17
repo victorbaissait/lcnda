@@ -1442,7 +1442,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lot-engine.js?v=7" defer></script>
 <script src="assets/js/app-convertir-formats.js?v=1" defer></script><!-- 🔄 Convertir : le catalogue des formats (✓/✗), les réglages simples et avancés, les petits encodeurs (APNG, WebP animé, WAV 24 bits, DPI) -->
 <script src="assets/js/app-lot-v4a.js?v=2" defer></script>
-<script src="assets/js/app-photos-meta.js?v=1" defer></script>
+<script src="assets/js/app-photos-meta.js?v=2" defer></script>
 <script src="assets/js/app-saisies.js?v=2" defer></script>
 <script src="assets/js/app-icones.js?v=2" defer></script>
 <script src="assets/js/app-reglages-recherche.js?v=1" defer></script>

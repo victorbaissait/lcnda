@@ -311,7 +311,7 @@
                 if (f.size > LIMITS.zipBytes) throw new Error(`« ${f.name} » est trop gros (plus de ${Math.round(LIMITS.zipBytes / 1048576)} Mo) : ouvre-le d’abord sur l’ordinateur et choisis les photos et leurs fichiers .json.`);
                 if (!S?.unzip) throw new Error('Lecteur de ZIP absent.');
                 const z = await S.unzip(await f.bytes(), {maxTotal: LIMITS.zipTotal, maxEntry: LIMITS.zipEntry, maxEntries: LIMITS.zipEntries, maxFile: LIMITS.zipBytes});
-                const bad = z.names.find(n => !safePath(n));
+                const bad = (z.refused || [])[0] ?? z.names.find(n => !safePath(n)); // le lecteur écarte déjà les « ../ » : on refuse tout le .zip et on le dit
                 if (bad !== undefined) throw new Error(`Ce fichier .zip contient un chemin dangereux (« ${String(bad).slice(0, 80)} ») : il n’est pas ouvert.`);
                 z.names.filter(n => !n.endsWith('/')).forEach(n => entries.push({path: n, size: 0, read: () => z.read(n), zip: f.name}));
             } else {
