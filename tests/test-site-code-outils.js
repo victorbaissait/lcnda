@@ -4,7 +4,10 @@
  *  1. sans écran : commenter / décommenter (HTML, CSS, JS), chercher (mot entier, majuscules, expression régulière), accolade jumelle,
  *     remettre en forme, vérification (balises non fermées, accolades, guillemets, image sans alt, id en double) ;
  *  2. navigateur : ⌘F (compte, suivant, remplacer, tout remplacer), ⌃G, ⌘/, ⇧⌥↓, ⌥↑, ⇧⌘K, Tab sur plusieurs lignes, ( et " fermés tout seuls,
- *     ⌘D, ⇧⌥F, la barre du bas (ligne, colonne, vérification), ⌨ raccourcis.
+ *     ⌘D, ⇧⌥F, la barre du bas (ligne, colonne, vérification), ⌨ raccourcis ;
+ *  3. corrections : « @ » seul en CSS (la coloration plantait), texte coloré = texte écrit (essai au hasard), grosse page rapide,
+ *     ⇧⌥F garde les textes `…` sur plusieurs lignes, ⌥↑ sous une première ligne vide, remplacer (trouvailles vides, $1, ^ par ligne,
+ *     (?<=…)), ⌘Z après une balise fermée toute seule, saisie IME, ⇧Tab sur une tabulation.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -39,6 +42,37 @@ const t = async (name, fn) => { try { await fn(); n++; console.log('✓', name);
         assert.match(C.lintCode('a { color: red;\n', 'css').map(x => x.msg).join(), /« \{ » n’est pas fermé/);
         assert.match(C.lintCode('f(1));\nconst s = "a', 'js').map(x => x.msg).join(), /en trop.*|guillemets/);
         assert.deepEqual(C.lintCode('const a = "}"; // )\nlet b = `x\ny`;', 'js'), [], 'chaînes, commentaires et gabarits sur plusieurs lignes ignorés');
+    });
+    await t('coloration : « @ » seul ne casse plus rien, le texte coloré est toujours le texte écrit (essai au hasard)', () => {
+        for (const [code, lang] of [['@', 'css'], ['a { color: red }\n@ ', 'css'], ['<style>@ </style>', 'html']]) assert.doesNotThrow(() => C.highlight(code, lang), `${lang} ${code}`);
+        const un = h => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+        const bits = ['<', '>', '/', '"', "'", '`', '{', '}', '(', ')', ';', ':', '@', '#', '-', '*', '!', '&', '=', '\n', ' ', 'a', '1', '.', '\\', '$', 'style', 'script', '<!--', '-->', '/*', '*/', '//', '</', '&amp;', 'İ'];
+        let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        for (let k = 0; k < 4000; k++) { let s = ''; for (let i = 1 + Math.floor(rnd() * 25); i > 0; i--) s += bits[Math.floor(rnd() * bits.length)];
+            for (const lang of ['html', 'css', 'js']) assert.equal(un(C.highlight(s, lang)), s, `${lang} ${JSON.stringify(s)}`); }
+    });
+    await t('grosse page (1,7 Mo, 20 000 <script>) : coloration et vérification rapides', () => {
+        let big = ''; for (let i = 0; i < 20000; i++) big += `<div class="c${i}"><p>MAZAUD ${i} &amp; DURAND</p></div>\n<script>var x${i} = 1;</script>\n`;
+        let t0 = Date.now(); C.highlight(big, 'html'); const hl = Date.now() - t0; t0 = Date.now(); C.lintCode(big.slice(0, 390000), 'html'); const li = Date.now() - t0;
+        assert.ok(hl < 3000, `coloration ${hl} ms (avant : ~12 s)`); assert.ok(li < 400, `vérification ${li} ms (avant : ~0,7 s)`);
+        assert.deepEqual(C.lintCode('<p>İİİİİİİİ</p><script>if (a<b) {}</script><div>', 'html').map(x => x.msg), ['<div> n’est pas fermée (</div>).'], '« İ » (plus long en minuscules) ne décale rien');
+    });
+    await t('remettre en forme : un texte `…` sur plusieurs lignes garde ses espaces', () => {
+        const js = 'const t = `\n  <div>\n      x\n  </div>`;\nif (a) {\nb();\nconst h = l.map(p => `\n    <li>${p}</li>`).join("");\nc();\n}';
+        assert.equal(C.formatCode(js, 'js'), 'const t = `\n  <div>\n      x\n  </div>`;\nif (a) {\n  b();\n  const h = l.map(p => `\n    <li>${p}</li>`).join("");\n  c();\n}');
+        assert.equal(C.formatCode('if (a) {\n/* x\n{ */\nb();\n}', 'js'), 'if (a) {\n  /* x\n   { */\n  b();\n}', 'commentaire sur plusieurs lignes');
+    });
+    await t('⌥↑ : la deuxième ligne remonte au-dessus d’une première ligne vide', () => {
+        const ap = (v, s, up) => { const r = C.moveLines(v, s, s, up); return r && v.slice(0, r.from) + r.text + v.slice(r.to); };
+        assert.equal(ap('\nabc', 2, true), 'abc\n'); assert.equal(ap('x\nabc', 3, true), 'abc\nx'); assert.equal(ap('a\nb\nc', 2, false), 'a\nc\nb'); assert.equal(C.moveLines('abc', 1, 1, true), null);
+    });
+    await t('remplacer : trouvailles vides, $1 et $<nom>, ^ par ligne, (?<=…) pour « celui-ci »', () => {
+        assert.deepEqual(C.replaceAllIn('abxc', 'x*', {regex: true}, 'Y'), {text: 'abYc', n: 1}, 'avant : « YaYbYYcY »');
+        assert.deepEqual(C.replaceAllIn('color: red;\ncolor: blue;', '^(\\w+): (\\w+)', {regex: true}, '$2=$1'), {text: 'red=color;\nblue=color;', n: 2});
+        assert.equal(C.replaceAllIn('<h1>A</h1><h2>B</h2>', '<(?<t>h\\d)>', {regex: true}, '[$<t>]').text, '[h1]A</h1>[h2]B</h2>');
+        assert.equal(C.replaceAllIn('a.b a.b', 'a.b', {}, '$&!').text, '$&! $&!', 'sans expression régulière : le texte tel quel');
+        assert.deepEqual(C.findAll('ab\nab', '^ab', {regex: true}), [[0, 2], [3, 5]]);
+        assert.deepEqual(C.replaceOneAt('xa ya xa', '(?<=x)a', {regex: true}, 'B', 1), {to: 2, text: 'B'}); assert.equal(C.replaceAllIn('a(', '(', {regex: true}, 'x'), null);
     });
     /* ── 2. navigateur ── */
     let chromium = null; try { ({chromium} = require('playwright')); } catch (_) {}
@@ -75,6 +109,25 @@ const t = async (name, fn) => { try { await fn(); n++; console.log('✓', name);
             await p.click('.swc-lint'); assert.match(await p.textContent('.swc-pos'), /Ligne \d : /);
             await p.click('[data-swc-act="keys"]'); assert.ok(await p.locator('.swc-keys dt').count() >= 10); await p.mouse.click(5, 690); await p.waitForTimeout(100); assert.equal(await p.locator('.swc-keys').count(), 0);
             await p.evaluate(() => { window.ed.value = 'ok();'; }); await p.waitForTimeout(600); assert.match(await p.textContent('.swc-lint'), /Rien à signaler/);
+        });
+        await t('balise fermée toute seule : ⌘Z revient avant « <div> » ; fermeture tapée par-dessus ; saisie IME (Entrée) laissée à la personne ; ⇧Tab retire une tabulation', async () => {
+            await p.evaluate(() => { window.ed.setLang('html'); window.ed.value = ''; }); await sel(0);
+            await p.keyboard.type('<div>'); assert.equal(await val(), '<div></div>'); await p.keyboard.type('x');
+            for (let i = 0; i < 9; i++) await p.keyboard.press(`${process.platform === 'darwin' ? 'Meta' : 'Control'}+z`);
+            assert.equal(await val(), '', 'tout est défait (avant : bloqué sur « <div></div> »)');
+            await p.keyboard.type('<p>MAZAUD</p>'); assert.equal(await val(), '<p>MAZAUD</p>', 'pas de doublon');
+            await p.evaluate(() => { window.ed.value = '  <p>'; }); await sel(5);
+            assert.deepEqual(await p.evaluate(() => { const e = new KeyboardEvent('keydown', {key: 'Enter', isComposing: true, bubbles: true, cancelable: true}); window.ed.ta.dispatchEvent(e); return [e.defaultPrevented, window.ed.value]; }), [false, '  <p>']);
+            await p.evaluate(() => { window.ed.value = '\tLACOMBE'; }); await sel(3); await p.keyboard.press('Shift+Tab'); assert.equal(await val(), 'LACOMBE');
+        });
+        await t('remplacer celui-ci avec (?<=…) et ^ ; tout remplacer sans trouvaille vide', async () => {
+            await p.evaluate(() => { window.ed.value = 'xa ya xa'; }); await sel(0); await p.keyboard.press('Meta+f'); await p.waitForSelector('.swc-find:not([hidden])');
+            if (await p.getAttribute('[data-swc-opt="regex"]', 'aria-pressed') !== 'true') await p.click('[data-swc-opt="regex"]');
+            await p.fill('.swc-q', '(?<=x)a'); assert.match(await p.textContent('.swc-count'), /1 sur 2/);
+            if (await p.locator('.swc-rep[hidden]').count()) await p.click('[data-swc-f="toggle"]');
+            await p.fill('.swc-r', 'B'); await p.click('[data-swc-f="one"]'); assert.equal(await val(), 'xB ya xa', 'avant : rien remplacé (le « x » était hors de la trouvaille)');
+            await p.evaluate(() => { window.ed.value = 'abxc\nDURAND'; }); await p.fill('.swc-q', 'x*'); await p.fill('.swc-r', 'Y'); await p.click('[data-swc-f="all"]'); assert.equal(await val(), 'abYc\nDURAND');
+            await p.fill('.swc-q', '^'); await p.click('[data-swc-opt="regex"]'); await p.press('.swc-q', 'Escape');
         });
         await t('aucune erreur JavaScript', () => assert.deepEqual(errs, []));
         void M; await b.close();

@@ -134,6 +134,9 @@
     }
 
     /* ═════ Coloration ═════ */
+    /** où commence la balise de fin du style ou du script (majuscules ou non) à partir de from ; -1 sinon. Sans toLowerCase() du texte
+     *  entier : refait à chaque balise, une grosse page mettait des secondes, et « İ » change de longueur en minuscules (décalage) */
+    const closeAt = (code, tag, from) => { const re = new RegExp(`</${tag}`, 'gi'); re.lastIndex = from; const m = re.exec(code); return m ? m.index : -1; };
     const span = (cls, s) => `<span class="swc-${cls}">${esc(s)}</span>`;
     function hlHtml(code) {
         let out = '', i = 0;
@@ -151,7 +154,7 @@
                 if (i < n) { out += span('tag', '>'); i++; }
                 // le contenu d'un <style> ou d'un <script> : couleurs du CSS / du JS
                 const t = /^<(style|script)\b/i.exec(m[0] + ' ');
-                if (t && m[0][1] !== '/') { const end = code.toLowerCase().indexOf(`</${t[1].toLowerCase()}`, i); const e = end < 0 ? n : end; out += t[1].toLowerCase() === 'style' ? hlCss(code.slice(i, e)) : hlJs(code.slice(i, e)); i = e; }
+                if (t && m[0][1] !== '/') { const end = closeAt(code, t[1], i); const e = end < 0 ? n : end; out += t[1].toLowerCase() === 'style' ? hlCss(code.slice(i, e)) : hlJs(code.slice(i, e)); i = e; }
                 continue;
             }
             if (code[i] === '&') { const m = /^&[#\w]{1,12};/.exec(code.slice(i, i + 14)); if (m) { out += span('ent', m[0]); i += m[0].length; continue; } }
@@ -169,7 +172,7 @@
             if (code[i] === '{') { depth++; inValue = false; out += span('pun', '{'); i++; continue; }
             if (code[i] === '}') { depth = Math.max(0, depth - 1); inValue = false; out += span('pun', '}'); i++; continue; }
             if (code[i] === ';') { inValue = false; out += span('pun', ';'); i++; continue; }
-            if (code[i] === '@') { const m = /^@[\w-]+/.exec(rest); out += span('at', m[0]); i += m[0].length; continue; }
+            if (code[i] === '@') { const m = /^@[\w-]+/.exec(rest); if (m) { out += span('at', m[0]); i += m[0].length; continue; } } // « @ » seul (en train d'écrire) : un caractère comme un autre
             if (depth > 0 && !inValue) {
                 const m = /^(\s*)([\w-]+)(\s*:)/.exec(rest);
                 if (m) { out += esc(m[1]) + span('prop', m[2]) + esc(m[3]); i += m[0].length; inValue = true; continue; }
@@ -321,14 +324,43 @@
         const out = lines.map(l => (!l.trim() ? l : all ? l.replace(/^(\s*)\/\/ ?/, '$1') : l.slice(0, ind) + o + l.slice(ind))).join('\n');
         return {text: v.slice(0, a) + out + v.slice(b), s: a, e: a + out.length};
     }
+    /** ⌥↑ ⌥↓ : les lignes choisies montent ou descendent d'une ligne → {from, to, text, s, e} (le morceau remplacé et la nouvelle sélection) ; null au bord */
+    function moveLines(v, s, e2, up) {
+        const [a, b] = lineRange(v, s, e2), blk = v.slice(a, b);
+        if (up) { if (a === 0) return null; const pa = a >= 2 ? v.lastIndexOf('\n', a - 2) + 1 : 0, prev = v.slice(pa, a - 1); return {from: pa, to: b, text: blk + '\n' + prev, s: s - prev.length - 1, e: e2 - prev.length - 1}; } // a ≥ 2 : lastIndexOf(…, -1) cherchait quand même en 0 (première ligne vide)
+        if (b >= v.length) return null; let nb = v.indexOf('\n', b + 1); if (nb < 0) nb = v.length; const next = v.slice(b + 1, nb); return {from: a, to: nb, text: next + '\n' + blk, s: s + next.length + 1, e: e2 + next.length + 1};
+    }
     /** les endroits où l'on trouve q → [[de, à]] (bornés) ; null si l'expression régulière est fausse */
-    function findAll(v, q, {regex = false, cs = false, word = false} = {}, max = 5000) {
-        if (!q) return [];
-        let re; try { re = new RegExp(regex ? q : q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), cs ? 'g' : 'gi'); } catch (_) { return null; }
-        if (word) re = new RegExp(`(?<![\\w$])(?:${re.source})(?![\\w$])`, re.flags);
+    function findAll(v, q, opts = {}, max = 5000) {
+        const re = findRe(q, opts); if (!re) return q ? null : [];
         const out = []; let m; while ((m = re.exec(v)) && out.length < max) { if (!m[0].length) { re.lastIndex++; continue; } out.push([m.index, m.index + m[0].length]); }
         return out;
     }
+    /** l'expression de la recherche (« g », « m » : ^ et $ au début et à la fin de chaque ligne, comme dans les éditeurs) ; null si vide ou fausse */
+    function findRe(q, {regex = false, cs = false, word = false} = {}) {
+        if (!q) return null;
+        try { const src = regex ? q : q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), fl = cs ? 'gm' : 'gim'; return new RegExp(word ? `(?<![\\w$])(?:${src})(?![\\w$])` : src, fl); } catch (_) { return null; }
+    }
+    /** le texte qui remplace la trouvaille m (à la position at de v) : en expression régulière $1, $<nom>, $&, $$, $`, $' ; sinon tel quel */
+    const expandRepl = (rep, m, at, v, regex) => (!regex ? rep : rep.replace(/\$(\$|&|`|'|<([^>]*)>|(\d{1,2}))/g, (t, x, name, d) => {
+        if (x === '$') return '$'; if (x === '&') return m[0]; if (x === '`') return v.slice(0, at); if (x === "'") return v.slice(at + m[0].length);
+        if (name !== undefined) return m.groups ? (m.groups[name] ?? '') : t;
+        const k = +d; if (k >= 1 && k < m.length) return m[k] ?? ''; if (d.length === 2 && +d[0] >= 1 && +d[0] < m.length) return (m[+d[0]] ?? '') + d[1]; return t; }));
+    /** ⇄ Tout remplacer → {text, n} ; comme findAll, une trouvaille vide (« x* ») ne compte pas (avant : remplacée entre chaque lettre) ; null : expression fausse */
+    function replaceAllIn(v, q, opts, rep) {
+        const re = findRe(q, opts); if (!re) return null;
+        let out = '', last = 0, n = 0, m;
+        while ((m = re.exec(v))) { if (!m[0].length) { re.lastIndex++; continue; } out += v.slice(last, m.index) + expandRepl(rep, m, m.index, v, opts.regex); last = m.index + m[0].length; n++; }
+        return {text: out + v.slice(last), n};
+    }
+    /** Remplacer celui-ci : la trouvaille qui commence en at, cherchée dans tout le texte (un (?<=…), un ^ ou un \b voient ce qui l'entoure) → le texte qui la remplace, ou null */
+    function replaceOneAt(v, q, opts, rep, at) {
+        const re = findRe(q, opts); if (!re) return null; re.lastIndex = at;
+        let m; while ((m = re.exec(v)) && !m[0].length) re.lastIndex++;
+        return m && m.index === at ? {to: at + m[0].length, text: expandRepl(rep, m, at, v, opts.regex)} : null;
+    }
+    /** la colonne affichée de pos (une tabulation va à la colonne paire suivante : tab-size 2 dans site-web.css) : surlignages et liste de complétion bien placés */
+    const vcol = (v, pos) => { let c = 0; for (let i = v.lastIndexOf('\n', pos - 1) + 1; i < pos; i++) c = v[i] === '\t' ? c + 2 - (c % 2) : c + 1; return c; };
     const PAIRS = {'(': ')', '[': ']', '{': '}'}, BACK = {')': '(', ']': '[', '}': '{'};
     /** la parenthèse ou l'accolade jumelle de celle qui touche pos → sa position, ou -1 */
     function matchBracket(v, pos) {
@@ -337,9 +369,19 @@
         for (let j = i; fwd ? j < v.length : j >= 0; j += fwd ? 1 : -1) { if (v[j] === ch) depth++; else if (v[j] === want && --depth === 0) return j; if (Math.abs(j - i) > 200000) break; }
         return -1;
     }
+    /** une ligne de JS → {code : sans textes ni commentaires, tpl : finit dans un texte `…` ouvert, com : finit dans un /* ouvert} ;
+     *  tpl (au début) : la ligne commence dans un texte `…` */
+    const jsLine = (s, tpl) => { let code = '', q = tpl ? '`' : '';
+        for (let i = 0; i < s.length; i++) { const c = s[i];
+            if (q) { if (c === '\\') i++; else if (c === q) q = ''; continue; }
+            if (c === '/' && s[i + 1] === '/') break;
+            if (c === '/' && s[i + 1] === '*') { const j = s.indexOf('*/', i + 2); if (j < 0) return {code, tpl: false, com: true}; i = j + 1; continue; }
+            if (c === '"' || c === "'" || c === '`') { q = c; code += '""'; continue; }
+            code += c; }
+        return {code, tpl: q === '`', com: false}; };
     /** ↹ remettre en forme : un retrait propre (2 espaces) selon les balises (HTML) ou les accolades (CSS, JS) */
     function formatCode(v, lang) {
-        const lines = String(v).replace(/\r\n?/g, '\n').split('\n'); let depth = 0, inPre = false, inCom = false; const out = [];
+        const lines = String(v).replace(/\r\n?/g, '\n').split('\n'); let depth = 0, inPre = false, inCom = false, inTpl = false; const out = [];
         for (const raw of lines) {
             const t = raw.trim(); if (!t) { out.push(''); continue; }
             if (lang === 'html') {
@@ -348,11 +390,15 @@
                 const lead = /^<\//.test(t) ? 1 : 0; depth = Math.max(0, depth - lead); out.push('  '.repeat(depth) + t); depth = Math.max(0, depth + opens - (closes - lead));
                 if (/<(pre|textarea|script|style)\b[^>]*>(?![\s\S]*<\/\1>)/i.test(t)) inPre = true; if (t.includes('<!--') && !t.includes('-->')) inCom = true;
             } else {
-                const clean = t.replace(/(["'`])(?:\\.|(?!\1).)*\1/g, '""').replace(/\/\*.*?\*\//g, '').replace(/\/\/.*$/, '');
+                // JS : une ligne dans un texte `…` sur plusieurs lignes est gardée telle quelle (ses espaces font partie du texte)
+                if (inTpl) { out.push(raw); const r = jsLine(raw, true); inTpl = r.tpl; if (!inTpl) { inCom = r.com; depth = Math.max(0, depth + (r.code.match(/[{[(]/g) || []).length - (r.code.match(/[}\])]/g) || []).length); } continue; }
+                const js = lang !== 'css' && !inCom ? jsLine(t, false) : null;
+                const clean = js ? js.code + (js.com ? '/*' : '') : t.replace(/(["'`])(?:\\.|(?!\1).)*\1/g, '""').replace(/\/\*.*?\*\//g, '').replace(/\/\/.*$/, '');
                 if (inCom) { out.push('  '.repeat(depth) + ' ' + t); if (t.includes('*/')) inCom = false; continue; }
                 const lead = /^[}\])]/.test(clean) ? 1 : 0; depth = Math.max(0, depth - lead); out.push('  '.repeat(depth) + t);
                 const o = (clean.match(/[{[(]/g) || []).length, c = (clean.match(/[}\])]/g) || []).length; depth = Math.max(0, depth + o - (c - lead));
                 if (clean.includes('/*') && !clean.includes('*/')) inCom = true;
+                if (js) inTpl = js.tpl;
             }
         }
         return out.join('\n');
@@ -365,7 +411,7 @@
             const RAW = /^(script|style|textarea|pre)$/i;
             while ((m = re.exec(v)) && out.length < 50) {
                 if (!m[2]) continue; const tag = m[2].toLowerCase();
-                if (!m[1]) { if (VOID.has(tag) || /\/\s*$/.test(m[3] || '')) continue; stack.push([tag, m.index]); if (RAW.test(tag) && tag !== 'pre') { const end = v.toLowerCase().indexOf(`</${tag}`, re.lastIndex); if (end >= 0) re.lastIndex = end; } continue; }
+                if (!m[1]) { if (VOID.has(tag) || /\/\s*$/.test(m[3] || '')) continue; stack.push([tag, m.index]); if (RAW.test(tag) && tag !== 'pre') { const end = closeAt(v, tag, re.lastIndex); if (end >= 0) re.lastIndex = end; } continue; }
                 if (/^(p|li|td|th|tr|option|dt|dd)$/.test(tag) || !stack.some(x => x[0] === tag)) { if (!stack.some(x => x[0] === tag)) out.push({line: lineOf(m.index), msg: i18n('{tag} ferme une balise qui n’est pas ouverte.', {tag: `</${tag}>`})}); else while (stack.length && stack[stack.length - 1][0] !== tag) stack.pop(); if (stack.length && stack[stack.length - 1][0] === tag) stack.pop(); continue; }
                 while (stack.length && stack[stack.length - 1][0] !== tag) { const [t2, at] = stack.pop(); if (!/^(p|li|td|th|tr|option|dt|dd|html|head|body)$/.test(t2)) out.push({line: lineOf(at), msg: i18n('{tag} n’est pas fermée ({end}).', {tag: `<${t2}>`, end: `</${t2}>`})}); }
                 stack.pop();
@@ -415,7 +461,7 @@
             if (!res) return closePop();
             popState = {...res, k: 0};
             pop.innerHTML = res.items.map((it, k) => `<div class="swc-opt${k ? '' : ' is-active'}" role="option" data-k="${k}">${esc(it.label)}</div>`).join('');
-            const m = metrics(), before = ta.value.slice(0, res.from), line = before.split('\n').length - 1, col = before.length - before.lastIndexOf('\n') - 1;
+            const m = metrics(), before = ta.value.slice(0, res.from), line = before.split('\n').length - 1, col = vcol(ta.value, res.from);
             pop.style.left = `${Math.max(0, m.pl + col * m.cw - ta.scrollLeft + 40)}px`; pop.style.top = `${wrapEl.offsetTop + m.pt + (line + 1) * m.lh - ta.scrollTop + 4}px`;
             pop.hidden = false;
         }
@@ -427,15 +473,15 @@
         /* ── 🔍 chercher, remplacer ── */
         const F = {cs: false, word: false, regex: false, hits: [], k: -1};
         const hitBoxes = () => { if (findEl.hidden || !F.hits.length) { hitsEl.innerHTML = ''; return; } const m = metrics(), v = ta.value; let lastLine = 0, lastPos = 0;
-            hitsEl.innerHTML = F.hits.slice(0, 1500).map(([a, b], i) => { lastLine += v.slice(lastPos, a).split('\n').length - 1; lastPos = a; const col = a - v.lastIndexOf('\n', a - 1) - 1; return `<i class="${i === F.k ? 'is-on' : ''}" style="top:${m.pt + lastLine * m.lh}px;left:${m.pl + col * m.cw}px;width:${Math.max(2, (b - a) * m.cw)}px;height:${m.lh}px"></i>`; }).join(''); };
+            hitsEl.innerHTML = F.hits.slice(0, 1500).map(([a, b], i) => { lastLine += v.slice(lastPos, a).split('\n').length - 1; lastPos = a; const col = vcol(v, a); return `<i class="${i === F.k ? 'is-on' : ''}" style="top:${m.pt + lastLine * m.lh}px;left:${m.pl + col * m.cw}px;width:${Math.max(2, (vcol(v, b) - col) * m.cw)}px;height:${m.lh}px"></i>`; }).join(''); };
         const runFind = (keep = true) => { const r = findAll(ta.value, qEl.value, F); qEl.classList.toggle('is-bad', r === null); F.hits = r || []; if (!keep || F.k >= F.hits.length) F.k = F.hits.findIndex(([a]) => a >= ta.selectionStart); if (F.k < 0 && F.hits.length) F.k = 0;
             countEl.textContent = r === null ? 'Expression fausse' : qEl.value ? (F.hits.length ? `${F.k + 1} sur ${F.hits.length}${F.hits.length >= 5000 ? '+' : ''}` : 'Aucun') : ''; hitBoxes(); };
         const goHit = d => { if (!F.hits.length) return runFind(false); F.k = (F.k + d + F.hits.length) % F.hits.length; const [a, b] = F.hits[F.k]; api.reveal(a, b); qEl.focus(); countEl.textContent = i18n('{a} sur {b}', {a: F.k + 1, b: F.hits.length}); hitBoxes(); };
         const openFind = (rep = false) => { findEl.hidden = false; findEl.querySelector('.swc-rep').hidden = !rep && findEl.querySelector('.swc-rep').hidden; if (rep) findEl.querySelector('.swc-rep').hidden = false; const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd); if (sel && !sel.includes('\n') && sel.length < 200) qEl.value = sel; qEl.focus(); qEl.select(); runFind(false); };
         const closeFind = () => { findEl.hidden = true; hitsEl.innerHTML = ''; ta.focus(); };
-        const replaceOne = () => { if (!F.hits.length) return; const [a, b] = F.hits[F.k], src = ta.value.slice(a, b); let to = rEl.value; if (F.regex) { try { to = src.replace(new RegExp(qEl.value, F.cs ? '' : 'i'), rEl.value); } catch (_) {} } replace(a, b, to); ta.blur(); runFind(false); if (F.hits.length) { F.k = F.hits.findIndex(([x]) => x >= a + to.length); if (F.k < 0) F.k = 0; } hitBoxes(); qEl.focus(); };
-        const replaceAll = () => { if (!F.hits.length) return; let re; try { re = new RegExp(F.regex ? qEl.value : qEl.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), F.cs ? 'g' : 'gi'); if (F.word) re = new RegExp(`(?<![\\w$])(?:${re.source})(?![\\w$])`, re.flags); } catch (_) { return; }
-            const n = F.hits.length, text = ta.value.replace(re, F.regex ? rEl.value : () => rEl.value); replace(0, ta.value.length, text, 0); runFind(false); countEl.textContent = L() ? L().plural(n, 'remplacé', 'remplacés') : `${n} remplacé${n > 1 ? 's' : ''}`; qEl.focus(); };
+        const replaceOne = () => { if (!F.hits.length) return; const [a, b] = F.hits[F.k], r = replaceOneAt(ta.value, qEl.value, F, rEl.value, a) || {to: b, text: rEl.value}, to = r.text; replace(a, r.to, to); ta.blur(); runFind(false); if (F.hits.length) { F.k = F.hits.findIndex(([x]) => x >= a + to.length); if (F.k < 0) F.k = 0; } hitBoxes(); qEl.focus(); };
+        const replaceAll = () => { if (!F.hits.length) return; const r = replaceAllIn(ta.value, qEl.value, F, rEl.value); if (!r) return;
+            const n = r.n; replace(0, ta.value.length, r.text, 0); runFind(false); countEl.textContent = L() ? L().plural(n, 'remplacé', 'remplacés') : `${n} remplacé${n > 1 ? 's' : ''}`; qEl.focus(); };
         qEl.addEventListener('input', () => runFind(false));
         qEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goHit(e.shiftKey ? -1 : 1); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFind(); } });
         rEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); (e.metaKey || e.ctrlKey ? replaceAll : replaceOne)(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFind(); } });
@@ -471,6 +517,7 @@
         el.querySelector('.swc-status').addEventListener('click', e => { const b = e.target.closest('[data-swc-act]'); if (!b) return; ({find: () => openFind(), goto: gotoLine, comment: doComment, format: doFormat, keys: showKeys})[b.dataset.swcAct]?.(); });
         const CLOSE = {'(': ')', '[': ']', '{': '}', '"': '"', "'": "'", '`': '`'};
         ta.addEventListener('keydown', e => {
+            if (e.isComposing || e.keyCode === 229) return; // ✍️ une saisie en cours (IME : japonais, chinois, accents morts…) : Entrée, Tab, ( … sont à elle
             const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
             if (mod && !e.altKey && k === 'f' && !e.shiftKey) { e.preventDefault(); return openFind(false); }
             if ((mod && e.altKey && (k === 'f' || e.code === 'KeyF')) || (e.ctrlKey && k === 'h')) { e.preventDefault(); return openFind(true); }
@@ -480,9 +527,7 @@
             if (mod && !e.shiftKey && k === 'd') { e.preventDefault(); return nextSame(); }
             if (mod && e.shiftKey && k === 'k') { e.preventDefault(); return editLines((v, a, b) => { const to = b < v.length ? b + 1 : b, from = b >= v.length && a > 0 ? a - 1 : a; return {from, to, text: '', s: from, e: from}; }); }
             if (e.altKey && e.shiftKey && !mod && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); return editLines((v, a, b, s, e2) => { const blk = v.slice(a, b); return e.key === 'ArrowDown' ? {text: blk + '\n' + blk, s: s + blk.length + 1, e: e2 + blk.length + 1} : {text: blk + '\n' + blk, s, e: e2}; }); }
-            if (e.altKey && !e.shiftKey && !mod && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); return editLines((v, a, b, s, e2) => { const blk = v.slice(a, b);
-                if (e.key === 'ArrowUp') { if (a === 0) return null; const pa = v.lastIndexOf('\n', a - 2) + 1, prev = v.slice(pa, a - 1); return {from: pa, to: b, text: blk + '\n' + prev, s: s - prev.length - 1, e: e2 - prev.length - 1}; }
-                if (b >= v.length) return null; let nb = v.indexOf('\n', b + 1); if (nb < 0) nb = v.length; const next = v.slice(b + 1, nb); return {from: a, to: nb, text: next + '\n' + blk, s: s + next.length + 1, e: e2 + next.length + 1}; }); }
+            if (e.altKey && !e.shiftKey && !mod && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); return editLines((v, a, b, s, e2) => moveLines(v, s, e2, e.key === 'ArrowUp')); }
             if (e.altKey && e.shiftKey && (k === 'f' || e.code === 'KeyF') && !mod) { e.preventDefault(); return doFormat(); }
             if (mod && (e.key === ']' || e.key === '[')) { e.preventDefault(); return indentLines(e.key === '['); }
             if (e.key === 'Escape' && !findEl.hidden) { e.preventDefault(); e.stopPropagation(); return closeFind(); }
@@ -506,7 +551,7 @@
             const lineStart = v.lastIndexOf('\n', s - 1) + 1, line = v.slice(lineStart, s), ind = /^\s*/.exec(line)[0];
             if (e.key === 'Tab' && !e.metaKey && !e.ctrlKey && !e.altKey) {
                 e.preventDefault();
-                if (e.shiftKey) { if (v.slice(lineStart, lineStart + 2) === '  ') replace(lineStart, lineStart + 2, '', 0); return; }
+                if (e.shiftKey) { const k = v.startsWith('  ', lineStart) ? 2 : v[lineStart] === '\t' || v[lineStart] === ' ' ? 1 : 0; if (k) replace(lineStart, lineStart + k, '', 0); return; } // ⇧Tab : deux espaces, une tabulation ou un espace
                 if (s === en) {
                     if (lang === 'html') { const ab = abbrBefore(line); const x = ab ? expandAbbr(ab, {base: ind && line.trim() === ab ? '' : ''}) : null; if (x) { const text = x.text.split('\n').map((l, k) => (k ? ind + l : l)).join('\n'); const caretIn = x.text.slice(0, x.cursor).split('\n').length - 1; return replace(s - ab.length, s, text, x.cursor + caretIn * ind.length); } }
                     if (lang === 'css') { const ab = /[\w#.%-]+$/.exec(line)?.[0] || ''; const x = ab ? expandCss(ab) : null; if (x) return replace(s - ab.length, s, x.text, x.cursor); }
@@ -520,14 +565,17 @@
                 if (ind) { e.preventDefault(); return replace(s, s, `\n${ind}`); }
             }
         });
+        let auto = false; // la balise de fin posée toute seule : par execCommand, pour que ↶ (⌘Z) garde tout ce qui précède
+        const autoEdit = (from, to, text) => { auto = true; try { ta.setSelectionRange(from, to); if (!(text ? document.execCommand?.('insertText', false, text) : document.execCommand?.('delete'))) ta.setRangeText(text, from, to, 'start'); } finally { auto = false; } };
         ta.addEventListener('input', e => {
+            if (auto) return;
             change(); relint(); if (!findEl.hidden) runFind(); if (mark) { mark = null; markEl.hidden = true; }
             const s = ta.selectionStart;
             if (e.inputType === 'insertText' && e.data === '>' && lang === 'html') {
                 const m = /<([a-zA-Z][\w-]*)(\s[^<>]*)?>$/.exec(ta.value.slice(0, s));
-                if (m && !VOID.has(m[1].toLowerCase()) && !/\/>$/.test(m[0]) && !ta.value.slice(s, s + m[1].length + 3).startsWith(`</${m[1]}`)) { ta.setRangeText(`</${m[1]}>`, s, s, 'start'); ta.setSelectionRange(s, s); change(); }
+                if (m && !VOID.has(m[1].toLowerCase()) && !/\/>$/.test(m[0]) && !ta.value.slice(s, s + m[1].length + 3).startsWith(`</${m[1]}`)) { autoEdit(s, s, `</${m[1]}>`); ta.setSelectionRange(s, s); change(); }
                 const c = /<\/([a-zA-Z][\w-]*)>$/.exec(ta.value.slice(0, s)); // une fermeture tapée à la main devant celle posée toute seule : on « passe dessus » (pas de doublon)
-                if (c && ta.value.startsWith(`</${c[1]}>`, s)) { ta.setRangeText('', s, s + c[0].length, 'start'); change(); }
+                if (c && ta.value.startsWith(`</${c[1]}>`, s)) { autoEdit(s, s + c[0].length, ''); ta.setSelectionRange(s, s); change(); }
             }
             if (e.inputType === 'insertText' && /[\w<-]/.test(e.data || '')) showPop(completions(ta.value, ta.selectionStart, lang)); else closePop();
         });
@@ -559,7 +607,7 @@
         return api;
     }
 
-    const API = {expandAbbr, expandCss, highlight, completions, abbrBefore, create, cssScan, cssGetDecls, cssSetDecl, toggleComment, findAll, matchBracket, formatCode, lintCode, KEYS_HELP, TAGS, VOID, CSS_PROPS, ATTRS};
+    const API = {expandAbbr, expandCss, highlight, completions, abbrBefore, create, cssScan, cssGetDecls, cssSetDecl, toggleComment, moveLines, findAll, replaceAllIn, replaceOneAt, matchBracket, formatCode, lintCode, KEYS_HELP, TAGS, VOID, CSS_PROPS, ATTRS};
     if (typeof module === 'object' && module.exports) module.exports = API;
     else { root.LCNDA_EXT = root.LCNDA_EXT || {}; root.LCNDA_EXT.siteCode = API; }
 })(typeof window !== 'undefined' ? window : globalThis);

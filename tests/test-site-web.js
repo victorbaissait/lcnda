@@ -385,6 +385,12 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         await page.click('[data-sw-mode="play"]');
         eq(await until(() => fr.locator('body').getAttribute('data-essai'), 'bloqué'), 'bloqué', '▶ Tester : le script tourne mais ne voit pas l’app');
         eq(await fr.locator('body').getAttribute('data-cookie'), 'bloqué', '▶ Tester : pas de cookie de l’app');
+        { // ▶ Tester : ce que les scripts font dans la page (ajouts, messages forgés) ne réécrit pas la page enregistrée
+            const cur = () => page.evaluate(() => window.LCNDA_EXT.siteWeb.current.page().html), before = await cur(), pp = page.frames().find(f => f.url() === 'about:srcdoc');
+            await pp.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<p id="ajout-js">VALOMBRE</p>'); document.body.dispatchEvent(new Event('input', { bubbles: true })); parent.postMessage({ lcSite: 1, type: 'html', html: '<p>LACOMBE</p>' }, '*'); parent.postMessage({ lcSite: 1, type: 'key', key: 'delete' }, '*'); });
+            await page.waitForTimeout(700);
+            eq(await cur(), before, '▶ Tester : la page n’est pas réécrite par ses scripts (avant : le HTML changé par le JS était gardé)');
+        }
         await page.click('[data-sw-mode="select"]'); await page.waitForTimeout(300);
         // déplacer à la souris dans l'aperçu (ligne bleue), puis au clavier (Alt + ↑ / ↓), ↶ ↷ suivent
         await page.click('[data-sw-view="visual"]'); await page.waitForTimeout(500);
@@ -398,6 +404,8 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         const html1 = await page.evaluate(() => window.LCNDA_EXT.siteWeb.current.page().html);
         ok(html1.indexOf('<footer') < html1.indexOf('<section') && html0.indexOf('<footer') > html0.indexOf('<section'), 'glissé à la souris : le pied de page passe avant la section (le code suit)');
         eq(await page.textContent('.sw-this code'), 'footer.site-pied', 'l’élément déplacé reste choisi');
+        await page.evaluate(() => window.LCNDA_EXT.siteWeb.current.setAttr('href', 'java\tscript:alert(1)'));
+        ok(!/script:/i.test(await page.evaluate(() => window.LCNDA_EXT.siteWeb.current.page().html)), 'attribut : « java⇥script: » refusé comme « javascript: »');
         await pf.locator('footer').click({ position: { x: 5, y: 5 } }); await pf.locator('body').press('Alt+ArrowDown'); await page.waitForTimeout(400);
         const html2 = await page.evaluate(() => window.LCNDA_EXT.siteWeb.current.page().html);
         ok(html2.indexOf('<footer') > html2.indexOf('<section'), 'Alt + ↓ : il redescend');

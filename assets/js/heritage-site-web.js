@@ -515,6 +515,8 @@
         message(e) {
             if (!this.frame || e.source !== this.frame.contentWindow) return; // seulement l'aperçu de cet éditeur
             const m = e.data; if (!m || typeof m !== 'object' || m.lcSite !== 1 || typeof m.type !== 'string') return;
+            // ▶ Tester : les scripts du site tournent ; ce qu'ils changent dans la page (ou un message qu'ils enverraient) ne la réécrit pas
+            if (this.mode === 'play' && (/^(html|move|drop|select|want-text)$/.test(m.type) || (m.type === 'key' && !/^[szy]$/.test(String(m.key))))) return;
             switch (m.type) {
                 case 'ready': this.loadingAt = 0; if (this.reloadPending) return this.reload(); this.ready = true; this.post({type: 'mode', mode: this.mode}); this.pushCss(); if (this.sel?.path) this.post({type: 'select', path: this.sel.path, report: true}); return;
                 case 'select': return this.selected(m.info, 'frame');
@@ -976,16 +978,17 @@
             name = String(name || '').trim().toLowerCase();
             if (!/^[a-z][a-z0-9_.:-]{0,60}$/.test(name) || /^on/.test(name) || name === 'style' || (/^data-lc/.test(name) && name !== 'data-lc-name')) { if (/^on/.test(name)) toast('Les attributs on… (onclick…) ne sont pas permis ici : écris le script dans le JS du site (addEventListener).', 'error'); return; }
             value = bool ? (value ? name : '') : String(value || '').trim();
-            if (/^\s*(javascript|vbscript):/i.test(value)) return toast('Cette adresse n’est pas permise (javascript:…).', 'error');
+            const bare = value.replace(/^[\u0000-\u0020]+/, '').replace(/[\t\n\r]+/g, ''); // « java\tscript: » : le navigateur retire tabulations et retours des adresses (comme lui : pas les espaces du milieu)
+            if (/^(javascript|vbscript):/i.test(bare)) return toast('Cette adresse n’est pas permise (javascript:…).', 'error');
             if (bool) { this.mutate((doc, el) => { if (!el) return false; if (value) el.setAttribute(name, ''); else el.removeAttribute(name); }); this.post({type: 'info'}); return this.hist.commit(); }
             if (!['id', 'class', 'data-lc-name', 'alt', 'href', 'src', 'title'].includes(name)) { // un autre attribut : écrit tel quel (vide : retiré)
-                if (/^(action|formaction|poster|cite|data|ping|background|srcset|imagesrcset)$/.test(name) && /(^|[\s,])data:(?!image\/(png|jpe?g|gif|webp);)/i.test(value)) return toast('Cette adresse n’est pas permise (data:…).', 'error');
+                if (/^(action|formaction|poster|cite|data|ping|background|srcset|imagesrcset)$/.test(name) && /(^|[\s,])data:(?!image\/(png|jpe?g|gif|webp);)/i.test(bare)) return toast('Cette adresse n’est pas permise (data:…).', 'error');
                 this.mutate((doc, el) => { if (!el) return false; if (value) el.setAttribute(name, value); else el.removeAttribute(name); });
                 this.post({type: 'info'}); this.hist.commit(); return setTimeout(() => this.revealInCode(false), 30);
             }
             if (name === 'id') value = value.replace(/[^\w-]/g, '-').replace(/^-+/, '');
             if (name === 'class') value = value.split(/\s+/).map(c => c.replace(/[^\w-]/g, '')).filter(Boolean).join(' ');
-            if ((name === 'href' || name === 'src') && /^\s*(javascript|vbscript|data):/i.test(value) && !/^data:image\/(png|jpe?g|gif|webp);/i.test(value)) return toast('Cette adresse n’est pas permise (javascript:, data:…).', 'error');
+            if ((name === 'href' || name === 'src') && /^(javascript|vbscript|data):/i.test(bare) && !/^data:image\/(png|jpe?g|gif|webp);/i.test(bare)) return toast('Cette adresse n’est pas permise (javascript:, data:…).', 'error');
             this.mutate((doc, el) => { if (!el) return false; if (value) el.setAttribute(name, value); else el.removeAttribute(name); });
             this.sel = {...this.sel, [{class: 'cls', 'data-lc-name': 'name'}[name] || name]: value}; this.paintPanel(); this.whereText();
             this.hist.commit(); setTimeout(() => this.revealInCode(false), 30);
