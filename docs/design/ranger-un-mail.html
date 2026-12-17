@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ranger un mail</title>
+<meta name="claude:search" content="Maquette d'une fonction d'application de généalogie : ranger dans l'application un courriel reçu ailleurs, sans boîte mail. On glisse ou colle le mail, l'application trouve la date, l'expéditeur, l'objet et les pièces jointes, puis le rattache à une demande suivie, une personne ou une enquête.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--ink:#111;--paper:#fff;--card:#fff;--muted:#555;--blue:#2f6fde;--ok:#1d7a3a;--line:2px solid #111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--ok:#5fcf86;--line:2px solid #f2f2f2}}
+:root[data-theme="dark"]{--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--ok:#5fcf86;--line:2px solid #f2f2f2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:clip}
+.wrap{max-width:1060px;margin:0 auto}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 8px}.muted{color:var(--muted)}
+.card{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:14px;margin:12px 0}
+.btn{border:var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:6px 10px;cursor:pointer;min-height:36px}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.way{border:var(--line);background:var(--card);padding:10px;position:relative}
+.way b{display:block;margin-bottom:4px;padding-right:58px}.way small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.tag{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;border:1px solid currentColor;padding:0 4px}
+.new .tag{color:var(--blue)}.ex .tag{color:var(--ok)}
+.pc{font-size:13px;margin-top:6px}.pc .p{color:var(--ok)}.pc .c{color:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pc .c{color:#ff8a7a}}:root[data-theme="dark"] .pc .c{color:#ff8a7a}
+.drop{border:2px dashed currentColor;padding:18px;text-align:center;margin:8px 0;color:var(--muted)}
+.f{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;align-items:baseline;margin:8px 0}
+.f span{color:var(--muted);font-size:13px}.f b{font-weight:600}
+.found{font-size:11px;color:var(--ok);font-weight:700;margin-left:6px}
+.mail{border:1px solid rgba(127,127,127,.5);padding:8px 10px;font-size:14px;white-space:pre-wrap;max-height:130px;overflow:auto;background:var(--paper)}
+.pj{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pj label{border:var(--line);padding:4px 8px;font-size:13px}
+.match{border:var(--line);border-color:var(--blue);padding:8px 10px;margin:8px 0}
+.seg{display:flex;flex-wrap:wrap;border:var(--line);width:fit-content;max-width:100%}.seg span{padding:5px 9px;border-right:var(--line);font-weight:700;font-size:13px}.seg span:last-child{border-right:0}.seg .on{background:var(--ink);color:var(--paper)}
+.thread{border-left:3px solid var(--ink);margin:8px 0 0 8px;padding-left:14px}
+.step{position:relative;margin:0 0 12px}.step::before{content:"";position:absolute;left:-21px;top:5px;width:11px;height:11px;border:2px solid var(--ink);background:var(--card)}
+.step.now::before{background:var(--blue);border-color:var(--blue)}.step small{color:var(--muted)}
+.ann{border-left:4px solid var(--blue);padding:4px 10px;margin:8px 0;font-size:14px}
+.no{border-left:4px solid #d98b00;padding:6px 10px;background:rgba(255,190,80,.12);font-size:14px;margin:8px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.two{grid-template-columns:1fr}.f{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+
+<h1>📧 Ranger un mail reçu</h1>
+<p class="muted">Maquette. Pas de boîte mail : l'app ne se connecte à rien, n'envoie rien. On lui <b>donne</b> un mail reçu ailleurs, elle en tire la date, l'expéditeur, l'objet et les pièces jointes, et le <b>rattache</b> là où il sert (une demande suivie, une personne, une enquête…). Exemple ci-dessous inventé.</p>
+
+<h2>1 · Comment le faire entrer (au choix, le plus simple d'abord)</h2>
+<div class="ways">
+ <div class="way new"><span class="tag">nouveau</span><b>🖱 Glisser le mail dans l'app</b>Depuis Thunderbird ou Apple Mail : on attrape le mail dans la liste et on le lâche n'importe où dans l'app.
+  <div class="pc"><span class="p">✓ un geste, tout est gardé (date exacte, pièces jointes)</span> · <span class="c">✗ pas depuis une messagerie dans le navigateur (Gmail, Outlook.com…), et selon la messagerie de l'ordinateur (à vérifier pour chacune)</span></div></div>
+ <div class="way new"><span class="tag">nouveau</span><b>📋 Coller le mail</b>On sélectionne tout le mail, on copie, puis « 📧 Coller un mail » (ou Ctrl+V sur la page d'accueil).
+  <div class="pc"><span class="p">✓ marche avec toutes les messageries, même sur le web</span> · <span class="c">✗ les pièces jointes ne suivent pas (on les ajoute à côté)</span></div></div>
+ <div class="way new"><span class="tag">nouveau</span><b>📄 Le fichier du mail (.eml, .msg)</b>Gmail : ⋮ → « Télécharger le message ». Outlook : « Enregistrer sous ». Puis on le dépose.
+  <div class="pc"><span class="p">✓ complet, même depuis le web</span> · <span class="c">✗ deux clics de plus dans la messagerie</span></div></div>
+ <div class="way ex"><span class="tag">existe</span><b>📎 Joindre à une enquête</b>Les enquêtes acceptent déjà un .eml en pièce jointe.
+  <small>Il sera désormais <b>lu</b> (date, expéditeur, objet) au lieu d'être un simple fichier.</small></div>
+</div>
+<p class="ann">Le même « 📧 Ranger ce mail » apparaît aussi : dans un <b>courrier suivi</b> (« 📧 Ajouter la réponse reçue »), dans « 👁 Regarder un fichier » quand on ouvre un .eml, et dans 🧰 Petits outils.</p>
+
+<h2>2 · La fenêtre « 📧 Ranger un mail »</h2>
+<div class="card">
+ <div class="two">
+  <div>
+   <div class="f"><span>De</span><b>Mairie de Valombre — etat-civil@mairie-valombre.example <span class="found">trouvé</span></b>
+   <span>Date</span><b>mardi 15 décembre 2026, 10 h 42 <span class="found">trouvé</span></b>
+   <span>Objet</span><b>RE: Demande de copie intégrale — acte de naissance MAZAUD <span class="found">trouvé</span></b></div>
+   <div class="mail">Madame, Monsieur,
+Suite à votre demande du 3 novembre, vous trouverez ci-joint la copie intégrale de l'acte de naissance de Jean MAZAUD (1902).
+Cordialement,
+Le service de l'état civil</div>
+   <div class="pj"><label><input type="checkbox" checked> 📄 acte-naissance-MAZAUD.pdf · 412 Ko</label><label><input type="checkbox"> 🖼 logo.png · 3 Ko</label></div>
+   <small class="muted">Pièces cochées → rangées dans les documents, liées au mail. Les petites images de signature sont décochées d'office.</small>
+  </div>
+  <div>
+   <div class="match"><b>🎯 Ça ressemble à la réponse de :</b><br>📮 Demande de copie intégrale — naissance de Jean MAZAUD · Mairie de Valombre · envoyée le 3 novembre<br><small class="muted">trouvé par l'adresse de l'expéditeur et l'objet</small>
+    <div class="row" style="margin-top:6px"><span class="btn pri">✓ Oui, c'est la réponse</span><span class="btn">Autre…</span></div></div>
+   <p style="margin:10px 0 4px"><b>Rattacher aussi à</b> <small class="muted">(le menu « Mettre dans… » habituel)</small></p>
+   <div class="row"><span class="btn">👤 Jean MAZAUD ✓</span><span class="btn">🔎 Enquête « Origines MAZAUD »</span><span class="btn">＋</span></div>
+   <p style="margin:10px 0 4px"><b>Et pour la pièce jointe</b></p>
+   <div class="row"><span class="btn">📜 En faire la source de la naissance</span></div>
+   <p style="margin:12px 0 4px"><b>Visibilité</b></p>
+   <div class="seg"><span class="on">🔒 Confidentiel</span><span>Normal</span></div>
+   <small class="muted">Un mail contient des adresses et des noms de vivants : confidentiel d'office, il ne part dans aucun partage ni export.</small>
+  </div>
+ </div>
+ <div class="row" style="margin-top:12px;justify-content:flex-end"><span class="btn">Annuler</span><span class="btn pri">📧 Ranger</span></div>
+</div>
+<p class="ann">Si rien ne ressemble à une demande : « 📮 En faire une nouvelle demande suivie » (ex. un notaire qui répond pour un acte de notoriété), ou simplement le garder dans une fiche, une enquête ou les documents.</p>
+
+<h2>3 · Ce que ça change dans le courrier suivi</h2>
+<div class="card">
+ <b>📮 Demande de copie intégrale — naissance de Jean MAZAUD</b> <small class="muted">Mairie de Valombre</small>
+ <div class="thread">
+  <div class="step"><b>✉️ Lettre envoyée</b> <small>3 novembre</small></div>
+  <div class="step"><b>⏰ Relance prévue</b> <small>18 décembre → annulée tout seul</small></div>
+  <div class="step now"><b>📧 Réponse reçue</b> <small>15 décembre · le mail, et 📄 acte-naissance-MAZAUD.pdf</small></div>
+ </div>
+ <div class="row"><span class="btn">Statut : ✓ Répondu</span><span class="btn">↶ Annuler</span></div>
+</div>
+<p class="muted">Le courrier passe à « répondu », la date de réponse est celle du mail, la relance disparaît de 🗓 Ma semaine de recherche. Tout s'annule avec ↶.</p>
+
+<h2>4 · Le petit tuto « ❔ Comment faire avec ma messagerie »</h2>
+<p class="muted">Un lien dans la fenêtre « 📧 Ranger un mail ». On choisit sa messagerie une fois (l'app s'en souvient), et on voit seulement ses étapes. Partout, le plan B marche : <b>tout sélectionner, copier, « 📋 Coller un mail »</b>.</p>
+<div class="card">
+ <div class="seg" style="margin-bottom:10px"><span class="on">Gmail</span><span>Outlook</span><span>Apple Mail</span><span>Thunderbird</span><span>Téléphone</span><span>Autre</span></div>
+ <div class="tw"><table>
+  <tr><th>Messagerie</th><th>Le plus simple</th><th>Pour tout garder (pièces jointes comprises)</th></tr>
+  <tr><td><b>Gmail</b> (site web)</td><td>📋 Copier-coller le mail</td><td>Ouvrir le mail → <b>⋮</b> en haut à droite → <b>« Télécharger le message »</b> → déposer le fichier .eml dans l'app</td></tr>
+  <tr><td><b>Outlook</b> (site web et nouvel Outlook)</td><td>📋 Copier-coller le mail</td><td>Ouvrir le mail → <b>⋯</b> → <b>« Enregistrer sous »</b> (ou « Télécharger ») → déposer le fichier</td></tr>
+  <tr><td><b>Outlook</b> (ancien, sur Windows)</td><td>🖱 Glisser le mail vers le bureau, puis dans l'app</td><td><b>Fichier → Enregistrer sous</b> → fichier .msg → le déposer</td></tr>
+  <tr><td><b>Apple Mail</b> (Mac)</td><td>🖱 Glisser le mail dans l'app</td><td><b>Fichier → Enregistrer sous…</b> → format « Source brute » → déposer le fichier</td></tr>
+  <tr><td><b>Thunderbird</b></td><td>🖱 Glisser le mail dans l'app (ou sur le bureau)</td><td><b>Fichier → Enregistrer sous → Fichier</b> → déposer le .eml</td></tr>
+  <tr><td><b>Téléphone</b> (iPhone, Android)</td><td>📋 Appui long sur le texte → Tout sélectionner → Copier, puis coller dans l'app</td><td>Les pièces jointes : les enregistrer sur le téléphone, puis les ajouter à côté</td></tr>
+  <tr><td><b>Autre</b> (Orange, Yahoo, La Poste, Free…)</td><td>📋 Copier-coller le mail</td><td>Chercher « Télécharger », « Enregistrer » ou « Afficher la source » dans le menu du mail ; sinon, ajouter les pièces jointes à côté</td></tr>
+ </table></div>
+ <small class="muted">Les noms des menus changent parfois d'une version à l'autre : le tuto le dit, et rappelle le plan B (copier-coller).</small>
+</div>
+<p class="ann">❓ Le même tuto est aussi dans <b>Réglages → FAQ / tuto</b> : « Comment ranger un mail reçu dans l'app ? », une question par messagerie, et « Pourquoi l'app n'a pas de boîte mail ? ».</p>
+
+<h2>5 · Ce qu'on ne fait pas, exprès</h2>
+<div class="no">✗ Pas de boîte mail, pas de connexion à ton compte, pas de mot de passe de messagerie, rien n'est envoyé. L'app ne lit que le mail que tu lui donnes, et tout reste sur ton ordinateur.</div>
+<p class="muted">Outils libres envisagés pour lire un .msg d'Outlook : msgreader (Apache-2.0), chargé seulement quand on dépose un .msg. Le .eml se lit sans rien ajouter.</p>
+
+</div></body></html>
