@@ -7602,3 +7602,44 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root.lc-frame .vl-chip.is-on, :root .vl-chip.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--accent, #3c5aa0)}
 :root.lc-frame .vl-wrap, :root .vl-wrap:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .vl-grip, :root .vl-grip:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .vl-move, :root .vl-move:is([data-lc-lines], [data-lc-lines] *) {border:0}
+/* idees36-c.css */
+:root.lc-frame .i36-care-row textarea, :root .i36-care-row textarea:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36-ink)}
+:root.lc-frame .i36-tour-stage, :root .i36-tour-stage:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36-ink)}
+:root.lc-frame .i36-zone, :root .i36-zone:is([data-lc-lines], [data-lc-lines] *) {border:3px solid #ffd400}
+:root.lc-frame .i36-zone.is-on, :root .i36-zone.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:#ff3d00}
+:root.lc-frame .i36-tour-cap, :root .i36-tour-cap:is([data-lc-lines], [data-lc-lines] *) {border-left:4px solid var(--i36-shadow)}
+:root.lc-frame .i36-tour-list textarea, :root .i36-tour-list textarea:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36-ink)}
+:root.lc-frame .i36-zn, :root .i36-zn:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .i36-diff-svg, :root .i36-diff-svg:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36-ink)}
+:root.lc-frame .i36-chip, :root .i36-chip:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36-ink)}
+:root.lc-frame .i36-sorties-list li, :root .i36-sorties-list li:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36-ink)}
+:root.lc-frame .i36-quel-card, :root .i36-quel-card:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36-ink)}
+/* idees36-b.css */
+:root.lc-frame dialog.i36b-dlg, :root dialog.i36b-dlg:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36b-ink)}
+:root.lc-frame .i36b-banner, :root .i36b-banner:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-sleep, :root .i36b-sleep:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-cost, :root .i36b-cost:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-budget, :root .i36b-budget:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-card, :root .i36b-card:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-word, :root .i36b-word:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-tg, :root .i36b-tg:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-word-in, :root .i36b-word-in:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-cmpc, :root .i36b-cmpc:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36b-ink)}
+:root.lc-frame .i36b-lead, :root .i36b-lead:is([data-lc-lines], [data-lc-lines] *) {border-left:4px solid var(--i36b-shadow)}
+:root.lc-frame .i36b-tag, :root .i36b-tag:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--i36b-ink)}
+:root.lc-frame .i36b-sheet th, :root .i36b-sheet th:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-sheet td, :root .i36b-sheet td:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-table th, :root .i36b-table th:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-table td, :root .i36b-table td:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--i36b-ink)}
+:root.lc-frame .i36b-answer, :root .i36b-answer:is([data-lc-lines], [data-lc-lines] *) {border:1px dashed var(--i36b-ink)}
+:root.lc-frame .i36b-prev canvas, :root .i36b-prev canvas:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36b-prev img, :root .i36b-prev img:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36b-ink)}
+:root.lc-frame .i36b-away li, :root .i36b-away li:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--i36b-soft)}
+:root.lc-frame .i36b-sig, :root .i36b-sig:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36b-ink)}
+:root.lc-frame .i36b-sig.is-odd, :root .i36b-sig.is-odd:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--i36b-warn)}
+:root.lc-frame .i36b-prof-btn, :root .i36b-prof-btn:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36b-ink)}
+/* idees36-a.css */
+:root.lc-frame .i36-forgot-row, :root .i36-forgot-row:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--i36a-soft)}
+:root.lc-frame .i36-close-row, :root .i36-close-row:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36a-ink)}
+:root.lc-frame .i36-cfg, :root .i36-cfg:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--i36a-ink)}
+:root.lc-frame .i36-clo, :root .i36-clo:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36a-ink)}
+:root.lc-frame .i36-blank-svg, :root .i36-blank-svg:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36-chap-svg, :root .i36-chap-svg:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36l-gauge, :root .i36l-gauge:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--i36a-ink)}
+:root.lc-frame .i36-blank-list li, :root .i36-blank-list li:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36a-ink)}
+:root.lc-frame .i36-chap, :root .i36-chap:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36a-ink)}
+:root.lc-frame .i36h-themes button, :root .i36h-themes button:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36a-ink)}
+:root.lc-frame .i36h-row, :root .i36h-row:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36a-ink)}
+:root.lc-frame .i36h-verdict button, :root .i36h-verdict button:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36a-ink)}
+:root.lc-frame .i36f-row, :root .i36f-row:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36a-ink)}
+:root.lc-frame .i36f-couple .ui-badge.is-ok, :root .i36f-couple .ui-badge.is-ok:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--i36a-ok)}
+:root.lc-frame .i36f-kid, :root .i36f-kid:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--i36a-ink)}
+:root.lc-frame .i36l, :root .i36l:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36a-ink)}
+:root.lc-frame .i36c-table th, :root .i36c-table th:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .i36c-table td, :root .i36c-table td:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--i36a-ink)}
+:root.lc-frame .i36c-verdict, :root .i36c-verdict:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--i36a-ink)}

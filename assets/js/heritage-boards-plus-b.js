@@ -603,7 +603,7 @@
         const left = persons.slice();
         its = its.map(i => { if (i.ph === 'person' && left.length) { const p = left.shift(); const {ph: _p, text: _t, fill: _f, fs: _s, ...rest} = i; return {...rest, type: 'person', person_id: p.id}; } return i; });
         if (left.length) { const minX = Math.min(0, ...its.map(i => i.x || 0)), minY = Math.min(0, ...its.map(i => i.y || 0)); left.forEach((p, k) => its.push({id: H.uid(), type: 'person', person_id: p.id, x: minX + k * 250, y: minY - 130, w: 230, h: 90, z: its.length})); }
-        return {items: its, bg: t.data.bg || 'dots', bgColor: t.data.bgColor, bgPattern: t.data.bgPattern};
+        return {items: its, bg: t.data.bg || 'dots', bgColor: t.data.bgColor, bgPattern: t.data.bgPattern, ...(t.data.bgFond ? {bgFond: t.data.bgFond} : {})};
     }
     const PKF = o => window.LCNDA_PICKER?.pickerField ? window.LCNDA_PICKER.pickerField(o) : `<input name="${esc(o.name)}" type="number" min="1" aria-label="${esc(i18n('Personne'))}">`;
     async function newBoard(owner = {}, H) {
@@ -626,7 +626,7 @@
                 if (!t) { toast(i18n('Modèle introuvable.'), 'error'); return false; }
                 const ids = t.ask ? [Number(form.elements.bpb_p1?.value) || 0, ...(t.ask === 'two' ? [Number(form.elements.bpb_p2?.value) || 0] : [])].filter(Boolean) : [];
                 const persons = (await Promise.all(ids.map(id => H.personData(id, true).catch(() => null)))).filter(p => p && !p.missing);
-                const data = await buildData(t, persons);
+                const data = (d0 => window.LCNDA_EXT?.boardFonds?.forNew?.(d0) || d0)(await buildData(t, persons)); // 🧩 ⭐ le fond choisi pour les nouveaux tableaux (heritage-boards-fonds.js)
                 const r = await H.api('save_board', {}, {method: 'POST', body: {title, part: form.elements.part?.value?.trim() || '', owner_type: owner.owner_type || '', owner_id: owner.owner_id || 0, data}});
                 H.go(Number(r.result?.id || r.id));
             }});

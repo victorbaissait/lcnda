@@ -417,17 +417,22 @@
         let links = Array.isArray(b.data?.links) ? b.data.links.map(l => ({...l})) : [], cellSel = null;
         let sel = new Set(), clipboard = null, editing = null, history = [], hpos = -1, dirty = false, saveT = 0, thumbT = 0;
         let bgColor = b.data?.bgColor || '#ffffff', bgPattern = b.data?.bgPattern || '';
+        // 🧩 le fond : un seul catalogue avec le fond des pages, Mes fonds, une image à moi (heritage-boards-fonds.js ; lib/boards_fonds.php)
+        let bgFond = b.data?.bgFond && typeof b.data.bgFond === 'object' && !Array.isArray(b.data.bgFond) ? JSON.parse(JSON.stringify(b.data.bgFond)) : {};
+        const fondState = () => ({bg, bgColor, bgPattern, fond: bgFond});
         // calques, étapes de présentation, grille aimantée
         let layers = Array.isArray(b.data?.layers) ? b.data.layers.map(l => ({...l})) : [], steps = Array.isArray(b.data?.steps) ? b.data.steps.map(x => ({...x})) : [], snapOn = !!b.data?.snap, activeLayer = '';
-        const boardExtra = () => ({bgColor, bgPattern, layers, steps, snap: snapOn});
+        const boardExtra = () => ({bgColor, bgPattern, ...(Object.keys(bgFond).length ? {bgFond} : {}), layers, steps, snap: snapOn});
         // barre d'outils et en-tête : dans l'ordre choisi (Réglages → Tableaux → Menus et options)
         const TOOL_DEFS = {select: ['↖', i18n('Choisir, déplacer'), 'V'], hand: ['✋', i18n('Se déplacer'), i18n('H ou Espace')], text: ['T', i18n('Texte'), 'T'], note: ['🗒', i18n('Note'), 'N'], shape: ['⬠', i18n('Formes'), 'S'], line: ['╱', i18n('Trait'), 'L'], arrow: ['➝', i18n('Flèche'), 'A'], pen: ['✍︎', i18n('Dessin à main levée'), 'P'], eraser: ['⌫', i18n('Gomme'), 'E'], table: ['▦', i18n('Tableur'), 'G']};
         const ordered = (order, hidden, all) => [...(order || []).filter(k => all.includes(k)), ...all.filter(k => !(order || []).includes(k))].filter(k => !(hidden || []).includes(k));
         const toolButtons = () => { const p = P(); return ordered(p.toolsOrder, (p.toolsHidden || []).filter(k => k !== 'select'), Object.keys(TOOL_DEFS)).map(k => `<button type="button" class="h-bt" data-bd-tool="${k}" title="${esc(TOOL_DEFS[k][1])}" data-shortcut="${esc(TOOL_DEFS[k][2])}"><span>${TOOL_DEFS[k][0]}</span></button>`).join(''); };
-        const BG_LIST = [['dots', 'Fond à points'], ['grid', 'Quadrillé'], ['lines', 'Lignes'], ['plain', 'Uni'], ['paper', 'Papier'], ['cork', 'Liège'], ['dark', 'Sombre'], ['custom', 'Couleur à choisir…']].map(([k, l]) => [k, i18n(l, {ctx: 'fond'})]);
+        const BG_LIST = [...[['dots', 'Fond à points'], ['grid', 'Quadrillé'], ['lines', 'Lignes'], ['plain', 'Uni'], ['paper', 'Papier'], ['cork', 'Liège'], ['dark', 'Sombre'], ['custom', 'Couleur à choisir…']].map(([k, l]) => [k, i18n(l, {ctx: 'fond'})]),
+            ...(window.LCNDA_FOND?.KINDS || []).filter(k => !ext.boardFonds?.LEGACY || !Object.values(ext.boardFonds.LEGACY).includes(k[0])).map(([k, l]) => [k, i18n(l)])]; // + le catalogue commun (app-fond.js) : la liste cachée suit le fond choisi
         const HEAD_DEFS = {
             undo: () => '<button type="button" class="button small secondary" data-bd-undo title="Annuler" data-shortcut="⌘Z">↶</button>', redo: () => '<button type="button" class="button small secondary" data-bd-redo title="Rétablir" data-shortcut="⇧⌘Z">↷</button>',
-            bg: () => `<span class="h-bd-bgpick"><select data-bd-bg title="Fond">${BG_LIST.map(([k, l]) => `<option value="${k}" ${bg === k ? 'selected' : ''}>${l}</option>`).join('')}</select><input type="color" data-bd-bgcolor value="${esc(bgColor)}" title="Couleur du fond" ${bg === 'custom' ? '' : 'hidden'}><select data-bd-bgpattern title="Motif sur la couleur" ${bg === 'custom' ? '' : 'hidden'}>${[['', 'sans motif'], ['dots', 'points'], ['grid', 'quadrillé'], ['lines', 'lignes']].map(([k, l]) => `<option value="${k}" ${bgPattern === k ? 'selected' : ''}>${esc(i18n(l, {ctx: 'motif'}))}</option>`).join('')}</select></span>`,
+            // 🧩 « Fond » ouvre la grille commune (heritage-boards-fonds.js) ; l'ancienne liste reste, cachée, et suit le fond choisi
+            bg: () => `<span class="h-bd-bgpick">${ext.boardFonds ? `<button type="button" class="button small secondary h-bd-fondbtn" data-bd-fond aria-haspopup="dialog" title="${esc(i18n('Fond du tableau : points, papiers, matières, mes fonds…'))}"><i class="h-bd-fondsw" data-bd-fondsw style="${esc(ext.boardFonds.swatch(fondState()))}"></i><span data-bd-fondname>${esc(ext.boardFonds.labelOf(fondState()))}</span> ▾</button>` : ''}<select data-bd-bg title="Fond" ${ext.boardFonds ? 'hidden' : ''}>${BG_LIST.map(([k, l]) => `<option value="${k}" ${bg === k ? 'selected' : ''}>${l}</option>`).join('')}</select><input type="color" data-bd-bgcolor value="${esc(bgColor)}" title="Couleur du fond" ${bg === 'custom' && !ext.boardFonds ? '' : 'hidden'}><select data-bd-bgpattern title="Motif sur la couleur" ${bg === 'custom' && !ext.boardFonds ? '' : 'hidden'}>${[['', 'sans motif'], ['dots', 'points'], ['grid', 'quadrillé'], ['lines', 'lignes']].map(([k, l]) => `<option value="${k}" ${bgPattern === k ? 'selected' : ''}>${esc(i18n(l, {ctx: 'motif'}))}</option>`).join('')}</select></span>`,
             snaps: () => '<button type="button" class="button small secondary" data-bd-snaps title="Instantanés : figer l’état du tableau, y revenir, en faire un nouveau tableau">📸 Instantanés</button>',
             copy: () => '<button type="button" class="button small secondary" data-bd-copy title="Créer un nouveau tableau à partir de celui-ci">⧉ Copie</button>',
             export: () => '<span class="h-bd-menuwrap"><button type="button" class="button small secondary" data-bd-export title="PDF, image PNG ou JPG, impression, fichier du tableau, modèle">⤓ Exporter ▾</button></span>',
@@ -503,7 +508,7 @@
         const groupOf = it => it.group ? items.filter(x => x.group === it.group) : [it];
         // ── coordonnées ──
         const toWorld = (cx, cy) => { const r = stage.getBoundingClientRect(); return [(cx - r.left - view.x) / view.k, (cy - r.top - view.y) / view.k]; };
-        const applyView = () => { bdBar?.sync(); world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`; stage.style.setProperty('--bk', view.k); stage.style.backgroundPosition = `${view.x}px ${view.y}px`; stage.style.backgroundSize = `${24 * view.k}px ${24 * view.k}px`; root.querySelector('[data-bd-zoomout]').textContent = Math.round(view.k * 100) + ' %'; };
+        const applyView = () => { bdBar?.sync(); world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`; stage.style.setProperty('--bk', view.k); stage.style.backgroundPosition = `${view.x}px ${view.y}px`; stage.style.backgroundSize = `${24 * view.k}px ${24 * view.k}px`; ext.boardFonds?.paint(stage, fondState(), view); root.querySelector('[data-bd-zoomout]').textContent = Math.round(view.k * 100) + ' %'; }; // 🧩 les fonds du catalogue : posés par heritage-boards-fonds.js
         const zoomAt = (k, cx, cy) => { const r = stage.getBoundingClientRect(); cx ??= r.left + r.width / 2; cy ??= r.top + r.height / 2; const [wx, wy] = toWorld(cx, cy); view.k = Math.max(0.1, Math.min(6, k)); view.x = cx - r.left - wx * view.k; view.y = cy - r.top - wy * view.k; applyView(); queueSave(false); };
         const bbox = list => { if (!list.length) return null; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const i of list) { x0 = Math.min(x0, i.x); y0 = Math.min(y0, i.y); x1 = Math.max(x1, i.x + i.w); y1 = Math.max(y1, i.y + i.h); } return {x: x0, y: y0, w: x1 - x0, h: y1 - y0}; };
         const items0 = () => items;
@@ -882,14 +887,17 @@
             }
         }
         // ── miniature (et image PNG) : les éléments redessinés sur un canevas ──
-        async function thumbnail(W, H, scale0 = 0, type = 'image/png', onlySel = false) {
+        async function thumbnail(W, H, scale0 = 0, type = 'image/png', onlySel = false, noBg = false) {
             const items = (ext.boardsPlusA?.exportList || (l => l))((onlySel && sel.size ? items0().filter(i => sel.has(i.id)) : items0()).filter(i => !hiddenIds.has(i.id))); // masqué : ni dessiné, ni compté dans le cadrage ; 🛡 vivants masqués, une partie du tableau (heritage-boards-plus-a.js)
             const bb = bbox(items) || {x: 0, y: 0, w: W, h: H};
             const k = scale0 || Math.min(W / (bb.w + 40), H / (bb.h + 40));
             const cw = scale0 ? Math.ceil((bb.w + 80) * k) : W, ch = scale0 ? Math.ceil((bb.h + 80) * k) : H;
             const c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d');
-            x.fillStyle = bg === 'custom' ? bgColor : bg === 'dark' ? '#1e2227' : bg === 'cork' ? '#c9a46b' : bg === 'paper' ? '#fbf6ea' : '#ffffff'; x.fillRect(0, 0, cw, ch);
             const ox = scale0 ? (40 - bb.x) * k : (cw - bb.w * k) / 2 - bb.x * k, oy = scale0 ? (40 - bb.y) * k : (ch - bb.h * k) / 2 - bb.y * k;
+            // 🧩 le fond suit (motif compris : heritage-boards-fonds.js) ; « Sans le fond » : du blanc, pour ne pas gâcher d'encre
+            if (noBg) { x.fillStyle = '#ffffff'; x.fillRect(0, 0, cw, ch); }
+            else if (ext.boardFonds?.drawCanvas) await ext.boardFonds.drawCanvas(x, cw, ch, fondState(), {k, ox, oy});
+            else { x.fillStyle = bg === 'custom' ? bgColor : bg === 'dark' ? '#1e2227' : bg === 'cork' ? '#c9a46b' : bg === 'paper' ? '#fbf6ea' : '#ffffff'; x.fillRect(0, 0, cw, ch); }
             x.translate(ox, oy); x.scale(k, k);
             const loadImg = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
             const stampDraw = it => { const s0 = STAMPS[it.stamp]; if (!s0) return; x.save(); x.globalAlpha = .9; x.translate(it.x + it.w - 6, it.y + 4); x.rotate(-0.21); x.font = 'bold 13px sans-serif'; const t0 = i18n(s0[0]).toUpperCase(), tw = x.measureText(t0).width; x.strokeStyle = s0[1]; x.lineWidth = 2; x.strokeRect(-tw - 12, -2, tw + 12, 21); x.fillStyle = s0[1]; x.textBaseline = 'top'; x.fillText(t0, -tw - 6, 2); x.restore(); };
@@ -1700,7 +1708,8 @@
         function setBg(c, keep = false) {
             const sel0 = root.querySelector('[data-bd-bg]'); bg = 'custom'; bgColor = /^#[0-9a-f]{6}$/i.test(c) ? c : '#ffffff';
             stage.dataset.bg = 'custom'; stage.style.setProperty('--bgc', bgColor); sel0.value = 'custom';
-            const ci = root.querySelector('[data-bd-bgcolor]'); ci.hidden = false; ci.value = bgColor; root.querySelector('[data-bd-bgpattern]').hidden = false;
+            const ci = root.querySelector('[data-bd-bgcolor]'); ci.hidden = !!ext.boardFonds; ci.value = bgColor; root.querySelector('[data-bd-bgpattern]').hidden = !!ext.boardFonds;
+            if (bgFond.paper) { bgFond = {...bgFond}; delete bgFond.paper; } fondSync(); // la pastille choisie est la couleur du fond (« Couleur à choisir »)
             if (!keep) renderInspector(); queueSave(true);
         }
         function setCellFill(it, c, keep = false) {
@@ -2266,7 +2275,19 @@
         root.querySelector('[data-bd-copy]').addEventListener('click', () => copyDialog());
         root.querySelector('[data-bd-state]').addEventListener('change', () => { save(); toast(i18n('État du tableau changé.')); });
         root.querySelector('[data-bd-delete]').addEventListener('click', () => deleteBoard(b.id, root.querySelector('[data-bd-title]').value, async () => { dirty = false; go(b.parent_id || 0); }));
-        root.querySelector('[data-bd-bg]').addEventListener('change', e => { bg = e.target.value; stage.dataset.bg = bg; root.querySelector('[data-bd-bgcolor]').hidden = root.querySelector('[data-bd-bgpattern]').hidden = bg !== 'custom'; queueSave(true); });
+        root.querySelector('[data-bd-bg]').addEventListener('change', e => { bg = e.target.value; stage.dataset.bg = bg; root.querySelector('[data-bd-bgcolor]').hidden = root.querySelector('[data-bd-bgpattern]').hidden = bg !== 'custom' || !!ext.boardFonds; fondSync(); queueSave(true); });
+        // 🧩 la grille des fonds (heritage-boards-fonds.js) : fondSet pose un état (aperçu, ou gardé avec save)
+        function fondSync() { stage.dataset.bg = bg; stage.dataset.pattern = bgPattern; stage.style.setProperty('--bgc', bgColor); const s0 = root.querySelector('[data-bd-bg]'); if (s0) s0.value = bg; applyView();
+            const sw = root.querySelector('[data-bd-fondsw]'), nm = root.querySelector('[data-bd-fondname]'); if (sw && ext.boardFonds) sw.setAttribute('style', ext.boardFonds.swatch(fondState())); if (nm && ext.boardFonds) nm.textContent = ext.boardFonds.labelOf(fondState()); }
+        const fondSet = (st, save) => { bg = st.bg; bgColor = st.bgColor || bgColor; bgPattern = st.bgPattern ?? bgPattern; bgFond = JSON.parse(JSON.stringify(st.fond || {})); fondSync(); if (save) queueSave(true); };
+        async function fondUpload(file) {
+            const fd = new FormData(); fd.append('collection_type', 'board'); fd.append('collection_id', b.id); fd.append('collection_role', ''); fd.append('csrf', S().csrf); fd.append('files[]', file);
+            try { const r = await fetch('upload.php', {method: 'POST', body: fd}), j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || i18n('Import impossible')); const id = (j.media || [])[0]; if (!id) return null;
+                const m = ((await api('media_brief', {ids: String(id)})).media || {})[id]; return m?.filename ? {id: Number(id), filename: m.filename} : null; }
+            catch (error) { toast(error.message, 'error'); return null; }
+        }
+        root.querySelector('[data-bd-fond]')?.addEventListener('click', e => ext.boardFonds?.open({root, stage, anchor: e.currentTarget, get: fondState, set: fondSet, canEdit: () => !kioskOn() && !boardLocked, upload: fondUpload, boardId: b.id}));
+        ext.boardFonds?.opened?.(fondState(), applyView);
         root.querySelector('[data-bd-bgcolor]').addEventListener('input', e => { bgColor = e.target.value; stage.style.setProperty('--bgc', bgColor); queueSave(true); });
         root.querySelector('[data-bd-bgpattern]').addEventListener('change', e => { bgPattern = e.target.value; stage.dataset.pattern = bgPattern; queueSave(true); });
         // ── exporter : images, PDF, impression, fichier du tableau ──
@@ -2289,7 +2310,7 @@
         async function exportFile(withFiles, filename = '') {
             const used = [...new Set(items.filter(i => i.type === 'media' && media[i.media_id]).map(i => Number(i.media_id)))];
             const people = {}; for (const it of items.filter(i => i.type === 'person')) people[it.person_id] = (await personBrief(it.person_id)).name;
-            const data = {format: 'lcnda-board', version: 3, title: root.querySelector('[data-bd-title]').value.trim(), exported_at: new Date().toISOString(), data: {items, view, bg, bgColor, bgPattern, links, layers, steps, snap: snapOn}, people,
+            const data = {format: 'lcnda-board', version: 3, title: root.querySelector('[data-bd-title]').value.trim(), exported_at: new Date().toISOString(), data: {items, view, bg, bgColor, bgPattern, ...(Object.keys(bgFond).length ? {bgFond} : {}), links, layers, steps, snap: snapOn}, people,
                 media: Object.fromEntries(Object.entries(media).map(([id0, m]) => [id0, {title: m.title, filename: m.filename, media_type: m.media_type}]))};
             if (withFiles && used.length) {
                 data.files = {}; let n = 0, failed = 0;
@@ -2308,12 +2329,12 @@
         }
         // l'image du tableau (ou de la sélection) ; la qualité (ppp) règle l'échelle, réduite pour un grand tableau
         // (un navigateur ne fait pas d'image de plus de ~16 millions de points)
-        async function boardImage(mime, quality, onlySel) {
+        async function boardImage(mime, quality, onlySel, noBg = false) {
             const bb0 = bbox(onlySel && sel.size ? selItems() : items) || {w: 800, h: 600};
             const lim = Math.max(0.1, Math.min(Math.sqrt(16e6 / Math.max(1, (bb0.w + 80) * (bb0.h + 80))), 16000 / (bb0.w + 80), 16000 / (bb0.h + 80)));
             const scale = Math.min(lim, Math.max(0.25, (Number(quality) || 150) / 150));
             status(i18n('Préparation…'));
-            try { const url = await thumbnail(0, 0, scale, mime, onlySel); if (!url || url.length < 40) throw new Error(i18n('image impossible (une image d’un autre site l’empêche, ou le tableau est trop grand)')); return url; }
+            try { const url = await thumbnail(0, 0, scale, mime, onlySel, noBg); if (!url || url.length < 40) throw new Error(i18n('image impossible (une image d’un autre site l’empêche, ou le tableau est trop grand)')); return url; }
             finally { status(dirty ? 'Modifié…' : 'Enregistré ✓'); }
         }
         const loadImg = url => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
@@ -2333,18 +2354,18 @@
         function openExport(onlySel = false) {
             const UI = window.LCNDA_UI; if (!UI?.openExportDialog) return;
             const used = new Set(items.filter(i => i.type === 'media' && media[i.media_id]).map(i => Number(i.media_id))).size;
-            const img = (mime, ext0) => async o => { const url = await boardImage(mime, o.quality, onlySel); download(url, o.filename); if (o.saveCopy) await copyToMedia(url, o.filename); };
+            const img = (mime, ext0) => async o => { const url = await boardImage(mime, o.quality, onlySel, !!o.checks?.nobg); download(url, o.filename); if (o.saveCopy) await copyToMedia(url, o.filename); };
             const formats = [
-                ...(onlySel ? [] : [{id: 'pdf', run: async o => { const url = await boardImage('image/jpeg', o.quality, false), im = await loadImg(url); if (!im) throw new Error('image impossible'); download(URL.createObjectURL(jpegPdf(url, im.width, im.height, fileBase())), o.filename); if (o.saveCopy) await copyToMedia(url, o.filename); }}]),
+                ...(onlySel ? [] : [{id: 'pdf', run: async o => { const url = await boardImage('image/jpeg', o.quality, false, !!o.checks?.nobg), im = await loadImg(url); if (!im) throw new Error('image impossible'); download(URL.createObjectURL(jpegPdf(url, im.width, im.height, fileBase())), o.filename); if (o.saveCopy) await copyToMedia(url, o.filename); }}]),
                 {id: 'png', run: img('image/png')},
                 {id: 'jpg', run: img('image/jpeg')},
                 ...(onlySel ? [] : [
-                    {id: 'print', quality: false, run: async () => { const url = await boardImage('image/jpeg', 150, false), im = await loadImg(url); if (!im) throw new Error('image impossible'); printImage(url, im); }},
+                    {id: 'print', quality: false, run: async o => { const url = await boardImage('image/jpeg', 150, false, !!o?.checks?.nobg), im = await loadImg(url); if (!im) throw new Error('image impossible'); printImage(url, im); }},
                     {id: 'file', label: i18n('💾 Fichier léger'), hint: i18n('sans les photos : petit, pour garder une copie'), ext: 'lcnda-tableau.json', run: o => exportFile(false, o.filename)},
                     {id: 'file2', label: i18n('💾 Fichier complet'), hint: used ? i18n('avec {n} : pour une autre base', {n: A().plural(used, 'photo')}) : i18n('pareil : pas de photo de l’app'), ext: 'lcnda-tableau.json', quality: false, run: o => exportFile(true, o.filename)}]),
             ];
             const plusA = ext.boardsPlusA?.exportExtras?.(ext.boardsInternals.current, onlySel) || {}; // 🛡 le bandeau des vivants et fiches confidentielles (heritage-boards-plus-a.js)
-            UI.openExportDialog({title: fileBase() + (onlySel ? ' ' + i18n('(sélection)') : ''), defaultName: fileBase() + (onlySel ? ' ' + i18n('(sélection)') : ''), quality: 300, saveCopy: !!A().importMediaFile, fields: plusA.fields, checks: plusA.checks, onPick: plusA.onPick,
+            UI.openExportDialog({title: fileBase() + (onlySel ? ' ' + i18n('(sélection)') : ''), defaultName: fileBase() + (onlySel ? ' ' + i18n('(sélection)') : ''), quality: 300, saveCopy: !!A().importMediaFile, fields: plusA.fields, checks: [...(plusA.checks || []), ...(ext.boardFonds?.exportChecks?.() || [])], onPick: plusA.onPick, // 🧩 « Sans le fond »
                 info: onlySel ? A().plural(sel.size, 'élément choisi', 'éléments choisis') : A().plural(items.length, 'élément'),
                 preview: () => thumbnail(360, 240, 0, 'image/png', onlySel), formats: [...formats, ...(plusA.formats || [])],
                 // + WebP (et PDF de la sélection), 📤 le tableau en image vers un outil de l'app (Mise en page, Présentation, Montage…) : la fenêtre d'export commune (app-fiche-exports.js)
@@ -2710,7 +2731,7 @@
                     <p class="muted span-2">Il apparaît dans « Nouveau tableau », avec les modèles de l’app. Les fiches, photos et sons posés sont gardés tels quels (ils pointent vers ta base).</p></div>`,
                 onSubmit: form => {
                     const its = (form.elements.only?.checked ? selItems() : items).map(clone).map(i => { if (form.elements.empty.checked && i.type !== 'frame' && 'text' in i && ['note', 'text', 'shape'].includes(i.type)) i.text = ''; delete i.cmt; return i; });
-                    const tpl = {id: 't' + Date.now().toString(36), name: form.elements.name.value.trim() || i18n('Mon modèle'), icon: form.elements.icon.value.trim() || '⭐', hint: form.elements.hint.value.trim(), items: its, bg, bgColor, bgPattern, layers: clone(layers)};
+                    const tpl = {id: 't' + Date.now().toString(36), name: form.elements.name.value.trim() || i18n('Mon modèle'), icon: form.elements.icon.value.trim() || '⭐', hint: form.elements.hint.value.trim(), items: its, bg, bgColor, bgPattern, ...(Object.keys(bgFond).length ? {bgFond: clone(bgFond)} : {}), layers: clone(layers)};
                     if (ext.boardsPlusB?.saveTemplate) { ext.boardsPlusB.saveTemplate(tpl); return; } // ⚙️ « mes modèles » gardés dans la généalogie (heritage-boards-plus-b.js)
                     const list = myTemplates(); list.push(tpl);
                     try { localStorage.setItem(TPL_KEY, JSON.stringify(list)); } catch (_) { toast(i18n('Modèle trop lourd pour être gardé (des formes faites d’une image ?).'), 'error'); return false; }
@@ -2983,11 +3004,12 @@
                     // de nouveaux numéros pour les éléments (les traits et les groupes suivent)
                     const map = new Map(t.items.map(i => [i.id, uid()])), grp = new Map();
                     const its = t.items.map(i => ({...clone(i), id: map.get(i.id), ...(i.from ? {from: map.get(i.from) || ''} : {}), ...(i.to ? {to: map.get(i.to) || ''} : {}), ...(i.group ? {group: grp.get(i.group) || (grp.set(i.group, uid()), grp.get(i.group))} : {})}));
-                    data = {items: its, bg: t.bg || 'dots', bgColor: t.bgColor, bgPattern: t.bgPattern, layers: t.layers || []};
+                    data = {items: its, bg: t.bg || 'dots', bgColor: t.bgColor, bgPattern: t.bgPattern, ...(t.bgFond ? {bgFond: t.bgFond} : {}), layers: t.layers || []};
                 } else {
                     const tpl = TEMPLATES.find(t => t[0] === v) || TEMPLATES[0];
                     data = {items: tpl[4]().map((it, i) => ({id: it.id || uid(), z: i, w: 120, h: 80, x: 0, y: 0, ...it})), bg: tpl[5] || 'dots'};
                 }
+                data = ext.boardFonds?.forNew?.(data) || data; // 🧩 ⭐ le fond choisi pour les nouveaux tableaux
                 const r = await api('save_board', {}, {method: 'POST', body: {title, part: form.elements.part?.value?.trim() || '', owner_type: owner.owner_type || '', owner_id: owner.owner_id || 0, data}});
                 go(Number(r.result?.id || r.id));
             },

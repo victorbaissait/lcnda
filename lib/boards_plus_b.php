@@ -282,8 +282,9 @@ function bpb_tpl_data(mixed $raw): ?array
 {
     if (!is_array($raw)) { return null; }
     $items = array_values(array_filter(array_map(static fn($it) => is_array($it) ? board_clean_item($it) : null, array_slice(is_array($raw['items'] ?? null) ? $raw['items'] : [], 0, 3000))));
-    $bg = in_array($raw['bg'] ?? '', ['dots', 'grid', 'lines', 'plain', 'paper', 'dark', 'cork', 'custom'], true) ? (string) $raw['bg'] : 'dots';
+    $bg = function_exists('board_fond_bg') ? board_fond_bg($raw['bg'] ?? '') : (in_array($raw['bg'] ?? '', ['dots', 'grid', 'lines', 'plain', 'paper', 'dark', 'cork', 'custom'], true) ? (string) $raw['bg'] : 'dots'); // 🧩 lib/boards_fonds.php
     $out = ['items' => $items, 'bg' => $bg, 'bgColor' => preg_match('/^#[0-9a-f]{6}$/i', (string) ($raw['bgColor'] ?? '')) ? (string) $raw['bgColor'] : '', 'bgPattern' => in_array($raw['bgPattern'] ?? '', ['', 'dots', 'grid', 'lines'], true) ? (string) ($raw['bgPattern'] ?? '') : ''];
+    if (function_exists('board_fond_clean') && ($bf = board_fond_clean($raw['bgFond'] ?? null, $bg))) { $out['bgFond'] = $bf; }
     if (strlen((string) json_encode($out)) > 3000000) { throw new LcndaBadInput('Modèle trop lourd.'); }
     return $out;
 }

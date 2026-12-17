@@ -1,11 +1,16 @@
 /* LCNDA — 🧩 Fond des pages (Réglages → Thème et couleurs ; maquette validée docs/design/fond-des-pages.html).
  *
- * Ce qu'on voit derrière les blocs : 41 fonds rangés en groupes repliables (▸/▾ ; fermés au départ, sauf celui du fond choisi) :
- *   Papiers (uni, grain, vergé, kraft, parchemin, papier japonais, lin, toile, marbré, aquarelle, dégradé, halo),
- *   Lignes et grilles (petits carreaux = le départ, pointillés, carnet à points, cahier ligné, registre, papier à musique,
- *   millimétré, graphe isométrique, plan d'architecte, rayures tennis), Motifs (tomettes, damier, pois, chevrons, arlequin,
- *   écailles, vagues japonaises, étoiles, toile de Jouy, rinceaux façon William Morris, dentelle, carreaux de ciment, parquet),
- *   Images et filigranes (arbre, herbier, cartes anciennes, rose des vents, constellation, ma photo), et « Mes fonds ».
+ * Ce qu'on voit derrière les blocs : 61 fonds rangés en 5 groupes repliables (▸/▾ ; fermés au départ, sauf celui du fond choisi) :
+ *   Papiers (15 : uni, papier, grain, vergé, kraft, parchemin, papier japonais, papier calque, lin, toile, marbré, aquarelle, pastel doux, dégradé, halo),
+ *   Lignes et grilles (14 : petits carreaux = le départ, pointillés, lignes, carnet à points, cahier ligné, cahier d'écolier, registre,
+ *   papier à musique, millimétré, graphe isométrique, plan d'architecte, petites croix, hachures, rayures tennis),
+ *   Motifs (18 : tomettes, nid d'abeille, damier, vichy, mosaïque, pois, chevrons, arlequin, écailles, vagues japonaises, étoiles,
+ *   point de croix, rayures fleuries, toile de Jouy, rinceaux façon William Morris, dentelle, carreaux de ciment, parquet),
+ *   Matières et ambiances (8 : liège, bois clair, carton ondulé, écorce, sable, sombre, ardoise, nuit étoilée),
+ *   Images et filigranes (6 : arbre, herbier, cartes anciennes, rose des vents, constellation, ma photo), et « Mes fonds ».
+ * UN SEUL CATALOGUE pour les pages et les tableaux (heritage-boards-fonds.js : mêmes noms, mêmes groupes, « Mes fonds » partagés ;
+ *   pickerHtml / paintThumbs / pickerKeys / mineMenu servent aux deux) : seule l'intensité change — très pâle ici, normale sur un tableau
+ *   (BOARD_BASE : la couleur du support sur un tableau ; BOARD_DARK : sombre, ardoise, nuit étoilée — sur une page, une teinte très pâle).
  * Tous très pâles, de la couleur du motif choisie (en sombre : le motif s'éclaircit tout seul) ; la taille du motif, son intensité, sa couleur, et les pages concernées.
  * Gardé dans 'genealogie-design' avec le reste de Thème et couleurs (champs cachés du formulaire #design-form :
  * bgKind, bgSize, bgInt, bgColor, bgWhere, bgBlur ; « grid » = 'off' pour Uni, comme avant) : il voyage avec les
@@ -43,13 +48,28 @@
         ['arlequin', 'Arlequin', 'losanges alternés'], ['ecailles', 'Écailles', 'demi-cercles en rangées'], ['seigaiha', 'Vagues japonaises', 'éventails de vagues (seigaiha)'],
         ['etoiles', 'Étoiles', 'quelques étincelles discrètes'], ['jouy', 'Toile de Jouy', 'brins fleuris, très pâles'], ['morris', 'Rinceaux', 'feuillages, façon William Morris'],
         ['dentelle', 'Dentelle', 'rosaces ajourées'], ['ciment', 'Carreaux de ciment', 'fleurs et cercles des vieilles cuisines'], ['parquet', 'Parquet', 'lames décalées'],
-        ['herbier', 'Herbier', 'feuilles séchées en filigrane'], ['boussole', 'Rose des vents', 'une boussole en filigrane'], ['constellation', 'Constellation', 'étoiles reliées par des traits fins']];
+        ['herbier', 'Herbier', 'feuilles séchées en filigrane'], ['boussole', 'Rose des vents', 'une boussole en filigrane'], ['constellation', 'Constellation', 'étoiles reliées par des traits fins'],
+        // un seul catalogue pour les pages et les tableaux (heritage-boards-fonds.js) : les fonds des tableaux, et d'autres en plus
+        ['papier', 'Papier', 'crème doux, comme une feuille ancienne'], ['calque', 'Papier calque', 'voile bleuté, fibres légères'], ['pastel', 'Pastel doux', 'rose, vert d’eau et bleu, en fondu'],
+        ['traits', 'Lignes', 'de simples lignes horizontales'], ['seyes', 'Cahier d’écolier', 'grands carreaux et marge rouge (Seyès)'], ['croix', 'Petites croix', 'des petits + bien alignés'],
+        ['hachures', 'Hachures', 'fines diagonales'],
+        ['vichy', 'Vichy', 'carreaux de nappe, croisés'], ['abeille', 'Nid d’abeille', 'petites alvéoles régulières'], ['mosaique', 'Mosaïque', 'petits carreaux posés à la main'],
+        ['pointcroix', 'Point de croix', 'une broderie de petits x'], ['rayfleurs', 'Rayures fleuries', 'papier peint à fleurettes'],
+        ['liege', 'Liège', 'le panneau d’affichage'], ['sombre', 'Sombre', 'gris ardoise et points clairs (pâle sur les pages)'], ['ardoise', 'Ardoise', 'vert sombre, traces de craie (pâle sur les pages)'],
+        ['nuit', 'Nuit étoilée', 'bleu nuit, petites étoiles (pâle sur les pages)'], ['bois', 'Bois clair', 'veinures douces'], ['carton', 'Carton ondulé', 'cannelures régulières'],
+        ['ecorce', 'Écorce', 'fibres en long'], ['sable', 'Sable', 'grain fin et chaud']];
     /** les groupes de la grille (▸/▾) : fermés au départ, sauf celui du fond choisi */
     const GROUPS = [
-        ['papiers', 'Papiers', ['uni', 'grain', 'verge', 'kraft', 'parchemin', 'japon', 'lin', 'toile', 'marbre', 'aquarelle', 'degrade', 'halo']],
-        ['lignes', 'Lignes et grilles', ['carreaux', 'points', 'bullet', 'ligne', 'registre', 'musique', 'milli', 'iso', 'plan', 'tennis']],
-        ['motifs', 'Motifs', ['tomettes', 'damier', 'pois', 'chevrons', 'arlequin', 'ecailles', 'seigaiha', 'etoiles', 'jouy', 'morris', 'dentelle', 'ciment', 'parquet']],
+        ['papiers', 'Papiers', ['uni', 'papier', 'grain', 'verge', 'kraft', 'parchemin', 'japon', 'calque', 'lin', 'toile', 'marbre', 'aquarelle', 'pastel', 'degrade', 'halo']],
+        ['lignes', 'Lignes et grilles', ['carreaux', 'points', 'traits', 'bullet', 'ligne', 'seyes', 'registre', 'musique', 'milli', 'iso', 'plan', 'croix', 'hachures', 'tennis']],
+        ['motifs', 'Motifs', ['tomettes', 'abeille', 'damier', 'vichy', 'mosaique', 'pois', 'chevrons', 'arlequin', 'ecailles', 'seigaiha', 'etoiles', 'pointcroix', 'rayfleurs', 'jouy', 'morris', 'dentelle', 'ciment', 'parquet']],
+        ['matieres', 'Matières et ambiances', ['liege', 'bois', 'carton', 'ecorce', 'sable', 'sombre', 'ardoise', 'nuit']],
         ['images', 'Images et filigranes', ['arbre', 'herbier', 'cartes', 'boussole', 'constellation', 'photo']]];
+    /** sur un tableau (heritage-boards-fonds.js) : la couleur du support (les pages gardent leur papier : là, ces fonds restent très pâles)
+     *  et ceux qui sont foncés (le motif y est clair, comme en mode sombre) */
+    const BOARD_BASE = {papier: '#fbf6ea', liege: '#c9a46b', sombre: '#1e2227', ardoise: '#2f4a3c', nuit: '#151a2e', kraft: '#d9bd96', parchemin: '#f3e6c4', lin: '#ece6da',
+        bois: '#ecd9bc', carton: '#d9bc92', ecorce: '#c9ad8c', sable: '#f1e4c8', calque: '#eef3f7', japon: '#f7f3ea', pastel: '#fdf6f7'};
+    const BOARD_DARK = new Set(['sombre', 'ardoise', 'nuit']);
     // 🌐 les textes avec des {variables} (le reste de l'écran est traduit tout seul)
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const SIZES = {s: 18, m: 28, l: 44};
@@ -117,6 +137,23 @@
                 return {img: `${svgUrl(M, M, `<path d='M${M / 2 - 3} 0.5h6M0.5 ${M / 2 - 3}v6' stroke='${L(4)}' fill='none'/>`)}, linear-gradient(${L(2.4)} 1px, transparent 1px), linear-gradient(90deg, ${L(2.4)} 1px, transparent 1px), linear-gradient(${L(.9)} 1px, transparent 1px), linear-gradient(90deg, ${L(.9)} 1px, transparent 1px), linear-gradient(${L(1.2)}, ${L(1.2)})`,
                     size: `${M}px ${M}px, ${M}px ${M}px, ${M}px ${M}px, ${f}px ${f}px, ${f}px ${f}px, auto`}; }
             case 'tennis': { const s = Math.round(z * 1.1); return {img: `repeating-linear-gradient(90deg, ${rgba(3)} 0 1px, transparent 1px 4px, ${rgba(3)} 4px 5px, transparent 5px ${s}px)`, size: 'auto'}; }
+            // ── les fonds venus des tableaux, et les autres en plus (un seul catalogue) : une teinte très pâle + un motif ──
+            case 'papier': case 'calque': case 'bois': case 'sable': case 'ecorce': case 'liege': case 'sombre': case 'ardoise': case 'nuit': case 'carton': {
+                const H = {papier: ['214,190,140', '255,240,210', 1.6], calque: ['120,150,180', '210,230,255', 1.4], bois: ['190,140,80', '255,225,180', 1.4], sable: ['200,170,110', '255,236,200', 1.4],
+                    ecorce: ['130,100,70', '235,215,190', 1.8], liege: ['190,150,95', '255,230,190', 1.8], sombre: ['40,44,52', '210,215,225', 2], ardoise: ['47,74,60', '200,230,210', 2.2],
+                    nuit: ['21,26,46', '200,210,255', 2], carton: ['180,140,90', '255,225,185', 1.4]}[kind];
+                const q = ctx.dark ? a * .6 : a, w = hue(F, ctx, H[0], H[1]), t = `rgba(${w},${Math.min(1, q * H[2]).toFixed(3)})`, tint = `linear-gradient(${t}, ${t})`;
+                const L = {papier: [noiseUrl(200, '.8', 2, w, q * 3)], calque: [noiseUrl(260, '.004 .18', 2, w, q * 4, 5)], bois: [noiseUrl(320, '.003 .09', 3, w, q * 6, 8)],
+                    sable: [noiseUrl(160, '.95', 2, w, q * 5, 2)], ecorce: [noiseUrl(240, '.08 .006', 3, w, q * 6, 6)],
+                    carton: [`linear-gradient(90deg, rgba(${w},${Math.min(1, q * 3).toFixed(3)}) 0 2px, transparent 2px)`]}[kind];
+                if (L) return {img: [...L, tint].join(', '), size: kind === 'carton' ? `${Math.max(5, Math.round(z / 4))}px 100%, auto` : `${{papier: 200, calque: 260, bois: 320, sable: 160, ecorce: 240}[kind]}px ${{papier: 200, calque: 260, bois: 320, sable: 160, ecorce: 240}[kind]}px, auto`};
+                const T2 = TILES[kind](z, ink); return {img: `${svgUrl(T2.w, T2.h, T2.b)}, ${tint}`, size: `${r1(T2.w)}px ${r1(T2.h)}px, auto`}; }
+            case 'pastel': { const P = ctx.dark ? ['255,215,225', '210,245,235', '215,225,255'] : ['240,150,165', '120,190,170', '140,165,235'], q = (k = 2.4) => Math.min(1, a * k).toFixed(3);
+                return {img: `linear-gradient(135deg, rgba(${P[0]},${q()}), rgba(${P[1]},${q()}) 50%, rgba(${P[2]},${q()}))`, size: '100% 100%'}; }
+            case 'traits': return {img: `linear-gradient(${rgba(2.5)} 1px, transparent 1px)`, size: `100% ${z}px`};
+            case 'seyes': { const G = Math.max(16, Math.round(z * 1.15 / 4) * 4), m = small ? 18 : 46, red = `rgba(${ctx.dark ? '255,180,180' : '220,70,70'},${Math.min(1, a * 5).toFixed(3)})`;
+                return {img: `linear-gradient(90deg, transparent ${m}px, ${red} ${m}px, ${red} ${m + 1}px, transparent ${m + 1}px), linear-gradient(${rgba(2.6)} 1px, transparent 1px), linear-gradient(90deg, ${rgba(2.6)} 1px, transparent 1px), linear-gradient(${rgba(1)} 1px, transparent 1px)`,
+                    size: `100% 100%, ${G}px ${G}px, ${G}px ${G}px, 100% ${G / 4}px`}; }
             default: {
                 if (String(kind).startsWith('perso:')) { const p = persoGet(kind); return p ? persoBg(p, F, ctx, small) : {img: 'none', size: 'auto'}; }
                 const T1 = TILES[kind]; if (!T1) return {img: 'none', size: 'auto'};
@@ -186,6 +223,27 @@
             return {w, h: w, b: `<path d='M0 0H${w}V${w}H0Z' fill='none' stroke='${ink(1.6)}' stroke-width='1.2'/><g fill='none' stroke='${ink(2.2)}' stroke-width='1'>${[[0, 0], [w, 0], [0, w], [w, w]].map(([x, y]) => `<circle cx='${x}' cy='${y}' r='${k(.25)}'/>`).join('')}<path d='M${c} ${k(.12)}L${k(.88)} ${c}L${c} ${k(.88)}L${k(.12)} ${c}Z'/></g><g fill='${ink(1.4)}'>${pet(.17, 0, 0)}${pet(-.17, 0, 0)}${pet(0, .17, 90)}${pet(0, -.17, 90)}</g><circle cx='${c}' cy='${c}' r='${k(.05)}' fill='${ink(2.4)}'/>`}; },
         parquet: (z, ink) => { const w = 4 * z, p = z / 2;
             return {w, h: z, b: `<path d='M0 .5H${w}M0 ${p}H${w}M.5 0V${p}M${w / 2} ${p}V${z}' fill='none' stroke='${ink(2.6)}'/><path d='M${r1(w * .08)} ${r1(p * .45)}q${r1(w * .15)} ${r1(-p * .2)} ${r1(w * .3)} 0M${r1(w * .55)} ${r1(p * .6)}q${r1(w * .12)} ${r1(p * .15)} ${r1(w * .3)} 0M${r1(w * .2)} ${r1(p * 1.55)}q${r1(w * .14)} ${r1(-p * .2)} ${r1(w * .25)} 0M${r1(w * .62)} ${r1(p * 1.4)}q${r1(w * .1)} ${r1(p * .2)} ${r1(w * .28)} 0' fill='none' stroke='${ink(.9)}' stroke-width='.7'/>`}; },
+        // ── les fonds en plus (un seul catalogue pour les pages et les tableaux) ──
+        croix: (z, ink) => { const s = Math.round(z * .75), c = s / 2; return {w: s, h: s, b: `<path d='M${c - 3} ${c}h6M${c} ${c - 3}v6' fill='none' stroke='${ink(3.4)}' stroke-width='1'/>`}; },
+        hachures: (z, ink) => { const s = Math.max(6, Math.round(z * .45)); return {w: s, h: s, b: `<path d='M0 ${s}L${s} 0M-2 2L2 -2M${s - 2} ${s + 2}L${s + 2} ${s - 2}' fill='none' stroke='${ink(2.6)}' stroke-width='.8'/>`}; },
+        vichy: (z, ink) => { const s = Math.round(z * .5); return {w: 2 * s, h: 2 * s, b: `<path d='M0 0h${s}v${2 * s}h-${s}z' fill='${ink(1)}'/><path d='M0 0h${2 * s}v${s}h-${2 * s}z' fill='${ink(1)}'/>`}; },
+        abeille: (z, ink) => { const r = z * .32, w = r * Math.sqrt(3), h = r * 3, hx = (cx, cy) => `M${[0, 1, 2, 3, 4, 5].map(i => { const an = Math.PI / 3 * i + Math.PI / 6; return `${r1(cx + r * .86 * Math.cos(an))} ${r1(cy + r * .86 * Math.sin(an))}`; }).join('L')}Z`;
+            return {w: r1(w), h: r1(h), b: `<g fill='${ink(.9)}' stroke='${ink(2.6)}' stroke-width='.8'><path d='${hx(w / 2, r)}'/><path d='${hx(0, r * 2.5)}'/><path d='${hx(w, r * 2.5)}'/><path d='${hx(0, -r * .5)}'/><path d='${hx(w, -r * .5)}'/></g>`}; },
+        mosaique: (z, ink) => { const c = Math.round(z * .55), n = 5, t = c * n, rnd = prng(23), out = [];
+            for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const g = 1 + rnd() * 1.4, x = i * c + g, y = j * c + g, d = c - 2 * g - rnd(); out.push(`<path d='M${r1(x)} ${r1(y + rnd())}L${r1(x + d)} ${r1(y)}L${r1(x + d - rnd())} ${r1(y + d)}L${r1(x + rnd())} ${r1(y + d - rnd())}Z' fill='${ink(.6 + rnd() * 1.4)}'/>`); }
+            return {w: t, h: t, b: out.join('')}; },
+        pointcroix: (z, ink) => { const c = Math.max(3, Math.round(z / 6)), n = 8, t = c * n, x = (i, j) => `M${i * c + .8} ${j * c + .8}L${(i + 1) * c - .8} ${(j + 1) * c - .8}M${(i + 1) * c - .8} ${j * c + .8}L${i * c + .8} ${(j + 1) * c - .8}`;
+            const P = [[3, 1], [4, 1], [2, 2], [5, 2], [3, 3], [4, 3], [2, 3], [5, 3], [3, 2], [4, 2], [3, 4], [4, 4], [3.5, 5]].map(([i, j]) => x(Math.floor(i), j)).join('');
+            return {w: t, h: t, b: `<path d='${P}' fill='none' stroke='${ink(3)}' stroke-width='.8' stroke-linecap='round'/>`}; },
+        rayfleurs: (z, ink) => { const t = Math.round(z * 1.6), c = t / 2, r = Math.max(1.4, t * .05), pet = [0, 72, 144, 216, 288].map(a => `<circle cx='${r1(c + r * 1.6 * Math.cos(a * Math.PI / 180))}' cy='${r1(c * .9 + r * 1.6 * Math.sin(a * Math.PI / 180))}' r='${r1(r)}'/>`).join('');
+            return {w: t, h: t, b: `<path d='M.5 0V${t}M3.5 0V${t}' fill='none' stroke='${ink(2)}' stroke-width='.8'/><path d='M${c} ${r1(c * .9 + r * 2)}q${r1(-r)} ${r1(t * .18)} ${r1(r * .6)} ${r1(t * .3)}' fill='none' stroke='${ink(2.4)}' stroke-width='.8'/><g fill='${ink(2.2)}'>${pet}</g><circle cx='${c}' cy='${r1(c * .9)}' r='${r1(r * .8)}' fill='${ink(3.4)}'/>`}; },
+        liege: (z, ink) => { const t = z * 3, rnd = prng(31), d = Array.from({length: 46}, () => `<circle cx='${r1(rnd() * t)}' cy='${r1(rnd() * t)}' r='${r1(.5 + rnd() * 1.1)}'/>`).join('');
+            return {w: t, h: t, b: `<g fill='${ink(3)}'>${d}</g>`}; },
+        sombre: (z, ink) => { const s = Math.round(z * .86); return {w: s, h: s, b: `<circle cx='${s / 2}' cy='${s / 2}' r='1.1' fill='${ink(3.4)}'/>`}; },
+        ardoise: (z, ink) => { const t = z * 6, rnd = prng(41), st = Array.from({length: 7}, () => { const x = rnd() * t, y = rnd() * t, l = 20 + rnd() * 50; return `M${r1(x)} ${r1(y)}q${r1(l / 2)} ${r1((rnd() - .5) * 10)} ${r1(l)} ${r1((rnd() - .5) * 6)}`; }).join('');
+            return {w: t, h: t, b: `<path d='${st}' fill='none' stroke='${ink(2.6)}' stroke-width='2.4' stroke-linecap='round'/><g fill='${ink(2)}'>${Array.from({length: 30}, () => `<circle cx='${r1(rnd() * t)}' cy='${r1(rnd() * t)}' r='.7'/>`).join('')}</g>`}; },
+        nuit: (z, ink) => { const t = z * 5, rnd = prng(53), st = Array.from({length: 34}, () => `<circle cx='${r1(rnd() * t)}' cy='${r1(rnd() * t)}' r='${r1(.5 + rnd() * .9)}'/>`).join(''), sp = (x, y, s) => `M${r1(x)} ${r1(y - s)}Q${r1(x)} ${r1(y)} ${r1(x + s)} ${r1(y)}Q${r1(x)} ${r1(y)} ${r1(x)} ${r1(y + s)}Q${r1(x)} ${r1(y)} ${r1(x - s)} ${r1(y)}Q${r1(x)} ${r1(y)} ${r1(x)} ${r1(y - s)}Z`;
+            return {w: t, h: t, b: `<g fill='${ink(3.6)}'>${st}</g><path d='${sp(t * .3, t * .25, 4)}${sp(t * .78, t * .66, 3)}' fill='${ink(4)}'/>`}; },
         // ── images et filigranes ──
         herbier: (z, ink) => { const t = z * 7, L = 'M0 0C20 -14 60 -16 100 0C60 16 20 14 0 0Z', V = 'M-14 0H100M25 0l10 -9M45 0l10 -10M65 0l9 -8M25 0l10 9M45 0l10 10M65 0l9 8', R = 'M0 0C-6 -30 30 -52 50 -34C66 -18 44 12 0 0Z', RV = 'M-12 6L0 0L40 -30M14 -10l4 -14M26 -19l12 -4';
             const g = (x, y, a, s, d, v) => `<g transform='translate(${r1(x * t)} ${r1(y * t)}) rotate(${a}) scale(${r1(s * t / 100 * 100) / 100})'><path d='${d}' fill='${ink(.7)}'/><path d='${d}${v}' fill='none' stroke='${ink(2.6)}' stroke-width='${r1(100 / (s * t))}'/></g>`;
@@ -339,7 +397,7 @@
             <p class="muted">Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du Preset (ou de ton thème).</p>
             ${FIELDS.map(n => `<input type="hidden" name="${n}" value="${esc(V[n])}" form="design-form" data-lcf-f="${n}">`).join('')}
             <p class="ui-notice ui-notice-info lcf-prio" data-lcf-prio hidden></p>
-            <div class="lcf-lab"><span>1</span> Le fond</div><p class="muted lcf-gintro">Une quarantaine de fonds très pâles, rangés en groupes : clique un groupe (▸/▾) pour l’ouvrir.</p><div class="lcf-groups" data-lcf-choices></div>
+            <div class="lcf-lab"><span>1</span> Le fond</div><p class="muted lcf-gintro">Une soixantaine de fonds très pâles, rangés en groupes : clique un groupe (▸/▾) pour l’ouvrir.</p><div class="lcf-groups" data-lcf-choices></div>
             <div class="lcf-mine-bar" data-lcf-minebar><button type="button" class="button small" data-lcf-create>✏️ Créer mon fond</button><span class="muted">Vierge, ou à partir d’un fond ci-dessus : une petite tuile qui se répète.</span></div>
             <div class="lcf-grid"><div>
                 <div class="lcf-lab"><span>2</span> Réglages en plus</div>
@@ -362,6 +420,50 @@
                 <p class="muted" data-lcf-pvnote></p>
             </div></div></section>`;
     }
+
+    /* ═════════ La grille des fonds, commune aux pages (ci-dessous) et aux tableaux (heritage-boards-fonds.js) ═════════
+     * pickerHtml({kind, open, pills}) : les groupes repliables (▸/▾, « PAPIERS (15) », « ✓ le fond choisi » sur la barre du groupe ouvert),
+     * fermés au départ sauf celui du fond choisi, puis « Mes fonds » ; paintThumbs(box, styleOf) peint les vignettes ;
+     * pickerKeys(e, box) : ← → ↑ ↓ Début Fin entre les vignettes (Entrée / Espace : le bouton). */
+    function pickerHtml({kind = '', open = {}, pills = true} = {}) {
+        const card = (k, t, s) => `<button type="button" class="lcf-ch${kind === k ? ' is-on' : ''}" data-lcf-kind="${esc(k)}" aria-pressed="${kind === k}" aria-label="${esc(T('Fond : {nm}', {nm: T(t)}))}"><span class="lcf-th"><span class="lcf-bg" data-th="${esc(k)}"></span>${k === 'photo' ? '<span class="lcf-veil"></span>' : ''}<i></i><i></i></span><b>${esc(t)}${!pills ? '' : k === 'carreaux' ? ' <span class="lcf-pill is-def">Par défaut</span>' : k === 'uni' || k.startsWith('perso:') ? '' : ' <span class="lcf-pill">Nouveau</span>'}</b><small>${esc(s)}</small></button>`;
+        const mine = persoRead(), groups = [...GROUPS.map(([g, l, ks]) => [g, l, ks.map(k => KINDS.find(x => x[0] === k))]), ...(mine.length ? [['mes', 'Mes fonds', mine.map(f => ['perso:' + f.id, f.nom, T('mon fond')])]] : [])];
+        return groups.map(([g, l, items]) => { const has = items.some(x => x[0] === kind), op = g in open ? open[g] : has, chosen = has ? items.find(x => x[0] === kind)[1] : '';
+            return `<div class="lcf-group${op ? ' is-open' : ''}" data-lcf-g="${g}"><button type="button" class="lcf-gh" data-lcf-group="${g}" aria-expanded="${op}"><span class="lcf-arr" aria-hidden="true">${op ? '▾' : '▸'}</span> <b>${esc(l)}</b> <span class="lcf-gn">(${items.length})</span>${chosen ? ` <span class="lcf-gcur">✓ ${esc(chosen)}</span>` : ''}</button>${op ? `<div class="lcf-choices">${items.map(([k, t, s2]) => card(k, t, s2)).join('')}</div>` : ''}</div>`; }).join('');
+    }
+    function paintThumbs(box, styleOf) {
+        box.querySelectorAll('[data-th]').forEach(el => { const b = styleOf(el.dataset.th) || {img: 'none', size: 'auto'};
+            el.style.backgroundImage = b.img; el.style.backgroundSize = b.size; el.style.backgroundPosition = b.photo ? 'center' : '0 0'; el.style.backgroundColor = b.color || ''; if (b.photo) el.style.filter = 'blur(3px)'; });
+    }
+    function pickerKeys(e, box) {
+        const cur = e.target.closest?.('.lcf-ch'); if (!cur || !box.contains(cur) || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return false;
+        const all = [...box.querySelectorAll('.lcf-ch')], i = all.indexOf(cur), row = all.filter(b => Math.abs(b.offsetTop - cur.offsetTop) < 4), cols = Math.max(1, row.length);
+        const j = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : i + ({ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols}[e.key]);
+        if (j < 0 || j >= all.length) return false;
+        e.preventDefault(); all[j].focus(); return true;
+    }
+    /** clic droit sur un de « Mes fonds » (pages et tableaux) : Renommer, Modifier, Dupliquer, Supprimer (↶ Annuler dans le message) ; extras = des lignes en plus */
+    function mineMenu(kind, at, {onChange = () => {}, extras = [], from = 'pages'} = {}) {
+        const UI = window.LCNDA_UI, f = persoGet(kind); if (!UI?.menuAt || !f) return;
+        const list0 = () => persoRead(), put = (next, text, before) => { if (!persoWrite(next)) return; onChange();
+            if (A().undoToast) A().undoToast(text, {undo: () => { persoWrite(before); onChange(); }}); else A().toast?.(text); };
+        const rows = ro() ? extras : [
+            {icon: '✎', label: T('Renommer…'), run: () => renameDlg(f, onChange)},
+            {icon: '✏️', label: T('Modifier'), run: () => openMaker({edit: f.id, eyebrow: from === 'board' ? T('Tableaux') : '', onChange})},
+            {icon: '⧉', label: T('Dupliquer'), run: () => { const before = list0(), l = list0(), i = l.findIndex(x => x.id === f.id); if (i < 0) return; if (l.length >= PERSO_MAX) { A().toast?.(T('{n} fonds au plus : supprime-en un d’abord.', {n: PERSO_MAX}), 'error'); return; }
+                l.splice(i + 1, 0, {...l[i], id: uid(), nom: T('{nm} (copie)', {nm: f.nom})}); put(l, T('Fond « {nm} » dupliqué.', {nm: f.nom}), before); }},
+            ...extras,
+            {icon: '🗑', label: T('Supprimer'), danger: true, run: () => { const before = list0(); put(before.filter(x => x.id !== f.id), T('Fond « {nm} » supprimé.', {nm: f.nom}), before); }}];
+        if (rows.length) UI.menuAt(at, rows, {title: f.nom});
+    }
+    function renameDlg(f, onChange) {
+        const done = v => { v = String(v || '').trim(); if (!v || v === f.nom) return; const before = persoRead(), l = persoRead(), x = l.find(y => y.id === f.id); if (!x) return; x.nom = v;
+            if (!persoWrite(l)) return; onChange(); const msg = T('Fond « {a} » renommé « {b} ».', {a: f.nom, b: cleanFond(x)?.nom || v});
+            if (A().undoToast) A().undoToast(msg, {undo: () => { persoWrite(before); onChange(); }}); else A().toast?.(msg); };
+        const od = window.LCNDA_EXT?.openDialog;
+        if (od) { od({eyebrow: T('Mes fonds'), title: T('Renommer le fond'), submitLabel: T('Renommer'), body: `<label>${esc(T('Nom du fond'))}<input name="nom" value="${esc(f.nom)}" maxlength="60" required></label>`, onSubmit: form => done(form.elements.nom.value)}); return; }
+        openMaker({});
+    }
     /** les couleurs du moment (Preset, couleur principale, thème) pour l'aperçu et les vignettes */
     const ctxNow = () => ({...lastCtx});
     const openG = {}; // les groupes ouverts ou fermés à la main (le temps de la visite)
@@ -372,12 +474,9 @@
         const cur = () => read(Object.fromEntries(FIELDS.map(n => [n, field(n).value])));
         const draw = () => {
             const F = cur(), ctx = ctxNow();
-            const card = (k, t, s) => `<button type="button" class="lcf-ch${F.kind === k ? ' is-on' : ''}" data-lcf-kind="${esc(k)}" aria-pressed="${F.kind === k}" aria-label="${esc(T('Fond : {nm}', {nm: T(t)}))}"><span class="lcf-th"><span class="lcf-bg" data-th="${esc(k)}"></span>${k === 'photo' ? '<span class="lcf-veil"></span>' : ''}<i></i><i></i></span><b>${esc(t)}${k === 'carreaux' ? ' <span class="lcf-pill is-def">Par défaut</span>' : k === 'uni' || k.startsWith('perso:') ? '' : ' <span class="lcf-pill">Nouveau</span>'}</b><small>${esc(s)}</small></button>`;
-            const mine = persoRead(), groups = [...GROUPS.map(([g, l, ks]) => [g, l, ks.map(k => KINDS.find(x => x[0] === k))]), ...(mine.length ? [['mes', 'Mes fonds', mine.map(f => ['perso:' + f.id, f.nom, T('mon fond')])]] : [])];
-            $('[data-lcf-choices]').innerHTML = groups.map(([g, l, items]) => { const has = items.some(x => x[0] === F.kind), open = g in openG ? openG[g] : has, chosen = has ? items.find(x => x[0] === F.kind)[1] : '';
-                return `<div class="lcf-group${open ? ' is-open' : ''}" data-lcf-g="${g}"><button type="button" class="lcf-gh" data-lcf-group="${g}" aria-expanded="${open}"><span class="lcf-arr" aria-hidden="true">${open ? '▾' : '▸'}</span> <b>${esc(l)}</b> <span class="lcf-gn">(${items.length})</span>${chosen ? ` <span class="lcf-gcur">✓ ${esc(chosen)}</span>` : ''}</button>${open ? `<div class="lcf-choices">${items.map(([k, t, s]) => card(k, t, s)).join('')}</div>` : ''}</div>`; }).join('');
+            $('[data-lcf-choices]').innerHTML = pickerHtml({kind: F.kind, open: openG});
             $('[data-lcf-minebar]').hidden = ro();
-            box.querySelectorAll('[data-th]').forEach(el => { const b = bgOf({...F, int: Math.max(F.int, 7)}, {...ctx, dark: false}, el.dataset.th, true); /* les vignettes un peu plus marquées, pour qu'on voie le motif */ el.style.backgroundImage = b.img; el.style.backgroundSize = b.size; el.style.backgroundPosition = b.photo ? 'center' : '0 0'; if (b.photo) el.style.filter = 'blur(3px)'; });
+            paintThumbs(box, k => bgOf({...F, int: Math.max(F.int, 7)}, {...ctx, dark: false}, k, true)); // les vignettes un peu plus marquées, pour qu'on voie le motif
             box.querySelectorAll('[data-lcf-seg="size"] button').forEach(b => b.classList.toggle('is-active', b.dataset.v === F.size));
             box.querySelectorAll('[data-lcf-seg="pvmode"] button').forEach(b => b.classList.toggle('is-active', (b.dataset.v === 'sombre') === pv.dark));
             box.querySelectorAll('[data-lcf-seg="pvpage"] button').forEach(b => b.classList.toggle('is-active', b.dataset.v === pv.page));
@@ -423,6 +522,8 @@
             if (e.target.closest('[data-lcf-nophoto]')) { try { localStorage.removeItem(PHOTO_KEY); } catch (_) {} Object.assign(blurred, {src: '', url: ''}); set({}); return; }
             if (e.target.closest('[data-lcf-reset]')) set({bgKind: 'carreaux', bgSize: 'm', bgInt: '4', bgColor: 'avant', bgWhere: '', bgBlur: '10'});
         });
+        box.addEventListener('keydown', e => pickerKeys(e, box)); // ← → ↑ ↓ entre les vignettes
+        box.addEventListener('contextmenu', e => { const k = e.target.closest('[data-lcf-kind^="perso:"]'); if (!k) return; e.preventDefault(); mineMenu(k.dataset.lcfKind, {x: e.clientX, y: e.clientY}, {onChange: () => { apply(readDesign(), lastCtx); draw(); }}); });
         $('[data-lcf-int]').addEventListener('change', e => set({bgInt: e.target.value}));
         $('[data-lcf-int]').addEventListener('input', e => { field('bgInt').value = e.target.value; draw(); });
         $('[data-lcf-blur]').addEventListener('change', e => set({bgBlur: e.target.value}));
@@ -478,7 +579,7 @@
         };
         function home() {
             const list = persoRead();
-            return `<div class="modal-head"><div><span class="eyebrow">${esc(T('Fond des pages'))}</span><h2 id="lcf-dlg-title">✏️ ${esc(T('Mes fonds'))}</h2></div><button type="button" class="icon-button" data-mk-x aria-label="${esc(T('Fermer'))}">×</button></div>
+            return `<div class="modal-head"><div><span class="eyebrow">${esc(o.eyebrow || T('Fond des pages'))}</span><h2 id="lcf-dlg-title">✏️ ${esc(T('Mes fonds'))}</h2></div><button type="button" class="icon-button" data-mk-x aria-label="${esc(T('Fermer'))}">×</button></div>
                 <div class="modal-body lcf-mk-home">
                     <p class="muted">${esc(T('Un fond à toi : une petite tuile dessinée qui se répète derrière les pages, toujours très pâle.'))}</p>
                     <div class="lcf-mk-start">
@@ -754,10 +855,11 @@
         });
         el.addEventListener('close', () => { libClose(); el.remove(); if (dlg === el) dlg = null; try { o.onClose?.(); } catch (e) { console.error(e); } });
         dlg = el; draw(); el.showModal();
+        if (o.edit) { const f0 = persoGet('perso:' + o.edit); if (f0) startEdit(f0); } // « Modifier » depuis le clic droit d'une vignette
         return {el, close: () => el.close()};
     }
 
-    window.LCNDA_FOND = {KINDS, GROUPS, AREAS, PHOTO_KEY, PERSO_KEY, OP_MAX, SVG_MAX, read, apply, setModule, panelHtml, bind, bgOf, cleanSvg, cleanFond, persoRead, persoWrite, persoBg, tileSvg, TILES, openMaker: o => openMaker(o)};
+    window.LCNDA_FOND = {BOARD_BASE, BOARD_DARK, pickerHtml, paintThumbs, pickerKeys, mineMenu, persoGet, KINDS, GROUPS, AREAS, PHOTO_KEY, PERSO_KEY, OP_MAX, SVG_MAX, read, apply, setModule, panelHtml, bind, bgOf, cleanSvg, cleanFond, persoRead, persoWrite, persoBg, tileSvg, TILES, openMaker: o => openMaker(o)};
     // le cadre, une fois la page de Thème et couleurs dessinée (et à chaque fois qu'elle se redessine)
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.afterDesign = ext.afterDesign || [];

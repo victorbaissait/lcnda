@@ -73,7 +73,8 @@ function board_clean_read(string $json): array
     $data['items'] = array_values(array_filter(array_map(static fn($it) => is_array($it) ? board_clean_item($it) : null, array_slice(is_array($data['items'] ?? null) ? $data['items'] : [], 0, 3000))));
     $data['links'] = board_clean_links($data['links'] ?? []);
     foreach (['bgColor'] as $k) { if (isset($data[$k]) && !preg_match('/^#[0-9a-f]{6}$/i', (string) $data[$k])) { $data[$k] = ''; } }
-    if (isset($data['bg']) && !in_array($data['bg'], ['dots', 'grid', 'lines', 'plain', 'paper', 'dark', 'cork', 'custom'], true)) { $data['bg'] = 'dots'; }
+    if (isset($data['bg'])) { $data['bg'] = board_fond_bg($data['bg']); } // 🧩 les anciens fonds et ceux du catalogue commun (lib/boards_fonds.php)
+    if (array_key_exists('bgFond', $data)) { $bf = board_fond_clean($data['bgFond'], (string) ($data['bg'] ?? '')); if ($bf) { $data['bgFond'] = $bf; } else { unset($data['bgFond']); } }
     if (isset($data['bgPattern']) && !in_array($data['bgPattern'], ['', 'dots', 'grid', 'lines'], true)) { $data['bgPattern'] = ''; }
     $data['layers'] = array_values(array_filter(array_map(static fn($l) => is_array($l) && ($id0 = preg_replace('/[^a-z0-9_-]/i', '', (string) ($l['id'] ?? ''))) !== '' ? ['id' => $id0, 'name' => mb_substr(safe_text($l['name'] ?? 'Calque'), 0, 60) ?: 'Calque', 'hidden' => !empty($l['hidden']), 'locked' => !empty($l['locked'])] : null, array_slice(is_array($data['layers'] ?? null) ? $data['layers'] : [], 0, 30))));
     $data['steps'] = array_values(array_filter(array_map(static fn($st) => is_array($st) && is_numeric($st['w'] ?? null) ? ['id' => preg_replace('/[^a-z0-9_-]/i', '', (string) ($st['id'] ?? '')) ?: 's' . bin2hex(random_bytes(3)), 'name' => mb_substr(safe_text($st['name'] ?? ''), 0, 80), 'x' => (float) ($st['x'] ?? 0), 'y' => (float) ($st['y'] ?? 0), 'w' => max(10, (float) $st['w']), 'h' => max(10, (float) ($st['h'] ?? 10))] : null, array_slice(is_array($data['steps'] ?? null) ? $data['steps'] : [], 0, 100))));
@@ -208,13 +209,13 @@ function save_board(PDO $pdo, array $data): array
         $raw = is_array($data['data']) ? $data['data'] : (json_decode((string) $data['data'], true) ?: []);
         $items = array_values(array_filter(array_map(static fn($it) => is_array($it) ? board_clean_item($it) : null, array_slice($raw['items'] ?? [], 0, 3000))));
         $view = is_array($raw['view'] ?? null) ? ['x' => (float) ($raw['view']['x'] ?? 0), 'y' => (float) ($raw['view']['y'] ?? 0), 'k' => max(0.05, min(8, (float) ($raw['view']['k'] ?? 1)))] : ['x' => 0, 'y' => 0, 'k' => 1];
-        $bg = in_array($raw['bg'] ?? '', ['dots', 'grid', 'lines', 'plain', 'paper', 'dark', 'cork', 'custom'], true) ? $raw['bg'] : 'dots';
+        $bg = board_fond_bg($raw['bg'] ?? ''); $bgFond = board_fond_clean($raw['bgFond'] ?? null, $bg); // 🧩 le fond : anciens + catalogue commun + Mes fonds (lib/boards_fonds.php)
         $bgColor = preg_match('/^#[0-9a-f]{6}$/i', (string) ($raw['bgColor'] ?? '')) ? (string) $raw['bgColor'] : '';
         $bgPattern = in_array($raw['bgPattern'] ?? '', ['', 'dots', 'grid', 'lines'], true) ? (string) ($raw['bgPattern'] ?? '') : '';
         // calques, étapes de la présentation, grille magnétique
         $layers = array_values(array_filter(array_map(static fn($l) => is_array($l) && ($id0 = preg_replace('/[^a-z0-9_-]/i', '', (string) ($l['id'] ?? ''))) !== '' ? ['id' => $id0, 'name' => mb_substr(safe_text($l['name'] ?? 'Calque'), 0, 60) ?: 'Calque', 'hidden' => !empty($l['hidden']), 'locked' => !empty($l['locked'])] : null, array_slice(is_array($raw['layers'] ?? null) ? $raw['layers'] : [], 0, 30))));
         $steps = array_values(array_filter(array_map(static fn($st) => is_array($st) && is_numeric($st['w'] ?? null) ? ['id' => preg_replace('/[^a-z0-9_-]/i', '', (string) ($st['id'] ?? '')) ?: bin2hex(random_bytes(4)), 'name' => mb_substr(safe_text($st['name'] ?? ''), 0, 80), 'x' => max(-1e6, min(1e6, (float) ($st['x'] ?? 0))), 'y' => max(-1e6, min(1e6, (float) ($st['y'] ?? 0))), 'w' => max(10, min(1e6, (float) $st['w'])), 'h' => max(10, min(1e6, (float) ($st['h'] ?? 10)))] : null, array_slice(is_array($raw['steps'] ?? null) ? $raw['steps'] : [], 0, 100))));
-        $json = json_encode(['items' => $items, 'layers' => $layers, 'steps' => $steps, 'snap' => !empty($raw['snap']), 'view' => $view, 'bg' => $bg, 'locked' => !empty($raw['locked']), 'links' => array_map(static function ($l) use ($pdo) { $lab = board_link_label($pdo, $l['kind'], $l['id']); if ($lab !== '') { $l['label'] = mb_substr($lab, 0, 200); } return $l; }, board_clean_links($raw['links'] ?? [])), 'bgColor' => $bgColor, 'bgPattern' => $bgPattern], JSON_UNESCAPED_UNICODE);
+        $json = json_encode(['items' => $items, 'layers' => $layers, 'steps' => $steps, 'snap' => !empty($raw['snap']), 'view' => $view, 'bg' => $bg, 'locked' => !empty($raw['locked']), 'links' => array_map(static function ($l) use ($pdo) { $lab = board_link_label($pdo, $l['kind'], $l['id']); if ($lab !== '') { $l['label'] = mb_substr($lab, 0, 200); } return $l; }, board_clean_links($raw['links'] ?? [])), 'bgColor' => $bgColor, 'bgPattern' => $bgPattern] + ($bgFond ? ['bgFond' => $bgFond] : []), JSON_UNESCAPED_UNICODE);
         if (strlen($json) > 20 * 1024 * 1024) { throw new RuntimeException('Tableau trop lourd : retire quelques dessins.'); }
         $fields['data_json'] = $json; $fields['item_count'] = count($items);
         if ($thumb !== '') { $fields['thumb'] = $thumb; }
@@ -565,4 +566,5 @@ function board_place_search(PDO $pdo, string $q, int $limit = 15): array
     return $rows;
 }
 
+require_once __DIR__ . '/boards_fonds.php'; // 🧩 le fond d'un tableau : un seul catalogue avec le fond des pages, Mes fonds, une image à moi
 require_once __DIR__ . '/boards_plus_a.php'; // 🧩 Tableaux plus-a : pression, prénom des commentaires, recherche dans tout le contenu, historique du rejeu

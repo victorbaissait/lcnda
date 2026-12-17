@@ -42,7 +42,7 @@ function worst(img) {
         const all = F.GROUPS.flatMap(g => g[2]);
         assert.deepEqual([...all].sort(), F.KINDS.map(k => k[0]).sort());
         assert.equal(new Set(all).size, all.length);
-        assert.deepEqual(F.GROUPS.map(g => g[0]), ['papiers', 'lignes', 'motifs', 'images']);
+        assert.deepEqual(F.GROUPS.map(g => g[0]), ['papiers', 'lignes', 'motifs', 'matieres', 'images']); // « Matières et ambiances » : les fonds venus des tableaux (un seul catalogue)
     });
     await t('chaque nouveau fond s’applique sans erreur, en clair et en sombre, toutes tailles et intensités ; rien ne charge depuis Internet', () => {
         for (const k of NEW) for (const dark of [false, true]) for (const bgSize of ['s', 'm', 'l']) for (const bgInt of ['1', '4', '10']) for (const bgColor of ['avant', 'sepia', 'principale', '#12ab34']) {
@@ -140,8 +140,8 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         const page = await open();
         await t('les groupes sont fermés au départ, sauf celui du fond choisi (petits carreaux → « Lignes et grilles ») ; ▸ / ▾ ; badges gardés', async () => {
             await goTheme(page);
-            assert.deepEqual(await groupsState(page), [['papiers', 'false'], ['lignes', 'true'], ['motifs', 'false'], ['images', 'false']]);
-            assert.equal(await page.locator('#lc-fond .lcf-ch').count(), 10);
+            assert.deepEqual(await groupsState(page), [['papiers', 'false'], ['lignes', 'true'], ['motifs', 'false'], ['matieres', 'false'], ['images', 'false']]);
+            assert.equal(await page.locator('#lc-fond .lcf-ch').count(), F.GROUPS.find(g => g[0] === 'lignes')[2].length); // 14 : + lignes, cahier d’écolier, petites croix, hachures
             assert.match(await page.locator('#lc-fond [data-lcf-group="lignes"]').textContent(), /▾/);
             assert.match(await page.locator('#lc-fond [data-lcf-group="motifs"]').textContent(), /▸/);
             assert.equal(await page.locator('#lc-fond .lcf-pill.is-def').count(), 1);
@@ -155,7 +155,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         });
         await t('rechargé : le groupe du fond choisi (Motifs) est ouvert, les autres fermés', async () => {
             await page.reload(); await page.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_FOND); await goTheme(page);
-            assert.deepEqual(await groupsState(page), [['papiers', 'false'], ['lignes', 'false'], ['motifs', 'true'], ['images', 'false']]);
+            assert.deepEqual(await groupsState(page), [['papiers', 'false'], ['lignes', 'false'], ['motifs', 'true'], ['matieres', 'false'], ['images', 'false']]);
         });
         await t('chaque nouveau fond s’applique dans la page (clair et sombre), sans erreur', async () => {
             const bad = await page.evaluate(NEWK => { const out = [];

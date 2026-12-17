@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fonds des tableaux</title>
+<style>
+:root{--ink:#111;--paper:#fff;--card:#fff;--muted:#555;--blue:#2f6fde;--line:2px solid #111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--line:2px solid #f2f2f2}}
+:root[data-theme="dark"]{--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--line:2px solid #f2f2f2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:16px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px}.muted{color:var(--muted)}
+.wrap{max-width:1040px;margin:0 auto}
+.card{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:14px;margin:12px 0}
+.btn{border:var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:6px 10px;cursor:pointer}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--ink)}
+.pop{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:12px;max-width:560px}
+.grp{font-weight:700;font-size:13px;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tile{border:var(--line);background:none;color:var(--ink);padding:0;cursor:pointer;font:inherit;font-size:12px;text-align:left}
+.tile .sw{height:54px;border-bottom:var(--line)}.tile span{display:block;padding:3px 6px}
+.tile.on{outline:3px solid var(--blue);outline-offset:2px}
+.tile.add .sw{display:grid;place-items:center;font-size:26px;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(47,111,222,.15) 6px 12px)}
+/* les fonds : rien que du CSS, aucune image */
+.dots{background:#fafafa radial-gradient(#bbb 1.2px,transparent 1.3px) 0 0/16px 16px}
+.grid{background:#fff linear-gradient(#ddd 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,#ddd 1px,transparent 1px) 0 0/16px 16px}
+.lines{background:#fff linear-gradient(#cfd8e6 1px,transparent 1px) 0 0/100% 18px}
+.plain{background:#fff}.paper{background:#f6efe0}.cork{background:#c99b62 radial-gradient(#a87a45 1px,transparent 1.5px) 0 0/7px 7px}.dark{background:#22252b}
+.seyes{background:#fff linear-gradient(90deg,transparent 22px,#e07a7a 22px 23px,transparent 23px),linear-gradient(#7d8fd6 1px,transparent 1px) 0 0/100% 24px,linear-gradient(#c9d1f0 1px,transparent 1px) 0 0/100% 6px}
+.milli{background:#fffdf6 linear-gradient(#e7a98a 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,#e7a98a 1px,transparent 1px) 0 0/40px 40px,linear-gradient(#f4d6c8 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,#f4d6c8 1px,transparent 1px) 0 0/8px 8px}
+.registre{background:#fbf6ea linear-gradient(90deg,transparent 30px,#c0392b 30px 31px,transparent 31px 34px,#c0392b 34px 35px,transparent 35px),linear-gradient(#b9c7d8 1px,transparent 1px) 0 0/100% 20px}
+.parchemin{background:radial-gradient(ellipse at center,#f3e6c4 55%,#d9bf86 100%)}
+.kraft{background:#c8a27a radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.5px) 0 0/5px 5px}
+.lin{background:#ece6da repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 1px,transparent 1px 3px)}
+.ardoise{background:#2f4a3c radial-gradient(rgba(255,255,255,.05) 1px,transparent 2px) 0 0/9px 9px}
+.plan{background:#1d4e89 linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px) 0 0/16px 16px}
+.iso{background:#fff linear-gradient(30deg,#e3e3e3 1px,transparent 1px) 0 0/20px 11.5px,linear-gradient(150deg,#e3e3e3 1px,transparent 1px) 0 0/20px 11.5px,linear-gradient(90deg,#e3e3e3 1px,transparent 1px) 0 0/10px 11.5px}
+.diag{background:#fff repeating-linear-gradient(45deg,#e6e6e6 0 1px,transparent 1px 12px)}
+.croix{background:#fafafa radial-gradient(circle,transparent 3px,transparent 3px),linear-gradient(#ccc,#ccc) center/7px 1px no-repeat;background:#fafafa}
+.croix{background-image:linear-gradient(#bbb,#bbb),linear-gradient(#bbb,#bbb);background-size:7px 1px,1px 7px;background-position:4px 7px,7px 4px;background-repeat:no-repeat}
+.pastel{background:linear-gradient(135deg,#fde2e4,#e2ece9 50%,#dfe7fd)}
+.nuit{background:#151a2e radial-gradient(#ffffffaa 1px,transparent 1.5px) 0 0/23px 29px,radial-gradient(#ffffff55 1px,transparent 1.5px) 11px 13px/31px 37px}
+.mine1{background:#eaf4ff radial-gradient(#2f6fde 1.6px,transparent 1.7px) 0 0/24px 24px}
+.mine2{background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.7)),repeating-linear-gradient(45deg,#c9a56b 0 8px,#b58d50 8px 16px)}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.dlg{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);max-width:620px;flex:1 1 340px}
+.dlg header{border-bottom:var(--line);padding:10px 14px}.dlg header small{font-weight:700;color:var(--muted);letter-spacing:.06em}.dlg header b{display:block;font-size:19px}
+.dlg .body{padding:12px 14px;display:grid;gap:10px}.dlg footer{border-top:var(--line);padding:10px 14px;display:flex;gap:8px;justify-content:flex-end}
+.f{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center}
+.f input[type=text],.f select{border:var(--line);background:var(--paper);color:var(--ink);font:inherit;padding:5px 7px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:var(--line);padding:3px 8px;font-size:13px;cursor:pointer}.chip.on{background:var(--ink);color:var(--paper)}
+.prev{height:150px;border:var(--line);position:relative}
+.prev .n{position:absolute;left:18px;top:22px;background:#fff6a8;color:#111;border:1px solid #111;padding:6px 8px;width:110px;font-size:12px;box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.prev .p{position:absolute;left:160px;top:50px;background:#fff;color:#111;border:2px solid #111;padding:6px 8px;font-size:12px}
+.warn{font-size:13px;border-left:4px solid #d98b00;padding:4px 8px}
+.ann{border-left:4px solid var(--blue);padding:4px 10px;margin:8px 0}
+ul{margin:6px 0;padding-left:20px}
+@media (max-width:500px){.f{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>🖼 Fonds des tableaux : plus de choix, et le tien</h1>
+<p class="muted">Maquette. Aujourd'hui : un menu de 8 lignes (Fond à points… Couleur à choisir). Demain : des vignettes qu'on voit avant de cliquer, rangées par familles, et « Créer mon fond ».</p>
+
+<h2>1 · Le bouton « Fond » ouvre des vignettes</h2>
+<p class="muted">Le menu déroulant devient un petit panneau : on voit chaque fond en vrai. Survol = aperçu direct sur le tableau (nouveau), clic = on garde, Échap = on revient comme avant.</p>
+<div class="pop">
+ <div class="grp">Simples</div>
+ <div class="tiles">
+  <button class="tile on"><div class="sw dots"></div><span>Points</span></button>
+  <button class="tile"><div class="sw grid"></div><span>Quadrillé</span></button>
+  <button class="tile"><div class="sw lines"></div><span>Lignes</span></button>
+  <button class="tile"><div class="sw plain"></div><span>Uni</span></button>
+  <button class="tile"><div class="sw dark"></div><span>Sombre</span></button>
+  <button class="tile"><div class="sw croix"></div><span>Petites croix <em>nouveau</em></span></button>
+  <button class="tile"><div class="sw diag"></div><span>Hachures <em>nouveau</em></span></button>
+  <button class="tile"><div class="sw iso"></div><span>Isométrique <em>nouveau</em></span></button>
+ </div>
+ <div class="grp">Papiers</div>
+ <div class="tiles">
+  <button class="tile"><div class="sw paper"></div><span>Papier</span></button>
+  <button class="tile"><div class="sw seyes"></div><span>Cahier d'écolier <em>nouveau</em></span></button>
+  <button class="tile"><div class="sw milli"></div><span>Millimétré <em>nouveau</em></span></button>
+  <button class="tile"><div class="sw registre"></div><span>Registre <em>nouveau</em></span></button>
+  <button class="tile"><div class="sw parchemin"></div><span>Parchemin <em>nouveau</em></span></button>
+  <button class="tile"><div class="sw kraft"></div><span>Kraft <em>nouveau</em></span></button>
+ </div>
+ <div class="grp">Matières et ambiances</div>
+ <div class="tiles">
+  <button class="tile"><div class="sw cork"></div><span>Liège</span></button>
+  <button class="tile"><div class="sw lin"></div><span>Toile de lin <em>nouveau</em></span></button>
+  <button class="tile"><div class="sw ardoise"></div><span>Ardoise <em>nouveau</em></span></button>
+  <button class="tile"><div class="sw plan"></div><span>Plan bleu <em>nouveau</em></span></button>
+  <button class="tile"><div class="sw pastel"></div><span>Pastel doux <em>nouveau</em></span></button>
+  <button class="tile"><div class="sw nuit"></div><span>Nuit étoilée <em>nouveau</em></span></button>
+ </div>
+ <div class="grp">Mes fonds</div>
+ <div class="tiles">
+  <button class="tile"><div class="sw mine1"></div><span>Bleu cousinade</span></button>
+  <button class="tile"><div class="sw mine2"></div><span>Ferme VALOMBRE</span></button>
+  <button class="tile add"><div class="sw">＋</div><span>Créer mon fond…</span></button>
+ </div>
+</div>
+<div class="ann">« Couleur à choisir… » d'aujourd'hui est rangé dans « Créer mon fond » (il fait la même chose, en mieux). Rien ne disparaît : un tableau qui a déjà un fond le garde.</div>
+
+<h2>2 · « Créer mon fond »</h2>
+<div class="row">
+ <div class="dlg">
+  <header><small>TABLEAUX</small><b>🎨 Créer mon fond</b></header>
+  <div class="body">
+   <div class="f"><label>Nom</label><input type="text" value="Bleu cousinade"></div>
+   <div class="f"><label>Couleur du fond</label><span>◼︎ couleur commune de l'app (palette, pipette, mes couleurs)</span></div>
+   <div class="f"><label>Motif</label><div class="chips"><span class="chip">aucun</span><span class="chip on">points</span><span class="chip">quadrillé</span><span class="chip">lignes</span><span class="chip">croix</span><span class="chip">hachures</span><span class="chip">isométrique</span><span class="chip">cahier</span><span class="chip">millimétré</span></div></div>
+   <div class="f"><label>Couleur du motif</label><span>◼︎ couleur commune de l'app</span></div>
+   <div class="f"><label>Espacement</label><input type="range" min="6" max="60" value="24"></div>
+   <div class="f"><label>Épaisseur</label><input type="range" min="1" max="4" value="2"></div>
+   <div class="f"><label>Ou une image à moi</label><span><button class="btn">🖼 Choisir une image…</button> <select style="width:auto"><option>en mosaïque</option><option>couvre tout</option></select></span></div>
+   <div class="f"><label>Voile clair</label><input type="range" min="0" max="90" value="0"></div>
+   <p class="warn">Si une note se lit mal sur ce fond, on te le dit et on propose un voile plus clair.</p>
+  </div>
+  <footer><button class="btn">Annuler</button><button class="btn pri">Garder dans « Mes fonds »</button></footer>
+ </div>
+ <div style="flex:1 1 280px">
+  <div class="grp">Aperçu en direct</div>
+  <div class="prev mine1"><div class="n">Acheter le livret de famille DURAND</div><div class="p">Jean MAZAUD<br>1872 – 1931</div></div>
+ </div>
+</div>
+
+<h2>3 · Ce qui va avec</h2>
+<ul>
+ <li><b>Mes fonds</b> sont gardés pour tous les tableaux (réglage de l'appli, dans le défaut du site).</li>
+ <li><b>Clic droit</b> sur une vignette de « Mes fonds » : Renommer, Modifier, Dupliquer, Supprimer (avec « ↶ Annuler »).</li>
+ <li><b>Fond par défaut</b> des nouveaux tableaux (nouveau) : clic droit → « Utiliser pour les nouveaux tableaux ».</li>
+ <li><b>Export</b> PDF / PNG / impression : le fond suit ; nouvelle case « sans le fond » pour imprimer sans gâcher d'encre.</li>
+ <li><b>Une image à moi</b> reste dans la base de l'appli ; elle ne part nulle part.</li>
+ <li>Mode sombre de l'appli, 390 px de large : les vignettes passent sur 3 colonnes.</li>
+</ul>
+</div></body></html>
