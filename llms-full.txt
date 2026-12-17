@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1078 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1080 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2723,6 +2723,14 @@ Sur l’écran d’accueil, « 📅 Relever le défi du jour » : une graine tir
 ### ☢ Le bunker : où voir mes succès et mes meilleures parties ?
 
 Le bunker est caché dans la pièce d’archives (labo photo, trois clics sur la lampe rouge). Sur son écran d’accueil, ou dans la partie (⋯ en haut, et à la fin d’une partie) : « 🏆 Succès et records ». Une trentaine de succès (tenir 30 jours, dix habitants, aucun mort, tout construire, un hiver sans poêle, une naissance, repousser 3 pillages, tous les plans trouvés, dix objets fabriqués, un par scénario gagné…), certains cachés (« ? ») jusqu’à ce qu’on les gagne. Chaque succès gagné s’annonce en bas à gauche et garde sa date ; un tableau montre les meilleures parties (jours tenus, habitants, scénario, difficulté). Tout reste sur cet ordinateur, jamais dans la base.
+
+### Comment créer mon propre niveau ?
+
+Ouvre le Jeu, choisis « 📦 Pousse-cartons des archives », puis « 🛠 Atelier de niveaux ». Choisis les règles (Partie 1, 2 ou 3 : la palette n’a que les éléments de cette partie), puis dessine avec ✏️ le crayon, 🧽 la gomme, ▭ le rectangle de murs et 🪣 remplir ; ↶ ↷, ⟳ tourner, ⇋ miroir et ⤡ la taille (de 5 × 5 à 25 × 25). « 🎲 Point de départ au hasard » donne une salle vide à remplir de cartons. Les vérifications en direct disent ce qui manque (un archiviste, autant de cartons que d’emplacements, une salle fermée, un carton coincé dans un coin…). Puis « ▶ Le jouer moi-même » : quand tu le finis, il est « ✓ Vérifié par toi » ; le modifier efface la vérification. « 🔍 Chercher une solution » lance le résolveur du jeu (⏹ pour l’arrêter) et ⭐ estime la difficulté. Tout se garde dans « 📂 Mes niveaux ».
+
+### Comment partager un niveau ?
+
+Seuls les niveaux vérifiés se partagent. Dans « 📂 Mes niveaux », « 📤 Partager » donne : 🔤 un code à copier (PC1-…, il tient dans un SMS ou un mail), ▦ un QR code à scanner, ⤓ un fichier « niveaux » (un niveau ou tous, avec les records de la famille) et 🖨 Imprimer la grille pour jouer sur papier. Chez l’autre : « ⤒ Ajouter un niveau reçu » (coller le code, 📷 lire le QR code ou déposer le fichier) ; le niveau est contrôlé et arrive « vérifié par son auteur ». Rien ne passe par Internet. Le partage famille ne porte pas les niveaux : il n’envoie que des fiches.
 
 ### ☢ Le bunker : comment jouer avec mes ancêtres en 1709, 1720, 1870, 1910 ou 1940 ?
 

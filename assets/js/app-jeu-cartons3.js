@@ -7,7 +7,10 @@
  *   - boardHtml / hudHtml / legendHtml / tipHtml / lostHtml / homeHtml : le dessin ; rulesHtml / levelRulesHtml : le « ? » ;
  *   - hint(p) : le conseil (la solution enregistrée, sinon un résolveur borné) ; keyToAction(e) : les flèches ;
  *   - recordKey(id) → `p3:${id}` ; numéros d'affichage à partir de 2380 (après les parties 1 et 2) ;
- *   - mount(host, g, api, {onPart1, onPart2}) : une partie complète (barre Pl.shell : ↶ et ⌘Z, 💡, ?, pause).
+ *   - mount(host, g, api, {onPart1, onPart2}) : une partie complète (barre Pl.shell : ↶ et ⌘Z, 💡, ?, pause) ;
+ *     🛠 Atelier de niveaux (app-jeu-atelier-niveaux.js) : mount(host, g, api, {custom: {lv, key, name, sub, backLabel, onBack, onWin}})
+ *     joue un niveau fait par l'utilisateur (id « u-… », gardé à part dans CUSTOM) : sans accueil, chapitres ni « Niveau suivant »,
+ *     record « key », onWin({moves, pushes, path}) à la victoire.
  * Une défaite (carton cassé, carton noyé, vu par le gardien) s'affiche dans la page, avec ↶ Annuler : jamais de confirm() ni de prompt().
  * Rien n'est écrit dans la base : la partie se garde dans ce navigateur, comme les autres jeux.
  */
@@ -56,11 +59,12 @@
     const chapters = () => (E()?.CHAPTERS || []).map(c => ({...c, title: i18n(c.name, CTX)}));
     const loaded = () => !!(E() && E().LEVELS);
     const levelsOfChapter = n => (E()?.byCh?.get(Number(n)) || []);
-    const level = id => (E()?.byId ? E().byId.get(id) || null : null);
+    const CUSTOM = new Map(); // 🛠 les niveaux de l'atelier en cours de jeu (id « u-… ») : lus avant ceux du jeu
+    const level = id => CUSTOM.get(id) || (E()?.byId ? E().byId.get(id) || null : null);
     const FIRST = 'p3-c01-001', ID_RE = /^p3-c\d\d-\d{3}$/;
     const first = () => (E()?.LEVELS || [])[0]?.id || FIRST;
     /** un identifiant valable ; avant le chargement des niveaux, on garde un identifiant bien formé (il sera vérifié au départ) */
-    const cleanId = id => (loaded() ? (level(id) ? id : first()) : ID_RE.test(String(id || '')) ? String(id) : FIRST);
+    const cleanId = id => (CUSTOM.has(id) ? id : loaded() ? (level(id) ? id : first()) : ID_RE.test(String(id || '')) ? String(id) : FIRST);
     let loading = null;
     /** les niveaux (≈ 2 450) se chargent à la demande, une seule fois : → Promise<bool> */
     function ensure() {
@@ -84,7 +88,7 @@
     const staticOf = lv => { if (!statics.has(lv.id)) statics.set(lv.id, E().parse(lv).S); return statics.get(lv.id); };
     const stOf = p => E().withS(p.d, staticOf(level(p.lv)));
     function start(id) {
-        if (!loaded()) return null;
+        if (!loaded() && !CUSTOM.has(id)) return null;
         const lv = level(cleanId(id)); if (!lv) return null;
         return {lv: lv.id, d: E().dyn(E().parse(lv)), hist: [], finished: false, lost: '', at: -1, last: ''};
     }
@@ -288,7 +292,9 @@
      */
     function mount(host, g, api, opts = {}) {
         const Pl = P(); if (!Pl || !E()) return;
-        if (!loaded()) {
+        const cu = opts.custom || null; // 🛠 un niveau de l'atelier : pas besoin des 2 450 salles
+        if (cu) { CUSTOM.set(cu.lv.id, cu.lv); statics.delete(cu.lv.id); g.p3home = false; }
+        if (!cu && !loaded()) {
             host.innerHTML = `<p class="goose-status jf-big c2-loading" role="status">⏳ ${esc(i18n('On prépare les réserves en mouvement…'))}</p>`;
             ensure().then(ok => {
                 if (api.signal?.aborted) return;
@@ -299,7 +305,11 @@
             return;
         }
         const c = g.cfg || {};
-        if (!g.p3 || !level(g.p3.lv)) g.p3 = start(cleanId(c.level3));
+        if (cu ? !g.p3 || g.p3.lv !== cu.lv.id : !g.p3 || !level(g.p3.lv)) g.p3 = start(cu ? cu.lv.id : cleanId(c.level3));
+        const rk = id => (cu ? cu.key : recordKey(id));
+        // 🛠 les pas joués (pour l'atelier : la preuve du niveau), suivis comme l'historique ↶
+        const track = a => { if (!cu) return; g.pst = [...(g.pst || []), g.path || ''].slice(-500); g.path = a === null ? '' : (g.path || '') + a; };
+        const untrack = () => { if (cu) g.path = (g.pst || []).pop() || ''; };
         g.finished = !!g.p3.finished;
         if (g.hintsLeft == null) g.hintsLeft = c.hints ?? 3;
         const p = () => g.p3, lvl = () => level(p().lv);
@@ -316,7 +326,7 @@
             if (p().finished || p().lost || sh.paused) { if (p().lost && !quiet) { bump = true; draw(); } return false; }
             const r = act(p(), a);
             if (!r.moved) { if (!quiet) { bump = true; draw(); } return false; }
-            hintA = null; msg = '';
+            track(a); hintA = null; msg = '';
             if (p().finished) win();
             if (!quiet) { api.save(); draw(); }
             return true;
@@ -331,14 +341,15 @@
         }
         function win() {
             sh.settle(); g.finished = true; const n = p().d.moves, lv = lvl();
-            g.status = i18n('Niveau {n} réussi en {moves}', {n: `${lv.ch}-${rankOf(lv.id)}`, moves: api.plural(n, 'coup')});
-            const rec = Pl.records.add('cartons', recordKey(lv.id), 'w', {v: n, label: api.plural(n, 'coup'), low: true}, {g, id: recordKey(lv.id)});
+            g.status = cu ? i18n('« {name} » réussi en {moves}', {name: cu.name, moves: api.plural(n, 'coup')}) : i18n('Niveau {n} réussi en {moves}', {n: `${lv.ch}-${rankOf(lv.id)}`, moves: api.plural(n, 'coup')});
+            const rec = Pl.records.add('cartons', rk(lv.id), 'w', {v: n, label: api.plural(n, 'coup'), low: true}, {g, id: rk(lv.id)});
             msg = rec.newBest && rec.rec.w > 1 ? i18n('🏆 Nouveau record pour ce niveau : {n} pas !', {n}) : '';
+            cu?.onWin?.({moves: n, pushes: p().d.pushes || 0, path: g.path || ''});
             api.sidebar?.();
         }
-        function doUndo() { if (g.p3home || !undo(p())) return; g.finished = !!p().finished; g.undos = (g.undos || 0) + 1; hintA = null; msg = ''; g.status = i18n('Partie en cours'); api.save(); api.sidebar?.(); draw(); }
+        function doUndo() { if (g.p3home || !undo(p())) return; untrack(); g.finished = !!p().finished; g.undos = (g.undos || 0) + 1; hintA = null; msg = ''; g.status = i18n('Partie en cours'); api.save(); api.sidebar?.(); draw(); }
         function setLevel(id) { sh.settle(); g.p3 = start(id); g.p3home = false; g.finished = false; view = lvl().ch; page = pageFor(view); hintA = null; msg = ''; g.ms = 0; g._rec = {}; g.status = i18n('Partie en cours'); if (g.cfg) g.cfg.level3 = g.p3.lv; api.save(); api.sidebar?.(); draw(); }
-        function doRestart() { if (!restart(p())) return; g.finished = false; hintA = null; msg = ''; api.save(); draw(); }
+        function doRestart() { if (!restart(p())) return; track(null); g.finished = false; hintA = null; msg = ''; api.save(); draw(); }
         function giveHint() {
             if (g.p3home || p().finished || !(g.hintsLeft > 0)) return;
             const h = hint(p());
@@ -348,8 +359,8 @@
         const openRules = () => host.querySelector('[data-jp-rules]')?.click();
         function draw() {
             const lv = lvl(), s = stOf(p()), ch = chapters().find(x => x.n === lv.ch), rank = rankOf(lv.id), total = s.S.goals.length, done = E().filled(s);
-            api.sub?.([i18n('Partie 3 · Les réserves en mouvement'), g.p3home ? '' : `${ch ? chapterName(ch) : ''}`, g.p3home ? '' : i18n('Niveau {n} sur {total}', {n: rank, total: levelsOfChapter(lv.ch).length})].filter(Boolean).join(' · '));
-            const best = Pl.records.get('cartons', recordKey(lv.id))?.best?.v || 0;
+            api.sub?.(cu ? cu.sub : [i18n('Partie 3 · Les réserves en mouvement'), g.p3home ? '' : `${ch ? chapterName(ch) : ''}`, g.p3home ? '' : i18n('Niveau {n} sur {total}', {n: rank, total: levelsOfChapter(lv.ch).length})].filter(Boolean).join(' · '));
+            const best = Pl.records.get('cartons', rk(lv.id))?.best?.v || 0;
             const bar = sh.bar([{name: c.players?.[0]?.name || i18n('Joueur {n}', {n: 1}), color: c.players?.[0]?.color, on: !p().finished, score: s.moves, extra: best ? `<small>${esc(i18n('record {n}', {n: best}))}</small>` : ''}]);
             if (g.p3home) {
                 host.innerHTML = `${bar}<div class="c3 c3-homewrap">${sh.pauseHtml()}${homeHtml(homeView, solved, opts)}</div>`;
@@ -370,12 +381,12 @@
                 <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status">${status}</p>
                   ${msg ? `<p class="jp-newrec">${esc(msg)}</p>` : ''}
                   ${hintA && !p().finished ? `<p class="jpy-hint">💡 ${esc(stepText(hintA))}</p>` : ''}
-                  <p class="jf-small">${esc(i18n('Niveau n° {num}', {num: String(lv.num)}))} · ${esc(i18n('{n} pas · {p} poussées', {n: s.moves, p: s.pushes}))}</p>
-                  <div class="jdf-acts">${p().finished && nextId(lv.id) ? `<button type="button" class="button small" data-c3-next>${esc(i18n('Niveau suivant'))} ▶</button>` : ''}<button type="button" class="button small secondary" data-c3-home>🏠 ${esc(i18n('Accueil de la partie 3'))}</button></div>
+                  <p class="jf-small">${cu ? '' : `${esc(i18n('Niveau n° {num}', {num: String(lv.num)}))} · `}${esc(i18n('{n} pas · {p} poussées', {n: s.moves, p: s.pushes}))}</p>
+                  ${cu ? `<div class="jdf-acts"><button type="button" class="button small secondary" data-c3-back>${esc(cu.backLabel)}</button></div>` : `<div class="jdf-acts">${p().finished && nextId(lv.id) ? `<button type="button" class="button small" data-c3-next>${esc(i18n('Niveau suivant'))} ▶</button>` : ''}<button type="button" class="button small secondary" data-c3-home>🏠 ${esc(i18n('Accueil de la partie 3'))}</button></div>
                   ${partsHtml(opts)}
                   ${chaptersHtml(view, solved)}
-                  ${levelsHtml(view, lv.id, solved, page)}
-                  ${Pl.records.html('cartons', recordKey(lv.id), i18n('Niveau {n}', {n: `${lv.ch}-${rank}`}))}
+                  ${levelsHtml(view, lv.id, solved, page)}`}
+                  ${Pl.records.html('cartons', rk(lv.id), cu ? cu.name : i18n('Niveau {n}', {n: `${lv.ch}-${rank}`}))}
                   <p class="muted jf-small">${esc(i18n('Flèches, glisser du doigt ou clic sur une case voisine. ⌘Z annule, H un conseil, Échap pause.'))}</p></aside></div>`;
             sh.bind(); bump = false; bindCommon();
             const sig = {signal: api.signal}, board = host.querySelector('.c3-board');
@@ -388,6 +399,7 @@
             host.querySelector('[data-c3-hint]')?.addEventListener('click', giveHint, sig);
             host.querySelector('[data-c3-rules]')?.addEventListener('click', openRules, sig);
             host.querySelector('[data-c3-next]')?.addEventListener('click', () => setLevel(nextId(lv.id)), sig);
+            host.querySelector('[data-c3-back]')?.addEventListener('click', () => cu.onBack?.(), sig);
             host.querySelector('[data-c3-home]')?.addEventListener('click', () => { g.p3home = true; homeView = lvl().ch; api.save(); draw(); }, sig);
             let st = null, moved = false;
             board?.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !moved) walkTo(Number(b.dataset.i)); }, sig);

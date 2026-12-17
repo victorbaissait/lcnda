@@ -8572,6 +8572,64 @@
 @media (max-width: 480px){
   :root[data-lc-density] .jmo-keys button{padding:calc(4px * var(--lc-sp)) calc(3px * var(--lc-sp))}
 }
+/* jeux-atelier-niveaux.css */
+:root[data-lc-density] .atn-entry{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atn-nav{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atn-nav{margin-top:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .atn-ro{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .atn-ro:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .atn-ro:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .atn-ro:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .atn-top{gap:calc(10px * var(--lc-sp)) calc(18px * var(--lc-sp))}
+:root[data-lc-density] .atn-top{margin-bottom:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .atn-name{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .atn-cols{gap:calc(16px * var(--lc-sp))}
+:root[data-lc-density] .atn-main,:root[data-lc-density] .atn-side{gap:calc(10px * var(--lc-sp))}
+:root .atn-card:is([data-lc-r], [data-lc-r] *), :root .atn-opt:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .atn-card:is([data-lc-sh="douces"], [data-lc-sh="douces"] *), :root .atn-opt:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .atn-card:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *), :root .atn-opt:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .atn-card,:root[data-lc-density] .atn-opt{padding:calc(10px * var(--lc-sp))}
+:root .atn-opt:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .atn-opt{margin-bottom:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .atn-pal{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atn-grp{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .atn-tool{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .atn-tool.is-on:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .atn-tool.is-on:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .atn-vars{padding-left:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .atn-bar{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atn-size{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .atn-scroll{padding:calc(4px * var(--lc-sp))}
+:root .atn-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .atn-tag:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .atn-tag{padding:0 calc(2px * var(--lc-sp))}
+:root[data-lc-density] .atn-steps{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atn-steps{padding:calc(6px * var(--lc-sp))}
+:root .atn-steps:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .atn-checks{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .atn-checks li{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atn-fs{gap:calc(8px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .atn-num{gap:calc(2px * var(--lc-sp))}
+:root[data-lc-density] .atn-years,:root[data-lc-density] .atn-ronde{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .atn-anc{padding-left:calc(18px * var(--lc-sp))}
+:root[data-lc-density] .atn-mes{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .atn-meline{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .atn-list{gap:calc(8px * var(--lc-sp))}
+:root .atn-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .atn-row{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .atn-row:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .atn-row:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .atn-row{gap:calc(6px * var(--lc-sp))}
+:root .atn-row.is-open:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .atn-row.is-open:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .atn-rowb{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atn-share{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .atn-share{padding-top:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atn-qr{padding:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .atn-imp-res{padding-left:calc(18px * var(--lc-sp))}
+:root[data-lc-density] .atn-file{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .atn-file{padding:calc(10px * var(--lc-sp))}
+:root .atn-file:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 /* jeux-mots2.css */
 :root[data-lc-density] .jm3-main{gap:calc(12px * var(--lc-sp))}
 :root .jm3-slot:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}

@@ -134,7 +134,7 @@
         let countT = 0;
         const countView = () => { const el = q('[data-jf-count]'); if (!el || !def.scope) return; clearTimeout(countT); countT = setTimeout(async () => { try { const {people, data} = await peopleFor(c); if (!el.isConnected) return; const n = def.usable ? def.usable(people, c, data) : people.length; el.textContent = i18n('{what} pour ce jeu · sans les vivants ni les fiches confidentielles.', {what: plural(n, def.unit || 'personne', def.unitP)}); el.classList.toggle('is-low', n < (def.minPeople || 2)); } catch (_) {} }, 120); };
         if (q('[data-jf-gen]')) range(q('[data-jf-gen]'), {label: i18n('Génération (1 = parents, 2 = grands-parents…)'), min: 1, max: 12, value: c.scope.gen, def: 3}, v => { c.scope.gen = v; save(); countView(); });
-        drawPlayers(); scopeView(); def.bindFields?.(form, c, save, {range, countView});
+        drawPlayers(); scopeView(); def.bindFields?.(form, c, save, {range, countView, ws, ctx});
         // 💾 Réglages enregistrés (le cadre commun) : les règles de ce jeu, sans les noms des joueurs
         const slot = q('[data-jf-presets]');
         if (slot && UI().presetsFrame) {

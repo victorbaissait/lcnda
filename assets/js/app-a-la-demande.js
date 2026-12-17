@@ -21,7 +21,7 @@
     var GROUPS = {
         jeux: [
             'app-puzzle.js?v=12', 'app-labyrinthe-core.js?v=1', 'app-labyrinthe.js?v=6',
-            'app-jeu-famille-logique.js?v=6', 'app-jeu-famille.js?v=7', 'app-jeu-quiestce.js?v=2', 'app-jeu-memory.js?v=3', 'app-jeu-timeline.js?v=4',
+            'app-jeu-famille-logique.js?v=6', 'app-jeu-famille.js?v=8', 'app-jeu-quiestce.js?v=2', 'app-jeu-memory.js?v=3', 'app-jeu-timeline.js?v=4',
             'app-jeu-morpion.js?v=3', 'app-jeu-naval.js?v=6', 'app-jeu-cables.js?v=7', 'app-jeu-patience-regles.js?v=7', 'app-jeu-patience.js?v=9',
             'app-jeu-plateau.js?v=7', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=3', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=3',
             'app-jeu-dominos-moteur.js?v=1', 'app-jeu-dominos.js?v=4', 'app-jeu-yams-moteur.js?v=1', 'app-jeu-yams.js?v=3',
@@ -34,7 +34,7 @@
             'app-jeu-casse-tete3-moteur.js?v=2', 'app-jeu-casse-tete3.js?v=2', 'app-jeu-casse-tete3b.js?v=1',
             'app-jeu-casse-tete4a-moteur.js?v=1', 'app-jeu-casse-tete4a.js?v=1',
             'app-jeu-casse-tete4b-moteur.js?v=1', 'app-jeu-casse-tete4b.js?v=1',
-            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=4', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=2', 'app-jeu-defis.js?v=7', 'app-jeu-defis2.js?v=1',
+            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=5', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=3', 'app-jeu-atelier-niveaux-moteur.js?v=1', 'app-jeu-atelier-niveaux-calcul.js?v=1', 'app-jeu-atelier-niveaux.js?v=1', 'app-jeu-defis.js?v=8', 'app-jeu-defis2.js?v=1',
             'app-jeu-famille2-moteur.js?v=2', 'app-jeu-famille2.js?v=1', 'app-jeu-famille2b.js?v=1',
             'app-jeu-famille3-moteur.js?v=1', 'app-jeu-famille3.js?v=1', 'app-jeu-famille3b.js?v=1', 'app-jeu-quiz-oeuvres.js?v=1',
             'app-jeu-plateau3-hex-moteur.js?v=1', 'app-jeu-plateau3-hex.js?v=1', 'app-jeu-plateau3-fanorona-moteur.js?v=1', 'app-jeu-plateau3-fanorona.js?v=1',

@@ -4879,6 +4879,24 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root[data-theme="dark"].lc-frame .jmo-cell, :root[data-theme="dark"] .jmo-cell:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root[data-theme="dark"].lc-frame .jmo-mys, :root[data-theme="dark"] .jmo-mys:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jcd-tries li, :root[data-theme="dark"] .jcd-tries li:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jmo-gallows, :root[data-theme="dark"] .jmo-gallows:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jmo-race span, :root[data-theme="dark"] .jmo-race span:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root[data-theme="dark"].lc-frame .jtq-model, :root[data-theme="dark"] .jtq-model:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jtq-prev, :root[data-theme="dark"] .jtq-prev:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+/* jeux-atelier-niveaux.css */
+:root.lc-frame .atn-ro, :root .atn-ro:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .atn-card, :root .atn-card:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .atn-opt, :root .atn-opt:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .atn-opt, :root .atn-opt:is([data-lc-lines], [data-lc-lines] *) {border-width:1px}
+:root.lc-frame .atn-tool, :root .atn-tool:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .atn-vars, :root .atn-vars:is([data-lc-lines], [data-lc-lines] *) {border-left:4px solid #1d4ed8}
+:root.lc-frame .atn-scroll, :root .atn-scroll:is([data-lc-lines], [data-lc-lines] *) {border:1px dashed #999}
+:root.lc-frame .atn-board, :root .atn-board:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .atn-tag, :root .atn-tag:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #000}
+:root.lc-frame .atn-steps, :root .atn-steps:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .atn-row, :root .atn-row:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .atn-share, :root .atn-share:is([data-lc-lines], [data-lc-lines] *) {border-top:1px solid #000}
+:root.lc-frame .atn-qr, :root .atn-qr:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #000}
+:root.lc-frame .atn-file, :root .atn-file:is([data-lc-lines], [data-lc-lines] *) {border:2px dashed #000}
+:root[data-theme="dark"].lc-frame .atn-card, :root[data-theme="dark"] .atn-card:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .atn-opt, :root[data-theme="dark"] .atn-opt:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .atn-row, :root[data-theme="dark"] .atn-row:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .atn-tool, :root[data-theme="dark"] .atn-tool:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .atn-board, :root[data-theme="dark"] .atn-board:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .atn-share, :root[data-theme="dark"] .atn-share:is([data-lc-lines], [data-lc-lines] *) {border-top-color:var(--lc-frame-color)}
 /* jeux-mots2.css */
 :root.lc-frame .jm3-slot, :root .jm3-slot:is([data-lc-lines], [data-lc-lines] *) {border:2px dashed #888}
 :root.lc-frame .jm3-sand, :root .jm3-sand:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}

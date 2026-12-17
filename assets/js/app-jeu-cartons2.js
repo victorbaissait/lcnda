@@ -12,7 +12,10 @@
  *   - hint(p) : le conseil (solution gardée, sinon résolveur borné ≈ 150 000 états / 700 ms) → {a, text} ou {text} ;
  *   - rulesHtml(mech) / chapterRulesHtml(n) / tipHtml(p) : les règles pour le « ? » et la bulle du premier niveau d'un chapitre ;
  *   - recordKey(id) → `p2:${id}` (records Pl.records 'cartons', comme la partie 1 garde `n${id}`) ;
- *   - mount(host, g, api) : une partie complète prête à l'emploi (barre Pl.shell, ↶, ↺, 💡, records, chapitres et niveaux).
+ *   - mount(host, g, api) : une partie complète prête à l'emploi (barre Pl.shell, ↶, ↺, 💡, records, chapitres et niveaux) ;
+ *     🛠 Atelier de niveaux (app-jeu-atelier-niveaux.js) : mount(host, g, api, {custom: {lv, key, name, sub, backLabel, onBack, onWin}})
+ *     joue un niveau fait par l'utilisateur (lv au format ci-dessus, id « u-… » gardé à part dans CUSTOM, jamais dans les chapitres) :
+ *     sans chapitres ni « Niveau suivant », record « key », et onWin({moves, pushes, path}) à la victoire (path : les pas joués).
  * Rien n'est écrit dans la base : la partie se garde dans ce navigateur, comme les autres jeux.
  */
 (() => {
@@ -72,11 +75,12 @@
     const chapters = () => (E()?.CHAPTERS || []).map(c => ({...c, title: i18n(c.name, {ctx: 'cartons2'})}));
     const loaded = () => !!(E() && E().LEVELS);
     const levelsOfChapter = n => (E()?.byCh?.get(Number(n)) || (E()?.LEVELS || []).filter(l => l.ch === Number(n)));
-    const level = id => (E()?.byId ? E().byId.get(id) || null : (E()?.LEVELS || []).find(l => l.id === id) || null);
+    const CUSTOM = new Map(); // 🛠 les niveaux de l'atelier en cours de jeu (id « u-… ») : lus avant ceux du jeu
+    const level = id => CUSTOM.get(id) || (E()?.byId ? E().byId.get(id) || null : (E()?.LEVELS || []).find(l => l.id === id) || null);
     const FIRST = 'p2-c01-01', ID_RE = /^p2-c\d\d-\d{2,3}$/;
     const first = () => (E()?.LEVELS || [])[0]?.id || FIRST;
     /** un identifiant valable ; avant le chargement des niveaux, on garde un identifiant bien formé (il sera vérifié au départ) */
-    const cleanId = id => (loaded() ? (level(id) ? id : first()) : ID_RE.test(String(id || '')) ? String(id) : FIRST);
+    const cleanId = id => (CUSTOM.has(id) ? id : loaded() ? (level(id) ? id : first()) : ID_RE.test(String(id || '')) ? String(id) : FIRST);
     /** les niveaux (≈ 1 820) se chargent à la demande, une seule fois : → Promise<bool> */
     let loading = null;
     function ensure() {
@@ -98,7 +102,7 @@
     /* ═════════ une partie ═════════ */
     /** l'état d'une partie de la partie 2 (il se garde en JSON) */
     function start(id) {
-        if (!loaded()) return null;
+        if (!loaded() && !CUSTOM.has(id)) return null;
         const lv = level(cleanId(id)); if (!lv) return null;
         const p = {lv: lv.id, s: E().parse(lv), seen: [], hist: [], pull: false, finished: false, over: false};
         look(p); return p;
@@ -265,7 +269,9 @@
      */
     function mount(host, g, api, opts = {}) {
         const Pl = P(); if (!Pl || !E()) return;
-        if (!loaded()) { // le premier passage : on charge les niveaux, puis on remonte
+        const cu = opts.custom || null; // 🛠 un niveau de l'atelier : pas besoin des 1 820 salles
+        if (cu) CUSTOM.set(cu.lv.id, cu.lv);
+        if (!cu && !loaded()) { // le premier passage : on charge les niveaux, puis on remonte
             host.innerHTML = `<p class="goose-status jf-big c2-loading" role="status">⏳ ${esc(i18n('On prépare les salles spéciales…'))}</p>`;
             ensure().then(ok => {
                 if (api.signal?.aborted) return;
@@ -276,7 +282,11 @@
             return;
         }
         const c = g.cfg || {};
-        if (!g.p2 || !level(g.p2.lv)) g.p2 = start(cleanId(c.level2));
+        if (cu ? !g.p2 || g.p2.lv !== cu.lv.id : !g.p2 || !level(g.p2.lv)) g.p2 = start(cu ? cu.lv.id : cleanId(c.level2));
+        const rk = id => (cu ? cu.key : recordKey(id));
+        // 🛠 les pas joués (pour l'atelier : la preuve du niveau), suivis comme l'historique ↶
+        const track = a => { if (!cu) return; g.pst = [...(g.pst || []), g.path || ''].slice(-400); g.path = a === null ? '' : (g.path || '') + a; };
+        const untrack = () => { if (cu) g.path = (g.pst || []).pop() || ''; };
         g.finished = !!g.p2.finished; // la barre (chrono, « PARTIE TERMINÉE ») suit le niveau de la partie 2
         if (g.hintsLeft == null) g.hintsLeft = c.hints ?? 3;
         let hintA = null, msg = '', bump = false, view = level(g.p2.lv).ch, page = Math.floor((rankOf(g.p2.lv) - 1) / PAGE);
@@ -294,7 +304,7 @@
             if (p().finished || sh.paused) return false;
             const r = act(p(), a);
             if (!r.moved) { if (!quiet) { bump = true; draw(); } return false; }
-            hintA = null; msg = '';
+            track(a); hintA = null; msg = '';
             if (a === a.toUpperCase() && a !== 'x' && p().pull && !(S().pl > 0)) p().pull = false;
             if (p().over) msg = i18n('Trop de poussées : ↶ annule un pas, ↺ recommence le niveau.');
             if (p().finished) win();
@@ -313,14 +323,15 @@
         }
         function win() {
             sh.settle(); g.finished = true; const n = S().moves, lv = level(p().lv);
-            g.status = i18n('Niveau {n} réussi en {moves}', {n: `${lv.ch}-${rankOf(lv.id)}`, moves: api.plural(n, 'coup')});
-            const rec = Pl.records.add('cartons', recordKey(lv.id), 'w', {v: n, label: api.plural(n, 'coup'), low: true}, {g, id: recordKey(lv.id)});
+            g.status = cu ? i18n('« {name} » réussi en {moves}', {name: cu.name, moves: api.plural(n, 'coup')}) : i18n('Niveau {n} réussi en {moves}', {n: `${lv.ch}-${rankOf(lv.id)}`, moves: api.plural(n, 'coup')});
+            const rec = Pl.records.add('cartons', rk(lv.id), 'w', {v: n, label: api.plural(n, 'coup'), low: true}, {g, id: rk(lv.id)});
             msg = rec.newBest && rec.rec.w > 1 ? i18n('🏆 Nouveau record pour ce niveau : {n} pas !', {n}) : '';
+            cu?.onWin?.({moves: n, pushes: S().pushes + S().pulls, path: g.path || ''});
             api.sidebar?.();
         }
-        function doUndo() { if (!undo(p())) return; g.finished = !!p().finished; g.undos = (g.undos || 0) + 1; hintA = null; msg = ''; g.status = i18n('Partie en cours'); api.save(); api.sidebar?.(); draw(); }
+        function doUndo() { if (!undo(p())) return; untrack(); g.finished = !!p().finished; g.undos = (g.undos || 0) + 1; hintA = null; msg = ''; g.status = i18n('Partie en cours'); api.save(); api.sidebar?.(); draw(); }
         function setLevel(id) { sh.settle(); g.p2 = start(id); g.finished = false; view = level(g.p2.lv).ch; page = pageFor(view); hintA = null; msg = ''; g.ms = 0; g._rec = {}; g.status = i18n('Partie en cours'); api.save(); api.sidebar?.(); draw(); }
-        function doRestart() { if (!restart(p())) return; g.finished = !!p().finished; hintA = null; msg = ''; api.save(); draw(); }
+        function doRestart() { if (!restart(p())) return; track(null); g.finished = !!p().finished; hintA = null; msg = ''; api.save(); draw(); }
         function giveHint() {
             if (p().finished || !(g.hintsLeft > 0)) return;
             const h = hint(p());
@@ -331,8 +342,8 @@
             const s = S(), lv = level(p().lv), gl = E().goals(s);
             const done = gl.filter(({i, need}) => { const o = E().who(s, i); if (!o || o.k === 'p') return false; if (o.k === 'g') return need === '$'; const k = E().KINDS[s.boxes[o.n] & 7]; return need === '$' ? k === '$' || k === 'H' : k === need; }).length;
             const total = gl.length, ch = chapters().find(x => x.n === lv.ch), rank = rankOf(lv.id);
-            api.sub?.([i18n('Partie 2 · Salles spéciales'), `${ch ? chapterName(ch) : ''}`, i18n('Niveau {n} sur {total}', {n: rank, total: levelsOfChapter(lv.ch).length})].join(' · '));
-            const best = Pl.records.get('cartons', recordKey(lv.id))?.best?.v || 0;
+            api.sub?.(cu ? cu.sub : [i18n('Partie 2 · Salles spéciales'), `${ch ? chapterName(ch) : ''}`, i18n('Niveau {n} sur {total}', {n: rank, total: levelsOfChapter(lv.ch).length})].join(' · '));
+            const best = Pl.records.get('cartons', rk(lv.id))?.best?.v || 0;
             const status = p().finished ? `🎉 ${esc(i18n('Tous les cartons sont rangés !'))}` : sh.paused ? `⏸ ${esc(i18n('En pause'))}` : esc(i18n('{done} sur {total} emplacements remplis', {done, total}));
             host.innerHTML = `${sh.bar([{name: c.players?.[0]?.name || i18n('Joueur {n}', {n: 1}), color: c.players?.[0]?.color, on: !p().finished, score: s.moves, extra: best ? `<small>${esc(i18n('record {n}', {n: best}))}</small>` : ''}])}
               <div class="goose-game-layout jdf c2"><div class="goose-board-wrap jp-wrap">${sh.pauseHtml()}
@@ -344,10 +355,10 @@
                   ${msg ? `<p class="jp-newrec">${esc(msg)}</p>` : ''}
                   ${hintA && !p().finished ? `<p class="jpy-hint">💡 ${esc(stepText(hintA))}</p>` : ''}
                   <p class="jf-small">${esc(i18n('{n} pas · {p} poussées', {n: s.moves, p: s.pushes}))}${s.pulls ? ` · ${esc(i18n('{n} tirages', {n: s.pulls}))}` : ''}</p>
-                  <div class="jdf-acts">${p().finished && nextId(lv.id) ? `<button type="button" class="button small" data-c2-next>${esc(i18n('Niveau suivant'))} ▶</button>` : ''}<button type="button" class="button small secondary" data-c2-restart ${s.moves || s.pulls ? '' : 'disabled'}>↺ ${esc(i18n('Recommencer le niveau'))}</button>${opts.onPart1 ? `<button type="button" class="button small secondary" data-c2-part1>📦 ${esc(i18n('Partie 1 · Classique'))}</button>` : ''}${opts.onPart3 ? `<button type="button" class="button small secondary" data-c2-part3>📦 ${esc(i18n('Partie 3 · {n}', {n: '2 450'}))}</button>` : ''}</div>
-                  ${chaptersHtml(view, solved)}
-                  ${levelsHtml(view, lv.id, solved, page)}
-                  ${Pl.records.html('cartons', recordKey(lv.id), i18n('Niveau {n}', {n: `${lv.ch}-${rank}`}))}
+                  <div class="jdf-acts">${!cu && p().finished && nextId(lv.id) ? `<button type="button" class="button small" data-c2-next>${esc(i18n('Niveau suivant'))} ▶</button>` : ''}<button type="button" class="button small secondary" data-c2-restart ${s.moves || s.pulls ? '' : 'disabled'}>↺ ${esc(i18n('Recommencer le niveau'))}</button>${cu ? `<button type="button" class="button small secondary" data-c2-back>${esc(cu.backLabel)}</button>` : ''}${!cu && opts.onPart1 ? `<button type="button" class="button small secondary" data-c2-part1>📦 ${esc(i18n('Partie 1 · Classique'))}</button>` : ''}${!cu && opts.onPart3 ? `<button type="button" class="button small secondary" data-c2-part3>📦 ${esc(i18n('Partie 3 · {n}', {n: '2 450'}))}</button>` : ''}</div>
+                  ${cu ? '' : chaptersHtml(view, solved)}
+                  ${cu ? '' : levelsHtml(view, lv.id, solved, page)}
+                  ${Pl.records.html('cartons', rk(lv.id), cu ? cu.name : i18n('Niveau {n}', {n: `${lv.ch}-${rank}`}))}
                   <p class="muted jf-small">${esc(i18n('Flèches, glisser du doigt ou clic sur une case. Maj + flèche tire (🛒), Tab change d’archiviste (👥). ⌘Z annule, H un conseil, Échap pause.'))}</p></aside></div>`;
             sh.bind(); bump = false;
             const sig = {signal: api.signal}, board = host.querySelector('.c2-board');
@@ -357,6 +368,7 @@
             host.querySelectorAll('[data-c2-ch]').forEach(b => b.addEventListener('click', () => { view = Number(b.dataset.c2Ch); page = pageFor(view); draw(); host.querySelector(`[data-c2-ch="${view}"]`)?.focus(); }, sig));
             host.querySelector('[data-c2-next]')?.addEventListener('click', () => setLevel(nextId(lv.id)), sig);
             host.querySelector('[data-c2-restart]')?.addEventListener('click', doRestart, sig);
+            host.querySelector('[data-c2-back]')?.addEventListener('click', () => cu.onBack?.(), sig);
             host.querySelector('[data-c2-swap]')?.addEventListener('click', () => go('x'), sig);
             host.querySelector('[data-c2-pull]')?.addEventListener('click', () => { p().pull = !p().pull; draw(); }, sig);
             host.querySelector('[data-c2-part1]')?.addEventListener('click', () => opts.onPart1(), sig);

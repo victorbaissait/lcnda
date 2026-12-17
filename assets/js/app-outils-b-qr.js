@@ -7,6 +7,8 @@
  *    jsQR (assets/vendor/jsqr, Apache-2.0, chargé à la demande) pour les QR seulement, et c'est dit clairement pour les codes-barres.
  *    Résultats : ⧉ copier, ↗ ouvrir le lien (bouton explicite, adresses http / https seulement), 📝 garder en note.
  *    La caméra n'est jamais enregistrée ; rien n'est envoyé ; elle s'éteint à la fermeture de la fenêtre.
+ *    openLireQr({onText, useLabel}) : un autre écran demande le texte lu (ex. 🛠 Atelier de niveaux) : chaque résultat a alors
+ *    un bouton « ✓ Utiliser » qui le lui rend et ferme la fenêtre.
  */
 (() => {
     'use strict';
@@ -98,7 +100,7 @@
     }
     ext.outilsB = Object.assign(ext.outilsB || {}, {openQr, readCodes, loadJsQR});
     const FMT = {qr_code: 'QR code', ean_13: 'EAN-13', ean_8: 'EAN-8', upc_a: 'UPC-A', upc_e: 'UPC-E', code_128: 'Code 128', code_39: 'Code 39', code_93: 'Code 93', codabar: 'Codabar', itf: 'ITF', data_matrix: 'Data Matrix', aztec: 'Aztec', pdf417: 'PDF417'};
-    async function openLireQr() {
+    async function openLireQr({onText = null, useLabel = ''} = {}) {
         const {T, esc, dialog, copy, saveNote, toast, dropZone, ro} = B();
         const det = await nativeDetector(), camOk = !!navigator.mediaDevices?.getUserMedia;
         const body = `<p class="ob-sub">${esc(T('Une plaque de tombe récente, un cartel de musée, une étiquette d’archives… La caméra n’est jamais enregistrée, rien n’est envoyé.'))}</p>
@@ -117,8 +119,8 @@
                 list.forEach(r => { if (seen.has(r.text)) return; seen.add(r.text);
                     const link = /^https?:\/\/[^\s]+$/i.test(r.text.trim()) ? r.text.trim() : '', host = link ? (() => { try { return new URL(link).hostname; } catch (_) { return ''; } })() : '';
                     const li = document.createElement('li'); li.innerHTML = `<div class="ob-pc">${esc(FMT[r.format] || r.format)}</div><div class="ob-val">${esc(r.text)}</div><div class="ob-row">
-                        <button type="button" class="button small secondary" data-r="copy">⧉ ${esc(T('Copier'))}</button>${link && host ? `<button type="button" class="button small secondary" data-r="open" title="${esc(link)}">↗ ${esc(T('Ouvrir le lien ({site})', {site: host}))}</button>` : ''}${ro() ? '' : `<button type="button" class="button small secondary" data-r="note">📝 ${esc(T('Garder en note'))}</button>`}</div>`;
-                    li.addEventListener('click', e => { const a = e.target.closest('[data-r]')?.dataset.r; if (a === 'copy') copy(r.text); if (a === 'open') window.open(link, '_blank', 'noopener,noreferrer'); if (a === 'note') saveNote({title: T('{f} lu', {f: FMT[r.format] || 'Code'}), body: r.text}); });
+                        ${typeof onText === 'function' ? `<button type="button" class="button small" data-r="use">✓ ${esc(useLabel || T('Utiliser'))}</button>` : ''}<button type="button" class="button small secondary" data-r="copy">⧉ ${esc(T('Copier'))}</button>${link && host ? `<button type="button" class="button small secondary" data-r="open" title="${esc(link)}">↗ ${esc(T('Ouvrir le lien ({site})', {site: host}))}</button>` : ''}${ro() ? '' : `<button type="button" class="button small secondary" data-r="note">📝 ${esc(T('Garder en note'))}</button>`}</div>`;
+                    li.addEventListener('click', e => { const a = e.target.closest('[data-r]')?.dataset.r; if (a === 'use') { stop(); d.close?.(); onText(r.text); return; } if (a === 'copy') copy(r.text); if (a === 'open') window.open(link, '_blank', 'noopener,noreferrer'); if (a === 'note') saveNote({title: T('{f} lu', {f: FMT[r.format] || 'Code'}), body: r.text}); });
                     ul.prepend(li); });
             };
             root.querySelector('[data-ob-drop]').appendChild(dropZone({accept: 'image/*', text: T('🖼 Ou glisse ici une photo du code, ou choisis-la'), onFiles: async ([f]) => {

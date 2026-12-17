@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1078 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1080 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -2723,6 +2723,14 @@ On the home screen, “📅 Take up the daily challenge”: a seed drawn from th
 ### ☢ The bunker: where can I see my achievements and my best games?
 
 The bunker is hidden in the archive room (photo lab, three clicks on the red lamp). On its home screen, or in the game (⋯ at the top, and at the end of a game): “🏆 Achievements and records”. About thirty achievements (hold out 30 days, ten inhabitants, no deaths, build everything, a winter without a stove, a birth, fend off 3 raids, all the plans found, ten items made, one per scenario won…), some hidden (“?”) until you earn them. Each achievement earned is announced at the bottom left and keeps its date; a table shows the best games (days held, inhabitants, scenario, difficulty). Everything stays on this computer, never in the database.
+
+### How do I create my own level?
+
+Open the Game, choose “📦 Archive box pusher”, then “🛠 Level workshop”. Choose the rules (Part 1, 2 or 3: the palette only has that part’s elements), then draw with ✏️ the pencil, 🧽 the eraser, ▭ the wall rectangle and 🪣 fill; ↶ ↷, ⟳ rotate, ⇋ mirror and ⤡ the size (from 5 × 5 to 25 × 25). “🎲 Random starting point” gives an empty room to fill with boxes. The live checks say what is missing (an archivist, as many boxes as spots, a closed room, a box stuck in a corner…). Then “▶ Play it myself”: when you finish it, it is “✓ Checked by you”; changing it clears the check. “🔍 Look for a solution” runs the game’s solver (⏹ to stop it) and ⭐ estimates the difficulty. Everything is kept in “📂 My levels”.
+
+### How do I share a level?
+
+Only checked levels can be shared. In “📂 My levels”, “📤 Share” gives: 🔤 a code to copy (PC1-…, it fits in a text message or an email), ▦ a QR code to scan, ⤓ a “levels” file (one level or all of them, with the family records) and 🖨 Print the grid to play on paper. On the other side: “⤒ Add a received level” (paste the code, 📷 read the QR code or drop the file); the level is checked and arrives “checked by its author”. Nothing goes over the Internet. Family sharing does not carry levels: it only sends records.
 
 ### ☢ The bunker: how do I play with my ancestors in 1709, 1720, 1870, 1910 or 1940?
 
