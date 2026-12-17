@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Éditeur de code du site</title>
+<meta name="claude:search" content="Maquette des ajouts à l'éditeur de code HTML, CSS et JavaScript d'un outil de création de site web familial : plusieurs curseurs, replier le code, console de l'aperçu, recherche dans tous les fichiers, complétion avec ses propres classes, et des blocs de diagrammes écrits en texte (Mermaid, Vega-Lite).">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--ink:#111;--paper:#fff;--card:#fff;--muted:#555;--blue:#2f6fde;--ok:#1d7a3a;--bad:#c0392b;--line:2px solid #111;--code:#f6f6f2;--kw:#8a2be2;--str:#1d7a3a;--tag:#2f6fde;--com:#888}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--ok:#5fcf86;--bad:#ff8a7a;--line:2px solid #f2f2f2;--code:#111318;--kw:#c79bff;--str:#5fcf86;--tag:#7aa7ff;--com:#8a8f99}}
+:root[data-theme="dark"]{--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--ok:#5fcf86;--bad:#ff8a7a;--line:2px solid #f2f2f2;--code:#111318;--kw:#c79bff;--str:#5fcf86;--tag:#7aa7ff;--com:#8a8f99}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 8px}.muted{color:var(--muted)}
+.card{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:14px;margin:12px 0}
+.btn{display:inline-block;border:var(--line);background:var(--card);color:var(--ink);font-weight:700;padding:4px 8px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 70px;border:var(--line);background:var(--code);font:13px/20px ui-monospace,Menlo,monospace}
+.lines{overflow-x:auto;padding:6px 0}.ln{display:grid;grid-template-columns:34px 16px minmax(0,1fr);white-space:pre}.ln i{font-style:normal;color:var(--com);text-align:right;padding-right:6px}.ln u{text-decoration:none;color:var(--muted);cursor:default}
+.k{color:var(--kw)}.s{color:var(--str)}.t{color:var(--tag)}.c{color:var(--com)}.cur{border-left:2px solid var(--blue);margin-left:-1px}
+.mini{border-left:1px solid rgba(127,127,127,.4);padding:6px 4px;display:grid;gap:2px;align-content:start}.mini b{display:block;height:3px;background:rgba(127,127,127,.45)}.mini b.v{background:var(--blue)}
+.err{background:rgba(192,57,43,.14)}
+.con{border:var(--line);border-top:0;font:12px/18px ui-monospace,monospace;padding:6px 8px;background:var(--card)}
+.con div{border-top:1px solid rgba(127,127,127,.3);padding:2px 0}.con div:first-child{border-top:0;font:700 13px system-ui}
+.e{color:var(--bad)}
+.tabs{display:flex;flex-wrap:wrap;border:var(--line);border-bottom:0;width:fit-content;max-width:100%}.tabs span{padding:4px 10px;border-right:var(--line);font-size:13px;font-weight:700}.tabs span:last-child{border-right:0}.tabs .on{background:var(--ink);color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.it{border:var(--line);padding:10px;background:var(--card);position:relative}
+.it b{display:block;padding-right:62px}.tag{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;border:1px solid currentColor;padding:0 4px}
+.new .tag{color:var(--blue)}.ex .tag{color:var(--ok)}.pa .tag{color:#b8860b}
+.pc{font-size:13px;margin-top:4px}.pc .p{color:var(--ok)}.pc .n{color:var(--bad)}
+.ann{border-left:4px solid var(--blue);padding:4px 10px;margin:8px 0;font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.dg{border:var(--line);background:var(--card);padding:10px;display:grid;place-items:center}
+pre.src{margin:0;border:var(--line);background:var(--code);padding:8px;font:12px/18px ui-monospace,monospace;overflow-x:auto}
+@media (max-width:760px){.two{grid-template-columns:1fr}.ed{grid-template-columns:1fr}.mini{display:none}}
+</style></head><body><div class="wrap">
+
+<h1>💻 L'éditeur de code du site : vers un vrai éditeur</h1>
+<p class="muted">Maquette. L'éditeur a déjà beaucoup : coloration, numéros de ligne, complétion, Emmet, chercher-remplacer, onglets, deux fichiers côte à côte, versions avec retour arrière, aperçu ↔ code, tailles d'écran, export ZIP et publication. <b>9 bugs viennent d'être corrigés.</b> Voici ce qui manque encore, sans rien enlever. Code d'exemple inventé.</p>
+
+<h2>1 · À quoi il ressemblerait</h2>
+<div class="tabs"><span class="on">index.html</span><span>style.css</span><span>script.js</span></div>
+<div class="ed">
+ <div class="lines">
+  <div class="ln"><i>1</i><u>▾</u><span><span class="t">&lt;section</span> <span class="k">class</span>=<span class="s">"famille"</span><span class="t">&gt;</span></span></div>
+  <div class="ln"><i>2</i><u></u><span>  <span class="t">&lt;h2&gt;</span>Les <span class="cur"></span>VALOMBRE<span class="t">&lt;/h2&gt;</span></span></div>
+  <div class="ln"><i>3</i><u>▸</u><span>  <span class="t">&lt;ul</span> <span class="k">class</span>=<span class="s">"liste"</span><span class="t">&gt;</span><span class="c"> … 12 lignes repliées</span></span></div>
+  <div class="ln"><i>16</i><u></u><span>  <span class="t">&lt;p&gt;</span>Branche des <span class="cur"></span>VALOMBRE de Lyon<span class="t">&lt;/p&gt;</span></span></div>
+  <div class="ln err"><i>17</i><u></u><span>  <span class="t">&lt;img</span> <span class="k">src</span>=<span class="s">"maison.jpg"</span><span class="t">&gt;</span>   <span class="c">⚠ texte de remplacement (alt) manquant</span></span></div>
+  <div class="ln"><i>18</i><u></u><span><span class="t">&lt;/section&gt;</span></span></div>
+ </div>
+ <div class="mini"><b></b><b class="v"></b><b class="v"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+</div>
+<div class="con"><div>🧾 Console de l'aperçu</div><div class="e">✗ script.js ligne 12 : « galerie » n'existe pas (cliquer pour y aller)</div><div>ℹ 3 photos chargées</div></div>
+<p class="muted" style="font-size:13px">Deux curseurs (lignes 2 et 16), un bloc replié (ligne 3), la mini-carte à droite, l'erreur soulignée, la console sous l'éditeur.</p>
+
+<h2>2 · Ce qu'on peut ajouter</h2>
+<div class="grid">
+ <div class="it new"><span class="tag">nouveau</span><b>🖱 Plusieurs curseurs</b>Alt + clic, ou ⌘D qui ajoute un curseur à chaque mot pareil : on écrit partout à la fois.</div>
+ <div class="it new"><span class="tag">nouveau</span><b>▾ Replier le code</b>Un triangle devant chaque bloc pour le cacher le temps de travailler ailleurs.</div>
+ <div class="it new"><span class="tag">nouveau</span><b>🗺 Mini-carte</b>Le fichier en tout petit à droite, pour s'y repérer et sauter d'un endroit à l'autre.</div>
+ <div class="it new"><span class="tag">nouveau</span><b>🧾 Console de l'aperçu</b>Les erreurs et messages des scripts du site, affichés sous l'éditeur, avec un clic pour aller à la ligne.</div>
+ <div class="it new"><span class="tag">nouveau</span><b>🔎 Chercher dans tous les fichiers</b>Et remplacer partout d'un coup (avec ↶).</div>
+ <div class="it pa"><span class="tag">à compléter</span><b>💡 Complétion avec ses propres noms</b>Les classes, identifiants, couleurs (variables CSS) et fonctions déjà écrits dans le site sont proposés.</div>
+ <div class="it pa"><span class="tag">à compléter</span><b>🩺 Vérification en direct</b>En plus des balises : vraies erreurs JavaScript, propriétés CSS inconnues, contraste trop faible, titres dans le désordre.</div>
+ <div class="it new"><span class="tag">nouveau</span><b>🧩 Morceaux tout prêts</b>Une carte, une galerie, un formulaire de contact, un menu : à insérer d'un clic, et ses propres morceaux à enregistrer.</div>
+ <div class="it pa"><span class="tag">à compléter</span><b>🎨 Couleurs et 🖼 images dans le code</b>Une pastille devant chaque couleur CSS (clic → le sélecteur de couleur de l'app) ; « 🖼 Insérer une image » de mes médias.</div>
+ <div class="it pa"><span class="tag">à compléter</span><b>🕘 Comparer deux versions</b>Les versions existent ; on ajoute la comparaison ligne à ligne (ajouté en vert, retiré en rouge).</div>
+ <div class="it new"><span class="tag">nouveau</span><b>⚙️ Confort</b>Taille du texte, retour à la ligne automatique, thèmes de couleurs de l'éditeur, raccourcis réglables.</div>
+ <div class="it pa"><span class="tag">à compléter</span><b>📝 Pages en Markdown</b>Écrire une page en texte simple (titres avec #, listes avec -) : affichée comme une vraie page.</div>
+ <div class="it pa"><span class="tag">à compléter</span><b>⤒ Ouvrir un site en ZIP</b>L'export ZIP existe ; on ajoute l'import.</div>
+ <div class="it new"><span class="tag">nouveau</span><b>👀 Lecture seule</b>Pour les invités : ils voient le code sans pouvoir le changer.</div>
+</div>
+
+<h2>3 · Comment le faire : un choix à faire</h2>
+<div class="grid">
+ <div class="it"><b>A · Prendre CodeMirror (libre, MIT)</b> (proposé)<br>L'éditeur libre utilisé par beaucoup d'outils en ligne. On garde tout ce qui existe (Emmet, raccourcis, vérifications, aperçu ↔ code) par-dessus.
+  <div class="pc"><span class="p">✓ plusieurs curseurs, replier, très gros fichiers, retour à la ligne : solides d'un coup</span> · <span class="n">✗ un gros changement à bien tester (≈ 400 Ko de plus)</span></div></div>
+ <div class="it"><b>B · Continuer l'éditeur maison</b><br>On ajoute les fonctions une à une à l'éditeur actuel.
+  <div class="pc"><span class="p">✓ rien de nouveau à apprendre, léger</span> · <span class="n">✗ plusieurs curseurs et replier y sont très difficiles</span></div></div>
+</div>
+
+<h2>4 · Les diagrammes écrits en texte (ton idée)</h2>
+<p class="muted">Un bloc « 📈 Diagramme en code » qu'on glisse dans une page du site, comme une image. On écrit à gauche, on voit à droite. Rien ne s'exécute : ce sont des descriptions, donc pas de code dangereux.</p>
+<div class="two">
+ <div><pre class="src">flowchart TD
+  A[Jean VALOMBRE] --&gt; B[Marie]
+  A --&gt; C[Paul]
+  C --&gt; D[Louise]</pre></div>
+ <div class="dg"><svg viewBox="0 0 220 150" width="220" height="150" role="img" aria-label="Exemple de schéma"><g font-size="11" font-family="system-ui" fill="currentColor" stroke="currentColor"><rect x="60" y="6" width="100" height="26" fill="none"/><text x="110" y="23" text-anchor="middle" stroke="none">Jean VALOMBRE</text><line x1="110" y1="32" x2="55" y2="62"/><line x1="110" y1="32" x2="165" y2="62"/><rect x="20" y="62" width="70" height="24" fill="none"/><text x="55" y="78" text-anchor="middle" stroke="none">Marie</text><rect x="130" y="62" width="70" height="24" fill="none"/><text x="165" y="78" text-anchor="middle" stroke="none">Paul</text><line x1="165" y1="86" x2="165" y2="112"/><rect x="130" y="112" width="70" height="24" fill="none"/><text x="165" y="128" text-anchor="middle" stroke="none">Louise</text></g></svg></div>
+</div>
+<div class="grid" style="margin-top:10px">
+ <div class="it"><b>Mermaid</b> (MIT) — schémas, organigrammes, frises, étapes
+  <div class="pc"><span class="p">✓ très répandu (GitHub, GitLab, Notion le lisent), facile à écrire</span> · <span class="n">✗ peu fait pour les graphiques de chiffres</span></div></div>
+ <div class="it"><b>Vega-Lite</b> (BSD-3) — graphiques de données
+  <div class="pc"><span class="p">✓ la référence en dataviz (Altair en Python, Jupyter)</span> · <span class="n">✗ s'écrit en JSON, moins lisible</span></div></div>
+ <div class="it"><b>Graphviz (DOT)</b> (libre) — graphes et arbres
+  <div class="pc"><span class="p">✓ très ancien et solide, bon pour les grands réseaux</span> · <span class="n">✗ plus austère, plus lourd (WebAssembly)</span></div></div>
+</div>
+<p class="ann">Les données de l'arbre peuvent remplir le diagramme (« ⤓ Insérer mes naissances par décennie »), jamais celles des vivants ni du confidentiel. Le diagramme est figé en image dans le site exporté : le visiteur n'a rien à charger.</p>
+<p class="muted" style="font-size:14px">Plus tard, si tu veux : Python dans le navigateur (Pyodide, libre, mais ≈ 10 Mo et à isoler), et un bloc « HTML libre » isolé. Pas dans ce premier lot.</p>
+
+</div></body></html>
