@@ -343,7 +343,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             // les réglages « genealogie-… » suivent la base : l'usage et le thème y sont écrits avant d'ouvrir la page
             await post({ set: { 'genealogie-usage': JSON.stringify({ usages: usage, start: 'last' }), 'genealogie-menu-hidden': '[]', 'genealogie-menu-successoral': '1', ...(dark ? { 'genealogie-design': JSON.stringify({ preset: 'dark' }) } : {}) }, remove: [...(dark ? [] : ['genealogie-design']), 'genealogie-custom-tabs', 'genealogie-menu-order', 'genealogie-menu-added', 'genealogie-menu-plus', 'genealogie-menu-documents'] }, 'save_settings');
             const ctx = await browser.newContext({ viewport: { width: w0, height: h0 }, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light', ...more });
-            await ctx.addInitScript(([dk, us]) => { try { if (!sessionStorage.getItem('t-init')) { sessionStorage.setItem('t-init', '1'); if (dk) localStorage.setItem('genealogie-design', JSON.stringify({preset: 'dark'})); localStorage.setItem('genealogie-usage', JSON.stringify({usages: us, start: 'last'})); localStorage.setItem('genealogie-menu-successoral', '1'); localStorage.setItem('genealogie-menu-hidden', '[]'); localStorage.setItem('lcnda-succ-view', '"cases"'); localStorage.removeItem('lcnda-succ-chrono'); } } catch (_) {} }, [dark, usage]);
+            await ctx.addInitScript(([dk, us]) => { try { if (!sessionStorage.getItem('t-init')) { sessionStorage.setItem('t-init', '1'); if (dk) localStorage.setItem('genealogie-design', JSON.stringify({preset: 'dark'})); localStorage.setItem('genealogie-usage', JSON.stringify({usages: us, start: 'last'})); localStorage.setItem('genealogie-menu-successoral', '1'); localStorage.setItem('genealogie-menu-hidden', '[]'); localStorage.setItem('lcnda-succ-view', '"cases"'); localStorage.removeItem('genealogie-succ-chrono'); } } catch (_) {} }, [dark, usage]);
             const pg = await ctx.newPage(); const errs = [];
             pg.on('pageerror', e => errs.push('pageerror ' + e.message)); pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|tile\.openstreetmap|ERR_|net::/.test(m.text())) errs.push('console ' + m.text()); });
             pg.on('dialog', d => d.dismiss());
@@ -425,7 +425,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 assert.ok(await pg.$('.succ-page [data-succ-chrono="stop"]'));
                 await succTab(pg, 'pieces'); await pg.waitForTimeout(300);
                 // on fait comme si 1 h 05 étaient passées
-                await pg.evaluate(() => { const st = JSON.parse(localStorage.getItem('lcnda-succ-chrono')); st.start = Date.now() - 65 * 60000; localStorage.setItem('lcnda-succ-chrono', JSON.stringify(st)); localStorage.setItem('lcnda-succ-chrono-act', String(Date.now())); });
+                await pg.evaluate(() => { const st = JSON.parse(localStorage.getItem('genealogie-succ-chrono')); st.start = Date.now() - 65 * 60000; localStorage.setItem('genealogie-succ-chrono', JSON.stringify(st)); localStorage.setItem('lcnda-succ-chrono-act', String(Date.now())); });
                 await pg.waitForTimeout(1200); await pg.locator('.succ-page .page-header').scrollIntoViewIfNeeded(); await shot(pg, 'chrono-1440');
                 await pg.click('.succ-page [data-succ-chrono="stop"]'); await pg.waitForSelector('dialog[open] .succ-chrono-note');
                 assert.equal(await pg.inputValue('dialog[open] [name=h]'), '1'); assert.equal(await pg.inputValue('dialog[open] [name=m]'), '05');
@@ -441,7 +441,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 assert.equal((await get('get', { id: A })).fees.filter(x => x.source === 'chrono').length, 0, '↶ Annuler');
                 // pause toute seule
                 await pg.click('[data-succ-chrono="start"]'); await pg.waitForSelector('#succ-chrono-float');
-                await pg.evaluate(() => { const st = JSON.parse(localStorage.getItem('lcnda-succ-chrono')); st.start = Date.now() - 30 * 60000; localStorage.setItem('lcnda-succ-chrono', JSON.stringify(st)); localStorage.setItem('lcnda-succ-chrono-act', String(Date.now() - 11 * 60000)); });
+                await pg.evaluate(() => { const st = JSON.parse(localStorage.getItem('genealogie-succ-chrono')); st.start = Date.now() - 30 * 60000; localStorage.setItem('genealogie-succ-chrono', JSON.stringify(st)); localStorage.setItem('lcnda-succ-chrono-act', String(Date.now() - 11 * 60000)); });
                 await pg.evaluate(() => { const ws = document.getElementById('workspace'); ws.dispatchEvent(new Event('noop')); });
                 await pg.waitForFunction(() => /Rien touché depuis 10 min/.test(document.getElementById('succ-chrono-float')?.textContent || ''), null, { timeout: 5000 }).catch(async () => {
                     // un geste de la souris pendant l'essai a pu remettre l'activité : on la recule encore
@@ -449,7 +449,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 });
                 await pg.click('#succ-chrono-float [data-succ-chrono="stop"]').catch(() => {});
                 await pg.keyboard.press('Escape');
-                await pg.evaluate(() => localStorage.removeItem('lcnda-succ-chrono'));
+                await pg.evaluate(() => localStorage.removeItem('genealogie-succ-chrono')); await pg.waitForTimeout(2000); // « genealogie-succ-chrono » suit la base : laisser partir l'effacement avant de fermer
                 assert.deepEqual(errs, []); await ctx.close();
             });
             await t('navigateur 1440 : 🔔 la cloche — pastille (retards + aujourd’hui), panneau, autre généalogie, ✓ fait avec ↶ Annuler', async () => {
@@ -590,7 +590,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                     await pg.locator('.succ-npreview .succ-chain').first().scrollIntoViewIfNeeded(); await shot(pg, `chaine-${tag}`);
                     await succTab(pg, 'contacts'); await pg.click('[data-succ-serial]'); await pg.waitForSelector('dialog[open] .succ-serial'); await pg.click('dialog[open] [data-succ-sview="preview"]'); await noSide(pg); await shot(pg, `serie-${tag}`);
                     await pg.keyboard.press('Escape');
-                    await pg.evaluate(() => localStorage.removeItem('lcnda-succ-chrono'));
+                    await pg.evaluate(() => localStorage.removeItem('genealogie-succ-chrono')); await pg.waitForTimeout(2000); // « genealogie-succ-chrono » suit la base : laisser partir l'effacement avant de fermer
                     assert.equal(await xss(pg), undefined); assert.deepEqual(errs, []); await ctx.close();
                 });
             }

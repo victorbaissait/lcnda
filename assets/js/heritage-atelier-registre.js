@@ -205,7 +205,7 @@
         }
         function noteDialog(y) {
             const p = (st.d.peaks || []).find(x => x.year === y), dflt = p?.events?.[0] ? `${y}, ${p.events[0].title}` : `${y}, `;
-            ext.openDialog({eyebrow: i18n('REGISTRE'), title: `✎ ${i18n('Noter dans le registre')}`, submitLabel: i18n('Noter'),
+            ext.openDialog({eyebrow: i18n('REGISTRE'), title: `✎ ${i18n('Noter dans le registre')}`, submitLabel: i18n('Enregistrer'),
                 body: `<label class="atr-f"><span>${esc(i18n('La remarque (gardée avec ce registre)'))}</span><input name="t" maxlength="300" value="${esc(dflt)}"></label>`,
                 onSubmit: async f => {
                     const t = f.querySelector('[name=t]').value.trim(); if (!t) { UI().fail?.(f.querySelector('[name=t]'), i18n('Écris la remarque.')); return false; }

@@ -373,7 +373,7 @@ function qp_direct(PDO $pdo, string $q, int $personId = 0): ?array
     $isLost = $isHeirs && preg_match('/ (introuvables?|pas trouves?|perdus?|qu on ne trouve pas) /', $t);
     if ($isHeirs || $isLate || $isNoAnswer || $isPieces || $isLost) {
         if (function_exists('succ_kiosk') && succ_kiosk()) { throw $notUnderstood(); }
-        if (!$succ()) { return qm_answer([i18n_t('dossiers de succession')], i18n_t('Aucun dossier de succession dans cette généalogie.'), ['open' => [['kind' => 'succ_list', 'label' => i18n_t('⚖️ Dossiers de succession')]]]); }
+        if (!$succ()) { return qm_answer([i18n_t('dossiers de succession')], i18n_t('Aucun dossier de succession dans cette généalogie.'), ['open' => [['kind' => 'succ_list', 'label' => i18n_t('⚖️ Recherche d’héritiers')]]]); }
         $u = [i18n_t('dossiers de succession')];
         if ($isNoAnswer) {
             $rows = []; $ids = []; $cases = [];
@@ -384,14 +384,14 @@ function qp_direct(PDO $pdo, string $q, int $personId = 0): ?array
                     if ($c['person_id']) { $ids[] = (int) $c['person_id']; } $cases[(int) $c['succ_case_id']] = true;
                 }
             } catch (Throwable $_) {}
-            $open = count($cases) === 1 ? [['kind' => 'succ_case', 'id' => array_key_first($cases), 'label' => i18n_t('Ouvrir le dossier')]] : [['kind' => 'succ_list', 'label' => i18n_t('⚖️ Dossiers de succession')]];
+            $open = count($cases) === 1 ? [['kind' => 'succ_case', 'id' => array_key_first($cases), 'label' => i18n_t('Ouvrir le dossier')]] : [['kind' => 'succ_list', 'label' => i18n_t('⚖️ Recherche d’héritiers')]];
             return qm_answer(array_merge($u, [i18n_t('courriers sans réponse')]), $rows ? i18n_t('Courriers aux héritiers sans réponse : {n}.', ['n' => count($rows)]) : i18n_t('Aucun courrier de dossier n’attend de réponse.'), ['ids' => array_values(array_unique($ids)), 'rows' => qm_rows($rows, 50), 'open' => $open]);
         }
         if ($isLate) {
             $late = array_values(array_filter(succ_list($pdo), static fn($c) => $c['late'] > 0 && !in_array($c['state'], ['clos', 'archive'], true)));
             $rows = array_map(static fn($c) => [$c['deceased_id'] ? [$c['deceased_id']] : [], qp_case_label($c) . ($c['deceased'] !== '' ? ' · ' . $c['deceased'] : ''), i18n_t('{n} en retard', ['n' => $c['late']])], $late);
             return qm_answer(array_merge($u, [i18n_t('échéances en retard')]), $late ? i18n_t('Dossiers avec des échéances en retard : {n}.', ['n' => count($late)]) : i18n_t('Aucun dossier n’a d’échéance en retard.'),
-                ['rows' => qm_rows($rows, 50), 'open' => [['kind' => 'succ_list', 'label' => i18n_t('⚖️ Dossiers de succession')], ['kind' => 'semaine', 'label' => i18n_t('🗓 Ma semaine')]]]);
+                ['rows' => qm_rows($rows, 50), 'open' => [['kind' => 'succ_list', 'label' => i18n_t('⚖️ Recherche d’héritiers')], ['kind' => 'semaine', 'label' => i18n_t('🗓 Ma semaine')]]]);
         }
         // un défunt cité, sinon tous les dossiers ouverts
         $who = qp_find_person($pdo, $q);
@@ -410,11 +410,11 @@ function qp_direct(PDO $pdo, string $q, int $personId = 0): ?array
                 $ans = $rows ? i18n_t('Héritiers introuvables ou qui ne répondent pas : {n}.', ['n' => count($rows)]) : i18n_t('Aucun héritier noté introuvable ou sans réponse.');
                 $lab = i18n_t('héritiers introuvables');
             }
-            $open = count($cases) === 1 ? [['kind' => 'succ_case', 'id' => array_key_first($cases), 'label' => i18n_t('Ouvrir le dossier')]] : [['kind' => 'succ_list', 'label' => i18n_t('⚖️ Dossiers de succession')]];
+            $open = count($cases) === 1 ? [['kind' => 'succ_case', 'id' => array_key_first($cases), 'label' => i18n_t('Ouvrir le dossier')]] : [['kind' => 'succ_list', 'label' => i18n_t('⚖️ Recherche d’héritiers')]];
             return qm_answer(array_merge($u, [$lab]), $ans, ['ids' => $ids, 'rows' => qm_rows($rows, 50), 'open' => $open]);
         }
         // « les héritiers de X » : le dernier calcul du dossier (snapshot) ; le calcul lui-même reste dans le dossier
-        if (!$who) { return qm_answer($u, i18n_t('De qui ? Écris par exemple « les héritiers de Jean Dupont ».'), ['open' => [['kind' => 'succ_list', 'label' => i18n_t('⚖️ Dossiers de succession')]]]); }
+        if (!$who) { return qm_answer($u, i18n_t('De qui ? Écris par exemple « les héritiers de Jean Dupont ».'), ['open' => [['kind' => 'succ_list', 'label' => i18n_t('⚖️ Recherche d’héritiers')]]]); }
         $pid = (int) $who['id']; $name = question_person_name($pdo, $pid);
         $u = [i18n_t('héritiers de {name}', ['name' => $name])];
         $c = qp_succ_case_of($pdo, $pid);

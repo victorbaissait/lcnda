@@ -454,7 +454,7 @@
     const NEWT = [
         {key: 'life', icon: '🧭', label: 'Frise d’une vie', hint: 'Naissance → décès d’une personne, ses actes, ses lieux ; trous en ❓.', ask: 'person'},
         {key: 'cousins', icon: '🌿', label: 'Arbre des cousins', hint: 'Un couple d’ancêtres, enfants, petits-enfants : cousins germains côte à côte.', ask: 'person'},
-        {key: 'hyp', icon: '⚖️', label: 'Hypothèses pour / contre', hint: 'Une hypothèse, deux colonnes, chaque indice avec un poids (1 à 3).', ask: ''},
+        {key: 'hyp', icon: '🤔', label: 'Hypothèses pour / contre', hint: 'Une hypothèse, deux colonnes, chaque indice avec un poids (1 à 3).', ask: ''},
         {key: 'photo', icon: '📷', label: 'Qui est sur la photo ?', hint: 'La photo au centre, un numéro par visage, une note par numéro.', ask: ''},
         {key: 'migr', icon: '🧳', label: 'Migrations d’une famille', hint: 'La carte de la famille et chaque départ, avec l’année.', ask: 'person'},
         {key: 'plan', icon: '🗺', label: 'Plan de recherche', hint: 'Question · sources à voir · où · fait / à faire.', ask: ''},

@@ -182,7 +182,7 @@
     function cleanDoc(raw) {
         const d = raw && typeof raw === 'object' ? raw : {}, P = d.page || {}, M = P.margin || {};
         const out = {type: 'lcnda-mise-en-page', version: 1, title: String(d.title || '').slice(0, 200),
-            page: {w: clamp(P.w || 210, 30, 1500), h: clamp(P.h || 297, 30, 1500), facing: !!P.facing, margin: {t: clamp(M.t, 0, 300), b: clamp(M.b, 0, 300), i: clamp(M.i, 0, 300), o: clamp(M.o, 0, 300)}, columns: clamp(P.columns || 1, 1, 12), gutter: clamp(P.gutter, 0, 60), bleed: clamp(P.bleed, 0, 30), slug: clamp(P.slug, 0, 80), paper: paintOk(P.paper) ? P.paper : 'sw-paper', start: clamp(P.start || 1, 1, 9999)}};
+            page: {w: clamp(P.w || 210, 30, 1500), h: clamp(P.h || 297, 30, 1500), facing: !!P.facing, margin: {t: clamp(M.t, 0, 300), b: clamp(M.b, 0, 300), i: clamp(M.i, 0, 300), o: clamp(M.o, 0, 300)}, columns: clamp(P.columns || 1, 1, 12), gutter: clamp(P.gutter, 0, 60), bleed: clamp(P.bleed, 0, 30), slug: clamp(P.slug, 0, 80), paper: paintOk(P.paper) ? P.paper : 'sw-paper', start: clamp(P.start || 1, 1, 9999), ...fondOf(P)}};
         const idOk = v => /^[a-z0-9_-]{1,40}$/i.test(String(v || ''));
         out.swatches = (Array.isArray(d.swatches) ? d.swatches : []).filter(s => s && idOk(s.id)).slice(0, 300).map(s => s.type === 'grad'
             ? {id: s.id, name: String(s.name || 'Dégradé').slice(0, 60), type: 'grad', kind: s.kind === 'radial' ? 'radial' : 'linear', angle: clamp(s.angle, -360, 360), stops: (Array.isArray(s.stops) ? s.stops : []).filter(x => x && hexOk(x.c)).slice(0, 8).map(x => ({c: x.c, p: clamp(x.p, 0, 100)}))}
@@ -264,6 +264,19 @@
     /* ═════════════ Couleurs et dégradés ═════════════ */
     const swatch = (doc, id) => doc.swatches.find(s => s.id === id);
     function colorOf(doc, f, fallback = 'none') { if (!f || f === 'none') return fallback; if (hexOk(f)) return f; const s = swatch(doc, f); return s ? (s.type === 'grad' ? (s.stops[0]?.c || fallback) : s.c) : fallback; }
+    /** 🧩 le fond des pages : un du catalogue commun (app-fond-partout.js) par-dessus le papier ; fondP = la tuile d'un de Mes fonds, recopiée */
+    const FPl = () => window.LCNDA_FOND_PARTOUT || null;
+    const fondOf = P => (/^(fond:[a-z]{2,20}|perso:[a-z0-9]{4,24})$/.test(String(P.fond || '')) ? {fond: P.fond, ...(String(P.fond).startsWith('perso:') && P.fondP && typeof P.fondP === 'object' && typeof P.fondP.svg === 'string' && P.fondP.svg.length <= 16384 ? {fondP: {nom: String(P.fondP.nom || '').slice(0, 60), svg: P.fondP.svg, r: P.fondP.r && typeof P.fondP.r === 'object' ? {...P.fondP.r} : {}}} : {})} : {});
+    let LY_NOBG = false; // « Sans le fond (moins d'encre) » : à l'impression
+    /** le style du fond d'une page : le papier, et le motif du catalogue par-dessus */
+    function pageBg(doc) {
+        const paint = cssPaint(doc, doc.page.paper), FP = FPl();
+        if (LY_NOBG) return 'background:#ffffff';
+        if (!doc.page.fond || !FP?.ok(doc.page.fond)) return `background:${paint}`;
+        const c = FP.css(doc.page.fond, {base: hexOk(paint) ? paint : '#ffffff', perso: doc.page.fondP}); if (c.image === 'none') return `background:${paint}`;
+        const grad = !hexOk(paint) && paint !== 'transparent';
+        return esc(`background-color:${c.color};background-image:${c.image}${grad ? `, ${paint}` : ''};background-size:${c.size}${grad ? ', 100% 100%' : ''};background-repeat:${c.repeat}${grad ? ', no-repeat' : ''};background-position:0 0`);
+    }
     function cssPaint(doc, f) {
         if (!f || f === 'none') return 'transparent'; if (hexOk(f)) return f;
         const s = swatch(doc, f); if (!s) return 'transparent'; if (s.type !== 'grad') return s.c;
@@ -451,7 +464,7 @@
         const guides = ctx.print || ctx.preview ? '' : `<div class="ly-margins" style="left:${px(m.l)}px;top:${px(m.t)}px;right:${px(m.r)}px;bottom:${px(m.b)}px">${doc.page.columns > 1 ? Array.from({length: doc.page.columns - 1}, (_, k) => { const cw = (PS.w - m.l - m.r - doc.page.gutter * (doc.page.columns - 1)) / doc.page.columns; const x = (cw + doc.page.gutter) * (k + 1); return `<i style="left:${px(x - doc.page.gutter)}px;width:${px(doc.page.gutter)}px"></i>`; }).join('') : ''}</div>`;
         const items = ordered(doc, pg.items);
         const outer = ctx.print || ctx.preview ? '' : `${doc.page.bleed ? `<div class="ly-bleed" style="inset:-${px(doc.page.bleed)}px"></div>` : ''}${doc.page.slug ? `<div class="ly-slug" style="inset:-${px((doc.page.bleed || 0) + doc.page.slug)}px"></div>` : ''}`;
-        return `<div class="ly-page${isLeftPage(doc, i) ? ' is-left' : ''}" data-page="${i}" data-i18n-off style="width:${W}px;height:${H}px;background:${cssPaint(doc, doc.page.paper)}">${outer}${guides}${masterItems.map(it => itemHtml(doc, it, {...c, master: true, others: all})).join('')}${items.map(it => itemHtml(doc, it, {...c, others: all})).join('')}${ctx.annot?.size ? items.filter(it => ctx.annot.has(it.id)).map(it => `<span class="ly-cmark" style="left:${px(it.x + it.w) - 7}px;top:${Math.max(0, px(it.y) - 7)}px">${ctx.annot.get(it.id).join(',')}</span>`).join('') : ''}${ctx.print ? '' : `<span class="ly-pageno">${c.pageNo}${master ? ` · ${esc(master.name.split('-')[0])}` : ''}</span>`}</div>`;
+        return `<div class="ly-page${isLeftPage(doc, i) ? ' is-left' : ''}" data-page="${i}" data-i18n-off style="width:${W}px;height:${H}px;${pageBg(doc)}">${outer}${guides}${masterItems.map(it => itemHtml(doc, it, {...c, master: true, others: all})).join('')}${items.map(it => itemHtml(doc, it, {...c, others: all})).join('')}${ctx.annot?.size ? items.filter(it => ctx.annot.has(it.id)).map(it => `<span class="ly-cmark" style="left:${px(it.x + it.w) - 7}px;top:${Math.max(0, px(it.y) - 7)}px">${ctx.annot.get(it.id).join(',')}</span>`).join('') : ''}${ctx.print ? '' : `<span class="ly-pageno">${c.pageNo}${master ? ` · ${esc(master.name.split('-')[0])}` : ''}</span>`}</div>`;
     }
     /** Le titre du dernier chapitre (style « Chapitre ») commencé sur cette page ou avant : pour le titre courant {chapitre} */
     let chapCache = {sig: '', list: []};
@@ -462,7 +475,7 @@
     }
     function masterHtml(doc, m, ctx = {}) {
         const W = px(doc.page.w), H = px(doc.page.h), mm = doc.page.margin;
-        return `<div class="ly-page is-master" data-master="${esc(m.id)}" data-i18n-off style="width:${W}px;height:${H}px;background:${cssPaint(doc, doc.page.paper)}"><div class="ly-margins" style="left:${px(mm.o)}px;top:${px(mm.t)}px;right:${px(mm.i)}px;bottom:${px(mm.b)}px"></div>${ordered(doc, m.items).map(it => itemHtml(doc, it, {...ctx, pageNo: '#', pages: '#', title: doc.title || 'Titre', others: m.items})).join('')}<span class="ly-pageno">${esc(m.name)}</span></div>`;
+        return `<div class="ly-page is-master" data-master="${esc(m.id)}" data-i18n-off style="width:${W}px;height:${H}px;${pageBg(doc)}"><div class="ly-margins" style="left:${px(mm.o)}px;top:${px(mm.t)}px;right:${px(mm.i)}px;bottom:${px(mm.b)}px"></div>${ordered(doc, m.items).map(it => itemHtml(doc, it, {...ctx, pageNo: '#', pages: '#', title: doc.title || 'Titre', others: m.items})).join('')}<span class="ly-pageno">${esc(m.name)}</span></div>`;
     }
     /** Planches : en vis-à-vis, la première page seule à droite */
     function spreads(doc) {
@@ -1909,7 +1922,8 @@
             const d0 = docForExport(), W = d0.page.w, H = d0.page.h, BK = ext.layoutBooklet, open = (d0.review?.comments || []).length;
             const spreadsHtml = (doc1, c) => { const V = resolveDoc(doc1), sp = spreads({...V, page: {...V.page, facing: true}});
                 return UI2.printSheets({title: docName || 'Mon livre', pages: sp.map((pair, k) => ({w: 2 * W, h: H, cls: 'ly-sp', html: (pair.length < 2 && k === 0 ? '<div class="ly-half"></div>' : '') + pair.map(i => `<div class="ly-half">${pageHtml(V, i, {print: true, preview: true, keyPrefix: 's' + i})}</div>`).join('')})), css: `${BASE_CSS}${docCss(V, 'body')}.ly-sp{flex-direction:row!important}.ly-half{width:50%;height:100%;overflow:hidden}.ly-half .ly-page{margin:0;box-shadow:none}`}); };
-            const html = c => {
+            const html = c => { LY_NOBG = !!c.nobg; try { return html0(c); } finally { LY_NOBG = false; } }; // « Sans le fond »
+            const html0 = c => {
                 const doc1 = {...d0, page: {...d0.page, bleed: c.bleedOn ? Math.max(0, Math.min(20, Number(c.bleedMm) || 0)) : 0}};
                 if (c.mode === 'booklet' && BK) return BK.sheets(doc1, docName || 'Mon livre', c);
                 if (c.mode === 'spreads') return spreadsHtml(doc1, c);
@@ -1920,7 +1934,7 @@
                 options: [{key: 'mode', type: 'radio', value: mode, choices: [['pages', 'Pages simples'], ['spreads', 'Planches (pages en vis-à-vis)'], ...(BK ? [['booklet', 'Livret plié', '(pages remises dans l’ordre, 2 par face)']] : [])]},
                     ...(BK ? BK.OPTIONS.map(x => ({...x, show: c => c.mode === 'booklet' && (!x.show || x.show(c))})) : []),
                     {key: 'bleedOn', label: 'Fond perdu', checked: !!bleed && !!d0.page.bleed, show: c => c.mode === 'pages'}, {key: 'bleedMm', type: 'number', label: 'Fond perdu', value: d0.page.bleed || 3, unit: 'mm', min: 0, max: 20, step: 0.5, show: c => c.mode === 'pages' && c.bleedOn},
-                    {key: 'marks', label: 'Traits de coupe', checked: !!bleed, show: c => c.mode === 'pages'}, {key: 'annot', label: open ? i18n('Notes et commentaires ({n})', {n: open}) : i18n('Notes et commentaires'), checked: !!annot, show: c => c.mode === 'pages'}],
+                    {key: 'marks', label: 'Traits de coupe', checked: !!bleed, show: c => c.mode === 'pages'}, ...(d0.page.fond ? [{key: 'nobg', label: i18n('Sans le fond (moins d’encre)'), checked: false}] : []), {key: 'annot', label: open ? i18n('Notes et commentaires ({n})', {n: open}) : i18n('Notes et commentaires'), checked: !!annot, show: c => c.mode === 'pages'}],
                 current: c => (c.mode === 'pages' ? cur + 1 : 1),
                 html});
         }
@@ -2144,6 +2158,7 @@
                 <label class="ly-f"><span>Format</span><select data-ly-doc="size"><option value="">Personnalisé</option>${allSizes().map(([k, l, w, h]) => `<option value="${k}" ${Math.abs(P.w - w) < 0.2 && Math.abs(P.h - h) < 0.2 ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
                 <div class="ly-grid2">${num('w', 'Largeur', P.w, {min: 30, max: 1500, attr: 'data-ly-doc'})}${num('h', 'Hauteur', P.h, {min: 30, max: 1500, attr: 'data-ly-doc'})}${num('m.t', 'Haut', M.t, {min: 0, max: 300, attr: 'data-ly-doc'})}${num('m.b', 'Bas', M.b, {min: 0, max: 300, attr: 'data-ly-doc'})}${num('m.i', P.facing ? 'Petit fond' : 'Gauche', M.i, {min: 0, max: 300, attr: 'data-ly-doc'})}${num('m.o', P.facing ? 'Grand fond' : 'Droite', M.o, {min: 0, max: 300, attr: 'data-ly-doc'})}${num('columns', 'Colonnes', P.columns, {min: 1, max: 12, step: 1, unit: '', attr: 'data-ly-doc'})}${num('gutter', 'Gouttière', P.gutter, {min: 0, max: 60, attr: 'data-ly-doc'})}${num('bleed', help('Fond perdu', 'La marge de 3 à 5 mm autour de la page, coupée par l’imprimeur : les images qui vont jusqu’au bord doivent la remplir.', 'fond perdu'), P.bleed, {min: 0, max: 30, attr: 'data-ly-doc'})}${num('slug', help('Ligne-bloc', 'Une bande en dehors du fond perdu pour les notes à l’imprimeur (titre, date) ; elle ne s’imprime qu’avec les traits de coupe.'), P.slug || 0, {min: 0, max: 80, attr: 'data-ly-doc'})}${num('start', '1re page n°', P.start || 1, {min: 1, max: 9999, step: 1, unit: '', attr: 'data-ly-doc'})}</div>
                 <label class="ui-toggle ly-f ly-check"><input type="checkbox" data-ly-doc="facing" ${P.facing ? 'checked' : ''}><i></i>Pages en vis-à-vis (livre)</label>${paintSel('paper', 'Papier', P.paper).replace('data-ly-set="paper"', 'data-ly-doc="paper"')}
+                ${FPl() ? `<div class="ly-f lcp-row"><span>${esc(i18n('Motif du fond'))}</span>${FPl().button(P.fond || '', {attr: 'data-ly-fond', perso: P.fondP, empty: i18n('Aucun motif'), base: hexOk(cssPaint(D, P.paper)) ? cssPaint(D, P.paper) : '#ffffff'})}${P.fond ? `<button type="button" class="link-button" data-ly-fondoff>${esc(i18n('Sans motif'))}</button>` : ''}</div>` : ''}
                 <p class="ly-help">${i18n('Les nouveaux documents partent des <button type="button" class="link-button" data-ly-defaults>réglages par défaut</button>.')}</p>`)
                 + sec('Notes de bas de page', `${sel2('fnplace', help('Les notes vont', 'En bas du bloc : chaque note s’écrit sous le texte qui l’appelle. En fin de chapitre : toutes les notes du chapitre se rangent dans le bloc « Notes du chapitre » (Objet → Insérer les notes du chapitre).', 'notes de bas de page'), [['block', 'en bas du bloc de texte'], ['chapter', 'en fin de chapitre']], D.fn?.place || 'block', 'data-ly-fn')}${sel2('fnrestart', 'Numéros', [['none', 'qui se suivent dans tout le livre'], ['chapter', 'qui recommencent à 1 à chaque chapitre'], ['page', 'qui recommencent à 1 à chaque page']], D.fn?.restart || 'none', 'data-ly-fn')}
                     <p class="ly-help">${i18n('{what} dans le document. Pour en ajouter une : double-clic dans un texte, place le curseur, puis Texte → « ¹ Note » ou « 📚 Citer une source ».', {what: A().plural(Object.keys(D.notes || {}).length, 'note')})}</p>`, false);
@@ -2294,6 +2309,14 @@
             if (d.lyPickobj) { sel = [d.lyPickobj]; drawSel(); renderPanel(); return; }
             if (d.lyLinkgo || d.lyLinkrep) { const [i, idv] = (d.lyLinkgo || d.lyLinkrep).split(':'); goPage(Number(i)); sel = [idv]; drawSel(); if (d.lyLinkrep) { const it = curList().find(x => x.id === idv); if (it) await placeImage(it); } return; }
             if (d.lyDefaults !== undefined) return defaultsDialog();
+            if (d.lyFondoff !== undefined) { delete D.page.fond; delete D.page.fondP; commit(i18n('Motif du fond')); render(); return; }
+            if (d.lyFond !== undefined) { // 🧩 la grille commune des fonds : survol = aperçu sur les pages, clic = on garde (↶ dans l'historique)
+                const FP = FPl(); if (!FP) return; const keep = {fond: D.page.fond, fondP: D.page.fondP};
+                const set = (v, p) => { if (v) D.page.fond = v; else delete D.page.fond; if (p) D.page.fondP = p; else delete D.page.fondP; };
+                FP.open({anchor: e.target.closest('[data-ly-fond]'), title: i18n('Fond des pages'), value: D.page.fond || '', base: hexOk(cssPaint(D, D.page.paper)) ? cssPaint(D, D.page.paper) : '#ffffff', skip: ['uni'],
+                    onPreview: v => { const k0 = {fond: D.page.fond, fondP: D.page.fondP}; set(v || keep.fond, v ? FP.snap(v) : keep.fondP); render(); set(k0.fond, k0.fondP); },
+                    onPick: v => { set(v, FP.snap(v)); keep.fond = D.page.fond; keep.fondP = D.page.fondP; commit(i18n('Motif du fond')); render(); }});
+                return; }
         });
         pbody.addEventListener('input', e => { if (e.target.matches('[data-ly-gstop][type=range]')) e.target.nextElementSibling.textContent = e.target.value + ' %'; });
         // ⇄ : le fond devient le contour et inversement (comme InDesign)

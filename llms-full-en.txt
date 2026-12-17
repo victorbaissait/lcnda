@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1080 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1106 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -162,7 +162,7 @@ Settings → Data quality → “✅ Database check”: a single list of what se
 
 ### I am merging two records that each have their own parents: what happens?
 
-The record you keep receives both families of parents (nothing is deleted). Before merging, “⚖️ Compare” (Settings → Merge duplicates) says so in a yellow ⚠️ box, and so does the question before the merge. Afterwards, the “✅ Database check” points out the record with two families of parents: open it and remove (“Remove”) the wrong family.
+The record you keep receives both families of parents (nothing is deleted). Before merging, “↔ Compare” (Settings → Merge duplicates) says so in a yellow ⚠️ box, and so does the question before the merge. Afterwards, the “✅ Database check” points out the record with two families of parents: open it and remove (“Remove”) the wrong family.
 
 ### How do I go through the check alerts one by one?
 
@@ -1148,7 +1148,7 @@ Yes: it now offers about fifty more free sites (Geneabank, FreeREG, Irish census
 
 ### What is a “brick wall” and how do I work on it?
 
-An ancestor where you are stuck: one or both of their parents are unknown. Research → Type of research → “🧩 Brick walls” lists them automatically, from the nearest generation to the most distant (Sosa), along with those you marked by hand (record → ⋯ → “🧱 I’m stuck here”, or “＋ Add a wall…”). “Open” shows what has already been searched (Log, letters, leads), the sites to try (🌍 Where to look?), the clues in your database (same name, born 20 to 50 years earlier; godparents and witnesses; household in a census; DNA) and a note. The status (To search, In progress, Solved, Abandoned) changes in one click, with “↶ Undo”; when the parents arrive in the database, the wall turns “Solved” by itself, with a well done. The “🧩 Brick walls” widget shows them on the dashboard, and “🗓 My research week” suggests one per week.
+An ancestor where you are stuck: one or both of their parents are unknown. Research → Type of research → “🧱 I’m stuck here (brick walls)” lists them automatically, from the nearest generation to the most distant (Sosa), along with those you marked by hand (record → ⋯ → “🧱 I’m stuck here”, or “＋ Add a wall…”). “Open” shows what has already been searched (Log, letters, leads), the sites to try (🌍 Where to look?), the clues in your database (same name, born 20 to 50 years earlier; godparents and witnesses; household in a census; DNA) and a note. The status (To search, In progress, Solved, Abandoned) changes in one click, with “↶ Undo”; when the parents arrive in the database, the wall turns “Solved” by itself, with a well done. The “🧱 I’m stuck here (brick walls)” widget shows them on the dashboard, and “🗓 My research week” suggests one per week.
 
 ### How do I see only newspapers, records or military sites in “🌍 Where to search?”?
 
@@ -1162,9 +1162,9 @@ On a record, next to each birth, baptism, marriage, death and burial: 🟢 onlin
 
 Settings → “🏛 Online records at the archives” → turn off “Badges on records”: they disappear from every record. In the same place, the timeline and the lists have their own setting. Turn it back on to see them again.
 
-### How do I prove that an ancestor really is the son (or daughter) of someone? (⚖️ Proof file)
+### How do I prove that an ancestor really is the son (or daughter) of someone? (🔬 Proof file)
 
-Open a proof file: on the record, ⋯ → “⚖️ Proof file…” (choose the question: a parent, a couple, a date, a place, “same person as…”), or click the 🛡 badge next to a parent, or right-click on a box or a line of a tree in Charts. In the file: the question, the clues 👍 for and 👎 against (a text, the source or citation chosen in the picker, the kind of clue: direct, indirect or negative, the quality of the source: original, derivative or authored), the searches done (linked to the Research log), the conflicts between sources and how you resolve them, your conclusion and your level of certainty (proved, probable, possible, disproved, to check). Everything is saved by itself; a removed line comes back with “↶ Undo”. 🖨 Print and “📝 In the word processor” turn it into a document. All the files: Lists → Research and organisation → “⚖️ Proof files”.
+Open a proof file: on the record, ⋯ → “🔬 Proof file…” (choose the question: a parent, a couple, a date, a place, “same person as…”), or click the 🛡 badge next to a parent, or right-click on a box or a line of a tree in Charts. In the file: the question, the clues 👍 for and 👎 against (a text, the source or citation chosen in the picker, the kind of clue: direct, indirect or negative, the quality of the source: original, derivative or authored), the searches done (linked to the Research log), the conflicts between sources and how you resolve them, your conclusion and your level of certainty (proved, probable, possible, disproved, to check). Everything is saved by itself; a removed line comes back with “↶ Undo”. 🖨 Print and “📝 In the word processor” turn it into a document. All the files: Lists → Research and organisation → “🔬 Proof files”.
 
 ### What is the “proof standard” the proof file talks about?
 
@@ -1204,7 +1204,7 @@ On the record, next to each source (and each source of an event), “❝”: the
 
 ### How do I compare two hypotheses (“born in Naves or in Tulle?”) and update the record?
 
-On the record, the “⚖️ Hypotheses” block → “＋ New hypothesis”: the question, the event concerned and the kind (Place, Date…). Then “⚖️ Compare”: one column per answer (the record’s value is already there; “＋ Another answer” adds a place, a date or a text). In each column, “👍 For” and “👎 Against”: add a source, a media item or a record index with the picker (or write the evidence), and give it a weight (weak, medium, strong). The column with the highest total (for − against) is “Leading”. “✓ Keep …” changes the place or the date of the event on the record and confirms the hypothesis; “↶ Undo” puts everything back as before. All hypotheses: Settings → Hypotheses.
+On the record, the “🤔 Hypotheses” block → “＋ New hypothesis”: the question, the event concerned and the kind (Place, Date…). Then “↔ Compare”: one column per answer (the record’s value is already there; “＋ Another answer” adds a place, a date or a text). In each column, “👍 For” and “👎 Against”: add a source, a media item or a record index with the picker (or write the evidence), and give it a weight (weak, medium, strong). The column with the highest total (for − against) is “Leading”. “✓ Keep …” changes the place or the date of the event on the record and confirms the hypothesis; “↶ Undo” puts everything back as before. All hypotheses: Settings → Hypotheses.
 
 ### On a person’s record, where can I see what has already been searched for them?
 
@@ -1418,6 +1418,10 @@ Settings → “Person and animal records” → “Record header” → Frame: 
 
 Settings → Appearance → “Buttons at the top right”: untick a button to hide it, drag its handle ⠿ (or Alt + ↑ / ↓) to change the order; it is kept straight away (“↶ Undo” at the bottom left), and the preview shows the top bar. “↺ Reset to default” puts back the app’s order, with all the buttons except 🧓 (hidden at first). The 🧮 and 🧓 buttons also follow their own switches (calculator settings; Settings → Accessibility → 🧓 Simple mode): it is the same setting. Kept with the 💾 Saved settings of Appearance and the site defaults.
 
+### What are the squares at the top and how do I show them?
+
+They are small square buttons next to “?”, at the top right: each one opens a small panel or does a single thing. They are all hidden at first. Settings → Appearance → “Buttons at the top right”: tick the ones you want and drag them to arrange them; they are sorted in groups (Time, Display, Tools, Deadlines and alerts, My work, Go fast, Discover…). A few examples: 💾 backup (orange after 7 days without a copy, red after 30), 🔎 Search everything, 👶 a first name, ◔ records to complete, 📎 without a source, 📊 completeness by generation, ▤ density, 🎂 dates to celebrate, ⏮ where I left off, 📌 leads, 🙈 hide living people on screen (a blur, on this computer only: data and exports do not change), 🌙 the moon, 💬 a family quote (stories and letters of deceased people), № a Sosa number, 🗑 the whole bin together, 📛 the name of the day. Most of them only open a screen that already existed (“→” leads to the full screen). When the bar is too full, the others go into “⋯”; on a phone, the ones marked for the phone stay next to “?” and the panel takes the full width. Nothing is sent online. In view-only mode 🔒 and for a guest, you look without changing anything, and never a living person nor a confidential record (💾, 🗑 and 📛 do not appear there).
+
 ### How do I arrange the square buttons at the top of a record, or put them in 2 columns?
 
 Settings → “Person and animal records” → “Record header”: drag the buttons (✨ life story, 👁＋ new observation (animal records), 🔖 bookmark, 🗑 delete, 🔓 lock, 🕘 history, 🧩 This person was…, hidden at first: tick it to show it) or use ↑ ↓, untick those to hide, choose “In 2 columns” if you like: it is kept straight away (“✓ Saved”, “↶ Undo”). The preview shows the result. It is kept in the “💾 Saved settings”.
@@ -1464,7 +1468,7 @@ Settings → Accessibility → “🧓 Simple mode” tab → 06 “What is show
 
 ### How do I show the tree to an elderly person (simple mode)?
 
-“🧓 Simple mode”: very big buttons (🌳 The tree, 📷 The photos, 👥 The people, 🎂 On this day), sentences read aloud and nothing that can be changed or deleted. Open it with the “🧓 Simple mode” button at the top of the app (hidden at first: tick “Show the button…” at the very top of the “🧓 Simple mode” tab), the dashboard widget or Settings → Accessibility → “🧓 Simple mode” tab → “▶ Open simple mode”. The first time, the app first shows you its settings. So that a tablet always opens on it: “Open the app directly in simple mode” (on this device), or the address …/#mode-simple.
+“🧓 Simple mode”: very big buttons (🌳 The tree, 📷 The photos, 👥 The people, 📅 On this day), sentences read aloud and nothing that can be changed or deleted. Open it with the “🧓 Simple mode” button at the top of the app (hidden at first: tick “Show the button…” at the very top of the “🧓 Simple mode” tab), the dashboard widget or Settings → Accessibility → “🧓 Simple mode” tab → “▶ Open simple mode”. The first time, the app first shows you its settings. So that a tablet always opens on it: “Open the app directly in simple mode” (on this device), or the address …/#mode-simple.
 
 ### How do I leave simple mode?
 
@@ -1932,9 +1936,9 @@ Estates → “🧭 Step by step”: 1. the deceased person (the file opens, “
 
 Everywhere (People, ⌘K, Lists, the picker, Where to search?, Duplicates), the search ignores accents, capitals, hyphens and particles (d’Albert = Dalbert = De Albert, Lacombe = La Combe). It understands first names as written in records: abbreviations (J.-Bte, Fçois, Jh, Cath.), Latin forms (Petrus, Joannes, Mariae), diminutives (Toinette) and compounds written as one word (Marianne). For places: St = Saint, “Le Mans” found by “Mans”, and merged communes if the commune history is installed. Dates are typed in French: “vers 1850”, “entre 1850 et 1860”, “avant 1900”, “années 1880”, “XVIIIe siècle”, “3 mars 1850”, “15 brumaire an III”. Exact names come first, then variants; if nothing is found, names that sound the same (“No ‘Dupond’; 3 people close…”). Under each result, “Found by” says why. Settings → 🔎 Search: automatic phonetics, Latin forms, abbreviations, margin for “about”.
 
-### How do I find the heirs of a deceased person for a notary (⚖️ probate genealogist)?
+### How do I find the heirs of a deceased person for a notary (⚖️ Search for heirs)?
 
-Turn on the “⚖️ Probate genealogist” use (Settings → Appearance → 🧭 How you use the app): the “⚖️ Estates” tab appears. Open one file per deceased there (also: Lists → Research and organisation → “⚖️ Estate files”, or ⋯ on the deceased’s record → “⚖️ Search for the heirs…”). The file keeps the instructing notary, their reference, deadlines, the heirs and their shares, the devolution tree, the documents for each link (in hand, requested, missing), letters to the heirs and a log of every action. At the top of the tab, three buttons: “Files”, “Heirs to contact” (the living heirs of all open files, with address, contact status, ✉️ Write and CSV export) and “Letters” (only the letters of estate files, with answer and signature).
+Turn on the “⚖️ Search for heirs” use (Settings → Appearance → 🧭 How you use the app): the “⚖️ Search for heirs” tab appears. Open one file per deceased there (also: Lists → Research and organisation → “⚖️ Search for heirs”, or ⋯ on the deceased’s record → “⚖️ Search for the heirs…”). The file keeps the instructing notary, their reference, deadlines, the heirs and their shares, the devolution tree, the documents for each link (in hand, requested, missing), letters to the heirs and a log of every action. At the top of the tab, three buttons: “Files”, “Heirs to contact” (the living heirs of all open files, with address, contact status, ✉️ Write and CSV export) and “Letters” (only the letters of estate files, with answer and signature).
 
 ### How does the app calculate the heirs’ shares (devolution)?
 
@@ -1958,11 +1962,11 @@ The deceased is linked when the file is opened, heirs and intermediaries by the 
 
 ### How do I see the progress of all my estate files?
 
-⚖️ Estates → “Files”: a dashboard of all files, even those kept in another family tree (state, notary, next deadline, heirs, documents, time, progress). Tick files for “⚖️ Show only these” or a CSV export. The Dashboard widget “⚖️ My estate files” sums it up. Progress counts 7 weighted steps (deceased and record, tree, heirs found, addresses, signed contracts, documents, handed to the notary): the weights are set in Settings → Appearance → 🧭 How you use the app.
+⚖️ Search for heirs → “Files”: a dashboard of all files, even those kept in another family tree (state, notary, next deadline, heirs, documents, time, progress). Tick files for “⚖️ Show only these” or a CSV export. The Dashboard widget “⚖️ My estate files” sums it up. Progress counts 7 weighted steps (deceased and record, tree, heirs found, addresses, signed contracts, documents, handed to the notary): the weights are set in Settings → Appearance → 🧭 How you use the app.
 
 ### How do I archive a closed estate file to a file, then re-import it?
 
-Closed file → ⋯ → “🗄 Archive to a file and remove…”: a .lcnda-succ.zip file keeps the file, the log, the documents, the letters, the tree and the records (addresses of the living kept or removed, your choice). Then the records used only by this file are removed from the database (backup first). Later: ⚖️ Estates → “⤒ Re-import an archived file…”; a record that looks like one already there is offered for comparison, never merged automatically.
+Closed file → ⋯ → “🗄 Archive to a file and remove…”: a .lcnda-succ.zip file keeps the file, the log, the documents, the letters, the tree and the records (addresses of the living kept or removed, your choice). Then the records used only by this file are removed from the database (backup first). Later: ⚖️ Search for heirs → “⤒ Re-import an archived file…”; a record that looks like one already there is offered for comparison, never merged automatically.
 
 ### How do I see people grouped by estate file?
 
@@ -1986,11 +1990,11 @@ As in an estate case: each block of the page has a small ⋯ at the top right (M
 
 ### An heir is untraceable or not responding: how do I note it in an estate file?
 
-In the file, 👥 Heirs tab (or ⚖️ Estates → “Heirs to contact”), the “Contact” menu on their row: “🔎 Untraceable” or “🔇 Not responding”, dated. The ⚖️ badge on their record shows it (“⚖️ 2026-014 · 🔇 not responding”), and ⋯ on the record → “⚖️ Files…” changes it too. Each change goes to the file’s log, with “↶ Undo”. They do not count as contacted in the progress, and the shares do not change: this is not the “Presumed absent” status. Untraceable for over a year: the app suggests “❔ Absent or missing”, which explains the presumption of absence (French Civil Code, art. 112 et seq., on legifrance.gouv.fr).
+In the file, 👥 Heirs tab (or ⚖️ Search for heirs → “Heirs to contact”), the “Contact” menu on their row: “🔎 Untraceable” or “🔇 Not responding”, dated. The ⚖️ badge on their record shows it (“⚖️ 2026-014 · 🔇 not responding”), and ⋯ on the record → “⚖️ Files…” changes it too. Each change goes to the file’s log, with “↶ Undo”. They do not count as contacted in the progress, and the shares do not change: this is not the “Presumed absent” status. Untraceable for over a year: the app suggests “❔ Absent or missing”, which explains the presumption of absence (French Civil Code, art. 112 et seq., on legifrance.gouv.fr).
 
 ### I have a doubt about the law: how do I find the right article?
 
-⚖️ Estates → “⚖️ Unsure about the law?” (or, in an open file, “⚖️ Unsure?”): write your problem in your own words, for example “deadline to renounce an estate”, then “🏛 Search on Service-public” (explains in plain French and gives the link to the right article) or “📜 Search on Légifrance” (the articles of the codes in force). The app chooses no article and writes no legal text: your question is sent as is to the official website, which opens in your browser. Don’t write any names: the question goes out on the internet. In a file, “✍️ Note in the file” keeps the question in the log, with the article’s link if you paste it (only Légifrance, Service-public or EUR-Lex).
+⚖️ Search for heirs → “⚖️ Unsure about the law?” (or, in an open file, “⚖️ Unsure?”): write your problem in your own words, for example “deadline to renounce an estate”, then “🏛 Search on Service-public” (explains in plain French and gives the link to the right article) or “📜 Search on Légifrance” (the articles of the codes in force). The app chooses no article and writes no legal text: your question is sent as is to the official website, which opens in your browser. Don’t write any names: the question goes out on the internet. In a file, “✍️ Note in the file” keeps the question in the log, with the article’s link if you paste it (only Légifrance, Service-public or EUR-Lex).
 
 ### How do I count my time on an estate file?
 
@@ -2062,7 +2066,7 @@ On a letter: “📮” → the number, the sending date and the date of the rec
 
 ### Where can I see my office’s activity?
 
-⚖️ Estates → “📈 Activity”: open files, average time until handover, contracts signed or refused, invoiced and collected, time per file. No heir names; nothing is written.
+⚖️ Search for heirs → “📈 Activity”: open files, average time until handover, contracts signed or refused, invoiced and collected, time per file. No heir names; nothing is written.
 
 ### How do I send a copy of the file to the notary?
 
@@ -2070,7 +2074,7 @@ On a letter: “📮” → the number, the sending date and the date of the rec
 
 ### How do I see on a map where the heirs live?
 
-👥 Heirs → “🗺 See on the map” (or ⚖️ Estates → ⋯ for all open files): one dot per municipality, from the Register of the living, and the notaries the app knows. Nothing is sent online.
+👥 Heirs → “🗺 See on the map” (or ⚖️ Search for heirs → ⋯ for all open files): one dot per municipality, from the Register of the living, and the notaries the app knows. Nothing is sent online.
 
 ### How do I use my own revelation contract?
 
@@ -2110,7 +2114,7 @@ Closed file → ⋯ → “🗄 Archive to a file and remove…”: the file als
 
 ### How long does a town hall take to answer?
 
-⚖️ Estates → ⋯ → “⏳ Response time by office”: from sending to the answer received, based on your record requests (average or median, setting).
+⚖️ Search for heirs → ⋯ → “⏳ Response time by office”: from sending to the answer received, based on your record requests (average or median, setting).
 
 ### How do I get warned that a copy of a record is getting too old?
 
@@ -2126,7 +2130,7 @@ Settings → Appearance → 🧭 How you use the app → “⚖️ File tools: s
 
 ### Where do I note notary offices and how long they take to reply?
 
-Lists → Archives and sources → 🏛 Notary offices (or ⚖️ Estates → ⋯): each office, its notaries and clerks, its files and its letters. Mark “✓ Reply received” on a letter: after 3 dated replies, the record shows the observed delay, what you have seen, never a legal time limit.
+Lists → Archives and sources → 🏛 Notary offices (or ⚖️ Search for heirs → ⋯): each office, its notaries and clerks, its files and its letters. Mark “✓ Reply received” on a letter: after 3 dated replies, the record shows the observed delay, what you have seen, never a legal time limit.
 
 ### I typed the notary’s name by hand in my files: how do I link them to the office?
 
@@ -2211,6 +2215,66 @@ Lists → My diary: fairs, archive visits, reminders, letters, tours, by day, by
 ### How do I search the app’s datasets (Lists → Data)?
 
 Lists → “🧰 Data”: each dataset (castles, schools, fairs, wrecks…) has its list, with the same way of searching everywhere: combined criteria, “📅 Period” (in the year, entirely between, overlapping), “📍 Around” a municipality within N km, free search, sorting, Table or 🗺 Map, ⤓ Export (CSV), 🖨 Print and saved searches (★). A pack not yet installed offers “📦 Install”. “🔍 Search all the data” lists, for a person, a place or a year, every dataset that can say something about it.
+
+### Where did “Inheritances and estates”, “Estate files” and “Brick walls” go?
+
+They only changed names, nothing moved: “🏠 Inheritances and estates” is now “📜 Ancestors’ inheritances” (the ancestors’ old deeds), “⚖️ Estate files” and “Probate genealogist” are now “⚖️ Search for heirs” (finding the heirs of a deceased person, for a notary), “Brick walls” is now “🧱 I’m stuck here”. Proof files have the 🔬 icon, hypotheses 🤔 and “Compare” ↔. The old names still work in 🔎 Search everything and 🧭 I want to….
+
+### Do the “📜 Old words in deeds” treasure and the Reading aid share the same dictionary?
+
+Yes: there is only one dictionary of old words now, the Reading aid’s. The treasure reads it; the words only it had were added to it, none was lost.
+
+### How do I go from one “📅 On this day” to another?
+
+Each version (in the family, in the world, weather and moon, today’s birthdays) has a “See also” line at the bottom that leads to the others. They all have the 📅 icon; 🎂 stays for birthdays.
+
+### How do I turn a quick note into a Journal page, a reminder or a lead?
+
+In 📝 Quick notes, ⋯ menu of a note: “📒 Put in the Journal”, “⏰ Turn it into a reminder…” (tomorrow, in a week, in a month or a chosen date) or “📌 Turn it into a lead” (of the investigation where the note was written, otherwise you choose the investigation). The note stays where it is, with a ↗ link to what it became; “↶ Undo” removes what was just created.
+
+### How do I keep an automatically found lead in an investigation?
+
+In the automatically found leads, “📌 Keep as a lead ▾”: choose the person’s investigation (or a new one). The lead arrives there with its link and why it was found; the row then shows “📌 Kept as a lead” with a ↗ link to the investigation. You can still attach it as a source or dismiss it; “↶ Undo” removes the added lead.
+
+### How do I put the cost of an investigation item in the Research budget?
+
+On an investigation item that has a cost (💶 field), button “💶 Add to the budget”: a line arrives in Lists → Research budget, with the amount, today’s date, the repository as supplier and the investigation it comes from (↗ button in the list). Nothing is added without this click, and an item is not counted twice; “↶ Undo” removes the line.
+
+### Why does an heirs file mention old deeds (and the other way round)?
+
+When the same person has an heirs file (⚖️ Inheritances) and old deeds (📜 will, division, inventory…), a line says so at the top of each: “📜 There are already 2 old deeds for Jean: will (1908)…” or “⚖️ An heirs file exists for Jean”, with a ↗ link. It only appears when there is something; nothing is moved.
+
+### What does “There is also an investigation” mean in a Workshop project?
+
+In a Workshop project of the “Investigation” kind, if an investigation has the same name, the app suggests it once: “🔗 Link” puts the investigation among the project’s items (↗ link), “No thanks” doesn’t ask again for this project. “↶ Undo” reverses either one.
+
+### Where is the same hypothesis shown, and how do I turn it into a proof file?
+
+In “🤔 Hypotheses to compare”, a line “Also shown in:” gives the other places that talk about hypotheses for the same person or the same question (investigation, board, record, photo investigation…), with ↗ links; nothing moves. Once an answer is chosen, “✅ Open a proof file on “…”” creates a proof file with the question, the chosen answer and its proofs for and against; the file keeps a ↗ link to the hypothesis.
+
+### Why do the “Trips”, “Research projects” and “Appointments and visits” templates suggest another tool?
+
+The app already has real tools for this: 🚗 Field trips, 🔎 Investigations and 🏛 Archive visits (maps, reminders, links with records…). When you choose one of these templates in the list editor, the app offers to open the tool; “📇 Make a list anyway” is still possible. In a list already made with one of these templates, “📤 Copy into …” copies each record into the tool (a record already copied is not copied twice); the list stays as it is and “↶ Undo” removes the copies.
+
+### What does “Is this perhaps …?” under a Who, Person or Witness field mean?
+
+When you type in a free field a first name and a surname that are exactly those of a person in the tree, the app suggests “👤 Is this perhaps X (dates)?”. “Link” writes the exact name and adds a ↗ link to the record; “No, free text” keeps what you wrote and doesn’t ask again for this name. Free text is always possible; confidential people are never suggested, and nothing is suggested in viewing mode.
+
+### Where do the tasks of “✅ My to-do list” go?
+
+Into ⏰ Reminders, category “To do”: each task of the square is a real reminder. The date is optional; with a date, the task also shows in the Calendar, and always in Search everything. Ticking, removing (↶ Undo) or adding works just as well in the square as in Lists → Reminders. Tasks noted earlier in the square were copied there only once, ticked ones included: nothing is lost. In view-only mode, the list can be read but nothing changes.
+
+### Why does “✅ My to-do list” mention tasks elsewhere (record, Workshop, family reunion)?
+
+The banner “📋 There are also tasks in: …” counts the unfinished tasks of the other lists: the “☑️ Task list” field of a record, the Workshop tasks and those of a family reunion. It only points them out (one click opens the place): they stay where they are, nothing is moved.
+
+### What does “⏱ Research time” count?
+
+Today’s total adds up your stopwatch, the time spent on investigations (their stopwatch), that of Successions, the Workshop stopwatches and the “⏱ Research timer” square. The detail per source is written just below. The Successions stopwatch now follows the database, like the others: you find it again on another computer.
+
+### Why do the square’s timer and the Workshop’s timer show the same time?
+
+There is only one Pomodoro (25 min of work, 5 min of break, in a loop): the “⏱ Research timer” square (also in 🧰 Small tools) and the Workshop’s “⏳ Timer” widget in Pomodoro mode show the same countdown. Starting, pausing or changing the length in one place changes it in the other too. A Workshop timer without Pomodoro stays separate.
 
 ## Places and maps
 
@@ -2524,7 +2588,7 @@ Everything the app fetches is free of rights and free of charge, with no account
 
 ### How do I note who inherited what (will, division, probate inventory)?
 
-Lists → Media and documents → “🏠 Inheritances and estates” → “＋ New deed”. Choose the kind (will, division, probate inventory, gift, sale between heirs, marriage contract with the dowry, estate declaration), the date as on the deed, the notary, the office, the place, the reference and the source; a probate inventory already noted can be linked too. In “The people”: ⭐ the deceased (or the donor), ★ the heirs and beneficiaries, ☆ the others (witnesses, guardian…), each with their role (heir, legatee, usufructuary…). In “The property”: a house (House tool), a parcel (Cadastre), a family object, or land, a sum of money, furniture written by hand, with the value, the share (“one third”, “in usufruct”) and the “To whom” boxes (nothing ticked: to all the heirs). The images of the deed go through the image window. What you note follows the deeds: the app gives no legal advice.
+Lists → Media and documents → “📜 Ancestors’ inheritances” → “＋ New deed”. Choose the kind (will, division, probate inventory, gift, sale between heirs, marriage contract with the dowry, estate declaration), the date as on the deed, the notary, the office, the place, the reference and the source; a probate inventory already noted can be linked too. In “The people”: ⭐ the deceased (or the donor), ★ the heirs and beneficiaries, ☆ the others (witnesses, guardian…), each with their role (heir, legatee, usufructuary…). In “The property”: a house (House tool), a parcel (Cadastre), a family object, or land, a sum of money, furniture written by hand, with the value, the share (“one third”, “in usufruct”) and the “To whom” boxes (nothing ticked: to all the heirs). The images of the deed go through the image window. What you note follows the deeds: the app gives no legal advice.
 
 ### How do I see the chain of owners of a house or a family object?
 
@@ -2532,7 +2596,7 @@ Open the house (House tool, “🏠 House” tab → “Chain of owners”) or t
 
 ### What is the division diagram of an inheritance?
 
-On a deed’s page (Lists → “🏠 Inheritances and estates”), “🔀 Division diagram” draws as a flow who gives what property to whom: by value when each item has a sum in the same currency, otherwise one item = one share (divided equally). “📊 Edit in My diagrams” takes it into the diagram editor to dress it up or export it. Next to a sum in livres, sous or francs, “≈ … € today” gives an order of magnitude (the calculation of the 🪙 Old money converter, which opens with a click on the 🪙 next to the sum), not an exact value.
+On a deed’s page (Lists → “📜 Ancestors’ inheritances”), “🔀 Division diagram” draws as a flow who gives what property to whom: by value when each item has a sum in the same currency, otherwise one item = one share (divided equally). “📊 Edit in My diagrams” takes it into the diagram editor to dress it up or export it. Next to a sum in livres, sous or francs, “≈ … € today” gives an order of magnitude (the calculation of the 🪙 Old money converter, which opens with a click on the 🪙 next to the sum), not an exact value.
 
 ### How do I see the parcels on the map?
 
@@ -2608,13 +2672,21 @@ Long-press the email text → Select all → Copy, then “📋 Paste an email�
 
 Copy-paste the email, then “📋 Paste an email”. To keep everything: look for “Download”, “Save” or “Show source” in the email’s menu; otherwise add the attachments alongside. Menu names change from one version to the next: copy-paste works everywhere.
 
+### What is the hidden info of a photo?
+
+A photo often keeps information you cannot see: date and time taken, camera and settings, GPS position, author, caption, keywords, colour profile, sometimes a small thumbnail from before a retouch (EXIF, IPTC, XMP, ICC). Under a picture (viewer, 👁 Look at a file), “ℹ️ File info ▸” sums it up; “🔎 See all” shows everything, sorted and searchable, with “Technical names ⇄ plain names”, “📋 Copy all” and “⤓ Export”. The ⋯ of an item: 📋 Copy, 🧺 Take, 📥 Put into… (a date goes on an event, an author into a source), 📅 Make it the photo’s date; everything can be undone with ↶. A date taken stays “probable”, never “certain”: the camera clock may be wrong, and a scan carries the date of the scan. “✏️ Correct the date or place” writes into the file, “🧹 Erase the info…” removes it (Batch processing). Everything is read on the computer, nothing goes to the Internet. A hidden picture 🙈 shows nothing; in viewing mode you can read without filing anything, and the GPS position of a photo of living people is not shown.
+
+### How do I hide the File info panel?
+
+Settings → Picture viewer → “ℹ️ File info under pictures”: Never (nothing under pictures), Folded (a single line, chosen at the start) or Open. Opened or closed with one click, it is remembered for all pictures. Even on “Never”, right-clicking a picture keeps “ℹ️ File info”.
+
 ### What are the sums and measures written in a record worth today?
 
 In the Transcription workshop, sums (“three hundred livres tournois”, “twelve livres ten sols”) and measures (“one and a half arpents”, “five pieds two pouces”) are underlined in green. Hover over them: the sum in today’s euros (based on the year of the record), in kilos of bread and in days of a day labourer’s work; the measure in metres, ares or litres, using the tables of the region where the record was made, with the source. “See the calculation” opens the 🪙 Old money converter, with the sourced prices of that year. Post-mortem inventories also give “≈ € today” for each object and for the total. The Workshop bar setting “Old sums and measures underlined” turns them off.
 
 ### How do I keep several readings of a record and take the best of each?
 
-In the Transcription workshop, each reading (handwriting, printed text, in-depth AI reading) is kept on its own in 🕘 Versions, without overwriting the others. File → “⚖️ Compare readings…”: the passages that differ, word by word or line by line; one click picks a variant, “the majority” takes what most readings say, then “Put into the text” (↶ Undo).
+In the Transcription workshop, each reading (handwriting, printed text, in-depth AI reading) is kept on its own in 🕘 Versions, without overwriting the others. File → “↔ Compare readings…”: the passages that differ, word by word or line by line; one click picks a variant, “the majority” takes what most readings say, then “Put into the text” (↶ Undo).
 
 ### How do I tell automatic reading to skip part of the image (a “do not read” zone)?
 
@@ -2667,6 +2739,14 @@ Open the Game, choose “📅 The right date”. You get a family event (birth, 
 ### How do I play noughts and crosses with my own rules?
 
 Open the Game, choose “❌ Free-rules noughts and crosses”. Choose the grid (from 3×3 to 30×30), how many in a row to win (3, 4, 5…), whether diagonals count, gravity (the pieces drop, as in “Connect 4”) or a grid that grows when you play at the edge. From 2 to 6 players, each with their symbol (❌ ⭕ ⭐ 🌳 ♥…, a letter or an ancestor’s portrait) and their colour; a player can be the computer (simple or medium). “↻ Play again” starts a new round keeping the evening’s scores; “↶ Undo the last move” to make up for a mistake. Ready-made sets: Classic noughts and crosses, Connect 4, Five in a row, Endless grid. “🧮 Play until the grid is full” option: you don’t stop at the first line, each line scores a point (a line twice as long is worth two), and the most points wins.
+
+### How do I create my own level?
+
+Open the Game, choose “📦 Archive box pusher”, then “🛠 Level workshop”. Choose the rules (Part 1, 2 or 3: the palette only has that part’s elements), then draw with ✏️ the pencil, 🧽 the eraser, ▭ the wall rectangle and 🪣 fill; ↶ ↷, ⟳ rotate, ⇋ mirror and ⤡ the size (from 5 × 5 to 25 × 25). “🎲 Random starting point” gives an empty room to fill with boxes. The live checks say what is missing (an archivist, as many boxes as spots, a closed room, a box stuck in a corner…). Then “▶ Play it myself”: when you finish it, it is “✓ Checked by you”; changing it clears the check. “🔍 Look for a solution” runs the game’s solver (⏹ to stop it) and ⭐ estimates the difficulty. Everything is kept in “📂 My levels”.
+
+### How do I share a level?
+
+Only checked levels can be shared. In “📂 My levels”, “📤 Share” gives: 🔤 a code to copy (PC1-…, it fits in a text message or an email), ▦ a QR code to scan, ⤓ a “levels” file (one level or all of them, with the family records) and 🖨 Print the grid to play on paper. On the other side: “⤒ Add a received level” (paste the code, 📷 read the QR code or drop the file); the level is checked and arrives “checked by its author”. Nothing goes over the Internet. Family sharing does not carry levels: it only sends records.
 
 ### How do I make a jigsaw puzzle with a family photo?
 
@@ -2723,14 +2803,6 @@ On the home screen, “📅 Take up the daily challenge”: a seed drawn from th
 ### ☢ The bunker: where can I see my achievements and my best games?
 
 The bunker is hidden in the archive room (photo lab, three clicks on the red lamp). On its home screen, or in the game (⋯ at the top, and at the end of a game): “🏆 Achievements and records”. About thirty achievements (hold out 30 days, ten inhabitants, no deaths, build everything, a winter without a stove, a birth, fend off 3 raids, all the plans found, ten items made, one per scenario won…), some hidden (“?”) until you earn them. Each achievement earned is announced at the bottom left and keeps its date; a table shows the best games (days held, inhabitants, scenario, difficulty). Everything stays on this computer, never in the database.
-
-### How do I create my own level?
-
-Open the Game, choose “📦 Archive box pusher”, then “🛠 Level workshop”. Choose the rules (Part 1, 2 or 3: the palette only has that part’s elements), then draw with ✏️ the pencil, 🧽 the eraser, ▭ the wall rectangle and 🪣 fill; ↶ ↷, ⟳ rotate, ⇋ mirror and ⤡ the size (from 5 × 5 to 25 × 25). “🎲 Random starting point” gives an empty room to fill with boxes. The live checks say what is missing (an archivist, as many boxes as spots, a closed room, a box stuck in a corner…). Then “▶ Play it myself”: when you finish it, it is “✓ Checked by you”; changing it clears the check. “🔍 Look for a solution” runs the game’s solver (⏹ to stop it) and ⭐ estimates the difficulty. Everything is kept in “📂 My levels”.
-
-### How do I share a level?
-
-Only checked levels can be shared. In “📂 My levels”, “📤 Share” gives: 🔤 a code to copy (PC1-…, it fits in a text message or an email), ▦ a QR code to scan, ⤓ a “levels” file (one level or all of them, with the family records) and 🖨 Print the grid to play on paper. On the other side: “⤒ Add a received level” (paste the code, 📷 read the QR code or drop the file); the level is checked and arrives “checked by its author”. Nothing goes over the Internet. Family sharing does not carry levels: it only sends records.
 
 ### ☢ The bunker: how do I play with my ancestors in 1709, 1720, 1870, 1910 or 1940?
 
@@ -2934,7 +3006,7 @@ Right-click (or ⋯) on its card on the Treasures home page, or ⋯ in the open 
 
 ### Treasures: where do I note who will get a family heirloom?
 
-✨ Treasures → “🏺 The family heirloom inventory” shows the items from Lists → Family heirlooms with their photo, where they come from, who owned them and where they are. “🎁 Who will get it” notes the heir (a record or a name) and a short note; it also appears on their record in “🎁 Items that will go to them”. “📜 In the records” shows the wills and divisions that mention it (Inheritances and estates). “🖨 Print” makes the inventory, one sheet per item (⤓ PDF).
+✨ Treasures → “🏺 The family heirloom inventory” shows the items from Lists → Family heirlooms with their photo, where they come from, who owned them and where they are. “🎁 Who will get it” notes the heir (a record or a name) and a short note; it also appears on their record in “🎁 Items that will go to them”. “📜 In the records” shows the wills and divisions that mention it (Ancestors’ inheritances). “🖨 Print” makes the inventory, one sheet per item (⤓ PDF).
 
 ### Treasures: how do I see who lived in the family home?
 
@@ -3146,7 +3218,7 @@ Right-click (or ⋯) on its card on the Treasures home page, or ⋯ in the open 
 
 ### Treasures: how do I ask for help on a forum without showing living people?
 
-✨ Treasures → “💬 The ready-made help-request message”: choose the ancestor (🧩 brick walls first), what you are looking for (their parents, their birth…) and the format (forum or social network). The message uses what the tree knows and what the Research log has already consulted, with no living person, no confidential record and none of your personal notes. Touch it up, then “📋 Copy the message”; “⋯ → 💾 Keep in ‘Help requests’” saves it as a draft in Lists (↶ Undo).
+✨ Treasures → “💬 The ready-made help-request message”: choose the ancestor (🧱 brick walls first), what you are looking for (their parents, their birth…) and the format (forum or social network). The message uses what the tree knows and what the Research log has already consulted, with no living person, no confidential record and none of your personal notes. Touch it up, then “📋 Copy the message”; “⋯ → 💾 Keep in ‘Help requests’” saves it as a draft in Lists (↶ Undo).
 
 ### Treasures: what is the 5-generation challenge?
 
@@ -3154,7 +3226,7 @@ Right-click (or ⋯) on its card on the Treasures home page, or ⋯ in the open 
 
 ### Treasures: how do I make a poster of the ancestors I cannot find?
 
-✨ Treasures → “🧩 The wall of mysteries” puts up wanted notices for the ancestors whose parents are unknown (the 🧩 brick walls in Research): what the tree knows about them and the clues found in the database (same name, witnesses). Choose “To resolve” or “All”, 4 or 6 mysteries per page, print and pin them on the wall during the family reunion. Personal notes are not printed; never a living person or a DNA match.
+✨ Treasures → “🧩 The wall of mysteries” puts up wanted notices for the ancestors whose parents are unknown (the 🧱 brick walls in Research): what the tree knows about them and the clues found in the database (same name, witnesses). Choose “To resolve” or “All”, 4 or 6 mysteries per page, print and pin them on the wall during the family reunion. Personal notes are not printed; never a living person or a DNA match.
 
 ### Treasures: how do I ask cousins whether they have family papers?
 
@@ -3166,11 +3238,11 @@ Right-click (or ⋯) on its card on the Treasures home page, or ⋯ in the open 
 
 ### Treasures: what was my ancestors’ dowry worth in today’s euros?
 
-✨ Treasures → “🪙 Dowries and marriage contracts” takes the “Marriage contract” deeds recorded in Lists → “🏠 Inheritances and estates”: the spouses, what each one brought (the dowry, the trousseau, the land…), the value at the time and an estimate in today’s euros calculated by the 🪙 Old-times converter (↗ for the details). A chart compares the dowries; everything can be printed (📐 Layout). Only deceased ancestors are named.
+✨ Treasures → “🪙 Dowries and marriage contracts” takes the “Marriage contract” deeds recorded in Lists → “📜 Ancestors’ inheritances”: the spouses, what each one brought (the dowry, the trousseau, the land…), the value at the time and an estimate in today’s euros calculated by the 🪙 Old-times converter (↗ for the details). A chart compares the dowries; everything can be printed (📐 Layout). Only deceased ancestors are named.
 
 ### Treasures: how do I gather the family’s wills?
 
-✨ Treasures → “🖋 The family’s wills” takes the “Will” deeds from 🏠 Inheritances and estates, oldest first: who wrote it, at what age, how many years before their death, for whom and what they left (with today’s euros). Wills recorded in the tree are added. The deeds’ notes are never included, nor living people or confidential records.
+✨ Treasures → “🖋 The family’s wills” takes the “Will” deeds from 📜 Ancestors’ inheritances, oldest first: who wrote it, at what age, how many years before their death, for whom and what they left (with today’s euros). Wills recorded in the tree are added. The deeds’ notes are never included, nor living people or confidential records.
 
 ### Treasures: how do I show the family’s books?
 
@@ -3599,6 +3671,18 @@ Settings → Handwriting recognition (HTR), step ②: “McCATMuS” (recommende
 ### How do I uninstall handwriting reading?
 
 Settings → Handwriting recognition (HTR) → “🗑 Uninstall…”: the engine (≈ 1.5 GB) is deleted from the data folder; you can keep the models to reinstall faster. Transcriptions already made stay. A single model is removed with “🗑 Remove” (and “↶ Undo” puts it back).
+
+### Special characters: what is the difference between “Simple (as before)” and “Complete”?
+
+The “Ω Special characters” square at the top, the Studio’s “Ω Glyphs” page and Insert → Ω Special characters in the word processor now share a single list. At first it is “Simple (as before)”: each one stays exactly as before, a list and buttons. The “⚙️ Display” button switches to “Complete”: 🕘 the last 12 signs, ⭐ favourites (right-click or long press on a sign, ← → to reorder them), 🔎 search by name (“married”, “em dash”, “pound”), each sign’s name on hover, all the families sorted by use, and your own families. The choice applies to all three places and follows the backup. “⚙️ Advanced settings”: tick the families to show (in simple mode you can add the new ones), show the Unicode tables, clear the recent ones (↶ Undo).
+
+### Which families of signs are new in the special characters?
+
+Eight: ✍️ Transcribe a record ([…], [?], [illisible], [sic], ‸ addition above the line, | end of line, ‖ end of page); ᵃ Superscript letters (Mᵐᵉ, Vᵛᵉ, Sʳ, 1ᵉʳ… typed in one click, and the whole alphabet); ⚖️ Old weights, measures and currencies (℔ pound, ℥ ounce, ₶ livre tournois, “l. s. d.”); 🗣 Languages of France and Europe (choose the language: Breton c’h, Catalan l·l, Corsican, Polish…); 🔤 Hebrew, Arabic, Armenian, Georgian; 🗨 Pronunciation (ʃ, ɛ, ɔ̃… to note how a name is said); 🌳 Text tree (├── └── │ to draw a small tree in an email); ␣ Special spaces, each button now showing its name (thin no-break space, no-break, hyphenation…). Nothing has been removed. In simple mode, add them in ⚙️ Display → Advanced settings.
+
+### How do I create my own family of special characters and share it?
+
+In “Complete” mode: “✏️ My families” → “＋ New family”. Give it a name, then add signs or short ready-made words (“late”, “[crossed out]”, “Mᵍʳ”): type them, paste them, or write a name (“married”) to choose among the signs found. ← → change the order. You can make several; they appear at the top of the menu, in the square, the Studio and the word processor. “⤓ Share” gives a small .lcnda-glyphes file or an “LCNDA-GLYPHES-1:…” code; at your cousin’s, “📥 Add a received family”. Everything that comes in is checked: only short text, never a page or a script. Deleting can be undone with ↶ Undo. You cannot invent a sign that is typed like a letter: for your own mark, a small image.
 
 ## Backup and sharing
 
@@ -4030,6 +4114,18 @@ Yes. It has been tried on a database of 100,000 people (13 generations, 340,000 
 
 Settings → Change log: a deletion is restored with everything that was attached. ⌘Z undoes the last change to a record.
 
+### How do I show my genealogy to the family: which way should I choose?
+
+Settings → “📤 Share” explains the 5 ways and leads to each one: 👪 Family accounts (everyone sees and can write), 📤 A link to send (people look, without an account), 🌐 My website (public, on the Internet), 📶 Home network (on another computer at home) and 🧺 Send a basket (to an app account). Each one also stays in its usual place.
+
+### Where do I find what I deleted (bin)?
+
+Settings → “🗑 Bin”: everything thrown away less than 30 days ago (maps, diagrams, quick notes, proof files, inheritances, search for heirs…), with a filter by kind. “↶ Put back” returns it to its place (“↶ Undo” throws it away again). Emptying for good is done in each part. 🔎 Search everything also leads there for a deleted item. In view mode, nothing is shown.
+
+### In a window, which button saves?
+
+The main button says “Save” (or a precise verb, such as “Create the list”) and closes the window. “Apply” saves while leaving the window open.
+
 ## Import and export
 
 ### Why does the export say some records are “to review before publishing”?
@@ -4175,6 +4271,14 @@ Choose the 🗺 Map block, then on the right “Map background”: the same list
 ### How do I put my website online directly (Netlify, GitHub Pages, FTP)?
 
 In “🌐 My website”: “📤 Publish”. Netlify: create a free account, then a token (User settings → Applications → Personal access tokens) and paste it. GitHub Pages: a “fine-grained” token with Contents and Pages permissions; the repository is created if it does not exist. Secure FTP: the server, username and password given by your web host; the connection is always encrypted. The token or password stays on this computer: it is never shown or backed up with the database; “× Forget” erases it.
+
+### How do I write a diagram as text in my site?
+
+In “🌐 My website”: ＋ Blocks → “📈 Diagram as code”. Choose the language: Mermaid (diagrams, org charts, timelines, steps), Vega-Lite (data charts) or Graphviz DOT (graphs and trees). Write on the left, the drawing appears on the right. “⤓ Insert my data” fills a Vega-Lite chart with births or deaths per decade, or the most common first names, without living people or confidential records. The diagram is frozen as an image (cleaned SVG) in the page: the visitor has nothing to load and nothing runs. To change it, select it in the preview → “✎ Edit the diagram”; “📐 Improve in the layout studio” sends it to the studio.
+
+### What are the shortcuts of my site’s code editor?
+
+In the code of “🌐 My website”, ⌨ (at the bottom) shows the list. The main ones: ⌘F search, ⌥⌘F replace, ⇧⌘F search the whole site, ⌃G go to line, ⌘/ comment, ⌘D next same word (one more cursor), ⌥ + click one more cursor, Esc a single cursor, ⇧⌥↓ duplicate the line, ⌥↑ and ⌥↓ move the line, ⇧⌘K delete the line, ⇧⌥F reformat, Tab an Emmet abbreviation or an indent, ⌃Space completion, ⌥⌘[ and ⌥⌘] fold and unfold, ⌘E preview ↔ code. To change a key: ⌨ → “⌨️ My shortcuts…”. ⚙️ sets the text size, word wrap, theme and minimap.
 
 ### Can I put the calculator on the desktop?
 

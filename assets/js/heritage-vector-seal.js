@@ -430,7 +430,7 @@
     function galleryHtml(pickPersonHtml) {
         return `<p class="muted">${esc(i18n('Toutes les signatures repérées d’une personne sur les actes (visionneuse → Signatures identifiées), rangées par année : on voit la main changer avec l’âge.'))}</p>
             <div><span class="pk-lab">${esc(i18n('La personne'))}</span>${pickPersonHtml('slg')}</div>
-            <div class="h-sl-gbar"><button type="button" class="button small secondary" data-g="compare" disabled>⚖️ ${esc(i18n('Comparer les deux cochées'))}</button><button type="button" class="button small secondary" data-g="compare2">⚖️ ${esc(i18n('Comparer deux signatures…'))}</button><button type="button" class="button small secondary" data-g="stats">📊 ${esc(i18n('Savait signer : statistiques'))}</button><button type="button" class="button small secondary" data-g="print" disabled>🖨 ${esc(i18n('Imprimer la frise'))}</button><button type="button" class="button small secondary" data-g="layout" disabled>📐 ${esc(i18n('Améliorer dans l’atelier de mise en page'))}</button></div>
+            <div class="h-sl-gbar"><button type="button" class="button small secondary" data-g="compare" disabled>↔ ${esc(i18n('Comparer les deux cochées'))}</button><button type="button" class="button small secondary" data-g="compare2">⚖️ ${esc(i18n('Comparer deux signatures…'))}</button><button type="button" class="button small secondary" data-g="stats">📊 ${esc(i18n('Savait signer : statistiques'))}</button><button type="button" class="button small secondary" data-g="print" disabled>🖨 ${esc(i18n('Imprimer la frise'))}</button><button type="button" class="button small secondary" data-g="layout" disabled>📐 ${esc(i18n('Améliorer dans l’atelier de mise en page'))}</button></div>
             <div class="h-sl-frise" data-g-frise></div><div class="h-sl-gal" data-g-list><p class="empty-line"><span class="empty-line-ico" aria-hidden="true">✍️</span><span class="empty-line-text">${esc(i18n('Choisis une personne.'))}</span></p></div>`;
     }
     function bindGallery(dg, bindWho) {
@@ -469,7 +469,7 @@
     /** ⚖️ 83 Deux signatures côte à côte, ou l'une sur l'autre (transparence, encre seule en deux couleurs, taille et décalage) */
     function openSigCompare(a0, b0) {
         const pf = sprefs().cmp || {}, side = {a: a0, b: b0}, im = {a: null, b: null};
-        const dlg = ext.openDialog({eyebrow: 'SIGNATURES', title: `⚖️ ${i18n('Comparer deux signatures')}`, submitLabel: i18n('Fermer'), wide: true,
+        const dlg = ext.openDialog({eyebrow: 'SIGNATURES', title: `↔ ${i18n('Comparer deux signatures')}`, submitLabel: i18n('Fermer'), wide: true,
             body: `<div class="h-sl-cmp"><div class="h-sl-cmpbar"><div class="segmented" role="group"><button type="button" data-cm="side">◫ ${esc(i18n('Côte à côte'))}</button><button type="button" data-cm="over">◐ ${esc(i18n('Superposées'))}</button></div>
                 <button type="button" class="button small secondary" data-pick="a">A : ${esc(i18n('choisir…'))}</button><button type="button" class="button small secondary" data-pick="b">B : ${esc(i18n('choisir…'))}</button></div>
                 <canvas class="h-sl-cmpcv" data-cv width="900" height="420"></canvas>

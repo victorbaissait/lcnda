@@ -366,7 +366,7 @@
     /* ═════════════════════════ Le mode : un « moteur » dessiné dans un cadre ═════════════════════════
      * Le même moteur sert au plein écran, à « 👁 Essayer ici » (dans la page des réglages) et à l'aperçu vivant (non cliquable). */
     const TITLES = {who: ['👋', 'Qui regarde ?'], tree: ['🌳', 'L’arbre'], photos: ['📷', 'Les photos'], slides: ['📷', 'Les photos'], person: ['👤', 'Sa fiche'], note: ['💌', 'Un mot'], house: ['🏠', 'La maison'], family: ['🏡', 'Ma famille proche'], bdays: ['🎈', 'Les anniversaires'], quiz: ['❓', 'Qui est-ce ?'], clock: ['🕰', 'L’heure et la date'], call: ['📞', 'Appeler'], media: ['🎬', 'Un film'], place: ['📍', 'Un lieu'], people: ['👥', 'Les personnes'], day: ['🎂', 'Ce jour-là'], code: ['🔒', 'Quitter'], loading: ['', 'Un instant…'], error: ['', 'Mode simple']};
-    const TILE = {tree: ['🌳', 'L’arbre', 'Toute la famille, de case en case'], photo: ['📷', 'Les photos', ''], people: ['👥', 'Les personnes', 'Chercher quelqu’un par son nom'], day: ['🎂', 'Ce jour-là', '']};
+    const TILE = {tree: ['🌳', 'L’arbre', 'Toute la famille, de case en case'], photo: ['📷', 'Les photos', ''], people: ['👥', 'Les personnes', 'Chercher quelqu’un par son nom'], day: ['📅', 'Ce jour-là', '']};
 
     function makeMode(host, opts = {}) {
         const live = !opts.preview, full = !!opts.full;
@@ -1185,7 +1185,7 @@
         const vp = D && !s.notInTree ? (P(s.viewer) || P(D.start) || null) : null;
         const voices = TTS ? frVoices() : [];
         const branches = branchList();
-        const tileName = {tree: ['🌳', 'L’arbre'], photo: ['📷', 'Les photos'], people: ['👥', 'Les personnes'], day: ['🎂', 'Ce jour-là']};
+        const tileName = {tree: ['🌳', 'L’arbre'], photo: ['📷', 'Les photos'], people: ['👥', 'Les personnes'], day: ['📅', 'Ce jour-là']};
         const hidden = s.hiddenPhotos.map(id => D?.M.get(id)).filter(Boolean);
         return `<div class="ms-set">
         <div class="ms-set-main">

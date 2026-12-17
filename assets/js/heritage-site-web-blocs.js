@@ -223,6 +223,10 @@ a { color: var(--lc-principale); }
                 const svg = cleanSvg(got.svg, {name: got.name}); if (!svg) throw new Error(i18n('Ce n’est pas un dessin SVG lisible.'));
                 return {svg, name: got.name}; },
             html: (ctx, o) => section('Dessin', `    <figure class="lc-dessin" data-lc-name="Dessin">\n      ${o.svg}\n      ${o.name ? `<figcaption>${esc(o.name)}</figcaption>` : '<figcaption></figcaption>'}\n    </figure>`)},
+        {key: 'codediagram', group: 'media', icon: '📈', label: 'Diagramme en code', hint: 'Un schéma ou un graphique écrit en texte (Mermaid, Vega-Lite, Graphviz), figé en image dans la page', ask: async () => {
+                const D = ext.siteDiagram; if (!D) return null;
+                return await D.open() || null; },
+            html: (ctx, o) => section('Diagramme en code', `    ${ext.siteDiagram.figureHtml(o)}`)},
         {key: 'document', group: 'media', icon: '📝', label: 'Document', hint: 'Un texte du Traitement de texte (une lettre, un récit), mis au propre pour la page', ask: async () => {
                 const d = await pickTextDoc(); if (!d) return null;
                 const html = cleanDocHtml(d.html); if (!html) throw new Error(i18n('Ce document est vide.'));
@@ -332,7 +336,7 @@ var bh=ov.children[0],bs=ov.children[1],bd=ov.children[2];
 function send(m){m.lcSite=1;try{parent.postMessage(m,'*');}catch(e){}}
 function path(el){var p=[];while(el&&el!==B&&el.parentElement){p.unshift(Array.prototype.indexOf.call(el.parentElement.children,el));el=el.parentElement;}return el===B?p:null;}
 function byPath(p){var el=B;for(var i=0;i<(p||[]).length;i++){el=el&&el.children[p[i]];if(!el)return null;}return el;}
-function root(el){if(!el||el.nodeType!==1)return null;if(ov.contains(el))return null;var b=el.closest('[data-lc-block]');if(b)return b;return B.contains(el)&&el!==B?el:null;}
+function root(el){if(!el||el.nodeType!==1)return null;if(ov.contains(el))return null;var b=el.closest('[data-lc-block],.lc-code-diagramme');if(b)return b;return B.contains(el)&&el!==B?el:null;}
 function label(el){var s=el.tagName.toLowerCase();if(el.id)s+='#'+el.id;var c=(el.getAttribute('class')||'').trim();if(c)s+='.'+c.split(/\s+/).slice(0,3).join('.');var n=el.getAttribute('data-lc-name');return n?n+' · '+s:s;}
 function box(b,el){if(!el){b.style.display='none';return;}var r=el.getBoundingClientRect();b.style.display='block';b.style.left=(r.left+scrollX)+'px';b.style.top=(r.top+scrollY)+'px';b.style.width=r.width+'px';b.style.height=r.height+'px';b.firstChild.textContent=label(el);b.classList.toggle('is-low',r.top<22);}
 function info(el){var cs=getComputedStyle(el);return{path:path(el),tag:el.tagName.toLowerCase(),id:el.id||'',cls:(el.getAttribute('class')||'').trim(),name:el.getAttribute('data-lc-name')||'',block:el.getAttribute('data-lc-block')||'',text:(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,90),
@@ -401,5 +405,17 @@ html.lcb-text [contenteditable]{outline:2px solid #12a150!important;outline-offs
 html:not(.lcb-play) a,html:not(.lcb-play) button{cursor:default}
 html.lcb-text body :is(p,h1,h2,h3,h4,h5,h6,li,a,span,blockquote,figcaption,td,th,cite):not([data-lc-block] *){cursor:text}`;
 
-    ext.siteKit = {BLOCKS, GROUPS, TEMPLATES, BASE_CSS, BRIDGE, BRIDGE_CSS, parse, elByPath, pathOf, blockAttrs, blockKey, insertHtml, pickPerson, pickPlace, pickImages, pickDiagram, defaultFond, mediaSrc, esc, cleanSvg, cleanDocHtml, parasOf, pickMedia};
+    /* 🧾 La console de l'aperçu (▶ Tester seulement) : console.log/warn/error, erreurs et promesses rejetées de tes scripts,
+     * envoyées à l'éditeur comme du texte (montré avec textContent) ; la ligne est celle de la page de l'aperçu, l'éditeur la ramène à ton fichier. */
+    const CONSOLE_HOOK = String.raw`(function(){'use strict';var n=0,P=parent;
+function where(){try{var s=String(new Error().stack||'').split('\n'),re=/:(\d+):(\d+)\)?\s*$/;for(var i=3;i<s.length;i++){var m=re.exec(s[i]);if(m)return[+m[1],+m[2]];}}catch(e){}return[0,0];}
+function one(x){if(typeof x==='string')return x;if(x instanceof Error)return x.name+': '+x.message;if(x&&x.nodeType===1)return '<'+x.nodeName.toLowerCase()+(x.id?'#'+x.id:'')+'>';try{var j=JSON.stringify(x);return j===undefined?String(x):j;}catch(e){return String(x);}}
+function txt(a){return Array.prototype.map.call(a,one).join(' ');}
+function send(level,text,line,col,kind){if(++n>300)return;try{P.postMessage({lcSite:1,type:'console',level:level,text:String(text).slice(0,2000),line:line|0,col:col|0,kind:kind||''},'*');}catch(e){}}
+['log','info','warn','error','debug'].forEach(function(k){var o=console[k];console[k]=function(){var w=where();send(k,txt(arguments),w[0],w[1]);try{return o.apply(console,arguments);}catch(e){}};});
+addEventListener('error',function(e){if(e&&e.message)send('error',e.message,e.lineno,e.colno);});
+addEventListener('unhandledrejection',function(e){var r=e&&e.reason;send('error',one(r),0,0,'rejection');});
+})();`;
+
+    ext.siteKit = {BLOCKS, GROUPS, TEMPLATES, BASE_CSS, BRIDGE, BRIDGE_CSS, parse, elByPath, pathOf, blockAttrs, blockKey, insertHtml, pickPerson, pickPlace, pickImages, pickDiagram, defaultFond, mediaSrc, esc, cleanSvg, cleanDocHtml, parasOf, pickMedia, CONSOLE_HOOK};
 })();

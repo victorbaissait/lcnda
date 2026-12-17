@@ -196,7 +196,7 @@ function my_agenda(PDO $pdo): array
     $safe(function () use ($pdo, $add) { foreach ($pdo->query('SELECT id, title, archive_center, visit_date, address FROM archive_visit_plans') as $r) {
         $add(['src' => 'archive_visit', 'id' => (int) $r['id'], 'title' => (string) ($r['title'] ?: 'Visite — ' . $r['archive_center']), 'start' => cal_iso($r['visit_date']), 'end' => '', 'sub' => (string) $r['archive_center'], 'done' => cal_iso($r['visit_date']) !== '' && cal_iso($r['visit_date']) < date('Y-m-d')]); } });
     $safe(function () use ($pdo, $add) { foreach ($pdo->query('SELECT id, title, reminder_due_at, reminder_category, reminder_done FROM standalone_reminders') as $r) {
-        $add(['src' => 'reminder', 'id' => (int) $r['id'], 'title' => (string) $r['title'], 'start' => cal_iso($r['reminder_due_at']), 'end' => '', 'sub' => (string) $r['reminder_category'], 'done' => (bool) $r['reminder_done']]); } });
+        $add(['src' => 'reminder', 'id' => (int) $r['id'], 'title' => (string) $r['title'], 'start' => cal_iso($r['reminder_due_at']), 'end' => '', 'sub' => $r['reminder_category'] === 'a_faire' ? 'À faire' : (string) $r['reminder_category'], 'done' => (bool) $r['reminder_done']]); } }); // ✅ « À faire » : les tâches du carré (lib/taches_carre.php), ici dès qu'elles ont une date
     $safe(function () use ($pdo, $add) { foreach ($pdo->query('SELECT id, objet, destinataire, organisme, date_envoi, relance_date, statut FROM courriers') as $r) {
         $who = trim($r['destinataire'] . ($r['organisme'] ? ' (' . $r['organisme'] . ')' : ''));
         $add(['src' => 'courrier', 'id' => (int) $r['id'], 'title' => '✉️ ' . $r['objet'], 'start' => cal_iso($r['date_envoi']), 'end' => '', 'sub' => 'envoyé à ' . $who, 'done' => true]);

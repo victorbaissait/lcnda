@@ -328,7 +328,7 @@
                 const o = {from: r.from, to: r.to}; if (!s.o?.title || s.o.title === sampleTitle('censusgrid')) o.title = i18n('Les recensements de {n}', {n: pl(r.people || 0, 'personne')});
                 return {rows: r.rows || [], o, empty: i18n('Personne dans ce groupe ne vivait entre ces deux recensements (il faut au moins une date de naissance ou de décès).'),
                     done: r.total > r.people ? i18n('{n} sur {t} prises (les premières) : change « Au plus » pour en voir davantage.', {n: r.people, t: r.total}) : ''}; }),
-        proofmap: appPanel('proofmap', '⚖️ Un dossier de preuve ou une hypothèse', 'Choisis un dossier : sa question, ses indices pour et contre, ses recherches et ses conflits, sa conclusion. Une hypothèse à comparer donne une colonne par réponse possible.',
+        proofmap: appPanel('proofmap', '🔬 Un dossier de preuve ou une hypothèse', 'Choisis un dossier : sa question, ses indices pour et contre, ses recherches et ses conflits, sa conclusion. Une hypothèse à comparer donne une colonne par réponse possible.',
             `<label>${esc(i18n('Le dossier'))}<select data-lotc="case"><option value="">${esc(i18n('Chargement…'))}</option></select></label>`, ['rules', 'pop'],
             async pane => { const v = val(pane, 'case'), m = v.match(/^(proof|hyp):(\d+)$/); if (!m) throw new Error(i18n('Choisis d’abord un dossier.'));
                 const r = await api({what: m[1], id: m[2]});
@@ -383,7 +383,7 @@
                 C('symbols', 'Signes dans les cases (✓ ✗ ?)', 'check', {def: true, when: s => s.o?.layout !== 'list'}), C('lifeYears', 'Années de vie à côté du nom', 'check', {def: true, when: s => s.o?.layout !== 'list'}),
                 C('stripes', 'Une ligne sur deux grisée', 'check', {def: true, when: s => s.o?.layout !== 'list'}), H_OPT],
             sample: sampleCensus},
-        proofmap: {icon: '⚖️', label: 'Schéma de preuve (question, indices pour et contre, conclusion)', group: 'Ma recherche', render: proofmap, legend: 'bottom',
+        proofmap: {icon: '🔬', label: 'Schéma de preuve (question, indices pour et contre, conclusion)', group: 'Ma recherche', render: proofmap, legend: 'bottom',
             help: 'La question en haut, les indices pour et contre (avec leur poids et leur source), les recherches et les conflits, puis la conclusion et sa certitude.',
             grids: [{key: 'rows', label: 'Les lignes du dossier (pour, contre, recherche, conflit ; « réponse » pour une hypothèse à plusieurs réponses)', cols: [C('part', 'Sorte', 'select', {choices: [['for', 'Pour'], ['against', 'Contre'], ['research', 'Recherche'], ['conflict', 'Conflit'], ['answer', 'Réponse']]}),
                 C('text', 'Indice (ou réponse)'), C('source', 'Source'), C('weight', 'Poids (1 à 3)', 'number', {min: 0, max: 3}), C('answer', 'Pour la réponse… (hypothèse)'), C('note', 'Note (résolution d’un conflit)')]}],

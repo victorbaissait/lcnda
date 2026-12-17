@@ -1,0 +1,42 @@
+/* LCNDA — Harmonisation des noms (maquette docs/design/harmonisation-32.html : D1 à D6, C3, C5, B8).
+ * 🧱 « Je bloque ici (murs de brique) », 📅 « Ce jour-là » → Voir aussi, 📤 Partager, 🗑 Corbeille commune, ronds d'initiales (UI.avatar). */
+
+/* D5 : l'ancien nom en petit à côté du titre */
+.ouc-aka { font-size: .55em; font-weight: 500; color: var(--muted, #6d6d6d); white-space: nowrap; }
+
+/* C5 : « Voir aussi » entre les versions de « Ce jour-là » */
+.cjl-also { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--line-color, #d6d6d6); font-size: 14px; }
+.cjl-also-lab { font-weight: 700; }
+.cjl-go { overflow-wrap: anywhere; }
+.cjl-sep { color: var(--muted, #6d6d6d); }
+
+/* B8 : UI.avatar dans les grands formats des trésors (mur, fiches, veillée) */
+.tm-av-lc { display: inline-flex; }
+.tm-wall .tm-av-lc .lc-av { --av: 72px !important; }
+.tm-pcard .tm-av-lc .lc-av { --av: 64px !important; }
+.h-tr-vl-av { display: flex; justify-content: center; }
+.h-tr-vl-av .lc-av { --av: 26vh !important; }
+
+/* D3 : 📤 Partager */
+.pt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 12px; }
+.pt-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px 16px; background: var(--card-bg, #fff); border: var(--line, 2px solid #080808); border-radius: 0; box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); }
+.pt-head { display: flex; gap: 10px; align-items: flex-start; }
+.pt-ic { font-size: 28px; line-height: 1; }
+.pt-card h3 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.pt-who { margin: 2px 0 0; font-weight: 600; color: var(--blue, #0066cc); }
+.pt-what { margin: 0; flex: 1; line-height: 1.45; }
+.pt-where { margin: 0; overflow-wrap: anywhere; }
+.pt-go { align-self: flex-start; }
+
+/* D4 : 🗑 Corbeille commune */
+.corb-bar { margin: 10px 0 12px; max-width: 100%; overflow-x: auto; }
+.corb-kinds { flex-wrap: wrap; }
+.corb-list { list-style: none; margin: 0; padding: 0; border: var(--line, 2px solid #080808); background: var(--card-bg, #fff); box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); }
+.corb-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line-color, #d6d6d6); min-width: 0; }
+.corb-row:first-child { border-top: 0; }
+.corb-row.is-focus { outline: 3px solid var(--blue, #0066cc); outline-offset: -3px; }
+.corb-ic { font-size: 20px; flex: none; }
+.corb-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.corb-main b { overflow-wrap: anywhere; }
+.corb-back { flex: none; }
+@media (max-width: 480px) { .corb-row { flex-wrap: wrap; } .corb-back { margin-left: 30px; } }

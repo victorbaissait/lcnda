@@ -118,7 +118,7 @@
         }, 0);
         const branch = c.branch ? `<span class="ui-badge is-blue" title="Seulement cette branche (réglée avec le crayon ✎)">🌿 ${esc(c.branchName || 'une branche')}</span>` : '';
         const body = `<div class="h-df" id="${id}"><div class="h-df-bar"><div class="ui-filters h-df-periods" role="group" aria-label="Période">${PERIODS.map(([v, l]) => pill('period', v, l, c.period === v)).join('')}</div>
-            <div class="ui-filters h-df-who" role="group" aria-label="Qui">${WHO.map(([v, l]) => pill('who', v, l, c.who === v)).join('')}${pill('sosa', '1', '⭐ Sosa', !!c.sosa)}</div>${branch}</div><div data-df-list></div></div>`;
+            <div class="ui-filters h-df-who" role="group" aria-label="Qui">${WHO.map(([v, l]) => pill('who', v, l, c.who === v)).join('')}${pill('sosa', '1', '⭐ Sosa', !!c.sosa)}</div>${branch}</div><div data-df-list></div>${window.LCNDA_CE_JOUR ? window.LCNDA_CE_JOUR.seeAlso('anniv', {cls: 'h-df-also'}) : ''}</div>`; // 📅 « Voir aussi » vers les autres « Ce jour-là » (app-ce-jour-la.js)
         return A().card(index, '🎂 Dates à fêter', '', body, span);
     }};
     ext.dashboardConfig[KEY] = {
@@ -147,5 +147,5 @@
         return true;
     };
     if (!reg()) document.addEventListener('DOMContentLoaded', reg);
-    window.LCNDA_DATES_FETER = {sentence, cfgOf};
+    window.LCNDA_DATES_FETER = {sentence, cfgOf, remind}; // remind : aussi pour le carré 🎂 du haut (app-carres-suite.js)
 })();

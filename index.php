@@ -65,6 +65,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/boards-plus-b.css?v=2">
     <link rel="stylesheet" href="assets/css/boards-plus-a.css?v=1">
     <link rel="stylesheet" href="assets/css/boards-fonds.css?v=2">
+    <link rel="stylesheet" href="assets/css/fonds-partout.css?v=1"><!-- 🧩 la grille commune des fonds dans les autres outils (app-fond-partout.js) -->
     <link rel="stylesheet" href="assets/css/shape-picker.css?v=1"><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
     <link rel="stylesheet" href="assets/css/ui-objets.css?v=2"><!-- 🗂 Calques et éléments (panneau commun des éditeurs) -->
     <link rel="stylesheet" href="assets/css/artist.css?v=5">
@@ -125,8 +126,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/jeux-defis.css?v=3"><!-- 📦 Pousse-cartons, 🟫 Pentominos, 🔵 Symboles, 🔢 Le compte est bon, ✏️ Mots en grille -->
     <link rel="stylesheet" href="assets/css/jeux-cartons2.css?v=2"><!-- 📦 Pousse-cartons, partie 2 : salles spéciales -->
     <link rel="stylesheet" href="assets/css/jeux-cartons3.css?v=1"><!-- 📦 Pousse-cartons, partie 3 : les réserves en mouvement -->
-    <link rel="stylesheet" href="assets/css/jeux-mots.css?v=1"><!-- 🔎 Mot mystère, 🪢 Pendu, 🔀 Anagrammes, 🔢 Code secret, 🧩 Taquin, 📐 Tangram -->
     <link rel="stylesheet" href="assets/css/jeux-atelier-niveaux.css?v=1"><!-- 🛠 Pousse-cartons : l'atelier de niveaux (app-jeu-atelier-niveaux.js) -->
+    <link rel="stylesheet" href="assets/css/jeux-mots.css?v=1"><!-- 🔎 Mot mystère, 🪢 Pendu, 🔀 Anagrammes, 🔢 Code secret, 🧩 Taquin, 📐 Tangram -->
     <link rel="stylesheet" href="assets/css/jeux-mots2.css?v=1"><!-- 🔤 Le mot le plus long, 🅰️ Petit bac, 🧩 Charades -->
     <link rel="stylesheet" href="assets/css/jeux-des-rebus.css?v=1"><!-- ♦️ Poker d’as, 🐷 Le cochon, ⚀ Zanzibar, 🔣 Rébus -->
     <link rel="stylesheet" href="assets/css/jeux-famille2.css?v=1"><!-- 🃏 7 familles, 🎱 Loto, 📍 Où est-il né ?, 🖼 Portrait qui se dévoile, ⚖️ Plus vieux ?, 🌳 Rebâtir l’arbre -->
@@ -145,11 +146,14 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/barres.css?v=5"><!-- ⚙ barres d’actions à la carte -->
     <link rel="stylesheet" href="assets/css/menus.css?v=2"><!-- ⚙ menus d’actions à la carte -->
     <link rel="stylesheet" href="assets/css/aide-haut.css?v=4">
-    <link rel="stylesheet" href="assets/css/carres.css?v=1"><!-- 🕰 ⌚ ⋯ les carrés de la barre du haut -->
+    <link rel="stylesheet" href="assets/css/carres.css?v=2"><!-- 🕰 ⌚ ⋯ les carrés de la barre du haut -->
+    <link rel="stylesheet" href="assets/css/glyphes.css?v=1"><!-- Ω Caractères spéciaux, le panneau commun (app-glyphes.js) -->
+    <link rel="stylesheet" href="assets/css/carres-suite.css?v=1"><!-- 💾 🔎 👶 … 🙈 🌙 💬 № 🗑 📛 les carrés de la suite (maquette carres-plus) -->
     <link rel="stylesheet" href="assets/css/archives.css?v=1"><!-- 🗜 Compresser / 📂 Ouvrir une archive -->
     <link rel="stylesheet" href="assets/css/petits-outils.css?v=1"><!-- 🧰 Petits outils, 🎞 Faiseur de GIF, 😂 Mèmes, 🔤 Outils texte -->
-    <link rel="stylesheet" href="assets/css/outils-b.css?v=1"><link rel="stylesheet" href="assets/css/ranger-mail.css?v=1"><!-- 📧 Ranger un mail reçu --><!-- 🧰 Petits outils, lot B : 👁 Regarder, ▦ QR, 📷 Lire, 🔢 Numéros, 🎨 Palette, ⏳ Compte à rebours, 🎙 Transcrire -->
+    <link rel="stylesheet" href="assets/css/outils-b.css?v=1"><link rel="stylesheet" href="assets/css/ranger-mail.css?v=1"><!-- 📧 Ranger un mail reçu --><link rel="stylesheet" href="assets/css/infos-fichier.css?v=1"><!-- ℹ️ Infos du fichier --><!-- 🧰 Petits outils, lot B : 👁 Regarder, ▦ QR, 📷 Lire, 🔢 Numéros, 🎨 Palette, ⏳ Compte à rebours, 🎙 Transcrire -->
     <link rel="stylesheet" href="assets/css/notes-rapides.css?v=1"><!-- 📝 Notes rapides (panneau flottant) -->
+    <link rel="stylesheet" href="assets/css/liens-outils.css?v=1"><!-- 🔗 Liens entre outils (↗, bandeaux, « C’est peut-être … ? ») -->
     <link rel="stylesheet" href="assets/css/relecture-lieu.css?v=2"><!-- 🔎 Relecture d’une fiche, 📍 Fiche d’un lieu -->
     <link rel="stylesheet" href="assets/css/sections.css?v=8">
     <link rel="stylesheet" href="assets/css/transcribe.css?v=31">
@@ -168,7 +172,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/enquete-photo-plus8.css?v=1">
     <link rel="stylesheet" href="assets/css/enquete-photo-plus9.css?v=1">
     <link rel="stylesheet" href="assets/css/albums.css?v=4">
-    <link rel="stylesheet" href="assets/css/liseuse.css?v=4">
+    <link rel="stylesheet" href="assets/css/liseuse.css?v=5">
     <link rel="stylesheet" href="assets/css/import-dossier.css?v=3">
     <link rel="stylesheet" href="assets/css/photomaps.css?v=10">
     <link rel="stylesheet" href="assets/css/shortcuts.css?v=5">
@@ -260,6 +264,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/visibilite.css?v=2">
     <link rel="stylesheet" href="assets/css/convertir.css?v=1"><!-- 🔄 Convertir, compresser, Convertisseur -->
     <link rel="stylesheet" href="assets/css/reseau-local.css?v=4">
+    <link rel="stylesheet" href="assets/css/harmo-noms.css?v=1"><!-- 🧱 📅 📤 🗑 harmonisation des noms (maquette harmonisation-32) -->
     <link rel="stylesheet" href="assets/css/indicateurs.css?v=2">
     <link rel="stylesheet" href="assets/css/mode-simple.css?v=7">
     <link rel="stylesheet" href="assets/css/formats.css?v=2">
@@ -294,12 +299,12 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/communes-monde.css?v=4"><!-- 🏘 communes du monde sur la Carte hors ligne (heritage-communes-monde.js) -->
     <link rel="stylesheet" href="assets/css/metros.css?v=7"><!-- 🚇 métros, trams et gares du monde (heritage-metros.js) -->
     <link rel="stylesheet" href="assets/css/traitement-texte.css?v=7">
-    <link rel="stylesheet" href="assets/css/site-web.css?v=17">
+    <link rel="stylesheet" href="assets/css/site-web.css?v=18">
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=72" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=121" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=73" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=122" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -327,7 +332,7 @@ header('X-Content-Type-Options: nosniff');
             <button class="nav-item" data-module="suivi"><span>02</span>🐾 Suivi des animaux</button>
             <button class="nav-item" data-module="documents"><span>02</span>📄 Documents</button>
             <button class="nav-item" data-module="catalogue"><span>02</span>🎨 Catalogue raisonné</button>
-            <button class="nav-item" data-module="successoral"><span>02</span>⚖️ Successions</button>
+            <button class="nav-item" data-module="successoral"><span>02</span>⚖️ Recherche d’héritiers</button>
             <button class="nav-item" data-module="graphiques"><span>03</span>Graphiques</button>
             <button class="nav-item" data-module="diagrammes"><span>03</span>📈 Diagrammes</button>
             <button class="nav-item" data-module="carte"><span>04</span>Carte</button>
@@ -1332,19 +1337,22 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=225"></script>
+<script src="assets/js/app-i18n.js?v=226"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
-<script src="assets/js/app-fond.js?v=15" defer></script>
+<script src="assets/js/app-fond.js?v=16" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
 <script>window.LCNDA_RFR_DATA = <?= json_encode(json_decode((string) @file_get_contents(__DIR__ . '/assets/data/recherche-fr.json'), true) ?: new stdClass(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=755" defer></script>
+<script src="assets/js/app.js?v=760" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=14" defer></script>
 <script src="assets/js/app-visibilite.js?v=2" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
+<script src="assets/js/app-partager.js?v=1" defer></script><!-- 📤 Partager : les 5 façons, expliquées, et un bouton vers chacune (Réglages) -->
+<script src="assets/js/app-corbeille.js?v=1" defer></script><!-- 🗑 Corbeille commune : 30 jours, filtre par sorte, ↶ Remettre (lib/corbeille.php) -->
+<script src="assets/js/app-ce-jour-la.js?v=1" defer></script><!-- 📅 Ce jour-là : une icône, « Voir aussi » entre les versions -->
 <script src="assets/js/app-indicateurs.js?v=2" defer></script>
 <script src="assets/js/app-picker.js?v=39" defer></script>
 <script src="assets/js/app-lieux-doublons.js?v=2" defer></script>
@@ -1352,8 +1360,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
 <script src="assets/js/app-a-la-demande.js?v=36" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
 <script src="assets/js/app-jeu.js?v=43" defer></script>
-<script src="assets/js/app-chronologie.js?v=20" defer></script>
-<script src="assets/js/app-comparaison.js?v=14" defer></script>
+<script src="assets/js/app-chronologie.js?v=21" defer></script>
+<script src="assets/js/app-comparaison.js?v=15" defer></script>
 <script src="assets/js/app-carte-couleurs.js?v=7" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
 <script src="assets/js/app-carte.js?v=34" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=34" defer></script>
@@ -1376,11 +1384,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-blocs-succ.js?v=2" defer></script><!-- ⚖️ bloc partagé « Dossier de succession » (enquêtes et fiches) -->
 <script src="assets/js/heritage-fiches-plus2.js?v=1" defer></script><!-- 📒 🖨 mise en page à l’impression, 📕 page de garde, 8 modèles, Réglages « Fiches : impression » -->
 <script src="assets/js/heritage-mes-blocs.js?v=1" defer></script><!-- ⭐ « Mes blocs » dans les enquêtes et les fiches : un bloc fait dans l’Éditeur de blocs, qui suit sa définition (chargé avant la page à la carte) -->
-<script src="assets/js/heritage-enquete-perso.js?v=25" defer></script><!-- 🧩 page d’une enquête à la carte : blocs, cadres à soi, documents, cotes, états et champs des pistes, frise / carte / tableau, modèles -->
+<script src="assets/js/heritage-enquete-perso.js?v=26" defer></script><!-- 🧩 page d’une enquête à la carte : blocs, cadres à soi, documents, cotes, états et champs des pistes, frise / carte / tableau, modèles -->
 <script src="assets/js/heritage-enquete-modeles.js?v=1" defer></script><!-- 🗂 modèles d’enquête : 362 modèles (données à la demande), choix, gestionnaire, éditeur, 🧭 retrouver ses origines, 🔐 enquêtes confidentielles -->
 <script src="assets/js/heritage-cotes.js?v=4" defer></script><!-- 🏷 cotes d’archives : fiche d’une cote (reconnue partout), menu 🧺 📎, liste « 🏷 Cotes » (lib/cotes.php) -->
 
-<script src="assets/js/app-chrono-recherche.js?v=1" defer></script>
+<script src="assets/js/app-chrono-recherche.js?v=2" defer></script>
+<script src="assets/js/app-pomodoro.js?v=1" defer></script><!-- 🍅 UN seul Pomodoro : le carré ⏱ Minuteur et le widget ⏳ de l’Atelier montrent le même (genealogie-pomodoro) -->
 <script src="assets/js/app-harmony.js?v=11" defer></script>
 <script src="assets/js/app-fonts.js?v=8" defer></script><!-- 🔤 la liste commune des polices (toutes, en familles, + mes polices, ordinateur) et le sélecteur commun -->
 <script src="assets/js/app-ui.js?v=61" defer></script>
@@ -1391,7 +1400,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-tableur-engine.js?v=13" defer></script>
 <script src="assets/js/app-archives-engine.js?v=2" defer></script><!-- 🗜 archives : ZIP (par LCNDA_SHEET), 7z, TAR (gz, xz, zst…), ISO… créer et ouvrir ; bibliothèques à la demande (assets/vendor/zipjs, libarchive, 7z-wasm, zstd, lz4js) -->
 <script src="assets/js/app-tableur-fonctions-v1a.js?v=1" defer></script>
-<script src="assets/js/app-aide-lecture.js?v=5" defer></script>
+<script src="assets/js/app-aide-lecture.js?v=6" defer></script>
 <!-- aide-langues : une langue = un fichier (assets/js/aide-langues/README-format.md) -->
 <script src="assets/js/aide-langues/la.js?v=1" defer></script>
 <script src="assets/js/aide-langues/grc.js?v=1" defer></script>
@@ -1428,7 +1437,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-calculette-engine.js?v=2" defer></script>
 <script src="assets/js/app-texte-engine.js?v=2" defer></script>
 <script src="assets/js/app-texte-formats.js?v=5" defer></script>
-<script src="assets/js/app-fiche-exports.js?v=5" defer></script><!-- ⤓ la fiche d’une personne dans tous les formats -->
+<script src="assets/js/app-fiche-exports.js?v=6" defer></script><!-- ⤓ la fiche d’une personne dans tous les formats -->
 <script src="assets/js/app-import-dossier.js?v=1" defer></script><!-- 📁 Documents : importer un dossier avec ses sous-dossiers -->
 <script src="assets/js/app-lot-engine.js?v=7" defer></script>
 <script src="assets/js/app-convertir-formats.js?v=1" defer></script><!-- 🔄 Convertir : le catalogue des formats (✓/✗), les réglages simples et avancés, les petits encodeurs (APNG, WebP animé, WAV 24 bits, DPI) -->
@@ -1449,10 +1458,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-pages.js?v=25" defer></script>
 <script src="assets/js/app-barres.js?v=6" defer></script><!-- ⚙ barres d’actions à la carte : « ⚙ Réorganiser cette barre… », une ligne, le reste dans ⋯ -->
 <script src="assets/js/app-access.js?v=22" defer></script>
-<script src="assets/js/app-mode-simple.js?v=17" defer></script>
+<script src="assets/js/app-mode-simple.js?v=18" defer></script>
 <script src="assets/js/app-sidegroups.js?v=18" defer></script>
 <script src="assets/js/app-reordonner.js?v=3" defer></script>
-<script src="assets/js/app-listes.js?v=80" defer></script>
+<script src="assets/js/app-listes.js?v=81" defer></script>
 <script src="assets/js/app-listes-donnees.js?v=28" defer></script>
 <script src="assets/js/app-carte-fiche.js?v=3" defer></script><!-- 🗺 la fiche d'un point de carte (bulle, 📌 panneau, feuille en bas), sans quitter la carte -->
 <script src="assets/js/app-listes-themes.js?v=12" defer></script><!-- 🗂 Listes → Données par thème (20 thèmes), recherche sur toutes les listes ; Réglages → 🧰 Listes de données -->
@@ -1463,29 +1472,29 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-listes-maj.js?v=8" defer></script>
 <script src="assets/js/app-donnees-accueil.js?v=11" defer></script><!-- 📊 Récap des données et la question en français : Listes → 🧰 Données et l’onglet 📊 Données (un seul écran) -->
 <script src="assets/js/app-donnees-onglet.js?v=3" defer></script><!-- 📊 l’onglet Données : on y reste (thèmes, listes réunies, listes), sa colonne de gauche, ranger / masquer les thèmes -->
-<script src="assets/js/app-donnees-plus.js?v=16" defer></script><!-- 📊 Données, en plus : ⚙ Organiser le récap, Réglages → 📊 Données, ⭐ 🕘 🆕 💾 📊 👤 🕳 📝 ➕ ⚠️ 🔎 📶 -->
-<script src="assets/js/app-donnees-plus-outils.js?v=9" defer></script><!-- ⚖️ 🗺 🕳 📖 📜 📄 🎞 🔗 💽 🕰 -->
-<script src="assets/js/app-autour-lieu.js?v=2" defer></script><!-- 🗺 Tout autour d’un lieu : données, ma famille ou les deux ; carte | tableau | dans le temps | comparer, 🖨 fiche (📊 Données et 🔍 Recherche) -->
+<script src="assets/js/app-donnees-plus.js?v=17" defer></script><!-- 📊 Données, en plus : ⚙ Organiser le récap, Réglages → 📊 Données, ⭐ 🕘 🆕 💾 📊 👤 🕳 📝 ➕ ⚠️ 🔎 📶 -->
+<script src="assets/js/app-donnees-plus-outils.js?v=10" defer></script><!-- ⚖️ 🗺 🕳 📖 📜 📄 🎞 🔗 💽 🕰 -->
+<script src="assets/js/app-autour-lieu.js?v=3" defer></script><!-- 🗺 Tout autour d’un lieu : données, ma famille ou les deux ; carte | tableau | dans le temps | comparer, 🖨 fiche (📊 Données et 🔍 Recherche) -->
 <script src="assets/js/app-listes-personnes.js?v=3" defer></script>
 <script src="assets/js/app-listes-perso-core.js?v=1" defer></script>
 <script src="assets/js/app-listes-perso.js?v=4" defer></script>
-<script src="assets/js/app-maintenance.js?v=82" defer></script>
-<script src="assets/js/app-recherche.js?v=46" defer></script>
+<script src="assets/js/app-maintenance.js?v=83" defer></script>
+<script src="assets/js/app-recherche.js?v=47" defer></script>
 <script src="assets/js/app-recherche-outils.js?v=8" defer></script>
 <script src="assets/js/app-tout-chercher-barre.js?v=4" defer></script><!-- 🔎 Tout chercher : la barre en couleur, ses fautes, ses propositions (la liste standard du menu de choix) -->
 <script src="assets/js/app-tout-chercher-criteres.js?v=7" defer></script><!-- 🔎 Tout chercher : le volet « ＋ Ajouter un critère » (onglets, cartes, ⋯ Réorganiser) -->
 <script src="assets/js/app-tout-chercher-mon.js?v=2" defer></script><!-- 🔎 Tout chercher : « ＋ Créer mon critère », 🧩 Mes critères, mon:… (lib/tout_chercher_mon.php) -->
-<script src="assets/js/app-tout-chercher-aide.js?v=4" defer></script><!-- 🔎 Tout chercher : « ? Comment chercher » (familles, sous-familles, fonctions ; sa case de recherche) -->
-<script src="assets/js/app-tout-chercher-vues.js?v=5" defer></script><!-- 🔎 Tout chercher : Liste groupée, Frise, Compter, ⚖ Comparer, 🔔 alertes, essais quand rien n'est trouvé -->
-<script src="assets/js/app-tout-chercher.js?v=8" defer></script><!-- 🔎 Recherche › Tout chercher (lib/tout_chercher.php) -->
+<script src="assets/js/app-tout-chercher-aide.js?v=5" defer></script><!-- 🔎 Tout chercher : « ? Comment chercher » (familles, sous-familles, fonctions ; sa case de recherche) -->
+<script src="assets/js/app-tout-chercher-vues.js?v=6" defer></script><!-- 🔎 Tout chercher : Liste groupée, Frise, Compter, ⚖ Comparer, 🔔 alertes, essais quand rien n'est trouvé -->
+<script src="assets/js/app-tout-chercher.js?v=11" defer></script><!-- 🔎 Recherche › Tout chercher (lib/tout_chercher.php) -->
 <script src="assets/js/app-recherche-kit.js?v=4" defer></script><!-- 🔎 🗺 Carte · 🧺 📎 sur les résultats de recherche -->
 <script src="assets/js/app-arbre-design-formes.js?v=4" defer></script><!-- 🎨 design des arbres ++ : catalogues, dessins, « Mes … », panneaux « Créer le mien » (LCNDA_EXT.treeDesignShapes), avant app-arbre-design.js -->
-<script src="assets/js/app-arbre-design.js?v=6" defer></script><!-- 🎨 Créer mon design d’arbre : moteur et éditeur (LCNDA_EXT.treeDesign) -->
+<script src="assets/js/app-arbre-design.js?v=7" defer></script><!-- 🎨 Créer mon design d’arbre : moteur et éditeur (LCNDA_EXT.treeDesign) -->
 <script src="assets/js/app-arbre-calques.js?v=3" defer></script><!-- 🎨 calques des vrais arbres de Graphiques : liens en SVG, bande des générations (LCNDA_EXT.treeLayers) -->
 <script src="assets/js/app-graphiques.js?v=39" defer></script>
 <script src="assets/js/app-side-folders.js?v=5" defer></script>
 <script src="assets/js/sea-route.js?v=1" defer></script>
-<script src="assets/js/heritage.js?v=56" defer></script>
+<script src="assets/js/heritage.js?v=57" defer></script>
 <script src="assets/js/heritage-mini-carte.js?v=7" defer></script>
 <script src="assets/js/app-selection.js?v=5" defer></script>
 <script src="assets/js/app-sources-liste.js?v=8" defer></script>
@@ -1496,11 +1505,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-sauvegarde.js?v=5" defer></script>
 <script src="assets/js/heritage-alphabets-data.js?v=2" defer></script>
 <script src="assets/js/heritage-alphabets.js?v=4" defer></script>
+<script src="assets/js/app-glyphes.js?v=1" defer></script><!-- Ω Caractères spéciaux : une seule liste pour le carré du haut, le Studio et le traitement de texte (maquette caracteres-speciaux) -->
 <script src="assets/js/heritage-calendar-more.js?v=7" defer></script>
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=31" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=462" defer></script>
+<script src="assets/js/heritage-more.js?v=464" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -1511,18 +1521,18 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-champs-toutfaits.js?v=2" defer></script><!-- 📦 champs « tout faits » (groupes déjà garnis, Mes tout faits) et 🔗 champs liés à une donnée de l’app (lot G) -->
 <script src="assets/js/heritage-champs-plus-b.js?v=1" defer></script><!-- 🧩 champs (B) : 👫 couple, 🧬 parenté calculée (degré, chemin), 📇 contact d’aujourd’hui 🔒, 🏛 lieu ancien et rattachements, ✏️ zone sur la carte, ▦ parcelle cadastrale -->
 <script src="assets/js/heritage-champs-plus-a.js?v=1" defer></script><!-- 🧩 champs (A) : 🎂 âge à une date + naissance déduite, 🧬 cM ADN, 🧍 signalement, 🔢 Sosa / d’Aboville, ⏰ échéance (rappels), ⚖️ qualité de la preuve, 🛠️ métier, 🎖️ titre / qualité, 🩺 cause de décès, 🗺 pays à une date, 📋 liste de l’app -->
-<script src="assets/js/heritage-champs-plus-c.js?v=1" defer></script><!-- 🧩 champs (C) : 🌐 traduction côte à côte, 📃 transcription ligne à ligne, 📖 mot ancien expliqué, ⚖️ hypothèses pour / contre, ▦ code QR, ◧ avant / après ; réglages en plus : voix + transcription minutée, PDF à une page, diaporama -->
+<script src="assets/js/heritage-champs-plus-c.js?v=2" defer></script><!-- 🧩 champs (C) : 🌐 traduction côte à côte, 📃 transcription ligne à ligne, 📖 mot ancien expliqué, ⚖️ hypothèses pour / contre, ▦ code QR, ◧ avant / après ; réglages en plus : voix + transcription minutée, PDF à une page, diaporama -->
 <script src="assets/js/heritage-champs-plus-e.js?v=1" defer></script><!-- 🧩 champs (E) : réglages en plus — jour de la semaine et saison d’une date, âge réel et espérance de vie, unité et « sur 20 », certitude expliquée, choix en cascade et priorité, Insee / altitude / distance / carte ancienne d’un lieu, ancien nom de rue, trajet en étapes, liens à jour, « saisi par / relu par », fratrie, âge des parents, variantes du nom, signatures ; ⇅ classement par préférence -->
-<script src="assets/js/heritage-champs-plus-f.js?v=2" defer></script><!-- 🧩 champs (F) : 🌳 arbre de décision, 🧾 texte à trous (résumé du bloc), 👗 photo datée par la mode, 🏠 plan de maison, ⚖️ partage d’héritage, 🛡 blason, 🧬 segments ADN et haplogroupe 🔒, 🌍 sources à consulter, 📶 avancement, 📆 ce jour-là ; réglages : photo de groupe, comparer deux écritures, tableau à cocher et sommes, mini-arbre, historique / commentaire / masqué à l’impression / IA / OCR de chaque champ -->
+<script src="assets/js/heritage-champs-plus-f.js?v=3" defer></script><!-- 🧩 champs (F) : 🌳 arbre de décision, 🧾 texte à trous (résumé du bloc), 👗 photo datée par la mode, 🏠 plan de maison, ⚖️ partage d’héritage, 🛡 blason, 🧬 segments ADN et haplogroupe 🔒, 🌍 sources à consulter, 📶 avancement, 📆 ce jour-là ; réglages : photo de groupe, comparer deux écritures, tableau à cocher et sommes, mini-arbre, historique / commentaire / masqué à l’impression / IA / OCR de chaque champ -->
 <script src="assets/js/heritage-champs-plus-h.js?v=2" defer></script><!-- 🧩 champs (H) : 🎵 air ou chanson notée (ABC, partition, écoute) ; calculs 🏛 communicabilité, 🔁 implexe, 🧬 consanguinité, 👶 d’où vient son prénom, 📷 photos par âge ; codes phonétiques des variantes du nom ; 🔄 recto / verso ; ❝ citation selon un modèle ; 📦 mention marginale, reconnaissance, tutelle, inscription maritime, carrière -->
 <script src="assets/js/heritage-champs-plus-i.js?v=2" defer></script><!-- 🧩 champs (I) : calculs 🧩 complétude de l’ascendance, 🌱 descendants par génération, 🕯 enfants laissés, 💔 veuvages, 📅 la famille cette année-là, 🏠 le foyer ; 🎉 date d’une fête, 🔔 heures anciennes, 🔢 chiffres romains, ✂ extrait d’un son ou d’une vidéo, 🌳 quartiers ; 📦 nourrice, captivité, accident du travail, mandat local, coupure de presse, testament -->
 <script src="assets/js/heritage-blocs-personne-plus.js?v=5" defer></script><!-- 🧩 15 blocs de la fiche en plus (adresses, lieux, frise avec le contexte, loisirs, recettes, apparence, papiers, biens, écrits, parrainages, fonctions, justice, à vérifier, chiffres, dates) -->
 <script src="assets/js/heritage-modeles-blocs.js?v=3" defer></script><!-- 🧩 les modèles de l’Éditeur de blocs (Personnes, Enquêtes, Fiches) -->
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>
-<script src="assets/js/heritage-controle.js?v=15" defer></script>
+<script src="assets/js/heritage-controle.js?v=16" defer></script>
 <script src="assets/js/heritage-commune-histoire.js?v=2" defer></script>
-<script src="assets/js/heritage-records.js?v=15" defer></script>
-<script src="assets/js/heritage-research.js?v=50" defer></script>
+<script src="assets/js/heritage-records.js?v=16" defer></script>
+<script src="assets/js/heritage-research.js?v=51" defer></script>
 <script src="assets/js/heritage-av.js?v=23" defer></script>
 <script src="assets/js/heritage-recueil-table.js?v=12" defer></script>
 <script src="assets/js/heritage-recueil-sens.js?v=3" defer></script>
@@ -1538,10 +1548,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-recueils.js?v=46" defer></script>
 <script src="assets/js/heritage-recueil-onglets.js?v=2" defer></script><!-- 🗂 un recueil : Organiser les onglets, onglets à moi -->
 <script src="assets/js/heritage-depouillements.js?v=33" defer></script>
-<script src="assets/js/heritage-decennales.js?v=5" defer></script>
+<script src="assets/js/heritage-decennales.js?v=6" defer></script>
 <script src="assets/js/heritage-addrmap.js?v=15" defer></script>
 <script src="assets/js/heritage-audio-engine.js?v=4" defer></script>
-<script src="assets/js/heritage-audio-fx-plus.js?v=3" defer></script>
+<script src="assets/js/heritage-audio-fx-plus.js?v=4" defer></script>
 <script src="assets/js/app-outils-v3a-engine.js?v=1" defer></script><!-- 🧰 outils v3a : calculs communs du montage et du Studio d’animation -->
 <script src="assets/js/app-relief-engine.js?v=1" defer></script><!-- 🌄 photo animée en relief (2,5D), commune au montage et au Studio -->
 <script src="assets/js/heritage-studio-av.js?v=89" defer></script>
@@ -1554,27 +1564,27 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-horloges.js?v=12" defer></script>
 <script src="assets/js/heritage-assemble.js?v=11" defer></script>
 <script src="assets/js/heritage-columns.js?v=11" defer></script>
-<script src="assets/js/heritage-atelier-widgets.js?v=13" defer></script>
+<script src="assets/js/heritage-atelier-widgets.js?v=14" defer></script>
 
 <script src="assets/js/heritage-atelier-donnees.js?v=6" defer></script><!-- 📊 Données téléchargées : widget du projet, widget du tableau de bord, élément de l’Atelier -->
 <script src="assets/js/heritage-voters.js?v=12" defer></script>
 <script src="assets/js/heritage-widgets.js?v=63" defer></script>
 <script src="assets/js/heritage-shortcuts.js?v=22" defer></script>
 <script src="assets/js/heritage-tabs.js?v=20" defer></script>
-<script src="assets/js/app-onglets-plus.js?v=14" defer></script>
+<script src="assets/js/app-onglets-plus.js?v=15" defer></script>
 <script src="assets/js/heritage-suggestions.js?v=4" defer></script>
 <script src="assets/js/heritage-employers.js?v=11" defer></script>
 <script src="assets/js/heritage-book.js?v=12" defer></script>
 <script src="assets/js/heritage-layout-facts.js?v=4" defer></script>
 <script src="assets/js/heritage-qr.js?v=2" defer></script>
 <script src="assets/js/heritage-layout-v1b.js?v=3" defer></script>
-<script src="assets/js/heritage-layout.js?v=71" defer></script>
+<script src="assets/js/heritage-layout.js?v=72" defer></script>
 <script src="assets/js/heritage-layout-pdfa.js?v=3" defer></script>
 <script src="assets/js/heritage-layout-livret.js?v=4" defer></script>
-<script src="assets/js/heritage-edittools.js?v=34" defer></script>
+<script src="assets/js/heritage-edittools.js?v=35" defer></script>
 <script src="assets/js/heritage-rapports-v4a.js?v=1" defer></script>
 <script src="assets/js/heritage-rapports.js?v=7" defer></script>
-<script src="assets/js/heritage-editorkeys.js?v=23" defer></script>
+<script src="assets/js/heritage-editorkeys.js?v=24" defer></script>
 <script src="assets/js/heritage-livrets.js?v=21" defer></script>
 
 <script src="assets/js/heritage-pets.js?v=39" defer></script>
@@ -1589,12 +1599,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-boards.js?v=71" defer></script>
 <script src="assets/js/heritage-boards-v4a.js?v=5" defer></script>
 <script src="assets/js/heritage-boards-plus-a.js?v=1" defer></script><!-- ➕ tableaux, la suite A : gestes au doigt, stylet, barre de téléphone, PDF en pages, affiche, SVG, vivants masqués, recherche, filtres, séance, rejeu, focus, mise en page -->
-<script src="assets/js/heritage-boards-plus-b.js?v=2" defer></script><!-- 🧵 tableaux, la suite B : fil qui calcule, points communs, modèles, vue présentateur, verser dans l’enquête, fiche qui a changé -->
+<script src="assets/js/heritage-boards-plus-b.js?v=3" defer></script><!-- 🧵 tableaux, la suite B : fil qui calcule, points communs, modèles, vue présentateur, verser dans l’enquête, fiche qui a changé -->
 <script src="assets/js/heritage-boards-fonds.js?v=1" defer></script><!-- 🧩 le fond d’un tableau : la grille commune des fonds (app-fond.js), Mes fonds, une image à moi, l’export avec ou sans le fond -->
+<script src="assets/js/app-fond-partout.js?v=1" defer></script><!-- 🧩 les fonds partout : la grille commune (app-fond.js) dans la liseuse, la présentation, le design des arbres, la mise en page, Mon site web, le design des trésors -->
 <script src="assets/js/heritage-board-tx.js?v=3" defer></script>
 <script src="assets/js/heritage-dnd.js?v=19" defer></script>
 <script src="assets/js/heritage-retouch-rotation.js?v=2" defer></script>
-<script src="assets/js/heritage-studio.js?v=136" defer></script>
+<script src="assets/js/heritage-studio.js?v=139" defer></script>
 <script src="assets/js/heritage-retouch-plus.js?v=2" defer></script>
 <script src="assets/js/heritage-retouch-fluidite.js?v=3" defer></script>
 <script src="assets/js/heritage-retouch-gomme.js?v=3" defer></script>
@@ -1603,7 +1614,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-retouch-outils.js?v=1" defer></script><!-- 🧰 Retouche v3b : Image → Plus d’outils -->
 <script src="assets/js/heritage-psd.js?v=2" defer></script>
 <script src="assets/js/heritage-tresors.js?v=24" defer></script>
-<script src="assets/js/heritage-tresors-design.js?v=4" defer></script>
+<script src="assets/js/heritage-tresors-design.js?v=5" defer></script>
 <script src="assets/js/heritage-tresors-t1-reglages.js?v=2" defer></script><!-- ✨ Trésors : ⚙️ Réglages de ce trésor (famille montrée, qui, sujets délicats, dates, noms, enfants, langue, figer, partage, réglages tout prêts) -->
 <script src="assets/js/heritage-tresors-t3.js?v=1" defer></script><!-- ✨ Trésors : 📐 mise en page, 📤 Envoyer vers…, ⤓ Télécharger… dans le ⋯ de chaque trésor (détection du contenu) -->
 <script src="assets/js/heritage-bunker-moteur.js?v=20" defer></script>
@@ -1614,23 +1625,23 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-bunker-plusB.js?v=2" defer></script>
 <script src="assets/js/heritage-bunker-plusC-moteur.js?v=1" defer></script>
 <script src="assets/js/heritage-bunker-plusC.js?v=2" defer></script>
-<script src="assets/js/heritage-tresors-memoire.js?v=14" defer></script>
-<script src="assets/js/heritage-tresors-decouvrir.js?v=8" defer></script>
-<script src="assets/js/heritage-tresors-jeux.js?v=13" defer></script>
+<script src="assets/js/heritage-tresors-memoire.js?v=15" defer></script>
+<script src="assets/js/heritage-tresors-decouvrir.js?v=9" defer></script>
+<script src="assets/js/heritage-tresors-jeux.js?v=15" defer></script>
 <script src="assets/js/heritage-tresors-creer.js?v=6" defer></script>
 <script src="assets/js/heritage-tresors-creer2.js?v=2" defer></script>
 <script src="assets/js/heritage-tresors-lieux.js?v=8" defer></script>
 <script src="assets/js/heritage-tresors-outils.js?v=4" defer></script>
 <script src="assets/js/heritage-tresors-ciel.js?v=9" defer></script>
-<script src="assets/js/heritage-tresors-merveilles.js?v=9" defer></script>
+<script src="assets/js/heritage-tresors-merveilles.js?v=10" defer></script>
 <script src="assets/js/heritage-tresors-histoires.js?v=7" defer></script>
 <script src="assets/js/heritage-tresors-ateliers.js?v=14" defer></script>
 <script src="assets/js/heritage-tresors-papiers.js?v=15" defer></script>
 <script src="assets/js/heritage-tresors-voyages.js?v=3" defer></script>
 <script src="assets/js/heritage-tresors-widgets.js?v=5" defer></script>
 <script src="assets/js/heritage-tresors-listes.js?v=7" defer></script>
-<script src="assets/js/heritage-tresors-epoque.js?v=3" defer></script>
-<script src="assets/js/heritage-tresors-jeux2.js?v=5" defer></script>
+<script src="assets/js/heritage-tresors-epoque.js?v=4" defer></script>
+<script src="assets/js/heritage-tresors-jeux2.js?v=6" defer></script>
 <script src="assets/js/heritage-tresors-lot21.js?v=5" defer></script><!-- ✨ Trésors lot 21 : créer, jouer (aides communes ext.L21) -->
 <script src="assets/js/heritage-tresors-lot21b.js?v=2" defer></script><!-- ✨ Trésors lot 21 : découvrir, garder (toise, dessins, boîte à secrets…) -->
 <script src="assets/js/heritage-tresors-lot21c.js?v=2" defer></script><!-- ✨ Trésors lot 21 bis : arbres plantés, avant/après, 3D, podcast… -->
@@ -1656,16 +1667,16 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-lot26b.js?v=2" defer></script><!-- ✨ Trésors lot 26 : « À combien de vies de… », vies croisées, distance de l’amour, jours de marche, boussole des origines, année de travail, potager d’autrefois, dictée, calcul à l’ancienne -->
 <script src="assets/js/heritage-tresors-lot26c.js?v=3" defer></script><!-- ✨ Trésors lot 26 : parrains et marraines, animaux, langues, musée, carnet des cousins, arbre d’une recette (lib/tresors_lot26.php) ; + « À qui je transmets », l’ancêtre moyen, la mélodie de la lignée -->
 <script src="assets/js/heritage-tresors-lot27.js?v=1" defer></script><!-- ✨ Trésors lot 27 : marque-places, sous-verres, cadre photo géant, arbre vivant, carte murale à punaises, marionnettes à doigts, boîtes gigognes ; aides communes ext.L27 (lib/tresors_lot27.php) -->
-<script src="assets/js/heritage-tresors-lot27b.js?v=1" defer></script><!-- ✨ Trésors lot 27 : livre à rabats, carnet d’explorateur, diorama, globe en fuseaux, bandeau de tasse, planche d’autocollants -->
+<script src="assets/js/heritage-tresors-lot27b.js?v=2" defer></script><!-- ✨ Trésors lot 27 : livre à rabats, carnet d’explorateur, diorama, globe en fuseaux, bandeau de tasse, planche d’autocollants -->
 <script src="assets/js/heritage-tresors-lot27c.js?v=1" defer></script><!-- ✨ Trésors lot 27 (2e moitié) : étiquettes à code QR des objets, CV de l’ancêtre, interview imaginaire, la famille en une minute, affiche « Avez-vous connu… ? », lettre à un cousin retrouvé ; aides ext.L27b (lib/tresors_lot27b.php) -->
 <script src="assets/js/heritage-tresors-lot27d.js?v=1" defer></script><!-- ✨ Trésors lot 27 (2e moitié) : chaîne des savoir-faire, carnet de visite au cimetière, antécédents de santé, « Qui était là ? », objets mystère, relais des générations -->
-<script src="assets/js/heritage-tresors-lot28a.js?v=1" defer></script><!-- ✨ Trésors lot 28 (A, aînés et accessibilité) : cartes de souvenirs pour les aînés, livret en gros caractères, histoires du soir à écouter, imagier des tout-petits, « Qui parle ? », carnet des anniversaires de mariage ; aides ext.L28a -->
+<script src="assets/js/heritage-tresors-lot28a.js?v=2" defer></script><!-- ✨ Trésors lot 28 (A, aînés et accessibilité) : cartes de souvenirs pour les aînés, livret en gros caractères, histoires du soir à écouter, imagier des tout-petits, « Qui parle ? », carnet des anniversaires de mariage ; aides ext.L28a -->
 <script src="assets/js/heritage-tresors-lot28b.js?v=1" defer></script><!-- ✨ Trésors lot 28 (B, raconter) : lettres croisées, journal télévisé d’époque, inventaire après décès illustré, photo de famille imaginaire, la vie en 3 émojis, livre des « premières » ; aides ext.L28b (lib/tresors_lot28b.php) -->
 <script src="assets/js/heritage-tresors-lot28c.js?v=1" defer></script><!-- ✨ Trésors lot 28 (C, jeux) : l’apprenti archiviste, le message chiffré, la course des générations, le sondage de la famille, le passeport de la cousinade, le parrainage de recherche ; aides ext.L28c -->
 <script src="assets/js/heritage-tresors-lot28d.js?v=2" defer></script><!-- ✨ Trésors lot 28 (D, objets à fabriquer) : éventail de la famille, bande de boîte à musique, photo façon ancienne, almanach de l’année, jeu de cartes de la famille, « D’où vient ton prénom ? » ; aides ext.L28d -->
-<script src="assets/js/heritage-tresors-lot29h.js?v=1" defer></script><!-- ✨ Trésors lot 29 (H, biens, fêtes, enfants) : dots et contrats de mariage, testaments, bibliothèque de la famille, maisons natales à photographier, village d’origine en chiffres, livre « 80 ans de vie », discours de fête, quiz sur la personne fêtée, l’intrus d’époque, métiers pour l’école ; aides ext.L29h (lib/tresors_lot29h.php) -->
+<script src="assets/js/heritage-tresors-lot29h.js?v=2" defer></script><!-- ✨ Trésors lot 29 (H, biens, fêtes, enfants) : dots et contrats de mariage, testaments, bibliothèque de la famille, maisons natales à photographier, village d’origine en chiffres, livre « 80 ans de vie », discours de fête, quiz sur la personne fêtée, l’intrus d’époque, métiers pour l’école ; aides ext.L29h (lib/tresors_lot29h.php) -->
 <script src="assets/js/heritage-tresors-lot29e.js?v=3" defer></script><!-- ✨ Trésors lot 29 (E, comprendre leur vie) : sa place dans la société, le rayon de sa vie, sa grande famille à chaque âge, ce qu’il a traversé, veuvage et remariage, les orphelins, les nourrices, l’apprentissage, en service, les mariages entre cousins ; aides ext.L29e (lib/tresors_lot29e.php) -->
-<script src="assets/js/heritage-tresors-lot29f.js?v=2" defer></script><!-- ✨ Trésors lot 29 (F, recherche) : les racines les plus profondes, le carnet de visite aux archives, le message prêt pour l’entraide, le défi des 5 générations, le mur des énigmes, « Avez-vous ce document ? », le livre des actes ; aides ext.L29f (lib/tresors_lot29f.php) -->
+<script src="assets/js/heritage-tresors-lot29f.js?v=3" defer></script><!-- ✨ Trésors lot 29 (F, recherche) : les racines les plus profondes, le carnet de visite aux archives, le message prêt pour l’entraide, le défi des 5 générations, le mur des énigmes, « Avez-vous ce document ? », le livre des actes ; aides ext.L29f (lib/tresors_lot29f.php) -->
 <script src="assets/js/heritage-tresors-lot29g.js?v=1" defer></script><!-- ✨ Trésors lot 29 (G, noms et lignées) : livre des noms, mes origines en parts, les femmes de la lignée, le nombre de tes cousins, l’affiche de notre lien, les prénoms d’usage, la carte d’identité d’une branche, le berceau du nom, les ressemblances ; aides ext.L29g (lib/tresors_lot29g.php) -->
 <script src="assets/js/heritage-tresors-lot30.js?v=1" defer></script><!-- ✨ Trésors lot 30 (9 idées de plus) : tombola de la cousinade, soirée enquête d’époque, pronostics de naissance, karaoké, bande photomaton, bande-annonce, lettre de valeurs, carte à tampons des visites ; le 🍾 millésime est dans les étiquettes (lot 21) ; ext.L30 (lib/tresors_lot30.php) -->
 <script src="assets/js/heritage-tresors-lot31.js?v=2" defer></script><!-- ✨ Trésors lot 31 (33 de plus, 1/4 : aides ext.L31 et 🎪 cousinade) : olympiades, remise des prix, chamboule-tout, passe-tête, spectacle des enfants, veillée des rôles cachés, ni oui ni non, memory des voix, pochette de disque -->
@@ -1675,8 +1686,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-lot32.js?v=1" defer></script><!-- ✨ Trésors lot 32 (1/2, 🧰 outils) : classer les papiers, numériser les albums, « si je ne suis plus là », carnet du généalogiste, budget de la cousinade (docs/design/tresors-plus-12-listes.html) -->
 <script src="assets/js/heritage-tresors-lot32b.js?v=2" defer></script><!-- ✨ Trésors lot 32 (2/2) : frise à remettre dans l’ordre, mots interdits, téléphone des générations, tirage du conscrit, livret de cérémonie, photophores (lanterne), voyage aux sources -->
 <script src="assets/js/heritage-tresors-listes-liens.js?v=2" defer></script><!-- ✨ Trésors ↔ 📋 Listes (lot 32) : bandeaux dans les deux sens, « Mettre dans la liste ? », deux versions, liste 🪦 Sépultures (lib/tresors_listes.php) -->
-<script src="assets/js/heritage-tresors-mes.js?v=2" defer></script><!-- 🪄 Créer son trésor : moteur (morceaux, {mots}, widget, bloc de fiche, onglet) -->
-<script src="assets/js/heritage-tresors-mes-atelier.js?v=2" defer></script><!-- 🪄 Créer son trésor : « Par quoi commencer ? », atelier, Mes trésors, partager -->
+<script src="assets/js/heritage-tresors-mes.js?v=3" defer></script><!-- 🪄 Créer son trésor : moteur (morceaux, {mots}, widget, bloc de fiche, onglet) -->
+<script src="assets/js/heritage-tresors-mes-atelier.js?v=3" defer></script><!-- 🪄 Créer son trésor : « Par quoi commencer ? », atelier, Mes trésors, partager -->
 <script src="assets/js/heritage-tresors-t4-formats.js?v=1" defer></script><!-- ⤓ Télécharger · 📋 Copier : le menu commun, beaucoup de formats (ext.downloadMenu, ext.downloadAs) -->
 <script src="assets/js/heritage-tresors-t4-envoyer.js?v=1" defer></script><!-- 📤 Envoyer vers… : 12 destinations de plus (panier, fiche, enquête, tableau de bord, Livre, carte, diagramme, agenda, jeu, son, mes trésors, médias) -->
 <script src="assets/js/heritage-tresors-t2.js?v=2" defer></script><!-- ✨ Trésors : 🖼 portraits (forme, sépia, silhouette), 🎨 styles tout prêts, 🖨 impression (papier, marges, en-tête, numéros, page de garde) -->
@@ -1694,12 +1705,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-source.js?v=4" defer></script><!-- 🎯 Qui, les années, ce qui est compté : seulement dans « Partir des données » ; ＋ plusieurs données par type -->
 <script src="assets/js/heritage-diagram-genea.js?v=12" defer></script>
 <script src="assets/js/heritage-vector.js?v=50" defer></script>
-<script src="assets/js/heritage-vector-plus.js?v=3" defer></script>
+<script src="assets/js/heritage-vector-plus.js?v=4" defer></script>
 <script src="assets/js/heritage-vector-v1b.js?v=3" defer></script>
 <script src="assets/js/heritage-vector-map.js?v=24" defer></script>
 <script src="assets/js/heritage-vector-tree.js?v=19" defer></script>
 <script src="assets/js/heritage-vector-cards.js?v=16" defer></script>
-<script src="assets/js/heritage-vector-seal.js?v=14" defer></script>
+<script src="assets/js/heritage-vector-seal.js?v=15" defer></script>
 <script src="assets/js/heritage-research-gaps.js?v=18" defer></script>
 <script src="assets/js/app-lecture-auto.js?v=3" defer></script>
 <script src="assets/js/app-socface-core.js?v=3" defer></script>
@@ -1725,13 +1736,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-semaine.js?v=9" defer></script>
 <script src="assets/js/app-ou-chercher-core.js?v=6" defer></script>
 <script src="assets/js/app-ou-chercher-sortes.js?v=2" defer></script>
-<script src="assets/js/heritage-ou-chercher.js?v=9" defer></script>
+<script src="assets/js/heritage-ou-chercher.js?v=10" defer></script>
 <script src="assets/js/app-ou-chercher-monde.js?v=2" defer></script>
 <script src="assets/js/app-ou-chercher-openarch.js?v=1" defer></script>
 <script src="assets/js/heritage-ou-chercher-plus.js?v=5" defer></script>
 <script src="assets/js/app-liens-archives-core.js?v=2" defer></script>
 <script src="assets/js/heritage-liens-archives.js?v=4" defer></script>
-<script src="assets/js/heritage-preuve.js?v=5" defer></script>
+<script src="assets/js/heritage-preuve.js?v=7" defer></script>
 <script src="assets/js/heritage-biographie.js?v=6" defer></script>
 <script src="assets/js/heritage-journee.js?v=1" defer></script>
 <script src="assets/js/heritage-monde.js?v=6" defer></script>
@@ -1743,13 +1754,15 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-archive-services.js?v=7" defer></script>
 <script src="assets/js/heritage-series-archives.js?v=1" defer></script>
 <script src="assets/js/heritage-citations.js?v=2" defer></script>
-<script src="assets/js/heritage-hypotheses.js?v=3" defer></script>
+<script src="assets/js/heritage-hypotheses.js?v=5" defer></script>
 <script src="assets/js/heritage-faces.js?v=11" defer></script>
 <script src="assets/js/heritage-photo-compare.js?v=8" defer></script>
 <script src="assets/js/app-meta-ecrire.js?v=1" defer></script><!-- 🏷 écrire EXIF / XMP / IPTC dans une photo (aussi pour Node) -->
 <script src="assets/js/heritage-meta-ecrire.js?v=2" defer></script><!-- 🏷 Écrire dans le fichier (visionneuse), 🕐 décaler la date (Lot) -->
+<script src="assets/js/app-infos-fichier-lire.js?v=1" defer></script><!-- ℹ️ lire toutes les infos cachées d’une image (exifr à la demande : assets/vendor/exifr) -->
+<script src="assets/js/app-infos-fichier.js?v=1" defer></script><!-- ℹ️ Infos du fichier : volet sous l’image, 🔎 Tout voir, ⋯, clic droit, Réglages → Visionneuse d’images -->
 <script src="assets/js/heritage-caviardage.js?v=1" defer></script><!-- ⬛ Caviardage avant de partager (Retouche, Lot, PDF, Envoyer vers) -->
-<script src="assets/js/heritage-pdf-editor.js?v=3" defer></script><!-- 📄 Éditeur de PDF (pdf.js et pdf-lib chargés à la demande : assets/vendor) -->
+<script src="assets/js/heritage-pdf-editor.js?v=4" defer></script><!-- 📄 Éditeur de PDF (pdf.js et pdf-lib chargés à la demande : assets/vendor) -->
 <script src="assets/js/app-image-prints.js?v=1" defer></script>
 <script src="assets/js/heritage-images-similaires.js?v=2" defer></script>
 <script src="assets/js/heritage-lightbox-layout.js?v=5" defer></script>
@@ -1782,7 +1795,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-nouveaux.js?v=9" defer></script>
 <script src="assets/js/heritage-diagram-manquants.js?v=5" defer></script>
 <script src="assets/js/heritage-diagram-assistant.js?v=5" defer></script>
-<script src="assets/js/heritage-diagram-lot-c.js?v=2" defer></script>
+<script src="assets/js/heritage-diagram-lot-c.js?v=3" defer></script>
 <script src="assets/js/app-diagram-plus-core.js?v=2" defer></script>
 <script src="assets/js/heritage-diagram-plus.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-lot-b.js?v=2" defer></script>
@@ -1794,7 +1807,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-lot-a.js?v=2" defer></script>
 <script src="assets/js/heritage-diagram-nouveaux3.js?v=5" defer></script><!-- 📊 plan avec données, barres radiales superposées, soleil hiérarchique -->
 <script src="assets/js/heritage-diagram-nouveaux2.js?v=1" defer></script><!-- 📊 impasses, sources par génération, progression, grappes ADN, cM partagés, flux de la succession, arbre de dévolution, infographie d'une vie -->
-<script src="assets/js/heritage-diagram-nouveaux1.js?v=4" defer></script><!-- 📊 éventail de descendance, génogramme, consanguinité couple par couple, taille des familles, tresse des lignées, famille et Histoire, horizon, comparer deux familles -->
+<script src="assets/js/heritage-diagram-nouveaux1.js?v=5" defer></script><!-- 📊 éventail de descendance, génogramme, consanguinité couple par couple, taille des familles, tresse des lignées, famille et Histoire, horizon, comparer deux familles -->
 <script src="assets/js/heritage-diagram-nouveaux4.js?v=2" defer></script><!-- 📊 barres d’erreur, barres OHLC, graphique Kagi, point et figure -->
 <script src="assets/js/heritage-diagram-logigramme.js?v=4" defer></script><!-- 🔀 arbre de décision / logigramme, clé, couloirs, métro, arête de poisson, cycle, états, possibilités, mur d’enquête, 2×2, frise qui se divise, chemin critique -->
 <script src="assets/js/heritage-diagram-lot17.js?v=3" defer></script><!-- 📊 lot 17 : course de barres, bulles qui bougent, vie en semaines, rivière de vie, Marey, arbre décoratif, cercle des cousins, tableau des parentés, frise à deux étages, noms qui se ressemblent, jour × mois -->
@@ -1825,7 +1838,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-artist-import.js?v=16" defer></script>
 <script src="assets/js/heritage-artist-catalogue.js?v=14" defer></script>
 <script src="assets/js/heritage-scene.js?v=6" defer></script>
-<script src="assets/js/heritage-scene-list.js?v=5" defer></script>
+<script src="assets/js/heritage-scene-list.js?v=6" defer></script>
 <script src="assets/js/heritage-scene-actor.js?v=5" defer></script>
 <script src="assets/js/heritage-scene-series.js?v=5" defer></script>
 <script src="assets/js/heritage-oeuvres.js?v=6" defer></script>
@@ -1853,11 +1866,11 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-successoral-plus6-core.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-plus7-core.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-plus8-core.js?v=1" defer></script>
-<script src="assets/js/heritage-successoral.js?v=26" defer></script>
-<script src="assets/js/heritage-successoral-dossiers.js?v=16" defer></script>
-<script src="assets/js/heritage-successoral-outils.js?v=5" defer></script>
-<script src="assets/js/heritage-successoral-plus2.js?v=8" defer></script>
-<script src="assets/js/heritage-successoral-plus2b.js?v=6" defer></script>
+<script src="assets/js/heritage-successoral.js?v=28" defer></script>
+<script src="assets/js/heritage-successoral-dossiers.js?v=17" defer></script>
+<script src="assets/js/heritage-successoral-outils.js?v=6" defer></script>
+<script src="assets/js/heritage-successoral-plus2.js?v=9" defer></script>
+<script src="assets/js/heritage-successoral-plus2b.js?v=7" defer></script>
 <script src="assets/js/heritage-successoral-plus3.js?v=2" defer></script><!-- 🧰 Successions : dix outils de plus (boîte à outils d’un dossier) -->
 <script src="assets/js/heritage-successoral-droit-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral-droit.js?v=5" defer></script>
@@ -1869,12 +1882,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-successoral-onglets.js?v=2" defer></script><!-- 🗂 Successions : Organiser les onglets, onglets à moi -->
 <script src="assets/js/heritage-complements-core.js?v=3" defer></script>
 <script src="assets/js/heritage-complements.js?v=5" defer></script>
-<script src="assets/js/heritage-complements-2.js?v=5" defer></script>
+<script src="assets/js/heritage-complements-2.js?v=6" defer></script>
 <script src="assets/js/heritage-blocs-school.js?v=4" defer></script>
 <script src="assets/js/heritage-creations.js?v=5" defer></script>
 <script src="assets/js/app-correspondances-core.js?v=2" defer></script>
-<script src="assets/js/heritage-onglets-documents.js?v=46" defer></script>
-<script src="assets/js/heritage-liseuse.js?v=4" defer></script>
+<script src="assets/js/heritage-onglets-documents.js?v=47" defer></script>
+<script src="assets/js/heritage-liseuse.js?v=5" defer></script>
 <script src="assets/js/app-albums-core.js?v=1" defer></script>
 <script src="assets/js/heritage-albums.js?v=2" defer></script>
 <script src="assets/js/heritage-onglets-catalogue.js?v=7" defer></script>
@@ -1882,7 +1895,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-catalogue-plus-b.js?v=1" defer></script>
 <script src="assets/js/heritage-transcribe-view.js?v=15" defer></script>
 <script src="assets/js/heritage-transcribe-acte-core.js?v=6" defer></script>
-<script src="assets/js/heritage-transcribe-acte.js?v=28" defer></script>
+<script src="assets/js/heritage-transcribe-acte.js?v=29" defer></script>
 <script src="assets/js/heritage-transcribe-trouve.js?v=9" defer></script>
 <script src="assets/js/heritage-transcribe-relecture.js?v=7" defer></script>
 <script src="assets/js/heritage-transcribe-gabarit.js?v=7" defer></script>
@@ -1892,55 +1905,56 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-pages.js?v=4" defer></script>
 <script src="assets/js/heritage-transcribe-pages.js?v=1" defer></script>
 <script src="assets/js/heritage-transcribe-blocs.js?v=1" defer></script>
-<script src="assets/js/heritage-transcribe-compare.js?v=6" defer></script>
+<script src="assets/js/heritage-transcribe-compare.js?v=7" defer></script>
 <script src="assets/js/heritage-transcribe-xml.js?v=1" defer></script>
-<script src="assets/js/heritage-transcribe-contexte.js?v=8" defer></script>
-<script src="assets/js/heritage-transcribe.js?v=108" defer></script>
-<script src="assets/js/heritage-transcribe-v4b.js?v=4" defer></script><!-- 📜 Atelier v4b : import ALTO / PAGE, lignes déplacées d’un coup, commentaires, relecture à plusieurs, registre entier -->
+<script src="assets/js/heritage-transcribe-contexte.js?v=9" defer></script>
+<script src="assets/js/heritage-transcribe.js?v=109" defer></script>
+<script src="assets/js/heritage-transcribe-v4b.js?v=5" defer></script><!-- 📜 Atelier v4b : import ALTO / PAGE, lignes déplacées d’un coup, commentaires, relecture à plusieurs, registre entier -->
 <script src="assets/js/heritage-photomaps-time.js?v=2" defer></script>
 <script src="assets/js/heritage-photomaps.js?v=17" defer></script>
 <script src="assets/js/heritage-transcribe-list.js?v=10" defer></script>
 <script src="assets/js/heritage-atelier-regle.js?v=2" defer></script>
-<script src="assets/js/heritage-atelier-suivant.js?v=3" defer></script>
+<script src="assets/js/heritage-atelier-suivant.js?v=4" defer></script>
 <script src="assets/js/heritage-atelier-iiif.js?v=3" defer></script>
 <script src="assets/js/heritage-atelier-recherche.js?v=3" defer></script>
 <script src="assets/js/heritage-atelier-couches.js?v=1" defer></script>
 <script src="assets/js/heritage-atelier-entrainer.js?v=1" defer></script>
 <script src="assets/js/heritage-atelier-aides.js?v=3" defer></script>
 <script src="assets/js/heritage-atelier-plus2-data.js?v=1" defer></script>
-<script src="assets/js/heritage-atelier-plus2.js?v=3" defer></script><!-- 📜 Atelier, outils en plus (2) : mots d’autrefois, latin, lettres du scribe, voix, résumé, seconde lecture, relevé, objectif (lib/atelier_plus2.php) -->
-<script src="assets/js/heritage-atelier-registre.js?v=3" defer></script><!-- 📚 un registre entier : 📈 statistiques et pics, 🗺 carte des lieux, 📒 répertoire des notaires (lib/atelier_registre.php) -->
+<script src="assets/js/heritage-atelier-plus2.js?v=4" defer></script><!-- 📜 Atelier, outils en plus (2) : mots d’autrefois, latin, lettres du scribe, voix, résumé, seconde lecture, relevé, objectif (lib/atelier_plus2.php) -->
+<script src="assets/js/heritage-atelier-registre.js?v=4" defer></script><!-- 📚 un registre entier : 📈 statistiques et pics, 🗺 carte des lieux, 📒 répertoire des notaires (lib/atelier_registre.php) -->
 <script src="assets/js/heritage-atelier-plus3-data.js?v=2" defer></script>
 <script src="assets/js/heritage-atelier-plus3.js?v=4" defer></script><!-- 📜 Atelier, outils en plus (3) : plan, personnes et croquis, rayé / ajout / marge, mots douteux, dictée, relevé comparé, actes jumeaux (lib/atelier_plus3.php) -->
 <script src="assets/js/heritage-atelier-pages-noms-data.js?v=1" defer></script>
 <script src="assets/js/heritage-atelier-pages-noms.js?v=1" defer></script><!-- 📑 Répartir en pages, 👥 renommer / fusionner / séparer / ignorer les personnes repérées (lib/atelier_pages_noms_data.php) -->
 <script src="assets/js/heritage-slideshow.js?v=30" defer></script>
-<script src="assets/js/heritage-keynote.js?v=34" defer></script>
-<script src="assets/js/heritage-keynote-v5a.js?v=4" defer></script><!-- 🎤 présentation v5a : liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz -->
-<script src="assets/js/heritage-tableur.js?v=18" defer></script>
+<script src="assets/js/heritage-keynote.js?v=36" defer></script>
+<script src="assets/js/heritage-keynote-v5a.js?v=5" defer></script><!-- 🎤 présentation v5a : liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz -->
+<script src="assets/js/heritage-tableur.js?v=19" defer></script>
 <script src="assets/js/heritage-tableur-cibles.js?v=5" defer></script>
 <script src="assets/js/heritage-tableur-base.js?v=3" defer></script>
 <script src="assets/js/heritage-tableur-plus.js?v=4" defer></script>
-<script src="assets/js/heritage-tableur-outils.js?v=4" defer></script>
-<script src="assets/js/heritage-tableur-v1a.js?v=3" defer></script>
+<script src="assets/js/heritage-tableur-outils.js?v=5" defer></script>
+<script src="assets/js/heritage-tableur-v1a.js?v=4" defer></script>
 <script src="assets/js/heritage-calculette.js?v=9" defer></script>
 <script src="assets/js/heritage-traitement-texte.js?v=13" defer></script>
 <script src="assets/js/heritage-traitement-texte-cmd.js?v=6" defer></script>
-<script src="assets/js/heritage-traitement-texte-outils.js?v=7" defer></script>
+<script src="assets/js/heritage-traitement-texte-outils.js?v=8" defer></script>
 <script src="assets/js/heritage-traitement-texte-fichiers.js?v=13" defer></script>
 <script src="assets/js/heritage-traitement-texte-fusion.js?v=3" defer></script>
 <script src="assets/js/heritage-traitement-texte-relecture.js?v=2" defer></script>
 <script src="assets/js/heritage-traitement-texte-onglets.js?v=5" defer></script>
 <script src="assets/js/heritage-traitement-texte-v1a.js?v=2" defer></script>
-<script src="assets/js/heritage-site-web-code.js?v=9" defer></script>
+<script src="assets/js/heritage-site-web-code.js?v=10" defer></script>
 <script src="assets/js/heritage-site-web-compat.js?v=3" defer></script>
 <script src="assets/js/heritage-site-web-html-ref.js?v=1" defer></script>
 <script src="assets/js/heritage-site-web-cssjs-ref.js?v=1" defer></script>
 <script src="assets/js/heritage-site-web-html-attrs.js?v=1" defer></script>
-<script src="assets/js/heritage-site-web-blocs.js?v=10" defer></script>
-<script src="assets/js/heritage-site-web.js?v=33" defer></script>
+<script src="assets/js/heritage-site-web-blocs.js?v=11" defer></script>
+<script src="assets/js/heritage-site-web-diagramme.js?v=1" defer></script><!-- 📈 Diagramme en code : Mermaid, Vega-Lite, Graphviz (bibliothèques chargées à la demande, dans une page isolée) -->
+<script src="assets/js/heritage-site-web.js?v=35" defer></script>
 <script src="assets/js/heritage-site-web-v5a.js?v=1" defer></script><!-- 🌳 site familial complet : pages de personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR -->
-<script src="assets/js/heritage-desk-widgets.js?v=6" defer></script>
+<script src="assets/js/heritage-desk-widgets.js?v=7" defer></script>
 <script src="assets/js/app-signaler.js?v=2" defer></script>
 <script src="assets/js/app-mises-a-jour.js?v=3" defer></script>
 <script src="assets/js/heritage-lot.js?v=10" defer></script>
@@ -1949,7 +1963,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-house-vides.js?v=1" defer></script>
 <script src="assets/js/heritage-house-plus.js?v=5" defer></script>
 <script src="assets/js/heritage-cadastre.js?v=3" defer></script>
-<script src="assets/js/heritage-successions.js?v=2" defer></script>
+<script src="assets/js/heritage-successions.js?v=4" defer></script>
 <script src="assets/js/app-cartes-outils-core.js?v=1" defer></script>
 <script src="assets/js/heritage-cartes-outils.js?v=6" defer></script>
 <script src="assets/js/app-cartes-perso-core.js?v=2" defer></script><!-- 🗺 Mes cartes : calculs (aussi pour Node) -->
@@ -1998,7 +2012,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-questions-plus.js?v=1" defer></script>
 <script src="assets/js/heritage-postcards.js?v=5" defer></script>
 <script src="assets/js/heritage-place-photos.js?v=3" defer></script>
-<script src="assets/js/heritage-dates-feter.js?v=3" defer></script>
+<script src="assets/js/heritage-dates-feter.js?v=5" defer></script>
 <script src="assets/js/heritage-meteo.js?v=18" defer></script>
 <script src="assets/js/heritage-elections.js?v=5" defer></script>
 <script src="assets/js/heritage-gov.js?v=5" defer></script>
@@ -2031,7 +2045,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lot8-ciel-metier.js?v=4" defer></script>
 <script src="assets/js/heritage-epoque-travail.js?v=3" defer></script>
 <script src="assets/js/heritage-lot9-monde-coutumes.js?v=3" defer></script>
-<script src="assets/js/heritage-lot10-regles-actes.js?v=4" defer></script>
+<script src="assets/js/heritage-lot10-regles-actes.js?v=5" defer></script>
 <script src="assets/js/app-lot-o-core.js?v=2" defer></script>
 <script src="assets/js/app-lot-o-arbre.js?v=2" defer></script>
 <script src="assets/js/app-lot-o-vie.js?v=2" defer></script>
@@ -2044,14 +2058,14 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-terre-mots.js?v=4" defer></script>
 <script src="assets/js/heritage-veille-deces.js?v=7" defer></script>
 <script src="assets/js/heritage-arbres-en-ligne.js?v=2" defer></script>
-<script src="assets/js/heritage-pistes-auto.js?v=5" defer></script>
+<script src="assets/js/heritage-pistes-auto.js?v=6" defer></script>
 <script src="assets/js/heritage-branches-isolees.js?v=1" defer></script>
 <script src="assets/js/heritage-parents-celebres.js?v=2" defer></script>
-<script src="assets/js/heritage-connexions.js?v=29" defer></script>
+<script src="assets/js/heritage-connexions.js?v=30" defer></script>
 <script src="assets/js/app-paniers-core.js?v=4" defer></script>
 <script src="assets/js/app-paniers.js?v=14" defer></script><!-- 🧺 l’onglet Paniers (caché au départ ; lib/paniers.php) -->
 <script src="assets/js/app-inserer.js?v=9" defer></script><!-- 📎 Insérer une info à l’endroit du curseur, dans tout texte libre (« / », 📎, ⌥⌘K) -->
-<script src="assets/js/heritage-connexions-besoins.js?v=7" defer></script>
+<script src="assets/js/heritage-connexions-besoins.js?v=8" defer></script>
 <script src="assets/js/heritage-connexions-outils.js?v=6" defer></script><!-- 🧺 📎 dans les outils : « Ici : l’outil ouvert » (Mettre dans…, Prendre depuis…), 📎 · 📥 dans leur barre, la source à leur façon --><!-- 🧩 les besoins : pistes qui disent ce qui leur manque, « Cet acte répond à… », Ma semaine → Ce qui manque, carte (lib/connexions_besoins.php) -->
 <script src="assets/js/ia-serveur.js?v=2" defer></script><!-- 🖥 serveur d’IA : Ollama, Unsloth ou compatible OpenAI (lib/ia_serveur.php) -->
 <script src="assets/js/heritage-assistant-ia.js?v=7" defer></script>
@@ -2095,7 +2109,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-suivi-plus.js?v=1" defer></script>
 <script src="assets/js/heritage-partage.js?v=4" defer></script>
 <script src="assets/js/heritage-echanges.js?v=6" defer></script>
-<script src="assets/js/plus-famille.js?v=1" defer></script>
+<script src="assets/js/plus-famille.js?v=2" defer></script>
 <script src="assets/js/plus-famille-lettre.js?v=1" defer></script>
 <script src="assets/js/plus-famille-relecture.js?v=2" defer></script>
 <script src="assets/js/plus-famille-latin.js?v=2" defer></script>
@@ -2107,12 +2121,14 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
 <script src="assets/js/app-apparence.js?v=43" defer></script>
 <script src="assets/js/app-carres.js?v=1" defer></script><!-- 🕰 ⌚ ⋯ les carrés de la barre du haut (maquette topbar-heures-monde) -->
-<script src="assets/js/app-carres-plus.js?v=2" defer></script><!-- 🌓 🔖 💾 … ☕ ◎ ⏰ 🎙 les autres carrés, cachés au départ -->
+<script src="assets/js/app-carres-plus.js?v=5" defer></script><!-- 🌓 🔖 💾 … ☕ ◎ ⏰ 🎙 les autres carrés, cachés au départ -->
 <script src="assets/js/app-carres-perso.js?v=1" defer></script><!-- ＋ Créer un carré · Mes carrés (partage fichier, code, QR) -->
+<script src="assets/js/app-carres-suite.js?v=1" defer></script><!-- 💾 🔎 👶 🔤 ◔ 📎 📊 ⌨ ▤ 🎂 la suite des carrés (maquette carres-plus, lib/carres_suite.php) -->
+<script src="assets/js/app-carres-suite2.js?v=1" defer></script><!-- ⏮ 📌 🙈 🌙 💬 № 🗑 📛 -->
 <script src="assets/js/app-petits-outils.js?v=1" defer></script><!-- 🧰 Petits outils : la page (recherche, ⭐ favoris), le registre ext.petitsOutils.add, le carré 🧰 -->
 <script src="assets/js/app-petits-outils-gif.js?v=1" defer></script><!-- 🎞 Faiseur de GIF (encodeur commun ext.animExport.gif ; WebP animé, APNG, MP4/WebM) -->
 <script src="assets/js/app-petits-outils-memes.js?v=1" defer></script><!-- 😂 Mèmes (police Anton, SIL OFL, assets/fonts/anton) -->
-<script src="assets/js/app-petits-outils-texte.js?v=1" defer></script><!-- 🔤 Outils texte : comparer 2 à 8 textes (ext.txCompare), nettoyer, accents, majuscules, compter -->
+<script src="assets/js/app-petits-outils-texte.js?v=2" defer></script><!-- 🔤 Outils texte : comparer 2 à 8 textes (ext.txCompare), nettoyer, accents, majuscules, compter -->
 <script src="assets/js/app-archives.js?v=1" defer></script><!-- 🗜 Compresser… (menu de l’app : fiche, panier, album, enquête, tableau, source, Documents) et 📂 Ouvrir une archive (ext.archives) -->
 <script src="assets/js/app-outils-b.js?v=1" defer></script><!-- 🧰 Petits outils, lot B : le socle ext.outilsB, 🔢 Numéros de généalogie, 🎨 Palette d'une image, ⏳ Compte à rebours -->
 <script src="assets/js/app-outils-b-qr.js?v=2" defer></script><!-- ▦ QR code (ext.qr jusqu'à la version 40) et 📷 Lire un QR / code-barres (jsQR à la demande : assets/vendor/jsqr) -->
@@ -2125,12 +2141,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-sections.js?v=27" defer></script>
 <script src="assets/js/app-fiche-blocs-direct.js?v=2" defer></script><!-- 👁 « Ne plus afficher ce bloc… » dans le ⋯ d’un bloc, « ＋ Ajouter un bloc » en bas de la fiche -->
 
-<script src="assets/js/app-premier.js?v=8" defer></script>
+<script src="assets/js/app-premier.js?v=9" defer></script>
 <script src="assets/js/app-visite.js?v=5" defer></script>
-<script src="assets/js/app-je-veux.js?v=6" defer></script><!-- 🧭 Je veux… : ⌘K, Recherche, Listes, Réglages (le moteur et les écrans se chargent à la première ouverture : app-je-veux-moteur.js, app-je-veux-ui.js) -->
+<script src="assets/js/app-je-veux.js?v=7" defer></script><!-- 🧭 Je veux… : ⌘K, Recherche, Listes, Réglages (le moteur et les écrans se chargent à la première ouverture : app-je-veux-moteur.js, app-je-veux-ui.js) -->
 <script src="assets/js/app-aide-haut.js?v=4" defer></script><!-- ❓ le bouton « ? » en haut à droite : la FAQ et « Je veux faire » dans une seule case -->
-<script src="assets/js/app-notes-rapides.js?v=2" defer></script><!-- 📝 Notes rapides : bouton en haut à droite, ⌥⌘N, panneau au-dessus de l’écran -->
-<script src="assets/js/app-relecture-fiche.js?v=3" defer></script><!-- 🔎 Relecture d’une fiche : prouvé, supposé, manque -->
+<script src="assets/js/app-notes-rapides.js?v=3" defer></script><!-- 📝 Notes rapides : bouton en haut à droite, ⌥⌘N, panneau au-dessus de l’écran -->
+<script src="assets/js/app-liens-outils.js?v=1" defer></script><!-- 🔗 Liens entre outils : note → Journal / rappel / piste, piste auto, budget, héritiers ↔ actes, Atelier ↔ enquête, hypothèse → preuve, modèles de listes, « C’est peut-être … ? » -->
+<script src="assets/js/app-relecture-fiche.js?v=4" defer></script><!-- 🔎 Relecture d’une fiche : prouvé, supposé, manque -->
 <script src="assets/js/app-a-trier.js?v=5" defer></script>
 <script src="assets/js/heritage-comptes-famille.js?v=5" defer></script>
 <script src="assets/js/app-htr-correction.js?v=2" defer></script>
@@ -2152,7 +2169,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-enquete-outils-engine.js?v=1" defer></script><!-- 🔎 Enquête v3b : calculs (ELA, zones recopiées, histogramme, déconvolution, PDF, son ; aussi pour Node) -->
 <script src="assets/js/heritage-enquete-son.js?v=1" defer></script><!-- 🎙 Enquête sur un enregistrement sonore -->
 <script src="assets/js/heritage-deja-dans-app.js?v=2" defer></script><!-- 🔎 Déjà dans l’app ? (aucune reconnaissance de visages, aucune recherche en ligne) -->
-<script src="assets/js/heritage-enquete-photo-aides.js?v=8" defer></script>
+<script src="assets/js/heritage-enquete-photo-aides.js?v=9" defer></script>
 <script src="assets/js/heritage-enquete-photo-plus.js?v=2" defer></script>
 <script src="assets/js/heritage-annonce.js?v=1" defer></script><!-- 📣 Préparer une annonce depuis toute enquête et l’enquête photo : texte, Markdown, BBCode, image carrée, affiche à languettes, vérification avant export, « Où l’ai-je publiée ? » ; rien n’est publié par l’app -->
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>
@@ -2177,7 +2194,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-idees36-c2.js?v=1" defer></script><!-- 💡 idées par onglet (lot c, 2/2) : 🕰 le fond qui suit l’année, 🥾 mes sorties (Carte) ; 🏆 palmarès, 🎲 quel jeu ce soir ? (Jeux) -->
 <script src="assets/js/heritage-tresors-idees36.js?v=1" defer></script><!-- ✨ Trésor 📚 Les livres de sa jeunesse (liens seulement) -->
 <script src="assets/js/heritage-idees36-b.js?v=1" defer></script><!-- 💡 36 idées, lot b (1/3) : 🧊 relecture à froid, 🖨 feuille de terrain, 🃏 réviser, ⏳ frise des tableaux, 💤 pistes qui dorment, 🖼 panneau, 🧮 coût d’un panier (lib/idees36_b.php) -->
-<script src="assets/js/heritage-idees36-b2.js?v=1" defer></script><!-- 💡 36 idées, lot b (2/3) : ⚖️ comparer deux listes, 🏖 tout décaler, ✍️ signature au fil de la vie, 💶 ce que coûte un ancêtre -->
+<script src="assets/js/heritage-idees36-b2.js?v=2" defer></script><!-- 💡 36 idées, lot b (2/3) : ⚖️ comparer deux listes, 🏖 tout décaler, ✍️ signature au fil de la vie, 💶 ce que coûte un ancêtre -->
 <script src="assets/js/heritage-idees36-b3.js?v=1" defer></script><!-- 💡 36 idées, lot b (3/3) : 🗂 groupes d’étiquettes, 👵 profils à basculer, 📝 un mot pour l’autre ordinateur -->
 <script src="assets/js/heritage-idees36-a.js?v=1" defer></script><!-- 💡 36 idées, lot a (1/2) : 📆 ce jour dans ta recherche, 🧊 fiches oubliées, 🚪 archives fermées bientôt, 🕳 années blanches, 📚 chapitres d’une vie, 🎲 contrôle au hasard (lib/idees36_a.php) -->
 <script src="assets/js/heritage-idees36-a2.js?v=1" defer></script><!-- 💡 36 idées, lot a (2/2) : 👪 famille par ses prénoms, 🧷 le lien colle-t-il ?, 🌳 🏘 branches et villages côte à côte -->

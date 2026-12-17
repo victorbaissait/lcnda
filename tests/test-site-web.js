@@ -328,12 +328,18 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         eq(await page.textContent('.sw-this code'), 'h2', 'clic dans l’aperçu : « Ceci est : h2 »');
         await fr.locator('section.section').first().click({ position: { x: 5, y: 5 } }); await page.waitForTimeout(300);
         eq(await page.textContent('.sw-this code'), 'section.section', 'clic sur la section : « section.section »');
+        await page.waitForSelector('.swc[data-engine="cm"]', { timeout: 15000 }); // l'éditeur de code passe sur CodeMirror 6 dès qu'il se montre
+        // (essais adaptés : le texte se lit et le curseur se pose par l'éditeur — CodeMirror n'a plus de <textarea> — les touches restent de vraies touches)
+        const codeVal = () => page.evaluate(() => window.LCNDA_EXT.siteWeb.current.code.value);
+        const codeAt = i => page.evaluate(i => { const c = window.LCNDA_EXT.siteWeb.current.code, at = i === 'end' ? c.value.length : i; c.reveal(at, at); c.focus(); }, i);
+        const codeClick = async i => { await page.evaluate(i => { const v = window.LCNDA_EXT.siteWeb.current.code.view; v.dispatch({ effects: window.LCNDA_CM.view.EditorView.scrollIntoView(i, { y: 'center' }) }); }, i); await page.waitForTimeout(150); const xy = await page.evaluate(i => { const v = window.LCNDA_EXT.siteWeb.current.code.view; const r = v.coordsAtPos(i); return { x: r.left + 1, y: (r.top + r.bottom) / 2 }; }, i); await page.mouse.click(xy.x, xy.y); };
+        await fr.locator('section.section').first().click({ position: { x: 5, y: 5 } }); await page.waitForTimeout(300);
         ok(await page.locator('.swc-mark:not([hidden])').count() === 1, 'l’élément choisi est surligné dans le code');
         // « c'est mon header »
         await fr.locator('header.site-entete').click({ position: { x: 4, y: 4 } }); await page.waitForTimeout(300);
         await page.fill('[data-sw-at="class"]', 'site-entete haut'); await page.press('[data-sw-at="class"]', 'Tab'); await page.waitForTimeout(300);
         await page.fill('[data-sw-at="id"]', 'haut de page'); await page.press('[data-sw-at="id"]', 'Tab'); await page.waitForTimeout(300);
-        ok(/<header class="site-entete haut" data-lc-name="En-tête" id="haut-de-page">/.test(await page.inputValue('.swc-ta')), 'classe et id donnés dans le panneau → le code suit');
+        ok(/<header class="site-entete haut" data-lc-name="En-tête" id="haut-de-page">/.test(await codeVal()), 'classe et id donnés dans le panneau → le code suit');
         await fr.locator('section.section p').first().click(); await page.waitForTimeout(250);
         await page.click('[data-sw-role="2"]'); await page.waitForTimeout(400); // Contenu principal
         ok(await fr.locator('main[data-lc-name="Contenu principal"]').count() === 1 || await fr.locator('main').count() === 1, '« c’est mon contenu principal » : la balise devient <main>');
@@ -344,21 +350,20 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         // T Écrire → le code suit
         await page.click('[data-sw-mode="text"]'); await page.waitForTimeout(200);
         await fr.locator('h2').first().click(); await page.keyboard.press('End'); await page.keyboard.type(' de la famille'); await page.waitForTimeout(600);
-        ok(/<h2>Un titre de la famille<\/h2>/.test(await page.inputValue('.swc-ta')), 'T Écrire : le code suit');
+        ok(/<h2>Un titre de la famille<\/h2>/.test(await codeVal()), 'T Écrire : le code suit');
         ok(!/contenteditable|data-lcb/.test(await page.evaluate(() => window.LCNDA_EXT.siteWeb.current.page().html)), 'rien du pont dans la page enregistrée');
         await page.click('[data-sw-mode="select"]');
         // code → aperçu (Emmet)
-        const ta = page.locator('.swc-ta');
-        await page.evaluate(() => { const t = document.querySelector('.swc-ta'); const i = t.value.indexOf('<footer'); t.focus(); t.setSelectionRange(i, i); });
+        await codeAt((await codeVal()).indexOf('<footer'));
         await page.keyboard.type('div.carte-famille>h3{Les Martin}+p{De Tulle}'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
         eq(await fr.locator('.carte-famille h3').textContent(), 'Les Martin', 'code (Emmet + Tab) → l’aperçu suit tout de suite');
         // clic dans le code → l'élément choisi
-        await page.evaluate(() => { const t = document.querySelector('.swc-ta'); const i = t.value.indexOf('De Tulle'); t.setSelectionRange(i + 2, i + 2); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+        await codeClick((await codeVal()).indexOf('De Tulle') + 2);
         await page.waitForTimeout(400);
         eq(await page.textContent('.sw-this code'), 'p', 'clic dans le code → l’élément est choisi dans l’aperçu');
         // CSS en direct
         await page.click('[data-sw-tab="css"]');
-        await page.evaluate(() => { const t = document.querySelector('.swc-ta'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
+        await codeAt('end');
         await page.keyboard.type('\n.carte-famille { border: 3px solid rgb(1, 2, 3); }');
         eq(await until(() => fr.locator('.carte-famille').evaluate(e => getComputedStyle(e).borderTopColor), 'rgb(1, 2, 3)'), 'rgb(1, 2, 3)', 'CSS → l’aperçu suit');
         await page.click('[data-sw-tab="html"]');
@@ -380,7 +385,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         await page.click('[data-sw-device="desktop"]');
         // ▶ Tester : le script de la personne tourne, isolé
         await page.click('[data-sw-tab="js"]');
-        await page.evaluate(() => { const t = document.querySelector('.swc-ta'); t.focus(); t.select(); });
+        await page.evaluate(() => { const c = window.LCNDA_EXT.siteWeb.current.code; c.reveal(0, c.value.length); c.focus(); });
         await page.keyboard.type('let s = ""; try { s = typeof parent.LCNDA_APP + typeof parent.document; } catch (e) { s = "bloqué"; } document.body.dataset.essai = s; try { document.body.dataset.cookie = document.cookie; } catch (e) { document.body.dataset.cookie = "bloqué"; }');
         await page.click('[data-sw-mode="play"]');
         eq(await until(() => fr.locator('body').getAttribute('data-essai'), 'bloqué'), 'bloqué', '▶ Tester : le script tourne mais ne voit pas l’app');

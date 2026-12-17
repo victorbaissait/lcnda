@@ -135,7 +135,7 @@
                 ${row('hand', i18n('Main'), reg.hand, `maxlength="120" list="ais-hands" placeholder="${esc(i18n('ex. Curé J. LACOMBE'))}"`)}<datalist id="ais-hands">${hands().map(h => `<option value="${esc(h)}">`).join('')}</datalist>
                 ${row('archive', i18n('Archives'), reg.archive, 'maxlength="300"')}${(ext.txRegExtra || []).map(f => { try { return f(plug) || ''; } catch (_) { return ''; } }).join('')}
                 <p class="muted ais-note">${esc(i18n('En vert : ce qui est repris par « Acte suivant » et « Vue suivante ». La main sert aussi à entraîner la lecture (🎓).'))}</p></div>`;
-            ext.openDialog({eyebrow: i18n('ATELIER'), title: `📚 ${i18n('Registre et main')}`, body, submitLabel: i18n('Garder'),
+            ext.openDialog({eyebrow: i18n('ATELIER'), title: `📚 ${i18n('Registre et main')}`, body, submitLabel: i18n('Enregistrer'),
                 onOpen: dg => { dg.classList.add('ais-dlg'); (ext.txRegExtraBind || []).forEach(f => { try { f(dg, plug); } catch (_) {} }); setTimeout(() => dg.querySelector('[data-ais-f="hand"]')?.focus(), 30); },
                 onSubmit: f => {
                     const was = JSON.stringify(T.data.reg || {}), oldSrc = sourceOf(T.data.reg || {}), next = {...(T.data.reg || {})};

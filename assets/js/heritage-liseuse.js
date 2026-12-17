@@ -26,7 +26,7 @@
         let v = {}; try { v = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { v = {}; }
         if (!v || typeof v !== 'object' || Array.isArray(v)) v = {};
         const p = {...DEF, ...v};
-        p.bg = ['dark', 'paper', 'white', 'custom'].includes(p.bg) ? p.bg : 'dark'; p.bgc = /^#[0-9a-f]{6}$/i.test(p.bgc) ? p.bgc : DEF.bgc;
+        p.bg = ['dark', 'paper', 'white', 'custom'].includes(p.bg) || /^(fond:[a-z]{2,20}|perso:[a-z0-9]{4,24})$/.test(String(p.bg)) ? p.bg : 'dark'; // 🧩 ou un fond du catalogue commun (app-fond-partout.js) p.bgc = /^#[0-9a-f]{6}$/i.test(p.bgc) ? p.bgc : DEF.bgc;
         p.fit = p.fit === 'width' ? 'width' : 'page'; p.trMode = p.trMode === 'side' ? 'side' : 'overlay'; p.panel = p.panel === 'side' ? 'side' : 'bottom';
         p.trOp = num(p.trOp, 0, 100, 85); p.imgOp = num(p.imgOp, 0, 100, 100); p.fs = num(p.fs, 11, 40, 18); p.lh = num(p.lh, 1, 2.6, 1.5);
         p.bright = num(p.bright, 30, 250, 100); p.contrast = num(p.contrast, 30, 250, 100); p.font = String(p.font || '').slice(0, 120);
@@ -106,6 +106,8 @@
 
     /* ═════ 📖 la Liseuse ═════ */
     const BGS = [['dark', 'Sombre'], ['paper', 'Papier'], ['white', 'Blanc'], ['custom', 'Couleur à choisir']];
+    const BG_COL = {dark: '#1d1b18', paper: '#efe6d2', white: '#ffffff'};
+    const FP = () => window.LCNDA_FOND_PARTOUT || null;
     const isImg = d => String(d.media_type || '').toLowerCase() === 'image' && d.filename;
     const srcOf = d => `media/${encodeURIComponent(d.filename)}`;
     const filterOf = p => [p.bright !== 100 ? `brightness(${p.bright}%)` : '', p.contrast !== 100 ? `contrast(${p.contrast}%)` : '', p.invert ? 'invert(1)' : '', p.gray ? 'grayscale(1)' : ''].filter(Boolean).join(' ');
@@ -158,8 +160,15 @@
         let fsOn = false, closed = false, idleT = 0, layoutRaf = 0;
 
         /* — l'aspect (fond, filtres, police) — */
+        /** 🧩 le fond : un des quatre de la liseuse, ou un du catalogue commun (le dessin des tableaux, derrière les pages) */
+        function paintBg(bg) {
+            const cat = !!FP()?.ok(bg), c = cat ? FP().css(bg, {base: '#ffffff'}) : null;
+            root.dataset.bg = cat ? 'fond' : bg; root.classList.toggle('is-fond-dark', !!c?.dark);
+            root.style.setProperty('--lis-bg', cat ? c.color : bg === 'custom' ? P.bgc : '');
+            root.style.backgroundImage = c && c.image !== 'none' ? c.image : ''; root.style.backgroundSize = c ? c.size : ''; root.style.backgroundRepeat = c ? c.repeat : '';
+        }
         function applyLook() {
-            root.dataset.bg = P.bg; root.style.setProperty('--lis-bg', P.bg === 'custom' ? P.bgc : '');
+            paintBg(P.bg);
             root.style.setProperty('--lis-filter', filterOf(P) || 'none'); root.style.setProperty('--lis-img-op', String(P.imgOp / 100)); root.style.setProperty('--lis-tr-op', String(P.trOp / 100));
             root.style.setProperty('--lis-font', fontStack(P.font) || 'Georgia, "Times New Roman", serif'); root.style.setProperty('--lis-fs', `${P.fs}px`); root.style.setProperty('--lis-lh', String(P.lh));
             root.classList.toggle('is-panel-side', P.panel === 'side'); root.classList.toggle('is-autohide', P.autohide);
@@ -266,7 +275,8 @@
             const ck = (k, label) => `<label class="lis-ck"><input type="checkbox" data-lis-pref="${k}" ${P[k] ? 'checked' : ''}> ${esc(T(label))}</label>`;
             const fonts = window.LCNDA_FONTS?.options ? window.LCNDA_FONTS.options(P.font, {first: T('Comme au départ (Georgia)')}) : `<option value="">Georgia</option>`;
             setBox.innerHTML = `<div class="lis-sethead"><h3>⚙️ ${esc(T('Réglages de la liseuse'))}</h3>${btn('set', T('Fermer'), '×')}</div>
-                <fieldset><legend>${esc(T('Fond'))}</legend>${seg('bg', BGS)}${P.bg === 'custom' ? `<label class="lis-ck">${esc(T('Couleur'))} <input type="color" value="${P.bgc}" data-lis-pref="bgc"></label>` : ''}</fieldset>
+                <fieldset><legend>${esc(T('Fond'))}</legend>${seg('bg', BGS)}${P.bg === 'custom' ? `<span class="lis-ck">${esc(T('Couleur'))} <span data-lis-bgc>${window.LCNDA_UI?.colorField ? '' : `<input type="color" value="${P.bgc}" data-lis-pref="bgc">`}</span></span>` : ''}
+                    ${FP() ? `<div class="lcp-row">${FP().button(P.bg, {attr: 'data-lis-fond', empty: T('Plus de fonds…')})}</div>` : ''}</fieldset>
                 <fieldset><legend>${esc(T('Pages'))}</legend>${seg('spread', [['false', 'Une page'], ['true', 'Deux pages']])}${seg('fit', [['page', 'Page entière'], ['width', 'Largeur']])}</fieldset>
                 <fieldset><legend>📜 ${esc(T('Transcription'))}</legend>${ck('tr', 'Afficher la transcription')}${seg('trMode', [['overlay', 'Sur l’image'], ['side', 'À côté']])}
                     ${rg('trOp', 'Texte : opacité', 0, 100, 5, ' %')}${rg('imgOp', 'Image : opacité', 0, 100, 5, ' %')}${ck('lineImg', '🖼 Voir la ligne de l’image')}</fieldset>
@@ -274,6 +284,15 @@
                 <fieldset><legend>${esc(T('Image'))}</legend>${rg('bright', 'Luminosité', 30, 250, 5, ' %')}${rg('contrast', 'Contraste', 30, 250, 5, ' %')}${ck('invert', 'Négatif')}${ck('gray', 'Noir et blanc')}</fieldset>
                 <fieldset><legend>${esc(T('Espace de lecture'))}</legend><span class="lis-lbl">${esc(T('Notes et infos'))}</span>${seg('panel', [['bottom', 'En bas'], ['side', 'Sur le côté']])}${ck('autohide', 'Cacher la barre quand on lit')}</fieldset>
                 <button type="button" class="button small secondary" data-lis="reset" title="${esc(T('Tout remettre comme au départ'))}">${esc(T('↺ Remettre comme au départ'))}</button>`;
+            const slot = setBox.querySelector('[data-lis-bgc]'), UI = window.LCNDA_UI;
+            if (slot && UI?.colorField) { const w = UI.colorField({value: P.bgc, compact: true}); slot.appendChild(w); w.input.addEventListener('change', () => { if (/^#[0-9a-f]{6}$/i.test(w.value)) setP({bgc: w.value.toLowerCase()}); }); }
+        }
+        /** 🧩 « Plus de fonds… » : la grille commune, avec les quatre fonds de la liseuse en tête */
+        function openFond(anchor) {
+            if (!FP()) return;
+            FP().open({anchor, title: T('Fond de la liseuse'), value: P.bg, zIndex: 10200,
+                extra: {label: T('Liseuse'), items: BGS.map(([k, l]) => [k, T(l), '', {img: 'none', size: 'auto', color: k === 'custom' ? P.bgc : BG_COL[k]}])},
+                onPreview: v => paintBg(v || P.bg), onPick: v => { setP({bg: v}); paintSet(); }});
         }
         function toggleSet(v = setBox.hidden) { setBox.hidden = !v; root.querySelector('.lis-bar [data-lis="set"]').setAttribute('aria-expanded', String(v)); if (v) { help.hidden = true; paintSet(); setBox.querySelector('button, input, select')?.focus(); } }
         function onPref(el) {
@@ -303,6 +322,7 @@
         root.addEventListener('click', e => {
             const s = e.target.closest('[data-lis-seg]');
             if (s) { const k = s.dataset.lisSeg; let v = s.dataset.v; if (k === 'spread') v = v === 'true'; setP({[k]: v}); paintSet(); if (k === 'spread' || k === 'fit') paint(); else { overlay(); paintSide(); toggleDrawer(!drawer.hidden); } return; }
+            const fb = e.target.closest('[data-lis-fond]'); if (fb) { openFond(fb); return; }
             const b = e.target.closest('[data-lis]'); if (!b) return;
             const k = b.dataset.lis;
             if (k === 'close') close();
@@ -324,7 +344,7 @@
 
         /* — clavier — */
         const onKey = e => {
-            if (closed) return;
+            if (closed || FP()?.isOpen?.()) return; // la grille des fonds ouverte : ses touches à elle
             const inField = e.target.closest?.('input, select, textarea') && !e.target.matches('[type="range"], [type="checkbox"]');
             if (e.key === 'Escape') { e.preventDefault(); if (!help.hidden) help.hidden = true; else if (!setBox.hidden) toggleSet(false); else if (!drawer.hidden) toggleDrawer(false); else close(); return; }
             if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -359,7 +379,7 @@
         window.addEventListener('resize', onResize);
 
         function close() {
-            if (closed) return; closed = true; clearTimeout(idleT);
+            if (closed) return; closed = true; clearTimeout(idleT); if (FP()?.isOpen?.()) FP().close();
             document.removeEventListener('keydown', onKey, true); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('resize', onResize);
             root.hidden = true; const gone = () => root.remove();
             if (document.fullscreenElement === root && document.exitFullscreen) document.exitFullscreen().then(gone, gone); else gone(); // le plein écran quitté d'abord, puis la liseuse retirée

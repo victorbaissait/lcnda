@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1080 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1106 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -162,7 +162,7 @@ Réglages → Qualité des données → « ✅ Contrôle de la base » : une seu
 
 ### Je fusionne deux fiches qui ont chacune leurs parents : que se passe-t-il ?
 
-La fiche gardée reçoit les deux familles de parents (rien n’est effacé). Avant de fusionner, « ⚖️ Comparer » (Réglages → Fusion de doublons) le dit dans un cadre jaune ⚠️, et la question avant la fusion aussi. Ensuite, le « ✅ Contrôle de la base » te signale la fiche à deux familles de parents : ouvre-la et retire (« Retirer ») la mauvaise famille.
+La fiche gardée reçoit les deux familles de parents (rien n’est effacé). Avant de fusionner, « ↔ Comparer » (Réglages → Fusion de doublons) le dit dans un cadre jaune ⚠️, et la question avant la fusion aussi. Ensuite, le « ✅ Contrôle de la base » te signale la fiche à deux familles de parents : ouvre-la et retire (« Retirer ») la mauvaise famille.
 
 ### Comment passer les alertes du contrôle une par une ?
 
@@ -1148,7 +1148,7 @@ Oui : il propose maintenant une cinquantaine de sites gratuits en plus (Geneaban
 
 ### Qu’est-ce qu’un « mur de brique » et comment le travailler ?
 
-Un ancêtre où l’on bloque : un de ses parents ou les deux sont inconnus. Recherche → Type de recherche → « 🧩 Murs de brique » les liste tout seuls, de la génération la plus proche à la plus lointaine (Sosa), avec ceux que tu as marqués à la main (fiche → ⋯ → « 🧱 Je bloque ici », ou « ＋ Ajouter un mur… »). « Ouvrir » montre ce qui a déjà été cherché (Journal, courriers, pistes), les sites à essayer (🌍 Où chercher ?), les indices de ta base (même nom, né 20 à 50 ans avant ; parrains et témoins ; foyer dans un recensement ; ADN) et une note. Le statut (À chercher, En cours, Résolu, Abandonné) se change d’un clic, avec « ↶ Annuler » ; quand les parents arrivent dans la base, le mur passe « Résolu » tout seul, avec un bravo. Le widget « 🧩 Murs de brique » les montre sur le tableau de bord, et « 🗓 Ma semaine de recherche » en propose un par semaine.
+Un ancêtre où l’on bloque : un de ses parents ou les deux sont inconnus. Recherche → Type de recherche → « 🧱 Je bloque ici (murs de brique) » les liste tout seuls, de la génération la plus proche à la plus lointaine (Sosa), avec ceux que tu as marqués à la main (fiche → ⋯ → « 🧱 Je bloque ici », ou « ＋ Ajouter un mur… »). « Ouvrir » montre ce qui a déjà été cherché (Journal, courriers, pistes), les sites à essayer (🌍 Où chercher ?), les indices de ta base (même nom, né 20 à 50 ans avant ; parrains et témoins ; foyer dans un recensement ; ADN) et une note. Le statut (À chercher, En cours, Résolu, Abandonné) se change d’un clic, avec « ↶ Annuler » ; quand les parents arrivent dans la base, le mur passe « Résolu » tout seul, avec un bravo. Le widget « 🧱 Je bloque ici (murs de brique) » les montre sur le tableau de bord, et « 🗓 Ma semaine de recherche » en propose un par semaine.
 
 ### Comment ne voir que les journaux, les actes ou le militaire dans « 🌍 Où chercher ? » ?
 
@@ -1162,9 +1162,9 @@ Sur la fiche, à côté de chaque naissance, baptême, mariage, décès et sépu
 
 Réglages → « 🏛 Actes en ligne aux archives » → éteins « Pastilles sur les fiches » : elles disparaissent de toutes les fiches. Au même endroit, la chronologie et les listes ont leur propre réglage. Rallume-le pour les revoir.
 
-### Comment prouver qu’un ancêtre est bien le fils (ou la fille) de quelqu’un ? (⚖️ Dossier de preuve)
+### Comment prouver qu’un ancêtre est bien le fils (ou la fille) de quelqu’un ? (🔬 Dossier de preuve)
 
-Ouvre un dossier de preuve : sur la fiche, ⋯ → « ⚖️ Dossier de preuve… » (choisis la question : un parent, un couple, une date, un lieu, « même personne que… »), ou clique la pastille 🛡 à côté d’un parent, ou fais un clic droit sur une case ou un trait d’un arbre de Graphiques. Dans le dossier : la question, les indices 👍 pour et 👎 contre (un texte, la source ou la citation choisie dans le menu de choix, la sorte d’indice : direct, indirect ou négatif, la qualité de la source : originale, dérivée ou écrite par un auteur), les recherches faites (reliées au Journal des recherches), les désaccords entre sources et comment tu les résous, ta conclusion et ton niveau de certitude (prouvé, probable, possible, réfuté, à vérifier). Tout est gardé tout seul ; une ligne retirée revient avec « ↶ Annuler ». 🖨 Imprimer et « 📝 Dans le traitement de texte » en font un document. Tous les dossiers : Listes → Recherche et organisation → « ⚖️ Dossiers de preuve ».
+Ouvre un dossier de preuve : sur la fiche, ⋯ → « 🔬 Dossier de preuve… » (choisis la question : un parent, un couple, une date, un lieu, « même personne que… »), ou clique la pastille 🛡 à côté d’un parent, ou fais un clic droit sur une case ou un trait d’un arbre de Graphiques. Dans le dossier : la question, les indices 👍 pour et 👎 contre (un texte, la source ou la citation choisie dans le menu de choix, la sorte d’indice : direct, indirect ou négatif, la qualité de la source : originale, dérivée ou écrite par un auteur), les recherches faites (reliées au Journal des recherches), les désaccords entre sources et comment tu les résous, ta conclusion et ton niveau de certitude (prouvé, probable, possible, réfuté, à vérifier). Tout est gardé tout seul ; une ligne retirée revient avec « ↶ Annuler ». 🖨 Imprimer et « 📝 Dans le traitement de texte » en font un document. Tous les dossiers : Listes → Recherche et organisation → « 🔬 Dossiers de preuve ».
 
 ### C’est quoi le « standard de preuve » dont parle le dossier de preuve ?
 
@@ -1204,7 +1204,7 @@ Sur la fiche, à côté de chaque source (et de chaque source d’un événement
 
 ### Comment comparer deux hypothèses (« né à Naves ou à Tulle ? ») et mettre la fiche à jour ?
 
-Sur la fiche, bloc « ⚖️ Hypothèses » → « ＋ Nouvelle hypothèse » : la question, l’événement concerné et la sorte (Lieu, Date…). Puis « ⚖️ Comparer » : une colonne par réponse (la valeur de la fiche est déjà là ; « ＋ Une autre réponse » ajoute un lieu, une date ou un texte). Dans chaque colonne, « 👍 Pour » et « 👎 Contre » : ajoute une source, un média ou un dépouillement avec le menu de choix (ou écris la preuve), et donne-lui un poids (faible, moyen, fort). La colonne au plus grand total (pour − contre) est « En tête ». « ✓ Retenir … » change le lieu ou la date de l’événement sur la fiche et confirme l’hypothèse ; « ↶ Annuler » remet tout comme avant. Toutes les hypothèses : Réglages → Hypothèses.
+Sur la fiche, bloc « 🤔 Hypothèses » → « ＋ Nouvelle hypothèse » : la question, l’événement concerné et la sorte (Lieu, Date…). Puis « ↔ Comparer » : une colonne par réponse (la valeur de la fiche est déjà là ; « ＋ Une autre réponse » ajoute un lieu, une date ou un texte). Dans chaque colonne, « 👍 Pour » et « 👎 Contre » : ajoute une source, un média ou un dépouillement avec le menu de choix (ou écris la preuve), et donne-lui un poids (faible, moyen, fort). La colonne au plus grand total (pour − contre) est « En tête ». « ✓ Retenir … » change le lieu ou la date de l’événement sur la fiche et confirme l’hypothèse ; « ↶ Annuler » remet tout comme avant. Toutes les hypothèses : Réglages → Hypothèses.
 
 ### Sur la fiche d’une personne, où voir ce qui a déjà été cherché pour elle ?
 
@@ -1418,6 +1418,10 @@ Réglages → « Fiches personnes et animaux » → « En-tête de la fiche » �
 
 Réglages → Apparence → « Boutons en haut à droite » : décoche un bouton pour le cacher, glisse sa poignée ⠿ (ou Alt + ↑ / ↓) pour changer l’ordre ; c’est gardé tout de suite (« ↶ Annuler » en bas à gauche), et l’aperçu montre la barre du haut. « ↺ Remettre comme au départ » remet l’ordre de l’app, avec tous les boutons sauf 🧓 (caché au départ). Les boutons 🧮 et 🧓 suivent aussi leurs propres interrupteurs (réglages de la calculette ; Réglages → Accessibilité → 🧓 Mode simple) : c’est le même réglage. Gardé avec les 💾 Réglages enregistrés de l’Apparence et les défauts du site.
 
+### Quels sont les carrés du haut et comment les afficher ?
+
+Ce sont de petits boutons carrés à côté de « ? », en haut à droite : chacun ouvre un petit panneau ou fait une seule chose. Ils sont tous cachés au départ. Réglages → Apparence → « Boutons en haut à droite » : coche ceux que tu veux, glisse-les pour les ranger ; ils sont classés par groupes (Heure, Affichage, Outils, Échéances et alertes, Mon travail, Aller vite, Découvrir…). Quelques exemples : 💾 la sauvegarde (orange après 7 jours sans copie, rouge après 30), 🔎 Tout chercher, 👶 un prénom, ◔ les fiches à compléter, 📎 sans source, 📊 la complétude par génération, ▤ la densité, 🎂 les dates à fêter, ⏮ où j’en étais, 📌 les pistes, 🙈 cacher les vivants à l’écran (un flou, sur cet ordinateur seulement : les données et les exports ne changent pas), 🌙 la lune, 💬 une citation de la famille (récits et lettres de personnes décédées), № un numéro Sosa, 🗑 la corbeille toute ensemble, 📛 le prénom du jour. La plupart ouvrent seulement un écran qui existait déjà (« → » mène à l’écran complet). Quand la barre est trop pleine, les autres passent dans « ⋯ » ; sur un téléphone, ceux marqués pour le téléphone restent à côté de « ? » et le panneau prend toute la largeur. Rien n’est envoyé en ligne. En mode consultation 🔒 et pour un invité, on regarde sans rien changer, et jamais un vivant ni une fiche confidentielle (💾, 🗑 et 📛 n’y apparaissent pas).
+
 ### Comment ranger les boutons carrés en haut d’une fiche, ou les mettre sur 2 colonnes ?
 
 Réglages → « Fiches personnes et animaux » → « En-tête de la fiche » : glisse les boutons (✨ récit d’une vie, 👁＋ nouvelle observation (fiches d’animaux), 🔖 signet, 🗑 supprimer, 🔓 verrouiller, 🕘 historique, 🧩 Cette personne était…, caché au départ : coche-le pour le montrer) ou utilise ↑ ↓, décoche ceux à cacher, choisis « Sur 2 colonnes » si tu veux : c’est gardé tout de suite (« ✓ Enregistré », « ↶ Annuler »). L’aperçu montre le résultat. C’est gardé dans les « 💾 Réglages enregistrés ».
@@ -1464,7 +1468,7 @@ Réglages → Accessibilité → onglet « 🧓 Mode simple » → 06 « Ce qu�
 
 ### Comment montrer l’arbre à une personne âgée (mode simple) ?
 
-Le « 🧓 Mode simple » : de très gros boutons (🌳 L’arbre, 📷 Les photos, 👥 Les personnes, 🎂 Ce jour-là), des phrases lues à voix haute et rien qu’on puisse modifier ou supprimer. Ouvre-le avec le bouton « 🧓 Mode simple » en haut de l’app (caché au départ : coche « Montrer le bouton… » tout en haut de l’onglet « 🧓 Mode simple »), le widget du tableau de bord ou Réglages → Accessibilité → onglet « 🧓 Mode simple » → « ▶ Ouvrir le mode simple ». La première fois, l’app te montre d’abord ses réglages. Pour qu’une tablette s’ouvre toujours dessus : « Ouvrir l’app directement en mode simple » (sur cet appareil), ou l’adresse …/#mode-simple.
+Le « 🧓 Mode simple » : de très gros boutons (🌳 L’arbre, 📷 Les photos, 👥 Les personnes, 📅 Ce jour-là), des phrases lues à voix haute et rien qu’on puisse modifier ou supprimer. Ouvre-le avec le bouton « 🧓 Mode simple » en haut de l’app (caché au départ : coche « Montrer le bouton… » tout en haut de l’onglet « 🧓 Mode simple »), le widget du tableau de bord ou Réglages → Accessibilité → onglet « 🧓 Mode simple » → « ▶ Ouvrir le mode simple ». La première fois, l’app te montre d’abord ses réglages. Pour qu’une tablette s’ouvre toujours dessus : « Ouvrir l’app directement en mode simple » (sur cet appareil), ou l’adresse …/#mode-simple.
 
 ### Comment sortir du mode simple ?
 
@@ -1932,9 +1936,9 @@ Onglet « ⚖️ Droit et parts » → « 📄 Comparer avec l’acte de notori�
 
 Partout (Personnes, ⌘K, Listes, menu de choix, Où chercher ?, Doublons), la recherche ignore les accents, les majuscules, les tirets et les particules (d’Albert = Dalbert = De Albert, Lacombe = La Combe). Elle comprend les prénoms des actes : abréviations (J.-Bte, Fçois, Jh, Cath.), formes latines (Petrus, Joannes, Mariae), diminutifs (Toinette) et composés collés (Marianne). Pour les lieux : St = Saint, « Le Mans » trouvé par « Mans », et les communes fusionnées si l’historique des communes est installé. Les dates s’écrivent en français : « vers 1850 », « entre 1850 et 1860 », « avant 1900 », « années 1880 », « XVIIIe siècle », « 3 mars 1850 », « 15 brumaire an III ». Les noms exacts viennent d’abord, puis les variantes ; si rien n’est trouvé, les noms qui se prononcent pareil (« Aucun « Dupond » ; 3 personnes proches… »). Sous chaque résultat, « Trouvé par » dit pourquoi. Réglages → 🔎 Recherche : phonétique automatique, formes latines, abréviations, marge de « vers ».
 
-### Comment retrouver les héritiers d’une personne décédée, pour un notaire (⚖️ généalogiste successoral) ?
+### Comment retrouver les héritiers d’une personne décédée, pour un notaire (⚖️ Recherche d’héritiers) ?
 
-Allume l’usage « ⚖️ Généalogiste successoral » (Réglages → Apparence → 🧭 Usage de l’app) : l’onglet « ⚖️ Successions » apparaît. On y ouvre un dossier par défunt (aussi : Listes → Recherche et organisation → « ⚖️ Dossiers de succession », ou ⋯ sur la fiche du défunt → « ⚖️ Rechercher les héritiers… »). Le dossier garde le notaire mandant, sa référence, les échéances, les héritiers et leurs parts, l’arbre de dévolution, les pièces par lien (en main, demandé, manquant), les courriers aux héritiers et un journal de chaque action. En haut de l’onglet, trois boutons : « Dossiers », « Héritiers à contacter » (les héritiers vivants de tous les dossiers en cours, avec adresse, état du contact, ✉️ Écrire et export CSV) et « Courriers » (les seuls courriers des dossiers de succession, avec réponse et signature).
+Allume l’usage « ⚖️ Recherche d’héritiers » (Réglages → Apparence → 🧭 Usage de l’app) : l’onglet « ⚖️ Recherche d’héritiers » apparaît. On y ouvre un dossier par défunt (aussi : Listes → Recherche et organisation → « ⚖️ Recherche d’héritiers », ou ⋯ sur la fiche du défunt → « ⚖️ Rechercher les héritiers… »). Le dossier garde le notaire mandant, sa référence, les échéances, les héritiers et leurs parts, l’arbre de dévolution, les pièces par lien (en main, demandé, manquant), les courriers aux héritiers et un journal de chaque action. En haut de l’onglet, trois boutons : « Dossiers », « Héritiers à contacter » (les héritiers vivants de tous les dossiers en cours, avec adresse, état du contact, ✉️ Écrire et export CSV) et « Courriers » (les seuls courriers des dossiers de succession, avec réponse et signature).
 
 ### Comment l’app calcule-t-elle les parts des héritiers (dévolution) ?
 
@@ -1958,11 +1962,11 @@ Le défunt est rattaché à l’ouverture, les héritiers et intermédiaires par
 
 ### Comment voir l’avancement de tous mes dossiers de succession ?
 
-⚖️ Successions → « Dossiers » : un tableau de bord de tous les dossiers, même ceux rangés dans une autre généalogie (état, notaire, prochaine échéance, héritiers, pièces, temps, avancement). Coche des dossiers pour « ⚖️ Ne montrer que ceux-ci » ou un export CSV. Le widget « ⚖️ Mes dossiers de succession » du Tableau de bord le résume. L’avancement compte 7 étapes pondérées (défunt et acte, arbre, héritiers trouvés, adresses, contrats signés, pièces, remis au notaire) : les poids se règlent dans Réglages → Apparence → 🧭 Usage de l’app.
+⚖️ Recherche d’héritiers → « Dossiers » : un tableau de bord de tous les dossiers, même ceux rangés dans une autre généalogie (état, notaire, prochaine échéance, héritiers, pièces, temps, avancement). Coche des dossiers pour « ⚖️ Ne montrer que ceux-ci » ou un export CSV. Le widget « ⚖️ Mes dossiers de succession » du Tableau de bord le résume. L’avancement compte 7 étapes pondérées (défunt et acte, arbre, héritiers trouvés, adresses, contrats signés, pièces, remis au notaire) : les poids se règlent dans Réglages → Apparence → 🧭 Usage de l’app.
 
 ### Comment archiver un dossier de succession clos dans un fichier, puis le réimporter ?
 
-Dossier clos → ⋯ → « 🗄 Archiver dans un fichier et retirer… » : un fichier .lcnda-succ.zip garde le dossier, le journal, les pièces, les courriers, l’arbre et les fiches (adresses des vivants gardées ou retirées, au choix). Ensuite les fiches qui ne servent qu’à ce dossier sont retirées de la base (sauvegarde avant). Plus tard : ⚖️ Successions → « ⤒ Réimporter un dossier archivé… » ; une fiche qui ressemble à une fiche déjà là est proposée à la comparaison, jamais fusionnée seule.
+Dossier clos → ⋯ → « 🗄 Archiver dans un fichier et retirer… » : un fichier .lcnda-succ.zip garde le dossier, le journal, les pièces, les courriers, l’arbre et les fiches (adresses des vivants gardées ou retirées, au choix). Ensuite les fiches qui ne servent qu’à ce dossier sont retirées de la base (sauvegarde avant). Plus tard : ⚖️ Recherche d’héritiers → « ⤒ Réimporter un dossier archivé… » ; une fiche qui ressemble à une fiche déjà là est proposée à la comparaison, jamais fusionnée seule.
 
 ### Comment voir les personnes rangées par dossier de succession ?
 
@@ -1986,11 +1990,11 @@ Comme dans un dossier de succession : chaque bloc de la page a un petit ⋯ en h
 
 ### Un héritier est introuvable ou ne répond pas : comment le noter dans un dossier de succession ?
 
-Dans le dossier, onglet 👥 Héritiers (ou ⚖️ Successions → « Héritiers à contacter »), le menu « Contact » de sa ligne : « 🔎 Introuvable » ou « 🔇 Ne répond pas », daté. Le badge ⚖️ de sa fiche le montre (« ⚖️ 2026-014 · 🔇 ne répond pas »), et fiche ⋯ → « ⚖️ Dossiers… » le change aussi. Chaque changement va au journal du dossier, avec « ↶ Annuler ». Il ne compte pas comme contacté dans l’avancement, et les parts ne changent pas : ce n’est pas le statut « Présumé absent ». Introuvable depuis plus d’un an : l’app propose « ❔ Absent ou disparu », qui explique la présomption d’absence (Code civil, art. 112 et suivants, sur legifrance.gouv.fr).
+Dans le dossier, onglet 👥 Héritiers (ou ⚖️ Recherche d’héritiers → « Héritiers à contacter »), le menu « Contact » de sa ligne : « 🔎 Introuvable » ou « 🔇 Ne répond pas », daté. Le badge ⚖️ de sa fiche le montre (« ⚖️ 2026-014 · 🔇 ne répond pas »), et fiche ⋯ → « ⚖️ Dossiers… » le change aussi. Chaque changement va au journal du dossier, avec « ↶ Annuler ». Il ne compte pas comme contacté dans l’avancement, et les parts ne changent pas : ce n’est pas le statut « Présumé absent ». Introuvable depuis plus d’un an : l’app propose « ❔ Absent ou disparu », qui explique la présomption d’absence (Code civil, art. 112 et suivants, sur legifrance.gouv.fr).
 
 ### J’ai un doute sur la loi : comment trouver le bon article ?
 
-⚖️ Successions → « ⚖️ Un doute sur la loi ? » (ou, dans un dossier ouvert, « ⚖️ Un doute ? ») : écris ton problème avec tes mots, par exemple « délai pour renoncer à une succession », puis « 🏛 Chercher sur Service-public » (explique en français simple et donne le lien vers le bon article) ou « 📜 Chercher sur Légifrance » (les articles des codes en vigueur). L’app ne choisit aucun article et n’écrit aucun texte de loi : ta question est envoyée telle quelle au site officiel, qui s’ouvre dans ton navigateur. N’écris pas de nom : la question part sur internet. Dans un dossier, « ✍️ Noter dans le dossier » garde la question au journal, avec le lien de l’article si tu le colles (seulement Légifrance, Service-public ou EUR-Lex).
+⚖️ Recherche d’héritiers → « ⚖️ Un doute sur la loi ? » (ou, dans un dossier ouvert, « ⚖️ Un doute ? ») : écris ton problème avec tes mots, par exemple « délai pour renoncer à une succession », puis « 🏛 Chercher sur Service-public » (explique en français simple et donne le lien vers le bon article) ou « 📜 Chercher sur Légifrance » (les articles des codes en vigueur). L’app ne choisit aucun article et n’écrit aucun texte de loi : ta question est envoyée telle quelle au site officiel, qui s’ouvre dans ton navigateur. N’écris pas de nom : la question part sur internet. Dans un dossier, « ✍️ Noter dans le dossier » garde la question au journal, avec le lien de l’article si tu le colles (seulement Légifrance, Service-public ou EUR-Lex).
 
 ### Comment compter mon temps sur un dossier de succession ?
 
@@ -2062,7 +2066,7 @@ Sur un courrier : « 📮 » → le numéro, la date d’envoi et celle de l’A
 
 ### Où voir l’activité de mon cabinet ?
 
-⚖️ Successions → « 📈 Activité » : dossiers ouverts, délai moyen jusqu’à la remise, contrats signés ou refusés, facturé et encaissé, temps par dossier. Aucun nom d’héritier ; rien n’est écrit.
+⚖️ Recherche d’héritiers → « 📈 Activité » : dossiers ouverts, délai moyen jusqu’à la remise, contrats signés ou refusés, facturé et encaissé, temps par dossier. Aucun nom d’héritier ; rien n’est écrit.
 
 ### Comment envoyer une copie du dossier au notaire ?
 
@@ -2070,7 +2074,7 @@ Sur un courrier : « 📮 » → le numéro, la date d’envoi et celle de l’A
 
 ### Comment voir où vivent les héritiers sur une carte ?
 
-👥 Héritiers → « 🗺 Voir sur la carte » (ou ⚖️ Successions → ⋯ pour tous les dossiers en cours) : un point par commune, d’après le Répertoire des vivants, et les notaires que l’app connaît. Rien n’est envoyé en ligne.
+👥 Héritiers → « 🗺 Voir sur la carte » (ou ⚖️ Recherche d’héritiers → ⋯ pour tous les dossiers en cours) : un point par commune, d’après le Répertoire des vivants, et les notaires que l’app connaît. Rien n’est envoyé en ligne.
 
 ### Comment utiliser mon propre contrat de révélation ?
 
@@ -2110,7 +2114,7 @@ Dossier clos → ⋯ → « 🗄 Archiver dans un fichier et retirer… » : le 
 
 ### Combien de temps une mairie met-elle à répondre ?
 
-⚖️ Successions → ⋯ → « ⏳ Délai de réponse par organisme » : de l’envoi à la réponse reçue, d’après tes demandes d’actes (moyenne ou médiane, réglage).
+⚖️ Recherche d’héritiers → ⋯ → « ⏳ Délai de réponse par organisme » : de l’envoi à la réponse reçue, d’après tes demandes d’actes (moyenne ou médiane, réglage).
 
 ### Comment être prévenu qu’une copie d’acte devient trop ancienne ?
 
@@ -2126,7 +2130,7 @@ Réglages → Apparence → 🧭 Usage de l’app → « ⚖️ Outils du dossie
 
 ### Où noter les études de notaire et le temps qu’elles mettent à répondre ?
 
-Listes → Archives et sources → 🏛 Études de notaire (ou ⚖️ Successions → ⋯) : chaque étude, ses notaires et clercs, ses dossiers et ses courriers. Note « ✓ Réponse reçue » sur un courrier : après 3 réponses datées, la fiche montre le délai constaté, ce que tu as observé, jamais un délai légal.
+Listes → Archives et sources → 🏛 Études de notaire (ou ⚖️ Recherche d’héritiers → ⋯) : chaque étude, ses notaires et clercs, ses dossiers et ses courriers. Note « ✓ Réponse reçue » sur un courrier : après 3 réponses datées, la fiche montre le délai constaté, ce que tu as observé, jamais un délai légal.
 
 ### J’ai tapé le nom du notaire à la main dans mes dossiers : comment les relier à son étude ?
 
@@ -2211,6 +2215,66 @@ Listes → Mon agenda : salons, visites d’archives, rappels, courriers, circui
 ### Comment chercher dans les jeux de données de l’app (Listes → Données) ?
 
 Listes → « 🧰 Données » : chaque jeu de données (châteaux, écoles, foires, épaves…) a sa liste, avec la même façon de chercher partout : critères combinés, « 📅 Période » (en l’an, entièrement entre, qui touche), « 📍 Autour de » une commune à N km, recherche libre, tri, Tableau ou 🗺 Carte, ⤓ Exporter (CSV), 🖨 Imprimer et recherches enregistrées (★). Un pack pas encore installé propose « 📦 Installer ». « 🔍 Chercher dans toutes les données » liste, pour une personne, un lieu ou une année, chaque donnée qui peut en parler.
+
+### Où sont passés « Héritages et successions », « Dossiers de succession » et « Murs de brique » ?
+
+Ils ont seulement changé de nom, rien n’a bougé : « 🏠 Héritages et successions » s’appelle « 📜 Héritages des ancêtres » (les actes anciens des ancêtres), « ⚖️ Dossiers de succession » et « Généalogiste successoral » s’appellent « ⚖️ Recherche d’héritiers » (retrouver les héritiers d’une personne décédée, pour un notaire), « Murs de brique » s’appelle « 🧱 Je bloque ici ». Les dossiers de preuve ont l’icône 🔬, les hypothèses 🤔 et « Comparer » ↔. Les anciens noms marchent encore dans 🔎 Tout chercher et 🧭 Je veux….
+
+### Le trésor « 📜 Les vieux mots des actes » et l’Aide à la lecture ont-ils le même dictionnaire ?
+
+Oui : il n’y a plus qu’un dictionnaire des vieux mots, celui de l’Aide à la lecture. Le trésor le lit ; les mots qu’il était seul à avoir y ont été ajoutés, aucun n’a été perdu.
+
+### Comment passer d’un « 📅 Ce jour-là » à l’autre ?
+
+Chaque version (dans la famille, dans le monde, météo et lune, anniversaires du jour) a en bas une ligne « Voir aussi » qui mène aux autres. Elles ont toutes l’icône 📅 ; 🎂 reste pour les anniversaires.
+
+### Comment faire d’une note rapide une page du Journal, un rappel ou une piste ?
+
+Dans 📝 Notes rapides, menu ⋯ d’une note : « 📒 Mettre dans le Journal », « ⏰ En faire un rappel… » (demain, dans une semaine, dans un mois ou une date choisie) ou « 📌 En faire une piste » (de l’enquête où la note a été écrite, sinon tu choisis l’enquête). La note reste où elle est, avec un lien ↗ vers ce qu’elle est devenue ; « ↶ Annuler » retire ce qui vient d’être créé.
+
+### Comment garder une piste trouvée automatiquement dans une enquête ?
+
+Dans les pistes trouvées automatiquement, « 📌 Garder comme piste ▾ » : choisis l’enquête de la personne (ou une nouvelle). La piste y arrive avec son lien et pourquoi elle a été trouvée ; la ligne affiche ensuite « 📌 Gardée comme piste » avec un lien ↗ vers l’enquête. Tu peux toujours la rattacher comme source ou l’écarter ; « ↶ Annuler » retire la piste ajoutée.
+
+### Comment mettre le coût d’une pièce d’enquête dans le Budget de recherche ?
+
+Sur une pièce d’enquête qui a un coût (champ 💶), bouton « 💶 Ajouter au budget » : une ligne arrive dans Listes → Budget de recherche, avec le montant, la date du jour, le dépôt comme fournisseur et l’enquête d’où elle vient (bouton ↗ dans la liste). Rien n’est ajouté sans ce clic, et une pièce n’est pas comptée deux fois ; « ↶ Annuler » retire la ligne.
+
+### Pourquoi un dossier d’héritiers me parle des actes anciens (et l’inverse) ?
+
+Quand la même personne a un dossier d’héritiers (⚖️ Successions) et des actes anciens (📜 testament, partage, inventaire…), une ligne le dit en haut de chacun : « 📜 Il y a déjà 2 actes anciens pour Jean : testament (1908)… » ou « ⚖️ Un dossier d’héritiers existe pour Jean », avec un lien ↗. Elle n’apparaît que s’il y a quelque chose ; rien n’est déplacé.
+
+### Que veut dire « Il y a aussi une enquête » dans un projet de l’Atelier ?
+
+Dans un projet de l’Atelier de sorte « Enquête », si une enquête porte le même nom, l’app le propose une fois : « 🔗 Relier » met l’enquête dans les éléments du projet (lien ↗), « Non merci » ne repose plus la question pour ce projet. « ↶ Annuler » défait l’un ou l’autre.
+
+### Où une même hypothèse est-elle montrée, et comment en faire un dossier de preuve ?
+
+Dans « 🤔 Hypothèses à comparer », une ligne « Montrée aussi dans : » donne les autres endroits qui parlent d’hypothèses pour la même personne ou la même question (enquête, tableau, fiche, enquête photo…), avec des liens ↗ ; rien ne bouge. Une fois une réponse retenue, « ✅ Ouvrir un dossier de preuve sur « … » » crée un dossier de preuve avec la question, la réponse retenue et ses preuves pour et contre ; le dossier garde un lien ↗ vers l’hypothèse.
+
+### Pourquoi les modèles « Circuits », « Projets de recherche » et « Rendez-vous et visites » me proposent un autre outil ?
+
+L’app a déjà de vrais outils pour ça : 🚗 Circuits sur le terrain, 🔎 Enquêtes et 🏛 Visites aux archives (cartes, rappels, liens avec les fiches…). En choisissant un de ces modèles dans l’éditeur de listes, l’app propose d’ouvrir l’outil ; « 📇 Faire quand même une liste » reste possible. Dans une liste déjà faite avec un de ces modèles, « 📤 Copier dans les … » copie chaque fiche dans l’outil (une fiche déjà copiée ne l’est pas deux fois) ; la liste reste telle quelle et « ↶ Annuler » retire les copies.
+
+### Que veut dire « C’est peut-être … ? » sous un champ Qui, Personne ou Témoin ?
+
+Quand tu tapes dans un champ libre un prénom et un nom qui sont exactement ceux d’une personne de l’arbre, l’app propose « 👤 C’est peut-être X (dates) ? ». « Relier » écrit le nom exact et ajoute un lien ↗ vers la fiche ; « Non, texte libre » garde ce que tu as écrit et ne repose plus la question pour ce nom. Le texte libre reste toujours possible ; les personnes confidentielles ne sont jamais proposées, et rien n’est proposé en consultation.
+
+### Où vont les tâches de « ✅ Ma liste à faire » ?
+
+Dans les ⏰ Rappels, catégorie « À faire » : chaque tâche du carré est un vrai rappel. La date est facultative ; avec une date, la tâche apparaît aussi dans le Calendrier, et toujours dans Tout chercher. Cocher, retirer (↶ Annuler) ou ajouter se fait aussi bien dans le carré que dans Listes → Rappels. Les tâches notées avant dans le carré y ont été recopiées une seule fois, cochées comprises : rien n’est perdu. En consultation, la liste se lit sans rien modifier.
+
+### Pourquoi « ✅ Ma liste à faire » parle de tâches ailleurs (fiche, Atelier, cousinade) ?
+
+Le bandeau « 📋 Il y a aussi des tâches dans : … » compte les tâches pas encore faites des autres listes : le champ « ☑️ Liste de tâches » d’une fiche, les tâches de l’Atelier et celles d’une cousinade. Il les signale seulement (un clic ouvre l’endroit) : elles restent où elles sont, rien n’est déplacé.
+
+### Que compte le « ⏱ Temps de recherche » ?
+
+Le total du jour additionne ton chronomètre, le temps passé sur les enquêtes (leur chronomètre), celui des Successions, des chronomètres de l’Atelier et du carré « ⏱ Minuteur de recherche ». Le détail par source est écrit juste dessous. Le chronomètre des Successions suit maintenant la base, comme les autres : il se retrouve sur un autre ordinateur.
+
+### Pourquoi le Minuteur du carré et celui de l’Atelier montrent le même temps ?
+
+Il n’y a qu’un Pomodoro (25 min de travail, 5 min de pause, en boucle) : le carré « ⏱ Minuteur de recherche » (aussi dans les 🧰 Petits outils) et le widget « ⏳ Minuteur » de l’Atelier en mode Pomodoro montrent le même compte à rebours. Démarrer, mettre en pause ou changer la durée à un endroit le change aussi à l’autre. Un minuteur de l’Atelier sans Pomodoro reste à part.
 
 ## Lieux et cartes
 
@@ -2524,7 +2588,7 @@ Tout ce que l’app va chercher est libre de droit et gratuit, sans compte ni cl
 
 ### Comment noter qui a hérité de quoi (testament, partage, inventaire après décès) ?
 
-Listes → Médias et documents → « 🏠 Héritages et successions » → « ＋ Nouvel acte ». Choisis la sorte (testament, partage, inventaire après décès, donation, vente entre héritiers, contrat de mariage avec la dot, déclaration de succession), la date comme sur l’acte, le notaire, l’étude, le lieu, la cote et la source ; l’inventaire après décès déjà noté se relie aussi. Dans « Les personnes » : ⭐ le défunt (ou le donateur), ★ les héritiers et bénéficiaires, ☆ les autres (témoins, tuteur…), chacun avec son rôle (héritier, légataire, usufruitier…). Dans « Les biens » : une maison (outil Maison), une parcelle (Cadastre), un objet de famille, ou une terre, une somme, des meubles écrits à la main, avec la valeur, la part (« un tiers », « en usufruit ») et les cases « À qui » (rien de coché : à tous les héritiers). Les images de l’acte passent par la fenêtre des images. Ce que tu notes reprend les actes : l’app ne donne pas de conseil juridique.
+Listes → Médias et documents → « 📜 Héritages des ancêtres » → « ＋ Nouvel acte ». Choisis la sorte (testament, partage, inventaire après décès, donation, vente entre héritiers, contrat de mariage avec la dot, déclaration de succession), la date comme sur l’acte, le notaire, l’étude, le lieu, la cote et la source ; l’inventaire après décès déjà noté se relie aussi. Dans « Les personnes » : ⭐ le défunt (ou le donateur), ★ les héritiers et bénéficiaires, ☆ les autres (témoins, tuteur…), chacun avec son rôle (héritier, légataire, usufruitier…). Dans « Les biens » : une maison (outil Maison), une parcelle (Cadastre), un objet de famille, ou une terre, une somme, des meubles écrits à la main, avec la valeur, la part (« un tiers », « en usufruit ») et les cases « À qui » (rien de coché : à tous les héritiers). Les images de l’acte passent par la fenêtre des images. Ce que tu notes reprend les actes : l’app ne donne pas de conseil juridique.
 
 ### Comment voir la chaîne des propriétaires d’une maison ou d’un objet de famille ?
 
@@ -2532,7 +2596,7 @@ Ouvre la maison (outil Maison, onglet « 🏠 Maison » → « Chaîne des propr
 
 ### Qu’est-ce que le schéma de partage d’un héritage ?
 
-Sur la fiche d’un acte (Listes → « 🏠 Héritages et successions »), « 🔀 Schéma de partage » dessine en flux qui donne, quels biens, et à qui : en valeur quand chaque bien a une somme dans la même monnaie, sinon un bien = une part (partagée à parts égales). « 📊 Modifier dans Mes diagrammes » le reprend dans l’éditeur de diagrammes pour l’habiller ou l’exporter. À côté d’une somme en livres, sous ou francs, « ≈ … € d’aujourd’hui » donne un ordre de grandeur (le calcul du 🪙 Convertisseur d’autrefois, qui s’ouvre d’un clic sur 🪙 à côté de la somme), pas une valeur exacte.
+Sur la fiche d’un acte (Listes → « 📜 Héritages des ancêtres »), « 🔀 Schéma de partage » dessine en flux qui donne, quels biens, et à qui : en valeur quand chaque bien a une somme dans la même monnaie, sinon un bien = une part (partagée à parts égales). « 📊 Modifier dans Mes diagrammes » le reprend dans l’éditeur de diagrammes pour l’habiller ou l’exporter. À côté d’une somme en livres, sous ou francs, « ≈ … € d’aujourd’hui » donne un ordre de grandeur (le calcul du 🪙 Convertisseur d’autrefois, qui s’ouvre d’un clic sur 🪙 à côté de la somme), pas une valeur exacte.
 
 ### Comment voir les parcelles sur la carte ?
 
@@ -2608,13 +2672,21 @@ Appui long sur le texte du mail → Tout sélectionner → Copier, puis « 📋 
 
 Copier-coller le mail, puis « 📋 Coller un mail ». Pour tout garder : chercher « Télécharger », « Enregistrer » ou « Afficher la source » dans le menu du mail ; sinon, ajouter les pièces jointes à côté. Les noms des menus changent d’une version à l’autre : le copier-coller marche partout.
 
+### Que sont les infos cachées d’une photo ?
+
+Une photo garde souvent des informations qu’on ne voit pas : date et heure de prise, appareil et réglages, position GPS, auteur, légende, mots-clés, profil de couleur, parfois une petite vignette d’avant une retouche (EXIF, IPTC, XMP, ICC). Sous une image (visionneuse, 👁 Regarder un fichier), « ℹ️ Infos du fichier ▸ » les résume ; « 🔎 Tout voir » montre tout, rangé et cherchable, avec « Noms techniques ⇄ noms en clair », « 📋 Tout copier » et « ⤓ Exporter ». Le ⋯ d’une information : 📋 Copier, 🧺 Prendre, 📥 Mettre dans… (une date va sur un événement, un auteur dans une source), 📅 En faire la date de la photo ; tout s’annule avec ↶. Une date de prise reste « probable », jamais « certaine » : l’horloge de l’appareil peut être fausse, et un scan porte la date du scan. « ✏️ Corriger la date ou le lieu » écrit dans le fichier, « 🧹 Effacer les infos… » les retire (Traitements par lot). Tout est lu sur l’ordinateur, rien ne part sur Internet. Une image masquée 🙈 ne montre rien ; en mode consultation, on lit sans rien ranger, et la position GPS d’une photo de vivants n’est pas montrée.
+
+### Comment masquer le volet Infos du fichier ?
+
+Réglages → Visionneuse d’images → « ℹ️ Infos du fichier sous les images » : Jamais (rien sous les images), Replié (une seule ligne, choisi au départ) ou Ouvert. Ouvert ou fermé d’un clic, c’est retenu pour toutes les images. Même sur « Jamais », le clic droit sur une image garde « ℹ️ Infos du fichier ».
+
 ### Que valent aujourd’hui les sommes et les mesures écrites dans un acte ?
 
 Dans l’Atelier de transcription, les sommes (« trois cents livres tournois », « douze livres dix sols ») et les mesures (« un arpent et demi », « cinq pieds deux pouces ») sont soulignées en vert. Survole-les : la somme en euros d’aujourd’hui (d’après l’année de l’acte), en kilos de pain et en journées de journalier ; la mesure en mètres, ares ou litres, d’après les tables de la région du lieu de l’acte, avec la source. « Voir le calcul » ouvre le 🪙 Convertisseur d’autrefois, avec les prix sourcés de cette année-là. Les inventaires après décès donnent aussi « ≈ € d’aujourd’hui » pour chaque objet et pour le total. Le réglage de la barre de l’Atelier « Sommes et mesures anciennes soulignées » les éteint.
 
 ### Comment garder plusieurs lectures d’un acte et prendre le meilleur de chacune ?
 
-Dans l’Atelier de transcription, chaque lecture (écriture à la main, texte imprimé, lecture approfondie par l’IA) est gardée toute seule dans 🕘 Versions, sans écraser les autres. Fichier → « ⚖️ Comparer les lectures… » : les passages qui diffèrent, mot par mot ou ligne par ligne ; un clic choisit une variante, « la majorité » prend ce que disent le plus de lectures, puis « Mettre dans le texte » (↶ Annuler).
+Dans l’Atelier de transcription, chaque lecture (écriture à la main, texte imprimé, lecture approfondie par l’IA) est gardée toute seule dans 🕘 Versions, sans écraser les autres. Fichier → « ↔ Comparer les lectures… » : les passages qui diffèrent, mot par mot ou ligne par ligne ; un clic choisit une variante, « la majorité » prend ce que disent le plus de lectures, puis « Mettre dans le texte » (↶ Annuler).
 
 ### Comment dire à la lecture automatique de sauter une partie de l’image (zone « à ne pas lire ») ?
 
@@ -2667,6 +2739,14 @@ Ouvre le Jeu, choisis « 📅 La bonne date ». Tu reçois un événement de la 
 ### Comment jouer au morpion avec mes propres règles ?
 
 Ouvre le Jeu, choisis « ❌ Morpion à règles libres ». Choisis la grille (de 3×3 à 30×30), combien à la suite pour gagner (3, 4, 5…), si les diagonales comptent, la gravité (les pions tombent, comme au « puissance 4 ») ou une grille qui s’agrandit quand on joue au bord. De 2 à 6 joueurs, chacun avec son symbole (❌ ⭕ ⭐ 🌳 ♥…, une lettre ou le portrait d’un ancêtre) et sa couleur ; un joueur peut être l’ordinateur (simple ou moyen). « ↻ Rejouer » lance une nouvelle manche en gardant les scores de la soirée ; « ↶ Annuler le dernier coup » pour se rattraper. Ensembles prêts : Morpion classique, Puissance 4, Cinq à la suite, Grille sans fin. Option « 🧮 Jouer jusqu’à remplir la grille » : on ne s’arrête pas au premier alignement, chaque alignement compte un point (une suite deux fois plus longue en vaut deux), et le plus de points gagne.
+
+### Comment créer mon propre niveau ?
+
+Ouvre le Jeu, choisis « 📦 Pousse-cartons des archives », puis « 🛠 Atelier de niveaux ». Choisis les règles (Partie 1, 2 ou 3 : la palette n’a que les éléments de cette partie), puis dessine avec ✏️ le crayon, 🧽 la gomme, ▭ le rectangle de murs et 🪣 remplir ; ↶ ↷, ⟳ tourner, ⇋ miroir et ⤡ la taille (de 5 × 5 à 25 × 25). « 🎲 Point de départ au hasard » donne une salle vide à remplir de cartons. Les vérifications en direct disent ce qui manque (un archiviste, autant de cartons que d’emplacements, une salle fermée, un carton coincé dans un coin…). Puis « ▶ Le jouer moi-même » : quand tu le finis, il est « ✓ Vérifié par toi » ; le modifier efface la vérification. « 🔍 Chercher une solution » lance le résolveur du jeu (⏹ pour l’arrêter) et ⭐ estime la difficulté. Tout se garde dans « 📂 Mes niveaux ».
+
+### Comment partager un niveau ?
+
+Seuls les niveaux vérifiés se partagent. Dans « 📂 Mes niveaux », « 📤 Partager » donne : 🔤 un code à copier (PC1-…, il tient dans un SMS ou un mail), ▦ un QR code à scanner, ⤓ un fichier « niveaux » (un niveau ou tous, avec les records de la famille) et 🖨 Imprimer la grille pour jouer sur papier. Chez l’autre : « ⤒ Ajouter un niveau reçu » (coller le code, 📷 lire le QR code ou déposer le fichier) ; le niveau est contrôlé et arrive « vérifié par son auteur ». Rien ne passe par Internet. Le partage famille ne porte pas les niveaux : il n’envoie que des fiches.
 
 ### Comment faire un puzzle avec une photo de famille ?
 
@@ -2723,14 +2803,6 @@ Sur l’écran d’accueil, « 📅 Relever le défi du jour » : une graine tir
 ### ☢ Le bunker : où voir mes succès et mes meilleures parties ?
 
 Le bunker est caché dans la pièce d’archives (labo photo, trois clics sur la lampe rouge). Sur son écran d’accueil, ou dans la partie (⋯ en haut, et à la fin d’une partie) : « 🏆 Succès et records ». Une trentaine de succès (tenir 30 jours, dix habitants, aucun mort, tout construire, un hiver sans poêle, une naissance, repousser 3 pillages, tous les plans trouvés, dix objets fabriqués, un par scénario gagné…), certains cachés (« ? ») jusqu’à ce qu’on les gagne. Chaque succès gagné s’annonce en bas à gauche et garde sa date ; un tableau montre les meilleures parties (jours tenus, habitants, scénario, difficulté). Tout reste sur cet ordinateur, jamais dans la base.
-
-### Comment créer mon propre niveau ?
-
-Ouvre le Jeu, choisis « 📦 Pousse-cartons des archives », puis « 🛠 Atelier de niveaux ». Choisis les règles (Partie 1, 2 ou 3 : la palette n’a que les éléments de cette partie), puis dessine avec ✏️ le crayon, 🧽 la gomme, ▭ le rectangle de murs et 🪣 remplir ; ↶ ↷, ⟳ tourner, ⇋ miroir et ⤡ la taille (de 5 × 5 à 25 × 25). « 🎲 Point de départ au hasard » donne une salle vide à remplir de cartons. Les vérifications en direct disent ce qui manque (un archiviste, autant de cartons que d’emplacements, une salle fermée, un carton coincé dans un coin…). Puis « ▶ Le jouer moi-même » : quand tu le finis, il est « ✓ Vérifié par toi » ; le modifier efface la vérification. « 🔍 Chercher une solution » lance le résolveur du jeu (⏹ pour l’arrêter) et ⭐ estime la difficulté. Tout se garde dans « 📂 Mes niveaux ».
-
-### Comment partager un niveau ?
-
-Seuls les niveaux vérifiés se partagent. Dans « 📂 Mes niveaux », « 📤 Partager » donne : 🔤 un code à copier (PC1-…, il tient dans un SMS ou un mail), ▦ un QR code à scanner, ⤓ un fichier « niveaux » (un niveau ou tous, avec les records de la famille) et 🖨 Imprimer la grille pour jouer sur papier. Chez l’autre : « ⤒ Ajouter un niveau reçu » (coller le code, 📷 lire le QR code ou déposer le fichier) ; le niveau est contrôlé et arrive « vérifié par son auteur ». Rien ne passe par Internet. Le partage famille ne porte pas les niveaux : il n’envoie que des fiches.
 
 ### ☢ Le bunker : comment jouer avec mes ancêtres en 1709, 1720, 1870, 1910 ou 1940 ?
 
@@ -2934,7 +3006,7 @@ Clic droit (ou ⋯) sur sa carte dans l’accueil des Trésors, ou ⋯ dans le t
 
 ### Trésors : où noter à qui ira un objet de famille ?
 
-✨ Trésors → « 🏺 L’inventaire des objets de famille » montre les objets de Listes → Objets de famille avec leur photo, d’où ils viennent, à qui ils ont appartenu et où ils sont. « 🎁 À qui il ira » note l’héritier (une fiche ou un nom) et un mot ; il apparaît aussi sur sa fiche dans « 🎁 Objets qui lui iront ». « 📜 Dans les actes » montre les testaments et partages qui en parlent (Héritages et successions). « 🖨 Imprimer » fait l’inventaire, une fiche par objet (⤓ PDF).
+✨ Trésors → « 🏺 L’inventaire des objets de famille » montre les objets de Listes → Objets de famille avec leur photo, d’où ils viennent, à qui ils ont appartenu et où ils sont. « 🎁 À qui il ira » note l’héritier (une fiche ou un nom) et un mot ; il apparaît aussi sur sa fiche dans « 🎁 Objets qui lui iront ». « 📜 Dans les actes » montre les testaments et partages qui en parlent (Héritages des ancêtres). « 🖨 Imprimer » fait l’inventaire, une fiche par objet (⤓ PDF).
 
 ### Trésors : comment voir qui a vécu dans la maison de famille ?
 
@@ -3146,7 +3218,7 @@ Clic droit (ou ⋯) sur sa carte dans l’accueil des Trésors, ou ⋯ dans le t
 
 ### Trésors : comment demander de l’aide sur un forum sans montrer les vivants ?
 
-✨ Trésors → « 💬 Le message prêt pour l’entraide » : choisis l’ancêtre (les 🧩 murs de brique d’abord), ce que tu cherches (ses parents, sa naissance…) et le format (forum ou réseau social). Le message reprend ce que l’arbre sait et ce que le Journal des recherches a déjà consulté, sans aucun vivant, aucune fiche confidentielle ni tes notes personnelles. Retouche-le, puis « 📋 Copier le message » ; « ⋯ → 💾 Garder dans « Demandes d’entraide » » le range en brouillon dans Listes (↶ Annuler).
+✨ Trésors → « 💬 Le message prêt pour l’entraide » : choisis l’ancêtre (les 🧱 murs de brique d’abord), ce que tu cherches (ses parents, sa naissance…) et le format (forum ou réseau social). Le message reprend ce que l’arbre sait et ce que le Journal des recherches a déjà consulté, sans aucun vivant, aucune fiche confidentielle ni tes notes personnelles. Retouche-le, puis « 📋 Copier le message » ; « ⋯ → 💾 Garder dans « Demandes d’entraide » » le range en brouillon dans Listes (↶ Annuler).
 
 ### Trésors : c’est quoi le défi des 5 générations ?
 
@@ -3154,7 +3226,7 @@ Clic droit (ou ⋯) sur sa carte dans l’accueil des Trésors, ou ⋯ dans le t
 
 ### Trésors : comment faire une affiche des ancêtres introuvables ?
 
-✨ Trésors → « 🧩 Le mur des énigmes » met en avis de recherche les ancêtres dont on ne connaît pas les parents (les 🧩 murs de brique de Recherche) : ce que l’arbre sait d’eux et les indices trouvés dans la base (même nom, témoins). Choisis « À résoudre » ou « Toutes », 4 ou 6 énigmes par page, imprime et affiche au mur pendant la cousinade. Les notes personnelles ne s’impriment pas ; jamais un vivant ni une correspondance ADN.
+✨ Trésors → « 🧩 Le mur des énigmes » met en avis de recherche les ancêtres dont on ne connaît pas les parents (les 🧱 murs de brique de Recherche) : ce que l’arbre sait d’eux et les indices trouvés dans la base (même nom, témoins). Choisis « À résoudre » ou « Toutes », 4 ou 6 énigmes par page, imprime et affiche au mur pendant la cousinade. Les notes personnelles ne s’impriment pas ; jamais un vivant ni une correspondance ADN.
 
 ### Trésors : comment demander aux cousins s’ils ont des papiers de famille ?
 
@@ -3166,11 +3238,11 @@ Clic droit (ou ⋯) sur sa carte dans l’accueil des Trésors, ou ⋯ dans le t
 
 ### Trésors : que valait la dot de mes ancêtres en euros d’aujourd’hui ?
 
-✨ Trésors → « 🪙 Dots et contrats de mariage » reprend les actes « Contrat de mariage » notés dans Listes → « 🏠 Héritages et successions » : les époux, ce que chacun apportait (la dot, le trousseau, les terres…), la valeur d’alors et une estimation en euros d’aujourd’hui calculée par le 🪙 Convertisseur d’autrefois (↗ pour le détail). Un graphique compare les dots ; tout s’imprime (📐 Mise en page). Seuls les ancêtres disparus y sont nommés.
+✨ Trésors → « 🪙 Dots et contrats de mariage » reprend les actes « Contrat de mariage » notés dans Listes → « 📜 Héritages des ancêtres » : les époux, ce que chacun apportait (la dot, le trousseau, les terres…), la valeur d’alors et une estimation en euros d’aujourd’hui calculée par le 🪙 Convertisseur d’autrefois (↗ pour le détail). Un graphique compare les dots ; tout s’imprime (📐 Mise en page). Seuls les ancêtres disparus y sont nommés.
 
 ### Trésors : comment rassembler les testaments de la famille ?
 
-✨ Trésors → « 🖋 Les testaments de la famille » reprend les actes « Testament » des 🏠 Héritages et successions, du plus ancien au plus récent : qui l’a écrit, à quel âge, combien d’années avant sa mort, pour qui et ce qu’il laissait (avec les euros d’aujourd’hui). Les testaments notés dans l’arbre s’ajoutent. Les notes des actes ne sont jamais reprises, ni les vivants ou les fiches confidentielles.
+✨ Trésors → « 🖋 Les testaments de la famille » reprend les actes « Testament » des 📜 Héritages des ancêtres, du plus ancien au plus récent : qui l’a écrit, à quel âge, combien d’années avant sa mort, pour qui et ce qu’il laissait (avec les euros d’aujourd’hui). Les testaments notés dans l’arbre s’ajoutent. Les notes des actes ne sont jamais reprises, ni les vivants ou les fiches confidentielles.
 
 ### Trésors : comment montrer les livres de la famille ?
 
@@ -3599,6 +3671,18 @@ Réglages → Reconnaissance d’écriture (HTR), étape ② : « McCATMuS » (c
 ### Comment désinstaller la lecture d’écriture manuscrite ?
 
 Réglages → Reconnaissance d’écriture (HTR) → « 🗑 Désinstaller… » : le moteur (≈ 1,5 Go) est effacé du dossier des données ; tu peux garder les modèles pour réinstaller plus vite. Les transcriptions déjà faites restent. Un modèle seul se retire avec « 🗑 Retirer » (et « ↶ Annuler » le remet).
+
+### Caractères spéciaux : quelle différence entre « Simple (comme avant) » et « Complet » ?
+
+Le carré « Ω Caractères spéciaux » du haut, la page « Ω Glyphes » du Studio et Insertion → Ω Caractères spéciaux du traitement de texte partagent maintenant une seule liste. Au départ, c’est « Simple (comme avant) » : chacun reste exactement comme avant, une liste et des boutons. Le bouton « ⚙️ Présentation » passe en « Complet » : 🕘 les 12 derniers signes, ⭐ les favoris (clic droit ou appui long sur un signe, ← → pour les remettre dans l’ordre), 🔎 la recherche par le nom (« marié », « tiret long », « livre »), le nom de chaque signe au survol, toutes les familles rangées par usage, et tes familles à toi. Le choix vaut pour les trois endroits et suit la sauvegarde. « ⚙️ Réglages avancés » : cocher les familles à montrer (en mode simple, on peut y ajouter les nouvelles), montrer les tableaux Unicode, vider les récents (↶ Annuler).
+
+### Quelles familles de signes sont nouvelles dans les caractères spéciaux ?
+
+Huit : ✍️ Transcrire un acte ([…], [?], [illisible], [sic], ‸ ajout au-dessus de la ligne, | fin de ligne, ‖ fin de page) ; ᵃ Lettres en exposant (Mᵐᵉ, Vᵛᵉ, Sʳ, 1ᵉʳ… se tapent d’un clic, et tout l’alphabet) ; ⚖️ Poids, mesures et monnaies d’autrefois (℔ livre, ℥ once, ₶ livre tournois, « l. s. d. ») ; 🗣 Langues de France et d’Europe (on choisit la langue : breton c’h, catalan l·l, corse, polonais…) ; 🔤 Hébreu, arabe, arménien, géorgien ; 🗨 Prononciation (ʃ, ɛ, ɔ̃… pour noter comment se dit un nom) ; 🌳 Arbre en texte (├── └── │ pour dessiner un petit arbre dans un mail) ; ␣ Espaces spéciales, dont chaque bouton porte maintenant le nom (espace fine insécable, insécable, césure…). Rien n’a été retiré. En mode simple, on les ajoute dans ⚙️ Présentation → Réglages avancés.
+
+### Comment créer ma propre famille de caractères spéciaux et la partager ?
+
+En mode « Complet » : « ✏️ Mes familles » → « ＋ Nouvelle famille ». Donne un nom, puis ajoute des signes ou de petits mots tout faits (« feu », « [rature] », « Mᵍʳ ») : tape-les, colle-les, ou écris un nom (« marié ») pour choisir parmi les signes trouvés. ← → changent l’ordre. Tu peux en faire plusieurs ; elles apparaissent en haut du menu, dans le carré, le Studio et le traitement de texte. « ⤓ Partager » donne un petit fichier .lcnda-glyphes ou un code « LCNDA-GLYPHES-1:… » ; chez le cousin, « 📥 Ajouter une famille reçue ». Tout ce qui entre est vérifié : seulement du texte court, jamais de page ni de script. Supprimer se défait avec ↶ Annuler. On ne peut pas inventer un signe qui se tape comme une lettre : pour une marque à toi, une petite image.
 
 ## Sauvegarde et partage
 
@@ -4030,6 +4114,18 @@ Oui. Elle a été essayée sur une base de 100 000 personnes (13 générations, 
 
 Réglages → Journal des modifications : une suppression se restaure avec tout ce qui était attaché. ⌘Z annule la dernière modification d’une fiche.
 
+### Comment montrer ma généalogie à la famille : quelle façon choisir ?
+
+Réglages → « 📤 Partager » explique les 5 façons et mène à chacune : 👪 Comptes de la famille (chacun voit et peut écrire), 📤 Un lien à envoyer (on regarde, sans compte), 🌐 Mon site web (public, sur Internet), 📶 Réseau de la maison (sur une autre machine de la maison) et 🧺 Envoyer un panier (à un compte de l’app). Chacune reste aussi à sa place habituelle.
+
+### Où retrouver ce que j’ai supprimé (corbeille) ?
+
+Réglages → « 🗑 Corbeille » : tout ce qui a été jeté depuis moins de 30 jours (cartes, diagrammes, notes rapides, dossiers de preuve, héritages, recherche d’héritiers…), avec un filtre par sorte. « ↶ Remettre » le remet à sa place (« ↶ Annuler » le rejette). Vider pour de bon se fait dans chaque partie. 🔎 Tout chercher y mène aussi pour un élément supprimé. En mode consultation, rien n’est montré.
+
+### Dans une fenêtre, quel bouton enregistre ?
+
+Le bouton principal dit « Enregistrer » (ou un verbe précis, comme « Créer la liste ») et ferme la fenêtre. « Appliquer » enregistre en laissant la fenêtre ouverte.
+
 ## Import et export
 
 ### Pourquoi l’export me dit que des fiches sont « à revoir avant publication » ?
@@ -4175,6 +4271,14 @@ Choisis le bloc 🗺 Carte, puis à droite « Fond de carte » : la même liste 
 ### Comment mettre mon site web en ligne directement (Netlify, GitHub Pages, FTP) ?
 
 Dans « 🌐 Mon site web » : « 📤 Publier ». Netlify : crée un compte gratuit, puis un jeton (User settings → Applications → Personal access tokens) et colle-le. GitHub Pages : un jeton « fine-grained » avec les droits Contents et Pages ; le dépôt est créé s’il n’existe pas. FTP sécurisé : le serveur, l’identifiant et le mot de passe donnés par ton hébergeur ; la connexion est toujours chiffrée. Le jeton ou le mot de passe reste sur cet ordinateur : il n’est jamais montré ni sauvegardé avec la base ; « × Oublier » l’efface.
+
+### Comment écrire un diagramme en texte dans mon site ?
+
+Dans « 🌐 Mon site web » : ＋ Blocs → « 📈 Diagramme en code ». Choisis le langage : Mermaid (schémas, organigrammes, frises, étapes), Vega-Lite (graphiques de données) ou Graphviz DOT (graphes et arbres). Écris à gauche, le dessin se fait à droite. « ⤓ Insérer mes données » remplit un graphique Vega-Lite avec les naissances ou les décès par décennie, ou les prénoms les plus portés, sans les personnes vivantes ni les fiches confidentielles. Le diagramme est figé en image (SVG nettoyé) dans la page : le visiteur n’a rien à charger et rien ne s’exécute. Pour le changer, choisis-le dans l’aperçu → « ✎ Modifier le diagramme » ; « 📐 Améliorer dans l’atelier de mise en page » l’envoie à l’atelier.
+
+### Quels sont les raccourcis de l’éditeur de code de mon site ?
+
+Dans le code de « 🌐 Mon site web », ⌨ (en bas) donne la liste. Les principaux : ⌘F chercher, ⌥⌘F remplacer, ⇧⌘F chercher dans tout le site, ⌃G aller à la ligne, ⌘/ commenter, ⌘D le mot suivant pareil (un curseur de plus), ⌥ + clic un curseur de plus, Échap un seul curseur, ⇧⌥↓ dupliquer la ligne, ⌥↑ et ⌥↓ déplacer la ligne, ⇧⌘K supprimer la ligne, ⇧⌥F remettre en forme, Tab une abréviation Emmet ou un retrait, ⌃Espace la complétion, ⌥⌘[ et ⌥⌘] plier et déplier, ⌘E aperçu ↔ code. Pour changer une touche : ⌨ → « ⌨️ Mes raccourcis… ». ⚙️ règle la taille du texte, le retour à la ligne, le thème et la mini-carte.
 
 ### Puis-je mettre la calculette sur le bureau ?
 

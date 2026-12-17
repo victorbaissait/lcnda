@@ -166,6 +166,7 @@
         if (P.sort === 'place') {
             let last = null; list.innerHTML = vis.map(n => { const w = whereText(n.ctx) || T('Sans endroit'); const head = w !== last ? `<li class="qn-group" role="presentation">${esc(w)}</li>` : ''; last = w; return head + itemHtml(n); }).join('');
         } else list.innerHTML = vis.map(itemHtml).join('');
+        ext.liensOutils?.decorateNotes?.(list, vis); // ↗ ce que la note est devenue (app-liens-outils.js)
     }
     function paintEditor() {
         if (!P.el) return;
@@ -245,7 +246,8 @@
             {key: 'pin', icon: '📌', label: n.pinned ? T('Retirer l’épingle') : T('Épingler en haut'), run: () => setPinned(n, !n.pinned).catch(err)},
             {key: 'move', icon: '📁', label: T('Ranger dans…'), run: () => folderMenu(btn, n)},
             whereText(n.ctx) ? {key: 'go', icon: '↗', label: T('Aller à l’endroit où elle a été écrite'), run: () => goTo(n)} : null,
-            {key: 'del', icon: '🗑', label: T('Supprimer'), danger: true, run: () => remove(n).catch(err)},
+            ...(ext.liensOutils?.noteMenuItems?.(btn, n) || []), // 📒 Journal, ⏰ rappel, 📌 piste (app-liens-outils.js)
+            '-', {key: 'del', icon: '🗑', label: T('Supprimer'), danger: true, run: () => remove(n).catch(err)},
         ].filter(Boolean);
         UI().menuAt?.(btn, items, {id: 'notes-rapides:note'});
     }

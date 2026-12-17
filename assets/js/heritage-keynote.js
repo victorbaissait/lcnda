@@ -128,13 +128,18 @@
     const VAL = {top: 'flex-start', middle: 'center', bottom: 'flex-end'};
     const ALIGNS = ['left', 'center', 'right', 'justify'];
     const textStyle = (o, th) => `font-family:${fontCss(o.font) || (['title', 'number'].includes(o.role) ? th.tf : th.bf)};font-size:${num(o.size, 40)}px;color:${col(o.color, o.acc ? th.accent : th.fg)};line-height:${num(o.lh, 1.2)};letter-spacing:${num(o.ls)}px;text-align:${ALIGNS.includes(o.align) ? o.align : 'left'};font-weight:${num(o.weight, ['title', 'number'].includes(o.role) ? th.tw : 400)};font-style:${o.italic ? 'italic' : 'normal'}`;
+    /** 🧩 un fond du catalogue commun (app-fond-partout.js) : bg = {type: 'fond', k: 'fond:<clé>' | 'perso:<id>', perso: la tuile recopiée} */
+    const FPk = () => window.LCNDA_FOND_PARTOUT || null;
+    let KN_NOBG = false; // « Sans le fond (moins d'encre) » : export en image, impression
     function bgCss(s, th) {
+        if (KN_NOBG) return 'background:#ffffff';
         const b = s.bg && s.bg.type && s.bg.type !== 'theme' ? s.bg : th.bg, c1 = col(b.c1, '#ffffff'), c2 = col(b.c2, c1);
+        if (b.type === 'fond' && FPk()?.ok(b.k)) return FPk().inline(b.k, {base: c1, perso: b.perso});
         if (b.type === 'gradient') return `background:linear-gradient(${num(b.angle, 135)}deg, ${c1}, ${c2})`;
         if (b.type === 'radial') return `background:radial-gradient(circle at 50% 40%, ${c1}, ${c2})`;
         return `background:${b.type === 'image' ? col(b.c1, '#000000') : c1}`;
     }
-    const bgImg = s => { const b = s.bg || {}; if (b.type !== 'image') return ''; const src = srcOf(b); if (!src) return '';
+    const bgImg = s => { const b = s.bg || {}; if (b.type !== 'image' || KN_NOBG) return ''; const src = srcOf(b); if (!src) return '';
         return `<img src="${esc(src)}" alt="" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:${b.fit === 'contain' ? 'contain' : 'cover'};pointer-events:none">${num(b.dim) ? `<div style="position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,${clamp(num(b.dim), 0, 90) / 100})"></div>` : ''}`; };
     const MASK_CSS = {rounded: o => `border-radius:${num(o.radius, 28)}px;`, circle: () => 'border-radius:50%;', arch: () => 'border-radius:50% 50% 0 0 / 34% 34% 0 0;', hex: () => 'clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);',
         diamond: () => 'clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);', triangle: () => 'clip-path:polygon(50% 0,100% 100%,0 100%);', star: () => 'clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);'};
@@ -307,7 +312,7 @@
         const [W, H] = dims(show), host = document.createElement('div'); host.innerHTML = renderBuilt(show, s, 'raster', at);
         const el = host.firstElementChild;
         await Promise.all([...el.querySelectorAll('img')].map(async im => { const u = im.getAttribute('src'); const d = u ? await toDataUrl(u) : ''; if (d) im.setAttribute('src', d); else im.remove(); }));
-        await Promise.all([...el.querySelectorAll('[style*="url("]')].map(async x => { const m = x.style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/); if (m) { const d = await toDataUrl(m[1]); x.style.backgroundImage = d ? `url("${d}")` : 'none'; } }));
+        await Promise.all([...el.querySelectorAll('[style*="url("]')].map(async x => { const m = x.style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/); if (m && !m[1].startsWith('data:')) { /* un motif du catalogue : déjà dans la page, toutes ses couches gardées */ const d = await toDataUrl(m[1]); x.style.backgroundImage = d ? `url("${d}")` : 'none'; } }));
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${new XMLSerializer().serializeToString(el)}</foreignObject></svg>`;
         const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         await img.decode().catch(() => new Promise(r => { img.onload = r; img.onerror = r; }));
@@ -1041,7 +1046,8 @@
             const base = th.bg;
             return `<div data-tbg="kn-slide" data-tbg-label="${esc(i18n('Inspecteur : sections de « Diapositive »'))}">${[
                 sec('layout', 'Disposition', `${FH('Disposition (place les titres, textes, photos)', `<select data-kn-x="layout">${opt(LAYOUTS, s.layout || 'blank')}</select>`, 'Un plan tout fait (titre, titre et texte, photo pleine page…) : les textes déjà écrits sont gardés et changent de place.')}<p class="muted">${esc(i18n('Changer de disposition replace les objets « titre », « texte », « photo » ; ce que tu as écrit est gardé.'))}</p>`),
-                sec('bg', 'Fond', `${F('Fond', iSel('data-kn-s="bg.type" data-kn-re="1"', [['theme', 'Celui du thème'], ['color', 'Couleur'], ['gradient', 'Dégradé'], ['radial', 'Dégradé rond'], ['image', 'Image']], bt))}
+                sec('bg', 'Fond', `${F('Fond', iSel('data-kn-s="bg.type" data-kn-re="1"', [['theme', 'Celui du thème'], ['color', 'Couleur'], ['gradient', 'Dégradé'], ['radial', 'Dégradé rond'], ['image', 'Image'], ...(FPk() ? [['fond', 'Un fond du catalogue (motif, papier…)']] : [])], bt))}
+                    ${bt === 'fond' && FPk() ? `<div class="kn-row lcp-row">${FPk().button(b.k, {attr: 'data-kn-x="bgfond"', perso: b.perso, empty: i18n('Choisir le fond…'), cls: 'kn-ib'})}</div>` : ''}
                     ${bt === 'color' || bt === 'image' ? F(bt === 'image' ? 'Couleur autour de l’image' : 'Couleur', iColor('data-kn-s="bg.c1"', b.c1 || base.c1 || '#ffffff')) : ''}
                     ${bt === 'gradient' || bt === 'radial' ? `<div class="kn-g2">${F('De', iColor('data-kn-s="bg.c1"', b.c1 || base.c1 || '#ffffff'))}${F('À', iColor('data-kn-s="bg.c2"', b.c2 || base.c2 || '#888888'))}</div>${bt === 'gradient' ? F('Angle', iRange('data-kn-s="bg.angle"', b.angle ?? 135, 0, 360)) : ''}` : ''}
                     ${bt === 'image' ? `<div class="kn-row">${B('bgimg', srcOf(b) ? '🖼️ Changer l’image…' : '🖼️ Choisir l’image…')}</div><div class="kn-g2">${F('Cadrage', iSel('data-kn-s="bg.fit"', [['cover', 'Remplir'], ['contain', 'Entière']], b.fit || 'cover'))}${F('Assombrir', iRange('data-kn-s="bg.dim" data-unit="%"', b.dim ?? 0, 0, 90))}</div>` : ''}
@@ -1196,7 +1202,7 @@
             if (editing) stopEdit();
             if (!UI().openExportDialog) return toast(i18n('La fenêtre d’export n’est pas chargée.'), 'error');
             const n = ctl.name, [W, H] = WH();
-            await UI().openExportDialog({title: n, defaultName: n, quality: false, saveCopy: true, info: `${A().plural(show.slides.length, 'diapositive')} · ${W} × ${H} points`,
+            await UI().openExportDialog({title: n, defaultName: n, quality: false, saveCopy: true, checks: FPk()?.exportCheck ? [FPk().exportCheck(id => ['png', 'zip'].includes(id))] : [], info: `${A().plural(show.slides.length, 'diapositive')} · ${W} × ${H} points`,
                 // + JPG et WebP de cette diapositive, et 📤 elle vers un outil de l'app (Mise en page, Montage, Mon site…) : la fenêtre d'export commune (app-fiche-exports.js)
                 content: {kind: 'image', title: n, exclude: ['keynote'], image: async mime => { const c = await slideCanvas(show, S(), 1); if (mime === 'image/jpeg') { const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const g = w.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w.width, w.height); g.drawImage(c, 0, 0); return new Promise(ok => w.toBlob(ok, mime, .92)); } return new Promise(ok => c.toBlob(ok, mime, .92)); }},
                 preview: async () => (await slideCanvas(show, S(), Math.min(1, 480 / W))).toDataURL('image/jpeg', .85),
@@ -1262,7 +1268,7 @@
                 case 'newslide': return addSlide();
                 case 'dupslide': return dupSlide(); case 'delslide': return delSlide();
                 case 'skipslide': S().skip = !S().skip; paintNav(); paintInsp(); return commit();
-                case 'section': { const n = await A().askText({title: i18n('Section'), message: i18n('Titre de la section qui commence à cette diapositive (vide : pas de section) :'), value: S().section || '', okLabel: 'OK'}); if (n === null) return; S().section = String(n).trim().slice(0, 80); paintNav(); paintInsp(); return commit(); }
+                case 'section': { const n = await A().askText({title: i18n('Section'), message: i18n('Titre de la section qui commence à cette diapositive (vide : pas de section) :'), value: S().section || '', okLabel: i18n('Enregistrer')}); if (n === null) return; S().section = String(n).trim().slice(0, 80); paintNav(); paintInsp(); return commit(); }
                 case 'prevslide': return goSlide(cur - 1); case 'nextslide': return goSlide(cur + 1);
                 case 'notes': { const b = $('[data-kn-notesbox]'); b.hidden = !b.hidden; if (!b.hidden) b.querySelector('textarea').focus(); setTimeout(fitZoom, 30); return; }
                 case 'group': return group(true); case 'ungroup': return group(false); case 'lock': return lockSel();
@@ -1308,6 +1314,12 @@
                 case 'ptrans': return previewTrans();
                 case 'transall': { const t = JSON.stringify(S().trans || {}); show.slides.forEach(s => { s.trans = JSON.parse(t); }); paintNav(); commit(); return toast(i18n('Cette transition va maintenant à toutes les diapositives.')); }
                 case 'bgimg': { const m = await ext.pickImage?.({eyebrow: i18n('PRÉSENTATION'), title: i18n('L’image du fond'), filters: false}); if (!m) return; S().bg = {...(S().bg || {}), type: 'image', filename: m.filename}; delete S().bg.src; return touch(true); }
+                case 'bgfond': { // 🧩 la grille commune des fonds (app-fond-partout.js) : survol = aperçu sur la diapositive
+                    const FP = FPk(); if (!FP) return; const s0 = S(); let keep = JSON.stringify(s0.bg || {type: 'theme'});
+                    FP.open({anchor: btn, title: i18n('Fond de la diapositive'), value: s0.bg?.k || '', base: col(s0.bg?.c1, themeOf(show).bg.c1 || '#ffffff'),
+                        onPreview: v => { s0.bg = v ? {...JSON.parse(keep), type: 'fond', k: v} : JSON.parse(keep); if (S() === s0) paintSlide(); },
+                        onPick: v => { const p = FP.snap(v); s0.bg = {...JSON.parse(keep), type: 'fond', k: v}; if (p) s0.bg.perso = p; else delete s0.bg.perso; keep = JSON.stringify(s0.bg); if (S() === s0) { paintSlide(); paintThumb(); commit(); paintInsp(); } }});
+                    return; }
                 case 'bgall': { const b = JSON.stringify(S().bg || {type: 'theme'}); show.slides.forEach(s => { s.bg = JSON.parse(b); }); paintAll(); commit(); return toast(i18n('Ce fond va maintenant à toutes les diapositives.')); }
                 case 'theme': show.theme = THEMES[arg] ? arg : show.theme; paintAll(); return commit();
                 case 'dclear': setPath(show, arg, undefined); paintAll(); return commit();
@@ -1807,7 +1819,8 @@
         const UI2 = window.LCNDA_UI; if (!UI2?.openPrintDialog) return toast(i18n('La fenêtre « Imprimer » n’est pas chargée.'), 'error');
         const list = c => show.slides.map((s, i) => ({s, i})).filter(x => c.hidden || !x.s.skip);
         const per = c => (c.what === 'notes' ? 1 : Number(c.per) || 1);
-        const html = c => {
+        const html = c => { KN_NOBG = !!c.nobg; try { return html0(c); } finally { KN_NOBG = false; } }; // « Sans le fond (moins d'encre) »
+        const html0 = c => {
             const L = list(c), n = per(c), pages = [], MMp = 96 / 25.4, [pw, ph] = c.pageMm, pad = 10;
             if (c.what === 'notes') {
                 const body = L.map(x => `<div class="kn-pn"><b>${c.nums ? `${x.i + 1}. ` : ''}${esc(x.s.title || x.s.section || i18n('Diapositive'))}</b><div>${x.s.notes ? esc(x.s.notes).replace(/\n/g, '<br>') : `<i>${esc(i18n('Pas de notes.'))}</i>`}</div></div>`).join('');
@@ -1827,7 +1840,8 @@
             options: [{key: 'what', type: 'radio', value: withNotes ? 'notes-slides' : 'slides', choices: [['slides', i18n('Les diapositives')], ['notes-slides', i18n('Les diapositives avec les notes du présentateur')], ['notes', i18n('Les notes seules (texte)')]]},
                 {key: 'per', type: 'radio', label: i18n('Diapositives par page'), tiles: true, value: '1', show: c => c.what !== 'notes', choices: [{value: '1', label: '1', cells: 1}, {value: '2', label: '2', cells: 2}, {value: '4', label: '4', cells: 4}, {value: '6', label: '6', cells: 6}]},
                 {key: 'nums', label: i18n('Numéros des diapositives'), checked: true, show: c => c.what !== 'notes'},
-                {key: 'hidden', label: i18n('Les diapositives masquées aussi'), checked: false}],
+                {key: 'hidden', label: i18n('Les diapositives masquées aussi'), checked: false},
+                {key: 'nobg', label: i18n('Sans le fond (moins d’encre)'), checked: false, show: c => c.what !== 'notes'}],
             current: c => { const L = list(c), k = L.findIndex(x => x.i >= at); return Math.floor(Math.max(0, k) / per(c)) + 1; },
             html});
     }
@@ -1835,12 +1849,13 @@
     async function exportPng(show, name, which, o = {}) {
         const idx = which || show.slides.map((s, i) => i).filter(i => !show.slides[i].skip); if (!idx.length) { if (o.direct) throw new Error(i18n('aucune diapositive')); return toast(i18n('Aucune diapositive.'), 'error'); }
         if (!o.direct) toast(idx.length > 1 ? i18n('Préparation de {n} images…', {n: String(idx.length)}) : i18n('Préparation de l’image…'));
+        KN_NOBG = !!o.checks?.nobg; // « Sans le fond »
         try {
             const blobs = []; for (const i of idx) { const c = await slideCanvas(show, show.slides[i], 1); blobs.push([i, await new Promise((r, j) => { try { c.toBlob(b => b ? r(b) : j(new Error('image vide')), 'image/png'); } catch (e) { j(e); } })]); }
             if (blobs.length === 1) { const fn = o.filename || `${safeName(name)}-${blobs[0][0] + 1}.png`; download(blobs[0][1], fn); if (o.saveCopy) await uploadBlob(blobs[0][1], fn, 'image', `${name} — diapositive ${blobs[0][0] + 1}`); return; }
             const files = []; for (const [i, b] of blobs) files.push({name: `${safeName(name)}-${String(i + 1).padStart(3, '0')}.png`, data: new Uint8Array(await b.arrayBuffer())});
             download(zipStore(files), o.filename || `${safeName(name)}-diapositives.zip`);
-        } catch (e) { if (o.direct) throw e; toast(`Export impossible : ${e.message}`, 'error'); }
+        } catch (e) { if (o.direct) throw e; toast(`Export impossible : ${e.message}`, 'error'); } finally { KN_NOBG = false; }
     }
     async function exportVideo(show, name, status = () => {}, o = {}) {
         const list = show.slides.filter(s => !s.skip); if (!list.length) { if (o.direct) throw new Error(i18n('aucune diapositive')); return toast(i18n('Aucune diapositive.'), 'error'); }
@@ -1972,6 +1987,9 @@
             const b = s.bg && s.bg.type && s.bg.type !== 'theme' ? s.bg : th.bg, c1 = col(b.c1, '#ffffff'), c2 = col(b.c2, c1);
             let bg = '';
             if (b.type === 'image' && srcOf(b)) { const im = await loadImg(srcOf(b)); if (im) { const rid = relOf(addMedia(im.bytes, im.ext, srcOf(b))); bg = `<a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="${rid}"/><a:srcRect/><a:stretch><a:fillRect/></a:stretch></a:blipFill>`; if (num(b.dim)) parts.push(`<p:sp><p:nvSpPr>${nm('Voile', 0)}<p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emu(W)}" cy="${emu(H)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${pFill('#000000', clamp(num(b.dim), 0, 90) / 100)}<a:ln><a:noFill/></a:ln></p:spPr></p:sp>`); } }
+            if (!bg && b.type === 'fond' && FPk()?.ok(b.k)) { // 🧩 un fond du catalogue : dessiné en image (la diapositive entière), comme à l'écran
+                const c = document.createElement('canvas'); c.width = W; c.height = H; await FPk().draw(c.getContext('2d'), W, H, b.k, {base: c1, perso: b.perso});
+                const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (blob) { const rid = relOf(addMedia(new Uint8Array(await blob.arrayBuffer()), 'png', 'fond|' + b.k)); bg = `<a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="${rid}"/><a:srcRect/><a:stretch><a:fillRect/></a:stretch></a:blipFill>`; } }
             if (!bg && b.type === 'gradient') bg = `<a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0">${pClr(c1)}</a:gs><a:gs pos="100000">${pClr(c2)}</a:gs></a:gsLst><a:lin ang="${Math.round((((num(b.angle, 135) - 90) % 360) + 360) % 360 * 60000)}" scaled="0"/></a:gradFill>`;
             if (!bg && b.type === 'radial') bg = `<a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0">${pClr(c1)}</a:gs><a:gs pos="100000">${pClr(c2)}</a:gs></a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="40000" r="50000" b="60000"/></a:path></a:gradFill>`;
             if (!bg) bg = pFill(b.type === 'image' ? col(b.c1, '#000000') : c1);

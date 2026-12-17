@@ -70,7 +70,7 @@
         {n: 4, g: 0, ic: '💾', name: 'Questions gardées', why: 'Une question gardée se repose toute seule ; « nouvelle réponse » quand ça change.', opts: [seg('reask', 'Reposer', ['maj', 'semaine', 'mois', 'jamais'], ['à chaque mise à jour', 'chaque semaine', 'chaque mois', 'jamais'])]},
         {n: 5, g: 1, ic: '📊', name: 'Pastille sur les fiches', why: '« 📊 42 données la concernent » sur une fiche ; un clic filtre le récap.', opts: [tog('pPerson', 'fiche d’une personne'), tog('pPlace', 'fiche d’un lieu'), num('pMin', 'cachée sous', 'données', 1, 999)]},
         {n: 6, g: 1, ic: '👤', name: 'Filtrer par la vie d’une personne', why: 'Pendant sa vie, avant sa naissance, son enfance, sa jeunesse — dans toutes les listes.', opts: [num('childTo', 'Enfance jusqu’à', 'ans', 1, 30), num('youngTo', 'Jeunesse jusqu’à', 'ans', 2, 60)]},
-        {n: 7, g: 1, ic: '⚖️', name: 'Comparer', why: 'Deux personnes ou deux lieux côte à côte, thème par thème.'},
+        {n: 7, g: 1, ic: '↔', name: 'Comparer', why: 'Deux personnes ou deux lieux côte à côte, thème par thème.'},
         {n: 8, g: 1, ic: '🗺', name: 'Carte de tout, autour d’un lieu', why: 'Une couche par thème, à allumer ou éteindre.', opts: [num('radius', 'Rayon de départ', 'km', 1, 500)]},
         {n: 9, g: 1, ic: '🕳', name: 'Ce qui manque', why: 'Les lieux sans coordonnées et ce qu’ils feraient apparaître.', opts: [tog('births', 'aussi les années de naissance manquantes')]},
         {n: 10, g: 2, ic: '📝', name: 'Notes sur une ligne', why: 'Une note pour toi, qui suit la ligne même après une mise à jour.', opts: [tog('notesExport', 'dans les exports')]},
@@ -466,7 +466,7 @@
         const foot = body.querySelector('[data-dr-foot]');
         if (foot && !body.querySelector('[data-dp-cred]')) {
             const s = document.createElement('p'); s.className = 'dr-foot muted dp-cred'; s.dataset.dpCred = '';
-            s.innerHTML = [on(7) ? `<button type="button" class="dr-link" data-dp-cmp>⚖️ ${esc(T('Comparer'))}</button>` : '', on(8) ? `<button type="button" class="dr-link" data-dp-around>🗺 ${esc(T('Autour de…'))}</button>` : '', `<button type="button" class="dr-link" data-dp-credits>📜 ${esc(T('Crédits et licences'))}</button>`].filter(Boolean).join(' · ');
+            s.innerHTML = [on(7) ? `<button type="button" class="dr-link" data-dp-cmp>↔ ${esc(T('Comparer'))}</button>` : '', on(8) ? `<button type="button" class="dr-link" data-dp-around>🗺 ${esc(T('Autour de…'))}</button>` : '', `<button type="button" class="dr-link" data-dp-credits>📜 ${esc(T('Crédits et licences'))}</button>`].filter(Boolean).join(' · ');
             foot.after(s); th.push(s);
             s.addEventListener('click', e => { if (e.target.closest('[data-dp-credits]')) ext.donneesPlusOutils?.credits?.(); if (e.target.closest('[data-dp-cmp]')) ext.donneesPlusOutils?.compare?.(); if (e.target.closest('[data-dp-around]')) ext.donneesPlusOutils?.around?.(null); });
         }

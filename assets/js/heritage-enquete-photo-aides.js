@@ -225,7 +225,7 @@
     function hypothesesHtml(api) {
         const H = api.inq.hypotheses || []; if (!H.length && api.ro) return '';
         const rows = H.map(h => ({h, s: C().hypScore(h, api.clues)})).sort((a, b) => b.s.score - a.s.score);
-        return `<h4>⚖ ${esc(T('Hypothèses concurrentes'))}</h4>${rows.length ? `<div class="ep-hypgrid">${rows.map(({h, s}, i) => `<div class="ep-hyp${i === 0 && rows.length > 1 && s.score > (rows[1]?.s.score ?? -1e9) ? ' is-best' : ''}"><b>${h.kind === 'date' ? '📅' : '🗺'} ${esc(h.label)}</b>
+        return `<h4>🤔 ${esc(T('Hypothèses concurrentes'))}</h4>${rows.length ? `<div class="ep-hypgrid">${rows.map(({h, s}, i) => `<div class="ep-hyp${i === 0 && rows.length > 1 && s.score > (rows[1]?.s.score ?? -1e9) ? ' is-best' : ''}"><b>${h.kind === 'date' ? '📅' : '🗺'} ${esc(h.label)}</b>
             <small>${esc(T('Pour : {a} · À vérifier : {b} · Contre : {c}', {a: s.pour, b: s.check, c: s.contre}))}</small>
             <ul>${api.clues.filter(c => h.stances?.[c.id]).map(c => `<li class="is-${esc(h.stances[c.id])}${c.certainty === 'refuted' ? ' is-refuted' : ''}">${esc(h.stances[c.id] === 'pour' ? '＋' : h.stances[c.id] === 'contre' ? '−' : '＝')} ${c.num} · ${esc(c.text)}</li>`).join('')}</ul>
             ${api.ro ? '' : `<div class="ep-row"><button type="button" class="button small secondary" data-ep-hypst="${h.id}">⚖ ${esc(T('Placer les indices'))}</button><button type="button" class="icon-button small" data-ep-hypdel="${h.id}" aria-label="${esc(T('Supprimer'))}" title="${esc(T('Supprimer'))}">🗑</button></div>`}</div>`).join('')}</div>${rows.length > 1 ? `<p class="ui-hint">${esc(T('Celle qui tient le mieux est en vert. Les lieux réfutés restent visibles, barrés.'))}</p>` : ''}` : ''}
@@ -240,7 +240,7 @@
     }
     function editHyp(api, h = {}) {
         const P = window.LCNDA_PICKER;
-        dlgOpen({eyebrow: T('⚖ HYPOTHÈSE'), title: h.id ? T('Hypothèse') : T('Nouvelle hypothèse'), submitLabel: h.id ? T('Enregistrer') : T('Ajouter l’hypothèse'), body: `<div class="form-grid one-column">
+        dlgOpen({eyebrow: T('🤔 HYPOTHÈSE'), title: h.id ? T('Hypothèse') : T('Nouvelle hypothèse'), submitLabel: h.id ? T('Enregistrer') : T('Ajouter l’hypothèse'), body: `<div class="form-grid one-column">
             <label>${esc(T('Nom'))}<input name="label" value="${esc(h.label || '')}" required placeholder="${esc(T('Brive, Tulle, vers 1910…'))}"></label>
             <label>${esc(T('Sorte'))}<select name="kind"><option value="lieu">🗺 ${esc(T('Lieu'))}</option><option value="date" ${h.kind === 'date' ? 'selected' : ''}>📅 ${esc(T('Date'))}</option></select></label>
             <div><span class="pk-lab">${esc(T('Lieu de la base'))}</span>${P?.pickerField ? P.pickerField({name: 'place_id', kind: 'place', value: h.place_id || null}) : ''}</div></div>`,
@@ -248,7 +248,7 @@
     }
     function stances(api, h) {
         if (!h) return;
-        dlgOpen({eyebrow: T('⚖ HYPOTHÈSE'), title: T('Les indices pour « {h} »', {h: h.label}), submitLabel: T('Enregistrer'), wide: true, body: `<table class="ep-stable"><tbody>${api.clues.map(c => `<tr class="${c.certainty === 'refuted' ? 'is-refuted' : ''}"><td>${c.num} · ${esc(c.text)}</td><td>${api.certBadge(c.certainty)}</td><td><select name="s_${c.id}"><option value="">—</option>${[['pour', T('pour')], ['contre', T('contre')], ['deux', T('pour les deux')]].map(([k, l]) => `<option value="${k}" ${h.stances?.[c.id] === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`,
+        dlgOpen({eyebrow: T('🤔 HYPOTHÈSE'), title: T('Les indices pour « {h} »', {h: h.label}), submitLabel: T('Enregistrer'), wide: true, body: `<table class="ep-stable"><tbody>${api.clues.map(c => `<tr class="${c.certainty === 'refuted' ? 'is-refuted' : ''}"><td>${c.num} · ${esc(c.text)}</td><td>${api.certBadge(c.certainty)}</td><td><select name="s_${c.id}"><option value="">—</option>${[['pour', T('pour')], ['contre', T('contre')], ['deux', T('pour les deux')]].map(([k, l]) => `<option value="${k}" ${h.stances?.[c.id] === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`,
             onSubmit: async f => { const st = {}; api.clues.forEach(c => { const v = f.elements[`s_${c.id}`]?.value; if (v) st[c.id] = v; }); await api.post('hyp_save', {...h, inquiry_id: api.inq.id, stances: st}); await api.reload(); }});
     }
 
@@ -696,7 +696,7 @@
         ['📷 Lire la photo elle-même', [['exif', '🏷', 'Métadonnées cachées (EXIF)'], ['g:tirages', '🖼', 'Type de tirage'], ['photographe', '📮', 'Le photographe'], ['perspective', '📐', 'Perspective'], ['reflets', '🪞', 'Reflets']]],
         ['🗺 Retrouver le lieu', [['horizon', '⛰', 'Ligne d’horizon'], ['avantapres', '↔', 'Avant / après'], ['hypmap', '🗺', 'Carte des hypothèses'], ['affiches', '🪧', 'Affiches et enseignes']]],
         ['🎖 Les gens et les objets', [['g:insignes', '🎖', 'Guide des insignes'], ['g:vehicules', '🚲', 'Véhicules'], ['g:immatriculation', '🚘', 'Plaques d’immatriculation'], ['age', '🧒', 'Âge apparent']]],
-        ['🧠 Mieux raisonner', [['hyps', '⚖', 'Hypothèses concurrentes'], ['manque', '❓', 'Qu’est-ce qui me manque ?'], ['journal', '📜', 'Journal de l’enquête']]],
+        ['🧠 Mieux raisonner', [['hyps', '🤔', 'Hypothèses concurrentes'], ['manque', '❓', 'Qu’est-ce qui me manque ?'], ['journal', '📜', 'Journal de l’enquête']]],
         ['👪 Avec la famille, et apprendre', [['cousin', '✉️', 'Demander à un cousin'], ['serie', '🗂', 'Série de photos'], ['wall', '🧱', 'Mur des photos sans nom'], ['exercice', '🎓', 'Exercices']]],
         ['🔍 Encore sur l’image', [['recadrage', '✂', 'Recadrage d’origine'], ['g:retouches', '🖌', 'Retouches anciennes'], ['ecriture', '✍', 'L’écriture au dos'], ['agrandir', '🔎', 'Agrandir sans inventer'], ['police', '🔤', 'Essayer une police']]],
         ['🌦 Le ciel et le temps', [['meteo', '🌧', 'Météo du jour'], ['lune', '🌙', 'La lune'], ['shadow', '☀️', 'Calcul d’ombre']]],
@@ -782,7 +782,7 @@
         const H = (api.inq.hypotheses || []).filter(h => h.kind === 'lieu'), color = {proven: '#1a7f37', probable: '#055dff', supposed: '#bf8700', refuted: '#d1242f'};
         const pts = H.filter(h => h.place?.lat != null).map(h => { const s = C().hypScore(h, api.clues); const refuted = s.contre > s.pour + s.check; return {lat: h.place.lat, lon: h.place.lon, label: `${refuted ? '✗ ' : ''}${h.label}`, color: refuted ? color.refuted : s.score > 2 ? color.probable : color.supposed}; });
         const c = api.inq.conclusion?.place; if (c?.lat != null) pts.push({lat: c.lat, lon: c.lon, label: `🗺 ${c.name}`, color: color[c.certainty] || color.supposed});
-        const map = pts.length && ext.miniMap ? ext.miniMap(pts, [], {height: 320}) : empty(T('Ajoute des hypothèses de lieu placées sur la carte (⚖ dans l’onglet Indices).'), '🗺');
+        const map = pts.length && ext.miniMap ? ext.miniMap(pts, [], {height: 320}) : empty(T('Ajoute des hypothèses de lieu placées sur la carte (🤔 dans l’onglet Indices).'), '🗺');
         dlgOpen({eyebrow: T('🗺 HYPOTHÈSES'), title: T('Carte des hypothèses'), submitLabel: T('Fermer'), wide: true, body: `${map}<ul>${pts.map(p => `<li style="color:${p.color}">${p.label.startsWith('✗') ? `<s>${esc(p.label)}</s>` : esc(p.label)}</li>`).join('')}</ul><p class="ui-hint">${esc(T('En couleur selon la certitude ; les lieux réfutés restent visibles, barrés.'))}</p>`, onSubmit: () => true});
     }
 

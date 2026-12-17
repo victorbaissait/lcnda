@@ -1,0 +1,365 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# Ω Caractères spéciaux, la suite (app-glyphes.js ; maquette docs/design/caracteres-speciaux.html)
+# ── le panneau ──
+{c} en exposant ¦ superscript {c} ¦ {c} en superíndice ¦ hochgestelltes {c} ¦ {c} in apice ¦ {c} em expoente ¦ {c} w indeksie górnym ¦ superscript {c}
+Trop long pour une famille de signes. ¦ Too long for a family of signs. ¦ Demasiado largo para una familia de signos. ¦ Zu lang für eine Zeichenfamilie. ¦ Troppo lungo per una famiglia di segni. ¦ Demasiado longo para uma família de sinais. ¦ Za długie jak na rodzinę znaków. ¦ Te lang voor een tekenfamilie.
+Ce code n’est pas une famille de signes LCNDA. ¦ This code is not an LCNDA family of signs. ¦ Este código no es una familia de signos LCNDA. ¦ Dieser Code ist keine LCNDA-Zeichenfamilie. ¦ Questo codice non è una famiglia di segni LCNDA. ¦ Este código não é uma família de sinais LCNDA. ¦ Ten kod nie jest rodziną znaków LCNDA. ¦ Deze code is geen LCNDA-tekenfamilie.
+Refusé : ce fichier contient autre chose que des signes. ¦ Refused: this file contains something other than signs. ¦ Rechazado: este archivo contiene algo más que signos. ¦ Abgelehnt: Diese Datei enthält etwas anderes als Zeichen. ¦ Rifiutato: questo file contiene altro oltre ai segni. ¦ Recusado: este ficheiro contém outra coisa além de sinais. ¦ Odrzucono: ten plik zawiera coś innego niż znaki. ¦ Geweigerd: dit bestand bevat iets anders dan tekens.
+Refusé : le nom de la famille n’est pas un texte simple. ¦ Refused: the family name is not plain text. ¦ Rechazado: el nombre de la familia no es un texto simple. ¦ Abgelehnt: Der Name der Familie ist kein einfacher Text. ¦ Rifiutato: il nome della famiglia non è un testo semplice. ¦ Recusado: o nome da família não é um texto simples. ¦ Odrzucono: nazwa rodziny nie jest zwykłym tekstem. ¦ Geweigerd: de naam van de familie is geen gewone tekst.
+Ω Présentation des caractères spéciaux ¦ Ω Special characters display ¦ Ω Presentación de los caracteres especiales ¦ Ω Darstellung der Sonderzeichen ¦ Ω Presentazione dei caratteri speciali ¦ Ω Apresentação dos caracteres especiais ¦ Ω Wygląd znaków specjalnych ¦ Ω Weergave van de speciale tekens
+Simple (comme avant) ¦ Simple (as before) ¦ Simple (como antes) ¦ Einfach (wie vorher) ¦ Semplice (come prima) ¦ Simples (como antes) ¦ Prosty (jak wcześniej) ¦ Eenvoudig (zoals vroeger)
+Le réglage vaut pour le carré du haut, la palette Ω du Studio et le traitement de texte. Il suit la sauvegarde. ¦ The setting applies to the top square, the Studio’s Ω palette and the word processor. It follows the backup. ¦ El ajuste vale para el cuadro de arriba, la paleta Ω del Estudio y el procesador de textos. Sigue a la copia de seguridad. ¦ Die Einstellung gilt für das Feld oben, die Ω-Palette des Studios und die Textverarbeitung. Sie folgt der Sicherung. ¦ L’impostazione vale per il riquadro in alto, la tavolozza Ω dello Studio e l’elaboratore di testi. Segue il backup. ¦ A definição vale para o quadrado de cima, a paleta Ω do Estúdio e o processador de texto. Segue a cópia de segurança. ¦ Ustawienie dotyczy kwadratu u góry, palety Ω w Studiu i edytora tekstu. Trafia do kopii zapasowej. ¦ De instelling geldt voor het vakje bovenaan, het Ω-palet van de Studio en de tekstverwerker. Ze gaat mee in de back-up.
+⚙️ Réglages avancés ¦ ⚙️ Advanced settings ¦ ⚙️ Ajustes avanzados ¦ ⚙️ Erweiterte Einstellungen ¦ ⚙️ Impostazioni avanzate ¦ ⚙️ Definições avançadas ¦ ⚙️ Ustawienia zaawansowane ¦ ⚙️ Geavanceerde instellingen
+Familles à ajouter à la liste d’avant ¦ Families to add to the former list ¦ Familias que añadir a la lista de antes ¦ Familien, die zur bisherigen Liste kommen ¦ Famiglie da aggiungere alla lista di prima ¦ Famílias a juntar à lista de antes ¦ Rodziny do dodania do dawnej listy ¦ Families om aan de oude lijst toe te voegen
+Familles à montrer ¦ Families to show ¦ Familias que mostrar ¦ Angezeigte Familien ¦ Famiglie da mostrare ¦ Famílias a mostrar ¦ Rodziny do pokazania ¦ Te tonen families
+Montrer les tableaux Unicode (pour les curieux) ¦ Show the Unicode tables (for the curious) ¦ Mostrar las tablas Unicode (para curiosos) ¦ Unicode-Tabellen zeigen (für Neugierige) ¦ Mostra le tabelle Unicode (per i curiosi) ¦ Mostrar as tabelas Unicode (para curiosos) ¦ Pokaż tablice Unicode (dla ciekawskich) ¦ Unicode-tabellen tonen (voor nieuwsgierigen)
+🗑 Vider les récents ¦ 🗑 Clear recent ones ¦ 🗑 Vaciar los recientes ¦ 🗑 Zuletzt verwendete leeren ¦ 🗑 Svuota i recenti ¦ 🗑 Limpar os recentes ¦ 🗑 Wyczyść ostatnie ¦ 🗑 Recente leegmaken
+Le choix vaut jusqu’à la fermeture de la page. ¦ The choice lasts until the page is closed. ¦ La elección vale hasta que se cierre la página. ¦ Die Wahl gilt, bis die Seite geschlossen wird. ¦ La scelta vale fino alla chiusura della pagina. ¦ A escolha vale até a página ser fechada. ¦ Wybór obowiązuje do zamknięcia strony. ¦ De keuze geldt tot de pagina wordt gesloten.
+Récents vidés ¦ Recent ones cleared ¦ Recientes vaciados ¦ Zuletzt verwendete geleert ¦ Recenti svuotati ¦ Recentes limpos ¦ Ostatnie wyczyszczone ¦ Recente leeggemaakt
+🔎 Résultats ¦ 🔎 Results ¦ 🔎 Resultados ¦ 🔎 Ergebnisse ¦ 🔎 Risultati ¦ 🔎 Resultados ¦ 🔎 Wyniki ¦ 🔎 Resultaten
+Rien trouvé. Essaie un autre mot (« marié », « tiret », « livre »…) ou le signe lui-même. ¦ Nothing found. Try another word (“married”, “dash”, “pound”…) or the sign itself. ¦ Nada encontrado. Prueba otra palabra («casado», «guion», «libra»…) o el propio signo. ¦ Nichts gefunden. Versuch ein anderes Wort („verheiratet“, „Strich“, „Pfund“…) oder das Zeichen selbst. ¦ Nessun risultato. Prova un’altra parola («sposato», «trattino», «libbra»…) o il segno stesso. ¦ Nada encontrado. Experimenta outra palavra («casado», «travessão», «libra»…) ou o próprio sinal. ¦ Nic nie znaleziono. Spróbuj innego słowa („żonaty”, „myślnik”, „funt”…) albo samego znaku. ¦ Niets gevonden. Probeer een ander woord („getrouwd”, „streepje”, „pond”…) of het teken zelf.
+Cette famille est vide. ¦ This family is empty. ¦ Esta familia está vacía. ¦ Diese Familie ist leer. ¦ Questa famiglia è vuota. ¦ Esta família está vazia. ¦ Ta rodzina jest pusta. ¦ Deze familie is leeg.
+Famille de signes ¦ Family of signs ¦ Familia de signos ¦ Zeichenfamilie ¦ Famiglia di segni ¦ Família de sinais ¦ Rodzina znaków ¦ Tekenfamilie
+Chercher un signe : « marié », « tiret long »… ¦ Find a sign: “married”, “em dash”… ¦ Buscar un signo: «casado», «raya»… ¦ Zeichen suchen: „verheiratet“, „Geviertstrich“… ¦ Cerca un segno: «sposato», «lineetta»… ¦ Procurar um sinal: «casado», «travessão»… ¦ Szukaj znaku: „żonaty”, „pauza”… ¦ Teken zoeken: „getrouwd”, „lang streepje”…
+Chercher un signe par son nom ¦ Find a sign by its name ¦ Buscar un signo por su nombre ¦ Ein Zeichen nach seinem Namen suchen ¦ Cerca un segno per nome ¦ Procurar um sinal pelo nome ¦ Szukaj znaku po nazwie ¦ Een teken zoeken op naam
+Clic droit (ou appui long) : ⭐ favori. Le nom de chaque signe au survol. ¦ Right-click (or long press): ⭐ favourite. Each sign’s name on hover. ¦ Clic derecho (o pulsación larga): ⭐ favorito. El nombre de cada signo al pasar el ratón. ¦ Rechtsklick (oder lang drücken): ⭐ Favorit. Der Name jedes Zeichens beim Darüberfahren. ¦ Clic destro (o pressione lunga): ⭐ preferito. Il nome di ogni segno al passaggio del mouse. ¦ Clique direito (ou toque longo): ⭐ favorito. O nome de cada sinal ao passar o rato. ¦ Prawy klik (lub długie przytrzymanie): ⭐ ulubione. Nazwa każdego znaku po najechaniu. ¦ Rechtsklik (of lang drukken): ⭐ favoriet. De naam van elk teken bij aanwijzen.
+✏️ Mes familles ¦ ✏️ My families ¦ ✏️ Mis familias ¦ ✏️ Meine Familien ¦ ✏️ Le mie famiglie ¦ ✏️ As minhas famílias ¦ ✏️ Moje rodziny ¦ ✏️ Mijn families
+⚙️ Présentation ¦ ⚙️ Display ¦ ⚙️ Presentación ¦ ⚙️ Darstellung ¦ ⚙️ Presentazione ¦ ⚙️ Apresentação ¦ ⚙️ Wygląd ¦ ⚙️ Weergave
+☆ Retirer des favoris ¦ ☆ Remove from favourites ¦ ☆ Quitar de favoritos ¦ ☆ Aus den Favoriten nehmen ¦ ☆ Togli dai preferiti ¦ ☆ Retirar dos favoritos ¦ ☆ Usuń z ulubionych ¦ ☆ Uit favorieten halen
+⭐ Mettre en favori ¦ ⭐ Add to favourites ¦ ⭐ Poner en favoritos ¦ ⭐ Zu den Favoriten ¦ ⭐ Metti nei preferiti ¦ ⭐ Pôr nos favoritos ¦ ⭐ Dodaj do ulubionych ¦ ⭐ Bij favorieten zetten
+Plus tôt dans les favoris ¦ Earlier in the favourites ¦ Antes en los favoritos ¦ Weiter vorn in den Favoriten ¦ Prima nei preferiti ¦ Mais cedo nos favoritos ¦ Wcześniej w ulubionych ¦ Eerder in de favorieten
+Plus tard dans les favoris ¦ Later in the favourites ¦ Después en los favoritos ¦ Weiter hinten in den Favoriten ¦ Dopo nei preferiti ¦ Mais tarde nos favoritos ¦ Później w ulubionych ¦ Later in de favorieten
+« {c} » retiré des favoris ¦ “{c}” removed from favourites ¦ «{c}» quitado de favoritos ¦ „{c}“ aus den Favoriten genommen ¦ «{c}» tolto dai preferiti ¦ «{c}» retirado dos favoritos ¦ „{c}” usunięto z ulubionych ¦ „{c}” uit favorieten gehaald
+⭐ « {c} » dans les favoris. ¦ ⭐ “{c}” in the favourites. ¦ ⭐ «{c}» en favoritos. ¦ ⭐ „{c}“ in den Favoriten. ¦ ⭐ «{c}» nei preferiti. ¦ ⭐ «{c}» nos favoritos. ¦ ⭐ „{c}” w ulubionych. ¦ ⭐ „{c}” bij de favorieten.
+✎ Modifier la famille ¦ ✎ Edit the family ¦ ✎ Modificar la familia ¦ ✎ Familie bearbeiten ¦ ✎ Modifica la famiglia ¦ ✎ Modificar a família ¦ ✎ Edytuj rodzinę ¦ ✎ Familie bewerken
+✏️ Nouvelle famille ¦ ✏️ New family ¦ ✏️ Nueva familia ¦ ✏️ Neue Familie ¦ ✏️ Nuova famiglia ¦ ✏️ Nova família ¦ ✏️ Nowa rodzina ¦ ✏️ Nieuwe familie
+ex. Mes signes des registres de Valombre ¦ e.g. My signs from the Valombre registers ¦ p. ej. Mis signos de los registros de Valombre ¦ z. B. Meine Zeichen aus den Registern von Valombre ¦ es. I miei segni dei registri di Valombre ¦ ex. Os meus sinais dos registos de Valombre ¦ np. Moje znaki z ksiąg Valombre ¦ bv. Mijn tekens uit de registers van Valombre
+Les signes et les mots ¦ The signs and the words ¦ Los signos y las palabras ¦ Die Zeichen und die Wörter ¦ I segni e le parole ¦ Os sinais e as palavras ¦ Znaki i słowa ¦ De tekens en de woorden
+Encore vide : ajoute un signe ou un petit mot. ¦ Still empty: add a sign or a short word. ¦ Aún vacía: añade un signo o una palabra corta. ¦ Noch leer: Füge ein Zeichen oder ein kurzes Wort hinzu. ¦ Ancora vuota: aggiungi un segno o una parolina. ¦ Ainda vazia: junta um sinal ou uma palavra curta. ¦ Jeszcze pusta: dodaj znak albo krótkie słowo. ¦ Nog leeg: voeg een teken of een kort woord toe.
+Un signe, un petit mot (« feu », « [rature] »), ou un nom à chercher ¦ A sign, a short word (“late”, “[crossed out]”), or a name to search ¦ Un signo, una palabra corta («difunto», «[tachado]»), o un nombre que buscar ¦ Ein Zeichen, ein kurzes Wort („selig“, „[gestrichen]“) oder ein Name zum Suchen ¦ Un segno, una parolina («fu», «[cancellato]»), o un nome da cercare ¦ Um sinal, uma palavra curta («falecido», «[rasurado]»), ou um nome a procurar ¦ Znak, krótkie słowo („śp.”, „[skreślone]”) albo nazwa do wyszukania ¦ Een teken, een kort woord („wijlen”, „[doorgehaald]”) of een naam om te zoeken
+Ajouter un signe ou un mot ¦ Add a sign or a word ¦ Añadir un signo o una palabra ¦ Zeichen oder Wort hinzufügen ¦ Aggiungi un segno o una parola ¦ Juntar um sinal ou uma palavra ¦ Dodaj znak lub słowo ¦ Teken of woord toevoegen
+⤓ Partager « {n} » ¦ ⤓ Share “{n}” ¦ ⤓ Compartir «{n}» ¦ ⤓ „{n}“ teilen ¦ ⤓ Condividi «{n}» ¦ ⤓ Partilhar «{n}» ¦ ⤓ Udostępnij „{n}” ¦ ⤓ „{n}” delen
+Un petit fichier à envoyer, ou ce code à copier. Seulement les signes : aucune donnée de l’arbre. ¦ A small file to send, or this code to copy. Only the signs: no data from the tree. ¦ Un pequeño archivo que enviar, o este código que copiar. Solo los signos: ningún dato del árbol. ¦ Eine kleine Datei zum Verschicken oder dieser Code zum Kopieren. Nur die Zeichen: keine Daten aus dem Stammbaum. ¦ Un piccolo file da inviare, o questo codice da copiare. Solo i segni: nessun dato dell’albero. ¦ Um pequeno ficheiro a enviar, ou este código a copiar. Só os sinais: nenhum dado da árvore. ¦ Mały plik do wysłania albo ten kod do skopiowania. Tylko znaki: żadnych danych z drzewa. ¦ Een klein bestand om te sturen, of deze code om te kopiëren. Alleen de tekens: geen gegevens uit de stamboom.
+⤓ Fichier .lcnda-glyphes ¦ ⤓ .lcnda-glyphes file ¦ ⤓ Archivo .lcnda-glyphes ¦ ⤓ Datei .lcnda-glyphes ¦ ⤓ File .lcnda-glyphes ¦ ⤓ Ficheiro .lcnda-glyphes ¦ ⤓ Plik .lcnda-glyphes ¦ ⤓ Bestand .lcnda-glyphes
+⧉ Copier le code ¦ ⧉ Copy the code ¦ ⧉ Copiar el código ¦ ⧉ Code kopieren ¦ ⧉ Copia il codice ¦ ⧉ Copiar o código ¦ ⧉ Kopiuj kod ¦ ⧉ Code kopiëren
+📥 Ajouter une famille reçue ¦ 📥 Add a received family ¦ 📥 Añadir una familia recibida ¦ 📥 Erhaltene Familie hinzufügen ¦ 📥 Aggiungi una famiglia ricevuta ¦ 📥 Juntar uma família recebida ¦ 📥 Dodaj otrzymaną rodzinę ¦ 📥 Ontvangen familie toevoegen
+Un fichier .lcnda-glyphes, ou un code « LCNDA-GLYPHES-1:… ». Tout est vérifié avant : seulement du texte court, jamais de page ni de script. ¦ A .lcnda-glyphes file, or an “LCNDA-GLYPHES-1:…” code. Everything is checked first: only short text, never a page or a script. ¦ Un archivo .lcnda-glyphes, o un código «LCNDA-GLYPHES-1:…». Todo se comprueba antes: solo texto corto, nunca una página ni un script. ¦ Eine Datei .lcnda-glyphes oder ein Code „LCNDA-GLYPHES-1:…“. Alles wird vorher geprüft: nur kurzer Text, nie eine Seite oder ein Skript. ¦ Un file .lcnda-glyphes, o un codice «LCNDA-GLYPHES-1:…». Tutto viene controllato prima: solo testo breve, mai una pagina né uno script. ¦ Um ficheiro .lcnda-glyphes, ou um código «LCNDA-GLYPHES-1:…». Tudo é verificado antes: só texto curto, nunca uma página nem um script. ¦ Plik .lcnda-glyphes albo kod „LCNDA-GLYPHES-1:…”. Wszystko jest najpierw sprawdzane: tylko krótki tekst, nigdy strona ani skrypt. ¦ Een bestand .lcnda-glyphes of een code „LCNDA-GLYPHES-1:…”. Alles wordt eerst gecontroleerd: alleen korte tekst, nooit een pagina of een script.
+Le fichier ¦ The file ¦ El archivo ¦ Die Datei ¦ Il file ¦ O ficheiro ¦ Plik ¦ Het bestand
+Code de la famille ¦ Family code ¦ Código de la familia ¦ Code der Familie ¦ Codice della famiglia ¦ Código da família ¦ Kod rodziny ¦ Code van de familie
+📥 Ajouter ¦ 📥 Add ¦ 📥 Añadir ¦ 📥 Hinzufügen ¦ 📥 Aggiungi ¦ 📥 Juntar ¦ 📥 Dodaj ¦ 📥 Toevoegen
+Tes signes et tes petits mots à toi, en un clic : une famille par registre, par langue, par cousin… Elles apparaissent en haut du menu, partout. ¦ Your own signs and short words, in one click: one family per register, per language, per cousin… They appear at the top of the menu, everywhere. ¦ Tus propios signos y palabras cortas, en un clic: una familia por registro, por idioma, por primo… Aparecen arriba del menú, en todas partes. ¦ Deine eigenen Zeichen und kurzen Wörter mit einem Klick: eine Familie pro Register, pro Sprache, pro Cousin… Sie stehen überall oben im Menü. ¦ I tuoi segni e le tue paroline, in un clic: una famiglia per registro, per lingua, per cugino… Compaiono in cima al menu, ovunque. ¦ Os teus sinais e palavras curtas, num clique: uma família por registo, por língua, por primo… Aparecem no topo do menu, em todo o lado. ¦ Twoje własne znaki i krótkie słowa jednym kliknięciem: jedna rodzina na księgę, na język, na kuzyna… Pojawiają się na górze menu, wszędzie. ¦ Je eigen tekens en korte woorden, met één klik: een familie per register, per taal, per neef… Ze staan overal bovenaan het menu.
+⤓ Partager ¦ ⤓ Share ¦ ⤓ Compartir ¦ ⤓ Teilen ¦ ⤓ Condividi ¦ ⤓ Partilhar ¦ ⤓ Udostępnij ¦ ⤓ Delen
+Pas encore de famille à toi. ¦ No family of your own yet. ¦ Todavía no tienes ninguna familia propia. ¦ Noch keine eigene Familie. ¦ Ancora nessuna famiglia tua. ¦ Ainda não tens nenhuma família tua. ¦ Nie masz jeszcze własnej rodziny. ¦ Nog geen eigen familie.
+＋ Nouvelle famille ¦ ＋ New family ¦ ＋ Nueva familia ¦ ＋ Neue Familie ¦ ＋ Nuova famiglia ¦ ＋ Nova família ¦ ＋ Nowa rodzina ¦ ＋ Nieuwe familie
+Un signe vraiment inventé ne peut pas se taper comme une lettre (il doit exister dans Unicode pour s’écrire partout). Pour une marque ou un paraphe à toi : une petite image, avec l’éditeur de dessin. ¦ A truly invented sign cannot be typed like a letter (it must exist in Unicode to be written everywhere). For your own mark or flourish: a small image, with the drawing editor. ¦ Un signo realmente inventado no puede escribirse como una letra (debe existir en Unicode para escribirse en todas partes). Para una marca o rúbrica propia: una pequeña imagen, con el editor de dibujo. ¦ Ein wirklich erfundenes Zeichen lässt sich nicht wie ein Buchstabe tippen (es muss in Unicode existieren, um überall geschrieben zu werden). Für ein eigenes Zeichen oder eine Paraphe: ein kleines Bild mit dem Zeichen-Editor. ¦ Un segno davvero inventato non si può digitare come una lettera (deve esistere in Unicode per scriversi ovunque). Per un tuo marchio o una sigla: una piccola immagine, con l’editor di disegno. ¦ Um sinal realmente inventado não se escreve como uma letra (tem de existir no Unicode para se escrever em todo o lado). Para uma marca ou rubrica tua: uma pequena imagem, com o editor de desenho. ¦ Naprawdę wymyślonego znaku nie da się pisać jak litery (musi istnieć w Unicode, by pisać go wszędzie). Na własny znak lub parafę: mały obrazek w edytorze rysunków. ¦ Een echt verzonnen teken kun je niet typen als een letter (het moet in Unicode bestaan om overal geschreven te worden). Voor een eigen merk of paraaf: een klein plaatje, met de tekeneditor.
+Trouvés par leur nom (clic : ajouter) ¦ Found by their name (click: add) ¦ Encontrados por su nombre (clic: añadir) ¦ Nach Namen gefunden (Klick: hinzufügen) ¦ Trovati per nome (clic: aggiungi) ¦ Encontrados pelo nome (clique: juntar) ¦ Znalezione po nazwie (klik: dodaj) ¦ Gevonden op naam (klik: toevoegen)
+Un signe ou un petit mot de {n} lettres au plus, sans < ni >. ¦ A sign or a short word of at most {n} letters, without < or >. ¦ Un signo o una palabra corta de {n} letras como máximo, sin < ni >. ¦ Ein Zeichen oder ein kurzes Wort mit höchstens {n} Buchstaben, ohne < oder >. ¦ Un segno o una parolina di {n} lettere al massimo, senza < né >. ¦ Um sinal ou uma palavra curta de {n} letras no máximo, sem < nem >. ¦ Znak lub krótkie słowo, najwyżej {n} liter, bez < ani >. ¦ Een teken of een kort woord van hoogstens {n} letters, zonder < of >.
+{n} signes au plus par famille. ¦ At most {n} signs per family. ¦ Como máximo {n} signos por familia. ¦ Höchstens {n} Zeichen pro Familie. ¦ Al massimo {n} segni per famiglia. ¦ No máximo {n} sinais por família. ¦ Najwyżej {n} znaków na rodzinę. ¦ Hoogstens {n} tekens per familie.
+{n} familles au plus. ¦ At most {n} families. ¦ Como máximo {n} familias. ¦ Höchstens {n} Familien. ¦ Al massimo {n} famiglie. ¦ No máximo {n} famílias. ¦ Najwyżej {n} rodzin. ¦ Hoogstens {n} families.
+Famille « {n} » supprimée ¦ Family “{n}” deleted ¦ Familia «{n}» eliminada ¦ Familie „{n}“ gelöscht ¦ Famiglia «{n}» eliminata ¦ Família «{n}» eliminada ¦ Usunięto rodzinę „{n}” ¦ Familie „{n}” verwijderd
+Donne un nom à la famille. ¦ Give the family a name. ¦ Dale un nombre a la familia. ¦ Gib der Familie einen Namen. ¦ Dai un nome alla famiglia. ¦ Dá um nome à família. ¦ Nadaj rodzinie nazwę. ¦ Geef de familie een naam.
+Ajoute au moins un signe ou un mot. ¦ Add at least one sign or word. ¦ Añade al menos un signo o una palabra. ¦ Füge mindestens ein Zeichen oder Wort hinzu. ¦ Aggiungi almeno un segno o una parola. ¦ Junta pelo menos um sinal ou uma palavra. ¦ Dodaj co najmniej jeden znak lub słowo. ¦ Voeg minstens één teken of woord toe.
+Famille « {n} » modifiée ¦ Family “{n}” changed ¦ Familia «{n}» modificada ¦ Familie „{n}“ geändert ¦ Famiglia «{n}» modificata ¦ Família «{n}» modificada ¦ Zmieniono rodzinę „{n}” ¦ Familie „{n}” gewijzigd
+Famille « {n} » enregistrée ¦ Family “{n}” saved ¦ Familia «{n}» guardada ¦ Familie „{n}“ gespeichert ¦ Famiglia «{n}» salvata ¦ Família «{n}» guardada ¦ Zapisano rodzinę „{n}” ¦ Familie „{n}” opgeslagen
+Fichier prêt : envoie-le à qui tu veux. ¦ File ready: send it to whoever you like. ¦ Archivo listo: envíalo a quien quieras. ¦ Datei bereit: Schick sie, wem du willst. ¦ File pronto: invialo a chi vuoi. ¦ Ficheiro pronto: envia-o a quem quiseres. ¦ Plik gotowy: wyślij go, komu chcesz. ¦ Bestand klaar: stuur het naar wie je wilt.
+Famille « {n} » ajoutée ¦ Family “{n}” added ¦ Familia «{n}» añadida ¦ Familie „{n}“ hinzugefügt ¦ Famiglia «{n}» aggiunta ¦ Família «{n}» juntada ¦ Dodano rodzinę „{n}” ¦ Familie „{n}” toegevoegd
+✓ le carré d’aujourd’hui, une liste et des boutons, rien d’autre ¦ ✓ today’s square, a list and buttons, nothing else ¦ ✓ el cuadro de hoy, una lista y botones, nada más ¦ ✓ das Feld von heute, eine Liste und Knöpfe, sonst nichts ¦ ✓ il riquadro di oggi, una lista e dei pulsanti, nient’altro ¦ ✓ o quadrado de hoje, uma lista e botões, mais nada ¦ ✓ dzisiejszy kwadrat, lista i przyciski, nic więcej ¦ ✓ het vakje van nu, een lijst en knoppen, verder niets
+✗ pas de récents, favoris ni recherche ¦ ✗ no recent ones, favourites or search ¦ ✗ sin recientes, favoritos ni búsqueda ¦ ✗ keine zuletzt verwendeten, keine Favoriten, keine Suche ¦ ✗ niente recenti, preferiti né ricerca ¦ ✗ sem recentes, favoritos nem pesquisa ¦ ✗ bez ostatnich, ulubionych i wyszukiwania ¦ ✗ geen recente, favorieten of zoeken
+✓ récents, favoris, recherche par nom, toutes les familles, tes familles à toi ¦ ✓ recent ones, favourites, search by name, all families, your own families ¦ ✓ recientes, favoritos, búsqueda por nombre, todas las familias, tus propias familias ¦ ✓ zuletzt verwendete, Favoriten, Suche nach Namen, alle Familien, deine eigenen Familien ¦ ✓ recenti, preferiti, ricerca per nome, tutte le famiglie, le tue famiglie ¦ ✓ recentes, favoritos, pesquisa por nome, todas as famílias, as tuas famílias ¦ ✓ ostatnie, ulubione, szukanie po nazwie, wszystkie rodziny, twoje własne rodziny ¦ ✓ recente, favorieten, zoeken op naam, alle families, je eigen families
+✗ un peu plus chargé ¦ ✗ a little busier ¦ ✗ un poco más cargado ¦ ✗ etwas voller ¦ ✗ un po’ più affollato ¦ ✗ um pouco mais carregado ¦ ✗ trochę bardziej zatłoczony ¦ ✗ iets voller
+Clic : ajouté au texte, là où était le curseur. ¦ Click: added to the text, where the cursor was. ¦ Clic: añadido al texto, donde estaba el cursor. ¦ Klick: in den Text eingefügt, wo der Cursor war. ¦ Clic: aggiunto al testo, dove era il cursore. ¦ Clique: juntado ao texto, onde estava o cursor. ¦ Klik: dodane do tekstu, tam gdzie był kursor. ¦ Klik: in de tekst gezet, waar de cursor stond.
+# ── les familles et leurs groupes ──
+␣ Espaces spéciales ¦ ␣ Special spaces ¦ ␣ Espacios especiales ¦ ␣ Besondere Leerzeichen ¦ ␣ Spazi speciali ¦ ␣ Espaços especiais ¦ ␣ Spacje specjalne ¦ ␣ Speciale spaties
+ᵃ Lettres en exposant ¦ ᵃ Superscript letters ¦ ᵃ Letras en superíndice ¦ ᵃ Hochgestellte Buchstaben ¦ ᵃ Lettere in apice ¦ ᵃ Letras em expoente ¦ ᵃ Litery w indeksie górnym ¦ ᵃ Letters in superscript
+✍️ Transcrire un acte ¦ ✍️ Transcribe a record ¦ ✍️ Transcribir un acta ¦ ✍️ Eine Urkunde abschreiben ¦ ✍️ Trascrivere un atto ¦ ✍️ Transcrever um registo ¦ ✍️ Przepisać akt ¦ ✍️ Een akte overschrijven
+⚖️ Poids, mesures et monnaies d’autrefois ¦ ⚖️ Old weights, measures and currencies ¦ ⚖️ Pesos, medidas y monedas de antaño ¦ ⚖️ Alte Gewichte, Maße und Münzen ¦ ⚖️ Pesi, misure e monete di un tempo ¦ ⚖️ Pesos, medidas e moedas de outrora ¦ ⚖️ Dawne wagi, miary i monety ¦ ⚖️ Oude gewichten, maten en munten
+🗣 Langues de France et d’Europe ¦ 🗣 Languages of France and Europe ¦ 🗣 Lenguas de Francia y de Europa ¦ 🗣 Sprachen Frankreichs und Europas ¦ 🗣 Lingue di Francia e d’Europa ¦ 🗣 Línguas de França e da Europa ¦ 🗣 Języki Francji i Europy ¦ 🗣 Talen van Frankrijk en Europa
+🔤 Hébreu · Arabe · Arménien · Géorgien ¦ 🔤 Hebrew · Arabic · Armenian · Georgian ¦ 🔤 Hebreo · Árabe · Armenio · Georgiano ¦ 🔤 Hebräisch · Arabisch · Armenisch · Georgisch ¦ 🔤 Ebraico · Arabo · Armeno · Georgiano ¦ 🔤 Hebraico · Árabe · Arménio · Georgiano ¦ 🔤 Hebrajski · Arabski · Ormiański · Gruziński ¦ 🔤 Hebreeuws · Arabisch · Armeens · Georgisch
+🗨 Prononciation ¦ 🗨 Pronunciation ¦ 🗨 Pronunciación ¦ 🗨 Aussprache ¦ 🗨 Pronuncia ¦ 🗨 Pronúncia ¦ 🗨 Wymowa ¦ 🗨 Uitspraak
+🌳 Arbre en texte ¦ 🌳 Text tree ¦ 🌳 Árbol en texto ¦ 🌳 Stammbaum als Text ¦ 🌳 Albero in testo ¦ 🌳 Árvore em texto ¦ 🌳 Drzewo w tekście ¦ 🌳 Stamboom in tekst
+Écrire en français ¦ Writing in French ¦ Escribir en francés ¦ Auf Französisch schreiben ¦ Scrivere in francese ¦ Escrever em francês ¦ Pisanie po francusku ¦ In het Frans schrijven
+Généalogie et vieux papiers ¦ Genealogy and old papers ¦ Genealogía y papeles viejos ¦ Genealogie und alte Papiere ¦ Genealogia e vecchie carte ¦ Genealogia e papéis antigos ¦ Genealogia i stare papiery ¦ Genealogie en oude papieren
+Langues et alphabets ¦ Languages and alphabets ¦ Lenguas y alfabetos ¦ Sprachen und Alphabete ¦ Lingue e alfabeti ¦ Línguas e alfabetos ¦ Języki i alfabety ¦ Talen en alfabetten
+Chiffres, signes, dessins ¦ Numbers, signs, drawings ¦ Cifras, signos, dibujos ¦ Ziffern, Zeichen, Zeichnungen ¦ Cifre, segni, disegni ¦ Algarismos, sinais, desenhos ¦ Cyfry, znaki, rysunki ¦ Cijfers, tekens, tekeningen
+Pour les curieux ¦ For the curious ¦ Para curiosos ¦ Für Neugierige ¦ Per i curiosi ¦ Para curiosos ¦ Dla ciekawskich ¦ Voor nieuwsgierigen
+Corse ¦ Corsican ¦ Corso ¦ Korsisch ¦ Corso ¦ Corso ¦ Korsykański ¦ Corsicaans
+Slovaque ¦ Slovak ¦ Eslovaco ¦ Slowakisch ¦ Slovacco ¦ Eslovaco ¦ Słowacki ¦ Slowaaks
+Hongrois ¦ Hungarian ¦ Húngaro ¦ Ungarisch ¦ Ungherese ¦ Húngaro ¦ Węgierski ¦ Hongaars
+Lituanien ¦ Lithuanian ¦ Lituano ¦ Litauisch ¦ Lituano ¦ Lituano ¦ Litewski ¦ Litouws
+Letton ¦ Latvian ¦ Letón ¦ Lettisch ¦ Lettone ¦ Letão ¦ Łotewski ¦ Lets
+Danois ¦ Danish ¦ Danés ¦ Dänisch ¦ Danese ¦ Dinamarquês ¦ Duński ¦ Deens
+Finnois ¦ Finnish ¦ Finés ¦ Finnisch ¦ Finlandese ¦ Finlandês ¦ Fiński ¦ Fins
+Islandais ¦ Icelandic ¦ Islandés ¦ Isländisch ¦ Islandese ¦ Islandês ¦ Islandzki ¦ IJslands
+Gallois ¦ Welsh ¦ Galés ¦ Walisisch ¦ Gallese ¦ Galês ¦ Walijski ¦ Welsh
+Maltais ¦ Maltese ¦ Maltés ¦ Maltesisch ¦ Maltese ¦ Maltês ¦ Maltański ¦ Maltees
+Arabe ¦ Arabic ¦ Árabe ¦ Arabisch ¦ Arabo ¦ Árabe ¦ Arabski ¦ Arabisch
+Géorgien ¦ Georgian ¦ Georgiano ¦ Georgisch ¦ Georgiano ¦ Georgiano ¦ Gruziński ¦ Georgisch
+# ── le nom court des espaces (sur leurs boutons) ──
+fine insécable ¦ thin no-break ¦ fino de no separación ¦ schmal geschützt ¦ fine non separabile ¦ fino não separável ¦ wąska nierozdzielająca ¦ smalle harde
+insécable ¦ no-break ¦ de no separación ¦ geschützt ¦ non separabile ¦ não separável ¦ nierozdzielająca ¦ harde
+ultrafine ¦ hair ¦ ultrafino ¦ haarfein ¦ ultrafine ¦ ultrafino ¦ włosowa ¦ haarfijn
+demi-cadratin ¦ en ¦ medio cuadratín ¦ Halbgeviert ¦ mezzo quadratone ¦ meia-risca ¦ półfiretowa ¦ en-spatie
+cadratin ¦ em ¦ cuadratín ¦ Geviert ¦ quadratone ¦ risca ¦ firetowa ¦ em-spatie
+chiffre ¦ figure ¦ cifra ¦ Ziffer ¦ cifra ¦ algarismo ¦ cyfrowa ¦ cijfer
+césure ¦ hyphenation ¦ división ¦ Trennung ¦ sillabazione ¦ hifenização ¦ dzielenie ¦ afbreking
+sans largeur ¦ zero width ¦ sin anchura ¦ ohne Breite ¦ senza larghezza ¦ sem largura ¦ bez szerokości ¦ zonder breedte
+gluon ¦ word joiner ¦ unión de palabras ¦ Wortverbinder ¦ unione di parole ¦ junção de palavras ¦ łącznik wyrazów ¦ woordverbinder
+# ── le nom des signes (au survol, pour la recherche) ──
+guillemet ouvrant ¦ opening quotation mark ¦ comilla de apertura ¦ öffnendes Anführungszeichen ¦ virgoletta di apertura ¦ aspa de abertura ¦ cudzysłów otwierający ¦ openend aanhalingsteken
+guillemet fermant ¦ closing quotation mark ¦ comilla de cierre ¦ schließendes Anführungszeichen ¦ virgoletta di chiusura ¦ aspa de fecho ¦ cudzysłów zamykający ¦ sluitend aanhalingsteken
+guillemet simple ouvrant ¦ single opening quotation mark ¦ comilla simple de apertura ¦ einfaches öffnendes Anführungszeichen ¦ virgoletta singola di apertura ¦ aspa simples de abertura ¦ pojedynczy cudzysłów otwierający ¦ enkel openend aanhalingsteken
+guillemet simple fermant ¦ single closing quotation mark ¦ comilla simple de cierre ¦ einfaches schließendes Anführungszeichen ¦ virgoletta singola di chiusura ¦ aspa simples de fecho ¦ pojedynczy cudzysłów zamykający ¦ enkel sluitend aanhalingsteken
+guillemet anglais ouvrant ¦ English opening quotation mark ¦ comilla inglesa de apertura ¦ englisches öffnendes Anführungszeichen ¦ virgoletta inglese di apertura ¦ aspa inglesa de abertura ¦ angielski cudzysłów otwierający ¦ Engels openend aanhalingsteken
+guillemet anglais fermant ¦ English closing quotation mark ¦ comilla inglesa de cierre ¦ englisches schließendes Anführungszeichen ¦ virgoletta inglese di chiusura ¦ aspa inglesa de fecho ¦ angielski cudzysłów zamykający ¦ Engels sluitend aanhalingsteken
+apostrophe ouvrante ¦ opening apostrophe ¦ apóstrofo de apertura ¦ öffnender Apostroph ¦ apostrofo di apertura ¦ apóstrofo de abertura ¦ apostrof otwierający ¦ openende apostrof
+apostrophe typographique ¦ typographic apostrophe ¦ apóstrofo tipográfico ¦ typografischer Apostroph ¦ apostrofo tipografico ¦ apóstrofo tipográfico ¦ apostrof typograficzny ¦ typografische apostrof
+guillemet allemand bas ¦ German low quotation mark ¦ comilla alemana baja ¦ deutsches unteres Anführungszeichen ¦ virgoletta tedesca bassa ¦ aspa alemã baixa ¦ niemiecki cudzysłów dolny ¦ Duits laag aanhalingsteken
+guillemet simple bas ¦ single low quotation mark ¦ comilla simple baja ¦ einfaches unteres Anführungszeichen ¦ virgoletta singola bassa ¦ aspa simples baixa ¦ pojedynczy cudzysłów dolny ¦ enkel laag aanhalingsteken
+tiret long (cadratin) ¦ em dash ¦ raya (guion largo) ¦ Geviertstrich ¦ lineetta lunga ¦ travessão ¦ pauza (długi myślnik) ¦ lang streepje (em-dash)
+tiret moyen (demi-cadratin) ¦ en dash ¦ semirraya ¦ Halbgeviertstrich ¦ trattino medio ¦ meia-risca ¦ półpauza ¦ half lang streepje (en-dash)
+trait d’union insécable ¦ non-breaking hyphen ¦ guion de no separación ¦ geschützter Bindestrich ¦ trattino non separabile ¦ hífen não separável ¦ łącznik nierozdzielający ¦ hard koppelteken
+points de suspension ¦ ellipsis ¦ puntos suspensivos ¦ Auslassungspunkte ¦ puntini di sospensione ¦ reticências ¦ wielokropek ¦ beletselteken
+point médian ¦ middle dot ¦ punto medio ¦ Mittelpunkt ¦ punto mediano ¦ ponto mediano ¦ kropka środkowa ¦ middelpunt
+puce ¦ bullet ¦ viñeta ¦ Aufzählungspunkt ¦ punto elenco ¦ marcador ¦ punktor ¦ opsommingsteken
+point de césure ¦ hyphenation point ¦ punto de división ¦ Trennpunkt ¦ punto di sillabazione ¦ ponto de hifenização ¦ punkt podziału ¦ afbreekpunt
+prime (minute, pied) ¦ prime (minute, foot) ¦ prima (minuto, pie) ¦ Strich (Minute, Fuß) ¦ primo (minuto, piede) ¦ plica (minuto, pé) ¦ prim (minuta, stopa) ¦ accent (minuut, voet)
+double prime (seconde, pouce) ¦ double prime (second, inch) ¦ doble prima (segundo, pulgada) ¦ Doppelstrich (Sekunde, Zoll) ¦ doppio primo (secondo, pollice) ¦ dupla plica (segundo, polegada) ¦ bis (sekunda, cal) ¦ dubbel accent (seconde, duim)
+pour mille ¦ per mille ¦ por mil ¦ Promille ¦ per mille ¦ por mil ¦ promil ¦ promille
+paragraphe (article) ¦ section sign ¦ párrafo (artículo) ¦ Paragraf ¦ paragrafo (articolo) ¦ parágrafo (artigo) ¦ paragraf ¦ paragraafteken
+pied-de-mouche (alinéa) ¦ pilcrow (paragraph) ¦ calderón (párrafo) ¦ Absatzzeichen ¦ piede di mosca (capoverso) ¦ pé-de-mosca (parágrafo) ¦ akapit (pilcrow) ¦ alineateken
+double croix (renvoi) ¦ double dagger (note) ¦ cruz doble (llamada) ¦ Doppelkreuz (Verweis) ¦ doppia croce (rimando) ¦ cruz dupla (chamada) ¦ podwójny krzyżyk (odsyłacz) ¦ dubbel kruis (verwijzing)
+a en exposant (ordinal) ¦ superscript a (ordinal) ¦ a volada (ordinal) ¦ hochgestelltes a (Ordinalzahl) ¦ a in apice (ordinale) ¦ a elevado (ordinal) ¦ a w indeksie (porządkowe) ¦ superscript a (rangtelwoord)
+o en exposant (ordinal) ¦ superscript o (ordinal) ¦ o volada (ordinal) ¦ hochgestelltes o (Ordinalzahl) ¦ o in apice (ordinale) ¦ o elevado (ordinal) ¦ o w indeksie (porządkowe) ¦ superscript o (rangtelwoord)
+un en exposant ¦ superscript one ¦ uno en superíndice ¦ hochgestellte Eins ¦ uno in apice ¦ um em expoente ¦ jedynka w indeksie górnym ¦ superscript één
+deux en exposant ¦ superscript two ¦ dos en superíndice ¦ hochgestellte Zwei ¦ due in apice ¦ dois em expoente ¦ dwójka w indeksie górnym ¦ superscript twee
+trois en exposant ¦ superscript three ¦ tres en superíndice ¦ hochgestellte Drei ¦ tre in apice ¦ três em expoente ¦ trójka w indeksie górnym ¦ superscript drie
+point d’interrogation renversé ¦ inverted question mark ¦ signo de interrogación de apertura ¦ umgekehrtes Fragezeichen ¦ punto interrogativo capovolto ¦ ponto de interrogação invertido ¦ odwrócony znak zapytania ¦ omgekeerd vraagteken
+point d’exclamation renversé ¦ inverted exclamation mark ¦ signo de exclamación de apertura ¦ umgekehrtes Ausrufezeichen ¦ punto esclamativo capovolto ¦ ponto de exclamação invertido ¦ odwrócony wykrzyknik ¦ omgekeerd uitroepteken
+et commercial (esperluette) ¦ ampersand ¦ et (ampersand) ¦ Und-Zeichen ¦ e commerciale ¦ e comercial ¦ ampersand ¦ ampersand (en-teken)
+union libre (séparés) ¦ free union (separated) ¦ unión libre (separados) ¦ freie Verbindung (getrennt) ¦ unione libera (separati) ¦ união de facto (separados) ¦ wolny związek (rozstani) ¦ vrije verbintenis (gescheiden)
+décédé (croix ombrée) ¦ died (shadowed cross) ¦ fallecido (cruz sombreada) ¦ gestorben (schattiertes Kreuz) ¦ deceduto (croce ombreggiata) ¦ falecido (cruz sombreada) ¦ zmarły (krzyż cieniowany) ¦ overleden (schaduwkruis)
+incinéré (urne) ¦ cremated (urn) ¦ incinerado (urna) ¦ eingeäschert (Urne) ¦ cremato (urna) ¦ cremado (urna) ¦ skremowany (urna) ¦ gecremeerd (urn)
+incertain ¦ uncertain ¦ incierto ¦ unsicher ¦ incerto ¦ incerto ¦ niepewne ¦ onzeker
+astérisme (séparation) ¦ asterism (separator) ¦ asterismo (separación) ¦ Asterismus (Trenner) ¦ asterismo (separazione) ¦ asterismo (separação) ¦ asteryzm (oddzielenie) ¦ asterisme (scheiding)
+croix de Malte (décoration) ¦ Maltese cross (decoration) ¦ cruz de Malta (condecoración) ¦ Malteserkreuz (Orden) ¦ croce di Malta (decorazione) ¦ cruz de Malta (condecoração) ¦ krzyż maltański (odznaczenie) ¦ Maltezer kruis (onderscheiding)
+fleur de lys (noblesse) ¦ fleur-de-lis (nobility) ¦ flor de lis (nobleza) ¦ Lilie (Adel) ¦ giglio (nobiltà) ¦ flor-de-lis (nobreza) ¦ lilia (szlachta) ¦ Franse lelie (adel)
+mineur, ouvrier ¦ miner, worker ¦ minero, obrero ¦ Bergmann, Arbeiter ¦ minatore, operaio ¦ mineiro, operário ¦ górnik, robotnik ¦ mijnwerker, arbeider
+fleur ¦ flower ¦ flor ¦ Blume ¦ fiore ¦ flor ¦ kwiat ¦ bloem
+fleur (contour) ¦ flower (outline) ¦ flor (contorno) ¦ Blume (Umriss) ¦ fiore (contorno) ¦ flor (contorno) ¦ kwiat (kontur) ¦ bloem (omtrek)
+fleuron (gauche) ¦ fleuron (left) ¦ florón (izquierda) ¦ Fleuron (links) ¦ fregio (sinistra) ¦ florão (esquerda) ¦ ozdobnik (lewy) ¦ fleuron (links)
+fleuron ¦ fleuron ¦ florón ¦ Fleuron ¦ fregio ¦ florão ¦ ozdobnik ¦ fleuron
+feuille fleuronnée ¦ floral heart ¦ hoja ornamental ¦ Blatt-Ornament ¦ foglia ornamentale ¦ folha ornamental ¦ liść ozdobny ¦ sierblad
+q barré (quod) ¦ barred q (quod) ¦ q barrada (quod) ¦ durchgestrichenes q (quod) ¦ q barrata (quod) ¦ q cortado (quod) ¦ przekreślone q (quod) ¦ doorgestreepte q (quod)
+con (abréviation) ¦ con (abbreviation) ¦ con (abreviatura) ¦ con (Abkürzung) ¦ con (abbreviazione) ¦ con (abreviatura) ¦ con (skrót) ¦ con (afkorting)
+us (abréviation) ¦ us (abbreviation) ¦ us (abreviatura) ¦ us (Abkürzung) ¦ us (abbreviazione) ¦ us (abreviatura) ¦ us (skrót) ¦ us (afkorting)
+t insulaire ¦ insular t ¦ t insular ¦ insulares t ¦ t insulare ¦ t insular ¦ t insularne ¦ insulaire t
+yogh ¦ yogh ¦ yogh ¦ Yogh ¦ yogh ¦ yogh ¦ jogh ¦ yogh
+thorn ¦ thorn ¦ thorn ¦ Thorn ¦ thorn ¦ thorn ¦ thorn ¦ thorn
+thorn (majuscule) ¦ thorn (capital) ¦ thorn (mayúscula) ¦ Thorn (Großbuchstabe) ¦ thorn (maiuscola) ¦ thorn (maiúscula) ¦ thorn (wielka) ¦ thorn (hoofdletter)
+eth ¦ eth ¦ eth ¦ Eth ¦ eth ¦ eth ¦ eth ¦ eth
+eth (majuscule) ¦ eth (capital) ¦ eth (mayúscula) ¦ Eth (Großbuchstabe) ¦ eth (maiuscola) ¦ eth (maiúscula) ¦ eth (wielka) ¦ eth (hoofdletter)
+a e liés (ex æquo) ¦ a e joined (ex æquo) ¦ a e ligadas (ex æquo) ¦ verbundenes a e (ex æquo) ¦ a e legate (ex æquo) ¦ a e ligados (ex æquo) ¦ złączone a e (ex æquo) ¦ verbonden a e (ex æquo)
+A E liés ¦ A E joined ¦ A E ligadas ¦ verbundenes A E ¦ A E legate ¦ A E ligados ¦ złączone A E ¦ verbonden A E
+o e liés (sœur, cœur) ¦ o e joined (sœur, cœur) ¦ o e ligadas (sœur, cœur) ¦ verbundenes o e (sœur, cœur) ¦ o e legate (sœur, cœur) ¦ o e ligados (sœur, cœur) ¦ złączone o e (sœur, cœur) ¦ verbonden o e (sœur, cœur)
+O E liés (Œuvre) ¦ O E joined (Œuvre) ¦ O E ligadas (Œuvre) ¦ verbundenes O E (Œuvre) ¦ O E legate (Œuvre) ¦ O E ligados (Œuvre) ¦ złączone O E (Œuvre) ¦ verbonden O E (Œuvre)
+r rond ¦ round r ¦ r redonda ¦ rundes r ¦ r tonda ¦ r redondo ¦ okrągłe r ¦ ronde r
+et (abréviation) ¦ et (abbreviation) ¦ et (abreviatura) ¦ et (Abkürzung) ¦ et (abbreviazione) ¦ et (abreviatura) ¦ et (skrót) ¦ et (afkorting)
+is (abréviation) ¦ is (abbreviation) ¦ is (abreviatura) ¦ is (Abkürzung) ¦ is (abbreviazione) ¦ is (abreviatura) ¦ is (skrót) ¦ is (afkorting)
+um (abréviation) ¦ um (abbreviation) ¦ um (abreviatura) ¦ um (Abkürzung) ¦ um (abbreviazione) ¦ um (abreviatura) ¦ um (skrót) ¦ um (afkorting)
+eszett (ss allemand) ¦ eszett (German ss) ¦ eszett (ss alemana) ¦ Eszett ¦ eszett (ss tedesca) ¦ eszett (ss alemão) ¦ eszett (niemieckie ss) ¦ ringel-s (Duitse ss)
+ligature ff ¦ ff ligature ¦ ligadura ff ¦ Ligatur ff ¦ legatura ff ¦ ligadura ff ¦ ligatura ff ¦ ligatuur ff
+ligature fi ¦ fi ligature ¦ ligadura fi ¦ Ligatur fi ¦ legatura fi ¦ ligadura fi ¦ ligatura fi ¦ ligatuur fi
+ligature fl ¦ fl ligature ¦ ligadura fl ¦ Ligatur fl ¦ legatura fl ¦ ligadura fl ¦ ligatura fl ¦ ligatuur fl
+ligature ffi ¦ ffi ligature ¦ ligadura ffi ¦ Ligatur ffi ¦ legatura ffi ¦ ligadura ffi ¦ ligatura ffi ¦ ligatuur ffi
+ligature ffl ¦ ffl ligature ¦ ligadura ffl ¦ Ligatur ffl ¦ legatura ffl ¦ ligadura ffl ¦ ligatura ffl ¦ ligatuur ffl
+ligature st longue ¦ long st ligature ¦ ligadura st larga ¦ Ligatur langes st ¦ legatura st lunga ¦ ligadura st longa ¦ ligatura długie st ¦ ligatuur lange st
+ligature st ¦ st ligature ¦ ligadura st ¦ Ligatur st ¦ legatura st ¦ ligadura st ¦ ligatura st ¦ ligatuur st
+euro ¦ euro ¦ euro ¦ Euro ¦ euro ¦ euro ¦ euro ¦ euro
+livre sterling ¦ pound sterling ¦ libra esterlina ¦ Pfund Sterling ¦ sterlina ¦ libra esterlina ¦ funt szterling ¦ pond sterling
+dollar ¦ dollar ¦ dólar ¦ Dollar ¦ dollaro ¦ dólar ¦ dolar ¦ dollar
+cent ¦ cent ¦ centavo ¦ Cent ¦ centesimo ¦ cêntimo ¦ cent ¦ cent
+yen ¦ yen ¦ yen ¦ Yen ¦ yen ¦ iene ¦ jen ¦ yen
+franc ¦ franc ¦ franco ¦ Franc ¦ franco ¦ franco ¦ frank ¦ frank
+livre (monnaie) ¦ pound (currency) ¦ libra (moneda) ¦ Pfund (Währung) ¦ lira (moneta) ¦ libra (moeda) ¦ funt (waluta) ¦ pond (munt)
+livre tournois ¦ livre tournois ¦ libra tornesa ¦ Livre tournois ¦ lira tornese ¦ libra tornesa ¦ liwr turoński ¦ livre tournois
+livre turque ¦ Turkish lira ¦ lira turca ¦ türkische Lira ¦ lira turca ¦ lira turca ¦ lira turecka ¦ Turkse lira
+roupie ¦ rupee ¦ rupia ¦ Rupie ¦ rupia ¦ rupia ¦ rupia ¦ roepie
+rouble ¦ rouble ¦ rublo ¦ Rubel ¦ rublo ¦ rublo ¦ rubel ¦ roebel
+un demi ¦ one half ¦ un medio ¦ ein Halb ¦ un mezzo ¦ um meio ¦ jedna druga ¦ een half
+un tiers ¦ one third ¦ un tercio ¦ ein Drittel ¦ un terzo ¦ um terço ¦ jedna trzecia ¦ een derde
+deux tiers ¦ two thirds ¦ dos tercios ¦ zwei Drittel ¦ due terzi ¦ dois terços ¦ dwie trzecie ¦ twee derde
+trois quarts ¦ three quarters ¦ tres cuartos ¦ drei Viertel ¦ tre quarti ¦ três quartos ¦ trzy czwarte ¦ driekwart
+un huitième ¦ one eighth ¦ un octavo ¦ ein Achtel ¦ un ottavo ¦ um oitavo ¦ jedna ósma ¦ een achtste
+trois huitièmes ¦ three eighths ¦ tres octavos ¦ drei Achtel ¦ tre ottavi ¦ três oitavos ¦ trzy ósme ¦ drie achtste
+cinq huitièmes ¦ five eighths ¦ cinco octavos ¦ fünf Achtel ¦ cinque ottavi ¦ cinco oitavos ¦ pięć ósmych ¦ vijf achtste
+sept huitièmes ¦ seven eighths ¦ siete octavos ¦ sieben Achtel ¦ sette ottavi ¦ sete oitavos ¦ siedem ósmych ¦ zeven achtste
+copyright ¦ copyright ¦ copyright ¦ Copyright ¦ copyright ¦ copyright ¦ prawa autorskie ¦ copyright
+marque déposée ¦ registered trademark ¦ marca registrada ¦ eingetragene Marke ¦ marchio registrato ¦ marca registada ¦ znak zastrzeżony ¦ gedeponeerd merk
+marque (trade mark) ¦ trade mark ¦ marca (trade mark) ¦ Marke (Trademark) ¦ marchio (trade mark) ¦ marca (trade mark) ¦ znak towarowy ¦ handelsmerk
+droits d’un enregistrement ¦ sound recording copyright ¦ derechos de una grabación ¦ Rechte an einer Aufnahme ¦ diritti di una registrazione ¦ direitos de uma gravação ¦ prawa do nagrania ¦ rechten op een opname
+marque de service ¦ service mark ¦ marca de servicio ¦ Dienstleistungsmarke ¦ marchio di servizio ¦ marca de serviço ¦ znak usługowy ¦ dienstmerk
+coche ¦ check mark ¦ marca de verificación ¦ Häkchen ¦ segno di spunta ¦ visto ¦ ptaszek ¦ vinkje
+coche épaisse ¦ heavy check mark ¦ marca de verificación gruesa ¦ dickes Häkchen ¦ spunta spessa ¦ visto grosso ¦ gruby ptaszek ¦ dik vinkje
+croix (non) ¦ cross (no) ¦ aspa (no) ¦ Kreuz (nein) ¦ croce (no) ¦ cruz (não) ¦ krzyżyk (nie) ¦ kruisje (nee)
+croix épaisse ¦ heavy cross ¦ aspa gruesa ¦ dickes Kreuz ¦ croce spessa ¦ cruz grossa ¦ gruby krzyżyk ¦ dik kruisje
+étoile pleine ¦ filled star ¦ estrella llena ¦ gefüllter Stern ¦ stella piena ¦ estrela cheia ¦ pełna gwiazdka ¦ volle ster
+étoile vide ¦ empty star ¦ estrella vacía ¦ leerer Stern ¦ stella vuota ¦ estrela vazia ¦ pusta gwiazdka ¦ lege ster
+étoile à quatre branches ¦ four-pointed star ¦ estrella de cuatro puntas ¦ vierzackiger Stern ¦ stella a quattro punte ¦ estrela de quatro pontas ¦ gwiazdka czteroramienna ¦ vierpuntige ster
+losange plein ¦ filled diamond ¦ rombo lleno ¦ gefüllte Raute ¦ rombo pieno ¦ losango cheio ¦ pełny romb ¦ volle ruit
+losange vide ¦ empty diamond ¦ rombo vacío ¦ leere Raute ¦ rombo vuoto ¦ losango vazio ¦ pusty romb ¦ lege ruit
+carré plein ¦ filled square ¦ cuadrado lleno ¦ gefülltes Quadrat ¦ quadrato pieno ¦ quadrado cheio ¦ pełny kwadrat ¦ vol vierkant
+carré vide ¦ empty square ¦ cuadrado vacío ¦ leeres Quadrat ¦ quadrato vuoto ¦ quadrado vazio ¦ pusty kwadrat ¦ leeg vierkant
+triangle plein ¦ filled triangle ¦ triángulo lleno ¦ gefülltes Dreieck ¦ triangolo pieno ¦ triângulo cheio ¦ pełny trójkąt ¦ volle driehoek
+triangle vide ¦ empty triangle ¦ triángulo vacío ¦ leeres Dreieck ¦ triangolo vuoto ¦ triângulo vazio ¦ pusty trójkąt ¦ lege driehoek
+rond plein ¦ filled circle ¦ círculo lleno ¦ gefüllter Kreis ¦ cerchio pieno ¦ círculo cheio ¦ pełne koło ¦ volle cirkel
+rond vide ¦ empty circle ¦ círculo vacío ¦ leerer Kreis ¦ cerchio vuoto ¦ círculo vazio ¦ puste koło ¦ lege cirkel
+rond pointé ¦ dotted circle ¦ círculo con punto ¦ Kreis mit Punkt ¦ cerchio con punto ¦ círculo com ponto ¦ koło z kropką ¦ cirkel met punt
+pique ¦ spade ¦ pica ¦ Pik ¦ picche ¦ espadas ¦ pik ¦ schoppen
+trèfle ¦ club ¦ trébol ¦ Kreuz ¦ fiori ¦ paus ¦ trefl ¦ klaveren
+cœur ¦ heart ¦ corazón ¦ Herz ¦ cuori ¦ copas ¦ kier ¦ harten
+carreau ¦ diamond ¦ diamante ¦ Karo ¦ quadri ¦ ouros ¦ karo ¦ ruiten
+note de musique ¦ musical note ¦ nota musical ¦ Musiknote ¦ nota musicale ¦ nota musical ¦ nuta ¦ muzieknoot
+notes de musique ¦ musical notes ¦ notas musicales ¦ Musiknoten ¦ note musicali ¦ notas musicais ¦ nuty ¦ muzieknoten
+soleil ¦ sun ¦ sol ¦ Sonne ¦ sole ¦ sol ¦ słońce ¦ zon
+nuage ¦ cloud ¦ nube ¦ Wolke ¦ nuvola ¦ nuvem ¦ chmura ¦ wolk
+parapluie ¦ umbrella ¦ paraguas ¦ Regenschirm ¦ ombrello ¦ guarda-chuva ¦ parasol ¦ paraplu
+téléphone ¦ telephone ¦ teléfono ¦ Telefon ¦ telefono ¦ telefone ¦ telefon ¦ telefoon
+ciseaux ¦ scissors ¦ tijeras ¦ Schere ¦ forbici ¦ tesoura ¦ nożyczki ¦ schaar
+crayon ¦ pencil ¦ lápiz ¦ Bleistift ¦ matita ¦ lápis ¦ ołówek ¦ potlood
+main qui écrit ¦ writing hand ¦ mano que escribe ¦ schreibende Hand ¦ mano che scrive ¦ mão a escrever ¦ pisząca dłoń ¦ schrijvende hand
+touche Commande ¦ Command key ¦ tecla Comando ¦ Befehlstaste ¦ tasto Comando ¦ tecla Comando ¦ klawisz Command ¦ Command-toets
+touche Option ¦ Option key ¦ tecla Opción ¦ Wahltaste ¦ tasto Opzione ¦ tecla Opção ¦ klawisz Option ¦ Option-toets
+touche Maj ¦ Shift key ¦ tecla Mayús ¦ Umschalttaste ¦ tasto Maiusc ¦ tecla Shift ¦ klawisz Shift ¦ Shift-toets
+touche Entrée ¦ Enter key ¦ tecla Intro ¦ Eingabetaste ¦ tasto Invio ¦ tecla Enter ¦ klawisz Enter ¦ Enter-toets
+drapeau vide ¦ empty flag ¦ bandera vacía ¦ leere Fahne ¦ bandiera vuota ¦ bandeira vazia ¦ pusta flaga ¦ lege vlag
+case vide ¦ empty box ¦ casilla vacía ¦ leeres Kästchen ¦ casella vuota ¦ caixa vazia ¦ puste pole ¦ leeg vakje
+case cochée ¦ ticked box ¦ casilla marcada ¦ angekreuztes Kästchen ¦ casella spuntata ¦ caixa assinalada ¦ zaznaczone pole ¦ aangevinkt vakje
+case barrée ¦ crossed box ¦ casilla tachada ¦ durchgestrichenes Kästchen ¦ casella barrata ¦ caixa riscada ¦ przekreślone pole ¦ doorgekruist vakje
+flèche gauche ¦ left arrow ¦ flecha izquierda ¦ Pfeil nach links ¦ freccia sinistra ¦ seta para a esquerda ¦ strzałka w lewo ¦ pijl naar links
+flèche haut ¦ up arrow ¦ flecha arriba ¦ Pfeil nach oben ¦ freccia su ¦ seta para cima ¦ strzałka w górę ¦ pijl omhoog
+flèche droite ¦ right arrow ¦ flecha derecha ¦ Pfeil nach rechts ¦ freccia destra ¦ seta para a direita ¦ strzałka w prawo ¦ pijl naar rechts
+flèche bas ¦ down arrow ¦ flecha abajo ¦ Pfeil nach unten ¦ freccia giù ¦ seta para baixo ¦ strzałka w dół ¦ pijl omlaag
+flèche double ¦ double arrow ¦ flecha doble ¦ Doppelpfeil ¦ freccia doppia ¦ seta dupla ¦ podwójna strzałka ¦ dubbele pijl
+flèche haut et bas ¦ up-down arrow ¦ flecha arriba y abajo ¦ Pfeil nach oben und unten ¦ freccia su e giù ¦ seta para cima e para baixo ¦ strzałka w górę i w dół ¦ pijl omhoog en omlaag
+flèche double gauche ¦ double left arrow ¦ flecha doble izquierda ¦ Doppelpfeil nach links ¦ doppia freccia sinistra ¦ seta dupla para a esquerda ¦ podwójna strzałka w lewo ¦ dubbele pijl naar links
+flèche double droite (donc) ¦ double right arrow (therefore) ¦ flecha doble derecha (por tanto) ¦ Doppelpfeil nach rechts (folglich) ¦ doppia freccia destra (quindi) ¦ seta dupla para a direita (portanto) ¦ podwójna strzałka w prawo (zatem) ¦ dubbele pijl naar rechts (dus)
+équivalent ¦ equivalent ¦ equivalente ¦ äquivalent ¦ equivalente ¦ equivalente ¦ równoważne ¦ equivalent
+flèche épaisse ¦ heavy arrow ¦ flecha gruesa ¦ dicker Pfeil ¦ freccia spessa ¦ seta grossa ¦ gruba strzałka ¦ dikke pijl
+retour ¦ return ¦ retorno ¦ zurück ¦ ritorno ¦ retorno ¦ powrót ¦ terug
+renvoi ¦ referral ¦ remisión ¦ Verweis ¦ rimando ¦ remissão ¦ odesłanie ¦ verwijzing
+tourner à gauche ¦ turn left ¦ girar a la izquierda ¦ nach links drehen ¦ ruota a sinistra ¦ rodar para a esquerda ¦ obrót w lewo ¦ links draaien
+tourner à droite ¦ turn right ¦ girar a la derecha ¦ nach rechts drehen ¦ ruota a destra ¦ rodar para a direita ¦ obrót w prawo ¦ rechts draaien
+plus ou moins ¦ plus or minus ¦ más o menos ¦ plus minus ¦ più o meno ¦ mais ou menos ¦ plus minus ¦ plus of min
+multiplié par ¦ multiplied by ¦ multiplicado por ¦ mal ¦ moltiplicato per ¦ multiplicado por ¦ razy ¦ maal
+divisé par ¦ divided by ¦ dividido por ¦ geteilt durch ¦ diviso per ¦ dividido por ¦ podzielone przez ¦ gedeeld door
+moins ¦ minus ¦ menos ¦ minus ¦ meno ¦ menos ¦ minus ¦ min
+différent de ¦ not equal to ¦ distinto de ¦ ungleich ¦ diverso da ¦ diferente de ¦ różne od ¦ niet gelijk aan
+inférieur ou égal ¦ less than or equal ¦ menor o igual ¦ kleiner oder gleich ¦ minore o uguale ¦ menor ou igual ¦ mniejsze lub równe ¦ kleiner dan of gelijk
+supérieur ou égal ¦ greater than or equal ¦ mayor o igual ¦ größer oder gleich ¦ maggiore o uguale ¦ maior ou igual ¦ większe lub równe ¦ groter dan of gelijk
+racine carrée ¦ square root ¦ raíz cuadrada ¦ Quadratwurzel ¦ radice quadrata ¦ raiz quadrada ¦ pierwiastek kwadratowy ¦ vierkantswortel
+somme ¦ sum ¦ suma ¦ Summe ¦ somma ¦ soma ¦ suma ¦ som
+produit ¦ product ¦ producto ¦ Produkt ¦ prodotto ¦ produto ¦ iloczyn ¦ product
+intégrale ¦ integral ¦ integral ¦ Integral ¦ integrale ¦ integral ¦ całka ¦ integraal
+dérivée partielle ¦ partial derivative ¦ derivada parcial ¦ partielle Ableitung ¦ derivata parziale ¦ derivada parcial ¦ pochodna cząstkowa ¦ partiële afgeleide
+delta (différence) ¦ delta (difference) ¦ delta (diferencia) ¦ Delta (Differenz) ¦ delta (differenza) ¦ delta (diferença) ¦ delta (różnica) ¦ delta (verschil)
+appartient à ¦ belongs to ¦ pertenece a ¦ Element von ¦ appartiene a ¦ pertence a ¦ należy do ¦ behoort tot
+n’appartient pas à ¦ does not belong to ¦ no pertenece a ¦ kein Element von ¦ non appartiene a ¦ não pertence a ¦ nie należy do ¦ behoort niet tot
+intersection ¦ intersection ¦ intersección ¦ Schnittmenge ¦ intersezione ¦ interseção ¦ przecięcie ¦ doorsnede
+union ¦ union ¦ unión ¦ Vereinigung ¦ unione ¦ união ¦ suma zbiorów ¦ vereniging
+inclus dans ¦ subset of ¦ incluido en ¦ Teilmenge von ¦ incluso in ¦ contido em ¦ zawiera się w ¦ deelverzameling van
+pour tout ¦ for all ¦ para todo ¦ für alle ¦ per ogni ¦ para todo ¦ dla każdego ¦ voor alle
+il existe ¦ there exists ¦ existe ¦ es gibt ¦ esiste ¦ existe ¦ istnieje ¦ er bestaat
+ensemble vide ¦ empty set ¦ conjunto vacío ¦ leere Menge ¦ insieme vuoto ¦ conjunto vazio ¦ zbiór pusty ¦ lege verzameling
+et (logique) ¦ and (logic) ¦ y (lógico) ¦ und (Logik) ¦ e (logico) ¦ e (lógico) ¦ i (logiczne) ¦ en (logica)
+ou (logique) ¦ or (logic) ¦ o (lógico) ¦ oder (Logik) ¦ o (logico) ¦ ou (lógico) ¦ lub (logiczne) ¦ of (logica)
+donc ¦ therefore ¦ por tanto ¦ folglich ¦ quindi ¦ portanto ¦ zatem ¦ dus
+parce que ¦ because ¦ porque ¦ weil ¦ perché ¦ porque ¦ ponieważ ¦ omdat
+micro ¦ micro ¦ micro ¦ Mikro ¦ micro ¦ micro ¦ mikro ¦ micro
+pi ¦ pi ¦ pi ¦ Pi ¦ pi greco ¦ pi ¦ pi ¦ pi
+oméga (ohm) ¦ omega (ohm) ¦ omega (ohmio) ¦ Omega (Ohm) ¦ omega (ohm) ¦ ómega (ohm) ¦ omega (om) ¦ omega (ohm)
+un en chiffre romain ¦ Roman numeral one ¦ uno en número romano ¦ römische Eins ¦ uno in numero romano ¦ um em numeração romana ¦ jeden w cyfrach rzymskich ¦ Romeins cijfer één
+deux en chiffres romains ¦ Roman numeral two ¦ dos en números romanos ¦ römische Zwei ¦ due in numeri romani ¦ dois em numeração romana ¦ dwa w cyfrach rzymskich ¦ Romeins cijfer twee
+trois en chiffres romains ¦ Roman numeral three ¦ tres en números romanos ¦ römische Drei ¦ tre in numeri romani ¦ três em numeração romana ¦ trzy w cyfrach rzymskich ¦ Romeins cijfer drie
+quatre en chiffres romains ¦ Roman numeral four ¦ cuatro en números romanos ¦ römische Vier ¦ quattro in numeri romani ¦ quatro em numeração romana ¦ cztery w cyfrach rzymskich ¦ Romeins cijfer vier
+cinq en chiffre romain ¦ Roman numeral five ¦ cinco en número romano ¦ römische Fünf ¦ cinque in numero romano ¦ cinco em numeração romana ¦ pięć w cyfrach rzymskich ¦ Romeins cijfer vijf
+dix en chiffre romain ¦ Roman numeral ten ¦ diez en número romano ¦ römische Zehn ¦ dieci in numero romano ¦ dez em numeração romana ¦ dziesięć w cyfrach rzymskich ¦ Romeins cijfer tien
+cinquante en chiffre romain ¦ Roman numeral fifty ¦ cincuenta en número romano ¦ römische Fünfzig ¦ cinquanta in numero romano ¦ cinquenta em numeração romana ¦ pięćdziesiąt w cyfrach rzymskich ¦ Romeins cijfer vijftig
+cent en chiffre romain ¦ Roman numeral one hundred ¦ cien en número romano ¦ römische Hundert ¦ cento in numero romano ¦ cem em numeração romana ¦ sto w cyfrach rzymskich ¦ Romeins cijfer honderd
+cinq cents en chiffre romain ¦ Roman numeral five hundred ¦ quinientos en número romano ¦ römische Fünfhundert ¦ cinquecento in numero romano ¦ quinhentos em numeração romana ¦ pięćset w cyfrach rzymskich ¦ Romeins cijfer vijfhonderd
+mille en chiffre romain ¦ Roman numeral one thousand ¦ mil en número romano ¦ römische Tausend ¦ mille in numero romano ¦ mil em numeração romana ¦ tysiąc w cyfrach rzymskich ¦ Romeins cijfer duizend
+espace ultrafine ¦ hair space ¦ espacio ultrafino ¦ Haarspatium ¦ spazio ultrafine ¦ espaço ultrafino ¦ spacja włosowa ¦ haarspatie
+espace demi-cadratin ¦ en space ¦ espacio de medio cuadratín ¦ Halbgeviert-Leerzeichen ¦ spazio mezzo quadratone ¦ espaço de meia-risca ¦ spacja półfiretowa ¦ en-spatie
+espace cadratin ¦ em space ¦ espacio de cuadratín ¦ Geviert-Leerzeichen ¦ spazio quadratone ¦ espaço de risca ¦ spacja firetowa ¦ em-spatie
+espace de chiffre ¦ figure space ¦ espacio de cifra ¦ Ziffernleerzeichen ¦ spazio cifra ¦ espaço de algarismo ¦ spacja cyfrowa ¦ cijferspatie
+espace sans largeur (coupure permise) ¦ zero-width space (break allowed) ¦ espacio sin anchura (corte permitido) ¦ Leerzeichen ohne Breite (Umbruch erlaubt) ¦ spazio senza larghezza (a capo permesso) ¦ espaço sem largura (quebra permitida) ¦ spacja bez szerokości (podział dozwolony) ¦ spatie zonder breedte (afbreken toegestaan)
+gluon (jamais de coupure) ¦ word joiner (never a break) ¦ unión de palabras (nunca un corte) ¦ Wortverbinder (nie ein Umbruch) ¦ unione di parole (mai un a capo) ¦ junção de palavras (nunca uma quebra) ¦ łącznik wyrazów (nigdy podział) ¦ woordverbinder (nooit afbreken)
+passage manquant ou coupé ¦ missing or cut passage ¦ pasaje que falta o cortado ¦ fehlende oder gekürzte Stelle ¦ passo mancante o tagliato ¦ passagem em falta ou cortada ¦ brakujący lub ucięty fragment ¦ ontbrekende of ingekorte passage
+écrit ainsi (faute de l’acte) ¦ written thus (error in the record) ¦ escrito así (error del acta) ¦ so geschrieben (Fehler der Urkunde) ¦ scritto così (errore dell’atto) ¦ escrito assim (erro do registo) ¦ tak napisane (błąd aktu) ¦ zo geschreven (fout in de akte)
+mot raturé ¦ crossed-out word ¦ palabra tachada ¦ gestrichenes Wort ¦ parola cancellata ¦ palavra rasurada ¦ skreślone słowo ¦ doorgehaald woord
+espace laissé en blanc ¦ space left blank ¦ espacio dejado en blanco ¦ leer gelassene Stelle ¦ spazio lasciato in bianco ¦ espaço deixado em branco ¦ miejsce pozostawione puste ¦ leeg gelaten ruimte
+début d’un mot restitué ¦ start of a restored word ¦ inicio de una palabra restituida ¦ Anfang eines ergänzten Wortes ¦ inizio di una parola ricostruita ¦ início de uma palavra restituída ¦ początek uzupełnionego słowa ¦ begin van een aangevuld woord
+fin d’un mot restitué ¦ end of a restored word ¦ fin de una palabra restituida ¦ Ende eines ergänzten Wortes ¦ fine di una parola ricostruita ¦ fim de uma palavra restituída ¦ koniec uzupełnionego słowa ¦ einde van een aangevuld woord
+ajout au-dessus de la ligne ¦ addition above the line ¦ añadido encima de la línea ¦ Einfügung über der Zeile ¦ aggiunta sopra la riga ¦ acrescento acima da linha ¦ dopisek nad wierszem ¦ toevoeging boven de regel
+fin de page ¦ end of page ¦ fin de página ¦ Seitenende ¦ fine pagina ¦ fim de página ¦ koniec strony ¦ einde van de pagina
+livre (poids) ¦ pound (weight) ¦ libra (peso) ¦ Pfund (Gewicht) ¦ libbra (peso) ¦ libra (peso) ¦ funt (waga) ¦ pond (gewicht)
+once ¦ ounce ¦ onza ¦ Unze ¦ oncia ¦ onça ¦ uncja ¦ ons
+drachme (gros) · j (jour) ¦ drachm (gros) · zh (as in measure) ¦ dracma (gros) · j francesa (jour) ¦ Drachme (Gros) · j wie in Journal ¦ dramma (grosso) · j francese (jour) ¦ dracma (grosso) · j (já) ¦ drachma (gros) · ż (żaba) ¦ drachme (gros) · zj (journaal)
+scrupule ¦ scruple ¦ escrúpulo ¦ Skrupel ¦ scrupolo ¦ escrópulo ¦ skrupuł ¦ scrupel
+livres, sous, deniers ¦ livres, sous, deniers ¦ libras, sueldos, dineros ¦ Livres, Sous, Deniers ¦ lire, soldi, denari ¦ libras, soldos, dinheiros ¦ liwry, su, denary ¦ livres, sous, deniers
+s en exposant (sou) ¦ superscript s (sou) ¦ s en superíndice (sueldo) ¦ hochgestelltes s (Sou) ¦ s in apice (soldo) ¦ s em expoente (soldo) ¦ s w indeksie (su) ¦ superscript s (sou)
+d en exposant (denier) ¦ superscript d (denier) ¦ d en superíndice (dinero) ¦ hochgestelltes d (Denier) ¦ d in apice (denaro) ¦ d em expoente (dinheiro) ¦ d w indeksie (denar) ¦ superscript d (denier)
+t en exposant (toise) ¦ superscript t (toise) ¦ t en superíndice (toesa) ¦ hochgestelltes t (Klafter) ¦ t in apice (tesa) ¦ t em expoente (toesa) ¦ t w indeksie (sążeń) ¦ superscript t (vadem)
+ch (chat) ¦ sh (as in shoe) ¦ ch francesa (chat) ¦ sch (Schuh) ¦ sc (scena) ¦ ch (chá) ¦ sz (szum) ¦ sj (sjaal)
+è (mère) ¦ open e (as in bed) ¦ e abierta (mère) ¦ offenes e (Bett) ¦ e aperta (bene) ¦ e aberto (pé) ¦ otwarte e (ten) ¦ open e (bed)
+o ouvert (porte) ¦ open o (as in lot) ¦ o abierta (porte) ¦ offenes o (Sonne) ¦ o aperta (porta) ¦ o aberto (pó) ¦ otwarte o (kot) ¦ open o (pot)
+e muet (le) ¦ schwa (silent e) ¦ e muda (schwa) ¦ Schwa (stummes e) ¦ e muta (schwa) ¦ e mudo (schwa) ¦ szwa (nieme e) ¦ sjwa (stomme e)
+ng (parking) ¦ ng (as in sing) ¦ ng (parking) ¦ ng (singen) ¦ ng (parking) ¦ ng (parking) ¦ ng (parking) ¦ ng (zingen)
+gn (agneau) ¦ ny (as in canyon) ¦ ñ (niño) ¦ nj (Champagner) ¦ gn (gnocchi) ¦ nh (vinho) ¦ ń (koń) ¦ nj (oranje)
+r français ¦ French r ¦ r francesa ¦ französisches r ¦ r francese ¦ r francês ¦ francuskie r ¦ Franse r
+voyelle longue ¦ long vowel ¦ vocal larga ¦ langer Vokal ¦ vocale lunga ¦ vogal longa ¦ samogłoska długa ¦ lange klinker
+an (blanc) ¦ nasal an (blanc) ¦ an nasal (blanc) ¦ nasales an (blanc) ¦ an nasale (blanc) ¦ an nasal (branco) ¦ nosowe an (blanc) ¦ nasale an (blanc)
+in (vin) ¦ nasal in (vin) ¦ in nasal (vin) ¦ nasales in (vin) ¦ in nasale (vin) ¦ in nasal (vinho) ¦ nosowe in (vin) ¦ nasale in (vin)
+on (bon) ¦ nasal on (bon) ¦ on nasal (bon) ¦ nasales on (bon) ¦ on nasale (bon) ¦ on nasal (bom) ¦ nosowe on (bon) ¦ nasale on (bon)
+un (brun) ¦ nasal un (brun) ¦ un nasal (brun) ¦ nasales un (brun) ¦ un nasale (brun) ¦ un nasal (brun) ¦ nosowe un (brun) ¦ nasale un (brun)
+eu fermé (feu) ¦ closed eu (feu) ¦ eu cerrada (feu) ¦ geschlossenes ö (schön) ¦ eu chiusa (feu) ¦ eu fechado (feu) ¦ zamknięte eu (feu) ¦ gesloten eu (neus)
+eu ouvert (peur) ¦ open eu (peur) ¦ eu abierta (peur) ¦ offenes ö (Hölle) ¦ eu aperta (peur) ¦ eu aberto (peur) ¦ otwarte eu (peur) ¦ open eu (peur)
+u de huit ¦ u of huit ¦ u de huit ¦ ü wie in huit ¦ u di huit ¦ u de huit ¦ u jak w huit ¦ u van huit
+a de pâte ¦ a of pâte (back a) ¦ a de pâte (a posterior) ¦ dunkles a (pâte) ¦ a di pâte (a posteriore) ¦ a de pâte (a posterior) ¦ a jak w pâte (tylne) ¦ a van pâte (achterste a)
+l mouillé ¦ palatal l ¦ ll (elle) ¦ mouilliertes l ¦ gl (figlio) ¦ lh (filho) ¦ miękkie l ¦ palatale l
+th anglais (think) ¦ th (as in think) ¦ z castellana (think) ¦ englisches th (think) ¦ th inglese (think) ¦ th inglês (think) ¦ angielskie th (think) ¦ Engelse th (think)
+coup de glotte ¦ glottal stop ¦ oclusión glotal ¦ Knacklaut ¦ colpo di glottide ¦ oclusiva glotal ¦ zwarcie krtaniowe ¦ glottisslag
+accent tonique ¦ primary stress ¦ acento tónico ¦ Hauptbetonung ¦ accento tonico ¦ acento tónico ¦ akcent główny ¦ hoofdklemtoon
+accent secondaire ¦ secondary stress ¦ acento secundario ¦ Nebenbetonung ¦ accento secondario ¦ acento secundário ¦ akcent poboczny ¦ bijklemtoon
+coupure de syllabe ¦ syllable break ¦ separación de sílabas ¦ Silbengrenze ¦ divisione in sillabe ¦ divisão silábica ¦ granica sylaby ¦ lettergreepgrens
+branche (au milieu) ¦ branch (middle) ¦ rama (en medio) ¦ Zweig (in der Mitte) ¦ ramo (in mezzo) ¦ ramo (no meio) ¦ gałąź (w środku) ¦ tak (in het midden)
+branche (la dernière) ¦ branch (the last one) ¦ rama (la última) ¦ Zweig (der letzte) ¦ ramo (l’ultimo) ¦ ramo (o último) ¦ gałąź (ostatnia) ¦ tak (de laatste)
+suite de la branche ¦ branch continues ¦ continuación de la rama ¦ Fortsetzung des Zweigs ¦ continuazione del ramo ¦ continuação do ramo ¦ ciąg dalszy gałęzi ¦ vervolg van de tak
+embranchement ¦ fork ¦ bifurcación ¦ Abzweigung ¦ diramazione ¦ bifurcação ¦ rozgałęzienie ¦ vertakking
+coin (dernière branche) ¦ corner (last branch) ¦ esquina (última rama) ¦ Ecke (letzter Zweig) ¦ angolo (ultimo ramo) ¦ canto (último ramo) ¦ narożnik (ostatnia gałąź) ¦ hoek (laatste tak)
+trait vertical ¦ vertical line ¦ línea vertical ¦ senkrechter Strich ¦ linea verticale ¦ traço vertical ¦ kreska pionowa ¦ verticale lijn
+trait horizontal ¦ horizontal line ¦ línea horizontal ¦ waagerechter Strich ¦ linea orizzontale ¦ traço horizontal ¦ kreska pozioma ¦ horizontale lijn
+T vers le bas ¦ T pointing down ¦ T hacia abajo ¦ T nach unten ¦ T verso il basso ¦ T para baixo ¦ T w dół ¦ T naar beneden
+T vers le haut ¦ T pointing up ¦ T hacia arriba ¦ T nach oben ¦ T verso l’alto ¦ T para cima ¦ T w górę ¦ T naar boven
+coin en haut à droite ¦ top right corner ¦ esquina superior derecha ¦ Ecke oben rechts ¦ angolo in alto a destra ¦ canto superior direito ¦ narożnik prawy górny ¦ hoek rechtsboven
+coin en haut à gauche ¦ top left corner ¦ esquina superior izquierda ¦ Ecke oben links ¦ angolo in alto a sinistra ¦ canto superior esquerdo ¦ narożnik lewy górny ¦ hoek linksboven
+coin en bas à droite ¦ bottom right corner ¦ esquina inferior derecha ¦ Ecke unten rechts ¦ angolo in basso a destra ¦ canto inferior direito ¦ narożnik prawy dolny ¦ hoek rechtsonder
+croix de traits ¦ line cross ¦ cruce de líneas ¦ Linienkreuz ¦ incrocio di linee ¦ cruzamento de traços ¦ skrzyżowanie kresek ¦ lijnkruising
+coin arrondi en haut ¦ rounded top corner ¦ esquina redondeada arriba ¦ abgerundete Ecke oben ¦ angolo arrotondato in alto ¦ canto arredondado em cima ¦ zaokrąglony narożnik u góry ¦ afgeronde hoek boven
+coin arrondi en bas ¦ rounded bottom corner ¦ esquina redondeada abajo ¦ abgerundete Ecke unten ¦ angolo arrotondato in basso ¦ canto arredondado em baixo ¦ zaokrąglony narożnik u dołu ¦ afgeronde hoek onder
+coin arrondi à droite ¦ rounded right corner ¦ esquina redondeada a la derecha ¦ abgerundete Ecke rechts ¦ angolo arrotondato a destra ¦ canto arredondado à direita ¦ zaokrąglony narożnik z prawej ¦ afgeronde hoek rechts
+coin arrondi en bas à droite ¦ rounded bottom right corner ¦ esquina redondeada abajo a la derecha ¦ abgerundete Ecke unten rechts ¦ angolo arrotondato in basso a destra ¦ canto arredondado em baixo à direita ¦ zaokrąglony narożnik prawy dolny ¦ afgeronde hoek rechtsonder
+trait épais ¦ heavy line ¦ línea gruesa ¦ dicker Strich ¦ linea spessa ¦ traço grosso ¦ gruba kreska ¦ dikke lijn
+trait vertical épais ¦ heavy vertical line ¦ línea vertical gruesa ¦ dicker senkrechter Strich ¦ linea verticale spessa ¦ traço vertical grosso ¦ gruba kreska pionowa ¦ dikke verticale lijn
+trait double ¦ double line ¦ línea doble ¦ Doppelstrich ¦ linea doppia ¦ traço duplo ¦ podwójna kreska ¦ dubbele lijn
+trait vertical double ¦ double vertical line ¦ línea vertical doble ¦ senkrechter Doppelstrich ¦ linea verticale doppia ¦ traço vertical duplo ¦ podwójna kreska pionowa ¦ dubbele verticale lijn
+Mademoiselle ¦ Miss ¦ Señorita ¦ Fräulein ¦ Signorina ¦ Menina ¦ Panna ¦ Juffrouw
+Sieur ¦ Sieur (Mister) ¦ Señor (sieur) ¦ Herr (Sieur) ¦ Signore (sieur) ¦ Senhor (sieur) ¦ Pan (sieur) ¦ Heer (sieur)
+Sainte ¦ Saint (female) ¦ Santa ¦ Heilige ¦ Santa ¦ Santa ¦ Święta ¦ Heilige (vrouw)
+Veuve ¦ Widow ¦ Viuda ¦ Witwe ¦ Vedova ¦ Viúva ¦ Wdowa ¦ Weduwe
+Monseigneur ¦ Monsignor ¦ Monseñor ¦ Monsignore ¦ Monsignore ¦ Monsenhor ¦ Monsignore ¦ Monseigneur
+Demoiselle ¦ Damsel ¦ Doncella ¦ Jungfer ¦ Damigella ¦ Donzela ¦ Panna (demoiselle) ¦ Jonkvrouw
+premier ¦ first ¦ primero ¦ erster ¦ primo ¦ primeiro ¦ pierwszy ¦ eerste
+deuxième ¦ second ¦ segundo ¦ zweiter ¦ secondo ¦ segundo ¦ drugi ¦ tweede
+Compagnie ¦ Company ¦ Compañía ¦ Kompanie ¦ Compagnia ¦ Companhia ¦ Kompania ¦ Compagnie
+Baron ¦ Baron ¦ Barón ¦ Baron ¦ Barone ¦ Barão ¦ Baron ¦ Baron
+Comte ¦ Count ¦ Conde ¦ Graf ¦ Conte ¦ Conde ¦ Hrabia ¦ Graaf

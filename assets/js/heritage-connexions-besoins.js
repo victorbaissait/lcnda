@@ -126,7 +126,7 @@
             const r = await post('need_file', {need_id: n.id || 0, item_id: n.item_id, need: guessFields(n), item: {kind: a.kind, ref_id: a.ref_id, title: a.title, value: a.value || '', origin: {kind: a.kind, id: a.ref_id, label: provLabel(a)}}});
             await after?.();
             undoToast(T('🕵️ Rangé dans la piste « {p} »', {p: n.item_title || ''}), {icon: '🧩', undo: async () => { await post('need_file_undo', r); await after?.(); }});
-            if (n.hypothesis_id && ext.hypotheses?.open) toast(T('Ce besoin servait à trancher l’hypothèse « {h} ».', {h: n.hypothesis || ''}), '', {action: {label: T('⚖️ Ouvrir l’hypothèse'), run: () => ext.hypotheses.open(n.hypothesis_id)}});
+            if (n.hypothesis_id && ext.hypotheses?.open) toast(T('Ce besoin servait à trancher l’hypothèse « {h} ».', {h: n.hypothesis || ''}), '', {action: {label: T('🤔 Ouvrir l’hypothèse'), run: () => ext.hypotheses.open(n.hypothesis_id)}});
             return r;
         } catch (err) { toast(err.message, 'error'); return null; }
     }

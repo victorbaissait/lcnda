@@ -729,7 +729,7 @@
         if(type==='research_budget'&&key==='title')return `<strong>${escapeHtml(row.title||'Dépense')}</strong>${row.notes?`<small class="cell-muted">${escapeHtml(row.notes)}</small>`:''}`;
         if(type==='research_budget'&&key==='amount')return `<strong>${escapeHtml(formatBudgetAmount(row))}</strong>`;
         if(type==='research_budget'&&key==='renewal_date')return row.renewal_date?`<strong>${escapeHtml(row.renewal_date)}</strong>`:'<span class="cell-muted">—</span>';
-        if(type==='research_budget'&&key==='budget_actions')return `<button type="button" class="button small secondary" data-edit-budget-item="${row.id}">Modifier</button> <button type="button" class="button small secondary danger" data-delete-budget-item="${row.id}">Supprimer</button>`;
+        if(type==='research_budget'&&key==='budget_actions')return `${row.from_inv_id?`<button type="button" class="button small secondary" data-lio-open="investigation:${Number(row.from_inv_id)}" title="${escapeHtml(i18n('Venant de l’enquête « {t} »',{t:row.from_inv_title||''}))}">↗ 🔎 ${escapeHtml(String(row.from_inv_title||'').slice(0,40))}</button> `:''}<button type="button" class="button small secondary" data-edit-budget-item="${row.id}">Modifier</button> <button type="button" class="button small secondary danger" data-delete-budget-item="${row.id}">Supprimer</button>`;
         if(type==='courriers'&&key==='courrier_state')return courrierStateHtml(row);
         if(type==='courriers'&&key==='organisme')return `<span class="reminder-mode-pill">${escapeHtml(courrierOrganismeLabel(row.organisme))}</span>`;
         if(type==='courriers'&&key==='destinataire')return `<strong>${escapeHtml(row.destinataire||'')}</strong>`;

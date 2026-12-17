@@ -285,6 +285,8 @@ function website_check(mixed $data): array
         $html = website_cadre_attrs($html); // 🖌 data-cadre d'un bloc : validé (cadre_clean), écrit toujours de la même façon
         $pages[] = ['id' => $id, 'name' => $name, 'slug' => $slug, 'ext' => $ext, 'html' => $ext === 'php' ? website_defuse_php($html, $removed) : website_defuse($html, $removed),
             'title' => mb_substr(safe_text($p['title'] ?? ''), 0, 160), 'desc' => mb_substr(safe_text($p['desc'] ?? ''), 0, 300)];
+        // 📝 une page écrite en Markdown : son texte source est gardé (la page elle-même reste son HTML, nettoyé comme les autres)
+        if (is_string($p['md'] ?? null) && $ext === 'html' && strlen($p['md']) <= SITE_HTML_MAX) { $pages[count($pages) - 1]['md'] = str_replace("\0", '', $p['md']); }
     }
     // 📁 les fichiers en plus : chemin sûr, sorte d'après l'extension, contenu nettoyé comme la feuille, le script ou une page
     $files = []; $paths = []; $total = 0;
@@ -326,6 +328,7 @@ function website_check(mixed $data): array
         'text' => website_color($t['text'] ?? '', '#2b2420'), 'font' => website_font($t['font'] ?? '', 'Georgia'), 'headFont' => website_font($t['headFont'] ?? '', 'Georgia'),
         'width' => (int) $num($t['width'] ?? 1100, 480, 2400, 1100), 'radius' => (int) $num($t['radius'] ?? 8, 0, 60, 8), 'size' => (int) $num($t['size'] ?? 17, 11, 28, 17)];
     if ($cadreAll = cadre_clean($t['cadre'] ?? null)) { $theme['cadre'] = $cadreAll; } // 🖌 le cadre de tous les blocs de la généalogie (lib/cadres.php)
+    $theme += website_fond_clean($t); // 🧩 le motif du fond (catalogue commun, lib/fonds_partout.php)
     $s = is_array($data['settings'] ?? null) ? $data['settings'] : [];
     $settings = ['lang' => is_string($s['lang'] ?? null) && preg_match('/^[a-z]{2}(-[A-Z]{2})?$/', $s['lang']) ? $s['lang'] : 'fr',
         'title' => mb_substr(safe_text($s['title'] ?? ''), 0, 120), 'desc' => mb_substr(safe_text($s['desc'] ?? ''), 0, 300),
@@ -945,11 +948,36 @@ function website_blocks_css(): string
 CSS;
 }
 
+/**
+ * 🧩 Le motif du fond du site (assets/js/heritage-site-web.js : pickFond) : la clé du catalogue (ou un de Mes fonds, sa tuile assainie)
+ * et son CSS tout fait. Ce CSS ne garde que des dégradés et des images « data:image/svg+xml » : ni « ; », ni accolades, ni « < > \ @ ».
+ */
+function website_fond_clean(array $t): array
+{
+    require_once __DIR__ . '/fonds_partout.php';
+    $k = fond_partout_value($t['fond'] ?? '');
+    if ($k === '') { return []; }
+    $ok = static function (mixed $v, int $max): ?string {
+        if (!is_string($v) || $v === '' || strlen($v) > $max) { return null; }
+        $chk = str_replace('data:image/svg+xml;utf8,', 'data:image/svg+xml,', $v);
+        if (preg_match('/[;{}<>\\\\@]|expression|javascript/i', $chk)) { return null; }
+        // les images : seulement url("data:image/svg+xml,…") (leur dessin encodé peut garder url(#motif) en dedans) ; aucune autre url(
+        if (stripos((string) preg_replace('/url\("data:image\/svg\+xml,[^"]*"\)/i', '', $chk), 'url(') !== false) { return null; }
+        return $v;
+    };
+    $img = $ok($t['fondImg'] ?? null, 120000); $size = $ok($t['fondSize'] ?? null, 600); $rep = $ok($t['fondRep'] ?? null, 300);
+    if ($img === null || $size === null || $rep === null) { return []; }
+    $out = ['fond' => $k, 'fondImg' => $img, 'fondSize' => $size, 'fondRep' => $rep, 'fondCol' => website_color($t['fondCol'] ?? '', '')];
+    if ($p = fond_partout_perso($k, $t['fondP'] ?? null)) { $out['fondP'] = $p; }
+    return $out;
+}
+
 function website_theme_css(array $t): string
 {
     $f = static fn(string $font) => "'" . str_replace("'", '', $font) . "', Georgia, serif";
     return "/* Couleurs et polices du site (onglet 🎨 Styles de LCNDA) */\n:root{--lc-principale:{$t['primary']};--lc-accent:{$t['accent']};--lc-fond:{$t['bg']};--lc-texte:{$t['text']};"
-        . "--lc-police:" . $f($t['font']) . ";--lc-police-titres:" . $f($t['headFont']) . ";--lc-largeur:{$t['width']}px;--lc-arrondi:{$t['radius']}px;--lc-taille:{$t['size']}px}\n";
+        . "--lc-police:" . $f($t['font']) . ";--lc-police-titres:" . $f($t['headFont']) . ";--lc-largeur:{$t['width']}px;--lc-arrondi:{$t['radius']}px;--lc-taille:{$t['size']}px}\n"
+        . (!empty($t['fondImg']) ? 'html body{' . (!empty($t['fondCol']) ? "background-color:{$t['fondCol']};" : '') . "background-image:{$t['fondImg']};background-size:{$t['fondSize']};background-repeat:{$t['fondRep']};background-position:0 0}\n" : ''); // 🧩 le motif du fond
 }
 
 /**
@@ -1346,6 +1374,41 @@ function website_inline_images(string $text, array $imgs): string
 }
 
 /** Petit bout de HTML des blocs pour l'aperçu de l'app (images en media/…, rien de caché) */
+/** ⤓ « Insérer mes données » du bloc « 📈 Diagramme en code » : des chiffres de l'arbre déjà comptés (naissances ou décès par
+ *  décennie, prénoms), sans aucune personne vivante, peut-être vivante ou confidentielle (website_privacy, comme le bloc « Chiffres »).
+ *  Lecture seule ; rien n'est écrit. */
+function website_chart_data(PDO $pdo, array $q): array
+{
+    website_privacy_guard($pdo); // les événements confidentiels retirés (vues temporaires de la connexion, rien d'écrit), les personnes cachées connues
+    $pv = website_privacy($pdo);
+    if (!empty($pv['failed'])) { throw new RuntimeException('La vérification des personnes vivantes ou confidentielles n’a pas répondu : rien n’est compté.'); }
+    $what = in_array($q['what'] ?? '', ['naissances', 'deces', 'prenoms'], true) ? (string) $q['what'] : 'naissances';
+    $count = [];
+    $n = 0;
+    foreach ($pv['persons'] as $id => $p) {
+        if (isset($pv['hidden'][(int) $id])) { continue; }
+        if ($what === 'prenoms') {
+            $f = trim(preg_split('/\s+/u', trim((string) ($p['first_name'] ?? '')))[0] ?? '');
+            if ($f !== '') { $count[$f] = ($count[$f] ?? 0) + 1; $n++; }
+            continue;
+        }
+        $y = $what === 'deces' ? ($p['death_year'] ?? $p['buri_year'] ?? null) : ($p['birth_year'] ?? $p['bapt_year'] ?? null);
+        if (!$y || (int) $y < 1000 || (int) $y > 2200) { continue; }
+        $d = (int) (floor((int) $y / 10) * 10); $count[$d] = ($count[$d] ?? 0) + 1; $n++;
+    }
+    $rows = [];
+    if ($what === 'prenoms') {
+        arsort($count);
+        foreach (array_slice($count, 0, 15, true) as $k => $v) { $rows[] = ['prenom' => (string) $k, 'nombre' => $v]; }
+    } else {
+        ksort($count);
+        if ($count) { for ($d = (int) array_key_first($count); $d < (int) array_key_last($count) && count($count) < 120; $d += 10) { $count[$d] ??= 0; } ksort($count); }
+        foreach ($count as $k => $v) { $rows[] = ['decennie' => (string) $k, 'nombre' => $v]; }
+    }
+    $title = ['naissances' => 'Naissances par décennie', 'deces' => 'Décès par décennie', 'prenoms' => 'Les prénoms les plus portés'][$what];
+    return ['what' => $what, 'title' => function_exists('i18n_t') ? i18n_t($title) : $title, 'rows' => $rows, 'total' => $n];
+}
+
 function website_render(PDO $pdo, array $q): array
 {
     $list = json_decode((string) ($q['blocks'] ?? '[]'), true);

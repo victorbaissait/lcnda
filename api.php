@@ -655,6 +655,8 @@ try {
     if (is_string($action) && str_starts_with($action, 'oe_')) { require_once __DIR__ . '/lib/outils_ecran.php'; oe_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🛠️ Outils de modification : ⭐ favoris, 🏷 étiquettes, 🕘 récents, ⧉ dupliquer, ⤓ ⤒ fichier de projet (lib/outils_ecran.php)
     if (is_string($action) && str_starts_with($action, 'lot_o_')) { require_once __DIR__ . '/lib/lot_o.php'; lot_o_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🌳 Lot O : « Ce que dit l'arbre » et les phrases de la fiche, calculés avec l'arbre (lib/lot_o.php)
     if (is_string($action) && str_starts_with($action, 'qnote_')) { require_once __DIR__ . '/lib/notes_rapides.php'; qnote_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📝 Notes rapides : bloc-notes flottant, dossiers, endroit d'écriture (lib/notes_rapides.php)
+    if (is_string($action) && str_starts_with($action, 'corbeille_')) { require_once __DIR__ . '/lib/corbeille.php'; corbeille_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🗑 Corbeille commune : ce qui a deleted_at, ↶ Remettre (lib/corbeille.php)
+    if (is_string($action) && str_starts_with($action, 'lio_')) { require_once __DIR__ . '/lib/liens_outils.php'; lio_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🔗 Liens entre outils : note → journal / rappel / piste, piste auto, budget, hypothèse → preuve… (lib/liens_outils.php)
     if (is_string($action) && str_starts_with($action, 'flieu_')) { require_once __DIR__ . '/lib/fiche_lieu.php'; flieu_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📍 Fiche d'un lieu : nés, mariés, morts ici + frise (lib/fiche_lieu.php)
     if ($action === 'arch_items') { require_once __DIR__ . '/lib/archives.php'; arch_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🗜 Compresser : quoi mettre dans l'archive, ce qui reste de côté pour partager (lib/archives.php)
     // Fusion de l'arbre d'un cousin : hors de la transaction générale (copie de sécurité VACUUM INTO d'abord)
@@ -697,6 +699,7 @@ try {
     if ($isWrite && $action === 'ulist_write') { require_once __DIR__ . '/lib/listes_perso.php'; try { json_response(ulist_api_post($pdo, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 500); } } // ＋ Mes listes : créer sa liste avec des données importées (lib/listes_perso.php)
     if ($isWrite && $action === 'lp_write') { require_once __DIR__ . '/lib/listes_personnes.php'; try { json_response(lpers_api_post($pdo, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } } // 👤 Listes → Données : relier un nom à une fiche (lib/listes_personnes.php)
     if ($isWrite && $action === 'tout_chercher_data_feed') { require_once __DIR__ . '/lib/tout_chercher.php'; try { json_response(tc_data_feed(is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 500); } } // 🔎 Tout chercher : l'index léger d'un jeu de 🧰 Données de la page
+    if ($isWrite && $action === 'carre_taches_write') { require_once __DIR__ . '/lib/taches_carre.php'; try { json_response(carre_taches_write($pdo, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } } // ✅ « Ma liste à faire » : ses tâches recopiées une fois dans les Rappels (lib/taches_carre.php)
     if ($isWrite && $action === 'tout_chercher_liste') { require_once __DIR__ . '/lib/tout_chercher.php'; try { json_response(tc_make_list($pdo, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 500); } } // 🔎 Tout chercher → 📋 Faire une liste
     if (is_string($action) && str_starts_with($action, 'fiches_ouvertes_')) { require_once __DIR__ . '/lib/fiches_ouvertes.php'; fo_api($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } elseif (!$isWrite && $action === 'tout_chercher_arbre') { require_once __DIR__ . '/lib/tout_chercher_arbre.php'; json_response(tca_data($pdo, $_GET)); } // 👁 historique des fiches ouvertes (lib/fiches_ouvertes.php) ; 🌳 Tout chercher : les liens entre les personnes trouvées (lib/tout_chercher_arbre.php)
     if ($isWrite && $action === 'cx_write') { require_once __DIR__ . '/lib/connexions.php'; try { json_response(cx_api_post($pdo, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 502); } } // 🧺 Panier et connexions (lib/connexions.php)
@@ -851,7 +854,9 @@ try {
         'precise_places' => json_response(['places' => precise_places_list($pdo, safe_text($_GET['q'] ?? ''), max(5, min(500, safe_int($_GET['radius'] ?? 30))))]),
         'precise_place' => json_response(precise_place_detail($pdo, safe_text($_GET['key'] ?? ''), max(5, min(500, safe_int($_GET['radius'] ?? 30))))),
         'link_inventory' => json_response(['links' => link_inventory($pdo)]),
-        'saint_of_day' => json_response(saint_of_day_data($pdo, max(1, min(12, safe_int($_GET['month'] ?? 0) ?: (int) date('n'))), max(1, min(31, safe_int($_GET['day'] ?? 0) ?: (int) date('j'))))),
+        'saint_of_day' => (static function () use ($pdo) { $m = max(1, min(12, safe_int($_GET['month'] ?? 0) ?: (int) date('n'))); $d = max(1, min(31, safe_int($_GET['day'] ?? 0) ?: (int) date('j'))); $r = saint_of_day_data($pdo, $m, $d);
+            try { require_once __DIR__ . '/lib/carres_suite.php'; $b = cs_prenom_jour($pdo, $m, $d, false); $r['bearers'] = array_map(static fn($x) => ['id' => $x['id'], 'name' => $x['name'], 'years' => $x['years'], 'second' => $x['second']], array_slice($b['people'], 0, 8)); $r['bearers_total'] = $b['total']; } catch (Throwable $_) {} // 📛 « Portent ce prénom » (personnes décédées seulement)
+            json_response($r); })(),
         'saint_stats' => json_response(saint_stats_data($pdo)),
         'boards' => json_response(['boards' => boards_list($pdo, $_GET)]),
         'topic_sheets' => json_response(['sheets' => topic_sheets_list($pdo)]),
@@ -885,6 +890,7 @@ try {
         'website_versions' => json_response(['items' => website_versions($pdo, safe_int($_GET['site_id'] ?? 0))]),
         'website_version' => json_response(website_version($pdo, safe_int($_GET['id'] ?? 0))),
         'website_render' => json_response(website_render($pdo, $_GET)),
+        'website_chart_data' => json_response(website_chart_data($pdo, $_GET)), // 📈 Diagramme en code : « ⤓ Insérer mes données » (sans personne vivante ni confidentielle ; lecture seule)
         'website_map_points' => json_response(['points' => website_map_points($pdo, $_GET)]), // 🗺 les lieux d'une carte (sans personne cachée), pour la dessiner sur son fond
         'houses' => json_response(['items' => houses_list($pdo)]),
         'cadastre_parcels' => json_response(cadastre_list($pdo, $_GET)), // 🗺 Cadastre (lib/cadastre.php)
@@ -1016,7 +1022,9 @@ try {
         'socface_context', 'socface_list', 'socface_person' => json_response(socface_api_get($pdo, (string) $action, $_GET)), // 🧾 Recensements SocFace (lib/socface.php) : lecture seule, aucune requête vers FranceArchives
         'controle' => json_response(controle_page_data($pdo, $_GET)), // ✅ Contrôle de la base (lib/controle.php) : alertes, exceptions, fiches citées
         'controle_summary' => json_response(controle_summary($pdo)), // ✅ widget : nombres par sorte, % des fiches sans alerte
+        'carre_taches', 'temps_enquetes' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/taches_carre.php'; json_response($action === 'carre_taches' ? carre_taches_data($pdo) : temps_enquetes_data($pdo)); })(), // ✅ « Ma liste à faire » dans les Rappels (+ les autres listes de tâches, comptées) ; ⏱ le temps des enquêtes pour le Temps de recherche (lib/taches_carre.php, lecture seule)
         'carres_jour' => (static function () use ($pdo) { require_once __DIR__ . '/lib/carres.php'; json_response(carres_jour($pdo)); })(), // 📈 🎯 📚 carrés de la barre du haut : le travail du jour (lib/carres.php, lecture seule)
+        'carres_suite' => (static function () use ($pdo) { require_once __DIR__ . '/lib/carres_suite.php'; try { json_response(carres_suite_get($pdo, $_GET)); } catch (LcndaBadInput $e) { json_response(['error' => $e->getMessage()], 422); } })(), // ▦ carrés du haut, la suite : 💾 🙈 👶 📛 💬 🗑 № 📎 📌 🌙 (lib/carres_suite.php, lecture seule)
         'controle_person' => json_response(controle_person($pdo, safe_int($_GET['id'] ?? 0))), // ✅ bandeau « ⚠️ N choses à vérifier » de la fiche
         'controle_scope' => json_response(['ids' => controle_scope_ids($pdo, mb_substr(safe_text($_GET['scope'] ?? ''), 0, 40))]), // ✅ filtre branche / Sosa / descendants
         'controle_seuils' => json_response(['values' => controle_seuils($pdo), 'bounds' => CONTROLE_SEUILS]),
@@ -1322,9 +1330,11 @@ function site_defaults_allowed_keys(): array
     return [
         'genealogie-visibilite-raisons', // 🙈 les raisons proposées pour masquer une image (assets/js/app-visibilite.js)
         'genealogie-meteo', // 🌦 Météo d’autrefois
+        'genealogie-corbeille-sorte', // 🗑 Corbeille commune : la sorte choisie dans le filtre (assets/js/app-corbeille.js)
         'genealogie-convertir', // 🔄 Convertir, compresser (assets/js/app-convertir.js)
         'genealogie-outils-b', // 🧰 Petits outils, lot B : QR code, palette, compte à rebours, transcription (assets/js/app-outils-b*.js)
         'genealogie-ranger-mail', // 📧 Ranger un mail reçu : la messagerie choisie pour le tuto (assets/js/app-ranger-mail.js)
+        'genealogie-infos-fichier', // ℹ️ Infos du fichier sous les images : Jamais / Replié / Ouvert (assets/js/app-infos-fichier.js)
         'genealogie-petits-outils', // 🧰 Petits outils : ⭐ favoris, réglages du faiseur de GIF, des mèmes, des outils texte (assets/js/app-petits-outils*.js)
         'genealogie-archives', // 🗜 Compresser : format, niveau, parties, rangement (jamais le mot de passe) (assets/js/app-archives.js)
         'genealogie-catalogue-plus', // 🎨 Catalogue raisonné, en plus (heritage-catalogue-plus*.js)
@@ -1474,12 +1484,16 @@ function site_defaults_allowed_keys(): array
         'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', 'genealogie-tableaux-plus-b', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
         'genealogie-idees36b', // 💡 36 idées, lot b : derniers choix (feuille de terrain, panneau, listes comparées, absence) ; la progression des révisions et les « garder en pause » restent dans genealogie-idees36b-ici (heritage-idees36-b*.js)
         'genealogie-cousinade-v4b', 'genealogie-transcription-v4b', // 🧰 outils v4b : cousinade (organisation : budget, programme, tâches, sondage, covoiturage, carte, souvenirs, livret) et Atelier de transcription (ALTO / PAGE, lignes, commentaires, relecture, registre entier) (heritage-cousinade-v4b.js, heritage-transcribe-v4b.js)
+        'genealogie-site-code', // 🌐 Mon site web : le confort de l’éditeur de code (taille, retour à la ligne, thème, aperçu, morceaux à soi) (heritage-site-web-cm.js)
         'genealogie-presentation-v5a', 'genealogie-site-v5a', // 🧰 outils v5a : présentation (liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz) et site familial complet (personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR) (heritage-keynote-v5a.js, heritage-site-web-v5a.js)
         'genealogie-maison-v5b', // 🧰 outils v5b : maison (façades et styles régionaux, export GLB et OBJ, terrain, mètre 3D, meubles d’après un inventaire, pièces d’après un recensement, QR) (heritage-house-v5b.js)
         'genealogie-retouch-outils', 'genealogie-enquete-outils', // 🧰 outils v3b : retouche (yeux rouges, densité, couleurs, histogramme, objectif, fréquences, découpe, fusion) et enquête (ELA, histogramme, déflouter, visages à plusieurs âges, rapport PDF, son) (heritage-retouch-outils.js, heritage-enquete-photo-outils.js, heritage-enquete-son.js)
         'genealogie-suivi-plus', // 🐾 suivi des animaux : gestation, seuils de consanguinité, rappels, catégories de dépenses, visites de ruche
         'genealogie-carres-villes', 'genealogie-carres-horloge', 'genealogie-carres-perso', 'genealogie-carres-donnees', // 🕰 ⌚ les carrés de la barre du haut (app-carres*.js) : villes, rectangle heure et date, carrés faits maison, petits outils
         'genealogie-enquete-modeles-ui', // 🗂 Modèles d’enquête : familles ouvertes et dernière recherche du choix d’un modèle (heritage-enquete-modeles.js)
+        'genealogie-pomodoro', // 🍅 UN seul Pomodoro : durées, séance en cours, travail du jour (app-pomodoro.js ; le carré ⏱ Minuteur et le widget de l’Atelier)
+        'genealogie-succ-chrono', // ⏱ le chronomètre des Successions (heritage-successoral-outils.js ; avant : « lcnda-succ-chrono », sur cet ordinateur seulement)
+        'genealogie-glyphes', // Ω Caractères spéciaux : Simple (comme avant) ou Complet, récents, ⭐ favoris, ✏️ mes familles, familles montrées (app-glyphes.js)
     ];
 }
 
@@ -2438,13 +2452,13 @@ function dashboard_reminders(PDO $pdo): array
 {
     $labels = ['on'=>'À faire le', 'before'=>'Avant le', 'after'=>'Après le'];
     $rows = array_values(array_filter(reminder_list_rows($pdo, '%%', 200, 0), static fn($row) => (int)($row['reminder_done'] ?? 0) === 0));
-    usort($rows, static fn($a,$b) => strcmp((string)($a['reminder_due_at'] ?? ''), (string)($b['reminder_due_at'] ?? '')) ?: strcmp((string)($a['item_title'] ?? ''), (string)($b['item_title'] ?? '')));
+    usort($rows, static fn($a,$b) => (((string)($a['reminder_due_at'] ?? '') === '') <=> ((string)($b['reminder_due_at'] ?? '') === '')) ?: strcmp((string)($a['reminder_due_at'] ?? ''), (string)($b['reminder_due_at'] ?? '')) ?: strcmp((string)($a['item_title'] ?? ''), (string)($b['item_title'] ?? ''))); // ✅ « À faire » sans date : à la fin
     return array_map(static function($row) use ($labels) {
         $mode = (string)($row['reminder_mode'] ?? 'on');
         return [
             'id' => (int)($row['id'] ?? 0),
             'title' => (string)($row['item_title'] ?? 'Rappel'),
-            'date_label' => trim(($labels[$mode] ?? 'À faire le') . ' ' . (string)($row['reminder_due_at'] ?? '')),
+            'date_label' => (string)($row['reminder_due_at'] ?? '') === '' ? 'Sans date' : trim(($labels[$mode] ?? 'À faire le') . ' ' . (string)($row['reminder_due_at'] ?? '')),
             'origin' => (($row['source_type'] ?? '') === 'standalone') ? 'Rappel libre' : (string)($row['investigation_title'] ?? 'Enquête'),
             'person_id' => (int)($row['person_id'] ?? 0),
         ];
@@ -4130,7 +4144,7 @@ function investigation_reminder_count(PDO $pdo,string $like,string $reminderMode
 
 function standalone_reminder_where(string $reminderMode, string $reminderCategory=''): array
 {
-    $where = ["sr.reminder_due_at<>''"];
+    $where = ["(sr.reminder_due_at<>'' OR sr.reminder_category='a_faire')"]; // ✅ une tâche « À faire » sans date est aussi un rappel (lib/taches_carre.php)
     $params = [];
     if (in_array($reminderMode, ['on', 'before', 'after'], true)) {
         $where[] = 'sr.reminder_mode=?';
@@ -4172,6 +4186,8 @@ function reminder_list_rows(PDO $pdo,string $like,int $limit,int $offset,string 
     usort($rows, static function ($a, $b) {
         $done = (int)($a['reminder_done'] ?? 0) <=> (int)($b['reminder_done'] ?? 0);
         if ($done !== 0) return $done;
+        $none = (int)((string)($a['reminder_due_at'] ?? '') === '') <=> (int)((string)($b['reminder_due_at'] ?? '') === ''); // ✅ « À faire » sans date : après celles qui ont une date
+        if ($none !== 0) return $none;
         $date = strcmp((string)($a['reminder_due_at'] ?? ''), (string)($b['reminder_due_at'] ?? ''));
         if ($date !== 0) return $date;
         return strcmp((string)($b['id'] ?? ''), (string)($a['id'] ?? ''));
@@ -4244,7 +4260,9 @@ function research_budget_rows(PDO $pdo,string $like,int $limit,int $offset): arr
         . " ORDER BY CASE WHEN expense_date<>'' THEN expense_date ELSE created_at END DESC, id DESC LIMIT {$limit} OFFSET {$offset}";
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
-    return $stmt->fetchAll();
+    $rows = $stmt->fetchAll();
+    if ($rows && (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tool_links'")->fetchColumn()) { require_once __DIR__ . '/lib/liens_outils.php'; $rows = lio_budget_from($pdo, $rows); } // ↗ l'enquête d'où vient la ligne (lib/liens_outils.php)
+    return $rows;
 }
 
 function research_budget_count(PDO $pdo,string $like): int
@@ -12806,6 +12824,7 @@ function standalone_reminder_categories(): array
         'se_rendre_archives' => 'Se rendre à des archives',
         'se_rendre_endroit' => 'Se rendre à un endroit',
         'autre' => 'Autre',
+        'a_faire' => 'À faire', // ✅ les tâches du carré « Ma liste à faire » (lib/taches_carre.php) : la seule sorte où la date est facultative
     ];
 }
 
@@ -12819,8 +12838,8 @@ function save_standalone_reminder(PDO $pdo,array $data): array
     $category = safe_text($data['reminder_category'] ?? '');
     if ($title === '') throw new RuntimeException('Titre du rappel obligatoire.');
     if (!in_array($mode, ['on', 'before', 'after'], true)) $mode = 'on';
-    if ($due === '') throw new RuntimeException('Date du rappel obligatoire.');
     if (!array_key_exists($category, standalone_reminder_categories())) $category = '';
+    if ($due === '' && $category !== 'a_faire') throw new RuntimeException('Date du rappel obligatoire.'); // ✅ « À faire » : une tâche peut n'avoir pas de date
     if ($id) {
         $before = $pdo->prepare('SELECT * FROM standalone_reminders WHERE id=?');
         $before->execute([$id]);

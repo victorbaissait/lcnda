@@ -155,7 +155,7 @@
         $('#workspace').innerHTML = `<section class="page cmp-page">${UI().pageHeader({title: T('Comparer des fiches'), help: T('Pour décider si deux fiches sont des doublons, des homonymes ou deux branches distinctes.'), primary, actions, more})}
             ${score ? scoreHtml(score) : ''}
             <div class="comparison-grid cmp-cols-${Math.min(cols, 6)}">${items.map((it, i) => comparisonPanel(LETTERS[i], it, i === 0 ? c.leftName : i === 1 ? c.rightName : c.extra[i - 2]?.name, i >= 2 && it && left ? similarity(left, it) : null)).join('')}</div>
-            ${both ? comparisonTable(items) : empty(T('Choisis une personne A et une personne B dans la colonne de gauche.'), {icon: '⚖️'})}
+            ${both ? comparisonTable(items) : empty(T('Choisis une personne A et une personne B dans la colonne de gauche.'), {icon: '↔'})}
             <div id="cmp-merge-slot">${both && mergeOpen && !kiosk() ? mergePanelHtml(left, right) : ''}</div></section>`;
         const ws = $('#workspace');
         $$('[data-open-person]', ws).forEach(button => button.addEventListener('click', () => { state.currentPersonId = Number(button.dataset.openPerson); setModule('personnes'); }));

@@ -210,7 +210,7 @@ draw();})();`;
         const ids = Object.keys(times); if (!ids.length) return;
         const show = ctl.show, total = ids.reduce((a, k) => a + times[k], 0);
         const rows = show.slides.map((s, i) => [s, i]).filter(([s]) => times[s.id] != null).map(([s, i]) => `<tr><td>${i + 1}</td><td>${esc(slideTitle(s, i))}</td><td class="n">${fmt(times[s.id])}</td><td class="n">${s.v5a?.rt ? fmt(s.v5a.rt) : '—'}</td><td class="n">${fmt(s.dur)}</td></tr>`).join('');
-        dialog({title: i18n('⏱ Répétition terminée'), wide: true, submitLabel: i18n('Garder ces temps'),
+        dialog({title: i18n('⏱ Répétition terminée'), wide: true, submitLabel: i18n('Enregistrer ces temps'),
             body: `<p><b>${esc(i18n('Total : {t}', {t: fmt(total)}))}</b> · ${esc(i18n('{n} diapositives vues', {n: ids.length}))}</p><div style="overflow:auto"><table class="kn5-tbl"><thead><tr><th>n°</th><th>${esc(i18n('Diapositive'))}</th><th>${esc(i18n('Cette fois'))}</th><th>${esc(i18n('La fois d’avant'))}</th><th>${esc(i18n('Durée de lecture'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`
                 + `<label class="checkbox-line" style="margin-top:10px"><input type="checkbox" name="asdur"${pref().rtAsDur ? ' checked' : ''}> ${esc(i18n('Mettre aussi ces temps comme durées de lecture (diaporama automatique, vidéo, sous-titres)'))}</label>`,
             onSubmit: f => { const asDur = f.elements.asdur.checked; savePref({rtAsDur: asDur});

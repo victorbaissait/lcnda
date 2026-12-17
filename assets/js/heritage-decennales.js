@@ -274,7 +274,7 @@
             else if (b.hasAttribute('data-td-delcol')) { if (td.cols.length <= 1) return; const last = td.cols.pop(); td.cols[td.cols.length - 1][1] = last[1]; td.template = ''; td.cells = []; paintOverlay(); }
             else if (b.hasAttribute('data-td-rows')) { td.rows = detectRows(td.img, td.top, td.bottom, td.left, td.right); td.cells = []; td.read = ''; paintOverlay(); toast(td.rows.length ? i18n('{lines} : vérifie qu’elles tombent bien sur l’écriture.', {lines: plural(td.rows.length, 'ligne repérée', 'lignes repérées')}) : i18n('Aucune ligne repérée : ajuste les traits orange, ou indique le nombre de lignes.'), td.rows.length ? '' : 'error'); }
             else if (b.hasAttribute('data-td-keep')) {
-                const name = await A().askText?.({title: i18n('Garder ce gabarit'), message: i18n('Son nom (il sera proposé pour tes prochaines tables, sur cet ordinateur) :'), value: '', okLabel: i18n('Garder')}); if (!name?.trim()) return;
+                const name = await A().askText?.({title: i18n('Garder ce gabarit'), message: i18n('Son nom (il sera proposé pour tes prochaines tables, sur cet ordinateur) :'), value: '', okLabel: i18n('Enregistrer')}); if (!name?.trim()) return;
                 const l = td.cols[0][0], w = (td.cols[td.cols.length - 1][1] - l) || 1, list = myTemplates();
                 list.push({label: name.trim().slice(0, 80), cols: td.cols.map(c => [+((c[0] - l) / w).toFixed(4), +((c[1] - l) / w).toFixed(4), c[2]])});
                 try { localStorage.setItem(MY_KEY, JSON.stringify(list.slice(-30))); } catch (_) {}

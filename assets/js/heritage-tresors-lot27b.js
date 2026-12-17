@@ -54,7 +54,7 @@
                 return {pages, title: i18n('Qui se cache derrière ?'), name: 'livre-a-rabats', items};
             },
             after: (res, out) => { out.insertAdjacentHTML('afterbegin', `<div class="h-l27-flaps" data-flaps style="grid-column:1/-1;--l27-flap:${esc(X.color(c.form, 'flap', '#ffd166'))}">${res.items.map((o, i) => { const u = T.portraitUrl(o.a.p);
-                return `<div class="h-l27-flap" data-flap="${i}"><div class="h-l27-under">${u ? `<img src="${esc(u)}" alt="">` : `<span class="h-l27-ini">${esc(Y().ini(o.a.p))}</span>`}<b>${esc(T.name(o.a.p))}</b><span>${esc(T.life(o.a.p))}</span></div>
+                return `<div class="h-l27-flap" data-flap="${i}"><div class="h-l27-under">${u ? `<img src="${esc(u)}" alt="">` : window.LCNDA_UI?.avatar ? window.LCNDA_UI.avatar({id: o.a.p.id, first_name: o.a.p.first, last_name: o.a.p.last, gender: o.a.p.gender, name: o.a.p.name}, 88, {noSosa: true}) : `<span class="h-l27-ini">${esc(Y().ini(o.a.p))}</span>`}<b>${esc(T.name(o.a.p))}</b><span>${esc(T.life(o.a.p))}</span></div>
                     <button type="button" aria-expanded="false"><b>${i + 1}. ${esc(i18n('Qui se cache derrière ?'))}</b>${o.show.map(t => `<span>${esc(t)}</span>`).join('')}</button></div>`; }).join('')}</div>`);
                 out.querySelectorAll('[data-flap] > button').forEach(b => b.addEventListener('click', () => { const f = b.parentElement, on = !f.classList.contains('is-open'); f.classList.toggle('is-open', on); b.setAttribute('aria-expanded', String(on)); })); }});
         X.setup(c.form, 'livre-rabats'); X.acts(host, T, c);

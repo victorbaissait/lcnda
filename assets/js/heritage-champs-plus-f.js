@@ -5,7 +5,7 @@
  *   · 78 👗 photo datée par la mode (l'🔎 enquête photo relue, « 👗 Dater par la mode » = la source de données de l'app) · 81 🏠 plan de maison
  *   · 95 ⚖️ partage d'héritage (fractions exactes, total = 1 vérifié) · 110 🛡 blason (les blasons de l'app) · 111 🧬 segments ADN 🔒
  *   · 112 🧬 haplogroupe 🔒 · 116 🌍 sources à consulter (« Où chercher ? » ; déjà cherchées = cochées toutes seules) · 118 📶 avancement (calculé)
- *   · 120-124 📆 « Ce jour-là » : UNE sorte, des cases (météo, ce jour-là dans le monde, lune, fêtes et jours fériés, population) ; elle lit
+ *   · 120-124 📅 « Ce jour-là » : UNE sorte, des cases (météo, ce jour-là dans le monde, lune, fêtes et jours fériés, population) ; elle lit
  *     les données déjà dans l'app (↗ la source de chacune) et dit « pas installé » sinon ; rien en ligne.
  * Réglages de sortes existantes (pas de sorte en plus) : 79 photo de groupe = 🏷 Image annotée + « chaque zone = une personne de l'app »
  *   (vignettes nommées ; jamais de recherche de visages) · 80 comparer deux écritures = ◧ Avant / après + « comparer deux écritures »
@@ -394,7 +394,7 @@
         toText: (f, v, ctx) => { const p = progressOf(f, obj(ctx?.data), ctx?.fields); return p.m ? `${p.pct} %` : ''; }});
     document.addEventListener('change', e => { const box = e.target.closest?.('[data-fxf-only]'); if (!box) return; const h = box.parentElement.querySelector('[data-be="only"]'); h.value = JSON.stringify([...box.querySelectorAll('input:checked')].map(i => i.value)); h.dispatchEvent(new Event('input', {bubbles: true})); });
 
-    /* ═════════════════════════ 120-124 📆 Ce jour-là : météo, monde, lune, fêtes, population ═════════════════════════ */
+    /* ═════════════════════════ 120-124 📅 Ce jour-là : météo, monde, lune, fêtes, population ═════════════════════════ */
     const CX = [['cxMeteo', '🌦', 'La météo'], ['cxJour', '🗞️', 'Ce jour-là dans le monde'], ['cxLune', '🌘', 'La lune'], ['cxFete', '🎉', 'Fêtes et jours fériés'], ['cxPop', '👥', 'La population de la commune']];
     const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     const pad = n => String(n).padStart(2, '0');
@@ -415,7 +415,7 @@
     const none = t => `<small class="muted">${esc(t)}</small>`;
     async function dayParts(f, o) {
         const p = parseDate(o.date), pl = obj(o.place), full = p && p.y && p.m && p.d, out = [], on = k => f[k] !== false;
-        if (!p?.y) return [li('📆', T('Ce jour-là'), none(T('Écris une date (12 mai 1885).')))];
+        if (!p?.y) return [li('📅', T('Ce jour-là'), none(T('Écris une date (12 mai 1885).')))];
         const iso = full ? `${p.y}-${pad(p.m)}-${pad(p.d)}` : '';
         if (on('cxMeteo')) { const s = arr(ext().pickSources).find(x => x.id === 'meteo_jour');
             let body = ''; try {
@@ -455,8 +455,8 @@
             out.push(li('👥', T('La population de la commune'), body, L ? link(L.sourceUrl, L.source || T('la source')) : '')); }
         return out;
     }
-    const fillDay = (host, f, o) => { host.innerHTML = `${window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`}`; dayParts(f, o).then(l => { host.innerHTML = `<ul class="h-fxf-day">${l.join('')}</ul>`; }).catch(e => { host.textContent = e.message; }); };
-    F.register({type: 'dayctx', icon: '📆', label: 'Ce jour-là', help: 'Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app', cat: 'dates', full: true,
+    const fillDay = (host, f, o) => { host.innerHTML = `${window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`}`; dayParts(f, o).then(l => { host.innerHTML = `<ul class="h-fxf-day">${l.join('')}</ul>${window.LCNDA_CE_JOUR ? window.LCNDA_CE_JOUR.seeAlso('') : ''}`; }).catch(e => { host.textContent = e.message; }); };
+    F.register({type: 'dayctx', icon: '📅', label: 'Ce jour-là', help: 'Pour une date et un lieu : la météo, ce qui se passait dans le monde, la lune, les fêtes, la population, d’après les données de l’app', cat: 'dates', full: true,
         defaults: () => ({cxMeteo: true, cxJour: true, cxLune: true, cxFete: true, cxPop: true}),
         editorHtml: f => `<fieldset class="span-2"><legend>${esc(T('Ce qui est montré'))}</legend><div class="h-fxf-bar">${CX.map(([k, ic, l]) => `<label class="checkbox-line"><input type="checkbox" data-be="${k}" ${f[k] !== false ? 'checked' : ''}> ${ic} ${esc(T(l))}</label>`).join('')}</div></fieldset>`,
         valueEditorHtml: (f, v, c) => { const o = obj(v); return `<div class="h-fxf"><div class="h-fxf-row">${lab('Date', `<input name="${c.name}" maxlength="60" value="${esc(o.date || '')}" placeholder="${esc(T('12 mai 1885'))}"${c.req}>`)}${lab('Lieu', `<input name="${c.name}_pl" maxlength="200" value="${esc(obj(o.place).text || '')}" placeholder="${esc(T('Commune'))}">`)}</div>

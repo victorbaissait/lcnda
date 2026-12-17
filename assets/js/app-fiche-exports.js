@@ -640,7 +640,7 @@
         {key: 'sheet', icon: '🧾', label: 'Tableur', hint: 'les lignes', needs: 'rows', ready: () => sendOk('sheet'), run: r => EXT().sendTo('rows', {rows: r.rows.map(x => x.map(v => (typeof v === 'string' && /^\s*[=+\-@]/.test(v) ? "'" + v : v))), name: r.title}, {to: 'sheet', title: r.title})},
         {key: 'book', icon: '📖', label: 'Livre de famille', hint: 'à la fin du livre', ready: () => !!dropT('book') && !!EXT().connexions?.deliver, run: viaDrop('book')},
         {key: 'fiche', icon: '📒', label: 'Fiche thématique', hint: 'une nouvelle fiche', ready: () => !!EXT().fiches && !!A().api, run: r => toTopicSheet(r)},
-        {key: 'site', icon: '🌐', label: 'Mon site', hint: 'une page', ready: () => sendOk('site'), run: (r, {anchor}) => EXT().sendTo('text', {html: r.html, name: r.title}, {to: 'site', title: r.title, anchor})},
+        {key: 'site', icon: '🌐', label: 'Mon site web', hint: 'une page', ready: () => sendOk('site'), run: (r, {anchor}) => EXT().sendTo('text', {html: r.html, name: r.title}, {to: 'site', title: r.title, anchor})},
         {key: 'anim', icon: '🎞', label: 'Studio d’animation', hint: 'avec sa photo', needs: 'image', ready: () => sendOk('anim-new'), run: r => EXT().sendTo('image', {media: r.medias[0]}, {to: 'anim-new', title: r.title})},
         {key: 'montage', icon: '🎬', label: 'Montage vidéo', hint: 'ses images', needs: 'image', ready: () => sendOk('montage-new'), run: r => EXT().sendTo('images', {medias: r.medias}, {to: 'montage-new', title: r.title})},
         {key: 'basket', icon: '🧺', label: 'Panier', hint: 'pour plus tard', ready: () => !!dropT('basket') && !!EXT().connexions?.deliver, run: viaDrop('basket')},

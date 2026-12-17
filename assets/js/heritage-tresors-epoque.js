@@ -190,7 +190,7 @@ ${svgText(src, W / 2, H - 105, 28, 'text-anchor="middle" font-family="Georgia,se
         });
         await load();
     }
-    F.push({key: 'meteo-jour', group: 'decouvrir', icon: '🌦️', title: 'Le temps qu’il faisait', desc: 'Une personne, un jour de sa vie (naissance, mariage…) : le temps qu’il faisait ce jour-là d’après les relevés installés, et une jolie carte à télécharger.', render: renderMeteo});
+    F.push({key: 'meteo-jour', group: 'decouvrir', icon: '🌦️', title: 'Le temps qu’il faisait', desc: 'Une personne, un jour de sa vie (naissance, mariage…) : le temps qu’il faisait ce jour-là d’après les relevés installés, et une jolie carte à télécharger.', render: (h, Tr) => (window.LCNDA_CE_JOUR?.after ? window.LCNDA_CE_JOUR.after('meteo', renderMeteo)(h, Tr) : renderMeteo(h, Tr))});
 
     /* ═════════ 🗞️ La une du jour ═════════ */
     const WORLD_SECTIONS = [['monde', 'Dans le monde'], ['france', 'En France'], ['local', 'Au pays']];
@@ -278,7 +278,7 @@ ${svgText(src, W / 2, H - 105, 28, 'text-anchor="middle" font-family="Georgia,se
         host.addEventListener('click', e => { if (e.target.closest('[data-une-elec]')) ext.elections?.openSettings?.(); if (e.target.closest('[data-une-hist]')) ext.histoire?.openSettings?.(); });
         fill(); await draw();
     }
-    F.push({key: 'une-du-jour', group: 'decouvrir', icon: '🗞️', title: 'La une du jour', desc: 'Un événement de la famille, et ce qui se passait ce jour-là ou cette année-là dans le monde, en France et au village : guerres, crises, élections, Expositions, journaux… tout est sourcé.', render: renderUne});
+    F.push({key: 'une-du-jour', group: 'decouvrir', icon: '🗞️', title: 'La une du jour', desc: 'Un événement de la famille, et ce qui se passait ce jour-là ou cette année-là dans le monde, en France et au village : guerres, crises, élections, Expositions, journaux… tout est sourcé.', render: (h, Tr) => (window.LCNDA_CE_JOUR?.after ? window.LCNDA_CE_JOUR.after('monde', renderUne)(h, Tr) : renderUne(h, Tr))});
     related('une-du-jour', [[i18n('📰 La gazette de l’année'), relOpen('gazette')], [i18n('📅 Ce jour-là'), relOpen('ce-jour-la')]]);
 
     /* ═════════ 🧺 Le prix des choses ═════════ */

@@ -277,7 +277,7 @@
         T.actions(host, {primary: {label: i18n('📋 Copier le message'), attrs: 'data-me-copy', run: () => L.copy(T, ta.value)},
             print: {attrs: 'data-l21-print', title: i18n('Le message (aperçu, ⤓ PDF)'), run: () => ext.tresorPrint(i18n('Le message pour l’entraide'), '.pg{max-width:180mm;margin:10mm auto;padding:8mm;background:#fff;color:#111;font-family:Georgia,serif;white-space:pre-wrap;line-height:1.5}', `<main class="pg">${esc(ta.value)}</main>`)},
             exports: [{icon: '📝', label: i18n('Le message (texte)'), name: 'message-entraide.txt', media: false, make: async () => new Blob([ta.value], {type: 'text/plain;charset=utf-8'})}],
-            more: [...(isRo ? [] : [{label: i18n('💾 Garder dans « Demandes d’entraide »'), attrs: 'data-me-keep', run: keepIt}]), {label: i18n('🧩 Ouvrir Murs de brique'), run: () => ext.ouChercher?.openPerson?.(Number(form.elements.pid.value), 'murs')}]});
+            more: [...(isRo ? [] : [{label: i18n('💾 Garder dans « Demandes d’entraide »'), attrs: 'data-me-keep', run: keepIt}]), {label: i18n('🧱 Ouvrir « Je bloque ici »'), run: () => ext.ouChercher?.openPerson?.(Number(form.elements.pid.value), 'murs')}]});
         await draw();
     }
     F.push({key: 'message-entraide', group: 'outils', icon: '💬', title: 'Le message prêt pour l’entraide', desc: 'Le blocage d’un ancêtre résumé, prêt à copier sur un forum ou un groupe d’entraide : ce que l’arbre sait, ce qui a déjà été cherché, la question. Sans aucun vivant.', render: renderHelp});
@@ -378,7 +378,7 @@
                     s += `<text x="148.5" y="205" text-anchor="middle" font-size="3.6" fill="#555">${x(i18n('Vous savez quelque chose ? Écrivez-le sur un papillon et collez-le sur l’énigme !'))}</text>`; pages.push(pageOf(s, true)); }
                 return {title, name: 'mur-enigmes', pages, land: true, list}; },
             after: r => drawList(r.list || []),
-            more: [{label: i18n('🧩 Ouvrir Murs de brique'), run: () => ext.ouChercher?.openPerson?.(0, 'murs')}, {label: i18n('💬 Le message prêt pour l’entraide'), run: () => ext.tresors.open('message-entraide')}]});
+            more: [{label: i18n('🧱 Ouvrir « Je bloque ici »'), run: () => ext.ouChercher?.openPerson?.(0, 'murs')}, {label: i18n('💬 Le message prêt pour l’entraide'), run: () => ext.tresors.open('message-entraide')}]});
         const box = X.more(host, 'mur-enigmes');
         function drawList(list) { box.innerHTML = `<div class="h-l26-cards">${list.map(({w, p}) => `<article class="h-l26-card" data-en="${p.id}"><h4>❓ ${esc(T.name(p))}</h4><p class="h-l26-muted">${esc(T.life(p))} · ${esc(i18n(MISSING[w.missing] || N('Mur de brique')))} · ${esc(i18n(STATUS[w.status] || STATUS.open))}</p>
             <ul class="h-l29f-hints">${L.clues(T, tr, p).map(t => `<li>${esc(t)}</li>`).join('')}${w.hints.map(t => `<li>🔎 ${esc(t)}</li>`).join('')}</ul>${!isRo && w.note ? `<p class="h-l29f-meta">📝 ${esc(w.note)}</p>` : ''}

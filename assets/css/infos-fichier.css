@@ -1,0 +1,60 @@
+/* ℹ️ Infos du fichier (assets/js/app-infos-fichier.js, maquette docs/design/infos-du-fichier.html) : le volet sous l'image, « 🔎 Tout voir »,
+   le réglage. Bords noirs nets, coins carrés, ombre bleue décalée ; couleurs de l'app (--ink, --card-bg, --muted, --blue-bright), donc le
+   thème sombre suit tout seul. Rien ne déborde à 390 px. */
+.if-box, .if-all, .if-prefs { --if-ink: var(--ink, #080808); --if-bg: var(--card-bg, #fff); --if-muted: var(--muted, #6d6d6d); --if-blue: var(--blue-bright, #055dff); min-width: 0; max-width: 100%; }
+.if-box { margin: 6px 0 14px; display: grid; gap: 8px; }
+.if-box[hidden], .if-all [hidden] { display: none !important; }
+.if-box *, .if-all *, .if-prefs * { box-sizing: border-box; min-width: 0; }
+.if-chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--if-ink); border-radius: 0; background: var(--if-bg); color: var(--if-ink); font: inherit; font-weight: 700; font-size: 13.5px; padding: 4px 10px; min-height: 32px; cursor: pointer; }
+.if-chip:hover, .if-chip[aria-expanded="true"] { box-shadow: 3px 3px 0 var(--if-blue); }
+.if-chip:focus-visible, .if-dots:focus-visible, .if-seg button:focus-visible, .if-grp > summary:focus-visible { outline: 3px solid var(--if-blue); outline-offset: 1px; }
+.if-body { border: 2px solid var(--if-ink); background: var(--if-bg); box-shadow: 4px 4px 0 var(--if-blue); padding: 10px; display: grid; gap: 8px; color: var(--if-ink); }
+.if-sum { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 8px; align-items: center; font-size: 13.5px; }
+.if-sum .if-k { color: var(--if-muted); white-space: nowrap; }
+.if-sum .if-v { overflow-wrap: anywhere; }
+.if-dots { border: 2px solid transparent; border-radius: 0; background: transparent; color: var(--if-ink); font: inherit; font-weight: 800; min-width: 32px; min-height: 30px; padding: 0 6px; cursor: pointer; line-height: 1; }
+.if-dots:hover { border-color: var(--if-ink); }
+.if-warn { margin: 0; border-left: 4px solid #d98b00; background: rgba(255, 190, 80, .14); padding: 6px 10px; font-size: 13px; }
+.if-none { margin: 0; font-weight: 700; }
+.if-muted { margin: 0; color: var(--if-muted); font-size: 13px; }
+.if-err { margin: 0; border-left: 4px solid #c4122a; background: rgba(196, 18, 42, .08); padding: 6px 10px; font-size: 13px; }
+.if-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.if-acts .button { max-width: 100%; white-space: normal; }
+/* 🔎 Tout voir */
+.if-all { display: grid; gap: 10px; }
+.if-sumbox { border: 2px solid var(--if-ink); padding: 10px; display: grid; gap: 8px; }
+.if-search { width: 100%; border: 2px solid var(--if-ink); border-radius: 0; background: var(--if-bg); color: var(--if-ink); font: inherit; padding: 7px 9px; }
+.if-grp { border: 2px solid var(--if-ink); background: var(--if-bg); margin: 0 0 6px; }
+.if-grp > summary { padding: 6px 10px; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.if-tags { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) auto; font-size: 13px; }
+.if-row { display: contents; }
+.if-row > div { padding: 4px 10px; border-top: 1px solid rgba(127, 127, 127, .35); overflow-wrap: anywhere; white-space: pre-wrap; }
+.if-row > .if-dots { border-top: 1px solid rgba(127, 127, 127, .35); align-self: stretch; }
+.if-row .if-k { color: var(--if-muted); white-space: normal; }
+.if-row .if-bin, .if-row .if-raw { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+.if-row .if-raw { max-height: 240px; overflow: auto; }
+.if-thumb { margin: 0; display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.if-thumb img { max-width: 160px; max-height: 120px; border: 2px solid var(--if-ink); }
+.if-thumb small { flex: 1 1 180px; color: var(--if-muted); }
+@media (max-width: 640px) {
+    .if-tags { grid-template-columns: minmax(0, 1fr) auto; }
+    .if-row .if-k { grid-column: 1 / -1; padding-bottom: 0; }
+    .if-row .if-v { border-top: 0; }
+    .if-row > .if-dots { border-top: 0; }
+    .if-sum { grid-template-columns: minmax(0, 1fr) auto; }
+    .if-sum .if-k { grid-column: 1 / -1; }
+}
+/* Réglages → Visionneuse d'images */
+.if-seg { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--if-ink); max-width: 100%; margin: 6px 0 10px; }
+.if-seg button { border: 0; border-right: 2px solid var(--if-ink); border-radius: 0; background: var(--if-bg); color: var(--if-ink); font: inherit; font-weight: 700; font-size: 13px; padding: 5px 10px; min-height: 32px; cursor: pointer; }
+.if-seg button:last-child { border-right: 0; }
+.if-seg button.is-on { background: var(--if-ink); color: var(--if-bg); }
+.if-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+.if-opt { border: 2px solid var(--if-ink); padding: 10px; background: var(--if-bg); }
+.if-opt.is-on { box-shadow: 4px 4px 0 var(--if-blue); }
+.if-pc { font-size: 13px; margin-top: 4px; }
+.if-p { color: #1a7f3c; }
+.if-n { color: #c4122a; }
+html[data-theme="dark"] .if-p, .theme-dark .if-p { color: #5fcf86; }
+html[data-theme="dark"] .if-n, .theme-dark .if-n { color: #ff8a7a; }
+.if-small { font-size: 13px; margin: 8px 0 0; }

@@ -1,0 +1,49 @@
+/* Ω Caractères spéciaux, le panneau commun (app-glyphes.js) : carré du haut, palette Ω du Studio, traitement de texte.
+   Bordures noires nettes, coins carrés ; les espaces portent leur nom ; rien ne déborde à 390 px. */
+.lc-gl { display: grid; gap: 6px; min-width: 0; max-width: 100%; }
+.lc-gl * { min-width: 0; }
+.lc-gl-fam, .lc-gl-q { width: 100%; box-sizing: border-box; border-radius: 0; }
+.lc-gl-q { border: 1px solid var(--ink); padding: 5px 8px; background: var(--paper, #fff); color: inherit; font: inherit; font-size: 14px; }
+.lc-gl-body { display: grid; gap: 4px; max-height: min(52vh, 420px); overflow: auto; overscroll-behavior: contain; padding: 1px; }
+.lc-gl-lab { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; color: var(--muted, #5a5f69); margin-top: 4px; overflow-wrap: anywhere; }
+.lc-gl-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; }
+.lc-gl-k { position: relative; height: 38px; border: 1px solid var(--ink); border-radius: 0; background: var(--paper, #fff); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: inherit; }
+.lc-gl-k:hover, .lc-gl-k:focus-visible { background: var(--blue-soft, #eaf2ff); outline: 2px solid var(--blue-bright, #055dff); outline-offset: -2px; }
+.lc-gl-k.is-w { grid-column: span 2; font-size: 14px; }
+.lc-gl-k.is-sp { grid-column: span 2; border-style: dashed; }
+.lc-gl-k.is-sp small, .wp-glyph-sp small { display: block; font-size: 10.5px; font-weight: 700; line-height: 1.05; white-space: normal; }
+.lc-gl-k.is-fav::after { content: "★"; position: absolute; top: 1px; right: 2px; font-size: 9px; color: #b36b00; }
+:root[data-theme="dark"] .lc-gl-k.is-fav::after { color: #f0a73c; }
+.lc-gl-menu { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; border: 2px solid var(--ink); padding: 4px 6px; background: var(--blue-soft, #eaf2ff); }
+.lc-gl-menu[hidden] { display: none; }
+.lc-gl-mk { font-size: 22px; min-width: 28px; text-align: center; }
+.lc-gl-mn { flex: 1 1 140px; font-size: 13px; overflow-wrap: anywhere; }
+.lc-gl-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lc-gl-note { font-size: 12px; color: var(--muted, #5a5f69); margin: 0; overflow-wrap: anywhere; }
+.lc-gl-pc { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.lc-gl-p { color: #1d7a3a; } .lc-gl-c { color: #b42318; }
+:root[data-theme="dark"] .lc-gl-p { color: #5fcf86; } :root[data-theme="dark"] .lc-gl-c { color: #ff8a80; }
+.lc-gl .segmented { display: flex; flex-wrap: wrap; max-width: 100%; }
+.lc-gl-subs .segmented button { font-size: 12.5px; }
+.lc-gl-adv { border: 1px solid var(--ink); padding: 4px 8px; }
+.lc-gl-adv > summary { cursor: pointer; font-weight: 700; }
+.lc-gl-adv[open] { display: grid; gap: 6px; padding-bottom: 8px; }
+.lc-gl-chks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 10px; }
+.lc-gl-chk { display: flex; gap: 6px; align-items: center; font-size: 13px; overflow-wrap: anywhere; }
+.lc-gl-field { display: grid; gap: 2px; font-size: 13px; }
+.lc-gl-field input[type=text] { width: 100%; box-sizing: border-box; }
+.lc-gl-field input[type=file] { max-width: 100%; }
+.lc-gl-addrow input { flex: 1 1 160px; }
+.lc-gl-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.lc-gl-chip { display: inline-flex; align-items: stretch; border: 1px solid var(--ink); background: var(--paper, #fff); max-width: 100%; }
+.lc-gl-chip b { padding: 3px 7px; font-size: 16px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-gl-chip button { border: 0; border-left: 1px solid var(--ink); background: transparent; color: inherit; cursor: pointer; min-width: 26px; padding: 0 4px; font: inherit; }
+.lc-gl-chip button:disabled { opacity: .35; cursor: default; }
+.lc-gl-chip button:not(:disabled):hover { background: var(--blue-soft, #eaf2ff); }
+.lc-gl-mlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lc-gl-mlist li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; border: 1px solid var(--ink); padding: 4px 6px; }
+.lc-gl-mlist small { color: var(--muted, #5a5f69); overflow-wrap: anywhere; }
+.lc-gl-mact { display: flex; flex-wrap: wrap; gap: 4px; }
+.lc-gl-code { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 12px; border-radius: 0; }
+.lc-cr-glcfg { border: 1px solid var(--ink); background: transparent; color: inherit; font: inherit; font-size: 11px; padding: 1px 6px; cursor: pointer; margin-left: 4px; }
+.lc-cr-glcfg:hover, .lc-cr-glcfg:focus-visible { background: var(--blue-soft, #eaf2ff); }

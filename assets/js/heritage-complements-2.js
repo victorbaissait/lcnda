@@ -31,7 +31,7 @@
 
     /* ═════ C ❓ Tous les doutes ═════ */
     const LIST = 'doutes';
-    const SORT = {controle: ['✅', 'Contrôle de la base', '↗ Contrôle'], hypothese: ['⚖️', 'Hypothèse ouverte', '↗ Comparer'], lien: ['🛡', 'Liens fragiles', '↗ Solidité'], preuve: ['⚔️', 'Désaccord de preuve', '↗ Dossier de preuve'],
+    const SORT = {controle: ['✅', 'Contrôle de la base', '↗ Contrôle'], hypothese: ['🤔', 'Hypothèse ouverte', '↗ Comparer'], lien: ['🛡', 'Liens fragiles', '↗ Solidité'], preuve: ['⚔️', 'Désaccord de preuve', '↗ Dossier de preuve'],
         source: ['📚', 'Sans source', '↗ Fiche'], socface: ['🧾', 'Lecture SocFace', '↗ Image'], succ: ['⚖️', 'Successoral', '↗ Ouvrir']};
     const LEVEL = {red: ['🔴', 'impossible', 'red'], orange: ['🟠', 'à vérifier', 'yellow'], yellow: ['🟡', 'curieux', 'grey']};
     const NAMES = {all: '❓ Tous les doutes', verify: 'À vérifier', review: 'Points à revoir'};

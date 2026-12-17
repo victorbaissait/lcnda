@@ -62,7 +62,7 @@
     const SPACING = [['.section', 'padding-block', 'Espace en haut et en bas des sections', 40, 160], ['.conteneur', 'padding-inline', 'Marge des côtés du contenu', 20, 120], ['.colonnes, .galerie', 'gap', 'Espace entre colonnes et photos', 24, 80], ['p', 'margin-bottom', 'Espace sous les paragraphes', 17, 60], ['h1, h2, h3', 'margin-bottom', 'Espace sous les titres', 12, 60], ['.carte', 'padding', 'Espace intérieur des cartes', 20, 80]];
     const MAX_HTML = 2000000;
     /* 🗂 les fichiers du site en plus de style.css et script.js (site.files) : chemin, sorte, contenu, pages où ils sont liés */
-    const FILE_KINDS = {html: {ico: '‹›', label: 'HTML'}, php: {ico: 'php', label: 'PHP'}, css: {ico: '#', label: 'CSS'}, js: {ico: 'JS', label: 'JavaScript'}, json: {ico: '{}', label: 'JSON'}, txt: {ico: '¶', label: 'Texte'}, image: {ico: '🖼', label: 'Image'}};
+    const FILE_KINDS = {html: {ico: '‹›', label: 'HTML'}, php: {ico: 'php', label: 'PHP'}, css: {ico: '#', label: 'CSS'}, js: {ico: 'JS', label: 'JavaScript'}, json: {ico: '{}', label: 'JSON'}, txt: {ico: '¶', label: 'Texte'}, image: {ico: '🖼', label: 'Image'}, md: {ico: 'M↓', label: 'Markdown'}}; // md : une page écrite en Markdown (p.md)
     const extOf = path => (/\.([a-z0-9]+)$/i.exec(String(path || '')) || [])[1]?.toLowerCase() || '';
     const IMG_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico', 'avif'];
     const kindOfExt = e => (IMG_EXT.includes(e) ? 'image' : ({htm: 'html', html: 'html', php: 'php', css: 'css', js: 'js', mjs: 'js', json: 'json'})[e] || 'txt');
@@ -74,10 +74,11 @@
     /** « Cours.php » → ['Cours', 'php'] ; sans .html / .php : [nom, ''] */
     const splitExt = n => { const m = /^(.*?)\.(php|html?)\s*$/i.exec(String(n || '').trim()); return m && m[1].trim() ? [m[1].trim(), m[2].toLowerCase() === 'php' ? 'php' : 'html'] : [String(n || '').trim(), '']; };
     const pageFile = p => `${p.slug}.${p.ext === 'php' ? 'php' : 'html'}`;
-    const codeLang = kind => (kind === 'css' ? 'css' : kind === 'js' || kind === 'json' ? 'js' : 'html');
+    const codeLang = kind => (kind === 'css' ? 'css' : kind === 'js' || kind === 'json' ? 'js' : kind === 'md' ? 'md' : 'html');
 
 
-    const themeCss = t => { const f = x => `'${String(x || 'Georgia').replace(/'/g, '')}', Georgia, serif`; return `:root{--lc-principale:${t.primary};--lc-accent:${t.accent};--lc-fond:${t.bg};--lc-texte:${t.text};--lc-police:${f(t.font)};--lc-police-titres:${f(t.headFont)};--lc-largeur:${t.width}px;--lc-arrondi:${t.radius}px;--lc-taille:${t.size}px}`; };
+    const FOND_KEYS = ['fond', 'fondP', 'fondImg', 'fondSize', 'fondRep', 'fondCol']; // 🧩 le motif du fond du site (pickFond)
+    const themeCss = t => { const f = x => `'${String(x || 'Georgia').replace(/'/g, '')}', Georgia, serif`; return `:root{--lc-principale:${t.primary};--lc-accent:${t.accent};--lc-fond:${t.bg};--lc-texte:${t.text};--lc-police:${f(t.font)};--lc-police-titres:${f(t.headFont)};--lc-largeur:${t.width}px;--lc-arrondi:${t.radius}px;--lc-taille:${t.size}px}${t.fondImg ? `\nhtml body{${t.fondCol ? `background-color:${t.fondCol};` : ''}background-image:${t.fondImg};background-size:${t.fondSize};background-repeat:${t.fondRep};background-position:0 0}` : ''}`; }; // 🧩 + le motif du fond (catalogue commun : pickFond ; le même CSS que lib/website.php)
     /** 🖌 les cadres des blocs de la généalogie (heritage-cadres.js) : celui de tous (theme.cadre), puis celui de chacun (data-cadre="bw:5;bc:rouge") ;
      *  le même CSS que le site exporté ou publié (lib/website.php : website_cadres_css) */
     const cadreCss = site => {
@@ -103,7 +104,7 @@
     }
     function normalizeSite(d) {
         const b = blankSite(); d = d && typeof d === 'object' ? d : {};
-        const pages = Array.isArray(d.pages) && d.pages.length ? d.pages.map((p, i) => ({id: String(p.id || newId()), name: String(p.name || (i ? `Page ${i + 1}` : 'Accueil')), slug: i ? String(p.slug || slugOf(p.name)) : 'index', title: String(p.title || ''), desc: String(p.desc || ''), html: String(p.html || ''), ext: p.ext === 'php' ? 'php' : 'html'})) : b.pages;
+        const pages = Array.isArray(d.pages) && d.pages.length ? d.pages.map((p, i) => ({id: String(p.id || newId()), name: String(p.name || (i ? `Page ${i + 1}` : 'Accueil')), slug: i ? String(p.slug || slugOf(p.name)) : 'index', title: String(p.title || ''), desc: String(p.desc || ''), html: String(p.html || ''), ext: p.ext === 'php' ? 'php' : 'html', ...(typeof p.md === 'string' && p.ext !== 'php' ? {md: p.md} : {})})) : b.pages; // md : 📝 une page écrite en Markdown
         const frozen = d.frozen && typeof d.frozen === 'object' && !Array.isArray(d.frozen) ? {...d.frozen} : {};
         const bps = Array.isArray(d.breakpoints) && d.breakpoints.length ? d.breakpoints.slice(0, 12).map(cleanBp) : BP0();
         const seen = new Set(['style.css', 'script.js', ...pages.map(pageFile)]);
@@ -225,6 +226,7 @@
                                 <div class="sw-codebar"><button type="button" class="button small secondary sw-quickbtn" data-sw-quickbtn hidden title="Voir et modifier le CSS de cette classe ou de cet id (⌘E), comme l’édition rapide de Phoenix Code"></button><span class="sw-mqnav" data-sw-mqnav hidden><button type="button" class="button small secondary" data-sw-mqgo title="Aller à un bloc @media du CSS">@media ▾</button></span><span class="sw-codehelp" data-sw-codehelp></span></div>
                                 <div class="sw-codepanes" data-sw-codepanes><div class="sw-codehost" data-sw-codehost></div>
                                     <div class="sw-code2" data-sw-code2box hidden><div class="sw-code2bar"><select data-sw-code2sel aria-label="Fichier du deuxième éditeur"></select><button type="button" class="sw-fbtn" data-sw-code2or title="Côte à côte, ou l’un au-dessus de l’autre" aria-label="Changer le sens">⬓</button><button type="button" class="sw-fbtn" data-sw-code2x title="Fermer le deuxième fichier" aria-label="Fermer le deuxième fichier">×</button></div><div class="sw-codehost" data-sw-code2host></div></div></div>
+                                <div class="sw-console" data-sw-console hidden><div class="sw-conhead"><b>🧾 ${esc(i18n('Console'))}</b><small class="sw-muted" data-sw-concount></small><span class="spacer"></span><button type="button" class="sw-fbtn" data-sw-conclear title="${esc(i18n('Vider la console'))}" aria-label="${esc(i18n('Vider la console'))}">⌫</button><button type="button" class="sw-fbtn" data-sw-conx title="${esc(i18n('Fermer la console'))}" aria-label="${esc(i18n('Fermer la console'))}">×</button></div><ol class="sw-conlist" data-sw-conlist aria-live="polite"></ol></div>
                                 <div class="sw-quick" data-sw-quick hidden></div>
                             </div>
                         </div>
@@ -242,7 +244,8 @@
             this.$('.sw').appendChild(this.status);
             U.saveMenu?.(this.$('.ui-topbar [data-sw-cmd="save"]'), () => [{icon: '⧉', label: 'Enregistrer une copie…', run: () => this.saveAs()}, {icon: '🕘', label: 'Enregistrer comme nouvelle version', run: () => this.saveVersion()}, '-', {icon: '↗', label: 'Ouvrir l’aperçu dans le navigateur', run: () => this.openBrowser()}]);
             U.editorMenus?.(this.$('[data-sw-menus]'), this.menus());
-            this.code = CODE().create(this.$('[data-sw-codehost]'), {lang: this.codeTab, value: this.codeValue(), label: 'Code du site', onChange: v => this.codeChanged(v), onCursor: p => this.codeCursor(p)});
+            this.code = CODE().createAuto(this.$('[data-sw-codehost]'), {...this.codeOpts(), lang: codeLang(this.tabInfo(this.tabKey())?.kind || 'html'), value: this.codeValue(), label: 'Code du site', onChange: v => this.codeChanged(v), onCursor: p => this.codeCursor(p)}); // CodeMirror quand le code se montre (heritage-site-web-cm.js), sinon l'éditeur simple
+            ext.editorKeysAttach?.(dlg, 'website'); // ⌨️ des raccourcis à soi pour les commandes du site et du code
             this.hist = U.editorHistory({get: () => JSON.stringify({site: {...this.site, frozen: undefined}, page: this.pageIdx}), set: s => { const fz = this.site.frozen; this.site = normalizeSite(s.site); this.site.frozen = fz; this.pageIdx = clamp(s.page, 0, this.site.pages.length - 1); this.sel = null; this.afterRestore(); }, onChange: h => this.histButtons(h)});
             this.onMsg = e => this.message(e); window.addEventListener('message', this.onMsg);
             // l'aperçu s'ajuste quand la place change, une fois par image et seulement si la taille a vraiment changé (pas de va-et-vient avec une barre de défilement)
@@ -269,22 +272,22 @@
         menus() {
             const k = K();
             return {
-                Fichier: () => [{icon: '＋', label: 'Nouveau site…', run: () => chooseTemplate(this.ctx)}, {icon: '📂', label: 'Ouvrir un dossier…', run: () => importFolder(this.ctx)}, {icon: '🗂', label: 'Mes sites…', run: () => this.sitesMenu(this.$('[data-sw-sites]') || this.$('.ui-topbar'))}, {icon: '💾', label: 'Enregistrer', shortcut: '⌘S', run: () => this.save()}, {icon: '⧉', label: 'Enregistrer une copie…', run: () => this.saveAs()},
+                Fichier: () => [{icon: '＋', label: 'Nouveau site…', run: () => chooseTemplate(this.ctx)}, {icon: '📂', label: 'Ouvrir un dossier…', run: () => importFolder(this.ctx)}, {icon: '⤒', label: 'Importer un site (.zip)…', run: () => importZip(this.ctx)}, {icon: '🗂', label: 'Mes sites…', run: () => this.sitesMenu(this.$('[data-sw-sites]') || this.$('.ui-topbar'))}, {icon: '💾', label: 'Enregistrer', shortcut: '⌘S', run: () => this.save()}, {icon: '⧉', label: 'Enregistrer une copie…', run: () => this.saveAs()},
                     {icon: '🕘', label: 'Enregistrer comme nouvelle version', run: () => this.saveVersion()}, {icon: '🕘', label: 'Versions…', run: () => this.versions()}, '-',
                     {icon: '⤓', label: 'Exporter…', run: () => this.exportDialog()}, ...(ext.siteV5a ? [{icon: '🌳', label: 'Site familial complet…', run: () => ext.siteV5a.open(this)}] : []), {icon: '📤', label: 'Publier en ligne…', run: () => this.publishDialog()}, {icon: '↗', label: 'Ouvrir l’aperçu dans le navigateur', run: () => this.openBrowser()}, '-', {icon: '×', label: 'Fermer', run: () => this.close()}],
                 Édition: () => [{icon: '↶', label: 'Annuler', shortcut: '⌘Z', disabled: !this.hist.canUndo(), run: () => this.undo()}, {icon: '↷', label: 'Rétablir', shortcut: '⇧⌘Z', disabled: !this.hist.canRedo(), run: () => this.redo()}, '-',
                     {icon: '↑', label: 'Monter l’élément', disabled: !this.sel, run: () => this.move(-1)}, {icon: '↓', label: 'Descendre l’élément', disabled: !this.sel, run: () => this.move(1)}, {icon: '⧉', label: 'Dupliquer l’élément', disabled: !this.sel, run: () => this.duplicate()},
-                    {icon: '</>', label: 'Voir l’élément dans le code', disabled: !this.sel, run: () => this.revealInCode(true)}, '-', {icon: '🗑', label: 'Supprimer l’élément', danger: true, disabled: !this.sel, run: () => this.remove()}],
+                    {icon: '</>', label: 'Voir l’élément dans le code', disabled: !this.sel, run: () => this.revealInCode(true)}, {icon: '🔎', label: 'Chercher dans tout le site…', shortcut: '⇧⌘F', run: () => this.searchAll()}, '-', {icon: '🗑', label: 'Supprimer l’élément', danger: true, disabled: !this.sel, run: () => this.remove()}],
                 // les blocs de la page tout de suite ; les autres familles (images, vidéo et son, généalogie) dans un second petit menu : le menu tient dans l'écran
                 Insertion: () => { const of = g => k.BLOCKS.filter(b => b.group === g).map(b => ({icon: b.icon, label: b.label, run: () => this.insertBlock(b.key)}));
                     const sub = ([g, gl]) => ({icon: {img: '🖼', media: '🎬', genea: '🌳'}[g] || '＋', label: `${i18n(gl)}…`, run: () => setTimeout(() => UI().menuAt(this.$('[data-ui-menu="Insertion"]') || this.dlg, of(g), {title: i18n(gl)}), 0)});
-                    return [...of('page'), '-', ...k.GROUPS.filter(([g]) => g !== 'page').map(sub), '-', {icon: '📄', label: 'Nouvelle page…', run: () => this.addPage()}]; },
+                    return [...of('page'), '-', ...k.GROUPS.filter(([g]) => g !== 'page').map(sub), '-', {icon: '📄', label: 'Nouvelle page…', run: () => this.addPage()}, {icon: '📝', label: 'Nouvelle page en Markdown…', run: () => this.addPage({md: true})}]; },
                 Affichage: () => [...[['visual', '✨ Visuel'], ['split', '◫ Visuel et code'], ['code', '</> Code']].map(([v, l]) => ({label: l, checked: this.view === v, run: () => this.setView(v)})), '-',
                     {icon: '⇄', label: 'Inverser l’aperçu et le code', run: () => this.setLayout({swap: !this.swap})}, {icon: '⬓', label: this.orientNow() === 'row' ? 'L’un au-dessus de l’autre' : 'Côte à côte', run: () => this.setLayout({orient: this.orientNow() === 'row' ? 'col' : 'row'})}, '-',
                     ...this.bps().map(b => ({icon: b.icon, label: `${i18n(b.name)} (${b.width} px)`, checked: this.device === b.id && !this.freeW, run: () => this.setDevice(b.id)})), {icon: '⚙', label: 'Gérer les écrans (@media)…', run: () => this.bpDialog()}, '-',
                     ...(ext.siteCompat ? [{icon: '🧭', label: 'Navigateurs : vérifier le site…', run: () => this.compatDialog()}, ...[{id: '', name: 'Aucun (l’aperçu seul)', icon: '▭'}, ...ext.siteCompat.BROWSERS].map(b => ({icon: b.icon, label: b.id ? i18n('Imiter {name}', {name: b.name}) : b.name, checked: (this.imitate || '') === b.id, run: () => this.setImitate(b.id)})), '-'] : []),
                     {icon: '◧', label: 'Panneau de gauche (Blocs, Pages, Styles)', checked: !this.$('[data-sw-leftpane]')?.hidden, run: () => this.togglePane('left')}, {icon: '◨', label: 'Panneau « Ceci est… »', checked: !this.$('[data-sw-panel]')?.hidden, run: () => this.togglePane('panel')}, '-',
-                    {icon: '◫', label: 'Deux fichiers (côte à côte ou l’un au-dessus de l’autre)', checked: !this.$('[data-sw-code2box]')?.hidden, run: () => this.toggleCode2()}, {icon: '🎨', label: 'CSS de la classe ou de l’id (édition rapide)', shortcut: '⌘E', run: () => this.openQuick(this.sel ? this.selSels() : this.quickAt)}, '-',
+                    {icon: '◫', label: 'Deux fichiers (côte à côte ou l’un au-dessus de l’autre)', checked: !this.$('[data-sw-code2box]')?.hidden, run: () => this.toggleCode2()}, {icon: '🧾', label: 'Console de l’aperçu (▶ Tester)', checked: !this.$('[data-sw-console]')?.hidden, run: () => this.toggleConsole()}, {icon: '⚙️', label: 'Confort de l’éditeur de code…', run: () => { if (this.view === 'visual') this.setView('split'); setTimeout(() => this.code.run('comfort'), 60); }}, {icon: '🎨', label: 'CSS de la classe ou de l’id (édition rapide)', shortcut: '⌘E', run: () => this.openQuick(this.sel ? this.selSels() : this.quickAt)}, '-',
                     {label: 'Fichiers en onglets (comme Phoenix Code)', checked: this.ftStyle === 'tabs', run: () => this.setFtStyle('tabs')}, {label: 'Fichiers en trois boutons (HTML / CSS / JS)', checked: this.ftStyle !== 'tabs', run: () => this.setFtStyle('simple')}, '-',
                     {icon: '⤢', label: 'Ajuster à la fenêtre', shortcut: '⌘0', run: () => { this.zoomMode = 'fit'; this.fit(); }}, {label: '100 % (taille réelle)', shortcut: '⌘1', run: () => { this.zoomMode = 'manual'; this.setZoom(1); }}, '-',
                     {icon: '⟳', label: 'Relire les blocs de la généalogie', run: () => { this.blockCache.clear(); this.reload(); }}],
@@ -293,6 +296,8 @@
 
         bind() {
             const d = this.dlg;
+            const conGo = e => { const li = e.target.closest?.('.sw-conlist li[data-file]'); if (!li || (e.type === 'keydown' && e.key !== 'Enter')) return; e.preventDefault(); this.consoleGo(li); };
+            d.addEventListener('click', conGo); d.addEventListener('keydown', conGo);
             d.addEventListener('cancel', e => { e.preventDefault(); this.close(); });
             d.addEventListener('click', e => {
                 const ft = e.target.closest('[data-sw-ftab]'); if (ft && !e.target.closest('button, input')) return this.openTab(ft.dataset.swFtab);
@@ -327,6 +332,8 @@
                 if (c.swQuickgo !== undefined) { const [k, at] = c.swQuickgo.split('|'); this.closeQuick(); this.openTab(k === 'html' ? `p:${this.page().id}` : k); return setTimeout(() => this.code.reveal(Number(at), Number(at)), 40); }
                 if (c.swQuicknew !== undefined) { const sel = c.swQuicknew, v = `${this.site.css.replace(/\s*$/, '')}\n\n${sel} {\n  \n}\n`; this.applyChange('css', v, 0); return this.openQuick(this.quickSels || []); }
                 if (b.matches('[data-sw-fall]')) return this.allFilesMenu(b);
+                if (b.matches('[data-sw-conclear]')) { this.con = []; return this.paintConsole(); }
+                if (b.matches('[data-sw-conx]')) return this.toggleConsole(false);
                 if (c.swFopen) { this.openTab(c.swFopen); return this.left === 'pages' && this.paintLeft(); }
                 if (c.swFrename) return this.renameAsk(c.swFrename);
                 if (c.swFtoggle !== undefined) { const cl = this.closedFolders || (this.closedFolders = new Set()); if (cl.has(c.swFtoggle)) cl.delete(c.swFtoggle); else cl.add(c.swFtoggle); return this.paintLeft(); }
@@ -347,6 +354,8 @@
                 if (c.swRole) return this.setRole(Number(c.swRole));
                 if (c.swFont) return this.pickFont(c.swFont);
                 if (c.swCadreall !== undefined) return this.cadreAll(b);
+                if (c.swFond !== undefined) return this.pickFond(b);
+                if (c.swFondoff !== undefined) { this.setFond(''); return this.paintLeft(); }
             });
             d.querySelector('[data-sw-code2sel]').addEventListener('change', e => this.openCode2(e.target.value));
             const strip = d.querySelector('[data-sw-ftabs]');
@@ -370,6 +379,7 @@
                 const mod = e.metaKey || e.ctrlKey, typing = e.target.closest?.('input, textarea, select, [contenteditable]');
                 if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); return this.save(); }
                 if (mod && e.key.toLowerCase() === 'e') { e.preventDefault(); return this.openQuick(this.sel && !e.target.closest?.('.swc') ? this.selSels() : (this.quickAt || [])); }
+                if (mod && e.shiftKey && !e.altKey && (e.key.toLowerCase() === 'f' || e.code === 'KeyF')) { e.preventDefault(); return this.searchAll(); }
                 if (e.key === 'Escape' && !this.$('[data-sw-quick]').hidden) { e.preventDefault(); e.stopPropagation(); return this.closeQuick(); }
                 if (mod && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); return e.shiftKey ? this.redo() : this.undo(); }
                 if (e.altKey && !typing && this.sel && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.target.closest?.('.ui-grip, .dnd-grip, [draggable]')) { e.preventDefault(); return this.move(e.key === 'ArrowUp' ? -1 : 1); }
@@ -487,6 +497,20 @@
                 all: st => { put({}); if (C.isEmpty(st)) delete this.site.theme.cadre; else this.site.theme.cadre = C.clean(st); this.changed(true); this.pushCss(); A().undoToast?.(i18n('Tous les blocs du site ont ce cadre'), {undo: () => this.undo()}); },
                 onClose: (st, changed) => { if (changed) A().undoToast?.(i18n('Cadre de « {nm} » changé', {nm: name}), {undo: () => put(before)}); }});
         }
+        /** 🧩 le motif du fond du site : la grille commune des fonds (app-fond-partout.js) ; gardé dans le thème (fond, fondP) avec son CSS tout fait
+         *  (fondImg, fondSize, fondRep, fondCol : revérifiés par lib/website.php), pour que le site exporté ou publié ait le même fond */
+        fondFields(v) {
+            const FP = window.LCNDA_FOND_PARTOUT; if (!v || !FP?.ok(v)) return {};
+            const p = FP.snap(v) || (v === this.site.theme.fond ? this.site.theme.fondP : null), c = FP.css(v, {base: this.site.theme.bg, perso: p});
+            return c.image === 'none' ? {} : {fond: v, ...(p ? {fondP: p} : {}), fondImg: c.image, fondSize: c.size, fondRep: c.repeat, fondCol: window.LCNDA_FOND?.BOARD_BASE?.[FP.kindOf(v)] || ''};
+        }
+        setFond(v) { const t = this.site.theme, f = this.fondFields(v); FOND_KEYS.forEach(k => delete t[k]); Object.assign(t, f); this.changed(true); this.pushCss(); }
+        pickFond(anchor) {
+            const FP = window.LCNDA_FOND_PARTOUT; if (!FP) return; const t = this.site.theme;
+            FP.open({anchor, title: i18n('Fond du site'), value: t.fond || '', base: t.bg, skip: ['uni'],
+                onPreview: v => { const k0 = Object.fromEntries(FOND_KEYS.filter(k => k in t).map(k => [k, t[k]])); if (v) { FOND_KEYS.forEach(k => delete t[k]); Object.assign(t, this.fondFields(v)); } this.pushCss(); FOND_KEYS.forEach(k => delete t[k]); Object.assign(t, k0); },
+                onPick: v => { this.setFond(v); this.paintLeft(); }});
+        }
         cadreAll(anchor) {
             const C = window.LCNDA_EXT?.cadres; if (!C) return;
             const before = C.clean(this.site.theme.cadre);
@@ -497,16 +521,23 @@
             const k = K(), origin = location.origin, play = this.mode === 'play';
             const csp = `default-src 'none'; img-src data: blob: https: ${origin}; media-src data: blob: https: ${origin}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'`;
             const safe = s => String(s).replace(/<\/(style|script)/gi, '<\\/$1');
-            return `<!doctype html><html lang="${esc(this.site.settings.lang || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${esc(csp)}">`
+            const users = play ? [['js', this.site.js], ...this.filesFor('js').map(f => [`f:${f.id}`, f.content])].filter(([, x]) => String(x).trim()) : [];
+            const out = `<!doctype html><html lang="${esc(this.site.settings.lang || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${esc(csp)}">`
                 + (this.imitate && ext.siteCompat ? `<script data-lcb>try{Object.defineProperty(navigator,'userAgent',{get:function(){return ${JSON.stringify(ext.siteCompat.ua(this.imitate)).replace(/</g, '\\u003c')};}});}catch(e){}<\/script>` : '')
                 + `<style id="lcb-theme">${safe(this.themeFull())}</style><style id="lcb-user">${safe(this.cssFor())}</style><style id="lcb-bridge">${k.BRIDGE_CSS}</style></head><body>${this.fillBlocks(this.pageSrc())}`
-                + `<script data-lcb>${k.BRIDGE}<\/script>${this.carteJs ? `<script data-lcb>${safe(this.carteJs)}<\/script>` : ''}${play && this.diapoJs ? `<script data-lcb>${safe(this.diapoJs)}<\/script>` : ''}${play ? [this.site.js, ...this.filesFor('js').map(f => f.content)].filter(x => x.trim()).map(x => `<script data-lcb>${safe(x)}<\/script>`).join('') : ''}</body></html>`;
+                + `<script data-lcb>${k.BRIDGE}<\/script>${this.carteJs ? `<script data-lcb>${safe(this.carteJs)}<\/script>` : ''}${play && this.diapoJs ? `<script data-lcb>${safe(this.diapoJs)}<\/script>` : ''}${play ? `<script data-lcb>${k.CONSOLE_HOOK || ''}<\/script>` : ''}`;
+            // 🧾 la console : où commence chacun de tes scripts dans la page de l'aperçu (une erreur « ligne 40 » → script.js ligne 3)
+            let all = out; this.consoleMap = [];
+            users.forEach(([key, x]) => { const tag = '<script data-lcb>', body = safe(x); this.consoleMap.push({key, start: all.length + tag.length, end: all.length + tag.length + body.length}); all += `${tag}${body}<\/script>`; });
+            all += '</body></html>'; this.lastSrc = all;
+            return all;
         }
         /** recharge l'aperçu ; pendant un chargement, les demandes se regroupent (une seule recharge, à la fin) ;
          *  toujours un texte nouveau (<!--n-->) : sinon le navigateur ne recharge pas un srcdoc identique et « prêt » n'arrive jamais */
         reload() {
             if (this.loadingAt && Date.now() - this.loadingAt < 4000) { this.reloadPending = true; return; }
             this.reloadPending = false; this.loadingAt = Date.now(); this.ready = false;
+            if (this.mode === 'play') { this.con = []; this.paintConsole(); } // ▶ Tester : une page fraîche, une console vide
             this.frame.srcdoc = `${this.srcdoc()}<!--${this.loads = (this.loads || 0) + 1}-->`;
         }
         post(m) { try { this.frame.contentWindow?.postMessage(m, '*'); } catch (_) {} }
@@ -522,7 +553,7 @@
                 case 'select': return this.selected(m.info, 'frame');
                 case 'html': {
                     if (typeof m.html !== 'string' || m.html.length > MAX_HTML) return;
-                    if (this.isPhp()) { this.phpOnlyCode(); return this.pushHtml(); }
+                    if (this.isPhp() || this.isMd()) { this.phpOnlyCode(); return this.pushHtml(); }
                     const base = this.mediaBase, html = m.html.split(base).join('media/').split(base.replace(/&/g, '&amp;')).join('media/'); // l'aperçu montre les images par leur adresse complète : le code garde « media/… » (relatif)
                     this.page().html = html; this.changed(); if (this.codeTab === 'html') this.code.value = html;
                     if (this.code2 && !this.$('[data-sw-code2box]').hidden && this.code2Key === `p:${this.page().id}`) this.code2.value = html;
@@ -533,6 +564,7 @@
                 case 'goto': { const i = this.site.pages.findIndex(p => p.slug === String(m.slug || '')); if (i >= 0) this.goPage(i); return; }
                 case 'external': return toast(i18n('Ce lien mène hors du site ({url}) : il marchera dans le site exporté.', {url: String(m.href || '').slice(0, 80)}));
                 case 'want-text': return this.setMode('text');
+                case 'console': if (this.mode !== 'play') return; return this.consoleAdd(m); // 🧾 seulement du texte montré (textContent) : même en ▶ Tester, rien du site ne change
                 case 'move': return this.moveTo(m.from, m.to, m.where);
                 case 'key': if (m.key === 'moveup' || m.key === 'movedown') return this.move(m.key === 'moveup' ? -1 : 1); if (m.key === 's') return this.save(); if (m.key === 'z') return m.shift ? this.redo() : this.undo(); if (m.key === 'y') return this.redo(); if (m.key === 'delete') return this.remove(); return;
             }
@@ -542,6 +574,7 @@
             this.$$('[data-sw-mode]').forEach(b => b.classList.toggle('is-active', b.dataset.swMode === mode));
             this.status?.setHelp?.(HELP[mode]);
             if (quiet) return;
+            if (mode === 'play' && was !== 'play') this.toggleConsole(true); // 🧾 ce que disent tes scripts
             if (mode === 'play' || was === 'play') return this.reload(); // tes scripts : seulement en ▶ Tester, sur une page fraîche
             this.post({type: 'mode', mode});
         }
@@ -758,7 +791,7 @@
                 const col = (k2, l) => `<label class="sw-color">${esc(l)}<input type="color" data-sw-th="${k2}" value="${esc(t[k2])}"></label>`;
                 const range = (k2, l, a, b, unit, def) => `<label class="sw-range">${esc(l)}<input type="range" min="${a}" max="${b}" step="1" value="${Number(t[k2])}" data-sw-th="${k2}" data-unit="${unit}" data-default="${def}"></label>`;
                 pane.innerHTML = `<div class="sw-lefthead">${tabs}<button type="button" class="sw-pane-x" data-sw-toggle="left" title="Cacher ce panneau (la languette sur le bord, ou ◧, le remet)" aria-label="Cacher le panneau de gauche">⇤</button></div>` + `<p class="sw-hint">${i18n('Ces réglages remplissent les variables {code} de ta feuille de styles (onglet CSS).', {code: '<code>--lc-…</code>'})}</p>
-                    <h4>Couleurs</h4><div class="sw-colors">${col('primary', 'Principale')}${col('accent', 'Accent')}${col('bg', 'Fond')}${col('text', 'Texte')}</div>
+                    <h4>Couleurs</h4><div class="sw-colors">${col('primary', 'Principale')}${col('accent', 'Accent')}${col('bg', 'Fond')}${col('text', 'Texte')}</div>${window.LCNDA_FOND_PARTOUT ? `<div class="lcp-row"><span>${i18n('Motif du fond')}</span>${window.LCNDA_FOND_PARTOUT.button(t.fond || '', {attr: 'data-sw-fond', perso: t.fondP, base: t.bg, empty: i18n('Aucun motif')})}${t.fond ? `<button type="button" class="link-button" data-sw-fondoff>${i18n('Sans motif')}</button>` : ''}</div>` : ''}
                     <h4>Polices</h4><div class="sw-fonts"><button type="button" class="button small secondary" data-sw-font="font" style="font-family:'${esc(t.font)}'">Aa · ${esc(t.font)}</button><small>${i18n('texte')}</small><button type="button" class="button small secondary" data-sw-font="headFont" style="font-family:'${esc(t.headFont)}'">Aa · ${esc(t.headFont)}</button><small>${i18n('titres')}</small></div>
                     <h4>Mesures</h4>${range('size', 'Taille du texte', 11, 28, 'px', 17)}${range('width', 'Largeur du contenu', 480, 2000, 'px', 1100)}${range('radius', 'Arrondi des coins', 0, 40, 'px', 8)}
                     ${window.LCNDA_EXT?.cadres ? `<p><button type="button" class="button small secondary" data-sw-cadreall>${esc(i18n('🖌 Cadre de tous les blocs…'))}</button> <small class="sw-hint">${esc(i18n('Les blocs de la généalogie (arbre, fiche, frise, carte…) ; chacun a aussi son 🖌.'))}</small></p>` : ''}
@@ -888,8 +921,9 @@
             }
         }
         uniqueSlug(s, self) { let out = s === 'index' ? 'page' : s, k = 2; while (this.site.pages.some((p, j) => j !== self && p.slug === out)) out = `${s}-${k++}`; return out; }
-        async addPage({ext = 'html', quick = false, name: given = '', bare = false} = {}) {
-            const n = given ? String(given) : quick ? `Page ${this.site.pages.length + 1}` : await A().askText({title: '📄 Nouvelle page', message: 'Le nom de la page (il apparaît dans le menu) :', value: '', okLabel: 'Créer la page'}); if (!n?.trim()) return;
+        async addPage({ext = 'html', quick = false, name: given = '', bare = false, md = false} = {}) {
+            const n = given ? String(given) : quick ? `Page ${this.site.pages.length + 1}` : await A().askText({title: md ? i18n('📝 Nouvelle page en Markdown') : '📄 Nouvelle page', message: 'Le nom de la page (il apparaît dans le menu) :', value: '', okLabel: 'Créer la page'}); if (!n?.trim()) return;
+            if (md) ext = 'html';
             const [nm, ex] = splitExt(n); if (ex) ext = ex;
             const name = nm.slice(0, 80), k = K(), doc = k.parse(this.page().html);
             const head = doc.body.querySelector(':scope > header')?.outerHTML || k.BLOCKS.find(b => b.key === 'header').html({title: this.site.settings.title});
@@ -897,10 +931,12 @@
             const text = k.BLOCKS.find(b => b.key === 'text').html({}).replace('Un titre', esc(name));
             const mid = bare ? '' : `${text}\n\n`; // bare : sans le texte d'exemple (une page faite pour ce qu'un autre outil envoie)
             const np = {id: newId(), name, slug: this.uniqueSlug(slugOf(name), -1), title: '', desc: '', html: ext === 'php' ? `<?php include 'includes/entete.php'; ?>\n\n${mid}${foot}\n` : `${head}\n\n${mid}${foot}\n`, ext};
+            if (md) { np.html = `${head}\n\n${foot}\n`; this.setMd(np, `# ${name}\n\n${i18n('Ton texte ici, en **Markdown** : un titre commence par #, une liste par -, un lien s’écrit [texte](page.html).')}\n`); }
             if (ext === 'php' && !this.site.files.some(f => f.path === 'includes/entete.php')) this.site.files.push({id: `f${newId().slice(1)}`, path: 'includes/entete.php', kind: 'php', content: `${head}\n`, pages: []});
             this.site.pages.push(np); this.changed(true); this.goPage(this.site.pages.length - 1);
             if (given) return np;
             if (quick) { this.openTab(`p:${np.id}`); setTimeout(() => this.renameTab(`p:${np.id}`), 40); return; }
+            if (md) { if (this.view === 'visual') this.setView('split'); this.openTab(`p:${np.id}`); }
             toast(i18n('Page « {name} » créée : elle est dans le menu de toutes les pages.', {name}));
         }
         async pickFont(key) {
@@ -927,7 +963,7 @@
 
         /* ── la page comme DOM (DOMParser : rien ne s'exécute) ── */
         mutate(fn, {push = true} = {}) {
-            if (this.isPhp()) { this.phpOnlyCode(); return false; }
+            if (this.isPhp() || this.isMd()) { this.phpOnlyCode(); return false; }
             const k = K(), p = this.page(), doc = k.parse(p.html), el = this.sel?.path ? k.elByPath(doc, this.sel.path) : null;
             const r = fn(doc, el); if (r === false) return false;
             p.html = doc.body.innerHTML; this.changed(true);
@@ -1204,9 +1240,9 @@
                 return U.panelSection({title: i18n('🌳 Bloc de la généalogie : {what}', {what: i18n(KIND_LABEL[s.block] || s.block)}), key: 'sw-block', open: true, body: `<div class="form-grid one-column sw-form">${opts.join('')}</div><p class="sw-hint">Rempli avec ta base, figé à l’export, sans personne vivante ni fiche confidentielle.</p>`});
             };
             const av = s.tag === 'video' ? ['video', i18n('Vidéo'), i18n('🎬 Changer la vidéo…')] : s.tag === 'audio' ? ['audio', i18n('Son'), i18n('🎧 Changer le son…')] : null;
-            const content = av ? U.panelSection({title: av[1], key: 'sw-av', open: true, body: `<div class="form-grid one-column sw-form"><button type="button" class="button small secondary" data-sw-act="av-change" data-v="${av[0]}">${esc(av[2])}</button><p class="sw-hint">${esc(i18n('Le fichier part avec le site (dossier medias/) à l’export et à la publication.'))}</p></div>`})
+            const content = this.cdgPanel(s) + (av ? U.panelSection({title: av[1], key: 'sw-av', open: true, body: `<div class="form-grid one-column sw-form"><button type="button" class="button small secondary" data-sw-act="av-change" data-v="${av[0]}">${esc(av[2])}</button><p class="sw-hint">${esc(i18n('Le fichier part avec le site (dossier medias/) à l’export et à la publication.'))}</p></div>`})
                 : s.tag === 'img' ? U.panelSection({title: 'Image', key: 'sw-img', open: true, body: `<div class="form-grid one-column sw-form"><button type="button" class="button small secondary" data-sw-act="image">🖼 Changer l’image…</button><label>${i18n('Texte de remplacement (pour qui ne voit pas l’image)')}<input type="text" data-sw-at="alt" value="${esc(s.alt)}" maxlength="200"></label></div>`})
-                : s.tag === 'a' ? U.panelSection({title: 'Lien', key: 'sw-link', open: true, body: `<div class="form-grid one-column sw-form"><label>${i18n('Adresse')}<input type="text" data-sw-at="href" value="${esc(s.href)}" placeholder="page.html, https://…, mailto:…" maxlength="300"></label><div class="sw-chips">${this.site.pages.map(p => `<button type="button" class="sw-chip" data-sw-act="link" data-v="${esc(pageFile(p))}">📄 ${esc(p.name)}</button>`).join('')}</div></div>`}) : '';
+                : s.tag === 'a' ? U.panelSection({title: 'Lien', key: 'sw-link', open: true, body: `<div class="form-grid one-column sw-form"><label>${i18n('Adresse')}<input type="text" data-sw-at="href" value="${esc(s.href)}" placeholder="page.html, https://…, mailto:…" maxlength="300"></label><div class="sw-chips">${this.site.pages.map(p => `<button type="button" class="sw-chip" data-sw-act="link" data-v="${esc(pageFile(p))}">📄 ${esc(p.name)}</button>`).join('')}</div></div>`}) : '');
             pane.innerHTML = `<div class="sw-this"><button type="button" class="sw-pane-x sw-pane-x-r" data-sw-toggle="panel" title="Cacher ce panneau (la languette sur le bord, ou ◨, le remet)" aria-label="Cacher le panneau Ceci est">⇥</button><small>${i18n('Ceci est')}</small><b data-i18n-off>${esc(s.name || (s.block ? i18n(KIND_LABEL[s.block]) : '') || s.tag)}</b><code>${esc(this.label(s))}</code>${s.text ? `<span class="sw-this-txt" data-i18n-off>« ${esc(s.text.slice(0, 70))}${s.text.length > 70 ? '…' : ''} »</span>` : ''}${this.htmlRefLine(s.tag)}</div>
                 <div class="sw-acts"><button type="button" class="icon-button small" data-sw-act="up" title="Monter" aria-label="Monter">↑</button><button type="button" class="icon-button small" data-sw-act="down" title="Descendre" aria-label="Descendre">↓</button><button type="button" class="icon-button small" data-sw-act="dup" title="Dupliquer" aria-label="Dupliquer">⧉</button><button type="button" class="icon-button small" data-sw-act="code" title="Voir dans le code" aria-label="Voir dans le code">&lt;/&gt;</button><button type="button" class="icon-button small" data-sw-act="quickcss" title="🎨 Son CSS : les règles de ses classes et de son id, modifiables (⌘E)" aria-label="Son CSS">🎨</button><button type="button" class="icon-button small" data-sw-act="parent" title="Choisir l’élément qui le contient" aria-label="Choisir le parent">⤴</button><span class="spacer"></span><button type="button" class="icon-button small danger" data-sw-act="del" title="Supprimer l’élément" aria-label="Supprimer l’élément">🗑</button></div>
                 ${U.panelSection({title: 'Ceci est… (nom, balise, classe, id)', key: 'sw-what', open: true, body: `<p class="sw-hint">Dis ce que c’est : « c’est mon en-tête, mon menu… »</p><div class="sw-chips">${ROLES.map(([tag, name], i) => `<button type="button" class="sw-chip${s.tag === tag && s.name === name ? ' is-active' : ''}" data-sw-role="${i}" title="${esc(i18n('{tag}, nommé « {name} »', {tag: `<${tag}>`, name}))}">${esc(i18n(name))}</button>`).join('')}</div>
@@ -1244,8 +1280,24 @@
                 <div class="segmented sw-seg" role="tablist" aria-label="Écran">${[['all', '🖥 Partout', 'Tous les écrans'], ...this.bps().slice(1).map(b => [b.id, `${b.icon} ${i18n(b.name)}`, `@media ${b.query || '…'}`])].map(([v, l, ti]) => `<button type="button" data-sw-screen="${esc(v)}" class="${sc === v ? 'is-active' : ''}" title="${esc(ti)}">${esc(l)}</button>`).join('')}</div>
                 <small class="sw-hint">${i18n('Écrit dans : {where}', {where: `<code>${esc(t)}</code>${esc(media)}${t.startsWith('style') ? '' : ' — ' + i18n('CSS du site')}`})}</small></div>`;
         }
+        /** 📈 le bloc « Diagramme en code » choisi : sa partie du panneau « Ceci est » */
+        cdgPanel(s) {
+            if (!/(^|\s)lc-code-diagramme(\s|$)/.test(s.cls || '') || !ext.siteDiagram) return '';
+            return UI().panelSection({title: i18n('📈 Diagramme en code'), key: 'sw-cdg', open: true, body: `<div class="form-grid one-column sw-form"><button type="button" class="button small secondary" data-sw-act="cdg-edit">${esc(i18n('✎ Modifier le diagramme'))}</button><button type="button" class="button small secondary" data-sw-act="cdg-layout">${esc(ext.siteDiagram.layoutLabel())}</button><p class="sw-hint">${esc(i18n('Écrit en texte, figé en image dans la page : le visiteur n’a rien à charger.'))}</p></div>`});
+        }
+        async cdgAction(act) {
+            const D = ext.siteDiagram, s = this.sel; if (!D || !s?.path) return;
+            const el = K().elByPath(K().parse(this.page().html), s.path); if (!el?.matches?.('.lc-code-diagramme')) return;
+            const cur = D.read(el);
+            if (act === 'cdg-layout') { const svg = el.querySelector('svg'); if (!svg) return; return D.toLayout(cur.caption || i18n('Diagramme en code'), new XMLSerializer().serializeToString(svg), cur.caption); }
+            if (this.isPhp() || this.isMd()) return this.phpOnlyCode();
+            const r = await D.open(cur); if (!r) return;
+            this.mutate((doc, at) => { if (!at?.matches?.('.lc-code-diagramme')) return false; at.insertAdjacentHTML('afterend', D.figureHtml(r)); at.remove(); });
+            this.hist.commit(); this.post({type: 'select', path: s.path, report: true});
+        }
         async panelAction(act, b) {
             const s = this.sel; if (!s) return;
+            if (act === 'cdg-edit' || act === 'cdg-layout') return this.cdgAction(act);
             if (act === 'up') return this.move(-1); if (act === 'down') return this.move(1); if (act === 'dup') return this.duplicate(); if (act === 'del') return this.remove();
             if (act === 'code') return this.revealInCode(true);
             if (act === 'cadre') return this.cadreEdit(b);
@@ -1278,7 +1330,7 @@
         }
 
         /* ── le code ── */
-        codeValue() { const f = this.fileOf(this.codeTab); return f ? f.content : this.codeTab === 'css' ? this.site.css : this.codeTab === 'js' ? this.site.js : this.page().html; }
+        codeValue() { const f = this.fileOf(this.codeTab); return f ? f.content : this.codeTab === 'css' ? this.site.css : this.codeTab === 'js' ? this.site.js : this.isMd() ? this.page().md : this.page().html; }
         fileOf(key) { return String(key || '').startsWith('f:') ? this.site.files.find(f => f.id === key.slice(2)) || null : null; }
         /* ── 🗂 les fichiers : en onglets (comme Phoenix Code) ou en trois boutons HTML / CSS / JS (au choix : ⇆, ou menu Affichage) ── */
         get ftStyle() { return pref('ftStyle', 'tabs') === 'simple' ? 'simple' : 'tabs'; }
@@ -1287,7 +1339,7 @@
         tabInfo(key) {
             if (key === 'css') return {name: 'style.css', kind: 'css', title: 'style.css · la feuille de styles de tout le site'};
             if (key === 'js') return {name: 'script.js', kind: 'js', title: 'script.js · le script de tout le site'};
-            if (String(key).startsWith('p:')) { const p = this.site.pages.find(x => x.id === key.slice(2)); return p ? {name: pageFile(p), kind: p.ext === 'php' ? 'php' : 'html', title: `${pageFile(p)} · page « ${p.name} »`, page: p} : null; }
+            if (String(key).startsWith('p:')) { const p = this.site.pages.find(x => x.id === key.slice(2)); return p ? (this.isMd(p) ? {name: `${p.slug}.md`, kind: 'md', title: `${p.slug}.md → ${pageFile(p)} · page « ${p.name} » (Markdown)`, page: p} : {name: pageFile(p), kind: p.ext === 'php' ? 'php' : 'html', title: `${pageFile(p)} · page « ${p.name} »`, page: p}) : null; }
             const f = this.fileOf(key); return f ? {name: f.path.split('/').pop(), kind: f.kind, title: `${f.path}${(f.kind === 'css' || f.kind === 'js') ? ` · ${f.pages.length ? `sur ${plural(f.pages.length, 'page')}` : 'sur toutes les pages'}` : ''}`, file: f} : null;
         }
         paintTabs() {
@@ -1325,7 +1377,7 @@
             let list = []; try { list = (await api('websites')).items || []; } catch (e) { return toast(e.message, 'error'); }
             const swap = async run => { if (this.dirty) { const ok = await A().confirmBox('Enregistrer ce site avant d’en ouvrir un autre ?', {title: 'Changer de site', okLabel: '💾 Enregistrer et changer', cancelLabel: 'Annuler'}); if (!ok) return; await this.save(); if (this.dirty) return; } this.dirty = false; await this.close(); if (this.closed) run(); };
             UI().menuAt(anchor, [...list.slice(0, 30).map(x => ({icon: '🌐', label: x.name || 'Mon site', help: [x.info?.pages ? plural(x.info.pages, 'page') : '', x.updated_at ? (window.LCNDA_UI?.whenText?.(x.updated_at, {label: 'Modifié'}) || i18n('modifié le {date}', {date: String(x.updated_at).slice(0, 10).split('-').reverse().join('/')})) : ''].filter(Boolean).join(' · '), checked: Number(x.id) === this.id, disabled: Number(x.id) === this.id, run: () => swap(() => openSite({...this.ctx, id: x.id}))})),
-                ...(list.length ? ['-'] : []), {icon: '＋', label: 'Nouveau site…', run: () => swap(() => chooseTemplate(this.ctx))}, {icon: '📂', label: 'Ouvrir un dossier…', help: 'un site déjà fait : pages, CSS, JS, PHP, images', run: () => swap(() => importFolder(this.ctx))}], {title: `Mes sites (${list.length})`});
+                ...(list.length ? ['-'] : []), {icon: '＋', label: 'Nouveau site…', run: () => swap(() => chooseTemplate(this.ctx))}, {icon: '📂', label: 'Ouvrir un dossier…', help: 'un site déjà fait : pages, CSS, JS, PHP, images', run: () => swap(() => importFolder(this.ctx))}, {icon: '⤒', label: 'Importer un site (.zip)…', help: 'le même, rangé dans un fichier .zip', run: () => swap(() => importZip(this.ctx))}], {title: `Mes sites (${list.length})`});
         }
         /** 🖼 une image du site : on la voit, son chemin à copier, la remplacer */
         imageDialog(f) {
@@ -1351,7 +1403,8 @@
                 {icon: '{}', label: 'Données (.json)', run: () => mk('data/donnees.json', '{\n  \n}\n')},
                 {icon: '¶', label: 'Texte (.txt, robots.txt…)', run: () => mk('notes.txt', '')},
                 {icon: '🖼', label: 'Image (png, jpg, svg…)', help: 'gardée dans le site, à mettre dans une page : <img src="img/…">', run: async () => { const list = await pickFiles('image/*', true); for (const file of list) { const url = await readData(file).catch(err => { toast(err.message, 'error'); return ''; }); if (!url) continue; const path = this.freePath(`${dir !== null ? (dir ? dir + '/' : '') : 'img/'}${(cleanPath(file.name) || 'image.png').split('/').pop()}`); this.site.files.push({id: `f${newId().slice(1)}`, path, kind: 'image', content: url, pages: []}); } if (list.length) { this.changed(true); this.paintLeft(); this.paintTabs(); toast(`${plural(list.length, 'image')} dans le site (dossier img/).`, 'success'); } }},
-                '-', {icon: '📂', label: 'Ouvrir un dossier (un site déjà fait)…', run: () => importFolder()},
+                {icon: 'M↓', label: 'Page en Markdown', help: 'écrite simplement (# titre, **gras**, - liste) ; elle devient une page HTML', run: () => this.addPage({md: true})},
+                '-', {icon: '📂', label: 'Ouvrir un dossier (un site déjà fait)…', run: () => importFolder()}, {icon: '⤒', label: 'Importer un site (.zip)…', run: () => importZip()},
             ], {title: 'Nouveau fichier'});
         }
         headerSnippet() { const h = K().parse(this.page().html).body.querySelector(':scope > header'); return `${h ? h.outerHTML : '<header class="site-entete">\n  <div class="conteneur"><a class="site-nom" href="index.php">Mon site</a></div>\n</header>'}\n`; }
@@ -1409,7 +1462,7 @@
             if (t.page) items.push(t.page.ext === 'php' ? {icon: '‹›', label: 'Passer en HTML (.html)', run: () => this.setPageFile(t.page, t.page.slug, 'html')} : {icon: 'php', label: 'Passer en PHP (.php)', help: 'pour inclure un en-tête commun…', run: () => this.setPageFile(t.page, t.page.slug, 'php')});
             if (t.file) {
                 items.push({icon: '📁', label: 'Déplacer vers…', help: i18n('aujourd’hui : {where}', {where: t.file.path.includes('/') ? t.file.path.slice(0, t.file.path.lastIndexOf('/')) + '/' : i18n('la racine')}), run: () => UI().menuAt(at, [{icon: '⌂', label: 'La racine du site', run: () => this.moveFile(key, '')}, ...this.folders().map(d => ({icon: '📁', label: `${d}/`, disabled: t.file.path.startsWith(d + '/') && !t.file.path.slice(d.length + 1).includes('/'), run: () => this.moveFile(key, d)})), '-', {icon: '＋', label: 'Nouveau dossier…', run: async () => { await this.newFolder(); const d = [...(this.emptyFolders || [])].pop(); if (d) this.moveFile(key, d); }}], {title: i18n('Déplacer {name}', {name: t.name})})}, '-');
-                Object.keys(FILE_KINDS).filter(k2 => k2 !== t.file.kind).forEach(k2 => items.push({icon: FILE_KINDS[k2].ico, label: `Changer en .${k2}`, run: () => this.renameFile(key, t.file.path.replace(/(\.[a-z0-9]+)?$/, `.${k2}`))}));
+                Object.keys(FILE_KINDS).filter(k2 => k2 !== t.file.kind && k2 !== 'md').forEach(k2 => items.push({icon: FILE_KINDS[k2].ico, label: `Changer en .${k2}`, run: () => this.renameFile(key, t.file.path.replace(/(\.[a-z0-9]+)?$/, `.${k2}`))}));
                 if (t.file.kind === 'css' || t.file.kind === 'js') items.push('-', {icon: '📄', label: 'Pages où il est lié…', help: t.file.pages.length ? plural(t.file.pages.length, 'page') : 'toutes les pages', run: () => this.filePagesDialog(t.file)});
                 items.push({icon: '⧉', label: 'Dupliquer', run: () => { const c = {...t.file, id: `f${newId().slice(1)}`, path: this.freePath(t.file.path), pages: [...t.file.pages]}; this.site.files.push(c); this.changed(true); this.openTab(`f:${c.id}`); this.paintLeft(); }});
             }
@@ -1462,18 +1515,25 @@
         }
         livePush() { if (!this.liveToken) return; clearTimeout(this.liveT); this.liveT = setTimeout(() => post('website_live_put', {site: JSON.stringify(this.site), page: this.page().slug, token: this.liveToken}).catch(() => {}), 800); }
         isPhp() { return this.page().ext === 'php'; }
-        phpOnlyCode() { if (Date.now() - (this.phpToast || 0) > 6000) { this.phpToast = Date.now(); toast('Page PHP : elle se change dans le code (</>), l’aperçu montre le résultat. Les styles (CSS) se règlent toujours ici.'); } }
+        phpOnlyCode() { if (Date.now() - (this.phpToast || 0) > 6000) { this.phpToast = Date.now(); toast(this.isMd() ? i18n('Page Markdown : elle s’écrit dans le code (</>), l’aperçu montre la page. Les styles (CSS) se règlent toujours ici.') : 'Page PHP : elle se change dans le code (</>), l’aperçu montre le résultat. Les styles (CSS) se règlent toujours ici.'); } }
+        /** 📝 la page ouverte est écrite en Markdown (p.md) : son HTML est fabriqué à chaque changement */
+        isMd(p = this.page()) { return typeof p?.md === 'string'; }
+        mdRender(p, md) {
+            const inner = CODE().mdToHtml(md), re = /(<main class="section lc-md"[^>]*><div class="conteneur">)[\s\S]*?(<\/div><\/main>)/;
+            return re.test(p.html) ? p.html.replace(re, (m, a, b) => `${a}\n${inner}\n${b}`) : `${p.html.replace(/\s*$/, '')}\n\n<main class="section lc-md" data-lc-name="${esc(i18n('Texte en Markdown'))}"><div class="conteneur">\n${inner}\n</div></main>\n`;
+        }
+        setMd(p, v) { p.md = v; p.html = this.mdRender(p, v); }
         setCodeTab(tab, quiet = false) {
             if (!['html', 'css', 'js'].includes(tab) && !this.fileOf(tab)) tab = 'html';
             this.codeTab = tab; if (!tab.startsWith('f:')) setPref('codeTab', tab);
             this.paintTabs();
             if (!this.sel && !this.refKindSet && this.$('[data-sw-ref]') && this.$('[data-sw-refkind].is-active')?.dataset.swRefkind !== this.refKind()) this.paintPanel(); // l'aide-mémoire suit le fichier ouvert
             if (!this.code) return;
-            const f = this.fileOf(tab), kind = f ? f.kind : tab === 'html' ? (this.isPhp() ? 'php' : 'html') : tab;
+            const f = this.fileOf(tab), kind = f ? f.kind : tab === 'html' ? (this.isPhp() ? 'php' : this.isMd() ? 'md' : 'html') : tab;
             this.code.setLang(codeLang(kind)); this.code.value = this.codeValue();
             if (f) { this.$('[data-sw-codehelp]').textContent = {css: `${f.path} · ${f.pages.length ? i18n('lié après style.css sur {what}', {what: plural(f.pages.length, 'page')}) : i18n('lié après style.css')} · ${i18n('clic droit sur l’onglet : ses pages')}`, js: `${f.path} · ${i18n('lié après script.js, tourne en ▶ Tester')}`, php: `${f.path} · ${i18n('à inclure dans une page PHP : {code}', {code: `<?php include '${f.path}'; ?>`})}`, html: f.path, json: `${f.path} · ${i18n('données')}`, txt: f.path}[f.kind]; this.$('[data-sw-mqnav]').hidden = f.kind !== 'css'; if (!quiet) this.code.focus(); return; }
             const help = {html: `${this.isPhp() ? `${this.phpMsg ? `${this.phpMsg} · ` : ''}${i18n('PHP de « {name} » · {code} pour un en-tête commun', {name: this.page().name, code: "<?php include 'includes/entete.php'; ?>"})} · ` : ''}${i18n('HTML de « {name} » · Tab : Emmet (ul>li*3) · les blocs data-lc-block sont remplis tout seuls', {name: this.page().name})}`, css: i18n('CSS de tout le site · Tab : m10 → margin: 10px; · les couleurs de 🎨 : var(--lc-principale)…'), js: i18n('JS de tout le site · il tourne seulement en ▶ Tester, dans l’aperçu isolé, et dans le site exporté')};
-            this.$('[data-sw-codehelp]').textContent = help[tab]; this.$('[data-sw-mqnav]').hidden = tab !== 'css';
+            this.$('[data-sw-codehelp]').textContent = tab === 'html' && this.isMd() ? i18n('Markdown de « {name} » · # titre, **gras**, *italique*, - liste, [lien](page.html) · la page se fabrique toute seule', {name: this.page().name}) : help[tab]; this.$('[data-sw-mqnav]').hidden = tab !== 'css';
             if (!quiet) this.code.focus();
         }
         /** CSS : les blocs @media du site, pour y aller ; un écran sans bloc : on le crée à la fin */
@@ -1489,12 +1549,12 @@
         }
         /** 'html' (la page ouverte) → 'p:<id>' ; les autres clés telles quelles */
         normKey(k) { return k === 'html' ? `p:${this.page().id}` : k; }
-        valueOf(k) { k = this.normKey(k); if (k.startsWith('p:')) return this.site.pages.find(x => x.id === k.slice(2))?.html ?? ''; const f = this.fileOf(k); return f ? f.content : k === 'css' ? this.site.css : k === 'js' ? this.site.js : ''; }
+        valueOf(k) { k = this.normKey(k); if (k.startsWith('p:')) { const pg = this.site.pages.find(x => x.id === k.slice(2)); return pg ? (this.isMd(pg) ? pg.md : pg.html) : ''; } const f = this.fileOf(k); return f ? f.content : k === 'css' ? this.site.css : k === 'js' ? this.site.js : ''; }
         /** une modification venue d'un éditeur (1 : le premier, 2 : le deuxième, 0 : l'édition rapide) ; l'aperçu suit, les autres éditeurs aussi */
         applyChange(k, v, from = 1) {
             k = this.normKey(k);
             if (from !== 0) this.quickStale(k);
-            if (k.startsWith('p:') && k !== `p:${this.page().id}`) { const pg = this.site.pages.find(x => x.id === k.slice(2)); if (!pg || v.length > MAX_HTML) return; pg.html = v; this.changed(); }
+            if (k.startsWith('p:') && k !== `p:${this.page().id}`) { const pg = this.site.pages.find(x => x.id === k.slice(2)); if (!pg || v.length > MAX_HTML) return; if (this.isMd(pg)) this.setMd(pg, v); else pg.html = v; this.changed(); }
             else { const was = this.codeTab; this.codeTab = k.startsWith('p:') ? 'html' : k; try { this.codeChangedOne(v); } finally { this.codeTab = was; } }
             if (from !== 1 && this.normKey(this.codeTab) === k && this.code.value !== v) this.code.value = v;
             if (from !== 2 && this.code2 && !this.$('[data-sw-code2box]').hidden && this.normKey(this.code2Key) === k && this.code2.value !== v) this.code2.value = v;
@@ -1512,7 +1572,7 @@
             const box = this.$('[data-sw-code2box]'); k = this.normKey(k); if (!this.valueOfOk(k)) return;
             this.code2Key = k; box.hidden = false;
             const t = this.tabInfo(k), lang = codeLang(t.kind);
-            if (!this.code2) this.code2 = CODE().create(this.$('[data-sw-code2host]'), {lang, value: this.valueOf(k), label: 'Deuxième fichier', onChange: v => this.applyChange(this.code2Key, v, 2)});
+            if (!this.code2) this.code2 = CODE().createAuto(this.$('[data-sw-code2host]'), {...this.codeOpts(), lang, value: this.valueOf(k), label: 'Deuxième fichier', onChange: v => this.applyChange(this.code2Key, v, 2)});
             else { this.code2.setLang(lang); this.code2.value = this.valueOf(k); }
             const keys = [...this.site.pages.map(p => `p:${p.id}`), 'css', 'js', ...this.site.files.filter(f => f.kind !== 'image').sort((a, b) => a.path.localeCompare(b.path)).map(f => `f:${f.id}`)];
             this.$('[data-sw-code2sel]').innerHTML = keys.map(x => { const i = this.tabInfo(x); return `<option value="${esc(x)}"${x === k ? ' selected' : ''}>${esc(i.file ? i.file.path : x === 'css' ? 'css/style.css' : x === 'js' ? 'js/script.js' : i.name)}</option>`; }).join('');
@@ -1543,7 +1603,7 @@
                 const host = box.querySelector(`[data-sw-quickhost="${i}"]`), text = f.text.slice(f.start, f.end);
                 host.style.height = `${Math.min(240, (text.split('\n').length + 1) * 20 + 24)}px`;
                 const ed = {f, code: null}; this.quickEds.push(ed);
-                ed.code = CODE().create(host, {lang: 'css', value: text, label: i18n('Règle {n}', {n: String(i + 1)}), onChange: v => {
+                ed.code = CODE().createAuto(host, {...this.codeOpts(), lang: 'css', value: text, label: i18n('Règle {n}', {n: String(i + 1)}), onChange: v => {
                     const src = this.valueOf(f.key), delta = v.length - (f.end - f.start), next = src.slice(0, f.start) + v + src.slice(f.end);
                     this.quickEds.forEach(o => { if (o !== ed && o.f.key === f.key && o.f.start > f.start) { o.f.start += delta; o.f.end += delta; } });
                     f.end += delta; this.applyChange(f.key, next, 0);
@@ -1561,7 +1621,7 @@
         codeChangedOne(v) {
             const f = this.fileOf(this.codeTab);
             if (f) { if (v.length > 1000000) return; f.content = v; clearTimeout(this.codeT); this.codeT = setTimeout(() => { if (f.kind === 'css') this.pushCss(); else if (f.kind === 'js') { if (this.mode === 'play') this.reload(); } else if (this.isPhp()) this.pushHtml(); }, f.kind === 'js' ? 900 : 200); return this.changed(); }
-            if (this.codeTab === 'html') { if (v.length > MAX_HTML) return; this.page().html = v; clearTimeout(this.codeT); this.codeT = setTimeout(() => { this.checkSel(); this.pushHtml(); }, 220); }
+            if (this.codeTab === 'html') { if (v.length > MAX_HTML) return; if (this.isMd()) this.setMd(this.page(), v); else this.page().html = v; clearTimeout(this.codeT); this.codeT = setTimeout(() => { this.checkSel(); this.pushHtml(); }, 220); }
             else if (this.codeTab === 'css') { this.site.css = v; clearTimeout(this.codeT); this.codeT = setTimeout(() => { this.pushCss(); if (this.sel) setTimeout(() => this.post({type: 'info'}), 80); }, 120); } // le panneau relit les valeurs
             else { this.site.js = v; if (this.mode === 'play') { clearTimeout(this.codeT); this.codeT = setTimeout(() => this.reload(), 900); } }
             this.changed();
@@ -1576,7 +1636,7 @@
         codeCursor(pos) {
             this.caretAt = {...(this.caretAt || {}), [this.codeTab]: pos}; // pour l'aide-mémoire : écrire là où était le curseur
             this.quickAt = this.quickHere(pos); const qb = this.$('[data-sw-quickbtn]'); if (qb) { qb.hidden = !this.quickAt.length; qb.textContent = `🎨 CSS de ${this.quickAt.join(' ')}`; }
-            if (this.codeTab !== 'html') return;
+            if (this.codeTab !== 'html' || this.isMd()) return;
             const text = this.code.value; let at = pos;
             const before = text.slice(0, pos), lt = before.lastIndexOf('<'), gt = before.lastIndexOf('>');
             if (lt > gt) { if (text[lt + 1] === '/' || text[lt + 1] === '!') at = lt; else { const e = text.indexOf('>', pos); at = e < 0 ? lt : e + 1; } }
@@ -1592,6 +1652,7 @@
             if (force && this.view === 'visual') this.setView('split');
             if (this.view === 'visual') return;
             if (this.codeTab !== 'html') { if (!force) return; this.setCodeTab('html', true); }
+            if (this.isMd()) return;
             const k = K(), doc = k.parse(this.page().html), el = k.elByPath(doc, this.sel.path); if (!el) return;
             const tag = el.tagName.toLowerCase(), nth = [...doc.body.querySelectorAll(tag)].indexOf(el), text = this.code.value;
             const re = new RegExp(`<${tag}(?=[\\s>/])`, 'gi'); let m, k2 = 0, start = -1;
@@ -1658,18 +1719,118 @@
             try { await post('save_website_version', {site_id: this.id, label: String(label || '').trim().slice(0, 120), data: this.site}); toast('Version enregistrée (Fichier → 🕘 Versions…).', 'success'); } catch (e) { toast(e.message, 'error'); }
         }
         /** L3 — la fenêtre commune « 🕘 Versions » (app-versions.js) : aperçu de l'accueil (page isolée, sans script), comparaison des textes */
+        /* ═════ </> l'éditeur de code : ce qu'il sait du site ═════ */
+        codeOpts() {
+            return {readOnly: document.body.classList.contains('is-kiosk'), symbols: () => this.siteSyms(), vars: () => this.themeVars(),
+                pickImage: async () => { const k = K(), l = await k.pickImages(false, i18n('🖼 Insérer une image')); const m = l?.[0]; return m ? {src: k.mediaSrc(m), alt: String(m.title || '').slice(0, 120)} : null; }};
+        }
+        /** les classes, id, variables CSS et fonctions JS du site (complétion) ; relus au plus toutes les 2 secondes */
+        siteSyms() {
+            if (this.symsAt && Date.now() - this.symsAt < 2000) return this.syms; this.symsAt = Date.now();
+            const files = kind => this.site.files.filter(f => f.kind === kind).map(f => f.content);
+            return (this.syms = CODE().siteSymbols({html: [...this.site.pages.map(p => p.html), ...files('html'), ...files('php')], css: [this.site.css, ...files('css')], js: [this.site.js, ...files('js')]}));
+        }
+        themeVars() { const t = this.site.theme; return {'--lc-principale': t.primary, '--lc-accent': t.accent, '--lc-fond': t.bg, '--lc-texte': t.text}; }
+        /** tous les fichiers texte du site : [{key, name, text}] (une page Markdown : son Markdown) */
+        textFiles() {
+            return [...this.site.pages.map(p => ({key: `p:${p.id}`, name: this.tabInfo(`p:${p.id}`).name, text: this.isMd(p) ? p.md : p.html})), {key: 'css', name: 'css/style.css', text: this.site.css}, {key: 'js', name: 'js/script.js', text: this.site.js},
+                ...this.site.files.filter(f => f.kind !== 'image').map(f => ({key: `f:${f.id}`, name: f.path, text: f.content}))];
+        }
+        /** change le texte d'un fichier (clé de textFiles) ; l'aperçu et les éditeurs suivent */
+        setText(key, text) {
+            if (key === 'css') this.site.css = text; else if (key === 'js') this.site.js = text;
+            else if (key.startsWith('p:')) { const p = this.site.pages.find(x => x.id === key.slice(2)); if (!p) return; if (this.isMd(p)) this.setMd(p, text); else p.html = text; }
+            else { const f = this.fileOf(key); if (!f) return; f.content = text; }
+        }
+        refreshAll() { this.code.value = this.codeValue(); if (this.code2 && this.code2Key) this.code2.value = this.valueOf(this.code2Key); this.quickStale?.(''); this.changed(true); this.pushCss(); this.pushHtml(); if (this.mode === 'play') this.reload(); }
+        /** 🔎 chercher (et remplacer) dans tous les fichiers du site ; ↶ remet tout */
+        searchAll(initial) {
+            const C = CODE(), m = this.code?.view ? this.code.view.state.selection.main : null;
+            const q0 = initial ?? (m && !m.empty ? this.code.view.state.sliceDoc(m.from, m.to) : '');
+            const opts = {cs: false, word: false, regex: false};
+            ext.openDialog({eyebrow: i18n('MON SITE WEB'), title: i18n('🔎 Chercher dans tout le site'), wide: true, submitLabel: i18n('Fermer'),
+                body: `<div class="form-grid one-column"><label>${esc(i18n('Chercher'))}<input type="search" data-sall-q spellcheck="false" autocomplete="off" value="${esc(String(q0).includes('\n') ? '' : String(q0).slice(0, 200))}"></label>${this.code?.el.classList.contains('is-readonly') ? '' : `<label>${esc(i18n('Remplacer par'))}<input type="text" data-sall-r spellcheck="false" autocomplete="off"></label>`}</div>
+                    <div class="sw-sall-opts">${[['cs', 'Majuscules et minuscules'], ['word', 'Mot entier'], ['regex', 'Expression régulière']].map(([k, l]) => `<label class="ui-toggle"><input type="checkbox" data-sall-o="${k}"><i></i>${esc(i18n(l))}</label>`).join('')}<span class="spacer"></span>${this.code?.el.classList.contains('is-readonly') ? '' : `<button type="button" class="button small" data-sall-all>${esc(i18n('⇄ Tout remplacer'))}</button>`}</div>
+                    <p class="sw-hint" data-sall-sum aria-live="polite"></p><div class="sw-sall-res" data-sall-res></div>`,
+                onOpen: d => {
+                    const qi = d.querySelector('[data-sall-q]'), ri = d.querySelector('[data-sall-r]'), res = d.querySelector('[data-sall-res]'), sum = d.querySelector('[data-sall-sum]');
+                    let t = 0;
+                    const run = () => {
+                        const q = qi.value; if (!q) { res.innerHTML = ''; sum.textContent = ''; return; }
+                        const r = C.searchAcross(this.textFiles(), q, opts); qi.classList.toggle('is-bad', r === null);
+                        if (!r) { sum.textContent = i18n('Expression fausse'); res.innerHTML = ''; return; }
+                        sum.textContent = r.total ? i18n('{n} dans {f}', {n: plural(r.total, 'trouvaille'), f: plural(r.files.length, 'fichier')}) : i18n('Aucun');
+                        res.innerHTML = r.files.map(f => `<div class="sw-sall-file">${esc(f.name)} <small class="muted">(${f.n})</small></div>${f.hits.map(h => { const a = Math.max(0, h.col - 1), b = a + (h.to - h.from); return `<button type="button" class="sw-sall-hit" data-sall-go="${esc(f.key)}" data-at="${h.from}" data-to="${h.to}"><i>${h.line}</i><span>${esc(h.text.slice(Math.max(0, a - 60), a))}<mark>${esc(h.text.slice(a, b))}</mark>${esc(h.text.slice(b, b + 120))}</span></button>`; }).join('')}`).join('');
+                    };
+                    qi.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 150); });
+                    d.addEventListener('change', e => { const o = e.target.closest('[data-sall-o]'); if (o) { opts[o.dataset.sallO] = o.checked; run(); } });
+                    d.addEventListener('click', e => {
+                        const g = e.target.closest('[data-sall-go]');
+                        if (g) { const key = g.dataset.sallGo, at = Number(g.dataset.at), to = Number(g.dataset.to); d.close(); if (this.view === 'visual') this.setView('split'); this.openTab(key === `p:${this.page().id}` ? key : key); setTimeout(() => this.code.reveal(at, to), 60); return; }
+                        if (e.target.closest('[data-sall-all]')) {
+                            const q = qi.value; if (!q) return; const list = C.replaceAcross(this.textFiles(), q, opts, ri?.value ?? ''); if (!list) return; if (!list.length) { sum.textContent = i18n('Aucun'); return; }
+                            this.hist.commit(); list.forEach(x => this.setText(x.key, x.text)); this.refreshAll(); this.hist.commit();
+                            const n = list.reduce((a, x) => a + x.n, 0);
+                            A().undoToast?.(i18n('{n} remplacés dans {f}', {n: String(n), f: plural(list.length, 'fichier')}), {undo: () => { list.forEach(x => this.setText(x.key, x.before)); this.refreshAll(); this.hist.commit(); }});
+                            run();
+                        }
+                    });
+                    setTimeout(() => { qi.focus(); qi.select(); if (qi.value) run(); }, 30);
+                }, onSubmit: () => {}});
+        }
+        /* ═════ 🧾 la console de l'aperçu (▶ Tester) : console.log, erreurs ; un clic → la ligne dans le code ═════ */
+        consoleAdd(m) {
+            const level = ['log', 'info', 'warn', 'error', 'debug'].includes(m.level) ? m.level : ''; if (!level || typeof m.text !== 'string') return;
+            this.con = this.con || []; if (this.con.length >= 300) return;
+            const line = Number.isInteger(m.line) && m.line > 0 && m.line < 1e7 ? m.line : 0, col = Number.isInteger(m.col) && m.col >= 0 && m.col < 1e7 ? m.col : 0;
+            this.con.push({level, text: m.kind === 'rejection' ? i18n('Promesse rejetée : {why}', {why: m.text.slice(0, 1900)}) : m.text.slice(0, 2000), at: line ? this.consoleWhere(line, col) : null});
+            if (this.$('[data-sw-console]')?.hidden && (level === 'error' || this.mode === 'play')) this.toggleConsole(true); else this.paintConsole();
+        }
+        /** une ligne de la page de l'aperçu → {key, name, line} dans un de tes scripts (ou null) */
+        consoleWhere(line, col) {
+            const src = this.lastSrc, map = this.consoleMap; if (!src || !map?.length) return null;
+            let off = 0; for (let l = 1; l < line; l++) { off = src.indexOf('\n', off); if (off < 0) return null; off++; }
+            off += Math.max(0, col - 1);
+            const s = map.find(x => off >= x.start && off <= x.end); if (!s) return null;
+            const inner = src.slice(s.start, off); return {key: s.key, name: s.key === 'js' ? 'script.js' : (this.fileOf(s.key)?.path || ''), line: (inner.match(/\n/g) || []).length + 1};
+        }
+        paintConsole() {
+            const box = this.$('[data-sw-console]'); if (!box) return; const list = box.querySelector('[data-sw-conlist]'), con = this.con || [];
+            const icon = {error: '✗', warn: '⚠', info: 'ℹ', log: '›', debug: '·'};
+            list.replaceChildren(...con.map(e => { const li = document.createElement('li'); li.className = e.level === 'error' ? 'is-error' : e.level === 'warn' ? 'is-warn' : '';
+                if (e.at) { li.dataset.file = e.at.key; li.dataset.line = String(e.at.line); li.tabIndex = 0; li.title = i18n('Cliquer pour y aller dans le code'); }
+                li.textContent = `${icon[e.level]} ${e.at ? `${i18n('{f} ligne {n}', {f: e.at.name, n: String(e.at.line)})} : ` : ''}${e.text}`; return li; }));
+            box.querySelector('[data-sw-concount]').textContent = con.length ? `(${con.length})` : '';
+            list.scrollTop = list.scrollHeight;
+        }
+        toggleConsole(show, reveal = show === undefined) { const box = this.$('[data-sw-console]'); if (!box) return; box.hidden = show === undefined ? !box.hidden : !show; if (!box.hidden) { if (reveal && this.view === 'visual') this.setView('split'); this.paintConsole(); } } // reveal : depuis le menu, le code se montre ; tout seul (▶ Tester), il ne change pas l'affichage
+        consoleGo(li) {
+            const key = li.dataset.file, line = Number(li.dataset.line) || 1; if (!this.tabInfo(key)) return;
+            if (this.view === 'visual') this.setView('split'); this.openTab(key);
+            setTimeout(() => { const v = this.code.value; let at = 0; for (let k = 1; k < line && at >= 0; k++) { const i = v.indexOf('\n', at); at = i < 0 ? -1 : i + 1; } if (at < 0) return; const end = v.indexOf('\n', at); this.code.reveal(at, end < 0 ? v.length : end); }, 60);
+        }
         async versions() {
             if (!this.id) return toast('Enregistre d’abord le site (💾) : ses versions seront gardées avec lui.');
             const U = UI(); if (!U?.openVersions) return toast('La fenêtre des versions n’est pas chargée.', 'error');
             const full = new Map(), get = async id => { if (!full.has(id)) full.set(id, await api('website_version', {id})); return full.get(id); };
             const look = d => { const site = normalizeSite(d), p0 = site.pages[0] || {html: ''};
                 const text = site.pages.map(p => { const doc = new DOMParser().parseFromString(String(p.html || ''), 'text/html'); doc.querySelectorAll('script, style, template').forEach(x => x.remove()); doc.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, tr, div, section, article, header, footer, br').forEach(x => x.append('\n')); return `${p.name}\n${(doc.body?.textContent || '').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim()}`; }).join('\n\n');
-                return {html: `<!doctype html><meta charset="utf-8"><base href="${esc(location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''))}"><style>${String(site.css || '').replace(/<\/style/gi, '')}</style>${p0.html || ''}`, text, pages: site.pages.length}; };
+                const files = {}; site.pages.forEach(p => { files[typeof p.md === 'string' ? `${p.slug}.md` : pageFile(p)] = typeof p.md === 'string' ? p.md : p.html; }); files['css/style.css'] = site.css; files['js/script.js'] = site.js; site.files.filter(f => f.kind !== 'image').forEach(f => { files[f.path] = f.content; });
+                return {html: `<!doctype html><meta charset="utf-8"><base href="${esc(location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''))}"><style>${String(site.css || '').replace(/<\/style/gi, '')}</style>${p0.html || ''}`, text, pages: site.pages.length, files}; };
+            /** ⇄ deux versions cochées : le code de chaque fichier, ligne par ligne (ajouté en vert, retiré en rouge) */
+            const compare = async (va, vb, pa, pb) => {
+                const C = CODE(), fa = pa?.files || {}, fb = pb?.files || {}; let html = '', n = 0;
+                for (const name of [...new Set([...Object.keys(fa), ...Object.keys(fb)])]) {
+                    const d = C.lineDiff(fa[name] ?? '', fb[name] ?? ''); if (d.same) continue; n++;
+                    html += `<details class="sw-vdiff"${n <= 3 ? ' open' : ''}><summary>${esc(name)} · <span class="sw-add">+${d.added}</span> <span class="sw-del">−${d.removed}</span>${!(name in fa) ? ` · ${esc(i18n('nouveau'))}` : !(name in fb) ? ` · ${esc(i18n('retiré'))}` : ''}</summary><div class="sw-vdl-box">${C.diffHtml(d)}</div></details>`;
+                }
+                return `<p class="muted ui-vers-sum">${n ? esc(i18n('{n} changés, ligne par ligne :', {n: plural(n, 'fichier')})) : esc(i18n('Les deux versions ont le même code.'))}</p>${html}`;
+            };
             const pagesOf = d => plural((normalizeSite(d).pages || []).length, 'page');
             return U.openVersions({title: this.name || 'Mon site', tool: 'Mon site web', kind: 'site',
                 list: async () => ((await api('website_versions', {site_id: this.id})).items || []).map(v => ({...v, auto: !!v.auto, infoAsync: async () => pagesOf((await get(v.id)).data)})),
                 now: () => ({info: pagesOf(this.site), hint: i18n('le site à l’écran')}),
-                preview: async v => look(v ? (await get(v.id)).data : this.site),
+                preview: async v => look(v ? (await get(v.id)).data : this.site), compare,
                 keepNow: label => post('save_website_version', {site_id: this.id, label, data: this.site, auto: 1}),
                 restore: async v => { const x = await get(v.id); this.hist.commit(); this.site = normalizeSite(x.data); this.pageIdx = 0; this.sel = null; this.afterRestore(); this.hist.commit(); return {undo: () => this.undo(), redo: () => this.redo()}; },
                 rename: (v, label) => post('rename_website_version', {id: v.id, label}),
@@ -1846,6 +2007,23 @@
         toast(`📂 ${skipped.length ? i18n('« {name} » : {pages}, {files} ; laissé de côté : {list}. Enregistre (💾) pour le garder.', {name: folderName, pages: plural(pages.length, 'page'), files: plural(files.length + (css !== null) + (js !== null), 'fichier'), list: skipped.slice(0, 4).join(', ') + (skipped.length > 4 ? '…' : '')}) : i18n('« {name} » : {pages}, {files}. Enregistre (💾) pour le garder.', {name: folderName, pages: plural(pages.length, 'page'), files: plural(files.length + (css !== null) + (js !== null), 'fichier')})}`, skipped.length ? 'info' : 'success');
         return ed;
     }
+    /** ⤒ Importer un site (.zip) : le zip est ouvert ici (LCNDA_SHEET.unzip : tailles bornées, bombe zip refusée, « ../ » et
+     *  chemins absolus jamais lus), puis comme 📂 Ouvrir un dossier ; à l'enregistrement, lib/website.php revérifie chaque chemin. */
+    async function importZip(ctx = {}, given = null) {
+        const S = window.LCNDA_SHEET; if (!S?.unzip) return toast(i18n('L’ouverture des fichiers .zip n’est pas chargée : recharge la page.'), 'error');
+        const [file] = given ? [given] : await pickFiles('.zip,application/zip'); if (!file) return null;
+        if (file.size > 40 * 1048576) { toast(i18n('« {name} » est trop gros (40 Mo au plus).', {name: file.name}), 'error'); return null; }
+        let z; try { z = await S.unzip(await file.arrayBuffer(), {maxTotal: 80 * 1048576, maxEntry: 8 * 1048576, maxEntries: 3000, maxFile: 40 * 1048576}); } catch (e) { toast(`${file.name} : ${e.message}`, 'error'); return null; }
+        const files = [];
+        for (const name of z.names) {
+            if (name.endsWith('/') || files.length >= 2000) continue;
+            let bytes; try { bytes = await z.read(name); } catch (e) { toast(`${name} : ${e.message}`, 'error'); return null; }
+            if (!bytes) continue; const f = new File([bytes], name.split('/').pop() || 'fichier'); Object.defineProperty(f, 'relPath', {value: name}); files.push(f);
+        }
+        if (z.refused.length) toast(i18n('Pas lus (chemin qui sort du dossier : « ../ » ou absolu) : {list}', {list: z.refused.slice(0, 4).join(', ') + (z.refused.length > 4 ? '…' : '')}), 'error');
+        if (!files.length) { toast(i18n('Ce .zip est vide.'), 'error'); return null; }
+        return importFolder({...ctx, name: ctx.name}, files);
+    }
     async function chooseTemplate(ctx = {}) {
         const k = K();
         ext.openDialog({eyebrow: 'MON SITE WEB', title: '＋ Nouveau site : par où commencer ?', wide: true, submitLabel: 'Fermer',
@@ -1935,7 +2113,7 @@
     }
     ext.siteReceive = siteReceive;
 
-    ext.siteWeb = {Editor, open: openSite, chooseTemplate, importFolder, normalizeSite, blankSite, themeCss, current: null};
+    ext.siteWeb = {Editor, open: openSite, chooseTemplate, importFolder, importZip, normalizeSite, blankSite, themeCss, current: null};
     ext.openWebsite = openSite;
 
     /* ═════ Dans 🛠️ Outils de modification ═════ */

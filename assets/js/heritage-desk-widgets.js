@@ -15,7 +15,7 @@
     const esc = v => (A()?.escapeHtml ? A().escapeHtml(v ?? '') : String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])));
     const toast = (...a) => A().toast(...a);
     const KINDS = {
-        today: ['🎂', 'Ce jour-là', 'Les anniversaires du jour et des 7 jours qui viennent, et ce qui s’est passé ce jour-là dans ta famille.'],
+        today: ['📅', 'Ce jour-là', 'Les anniversaires du jour et des 7 jours qui viennent, et ce qui s’est passé ce jour-là dans ta famille.'],
         ancestor: ['🌳', 'Un ancêtre', 'Un de tes ancêtres, un nouveau chaque jour (↻ pour en voir un autre) : son portrait, ses dates, ses lieux.'],
         photo: ['📷', 'Photo du jour', 'Une photo de tes médias, une nouvelle chaque jour.'],
         countdown: ['⏳', 'Compte à rebours', 'Les jours qui restent avant une date : la cousinade, un anniversaire, un voyage aux archives…'],

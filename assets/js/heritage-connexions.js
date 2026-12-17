@@ -370,7 +370,7 @@
     }
     async function dupBasket(id) {
         const x = bOf(null, id);
-        const name = await askText(T('Le nom de la copie'), `${x?.name || T('Panier')} (${T('copie')})`); if (!name) return;
+        const name = await askText(T('Le nom de la copie'), `${x?.name || T('Panier')} (${T('copie')})`, T('Enregistrer')); if (!name) return;
         const r = keepTree(await post('basket_duplicate', {basket_id: id, name})); writeJ(CUR, Number(r.id)); basket = null; count = null; await loadBasket(true);
         undoToast(T('Panier « {n} » créé (copie)', {n: name}), {icon: '⧉', undo: async () => { await post('basket_delete', {basket_id: r.id}); writeJ(CUR, Number(id)); basket = null; await loadBasket(true); refreshPanel(); }});
     }
@@ -547,7 +547,7 @@
             if (settings().multi) { const name = await askText(T('Garder ce panier sous un nom'), T('Panier du {d}', {d: new Date().toLocaleDateString('fr-FR')})); if (name) { await post('basket_rename', {basket_id: b.basket_id, name}); await post('basket_new', {name: T('Mon panier')}).then(r => writeJ(CUR, r.id)); basket = null; refreshPanel(); toast(T('Panier gardé : « {n} ». Un nouveau panier vide est prêt.', {n: name})); } return; }
             toast(T('« Mes listes » garde des fiches : il n’y en a pas dans le panier. Active « plusieurs paniers » (Réglages → 🧺 Panier et connexions) pour garder un panier sous un nom.')); return;
         }
-        const name = await askText(T('Le nom de la liste'), T('Panier du {d}', {d: new Date().toLocaleDateString('fr-FR')})); if (!name) return;
+        const name = await askText(T('Le nom de la liste'), T('Panier du {d}', {d: new Date().toLocaleDateString('fr-FR')}), T('Créer la liste')); if (!name) return;
         const SB = ext.selectionBar?.post || (body => apiPost('listes_plus_write', body));
         let created = null;
         try { created = await apiPost('save_my_list', {name, source: 'persons', icon: '🧺'}); } catch (_) {}
@@ -556,11 +556,11 @@
         const r = await SB({op: 'mylist_add', list_id: listId, ids: persons.map(x => x.ref_id)});
         undoToast(T('⭐ Liste « {n} » : {c}', {n: name, c: plural(persons.length, T('fiche'))}), {undo: async () => { await SB({op: 'mylist_restore', list_id: listId, before: r.before}); try { await apiPost('delete_my_list', {id: listId}); } catch (_) {} }});
     }
-    function askText(title, value = '') {
+    function askText(title, value = '', ok = '') {
         return new Promise(res => {
             if (!ext.openDialog) { res(window.prompt(title, value)); return; }
             let done = false;
-            ext.openDialog({eyebrow: '🧺', title, body: `<label>${esc(T('Nom'))}<input name="v" maxlength="120" value="${esc(value)}" required></label>`, submitLabel: T('OK'),
+            ext.openDialog({eyebrow: '🧺', title, body: `<label>${esc(T('Nom'))}<input name="v" maxlength="120" value="${esc(value)}" required></label>`, submitLabel: ok || T('OK'),
                 onSubmit: f => { done = true; res(f.elements.v.value.trim()); }, onOpen: d => d.addEventListener('close', () => { if (!done) res(null); })});
         });
     }
@@ -932,7 +932,7 @@
         ['investigation', '🕵️', 'Dans une enquête (piste ou pièce)…', 'Enquête', ['image', 'images', 'text', 'rows', 'audio', 'video']],
         ['board', '🧩', 'Sur le tableau d’une enquête…', 'Enquête', ['image', 'images', 'text']],
         ['note', '📝', 'Dans une note sur une fiche…', 'Ranger', ['image', 'images', 'text', 'rows']],
-        ['proof', '⚖️', 'Dans un dossier de preuve…', 'Ranger', ['text', 'rows', 'image']],
+        ['proof', '🔬', 'Dans un dossier de preuve…', 'Ranger', ['text', 'rows', 'image']],
         ['basket', '🧺', 'Dans le panier', 'Ranger', ['image', 'images', 'text', 'rows', 'audio', 'video', 'svg']],
     ];
     function addSendTargets() {

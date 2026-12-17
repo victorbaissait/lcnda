@@ -57,6 +57,8 @@
         if (d.icons === 'off') o.icons = 'off';
         if (d.desc === 'off') o.desc = 'off';
         if (isObj(d.frame) && C()) { const f = C().clean(d.frame); delete f.mg; delete f.mgc; delete f.head; if (Object.keys(f).length) o.frame = f; }
+        if (typeof d.fond === 'string' && /^(fond:[a-z]{2,20}|perso:[a-z0-9]{4,24})$/.test(d.fond)) { o.fond = d.fond; // 🧩 le motif du fond (catalogue commun, app-fond-partout.js) ; fondP : la tuile d'un de Mes fonds, recopiée
+            if (d.fond.startsWith('perso:') && isObj(d.fondP) && typeof d.fondP.svg === 'string' && d.fondP.svg.length <= 16384) o.fondP = {nom: String(d.fondP.nom || '').slice(0, 60), svg: d.fondP.svg, r: isObj(d.fondP.r) ? {...d.fondP.r} : {}}; }
         if (typeof d.preset === 'string' && /^[a-z]{2,20}$/.test(d.preset)) o.preset = d.preset; // 🎨 un style tout prêt (heritage-tresors-t2.js) : le fond et les détails
         return o;
     }
@@ -122,6 +124,7 @@
         const key = page.dataset.trPage; d = d || effective(key);
         [...page.classList].filter(c => /^trd-/.test(c)).forEach(c => page.classList.remove(c));
         VARS.forEach(v => page.style.removeProperty('--trd-' + v)); page.style.removeProperty('--blue'); page.style.removeProperty('--card-bg');
+        ['background-image', 'background-size', 'background-repeat', 'background-position', 'background-color'].forEach(p => page.style.removeProperty(p)); page.classList.remove('trd-fond-dark');
         page.classList.add('trd');
         const set = (v, val, cls = v) => { page.style.setProperty('--trd-' + v, val); page.classList.add('trd-' + cls); };
         if (d.font) set('font', fontStack(d.font));
@@ -130,6 +133,7 @@
         if (d.accent) { set('accent', colorCss(d.accent)); page.style.setProperty('--blue', colorCss(d.accent)); }
         if (d.bg) set('bg', colorCss(d.bg));
         if (d.card) { set('card', colorCss(d.card)); page.style.setProperty('--card-bg', colorCss(d.card)); }
+        const fc = fondCss(d); if (fc) { page.style.backgroundImage = fc.image; page.style.backgroundSize = fc.size; page.style.backgroundRepeat = fc.repeat; page.style.backgroundPosition = '0 0'; if (fc.own && !d.bg) page.style.backgroundColor = fc.color; page.classList.add('trd-fond'); if (fc.dark && !d.ink) page.classList.add('trd-fond-dark'); }
         if (d.ink) set('ink', colorCss(d.ink));
         if (d.link) set('link', colorCss(d.link));
         if (d.under) page.classList.add('trd-u-' + d.under);
@@ -149,6 +153,12 @@
         });
         page.dataset.trdLay = now;
         watch(page);
+    }
+    /** 🧩 le motif du fond : {image, size, repeat, color, own (le fond a sa couleur : kraft, liège…), dark} ou null */
+    function fondCss(d) {
+        const FP = window.LCNDA_FOND_PARTOUT; if (!d.fond || !FP?.ok(d.fond)) return null;
+        const c = FP.css(d.fond, {base: d.bg ? colorFlat(d.bg) : '#ffffff', perso: d.fondP}); if (c.image === 'none') return null;
+        return {...c, own: !!window.LCNDA_FOND?.BOARD_BASE?.[FP.kindOf(d.fond)]};
     }
     /** la page se redessine (un autre choix, un calcul qui arrive) : les nouveaux blocs reçoivent le design */
     function watch(page) {
@@ -173,6 +183,7 @@
         if (d.lh) r.push(`${P}{line-height:${d.lh}}`);
         if (d.ink) r.push(`${P}{color:${colorFlat(d.ink)}}`);
         if (d.bg) r.push(`${P}{background:${colorFlat(d.bg)}}`);
+        const fc = fondCss(d); if (fc) r.push(`/*trd-fond*/${P}{${fc.own && !d.bg ? `background-color:${fc.color};` : ''}background-image:${fc.image};background-size:${fc.size};background-repeat:${fc.repeat};-webkit-print-color-adjust:exact;print-color-adjust:exact}/*/trd-fond*/`); // « Sans le fond » à l'impression (heritage-tresors-jeux.js)
         if (d.card) r.push(`${P} .trd-b{background:${colorFlat(d.card)}}`);
         if (d.accent) r.push(`${P} h1,${P} h3,${P} .h-tr-big{color:${colorFlat(d.accent)}}`);
         if (d.link) r.push(`${P} a{color:${colorFlat(d.link)}}`);
@@ -242,7 +253,7 @@
               ${range('title', 'Taille du titre', 40)}${range('text', 'Taille du texte', 16)}${range('small', 'Petits textes', 13)}${range('lh', 'Interligne', 1.5, 0.1)}
             </section>
             <section><h3>${esc(i18n('Les couleurs'))}</h3>
-              ${colorRow('accent', 'Couleur d’accent (titres, boutons)')}${colorRow('bg', 'Fond de la page')}${colorRow('card', 'Fond des blocs')}${colorRow('ink', 'Texte')}${colorRow('link', 'Liens')}
+              ${colorRow('accent', 'Couleur d’accent (titres, boutons)')}${colorRow('bg', 'Fond de la page')}${window.LCNDA_FOND_PARTOUT ? `<div class="trd-row"><span class="trd-lab">${esc(i18n('Motif du fond'))}</span><div class="lcp-row">${window.LCNDA_FOND_PARTOUT.button(d.fond || '', {attr: 'data-trd-fond', perso: d.fondP, base: d.bg ? colorFlat(d.bg) : '#ffffff', empty: i18n('Aucun motif')})}${o.fond ? `<button type="button" class="trd-mini" data-trd-unset="fond" title="${esc(i18n('Sans motif'))}">↺</button>` : ''}</div>${fondCss(d)?.dark && !d.ink ? `<p class="trd-note">${esc(i18n('Ce fond est foncé : choisis un texte clair (Texte, plus bas) pour bien lire.'))}</p>` : ''}</div>` : ''}${colorRow('card', 'Fond des blocs')}${colorRow('ink', 'Texte')}${colorRow('link', 'Liens')}
               <div class="trd-row"><span class="trd-lab">${esc(i18n('Liens soulignés'))}</span>${seg('under', [['', 'Par défaut'], ['on', 'Soulignés'], ['off', 'Sans trait']], d.under)}</div>
             </section>
             <section><h3>${esc(i18n('La mise en page'))}</h3>
@@ -283,7 +294,13 @@
             }
             const st = q('[data-trd-set]'); if (st) { setOwn(st.dataset.trdSet, st.dataset.v || undefined); return draw(); }
             const cl = q('[data-trd-col]'); if (cl) { const k = cl.dataset.trdCol; if (k === 'bc') setFrame({bc: cl.dataset.v || undefined}); else setOwn(k, cl.dataset.v || undefined); return draw(); }
-            const un = q('[data-trd-unset]'); if (un) { setOwn(un.dataset.trdUnset, undefined); return draw(); }
+            const un = q('[data-trd-unset]'); if (un) { if (un.dataset.trdUnset === 'fond') commit(t => { const d = clean(t[key]); delete d.fond; delete d.fondP; t[key] = d; }); else setOwn(un.dataset.trdUnset, undefined); return draw(); }
+            const fb = q('[data-trd-fond]'); if (fb) { // 🧩 la grille commune des fonds : survol = aperçu sur la page du trésor, clic = on garde (↶ Annuler)
+                const FP = window.LCNDA_FOND_PARTOUT; if (!FP) return;
+                FP.open({anchor: fb, title: i18n('Fond de ce trésor'), value: effective(key).fond || '', base: effective(key).bg ? colorFlat(effective(key).bg) : '#ffffff', skip: ['uni'], zIndex: 100010, // au-dessus du panneau (.trd-pop : 100001)
+                    onPreview: v => apply(page, v ? {...effective(key), fond: v, fondP: FP.snap(v) || undefined} : undefined),
+                    onPick: v => { commit(t => { const d = clean(t[key]); d.fond = v; const p = FP.snap(v); if (p) d.fondP = p; else delete d.fondP; t[key] = d; }); if (pop === el) draw(); }});
+                return; }
             const fr = q('[data-trd-fr]'); if (fr) { const k = fr.dataset.trdFr, v = fr.dataset.v; setFrame({[k]: v === '' ? undefined : k === 'br' ? Number(v) : v, ...(k === 'br' ? {rc: undefined} : {})}); return draw(); }
             const sh = q('[data-trd-sh]'); if (sh) { const v = sh.dataset.v, acc = effective(key).accent || 'bleu';
                 setFrame(v === '' ? {shadow: undefined, sh: undefined} : v === 'on' || v === 'off' ? {shadow: v, sh: undefined} : {shadow: undefined, sh: v === 'accent' ? [{x: 5, y: 5, b: 0, s: 0, c: acc, o: 70}] : SH[v]}); return draw(); }

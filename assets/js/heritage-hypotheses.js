@@ -32,12 +32,12 @@
         if (!pid || detail.person?.kind === 'animal') return '';
         const list = detail.hypotheses || [];
         const ab = A().actionButton || ((k, l, attrs) => `<button type="button" class="icon-button small" ${attrs} title="${esc(l)}" aria-label="${esc(l)}">${k === 'edit' ? '✎' : '🗑'}</button>`);
-        const body = list.length ? UI().rowsHtml(list.map(h => ({thumb: '<span class="ui-card-ico" aria-hidden="true">⚖️</span>', name: h.title, open: `data-hcomp-open="${h.id}"`,
+        const body = list.length ? UI().rowsHtml(list.map(h => ({thumb: '<span class="ui-card-ico" aria-hidden="true">🤔</span>', name: h.title, open: `data-hcomp-open="${h.id}"`,
             lines: [[TYPES[h.type] || 'Hypothèse', h.event_label && `${h.event_label}${h.event_date ? ` — ${h.event_date}` : ''}`, h.related_name && `lié à ${h.related_name}`].filter(Boolean).join(' · '), {html: `<span data-hcomp-sum="${h.id}" data-hcomp-pid="${pid}"></span>`}],
             when: h.updated_at, whenLabel: 'Modifié',
-            actions: `${statusBadge(h.status)}<button type="button" class="button small secondary" data-hcomp-open="${h.id}">⚖️ Comparer</button>${editOnly(`${ab('edit', 'Modifier', `data-edit-hypothesis="${h.id}"`)}${ab('delete', 'Supprimer', `data-delete-hypothesis="${h.id}"`)}`)}`})))
-            : A().empty('Aucune hypothèse : une question à trancher (« né à Naves ou à Tulle ? »), avec les preuves pour et contre.', {icon: '⚖️', action: isLocked ? null : {label: '＋ Nouvelle hypothèse', attrs: 'data-add-event-hypothesis=""'}});
-        return A().card(index, '⚖️ Hypothèses', list.length ? list.length : '', `<div class="h-hc-block">${body}</div>`, 'span-12',
+            actions: `${statusBadge(h.status)}<button type="button" class="button small secondary" data-hcomp-open="${h.id}">↔ Comparer</button>${editOnly(`${ab('edit', 'Modifier', `data-edit-hypothesis="${h.id}"`)}${ab('delete', 'Supprimer', `data-delete-hypothesis="${h.id}"`)}`)}`})))
+            : A().empty('Aucune hypothèse : une question à trancher (« né à Naves ou à Tulle ? »), avec les preuves pour et contre.', {icon: '🤔', action: isLocked ? null : {label: '＋ Nouvelle hypothèse', attrs: 'data-add-event-hypothesis=""'}});
+        return A().card(index, '🤔 Hypothèses', list.length ? list.length : '', `<div class="h-hc-block">${body}</div>`, 'span-12',
             editOnly(`<button type="button" class="icon-button small" data-add-event-hypothesis="" title="＋ Nouvelle hypothèse" aria-label="Nouvelle hypothèse">＋</button>`));
     };
     // la réponse en tête de chaque hypothèse (« Naves +3 · Tulle −1 »)
@@ -59,7 +59,7 @@
         }
     }
     new MutationObserver(() => { if (document.querySelector('[data-hcomp-sum]')) fillSummaries(); }).observe(document.documentElement, {childList: true, subtree: true});
-    const addBlock = () => { const L = A()?.defaultPersonBlocks; if (!Array.isArray(L) || L.some(b => b[0] === 'hypotheses')) return; const i = L.findIndex(b => b[0] === 'already_searched'), j = L.findIndex(b => b[0] === 'investigations'); L.splice(i >= 0 ? i + 1 : j >= 0 ? j + 1 : L.length, 0, ['hypotheses', '⚖️ Hypothèses à comparer']); };
+    const addBlock = () => { const L = A()?.defaultPersonBlocks; if (!Array.isArray(L) || L.some(b => b[0] === 'hypotheses')) return; const i = L.findIndex(b => b[0] === 'already_searched'), j = L.findIndex(b => b[0] === 'investigations'); L.splice(i >= 0 ? i + 1 : j >= 0 ? j + 1 : L.length, 0, ['hypotheses', '🤔 Hypothèses à comparer']); };
 
     /* ─────────── La fenêtre « Comparer » ─────────── */
     function proofHtml(p, ro) {
@@ -98,7 +98,7 @@
             ${h.statement ? `<p class="h-hc-statement">${esc(h.statement)}</p>` : ''}<p class="muted">${how} Poids : faible = 1, moyen = 2, fort = 3 ; la colonne en tête a le plus grand total (pour − contre).</p>
             ${ro ? UI().notice('info', 'Cette fiche est verrouillée : la comparaison se lit seulement.') : ''}
             ${h.can_undo ? `<div class="ui-notice ui-notice-ok" role="status"><span class="ui-notice-ico" aria-hidden="true">✓</span><span>Conclue : « ${esc(d.options.find(o => o.chosen)?.label || '')} » retenue. ${ro ? '' : '<button type="button" class="button small secondary" data-hc-undo>↶ Revenir sur la conclusion</button>'}</span></div>` : ''}</div>
-            <div class="h-hc-cols">${d.options.map(o => colHtml(d, o, ro)).join('')}${ro || d.options.length >= 8 ? '' : newColHtml(d)}</div>`;
+            <div class="h-hc-cols">${d.options.map(o => colHtml(d, o, ro)).join('')}${ro || d.options.length >= 8 ? '' : newColHtml(d)}</div>${ext.liensOutils?.hypoSlot?.(d) || ''}`;
     }
 
     async function openCompare(id) {
@@ -118,7 +118,7 @@
         const optOf = el => d.options.find(o => o.id === Number(el.closest('[data-hc-opt]')?.dataset.hcOpt));
         const proofOf = el => { const id2 = Number(el.closest('[data-hc-proof]')?.dataset.hcProof); for (const o of d.options) { const p = o.proofs.find(x => x.id === id2); if (p) return p; } return null; };
         const run = async fn => { try { await fn(); } catch (e) { A().toast(e.message || 'Impossible.', 'error'); } };
-        dlg = ext.openDialog({eyebrow: 'HYPOTHÈSES À COMPARER', title: `⚖️ ${d.hypothesis.title}`, wide: true, body: `<div data-hc-body>${bodyHtml(d)}</div>`,
+        dlg = ext.openDialog({eyebrow: 'HYPOTHÈSES À COMPARER', title: `🤔 ${d.hypothesis.title}`, wide: true, body: `<div data-hc-body>${bodyHtml(d)}</div>`,
             onOpen: dg => {
                 dg.classList.add('h-hc-dialog');
                 dg.addEventListener('close', () => { if (changed) refreshPerson(pid); });

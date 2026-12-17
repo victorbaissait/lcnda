@@ -714,7 +714,7 @@
     function addMissing(x) {
         if (kiosk()) return;
         const pieces = x.pieces.map(d => byId(d.id) || d);
-        ext.openDialog?.({eyebrow: T('CORRESPONDANCE'), title: T('✉️ Noter une pièce manquante'), submitLabel: T('Noter'),
+        ext.openDialog?.({eyebrow: T('CORRESPONDANCE'), title: T('✉️ Noter une pièce manquante'), submitLabel: T('Enregistrer'),
             body: `<p class="muted">${esc(T('Une lettre dont parle une autre, ou un trou dans le fil : elle prend sa place dans le fil, sans fichier, jusqu’à ce que tu la retrouves.'))}</p>
                 <div class="form-grid"><label>${esc(T('Date (même approximative)'))}<input name="date_text" maxlength="80" placeholder="${esc(T('ex. mai 1916'))}"></label>
                 <label>${esc(T('Ce que c’était'))}<input name="title" maxlength="200" placeholder="${esc(T('ex. Lettre de Marie à Jean'))}"></label>

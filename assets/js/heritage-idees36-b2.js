@@ -72,7 +72,7 @@
                 box.innerHTML = `<div class="i36b-cmp">${col(i18n('Seulement dans A'), last.onlyA, 'onlyA')}${col(i18n('Dans les deux'), last.both, 'both')}${col(i18n('Seulement dans B'), last.onlyB, 'onlyB')}</div><p class="muted"><small>A : <span data-i18n-off>${esc(na)}</span> · B : <span data-i18n-off>${esc(nb)}</span></small></p>`;
             } catch (e) { box.innerHTML = `<p class="empty-line">${esc(e.message)}</p>`; }
         };
-        dlg({eyebrow: i18n('LISTES'), title: `⚖️ ${i18n('Comparer deux listes')}`, wide: true,
+        dlg({eyebrow: i18n('LISTES'), title: `↔ ${i18n('Comparer deux listes')}`, wide: true,
             body: `<div class="i36b-grid"><label>A<select name="a">${opts(p.a || 'cur')}</select></label><label>B<select name="b">${opts(p.b || src[2]?.[0] || 'all')}</select></label></div><div data-i36b-cmp></div>`,
             onOpen: d => { d.querySelector('form').addEventListener('change', () => run(d)); run(d);
                 d.querySelector('[data-i36b-cmp]').addEventListener('click', e => {
@@ -193,7 +193,7 @@
         pending = 0; const st = S(), w = ws(); if (!w || st.module !== 'listes') return;
         const page = w.querySelector('section.page'); if (!page) return;
         const t = st.listType;
-        if (['persons', 'sosa', 'daboville'].includes(t)) addBtn(page, 'data-i36b-cmp-open', `⚖️ ${esc(i18n('Comparer deux listes'))}`, openCompare);
+        if (['persons', 'sosa', 'daboville'].includes(t)) addBtn(page, 'data-i36b-cmp-open', `↔ ${esc(i18n('Comparer deux listes'))}`, openCompare);
         if (t === 'reminders' && !kiosk() && page.querySelector('#add-standalone-reminder') && !page.querySelector('[data-i36b-away-open]')) {
             page.querySelector('#add-standalone-reminder').insertAdjacentHTML('afterend', `<button type="button" class="button secondary" data-i36b-away-open title="${esc(i18n('Tous les rappels de la période reportés d’un coup'))}">🏖 ${esc(i18n('Je pars…'))}</button>`);
             page.querySelector('[data-i36b-away-open]').addEventListener('click', openAway);

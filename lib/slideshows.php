@@ -11,6 +11,7 @@ declare(strict_types=1);
  * nettoyé ici (longueurs, nombres, couleurs, polices, fichiers des médias seulement, petites images data: sûres).
  */
 
+require_once __DIR__ . '/fonds_partout.php'; // 🧩 le fond d'une diapositive : un du catalogue commun ou un de Mes fonds
 require_once __DIR__ . '/slideshows_v5a.php'; // 🎤 v5a : liens, répétition, commentaires, voix off, sous-titres, quiz de chaque diapositive
 
 const SLIDESHOW_MAX = 8000000; // une présentation (Keynote) peut garder de petites images collées (data:)
@@ -198,10 +199,13 @@ function keynote_clean_slide(array $s): ?array
     foreach (['skip', 'auto', 'collapsed', 'noMaster'] as $k) { if (!empty($s[$k])) { $r[$k] = true; } }
     $r['section'] = kn_text($s['section'] ?? '', 80); $r['notes'] = kn_text($s['notes'] ?? '', 20000);
     $bg = is_array($s['bg'] ?? null) ? $s['bg'] : [];
-    $b = ['type' => in_array($bg['type'] ?? '', ['theme', 'color', 'gradient', 'radial', 'image'], true) ? $bg['type'] : 'theme', 'angle' => kn_num($bg['angle'] ?? 135, 0, 360, 135), 'fit' => in_array($bg['fit'] ?? '', ['cover', 'contain'], true) ? $bg['fit'] : 'cover', 'dim' => kn_num($bg['dim'] ?? 0, 0, 90, 0)];
+    $b = ['type' => in_array($bg['type'] ?? '', ['theme', 'color', 'gradient', 'radial', 'image', 'fond'], true) ? $bg['type'] : 'theme', 'angle' => kn_num($bg['angle'] ?? 135, 0, 360, 135), 'fit' => in_array($bg['fit'] ?? '', ['cover', 'contain'], true) ? $bg['fit'] : 'cover', 'dim' => kn_num($bg['dim'] ?? 0, 0, 90, 0)];
     foreach (['c1', 'c2'] as $k) { if (($c = kn_color($bg[$k] ?? null)) !== null) { $b[$k] = $c; } }
     if (isset($bg['filename']) && kn_file_ok($bg['filename'])) { $b['filename'] = $bg['filename']; }
     if (isset($bg['src']) && ($d = kn_data_img($bg['src'])) !== null) { $b['src'] = $d; }
+    if ($b['type'] === 'fond') { // 🧩 un fond du catalogue commun (lib/fonds_partout.php) ; inconnu : celui du thème
+        $k = fond_partout_value($bg['k'] ?? ''); if ($k === '') { $b['type'] = 'theme'; } else { $b['k'] = $k; if ($p = fond_partout_perso($k, $bg['perso'] ?? null)) { $b['perso'] = $p; } }
+    }
     $r['bg'] = $b;
     $tr = is_array($s['trans'] ?? null) ? $s['trans'] : [];
     $r['trans'] = ['type' => in_array($tr['type'] ?? '', KN_TRANS, true) ? $tr['type'] : 'dissolve', 'dur' => kn_num($tr['dur'] ?? .8, 0.1, 5, .8), 'dir' => in_array($tr['dir'] ?? '', ['l', 'r', 't', 'b'], true) ? $tr['dir'] : 'l'];

@@ -1596,7 +1596,7 @@
                 if (houseMode) return;
                 const p = ed.control_points[active]; if (!p) return;
                 p.lat = Number(lat.toFixed(7)); p.lon = Number(lon.toFixed(7));
-                if (!p.label) p.label = (await A().askText({title: 'Point de repère', message: 'Nom de ce point (église, carrefour, moulin…) ?', okLabel: 'OK'})) || '';
+                if (!p.label) p.label = (await A().askText({title: 'Point de repère', message: 'Nom de ce point (église, carrefour, moulin…) ?', okLabel: 'Enregistrer'})) || '';
                 if (finite(p.u)) active = ed.control_points.findIndex(x => !finite(x.u) || !finite(x.lat));
                 if (active < 0) active = ed.control_points.length - 1;
                 refresh();

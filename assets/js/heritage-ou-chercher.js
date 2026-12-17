@@ -343,7 +343,7 @@
         const id = `p${++uid}`;
         ws.innerHTML = `<section class="page ouc-page" data-ouc-view="${id}" data-cadres-kinds="cards">${UI().pageHeader({where: 'Recherche', icon: '🌍', title: 'Où chercher ?',
             help: 'Pour une personne, les sites à consulter, les plus utiles d’abord : d’après ses lieux, son époque, son métier ou sa vie (soldat, marin, émigré…) et ce qui manque. Chaque site s’ouvre dans ton navigateur avec son nom déjà rempli ; note ensuite ce que ça a donné.',
-            actions: ['<button type="button" class="button secondary" data-ouc-to-walls>🧩 Murs de brique</button>']})}
+            actions: ['<button type="button" class="button secondary" data-ouc-to-walls>🧱 Je bloque ici</button>']})}
             <div class="ouc-who"><span class="pk-lab">Pour qui ?</span>${A().pickerField ? A().pickerField({name: 'ouc_person', kind: 'person', value: pid || null}) : ''}</div>
             <div data-ouc-body>${pid ? (UI().spinner ? UI().spinner('Je cherche les bons sites…') : '…') : A().emptyState({icon: '🌍', text: 'Choisis une personne', hint: 'Ses lieux, ses dates et ce qui manque décident des sites proposés.'})}</div></section>`;
         ws.querySelector('[data-ouc-to-walls]').addEventListener('click', () => openPerson(0, 'murs'));
@@ -512,7 +512,7 @@
     let wallsPaint = null;
     async function wallsPage(token) {
         const ws = document.getElementById('workspace');
-        ws.innerHTML = `<section class="page ouc-walls">${UI().pageHeader({where: 'Recherche', icon: '🧩', title: 'Murs de brique',
+        ws.innerHTML = `<section class="page ouc-walls">${UI().pageHeader({where: 'Recherche', icon: '🧱', titleHtml: `${esc(i18n('Je bloque ici'))} <small class="ouc-aka">${esc(i18n('(murs de brique)'))}</small>`, title: 'Je bloque ici',
             help: 'Les ancêtres où tu bloques : un parent ou les deux manquent, ou tu l’as marqué « 🧱 Je bloque ici ». Pour chacun : ce qui a déjà été cherché, les sites à essayer, les indices de ta base.',
             primary: '<button type="button" class="button" data-ouc-wall-add>＋ Ajouter un mur…</button>', actions: ['<button type="button" class="button secondary" data-ouc-to-where>🌍 Où chercher ?</button>']})}
             <div data-ouc-wall-bar></div><div data-ouc-wall-list>${UI().spinner ? UI().spinner('Je cherche les murs…') : '…'}</div><div data-ouc-wall-more></div></section>`;
@@ -582,7 +582,7 @@
     async function openWall(pid) {
         if (!pid) return;
         if (!ext.openDialog) return;
-        const dlg = ext.openDialog({eyebrow: '🧩 MUR DE BRIQUE', title: 'Mur de brique', wide: true, submitLabel: 'Fermer', onSubmit: () => true,
+        const dlg = ext.openDialog({eyebrow: i18n('🧱 JE BLOQUE ICI (MUR DE BRIQUE)'), title: i18n('Je bloque ici'), wide: true, submitLabel: 'Fermer', onSubmit: () => true,
             body: `<div class="ouc-wall" data-ouc-wall-box>${UI().spinner ? UI().spinner('Je rassemble ce que tu sais…') : '…'}</div>`});
         const box = dlg?.querySelector('[data-ouc-wall-box]'); if (!box) return;
         let data, det, wall;
@@ -598,7 +598,7 @@
         view.redraw = () => {
             if (!box.isConnected) { VIEWS.delete(id); return; }
             const res = view.res = suggest(view.data);
-            const h = dlg.querySelector('.modal-head h2'); if (h) h.textContent = `Mur de brique — ${data.raw.person.name}`;
+            const h = dlg.querySelector('.modal-head h2'); if (h) h.textContent = i18n('Je bloque ici : {name}', {name: data.raw.person.name});
             const todo = res.list.slice(0, 6);
             const journal = det.journal || [], leads = det.leads || [], hints = det.hints || [];
             const hint = x => `<li class="ouc-hint is-${esc(x.sort)}"><span aria-hidden="true">${{homonym: '👥', witness: '✍', census: '🏠', dna: '🧬'}[x.sort] || '•'}</span> ${x.person_id ? `<button type="button" class="table-link" data-ouc-open-p="${x.person_id}">${esc(x.name)}</button>` : `<b>${esc(x.name)}</b>`} <span class="muted">— ${esc(x.text)}</span></li>`;
@@ -611,7 +611,7 @@
                       ${(det.courriers || []).map(c => `<li>✉️ ${esc(c.objet)} — ${esc(c.destinataire)} <small class="muted">${esc(c.statut)}</small></li>`).join('')}
                       ${leads.map(l => `<li>📌 ${esc(l.title)} <small class="muted">· ${esc(i18n({to_explore_priority: 'à explorer en priorité', to_explore: 'à explorer', promising: 'prometteuse', explored: 'explorée', closed: 'fermée'}[l.status] || l.status))}</small> <button type="button" class="link-button" data-ouc-inv="${l.investigation_id}">↗</button></li>`).join('')}</ul>`
                       : A().empty('Rien de noté pour l’instant.', {icon: '🔍'})}
-                    ${det.hypotheses?.length ? `<p class="muted">⚖️ ${plural(det.hypotheses.length, 'hypothèse')} : ${det.hypotheses.slice(0, 3).map(x => esc(x.title)).join(' · ')}</p>` : ''}</section>
+                    ${det.hypotheses?.length ? `<p class="muted">🤔 ${plural(det.hypotheses.length, 'hypothèse')} : ${det.hypotheses.slice(0, 3).map(x => esc(x.title)).join(' · ')}</p>` : ''}</section>
                   <section><h4>🌍 À essayer <small>${res.list.length}</small></h4>${todo.length ? listHtml(todo, {compact: true}) : A().empty('Tous les sites proposés ont été cherchés.', {icon: '✓'})}
                     ${res.list.length > todo.length ? `<button type="button" class="link-button" data-ouc-page="${pid}">Voir les ${res.list.length - todo.length} autres ↗</button>` : ''}</section>
                   <section><h4>💡 Indices dans ta base <small>${hints.length}</small></h4>${hints.length ? `<ul class="ouc-mini">${hints.slice(0, 12).map(hint).join('')}</ul>` : A().empty('Pas d’homonyme, de témoin ni de voisin repéré.', {icon: '💡'})}</section>
@@ -659,7 +659,7 @@
         render: (index, widget, span, data) => {
             const limit = Math.max(1, Math.min(40, Number(widget?.limit) || 5));
             const n = data ? data.items.filter(w => w.status === 'open' || w.status === 'progress').length : '';
-            return A().card(index, '🧩 Murs de brique', n, `<div data-ouc-walls-widget data-limit="${limit}">${widgetBody(data, limit)}</div>`, span,
+            return A().card(index, i18n('🧱 Je bloque ici (murs de brique)'), n, `<div data-ouc-walls-widget data-limit="${limit}">${widgetBody(data, limit)}</div>`, span,
                 '<button type="button" class="button small secondary" data-ouc-walls-all title="Tous les murs de brique (Recherche)">Tout voir ↗</button>');
         },
     };

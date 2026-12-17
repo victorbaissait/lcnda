@@ -288,6 +288,7 @@
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], {type: 'text/csv'})); a.download = (L.name || 'liste').replace(/[^\p{L}\p{N}]+/gu, '-') + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
         });
         ws.querySelector('[data-rv-new]').addEventListener('click', () => { v.edit = 0; go(); });
+        try { ext.liensOutils?.recordsCopy?.(ws.querySelector('.collection-toolbar'), L, data.rows.length); } catch (_) {} // 📤 Copier dans les Circuits / Enquêtes / Visites (app-liens-outils.js)
         ws.querySelectorAll('[data-rv-filter]').forEach(b => b.addEventListener('click', () => { v.filter = b.dataset.rvFilter; go(); }));
         ws.querySelector('[data-rv-q]')?.addEventListener('change', e => { v.q = e.target.value.trim(); go(); });
         ws.querySelector('[data-rv-q]')?.addEventListener('search', e => { v.q = e.target.value.trim(); go(); });

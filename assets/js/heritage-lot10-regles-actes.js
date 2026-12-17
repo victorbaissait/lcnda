@@ -131,7 +131,7 @@
         const lead = c.named ? T('Avant la Révolution, {p} suivait la {n} ({r}).', {p: where, n: c.named.n, r: T(rg.label)}) : T('Avant la Révolution, {p} était en {r} (province : {v}).', {p: where, r: T(rg.label), v: c.province});
         const part = c.named?.partage ? c.named : (C.partage[c.regime === 'ecrit' ? 'ecrit' : 'coutume'] || [])[0];
         const fin = C.partage.fin?.[0];
-        const succBtn = person && ext.successions?.edit ? `<p><button type="button" class="link-button" data-l10r-succ="${Number(person.id)}" data-title="${esc(person.title || '')}">${esc(T('🏠 Noter un partage ou un testament (Héritages et successions)'))}</button></p>` : '';
+        const succBtn = person && ext.successions?.edit ? `<p><button type="button" class="link-button" data-l10r-succ="${Number(person.id)}" data-title="${esc(person.title || '')}">${esc(T('🏠 Noter un partage ou un testament (Héritages des ancêtres)'))}</button></p>` : '';
         const maps = (C.maps || []).filter(m => m.thumb).map(m => `<figure class="tr-photo is-small l10r-map"><a href="${esc(m.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(m.title)}" src="${esc(m.thumb)}" onerror="this.closest('figure').remove()"></a>
             <figcaption>${esc(T(m.title))} · ${m.licence_url ? link(m.licence_url, m.licence) : esc(m.licence)} · ${link(m.page, T('Commons ↗'))}</figcaption></figure>`).join('');
         return `<p class="cplus-lead">⚖️ ${esc(lead)} ${esc(T(rg.rule))}</p>${part ? quoteBox(part.q, part.url, part.title) : ''}

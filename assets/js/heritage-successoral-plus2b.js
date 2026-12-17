@@ -115,7 +115,7 @@
     function fundDialog(D, pid, row = null) {
         const x = row || {}, p = pctOf(D, pid), F = C().funds(D.p2?.funds || [])[pid] || {recu: 0};
         const sug = cfg().funds_commission === 'calc' && p != null ? C().commission(F.recu, p) : null;
-        ext.openDialog({eyebrow: `💶 ${H().nameOf(D, pid)}`, title: row ? i18n('✎ Corriger un mouvement') : i18n('＋ Noter un mouvement'), submitLabel: i18n('Noter'),
+        ext.openDialog({eyebrow: `💶 ${H().nameOf(D, pid)}`, title: row ? i18n('✎ Corriger un mouvement') : i18n('＋ Noter un mouvement'), submitLabel: i18n('Enregistrer'),
             body: `<div class="succ-form"><span class="pk-lab">${esc(i18n('Sens'))}</span>${H().seg('sens', SENS.map(([k, ic, l]) => [k, `${ic} ${l}`]), x.sens || 'recu')}
                 <div class="succ-2"><label>${esc(i18n('Date'))}<input type="date" name="day" value="${esc(x.day || H().today())}"></label><label>${esc(i18n('Montant (€)'))}<input name="amount" inputmode="decimal" value="${esc(eurIn(x.cents))}" data-sp2-amount></label></div>
                 <p class="ui-hint" data-sp2-sug hidden>${sug != null ? esc(i18n('Commission proposée : {p} % de {r} = {c} (modifiable)', {p: String(p).replace('.', ','), r: money(F.recu), c: money(sug)})) : ''}</p>

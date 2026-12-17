@@ -271,7 +271,7 @@
             try {
                 const c = await T.api('succession_chain', {kind: 'object', id: o.id}), steps = c.steps || [];
                 box.innerHTML = (steps.length ? (ext.successions?.chainHtml ? ext.successions.chainHtml(c) : `<ol>${steps.map(s => `<li>${T.esc([s.year || s.date_text, s.act_title, (s.from || []).map(x => x.title).join(', ') + ' → ' + (s.to || []).map(x => x.title).join(', ')].filter(Boolean).join(' · '))}</li>`).join('')}</ol>`) : T.empty(i18n('Aucun acte ne parle encore de cet objet'), {icon: '📜', hint: i18n('Un testament, un partage, un inventaire : note-le dans Héritages et successions et relie-le à l’objet.')}))
-                    + `<div class="h-tr2-acts"><button type="button" class="button small secondary" data-obj-succ>${T.esc(i18n('📜 Héritages et successions'))}</button></div>`;
+                    + `<div class="h-tr2-acts"><button type="button" class="button small secondary" data-obj-succ>${T.esc(i18n('📜 Héritages des ancêtres'))}</button></div>`;
             } catch (err) { box.innerHTML = T.empty(i18n('La chaîne des propriétaires n’a pas pu être lue.'), {icon: '⚠️'}); }
         };
         const printAll = () => T.printNode(i18n('L’inventaire des objets de famille'), host.querySelector('[data-obj-list]') || host, '.h-tr2-obj{display:grid;grid-template-columns:32mm 1fr;gap:5mm;border:2px solid #111;padding:4mm;margin:0 0 5mm;break-inside:avoid}.h-tr2-obj img{width:32mm;height:32mm;object-fit:cover}.h-tr2-noimg{font-size:24pt}dl{display:grid;grid-template-columns:max-content 1fr;gap:1mm 4mm}dt{font-weight:700}dd{margin:0}h3{margin:0}');
@@ -364,7 +364,7 @@
     /* ═════════ Les liens dans les deux sens (en haut de la page d'un trésor ; la liste renvoie au trésor par data-tr2-goto) ═════════ */
     // heritage-tresors-listes.js remplace ext.tresorRelated en entier : on ajoute les nôtres maintenant ET une fois tous les fichiers lus
     const related = () => Object.assign(ext.tresorRelated = ext.tresorRelated || {}, {
-        'objets-famille': [[i18n('📋 Voir dans Listes › Objets de famille'), () => goList('family_objects')], [i18n('📜 Héritages et successions'), () => goList('successions')]],
+        'objets-famille': [[i18n('📋 Voir dans Listes › Objets de famille'), () => goList('family_objects')], [i18n('📜 Héritages des ancêtres'), () => goList('successions')]],
         'maison-famille': [[i18n('🏡 Listes › Maisons de famille'), () => goList('houses')], [i18n('🏡 Les maisons dans le temps (un village)'), () => ext.tresors?.open('maisons')]],
         'qui-est-ce': [[i18n('🎲 Tous les jeux de la famille'), () => A().setModule('jeu')]],
         'memory-lieux': [[i18n('🎲 Tous les jeux de la famille'), () => A().setModule('jeu')]],

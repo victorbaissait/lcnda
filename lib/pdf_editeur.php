@@ -11,7 +11,7 @@ declare(strict_types=1);
  *      POST api.php?action=pdf_project_write {op: save | rename | delete}   (delete → {undo} : restore_project, lib/projets_annuler.php)
  *    Un projet ne contient que des numéros de médias (les PDF et images de départ restent dans les Médias), l'ordre des pages,
  *    les rotations, les annotations, les zones caviardées et les valeurs du formulaire.
- *  - GET api.php?action=media_meta_info&id= : ce qu'il faut pour écrire dans une photo (titre, légende, date, lieu et ses
+ *  - GET api.php?action=media_meta_info&id= : ce qu'il faut pour écrire dans une photo (has_living : une personne vivante ou confidentielle y est reliée ; titre, légende, date, lieu et ses
  *    coordonnées, personnes reliées — un vivant ou une fiche confidentielle est marqué « caché » ; en consultation, jamais nommé).
  */
 
@@ -176,10 +176,12 @@ function media_meta_info(PDO $pdo, int $id): array
     if (!$m) { throw new RuntimeException('Média introuvable.'); }
     $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
     $people = [];
+    $hasLiving = false; // ℹ️ Infos du fichier : en consultation, la position GPS d'une photo de vivants n'est pas montrée (assets/js/app-infos-fichier.js)
     $q = $pdo->prepare("SELECT p.id, p.first_name, p.last_name, p.living_status, p.is_private FROM media_links l JOIN persons p ON p.id = l.entity_id WHERE l.media_id=? AND l.entity_type='person' ORDER BY l.position, l.id");
     $q->execute([$id]);
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $p) {
         $hidden = ($p['living_status'] ?? '') === 'living' || !empty($p['is_private']);
+        if ($hidden) { $hasLiving = true; }
         if ($hidden && $kiosk) { continue; } // 🔒 mode consultation : jamais un vivant
         $people[] = ['id' => (int) $p['id'], 'name' => trim(($p['first_name'] ?? '') . ' ' . ($p['last_name'] ?? '')), 'hidden' => $hidden];
     }
@@ -198,7 +200,7 @@ function media_meta_info(PDO $pdo, int $id): array
     }
     $fn = basename((string) $m['filename']);
     return ['id' => (int) $m['id'], 'title' => (string) $m['title'], 'description' => (string) $m['description'], 'date_text' => $date, 'filename' => $fn,
-        'media_type' => (string) $m['media_type'], 'exists' => $fn !== '' && is_file(MEDIA_DIR . '/' . $fn), 'place' => $place, 'people' => $people, 'kiosk' => $kiosk];
+        'media_type' => (string) $m['media_type'], 'exists' => $fn !== '' && is_file(MEDIA_DIR . '/' . $fn), 'place' => $place, 'people' => $people, 'kiosk' => $kiosk, 'has_living' => $hasLiving];
 }
 
 function pdf_editeur_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): never

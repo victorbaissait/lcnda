@@ -99,11 +99,11 @@
     reg({id: 'hasard', icon: '🎲', label: 'Une fiche au hasard', tip: 'Ouvrir une fiche au hasard (comme le widget « Personne au hasard » ; existait déjà)', group: 'Découvrir',
         go: async () => { const d = await dash(true), r = d.random_person; if (!r?.id) return toast(T('Aucune fiche pour l’instant.'));
             A().openPersonById?.(Number(r.id)); toast(T('🎲 {n}', {n: nameOf(r)}), '', {action: {label: T('🎲 Encore ?'), run: () => C.byId('hasard').go()}}); }});
-    reg({id: 'cejour', icon: '📆', label: 'Ce jour-là dans la famille', tip: 'Ce jour-là dans la famille : les événements d’un jour comme aujourd’hui, toutes années (existait déjà)', group: 'Découvrir', pop: true,
+    reg({id: 'cejour', icon: '📅', label: 'Ce jour-là dans la famille', tip: 'Ce jour-là dans la famille : les événements d’un jour comme aujourd’hui, toutes années (existait déjà)', group: 'Découvrir', pop: true,
         badge: async () => todayRows(await dash()).length,
-        go: a => popAsync(a, {title: `📆 ${esc(T('Ce jour-là dans la famille'))}`, sub: esc(new Intl.DateTimeFormat(locale(), {day: 'numeric', month: 'long'}).format(new Date()))}, async p => {
+        go: a => popAsync(a, {title: `📅 ${esc(T('Ce jour-là dans la famille'))}`, sub: esc(new Intl.DateTimeFormat(locale(), {day: 'numeric', month: 'long'}).format(new Date()))}, async p => {
             const rows = todayRows(await dash(true)).map(r => ({id: r.person_id, name: r.title, sub: [r.date_label, r.when_label].filter(Boolean).join(' · ')}));
-            p.set(rows.length ? personList(rows) : empty(T('Rien ce jour-là dans la famille.'))); bindPersons(p.el); })});
+            p.set((rows.length ? personList(rows) : empty(T('Rien ce jour-là dans la famille.'))) + (window.LCNDA_CE_JOUR?.seeAlso ? window.LCNDA_CE_JOUR.seeAlso('famille') : '')); bindPersons(p.el); p.el.addEventListener('click', e => { if (e.target.closest('[data-cjl-go]')) setTimeout(() => C.closePop(false), 0); }); })});
 
     /* ═══════════════════ Outils ═══════════════════ */
     const backupLast = () => { const v = C.ls.get('genealogie-auto-backup-settings', {}) || {}; return Number(v.lastRun) || 0; };
@@ -127,28 +127,29 @@
             onOpen: el => { const h = el.querySelector('[data-cr-af]'); if (ext.autrefois?.mount) ext.autrefois.mount(h, {tab: 'calendrier'}); else h.innerHTML = empty(T('Pas disponible ici.')); }})});
     reg({id: 'parente', icon: '🧬', label: 'Lien de parenté rapide', tip: 'Quel lien entre la personne de départ et la fiche ouverte ? (le calcul de Graphiques → Parenté ; existait déjà)', group: 'Outils',
         go: async () => { const id = personOpen(); if (!id) return toast(T('Ouvre une fiche d’abord.')); const d = await A().api('person', {id}); if (A().openKinPathDialog) A().openKinPathDialog(d.person || d); else go('graphiques'); }});
-    /* ⏱ le minuteur de recherche : 25 min de travail / 5 min de pause (la même idée que le Pomodoro de l'Atelier), temps du jour gardé ici */
-    const TM = {end: 0, brk: false, paused: 0};
-    const tmCfg = () => ({work: 25, pause: 5, ...(data().timer || {})});
+    /* ⏱ le minuteur de recherche : 25 min de travail / 5 min de pause. C'est LE Pomodoro de l'app (app-pomodoro.js, ext.pomodoro) :
+     *  le même compte à rebours et le même réglage que le widget « ⏳ Minuteur » de l'Atelier en mode Pomodoro ; le temps de travail
+     *  du jour est repris par ⏱ Temps de recherche. */
+    const PM = () => ext.pomodoro;
     const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
-    const tmLeft = () => TM.paused || (TM.end ? TM.end - Date.now() : 0);
-    function tmPaint() { const el = elOf('minuteur'); if (!el) return; const on = !!TM.end || !!TM.paused; el.classList.toggle('lc-cr-mobile', on); el.classList.toggle('is-on', on);
-        const h = on ? `<span aria-hidden="true">⏱</span><span class="lc-cr-tiny">${mmss(tmLeft())}</span>` : '<span aria-hidden="true">⏱</span>'; if (el.dataset.crHtml !== h) { const b = el.querySelector('.lc-cr-badge'); el.innerHTML = h; if (b) el.appendChild(b); el.dataset.crHtml = h; el.classList.toggle('is-wide', on); C.scheduleLayout(); }
-        const dayMin = Math.round((data().timerDay?.d === new Date().toDateString() ? data().timerDay.ms : 0) / 60000);
-        setTip(el, on ? T('Minuteur : {t} ({k}) · aujourd’hui {m} min', {t: mmss(tmLeft()), k: TM.brk ? T('pause') : T('travail'), m: dayMin}) : T('Minuteur de recherche : 25 min de travail, 5 min de pause')); }
-    setInterval(() => { if (!TM.end) return; if (Date.now() >= TM.end) { const c = tmCfg(); if (!TM.brk) { const d = data().timerDay?.d === new Date().toDateString() ? data().timerDay : {d: new Date().toDateString(), ms: 0}; d.ms += c.work * 60000; setData('timerDay', d); }
-        TM.brk = !TM.brk; TM.end = Date.now() + (TM.brk ? c.pause : c.work) * 60000; if (!document.documentElement.classList.contains('lc-cr-dnd')) toast(TM.brk ? T('⏱ Pause de {n} min !', {n: c.pause}) : T('⏱ On reprend : nouvelle séance de travail.')); } tmPaint(); }, 1000);
+    function tmPaint() { const el = elOf('minuteur'), pm = PM(); if (!el || !pm) return; const on = pm.started(), st = pm.state(); el.classList.toggle('lc-cr-mobile', on); el.classList.toggle('is-on', on);
+        const h = on ? `<span aria-hidden="true">⏱</span><span class="lc-cr-tiny">${mmss(pm.left())}</span>` : '<span aria-hidden="true">⏱</span>'; if (el.dataset.crHtml !== h) { const b = el.querySelector('.lc-cr-badge'); el.innerHTML = h; if (b) el.appendChild(b); el.dataset.crHtml = h; el.classList.toggle('is-wide', on); C.scheduleLayout(); }
+        const dayMin = Math.round(pm.todayMs() / 60000);
+        setTip(el, on ? T('Minuteur : {t} ({k}) · aujourd’hui {m} min', {t: mmss(pm.left()), k: st.brk ? T('pause') : T('travail'), m: dayMin}) : T('Minuteur de recherche : 25 min de travail, 5 min de pause')); }
+    setInterval(() => { if (PM()?.started()) tmPaint(); }, 1000);
+    window.addEventListener('lcnda-pomodoro', () => tmPaint());
     reg({id: 'minuteur', icon: '⏱', label: 'Minuteur de recherche', tip: 'Minuteur de recherche : 25 min de travail, 5 min de pause', group: 'Outils', pop: true,
         mount: () => setTimeout(tmPaint, 0),
-        go: a => { const body = () => { const c = tmCfg(); return `<p class="lc-cr-bigtime">${mmss(tmLeft() || c.work * 60000)} <small>${esc(TM.brk ? T('pause') : T('travail'))}</small></p><div class="lc-cr-row"><button type="button" class="button small" data-cr-tm="go">${TM.end ? '⏸' : '▶'} ${esc(TM.end ? T('Pause') : T('Démarrer'))}</button><button type="button" class="button small secondary" data-cr-tm="reset">↺ ${esc(T('Remettre'))}</button></div>
-                <div class="lc-cr-row"><label>${esc(T('Travail'))} <input type="number" min="5" max="120" data-cr-tmw value="${c.work}"> min</label><label>${esc(T('Pause'))} <input type="number" min="1" max="60" data-cr-tmp value="${c.pause}"> min</label></div>`; };
+        go: a => { const pm = PM(); if (!pm) return toast(T('Pas disponible ici.'), 'error');
+            const body = () => { const c = pm.cfg(), st = pm.state(); return `<p class="lc-cr-bigtime">${mmss(pm.left())} <small>${esc(st.brk ? T('pause') : T('travail'))}</small></p><div class="lc-cr-row"><button type="button" class="button small" data-cr-tm="go">${pm.running() ? '⏸' : '▶'} ${esc(pm.running() ? T('Pause') : T('Démarrer'))}</button><button type="button" class="button small secondary" data-cr-tm="reset">↺ ${esc(T('Remettre'))}</button></div>
+                <div class="lc-cr-row"><label>${esc(T('Travail'))} <input type="number" min="5" max="120" data-cr-tmw value="${c.work}"> min</label><label>${esc(T('Pause'))} <input type="number" min="1" max="60" data-cr-tmp value="${c.pause}"> min</label></div>
+                <p class="lc-cr-note" data-cr-tmshared>🍅 ${esc(T('Le même Pomodoro que dans l’Atelier (widget ⏳ Minuteur, mode Pomodoro).'))}</p>`; };
             const p = pop(a, {title: `⏱ ${esc(T('Minuteur de recherche'))}`, body: body(), onOpen: el => {
                 el.addEventListener('click', e => { const b = e.target.closest('[data-cr-tm]'); if (!b) return;
-                    if (b.dataset.crTm === 'go') { if (TM.end) { TM.paused = TM.end - Date.now(); TM.end = 0; } else { TM.end = Date.now() + (TM.paused || tmCfg().work * 60000); TM.paused = 0; } }
-                    else { TM.end = 0; TM.paused = 0; TM.brk = false; }
+                    if (b.dataset.crTm === 'go') pm.toggle(); else pm.reset();
                     tmPaint(); p.set(body()); });
-                el.addEventListener('change', e => { if (e.target.matches('[data-cr-tmw], [data-cr-tmp]')) setData('timer', {work: Math.max(5, Math.min(120, Number(el.querySelector('[data-cr-tmw]').value) || 25)), pause: Math.max(1, Math.min(60, Number(el.querySelector('[data-cr-tmp]').value) || 5))}); });
-                const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); const o = el.querySelector('.lc-cr-bigtime'); if (o && (TM.end || TM.paused)) o.firstChild.nodeValue = mmss(tmLeft()) + ' '; }, 1000); }}); }});
+                el.addEventListener('change', e => { if (e.target.matches('[data-cr-tmw], [data-cr-tmp]')) pm.setCfg({work: Math.max(5, Math.min(120, Number(el.querySelector('[data-cr-tmw]').value) || 25)), pause: Math.max(1, Math.min(60, Number(el.querySelector('[data-cr-tmp]').value) || 5))}); });
+                const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); const o = el.querySelector('.lc-cr-bigtime'); if (o && pm.started()) o.innerHTML = `${mmss(pm.left())} <small>${esc(pm.state().brk ? T('pause') : T('travail'))}</small>`; }, 1000); }}); }});
     /* 📸 capture d'écran : le navigateur demande l'autorisation ; rien n'est envoyé ; rangée dans les médias de la fiche ouverte (ou choisie) */
     reg({id: 'capture', icon: '📸', label: 'Capture d’écran', tip: 'Capturer l’écran et le ranger dans les médias (rien n’est envoyé en ligne)', group: 'Outils', pop: true, ro: true,
         go: a => { const p = pop(a, {title: `📸 ${esc(T('Capture d’écran'))}`, wide: true, body: `<div class="lc-cr-row"><button type="button" class="button small" data-cr-cap>▭ ${esc(T('Cette page'))}</button></div><p class="lc-cr-note">${esc(T('Le navigateur demande l’autorisation de capturer. Puis glisse sur l’image pour n’en garder qu’une zone.'))}</p><div data-cr-shot></div>`,
@@ -236,17 +237,46 @@
     reg({id: 'journee', icon: '📈', label: 'Ma journée', tip: 'Aujourd’hui : fiches créées, modifiées, sources (calculé depuis le journal ; rien n’est envoyé)', group: 'Mon travail', pop: true,
         go: a => popAsync(a, {title: `📈 ${esc(T('Ma journée'))}`}, async p => { const d = await day(true);
             p.set(`<ul class="lc-cr-stats"><li><b>${d.created}</b> ${esc(T('fiches créées'))}</li><li><b>${d.modified}</b> ${esc(T('modifiées'))}</li><li><b>${d.sources}</b> ${esc(T('sources'))}</li><li><b>${d.media}</b> ${esc(T('médias'))}</li></ul>`); })});
-    const todo = () => (Array.isArray(data().todo) ? data().todo : []).filter(x => x && typeof x.t === 'string').slice(0, 100);
-    reg({id: 'afaire', icon: '✅', label: 'Ma liste à faire', tip: 'Ma liste à faire : des cases à cocher, gardées sur cet ordinateur', group: 'Mon travail', pop: true,
-        badge: async () => todo().filter(x => !x.done).length,
-        go: a => { const ro = readOnly(); const body = () => { const l = todo(); return `${l.length ? `<ul class="lc-cr-todo">${l.map((x, i) => `<li><label><input type="checkbox" data-cr-td="${i}" ${x.done ? 'checked' : ''} ${ro ? 'disabled' : ''}> <span class="${x.done ? 'is-done' : ''}">${esc(x.t)}</span>${x.due ? ` <small>${esc(x.due)}</small>` : ''}</label>${ro ? '' : `<button type="button" class="lc-cr-x is-small" data-cr-tdx="${i}" aria-label="${esc(T('Retirer'))}">✕</button>`}</li>`).join('')}</ul>` : empty(T('Rien à faire pour l’instant.'))}
-                ${ro ? '' : `<form class="lc-cr-row" data-cr-tdf><input data-cr-tdt maxlength="140" placeholder="${esc(T('Une chose à faire…'))}" aria-label="${esc(T('Une chose à faire'))}"><input type="date" data-cr-tdd aria-label="${esc(T('Pour le'))}"><button type="submit" class="button small">＋ ${esc(T('Ajouter'))}</button></form>`}`; };
-            const p = pop(a, {title: `✅ ${esc(T('Ma liste à faire'))}`, body: body(), onOpen: el => {
-                const save = l => { setData('todo', l); p.set(body()); C.refreshBadges(); };
-                el.addEventListener('submit', e => { e.preventDefault(); const t = el.querySelector('[data-cr-tdt]').value.trim(); if (!t) return; save([...todo(), {t: t.slice(0, 140), due: el.querySelector('[data-cr-tdd]').value || '', done: false}]); el.querySelector('[data-cr-tdt]')?.focus(); });
-                el.addEventListener('change', e => { const c = e.target.closest('[data-cr-td]'); if (!c) return; const l = todo(); if (l[Number(c.dataset.crTd)]) l[Number(c.dataset.crTd)].done = c.checked; save(l); });
-                el.addEventListener('click', e => { const x = e.target.closest('[data-cr-tdx]'); if (!x) return; const before = todo(), l = todo(), gone = l.splice(Number(x.dataset.crTdx), 1)[0]; save(l); undoToast(T('« {t} » retiré', {t: gone.t}), () => { setData('todo', before); if (el.isConnected) p.set(body()); C.refreshBadges(); }, '✅'); });
-            }}); }});
+    /* ✅ Ma liste à faire : ses tâches SONT des ⏰ Rappels (catégorie « À faire », date facultative ; lib/taches_carre.php) : elles sont
+     *  dans les Rappels, le Calendrier (avec une date) et Tout chercher. Ajouter, cocher, retirer : les actions des Rappels (↶ Annuler).
+     *  Les tâches notées avant dans le carré (réglage genealogie-carres-donnees → todo) sont recopiées UNE fois, par un POST, la première
+     *  fois qu'on ouvre le carré (todoMoved ensuite ; le serveur garde aussi sa marque : un 2e envoi ne recopie rien ; la vieille liste
+     *  n'est pas effacée). « 📋 Il y a aussi des tâches dans : … » : les autres listes de tâches, seulement signalées. Consultation : lecture seule. */
+    const todoOld = () => (Array.isArray(data().todo) ? data().todo : []).filter(x => x && typeof x.t === 'string').slice(0, 100);
+    let tdAt = 0, tdP = null, tdMove = null;
+    const tasks = (fresh = false) => { if (!fresh && tdP && Date.now() - tdAt < 15000) return tdP; tdAt = Date.now(); tdP = A().api('carre_taches').catch(e => { tdAt = 0; throw e; }); return tdP; };
+    const todoMove = () => { if (readOnly() || data().todoMoved || !todoOld().length) return Promise.resolve(null);
+        tdMove = tdMove || A().api('carre_taches_write', {}, {method: 'POST', body: {op: 'migrate', items: todoOld()}}).then(r => { setData('todoMoved', new Date().toISOString().slice(0, 10)); tdAt = 0; return r; }).finally(() => { tdMove = null; });
+        return tdMove; };
+    const dueLabel = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return T('sans date'); const d = new Date(+m[1], +m[2] - 1, +m[3], 12); try { return new Intl.DateTimeFormat(locale(), {weekday: 'short', day: 'numeric', month: 'short'}).format(d); } catch (_) { return iso; } };
+    reg({id: 'afaire', icon: '✅', label: 'Ma liste à faire', tip: 'Ma liste à faire : des cases à cocher, rangées dans les ⏰ Rappels (catégorie « À faire »)', group: 'Mon travail', pop: true,
+        badge: async () => { const d = await tasks(); return d.items.filter(x => !x.done).length + (data().todoMoved ? 0 : todoOld().filter(x => !x.done).length); },
+        go: a => popAsync(a, {title: `✅ ${esc(T('Ma liste à faire'))}`, sub: `<button type="button" class="lc-cr-chip" data-cr-tdrem title="${esc(T('Ouvrir les ⏰ Rappels'))}">⏰ ${esc(T('dans les Rappels'))} · « ${esc(T('À faire'))} »</button>`}, async p => {
+            const ro = readOnly();
+            try { const r = await todoMove(); if (r?.moved) toast(T('{n} tâche(s) de la liste recopiée(s) dans les Rappels.', {n: r.moved})); } catch (e) { toast(e?.message || String(e), 'error'); }
+            let d = await tasks(true);
+            const where = {person: x => T('fiche de {x}', {x: x.label}), atelier: () => T('Atelier'), cousinade: () => T('cousinade')};
+            const body = () => { const l = d.items, o = d.elsewhere || [];
+                return `${l.length ? `<ul class="lc-cr-todo">${l.map(x => `<li><label><input type="checkbox" data-cr-td="${x.id}" ${x.done ? 'checked' : ''} ${ro ? 'disabled' : ''}> <span class="${x.done ? 'is-done' : ''}">${esc(x.t)}</span> <small>${esc(dueLabel(x.due))}</small></label>${ro ? '' : `<button type="button" class="lc-cr-x is-small" data-cr-tdx="${x.id}" aria-label="${esc(T('Retirer'))}">✕</button>`}</li>`).join('')}</ul>` : empty(T('Rien à faire pour l’instant.'))}
+                ${ro ? '' : `<form class="lc-cr-row" data-cr-tdf><input data-cr-tdt maxlength="140" placeholder="${esc(T('Une chose à faire…'))}" aria-label="${esc(T('Une chose à faire'))}"><input type="date" data-cr-tdd aria-label="${esc(T('Pour le (facultatif)'))}" title="${esc(T('Pour le (facultatif)'))}"><button type="submit" class="button small">＋ ${esc(T('Ajouter'))}</button></form>`}
+                ${o.length ? `<p class="lc-cr-ban" data-cr-tdban>📋 ${esc(T('Il y a aussi des tâches dans :'))} ${o.map((x, i) => `<button type="button" class="link-button" data-cr-tdgo="${i}">${esc(where[x.k] ? where[x.k](x) : x.k)} (${Number(x.n) || 0}) ↗</button>`).join(' · ')}</p>` : ''}`; };
+            const redraw = async () => { d = await tasks(true); if (p.el.isConnected) p.set(body()); C.refreshBadges(); };
+            p.set(body());
+            p.el.addEventListener('submit', async e => { e.preventDefault(); if (ro) return; const t = p.el.querySelector('[data-cr-tdt]').value.trim(); if (!t) return;
+                try { await todoMove(); await A().api('save_standalone_reminder', {}, {method: 'POST', body: {title: t.slice(0, 140), reminder_due_at: p.el.querySelector('[data-cr-tdd]').value || '', reminder_mode: 'on', reminder_category: 'a_faire', notes: ''}}); await redraw(); p.el.querySelector('[data-cr-tdt]')?.focus(); } catch (er) { toast(er?.message || String(er), 'error'); } });
+            p.el.addEventListener('change', async e => { const c = e.target.closest('[data-cr-td]'); if (!c || ro) return;
+                try { await A().api('set_reminder_done', {}, {method: 'POST', body: {id: Number(c.dataset.crTd), done: c.checked ? 1 : 0, source_type: 'standalone'}}); await redraw(); } catch (er) { c.checked = !c.checked; toast(er?.message || String(er), 'error'); } });
+            p.el.addEventListener('click', async e => {
+                const x = e.target.closest('[data-cr-tdx]');
+                if (x && !ro) { const id = Number(x.dataset.crTdx), gone = d.items.find(y => y.id === id), del = () => A().api('delete_standalone_reminder', {}, {method: 'POST', body: {id}});
+                    try { await del(); A().undoDelete?.({type: 'standalone_reminder', id, message: T('« {t} » retiré', {t: gone?.t || ''}), redo: del, after: redraw}); await redraw(); } catch (er) { toast(er?.message || String(er), 'error'); } return; }
+                const g = e.target.closest('[data-cr-tdgo]'); if (g) { const w = (d.elsewhere || [])[Number(g.dataset.crTdgo)]; if (!w) return; C.closePop(false);
+                    if (w.k === 'person') return A().openPersonById?.(Number(w.id));
+                    if (w.k === 'atelier') return go('enquetes', {enquetesTab: 'atelier', currentInvestigationId: 0});
+                    return openList('cousinades'); }
+            });
+            p.el.querySelector('[data-cr-tdrem]')?.addEventListener('click', () => { C.closePop(false); openList('reminders'); });
+        })});
     reg({id: 'calendrier', icon: '🗓', label: 'Mini-calendrier du mois', tip: 'Le mois en cours : anniversaires soulignés (le widget « Agenda » et Mon agenda ; existait déjà)', group: 'Mon travail', pop: true,
         go: a => popAsync(a, {title: `🗓 ${esc(new Intl.DateTimeFormat(locale(), {month: 'long', year: 'numeric'}).format(new Date()))}`, foot: `<button type="button" class="link-button" data-cr-agenda>${esc(T('Mon agenda ↗'))}</button>`}, async p => {
             const d = await dash(), now = new Date(), y = now.getFullYear(), m = now.getMonth(), first = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
@@ -330,17 +360,24 @@
     reg({id: 'mesures', icon: '📏', label: 'Mesures anciennes', tip: 'Convertir une mesure ancienne : aune, toise, arpent, setier… (🪙 Convertisseur d’autrefois ; existait déjà)', group: 'Petits outils', pop: true,
         go: a => pop(a, {title: `📏 ${esc(T('Mesures anciennes'))}`, wide: true, cls: 'lc-cr-p-mesures', body: '<div data-cr-af></div>', onOpen: el => { const h = el.querySelector('[data-cr-af]'); if (ext.autrefois?.mount) ext.autrefois.mount(h, {tab: 'mesures'}); else h.innerHTML = empty(T('Pas disponible ici.')); }})});
     const NO_RELIG = new Set(['✝', '✞', '✡', '☪', '☦', '☩', '♰', '♱']);
-    const glyphs = () => { const l = ext.glyphSets?.() || [['genea', 'Généalogie', '° ⚭ ∞ ⚮ ⚯ † ♂ ♀ ⚥ ~ ≈ ?'.split(' ')], ['fr', 'Typographie française', '« » “ ” ‘ ’ — – … · • § № ° ᵉ ʳ'.split(' ')], ['old', 'Lettres et abréviations anciennes', 'ſ ꝑ ꝓ ꝗ ꝯ ⁊ þ ð æ Æ œ Œ'.split(' ')]];
-        return l.map(([k, n, cs]) => [k, n, cs.filter(c => c && c.trim() && !NO_RELIG.has(c))]); };
+    /* Ω les familles viennent de app-glyphes.js (LCNDA_GLYPHES, une seule liste avec le Studio et le traitement de texte) ; en « Simple (comme avant) », les mêmes qu'avant */
+    const GLY = () => window.LCNDA_GLYPHES;
+    const LEGACY_GS = new Set(['fr', 'genea', 'old', 'acc', 'greek', 'cyr', 'money', 'sym', 'math']);
+    const glyphs = () => { const l = GLY()?.sets?.('carre') || ext.glyphSets?.() || [['genea', 'Généalogie', '° ⚭ ∞ ⚮ ⚯ † ♂ ♀ ⚥ ~ ≈ ?'.split(' ')], ['fr', 'Typographie française', '« » “ ” ‘ ’ — – … · • § № ° ᵉ ʳ'.split(' ')], ['old', 'Lettres et abréviations anciennes', 'ſ ꝑ ꝓ ꝗ ꝯ ⁊ þ ð æ Æ œ Œ'.split(' ')]];
+        return l.map(([k, n, cs]) => [k, n, cs.filter(c => c && (c.trim() || !LEGACY_GS.has(k)) && !NO_RELIG.has(c))]); };
     let lastField = null;
     document.addEventListener('focusin', e => { const t = e.target; if (t.matches?.('input[type=text], input[type=search], input:not([type]), textarea, [contenteditable="true"]') && !t.closest('.lc-cr-pop')) lastField = t; });
     const insertChar = ch => { const f = lastField; if (f && f.isConnected && !readOnly()) { f.focus(); if (f.isContentEditable) document.execCommand('insertText', false, ch); else { const s = f.selectionStart ?? f.value.length, e2 = f.selectionEnd ?? s; f.setRangeText(ch, s, e2, 'end'); f.dispatchEvent(new Event('input', {bubbles: true})); } toast(T('« {c} » tapé.', {c: ch})); return; } copy(ch, T('« {c} » copié.', {c: ch})); };
     reg({id: 'caracteres', icon: 'Ω', label: 'Caractères spéciaux', tip: 'Copier un caractère spécial : ⚭ † ° ſ « » … (les jeux du Traitement de texte ; existait déjà)', group: 'Petits outils', pop: true,
-        go: a => { const sets = glyphs(); let cur = data().glyphSet && sets.some(s => s[0] === data().glyphSet) ? data().glyphSet : (sets.find(s => s[0] === 'genea') || sets[0])[0];
-            const body = () => `<select data-cr-gs aria-label="${esc(T('Groupe'))}">${sets.map(([k, n]) => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(T(n))}</option>`).join('')}</select><div class="lc-cr-glyphs">${(sets.find(s => s[0] === cur) || sets[0])[2].map(c => `<button type="button" data-cr-ch="${esc(c)}" aria-label="${esc(c)}">${esc(c)}</button>`).join('')}</div><p class="lc-cr-note">${esc(T('Clic : tapé dans la case où était le curseur, sinon copié.'))}</p>`;
+        go: a => { const G = GLY(), full = () => G?.mode() === 'complet'; let sets = glyphs(), cur = data().glyphSet && sets.some(s => s[0] === data().glyphSet) ? data().glyphSet : (sets.find(s => s[0] === 'genea') || sets[0])[0];
+            const key = (k, c) => (LEGACY_GS.has(k) || !G ? `<button type="button" data-cr-ch="${esc(c)}" aria-label="${esc(c)}">${esc(c)}</button>` : G.keyHtml(c, {attr: 'data-cr-ch'})); // une famille ajoutée (⚙️ Réglages avancés) : les espaces portent leur nom
+            const body = () => (full() ? '<div data-cr-glh></div>' : `<select data-cr-gs aria-label="${esc(T('Groupe'))}">${sets.map(([k, n]) => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(T(n))}</option>`).join('')}</select><div class="lc-cr-glyphs">${(sets.find(s => s[0] === cur) || sets[0])[2].map(c => key(cur, c)).join('')}</div><p class="lc-cr-note">${esc(T('Clic : tapé dans la case où était le curseur, sinon copié.'))}${G ? ` <button type="button" class="lc-cr-glcfg" data-cr-glcfg>${esc(T('⚙️ Présentation'))}</button>` : ''}</p>`);
+            const after = () => { const h = p.el.querySelector('[data-cr-glh]'); if (h && full()) G.mount(h, {place: 'carre', insert: insertChar, skip: NO_RELIG, onChange: redraw}); p.place(); };
+            const redraw = () => { sets = glyphs(); if (!sets.some(s => s[0] === cur)) cur = (sets.find(s => s[0] === 'genea') || sets[0])[0]; p.set(body()); after(); };
             const p = pop(a, {title: `Ω ${esc(T('Caractères spéciaux'))}`, body: body(), cls: 'lc-cr-p-chars', onOpen: el => {
                 el.addEventListener('change', e => { if (e.target.matches('[data-cr-gs]')) { cur = e.target.value; setData('glyphSet', cur); p.set(body()); p.el.querySelector('[data-cr-gs]')?.focus(); } });
-                el.addEventListener('click', e => { const b = e.target.closest('[data-cr-ch]'); if (b) insertChar(b.dataset.crCh); }); }}); }});
+                el.addEventListener('click', e => { if (e.target.closest('[data-cr-glcfg]')) { p.set('<div data-cr-glh></div>'); G.settings(p.el.querySelector('[data-cr-glh]'), {done: redraw}); return; } const b = e.target.closest('[data-cr-ch]'); if (b) insertChar(b.dataset.crCh); }); }});
+            after(); }});
     /* ▦ le code QR de l'adresse de l'écran : fabriqué ici (heritage-qr.js), rien n'est envoyé en ligne */
     const qrSvg = text => { try { return ext.qr?.svg ? ext.qr.svg(text, {quiet: 4}).svg : ''; } catch (_) { return ''; } };
     reg({id: 'qr', icon: '▦', label: 'QR code de l’écran', tip: 'Le code QR de cet écran, pour le rouvrir sur un appareil de la maison (fabriqué ici : rien n’est envoyé)', group: 'Petits outils', pop: true,
@@ -415,5 +452,6 @@
     dndApply();
 
     /* pour les essais */
-    C.plus = {toMedia, parseD, ageTxt, setFocus, dash, day, glyphs, qrSvg, insertChar, VO, TM, loupeOff};
+    C.plus = {toMedia, parseD, ageTxt, setFocus, dash, day, glyphs, qrSvg, insertChar, VO, loupeOff,
+        get TM() { const v = PM()?.state() || {}; return {end: v.end || 0, brk: !!v.brk, paused: v.left || 0}; }}; // ⏱ l'état du minuteur, lu dans le Pomodoro commun (app-pomodoro.js)
 })();

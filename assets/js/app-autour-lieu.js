@@ -48,7 +48,7 @@
     const famOf = k => FAM.find(f => f[0] === k) || FAM[4];
     const MAP_CAPS = [500, 1500, 3000];
     const PAGE = 200;
-    const VIEWS = [['map', '🗺 Carte'], ['table', '▤ Tableau'], ['time', '⏳ Dans le temps'], ['cmp', '⚖️ Comparer']];
+    const VIEWS = [['map', '🗺 Carte'], ['table', '▤ Tableau'], ['time', '⏳ Dans le temps'], ['cmp', '↔ Comparer']];
     const TIME_MAX = 400; // lignes montrées dans une décennie dépliée
     /** l'année où ranger une ligne dans le temps : son début, ramené dans la période choisie (une ligne de 1630 à 1850 compte pour 1780 dans 1780-1799) */
     const yearIn = (r, y0, y1) => (r.y == null ? null : y0 !== '' && y0 != null && r.y < y0 && (r.y2 ?? r.y) >= y0 ? Number(y0) : r.y);

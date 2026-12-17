@@ -438,13 +438,17 @@
     const KEYS_HELP = [['⌘F', 'Chercher'], ['⌥⌘F', 'Chercher et remplacer'], ['⌘G / ⇧⌘G', 'Suivant / précédent'], ['⌃G', 'Aller à la ligne'], ['⌘/', 'Commenter, décommenter'], ['⌘D', 'Choisir le mot suivant pareil'],
         ['⇧⌥↓', 'Dupliquer la ligne'], ['⌥↑ / ⌥↓', 'Déplacer la ligne'], ['⇧⌘K', 'Supprimer la ligne'], ['Tab / ⇧Tab', 'Retrait (aussi plusieurs lignes) ; Emmet en HTML et CSS'], ['⇧⌥F', 'Remettre en forme'], ['⌘]  /  ⌘[', 'Retrait de la ligne'], ['Échap', 'Fermer la recherche']];
 
+    /** la barre 🔍 chercher, remplacer (la même pour l'éditeur de secours et CodeMirror) */
+    const findHtml = () => `<div class="swc-find" hidden role="search" aria-label="Chercher dans le code"><input type="search" class="swc-q" placeholder="Chercher…" aria-label="Chercher" spellcheck="false" data-ui-off><span class="swc-fopts"><button type="button" class="swc-fb" data-swc-opt="cs" title="Majuscules et minuscules" aria-pressed="false">Aa</button><button type="button" class="swc-fb" data-swc-opt="word" title="Mot entier" aria-pressed="false">ab|</button><button type="button" class="swc-fb" data-swc-opt="regex" title="Expression régulière" aria-pressed="false">.*</button></span><span class="swc-count" aria-live="polite"></span><button type="button" class="swc-fb" data-find data-swc-f="prev" title="Précédent (⇧⌘G)" aria-label="Précédent">↑</button><button type="button" class="swc-fb" data-find data-swc-f="next" title="Suivant (⌘G, Entrée)" aria-label="Suivant">↓</button><button type="button" class="swc-fb" data-swc-f="toggle" title="Remplacer (⌥⌘F)" aria-label="Remplacer">⇄</button><button type="button" class="swc-fb" data-swc-f="close" title="Fermer (Échap)" aria-label="Fermer">×</button>
+            <span class="swc-rep" hidden><input type="text" class="swc-r" placeholder="Remplacer par…" aria-label="Remplacer par" spellcheck="false" data-ui-off><button type="button" class="swc-fb" data-swc-f="one" title="Remplacer celui-ci">Remplacer</button><button type="button" class="swc-fb" data-swc-f="all" title="Tout remplacer">Tout</button></span></div>`;
+    /** la barre du bas ; extra : des boutons en plus (CodeMirror : 🧩 🖼 ⚙️) */
+    const statusHtml = (extra = '') => `<div class="swc-status"><span class="swc-pos">${i18n('Ligne {line}, colonne {col}', {line: '1', col: '1'})}</span><span class="swc-lint" role="button" tabindex="0" title="Vérifier le code"></span><span class="swc-sp"></span><button type="button" class="swc-sb" data-swc-act="find" title="Chercher (⌘F)">🔍</button><button type="button" class="swc-sb" data-swc-act="goto" title="Aller à la ligne (⌃G)">↧</button><button type="button" class="swc-sb" data-swc-act="comment" title="Commenter (⌘/)">//</button><button type="button" class="swc-sb" data-swc-act="format" title="Remettre en forme (⇧⌥F)">↹</button>${extra}<button type="button" class="swc-sb" data-swc-act="keys" title="Les raccourcis">⌨</button></div>`;
     /* ═════ L'éditeur ═════ */
     function create(host, {lang = 'html', value = '', onChange = () => {}, onCursor = () => {}, label = 'Code'} = {}) {
         const el = document.createElement('div'); el.className = 'swc'; el.dataset.lang = lang; el.dataset.dndOff = '1'; el.dataset.ordOff = '1'; // ↑ ↓ de la recherche : pas des flèches pour ranger
-        el.innerHTML = `<div class="swc-find" hidden role="search" aria-label="Chercher dans le code"><input type="search" class="swc-q" placeholder="Chercher…" aria-label="Chercher" spellcheck="false" data-ui-off><span class="swc-fopts"><button type="button" class="swc-fb" data-swc-opt="cs" title="Majuscules et minuscules" aria-pressed="false">Aa</button><button type="button" class="swc-fb" data-swc-opt="word" title="Mot entier" aria-pressed="false">ab|</button><button type="button" class="swc-fb" data-swc-opt="regex" title="Expression régulière" aria-pressed="false">.*</button></span><span class="swc-count" aria-live="polite"></span><button type="button" class="swc-fb" data-find data-swc-f="prev" title="Précédent (⇧⌘G)" aria-label="Précédent">↑</button><button type="button" class="swc-fb" data-find data-swc-f="next" title="Suivant (⌘G, Entrée)" aria-label="Suivant">↓</button><button type="button" class="swc-fb" data-swc-f="toggle" title="Remplacer (⌥⌘F)" aria-label="Remplacer">⇄</button><button type="button" class="swc-fb" data-swc-f="close" title="Fermer (Échap)" aria-label="Fermer">×</button>
-            <span class="swc-rep" hidden><input type="text" class="swc-r" placeholder="Remplacer par…" aria-label="Remplacer par" spellcheck="false" data-ui-off><button type="button" class="swc-fb" data-swc-f="one" title="Remplacer celui-ci">Remplacer</button><button type="button" class="swc-fb" data-swc-f="all" title="Tout remplacer">Tout</button></span></div>
+        el.innerHTML = `${findHtml()}
             <div class="swc-gutter" aria-hidden="true"><div></div></div><div class="swc-wrap"><div class="swc-mark" hidden></div><div class="swc-hits" aria-hidden="true"></div><pre class="swc-hl" aria-hidden="true"><code></code></pre><textarea class="swc-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" data-ui-off aria-label="${esc(i18n(label))}" data-ctx-off></textarea></div><div class="swc-pop" role="listbox" hidden></div>
-            <div class="swc-status"><span class="swc-pos">${i18n('Ligne {line}, colonne {col}', {line: '1', col: '1'})}</span><span class="swc-lint" role="button" tabindex="0" title="Vérifier le code"></span><span class="swc-sp"></span><button type="button" class="swc-sb" data-swc-act="find" title="Chercher (⌘F)">🔍</button><button type="button" class="swc-sb" data-swc-act="goto" title="Aller à la ligne (⌃G)">↧</button><button type="button" class="swc-sb" data-swc-act="comment" title="Commenter (⌘/)">//</button><button type="button" class="swc-sb" data-swc-act="format" title="Remettre en forme (⇧⌥F)">↹</button><button type="button" class="swc-sb" data-swc-act="keys" title="Les raccourcis">⌨</button></div>`;
+            ${statusHtml()}`;
         host.appendChild(el);
         const ta = el.querySelector('textarea'), markEl = el.querySelector('.swc-mark'), hitsEl = el.querySelector('.swc-hits'), findEl = el.querySelector('.swc-find'), qEl = el.querySelector('.swc-q'), rEl = el.querySelector('.swc-r'), countEl = el.querySelector('.swc-count'), posEl = el.querySelector('.swc-pos'), lintEl = el.querySelector('.swc-lint'), wrapEl = el.querySelector('.swc-wrap'), code = el.querySelector('code'), pre = el.querySelector('pre'), gut = el.querySelector('.swc-gutter > div'), pop = el.querySelector('.swc-pop');
         ta.value = value;
@@ -607,7 +611,269 @@
         return api;
     }
 
-    const API = {expandAbbr, expandCss, highlight, completions, abbrBefore, create, cssScan, cssGetDecls, cssSetDecl, toggleComment, moveLines, findAll, replaceAllIn, replaceOneAt, matchBracket, formatCode, lintCode, KEYS_HELP, TAGS, VOID, CSS_PROPS, ATTRS};
+
+    /* ═════ Pour CodeMirror et les outils du site (sans écran : aussi pour les essais) ═════ */
+    /** les noms du site, pour la complétion : classes, id, variables CSS, fonctions JS ({html: [textes], css: [...], js: [...]}) */
+    function siteSymbols({html = [], css = [], js = []} = {}) {
+        const cls = new Set(), ids = new Set(), vars = new Set(), fns = new Set();
+        const cap = (set, x) => { if (set.size < 800 && x && x.length < 60) set.add(x); };
+        html.forEach(t => { const s = String(t || '');
+            for (const m of s.matchAll(/\sclass\s*=\s*["']([^"']*)["']/gi)) m[1].split(/\s+/).forEach(c => { if (/^[A-Za-z_-][\w-]*$/.test(c)) cap(cls, c); });
+            for (const m of s.matchAll(/\sid\s*=\s*["']([A-Za-z_][\w-]*)["']/gi)) cap(ids, m[1]); });
+        css.forEach(t => { const s = String(t || '').replace(/\/\*[\s\S]*?\*\//g, '');
+            cssScan(s).rules.forEach(r => { for (const m of r.sel.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) cap(cls, m[1]); for (const m of r.sel.matchAll(/#(-?[_a-zA-Z][\w-]*)/g)) cap(ids, m[1]); });
+            for (const m of s.matchAll(/(--[\w-]+)\s*:/g)) cap(vars, m[1]); });
+        js.forEach(t => { const s = String(t || '');
+            for (const m of s.matchAll(/\bfunction\s*\*?\s*([A-Za-z_$][\w$]*)/g)) cap(fns, m[1]);
+            for (const m of s.matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/g)) cap(fns, m[1]); });
+        ['--lc-principale', '--lc-accent', '--lc-fond', '--lc-texte', '--lc-police', '--lc-police-titres', '--lc-largeur', '--lc-arrondi', '--lc-taille'].forEach(x => vars.add(x));
+        const sort = s => [...s].sort((a, b) => a.localeCompare(b));
+        return {classes: sort(cls), ids: sort(ids), vars: sort(vars), fns: sort(fns)};
+    }
+    /** la complétion qui connaît le site : class="…" → ses classes, #… → ses id, var(--…) → ses variables, ses fonctions JS → {from, items} ou null */
+    function siteCompletions(text, pos, lang, sym) {
+        if (!sym) return null;
+        const before = String(text).slice(Math.max(0, pos - 3000), pos);
+        const pick = (list, w, hint, map) => { const lw = w.toLowerCase(); const items = (list || []).filter(x => x.toLowerCase().startsWith(lw) && x !== w).slice(0, 30).map(x => ({label: x, insert: map ? map(x) : x, hint: i18n(hint)})); return items.length ? {from: pos - w.length, items} : null; };
+        let m;
+        if (lang === 'html' || lang === 'md') {
+            if ((m = /\sclass\s*=\s*["'](?:[^"'<>]*\s)?([\w-]*)$/i.exec(before))) return pick(sym.classes, m[1], 'classe du site');
+            if ((m = /\sid\s*=\s*["']([\w-]*)$/i.exec(before))) return pick(sym.ids, m[1], 'id du site');
+            if ((m = /\s(?:href|for|aria-controls|aria-labelledby)\s*=\s*["']#?([\w-]*)$/i.exec(before)) && /#[\w-]*$|for\s*=|aria-/i.test(before.slice(-80))) return pick(sym.ids, m[1], 'id du site');
+            return null;
+        }
+        if (lang === 'css') {
+            if ((m = /var\(\s*(--[\w-]*|-?)$/.exec(before))) return pick(sym.vars, m[1], 'variable CSS du site');
+            if ((m = /:\s*[^;{}]*?(--[\w-]*)$/.exec(before))) return pick(sym.vars, m[1], 'variable CSS du site', x => `var(${x})`);
+            if (before.lastIndexOf('{') <= before.lastIndexOf('}')) { // dans un sélecteur
+                if ((m = /\.([\w-]*)$/.exec(before))) return pick(sym.classes, m[1], 'classe du site');
+                if ((m = /#([\w-]*)$/.exec(before))) return pick(sym.ids, m[1], 'id du site');
+            }
+            return null;
+        }
+        if (lang === 'js') {
+            if ((m = /(?:querySelector(?:All)?|closest|matches)\(\s*["'`][^"'`]*\.([\w-]*)$/.exec(before))) return pick(sym.classes, m[1], 'classe du site');
+            if ((m = /(?:querySelector(?:All)?|closest|matches)\(\s*["'`][^"'`]*#([\w-]*)$/.exec(before))) return pick(sym.ids, m[1], 'id du site');
+            if ((m = /getElementById\(\s*["'`]([\w-]*)$/.exec(before))) return pick(sym.ids, m[1], 'id du site');
+            if ((m = /classList\.(?:add|remove|toggle|contains|replace)\(\s*["'`]([\w-]*)$/.exec(before))) return pick(sym.classes, m[1], 'classe du site');
+            if ((m = /(?:^|[^\w$.'"`])([A-Za-z_$][\w$]*)$/.exec(before)) && m[1].length >= 2) return pick(sym.fns, m[1], 'fonction du site');
+        }
+        return null;
+    }
+
+    /* ── 🩺 vérifications en plus : propriété CSS inconnue, contraste, ordre des titres ── */
+    const CSS_KNOWN = new Set([...CSS_PROPS, ...('accent-color align-content all animation-delay animation-direction animation-duration animation-fill-mode animation-iteration-count animation-name animation-play-state animation-timing-function appearance backdrop-filter backface-visibility background-attachment background-blend-mode background-clip background-origin background-repeat block-size border-block border-block-end border-block-start border-bottom-color border-bottom-left-radius border-bottom-right-radius border-bottom-style border-bottom-width border-collapse border-image border-inline border-inline-end border-inline-start border-left-color border-left-style border-left-width border-right-color border-right-style border-right-width border-spacing border-style border-top-color border-top-left-radius border-top-right-radius border-top-style border-top-width border-width break-after break-before break-inside caption-side caret-color clip clip-path color-scheme column-count column-fill column-rule column-span column-width contain container container-name container-type content-visibility counter-increment counter-reset counter-set direction empty-cells flex-basis flex-flow flex-grow flex-shrink font-display font-feature-settings font-kerning font-stretch font-variant font-variant-numeric font-variant-caps font-variant-ligatures font-variation-settings font-optical-sizing font-synthesis grid grid-auto-columns grid-auto-flow grid-auto-rows grid-column-end grid-column-start grid-row grid-row-end grid-row-start grid-template grid-template-areas hyphens image-rendering inline-size inset-block inset-block-end inset-block-start inset-inline inset-inline-end inset-inline-start isolation justify-items justify-self line-clamp list-style-image list-style-position list-style-type margin-block margin-block-end margin-block-start margin-inline margin-inline-end margin-inline-start mask mask-image mask-size mask-position mask-repeat max-block-size max-inline-size min-block-size min-inline-size mix-blend-mode object-position offset order orphans outline-color outline-offset outline-style outline-width overflow-wrap overflow-x overflow-y overflow-anchor overscroll-behavior padding-block padding-block-end padding-block-start padding-inline padding-inline-end padding-inline-start page-break-after page-break-before page-break-inside perspective perspective-origin place-content place-self pointer-events print-color-adjust quotes resize rotate scale scroll-behavior scroll-margin scroll-margin-top scroll-margin-bottom scroll-padding scroll-padding-top scroll-snap-align scroll-snap-type scrollbar-color scrollbar-gutter scrollbar-width shape-outside src tab-size table-layout text-align-last text-decoration-color text-decoration-line text-decoration-style text-decoration-thickness text-emphasis text-indent text-justify text-orientation text-overflow text-rendering text-underline-offset text-underline-position text-wrap touch-action transform-box transform-origin transform-style transition-delay transition-duration transition-property transition-timing-function translate unicode-bidi unicode-range user-select will-change widows word-spacing word-wrap writing-mode zoom forced-color-adjust marker marker-end marker-start fill stroke stroke-width stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-opacity fill-opacity fill-rule stop-color stop-opacity dominant-baseline text-anchor vector-effect paint-order size ascent-override descent-override line-gap-override size-adjust view-transition-name anchor-name position-anchor field-sizing interpolate-size initial-letter math-style aspect-ratio inset color-adjust image-orientation object-view-box ruby-position text-combine-upright white-space-collapse').split(' ')]);
+    const editDist = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({length: a.length + 1}, (_, i) => [i, ...new Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+        for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+    const NAMED_COLORS = {black: '#000000', white: '#ffffff', red: '#ff0000', green: '#008000', blue: '#0000ff', yellow: '#ffff00', gray: '#808080', grey: '#808080', silver: '#c0c0c0', navy: '#000080', maroon: '#800000', orange: '#ffa500', purple: '#800080', teal: '#008080', olive: '#808000', lime: '#00ff00', aqua: '#00ffff', fuchsia: '#ff00ff', pink: '#ffc0cb', brown: '#a52a2a', beige: '#f5f5dc', ivory: '#fffff0', lightgray: '#d3d3d3', lightgrey: '#d3d3d3', darkgray: '#a9a9a9', darkgrey: '#a9a9a9', whitesmoke: '#f5f5f5', gold: '#ffd700', khaki: '#f0e68c', lightyellow: '#ffffe0', lightblue: '#add8e6'};
+    /** « #333 », « rgb(1, 2, 3) », « white », « var(--lc-texte) » (vars : les variables connues) → {r, g, b, a} ou null */
+    function parseColor(v, vars = {}, depth = 0) {
+        v = String(v || '').trim().toLowerCase(); let m;
+        if ((m = /^var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)$/.exec(v))) return depth < 4 && vars[m[1]] ? parseColor(vars[m[1]], vars, depth + 1) : m[2] ? parseColor(m[2], vars, depth + 1) : null;
+        if (NAMED_COLORS[v]) v = NAMED_COLORS[v];
+        if ((m = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(v))) { let h = m[1]; if (h.length <= 4) h = [...h].map(c => c + c).join(''); return {r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1}; }
+        if ((m = /^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(v))) return {r: Math.min(255, +m[1]), g: Math.min(255, +m[2]), b: Math.min(255, +m[3]), a: m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : Math.min(1, +m[4])};
+        return null;
+    }
+    const toHex = c => '#' + [c.r, c.g, c.b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('') + (c.a < 1 ? Math.round(Math.max(0, c.a) * 255).toString(16).padStart(2, '0') : '');
+    const luminance = c => { const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    /** le contraste entre deux couleurs (WCAG) : 1 à 21 */
+    const contrastRatio = (a, b) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    /** 🩺 en plus de lintCode : propriété CSS inconnue (avec la plus proche), contraste trop faible (texte / fond d'une même règle ou d'un style=""),
+     *  titres qui sautent un niveau (h2 → h4) → [{line, msg}] ; vars : les variables du thème ({'--lc-texte': '#2b2420'}) */
+    function lintExtra(v, lang, {vars = {}} = {}) {
+        v = String(v ?? ''); const out = []; if (v.length > 400000) return out;
+        const nl = []; for (let i = v.indexOf('\n'); i >= 0 && nl.length < 200000; i = v.indexOf('\n', i + 1)) nl.push(i);
+        const lineOf = at => { let lo = 0, hi = nl.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (nl[mid] < at) lo = mid + 1; else hi = mid; } return lo + 1; };
+        const contrast = (fg, bg, at) => { const a = parseColor(fg, vars), b = parseColor(bg, vars); if (!a || !b || a.a < 1 || b.a < 1) return; const r = contrastRatio(a, b);
+            if (r < 4.5) out.push({line: lineOf(at), msg: i18n('Contraste faible ({r}:1) entre le texte ({fg}) et le fond ({bg}) : il faut 4,5:1 au moins pour bien lire.', {r: r.toFixed(1).replace('.', ','), fg: String(fg).trim(), bg: String(bg).trim()})}); };
+        const cssChecks = (text, off) => {
+            const t = text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g, m => m.replace(/[^\n]/g, ' '));
+            for (const m of t.matchAll(/(^|[{;])(\s*)([a-zA-Z][\w-]*)\s*:(?![^{};]*\{)/g)) {
+                if (out.length > 60) break; const prop = m[3].toLowerCase(); if (CSS_KNOWN.has(prop)) continue;
+                if (t.lastIndexOf('{', m.index + 1) <= t.lastIndexOf('}', m.index)) continue; // hors d'une règle (sélecteur « a:hover » au début)
+                let best = '', bd = 3; CSS_KNOWN.forEach(k => { const d = editDist(prop, k); if (d < bd) { bd = d; best = k; } });
+                out.push({line: lineOf(off + m.index + m[1].length + m[2].length), msg: best ? i18n('Propriété CSS inconnue : « {p} » (peut-être « {q} » ?).', {p: prop, q: best}) : i18n('Propriété CSS inconnue : « {p} ».', {p: prop})});
+            }
+            cssScan(t).rules.forEach(r => { const d = declsOf(t.slice(r.open + 1, r.close)); const fg = d.get('color'), bg = d.get('background-color') || (/^\S+$|^(rgba?|var)\([^)]*\)$/.test(d.get('background') || '') ? d.get('background') : ''); if (fg && bg) contrast(fg.replace(/\s*!important$/, ''), bg.replace(/\s*!important$/, ''), off + r.start); });
+        };
+        if (lang === 'css') cssChecks(v, 0);
+        if (lang === 'html') {
+            for (const m of v.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) cssChecks(m[1], m.index + m[0].indexOf('>') + 1);
+            for (const m of v.matchAll(/\sstyle\s*=\s*"([^"]*)"/gi)) { const d = styleDecls(m[1]); const fg = d.get('color'), bg = d.get('background-color') || d.get('background'); if (fg && bg) contrast(fg, bg, m.index); }
+            const noCom = v.replace(/<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, ' ')).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, m => m.replace(/[^\n]/g, ' '));
+            let prev = 0;
+            for (const m of noCom.matchAll(/<h([1-6])\b/gi)) { const n = +m[1]; if (prev && n > prev + 1) out.push({line: lineOf(m.index), msg: i18n('Le titre <h{n}> vient après un <h{p}> : il saute un niveau (pour les lecteurs d’écran et les moteurs de recherche, mets plutôt <h{q}>).', {n: String(n), p: String(prev), q: String(prev + 1)})}); prev = n; }
+        }
+        return out.sort((a, b) => a.line - b.line);
+    }
+    const styleDecls = s => { const m = new Map(); String(s || '').split(';').forEach(d => { const i = d.indexOf(':'); if (i > 0) m.set(d.slice(0, i).trim().toLowerCase(), d.slice(i + 1).trim()); }); return m; };
+
+    /* ── 📝 Markdown → HTML (pages écrites en Markdown) : tout est échappé, le HTML écrit dedans reste du texte ; liens http(s), mailto, # et relatifs seulement ── */
+    const mdUrl = u => { u = String(u || '').trim(); if (!u || /[\s<>"']/.test(u)) return ''; if (/^[a-z][a-z0-9+.-]*:/i.test(u) && !/^(https?|mailto):/i.test(u)) return ''; return u; };
+    const mdInline = s => {
+        const codes = []; s = String(s).replace(/`([^`\n]+)`/g, (m, c) => `\u0001${codes.push(c) - 1}\u0001`);
+        const links = []; const keep = h => `\u0002${links.push(h) - 1}\u0002`;
+        s = s.replace(/!\[([^\]\n]*)\]\(([^)\s]+)\)/g, (m, alt, url) => { const u = mdUrl(url); return u ? keep(`<img src="${esc(u)}" alt="${esc(alt)}">`) : m; })
+            .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (m, t, url) => { const u = mdUrl(url); return u ? keep(`<a href="${esc(u)}">${mdEm(esc(t))}</a>`) : m; });
+        s = mdEm(esc(s));
+        return s.replace(/\u0002(\d+)\u0002/g, (m, k) => links[+k]).replace(/\u0001(\d+)\u0001/g, (m, k) => `<code>${esc(codes[+k])}</code>`);
+    };
+    const mdEm = s => s.replace(/\*\*(?=\S)([^*]+?)\*\*|__(?=\S)([^_]+?)__/g, (m, a, b) => `<strong>${a ?? b}</strong>`).replace(/(^|[^*\w])\*(?=\S)([^*]+?)\*(?!\w)/g, '$1<em>$2</em>').replace(/(^|[^_\w])_(?=\S)([^_]+?)_(?!\w)/g, '$1<em>$2</em>').replace(/~~(?=\S)([^~]+?)~~/g, '<del>$1</del>');
+    const MD_BLOCK = /^(#{1,6}\s|\s*```|\s*>|\s*([-*+]|\d{1,9}[.)])\s+|\s*([-*_])(\s*\3){2,}\s*$)/;
+    /** 📝 le Markdown d'une page → son HTML (titres, paragraphes, gras, italique, code, listes, cases, citations, tableaux, liens, images, traits) */
+    function mdToHtml(md, depth = 0) {
+        const lines = String(md ?? '').replace(/\r\n?/g, '\n').split('\n'), out = []; let i = 0;
+        while (i < lines.length) {
+            const l = lines[i]; let m;
+            if (/^\s*```/.test(l)) { const lg = l.trim().slice(3).trim(), buf = []; i++; while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]); i++; out.push(`<pre><code${/^[\w-]{1,20}$/.test(lg) ? ` class="language-${lg}"` : ''}>${esc(buf.join('\n'))}</code></pre>`); continue; }
+            if ((m = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(l))) { out.push(`<h${m[1].length}>${mdInline(m[2])}</h${m[1].length}>`); i++; continue; }
+            if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+            if (/^\s*>/.test(l)) { const buf = []; while (i < lines.length && /^\s*>/.test(lines[i])) buf.push(lines[i++].replace(/^\s*> ?/, '')); out.push(depth < 8 ? `<blockquote>\n${mdToHtml(buf.join('\n'), depth + 1)}\n</blockquote>` : `<blockquote><p>${mdInline(buf.join(' '))}</p></blockquote>`); continue; }
+            if (/^\s*([-*+]|\d{1,9}[.)])\s+/.test(l)) {
+                const ordered = /^\s*\d/.test(l), items = [];
+                while (i < lines.length && /^\s*([-*+]|\d{1,9}[.)])\s+/.test(lines[i])) { items.push(lines[i++].replace(/^\s*([-*+]|\d{1,9}[.)])\s+/, '')); while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*+]|\d{1,9}[.)])\s+/.test(lines[i])) items[items.length - 1] += ' ' + lines[i++].trim(); }
+                const tag = ordered ? 'ol' : 'ul';
+                out.push(`<${tag}>\n${items.map(t => { const c = /^\[([ xX])\]\s+/.exec(t); return `  <li>${c ? `<input type="checkbox" disabled${c[1] !== ' ' ? ' checked' : ''}> ` : ''}${mdInline(c ? t.slice(c[0].length) : t)}</li>`; }).join('\n')}\n</${tag}>`); continue;
+            }
+            if (/^\s*\|.*\|\s*$/.test(l) && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] || '')) {
+                const row = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()), head = row(l), body = []; i += 2;
+                while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) body.push(row(lines[i++]));
+                out.push(`<table>\n<thead><tr>${head.map(c => `<th>${mdInline(c)}</th>`).join('')}</tr></thead>\n<tbody>\n${body.map(r => `<tr>${r.map(c => `<td>${mdInline(c)}</td>`).join('')}</tr>`).join('\n')}\n</tbody>\n</table>`); continue;
+            }
+            if (!l.trim()) { i++; continue; }
+            const buf = []; while (i < lines.length && lines[i].trim() && (!buf.length || !MD_BLOCK.test(lines[i]))) buf.push(lines[i++]);
+            out.push(`<p>${buf.map((x, k) => mdInline(x.trim()) + (k < buf.length - 1 ? (/ {2,}$/.test(x) ? '<br>\n' : '\n') : '')).join('')}</p>`);
+        }
+        return out.join('\n');
+    }
+
+    /* ── 🕘 la différence ligne par ligne entre deux versions d'un fichier ── */
+    /** → {ops: [['=' | '+' | '-', ligne]], added, removed, same} ; un très gros changement au milieu : tout retiré puis tout ajouté */
+    function lineDiff(a, b, {max = 2000000} = {}) {
+        const A = String(a ?? '').split('\n'), B = String(b ?? '').split('\n'), ops = [];
+        let s = 0; while (s < A.length && s < B.length && A[s] === B[s]) s++;
+        let e = 0; while (e < A.length - s && e < B.length - s && A[A.length - 1 - e] === B[B.length - 1 - e]) e++;
+        const a1 = A.slice(s, A.length - e), b1 = B.slice(s, B.length - e);
+        for (let k = 0; k < s; k++) ops.push(['=', A[k]]);
+        if (a1.length * b1.length <= max) {
+            const n = a1.length, m = b1.length, T = Array.from({length: n + 1}, () => new Uint32Array(m + 1));
+            for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = a1[i] === b1[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+            let i = 0, j = 0;
+            while (i < n && j < m) { if (a1[i] === b1[j]) { ops.push(['=', a1[i]]); i++; j++; } else if (T[i + 1][j] >= T[i][j + 1]) ops.push(['-', a1[i++]]); else ops.push(['+', b1[j++]]); }
+            while (i < n) ops.push(['-', a1[i++]]); while (j < m) ops.push(['+', b1[j++]]);
+        } else { a1.forEach(x => ops.push(['-', x])); b1.forEach(x => ops.push(['+', x])); }
+        for (let k = A.length - e; k < A.length; k++) ops.push(['=', A[k]]);
+        const added = ops.filter(o => o[0] === '+').length, removed = ops.filter(o => o[0] === '-').length;
+        return {ops, added, removed, same: !added && !removed};
+    }
+    /** les lignes changées et quelques lignes autour, en HTML échappé (numéros avant / après) */
+    function diffHtml(d, {context = 3, maxLines = 600} = {}) {
+        const keep = new Uint8Array(d.ops.length);
+        d.ops.forEach((o, k) => { if (o[0] !== '=') for (let q = Math.max(0, k - context); q <= Math.min(d.ops.length - 1, k + context); q++) keep[q] = 1; });
+        const out = []; let la = 0, lb = 0, gap = false, shown = 0;
+        d.ops.forEach((o, k) => {
+            if (o[0] !== '+') la++; if (o[0] !== '-') lb++;
+            if (!keep[k]) { gap = true; return; } if (shown >= maxLines) return;
+            if (gap && out.length) out.push('<span class="sw-dl is-gap">⋯</span>'); gap = false; shown++;
+            out.push(`<span class="sw-dl${o[0] === '+' ? ' is-add' : o[0] === '-' ? ' is-del' : ''}"><i>${o[0] === '+' ? '' : la}</i><i>${o[0] === '-' ? '' : lb}</i><b>${o[0] === '=' ? '' : o[0]}</b>${esc(o[1]) || ' '}</span>`);
+        });
+        if (shown >= maxLines) out.push(`<span class="sw-dl is-gap">${esc(i18n('… et la suite (trop de lignes changées pour tout montrer)'))}</span>`);
+        return out.join('');
+    }
+
+    /* ── 🔎 chercher et remplacer dans tous les fichiers du site ── */
+    /** files : [{key, name, text}] → {files: [{key, name, n, hits: [{line, col, from, to, text}]}], total} ; null : expression fausse */
+    function searchAcross(files, q, opts = {}, max = 3000) {
+        const out = []; let total = 0;
+        for (const f of files) {
+            const text = String(f.text ?? ''), hits = findAll(text, q, opts, max); if (hits === null) return null; if (!hits.length) continue;
+            const list = []; let line = 1, last = 0;
+            for (const [a, b] of hits) { for (let i = text.indexOf('\n', last); i >= 0 && i < a; i = text.indexOf('\n', i + 1)) line++; last = a; const ls = text.lastIndexOf('\n', a - 1) + 1, le = text.indexOf('\n', a); list.push({line, col: a - ls + 1, from: a, to: b, text: text.slice(ls, le < 0 ? text.length : le).slice(0, 240)}); if (list.length >= 300) break; }
+            total += hits.length; out.push({key: f.key, name: f.name, n: hits.length, hits: list}); if (total >= max) break;
+        }
+        return {files: out, total};
+    }
+    /** → [{key, name, before, text, n}] (seulement les fichiers changés) ; null : expression fausse */
+    function replaceAcross(files, q, opts, rep) {
+        const out = [];
+        for (const f of files) { const r = replaceAllIn(String(f.text ?? ''), q, opts, rep); if (r === null) return null; if (r.n) out.push({key: f.key, name: f.name, before: f.text, text: r.text, n: r.n}); }
+        return out;
+    }
+
+    /* ── 🧩 morceaux de code tout prêts ($0 : le curseur) ── */
+    const SNIPPETS = [
+        {lang: 'html', name: 'Carte (titre, texte, lien)', body: '<article class="carte">\n  <h3>$0Titre</h3>\n  <p>Un petit texte.</p>\n  <a href="#">En savoir plus</a>\n</article>'},
+        {lang: 'html', name: 'Deux colonnes', body: '<div class="colonnes">\n  <div>\n    $0\n  </div>\n  <div>\n    \n  </div>\n</div>'},
+        {lang: 'html', name: 'Image avec légende', body: '<figure>\n  <img src="$0" alt="">\n  <figcaption>Légende</figcaption>\n</figure>'},
+        {lang: 'html', name: 'Tableau', body: '<table>\n  <thead>\n    <tr><th>Nom</th><th>Né en</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>$0</td><td></td></tr>\n  </tbody>\n</table>'},
+        {lang: 'html', name: 'Texte à déplier', body: '<details>\n  <summary>$0Cliquer pour lire</summary>\n  <p>Le texte caché.</p>\n</details>'},
+        {lang: 'css', name: 'Grille qui s’adapte', body: '.grille {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 16px;$0\n}'},
+        {lang: 'css', name: 'Centrer au milieu', body: '.centre {\n  display: grid;\n  place-items: center;$0\n}'},
+        {lang: 'css', name: 'Pour les téléphones (@media)', body: '@media (max-width: 600px) {\n  $0\n}'},
+        {lang: 'css', name: 'Bouton', body: '.bouton {\n  display: inline-block;\n  padding: 8px 16px;\n  background: var(--lc-principale);\n  color: #ffffff;\n  text-decoration: none;$0\n}'},
+        {lang: 'js', name: 'Au clic sur un bouton', body: "document.querySelector('.bouton$0').addEventListener('click', () => {\n  \n});"},
+        {lang: 'js', name: 'Quand la page est prête', body: "document.addEventListener('DOMContentLoaded', () => {\n  $0\n});"},
+        {lang: 'js', name: 'Montrer ou cacher', body: "document.querySelectorAll('[data-montrer]').forEach(b => b.addEventListener('click', () => {\n  document.getElementById(b.dataset.montrer)?.toggleAttribute('hidden');$0\n}));"},
+        {lang: 'md', name: 'Titre et liste', body: '## $0Titre\n\n- un point\n- un autre point\n'},
+        {lang: 'md', name: 'Tableau', body: '| Nom | Né en |\n| --- | --- |\n| $0 |  |\n'},
+    ];
+    /** un morceau → {text, cursor}, ses lignes décalées comme la ligne où il va */
+    function snippetText(body, indent = '') {
+        body = String(body ?? ''); const at = body.indexOf('$0'), raw = body.replace('$0', '');
+        const ind = s => s.split('\n').map((l, k) => (k ? indent + l : l)).join('\n');
+        const text = ind(raw); return {text, cursor: at < 0 ? text.length : ind(body.slice(0, at)).length};
+    }
+
+    /* ═════ CodeMirror 6 (assets/vendor/codemirror, MIT) : chargé quand l'éditeur de code se montre ; s'il ne se charge pas, l'éditeur ci-dessus reste ═════ */
+    const CM_FILES = ['assets/vendor/codemirror/codemirror.min.js?v=1', 'assets/js/heritage-site-web-cm.js?v=1'];
+    let cmLoad = null;
+    function loadCM() {
+        if (root.LCNDA_CM && root.LCNDA_EXT?.siteCodeCM) return Promise.resolve(true);
+        if (root.LCNDA_SITE_CODE_NO_CM || typeof document === 'undefined') return Promise.resolve(false);
+        if (cmLoad) return cmLoad;
+        const add = src => new Promise((res, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = () => res(); s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.appendChild(s); });
+        cmLoad = (root.LCNDA_CM ? Promise.resolve() : add(CM_FILES[0])).then(() => (root.LCNDA_EXT?.siteCodeCM ? null : add(CM_FILES[1]))).then(() => !!(root.LCNDA_CM && root.LCNDA_EXT?.siteCodeCM)).catch(() => false);
+        return cmLoad;
+    }
+    /** l'éditeur du site : celui ci-dessus tout de suite, puis CodeMirror à sa place (même texte, même curseur) dès qu'il se montre.
+     *  Même façon de s'en servir (value, setLang, reveal, mark…) ; run(nom) : les commandes en plus de CodeMirror ; cmReady() : 'cm' ou 'ta'.
+     *  opts.readOnly : lecture seule (consultation) ; opts.symbols() : les noms du site ; opts.pickImage(), opts.vars() : voir heritage-site-web-cm.js */
+    function createAuto(host, opts = {}) {
+        let impl = create(host, opts), lastMark = null, started = false, dead = false, done;
+        impl.el.dataset.engine = 'ta';
+        if (opts.readOnly) { impl.ta.readOnly = true; impl.el.classList.add('is-readonly'); }
+        const ready = new Promise(r => { done = r; });
+        const swap = async () => {
+            if (!await loadCM() || dead) return 'ta';
+            const old = impl;
+            try {
+                const focused = old.el.contains(document.activeElement), pos = old.cursor();
+                const next = root.LCNDA_EXT.siteCodeCM.create(host, {...opts, lang: old.lang, value: old.value, helpers: API});
+                host.insertBefore(next.el, old.el); old.el.remove(); impl = next;
+                next.setCursor?.(pos); if (lastMark) next.mark(lastMark[0], lastMark[1]);
+                if (focused) next.focus();
+                return 'cm';
+            } catch (e) { impl = old; if (!old.el.isConnected) host.appendChild(old.el); console.warn('CodeMirror : l’éditeur simple reste.', e); return 'ta'; }
+        };
+        const start = () => { if (!started) { started = true; swap().then(done, () => done('ta')); } return ready; };
+        const w = {
+            get el() { return impl.el; }, get ta() { return impl.ta || null; }, get view() { return impl.view || null; }, get engine() { return impl.view ? 'cm' : 'ta'; },
+            get value() { return impl.value; }, set value(v) { impl.value = v; }, get lang() { return impl.lang; },
+            setLang(l) { impl.setLang(l); }, openFind(r) { return impl.openFind(r); }, gotoLine() { return impl.gotoLine(); }, format() { return impl.format(); }, comment() { return impl.comment(); },
+            focus() { impl.focus(); }, reveal(a, b) { impl.reveal(a, b); }, cursor() { return impl.cursor(); },
+            mark(a, b) { lastMark = a == null || a < 0 ? null : [a, b]; impl.mark(a, b); },
+            run(name, ...a) { return typeof impl[name] === 'function' ? impl[name](...a) : undefined; },
+            cmReady: () => ready, wake: start, destroy() { dead = true; impl.destroy?.(); },
+        };
+        if (opts.noCM) { started = true; done('ta'); }
+        else if (typeof IntersectionObserver === 'function') { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); start(); } }); io.observe(host); }
+        else start();
+        return w;
+    }
+
+    const API = {expandAbbr, expandCss, highlight, completions, abbrBefore, create, cssScan, cssGetDecls, cssSetDecl, toggleComment, moveLines, findAll, replaceAllIn, replaceOneAt, matchBracket, formatCode, lintCode, KEYS_HELP, TAGS, VOID, CSS_PROPS, ATTRS,
+        createAuto, loadCM, findHtml, statusHtml, siteSymbols, siteCompletions, lintExtra, parseColor, toHex, contrastRatio, mdToHtml, lineDiff, diffHtml, searchAcross, replaceAcross, SNIPPETS, snippetText, CSS_KNOWN, JS_WORDS, CSS_VALUES};
     if (typeof module === 'object' && module.exports) module.exports = API;
     else { root.LCNDA_EXT = root.LCNDA_EXT || {}; root.LCNDA_EXT.siteCode = API; }
 })(typeof window !== 'undefined' ? window : globalThis);

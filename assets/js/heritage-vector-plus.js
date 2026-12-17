@@ -70,7 +70,7 @@
     function perspDialog(doc, {redraw, commit}) {
         const p0 = cleanPersp(doc.persp), p = {...p0, on: true}, rng = (k, l, a, b, s, v, f) => `<label class="vx-pp"><span>${l} <output data-pp-o="${k}">${f(v)}</output></span><input type="range" name="${k}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`;
         const pct = v => `${Math.round(v * 100)} %`; let ok = false;
-        ext.openDialog({eyebrow: 'AFFICHAGE', title: '📐 Grille de perspective', submitLabel: 'OK',
+        ext.openDialog({eyebrow: 'AFFICHAGE', title: '📐 Grille de perspective', submitLabel: i18n('Enregistrer'),
             body: `<p class="muted">${i18n('Des lignes de fuite par-dessus le dessin (elles ne s’impriment pas). Avec ╱ Ligne et 📏 Cote, le trait s’aligne sur la ligne de fuite, la verticale ou l’horizontale la plus proche (⌘ ou Ctrl : sans).')}</p>
                 <div class="vx-pp-row"><label class="ui-toggle"><input type="checkbox" name="on" checked><i></i>Montrer la grille</label>
                 <label><input type="radio" name="n" value="1" ${p.n === 1 ? 'checked' : ''}> 1 point de fuite (une rue vue de face)</label><label><input type="radio" name="n" value="2" ${p.n === 2 ? 'checked' : ''}> 2 points (une maison vue de l’angle)</label></div>

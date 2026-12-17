@@ -72,7 +72,7 @@
     /* ═════════════ ⚖️ comparer (7) ═════════════ */
     function compare(kind0 = 'p') {
         let kind = kind0; const sel = [null, null];
-        dialog({eyebrow: T('Récap des données'), title: `⚖️ ${T('Comparer, côte à côte, par thème')}`, wide: true, submitLabel: 'Fermer',
+        dialog({eyebrow: T('Récap des données'), title: `↔ ${T('Comparer, côte à côte, par thème')}`, wide: true, submitLabel: 'Fermer',
             body: `<div class="dp-row">${window.LCNDA_UI.segmented({cls: 'dp-seg', label: T('Comparer'), attrs: 'data-dp-ck', items: [{on: true, attrs: 'data-k="p"', html: esc(T('Deux personnes'))}, {attrs: 'data-k="l"', html: esc(T('Deux lieux'))}]})}</div>
                 <div class="dp-cmp-pick"><div data-dp-c="0"></div><div data-dp-c="1"></div></div><div class="dp-cmp-out" data-dp-cmp aria-live="polite"></div>
                 <p class="muted small">${esc(T('Deux personnes : leurs lieux pendant leurs vies. Deux lieux : toutes les années. En bleu : ce qu’ils ont en commun. Chaque case ouvre la liste filtrée.'))}</p>`,
@@ -95,7 +95,7 @@
             const h = i => `<div class="dp-h">${esc(sel[i].name)}<small>${esc(kind === 'p' ? `${sel[i].b || '?'}–${sel[i].d || '…'}${sel[i].places[0] ? ` · ${sel[i].places[0].name}` : ''}` : T('toutes les années'))}</small></div>`;
             out.innerHTML = ths.length ? `<div class="dp-cmp"><div class="dp-h dp-t">${esc(T('Thème'))}</div>${h(0)}${h(1)}${ths.map(th => { const t = themeOf(th); return `<div class="dp-t">${esc(t?.icon || '')} ${esc(T(t?.label || th))}</div>${cell(0, th)}${cell(1, th)}`; }).join('')}</div>`
                 : `<p class="muted">${esc(T('Rien dans les listes installées autour de leurs lieux.'))}</p>`;
-            if (kind === 'l' && ext.autourLieu?.open) out.insertAdjacentHTML('beforeend', `<p class="dp-cmp-al"><button type="button" class="button small secondary" data-dp-cmp-al>⚖️ ${esc(T('Comparer aussi la famille, sur une période : Tout autour d’un lieu'))}</button></p>`);
+            if (kind === 'l' && ext.autourLieu?.open) out.insertAdjacentHTML('beforeend', `<p class="dp-cmp-al"><button type="button" class="button small secondary" data-dp-cmp-al>↔ ${esc(T('Comparer aussi la famille, sur une période : Tout autour d’un lieu'))}</button></p>`);
         }
     }
     async function openTheme(s, theme) {

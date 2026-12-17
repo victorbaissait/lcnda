@@ -1,5 +1,5 @@
 /**
- * 🏠 Héritages et successions — Listes → Médias et documents → « 🏠 Héritages et successions » (serveur : lib/successions.php,
+ * 📜 Héritages des ancêtres (avant : « 🏠 Héritages et successions ») — Listes → Médias et documents → « 📜 Héritages des ancêtres » (serveur : lib/successions.php,
  * styles : assets/css/successions.css). Qui a hérité de quoi d'après les actes (testament, partage, inventaire après décès,
  * donation, vente entre héritiers, contrat de mariage / dot, déclaration de succession). Construit sur l'existant :
  *  - personnes par le menu de choix à rôles (⭐ le défunt ou le donateur, ★ héritiers et bénéficiaires, ☆ autres personnes),
@@ -298,7 +298,7 @@
     async function renderList(token) {
         if (Number(S().succId)) return renderSheet(token, Number(S().succId));
         const ws = A().$('#workspace'); if (!ws || !isCurrent(token)) return;
-        ws.innerHTML = `<section class="page sc-page">${UI().pageHeader({title: 'Héritages et successions', icon: '🏠',
+        ws.innerHTML = `<section class="page sc-page">${UI().pageHeader({title: 'Héritages des ancêtres', icon: '📜',
             help: 'Qui a hérité de quoi, d’après les actes : testaments, partages, inventaires après décès, donations, ventes entre héritiers, contrats de mariage. Relie le défunt, les héritiers et les biens (maisons, parcelles, objets de famille).',
             primary: ro() ? '' : '<button type="button" class="button" data-sc-new>＋ Nouvel acte</button>',
             more: ['<button type="button" data-sc-sheet>🧮 Ouvrir dans le tableur</button>', '<button type="button" data-sc-faq>❓ Comment noter un héritage ?</button>']})}
@@ -346,7 +346,7 @@
                     const head = ['Acte', 'Sorte', 'Date', 'Notaire', 'Lieu', 'Cote', 'De', 'Bien', 'Valeur', 'Part', 'À qui'];
                     const lines = all.flatMap(a => (a.goods.length ? a.goods : [null]).map(g => [titleOf(a), kindOf(a.kind)[1], a.date_text, a.notary, a.place, a.cote, mainsOf(a).map(p => p.title).join(', '),
                         g ? goodName(g) : '', g ? valueText(g) : '', g ? g.share_text : '', g ? recipients(a, g).map(p => p.title).join(', ') : benOf(a).map(p => p.title).join(', ')]));
-                    if (ext.openRowsInSheet) ext.openRowsInSheet({name: 'Héritages et successions', rows: [head, ...lines]}); else toast('Le tableur n’est pas chargé.', 'error');
+                    if (ext.openRowsInSheet) ext.openRowsInSheet({name: 'Héritages des ancêtres', rows: [head, ...lines]}); else toast('Le tableur n’est pas chargé.', 'error');
                     return;
                 }
                 if (t.matches('[data-sc-faq]')) UI().openFaq?.('Comment noter qui a hérité de quoi (testament, partage, inventaire après décès) ?');
@@ -425,6 +425,7 @@
             actions: ['<button type="button" class="button secondary" data-sc-back>← Tous les actes</button>'],
             more: ro() ? [] : ['<button type="button" class="danger" data-sc-delme>🗑 Supprimer</button>']})}${sheetHtml(a)}</section>`;
         const page = ws.querySelector('.sc-page');
+        try { ext.liensOutils?.succAct?.(page, a.id); } catch (_) {} // ⚖️ un dossier d'héritiers pour la même personne (app-liens-outils.js)
         const again = () => renderSheet(++S().workspaceToken, id);
         bindSheet(page, a, {reload: again});
         page.querySelector('[data-sc-back]').addEventListener('click', () => { S().succId = 0; refresh(); });
@@ -509,7 +510,7 @@
         const i = Lb.findIndex(b => b[0] === 'probate'); Lb.splice(i < 0 ? Lb.length : i + 1, 0, ['successions', '🏠 Héritages : reçu et transmis']);
         const sp = A()?.defaultPersonBlockSpans; if (sp && typeof sp === 'object' && !sp.successions) sp.successions = '12';
     };
-    const addList = () => { const app = A(); if (app?.defaultListTypes && !app.defaultListTypes.some(x => x[0] === 'successions')) app.defaultListTypes.push(['successions', '26b', '🏠 Héritages et successions']); };
+    const addList = () => { const app = A(); if (app?.defaultListTypes && !app.defaultListTypes.some(x => x[0] === 'successions')) app.defaultListTypes.push(['successions', '26b', '📜 Héritages des ancêtres']); };
     addBlock(); addList(); document.addEventListener('DOMContentLoaded', () => { addBlock(); addList(); }, {once: true});
     document.addEventListener('lcnda:successions-changed', () => { if (S()?.module === 'personnes' && S().currentPersonId) A().refreshScreen?.(); });
 

@@ -124,7 +124,7 @@
     /** les personnes d'un acte qu'on peut montrer (le serveur a déjà retiré les autres ; ici, l'arbre de la page le vérifie encore) */
     Z.actOk = (a, tr) => { const people = (a.people || []).filter(p => !p.id || H().safe(tr.byId.get(p.id))); if (!people.length) return null; if ((a.people || []).some(p => p.zone === 'main' && p.id && !H().safe(tr.byId.get(p.id)))) return null; return {...a, people}; };
     Z.when = a => [a.date_text || (a.year ? String(a.year) : ''), a.place, a.notary ? i18n('notaire : {n}', {n: a.notary}) : '', a.cote ? i18n('cote {c}', {c: a.cote}) : ''].filter(Boolean).join(' · ');
-    Z.emptyActs = (T, icon, title, hint) => T.empty(title, {icon, hint, ...(Z.ro() ? {} : {action: {label: i18n('🏠 Héritages et successions'), attrs: 'data-h-open-list="successions" data-h-edit="0"'}})});
+    Z.emptyActs = (T, icon, title, hint) => T.empty(title, {icon, hint, ...(Z.ro() ? {} : {action: {label: i18n('📜 Héritages des ancêtres'), attrs: 'data-h-open-list="successions" data-h-edit="0"'}})});
     Z.csv = rows => X.csv(rows);
     /** un graphique en barres (A4) : [{label, sub, v, txt}] */
     Z.bars = (title, rows, ink, note) => { const x = H().x, r = H().r, max = Math.max(...rows.map(b => b.v), 1); let s = `<text x="105" y="22" text-anchor="middle" font-size="7" font-weight="700" fill="${ink}">${x(title)}</text>`;
@@ -143,7 +143,7 @@
     async function renderDots(host, T) {
         css(); const tr = await T.tree(), r = await Z.get(T, 'acts', {kind: 'contrat'}), acts = (r.rows || []).map(a => Z.actOk(a, tr)).filter(Boolean).map(a => Z.contract(T, a));
         const marc = tr.events.filter(e => e.tag === 'MARC' && e.f).map(e => { const f = tr.families.find(x => x.id === e.f), a = f && tr.byId.get(f.a), b = f && tr.byId.get(f.b); return f && H().safe(a) && H().safe(b) ? {e, a, b} : null; }).filter(Boolean);
-        if (!acts.length && !marc.length) { host.innerHTML = Z.emptyActs(T, '🪙', i18n('Aucun contrat de mariage noté pour l’instant'), i18n('Listes → « 🏠 Héritages et successions » → ＋ un acte « Contrat de mariage » : les futurs époux, puis chaque bien apporté (la dot) avec sa valeur. Il apparaîtra ici, avec son équivalent d’aujourd’hui.')); return; }
+        if (!acts.length && !marc.length) { host.innerHTML = Z.emptyActs(T, '🪙', i18n('Aucun contrat de mariage noté pour l’instant'), i18n('Listes → « 📜 Héritages des ancêtres » → ＋ un acte « Contrat de mariage » : les futurs époux, puis chaque bien apporté (la dot) avec sa valeur. Il apparaîtra ici, avec son équivalent d’aujourd’hui.')); return; }
         const ink = '#7a3b10';
         const pg = Z.page(host, T, {key: 'dots-contrats', intro: `<p class="h-l21-note">${esc(i18n('Les contrats de mariage de la famille : ce que chacun apportait (la dot, le trousseau, les terres…), ce que cela valait alors, et une idée en euros d’aujourd’hui. Seuls les ancêtres disparus y sont nommés.'))}</p>`,
             controls: `<div><span class="pk-lab">${esc(i18n('L’ordre'))}</span>${H().seg('sort', [['date', i18n('Par date')], ['valeur', i18n('Les plus grosses dots d’abord')]], 'date')}</div>
@@ -183,7 +183,7 @@
     async function renderWills(host, T) {
         css(); const tr = await T.tree(), r = await Z.get(T, 'acts', {kind: 'testament'}), wills = (r.rows || []).map(a => Z.actOk(a, tr)).filter(Boolean).map(a => Z.will(T, tr, a));
         const evs = tr.events.filter(e => ['WILL', 'PROB'].includes(e.tag) && e.p && H().safe(tr.byId.get(e.p)));
-        if (!wills.length && !evs.length) { host.innerHTML = Z.emptyActs(T, '🖋', i18n('Aucun testament noté pour l’instant'), i18n('Listes → « 🏠 Héritages et successions » → ＋ un acte « Testament » : qui l’a écrit, pour qui, et ce qu’il laisse. Il apparaîtra ici.')); return; }
+        if (!wills.length && !evs.length) { host.innerHTML = Z.emptyActs(T, '🖋', i18n('Aucun testament noté pour l’instant'), i18n('Listes → « 📜 Héritages des ancêtres » → ＋ un acte « Testament » : qui l’a écrit, pour qui, et ce qu’il laisse. Il apparaîtra ici.')); return; }
         const ink = '#2b2f6b';
         const pg = Z.page(host, T, {key: 'testaments', intro: `<p class="h-l21-note">${esc(i18n('Les testaments de la famille, du plus ancien au plus récent : qui l’a écrit, à quel âge, pour qui, et ce qu’il laissait (avec une idée en euros d’aujourd’hui). Seuls les ancêtres disparus y sont nommés ; les notes des actes ne sont pas reprises.'))}</p>`,
             controls: `<div><span class="pk-lab">${esc(i18n('L’ordre'))}</span>${H().seg('sort', [['date', i18n('Par date')], ['nom', i18n('Par nom')]], 'date')}</div>

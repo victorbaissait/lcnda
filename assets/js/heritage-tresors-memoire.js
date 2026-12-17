@@ -316,7 +316,7 @@
             const go = n => { i = Math.max(0, Math.min(s.length - 1, n)); draw(); };
             const draw = async () => {
                 clearTimeout(timer); T.hush(); const x = s[i], my = ++turn, url = x.p ? T.portraitUrl(x.p) : '';
-                ov.innerHTML = `<div class="h-tr-vl-slide">${x.p ? (url ? `<img src="${url}" alt="">` : `<div class="h-tr-vl-ini">${T.esc((x.p.first || '?')[0])}${T.esc((x.p.last || '')[0] || '')}</div>`) : '<div class="h-tr-vl-ini">🕯️</div>'}
+                ov.innerHTML = `<div class="h-tr-vl-slide">${x.p ? (url ? `<img src="${url}" alt="">` : window.LCNDA_UI?.avatar ? `<div class="h-tr-vl-av">${window.LCNDA_UI.avatar({id: x.p.id, first_name: x.p.first, last_name: x.p.last, gender: x.p.gender, name: x.p.name}, 88, {noSosa: true})}</div>` : `<div class="h-tr-vl-ini">${T.esc((x.p.first || '?')[0])}${T.esc((x.p.last || '')[0] || '')}</div>`) : '<div class="h-tr-vl-ini">🕯️</div>'}
                     <h2>${T.esc(x.title)}</h2>${x.sub ? `<p class="h-tr-vl-sub">${T.esc(x.sub)}</p>` : ''}<p class="h-tr-vl-text">${T.esc(x.text)}</p></div>
                     <div class="h-tr-vl-bar"><span>${i + 1} / ${s.length}</span><button type="button" data-vl="prev">◀</button><button type="button" data-vl="pause">${pausedV ? '▶' : '⏸'}</button><button type="button" data-vl="next">▶▶</button><button type="button" data-vl="close">${i18n('✕ Fin')}</button></div>`;
                 if (pausedV) return;

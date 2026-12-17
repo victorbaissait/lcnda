@@ -1,0 +1,28 @@
+/* 🔗 Liens entre outils (app-liens-outils.js) : « ↗ » vers ce qu'une chose est devenue, bandeaux « Il y a aussi… »,
+   « C'est peut-être … ? » sous les champs libres. Traits noirs nets, coins carrés, ombre bleue décalée ; couleurs par les jetons
+   de l'app (--card-bg, --ink, --blue-soft…), donc le thème sombre suit tout seul ; rien ne dépasse à 390 px (tout passe à la ligne). */
+.lio-go { display: inline; border: 0; background: none; padding: 0; margin: 0; min-height: 0; box-shadow: none; cursor: pointer;
+    color: var(--blue-bright, #055dff); font: inherit; font-weight: 700; text-align: left; overflow-wrap: anywhere; }
+.lio-go:hover, .lio-go:focus-visible { text-decoration: underline; }
+.lio-became { display: inline-flex; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
+.lio-kept { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.lio-banner { display: flex; align-items: flex-start; gap: 10px; box-sizing: border-box; max-width: 100%; margin: 10px 0 12px; padding: 10px 12px;
+    background: var(--card-bg, #fff); color: var(--ink, #080808); border: 2px solid var(--ink, #080808); border-radius: 0;
+    box-shadow: 4px 4px 0 rgba(5, 93, 255, .34); font-size: 14px; line-height: 1.45; }
+.lio-banner-ico { flex: none; font-size: 18px; line-height: 1.2; }
+.lio-banner-txt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.lio-banner-acts { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 6px; vertical-align: middle; }
+.lio-banner .button, .lio-who .button { border-radius: 0; }
+.lio-hypo:empty { display: none; }
+.lio-hypo { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--ink, #080808); }
+.lio-line { margin: 4px 0; overflow-wrap: anywhere; }
+.lio-from { margin: 0 0 10px; padding: 6px 10px; border: 1.5px solid var(--ink, #080808); border-radius: 0; background: var(--blue-soft, #eaf2ff); }
+.lio-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; box-sizing: border-box; max-width: 100%; margin: 4px 0 2px; padding: 5px 8px;
+    border: 1.5px solid var(--ink, #080808); border-radius: 0; background: var(--blue-soft, #eaf2ff); color: var(--ink, #080808); font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
+.lio-who[hidden] { display: none; }
+.lio-who-one { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.lio-budget { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: 6px; min-width: 0; }
+@media (max-width: 480px) {
+    .lio-banner { padding: 8px 10px; gap: 8px; font-size: 13.5px; }
+    .lio-banner-acts { display: flex; margin: 6px 0 0; }
+}

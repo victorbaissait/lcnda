@@ -54,7 +54,7 @@
         const links = d.links.parents.length ? d.links.parents.map(p => i18n('{who} : lien {lvl}', {who: `${who(p)} (${esc(p.name)})`, lvl: i18n(SOL[p.level] || p.level)})).join(' · ') : i18n('pas de parents dans la base : cette part ne compte pas');
         const tips = d.tips.map(t => t.kind === 'source' ? `<button type="button" class="link-button" data-pf-rel-ev="${t.event.id}">${esc(i18n('ajouter une source à : {what}', {what: factWord(t.event)}))}</button>`
             : t.kind === 'doubt' ? `<button type="button" class="link-button" data-pf-rel-ev="${t.event.id}">${esc(i18n('vérifier {what}, marqué « doute »', {what: factWord(t.event)}))}</button>`
-            : t.kind === 'link' ? `<button type="button" class="link-button" data-pf-rel-link="${d.person_id}:${t.parent.id}">${esc(i18n('confirmer le lien avec {name} (⚖️ dossier de preuve)', {name: t.parent.name}))}</button>`
+            : t.kind === 'link' ? `<button type="button" class="link-button" data-pf-rel-link="${d.person_id}:${t.parent.id}">${esc(i18n('confirmer le lien avec {name} (🔬 dossier de preuve)', {name: t.parent.name}))}</button>`
             : esc(i18n('ajouter ses faits (naissance, mariage, décès) avec leur source'))).join(', ');
         const [lab, kind] = LEVELS[d.level] || LEVELS.medium;
         const row = (ic, title, text, score) => `<div class="pf-rel-row"><span class="pf-rel-ic" aria-hidden="true">${ic}</span><div><b>${esc(i18n(title))}</b> ${text}</div>${score == null ? '<span class="pf-rel-sc is-off">—</span>' : `<span class="pf-rel-sc">${score}</span>`}</div>`;

@@ -80,7 +80,7 @@
         while (S.srcs.length < 2) S.srcs.push({name: T('Texte {l}', {l: LETTERS[S.srcs.length]}), text: ''});
         document.querySelector('dialog.po-txt')?.close();
         const dlg = document.createElement('dialog'); dlg.className = 'modal po-dlg po-txt'; dlg.dataset.noFoot = '1'; dlg.setAttribute('aria-labelledby', 'po-txt-h');
-        const tabs = [['compare', '⚖️ Comparer plusieurs textes'], ['clean', '🧹 Nettoyer, accents, majuscules, compter']];
+        const tabs = [['compare', '↔ Comparer plusieurs textes'], ['clean', '🧹 Nettoyer, accents, majuscules, compter']];
         dlg.innerHTML = `<div class="po-head"><h2 id="po-txt-h">🔤 ${esc(T('Outils texte'))}</h2><span class="spacer"></span><button type="button" class="icon-button" data-tx="close" aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></div>
             <div class="po-body">${UI().segmented({label: T('Outils texte'), cls: 'po-tabs', items: tabs.map(([k, l]) => ({on: k === S.tab, attrs: `data-tx-tab="${k}"`, html: esc(T(l))}))})}
             <section data-tx-pane="compare"><p class="muted small">${esc(T('Colle 2 à 8 textes (ou prends-les dans l’app) : ce qui est pareil partout reste en clair ; chaque différence montre ce que dit chaque texte, et « ✓ garder » choisit le mot à garder.'))}</p>
@@ -88,7 +88,7 @@
                 <div class="po-row"><button type="button" class="button small secondary" data-tx="add">＋ ${esc(T('Un texte de plus'))}</button>
                     <label class="checkbox-line"><input type="checkbox" data-tx-loose> ${esc(T('Sans tenir compte des majuscules, accents et ponctuation'))}</label></div>
                 <p class="po-hint">${esc(T('✓ coché : « Maître, » = « maitre » (on voit les vraies différences) · ✗ décoché : chaque virgule compte'))}</p>
-                <div class="po-row"><button type="button" class="button small" data-tx="run">⚖️ ${esc(T('Comparer'))}</button><span class="muted small" data-tx-sum aria-live="polite"></span></div>
+                <div class="po-row"><button type="button" class="button small" data-tx="run">↔ ${esc(T('Comparer'))}</button><span class="muted small" data-tx-sum aria-live="polite"></span></div>
                 <div data-tx-res hidden><div class="po-row">${UI().segmented({label: T('Vue'), items: [['merge', '🧩 Fusion mot par mot'], ['side', '⇄ Côte à côte (2 textes)']].map(([k, l]) => ({on: k === S.view, attrs: `data-tx-view="${k}"`, html: esc(T(l))}))})}
                     <button type="button" class="button small secondary" data-tx="major" title="${esc(T('Dans chaque différence, ce que disent le plus de textes'))}">🗳 ${esc(T('La majorité'))}</button></div>
                     <div class="po-legend" data-tx-legend></div><div class="po-cmp" data-tx-cmp></div>
@@ -99,7 +99,7 @@
                 <div class="po-row"><button type="button" class="button small" data-tx-op="clean">🧹 ${esc(T('Nettoyer'))}</button><button type="button" class="button small secondary" data-tx-op="unaccent">${esc(T('é → e Enlever les accents'))}</button>
                     <button type="button" class="button small secondary" data-tx-op="upper">${esc(T('MAJUSCULES'))}</button><button type="button" class="button small secondary" data-tx-op="lower">${esc(T('minuscules'))}</button><button type="button" class="button small secondary" data-tx-op="title">${esc(T('Une Majuscule Par Mot'))}</button><button type="button" class="button small secondary" data-tx-op="sentence">${esc(T('Majuscule en début de phrase'))}</button></div>
                 <p class="po-hint">${esc(T('🧹 Nettoyer : espaces en trop, lignes coupées au milieu d’une phrase (texte copié d’un PDF), mots coupés « Bap-tiste » en fin de ligne, lignes vides en trop. Chaque bouton se défait avec « ↶ Annuler ».'))}</p>
-                <div class="po-row"><button type="button" class="button small secondary" data-tx="wcopy">⧉ ${esc(T('Copier'))}</button><button type="button" class="button small secondary" data-tx="wdl">⤓ .txt</button><button type="button" class="button small secondary" data-tx="wcmp">⚖️ ${esc(T('Comparer avec un autre texte'))}</button></div></section></div>`;
+                <div class="po-row"><button type="button" class="button small secondary" data-tx="wcopy">⧉ ${esc(T('Copier'))}</button><button type="button" class="button small secondary" data-tx="wdl">⤓ .txt</button><button type="button" class="button small secondary" data-tx="wcmp">↔ ${esc(T('Comparer avec un autre texte'))}</button></div></section></div>`;
         document.body.appendChild(dlg);
         const $ = s => dlg.querySelector(s);
         $('[data-tx-loose]').checked = S.loose;

@@ -414,7 +414,7 @@
             `<button type="button" class="button secondary" data-tc-act="export" data-rp-export>${esc(T('⤓ Exporter'))}</button>`,
             ro || !ext.connexions?.putInto ? '' : `<button type="button" class="button secondary" data-tc-do="put">📍 ${esc(T('Mettre dans…'))}</button>`,
             !ro && ext.sendTo ? `<button type="button" class="button secondary" data-tc-do="send">📤 ${esc(T('Envoyer vers…'))}</button>` : '',
-            `<button type="button" class="button secondary" data-tc-do="compare">⚖ ${esc(T('Comparer avec…'))}</button>`,
+            `<button type="button" class="button secondary" data-tc-do="compare">↔ ${esc(T('Comparer avec…'))}</button>`,
             ro ? '' : `<button type="button" class="button secondary" data-tc-do="alert">🔔 ${esc(T('Me prévenir'))}</button>`].join('');
         const V = VUES(), byPart = !V || (cur.view === 'list' && cur.group === 'part');
         const groups = !byPart ? V.bodyHtml(r.groups || [], cur, {sorted, itemHtml, rx, closed: cur.closed, more: cur.more, SHOW}) : (r.groups || []).map(g => {
@@ -507,6 +507,7 @@
             case 'sheet': return go('fiches', {ficheId: id});
             case 'place': return go('graphiques', {graphPlaceMonograph: {...(s.graphPlaceMonograph || {}), id, name: it.o?.name || it.t, county: it.o?.county || '', country: it.o?.country || ''}, graphMode: 'place_monograph'});
             case 'atelier': return go('enquetes', {enquetesTab: 'atelier', currentInvestigationId: 0, atelier: {...(s.atelier || {}), project: Number(it.o?.project) || 0, sel: [id]}});
+            case 'reminder': return go('listes', {listType: 'reminders', precisePlaceKey: ''}); // ⏰ les Rappels (et « ✅ Ma liste à faire »)
             case 'basket': if (ext.connexions?.openBasketView) return ext.connexions.openBasketView(); return go('paniers');
             case 'succ_act': return ext.successions?.open?.(id);
             case 'succ_case': return ext.successoral?.openCase?.(id);
@@ -520,7 +521,9 @@
             case 'tr_diagram': if (ext.diagrammesOnglet?.on?.()) return ext.diagrammesOnglet.go?.({view: 'trash', nav: 'trash', id: 0, door: 'ask', model: -1});
                 return toast(T('« {x} » est dans la corbeille des diagrammes (onglet 📈 Diagrammes) : on peut l’y remettre pendant 30 jours.', {x: it.t}));
             case 'tr_atelier': return go('enquetes', {enquetesTab: 'atelier', currentInvestigationId: 0, atelier: {...(s.atelier || {}), project: Number(it.o?.project) || 0}});
-            case 'tr_cmap': case 'tr_layer': case 'tr_succ': case 'tr_sacte': return toast(T('« {x} » est dans la corbeille ({l}) : ouvre sa partie pour le remettre.', {x: it.t, l: it.l}));
+            case 'tr_cmap': case 'tr_layer': case 'tr_succ': case 'tr_sacte': // 🗑 la corbeille commune (app-corbeille.js), sur cette ligne
+                if (ext.corbeille?.open) return ext.corbeille.open({table: {tr_cmap: 'custom_maps', tr_layer: 'map_layers', tr_succ: 'succ_cases', tr_sacte: 'succession_acts'}[it.k], id});
+                return toast(T('« {x} » est dans la corbeille ({l}) : ouvre sa partie pour le remettre.', {x: it.t, l: it.l}));
         }
         return null;
     }
@@ -661,5 +664,5 @@
         scheduleExplain();
         if (!cur.res) input.focus();
     }
-    ext.toutChercher = {page, run, stop: () => stop(), highlight: (text, terms) => highlight(text, regexes(terms)), state: () => cur, drawSaved: () => drawSaved(), drawHelp: () => drawHelp()}; // drawSaved/drawHelp : 🔎 « mon »
+    ext.toutChercher = {page, run, openItem /* ▦ 🔎 du haut (app-carres-suite.js) */, stop: () => stop(), highlight: (text, terms) => highlight(text, regexes(terms)), state: () => cur, drawSaved: () => drawSaved(), drawHelp: () => drawHelp()}; // drawSaved/drawHelp : 🔎 « mon »
 })();

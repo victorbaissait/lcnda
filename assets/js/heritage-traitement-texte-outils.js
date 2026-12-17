@@ -33,25 +33,12 @@
     const wait = setInterval(() => { if (!ext.textDocKit?.Editor || !Object.prototype.hasOwnProperty.call(ext.textDocKit.Editor.prototype, 'bind')) return; clearInterval(wait); install(); }, 30);
 
     /* ═════════ Les caractères spéciaux : la typographie, la généalogie, les lettres anciennes, le grec et le cyrillique de l'app ═════════ */
-    const GLYPHS = () => {
-        const D = window.LCNDA_ALPHABETS || {languages: [], keyboard: {}};
-        const old = [...new Set((D.languages || []).flatMap(l => (l.old || []).map(o => o[0])).filter(c => c && [...c].length <= 2))];
-        const kb = k => [...new Set((D.keyboard?.[k] || []).flatMap(g => g.keys || []))];
-        const up = l => [...new Set(l.flatMap(c => [c.toLocaleUpperCase(), c]))];
-        return [
-            ['fr', 'Typographie française', '« » ‹ › “ ” ‘ ’ „ — – ‑ … · • ′ ″ ‰ № § ¶ † ‡ ° ª º ¹ ² ³ ᵉ ʳ ᵈ ˢ ᵐ ⁿ ¿ ¡    '.split(' ')],
-            ['genea', 'Généalogie', '° ⚭ ∞ ⚮ ⚯ † ✝ ✞ ⚰ ⚱ ♂ ♀ ⚥ ~ ≈ ? ⁂ ⚔ ✠ ⚜ ✡ ☪ ☦ ⌂ ✉ ☩ ♰ ♱ ⚓ ⚒ ✿ ❀ ☙ ❧ ❦'.split(' ')],
-            ['old', 'Lettres et abréviations anciennes', [...new Set([...old, 'ſ', 'ꝑ', 'ꝓ', 'ꝗ', 'ꝯ', 'ꝰ', '⁊', 'ꞇ', 'ȝ', 'þ', 'ð', 'Þ', 'Ð', 'æ', 'Æ', 'œ', 'Œ', '&', 'ꝛ', 'ꝫ', 'ꝭ', 'ꝸ'])]],
-            ['acc', 'Lettres accentuées', 'À Â Ä Æ Ç É È Ê Ë Î Ï Ô Ö Œ Ù Û Ü Ÿ à â ä æ ç é è ê ë î ï ô ö œ ù û ü ÿ Á Í Ó Ú Ñ á í ó ú ñ Ã Õ ã õ Å å Ø ø ß Ł ł Ś ś Ź ź Ż ż Č č Š š Ž ž Ř ř Ě ě Ő ő Ű ű'.split(' ')],
-            ['greek', 'Grec', up(kb('greek').length ? kb('greek') : 'α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ ς τ υ φ χ ψ ω'.split(' '))],
-            ['cyr', 'Cyrillique', up(kb('cyrillic').length ? kb('cyrillic') : 'а б в г д е ё ж з и й к л м н о п р с т у ф х ц ч ш щ ъ ы ь э ю я'.split(' '))],
-            ['money', 'Monnaies et chiffres', '€ £ $ ¢ ¥ ₣ ₤ ₶ ½ ⅓ ⅔ ¼ ¾ ⅛ ⁰ ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ₀ ₁ ₂ ₃ Ⅰ Ⅱ Ⅲ Ⅳ Ⅴ Ⅵ Ⅶ Ⅷ Ⅸ Ⅹ Ⅺ Ⅻ Ⅼ Ⅽ Ⅾ Ⅿ'.split(' ')],
-            ['sym', 'Symboles et flèches', '© ® ™ ✓ ✗ ★ ☆ ✦ ◆ ◇ ■ □ ▲ △ ● ○ ♠ ♣ ♥ ♦ ♪ ☀ ☁ ☎ ✂ ✎ ✍ ☐ ☑ ← ↑ → ↓ ↔ ⇐ ⇒ ⇔ ➔ ↩ ↪'.split(' ')],
-            ['math', 'Mathématiques', '± × ÷ − ≠ ≤ ≥ ≈ ≡ ∞ √ ∑ ∏ ∫ ∂ ∆ ∈ ∉ ∩ ∪ ⊂ ∀ ∃ ∅ ¬ ∧ ∨ ∴ ∵ µ π Ω'.split(' ')],
-        ];
-    };
+    /* (les familles vivent maintenant dans app-glyphes.js, LCNDA_GLYPHES : une seule liste pour le carré du haut, le Studio et ici ;
+       en « Simple (comme avant) », ce sont les 9 familles d'avant, telles quelles) */
+    const GL = () => window.LCNDA_GLYPHES;
+    const GLYPHS = () => (GL() ? GL().sets('wp') : []);
     ext.glyphSets = () => GLYPHS(); // Ω les mêmes jeux pour le carré « Caractères spéciaux » de la barre du haut (app-carres-plus.js)
-    const GLYPH_NAMES = {' ': 'espace fine insécable (avant ; : ! ? »)', ' ': 'espace insécable', '⚭': 'marié', '∞': 'marié (autre signe)', '⚮': 'divorcé', '†': 'décédé', '°': 'né', '⚰': 'inhumé', '✝': 'décédé (croix)', 'ſ': 's long', 'ꝑ': 'p barré (par)', 'ꝓ': 'p à crosse (pro)', '⁊': 'et (note tironienne)', '♂': 'homme', '♀': 'femme', '№': 'numéro'};
+    const glyphTitle = c => (GL() ? GL().label(c) : `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`);
 
     /* ═════════ Les modèles ═════════ */
     const ph = t => `<span class="wp-ph">${esc(t)}</span>`;
@@ -505,16 +492,27 @@
     function charsDialog(ed) {
         ed.restoreSel(); const KEY = 'genealogie-traitement-texte-glyphes';
         const recent = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string' && [...x].length <= 2).slice(0, 24) : []; } catch (_) { return []; } };
-        const sets = GLYPHS(); let cur = pref('glyphSet', 'fr');
-        const btn = c => `<button type="button" data-g="${esc(c)}" title="${esc(GLYPH_NAMES[c] ? i18n(GLYPH_NAMES[c]) : `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`)}">${c === ' ' ? '⍽' : c === ' ' ? '␣' : esc(c)}</button>`;
-        ext.openDialog({eyebrow: i18n('INSERTION'), title: i18n('Ω Caractères spéciaux'), submitLabel: i18n('Fermer'), body: `<p class="muted">${esc(i18n('Clique pour l’ajouter au texte (la fenêtre reste ouverte).'))}</p><div class="wp-row"><span class="wp-lab">${esc(i18n('Récents'))}</span><div class="wp-glyphs wp-glyph-recent" data-rec>${recent().map(btn).join('') || '<span class="muted">—</span>'}</div></div>
-            <div class="wp-row"><select data-set aria-label="${esc(i18n('Groupe de caractères'))}">${sets.map(([k, l]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></div><div class="wp-glyphs" data-list role="listbox"></div>`,
-            onOpen: d => { const paint = () => { d.querySelector('[data-list]').innerHTML = (sets.find(s => s[0] === cur) || sets[0])[2].filter(Boolean).map(btn).join(''); }; paint();
-                d.querySelector('[data-set]').addEventListener('change', e => { cur = e.target.value; setPrefs({...prefs(), glyphSet: cur}); paint(); });
-                d.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const c = b.dataset.g; // posé dans le texte sans le navigateur : sous cette fenêtre, le document ne reçoit pas le clavier
-                    const r0 = ed.lastRange; if (!r0 || !r0.startContainer.isConnected || !ed.secOf(r0.startContainer)) return toast(i18n('Place d’abord le curseur dans le texte.')); const r = r0.cloneRange(); if (!r.collapsed) { if (ed.doc.track) ed.markDeleted?.(r); else r.deleteContents(); r.collapse(false); }
-                    let node = document.createTextNode(c); if (ed.doc.track) { const ins = document.createElement('ins'); ins.className = 'wp-ins'; Object.assign(ins.dataset, {tc: nid('t'), a: ed.author, t: new Date().toISOString().replace(/\.\d+Z$/, 'Z')}); ins.appendChild(node); node = ins; }
-                    r.insertNode(node); r.setStartAfter(node); r.collapse(true); ed.lastRange = r; ed.commitSoon(); ed.layoutSoon(); const rc = [c, ...recent().filter(x => x !== c)].slice(0, 24); try { localStorage.setItem(KEY, JSON.stringify(rc)); } catch (_) {} d.querySelector('[data-rec]').innerHTML = rc.map(btn).join(''); }); },
+        let sets = GLYPHS(), cur = pref('glyphSet', 'fr');
+        const btn = c => `<button type="button" data-g="${esc(c)}" title="${esc(glyphTitle(c))}"${/^[\s\p{Cf}]+$/u.test(c) ? ' class="wp-glyph-sp"' : ''}>${/^[\s\p{Cf}]+$/u.test(c) ? `<small>${esc(GL()?.short ? GL().short(c) : glyphTitle(c))}</small>` : esc(c)}</button>`; // les espaces portent leur nom (avant : invisibles ou ⍽ ␣)
+        /** posé dans le texte sans le navigateur : sous cette fenêtre, le document ne reçoit pas le clavier */
+        const put = (c, d) => {
+            const r0 = ed.lastRange; if (!r0 || !r0.startContainer.isConnected || !ed.secOf(r0.startContainer)) return toast(i18n('Place d’abord le curseur dans le texte.')); const r = r0.cloneRange(); if (!r.collapsed) { if (ed.doc.track) ed.markDeleted?.(r); else r.deleteContents(); r.collapse(false); }
+            let node = document.createTextNode(c); if (ed.doc.track) { const ins = document.createElement('ins'); ins.className = 'wp-ins'; Object.assign(ins.dataset, {tc: nid('t'), a: ed.author, t: new Date().toISOString().replace(/\.\d+Z$/, 'Z')}); ins.appendChild(node); node = ins; }
+            r.insertNode(node); r.setStartAfter(node); r.collapse(true); ed.lastRange = r; ed.commitSoon(); ed.layoutSoon(); const rc = [c, ...recent().filter(x => x !== c)].slice(0, 24); try { localStorage.setItem(KEY, JSON.stringify(rc)); } catch (_) {} const rb = d.querySelector('[data-rec]'); if (rb) rb.innerHTML = rc.map(btn).join('');
+        };
+        /* « Simple (comme avant) » : la fenêtre d'avant ; « Complet » : le panneau commun (récents, ⭐ favoris, 🔎 recherche, toutes les familles, ✏️ mes familles) ; ⚙️ pour passer de l'un à l'autre */
+        const full = () => GL()?.mode() === 'complet';
+        const simpleHtml = () => `<p class="muted">${esc(i18n('Clique pour l’ajouter au texte (la fenêtre reste ouverte).'))}</p><div class="wp-row"><span class="wp-lab">${esc(i18n('Récents'))}</span><div class="wp-glyphs wp-glyph-recent" data-rec>${recent().map(btn).join('') || '<span class="muted">—</span>'}</div></div>
+            <div class="wp-row"><select data-set aria-label="${esc(i18n('Groupe de caractères'))}">${sets.map(([k, l]) => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></div><div class="wp-glyphs" data-list role="listbox"></div>${GL() ? `<div class="wp-row"><button type="button" class="button small secondary" data-wp-glcfg>${esc(i18n('⚙️ Présentation'))}</button></div>` : ''}`;
+        ext.openDialog({eyebrow: i18n('INSERTION'), title: i18n('Ω Caractères spéciaux'), submitLabel: i18n('Fermer'), body: '<div data-wp-glh></div>',
+            onOpen: d => { const host = d.querySelector('[data-wp-glh]');
+                const paint = () => { const l = d.querySelector('[data-list]'); if (l) l.innerHTML = ((sets.find(s => s[0] === cur) || sets[0])?.[2] || []).filter(Boolean).map(btn).join(''); };
+                const render = () => { sets = GLYPHS(); if (!sets.some(s => s[0] === cur)) cur = sets[0]?.[0] || 'fr';
+                    if (full()) { host.onclick = host.onchange = null; GL().mount(host, {place: 'wp', note: i18n('Clic : ajouté au texte, là où était le curseur.'), insert: c => put(c, d), onChange: render}); return; }
+                    host.oncontextmenu = host.oninput = host.onpointerdown = null; host.innerHTML = simpleHtml(); paint();
+                    host.onchange = e => { if (!e.target.matches('[data-set]')) return; cur = e.target.value; setPrefs({...prefs(), glyphSet: cur}); paint(); };
+                    host.onclick = e => { if (e.target.closest('[data-wp-glcfg]')) return GL().settings(host, {done: render}); const b = e.target.closest('[data-g]'); if (b) put(b.dataset.g, d); }; };
+                render(); },
             onSubmit: () => {}});
     }
     function fieldMenu(ed, anchor) {

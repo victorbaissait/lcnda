@@ -721,15 +721,21 @@ function tc_kinds(PDO $pdo, array $o): array
             'select' => 'bi.id, bi.title, bi.value, bi.kind, bi.ref_id, bi.basket_id, b.name AS basket, bi.created_at', 'order' => 'bi.id DESC',
             'f' => ['when_added' => 'bi.created_at']];
     }
+    if (tc_has_table($pdo, 'standalone_reminders')) { // ⏰ les rappels, et les tâches de « ✅ Ma liste à faire » (catégorie « À faire », lib/taches_carre.php)
+        $K['reminder'] = ['part' => 'work', 'label' => 'Rappels', 'from' => 'standalone_reminders sr', 'id' => 'sr.id',
+            'self' => ["COALESCE(sr.title,'')", "COALESCE(sr.notes,'')"], 'via' => [],
+            'select' => 'sr.id, sr.title, sr.notes, sr.reminder_due_at, sr.reminder_category, sr.reminder_done, sr.created_at, sr.updated_at', 'order' => 'sr.reminder_done, sr.reminder_due_at, sr.id',
+            'f' => ['when_added' => 'sr.created_at', 'when_modified' => 'sr.updated_at']];
+    }
     /* ⚖️ Successions (jamais en consultation) */
     if (tc_has_table($pdo, 'succession_acts')) {
-        $K['succ_act'] = ['part' => 'succession', 'label' => 'Héritages et successions', 'from' => 'succession_acts sa', 'id' => 'sa.id',
+        $K['succ_act'] = ['part' => 'succession', 'label' => 'Héritages des ancêtres', 'from' => 'succession_acts sa', 'id' => 'sa.id',
             'self' => ["COALESCE(sa.title,'')", "COALESCE(sa.notes,'')", "COALESCE(sa.notary_text,'')", "COALESCE(sa.office_text,'')", "COALESCE(sa.place_text,'')", "COALESCE(sa.cote,'')"], 'via' => [],
             'base' => 'sa.deleted_at IS NULL', 'select' => 'sa.id, sa.title, sa.kind, sa.date_text, sa.year AS y, sa.notes, sa.place_text, sa.created_at, sa.updated_at', 'order' => 'sa.year, sa.id',
             'f' => ['when_event' => 'sa.year BETWEEN :y1 AND :y2', 'when_added' => 'sa.created_at', 'when_modified' => 'sa.updated_at']];
     }
     if (tc_has_table($pdo, 'succ_cases')) {
-        $K['succ_case'] = ['part' => 'succession', 'label' => 'Dossiers de succession', 'from' => 'succ_cases sc', 'id' => 'sc.id',
+        $K['succ_case'] = ['part' => 'succession', 'label' => 'Recherche d’héritiers', 'from' => 'succ_cases sc', 'id' => 'sc.id',
             'self' => ["COALESCE(sc.title,'')", "COALESCE(sc.number,'')", "COALESCE(sc.situation,'')", "COALESCE(sc.testament,'')", "COALESCE(sc.notary_text,'')", "COALESCE(sc.hypothesis_note,'')", "COALESCE(sc.death_place_text,'')"], 'via' => [],
             'base' => 'sc.deleted_at IS NULL', 'select' => 'sc.id, sc.title, sc.number, sc.situation, sc.death_date_text, sc.created_at, sc.updated_at, tc_year(sc.death_iso) AS y', 'order' => 'sc.updated_at DESC',
             'f' => ['who' => 'sc.deceased_id IN (SELECT id FROM temp.tc_who)', 'when_event' => 'tc_year(sc.death_iso) BETWEEN :y1 AND :y2', 'when_added' => 'sc.created_at', 'when_modified' => 'sc.updated_at']];
@@ -1296,6 +1302,14 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
                     'o' => ['basket' => (int) $r['basket_id'], 'kind' => (string) $r['kind'], 'ref' => (int) $r['ref_id']]], $title, (string) $r['value']);
             }
             break;
+        case 'reminder':
+            foreach ($rows as $r) {
+                $title = trim((string) $r['title']) ?: tc_t('Rappel');
+                $due = (string) $r['reminder_due_at'];
+                $sub = trim(((string) $r['reminder_category'] === 'a_faire' ? tc_t('À faire') : tc_t('Rappel')) . ' · ' . ($due !== '' ? $due : tc_t('Sans date')) . ((int) $r['reminder_done'] ? ' · ✓' : ''));
+                $items[] = $mk(['k' => 'reminder', 'id' => (int) $r['id'], 't' => $title, 's' => $sub, 'x' => tc_excerpt((string) $r['notes'], $rx), 'l' => tc_t('Rappels'), 'y' => null, 'o' => ['cat' => (string) $r['reminder_category']]], $title, (string) $r['notes']);
+            }
+            break;
         case 'succ_act':
             foreach ($rows as $r) {
                 $title = trim((string) $r['title']) ?: tc_t('Acte sans titre');
@@ -1540,6 +1554,7 @@ function tc_apply_fields(array $o, array $fields): array
         'enquetes' => 'investigations', 'enquete' => 'investigations', 'fiches' => 'sheets', 'fiche' => 'sheets', 'lieux' => 'places', 'lieu' => 'places', 'atelier' => 'work', 'journal' => 'work', 'paniers' => 'work', 'travail' => 'work',
         'successions' => 'succession', 'succession' => 'succession', 'donnees' => 'data', 'data' => 'data'];
     $parts += ['cartes' => 'maps', 'carte' => 'maps', 'diagrammes' => 'maps', 'tresors' => 'games', 'tresor' => 'games', 'jeux' => 'games', 'corbeille' => 'trash'];
+    $parts += ['heritages' => 'succession', 'heritage' => 'succession', 'heritiers' => 'succession', 'recherche-heritiers' => 'succession']; // 📜 Héritages des ancêtres, ⚖️ Recherche d'héritiers (anciens noms : successions)
     foreach ($fields as [$k, $v, $km]) {
         $fv = tc_fold_key($v);
         if (function_exists('tcp_apply_field') && tcp_apply_field($o, $k, $v, $fv)) { continue; } // 🔎 « pers »

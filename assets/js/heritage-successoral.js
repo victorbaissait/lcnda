@@ -68,7 +68,7 @@
     /* ═════ La liste (Listes → Recherche et organisation) et l'onglet ═════ */
     const reg = () => {
         const app = A(); if (!app?.defaultListTypes) return false;
-        if (!app.defaultListTypes.some(x => x[0] === LIST)) app.defaultListTypes.push([LIST, '33b', '⚖️ Dossiers de succession']);
+        if (!app.defaultListTypes.some(x => x[0] === LIST)) app.defaultListTypes.push([LIST, '33b', '⚖️ Recherche d’héritiers']);
         if (app.defaultDashboardBlocks && !app.defaultDashboardBlocks.some(x => x[0] === 'succ_widget')) { app.defaultDashboardBlocks.push(['succ_widget', '⚖️ Mes dossiers de succession']); /* même clé : le widget d'avant devient la vue d'ensemble (heritage-successoral-dossiers.js) */ if (app.defaultDashboardBlockSpans) app.defaultDashboardBlockSpans.succ_widget = '6'; }
         return true;
     };
@@ -103,13 +103,13 @@
         const w = ws(); if (!w) return;
         if (hidden()) { w.innerHTML = `<section class="page">${UI().notice('info', i18n('Les dossiers de succession ne se montrent pas en mode consultation ni en mode simple.'))}<p>${LAW_BTN()}</p></section>`; return; } // ⚖️ la recherche reste : ce n'est qu'un lien
         if (cur.id) return renderCase(w, token);
-        const where = cur.where === 'tab' ? i18n('Successions') : i18n('Listes · Recherche et organisation');
+        const where = cur.where === 'tab' ? i18n('Recherche d’héritiers') : i18n('Listes · Recherche et organisation');
         if (!cur.started && ON().def) { cur.started = true; const d0 = ON().def?.(); if (d0) cur.view = d0; } // ★ l'onglet ouvert au départ
         const VIEWS = viewsOf();
         if (!VIEWS.some(v => v[0] === cur.view)) cur.view = (VIEWS.find(v => v[0] === 'cases') || VIEWS[0])[0];
         const own = ON().custom?.(cur.view) || null, base = own ? own.base : cur.view, vctx = ON().ctx?.(own) || {}; // 🗂 un onglet à moi : une liste, avec ses filtres à lui
-        w.innerHTML = `<section class="page succ-page">${UI().pageHeader({title: i18n('Dossiers de succession'), icon: '⚖️', where,
-            help: i18n('Retrouver les héritiers d’une personne décédée, pour un notaire : un dossier par défunt. À ne pas confondre avec « 🏠 Héritages et successions » (les actes anciens des ancêtres).'),
+        w.innerHTML = `<section class="page succ-page">${UI().pageHeader({title: i18n('Recherche d’héritiers'), icon: '⚖️', where,
+            help: i18n('Retrouver les héritiers d’une personne décédée, pour un notaire : un dossier par défunt. À ne pas confondre avec « 📜 Héritages des ancêtres » (les actes anciens des ancêtres).'),
             actions: [LAW_BTN(), ...(ext.succDroit?.wizard ? [`<button type="button" class="button secondary" data-succ-wizard title="${esc(i18n('Le dossier en 4 étapes : le défunt, la famille trouvée, les doutes, les héritiers'))}">🧭 ${esc(i18n('Pas à pas'))}</button>`] : []), `<button type="button" class="button" data-succ-new>${esc(i18n('＋ Ouvrir un dossier'))}</button>`], more: [...(ext.succDossiers?.boardMore?.() || []), ...(P2().boardMore?.() || []), ...(ext.complEtudes?.boardMore?.() || []), `<button type="button" data-succ-b8all>📜 ${esc(i18n('Qui a vu quoi'))}</button>`, `<button type="button" data-succ-org="page">🗂 ${esc(i18n('Organiser les onglets…'))}</button>`]})}
             <div class="segmented succ-views" role="tablist" aria-label="${esc(i18n('Que montrer'))}">${VIEWS.map(([k, l]) => `<button type="button" role="tab" data-succ-view="${k}" class="${cur.view === k ? 'is-active' : ''}" aria-selected="${cur.view === k}">${esc(i18n(l))}</button>`).join('')}</div>
             ${own && ON().banner ? ON().banner(own) : ''}
@@ -375,6 +375,7 @@
             ${D.archived ? UI().notice('info', i18n('Dossier archivé : les adresses des vivants ont été retirées, le journal reste.')) : `<div class="succ-steps" role="group" aria-label="${esc(i18n('État du dossier'))}">${STATES.map(([k, l], i) => `<button type="button" class="succ-step${i < stIdx ? ' is-done' : ''}${i === stIdx ? ' is-on' : ''}" data-succ-state="${k}" aria-pressed="${i === stIdx}">${i < stIdx ? '✓ ' : ''}${esc(i18n(l))}</button>`).join('')}</div>`}
             ${tabNavHtml(TABS, tabCounts(D, R, P_))}</section>`;
         fitTabs(w);
+        try { ext.liensOutils?.succCase?.(w.querySelector('[data-succ-case]'), D); } catch (_) {} // 📜 les actes anciens de la même personne (app-liens-outils.js)
         const body = w.querySelector('[data-succ-tabbody]');
         try { OUT().onCase?.(D, cur.tab, (TABS.find(x => x[0] === cur.tab) || [])[1]); } catch (_) {} // ⏱ les onglets ouverts pendant le comptage
         if (!D.deceased_id || !R || R.error) { body.innerHTML = UI().notice('error', R?.error || i18n('Le défunt n’est plus dans la base.')); return; }
@@ -1156,7 +1157,7 @@
             const body = !data ? A().empty(hidden() ? i18n('Pas en mode consultation.') : i18n('Les dossiers n’ont pas pu être lus.'), {icon: '⚖️'})
                 : !data.open ? A().empty(i18n('Aucun dossier en cours.'), {icon: '⚖️'})
                     : `<p class="muted">${esc(plural(data.open, 'dossier en cours', 'dossiers en cours'))}</p><ul class="succ-w-list">${data.items.slice(0, limit).map(x => { const n = daysTo(x.due); return `<li><button type="button" class="succ-w-row" data-succ-open="${x.case_id}"><b>${esc(fmtDate(x.due))}</b> <span>${esc(x.label)}</span> <small class="muted">${esc(i18n('Dossier {n}', {n: x.number}))}</small> ${badge(n < 0 ? i18n('Passée') : i18n('Dans {n} j', {n}), n < 0 ? 'red' : n <= 14 ? 'yellow' : 'blue')}</button></li>`; }).join('')}</ul>`;
-            return A().card(index, i18n('⚖️ Dossiers de succession'), data ? data.open : '', body, span, `<button type="button" class="button small secondary" data-succ-wall>${esc(i18n('Tout voir ↗'))}</button>`);
+            return A().card(index, i18n('⚖️ Recherche d’héritiers'), data ? data.open : '', body, span, `<button type="button" class="button small secondary" data-succ-wall>${esc(i18n('Tout voir ↗'))}</button>`);
         },
     };
     document.addEventListener('click', e => { if (e.target.closest?.('[data-succ-wall]')) { e.preventDefault(); openCase(0); } });

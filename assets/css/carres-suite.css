@@ -1,0 +1,72 @@
+/* LCNDA — ▦ carrés du haut, la suite (app-carres-suite.js, app-carres-suite2.js ; maquette docs/design/carres-plus.html).
+   Bordures noires nettes, coins carrés, ombre bleue décalée ; le thème sombre suit les variables de l'app ; rien ne déborde à 390 px. */
+:root { --lc-cs-red: #c92a2a; --lc-cs-orange: #e8590c; --lc-cs-ok: #2b8a3e; }
+:root[data-theme="dark"] { --lc-cs-red: #ff6b6b; --lc-cs-orange: #ff922b; --lc-cs-ok: #69db7c; }
+
+/* 💾 rouge après 30 jours */
+.screen-tool.lc-cr-sq.lc-cs-red { box-shadow: inset 0 -3px 0 var(--lc-cs-red); }
+.lc-cr-badge.is-alert { background: var(--lc-cs-red); min-width: 16px; width: auto; height: 16px; top: -6px; right: -6px; }
+.lc-cs-bk-age.is-orange b { color: var(--lc-cs-orange); }
+.lc-cs-bk-age.is-red b { color: var(--lc-cs-red); }
+.lc-cs-ok { color: var(--lc-cs-ok); font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+
+/* les onglets dans un panneau */
+.lc-cs-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.lc-cs-tabs > button { border: 1px solid var(--ink); background: var(--paper, #fff); color: inherit; font: inherit; font-size: 13px; padding: 3px 8px; cursor: pointer; border-radius: 0; }
+.lc-cs-tabs > button.is-on { background: var(--blue-soft, #e7f0ff); box-shadow: 2px 2px 0 var(--lc-cr-shadow); font-weight: 700; }
+.lc-cs-tabs > button b { font-variant-numeric: tabular-nums; }
+.lc-cs-grp { margin: 10px 0 4px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.lc-cs-seg { display: flex; border: 1px solid var(--ink); box-shadow: 3px 3px 0 var(--lc-cr-shadow); margin: 4px 0 10px; }
+.lc-cs-seg > button { flex: 1 1 0; min-width: 0; border: 0; border-right: 1px solid var(--ink); background: var(--paper, #fff); color: inherit; font: inherit; padding: 6px 4px; cursor: pointer; border-radius: 0; }
+.lc-cs-seg > button:last-child { border-right: 0; }
+.lc-cs-seg > button.is-on { background: var(--ink); color: var(--paper, #fff); font-weight: 700; }
+.lc-cs-mini { flex: none; border: 1px solid var(--ink); background: var(--paper, #fff); color: inherit; font: inherit; font-size: 12px; padding: 3px 6px; cursor: pointer; border-radius: 0; white-space: nowrap; }
+.lc-cs-mini:hover, .lc-cs-mini:focus-visible { box-shadow: 2px 2px 0 var(--lc-cr-shadow); }
+.lc-cs-pirow, .lc-cs-trrow { display: flex; gap: 6px; align-items: stretch; min-width: 0; }
+.lc-cs-pirow > .lc-cr-li, .lc-cs-trrow > .lc-cr-li { flex: 1 1 auto; min-width: 0; }
+.lc-cs-trrow small, .lc-cs-pirow small { white-space: normal; text-align: right; }
+
+/* 👶 🔤 ⌨ */
+.lc-cs-origin { font-size: 13px; line-height: 1.4; }
+.lc-cs-ab select { width: 100%; max-width: 100%; margin-bottom: 8px; }
+.lc-cs-abl { max-height: 40vh; overflow: auto; }
+.lc-cs-old { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+.lc-cs-old li { border: 1px solid var(--ink); padding: 4px 6px; }
+.lc-cs-old b { font-size: 20px; font-family: Georgia, 'Times New Roman', serif; }
+.lc-cs-keys { list-style: none; padding: 0; margin: 6px 0; }
+.lc-cs-keys li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--line, #ccc); min-width: 0; }
+.lc-cs-keys li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lc-cs-keys kbd { flex: none; border: 1px solid var(--ink); padding: 0 5px; font: 700 12px/1.6 ui-monospace, monospace; background: var(--paper, #fff); }
+
+/* 📊 */
+.lc-cs-bars { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 5px; }
+.lc-cs-bars li { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.lc-cs-bars small { color: var(--muted); font-size: 12px; }
+.lc-cs-dprev .lc-cr-li { padding-block: calc(6px * var(--lc-cs-dens, 1)); }
+
+/* 🎂 */
+.lc-cs-dfl { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.lc-cs-dfl li { display: flex; gap: 6px; align-items: baseline; justify-content: space-between; border: 1px solid var(--ink); padding: 5px 8px; min-width: 0; }
+.lc-cs-dfl li > span { min-width: 0; overflow-wrap: anywhere; }
+.lc-cs-dfl li.is-round { box-shadow: 3px 3px 0 var(--lc-cr-shadow); }
+.lc-cs-bell { flex: none; border: 1px solid var(--ink); background: var(--paper, #fff); cursor: pointer; padding: 1px 5px; border-radius: 0; }
+
+/* 🌙 💬 № */
+.lc-cs-moon { font-size: 16px; display: flex; gap: 8px; align-items: center; }
+.lc-cs-moon > span { font-size: 34px; line-height: 1; }
+.lc-cs-field { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.lc-cs-field input { max-width: 100%; }
+.lc-cs-quote { margin: 6px 0; padding: 10px 12px; border-left: 4px solid var(--ink); background: var(--blue-soft, #e7f0ff); font-family: Georgia, 'Times New Roman', serif; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.lc-cs-path { font-size: 13px; overflow-wrap: anywhere; }
+.lc-cs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lc-cs-pair > * { min-width: 0; }
+.lc-cs-none { opacity: .7; border-style: dashed !important; }
+.lc-cs-sohead .lc-cr-li { box-shadow: 3px 3px 0 var(--lc-cr-shadow); }
+@media (max-width: 520px) { .lc-cs-pair { grid-template-columns: 1fr; } }
+
+/* 🙈 les vivants cachés à l'écran : flou, même au survol, à l'impression et sur une capture */
+:root.lc-cs-hide-living .lc-cs-vivant, :root.lc-cs-hide-living .lc-cs-vivant:hover, :root.lc-cs-hide-living .lc-cs-vivant:focus { filter: blur(6px) !important; user-select: none; }
+.lc-cs-hide-banner { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 9000; display: flex; gap: 10px; align-items: center; max-width: calc(100vw - 32px); box-sizing: border-box;
+    padding: 6px 10px; background: var(--paper, #fff); color: var(--ink, #111); border: 2px solid var(--ink, #111); box-shadow: 4px 4px 0 var(--lc-cr-shadow); font-weight: 700; font-size: 13px; }
+.lc-cs-hide-banner button { border: 1px solid var(--ink); background: var(--ink); color: var(--paper, #fff); font: inherit; padding: 2px 8px; cursor: pointer; border-radius: 0; }
+@media print { :root.lc-cs-hide-living .lc-cs-vivant { filter: blur(6px) !important; } .lc-cs-hide-banner { display: none !important; } }

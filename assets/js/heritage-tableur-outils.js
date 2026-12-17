@@ -224,7 +224,7 @@
         if (rec) { // fin de l'enregistrement
             const r = rec; rec = null; if (r.ed.run === r.wrap) r.ed.run = r.orig;
             if (!r.cmds.length) return toast(i18n('Rien n’a été enregistré.'));
-            A().askText({title: i18n('⏺ Nommer l’action'), message: `${plural(r.cmds.length, 'commande')} : ${r.cmds.slice(0, 8).join(', ')}${r.cmds.length > 8 ? '…' : ''}`, value: i18n('Mon action'), okLabel: i18n('Garder')}).then(n => { if (!n?.trim()) return; const l = loadActs().filter(a => a.name !== n.trim()); l.unshift({name: n.trim().slice(0, 60), cmds: r.cmds}); saveActs(l); toast(i18n('⏺ Action « {name} » gardée : Données → ▶ Actions enregistrées.', {name: n.trim()}), 'success'); });
+            A().askText({title: i18n('⏺ Nommer l’action'), message: `${plural(r.cmds.length, 'commande')} : ${r.cmds.slice(0, 8).join(', ')}${r.cmds.length > 8 ? '…' : ''}`, value: i18n('Mon action'), okLabel: i18n('Enregistrer')}).then(n => { if (!n?.trim()) return; const l = loadActs().filter(a => a.name !== n.trim()); l.unshift({name: n.trim().slice(0, 60), cmds: r.cmds}); saveActs(l); toast(i18n('⏺ Action « {name} » gardée : Données → ▶ Actions enregistrées.', {name: n.trim()}), 'success'); });
             return;
         }
         const orig = ed.run, cmds = [], wrap = function (cmd, b) { if (typeof cmd === 'string' && !SKIP.test(cmd) && cmds.length < 200) cmds.push(cmd); return orig.call(this, cmd, b); };

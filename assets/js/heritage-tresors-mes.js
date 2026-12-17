@@ -45,7 +45,7 @@
         minitree: {fam: 'personnes', icon: '🌳', label: 'Petit arbre'},
         events: {fam: 'dates', icon: '📋', label: 'Liste d’événements', src: true, types: true},
         timeline: {fam: 'dates', icon: '⏳', label: 'Frise', src: true, types: true},
-        today: {fam: 'dates', icon: '📆', label: 'Ce jour-là', src: true},
+        today: {fam: 'dates', icon: '📅', label: 'Ce jour-là', src: true},
         countdown: {fam: 'dates', icon: '⏰', label: 'Compte à rebours'},
         map: {fam: 'lieux', icon: '🗺️', label: 'Carte', src: true},
         places: {fam: 'lieux', icon: '📍', label: 'Liste de lieux', src: true},
@@ -335,7 +335,9 @@
     const empty = text => `<p class="tm-empty">${esc(text)}</p>`;
     const lock = (ctx, p) => (ctx.edit && (p.living || p.priv) ? ` <span class="tm-lock" title="${esc(i18n('Ne sort jamais : partagé, imprimé ou exporté, cette personne n’apparaît pas.'))}">🔒</span>` : '');
     const initials = p => (String(p.first || '').charAt(0) + String(p.last || '').charAt(0)).toUpperCase() || '?';
-    const av = (ctx, p) => (p.portrait && !isHidden(p, ctx) ? `<img class="tm-av" src="${esc(ctx.T.portraitUrl(p))}" alt="" loading="lazy">` : `<span class="tm-av" aria-hidden="true">${esc(initials(p))}</span>`);
+    const avHand = (ctx, p) => (p.portrait && !isHidden(p, ctx) ? `<img class="tm-av" src="${esc(ctx.T.portraitUrl(p))}" alt="" loading="lazy">` : `<span class="tm-av" aria-hidden="true">${esc(initials(p))}</span>`);
+    // 👤 à l'écran : le rond commun (UI.avatar : mêmes initiales et couleurs que partout) ; dans un fichier exporté ou imprimé à part, le dessin d'ici (sans la feuille de style de l'app)
+    const av = (ctx, p, size = 34) => (!ctx.out && window.LCNDA_UI?.avatar ? `<span class="tm-av-lc">${window.LCNDA_UI.avatar({id: p.id, first_name: p.first, last_name: p.last, gender: p.gender, name: p.name, photo: p.portrait && !isHidden(p, ctx) ? ctx.T.portraitUrl(p) : ''}, size, {noSosa: true})}</span>` : avHand(ctx, p));
     const pname = (ctx, p, click) => (click && !ctx.out && !ctx.edit ? `<button type="button" class="table-link tm-pn" data-h-person="${p.id}">${esc(nm(ctx, p))}</button>` : `<b class="tm-pn">${esc(nm(ctx, p))}</b>`) + lock(ctx, p);
     function sosaMap(ctx) {
         if (ctx._sosa) return ctx._sosa; const m = new Map(), st = ctx.T.start(ctx.tr); if (!st) return (ctx._sosa = m);
@@ -358,7 +360,7 @@
         if (!l.length) return null;
         let body;
         if (mode === 'table') body = `<div class="tm-scroll"><table class="tm-table"><thead><tr><th>${esc(i18n('Nom'))}</th>${f.includes('dates') ? `<th>${esc(i18n('Dates'))}</th>` : ''}${f.includes('occ') ? `<th>${esc(i18n('Métier'))}</th>` : ''}${f.includes('place') ? `<th>${esc(i18n('Lieu'))}</th>` : ''}</tr></thead><tbody>${l.map(x => `<tr><td>${pname(ctx, x, click)}</td>${f.includes('dates') ? `<td>${esc(ctx.T.life(x))}</td>` : ''}${f.includes('occ') ? `<td>${esc(x.occ)}</td>` : ''}${f.includes('place') ? `<td>${esc(ctx.T.place(ctx.tr, x.bplace))}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
-        else if (mode === 'portraits') body = `<div class="tm-wall">${l.map(x => `<figure>${av(ctx, x)}<figcaption>${pname(ctx, x, click)}${f.includes('dates') ? `<small>${esc(ctx.T.life(x))}</small>` : ''}</figcaption></figure>`).join('')}</div>`;
+        else if (mode === 'portraits') body = `<div class="tm-wall">${l.map(x => `<figure>${av(ctx, x, 88)}<figcaption>${pname(ctx, x, click)}${f.includes('dates') ? `<small>${esc(ctx.T.life(x))}</small>` : ''}</figcaption></figure>`).join('')}</div>`;
         else if (mode === 'timeline') body = frise(ctx, l.filter(x => x.by).map(x => ({y: x.by, t: x.first || nm(ctx, x)})));
         else body = `<ul class="tm-ppl${mode === 'cards' ? ' is-cards' : ''}" data-trd-list>${l.map(x => `<li>${f.includes('photo') ? av(ctx, x) : ''}<span>${pname(ctx, x, click)}<small>${esc(fieldsOf(ctx, x, f).join(' · '))}</small></span></li>`).join('')}</ul>`;
         const rest = total - l.length;
@@ -437,7 +439,7 @@
             case 'quote': return `<blockquote class="tm-quote">« ${fill(o.text, ctx, p.id)} »</blockquote>${o.author ? `<p class="tm-quote-by">— ${fill(o.author, ctx, p.id + 'a')}</p>` : ''}`;
             case 'question': case 'quiz': return quizHtml(ctx, p, quizQs(ctx, p, p.kind === 'question' ? 1 : Math.max(1, Math.min(10, Number(o.n) || 3))));
             case 'person': { const q = tr.byId.get(Number(o.person)) || ctx.subject; if (!q) return null; if (isHidden(q, ctx)) return `<p class="tm-lockline">🔒 ${esc(i18n('Une personne vivante'))}</p>`;
-                return `<div class="tm-pcard">${av(ctx, q)}<div><p class="tm-pcard-n">${pname(ctx, q, true)}</p><p class="tm-muted">${esc([Tt.life(q), q.occ].filter(Boolean).join(' · '))}</p><p>${esc(Tt.story(tr, q).slice(0, 3).join(' '))}</p></div></div>`; }
+                return `<div class="tm-pcard">${av(ctx, q, 48)}<div><p class="tm-pcard-n">${pname(ctx, q, true)}</p><p class="tm-muted">${esc([Tt.life(q), q.occ].filter(Boolean).join(' · '))}</p><p>${esc(Tt.story(tr, q).slice(0, 3).join(' '))}</p></div></div>`; }
             case 'people': case 'portraits': { const r = people(p, ctx); return peopleHtml(ctx, p, r.list, r.total); }
             case 'minitree': { const q = tr.byId.get(Number(o.person)) || ctx.subject; if (!q) return null;
                 const box = x => (x ? `<span class="tm-tb${isHidden(x, ctx) ? ' is-hid' : ''}">${esc(nm(ctx, x))}<small>${isHidden(x, ctx) ? '' : esc(Tt.life(x))}</small></span>` : '<span class="tm-tb is-none">?</span>');

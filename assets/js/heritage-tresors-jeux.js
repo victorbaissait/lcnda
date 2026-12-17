@@ -18,6 +18,8 @@
         const plain = String(title).replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
         const doc = `<!doctype html><html lang="${window.LCNDA_I18N?.lang || 'fr'}"><head><meta charset="utf-8"><title>${title}</title><base href="${location.href.replace(/[^/]*$/, '')}"><style>body{margin:0;font-family:system-ui,sans-serif}${css}</style></head><body>${body}</body></html>`;
         const UI = window.LCNDA_UI;
+        const FOND = /\/\*trd-fond\*\/[\s\S]*?\/\*\/trd-fond\*\//g; // 🧩 le motif du fond du design (heritage-tresors-design.js) : « Sans le fond » le retire
+        if (UI?.openPrintDialog && FOND.test(doc)) { UI.openPrintDialog({title: plain, photos: false, ...opts, options: [...(opts.options || []), {key: 'nobg', label: i18n('Sans le fond (moins d’encre)'), checked: false}], html: c => (c.nobg ? doc.replace(FOND, '') : doc)}); return null; }
         if (UI?.openPrintDialog) { UI.openPrintDialog({title: plain, html: doc, photos: false, ...opts}); return null; }
         throw new Error(i18n('la fenêtre d’impression n’est pas prête.'));
     }
@@ -83,7 +85,7 @@
         let sel = cur.none ? null : list.find(x => x.filename === cur.file) || list[0] || null, x = cur.x ?? 50, y = cur.y ?? 40, z = cur.z ?? 1;
         const fromFace = ph => { if (!ph?.face) { x = 50; y = 35; z = 1; return; } const f = ph.face; x = Math.max(0, Math.min(100, f.x + f.w / 2)); y = Math.max(0, Math.min(100, f.y + f.h / 2)); z = Math.max(1, Math.min(4, 45 / Math.max(5, f.h))); };
         if (sel && !cur.file) fromFace(sel);
-        ext.openDialog({eyebrow: i18n('🃏 7 FAMILLES'), title: i18n('La photo de {name}', {name: T.esc(T.name(p))}), submitLabel: i18n('Garder'), body: `<div class="h-tr-7ph">
+        ext.openDialog({eyebrow: i18n('🃏 7 FAMILLES'), title: i18n('La photo de {name}', {name: T.esc(T.name(p))}), submitLabel: i18n('Enregistrer'), body: `<div class="h-tr-7ph">
             <div class="h-tr-7ph-list" role="listbox" aria-label="${T.esc(i18n('Les photos'))}">${list.map((m, k) => `<button type="button" class="h-tr-7ph-t${sel === m ? ' is-on' : ''}" data-k="${k}" title="${T.esc(m.title || '')}${m.face ? ' ' + T.esc(i18n('(visage repéré)')) : ''}"><img src="media/${encodeURIComponent(m.thumbnail || m.filename)}" alt=""></button>`).join('')}<button type="button" class="h-tr-7ph-t${sel ? '' : ' is-on'}" data-k="-1" title="${T.esc(i18n('Sans photo'))}">🚫</button></div>
             ${list.length ? '' : T.empty(i18n('Aucune photo jointe à cette fiche, ni de visage encadré sur une photo'), {hint: i18n('Ajoute-en depuis sa fiche (Médias), puis reviens ici.')})}
             <div class="h-tr-7ph-crop" data-crop tabindex="0" aria-label="${T.esc(i18n('Le cadrage : glisse pour déplacer, molette ou + et − pour zoomer'))}"></div>

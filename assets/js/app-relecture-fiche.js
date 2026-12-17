@@ -101,7 +101,7 @@
                 ${sec('supposed', '🤔', 'Supposé', 'Sans source, ou à la date approximative, estimée ou douteuse.', r.supposed, 'Rien de supposé : chaque fait a sa source.')}
                 ${sec('missing', '🕳', 'Manque', 'Ce qu’il faudrait encore trouver.', r.missing, 'Rien ne manque d’important.')}
             </div>
-            ${proofItem(detail) && !locked ? `<p class="rl-more"><button type="button" class="link-button" data-rl-proof>⚖️ ${esc(T('Peser un lien ou un fait : Dossier de preuve…'))}</button></p>` : ''}</div>`;
+            ${proofItem(detail) && !locked ? `<p class="rl-more"><button type="button" class="link-button" data-rl-proof>🔬 ${esc(T('Peser un lien ou un fait : Dossier de preuve…'))}</button></p>` : ''}</div>`;
     }
 
     /** ⚖️ « Dossier de preuve… » de la fiche (heritage-preuve.js), s'il est là */

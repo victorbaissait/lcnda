@@ -1061,6 +1061,7 @@
             const chips = fieldChips(e, f); if (chips) (el.querySelector('.investigation-item-head') || el.querySelector('.investigation-item-body'))?.insertAdjacentHTML('afterend', chips);
             if (overdue(f)) el.classList.add('enq-late');
             if (!ro) el.querySelector('.investigation-item-actions')?.insertAdjacentHTML('beforeend', `<span style="display:inline-block;width:.75rem"></span><button class="button small secondary" data-enq-fields="${it.id}">📋 ${esc(T('Champs'))}</button>`);
+            if (!ro && f.cost) window.LCNDA_EXT?.liensOutils?.budgetChip?.(el, {item_id: it.id, cost: f.cost, depot: f.depot || ''}); // 💶 Ajouter au budget, sur clic (app-liens-outils.js)
         });
         bind(page, ctx);
         resolveCotes(page);

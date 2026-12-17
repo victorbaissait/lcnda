@@ -11,8 +11,10 @@
  *  - known(texte, lang)               les mots connus d'une langue trouvés dans un texte (après « ✨ Lire l'acte »)
  *  - correct(exercice, réponse)       la correction mot à mot : {words: [{exp, got, st: ok|faux|manque|trop, hint}], ok, total, score}
  *  - glyphSvg(lettre)                 le dessin d'une lettre (SVG, trait en currentColor : suit le thème clair ou sombre)
- * L'écran est dans heritage-lecture-autrefois.js (LCNDA_EXT.readingAid). Les « vieux mots » des Trésors (ext.tresorWords)
- * et les abréviations de la lecture automatique (LCNDA_LECTURE.ABBREV) sont ajoutés à la recherche quand ils sont chargés.
+ * L'écran est dans heritage-lecture-autrefois.js (LCNDA_EXT.readingAid). Les « vieux mots » sont ici (k: 'vieux') : le trésor
+ * « 📜 Les vieux mots des actes » (ext.tresorWords) les lit, avec les formules ; un seul dictionnaire.
+ * Les abréviations de la lecture automatique (LCNDA_LECTURE.ABBREV) sont ajoutées à la recherche quand elles sont chargées.
+ *  - tresorWords()                    les mots du trésor : [mot, définition] (vieux mots, formules, « sieur »)
  */
 (function (root, factory) {
     const api = factory(root);
@@ -164,6 +166,42 @@
             ['officier public', 'l’officier d’état civil (le maire ou son adjoint), après 1792'],
             ['comparant', 'qui se présente devant l’officier ou le notaire'],
             ['a déclaré ne savoir signer', 'ne savait pas écrire son nom'],
+        ]),
+        /* ── 📖 Les vieux mots des actes (avant : la liste à part du trésor « 📜 Les vieux mots des actes », heritage-tresors-decouvrir.js ;
+         *    le trésor lit maintenant ce dictionnaire : les « vieux », les formules et « sieur ») ── */
+        ...E('vieux', 'general', [
+            ['ab intestat', 'sans testament'], ['aïeul', 'grand-père (aïeule : grand-mère)'], ['an de grâce', 'année de l’ère chrétienne'], ['affin', 'parent par alliance'],
+            ['bans', 'annonce publique d’un mariage, faite trois dimanches de suite'], ['bâtard', 'enfant né hors mariage'], ['bordier', 'petit exploitant qui tient une borde (petite ferme)'],
+            ['brassier', 'ouvrier agricole qui n’a que ses bras'], ['bourgeois', 'habitant d’une ville jouissant de droits particuliers'], ['cabaretier', 'tenancier d’un débit de boissons'],
+            ['charron', 'artisan qui fabrique roues et charrettes'], ['cens', 'redevance annuelle due au seigneur pour une terre'], ['clerc', 'employé d’un notaire, ou homme d’Église'],
+            ['colon', 'métayer, cultivateur d’une terre d’autrui'], ['compère', 'parrain (commère : marraine)'], ['consanguinité', 'parenté par le sang (empêchement au mariage, dispense à demander)'],
+            ['contrat de mariage', 'acte chez le notaire fixant les biens des époux'], ['cousin germain', 'enfant de l’oncle ou de la tante'], ['curé', 'prêtre chargé d’une paroisse'],
+            ['demeurant', 'qui habite'], ['dispense', 'autorisation de l’Église de se marier malgré un empêchement (parenté, temps de l’Avent ou du Carême)'], ['domestique', 'serviteur logé chez son maître'],
+            ['dot', 'biens apportés par l’épouse au mariage'], ['douaire', 'part des biens du mari réservée à la veuve'], ['échevin', 'magistrat municipal'], ['écuyer', 'titre de petite noblesse'],
+            ['émancipé', 'mineur rendu capable d’agir seul'], ['exposé', 'enfant abandonné (déposé à l’hospice, au tour)'], ['fermier', 'qui loue une terre contre un loyer fixe'],
+            ['fiançailles', 'promesse de mariage, souvent la veille'], ['légitimé', 'enfant reconnu par le mariage de ses parents'], ['inhumé', 'enterré'], ['journalier', 'ouvrier payé à la journée'],
+            ['laboureur', 'paysan qui possède charrue et attelage : un notable du village'], ['majeur', 'majeur de 25 ans pour se marier sans accord (avant 1792), puis 21 ans'],
+            ['manouvrier', 'ouvrier agricole qui travaille de ses mains'], ['marguillier', 'laïc chargé des biens de la paroisse'], ['métayer', 'cultivateur qui partage la récolte avec le propriétaire'],
+            ['meunier', 'qui tient le moulin'], ['mineur', 'qui n’a pas l’âge de la majorité'], ['ondoyé', 'baptisé en urgence à la naissance, sans cérémonie'], ['paroisse', 'circonscription du curé, et ses habitants'],
+            ['parrain', 'celui qui tient l’enfant au baptême'], ['marraine', 'celle qui tient l’enfant au baptême'], ['quarteron', 'quart d’une mesure ; ou un quart de cent (25)'],
+            ['recteur', 'curé (en Bretagne)'], ['relevailles', 'bénédiction de la mère après l’accouchement'], ['sabotier', 'fabricant de sabots'], ['sage-femme', 'accoucheuse'],
+            ['susdit', 'nommé plus haut (susnommé)'], ['tabellion', 'notaire seigneurial'], ['tisserand', 'qui tisse la toile'], ['tonnelier', 'fabricant de tonneaux'],
+            ['tuteur', 'qui a la garde d’un mineur orphelin (curateur : qui l’assiste)'], ['veuf', 'dont l’épouse est morte (veuve)'], ['vicaire', 'prêtre qui assiste le curé'],
+            ['vigneron', 'qui cultive la vigne'], ['an II', 'calendrier républicain : l’an I commence le 22 septembre 1792'], ['vendémiaire', '1er mois républicain (sept.-oct.)'],
+            ['brumaire', '2e mois républicain (oct.-nov.)'], ['frimaire', '3e mois républicain (nov.-déc.)'], ['nivôse', '4e mois républicain (déc.-janv.)'], ['pluviôse', '5e mois républicain (janv.-févr.)'],
+            ['ventôse', '6e mois républicain (févr.-mars)'], ['germinal', '7e mois républicain (mars-avril)'], ['floréal', '8e mois républicain (avril-mai)'], ['prairial', '9e mois républicain (mai-juin)'],
+            ['messidor', '10e mois républicain (juin-juillet)'], ['thermidor', '11e mois républicain (juillet-août)'], ['fructidor', '12e mois républicain (août-sept.)'],
+            ['décadi', '10e jour de la décade républicaine (jour de repos)'], ['témoin', 'qui assiste et signe l’acte'], ['acte de notoriété', 'acte qui remplace un acte de naissance introuvable, sur témoignages'],
+            ['tables décennales', 'index des actes d’état civil par période de dix ans'], ['mention marginale', 'note dans la marge (mariage, divorce, décès ajoutés ensuite)'],
+            ['legs', 'don par testament'], ['inventaire après décès', 'liste des biens d’un défunt, dressée par le notaire'], ['censitaire', 'qui doit le cens au seigneur'],
+            ['dîme', 'impôt (environ un dixième des récoltes) dû à l’Église'], ['taille', 'impôt direct d’Ancien Régime'], ['corvée', 'travail gratuit dû au seigneur ou au roi'],
+            ['feu fiscal', 'foyer, unité de compte pour l’impôt'], ['arpent', 'mesure de surface (environ un demi-hectare, selon les lieux)'], ['setier', 'mesure de grains (et de surface ensemencée)'],
+            ['toise', 'mesure de longueur, environ 1,95 m'], ['pied', 'environ 32,5 cm'], ['pouce', 'environ 2,7 cm'], ['aune', 'mesure de tissu, environ 1,19 m'], ['livre tournois', 'monnaie de compte : 20 sous, 240 deniers'],
+            ['sou', '1/20 de livre (ou de franc)'], ['denier', '1/12 de sou'], ['écu', 'pièce de 3 livres (puis 6)'], ['louis d’or', 'pièce d’or de 24 livres (puis 20 francs)'],
+            ['conscrit', 'jeune homme appelé au service militaire'], ['réfractaire', 'qui refuse de rejoindre l’armée'], ['mort pour la France', 'mention officielle d’un mort au service du pays'],
+            ['remplaçant', 'homme payé pour faire le service militaire à la place d’un autre'], ['matricule', 'registre militaire d’un homme (signalement, campagnes)'],
+            ['signalement', 'description physique (taille, cheveux, yeux…) d’un conscrit ou d’un voyageur'], ['passeport intérieur', 'papier exigé pour voyager en France (1792-1860 environ)'],
+            ['livret ouvrier', 'carnet obligatoire de l’ouvrier, visé par ses patrons'], ['sieur', 'monsieur']
         ]),
     ];
     const KINDS = {mot: `📖 ${i18n('Mots des actes')}`, formule: `📜 ${i18n('Formules')}`, abrev: `✂️ ${i18n('Abréviations')}`, mois: `📅 ${i18n('Mois')}`, nombre: `🔢 ${i18n('Nombres et âges')}`, parente: `👪 ${i18n('Parenté')}`, metier: `🔨 ${i18n('Métiers')}`, vieux: `📖 ${i18n('Vieux mots')}`};
@@ -395,8 +433,8 @@
     /* ═════════ La recherche ═════════ */
     /** les entrées en plus quand elles sont chargées : vieux mots des Trésors, abréviations de la lecture automatique */
     function extraEntries() {
-        const out = [], W = root?.LCNDA_EXT?.tresorWords?.WORDS || [], AB = root?.LCNDA_LECTURE?.ABBREV || {};
-        W.forEach(([t, d]) => out.push({t, d, k: 'vieux', a: 'general', ex: '', src: i18n('Trésors'), lang: 'fr'}));
+        // (les « vieux mots » du trésor sont maintenant dans ENTRIES, plus haut : le trésor lit ce dictionnaire, un seul pour tout)
+        const out = [], AB = root?.LCNDA_LECTURE?.ABBREV || {};
         Object.entries(AB).forEach(([t, d]) => { if (t.length > 1) out.push({t: `${t}.`, d, k: 'abrev', a: 'recensement', ex: '', src: 'lecture automatique', lang: 'fr'}); });
         // mots en plus d'autres modules (ex. vocabulaire latin du Wiktionnaire : heritage-telech-d.js) ; ceux des fichiers de langue passent avant
         (root?.LCNDA_EXT?.aideExtraEntries || []).forEach(e => { if (e && e.t && e.d && e.lang) out.push({ex: '', alt: [], tr: [], ...e, a: ACTE_OF(e.a)}); });
@@ -523,7 +561,20 @@
         return out;
     }
 
-    const api = {fold, ENTRIES, KINDS, ACTES, G, glyphSvg, glyphs, parseExercise, correct, tokens, search, counts, langCounts, known, abbrevs, allEntries, allLetters, allExercises,
+    /** 📜 les mots du trésor « Les vieux mots des actes » (heritage-tresors-decouvrir.js), pris ici : [mot, définition].
+     *  Les « vieux mots », les formules (sans les « … » ; « baptisé(e) » → « baptisé ») et « sieur » ; chaque forme une seule fois. */
+    let tresorCache = null;
+    function tresorWords() {
+        if (tresorCache) return tresorCache;
+        const out = [], seen = new Set();
+        ENTRIES.filter(e => e.lang === 'fr' && (e.k === 'vieux' || e.k === 'formule')).forEach(e => String(e.t).split(/\s*,\s*/).forEach(t => {
+            t = t.replace(/\((e|s|e?s)\)/g, '').replace(/\s+/g, ' ').trim();
+            if (!t || t.includes('…') || t.length < 2) return;
+            const k = fold(t); if (seen.has(k)) return; seen.add(k); out.push([t, e.d]);
+        }));
+        return (tresorCache = out);
+    }
+    const api = {fold, ENTRIES, KINDS, tresorWords, ACTES, G, glyphSvg, glyphs, parseExercise, correct, tokens, search, counts, langCounts, known, abbrevs, allEntries, allLetters, allExercises,
         langs, langOf, langForOcr, translitOf, _reset: () => { mergedCache = null; langCache = null; glyphCache = null; nodeLangs = null; }};
     // LETTERS et EXERCISES : relus à chaque fois (les langues s'ajoutent en chargeant leur fichier)
     Object.defineProperty(api, 'LETTERS', {get: allLetters, enumerable: true});

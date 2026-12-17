@@ -74,12 +74,12 @@
     const once = (key, fn) => { if (inflight.has(key)) return inflight.get(key); const p = Promise.resolve().then(fn).finally(() => inflight.delete(key)); inflight.set(key, p); return p; };
     function openFor(q) { return once('for:' + JSON.stringify(q), () => openForNow(q)); }
     async function openForNow(q) {
-        if (RO()) { toast('Lecture seule : les dossiers de preuve se consultent dans Listes → « ⚖️ Dossiers de preuve ».'); return; }
+        if (RO()) { toast('Lecture seule : les dossiers de preuve se consultent dans Listes → « 🔬 Dossiers de preuve ».'); return; }
         let f; try { f = await get('find', q); } catch (e) { toast(e.message, 'error'); return; }
         if (f.case) return openCase(f.case.id);
         let r; try { r = await write('save_case', {...q, question: f.question}); } catch (e) { toast(e.message, 'error'); return; }
         const id = r.case.id;
-        undo(i18n('⚖️ Dossier de preuve ouvert : « {nm} »', {nm: r.case.question}), {undo: async () => { await write('delete_case', {id}); document.querySelector(`dialog [data-pv-case="${id}"]`)?.closest('dialog')?.close(); changed(); }});
+        undo(i18n('🔬 Dossier de preuve ouvert : « {nm} »', {nm: r.case.question}), {undo: async () => { await write('delete_case', {id}); document.querySelector(`dialog [data-pv-case="${id}"]`)?.closest('dialog')?.close(); changed(); }});
         changed();
         return openCase(id);
     }
@@ -88,7 +88,7 @@
     async function openCase(id) {
         if (!ext.openDialog) return;
         const ro = RO();
-        const dlg = ext.openDialog({eyebrow: '⚖️ DOSSIER DE PREUVE', title: 'Dossier de preuve', wide: true, submitLabel: 'Fermer', onSubmit: () => true,
+        const dlg = ext.openDialog({eyebrow: '🔬 DOSSIER DE PREUVE', title: 'Dossier de preuve', wide: true, submitLabel: 'Fermer', onSubmit: () => true,
             onDelete: ro ? null : async () => { const c = view.c; if (!c) return true; await write('delete_case', {id}); undo(i18n('🗑 Dossier supprimé : « {nm} »', {nm: c.question}), {undo: async () => { await write('restore_case', {id}); changed(); }}); changed(); return true; },
             body: `<div class="pv-case" data-pv-case="${Number(id)}">${UI().spinner ? UI().spinner('J’ouvre le dossier…') : '…'}</div>`});
         const box = dlg?.querySelector('[data-pv-case]'); if (!box) return;
@@ -112,7 +112,7 @@
             ${kind === 'research' ? '<button type="button" class="link-button" data-pv-journal>↗ Journal des recherches</button>' : ''}</section>`;
         const paint = () => {
             const c = view.c; if (!box.isConnected || !c) return;
-            const h = dlg.querySelector('.modal-head h2'); if (h) h.textContent = `${SUBJ[c.subject]?.[0] || '⚖️'} ${SUBJ[c.subject]?.[1] || 'Dossier de preuve'}`;
+            const h = dlg.querySelector('.modal-head h2'); if (h) h.textContent = `${SUBJ[c.subject]?.[0] || '🔬'} ${SUBJ[c.subject]?.[1] || 'Dossier de preuve'}`;
             const by = k => c.items.filter(i => i.kind === k);
             const open = by('conflict').filter(i => !i.resolution).length;
             box.innerHTML = `<div class="pv-top">
@@ -128,6 +128,7 @@
               <details class="pv-guide"><summary>💡 Comment raisonner ? (5 étapes)</summary><p>${esc(GUIDE_INTRO)}</p><ol>${GUIDE.map(([i, t, d]) => `<li><b>${i} ${esc(t)}</b> — ${esc(d)}</li>`).join('')}</ol>
                 <p class="ui-hint">Un indice <b>direct</b> : ${esc(EVID.direct[1])} ; <b>indirect</b> : ${esc(EVID.indirect[1])} ; <b>négatif</b> : ${esc(EVID.negative[1])}. Une source <b>originale</b> : ${esc(QUAL.original[1])} ; <b>dérivée</b> : ${esc(QUAL.derived[1])} ; <b>écrite par un auteur</b> : ${esc(QUAL.authored[1])}.</p></details>`;
             UI().scan?.(box);
+            try { ext.liensOutils?.proofSlot?.(box, c.id); } catch (_) {} // 🤔 venu d'une hypothèse (app-liens-outils.js)
         };
         try { await load(); paint(); } catch (e) { box.innerHTML = UI().notice ? UI().notice('error', e.message) : esc(e.message); return; }
         const reload = async () => { await load(); paint(); };
@@ -148,7 +149,7 @@
             if (b.dataset.pvCert && b.dataset.pvCert !== view.c.certainty) {
                 const prev = view.c.certainty, now = b.dataset.pvCert;
                 try { await write('save_case', {id, certainty: now}); } catch (err) { toast(err.message, 'error'); return; }
-                undo(i18n('⚖️ Certitude : {nm}', {nm: i18n(CERT[now][0])}), {undo: async () => { await write('save_case', {id, certainty: prev}); if (box.isConnected) await reload(); changed(); }, redo: async () => { await write('save_case', {id, certainty: now}); if (box.isConnected) await reload(); changed(); }});
+                undo(i18n('🔬 Certitude : {nm}', {nm: i18n(CERT[now][0])}), {undo: async () => { await write('save_case', {id, certainty: prev}); if (box.isConnected) await reload(); changed(); }, redo: async () => { await write('save_case', {id, certainty: now}); if (box.isConnected) await reload(); changed(); }});
                 await reload(); changed(); return;
             }
             if (b.dataset.pvAdd) { itemDialog(view.c, b.dataset.pvAdd, null, reload); return; }
@@ -176,7 +177,7 @@
         const pkKind = kind === 'research' ? 'digest' : 'citation,source';
         const field = PK().pickerField ? PK().pickerField({name: 'pv_ref', hiddenName: false, kind: pkKind, inline: true, value: val, allowCreate: false}) : '';
         const title = it ? 'Modifier' : kind === 'research' ? 'Nouvelle recherche' : kind === 'conflict' ? 'Nouveau désaccord' : kind === 'for' ? 'Nouvel indice pour' : 'Nouvel indice contre';
-        const dlg = ext.openDialog({eyebrow: `⚖️ ${c.question}`, title, submitLabel: it ? 'Enregistrer' : kind === 'research' ? 'Ajouter la recherche' : kind === 'conflict' ? 'Ajouter le désaccord' : 'Ajouter l’indice',
+        const dlg = ext.openDialog({eyebrow: `🔬 ${c.question}`, title, submitLabel: it ? 'Enregistrer' : kind === 'research' ? 'Ajouter la recherche' : kind === 'conflict' ? 'Ajouter le désaccord' : 'Ajouter l’indice',
             body: `<div class="pv-form">
                 ${isEv ? `<div class="segmented pv-side" role="radiogroup" aria-label="Pour ou contre"><button type="button" data-pv-side="for" class="${kind === 'for' ? 'is-active' : ''}">👍 Pour</button><button type="button" data-pv-side="against" class="${kind === 'against' ? 'is-active' : ''}">👎 Contre</button></div><input type="hidden" name="kind" value="${kind}">` : `<input type="hidden" name="kind" value="${kind}">`}
                 <label><span class="pk-lab">${kind === 'research' ? 'Ce qui a été cherché, et le résultat' : kind === 'conflict' ? 'Le désaccord' : 'L’indice'}</span><textarea name="text" rows="3" maxlength="4000" placeholder="${kind === 'research' ? 'Registres de Naves 1780-1790 : pas de baptême de Jean' : kind === 'conflict' ? 'Le baptême dit 1784, le décès donne 70 ans en 1850' : 'Le baptême nomme « Pierre Martin, laboureur » comme père'}">${esc(it?.text || '')}</textarea></label>
@@ -269,8 +270,8 @@
             {subject: 'other', ico: '❓', text: 'Une autre question…'},
         ];
         const cases = mine.cases || [];
-        const dlg = ext.openDialog({eyebrow: '⚖️ DOSSIER DE PREUVE', title: i18n('Quelle question pour {nm} ?', {nm: name}), submitLabel: 'Fermer', onSubmit: () => true,
-            body: `${cases.length ? `<span class="pk-lab">Ses dossiers</span><ul class="pv-choose">${cases.map(x => `<li><button type="button" class="pv-choose-btn" data-pv-go-case="${x.id}"><span aria-hidden="true">${SUBJ[x.subject]?.[0] || '⚖️'}</span><span>${esc(x.question)}</span>${certBadge(x.certainty)}</button></li>`).join('')}</ul>` : ''}
+        const dlg = ext.openDialog({eyebrow: '🔬 DOSSIER DE PREUVE', title: i18n('Quelle question pour {nm} ?', {nm: name}), submitLabel: 'Fermer', onSubmit: () => true,
+            body: `${cases.length ? `<span class="pk-lab">Ses dossiers</span><ul class="pv-choose">${cases.map(x => `<li><button type="button" class="pv-choose-btn" data-pv-go-case="${x.id}"><span aria-hidden="true">${SUBJ[x.subject]?.[0] || '🔬'}</span><span>${esc(x.question)}</span>${certBadge(x.certainty)}</button></li>`).join('')}</ul>` : ''}
                 <span class="pk-lab">${cases.length ? 'Ou une nouvelle question' : 'Une question'}</span><ul class="pv-choose">${opts.map((o, i) => `<li><button type="button" class="pv-choose-btn" data-pv-go="${i}"><span aria-hidden="true">${o.ico}</span><span>${esc(o.text)}</span>${o.extra || ''}</button></li>`).join('')}</ul>
                 <p class="ui-hint">Un dossier de preuve rassemble ce qui dit « oui » et ce qui dit « non », puis ta conclusion. Pour un lien parent-enfant, il compte dans la 🛡 solidité du lien.</p>`});
         dlg?.addEventListener('click', async e => {
@@ -299,7 +300,7 @@
             const l = d.link, manual = l.manual ? l.level : '';
             box.innerHTML = `<p class="pv-link-now">${solBadge(l.level)} <span>${esc(l.why)}</span></p>
                 ${l.relation ? `<p class="ui-hint">${i18n('Lien noté « {rel} » sur la fiche (pas biologique).', {rel: esc(l.relation)})}</p>` : ''}
-                <div class="pv-link-acts"><button type="button" class="button small" data-pv-link-case>⚖️ ${l.case_id ? 'Ouvrir le dossier de preuve' : 'Ouvrir un dossier de preuve'}</button>${ext.ouChercher ? `<button type="button" class="button small secondary" data-pv-ouc="${d.child.id}">🌍 Où chercher ?</button>` : ''}</div>
+                <div class="pv-link-acts"><button type="button" class="button small" data-pv-link-case>🔬 ${l.case_id ? 'Ouvrir le dossier de preuve' : 'Ouvrir un dossier de preuve'}</button>${ext.ouChercher ? `<button type="button" class="button small secondary" data-pv-ouc="${d.child.id}">🌍 Où chercher ?</button>` : ''}</div>
                 ${l.code === 'case' ? '<p class="ui-hint">Le dossier de preuve passe devant le calcul et le choix à la main.</p>' : `<fieldset class="pv-fs"><legend>Choisir à la main</legend><div class="pv-radios">${[['', 'Calculé par l’app', 'd’après les sources'], ['proved', 'Prouvé', ''], ['probable', 'Probable', ''], ['supposed', 'Supposé', ''], ['unsourced', 'Sans source', '']].map(([k, t, h]) => `<label class="pv-radio"><input type="radio" name="pv_manual" value="${k}" ${manual === k ? 'checked' : ''} ${ro ? 'disabled' : ''}><span><b>${esc(t)}</b>${h ? `<small>${esc(h)}</small>` : ''}</span></label>`).join('')}</div></fieldset>`}
                 <details class="pv-guide"><summary>Les règles, en clair</summary><ul>${(RULES.rules || []).map(([k, t, w]) => `<li>${solBadge(k)} ${esc(w)}</li>`).join('')}</ul><p class="ui-hint">Rien n’est changé dans ta base : c’est seulement un repère.</p></details>`;
         };
@@ -337,7 +338,7 @@
     ext.afterPerson = ext.afterPerson || [];
     ext.afterPerson.push(detail => { const p = detail?.person; if (!p?.id || p.kind === 'animal') return; decorateFiche(Number(p.id)); });
     ext.personMoreItems = ext.personMoreItems || [];
-    ext.personMoreItems.push(detail => { const p = detail?.person; if (!p?.id || p.kind === 'animal') return null; return {icon: '⚖️', label: 'Dossier de preuve…', run: () => chooseQuestion(Number(p.id))}; });
+    ext.personMoreItems.push(detail => { const p = detail?.person; if (!p?.id || p.kind === 'animal') return null; return {icon: '🔬', label: 'Dossier de preuve…', run: () => chooseQuestion(Number(p.id))}; });
     document.addEventListener('click', e => {
         const b = e.target.closest?.('[data-pv-sol]'); if (!b) return;
         e.preventDefault(); e.stopPropagation();
@@ -413,10 +414,10 @@
         e.preventDefault(); e.stopPropagation();
         const items = [];
         links.forEach(l => {
-            items.push({icon: '⚖️', label: (el(name(l.parent)) ? i18n('Dossier de preuve : {nm} → enfant d’{par}', {nm: name(l.child), par: name(l.parent)}) : i18n('Dossier de preuve : {nm} → enfant de {par}', {nm: name(l.child), par: name(l.parent)})), run: () => openFor({subject: 'parent', person_id: l.child, related_id: l.parent})});
+            items.push({icon: '🔬', label: (el(name(l.parent)) ? i18n('Dossier de preuve : {nm} → enfant d’{par}', {nm: name(l.child), par: name(l.parent)}) : i18n('Dossier de preuve : {nm} → enfant de {par}', {nm: name(l.child), par: name(l.parent)})), run: () => openFor({subject: 'parent', person_id: l.child, related_id: l.parent})});
             items.push({icon: '🛡', label: (el(name(l.parent)) ? i18n('Solidité du lien : {nm}, enfant d’{par}', {nm: name(l.child), par: name(l.parent)}) : i18n('Solidité du lien : {nm}, enfant de {par}', {nm: name(l.child), par: name(l.parent)})), run: () => openLink(l.child, l.parent)});
         });
-        if (card) { if (items.length) items.push('-'); items.push({icon: '↗', label: 'Ouvrir la fiche', run: () => A().openPersonById?.(Number(card.dataset.treePerson))}); items.push({icon: '⚖️', label: 'Autre question (dossier de preuve)…', run: () => chooseQuestion(Number(card.dataset.treePerson))}); }
+        if (card) { if (items.length) items.push('-'); items.push({icon: '↗', label: 'Ouvrir la fiche', run: () => A().openPersonById?.(Number(card.dataset.treePerson))}); items.push({icon: '🔬', label: 'Autre question (dossier de preuve)…', run: () => chooseQuestion(Number(card.dataset.treePerson))}); }
         UI().contextMenu(e, items, {title: card ? name(Number(card.dataset.treePerson)) : 'Lien'});
     }, true);
 
@@ -424,7 +425,7 @@
     const cache = {cases: null, frag: null};
     ext.lists.proof_cases = async token => {
         const ws = document.getElementById('workspace');
-        ws.innerHTML = `<section class="page pv-page">${UI().pageHeader({where: 'Listes · Recherche et organisation', icon: '⚖️', title: 'Dossiers de preuve',
+        ws.innerHTML = `<section class="page pv-page">${UI().pageHeader({where: 'Listes · Recherche et organisation', icon: '🔬', title: 'Dossiers de preuve',
             help: 'Une question (« Jean est-il bien le fils de Pierre ? »), ce qui dit oui, ce qui dit non, les recherches faites, puis ta conclusion et ton niveau de certitude.',
             primary: RO() ? '' : '<button type="button" class="button" data-pv-new>＋ Nouveau dossier de preuve</button>', actions: ['<button type="button" class="button secondary" data-pv-to-frag>🛡 Branches fragiles</button>']})}
             <div data-pv-bar></div><div data-pv-list>${UI().spinner ? UI().spinner('Je lis les dossiers…') : '…'}</div><div data-pv-more></div></section>`;
@@ -433,7 +434,7 @@
         let d; try { d = cache.cases = await get('list'); } catch (e) { ws.querySelector('[data-pv-list]').innerHTML = UI().notice ? UI().notice('error', e.message) : esc(e.message); return; }
         if (token !== S().workspaceToken) return;
         const list = ws.querySelector('[data-pv-list]'), more = ws.querySelector('[data-pv-more]');
-        if (!d.items.length) { list.innerHTML = A().emptyState({icon: '⚖️', text: 'Aucun dossier de preuve', hint: 'Ouvre-en un depuis une fiche (⋯ → « ⚖️ Dossier de preuve… »), en cliquant la pastille 🛡 d’un parent, ou par un clic droit dans un arbre.', action: RO() ? null : {label: '＋ Nouveau dossier de preuve', attrs: 'data-empty-click="[data-pv-new]"'}}); return; }
+        if (!d.items.length) { list.innerHTML = A().emptyState({icon: '🔬', text: 'Aucun dossier de preuve', hint: 'Ouvre-en un depuis une fiche (⋯ → « 🔬 Dossier de preuve… »), en cliquant la pastille 🛡 d’un parent, ou par un clic droit dans un arbre.', action: RO() ? null : {label: '＋ Nouveau dossier de preuve', attrs: 'data-empty-click="[data-pv-new]"'}}); return; }
         const c = d.counts;
         let shown = 40;
         const bar = UI().listBar({key: 'listes:proof_cases', search: {placeholder: 'Chercher… (ex. Martin, baptême)'},
@@ -458,7 +459,7 @@
             list.innerHTML = l.length ? UI().itemsHtml(st.view, part.map(x => {
                 const l1 = [nm(x.person), x.related ? nm(x.related) : ''].filter(Boolean).join(x.subject === 'parent' ? ' → enfant de ' : ' · ');
                 const l2 = [`👍 ${x.n_for}`, `👎 ${x.n_against}`, x.n_research ? `🔍 ${plural(x.n_research, 'recherche')}` : '', x.n_open ? `⚡ ${plural(x.n_open, 'désaccord à résoudre', 'désaccords à résoudre')}` : '', x.conclusion ? '✍ conclusion écrite' : ''].filter(Boolean).join(' · ');
-                return {thumb: `<span class="ui-card-ico" aria-hidden="true">${SUBJ[x.subject]?.[0] || '⚖️'}</span>`, name: x.question, open: `data-pv-open="${x.id}"`, attrs: `data-pv-row="${x.id}"`,
+                return {thumb: `<span class="ui-card-ico" aria-hidden="true">${SUBJ[x.subject]?.[0] || '🔬'}</span>`, name: x.question, open: `data-pv-open="${x.id}"`, attrs: `data-pv-row="${x.id}"`,
                     lines: cards ? [l1, l2] : [{html: `${certBadge(x.certainty)} ${esc(l1)}`}, l2],
                     badges: cards ? [{text: CERT[x.certainty][0], kind: CERT[x.certainty][1]}] : [], when: x.updated_at, whenLabel: 'Modifié',
                     actions: `<button type="button" class="button small secondary" data-pv-open="${x.id}">Ouvrir</button>`};
@@ -486,7 +487,7 @@
         const ws = document.getElementById('workspace');
         ws.innerHTML = `<section class="page pv-frag">${UI().pageHeader({where: 'Listes · Recherche et organisation', icon: '🛡', title: 'Branches fragiles',
             help: 'Tes ancêtres (numéros Sosa) dont le lien avec leur enfant n’est pas encore appuyé sur une source : supposé, sans source ou réfuté. Les plus proches de toi d’abord.',
-            primary: '<button type="button" class="button secondary" data-pv-rules>🛡 Les règles</button>', actions: [ext.ouChercher ? '<button type="button" class="button secondary" data-pv-walls>🧩 Murs de brique</button>' : '', '<button type="button" class="button secondary" data-pv-to-cases>⚖️ Dossiers de preuve</button>']})}
+            primary: '<button type="button" class="button secondary" data-pv-rules>🛡 Les règles</button>', actions: [ext.ouChercher ? '<button type="button" class="button secondary" data-pv-walls>🧱 Je bloque ici</button>' : '', '<button type="button" class="button secondary" data-pv-to-cases>🔬 Dossiers de preuve</button>']})}
             <div data-pv-counts></div><div data-pv-bar></div><div data-pv-list>${UI().spinner ? UI().spinner('Je pèse chaque lien…') : '…'}</div><div data-pv-more></div></section>`;
         ws.querySelector('[data-pv-walls]')?.addEventListener('click', () => ext.ouChercher.openPerson(0, 'murs'));
         ws.querySelector('[data-pv-to-cases]').addEventListener('click', () => { S().listType = 'proof_cases'; A().renderSidebar?.(); A().renderList?.(); });
@@ -523,7 +524,7 @@
                 return {thumb: avatarOf(x.parent), name: `${nm(x.parent)}${x.parent.years ? ` (${x.parent.years})` : ''}`, open: `data-pv-link-open="${x.child_id}:${x.parent_id}"`, openLabel: 'Pourquoi ?', attrs: `data-pv-frow="${x.child_id}:${x.parent_id}"`,
                     lines: cards ? [l1, x.why] : [{html: `${solBadge(x.level)} ${esc(l1)}`}, x.why],
                     badges: cards ? [{text: `Sosa ${x.sosa}`, kind: 'sosa'}, {text: SOL[x.level][0], kind: SOL[x.level][1]}] : [],
-                    actions: `<button type="button" class="button small secondary" data-pv-frag-case="${x.child_id}:${x.parent_id}">⚖️ Dossier</button>${ext.ouChercher ? `<button type="button" class="button small secondary" data-pv-ouc="${x.child_id}">🌍 Où chercher ?</button>` : ''}`};
+                    actions: `<button type="button" class="button small secondary" data-pv-frag-case="${x.child_id}:${x.parent_id}">🔬 Dossier</button>${ext.ouChercher ? `<button type="button" class="button small secondary" data-pv-ouc="${x.child_id}">🌍 Où chercher ?</button>` : ''}`};
             })) : A().emptyState({icon: '🔍', text: 'Aucun lien ne correspond', hint: 'Retire un filtre ou change la recherche.'});
             more.innerHTML = '';
             if (l.length > shown && UI().moreButton) more.appendChild(UI().moreButton({remaining: l.length - shown, step: 40, onClick: () => { shown += 40; paint(); }}));
@@ -539,7 +540,7 @@
         const row = e.target.closest?.('[data-pv-frow]'); if (!row || e.shiftKey || !UI().contextMenu) return;
         const [c, p] = row.dataset.pvFrow.split(':').map(Number), x = cache.frag?.items.find(i => i.child_id === c && i.parent_id === p); if (!x) return;
         e.preventDefault(); e.stopPropagation();
-        UI().contextMenu(e, [{icon: '↗', label: 'Pourquoi ce niveau ?', run: () => openLink(c, p)}, {icon: '⚖️', label: 'Dossier de preuve', run: () => x.case_id ? openCase(x.case_id) : openFor({subject: 'parent', person_id: c, related_id: p})},
+        UI().contextMenu(e, [{icon: '↗', label: 'Pourquoi ce niveau ?', run: () => openLink(c, p)}, {icon: '🔬', label: 'Dossier de preuve', run: () => x.case_id ? openCase(x.case_id) : openFor({subject: 'parent', person_id: c, related_id: p})},
             ...(ext.ouChercher ? [{icon: '🌍', label: i18n('Où chercher ? ({nm})', {nm: nm(x.child)}), run: () => ext.ouChercher.openPerson(c)}] : []), '-', {icon: '↗', label: i18n('Fiche de {nm}', {nm: nm(x.parent)}), run: () => A().openPersonById?.(p)}, {icon: '↗', label: i18n('Fiche de {nm}', {nm: nm(x.child)}), run: () => A().openPersonById?.(c)}], {title: nm(x.parent)});
     }, true);
     async function rulesDialog() {

@@ -188,7 +188,7 @@
     }
     function nameLetter(plug, rect) {
         const word = (() => { const W = ext.txAides?.wordAt; return W ? W(plug.area.value, plug.area.selectionStart).w : ''; })();
-        ext.openDialog({eyebrow: i18n('CE SCRIBE'), title: `✍️ ${i18n('Lettre de référence')}`, submitLabel: i18n('Garder'),
+        ext.openDialog({eyebrow: i18n('CE SCRIBE'), title: `✍️ ${i18n('Lettre de référence')}`, submitLabel: i18n('Enregistrer'),
             body: `<label class="ap2-f"><span>${esc(i18n('Quelle lettre (ou ligature) ?'))}</span><input name="label" maxlength="40" required value="" placeholder="s" spellcheck="false" data-ap2-lname></label>
                 <div class="ap2-chips">${SUGG.map(s => `<button type="button" class="button small secondary" data-ap2-sugg="${esc(s)}" data-i18n-off>${esc(s)}</button>`).join('')}</div>
                 <p class="ui-hint">${esc(i18n('Gardée avec cet acte et montrée pour toute la main du registre.'))}${word ? ` ${esc(i18n('Mot sous le curseur : « {w} ».', {w: word}))}` : ''}</p>`,
@@ -252,7 +252,7 @@
     function openSummary(plug) {
         const s = plug.t.data.summary || {}, F = [['who', 'Qui', 'Jean MAZAUD, fils de Pierre et de Marie LACOMBE'], ['what', 'Quoi', 'baptême'], ['when', 'Quand', '12 novembre 1787'], ['where', 'Où', 'Treignac']];
         let ai = s.from === 'ai' ? {model: s.model || ''} : null;
-        ext.openDialog({eyebrow: i18n('RÉSUMÉ'), title: `🧾 ${i18n('Résumé de l’acte')}`, submitLabel: i18n('Garder'),
+        ext.openDialog({eyebrow: i18n('RÉSUMÉ'), title: `🧾 ${i18n('Résumé de l’acte')}`, submitLabel: i18n('Enregistrer'),
             body: `<div class="ap2-sum-form">${F.map(([k, l, ph]) => `<label class="ap2-f"><span>${esc(i18n(l))}</span><input data-ap2-sum="${k}" maxlength="240" value="${esc(s[k] || '')}" placeholder="${esc(ph)}" data-i18n-off></label>`).join('')}</div>
                 <div class="ap2-sum-ai"><button type="button" class="button small secondary" data-ap2-sumai>🤖 ${esc(i18n('Proposer'))}</button><span class="ui-hint">${esc(i18n('Avec l’IA de cet ordinateur (Ollama), si elle est lancée ; rien ne part sur Internet. Relis avant de garder.'))}</span></div>
                 <div data-ap2-summsg></div>`,
@@ -392,7 +392,7 @@
     function openGoal(plug) {
         const g = goalGet(), reg = plug.t.data.reg?.register || plug.reg?.title || '';
         let unit = g.unit;
-        ext.openDialog({eyebrow: i18n('PETITES SÉANCES'), title: `🎯 ${i18n('Petit objectif du jour')}`, submitLabel: i18n('Garder'),
+        ext.openDialog({eyebrow: i18n('PETITES SÉANCES'), title: `🎯 ${i18n('Petit objectif du jour')}`, submitLabel: i18n('Enregistrer'),
             body: `<label class="ui-toggle"><input type="checkbox" data-ap2-gon ${g.on ? 'checked' : ''}><i></i>${esc(i18n('Un petit objectif chaque jour'))}</label>
                 <div class="ap2-goal-row"><input type="number" min="1" max="50" value="${g.n}" data-ap2-gn aria-label="${esc(i18n('Combien'))}">
                 ${UI().segmented ? UI().segmented({label: i18n('Quoi'), items: [['line', i18n('ligne(s)')], ['act', i18n('acte(s) relu(s) ou fini(s)')]].map(([k, l]) => ({on: k === unit, attrs: `data-ap2-unit="${k}"`, html: esc(l)}))}) : ''} <span>${esc(i18n('par jour'))}</span></div>

@@ -207,6 +207,7 @@
         'genealogie-settings-unsent', // la file d'envoi des réglages vers la base (app.js) : interne
         'genealogie-artist-keys', // 🔑 secrets : jeton Discogs, clé TMDb (heritage-artist-import.js)
         'genealogie-research-clock', 'genealogie-research-history', 'genealogie-atelier-wordbase', // le temps passé, l'historique des recherches, les mots du jour : des données
+        'genealogie-succ-chrono', 'genealogie-pomodoro', // ⏱ le chronomètre des Successions en marche, 🍅 le Pomodoro en cours et son temps du jour : passager
         'genealogie-goose-games-v1', 'genealogie-goose-active-v1', // les parties en cours du jeu de l'oie : des données
         'genealogie-jeux-memory-records', // 🏆 les meilleurs scores du Memory : des données (gardés dans la base, pas dans un ensemble de réglages)
         'genealogie-jeux-plateau-records', 'genealogie-jeux-palmares', // 🏆 les records des jeux, le palmarès des joueurs (sur cet ordinateur seulement) : des données
@@ -1024,24 +1025,14 @@
         const row = (y, w, a) => { const x = a === 'center' ? (16 - w) / 2 : a === 'right' ? 16 - w : 0; return `<rect x="${x}" y="${y}" width="${w}" height="1.6"/>`; };
         return `<svg viewBox="0 0 16 14" width="16" height="14" aria-hidden="true" fill="currentColor">${[0, 4, 8].map((y, i) => row(y, j ? 16 : [16, 11, 14][i], la === 'all' ? 'left' : la)).join('')}${row(12, la === 'all' ? 16 : 9, la === 'all' ? 'left' : la)}</svg>`; };
     /* Ω Glyphes : les caractères qu'on n'a pas sur le clavier, rangés par usage (la typo française et la généalogie d'abord), puis les blocs Unicode */
-    const RT_GLYPH_SETS = [
-        ['fr', 'Typographie française', '« » ‹ › “ ” ‘ ’ „ ‚ — – ‑ … · • ‧ ′ ″ ‰ № § ¶ † ‡ ° ª º ¹ ² ³ ᵉ ʳ ᵈ ˢ ᵐ ⁿ ¿ ¡ \u202F \u00A0 \u2009 \u00AD'],
-        ['genea', 'Généalogie', '° ⚭ ∞ ⚮ ⚯ † ✝ ✞ ⚰ ⚱ ♂ ♀ ⚥ ~ ≈ ? ⁂ ⚔ ✠ ⚜ ✡ ☪ ☦ ⌂ ✉ ☩ ♰ ♱ ⚓ ⚒ ✿ ❀ ☙ ❧ ❦'],
-        ['accents', 'Lettres accentuées', 'À Â Ä Æ Ç É È Ê Ë Î Ï Ô Ö Œ Ù Û Ü Ÿ à â ä æ ç é è ê ë î ï ô ö œ ù û ü ÿ Á Í Ó Ú Ñ á í ó ú ñ Ã Õ ã õ Å å Ø ø ß Ł ł Ś ś Ź ź Ż ż Č č Š š Ž ž Ř ř Ě ě Ő ő Ű ű'],
-        ['lig', 'Ligatures et formes', 'ﬀ ﬁ ﬂ ﬃ ﬄ ﬅ ﬆ Œ œ Æ æ ſ ꝛ ꝑ ꝓ ꝗ ꝯ ꝰ ⁊ ꞇ ȝ þ ð Þ Ð'],
-        ['money', 'Monnaies et chiffres', '€ £ $ ¢ ¥ ₣ ₤ ₶ ₺ ₹ ₽ ½ ⅓ ⅔ ¼ ¾ ⅛ ⅜ ⅝ ⅞ ⁰ ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ Ⅰ Ⅱ Ⅲ Ⅳ Ⅴ Ⅵ Ⅶ Ⅷ Ⅸ Ⅹ Ⅺ Ⅻ Ⅼ Ⅽ Ⅾ Ⅿ'],
-        ['sym', 'Symboles', '© ® ™ ℗ ℠ ✓ ✔ ✗ ✘ ★ ☆ ✦ ✧ ❖ ◆ ◇ ■ □ ▲ △ ● ○ ◉ ♠ ♣ ♥ ♦ ♪ ♫ ☀ ☁ ☂ ☎ ✂ ✎ ✍ ⌘ ⌥ ⇧ ⏎ ⚑ ⚐ ☐ ☑ ☒'],
-        ['arrows', 'Flèches', '← ↑ → ↓ ↔ ↕ ↖ ↗ ↘ ↙ ⇐ ⇑ ⇒ ⇓ ⇔ ⇕ ➔ ➜ ➝ ➞ ➟ ➠ ➡ ⟵ ⟶ ⟷ ↩ ↪ ↺ ↻ ⤴ ⤵'],
-        ['math', 'Mathématiques', '± × ÷ − ≠ ≤ ≥ ≈ ≡ ∞ √ ∑ ∏ ∫ ∂ ∆ ∇ ∈ ∉ ∩ ∪ ⊂ ⊃ ∀ ∃ ∅ ¬ ∧ ∨ ∴ ∵ ∝ ° ′ ″ ‰ µ π Ω'],
-        ['greek', 'Grec', 'Α Β Γ Δ Ε Ζ Η Θ Ι Κ Λ Μ Ν Ξ Ο Π Ρ Σ Τ Υ Φ Χ Ψ Ω α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ ς τ υ φ χ ψ ω'],
-        ['u:0x00A0:0x00FF', 'Unicode : Latin-1', ''], ['u:0x0100:0x017F', 'Unicode : Latin étendu A', ''], ['u:0x0180:0x024F', 'Unicode : Latin étendu B', ''], ['u:0x0370:0x03FF', 'Unicode : grec', ''], ['u:0x0400:0x04FF', 'Unicode : cyrillique', ''],
-        ['u:0x0590:0x05FF', 'Unicode : hébreu', ''], ['u:0x2000:0x206F', 'Unicode : ponctuation', ''], ['u:0x2070:0x209F', 'Unicode : exposants et indices', ''], ['u:0x20A0:0x20BF', 'Unicode : monnaies', ''], ['u:0x2100:0x214F', 'Unicode : symboles de lettres', ''],
-        ['u:0x2150:0x218F', 'Unicode : nombres', ''], ['u:0x2190:0x21FF', 'Unicode : flèches', ''], ['u:0x2200:0x22FF', 'Unicode : mathématiques', ''], ['u:0x2500:0x257F', 'Unicode : traits de tableau', ''], ['u:0x25A0:0x25FF', 'Unicode : formes géométriques', ''],
-        ['u:0x2600:0x26FF', 'Unicode : symboles divers', ''], ['u:0x2700:0x27BF', 'Unicode : casseau (dingbats)', ''], ['u:0xA720:0xA7FF', 'Unicode : latin étendu D (abréviations anciennes)', ''], ['u:0xFB00:0xFB4F', 'Unicode : ligatures', '']];
-    const RT_GLYPH_NAMES = {'\u202F': 'espace fine insécable (avant ; : ! ? »)', '\u00A0': 'espace insécable', '\u2009': 'espace fine', '\u00AD': 'tiret conditionnel (césure)', '⚭': 'marié', '∞': 'marié (autre signe)', '⚮': 'divorcé', '†': 'décédé', '°': 'né', '⚰': 'inhumé', '~': 'vers', '⚔': 'mort au combat', '⁊': 'et (abréviation ancienne)', 'ſ': 's long'};
-    const rtGlyphsOf = k => { const set = RT_GLYPH_SETS.find(g => g[0] === k); if (!set) return [];
-        if (k.startsWith('u:')) { const [, a, b] = k.split(':').map(Number); const out = []; for (let i = a; i <= b; i++) { const ch = String.fromCodePoint(i); if (!/\p{Cc}|\p{Cn}|\p{Mn}/u.test(ch)) out.push(ch); } return out; }
-        return set[2].split(' ').filter(Boolean); };
+    /* (les familles et le nom des signes vivent maintenant dans app-glyphes.js, LCNDA_GLYPHES : une seule liste pour le Studio, le carré du haut
+       et le traitement de texte ; en « Simple (comme avant) », ce sont les familles d'avant du Studio et ses tableaux Unicode, telles quelles) */
+    const RT_GL = () => window.LCNDA_GLYPHES;
+    const RT_GLYPH_SETS_OF = () => (RT_GL() ? RT_GL().sets('studio') : []);
+    const RT_GLYPH_NAME = c => (RT_GL() ? RT_GL().name(c) : '');
+    const rtGlyphsOf = k => { const set = RT_GLYPH_SETS_OF().find(g => g[0] === k); if (!set) return [];
+        if (k.startsWith('u:')) return RT_GL().unicodeRange(k);
+        return set[2].filter(Boolean); };
     /** Où couper un mot (césure simple, à la française) : entre deux consonnes (sauf ch, ph, gn, bl, tr…), ou avant une consonne seule entre deux voyelles ; aux tirets conditionnels d'abord */
     function rtHyphenPoints(w) {
         if (w.includes('\u00AD')) { const out = []; let k = 0; for (const ch of w) { if (ch === '\u00AD') out.push(k); else k++; } return out; }
@@ -2163,10 +2154,14 @@
                             <p class="muted">Pour un bloc de texte, glisse un cadre avec l’outil Texte T au lieu de cliquer, ou donne sa largeur ici. La justification ne vaut que pour un bloc.</p>
                         </div>
                         <div data-chp="glyph" hidden>
+                            <div data-rt-glsimple>
                             <div class="h-rt-gltop"><select data-rt-glset></select><input type="search" placeholder="Code (U+00E9) ou caractère" data-rt-glq aria-label="Chercher un glyphe"></div>
                             <div class="h-rt-glrecent" data-rt-glrecent></div>
                             <div class="h-rt-glgrid" data-rt-glgrid></div>
                             <p class="muted" data-rt-glhelp>Clic : ajouté au texte en cours d’écriture (ou à la fin du texte choisi). Sans texte : copié.</p>
+                            <button type="button" class="button small secondary" data-rt-glcfg>⚙️ Présentation</button>
+                            </div>
+                            <div data-rt-glfull hidden></div>
                         </div>
                     </div>
                     <div class="h-rt-tools h-rt-restore" data-rt-pane="restore" hidden><div class="h-rt-raone"><button type="button" class="button" data-rt-cmd="restore:all" title="Débruitage, poussières, plis, contraste, netteté et colorisation d’un coup : tu vois chaque étape et tu choisis">✨ Restaurer en une fois</button><small class="muted">ou étape par étape :</small></div>${RT_RESTORE_STEPS.map(([k, t, help, btns], i) => `<details class="h-rt-step" data-rt-step="${k}" ${i === 0 ? 'open' : ''}><summary><span class="h-rt-stepn">${i + 1}</span> ${t} <i class="h-rt-stepok" hidden>✓</i></summary><p class="muted">${help}</p><div class="h-rt-stepbtns">${btns}</div></details>`).join('')}
@@ -2823,10 +2818,19 @@
         const chPage = k => { $$('[data-rt-chpage]').forEach(b => b.classList.toggle('is-on', b.dataset.rtChpage === k)); $$('[data-chp]').forEach(d => { d.hidden = d.dataset.chp !== k; }); lsSet('genealogie-retouch-chpage', k); if (k === 'glyph') renderGlyphs(); };
         // ── Ω Glyphes ──
         const GL_RECENT = 'genealogie-glyphs-recent', glSel = $('[data-rt-glset]'), glQ = $('[data-rt-glq]');
-        glSel.innerHTML = RT_GLYPH_SETS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join(''); glSel.value = ls('genealogie-retouch-glset', 'fr') || 'fr'; if (!glSel.value) glSel.value = 'fr';
+        const glFill = () => { glSel.innerHTML = RT_GLYPH_SETS_OF().map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join(''); }; glFill(); glSel.value = ls('genealogie-retouch-glset', 'fr') || 'fr'; if (!glSel.value) glSel.value = 'fr';
         const glFont = () => { const t = selText(); return t?.op.font || font; };
-        const glBtn = c => { const cp = c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'), nm = RT_GLYPH_NAMES[c]; return `<button type="button" data-rt-gl="${esc(c)}" title="U+${cp}${nm ? ' · ' + esc(nm) : ''}" aria-label="U+${cp}${nm ? ' ' + esc(nm) : ''}">${/\s|\p{Cf}/u.test(c) ? `<small>${nm ? esc(nm.split(' ')[0]) : 'U+' + cp}</small>` : esc(c)}</button>`; };
+        const glBtn = c => { const cp = c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'), nm = RT_GLYPH_NAME(c); return `<button type="button" data-rt-gl="${esc(c)}" title="U+${cp}${nm ? ' · ' + esc(nm) : ''}" aria-label="U+${cp}${nm ? ' ' + esc(nm) : ''}">${/\s|\p{Cf}/u.test(c) ? `<small>${RT_GL()?.short ? esc(RT_GL().short(c)) : nm ? esc(nm.split(' ')[0]) : 'U+' + cp}</small>` : esc(c)}</button>`; }; // les espaces portent leur nom court (« fine insécable », « césure »…)
+        /** « Simple (comme avant) » : la page d'avant ; « Complet » : le panneau commun (app-glyphes.js : récents, ⭐ favoris, 🔎 par le nom, toutes les familles, ✏️ mes familles) */
+        const glFull = $('[data-rt-glfull]'), glSimple = $('[data-rt-glsimple]');
+        const glAgain = () => { glFull._glOn = false; renderGlyphs(); };
         function renderGlyphs() {
+            const G = RT_GL(), full = G?.mode() === 'complet';
+            if (glFull._glCfg) return;
+            glSimple.hidden = full; glFull.hidden = !full;
+            if (full) { if (!glFull._glOn) { glFull._glOn = true; G.mount(glFull, {place: 'studio', font: glFont(), note: 'Clic : ajouté au texte en cours d’écriture (ou à la fin du texte choisi). Sans texte : copié.', insert: c => insertGlyph(c), onChange: glAgain}); } else glFull.querySelectorAll('.lc-gl-body').forEach(b => { b.style.fontFamily = glFont(); }); return; }
+            glFull._glOn = false; glFull.innerHTML = '';
+            if (G) { const v = glSel.value; glFill(); glSel.value = v; if (!glSel.value) glSel.value = 'fr'; }
             const q = glQ.value.trim(), grid = $('[data-rt-glgrid]'); let list;
             if (q) { const m = q.match(/^(?:u\+|0x)?([0-9a-f]{2,6})$/i); list = m ? [String.fromCodePoint(parseInt(m[1], 16))] : [...new Set([...q])]; }
             else list = rtGlyphsOf(glSel.value);
@@ -2837,6 +2841,7 @@
         }
         glSel.addEventListener('change', () => { lsSet('genealogie-retouch-glset', glSel.value); glQ.value = ''; renderGlyphs(); });
         glQ.addEventListener('input', renderGlyphs);
+        $('[data-rt-glcfg]')?.addEventListener('click', () => { if (!RT_GL()) return; glFull._glCfg = true; glSimple.hidden = true; glFull.hidden = false; RT_GL().settings(glFull, {done: () => { glFull._glCfg = false; glAgain(); }}); });
         /** un glyphe : dans le texte en cours d'écriture (là où est le curseur), sinon à la fin du texte choisi, sinon copié */
         function insertGlyph(c) {
             let rec = []; try { rec = JSON.parse(ls(GL_RECENT, '[]')); } catch (_) {} lsSet(GL_RECENT, JSON.stringify([c, ...rec.filter(x => x !== c)].slice(0, 16)));
@@ -3072,7 +3077,7 @@
             const pr = e.target.closest('[data-tp-pre]'); if (pr) { const id = pr.dataset.tpPre, b = RT_BRUSH_PRESETS.find(x => x[0] === id), u = userBrushes().find(x => x.id === id);
                 tipSt = {...RT_TIP0, ...(b ? b[2] : u.tip), ...(u?.tip.customUrl ? {customUrl: u.tip.customUrl} : tipSt.customUrl ? {customUrl: tipSt.customUrl} : {})}; delete tipSt.mask; tipPreset = id; await useTip(); renderBrushes(); return toast(i18n('🖌 {name} : peins sur un calque.', {name: b ? i18n(b[1]) : u.name})); }
             const del = e.target.closest('[data-tp-del]'); if (del) { lsSet(TUSER, JSON.stringify(userBrushes().filter(x => x.id !== del.dataset.tpDel))); renderBrushes(); return; }
-            if (e.target.closest('[data-tp-save]')) { const name = await A().askText({title: 'Garder cette forme de pinceau', message: 'Nom du préréglage :', value: 'Mon pinceau', okLabel: 'Garder'}); if (!name) return; const {mask, ...tip} = tipSt; void mask;
+            if (e.target.closest('[data-tp-save]')) { const name = await A().askText({title: 'Garder cette forme de pinceau', message: 'Nom du préréglage :', value: 'Mon pinceau', okLabel: 'Enregistrer'}); if (!name) return; const {mask, ...tip} = tipSt; void mask;
                 try { lsSet(TUSER, JSON.stringify([...userBrushes(), {id: 'u' + Date.now().toString(36), name: String(name).slice(0, 40), tip}])); } catch (_) { return toast('Plus de place pour garder ce pinceau.', 'error'); } renderBrushes(); return; }
             if (e.target.closest('[data-tp-make]')) { // ma forme : ce qui est sombre dans la sélection peint (comme « Définir une forme prédéfinie » de Photoshop)
                 const m = selId && masks.get(selId), bb = m && maskBox(m); if (!bb) return toast('Fais d’abord une sélection autour du dessin.', 'error');
@@ -3184,7 +3189,7 @@
                 if (e.target.closest('[data-g-del]')) { if (w.stops.length <= 2) return; w.stops.splice(w.stops.indexOf(sel), 1); sel = w.stops[0]; edited(); apply(); paintStop(); return; }
                 if (e.target.closest('[data-g-flip]')) { w.stops.forEach(s => { s.p = 1 - s.p; }); const sorted = [...w.stops].sort((a, b) => a.p - b.p); const ms = sorted.map(s => s.m ?? 0.5); sorted.forEach((s, i) => { const m = ms[sorted.length - 2 - i]; if (m !== undefined) s.m = 1 - m; else delete s.m; }); edited(); apply(); paintStop(); return; }
                 if (e.target.closest('[data-g-even]')) { const sorted = [...w.stops].sort((a, b) => a.p - b.p); sorted.forEach((s, i) => { s.p = i / (sorted.length - 1); }); edited(); apply(); paintStop(); return; }
-                if (e.target.closest('[data-g-save]')) { const name = await A().askText({title: 'Garder ce dégradé', message: 'Nom du préréglage :', value: 'Mon dégradé', okLabel: 'Garder'}); if (!name) return;
+                if (e.target.closest('[data-g-save]')) { const name = await A().askText({title: 'Garder ce dégradé', message: 'Nom du préréglage :', value: 'Mon dégradé', okLabel: 'Enregistrer'}); if (!name) return;
                     const id = 'u' + Date.now().toString(36); lsSet(GUSER, JSON.stringify([...userPresets(), {id, name: String(name).slice(0, 60), stops: rtClone(w.stops)}])); preset = live ? '' : id; paintPresets(); toast(i18n('Préréglage « {name} » gardé : il reste dans cette liste.', {name})); return; }
                 if (e.target.closest('[data-g-cancel]')) { if (live) { const b = JSON.parse(before); Object.keys(live.op).forEach(k => { if (!(k in b)) delete live.op[k]; }); Object.assign(live.op, b); gradRefresh(live); } else { grad = JSON.parse(before); saveGrad(); } pn.remove(); syncGrad(); return; }
                 if (e.target.closest('[data-g-ok]')) { pn.remove(); syncGrad(); if (live && JSON.stringify(live.op) !== before) { refreshLayers(); commit(i18n('Dégradé modifié sur « {name} »', {name: live.holder.name || i18n('la photo')})); } }

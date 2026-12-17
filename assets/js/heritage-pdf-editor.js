@@ -298,7 +298,7 @@
         }
         function openForm() {
             const val = f => (st.form[f.s] && f.name in st.form[f.s] ? st.form[f.s][f.name] : f.value);
-            ext.openDialog({eyebrow: i18n('ÉDITEUR DE PDF'), title: `📝 ${i18n('Remplir le formulaire')}`, wide: true, submitLabel: i18n('Garder ces valeurs'),
+            ext.openDialog({eyebrow: i18n('ÉDITEUR DE PDF'), title: `📝 ${i18n('Remplir le formulaire')}`, wide: true, submitLabel: i18n('Enregistrer ces valeurs'),
                 body: `<p class="muted">${esc(i18n('Les valeurs sont écrites dans le PDF exporté (le formulaire y est aplati : il ne se modifie plus).'))}</p><div class="h-pdf-form">${formFields.map((f, k) => `<label class="h-pdf-ff"><span>${esc(f.name)}${st.sources.length > 1 ? ` <small class="muted">${esc(f.title)}</small>` : ''}</span>${
                     f.type === 'check' ? `<input type="checkbox" data-ff="${k}"${val(f) ? ' checked' : ''}>` : f.type === 'choice' ? `<select data-ff="${k}"><option value=""></option>${f.options.map(o => `<option${o === val(f) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>` : `<input type="text" data-ff="${k}" value="${esc(val(f))}">`}</label>`).join('')}</div>`,
                 onSubmit: fm => { record(); fm.querySelectorAll('[data-ff]').forEach(el => { const f = formFields[Number(el.dataset.ff)]; (st.form[f.s] = st.form[f.s] || {})[f.name] = el.type === 'checkbox' ? el.checked : el.value; }); toast(i18n('Valeurs du formulaire gardées : elles seront dans le PDF exporté.')); }});

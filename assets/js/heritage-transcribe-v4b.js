@@ -240,7 +240,7 @@
         const put = boxes => { boxes.forEach(b => { const z = T.data.zones.find(q => q.id === b.id); if (z) Object.assign(z, {x: b.x, y: b.y, w: b.w, h: b.h}); }); plug.drawZones(); };
         const row = (k, label, min, max, val, unit) => `<label class="tx4b-f"><span>${esc(i18n(label))} <output data-tx4b-out="${k}">${val}${unit}</output></span><input type="range" name="${k}" min="${min}" max="${max}" step="1" value="${val}"></label>`;
         let done = false, current = orig;
-        const dg = ext.openDialog({eyebrow: i18n('ATELIER'), title: `▤ ${i18n('Déplacer toutes les lignes')}`, submitLabel: i18n('Garder'),
+        const dg = ext.openDialog({eyebrow: i18n('ATELIER'), title: `▤ ${i18n('Déplacer toutes les lignes')}`, submitLabel: i18n('Enregistrer'),
             body: `<p class="muted">${esc(i18n('{n} boîtes de lignes sur cette page. Chacune se déplace aussi seule, à la souris (ses poignées l’étirent).', {n: list.length}))}</p><div class="tx4b-form">
                 ${row('dx', 'Vers la droite', -400, 400, 0, ' px')}${row('dy', 'Vers le bas', -400, 400, 0, ' px')}${row('kx', 'Largeur', 50, 200, 100, ' %')}${row('ky', 'Hauteur', 50, 200, 100, ' %')}</div>`,
             onOpen: d0 => { d0.classList.add('tx4b-dlg'); d0.addEventListener('input', () => { const v = k => Number(d0.querySelector(`[name=${k}]`).value); d0.querySelectorAll('[data-tx4b-out]').forEach(o => { o.textContent = v(o.dataset.tx4bOut) + (/^k/.test(o.dataset.tx4bOut) ? ' %' : ' px'); }); current = shiftBoxes(orig, {dx: v('dx'), dy: v('dy'), kx: v('kx'), ky: v('ky')}); put(current); }); },

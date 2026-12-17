@@ -102,7 +102,7 @@
         }
         if(searchKindSelect&&window.LCNDA_EXT?.ouChercher&&!searchKindSelect.querySelector('option[value="ou_chercher"]')){ // 🌍 Où chercher ? · 🧩 Murs de brique (heritage-ou-chercher.js)
             const at=searchKindSelect.querySelector('option[value="gaps"]');
-            [['murs','🧩 Murs de brique (ancêtres où tu bloques)'],['ou_chercher','🌍 Où chercher ? (les sites à consulter pour une personne)']].forEach(([v,l])=>{const option=document.createElement('option');option.value=v;option.textContent=l;option.selected=state.researchKind===v;if(at)at.after(option);else searchKindSelect.append(option);});
+            [['murs','🧱 Je bloque ici (murs de brique)'],['ou_chercher','🌍 Où chercher ? (les sites à consulter pour une personne)']].forEach(([v,l])=>{const option=document.createElement('option');option.value=v;option.textContent=l;option.selected=state.researchKind===v;if(at)at.after(option);else searchKindSelect.append(option);});
         }
         if(searchKindSelect&&window.LCNDA_EXT?.jeVeux?.inResearch?.()&&!searchKindSelect.querySelector('option[value="je_veux"]')){ // 🧭 Je veux faire… (app-je-veux.js) : le premier de la colonne
             const option=document.createElement('option');option.value='je_veux';option.textContent=i18n('🧭 Je veux faire…');option.selected=state.researchKind==='je_veux';searchKindSelect.prepend(option);

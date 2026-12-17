@@ -498,7 +498,7 @@
     /** ✏️ dessin libre : une petite toile, le crayon aux couleurs de l'app ; gardé en image (dans le trésor) */
     function drawDialog(p) {
         const cols = (ext.cadres?.PALETTE || [['encre', '', '', '#080808'], ['bleu', '', '', '#0066cc']]).slice(0, 8).map(c => c[3] || (c[1].startsWith('#') ? c[1] : '#080808'));
-        ext.openDialog({eyebrow: i18n('TRÉSORS'), title: i18n('✏️ Dessin libre'), wide: true, submitLabel: i18n('Garder le dessin'),
+        ext.openDialog({eyebrow: i18n('TRÉSORS'), title: i18n('✏️ Dessin libre'), wide: true, submitLabel: i18n('Enregistrer le dessin'),
             body: `<div class="tm-drawbox"><div class="tm-row">${cols.map((c, i) => `<button type="button" class="tm-sw${i ? '' : ' is-on'}" data-tm-pen="${esc(c)}" style="background:${esc(c)}" aria-label="${esc(c)}"></button>`).join('')}<label class="tm-ck">${esc(i18n('Épaisseur'))} <input type="range" min="1" max="24" value="4" data-tm-size></label><button type="button" class="button small secondary" data-tm-dundo>↶</button><button type="button" class="button small secondary" data-tm-dclear>${esc(i18n('Tout effacer'))}</button></div><canvas width="800" height="500" class="tm-drawcv"></canvas></div>`,
             onOpen: d => {
                 const cv = d.querySelector('canvas'), x = cv.getContext('2d'); let pen = cols[0], down = false; const hist = [];

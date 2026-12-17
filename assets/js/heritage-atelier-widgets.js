@@ -6,6 +6,8 @@
  *    et les widgets du tableau de bord qui savent se dessiner seuls (Mon agenda, Départs et émigration, Circuits…).
  * Réglages : localStorage « genealogie-atelier-widgets » (par projet, copiés dans la base) ; chronomètres et minuteurs
  * continuent quand on change d'écran (« genealogie-atelier-timers »).
+ * 🍅 Un minuteur en mode Pomodoro n'a pas d'état à lui : c'est LE Pomodoro de l'app (app-pomodoro.js, ext.pomodoro), le même compte à
+ * rebours et le même réglage que le carré « ⏱ Minuteur de recherche » (harmonisation-32, carte 13).
  */
 (() => {
     'use strict';
@@ -72,7 +74,12 @@
                 const run = t.start ? Date.now() - t.start : 0, today = (t.day === todayIso() ? t.today : 0) + run;
                 return `<div class="h-atw-big" data-atw-clock>${hms(today)}</div><p class="muted">aujourd’hui · en tout <b data-atw-total>${hms((t.total || 0) + run)}</b></p>
                     <div class="h-atw-row"><button type="button" class="button small" data-atw-do="chrono-toggle">${t.start ? '⏸ Pause' : '▶ Démarrer'}</button><button type="button" class="button small secondary" data-atw-do="chrono-reset" title="Remettre aujourd’hui à zéro">↺</button></div>`; }
-            case 'timer': { const t = timers()[w.id]; const left = t ? (t.paused ? t.left : t.end - Date.now()) : c.minutes * 60000;
+            case 'timer': { const pm = c.pomodoro && ext.pomodoro; // 🍅 en mode Pomodoro : LE Pomodoro de l'app (app-pomodoro.js), le même que le carré ⏱ Minuteur
+                if (pm) { const st = pm.state();
+                    return `<div class="h-atw-big ${st.brk ? 'is-break' : ''}" data-atw-clock>${hms(pm.left())}</div><p class="muted">${st.brk ? '☕ ' + esc(T('pause')) : '✍️ ' + esc(T('travail'))} · ${A().plural(st.rounds || 0, 'séance faite', 'séances faites')} · ${esc(T('{w} + {p} min', {w: st.work, p: st.pause}))}</p>
+                    <div class="h-atw-row"><button type="button" class="button small" data-atw-do="timer-toggle">${pm.running() ? '⏸ Pause' : '▶ Démarrer'}</button><button type="button" class="button small secondary" data-atw-do="timer-reset">↺</button></div>
+                    <p class="muted" data-atw-pomo>🍅 ${esc(T('Le même Pomodoro que le carré ⏱ Minuteur de recherche.'))}</p>`; }
+                const t = timers()[w.id]; const left = t ? (t.paused ? t.left : t.end - Date.now()) : c.minutes * 60000;
                 return `<div class="h-atw-big ${t?.onBreak ? 'is-break' : ''}" data-atw-clock>${hms(Math.max(0, left))}</div>${t?.pomodoro || c.pomodoro ? `<p class="muted">${t?.onBreak ? '☕ pause' : '✍️ travail'} · ${A().plural(t?.rounds || 0, 'séance faite', 'séances faites')}</p>` : `<p class="muted">${c.minutes} min</p>`}
                     <div class="h-atw-row"><button type="button" class="button small" data-atw-do="timer-toggle">${t && !t.paused && !t.rang ? '⏸ Pause' : '▶ Démarrer'}</button><button type="button" class="button small secondary" data-atw-do="timer-reset">↺</button>
                     ${[5, 15, 25, 45].map(m => `<button type="button" class="button small secondary" data-atw-min="${m}">${m}</button>`).join('')}</div>`; }
@@ -103,7 +110,7 @@
     function settingsDialog(w, after, ctx) {
         const c = {...DEFAULT_CFG[w.type], ...(w.cfg || {})};
         let body = `<label>Titre<input name="title" value="${esc(w.title || '')}" placeholder="${esc(TYPES[w.type][1])}"></label>`;
-        if (w.type === 'timer') body += `<label>Durée<input data-ui-duration="min" type="number" name="minutes" min="1" max="600" value="${c.minutes}"></label><label class="checkbox-line"><input type="checkbox" name="pomodoro" ${c.pomodoro ? 'checked' : ''}> Pomodoro : travail puis pause de 5 min, en boucle</label>`;
+        if (w.type === 'timer') body += `<label>Durée<input data-ui-duration="min" type="number" name="minutes" min="1" max="600" value="${c.pomodoro && ext.pomodoro ? ext.pomodoro.cfg().work : c.minutes}"></label><label class="checkbox-line"><input type="checkbox" name="pomodoro" ${c.pomodoro ? 'checked' : ''}> Pomodoro : travail puis pause de ${ext.pomodoro ? ext.pomodoro.cfg().pause : 5} min, en boucle</label>${ext.pomodoro ? `<p class="muted">🍅 ${esc(T('En Pomodoro : le même compte à rebours et la même durée que le carré ⏱ Minuteur de recherche.'))}</p>` : ''}`;
         if (w.type === 'words') body += `<label>Objectif de mots par jour<input type="number" name="goal" min="10" max="100000" value="${c.goal}"></label>`;
         if (w.type === 'todo') body += `<label>Les tâches à faire dans les … prochains jours<input type="number" name="days" min="1" max="3650" value="${c.days}"></label>`;
         if (w.type === 'reminders' || w.type === 'agenda') body += `<label>Sur combien de jours ?<input type="number" name="days" min="1" max="3650" value="${c.days}"></label><label>Combien au plus ?<input type="number" name="n" min="1" max="50" value="${c.n || 10}"></label>`;
@@ -115,7 +122,7 @@
             onOpen: async d => { const box = d.querySelector('[data-atw-pins]'); if (!box) return; const a = await agenda();
                 box.innerHTML = a.items.filter(it => it.start >= todayIso() || c.pins.includes(it.src + ':' + it.id)).slice(0, 200).map(it => `<label class="checkbox-line"><input type="checkbox" name="pins" value="${esc(it.src + ':' + it.id)}" ${c.pins.includes(it.src + ':' + it.id) ? 'checked' : ''}> ${esc(dateFr(it.start))} — ${esc(it.title)} <small class="muted">${esc(SRC[it.src] || '')}</small></label>`).join('') || '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📅</span><span class="empty-line-text">Rien à venir dans ton agenda.</span></p>'; },
             onSubmit: form => { const fd = new FormData(form); w.title = String(fd.get('title') || '').trim();
-                if (w.type === 'timer') w.cfg = {minutes: Math.max(1, Number(fd.get('minutes')) || 25), pomodoro: fd.has('pomodoro')};
+                if (w.type === 'timer') { w.cfg = {minutes: Math.max(1, Number(fd.get('minutes')) || 25), pomodoro: fd.has('pomodoro')}; if (w.cfg.pomodoro && ext.pomodoro) ext.pomodoro.setCfg({work: w.cfg.minutes}); } // 🍅 un seul réglage
                 if (w.type === 'words') w.cfg = {goal: Math.max(10, Number(fd.get('goal')) || 500)};
                 if (w.type === 'todo') w.cfg = {days: Math.max(1, Number(fd.get('days')) || 14)};
                 if (w.type === 'reminders') w.cfg = {days: Number(fd.get('days')) || 30, n: Number(fd.get('n')) || 6};
@@ -180,6 +187,7 @@
                     if (t.start) { const run = Date.now() - t.start; t.total = (t.total || 0) + run; t.today = (t.today || 0) + run; t.start = 0; } else t.start = Date.now(); setTimer(w.id, t); }
                 if (a === 'chrono-reset') { const t = timers()[w.id]; if (t && await A().confirmBox('Remettre le temps d’aujourd’hui à zéro ? (le total reste)', {title: 'Remettre à zéro', okLabel: 'Remettre à zéro'})) { Object.assign(t, {today: 0, start: t.start ? Date.now() : 0, day: todayIso()}); setTimer(w.id, t); } }
                 if (min) { w.cfg = {...c, minutes: Number(min.dataset.atwMin)}; save(); setTimer(w.id, null); }
+                if (w.type === 'timer' && c.pomodoro && ext.pomodoro && (a === 'timer-toggle' || a === 'timer-reset')) { if (a === 'timer-toggle') ext.pomodoro.toggle(); else ext.pomodoro.reset(); widgetBody(w, ctx).then(h => { sec.querySelector('[data-atw-body]').innerHTML = h; }); return; } // 🍅 le Pomodoro commun
                 if (a === 'timer-toggle') { let t = timers()[w.id];
                     if (!t || t.rang) { t = {kind: 'timer', minutes: c.minutes, pomodoro: c.pomodoro, end: Date.now() + c.minutes * 60000}; try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (_) {} }
                     else if (t.paused) { t.end = Date.now() + t.left; t.paused = false; } else { t.left = t.end - Date.now(); t.paused = true; }
@@ -191,7 +199,9 @@
         let notesTimer = 0;
         box.addEventListener('input', e => { if (!e.target.matches('[data-atw-notes]')) return; const w = list.find(x => x.id === e.target.closest('[data-atw]').dataset.atw); clearTimeout(notesTimer); notesTimer = setTimeout(() => { w.cfg = {...(w.cfg || {}), text: e.target.value}; save(); }, 500); });
         const tick = setInterval(() => { if (!box.isConnected) return clearInterval(tick);
-            list.filter(w => ['chrono', 'timer'].includes(w.type)).forEach(w => { const t = timers()[w.id], el = box.querySelector(`[data-atw="${w.id}"] [data-atw-clock]`); if (!t || !el) return;
+            list.filter(w => ['chrono', 'timer'].includes(w.type)).forEach(w => { const t = timers()[w.id], el = box.querySelector(`[data-atw="${w.id}"] [data-atw-clock]`);
+                if (w.type === 'timer' && w.cfg?.pomodoro && ext.pomodoro) { if (el) { el.textContent = hms(ext.pomodoro.left()); el.classList.toggle('is-break', !!ext.pomodoro.state().brk); } return; } // 🍅 le Pomodoro commun
+                if (!t || !el) return;
                 if (w.type === 'chrono' && t.start) { const run = Date.now() - t.start; el.textContent = hms((t.day === todayIso() ? t.today : 0) + run); const tot = box.querySelector(`[data-atw="${w.id}"] [data-atw-total]`); if (tot) tot.textContent = hms((t.total || 0) + run); }
                 if (w.type === 'timer' && !t.paused) { el.textContent = hms(Math.max(0, t.end - Date.now())); el.classList.toggle('is-break', !!t.onBreak); } }); }, 500);
     };

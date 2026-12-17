@@ -281,7 +281,7 @@
     function callDialog(D, call = null, pid = 0) {
         const c = call || {};
         const val = c.person_id || pid || (c.who ? `txt:${c.who}` : null);
-        ext.openDialog({eyebrow: `📞 ${D.number}`, title: call ? i18n('✎ Corriger un échange') : i18n('＋ Noter un échange'), wide: true, submitLabel: i18n('Noter'),
+        ext.openDialog({eyebrow: `📞 ${D.number}`, title: call ? i18n('✎ Corriger un échange') : i18n('＋ Noter un échange'), wide: true, submitLabel: i18n('Enregistrer'),
             body: `<div class="succ-form"><div class="succ-2"><label>${esc(i18n('Quand'))}<input type="datetime-local" name="at" value="${esc(c.at ? c.at.replace(' ', 'T').slice(0, 16) : nowLocal())}"></label>
                 <div><span class="pk-lab">${esc(i18n('Avec (héritier, notaire, mairie…)'))}</span>${P().pickerField({name: 'who', kind: 'person', animals: false, allowFree: true, value: val})}</div></div>
                 <span class="pk-lab">${esc(i18n('Moyen'))}</span>${seg('means', MEANS.map(([k, ic, l]) => [k, `${ic} ${l}`]), c.means || 'phone')}
@@ -571,7 +571,7 @@
             })});
     }
     function researchAdd(D, pid) {
-        ext.openDialog({eyebrow: '🕵️', title: i18n('＋ Noter une recherche'), submitLabel: i18n('Noter'),
+        ext.openDialog({eyebrow: '🕵️', title: i18n('＋ Noter une recherche'), submitLabel: i18n('Enregistrer'),
             body: `<div class="succ-form"><label>${esc(i18n('Où (service, site, mairie…)'))}<input name="where" maxlength="200" required></label><div class="succ-2"><label>${esc(i18n('Commune'))}<input name="commune" maxlength="120"></label><label>${esc(i18n('Années'))}<input name="years" maxlength="60"></label></div>
                 <label>${esc(i18n('Quoi'))}<input name="what" maxlength="300"></label><label>${esc(i18n('Résultat'))}<select name="result"><option value="found">${esc(i18n('Trouvé'))}</option><option value="none">${esc(i18n('Rien trouvé'))}</option><option value="partial">${esc(i18n('En partie'))}</option></select></label><label>${esc(i18n('Ce qui a été trouvé'))}<textarea name="found" rows="2"></textarea></label>
                 <p class="ui-hint">${esc(i18n('Écrit un dépouillement dans le 🗓 Journal des recherches (comme « Où chercher »).'))}</p></div>`,

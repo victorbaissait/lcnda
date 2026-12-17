@@ -263,7 +263,7 @@
         {menu: 'Données', cmd: 'v1a:map', label: '🗺 Carte des lieux de la colonne…'});
     ext.sheetCommands = ext.sheetCommands || {};
     ext.sheetCommands.v1a = (ed, arg) => ({protect: () => protectDialog(ed), free: () => toggleFree(ed), link: () => linkDialog(ed), image: () => imageInCell(ed), map: () => mapDialog(ed),
-        version: async () => { const label = await A().askText?.({title: i18n('🕘 Nouvelle version'), message: i18n('Son nom (facultatif)'), value: '', okLabel: i18n('Garder')}); if (label == null) return; return saveVersion(ed, label.trim()); },
+        version: async () => { const label = await A().askText?.({title: i18n('🕘 Nouvelle version'), message: i18n('Son nom (facultatif)'), value: '', okLabel: i18n('Enregistrer')}); if (label == null) return; return saveVersion(ed, label.trim()); },
         versions: () => versionsDialog(ed), form: () => formDialog(ed), fuzzy: () => fuzzyDialog(ed)})[arg]?.();
     ext.sheetV1a = {similar, fuzzyGroups, mergeRows, restoreInto, wbText, isOpen, sha};
 })(typeof window !== 'undefined' ? window : globalThis);

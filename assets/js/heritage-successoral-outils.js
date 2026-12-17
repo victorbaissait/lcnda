@@ -1,7 +1,7 @@
 /* LCNDA — ⚖️ Outils du généalogiste successoral (maquette docs/design/onglets-et-successoral-outils.html, B1, B2, B3, B5).
  * Calculs : heritage-successoral-outils-core.js (window.LCNDA_SUCC_OUTILS) ; serveur : lib/successoral_outils.php.
  *  B1 ⏱ Chronomètre par dossier : bouton dans l'en-tête du dossier ouvert (pas pour un dossier clos ou archivé), un seul à la
- *     fois, gardé hors de l'écran et entre deux fenêtres (localStorage « lcnda-succ-chrono », comme le chronomètre de l'Atelier,
+ *     fois, gardé hors de l'écran et entre deux fenêtres (réglage « genealogie-succ-chrono », suit la base ; comme le chronomètre de l'Atelier,
  *     heritage-atelier-widgets.js) ; arrondi à la minute ; pause toute seule après 10 min sans frappe, clic ni défilement ;
  *     « ⏹ Arrêter et noter » → 💶 Temps et frais (succ_fees, une ligne par jour, ⏱ devant) et la colonne « Temps » ;
  *     app fermée : « ⏱ 2026-014 : 1 h 05 comptées avant la fermeture. Noter · Jeter » ; changer de dossier : « Noter et passer ».
@@ -37,8 +37,13 @@
     const outils = ext.succOutils = ext.succOutils || {};
 
     /* ══════════ B1. ⏱ Le chronomètre ══════════ */
-    const CKEY = 'lcnda-succ-chrono', AKEY = 'lcnda-succ-chrono-act';
-    const chrono = () => store.get(CKEY, null);
+    // ⏱ « genealogie-succ-chrono » : suit la base et un autre ordinateur (harmonisation-32, carte 13) ; l'ancienne clé de cet ordinateur
+    // (« lcnda-succ-chrono ») est reprise, puis retirée : sa valeur passe dans la nouvelle (rien de perdu) ; si une fenêtre d'une version
+    // d'avant l'écrit encore, c'est la plus récente : elle est reprise de même
+    const CKEY = 'genealogie-succ-chrono', OLD_CKEY = 'lcnda-succ-chrono', AKEY = 'lcnda-succ-chrono-act';
+    const chronoMove = () => { try { const old = localStorage.getItem(OLD_CKEY); if (old === null) return; if (old !== 'null' && old !== '') localStorage.setItem(CKEY, old); localStorage.removeItem(OLD_CKEY); } catch (_) {} };
+    chronoMove();
+    const chrono = () => { chronoMove(); return store.get(CKEY, null); };
     const setChrono = st => { store.set(CKEY, st); paintChrono(); };
     let lastAct = Date.now(), actWrite = 0;
     const touch = () => { lastAct = Date.now(); if (lastAct - actWrite > 5000) { actWrite = lastAct; store.set(AKEY, lastAct); } };
@@ -165,7 +170,7 @@
         else if (a === 'drop') { if (await A().confirmBox(i18n('Jeter ce temps ?'), {title: i18n('Jeter ce temps'), okLabel: i18n('Jeter')})) { store.set(CKEY, null); } }
         paintChrono();
     });
-    window.addEventListener('storage', e => { if (e.key === CKEY) paintChrono(); }); // deux fenêtres de l'app : un seul chronomètre
+    window.addEventListener('storage', e => { if (e.key === CKEY || e.key === OLD_CKEY) paintChrono(); }); // deux fenêtres de l'app : un seul chronomètre
 
     /* ══════════ B2. 🔔 Les échéances du jour ══════════ */
     const BKEY = 'genealogie-succ-bell'; // {rappels: false, notify: false, scope: 'all' | 'here'} (ce navigateur)

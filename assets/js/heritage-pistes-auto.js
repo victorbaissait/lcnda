@@ -46,7 +46,7 @@
             <div class="ctl-row-main"><h3>${who}<span class="pst-src" title="${esc(label)}">${ic}</span> ${esc(r.title)} ${scoreBadge(r.score)}</h3>
             ${whyHtml(r.why)}
             <p class="cplus-src pst-source">${esc(T('Source :'))} ${esc(r.archive || label)}${r.src === 'oa' ? ` ${esc(T('via Open Archives'))}` : ''}${r.licence ? ` — ${esc(r.licence)}` : ''} · ${link(r.url, T('↗ voir l’acte'))}${r.source_url && r.source_url !== r.url ? ` · ${link(r.source_url, T('↗ source'))}` : ''}</p></div>
-            <div class="ctl-row-acts">${acts}</div></article>`;
+            <div class="ctl-row-acts">${acts}${ext.liensOutils?.pisteAutoHtml?.(r) || ''}</div></article>`;
     }
 
     /* ═════════ ✓ Rattacher, ✗ Pas lui, ↶ ═════════ */

@@ -295,7 +295,7 @@
                 if (d.etFam) { if (CROSS.includes(d.etFam)) return setTab(d.etFam); const p = toolPrefs(), first = allTools().find(x => O.famOf(x.key, p) === d.etFam); return first ? setTab(first.key) : null; }
                 if (d.etTab) return setTab(d.etTab);
                 if (d.oeHub) return O.hubGo(d.oeHub, again);
-                if (d.oeVexport !== undefined) { const o = await ext.videoExportBox({okLabel: i18n('Garder ces réglages')}); if (o) toast(i18n('Réglages de l’export vidéo gardés : ils sont proposés d’office.')); return; }
+                if (d.oeVexport !== undefined) { const o = await ext.videoExportBox({okLabel: i18n('Enregistrer ces réglages')}); if (o) toast(i18n('Réglages de l’export vidéo gardés : ils sont proposés d’office.')); return; }
                 if (d.oeImport !== undefined) return O.importProjects(() => again());
                 if (d.oeSonpick) { ext.soundModes.set(d.oeSonpick); ws.querySelectorAll('[data-oe-sonpick]').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); }); const ds = ws.querySelector('[data-oe-sondesc]'); if (ds) ds.textContent = i18n(ext.soundModes.SON.find(x => x[0] === d.oeSonpick)[3]); return toast(i18n('Mode retenu : {m}. Les anciens boutons ouvrent toujours le même éditeur qu’avant.', {m: ext.soundModes.label(d.oeSonpick)})); }
                 if (d.oeTagf !== undefined) { tagF = d.oeTagf; shown = STEP; return drawList(); }

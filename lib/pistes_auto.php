@@ -537,6 +537,7 @@ function pst_list(PDO $pdo, array $q): array
         FROM pistes p JOIN persons pe ON pe.id=p.person_id $w ORDER BY $order LIMIT $limit OFFSET $offset");
     $s->execute($args);
     $rows = array_map('pst_row_out', $s->fetchAll(PDO::FETCH_ASSOC));
+    require_once __DIR__ . '/liens_outils.php'; $rows = lio_pistes_kept($pdo, $rows); // 📌 « gardée comme piste » dans une enquête (lib/liens_outils.php)
     $out = ['total' => (int) $total->fetchColumn(), 'rows' => $rows, 'counts' => pst_count($pdo)];
     // 🗂 un cadre par personne : combien de pistes chaque personne de la page a en tout (mêmes filtres), pour « + N autres pistes »
     if (!empty($q['per_person']) && $rows) {

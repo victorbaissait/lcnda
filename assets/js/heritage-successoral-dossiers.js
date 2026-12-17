@@ -300,7 +300,7 @@
         const cases = (d?.bases || []).flatMap(b => b.cases.map(c => ({...c, base: b})));
         const opt = (k, v, l) => `<label class="succ-radio"><input type="radio" name="succ-set-${k}" value="${v}" data-succ-set="${k}"${String(st[k]) === String(v) ? ' checked' : ''}> ${esc(i18n(l))}</label>`;
         const w = st.weights || S().WEIGHTS;
-        return `<section class="person-block-config succ-settings" id="succ-reglages"><header><span class="eyebrow">${esc(i18n('APPARENCE'))}</span><h3>⚖️ ${esc(i18n('Généalogiste successoral : réglages des dossiers'))}</h3></header>
+        return `<section class="person-block-config succ-settings" id="succ-reglages"><header><span class="eyebrow">${esc(i18n('APPARENCE'))}</span><h3>⚖️ ${esc(i18n('Recherche d’héritiers : réglages des dossiers'))}</h3></header>
             <div class="maintenance-panel">
             <h4>⚖️ ${esc(i18n('Où ranger les dossiers'))}</h4><p class="muted">${esc(i18n('Les nouveaux dossiers vont…'))}</p>
             <div class="segmented succ-store-seg" role="radiogroup">${[['here', 'Dans cette généalogie'], ['apart', st.apart_id ? i18n('Dans « {name} »', {name: gname(st.apart_id)}) : 'Dans une généalogie à part'], ['each', 'Un par dossier']].map(([k, l]) => `<button type="button" data-succ-store="${k}" class="${st.store === k ? 'is-active' : ''}" aria-pressed="${st.store === k}">${esc(i18n(l))}</button>`).join('')}</div>

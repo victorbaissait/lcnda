@@ -602,7 +602,7 @@
     }
     function bgCss(d) {
         let base = bgOld(d);
-        if (isNew('bg', d.bg.kind) && SH()?.bgCss) { const r = shTry(() => SH().bgCss({...clone(d.bg), mk: mkFor('bg', d.bg.kind, {layers: d.bg.layers, img: d.bg.img})}), ''); if (typeof r === 'string' && r.trim() && !/[<>{};]/.test(r)) base = r.trim(); }
+        if (isNew('bg', d.bg.kind) && SH()?.bgCss) { const r = shTry(() => SH().bgCss({...clone(d.bg), mk: mkFor('bg', d.bg.kind, {layers: d.bg.layers, img: d.bg.img})}), ''); if (typeof r === 'string' && r.trim() && !/[<>{};]/.test(r.replace(/data:image\/svg\+xml;utf8,/g, ''))) base = r.trim(); } // les tuiles du catalogue (app-fond.js) : « ;utf8, » permis, leur dessin est encodé
         const im = d.bg.img && !/url\(/.test(base) ? imgLayer(d.bg.img) : '';
         return im ? `${im},${base === 'transparent' ? 'var(--white, #fff)' : base}` : base;
     }
@@ -1043,7 +1043,10 @@
             const canMake = cat === 'names' || !!(mc && A2?.makers?.[mc]);
             if (canMake && T.make) h += tile(cat, 'custom', t(T.make), '<span class="td-pv-plus">✎</span>', cur === 'custom');
             h += '</div>';
-            if (cat === 'bg') {
+            if (cat === 'bg' && A2 && W.LCNDA_FOND_PARTOUT) { // 🧩 les fonds de l'application : la grille commune (groupes, Mes fonds, ✏️ Créer mon fond ; app-fond-partout.js)
+                const on = /^(fond|perso):/.test(String(cur));
+                h += `<div class="td-row lcp-row td-fondcat"><span class="td-lab">${esc(t('Les fonds de l’application ({n})', {n: fondKinds().filter(k => k !== 'photo' && k !== 'uni').length}))}</span>${W.LCNDA_FOND_PARTOUT.button(on ? cur : '', {attr: 'data-td-fondcat', empty: t('Choisir le fond…')})}</div>`;
+            } else if (cat === 'bg') {
                 const fk = fondKinds();
                 if (A2 && fk.length) h += `<details class="td-more"${String(cur).startsWith('fond:') ? ' open' : ''}><summary>${esc(t('Les fonds de l’application ({n})', {n: fk.length}))}</summary><div class="td-tiles">${fk.map(k => tile('bg', `fond:${k}`, k, pvNew('bg', `fond:${k}`, cfg), cur === `fond:${k}`)).join('')}</div></details>`;
             }
@@ -1196,6 +1199,7 @@
             if (b.dataset.tdZoom) { zoomPick = Number(b.dataset.tdZoom); qa('[data-td-zoom]').forEach(x => x.classList.toggle('is-active', x === b)); schedule(); return; }
             if (b.dataset.tdStart) { const k = b.dataset.tdStart, n = fromStart(k); n.name = cfg.name; replaceCfg(n, t('Départ : {what}', {what: t(START_DEFS[k].label)}), {toastUndo: true}); return; }
             if (b.dataset.tdTheme) { const th = THEMES[b.dataset.tdTheme], n = clone(cfg); Object.assign(n.bg, th.bg); Object.assign(n.box, th.box); if (n.box.fill === 'one') n.box.fill = 'sex'; Object.assign(n.border, th.border); Object.assign(n.link, th.link); n.theme = b.dataset.tdTheme; replaceCfg(n, t('Thème : {what}', {what: t(th.label)}), {toastUndo: true}); return; }
+            if (b.matches('[data-td-fondcat]')) { openFondCat(b); return; }
             if (b.dataset.tile) { pickTile(b.dataset.tile, b.dataset.tv); return; }
             if (b.dataset.seg) { const k = b.dataset.seg, old = getP(cfg, k), raw = b.dataset.v; snapshot(); setP(cfg, k, typeof old === 'number' ? Number(raw) : typeof old === 'boolean' ? raw === 'true' : raw); commit(t('Réglage')); paintPane(); schedule(); return; }
             if (b.dataset.fseg) { const f = cfg.fields[Number(b.dataset.fi)]; if (!f) return; snapshot(); f[b.dataset.fseg] = b.dataset.v; commit(t('Mise en forme')); paintPane(); schedule(); return; }
@@ -1222,6 +1226,14 @@
             if (b.matches('[data-td-import]')) { await importFile(); }
         });
         /** une tuile : les choix d'avant gardent leurs clés d'avant (link.dash, ns.style) ; les nouveaux vont dans link.style, ns.kind… */
+        /** 🧩 la grille commune des fonds (app-fond-partout.js) : survol = aperçu sur l'arbre, clic = on garde (comme une tuile) */
+        function openFondCat(anchor) {
+            const FP = W.LCNDA_FOND_PARTOUT; if (!FP) return;
+            const kept = cfg.bg.kind, cur0 = /^(fond|perso):/.test(String(kept)) ? kept : '';
+            FP.open({anchor, title: t('Fond de l’arbre'), value: cur0, skip: ['uni'],
+                onPreview: v => { if (!dlg.isConnected) return; cancelAnimationFrame(pvTimer); const k0 = cfg.bg.kind; if (v && kindOk('bg', v)) cfg.bg.kind = v; try { renderPreview(); } finally { cfg.bg.kind = k0; } },
+                onPick: v => { if (kindOk('bg', v)) pickTile('bg', v); }});
+        }
         function pickTile(cat, k) {
             if (k !== 'custom' && !kindOk(cat, k)) return;
             snapshot();

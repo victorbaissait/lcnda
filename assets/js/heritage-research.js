@@ -396,6 +396,7 @@
                 onChange: val => { const [c, d] = val.split(':'); v.sort = {col: c || 'title', dir: Number(d) || 1}; renderProject(S().workspaceToken, true); }}));
         }
         bindProject(ws.querySelector('.h-at-open'));
+        if (p.kind === 'enquete') { try { ext.liensOutils?.atelierBanner?.(ws.querySelector('.h-at-head'), p, () => reload()); } catch (_) {} } // 🔎 « Il y a aussi une enquête… » (app-liens-outils.js)
     }
 
     /* ─────────── Liste des éléments ─────────── */

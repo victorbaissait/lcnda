@@ -153,7 +153,7 @@
         const ppl = a.people.map(id => personChip(DATA.people[id])).join('');
         const checks = a.checks ? `<div class="ctl-checks">${a.checks.map(([k, t]) => `<span class="ctl-check is-${k === 'ok' ? 'ok' : k === 'no' ? 'no' : 'q'}">${k === 'ok' ? '✓' : k === 'no' ? '✗' : '?'} ${esc(t)}</span>`).join('')}</div>` : '';
         const fixBtn = customAct(a) ? customAct(a).html(a, i)
-            : a.sort === 'doublons' ? `<button type="button" class="button small secondary" data-ctl-compare="${i}">⚖️ Comparer</button>`
+            : a.sort === 'doublons' ? `<button type="button" class="button small secondary" data-ctl-compare="${i}">↔ Comparer</button>`
             : a.check === 'misplaced' ? `<button type="button" class="button small secondary" data-ctl-place="${i}">✎ ${a.suggest ? 'Corriger' : 'Placer sur la carte'}</button>`
             : a.fix?.event_id ? `<button type="button" class="button small secondary" data-ctl-fix="${i}">✎ Corriger</button>`
             : a.socface?.census_id && window.LCNDA_EXT?.socface ? `<button type="button" class="button small secondary" data-sf-verify-census="${Number(a.socface.census_id)}" data-sf-member="${Number(a.socface.member_id)}">🔍 Vérifier la ligne</button>${a.socface.image_url ? `<a class="button small secondary" href="${esc(a.socface.image_url)}" target="_blank" rel="noopener noreferrer">${esc(window.LCNDA_SOCFACE?.imageLabel ? window.LCNDA_SOCFACE.imageLabel(a.socface.image_url) : '🖼 Image ↗')}</a>` : ''}${a.people[0] ? `<button type="button" class="button small secondary" data-open-person="${a.people[0]}">↗ Fiche</button>` : ''}`
@@ -166,7 +166,7 @@
     }
     function excRowHtml(e, i) {
         const p = e.people.map(id => DATA.people[id]).filter(Boolean);
-        const open = e.sort === 'doublons' && p.length > 1 ? `<button type="button" class="button small secondary" data-ctl-ecompare="${i}">⚖️ Comparer</button>` : p[0] ? `<button type="button" class="button small secondary" data-open-person="${p[0].id}">↗ Fiche</button>` : '';
+        const open = e.sort === 'doublons' && p.length > 1 ? `<button type="button" class="button small secondary" data-ctl-ecompare="${i}">↔ Comparer</button>` : p[0] ? `<button type="button" class="button small secondary" data-open-person="${p[0].id}">↗ Fiche</button>` : '';
         return `<article class="ctl-row is-exc" data-ctl-e="${i}" data-ctx-menu><div class="ctl-row-main"><h3>${esc(e.title)} ${UI().badge('Écartée', 'grey')}${e.status === 'changed' ? ' ' + UI().badge('Dates changées', 'yellow') : e.status === 'gone' ? ' ' + UI().badge('Plus d’alerte', 'green', {title: 'Le contrôle ne trouve plus ce problème'}) : ''}</h3>
             <p class="ctl-detail">« ${esc(i18n(e.reason))} »${e.note ? ` · ${esc(e.note)}` : ''} · ${UI().when ? UI().when(e.at) : esc(e.at)}</p>
             ${p.length || e.place ? `<div class="ctl-chips">${p.map(x => personChip(x)).join('')}${placeChip(e.place)}</div>` : ''}</div>
@@ -533,7 +533,7 @@
         const n = list.length, lv = counts(list).levels;
         const box = document.createElement('section'); box.className = 'ctl-banner'; box.dataset.ctlBanner = String(pid);
         box.innerHTML = `<div class="ctl-banner-head"><span>⚠️ <b>${plural(n, 'chose à vérifier', 'choses à vérifier')}</b></span>${Object.entries(LEVELS).filter(([k]) => lv[k]).map(([k, [ic]]) => `<span class="ctl-banner-n is-${k}">${ic} ${lv[k]}</span>`).join('')}<span class="spacer"></span><button type="button" class="button small secondary" data-ctl-b-toggle aria-expanded="false">Voir ▾</button></div>
-            <div class="ctl-banner-body" hidden>${list.map((a, i) => `<div class="ctl-banner-row"><span>${levelOf(a.level)[0]} ${esc(a.view || a.title)}</span><span class="ctl-banner-acts">${customAct(a) ? customAct(a).html(a, i).replace(/data-ctl-custom=/g, 'data-ctl-b-custom=') : a.sort === 'doublons' ? `<button type="button" class="button small secondary" data-ctl-b-cmp="${i}">⚖️ Comparer</button>` : a.fix?.event_id ? `<button type="button" class="button small secondary" data-ctl-b-fix="${i}">✎ Corriger</button>` : ''}<button type="button" class="button small secondary" data-ctl-b-dis="${i}">Pas une erreur</button></span></div>`).join('')}
+            <div class="ctl-banner-body" hidden>${list.map((a, i) => `<div class="ctl-banner-row"><span>${levelOf(a.level)[0]} ${esc(a.view || a.title)}</span><span class="ctl-banner-acts">${customAct(a) ? customAct(a).html(a, i).replace(/data-ctl-custom=/g, 'data-ctl-b-custom=') : a.sort === 'doublons' ? `<button type="button" class="button small secondary" data-ctl-b-cmp="${i}">↔ Comparer</button>` : a.fix?.event_id ? `<button type="button" class="button small secondary" data-ctl-b-fix="${i}">✎ Corriger</button>` : ''}<button type="button" class="button small secondary" data-ctl-b-dis="${i}">Pas une erreur</button></span></div>`).join('')}
             <button type="button" class="link-button ctl-banner-all" data-ctl-b-all>Tout voir dans « ✅ Contrôle de la base » →</button></div>`;
         hero.after(box);
         const rerender = () => A().selectPerson?.(pid);

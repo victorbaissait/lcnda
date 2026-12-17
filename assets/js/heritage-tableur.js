@@ -372,7 +372,10 @@
                 if (st.bd) { const b = `${st.bs === 'thick' ? 2 : st.bs === 'double' ? 3 : 1}px ${st.bs === 'double' ? 'double' : 'solid'} ${S.safeCol(st.bc) || 'currentColor'}`; if (st.bd.includes('t')) css += `border-top:${b};`; if (st.bd.includes('b')) css += `border-bottom:${b};`; if (st.bd.includes('l')) css += `border-left:${b};`; if (st.bd.includes('r')) css += `border-right:${b};`; }
                 // une personne ou un lieu choisi avec le menu de choix
                 const dv = ctx.dv.find(d => r >= d.g.r0 && r <= d.g.r1 && c >= d.g.c0 && c <= d.g.c1);
-                if (cell?.ref) { const ini = String(raw || '?').split(/[\s-]+/).filter(Boolean).map(x => x[0]).join('').slice(0, 2).toUpperCase(); const icon = cell.ref.kind === 'place' ? '📍' : ini; inner += `<span class="xl-chip" data-xl-ref="${r}:${c}" title="${esc(i18n('Clic : ouvrir la fiche'))}"><span class="xl-av${cell.ref.kind === 'place' ? ' is-place' : ''}">${esc(icon)}</span>${esc(txt)}</span>`; txt = ''; }
+                if (cell?.ref) { const ini = String(raw || '?').split(/[\s-]+/).filter(Boolean).map(x => x[0]).join('').slice(0, 2).toUpperCase(); const icon = cell.ref.kind === 'place' ? '📍' : ini;
+                    // 👤 une personne : le rond commun (UI.avatar, mêmes initiales et couleurs que partout) ; un lieu : 📍
+                    const av = cell.ref.kind !== 'place' && UI()?.avatar ? UI().avatar({id: Number(cell.ref.id) || 0, name: String(raw ?? txt ?? '')}, 22, {noSosa: true}) : `<span class="xl-av${cell.ref.kind === 'place' ? ' is-place' : ''}">${esc(icon)}</span>`;
+                    inner += `<span class="xl-chip" data-xl-ref="${r}:${c}" title="${esc(i18n('Clic : ouvrir la fiche'))}">${av}${esc(txt)}</span>`; txt = ''; }
                 else if (dv && (dv.kind === 'person' || dv.kind === 'place') && raw != null && raw !== '' && !S.isFormula(raw)) { inner += `<span class="xl-chip is-free" title="${esc(i18n('Pas encore relié à une fiche'))}"><span class="xl-av is-free">?</span>${esc(txt)}</span>`; txt = ''; }
                 else if (dv && (dv.kind === 'person' || dv.kind === 'place') && (raw == null || raw === '')) inner += `<span class="xl-pick">🔍 ${esc(i18n('Choisir…'))}</span>`;
                 if (dv?.kind === 'list') inner += '<span class="xl-dd" aria-hidden="true">▾</span>';

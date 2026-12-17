@@ -87,7 +87,7 @@
         acts.onclick = e => { const a = e.target.closest('[data-ob-act]')?.dataset.obAct; if (a === 'mail') ext.rangerMail.openFile(file); if (a === 'add') addToMedia(file); if (a === 'conv') ext.convertir.open({files: [file]}); if (a === 'zip') (kind === 'zip' && ext.archiver.open ? ext.archiver.open({files: [file]}) : (ext.archiver.compress || ext.archiver.open)({files: [file]})); };
         box.innerHTML = `<p class="ob-pc">${esc(T('Lecture…'))}</p>`;
         try {
-            if (kind === 'image') { box.innerHTML = `<img alt="${esc(file.name)}" src="${esc(url())}">`; return; }
+            if (kind === 'image') { box.innerHTML = `<img alt="${esc(file.name)}" src="${esc(url())}">`; ext.infosFichier?.regarder?.(box, file, box.querySelector('img')); return; } // ℹ️ Infos du fichier sous l'image (app-infos-fichier.js)
             if (kind === 'audio') { box.innerHTML = `<audio controls preload="metadata" src="${esc(url())}" aria-label="${esc(file.name)}"></audio>`; return; }
             if (kind === 'video') { box.innerHTML = `<video controls preload="metadata" playsinline src="${esc(url())}" aria-label="${esc(file.name)}"></video>`; return; }
             if (kind === 'pdf') { await showPdf(box, file); return; }

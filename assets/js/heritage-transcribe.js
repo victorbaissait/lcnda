@@ -537,7 +537,7 @@
             bar.innerHTML = `<span class="h-tx-placet">📄 ${esc(i18n('{page} avait déjà du texte : la lecture est ajoutée à la fin de la page.', {page: name}))}</span>`
                 + `<button type="button" class="button small secondary" data-tx-place="replace">⇄ ${esc(i18n('Remplacer la page'))}</button>`
                 + `<button type="button" class="button small" data-tx-place="append" aria-pressed="true">＋ ${esc(i18n('Ajouter à la fin de la page'))}</button>`
-                + `<button type="button" class="button small secondary" data-tx-place="compare">⚖️ ${esc(i18n('Garder pour comparer'))}</button>`
+                + `<button type="button" class="button small secondary" data-tx-place="compare">↔ ${esc(i18n('Garder pour comparer'))}</button>`
                 + `<button type="button" class="button small secondary" data-tx-place="undo">↶ ${esc(i18n('Annuler'))}</button>`
                 + `<button type="button" class="icon-button small" data-tx-place="close" title="${esc(i18n('Fermer'))}" aria-label="${esc(i18n('Fermer'))}">×</button>`;
             $('[data-tx-editor]').before(bar);
@@ -549,7 +549,7 @@
                 if (k === 'replace') { const rep = replacedState(was, pid, add, rel); versionBefore('Avant « Remplacer la page »', was); show(rep); status(i18n('Texte lu (à relire)'));
                     A().undoToast?.(i18n('Lecture mise à la place du texte de {page}', {page: name}), {undo: () => show(now), redo: () => show(rep), icon: '⇄'}); return; }
                 if (k === 'compare') { show(was); status(i18n('Lecture gardée pour comparer'));
-                    A().undoToast?.(i18n('Lecture gardée pour comparer : le texte de {page} est comme avant', {page: name}), {undo: () => show(now), redo: () => show(was), icon: '⚖️'});
+                    A().undoToast?.(i18n('Lecture gardée pour comparer : le texte de {page} est comme avant', {page: name}), {undo: () => show(now), redo: () => show(was), icon: '↔'});
                     setTimeout(() => openCompare(null, 'line'), 400); } // ⚖️ la lecture est gardée (keepReading) : « Ligne par ligne »
             });
             void to;
@@ -2703,7 +2703,7 @@ ${gb.map(([l, v]) => `        <interp n="${x(l)}">${x(v)}</interp>`).join('\n')}
         const txPlugMenus = defs => Object.fromEntries(Object.entries(defs).map(([k, f]) => [k, () => { const base = f(), more = (ext.txMenus || []).flatMap(g => { try { return g(k, plug) || []; } catch (_) { return []; } }).filter(Boolean);
             if (!more.length) return base; const i = base.lastIndexOf('-'); return i < 0 ? [...base, '-', ...more] : [...base.slice(0, i), '-', ...more, ...base.slice(i)]; }]));
         UI.editorMenus?.($('[data-tx-menus]'), txPlugMenus({
-            Fichier: () => [{icon: '💾', label: i18n('Enregistrer'), shortcut: '⌘S', run: cmdOf('save')}, {icon: '⤓', label: i18n('Exporter (texte, PDF, imprimer)…'), run: cmdOf('export')}, {icon: '📋', label: i18n('Copier le texte'), run: cmdOf('copy')}, '-', ...(fichierLinks().length ? [...fichierLinks(), '-'] : []), {icon: '🖼️', label: i18n('Image de l’acte…'), run: cmdOf('image')}, {icon: '🕘', label: `${i18n('Versions')}…`, run: () => openVersions()}, {icon: '⚖️', label: `${i18n('Comparer les lectures')}…`, run: () => openCompare()}, '-', {icon: '×', label: i18n('Fermer'), run: cmdOf('close')}],
+            Fichier: () => [{icon: '💾', label: i18n('Enregistrer'), shortcut: '⌘S', run: cmdOf('save')}, {icon: '⤓', label: i18n('Exporter (texte, PDF, imprimer)…'), run: cmdOf('export')}, {icon: '📋', label: i18n('Copier le texte'), run: cmdOf('copy')}, '-', ...(fichierLinks().length ? [...fichierLinks(), '-'] : []), {icon: '🖼️', label: i18n('Image de l’acte…'), run: cmdOf('image')}, {icon: '🕘', label: `${i18n('Versions')}…`, run: () => openVersions()}, {icon: '↔', label: `${i18n('Comparer les lectures')}…`, run: () => openCompare()}, '-', {icon: '×', label: i18n('Fermer'), run: cmdOf('close')}],
             Édition: () => [{icon: '↶', label: i18n('Annuler'), shortcut: '⌘Z', disabled: !HX?.canUndo(), run: () => undoZones(false)}, {icon: '↷', label: i18n('Rétablir'), shortcut: '⇧⌘Z', disabled: !HX?.canRedo(), run: () => undoZones(true)}, '-', {icon: '🔍', label: `${i18n('Chercher et remplacer')}…`, shortcut: '⌘F', run: () => openFind(true)}, {icon: '🧩', label: i18n('Modèle d’acte'), run: cmdOf('template')}, '-', {icon: '🧲', label: i18n('Recaler les zones sur les lignes'), disabled: !t.data.zones.some(z => z.e > z.s), run: () => snapToLines()}],
             // K1 : les lectures, Repérer et « Ajouter à la généalogie » sont des outils (plus dans Édition) ; un symbole = une action (K11)
             Outils: () => [{icon: '✋', label: i18n('Déplacer l’image'), shortcut: 'H', run: () => setTool('pan')}, {icon: '▭', label: i18n('Dessiner une zone'), shortcut: 'Z', run: () => setTool('zone')}, {icon: '🔍', label: i18n('Loupe'), shortcut: 'L', run: cmdOf('loupe')}, '-',
