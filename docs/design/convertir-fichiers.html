@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convertir et compresser</title>
+<style>
+:root{--ink:#111;--paper:#fff;--card:#fff;--muted:#555;--blue:#2f6fde;--line:2px solid #111;--ok:#1d7a3a;--new:#2f6fde;--no:#b03a2e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--line:2px solid #f2f2f2;--ok:#7fd99a;--new:#8fb4ff;--no:#ff9a8f}}
+:root[data-theme="dark"]{--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--line:2px solid #f2f2f2;--ok:#7fd99a;--new:#8fb4ff;--no:#ff9a8f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:16px}
+.wrap{max-width:1060px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 8px}.muted{color:var(--muted)}
+.card{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:14px;margin:12px 0}
+.btn{border:var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:6px 10px;cursor:pointer}
+.btn.pri{background:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.menu{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);width:290px;font-size:14px}
+.menu div{padding:7px 12px;border-bottom:1px solid rgba(127,127,127,.3)}.menu div:last-child{border-bottom:0}.menu .on{background:var(--blue);color:#fff}.menu .sep{padding:3px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:rgba(127,127,127,.08)}
+.dlg{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);flex:1 1 420px;max-width:640px}
+.dlg header{border-bottom:var(--line);padding:10px 14px}.dlg header small{font-weight:700;color:var(--muted);letter-spacing:.06em}.dlg header b{display:block;font-size:19px}
+.dlg .body{padding:12px 14px;display:grid;gap:12px}.dlg footer{border-top:var(--line);padding:10px 14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.file{display:flex;gap:10px;align-items:center;border:var(--line);padding:8px}.file .ic{font-size:30px}
+.seg{display:flex;flex-wrap:wrap;border:var(--line);width:fit-content;max-width:100%}.seg span{padding:6px 10px;border-right:var(--line);font-weight:700;font-size:14px}.seg span:last-child{border-right:0}.seg .on{background:var(--ink);color:var(--paper)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:var(--line);padding:4px 9px;font-size:14px}.chip.on{background:var(--blue);color:#fff}.chip small{display:block;font-size:11px;opacity:.8}
+.ba{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;border:var(--line);padding:8px;text-align:center}
+.ba b{display:block;font-size:20px}
+.hint{font-size:13px;border-left:4px solid var(--blue);padding:4px 8px}
+label{display:block;margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid rgba(127,127,127,.5);padding:6px 8px;text-align:left;vertical-align:top}
+.ok{color:var(--ok);font-weight:700}.nw{color:var(--new);font-weight:700}.no{color:var(--no);font-weight:700}
+.drop{border:2px dashed var(--ink);padding:28px;text-align:center}
+.ann{border-left:4px solid var(--blue);padding:4px 10px;margin:8px 0}
+.tw{overflow-x:auto}
+@media (max-width:500px){.ba{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>🔄 Convertir, compresser, recadrer : sur n'importe quel fichier</h1>
+<p class="muted">Maquette. <b>Existait déjà</b> : « ⚙️ Traitements par lot » sait changer le format des images, documents, classeurs et sons, réduire le poids, rogner, redimensionner, faire un PDF… mais seulement en passant par cet outil. <b>Nouveau</b> : la même chose sur <b>un fichier, là où il est</b>, en deux clics, et des conversions en plus (PDF, vidéo, TIFF, photos d'iPhone, Opus…). Tout se fait sur l'ordinateur, rien n'est envoyé.</p>
+
+<h2>1 · « Que faire avec ce fichier ? » — le même menu partout</h2>
+<p class="muted">Clic droit ou ⋯ sur une image, un son, un PDF, une vidéo, un document — dans Documents, une fiche, un album, une source, un tableau… Toujours les mêmes groupes, dans le même ordre (le menu commun de l'appli).</p>
+<div class="row">
+ <div class="menu">
+  <div class="sep">Ouvrir</div><div>🖼 Ouvrir</div><div>✏️ Retoucher <span class="muted">(l'outil qui va avec)</span></div>
+  <div class="sep">Transformer</div><div class="on">🔄 Convertir, compresser…</div><div>✂️ Recadrer, pivoter…</div>
+  <div class="sep">Utiliser</div><div>📤 Envoyer vers… <span class="muted">(existe)</span></div><div>🧺 Mettre dans… <span class="muted">(existe)</span></div>
+  <div class="sep">Ranger</div><div>🏷 Étiquettes…</div><div>🔒 Visibilité…</div><div>🗑 Supprimer</div>
+ </div>
+ <div style="flex:1 1 300px">
+  <div class="ann">« Retoucher » ouvre le bon outil selon la sorte : 🖼 image → Retouche, 🎧 son → Studio son, 📄 PDF → Éditeur PDF, 📝 texte → Traitement de texte, 🎬 vidéo → Montage.</div>
+  <div class="ann">Dans chaque outil (Studio son, Retouche, Traitement de texte, Éditeur PDF, Montage), « ⤓ Exporter » propose les mêmes formats, avec la même fenêtre.</div>
+ </div>
+</div>
+
+<h2>2 · La fenêtre « Convertir, compresser »</h2>
+<div class="row">
+ <div class="dlg">
+  <header><small>FICHIER</small><b>🔄 Convertir, compresser</b></header>
+  <div class="body">
+   <div class="file"><span class="ic">🎧</span><span><b>Interview mamie DURAND.wav</b><br><span class="muted">WAV · 48 min · 486 Mo</span></span></div>
+   <div><b>Que veux-tu ?</b>
+    <div class="seg"><span class="on">🪶 Plus léger</span><span>🔁 Autre format</span><span>✂️ Couper / recadrer</span></div></div>
+   <div><b>Pour quoi faire ?</b> <span class="muted">(on règle tout seul)</span>
+    <div class="chips"><span class="chip on">📧 Envoyer par mail<small>moins de 20 Mo</small></span><span class="chip">💬 Message / téléphone<small>petit</small></span><span class="chip">🗄 Garder en bonne qualité<small>sans perte audible</small></span><span class="chip">🎯 Un poids précis…</span></div></div>
+   <div class="ba"><div><span class="muted">Avant</span><b>486 Mo</b>WAV</div><div>→</div><div><span class="muted">Après (environ)</span><b>17 Mo</b>MP3 · voix · 48 kb/s</div></div>
+   <p class="hint">Pour une voix, 48 kb/s reste très clair. Pour de la musique, choisis « Garder en bonne qualité ».</p>
+   <div><b>Et l'original ?</b>
+    <label><input type="radio" name="o" checked> Garder l'original et ajouter une copie à côté</label>
+    <label><input type="radio" name="o"> Remplacer, l'original reste dans les versions (↶ possible)</label>
+    <label><input type="radio" name="o"> Juste télécharger le fichier converti</label></div>
+  </div>
+  <footer><button class="btn">⚙️ Plus de réglages (Traitements par lot)</button><button class="btn">Annuler</button><button class="btn pri">▶ Convertir</button></footer>
+ </div>
+ <div style="flex:1 1 280px">
+  <div class="card" style="margin-top:0"><b>Selon la sorte de fichier</b>
+   <ul style="margin:6px 0;padding-left:18px;font-size:14px">
+    <li>🖼 Image : « pour le site / pour un mail / pour imprimer », taille max, poids max, format.</li>
+    <li>📄 PDF : plus léger (images ré-enregistrées), en images (une par page), en texte (avec la lecture des textes tapés ou écrits — déjà dans l'appli).</li>
+    <li>🎬 Vidéo : plus légère (taille 720p ou 480p), garder le son seul, en GIF court.</li>
+    <li>📝 Document, 🧾 classeur : vers les autres formats de sa sorte, ou en PDF.</li>
+   </ul></div>
+  <div class="ann">Plusieurs fichiers choisis ? Même fenêtre, appliquée à tous (c'est « Traitements par lot » en version simple).</div>
+ </div>
+</div>
+
+<h2>3 · L'outil « 🔄 Convertisseur » (Outils, famille « Données »)</h2>
+<p class="muted">Pour un fichier qui vient de l'ordinateur et qu'on ne veut pas forcément garder dans l'appli.</p>
+<div class="card">
+ <div class="drop">⤓ <b>Dépose un ou plusieurs fichiers ici</b>, ou <button class="btn">Choisir…</button><br><span class="muted">Ils ne sont pas ajoutés à ta base, sauf si tu le demandes.</span></div>
+ <p style="margin:10px 0 0">Ensuite : la même fenêtre qu'au point 2, puis « ⤓ Télécharger » (un ZIP s'il y en a plusieurs) ou « ＋ Ajouter à mes documents ».</p>
+</div>
+
+<h2>4 · Ce qu'on peut convertir — tout en logiciel libre</h2>
+<p class="muted"><span class="ok">✓ déjà</span> = existe aujourd'hui · <span class="nw">＋ nouveau</span> = ajouté · <span class="no">✗</span> = pas possible dans l'appli, et pourquoi.</p>
+<div class="tw"><table>
+<tr><th>Sorte</th><th>On lit</th><th>On écrit</th><th>Comment (libre)</th></tr>
+<tr><td>🖼 Images</td><td>JPG, PNG, WebP, GIF, BMP <span class="ok">✓</span> · TIFF (archives) <span class="nw">＋</span> · HEIC (photos d'iPhone) <span class="nw">＋</span></td><td>JPG, PNG, WebP <span class="ok">✓</span> · AVIF <span class="ok">✓</span> si l'ordinateur sait · TIFF <span class="nw">＋</span></td><td>le navigateur ; UTIF.js (MIT) pour le TIFF ; libheif-js (LGPL) pour le HEIC</td></tr>
+<tr><td>📄 PDF</td><td>PDF <span class="ok">✓</span></td><td>images → PDF <span class="ok">✓</span> · PDF plus léger <span class="nw">＋</span> · PDF → images <span class="nw">＋</span> · PDF → texte <span class="nw">＋</span></td><td>pdf.js (Apache) et pdf-lib (MIT), déjà dans l'appli ; Tesseract (Apache) pour les pages scannées</td></tr>
+<tr><td>📝 Documents</td><td>DOCX, ODT, RTF, MD, TXT, HTML <span class="ok">✓</span></td><td>les mêmes <span class="ok">✓</span> · PDF <span class="nw">＋</span> ici</td><td>le traitement de texte de l'appli</td></tr>
+<tr><td>🧾 Classeurs</td><td>XLSX, ODS, CSV, TSV <span class="ok">✓</span></td><td>XLSX, ODS, CSV <span class="ok">✓</span> · PDF <span class="nw">＋</span> ici</td><td>le tableur de l'appli</td></tr>
+<tr><td>🎧 Sons</td><td>MP3, WAV, OGG, FLAC, M4A, AIFF <span class="ok">✓</span></td><td>MP3, WAV, FLAC <span class="ok">✓</span> · Opus / OGG <span class="nw">＋</span> · M4A/AAC <span class="no">✗</span></td><td>LAME (LGPL, déjà là) — les brevets du MP3 ont expiré en 2017, il est libre. <span class="no">M4A/AAC</span> : pas d'encodeur libre intégrable ; l'appli propose Opus (meilleur et libre) ou MP3.</td></tr>
+<tr><td>🎬 Vidéos</td><td>MP4, MOV, WebM <span class="ok">✓</span></td><td>WebM (VP9) plus léger <span class="nw">＋</span> · le son seul (MP3/Opus) <span class="nw">＋</span> · GIF court <span class="nw">＋</span> · MP4 : <span class="ok">✓</span> pour les films faits dans l'appli ; pour convertir une vidéo en MP4 → voir dessous</td><td>WebCodecs du navigateur + webm-muxer (MIT)</td></tr>
+<tr><td>🎬 MP4 (H.264) depuis n'importe quelle vidéo</td><td colspan="2">Possible seulement si <b>FFmpeg</b> (libre, LGPL/GPL) est installé sur l'ordinateur : l'appli le trouve toute seule et s'en sert. Sinon, elle explique : « Installe FFmpeg depuis ffmpeg.org (gratuit et libre) » avec les étapes pour Mac, Windows et Linux.</td><td>FFmpeg n'est pas mis dans l'appli (trop lourd, et le H.264 a encore des brevets) : on s'en sert seulement s'il est là.</td></tr>
+<tr><td>🌳 Généalogie</td><td>GEDCOM 5.5.1 et 7, ANSEL, GEDCOM X <span class="ok">✓</span> (Réglages → Importer / Exporter)</td><td>GEDCOM 5.5.1 et 7 <span class="ok">✓</span> · dans le Convertisseur, sans toucher ta base : un .ged d'une version à l'autre, ANSEL → UTF-8, un .ged en tableau (CSV / tableur) <span class="nw">＋</span></td><td>le moteur GEDCOM de l'appli ; un .ged déposé propose aussi « Importer dans ma base »</td></tr>
+<tr><td>📁 Le reste</td><td colspan="3">Fichiers non reconnus : « Ce format n'est pas pris en charge » + ce qu'on peut faire à la place, jamais d'erreur muette.</td></tr>
+</table></div>
+
+<h2>5 · Les règles</h2>
+<ul>
+ <li>Toujours un <b>avant → après</b> (format, poids, taille) avant de lancer, et une <b>question sur l'original</b> (copie, remplacer avec versions, ou télécharger).</li>
+ <li>Rien n'est envoyé sur Internet ; les outils lourds (HEIC, TIFF, Tesseract) ne se chargent que quand on en a besoin.</li>
+ <li>Seulement des bibliothèques libres, avec leur licence dans « À propos » ; rien de propriétaire.</li>
+ <li>Une seule fenêtre de conversion, la même dans tous les outils et dans « Traitements par lot » (version simple / version complète).</li>
+</ul>
+</div></body></html>
