@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infos du fichier</title>
+<meta name="claude:search" content="Maquette d'un panneau qui lit toutes les métadonnées cachées d'une image (EXIF, GPS, IPTC, XMP, profil de couleur) dans une application de généalogie. Un volet repliable sous la photo, un résumé simple, tout le détail cherchable, et chaque information peut être copiée, mise au panier ou rangée dans une fiche.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--ink:#111;--paper:#fff;--card:#fff;--muted:#555;--blue:#2f6fde;--ok:#1d7a3a;--bad:#c0392b;--line:2px solid #111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--ok:#5fcf86;--bad:#ff8a7a;--line:2px solid #f2f2f2}}
+:root[data-theme="dark"]{--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--muted:#a9adb6;--ok:#5fcf86;--bad:#ff8a7a;--line:2px solid #f2f2f2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:clip}
+.wrap{max-width:1060px;margin:0 auto}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:30px 0 8px}.muted{color:var(--muted)}
+.card{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:14px;margin:12px 0}
+.btn{display:inline-block;border:var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:5px 9px;min-height:34px;font-size:14px}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.viewer{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+.photo{aspect-ratio:4/3;border:var(--line);background:linear-gradient(170deg,#c9b38f 0%,#9c8664 45%,#5c4a34 100%);position:relative}
+.photo::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:46%;background:linear-gradient(#3d3226,#2a2219);clip-path:polygon(10% 100%,10% 35%,50% 0,90% 35%,90% 100%)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:var(--line);padding:4px 10px;font-weight:700;font-size:14px;margin-top:8px;background:var(--card)}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.sum span{color:var(--muted)}.sum i{font-style:normal;cursor:default}
+.warn{border-left:4px solid #d98b00;padding:6px 10px;background:rgba(255,190,80,.12);font-size:14px;margin:10px 0}
+.search{border:var(--line);padding:7px 9px;width:100%;background:var(--paper);color:var(--ink);font:inherit;margin:8px 0}
+details{border:var(--line);margin:6px 0;background:var(--card)}summary{padding:6px 10px;font-weight:700;cursor:pointer}
+.tags{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;font-size:13px}
+.tags div{padding:4px 10px;border-top:1px solid rgba(127,127,127,.35);overflow-wrap:anywhere}.tags .k{color:var(--muted)}.tags .a{white-space:nowrap}
+.menu{border:var(--line);background:var(--card);box-shadow:4px 4px 0 var(--blue);width:min(300px,100%);font-size:14px}
+.menu div{padding:7px 10px;border-top:1px solid rgba(127,127,127,.35)}.menu div:first-child{border-top:0;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.opt{border:var(--line);padding:10px;background:var(--card)}
+.pc{font-size:13px;margin-top:4px}.pc .p{color:var(--ok)}.pc .n{color:var(--bad)}
+.seg{display:flex;flex-wrap:wrap;border:var(--line);width:fit-content;max-width:100%}.seg span{padding:5px 9px;border-right:var(--line);font-weight:700;font-size:13px}.seg span:last-child{border-right:0}.seg .on{background:var(--ink);color:var(--paper)}
+.ann{border-left:4px solid var(--blue);padding:4px 10px;margin:8px 0;font-size:14px}
+.tw{overflow-x:auto}
+@media (max-width:760px){.viewer{grid-template-columns:1fr}.tags{grid-template-columns:minmax(0,1fr) auto}.tags .k{grid-column:1/-1;padding-bottom:0;border-top:1px solid rgba(127,127,127,.35)}.tags .v{border-top:0}.tags .a{border-top:0}}
+</style></head><body><div class="wrap">
+
+<h1>ℹ️ Infos du fichier</h1>
+<p class="muted">Maquette. Une photo garde souvent des informations cachées : date de prise, appareil, réglages, position GPS, auteur, légende, mots-clés… L'app en lit déjà quelques-unes (import des photos, enquête photo) et sait les écrire et les effacer. Ce qui manque : <b>tout voir, simplement</b>, et pouvoir <b>prendre une information</b> pour la mettre ailleurs. Exemple inventé.</p>
+
+<h2>1 · Sous l'image : un petit volet repliable</h2>
+<div class="card">
+ <div class="viewer">
+  <div><div class="photo"></div><span class="chip">ℹ️ Infos du fichier ▾</span></div>
+  <div>
+   <div class="sum">
+    <span>📅 Prise le</span><b>14 août 1998, 16 h 22</b><i>⋯</i>
+    <span>📷 Appareil</span><b>Canon EOS 300 (argentique scanné ?)</b><i>⋯</i>
+    <span>⚙️ Réglages</span><b>1/250 s · f/8 · 100 ISO · 50 mm</b><i>⋯</i>
+    <span>📍 Lieu</span><b>45,7642 N · 4,8357 E — près de Valombre</b><i>⋯</i>
+    <span>✍️ Auteur</span><b>J. LACOMBE</b><i>⋯</i>
+    <span>🏷 Mots-clés</span><b>maison familiale, été</b><i>⋯</i>
+    <span>🖼 Image</span><b>3 000 × 2 000 px · JPEG · 2,4 Mo · sRGB</b><i>⋯</i>
+   </div>
+   <div class="warn">📍 Cette photo contient sa position GPS. Elle est retirée d'office quand on partage ou exporte (réglable).</div>
+   <div class="row"><span class="btn">🔎 Tout voir (214)</span><span class="btn">✏️ Corriger la date ou le lieu</span><span class="btn">🧹 Effacer les infos…</span></div>
+  </div>
+ </div>
+ <p class="muted" style="margin:10px 0 0;font-size:13px">Replié, il ne prend qu'une ligne. Ouvert ou fermé, c'est retenu pour toutes les images. Sans aucune info (scan, image effacée) : « ℹ️ Pas d'infos cachées dans ce fichier ».</p>
+</div>
+
+<h2>2 · « 🔎 Tout voir » : vraiment tout, rangé et cherchable</h2>
+<div class="card">
+ <input class="search" value="date" aria-label="Chercher une information">
+ <details open><summary>📷 EXIF — l'appareil et la prise de vue (3 sur 96)</summary>
+  <div class="tags">
+   <div class="k">Date de prise (DateTimeOriginal)</div><div class="v">1998:08:14 16:22:05</div><div class="a">⋯</div>
+   <div class="k">Date de numérisation (DateTimeDigitized)</div><div class="v">2009:03:02 10:11:40</div><div class="a">⋯</div>
+   <div class="k">Date de modification (DateTime)</div><div class="v">2009:03:02 10:15:02</div><div class="a">⋯</div>
+  </div></details>
+ <details><summary>📍 GPS (0 sur 9)</summary></details>
+ <details><summary>📰 IPTC — légende, auteur, droits (1 sur 14)</summary></details>
+ <details><summary>🧾 XMP — Lightroom, Photos, logiciels (2 sur 61)</summary></details>
+ <details><summary>🎨 Profil de couleur (ICC) (0 sur 18)</summary></details>
+ <details><summary>📄 Le fichier (nom, taille, format, empreinte) (1 sur 16)</summary></details>
+ <div class="row" style="margin-top:10px"><span class="btn">📋 Tout copier</span><span class="btn">⤓ Exporter (CSV, JSON, texte)</span><span class="btn">Noms techniques ⇄ noms en clair</span></div>
+</div>
+
+<h2>3 · Le menu ⋯ d'une information</h2>
+<div class="row" style="align-items:flex-start;gap:16px">
+ <div class="menu"><div>📅 Date de prise : 14 août 1998</div><div>📋 Copier</div><div>🧺 Prendre (dans le panier)</div><div>📥 Mettre dans… (fiche, événement, source, enquête, note)</div><div>📅 En faire la date de cette photo dans l'app</div><div>✏️ Corriger dans le fichier</div></div>
+ <div style="flex:1;min-width:240px"><p class="ann">C'est le <b>même menu</b> que partout ailleurs (🧺 Prendre, 📥 Mettre dans…). Une date va sur un événement, un lieu (GPS) sur un lieu de l'app, un auteur dans « crédit » ou une source. Tout s'annule avec ↶.</p>
+ <p class="muted" style="font-size:14px">Une date de prise est un indice « probable », jamais « certain » : l'horloge de l'appareil peut être fausse, et un scan porte la date du scan. L'app le dit quand on range l'info.</p></div>
+</div>
+
+<h2>4 · Ce qu'il sait lire</h2>
+<div class="tw"><table style="border-collapse:collapse;width:100%;font-size:14px">
+ <tr><th style="text-align:left;padding:6px;border:1px solid rgba(127,127,127,.5)">Fichiers</th><th style="text-align:left;padding:6px;border:1px solid rgba(127,127,127,.5)">Infos</th></tr>
+ <tr><td style="padding:6px;border:1px solid rgba(127,127,127,.5)">JPEG, PNG, WebP, AVIF, HEIC (iPhone), TIFF, GIF, et les RAW courants (lecture seule)</td><td style="padding:6px;border:1px solid rgba(127,127,127,.5)">EXIF, GPS, IPTC, XMP, profil de couleur ICC, JFIF, textes PNG, vignette cachée</td></tr>
+</table></div>
+<p class="muted" style="font-size:14px">Avec une bibliothèque libre (exifr, licence MIT), chargée seulement quand on ouvre le volet. Tout se lit sur l'ordinateur, rien ne part sur Internet.</p>
+
+<h2>5 · Dans les réglages : on l'affiche ou pas</h2>
+<div class="card">
+ <b>Réglages → Images → « ℹ️ Infos du fichier sous les images »</b>
+ <div class="seg" style="margin:8px 0"><span>Jamais</span><span class="on">Replié (une ligne)</span><span>Ouvert</span></div>
+ <div class="opts">
+  <div class="opt"><b>Jamais</b><div class="pc"><span class="p">✓ rien de plus à l'écran</span> · <span class="n">✗ il faut passer par le clic droit « ℹ️ Infos du fichier »</span></div></div>
+  <div class="opt"><b>Replié</b> (proposé)<div class="pc"><span class="p">✓ une seule ligne, on ouvre quand on veut</span> · <span class="n">✗ une ligne de plus sous chaque image</span></div></div>
+  <div class="opt"><b>Ouvert</b><div class="pc"><span class="p">✓ tout de suite sous les yeux</span> · <span class="n">✗ prend de la place</span></div></div>
+ </div>
+ <p class="muted" style="font-size:13px;margin:8px 0 0">Même sur « Jamais », le clic droit sur une image garde « ℹ️ Infos du fichier ». En mode consultation (invités), on peut lire mais pas ranger ni corriger, et la position GPS d'une photo de vivants n'est pas montrée.</p>
+</div>
+
+</div></body></html>
