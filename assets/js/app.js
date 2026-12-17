@@ -96,7 +96,7 @@
         if(!window.GENEALOGY_READY||!fromBase||typeof fromBase!=='object')return;
         let store;try{store=window.localStorage;store.length;}catch(_){return;}
         const UNSENT='genealogie-settings-unsent'; // envoyé en partant (keepalive) : peut arriver après le nouveau index.php → la page suivante le renvoie au lieu de le recouvrir
-        const LOCAL_ONLY=new Set(['genealogie-auto-backup-lock','genealogie-baissait-ui-v2','genealogie-last-route','genealogie-bg-photo','genealogie-artist-keys',UNSENT]); // 🔑 genealogie-artist-keys : jetons personnels (Discogs, TMDb), jamais dans la base ni dans une sauvegarde // la photo du fond (app-fond.js) : lourde, elle reste sur cet ordinateur
+        const LOCAL_ONLY=new Set(['genealogie-auto-backup-lock','genealogie-baissait-ui-v2','genealogie-last-route','genealogie-bg-photo','genealogie-artist-keys','genealogie-jeux-palmares','genealogie-jeux-plateau-records',UNSENT]); /* 🏆 le palmarès des joueurs (heritage-idees36-c2.js) et les records des jeux (app-jeu-plateau.js, ex-« lcnda-jeux-plateau-records ») : sur cet ordinateur seulement, comme avant */ // 🔑 genealogie-artist-keys : jetons personnels (Discogs, TMDb), jamais dans la base ni dans une sauvegarde // la photo du fond (app-fond.js) : lourde, elle reste sur cet ordinateur
         // 🔍 les réglages de chaque liste (tri, Liste | Fiches, filtres, colonnes : « lcnda-sort|view|listbar:… », « lcnda-ld:… ») suivent aussi la base
         // (même règle dans lib/settings.php, app_setting_key_allowed) ; la recherche tapée (« q ») reste sur cet ordinateur : retirée de ce qui part,
         // gardée quand la valeur de la base est remise ici
@@ -386,6 +386,7 @@
         'genealogie-polices-favorites', // 🔤 ★ les polices favorites (app-fonts.js, la fenêtre commune des polices)
         'genealogie-collage','genealogie-ecriture','genealogie-gif-simple', // 🖼 Collage (fond, cadre, police, masquer les vivants), ✍️ écriture d’un ancêtre (essai, titre), 🎞 GIF simple (durée, taille, texte)
         'genealogie-jeux-memory-records', // 🏆 meilleurs scores du Memory (app-jeu-memory.js, trésor « 🗺️ Le mémory des lieux »)
+        'genealogie-jeux-quel-jeu', // 🎲 « Quel jeu ce soir ? » : joueurs, âges, temps (heritage-idees36-c2.js)
         'genealogie-tx-glossaire', // 📖 Mon glossaire de l’Atelier de transcription (heritage-atelier-aides.js)
         'genealogie-tx-consignes', // ⚙️ mes consignes pour l’IA (« 🧠 Aider l’IA », heritage-transcribe-contexte.js)
         'genealogie-enquete-photo', // 🔎 Enquête photo : l’IA (éteinte au départ), marge de l’ombre, vue, questions guidées (heritage-enquete-photo.js)
@@ -470,6 +471,7 @@
         'genealogie-montage-v3a', 'genealogie-anim-v3a', // 🧰 outils v3a : montage (arrêt sur image, envers, LUT, masques, générique, relief, couleurs, aperçu léger) et Studio d’animation (transitions, particules, texte sur tracé, globe, bandeaux nom) (heritage-montage-v3a.js, heritage-anim-v3a.js)
         'genealogie-tableaux-plus-a', // 🧩 Tableaux plus-a : pression du stylet, barre de téléphone, minuteur, prénom des commentaires, filtres et choix d’export par tableau (heritage-boards-plus-a.js)
         'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', 'genealogie-tableaux-plus-b', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
+        'genealogie-idees36b', // 💡 36 idées, lot b : derniers choix (feuille de terrain, panneau, listes comparées, absence) ; la progression des révisions et les « garder en pause » restent dans genealogie-idees36b-ici (heritage-idees36-b*.js)
         'genealogie-cousinade-v4b', 'genealogie-transcription-v4b', // 🧰 outils v4b : cousinade (organisation : budget, programme, tâches, sondage, covoiturage, carte, souvenirs, livret) et Atelier de transcription (ALTO / PAGE, lignes, commentaires, relecture, registre entier) (heritage-cousinade-v4b.js, heritage-transcribe-v4b.js)
         'genealogie-presentation-v5a', 'genealogie-site-v5a', // 🧰 outils v5a : présentation (liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz) et site familial complet (personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR) (heritage-keynote-v5a.js, heritage-site-web-v5a.js)
         'genealogie-maison-v5b', // 🧰 outils v5b : maison (façades et styles régionaux, export GLB et OBJ, terrain, mètre 3D, meubles d’après un inventaire, pièces d’après un recensement, QR) (heritage-house-v5b.js)

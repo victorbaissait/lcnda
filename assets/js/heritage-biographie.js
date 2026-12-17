@@ -20,7 +20,7 @@
     const toast = (...a) => A().toast(...a);
 
     const LENGTHS = [['short', 'Courte'], ['normal', 'Normale'], ['long', 'Détaillée']];
-    const TONES = [['neutral', 'Neutre'], ['warm', 'Chaleureux']];
+    const TONES = [['neutral', 'Neutre'], ['warm', 'Chaleureux'], ['child', '🧒 Pour un enfant']]; // 🧒 phrases courtes, mots simples (lib/idees36_a.php)
     const SOURCES = [['none', 'Sans les sources'], ['inline', 'Sources entre parenthèses'], ['notes', 'Sources en notes [1]']];
     const cache = new Map(); // id → dernière réponse (pour « ↻ Regénérer »)
 

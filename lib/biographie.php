@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 const BIO_LENGTHS = ['short', 'normal', 'long'];
 const BIO_PRIVATE_MARK = '🔒 '; // une phrase tirée d'un événement confidentiel
-const BIO_TONES = ['neutral', 'warm'];
+const BIO_TONES = ['neutral', 'warm', 'child']; // 🧒 « pour un enfant » : phrases courtes, mots simples (lib/idees36_a.php, i36a_bio_child)
 const BIO_SOURCES = ['none', 'inline', 'notes'];
 const BIO_MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
@@ -371,6 +371,8 @@ function bio_write(array $F, array $o): array
 
 function bio_generate(PDO $pdo, int $id, array $options = []): array
 {
+    // 🧒 le ton « pour un enfant » et 📚 les chapitres d'une vie (lib/idees36_a.php) : la fiche, le livre de famille, la mise en page en profitent
+    if (is_file(__DIR__ . '/idees36_a.php')) { require_once __DIR__ . '/idees36_a.php'; return i36a_bio_generate($pdo, $id, bio_facts($pdo, $id), $options); }
     return bio_write(bio_facts($pdo, $id), $options);
 }
 

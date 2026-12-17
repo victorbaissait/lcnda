@@ -424,6 +424,7 @@
         $('[data-chrono-print]', ws)?.addEventListener('click', printTimeline);
         $('[data-chrono-save-view]', ws)?.addEventListener('click', saveView);
         if (tl.meteo) window.LCNDA_EXT?.meteo?.decorateTimeline?.(ws);
+        if (!isPlace) window.LCNDA_EXT?.chapitres?.decorate?.(ws, {personId: Number(state.currentPersonId) || 0, name: title, events: data.events || [], minYear, maxYear}); // 📚 chapitres d'une vie (heritage-idees36-a.js)
     }
 
     /* ═════ ⤓ Exporter (PDF, PNG, CSV) · 🖨 Imprimer (R4) ═════ */

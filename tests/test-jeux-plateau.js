@@ -345,7 +345,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             }
             await page.waitForFunction(() => window.LCNDA_JEUX_FAMILLE._games()[0].finished);
             const g = await game(); assert.ok(Y.full(g.sheets[0]));
-            const rec = await J(() => JSON.parse(localStorage.getItem('lcnda-jeux-plateau-records') || '{}').yams?.fr?.best?.v); assert.equal(rec, Y.totals(g.sheets[0]).total);
+            const rec = await J(() => JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}').yams?.fr?.best?.v); assert.equal(rec, Y.totals(g.sheets[0]).total);
             assert.match(await page.textContent('.jp-rec'), /record/);
             if (shots) await page.screenshot({path: path.join(shots, 'yams-fin.png'), fullPage: true});
             // ↶ : la dernière case remplie revient

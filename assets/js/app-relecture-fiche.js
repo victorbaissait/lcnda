@@ -7,7 +7,7 @@
  *   - ⚖️ « Dossier de preuve… » (heritage-preuve.js) reste l'outil pour peser un lien ; la relecture y renvoie.
  *  ✅ Prouvé : un fait avec au moins une source et une date précise.  🤔 Supposé : un fait sans source, ou à la date
  *  approximative, estimée ou douteuse.  🕳 Manque : pas de naissance, de mariage (avec un conjoint connu), de décès ; pas de
- *  parents ; une date ou un lieu absent ; aucune source ; un long trou dans sa vie.
+ *  parents ; une date ou un lieu absent ; aucune source ; un long trou dans sa vie (15 ans ou plus, comme « 🕳 Années blanches »).
  *  Chaque ligne a son bouton : il ouvre l'endroit de la fiche où l'on corrige (Modifier l'événement, ＋ Source, ＋ Ajouter un
  *  événement, ＋ Ajouter un parent / un conjoint).
  *  Entrées : le bloc « 🔎 Relecture de la fiche » (rangé comme les autres blocs ; clé « relecture »), « ⋯ → 🔎 Relecture de la
@@ -23,7 +23,7 @@
     const BLOCK = 'relecture';
     const BIRTH = ['BIRT', 'CHR', 'BAPM'], DEATH = ['DEAT', 'BURI', 'CREM'], MARR = ['MARR', 'MARC', 'MARB', 'MARL', 'MARS', 'ENGA'];
     const APPROX = /\b(vers|env\.?|environ|avant|apr[eè]s|av\.|ap\.|entre|circa|ca\.?|abt|about|bef|before|aft|after|bet|between|est|calc|estim[ée]e?)\b|[~?]/i;
-    const GAP = 30; // un trou de plus de 30 ans entre deux faits datés
+    const GAP = 15; // 🕳 un trou de 15 ans ou plus entre deux faits datés : une seule règle avec le bloc « Années blanches » (heritage-idees36-a.js)
 
     const tagOf = e => String(e?.gedcom_tag || '').toUpperCase();
     const nameOf = p => (A().personName ? A().personName(p) : [p?.first_name, p?.last_name].filter(Boolean).join(' ')) || T('Personne sans nom');
@@ -76,7 +76,7 @@
         else if (parents.length === 1) out.missing.push({icon: '👪', text: T('Un seul parent connu ({nm})', {nm: nameOf(parents[0])}), fix: {kind: 'relation', id: 'parent'}});
         if (!sources.length && !evidence.length) out.missing.push({icon: '📚', text: T('Aucune source sur toute la fiche'), fix: {kind: 'addsource'}});
         const years = [...new Set(events.map(e => Number(e.year)).filter(y => y > 0))].sort((a, b) => a - b);
-        for (let i = 1; i < years.length; i++) if (years[i] - years[i - 1] > GAP) out.missing.push({icon: '⏳', text: T('Rien entre {a} et {b} ({n} ans)', {a: String(years[i - 1]), b: String(years[i]), n: years[i] - years[i - 1]}), fix: {kind: 'add'}});
+        for (let i = 1; i < years.length; i++) if (years[i] - years[i - 1] >= GAP) out.missing.push({icon: '⏳', text: T('Rien entre {a} et {b} ({n} ans)', {a: String(years[i - 1]), b: String(years[i]), n: years[i] - years[i - 1]}), fix: {kind: 'add'}});
         return out;
     }
     function BIRT_OK(e, list) { return list.includes(tagOf(e)); }

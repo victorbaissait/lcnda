@@ -1,0 +1,94 @@
+/* 💡 36 idées, lot « a » (heritage-idees36-a.js, -a2.js) : bords noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. */
+:root { --i36a-ink: #111; --i36a-paper: #fff; --i36a-soft: #f4f1ea; --i36a-shadow: #4a7dff; --i36a-warn: #b35c00; --i36a-ok: #1a7a35; --i36a-bad: #b3261e; }
+:root[data-theme="dark"] { --i36a-ink: #e8e8e8; --i36a-paper: #1b1d22; --i36a-soft: #262a31; --i36a-shadow: #3b6fe0; --i36a-warn: #ffb35c; --i36a-ok: #6fdc8c; --i36a-bad: #ff8a80; }
+
+/* 🏠 widgets */
+.i36-w { display: grid; gap: 8px; min-width: 0; }
+.i36-w ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.i36-w-foot { margin: 4px 0 0; }
+.i36-day-row { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 6px; align-items: baseline; overflow-wrap: anywhere; }
+.i36-day-y { font-variant-numeric: tabular-nums; }
+.i36-day-row .link-button { text-align: left; white-space: normal; }
+.i36-forgot-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--i36a-soft); }
+.i36-forgot-txt { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.i36-forgot-txt .link-button { text-align: left; }
+.i36-close-row { display: grid; gap: 4px; padding: 8px 10px; border: 2px solid var(--i36a-ink); background: var(--i36a-paper); overflow-wrap: anywhere; }
+.i36-close-row.is-hit { box-shadow: 4px 4px 0 var(--i36a-warn); }
+.i36-close-hit { color: var(--i36a-warn); font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.i36-cfg { display: grid; gap: 8px; border: 1px solid var(--i36a-ink); padding: 8px 10px; }
+
+/* 🚪 fermetures dans la feuille de mission */
+.i36-clo { border: 2px solid var(--i36a-ink); padding: 8px 10px; display: grid; gap: 8px; min-width: 0; grid-column: 1 / -1; }
+.i36-clo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.i36-clo-list li { display: flex; gap: 8px; justify-content: space-between; align-items: center; overflow-wrap: anywhere; }
+.i36-clo-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; align-items: end; }
+.i36-clo-add label { display: grid; gap: 4px; min-width: 0; }
+.i36-clo-add input { width: 100%; box-sizing: border-box; border-radius: 0; }
+
+/* 🕳 années blanches */
+.i36-blank { display: grid; gap: 8px; min-width: 0; }
+.i36-blank-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.i36-blank-svg, .i36-chap-svg, .i36l-gauge { display: block; width: 100%; height: auto; max-width: 100%; border: 1px solid var(--i36a-ink); background: #fff; }
+.i36-blank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.i36-blank-list li { display: grid; gap: 4px; padding: 8px 10px; border: 2px solid var(--i36a-ink); box-shadow: 4px 4px 0 var(--i36a-shadow); background: var(--i36a-paper); min-width: 0; }
+.i36-blank-list li > .button { justify-self: start; }
+.i36-blank-ideas { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; overflow-wrap: anywhere; }
+.i36-blank-ideas .ui-badge { white-space: normal; }
+.i36-blank-ok { margin: 0; color: var(--i36a-ok); font-weight: 600; }
+
+/* 📚 chapitres d'une vie */
+.i36-chap { display: grid; gap: 6px; margin: 0 0 12px; padding: 8px 10px; border: 2px solid var(--i36a-ink); box-shadow: 4px 4px 0 var(--i36a-shadow); background: var(--i36a-paper); min-width: 0; }
+.i36-chap-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.i36-chap-acts { margin-left: auto; display: flex; gap: 6px; }
+.i36-chap-band { cursor: pointer; }
+.i36-chap-band:focus { outline: 3px solid var(--i36a-shadow); }
+dialog.i36-chap-dialog { max-width: calc(100vw - 24px); }
+
+/* 🎲 contrôle au hasard */
+.i36h-themes { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.i36h-themes button { border: 2px solid var(--i36a-ink); border-radius: 0; background: var(--i36a-paper); color: inherit; padding: 4px 10px; cursor: pointer; }
+.i36h-themes button.is-active { background: var(--i36a-ink); color: var(--i36a-paper); }
+.i36h-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.i36h-bar .button { margin-left: auto; }
+.i36h-list { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
+.i36h-row { padding: 8px 10px; border: 2px solid var(--i36a-ink); box-shadow: 4px 4px 0 var(--i36a-shadow); background: var(--i36a-paper); display: grid; gap: 6px; min-width: 0; }
+.i36h-what { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.i36h-nosrc { color: var(--i36a-warn); }
+.i36h-verdict { display: flex; flex-wrap: wrap; gap: 0; }
+.i36h-verdict button { border: 2px solid var(--i36a-ink); border-radius: 0; margin-right: -2px; background: var(--i36a-paper); color: inherit; padding: 3px 10px; cursor: pointer; }
+.i36h-verdict button.is-active { background: var(--i36a-ink); color: var(--i36a-paper); }
+.i36h-row > .button { justify-self: start; }
+.i36h-score { font-weight: 600; margin: 12px 0; }
+.i36h-hist { margin-top: 12px; overflow-x: auto; }
+
+/* 👪 famille par ses prénoms */
+.i36f-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.i36f-row { padding: 8px 10px; border: 2px solid var(--i36a-ink); box-shadow: 4px 4px 0 var(--i36a-shadow); background: var(--i36a-paper); display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.i36f-couple { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.i36f-couple .ui-badge.is-ok { border-color: var(--i36a-ok); color: var(--i36a-ok); }
+.i36f-kids { display: flex; flex-wrap: wrap; gap: 4px; }
+.i36f-kid { border: 1px solid var(--i36a-ink); border-radius: 0; background: var(--i36a-paper); color: inherit; padding: 1px 8px; cursor: pointer; opacity: .7; }
+.i36f-kid.is-hit { opacity: 1; font-weight: 700; background: var(--i36a-soft); }
+
+/* 🧷 le lien colle-t-il ? */
+.i36l { margin-top: 10px; padding: 8px 10px; border: 2px solid var(--i36a-ink); box-shadow: 4px 4px 0 var(--i36a-shadow); background: var(--i36a-paper); display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.i36l.is-bad { box-shadow: 4px 4px 0 var(--i36a-warn); }
+.i36l p { margin: 0; }
+.i36l-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.i36l-ok { color: var(--i36a-ok); font-weight: 600; }
+.i36l-warn { color: var(--i36a-warn); font-weight: 600; }
+.i36l-gauge { max-width: 420px; }
+
+/* ⚖ branches · villages */
+.i36c-page .i36c-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.i36c-table thead th:first-child, .i36c-table tbody th { width: 34%; }
+.i36c-table th, .i36c-table td { border: 1px solid var(--i36a-ink); padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.i36c-table thead th { background: var(--i36a-soft); }
+.i36c-verdict { margin: 12px 0; padding: 8px 10px; border: 2px solid var(--i36a-ink); box-shadow: 4px 4px 0 var(--i36a-shadow); background: var(--i36a-paper); font-weight: 600; }
+
+@media (max-width: 600px) {
+    .i36-forgot-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .i36-forgot-row > :first-child:not(.i36-forgot-txt) { display: none; }
+    .i36c-table th, .i36c-table td { padding: 4px; font-size: .9rem; }
+    .i36h-bar .button { margin-left: 0; }
+}

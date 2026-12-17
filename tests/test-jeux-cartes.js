@@ -344,7 +344,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             await page.click('[data-cx-act="auto"]');
             await page.waitForFunction(() => window.LCNDA_JEUX_FAMILLE._games()[0]?.st.over, null, {timeout: 120000});
             const g = (await games())[0]; assert.equal(g.finished, true);
-            const rec = await page.evaluate(() => JSON.parse(localStorage.getItem('lcnda-jeux-plateau-records') || '{}').cartes?.bataille);
+            const rec = await page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}').cartes?.bataille);
             assert.ok(rec && rec.w + rec.l >= 1, 'compté dans les records');
         });
         await t('🗑 une partie supprimée ne revient pas (même si la partie encore ouverte s’enregistre une dernière fois)', async () => {

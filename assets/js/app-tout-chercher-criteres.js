@@ -36,6 +36,7 @@
             {id: 'p-maps', type: 'part', part: 'maps', label: 'Cartes et diagrammes'}, {id: 'p-games', type: 'part', part: 'games', label: 'Trésors'}, {id: 'p-trash', type: 'part', part: 'trash', label: 'Corbeille'},
             SEL('p-field', 'Dans le champ', 'champ', [['', 'tous'], ['nom', 'le nom'], ['prénom', 'le prénom'], ['métier', 'le métier'], ['note', 'les notes'], ['lieu', 'le lieu'], ['titre', 'le titre']])]},
         read: {icon: '🔤', t: 'Comment lire les mots', rows: [{id: 'o-accents', type: 'opt', o: 'accents', label: 'Sans tenir compte des accents'}, {id: 'o-phon', type: 'opt', o: 'phon', label: 'Sons proches (Mazaud ≈ Mazaut)'},
+            {id: 'o-phonest', type: 'opt', o: 'phon_est', label: '🔤 + Europe de l’Est (Schmidt ≈ Szmit, Smit)'}, // heritage-idees36-a2.js, lib/idees36_a.php
             {id: 'o-word', type: 'opt', o: 'word', label: 'Mot entier seulement'}, {id: 'o-casse', type: 'opt', o: 'casse', label: 'Majuscules exactes'},
             {id: 'o-fuzzy', type: 'flag', bar: 'lire', val: 'fautes', label: 'Orthographe proche, fautes tolérées'}, {id: 'o-given', type: 'flag', bar: 'lire', val: 'prénoms', label: 'Variantes de prénoms (Jean ≈ Jehan)'},
             {id: 'o-oldnames', type: 'flag', bar: 'lire', val: 'anciens-noms', label: 'Anciens noms de lieux'}, {id: 'o-near', type: 'num', bar: 'proche', label: 'Mots proches : au plus', unit: 'mots d’écart'}]},

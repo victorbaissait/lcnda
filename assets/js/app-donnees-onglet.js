@@ -158,7 +158,7 @@
         content.innerHTML = `<div class="side-menu mt-groups dno-side" data-dno-side>
             <input type="search" class="mt-search" data-mt-search placeholder="${esc(T('Chercher une liste…'))}" aria-label="${esc(T('Chercher une liste'))}">
             <div class="mt-gitems dno-top">${sb(RECAP, '📊', esc(T('Récap')), active)}${sb(ALL, '🧰', esc(T('Tous les thèmes')), active)}</div>
-            ${shownT.map(group).join('')}</div>`;
+            ${shownT.map(group).join('')}${ext.controleHasard && !kiosk() ? `<div class="mt-gitems dno-tools">${sb(ext.controleHasard.KEY, '🎲', esc(T('Contrôle au hasard')), active)}</div>` : '' /* 🎲 sur ta généalogie, après les thèmes : heritage-idees36-a.js */}</div>`;
         const nHid = all.filter(t => hid.has(t.id)).length;
         footer.innerHTML = `<div class="dashboard-footer-actions"><button class="button small secondary" type="button" data-dno-reorder title="${esc(T('L’ordre des thèmes, ceux qui s’affichent'))}">${esc(T('Réordonner'))}</button></div>
             ${nHid ? `<label class="checkbox-line dno-showhid"><input type="checkbox" data-dno-showhid ${show ? 'checked' : ''}> <span>${esc(T('Afficher les thèmes masqués'))} <small class="muted">(${nf(nHid)})</small></span></label>` : ''}

@@ -281,7 +281,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
         const startGame = async key => { await page.click('#jf-setup-form [type=submit]'); await page.waitForSelector('[data-jf-play] .jp-bar', {timeout: 20000}); const g = await game(); assert.equal(g.kind, key); return g; };
         const rules = async re => { await page.click('[data-jp-rules]'); await page.waitForSelector('dialog[open] .jp-rules'); assert.match(await page.textContent('dialog[open]'), re); await page.click('dialog[open] [data-h-close]'); await page.waitForFunction(() => !document.querySelector('dialog[open]')); };
         const fresh = async key => { await J(() => { const J = window.LCNDA_JEUX_FAMILLE; if (J.gameCount() >= 8) localStorage.setItem('lcnda-jeux-famille-v1', JSON.stringify(J._games().slice(0, 2))); }); await page.click('[data-jf-new]').catch(() => {}); await setup(key); };
-        const rec = (k, key) => J(([a, b]) => JSON.parse(localStorage.getItem('lcnda-jeux-plateau-records') || '{}')[a]?.[b], [k, key]);
+        const rec = (k, key) => J(([a, b]) => JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}')[a]?.[b], [k, key]);
         const small = async key => { await page.click('[data-jf-seg="size"][data-v="5"]'); await page.click('[data-jf-seg="level"][data-v="facile"]'); return startGame(key); };
         /** le milieu d'un trait de la boucle, en coordonnées de la page */
         const edgeXY = e => J(e => {

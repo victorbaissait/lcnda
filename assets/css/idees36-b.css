@@ -1,0 +1,93 @@
+/* 💡 36 idées, lot « b » (heritage-idees36-b.js, -b2.js, -b3.js) : bords noirs nets, coins carrés, ombre bleue décalée ; rien ne déborde à 390 px. */
+:root { --i36b-ink: #111; --i36b-paper: #fff; --i36b-soft: #f4f1ea; --i36b-shadow: #4a7dff; --i36b-warn: #b35c00; --i36b-ok: #1a7a35; }
+:root[data-theme="dark"] { --i36b-ink: #e8e8e8; --i36b-paper: #1b1d22; --i36b-soft: #262a31; --i36b-shadow: #3b6fe0; --i36b-warn: #ffb35c; --i36b-ok: #6fdc8c; }
+
+dialog.i36b-dlg { width: min(720px, calc(100vw - 24px)); max-width: calc(100vw - 24px); border: 2px solid var(--i36b-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--i36b-shadow); }
+dialog.i36b-dlg.h-modal-wide { width: min(1100px, calc(100vw - 24px)); }
+.i36b-dlg [data-i36b-body] { display: grid; gap: 10px; min-width: 0; }
+.i36b-dlg .modal-actions { flex-wrap: wrap; }
+
+/* cadres communs */
+.i36b-banner, .i36b-sleep, .i36b-cost, .i36b-budget, .i36b-card, .i36b-word, .i36b-tg, .i36b-word-in, .i36b-cmpc {
+    border: 2px solid var(--i36b-ink); border-radius: 0; background: var(--i36b-paper); box-shadow: 4px 4px 0 var(--i36b-shadow); box-sizing: border-box; min-width: 0; max-width: 100%; }
+.i36b-banner, .i36b-sleep, .i36b-cost, .i36b-budget { margin: 10px 0; padding: 10px 12px; }
+.i36b-banner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.i36b-sleep > summary, .i36b-budget > summary { cursor: pointer; font-weight: 700; }
+.i36b-acts, .i36b-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.i36b-form { display: grid; gap: 8px; min-width: 0; }
+.i36b-form label, .i36b-grid label { display: grid; gap: 4px; min-width: 0; }
+.i36b-form input, .i36b-form select, .i36b-form textarea, .i36b-grid input, .i36b-grid select { width: 100%; box-sizing: border-box; border-radius: 0; }
+.i36b-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; min-width: 0; }
+.i36b-scroll { overflow-x: auto; max-width: 100%; }
+.i36b-warn { color: var(--i36b-warn); font-weight: 600; }
+.i36b-count { font-weight: 700; }
+
+/* 🧊 relecture à froid */
+.i36b-cold { display: grid; gap: 6px; }
+.i36b-q { font-size: 1.05rem; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.i36b-lead { margin: 0; padding: 6px 8px; border-left: 4px solid var(--i36b-shadow); background: var(--i36b-soft); overflow-wrap: anywhere; }
+.i36b-tag { display: inline-block; padding: 0 6px; border: 1px solid var(--i36b-ink); font-size: .82rem; }
+.i36b-tag.is-done { text-decoration: line-through; opacity: .7; }
+
+/* 🖨 feuille de terrain */
+.i36b-sheet, .i36b-table { border-collapse: collapse; width: 100%; }
+.i36b-sheet th, .i36b-sheet td, .i36b-table th, .i36b-table td { border: 1px solid var(--i36b-ink); padding: 4px 6px; text-align: left; vertical-align: top; }
+.i36b-sheet input { width: 100%; min-width: 60px; box-sizing: border-box; border-radius: 0; }
+.i36b-marks { white-space: nowrap; }
+.i36b-marks label { margin-right: 6px; }
+
+/* 🃏 révision */
+.i36b-card { padding: 14px; display: grid; gap: 8px; text-align: center; }
+.i36b-card.is-done { background: var(--i36b-soft); }
+p.i36b-word { font-size: 1.6rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+.i36b-answer { font-size: 1.05rem; margin: 0; padding: 8px; background: var(--i36b-soft); border: 1px dashed var(--i36b-ink); overflow-wrap: anywhere; }
+.i36b-revstats { font-size: .85rem; }
+
+/* 🖼 panneau, 🏖 décaler : l'aperçu */
+.i36b-prev { min-height: 40px; max-width: 100%; overflow: hidden; }
+.i36b-prev canvas, .i36b-prev img { max-width: 100%; height: auto; border: 2px solid var(--i36b-ink); }
+.i36b-away { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; max-height: 40vh; overflow: auto; }
+.i36b-away li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; border-bottom: 1px solid var(--i36b-soft); padding: 2px 0; }
+
+/* ⚖️ comparer */
+.i36b-cmp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.i36b-cmpc { padding: 8px; }
+.i36b-cmpc ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 46vh; overflow: auto; }
+.i36b-cmpc li { overflow-wrap: anywhere; }
+@media (max-width: 700px) { .i36b-cmp { grid-template-columns: minmax(0, 1fr); } }
+
+/* ✍️ signatures */
+.i36b-sigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.i36b-sig { margin: 0; padding: 6px; border: 2px solid var(--i36b-ink); background: #fff; color: #111; display: grid; gap: 4px; min-width: 0; }
+.i36b-sig img { max-width: 100%; height: auto; display: block; }
+.i36b-sig.is-odd { border-color: var(--i36b-warn); box-shadow: 4px 4px 0 var(--i36b-warn); }
+
+/* 🧮 coût d'un panier */
+.i36b-cost { font-size: .9rem; }
+
+/* 🗂 groupes d'étiquettes */
+.i36b-tg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 8px 0; }
+.i36b-tg { padding: 8px; display: grid; gap: 6px; }
+.i36b-tg-head { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.i36b-tg-head small { opacity: .75; }
+.i36b-tg-head .icon-button { margin-left: auto; }
+.i36b-tg-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.i36b-tg-chip { all: unset; cursor: pointer; }
+.i36b-tg-chip:focus-visible { outline: 2px solid var(--i36b-shadow); outline-offset: 2px; }
+.i36b-tg-show { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+/* 👵 profils */
+.i36b-prof { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.i36b-prof-btn { border: 2px solid var(--i36b-ink); border-radius: 0; background: var(--i36b-paper); color: inherit; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+.i36b-prof-btn.is-on { background: var(--i36b-shadow); color: #fff; box-shadow: 3px 3px 0 var(--i36b-ink); }
+.i36b-prof.is-compact .i36b-prof-btn { padding: 6px 10px; }
+
+/* 📝 mot pour l'autre ordinateur */
+div.i36b-word { padding: 8px 10px; display: grid; gap: 4px; margin: 6px 0; }
+.i36b-word-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 600; }
+.i36b-words { margin: 4px 0; padding-left: 18px; }
+.i36b-words li { overflow-wrap: anywhere; }
+.i36b-word-in { position: fixed; right: 16px; bottom: 16px; z-index: 900; width: min(360px, calc(100vw - 32px)); padding: 8px 10px; max-height: 60vh; overflow: auto; }
+.i36b-word-in-head { display: flex; align-items: center; gap: 6px; }
+.i36b-word-in-head .icon-button { margin-left: auto; }
+.i36b-word-in div.i36b-word { box-shadow: none; }

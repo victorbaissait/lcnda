@@ -437,7 +437,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             let g = await game(); assert.equal(g.part, 2); assert.equal(g.p2.lv, 'p2-c05-01');
             const sol = await J(() => window.LCNDA_CARTONS2.unpack(window.LCNDA_CARTONS2.byId.get('p2-c05-01').sol));
             await playSol(sol); g = await game(); assert.equal(g.p2.finished, true, 'réussi');
-            const rec = await J(() => JSON.parse(localStorage.getItem('lcnda-jeux-plateau-records') || '{}').cartons?.['p2:p2-c05-01']); assert.equal(rec.w, 1);
+            const rec = await J(() => JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}').cartons?.['p2:p2-c05-01']); assert.equal(rec.w, 1);
             await page.click('[data-c2-next]'); g = await game(); assert.equal(g.p2.lv, await J(() => window.LCNDA_CARTONS2.byCh.get(5)[1].id));
         });
         await t('la croix de flèches : ↑ au-dessus, ← ↓ → en dessous', async () => {
@@ -453,7 +453,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             assert.deepEqual(await page.$$eval('[data-c2-lv]', l => l.map(b => b.textContent.trim())), Array.from({length: 20}, (_, k) => String(41 + k)));
             await page.click('[data-c2-lv]:nth-child(3)'); let g = await game(); assert.equal(g.p2.lv, await J(() => window.LCNDA_CARTONS2.byCh.get(21)[42].id));
             assert.match(await page.textContent('.c2-tip-mix'), /Dans cette salle/);
-            await J(() => { const R = JSON.parse(localStorage.getItem('lcnda-jeux-plateau-records') || '{}'); R.cartons = R.cartons || {}; window.LCNDA_CARTONS2.byCh.get(21).slice(0, 20).forEach(l => { R.cartons['p2:' + l.id] = {w: 1, d: 0, l: 0, best: null}; }); localStorage.setItem('lcnda-jeux-plateau-records', JSON.stringify(R)); });
+            await J(() => { const R = JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}'); R.cartons = R.cartons || {}; window.LCNDA_CARTONS2.byCh.get(21).slice(0, 20).forEach(l => { R.cartons['p2:' + l.id] = {w: 1, d: 0, l: 0, best: null}; }); localStorage.setItem('genealogie-jeux-plateau-records', JSON.stringify(R)); });
             await page.click('[data-c2-page="0"]');
             assert.equal((await page.textContent('[data-c2-page="0"]')).trim(), '1–20 ✓'); assert.equal((await page.textContent('[data-c2-page="1"]')).trim(), '21–40');
         });

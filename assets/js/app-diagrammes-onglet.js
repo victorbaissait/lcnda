@@ -613,6 +613,7 @@
         if (!ro) items.push({icon: '⧉', label: T('Dupliquer'), run: run(() => duplicate(d))}, {icon: '✎', label: T('Renommer'), run: run(() => rename(d))},
             {icon: '📁', label: T('Déplacer dans un dossier…'), help: folderOf(d) ? fById(folderOf(d))?.name : T('sans dossier'), run: () => folderPick(btn, [d.id])}, '-');
         items.push({icon: '⤓', label: T('Exporter'), help: 'PNG · SVG · PDF', run: () => I().exportDialog(d.name, () => I().specOf(d))});
+        if (!ro && !d.spec?.live && ext.diagDiff) items.push({icon: '🔀', label: T('Comparer avec une autre version'), help: T('Avant / après'), run: () => ext.diagDiff.open(d)}); // 🔀 💡 idées par onglet (heritage-idees36-c.js)
         if (!ro) {
             if (ext.sendTo) items.push({icon: '📤', label: T('Envoyer vers…'), help: T('Studio, Présentation'), run: run(async () => ext.sendTo('image', {blob: await pngBlob(d)}, {anchor: btn, title: d.name}))});
             items.push({icon: '📄', label: T('Poser dans…'), help: T('fiche, enquête, tableau'), run: () => placeIn(btn, d)});

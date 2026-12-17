@@ -253,7 +253,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             for (let i = 0; i < 25; i++) { if (g1.s.px[i]) await page.keyboard.press('Enter'); if (i % 5 < 4) await page.keyboard.press('ArrowRight'); else if (i < 24) { for (let k = 0; k < 4; k++) await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowDown'); } }
             await page.waitForFunction(() => window.LCNDA_JEUX_FAMILLE._games()[0].finished);
             assert.match(await page.textContent('.goose-status'), /L’image était/);
-            const rec = await J(() => JSON.parse(localStorage.getItem('lcnda-jeux-plateau-records') || '{}').logimages?.['5']); assert.equal(rec.w, 1);
+            const rec = await J(() => JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}').logimages?.['5']); assert.equal(rec.w, 1);
             if (shots) await page.screenshot({path: path.join(shots, 'logimages.png'), fullPage: true});
             watch = false;
         });
@@ -309,7 +309,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             await fresh('hanoi'); await page.click('[data-jf-seg="disks"][data-v="3"]'); await startGame('hanoi');
             for (const [a, b] of [[0, 2], [0, 1], [2, 1], [0, 2], [1, 0], [1, 2], [0, 2]]) { await page.keyboard.press(String(a + 1)); await page.keyboard.press(String(b + 1)); }
             g = await game(); assert.equal(g.finished, true); assert.match(await page.textContent('.goose-status'), /le minimum/);
-            const rec = await J(() => JSON.parse(localStorage.getItem('lcnda-jeux-plateau-records') || '{}').hanoi?.['3']); assert.equal(rec.best.v, 7);
+            const rec = await J(() => JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}').hanoi?.['3']); assert.equal(rec.best.v, 7);
             if (shots) await page.screenshot({path: path.join(shots, 'hanoi.png'), fullPage: true});
             watch = false;
         });

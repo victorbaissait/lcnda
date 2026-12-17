@@ -113,6 +113,8 @@
             const rows = new Map(); people.sort((a, b) => a.x - b.x).forEach(i => { const k = gen.get(Number(i.person_id)) || 0; if (!rows.has(k)) rows.set(k, []); rows.get(k).push(i); });
             let cy = y0; [...rows.keys()].sort((a, b) => a - b).forEach(k => { cy += row(rows.get(k), cy) + g * 2.5; });
             if (others.length) row(others, cy);
+        } else if (how === 'frise') { // ⏳ en frise : heritage-idees36-b.js (💡 36 idées, n° 23) ; les éléments sans date ne bougent pas
+            if (!ext.idees36b?.boardFrise || !(await ext.idees36b.boardFrise(c, list, x0, y0, g))) return 0;
         } else {
             const sorted = list.sort((a, b) => a.y - b.y || a.x - b.x), n = Math.ceil(Math.sqrt(sorted.length * 1.6)), cw = Math.max(...sorted.map(i => i.w)) + g, rh = [];
             sorted.forEach((i, k) => { const r = Math.floor(k / n); rh[r] = Math.max(rh[r] || 0, i.h); });
@@ -124,10 +126,10 @@
     }
     function arrangeDialog(c) {
         if (!canWrite(c)) return;
-        const p = pref(), n = c.v4a.sel().length, how = ['grid', 'type', 'gen'].includes(p.arrange) ? p.arrange : 'grid';
+        const p = pref(), n = c.v4a.sel().length, how = ['grid', 'type', 'gen', ...(ext.idees36b?.boardFrise ? ['frise'] : [])].includes(p.arrange) ? p.arrange : 'grid';
         ext.openDialog({eyebrow: i18n('TABLEAU'), title: i18n('🧮 Ranger automatiquement'), submitLabel: i18n('Ranger'),
             body: `<div class="bv4-form"><p class="muted">${esc(n > 1 ? i18n('Les {n} éléments choisis.', {n}) : i18n('Tout le tableau (les traits suivent ; colonnes, cadres et éléments verrouillés ne bougent pas).'))}</p>
-                ${[['grid', 'En grille, dans l’ordre de lecture'], ['type', 'Par sorte (fiches, notes, images…), en colonnes'], ['gen', 'Les fiches par génération (parents au-dessus)']].map(([k, l]) => `<label class="radio-line"><input type="radio" name="how" value="${k}"${how === k ? ' checked' : ''}> ${esc(i18n(l))}</label>`).join('')}
+                ${[['grid', 'En grille, dans l’ordre de lecture'], ['type', 'Par sorte (fiches, notes, images…), en colonnes'], ['gen', 'Les fiches par génération (parents au-dessus)'], ...(ext.idees36b?.boardFrise ? [['frise', '⏳ En frise : les éléments datés, dans l’ordre des années']] : [])].map(([k, l]) => `<label class="radio-line"><input type="radio" name="how" value="${k}"${how === k ? ' checked' : ''}> ${esc(i18n(l))}</label>`).join('')}
                 <label class="bv4-lab">${esc(i18n('Espace entre les éléments'))} <input type="number" name="gap" min="0" max="200" value="${esc(p.gap ?? 30)}"></label></div>`,
             onSubmit: form => { const h = form.querySelector('[name=how]:checked')?.value || 'grid', gap = Number(form.elements.gap.value) || 30; savePref({arrange: h, gap}); arrange(c, h, gap); return true; }});
     }

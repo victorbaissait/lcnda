@@ -20,8 +20,9 @@
 
     /* ═════ Colonne de gauche ═════ */
     function renderComparisonSidebar(content, footer) {
-        const mode = state.comparisonMode === 'images' ? 'images' : state.comparisonMode === 'acte' ? 'acte' : 'personnes';
-        const modeToggle = `<div class="segmented comparison-mode-toggle"><button class="${mode === 'personnes' ? 'is-active ' : ''}comparison-mode-btn" data-comparison-mode="personnes">${escapeHtml(T('Personnes'))}</button><button class="${mode === 'acte' ? 'is-active ' : ''}comparison-mode-btn" data-comparison-mode="acte">📜 ${escapeHtml(T('Acte'))}</button><button class="${mode === 'images' ? 'is-active ' : ''}comparison-mode-btn" data-comparison-mode="images">${escapeHtml(T('Images'))}</button></div>`;
+        const C36 = window.LCNDA_EXT?.cmp36; // 🌳 Branches · 🏘 Villages (heritage-idees36-a2.js)
+        const mode = state.comparisonMode === 'images' ? 'images' : state.comparisonMode === 'acte' ? 'acte' : C36 && ['branches', 'villages'].includes(state.comparisonMode) ? state.comparisonMode : 'personnes';
+        const modeToggle = `<div class="segmented comparison-mode-toggle"><button class="${mode === 'personnes' ? 'is-active ' : ''}comparison-mode-btn" data-comparison-mode="personnes">${escapeHtml(T('Personnes'))}</button><button class="${mode === 'acte' ? 'is-active ' : ''}comparison-mode-btn" data-comparison-mode="acte">📜 ${escapeHtml(T('Acte'))}</button><button class="${mode === 'images' ? 'is-active ' : ''}comparison-mode-btn" data-comparison-mode="images">${escapeHtml(T('Images'))}</button>${C36 ? C36.toggleHtml(mode) : ''}</div>`;
         const views = savedViews();
         const savedHtml = `<div class="section-label">💾 ${escapeHtml(T('Vues enregistrées'))}</div><div class="chrono-saved" id="comparison-saved">${views.length ? views.map(v => `<div class="saved-item chrono-saved-item" data-cmp-view-id="${Number(v.id)}"><button type="button" class="chrono-saved-open" data-cmp-open-view="${Number(v.id)}">${escapeHtml(v.name)}</button><button type="button" class="icon-button" data-cmp-view-more="${Number(v.id)}" title="${escapeHtml(T('Plus d’actions'))}" aria-label="${escapeHtml(T('Plus d’actions'))}">⋯</button></div>`).join('') : window.LCNDA_APP.empty(T('Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ».'), {icon: '💾'})}</div>`;
         const sig = {signal: sidebarSignal()};
@@ -35,6 +36,7 @@
             const rm = event.target.closest('[data-cmp-rm-extra]'); if (rm) { const c = cmp(); c.extra.splice(Number(rm.dataset.cmpRmExtra), 1); persistUiState(); renderSidebar(); await renderComparison(); }
         }, sig);
         content.addEventListener('contextmenu', e => { const row = e.target.closest('[data-cmp-view-id]'); if (!row || e.shiftKey) return; e.preventDefault(); viewMenu(Number(row.dataset.cmpViewId), null, e); }, sig);
+        if (C36 && (mode === 'branches' || mode === 'villages')) { C36.sidebar(mode, content, footer, modeToggle + savedHtml, sig); return; } // 🌳 🏘 heritage-idees36-a2.js
         if (mode === 'images') {
             // images A et B : la fenêtre unique des médias, dans un champ (pastille, « 🖼 Changer », ×) — comme les personnes A et B
             const mfSide = (side, label) => { const it = state.imageCompare[side]; const value = it?.id ? {...it, thumb: it.thumb || (normalizedMediaType(it) === 'image' && (it.thumbnail || it.filename) ? `media/${encodeURIComponent(it.thumbnail || it.filename)}` : '')} : null; return `<div class="pk-host"><span>${label}</span><div data-compare-mf="${side}">${window.LCNDA_PICKER?.mediaField ? window.LCNDA_PICKER.mediaField({name: '', types: ['image', 'document'], value, title: T('Choisir {x}', {x: label.toLowerCase()}), okLabel: T('Comparer')}) : ''}</div></div>`; };
@@ -128,6 +130,7 @@
     async function renderComparison(token = ++state.workspaceToken) {
         if (state.comparisonMode === 'images') return renderComparisonImages(token);
         if (state.comparisonMode === 'acte') return renderComparisonAct(token);
+        if (['branches', 'villages'].includes(state.comparisonMode) && window.LCNDA_EXT?.cmp36) return window.LCNDA_EXT.cmp36.render(state.comparisonMode, token); // 🌳 🏘 heritage-idees36-a2.js
         const c = cmp();
         if (!$('#workspace .cmp-page')) $('#workspace').innerHTML = `<section class="page cmp-page">${UI().spinner ? UI().spinner(T('Chargement de la comparaison…')) : ''}</section>`; // R10
         const ids = [Number(c.left) || 0, Number(c.right) || 0, ...c.extra.map(x => Number(x.id) || 0)];

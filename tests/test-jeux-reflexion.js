@@ -277,7 +277,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             await page.click(`[data-jf-open="${id}"]`); await page.waitForSelector('.j48-board');
             await page.focus('.j48-board'); await page.keyboard.press('ArrowRight');
             await page.waitForFunction(() => window.LCNDA_JEUX_FAMILLE._games()[0].finished);
-            const best = await J(() => JSON.parse(localStorage.getItem('lcnda-jeux-plateau-records') || '{}').j2048?.['4-11']?.best?.v);
+            const best = await J(() => JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}').j2048?.['4-11']?.best?.v);
             assert.equal(best, (await game()).s.score); assert.match(await page.textContent('[data-jf-eyebrow]'), /^PARTIE TERMINÉE/);
             watch = false;
         });
@@ -294,7 +294,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             for (const i of dry) { const s = (await game()).s; if (s.state !== 'play') break; if (!s.open[i]) await page.click(`.jdm-board [data-i="${i}"]`); }
             g = await game(); assert.equal(g.s.state, 'won'); assert.equal(g.finished, true);
             assert.match(await page.textContent('.goose-status'), /Toutes les boîtes sèches sont ouvertes/);
-            const rec = await J(() => JSON.parse(localStorage.getItem('lcnda-jeux-plateau-records') || '{}').demineur?.facile); assert.equal(rec.w, 1); assert.ok(rec.best.v >= 1);
+            const rec = await J(() => JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}').demineur?.facile); assert.equal(rec.w, 1); assert.ok(rec.best.v >= 1);
             if (shots) await page.screenshot({path: path.join(shots, 'demineur.png'), fullPage: true});
             await page.click('[data-jp-undo]'); await page.waitForFunction(() => window.LCNDA_JEUX_FAMILLE._games()[0].s.state === 'play');
             // perdre, puis ↶ : la boîte se referme

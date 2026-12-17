@@ -363,6 +363,7 @@ function tc_options(array $g): array
         'parts' => $parts ?: ['persons'],
         'accents' => !array_key_exists('accents', $o) || !empty($o['accents']),
         'phon' => !empty($o['phon']),
+        'phon_est' => !empty($o['phon_est']), // 🔤 + Europe de l'Est (Daitch-Mokotoff, lib/idees36_a.php)
         'word' => !empty($o['word']),
         'who' => ['mode' => $mode, 'ref' => mb_substr(trim((string) ($who['ref'] ?? '')), 0, 120), 'id' => max(0, (int) ($who['id'] ?? 0)),
             'gens' => max(1, min(40, (int) ($who['gens'] ?? 30))), 'from' => max(1, (int) ($who['from'] ?? 1)), 'to' => max(1, min(1048575, (int) ($who['to'] ?? 0))),
@@ -880,6 +881,7 @@ function tc_sentence(?array $ast, array $o, array $chips): string
         $bits[] = $o['accents'] ? tc_t('sans tenir compte des accents') : tc_t('en respectant les accents');
         if ($o['word']) { $bits[] = tc_t('mots entiers seulement'); }
         if ($o['phon']) { $bits[] = tc_t('noms qui se prononcent pareil aussi'); }
+        if (!empty($o['phon_est'])) { $bits[] = tc_t('noms d’Europe de l’Est qui se ressemblent (Schmidt ≈ Szmit)'); } // 🔤 lib/idees36_a.php
     }
     foreach ($chips as $c) { if ($c['k'] !== 'parts') { $bits[] = $c['k'] === 'who' ? tc_t('parmi : {x}', ['x' => $c['t']]) : $c['t']; } }
     if ($bits) { $s .= ' ' . mb_strtoupper(mb_substr($bits[0], 0, 1)) . mb_substr($bits[0], 1) . (count($bits) > 1 ? ', ' . implode(', ', array_slice($bits, 1)) : '') . '.'; }
@@ -991,6 +993,7 @@ function tc_search_data(PDO $pdo, array $g): array
             $phon[$k] = 'SELECT rn.person_id FROM rfr_names rn WHERE rn.last_phon IN (' . implode(',', $marks) . ") OR rn.first_phons LIKE :pf$k";
         }
     }
+    if (!empty($o['phon_est']) && $needPers) { require_once __DIR__ . '/idees36_a.php'; i36a_tc_dm($pdo, $terms, $params, $phon); } // 🔤 + Europe de l'Est : Schmidt ≈ Szmit ≈ Smit (Daitch-Mokotoff, lib/idees36_a.php)
     $refine = empty($o['accents']) || !empty($o['casse']);
     $fetch = (int) ($o['f']['max'] ?? TC_FETCH);
     $groups = []; $skipped = [];

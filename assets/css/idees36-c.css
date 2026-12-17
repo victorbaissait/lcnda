@@ -1,0 +1,92 @@
+/* 💡 Idées par onglet, lot « c » (heritage-idees36-c.js, heritage-idees36-c2.js) : bords noirs nets, coins carrés, ombre bleue décalée. */
+:root { --i36-ink: #111; --i36-paper: #fff; --i36-shadow: #4a7dff; --i36-add: #1a8a3a; --i36-rem: #c62828; --i36-soft: #f4f1ea; }
+:root[data-theme="dark"] { --i36-ink: #e8e8e8; --i36-paper: #1b1d22; --i36-shadow: #3b6fe0; --i36-add: #5fd17f; --i36-rem: #ff7b7b; --i36-soft: #262a31; }
+.i36-small { font-size: .82rem; }
+.i36-dlg-body { display: grid; gap: 12px; min-width: 0; }
+dialog.i36-tour-dlg, dialog.i36-diff-dlg, dialog.i36-sorties-dlg { width: min(1100px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
+dialog.i36-pal-dlg, dialog.i36-quel-dlg { width: min(760px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
+
+/* 📝 la feuille de garde */
+.i36-care-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.i36-care-row { display: grid; gap: 4px; min-width: 0; }
+.i36-care-head { font-weight: 700; display: flex; gap: 6px; align-items: center; }
+.i36-care-row textarea { width: 100%; box-sizing: border-box; min-height: 64px; border: 2px solid var(--i36-ink); border-radius: 0; }
+
+/* 🐦 premières arrivées */
+.i36-arr td, .i36-arr th { white-space: nowrap; }
+.i36-spark { color: var(--i36-shadow); vertical-align: middle; }
+.i36-arr-trend { font-weight: 700; margin: 8px 0 0; }
+
+/* 🎯 visite commentée */
+.i36-tour-line { margin-top: 8px; }
+.i36-tour-body { display: grid; gap: 10px; min-width: 0; }
+.i36-tour-stage { position: relative; height: min(62vh, 560px); overflow: hidden; background: #222; border: 2px solid var(--i36-ink); box-shadow: 4px 4px 0 var(--i36-shadow); touch-action: none; }
+.i36-tour-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.i36-tour-canvas img { display: block; width: 100%; height: 100%; user-select: none; pointer-events: none; }
+.i36-tour-zones { position: absolute; inset: 0; }
+.i36-zone { position: absolute; border: 3px solid #ffd400; box-shadow: 0 0 0 2px #000; box-sizing: border-box; }
+.i36-zone b { position: absolute; left: -2px; top: -2px; transform: translateY(-100%); background: #ffd400; color: #000; font: 700 14px/1.2 system-ui, sans-serif; padding: 1px 5px; }
+.i36-zone.is-on { border-color: #ff3d00; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .45); }
+.i36-tour-cap { min-height: 2.6em; margin: 0; font-size: 1.05rem; border-left: 4px solid var(--i36-shadow); padding: 4px 10px; background: var(--i36-soft); }
+.i36-tour-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.i36-tour-bar .spacer { flex: 1; }
+.i36-tour-bar output { min-width: 3.5em; text-align: center; font-weight: 700; }
+.i36-tour-list { display: grid; gap: 6px; padding: 0; list-style: none; margin: 0; }
+.i36-tour-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: start; }
+.i36-tour-list textarea { width: 100%; box-sizing: border-box; border: 2px solid var(--i36-ink); border-radius: 0; }
+.i36-zn { display: inline-grid; place-items: center; width: 26px; height: 26px; background: #ffd400; color: #000; font-weight: 700; border: 2px solid #000; }
+.i36-zbtns { display: flex; flex-wrap: wrap; gap: 2px; }
+
+/* 📅 dater une œuvre */
+.i36-date-big { font-size: 1.05rem; }
+.i36-date-list { margin: 6px 0; padding-left: 18px; }
+.i36-date-list li { margin: 2px 0; overflow-wrap: anywhere; }
+
+/* 🔀 avant / après */
+.i36-diff-body { display: grid; gap: 10px; min-width: 0; }
+.i36-diff-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.i36-diff-pick label { display: grid; gap: 2px; min-width: 0; flex: 1 1 220px; }
+.i36-diff-pick select { max-width: 100%; }
+.i36-diff-svg { border: 2px solid var(--i36-ink); box-shadow: 4px 4px 0 var(--i36-shadow); background: #fff; overflow: auto; max-height: 55vh; }
+.i36-diff-svg svg { max-width: 100%; height: auto; display: block; }
+.i36-plus, .i36-added { color: var(--i36-add); }
+.i36-minus { color: var(--i36-rem); }
+.i36-diff-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.i36-diff-lists ul { margin: 4px 0; padding-left: 18px; }
+.i36-diff-lists li { overflow-wrap: anywhere; }
+.i36-diff-lists .is-add { color: var(--i36-add); }
+.i36-diff-lists .is-rem { color: var(--i36-rem); }
+
+/* 🕰 le fond qui suit l'année */
+.i36-bgyear { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: 8px; }
+.i36-bglab { font-weight: 700; }
+.i36-bgrule { flex-basis: 100%; }
+
+/* 🥾 mes sorties */
+.i36-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.i36-chip { border: 2px solid var(--i36-ink); border-radius: 0; background: var(--i36-paper); color: inherit; padding: 4px 8px; cursor: pointer; }
+.i36-chip[aria-pressed="true"] { box-shadow: 3px 3px 0 var(--i36-shadow); font-weight: 700; }
+.i36-chip[aria-pressed="false"] { opacity: .55; }
+.i36-sorties-map { min-width: 0; }
+.i36-sorties-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; max-height: 32vh; overflow: auto; }
+.i36-sorties-list li { display: grid; grid-template-columns: auto 1fr; gap: 8px; border: 2px solid var(--i36-ink); padding: 6px 8px; overflow-wrap: anywhere; }
+.i36-sk { font-size: 1.2rem; }
+
+/* 🏆 palmarès · 🎲 quel jeu ce soir ? */
+.i36-pal-who { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.i36-pal td:first-child { font-size: 1.3rem; text-align: center; }
+.i36-quel-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.i36-quel-form label { display: grid; gap: 2px; min-width: 0; }
+.i36-quel-form input, .i36-quel-form select { width: 100%; box-sizing: border-box; }
+.i36-quel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.i36-quel-card { border: 2px solid var(--i36-ink); box-shadow: 4px 4px 0 var(--i36-shadow); padding: 10px; background: var(--i36-paper); display: grid; gap: 6px; align-content: start; }
+.i36-quel-card h3 { margin: 0; font-size: 1.05rem; }
+.i36-quel-card p { margin: 0; font-size: .9rem; }
+.i36-side small { display: block; }
+
+@media (max-width: 560px) {
+    .i36-tour-stage { height: 46vh; }
+    .i36-bgyear { margin-left: 0; }
+    .i36-tour-list li { grid-template-columns: auto 1fr; }
+    .i36-tour-list .i36-zbtns { grid-column: 1 / -1; }
+}

@@ -227,6 +227,7 @@ try {
     if ($action === 'bootstrap') { access_log_purge($pdo); } // 📜 les lignes plus vieilles que la durée réglée (une fois par jour)
     if (str_starts_with((string) $action, 'sd_')) { json_response(sd_dispatch($pdo, (string) $action, is_array($payload) ? $payload : [], $isWrite)); } // 🔄 deux ordinateurs
     if (str_starts_with((string) $action, 'bpb_')) { require_once __DIR__ . '/lib/boards_plus_b.php'; bpb_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🧩 Tableaux, la suite B : fil qui calcule, points communs, modèles dans la base, notes du présentateur, verser dans l'enquête, fiche qui a changé (lib/boards_plus_b.php)
+    if (str_starts_with((string) $action, 'i36b_')) { require_once __DIR__ . '/lib/idees36_b.php'; i36b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 💡 36 idées, lot b : relecture à froid, pistes qui dorment, feuille de terrain, listes comparées, rappels décalés, signatures, coût d'un ancêtre, groupes d'étiquettes, mot pour l'autre ordinateur (lib/idees36_b.php)
     if (str_starts_with((string) $action, 'dplus_')) { require_once __DIR__ . '/lib/donnees_plus.php'; donnees_plus_api($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📊 Données, en plus : notes, lieux à placer, versions, partages (lib/donnees_plus.php)
     // 🔒 événements confidentiels (lib/heritage_tools.php) : jamais dans un export, le partage ou le site ; cachés en consultation
     if (is_string($action) && private_events_hidden_for($action, $isWrite) && !private_events_shadow($pdo)) { // jamais montré faute d'avoir pu le cacher
@@ -463,6 +464,10 @@ try {
     if (in_array($action, ['place_photos', 'place_photo', 'place_photo_help_text', 'place_photo_write'], true)) { // 📍 images de lieux : « Où a-t-elle été prise ? » (lib/place_photos.php)
         require_once __DIR__ . '/lib/place_photos.php';
         place_photos_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
+    if (is_string($action) && str_starts_with($action, 'i36a_')) { // 💡 36 idées, lot a : ce jour, fiches oubliées, fermetures, chapitres, famille par prénoms, contrôle au hasard, branches, villages (lib/idees36_a.php)
+        require_once __DIR__ . '/lib/idees36_a.php';
+        i36a_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
     if (!$isWrite && $action === 'dates_feter') { // 🎂 dates à fêter du tableau de bord (lib/dates_feter.php)
         require_once __DIR__ . '/lib/dates_feter.php';
@@ -1111,6 +1116,7 @@ try {
         'place_name_facets' => place_name_facets_data($pdo),
         'date_search' => date_search_data($pdo),
         'proximity_search' => proximity_search_data($pdo),
+        'i36c' => (static function () use ($pdo) { require_once __DIR__ . '/lib/idees36_c.php'; try { json_response(i36c_api_get($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 💡 idées par onglet, lot c : 🎯 visite commentée d'un document, 🥾 carte de mes sorties (lib/idees36_c.php)
         'autour_lieu' => (static function () use ($pdo) { require_once __DIR__ . '/lib/autour_lieu.php'; json_response(al_data($pdo, $_GET)); })(), // 🗺 Tout autour d'un lieu : « Ma famille » (lecture seule ; consultation : ni vivants ni confidentiels)
         'investigations' => investigations_data($pdo),
         'investigation' => investigation_detail($pdo, safe_int($_GET['id'] ?? 0)),
@@ -1314,6 +1320,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
         'genealogie-polices-favorites', // 🔤 ★ les polices favorites (app-fonts.js)
         'genealogie-jeux-memory-records', // 🏆 meilleurs scores du Memory (app-jeu-memory.js, trésor « 🗺️ Le mémory des lieux »)
+        'genealogie-jeux-quel-jeu', // 🎲 « Quel jeu ce soir ? » (heritage-idees36-c2.js)
         'genealogie-tx-glossaire', // 📖 Mon glossaire de l’Atelier (heritage-atelier-aides.js)
         'genealogie-tx-consignes', // ⚙️ mes consignes pour l’IA (« 🧠 Aider l’IA », heritage-transcribe-contexte.js)
         'genealogie-enquete-photo', // 🔎 Enquête photo (heritage-enquete-photo.js)
@@ -1443,6 +1450,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-montage-v3a', 'genealogie-anim-v3a', // 🧰 outils v3a : montage (arrêt sur image, envers, LUT, masques, générique, relief, couleurs, aperçu léger) et Studio d’animation (transitions, particules, texte sur tracé, globe, bandeaux nom) (heritage-montage-v3a.js, heritage-anim-v3a.js)
         'genealogie-tableaux-plus-a', // 🧩 Tableaux plus-a : pression du stylet, barre de téléphone, minuteur, prénom des commentaires, filtres et choix d’export par tableau (heritage-boards-plus-a.js)
         'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', 'genealogie-tableaux-plus-b', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
+        'genealogie-idees36b', // 💡 36 idées, lot b : derniers choix (feuille de terrain, panneau, listes comparées, absence) ; la progression des révisions et les « garder en pause » restent dans genealogie-idees36b-ici (heritage-idees36-b*.js)
         'genealogie-cousinade-v4b', 'genealogie-transcription-v4b', // 🧰 outils v4b : cousinade (organisation : budget, programme, tâches, sondage, covoiturage, carte, souvenirs, livret) et Atelier de transcription (ALTO / PAGE, lignes, commentaires, relecture, registre entier) (heritage-cousinade-v4b.js, heritage-transcribe-v4b.js)
         'genealogie-presentation-v5a', 'genealogie-site-v5a', // 🧰 outils v5a : présentation (liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz) et site familial complet (personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR) (heritage-keynote-v5a.js, heritage-site-web-v5a.js)
         'genealogie-maison-v5b', // 🧰 outils v5b : maison (façades et styles régionaux, export GLB et OBJ, terrain, mètre 3D, meubles d’après un inventaire, pièces d’après un recensement, QR) (heritage-house-v5b.js)
@@ -10973,6 +10981,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'onglets_write' => (static function () use ($pdo,$data) { require_once __DIR__ . '/lib/onglets.php'; return onglets_api_post($pdo,$data); })(), // 📄 Documents : modifier sur place, relier, pièces manquantes
             'sacte_post' => sacte_post($pdo,$data), // 🧾 grille de l'acte, ↪ recensement du foyer, 👥 domicile partagé, ↶ Annuler (lib/saisie_acte.php)
             'evp_post' => evp_post($pdo,$data), // 👥 participants, 🏠 foyer et source d'un recensement, ↶ Annuler (lib/evenements_partages.php, lib/recensements_foyer.php)
+            'i36c_write' => (static function () use ($pdo, $data) { require_once __DIR__ . '/lib/idees36_c.php'; return i36c_api_post($pdo, $data); })(), // 💡 idées par onglet, lot c : 🎯 les zones de la visite commentée d'un document (lib/idees36_c.php)
             'listes_plus_write' => (static function () use ($pdo, $data) { require_once __DIR__ . '/lib/listes_plus.php'; return lp_post($pdo, $data); })(), // 📋 ☑ actions groupées, ✎ dans la cellule, 📚 sources (fusion, modèles), ↶ Annuler (lib/listes_plus.php)
             'set_death_cause' => set_death_cause($pdo,$data), // 🦠 lib/heritage_more.php
             'save_own_movement' => mouvements_save_own($pdo,$data),

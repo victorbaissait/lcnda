@@ -30,7 +30,18 @@
     }
 
     /* ═════ Records (dans ce navigateur) ═════ */
-    const REC_KEY = 'lcnda-jeux-plateau-records';
+    const REC_KEY = 'genealogie-jeux-plateau-records';
+    /* 💡 idées par onglet (lot c) : l'ancienne clé sans préfixe « lcnda-jeux-plateau-records » est versée une fois dans la nouvelle
+     * (victoires, nulles, défaites additionnées ; le meilleur record gardé), puis retirée : aucun record perdu. */
+    (() => { try {
+        const OLD = 'lcnda-jeux-plateau-records', raw = localStorage.getItem(OLD); if (raw == null) return;
+        const o = JSON.parse(raw || '{}'), n = JSON.parse(localStorage.getItem(REC_KEY) || '{}') || {};
+        if (o && typeof o === 'object') Object.entries(o).forEach(([game, ks]) => { if (!ks || typeof ks !== 'object') return; const g = n[game] = n[game] && typeof n[game] === 'object' ? n[game] : {};
+            Object.entries(ks).forEach(([k, r]) => { if (!r || typeof r !== 'object') return; const t = g[k]; if (!t) { g[k] = r; return; }
+                ['w', 'd', 'l'].forEach(x => { t[x] = (Number(t[x]) || 0) + (Number(r[x]) || 0); });
+                if (r.best && Number.isFinite(r.best.v) && (!t.best || (r.best.low ? r.best.v < t.best.v : r.best.v > t.best.v))) t.best = r.best; }); });
+        localStorage.setItem(REC_KEY, JSON.stringify(n)); localStorage.removeItem(OLD);
+    } catch (_) {} })();
     const recAll = () => { try { const v = JSON.parse(localStorage.getItem(REC_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } };
     const records = {
         get: (game, k) => recAll()[game]?.[k] || null,

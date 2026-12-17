@@ -48,16 +48,16 @@
     const SHOW = 10; // résultats montrés par partie avant « Voir les autres »
     const readK = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } };
     const writeK = mut => { if (kiosk()) return; const v = readK(); mut(v); try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) {} };
-    const blankO = () => ({parts: [...DEF_PARTS], accents: 1, phon: 0, word: 0, casse: 0, who: {mode: 'all', ref: '', id: 0, gens: 30, from: 1, to: ''}, when: {from: '', to: '', on: 'event', type: 0, days: 0},
+    const blankO = () => ({parts: [...DEF_PARTS], accents: 1, phon: 0, phon_est: 0 /* 🔤 + Europe de l'Est (heritage-idees36-a2.js) */, word: 0, casse: 0, who: {mode: 'all', ref: '', id: 0, gens: 30, from: 1, to: ''}, when: {from: '', to: '', on: 'event', type: 0, days: 0},
         where: {place_id: 0, km: 20, text: ''}, docs: {kind: '', fmt: [], mo: '', px: ''}, state: {src: '', txt: '', photo: ''}, f: {}});
     const clone = o => JSON.parse(JSON.stringify(o));
     function initialO() {
         const o = blankO(), p = readK().prefs || {};
-        ['accents', 'phon', 'word', 'casse'].forEach(k => { if (p[k] != null) o[k] = p[k] ? 1 : 0; });
+        ['accents', 'phon', 'phon_est', 'word', 'casse'].forEach(k => { if (p[k] != null) o[k] = p[k] ? 1 : 0; });
         if (Array.isArray(p.parts) && p.parts.length) o.parts = p.parts.filter(k => PARTS.some(x => x[0] === k));
         return o;
     }
-    const savePrefs = () => writeK(v => { v.prefs = {accents: cur.o.accents, phon: cur.o.phon, word: cur.o.word, casse: cur.o.casse, parts: cur.o.parts, sort: cur.sort,
+    const savePrefs = () => writeK(v => { v.prefs = {accents: cur.o.accents, phon: cur.o.phon, phon_est: cur.o.phon_est ? 1 : 0, word: cur.o.word, casse: cur.o.casse, parts: cur.o.parts, sort: cur.sort,
         view: cur.view, group: cur.group, countBy: cur.countBy, one: cur.one ? 1 : 0, helpLv: cur.hs.lv}; });
     const P0 = readK().prefs || {}, pick = (v, ok, d) => (ok.includes(v) ? v : d);
     /** l'état de l'écran (cette séance) */
@@ -595,6 +595,7 @@
                 <div class="tc-chips" data-tc-chips></div>
                 <div class="tc-opts"><label><input type="checkbox" data-tc-o="accents"${o.accents ? ' checked' : ''}> ${esc(T('Sans tenir compte des accents'))}</label>
                     <label><input type="checkbox" data-tc-o="phon"${o.phon ? ' checked' : ''}> ${esc(T('Sons proches (Mazaud ≈ Mazaut, Masaud)'))}</label>
+                    <label title="${esc(T('Une 2e règle phonétique (Daitch-Mokotoff) pour les noms polonais, allemands, yiddish : tout se calcule sur ton ordinateur.'))}"><input type="checkbox" data-tc-o="phon_est"${o.phon_est ? ' checked' : ''}> ${esc(T('🔤 + Europe de l’Est (Schmidt ≈ Szmit, Smit)'))}</label>
                     <label><input type="checkbox" data-tc-o="word"${o.word ? ' checked' : ''}> ${esc(T('Mot entier seulement'))}</label></div>
             </div>
             <div class="tc-box tc-crit" data-tc-crit hidden></div>

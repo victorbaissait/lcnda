@@ -991,6 +991,7 @@
         const sb = ws.querySelector('[data-ong-sbs]'); if (sb) bindSbs(sb);
         if (isImg && ext.lineCrops) ext.lineCrops.mount(ws, src); // 🖼 la ligne de l'image à côté de chaque ligne (si l'option est allumée)
         ext.enquetePhoto?.decorate?.(ws); // 🔎 « Enquête · N indices · lieu probable » si l'image en a une
+        ext.docTour?.mount?.(ws, d, {ro, isImg, src}); // 🎯 « La visite commentée » du document (💡 idées par onglet, heritage-idees36-c.js)
         if (isImg) findDuplicates(d, ws.querySelector('[data-ong-dup]'));
     }
     /* 🔍 l'image zoomable (molette, + / −, glisser) et le texte transcrit à côté ; le texte qui défile fait défiler l'image */

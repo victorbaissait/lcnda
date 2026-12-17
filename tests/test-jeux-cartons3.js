@@ -411,7 +411,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             let g = await game(); assert.equal(g.part, 3); assert.equal(g.p3.lv, 'p3-c02-001');
             assert.match(await page.textContent('.jp-panel'), new RegExp(`n° ${C.byId.get('p3-c02-001').num}`));
             await playKeys(C.unpack(C.byId.get('p3-c02-001').sol)); g = await game(); assert.equal(g.p3.finished, true);
-            const rec = await J(() => JSON.parse(localStorage.getItem('lcnda-jeux-plateau-records') || '{}').cartons?.['p3:p3-c02-001']); assert.equal(rec.w, 1);
+            const rec = await J(() => JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}').cartons?.['p3:p3-c02-001']); assert.equal(rec.w, 1);
             await page.click('[data-c3-next]'); g = await game(); assert.equal(g.p3.lv, 'p3-c02-002');
         });
         await t('chaque chapitre 1 à 8 : la bulle « Dans cette salle », son compteur, sa légende, les boutons Annuler, Recommencer, Conseil, Règles', async () => {
@@ -454,7 +454,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
         await t('chapitre 1 : 8 pages de 20 ; une page réussie est cochée ✓', async () => {
             await page.click('[data-c3-ch="1"]');
             assert.deepEqual(await page.$$eval('[data-c3-page]', l => l.map(b => b.textContent.trim())), ['1–20', '21–40', '41–60', '61–80', '81–100', '101–120', '121–140', '141–150']);
-            await J(() => { const R = JSON.parse(localStorage.getItem('lcnda-jeux-plateau-records') || '{}'); R.cartons = R.cartons || {}; window.LCNDA_CARTONS3.byCh.get(1).slice(20, 40).forEach(l => { R.cartons['p3:' + l.id] = {w: 1, d: 0, l: 0, best: null}; }); localStorage.setItem('lcnda-jeux-plateau-records', JSON.stringify(R)); });
+            await J(() => { const R = JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}'); R.cartons = R.cartons || {}; window.LCNDA_CARTONS3.byCh.get(1).slice(20, 40).forEach(l => { R.cartons['p3:' + l.id] = {w: 1, d: 0, l: 0, best: null}; }); localStorage.setItem('genealogie-jeux-plateau-records', JSON.stringify(R)); });
             await page.click('[data-c3-page="1"]');
             assert.equal((await page.textContent('[data-c3-page="1"]')).trim(), '21–40 ✓'); assert.equal((await page.textContent('[data-c3-page="0"]')).trim(), '1–20');
             assert.equal(await page.$$eval('[data-c3-lv]', l => l.filter(b => /✓/.test(b.textContent)).length), 20);
