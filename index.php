@@ -147,7 +147,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/carres.css?v=1"><!-- 🕰 ⌚ ⋯ les carrés de la barre du haut -->
     <link rel="stylesheet" href="assets/css/archives.css?v=1"><!-- 🗜 Compresser / 📂 Ouvrir une archive -->
     <link rel="stylesheet" href="assets/css/petits-outils.css?v=1"><!-- 🧰 Petits outils, 🎞 Faiseur de GIF, 😂 Mèmes, 🔤 Outils texte -->
-    <link rel="stylesheet" href="assets/css/outils-b.css?v=1"><!-- 🧰 Petits outils, lot B : 👁 Regarder, ▦ QR, 📷 Lire, 🔢 Numéros, 🎨 Palette, ⏳ Compte à rebours, 🎙 Transcrire -->
+    <link rel="stylesheet" href="assets/css/outils-b.css?v=1"><link rel="stylesheet" href="assets/css/ranger-mail.css?v=1"><!-- 📧 Ranger un mail reçu --><!-- 🧰 Petits outils, lot B : 👁 Regarder, ▦ QR, 📷 Lire, 🔢 Numéros, 🎨 Palette, ⏳ Compte à rebours, 🎙 Transcrire -->
     <link rel="stylesheet" href="assets/css/notes-rapides.css?v=1"><!-- 📝 Notes rapides (panneau flottant) -->
     <link rel="stylesheet" href="assets/css/relecture-lieu.css?v=2"><!-- 🔎 Relecture d’une fiche, 📍 Fiche d’un lieu -->
     <link rel="stylesheet" href="assets/css/sections.css?v=8">
@@ -297,8 +297,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=70" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=119" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=71" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=120" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1331,7 +1331,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=219"></script>
+<script src="assets/js/app-i18n.js?v=221"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=15" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1339,7 +1339,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=754" defer></script>
+<script src="assets/js/app.js?v=755" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=14" defer></script>
 <script src="assets/js/app-visibilite.js?v=2" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
@@ -1361,7 +1361,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-blocs2.js?v=2" defer></script><!-- 🧱 15 blocs de plus pour une enquête : chargé avant la page à la carte -->
 <script src="assets/js/heritage-blocs-communs.js?v=7" defer></script><!-- 🧱 bibliothèque commune des blocs riches (enquête et fiches) : tableau, frise, galerie, liens, fiche à champs, compteur, questions-réponses, bloc composé (chargé avant la page à la carte) -->
 <script src="assets/js/heritage-blocs-communs2.js?v=4" defer></script><!-- 🧱 suite : carte, recherche enregistrée, extrait d’acte, grille des sources, kanban, échéancier, courriers, temps passé, petit arbre, arbre des hypothèses, lien vers une enquête, note vocale, croquis -->
-<script src="assets/js/heritage-blocs-communs3.js?v=4" defer></script><!-- 🧱 lot 3 : candidats côte à côte, paroisses voisines, dépouillement d’un registre, correspondances ADN, contexte époque et lieu, revue de presse, calcul de dates, grille de la preuve, prochaine étape, version à partager, fichiers joints, fil de discussion, bloc privé, mots-clés -->
+<script src="assets/js/heritage-blocs-communs3.js?v=5" defer></script><!-- 🧱 lot 3 : candidats côte à côte, paroisses voisines, dépouillement d’un registre, correspondances ADN, contexte époque et lieu, revue de presse, calcul de dates, grille de la preuve, prochaine étape, version à partager, fichiers joints, fil de discussion, bloc privé, mots-clés -->
 <script src="assets/js/heritage-blocs-communs4.js?v=4" defer></script><!-- 🧱 lot 4 : parcours d’une vie, histoire d’une adresse, plan cadastral, témoignage oral, photo à dater, mots illisibles, bibliographie, où chercher, carte mentale, sommaire, confiance par fait, ce qui a changé, calendrier -->
 <script src="assets/js/heritage-blocs-communs5.js?v=5" defer></script><!-- 🧱 lot 5 : temps qu’il faisait, ciel ce jour-là, le lieu à l’époque, monnaies et mesures, carte ancienne superposée, foyer à une date, au même moment, liste Sosa, inventaire de biens, glossaire, avant / après, visite guidée, quiz, vote de la famille, à retenir, lecture à voix haute -->
 <script src="assets/js/heritage-blocs-communs6.js?v=4" defer></script><!-- 🧱 lot 6 : métier en détail, coût de la vie, prénoms à la mode, population du village, voyager à l’époque, savoir signer, langue du lieu, ce jour-là, images du lieu, ce qui manque, onglets, en savoir plus, espace, saut de page, bandeau -->
@@ -1487,7 +1487,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage.js?v=56" defer></script>
 <script src="assets/js/heritage-mini-carte.js?v=7" defer></script>
 <script src="assets/js/app-selection.js?v=5" defer></script>
-<script src="assets/js/app-sources-liste.js?v=7" defer></script>
+<script src="assets/js/app-sources-liste.js?v=8" defer></script>
 <script src="assets/js/app-sources-partagees.js?v=1" defer></script><!-- 📎 sources partagées : « Réutiliser une source », « citée N fois », « ↪ Utiliser aussi pour… » (lib/sources_partagees.php) -->
 <script src="assets/js/app-sources-partagees-cd.js?v=1" defer></script><!-- 🏠 recensement, foyer partagé ; 👥 événements partagés (lib/recensements_foyer.php, lib/evenements_partages.php) -->
 <script src="assets/js/app-saisie-acte.js?v=2" defer></script><!-- 🧾 « Saisir depuis l’acte » (grille de l’acte, un ↶ Annuler), 🖼 image de l’acte, ↪ recensement du foyer, 👥 Partager avec… (lib/saisie_acte.php) -->
@@ -1499,7 +1499,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=31" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=456" defer></script>
+<script src="assets/js/heritage-more.js?v=457" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -2115,7 +2115,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-archives.js?v=1" defer></script><!-- 🗜 Compresser… (menu de l’app : fiche, panier, album, enquête, tableau, source, Documents) et 📂 Ouvrir une archive (ext.archives) -->
 <script src="assets/js/app-outils-b.js?v=1" defer></script><!-- 🧰 Petits outils, lot B : le socle ext.outilsB, 🔢 Numéros de généalogie, 🎨 Palette d'une image, ⏳ Compte à rebours -->
 <script src="assets/js/app-outils-b-qr.js?v=1" defer></script><!-- ▦ QR code (ext.qr jusqu'à la version 40) et 📷 Lire un QR / code-barres (jsQR à la demande : assets/vendor/jsqr) -->
-<script src="assets/js/app-outils-b-regarder.js?v=1" defer></script><!-- 👁 Regarder un fichier sans l'importer -->
+<script src="assets/js/app-outils-b-regarder.js?v=2" defer></script><!-- 👁 Regarder un fichier sans l'importer -->
+<script src="assets/js/app-ranger-mail-lire.js?v=1" defer></script><!-- 📧 lire un mail reçu (.eml, .msg avec assets/vendor/msgreader, texte collé) : aucune boîte mail -->
+<script src="assets/js/app-ranger-mail.js?v=1" defer></script><!-- 📧 Ranger un mail reçu : glisser, coller, fichier ; le courrier suivi qui l'attendait ; tuto par messagerie -->
 <script src="assets/js/app-outils-b-transcrire.js?v=1" defer></script><!-- 🎙 Transcrire un enregistrement (whisper.cpp WebAssembly à la demande : assets/vendor/whisper ; modèle téléchargé avec accord) -->
 <script src="assets/js/app-liens-style.js?v=2" defer></script><!-- 🔗 Style des liens (Réglages → Apparence) -->
 <script src="assets/js/app-designs.js?v=32" defer></script>

@@ -384,7 +384,7 @@
         const files = arr(c.files);
         const t = tools(o, `${btn('data-enq-k-fi-add', `📎 ${esc(T('Joindre un fichier'))}`, 'button small')}<input type="file" hidden data-enq-k-fi-input accept=".pdf,.xlsx,.ods,.csv,.docx,.odt,.txt,.eml"><small class="muted">${esc(T('PDF, tableur, texte ou courriel (.eml), 8 Mo au plus'))}</small>`);
         if (!files.length) return empty('📎', T('Aucun fichier joint.')) + t;
-        return `<ul class="enq-k-files">${files.map(f => `<li><span>${FILE_EXT[f.ty] || '📄'} ${o.plain ? `<b>${esc(f.n)}</b>` : `<a href="${esc(mediaSrc(f.f))}" download="${esc(f.n)}" data-enq-k-fi-dl>⤓ <b>${esc(f.n)}</b></a>`} <small class="muted">${esc(String(f.ty).toUpperCase())} · ${esc(size(Number(f.size) || 0))}${f.at ? ` · ${esc(dateFr(f.at))}` : ''}</small>${f.note ? `<br><small>📝 ${esc(f.note)}</small>` : ''}</span>${o.ro || o.plain ? '' : `<span class="enq-k-acts">${mini(`data-enq-k-fi-note="${esc(f.id)}"`, '✎', T('Note'))}${mini(`data-enq-k-fi-del="${esc(f.id)}"`, '×', T('Retirer'))}</span>`}</li>`).join('')}</ul>${t}`;
+        return `<ul class="enq-k-files">${files.map(f => `<li><span>${FILE_EXT[f.ty] || '📄'} ${o.plain ? `<b>${esc(f.n)}</b>` : `<a href="${esc(mediaSrc(f.f))}" download="${esc(f.n)}" data-enq-k-fi-dl>⤓ <b>${esc(f.n)}</b></a>`} <small class="muted">${esc(String(f.ty).toUpperCase())} · ${esc(size(Number(f.size) || 0))}${f.at ? ` · ${esc(dateFr(f.at))}` : ''}</small>${f.mail && !o.plain && !o.ro ? `<br><small class="enq-k-mail">📧 ${esc([f.mail.le ? dateFr(f.mail.le) : '', f.mail.de, f.mail.objet ? `« ${f.mail.objet} »` : ''].filter(Boolean).join(' · '))}</small>` : ''}${f.note ? `<br><small>📝 ${esc(f.note)}</small>` : ''}</span>${o.ro || o.plain ? '' : `<span class="enq-k-acts">${f.ty === 'eml' && window.LCNDA_EXT?.rangerMail ? mini(`data-enq-k-fi-mail="${esc(f.id)}"`, '📧', T('Ranger ce mail')) : ''}${mini(`data-enq-k-fi-note="${esc(f.id)}"`, '✎', T('Note'))}${mini(`data-enq-k-fi-del="${esc(f.id)}"`, '×', T('Retirer'))}</span>`}</li>`).join('')}</ul>${t}`;
     }
     async function fileUpload(H, ref, file) {
         if (!file) return;
@@ -393,8 +393,11 @@
         if (file.size > FILE_MAX) return H.toast(T('Fichier trop gros (8 Mo au plus).'), 'error');
         if (!file.size) return H.toast(T('Fichier vide.'), 'error');
         const data = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = () => res(''); fr.readAsDataURL(file); });
+        // 📧 un courriel (.eml) est lu ici, sur l'ordinateur : sa date, son expéditeur, son objet (app-ranger-mail-lire.js)
+        let mail = null;
+        if (ty === 'eml' && window.LCNDA_MAIL?.parseEml) { try { const m = window.LCNDA_MAIL.parseEml(new Uint8Array(await file.arrayBuffer())); mail = {le: m.date?.iso || '', de: (m.from ? window.LCNDA_MAIL.addrText(m.from) : '').slice(0, 200), objet: String(m.subject || '').slice(0, 300)}; if (!mail.le && !mail.de && !mail.objet) mail = null; } catch (_) { mail = null; } }
         let out; try { out = await post('perso_file', {investigation_id: H.invId?.() || 0, sheet_id: H.sheetId?.() || 0, name: file.name, data}); } catch (error) { return H.toast(error.message, 'error'); }
-        H.saveC(ref, x => { x.files = [...arr(x.files), {id: uid('f'), f: out.f, n: out.n || file.name, size: out.size, ty: out.ty, at: today(), note: ''}].slice(0, 40); }, T('Fichier « {n} » joint', {n: out.n || file.name}));
+        H.saveC(ref, x => { x.files = [...arr(x.files), {id: uid('f'), f: out.f, n: out.n || file.name, size: out.size, ty: out.ty, at: today(), note: '', ...(mail ? {mail} : {})}].slice(0, 40); }, T('Fichier « {n} » joint', {n: out.n || file.name}));
     }
 
     /* ═════════ 💬 Fil de discussion ═════════ */
@@ -515,6 +518,8 @@
             if (d.enqKShIntro !== undefined) { const v = await askText(T('Le mot d’introduction'), T('Quelques mots pour la famille'), c.intro || '', true); if (v === null || v === undefined) return; return H.saveC(ref, x => { x.intro = String(v).trim().slice(0, 2000); }, T('Introduction enregistrée')); }
             // 📎
             if (d.enqKFiAdd !== undefined) return t.parentElement.querySelector('[data-enq-k-fi-input]')?.click();
+            if (d.enqKFiMail) { const f0 = arr(c.files).find(x => x.id === d.enqKFiMail); if (!f0 || !window.LCNDA_EXT?.rangerMail) return; // 📧 le ranger (app-ranger-mail.js)
+                try { const r = await fetch(mediaSrc(f0.f), {credentials: 'same-origin'}); if (!r.ok) throw new Error(T('Fichier introuvable.')); return window.LCNDA_EXT.rangerMail.openFile(new File([await r.blob()], f0.n || 'mail.eml', {type: 'message/rfc822'})); } catch (error) { return H.toast(error.message, 'error'); } }
             if (d.enqKFiDel) return H.saveC(ref, x => { x.files = arr(x.files).filter(f => f.id !== d.enqKFiDel); }, T('Fichier retiré du bloc'));
             if (d.enqKFiNote) { const f0 = arr(c.files).find(x => x.id === d.enqKFiNote); if (!f0) return; const v = await askText(T('Note'), T('Note'), f0.note || ''); if (v === null || v === undefined) return; return H.saveC(ref, x => { const f = arr(x.files).find(y => y.id === f0.id); if (f) f.note = String(v).trim().slice(0, 300); }, T('Note enregistrée')); }
             // 💬

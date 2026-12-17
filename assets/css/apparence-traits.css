@@ -5218,6 +5218,18 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root.lc-frame .ob-timer, :root .ob-timer:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ob-ink)}
 :root.lc-frame .ob-pill, :root .ob-pill:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #080808)}
 :root.lc-frame .ob-models li, :root .ob-models li:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ob-ink)}
+/* ranger-mail.css */
+:root.lc-frame .rm-f input[type=date], :root .rm-f input[type=date]:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .rm-f input[type=time], :root .rm-f input[type=time]:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ob-ink)}
+:root.lc-frame .rm-found, :root .rm-found:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--rm-ok)}
+:root.lc-frame .rm-match, :root .rm-match:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ob-ink)}
+:root.lc-frame .rm-tuto tr, :root .rm-tuto tr:is([data-lc-lines], [data-lc-lines] *) {border-bottom:2px solid var(--ob-ink)}
+:root.lc-frame .rm-no, :root .rm-no:is([data-lc-lines], [data-lc-lines] *) {border:2px dashed var(--ob-ink)}
+:root.lc-frame .rm-step, :root .rm-step:is([data-lc-lines], [data-lc-lines] *) {border-left:2px solid var(--ob-ink)}
+:root.lc-frame .rm-step:last-child, :root .rm-step:last-child:is([data-lc-lines], [data-lc-lines] *) {border-left-color:transparent}
+:root.lc-frame .rm-pre, :root .rm-pre:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ob-ink)}
+:root.lc-frame .rm-statut, :root .rm-statut:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ob-ink)}
+:root.lc-frame .rm-veil, :root .rm-veil:is([data-lc-lines], [data-lc-lines] *) {border:3px dashed var(--ink, #080808)}
+:root.lc-frame .rm-veil b, :root .rm-veil b:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #080808)}
 /* notes-rapides.css */
 :root.lc-frame .qn-win, :root .qn-win:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--qn-ink)}
 :root.lc-frame .qn-head, :root .qn-head:is([data-lc-lines], [data-lc-lines] *) {border-bottom:2px solid var(--qn-ink)}

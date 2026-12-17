@@ -21,6 +21,7 @@
         if (/^audio\//.test(file.type) || ['mp3', 'wav', 'ogg', 'oga', 'opus', 'm4a', 'flac', 'aac', 'aif', 'aiff'].includes(e)) return 'audio';
         if (/^video\//.test(file.type) || ['mp4', 'webm', 'mov', 'm4v', 'ogv', 'mkv'].includes(e)) return 'video';
         if (e === 'pdf' || (head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46)) return 'pdf';
+        if (['eml', 'msg', 'emlx'].includes(e) || /^message\/rfc822$/i.test(file.type)) return 'mail'; // 📧 lu par app-ranger-mail-lire.js
         if (['ged', 'gedcom'].includes(e)) return 'ged';
         if (['docx', 'odt', 'rtf'].includes(e)) return 'doc';
         if (['xlsx', 'ods', 'csv', 'tsv'].includes(e)) return 'sheet';
@@ -30,7 +31,7 @@
         if (zip || e === 'zip') return 'zip';
         return 'other';
     }
-    const ICON = {image: '🖼', audio: '🎧', video: '🎬', pdf: '📄', ged: '🌳', doc: '📝', sheet: '🧾', html: '🌐', md: '📝', text: '📃', zip: '🗜', other: '📁'};
+    const ICON = {image: '🖼', audio: '🎧', video: '🎬', pdf: '📄', ged: '🌳', doc: '📝', sheet: '🧾', html: '🌐', md: '📝', text: '📃', zip: '🗜', mail: '📧', other: '📁'};
 
     /* ═════ chaque sorte ═════ */
     let pdfjsP = null;
@@ -81,8 +82,9 @@
         const url = () => { const u = URL.createObjectURL(file); (root._urls ||= []).push(u); return u; };
         meta.innerHTML = `<b>${ICON[kind]} ${esc(file.name)}</b> · ${esc(size(file.size))}${file.type ? ` · ${esc(file.type)}` : ''} · <em>${esc(T('pas importé'))}</em>`;
         const mediaOk = ['image', 'audio', 'video', 'pdf'].includes(kind) && !ro();
-        acts.innerHTML = `${mediaOk ? `<button type="button" class="button small" data-ob-act="add">＋ ${esc(T('Ajouter à mes documents'))}</button>` : ''}${ext.convertir?.open ? `<button type="button" class="button small secondary" data-ob-act="conv">🔄 ${esc(T('Convertir'))}</button>` : ''}${ext.archiver?.open || ext.archiver?.compress ? `<button type="button" class="button small secondary" data-ob-act="zip" title="${esc(T('Compresser ou ouvrir avec 🗜 Archives'))}">🗜 ${esc(T('Archives'))}</button>` : ''}`;
-        acts.onclick = e => { const a = e.target.closest('[data-ob-act]')?.dataset.obAct; if (a === 'add') addToMedia(file); if (a === 'conv') ext.convertir.open({files: [file]}); if (a === 'zip') (kind === 'zip' && ext.archiver.open ? ext.archiver.open({files: [file]}) : (ext.archiver.compress || ext.archiver.open)({files: [file]})); };
+        const mailOk = kind === 'mail' && !ro() && !!ext.rangerMail?.openFile; // 📧 « Ranger ce mail » (app-ranger-mail.js)
+        acts.innerHTML = `${mailOk ? `<button type="button" class="button small" data-ob-act="mail">📧 ${esc(T('Ranger ce mail'))}</button>` : ''}${mediaOk ? `<button type="button" class="button small" data-ob-act="add">＋ ${esc(T('Ajouter à mes documents'))}</button>` : ''}${ext.convertir?.open ? `<button type="button" class="button small secondary" data-ob-act="conv">🔄 ${esc(T('Convertir'))}</button>` : ''}${ext.archiver?.open || ext.archiver?.compress ? `<button type="button" class="button small secondary" data-ob-act="zip" title="${esc(T('Compresser ou ouvrir avec 🗜 Archives'))}">🗜 ${esc(T('Archives'))}</button>` : ''}`;
+        acts.onclick = e => { const a = e.target.closest('[data-ob-act]')?.dataset.obAct; if (a === 'mail') ext.rangerMail.openFile(file); if (a === 'add') addToMedia(file); if (a === 'conv') ext.convertir.open({files: [file]}); if (a === 'zip') (kind === 'zip' && ext.archiver.open ? ext.archiver.open({files: [file]}) : (ext.archiver.compress || ext.archiver.open)({files: [file]})); };
         box.innerHTML = `<p class="ob-pc">${esc(T('Lecture…'))}</p>`;
         try {
             if (kind === 'image') { box.innerHTML = `<img alt="${esc(file.name)}" src="${esc(url())}">`; return; }
@@ -107,6 +109,13 @@
                     return `<div class="ob-scroll"><table class="ob-table"><tbody>${rows.map(x => `<tr>${Array.from({length: cols}, (_, c) => `<td>${esc(x[c] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${m.length > 300 ? `<p class="ob-pc">${esc(T('Les 300 premières lignes sur {n}.', {n: num(m.length)}))}</p>` : ''}`; };
                 box.innerHTML = `${wb.sheets.length > 1 ? `<div class="ob-row" role="tablist">${wb.sheets.map((s, i) => `<button type="button" role="tab" class="button small${i ? ' secondary' : ''}" aria-selected="${!i}" data-si="${i}">${esc(s.name)}</button>`).join('')}</div>` : ''}<div data-sh>${sheet(0)}</div>`;
                 box.onclick = e => { const b = e.target.closest('[data-si]'); if (!b) return; box.querySelectorAll('[data-si]').forEach(x => { const on = x === b; x.classList.toggle('secondary', !on); x.setAttribute('aria-selected', String(on)); }); box.querySelector('[data-sh]').innerHTML = sheet(Number(b.dataset.si)); };
+                return;
+            }
+            if (kind === 'mail') { // 📧 seulement lu : le texte du mail, jamais son HTML
+                const M = window.LCNDA_MAIL; if (!M?.parseFile) throw new Error(T('Ce mail ne se lit pas ici.'));
+                const m = await M.parseFile(file).catch(er => { throw new Error(T(er.message)); }), dt = m.date ? new Date(`${m.date.iso}T12:00:00`).toLocaleDateString(document.documentElement.lang || 'fr-FR', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + (m.date.time ? ` · ${m.date.time.replace(':', ' h ')}` : '') : (m.dateRaw || '');
+                const line = (k, v) => (v ? `<dt>${esc(T(k))}</dt><dd>${esc(v)}</dd>` : '');
+                box.innerHTML = `<dl class="ob-mail">${line('De', m.from ? M.addrText(m.from) : '')}${line('Date', dt)}${line('À', m.to)}${line('Objet', m.subject)}${line('Pièces jointes', m.attachments.map(a => `${a.name} (${size(a.size)})`).join(' · '))}</dl><div class="ob-scroll"><pre>${esc(String(m.text || '').slice(0, 200000))}</pre></div>`;
                 return;
             }
             if (kind === 'ged') {

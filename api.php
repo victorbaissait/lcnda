@@ -360,6 +360,10 @@ try {
         require_once __DIR__ . '/lib/courriers_actes.php';
         cl_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if (in_array($action, ['rm_courriers', 'rm_thread', 'rm_counts', 'rm_write'], true)) { // 📧 ranger un mail reçu : pas de boîte mail, seulement le mail qu'on donne (lib/ranger_mail.php)
+        require_once __DIR__ . '/lib/ranger_mail.php';
+        rm_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
     if (in_array($action, ['tresors', 'tresor_write', 'tresor_tree', 'tresor_media', 'tresor_signatures', 'tresor_faces', 'tresor_photos', 'tresor_memories', 'tresor_memory_write'], true)) { // ✨ trésors de famille (lib/tresors.php)
         require_once __DIR__ . '/lib/tresors.php';
         tresors_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -1320,6 +1324,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-meteo', // 🌦 Météo d’autrefois
         'genealogie-convertir', // 🔄 Convertir, compresser (assets/js/app-convertir.js)
         'genealogie-outils-b', // 🧰 Petits outils, lot B : QR code, palette, compte à rebours, transcription (assets/js/app-outils-b*.js)
+        'genealogie-ranger-mail', // 📧 Ranger un mail reçu : la messagerie choisie pour le tuto (assets/js/app-ranger-mail.js)
         'genealogie-petits-outils', // 🧰 Petits outils : ⭐ favoris, réglages du faiseur de GIF, des mèmes, des outils texte (assets/js/app-petits-outils*.js)
         'genealogie-archives', // 🗜 Compresser : format, niveau, parties, rangement (jamais le mot de passe) (assets/js/app-archives.js)
         'genealogie-catalogue-plus', // 🎨 Catalogue raisonné, en plus (heritage-catalogue-plus*.js)

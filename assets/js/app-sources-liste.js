@@ -245,7 +245,7 @@
         const body = w.querySelector('[data-lp-body]');
         let d = {rows: [], total: 0}, gen = 0;
         const bar = UI().listBar({key: 'listes:notes_list', search: {placeholder: T('Chercher dans les notes… (ex. moulin, Tulle, 1870)')},
-            filters: [{id: 'kind', label: T('Rattachées à'), type: 'radio', options: [['', T('Tout')], ['person', T('Fiches')], ['event', T('Événements')], ['family', T('Couples')], ['source', T('Sources')]], dflt: ''}],
+            filters: [{id: 'kind', label: T('Rattachées à'), type: 'radio', options: [['', T('Tout')], ['person', T('Fiches')], ['event', T('Événements')], ['family', T('Couples')], ['source', T('Sources')], ['mail', T('Mails reçus')]], dflt: ''}],
             sort: {options: [['recent', T('Les plus récentes')], ['az', T('A → Z')]], value: 'recent'}, count: true, onChange: (st, {what}) => (what === 'q' ? load() : paint())});
         w.querySelector('[data-lp-bar]').replaceWith(bar); ext.listSavedFilters?.(bar, S().listType); // 💾
         async function load(append = false) {
@@ -255,7 +255,7 @@
             if (g !== gen || !live(token, 'notes_list')) return;
             d = append ? {...r, rows: d.rows.concat(r.rows)} : r; paint();
         }
-        const kinds = {person: T('Fiche'), event: T('Événement'), family: T('Couple'), source: T('Source'), media: T('Média')};
+        const kinds = {person: T('Fiche'), event: T('Événement'), family: T('Couple'), source: T('Source'), media: T('Média'), mail: T('Mail reçu')};
         const mark = (text, q) => { let h = esc(text); (q || '').split(/\s+/).filter(x => x.length > 1).forEach(x => { h = h.replace(new RegExp(`(${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;')})`, 'gi'), '<mark>$1</mark>'); }); return h; };
         let sel = null;
         // 🗂 « Ranger par personne » (case de cet écran, non au départ) : un tbody par personne, sa ligne d'en-tête comme un cadre

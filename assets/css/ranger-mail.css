@@ -1,0 +1,52 @@
+/* 📧 Ranger un mail reçu (app-ranger-mail.js ; maquette docs/design/ranger-un-mail.html). Reprend le socle des Petits outils
+   (.ob, assets/css/outils-b.css) : bords noirs nets, coins carrés, ombre bleue décalée ; couleurs de l'app, donc le thème sombre
+   suit tout seul. Rien ne déborde à 390 px. */
+.rm { --rm-ok: #1d7a3a; }
+html[data-theme="dark"] .rm { --rm-ok: #5fcf86; }
+.rm-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .rm-ways { grid-template-columns: minmax(0, 1fr); } }
+.rm-way { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rm-way > small { font-size: 13px; }
+.rm-pick { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; align-self: flex-start; max-width: 100%; }
+.rm-two { align-items: start; }
+.rm-left, .rm-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rm-f { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 10px; align-items: center; }
+.rm-f > label, .rm-f > span:not(.ob-row) { font-weight: 700; font-size: 13px; }
+.rm-f input[type=text] { width: 100%; }
+.rm-f input[type=date], .rm-f input[type=time] { border: 2px solid var(--ob-ink); border-radius: 0; background: var(--ob-bg); color: var(--ob-ink); font: inherit; padding: 5px 6px; max-width: 100%; }
+@media (max-width: 520px) { .rm-f { grid-template-columns: minmax(0, 1fr); } }
+.rm-found { display: inline-block; margin-left: 6px; border: 1.5px solid var(--rm-ok); color: var(--rm-ok); font-size: 11px; font-weight: 700; padding: 0 5px; text-transform: none; }
+.rm-to { word-break: break-word; color: var(--ob-muted); }
+.rm textarea.rm-mail { min-height: 160px; font-size: 13.5px; line-height: 1.45; }
+.rm-pj { display: flex; flex-direction: column; gap: 4px; }
+.rm-att { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13.5px; word-break: break-word; }
+.rm-att.is-off { color: var(--ob-muted); }
+.rm-att-n { font-weight: 700; word-break: break-all; }
+.rm-match { border: 2px solid var(--ob-ink); background: var(--ob-bg); box-shadow: 4px 4px 0 var(--ob-blue); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; word-break: break-word; }
+.rm-match.is-none { box-shadow: 4px 4px 0 var(--ob-muted); }
+.rm-match button[aria-pressed="true"], .rm button[data-rm-src][aria-pressed="true"], .rm button[data-rm-put][aria-pressed="true"] { outline: 3px solid var(--ob-blue); outline-offset: 1px; }
+.rm-newc { display: flex; flex-direction: column; gap: 4px; }
+.rm-h { margin: 6px 0 0; font-weight: 700; }
+.rm-inl { display: inline; font-weight: 400; }
+.rm select[data-rm-select] { width: 100%; }
+.rm-tw { overflow-x: auto; max-width: 100%; }
+.rm-tuto { min-width: 0; }
+.rm-tuto td, .rm-tuto th { word-break: break-word; }
+@media (max-width: 520px) { .rm-tuto thead { display: none; } .rm-tuto tr, .rm-tuto td { display: block; width: 100%; } .rm-tuto tr { border-bottom: 2px solid var(--ob-ink); } }
+.rm-no { border: 2px dashed var(--ob-ink); padding: 8px 10px; margin: 0; font-size: 13.5px; }
+.rm-thread { list-style: none; margin: 0; padding: 0 0 0 4px; display: flex; flex-direction: column; gap: 0; }
+.rm-step { position: relative; padding: 4px 0 12px 26px; border-left: 2px solid var(--ob-ink); margin-left: 7px; word-break: break-word; }
+.rm-step:last-child { border-left-color: transparent; }
+.rm-step::before { content: ""; position: absolute; left: -9px; top: 5px; width: 14px; height: 14px; border: 2px solid var(--ob-ink); background: var(--ob-bg); }
+.rm-step.is-now::before { background: var(--ob-blue); border-color: var(--ob-blue); }
+.rm-step small { color: var(--ob-muted); }
+.rm-step details { margin: 4px 0; }
+.rm-pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; margin: 4px 0; padding: 8px; border: 2px solid var(--ob-ink); max-height: 40vh; overflow: auto; }
+.rm-statut { display: inline-block; border: 2px solid var(--ob-ink); padding: 3px 8px; font-weight: 700; }
+.rm-veil { position: fixed; inset: 10px; z-index: 9000; border: 3px dashed var(--ink, #080808); background: rgba(5, 93, 255, .1); display: flex; align-items: center; justify-content: center; pointer-events: none; padding: 16px; text-align: center; }
+.rm-veil b { background: var(--card-bg, #fff); color: var(--ink, #080808); border: 2px solid var(--ink, #080808); box-shadow: 4px 4px 0 var(--blue-bright, #055dff); padding: 10px 14px; }
+/* 👁 Regarder un fichier : un mail */
+.ob-mail { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; margin: 0 0 8px; font-size: 13.5px; }
+.ob-mail dt { font-weight: 700; }
+.ob-mail dd { margin: 0; word-break: break-word; }
+.enq-k-mail { color: var(--muted, #6d6d6d); }

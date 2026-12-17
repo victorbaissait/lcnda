@@ -380,6 +380,7 @@
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
         'genealogie-convertir', // 🔄 Convertir, compresser : réglages avancés ouverts ou non, l’original, le dernier choix par sorte de fichier (app-convertir.js)
         'genealogie-outils-b', // 🧰 Petits outils, lot B : réglages du QR code, de la palette, du compte à rebours, de la transcription (app-outils-b*.js)
+        'genealogie-ranger-mail', // 📧 Ranger un mail reçu : la messagerie choisie dans « Comment faire avec ma messagerie » (app-ranger-mail.js)
         'genealogie-petits-outils', // 🧰 Petits outils : ⭐ favoris, réglages du faiseur de GIF, des mèmes, des outils texte (app-petits-outils*.js)
         'genealogie-archives', // 🗜 Compresser : format, niveau, parties, rangement, Partager / Moi (jamais le mot de passe) (app-archives.js)
         'genealogie-visibilite-raisons', // 🙈 les raisons pour masquer une image (app-visibilite.js)

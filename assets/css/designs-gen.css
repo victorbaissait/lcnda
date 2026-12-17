@@ -9229,6 +9229,34 @@
 :root[data-lc-density] .ob-models li{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ob-lines{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ob-lines li{gap:calc(6px * var(--lc-sp))}
+/* ranger-mail.css */
+:root[data-lc-density] .rm-ways{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .rm-way{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .rm-pick{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .rm-left,:root[data-lc-density] .rm-right{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .rm-f{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .rm-f input[type=date],:root[data-lc-density] .rm-f input[type=time]{padding:calc(5px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .rm-found:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .rm-found{padding:0 calc(5px * var(--lc-sp))}
+:root[data-lc-density] .rm-pj{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .rm-att{gap:calc(4px * var(--lc-sp))}
+:root .rm-match:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .rm-match{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .rm-match{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .rm-newc{gap:calc(4px * var(--lc-sp))}
+:root .rm-no:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .rm-no{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .rm-thread{padding:0 0 0 calc(4px * var(--lc-sp))}
+:root[data-lc-density] .rm-step{padding:calc(4px * var(--lc-sp)) 0 calc(12px * var(--lc-sp)) calc(26px * var(--lc-sp))}
+:root[data-lc-density] .rm-pre{padding:calc(8px * var(--lc-sp))}
+:root .rm-pre:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .rm-statut:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .rm-statut{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .rm-veil:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .rm-veil{padding:calc(16px * var(--lc-sp))}
+:root .rm-veil b:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .rm-veil b{padding:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .ob-mail{gap:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 /* notes-rapides.css */
 :root[data-lc-density] .qn-head{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .qn-head{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}

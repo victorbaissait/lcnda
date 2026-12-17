@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1069 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1078 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2571,6 +2571,42 @@ Sur une carte des diagrammes (Graphiques → Cartes) : « ＋ Données » ; dans
 Graphiques → Monographie de commune → « ⚙︎ Personnaliser » : glisse ⠿ (ou ↑ ↓) pour l’ordre, décoche pour masquer, « ↶ Réinitialiser » pour revenir au départ ; pour toutes les communes ou « seulement pour cette commune ». L’impression et l’export suivent l’ordre choisi ; une partie vide pour cette commune est passée toute seule.
 
 ## Documents
+
+### Comment ranger un mail reçu dans l’app ?
+
+Il n’y a pas de boîte mail : on donne le mail à l’app. Trois façons : 🖱 le glisser depuis la messagerie de l’ordinateur (Thunderbird, Apple Mail, ancien Outlook) n’importe où dans l’app ; 📋 le copier dans la messagerie, puis « 📋 Coller un mail » sur la page d’accueil (ou Ctrl+V) ; 📄 enregistrer le fichier du mail (.eml, .msg) et le déposer. La fenêtre « 📧 Ranger un mail » montre ce qu’elle a trouvé (expéditeur, date, objet, pièces jointes), reconnaît le courrier suivi qui attendait cette réponse (il passe à « Réponse reçue », la relance s’annule), range les pièces jointes cochées dans les documents et le mail sur la fiche choisie. Confidentiel d’office ; tout s’annule avec ↶. Aussi : « 📧 Ajouter la réponse reçue » dans le Registre de courriers, et 🧰 Petits outils → « Ranger un mail reçu ».
+
+### Pourquoi l’app n’a pas de boîte mail ?
+
+Exprès : l’app ne se connecte à aucun compte, ne demande aucun mot de passe de messagerie, n’envoie rien et ne va rien chercher. Elle lit seulement le mail que tu lui donnes (glissé, collé ou en fichier), et tout reste sur ton ordinateur. Tes mails restent dans ta messagerie habituelle.
+
+### Comment ranger un mail de Gmail ?
+
+Le plus simple : ouvrir le mail, tout sélectionner, copier, puis « 📋 Coller un mail ». Pour tout garder (pièces jointes comprises) : ouvrir le mail → ⋮ en haut à droite → « Télécharger le message » → déposer le fichier .eml dans l’app. Les menus changent parfois de nom : le copier-coller marche toujours.
+
+### Comment ranger un mail d’Outlook (site web ou nouvel Outlook) ?
+
+Le plus simple : copier-coller le mail, puis « 📋 Coller un mail ». Pour tout garder : ouvrir le mail → ⋯ → « Enregistrer sous » (ou « Télécharger ») → déposer le fichier dans l’app. Les menus changent parfois de nom : le copier-coller marche toujours.
+
+### Comment ranger un mail de l’ancien Outlook sur Windows ?
+
+Glisser le mail vers le bureau, puis dans l’app. Ou : Fichier → Enregistrer sous → fichier .msg → le déposer. Le .msg est lu sur l’ordinateur (lecteur libre msgreader, chargé seulement à ce moment). Si rien ne marche, le copier-coller reste possible.
+
+### Comment ranger un mail d’Apple Mail ?
+
+Glisser le mail dans l’app. Pour garder le fichier : Fichier → Enregistrer sous… → format « Source brute » → déposer le fichier. Si rien ne marche, le copier-coller reste possible.
+
+### Comment ranger un mail de Thunderbird ?
+
+Glisser le mail dans l’app (ou sur le bureau, puis dans l’app). Ou : Fichier → Enregistrer sous → Fichier → déposer le .eml. Si rien ne marche, le copier-coller reste possible.
+
+### Comment ranger un mail reçu sur mon téléphone ?
+
+Appui long sur le texte du mail → Tout sélectionner → Copier, puis « 📋 Coller un mail » dans l’app. Les pièces jointes ne suivent pas : les enregistrer sur le téléphone, puis les ajouter à côté (« 📎 Ajouter des pièces jointes à côté »).
+
+### Comment ranger un mail d’une autre messagerie (Orange, Yahoo, La Poste, Free…) ?
+
+Copier-coller le mail, puis « 📋 Coller un mail ». Pour tout garder : chercher « Télécharger », « Enregistrer » ou « Afficher la source » dans le menu du mail ; sinon, ajouter les pièces jointes à côté. Les noms des menus changent d’une version à l’autre : le copier-coller marche partout.
 
 ### Que valent aujourd’hui les sommes et les mesures écrites dans un acte ?
 

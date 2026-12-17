@@ -148,6 +148,10 @@ function enqp3_one(?PDO $pdo, array $c, array &$out, array &$refs, string $host)
                 if (!preg_match(ENQP3_FILE_RE, $f) || (defined('MEDIA_DIR') && !is_file(MEDIA_DIR . '/' . $f))) { continue; }
                 $out['files'][] = ['id' => enqp_sid($x['id'] ?? '', 'f'), 'f' => $f, 'n' => enqp_str($x['n'] ?? '', 200), 'size' => max(0, min(ENQP3_FILE_MAX, (int) ($x['size'] ?? 0))),
                     'ty' => pathinfo($f, PATHINFO_EXTENSION), 'at' => enqp_ymd($x['at'] ?? ''), 'note' => enqp_str($x['note'] ?? '', 300)];
+                // 📧 un courriel (.eml) lu à l'envoi par la page (app-ranger-mail-lire.js) : sa date, son expéditeur, son objet
+                $m = is_array($x['mail'] ?? null) ? $x['mail'] : [];
+                $mail = ['le' => enqp_ymd($m['le'] ?? ''), 'de' => enqp_str($m['de'] ?? '', 200), 'objet' => enqp_str($m['objet'] ?? '', 300)];
+                if (pathinfo($f, PATHINFO_EXTENSION) === 'eml' && implode('', $mail) !== '') { $out['files'][count($out['files']) - 1]['mail'] = $mail; }
             }
             break;
         }
