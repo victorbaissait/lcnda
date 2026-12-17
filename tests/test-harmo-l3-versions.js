@@ -154,8 +154,8 @@ require 'lib/bootstrap.php'; $pdo = db(); echo 'ok';`], { cwd: appRoot, encoding
         await page.waitForSelector(R); await wait(300); await page.locator(R).first().click(); await page.waitForSelector('dialog.ui-vers iframe'); await wait(500);
         eq(await page.getAttribute('dialog.ui-vers iframe', 'sandbox'), '', 'site : aperçu isolé (sandbox vide)');
         eq(await page.evaluate(() => window.L3HACK), undefined, 'site : aucun script de la page lancé');
-        await page.click('dialog.ui-vers [data-vers-act="cmpnow"]'); await page.waitForSelector('dialog.ui-vers [data-vers-right] ins');
-        ok(/sur le site de la famille/.test(await page.textContent('dialog.ui-vers [data-vers-right] ins')), 'site : comparer avec maintenant');
+        await page.click('dialog.ui-vers [data-vers-act="cmpnow"]'); await page.waitForSelector('dialog.ui-vers [data-vers-cmp] .sw-dl.is-add'); // la comparaison du site : ligne par ligne (éditeur de code)
+        ok(/sur le site de la famille/.test(await page.textContent('dialog.ui-vers [data-vers-cmp] .sw-dl.is-add')), 'site : comparer avec maintenant');
         if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'l3-site.png') });
         await page.click('dialog.ui-vers [data-vers-act="restore"]'); await wait(900);
         ok(/Bienvenue\.<\/p>/.test(await page.evaluate(() => window.LCNDA_EXT.siteWeb.current.site.pages[0].html)), 'site : revenu à la version');

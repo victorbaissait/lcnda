@@ -1494,7 +1494,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-graphiques.js?v=40" defer></script>
 <script src="assets/js/app-side-folders.js?v=5" defer></script>
 <script src="assets/js/sea-route.js?v=1" defer></script>
-<script src="assets/js/heritage.js?v=57" defer></script>
+<script src="assets/js/heritage.js?v=58" defer></script>
 <script src="assets/js/heritage-mini-carte.js?v=7" defer></script>
 <script src="assets/js/app-selection.js?v=5" defer></script>
 <script src="assets/js/app-sources-liste.js?v=8" defer></script>

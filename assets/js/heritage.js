@@ -1940,8 +1940,10 @@
         try { render(await api('offsite_status')); } catch (error) { box.innerHTML = empty(error.message); }
     });
     // Au démarrage : prévenir si la dernière copie hors de l'ordinateur est trop ancienne (une fois par jour)
-    setTimeout(async () => {
+    const offsiteReminder = async (tries = 0) => {
         if (!S()?.csrf) return;
+        // pas par-dessus ce qu'on est en train de faire : une fenêtre ouverte ou un message à l'écran → on repasse plus tard
+        if (tries < 20 && (document.querySelector('dialog[open], .ui-toast'))) { setTimeout(() => offsiteReminder(tries + 1), 15000); return; }
         if (document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly')) return; // consultation 🔒 : pas de rappel de copie
         let s;
         try { s = await api('offsite_status'); } catch (_) { return; }
@@ -1954,7 +1956,8 @@
         else return;
         try { localStorage.setItem(key, day); } catch (_) {}
         checkSavedSearches();
-    }, 6000);
+    };
+    setTimeout(() => offsiteReminder(), 6000);
     setTimeout(() => { if (S()?.csrf) checkSavedSearches(); }, 8000);
 
     /* ═══════════════════════ 👨‍👩‍👧 EXPORT D'UNE SEULE BRANCHE ═══════════════════════ */
