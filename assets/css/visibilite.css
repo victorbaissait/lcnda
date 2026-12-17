@@ -1,0 +1,82 @@
+/* LCNDA — 🔒 Visibilité (assets/js/app-visibilite.js) : carré « 🙈 Image masquée », petit 🔒, panneau, Réglages → Confidentialité */
+:root { --vis-ink: #080808; --vis-card: #fff; --vis-sq: #e9e9e6; --vis-sq-ink: #4a4a4a; --vis-blue: #0066cc; --vis-shadow: rgba(0,102,204,.25); --vis-muted: #555; --vis-red: #b3261e; }
+:root[data-theme="dark"] { --vis-ink: #e8e8e8; --vis-card: #1d1d1d; --vis-sq: #2a2d34; --vis-sq-ink: #c9ccd3; --vis-blue: #6aa8ff; --vis-shadow: rgba(106,168,255,.25); --vis-muted: #b5b5b5; --vis-red: #ff8a80; }
+
+/* 🙈 le carré neutre : aucune image, aucune couleur tirée de l'image */
+.vis-square { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; min-height: 90px; aspect-ratio: 4 / 3;
+    box-sizing: border-box; padding: 8px; background: var(--vis-sq); color: var(--vis-sq-ink); border: 1px solid var(--vis-ink); text-align: center; font-size: 13px; line-height: 1.25; overflow: hidden; overflow-wrap: anywhere; }
+.vis-square > b { font-size: 28px; line-height: 1; }
+.vis-square > span { font-weight: 700; }
+.vis-square > small { font-size: 12px; opacity: .85; }
+.vis-square.is-big > b { font-size: 48px; }
+
+/* 🙈 dans la visionneuse */
+.vis-big { display: grid; place-items: center; width: min(560px, 100%); min-height: 280px; margin: 0 auto; box-sizing: border-box; background: var(--vis-sq); color: var(--vis-sq-ink);
+    border: 2px solid var(--vis-ink); box-shadow: 6px 6px 0 var(--vis-shadow); padding: 22px 18px; text-align: center; }
+.vis-big-in { max-width: 460px; overflow-wrap: anywhere; }
+.vis-big-in p { margin: 6px 0; }
+.vis-big-ico { display: block; font-size: 56px; line-height: 1; margin-bottom: 6px; }
+.vis-big-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px !important; }
+
+/* 🔒 le petit cadenas */
+.vis-lock { display: inline-block; margin-left: 6px; font-size: 13px; line-height: 1; vertical-align: middle; }
+.vis-host { position: relative; }
+.vis-lock.is-corner { position: absolute; top: 6px; left: 6px; z-index: 2; margin: 0; padding: 3px 4px; background: var(--vis-card); border: 1.5px solid var(--vis-ink); box-shadow: 2px 2px 0 var(--vis-shadow); pointer-events: none; }
+
+/* le panneau « 🔒 Visibilité… » */
+.vis-dlg { width: min(520px, calc(100vw - 24px)); max-width: calc(100vw - 24px); box-sizing: border-box; border: 2px solid var(--vis-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--vis-shadow); }
+.vis-dlg h2 { overflow-wrap: anywhere; }
+.vis-body { display: grid; gap: 12px; }
+.vis-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid var(--vis-ink); background: var(--vis-card); cursor: pointer; }
+.vis-opt input { margin-top: 3px; flex: none; width: 18px; height: 18px; }
+.vis-opt > span { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.vis-opt small { color: var(--vis-muted); font-size: 13px; }
+.vis-reasons, .vis-fs { margin: 0; padding: 10px 12px; border: 1.5px solid var(--vis-ink); min-width: 0; display: grid; gap: 6px; }
+.vis-reasons legend, .vis-fs legend { font-weight: 700; padding: 0 4px; }
+.vis-radio { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; overflow-wrap: anywhere; min-width: 0; }
+.vis-radio input { margin-top: 3px; flex: none; }
+.vis-new { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vis-new input { flex: 1 1 140px; width: 0 !important; min-width: 0 !important; padding: 6px 8px; border: 1.5px solid var(--vis-ink); border-radius: 0; }
+.vis-reasons > [data-vis-newbtn] { justify-self: start; }
+.vis-code { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: flex-end; }
+.vis-code[hidden] { display: none; }
+.vis-code label { display: grid; gap: 3px; font-size: 13px; font-weight: 700; flex: 1 1 200px; min-width: 0; }
+.vis-code input { padding: 6px 8px; border: 1.5px solid var(--vis-ink); border-radius: 0; min-width: 0; }
+.vis-err { flex-basis: 100%; color: var(--vis-red); font-weight: 700; min-height: 0; }
+.vis-err:empty { display: none; }
+.vis-small { font-size: 12.5px; margin: 0; }
+.vis-newconf { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.vis-newconf[hidden] { display: none; }
+
+/* partager / exporter : ce qui ne partira pas */
+.vis-note { margin: 10px 0; padding: 10px 12px; border: 1.5px solid var(--vis-ink); border-left: 5px solid var(--vis-blue); background: var(--vis-card); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.vis-link { background: none; border: 0; padding: 0; color: var(--vis-blue); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.vis-h { margin: 6px 0 2px; font-size: 15px; }
+.vis-ul { margin: 0 0 6px; padding-left: 18px; overflow-wrap: anywhere; }
+
+/* Réglages → 🔒 Confidentialité */
+.vis-page .vis-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.vis-card { border: 2px solid var(--vis-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--vis-shadow); padding: 14px 16px; min-width: 0; display: grid; gap: 10px; box-sizing: border-box; }
+.vis-card h3 { margin: 0; }
+.vis-card p { margin: 0; }
+.vis-rows { display: grid; gap: 0; border: 1.5px solid var(--vis-ink); }
+.vis-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 10px; align-items: center; padding: 8px 10px; border-top: 1px solid rgba(127,127,127,.35); }
+.vis-row:first-child { border-top: 0; }
+.vis-k { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.vis-n { font-variant-numeric: tabular-nums; font-weight: 700; padding: 1px 7px; border: 1.5px solid var(--vis-ink); }
+.vis-items { grid-column: 1 / -1; list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.vis-items[hidden] { display: none; }
+.vis-items li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 5px 0; border-top: 1px dashed rgba(127,127,127,.35); }
+.vis-t { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.vis-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.vis-why { color: var(--vis-muted); }
+.vis-sub { display: block; color: var(--vis-muted); font-size: 12.5px; }
+.vis-rlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; min-width: 0; }
+.vis-rlist li { display: flex; gap: 4px; align-items: center; min-width: 0; }
+.vis-rlist li > input { flex: 1 1 0; width: 0 !important; min-width: 0 !important; padding: 5px 8px; border: 1.5px solid var(--vis-ink); border-radius: 0; }
+.vis-rlist .icon-button { flex: none; }
+.vis-empty { padding: 10px 12px; border: 1.5px dashed rgba(127,127,127,.6); color: var(--vis-muted); }
+@media (max-width: 760px) { .vis-page .vis-grid { grid-template-columns: 1fr; } .vis-card { box-shadow: 4px 4px 0 var(--vis-shadow); padding: 12px; } }
+
+/* 🖨 jamais une image masquée sur le papier, même pas son carré */
+@media print { img[src*="__masquee__"], .vis-square, .vis-big, .vis-lock { display: none !important; } }

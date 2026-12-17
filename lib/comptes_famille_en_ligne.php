@@ -26,6 +26,8 @@ function fc_publish_build(PDO $pdo, array $q): array
 {
     if (!function_exists('family_share_build')) { require_once __DIR__ . '/family_share.php'; }
     if (function_exists('private_events_shadow') && !private_events_shadow($pdo)) { throw new RuntimeException('Les événements confidentiels n’ont pas pu être retirés : rien n’a été fabriqué.'); }
+    require_once __DIR__ . '/visibilite.php'; // 🔒 🙈 ni élément confidentiel ni image masquée en ligne
+    if (!vis_shadow($pdo, true, true)) { throw new RuntimeException('Les éléments confidentiels n’ont pas pu être retirés : rien n’a été fabriqué.'); }
     $saved = $_GET['death_cutoff_year'] ?? null; unset($_GET['death_cutoff_year']);
     try {
         $o = fs_options(['living' => 'hide', 'photos' => !empty($q['photos']) && $q['photos'] !== '0' ? '1' : '0', 'docs' => '0', 'notes' => '0', 'title' => is_string($q['title'] ?? null) ? $q['title'] : '', 'crit' => is_scalar($q['crit'] ?? null) ? (string) $q['crit'] : '']); // « personnes qui répondent à des critères »

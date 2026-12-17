@@ -1,0 +1,634 @@
+<?php
+declare(strict_types=1);
+/**
+ * 🔒 Visibilité d'un élément : « Confidentiel » et « 🙈 Masqué à l'écran » (maquettes docs/design/confidentiel-partout.html et
+ * docs/design/images-masquees.html ; écran : assets/js/app-visibilite.js, assets/css/visibilite.css).
+ *
+ * LES DONNÉES
+ *  - Une fiche (persons.is_private), un événement (events.is_private), un album (photo_albums.is_private) et une enquête photo
+ *    (photo_inquiries.is_private) ont déjà leur case « confidentiel » : on s'en sert telle quelle, rien n'est recopié.
+ *  - Les autres (images et documents, sources, notes, lieux, listes, tableaux, enquêtes) : la table element_visibility
+ *    (entity_type, entity_id, confidential, masked, reason, updated_at), créée à la première écriture seulement (jamais par une
+ *    lecture). « masked » ne vaut que pour une image ; « reason » est le texte lu à la place de l'image (une raison retirée de la
+ *    liste reste écrite sur les images déjà masquées).
+ *  - « Qui peut afficher une image masquée ? » : app_settings « lcnda-vis-reveal » (hors « genealogie-… » : save_settings ne peut
+ *    pas l'écrire) = all | code | none. « code » = le mot de passe de cette généalogie (lib/verrou.php) ; il faut ce mot de passe pour
+ *    quitter « code » ou « none », et pour ne plus masquer une image dans ces deux modes.
+ *  - Les raisons proposées : réglage « genealogie-visibilite-raisons » de la page (suit la base comme les autres).
+ *
+ * CE QUI NE SORT JAMAIS (côté serveur, le même chemin que les événements confidentiels : private_events_hidden_for)
+ *  - exports pour d'autres (GEDCOM, JSON, CSV, GEDCOM-X, .ics, KML…), 📤 partage avec la famille, 🌐 site, livre, rapport, mise en
+ *    page, et toute lecture en consultation (kiosque) ou par un appareil invité : vis_shadow() pose, le temps de la requête, des vues
+ *    temporaires du même nom (media, media_links, notes, sources, source_links, places, custom_lists, boards, investigations) sans les
+ *    éléments confidentiels ni les images masquées ; elles se posent PAR-DESSUS celles de private_events_shadow(). Rien n'est écrit.
+ *  - diaporamas, économiseur, photo du jour, jeux, puzzle, collages, trésors : sans les images masquées (VIS_NO_MASKED_PREFIXES).
+ *  - le site de la famille (famille.php) : vis_shadow() aussi (lib/comptes_famille.php).
+ *  - les fichiers : router.php refuse en consultation et aux invités le fichier d'un élément confidentiel ou d'une image masquée
+ *    (vis_router_media) ; dans les modes « code » et « none », le fichier d'une image masquée ne part qu'avec le jeton donné par
+ *    « 👁 Afficher cette fois ».
+ *  - pour moi, à l'écran : une image masquée n'est jamais envoyée à la page. Chaque réponse JSON remplace son nom de fichier (et sa
+ *    vignette) par « __masquee__/<n°>.svg » (vis_json_filter), un carré neutre dessiné par router.php : la page ne peut même pas
+ *    demander la vraie image. Un nom remplacé que la page renvoie dans une écriture est remis tel qu'il était (vis_request_begin).
+ *  - une sauvegarde à moi (export_full_backup, export_sqlite) garde tout.
+ * Aucune détection automatique, rien n'est envoyé sur Internet.
+ */
+
+const VIS_TABLE = 'element_visibility';
+const VIS_MODE_KEY = 'lcnda-vis-reveal';
+const VIS_MODES = ['all', 'code', 'none'];
+const VIS_PH = '__masquee__';
+const VIS_REASON_MAX = 80;
+/** sorte => [table, titre (SQL), colonne « confidentiel » propre ou null (element_visibility), icône, nom du groupe] */
+const VIS_KINDS = [
+    'person' => ['persons', "TRIM(COALESCE(first_name,'') || ' ' || COALESCE(last_name,''))", 'is_private', '👤', 'Fiches confidentielles'],
+    'event' => ['events', '', 'is_private', '📅', 'Événements 🔒'],
+    'media' => ['media', "COALESCE(NULLIF(title,''), filename)", null, '🖼', 'Images et documents'],
+    'source' => ['sources', 'title', null, '📚', 'Sources'],
+    'note' => ['notes', "COALESCE(NULLIF(title,''), substr(body,1,80))", null, '📝', 'Notes'],
+    'place' => ['places', 'name', null, '📍', 'Lieux'],
+    'list' => ['custom_lists', 'name', null, '📋', 'Listes'],
+    'board' => ['boards', 'title', null, '🧩', 'Tableaux'],
+    'investigation' => ['investigations', 'title', null, '🔎', 'Enquêtes'],
+    'album' => ['photo_albums', 'title', 'is_private', '📒', 'Albums'],
+    'inquiry' => ['photo_inquiries', 'title', 'is_private', '🔎', 'Enquêtes photo'],
+];
+/** les lectures pour un diaporama, l'économiseur, la photo du jour, un jeu, un puzzle, un collage, une mosaïque, les trésors : sans image masquée */
+const VIS_NO_MASKED_PREFIXES = ['slideshow', 'image_pick', 'puzzle', 'collage', 'mosaic', 'mosaique', 'tresor', 'desk_widget', 'screensaver', 'ecran_veille', 'random_media', 'jeu_', 'game', 'memory'];
+const VIS_IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'tif', 'tiff', 'bmp', 'heic', 'heif'];
+
+/* ═══════════ La table ═══════════ */
+
+function vis_has_table(PDO $pdo): bool
+{
+    try { return (bool) $pdo->query("SELECT 1 FROM main.sqlite_master WHERE type='table' AND name='" . VIS_TABLE . "'")->fetchColumn(); }
+    catch (Throwable $_) { return false; }
+}
+
+/** Seulement pour une écriture (POST) : une lecture ne crée jamais rien. */
+function vis_ensure(PDO $pdo): void
+{
+    $pdo->exec('CREATE TABLE IF NOT EXISTS ' . VIS_TABLE . " (entity_type TEXT NOT NULL, entity_id INTEGER NOT NULL,
+        confidential INTEGER NOT NULL DEFAULT 0, masked INTEGER NOT NULL DEFAULT 0, reason TEXT NOT NULL DEFAULT '',
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(entity_type, entity_id))");
+}
+
+function vis_table_exists(PDO $pdo, string $t): bool
+{
+    static $memo = [];
+    $k = spl_object_id($pdo) . ':' . $t;
+    if (!isset($memo[$k])) {
+        try { $memo[$k] = (bool) $pdo->query("SELECT 1 FROM main.sqlite_master WHERE type='table' AND name=" . $pdo->quote($t))->fetchColumn(); }
+        catch (Throwable $_) { $memo[$k] = false; }
+    }
+    return $memo[$k];
+}
+
+function vis_has_col(PDO $pdo, string $t, string $c): bool
+{
+    if (!vis_table_exists($pdo, $t)) { return false; }
+    try { return in_array($c, array_column($pdo->query("PRAGMA main.table_info($t)")->fetchAll(PDO::FETCH_ASSOC), 'name'), true); }
+    catch (Throwable $_) { return false; }
+}
+
+function vis_is_image(array $m): bool
+{
+    $type = strtolower((string) ($m['media_type'] ?? ''));
+    $ext = strtolower(pathinfo((string) ($m['filename'] ?? ''), PATHINFO_EXTENSION));
+    return in_array($type, ['image', 'photo', 'portrait'], true) || in_array($ext, VIS_IMAGE_EXT, true);
+}
+
+/** Les images masquées : [id => ['reason', 'filename', 'thumbnail', 'title']] (lu une fois par requête) */
+function vis_masked(PDO $pdo, bool $fresh = false): array
+{
+    static $memo = null;
+    if ($memo !== null && !$fresh) { return $memo; }
+    $memo = [];
+    if (!vis_has_table($pdo)) { return $memo; }
+    try {
+        $st = $pdo->query('SELECT v.entity_id AS id, v.reason, m.filename, m.thumbnail, m.title FROM main.' . VIS_TABLE . " v JOIN main.media m ON m.id=v.entity_id WHERE v.entity_type='media' AND v.masked=1");
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) { $memo[(int) $r['id']] = ['reason' => (string) $r['reason'], 'filename' => (string) $r['filename'], 'thumbnail' => (string) $r['thumbnail'], 'title' => (string) $r['title']]; }
+        $st->closeCursor();
+    } catch (Throwable $_) { $memo = []; }
+    return $memo;
+}
+
+/** Les n° confidentiels d'une sorte de la table element_visibility */
+function vis_conf_ids(PDO $pdo, string $kind): array
+{
+    if (!vis_has_table($pdo)) { return []; }
+    $s = $pdo->prepare('SELECT entity_id FROM main.' . VIS_TABLE . ' WHERE entity_type=? AND confidential=1');
+    $s->execute([$kind]);
+    $ids = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN));
+    $s->closeCursor();
+    return $ids;
+}
+
+function vis_mode(PDO $pdo): string
+{
+    try {
+        $s = $pdo->prepare('SELECT value FROM app_settings WHERE key=?'); $s->execute([VIS_MODE_KEY]);
+        $v = json_decode((string) ($s->fetchColumn() ?: ''), true); $s->closeCursor();
+        $m = is_array($v) ? (string) ($v['mode'] ?? 'all') : 'all';
+        return in_array($m, VIS_MODES, true) ? $m : 'all';
+    } catch (Throwable $_) { return 'all'; }
+}
+
+/** Le mode qui s'applique : « code » sans mot de passe posé = tout le monde (il n'y a rien à demander) */
+function vis_effective_mode(PDO $pdo): string
+{
+    $m = vis_mode($pdo);
+    return $m === 'code' && !vis_code_exists() ? 'all' : $m;
+}
+
+function vis_code_exists(): bool { return function_exists('glock_info') && !empty(glock_info()['locked']); }
+
+function vis_kiosk(): bool { return function_exists('kiosk_state') && !empty(kiosk_state()['on']); }
+
+/* ═══════════ Ce qui sort : vues temporaires ═══════════ */
+
+/**
+ * Le temps d'une requête, des vues temporaires du même nom cachent les éléments confidentiels ($conf) et les images masquées
+ * ($masked). Posées après private_events_shadow() : une vue déjà là est reprise (enveloppée), une copie temporaire (⚖️) est
+ * vidée de ce qui doit partir. Rien n'est écrit dans la base. false : le masquage a échoué (la requête doit alors être refusée).
+ */
+function vis_shadow(PDO $pdo, bool $conf = true, bool $masked = true): bool
+{
+    static $done = [];
+    $k = spl_object_id($pdo) . ($conf ? 'c' : '') . ($masked ? 'm' : '');
+    if (isset($done[$k])) { return true; }
+    $done[$k] = true;
+    if (!vis_has_table($pdo)) { return true; }
+    try {
+        $any = $pdo->query('SELECT 1 FROM main.' . VIS_TABLE . ' WHERE ' . ($conf ? 'confidential=1' : '0') . ($masked ? " OR (masked=1 AND entity_type='media')" : '') . ' LIMIT 1')->fetchColumn();
+        if (!$any) { return true; }
+        $V = 'main.' . VIS_TABLE;
+        $c = static fn(string $kind): string => $conf ? "(SELECT entity_id FROM $V WHERE entity_type='$kind' AND confidential=1)" : '(SELECT NULL WHERE 0)';
+        $mediaOut = '(SELECT entity_id FROM ' . $V . " WHERE entity_type='media' AND (" . ($conf ? 'confidential=1' : '0') . ($masked ? ' OR masked=1' : '') . '))';
+        // une image jointe seulement à une source confidentielle part avec elle (comme pour un événement confidentiel)
+        $srcOnly = $conf ? " AND NOT (id IN (SELECT media_id FROM main.media_links WHERE entity_type='source' AND entity_id IN {$c('source')})"
+            . " AND id NOT IN (SELECT media_id FROM main.media_links WHERE NOT (entity_type='source' AND entity_id IN {$c('source')})))" : '';
+        $ownOf = static fn(string $col): string => "NOT ((entity_type IN ('media','medium') AND $col IN $mediaOut) OR (entity_type='source' AND $col IN {$c('source')}) OR (entity_type='place' AND $col IN {$c('place')}))";
+        $conds = [
+            'media' => "id NOT IN $mediaOut$srcOnly",
+            'media_links' => "media_id NOT IN $mediaOut AND NOT (entity_type='source' AND entity_id IN {$c('source')})",
+            'notes' => "id NOT IN {$c('note')} AND " . $ownOf('entity_id'),
+            'sources' => "id NOT IN {$c('source')}",
+            'source_links' => "source_record_id NOT IN {$c('source')} AND NOT (entity_type='media' AND entity_id IN $mediaOut)",
+            'places' => "id NOT IN {$c('place')}",
+            'custom_lists' => "id NOT IN {$c('list')}",
+            'boards' => "id NOT IN {$c('board')}",
+            'investigations' => "id NOT IN {$c('investigation')}",
+        ];
+        if (!$conf) { $conds = array_intersect_key($conds, ['media' => 1, 'media_links' => 1, 'source_links' => 1, 'notes' => 1]); }
+        $temp = [];
+        foreach ($pdo->query("SELECT name, type, sql FROM temp.sqlite_master WHERE type IN ('table','view')")->fetchAll(PDO::FETCH_ASSOC) as $r) { $temp[$r['name']] = $r; }
+        foreach ($conds as $t => $where) {
+            if (!vis_table_exists($pdo, $t)) { continue; }
+            if ($t === 'source_links' && !vis_has_col($pdo, $t, 'source_record_id')) { continue; }
+            if (isset($temp[$t]) && $temp[$t]['type'] === 'table') { $pdo->exec("DELETE FROM temp.$t WHERE NOT ($where)"); continue; } // ⚖️ une copie filtrée
+            if (isset($temp[$t])) { // une vue de private_events_shadow : on l'enveloppe
+                $old = preg_replace('/^\s*CREATE\s+(TEMP\s+|TEMPORARY\s+)?VIEW\s+("?[\w]+"?\s+)AS\s+/is', '', (string) $temp[$t]['sql']);
+                if ($old === null || $old === (string) $temp[$t]['sql']) { throw new RuntimeException("vue $t illisible"); }
+                $pdo->exec("DROP VIEW temp.$t");
+                $pdo->exec("CREATE TEMP VIEW $t AS SELECT * FROM ($old) WHERE $where");
+                continue;
+            }
+            $pdo->exec("CREATE TEMP VIEW $t AS SELECT * FROM main.$t WHERE $where");
+        }
+        return true;
+    } catch (Throwable $e) {
+        error_log('LCNDA : éléments confidentiels non retirés : ' . $e->getMessage());
+        return false;
+    }
+}
+
+/** Les vues pour cette requête (api.php, juste après private_events_shadow). false : refuser la requête. */
+function vis_shadow_for(PDO $pdo, string $action, bool $isWrite): bool
+{
+    if (function_exists('private_events_hidden_for') && private_events_hidden_for($action, $isWrite)) { return vis_shadow($pdo, true, true); }
+    if (!$isWrite && vis_no_masked_action($action)) { return vis_shadow($pdo, false, true); }
+    return true;
+}
+
+function vis_no_masked_action(string $action): bool
+{
+    foreach (VIS_NO_MASKED_PREFIXES as $p) { if (str_starts_with($action, $p)) { return true; } }
+    return false;
+}
+
+/* ═══════════ À l'écran : la page ne reçoit jamais le nom d'une image masquée ═══════════ */
+
+function vis_ph(int $id): string { return VIS_PH . '/' . $id . '.svg'; }
+
+/** Appelé juste après db() dans api.php : prépare le filtre des réponses et remet les vrais noms dans ce que la page renvoie. */
+function vis_request_begin(PDO $pdo, string $action, bool $isWrite, mixed &$payload): void
+{
+    $GLOBALS['LCNDA_VIS_PAIRS'] = null;
+    $masked = vis_masked($pdo);
+    $GLOBALS['LCNDA_VIS_MASKED_IDS'] = $masked;
+    if (!$masked) { return; }
+    $pairs = []; $back = [];
+    foreach ($masked as $id => $m) {
+        $ph = vis_ph((int) $id);
+        foreach (array_unique(array_filter([$m['filename'], $m['thumbnail']])) as $f) {
+            $back[$ph] = $back[$ph] ?? $m['filename'];
+            if ($f === $m['thumbnail'] && $f !== $m['filename']) { $back[$ph . '#t'] = $f; }
+            foreach ([json_encode($f, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), json_encode($f, JSON_UNESCAPED_UNICODE), json_encode($f)] as $enc) {
+                $pairs[$enc] = json_encode($ph, JSON_UNESCAPED_SLASHES);
+            }
+            foreach (['media/' . $f, 'media/' . rawurlencode($f), 'media/' . implode('/', array_map('rawurlencode', explode('/', $f)))] as $u) {
+                $pairs[$u] = 'media/' . $ph;
+                $pairs[str_replace('/', '\/', $u)] = 'media\/' . str_replace('/', '\/', $ph);
+                $pairs[json_encode($u, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)] = json_encode('media/' . $ph);
+            }
+        }
+    }
+    uksort($pairs, static fn($a, $b) => strlen((string) $b) <=> strlen((string) $a)); // les plus longs d'abord
+    $GLOBALS['LCNDA_VIS_PAIRS'] = $pairs;
+    if ($isWrite && is_array($payload)) { $payload = vis_unmask_payload($payload, $back); }
+}
+
+/** Un « __masquee__/n.svg » renvoyé par la page (une fiche enregistrée telle qu'elle a été lue) redevient le vrai nom. */
+function vis_unmask_payload(mixed $v, array $back): mixed
+{
+    if (is_array($v)) { foreach ($v as $k => $x) { $v[$k] = vis_unmask_payload($x, $back); } return $v; }
+    if (!is_string($v) || !str_contains($v, VIS_PH . '/')) { return $v; }
+    return (string) preg_replace_callback('#(media/)?' . VIS_PH . '/(\d+)\.svg#', static function ($m) use ($back) {
+        $ph = VIS_PH . '/' . $m[2] . '.svg';
+        return isset($back[$ph]) ? ($m[1] ?? '') . $back[$ph] : $m[0];
+    }, $v);
+}
+
+/** json_response() : le texte JSON sans aucun nom de fichier d'image masquée (bootstrap.php) */
+function vis_json_filter(string $json): string
+{
+    $pairs = $GLOBALS['LCNDA_VIS_PAIRS'] ?? null;
+    if (!$pairs || !empty($GLOBALS['LCNDA_VIS_OFF'])) { return $json; }
+    return strtr($json, $pairs);
+}
+
+/* ═══════════ Fichiers : router.php ═══════════ */
+
+/** Le chemin de la base ouverte (même règle que active_database_path, sans charger bootstrap.php) */
+function vis_router_db_path(): string
+{
+    $sel = DATA_DIR . '/active_database.txt';
+    $key = is_file($sel) ? trim((string) file_get_contents($sel)) : '';
+    if ($key !== '' && preg_match('#^data/(bases/)?[A-Za-z0-9._ -]+\.(sqlite|db)$#i', $key) && is_file(DATA_DIR . '/' . substr($key, 5))) { return DATA_DIR . '/' . substr($key, 5); }
+    return DATA_DIR . '/genealogy.sqlite';
+}
+
+function vis_marker_path(?string $db = null): string { return DATA_DIR . '/visibilite-' . substr(sha1((string) ($db ?? (defined('DB_PATH') ? DB_PATH : vis_router_db_path()))), 0, 12) . '.json'; }
+
+function vis_secret(bool $create): string
+{
+    $f = DATA_DIR . '/visibilite-cle.txt';
+    if (is_file($f)) { $s = trim((string) file_get_contents($f)); if (strlen($s) >= 32) { return $s; } }
+    if (!$create) { return ''; }
+    $s = bin2hex(random_bytes(32));
+    @file_put_contents($f, $s); @chmod($f, 0600);
+    return $s;
+}
+
+function vis_token(string $file, int $slot): string { return substr(hash_hmac('sha256', $file . '|' . $slot, vis_secret(false)), 0, 32); }
+
+/** Après une écriture : ce que router.php doit savoir des fichiers (noms, sans rien d'autre), pour la base ouverte. */
+function vis_marker_write(PDO $pdo): void
+{
+    $files = ['masked' => [], 'conf' => [], 'mode' => vis_effective_mode($pdo)];
+    if (vis_has_table($pdo)) {
+        $st = $pdo->query('SELECT v.confidential, v.masked, m.filename, m.thumbnail FROM main.' . VIS_TABLE . " v JOIN main.media m ON m.id=v.entity_id WHERE v.entity_type='media' AND (v.confidential=1 OR v.masked=1)");
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            foreach (array_filter([(string) $r['filename'], (string) $r['thumbnail']]) as $f) {
+                if ((int) $r['masked'] === 1) { $files['masked'][] = $f; }
+                if ((int) $r['confidential'] === 1) { $files['conf'][] = $f; }
+            }
+        }
+        $st->closeCursor();
+    }
+    $path = vis_marker_path();
+    if (!$files['masked'] && !$files['conf']) { if (is_file($path)) { @unlink($path); } return; }
+    @file_put_contents($path, json_encode($files, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+}
+
+/**
+ * router.php, pour /media/… (après le verrou 🔐) : true si la réponse est faite ici (le carré neutre, ou un refus).
+ * En consultation et pour un appareil invité : ni fichier confidentiel ni image masquée. Pour moi, dans les modes « code » et
+ * « none » : une image masquée seulement avec le jeton de « 👁 Afficher cette fois ».
+ */
+function vis_router_media(string $relative): bool
+{
+    if (preg_match('#^' . VIS_PH . '/(\d+)\.svg$#', $relative, $m)) {
+        if ((function_exists('lan_device') && lan_device()) || vis_router_kiosk()) { http_response_code(404); header('Cache-Control: no-store'); return true; } // invité : pas même le carré
+        vis_router_placeholder((int) $m[1]); return true;
+    }
+    $marker = vis_marker_path(vis_router_db_path());
+    if (!is_file($marker)) { return false; }
+    $files = json_decode((string) @file_get_contents($marker), true);
+    if (!is_array($files)) { return false; }
+    $isMasked = in_array($relative, (array) ($files['masked'] ?? []), true);
+    $isConf = in_array($relative, (array) ($files['conf'] ?? []), true);
+    if (!$isMasked && !$isConf) { return false; }
+    $guest = (function_exists('lan_device') && lan_device()) || vis_router_kiosk();
+    $deny = static function (): bool { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); header('Cache-Control: no-store'); echo 'Introuvable'; return true; };
+    if ($guest) { return $deny(); }
+    if ($isMasked && in_array($files['mode'] ?? 'all', ['code', 'none'], true)) {
+        $tok = is_string($_GET['vis'] ?? null) ? (string) $_GET['vis'] : '';
+        $slot = intdiv(time(), 600);
+        if ($tok === '' || vis_secret(false) === '' || !(hash_equals(vis_token($relative, $slot), $tok) || hash_equals(vis_token($relative, $slot - 1), $tok))) { return $deny(); }
+    }
+    return false;
+}
+
+function vis_router_kiosk(): bool
+{
+    $f = DATA_DIR . '/consultation.json';
+    if (!is_file($f)) { return false; }
+    $raw = json_decode((string) @file_get_contents($f), true);
+    return is_array($raw) && !empty($raw['hash']);
+}
+
+/** Le carré neutre « 🙈 Image masquée · raison » (rien de l'image : ni forme, ni couleur) */
+function vis_router_placeholder(int $id): void
+{
+    $reason = '';
+    $db = vis_router_db_path();
+    $guest = (function_exists('lan_device') && lan_device()) || vis_router_kiosk();
+    if (!$guest && is_file($db)) {
+        try {
+            $pdo = new PDO('sqlite:' . $db, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            $pdo->exec('PRAGMA busy_timeout = 2000');
+            if ($pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='" . VIS_TABLE . "'")->fetchColumn()) {
+                $s = $pdo->prepare('SELECT reason FROM ' . VIS_TABLE . " WHERE entity_type='media' AND entity_id=? AND masked=1"); $s->execute([$id]);
+                $reason = (string) ($s->fetchColumn() ?: '');
+            }
+            $pdo = null;
+        } catch (Throwable $_) { $reason = ''; }
+    }
+    if (!function_exists('i18n_t')) { require_once __DIR__ . '/i18n.php'; }
+    $t = static fn(string $s): string => htmlspecialchars(function_exists('i18n_t') ? i18n_t($s) : $s, ENT_QUOTES | ENT_XML1, 'UTF-8');
+    $r = $reason !== '' ? htmlspecialchars(mb_strimwidth(function_exists('i18n_t') ? i18n_t($reason) : $reason, 0, 40, '…'), ENT_QUOTES | ENT_XML1, 'UTF-8') : '';
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" role="img" aria-label="' . $t('Image masquée') . '">'
+        . '<style>.bg{fill:#e9e9e6}.tx{fill:#555;font:600 22px system-ui,Arial,sans-serif}.sm{fill:#555;font:16px system-ui,Arial,sans-serif}'
+        . '@media (prefers-color-scheme:dark){.bg{fill:#2a2d34}.tx,.sm{fill:#a9adb6}}</style>'
+        . '<rect class="bg" width="400" height="300"/><text x="200" y="128" text-anchor="middle" font-size="44">🙈</text>'
+        . '<text class="tx" x="200" y="172" text-anchor="middle">' . $t('Image masquée') . '</text>'
+        . ($r !== '' ? '<text class="sm" x="200" y="200" text-anchor="middle">' . $r . '</text>' : '') . '</svg>';
+    header('Content-Type: image/svg+xml; charset=utf-8');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: no-store, private');
+    header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'");
+    echo $svg;
+}
+
+/* ═══════════ Les actions (api.php) ═══════════ */
+
+function vis_kind_ok(string $kind): array
+{
+    if (!isset(VIS_KINDS[$kind])) { throw new LcndaBadInput(i18n_t('Cette sorte d’élément ne peut pas être rendue confidentielle.')); }
+    return VIS_KINDS[$kind];
+}
+
+/** Le titre d'un élément (jamais un numéro) */
+function vis_title(PDO $pdo, string $kind, int $id): ?string
+{
+    [$table, $expr] = vis_kind_ok($kind);
+    if (!vis_table_exists($pdo, $table)) { return null; }
+    if ($kind === 'event') {
+        $s = $pdo->prepare("SELECT COALESCE(t.label,'') AS tl, COALESCE(e.date_text,'') AS d, p.first_name, p.middle_name, p.last_name FROM events e LEFT JOIN event_types t ON t.id=e.event_type_id LEFT JOIN persons p ON p.id=e.person_id WHERE e.id=?");
+        $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
+        if (!$r) { return null; }
+        $who = trim((string) ($r['first_name'] ?? '') . ' ' . (string) ($r['last_name'] ?? ''));
+        return trim(implode(' · ', array_filter([(string) $r['tl'] ?: i18n_t('Événement'), (string) $r['d'], $who])));
+    }
+    $s = $pdo->prepare("SELECT $expr FROM main.$table WHERE id=?");
+    $s->execute([$id]); $v = $s->fetchColumn(); $s->closeCursor();
+    if ($v === false) { return null; }
+    $v = trim((string) $v);
+    return $v !== '' ? $v : ($kind === 'person' ? i18n_t('Personne sans nom') : i18n_t('Sans titre'));
+}
+
+/** L'état d'un élément : {kind, id, title, confidential, masked, reason, can_mask, own} */
+function vis_get(PDO $pdo, string $kind, int $id): array
+{
+    [$table, , $own] = vis_kind_ok($kind);
+    $title = vis_title($pdo, $kind, $id);
+    if ($title === null) { throw new LcndaBadInput(i18n_t('Cet élément n’existe plus.')); }
+    $conf = false; $masked = false; $reason = '';
+    if ($own) {
+        if (vis_has_col($pdo, $table, $own)) { $s = $pdo->prepare("SELECT COALESCE($own,0) FROM main.$table WHERE id=?"); $s->execute([$id]); $conf = (int) $s->fetchColumn() === 1; $s->closeCursor(); }
+    } elseif (vis_has_table($pdo)) {
+        $s = $pdo->prepare('SELECT confidential, masked, reason FROM main.' . VIS_TABLE . ' WHERE entity_type=? AND entity_id=?'); $s->execute([$kind, $id]);
+        $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
+        if ($r) { $conf = (int) $r['confidential'] === 1; $masked = (int) $r['masked'] === 1; $reason = (string) $r['reason']; }
+    }
+    $canMask = false;
+    if ($kind === 'media') { $s = $pdo->prepare('SELECT media_type, filename FROM media WHERE id=?'); $s->execute([$id]); $m = $s->fetch(PDO::FETCH_ASSOC) ?: []; $s->closeCursor(); $canMask = vis_is_image($m); }
+    $living = false;
+    if ($kind === 'person') { $s = $pdo->prepare("SELECT living_status FROM persons WHERE id=?"); $s->execute([$id]); $living = $s->fetchColumn() === 'living'; $s->closeCursor(); }
+    return ['kind' => $kind, 'id' => $id, 'title' => $title, 'confidential' => $conf, 'masked' => $masked, 'reason' => $reason, 'can_mask' => $canMask, 'own' => (bool) $own, 'living' => $living];
+}
+
+function vis_check_code(PDO $pdo, string $password, string $why): void
+{
+    if (!vis_code_exists()) { return; }
+    if (!function_exists('glock_try')) { throw new RuntimeException(i18n_t('Le mot de passe ne peut pas être vérifié.')); }
+    if ($password === '') { throw new LcndaBadInput(i18n_t('Le mot de passe de cette généalogie est demandé.')); } // rien d'essayé : pas compté comme un mauvais essai
+    $r = glock_try(glock_info(), $password, $why);
+    if (!$r['ok']) { glock_refuse($r); }
+}
+
+/** POST vis_set {kind, id, confidential?, masked?, reason?, password?} → {before, after} */
+function vis_set(PDO $pdo, array $d): array
+{
+    $kind = (string) ($d['kind'] ?? ''); $id = (int) ($d['id'] ?? 0);
+    [$table, , $own] = vis_kind_ok($kind);
+    $before = vis_get($pdo, $kind, $id);
+    $conf = array_key_exists('confidential', $d) ? !empty($d['confidential']) : $before['confidential'];
+    $masked = array_key_exists('masked', $d) ? !empty($d['masked']) : $before['masked'];
+    $reason = array_key_exists('reason', $d) ? mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string) $d['reason'])), 0, VIS_REASON_MAX) : $before['reason'];
+    if ($masked && !$before['can_mask']) { throw new LcndaBadInput(i18n_t('Seule une image peut être masquée.')); }
+    // ne plus masquer : le mot de passe, si le réglage le demande
+    if ($before['masked'] && !$masked && in_array(vis_effective_mode($pdo), ['code', 'none'], true)) { vis_check_code($pdo, (string) ($d['password'] ?? ''), 'vis_unmask'); }
+    if ($own) {
+        if (!vis_has_col($pdo, $table, $own)) { throw new LcndaBadInput(i18n_t('Cet élément ne peut pas être rendu confidentiel.')); }
+        $pdo->prepare("UPDATE main.$table SET $own=? WHERE id=?")->execute([$conf ? 1 : 0, $id]);
+    } else {
+        vis_ensure($pdo);
+        if (!$conf && !$masked) { $pdo->prepare('DELETE FROM ' . VIS_TABLE . ' WHERE entity_type=? AND entity_id=?')->execute([$kind, $id]); }
+        else { $pdo->prepare('INSERT INTO ' . VIS_TABLE . '(entity_type, entity_id, confidential, masked, reason, updated_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)
+            ON CONFLICT(entity_type, entity_id) DO UPDATE SET confidential=excluded.confidential, masked=excluded.masked, reason=excluded.reason, updated_at=CURRENT_TIMESTAMP')
+            ->execute([$kind, $id, $conf ? 1 : 0, $masked ? 1 : 0, $masked ? $reason : '']); }
+    }
+    $after = vis_get($pdo, $kind, $id);
+    if ($before['confidential'] !== $after['confidential'] || $before['masked'] !== $after['masked'] || $before['reason'] !== $after['reason']) {
+        $what = $after['confidential'] !== $before['confidential'] ? ($after['confidential'] ? '🔒 Rendu confidentiel' : 'Plus confidentiel') : ($after['masked'] ? '🙈 Image masquée' : 'Image plus masquée');
+        log_change($pdo, $kind === 'media' ? 'media' : $kind, $id, 'update', i18n_t($what) . ' : ' . $after['title'], ['confidential' => $before['confidential'], 'masked' => $before['masked']], ['confidential' => $after['confidential'], 'masked' => $after['masked']]);
+    }
+    vis_masked($pdo, true);
+    vis_marker_write($pdo);
+    return ['before' => $before, 'after' => $after];
+}
+
+/** GET vis_state : ce que la page doit savoir (images masquées et leur raison, éléments confidentiels de la table, le réglage) */
+function vis_state(PDO $pdo): array
+{
+    $ro = vis_kiosk();
+    $masked = [];
+    foreach (vis_masked($pdo) as $id => $m) { $masked[(string) $id] = $m['reason']; }
+    $conf = [];
+    if (!$ro && vis_has_table($pdo)) {
+        $st = $pdo->query('SELECT entity_type, entity_id FROM main.' . VIS_TABLE . ' WHERE confidential=1');
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) { $conf[(string) $r['entity_type']][] = (int) $r['entity_id']; }
+        $st->closeCursor();
+    }
+    foreach (['album', 'inquiry'] as $k) {
+        [$t, , $col] = VIS_KINDS[$k];
+        if (!$ro && vis_has_col($pdo, $t, $col)) { $conf[$k] = array_map('intval', $pdo->query("SELECT id FROM main.$t WHERE $col=1")->fetchAll(PDO::FETCH_COLUMN)); }
+    }
+    return ['masked' => $ro ? (object) [] : (object) $masked, 'conf' => (object) $conf, 'mode' => vis_mode($pdo), 'effective' => vis_effective_mode($pdo), 'has_code' => vis_code_exists(), 'ro' => $ro];
+}
+
+/** Tous les éléments confidentiels, rangés par sorte (Réglages → Confidentialité), et les images masquées */
+function vis_list(PDO $pdo): array
+{
+    $groups = [];
+    foreach (VIS_KINDS as $kind => [$table, $expr, $own, $icon, $label]) {
+        if (!vis_table_exists($pdo, $table)) { continue; }
+        $items = [];
+        if ($own) {
+            if (!vis_has_col($pdo, $table, $own)) { continue; }
+            $ids = array_map('intval', $pdo->query("SELECT id FROM main.$table WHERE COALESCE($own,0)=1 ORDER BY id LIMIT 2000")->fetchAll(PDO::FETCH_COLUMN));
+        } else { $ids = vis_conf_ids($pdo, $kind); }
+        foreach ($ids as $id) {
+            $title = vis_title($pdo, $kind, $id); if ($title === null) { continue; }
+            $it = ['kind' => $kind, 'id' => $id, 'title' => $title];
+            if ($kind === 'event') { $s = $pdo->prepare('SELECT person_id FROM events WHERE id=?'); $s->execute([$id]); $it['person_id'] = (int) $s->fetchColumn(); $s->closeCursor(); }
+            if ($kind === 'media') { $s = $pdo->prepare('SELECT filename, media_type FROM media WHERE id=?'); $s->execute([$id]); $it += ($s->fetch(PDO::FETCH_ASSOC) ?: []); $s->closeCursor(); }
+            $items[] = $it;
+        }
+        usort($items, static fn($a, $b) => strcoll(mb_strtolower($a['title']), mb_strtolower($b['title'])));
+        $groups[] = ['kind' => $kind, 'icon' => $icon, 'label' => i18n_t($label), 'own' => (bool) $own, 'items' => $items];
+    }
+    $masked = [];
+    foreach (vis_masked($pdo) as $id => $m) { $masked[] = ['id' => (int) $id, 'title' => $m['title'] !== '' ? $m['title'] : i18n_t('Sans titre'), 'reason' => $m['reason'], 'filename' => $m['filename'], 'media_type' => 'image']; }
+    return ['groups' => $groups, 'masked' => $masked, 'mode' => vis_mode($pdo), 'effective' => vis_effective_mode($pdo), 'has_code' => vis_code_exists(), 'ro' => vis_kiosk()];
+}
+
+/** GET vis_export_summary : ce qui ne partira pas d'un export ou d'un partage (le nombre par sorte) */
+function vis_export_summary(PDO $pdo): array
+{
+    $by = [];
+    foreach (VIS_KINDS as $kind => [$table, , $own]) {
+        if ($kind === 'person' || !vis_table_exists($pdo, $table)) { continue; } // les fiches : la règle habituelle, dite à part
+        if ($own) { if (!vis_has_col($pdo, $table, $own)) { continue; } $n = (int) $pdo->query("SELECT count(*) FROM main.$table WHERE COALESCE($own,0)=1")->fetchColumn(); }
+        elseif (vis_has_table($pdo)) { $n = (int) $pdo->query('SELECT count(*) FROM main.' . VIS_TABLE . " v JOIN main.$table x ON x.id=v.entity_id WHERE v.entity_type=" . $pdo->quote($kind) . ' AND v.confidential=1')->fetchColumn(); }
+        else { $n = 0; }
+        if ($n) { $by[$kind] = $n; }
+    }
+    $maskedOnly = 0;
+    if (vis_has_table($pdo)) { $maskedOnly = (int) $pdo->query('SELECT count(*) FROM main.' . VIS_TABLE . " v JOIN main.media m ON m.id=v.entity_id WHERE v.entity_type='media' AND v.masked=1 AND v.confidential=0")->fetchColumn(); }
+    return ['by' => (object) $by, 'total' => array_sum($by), 'masked' => $maskedOnly];
+}
+
+/** POST vis_reveal {id, password?} : « 👁 Afficher cette fois » → l'adresse de la vraie image (jamais retenu) */
+function vis_reveal(PDO $pdo, array $d): never
+{
+    $id = (int) ($d['id'] ?? 0);
+    $m = vis_masked($pdo)[$id] ?? null;
+    if (!$m) { throw new LcndaBadInput(i18n_t('Cette image n’est pas masquée.')); }
+    $mode = vis_effective_mode($pdo);
+    if ($mode === 'none') { json_response(['error' => i18n_t('Les images masquées ne s’affichent pas : il faut d’abord changer le réglage (avec le mot de passe).'), 'vis_none' => true], 403); }
+    if ($mode === 'code') { vis_check_code($pdo, (string) ($d['password'] ?? ''), 'vis_reveal'); }
+    $f = $m['filename'];
+    $url = 'media/' . implode('/', array_map('rawurlencode', explode('/', $f)));
+    if ($mode !== 'all') { vis_secret(true); $url .= '?vis=' . vis_token($f, intdiv(time(), 600)); }
+    $GLOBALS['LCNDA_VIS_OFF'] = true; // la seule réponse qui porte le vrai nom
+    json_response(['ok' => true, 'src' => $url]);
+}
+
+/** POST vis_mode {mode, password?} */
+function vis_set_mode(PDO $pdo, array $d): array
+{
+    $mode = (string) ($d['mode'] ?? '');
+    if (!in_array($mode, VIS_MODES, true)) { throw new LcndaBadInput(i18n_t('Réglage inconnu.')); }
+    if ($mode === 'code' && !vis_code_exists()) { throw new LcndaBadInput(i18n_t('Pose d’abord un mot de passe sur cette généalogie (Réglages → 🔐 Mot de passe).')); }
+    $cur = vis_effective_mode($pdo);
+    if ($cur !== $mode && in_array($cur, ['code', 'none'], true)) { vis_check_code($pdo, (string) ($d['password'] ?? ''), 'vis_mode'); }
+    $pdo->prepare('INSERT OR REPLACE INTO app_settings(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP)')->execute([VIS_MODE_KEY, json_encode(['mode' => $mode])]);
+    vis_marker_write($pdo);
+    return ['mode' => $mode, 'before' => $cur, 'effective' => vis_effective_mode($pdo)];
+}
+
+/** POST vis_reason_rename {from, to} : les images déjà masquées pour cette raison suivent */
+function vis_reason_rename(PDO $pdo, array $d): array
+{
+    $from = trim((string) ($d['from'] ?? '')); $to = mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string) ($d['to'] ?? ''))), 0, VIS_REASON_MAX);
+    if ($from === '' || $to === '' || !vis_has_table($pdo)) { return ['n' => 0]; }
+    $s = $pdo->prepare('UPDATE ' . VIS_TABLE . " SET reason=? WHERE entity_type='media' AND masked=1 AND reason=?"); $s->execute([$to, $from]);
+    return ['n' => $s->rowCount()];
+}
+
+/** Aiguillage depuis api.php (après db(), kiosk_guard et verify_csrf) */
+function vis_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): void
+{
+    if (!str_starts_with($action, 'vis_')) { return; }
+    try {
+        if (!$isWrite) {
+            $out = match ($action) {
+                'vis_state' => vis_state($pdo),
+                'vis_get' => vis_get($pdo, (string) ($_GET['kind'] ?? ''), (int) ($_GET['id'] ?? 0)),
+                'vis_list' => vis_kiosk() ? ['groups' => [], 'masked' => [], 'ro' => true, 'mode' => vis_mode($pdo), 'effective' => vis_effective_mode($pdo), 'has_code' => vis_code_exists()] : vis_list($pdo),
+                'vis_export_summary' => vis_export_summary($pdo),
+                default => null,
+            };
+            if ($out !== null) { json_response($out); }
+            return;
+        }
+        if ($action === 'vis_reveal') { vis_reveal($pdo, $d); }
+        $out = match ($action) {
+            'vis_set' => vis_set($pdo, $d),
+            'vis_mode' => vis_set_mode($pdo, $d),
+            'vis_reason_rename' => vis_reason_rename($pdo, $d),
+            default => null,
+        };
+        if ($out !== null) { json_response(['ok' => true] + $out); }
+    } catch (LcndaBadInput $e) { json_response(['error' => $e->getMessage()], 422); }
+}
+
+/** Le journal lu pour sortir (export, consultation) : sans les lignes d'un élément confidentiel ni d'une image masquée (change_log_hide_private, api.php) */
+function vis_change_log_filter(PDO $pdo, array $rows): array
+{
+    if (!$rows || !vis_has_table($pdo)) { return $rows; }
+    try { $hide = $pdo->query('SELECT entity_type, entity_id FROM main.' . VIS_TABLE . ' WHERE confidential=1 OR masked=1')->fetchAll(PDO::FETCH_ASSOC); }
+    catch (Throwable $_) { return $rows; }
+    $set = [];
+    foreach ($hide as $h) { $set[$h['entity_type'] . ':' . (int) $h['entity_id']] = true; }
+    if (!$set) { return $rows; }
+    return array_values(array_filter($rows, static fn($r) => !isset($set[(string) ($r['entity_type'] ?? '') . ':' . (int) ($r['entity_id'] ?? 0)])));
+}
+
+/** « AND col NOT IN (…) » : sans les images masquées (image au hasard du tableau de bord…), '' s'il n'y en a pas */
+function vis_masked_sql(string $col): string
+{
+    $ids = array_keys($GLOBALS['LCNDA_VIS_MASKED_IDS'] ?? []);
+    return $ids ? " AND $col NOT IN (" . implode(',', array_map('intval', $ids)) . ')' : '';
+}
+
+/** Un élément envoyé à quelqu'un (🧺 panier, partage) : confidentiel, ou image masquée ? (pn_item_blocked, lib/paniers.php) */
+function vis_item_blocked(PDO $pdo, string $kind, int $id): bool
+{
+    if (!$id || !isset(VIS_KINDS[$kind]) || in_array($kind, ['person', 'event'], true)) { return false; } // fiches et événements : leurs propres règles
+    [$table, , $own] = VIS_KINDS[$kind];
+    try {
+        if ($own) {
+            if (!vis_has_col($pdo, $table, $own)) { return false; }
+            $s = $pdo->prepare("SELECT COALESCE($own,0) FROM main.$table WHERE id=?"); $s->execute([$id]); $v = (int) $s->fetchColumn(); $s->closeCursor();
+            return $v === 1;
+        }
+        if (!vis_has_table($pdo)) { return false; }
+        $s = $pdo->prepare('SELECT 1 FROM main.' . VIS_TABLE . ' WHERE entity_type=? AND entity_id=? AND (confidential=1 OR masked=1)'); $s->execute([$kind, $id]);
+        $v = (bool) $s->fetchColumn(); $s->closeCursor();
+        return $v;
+    } catch (Throwable $_) { return true; } // dans le doute : ne part pas
+}

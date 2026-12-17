@@ -570,6 +570,8 @@ function fc_guest_main(): never
         $readOnly = in_array($action, ['search', 'person', 'media', 'similar', 'mine', 'listes', 'partages'], true);
         // les lectures : sans les événements confidentiels (sauf ⚙ gérer) — jamais avant une écriture (les vues temporaires ne s'écrivent pas)
         if ($readOnly && $a['role'] !== 'gerer' && function_exists('private_events_shadow') && !private_events_shadow($pdo)) { fc_json(['error' => 'Refusé.'], 503); }
+        // 🔒 🙈 un élément confidentiel ou une image masquée : jamais sur le site de la famille, quel que soit le rôle (lib/visibilite.php)
+        if ($readOnly) { require_once __DIR__ . '/visibilite.php'; if (!vis_shadow($pdo, true, true)) { fc_json(['error' => 'Refusé.'], 503); } }
         match ($action) {
             'search' => fc_guest_search($pdo, $a, is_string($_GET['q'] ?? null) ? (string) $_GET['q'] : ''),
             'person' => fc_guest_person($pdo, $a, (int) (is_numeric($_GET['id'] ?? null) ? $_GET['id'] : 0)),

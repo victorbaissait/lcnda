@@ -70,7 +70,7 @@
             if (it.kind === 'image') {
                 const u8 = new Uint8Array(await b.slice(0, Math.min(b.size, 256 * 1024)).arrayBuffer());
                 it.exif = B().exifInfo(u8);
-                try { const bm = await createImageBitmap(b, {imageOrientation: 'from-image'}); it.w = bm.width; it.h = bm.height; it.fp = V4()?.printOf(bm) || null; bm.close?.(); } catch (_) { it.bad = 'image illisible'; } // 👯 l'empreinte (app-lot-v4a.js)
+                try { const bm = await bitmapOf(b); it.w = bm.width; it.h = bm.height; it.fp = V4()?.printOf(bm) || null; bm.close?.(); } catch (_) { it.bad = 'image illisible'; } // 👯 l'empreinte (app-lot-v4a.js)
             }
         } catch (err) { it.bad = err.message; }
         it.ready = true;
@@ -129,6 +129,7 @@
     async function encodeCanvas(c, e, q, maxKb, notes) {
         const mime = B().MIME[e] || 'image/png', lossy = ['jpg', 'webp', 'avif'].includes(e);
         if (e === 'jpg') { const w = canvas(c.width, c.height), x = w.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, w.width, w.height); x.drawImage(c, 0, 0); c = w; } // pas de transparence dans un JPG
+        if (e === 'tiff' && ext.convertEncodeTiff) return ext.convertEncodeTiff(c); // 🔄 TIFF sans perte (app-convertir.js, UTIF.js)
         let blob = await toBlob(c, mime, lossy ? q : undefined);
         if (!maxKb || blob.size <= maxKb * 1024) return blob;
         if (lossy) { let lo = 0.3, hi = q, best = null; for (let k = 0; k < 7; k++) { const mid = (lo + hi) / 2, b = await toBlob(c, mime, mid); if (b.size <= maxKb * 1024) { best = b; lo = mid; } else hi = mid; } if (best) { notes.push(i18n('qualité baissée à {x} % pour tenir dans {x2} Ko', {x: Math.round(lo * 100), x2: maxKb.toLocaleString('fr-FR')})); return best; } }
@@ -154,9 +155,11 @@
         if (out instanceof HTMLCanvasElement) return out;
         const bm = await createImageBitmap(out instanceof Blob ? out : new Blob([out])); const c = canvas(bm.width, bm.height); c.getContext('2d').drawImage(bm, 0, 0); bm.close?.(); return c;
     }
+    /** 🔄 une image → bitmap ; TIFF et HEIC lus par app-convertir.js (UTIF.js, libheif-js) quand le navigateur ne sait pas */
+    const bitmapOf = blob => (ext.convertBitmap ? ext.convertBitmap(blob) : createImageBitmap(blob, {imageOrientation: 'from-image'}));
     /** le canvas d'une image après les retouches de la chaîne (rogner, redimensionner, noir et blanc, action de la Retouche, filigrane), dans l'ordre */
     async function imageCanvas(blob, chain, part = null) {
-        const bm = await createImageBitmap(blob, {imageOrientation: 'from-image'});
+        const bm = await bitmapOf(blob);
         let c = canvas(bm.width, bm.height); c.getContext('2d').drawImage(bm, 0, 0); bm.close?.();
         for (const card of chain) {
             if (!card.on) continue;
@@ -589,7 +592,7 @@
         return dlg;
     }
     ext.openBatch = openBatch;
-    ext.batchInternals = {runImage, runDoc, runSheet, imageCanvas, encodeCanvas, opCrop, opResize, opGray, opWatermark, opRetouch, loadRetouchActions, canAvif, userRecipes, USER_KEY};
+    ext.batchInternals = {runImage, runDoc, runSheet, imageCanvas, encodeCanvas, opCrop, opResize, opGray, opWatermark, opRetouch, loadRetouchActions, canAvif, userRecipes, USER_KEY, runAudio, blobOf, fromMedia, fromFile}; // 🔄 runAudio, blobOf, fromMedia, fromFile : app-convertir.js
 
     /* ═════ Dans 🛠️ Outils de modification : les recettes gardées ═════ */
     ext.editToolsExtra = ext.editToolsExtra || [];

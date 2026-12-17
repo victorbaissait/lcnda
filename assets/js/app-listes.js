@@ -59,7 +59,8 @@
             actions: type === 'persons' ? SB.personActions({after, name: i18n('Personnes')}) : SB.eventActions({after, name: i18n('Événements')})});
         listSel = {type, host, ctl};
     }
-    const selAttr = (type, row) => (SEL_TYPES.includes(type) && row.id ? ` data-sel-id="${escapeHtml(row.id)}"` : '');
+    const selAttr = (type, row) => (SEL_TYPES.includes(type) && row.id ? ` data-sel-id="${escapeHtml(row.id)}"` : '')
+        + (type === 'places' && Number(row.id) ? ` data-vis-kind="place" data-vis-id="${Number(row.id)}"` : ''); // 🔒 « Visibilité… » au clic droit d'un lieu (app-visibilite.js)
     const moreHead = type => (SEL_TYPES.includes(type) ? '<th class="lp-more-col"></th>' : '');
     const moreCell = (type, row) => (SEL_TYPES.includes(type) && row.id ? `<td class="lp-more-col"><button type="button" class="icon-button lp-more" data-more data-list-row-more="${escapeHtml(row.id)}" aria-label="${escapeHtml(i18n('Plus d’actions'))}" title="${escapeHtml(i18n('Plus d’actions'))}" aria-haspopup="menu"></button></td>` : '');
     const EDITABLE = {events: ['date_text', 'place']};

@@ -1,0 +1,88 @@
+/* 🧰 Petits outils, lot B (app-outils-b*.js) : 👁 Regarder un fichier, ▦ QR code, 📷 Lire un QR, 🔢 Numéros de généalogie,
+   🎨 Palette d'une image, ⏳ Compte à rebours, 🎙 Transcrire. Bords noirs nets, coins carrés, ombre bleue décalée ;
+   couleurs de l'app (--ink, --card-bg, --muted, --blue-bright), donc le thème sombre suit tout seul. Rien ne déborde à 390 px. */
+.ob { --ob-ink: var(--ink, #080808); --ob-bg: var(--card-bg, #fff); --ob-muted: var(--muted, #6d6d6d); --ob-blue: var(--blue-bright, #055dff); --ob-soft: var(--blue-soft, #eaf2ff);
+    display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 100%; }
+.ob *, .ob *::before, .ob *::after { box-sizing: border-box; }
+.ob [hidden] { display: none !important; }
+.ob-sub { margin: 0; color: var(--ob-muted); font-size: 13.5px; }
+.ob-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.ob-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 720px) { .ob-grid2 { grid-template-columns: minmax(0, 1fr); } }
+.ob-card { border: 2px solid var(--ob-ink); background: var(--ob-bg); box-shadow: 4px 4px 0 var(--ob-blue); padding: 10px 12px; min-width: 0; }
+.ob-lab { display: block; font-weight: 700; font-size: 13px; margin: 0 0 4px; }
+.ob-pc { display: block; font-size: 12.5px; color: var(--ob-muted); margin: 3px 0 0; line-height: 1.35; }
+.ob-seg { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--ob-ink); max-width: 100%; }
+.ob-seg button { border: 0; border-right: 2px solid var(--ob-ink); background: var(--ob-bg); color: var(--ob-ink); font: inherit; font-weight: 700; font-size: 13px; padding: 5px 10px; cursor: pointer; min-height: 32px; }
+.ob-seg button:last-child { border-right: 0; }
+.ob-seg button[aria-pressed="true"], .ob-seg button.is-on { background: var(--ob-ink); color: var(--ob-bg); }
+.ob-seg button:focus-visible, .ob button:focus-visible, .ob summary:focus-visible { outline: 3px solid var(--ob-blue); outline-offset: 1px; }
+.ob-adv { border: 2px dashed var(--ob-muted); padding: 6px 10px; }
+.ob-adv > summary { cursor: pointer; font-weight: 700; font-size: 13px; list-style: none; }
+.ob-adv > summary::-webkit-details-marker { display: none; }
+.ob-adv[open] > summary { margin-bottom: 8px; }
+.ob-adv[open] > summary .ob-car { display: inline-block; transform: rotate(90deg); }
+.ob textarea, .ob input[type=text], .ob input[type=number], .ob input[type=search], .ob select { max-width: 100%; border: 2px solid var(--ob-ink); border-radius: 0; background: var(--ob-bg); color: var(--ob-ink); font: inherit; padding: 6px 8px; }
+.ob textarea { width: 100%; min-height: 90px; resize: vertical; }
+.ob-count { font-size: 12.5px; color: var(--ob-muted); }
+.ob-count.is-over { color: #c4122a; font-weight: 700; }
+.ob-warn { border-left: 4px solid #d98b00; background: rgba(255, 190, 80, .14); padding: 6px 10px; font-size: 13px; }
+.ob-ok { border-left: 4px solid #1a7f3c; background: rgba(26, 127, 60, .1); padding: 6px 10px; font-size: 13px; }
+.ob-err { border-left: 4px solid #c4122a; background: rgba(196, 18, 42, .08); padding: 6px 10px; font-size: 13px; }
+.ob-big { font-size: 22px; font-weight: 800; word-break: break-word; }
+.ob-mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.ob-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.ob-table td, .ob-table th { border: 1px solid rgba(127, 127, 127, .5); padding: 4px 6px; text-align: left; vertical-align: top; }
+.ob-scroll { overflow: auto; max-height: 56vh; max-width: 100%; border: 2px solid var(--ob-ink); }
+/* 👁 Regarder */
+.ob-view { min-height: 120px; max-width: 100%; }
+.ob-view img, .ob-view video { display: block; max-width: 100%; max-height: 62vh; margin: 0 auto; background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.ob-view audio { width: 100%; }
+.ob-view canvas { display: block; max-width: 100%; height: auto; margin: 0 auto 8px; border: 1px solid rgba(127, 127, 127, .5); background: #fff; }
+.ob-view pre { white-space: pre-wrap; word-break: break-word; margin: 0; padding: 10px; font-size: 13px; }
+.ob-frame { width: 100%; height: 60vh; border: 2px solid var(--ob-ink); background: #fff; }
+.ob-doc { padding: 14px 18px; background: #fff; color: #111; max-height: 62vh; overflow: auto; border: 2px solid var(--ob-ink); }
+.ob-doc img { max-width: 100%; height: auto; }
+.ob-meta { font-size: 13px; color: var(--ob-muted); word-break: break-word; }
+.ob-names { columns: 2 220px; font-size: 13px; margin: 0; padding-left: 18px; }
+.ob-zip li button { border: 0; background: none; color: var(--ob-blue); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; text-align: left; word-break: break-all; }
+/* ▦ QR */
+.ob-qr-prev { display: grid; place-items: center; min-height: 200px; background: var(--ob-bg); border: 2px solid var(--ob-ink); padding: 10px; }
+.ob-qr-prev svg { width: min(260px, 100%); height: auto; }
+/* 📷 Lire */
+.ob-cam { position: relative; background: #000; border: 2px solid var(--ob-ink); max-width: 520px; }
+.ob-cam video { display: block; width: 100%; max-height: 50vh; }
+.ob-results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ob-results li { border: 2px solid var(--ob-ink); padding: 8px 10px; background: var(--ob-bg); }
+.ob-results .ob-val { word-break: break-all; font-weight: 700; }
+/* 🎨 Palette */
+.ob-sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.ob-swi { border: 2px solid var(--ob-ink); background: var(--ob-bg); display: flex; flex-direction: column; min-width: 0; }
+.ob-swc { height: 64px; border-bottom: 2px solid var(--ob-ink); }
+.ob-swi div.ob-swt { padding: 6px 8px; font-size: 12.5px; display: flex; flex-direction: column; gap: 2px; }
+.ob-swi button { align-self: flex-start; }
+.ob-pal-img { max-width: 100%; max-height: 240px; display: block; border: 2px solid var(--ob-ink); }
+/* ⏳ Compte à rebours */
+.ob-timers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ob-timer { border: 2px solid var(--ob-ink); background: var(--ob-bg); padding: 8px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; }
+.ob-timer.is-done { box-shadow: 4px 4px 0 var(--ob-blue); }
+.ob-timer .ob-left { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ob-timer .ob-name { font-weight: 700; word-break: break-word; }
+.ob-bar { grid-column: 1 / -1; height: 6px; background: rgba(127, 127, 127, .25); }
+.ob-bar i { display: block; height: 100%; background: var(--ob-blue); transition: width .9s linear; }
+@media (prefers-reduced-motion: reduce) { .ob-bar i { transition: none; } }
+html.reduce-motion .ob-bar i { transition: none; }
+.ob-pill { position: fixed; right: 12px; bottom: 12px; z-index: 8000; border: 2px solid var(--ink, #080808); background: var(--card-bg, #fff); color: var(--ink, #080808);
+    box-shadow: 4px 4px 0 var(--blue-bright, #055dff); padding: 4px 10px; font: 700 13px/1.4 system-ui, sans-serif; cursor: pointer; max-width: calc(100vw - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ms-open .ob-pill { display: none; }
+/* 🎙 Transcrire */
+.ob-models { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ob-models li { border: 2px solid var(--ob-ink); padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.ob-models li.is-on { box-shadow: 4px 4px 0 var(--ob-blue); }
+.ob-models li .ob-mname { font-weight: 700; flex: 1 1 200px; min-width: 0; }
+.ob-prog { width: 100%; height: 10px; }
+.ob-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow: auto; }
+.ob-lines li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; align-items: start; }
+.ob-lines input { width: 100%; }
+.ob-lines button { font-variant-numeric: tabular-nums; }
+@media (max-width: 500px) { .ob-timer .ob-left { font-size: 21px; } .ob-big { font-size: 19px; } }

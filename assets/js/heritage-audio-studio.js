@@ -75,6 +75,7 @@
         if (opus) formats.push({id: 'ogg', label: '🗣 Ogg Opus', hint: i18n('le plus léger · ~{n} Mo', {n: mb(12000)}), ext: 'ogg', run: runAudio('ogg')});
         formats.push({id: 'aiff', label: '🍎 AIFF', hint: 'GarageBand, Logic', ext: 'aiff', run: runAudio('aiff'), copy: false},
             {id: 'text', label: '📝 Texte et repères', hint: '.txt, .srt, .vtt, .cue', ext: 'txt', run: runText, copy: false, goLabel: '⤓ Exporter le texte'});
+        if (ext.convertEntry) formats.push(ext.convertEntry({name: `${safeName(o.title)}.wav`, media: o.media, get: async () => E.encode('wav', full)})); // 🔄 les mêmes formats que partout, plus léger, avant → après (app-convertir.js)
         if (o.toMedia) formats.push({id: 'base', label: '💾 Dans les médias', hint: 'nouvelle version, copie', ext: '', run: async () => { setTimeout(() => o.toMedia(), 60); }, copy: false, goLabel: '💾 Choisir comment le garder…'});
         // aperçu : l'onde du résultat, « ▶ Écouter 10 s du résultat », durée, canaux, fréquence, sonie, crête
         const prev = document.createElement('div'); prev.className = 'h-as-exprev';

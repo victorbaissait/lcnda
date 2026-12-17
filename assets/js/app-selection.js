@@ -147,7 +147,7 @@
             const text = c => (c.innerText || c.textContent || '').replace(/[↑↓]/g, '').replace(/\s+/g, ' ').trim();
             let m = rowsOf ? rowsOf(ids) : null;
             if (!m) {
-                const picked = sel.rows(); const table = picked[0]?.closest('table');
+                const picked = sel.rows().filter(r => !window.LCNDA_VIS?.rowHidden?.(r)); /* 🔒 ni confidentiel ni image masquée (app-visibilite.js) */ const table = picked[0]?.closest('table');
                 const head = table?.tHead ? [...table.tHead.rows[0].cells].map(text) : [];
                 const keep = head.map((h, i) => i).filter(i => head[i] !== '' || picked.some(r => text(r.cells?.[i] || {}) !== ''));
                 m = table ? [keep.map(i => head[i] || T('Colonne {n}', {n: i + 1})), ...picked.map(r => keep.map(i => text(r.cells[i] || {})))] : [[T('Ligne')], ...picked.map(r => [text(r)])];

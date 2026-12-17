@@ -65,6 +65,12 @@ contextBridge.exposeInMainWorld('lcnda', {
     page: () => ipcRenderer.invoke('lcnda:updates', 'page', {}),
     onProgress: (callback) => ipcRenderer.on('lcnda:update-progress', (_event, p) => callback({ received: Number(p && p.received) || 0, total: Number(p && p.total) || 0 })),
   },
+  /** 🔄 Convertir (electron/ffmpeg.js) : FFmpeg déjà installé sur l'ordinateur (jamais livré). detect(again) → {found, version, h264} ;
+   *  toMp4(octets, {ext, height, quality, akbps, start, end, fps}) → {ok, data} | {ok: false, error}. Ni chemin ni option libre. */
+  ffmpeg: {
+    detect: (again) => ipcRenderer.invoke('lcnda:ffmpeg', again === true ? 'again' : 'detect', null, {}),
+    toMp4: (data, o) => ipcRenderer.invoke('lcnda:ffmpeg', 'mp4', data instanceof Uint8Array ? data : new Uint8Array(data || []), o && typeof o === 'object' ? { ext: String(o.ext || '').slice(0, 8), height: Number(o.height) || 0, quality: Number(o.quality) || 5, akbps: Number(o.akbps) || 0, start: Number(o.start) || 0, end: Number(o.end) || 0, fps: Number(o.fps) || 0 } : {}),
+  },
   /** 🖧 Plusieurs ordinateurs (electron/lan-gate.js) : la porte du wifi de cet ordinateur. */
   reseau: {
     status: () => ipcRenderer.invoke('lcnda:reseau', 'status', {}),

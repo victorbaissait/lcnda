@@ -132,7 +132,9 @@ echo json_encode(['me' => $me]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForFunction(() => window.LCNDA_EXT?.rtExportImage, null, {timeout: 20000});
             await p.evaluate(() => { window.LCNDA_EXT.rtExportImage({title: 'Portrait MAZAUD', render: async () => { const c = document.createElement('canvas'); c.width = 60; c.height = 40; const g = c.getContext('2d'); g.fillStyle = '#c84'; g.fillRect(0, 0, 60, 40); return c; }}); });
             await p.waitForSelector(X);
-            assert.deepEqual(await fmts(), ['jpg', 'png', 'webp', 'tiff', 'print', 'pdf']);
+            // « convert » : l'entrée commune « 🔄 Convertir, compresser… » (assets/js/app-convertir.js, ext.convertEntry), voulue dans
+            // chaque ⤓ Exporter d'outil (maquette docs/design/convertir-fichiers.html) : AVIF, GIF, PDF léger, poids précis… dans la même fenêtre
+            assert.deepEqual(await fmts(), ['jpg', 'png', 'webp', 'tiff', 'print', 'convert', 'pdf']);
             assert.ok(await p.$eval(`${X} details.ui-xp`, d => d.hidden), 'pas de ⚙ (rien à choisir)');
             const cards = await p.$$eval(`${X} [data-xp-tool]`, l => l.map(b => b.dataset.xpTool));
             assert.ok(cards.includes('r-keynote') && cards.includes('r-layout') && !cards.includes('r-retouch'), cards.join());

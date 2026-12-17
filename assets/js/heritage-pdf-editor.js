@@ -475,7 +475,12 @@
                     ${ext.outChoiceHtml ? ext.outChoiceHtml('pdf-out', {version: !!onePdf && parts === 1, value: onePdf && parts === 1 ? 'version' : 'copy'}) : ''}
                     <label class="checkbox-line"><input type="checkbox" name="strip"${st.strip ? ' checked' : ''}> ${esc(i18n('Retirer les informations cachées (auteur, logiciel, dates)'))}</label>
                     ${parts > 1 ? `<p class="muted">✂ ${esc(i18n('{n} fichiers (découpé)', {n: parts}))}</p>` : ''}
-                    ${nRed ? `<p class="muted">⬛ ${esc(i18n('{n} page(s) caviardée(s) : refaites en image, rien ne reste sous les zones.', {n: nRed}))}</p>` : ''}</div>`,
+                    ${nRed ? `<p class="muted">⬛ ${esc(i18n('{n} page(s) caviardée(s) : refaites en image, rien ne reste sous les zones.', {n: nRed}))}</p>` : ''}
+                    ${ext.convertEntry ? `<button type="button" class="link-button" data-pdf-convert>🔄 ${esc(i18n('Convertir, compresser… (plus léger, en images, en texte)'))}</button>` : ''}</div>`,
+                onOpen: dg => dg.querySelector('[data-pdf-convert]')?.addEventListener('click', async () => { // 🔄 la fenêtre commune de conversion (app-convertir.js)
+                    const fname = (dg.querySelector('[name=fname]').value.trim() || 'PDF').replace(/[\u0000-\u001f<>:"/\\|?*]+/g, ' ').replace(/\.pdf$/i, '').slice(0, 100);
+                    try { const {parts: files} = await buildPdf({...st, name: fname}); dg.close(); await ext.convertEntry({name: `${fname}.pdf`, get: async () => new Blob([files[0].bytes], {type: 'application/pdf'})}).run(); } catch (e) { toast(e.message, 'error'); }
+                }),
                 onSubmit: async f => {
                     st.strip = f.querySelector('[name=strip]').checked;
                     const fname = (f.querySelector('[name=fname]').value.trim() || 'PDF').replace(/[\u0000-\u001f<>:"/\\|?*]+/g, ' ').replace(/\.pdf$/i, '').slice(0, 100);

@@ -2114,6 +2114,7 @@
                 try { const level = await levelFor(P, MP2.lufs, () => {}); return await recordMontage(P, types[0][0], x => { if (go) go.textContent = `Enregistrement… ${Math.round(x * 100)} %`; }, {height: Number(MP2.height) || 0, quality: Number(MP2.quality) || 5, fps: Number(MP2.fps) || 30, abr: Number(MP2.abr) || 128, level}); }
                 finally { release(); await rebuild(); drawTl(); }
             };
+            if (ext.convertEntry) formats.splice(formats.findIndex(f => f.id === 'srt'), 0, ext.convertEntry({name: `${nm}.${types[0][1]}`, get: renderBlob})); // 🔄 les autres formats (AV1, WebP animé, APNG, images, FLAC, Opus, plus léger…) : app-convertir.js
             const content = {kind: 'video', title: nm, exclude: ['montage-new', 'montage'], get: async () => ({title: nm, payload: lastVideo && lastVideo.key === snapP() ? {media: lastVideo.media} : {blob: await renderBlob()}})};
             await UIx().openExportDialog({title: nm, defaultName: nm, quality: false, saveCopy: true, value: MP2.fmt, content, info: `${fmt(T, false)} · ${MP2.lufs ? i18n('rejoué en temps réel pour être enregistré (laisse la fenêtre ouverte) · taille, qualité, images par seconde et volume (📢 {n} LUFS) : Réglages → Montage', {n: String(MP2.lufs).replace('-', '−')}) : i18n('rejoué en temps réel pour être enregistré (laisse la fenêtre ouverte) · taille, qualité, images par seconde et volume standard : Réglages → Montage')}`, formats});
         });

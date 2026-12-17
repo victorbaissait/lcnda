@@ -1749,7 +1749,7 @@
             preview: async () => { const c = await full(), k = Math.min(1, 360 / Math.max(c.width, c.height)), t = document.createElement('canvas'); t.width = Math.max(1, Math.round(c.width * k)); t.height = Math.max(1, Math.round(c.height * k)); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.85); },
             formats: [{id: png ? 'png' : 'jpg', run: run(png ? 'image/png' : 'image/jpeg')}, {id: png ? 'jpg' : 'png', run: run(png ? 'image/jpeg' : 'image/png')},
                 {id: 'webp', label: i18n('🌐 WebP'), hint: i18n('léger, pour le web'), ext: 'webp', run: run('image/webp')}, {id: 'tiff', label: i18n('🗂 TIFF'), hint: i18n('sans perte, pour archiver'), ext: 'tif', run: run('image/tiff')},
-                {id: 'print', run: run('print')}],
+                {id: 'print', run: run('print')}, ...(ext.convertEntry ? [ext.convertEntry({name: `${title}.png`, get: async () => canvasBlob(await full(), 'image/png')})] : [])], // 🔄 tous les formats, plus léger (app-convertir.js)
             // 📄 aussi le PDF, et 📤 vers un outil de l'app (Mise en page, Présentation, Montage…) : la fenêtre d'export commune (app-fiche-exports.js)
             content: {kind: 'image', title, exclude: ['retouch'], image: async mime => { let c = await full(); if (mime === 'image/jpeg') { const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const g = w.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w.width, w.height); g.drawImage(c, 0, 0); c = w; } return canvasBlob(c, mime, 0.93); }}});
     };

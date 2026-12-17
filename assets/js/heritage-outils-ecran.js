@@ -33,7 +33,7 @@
         {key: 'av', icon: '🎬', label: 'Son et vidéo', tools: ['_video', 'audio', 'montage', 'slideshow', 'anim']},
         {key: 'txt', icon: '📝', label: 'Texte et pages', tools: ['textdoc', 'layout', 'pdf', 'acts', 'ecriture', 'website']},
         {key: 'map', icon: '🗺️', label: 'Cartes et arbres', tools: ['maps', 'cartelibre', 'decortree', 'house']},
-        {key: 'data', icon: '📊', label: 'Données', tools: ['sheet', 'boards', 'rapports', 'traitements', 'lot']},
+        {key: 'data', icon: '📊', label: 'Données', tools: ['sheet', 'boards', 'rapports', 'traitements', 'lot', 'convertisseur']}, // 🔄 Convertisseur : app-convertir.js
         {key: 'fam', icon: '🎉', label: 'Famille et événements', tools: ['cousinade', 'cards']},
     ];
     const OTHER = {key: 'other', icon: '🧩', label: 'Autres outils'};
@@ -72,23 +72,49 @@
 
     /* ── ⤓ Exporter la vidéo : la boîte commune (format, taille, sous-titres, musique sous la voix) ── */
     const VKEY = 'genealogie-video-export';
-    const videoPrefs = () => { try { const v = JSON.parse(ls.get(VKEY, '{}')); return v && typeof v === 'object' ? {format: ['mp4', 'gif', 'mp3', 'webm'].includes(v.format) ? v.format : 'mp4', size: [720, 1080].includes(Number(v.size)) ? Number(v.size) : 1080, subs: ['file', 'burn', 'none'].includes(v.subs) ? v.subs : 'file', duck: v.duck !== false, saved: true} : null; } catch (_) { return null; } };
+    const VFMT = ['mp4', 'gif', 'mp3', 'webm', 'webm-av1', 'webp-anim', 'apng', 'png-zip', 'ogg', 'wav', 'flac']; // 🔄 les formats de plus : app-convertir.js (ext.videoFinish)
+    const videoPrefs = () => { try { const v = JSON.parse(ls.get(VKEY, '{}')); return v && typeof v === 'object' ? {format: VFMT.includes(v.format) ? v.format : 'mp4', size: [480, 720, 1080, 2160].includes(Number(v.size)) ? Number(v.size) : 1080, subs: ['file', 'burn', 'none'].includes(v.subs) ? v.subs : 'file', duck: v.duck !== false, saved: true} : null; } catch (_) { return null; } };
+    /** ⚙️ les réglages avancés gardés à part (images par seconde, qualité, débit du son) : {fps, quality, akbps} */
+    const videoAdv = () => { try { const a = JSON.parse(ls.get(VKEY, '{}'))?.adv || {}; return {fps: [0, 24, 25, 30, 60].includes(Number(a.fps)) ? Number(a.fps) : 0, quality: Math.min(10, Math.max(1, Number(a.quality) || 5)), akbps: [0, 96, 128, 192].includes(Number(a.akbps)) ? Number(a.akbps) : 128, open: !!a.open}; } catch (_) { return {fps: 0, quality: 5, akbps: 128, open: false}; } };
     const VDEF = {format: 'mp4', size: 1080, subs: 'file', duck: true};
-    /** videoExportBox({title, eyebrow, formats, save}) → Promise<{format, size, subs, duck}|null> ; save : retenir comme réglage commun */
-    function videoExportBox({title = '', eyebrow = '', formats = ['mp4', 'gif', 'mp3'], save = true, okLabel = ''} = {}) {
-        const p = {...VDEF, ...(videoPrefs() || {})};
-        const F = {mp4: i18n('Vidéo MP4'), webm: 'WebM', gif: i18n('GIF animé'), mp3: i18n('Son seul (MP3)')};
+    /** la ligne « ✓ avantage · ✗ inconvénient » d'un format (le catalogue de app-convertir-formats.js) */
+    const proCon = id => { const CV = window.LCNDA_CONVERT, f = CV?.OUT.video.find(x => x.id === id); return f ? CV.proCon(f) : ''; };
+    /** videoExportBox({title, eyebrow, formats, save, all}) → Promise<{format, size, subs, duck, fps, quality, akbps}|null> ; save : retenir comme réglage commun ;
+     *  all : tous les formats (WebM AV1, WebP animé, APNG, images, son seul Opus / WAV / FLAC) — l'outil fabrique alors une vidéo, puis ext.videoFinish(blob, choix) */
+    function videoExportBox({title = '', eyebrow = '', formats = ['mp4', 'gif', 'mp3'], save = true, okLabel = '', all = false} = {}) {
+        const p = {...VDEF, ...(videoPrefs() || {})}, adv = videoAdv();
+        if (all) formats = VFMT.slice();
+        const F = {mp4: i18n('Vidéo MP4'), webm: 'WebM', gif: i18n('GIF animé'), mp3: i18n('Son seul (MP3)'), 'webm-av1': 'WebM (AV1)', 'webp-anim': i18n('WebP animé'), apng: i18n('APNG (PNG animé)'), 'png-zip': i18n('Images PNG (une par seconde)'), ogg: i18n('Son seul : Opus (.ogg)'), wav: i18n('Son seul : WAV'), flac: i18n('Son seul : FLAC')};
         return new Promise(res => { let done = false;
             ext.openDialog({eyebrow: eyebrow || i18n('LES 5 OUTILS VIDÉO'), title: `⤓ ${i18n('Exporter la vidéo')}${title ? ` · ${title}` : ''}`, submitLabel: okLabel || i18n('Exporter'),
-                body: `<div class="h-oe-grid3"><label class="h-oe-f"><span>${esc(i18n('Format'))}</span><select name="format">${formats.map(f => `<option value="${f}" ${p.format === f ? 'selected' : ''}>${esc(F[f] || f)}</option>`).join('')}</select></label>
-                    <label class="h-oe-f"><span>${esc(i18n('Taille'))}</span><select name="size"><option value="1080" ${p.size === 1080 ? 'selected' : ''}>${esc(i18n('Pour la télé (1080p)'))}</option><option value="720" ${p.size === 720 ? 'selected' : ''}>${esc(i18n('Pour envoyer (720p)'))}</option></select></label>
+                body: `<div class="h-oe-grid3"><label class="h-oe-f"><span>${esc(i18n('Format'))}</span><select name="format">${formats.map(f => `<option value="${f}" ${p.format === f ? 'selected' : ''}>${esc(F[f] || f)}</option>`).join('')}</select><small class="muted h-oe-pc" data-oe-pc></small></label>
+                    <label class="h-oe-f"><span>${esc(i18n('Taille'))}</span><select name="size"><option value="1080" ${p.size === 1080 ? 'selected' : ''}>${esc(i18n('Pour la télé (1080p)'))}</option><option value="720" ${p.size === 720 ? 'selected' : ''}>${esc(i18n('Pour envoyer (720p)'))}</option><option value="480" ${p.size === 480 ? 'selected' : ''}>${esc(i18n('Pour un téléphone (480p)'))}</option><option value="2160" ${p.size === 2160 ? 'selected' : ''}>${esc(i18n('4K (2160p, si la source le permet)'))}</option></select></label>
                     <label class="h-oe-f"><span>${esc(i18n('Sous-titres'))}</span><select name="subs"><option value="file" ${p.subs === 'file' ? 'selected' : ''}>${esc(i18n('Dans un fichier à part'))}</option><option value="burn" ${p.subs === 'burn' ? 'selected' : ''}>${esc(i18n('Incrustés'))}</option><option value="none" ${p.subs === 'none' ? 'selected' : ''}>${esc(i18n('Aucun'))}</option></select></label></div>
-                    <label class="checkbox-line"><input type="checkbox" name="duck" ${p.duck ? 'checked' : ''}> ${esc(i18n('Baisser la musique quand quelqu’un parle (réglage commun)'))}</label>`,
-                onOpen: dg => { dg.classList.add('h-oe-vexp'); dg.addEventListener('close', () => { if (!done) res(null); }, {once: true}); },
+                    <label class="checkbox-line"><input type="checkbox" name="duck" ${p.duck ? 'checked' : ''}> ${esc(i18n('Baisser la musique quand quelqu’un parle (réglage commun)'))}</label>
+                    <details class="h-oe-vadv" ${adv.open ? 'open' : ''}><summary>⚙️ ${esc(i18n('Réglages avancés'))}</summary><div class="h-oe-grid3">
+                        <label class="h-oe-f"><span>${esc(i18n('Images par seconde'))}</span><select name="fps">${[[0, i18n('Comme l’outil')], [24, '24'], [25, '25'], [30, '30'], [60, '60']].map(([v, l]) => `<option value="${v}" ${adv.fps === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><small class="muted">${esc(i18n('25 ou 30 : un film normal. 60 : plus fluide, deux fois plus lourd.'))}</small></label>
+                        <label class="h-oe-f"><span>${esc(i18n('Qualité'))} <output>${adv.quality}</output></span><input type="range" name="quality" min="1" max="10" value="${adv.quality}"><small class="muted">${esc(i18n('1 : très léger, flou. 10 : très fidèle, lourd. 5 convient presque toujours.'))}</small></label>
+                        <label class="h-oe-f"><span>${esc(i18n('Son'))}</span><select name="akbps">${[[0, i18n('Sans son')], [96, '96 kb/s'], [128, '128 kb/s'], [192, '192 kb/s']].map(([v, l]) => `<option value="${v}" ${adv.akbps === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><small class="muted">${esc(i18n('Le débit du son : 128 kb/s pour la musique, 96 pour une voix.'))}</small></label></div></details>`,
+                onOpen: dg => { dg.classList.add('h-oe-vexp'); dg.addEventListener('close', () => { if (!done) res(null); }, {once: true});
+                    const sel = dg.querySelector('[name="format"]'), pc = dg.querySelector('[data-oe-pc]'), show = () => { pc.textContent = proCon(sel.value); }; sel.addEventListener('change', show); show();
+                    dg.querySelector('[name="quality"]').addEventListener('input', e => { e.target.parentElement.querySelector('output').textContent = e.target.value; }); },
                 onSubmit: f => { const o = {format: f.elements.format.value, size: Number(f.elements.size.value), subs: f.elements.subs.value, duck: f.elements.duck.checked};
-                    if (save) ls.set(VKEY, JSON.stringify(o)); done = true; res(o); }}); });
+                    const a = {fps: Number(f.elements.fps.value) || 0, quality: Number(f.elements.quality.value) || 5, akbps: Number(f.elements.akbps.value), open: !!f.querySelector('.h-oe-vadv')?.open};
+                    if (save) ls.set(VKEY, JSON.stringify({...o, adv: a})); done = true; res({...o, fps: a.fps, quality: a.quality, akbps: a.akbps}); }}); });
     }
     ext.videoExportBox = videoExportBox;
+    ext.videoExportAdv = () => videoAdv();
+    /** une vidéo déjà fabriquée par un outil (WebM ou MP4) → le format choisi dans la boîte (app-convertir.js) : {blob, name} */
+    ext.videoFinish = async (blob, choice = {}, name = 'video') => {
+        const ext0 = /mp4/.test(blob.type) ? 'mp4' : 'webm', fmt = choice.format || 'mp4';
+        if (fmt === ext0 || (fmt === 'webm' && ext0 === 'webm')) return {blob, name: `${name}.${ext0}`};
+        if (!ext.convert) throw new Error(i18n('Le convertisseur n’est pas chargé.'));
+        const it = ext.convert.fromBlob(blob, `${name}.${ext0}`, 'tool'); await ext.convert.probe(it);
+        const CV = window.LCNDA_CONVERT, s = CV.settings('video', {mode: 'format', out: fmt, info: {...it.info, bytes: it.bytes}, caps: await ext.convert.caps(), advOpen: true, adv: {height: Math.min(choice.size || 0, it.info.h || 0) || 0, fps: choice.fps || 0, quality: choice.quality || 5, akbps: choice.akbps ?? 128}});
+        const notes = [], out = await ext.convert.run.video(it, s, notes, {stop: false, progress: choice.onProgress || null});
+        notes.forEach(n => toast(n));
+        return out[0];
+    };
     ext.videoExportPrefs = () => videoPrefs(); // null tant que rien n'a été choisi dans la boîte : les outils gardent alors leurs réglages à eux
 
     /* ═════════ ⭐ 🏷 🕘 : les données de la base ═════════ */

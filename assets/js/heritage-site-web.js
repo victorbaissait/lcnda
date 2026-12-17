@@ -1701,7 +1701,7 @@
             if (s.missing) bits.push(i18n('{what} dans tes médias', {what: plural(s.missing, 'image introuvable', 'images introuvables')}));
             if (s.av) bits.push(i18n('{what} (dossier medias/)', {what: plural(s.av, 'vidéo ou son', 'vidéos ou sons')}));
             if (s.av_big) bits.push(`⚠️ ${i18n('{what} : trop lourd pour un site (90 Mo au plus par fichier, 300 Mo en tout)', {what: plural(s.av_big, 'vidéo ou son pas mis', 'vidéos ou sons pas mis')})}`);
-            await UI().openExportDialog({title: 'Exporter le site', defaultName: `${this.name}-${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, quality: false, info: bits.join(' · ') + '. ' + i18n('Le site a sa politique de sécurité (CSP) : ses scripts viennent seulement de ses fichiers.'),
+            await UI().openExportDialog({visNote: true /* 🔒 « N éléments confidentiels ne partiront pas » (app-visibilite.js) */, title: 'Exporter le site', defaultName: `${this.name}-${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, quality: false, info: bits.join(' · ') + '. ' + i18n('Le site a sa politique de sécurité (CSP) : ses scripts viennent seulement de ses fichiers.'),
                 formats: [{id: 'zip', label: '📦 Tout le site en .zip', hint: 'à ouvrir partout : double-clic, MAMP, WAMP, hébergeur', ext: 'zip', run: o => this.download('zip', o?.filename), goLabel: '⤓ Exporter tout le site (.zip)'},
                     {id: 'html', label: '🌐 Cette page seule', hint: 'un seul fichier .html', ext: 'html', run: o => this.download('html', o?.filename), goLabel: '⤓ Exporter la page (.html)'}]});
         }

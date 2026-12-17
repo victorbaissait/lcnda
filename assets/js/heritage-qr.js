@@ -1,18 +1,35 @@
 /**
- * ▦ QR codes, sans rien télécharger : un petit encodeur écrit pour l'app (mode « octets » en UTF-8, correction d'erreurs
- * niveau M — environ 15 % du code peut être abîmé —, versions 1 à 10, donc jusqu'à 213 octets).
+ * ▦ QR codes, sans rien télécharger : un petit encodeur écrit pour l'app (mode « octets » en UTF-8), versions 1 à 40
+ * (jusqu'à 2 953 octets en correction L), quatre niveaux de correction d'erreurs : L (≈ 7 % du code peut être abîmé),
+ * M (≈ 15 %, le niveau par défaut, comme avant), Q (≈ 25 %), H (≈ 30 %).
  * D'après la norme ISO/IEC 18004 : données + Reed-Solomon par blocs entrelacés, motifs fixes, choix du masque le moins gênant.
- *   ext.qr.encode(texte)            → {size, version, mask, modules: [[bool…]…]} (true = module noir)
- *   ext.qr.svg(texte, {dark, light, quiet}) → le dessin SVG (texte), net à toutes les tailles
+ *   ext.qr.encode(texte, {ecc, maxVersion})            → {size, version, mask, ecc, modules: [[bool…]…]} (true = module noir)
+ *   ext.qr.svg(texte, {dark, light, quiet, ecc, maxVersion}) → le dessin SVG (texte), net à toutes les tailles
+ *   ext.qr.maxBytes(ecc, {maxVersion}), ext.qr.versionFor(texte, ecc, {maxVersion}), ext.qr.LEVELS
+ *   maxVersion vaut 10 par défaut (213 octets en M, comme avant) : il faut demander {maxVersion: 40} pour aller plus loin.
+ * 🧰 Petits outils (app-outils-b-qr.js) : jusqu'à la version 40 et le choix du niveau ; les anciens appels (faire-part,
+ * QR de l'écran, du site…) ne changent pas : niveau M, et la plus petite version qui convient.
  */
 (() => {
     'use strict';
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
-    const MAX_VERSION = 10;
-    // niveau M : codes de correction par bloc et nombre de blocs, version 1 à 10 (indice = version)
-    const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
-    const NUM_BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
-    const FORMAT_M = 0; // bits du niveau M dans l'information de format
+    const MAX_VERSION = 40;
+    // codes de correction par bloc et nombre de blocs, version 1 à 40 (indice = version), pour chaque niveau (norme, tableau 9)
+    const ECC_PER_BLOCK = {
+        L: [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+        M: [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+        Q: [0, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+        H: [0, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    };
+    const NUM_BLOCKS = {
+        L: [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+        M: [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+        Q: [0, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+        H: [0, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
+    };
+    const FORMAT_BITS = {L: 1, M: 0, Q: 3, H: 2}; // bits du niveau dans l'information de format
+    const LEVELS = ['L', 'M', 'Q', 'H'];
+    const lvl = e => (LEVELS.includes(String(e || '').toUpperCase()) ? String(e).toUpperCase() : 'M');
 
     /** Le nombre de modules qui portent des données (tout moins les motifs fixes) */
     function rawModules(ver) {
@@ -20,10 +37,10 @@
         if (ver >= 2) { const n = Math.floor(ver / 7) + 2; r -= (25 * n - 10) * n - 55; if (ver >= 7) r -= 36; }
         return r;
     }
-    const dataCodewords = ver => Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[ver] * NUM_BLOCKS[ver];
+    const dataCodewords = (ver, e = 'M') => Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[e][ver] * NUM_BLOCKS[e][ver];
     function alignPositions(ver) {
         if (ver === 1) return [];
-        const n = Math.floor(ver / 7) + 2, size = ver * 4 + 17, step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2, out = [6];
+        const n = Math.floor(ver / 7) + 2, size = ver * 4 + 17, step = Math.floor((ver * 8 + n * 3 + 5) / (n * 4 - 4)) * 2, out = [6]; // (formule qui tient aussi la version 32)
         for (let pos = size - 7; out.length < n; pos -= step) out.splice(1, 0, pos);
         return out;
     }
@@ -40,22 +57,24 @@
         return r;
     }
     const utf8 = s => Array.from(new TextEncoder().encode(String(s)));
-    /** Le plus petit QR (version 1 à 10) qui contient ces octets, ou null */
-    const versionFor = n => { for (let v = 1; v <= MAX_VERSION; v++) if (4 + (v < 10 ? 8 : 16) + 8 * n <= dataCodewords(v) * 8) return v; return null; };
-    const maxBytes = () => Math.floor((dataCodewords(MAX_VERSION) * 8 - 20) / 8);
+    /** Le plus petit QR (version 1 à 40) qui contient ces octets à ce niveau de correction, ou null */
+    // les anciens appels restent limités à la version 10 (213 octets en M, comme avant) ; {maxVersion: 40} ouvre tout
+    const LEGACY_MAX = 10, topOf = m => Math.max(1, Math.min(MAX_VERSION, Math.round(Number(m) || LEGACY_MAX)));
+    const versionFor = (n, e = 'M', maxV = LEGACY_MAX) => { e = lvl(e); const top = topOf(maxV); for (let v = 1; v <= top; v++) if (4 + (v < 10 ? 8 : 16) + 8 * n <= dataCodewords(v, e) * 8) return v; return null; };
+    const maxBytes = (e = 'M', {maxVersion = LEGACY_MAX} = {}) => { const v = topOf(maxVersion); return Math.floor((dataCodewords(v, lvl(e)) * 8 - 4 - (v < 10 ? 8 : 16)) / 8); };
 
-    function encode(text, {mask: forceMask = -1} = {}) {
-        const bytes = utf8(text), ver = versionFor(bytes.length);
-        if (!ver) throw new Error(`Trop long pour un QR code : ${maxBytes()} caractères simples au plus (il y en a ${bytes.length}).`);
+    function encode(text, {mask: forceMask = -1, ecc = 'M', maxVersion = LEGACY_MAX} = {}) {
+        const e = lvl(ecc), bytes = utf8(text), ver = versionFor(bytes.length, e, maxVersion);
+        if (!ver) throw new Error(`Trop long pour un QR code : ${maxBytes(e, {maxVersion})} caractères simples au plus (il y en a ${bytes.length}).`);
         // 1. les bits : mode octets (0100), longueur, octets, fin, remplissage
         const bits = [], put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
         put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
-        const cap = dataCodewords(ver) * 8;
+        const cap = dataCodewords(ver, e) * 8;
         put(0, Math.min(4, cap - bits.length)); put(0, (8 - bits.length % 8) % 8);
         for (let pad = 0xec; bits.length < cap; pad ^= 0xec ^ 0x11) put(pad, 8);
         const data = []; for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
         // 2. les blocs, leur correction, puis entrelacés
-        const nb = NUM_BLOCKS[ver], ecLen = ECC_PER_BLOCK[ver], raw = Math.floor(rawModules(ver) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+        const nb = NUM_BLOCKS[e][ver], ecLen = ECC_PER_BLOCK[e][ver], raw = Math.floor(rawModules(ver) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
         const div = rsDivisor(ecLen), blocks = [];
         for (let i = 0, k = 0; i < nb; i++) { const dl = shortLen - ecLen + (i < nShort ? 0 : 1), dat = data.slice(k, k + dl); k += dl; blocks.push({dat, ecc: rsRemainder(dat, div)}); }
         const all = [], maxD = Math.max(...blocks.map(b => b.dat.length));
@@ -72,7 +91,7 @@
             if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
             for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) fn(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
         }
-        const formatBits = mask => { const d = (FORMAT_M << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); return ((d << 10) | r) ^ 0x5412; };
+        const formatBits = mask => { const d = (FORMAT_BITS[e] << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); return ((d << 10) | r) ^ 0x5412; };
         const drawFormat = mask => {
             const b = formatBits(mask), bit = i => ((b >>> i) & 1) === 1;
             for (let i = 0; i <= 5; i++) fn(8, i, bit(i));
@@ -99,7 +118,7 @@
         let best = forceMask, bestScore = Infinity;
         if (!(best >= 0 && best < 8)) for (let m = 0; m < 8; m++) { applyMask(m); drawFormat(m); const s = penalty(M, size); if (s < bestScore) { bestScore = s; best = m; } applyMask(m); }
         applyMask(best); drawFormat(best);
-        return {size, version: ver, mask: best, modules: M, fixed: F};
+        return {size, version: ver, mask: best, ecc: e, modules: M, fixed: F};
     }
     /** Points de pénalité (règles de la norme : suites, carrés, faux repères, équilibre noir / blanc) */
     function penalty(M, n) {
@@ -117,12 +136,12 @@
     }
     const hexOk = c => /^#[0-9a-f]{6}$/i.test(String(c || ''));
     /** Le QR code en SVG : un seul tracé (net à l'impression), marge blanche (« zone calme ») de `quiet` modules */
-    function svg(text, {dark = '#000000', light = '#ffffff', quiet = 4} = {}) {
-        const q = encode(text), z = Math.max(0, Math.min(10, Math.round(Number(quiet) || 0))), N = q.size + z * 2;
+    function svg(text, {dark = '#000000', light = '#ffffff', quiet = 4, ecc = 'M', maxVersion = LEGACY_MAX} = {}) {
+        const q = encode(text, {ecc, maxVersion}), z = Math.max(0, Math.min(10, Math.round(Number(quiet) || 0))), N = q.size + z * 2;
         let d = '';
         q.modules.forEach((row, y) => { let x = 0; while (x < q.size) { if (!row[x]) { x++; continue; } let e = x; while (e < q.size && row[e]) e++; d += `M${x + z},${y + z}h${e - x}v1h${x - e}z`; x = e; } });
         const bg = light && light !== 'none' && hexOk(light) ? `<rect width="${N}" height="${N}" fill="${light}"/>` : '';
-        return {svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" width="${N * 8}" height="${N * 8}" shape-rendering="crispEdges">${bg}<path d="${d}" fill="${hexOk(dark) ? dark : '#000000'}"/></svg>`, size: q.size, version: q.version, modules: N};
+        return {svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" width="${N * 8}" height="${N * 8}" shape-rendering="crispEdges">${bg}<path d="${d}" fill="${hexOk(dark) ? dark : '#000000'}"/></svg>`, size: q.size, version: q.version, ecc: q.ecc, modules: N};
     }
-    ext.qr = {encode, svg, maxBytes, versionFor: s => versionFor(utf8(s).length)};
+    ext.qr = {encode, svg, maxBytes, LEVELS, versionFor: (s, e, {maxVersion = LEGACY_MAX} = {}) => versionFor(utf8(s).length, e, maxVersion)};
 })();

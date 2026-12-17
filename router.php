@@ -215,6 +215,11 @@ if (str_starts_with($path, '/media/')) {
         header('Cache-Control: no-store');
         return router_deny(423);
     }
+    // 🔒 🙈 le carré neutre d'une image masquée ; ni fichier confidentiel ni image masquée en consultation ni pour un invité (lib/visibilite.php)
+    require_once __DIR__ . '/lib/visibilite.php';
+    if (vis_router_media(substr($path, 7))) {
+        return true;
+    }
     return router_serve_media(substr($path, 7), glock_info()['locked']);
 }
 

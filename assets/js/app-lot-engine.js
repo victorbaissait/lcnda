@@ -25,12 +25,13 @@
         docx: 'doc', odt: 'doc', rtf: 'doc', md: 'doc', markdown: 'doc', txt: 'doc', html: 'doc', htm: 'doc',
         xlsx: 'sheet', ods: 'sheet', csv: 'sheet', tsv: 'sheet',
         pdf: 'pdf', mp3: 'audio', wav: 'audio', ogg: 'audio', flac: 'audio', m4a: 'audio', aiff: 'audio', aif: 'audio',
-        mp4: 'video', mov: 'video', webm: 'video'};
+        mp4: 'video', mov: 'video', webm: 'video',
+        tif: 'image', tiff: 'image', heic: 'image', heif: 'image', opus: 'audio'}; // 🔄 TIFF et HEIC lus par app-convertir.js (UTIF.js, libheif-js)
     const KIND_LABEL = {image: 'image', doc: 'document', sheet: 'classeur', pdf: 'PDF', audio: 'son', video: i18n('vidéo'), other: 'fichier'};
     const KIND_ICON = {image: '🖼', doc: '📝', sheet: '🧾', pdf: '📄', audio: '🎧', video: '🎬', other: '📁'};
     const extOf = name => { const m = /\.([a-z0-9]{1,8})$/i.exec(String(name || '')); return m ? m[1].toLowerCase() : ''; };
     const baseOf = name => String(name || '').replace(/\.[a-z0-9]{1,8}$/i, '');
-    const normExt = e => ({jpeg: 'jpg', htm: 'html', markdown: 'md', aif: 'aiff'}[e] || e);
+    const normExt = e => ({jpeg: 'jpg', htm: 'html', markdown: 'md', aif: 'aiff', tif: 'tiff', heif: 'heic'}[e] || e);
     const kindOf = (name, mime = '') => {
         const k = EXT_KIND[extOf(name)]; if (k) return k;
         const m = String(mime || '');
@@ -39,17 +40,18 @@
     };
     /** les formats qu'on sait écrire pour chaque sorte (AVIF et Opus : seulement si le navigateur sait) */
     const FORMATS = {
-        image: [['keep', i18n('Garder le format')], ['jpg', 'JPG'], ['png', 'PNG'], ['webp', 'WebP'], ['avif', 'AVIF']],
+        image: [['keep', i18n('Garder le format')], ['jpg', 'JPG'], ['png', 'PNG'], ['webp', 'WebP'], ['avif', 'AVIF'], ['tiff', 'TIFF']], // 🔄 TIFF : app-convertir.js
         doc: [['keep', i18n('Garder le format')], ['docx', 'Word (.docx)'], ['odt', 'LibreOffice (.odt)'], ['rtf', 'RTF'], ['md', 'Markdown (.md)'], ['html', 'Page web (.html)'], ['txt', 'Texte (.txt)']],
         sheet: [['keep', i18n('Garder le format')], ['xlsx', 'Excel (.xlsx)'], ['ods', 'LibreOffice (.ods)'], ['csv', 'CSV']],
-        audio: [['keep', i18n('Garder le format')], ['mp3', 'MP3'], ['wav', 'WAV'], ['flac', 'FLAC']],
+        audio: [['keep', i18n('Garder le format')], ['mp3', 'MP3'], ['wav', 'WAV'], ['flac', 'FLAC'], ['ogg', 'Opus (.ogg)'], ['aiff', 'AIFF']], // 🔄 Opus et AIFF : le moteur du son les écrivait déjà
     };
     const MIME = {jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', bmp: 'image/bmp', pdf: 'application/pdf',
         docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', odt: 'application/vnd.oasis.opendocument.text', rtf: 'application/rtf',
         md: 'text/markdown;charset=utf-8', txt: 'text/plain;charset=utf-8', html: 'text/html;charset=utf-8', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ods: 'application/vnd.oasis.opendocument.spreadsheet', csv: 'text/csv;charset=utf-8', mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg', m4a: 'audio/mp4', aiff: 'audio/aiff'};
+        ods: 'application/vnd.oasis.opendocument.spreadsheet', csv: 'text/csv;charset=utf-8', mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg', m4a: 'audio/mp4', aiff: 'audio/aiff',
+        tiff: 'image/tiff', heic: 'image/heic', webm: 'video/webm', mp4: 'video/mp4', tsv: 'text/tab-separated-values;charset=utf-8', ged: 'text/plain;charset=utf-8', zip: 'application/zip'}; // 🔄
     /** ce que le serveur accepte de ranger dans les médias (lib/lots.php, LOT_TYPES) */
-    const STORABLE = ['jpg', 'png', 'webp', 'avif', 'gif', 'pdf', 'docx', 'odt', 'rtf', 'md', 'txt', 'html', 'xlsx', 'ods', 'csv', 'mp3', 'wav', 'ogg', 'flac', 'm4a', 'aiff'];
+    const STORABLE = ['jpg', 'png', 'webp', 'avif', 'gif', 'pdf', 'docx', 'odt', 'rtf', 'md', 'txt', 'html', 'xlsx', 'ods', 'csv', 'mp3', 'wav', 'ogg', 'flac', 'm4a', 'aiff', 'tiff', 'webm', 'mp4']; // 🔄 tiff, webm (lib/lots.php)
 
     /* ═════ Les actions (une carte chacune) ═════ */
     const IMG = ['image'];
@@ -237,7 +239,7 @@
                 }
                 if (fmtC && fmtC.p.image !== 'keep') { ext = fmtC.p.image; ops.push('format'); }
                 if (ext === 'avif' && opts.avif === false) { ext = 'webp'; notes.push(i18n('Ton navigateur ne sait pas écrire l’AVIF : WebP à la place')); }
-                const writable = ['jpg', 'png', 'webp', 'avif'];
+                const writable = ['jpg', 'png', 'webp', 'avif', 'tiff']; // 🔄 TIFF : app-convertir.js (UTIF.js)
                 if (q) ops.push('quality');
                 if (st) ops.push('strip');
                 encode = px > 0 || ext !== ext0 || !!q || (!!st && (!['jpg', 'png'].includes(ext0) || (it.exif?.orientation || 1) !== 1));
@@ -250,7 +252,7 @@
                 if (fmtC && fmtC.p[kind] !== 'keep' && fmtC.p[kind] !== ext0) { ext = fmtC.p[kind]; ops.push('format'); encode = true; }
                 if (kind === 'audio' && sndC && (sndC.p.normalize || sndC.p.silences || sndC.p.fade || sndC.p.denoise)) { // 🎧
                     ops.push('sound'); encode = true;
-                    if (!['mp3', 'wav', 'flac'].includes(ext)) { notes.push(i18n('{x} ne s’écrit pas ici : WAV à la place', {x: fmtLabel(ext)})); ext = 'wav'; }
+                    if (!['mp3', 'wav', 'flac', 'ogg', 'aiff'].includes(ext)) { notes.push(i18n('{x} ne s’écrit pas ici : WAV à la place', {x: fmtLabel(ext)})); ext = 'wav'; }
                 }
                 if (kind === 'sheet' && ext === 'csv' && encode) notes.push(i18n('CSV : seulement la 1re feuille, sans mise en forme'));
                 if (kind === 'doc' && ['txt', 'md'].includes(ext) && encode) notes.push(i18n('{x} : le texte seul, sans images ni mise en forme', {x: fmtLabel(ext)}));

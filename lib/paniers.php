@@ -254,6 +254,7 @@ function pn_person_blocked(PDO $pdo, int $pid): bool
 
 function pn_item_blocked(PDO $pdo, array $r): bool
 {
+    if (function_exists('vis_item_blocked') && vis_item_blocked($pdo, (string) ($r['kind'] ?? ''), (int) ($r['ref_id'] ?? 0))) { return true; } // 🔒 🙈 un élément confidentiel, une image masquée (lib/visibilite.php)
     $pid = 0;
     if ($r['kind'] === 'person') { $pid = (int) $r['ref_id']; }
     elseif ($r['kind'] === 'event' && $r['ref_id']) {

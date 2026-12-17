@@ -788,6 +788,8 @@ function sync_export(PDO $pdo): never
     // et elle reste hors de la photo : rendue publique, elle partira comme un ajout.
     sync_assign_uids($pdo);
     if (!private_events_shadow($pdo)) { json_response(['error' => 'Export impossible : les événements confidentiels n’ont pas pu être retirés. Réessaie dans un instant.'], 503); }
+    // 🔒 de même : les sources, notes, lieux, images confidentiels et les images 🙈 masquées ne partent pas (lib/visibilite.php)
+    if (function_exists('vis_shadow') && !vis_shadow($pdo, true, true)) { json_response(['error' => 'Export impossible : les éléments confidentiels n’ont pas pu être retirés. Réessaie dans un instant.'], 503); }
     $changes = array_values(array_filter(sync_diff($pdo), static function (array $c) use ($pdo): bool {
         if (($c['op'] ?? '') !== 'delete' || !in_array($c['tbl'] ?? '', SYNC_TABLES, true)) { return true; }
         $q = $pdo->prepare('SELECT 1 FROM main.' . $c['tbl'] . ' WHERE uid=?'); $q->execute([(string) $c['uid']]);

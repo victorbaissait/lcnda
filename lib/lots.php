@@ -29,6 +29,13 @@ const LOT_TYPES = [
     'mp3' => ['audio', 'audio', 400], 'wav' => ['audio', 'audio', 400], 'ogg' => ['audio', 'audio', 400], 'flac' => ['audio', 'audio', 400],
     'm4a' => ['audio', 'audio', 400], 'aiff' => ['audio', 'audio', 400],
     'mp4' => ['video', 'video', 1024], 'mov' => ['video', 'video', 1024], // ⤒ Importer des photos : les vidéos d'un export Google Photos ou Apple Photos
+    // 🔄 Convertir, compresser (app-convertir.js) : un TIFF d'archives (rangé comme document : le navigateur ne l'affiche pas), une vidéo WebM
+    'tif' => ['doc', 'document', 400], 'tiff' => ['doc', 'document', 400], 'webm' => ['video', 'video', 1024],
+    // 🗜 Compresser (assets/js/app-archives.js) : « 📂 Garder dans mes documents » une archive faite dans l'app (téléchargée seulement, jamais affichée)
+    'zip' => ['archive', 'document', 2048], '7z' => ['archive', 'document', 2048], 'tar' => ['archive', 'document', 2048], 'gz' => ['archive', 'document', 2048],
+    'bz2' => ['archive', 'document', 2048], 'xz' => ['archive', 'document', 2048], 'zst' => ['archive', 'document', 2048], 'lz4' => ['archive', 'document', 2048],
+    'lz' => ['archive', 'document', 2048], 'lzma' => ['archive', 'document', 2048], 'z' => ['archive', 'document', 2048], 'iso' => ['archive', 'document', 2048],
+    'cpio' => ['archive', 'document', 2048], 'warc' => ['archive', 'document', 2048],
 ];
 const LOT_MAX_ITEMS = 2000;
 
@@ -128,6 +135,14 @@ function lot_store_upload(?array $file, string $origName): array
         'm4a' => substr($head, 4, 4) === 'ftyp',
         'aiff' => str_starts_with($head, 'FORM') && in_array(substr($head, 8, 4), ['AIFF', 'AIFC'], true),
         'mp4', 'mov' => in_array(substr($head, 4, 4), ['ftyp', 'moov', 'mdat', 'wide', 'free', 'skip'], true),
+        'tif', 'tiff' => str_starts_with($head, "II*\0") || str_starts_with($head, "MM\0*"), // 🔄
+        'webm' => str_starts_with($head, "\x1A\x45\xDF\xA3"), // 🔄
+        // 🗜 archives : leurs premiers octets (lib/archives.php)
+        'zip' => $zip || str_starts_with($head, "PK\x05\x06"), '7z' => str_starts_with($head, "7z\xBC\xAF\x27\x1C"), 'tar' => substr($head, 257, 5) === 'ustar',
+        'gz' => str_starts_with($head, "\x1F\x8B"), 'bz2' => str_starts_with($head, 'BZh'), 'xz' => str_starts_with($head, "\xFD7zXZ\x00"),
+        'zst' => str_starts_with($head, "\x28\xB5\x2F\xFD"), 'lz4' => str_starts_with($head, "\x04\x22\x4D\x18"), 'lz' => str_starts_with($head, 'LZIP'),
+        'lzma' => str_starts_with($head, "\x5D\x00\x00"), 'z' => str_starts_with($head, "\x1F\x9D"), 'iso' => substr($head, 32769, 5) === 'CD001',
+        'cpio' => str_starts_with($head, '07070') || str_starts_with($head, "\xC7\x71") || str_starts_with($head, "\x71\xC7"), 'warc' => str_starts_with($head, 'WARC/'),
         default => false,
     };
     if (!$ok) { throw new LcndaBadInput(i18n_t('Le contenu du fichier ne correspond pas à son extension (.{ext}).', ['ext' => $ext])); }

@@ -116,6 +116,8 @@
         const foot = document.querySelector('.dashboard-footer-actions');
         if (foot && !foot.querySelector('[data-dw-all]')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'button small secondary'; b.dataset.dwAll = '1'; b.textContent = '🪟 ' + i18n('Widgets sur le bureau…'); b.title = i18n('Ce jour-là, un ancêtre, la photo du jour, un compte à rebours, la calculette : sur le bureau de l’ordinateur'); foot.appendChild(b); }
     };
+    // ⏳ 🧰 Petits outils → Compte à rebours (app-outils-b.js) : « jusqu'à une date » lit la date comme ce widget et y renvoie
+    ext.deskWidgets = {openDialog, toIso, isoLabel};
     let raf = 0;
     new MutationObserver(() => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; decorate(); }); }).observe(document.body, {childList: true, subtree: true});
     document.addEventListener('click', e => {

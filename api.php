@@ -25,6 +25,7 @@ require_once __DIR__ . '/lib/diagram_genea.php'; // 📊 diagrammes Généalogie
 require_once __DIR__ . '/lib/recensements_foyer.php'; // 🏠 recensement = foyer partagé (rôles, source du foyer, « 👪 Ajouter tout le foyer ») et 👥 événements partagés (lib/evenements_partages.php)
 require_once __DIR__ . '/lib/saisie_acte.php'; // 🧾 « Saisir depuis l'acte » (une grille, une citation, un ↶ Annuler), 🖼 image de l'acte d'une citation, ↪ recensement du foyer, 👥 Partager avec…
 require_once __DIR__ . '/lib/enquetes_plus.php'; // 🕵️ enquêtes : conclusion, temps passé, recherches négatives, pistes en colonnes, ↶ Annuler (assets/js/app-enquetes.js)
+require_once __DIR__ . '/lib/visibilite.php'; // 🔒 Visibilité d'un élément : confidentiel partout, 🙈 images masquées (assets/js/app-visibilite.js)
 
 // SITE_DEFAULTS_PATH est défini dans lib/paths.php
 const EVENT_FACT_CONFIDENCE_LEVELS = ['unknown','certain','deduced','estimated','doubt'];
@@ -204,6 +205,7 @@ try {
         if ($emptyRead !== null) json_response($emptyRead + ['ready' => false]);
     }
     $pdo = db();
+    vis_request_begin($pdo, (string) $action, $isWrite, $payload); // 🙈 une image masquée : jamais son nom dans une réponse ; le vrai nom remis dans une écriture (lib/visibilite.php)
     if ($isWrite) { register_shutdown_function(static function () use ($pdo): void { rfr_mark_dirty($pdo); }); } // 🔎 la recherche revérifie ses noms (lib/recherche_fr.php)
     // 🔐 poser, changer, retirer le mot de passe, son délai (lib/verrou.php) ; jamais en mode consultation (écriture refusée plus haut)
     if ($isWrite && in_array($action, ['glock_set', 'glock_change', 'glock_remove', 'glock_minutes'], true)) {
@@ -233,6 +235,11 @@ try {
     if (is_string($action) && private_events_hidden_for($action, $isWrite) && !private_events_shadow($pdo)) { // jamais montré faute d'avoir pu le cacher
         json_response(['error' => in_array($action, PRIVATE_EVENT_EXPORT_ACTIONS, true) ? 'Export impossible : les événements confidentiels n’ont pas pu être retirés. Réessaie dans un instant.' : 'Les événements confidentiels n’ont pas pu être cachés : réessaie dans un instant.'], 503);
     }
+    // 🔒 les autres éléments confidentiels et 🙈 les images masquées, par les mêmes chemins (lib/visibilite.php), puis ses actions vis_*
+    if (is_string($action) && !vis_shadow_for($pdo, $action, $isWrite)) {
+        json_response(['error' => 'Les éléments confidentiels n’ont pas pu être retirés : réessaie dans un instant.'], 503);
+    }
+    vis_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
 
     // La structure de la base (tables, colonnes, types d’événements de base) est mise à jour une seule fois
     // par numéro de version dans lib/migrations.php, à l’ouverture de la base (db()).
@@ -526,6 +533,10 @@ try {
         require_once __DIR__ . '/lib/lots.php';
         lot_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'conv_gedcom') { // 🔄 Convertisseur : un GEDCOM converti sans toucher à la base (lib/convertir.php)
+        require_once __DIR__ . '/lib/convertir.php';
+        conv_dispatch($pdo, (string) $action, $isWrite);
+    }
     // Imports qui interrogent un site (Discogs, MusicBrainz…, DOI, ORCID, HAL) : rien n'est écrit dans la base, donc pas de
     // transaction d'écriture ouverte pendant l'attente du site (jusqu'à 25 s par demande) — sinon tout enregistrement fait
     // en même temps attendait, puis échouait en « base verrouillée ».
@@ -641,6 +652,7 @@ try {
     if (is_string($action) && str_starts_with($action, 'lot_o_')) { require_once __DIR__ . '/lib/lot_o.php'; lot_o_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🌳 Lot O : « Ce que dit l'arbre » et les phrases de la fiche, calculés avec l'arbre (lib/lot_o.php)
     if (is_string($action) && str_starts_with($action, 'qnote_')) { require_once __DIR__ . '/lib/notes_rapides.php'; qnote_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📝 Notes rapides : bloc-notes flottant, dossiers, endroit d'écriture (lib/notes_rapides.php)
     if (is_string($action) && str_starts_with($action, 'flieu_')) { require_once __DIR__ . '/lib/fiche_lieu.php'; flieu_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📍 Fiche d'un lieu : nés, mariés, morts ici + frise (lib/fiche_lieu.php)
+    if ($action === 'arch_items') { require_once __DIR__ . '/lib/archives.php'; arch_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🗜 Compresser : quoi mettre dans l'archive, ce qui reste de côté pour partager (lib/archives.php)
     // Fusion de l'arbre d'un cousin : hors de la transaction générale (copie de sécurité VACUUM INTO d'abord)
     if ($isWrite && $action === 'merge_gedcom_analyse') {
         merge_gedcom_analyse($pdo, $_FILES['file'] ?? null);
@@ -1304,7 +1316,12 @@ function site_defaults_allowed_keys(): array
 {
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
+        'genealogie-visibilite-raisons', // 🙈 les raisons proposées pour masquer une image (assets/js/app-visibilite.js)
         'genealogie-meteo', // 🌦 Météo d’autrefois
+        'genealogie-convertir', // 🔄 Convertir, compresser (assets/js/app-convertir.js)
+        'genealogie-outils-b', // 🧰 Petits outils, lot B : QR code, palette, compte à rebours, transcription (assets/js/app-outils-b*.js)
+        'genealogie-petits-outils', // 🧰 Petits outils : ⭐ favoris, réglages du faiseur de GIF, des mèmes, des outils texte (assets/js/app-petits-outils*.js)
+        'genealogie-archives', // 🗜 Compresser : format, niveau, parties, rangement (jamais le mot de passe) (assets/js/app-archives.js)
         'genealogie-catalogue-plus', // 🎨 Catalogue raisonné, en plus (heritage-catalogue-plus*.js)
         'genealogie-outils-v2b', 'genealogie-tile-wms', // 🗺️ Carte, 🖌 Cartes à dessiner, 🌳 Arbre décoratif : réglages des ajouts v2b, mes fonds WMS (heritage-carte-v2b.js et cie)
         'genealogie-edittools-display', 'genealogie-video-export', 'genealogie-recit-vie', 'genealogie-calculette-genealogie', // 🛠️ Outils de modification : onglets par familles, export vidéo commun, récit d’une vie, calculette (heritage-outils-ecran.js)
@@ -2247,12 +2264,12 @@ function dashboard_random_media_query(): string
             (SELECT 'Battue · ' || b.title FROM media_links ml JOIN battue_search_items bsi ON ml.entity_type='battue_item' AND bsi.id=ml.entity_id JOIN battues b ON b.id=bsi.battue_id WHERE ml.media_id=m.id LIMIT 1),
             (SELECT 'Source · ' || s.title FROM media_links ml JOIN sources s ON ml.entity_type='source' AND s.id=ml.entity_id WHERE ml.media_id=m.id LIMIT 1)
         ) AS attachment_origin_label
-        FROM media m WHERE m.filename<>'' AND m.media_type='image'";
+        FROM media m WHERE m.filename<>'' AND m.media_type='image'" . (function_exists('vis_masked_sql') ? vis_masked_sql('m.id') : ''); // 🙈 jamais une image masquée au hasard (lib/visibilite.php)
 }
 
 function dashboard_media_for_seed(PDO $pdo, int $seed): array|null
 {
-    $total = (int)$pdo->query("SELECT count(*) FROM media WHERE filename<>'' AND media_type='image'")->fetchColumn();
+    $total = (int)$pdo->query("SELECT count(*) FROM media WHERE filename<>'' AND media_type='image'" . (function_exists('vis_masked_sql') ? vis_masked_sql('id') : ''))->fetchColumn();
     if ($total <= 0) return null;
     $offset = abs($seed) % $total;
     $stmt = $pdo->prepare(dashboard_random_media_query() . " ORDER BY m.id LIMIT 1 OFFSET ?");
@@ -7064,11 +7081,12 @@ function change_log_hide_private(PDO $pdo,array $rows): array
     if(!function_exists('private_events_masked')||!private_events_masked())return $rows;
     try{$priv=array_flip(array_map('intval',$pdo->query('SELECT id FROM main.events WHERE COALESCE(is_private,0)=1')->fetchAll(PDO::FETCH_COLUMN)));}
     catch(Throwable $_){$priv=[];}
-    return array_values(array_filter($rows,static function($r)use($priv){
+    $rows=array_values(array_filter($rows,static function($r)use($priv){
         if(($r['entity_type']??'')==='event'&&isset($priv[(int)($r['entity_id']??0)]))return false;
         $json=(string)($r['before_json']??'').(string)($r['after_json']??'');
         return !preg_match('/"is_private":"?1"?[,}]/',$json);
     }));
+    return function_exists('vis_change_log_filter')?vis_change_log_filter($pdo,$rows):$rows; // 🔒 ni les lignes d'un élément confidentiel, ni d'une image masquée (lib/visibilite.php)
 }
 
 function decorate_change_rows(PDO $pdo,array $rows): array
@@ -7767,7 +7785,7 @@ function export_csv_global(PDO $pdo): never
     // Section journal
     csv_row($out,['## JOURNAL DES MODIFICATIONS']);
     csv_row($out,['date','entite','id','action','resume']);
-    $rows=$pdo->query('SELECT * FROM change_log ORDER BY created_at DESC,id DESC');
+    $rows=change_log_hide_private($pdo,$pdo->query('SELECT * FROM change_log ORDER BY created_at DESC,id DESC')->fetchAll()); // 🔒 sans les lignes confidentielles
     foreach($rows as $row)csv_row($out,[$row['created_at'],$row['entity_type'],$row['entity_id'],$row['action'],$row['summary']]);
 
     fclose($out);

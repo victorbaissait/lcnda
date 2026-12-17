@@ -1187,8 +1187,9 @@
     async function deflateRaw(u8) { if (typeof CompressionStream !== 'function') return null; try { const st = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); } catch (_) { return null; } }
     function zipParts(entries, date = new Date()) {
         const parts = [], central = []; let offset = 0;
-        const dosTime = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1), dosDate = ((Math.max(1980, date.getFullYear()) - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+        const dosOf = d => [(d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), ((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()];
         for (const f of entries) {
+            const [dosTime, dosDate] = dosOf(f.date instanceof Date && !isNaN(f.date) ? f.date : date); // 🗜 « Garder les dates des fichiers » (app-archives-engine.js)
             const name = enc8(f.name), utf = /[^\x20-\x7e]/.test(f.name) ? 0x0800 : 0;
             const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, utf, true); h.setUint16(8, f.method, true); h.setUint16(10, dosTime, true); h.setUint16(12, dosDate, true); h.setUint32(14, f.crc, true); h.setUint32(18, f.body.length, true); h.setUint32(22, f.size, true); h.setUint16(26, name.length, true);
             parts.push(new Uint8Array(h.buffer), name, f.body);
@@ -1203,20 +1204,33 @@
     const toU8 = d => (typeof d === 'string' ? enc8(d) : d instanceof Uint8Array ? d : new Uint8Array(d));
     /** ZIP sans compression, tout de suite : files = [{name, data (Uint8Array ou texte)}] → Blob */
     function zipStore(files, type = 'application/zip') {
-        return new Blob(zipParts(files.map(f => { const raw = toU8(f.data); return {name: f.name, body: raw, size: raw.length, crc: crc32(raw), method: 0}; })), {type});
+        return new Blob(zipParts(files.map(f => { const raw = toU8(f.data); return {name: f.name, body: raw, size: raw.length, crc: crc32(raw), method: 0, date: f.date}; })), {type});
+    }
+    /** 🗜 niveau Rapide / Maximum, mot de passe AES-256 : le même fabricant, avec zip.js chargé à la demande (app-archives-engine.js) */
+    async function zipAdvanced(files, type, {level = 'normal', password = ''} = {}) {
+        const Z = await G?.LCNDA_ARCHIVER?._load?.zip?.(); if (!Z) throw new Error(i18n('Le ZIP avec mot de passe n’est pas disponible ici.'));
+        const lv = {store: 0, fast: 1, normal: 6, max: 9}[level] ?? 6;
+        const w = new Z.ZipWriter(new Z.BlobWriter(type), {password: password || undefined, encryptionStrength: 3, zipCrypto: false, level: lv, useWebWorkers: false});
+        for (const f of files) await w.add(f.name, new Z.Uint8ArrayReader(toU8(f.data)), {level: f.store ? 0 : lv, lastModDate: f.date instanceof Date ? f.date : new Date()});
+        return w.close();
     }
     /** ZIP compressé quand le navigateur sait le faire (deflate) ; f.store garde un fichier tel quel (« mimetype » d'un ePub ou d'un ODS) */
-    async function makeZip(files, type = 'application/zip') {
+    async function makeZip(files, type = 'application/zip', opts = {}) { // opts {level: fast|normal|max|store, password} : 🗜 Compresser
+        if (opts && (opts.password || opts.level === 'fast' || opts.level === 'max')) return zipAdvanced(files, type, opts);
+        if (opts && opts.level === 'store') return zipStore(files, type);
         const entries = [];
         for (const f of files) {
             const raw = toU8(f.data); let body = raw, method = 0;
             if (!f.store && raw.length > 64) { const z = await deflateRaw(raw); if (z && z.length < raw.length) { body = z; method = 8; } }
-            entries.push({name: f.name, body, size: raw.length, crc: crc32(raw), method});
+            entries.push({name: f.name, body, size: raw.length, crc: crc32(raw), method, date: f.date});
         }
         return new Blob(zipParts(entries), {type});
     }
-    /** lire un ZIP (xlsx, ods, pptx, odp) avec garde-fous : nombre d'éléments, tailles, bombe de compression */
-    async function unzip(buf, {maxTotal = LIMITS.unzipBytes, maxEntry = LIMITS.unzipEntry, maxEntries = LIMITS.zipEntries, maxFile = LIMITS.fileBytes} = {}) { // maxFile : ⤒ Importer des photos (export Google Photos)
+    /** un chemin sûr dans une archive : jamais « ../ », ni absolu, ni lettre de lecteur (🗜 aussi app-archives-engine.js) */
+    const zipSafePath = p => !!p && p.length <= 1024 && !/[\0-\x1f]/.test(p) && !/^[\\/]/.test(p) && !/^[a-z]:/i.test(p) && !p.split(/[\\/]+/).some(x => x === '..');
+    /** lire un ZIP (xlsx, ods, pptx, odp) avec garde-fous : nombre d'éléments, tailles, bombe de compression, chemins piégés (refused) ;
+     *  password : un ZIP chiffré (AES ou ZipCrypto) se lit avec zip.js (🗜 app-archives-engine.js) */
+    async function unzip(buf, {maxTotal = LIMITS.unzipBytes, maxEntry = LIMITS.unzipEntry, maxEntries = LIMITS.zipEntries, maxFile = LIMITS.fileBytes, password = ''} = {}) { // maxFile : ⤒ Importer des photos (export Google Photos)
         const ab = buf instanceof ArrayBuffer ? buf : buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
         const u8 = new Uint8Array(ab), dv = new DataView(ab); let e = -1;
         if (u8.length > maxFile) throw new Error(i18n('fichier trop gros (plus de {n} Mo)', {n: String(Math.round(maxFile / 1048576))}));
@@ -1224,16 +1238,29 @@
         if (e < 0) throw new Error(i18n('ce n’est pas un fichier zip valide'));
         const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
         if (n > maxEntries) throw new Error(i18n('fichier refusé : trop d’éléments dans le zip'));
-        const files = new Map(), dec = new TextDecoder();
+        const files = new Map(), dec = new TextDecoder(), refused = [];
         for (let k = 0; k < n; k++) {
             if (p + 46 > u8.length || dv.getUint32(p, true) !== 0x02014b50) break;
             const flags = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
-            files.set(dec.decode(u8.subarray(p + 46, p + 46 + nl)), {flags, method, csize, usize, off}); p += 46 + nl + xl + cl;
+            const nm = dec.decode(u8.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+            if (!zipSafePath(nm)) { refused.push(nm); continue; } // « ../ » ou chemin absolu : jamais lu
+            files.set(nm, {flags, method, csize, usize, off});
         }
-        let total = 0;
+        let total = 0, zjs = null;
+        const readEncrypted = async (name, f) => {
+            const Z = password ? await G?.LCNDA_ARCHIVER?._load?.zip?.() : null;
+            if (!Z) { const e = new Error(i18n('fichier chiffré : ouvre-le d’abord dans son tableur et enregistre-le sans mot de passe')); e.needsPassword = true; throw e; }
+            if (f.usize > maxEntry || total + f.usize > maxTotal) throw new Error(i18n('fichier refusé : trop gros une fois décompressé'));
+            if (!zjs) zjs = new Map((await new Z.ZipReader(new Z.Uint8ArrayReader(u8), {password}).getEntries()).map(x => [x.filename, x]));
+            let out;
+            try { out = await zjs.get(name).getData(new Z.Uint8ArrayWriter(), {password}); }
+            catch (err) { if (/password/i.test(String(err?.message))) { const e = new Error(i18n('Mot de passe incorrect.')); e.needsPassword = true; e.wrong = true; throw e; } throw err; }
+            if (out.length > maxEntry || total + out.length > maxTotal) throw new Error(i18n('fichier refusé : trop gros une fois décompressé'));
+            total += out.length; return out;
+        };
         const read = async name => {
             const f = files.get(name); if (!f) return null;
-            if (f.flags & 1) throw new Error(i18n('fichier chiffré : ouvre-le d’abord dans son tableur et enregistre-le sans mot de passe'));
+            if (f.flags & 1) return readEncrypted(name, f);
             if (f.off + 30 > u8.length || dv.getUint32(f.off, true) !== 0x04034b50) throw new Error(i18n('fichier zip abîmé'));
             const start = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), data = u8.subarray(start, start + f.csize);
             if (f.usize > maxEntry || total + f.usize > maxTotal) throw new Error(i18n('fichier refusé : trop gros une fois décompressé'));
@@ -1250,7 +1277,8 @@
             total += out.length;
             return out;
         };
-        return {names: [...files.keys()], has: name => files.has(name), read, text: async name => { const b = await read(name); return b ? new TextDecoder().decode(b) : null; }};
+        return {names: [...files.keys()], has: name => files.has(name), read, text: async name => { const b = await read(name); return b ? new TextDecoder().decode(b) : null; },
+            refused, info: name => { const f = files.get(name); return f ? {size: f.usize, csize: f.csize, encrypted: !!(f.flags & 1)} : null; }};
     }
 
     /* ═════════ Le classeur : forme gardée dans la base, nettoyage de ce qui arrive (fichier, base, collage) ═════════ */
@@ -1818,7 +1846,7 @@
         tokenize, parseFormula, formulaMode, serialize, shiftFormula, adjustFormula, renameInFormula, refsOf, cycleAbs, toEnglish, toFrench,
         Calc, parseInput, formatValue, kindOf, sortKey, compareKeys, fillSeries,
         decodeBytes, ENC_LABEL, sniffSep, parseCSV, toCSV, csvSafe, csvCell, parseClipboard,
-        parseXml, xmlEsc, crc32, zipStore, makeZip, unzip,
+        parseXml, xmlEsc, crc32, zipStore, makeZip, unzip, zipSafePath,
         newWorkbook, newSheet, normalize, compact, cleanStyle, styleId, cleanSheetName, usedRange, matrix, rowsToCells,
         toXlsx, fromXlsx, toOds: toOdsFile, fromOds: fromOdsFile, odsFormula: toOds, odsToFormula: fromOds, toJsonData, fromJson, readFile,
     };

@@ -455,6 +455,7 @@
             ext.enquetePhoto ? {id: 'enquete', icon: '🔎', label: T('Enquêter sur ces images'), help: T('Une enquête photo avec les documents cochés : un indice trouvé sur l’un profite aux autres'), edit: true, run: ids => ext.enquetePhoto.create(ids.map(Number))} : null,
             {id: 'link', icon: '👤', label: T('Relier à une personne'), help: T('Relier les documents cochés à une fiche'), edit: true, run: ids => linkMany(ids)},
             {id: 'zip', icon: '⤓', label: T('Exporter en ZIP'), help: T('Les fichiers des documents cochés, avec une liste (CSV), dans un fichier .zip'), run: ids => zipMany(ids)},
+            ext.archiver && !document.body.classList.contains('is-kiosk') ? {id: 'archive', icon: '🗜', label: T('Compresser…'), help: T('ZIP, 7z, TAR… avec mot de passe, en parties ; pour partager ou pour soi'), run: ids => ext.archiver.compress({kind: 'media', ids: ids.map(Number), title: T('{n} cochés', {n: plural(ids.length, 'document')})})} : null, // 🗜 app-archives.js
             {id: 'delete', icon: '🗑', label: T('Supprimer'), help: T('Supprime les documents cochés ; « ↶ Annuler » les remet'), edit: true, danger: true, run: (ids, s2) => deleteMany(ids, s2)},
         ].filter(Boolean);
     }
@@ -495,25 +496,8 @@
             undo: async () => { for (const d of gone.slice().reverse()) await A().api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'media', entity_id: d.id}}); await reloadAll(); },
             redo: async () => { for (const d of gone) await A().api('delete_media', {}, {method: 'POST', body: {media_id: d.id}}); await reloadAll(); }});
     }
-    /* ⤓ un .zip « rangé » (sans compression : les images le sont déjà) : les fichiers + documents.csv */
-    const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-    const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-    function zipBlob(files) { // [{name, data: Uint8Array}]
-        const enc = new TextEncoder(), parts = [], dir = []; let off = 0;
-        const d = new Date(), tm = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dt = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
-        files.forEach(f => {
-            const name = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30));
-            [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, tm, 2], [12, dt, 2], [14, crc, 4], [18, f.data.length, 4], [22, f.data.length, 4], [26, name.length, 2], [28, 0, 2]].forEach(([o, v, n]) => (n === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true)));
-            parts.push(new Uint8Array(h.buffer), name, f.data);
-            const c = new DataView(new ArrayBuffer(46));
-            [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, tm, 2], [14, dt, 2], [16, crc, 4], [20, f.data.length, 4], [24, f.data.length, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, n]) => (n === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true)));
-            dir.push(new Uint8Array(c.buffer), name);
-            off += 30 + name.length + f.data.length;
-        });
-        const size = dir.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
-        [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4]].forEach(([o, v, n]) => (n === 4 ? e.setUint32(o, v, true) : e.setUint16(o, v, true)));
-        return new Blob([...parts, ...dir, new Uint8Array(e.buffer)], {type: 'application/zip'});
-    }
+    /* ⤓ un .zip « rangé » (sans compression : les images le sont déjà) : les fichiers + documents.csv — par le fabricant commun LCNDA_SHEET.zipStore (app-tableur-engine.js ; 🗜 plus de second fabricant ici) */
+    const zipBlob = files => window.LCNDA_SHEET.zipStore(files, 'application/zip'); // [{name, data: Uint8Array}]
     ext.ongletsZip = zipBlob; // (aussi pour les essais)
     async function zipMany(ids) {
         const list = docsOf(ids); if (!list.length) return;
@@ -1258,7 +1242,8 @@
 
     ext.onglets = ext.onglets || {};
     ext.onglets.documents = {sidebar, render, hash: () => { const m = location.hash.match(/^#documents(?:\/(\d{1,12}))?\/?$/); if (m) cur = Number(m[1] || 0); return cur ? hashFor(cur) : '#documents'; },
-        reload: async () => { cache.clear(); await load(true); }, sortOf, select};
+        reload: async () => { cache.clear(); await load(true); }, sortOf, select,
+        visibleIds: () => (docs ? filtered().map(d => Number(d.id)) : [])}; // 🗜 « Compresser ce que montre la liste » (app-archives.js)
     // l'app a pu ouvrir l'onglet avant que ce fichier soit chargé (adresse « #documents » au démarrage) : on dessine maintenant
     const late = () => { const st = A()?.state; if (st?.module !== 'documents') return; if (document.querySelector('#workspace .loading-screen')) render(); if (!document.querySelector('#sidebar-content [data-ong-side="documents"]')) A().renderSidebar?.(); };
     if (document.readyState === 'complete') setTimeout(late, 0); else addEventListener('load', () => setTimeout(late, 0), {once: true});

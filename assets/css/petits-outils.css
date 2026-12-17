@@ -1,0 +1,73 @@
+/* LCNDA — 🧰 Petits outils : la page, 🎞 Faiseur de GIF, 😂 Mèmes, 🔤 Outils texte (app-petits-outils*.js ; maquette docs/design/petits-outils.html).
+   Traits noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. Préfixe po-. */
+.po-dlg{width:min(1100px,96vw);max-width:96vw;padding:0;border:2px solid var(--ink,#111);border-radius:0;box-shadow:6px 6px 0 var(--blue,#2f6fde);background:var(--card-bg,#fff);color:var(--ink,#111)}
+:root[data-theme="dark"] .po-dlg{background:#1d2027;color:#f2f2f2;border-color:#f2f2f2}
+.po-dlg *{box-sizing:border-box}
+.po-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:2px solid currentColor;position:sticky;top:0;background:inherit;z-index:2}
+.po-head h2{margin:0;font-size:20px}
+.po-head .spacer{flex:1}
+.po-name{flex:1 1 140px;min-width:0;font-weight:700}
+.po-body{padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.po-sub{margin:0}
+.po-search{width:100%;max-width:560px;border:2px solid currentColor;border-radius:0;padding:8px 10px;font:inherit;background:transparent;color:inherit}
+.po-grp{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;opacity:.75;margin:14px 0 6px}
+.po-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.po-tool{position:relative;display:flex;min-width:0}
+.po-tool-go{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid currentColor;border-radius:0;background:transparent;color:inherit;padding:8px 30px 8px 10px;font:inherit;cursor:pointer}
+.po-tool-go:hover,.po-tool-go:focus-visible{box-shadow:3px 3px 0 var(--blue,#2f6fde);outline:none}
+.po-tool-go b{font-size:14px}.po-tool-go small{opacity:.75;font-size:12.5px;line-height:1.3}
+.po-tool-ico{font-size:18px}
+.po-star{position:absolute;top:4px;right:4px;border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer;padding:2px 4px;line-height:1}
+.po-star:focus-visible{outline:2px solid var(--blue,#2f6fde)}
+.po-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.po-row label{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0}
+.po-row input[type=number]{width:90px}
+.po-hint{margin:2px 0 0;font-size:12.5px;opacity:.8}
+.po-seg-wrap{min-width:0}
+.po-seg-wrap .segmented{flex-wrap:wrap;max-width:100%}
+.po-f{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:start;margin:6px 0}
+.po-lab{font-weight:700;font-size:13px;padding-top:6px}
+.po-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.po-box{border:2px solid currentColor;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:3px 3px 0 var(--blue,#2f6fde)}
+.po-box h3,.po-h3{margin:0;font-size:14px}
+.po-box label{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.po-box input[type=text]{width:100%;min-width:0}
+.po-adv{border:2px solid currentColor;padding:6px 10px}
+.po-adv>summary{cursor:pointer;font-weight:700}
+/* 🎞 faiseur de GIF */
+.po-strip{display:flex;gap:6px;overflow-x:auto;border:2px solid currentColor;padding:8px;margin:0;list-style:none;min-height:110px;max-width:100%}
+.po-fr{flex:0 0 112px;border:2px solid currentColor;display:flex;flex-direction:column;gap:2px;padding:3px;font-size:11px;background:inherit;cursor:grab}
+.po-fr.is-empty{flex:1 1 auto;cursor:default;font-size:13px;opacity:.75;border-style:dashed;justify-content:center;align-items:center;text-align:center}
+.po-fr img{width:100%;height:64px;object-fit:cover;display:block}
+.po-fr-d{display:flex;align-items:center;gap:2px}.po-fr-d input{width:56px;font-size:11px;padding:1px 2px}
+.po-fr-b{display:flex;gap:1px;flex-wrap:wrap}.po-fr-b .icon-button{min-width:22px;padding:0 3px}
+.po-gif-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px}
+.po-gif-prev{display:flex;flex-direction:column;gap:6px;min-width:0}
+.po-prev{display:flex;align-items:center;justify-content:center;min-height:180px;border:2px solid currentColor;padding:8px;background:repeating-conic-gradient(rgba(127,127,127,.15) 0 25%,transparent 0 50%) 0 0/16px 16px}
+.po-prev img,.po-prev video{max-width:100%;max-height:420px;height:auto;border:1px solid #000;box-shadow:4px 4px 0 var(--blue,#2f6fde)}
+.po-src video{max-width:100%;max-height:260px;border:2px solid currentColor;display:block;margin:6px 0}
+/* 😂 mèmes */
+.po-meme-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+.po-meme-stage{min-width:0;display:flex;flex-direction:column;gap:6px}
+.po-meme-stage canvas{width:100%;height:auto;border:2px solid currentColor;box-shadow:4px 4px 0 var(--blue,#2f6fde);touch-action:none;cursor:move}
+.po-extra{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px;align-items:end}
+.po-xy{font-size:12px}.po-xy input{width:70px}
+/* 🔤 outils texte */
+.po-srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.po-src-card{border:2px solid var(--c,currentColor);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.po-src-card input[type=text]{flex:1 1 120px;min-width:0}
+.po-base{flex-direction:row!important;align-items:center;gap:4px!important}
+.po-ta{width:100%;min-width:0;font:inherit;border:2px solid currentColor;border-radius:0;padding:6px;background:transparent;color:inherit;resize:vertical}
+.po-dot{display:inline-block;width:10px;height:10px;border:1px solid currentColor;margin-right:2px;vertical-align:middle}
+.po-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px}
+.po-cmp{border:2px solid currentColor;padding:10px;max-height:46vh;overflow:auto}
+.po-dtext{line-height:2;overflow-wrap:anywhere}
+.po-diff{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle;border-bottom:3px solid #d98b00;padding:1px 0}
+.po-var{border:1px solid currentColor;border-radius:0;background:transparent;color:inherit;font:inherit;padding:0 5px;cursor:pointer;line-height:1.6}
+.po-var small{opacity:.7;font-size:11px;margin-right:2px}
+.po-var.is-on{background:var(--blue,#2f6fde);color:#fff;border-color:var(--blue,#2f6fde)}
+.po-side2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.po-side2 h4{margin:0 0 4px}
+.po-dtext del{background:rgba(192,57,43,.2);text-decoration:line-through}.po-dtext ins{background:rgba(26,127,55,.22);text-decoration:none}
+@media (max-width:820px){.po-gif-grid,.po-meme-body,.po-side2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:500px){.po-f{grid-template-columns:minmax(0,1fr)}.po-lab{padding-top:0}.po-srcs{grid-template-columns:minmax(0,1fr)}.po-tools{grid-template-columns:minmax(0,1fr)}.po-head h2{font-size:17px}}

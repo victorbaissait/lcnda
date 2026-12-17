@@ -122,6 +122,7 @@
                         {id: 'epub', label: i18n('📱 Livre numérique (.epub)'), hint: i18n('liseuses : Kobo, Livres, Calibre…'), ext: 'epub', copy: false, run: async o => download(await this.fileOf('epub'), o.filename)},
                         {id: 'html', label: i18n('🌐 Page web (.html)'), hint: i18n('à ouvrir dans un navigateur'), ext: 'html', copy: false, run: async o => download(await this.fileOf('html'), o.filename)},
                         {id: 'file', label: i18n('💾 Fichier de l’outil'), hint: i18n('.lcnda-texte (tout est gardé)'), ext: 'lcnda-texte', copy: false, run: async o => download(await this.fileOf('file'), o.filename)},
+                        ...(ext.convertEntry ? [ext.convertEntry({name: `${this.name || 'document'}.docx`, get: () => this.fileOf('docx')})] : []), // 🔄 la fenêtre commune de conversion (app-convertir.js)
                     ],
                     // 📤 le document vers un outil de l'app (Présentation, Mise en page, Fiche thématique, Mon site…) : la fenêtre d'export commune (app-fiche-exports.js) ; ses formats restent les siens
                     content: {formats: false, tools: ['keynote', 'layout', 'book', 'fiche', 'site', 'basket', 'board', 'other'], get: async () => {

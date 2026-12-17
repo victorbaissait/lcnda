@@ -102,6 +102,7 @@
                 <button type="button" class="button small secondary" data-gif-cmd="save">💾 ${esc(T('Enregistrer'))}</button>
                 <button type="button" class="button small secondary" data-gif-cmd="mine">📂 ${esc(T('Mes GIF'))}</button>
                 <button type="button" class="button small secondary" data-gif-cmd="montage" title="${esc(T('Les mêmes photos dans le Montage vidéo, avec la timeline'))}">🎬 ${esc(T('Montage complet'))}</button>
+                ${ext.gifMaker ? `<button type="button" class="button small secondary" data-gif-cmd="maker" title="${esc(T('Les mêmes photos dans le Faiseur de GIF : une durée par image, vidéo, effets, WebP, APNG…'))}">⚙️ ${esc(T('Faiseur de GIF'))}</button>` : ''}
                 ${ext.tbButton ? ext.tbButton('gif') : ''}</div>
             <span class="spacer"></span><button type="button" class="icon-button" data-gif-cmd="close" aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></div>
             <div class="h-gif-body"><div><div class="h-gif-prev" data-gif-prev></div><p class="muted small" data-gif-info></p></div>
@@ -148,6 +149,7 @@
                 const k = d.gifCmd; if (!k) return;
                 if (k === 'close') return dlg.close();
                 if (k === 'add') { const P = window.LCNDA_PICKER || A(); const list = await P.openMediaPicker?.({types: ['image'], multiple: true, eyebrow: T('GIF SIMPLE'), title: T('Les photos du GIF'), okLabel: T('Ajouter')}); if (!list?.length) return; list.slice(0, 40 - G.frames.length).forEach(m => G.frames.push({mediaId: Number(m.id) || 0, filename: m.filename, title: m.title || ''})); drawList(); return changed(); }
+                if (k === 'maker') { const imgs = G.frames.map(f => ({src: mediaUrl(f.filename), name: f.title, mediaId: f.mediaId, dur: G.dur})); dlg.close(); return ext.gifMaker.open({images: imgs, text: G.text ? {mode: 'caption', top: '', bottom: G.text} : undefined}); } // 🎞 app-petits-outils-gif.js
                 if (k === 'save') return save();
                 if (k === 'mine') return mine(b);
                 if (k === 'montage') { if (!G.frames.length) throw new Error(T('Ajoute d’abord quelques photos.')); return ext.sendTo?.('images', {medias: G.frames.map(f => ({id: f.mediaId, filename: f.filename, title: f.title}))}, {to: 'montage-new', title: name}); }

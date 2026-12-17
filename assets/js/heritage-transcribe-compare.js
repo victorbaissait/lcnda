@@ -14,7 +14,7 @@
     const A = () => window.LCNDA_APP;
     const T = (k, v) => (window.LCNDA_I18N?.t ? window.LCNDA_I18N.t(k, v) : String(k).replace(/\{(\w+)\}/g, (_, x) => v?.[x] ?? ''));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-    const COLORS = ['#2f6db5', '#c0392b', '#1a7f37', '#8a3ab9'];
+    const COLORS = ['#2f6db5', '#c0392b', '#1a7f37', '#8a3ab9', '#b8650a', '#0f7f86', '#a3337a', '#5a6270']; // 8 : « 🔤 Outils texte » compare jusqu'à 8 textes (app-petits-outils-texte.js) ; les lectures ici restent 2 à 4
 
     /* ═════ le calcul : aligner les lectures sur une lecture de référence ═════ */
     /** les mots et les retours à la ligne (« \n » est un mot : les lignes restent) */
@@ -287,7 +287,7 @@
         return dlg;
     }
 
-    ext.txCompare = {tokens, align, merge, majority, textOf, linesOf, diffWords, myDiff, isSep, labelOf, keepOn, maOn, open, KEEP_KEY, MA_KEY};
+    ext.txCompare = {tokens, align, merge, majority, textOf, linesOf, diffWords, myDiff, isSep, labelOf, keepOn, maOn, open, KEEP_KEY, MA_KEY, COLORS}; // merge / majority / textOf : N textes (aussi « 🔤 Outils texte »)
     if (typeof module === 'object' && module.exports) module.exports = ext.txCompare;
     if (typeof document !== 'undefined' && !document.getElementById('h-txc-css')) { const st = document.createElement('style'); st.id = 'h-txc-css'; st.textContent = `
 .h-txc{width:min(1300px,96vw);max-width:none}

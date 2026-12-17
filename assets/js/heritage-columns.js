@@ -134,7 +134,7 @@
         const vis = c => !c.hidden && c.offsetParent !== null || (!c.hidden && !c.closest('[hidden]'));
         const head = [...table.tHead.rows[0].cells].map((c, i) => ({i, vis: vis(c), t: cellText(c)}));
         const keep = head.filter(h => h.vis && !(h.t === '' && !table.tBodies[0]?.rows[0]?.cells[h.i]?.textContent.trim()));
-        const rows = [...(table.tBodies[0]?.rows || [])].filter(tr => !tr.hidden && tr.cells.length === head.length).map(tr => keep.map(h => cellText(tr.cells[h.i])));
+        const rows = [...(table.tBodies[0]?.rows || [])].filter(tr => !tr.hidden && tr.cells.length === head.length && !window.LCNDA_VIS?.rowHidden?.(tr)).map(tr => keep.map(h => cellText(tr.cells[h.i]))); // 🔒 ni confidentiel ni image masquée (app-visibilite.js)
         return [keep.map(h => h.t || `Colonne ${h.i + 1}`), ...rows];
     }
     function listName() { const ws = A().$('#workspace'); return (ws?.querySelector('.page-header h2, .ui-page-head h2, h2')?.textContent || 'Liste').replace(/\s+/g, ' ').trim().slice(0, 120); }

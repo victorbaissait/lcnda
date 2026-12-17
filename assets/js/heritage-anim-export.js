@@ -23,10 +23,10 @@
     const f64 = x => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, x); return b; };
     const el = (id, data) => { const d = data instanceof Uint8Array ? data : Array.isArray(data) ? concat(data) : typeof data === 'string' ? te.encode(data) : uint(data); return concat([idBytes(id), vint(d.length), d]); };
     /** webm({w, h, codec ('V_VP9' | 'V_VP8'), frames: [{data, ts (µs), key}], audio: {packets: [{data, ts}], head, sr, ch} | null, durationMs}) → Uint8Array */
-    function webm({w, h, codec = 'V_VP9', frames, audio = null, durationMs}) {
+    function webm({w, h, codec = 'V_VP9', frames, audio = null, durationMs, vprivate = null}) { // 🔄 vprivate : l'av1C d'une vidéo AV1 (app-convertir.js)
         const header = el(0x1A45DFA3, [el(0x4286, 1), el(0x42F7, 1), el(0x42F2, 4), el(0x42F3, 8), el(0x4282, 'webm'), el(0x4287, 4), el(0x4285, 2)]);
         const info = el(0x1549A966, [el(0x2AD7B1, 1000000), el(0x4489, f64(durationMs)), el(0x4D80, 'LCNDA'), el(0x5741, 'LCNDA')]);
-        const vtrack = el(0xAE, [el(0xD7, 1), el(0x73C5, 1), el(0x83, 1), el(0x86, codec), el(0xE0, [el(0xB0, w), el(0xBA, h)])]);
+        const vtrack = el(0xAE, [el(0xD7, 1), el(0x73C5, 1), el(0x83, 1), el(0x86, codec), ...(vprivate ? [el(0x63A2, vprivate)] : []), el(0xE0, [el(0xB0, w), el(0xBA, h)])]);
         const atrack = audio ? el(0xAE, [el(0xD7, 2), el(0x73C5, 2), el(0x83, 2), el(0x86, 'A_OPUS'), el(0x63A2, audio.head), el(0x56AA, 6500000), el(0x56BB, 80000000), el(0xE1, [el(0xB5, f64(audio.sr || 48000)), el(0x9F, audio.ch || 2)])]) : null;
         const tracks = el(0x1654AE6B, atrack ? [vtrack, atrack] : [vtrack]);
         // les blocs, rangés par temps, en grappes de 2 s au plus
@@ -82,16 +82,17 @@
     }
 
     /* ═════ GIF : une palette commune (les couleurs les plus présentes), LZW ═════ */
-    function palette(samples) {
-        const hist = new Uint32Array(32768);
+    function palette(samples, colors = 256) {
+        const hist = new Uint32Array(32768), want = clamp(Math.round(colors) || 256, 2, 256), gap = want >= 256 ? 140 : 140 * (256 / want); // moins de couleurs : plus écartées
         samples.forEach(d => { for (let i = 0; i < d.length; i += 16) hist[((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3)]++; });
         const idx = []; for (let i = 0; i < 32768; i++) if (hist[i]) idx.push(i);
         idx.sort((a, b) => hist[b] - hist[a]);
         const pal = [];
-        for (const c of idx) { const r = ((c >> 10) & 31) * 8 + 4, g = ((c >> 5) & 31) * 8 + 4, b = (c & 31) * 8 + 4; if (pal.every(p => (p[0] - r) ** 2 + (p[1] - g) ** 2 + (p[2] - b) ** 2 > 140)) pal.push([r, g, b]); if (pal.length >= 256) break; }
+        for (const c of idx) { const r = ((c >> 10) & 31) * 8 + 4, g = ((c >> 5) & 31) * 8 + 4, b = (c & 31) * 8 + 4; if (pal.every(p => (p[0] - r) ** 2 + (p[1] - g) ** 2 + (p[2] - b) ** 2 > gap)) pal.push([r, g, b]); if (pal.length >= want) break; }
+        const used = want >= 256 ? 256 : pal.length; // 256 : comme avant (le noir de remplissage compte aussi)
         while (pal.length < 256) pal.push([0, 0, 0]);
         const lut = new Uint8Array(32768);
-        for (let c = 0; c < 32768; c++) { const r = ((c >> 10) & 31) * 8 + 4, g = ((c >> 5) & 31) * 8 + 4, b = (c & 31) * 8 + 4; let best = 0, bd = 1e9; for (let j = 0; j < 256; j++) { const p = pal[j], d = (p[0] - r) ** 2 + (p[1] - g) ** 2 + (p[2] - b) ** 2; if (d < bd) { bd = d; best = j; if (!d) break; } } lut[c] = best; }
+        for (let c = 0; c < 32768; c++) { const r = ((c >> 10) & 31) * 8 + 4, g = ((c >> 5) & 31) * 8 + 4, b = (c & 31) * 8 + 4; let best = 0, bd = 1e9; for (let j = 0; j < used; j++) { const p = pal[j], d = (p[0] - r) ** 2 + (p[1] - g) ** 2 + (p[2] - b) ** 2; if (d < bd) { bd = d; best = j; if (!d) break; } } lut[c] = best; }
         return {pal, lut};
     }
     function lzw(pixels) {
@@ -108,23 +109,50 @@
         emit(w); emit(eoi); if (bits > 0) block.push(cur & 255); if (block.length) out.push(block.length, ...block); out.push(0);
         return Uint8Array.from(out);
     }
-    /** gif({w, h, frames: [Uint8ClampedArray RGBA], delay (centièmes de s), loop}) → Uint8Array */
-    function gif({w, h, frames, delay = 8, loop = true}) {
-        const {pal, lut} = palette(frames.filter((_, i) => i % Math.max(1, Math.floor(frames.length / 6)) === 0));
+    /** gif({w, h, frames: [Uint8ClampedArray RGBA], delay (centièmes de s), loop}) → Uint8Array
+     *  En plus (🎞 Faiseur de GIF, app-petits-outils-gif.js) — sans eux, le fichier est le même qu'avant :
+     *   delays : [centièmes de s par image] · colors : 2 à 256 (moins = plus léger) · dither : tramage (Floyd-Steinberg)
+     *   loops : nombre de tours en plus du premier quand loop (0 = sans fin) */
+    function gif({w, h, frames, delay = 8, loop = true, delays = null, colors = 256, dither = false, loops = 0}) {
+        const {pal, lut} = palette(frames.filter((_, i) => i % Math.max(1, Math.floor(frames.length / 6)) === 0), colors);
         const parts = [te.encode('GIF89a'), Uint8Array.from([w & 255, w >> 8, h & 255, h >> 8, 0xF7, 0, 0]), Uint8Array.from(pal.flat())];
-        if (loop) parts.push(Uint8Array.from([0x21, 0xFF, 11, ...te.encode('NETSCAPE2.0'), 3, 1, 0, 0, 0]));
-        frames.forEach(d => {
-            const px = new Uint8Array(w * h); for (let i = 0, j = 0; i < px.length; i++, j += 4) px[i] = lut[((d[j] >> 3) << 10) | ((d[j + 1] >> 3) << 5) | (d[j + 2] >> 3)];
-            parts.push(Uint8Array.from([0x21, 0xF9, 4, 0x04, delay & 255, delay >> 8, 0, 0]), Uint8Array.from([0x2C, 0, 0, 0, 0, w & 255, w >> 8, h & 255, h >> 8, 0, 8]), lzw(px));
+        const nl = clamp(Math.round(loops) || 0, 0, 65535);
+        if (loop) parts.push(Uint8Array.from([0x21, 0xFF, 11, ...te.encode('NETSCAPE2.0'), 3, 1, nl & 255, nl >> 8, 0]));
+        frames.forEach((d, k) => {
+            const px = dither ? ditherFS(d, w, h, pal, lut) : new Uint8Array(w * h);
+            if (!dither) for (let i = 0, j = 0; i < px.length; i++, j += 4) px[i] = lut[((d[j] >> 3) << 10) | ((d[j + 1] >> 3) << 5) | (d[j + 2] >> 3)];
+            const dl = clamp(Math.round(Array.isArray(delays) && delays[k] != null ? delays[k] : delay), 2, 65535);
+            parts.push(Uint8Array.from([0x21, 0xF9, 4, 0x04, dl & 255, dl >> 8, 0, 0]), Uint8Array.from([0x2C, 0, 0, 0, 0, w & 255, w >> 8, h & 255, h >> 8, 0, 8]), lzw(px));
         });
         parts.push(Uint8Array.from([0x3B]));
         return concat(parts);
+    }
+
+    /** le tramage : l'erreur de chaque point est répartie sur ses voisins (dégradés sans bandes, fichier un peu plus lourd) */
+    function ditherFS(d, w, h, pal, lut) {
+        const px = new Uint8Array(w * h), cur = new Float32Array(w * 3 + 6), nxt = new Float32Array(w * 3 + 6);
+        for (let y = 0; y < h; y++) {
+            nxt.fill(0);
+            for (let x = 0; x < w; x++) {
+                const j = (y * w + x) * 4, q = x * 3 + 3;
+                const r = clamp(d[j] + cur[q], 0, 255), g = clamp(d[j + 1] + cur[q + 1], 0, 255), b = clamp(d[j + 2] + cur[q + 2], 0, 255);
+                const ix = lut[((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)], p = pal[ix]; px[y * w + x] = ix;
+                const er = r - p[0], eg = g - p[1], eb = b - p[2];
+                cur[q + 3] += er * 7 / 16; cur[q + 4] += eg * 7 / 16; cur[q + 5] += eb * 7 / 16;
+                nxt[q - 3] += er * 3 / 16; nxt[q - 2] += eg * 3 / 16; nxt[q - 1] += eb * 3 / 16;
+                nxt[q] += er * 5 / 16; nxt[q + 1] += eg * 5 / 16; nxt[q + 2] += eb * 5 / 16;
+                nxt[q + 3] += er / 16; nxt[q + 4] += eg / 16; nxt[q + 5] += eb / 16;
+            }
+            cur.set(nxt);
+        }
+        return px;
     }
 
     /* ═════ .zip sans compression (les images PNG le sont déjà) ═════ */
     const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
     const crc32 = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
     const le32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255], le16 = v => [v & 255, (v >> 8) & 255];
+    /** files [{name, data}] → Uint8Array : le repli quand le fabricant commun n'est pas là (essais dans Node) ; dans l'app, makePngZip passe par LCNDA_SHEET.zipStore (🗜) */
     function zip(files) {
         const parts = [], dir = []; let off = 0;
         files.forEach(({name, data}) => {
@@ -237,11 +265,11 @@
     }
 
     /* ═════ l'audio encodé (Opus pour le WebM, AAC pour le MP4) ═════ */
-    async function encodeAudio(buf, codec) {
+    async function encodeAudio(buf, codec, kbps = 128) { // 🔄 kbps : app-convertir.js
         if (!buf) return null;
         const packets = [], frames = []; let head = null, asc = null, err = null;
         const enc = new root.AudioEncoder({output: (chunk, meta) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); packets.push({data: d, ts: chunk.timestamp}); frames.push(d); const desc = meta?.decoderConfig?.description; if (desc && !head && !asc) { const u = new Uint8Array(desc.buffer ? desc.buffer.slice(desc.byteOffset || 0, (desc.byteOffset || 0) + desc.byteLength) : desc); if (codec === 'opus') head = u; else asc = u; } }, error: e => { err = e; }});
-        enc.configure({codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 128000});
+        enc.configure({codec, sampleRate: 48000, numberOfChannels: 2, bitrate: Math.max(24, Math.min(320, Number(kbps) || 128)) * 1000});
         const N = codec === 'opus' ? 960 : 1024, L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L;
         for (let i = 0; i < buf.length; i += N) {
             const n = Math.min(N, buf.length - i), data = new Float32Array(n * 2); data.set(L.subarray(i, i + n), 0); data.set(R.subarray(i, i + n), n);
@@ -330,11 +358,11 @@
             const b = await new Promise(r => cv.toBlob(r, 'image/png')); files.push({name: `image-${String(i + 1).padStart(4, '0')}.png`, data: new Uint8Array(await b.arrayBuffer())});
             onProgress?.(i / n, T('Image {a} sur {b}', {a: String(i + 1), b: String(n + 1)}));
         }
-        return {blob: new Blob([zip(files)], {type: 'application/zip'}), ext: 'zip'};
+        return {blob: root.LCNDA_SHEET?.zipStore ? root.LCNDA_SHEET.zipStore(files, 'application/zip') : new Blob([zip(files)], {type: 'application/zip'}), ext: 'zip'}; // 🗜 le fabricant commun de l'app (app-tableur-engine.js)
     }
 
-    /** 🎞 un rendu image par image d'un autre outil (Présentation, Diaporama, Carte de la vie) → MP4 (WebCodecs, sans le son) ou GIF animé.
-     *  encodeFrames({W, H, fps, total (s), draw: async (ctx2d, t) => …, format: 'mp4'|'gif', onProgress}) → {blob, ext} */
+    /** 🎞 un rendu image par image d'un autre outil (Présentation, Diaporama, Carte de la vie) → MP4 (WebCodecs, sans le son) ou GIF animé
+     *  (ou WebM, pour le 🎞 Faiseur de GIF). encodeFrames({W, H, fps, total (s), draw: async (ctx2d, t) => …, format: 'mp4'|'webm'|'gif', onProgress}) → {blob, ext} */
     async function encodeFrames({W, H, fps = 30, total, draw, format = 'mp4', onProgress = null, loop = true}) {
         W = Math.max(2, Math.round(W / 2) * 2); H = Math.max(2, Math.round(H / 2) * 2);
         if (!(total > 0)) throw new Error(T('Rien à enregistrer.'));
@@ -344,7 +372,9 @@
             for (let i = 0; i < n; i++) { await draw(g, i / fps); frames.push(g.getImageData(0, 0, W, H).data.slice()); if (i % 3 === 0) onProgress?.(i / n * .8); }
             onProgress?.(.9); return {blob: new Blob([gif({w: W, h: H, frames, delay: Math.round(100 / fps), loop})], {type: 'image/gif'}), ext: 'gif'};
         }
-        const caps = await capabilities(W, H); if (!caps.webcodecs || !caps.avc) throw new Error(T('Ce navigateur ne sait pas fabriquer de MP4 ici : choisis la vidéo WebM.'));
+        const caps = await capabilities(W, H);
+        if (format === 'webm') return encodeWebm({W, H, fps, n, draw, cv, caps, onProgress, total}); // 🎞 Faiseur de GIF : une petite vidéo WebM
+        if (!caps.webcodecs || !caps.avc) throw new Error(T('Ce navigateur ne sait pas fabriquer de MP4 ici : choisis la vidéo WebM.'));
         const g = cv.getContext('2d'), frames = []; let err = null, avcC = null;
         const enc = new root.VideoEncoder({output: (chunk, meta) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); frames.push({data: d, ts: chunk.timestamp, key: chunk.type === 'key'}); if (meta?.decoderConfig?.description && !avcC) { const x = meta.decoderConfig.description; avcC = new Uint8Array(x.buffer ? x.buffer.slice(x.byteOffset || 0, (x.byteOffset || 0) + x.byteLength) : x); } }, error: e => { err = e; }});
         enc.configure({codec: caps.avc, width: W, height: H, bitrate: Math.round(W * H * fps * .1), framerate: fps, avc: {format: 'avc'}});
@@ -359,6 +389,23 @@
         return {blob: new Blob([mp4({w: W, h: H, fps, frames, avcC, audio: null})], {type: 'video/mp4'}), ext: 'mp4'};
     }
 
-    ext.animExport = {capabilities, makeVideo, makeGif, makePngZip, srt, cues, mixAudio, decodeKept, webm, mp4, gif, zip, crc32, lzw, encodeFrames};
+    /** encodeFrames(…, format 'webm') : VP9 (ou VP8), sans le son */
+    async function encodeWebm({W, H, fps, n, draw, cv, caps, onProgress, total}) {
+        if (!caps.webcodecs || !(caps.vp9 || caps.vp8)) throw new Error(T('Ce navigateur ne sait pas fabriquer de vidéo WebM ici.'));
+        const codec = caps.vp9 ? 'vp09.00.40.08' : 'vp8', g = cv.getContext('2d'), frames = []; let err = null;
+        const enc = new root.VideoEncoder({output: chunk => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); frames.push({data: d, ts: chunk.timestamp, key: chunk.type === 'key'}); }, error: e => { err = e; }});
+        enc.configure({codec, width: W, height: H, bitrate: Math.round(W * H * fps * .1), framerate: fps});
+        for (let i = 0; i < n; i++) {
+            if (err) throw err;
+            await draw(g, i / fps);
+            const vf = new root.VideoFrame(cv, {timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps)}); enc.encode(vf, {keyFrame: i % (fps * 2) === 0}); vf.close();
+            while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 2));
+            if (i % 5 === 0) onProgress?.(i / n * .95);
+        }
+        await enc.flush(); enc.close(); if (err) throw err;
+        return {blob: new Blob([webm({w: W, h: H, codec: codec === 'vp8' ? 'V_VP8' : 'V_VP9', frames, audio: null, durationMs: total * 1000})], {type: 'video/webm'}), ext: 'webm'};
+    }
+
+    ext.animExport = {capabilities, makeVideo, makeGif, makePngZip, srt, cues, mixAudio, decodeKept, webm, mp4, gif, zip, crc32, lzw, encodeFrames, palette, ditherFS, encodeAudio}; // 🔄 encodeAudio : app-convertir.js
     if (typeof module === 'object' && module.exports) module.exports = ext.animExport;
 })();

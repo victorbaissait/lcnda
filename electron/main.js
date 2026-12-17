@@ -17,6 +17,7 @@ const browsers = require('./browsers'); // 🌐 ouvrir l'aperçu d'un site dans 
 const updates = require('./updates'); // 🔄 mises à jour (dernière version publiée sur GitHub)
 const { LanGate } = require('./lan-gate'); // 🖧 plusieurs ordinateurs : la porte du wifi (coupée au départ)
 const importFolder = require('./import-folder'); // 📁 Documents → importer un dossier (sans suivre de lien, rien hors du dossier)
+const ffmpeg = require('./ffmpeg'); // 🔄 Convertir : FFmpeg s'il est déjà installé (jamais livré)
 
 const APP_TITLE = 'Carnet numérique des ancêtres';
 app.setName(APP_TITLE);
@@ -541,6 +542,13 @@ ipcMain.handle('lcnda:open-folder', async (event, dir) => {
   if (!st.isDirectory()) return { ok: false, error: 'Ce n’est pas un dossier.' }; // jamais un fichier ni un programme
   const err = await shell.openPath(d);
   return err ? { ok: false, error: err } : { ok: true };
+});
+// 🔄 Convertir, compresser (app-convertir.js) : FFmpeg déjà installé ? une vidéo en MP4 (arguments fixés dans electron/ffmpeg.js)
+ipcMain.handle('lcnda:ffmpeg', async (event, cmd, data, opts) => {
+  if (!fromApp(event)) return { ok: false, error: 'Refusé' };
+  if (cmd === 'detect' || cmd === 'again') { const f = await ffmpeg.detect({ again: cmd === 'again' }); return { found: !!f.found, version: f.version || '', h264: !!f.h264 }; } // jamais le chemin
+  if (cmd === 'mp4') return ffmpeg.toMp4(data instanceof Uint8Array ? data : new Uint8Array(0), opts && typeof opts === 'object' ? opts : {});
+  return { ok: false, error: 'Commande inconnue' };
 });
 ipcMain.handle('lcnda:browsers', (event) => (fromApp(event) ? browsers.listBrowsers() : []));
 ipcMain.handle('lcnda:open-in-browser', (event, id, url) => {
