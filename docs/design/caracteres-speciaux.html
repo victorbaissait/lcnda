@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caractères spéciaux, la suite</title>
+<style>
+:root{--ink:#111;--paper:#fff;--card:#fff;--soft:#f4f5f7;--muted:#5a5f69;--blue:#2f6fde;--ok:#1d7a3a;--warn:#b36b00;--line:2px solid #111;--thin:1px solid rgba(17,17,17,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--soft:#262a33;--muted:#a9adb6;--blue:#5b8ff0;--ok:#5fcf86;--warn:#f0a73c;--line:2px solid #f2f2f2;--thin:1px solid rgba(242,242,242,.35)}}
+:root[data-theme="dark"]{--ink:#f2f2f2;--paper:#15171c;--card:#1d2027;--soft:#262a33;--muted:#a9adb6;--blue:#5b8ff0;--ok:#5fcf86;--warn:#f0a73c;--line:2px solid #f2f2f2;--thin:1px solid rgba(242,242,242,.35)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:16px;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:30px 0 8px;padding-top:6px;border-top:var(--line)}h3{font-size:16px;margin:0 0 6px}
+.muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px;align-items:start}
+.panel{border:var(--line);background:var(--card);box-shadow:6px 6px 0 var(--blue);max-width:460px}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:var(--line);font-weight:800;font-size:17px}
+.x{border:var(--line);width:34px;height:34px;display:grid;place-items:center;font-size:18px}
+.pb{padding:10px 12px}
+.sel{border:2px solid var(--blue);padding:6px 10px;display:flex;justify-content:space-between;font-size:15px;background:var(--paper)}
+.search{border:var(--thin);padding:6px 10px;margin-top:8px;display:flex;gap:6px;align-items:center;background:var(--paper)}
+.rowlab{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:10px 0 4px}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}
+.k{border:var(--line);height:42px;display:grid;place-items:center;font-size:20px;background:var(--card);position:relative}
+.k.w{grid-column:span 2;font-size:15px}
+.k.sp{font-size:11px;font-weight:700;line-height:1.1;text-align:center;padding:2px}
+.k.fav::after{content:"★";position:absolute;top:1px;right:3px;font-size:9px;color:var(--warn)}
+.k.hl{outline:3px solid var(--blue);outline-offset:1px}
+.tip{border:var(--line);background:var(--ink);color:var(--paper);font-size:12.5px;padding:5px 8px;margin-top:6px;display:inline-block}
+.foot{font-size:12.5px;color:var(--muted);margin-top:8px}
+.menu{border:var(--line);background:var(--card);font-size:14px;max-width:460px}
+.menu .g{padding:4px 10px;font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--muted);background:var(--soft);border-bottom:var(--thin)}
+.menu div.i{padding:5px 12px;border-bottom:var(--thin)}.menu .n{color:var(--blue);font-weight:700}
+.tag{font-size:11px;font-weight:800;color:var(--blue)}
+.card{border:var(--line);background:var(--card);box-shadow:5px 5px 0 var(--blue);padding:12px 14px;margin:14px 0}
+.pc{font-size:13.5px;margin-top:6px}.pc .p{color:var(--ok)}.pc .c{color:#c0392b}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;font-size:13.5px;width:100%;min-width:560px}th,td{border:var(--thin);padding:5px 7px;text-align:left;vertical-align:top}th{background:var(--soft)}
+.big{font-size:18px;letter-spacing:2px}
+.tree{font-family:ui-monospace,monospace;font-size:13px;background:var(--soft);border:var(--thin);padding:8px;white-space:pre;overflow-x:auto}
+.seg{display:inline-flex;border:var(--line);flex-wrap:wrap}.seg span{padding:3px 9px;border-right:var(--line);font-size:13px;font-weight:700}.seg span:last-child{border-right:0}.seg .on{background:var(--ink);color:var(--paper)}
+.note{border-left:4px solid var(--warn);padding:6px 10px;background:rgba(255,190,80,.12);font-size:14px;margin:10px 0}
+.bt{display:inline-block;border:var(--line);font-weight:700;padding:3px 8px;font-size:12.5px;margin:2px 2px 2px 0}
+</style></head><body><div class="wrap">
+
+<h1>Ω Caractères spéciaux : la suite</h1>
+<p class="muted">Maquette, rien n'est encore changé. Les exemples (MAZAUD, LACOMBE, DURAND, Valombre) sont inventés.</p>
+
+<div class="note"><b>Existait déjà :</b> le carré « Ω Caractères spéciaux » (9 familles) et la palette Ω du Studio (une autre liste, plus riche : ligatures, flèches, tableaux Unicode). <b>Proposé :</b> une seule liste partagée par les deux, plus 8 familles et 3 aides. Rien n'est retiré.</div>
+
+<h2>1 · Le carré, avant → après</h2>
+<div class="grid2">
+ <div>
+  <h3 class="muted">Avant</h3>
+  <div class="panel"><div class="ph">Ω Caractères spéciaux <span class="x">✕</span></div><div class="pb">
+   <div class="sel">Typographie française <span>⌄</span></div>
+   <div class="keys" style="margin-top:8px"><span class="k">«</span><span class="k">»</span><span class="k">‹</span><span class="k">›</span><span class="k">“</span><span class="k">”</span><span class="k">—</span><span class="k">–</span><span class="k">…</span><span class="k">№</span><span class="k">§</span><span class="k">ᵉ</span><span class="k">ʳ</span><span class="k">¿</span><span class="k">¡</span></div>
+   <div class="foot">Les espaces spéciales sont dans la liste, mais invisibles sur les boutons. On ne sait pas le nom des signes.</div>
+  </div></div>
+ </div>
+ <div>
+  <h3 style="color:var(--blue)">Après</h3>
+  <div class="panel"><div class="ph">Ω Caractères spéciaux <span class="x">✕</span></div><div class="pb">
+   <div class="sel">✍️ Transcrire un acte <span>⌄</span></div>
+   <div class="search">🔎 <span class="muted">Chercher un signe : « marié », « tiret long »…</span></div>
+   <div class="rowlab">🕘 Récents</div>
+   <div class="keys"><span class="k">⚭</span><span class="k">†</span><span class="k">Mᵐᵉ</span><span class="k">«</span><span class="k">₶</span><span class="k">[?]</span></div>
+   <div class="rowlab">⭐ Favoris</div>
+   <div class="keys"><span class="k fav">°</span><span class="k fav">⚭</span><span class="k fav">†</span><span class="k fav sp">espace<br>fine</span></div>
+   <div class="rowlab">✍️ Transcrire un acte</div>
+   <div class="keys"><span class="k w">[ … ]</span><span class="k">[?]</span><span class="k w">[illisible]</span><span class="k w">[sic]</span><span class="k">⟨ ⟩</span><span class="k hl">‸</span><span class="k">|</span><span class="k">‖</span><span class="k">⁂</span></div>
+   <div class="tip">‸ ajout au-dessus de la ligne · clic droit : ⭐ mettre en favori</div>
+   <div class="foot">Clic : tapé dans la case où était le curseur, sinon copié. Le nom de chaque signe apparaît au survol (ou à l'appui long sur téléphone).</div>
+  </div></div>
+ </div>
+</div>
+<div class="pc"><span class="p">✓ on retrouve tout de suite ses signes habituels, et on cherche par le nom</span> · <span class="c">✗ deux lignes de plus en haut (elles se replient si elles sont vides)</span></div>
+
+<h2>2 · Le menu des familles, rangé par usage</h2>
+<div class="grid2">
+ <div class="menu">
+  <div class="g">Écrire en français</div><div class="i">Typographie française</div><div class="i n">␣ Espaces spéciales <span class="tag">NOUVEAU</span></div><div class="i n">ᵃ Lettres en exposant <span class="tag">NOUVEAU</span></div>
+  <div class="g">Généalogie et vieux papiers</div><div class="i">Généalogie</div><div class="i n">✍️ Transcrire un acte <span class="tag">NOUVEAU</span></div><div class="i">Lettres et abréviations anciennes</div><div class="i">Ligatures <span class="muted">(venu du Studio)</span></div><div class="i n">⚖️ Poids, mesures et monnaies d'autrefois <span class="tag">NOUVEAU</span></div>
+  <div class="g">Langues et alphabets</div><div class="i">Lettres accentuées</div><div class="i n">🗣 Langues de France et d'Europe <span class="tag">NOUVEAU</span></div><div class="i">Grec · Cyrillique</div><div class="i n">🔤 Hébreu · Arabe · Arménien · Géorgien <span class="tag">NOUVEAU</span></div><div class="i n">🗨 Prononciation <span class="tag">NOUVEAU</span></div>
+  <div class="g">Chiffres, signes, dessins</div><div class="i">Monnaies et chiffres · Mathématiques</div><div class="i">Symboles · Flèches <span class="muted">(séparés, comme au Studio)</span></div><div class="i n">🌳 Arbre en texte <span class="tag">NOUVEAU</span></div>
+  <div class="g">Pour les curieux</div><div class="i">Tous les tableaux Unicode ▸ <span class="muted">(venus du Studio)</span></div>
+ </div>
+ <div>
+  <p>Le même menu sert dans le <b>carré du haut</b>, la <b>palette Ω du Studio</b> et le <b>traitement de texte</b>. Une famille ajoutée une fois apparaît partout.</p>
+  <p class="muted" style="font-size:14px">« Tous les tableaux Unicode » reste au bout, replié : c'est le mode « ⚙️ réglages avancés » pour les passionnés.</p>
+ </div>
+</div>
+
+<h2>3 · Les 8 nouvelles familles</h2>
+<div class="tw"><table>
+<tr><th>Famille</th><th>Ce qu'il y a dedans</th><th>À quoi ça sert</th></tr>
+<tr><td>✍️ Transcrire un acte</td><td class="big">[ … ] [?] [illisible] [sic] ⟨ ⟩ ‸ | ‖ ⁂</td><td>Les signes de relecture : passage manquant, mot douteux, ajout au-dessus de la ligne, fin de ligne, fin de page</td></tr>
+<tr><td>ᵃ Lettres en exposant</td><td class="big">Mᵐᵉ Mˡˡᵉ Sʳ Sᵗ Vᵛᵉ Mᵍʳ 1ᵉʳ 1ʳᵉ 2ᵉ Cⁱᵉ<br>ᵃ ᵇ ᶜ ᵈ ᵉ ᶠ ᵍ ʰ ⁱ ʲ ᵏ ˡ ᵐ ⁿ ᵒ ᵖ ʳ ˢ ᵗ ᵘ ᵛ ʷ ˣ ʸ ᶻ</td><td>Les abréviations des vieux registres, prêtes à cliquer (un clic tape tout le mot)</td></tr>
+<tr><td>⚖️ Poids, mesures et monnaies d'autrefois</td><td class="big">℔ ℥ ʒ ℈ ₶ ₣ ½ ¼ ¾ <span style="font-size:14px">« l. s. d. »</span></td><td>Livre, once, drachme, livre tournois, sou et denier : les inventaires, les contrats de mariage, les comptes</td></tr>
+<tr><td>🗣 Langues de France et d'Europe</td><td><div class="seg"><span class="on">Breton</span><span>Occitan</span><span>Catalan</span><span>Alsacien</span><span>Corse</span><span>Polonais</span><span>Italien</span><span>…</span></div><div class="big" style="margin-top:4px">c'h ñ ù · ò à ç · l·l</div></td><td>On choisit la langue et on n'a que ses lettres, au lieu d'une grande liste mélangée</td></tr>
+<tr><td>🔤 Autres alphabets</td><td class="big">א ב ג · ا ب ت · Ա Բ Գ · ა ბ გ</td><td>Pour les familles venues d'ailleurs : recopier un nom tel qu'il est écrit sur un papier</td></tr>
+<tr><td>🗨 Prononciation</td><td class="big">ʃ ʒ ɛ ɔ ə ŋ ɲ ʁ ː</td><td>Noter comment se prononce un nom de famille (« LACOMBE » : /la.kɔ̃b/)</td></tr>
+<tr><td>🌳 Arbre en texte</td><td class="big">├ └ │ ─ ┬ ┐ ╰ ╭</td><td>Dessiner un petit arbre dans un mail ou une note (exemple ci-dessous)</td></tr>
+<tr><td>␣ Espaces spéciales</td><td><span class="bt">espace fine insécable</span><span class="bt">espace insécable</span><span class="bt">espace fine</span><span class="bt">tiret conditionnel</span></td><td>Elles existaient, mais invisibles : chaque bouton porte maintenant son nom</td></tr>
+</table></div>
+
+<div class="card"><h3>🌳 Arbre en texte : ce qu'on peut taper</h3>
+<div class="tree">Jean MAZAUD (1790-1852) ⚭ Marie LACOMBE
+├── Pierre MAZAUD (1815)
+│   └── Louis MAZAUD (1842) ⚭ Anne DURAND
+└── Jeanne MAZAUD (1818) † 1820</div>
+<div class="pc"><span class="p">✓ se colle dans n'importe quel mail ou message</span> · <span class="c">✗ l'alignement n'est juste qu'avec une police à chasse fixe</span></div>
+</div>
+
+<h2>4 · Les 3 aides</h2>
+<div class="grid2">
+ <div class="card"><h3>🕘 Récents</h3><p style="margin:0">Les 12 derniers signes utilisés. Ils sont gardés dans les réglages, donc ils suivent la sauvegarde.</p><div class="pc"><span class="p">✓ zéro effort</span> · <span class="c">✗ une ligne de plus</span></div></div>
+ <div class="card"><h3>⭐ Favoris</h3><p style="margin:0">Clic droit (ou appui long) sur un signe → « ⭐ Mettre en favori ». On peut les remettre dans l'ordre.</p><div class="pc"><span class="p">✓ ses signes à soi, toujours en haut</span> · <span class="c">✗ il faut les choisir une fois</span></div></div>
+ <div class="card"><h3>🔎 Chercher par le nom</h3><p style="margin:0">« marié » → ⚭ ∞ · « tiret long » → — · « livre » → ℔ ₶ · « sœur » → œ. Le nom s'affiche aussi au survol.</p><div class="pc"><span class="p">✓ plus besoin de savoir dans quelle famille chercher</span> · <span class="c">✗ les noms sont en français d'abord (traduits ensuite comme le reste)</span></div></div>
+</div>
+
+<h2>5 · ✏️ Créer sa propre famille</h2>
+<div class="grid2">
+ <div class="panel"><div class="ph">✏️ Nouvelle famille <span class="x">✕</span></div><div class="pb">
+  <div class="rowlab">Nom</div><div class="search" style="margin-top:0">📁 Mes signes des registres de Valombre</div>
+  <div class="rowlab">Les signes et les mots</div>
+  <div class="keys"><span class="k">⚭</span><span class="k">†</span><span class="k w">Vᵛᵉ</span><span class="k w">[illisible]</span><span class="k w">feu Jean</span><span class="k" style="border-style:dashed">＋</span></div>
+  <div class="foot">＋ : taper ou coller un signe, en chercher un par son nom, ou écrire un petit mot tout fait (« feu », « [rature] », « Mᵍʳ »). Glisser pour changer l'ordre.</div>
+  <div style="margin-top:8px"><span class="bt" style="background:var(--blue);color:#fff;border-color:var(--blue)">Enregistrer</span><span class="bt">⤓ Partager (fichier)</span><span class="bt">📥 Ajouter une famille reçue</span></div>
+ </div></div>
+ <div>
+  <p>Ta famille apparaît en haut du menu, sous « ✏️ Mes familles », dans le carré, le Studio et le traitement de texte. Tu peux en faire plusieurs (une par registre, par langue, par cousin…), les modifier et les supprimer avec « ↶ Annuler ».</p>
+  <p>Elle suit la sauvegarde. Pour la donner à un cousin : un petit fichier ou un code à copier, qu'il ajoute chez lui.</p>
+  <div class="pc"><span class="p">✓ tes abréviations à toi, en un clic</span> · <span class="c">✗ une fenêtre de plus, seulement si tu t'en sers</span></div>
+  <div class="note" style="margin-top:10px"><b>Ce qui n'est pas possible :</b> dessiner un <b>signe inventé</b> qui se tape comme une lettre. Un caractère doit exister dans Unicode pour s'écrire partout (mail, Word, site). Pour un signe vraiment à toi (une marque, un paraphe), le bon outil est une <b>petite image</b> : l'éditeur de dessin vectoriel existe déjà.</div>
+ </div>
+</div>
+
+<div class="note"><b>Réglages :</b> dans Réglages → « Caractères spéciaux », on peut cacher les familles qu'on n'utilise jamais. <b>Mode simple</b> : les 4 familles les plus utiles. <b>⚙️ Réglages avancés ▸</b> : tout, y compris les tableaux Unicode.</div>
+<p class="muted" style="font-size:13px">Tous ces signes sont des caractères Unicode standards : rien à installer, aucun composant ajouté.</p>
+</div></body></html>
