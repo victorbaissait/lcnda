@@ -100,12 +100,23 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid 
 <tr><th>Format</th><th>Créer</th><th>Ouvrir</th><th>À savoir</th></tr>
 <tr><td>ZIP</td><td><span class="ok">✓</span> simple · <span class="nw">＋</span> niveaux, mot de passe AES-256, parties</td><td><span class="ok">✓</span> · <span class="nw">＋</span> mot de passe, parties</td><td>s'ouvre partout (Windows, Mac, téléphones). Bibliothèque zip.js (BSD).</td></tr>
 <tr><td>7z</td><td><span class="nw">＋</span> avec mot de passe, noms chiffrés, parties</td><td><span class="nw">＋</span></td><td>le plus petit ; il faut un logiciel d'archives pour l'ouvrir (7-Zip, Keka… gratuits). 7-Zip (LGPL).</td></tr>
-<tr><td>TAR, TAR.GZ, TAR.XZ</td><td><span class="nw">＋</span></td><td><span class="nw">＋</span></td><td>courant sur Mac et Linux ; pas de mot de passe.</td></tr>
-<tr><td>GZ, BZ2, XZ, ZST (un fichier)</td><td>—</td><td><span class="nw">＋</span></td><td>lecture seulement.</td></tr>
+<tr><td>TAR (sans compression)</td><td><span class="nw">＋</span></td><td><span class="nw">＋</span></td><td>réunit sans compresser ; la base des formats ci-dessous.</td></tr>
+<tr><td>TAR.GZ (gzip)</td><td><span class="nw">＋</span></td><td><span class="nw">＋</span></td><td>le plus répandu sur Mac et Linux, rapide.</td></tr>
+<tr><td>TAR.BZ2 (bzip2)</td><td><span class="nw">＋</span></td><td><span class="nw">＋</span></td><td>un peu plus petit que gzip, plus lent.</td></tr>
+<tr><td>TAR.XZ (LZMA2)</td><td><span class="nw">＋</span></td><td><span class="nw">＋</span></td><td>très petit (comme le 7z), lent à faire, rapide à ouvrir.</td></tr>
+<tr><td>TAR.ZST (Zstandard)</td><td><span class="nw">＋</span></td><td><span class="nw">＋</span></td><td>moderne : presque aussi petit que xz et bien plus rapide.</td></tr>
+<tr><td>TAR.LZ4</td><td><span class="nw">＋</span></td><td><span class="nw">＋</span></td><td>le plus rapide de tous, compresse peu.</td></tr>
+<tr><td>TAR.LZ (lzip), TAR.LZMA, TAR.Z (compress)</td><td><span class="nw">＋</span></td><td><span class="nw">＋</span></td><td>formats plus rares, pour qui en a besoin (réglages avancés).</td></tr>
+<tr><td>CPIO, AR, XAR, SHAR</td><td><span class="nw">＋</span> (avancé)</td><td><span class="nw">＋</span></td><td>formats techniques (Unix, paquets) ; proposés dans les réglages avancés seulement.</td></tr>
+<tr><td>ISO (image de disque)</td><td><span class="nw">＋</span></td><td><span class="nw">＋</span></td><td>pour graver un CD / DVD d'archives familiales.</td></tr>
+<tr><td>WARC</td><td><span class="nw">＋</span> (avancé)</td><td><span class="nw">＋</span></td><td>le format des archives du Web (bibliothèques, archivistes).</td></tr>
+<tr><td>GZ, BZ2, XZ, ZST, LZ4, LZ (un seul fichier)</td><td><span class="nw">＋</span></td><td><span class="nw">＋</span></td><td>compresser un seul gros fichier sans le mettre dans une archive.</td></tr>
+<tr><td>CAB, LHA / LZH, DEB, RPM</td><td>—</td><td><span class="nw">＋</span></td><td>ouverture seulement (vieux formats Windows / japonais, paquets Linux).</td></tr>
 <tr><td>RAR</td><td><span class="no">✗</span></td><td><span class="nw">＋</span> (la plupart)</td><td><b>Créer un RAR est impossible en libre</b> : le format est propriétaire (seul WinRAR, payant, sait en faire). On sait les <b>ouvrir</b> grâce à libarchive (BSD). L'appli propose ZIP ou 7z à la place.</td></tr>
-<tr><td>ISO, CAB, DMG…</td><td>—</td><td>selon le cas</td><td>quand libarchive sait les lire ; sinon un message clair, jamais une erreur muette.</td></tr>
+<tr><td>DMG (Mac), ARJ, ACE, WIM…</td><td><span class="no">✗</span></td><td><span class="no">✗</span></td><td>pas de lecteur libre intégrable (ou format propriétaire) : message clair, et le logiciel libre à utiliser à la place (7-Zip, Keka…).</td></tr>
 </table></div>
 
+<p class="muted">Bibliothèques libres : zip.js (BSD) pour le ZIP chiffré et en parties ; libarchive (BSD) pour presque tout le reste ; 7-Zip (LGPL) pour le 7z avec mot de passe. En mode simple : ZIP, 7z, TAR.GZ, TAR.XZ, TAR.ZST, ISO ; le reste dans « ⚙️ Réglages avancés », chacun avec sa phrase d'explication.</p>
 <h2>5 · Les règles</h2>
 <ul>
  <li>📤 <b>Partager</b> : comme tout partage — pas de 🔒 confidentiel, ni de personne vivante, et le nombre laissé de côté est affiché. 👤 <b>Moi</b> : tout, comme une sauvegarde.</li>
