@@ -8,7 +8,8 @@
  *  - 🔎 Pièce d'enquête avec un coût : « 💶 Ajouter au budget » (budgetChip) ; la ligne du budget a « ↗ » vers l'enquête (app-listes.js)
  *  - ⚖️ Dossier d'héritiers ↔ 📜 actes anciens de la même personne : une ligne, seulement quand il y a quelque chose (succCase, succAct)
  *  - 📚 Projet « Enquête » de l'Atelier : « 🔎 Il y a aussi une enquête … : Relier / Non merci » (atelierBanner, une fois par projet)
- *  - 🤔 Hypothèses : « Montrée aussi dans… » et « ✅ Ouvrir un dossier de preuve » (hypoSlot) ; le dossier dit d'où il vient (proofSlot)
+ *  - 🤔 Hypothèses : « Montrée aussi dans… » et « ✅ Ouvrir un dossier de preuve » (hypoSlot) ; le dossier dit d'où il vient (proofSlot) ;
+ *    « 🤔 Voir aussi » (hypoAlso) : le même calcul dans le bloc « 🎲 Hypothèses en % », le tableau « pour / contre », le champ de fiche, l'enquête photo
  *  - 📇 Modèles 🚗 / 🔎 / 📅 de l'éditeur de listes : le vrai outil d'abord (templateGate) ; « 📤 Copier dans… » (recordsCopy)
  *  - 👤 Champs libres « Qui / Personne / Témoin » : « C'est peut-être … ? Relier / Non, texte libre » (le texte libre reste possible)
  * API : window.LCNDA_EXT.liensOutils. Essai : tests/test-harmo-liens.js
@@ -232,7 +233,7 @@
         slot.dataset.lioDone = '1';
         let r; try { r = await get('lio_hypo', {hypothesis_id: h.id}); } catch (_) { return; }
         if (!slot.isConnected) return;
-        const places = (r.places || []).map(x => `${openBtn(x.kind, x.id, `${KIND[x.kind]?.[0] || '🔗'} ${x.kind === 'person' ? T('fiche de {p}', {p: x.title}) : x.kind === 'board' ? T('tableau « {t} »', {t: short(x.title, 40)}) : x.kind === 'investigation' ? T('enquête « {t} »', {t: short(x.title, 40)}) : short(x.title, 50)}`)}`);
+        const places = (r.places || []).map(placeBtn);
         const chosen = (d.options || []).find(o => o.chosen);
         const proof = r.proof ? `<p class="lio-line">🔬 ${esc(T('Dossier de preuve'))} ${openBtn('proof', r.proof.id, short(r.proof.title, 60))}</p>`
             : chosen && !ro() && !d.person?.locked ? `<p class="lio-line"><button type="button" class="button small" data-lio-hproof="${Number(h.id)}">✅ ${esc(T('Ouvrir un dossier de preuve sur « {x} »', {x: short(chosen.label, 50)}))}</button> <small class="muted">${esc(T('La question, la réponse retenue et ses preuves y sont reprises ; l’hypothèse reste ici.'))}</small></p>` : '';
@@ -245,6 +246,31 @@
                 delete slot.dataset.lioDone; fillHypo(h, d);
             } catch (e2) { err(e2); e.currentTarget.disabled = false; }
         });
+    }
+    /** un endroit qui pèse des hypothèses : « ↗ 🔎 enquête « … » » */
+    function placeBtn(x) { return openBtn(x.kind, x.id, `${KIND[x.kind]?.[0] || '🔗'} ${x.kind === 'person' ? T('fiche de {p}', {p: x.title}) : x.kind === 'board' ? T('tableau « {t} »', {t: short(x.title, 40)}) : x.kind === 'investigation' ? T('enquête « {t} »', {t: short(x.title, 40)}) : short(x.title, 50)}`); }
+    /**
+     * « 🤔 Voir aussi » : le même calcul que « Montrée aussi dans » (lio_hypo_also, lib/liens_outils.php), dans les autres endroits qui
+     * pèsent des hypothèses pour une personne : bloc « 🎲 Hypothèses en % », tableau « pour / contre », champ de fiche, enquête photo.
+     * q : {person_id | investigation_id | board_id | photo_id} (l'endroit où l'on est n'est pas redonné). Rien quand il n'y a rien.
+     * Rend un emplacement vide (rempli juste après) ; fillHypoAlso(el, q) le remplit tout de suite.
+     */
+    const ALSO = new Map(); // une réponse par endroit, le temps d'un affichage (les blocs se redessinent souvent)
+    function hypoAlso(q = {}) {
+        const key = ['person_id', 'investigation_id', 'board_id', 'photo_id'].map(k => `${k}=${Number(q[k]) || 0}`).join('&');
+        if (!/=[1-9]/.test(key)) return '';
+        const fill = () => { const els = document.querySelectorAll(`[data-lio-also="${CSS.escape(key)}"]:not([data-lio-done])`); els.forEach(el => fillHypoAlso(el, q)); return els.length; };
+        later(() => { if (!fill()) setTimeout(() => { if (!fill()) setTimeout(fill, 1200); }, 300); }); // posé un peu plus tard (après un chargement) : on repasse
+        return `<div class="lio-also" data-lio-also="${esc(key)}"></div>`;
+    }
+    async function fillHypoAlso(el, q = {}) {
+        if (!el || el.dataset.lioDone) return; el.dataset.lioDone = '1';
+        const key = el.dataset.lioAlso || JSON.stringify(q), hit = ALSO.get(key);
+        let r = hit && Date.now() - hit.at < 15000 ? hit.r : null;
+        if (!r) { try { r = await get('lio_hypo_also', Object.fromEntries(Object.entries(q).filter(([k, v]) => ['person_id', 'investigation_id', 'board_id', 'photo_id'].includes(k) && Number(v) > 0))); } catch (_) { return; } ALSO.set(key, {r, at: Date.now()}); }
+        if (!el.isConnected) return;
+        const places = (r.places || []).map(placeBtn);
+        el.innerHTML = places.length ? `<p class="lio-line">🤔 ${esc(T('Voir aussi :'))} ${places.join(' · ')}</p>` : '';
     }
     /** dans un dossier de preuve venu d'une hypothèse : d'où il vient */
     async function proofSlot(box, caseId) {
@@ -344,5 +370,5 @@
         return null;
     });
 
-    ext.liensOutils = {open: openTarget, noteMenuItems, decorateNotes, pisteAutoHtml, budgetChip, succCase, succAct, atelierBanner, hypoSlot, proofSlot, templateGate, recordsCopy, listKind, _who: whoCheck};
+    ext.liensOutils = {open: openTarget, noteMenuItems, decorateNotes, pisteAutoHtml, budgetChip, succCase, succAct, atelierBanner, hypoSlot, hypoAlso, fillHypoAlso, proofSlot, templateGate, recordsCopy, listKind, _who: whoCheck};
 })();

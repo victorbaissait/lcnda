@@ -232,9 +232,11 @@ abbr.h-fx-txabbr { text-decoration: underline dotted var(--blue); cursor: help; 
             }); },
         readValue: box => (box.querySelector('[data-fx-hlist]') ? hypsOf(hypRead(box)) : undefined),
         isEmpty: (f, v) => !hypsOf(v).length,
-        renderHtml: (f, v) => { const l = hypsOf(v); if (!l.length) return ''; const C = CERT();
+        renderHtml: (f, v, ctx) => { const l = hypsOf(v); if (!l.length) return ''; const C = CERT();
+            // 🤔 Voir aussi : sur une fiche de personne, les autres endroits qui pèsent des hypothèses pour elle (app-liens-outils.js ; rien s'il n'y a rien)
+            const pid = Number(ctx?.detail?.person?.id) || 0, also = pid ? (window.LCNDA_EXT?.liensOutils?.hypoAlso?.({person_id: pid}) || '') : '';
             return `<ol class="h-fx-hyps">${l.map(h => { const s = solid(h), c = C[h.cert] || CERT0.tocheck, col = (list, t) => `<div class="h-fx-hcol"><h4>${t}</h4><ul>${list.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="muted">—</li>'}</ul></div>`;
-                return `<li class="h-fx-hyp"><div class="h-fx-hyphead"><b>🧪 ${esc(h.h || T('Hypothèse'))}</b><span class="ui-badge is-${esc(c[1])}">${esc(c[2] || '')} ${esc(T(c[0]))}</span></div>${s ? `<p class="h-fx-hsol is-${s[0]}">${esc(T('Solidité de la preuve : {s}', {s: s[1]}))}</p>` : ''}<div class="h-fx-c2">${col(h.pro, '👍 ' + esc(T('Pour')))}${col(h.con, '👎 ' + esc(T('Contre')))}</div></li>`; }).join('')}</ol>`; },
+                return `<li class="h-fx-hyp"><div class="h-fx-hyphead"><b>🧪 ${esc(h.h || T('Hypothèse'))}</b><span class="ui-badge is-${esc(c[1])}">${esc(c[2] || '')} ${esc(T(c[0]))}</span></div>${s ? `<p class="h-fx-hsol is-${s[0]}">${esc(T('Solidité de la preuve : {s}', {s: s[1]}))}</p>` : ''}<div class="h-fx-c2">${col(h.pro, '👍 ' + esc(T('Pour')))}${col(h.con, '👎 ' + esc(T('Contre')))}</div></li>`; }).join('')}</ol>${also}`; },
         toText: (f, v) => hypsOf(v).map(h => `🧪 ${h.h} (${T((CERT()[h.cert] || CERT0.tocheck)[0])})${h.pro.length ? ` — ${T('Pour')} : ${h.pro.join(', ')}` : ''}${h.con.length ? ` — ${T('Contre')} : ${h.con.join(', ')}` : ''}`).join(' ; ')});
 
     /* ═════════ 30 ▦ Code QR imprimable vers la fiche (le générateur de l'app : rien n'est envoyé en ligne) ═════════ */

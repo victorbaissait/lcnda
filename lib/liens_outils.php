@@ -15,7 +15,7 @@ declare(strict_types=1);
  *  - 📇 liste faite avec un modèle 🚗 / 🔎 / 📅 → 📤 copie dans les Circuits, Enquêtes, Visites aux archives
  *  - 👤 nom tapé dans un champ libre « Personne / Qui / Témoin » → « C'est peut-être … ? » (choix retenu)
  *
- * GET  : lio_links {src, keys}, lio_succ {case_id|act_id}, lio_atelier {project_id}, lio_hypo {hypothesis_id}, lio_name {q}
+ * GET  : lio_links {src, keys}, lio_succ {case_id|act_id}, lio_atelier {project_id}, lio_hypo {hypothesis_id}, lio_hypo_also {person_id|investigation_id|board_id|photo_id}, lio_name {q}
  * POST : lio_note_to, lio_auto_keep, lio_budget_add, lio_atelier_choice, lio_hypo_proof, lio_list_copy, lio_name_choice, lio_undo
  */
 
@@ -451,6 +451,106 @@ function lio_atelier_choice(PDO $pdo, array $d): array
 
 /* ═════════════ 🤔 hypothèses : « Montrée aussi dans… » et ✅ dossier de preuve ═════════════ */
 
+/**
+ * Le calcul commun : les endroits qui pèsent des hypothèses pour la personne $pid.
+ * $titles : textes d'hypothèses à rapprocher (même question) ; $skip : « sorte:id » à ne pas redonner (l'endroit où l'on est) ;
+ * $allHyp : toutes les 🤔 hypothèses de la personne (sinon seulement celles dont le titre ressemble à un des $titles).
+ * Utilisé par lio_hypo (la fenêtre « 🤔 Hypothèses à comparer ») et lio_hypo_also (« 🤔 Voir aussi » des autres endroits).
+ */
+function lio_hypo_places(PDO $pdo, int $pid, array $titles, array $skip = [], bool $allHyp = false): array
+{
+    $places = []; $skip = array_flip($skip);
+    $add = static function (string $k, int $id, string $title) use (&$places, $skip): void {
+        if ($id > 0 && !isset($skip[$k . ':' . $id])) { foreach ($places as $p) { if ($p['kind'] === $k && $p['id'] === $id) { return; } } $places[] = ['kind' => $k, 'id' => $id, 'title' => $title]; }
+    };
+    $folds = array_values(array_filter(array_map(static fn($t) => lio_fold((string) $t), $titles), static fn($f) => $f !== ''));
+    if ($pid >= 0 && !isset(lio_hidden_people($pdo)[$pid])) { // (une hypothèse sans personne : seulement les autres hypothèses de même titre)
+        // 🔎 enquêtes de la personne avec un bloc « 🎲 Hypothèses en % » rempli
+        if (lio_table($pdo, 'investigation_extras')) {
+            $s = $pdo->prepare("SELECT v.id, v.title FROM investigations v JOIN investigation_extras x ON x.investigation_id=v.id WHERE v.person_id=? AND x.perso LIKE '%\"hypo\":[{%' ORDER BY v.updated_at DESC LIMIT 5");
+            $s->execute([$pid]);
+            foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $add('investigation', (int) $r['id'], (string) $r['title']); }
+            $s->closeCursor();
+        }
+        // 🗂 tableaux de la personne (ou de ses enquêtes) avec des fiches « hypothèse » ou les colonnes « 👍 pour / 👎 contre »
+        if (lio_table($pdo, 'boards')) {
+            $s = $pdo->prepare("SELECT id, title FROM boards WHERE (data_json LIKE '%\"hyp\":%' OR data_json LIKE '%\"side\":\"pour\"%') AND ((owner_type='person' AND owner_id=?) OR (owner_type='investigation' AND owner_id IN (SELECT id FROM investigations WHERE person_id=?))) ORDER BY updated_at DESC LIMIT 5");
+            $s->execute([$pid, $pid]);
+            foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $add('board', (int) $r['id'], (string) $r['title'] ?: 'Tableau'); }
+            $s->closeCursor();
+        }
+        // 👤 la fiche : un bloc personnalisé « Hypothèses » rempli
+        if ($pid > 0 && lio_table($pdo, 'custom_block_entries') && lio_table($pdo, 'custom_block_defs')) {
+            $s = $pdo->prepare("SELECT 1 FROM custom_block_entries e JOIN custom_block_defs d ON d.id=e.block_id WHERE e.person_id=? AND (d.fields_json LIKE '%hypoth%' OR d.name LIKE '%ypoth%') LIMIT 1");
+            try { $s->execute([$pid]); if ($s->fetchColumn()) { $add('person', $pid, lio_person_name($pdo, $pid)); } } catch (Throwable $_) {}
+            $s->closeCursor();
+        }
+        // 🤔 les hypothèses de la même personne (sur la même question : titre voisin ; ou toutes)
+        if (lio_table($pdo, 'hypotheses')) {
+            $s = $pdo->prepare('SELECT id, title FROM hypotheses WHERE person_id=? ORDER BY id DESC LIMIT 50'); $s->execute([$pid]);
+            $n = 0;
+            foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $f = lio_fold((string) $r['title']); $near = false;
+                foreach ($folds as $t) { if ($f !== '' && ($f === $t || (mb_strlen($f) >= 8 && str_contains($t, $f)) || (mb_strlen($t) >= 8 && str_contains($f, $t)))) { $near = true; break; } }
+                if ($near || ($allHyp && $n < 5)) { $add('hypothesis', (int) $r['id'], (string) $r['title']); $n++; }
+            }
+            $s->closeCursor();
+        }
+    }
+    // 📷 enquêtes photo (non privées) dont une hypothèse porte le même texte
+    if ($folds && lio_table($pdo, 'photo_inquiry_hypotheses')) {
+        foreach ($pdo->query("SELECT h.label, i.id, i.title FROM photo_inquiry_hypotheses h JOIN photo_inquiries i ON i.id=h.inquiry_id WHERE COALESCE(i.is_private,0)=0 LIMIT 2000")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if (in_array(lio_fold((string) $r['label']), $folds, true)) { $add('photo', (int) $r['id'], (string) $r['title']); }
+        }
+    }
+    return $places;
+}
+
+/**
+ * GET lio_hypo_also {person_id | investigation_id | board_id | photo_id, titles?} : « 🤔 Voir aussi » — le même calcul que la fenêtre
+ * « 🤔 Hypothèses à comparer », pour les autres endroits qui pèsent des hypothèses (bloc « 🎲 Hypothèses en % », tableau « pour / contre »,
+ * champ de fiche, enquête photo). L'endroit où l'on est n'est pas redonné ; personne confidentielle (ou vivante en consultation) : rien.
+ */
+function lio_hypo_also(PDO $pdo, array $q): array
+{
+    $pids = []; $skip = [];
+    $titles = array_slice(array_filter(array_map('strval', (array) ($q['titles'] ?? [])), static fn($t) => trim($t) !== ''), 0, 30);
+    $invPerson = static function (int $inv) use ($pdo): int {
+        if ($inv <= 0 || !lio_table($pdo, 'investigations')) { return 0; }
+        $s = $pdo->prepare('SELECT person_id FROM investigations WHERE id=?'); $s->execute([$inv]); $p = (int) $s->fetchColumn(); $s->closeCursor(); return $p;
+    };
+    if ($id = safe_int($q['person_id'] ?? 0)) { $pids[] = $id; $skip[] = 'person:' . $id; }
+    if ($id = safe_int($q['investigation_id'] ?? 0)) { $pids[] = $invPerson($id); $skip[] = 'investigation:' . $id; }
+    if (($id = safe_int($q['board_id'] ?? 0)) && lio_table($pdo, 'boards')) {
+        $skip[] = 'board:' . $id;
+        $s = $pdo->prepare('SELECT owner_type, owner_id FROM boards WHERE id=?'); $s->execute([$id]); $b = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
+        if ($b && $b['owner_type'] === 'person') { $pids[] = (int) $b['owner_id']; }
+        elseif ($b && $b['owner_type'] === 'investigation') { $pids[] = $invPerson((int) $b['owner_id']); }
+    }
+    if (($id = safe_int($q['photo_id'] ?? 0)) && lio_table($pdo, 'photo_inquiries')) {
+        $skip[] = 'photo:' . $id;
+        $s = $pdo->prepare('SELECT COALESCE(is_private,0) FROM photo_inquiries WHERE id=?'); $s->execute([$id]); $priv = $s->fetchColumn(); $s->closeCursor();
+        if ($priv === false || (int) $priv === 1) { return ['places' => []]; }
+        if (lio_table($pdo, 'photo_inquiry_hypotheses')) {
+            $s = $pdo->prepare('SELECT label FROM photo_inquiry_hypotheses WHERE inquiry_id=? LIMIT 30'); $s->execute([$id]);
+            $titles = array_merge($titles, array_map('strval', $s->fetchAll(PDO::FETCH_COLUMN))); $s->closeCursor();
+        }
+        if (lio_table($pdo, 'photo_inquiry_links')) {
+            $s = $pdo->prepare("SELECT kind, ref_id FROM photo_inquiry_links WHERE inquiry_id=? AND kind IN ('person','investigation') ORDER BY id LIMIT 6"); $s->execute([$id]);
+            $links = $s->fetchAll(PDO::FETCH_ASSOC); $s->closeCursor();
+            foreach ($links as $l) { $pids[] = $l['kind'] === 'person' ? (int) $l['ref_id'] : $invPerson((int) $l['ref_id']); }
+        }
+    }
+    $pids = array_values(array_unique(array_filter($pids)));
+    $hidden = lio_hidden_people($pdo);
+    foreach ($pids as $pid) { if (isset($hidden[$pid])) { return ['places' => []]; } } // une personne qu'on ne montre pas : rien
+    $places = [];
+    foreach (array_slice($pids ?: [-1], 0, 3) as $pid) {
+        foreach (lio_hypo_places($pdo, $pid, $titles, $skip, true) as $p) { $places[$p['kind'] . ':' . $p['id']] = $p; }
+    }
+    return ['places' => array_slice(array_values($places), 0, 10)];
+}
+
 /** GET lio_hypo {hypothesis_id} : les autres endroits qui parlent d'hypothèses pour la même personne + le dossier de preuve déjà ouvert */
 function lio_hypo(PDO $pdo, array $q): array
 {
@@ -461,41 +561,7 @@ function lio_hypo(PDO $pdo, array $q): array
     if (!$h) { return ['places' => []]; }
     $pid = (int) $h['person_id'];
     if (isset(lio_hidden_people($pdo)[$pid])) { return ['places' => []]; }
-    $places = [];
-    // 🔎 enquêtes de la personne avec un bloc « 🎲 Hypothèses en % » rempli
-    if (lio_table($pdo, 'investigation_extras')) {
-        $s = $pdo->prepare("SELECT v.id, v.title FROM investigations v JOIN investigation_extras x ON x.investigation_id=v.id WHERE v.person_id=? AND x.perso LIKE '%\"hypo\":[{%' ORDER BY v.updated_at DESC LIMIT 5");
-        $s->execute([$pid]);
-        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $places[] = ['kind' => 'investigation', 'id' => (int) $r['id'], 'title' => (string) $r['title']]; }
-        $s->closeCursor();
-    }
-    // 🗂 tableaux de la personne (ou de ses enquêtes) avec des fiches « hypothèse »
-    if (lio_table($pdo, 'boards')) {
-        $s = $pdo->prepare("SELECT id, title FROM boards WHERE data_json LIKE '%\"hyp\":%' AND ((owner_type='person' AND owner_id=?) OR (owner_type='investigation' AND owner_id IN (SELECT id FROM investigations WHERE person_id=?))) ORDER BY updated_at DESC LIMIT 5");
-        $s->execute([$pid, $pid]);
-        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $places[] = ['kind' => 'board', 'id' => (int) $r['id'], 'title' => (string) $r['title'] ?: 'Tableau']; }
-        $s->closeCursor();
-    }
-    // 👤 la fiche : un bloc personnalisé « Hypothèses » rempli
-    if (lio_table($pdo, 'custom_block_entries') && lio_table($pdo, 'custom_block_defs')) {
-        $s = $pdo->prepare("SELECT 1 FROM custom_block_entries e JOIN custom_block_defs d ON d.id=e.block_id WHERE e.person_id=? AND (d.fields_json LIKE '%hypoth%' OR d.name LIKE '%ypoth%') LIMIT 1");
-        try { $s->execute([$pid]); if ($s->fetchColumn()) { $places[] = ['kind' => 'person', 'id' => $pid, 'title' => lio_person_name($pdo, $pid)]; } } catch (Throwable $_) {}
-        $s->closeCursor();
-    }
-    // 🤔 les autres hypothèses de la même personne sur la même question (titre voisin)
-    $t = lio_fold((string) $h['title']);
-    $s = $pdo->prepare('SELECT id, title FROM hypotheses WHERE person_id=? AND id<>? ORDER BY id DESC LIMIT 50'); $s->execute([$pid, $hid]);
-    foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
-        $f = lio_fold((string) $r['title']);
-        if ($t !== '' && $f !== '' && ($f === $t || (mb_strlen($f) >= 8 && str_contains($t, $f)) || (mb_strlen($t) >= 8 && str_contains($f, $t)))) { $places[] = ['kind' => 'hypothesis', 'id' => (int) $r['id'], 'title' => (string) $r['title']]; }
-    }
-    $s->closeCursor();
-    // 📷 enquêtes photo (non privées) dont une hypothèse porte le même texte
-    if (lio_table($pdo, 'photo_inquiry_hypotheses') && $t !== '') {
-        foreach ($pdo->query("SELECT h.label, i.id, i.title FROM photo_inquiry_hypotheses h JOIN photo_inquiries i ON i.id=h.inquiry_id WHERE COALESCE(i.is_private,0)=0 LIMIT 2000")->fetchAll(PDO::FETCH_ASSOC) as $r) {
-            if (lio_fold((string) $r['label']) === $t) { $places[] = ['kind' => 'photo', 'id' => (int) $r['id'], 'title' => (string) $r['title']]; }
-        }
-    }
+    $places = lio_hypo_places($pdo, $pid, [(string) $h['title']], ['hypothesis:' . $hid], false);
     $proof = null;
     if ($l = lio_find($pdo, 'hypothesis', (string) $hid, 'proof')) {
         $pt = lio_title($pdo, 'proof', (int) $l['dst_id']);
@@ -723,6 +789,7 @@ function lio_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): never
                 'lio_succ' => lio_succ($pdo, $_GET),
                 'lio_atelier' => lio_atelier($pdo, $_GET),
                 'lio_hypo' => lio_hypo($pdo, $_GET),
+                'lio_hypo_also' => lio_hypo_also($pdo, $_GET),
                 'lio_from_proof' => lio_from_proof($pdo, $_GET),
                 'lio_list_info' => lio_list_info($pdo, $_GET),
                 'lio_name' => lio_name($pdo, $_GET),

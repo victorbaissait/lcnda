@@ -270,11 +270,16 @@
             const tools = o.ro || o.plain ? '' : `<span class="enq-k-part-tools">${p.kind === 'text' ? `<button type="button" class="icon-action icon-edit" data-enq-ctext="${esc(ref)}" title="${esc(T('Écrire ici'))}" aria-label="${esc(T('Écrire ici'))}">✎</button>` : ''}${mini(`data-enq-k-part-ren="${esc(p.id)}"`, '🏷', T('Renommer'))}${i ? mini(`data-enq-k-part-up="${esc(p.id)}"`, '↑', T('Plus haut')) : ''}${i < parts.length - 1 ? mini(`data-enq-k-part-down="${esc(p.id)}"`, '↓', T('Plus bas')) : ''}${mini(`data-enq-k-part-del="${esc(p.id)}"`, '×', T('Retirer'))}</span>`;
             return `<section class="enq-k-part" data-enq-k-part="${esc(p.id)}" data-enq-cbody="${esc(ref)}"><div class="enq-k-part-h"><h4>${esc(p.icon || k[0])} ${esc(p.title || T(k[1]))}</h4>${tools}</div><div class="enq-k-part-b">${H.body(p, o, ref)}</div></section>`; }).join('')}</div>${add}`;
     }
+    /** 🎲 « Hypothèses en % » fait à partir du bloc de l'enquête (heritage-modeles-blocs.js, EXISTING_PARTS) : « 🤔 Voir aussi » comme le bloc d'origine */
+    function hypoAlsoOf(c, o, H) {
+        if (o.plain || H.host !== 'enquete' || c.icon !== '🎲' || !/hypoth/i.test(String(c.title || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) return '';
+        const inv = Number(H.invId?.() || 0); return inv ? (ext.liensOutils?.hypoAlso?.({investigation_id: inv}) || '') : '';
+    }
     /** le corps d'un cadre (ou d'une partie) d'une de ces sortes ; o : {ro, plain} */
     function body(c, o, H, ref = c.id) {
         const h = {...H, body: (p, oo, r) => (KINDS[p.kind] ? body(p, oo, H, r) : H.oldBody(p, oo))};
         switch (c.kind) {
-            case 'table': return tableHtml(c, o, h, ref);
+            case 'table': return tableHtml(c, o, h, ref) + hypoAlsoOf(c, o, H);
             case 'fields': return fieldsHtml(c, o, h, ref);
             case 'timeline': return timelineHtml(c, o, h);
             case 'gallery': return galleryHtml(c, o, h);

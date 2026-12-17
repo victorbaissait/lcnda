@@ -1784,9 +1784,10 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         toastRegion.classList.toggle('is-lifted',lift>0);
         // posé au-dessus du pied, le message couvre le bas de la liste de la colonne : la liste gagne autant de place en bas (padding et
         // scroll-padding), pour que son dernier élément puisse toujours défiler au-dessus du message (survolé, il ne s’en va pas)
+        // (classe « has-msg-cover », sans « toast » dans son nom : ce qui a « toast » dans sa classe est un message, qu'on peut fermer ou retirer)
         const side=document.getElementById('sidebar-content');let cover=0;
         if(side&&footLift){const a=side.getBoundingClientRect(),t=toastRegion.getBoundingClientRect();if(a.width&&t.height&&a.left<t.right&&a.right>t.left&&t.top<a.bottom&&t.bottom>a.top)cover=Math.round(a.bottom-t.top+8);}
-        if(side){if(cover>0){side.style.setProperty('--toast-cover',cover+'px');side.classList.add('has-toast-cover');}else if(side.classList.contains('has-toast-cover')){side.classList.remove('has-toast-cover');side.style.removeProperty('--toast-cover');}}
+        if(side){if(cover>0){side.style.setProperty('--toast-cover',cover+'px');side.classList.add('has-msg-cover');}else if(side.classList.contains('has-msg-cover')){side.classList.remove('has-msg-cover');side.style.removeProperty('--toast-cover');}}
         if(lift)toastRegion.style.setProperty('--toast-lift',lift+'px');else toastRegion.style.removeProperty('--toast-lift');
     }
     window.addEventListener('resize',()=>{if(toastRegion?.children.length)liftToastSoon();});
@@ -2063,10 +2064,15 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         css.push('body{margin:0;background:#fff;color:#000}.no-export,.graph-export-toolbar,.stats-year-filter{display:none!important}.stats-stage,.tree-stage{height:auto!important;overflow:visible!important}.tree-scale-content{position:relative!important;left:0!important;top:0!important;transform:none!important}.tree,.special-diagram,.distribution-diagram{margin:0 auto}');
         return css.join('\n');
     }
-    function cloneGraphForExport(){
+    /** 🧩 l'arbre a un fond du catalogue commun (design des arbres, app-fond-partout.js) : la case « Sans le fond » est proposée */
+    function graphHasFond(root=graphExportTarget()){return !!root&&(!!root.matches?.('.td-on[data-td-fond]')||!!root.querySelector?.('.td-on[data-td-fond]'));}
+    /** « Sans le fond (moins d’encre) » : dans la copie, le motif du fond laisse la place à du blanc */
+    function graphNoFond(clone){[clone,...clone.querySelectorAll('[data-td-fond]')].forEach(n=>{if(n.dataset?.tdFond!=null)n.style.setProperty('--td-bg','#ffffff');});return clone;}
+    function cloneGraphForExport({nobg=false}={}){
         const target=graphExportTarget();
         if(!target)throw new Error('Aucun graphique à exporter.');
         const clone=target.cloneNode(true);
+        if(nobg)graphNoFond(clone);
         clone.querySelectorAll('.no-export,.graph-export-toolbar,script').forEach(node=>node.remove());
         absoluteMediaSources(clone);
         return clone;
@@ -2074,16 +2080,16 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     /* K13 🖨 : une seule fenêtre « Imprimer » (aperçu, format, ce qu'on inclut — app-actions.js) ; l'écran affiché garde ses règles d'impression */
     function printScreen(title='',o={}){const UI=window.LCNDA_UI;if(!UI?.printPage)return window.print();const t=title||($('#workspace .page-header h1, #workspace .page-header h2, #workspace h1, #workspace h2')?.textContent||'').replace(/\s+/g,' ').trim()||'L’écran affiché';return UI.printPage(t,o);}
     function personPrintTitle(){const n=($('#workspace .person-hero h1, #workspace .person-hero h2, #workspace h1, #workspace h2')?.textContent||'').replace(/\s+/g,' ').trim();return n?i18n('Fiche de {nm}',{nm:n}):i18n('La fiche');}
-    function printGraphExport(asPdf=false){
-        const clone=cloneGraphForExport();
+    function printGraphExport(asPdf=false,{nobg=false}={}){
+        const clone=cloneGraphForExport({nobg});
         const title=escapeHtml(graphExportTitle());
         const doc=`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${graphExportCss()}@page{margin:12mm}</style></head><body><main class="graph-print-page">${clone.outerHTML}</main></body></html>`;
         // K13 : dans la fenêtre d'export (E3), « Imprimer » imprime tout de suite, sans ouvrir d'onglet
         if(window.LCNDA_UI?.printDocument)window.LCNDA_UI.printDocument(doc);else{const win=window.open('','_blank','width=1100,height=800');if(!win){toast('Fenêtre d’impression bloquée par le navigateur.','error');return;}win.document.write(doc.replace('</body>','<script>window.onload=()=>setTimeout(()=>window.print(),150);<\/script></body>'));win.document.close();}
         if(asPdf)toast('Dans la fenêtre d’impression, choisis “Enregistrer en PDF”.');
     }
-    async function graphCanvas(format='png',scale=1){
-        const clone=cloneGraphForExport();
+    async function graphCanvas(format='png',scale=1,{nobg=false}={}){
+        const clone=cloneGraphForExport({nobg});
         const target=graphExportTarget();
         const rect=target.getBoundingClientRect();
         const width=Math.min(14000,Math.max(640,Math.ceil(target.scrollWidth||rect.width||1000)));
@@ -2108,8 +2114,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             URL.revokeObjectURL(url);
         }
     }
-    async function exportGraphImage(format,{filename='',quality=96,saveCopy=false}={}){
-        const canvas=await graphCanvas(format,Math.max(0.5,Math.min(6,(Number(quality)||96)/96)));
+    async function exportGraphImage(format,{filename='',quality=96,saveCopy=false,nobg=false}={}){
+        const canvas=await graphCanvas(format,Math.max(0.5,Math.min(6,(Number(quality)||96)/96)),{nobg});
         const mime=format==='jpeg'?'image/jpeg':'image/png';
         const name=filename||`${safeExportFilename(graphExportTitle())}.${format==='jpeg'?'jpg':'png'}`;
         const blob=await new Promise(res=>canvas.toBlob(res,mime,.92));
@@ -2138,9 +2144,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         return graphImageOk;
     }
     /** ✒ SVG : le graphique tel qu'il est à l'écran, dans un dessin SVG (le même que pour les images PNG et JPG) */
-    function exportGraphSvg({filename=''}={}){
+    function exportGraphSvg({filename='',nobg=false}={}){
         const target=graphExportTarget();if(!target)throw new Error('Aucun graphique à exporter.');
-        const clone=cloneGraphForExport(),rect=target.getBoundingClientRect();
+        const clone=cloneGraphForExport({nobg}),rect=target.getBoundingClientRect();
         const width=Math.min(14000,Math.max(640,Math.ceil(target.scrollWidth||rect.width||1000))),height=Math.min(14000,Math.max(360,Math.ceil(target.scrollHeight||rect.height||700)));
         clone.style.width=`${width}px`;clone.style.minHeight=`${height}px`;
         const xml=new XMLSerializer().serializeToString(clone);
@@ -2153,15 +2159,16 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const UI=window.LCNDA_UI;const title=graphExportTitle();
         if(!UI?.openExportDialog){printGraphExport(true);return;}
         const images=await canGraphImage();
-        UI.openExportDialog({title,defaultName:title,quality:images?150:false,saveCopy:images&&!!window.LCNDA_APP?.importMediaFile,
+        const FP=window.LCNDA_FOND_PARTOUT,nobg=o=>!!o?.checks?.nobg; // 🧩 « Sans le fond » : seulement si l'arbre a un fond du catalogue commun
+        UI.openExportDialog({title,defaultName:title,quality:images?150:false,saveCopy:images&&!!window.LCNDA_APP?.importMediaFile,checks:graphHasFond()&&FP?.exportCheck?[FP.exportCheck(id=>['pdf','png','jpg','svg','print'].includes(id))]:[],
             info:images?'':'Ce navigateur ne sait pas faire une image PNG ou JPG de ce graphique : « PDF » donne un fichier net, à imprimer ou à envoyer.',
             // aperçu : le graphique lui-même, en tout petit
             preview:async()=>{const box=document.createElement('div');box.style.cssText='width:100%;height:100%;overflow:hidden;background:#fff;pointer-events:none';const clone=cloneGraphForExport();const w=Math.max(1,graphExportTarget().scrollWidth||800);clone.style.cssText+=`;zoom:${Math.min(1,236/w)};position:static;transform:none`;box.appendChild(clone);return box;},
             formats:[
-                {id:'pdf',hint:'par l’impression : « Enregistrer en PDF »',quality:false,ext:'',run:async()=>printGraphExport(true)},
-                ...(images?[{id:'png',run:o=>exportGraphImage('png',o)},{id:'jpg',run:o=>exportGraphImage('jpeg',o)}]:[]),
-                {id:'svg',hint:'dessin, à agrandir sans flou',quality:false,copy:false,run:async o=>exportGraphSvg(o)},
-                {id:'print',quality:false,run:async()=>printGraphExport(false)},
+                {id:'pdf',hint:'par l’impression : « Enregistrer en PDF »',quality:false,ext:'',run:async o=>printGraphExport(true,{nobg:nobg(o)})},
+                ...(images?[{id:'png',run:o=>exportGraphImage('png',{...o,nobg:nobg(o)})},{id:'jpg',run:o=>exportGraphImage('jpeg',{...o,nobg:nobg(o)})}]:[]),
+                {id:'svg',hint:'dessin, à agrandir sans flou',quality:false,copy:false,run:async o=>exportGraphSvg({...o,nobg:nobg(o)})},
+                {id:'print',quality:false,run:async o=>printGraphExport(false,{nobg:nobg(o)})},
             ],
             // 📄 aussi les formats d'un document (le graphique dans une page web, un ePub, Word…) et 📤 vers un outil de l'app (app-fiche-exports.js)
             content:{key:'graphique',tools:['textdoc','keynote','layout','site','fiche','basket','board','other'],get:async()=>{const clone=cloneGraphForExport();return {title,html:`<h1>${escapeHtml(title)}</h1>${clone.outerHTML}`,css:graphExportCss()};}}});
@@ -5491,8 +5498,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     }
 
     // Échap dans une fenêtre de saisie : demander avant de perdre ce qui a été tapé
-    document.addEventListener('input',event=>{const d=event.target.closest?.('dialog');if(d&&d.id!=='lightbox')d.dataset.dirty='1';},true);
-    document.addEventListener('change',event=>{const d=event.target.closest?.('dialog');if(d&&d.id!=='lightbox'&&!event.target.matches('[type="file"]'))d.dataset.dirty='1';},true);
+    // un champ data-no-dirty (pas data-nosave : celui-là dit seulement « pas gardé dans les réglages ») (ex. les cases « comparer » de 🕘 Versions) n'est pas une saisie à garder : il ne marque pas la fenêtre « modifiée »
+    document.addEventListener('input',event=>{const d=event.target.closest?.('dialog');if(d&&d.id!=='lightbox'&&!event.target.closest('[data-no-dirty]'))d.dataset.dirty='1';},true);
+    document.addEventListener('change',event=>{const d=event.target.closest?.('dialog');if(d&&d.id!=='lightbox'&&!event.target.matches('[type="file"]')&&!event.target.closest('[data-no-dirty]'))d.dataset.dirty='1';},true);
     const nativeShowModal=HTMLDialogElement.prototype.showModal;
     HTMLDialogElement.prototype.showModal=function(...args){this.dataset.dirty='';return nativeShowModal.apply(this,args);};
     document.addEventListener('submit',event=>{const d=event.target.closest?.('dialog');if(d)d.dataset.dirty='';},true);

@@ -229,7 +229,7 @@
             <small>${esc(T('Pour : {a} · À vérifier : {b} · Contre : {c}', {a: s.pour, b: s.check, c: s.contre}))}</small>
             <ul>${api.clues.filter(c => h.stances?.[c.id]).map(c => `<li class="is-${esc(h.stances[c.id])}${c.certainty === 'refuted' ? ' is-refuted' : ''}">${esc(h.stances[c.id] === 'pour' ? '＋' : h.stances[c.id] === 'contre' ? '−' : '＝')} ${c.num} · ${esc(c.text)}</li>`).join('')}</ul>
             ${api.ro ? '' : `<div class="ep-row"><button type="button" class="button small secondary" data-ep-hypst="${h.id}">⚖ ${esc(T('Placer les indices'))}</button><button type="button" class="icon-button small" data-ep-hypdel="${h.id}" aria-label="${esc(T('Supprimer'))}" title="${esc(T('Supprimer'))}">🗑</button></div>`}</div>`).join('')}</div>${rows.length > 1 ? `<p class="ui-hint">${esc(T('Celle qui tient le mieux est en vert. Les lieux réfutés restent visibles, barrés.'))}</p>` : ''}` : ''}
-            ${api.ro ? '' : `<button type="button" class="button small secondary" data-ep-hypnew>＋ ${esc(T('Une hypothèse'))}</button>`}`;
+            ${api.ro ? '' : `<button type="button" class="button small secondary" data-ep-hypnew>＋ ${esc(T('Une hypothèse'))}</button>`}${Number(api.inq.id) ? (window.LCNDA_EXT?.liensOutils?.hypoAlso?.({photo_id: api.inq.id}) || '') : ''}`; // 🤔 Voir aussi (app-liens-outils.js)
     }
     function hypClick(api, e) {
         const t = e.target;

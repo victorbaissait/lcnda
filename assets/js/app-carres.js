@@ -165,7 +165,14 @@
             moreBtn.hidden = !cssHidden.length;
             const bar = m.closest('.topbar'), brand = bar?.querySelector('.brand'), W = bar?.clientWidth || innerWidth;
             const minNav = innerWidth > 1180 ? 360 : innerWidth > 850 ? 220 : 0;
-            const budget = W - (brand?.getBoundingClientRect().width || 0) - minNav - 12;
+            let budget = W - (brand?.getBoundingClientRect().width || 0) - minNav - 12;
+            // petit écran (≤ 850 px, aide-haut.css) : la rangée est posée PAR-DESSUS la bande du nom, calée à droite ; la place, c'est
+            // ce qui reste à droite du nom (sinon, la bande prenant toute la largeur, la place serait négative et tout, même 🧺, partirait dans ⋯)
+            const pos = getComputedStyle(m).position;
+            if (brand && (pos === 'absolute' || pos === 'fixed')) {
+                const ends = [...brand.children].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => r.right);
+                budget = m.getBoundingClientRect().right - (ends.length ? Math.max(...ends) : brand.getBoundingClientRect().left) - 4; // (4 px d'air avec le nom)
+            }
             const vis = list.filter(e => !cssHidden.includes(e));
             const width = () => m.getBoundingClientRect().width;
             const out = [];

@@ -83,9 +83,29 @@
     const stackOf = k => F()?.stack?.(k) || 'Georgia,serif';
     function fitText(g, text, maxW, size, font, weight = '') { let sz = size; do { g.font = `${weight}${sz}px ${font}`; if (g.measureText(text).width <= maxW) break; sz -= 1; } while (sz > 8); return sz; }
     /** dessine le collage ; rend les rectangles (pour cliquer dans l'aperçu) */
-    function render(g, W, H, C, {hide = C.hide, sel = -1, editing = false, redraw = null} = {}) {
+    /* ═════ 🧩 Le fond du catalogue commun (app-fond-partout.js : même grille que la liseuse, la mise en page…) ═════
+     * C.fond = « fond:<clé> » ou « perso:<id> » (C.fondP : la tuile recopiée, pour qu'elle voyage) ; sans C.fond, la couleur seule comme avant. */
+    const FPc = () => window.LCNDA_FOND_PARTOUT || null;
+    const fonds = new Map();
+    /** le fond dessiné à la taille W × H (prêt, ou null : il se prépare et redraw() suivra) */
+    function fondOf(C, W, H, redraw) {
+        const FP = FPc(); if (!FP?.ok?.(C.fond)) return null;
+        const key = `${C.fond}|${C.bg}|${Math.round(W)}x${Math.round(H)}`; let o = fonds.get(key);
+        if (!o) {
+            if (fonds.size > 12) fonds.clear();
+            o = {cv: null, waits: new Set()}; fonds.set(key, o);
+            const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(W)); cv.height = Math.max(1, Math.round(H));
+            o.p = Promise.resolve(FP.draw(cv.getContext('2d'), cv.width, cv.height, C.fond, {base: /^#[0-9a-f]{6}$/i.test(C.bg) ? C.bg : '#ffffff', perso: C.fondP || null, k: W / 1000}))
+                .then(() => { o.cv = cv; }).catch(() => { o.cv = null; }).finally(() => { o.waits.forEach(f => f()); o.waits.clear(); });
+        }
+        if (!o.cv && redraw) o.waits.add(redraw);
+        return o.cv;
+    }
+    const fondReady = async (C, W, H) => { if (!FPc()?.ok?.(C.fond)) return; fondOf(C, W, H); await fonds.get(`${C.fond}|${C.bg}|${Math.round(W)}x${Math.round(H)}`)?.p; };
+    function render(g, W, H, C, {hide = C.hide, sel = -1, editing = false, redraw = null, nobg = false} = {}) {
         const L = layout(C, W, H), s = L.s, tplDef = TEMPLATES.find(t => t.key === C.tpl) || TEMPLATES[0];
         g.save(); g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+        if (C.fond && !nobg) { const fc = fondOf(C, W, H, redraw); if (fc) g.drawImage(fc, 0, 0, W, H); } // 🧩 un fond du catalogue commun, par-dessus la couleur
         if (C.title) { g.fillStyle = C.capColor; g.textAlign = 'center'; g.textBaseline = 'middle'; const sz = fitText(g, C.title, W - 2 * C.margin * s, Math.round(46 * s), stackOf(C.titleFont)); g.font = `${sz}px ${stackOf(C.titleFont)}`; g.fillText(C.title, W / 2, C.margin * s + L.th / 2 - 6 * s); }
         const capFont = stackOf(C.capFont), out = [];
         L.rects.forEach((r, i) => {
@@ -112,9 +132,9 @@
         return out;
     }
     const sizeOf = (C, long = 2400) => { const [w, h] = PAPERS[C.paper]?.mm || PAPERS.a4l.mm; return w >= h ? {W: long, H: Math.round(long * h / w), mm: [w, h]} : {W: Math.round(long * w / h), H: long, mm: [w, h]}; };
-    async function canvasOf(C, {long = 2400, hide = C.hide} = {}) {
+    async function canvasOf(C, {long = 2400, hide = C.hide, nobg = false} = {}) {
         await loadAll(C); try { await F()?.ready?.([C.capFont, C.titleFont]); await document.fonts?.load?.(`30px ${stackOf(C.capFont)}`); await document.fonts?.load?.(`30px ${stackOf(C.titleFont)}`); } catch (_) {}
-        const {W, H} = sizeOf(C, long), cv = document.createElement('canvas'); cv.width = W; cv.height = H; render(cv.getContext('2d'), W, H, C, {hide}); return cv;
+        const {W, H} = sizeOf(C, long), cv = document.createElement('canvas'); cv.width = W; cv.height = H; if (!nobg) await fondReady(C, W, H); render(cv.getContext('2d'), W, H, C, {hide, nobg}); return cv;
     }
     const blobOf = (cv, type = 'image/png', q = 0.92) => new Promise((ok, ko) => cv.toBlob(b => (b ? ok(b) : ko(new Error(T('image impossible')))), type, q));
     const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
@@ -127,9 +147,10 @@
     async function toLayout(C, name) {
         const K = ext.layoutKit; if (!K?.openEditor) return toast(T('L’atelier de mise en page n’est pas disponible ici.'), 'error');
         const {W, H, mm} = sizeOf(C, 1000), k = mm[0] / W, r1 = v => Math.round(v * k * 10) / 10, L = render(document.createElement('canvas').getContext('2d'), W, H, C, {hide: C.hide});
-        const d = K.defaults(), th = {titleFont: d.titleFont, bodyFont: d.bodyFont, bodySize: d.bodySize, lead: d.lead, accent: d.accent, paper: d.paper}, tplDef = TEMPLATES.find(t => t.key === C.tpl) || TEMPLATES[0];
+        const d = K.defaults(), th = {titleFont: d.titleFont, bodyFont: d.bodyFont, bodySize: d.bodySize, lead: d.lead, accent: d.accent, paper: d.paper}, fondOn = !!FPc()?.ok?.(C.fond), tplDef = TEMPLATES.find(t => t.key === C.tpl) || TEMPLATES[0];
         const font = key => { const n = F()?.nameOf?.(key) || ''; return n ? ` style="font-family:${esc(n.replace(/["';{}<>]/g, ''))}"` : ''; };
-        const items = [K.shapeItem('rect', {x: 0, y: 0, w: mm[0], h: mm[1], fill: /^#[0-9a-f]{6}$/i.test(C.bg) ? C.bg : 'none', stroke: {c: 'none', w: 0}, name: T('Fond'), locked: true})];
+        if (fondOn && /^#[0-9a-f]{6}$/i.test(C.bg)) th.paper = C.bg; // 🧩 avec un fond du catalogue : la couleur devient le papier, le motif le « Motif du fond » des pages
+        const items = [K.shapeItem('rect', {x: 0, y: 0, w: mm[0], h: mm[1], fill: !fondOn && /^#[0-9a-f]{6}$/i.test(C.bg) ? C.bg : 'none', stroke: {c: 'none', w: 0}, name: T('Fond'), locked: true})];
         if (C.title) items.push(K.textItem({x: r1(C.margin), y: r1(C.margin), w: r1(W - 2 * C.margin), h: Math.max(10, r1(80)), html: `<p data-ps="ps-title"${font(C.titleFont)}>${esc(C.title)}</p>`, name: T('Titre')}));
         L.forEach((r, i) => {
             const slot = C.slots[i];
@@ -138,7 +159,7 @@
             if (lines.length) items.push(K.textItem({x: r1(r.x), y: r1(r.photo.y + r.photo.h + 4), w: r1(r.w), h: 12, html: lines.map((t, j) => `<p data-ps="ps-caption"${font(C.capFont)}>${j ? esc(t) : `<b>${esc(t)}</b>`}</p>`).join(''), name: T('Légende')}));
         });
         const doc = {type: 'lcnda-mise-en-page', version: 1, title: name,
-            page: {w: mm[0], h: mm[1], facing: false, margin: {t: 10, b: 10, i: 10, o: 10}, columns: 1, gutter: 4, bleed: 3, slug: 0, paper: 'sw-paper', start: 1},
+            page: {w: mm[0], h: mm[1], facing: false, margin: {t: 10, b: 10, i: 10, o: 10}, columns: 1, gutter: 4, bleed: 3, slug: 0, paper: 'sw-paper', start: 1, ...(fondOn ? {fond: C.fond, ...(C.fondP ? {fondP: C.fondP} : {})} : {})},
             swatches: K.baseSwatches(th), paraStyles: K.baseStyles(th), charStyles: [{id: 'cs-em', name: 'Accent', color: 'sw-accent', italic: true}],
             layers: [{id: 'L1', name: 'Calque 1', visible: true, locked: false, color: '#4a7dff'}],
             masters: [{id: 'B', name: 'B-Sans folio', items: []}], pages: [{id: 'p1', master: 'B', items}], uid: 'd' + Date.now().toString(36), fn: {place: 'block', restart: 'none'}, notes: {}, review: {comments: []}};
@@ -205,7 +226,8 @@
                 <div class="h-cl-box"><h4>${esc(T('Page et cadres'))}</h4>
                     <div class="h-cl-row"><label>${esc(T('Format'))}<select name="paper">${opt(Object.entries(PAPERS).map(([k, p]) => [k, p.label]), C.paper)}</select></label><label>${esc(T('Cadre'))}<select name="frame">${opt(FRAMES, C.frame)}</select></label></div>
                     <div class="h-cl-row"><label>${esc(T('Espacement'))}<input type="range" name="gap" min="0" max="80" step="1"></label><label>${esc(T('Marges'))}<input type="range" name="margin" min="0" max="120" step="1"></label></div>
-                    <div class="h-cl-row"><label>${esc(T('Fond'))}<span data-cl-color="bg"></span></label><label>${esc(T('Couleur du cadre'))}<span data-cl-color="frameColor"></span></label><label>${esc(T('Couleur du texte'))}<span data-cl-color="capColor"></span></label></div></div>
+                    <div class="h-cl-row"><label>${esc(T('Fond'))}<span data-cl-color="bg"></span></label><label>${esc(T('Couleur du cadre'))}<span data-cl-color="frameColor"></span></label><label>${esc(T('Couleur du texte'))}<span data-cl-color="capColor"></span></label></div>
+                    ${FPc() ? '<div class="h-cl-row lcp-row" data-cl-fondrow></div>' : ''}</div>
                 <div class="h-cl-box"><h4>${esc(T('Textes'))}</h4>
                     <label>${esc(T('Titre'))}<input type="text" name="title" maxlength="120"></label>
                     <label>${esc(T('Police du titre'))}${fontSel('titleFont', C.titleFont)}</label>
@@ -221,16 +243,18 @@
         const tplDef = () => TEMPLATES.find(t => t.key === C.tpl) || TEMPLATES[0];
         const cellCount = () => cellsOf(C.tpl, C.slots.length, C.cols, C.rows).cells.length;
         const fitSlots = () => { const n = cellCount(); while (C.slots.length < n) C.slots.push(null); if (!['siblings', 'strip'].includes(C.tpl)) C.slots.length = n; };
+        let pv = null; // 🧩 le fond survolé dans la grille (aperçu seulement)
         const draw = () => {
             const {W, H} = sizeOf(C, 1000), stage = $('.h-cl-stage'), maxW = Math.max(200, (stage.clientWidth || 600) - 26);
             const k = Math.min(1, maxW / W); cv.width = Math.round(W * k * (window.devicePixelRatio > 1 ? 1.5 : 1)); cv.height = Math.round(cv.width * H / W); cv.style.width = Math.round(W * k) + 'px';
             const sc = cv.width / W; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-            rects = render(g, cv.width, cv.height, C, {hide: false, sel, editing: true, redraw: draw}).map(r => ({...r, sc}));
+            rects = render(g, cv.width, cv.height, pv ? {...C, ...pv} : C, {hide: false, sel, editing: true, redraw: draw}).map(r => ({...r, sc}));
         };
         const syncForm = () => {
             const f = form.elements; f.cols.value = C.cols; f.rows.value = C.rows; f.side.value = C.side; f.paper.value = C.paper; f.frame.value = C.frame; f.gap.value = C.gap; f.margin.value = C.margin;
             f.title.value = C.title; f.caption_on.checked = !!C.caption; f.hide.checked = !!C.hide; f.titleFont.value = C.titleFont; f.capFont.value = C.capFont;
             ['bg', 'frameColor', 'capColor'].forEach(k => { const w = form.querySelector(`input[name="${k}"]`); if (w && w.value !== C[k]) { w.value = C[k]; w.dispatchEvent(new Event('input')); } });
+            fondRow();
             dlg.querySelectorAll('[data-cl-tpl]').forEach(b => { const on = b.dataset.clTpl === C.tpl; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
             $('[data-cl-gridrow]').hidden = C.tpl !== 'grid'; $('[data-cl-famrow]').hidden = !tplDef().family; $('[data-cl-siderow]').hidden = C.tpl !== 'gen4';
             $('[data-cl-root]').textContent = C.root?.name ? T('Depuis : {name}', {name: C.root.name}) : T('Choisis une personne : ses photos et ses proches se placent tout seuls.');
@@ -239,6 +263,18 @@
             $('[data-cl-slotinfo]').innerHTML = `${esc(T('Case {n}', {n: sel + 1}))}${role ? ` · ${esc(T(role))}` : ''}${sl?.title ? ` · 🖼 ${esc(sl.title)}` : ''}${sl?.personId ? ` · 👤 ${esc(sl.name || '')}${sl.hidden ? ` <span title="${esc(T('Vivante ou confidentielle : son nom ne sort pas si « Masquer les vivants » est coché'))}">🔒</span>` : ''}` : ''}`;
         };
         const changed = () => { dirty = true; draw(); };
+        /** 🧩 « Motif du fond » : le bouton commun (vignette + nom) et « Sans motif » */
+        function fondRow() {
+            const row = $('[data-cl-fondrow]'), FP = FPc(); if (!row || !FP) return;
+            row.innerHTML = `<span>${esc(T('Motif du fond'))}</span>${FP.button(C.fond || '', {attr: 'data-cl-fond', perso: C.fondP, empty: T('Aucun motif'), base: /^#[0-9a-f]{6}$/i.test(C.bg) ? C.bg : '#ffffff'})}${C.fond ? `<button type="button" class="link-button" data-cl-fondoff>${esc(T('Sans motif'))}</button>` : ''}`;
+        }
+        const setFond = (v, p) => { if (v) C.fond = v; else delete C.fond; if (p) C.fondP = p; else delete C.fondP; };
+        function openFond(anchor) {
+            const FP = FPc(); if (!FP) return;
+            FP.open({anchor, title: T('Fond du collage'), value: C.fond || '', base: /^#[0-9a-f]{6}$/i.test(C.bg) ? C.bg : '#ffffff', skip: ['uni'],
+                onPreview: v => { pv = v ? {fond: v, fondP: FP.snap(v) || undefined} : null; draw(); },
+                onPick: v => { pv = null; setFond(v, FP.snap(v)); fondRow(); changed(); }});
+        }
         fitSlots(); syncForm(); dlg.showModal(); requestAnimationFrame(draw);
         ext.tbApply?.(dlg, 'collage');
         const pickPerson = async title => { const P = window.LCNDA_PICKER; const it = P?.openPicker ? await P.openPicker({kind: 'person', title}) : null; return Number(it?.id) || 0; };
@@ -271,12 +307,12 @@
         const exportIt = async () => {
             const base = ($('[data-cl-name]').value || T('Collage')).trim();
             return UI().openExportDialog({title: T('Exporter le collage'), defaultName: base, quality: false, saveCopy: true,
-                checks: [{id: 'hide', label: T('🔒 Masquer les vivants (noms et dates retirés)'), checked: C.hide}],
+                checks: [{id: 'hide', label: T('🔒 Masquer les vivants (noms et dates retirés)'), checked: C.hide}, ...(C.fond && FPc()?.exportCheck ? [FPc().exportCheck()] : [])],
                 preview: async () => (await canvasOf(C, {long: 520, hide: true})).toDataURL('image/jpeg', 0.8),
                 formats: [
-                    {id: 'png', label: '🖼 PNG', hint: T('net, sans perte'), ext: 'png', run: async o => { const b = await blobOf(await canvasOf(C, {hide: o.checks.hide}), 'image/png'); download(b, o.filename); if (o.saveCopy) await ext.rtUploadCopy(b, {title: base}); }},
-                    {id: 'jpg', label: '📷 JPG', hint: T('léger'), ext: 'jpg', run: async o => { const b = await blobOf(await canvasOf(C, {hide: o.checks.hide}), 'image/jpeg', 0.9); download(b, o.filename); if (o.saveCopy) await ext.rtUploadCopy(b, {title: base}); }},
-                    {id: 'pdf', label: '📄 PDF', hint: T('une page, prête à imprimer'), ext: 'pdf', copy: false, run: async o => { const mk = ext.cartesOutils?.helpers?.jpegPdf; if (!mk) throw new Error(T('L’export PDF n’est pas chargé.')); const {mm} = sizeOf(C); const b = await blobOf(await canvasOf(C, {hide: o.checks.hide, long: 3000}), 'image/jpeg', 0.92); download(await mk(b, mm[0], mm[1], base), o.filename); }},
+                    {id: 'png', label: '🖼 PNG', hint: T('net, sans perte'), ext: 'png', run: async o => { const b = await blobOf(await canvasOf(C, {hide: o.checks.hide, nobg: !!o.checks.nobg}), 'image/png'); download(b, o.filename); if (o.saveCopy) await ext.rtUploadCopy(b, {title: base}); }},
+                    {id: 'jpg', label: '📷 JPG', hint: T('léger'), ext: 'jpg', run: async o => { const b = await blobOf(await canvasOf(C, {hide: o.checks.hide, nobg: !!o.checks.nobg}), 'image/jpeg', 0.9); download(b, o.filename); if (o.saveCopy) await ext.rtUploadCopy(b, {title: base}); }},
+                    {id: 'pdf', label: '📄 PDF', hint: T('une page, prête à imprimer'), ext: 'pdf', copy: false, run: async o => { const mk = ext.cartesOutils?.helpers?.jpegPdf; if (!mk) throw new Error(T('L’export PDF n’est pas chargé.')); const {mm} = sizeOf(C); const b = await blobOf(await canvasOf(C, {hide: o.checks.hide, nobg: !!o.checks.nobg, long: 3000}), 'image/jpeg', 0.92); download(await mk(b, mm[0], mm[1], base), o.filename); }},
                 ]});
         };
         // ─ les clics ─
@@ -284,6 +320,8 @@
             const b = e.target.closest('button'); if (!b) return;
             try {
                 if (b.dataset.clTpl) { C.tpl = b.dataset.clTpl; if (C.tpl === 'gen4' || C.tpl === 'ba' || C.tpl === 'couple') C.slots = C.slots.slice(0, cellCount()); fitSlots(); sel = Math.min(sel, cellCount() - 1); syncForm(); changed(); if (tplDef().family && !C.slots.some(Boolean)) { const pid = await pickPerson(T('La personne du collage')); if (pid) await fillFamily(pid); } return; }
+                if (b.matches('[data-cl-fond]')) return openFond(b);
+                if (b.matches('[data-cl-fondoff]')) { setFond('', null); fondRow(); return changed(); }
                 const k = b.dataset.clCmd; if (!k) return;
                 if (k === 'close') return close();
                 if (k === 'save') return save();

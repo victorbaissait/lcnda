@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1106 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1109 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -437,6 +437,10 @@ The dangers of their land (avalanches, landslides, quarries for a quarryman, vol
 On a village’s record or in the monograph: “🏰⛪ The buildings of the municipality” → “＋ Make a record” (also from the small card of a Wikidata castle, or from a record: “🔗 Link to a record card?” when the address mentions a castle or a church). The record gathers its history, its lords or priests, your family’s records that took place there, its registers, its protected objects and its sources; what comes from Wikidata or Mérimée is only copied when you click. All your records: Settings → “🏰⛪ Building records”.
 
 ## Charts and statistics
+
+### How do I print or export a tree without its background?
+
+When the tree has a background from the shared grid (🎨 tree design → “The app’s backgrounds”), the Charts “⤓ Export” window (PDF, PNG, JPG, SVG, print), “🖨 Print” and “🧩 Large tree to assemble” offer the “No background (less ink)” box: the tree comes out on white, its design does not change.
 
 ### How do I send a map or a retouched image to Video editing or the Animation studio?
 
@@ -2252,6 +2256,10 @@ In a Workshop project of the “Investigation” kind, if an investigation has t
 
 In “🤔 Hypotheses to compare”, a line “Also shown in:” gives the other places that talk about hypotheses for the same person or the same question (investigation, board, record, photo investigation…), with ↗ links; nothing moves. Once an answer is chosen, “✅ Open a proof file on “…”” creates a proof file with the question, the chosen answer and its proofs for and against; the file keeps a ↗ link to the hypothesis.
 
+### Where can I find the other places that weigh hypotheses for a person?
+
+Wherever hypotheses are weighed for a person (an investigation’s “🎲 Hypotheses in %” block, a “Hypotheses for / against” board, a profile’s “Hypotheses for / against” field, a photo investigation’s “Competing hypotheses”), a small “🤔 See also:” line lists the other places that talk about them for the same person, with ↗ links. It only appears when there is something, and never for a confidential person (nor for a living person in read-only mode).
+
 ### Why do the “Trips”, “Research projects” and “Appointments and visits” templates suggest another tool?
 
 The app already has real tools for this: 🚗 Field trips, 🔎 Investigations and 🏛 Archive visits (maps, reminders, links with records…). When you choose one of these templates in the list editor, the app offers to open the tool; “📇 Make a list anyway” is still possible. In a list already made with one of these templates, “📤 Copy into …” copies each record into the tool (a record already copied is not copied twice); the list stays as it is and “↶ Undo” removes the copies.
@@ -3363,6 +3371,10 @@ In French, these words agree with the sex. On records of men and women (and of m
 ### How do I change the page background (squares, dots, lined paper, my photo…)?
 
 Settings → Theme and colours → “🧩 Page background”: some forty very pale backgrounds, sorted into groups you open with a click (▸/▾): Papers (plain, grain, laid, kraft, parchment, Japanese paper, linen, canvas, marbled, watercolour…), Lines and grids (small squares at first, dots, dot-grid notebook, lined exercise book, ledger, music paper, graph paper, isometric, architect’s plan, stripes), Patterns (terracotta tiles, chequerboard, polka dots, chevrons, harlequin, scales, Japanese waves, stars, toile de Jouy, scrolls, lace, cement tiles, parquet) and Images (tree, herbarium, old maps, compass rose, constellation, your photo). “✏️ Create my background”: blank or starting from a background, you draw a small tile that repeats (size, colour, opacity capped so it stays pale, scale, rotation, staggered); your backgrounds can be renamed, duplicated, deleted (“↶ Undo”) and exported as a file. Then the size of the pattern, its intensity, its colour (pale blue, grey, main colour, sepia, your theme’s lines, a colour of your own) and the pages concerned (unticked: plain background). The preview follows straight away. Your photo stays on this computer (not in the database nor in the site default: there, plain background). These take priority: Accessibility → High contrast and “One thing at a time” (plain background), and on a record the grain of the “Old paper” style. The background is never printed.
+
+### How do I put a background (paper, kraft, squares…) behind a photo collage?
+
+In the 🖼 Collage, “Page and frames” box → “Background pattern”: the same grid of backgrounds as the reader or the page layout (Papers, Lines and grids, Patterns, My backgrounds, “✏️ Create my background”). Hovering shows it, clicking keeps it; “No pattern” goes back to the plain colour. The background follows in exports (with the “No background (less ink)” box) and in “📐 Improve in the page layout workshop”. Older collages stay as they were.
 
 ### How do I make text bigger (or smaller) throughout the app?
 

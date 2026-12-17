@@ -648,6 +648,8 @@
             '--td-gap-x': `${d.layout.gapX}px`, '--td-gap-y': `${d.layout.gapY}px`, '--td-box-w': `${d.box.width}px`, '--td-radius': `${L.layers && Number.isFinite(mr) && mr ? mr : Math.round(d.link.curve / 100 * 18)}px`,
         };
         Object.entries(v).forEach(([k, x]) => el.style.setProperty(k, x));
+        // 🧩 un fond du catalogue commun (app-fond-partout.js) : marqué, pour la case « Sans le fond » des exports des 📊 Graphiques
+        if (el.dataset) { if (/^(fond|perso):/.test(String(d.bg?.kind || ''))) el.dataset.tdFond = String(d.bg.kind); else delete el.dataset.tdFond; }
         // les polices des autres textes (titre, bandes), et le trait nouveau en CSS (la boîte à formes : des variables --td-…)
         const extra = {'--td-font-title': fontStack(d.font.title.f) || 'inherit', '--td-font-band': fontStack(d.font.band.f) || 'inherit'};
         if (L.layers && SH()?.linkCss) String(shTry(() => SH().linkCss(d), '') || '').split(';').forEach(x => { const m = x.match(/^\s*(--td-[\w-]+)\s*:\s*([^<>{}]+?)\s*$/); if (m) extra[m[1]] = m[2]; });

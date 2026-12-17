@@ -238,6 +238,7 @@
                 <p class="ui-hint ael-count"><span data-ael-count></span> <span data-ael-hidden></span></p>
                 <div class="ael-links" data-ael-links></div>
                 <p class="ui-hint">Ce qu’on lit sur ces sites est à vérifier : homonymes, fautes de lecture. Ensuite, enregistre le document (image, PDF, page) ou copie son lien, et fais « ⤒ Importer ce que tu as trouvé ».</p>`;
+            UI().scan?.(body); // la case « Chercher un site » en case de recherche commune (C1 : 🔍, ×, « / ») tout de suite, pas un instant plus tard
             update();
         };
         dlg.addEventListener('input', e => { if (e.target.matches('[data-ael-q]')) { st.q = e.target.value; update(); } else if (e.target.closest('.ael-fields')) update(); });

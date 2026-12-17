@@ -304,13 +304,15 @@
     }
 
     /* ═════════ 🎲 Hypothèses en % ═════════ */
-    function hypoHtml(H, e, o) {
+    function hypoHtml(H, e, o, ctx) {
         const l = arr(e.bx.hypo), sum = l.reduce((s, x) => s + (Number(x.p) || 0), 0);
         const rows = l.length ? `<ul class="eb2-hypo">${l.map(x => `<li><div class="eb2-hypo-t"><span>${esc(x.t)}</span><b data-eb2-hpv="${esc(x.id)}">${Number(x.p) || 0} %</b>${H.delBtn(o, `data-eb2-del="hypo:${esc(x.id)}"`)}</div>
             <span class="eb2-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Number(x.p) || 0))}%"></i></span>${o.ro || o.plain ? '' : `<input type="range" min="0" max="100" step="5" value="${Number(x.p) || 0}" data-eb2-hp="${esc(x.id)}" aria-label="${esc(T('Probabilité de « {h} »', {h: x.t}))}">`}</li>`).join('')}</ul>
             <p class="eb2-sum${sum > 100 ? ' is-over' : ''}">${esc(T('Total : {n} %', {n: sum}))}${sum > 100 ? ` — ${esc(T('si elles s’excluent, le total devrait faire 100 %.'))}` : ''}</p>` : H.emptyLine('🎲', T('Aucune hypothèse : ajoute-en une, avec ta probabilité.'));
         const form = o.ro || o.plain ? '' : `<form class="enq-bx-form eb2-form" data-eb2-add="hypo"><input name="t" maxlength="200" placeholder="${esc(T('Une hypothèse…'))}" aria-label="${esc(T('Hypothèse'))}"><input name="p" type="number" min="0" max="100" step="5" value="50" aria-label="%"><button type="submit" class="button small secondary">＋ ${esc(T('Ajouter'))}</button></form>`;
-        return rows + form;
+        // 🤔 Voir aussi : les autres endroits qui pèsent des hypothèses pour la même personne (app-liens-outils.js, seulement s'il y en a)
+        const inv = Number(ctx?.inv?.id || ctx?.id) || 0, also = !o.plain && inv ? (window.LCNDA_EXT?.liensOutils?.hypoAlso?.({investigation_id: inv}) || '') : '';
+        return rows + form + also;
     }
 
     /* ═════════ ⚖️ Contradictions entre sources ═════════ */
@@ -387,7 +389,7 @@
             case 'dates': return datesHtml(H, o);
             case 'method': return methodHtml(H, e, ctx, o);
             case 'wall': return wallHtml(H, e, ctx, o);
-            case 'hypo': return hypoHtml(H, e, o);
+            case 'hypo': return hypoHtml(H, e, o, ctx);
             case 'compare': return compareHtml(H, e, ctx, o);
         }
         if (!auto) return wait();

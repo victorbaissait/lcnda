@@ -115,7 +115,7 @@
             const right = v ? `${v.shown ? badge('Affichée', 'green') : ''}${!v.auto ? '<span class="ui-badge is-date ui-vers-named">✎ nommée</span>' : ''}${v.badge || ''}` : badge('En cours', 'blue');
             const canCmp = !!(o.preview && (v || o.now !== false));
             return `<div class="ui-vers-row${isCur ? ' is-active' : ''}${v ? '' : ' is-now'}" role="option" aria-selected="${isCur}" data-vers-row="${esc(id)}" tabindex="${isCur || (!cur && !v) ? 0 : -1}">
-                ${canCmp ? `<label class="ui-vers-cb" title="Cocher pour comparer"><input type="checkbox" data-vers-check="${esc(id)}" ${cb ? 'checked' : ''} aria-label="Comparer ${esc(v ? v.label : 'Maintenant')}"></label>` : '<span></span>'}
+                ${canCmp ? `<label class="ui-vers-cb" title="Cocher pour comparer"><input type="checkbox" data-no-dirty data-vers-check="${esc(id)}" ${cb ? 'checked' : ''} aria-label="Comparer ${esc(v ? v.label : 'Maintenant')}"></label>` : '<span></span>'}
                 <div class="ui-vers-txt"><span class="ui-vers-nm">${esc(v ? v.label : (nowInfo?.label || 'Maintenant'))}</span><small data-vers-info="${esc(id)}">${small}</small></div><span class="ui-vers-bdg">${right}</span></div>`;
         };
         function paintList() {

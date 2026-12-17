@@ -320,8 +320,11 @@
     }
     const homeBtn = () => {
         if (ro() || A().state?.module !== 'dashboard') return;
-        const p = document.querySelector('#workspace [data-dash-print]'); if (!p || p.parentElement.querySelector('[data-rm-paste-home]')) return;
-        p.insertAdjacentHTML('beforebegin', `<button type="button" class="button secondary" data-rm-paste-home title="${esc(T('Ranger un mail reçu : copie-le dans ta messagerie, puis clique ici (ou Ctrl+V sur cette page)'))}">📋 ${esc(T('Coller un mail'))}</button>`);
+        const p = document.querySelector('#workspace [data-dash-print]'); if (!p || p.closest('.page-header, .page-actions, header')?.querySelector('[data-rm-paste-home]') || p.parentElement.querySelector('[data-rm-paste-home]')) return;
+        // après ⤓ Exporter, et « Affiché » d'office : 🖨 Imprimer et ⤓ Exporter gardent leur place sur la barre (app-pages.js n'en montre que deux par défaut ;
+        // ce bouton venu en plus ne les pousse pas dans ⋯) ; ⚙ Réorganiser cette barre… peut toujours le ranger ailleurs
+        const x = p.parentElement.querySelector(':scope > [data-dash-export]');
+        (x || p).insertAdjacentHTML(x ? 'afterend' : 'beforebegin', `<button type="button" class="button secondary" data-rm-paste-home data-bar-def="button" title="${esc(T('Ranger un mail reçu : copie-le dans ta messagerie, puis clique ici (ou Ctrl+V sur cette page)'))}">📋 ${esc(T('Coller un mail'))}</button>`);
     };
     let homeT = 0;
     const watchHome = () => { const ws = document.getElementById('workspace'); if (!ws) return setTimeout(watchHome, 400); new MutationObserver(() => { if (homeT) return; homeT = requestAnimationFrame(() => { homeT = 0; homeBtn(); }); }).observe(ws, {childList: true, subtree: true}); homeBtn(); };

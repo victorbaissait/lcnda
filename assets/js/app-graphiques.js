@@ -791,12 +791,17 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
     function gpTitle(){return ($('.stats-title h2')?.textContent||$('.place-monograph-title')?.textContent||[gpViewLabel(),$('.tool-strip .gp-who')?.textContent].filter(Boolean).join(' · ')||i18n('Graphique')).trim();}
     function gpPrint(){
         const t=gpTarget();if(!t){gpToast(i18n('Rien à imprimer.'),'error');return;}
-        const clone=t.cloneNode(true);clone.querySelectorAll('.no-export,.graph-export-toolbar,script,.gp-minimap').forEach(n=>n.remove());
-        clone.querySelectorAll('img[src]').forEach(img=>{try{img.src=new URL(img.getAttribute('src'),location.href).href;}catch(_){}});
         const css=window.LCNDA_APP.graphExportCss?.()||'',title=escapeHtml(gpTitle());
-        const doc=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${title}</title><style>${css}@page{margin:10mm}</style></head><body><main class="graph-print-page">${clone.outerHTML}</main></body></html>`;
-        const U=window.LCNDA_UI;if(U?.openPrintDialog)U.openPrintDialog({title:gpTitle(),html:doc,orientation:'landscape'});else if(U?.printDocument)U.printDocument(doc);else window.print();
+        const doc=(nobg=false)=>{const clone=t.cloneNode(true);clone.querySelectorAll('.no-export,.graph-export-toolbar,script,.gp-minimap').forEach(n=>n.remove());
+            if(nobg)gpNoFond(clone);
+            clone.querySelectorAll('img[src]').forEach(img=>{try{img.src=new URL(img.getAttribute('src'),location.href).href;}catch(_){}});
+            return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${title}</title><style>${css}@page{margin:10mm}</style></head><body><main class="graph-print-page">${clone.outerHTML}</main></body></html>`;};
+        const U=window.LCNDA_UI;if(U?.openPrintDialog)U.openPrintDialog({title:gpTitle(),orientation:'landscape',...(gpHasFond(t)?{options:[gpNoFondOption()],html:c=>doc(!!c.nobg)}:{html:doc()})});else if(U?.printDocument)U.printDocument(doc());else window.print();
     }
+    /* 🧩 « Sans le fond (moins d’encre) » : l'arbre a un fond du catalogue commun (design des arbres, app-fond-partout.js) → du blanc à la place */
+    function gpHasFond(el){return !!el&&(!!el.matches?.('.td-on[data-td-fond]')||!!el.querySelector?.('.td-on[data-td-fond]'));}
+    function gpNoFond(clone){[clone,...clone.querySelectorAll('[data-td-fond]')].forEach(n=>{if(n.dataset?.tdFond!=null)n.style.setProperty('--td-bg','#ffffff');});return clone;}
+    function gpNoFondOption(){const c=window.LCNDA_FOND_PARTOUT?.exportCheck?.();return {key:'nobg',label:c?.label||i18n('Sans le fond (moins d’encre)'),checked:false};}
     function gpFull(el){if(!el)return;if(document.fullscreenElement){document.exitFullscreen?.();return;}const r=el.requestFullscreen?.();if(r?.catch)r.catch(()=>el.classList.toggle('is-full'));else if(!r)el.classList.toggle('is-full');}
 
     /* ── 🧩 grand arbre en feuilles A4/A3 à assembler (F12) ── */
@@ -845,14 +850,14 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
             .gpp-map{padding:12mm;font:10pt system-ui;color:#111}.gpp-map h1{font-size:16pt;margin:0 0 3mm}.gpp-grid{position:relative;display:grid;border:.4mm solid #111;margin:4mm 0;overflow:hidden}.gpp-grid span{position:relative;border:.2mm dashed #555;display:grid;place-items:center;font:700 14pt system-ui;color:#055dff;text-shadow:0 0 2px #fff,0 0 4px #fff}.gpp-thumb{position:absolute;left:0;top:0;transform-origin:0 0;opacity:.45}.gpp-thumb>*{position:static!important;transform:none!important}.gpp-steps{margin:3mm 0 0 5mm;padding:0}`;
         return U.printSheets({title:src.title,css,pages,choix,pad:0});
     }
-    function gpPosterSource(){
+    function gpPosterSource(nobg=false){
         const content=$('.tree-scale-content'),el=content?.firstElementChild;if(!el)return null;
-        const clone=el.cloneNode(true);clone.querySelectorAll('.no-export,.graph-export-toolbar,script').forEach(n=>n.remove());
+        const clone=el.cloneNode(true);if(nobg)gpNoFond(clone);clone.querySelectorAll('.no-export,.graph-export-toolbar,script').forEach(n=>n.remove());
         // « ＋ ? » et ⋮ : enlevés ; avec les calques (mesurés à l'écran), ils gardent leur place, invisibles, et le lien du « ＋ ? » part
         clone.querySelectorAll('.tree-card-unknown,.tree-continuation').forEach(n=>{if(n.closest('.tree.gp-svg-links,.tree:has(> .gp-calques)'))n.style.visibility='hidden';else n.remove();});clone.querySelectorAll('.gp-l-unk').forEach(n=>n.remove());
         clone.querySelectorAll('img[src]').forEach(img=>{try{img.src=new URL(img.getAttribute('src'),location.href).href;}catch(_){}});
         clone.querySelectorAll('ul[hidden]').forEach(n=>n.remove());
-        return {html:clone.outerHTML,w:Math.max(200,el.scrollWidth||el.offsetWidth),h:Math.max(120,el.scrollHeight||el.offsetHeight),title:gpTitle()};
+        return {html:clone.outerHTML,w:Math.max(200,el.scrollWidth||el.offsetWidth),h:Math.max(120,el.scrollHeight||el.offsetHeight),title:gpTitle(),fond:gpHasFond(el)};
     }
     function gpPoster(){
         const U=window.LCNDA_UI,src=gpPosterSource();
@@ -860,8 +865,8 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         if(!U?.openPrintDialog||!U.printSheets){gpToast(i18n('L’impression en feuilles n’est pas disponible ici.'),'error');return;}
         U.openPrintDialog({title:i18n('Grand arbre à assembler'),icon:'🧩',key:'gp-poster',paper:'A4',papers:['A4','A3'],orientation:'portrait',photos:false,
             info:i18n('L’arbre est découpé en feuilles qui se recouvrent un peu : coupe, pose sur la voisine en faisant coïncider les croix, colle.'),
-            options:[{key:'cols',type:'number',label:i18n('Feuilles en largeur'),value:3,min:1,max:12,step:1},{key:'overlap',type:'number',label:i18n('Recouvrement'),unit:'mm',value:10,min:0,max:30,step:1},{key:'map',label:i18n('Plan d’assemblage en première page'),checked:true},{key:'marks',label:i18n('Repères de collage (✂, pointillés, croix)'),checked:true}],
-            html:choix=>gpPosterDoc(choix,src)});
+            options:[{key:'cols',type:'number',label:i18n('Feuilles en largeur'),value:3,min:1,max:12,step:1},{key:'overlap',type:'number',label:i18n('Recouvrement'),unit:'mm',value:10,min:0,max:30,step:1},{key:'map',label:i18n('Plan d’assemblage en première page'),checked:true},{key:'marks',label:i18n('Repères de collage (✂, pointillés, croix)'),checked:true},...(src.fond?[gpNoFondOption()]:[])],
+            html:choix=>gpPosterDoc(choix,choix.nobg?(gpPosterSource(true)||src):src)});
     }
 
     /* ── 🧮 statistiques : voir les chiffres, ↔ comparer deux statistiques ── */

@@ -780,8 +780,17 @@
             root.addEventListener('pointerdown', e => { if (e.target.closest('.bpb-w, .bpb-chgbadge')) e.stopPropagation(); }, true);
             root.addEventListener('click', onRootClick, true);
         }
-        loadPresent(c); templateBanner(c);
+        loadPresent(c); templateBanner(c); hypoAlsoBar(c);
         if (!ro) loadChanges(c);
+    }
+    /** 🤔 « Voir aussi » sous le haut d'un tableau « Hypothèses pour / contre » (colonnes 👍 / 👎) d'une personne ou d'une enquête :
+     *  les autres endroits qui pèsent des hypothèses pour la même personne (app-liens-outils.js) ; rien quand il n'y a rien */
+    function hypoAlsoBar(c) {
+        const root = c.v4a.root, b = c.plusB.board; root.querySelector(':scope .bpb-hypalso')?.remove();
+        if (!['person', 'investigation'].includes(b.owner_type) || !c.v4a.items.some(i => i.type === 'frame' && i.side)) return;
+        const html = ext.liensOutils?.hypoAlso?.({board_id: c.id}); if (!html) return;
+        const bar = document.createElement('div'); bar.className = 'bpb-hypalso'; bar.style.padding = '0 12px'; bar.innerHTML = html;
+        root.querySelector('.h-board-head')?.after(bar);
     }
     function ensureCss() {
         if (document.querySelector('link[href*="boards-plus-b.css"]')) return;
