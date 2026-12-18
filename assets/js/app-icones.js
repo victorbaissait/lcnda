@@ -251,7 +251,7 @@
         }
         const place = () => {
             const vw = innerWidth, vh = innerHeight, r = o.anchor?.getBoundingClientRect?.() || {left: vw / 2 - 280, bottom: 80, top: 80};
-            const w = Math.min(kind === 'bg' ? 680 : 580, vw - 16), h = Math.min(560, vh - 16);
+            const w = Math.min(kind === 'bg' ? 960 : 580, vw - 16), h = Math.min(kind === 'bg' ? 900 : 560, vh - 16); // 🗺 les fonds : grande fenêtre, on voit les cartes
             pop.style.width = w + 'px'; pop.style.maxHeight = h + 'px';
             const left = vw < 600 ? 8 : Math.max(8, Math.min(vw - w - 8, r.left));
             let top = r.bottom + 6; const ph2 = Math.min(h, pop.offsetHeight || h);
