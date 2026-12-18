@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1142 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1145 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -1866,6 +1866,18 @@ Lists → 📚 Collections → “🏛 By fonds” (at the top, next to “📚 
 
 In a collection’s summary, the “💡 What’s in it” block is calculated from the records already transcribed in the Workshop: records per year (years without records are hatched), record types, people mentioned (and how many are linked to a person record), the most frequent surnames, occupations (from the templates), places, the share of people who sign, the years covered. It adds remarks to check, never stated as fact: a year without records in the middle (“Mark a gap” adds it to Archive gaps) or a year with at least twice as many deaths as usual. The same block, for all the collections of a service, is on the archive service’s page. Lists → 📚 Collections → ⚙️ “Collection settings”: the “My family tree” profile (recommended) or “Archive centre, society” (the fonds view first, the medium, physical condition, language and reuse columns, and the identity card at the top of new collections’ summary), and the options: flag numbering gaps, show reliability, show remarks, hide collections not open to the public in view-only mode.
 
+### How do I link a volume to its record extracts (whole, in part, in several sections)?
+
+Volume → 📄 Pages tab: the strip “📑 Record extracts of this volume” shows in colour the pages already in a record extract (a click opens it), in grey those that are not (a click selects them), and hatched the missing pages. “📑 Extract these pages…”: from page… to page… (sheets without numbers are called “image 12”), the type and the years; “New” creates a record extract (town, archive service and reference come from the volume), “Add to” continues a record extract. The photos are linked, not copied. “🔗 Link an existing record extract…” links one already done. A warning says if pages are already in a record extract of the same type (nothing is blocked). In Lists → Record extracts, each card says “📚 volume, images a–b ↗” or offers “🔗 Link to a volume…”. From the table of contents: ⋯ of a chapter → “📑 Extract this section…”. ✕ unlinks, and “↶ Undo” puts everything back.
+
+### What does a volume page linked to a record extract show (record here, transcription, resume)?
+
+On the volume page: “📑 Recorded in … · page 3 ↗”, the people already recorded (→ their profile), the households and the transcription. “＋ Record here” adds a recorded person straight into the record extract (you choose if there are several). The transcription is written only once: the volume page is the reference and the record extract shows it; if only one side has a text, one click takes it from the other; if both have a different text, the app shows both and you choose (nothing is silently overwritten, ↶ Undo). In the record extract, “📚 See in the volume ↗”, each photo and each person lead to the volume page, and the page’s best photo comes first. “↩ Resume where I was” (on this device) goes back to the last page seen. Searching for a name in the volume pages also finds the people recorded in its record extracts. In read-only mode you can only look, and a confidential profile stays without a name.
+
+### How do I record a volume side by side, and what else does the app suggest (profiles, households, reference, village)?
+
+On a linked volume page (or a record extract page): “⇆ Side by side” shows the volume page photo on the left and the record on the right (one below the other on a small screen). “Next page” turns both together; ‹ image › moves through the volume and the record extract follows. When a recorded name looks like a profile: “Jean MAZAUD? maybe your profile ↗”; nothing links by itself, “✓ That’s their profile” does it (↶ Undo). A household continuing on the next page: tick “🏠 Continues household no. 12 from page 2”, it stays one household, with a link to each page. If you change the volume’s reference or archive service, a banner offers to put them in its record extracts too (↶ Undo). A village’s page says “3 volumes · 5 record extracts · 62% extracted”, with the links.
+
 ### How do you split a register, track progress and share the status of a collection?
 
 “🗂 Status” tab of a collection. Splitting the work: “☑ Choose pages” → “👥 Assign to…” (a first name; empty = nobody), then “Pages for: …” shows each person’s pages (or those not assigned yet); on a page, “👥 Assigned to” and “✎ Assign…”. Progress: the app records one point per day the collection is opened, and the “📈 Progress” block draws the curve (transcribed, checked or finished) and says “at the current pace, finished around …”; you set a goal in “✎ Numbering, expected pages” (“🎯 all checked by …”): the app tells you whether you are ahead or behind. “🌍 Shareable page” saves a single HTML file (the identity card, the page-by-page status, the contents you can open and close, what’s in it) that opens in any browser, with no program needed. In the fonds view, “⤓ EAD” saves the finding aid in the archives’ format (EAD): services, fonds, collections with reference, dates, public access, licence, and their contents.
@@ -3100,9 +3112,9 @@ In the “🪄 Create your treasure” workshop, on the left, family “✨ A pi
 
 ✨ Treasures → “🎱 First-name bingo”: choose the number of cards (all different, made with the first names in the tree) and note the serial number to reprint the same ones. “🖨 Print” gives the cards to cut out or the caller’s sheet (⤓ PDF). On the day, “🎱 Draw a first name” shows it in large type (⛶ full screen), “↶” cancels the last draw and “Check a card” says whether there is a line or a full house. The first names of living people are only included if you tick the box.
 
-### Trésors : qui apparaît dans le quiz du repas ?
+### Treasures: who appears in the dinner quiz?
 
-✨ Trésors → « 📺 Le quiz du repas » tire ses questions des fiches (naissances, lieux, métiers, mariages, parents). Les personnes « de respect » (🕯 déportées, fusillées) n’y sont jamais. Les fiches confidentielles non plus, sauf si tu coches « Avec les fiches confidentielles » avant de lancer : ✓ plus de questions · ✗ des noms protégés s’affichent en grand sur la télé. En consultation et pour les invités, la case n’existe pas : les fiches confidentielles restent toujours de côté.
+✨ Treasures → “📺 The dinner quiz” draws its questions from the records (births, places, occupations, marriages, parents). People to be remembered with respect (🕯 deported, shot) never appear. Confidential records don’t either, unless you tick “Include confidential records” before starting: ✓ more questions · ✗ protected names show up large on the TV. In consultation mode and for guests, the box doesn’t exist: confidential records always stay out.
 
 ### Treasures: where do I note who will get a family heirloom?
 

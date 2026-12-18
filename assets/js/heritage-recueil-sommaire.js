@@ -118,7 +118,9 @@
             UI().menuAt?.(b, [{icon: '✎', label: T('Modifier…'), run: () => itemDialog(ctx, r, items, reloadAll)},
                 ...(r.kind === 'chapter' ? [{icon: '＋', label: T('Sous-chapitre…'), run: () => itemDialog(ctx, {kind: 'chapter', parent_id: r.id, page_from: r.page_from, page_to: r.page_to}, items, reloadAll)},
                     {icon: '＋', label: T('Passage dans ce chapitre…'), run: () => itemDialog(ctx, {kind: 'element', parent_id: r.id, page_from: r.page_from, page_to: r.page_from}, items, reloadAll)},
-                    {icon: '✨', label: T('Proposer le découpage de ce chapitre'), run: () => propose(ctx, reloadAll, r)}] : []),
+                    {icon: '✨', label: T('Proposer le découpage de ce chapitre'), run: () => propose(ctx, reloadAll, r)},
+                    ...(r.page_from && ext.recueilDepouillement?.makeDialog && !document.documentElement.classList.contains('base-readonly') && !window.LCNDA_GUEST ? [{icon: '📑', label: T('Dépouiller ce morceau…'), run: () => ext.recueilDepouillement.makeDialog(ctx, null, {from: r.page_from, to: r.page_to || r.page_from, kind: r.act_kind,
+                        years: r.year_from ? (r.year_to && r.year_to !== r.year_from ? `${r.year_from}-${r.year_to}` : String(r.year_from)) : '', title: r.title, after: reloadAll})}] : [])] : []),
                 ...(i > 0 && sib[i - 1].from_num === r.from_num ? [{icon: '↑', label: T('Monter'), run: () => move(ctx, r, -1, reloadAll)}] : []),
                 ...(i < sib.length - 1 && sib[i + 1].from_num === r.from_num ? [{icon: '↓', label: T('Descendre'), run: () => move(ctx, r, 1, reloadAll)}] : []),
                 '-', {icon: '🗑', label: r.children ? T('Supprimer (avec ce qu’il contient)') : T('Supprimer'), danger: true, run: () => remove(ctx, r, reloadAll)}], {title: r.title.slice(0, 60)});

@@ -114,6 +114,7 @@
         sec.querySelectorAll('[data-rc-new]').forEach(b => b.addEventListener('click', () => recueilDialog(null)));
         if (RD && all.length) RD.mount(sec, {rows: found, onChange: () => ext.lists.recueils(++S().workspaceToken)});
         sec.querySelector('[data-rc-iiif]')?.addEventListener('click', () => ext.recueilIiif.open({onDone: id => ext.openRecueil(id || 0)}));
+        ext.recueilDepouillement?.recueilList(sec); // 📑 « n % dépouillé » et la mini-bande (heritage-recueil-depouillement.js)
     };
 
     function recueilDialog(r) {
@@ -197,6 +198,7 @@
         sec.querySelector('[data-rc-org]')?.addEventListener('click', () => RO.open(tabs0, () => { if (document.querySelector('.h-rc-one') && st().id === D.recueil.id) paint(); }, k => { s.tab = k; s.page = 0; s.compare = 0; paint(); })); // 🗂 Organiser les onglets
         sec.querySelector('[data-rc-releve]')?.addEventListener('click', e => { e.target.closest('details')?.removeAttribute('open'); ext.txReleve.open({recueil: {id: D.recueil.id, title: D.recueil.title}}); });
         sec.querySelector('[data-rc-goloose]')?.addEventListener('click', () => { s.tab = 'pages'; s.page = 0; paint(); sec.querySelector('.h-rc-loose')?.scrollIntoView({block: 'center'}); });
+        ext.recueilDepouillement?.refWatch(sec, D.recueil); // 🏛 la cote changée → la proposer aux dépouillements reliés (heritage-recueil-depouillement.js)
         const body = sec.querySelector('.h-rc-body');
         if (s.page && (s.tab === 'pages' || own)) return paintPage(body);
         if (own) return paintPages(body, own); // 🔖 un onglet à moi : une vue des pages
@@ -240,6 +242,7 @@
         body.querySelectorAll('[data-rc-page],[data-rc-open]').forEach(b => b.addEventListener('click', () => { s0.page = Number(b.dataset.rcPage || b.dataset.rcOpen); s0.image = Number(b.dataset.rcImage || 0); s0.compare = 0; paint(); }));
         body.querySelectorAll('[data-rc-zoom]').forEach(b => b.addEventListener('click', () => openViewer([imgById(b.dataset.rcZoom)], 0)));
         bindLoose(body);
+        ext.recueilDepouillement?.pages(body, etatCtx()); // 📑 la bande des pages dépouillées, les pastilles ↗ (heritage-recueil-depouillement.js)
         // Glisser une page sur une autre pour la mettre à sa place
         let drag = 0;
         body.querySelectorAll('[data-rc-page]').forEach(c => {
@@ -406,6 +409,7 @@
                     <div class="h-rc-path" data-rc-path hidden></div>
                     <div class="h-rc-etat" data-rc-etat></div>
                     <div class="h-rc-fiche" data-rc-fiche></div>
+                    <div class="rcdp-rhost" data-rcdp-rpage></div>
                     <label>Nom de la page <small class="muted">(facultatif)</small><input data-rc-field="label" value="${esc(p.label)}" placeholder="f° 12 r°, page 3, lettre B…"></label>
                     <label class="h-rc-trans">Transcription <span class="h-rc-saved muted" data-rc-saved></span><textarea data-rc-field="transcription" rows="16" placeholder="Recopie ici ce qui est écrit sur la page (une ligne par ligne du document)…">${esc(p.transcription)}</textarea></label>
                     ${cur?.media_transcription && !p.transcription.trim() ? `<button type="button" class="link-button" data-rc-usemedia>↧ Reprendre la transcription déjà faite sur cette photo</button>` : ''}
@@ -422,6 +426,7 @@
         bindPageTable(body, p);
         ext.recueilSommaire?.pagePath(body.querySelector('[data-rc-path]'), p, etatCtx()); // 📑 « Année 1789 › Baptêmes 1789 »
         ext.recueilEtat?.pageBox(body.querySelector('[data-rc-etat]'), p, etatCtx());
+        ext.recueilDepouillement?.pageBox(body.querySelector('[data-rcdp-rpage]'), p, etatCtx()); // 📑 relevée dans… : personnes, foyers, transcription
         ext.recueilFiche?.pageLinks(body.querySelector('[data-rc-fiche]'), p, etatCtx()); // 🏛 vue en ligne, citer // 🗂 état du texte, fiabilité, lisibilité, absente
         body.querySelector('[data-rc-totable]')?.addEventListener('click', () => { const tb = body.querySelector('[data-rc-tablebox]'); tb.open = true; tb.scrollIntoView({behavior: 'smooth', block: 'start'}); });
         body.querySelector('[data-rc-allpages]').addEventListener('click', () => { s.page = 0; paint(); });

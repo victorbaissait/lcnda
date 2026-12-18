@@ -67,7 +67,7 @@
         reminder: ['⏰', 'Rappels', () => list('reminders')],
         atelier: ['📚', 'Éléments de l’Atelier', it => go('enquetes', {enquetesTab: 'atelier', currentInvestigationId: 0, atelier: {...(S().atelier || {}), project: Number(it.project_id) || 0, sel: [it.id]}})],
         atelier_project: ['📁', 'Projets de l’Atelier', it => go('enquetes', {enquetesTab: 'atelier', currentInvestigationId: 0, currentBattueId: 0, atelier: {...(S().atelier || {}), project: it.id, node: 'overview', sel: []}})],
-        digest: ['🗂', 'Dépouillements', () => list('depouillements')],
+        digest: ['🗂', 'Dépouillements', it => (ext.openDepouillement ? ext.openDepouillement(it.id) : list('depouillements'))], // 📑 ouvert directement (heritage-depouillements.js)
         album: ['📒', 'Albums', () => go('documents')],
         recueil: ['📚', 'Recueils', it => (ext.openRecueil ? ext.openRecueil(it.id) : list('recueils'))],
         textdoc: ['📝', 'Textes', it => ext.openTextDoc?.({id: it.id})],
@@ -93,6 +93,7 @@
         ['[data-vis-kind][data-vis-id]', el => [VIS[el.dataset.visKind] || el.dataset.visKind, num(el.dataset.visId)]],
         ['[data-alb-card], [data-alb-open], [data-alb-id]', el => ['album', num(el.dataset.albCard || el.dataset.albOpen || el.dataset.albId)]],
         ['[data-open-recueil]', el => ['recueil', num(el.dataset.openRecueil)]],
+        ['[data-open-depouillement]', el => ['digest', num(el.dataset.openDepouillement)]], // 📑 les liens recueil ↔ dépouillement (heritage-recueil-depouillement.js)
         ['[data-et-tool]', el => { const k = {textdoc: 'textdoc', sheet: 'workbook', layout: 'layout', boards: 'board', acts: 'act'}[el.dataset.etTool]; const id = num(el.dataset.etOpen || el.querySelector('[data-et-open]')?.dataset.etOpen); return k && id ? [k, id] : null; }],
         ['[data-board-id], [data-open-board]', el => ['board', num(el.dataset.boardId || el.dataset.openBoard)]],
         ['[data-lyl-open]', el => ['layout', num(el.dataset.lylOpen)]],

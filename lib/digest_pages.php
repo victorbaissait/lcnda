@@ -27,11 +27,14 @@ function save_archive_digest_page(PDO $pdo, array $data): array
         foreach (['archive_digest_media', 'archive_digest_people', 'archive_digest_transcription_lines'] as $t) {
             $pdo->prepare("UPDATE $t SET page_number=? WHERE archive_digest_id=? AND page_number=?")->execute([$to, $entryId, $from]);
         }
+        // 📚 la page du recueil reliée suit son numéro (lib/recueil_depouillement.php)
+        if ($to !== '' && db_table_exists($pdo, 'recueil_digest_pages')) { $pdo->prepare('UPDATE recueil_digest_pages SET digest_page=? WHERE archive_digest_id=? AND digest_page=?')->execute([$to, $entryId, $from]); }
     };
     if (!empty($data['delete'])) {
         if ($idx !== null) { array_splice($pages, $idx, 1); }
         // ses photos passent « à ranger » ; les personnes et les lignes gardent leur numéro de page, sauf si on le demande
         $pdo->prepare("UPDATE archive_digest_media SET page_number='' WHERE archive_digest_id=? AND page_number=?")->execute([$entryId, $old]);
+        if (db_table_exists($pdo, 'recueil_digest_pages')) { $pdo->prepare('DELETE FROM recueil_digest_pages WHERE archive_digest_id=? AND digest_page=?')->execute([$entryId, $old]); } // 📚 plus de page : plus de lien avec le recueil
         if (!empty($data['clear_people'])) { $moveLinks($old, ''); }
         if (!empty($data['delete_content'])) { // la page part avec ses personnes relevées et ses lignes (une trace de chaque personne dans l'Historique)
             $b = $pdo->prepare('SELECT * FROM archive_digest_people WHERE archive_digest_id=? AND page_number=?'); $b->execute([$entryId, $old]);

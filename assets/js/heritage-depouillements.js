@@ -89,13 +89,13 @@
             const pages = pagesOf(r), cover = (r.media || []).find(m => isImage(m) && String(m.archive_page_number || '').trim()) || (r.media || []).find(isImage);
             const done = pages.filter(p => ['checked', 'empty'].includes(p.status)).length, total = Number(r.page_total) || pages.length, pct = total ? Math.min(100, Math.round(done / total * 100)) : 0, ls = loose(r).length;
             // K9 : la vignette unique (UI.cardsHtml)
-            return {thumb: cover ? `<img src="${esc(thumb(cover))}" alt="" loading="lazy">` : '<span class="ui-card-ico">📜</span>', name: `${types[r.record_type] || r.record_type || 'Dépouillement'}${r.year_text ? ' · ' + r.year_text : ''}`, open: `data-dp-open="${r.id}"`,
+            return {thumb: cover ? `<img src="${esc(thumb(cover))}" alt="" loading="lazy">` : '<span class="ui-card-ico">📜</span>', name: `${types[r.record_type] || r.record_type || 'Dépouillement'}${r.year_text ? ' · ' + r.year_text : ''}`, open: `data-dp-open="${r.id}"`, attrs: `data-dp-card="${r.id}"`,
                 lines: [[r.city_alias && r.city_alias !== (r.place_name || r.city_name) ? r.city_alias : '', r.archive_service, r.archive_reference].filter(Boolean).join(' · ') || 'Service d’archives à préciser', `👥 ${(r.people || []).length} · 🏠 ${plural(households(r.people || []), 'foyer', 'foyers')}${r.page_total ? ` · 📷 ${plural(r.page_total, 'vue', 'vues')}` : ''}${r.doc_pages ? ` · 📄 ${plural(r.doc_pages, 'page', 'pages')}` : ''}`],
                 badges: [{text: statuses[r.status] || r.status || '', kind: r.status === 'done' ? 'green' : 'blue'}, ext.journal?.RESULTS?.[r.result] ? {text: ext.journal.RESULTS[r.result][0], kind: ext.journal.RESULTS[r.result][1]} : null, {text: i18n('{nm} % dépouillé', {nm: pct}), kind: pct >= 100 ? 'green' : 'grey'}, ls ? {text: plural(ls, 'photo à ranger', 'photos à ranger'), kind: 'yellow'} : null].filter(b => b && b.text)};
         };
         const line = r => { const pages = pagesOf(r), cover = (r.media || []).find(m => isImage(m) && String(m.archive_page_number || '').trim()) || (r.media || []).find(isImage);
             const done = pages.filter(p => ['checked', 'empty'].includes(p.status)).length, total = Number(r.page_total) || pages.length, pct = total ? Math.min(100, Math.round(done / total * 100)) : 0;
-            return {thumb: cover ? `<img src="${esc(thumb(cover))}" alt="" loading="lazy">` : '<span class="ui-card-ico">📜</span>', name: nameOf(r), open: `data-dp-open="${r.id}"`, lines: [[r.archive_service, r.archive_reference].filter(Boolean).join(' · '), `${statuses[r.status] || r.status || ''}${ext.journal?.RESULTS?.[r.result] ? ' · ' + ext.journal.RESULTS[r.result][0] : ''} · ${plural(pages.length, 'page', 'pages')} · ${pct} % dépouillé · 👥 ${(r.people || []).length}`], date: ''}; };
+            return {thumb: cover ? `<img src="${esc(thumb(cover))}" alt="" loading="lazy">` : '<span class="ui-card-ico">📜</span>', name: nameOf(r), open: `data-dp-open="${r.id}"`, attrs: `data-dp-card="${r.id}"`, lines: [[r.archive_service, r.archive_reference].filter(Boolean).join(' · '), `${statuses[r.status] || r.status || ''}${ext.journal?.RESULTS?.[r.result] ? ' · ' + ext.journal.RESULTS[r.result][0] : ''} · ${plural(pages.length, 'page', 'pages')} · ${pct} % dépouillé · 👥 ${(r.people || []).length}`], date: ''}; };
         const group = list => view === 'list' && UI?.rowsHtml ? UI.rowsHtml(list.map(line)) : UI.cardsHtml(list.map(card));
         ws.innerHTML = `<section class="page collection-page h-rc h-dp">
             <header class="page-header"><div><span class="eyebrow">LISTES · ARCHIVES</span><h2>📜 Dépouillements</h2>
@@ -117,6 +117,7 @@
         sec.querySelectorAll('[data-dp-open]').forEach(b => b.addEventListener('click', () => { Object.assign(s, {id: Number(b.dataset.dpOpen), page: '', tab: 'pages', image: 0}); ext.lists.depouillements(++S().workspaceToken); }));
         sec.querySelectorAll('[data-dp-new]').forEach(b => b.addEventListener('click', newInResearch));
         sec.querySelector('[data-dp-research]').addEventListener('click', () => openInResearch(0));
+        ext.recueilDepouillement?.digestList(sec); // 📚 « recueil, vues a–b ↗ » ou « 🔗 Relier à un recueil… » sur chaque carte
         sec.querySelector('[data-dp-decennale]')?.addEventListener('click', () => ext.openDecennale?.({onClose: id => { if (id && isCurrent(S().workspaceToken)) ext.lists.depouillements(++S().workspaceToken); }}));
     };
 
@@ -148,6 +149,7 @@
             <div class="h-dp-counts"><label title="Le nombre de vues (images) du registre sur le site des archives">📷 Le scan en ligne fait <input type="number" min="0" data-dp-count="page_total" value="${esc(r.page_total ?? '')}" placeholder="?"> vues</label>
                 <label title="Le nombre de pages du document lui-même (un scan peut avoir des vues de couverture, de mire, ou deux pages par vue)">📄 Le document fait <input type="number" min="0" data-dp-count="doc_pages" value="${esc(r.doc_pages ?? '')}" placeholder="?"> pages</label>
                 <span class="muted">${(() => { const done = pages.filter(p => ['checked', 'empty'].includes(p.status)).length; return `${plural(done, 'page dépouillée', 'pages dépouillées')}${r.page_total ? ` sur ${r.page_total} vues (${Math.min(100, Math.round(done / r.page_total * 100))} %)` : ''}`; })()}</span><span class="muted" data-dp-countsaved></span></div>
+            <div class="rcdp-dhost" data-rcdp-dhead></div>
             <div class="h-rc-tabs segmented">${tabs.map(([k, icon, label, n]) => `<button type="button" class="${s.tab === k ? 'is-active' : ''}" data-dp-tab="${k}">${icon} ${label}${n !== '' ? ` <small>${n}</small>` : ''}</button>`).join('')}
                 <span class="h-rc-tabs-info muted">${plural(pages.length, 'page', 'pages')} · ${plural(households(ppl), 'foyer', 'foyers')}${loose(r).length ? ` · <button type="button" class="link-button h-rc-warn" data-dp-goloose>${plural(loose(r).length, 'photo à ranger', 'photos à ranger')}</button>` : ''}</span></div>
             <div class="h-rc-body"></div></section>`;
@@ -163,6 +165,7 @@
         sec.querySelector('[data-dp-addphotos]').addEventListener('click', () => addPhotos(s.tab === 'pages' ? s.page : ''));
         sec.querySelectorAll('[data-dp-tab]').forEach(b => b.addEventListener('click', () => { s.tab = b.dataset.dpTab; s.page = ''; paint(); }));
         sec.querySelector('[data-dp-goloose]')?.addEventListener('click', () => { s.tab = 'pages'; s.page = ''; paint(); sec.querySelector('.h-rc-loose')?.scrollIntoView({block: 'center'}); });
+        ext.recueilDepouillement?.digestHead(sec.querySelector('[data-rcdp-dhead]'), r, {reload, title: titleOf(r, D.types)}); // 📚 les recueils de ce dépouillement
         const body = sec.querySelector('.h-rc-body');
         if (s.tab === 'people') return paintPeople(body);
         if (s.tab === 'info') return paintInfo(body);
@@ -215,7 +218,8 @@
     /* ─── Une page : photos, fiche de la page, transcription, personnes par foyer ─── */
     function paintPage(body, pages) {
         const s = st(), r = D.row, idx = pages.findIndex(p => p.number === s.page), p = pages[idx], prev = pages[idx - 1], next = pages[idx + 1];
-        const ms = pageMedia(r, p.number), imgs = ms.filter(isImage), cur = imgs.find(m => m.id === s.image) || imgs[0] || null;
+        const ms0 = pageMedia(r, p.number), ms = ext.recueilDepouillement?.bestFirst ? ext.recueilDepouillement.bestFirst(r.id, p.number, ms0) : ms0; // 🖼 la meilleure photo de la page du recueil d'abord
+        const imgs = ms.filter(isImage), cur = imgs.find(m => m.id === s.image) || imgs[0] || null;
         const lines = D.lines.filter(l => String(l.page_number || '').trim() === p.number).sort((a, b) => (a.line_number - b.line_number) || (a.id - b.id));
         body.innerHTML = `<div class="h-rc-pagebar"><button type="button" class="button small secondary" data-dp-allpages>▦ Toutes les pages</button>
                 <span class="h-rc-pagenav"><button type="button" class="button small secondary" data-dp-go="${esc(prev?.number ?? '')}" ${prev ? '' : 'disabled'} title="Page précédente" data-shortcut="⌥←">‹</button>
@@ -232,6 +236,7 @@
                     <div class="h-rc-strip">${ms.map(m => `<button type="button" class="h-rc-thumb ${m.id === cur?.id ? 'is-current' : ''}" data-dp-pick="${m.id}" title="${esc(m.title || '')}">${isImage(m) ? `<img src="${esc(thumb(m))}" alt="" loading="lazy">` : '📄'}</button>`).join('')}<button type="button" class="h-rc-thumb h-rc-addthumb" data-dp-addhere title="Ajouter une photo de cette page">＋</button></div>
                 </div>
                 <div class="h-rc-side">
+                    <div class="rcdp-dphost" data-rcdp-dpage hidden></div>
                     <div class="form-grid h-dp-pageform">
                         <label>Numéro<input data-dp-pf="number" value="${esc(p.number)}"></label>
                         <label>État<select data-dp-pf="status">${Object.entries(PAGE_STATUS).map(([k, [l]]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
@@ -248,6 +253,7 @@
                 <span>${(() => { const lk = isLocked(r.id, p.number); return `<button type="button" class="icon-button h-dp-lock ${lk ? 'is-locked' : ''}" data-dp-lock title="${lk ? 'Tableau verrouillé : clique pour pouvoir le modifier' : 'Verrouiller le tableau de cette page (évite les modifications par erreur)'}">${lk ? '🔒' : '🔓'}</button><button type="button" class="button small secondary" data-dp-addhh ${lk ? 'disabled' : ''}>＋ Foyer</button><button type="button" class="button small" data-dp-addp ${lk ? 'disabled' : ''}>＋ Personne</button>${ext.sheetBase ? '<button type="button" class="button small secondary" data-dp-sheet title="Rue, n°, foyer, nom, prénom, âge, métier, lien : dans le tableur, tenus à jour ; « 📤 Envoyer vers la base » y crée ou relie les fiches">🧾 Dans le tableur</button>' : ''}`; })()}</span></header>
                 <p class="muted h-dp-hint">Rangées par rue › n° › foyer, dans l’ordre du document. Un foyer a un numéro et une adresse (n° et rue sur sa ligne), que partagent ses personnes. « ＋ Foyer » propose le numéro suivant ; tu peux en mettre un autre (12 bis, numéro sauté…). Coller depuis un tableur remplit les lignes.</p>
                 <div class="h-dp-tablewrap" data-dp-table></div></section>`;
+        ext.recueilDepouillement?.digestPage(body.querySelector('[data-rcdp-dpage]'), r, p.number, ms, {reload, picked: !!s.image, repaint: () => { if (st().page === p.number && !st().image) paint(); }}); // 📚 la page du recueil, chaque photo, chaque personne, la transcription
         const go = n => { if (n === '' || n == null) return; st().page = String(n); st().image = 0; paint(); };
         body.querySelector('[data-dp-allpages]').addEventListener('click', () => { st().page = ''; paint(); });
         body.querySelectorAll('[data-dp-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.dpGo)));
