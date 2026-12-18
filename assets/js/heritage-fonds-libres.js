@@ -769,6 +769,33 @@
             {attr: `Historische kaart ${yr} © Gemeente Nijmegen — CC BY 4.0`, attrUrl: 'https://www.nijmegen.nl/', ...CCBY, licenceUrl: 'https://data.overheid.nl/dataset/odn-historische-kaart-1957--topogr--kaart-',
                 source: 'https://services.nijmegen.nl/geoservices/wms/extern_Historie_raster?SERVICE=WMS&REQUEST=GetCapabilities', sourceLabel: 'Gemeente Nijmegen — GetCapabilities (fiches data.overheid.nl : CC BY 4.0)'},
             {re: new RegExp(`services\\.nijmegen\\.nl/.*LAYERS=${yr}\\.ecw&`)}));
+    // septième liste du 2026-12-18 : Haut-Adige, Toscane (CASTORE), Émilie-Romagne 1853, Wallonie (fiches de licence lues, une tuile essayée)
+    const BZ = [10.37, 46.17, 12.53, 47.14], TOS = [9.55, 42.16, 12.48, 44.51], ER = [8.96, 43.54, 13.12, 45.23], WAL = [2.65, 49.42, 6.66, 51.12];
+    const BZL = {attr: 'Provincia autonoma di Bolzano – Alto Adige / Autonome Provinz Bozen – Südtirol (CC0)', attrUrl: 'https://geoservices.buergernetz.bz.it/',
+        licence: 'CC0 1.0 (Province autonome de Bolzano : « Im Allgemeinen unterliegt die Nutzung der Daten der Lizenz CC0 »)', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        source: 'https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:Cadastre-Historical', sourceLabel: 'Géocatalogue du Haut-Adige — fiche du service (licence CC0)'};
+    const bzTile = layer => (z, x, y) => z < 8 || z > 19 || !inBox(x, y, z, BZ) ? '' : `https://geoservices.buergernetz.bz.it/mapproxy/root/wmts/${layer}/EPSG_3857/${String(z).padStart(2, '0')}/${x}/${y}.png`;
+    add('libres_europe', 'bz_1858', 'Haut-Adige — cadastre franciscéen de 1858', 'Haut-Adige (Italie)', [46.498, 11.354, 16], bzTile('p_bz-Cadastre-Historical:Cadastre1858-Map'), BZL, {re: /buergernetz\.bz\.it\/.*Cadastre1858-Map\//});
+    [['bz_1982', 'Aerial-1982-1985-BW', '1982-1985'], ['bz_1989', 'Aerial-1989-1990-RGB', '1989-1990'], ['bz_1992', 'Aerial-1992-1997-BW', '1992-1997'], ['bz_1999', 'Aerial-1999-RGB', '1999'], ['bz_2003', 'Aerial-2003-BW', '2003']]
+        .forEach(([key, layer, yr]) => add('libres_europe', key, `Haut-Adige — photos aériennes ${yr}`, 'Haut-Adige (Italie)', [46.498, 11.354, 14], bzTile(`p_bz-Orthoimagery:${layer}`),
+            {...BZL, source: 'https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:Orthoimagery', sourceLabel: 'Géocatalogue du Haut-Adige — fiche des orthophotos (licence CC0)'}, {re: new RegExp(`buergernetz\\.bz\\.it/.*Orthoimagery:${layer}/`)}));
+    const TOSL = {attr: 'Regione Toscana — Progetto CASTORE (Archivi di Stato toscani)', attrUrl: 'https://www.regione.toscana.it/castore',
+        licence: 'Regione Toscana : « Nessuna condizione applicabile » (aucune condition d’usage), service sous licence Creative Commons', licenceUrl: 'https://www502.regione.toscana.it/geonetwork/srv/eng/csw?service=CSW&version=2.0.2&request=GetRecordById&outputSchema=http://www.isotc211.org/2005/gmd&elementSetName=full&id=r_toscan:1c69c93d-339f-423f-bedd-300d2dd6c824',
+        source: 'https://www502.regione.toscana.it/wmsraster/com.rt.wms.RTmap/wms?map=wmscastore&SERVICE=WMS&REQUEST=GetCapabilities', sourceLabel: 'Regione Toscana — GetCapabilities CASTORE (Fees : none)'};
+    const castore = (layers, zmin, zmax) => (z, x, y) => z < zmin || z > zmax || !inBox(x, y, z, TOS) ? '' : wms13('https://www502.regione.toscana.it/wmsraster/com.rt.wms.RTmap/wms?map=wmscastore', layers, 'image/png', z, x, y).replace('?map=wmscastore?', '?map=wmscastore&');
+    add('libres_europe', 'tos_catasto', 'Toscane — cadastre léopoldin et cadastres d’avant 1860 (CASTORE)', 'Toscane (Italie)', [43.7696, 11.2558, 15], castore('r_toscan_cst_riempimento_raster,r_toscan_cst_fogli', 15, 19), TOSL, {re: /regione\.toscana\.it\/.*map=wmscastore.*LAYERS=r_toscan_cst_riempimento_raster,r_toscan_cst_fogli&/});
+    add('libres_europe', 'tos_inghirami', 'Toscane — carte géométrique d’Inghirami (1830)', 'Toscane (Italie)', [43.7696, 11.2558, 10], castore('r_toscan_cst_inghirami', 7, 14), TOSL, {re: /regione\.toscana\.it\/.*map=wmscastore.*LAYERS=r_toscan_cst_inghirami&/});
+    add('libres_europe', 'er_1853', 'Émilie-Romagne — carte autrichienne de 1828-1853', 'Émilie-Romagne (Italie)', [44.646, 10.925, 13],
+        (z, x, y) => z < 8 || z > 16 || !inBox(x, y, z, ER) ? '' : wms13('https://servizigis.regione.emilia-romagna.it/wms/carta_storica_regionale_1853', 'carta_storica_regionale_1853', 'image/png', z, x, y) + '&TRANSPARENT=FALSE&BGCOLOR=0xFFFFFF',
+        {attr: 'Carta Storica Regionale © Regione Emilia-Romagna — CC BY 4.0', attrUrl: 'https://geoportale.regione.emilia-romagna.it/', ...CCBY, licenceUrl: 'https://geoportale.regione.emilia-romagna.it/catalogo/dati-cartografici/cartografia-di-base/cartografia-storica/layer',
+            source: 'https://geoportale.regione.emilia-romagna.it/servizi/servizi-ogc/elenco-capabilities-dei-servizi-wms/cartografia-di-base/service-25', sourceLabel: 'Géoportail Émilie-Romagne — fiche de la carte et du service (CC BY 4.0)'}, {re: /servizigis\.regione\.emilia-romagna\.it\/wms\/carta_storica_regionale_1853/});
+    [['wa_1971', 'ORTHO_1971', 'Wallonie — photos aériennes de 1971', 'https://metawal.wallonie.be/geonetwork/srv/api/records/3059d00d-9666-4a90-b606-88bbd861dd83'],
+        ['wa_1994', 'ORTHO_1994_2000', 'Wallonie — photos aériennes 1994-2000', 'https://metawal.wallonie.be/geonetwork/srv/api/records/7dcee71f-9117-49d2-a9c2-695b1590c0a6']]
+        .forEach(([key, svc, label, rec]) => add('libres_europe', key, label, 'Wallonie (Belgique)', [50.633, 5.57, 14],
+            (z, x, y) => z < 8 || z > 19 || !inBox(x, y, z, WAL) ? '' : wms13(`https://geoservices.wallonie.be/arcgis/services/IMAGERIE/${svc}/MapServer/WMSServer`, '0', 'image/jpeg', z, x, y),
+            {attr: '© Service public de Wallonie (SPW)', attrUrl: 'https://geoportail.wallonie.be/',
+                licence: 'SPW : données gratuites « pour toute finalité », publication permise via un service web (CPU Type C)' + (key === 'wa_1994' ? ' ; fiche INSPIRE : CC BY 4.0' : ''), licenceUrl: rec,
+                source: `https://geoservices.wallonie.be/arcgis/services/IMAGERIE/${svc}/MapServer/WMSServer?SERVICE=WMS&REQUEST=GetCapabilities`, sourceLabel: 'SPW — GetCapabilities et fiche Metawal'}, {re: new RegExp(`geoservices\\.wallonie\\.be/.*IMAGERIE/${svc}/`)}));
     Object.assign(PREVIEW_AT, {berlin_1938: [52.55, 13.3, 14], hel_1954: [60.24, 24.95, 13], hel_1961: [60.27, 25.15, 13]});
     FONDS.forEach(f => { if (PREVIEW_AT[f.key]) f.preview = PREVIEW_AT[f.key]; });
     const CATS = [
@@ -817,7 +844,7 @@
         {label: 'Cartes de Hong Kong (Lands Department)', url: 'https://portal.csdi.gov.hk/', why: 'leur logo doit être affiché sur la carte : pas ajouté'},
         {label: 'Sarre et Hesse — photos aériennes anciennes', url: 'https://geoportal.saarland.de/', why: 'pas de projection Web Mercator dans leurs services : pas ajouté'},
         {label: 'Lettonie — cartes anciennes (LĢIA)', url: 'https://www.lgia.gov.lv/', why: 'il faut un compte : pas ajouté'},
-        {label: 'Toscane — cartes anciennes (Région Toscane)', url: 'https://www502.regione.toscana.it/geoscopio/', why: 'service inaccessible ou licence pas prouvée : pas ajouté'},
+        {label: 'Toscane — photos aériennes anciennes (OFC, 1954-1996)', url: 'https://www502.regione.toscana.it/geoscopio/', why: 'licence contradictoire : CC BY dans les fiches, CC BY-NC-ND sur l’ancienne page de la Région : pas ajouté'},
         {label: 'SLUB Dresde — cartes anciennes', url: 'https://www.deutschefotothek.de/', why: 'une carte à la fois, sans licence pour des tuiles : lien seulement'},
         {label: 'Canton de Zurich — autres cartes anciennes', url: 'https://maps.zh.ch/', why: 'ces cartes sont sous droit de swisstopo, pas en données libres : seule la carte Wild est ajoutée'},
         {label: 'Corse — plans terriers (IGN)', url: 'https://www.geoportail.gouv.fr/', why: 'données de la Collectivité de Corse, sans licence propre indiquée : pas ajouté'},
@@ -835,11 +862,13 @@
         {label: 'Irlande — cartes Ordnance Survey au 6 pouces (National Library of Scotland)', url: 'https://maps.nls.uk/geo/explore/', why: 'tuiles joignables, mais la licence de cette série n’a pas pu être lue (page protégée par une vérification) : pas ajouté'},
         {label: 'Croatie — carte de base HOK et cartes topographiques (DGU)', url: 'https://geoportal.dgu.hr/', why: 'les tuiles marchent, mais aucune licence ouverte n’est écrite pour ces services : pas ajouté'},
         {label: 'Pologne — photos aériennes d’archive (Geoportal)', url: 'https://www.geoportal.gov.pl/', why: 'pas de projection Web Mercator dans le service : pas ajouté'},
-        {label: 'Italie — Lombardie, Émilie-Romagne, Haut-Adige, IGM national (PCN)', url: 'https://www.pcn.minambiente.it/', why: 'licence pas prouvée pour ces couches, ou pas de Web Mercator : pas ajouté'},
-        {label: 'Lettonie et Slovénie — cartes anciennes et cadastre franciscéen', url: 'https://www.e-prostor.gov.si/', why: 'service fermé ou injoignable, ou licence pas prouvée (carte de l’armée lettone) : pas ajouté'},
+        {label: 'Italie — Lombardie et IGM national (PCN)', url: 'https://www.pcn.minambiente.it/', why: 'licence pas prouvée pour ces couches, ou pas de Web Mercator : pas ajouté'},
+        {label: 'Lettonie et Slovénie — cartes anciennes et cadastre franciscéen', url: 'https://www.e-prostor.gov.si/', why: 'photos LĢIA seulement en projection lettone, sans Web Mercator ; carte de l’armée lettone : licence pas publiée ; Slovénie : service injoignable : pas ajouté'},
         {label: 'Lille, Asturies, Catastro, Cologne — autres services essayés', url: 'https://www.data.gouv.fr/', why: 'service inaccessible, sans tuiles anciennes ou sans Web Mercator : pas ajouté'},
-        {label: 'Vorarlberg — cadastre franciscéen de 1857 et cartes anciennes (VoGIS)', url: 'https://vorarlberg.at/web/land-vorarlberg/contentdetailseite/-/asset_publisher/qA6AJ38txu0k/content/vogis', why: 'les tuiles marchent, mais la licence de ce service n’est écrite nulle part : pas ajouté'},
-        {label: 'Wallonie — cartes de Ferraris et de Vandermaelen (WalOnMap)', url: 'https://geoportail.wallonie.be/', why: 'conditions du SPW pas lisibles pendant l’ajout ; ces cartes sont déjà là par la Flandre : pas ajouté'},
+        {label: 'Vorarlberg — cadastre franciscéen de 1857 et cartes anciennes (VoGIS)', url: 'https://vorarlberg.at/web/land-vorarlberg/contentdetailseite/-/asset_publisher/qA6AJ38txu0k/content/vogis', why: 'conditions officielles : usage personnel seulement (nur für den Eigengebrauch), publication soumise à un accord signé'},
+        {label: 'Wallonie — cartes de Ferraris et de Vandermaelen (WalOnMap)', url: 'https://geoportail.wallonie.be/', why: 'usage non commercial seulement et pas de publication par un service web (fiches Metawal)'},
+        {label: 'Minnesota — cartes topographiques et photos aériennes anciennes (MnGeo)', url: 'https://mn.gov/mngeo/gis-data-and-maps/web-map-services/mngeo-image-service/', why: 'les tuiles marchent, mais aucune licence ni mention « domaine public » n’est écrite (seulement « Constraints : None ») : pas ajouté'},
+        {label: 'São Paulo — plan SARA de 1930 et photos de 1940 et 1954 (GeoSampa)', url: 'https://geosampa.prefeitura.sp.gov.br/', why: 'images sur un serveur pas encore autorisé et page de licence illisible : pas ajouté'},
     ];
 
     /* ───── esri : masqué au départ ───── */
