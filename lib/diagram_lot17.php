@@ -253,9 +253,21 @@ function diagram_lot17_data(PDO $pdo, array $q): array
         require_once __DIR__ . '/diagram_plus7.php';
         return diagram_plus7_data($pdo, $what, $q);
     }
+    if (str_starts_with($what, 'l18a')) { // 📊 lot 18 a : institutions d'une vie, échelle des qualités, portrait-robot (lib/diagram_lot18a.php)
+        require_once __DIR__ . '/diagram_lot18a.php';
+        return diagram_lot18a_data($pdo, $what, $q);
+    }
     if (str_starts_with($what, 'p25')) { // ➕ « plus 25 » : délais, parrains, mères, noms dits, signatures, propriétaires, fiches, sources, cités, photos, lettres, ADN (lib/diagram_plus25.php)
         require_once __DIR__ . '/diagram_plus25.php';
         return diagram_plus25_data($pdo, $what, $q);
+    }
+    if (str_starts_with($what, 'l18b')) { // 📊 lot 18 b : prénoms, langues des actes, montants (Benford), population des lieux, rôles dans les actes, temps de recherche (lib/diagram_lot18b.php)
+        require_once __DIR__ . '/diagram_lot18b.php';
+        return diagram_lot18b_data($pdo, $what, $q);
+    }
+    if (str_starts_with($what, 'l18c')) { // 📊 lot 18 c : sources en bibliothèque, toile de tout, sources par personne, couleurs des photos, échelle d'accord, qualité des sources, lieux en arbre (lib/diagram_lot18c.php)
+        require_once __DIR__ . '/diagram_lot18c.php';
+        return diagram_lot18c_data($pdo, $what, $q);
     }
     if (!in_array($what, DL17_WHAT, true)) { throw new LcndaBadInput('Donnée inconnue.'); }
     foreach (['root', 'gens'] as $k) { if (($q[$k] ?? '') !== '' && !preg_match('/^\d{1,9}$/', $q[$k])) { throw new LcndaBadInput('Valeur incorrecte : ' . $k . '.'); } }
