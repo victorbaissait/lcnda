@@ -34,7 +34,7 @@
             'app-jeu-casse-tete3-moteur.js?v=2', 'app-jeu-casse-tete3.js?v=2', 'app-jeu-casse-tete3b.js?v=1',
             'app-jeu-casse-tete4a-moteur.js?v=1', 'app-jeu-casse-tete4a.js?v=1',
             'app-jeu-casse-tete4b-moteur.js?v=1', 'app-jeu-casse-tete4b.js?v=1',
-            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=5', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=3', 'app-jeu-atelier-niveaux-moteur.js?v=1', 'app-jeu-atelier-niveaux-calcul.js?v=1', 'app-jeu-atelier-niveaux.js?v=1', 'app-jeu-defis.js?v=8', 'app-jeu-defis2.js?v=1',
+            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=5', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=3', 'app-jeu-atelier-niveaux-moteur.js?v=2', 'app-jeu-atelier-niveaux-calcul.js?v=1', 'app-jeu-atelier-niveaux.js?v=2', 'app-jeu-defis.js?v=8', 'app-jeu-defis2.js?v=1',
             'app-jeu-famille2-moteur.js?v=2', 'app-jeu-famille2.js?v=1', 'app-jeu-famille2b.js?v=1',
             'app-jeu-famille3-moteur.js?v=1', 'app-jeu-famille3.js?v=1', 'app-jeu-famille3b.js?v=1', 'app-jeu-quiz-oeuvres.js?v=1',
             'app-jeu-plateau3-hex-moteur.js?v=1', 'app-jeu-plateau3-hex.js?v=1', 'app-jeu-plateau3-fanorona-moteur.js?v=1', 'app-jeu-plateau3-fanorona.js?v=1',

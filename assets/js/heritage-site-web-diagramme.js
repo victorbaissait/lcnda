@@ -34,6 +34,7 @@
 
     /* ═════ La petite page isolée qui dessine ═════ */
     // Elle reçoit le texte des bibliothèques (lu à la même origine par l'app), puis des demandes {id, lang, src} ; elle répond {id, ok, svg|err}.
+    // Vega : le « sanitize » d'un lien (href) répond « # » (le lien est retiré ensuite par cleanSvg) ; un refus y faisait planter Vega (« null.href »)
     const FRAME_JS = String.raw`(function(){'use strict';var P=parent,loaded=false,viz=null;
 function reply(m){m.lcDg=1;try{P.postMessage(m,'*');}catch(e){}}
 function msg(e){return String(e&&e.message||e||'?').slice(0,600);}
@@ -51,7 +52,7 @@ function mermaidSvg(src,id){var M=window.mermaid;M.initialize({startOnLoad:false
 return M.render('lcdg'+id,src).then(function(r){var s=inline(r.svg);var junk=document.getElementById('dlcdg'+id);if(junk)junk.remove();return s;},function(e){var junk=document.getElementById('dlcdg'+id);if(junk)junk.remove();throw e;});}
 function vegaSvg(src){var spec;try{spec=JSON.parse(src);}catch(e){throw new Error('JSON : '+msg(e));}
 if(hasUrl(spec,0))throw new Error('URL');
-var no=function(){return Promise.reject(new Error('URL'));};var loader={load:no,sanitize:no,http:no,file:no};
+var no=function(){return Promise.reject(new Error('URL'));};var loader={load:no,sanitize:function(u,o){return o&&o.context==='href'?Promise.resolve({href:'#'}):no();},http:no,file:no};
 var vg=window.vegaLite.compile(spec).spec;if(hasUrl(vg.data||[],0))throw new Error('URL');
 var view=new window.vega.View(window.vega.parse(vg),{renderer:'none',loader:loader});
 return view.toSVG().then(function(s){view.finalize();return s;});}

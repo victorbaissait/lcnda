@@ -128,19 +128,21 @@ function ann_names_in(PDO $pdo, string $text): array
 {
     $words = preg_split('/[^\p{L}\'’-]+/u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [];
     $cands = [];
-    foreach ($words as $w) { if (mb_strlen($w) < 2) { continue; } foreach ([$w, mb_strtoupper($w), mb_convert_case(mb_strtolower($w), MB_CASE_TITLE)] as $v) { $cands[$v] = 1; } }
-    $cands = array_slice(array_keys($cands), 0, 900); if (!$cands) { return []; }
+    // « d’Élodie », « DURAND's » : le mot entier ET ses morceaux autour de l'apostrophe ou du trait d'union
+    foreach ($words as $w) { foreach (array_unique([$w, ...(preg_split('/[\'’-]+/u', $w, -1, PREG_SPLIT_NO_EMPTY) ?: [])]) as $x) { if (mb_strlen($x) < 2) { continue; } foreach ([$x, mb_strtoupper($x), mb_convert_case(mb_strtolower($x), MB_CASE_TITLE)] as $v) { $cands[$v] = 1; } } }
+    $cands = array_slice(array_keys($cands), 0, 15000); if (!$cands) { return []; } // tout le texte (20 000 signes) : un nom à la fin compte autant qu'au début
     $ids = [];
     foreach (array_chunk($cands, 300) as $chunk) {
         $in = implode(',', array_fill(0, count($chunk), '?'));
         $s = $pdo->prepare("SELECT id FROM persons WHERE last_name IN ($in) COLLATE NOCASE LIMIT 3000"); $s->execute($chunk);
         foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $id) { $ids[] = (int) $id; }
     }
-    $folded = ' ' . preg_replace('/[^\p{L}\']+/u', ' ', ann_fold($text)) . ' ';
+    $norm = static fn(string $t): string => trim((string) preg_replace('/[^\p{L}]+/u', ' ', ann_fold($t))); // le texte et les noms pliés pareil (apostrophes, traits d'union → espace)
+    $folded = ' ' . $norm($text) . ' ';
     $out = []; $seen = [];
     foreach (ann_persons($pdo, $ids) as $p) {
         if (!$p['living'] && !$p['confidential']) { continue; }
-        $f = ann_fold(preg_split('/[\s-]+/u', $p['first'])[0] ?? ''); $l = ann_fold($p['last']);
+        $f = $norm(preg_split('/[\s-]+/u', $p['first'])[0] ?? ''); $l = $norm($p['last']);
         if ($f === '' || $l === '' || !str_contains($folded, ' ' . $f . ' ') || !str_contains($folded, ' ' . $l . ' ')) { continue; }
         if (isset($seen[$p['name']])) { continue; } $seen[$p['name']] = 1;
         $out[] = ['name' => $p['name'], 'first' => $p['first'], 'last' => $p['last'], 'confidential' => $p['confidential'], 'living' => $p['living']];

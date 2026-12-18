@@ -510,7 +510,7 @@
         const head = `PC${g.part}-${g.w}x${g.h}`;
         return `${head}-${data}-${hash(head + data).slice(-4)}`;
     }
-    const cleanName = n => String(n || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+    const cleanName = n => String(n || '').replace(/[\u0000-\u001f\u007f<>\u202A-\u202E\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
     /**
      * lire un code → {ok: true, level: {part, w, h, d, o, x, name, ver: {by: 'auteur', n, sol}}} ou {ok: false, err: 'texte'}.
      * Strict : forme, taille (5 à 25), longueur, contrôle, signes permis par la partie, réglages bornés, niveau sans ✗, et la solution de

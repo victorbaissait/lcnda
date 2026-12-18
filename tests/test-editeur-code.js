@@ -54,7 +54,7 @@ const hasPy = spawnSync('python3', ['-c', 'import zipfile'], { encoding: 'utf8' 
         const readme = read('README.md');
         ok(['CodeMirror', 'Mermaid', 'Vega-Lite', 'Viz.js'].every(x => readme.includes(x)), 'README.md : les quatre bibliothèques dans le tableau des licences');
         const ix = read('index.php');
-        ok(!/vendor\/(codemirror|mermaid|vega|viz)\//.test(ix) && /heritage-site-web-diagramme\.js\?v=1"/.test(ix), 'index.php : aucune des bibliothèques chargée au démarrage (à la demande seulement)');
+        ok(!/vendor\/(codemirror|mermaid|vega|viz)\//.test(ix) && /heritage-site-web-diagramme\.js\?v=2"/.test(ix), 'index.php : aucune des bibliothèques chargée au démarrage (à la demande seulement)');
         const dg = read('assets/js/heritage-site-web-diagramme.js');
         const dgCode = dg.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/ \/\/ [^'`\n]*$/gm, '');
         ok(!/https?:\/\/(?!www\.w3\.org)/.test(dgCode) && /connect-src 'none'/.test(dgCode) && /sandbox', 'allow-scripts'/.test(dgCode) && !/allow-same-origin/.test(dgCode), 'diagrammes : page isolée (sandbox sans allow-same-origin, CSP sans réseau), aucune adresse extérieure');

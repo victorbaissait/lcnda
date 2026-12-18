@@ -1291,9 +1291,11 @@
             const cur = D.read(el);
             if (act === 'cdg-layout') { const svg = el.querySelector('svg'); if (!svg) return; return D.toLayout(cur.caption || i18n('Diagramme en code'), new XMLSerializer().serializeToString(svg), cur.caption); }
             if (this.isPhp() || this.isMd()) return this.phpOnlyCode();
-            const r = await D.open(cur); if (!r) return;
-            this.mutate((doc, at) => { if (!at?.matches?.('.lc-code-diagramme')) return false; at.insertAdjacentHTML('afterend', D.figureHtml(r)); at.remove(); });
-            this.hist.commit(); this.post({type: 'select', path: s.path, report: true});
+            const path = s.path, r = await D.open(cur); if (!r) return;
+            // le bloc retrouvé par son chemin d'avant la fenêtre (pendant qu'elle était ouverte, l'aperçu a pu choisir le dessin à l'intérieur)
+            const ok = this.mutate(doc => { const at = K().elByPath(doc, path)?.closest?.('.lc-code-diagramme'); if (!at) return false; at.insertAdjacentHTML('afterend', D.figureHtml(r)); at.remove(); return true; });
+            if (ok === false) return;
+            this.hist.commit(); this.post({type: 'select', path, report: true});
         }
         async panelAction(act, b) {
             const s = this.sel; if (!s) return;

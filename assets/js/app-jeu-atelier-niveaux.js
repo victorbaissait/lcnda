@@ -36,8 +36,16 @@
     const KEY = 'genealogie-cartons-mes-niveaux', MAX_LEVELS = 200;
     const okStored = x => x && typeof x === 'object' && typeof x.uid === 'string' && /^[a-z0-9]{6,16}$/.test(x.uid) && [1, 2, 3].includes(x.part)
         && Number.isInteger(x.w) && Number.isInteger(x.h) && x.w >= 5 && x.h >= 5 && x.w <= 25 && x.h <= 25 && typeof x.d === 'string' && typeof x.o === 'string' && x.d.length === x.w * x.h && x.o.length === x.w * x.h;
+    // une entrée gardée, remise en ordre (mémoire abîmée ou trafiquée : un nom qui n'est pas du texte faisait planter « Mes niveaux »)
+    const str = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>\u202A-\u202E\u2066-\u2069]/g, '').slice(0, n) : '');
+    const fixStored = x => ({...x, name: str(x.name, 60) || T('Sans nom'),
+        recs: (Array.isArray(x.recs) ? x.recs : []).filter(r => r && typeof r.who === 'string' && Number.isInteger(r.v) && r.v > 0 && r.v < 1e6).slice(0, 20).map(r => ({who: str(r.who, 30) || '?', v: r.v})),
+        ver: x.ver && typeof x.ver === 'object' && Number.isInteger(x.ver.n) && x.ver.n > 0 && typeof x.ver.sig === 'string' && typeof x.ver.sol === 'string' && x.ver.sol.length <= 200000 && /^[0-9udlrUDLRx]*$/.test(x.ver.sol)
+            ? {by: x.ver.by === 'moi' ? 'moi' : 'auteur', n: x.ver.n, sol: x.ver.sol, sig: x.ver.sig, ...(Number.isInteger(x.ver.moves) ? {moves: x.ver.moves} : {})} : null,
+        dif: x.dif && typeof x.dif === 'object' && Number.isFinite(x.dif.stars) ? x.dif : null,
+        anc: Array.isArray(x.anc) ? x.anc.filter(a => a && typeof a.L === 'string' && typeof a.name === 'string' && Number.isInteger(a.y)).slice(0, 5).map(a => ({L: str(a.L, 2), y: a.y, name: str(a.name, 80)})) : undefined});
     function load() {
-        try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.v === 1 && Array.isArray(v.list)) return {v: 1, me: String(v.me || '').slice(0, 30), list: v.list.filter(okStored).slice(0, MAX_LEVELS)}; } catch (_) {}
+        try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.v === 1 && Array.isArray(v.list)) return {v: 1, me: str(v.me, 30), list: v.list.filter(okStored).slice(0, MAX_LEVELS).map(fixStored)}; } catch (_) {}
         return {v: 1, me: '', list: []};
     }
     let st = load();

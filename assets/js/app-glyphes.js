@@ -124,7 +124,7 @@
 
     /* ═════════ les réglages (une clé « genealogie-glyphes ») ═════════ */
     const okItem = s => typeof s === 'string' && len(s) >= 1 && len(s) <= ITEM_LEN && !/[\p{Cc}<>]/u.test(s) && !/javascript:|data:|on\w+\s*=/i.test(s);
-    const cleanMine = m => (m && typeof m === 'object' && typeof m.name === 'string' && Array.isArray(m.items) ? {id: /^[a-z0-9]{1,16}$/.test(m.id) ? m.id : Math.random().toString(36).slice(2, 10), name: m.name.replace(/[\p{Cc}<>]/gu, '').slice(0, NAME_LEN) || T('Ma famille'), items: uniq(m.items.filter(okItem)).slice(0, ITEMS_MAX)} : null);
+    const cleanMine = m => (m && typeof m === 'object' && typeof m.name === 'string' && Array.isArray(m.items) ? {id: /^[a-z0-9]{1,16}$/.test(m.id) ? m.id : Math.random().toString(36).slice(2, 10), name: m.name.replace(/[\p{Cc}<>\u202A-\u202E\u2066-\u2069]/gu, '').slice(0, NAME_LEN) || T('Ma famille'), items: uniq(m.items.filter(okItem)).slice(0, ITEMS_MAX)} : null);
     const clean = o => {
         o = o && typeof o === 'object' ? o : {};
         const arr = (v, n) => (Array.isArray(v) ? uniq(v.filter(okItem)).slice(0, n) : []);
@@ -218,7 +218,7 @@
         let o; try { o = JSON.parse(text); } catch (_) { throw new Error(T('Ce code n’est pas une famille de signes LCNDA.')); }
         if (!o || typeof o !== 'object' || Array.isArray(o) || o.lcnda !== 'glyphes' || o.v !== 1) throw new Error(T('Ce code n’est pas une famille de signes LCNDA.'));
         if (Object.keys(o).some(k => !['lcnda', 'v', 'name', 'items'].includes(k))) throw new Error(T('Refusé : ce fichier contient autre chose que des signes.'));
-        if (typeof o.name !== 'string' || !o.name.trim() || len(o.name) > NAME_LEN || /[\p{Cc}<>]/u.test(o.name)) throw new Error(T('Refusé : le nom de la famille n’est pas un texte simple.'));
+        if (typeof o.name !== 'string' || !o.name.trim() || len(o.name) > NAME_LEN || /[\p{Cc}<>\u202A-\u202E\u2066-\u2069]/u.test(o.name)) throw new Error(T('Refusé : le nom de la famille n’est pas un texte simple.'));
         if (!Array.isArray(o.items) || !o.items.length || o.items.length > ITEMS_MAX || !o.items.every(okItem)) throw new Error(T('Refusé : ce fichier contient autre chose que des signes.'));
         return {name: o.name.trim(), items: uniq(o.items)};
     };
@@ -401,7 +401,7 @@
             const put = t.closest('[data-gl-put]'); if (put) { keepName(); addItem(put.dataset.glPut); paint(); host.querySelector('[data-gl-new]')?.focus(); return; }
             if (t.closest('[data-gl-addok]')) { keepName(); const i = host.querySelector('[data-gl-new]'), v = i.value.trim() ? i.value.replace(/^\s+|\s+$/g, '') : i.value; if (!v) return; addItem(v); paint(); host.querySelector('[data-gl-new]')?.focus(); return; }
             if (t.closest('[data-gl-save]')) {
-                keepName(); const nm = edit.name.replace(/[\p{Cc}<>]/gu, '').trim().slice(0, NAME_LEN);
+                keepName(); const nm = edit.name.replace(/[\p{Cc}<>\u202A-\u202E\u2066-\u2069]/gu, '').trim().slice(0, NAME_LEN);
                 if (!nm) { toast(T('Donne un nom à la famille.'), 'error'); host.querySelector('[data-gl-name]')?.focus(); return; }
                 if (!edit.items.length) return toast(T('Ajoute au moins un signe ou un mot.'), 'error');
                 const before = prefs();

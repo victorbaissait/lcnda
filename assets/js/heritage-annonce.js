@@ -33,7 +33,7 @@
     /* ═════════ le cœur (sans écran) : formats, repérage ═════════ */
     const RE = {
         phone: /(?<![\d+])(?:(?:\+|00)\d{1,3}[\s.-]?(?:\(0\)[\s.-]?)?\d|0\d)(?:[\s.-]?\d{2}){4}(?!\d)/g,
-        email: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,
+        email: /(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, // (?<!…) : un seul départ par suite de signes (sinon le temps explose sur un long « ……… »)
         addr: /\b\d{1,4}(?:\s?(?:bis|ter))?,?\s+(?:rue|avenue|av\.|boulevard|bd|chemin|impasse|allée|allee|place|route|quai|cours|lieu-dit|résidence|square)\b[^\n,;]*|\b\d{5}\s+[A-ZÉÈÀÂÎÔÛ][\p{L}' -]{2,}/giu,
     };
     const scan = s => { const out = {}; for (const k of Object.keys(RE)) out[k] = [...new Set(String(s || '').match(RE[k]) || [])].map(x => x.trim()); return out; };
