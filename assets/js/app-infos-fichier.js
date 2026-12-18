@@ -259,7 +259,7 @@
         if (img.id === 'lightbox-image') { const S = A().state, it = S?.lightboxMedia?.[S.lightboxIndex]; if (!it || maskedItem(it) || img.hidden || (A().normalizedMediaType?.(it) || it.media_type) !== 'image') return []; ctx = ctx || lbCtx(it, img, !!S.lightboxReadOnly); }
         if (!ctx) {
             const src = img.getAttribute('src') || '', m = /(?:^|\/)media\/([^?#"]+)/.exec(src); if (!m || /__masquee__/.test(src)) return [];
-            const id = Number(img.closest('[data-media-id]')?.dataset.mediaId || img.dataset.mediaId || 0), file = decodeURIComponent(m[1]);
+            const id = Number(img.closest('[data-media-id]')?.dataset.mediaId || img.dataset.mediaId || 0), file = (() => { try { return decodeURIComponent(m[1]); } catch (_) { return m[1]; } })(); // un « % » abîmé dans l'adresse : pas d'erreur
             ctx = {key: `u:${file}`, url: `media/${encodeURIComponent(file)}`, name: file.split('/').pop(), title: img.alt || '', mediaId: id, ro: false, get width() { return img.naturalWidth; }, get height() { return img.naturalHeight; }};
         }
         return [{icon: 'ℹ️', label: T('Infos du fichier'), inEditor: true, run: () => openAll(ctx)}];

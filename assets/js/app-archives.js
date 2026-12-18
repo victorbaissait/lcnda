@@ -53,7 +53,7 @@
     function scopeAt(t) {
         if (!(t instanceof Element)) return null;
         let el;
-        if ((el = t.closest('.cx-panel'))) { const id = num(el.querySelector('[data-cx-bsel]')?.value) || num(JSON.parse(localStorage.getItem('genealogie-connexions-panier') || '0')); return id ? {kind: 'basket', id, title: T('Panier')} : null; }
+        if ((el = t.closest('.cx-panel'))) { const id = num(el.querySelector('[data-cx-bsel]')?.value) || num((() => { try { return JSON.parse(localStorage.getItem('genealogie-connexions-panier') || '0'); } catch (_) { return 0; } })()); return id ? {kind: 'basket', id, title: T('Panier')} : null; }
         if ((el = t.closest('[data-alb-card], [data-alb-open], [data-alb-id]'))) { const id = num(el.dataset.albCard || el.dataset.albOpen || el.dataset.albId); if (id) return {kind: 'album', id, title: titleNear(el)}; }
         if ((el = t.closest('[data-open-investigation]'))) { const id = num(el.dataset.openInvestigation); if (id) return {kind: 'investigation', id, title: titleNear(el)}; }
         if ((el = t.closest('[data-edit-source]'))) { const id = num(el.dataset.editSource); if (id) return {kind: 'source', id, title: titleNear(el)}; }
@@ -315,6 +315,7 @@
             return toast(e.message || String(e), 'error');
         }
         void wait;
+        if (!r.entries.length && !r.refused?.length) return toast(T('Rien à ouvrir : cette archive est vide, ou ce n’est pas une archive (fichier abîmé ou mauvaise extension).'), 'error');
         showArchive(r, name, password);
     }
     function askPassword(files, name, wrong) {

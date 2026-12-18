@@ -1337,7 +1337,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=234"></script>
+<script src="assets/js/app-i18n.js?v=235"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=16" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1760,7 +1760,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-meta-ecrire.js?v=1" defer></script><!-- 🏷 écrire EXIF / XMP / IPTC dans une photo (aussi pour Node) -->
 <script src="assets/js/heritage-meta-ecrire.js?v=2" defer></script><!-- 🏷 Écrire dans le fichier (visionneuse), 🕐 décaler la date (Lot) -->
 <script src="assets/js/app-infos-fichier-lire.js?v=1" defer></script><!-- ℹ️ lire toutes les infos cachées d’une image (exifr à la demande : assets/vendor/exifr) -->
-<script src="assets/js/app-infos-fichier.js?v=1" defer></script><!-- ℹ️ Infos du fichier : volet sous l’image, 🔎 Tout voir, ⋯, clic droit, Réglages → Visionneuse d’images -->
+<script src="assets/js/app-infos-fichier.js?v=2" defer></script><!-- ℹ️ Infos du fichier : volet sous l’image, 🔎 Tout voir, ⋯, clic droit, Réglages → Visionneuse d’images -->
 <script src="assets/js/heritage-caviardage.js?v=1" defer></script><!-- ⬛ Caviardage avant de partager (Retouche, Lot, PDF, Envoyer vers) -->
 <script src="assets/js/heritage-pdf-editor.js?v=4" defer></script><!-- 📄 Éditeur de PDF (pdf.js et pdf-lib chargés à la demande : assets/vendor) -->
 <script src="assets/js/app-image-prints.js?v=1" defer></script>
@@ -1905,7 +1905,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-pages.js?v=4" defer></script>
 <script src="assets/js/heritage-transcribe-pages.js?v=1" defer></script>
 <script src="assets/js/heritage-transcribe-blocs.js?v=1" defer></script>
-<script src="assets/js/heritage-transcribe-compare.js?v=7" defer></script>
+<script src="assets/js/heritage-transcribe-compare.js?v=8" defer></script>
 <script src="assets/js/heritage-transcribe-xml.js?v=1" defer></script>
 <script src="assets/js/heritage-transcribe-contexte.js?v=9" defer></script>
 <script src="assets/js/heritage-transcribe.js?v=109" defer></script>
@@ -2128,8 +2128,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-petits-outils.js?v=1" defer></script><!-- 🧰 Petits outils : la page (recherche, ⭐ favoris), le registre ext.petitsOutils.add, le carré 🧰 -->
 <script src="assets/js/app-petits-outils-gif.js?v=1" defer></script><!-- 🎞 Faiseur de GIF (encodeur commun ext.animExport.gif ; WebP animé, APNG, MP4/WebM) -->
 <script src="assets/js/app-petits-outils-memes.js?v=1" defer></script><!-- 😂 Mèmes (police Anton, SIL OFL, assets/fonts/anton) -->
-<script src="assets/js/app-petits-outils-texte.js?v=2" defer></script><!-- 🔤 Outils texte : comparer 2 à 8 textes (ext.txCompare), nettoyer, accents, majuscules, compter -->
-<script src="assets/js/app-archives.js?v=1" defer></script><!-- 🗜 Compresser… (menu de l’app : fiche, panier, album, enquête, tableau, source, Documents) et 📂 Ouvrir une archive (ext.archives) -->
+<script src="assets/js/app-petits-outils-texte.js?v=3" defer></script><!-- 🔤 Outils texte : comparer 2 à 8 textes (ext.txCompare), nettoyer, accents, majuscules, compter -->
+<script src="assets/js/app-archives.js?v=2" defer></script><!-- 🗜 Compresser… (menu de l’app : fiche, panier, album, enquête, tableau, source, Documents) et 📂 Ouvrir une archive (ext.archives) -->
 <script src="assets/js/app-outils-b.js?v=1" defer></script><!-- 🧰 Petits outils, lot B : le socle ext.outilsB, 🔢 Numéros de généalogie, 🎨 Palette d'une image, ⏳ Compte à rebours -->
 <script src="assets/js/app-outils-b-qr.js?v=2" defer></script><!-- ▦ QR code (ext.qr jusqu'à la version 40) et 📷 Lire un QR / code-barres (jsQR à la demande : assets/vendor/jsqr) -->
 <script src="assets/js/app-outils-b-regarder.js?v=3" defer></script><!-- 👁 Regarder un fichier sans l'importer -->

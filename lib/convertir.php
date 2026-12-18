@@ -77,7 +77,7 @@ function conv_gedcom(PDO $pdo, ?array $file, string $target): never
     if ($target === 'json') { conv_send((string) json_encode(['rows' => $rows, 'stats' => $stats], JSON_UNESCAPED_UNICODE), $name . '.json', 'application/json; charset=utf-8', $head); }
     $csv = fopen('php://temp', 'w+b');
     fwrite($csv, "\xEF\xBB\xBF");
-    foreach ($rows as $r) { fputcsv($csv, $r, ';', '"', ''); }
+    foreach ($rows as $r) { fputcsv($csv, array_map('conv_csv_cell', $r), ';', '"', ''); } // une cellule « =… » n'est jamais calculée par le tableur
     rewind($csv); $out = (string) stream_get_contents($csv); fclose($csv);
     conv_send($out, $name . '.csv', 'text/csv; charset=utf-8', $head);
 }
@@ -113,6 +113,15 @@ function conv_gedcom_rows(PDO $mem): array
             $birth[$id][0] ?? '', $birth[$id][1] ?? '', $death[$id][0] ?? '', $death[$id][1] ?? '', $names[$father] ?? '', $names[$mother] ?? '', (string) $p['gedcom_id']];
     }
     return $rows;
+}
+
+/** une cellule CSV sans danger : « = + - @ » (ou tabulation) au début → une apostrophe devant, sauf un vrai nombre (même règle que
+ *  tableur_csv_risky, lib/tableurs.php) ; un nom « =HYPERLINK(…) » venu d'un GEDCOM reçu reste du texte dans le tableur */
+function conv_csv_cell(mixed $v): string
+{
+    $s = (string) $v;
+    if ($s === '' || !in_array($s[0], ['=', '+', '-', '@', "\t", "\r"], true)) { return $s; }
+    return preg_match('/^[-+]?\d+(?:[.,\s\x{00A0}\x{202F}]\d+)*(?:[eE][-+]?\d+)?$/u', $s) ? $s : "'" . $s;
 }
 
 function conv_send(string $body, string $filename, string $type, array $headers = []): never

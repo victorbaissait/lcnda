@@ -118,12 +118,12 @@
             const P = S.parts, box = $('[data-tx-cmp]'), n = S.srcs.length;
             $('[data-tx-legend]').innerHTML = S.srcs.map((s, i) => `<span class="po-leg">${dot(i)}${LETTERS[i]} · ${esc(s.name)}${i === S.base ? ` <small>(${esc(T('référence'))})</small>` : ''}</span>`).join('');
             if (S.view === 'side' && n === 2 && UI().versionsDiff) { const d = UI().versionsDiff(S.srcs[0].text, S.srcs[1].text); box.innerHTML = `<div class="po-side2"><div><h4>${dot(0)}A</h4><div class="po-dtext">${d.left}</div></div><div><h4>${dot(1)}B</h4><div class="po-dtext">${d.right}</div></div></div><p class="muted small">${esc(T('{a} mots en plus dans B, {r} mots en moins.', {a: d.added, r: d.removed}))}</p>`; }
-            else box.innerHTML = `<div class="po-dtext">${P.map((p, k) => {
+            else { let nd = 0; const MAXP = 3000; /* au-delà, la page se figerait : le texte fusionné, en dessous, garde tout */ box.innerHTML = `<div class="po-dtext">${P.slice(0, MAXP).map((p, k) => { // nd : le n° de la différence (avant : recompté à chaque passage, très lent sur un long texte)
                 if (p.same) return esc(p.text).replace(/\n/g, '<br>') + ' ';
                 const groups = new Map(); p.opts.forEach((t, r) => { const key = t.trim(); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(r); });
                 const chosen = (p.opts[p.pick] ?? '').trim();
-                return `<span class="po-diff" role="group" aria-label="${esc(T('Différence {n}', {n: P.slice(0, k + 1).filter(x => !x.same).length}))}">${[...groups].map(([t, rs]) => `<button type="button" class="po-var${t === chosen ? ' is-on' : ''}" data-tx-pick="${k}:${rs[0]}" aria-pressed="${t === chosen}" title="${esc(T('✓ garder cette version'))}">${rs.map(r => dot(r)).join('')}<small>${rs.map(r => LETTERS[r]).join(', ')}</small> ${t ? esc(t) : `<i>${esc(T('(rien)'))}</i>`}${t === chosen ? ' ✓' : ''}</button>`).join('')}</span> `;
-            }).join('')}</div>`;
+                return `<span class="po-diff" role="group" aria-label="${esc(T('Différence {n}', {n: ++nd}))}">${[...groups].map(([t, rs]) => `<button type="button" class="po-var${t === chosen ? ' is-on' : ''}" data-tx-pick="${k}:${rs[0]}" aria-pressed="${t === chosen}" title="${esc(T('✓ garder cette version'))}">${rs.map(r => dot(r)).join('')}<small>${rs.map(r => LETTERS[r]).join(', ')}</small> ${t ? esc(t) : `<i>${esc(T('(rien)'))}</i>`}${t === chosen ? ' ✓' : ''}</button>`).join('')}</span> `;
+            }).join('')}</div>${P.length > MAXP ? `<p class="muted small">${esc(T('Texte très long : seuls les {n} premiers passages sont montrés ici. Le texte fusionné, en dessous, contient tout.', {n: MAXP}))}</p>` : ''}`; }
             dlg.querySelectorAll('[data-tx-view="side"]').forEach(b => { b.disabled = n !== 2; b.title = n !== 2 ? T('Seulement avec deux textes') : ''; });
             $('[data-tx-merged]').value = X().textOf(P);
         };

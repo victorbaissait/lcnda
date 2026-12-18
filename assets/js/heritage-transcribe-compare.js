@@ -39,7 +39,7 @@
     }
     function alignGreedy(a, b, ka, kb) {
         const n = a.length, pre = Array.from({length: n + 1}, () => []), at = new Array(n).fill(null); let j = 0;
-        for (let i = 0; i < n; i++) { const look = kb.indexOf(ka[i], j); if (look >= 0 && look - j < 40) { for (let x = j; x < look; x++) pre[i].push(b[x]); at[i] = b[look]; j = look + 1; } }
+        for (let i = 0; i < n; i++) { let look = -1; for (let x = j, e = Math.min(kb.length, j + 40); x < e; x++) if (kb[x] === ka[i]) { look = x; break; } if (look >= 0) { /* seulement les 40 mots suivants (avant : indexOf jusqu'au bout, la page se figeait sur deux longs textes différents) */ for (let x = j; x < look; x++) pre[i].push(b[x]); at[i] = b[look]; j = look + 1; } }
         while (j < b.length) pre[n].push(b[j++]);
         return {pre, at};
     }
@@ -68,7 +68,9 @@
     }
     /** le texte fusionné */
     function textOf(parts) {
-        let s = ''; parts.forEach(p => { const piece = p.same ? p.text : (p.custom ?? p.opts[p.pick] ?? ''); if (!piece) return; s += (s && !s.endsWith('\n') && !piece.startsWith('\n') ? ' ' : '') + piece; });
+        const out = []; let last = ''; // des morceaux joints à la fin (avant : s.endsWith sur un texte qui grandit, très lent sur un long texte)
+        parts.forEach(p => { const piece = p.same ? p.text : (p.custom ?? p.opts[p.pick] ?? ''); if (!piece) return; if (out.length && last !== '\n' && !piece.startsWith('\n')) out.push(' '); out.push(piece); last = piece[piece.length - 1]; });
+        const s = out.join('');
         return s.replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
     }
     /** ligne par ligne : les lignes de la référence ; pour chaque lecture, ce qu'elle dit à la place de cette ligne */
