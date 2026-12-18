@@ -1,0 +1,145 @@
+<title>Musée et plan de maison</title>
+<meta name="claude:search" content="Maquette : un musée de famille sur plusieurs étages (cave à 5e étage) construit à partir d'un plan de maison. Chaque étage de la maison devient un étage du musée, chaque pièce une salle, les portes des passages, avec un escalier posé tout seul. Style à bordures noires nettes et ombre bleue décalée.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#15171c);--card:light-dark(#fff,#1f232b);--ink:light-dark(#111,#eef0f4);--mut:light-dark(#646b78,#a2a9b6);--line:light-dark(#111,#e8eaf0);--sh:light-dark(#c9d2ff,#2c3a7a);--blue:light-dark(#1a56db,#7aa2ff);--soft:light-dark(#eef2ff,#232c4a);--room:light-dark(#fbf6ea,#2b2a24);--room2:light-dark(#e9f1ff,#22304d);--warn:light-dark(#9a5b00,#ffc46b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 8px}
+h2{font-size:21px;margin:36px 0 12px}h3{margin:0 0 8px;font-size:17px}
+p{max-width:72ch}.mut{color:var(--mut)}small{font-size:14px}
+.box{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh)}
+.pad{padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;align-items:start}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.tab{border:2px solid var(--line);background:var(--card);padding:6px 10px;font-weight:700;font-size:14px;min-height:36px}
+.tab.on{background:var(--ink);color:var(--bg)}
+.new{outline:2px dashed var(--blue);outline-offset:3px}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--blue);padding:1px 7px;margin-left:6px;vertical-align:2px}
+label.f{display:block;font-weight:700;margin:10px 0 4px}
+select,.inp{font:inherit;font-size:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px;width:100%;border-radius:0;min-height:44px}
+.opt{display:flex;gap:10px;border:2px solid light-dark(#d5d9e0,#3c424e);padding:10px 12px;margin-bottom:8px}
+.opt.on{border-color:var(--blue);background:var(--soft)}.opt small{display:block;color:var(--mut)}
+.pro{font-size:14px;color:var(--mut);margin:2px 0 0}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.warn{border-left:4px solid var(--warn);padding:8px 12px;background:light-dark(#fff7e6,#2d2616);margin:12px 0;font-size:15px}
+.df{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:2px solid var(--line);flex-wrap:wrap}
+.btn{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;font-weight:700;min-height:44px;box-shadow:3px 3px 0 var(--sh);font:inherit;font-weight:700}
+.btn.p{background:var(--ink);color:var(--bg)}
+.dh{padding:14px 18px;border-bottom:2px solid var(--line)}.dh small{color:var(--mut);font-weight:700;font-size:13px}.dh h3{margin:2px 0 0;font-size:19px}
+.arrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.arrow > b{font-size:28px;text-align:center}
+@media(max-width:620px){.arrow{grid-template-columns:minmax(0,1fr)}.arrow > b{transform:rotate(90deg)}}
+svg{width:100%;height:auto;display:block}
+svg text{font:600 11px system-ui,sans-serif;fill:var(--ink)}
+.cap{font-size:13px;color:var(--mut);text-align:center;margin-top:4px}
+.menu .mi{display:flex;gap:12px;padding:11px 16px;border-bottom:1px solid light-dark(#e5e7eb,#353a45)}.menu .mi:last-child{border:0}
+.menu .mi b{display:block}.menu .mi small{color:var(--mut)}
+.steps{display:grid;gap:8px;counter-reset:s;padding:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:flex-start}.steps li::before{counter-increment:s;content:counter(s);flex:none;width:28px;height:28px;display:grid;place-items:center;border:2px solid var(--line);font-weight:800}
+ul{padding-left:20px}li{margin:4px 0}
+</style>
+
+<div class="band">
+<h1>🏛️ Un musée sur plusieurs étages, bâti dans ta maison</h1>
+<p class="mut">Existait déjà : 3 niveaux (rez-de-chaussée, 1er, 2e), un onglet par étage sur le plan, et le 🪜 escalier à poser. Nouveau : plus d'étages, une cave, et le lien avec l'outil 🏠 Plan de maison, dans les deux sens.</p>
+
+<h2>1. Plus d'étages</h2>
+<div class="grid">
+<div class="box pad">
+<h3>Réglages du musée</h3>
+<label class="f">🪜 Étages</label>
+<select class="new"><option>Rez-de-chaussée seul</option><option>2 niveaux</option><option selected>4 niveaux : cave, rez-de-chaussée, 1er, 2e</option><option>jusqu'à 7 : cave, rez, 1er… 5e</option></select>
+<div class="chk"><input type="checkbox" checked id="cave"><label for="cave"><b>Avec une cave</b> <span class="tag">nouveau</span><br><small class="mut">Voûtes de pierre, lumière plus basse : bien pour les objets et les vieux papiers.</small></label></div>
+<p class="pro">✓ autant d'étages qu'une vraie maison · ✗ la visite est plus longue à parcourir</p>
+</div>
+<div class="box pad">
+<h3>🗺️ Plan du musée</h3>
+<div class="tabs"><span class="tab new">Cave</span><span class="tab on">Rez-de-chaussée</span><span class="tab">1er étage</span><span class="tab">2e étage</span></div>
+<svg viewBox="0 0 320 150" role="img" aria-label="Plan du rez-de-chaussée du musée">
+<rect x="6" y="6" width="150" height="90" fill="var(--room2)" stroke="var(--line)" stroke-width="2"/><text x="20" y="30">Salle des mariages</text>
+<rect x="156" y="6" width="158" height="90" fill="var(--room2)" stroke="var(--line)" stroke-width="2"/><text x="170" y="30">Salle des métiers</text>
+<rect x="6" y="96" width="308" height="48" fill="var(--room2)" stroke="var(--line)" stroke-width="2"/><text x="20" y="124">Couloir du temps</text>
+<rect x="151" y="40" width="10" height="24" fill="var(--card)"/><rect x="60" y="91" width="28" height="10" fill="var(--card)"/>
+<g transform="translate(270 104)"><rect width="34" height="32" fill="var(--card)" stroke="var(--blue)" stroke-width="2"/><path d="M4 8h26M4 15h26M4 22h26" stroke="var(--blue)" stroke-width="2"/></g>
+</svg>
+<p class="cap">🪜 l'escalier mène à la cave et au 1er étage</p>
+</div>
+</div>
+
+<h2>2. 🏠 Partir d'un plan de maison</h2>
+<div class="box">
+<div class="dh"><small>MUSÉE DE FAMILLE</small><h3>🏠 Bâtir le musée dans une maison</h3></div>
+<div class="pad">
+<label class="f" for="mh">La maison</label>
+<select id="mh"><option>🏠 Maison MAZAUD — Saint-Flour, vers 1880 (3 niveaux, 9 pièces)</option><option>🏠 Ferme LACOMBE — 2 niveaux, 6 pièces</option></select>
+<p class="mut" style="margin:6px 0 0"><small>Exemples fictifs. Seuls tes plans de maison sont proposés.</small></p>
+
+<div class="arrow" style="margin-top:16px">
+<div><svg viewBox="0 0 220 150" role="img" aria-label="Plan de la maison, rez-de-chaussée">
+<path d="M8 8H130V70H212V142H8Z" fill="var(--room)" stroke="var(--line)" stroke-width="4"/>
+<path d="M130 8V70M8 80H130M90 80V142" stroke="var(--line)" stroke-width="2"/>
+<text x="22" y="40">Cuisine</text><text x="140" y="104">Salle</text><text x="18" y="114">Atelier</text><text x="96" y="114">Cellier</text>
+<rect x="40" y="76" width="22" height="8" fill="var(--room)"/><rect x="126" y="96" width="8" height="22" fill="var(--room)"/>
+</svg><p class="cap">la maison (Plan de maison)</p></div>
+<b>→</b>
+<div><svg viewBox="0 0 220 150" role="img" aria-label="Le même étage en salles de musée">
+<rect x="8" y="8" width="122" height="72" fill="var(--room2)" stroke="var(--line)" stroke-width="2"/><text x="20" y="40">Cuisine</text>
+<rect x="130" y="70" width="82" height="72" fill="var(--room2)" stroke="var(--line)" stroke-width="2"/><text x="142" y="104">Salle</text>
+<rect x="8" y="80" width="82" height="62" fill="var(--room2)" stroke="var(--line)" stroke-width="2"/><text x="18" y="114">Atelier</text>
+<rect x="90" y="80" width="40" height="62" fill="var(--room2)" stroke="var(--line)" stroke-width="2"/><text x="94" y="114">Cellier</text>
+<rect x="40" y="75" width="22" height="10" fill="var(--card)"/><rect x="125" y="96" width="10" height="22" fill="var(--card)"/>
+</svg><p class="cap">les salles du musée (mêmes tailles, mêmes portes)</p></div>
+</div>
+
+<label class="f">Les étages à reprendre</label>
+<div class="tabs"><span class="tab on">✓ Cave</span><span class="tab on">✓ Rez-de-chaussée</span><span class="tab on">✓ 1er étage</span><span class="tab">Grenier</span></div>
+
+<div class="chk"><input type="checkbox" checked id="c1"><label for="c1">Garder les noms des pièces (Cuisine, Atelier…)</label></div>
+<div class="chk"><input type="checkbox" checked id="c2"><label for="c2">Les portes deviennent des passages entre salles</label></div>
+<div class="chk"><input type="checkbox" checked id="c3"><label for="c3">Poser un 🪜 escalier là où la maison en a un</label></div>
+<div class="chk"><input type="checkbox" id="c4"><label for="c4">Reprendre aussi la couleur des murs et le sol (parquet, tomettes, pierre)</label></div>
+
+<div class="warn">⚠️ <b>Les salles du musée sont rectangulaires.</b> « Cuisine » a une forme en L : elle devient un rectangle de 6,1 × 3,6 m. Tu pourras la redimensionner sur le plan du musée.</div>
+
+<label class="f">Ensuite</label>
+<div class="opt on"><span>◉</span><span><b>Une copie</b><small>Le musée garde son plan, même si la maison change.</small><span class="pro">✓ rien ne bouge sans toi · ✗ un changement de la maison n'arrive pas dans le musée</span></span></div>
+<div class="opt"><span>○</span><span><b>Lié à la maison</b><small>« ⟳ Reprendre les changements de la maison » quand tu veux : les salles nouvelles arrivent, tes objets restent à leur place.</small><span class="pro">✓ maison et musée restent pareils · ✗ une pièce supprimée dans la maison vide sa salle (ses objets vont dans la Réserve)</span></span></div>
+
+<label class="f">Où ?</label>
+<div class="opt on"><span>◉</span><span><b>Un nouveau musée</b><small>« Musée de la maison MAZAUD »</small></span></div>
+<div class="opt"><span>○</span><span><b>Dans ce musée</b><small>Les salles s'ajoutent ; les salles déjà là restent.</small></span></div>
+</div>
+<div class="df"><button class="btn">Annuler</button><button class="btn p">🏛️ Bâtir le musée</button></div>
+</div>
+
+<h2>3. Depuis le Plan de maison</h2>
+<div class="grid">
+<div class="box menu">
+<div class="mi"><span>💾</span><span><b>Enregistrer</b></span></div>
+<div class="mi"><span>🚶</span><span><b>Visiter en 3D</b></span></div>
+<div class="mi new"><span>🏛️</span><span><b>En faire un musée…<span class="tag">nouveau</span></b><small>Chaque pièce devient une salle où exposer photos, papiers et objets</small></span></div>
+<div class="mi"><span>⤓</span><span><b>Exporter</b></span></div>
+</div>
+<div class="box pad">
+<h3>Ce qui se passe</h3>
+<ol class="steps">
+<li><span>La même fenêtre s'ouvre, avec cette maison déjà choisie.</span></li>
+<li><span>« 🏛️ Bâtir le musée » : le musée s'ouvre sur le plan, au rez-de-chaussée.</span></li>
+<li><span>« ✨ Remplir la salle » (existait déjà) pose les photos et objets de la famille.</span></li>
+<li><span>Le musée garde un lien ↗ « Bâti dans 🏠 Maison MAZAUD », et la maison un lien ↗ vers son musée.</span></li>
+</ol>
+</div>
+</div>
+
+<h2>Détails</h2>
+<ul>
+<li>Les meubles de la maison ne sont pas repris : un musée a ses propres socles, vitrines et sièges (existait déjà).</li>
+<li>Les mesures sont gardées (en mètres) ; une pièce minuscule (moins de 2 m) est agrandie à 2 m, et c'est dit.</li>
+<li>Partage d'un musée : mêmes règles qu'aujourd'hui. Rien de privé de la maison (personnes liées, notes) n'est copié dans le musée.</li>
+<li>En consultation (kiosque) et pour les invités : on visite, on ne bâtit rien.</li>
+<li>Tout dans la FAQ : « Comment bâtir un musée dans un plan de maison ? » et « Combien d'étages peut avoir un musée ? ».</li>
+</ul>
+</div>
