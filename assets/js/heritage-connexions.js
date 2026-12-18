@@ -214,6 +214,10 @@
     }
     const boot = () => { if (!enabled() || count != null) return; api('cx_count', {basket_id: curBasket()}).then(r => { if (count != null) return; count = Number(r.count) || 0; paintPill(); }) /* une prise faite entre-temps a déjà le bon nombre */.catch(() => {}); };
     const idle = window.requestIdleCallback || (f => setTimeout(f, 1500));
+    // 🧺 le panier changé ailleurs (un autre onglet, un autre appareil du réseau) : on relit le nombre en revenant sur la fenêtre
+    let lastSeen = 0;
+    const reread = () => { if (!enabled() || count == null || document.hidden || Date.now() - lastSeen < 5000) return; lastSeen = Date.now(); api('cx_count', {basket_id: curBasket()}).then(r => { const n = Number(r.count) || 0; if (n !== count) { count = n; basket = null; paintPill(); refreshPanel(); } }).catch(() => {}); };
+    document.addEventListener('visibilitychange', reread); window.addEventListener('focus', reread);
     if (document.readyState === 'complete') idle(boot, {timeout: 4000}); else window.addEventListener('load', () => idle(boot, {timeout: 4000}), {once: true});
 
     /* ── le panneau du panier ── */

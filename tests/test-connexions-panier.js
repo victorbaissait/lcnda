@@ -143,7 +143,17 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.match(await p.textContent('.shortcut-table'), /Prendre depuis/);
         });
         await t('la pastille 🧺 n’est pas là quand le panier est vide', async () => {
+            // les essais de l'API ci-dessus remplissent puis vident le panier « de l'extérieur » : la page relit le nombre, comme aux étapes suivantes
+            await p.evaluate(() => window.LCNDA_EXT.connexions.refresh());
             assert.ok(await p.evaluate(() => !document.querySelector('#cx-pill') || document.querySelector('#cx-pill').hidden));
+        });
+        await t('🧺 le panier changé ailleurs (un autre onglet) : en revenant sur la fenêtre, la pastille relit le nombre', async () => {
+            await cx('basket_add', {items: [{kind: 'text', title: 'Pris dans un autre onglet'}]});
+            await p.evaluate(() => window.dispatchEvent(new Event('focus')));
+            await p.waitForSelector('#cx-pill:not([hidden])', {timeout: 10000});
+            assert.match(await p.textContent('#cx-pill'), /1/);
+            await cx('basket_clear', {}); await p.evaluate(() => window.LCNDA_EXT.connexions.refresh());
+            await p.waitForFunction(() => !document.querySelector('#cx-pill') || document.querySelector('#cx-pill').hidden, null, {timeout: 10000});
         });
         let datumId = 0;
         await t('fiche de MAZAUD : clic droit sur la date de naissance → « 🧺 Prendre « 3 février 1978 » » → la pastille dit 1', async () => {
