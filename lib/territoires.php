@@ -76,7 +76,7 @@ function terr_row(array $r, bool $full = true): array
 
 function terr_get(PDO $pdo, int $id): ?array
 {
-    terr_table($pdo);
+    if (!db_table_exists($pdo, 'territories')) { return null; } // lecture : aucun territoire encore, rien à créer (les écritures appellent terr_table)
     $s = $pdo->prepare('SELECT * FROM territories WHERE id=?'); $s->execute([$id]);
     $r = $s->fetch(PDO::FETCH_ASSOC);
     return $r ? terr_row($r) : null;
@@ -84,7 +84,7 @@ function terr_get(PDO $pdo, int $id): ?array
 
 function terr_list(PDO $pdo, bool $full): array
 {
-    terr_table($pdo);
+    if (!db_table_exists($pdo, 'territories')) { return []; } // aucun territoire encore : rien à créer pour lire
     return array_map(static fn($r) => terr_row($r, $full), $pdo->query('SELECT * FROM territories ORDER BY name COLLATE NOCASE, id')->fetchAll(PDO::FETCH_ASSOC));
 }
 

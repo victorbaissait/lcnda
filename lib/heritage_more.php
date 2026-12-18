@@ -1160,8 +1160,10 @@ function custom_fields_clean(array $fields): array
 
 function custom_blocks_defs(PDO $pdo): array
 {
-    custom_blocks_ensure($pdo);
-    $rows = $pdo->query('SELECT * FROM custom_block_defs WHERE deleted_at IS NULL ORDER BY position, id')->fetchAll();
+    // lecture (la fiche, à chaque ouverture) : les colonnes ajoutées à la demande (custom_blocks_ensure) le sont par les écritures ;
+    // une base qui ne les a pas encore se lit avec leurs valeurs de départ (aucun bloc supprimé, pour les Personnes, sans couleur…)
+    $hasDel = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('custom_block_defs') WHERE name='deleted_at'")->fetchColumn();
+    $rows = $pdo->query('SELECT * FROM custom_block_defs' . ($hasDel ? ' WHERE deleted_at IS NULL' : '') . ' ORDER BY position, id')->fetchAll();
     foreach ($rows as &$r) {
         $r['fields'] = json_decode((string) $r['fields_json'], true) ?: []; unset($r['fields_json']); $r['entry_count'] = (int) $pdo->query('SELECT count(*) FROM custom_block_entries WHERE block_id=' . (int) $r['id'])->fetchColumn();
         $r['targets'] = custom_targets_clean($r['targets'] ?? 'person') ?: ['person'];

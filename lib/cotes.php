@@ -252,9 +252,9 @@ function cote_flex_re(string $key): string
 /** les cotes à reconnaître (fiches et leurs autres écritures, sources, recueils) : {key: {cote, title, record}} */
 function cotes_known(PDO $pdo): array
 {
-    cotes_ensure($pdo);
     $out = [];
-    foreach ($pdo->query('SELECT id, cote, cote_key, aliases, title FROM archive_cotes')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+    // lecture : aucune cote encore notée → la table n'est pas créée pour autant (elle l'est à la première cote enregistrée)
+    if (cotes_has($pdo, 'archive_cotes')) foreach ($pdo->query('SELECT id, cote, cote_key, aliases, title FROM archive_cotes')->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $v = ['cote' => (string) $r['cote'], 'title' => (string) $r['title'], 'record' => (int) $r['id']];
         $out[(string) $r['cote_key']] = $v;
         foreach (cote_dec((string) $r['aliases']) as $k) { if (is_string($k) && $k !== '') { $out[$k] = $v; } }

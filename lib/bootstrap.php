@@ -384,6 +384,24 @@ function db_error_is_busy(Throwable $e): bool
 }
 
 /**
+ * La table $table existe-t-elle déjà dans la base principale ? Pour les lectures (GET) : une table encore jamais créée se lit
+ * comme vide, sans la créer (un GET n'écrit jamais ; la création reste dans les écritures). Seul « oui » est gardé en mémoire
+ * (une écriture de la même requête peut la créer ensuite).
+ */
+function db_table_exists(PDO $pdo, string $table): bool
+{
+    static $seen = [];
+    $k = spl_object_id($pdo) . '|' . $table;
+    if (isset($seen[$k])) { return true; }
+    $s = $pdo->prepare("SELECT 1 FROM main.sqlite_master WHERE type='table' AND name=?");
+    $s->execute([$table]);
+    $ok = (bool) $s->fetchColumn();
+    $s->closeCursor();
+    if ($ok) { $seen[$k] = true; }
+    return $ok;
+}
+
+/**
  * Crée le fichier SQLite et applique le schéma de base si la base n'existe pas encore.
  * Utilisée par l'écran d'installation (créer une première personne / importer un fichier)
  * pour permettre un premier usage sans passer par scripts/import.php.

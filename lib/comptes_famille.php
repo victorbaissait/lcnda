@@ -1284,6 +1284,7 @@ function fc_owner_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): n
     if (!$isWrite && !in_array($action, FC_OWNER_READS, true)) { json_response(['error' => 'Opération inconnue.'], 422); }
     if ($isWrite && !in_array($action, FC_OWNER_WRITES, true)) { json_response(['error' => 'Opération inconnue.'], 422); }
     try {
+        if ($action === 'fc_count' && !fc_has_table($pdo, 'fc_proposals')) { json_response(['pending' => 0]); } // lu à l'ouverture : site familial jamais utilisé, rien à créer pour lire
         fc_schema($pdo);
         if ($action === 'fc_count') { json_response(['pending' => (int) $pdo->query("SELECT count(*) FROM fc_proposals WHERE status='attente'")->fetchColumn()]); }
         if ($action === 'fc_state') { json_response(fc_owner_state($pdo)); }

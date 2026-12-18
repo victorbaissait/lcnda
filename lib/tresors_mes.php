@@ -72,7 +72,6 @@ function tresor_mes_row(array $r, int $versions = 0): array
 
 function tresor_mes_list(PDO $pdo): array
 {
-    tresor_mes_ensure($pdo);
     if (!tresor_mes_has($pdo)) { return []; }
     $nv = [];
     foreach ($pdo->query('SELECT tresor_id, COUNT(*) AS n FROM tresor_mes_versions GROUP BY tresor_id') as $r) { $nv[(int) $r['tresor_id']] = (int) $r['n']; }
@@ -81,7 +80,6 @@ function tresor_mes_list(PDO $pdo): array
 
 function tresor_mes_versions(PDO $pdo, int $id): array
 {
-    tresor_mes_ensure($pdo);
     if (!tresor_mes_has($pdo)) { return []; }
     $st = $pdo->prepare('SELECT id, label, created_at FROM tresor_mes_versions WHERE tresor_id=? ORDER BY id DESC LIMIT ' . TRESOR_MES_MAX_VERSIONS); $st->execute([$id]);
     return array_map(static fn(array $r) => ['id' => (int) $r['id'], 'label' => (string) $r['label'], 'created_at' => (string) $r['created_at']], $st->fetchAll(PDO::FETCH_ASSOC));

@@ -504,7 +504,7 @@ function dna_plus_get(PDO $pdo, array $q): array
 /** 🔔 les correspondances à relancer : date de relance notée (data_json.follow_up), suivi pas encore « a répondu » ni « placé » */
 function dna_follow_ups(PDO $pdo): array
 {
-    dna_ensure($pdo);
+    if (!db_table_exists($pdo, 'dna_matches')) { return []; } // aucun test ADN noté : rien à relancer (une lecture ne crée rien)
     $out = [];
     foreach ($pdo->query("SELECT id, name, shared_cm, status, data_json FROM dna_matches WHERE data_json LIKE '%follow_up%'")->fetchAll(PDO::FETCH_ASSOC) as $m) {
         $d = json_decode((string) $m['data_json'], true) ?: []; $due = (string) ($d['follow_up'] ?? '');

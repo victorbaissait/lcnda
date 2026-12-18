@@ -123,19 +123,21 @@ function diagram_links_map(PDO $pdo, array $ids): array
 
 function diagrams_all(PDO $pdo, array $q = []): array
 {
-    diagrams_ensure($pdo);
-    diagrams_purge_trash($pdo); // 🗑 plus de 30 jours dans la corbeille : effacé (au chargement)
+    // une lecture ne crée rien : sans table, aucun diagramme ; une base d'avant la corbeille (sans deleted_at) se lit telle quelle
+    if (!db_table_exists($pdo, 'diagrams') || !db_table_exists($pdo, 'diagram_links')) { return ['diagrams' => []]; }
+    $hasTrash = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('diagrams') WHERE name='deleted_at'")->fetchColumn();
+    if ($hasTrash) { diagrams_purge_trash($pdo); } // 🗑 plus de 30 jours dans la corbeille : effacé (au chargement)
     $type = (string) ($q['entity_type'] ?? ''); $eid = safe_int($q['entity_id'] ?? 0);
     // la corbeille est à part : ?trash=1 ne rend qu'elle ; ?with_trash=1 (là où un diagramme est posé) la rend aussi, marquée deleted_at
     $trash = !empty($q['trash']); $withTrash = !empty($q['with_trash']);
-    $live = $trash ? 'd.deleted_at IS NOT NULL' : ($withTrash ? '1' : 'd.deleted_at IS NULL');
+    $live = !$hasTrash ? ($trash ? '0' : '1') : ($trash ? 'd.deleted_at IS NOT NULL' : ($withTrash ? '1' : 'd.deleted_at IS NULL'));
     if ($type !== '' && array_key_exists($type, DIAGRAM_LINK_TYPES) && $eid > 0) {
         $s = $pdo->prepare("SELECT d.* FROM diagrams d WHERE $live AND (d.id IN (SELECT diagram_id FROM diagram_links WHERE entity_type=? AND entity_id=?)
             OR (?='investigation' AND d.id IN (SELECT dl.diagram_id FROM diagram_links dl JOIN investigation_items ii ON ii.id=dl.entity_id WHERE dl.entity_type='investigation_item' AND ii.investigation_id=?)))
             ORDER BY d.position, d.name COLLATE NOCASE");
         $s->execute([$type, $eid, $type, $eid]);
     } else {
-        $s = $pdo->query("SELECT d.* FROM diagrams d WHERE $live ORDER BY " . ($trash ? 'd.deleted_at DESC' : 'd.position, d.name COLLATE NOCASE'));
+        $s = $pdo->query("SELECT d.* FROM diagrams d WHERE $live ORDER BY " . ($trash && $hasTrash ? 'd.deleted_at DESC' : 'd.position, d.name COLLATE NOCASE'));
     }
     $rows = $s->fetchAll();
     $links = diagram_links_map($pdo, array_map(static fn($r) => (int) $r['id'], $rows));

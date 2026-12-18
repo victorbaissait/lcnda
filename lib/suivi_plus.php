@@ -93,6 +93,9 @@ function sp_move_out(array $m): array
 /* ───────────── lecture ───────────── */
 function suivi_plus_get(PDO $pdo, string $op, array $get): array
 {
+    // 💶 les dépenses sont lues à l'ouverture de l'app : sans table (aucune dépense encore notée), rien à créer pour lire
+    if ($op === 'plus_expenses' && !db_table_exists($pdo, 'animal_expenses')) { return ['expenses' => [], 'pets' => (object) [], 'care' => (object) []]; }
+    if ($op === 'plus_pastures' && !db_table_exists($pdo, 'pasture_moves')) { return sp_pastures($pdo); } // 🌾 les parcelles et les troupeaux, sans les tables encore vides
     suivi_plus_schema($pdo);
     return match ($op) {
         'plus_animal' => sp_animal($pdo, safe_int($get['id'] ?? 0)),
@@ -135,18 +138,18 @@ function sp_expenses_all(PDO $pdo): array
 
 function sp_pastures(PDO $pdo): array
 {
-    $meta = []; foreach ($pdo->query('SELECT * FROM pasture_meta') as $m) { $meta[(int) $m['site_id']] = $m; }
+    $meta = []; if (db_table_exists($pdo, 'pasture_meta')) foreach ($pdo->query('SELECT * FROM pasture_meta') as $m) { $meta[(int) $m['site_id']] = $m; }
     $parcels = [];
     foreach ($pdo->query("SELECT * FROM track_sites WHERE kind='parcelle' ORDER BY name COLLATE NOCASE") as $s) {
         $o = suivi_site_out($s); $m = $meta[$o['id']] ?? null;
         $parcels[] = $o + ['rotate_days' => $m ? (int) $m['rotate_days'] : 21, 'area_manual' => $m ? (bool) $m['area_manual'] : false];
     }
-    $moves = array_map('sp_move_out', $pdo->query('SELECT * FROM pasture_moves ORDER BY start_iso, id')->fetchAll(PDO::FETCH_ASSOC));
+    $moves = db_table_exists($pdo, 'pasture_moves') ? array_map('sp_move_out', $pdo->query('SELECT * FROM pasture_moves ORDER BY start_iso, id')->fetchAll(PDO::FETCH_ASSOC)) : [];
     $groups = [];
     foreach ($pdo->query("SELECT g.id, g.name, g.kind, (SELECT count(*) FROM animal_memberships m WHERE m.group_id=g.id AND m.end_date='') AS n FROM animal_groups g ORDER BY g.name COLLATE NOCASE") as $g) { $groups[] = ['id' => (int) $g['id'], 'name' => (string) $g['name'], 'kind' => (string) $g['kind'], 'n' => (int) $g['n']]; }
     $places = [];
     $trans = [];
-    foreach ($pdo->query('SELECT * FROM transhumances ORDER BY up_iso DESC, id DESC') as $t) {
+    if (db_table_exists($pdo, 'transhumances')) foreach ($pdo->query('SELECT * FROM transhumances ORDER BY up_iso DESC, id DESC') as $t) {
         $steps = json_decode((string) $t['steps_json'], true) ?: [];
         foreach ($steps as $st) { if (!empty($st['place_id'])) { $places[] = (int) $st['place_id']; } }
         $trans[] = ['id' => (int) $t['id'], 'name' => (string) $t['name'], 'group_id' => $t['group_id'] ? (int) $t['group_id'] : null, 'site_id' => $t['site_id'] ? (int) $t['site_id'] : null, 'up_date' => (string) $t['up_date'], 'up_iso' => (string) $t['up_iso'],

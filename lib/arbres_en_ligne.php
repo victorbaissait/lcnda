@@ -61,12 +61,20 @@ function ael_site_row(PDO $pdo, string $site): array
     $s = $pdo->prepare('SELECT * FROM ael_sites WHERE site=?'); $s->execute([$site]);
     return $s->fetch(PDO::FETCH_ASSOC) ?: ['site' => $site];
 }
+/** la même ligne, en lecture seule (GET) : un site jamais utilisé se lit avec ses valeurs de départ, sans rien créer */
+function ael_site_read(PDO $pdo, string $site): array
+{
+    if (!db_table_exists($pdo, 'ael_sites')) { return ['site' => $site]; }
+    $s = $pdo->prepare('SELECT * FROM ael_sites WHERE site=?'); $s->execute([$site]);
+    $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
+    return $r ?: ['site' => $site];
+}
 function ael_fold(string $s): string { return function_exists('merge_fold') ? merge_fold($s) : strtolower(trim($s)); }
 
 /** les modifications depuis le dernier envoi (journal des modifications) */
 function ael_changes(PDO $pdo, string $site, int $limit = 200): array
 {
-    $row = ael_site_row($pdo, $site);
+    $row = ael_site_read($pdo, $site);
     $since = (string) ($row['last_sent_at'] ?? '');
     if ($since === '') { return ['since' => null, 'never' => true, 'total' => (int) $pdo->query('SELECT count(*) FROM persons')->fetchColumn(), 'items' => []]; }
     $c = $pdo->prepare("SELECT count(*) FROM change_log WHERE created_at > ? AND entity_type <> 'view'"); $c->execute([$since]);
@@ -90,15 +98,15 @@ function ael_changes(PDO $pdo, string $site, int $limit = 200): array
 
 function ael_pending(PDO $pdo, string $site): int
 {
+    if (!db_table_exists($pdo, 'ael_lines')) { return 0; }
     $s = $pdo->prepare("SELECT count(*) FROM ael_lines WHERE site=? AND status='pending'"); $s->execute([$site]);
     return (int) $s->fetchColumn();
 }
 function ael_status(PDO $pdo): array
 {
-    ael_tables($pdo);
     $out = [];
     foreach (AEL_SITES as $key => $def) {
-        $row = ael_site_row($pdo, $key);
+        $row = ael_site_read($pdo, $key);
         $ch = ael_changes($pdo, $key, 1);
         $days = (int) ($row['reminder_days'] ?? 0);
         $due = $days > 0 && !empty($row['last_sent_at']) && $ch['total'] > 0 && strtotime((string) $row['last_sent_at']) < time() - $days * 86400;
@@ -176,6 +184,7 @@ function ael_receive(PDO $pdo, ?array $file, string $site): array
     @set_time_limit(0);
     ael_tables($pdo);
     $site = ael_site_key($site);
+    ael_site_row($pdo, $site); // sa ligne (les lectures ne la créent plus) : la date et le nom du fichier reçu y sont notés plus bas
     if (!$file || ($file['error'] ?? 1) !== UPLOAD_ERR_OK) { throw new LcndaBadInput('Fichier non reçu.'); }
     $ext = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
     if (!in_array($ext, ['ged', 'gedcom'], true)) { throw new LcndaBadInput('Choisis le fichier GEDCOM (.ged) téléchargé depuis ' . AEL_SITES[$site]['name'] . '.'); }
@@ -328,8 +337,8 @@ function ael_build_lines(PDO $pdo, PDO $tmp, string $site): array
 
 function ael_lines(PDO $pdo, string $site, bool $all = false): array
 {
-    ael_tables($pdo);
     $site = ael_site_key($site);
+    if (!db_table_exists($pdo, 'ael_lines') || !db_table_exists($pdo, 'ael_receives')) { return ['site' => $site, 'file' => '', 'received_at' => null, 'items' => [], 'pending' => 0]; } // rien reçu encore
     $s = $pdo->prepare('SELECT l.*, r.file, r.created_at AS received_at FROM ael_lines l JOIN ael_receives r ON r.id=l.receive_id WHERE l.site=? AND l.receive_id=(SELECT MAX(id) FROM ael_receives WHERE site=?)' . ($all ? '' : " AND l.status IN ('pending','applied','dismissed')") . ' ORDER BY l.id');
     $s->execute([$site, $site]);
     $items = []; $file = ''; $at = null;

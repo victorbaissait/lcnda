@@ -789,8 +789,9 @@ function enqp_check_negative(PDO $pdo, array $q): array
 
 function enqp_get(PDO $pdo, array $q): array
 {
-    enqp_ensure($pdo);
     $op = (string) ($q['op'] ?? '');
+    if ($op === 'cotes_known') { require_once __DIR__ . '/cotes.php'; return ['known' => (object) cotes_known($pdo)]; } // 🏷 lu à chaque ouverture : rien à créer pour lire (lib/cotes.php)
+    enqp_ensure($pdo);
     if ($op === 'detail') { $id = safe_int($q['id'] ?? 0); $ex = enqp_extras($pdo, $id);
         if (is_array($ex['perso']) && is_array($ex['perso']['custom'] ?? null) && function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { $ex['perso']['custom'] = enqp_custom_kiosk($pdo, $ex['perso']['custom']); }
         return ['extras' => $ex, 'negatives' => enqp_negatives($pdo, $id), 'places' => (object) enqp_item_places($pdo, $id)]; }

@@ -159,10 +159,11 @@ function vd_pending_count(PDO $pdo): int
 
 function vd_status(PDO $pdo): array
 {
-    vd_tables($pdo);
+    // lecture seule : les tables (et leurs colonnes ajoutées) sont créées par les écritures (vd_tables) ; jamais lancée : rien de noté
+    $st = db_table_exists($pdo, 'vd_state'); $pi = db_table_exists($pdo, 'vd_pistes');
     $ins = vd_insee($pdo);
-    return ['insee' => $ins, 'pending' => vd_pending_count($pdo), 'last_run' => vd_get($pdo, 'last_run'), 'last_import' => (int) vd_get($pdo, 'last_import', '0'),
-        'new_file' => $ins['installed'] && (int) $ins['max_import'] > (int) vd_get($pdo, 'last_import', '0'),
+    return ['insee' => $ins, 'pending' => $pi ? vd_pending_count($pdo) : 0, 'last_run' => $st ? vd_get($pdo, 'last_run') : '', 'last_import' => $st ? (int) vd_get($pdo, 'last_import', '0') : 0,
+        'new_file' => $ins['installed'] && (int) $ins['max_import'] > ($st ? (int) vd_get($pdo, 'last_import', '0') : 0),
         'watched' => vd_watched_count($pdo), 'source' => ['label' => VD_SOURCE_TITLE, 'url' => VD_SOURCE_URL, 'licence' => VD_LICENCE, 'licence_url' => VD_LICENCE_URL]];
 }
 
@@ -195,8 +196,8 @@ function vd_item(array $v, array $p, array $row): array
 /** les pistes qui attendent une décision (fiches encore vivantes), la meilleure d'abord */
 function vd_list(PDO $pdo, string $status = 'new'): array
 {
-    vd_tables($pdo);
     $st = in_array($status, ['new', 'not_same', 'same'], true) ? $status : 'new';
+    if (!db_table_exists($pdo, 'vd_pistes')) { return ['items' => [], 'status' => $st] + vd_status($pdo); } // jamais lancée : aucune piste (rien à créer pour lire)
     $rows = $pdo->query("SELECT v.* FROM vd_pistes v WHERE v.status=" . $pdo->quote($st) . ' ORDER BY v.score DESC, v.id LIMIT 500')->fetchAll(PDO::FETCH_ASSOC);
     if (!$rows) { return ['items' => [], 'status' => $st] + vd_status($pdo); }
     $ps = succ_persons($pdo, array_column($rows, 'person_id'));

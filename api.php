@@ -2821,7 +2821,7 @@ function daboville_list_count(PDO $pdo, string $like, int $rootId, string $sort)
 
 function person_detail(PDO $pdo, int $id): never
 {
-    fiche_indexes_ensure($pdo); // ⏱ lib/migrations.php
+    // ⏱ ses index (grave_persons, person_online_sheets) : posés à la mise à jour de structure (lib/migrations.php fiche_indexes_ensure), pas à la lecture
     $stmt = $pdo->prepare(person_select() . ' WHERE p.id=?');
     $stmt->execute([$id]);
     $person = $stmt->fetch();
@@ -15087,7 +15087,7 @@ function cemetery_data(PDO $pdo, int $id): never
     $personCheck->execute([$id]);
     if (!$personCheck->fetchColumn()) json_response(['error' => 'Personne introuvable'], 404);
 
-    fiche_indexes_ensure($pdo); // ⏱ lib/migrations.php
+    // ⏱ ses index (grave_persons, person_online_sheets) : posés à la mise à jour de structure (lib/migrations.php fiche_indexes_ensure), pas à la lecture
     $graveIdStmt = $pdo->prepare('SELECT grave_id FROM grave_persons WHERE person_id=? LIMIT 1');
     $graveIdStmt->execute([$id]);
     $graveId = (int)($graveIdStmt->fetchColumn() ?: 0);

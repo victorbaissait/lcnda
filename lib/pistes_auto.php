@@ -700,6 +700,7 @@ function pst_unreject(PDO $pdo, array $d): array
 
 function pst_about(PDO $pdo): array
 {
+    $ready = db_table_exists($pdo, 'pistes') && db_table_exists($pdo, 'lcnda_bg_jobs'); // sans tables (rien encore cherché) : rien à créer pour lire
     $insee = false; try { $insee = (bool) $pdo->query('SELECT 1 FROM insee_deces LIMIT 1')->fetchColumn(); } catch (Throwable $_) {}
     $bo = ['mpf' => false, 'leonore' => false];
     try { if (!function_exists('bo_pdo')) { require_once __DIR__ . '/bases_officielles.php'; } $bo = ['mpf' => (bool) bo_pdo('mpf'), 'leonore' => (bool) bo_pdo('leonore')]; } catch (Throwable $_) {}
@@ -714,11 +715,22 @@ function pst_about(PDO $pdo): array
         ['id' => 'mpf', 'icon' => '🎖️', 'label' => i18n_t('Morts pour la France 1914–1918'), 'online' => false, 'installed' => $bo['mpf'], 'what' => i18n_t('Fiches de Mémoire des hommes'), 'licence' => i18n_t('voir Réglages → Bases officielles'), 'url' => 'https://www.memoiredeshommes.sga.defense.gouv.fr/'],
         ['id' => 'leonore', 'icon' => '🏅', 'label' => i18n_t('Légion d’honneur (Léonore)'), 'online' => false, 'installed' => $bo['leonore'], 'what' => i18n_t('Dossiers des décorés'), 'licence' => i18n_t('voir Réglages → Bases officielles'), 'url' => 'https://www.leonore.archives-nationales.culture.gouv.fr/'],
         ['id' => 'annuaire', 'icon' => '📇', 'label' => i18n_t('Annuaires de Paris'), 'online' => false, 'installed' => $ba, 'what' => i18n_t('Annuaires du commerce 1798–1914'), 'licence' => 'Licence Ouverte 2.0', 'url' => 'https://nakala.fr/10.34847/nkl.98eem49t']],
-        'branches' => $branches, 'job' => pst_job_out(pst_job_last($pdo, 'pistes')), 'counts' => pst_count($pdo)];
+        'branches' => $branches, 'job' => $ready ? pst_job_out(pst_job_last($pdo, 'pistes')) : null, 'counts' => $ready ? pst_count($pdo) : ['new' => 0, 'by_src' => [], 'people' => 0, 'added' => 0, 'no' => 0]];
 }
 
 function pst_api_get(PDO $pdo, string $action, array $q): array
 {
+    // une lecture ne crée rien : sans tables, aucune piste et aucune recherche lancée
+    if (!db_table_exists($pdo, 'pistes') || !db_table_exists($pdo, 'lcnda_bg_jobs')) {
+        $none = ['new' => 0, 'by_src' => [], 'people' => 0, 'added' => 0, 'no' => 0]; // comme pst_count() sur des tables vides
+        return match ($action) {
+            'pistes_list' => ['total' => 0, 'rows' => [], 'counts' => $none],
+            'pistes_count' => $none + ['job' => null],
+            'pistes_job' => ['job' => null],
+            'pistes_about' => pst_about($pdo),
+            default => throw new LcndaBadInput('Action inconnue.'),
+        };
+    }
     pst_schema($pdo);
     return match ($action) {
         'pistes_list' => pst_list($pdo, $q),

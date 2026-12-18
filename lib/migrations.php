@@ -216,6 +216,7 @@ function migrate_database(PDO $pdo, string $dbPath, ?array $steps = null): void
             }
             $version = $target;
         }
+        fiche_indexes_ensure($pdo); // ⏱ les index de la fiche : posés avec la mise à jour de structure (plus à la lecture d'une fiche, un GET n'écrit rien)
         error_log(sprintf(
             '[migration] %s : structure n°%d en %.1f s%s',
             basename($dbPath), $version, microtime(true) - $started,
@@ -2920,8 +2921,8 @@ function schema_v106(PDO $pdo): void
 }
 
 /**
- * ⏱ Index de la fiche d'une personne (api.php : person_detail, cemetery_data), vérifiés à la première lecture d'une fiche de chaque
- * requête, sur toute base (pas de numéro de structure) : la fiche cherche ses sépultures et ses fiches en ligne par person_id, et
+ * ⏱ Index de la fiche d'une personne (api.php : person_detail, cemetery_data), posés à chaque mise à jour de structure
+ * (migrate_database, pas de numéro de structure ; avant : à la lecture d'une fiche, mais un GET n'écrit rien) : la fiche cherche ses sépultures et ses fiches en ligne par person_id, et
  * EXPLAIN QUERY PLAN montrait un parcours de toute la table (grave_persons n'a que (grave_id, person_id) ; person_online_sheets rien).
  */
 function fiche_indexes_ensure(PDO $pdo): void

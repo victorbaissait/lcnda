@@ -118,6 +118,7 @@ function ulist_public(array $r): array
 
 function ulist_index(PDO $pdo): array
 {
+    if (!db_table_exists($pdo, 'ulist_lists')) { return ['lists' => []]; } // aucune liste encore : rien à créer pour lire
     ulist_ensure($pdo);
     // les listes mises de côté depuis plus de 30 jours, et les envois jamais finis depuis plus d'un jour, sont effacés pour de bon
     // (pas en mode consultation ni depuis un appareil invité : une lecture n'y efface rien)
@@ -131,6 +132,7 @@ function ulist_index(PDO $pdo): array
 
 function ulist_rows(PDO $pdo, array $g): array
 {
+    if (!db_table_exists($pdo, 'ulist_lists')) { throw new LcndaBadInput(ulist_t('Liste introuvable.')); }
     ulist_ensure($pdo);
     $l = ulist_get_list($pdo, safe_int($g['id'] ?? 0));
     $offset = max(0, safe_int($g['offset'] ?? 0)); $limit = max(1, min(50000, safe_int($g['limit'] ?? 20000, 20000)));

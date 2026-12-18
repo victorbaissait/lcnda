@@ -1325,6 +1325,8 @@ function ep_ai_filter(string $txt): array
 function ep_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): never
 {
     try {
+        // 🔢 lu à chaque ouverture (les pastilles des images) : seulement une lecture, sans les mises à jour de structure de ep_ready
+        if (!$isWrite && $action === 'ep' && ($_GET['op'] ?? '') === 'counts') { json_response(db_table_exists($pdo, 'photo_inquiry_images') ? ep_counts($pdo) : ['counts' => [], 'files' => []]); }
         ep_ready($pdo);
         if (!$isWrite && $action === 'ep') {
             $op = (string) ($_GET['op'] ?? '');

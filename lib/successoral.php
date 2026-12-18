@@ -701,6 +701,10 @@ function succ_letter_ctx(PDO $pdo, int $pid): array
 function successoral_api_get(PDO $pdo, array $g): array
 {
     if (succ_kiosk()) { throw new RuntimeException('Mode consultation : les dossiers de succession ne se montrent pas.'); }
+    // les réglages (lus à chaque ouverture de l'app) ne lisent pas la base : répondus avant les mises à jour de structure ci-dessous
+    if (($g['op'] ?? '') === 'p2_settings' && function_exists('succ_p2_set')) { return ['p2' => succ_p2_set(), 'cabinet' => succ_p2_cabinet(), 'defaults' => succ_p2_defaults(), 'protected' => succ_p2_protected()]; }
+    // la liste des dossiers (lue aussi à l'ouverture) quand il n'y a encore aucun dossier ici : succ_index lit sans rien créer
+    if (($g['op'] ?? '') === 'index' && function_exists('succ_index') && (!db_table_exists($pdo, 'succ_cases') || !$pdo->query('SELECT 1 FROM succ_cases LIMIT 1')->fetchColumn())) { return succ_index($pdo); }
     if (!succ_ready($pdo)) { successoral_schema($pdo); }
     succ_outils_ensure($pdo);
     succ_p6_ensure($pdo); // 🎓 la colonne is_example (dossier d'exemple, successoral_plus6.php)

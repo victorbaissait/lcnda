@@ -669,7 +669,7 @@ function act_doc_hidden_ids(PDO $pdo): array
 function act_transcriptions_for_person(PDO $pdo, int $pid, bool $withGuess = true): array
 {
     if ($pid <= 0) { return []; }
-    act_transcriptions_ensure($pdo);
+    $hasActs = db_table_exists($pdo, 'act_transcriptions'); // lecture de la fiche : sans Atelier encore utilisé, rien à créer (seulement les documents transcrits, plus bas)
     $hide = act_doc_hidden_ids($pdo); if (isset($hide[$pid])) { return []; }
     $sealed = function_exists('sealed_media_sql') ? sealed_media_sql($pdo, 'm.id') : '';
     $out = [];
@@ -683,11 +683,11 @@ function act_transcriptions_for_person(PDO $pdo, int $pid, bool $withGuess = tru
     $fold = static fn($s) => function_exists('search_fold') ? search_fold((string) $s) : mb_strtolower((string) $s);
     $last = $fold($me['last_name']); $first = $fold(preg_split('/[\s-]+/u', trim((string) $me['first_name']))[0] ?? '');
     $like = $withGuess && mb_strlen($last) >= 2 ? ' OR t.data_json LIKE ? COLLATE NOCASE' : '';
-    $s = $pdo->prepare("SELECT t.id, t.title, t.kind, t.date_text, t.place, t.body, t.data_json, t.media_id, m.filename, COALESCE(NULLIF(m.thumbnail,''), m.filename) AS thumb
-        FROM act_transcriptions t LEFT JOIN media m ON m.id=t.media_id WHERE (t.data_json LIKE ?{$like}){$sealed} ORDER BY t.date_text, t.id LIMIT 300");
-    $s->execute($like ? ['%"person_id":' . $pid . '%', '%' . $me['last_name'] . '%'] : ['%"person_id":' . $pid . '%']);
     $seenMedia = [];
-    foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
+    if ($hasActs) { $s = $pdo->prepare("SELECT t.id, t.title, t.kind, t.date_text, t.place, t.body, t.data_json, t.media_id, m.filename, COALESCE(NULLIF(m.thumbnail,''), m.filename) AS thumb
+        FROM act_transcriptions t LEFT JOIN media m ON m.id=t.media_id WHERE (t.data_json LIKE ?{$like}){$sealed} ORDER BY t.date_text, t.id LIMIT 300");
+        $s->execute($like ? ['%"person_id":' . $pid . '%', '%' . $me['last_name'] . '%'] : ['%"person_id":' . $pid . '%']); }
+    foreach ($hasActs ? $s->fetchAll(PDO::FETCH_ASSOC) : [] as $r) {
         $people = json_decode((string) $r['data_json'], true)['people'] ?? [];
         $hit = null; $guess = null;
         foreach ((is_array($people) ? $people : []) as $i => $q) {
@@ -715,7 +715,7 @@ function act_transcriptions_for_person(PDO $pdo, int $pid, bool $withGuess = tru
     $m->execute([$pid, $pid, $pid, $pid, $pid, $pid]);
     foreach ($m->fetchAll(PDO::FETCH_ASSOC) as $r) {
         if (isset($seenMedia[(int) $r['id']])) { continue; }
-        $a = $pdo->prepare('SELECT id, kind FROM act_transcriptions WHERE media_id=? ORDER BY id LIMIT 1'); $a->execute([(int) $r['id']]); $act = $a->fetch(PDO::FETCH_ASSOC) ?: null;
+        $act = null; if ($hasActs) { $a = $pdo->prepare('SELECT id, kind FROM act_transcriptions WHERE media_id=? ORDER BY id LIMIT 1'); $a->execute([(int) $r['id']]); $act = $a->fetch(PDO::FETCH_ASSOC) ?: null; }
         $out[] = ['act_id' => $act ? (int) $act['id'] : 0, 'media_id' => (int) $r['id'], 'title' => trim((string) $r['title']) ?: trim((string) $r['document_title']) ?: (string) $r['filename'], 'kind' => $act ? (string) $act['kind'] : '',
             'date_text' => (string) $r['date_text'], 'place' => '', 'role' => '', 'name' => '', 'state' => 'media', 'index' => -1, 'excerpt' => $excerpt((string) $r['transcription'], (string) $me['last_name']),
             'filename' => (string) $r['filename'], 'thumb' => (string) $r['thumb']];
