@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1109 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1110 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2259,6 +2259,10 @@ Dans « 🤔 Hypothèses à comparer », une ligne « Montrée aussi dans : » d
 ### Où retrouver les autres endroits qui pèsent des hypothèses pour une personne ?
 
 Partout où l’on pèse des hypothèses pour une personne (bloc « 🎲 Hypothèses en % » d’une enquête, tableau « Hypothèses pour / contre », champ « Hypothèses pour / contre » d’une fiche, « Hypothèses concurrentes » d’une enquête photo), une petite ligne « 🤔 Voir aussi : » donne les autres endroits qui en parlent pour la même personne, avec des liens ↗. Elle n’apparaît que s’il y a quelque chose, et jamais pour une personne confidentielle (ni pour un vivant en consultation).
+
+### Les tableaux « pour / contre » comptent-ils dans « Montrée aussi dans » et « Voir aussi » ?
+
+Oui, par défaut : un tableau avec les colonnes « 👍 pour / 👎 contre » est compté parmi les endroits qui pèsent des hypothèses. Pour revenir à l’ancien comportement (seulement les tableaux avec des fiches « hypothèse »), ouvre « 🤔 Hypothèses à comparer » → « ⚙️ Réglages avancés » et décoche « Compter aussi les tableaux 👍 / 👎 « pour / contre » ». ✓ on trouve plus d’endroits · ✗ un tableau « pour / contre » ne parle pas toujours d’une hypothèse.
 
 ### Pourquoi les modèles « Circuits », « Projets de recherche » et « Rendez-vous et visites » me proposent un autre outil ?
 

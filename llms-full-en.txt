@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1109 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1110 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -2259,6 +2259,10 @@ In “🤔 Hypotheses to compare”, a line “Also shown in:” gives the other
 ### Where can I find the other places that weigh hypotheses for a person?
 
 Wherever hypotheses are weighed for a person (an investigation’s “🎲 Hypotheses in %” block, a “Hypotheses for / against” board, a profile’s “Hypotheses for / against” field, a photo investigation’s “Competing hypotheses”), a small “🤔 See also:” line lists the other places that talk about them for the same person, with ↗ links. It only appears when there is something, and never for a confidential person (nor for a living person in read-only mode).
+
+### Do “for / against” boards count in “Also shown in” and “See also”?
+
+Yes, by default: a board with “👍 for / 👎 against” columns counts among the places that weigh hypotheses. To go back to the old behaviour (only boards with “hypothesis” cards), open “🤔 Hypotheses to compare” → “⚙️ Advanced settings” and untick “Also count 👍 / 👎 “for / against” boards”. ✓ finds more places · ✗ a “for / against” board is not always about a hypothesis.
 
 ### Why do the “Trips”, “Research projects” and “Appointments and visits” templates suggest another tool?
 

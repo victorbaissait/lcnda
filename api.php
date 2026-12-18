@@ -1468,6 +1468,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-person-header', // en-tête des fiches (app-apparence.js)
         'genealogie-topbar-buttons', // boutons en haut à droite : ordre et boutons cachés (app-apparence.js)
         'genealogie-notes-rapides', 'genealogie-side-sections', 'genealogie-map-sections', 'genealogie-map-opt-order', 'genealogie-map-opt-hidden', 'genealogie-map-custom-options', 'genealogie-fiche-blocs-portee', // clés déjà dans SITE_DEFAULT_KEYS (app.js) mais oubliées ici : elles étaient jetées sans rien dire
+        'genealogie-hypo-pour', // 🤔 « Montrée aussi dans » / « Voir aussi » : compter aussi les tableaux « 👍 pour / 👎 contre » ('0' : non ; app-liens-outils.js)
         'genealogie-liens-style', // 🔗 Style des liens (app-liens-style-core.js ; tout est revérifié au chargement : couleurs, nombres, clés connues)
         'genealogie-collage', 'genealogie-ecriture', 'genealogie-gif-simple', 'genealogie-outils-scan', 'genealogie-pdf-editeur', 'genealogie-caviardage', 'genealogie-meta-ecrire', // 🛠️ Outils : collage, écriture d’un ancêtre, GIF simple, scanner/révélateur/mesure, PDF, caviardage, infos dans le fichier
         'genealogie-audio-quick-design', // 🎧 ⚡ Son rapide : « Comme avant » ou le nouveau design (heritage-audio-quick.js)

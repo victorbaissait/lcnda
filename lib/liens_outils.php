@@ -16,6 +16,7 @@ declare(strict_types=1);
  *  - 👤 nom tapé dans un champ libre « Personne / Qui / Témoin » → « C'est peut-être … ? » (choix retenu)
  *
  * GET  : lio_links {src, keys}, lio_succ {case_id|act_id}, lio_atelier {project_id}, lio_hypo {hypothesis_id}, lio_hypo_also {person_id|investigation_id|board_id|photo_id}, lio_name {q}
+ *        (lio_hypo / lio_hypo_also : pour=0 → sans les tableaux « pour / contre », réglage genealogie-hypo-pour)
  * POST : lio_note_to, lio_auto_keep, lio_budget_add, lio_atelier_choice, lio_hypo_proof, lio_list_copy, lio_name_choice, lio_undo
  */
 
@@ -455,9 +456,10 @@ function lio_atelier_choice(PDO $pdo, array $d): array
  * Le calcul commun : les endroits qui pèsent des hypothèses pour la personne $pid.
  * $titles : textes d'hypothèses à rapprocher (même question) ; $skip : « sorte:id » à ne pas redonner (l'endroit où l'on est) ;
  * $allHyp : toutes les 🤔 hypothèses de la personne (sinon seulement celles dont le titre ressemble à un des $titles).
+ * $pour : compter aussi les tableaux à colonnes « 👍 pour / 👎 contre » (réglage genealogie-hypo-pour ; non : seulement les fiches « hypothèse »).
  * Utilisé par lio_hypo (la fenêtre « 🤔 Hypothèses à comparer ») et lio_hypo_also (« 🤔 Voir aussi » des autres endroits).
  */
-function lio_hypo_places(PDO $pdo, int $pid, array $titles, array $skip = [], bool $allHyp = false): array
+function lio_hypo_places(PDO $pdo, int $pid, array $titles, array $skip = [], bool $allHyp = false, bool $pour = true): array
 {
     $places = []; $skip = array_flip($skip);
     $add = static function (string $k, int $id, string $title) use (&$places, $skip): void {
@@ -474,7 +476,7 @@ function lio_hypo_places(PDO $pdo, int $pid, array $titles, array $skip = [], bo
         }
         // 🗂 tableaux de la personne (ou de ses enquêtes) avec des fiches « hypothèse » ou les colonnes « 👍 pour / 👎 contre »
         if (lio_table($pdo, 'boards')) {
-            $s = $pdo->prepare("SELECT id, title FROM boards WHERE (data_json LIKE '%\"hyp\":%' OR data_json LIKE '%\"side\":\"pour\"%') AND ((owner_type='person' AND owner_id=?) OR (owner_type='investigation' AND owner_id IN (SELECT id FROM investigations WHERE person_id=?))) ORDER BY updated_at DESC LIMIT 5");
+            $s = $pdo->prepare("SELECT id, title FROM boards WHERE (data_json LIKE '%\"hyp\":%'" . ($pour ? " OR data_json LIKE '%\"side\":\"pour\"%'" : '') . ") AND ((owner_type='person' AND owner_id=?) OR (owner_type='investigation' AND owner_id IN (SELECT id FROM investigations WHERE person_id=?))) ORDER BY updated_at DESC LIMIT 5");
             $s->execute([$pid, $pid]);
             foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $add('board', (int) $r['id'], (string) $r['title'] ?: 'Tableau'); }
             $s->closeCursor();
@@ -546,7 +548,7 @@ function lio_hypo_also(PDO $pdo, array $q): array
     foreach ($pids as $pid) { if (isset($hidden[$pid])) { return ['places' => []]; } } // une personne qu'on ne montre pas : rien
     $places = [];
     foreach (array_slice($pids ?: [-1], 0, 3) as $pid) {
-        foreach (lio_hypo_places($pdo, $pid, $titles, $skip, true) as $p) { $places[$p['kind'] . ':' . $p['id']] = $p; }
+        foreach (lio_hypo_places($pdo, $pid, $titles, $skip, true, (string) ($q['pour'] ?? '1') !== '0') as $p) { $places[$p['kind'] . ':' . $p['id']] = $p; }
     }
     return ['places' => array_slice(array_values($places), 0, 10)];
 }
@@ -561,7 +563,7 @@ function lio_hypo(PDO $pdo, array $q): array
     if (!$h) { return ['places' => []]; }
     $pid = (int) $h['person_id'];
     if (isset(lio_hidden_people($pdo)[$pid])) { return ['places' => []]; }
-    $places = lio_hypo_places($pdo, $pid, [(string) $h['title']], ['hypothesis:' . $hid], false);
+    $places = lio_hypo_places($pdo, $pid, [(string) $h['title']], ['hypothesis:' . $hid], false, (string) ($q['pour'] ?? '1') !== '0');
     $proof = null;
     if ($l = lio_find($pdo, 'hypothesis', (string) $hid, 'proof')) {
         $pt = lio_title($pdo, 'proof', (int) $l['dst_id']);

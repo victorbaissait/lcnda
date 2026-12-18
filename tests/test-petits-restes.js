@@ -37,7 +37,7 @@ step('2. 🤔 « Voir aussi » : un seul calcul, branché dans les cinq endroits
     const php = read('lib/liens_outils.php');
     assert.match(php, /function lio_hypo_places\(/);
     assert.match(php, /function lio_hypo\(PDO[\s\S]*?lio_hypo_places\(\$pdo, \$pid/);
-    assert.match(php, /function lio_hypo_also\([\s\S]*?lio_hypo_places\(\$pdo, \$pid, \$titles, \$skip, true\)/);
+    assert.match(php, /function lio_hypo_also\([\s\S]*?lio_hypo_places\(\$pdo, \$pid, \$titles, \$skip, true[,)]/);
     assert.match(php, /'lio_hypo_also' => lio_hypo_also\(\$pdo, \$_GET\)/);
     const hooks = {
         'assets/js/heritage-enquete-blocs2.js': 'hypoAlso?.({investigation_id: inv})',
@@ -66,8 +66,8 @@ step('5. 🕘 Versions : les cases « comparer » ne marquent pas la fenêtre co
 });
 step('FAQ (français et 7 langues), textes traduits, ?v= dans index.php, code valide', () => {
     const more = read('assets/js/heritage-more.js');
-    for (const q of ['Où retrouver les autres endroits qui pèsent des hypothèses pour une personne ?', 'Comment imprimer ou exporter un arbre sans son fond ?', 'Comment mettre un fond (papier, kraft, carreaux…) derrière un collage de photos ?']) assert.ok(more.includes(q), q);
-    for (const l of ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl']) assert.equal(read(`assets/i18n/faq/src/${l}/petits-restes.tsv`).trim().split('\n').length, 3, l);
+    for (const q of ['Où retrouver les autres endroits qui pèsent des hypothèses pour une personne ?', 'Comment imprimer ou exporter un arbre sans son fond ?', 'Comment mettre un fond (papier, kraft, carreaux…) derrière un collage de photos ?', 'Les tableaux « pour / contre » comptent-ils dans « Montrée aussi dans » et « Voir aussi » ?']) assert.ok(more.includes(q), q);
+    for (const l of ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl']) assert.equal(read(`assets/i18n/faq/src/${l}/petits-restes.tsv`).trim().split('\n').length, 4, l);
     assert.match(read('assets/i18n/src/petits-restes.tsv'), /^fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl\nFond du collage ¦ /);
     const idx = read('index.php');
     for (const f of ['app.js', 'app-versions.js', 'app-arbre-design.js', 'app-graphiques.js', 'heritage-collage.js', 'app-liens-outils.js', 'heritage-enquete-blocs2.js', 'heritage-blocs-communs.js', 'heritage-boards-plus-b.js', 'heritage-champs-plus-c.js', 'heritage-enquete-photo-aides.js']) {
@@ -145,6 +145,9 @@ echo 'ok';`);
                     // la fenêtre « Hypothèses à comparer » garde son calcul (même fonction) : l'autre hypothèse, le tableau pour / contre
                     const h = (await api('lio_hypo', { hypothesis_id: 1 })).places.map(x => `${x.kind}:${x.id}`);
                     assert.ok(h.includes('hypothesis:2') && h.includes('investigation:1') && h.includes('board:1') && !h.includes('hypothesis:1'), h.join(' '));
+                    // réglage « Compter aussi les tableaux pour / contre » décoché (pour=0) : le tableau à colonnes 👍 / 👎 n'est plus compté (comme avant)
+                    assert.ok(!(await api('lio_hypo', { hypothesis_id: 1, pour: 0 })).places.some(x => x.kind === 'board'), 'pour=0 : sans le tableau pour / contre');
+                    assert.ok(!(await api('lio_hypo_also', { investigation_id: 1, pour: 0 })).places.some(x => x.kind === 'board'), 'pour=0 : Voir aussi sans le tableau');
                     assert.equal(hasTable(), '0');
                 });
             }

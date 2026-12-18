@@ -223,6 +223,9 @@
 
     /* ═════ 🤔 Hypothèses : « Montrée aussi dans… » et ✅ dossier de preuve ═════ */
     const later = fn => setTimeout(fn, 0);
+    // réglage : compter aussi les tableaux à colonnes « 👍 pour / 👎 contre » (oui par défaut ; non : seulement les fiches « hypothèse », comme avant)
+    const POUR = 'genealogie-hypo-pour';
+    const pourOn = () => { try { return localStorage.getItem(POUR) !== '0'; } catch (_) { return true; } };
     function hypoSlot(d) {
         const h = d?.hypothesis; if (!h?.id) return '';
         later(() => fillHypo(h, d));
@@ -231,13 +234,18 @@
     async function fillHypo(h, d) {
         const slot = document.querySelector(`[data-lio-hypo="${Number(h.id)}"]`); if (!slot || slot.dataset.lioDone) return;
         slot.dataset.lioDone = '1';
-        let r; try { r = await get('lio_hypo', {hypothesis_id: h.id}); } catch (_) { return; }
+        let r; try { r = await get('lio_hypo', {hypothesis_id: h.id, pour: pourOn() ? 1 : 0}); } catch (_) { return; }
         if (!slot.isConnected) return;
         const places = (r.places || []).map(placeBtn);
         const chosen = (d.options || []).find(o => o.chosen);
         const proof = r.proof ? `<p class="lio-line">🔬 ${esc(T('Dossier de preuve'))} ${openBtn('proof', r.proof.id, short(r.proof.title, 60))}</p>`
             : chosen && !ro() && !d.person?.locked ? `<p class="lio-line"><button type="button" class="button small" data-lio-hproof="${Number(h.id)}">✅ ${esc(T('Ouvrir un dossier de preuve sur « {x} »', {x: short(chosen.label, 50)}))}</button> <small class="muted">${esc(T('La question, la réponse retenue et ses preuves y sont reprises ; l’hypothèse reste ici.'))}</small></p>` : '';
-        slot.innerHTML = (places.length ? `<p class="lio-line">${esc(T('Montrée aussi dans :'))} ${places.join(' · ')}</p>` : '') + proof;
+        const opt = `<details class="lio-opt"><summary>⚙️ ${esc(T('Réglages avancés'))}</summary><label class="lio-line"><input type="checkbox" data-lio-pour ${pourOn() ? 'checked' : ''}> ${esc(T('Compter aussi les tableaux 👍 / 👎 « pour / contre »'))}</label><small class="muted">${esc(T('✓ trouve plus d’endroits où la question est pesée · ✗ un tableau « pour / contre » ne parle pas toujours d’une hypothèse'))}</small></details>`;
+        slot.innerHTML = (places.length ? `<p class="lio-line">${esc(T('Montrée aussi dans :'))} ${places.join(' · ')}</p>` : '') + proof + opt;
+        slot.querySelector('[data-lio-pour]')?.addEventListener('change', e => {
+            try { localStorage.setItem(POUR, e.currentTarget.checked ? '1' : '0'); } catch (_) {}
+            ALSO.clear(); delete slot.dataset.lioDone; fillHypo(h, d).then(() => slot.querySelector('.lio-opt')?.setAttribute('open', ''));
+        });
         slot.querySelector('[data-lio-hproof]')?.addEventListener('click', async e => {
             e.currentTarget.disabled = true;
             try {
@@ -265,9 +273,9 @@
     }
     async function fillHypoAlso(el, q = {}) {
         if (!el || el.dataset.lioDone) return; el.dataset.lioDone = '1';
-        const key = el.dataset.lioAlso || JSON.stringify(q), hit = ALSO.get(key);
+        const key = (el.dataset.lioAlso || JSON.stringify(q)) + (pourOn() ? '' : '&pour=0'), hit = ALSO.get(key);
         let r = hit && Date.now() - hit.at < 15000 ? hit.r : null;
-        if (!r) { try { r = await get('lio_hypo_also', Object.fromEntries(Object.entries(q).filter(([k, v]) => ['person_id', 'investigation_id', 'board_id', 'photo_id'].includes(k) && Number(v) > 0))); } catch (_) { return; } ALSO.set(key, {r, at: Date.now()}); }
+        if (!r) { try { r = await get('lio_hypo_also', Object.fromEntries(Object.entries(q).filter(([k, v]) => ['person_id', 'investigation_id', 'board_id', 'photo_id'].includes(k) && Number(v) > 0).concat([['pour', pourOn() ? 1 : 0]]))); } catch (_) { return; } ALSO.set(key, {r, at: Date.now()}); }
         if (!el.isConnected) return;
         const places = (r.places || []).map(placeBtn);
         el.innerHTML = places.length ? `<p class="lio-line">🤔 ${esc(T('Voir aussi :'))} ${places.join(' · ')}</p>` : '';
