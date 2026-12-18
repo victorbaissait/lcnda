@@ -808,7 +808,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function offlineTileUrl(z,x,y){const n=2**z;let w='';try{w=z>=9?(window.LCNDA_EXT?.communesMonde?.tileSig?.()||''):'';}catch(_){}return `api.php?action=offline_tile&z=${z}&x=${((x%n)+n)%n}&y=${y}${w?`&w=${encodeURIComponent(w)}`:''}`;} // 🏘 &w= : les communes des autres pays installées (heritage-communes-monde.js), pour que le navigateur ne garde pas l'ancienne tuile
     function mapTileUrl(bg,z,x,y){
         if(bg==='offline'||(typeof navigator!=='undefined'&&navigator.onLine===false))return offlineTileUrl(z,x,y);
-        const url=mapTileUrlOnline(bg,z,x,y);
+        let url=mapTileUrlOnline(bg,z,x,y);
+        if(url&&bg==='bw')url+='#lcnda-bw'; // ⚫ Noir & blanc : la même tuile OSM, marquée pour que toutes les cartes de l'app (fiche d'un village, plan du recensement, aperçus du choix des fonds…) la passent en gris (app.css) ; le # n'est pas envoyé au serveur
         if(url){offlineTileFallback.set(url,offlineTileUrl(z,x,y));if(offlineTileFallback.size>4000)offlineTileFallback.delete(offlineTileFallback.keys().next().value);}
         return url;
     }

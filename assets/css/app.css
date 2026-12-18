@@ -1034,6 +1034,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .map-bg-osmfr .map-tiles { filter: none; }
 .map-stage.map-bg-dark { background: #111; }
 .map-bg-bw .map-tiles { filter: grayscale(1) contrast(1.12) brightness(1.04); }
+/* ⚫ Noir & blanc partout : mapTileUrl marque ses tuiles « #lcnda-bw » (fiche d'un village, plan du recensement, aperçus, cartes des diagrammes…) */
+img[src$="#lcnda-bw"], image[href$="#lcnda-bw"] { filter: grayscale(1) contrast(1.12) brightness(1.04); }
 .map-bg-grid .map-tiles { display: none; }
 .map-stage.has-tile-error::after { content: "Fond OpenStreetMap indisponible — affichage de secours"; position: absolute; right: 18px; top: 18px; z-index: 4; padding: 8px 10px; border: 2px solid var(--ink); background: var(--card-bg, white); color: var(--ink); box-shadow: var(--shadow-small); font-size: 11px; font-weight: 800; }
 .map-tile { position: absolute; width: 256px; height: 256px; user-select: none; }

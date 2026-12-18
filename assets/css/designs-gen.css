@@ -5477,6 +5477,7 @@
 :root[data-lc-density] .ui-filters > button,:root[data-lc-density] .ui-filters > a{padding:calc(4px * var(--lc-sp)) calc(9px * var(--lc-sp))}
 :root[data-lc-density] .h-sl-tabs > button,:root[data-lc-density] .h-faces-tabs > button,:root[data-lc-density] .h-dgi-tabs > button{padding:calc(7px * var(--lc-sp)) calc(13px * var(--lc-sp))}
 :root[data-lc-density] .h-lv-modes-tabs > button{padding:calc(7px * var(--lc-sp)) calc(13px * var(--lc-sp))}
+:root[data-lc-density] .h-tabs:has(> button.button),:root[data-lc-density] .h-cw-parts-tabs:has(> button.button){row-gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tabs > button.button,:root[data-lc-density] .h-cw-parts-tabs > button.button{padding:calc(6px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ui-sortbar{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ui-sortbar{padding-bottom:calc(8px * var(--lc-sp))}

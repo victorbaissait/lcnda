@@ -125,6 +125,10 @@
 .h-lv-modes-tabs > button.is-on, .h-lv-modes-tabs > button.is-active { background: var(--ui-blue); color: #fff; }
 /* .h-tabs et .h-cw-parts-tabs : boutons « button small » (actif = sans « secondary ») → onglets collés */
 .h-tabs:has(> button.button), .h-cw-parts-tabs:has(> button.button) { gap: 0; }
+/* quand les onglets passent à la ligne, les lignes ne se touchent plus ; ce qui n'est pas un onglet (choix du fond, liste, ± du zoom) se détache des onglets */
+.h-tabs:has(> button.button), .h-cw-parts-tabs:has(> button.button) { row-gap: 8px; }
+.h-tabs > :not(button.button):not(.spacer), .h-cw-parts-tabs > :not(button.button):not(.spacer) { margin-left: 10px; }
+.h-tabs > .icon-button + .icon-button { margin-left: 0; }
 .h-tabs > button.button, .h-cw-parts-tabs > button.button { margin: 0 0 0 -2px; box-shadow: none; border: 2px solid var(--ui-ink); background: var(--ui-blue); color: #fff; border-radius: 0; transform: none; font-size: 12.5px; padding: 6px 12px; min-height: 32px; }
 .h-tabs > button.button:first-child, .h-cw-parts-tabs > button.button:first-child { margin-left: 0; }
 .h-tabs > button.button.secondary, .h-cw-parts-tabs > button.button.secondary { background: var(--ui-bg); color: var(--ui-ink); }
