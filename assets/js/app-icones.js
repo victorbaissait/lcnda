@@ -114,10 +114,15 @@
         const m = REG.find(([re]) => re.test(bg)), [lat, lon, z] = Array.isArray(xp) && xp.length === 3 ? xp : m ? m.slice(1) : [48.6, 2.4, 8];
         try { return f(bg, ...tileFor(lat, lon, z)) || ''; } catch (_) { return ''; }
     }
+    /** 🌍 la recherche trouve aussi un fond par son endroit (« Lyon », « Berlin ») et par son groupe (heritage-fonds-libres.js) */
+    function mapWhere(o, key) {
+        const F = window.LCNDA_EXT?.fondsLibres?.FONDS, f = Array.isArray(F) ? F.find(x => x.key === key) : null, g = o?.parentElement?.label || '';
+        return (f && f.where ? ' ' + f.where + ' ' + i18n(f.where) : '') + (g ? ' ' + g : '');
+    }
     const MAP_GROUP_ICONS = {standard: '🗺', historical: '📜', ign_fr: '🇫🇷', nls_gb: '🇬🇧', usgs: '🇺🇸', nasa: '🛰', ign_es: '🇪🇸'};
     SETS.mapbg = {what: 'fond', kind: 'bg', get title() { return i18n('Choisir un fond de carte'); },
-        fromOption: (o, it) => { const m = it.l.match(/^(.*?)\s*\(([^)]+)\)\s*$/); return {...it, g: '', l: m ? m[1] : it.l, sub: m ? m[2] : '', k: it.l + ' ' + it.v.replace(/_/g, ' ') + (/(satellite|ortho|photo|landsat|modis|imagery)/i.test(it.l + it.v) ? ' satellite photo aérienne' : '') + (/(relief|topo|physique)/i.test(it.l) ? ' relief montagne' : ''), img: mapThumb(it.v)}; },
-        groupIcon: label => { const s = fold(label); return /histor/.test(s) ? '📜' : /ign/.test(s) && /france/.test(s) ? '🇫🇷' : /bretagne|nls/.test(s) ? '🇬🇧' : /usgs|etats/.test(s) ? '🇺🇸' : /nasa/.test(s) ? '🛰' : /espagne/.test(s) ? '🇪🇸' : /suisse|swisstopo/.test(s) ? '🇨🇭' : /norvege|kartverket/.test(s) ? '🇳🇴' : /japon|gsi/.test(s) ? '🇯🇵' : /pays-bas|pdok/.test(s) ? '🇳🇱' : /allemagne|basemap\.de/.test(s) ? '🇩🇪' : /monde|geolog|corine|macrostrat/.test(s) ? '🌍' : '🗺'; }};
+        fromOption: (o, it) => { const m = it.l.match(/^(.*?)\s*\(([^)]+)\)\s*$/); return {...it, g: '', l: m ? m[1] : it.l, sub: m ? m[2] : '', k: it.l + ' ' + it.v.replace(/_/g, ' ') + (/(satellite|ortho|photo|landsat|modis|imagery)/i.test(it.l + it.v) ? ' satellite photo aérienne' : '') + (/(relief|topo|physique)/i.test(it.l) ? ' relief montagne' : '') + mapWhere(o, it.v), img: mapThumb(it.v)}; },
+        groupIcon: label => { const s = fold(label); return /histor/.test(s) ? '📜' : /ign/.test(s) && /france/.test(s) || /^france/.test(s) ? '🇫🇷' : /amerique|quebec|uruguay/.test(s) ? '🌎' : /bretagne|nls/.test(s) ? '🇬🇧' : /usgs|etats/.test(s) ? '🇺🇸' : /nasa/.test(s) ? '🛰' : /espagne/.test(s) ? '🇪🇸' : /suisse|swisstopo/.test(s) ? '🇨🇭' : /norvege|kartverket/.test(s) ? '🇳🇴' : /japon|gsi/.test(s) ? '🇯🇵' : /pays-bas|pdok/.test(s) ? '🇳🇱' : /allemagne|basemap\.de/.test(s) ? '🇩🇪' : /monde|geolog|corine|macrostrat/.test(s) ? '🌍' : '🗺'; }};
     UI._mapGroupIcons = MAP_GROUP_ICONS;
     SETS.emoji = {what: 'icône', emoji: true, items: [], groups: []};
 

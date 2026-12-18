@@ -53,7 +53,7 @@ const fond = k => F.FONDS.find(f => f.key === k);
         for (const f of F.FONDS) {
             const [txt, url] = F.attributionOf(f.key); assert.ok(txt && /^https:\/\//.test(url), f.key);
             assert.ok(/^https:\/\//.test(f.source) && /^https:\/\//.test(f.licenceUrl) && f.licence, f.key);
-            assert.match(f.licence, /Licence Ouverte|CC BY|dl-de\/by-2-0|ODbL|Domaine public|OGD swisstopo|Conditions du GSI|Données Copernicus : accès libre et gratuit, même commercial/, f.key);
+            assert.match(f.licence, /Licence Ouverte|CC BY|CC0|dl-de\/by-2-0|dl-de\/zero-2-0|ODbL|Open Government Licence v3\.0|Open Government Data du canton de Zurich : usage libre, même commercial|Licence de données ouvertes de l’Uruguay \(usage libre, même commercial|Open Government Data License, version 1\.0 \(Taïwan, compatible CC BY 4\.0\)|Termes de libre usage de l’INEGI : copier, diffuser et adapter|Domaine public|OGD swisstopo|Conditions du GSI|Données Copernicus : accès libre et gratuit, même commercial|Gebruiksrecht des services géographiques de Digitaal Vlaanderen : gratuit pour tous, données ouvertes de Flandre/, f.key);
             assert.doesNotMatch(f.licence, /\bNC\b|non commercial|clé/i, f.key);
         }
         assert.match(F.attributionOf('topplus')[0], new RegExp(`^© BKG \\(${new Date().getFullYear()}\\) dl-de\\/by-2-0`));
@@ -117,10 +117,61 @@ const fond = k => F.FONDS.find(f => f.key === k);
         corine_1990: /^https:\/\/image\.discomap\.eea\.europa\.eu\/arcgis\/services\/Corine\/CLC1990_WM\/MapServer\/WMSServer\?.*LAYERS=Corine_Land_Cover_1990_raster17001,Corine_Land_Cover_1990_vector1555&/,
         dea_geomad: /^https:\/\/ows\.digitalearth\.africa\/wms\?.*LAYERS=gm_s2_annual&STYLES=simple_rgb&CRS=EPSG:3857&/,
     };
+    // 🌍 troisième passage (2026-12-18) : des familles de fonds (une année, une ville…) → l'adresse attendue pour chacune
+    const GEOPF = l => new RegExp(`^https:\\/\\/data\\.geopf\\.fr\\/wmts\\?SERVICE=WMTS&REQUEST=GetTile&VERSION=1\\.0\\.0&LAYER=${l}&`);
+    const FAMILLES = [
+        [/^ign_ortho_y20(0\d|1\d|2[0-4])$/, GEOPF('ORTHOIMAGERY\\.ORTHOPHOTOS20\\d\\d') , /FORMAT=image\/jpeg$/],
+        [/^edugeo_c_[a-z0-9_]+$/, GEOPF('GEOGRAPHICALGRIDSYSTEMS\\.EDUGEO\\.[A-Za-z0-9-]+'), /TILEMATRIXSET=PM_6_16&.*FORMAT=image\/png$/],
+        [/^edugeo_p_[a-z0-9_]+$/, GEOPF('ORTHOIMAGERY\\.EDUGEO\\.[A-Za-z0-9-]+'), /TILEMATRIXSET=PM_6_1[68]&.*FORMAT=image\/png$/],
+        [/^ign_communes_20(1[7-9]|2[0-6])$/, GEOPF('ADMINEXPRESS-COG\\.20\\d\\d'), /TILEMATRIXSET=PM_6_16&/],
+        [/^ign_(ortho_1980|ortho_2021|coast2000|scanreg|scan1000|altitudes|paris1906|bonne_guyane|crue1910|histolitt|noms|rail|cadastre_2008|em_occ[34]|foret_v[12]|front1914|verdun_\w+|meuse_1916|douaumont_1916|mort_homme_1916|fort_douaumont)$|^insee_avant1945$|^(calvados|vaucluse|virvee)_\d{4}$/, /^https:\/\/data\.geopf\.fr\/wmts\?SERVICE=WMTS&REQUEST=GetTile&/, /&FORMAT=image\/(png|jpeg)$/],
+        [/^napo_vaucluse$/, /^https:\/\/imageries\.datasud\.fr\/napo\?.*LAYERS=napo84&.*CRS=EPSG:3857&/], [/^napo_rennes$/, /^https:\/\/geobretagne\.fr\/geoserver\/geobretagne\/wms\?.*LAYERS=cad_nap_plan&/],
+        [/^napo_bzh_assemblage$/, /^https:\/\/ows\.region-bretagne\.fr\/geoserver\/rb\/wms\?.*LAYERS=assemblage_cadastre_napoleonien&/], [/^lyon_2009$/, /^https:\/\/imagerie\.data\.grandlyon\.com\/all\/wmts\?.*LAYER=ortho_2009&.*TILEMATRIXSET=EPSG:900913&/],
+        [/^berlin_\w+$/, /^https:\/\/gdi\.berlin\.de\/services\/wms\/(luftbild_19\d\d_\d\d|berlinermauer|straubeplan|hobrechtplan|geolkarte_1874_1937|k5_farbe)\?SERVICE=WMS&VERSION=1\.3\.0&.*CRS=EPSG:3857&/],
+        [/^sachsen_\w+$/, /^https:\/\/geodienste\.sachsen\.de\/wms_geosn_[a-z-]+\/guest\?SERVICE=WMS&VERSION=1\.3\.0&.*CRS=EPSG:3857&/],
+        [/^bayern_\w+$/, /^https:\/\/geoservices\.bayern\.de\/od\/wms\/[a-z0-9/]+\?SERVICE=WMS&VERSION=1\.1\.1&.*SRS=EPSG:3857&/],
+        [/^nrw_\w+$/, /^https:\/\/www\.wms\.nrw\.de\/geobasis\/wms_nw_[\w-]+\?SERVICE=WMS&VERSION=1\.3\.0&.*CRS=EPSG:3857&/], [/^ruhr_1926$/, /^https:\/\/geodaten\.metropoleruhr\.de\/lubi\/lubi_1926\?/],
+        [/^zh_wild$/, /^https:\/\/wms\.zh\.ch\/WildkarteZHWMS\?.*LAYERS=wild&.*CRS=EPSG:3857&/],
+        [/^swisstopo_(19[27]5|photo19[468]0|photo1946|geol|lk10)$/, /^https:\/\/wmts\.geo\.admin\.ch\/1\.0\.0\/ch\.swisstopo\.[\w.-]+\/default\/(\d{4}|\d{8}|current)\/3857\/\d+\/\d+\/\d+\.(png|jpeg)$/],
+        [/^wien_(19\d\d|fmzk|noms)$/, /^https:\/\/mapsneu\.wien\.gv\.at\/wmts\/(lb19\d\d\/grau|fmzk\/pastell|beschriftung\/normal)\/google3857\/\d+\/\d+\/\d+\.(jpeg|png)$/],
+        [/^hel_(map)?19\d\d$/, /^https:\/\/kartta\.hel\.fi\/ws\/geoserver\/avoindata\/wms\?.*LAYERS=avoindata:\w+&.*CRS=EPSG:3857&/],
+        [/^bru_19\d\d$/, /^https:\/\/geoservices-grid\.irisnet\.be\/geoserver\/Bruciel\/ows\?.*LAYERS=Ortho19[\d-]+&/], [/^stmk_kataster$/, /^https:\/\/gis\.stmk\.gv\.at\/image\/services\/OGD_RDATA\/FranziszeischerKataster\//],
+        [/^osmbe_(fr|nl)$/, /^https:\/\/tile\.openstreetmap\.be\/osmbe-(fr|nl)\/\d+\/\d+\/\d+\.png$/], [/^icgc_19\d\d$/, /^https:\/\/geoserveis\.icgc\.cat\/servei\/catalunya\/orto-territorial\/wms\?.*LAYERS=ortofoto_blanc_i_negre_19[\d-]+&/],
+        [/^emodnet_(base|atlas)$/, /^https:\/\/tiles\.emodnet-bathymetry\.eu\/(2020\/baselayer|latest\/mean_atlas_land)\/web_mercator\/\d+\/\d+\/\d+\.png$/], [/^emodnet_cotes$/, /^https:\/\/drive\.emodnet-geology\.eu\/geoserver\/tno\/wms\?/],
+        [/^bgs_(bedrock|superficial)$/, /^https:\/\/ogc\.bgs\.ac\.uk\/cgi-bin\/BGS_Bedrock_and_Superficial_Geology\/wms\?.*LAYERS=GBR_BGS_625k_(BLS|SLS)&/],
+        [/^terrestris_(osm|topo|overlay|relief)$/, /^https:\/\/ows\.terrestris\.de\/osm\/service\?.*LAYERS=(OSM-WMS|TOPO-WMS|OSM-Overlay-WMS|SRTM30-Hillshade)&/],
+        [/^pdok_(2016|ahn)$/, /^https:\/\/service\.pdok\.nl\/(hwh\/luchtfotorgb\/wmts\/v1_0\/2016_ortho25\/EPSG:3857\/\d\d\/|rws\/ahn\/wms\/v1_0\?.*LAYERS=dtm_05m&)/],
+        [/^ign_es_(mtn25|catastrones|1997|sigpac)$/, /^https:\/\/www\.ign\.es\/wms\/(primera-edicion-mtn|pnoa-historico)\?.*LAYERS=(MTN25|catastrones|OLISTAT|SIGPAC)&/],
+        [/^kartverket_(raster|sjo)$/, /^https:\/\/cache\.kartverket\.no\/v1\/wmts\/1\.0\.0\/(toporaster|sjokartraster)\/default\/webmercator\/\d+\/\d+\/\d+\.png$/],
+        [/^gsi_(relief|english|photo_(1979|1988|1936)|hillshade)$/, /^https:\/\/cyberjapandata\.gsi\.go\.jp\/xyz\/(relief|english|gazo2|gazo4|ort_riku10|hillshademap)\/\d+\/\d+\/\d+\.(png|jpg)$/],
+        [/^nasa_(weld_19[89][05]|aster_(grey|color)|bm_relief|pop_20[0-2][05]|urban_1995|migr_19[789]0|coast)$/, /^https:\/\/gibs\.earthdata\.nasa\.gov\/wmts\/epsg3857\/best\/\w[\w-]*\/default\/(\d{4}-\d\d-\d\d\/)?GoogleMapsCompatible_Level\d+\/\d+\/\d+\/\d+\.(jpeg|png)$/],
+        [/^qc_topo$/, /^https:\/\/servicesmatriciels\.mern\.gouv\.qc\.ca\/erdas-iws\/ogc\/wmts\/Cartes_Images\/BDTQ-20K\/default\/GoogleMapsCompatibleExt2:epsg:3857\/13\/\d+\/\d+\.jpg$/],
+        [/^uy_(1966|actuel)$/, /^https:\/\/mapas\.ide\.uy\/geoserver-raster\/ortofotos\/ows\?.*LAYERS=ortofoto_(1966|nacional)&/],
+        [/^dc_1927$/, /^https:\/\/imagery\.dcgis\.dc\.gov\/dcgis\/rest\/services\/Ortho\/Ortho_1927\/ImageServer\/exportImage\?bbox=[-\d.,]+&bboxSR=3857&imageSR=3857&size=256,256&format=jpgpng&f=image$/],
+        [/^usgs_naip$/, /^https:\/\/imagery\.nationalmap\.gov\/arcgis\/rest\/services\/USGSNAIPPlus\/ImageServer\/exportImage\?/],
+        [/^tiger_2010$/, /^https:\/\/tigerweb\.geo\.census\.gov\/arcgis\/services\/TIGERweb\/tigerWMS_Census2010\/MapServer\/WMSServer\?.*LAYERS=3,1,0&/],
+        [/^noaa_charts$/, /^https:\/\/gis\.charttools\.noaa\.gov\/arcgis\/rest\/services\/MarineChart_Services\/NOAACharts\/MapServer\/tile\/9\/\d+\/\d+$/, null, 'niveau de tuile = zoom − 2'],
+        [/^se_(generalstab|ekonomiska)$/, /^https:\/\/ext-geodata-raster\.lansstyrelsen\.se\/arcgis\/rest\/services\/RasterNationellt\/lst_ext_(generalstabskartan|ekonomiska_kartan)\/ImageServer\/exportImage\?bbox=[-\d.,]+&bboxSR=3857&imageSR=3857&/],
+        [/^is_(dana|atlas|ams)$/, /^https:\/\/gis\.natt\.is\/mapcache\/web-mercator\/wms\?SERVICE=WMS&VERSION=1\.1\.1&.*SRS=EPSG:3857&/], [/^torino_igm1934$/, /^https:\/\/geomap\.reteunitaria\.piemonte\.it\/mapproxy\/service\?.*LAYERS=pvto_igm25_1934&.*SRS=EPSG:3857&/],
+        [/^tw_emap$/, /^https:\/\/wmts\.nlsc\.gov\.tw\/wmts\/EMAP5_OPENDATA\/default\/EPSG:3857\/12\/\d+\/\d+$/], [/^mx_(orto|relief)$/, /^https:\/\/gaia\.inegi\.org\.mx\/NLB\/tunnel\/wms\/wms61\?.*LAYERS=(Ortofotos|Hipsografico)&.*CRS=EPSG:3857&/],
+        [/^ga_base$/, /^https:\/\/services\.ga\.gov\.au\/gis\/rest\/services\/NationalBaseMap\/MapServer\/tile\/9\/\d+\/\d+$/],
+        // sixième liste : Norvège (amt), Luxembourg 1967, Flandre (OKZ), Nimègue
+        [/^no_amt$/, /^https:\/\/wms\.geonorge\.no\/skwms1\/wms\.historiskekart\?SERVICE=WMS&VERSION=1\.3\.0&.*LAYERS=amt1&.*CRS=EPSG:3857&/],
+        [/^lu_1967$/, /^https:\/\/wms\.inspire\.geoportail\.lu\/geoserver\/oi\/wms\?.*LAYERS=OI_OrthoimageCoverage_RGB_1967&.*CRS=EPSG:3857&/],
+        [/^vl_(1971|1979)$/, /^https:\/\/geo\.api\.vlaanderen\.be\/OKZ\/wmts\?.*LAYER=okz(pan71|rgb79_90)vl&.*TILEMATRIXSET=GoogleMapsVL&TILEMATRIX=13&/],
+        [/^nij_(1639|1850|1871|1879|1897a|1897b|1908|1910|1925|1927|1930|1938|1950|1957|1967|1977)$/, /^https:\/\/services\.nijmegen\.nl\/geoservices\/wms\/extern_Historie_raster\?.*LAYERS=\d{4}[ab]?\.ecw&.*CRS=EPSG:3857&/],
+    ];
+    const familleOf = k => FAMILLES.filter(([re]) => re.test(k));
     const tileAt = ([lat, lon, z]) => { const n = 2 ** z, r = lat * Math.PI / 180; return [z, Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; };
     await t('fonds du monde : chacun a sa catégorie, sa licence ouverte, son attribution exacte, un lien ↗ source, sa vignette et le bon service officiel', async () => {
         const added = F.FONDS.filter(f => f.read === '2026-12-18');
-        assert.deepStrictEqual(added.map(f => f.key).sort(), Object.keys(MONDE).sort(), 'la liste des fonds ajoutés');
+        const troisieme = added.filter(f => !MONDE[f.key]);
+        for (const f of troisieme) assert.strictEqual(familleOf(f.key).length, 1, f.key + ' : une seule famille');
+        assert.deepStrictEqual(added.map(f => f.key).sort(), [...Object.keys(MONDE), ...troisieme.map(f => f.key)].sort(), 'la liste des fonds ajoutés');
+        assert.ok(troisieme.length >= 290, 'troisième passage : ' + troisieme.length + ' fonds en plus');
+        for (const k of ['edugeo_c_ajaccio1976', 'ign_ortho_y2000', 'ign_ortho_y2024', 'ign_communes_2017', 'berlin_1928', 'bayern_topo', 'nrw_tranchot', 'hel_1932', 'bru_1930', 'wien_1938', 'stmk_kataster', 'qc_topo', 'uy_1966', 'dc_1927', 'noaa_charts', 'ga_base', 'nasa_weld_1985', 'napo_rennes', 'lyon_2009', 'zh_wild', 'no_amt', 'lu_1967', 'vl_1971', 'vl_1979', 'nij_1639', 'nij_1957']) assert.ok(fond(k), k);
+        assert.strictEqual(F.FONDS.filter(f => /^nij_/.test(f.key)).length, 16, 'Nimègue : 16 cartes');
+        assert.strictEqual(new Set(F.FONDS.map(f => f.key)).size, F.FONDS.length, 'pas deux fois la même clé');
         const cats = new Set([...F.CATS.map(c => c.id), 'ign_es', 'usgs', 'nasa']);
         for (const f of added) {
             assert.ok(cats.has(f.cat), f.key + ' : catégorie ' + f.cat);
@@ -128,8 +179,10 @@ const fond = k => F.FONDS.find(f => f.key === k);
             assert.ok(Array.isArray(f.preview) && f.preview.length === 3, f.key + ' : vignette centrée sur sa région');
             const [txt, url] = F.attributionOf(f.key); assert.ok(txt && txt.length > 5 && /^https:\/\//.test(url), f.key + ' : attribution');
             assert.ok(/^https:\/\//.test(f.source) && /^https:\/\//.test(f.licenceUrl), f.key + ' : ↗ source et licence');
-            const u = f.url(...tileAt(f.preview)); assert.match(u, MONDE[f.key], f.key);
+            const u = f.url(...tileAt(f.preview)), fam = familleOf(f.key)[0]; assert.match(u, MONDE[f.key] || fam[1], f.key); if (!MONDE[f.key] && fam[2]) assert.match(u, fam[2], f.key);
+            assert.strictEqual(f.tested, true, f.key + ' : une vraie tuile essayée');
             assert.deepStrictEqual(F.sourcesOf([u]).length, 1, f.key + ' : attribution reconnue d’après l’adresse');
+            if (!MONDE[f.key]) assert.deepStrictEqual(F.sourcesOf([u]), [f.key], f.key + ' : sa propre attribution');
             assert.ok(!/[?&](api|key|apikey|token)=/i.test(u), f.key + ' : aucune clé');
             if (f.overlay) assert.match(f.url(...tileAt([-45, -150, 12])) || 'data:', /^data:image\/gif|^https:/, f.key);
         }
@@ -145,7 +198,7 @@ const fond = k => F.FONDS.find(f => f.key === k);
         assert.match(F.attributionOf('gsi_std')[0], /^出典：国土地理院/);
         assert.match(F.attributionOf('icgc_topo')[0], /ICGC.*CC BY 4\.0.*OpenStreetMap \(ODbL\)/);
         assert.deepStrictEqual(F.sourcesOf([fond('ign_lidar').url(12, 2072, 1409), fond('ign_relief').url(12, 2072, 1409)]), ['ign_lidar', 'ign_relief'], 'LiDAR HD n’est pas pris pour le relief ombré');
-        for (const k of ['David Rumsey', 'LINZ', 'Lantmäteriet', 'Maanmittauslaitos', 'Dataforsyningen', 'OpenSeaMap']) assert.ok(F.LINKS_ONLY.some(l => l.label.includes(k)), 'refusé avec sa raison : ' + k);
+        for (const k of ['David Rumsey', 'LINZ', 'Lantmäteriet', 'Maanmittauslaitos', 'Dataforsyningen', 'OpenSeaMap', 'Vorarlberg', 'Wallonie']) assert.ok(F.LINKS_ONLY.some(l => l.label.includes(k)), 'refusé avec sa raison : ' + k);
         // PDOK : adresse des tuiles confirmée par sa documentation (nlmaps) → un vrai fond, plus seulement un lien
         assert.ok(!F.LINKS_ONLY.some(l => l.label.includes('PDOK')) && fond('pdok_brt'), 'PDOK ajouté comme fond');
         // deuxième passage : hors de leur pays, le fond de secours ; z/x/y dans le bon ordre (PDOK et GSI en z/x/y, basemap.de en z/y/x)
@@ -158,7 +211,22 @@ const fond = k => F.FONDS.find(f => f.key === k);
         assert.ok(!F.FONDS.some(f => f.key === 'usgs_imagery_topo'), 'USGSImageryTopo n’existe plus : retiré');
         // services joignables pendant l'essai : marqués « essayés » ; EMODnet (hôte pas ouvert) reste « pas encore essayé »
         for (const k of ['swisstopo_image', 'kartverket_topo', 'icgc_topo', 'ign_es_base', 'gsi_std', 'usgs_hydro', 'pdok_brt', 'basemapde', 'ign_es_1956', 'macrostrat', 'corine_2018', 'dea_geomad']) assert.strictEqual(fond(k).tested, true, k + ' essayé');
-        assert.strictEqual(fond('emodnet_bathy').tested, false);
+        assert.strictEqual(fond('emodnet_bathy').tested, true, 'EMODnet essayé au troisième passage');
+        // troisième passage : hors de leur zone, le fond de secours (ou une tuile vide pour une couche à superposer) ; zooms composés
+        for (const k of ['berlin_1928', 'sachsen_mtb', 'bayern_topo', 'nrw_tranchot', 'zh_wild', 'wien_1938', 'hel_1932', 'bru_1930', 'stmk_kataster', 'icgc_1945', 'qc_topo', 'uy_1966', 'dc_1927', 'ga_base', 'se_ekonomiska', 'is_dana', 'torino_igm1934', 'no_amt', 'lu_1967', 'vl_1971', 'vl_1979', 'nij_1639', 'nij_1977', 'tw_emap', 'mx_orto', 'napo_rennes', 'lyon_2009', 'edugeo_c_ajaccio1976', 'calvados_1947', 'swisstopo_1925', 'gsi_photo_1936', 'kartverket_sjo', 'pdok_2016', 'ign_es_mtn25', 'bgs_bedrock'])
+            assert.strictEqual(fond(k).url(...tileAt([-33.9, 18.4, 13])), '', k + ' au Cap');
+        for (const k of ['berlin_mauer', 'sachsen_relief', 'bayern_relief', 'nrw_relief', 'wien_noms', 'napo_bzh_assemblage', 'tiger_2010', 'pdok_ahn', 'bgs_superficial', 'emodnet_cotes', 'ign_communes_2026']) assert.match(fond(k).url(...tileAt([-33.9, 18.4, 13])), /^data:image\/gif/, k + ' : vide au Cap');
+        assert.match(fond('bayern_topo').url(...tileAt([48.137, 11.575, 9])), /\/dtk\/v1\/dtk500\?.*LAYERS=by_dtk500&/); assert.match(fond('bayern_topo').url(...tileAt([48.137, 11.575, 14])), /LAYERS=by_dtk25&/); assert.match(fond('bayern_topo').url(...tileAt([48.137, 11.575, 17])), /LAYERS=by_dok&/);
+        assert.match(fond('qc_topo').url(...tileAt([46.81, -71.21, 6])), /BDGA-1M_Carte_Generale_Couleur_Estompage/); assert.match(fond('qc_topo').url(...tileAt([46.81, -71.21, 10])), /BDTA-250K/);
+        assert.match(fond('ign_communes_2017').url(...tileAt([48.1, -1.68, 11])), /STYLE=ADMINEXPRESS-COG&/); assert.match(fond('ign_communes_2026').url(...tileAt([48.1, -1.68, 11])), /STYLE=normal&/);
+        assert.strictEqual(fond('ign_ortho_y2013').url(...tileAt([43.6, 1.44, 12])).includes('TILEMATRIXSET=PM_0_18&'), true); assert.strictEqual(fond('ign_ortho_y2024').url(...tileAt([48.85, 2.35, 19])).includes('TILEMATRIXSET=PM_6_19&'), true);
+        assert.strictEqual(fond('ign_ortho_y2024').url(...tileAt([48.85, 2.35, 5])), '', 'sous le zoom 6 : le fond de secours');
+        assert.deepStrictEqual(F.sourcesOf([fond('ign_ortho_y2021').url(...tileAt([48.85, 2.35, 12])), fond('ign_ortho_2021').url(...tileAt([48.85, 2.35, 12])), fond('ign_ortho_2016').url(...tileAt([48.85, 2.35, 12]))]), ['ign_ortho_y2021', 'ign_ortho_2021', 'ign_ortho_2016'], 'une année seule ≠ la période');
+        // Wikimedia Maps : interdit hors de Wikimedia → OpenStreetMap à la place, masqué au départ
+        assert.strictEqual(globalThis.LCNDA_EXT.mapBackgrounds.wikimedia.url(3, 4, 2), 'https://tile.openstreetmap.org/3/4/2.png');
+        assert.ok(globalThis.LCNDA_EXT.tileHiddenByDefault().includes('wikimedia'), 'Wikimedia masqué au départ');
+        for (const k of ['Wikimedia', 'Bogotá', 'Vicmap', 'SHOM', 'New York', 'OneMap']) assert.ok(F.LINKS_ONLY.some(l => l.label.includes(k)), 'refusé avec sa raison : ' + k);
+        assert.ok(!F.LINKS_ONLY.some(l => /Geobasis NRW/.test(l.label)), 'NRW : ajouté comme fonds, plus seulement un lien');
         assert.strictEqual(fond('basemapde').url(12, 2200, 1343), 'https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/12/1343/2200.png');
         assert.strictEqual(fond('basemapde').url(6, 34, 20), 'https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/06/20/34.png');
         assert.strictEqual(fond('gsi_photo_1961').url(14, 14552, 6451), 'https://cyberjapandata.gsi.go.jp/xyz/ort_old10/14/14552/6451.png');
@@ -241,12 +309,17 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('fonds du monde : dans les menus, rangés par pays (Suisse, Norvège, Japon) et dans Espagne, États-Unis, France, couches', async () => {
             const h = await menu('bw');
             for (const k of Object.keys(MONDE)) assert.ok(h.includes(`value="${k}"`), k);
-            for (const c of ['Suisse — swisstopo (géodonnées gratuites)', 'Norvège — Kartverket (CC BY 4.0)', 'Japon — GSI (tuiles du GSI)']) assert.ok(h.includes(`— ${c} —`), c);
+            for (const c of ['Suisse — swisstopo et canton de Zurich (géodonnées gratuites)', 'France — villes et régions (photos et cartes anciennes)', 'Amériques et Océanie — États-Unis, Québec, Mexique, Uruguay, Australie', 'Norvège — Kartverket (CC BY 4.0)', 'Japon — GSI (tuiles du GSI)']) assert.ok(h.includes(`— ${c} —`), c);
             const inCat = (cat, k) => new RegExp(`<optgroup label="— ${cat} —">(?:(?!</optgroup>).)*value="${k}"`, 's').test(h);
             assert.ok(inCat('Espagne \\(IGN España\\)', 'ign_es_base') && inCat('États-Unis \\(USGS\\)', 'usgs_relief'), 'dans les catégories de l’app');
             assert.ok(inCat('Couches à superposer \\(mode Superposition\\)', 'ign_lidar') && inCat('Couches à superposer \\(mode Superposition\\)', 'usgs_hydro'));
-            assert.ok(inCat('Couches à superposer \\(mode Superposition\\)', 'emodnet_bathy') && inCat('NASA \\(satellite\\)', 'nasa_citylights') && inCat('Pays-Bas — PDOK \\(CC BY 4\\.0\\)', 'pdok_luchtfoto') && inCat('Allemagne — basemap\\.de \\(CC BY 4\\.0\\)', 'basemapde_grau') && inCat('Japon — GSI \\(tuiles du GSI\\)', 'gsi_photo_1945'), 'deuxième passage : chacun dans sa rubrique');
-            assert.ok(inCat('Monde et thèmes — géologie, occupation du sol, Afrique', 'macrostrat') && inCat('Monde et thèmes — géologie, occupation du sol, Afrique', 'dea_geomad') && inCat('Espagne \\(IGN España\\)', 'ign_es_1956') && inCat('Suisse — swisstopo \\(géodonnées gratuites\\)', 'swisstopo_1900'), 'essayés : chacun dans sa rubrique');
+            assert.ok(inCat('Couches à superposer \\(mode Superposition\\)', 'emodnet_bathy') && inCat('NASA \\(satellite\\)', 'nasa_citylights') && inCat('Pays-Bas — PDOK et Nimègue \\(CC BY 4\\.0\\)', 'pdok_luchtfoto') && inCat('Pays-Bas — PDOK et Nimègue \\(CC BY 4\\.0\\)', 'nij_1957') && inCat('Norvège — Kartverket \\(CC BY 4\\.0\\)', 'no_amt') && inCat('Europe — fonds libres', 'vl_1971') && inCat('Europe — fonds libres', 'lu_1967') && inCat('Allemagne — basemap\\.de et Länder \\(licences libres\\)', 'basemapde_grau') && inCat('Japon — GSI \\(tuiles du GSI\\)', 'gsi_photo_1945'), 'deuxième passage : chacun dans sa rubrique');
+            assert.ok(inCat('Monde et thèmes — relief, géologie, mers, occupation du sol, Afrique', 'macrostrat') && inCat('Monde et thèmes — relief, géologie, mers, occupation du sol, Afrique', 'dea_geomad') && inCat('Espagne \\(IGN España\\)', 'ign_es_1956') && inCat('Suisse — swisstopo et canton de Zurich \\(géodonnées gratuites\\)', 'swisstopo_1900'), 'essayés : chacun dans sa rubrique');
+            for (const f of F.FONDS.filter(x => x.read === '2026-12-18')) assert.ok(h.includes(`value="${f.key}"`), 'dans le menu : ' + f.key);
+            const cat = id => F.CATS.find(c => c.id === id).label.replace(/[.()]/g, '\\$&');
+            assert.ok(inCat(cat('libres_fr_villes'), 'edugeo_c_ajaccio1976') && inCat(cat('libres_fr_villes'), 'napo_rennes') && inCat(cat('libres_de'), 'berlin_1928') && inCat(cat('libres_de'), 'nrw_tranchot') && inCat(cat('libres_ameriques'), 'qc_topo') && inCat(cat('libres_europe'), 'hel_1932') && inCat(cat('calques'), 'ign_communes_2017') && inCat('NASA \\(satellite\\)', 'nasa_weld_1985') && inCat('États-Unis \\(USGS\\)', 'usgs_naip'), 'troisième passage : chacun dans sa rubrique');
+            assert.ok(!/value="wikimedia"/.test(h), 'Wikimedia Maps masqué au départ');
+            assert.match(await p.evaluate(() => window.LCNDA_APP.mapTileUrl('wikimedia', 3, 4, 2)), /^https:\/\/tile\.openstreetmap\.org\/3\/4\/2\.png$/, 'Wikimedia déjà choisi → OpenStreetMap');
             assert.strictEqual(await p.evaluate(() => window.LCNDA_APP.mapTileUrl('kartverket_topo', 11, 1085, 592)), 'https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/11/592/1085.png');
             assert.match(await p.evaluate(() => window.LCNDA_APP.mapTileUrl('gsi_std', 12, 2072, 1409)), /^https:\/\/tile\.openstreetmap\.org\//, 'hors du Japon : le fond de secours');
         });
@@ -268,7 +341,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
                     return {chips: [...pk.querySelectorAll('[data-ig-chip]')].map(b => b.textContent), left: r.left, right: r.right, sw: document.documentElement.scrollWidth,
                         over: [...pk.querySelectorAll('.ui-ig-tile, [data-ig-chip]')].filter(el => { const b = el.getBoundingClientRect(); return b.width && (b.left < -1 || b.right > 391) && !scrolls(el); }).map(el => el.textContent),
                         imgs: Object.fromEntries([...pk.querySelectorAll('.ui-ig-tile')].map(t => [t.title, t.querySelector('img')?.getAttribute('src') || ''])) }; });
-                for (const [flag, c] of [['🇨🇭', 'Suisse — swisstopo'], ['🇳🇴', 'Norvège — Kartverket'], ['🇯🇵', 'Japon — GSI'], ['🇳🇱', 'Pays-Bas — PDOK'], ['🇩🇪', 'Allemagne — basemap.de'], ['🌍', 'Monde et thèmes']]) assert.ok(g.chips.some(x => x.startsWith(flag) && x.includes(c)), c + ' : ' + g.chips.join(' | '));
+                for (const [flag, c] of [['🇫🇷', 'France — villes et régions'], ['🌎', 'Amériques et Océanie'], ['🇨🇭', 'Suisse — swisstopo'], ['🇳🇴', 'Norvège — Kartverket'], ['🇯🇵', 'Japon — GSI'], ['🇳🇱', 'Pays-Bas — PDOK'], ['🇩🇪', 'Allemagne — basemap.de'], ['🌍', 'Monde et thèmes']]) assert.ok(g.chips.some(x => x.startsWith(flag) && x.includes(c)), c + ' : ' + g.chips.join(' | '));
                 assert.ok(g.left >= 0 && g.right <= 390 && g.sw <= 390 && !g.over.length, JSON.stringify({l: g.left, r: g.right, sw: g.sw, over: g.over}));
                 const img = label => Object.entries(g.imgs).find(([t]) => t.startsWith(label))?.[1] || '';
                 assert.match(img('Carte standard du Japon'), /^https:\/\/cyberjapandata\.gsi\.go\.jp\/xyz\/std\/12\//, 'vignette sur Tokyo');
@@ -345,7 +418,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         });
         await t('Paul DURAND (vivant) et les autres fiches : seules des tuiles de carte sont parties, sans aucun nom', async () => {
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 3; A.setModule('personnes'); }); await sleep(1500);
-            const bad = net0.filter(u => /MAZAUD|LACOMBE|DURAND|Lyon|Vienne/i.test(decodeURIComponent(u)) || !/(geopf\.fr\/wmts|geodatenzentrum\.de\/wmts_(topplus_open|basemapde)|service\.pdok\.nl|ows\.emodnet-bathymetry\.eu\/wms|tiles\.macrostrat\.org\/carto|discomap\.eea\.europa\.eu\/arcgis\/services\/Corine|ows\.digitalearth\.africa\/wms|ideandalucia\.es\/wms|mapsneu\.wien\.gv\.at\/basemap|ign\.es\/wms|openrailwaymap\.org|gibs\.earthdata\.nasa\.gov|arcgisonline\.com\/ArcGIS\/rest\/services\/[\w/]+\/MapServer\/tile|openstreetmap\.(org|fr|de)\/|opentopomap\.org|wmts\.geo\.admin\.ch|mapseries-tilesets|nationalmap\.gov|cache\.kartverket\.no\/v1\/wmts|cyberjapandata\.gsi\.go\.jp\/xyz|geoserveis\.icgc\.cat\/servei)/.test(u));
+            const bad = net0.filter(u => /MAZAUD|LACOMBE|DURAND|Lyon|Vienne/i.test(decodeURIComponent(u)) || !/(geopf\.fr\/wmts|geodatenzentrum\.de\/wmts_(topplus_open|basemapde)|service\.pdok\.nl|ows\.emodnet-bathymetry\.eu\/wms|tiles\.macrostrat\.org\/carto|discomap\.eea\.europa\.eu\/arcgis\/services\/Corine|ows\.digitalearth\.africa\/wms|ideandalucia\.es\/wms|mapsneu\.wien\.gv\.at\/basemap|ign\.es\/wms|openrailwaymap\.org|gibs\.earthdata\.nasa\.gov|arcgisonline\.com\/ArcGIS\/rest\/services\/[\w/]+\/MapServer\/tile|openstreetmap\.(org|fr|de)\/|opentopomap\.org|wmts\.geo\.admin\.ch|mapseries-tilesets|nationalmap\.gov|cache\.kartverket\.no\/v1\/wmts|cyberjapandata\.gsi\.go\.jp\/xyz|geoserveis\.icgc\.cat\/servei|gdi\.berlin\.de\/services\/wms|geodienste\.sachsen\.de|geoservices\.bayern\.de\/od\/wms|www\.wms\.nrw\.de\/geobasis|geodaten\.metropoleruhr\.de|wms\.zh\.ch|mapsneu\.wien\.gv\.at\/wmts|kartta\.hel\.fi|geoservices-grid\.irisnet\.be|gis\.stmk\.gv\.at|tile\.openstreetmap\.be|tiles\.emodnet-bathymetry\.eu|drive\.emodnet-geology\.eu|ogc\.bgs\.ac\.uk|ows\.terrestris\.de|servicesmatriciels\.mern\.gouv\.qc\.ca|mapas\.ide\.uy|imagery\.dcgis\.dc\.gov|tigerweb\.geo\.census\.gov|gis\.charttools\.noaa\.gov|services\.ga\.gov\.au|imageries\.datasud\.fr|geobretagne\.fr\/geoserver|ows\.region-bretagne\.fr|imagerie\.data\.grandlyon\.com|ext-geodata-raster\.lansstyrelsen\.se|gis\.natt\.is|geomap\.reteunitaria\.piemonte\.it|wmts\.nlsc\.gov\.tw|gaia\.inegi\.org\.mx|wms\.geonorge\.no|wms\.inspire\.geoportail\.lu|geo\.api\.vlaanderen\.be\/OKZ|services\.nijmegen\.nl)/.test(u));
             assert.deepStrictEqual(bad.filter(u => !/(fonts\.|cdn|jsdelivr|unpkg|wikimedia|wikipedia|wikidata)/.test(u)), []);
         });
         await t('aucune erreur JavaScript', async () => { assert.deepStrictEqual(errs, []); });
