@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1141 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1142 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -3099,6 +3099,10 @@ In the “🪄 Create your treasure” workshop, on the left, family “✨ A pi
 ### Treasures: how do I make a first-name bingo for the family reunion?
 
 ✨ Treasures → “🎱 First-name bingo”: choose the number of cards (all different, made with the first names in the tree) and note the serial number to reprint the same ones. “🖨 Print” gives the cards to cut out or the caller’s sheet (⤓ PDF). On the day, “🎱 Draw a first name” shows it in large type (⛶ full screen), “↶” cancels the last draw and “Check a card” says whether there is a line or a full house. The first names of living people are only included if you tick the box.
+
+### Trésors : qui apparaît dans le quiz du repas ?
+
+✨ Trésors → « 📺 Le quiz du repas » tire ses questions des fiches (naissances, lieux, métiers, mariages, parents). Les personnes « de respect » (🕯 déportées, fusillées) n’y sont jamais. Les fiches confidentielles non plus, sauf si tu coches « Avec les fiches confidentielles » avant de lancer : ✓ plus de questions · ✗ des noms protégés s’affichent en grand sur la télé. En consultation et pour les invités, la case n’existe pas : les fiches confidentielles restent toujours de côté.
 
 ### Treasures: where do I note who will get a family heirloom?
 

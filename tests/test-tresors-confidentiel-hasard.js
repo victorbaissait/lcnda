@@ -115,6 +115,22 @@ const finish = () => { try { srv?.kill(); } catch (_) {} try { fs.rmSync(tmp, { 
             assert.ok(res.quizzes > SEEDS, `des questions ont bien été tirées (${res.quizzes})`); assert.ok(res.riddles > 0);
         });
 
+        await t('📺 Le quiz du repas : la fiche confidentielle reste de côté, sauf si on coche la case', async () => {
+            const res = await page.evaluate(async seeds => {
+                const E = window.LCNDA_EXT, T = E.tresors.T, tr = await T.tree(true), low = s => String(s || '').toLowerCase(), w = 'catherine valombre';
+                let off = 0, on = 0;
+                for (let s = 0; s < seeds; s++) { if (low(JSON.stringify(E.tresorQuiz.quizQuestions(T, tr, 15, s + 1))).includes(w)) off++; if (low(JSON.stringify(E.tresorQuiz.quizQuestions(T, tr, 15, s + 1, { priv: true }))).includes(w)) on++; }
+                return { off, on };
+            }, SEEDS);
+            assert.equal(res.off, 0, 'case décochée : jamais la fiche confidentielle');
+            assert.ok(res.on > 0, 'case cochée : la fiche confidentielle peut sortir');
+            await page.evaluate(() => window.LCNDA_APP.setModule('tresors'));
+            await page.waitForSelector('#workspace .h-tr-grid', { timeout: 15000 });
+            await page.evaluate(() => window.LCNDA_EXT.tresors.open('quiz-tv'));
+            await page.waitForSelector('[data-qz-form] [data-qz-priv]', { timeout: 15000 });
+            assert.equal(await page.$eval('[data-qz-form] [data-qz-priv]', i => i.checked), false, 'décochée au départ');
+        });
+
         await t('consultation (kiosque) : on y entre', async () => {
             const kin = await page.evaluate(() => window.LCNDA_APP.api('kiosk_enter', {}, { method: 'POST', body: { password: 'secret-1234' } }).then(() => true, e => e.message));
             assert.equal(kin, true);
@@ -144,13 +160,21 @@ const finish = () => { try { srv?.kill(); } catch (_) {} try { fs.rmSync(tmp, { 
                 let n = 0; const real = Math.random;
                 try {
                     for (let s = 0; s < seeds; s++) {
-                        const qs = E.tresorQuiz.quizQuestions(T, tr, 15, s + 1); n += qs.length; scan(s, 'quiz du repas', JSON.stringify(qs));
+                        const qs = E.tresorQuiz.quizQuestions(T, tr, 15, s + 1); n += qs.length; scan(s, 'quiz du repas', JSON.stringify(qs)); scan(s, 'quiz du repas (case forcée)', JSON.stringify(E.tresorQuiz.quizQuestions(T, tr, 15, s + 1, { priv: true })));
                         if (E.L28c?.questions) { const R = T.rng(s + 1); const cq = E.L28c.questions(T, tr, R); n += cq.length; scan(s, 'course', JSON.stringify(cq)); }
                     }
                 } finally { Math.random = real; }
                 return { found, n };
             }, { seeds: SEEDS, words: words() });
             assert.deepEqual(res.found, []); assert.ok(res.n > SEEDS, String(res.n));
+        });
+
+        await t('consultation : 📺 Le quiz du repas n’offre pas la case des fiches confidentielles', async () => {
+            await page.evaluate(() => window.LCNDA_APP.setModule('tresors'));
+            await page.waitForSelector('#workspace .h-tr-grid', { timeout: 15000 });
+            await page.evaluate(() => window.LCNDA_EXT.tresors.open('quiz-tv'));
+            await page.waitForSelector('[data-qz-form]', { timeout: 15000 });
+            assert.equal(await page.$('[data-qz-form] [data-qz-priv]'), null);
         });
 
         await t('consultation : la page du trésor ouverte dans ✨ Trésors, aucun nom caché', async () => {

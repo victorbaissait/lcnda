@@ -235,18 +235,20 @@
 
     /* ── 📺 Le quiz du repas (mode télé) ── */
     /** des questions tirées de l'arbre : {q, options[], answer (indice), why} ; le même tirage pour la même graine */
-    function quizQuestions(T, tr, n = 15, seed = Date.now()) {
+    function quizQuestions(T, tr, n = 15, seed = Date.now(), o = {}) {
         const R = T.rng(seed), pick = a => a[Math.floor(R() * a.length)], shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-        const ppl = tr.people.filter(p => p.first && !p.mem), fem = p => p.gender === 'female', e = (s, p) => s.replace(/·e/g, fem(p) ? 'e' : ''); // mem : déporté(e) ou fusillé(e), jamais dans un jeu
+        const ro = document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || !!window.LCNDA_GUEST;
+        const ok = p => !!p && !p.mem && (!p.priv || (o.priv && !ro)); // 🔒 fiches confidentielles : seulement si la case est cochée, jamais en consultation
+        const ppl = tr.people.filter(p => p.first && ok(p)), fem = p => p.gender === 'female', e = (s, p) => s.replace(/·e/g, fem(p) ? 'e' : ''); // mem : déporté(e) ou fusillé(e), jamais dans un jeu
         const places = [...new Set(ppl.map(p => T.place(tr, p.bplace)).filter(Boolean))], jobs = [...new Set(ppl.map(p => p.occ).filter(Boolean))];
         const opts = (good, pool, k = 4) => { const others = shuffle(pool.filter(x => x !== good)).slice(0, k - 1); if (!others.length) return null; const all = shuffle([good, ...others]); return {options: all, answer: all.indexOf(good)}; };
         const makers = [
             () => { const p = pick(ppl.filter(x => x.by)); if (!p) return null; const ys = new Set([p.by]); while (ys.size < 4) ys.add(p.by + (Math.floor(R() * 25) + 3) * (R() < 0.5 ? -1 : 1)); const o = opts(p.by, [...ys]); return o && {q: gx(p, 'En quelle année est né {name} ?', 'En quelle année est née {name} ?', {name: T.name(p)}), ...o, why: T.story(tr, p)[0]}; },
             () => { const p = pick(ppl.filter(x => x.bplace)); if (!p || places.length < 2) return null; const o = opts(T.place(tr, p.bplace), places); return o && {q: gx(p, 'Où est né {name} ?', 'Où est née {name} ?', {name: T.name(p)}), ...o, why: T.story(tr, p)[0]}; },
             () => { const p = pick(ppl.filter(x => x.occ)); if (!p || jobs.length < 2) return null; const o = opts(p.occ, jobs); return o && {q: i18n('Quel était le métier de {name} ?', {name: T.name(p)}), ...o, why: gx(p, '{name} était {occ}.', '{name} était {occ}.', {name: T.name(p), occ: p.occ})}; },
-            () => { const f = pick(tr.families.filter(x => x.a && x.b)); if (!f) return null; const a = tr.byId.get(f.a), b = tr.byId.get(f.b); if (!a || !b) return null;
+            () => { const f = pick(tr.families.filter(x => x.a && x.b)); if (!f) return null; const a = tr.byId.get(f.a), b = tr.byId.get(f.b); if (!ok(a) || !ok(b)) return null;
                 const pool = ppl.filter(x => x.gender === b.gender && x.id !== a.id).map(x => T.name(x)); const o = opts(T.name(b), pool); return o && {q: i18n('Qui a épousé {name} ?', {name: T.name(a)}), ...o, why: i18n('{a} et {b} se sont mariés{when}{where}.', {a: T.name(a), b: T.name(b), when: f.my ? ' ' + T.on(null, f.my) : '', where: f.mplace ? ' ' + T.at(T.place(tr, f.mplace)) : ''})}; },
-            () => { const p = pick(ppl.filter(x => x.father || x.mother)); if (!p) return null; const par = tr.byId.get(p.mother && R() < 0.5 ? p.mother : p.father || p.mother); if (!par) return null;
+            () => { const p = pick(ppl.filter(x => x.father || x.mother)); if (!p) return null; const par = tr.byId.get(p.mother && R() < 0.5 ? p.mother : p.father || p.mother); if (!ok(par)) return null;
                 const pool = ppl.filter(x => x.gender === par.gender && x.id !== p.id).map(x => T.name(x)); const o = opts(T.name(par), pool); return o && {q: gx(par, 'Qui est le père de {name} ?', 'Qui est la mère de {name} ?', {name: T.name(p)}), ...o, why: gx(p, '{name} est le fils de {parent}.', '{name} est la fille de {parent}.', {name: T.name(p), parent: T.name(par)})}; },
             () => { const p = pick(ppl.filter(x => (tr.kids.get(x.id) || []).length)); if (!p) return null; const k = new Set(tr.kids.get(p.id)).size, nums = new Set([k]); while (nums.size < 4) nums.add(Math.max(0, k + Math.floor(R() * 7) - 3));
                 const o = opts(k, [...nums]); return o && {q: i18n('Combien d’enfants a eus {name} ?', {name: T.name(p)}), ...o, why: T.story(tr, p).kids || ''}; },
@@ -259,18 +261,20 @@
         return out;
     }
     async function renderQuizTv(host, T) {
-        const tr = await T.tree(), st = T.start(tr);
+        const tr = await T.tree(), st = T.start(tr), ro = document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || !!window.LCNDA_GUEST;
         host.innerHTML = `<form class="h-tr-panel" data-qz-form><div class="h-tr-row"><label style="flex:1;min-width:280px">${i18n('Les équipes (séparées par des virgules)')}<input name="teams" value="${T.esc(i18n('Les {name}, Les cousins', {name: st?.last || 'Martin'}))}"></label>
             <label>${i18n('Questions')}<input type="number" name="n" min="3" max="60" value="12" style="width:5em"></label><label>${i18n('Secondes pour répondre')}<input type="number" name="sec" min="0" max="120" value="20" style="width:5em"></label>
-</div>
+</div>${ro ? '' : `<label class="checkbox-line"><input type="checkbox" name="priv" data-qz-priv> ${T.esc(i18n('Avec les fiches confidentielles'))}</label><p class="h-tr-muted" style="margin-top:2px">${T.esc(i18n('✓ plus de questions · ✗ des noms protégés s’affichent en grand sur la télé'))}</p>`}
             <p class="h-tr-muted">${i18n('Branche l’ordinateur sur la télé : la question et les quatre réponses s’affichent en grand ; à la fin du compte à rebours (ou avec <b>Entrée</b>), la bonne réponse apparaît, puis on donne le point à l’équipe qui a trouvé (touches <b>1</b> à <b>9</b>). Répondre depuis les téléphones demanderait que l’application soit joignable depuis tout le réseau de la maison : ce n’est pas possible pour l’instant, on joue devant l’écran.')}</p></form>
             <div data-qz-prev></div>`;
         const form = host.querySelector('[data-qz-form]');
         T.actions(host, {primary: {label: i18n('📺 Lancer le quiz'), attrs: 'data-qz-go', run: () => form.requestSubmit()}});
-        host.querySelector('[data-qz-prev]').innerHTML = `<h3>${i18n('Un avant-goût')}</h3><ol>${quizQuestions(T, tr, 3, 7).map(q => `<li>${T.esc(q.q)}</li>`).join('')}</ol>`;
+        const withPriv = () => !ro && !!form.elements.priv?.checked;
+        const preview = () => { host.querySelector('[data-qz-prev]').innerHTML = `<h3>${i18n('Un avant-goût')}</h3><ol>${quizQuestions(T, tr, 3, 7, {priv: withPriv()}).map(q => `<li>${T.esc(q.q)}</li>`).join('')}</ol>`; };
+        preview(); form.elements.priv?.addEventListener('change', preview);
         form.addEventListener('submit', e => {
             e.preventDefault();
-            const teams = form.elements.teams.value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 9), qs = quizQuestions(T, tr, Number(form.elements.n.value) || 12), sec = Math.max(0, Number(form.elements.sec.value) || 0);
+            const teams = form.elements.teams.value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 9), qs = quizQuestions(T, tr, Number(form.elements.n.value) || 12, Date.now(), {priv: withPriv()}), sec = Math.max(0, Number(form.elements.sec.value) || 0);
             if (!teams.length) return T.fail(form.elements.teams, i18n('Donne au moins une équipe.')); if (!qs.length) return T.toast(i18n('L’arbre est trop petit pour faire des questions.'), 'error');
             const score = teams.map(() => 0), ov = document.createElement('div'); ov.className = 'h-tr-veillee h-tr-quiz'; document.body.appendChild(ov);
             let i = 0, shown = false, left = sec, timer = null, alive = true, given = false;

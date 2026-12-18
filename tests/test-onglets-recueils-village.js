@@ -76,7 +76,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             assert.ok((await found('dépouillement')).includes('depouillements'));
             assert.ok((await found('calendrier famille')).includes('calendrier'));
             assert.ok((await found('agenda')).includes('mon_agenda'));
-            assert.deepStrictEqual(await found('relance'), ['courriers', 'agenda'], 'le raccourci 🗓 Agenda de la partie 2 reste seul pour « relance »');
+            assert.deepStrictEqual((await found('relance')).sort(), ['courriers', 'mon_agenda'], 'plus de doublon : l’ancien raccourci 🗓 Agenda de la partie 2 est retiré, l’onglet Mon agenda le remplace');
             await dlg.locator('[data-tp-q]').fill('');
         });
 

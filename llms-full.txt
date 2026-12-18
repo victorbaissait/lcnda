@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1141 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1142 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -3099,6 +3099,10 @@ Dans l’atelier « 🪄 Créer son trésor », à gauche, famille « ✨ Un mor
 ### Trésors : comment faire un loto des prénoms pour la réunion de famille ?
 
 ✨ Trésors → « 🎱 Le loto des prénoms » : choisis le nombre de grilles (toutes différentes, faites avec les prénoms de l’arbre) et note le n° de série pour réimprimer les mêmes. « 🖨 Imprimer » donne les grilles à découper ou la feuille du meneur (⤓ PDF). Le jour J, « 🎱 Tirer un prénom » l’affiche en grand (⛶ plein écran), « ↶ » annule le dernier tirage et « Vérifier une grille » dit s’il y a quine ou carton plein. Les prénoms des vivants ne sont mis que si tu coches la case.
+
+### Trésors : qui apparaît dans le quiz du repas ?
+
+✨ Trésors → « 📺 Le quiz du repas » tire ses questions des fiches (naissances, lieux, métiers, mariages, parents). Les personnes « de respect » (🕯 déportées, fusillées) n’y sont jamais. Les fiches confidentielles non plus, sauf si tu coches « Avec les fiches confidentielles » avant de lancer : ✓ plus de questions · ✗ des noms protégés s’affichent en grand sur la télé. En consultation et pour les invités, la case n’existe pas : les fiches confidentielles restent toujours de côté.
 
 ### Trésors : où noter à qui ira un objet de famille ?
 
