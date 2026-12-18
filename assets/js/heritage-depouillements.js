@@ -21,7 +21,7 @@
     const dialog = opts => ext.openDialog(opts);
     const plural = (n, one, many) => `${Number(n || 0).toLocaleString('fr-FR')} ${n > 1 ? many : one}`;
     const st = () => (S().hDigest ||= {id: 0, page: '', tab: 'pages', q: '', type: '', status: '', image: 0});
-    const isCurrent = token => token === S().workspaceToken && S().module === 'listes' && S().listType === 'depouillements';
+    const isCurrent = token => token === S().workspaceToken && (S().module === 'listes' ? S().listType === 'depouillements' : !!ext.listeOnglets?.here?.('depouillements')); // 📑 aussi dans l'onglet du haut (app-onglets-listes.js)
     const natural = (a, b) => String(a).localeCompare(String(b), 'fr', {numeric: true, sensitivity: 'base'});
     const isImage = m => (m.media_type || 'image') === 'image';
     const thumb = m => m ? `media/${encodeURIComponent(m.thumbnail || m.filename)}` : '';
@@ -32,8 +32,9 @@
 
     /* ─────────── Ouvrir un dépouillement depuis n'importe où (Recherche, battue…) ─────────── */
     ext.openDepouillement = (id, page = '') => {
-        S().listType = 'depouillements';
+        const inTab = !!ext.listeOnglets?.here?.('depouillements'); if (!inTab) S().listType = 'depouillements';
         Object.assign(st(), {id: Number(id), page: String(page || ''), tab: 'pages', image: 0});
+        if (inTab && ext.listeOnglets.stay('depouillements')) return; // 📑 ouvert depuis l'onglet du haut : on y reste
         A().setModule('listes');
     };
     document.addEventListener('click', e => {
@@ -208,7 +209,7 @@
         const media = list.filter(Boolean);
         if (!media.length) return;
         A().openLightbox(media, index, false);
-        A().$('#lightbox')?.addEventListener('close', () => { if (st().id && S().listType === 'depouillements') reload(); }, {once: true});
+        A().$('#lightbox')?.addEventListener('close', () => { if (st().id && (S().listType === 'depouillements' || ext.listeOnglets?.here?.('depouillements'))) reload(); }, {once: true});
     }
 
     /* ─── Une page : photos, fiche de la page, transcription, personnes par foyer ─── */

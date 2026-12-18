@@ -342,6 +342,11 @@ header('X-Content-Type-Options: nosniff');
             <button class="nav-item" data-module="chronologie"><span>06</span>Chronologie</button>
             <button class="nav-item" data-module="recherche"><span>07</span>Recherche</button>
             <button class="nav-item" data-module="enquetes"><span>08</span>Enquêtes</button>
+            <button class="nav-item" data-module="recueils"><span>05</span>📚 Recueils</button>
+            <button class="nav-item" data-module="villages"><span>05</span>🏘️ Fiche d’un village</button>
+            <button class="nav-item" data-module="depouillements"><span>05</span>📑 Dépouillements</button>
+            <button class="nav-item" data-module="agenda"><span>05</span>🗓 Mon agenda</button>
+            <button class="nav-item" data-module="calendrier"><span>05</span>📜 Calendrier de la famille</button>
             <button class="nav-item" data-module="fiches"><span>08</span>📒 Fiches</button>
             <button class="nav-item" data-module="paniers"><span>08</span>🧺 Paniers</button>
             <button class="nav-item" data-module="adn"><span>08</span>🧬 ADN</button>
@@ -1338,7 +1343,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=249"></script>
+<script src="assets/js/app-i18n.js?v=250"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=16" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1346,7 +1351,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=776" defer></script>
+<script src="assets/js/app.js?v=777" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=14" defer></script>
 <script src="assets/js/app-visibilite.js?v=2" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
@@ -1513,7 +1518,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=31" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=481" defer></script>
+<script src="assets/js/heritage-more.js?v=482" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -1546,11 +1551,11 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-recueil-sommaire.js?v=5" defer></script>
 <script src="assets/js/heritage-recueil-index.js?v=1" defer></script>
 <script src="assets/js/heritage-recueil-fiche.js?v=3" defer></script>
-<script src="assets/js/heritage-recueil-fonds.js?v=8" defer></script>
+<script src="assets/js/heritage-recueil-fonds.js?v=9" defer></script>
 <script src="assets/js/heritage-recueil-dossiers.js?v=2" defer></script><!-- 📁 ranger les recueils : dossiers, service et série -->
-<script src="assets/js/heritage-recueils.js?v=46" defer></script>
+<script src="assets/js/heritage-recueils.js?v=47" defer></script>
 <script src="assets/js/heritage-recueil-onglets.js?v=2" defer></script><!-- 🗂 un recueil : Organiser les onglets, onglets à moi -->
-<script src="assets/js/heritage-depouillements.js?v=33" defer></script>
+<script src="assets/js/heritage-depouillements.js?v=34" defer></script>
 <script src="assets/js/heritage-decennales.js?v=6" defer></script>
 <script src="assets/js/heritage-addrmap.js?v=15" defer></script>
 <script src="assets/js/heritage-audio-engine.js?v=4" defer></script>
@@ -1563,7 +1568,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-audio-quick.js?v=8" defer></script>
 <script src="assets/js/heritage-audio-studio.js?v=12" defer></script>
 <script src="assets/js/heritage-audio-multi.js?v=3" defer></script>
-<script src="assets/js/heritage-calendars.js?v=22" defer></script>
+<script src="assets/js/heritage-calendars.js?v=23" defer></script>
 <script src="assets/js/heritage-horloges.js?v=12" defer></script>
 <script src="assets/js/heritage-assemble.js?v=11" defer></script>
 <script src="assets/js/heritage-columns.js?v=11" defer></script>
@@ -1574,7 +1579,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-widgets.js?v=63" defer></script>
 <script src="assets/js/heritage-shortcuts.js?v=22" defer></script>
 <script src="assets/js/heritage-tabs.js?v=20" defer></script>
-<script src="assets/js/app-onglets-plus.js?v=15" defer></script>
+<script src="assets/js/app-onglets-plus.js?v=16" defer></script>
+<script src="assets/js/app-onglets-listes.js?v=1" defer></script><!-- 📚 🏘️ 📑 🗓 📜 onglets du haut, cachés au départ : le même écran que Listes (Recueils, Fiche d’un village, Dépouillements, Mon agenda, Calendrier de la famille) -->
 <script src="assets/js/heritage-suggestions.js?v=4" defer></script>
 <script src="assets/js/heritage-employers.js?v=11" defer></script>
 <script src="assets/js/heritage-book.js?v=12" defer></script>

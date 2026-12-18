@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1128 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1129 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -399,6 +399,10 @@ Les produits AOC, AOP et IGP de sa commune (quand son métier s’y rapporte : v
 ### Que montre le bloc « 🪨 Terre et mots de son pays » ?
 
 Le sol de son village (la roche, l’altitude), le nom du village en langue régionale et celui de ses habitants, les villages disparus, les fruits anciens de sa région, les cadrans solaires, quelques mots du français de son coin, les mesures anciennes, les légendes et grandes peurs de son vivant, les grandes affaires de la région (jamais rattachées à ta famille), les fêtes, son nom donné à un astéroïde ou à une rose, et ses homonymes célèbres (en ligne, jamais fusionnés). Chaque partie se règle dans Réglages → « 🪨 Terre et mots du village ».
+
+### Peut-on avoir les recueils ou la fiche d’un village dans le menu du haut ?
+
+Oui : le « ＋ » au bout du menu → « Des parties de l’app, cachées au départ » → coche 📚 Recueils, 🏘️ Fiche d’un village, 📑 Dépouillements, 🗓 Mon agenda ou 📜 Calendrier de la famille. C’est le même écran que dans Listes, pas une copie : ce que tu y changes se voit aux deux endroits. Ce que tu ouvres dans l’onglet (un recueil, une commune) y reste, et Listes garde le sien. L’adresse suit (« #recueils/12 »), les flèches ← → du navigateur marchent. Décocher cache l’onglet (« ↶ Annuler » dans le message).
 
 ### Que montre le bloc « 🎡 Le monde de son village » ?
 

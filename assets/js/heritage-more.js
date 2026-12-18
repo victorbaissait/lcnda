@@ -1429,7 +1429,7 @@
         const st = S();
         if (st.hVillage) return renderVillage(token, st.hVillage);
         const data = await api('villages', {});
-        if (!isCurrent(token, 'listes')) return;
+        if (!isCurrent(token, ext.listeOnglets?.here?.('villages') ? S().module : 'listes')) return; // 🏘️ aussi dans l'onglet du haut (app-onglets-listes.js)
         const all = data.villages || [], UI = window.LCNDA_UI, KEY = 'listes:villages';
         A().$('#workspace').innerHTML = `<section class="page collection-page">${header('LISTES', 'Fiche d’un village', 'Pour chaque commune où la famille a vécu : les familles, les métiers, l’église et la paroisse, la population au fil des recensements, et la carte de Cassini.')}
             ${all.length ? '<div data-hv-bar></div>' : ''}<div data-hv-list></div></section>`;
@@ -1720,7 +1720,7 @@
         const st = S();
         let v;
         try { v = await api('village', {key}); } catch (error) { st.hVillage = ''; toast(error.message, 'error'); return ext.lists.villages(++st.workspaceToken); }
-        if (!isCurrent(token, 'listes')) return;
+        if (!isCurrent(token, ext.listeOnglets?.here?.('villages') ? S().module : 'listes')) return; // 🏘️ aussi dans l'onglet du haut
         const bg = st.hVillageMap || 'cassini', zoom = Number(st.hVillageZoom) || 13;
         const actsType = (v.decades_by_type || []).some(t => t.label === st.hVillageActs) ? st.hVillageActs : '';
         const pr = v.profile;
@@ -1800,7 +1800,7 @@
                 const r = await api('village_wiki_population', {key});
                 await api('save_village_populations', {}, {method: 'POST', body: {key, name: v.name, populations: r.populations, source: r.url}});
                 if (!auto) toast(`${plural(r.populations.length, 'recensement récupéré', 'recensements récupérés')} (${r.title}).`);
-                if (S().module === 'listes' && st.listType === 'villages' && st.hVillage === key) again(); // toujours sur ce village
+                if ((S().module === 'listes' && st.listType === 'villages' || ext.listeOnglets?.here?.('villages')) && st.hVillage === key) again(); // toujours sur ce village
             } catch (error) {
                 if (!document.body.contains(btn)) return;
                 btn.disabled = false; btn.textContent = 'Récupérer sur Wikipédia';
@@ -1958,6 +1958,7 @@
             ['Comment avoir l’onglet 📄 Documents ?', '« ＋ » au bout du menu → coche « 📄 Documents » : il arrive à la fin du menu. Tes photos, actes et lettres y sont rangés de A à Z ; rien n’est à ressaisir.'],
             ['Que montre le bloc « 🌾 Son terroir » ?', 'Les produits AOC, AOP et IGP de sa commune (quand son métier s’y rapporte : vigneron, fromager…), les races d’animaux de son pays, la coiffe et le costume de sa région (utile aussi pour dater une photo de famille), les écoles d’autrefois de la commune, et le sens de son prénom et de son nom (Wiktionnaire). Les données sont livrées avec l’app : seul un prénom ou un nom part sur Internet, jamais pour une fiche confidentielle ou une personne vivante. Chaque partie s’allume ou s’éteint dans Réglages → « 🌾 Son terroir ».'],
             ['Que montre le bloc « 🪨 Terre et mots de son pays » ?', 'Le sol de son village (la roche, l’altitude), le nom du village en langue régionale et celui de ses habitants, les villages disparus, les fruits anciens de sa région, les cadrans solaires, quelques mots du français de son coin, les mesures anciennes, les légendes et grandes peurs de son vivant, les grandes affaires de la région (jamais rattachées à ta famille), les fêtes, son nom donné à un astéroïde ou à une rose, et ses homonymes célèbres (en ligne, jamais fusionnés). Chaque partie se règle dans Réglages → « 🪨 Terre et mots du village ».'],
+            ['Peut-on avoir les recueils ou la fiche d’un village dans le menu du haut ?', 'Oui : le « ＋ » au bout du menu → « Des parties de l’app, cachées au départ » → coche 📚 Recueils, 🏘️ Fiche d’un village, 📑 Dépouillements, 🗓 Mon agenda ou 📜 Calendrier de la famille. C’est le même écran que dans Listes, pas une copie : ce que tu y changes se voit aux deux endroits. Ce que tu ouvres dans l’onglet (un recueil, une commune) y reste, et Listes garde le sien. L’adresse suit (« #recueils/12 »), les flèches ← → du navigateur marchent. Décocher cache l’onglet (« ↶ Annuler » dans le message).'],
             ['Que montre le bloc « 🎡 Le monde de son village » ?', 'Les spectacles créés l’année de son mariage (sinon de ses 20 ans), les clubs sportifs de sa ville, le Tour de France chez lui, l’Exposition universelle de son temps, les coïncidences de sa vie (né, marié ou mort le jour d’un grand événement), le seigneur de son village avant 1789, les églises disparues et les foires de son pays. On le retrouve sur la fiche d’un village et dans la monographie ; les listes sont dans Listes. Les parties se choisissent dans Réglages → « 🎡 Le monde du village ».'],
             ['Que montre le bloc « 🌟 Autour de sa vie » (Wikidata) ?', 'Les personnes célèbres nées au même endroit (à 50 ans près) ou le même jour, ses homonymes célèbres (même nom, pas forcément de la famille), les grands événements proches pendant sa vie et la chanson à la mode l’année de sa naissance, chaque ligne avec « ↗ Wikidata ». Les données de Wikidata (CC0) sont livrées avec l’app : tout marche sans Internet, seuls les liens ↗ ouvrent le web. Quand tu tapes un lieu, une petite ligne reconnaît aussi un ancien nom (« Lemberg » → Lviv). Réglages → « 🌟 Wikidata » : l’interrupteur, ce qu’on montre, la distance.'],
             ['À quoi sert le bloc « 🔎 Ce qui le concerne » ?', 'Il réunit ce que les données de l’app peuvent dire d’une personne : les meilleures suggestions d’abord (avec « ↗ source »), le reste sous « ▸ voir les N ». « ✓ Garder » met une suggestion sur sa fiche en un clic (en note avec sa source, en source seule ou en événement « contexte ») ; « ＋ Ajouter aussi à… » la recopie chez son conjoint, ses enfants, ses parents… ; « ✗ Pas utile » la cache. « ⤢ Tout voir » ouvre le rapport complet (La personne, Ses lieux, Son époque, À chercher) et propose d’installer ce qui manque. Sur la fiche d’un village : « Ce qui concerne ce lieu ».'],
@@ -3006,7 +3007,7 @@
      * on ouvre la FAQ ou une bulle « En savoir plus (FAQ) → ». Chaque question y a un repère tiré de sa question française
      * (faqId) : les liens data-help-faq et UI.openFaq('…') qui citent la question française la retrouvent dans toutes les langues.
      * Une question ou une réponse pas encore traduite reste en français. */
-    const FAQ_I18N_V = 110; // monter avec VERSION de scripts/build-faq-i18n.js
+    const FAQ_I18N_V = 111; // monter avec VERSION de scripts/build-faq-i18n.js
     const faqI18n = () => window.LCNDA_I18N;
     const tt = (s, v) => (faqI18n() ? faqI18n().t(s, v) : s);
     const faqLang = () => faqI18n()?.lang || 'fr';

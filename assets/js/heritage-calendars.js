@@ -88,7 +88,7 @@
             const c = st.hCal[key] ||= {view: p.view, cursor: todayArr()};
             let data;
             try { data = await load(); } catch (e) { toast(e.message, 'error'); return; }
-            if (token !== st.workspaceToken || st.module !== 'listes') return;
+            if (token !== st.workspaceToken || (st.module !== 'listes' && ext.listeOnglets?.MODS?.[st.module]?.list !== (key === 'genea' ? 'genea_calendar' : 'my_calendar'))) return; // 🗓 📜 aussi dans l'onglet du haut (app-onglets-listes.js)
             if (fresh && initialCursor) { const ic = initialCursor(data, p); if (ic) c.cursor = ic; }
             const ws = A().$('#workspace');
             let drawing = false;

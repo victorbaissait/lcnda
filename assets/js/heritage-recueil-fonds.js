@@ -131,7 +131,7 @@
         host.querySelector('[data-rf-show]').addEventListener('change', e => { setPref({show: e.target.value}); draw(host, q); });
         host.querySelectorAll('[data-rf-fold]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.rfFold, s = new Set(pref().shut || []); if (s.has(k)) s.delete(k); else s.add(k); setPref({shut: [...s].slice(-500)}); draw(host, q); host.querySelector(`[data-rf-fold="${CSS.escape(k)}"]`)?.focus(); }));
         host.querySelectorAll('[data-rf-svc]').forEach(b => b.addEventListener('click', () => ext.archiveServices?.open?.(Number(b.dataset.rfSvc))));
-        host.querySelectorAll('[data-rf-etat]').forEach(b => b.addEventListener('click', () => { const A2 = A(); A2.state.hRecueil = {id: Number(b.dataset.rfEtat), tab: 'etat', page: 0, view: 'grid', q: ''}; A2.state.listType = 'recueils'; A2.setModule('listes'); }));
+        host.querySelectorAll('[data-rf-etat]').forEach(b => b.addEventListener('click', () => { const A2 = A(); A2.state.hRecueil = {id: Number(b.dataset.rfEtat), tab: 'etat', page: 0, view: 'grid', q: ''}; if (window.LCNDA_EXT?.listeOnglets?.stay?.('recueils')) return; /* 📚 dans l'onglet Recueils du haut : on y reste */ A2.state.listType = 'recueils'; A2.setModule('listes'); }));
         host.querySelector('[data-rf-cols]').addEventListener('click', () => colsDialog(() => draw(host, q)));
         host.querySelector('[data-rf-csv]').addEventListener('click', () => csv(rows));
         host.querySelector('[data-rf-ead]')?.addEventListener('click', () => ext.recueilPlus.ead()); // 📤

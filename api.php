@@ -1374,6 +1374,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-calendar-choices',
         'genealogie-diagram-kinds',
         'genealogie-house-snap',
+        'genealogie-menu-recueils', 'genealogie-menu-villages', 'genealogie-menu-depouillements', 'genealogie-menu-agenda', 'genealogie-menu-calendrier', // 📚 🏘️ 📑 🗓 📜 onglets montrés (app-onglets-listes.js)
         'genealogie-house-lib',
         'lcnda-decor-tree', 'genealogie-decor-tree', // R8 : le nouveau nom (assets/js/app.js SETTING_RENAMES) ; l’ancien reste accepté (défauts déjà enregistrés)
         'genealogie-decor-tree-formats',

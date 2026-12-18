@@ -24,7 +24,7 @@
     const get = (action, params = {}) => A().api(action, params);
     const post = (action, body) => A().api(action, {}, {method: 'POST', body});
     const dialog = opts => ext.openDialog(opts);
-    const isCurrent = token => token === S().workspaceToken && S().module === 'listes' && S().listType === 'recueils';
+    const isCurrent = token => token === S().workspaceToken && (S().module === 'listes' ? S().listType === 'recueils' : !!ext.listeOnglets?.here?.('recueils')); // 📚 aussi dans l'onglet Recueils du haut (app-onglets-listes.js)
     const plural = (n, one, many) => (window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? window.LCNDA_I18N.plural(n, one, many) : `${Number(n || 0).toLocaleString('fr-FR')} ${n > 1 ? many : one}`);
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const st = () => (S().hRecueil ||= {id: 0, tab: 'summary', page: 0, view: 'grid', q: '', image: 0, compare: 0, cmpA: 0, cmpB: 0, cmpV: null, cmpAt: 0});
@@ -39,8 +39,9 @@
 
     /* ─────────── Ouvrir un recueil depuis n'importe où ─────────── */
     ext.openRecueil = (id, pageId = 0) => {
-        const s = S(); s.listType = 'recueils';
+        const s = S(), inTab = !!ext.listeOnglets?.here?.('recueils'); if (!inTab) s.listType = 'recueils';
         Object.assign(st(), {id: Number(id), page: Number(pageId) || 0, tab: pageId ? 'pages' : (ext.recueilOnglets?.def?.() || 'summary'), image: 0, compare: 0}); // ★ l'onglet du départ (🗂 Organiser les onglets)
+        if (inTab && ext.listeOnglets.stay('recueils')) return; // 📚 ouvert depuis l'onglet Recueils du haut : on y reste
         A().setModule('listes');
     };
     document.addEventListener('click', e => {
@@ -484,7 +485,7 @@
         if (!media.length) return;
         A().openLightbox(media, index, false);
         const lb = A().$('#lightbox');
-        lb?.addEventListener('close', () => { bust = Date.now(); if (st().id && S().listType === 'recueils') reload(); }, {once: true});
+        lb?.addEventListener('close', () => { bust = Date.now(); if (st().id && (S().listType === 'recueils' || ext.listeOnglets?.here?.('recueils'))) reload(); }, {once: true});
     }
 
     /* E4 : la zone « 📷 Choisis… » accepte aussi les photos glissées ou collées (⌘V) */

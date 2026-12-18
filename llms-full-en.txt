@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1128 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1129 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -399,6 +399,10 @@ The PDO and PGI products of their municipality (when their trade relates to them
 ### What does the “🪨 Land and words of their country” block show?
 
 The soil of their village (the rock, the altitude), the village’s name in the regional language and the name of its inhabitants, vanished villages, old fruit varieties of their region, sundials, a few words of the French of their area, old measures, legends and great fears of their lifetime, the great criminal cases of the region (never linked to your family), festivals, their name given to an asteroid or a rose, and their famous namesakes (online, never merged). Each part is set in Settings → “🪨 Land and words of the village”.
+
+### Can I have the collections or a village record in the top menu?
+
+Yes: the “＋” at the end of the menu → “Parts of the app, hidden at first” → tick 📚 Collections, 🏘️ Village record, 📑 Record indexes, 🗓 My diary or 📜 Family calendar. It is the same screen as in Lists, not a copy: what you change there shows in both places. What you open in the tab (a collection, a town) stays there, and Lists keeps its own. The address follows (“#recueils/12”), the browser’s ← → arrows work. Unticking hides the tab (“↶ Undo” in the message).
 
 ### What does the “🎡 The world of their village” block show?
 
