@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1129 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1131 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -343,6 +343,10 @@ Dans presque tous les formulaires, la ligne « 🏷️ Étiquettes » : clique s
 ### Comment repérer une erreur de génération (père confondu avec son fils homonyme) ?
 
 Réglages → ✅ Contrôle de la base (pastille 🎂 Âges) : en plus des âges au mariage et des parents trop jeunes ou trop vieux, une fratrie étalée sur deux générations, un ancêtre Sosa trop jeune ou trop vieux pour sa place dans la lignée, un décès avant la naissance ou un mariage après le décès.
+
+### Sur quoi peut-on mettre une étiquette ?
+
+Sur presque tout, comme pour le 🧺 panier : une fiche, une famille, un événement, un lieu, une photo ou un document, une source, une note, une enquête, une transcription d’acte, un courrier, un rappel, un album, un recueil, un texte, un tableau, un classeur, une mise en page, un diagramme, une de tes cartes, un musée, un trésor à toi, une enquête photo, une liste, un élément ou un projet de l’Atelier… Clic droit (ou ⋯) sur l’élément → « 🏷 Étiquettes… » : choisis une étiquette ou tape un nom nouveau ; retirer, c’est × (avec « ↶ Annuler »). Si un écran ne propose pas encore l’entrée : Listes → 👥 Étiquettes → « 🏷 Étiqueter un élément… » (choisis la sorte, cherche, choisis). Listes → 👥 Étiquettes range ce qui porte chaque étiquette par sorte ; un clic sur une carte l’ouvre. En mode consultation et pour les invités du réseau, on voit les étiquettes sans pouvoir les changer, et ni les personnes vivantes ni ce qui est confidentiel n’apparaissent. La recherche « Tout chercher » ne filtre encore par étiquette que les personnes.
 
 ### Comment protéger une fiche contre les modifications ?
 
@@ -2353,6 +2357,10 @@ Réglages → ✅ Contrôle de la base, pastille « 📍 Lieux » : l’app rep�
 ### Comment choisir une icône ou un fond de carte quand il y a beaucoup de choix ?
 
 Clique sur « ✎ Changer » à côté de l’icône (ou du fond) : une grille s’ouvre. Tape un mot dans la case 🔍 (« église », « bateau », « coeur », « Cassini »…), ou clique sur une rubrique en haut ; tes icônes récentes sont en premier. Les flèches du clavier se déplacent dans la grille, Entrée choisit, Échap ferme. Pour les fonds de carte, chaque vignette montre un morceau du fond. Le « × » de la pastille retire l’icône quand on peut s’en passer. C’est la même grille partout : types d’événements, fonds de carte, icônes des sections, des onglets, des widgets, des gros boutons du mode simple, des Fiches…
+
+### Comment cacher, agrandir ou mettre au panier un bloc de la fiche d’un village ?
+
+Listes → Fiche d’un village : chaque bloc a en haut à droite, dans le bloc, deux petits boutons : 🖌 pour son cadre et ⋯ pour le reste. ⋯ → « 📏 Taille de ce bloc… » (toute la largeur, ¾, ⅔, ½, ⅓ ou ¼ ; la fiche change tout de suite pour voir) ou « 👁 Ne plus afficher ce bloc… », puis « Sur toutes les fiches de village » ou « Sur la fiche de … seulement » ; ton dernier choix est retenu et « ↶ Annuler » défait. « Seulement ici » donne à cette commune un rangement à elle : un point bleu « Rangement propre à cette fiche » le rappelle, et « ↺ Reprendre celui de toutes les fiches » l’efface. « 🧺 Ajouter au panier » met la commune et le texte du bloc dans ton panier ; « 🏷 Étiquettes… » (quand la fiche du village a été enregistrée) étiquette la commune. « ⚙️ Organiser la fiche » range toutes les parties d’un coup et remet un bloc caché partout. En consultation (kiosque), pour les invités et sur une base en lecture seule, ni 🖌 ni ⋯.
 
 ### Comment trouver un réglage dans une longue page des Réglages ?
 

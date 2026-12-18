@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1129 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1131 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -343,6 +343,10 @@ In almost every form, the “🏷️ Labels” line: click “＋”, type the b
 ### How do I spot a generation mistake (a father confused with his son of the same name)?
 
 Settings → ✅ Database check (🎂 Ages badge): besides ages at marriage and parents who are too young or too old, a set of siblings spread over two generations, a Sosa ancestor too young or too old for their place in the line, a death before birth or a marriage after death.
+
+### What can I put a label on?
+
+On almost anything, just like the 🧺 basket: a person, a family, an event, a place, a photo or document, a source, a note, an investigation, a record transcription, a letter, a reminder, an album, a register, a text, a board, a workbook, a page layout, a diagram, one of your maps, a museum, a treasure of your own, a photo investigation, a list, a Workshop item or project… Right-click (or ⋯) on the item → “🏷 Labels…”: pick a label or type a new name; to remove one, click × (with “↶ Undo”). If a screen does not offer the entry yet: Lists → 👥 Labels → “🏷 Label an item…” (choose the kind, search, pick). Lists → 👥 Labels sorts what carries each label by kind; clicking a card opens it. In view-only mode and for network guests, labels are visible but cannot be changed, and neither living people nor confidential items appear. “Search everything” still filters by label for people only.
 
 ### How do I protect a record against changes?
 
@@ -2353,6 +2357,10 @@ Settings → ✅ Database check, “📍 Places” badge: the app spots unlikely
 ### How do I choose an icon or a base map when there are lots of choices?
 
 Click “✎ Change” next to the icon (or the background): a grid opens. Type a word in the 🔍 box (“church”, “boat”, “heart”, “Cassini”…), or click a section at the top; your recent icons come first. The keyboard arrows move around the grid, Enter chooses, Esc closes. For base maps, each thumbnail shows a piece of the background. The “×” of the badge removes the icon when you can do without it. It is the same grid everywhere: event types, base maps, icons of sections, tabs, widgets, the big buttons of simple mode, notes…
+
+### How do I hide, enlarge or put in the basket a block of a village record?
+
+Lists → Village record: each block has two small buttons at its top right, inside the block: 🖌 for its frame and ⋯ for the rest. ⋯ → “📏 Size of this block…” (full width, ¾, ⅔, ½, ⅓ or ¼; the record changes straight away so you can see) or “👁 Stop showing this block…”, then “On all village records” or “On the record of … only”; your last choice is remembered and “↶ Undo” reverts it. “Only here” gives this municipality its own layout: a blue dot “Layout specific to this record” reminds you, and “↺ Go back to the one of all records” removes it. “🧺 Add to basket” puts the municipality and the text of the block in your basket; “🏷 Labels…” (once the village record has been saved) labels the municipality. “⚙️ Organise the record” arranges all the parts at once and brings back a block hidden everywhere. In viewing mode (kiosk), for guests and on a read-only database, there is neither 🖌 nor ⋯.
 
 ### How do I find a setting in a long Settings page?
 

@@ -13036,6 +13036,13 @@
 :root .corb-list:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .corb-row{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .corb-row{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+/* etiquettes-partout.css */
+:root[data-lc-density] .etq-body{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .etq-field{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .etq-field:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .etq-f{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .etq-items{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .etq-dlg .modal-actions{gap:calc(8px * var(--lc-sp))}
 /* indicateurs.css */
 :root[data-lc-density] .sosa-star,:root[data-lc-density] .daboville-tag,:root[data-lc-density] .investigation-status{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .sosa-star,:root[data-lc-density] .daboville-tag,:root[data-lc-density] .investigation-status{padding:calc(4px * var(--lc-sp)) calc(7px * var(--lc-sp))}
@@ -14928,3 +14935,6 @@
 @media (max-width: 600px){
   :root[data-lc-density] .i36c-table th,:root[data-lc-density] .i36c-table td{padding:calc(4px * var(--lc-sp))}
 }
+/* village-blocs-menu.css */
+:root[data-lc-density] .vbm-tools{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-mhover="off"] .vbm-tools > .vbm-more:hover,:root[data-lc-mhover="off"] .vbm-tools > .cadre-btn:hover{transform:none}

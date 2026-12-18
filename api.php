@@ -26,6 +26,7 @@ require_once __DIR__ . '/lib/recensements_foyer.php'; // 🏠 recensement = foye
 require_once __DIR__ . '/lib/saisie_acte.php'; // 🧾 « Saisir depuis l'acte » (une grille, une citation, un ↶ Annuler), 🖼 image de l'acte d'une citation, ↪ recensement du foyer, 👥 Partager avec…
 require_once __DIR__ . '/lib/enquetes_plus.php'; // 🕵️ enquêtes : conclusion, temps passé, recherches négatives, pistes en colonnes, ↶ Annuler (assets/js/app-enquetes.js)
 require_once __DIR__ . '/lib/visibilite.php'; // 🔒 Visibilité d'un élément : confidentiel partout, 🙈 images masquées (assets/js/app-visibilite.js)
+require_once __DIR__ . '/lib/etiquettes_partout.php'; // 🏷 des étiquettes sur tout, comme le panier (assets/js/app-etiquettes-partout.js)
 
 // SITE_DEFAULTS_PATH est défini dans lib/paths.php
 const EVENT_FACT_CONFIDENCE_LEVELS = ['unknown','certain','deduced','estimated','doubt'];
@@ -240,6 +241,7 @@ try {
         json_response(['error' => 'Les éléments confidentiels n’ont pas pu être retirés : réessaie dans un instant.'], 503);
     }
     vis_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    etq_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); // 🏷 etq_types, etq_items, etq_get, etq_set (lib/etiquettes_partout.php)
 
     // La structure de la base (tables, colonnes, types d’événements de base) est mise à jour une seule fois
     // par numéro de version dans lib/migrations.php, à l’ouverture de la base (db()).
@@ -1331,11 +1333,12 @@ function site_defaults_allowed_keys(): array
 {
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
+        'genealogie-village-fiches', 'genealogie-village-blocs-portee', // ⋯ d’un bloc de la fiche d’un village : rangement propre à une commune, dernier choix de portée (assets/js/village-blocs-menu.js)
         'genealogie-colis', // 📦 Colis : taille des parts, réglages, nom d’envoyeur, brouillon (assets/js/app-colis.js ; jamais le mot de passe)
+        'genealogie-tournee-animee', // 🚗 « ▶ Rejouer la tournée » : lieux choisis, vitesse, heures par jour, essence, couleur du trait (assets/js/heritage-tournee-animee.js)
         'genealogie-visibilite-raisons', // 🙈 les raisons proposées pour masquer une image (assets/js/app-visibilite.js)
         'genealogie-meteo', // 🌦 Météo d’autrefois
         'genealogie-corbeille-sorte', // 🗑 Corbeille commune : la sorte choisie dans le filtre (assets/js/app-corbeille.js)
-        'genealogie-tournee-animee', // 🚗 « ▶ Rejouer la tournée » : lieux choisis, vitesse, heures par jour, essence, couleur du trait (assets/js/heritage-tournee-animee.js)
         'genealogie-convertir', // 🔄 Convertir, compresser (assets/js/app-convertir.js)
         'genealogie-outils-b', // 🧰 Petits outils, lot B : QR code, palette, compte à rebours, transcription (assets/js/app-outils-b*.js)
         'genealogie-ranger-mail', // 📧 Ranger un mail reçu : la messagerie choisie pour le tuto (assets/js/app-ranger-mail.js)
@@ -1370,11 +1373,11 @@ function site_defaults_allowed_keys(): array
         'genealogie-gov', // 🏰 Lieux anciens GOV
         'genealogie-menu-names',
         'genealogie-menu-icons',
+        'genealogie-menu-recueils', 'genealogie-menu-villages', 'genealogie-menu-depouillements', 'genealogie-menu-agenda', 'genealogie-menu-calendrier', // 📚 🏘️ 📑 🗓 📜 onglets montrés (app-onglets-listes.js)
         'genealogie-lightbox-sections',
         'genealogie-calendar-choices',
         'genealogie-diagram-kinds',
         'genealogie-house-snap',
-        'genealogie-menu-recueils', 'genealogie-menu-villages', 'genealogie-menu-depouillements', 'genealogie-menu-agenda', 'genealogie-menu-calendrier', // 📚 🏘️ 📑 🗓 📜 onglets montrés (app-onglets-listes.js)
         'genealogie-house-lib',
         'lcnda-decor-tree', 'genealogie-decor-tree', // R8 : le nouveau nom (assets/js/app.js SETTING_RENAMES) ; l’ancien reste accepté (défauts déjà enregistrés)
         'genealogie-decor-tree-formats',
@@ -1419,8 +1422,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-tile-cat-order',
         'genealogie-tile-hidden-cats',
         'genealogie-tile-hidden',
-        'genealogie-tile-custom-cats',
         'genealogie-fonds-nls', // 🗺 cartes anciennes d’Écosse (NLS) montrées dans les menus : masquées au départ, usage à confirmer (heritage-fonds-libres.js)
+        'genealogie-tile-custom-cats',
         'genealogie-tile-user', // 🗺 mes fonds de carte à moi (heritage-fonds-carte.js)
         'genealogie-person-blocks',
         'genealogie-dashboard-widget-catalog-order',
@@ -4545,6 +4548,7 @@ function labels_attach_linked(PDO $pdo, array $labels): array
         foreach ($views->fetchAll() as $row) { $lid=(int)$row['label_id']; unset($row['label_id']); $byLabel[$lid]['views'][]=$row; }
         foreach ($labels as &$label) $label['linked'] = $byLabel[(int)$label['id']] ?? ['persons'=>[],'events'=>[],'notes'=>[],'sources'=>[],'census'=>[],'views'=>[]];
         unset($label);
+        if (function_exists('etq_attach_more')) $labels = etq_attach_more($pdo, $labels); // 🏷 les autres sortes (linked.more) ; consultation : sans vivants (lib/etiquettes_partout.php)
     }
     return $labels;
 }
@@ -11389,7 +11393,8 @@ function readable_error_message(Throwable $e): string
 function allowed_label_entity_types(): array
 {
     return ['person','event','place','media','census','note','source','investigation','view','archive_visit','family_object','family_memory',
-        'voyage','placement','coat_of_arms','poilu','probate_inventory','family_paper','field_trip','old_map','parish','cited_name','help_request','resistance','custom_block_entry','village','custom_list','custom_list_record','voter','family_booklet','pet','periodical_periodical','periodical_issue','periodical_article','press_ad','diagram','topic_sheet'];
+        'voyage','placement','coat_of_arms','poilu','probate_inventory','family_paper','field_trip','old_map','parish','cited_name','help_request','resistance','custom_block_entry','village','custom_list','custom_list_record','voter','family_booklet','pet','periodical_periodical','periodical_issue','periodical_article','press_ad','diagram','topic_sheet',
+        ...(function_exists('etq_extra_types')?etq_extra_types():[])]; // 🏷 famille, acte, courrier, rappel, album, recueil, texte, tableau… (lib/etiquettes_partout.php)
 }
 
 function normalize_label_color(string $color): string

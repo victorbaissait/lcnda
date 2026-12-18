@@ -1,0 +1,19 @@
+/* LCNDA — 🏷 « Étiquettes… » partout (assets/js/app-etiquettes-partout.js) : la petite fenêtre et « Étiqueter un élément… ».
+ * Les pastilles et les cartes sont celles des fiches et de Listes → Étiquettes (app.css : .label-chip, .label-list-card). */
+:root { --etq-ink: #080808; --etq-card: #fff; --etq-shadow: rgba(0,102,204,.25); --etq-muted: #555; }
+:root[data-theme="dark"] { --etq-ink: #e8e8e8; --etq-card: #1d1d1d; --etq-shadow: rgba(106,168,255,.3); --etq-muted: #b5b5b5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --etq-ink: #e8e8e8; --etq-card: #1d1d1d; --etq-shadow: rgba(106,168,255,.3); --etq-muted: #b5b5b5; } }
+.etq-dlg { width: min(520px, calc(100vw - 24px)); max-width: calc(100vw - 24px); box-sizing: border-box; border: 2px solid var(--etq-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--etq-shadow); }
+.etq-dlg h2 { overflow-wrap: anywhere; }
+.etq-dlg .etq-sub { display: block; overflow-wrap: anywhere; }
+.etq-body { display: grid; gap: 12px; min-width: 0; }
+.etq-field { padding: 10px 12px; border: 1.5px solid var(--etq-ink); background: var(--etq-card); min-width: 0; }
+.etq-field .label-chip { max-width: 100%; overflow-wrap: anywhere; }
+.etq-pick { min-width: 0; }
+.etq-small { margin: 0; font-size: 13px; color: var(--etq-muted); }
+.etq-f { display: grid; gap: 4px; font-weight: 700; min-width: 0; }
+.etq-f select, .etq-f input { width: 100%; box-sizing: border-box; border-radius: 0; border: 1.5px solid var(--etq-ink); }
+.etq-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: min(50vh, 420px); overflow: auto; }
+.etq-items .etq-card { width: 100%; box-sizing: border-box; border-radius: 0; }
+.etq-items .etq-card div { min-width: 0; }
+.etq-dlg .modal-actions { flex-wrap: wrap; gap: 8px; }

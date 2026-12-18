@@ -426,6 +426,7 @@
         'genealogie-fiche-blocs-portee', // 👁 ＋ cacher / ajouter un bloc depuis la fiche : le dernier choix « toutes les fiches » ou « cette fiche » (app-fiche-blocs-direct.js)
         'genealogie-dashboard-blocks','genealogie-dashboard-widget-catalog-order','genealogie-dashboard-widget-catalog-hidden','genealogie-events-filter','genealogie-stats-colors','genealogie-stats-colors-presets',
         'genealogie-meteo', // 🌦 Météo d’autrefois (heritage-meteo.js)
+        'genealogie-village-fiches', 'genealogie-village-blocs-portee', // ⋯ d’un bloc de la fiche d’un village : le rangement propre à une commune, le dernier choix « toutes les fiches de village » ou « celle-ci » (village-blocs-menu.js)
         'genealogie-champs-rangement', // 🧩 Éditeur de blocs : rangement de la palette des sortes de champs (catégories, ordre, masquées ; heritage-champs-registre.js)
         'genealogie-champs-toutfaits', // 📦 Éditeur de blocs : « Mes tout faits » (heritage-champs-toutfaits.js)
         'genealogie-elections', // 🗳 Élections d’autrefois (heritage-elections.js)
@@ -3094,6 +3095,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             ...(ro?[]:[{key:'bookmark',icon:Number(p.is_bookmarked)?'★':'☆',label:Number(p.is_bookmarked)?i18n('Retirer des signets'):i18n('Ajouter aux signets'),run:async()=>{try{await api('set_person_bookmark',{},{method:'POST',body:{person_id:id,bookmarked:Number(p.is_bookmarked)?0:1}});await loadPeople();}catch(error){toast(error.message,'error');}}}]),
             {key:'kin',icon:'🧭',label:i18n('Ton lien avec cette personne'),run:()=>withDetail(d=>openKinPathDialog(d.person))},
             {key:'export',icon:'⤓',label:i18n('Exporter la fiche (JSON)'),run:()=>withDetail(d=>exportPersonJson(d))},
+            ...(window.LCNDA_EXT?.etiquettesPartout?[{key:'labels',icon:'🏷',label:i18n('Étiquettes…'),run:()=>window.LCNDA_EXT.etiquettesPartout.open({type:'person',id})}]:[]), // 🏷 comme partout (app-etiquettes-partout.js ; consultation : lecture seule)
             ...(ro?[]:['-',{key:'delete',icon:'🗑',label:i18n('Supprimer la fiche'),danger:true,run:()=>withDetail(d=>deletePerson(d))}]),
         ];
         const title=personName(p)||'';
@@ -3911,7 +3913,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             addBtn?.classList.remove('is-active');
         });
     });
-    function labelEntityTypesText(value=''){const names={person:'Personnes',event:'Événements',place:'Lieux',media:'Médias',census:'Recensements',note:'Notes',source:'Sources',investigation:'Enquêtes',view:'Vues enregistrées',archive_visit:'Visites d’archives',family_object:'Objets de famille',family_memory:'Mémoire familiale'};return String(value||'').split(',').filter(Boolean).map(type=>names[type]||type).join(', ')||'—';}
+    function labelEntityTypesText(value=''){const names={person:'Personnes',event:'Événements',place:'Lieux',media:'Médias',census:'Recensements',note:'Notes',source:'Sources',investigation:'Enquêtes',view:'Vues enregistrées',archive_visit:'Visites d’archives',family_object:'Objets de famille',family_memory:'Mémoire familiale'};return String(value||'').split(',').filter(Boolean).map(type=>names[type]||window.LCNDA_EXT?.etiquettesPartout?.typeName?.(type)||type).join(', ')||'—';} // 🏷 les autres sortes : app-etiquettes-partout.js
     function mediaDocumentSummary(item){const parts=[item.document_reference,item.document_title,item.document_pages?`pages/vues ${item.document_pages}`:''].filter(Boolean);return parts.join(' · ');}
     function mediaDocumentLink(item){const summary=mediaDocumentSummary(item);if(!summary&&!item.document_url)return '';const label=summary||item.document_url;return item.document_url?`${window.LCNDA_UI.extLink(safeUrl(item.document_url), label)}`:escapeHtml(label);}
     function sourceTypeText(type){return ({internet:'Internet',book:'Livre / registre',archive:'Archive sans média',testimony:'Témoignage',other:'Autre source'}[type]||'Internet');}

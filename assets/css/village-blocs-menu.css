@@ -1,0 +1,25 @@
+/* LCNDA — 🖌 et ⋯ de chaque bloc de la fiche d'un village (assets/js/village-blocs-menu.js) : DANS le bloc, sur la ligne du titre,
+ * à droite ; jamais sur le trait ni sur l'ombre du bloc. Les petites fenêtres reprennent celles de la fiche d'une personne (fiche-blocs-direct.css). */
+.vbm-tools { float: right; display: flex; align-items: center; gap: 6px; margin: 0 0 6px 10px; position: relative; z-index: 2; max-width: 100%; }
+.vbm-tools.is-flexrow { float: none; order: 99; margin: 0 0 0 auto; align-self: flex-start; }
+.vbm-tools.is-flexcol { float: none; order: -1; align-self: flex-end; margin: 0 0 4px; }
+.vbm-tools.is-grid { float: none; grid-column: 1 / -1; justify-self: end; margin: 0 0 4px; }
+.vbm-tools > .vbm-more { order: 2; }
+.vbm-tools > .vbm-more, .vbm-tools > .cadre-btn {
+    box-sizing: border-box; width: 34px; height: 34px; min-width: 34px; min-height: 34px; flex: 0 0 34px; padding: 0; margin: 0;
+    display: inline-grid; place-items: center; border: 2px solid var(--ink); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink);
+    box-shadow: 2px 2px 0 var(--blue-bright, #055dff); font: inherit; font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer; opacity: 1;
+    position: static; transform: none;
+}
+.vbm-tools > .vbm-more:hover, .vbm-tools > .cadre-btn:hover { background: var(--blue, #055dff); color: var(--on-blue, #fff); box-shadow: none; transform: translate(1px, 1px); }
+.vbm-tools > .vbm-more:focus-visible, .vbm-tools > .cadre-btn:focus-visible { outline: 3px solid var(--blue, #055dff); outline-offset: 2px; }
+/* un bloc qui n'a que ses outils (son outil n'a encore rien posé) reste caché, comme un bloc vide */
+.h-village-flow > :has(> [data-vbm-tools]:only-child) { display: none; }
+/* le point bleu « Rangement propre à cette fiche » (le même que sur la fiche d'une personne, sections.css) */
+.h-village > .vbm-own { margin: 0 0 10px; }
+.vbm-dlg .fbd-ws { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 420px) { .vbm-dlg .fbd-ws { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+:root[data-theme="dark"] .vbm-tools > .vbm-more, :root[data-theme="dark"] .vbm-tools > .cadre-btn { background: #242424; color: #e8e8e8; border-color: #e8e8e8; box-shadow: 2px 2px 0 var(--blue-bright, #4d8dff); }
+:root[data-theme="dark"] .vbm-tools > .vbm-more:hover, :root[data-theme="dark"] .vbm-tools > .cadre-btn:hover { background: var(--blue-bright, #4d8dff); color: #111; }
+@media print { .vbm-tools, .vbm-own { display: none !important; } }

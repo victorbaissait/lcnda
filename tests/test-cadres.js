@@ -545,12 +545,12 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
             await openV();
             const V = '#workspace .h-village-flow > [data-vsec="church"]', J2 = '#workspace .h-village-flow > [data-vsec="jobs"]';
             const vbase = await style(V), jbase = await style(J2);
-            assert.ok(await p.$(`${V} > [data-cadre-block="church"]`), '🖌 en coin de la partie');
-            await p.click(`${V} > [data-cadre-block]`); await setRed(); isRed(await style(V), 'aperçu'); await closePop();
+            assert.ok(await p.$(`${V} > [data-vbm-tools] > [data-cadre-block="church"]`), '🖌 dans la partie, sur la ligne du titre, à côté du ⋯ (village-blocs-menu.js)');
+            await p.click(`${V} [data-vbm-tools] > [data-cadre-block]`); await setRed(); isRed(await style(V), 'aperçu'); await closePop();
             isRed(await style(V), 'après fermeture'); assert.deepStrictEqual((await vs())?.church, {bw: 5, bc: 'rouge', br: 12});
             notRed(await style(J2), jbase, 'la partie d’à côté ne bouge pas');
             await clickUndo(); notRed(await style(V), vbase, '↶'); assert.strictEqual(await vs(), undefined);
-            await p.click(`${V} > [data-cadre-block]`); await setRed(); await closePop();
+            await p.click(`${V} [data-vbm-tools] > [data-cadre-block]`); await setRed(); await closePop();
             await p.evaluate(() => document.querySelector('[data-h-village-layout]').click()); await p.waitForSelector('.vl-dialog [data-vl-body]');
             await p.selectOption('.vl-dialog [data-vl-width="church"]', 'full'); await sleep(300); await closeAll(); await sleep(300);
             assert.deepStrictEqual((await vs())?.church, {bw: 5, bc: 'rouge', br: 12}, '« Organiser la fiche » garde les cadres');
@@ -718,12 +718,12 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
             assert.notStrictEqual(g.bg, 'rgb(255, 255, 255)', 'le panneau est sombre');
             await setRed(); isRed(await style(POL), 'réglable à 390 px');
             await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
-            // la fiche d'un village à 390 px, en sombre : les 🖌 en coin ne font pas déborder la page ; le panneau tient
+            // la fiche d'un village à 390 px, en sombre : les 🖌 (dans chaque partie, à côté du ⋯) ne font pas déborder la page ; le panneau tient
             await closeAll(); await p.evaluate(() => { const A = window.LCNDA_APP; A.state.listType = 'villages'; A.state.hVillage = 'n:treignac|corrèze'; A.state.workspaceToken = (A.state.workspaceToken || 0) + 1; A.setModule('listes'); });
-            await p.waitForSelector('#workspace .h-village-flow > [data-vsec="church"] > [data-cadre-block]', {timeout: 20000}); await sleep(800);
-            const v = await p.evaluate(() => { const b = document.querySelector('#workspace [data-vsec="church"] > [data-cadre-block]').getBoundingClientRect(); return {sw: document.documentElement.scrollWidth, vw: innerWidth, l: b.left, r: b.right, bg: getComputedStyle(document.querySelector('#workspace [data-vsec="church"] > [data-cadre-block]')).backgroundColor}; });
+            await p.waitForSelector('#workspace .h-village-flow > [data-vsec="church"] [data-vbm-tools] > [data-cadre-block]', {timeout: 20000}); await sleep(800);
+            const v = await p.evaluate(() => { const b = document.querySelector('#workspace [data-vsec="church"] [data-vbm-tools] > [data-cadre-block]').getBoundingClientRect(); return {sw: document.documentElement.scrollWidth, vw: innerWidth, l: b.left, r: b.right, bg: getComputedStyle(document.querySelector('#workspace [data-vsec="church"] [data-vbm-tools] > [data-cadre-block]')).backgroundColor}; });
             assert.ok(v.sw <= v.vw && v.l >= 0 && v.r <= v.vw, 'village à 390 px : ' + JSON.stringify(v)); assert.notStrictEqual(v.bg, 'rgb(255, 255, 255)', 'le 🖌 suit le mode sombre');
-            await p.click('#workspace [data-vsec="church"] > [data-cadre-block]'); await p.waitForSelector('.cadre-pop'); await sleep(200);
+            await p.click('#workspace [data-vsec="church"] [data-vbm-tools] > [data-cadre-block]'); await p.waitForSelector('.cadre-pop'); await sleep(200);
             const g2 = await p.evaluate(() => { const r = document.querySelector('.cadre-pop').getBoundingClientRect(); return {l: r.left, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight}; });
             assert.ok(g2.l >= 0 && g2.r <= g2.vw && g2.b <= g2.vh, JSON.stringify(g2)); await closePop();
             await p.evaluate(() => { const cur = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); delete cur.preset; localStorage.setItem('genealogie-design', JSON.stringify(cur)); window.LCNDA_APP.applyDesign?.(); }); await p.setViewportSize({width: 1440, height: 900});
