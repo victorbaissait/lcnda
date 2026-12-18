@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1123 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1124 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2361,6 +2361,10 @@ Carte → réglages de la carte : Cassini, État-major, IGN, satellite, cadastre
 ### Quels fonds de carte libres y a-t-il ?
 
 Dans « ✎ Changer » du fond de carte, la grille les range par pays et par thème (la recherche trouve aussi une ville ou une région) : France (IGN : photos aériennes de 1950 à aujourd’hui, année par année depuis 2000, État-major, Cassini, cadastre, limites des communes de 2017 à 2026, crue de 1910, Verdun 14-18, cartes et photos anciennes EduGéo de 32 villes ; BRGM : géologie), villes et régions de France (Calvados, Vaucluse, Rennes, Lyon, Bretagne), Suisse (swisstopo, avec des cartes de 1900 à 1975 et des photos de 1946 ; carte Wild de Zurich), Autriche (basemap.at, photos de Vienne de 1938 à 1992, cadastre de Styrie), Allemagne (TopPlusOpen, basemap.de, Berlin dès 1928, Saxe, Bavière, Rhénanie-du-Nord-Westphalie), Belgique (Bruxelles de 1930 à 1996, Flandre en 1971 et de 1979 à 1990), Luxembourg (photos de 1967), Pays-Bas (PDOK, Nimègue de 1639 à 1977), Espagne et Catalogne (IGN, ICGC, photos de 1945 à 1989), Norvège (Kartverket, aussi les cartes marines et les cartes des amt de 1826 à 1917), Suède (carte de l’état-major et carte économique), Finlande (Helsinki de 1909 à 1976), Islande (cartes danoises anciennes), Italie (province de Turin vers 1930), Grande-Bretagne (cartes anciennes de la NLS, géologie du BGS), Japon (GSI), Taïwan, États-Unis (USGS, Washington en 1927, cartes marines), Québec, Mexique, Uruguay (photos de 1966), Australie, le monde vu par satellite (NASA, aussi la Terre la nuit et la population de 2000 à 2020), le relief, la géologie du monde (Macrostrat), les mers d’Europe (EMODnet), l’occupation du sol en Europe (CORINE), l’Afrique vue du ciel (Digital Earth Africa) et des couches à superposer (relief, courbes de niveau, forêts anciennes, rivières, chemins de fer, noms de lieux). Tous sont sous une licence libre (Licence Ouverte, CC BY, CC0, domaine public…) ou des conditions qui permettent l’usage gratuit en citant la source ; l’attribution est écrite sur la carte. Réglages → Cartes et fonds de carte → « Fonds de carte libres » donne pour chacun sa licence, un lien ↗ vers la source et un aperçu. Les cartes non commerciales, payantes ou qui demandent une clé ou un compte ne sont pas ajoutées (seulement un lien, avec la raison).
+
+### Pourquoi les cartes anciennes d’Écosse (NLS) sont-elles masquées ?
+
+La National Library of Scotland met ses cartes anciennes en ligne, mais sa page officielle demande qu’on lui confirme d’abord leur usage dans une application. En attendant sa réponse, ses 6 cartes (OS 6-inch, 25-inch, 1-inch, National Grid, GSGS 3906, Londres 1940s) sont masquées au départ. Pour les montrer quand même : Réglages → Cartes et fonds de carte → « 🗺 Fonds de carte libres » → coche « Montrer les cartes anciennes d’Écosse (NLS) dans les menus ». Une carte NLS déjà choisie reste choisie. ↶ Annuler remet comme avant.
 
 ### Combien de temps fallait-il pour aller d’un village à un autre autrefois ?
 

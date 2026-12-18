@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1123 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1124 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -2361,6 +2361,10 @@ Map → map settings: Cassini, État-Major, IGN, satellite, old cadastre… A vi
 ### What free map backgrounds are there?
 
 In the map background’s “✎ Change”, the grid sorts them by country and theme (search also finds a city or a region): France (IGN: aerial photos from 1950 to today, year by year since 2000, Staff map, Cassini, cadastre, municipal boundaries from 2017 to 2026, the 1910 flood, Verdun 1914-18, old EduGéo maps and photos of 32 cities; BRGM: geology), cities and regions of France (Calvados, Vaucluse, Rennes, Lyon, Brittany), Switzerland (swisstopo, with maps from 1900 to 1975 and photos from 1946; Wild map of Zurich), Austria (basemap.at, photos of Vienna from 1938 to 1992, Styria cadastre), Germany (TopPlusOpen, basemap.de, Berlin from 1928, Saxony, Bavaria, North Rhine-Westphalia), Belgium (Brussels from 1930 to 1996, Flanders in 1971 and from 1979 to 1990), Luxembourg (photos from 1967), the Netherlands (PDOK, Nijmegen from 1639 to 1977), Spain and Catalonia (IGN, ICGC, photos from 1945 to 1989), Norway (Kartverket, also nautical charts and amt maps from 1826 to 1917), Sweden (General Staff map and economic map), Finland (Helsinki from 1909 to 1976), Iceland (old Danish maps), Italy (province of Turin around 1930), Great Britain (old maps from the NLS, BGS geology), Japan (GSI), Taiwan, United States (USGS, Washington in 1927, nautical charts), Quebec, Mexico, Uruguay (photos from 1966), Australia, the world seen by satellite (NASA, also the Earth at night and population from 2000 to 2020), relief, world geology (Macrostrat), Europe’s seas (EMODnet), land cover in Europe (CORINE), Africa seen from the sky (Digital Earth Africa) and layers to overlay (relief, contour lines, ancient forests, rivers, railways, place names). All are under a free licence (Licence Ouverte, CC BY, CC0, public domain…) or terms that allow free use when the source is cited; the attribution is written on the map. Settings → Maps and map backgrounds → “Free map backgrounds” gives each one’s licence, a ↗ link to the source and a preview. Non-commercial or paid maps, or maps that need a key or an account, are not added (only a link, with the reason).
+
+### Why are the old maps of Scotland (NLS) hidden?
+
+The National Library of Scotland puts its old maps online, but its official page asks to confirm first their use in an app. Until it replies, its 6 maps (OS 6-inch, 25-inch, 1-inch, National Grid, GSGS 3906, London 1940s) are hidden by default. To show them anyway: Settings → Maps and map backgrounds → “🗺 Free map backgrounds” → tick “Show the old maps of Scotland (NLS) in the menus”. An NLS map already chosen stays chosen. ↶ Undo puts it back as before.
 
 ### How long did it take to go from one village to another in the old days?
 

@@ -789,7 +789,7 @@
         {keys: ['swisstopo_dufour', 'swisstopo_siegfried', 'swisstopo'], label: 'Swisstopo — Carte Dufour, Carte Siegfried, carte nationale', where: 'Suisse',
             attr: '© swisstopo', licence: 'Géodonnées gratuites de swisstopo (OGD) : usage libre, même commercial, en citant la source', licenceUrl: 'https://www.swisstopo.admin.ch/fr/conditions-geodonnees', source: 'https://www.geo.admin.ch/fr/conditions-generales-dutilisation-fsdi', sourceLabel: 'geo.admin.ch — conditions d’utilisation'},
         {keys: ['nls_6inch', 'nls_natgrid', 'nls_25inch', 'nls_1inch', 'gsgs3906', 'london_1940s'], label: 'Cartes anciennes de la National Library of Scotland', where: 'Écosse, Angleterre, Pays de Galles',
-            attr: 'Cartes : National Library of Scotland (CC BY)', licence: 'CC BY (calques géoréférencés de la NLS) ; attribution à la NLS avec un lien', licenceUrl: 'https://www.nls.uk/copyright', source: 'https://maps.nls.uk/', sourceLabel: 'maps.nls.uk'},
+            attr: 'Cartes : National Library of Scotland — usage dans une application à confirmer auprès de la NLS', licence: 'À confirmer : la NLS demande qu’on lui confirme d’abord l’usage de ses tuiles dans une application (geo@nls.uk) ; masquées au départ', licenceUrl: 'https://geo.nls.uk/maps/api/', source: 'https://maps.nls.uk/', sourceLabel: 'maps.nls.uk'},
         {keys: ['usgs_topo', 'usgs_imagery'], label: 'USGS — The National Map (topographie et images actuelles)', where: 'États-Unis',
             attr: 'USGS The National Map · domaine public', licence: 'Domaine public (gouvernement fédéral des États-Unis)', licenceUrl: 'https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits', source: 'https://www.usgs.gov/programs/national-geospatial-program/national-map', sourceLabel: 'usgs.gov — The National Map'},
         {keys: ['offline'], label: 'Hors ligne : carte du monde Natural Earth + contours des communes', where: 'Monde, sans Internet',
@@ -854,6 +854,20 @@
         return () => { try { before.flag === null ? localStorage.removeItem(ESRI_KEY) : localStorage.setItem(ESRI_KEY, before.flag); before.hidden === null ? localStorage.removeItem('genealogie-tile-hidden') : localStorage.setItem('genealogie-tile-hidden', before.hidden); } catch (_) {} };
     }
 
+    /* ───── NLS : masqué au départ, usage à confirmer (la NLS demande qu'on lui confirme l'usage de ses tuiles dans une application) ───── */
+    const NLS_KEYS = ['nls_6inch', 'nls_natgrid', 'nls_25inch', 'nls_1inch', 'gsgs3906', 'london_1940s'];
+    const NLS_TERMS = 'https://geo.nls.uk/maps/api/';
+    const NLS_KEY = 'genealogie-fonds-nls';
+    const nlsShown = () => { try { return localStorage.getItem(NLS_KEY) === '1'; } catch (_) { return false; } };
+    function setNlsShown(on) {
+        const before = {flag: (() => { try { return localStorage.getItem(NLS_KEY); } catch (_) { return null; } })(), hidden: (() => { try { return localStorage.getItem('genealogie-tile-hidden'); } catch (_) { return null; } })()};
+        try {
+            localStorage.setItem(NLS_KEY, on ? '1' : '0');
+            if (on) { const h = JSON.parse(localStorage.getItem('genealogie-tile-hidden') || '[]'); if (Array.isArray(h)) localStorage.setItem('genealogie-tile-hidden', JSON.stringify(h.filter(k => !NLS_KEYS.includes(k)))); }
+        } catch (_) {}
+        return () => { try { before.flag === null ? localStorage.removeItem(NLS_KEY) : localStorage.setItem(NLS_KEY, before.flag); before.hidden === null ? localStorage.removeItem('genealogie-tile-hidden') : localStorage.setItem('genealogie-tile-hidden', before.hidden); } catch (_) {} };
+    }
+
     /* ───── branchement dans le registre commun ───── */
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     ext.mapBackgrounds = ext.mapBackgrounds || {};
@@ -865,7 +879,7 @@
     // Wikimedia Maps : leurs conditions (Maps Terms of Use) n'autorisent pas les services extérieurs à Wikimedia ; le fond
     // « wikimedia » déjà choisi montre donc la carte OpenStreetMap standard, et il est masqué au départ dans les menus
     ext.mapBackgrounds.wikimedia = {label: 'OpenStreetMap (à la place de Wikimedia Maps)', url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`};
-    ext.tileHiddenByDefault = () => (esriShown() ? ['wikimedia'] : [...ESRI_KEYS, 'wikimedia']);
+    ext.tileHiddenByDefault = () => [...(esriShown() ? [] : ESRI_KEYS), ...(nlsShown() ? [] : NLS_KEYS), 'wikimedia'];
 
     /* ───── attribution d'après l'adresse des tuiles ───── */
     const SOURCES = [
@@ -957,6 +971,9 @@
             <div class="lfc-esri"><label class="checkbox-line"><input type="checkbox" data-lfc-esri ${on ? 'checked' : ''}><span><b>${esc(T('Montrer les fonds Esri dans les menus'))}</b><br>
                 <small class="lfc-warn">⚠️ ${esc(T('Conditions d’utilisation d’Esri : usage limité, pas une carte libre.'))} ${link(ESRI_TERMS, '↗ ' + T('leurs conditions'))}</small><br>
                 <small class="muted">${esc(T('Masqués au départ. Un fond Esri déjà choisi reste choisi, avec cet avertissement sur la carte. Équivalents libres pour les photos vues du ciel : « Orthophotos actuelles HD IGN » (France), « Photos aériennes 2000-2005 / 2006-2010 » (IGN), « Orthophotos PNOA » (Espagne), « Blue Marble » et « Landsat » (NASA, monde).'))}</small></span></label></div>
+            <div class="lfc-esri"><label class="checkbox-line"><input type="checkbox" data-lfc-nls ${nlsShown() ? 'checked' : ''}><span><b>${esc(T('Montrer les cartes anciennes d’Écosse (NLS) dans les menus'))}</b><br>
+                <small class="lfc-warn">⚠️ ${esc(T('Usage à confirmer : la National Library of Scotland demande qu’on lui confirme d’abord l’usage de ses tuiles dans une application.'))} ${link(NLS_TERMS, '↗ ' + T('leurs conditions'))}</small><br>
+                <small class="muted">${esc(T('Masquées au départ, en attendant sa réponse. Une carte NLS déjà choisie reste choisie.'))}</small></span></label></div>
             <h4>${esc(T('À propos des données'))}</h4><p class="muted">${esc(T('Licences lues le {d} sur la page officielle de chaque source (ou dans la fiche de métadonnées du service). Seules les tuiles affichées sont demandées, jamais en masse ; aucun nom ni aucune personne n’est envoyé.', {d: READ}))}</p>
             <div class="cplus-scroll"><table class="data-table lfc-table"><thead><tr><th>${esc(T('Fond'))}</th><th>${esc(T('Attribution sur la carte'))}</th><th>${esc(T('Licence'))}</th><th>${esc(T('Source'))}</th><th>${esc(T('Aperçu'))}</th></tr></thead>
             <tbody>${FONDS.map(row).join('')}${EXISTING.map(ex).join('')}</tbody></table></div>
@@ -986,8 +1003,20 @@
                 const checked = [...document.querySelectorAll('#tile-cat-order .order-row')].some(r => ESRI_KEYS.includes(r.dataset.orderKey) && r.querySelector('.order-visible input')?.checked);
                 if (checked) setEsriShown(true);
             }
+            if (sv && !nlsShown()) {
+                const checked = [...document.querySelectorAll('#tile-cat-order .order-row')].some(r => NLS_KEYS.includes(r.dataset.orderKey) && r.querySelector('.order-visible input')?.checked);
+                if (checked) setNlsShown(true);
+            }
         }, true);
         document.addEventListener('change', e => {
+            const nb = e.target.closest?.('[data-lfc-nls]');
+            if (nb) {
+                const on = nb.checked, undo = setNlsShown(on);
+                const redo = () => { try { A().renderDesignTools?.(); } catch (_) {} refreshMaps(); };
+                A().undoToast?.(on ? T('Cartes anciennes d’Écosse (NLS) montrées dans les menus (usage à confirmer).') : T('Cartes anciennes d’Écosse (NLS) masquées dans les menus.'), {icon: '🗺', undo: () => { undo(); redo(); }});
+                setTimeout(redo, 0);
+                return;
+            }
             const cb = e.target.closest?.('[data-lfc-esri]'); if (!cb) return;
             const on = cb.checked, undo = setEsriShown(on);
             const redo = () => { try { A().renderDesignTools?.(); } catch (_) {} refreshMaps(); };
@@ -1025,6 +1054,6 @@
     }
     if (!registerOuChercher() && root.document) document.addEventListener('DOMContentLoaded', registerOuChercher, {once: true});
 
-    ext.fondsLibres = {FONDS, CATS, EXISTING, ESRI_KEYS, ESRI_TERMS, LINKS_ONLY, attributionOf, sourcesOf, esriShown, setEsriShown, about, scan, panelHtml, registerOuChercher};
+    ext.fondsLibres = {FONDS, CATS, EXISTING, ESRI_KEYS, ESRI_TERMS, NLS_KEYS, NLS_TERMS, nlsShown, setNlsShown, LINKS_ONLY, attributionOf, sourcesOf, esriShown, setEsriShown, about, scan, panelHtml, registerOuChercher};
     if (typeof module === 'object' && module.exports) module.exports = ext.fondsLibres;
 })(typeof window !== 'undefined' ? window : globalThis);

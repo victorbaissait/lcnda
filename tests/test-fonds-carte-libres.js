@@ -297,9 +297,11 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
 
         await t('menus « Fond » : les nouveaux fonds sont là (France, Europe, monde, couches), Esri n’y est plus au départ', async () => {
             const h = await menu('bw');
-            for (const k of ['ign_relief', 'ign_limites', 'orm_rail', 'ign_ortho_2000', 'ign_ortho_2006', 'brgm_geol', 'topplus', 'basemap_at', 'ign_es_minutas', 'nasa_bluemarble', 'offline', 'cassini', 'swisstopo_dufour', 'nls_6inch'])
+            for (const k of ['ign_relief', 'ign_limites', 'orm_rail', 'ign_ortho_2000', 'ign_ortho_2006', 'brgm_geol', 'topplus', 'basemap_at', 'ign_es_minutas', 'nasa_bluemarble', 'offline', 'cassini', 'swisstopo_dufour'])
                 assert.ok(h.includes(`value="${k}"`), k);
             for (const k of F.ESRI_KEYS) assert.ok(!h.includes(`value="${k}"`), 'Esri masqué : ' + k);
+            for (const k of F.NLS_KEYS) assert.ok(!h.includes(`value="${k}"`), 'NLS masquée au départ (usage à confirmer) : ' + k);
+            assert.match(await p.evaluate(() => window.LCNDA_APP.mapTileUrl('nls_6inch', 12, 2010, 1270)), /mapseries-tilesets/, 'une carte NLS déjà choisie marche encore');
             assert.match(h, /— Couches à superposer \(mode Superposition\) —/); assert.match(h, /— Europe — fonds libres —/);
             assert.match(h, /Hors ligne \(carte du monde et communes, sans Internet\)/);
             assert.strictEqual(await p.evaluate(() => window.LCNDA_APP.mapTileUrl('topplus', 12, 2072, 1409)), 'https://sgx.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web/default/WEBMERCATOR/12/1409/2072.png');
@@ -395,6 +397,17 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.evaluate(() => [...document.querySelectorAll('.toast')].reverse().find(x => /Fonds Esri montrés/.test(x.textContent)).querySelectorAll('button').forEach(b => { if (/Annuler/.test(b.textContent)) b.click(); }));
             await p.waitForFunction(() => localStorage.getItem('genealogie-fonds-esri') !== '1', null, {timeout: 5000}); await sleep(300);
             assert.ok(!(await menu('bw')).includes('value="esri_topo"'), '↶ Annuler : Esri à nouveau masqué');
+            // 🗺 cartes anciennes d'Écosse (NLS) : masquées au départ, usage à confirmer ; la case les montre, ↶ Annuler les remasque
+            await p.waitForSelector('[data-lfc-nls]');
+            assert.ok((await p.textContent('[data-lfc-panel]')).includes('Usage à confirmer'), 'avertissement NLS');
+            assert.strictEqual(await p.$eval('[data-lfc-nls]', el => el.checked), false);
+            await p.click('[data-lfc-nls]');
+            await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(x => /Écosse \(NLS\) montrées/.test(x.textContent) && /Annuler/.test(x.textContent)), null, {timeout: 10000});
+            assert.strictEqual(await p.evaluate(() => localStorage.getItem('genealogie-fonds-nls')), '1');
+            assert.ok((await menu('bw')).includes('value="nls_6inch"'), 'NLS montrée');
+            await p.evaluate(() => [...document.querySelectorAll('.toast')].reverse().find(x => /Écosse \(NLS\) montrées/.test(x.textContent)).querySelectorAll('button').forEach(b => { if (/Annuler/.test(b.textContent)) b.click(); }));
+            await p.waitForFunction(() => localStorage.getItem('genealogie-fonds-nls') !== '1', null, {timeout: 5000}); await sleep(300);
+            assert.ok(!(await menu('bw')).includes('value="nls_6inch"'), '↶ Annuler : NLS à nouveau masquée');
             const n0 = net0.length;
             await p.waitForSelector('[data-lfc-panel]'); await p.click('[data-lfc-preview="basemap_at"]'); await sleep(500);
             assert.ok(net0.slice(n0).some(u => /^https:\/\/mapsneu\.wien\.gv\.at\/basemap\/geolandbasemap\/normal\/google3857\/12\/\d+\/\d+\.png$/.test(u)), 'aperçu : une tuile');

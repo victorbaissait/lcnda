@@ -412,7 +412,7 @@
         'genealogie-list-order','genealogie-list-hidden','genealogie-tresors-order','genealogie-map-order','genealogie-map-hidden','genealogie-maintenance-order','genealogie-board-prefs','genealogie-board-prefs-sets',
         'genealogie-graph-diagram-order','genealogie-graph-diagram-hidden','genealogie-graph-stats-order','genealogie-graph-stats-hidden','genealogie-side-folders','genealogie-side-sections',
         'genealogie-research-kind-order','genealogie-research-kind-hidden', // 🔎 Recherche → ordre et types cachés de « Type de recherche » (app-recherche.js)
-        'genealogie-tile-cat-order','genealogie-tile-hidden-cats','genealogie-tile-hidden','genealogie-tile-custom-cats','genealogie-tile-user',
+        'genealogie-tile-cat-order','genealogie-tile-hidden-cats','genealogie-tile-hidden','genealogie-fonds-nls','genealogie-tile-custom-cats','genealogie-tile-user',
         'genealogie-carte-couleurs', // 🎨 couleurs et formes des sortes sur les cartes (app-carte-couleurs.js)
         'genealogie-pdf-editeur','genealogie-caviardage','genealogie-meta-ecrire', // 📄 Éditeur de PDF : outils de la barre, couleur, tailles ; ⬛ dernier style de caviardage ; 🏷 écrire dans le fichier : droits, auteur, « Masquer les vivants » (heritage-pdf-editor.js, heritage-caviardage.js, heritage-meta-ecrire.js)
         'genealogie-carte-plus','genealogie-map-options','genealogie-map-sections','genealogie-map-opt-order','genealogie-map-opt-hidden','genealogie-map-custom-options', // 🗺 Carte : calques, couleurs des flux et des zones, rayon, petites cartes, voyage (heritage-carte-ajouts.js) ; options d’Affichage (🔢 🥧 🕸 📋 🧲 🗒, app-carte.js) ; sections repliées, ordre des options, options créées (heritage-carte-options-plus.js)
