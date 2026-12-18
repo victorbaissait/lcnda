@@ -12,12 +12,16 @@ declare(strict_types=1);
  *  - dowries    : 💍 dots comparées — les textes des contrats de mariage (et des événements qui parlent d'une dot) ;
  *  - careers    : 🪜 carrière d'une vie — les métiers successifs (événements « profession ») de la personne de départ et de ses ancêtres ;
  *  - blended    : 👪 famille recomposée — tous les couples des parents de la personne de départ (et les siens), avec leurs enfants ;
- *  - weather    : 🌡 la météo de chaque naissance — le temps du jour de naissance des ancêtres (packs 🌦 installés ; sinon installed=false).
+ *  - weather    : 🌡 la météo de chaque naissance — le temps du jour de naissance des ancêtres (packs 🌦 installés ; sinon installed=false) ;
+ *  - tourvisit  : 🚗 « ▶ Rejouer la tournée » (heritage-tournee-animee.js) — les lieux de trois tournées toutes prêtes : mairies et archives
+ *                 notées « à visiter » (étapes pas encore faites des 🚗 Sorties sur le terrain), cimetières de la famille (🪦 Tombes avec leur
+ *                 position, étapes « tombe »), monuments aux morts où figure quelqu'un de la base (« mort pour la France », étapes « monument ») ;
+ *                 seulement des lieux et des nombres, jamais un nom de personne ; une tombe liée à une fiche confidentielle ou à un vivant est laissée.
  * Confidentialité (comme le lot 17) : une fiche confidentielle n'est jamais prise ; avec share=1 ou en mode consultation 🔒, un vivant
  * devient « Personne vivante » ; ses dates (jour de naissance, météo de sa naissance, âge au recensement) ne sont jamais données.
  */
 
-const DL17T_WHAT = ['dates', 'households', 'deeds', 'dowries', 'careers', 'blended', 'weather'];
+const DL17T_WHAT = ['dates', 'households', 'deeds', 'dowries', 'careers', 'blended', 'weather', 'tourvisit'];
 
 /** les ancêtres de root sur gens générations (root compris) : [id => génération (1 = root)] */
 function dl17t_ancestors(PDO $pdo, int $root, int $gens): array
@@ -220,6 +224,54 @@ function dl17t_weather(PDO $pdo, int $root, int $gens, bool $mask): array
     return ['installed' => true, 'rows' => $rows, 'missing' => $missing];
 }
 
+/** 🚗 les lieux des tournées toutes prêtes (lecture seule ; les tables absentes ne sont pas créées) : [{set, kind, name, place, lat, lon, n}] */
+function dl17t_tourvisit(PDO $pdo): array
+{
+    $h = dl17_hidden($pdo); $rows = [];
+    $ok = static fn($la, $lo): bool => is_numeric($la) && is_numeric($lo) && abs((float) $la) <= 90 && abs((float) $lo) <= 180 && !(abs((float) $la) < 1e-9 && abs((float) $lo) < 1e-9);
+    $txt = static fn($v, int $n = 80): string => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $v) ?? ''), 0, $n);
+    $add = static function (string $set, string $kind, string $name, string $place, $la, $lo, int $n) use (&$rows, $ok, $txt): void {
+        if (!$ok($la, $lo) || count($rows) >= 6000) { return; }
+        $rows[] = ['set' => $set, 'kind' => $kind, 'name' => $txt($name), 'place' => $txt($place), 'lat' => round((float) $la, 6), 'lon' => round((float) $lo, 6), 'n' => $n];
+    };
+    // 🏛 mairies et archives notées « à visiter » : les étapes pas encore faites des sorties sur le terrain
+    if (dl17_has_table($pdo, 'field_trip_stops')) {
+        foreach ($pdo->query("SELECT kind, title, place_text, lat, lon, done FROM field_trip_stops WHERE kind IN ('mairie','archives','tombe','monument') AND lat IS NOT NULL AND lon IS NOT NULL ORDER BY id LIMIT 3000") as $r) {
+            $k = (string) $r['kind'];
+            if ($k === 'mairie' || $k === 'archives') { if ((int) $r['done'] === 1) { continue; } $add('todo', $k, $k === 'archives' ? (string) ($r['title'] ?: 'Archives') : '', (string) $r['place_text'], $r['lat'], $r['lon'], 0); }
+            elseif ($k === 'tombe') { $add('graves', 'cimetiere', '', (string) $r['place_text'], $r['lat'], $r['lon'], 0); }
+            else { $add('monuments', 'monument', '', (string) $r['place_text'], $r['lat'], $r['lon'], 0); }
+        }
+    }
+    // 🪦 les tombes de la famille avec leur position (une tombe liée à une fiche confidentielle ou à un vivant : laissée)
+    if (dl17_has_table($pdo, 'graves')) {
+        $who = [];
+        if (dl17_has_table($pdo, 'grave_persons')) { foreach ($pdo->query('SELECT grave_id, person_id FROM grave_persons') as $g) { $who[(int) $g['grave_id']][] = (int) $g['person_id']; } }
+        foreach ($pdo->query('SELECT id, cemetery_name, city, gps_lat, gps_lon FROM graves WHERE gps_lat IS NOT NULL AND gps_lon IS NOT NULL ORDER BY id LIMIT 3000') as $g) {
+            $ids = $who[(int) $g['id']] ?? []; $hid = false; foreach ($ids as $id) { if (isset($h[$id])) { $hid = true; } }
+            if ($hid) { continue; }
+            $add('graves', 'cimetiere', (string) $g['cemetery_name'], (string) $g['city'], $g['gps_lat'], $g['gps_lon'], count($ids));
+        }
+    }
+    // 🎖 les monuments aux morts : le lieu de naissance de chaque « mort pour la France » de la base (le nombre de noms, jamais les noms)
+    $cols = array_column($pdo->query('PRAGMA table_info(persons)')->fetchAll(), 'name');
+    if (in_array('mort_pour_la_france', $cols, true)) {
+        $by = [];
+        $q = $pdo->query("SELECT e.person_id AS pid, pl.name, COALESCE(e.precise_lat, pl.latitude) AS lat, COALESCE(e.precise_lon, pl.longitude) AS lon FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN places pl ON pl.id=e.place_id
+            JOIN persons p ON p.id=e.person_id WHERE p.mort_pour_la_france IN ('yes','1','oui') AND t.gedcom_tag IN ('BIRT','CHR','BAPM') ORDER BY (t.gedcom_tag='BIRT') DESC, e.id");
+        $seen = [];
+        foreach ($q as $r) {
+            $pid = (int) $r['pid']; if (isset($seen[$pid]) || isset($h[$pid])) { continue; } $seen[$pid] = true;
+            if (!$ok($r['lat'], $r['lon'])) { continue; }
+            $k = round((float) $r['lat'], 4) . ',' . round((float) $r['lon'], 4);
+            $by[$k] ??= ['place' => (string) $r['name'], 'lat' => $r['lat'], 'lon' => $r['lon'], 'n' => 0];
+            $by[$k]['n']++;
+        }
+        foreach ($by as $m) { $add('monuments', 'monument', '', $m['place'], $m['lat'], $m['lon'], $m['n']); }
+    }
+    return ['rows' => $rows];
+}
+
 function diagram_lot17ter_data(PDO $pdo, string $what, array $q, bool $mask): array
 {
     $root = (int) ($q['root'] ?? 0); $gens = max(1, min(6, (int) ($q['gens'] ?? 4) ?: 4));
@@ -231,5 +283,6 @@ function diagram_lot17ter_data(PDO $pdo, string $what, array $q, bool $mask): ar
         'careers' => dl17t_careers($pdo, $root, $gens, $mask),
         'blended' => dl17t_blended($pdo, $root, $mask),
         'weather' => dl17t_weather($pdo, $root, $gens, $mask),
+        'tourvisit' => dl17t_tourvisit($pdo),
     };
 }

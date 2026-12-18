@@ -1338,7 +1338,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=248"></script>
+<script src="assets/js/app-i18n.js?v=249"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=16" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1346,7 +1346,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=773" defer></script>
+<script src="assets/js/app.js?v=776" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=14" defer></script>
 <script src="assets/js/app-visibilite.js?v=2" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
@@ -1513,7 +1513,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=31" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=477" defer></script>
+<script src="assets/js/heritage-more.js?v=481" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -1816,7 +1816,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-logigramme.js?v=4" defer></script><!-- 🔀 arbre de décision / logigramme, clé, couloirs, métro, arête de poisson, cycle, états, possibilités, mur d’enquête, 2×2, frise qui se divise, chemin critique -->
 <script src="assets/js/heritage-diagram-lot17.js?v=3" defer></script><!-- 📊 lot 17 : course de barres, bulles qui bougent, vie en semaines, rivière de vie, Marey, arbre décoratif, cercle des cousins, tableau des parentés, frise à deux étages, noms qui se ressemblent, jour × mois -->
 <script src="assets/js/heritage-diagram-lot17b.js?v=3" defer></script><!-- 📊 lot 17 bis : Pareto, Lorenz, UpSet, cube espace-temps, rose des départs, code-barres, conscrits, lignée directe, contradictions, mur des visages, matrice de nuages, pouvoir d’achat ; éventail par métier, carte en étoile, nuage en forme, berceau en cercles -->
-<script src="assets/js/heritage-diagram-lot17c.js?v=1" defer></script><!-- 📊 lot 17 ter (1) : le nom va-t-il s’éteindre, jour de la semaine × mois, durée d’une génération, strates, tournée de visites, « à ton âge », part d’ADN théorique, famille recomposée -->
+<script src="assets/js/heritage-diagram-lot17c.js?v=2" defer></script><!-- 📊 lot 17 ter (1) : le nom va-t-il s’éteindre, jour de la semaine × mois, durée d’une génération, strates, tournée de visites, « à ton âge », part d’ADN théorique, famille recomposée -->
 <script src="assets/js/heritage-diagram-lot17d.js?v=2" defer></script><!-- 📊 lot 17 ter (2) : carrière en escalier, maisonnée au recensement, terres de la famille, dots comparées, constellation des ancêtres, météo des naissances, cernes d’une vie, vies alignées par âge -->
 <script src="assets/js/heritage-diagram-nouveaux5.js?v=3" defer></script><!-- 📊 douze de plus : arbre papillon, arbre en H, ancêtres face aux guerres, face à la moyenne, âges arrondis, filiations particulières, histoire d’une maison, voisins, parcours militaire, écoles et diplômes, départs à l’étranger, tableau périodique -->
 <script src="assets/js/heritage-diagram-pousses.js?v=3" defer></script><!-- 🌱 dix-huit de plus : rose des vents, climatogramme, bandes du climat, spirale des températures, soleil sur l’année, calendrier des lunes, carte façon Minard, fils de vies, courbe annotée, réseau en ruche, liens en faisceaux, Euler à la bonne taille, carte de chaleur triée, courbes de densité, incertitude en dégradé, tableau à mini-courbes, mosaïque de Voronoï, étoiles de comparaison -->
@@ -1830,6 +1830,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-artist.js?v=19" defer></script>
 <script src="assets/js/heritage-artist-fields.js?v=14" defer></script>
 <script src="assets/js/heritage-artist-panel.js?v=16" defer></script>
+<script src="assets/js/heritage-tournee-animee.js?v=1" defer></script><!-- 🚗 « ▶ Rejouer la tournée » : diagramme « Tournée animée » et Carte → 🧭 Outils (docs/design/tournee-animee.html) -->
 <script src="assets/js/heritage-artist-music.js?v=12" defer></script>
 <script src="assets/js/heritage-artist-art.js?v=11" defer></script>
 <script src="assets/js/heritage-artist-books.js?v=11" defer></script>

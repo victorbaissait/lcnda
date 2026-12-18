@@ -4,7 +4,8 @@
  *  ⏳ genlength   — Durée d'une génération : l'âge du père et de la mère à la naissance de l'enfant de la lignée, siècle par siècle ;
  *  🪨 strata      — Strates des générations : une couche par génération, épaisse comme son nombre d'ancêtres, colorée par lieu ou métier ;
  *  🚗 tour        — Tournée de visites (mairies, archives, cimetières) : le plus court chemin calculé sur l'ordinateur, à vol d'oiseau
- *                   (plus proche voisin puis 2-opt), sans aucun service d'itinéraire, et la liste à imprimer ;
+ *                   (plus proche voisin puis 2-opt), sans aucun service d'itinéraire, et la liste à imprimer ; le même calcul pas à pas
+ *                   (tourSteps) sert à « ▶ Rejouer la tournée » (🚗 Tournée animée, heritage-tournee-animee.js) ;
  *  🎂 atage       — « À ton âge… » : ce que vivait chaque ancêtre au même âge que toi (ou l'âge choisi) ;
  *  🧬 dnashare    — Part d'ADN théorique de chaque ancêtre (1/2, 1/4, 1/8…) en rectangles — l'hérédité réelle varie ;
  *  👪 blended     — Famille recomposée : remariages, demi-frères et demi-sœurs, beaux-parents.
@@ -215,17 +216,23 @@
     /** la longueur (km) d'un parcours (ordre d'indices), retour au départ si round */
     const tourLen = (order, pts, round) => { let s = 0; for (let i = 1; i < order.length; i++) s += km(pts[order[i - 1]], pts[order[i]]); if (round && order.length > 2) s += km(pts[order.at(-1)], pts[order[0]]); return s; };
     /** le plus court chemin (à vol d'oiseau) : plus proche voisin depuis start, puis 2-opt ; pts = [[lat, lon]] → {order, km} */
-    function tour(pts, {start = 0, round = true} = {}) {
+    function tour(pts, opts = {}) { const g = tourSteps(pts, opts); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
+    /** ▶ le même calcul, pas à pas (🚗 Tournée animée, heritage-tournee-animee.js : des milliers d'étapes sans figer l'écran) :
+     *  un générateur qui rend la main de temps en temps (yield = avancement de 0 à 1) et finit par {order, km} ;
+     *  dist : la distance comparée (km par défaut) ; budget : le temps donné au 2-opt (ms ; sans limite par défaut) */
+    function* tourSteps(pts, {start = 0, round = true, dist = km, budget = Infinity} = {}) {
         const n = pts.length; if (!n) return {order: [], km: 0}; start = clamp(Math.round(start), 0, n - 1);
         const left = new Set(pts.map((_, i) => i)), order = [start]; left.delete(start);
-        while (left.size) { const last = pts[order.at(-1)]; let best = -1, bd = Infinity; left.forEach(i => { const d = km(last, pts[i]); if (d < bd) { bd = d; best = i; } }); order.push(best); left.delete(best); }
+        while (left.size) { const last = pts[order.at(-1)]; let best = -1, bd = Infinity; left.forEach(i => { const d = dist(last, pts[i]); if (d < bd) { bd = d; best = i; } }); order.push(best); left.delete(best); if (!(order.length & 31)) yield order.length / n * .3; }
         // 2-opt : on retourne un morceau du parcours tant que ça raccourcit (le départ reste en tête)
-        let better = true, guard = 0;
-        while (better && guard++ < 200) { better = false;
-            for (let i = 1; i < n - 1; i++) for (let j = i + 1; j < n; j++) {
-                const a = pts[order[i - 1]], b = pts[order[i]], c = pts[order[j]], d = j + 1 < n ? pts[order[j + 1]] : round ? pts[order[0]] : null;
-                const before = km(a, b) + (d ? km(c, d) : 0), after = km(a, c) + (d ? km(b, d) : 0);
-                if (after < before - 1e-9) { order.splice(i, j - i + 1, ...order.slice(i, j + 1).reverse()); better = true; } } }
+        let better = true, guard = 0; const t0 = Date.now();
+        pass: while (better && guard++ < 200) { better = false;
+            for (let i = 1; i < n - 1; i++) {
+                for (let j = i + 1; j < n; j++) {
+                    const a = pts[order[i - 1]], b = pts[order[i]], c = pts[order[j]], d = j + 1 < n ? pts[order[j + 1]] : round ? pts[order[0]] : null;
+                    const before = dist(a, b) + (d ? dist(c, d) : 0), after = dist(a, c) + (d ? dist(b, d) : 0);
+                    if (after < before - 1e-9) { order.splice(i, j - i + 1, ...order.slice(i, j + 1).reverse()); better = true; } }
+                if (!(i & 15) && n > 64) { if (Date.now() - t0 > budget) break pass; yield .3 + .7 * Math.min(.99, budget < Infinity ? (Date.now() - t0) / budget : i / n); } } }
         return {order, km: tourLen(order, pts, round)};
     }
     const VISIT = {mairie: ['🏛', '#4e79a7', 'Mairie'], archives: ['📚', '#9c755f', 'Archives'], cimetiere: ['🪦', '#59a14f', 'Cimetière'], eglise: ['🔔', '#b07aa1', 'Église'], autre: ['📍', '#f28e2b', 'Autre']};
@@ -478,5 +485,5 @@
         {rx: /recompos|demi[- ](freres?|soeurs?)|beaux?[- ]parents?|belle[- ]mere|beau[- ]pere|remariages?/, kind: 'blended', first: true, reason: 'Une famille recomposée : remariages, demi-frères, beaux-parents.'},
     ];
     ext.diagramAssistantWords = [...WORDS.filter(w => w.first), ...(ext.diagramAssistantWords || []), ...WORDS.filter(w => !w.first)];
-    ext.diagramLot17c = {KINDS: Object.keys(NEW), nameEnd, weekdayOf, genLength, tour, tourLen, dnaShare, relations, visitOf, apiGet};
+    ext.diagramLot17c = {KINDS: Object.keys(NEW), nameEnd, weekdayOf, genLength, tour, tourSteps, tourLen, VISIT, sampleTour, dnaShare, relations, visitOf, apiGet};
 })();

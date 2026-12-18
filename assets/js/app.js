@@ -380,6 +380,7 @@
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
         'genealogie-colis', // 📦 Colis : taille des parts, réglages, brouillon (app-colis.js ; jamais le mot de passe)
         'genealogie-corbeille-sorte', // 🗑 Corbeille commune : la sorte choisie dans le filtre (app-corbeille.js)
+        'genealogie-tournee-animee', // 🚗 « ▶ Rejouer la tournée » : lieux choisis, vitesse, heures par jour, essence, couleur du trait (heritage-tournee-animee.js)
         'genealogie-convertir', // 🔄 Convertir, compresser : réglages avancés ouverts ou non, l’original, le dernier choix par sorte de fichier (app-convertir.js)
         'genealogie-outils-b', // 🧰 Petits outils, lot B : réglages du QR code, de la palette, du compte à rebours, de la transcription (app-outils-b*.js)
         'genealogie-ranger-mail', // 📧 Ranger un mail reçu : la messagerie choisie dans « Comment faire avec ma messagerie » (app-ranger-mail.js)

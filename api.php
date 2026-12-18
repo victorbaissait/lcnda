@@ -1335,6 +1335,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-visibilite-raisons', // 🙈 les raisons proposées pour masquer une image (assets/js/app-visibilite.js)
         'genealogie-meteo', // 🌦 Météo d’autrefois
         'genealogie-corbeille-sorte', // 🗑 Corbeille commune : la sorte choisie dans le filtre (assets/js/app-corbeille.js)
+        'genealogie-tournee-animee', // 🚗 « ▶ Rejouer la tournée » : lieux choisis, vitesse, heures par jour, essence, couleur du trait (assets/js/heritage-tournee-animee.js)
         'genealogie-convertir', // 🔄 Convertir, compresser (assets/js/app-convertir.js)
         'genealogie-outils-b', // 🧰 Petits outils, lot B : QR code, palette, compte à rebours, transcription (assets/js/app-outils-b*.js)
         'genealogie-ranger-mail', // 📧 Ranger un mail reçu : la messagerie choisie pour le tuto (assets/js/app-ranger-mail.js)

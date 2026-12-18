@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1124 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1128 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -2389,6 +2389,22 @@ Map → “🗺 My maps” → “＋ New map”: give it a name, tick the first
 ### How do I run time on one of my maps, and share it?
 
 At the top of one of my maps: ▶ runs through the years (everything up to the year, or a window of N years: ⚙️ Layers → “Time”), the slider chooses a year, “All” brings back all the years. “⤓ Export ▾”: image or PDF, GeoJSON, KML; 🖨 prints it; “⋯” puts it on the dashboard, in a layout book or tells you where to find it in My website (“🗺 One of my maps” block). What leaves the app never shows a living person or a confidential record. “💾 Share the definition” gives a file with the settings only (layers, filters, styles), never the data.
+
+### How do I replay my ancestors’ tour on the map, like in road-trip videos?
+
+Map → “🧭 Tools ▾” → “🚗 Replay the tour…”: a red route goes through every place in the shortest order and draws itself step by step, with a dashboard (kilometres, stop n / N, next place, days and hours on the road, ancestors born at each place, fuel cost). ▶ and ⏸ start and stop, ⏮ starts again, the slider moves by hand, and the speed goes from ×0.5 to ×8. It is also in Diagrams → “＋ New” → Places group → “🚗 Animated tour”, and the “▶ Replay the tour” button under the “🚗 Visiting tour”. If the computer asks to “Reduce motion”, nothing starts by itself: press ▶.
+
+### Which places can go into the animated tour?
+
+In “Which places to visit?”: all the ancestors’ villages, the places of a single branch (father’s side, mother’s side or one grandparent), the town halls and archives marked “to visit” in a 🚗 Field trip, the family cemeteries (🪦 Graves with a GPS position, or burial places), the war memorials naming an ancestor who “died for France”, or your own list (the stops of “🚗 Plan a genealogy trip…”). A living person or a confidential record is never used. In “⚙️ Advanced settings ▸”: the start (first place, my home or the family’s cradle), the return, the speed, driving hours per day, the stop at each place, consumption, price per litre, km or miles and the line colour.
+
+### How do I export the animated tour as a GIF or a video?
+
+Under the tour map: “🎞 Export as GIF” (plays everywhere, but heavier and with fewer colours), “🎬 Export as video (WebM)” (light and sharp; if the browser can’t make one, a message suggests the GIF), “🖨 Print the list” (the itinerary in order) and “📐 Improve in the layout workshop” (title, text and photos around a still image). In Diagrams, the “🚗 Animated tour” also exports like the other drawings.
+
+### Why does the animated tour count kilometres “as the crow flies”?
+
+The route is computed on the computer, without any online service: nothing about your family goes onto the Internet. Distances are therefore straight lines between places; by road, real distances are often 20 to 40% longer. Driving time and fuel cost follow your settings (average speed, hours per day, consumption, price per litre): it is an estimate for dreaming and planning, not a GPS.
 
 ### How do I find my ancestors in the 1836 to 1936 censuses (SocFace)?
 

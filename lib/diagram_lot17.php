@@ -231,7 +231,7 @@ function diagram_lot17_data(PDO $pdo, array $q): array
 {
     $q = array_map(static fn($v) => is_scalar($v) ? (string) $v : '', $q);
     $what = (string) ($q['what'] ?? '');
-    if (in_array($what, ['dates', 'households', 'deeds', 'dowries', 'careers', 'blended', 'weather'], true)) { // 📊 lot 17 ter (lib/diagram_lot17ter.php)
+    if (in_array($what, ['dates', 'households', 'deeds', 'dowries', 'careers', 'blended', 'weather', 'tourvisit'], true)) { // 📊 lot 17 ter (lib/diagram_lot17ter.php) ; 🚗 tourvisit : les lieux de « ▶ Rejouer la tournée »
         foreach (['root', 'gens'] as $k) { if (($q[$k] ?? '') !== '' && !preg_match('/^\d{1,9}$/', $q[$k])) { throw new LcndaBadInput('Valeur incorrecte : ' . $k . '.'); } }
         if (($q['which'] ?? '') !== '' && !in_array($q['which'], ['marr', 'bapt', 'birt'], true)) { throw new LcndaBadInput('Valeur incorrecte : which.'); }
         require_once __DIR__ . '/diagram_lot17ter.php';

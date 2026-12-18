@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1124 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1128 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2389,6 +2389,22 @@ Carte → « 🗺 Mes cartes » → « ＋ Nouvelle carte » : donne un nom, coc
 ### Comment faire défiler le temps sur une de mes cartes, et la partager ?
 
 En haut d’une de mes cartes : ▶ fait défiler les années (tout jusqu’à l’année, ou une fenêtre de N ans : ⚙️ Couches → « Le temps »), le curseur choisit une année, « Tout » remet toutes les années. « ⤓ Exporter ▾ » : image ou PDF, GeoJSON, KML ; 🖨 l’imprime ; « ⋯ » la met dans le tableau de bord, dans un livre de la mise en page ou te dit où la trouver dans Mon site web (bloc « 🗺 Une de mes cartes »). Ce qui sort de l’app ne montre jamais de personne vivante ni de fiche confidentielle. « 💾 Partager la définition » donne un fichier avec les réglages seulement (couches, filtres, styles), jamais les données.
+
+### Comment rejouer la tournée de mes ancêtres sur la carte, comme dans les vidéos de road trip ?
+
+Carte → « 🧭 Outils ▾ » → « 🚗 Rejouer la tournée… » : un trajet rouge passe par tous les lieux dans l’ordre le plus court et se dessine étape par étape, avec un tableau de bord (kilomètres, étape n / N, prochain lieu, jours et heures de route, ancêtres nés à chaque lieu, prix de l’essence). ▶ et ⏸ lancent et arrêtent, ⏮ recommence, le curseur avance à la main, et la vitesse va de ×0,5 à ×8. On la trouve aussi dans Diagrammes → « ＋ Nouveau » → groupe Lieux → « 🚗 Tournée animée », et le bouton « ▶ Rejouer la tournée » sous la « 🚗 Tournée de visites ». Si « Réduire les animations » est demandé à l’ordinateur, rien ne part tout seul : appuie sur ▶.
+
+### Quels lieux peut-on mettre dans la tournée animée ?
+
+Dans « Quels lieux visiter ? » : tous les villages des ancêtres, les lieux d’une seule branche (côté du père, de la mère ou d’un grand-parent), les mairies et archives notées « à visiter » dans une 🚗 Sortie sur le terrain, les cimetières de la famille (🪦 Tombes avec position GPS ou lieux d’inhumation), les monuments aux morts où figure un ancêtre « mort pour la France », ou ta liste à moi (les étapes de « 🚗 Préparer un voyage généalogique… »). Une personne vivante ou une fiche confidentielle n’est jamais prise. Dans « ⚙️ Réglages avancés ▸ » : le départ (premier lieu, chez moi ou berceau de la famille), le retour, la vitesse, les heures de route par jour, l’arrêt à chaque lieu, la consommation, le prix du litre, km ou miles et la couleur du trait.
+
+### Comment exporter la tournée animée en GIF ou en vidéo ?
+
+Sous la carte de la tournée : « 🎞 Exporter en GIF » (se lit partout, mais plus lourd et avec moins de couleurs), « 🎬 Exporter en vidéo (WebM) » (léger et net ; si le navigateur ne sait pas en faire, un message propose le GIF), « 🖨 Imprimer la liste » (la feuille de route dans l’ordre) et « 📐 Améliorer dans l’atelier de mise en page » (titre, textes et photos autour d’une image fixe). Dans Diagrammes, la « 🚗 Tournée animée » s’exporte aussi comme les autres dessins.
+
+### Pourquoi la tournée animée compte-t-elle les kilomètres « à vol d’oiseau » ?
+
+Le trajet est calculé sur l’ordinateur, sans aucun service en ligne : rien de ta famille ne part sur Internet. Les distances sont donc en ligne droite entre les lieux ; par la route, les kilomètres réels sont souvent 20 à 40 % plus longs. Le temps de route et le prix de l’essence suivent tes réglages (vitesse moyenne, heures par jour, consommation, prix du litre) : c’est une estimation pour rêver et préparer, pas un GPS.
 
 ### Comment trouver mes ancêtres dans les recensements de 1836 à 1936 (SocFace) ?
 

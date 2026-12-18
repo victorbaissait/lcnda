@@ -1,0 +1,166 @@
+<title>Tournée animée</title>
+<meta name="claude:search" content="Maquette d'une tournée animée pour une application de généalogie : un trajet passe par tous les villages des ancêtres et se dessine sur la carte, avec un tableau de bord (étape, kilomètres, jours de route, essence). Panneau de réglages simple et avancé, export en GIF ou vidéo. Ressemble aux vidéos de road trip sur carte.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:dark;--bg:#14161b;--card:#1d2028;--ink:#eef0f4;--mut:#a4abb8;--line:#000;--blue:#3d7bff;--red:#e2364b;--gold:#e0a63a;--green:#3fb37f;--map:#232733;--map2:#2b3040}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px,env(safe-area-inset-left,0px)) 48px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px}
+.box{background:var(--card);border:2px solid var(--line);box-shadow:5px 5px 0 var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.head b{font-size:16px}
+.stage{position:relative;background:var(--map)}
+svg{display:block;width:100%;height:auto}
+.dash{position:absolute;left:12px;top:12px;right:12px;max-width:460px;background:#fff;color:#1a1a1a;border:2px solid #000;display:grid;grid-template-columns:108px minmax(0,1fr);gap:10px;padding:10px;box-shadow:4px 4px 0 var(--blue)}
+.dash::before{content:"";position:absolute;top:-2px;left:42%;right:-2px;height:5px;background:var(--red)}
+.gauge text{font:700 17px system-ui}
+.k{font-size:10px;letter-spacing:.02em;color:#666}
+.big{font:700 28px/1 system-ui;color:var(--red)}
+.big small{font-size:13px;color:#555;font-weight:500}
+.row{display:flex;justify-content:space-between;gap:6px;font-size:12px;border-top:1px solid #ddd;padding-top:2px}
+.row span:last-child{font-weight:600;text-align:right}
+.or{color:#b7791f}.gr{color:#1f8a5b}
+@media(max-width:520px){.dash{grid-template-columns:78px minmax(0,1fr);gap:6px;padding:7px}.gauge text{font-size:13px}.big{font-size:21px}.row{font-size:11px}.dash .hide-s{display:none}}
+.ctl{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:2px solid var(--line);flex-wrap:wrap}
+button,select,input[type=number]{font:inherit;font-size:15px;color:var(--ink);background:#2a2f3b;border:2px solid #000;border-radius:0;min-height:40px;padding:6px 10px;cursor:pointer}
+button:hover{background:#343a49}
+button.pri{background:var(--blue);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffd34d;outline-offset:1px}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--red)}
+.note{font-size:13px;color:var(--mut);padding:8px 12px;border-top:2px solid var(--line)}
+.side{padding:12px;display:grid;gap:12px}
+.side h2{font-size:16px;margin:0}
+label.opt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;align-items:start;cursor:pointer;padding:6px;border:2px solid transparent}
+label.opt:has(input:checked){border-color:#000;background:#262b37}
+label.opt input{margin-top:4px;accent-color:var(--blue)}
+.pc{font-size:12px;color:var(--mut);display:block}
+.pc .y{color:var(--green)}.pc .n{color:#ff8a8a}
+details{border-top:2px solid #000;padding-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.f input,.f select{width:100%}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#111;border:2px solid #000;box-shadow:4px 4px 0 var(--blue);padding:10px 14px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px)}
+.toast button{background:#fff;color:#111;min-height:34px}
+.legend{font-size:12px;color:var(--mut);padding:0 12px 10px}
+.tag{display:inline-block;border:2px solid #000;background:#262b37;padding:1px 6px;font-size:12px;margin:2px 4px 2px 0}
+.mock{font-size:12px;color:var(--mut);margin-top:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<h1>🚗 Rejouer la tournée</h1>
+<p class="sub">Diagrammes → « 🚗 Tournée de visites » → ▶ Rejouer. Le trajet se dessine sur la carte, étape par étape, avec le tableau de bord.</p>
+
+<div class="grid">
+<section class="box">
+  <div class="head"><b>Tous les villages des ancêtres de Jeanne MAZAUD</b><span class="tag">142 lieux</span></div>
+  <div class="stage">
+    <svg id="map" viewBox="0 0 800 620" role="img" aria-label="Carte de la tournée qui se dessine">
+      <rect width="800" height="620" fill="var(--map)"/>
+      <path d="M0 470 C120 430 210 520 330 500 S560 420 800 470 L800 620 L0 620Z" fill="#1b2a3a"/>
+      <path d="M90 60 C220 120 210 260 300 300 S480 330 560 420 640 560 700 620" fill="none" stroke="#2f5d86" stroke-width="5"/>
+      <path d="M0 210 L240 170 420 230 610 160 800 200 M260 0 L280 170 300 330 260 470 M560 0 L610 160 570 430" fill="none" stroke="#3a4152" stroke-width="2" stroke-dasharray="6 5"/>
+      <g id="dots"></g>
+      <path id="trail" fill="none" stroke="var(--red)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <g id="towns"></g>
+      <circle id="car" r="7" fill="#fff" stroke="var(--red)" stroke-width="3"/>
+    </svg>
+    <div class="dash" aria-live="off">
+      <svg class="gauge" viewBox="0 0 100 100" width="100%"><g id="ticks"></g><line id="needle" x1="50" y1="52" x2="82" y2="46" stroke="#111" stroke-width="2.5"/><circle cx="50" cy="52" r="4" fill="#fff" stroke="#111" stroke-width="2"/><text id="kmBig" x="50" y="90" text-anchor="middle">0</text></svg>
+      <div>
+        <div class="k">ÉTAPE</div>
+        <div class="big"><span id="step">0</span> <small>/ <span id="tot">142</span></small></div>
+        <div class="k" style="margin-top:4px">EN ROUTE VERS</div>
+        <div id="next" style="font-weight:600;font-size:14px">Valombre (Corrèze)</div>
+        <div class="row"><span>Sur la route</span><span id="days">0 jour · 0 h</span></div>
+        <div class="row hide-s"><span>Ancêtres nés ici</span><span id="anc">—</span></div>
+        <div class="row"><span>Essence · 1,85 €/L</span><span class="gr" id="fuel">0 €</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="ctl">
+    <button class="pri" id="play" aria-label="Lecture">▶</button>
+    <button id="restart" aria-label="Recommencer">⏮</button>
+    <input type="range" id="prog" min="0" max="1000" value="0" aria-label="Avancement">
+    <select id="spd" aria-label="Vitesse"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="3">×3</option><option value="8">×8</option></select>
+  </div>
+  <div class="note">↗ Trajet <b>à vol d'oiseau</b>, calculé sur l'ordinateur (aucun service en ligne). Les km réels par la route sont souvent 20 à 40 % plus longs. Fond : Plan IGN ↗ (Licence Ouverte).</div>
+  <div class="legend">Exemple fictif : familles MAZAUD, LACOMBE, DURAND, VALOMBRE. Personne vivante jamais nommée ; fiches confidentielles jamais prises.</div>
+</section>
+
+<aside class="box side">
+  <h2>Quels lieux visiter ?</h2>
+  <div role="radiogroup">
+    <label class="opt"><input type="radio" name="set" checked><span>🏡 Tous les villages des ancêtres<span class="pc"><span class="y">✓ toute la famille d'un coup</span> · <span class="n">✗ beaucoup d'étapes</span></span></span></label>
+    <label class="opt"><input type="radio" name="set"><span>🌿 Les lieux d'une branche<span class="pc"><span class="y">✓ tournée courte et parlante</span> · <span class="n">✗ choisir la branche</span></span></span></label>
+    <label class="opt"><input type="radio" name="set"><span>🏛 Mairies et archives à visiter<span class="pc"><span class="y">✓ prête pour de vraies recherches</span> · <span class="n">✗ seulement les lieux notés « à visiter »</span></span></span></label>
+    <label class="opt"><input type="radio" name="set"><span>🪦 Cimetières de la famille<span class="pc"><span class="y">✓ pour une Toussaint en famille</span> · <span class="n">✗ il faut les tombes renseignées</span></span></span></label>
+    <label class="opt"><input type="radio" name="set"><span>🎖 Monuments aux morts où figure un ancêtre<span class="pc"><span class="y">✓ belle sortie du 11 Novembre</span> · <span class="n">✗ seulement ceux relevés</span></span></span></label>
+    <label class="opt"><input type="radio" name="set"><span>✍️ Ma liste à moi<span class="pc"><span class="y">✓ n'importe quels lieux</span> · <span class="n">✗ à remplir à la main</span></span></span></label>
+  </div>
+
+  <details>
+    <summary>⚙️ Réglages avancés ▸</summary>
+    <div class="f"><span>Départ</span><select><option>Chez moi</option><option>Le premier lieu</option><option>Le berceau de la famille</option></select></div>
+    <div class="f"><span>Revenir au départ</span><select><option>Oui</option><option>Non</option></select></div>
+    <div class="f"><span>Vitesse moyenne (km/h)</span><input type="number" value="60" min="5" max="130"></div>
+    <div class="f"><span>Heures de route par jour</span><input type="number" value="8" min="1" max="16"></div>
+    <div class="f"><span>Arrêt à chaque lieu (min)</span><input type="number" value="20" min="0" max="240"></div>
+    <div class="f"><span>Consommation (L/100 km)</span><input type="number" value="6.5" step="0.1"></div>
+    <div class="f"><span>Prix du litre (€)</span><input type="number" value="1.85" step="0.01"></div>
+    <div class="f"><span>Compteur en</span><select><option>km</option><option>miles</option></select></div>
+    <div class="f"><span>Montrer pour chaque lieu</span><select><option>Ancêtres nés ici</option><option>Années de présence</option><option>Rien</option></select></div>
+    <div class="f"><span>Couleur du trait</span><select><option>Rouge</option><option>Couleur de la branche</option><option>Par génération</option></select></div>
+    <p class="pc">Couleurs réglables avec le sélecteur de couleurs de l'app. Jusqu'à plusieurs milliers d'étapes : le calcul se fait en arrière-plan, avec une barre d'avancement.</p>
+  </details>
+
+  <div class="acts">
+    <button>🎞 Exporter en GIF</button>
+    <button>🎬 Exporter en vidéo (WebM)</button>
+    <button>🖨 Imprimer la liste</button>
+    <button>📐 Améliorer dans l'atelier de mise en page</button>
+  </div>
+  <p class="pc"><span class="y">✓ GIF : se lit partout</span> · <span class="n">✗ lourd, couleurs limitées</span><br><span class="y">✓ WebM : léger et net, format libre</span> · <span class="n">✗ quelques vieux téléphones ne le lisent pas</span></p>
+</aside>
+</div>
+<p class="mock">Maquette : les lieux et les chiffres sont des exemples.</p>
+</div>
+
+<script>
+{
+const N=142,W=800,H=620;let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const names=['Valombre','Saint-Priest','Lacombe-Haute','Chamberet','Treignac','Meymac','Bugeat','Sornac','Peyrelevade','Eygurande','Ussel','Neuvic','Égletons','Corrèze','Seilhac','Uzerche','Vigeois','Lubersac','Pompadour','Allassac','Donzenac','Objat','Juillac','Ayen','Brive','Turenne','Meyssac','Beaulieu','Argentat','Servières'];
+const P=[];while(P.length<N){const x=40+rnd()*720,y=60+rnd()*400+(rnd()<.3?rnd()*90:0);if(y<480)P.push({x,y,n:names[P.length%names.length]+(P.length>=names.length?' '+(1+Math.floor(P.length/names.length)):''),a:1+Math.floor(rnd()*4)});}
+const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+let o=[0],u=new Set([0]);while(o.length<N){const l=P[o[o.length-1]];let bi=-1,bd=1e9;for(let i=0;i<N;i++)if(!u.has(i)){const dd=d(l,P[i]);if(dd<bd){bd=dd;bi=i}}o.push(bi);u.add(bi)}
+for(let k=0,imp=true;k<30&&imp;k++){imp=false;for(let i=1;i<N-1;i++)for(let j=i+1;j<N;j++){const a=P[o[i-1]],b=P[o[i]],c=P[o[j]],e=P[o[(j+1)%N]];if(d(a,c)+d(b,e)<d(a,b)+d(c,e)-1e-6){o.splice(i,j-i+1,...o.slice(i,j+1).reverse());imp=true}}}
+o.push(0);const R=o.map(i=>P[i]);const KM=0.62;
+const cum=[0];for(let i=1;i<R.length;i++)cum.push(cum[i-1]+d(R[i-1],R[i])*KM);const TOT=cum[cum.length-1];
+const ns='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+$('dots').innerHTML=P.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6" fill="#8b93a6"/>`).join('');
+$('towns').innerHTML=R.slice(0,-1).filter((_,i)=>i%12==0).map(p=>`<text x="${(p.x+6).toFixed(0)}" y="${(p.y-5).toFixed(0)}" fill="#c9cfdb" font-size="12" font-family="system-ui">${p.n}</text>`).join('');
+$('tot').textContent=N;
+let ticks='';for(let i=0;i<=40;i++){const a=Math.PI*(0.75+1.5*i/40),r1=40,r2=i%5?35:31;ticks+=`<line x1="${50+r1*Math.cos(a)}" y1="${52+r1*Math.sin(a)}" x2="${50+r2*Math.cos(a)}" y2="${52+r2*Math.sin(a)}" stroke="#e2364b" stroke-width="2"/>`}$('ticks').innerHTML=ticks;
+const fmt=n=>Math.round(n).toLocaleString('fr-FR');
+let t=0,play=false,last=0;
+function draw(){const L=t*TOT;let i=1;while(i<cum.length-1&&cum[i]<L)i++;const f=Math.max(0,Math.min(1,(L-cum[i-1])/(cum[i]-cum[i-1]||1)));
+ const pts=R.slice(0,i).map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1));const cx=R[i-1].x+(R[i].x-R[i-1].x)*f,cy=R[i-1].y+(R[i].y-R[i-1].y)*f;pts.push(cx.toFixed(1)+' '+cy.toFixed(1));
+ $('trail').setAttribute('d','M'+pts.join(' L'));$('car').setAttribute('cx',cx);$('car').setAttribute('cy',cy);
+ const step=t>=1?N:i-1;$('step').textContent=fmt(step);$('kmBig').textContent=fmt(L);
+ const hrs=L/60+step*20/60,days=Math.floor(hrs/8),h=Math.round(hrs-days*8);$('days').textContent=`${days} jour${days>1?'s':''} · ${h} h`;
+ $('fuel').textContent=fmt(L*6.5/100*1.85)+' €';$('next').textContent=t>=1?'Arrivé ! Retour à Valombre':R[i].n+' (Corrèze)';$('anc').textContent=t>=1?'—':R[i].a+' ancêtre'+(R[i].a>1?'s':'');
+ const a=Math.PI*(0.75+1.5*Math.min(1,0.35+0.5*Math.abs(Math.sin(L/7))));$('needle').setAttribute('x2',50+32*Math.cos(a));$('needle').setAttribute('y2',52+32*Math.sin(a));
+ $('prog').value=Math.round(t*1000)}
+function loop(ts){if(!play)return;const dt=last?ts-last:0;last=ts;t=Math.min(1,t+dt/24000*(+$('spd').value));draw();if(t>=1){play=false;$('play').textContent='▶';return}requestAnimationFrame(loop)}
+$('play').onclick=()=>{if(t>=1)t=0;play=!play;$('play').textContent=play?'⏸':'▶';last=0;if(play)requestAnimationFrame(loop)};
+$('restart').onclick=()=>{t=0;draw()};
+$('prog').oninput=e=>{t=e.target.value/1000;draw()};
+t=0.42;draw();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){play=true;$('play').textContent='⏸';requestAnimationFrame(loop)}
+}
+</script>
