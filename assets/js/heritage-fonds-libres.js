@@ -34,6 +34,14 @@
     // 🌍 fonds du monde ajoutés le 2026-12-18 : leurs zones (le centre de la tuile doit y être, sinon le fond de secours)
     const CH = [5.9, 45.75, 10.55, 47.85], NO = [4.0, 57.9, 31.5, 71.3], JP = [122.9, 20.4, 154.0, 45.6], CAT = [-0.2, 40.45, 3.4, 42.9], US = [-171, 18, -65, 72];
     const PARIS_EM10 = [1.8, 48.38, 2.8, 49.52];
+    // 🌍 ajoutés ensuite (le 2026-12-18, deuxième passage) : Pays-Bas, Allemagne, mers d'Europe (zone du modèle EMODnet)
+    const NL = [3.2, 50.7, 7.3, 53.6], DE = [5.8, 47.2, 15.1, 55.1], EMOD = [-36, 15, 43, 85];
+    // essais du 2026-12-18 (services ouverts au bac à sable) : Andalousie, Europe (CORINE), Afrique (Digital Earth Africa)
+    const ANDA = [-7.6, 35.9, -1.6, 38.8], EUR = [-32, 27, 45, 72], AFR = [-26, -36, 64, 38];
+    /** le numéro de zoom sur deux chiffres (« 06 »), comme les TileMatrix de PDOK et de basemap.de dans leur GetCapabilities */
+    const p2 = z => String(z).padStart(2, '0');
+    /** une image WMS 1.3.0 de 256 px en EPSG:3857 pour la tuile z/x/y */
+    const wms13 = (base, layers, fmt, z, x, y, extra = '') => `${base}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${layers}&STYLES=${extra}&CRS=EPSG:3857&BBOX=${bbox3857(z, x, y)}&WIDTH=256&HEIGHT=256&FORMAT=${fmt}`;
     /** une couche à superposer : vide hors de sa zone ou de ses zooms */
     const ov = (ok, url) => (ok ? url : BLANK);
 
@@ -49,6 +57,14 @@
         source: 'https://apps.nationalmap.gov/services/', sourceLabel: 'The National Map — services'};
     const GSI = {attrUrl: 'https://maps.gsi.go.jp/development/ichiran.html', licence: 'Conditions du GSI (国土地理院コンテンツ利用規約) : affichage en direct libre, en citant la source',
         licenceUrl: 'https://www.gsi.go.jp/LAW/2930-qa.html', source: 'https://maps.gsi.go.jp/development/ichiran.html', sourceLabel: 'maps.gsi.go.jp — 地理院タイル一覧'};
+    // deuxième passage du 2026-12-18 : adresses lues dans la documentation officielle publiée par chaque service sur GitHub
+    // (PDOK/nlmaps, gsi-cyberjapan/gsimaps, nasa-gibs/gibs-web-examples et gibs-api-docs, EMODnet/Web-Service-Documentation)
+    // ou sur sa page officielle (basemap.de, basemap.at) ; licences d'après data.overheid.nl, basemap.de, EMODnet
+    const PDOK = {attrUrl: 'https://www.kadaster.nl/', licence: 'CC BY 4.0 (Kadaster, open data des Pays-Bas)', licenceUrl: 'https://data.overheid.nl/dataset/48457-brt-achtergrondkaart',
+        source: 'https://service.pdok.nl/kadaster/brt-achtergrondkaart/wmts/v2_0?request=GetCapabilities&service=WMTS', sourceLabel: 'PDOK — GetCapabilities du service (et PDOK/nlmaps)'};
+    const BMDE = {attrUrl: 'https://basemap.de/en/web_raster/', licence: 'CC BY 4.0 (GeoBasis-DE / BKG, basemap.de)', licenceUrl: 'https://sgx.geodatenzentrum.de/public/gdz/lizenz/deu/nutzungsbedingungen_basemapde.pdf',
+        source: 'https://basemap.de/en/web_raster/', sourceLabel: 'basemap.de — web raster'};
+    const GSI_OLD = {source: 'https://github.com/gsi-cyberjapan/gsimaps/blob/master/layers_txt/layers1.txt', sourceLabel: 'GSI — liste officielle des couches (gsimaps, 年代別の写真)'};
     const FONDS = [
         {key: 'ign_relief', cat: 'calques', label: 'Relief ombré (IGN, à superposer)', overlay: true, where: 'France et outre-mer', preview: [45.9, 6.9, 10],
             url: (z, x, y) => z > 15 ? BLANK : geopf('ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW', 'estompage_grayscale', 'PM_0_15', 'image/png', z, x, y),
@@ -113,51 +129,177 @@
             url: (z, x, y) => ov(z >= 6 && z <= 16, geopf('IGNF_FORETS-ANCIENNES', 'normal', 'PM_6_16', 'image/png', z, x, y)),
             attr: '© IGN — Géoplateforme, BD FORÊTS ANCIENNES · Licence Ouverte 2.0', ...LO, source: 'https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-FORETS-ANCIENNES', sourceLabel: 'cartes.gouv.fr — Forêts anciennes'},
         // Suisse : adresse XYZ de docs.geo.admin.ch (« 1.0.0/{couche}/{style}/{temps}/3857/{z}/{x}/{y}.{ext} », jpeg pour swissimage et pixelkarte-*)
-        {key: 'swisstopo_image', cat: 'libres_ch', label: 'SWISSIMAGE — photos aériennes (Suisse, swisstopo)', where: 'Suisse', preview: [46.95, 7.45, 13], read: '2026-12-18', tested: false,
+        {key: 'swisstopo_image', cat: 'libres_ch', label: 'SWISSIMAGE — photos aériennes (Suisse, swisstopo)', where: 'Suisse', preview: [46.95, 7.45, 13], read: '2026-12-18', tested: true,
             url: (z, x, y) => z < 8 || z > 20 || !inBox(x, y, z, CH) ? '' : `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/${z}/${x}/${y}.jpeg`,
             attr: '© swisstopo', ...SWISS},
-        {key: 'swisstopo_gris', cat: 'libres_ch', label: 'Carte nationale en gris (Suisse, swisstopo)', where: 'Suisse', preview: [46.95, 7.45, 11], read: '2026-12-18', tested: false,
+        {key: 'swisstopo_gris', cat: 'libres_ch', label: 'Carte nationale en gris (Suisse, swisstopo)', where: 'Suisse', preview: [46.95, 7.45, 11], read: '2026-12-18', tested: true,
             url: (z, x, y) => z < 8 || z > 17 || !inBox(x, y, z, CH) ? '' : `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/${z}/${x}/${y}.jpeg`,
             attr: '© swisstopo', ...SWISS},
         // Autriche : même service que « basemap.at » (couche bmapgrau du GetCapabilities de mapsneu.wien.gv.at)
-        {key: 'basemap_at_gris', cat: 'libres_europe', label: 'basemap.at en gris (Autriche)', where: 'Autriche', preview: [48.21, 16.37, 12], read: '2026-12-18', tested: false,
+        {key: 'basemap_at_gris', cat: 'libres_europe', label: 'basemap.at en gris (Autriche)', where: 'Autriche', preview: [48.21, 16.37, 12], read: '2026-12-18', tested: true,
             url: (z, x, y) => z > 19 || !inBox(x, y, z, AT) ? '' : `https://mapsneu.wien.gv.at/basemap/bmapgrau/normal/google3857/${z}/${y}/${x}.png`,
             attr: 'Datenquelle : basemap.at (CC BY 4.0)', attrUrl: 'https://basemap.at/', licence: 'CC BY 4.0 (Open Government Data Österreich)', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/deed.fr',
             source: 'https://basemap.at/', sourceLabel: 'basemap.at'},
         // Catalogne : exemple d'adresse REST du « Base Map Service » de l'ICGC (…/topografic/MON3857NW/12/2079/1518.png = z/x/y)
-        {key: 'icgc_topo', cat: 'libres_europe', label: 'Carte topographique de Catalogne (ICGC)', where: 'Catalogne', preview: [41.39, 2.17, 12], read: '2026-12-18', tested: false,
+        {key: 'icgc_topo', cat: 'libres_europe', label: 'Carte topographique de Catalogne (ICGC)', where: 'Catalogne', preview: [41.39, 2.17, 12], read: '2026-12-18', tested: true,
             url: (z, x, y) => z > 18 || !inBox(x, y, z, CAT) ? '' : `https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic/MON3857NW/${z}/${x}/${y}.png`,
             attr: '© Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0 · hors de Catalogne : © OpenMapTiles © contributeurs OpenStreetMap (ODbL)',
             licence: 'CC BY 4.0 (ICGC, en Catalogne) ; hors de Catalogne : ODbL (OpenStreetMap)', licenceUrl: 'https://www.icgc.cat/en/Geoinformation-and-Maps/Base-Map-Service',
             source: 'https://www.icgc.cat/en/Geoinformation-and-Maps/Base-Map-Service', sourceLabel: 'icgc.cat — Base Map Service'},
         // Norvège : adresse du guide officiel « Innbygging av kart » de Kartverket (le service doit être remplacé vers janvier 2027)
-        {key: 'kartverket_topo', cat: 'libres_no', label: 'Carte topographique de Norvège (Kartverket)', where: 'Norvège', preview: [59.91, 10.75, 11], read: '2026-12-18', tested: false,
+        {key: 'kartverket_topo', cat: 'libres_no', label: 'Carte topographique de Norvège (Kartverket)', where: 'Norvège', preview: [59.91, 10.75, 11], read: '2026-12-18', tested: true,
             url: (z, x, y) => z > 18 || !inBox(x, y, z, NO) ? '' : `https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/${z}/${y}/${x}.png`,
             attr: '© Kartverket (CC BY 4.0)', ...KARTVERKET},
-        {key: 'kartverket_gris', cat: 'libres_no', label: 'Carte de Norvège en gris (Kartverket)', where: 'Norvège', preview: [59.91, 10.75, 11], read: '2026-12-18', tested: false,
+        {key: 'kartverket_gris', cat: 'libres_no', label: 'Carte de Norvège en gris (Kartverket)', where: 'Norvège', preview: [59.91, 10.75, 11], read: '2026-12-18', tested: true,
             url: (z, x, y) => z > 18 || !inBox(x, y, z, NO) ? '' : `https://cache.kartverket.no/v1/wmts/1.0.0/topograatone/default/webmercator/${z}/${y}/${x}.png`,
             attr: '© Kartverket (CC BY 4.0)', ...KARTVERKET},
         // Espagne : même service que les autres fonds IGN España de l'app (WMTS, jeu de tuiles GoogleMapsCompatible)
-        {key: 'ign_es_base', cat: 'ign_es', label: 'IGN Base — carte actuelle (Espagne, IGN)', where: 'Espagne', preview: [40.42, -3.70, 12], read: '2026-12-18', tested: false,
+        {key: 'ign_es_base', cat: 'ign_es', label: 'IGN Base — carte actuelle (Espagne, IGN)', where: 'Espagne', preview: [40.42, -3.70, 12], read: '2026-12-18', tested: true,
             url: (z, x, y) => z > 19 || !inBox(x, y, z, ES) ? '' : `https://www.ign.es/wmts/ign-base?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=IGNBaseTodo&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/png`,
             attr: '© Instituto Geográfico Nacional de España — CC BY 4.0 ign.es', ...IGNES, source: 'https://www.ign.es/web/ign/portal/ide-api-google', sourceLabel: 'ign.es — services de cartes'},
-        {key: 'ign_es_mtn', cat: 'ign_es', label: 'Carte topographique MTN actuelle (Espagne, IGN)', where: 'Espagne', preview: [40.42, -3.70, 11], read: '2026-12-18', tested: false,
+        {key: 'ign_es_mtn', cat: 'ign_es', label: 'Carte topographique MTN actuelle (Espagne, IGN)', where: 'Espagne', preview: [40.42, -3.70, 11], read: '2026-12-18', tested: true,
             url: (z, x, y) => z < 6 || z > 18 || !inBox(x, y, z, ES) ? '' : `https://www.ign.es/wmts/mapa-raster?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=MTN&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/jpeg`,
             attr: '© Instituto Geográfico Nacional de España — CC BY 4.0 ign.es', ...IGNES, source: 'https://www.ign.es/web/ign/portal/ide-api-google', sourceLabel: 'ign.es — services de cartes'},
         // États-Unis : services en cache de The National Map (même adresse « /MapServer/tile/z/y/x » que USGS Topo dans l'app)
-        {key: 'usgs_imagery_topo', cat: 'usgs', label: 'USGS Photos + carte (USA)', where: 'États-Unis', preview: [39.74, -104.99, 12], read: '2026-12-18', tested: false,
-            url: (z, x, y) => z > 16 || !inBox(x, y, z, US) ? '' : `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/${z}/${y}/${x}`,
-            attr: 'USGS The National Map · domaine public', ...USGS},
-        {key: 'usgs_hydro', cat: 'calques', label: 'Rivières et lacs des États-Unis (USGS, à superposer)', overlay: true, where: 'États-Unis', preview: [38.6, -90.2, 9], read: '2026-12-18', tested: false,
+        // (« USGSImageryTopo » n'existe plus dans la liste des services de The National Map, essayée le 2026-12-18 : remplacé par le relief ombré)
+        {key: 'usgs_relief', cat: 'usgs', label: 'Relief ombré des États-Unis (USGS)', where: 'États-Unis', preview: [39.74, -104.99, 9], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z > 16 || !inBox(x, y, z, US) ? '' : `https://basemap.nationalmap.gov/arcgis/rest/services/USGSShadedReliefOnly/MapServer/tile/${z}/${y}/${x}`,
+            attr: 'USGS The National Map : 3D Elevation Program, GMTED2010 · domaine public', ...USGS},
+        {key: 'usgs_hydro', cat: 'calques', label: 'Rivières et lacs des États-Unis (USGS, à superposer)', overlay: true, where: 'États-Unis', preview: [38.6, -90.2, 9], read: '2026-12-18', tested: true,
             url: (z, x, y) => ov(z <= 16 && inBox(x, y, z, US), `https://basemap.nationalmap.gov/arcgis/rest/services/USGSHydroCached/MapServer/tile/${z}/${y}/${x}`),
             attr: 'USGS The National Map, National Hydrography Dataset · domaine public', ...USGS},
         // Japon : tuiles du GSI (地理院タイル一覧 et 地理院タイルについて) ; affichage en direct : la source citée suffit, sans demande
-        {key: 'gsi_std', cat: 'libres_jp', label: 'Carte standard du Japon (GSI)', where: 'Japon', preview: [35.68, 139.76, 12], read: '2026-12-18', tested: false,
+        {key: 'gsi_std', cat: 'libres_jp', label: 'Carte standard du Japon (GSI)', where: 'Japon', preview: [35.68, 139.76, 12], read: '2026-12-18', tested: true,
             url: (z, x, y) => z < 5 || z > 18 || !inBox(x, y, z, JP) ? '' : `https://cyberjapandata.gsi.go.jp/xyz/std/${z}/${x}/${y}.png`,
             attr: '出典：国土地理院（地理院タイル） · Source : GSI Japon', ...GSI},
-        {key: 'gsi_photo', cat: 'libres_jp', label: 'Photos aériennes récentes du Japon (GSI)', where: 'Japon', preview: [35.68, 139.76, 14], read: '2026-12-18', tested: false,
+        {key: 'gsi_photo', cat: 'libres_jp', label: 'Photos aériennes récentes du Japon (GSI)', where: 'Japon', preview: [35.68, 139.76, 14], read: '2026-12-18', tested: true,
             url: (z, x, y) => z < 9 || z > 18 || !inBox(x, y, z, JP) ? '' : `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`,
             attr: '出典：国土地理院（地理院タイル、全国最新写真・全国ランドサットモザイク） · Source : GSI Japon', ...GSI},
+        /* ───── 🌍 deuxième passage du 2026-12-18 ───── */
+        // Pays-Bas : ResourceURL du GetCapabilities de PDOK (…/kadaster/brt-achtergrondkaart/wmts/v2_0/{couche}/EPSG:3857/{TileMatrix « 00 »…« 19 »}/{x}/{y}.png ; AccessConstraints : none)
+        {key: 'pdok_brt', cat: 'libres_nl', label: 'Carte des Pays-Bas (BRT-Achtergrondkaart, PDOK)', where: 'Pays-Bas', preview: [52.37, 4.89, 12], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 6 || z > 19 || !inBox(x, y, z, NL) ? '' : `https://service.pdok.nl/kadaster/brt-achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/${p2(z)}/${x}/${y}.png`,
+            attr: 'Kaartgegevens © Kadaster (CC BY 4.0) · PDOK', ...PDOK},
+        {key: 'pdok_brt_grijs', cat: 'libres_nl', label: 'Carte des Pays-Bas en gris (PDOK)', where: 'Pays-Bas', preview: [52.37, 4.89, 12], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 6 || z > 19 || !inBox(x, y, z, NL) ? '' : `https://service.pdok.nl/kadaster/brt-achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/${p2(z)}/${x}/${y}.png`,
+            attr: 'Kaartgegevens © Kadaster (CC BY 4.0) · PDOK', ...PDOK},
+        {key: 'pdok_brt_pastel', cat: 'libres_nl', label: 'Carte des Pays-Bas en pastel (PDOK)', where: 'Pays-Bas', preview: [52.37, 4.89, 12], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 6 || z > 19 || !inBox(x, y, z, NL) ? '' : `https://service.pdok.nl/kadaster/brt-achtergrondkaart/wmts/v2_0/pastel/EPSG:3857/${p2(z)}/${x}/${y}.png`,
+            attr: 'Kaartgegevens © Kadaster (CC BY 4.0) · PDOK', ...PDOK},
+        {key: 'pdok_brt_water', cat: 'libres_nl', label: 'Carte des Pays-Bas — l’eau en avant (PDOK)', where: 'Pays-Bas', preview: [52.37, 4.89, 12], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 6 || z > 19 || !inBox(x, y, z, NL) ? '' : `https://service.pdok.nl/kadaster/brt-achtergrondkaart/wmts/v2_0/water/EPSG:3857/${p2(z)}/${x}/${y}.png`,
+            attr: 'Kaartgegevens © Kadaster (CC BY 4.0) · PDOK', ...PDOK},
+        {key: 'pdok_luchtfoto', cat: 'libres_nl', label: 'Photos aériennes actuelles des Pays-Bas (PDOK)', where: 'Pays-Bas', preview: [52.37, 4.89, 15], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 6 || z > 19 || !inBox(x, y, z, NL) ? '' : `https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_ortho25/EPSG:3857/${p2(z)}/${x}/${y}.jpeg`,
+            attr: 'Luchtfoto © Beeldmateriaal Nederland (CC BY 4.0) · PDOK', ...PDOK, licence: 'CC BY 4.0 (Beeldmateriaal Nederland, open data des Pays-Bas)',
+            licenceUrl: 'https://data.overheid.nl/en/dataset/54436-luchtfoto-beeldmateriaal-2024-25cm-rgb-open-data'},
+        // Allemagne : basemap.de, jeu de tuiles GLOBAL_WEBMERCATOR (ResourceURL du GetCapabilities ; Fees : CC BY 4.0, AccessConstraints : aucune)
+        {key: 'basemapde', cat: 'libres_de', label: 'basemap.de — carte de l’Allemagne (AdV / BKG)', where: 'Allemagne', preview: [52.52, 13.40, 12], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 5 || z > 18 || !inBox(x, y, z, DE) ? '' : `https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/${p2(z)}/${y}/${x}.png`,
+            attr: () => `© GeoBasis-DE / BKG (${new Date().getFullYear()}) CC BY 4.0 · basemap.de`, ...BMDE},
+        {key: 'basemapde_grau', cat: 'libres_de', label: 'basemap.de en gris (Allemagne)', where: 'Allemagne', preview: [52.52, 13.40, 12], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 5 || z > 18 || !inBox(x, y, z, DE) ? '' : `https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_grau/default/GLOBAL_WEBMERCATOR/${p2(z)}/${y}/${x}.png`,
+            attr: () => `© GeoBasis-DE / BKG (${new Date().getFullYear()}) CC BY 4.0 · basemap.de`, ...BMDE},
+        // Autriche : même service que « basemap.at » (couches bmaporthofoto30cm et bmapgelaende en jpeg, bmapoverlay en png, d'après son GetCapabilities)
+        {key: 'basemap_at_ortho', cat: 'libres_europe', label: 'basemap.at — photos aériennes (Autriche)', where: 'Autriche', preview: [48.21, 16.37, 15], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z > 19 || !inBox(x, y, z, AT) ? '' : `https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/${z}/${y}/${x}.jpeg`,
+            attr: 'Datenquelle : basemap.at (CC BY 4.0)', attrUrl: 'https://basemap.at/', licence: 'CC BY 4.0 (Open Government Data Österreich)', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/deed.fr',
+            source: 'https://basemap.at/', sourceLabel: 'basemap.at'},
+        {key: 'basemap_at_relief', cat: 'libres_europe', label: 'basemap.at — relief en gris (Autriche)', where: 'Autriche', preview: [47.27, 11.39, 12], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z > 17 || !inBox(x, y, z, AT) ? '' : `https://mapsneu.wien.gv.at/basemap/bmapgelaende/grau/google3857/${z}/${y}/${x}.jpeg`,
+            attr: 'Datenquelle : basemap.at (CC BY 4.0)', attrUrl: 'https://basemap.at/', licence: 'CC BY 4.0 (Open Government Data Österreich)', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/deed.fr',
+            source: 'https://basemap.at/', sourceLabel: 'basemap.at'},
+        {key: 'basemap_at_noms', cat: 'calques', label: 'Noms et routes d’Autriche (basemap.at, à superposer)', overlay: true, where: 'Autriche', preview: [48.21, 16.37, 12], read: '2026-12-18', tested: true,
+            url: (z, x, y) => ov(z <= 19 && inBox(x, y, z, AT), `https://mapsneu.wien.gv.at/basemap/bmapoverlay/normal/google3857/${z}/${y}/${x}.png`),
+            attr: 'Datenquelle : basemap.at (CC BY 4.0)', attrUrl: 'https://basemap.at/', licence: 'CC BY 4.0 (Open Government Data Österreich)', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/deed.fr',
+            source: 'https://basemap.at/', sourceLabel: 'basemap.at'},
+        // Japon : couches du GSI d'après sa liste officielle (gsimaps : layers0.txt, layers1.txt ; 淡色地図 = carte pâle, 年代別の写真 = photos par époque),
+        // servies par cyberjapandata.gsi.go.jp comme les autres tuiles du GSI (essayé : zooms 10 à 17 ; rien de net en dessous, 404 au-dessus)
+        {key: 'gsi_pale', cat: 'libres_jp', label: 'Carte pâle du Japon (GSI)', where: 'Japon', preview: [35.68, 139.76, 12], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 5 || z > 18 || !inBox(x, y, z, JP) ? '' : `https://cyberjapandata.gsi.go.jp/xyz/pale/${z}/${x}/${y}.png`,
+            attr: '出典：国土地理院（地理院タイル、淡色地図） · Source : GSI Japon', ...GSI},
+        {key: 'gsi_photo_1974', cat: 'libres_jp', label: 'Photos aériennes du Japon 1974-1978 (GSI)', where: 'Japon (zones photographiées)', preview: [35.68, 139.76, 14], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 10 || z > 17 || !inBox(x, y, z, JP) ? '' : `https://cyberjapandata.gsi.go.jp/xyz/gazo1/${z}/${x}/${y}.jpg`,
+            attr: '出典：国土地理院（空中写真 1974年～1978年） · Source : GSI Japon', ...GSI, ...GSI_OLD},
+        {key: 'gsi_photo_1961', cat: 'libres_jp', label: 'Photos aériennes du Japon 1961-1969 (GSI)', where: 'Japon (zones photographiées)', preview: [35.68, 139.76, 14], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 10 || z > 17 || !inBox(x, y, z, JP) ? '' : `https://cyberjapandata.gsi.go.jp/xyz/ort_old10/${z}/${x}/${y}.png`,
+            attr: '出典：国土地理院（空中写真 1961年～1969年） · Source : GSI Japon', ...GSI, ...GSI_OLD},
+        {key: 'gsi_photo_1945', cat: 'libres_jp', label: 'Photos aériennes du Japon 1945-1950 (GSI)', where: 'Japon (zones photographiées)', preview: [35.68, 139.76, 14], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 10 || z > 17 || !inBox(x, y, z, JP) ? '' : `https://cyberjapandata.gsi.go.jp/xyz/ort_USA10/${z}/${x}/${y}.png`,
+            attr: '出典：国土地理院（空中写真 1945年～1950年、米軍撮影） · Source : GSI Japon', ...GSI, ...GSI_OLD},
+        // NASA GIBS : ResourceURL du GetCapabilities EPSG:3857 (sans date pour les couches fixes ; Black Marble : date 2016-01-01, la seule)
+        {key: 'nasa_citylights', cat: 'nasa', label: 'La Terre la nuit — lumières des villes 2012 (NASA)', where: 'Monde (zoom 8 au plus)', preview: [48, 5, 4], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z > 8 ? '' : `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_CityLights_2012/default/GoogleMapsCompatible_Level8/${z}/${y}/${x}.jpeg`,
+            attr: 'Imagerie NASA (VIIRS, lumières des villes 2012) — services GIBS de la NASA (ESDIS) · domaine public', attrUrl: 'https://www.earthdata.nasa.gov/gibs',
+            licence: 'Domaine public (données de la NASA, sans restriction d’usage ; citation demandée)', licenceUrl: 'https://github.com/nasa-gibs/gibs-api-docs/blob/main/docs/index.md#data-use-guidance-and-acknowledgements',
+            source: 'https://github.com/nasa-gibs/gibs-web-examples', sourceLabel: 'NASA GIBS — exemples officiels'},
+        {key: 'nasa_blackmarble', cat: 'nasa', label: 'Black Marble — la Terre la nuit 2016 (NASA)', where: 'Monde (zoom 8 au plus)', preview: [48, 5, 4], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z > 8 ? '' : `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/${z}/${y}/${x}.png`,
+            attr: 'Imagerie NASA Black Marble (VIIRS, 2016) — services GIBS de la NASA (ESDIS) · domaine public', attrUrl: 'https://www.earthdata.nasa.gov/gibs',
+            licence: 'Domaine public (données de la NASA, sans restriction d’usage ; citation demandée)', licenceUrl: 'https://github.com/nasa-gibs/gibs-api-docs/blob/main/docs/index.md#data-use-guidance-and-acknowledgements',
+            source: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/WMTSCapabilities.xml', sourceLabel: 'NASA GIBS — GetCapabilities EPSG:3857'},
+        {key: 'nasa_bluemarble_ng', cat: 'nasa', label: 'Blue Marble — couleurs naturelles (NASA)', where: 'Monde (zoom 8 au plus)', preview: [46, 2, 4], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z > 8 ? '' : `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/${z}/${y}/${x}.jpeg`,
+            attr: 'Imagerie NASA Blue Marble Next Generation — services GIBS de la NASA (ESDIS) · domaine public', attrUrl: 'https://www.earthdata.nasa.gov/gibs',
+            licence: 'Domaine public (données de la NASA, sans restriction d’usage ; citation demandée)', licenceUrl: 'https://github.com/nasa-gibs/gibs-api-docs/blob/main/docs/index.md#data-use-guidance-and-acknowledgements',
+            source: 'https://github.com/nasa-gibs/gibs-web-examples', sourceLabel: 'NASA GIBS — exemples officiels'},
+        // Mers d'Europe : WMS d'EMODnet Bathymetry, comme l'exemple GetMap de sa documentation (emodnet:mean_multicolour, EPSG:3857)
+        {key: 'emodnet_bathy', cat: 'calques', label: 'Profondeur des mers d’Europe (EMODnet, à superposer)', overlay: true, where: 'Mers et océans autour de l’Europe', preview: [43, 5, 6], read: '2026-12-18', tested: false,
+            url: (z, x, y) => ov(z <= 14 && inBox(x, y, z, EMOD), `https://ows.emodnet-bathymetry.eu/wms?service=WMS&request=GetMap&version=1.1.1&layers=emodnet:mean_multicolour&styles=&format=image/png&transparent=true&width=256&height=256&srs=EPSG:3857&bbox=${bbox3857(z, x, y)}`),
+            attr: 'EMODnet Bathymetry Consortium — EMODnet Digital Bathymetry (DTM) · CC BY 4.0 · pas pour la navigation', attrUrl: 'https://emodnet.ec.europa.eu/en/bathymetry',
+            licence: 'CC BY 4.0 (EMODnet, Union européenne)', licenceUrl: 'https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products',
+            source: 'https://github.com/EMODnet/Web-Service-Documentation', sourceLabel: 'EMODnet — documentation des services web'},
+        /* ───── essayés le 2026-12-18 (GetCapabilities lu : EPSG:3857, nom exact de la couche, AccessConstraints/Fees ; une tuile demandée) ───── */
+        // Suisse : « Voyage dans le temps » de swisstopo (ch.swisstopo.zeitreihen, dates 1844-2021 dans le GetCapabilities) et relief ombré swissALTI3D
+        {key: 'swisstopo_1900', cat: 'libres_ch', label: 'Carte de la Suisse vers 1900 (swisstopo, voyage dans le temps)', where: 'Suisse', preview: [46.95, 7.45, 12], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z > 18 || !inBox(x, y, z, CH) ? '' : `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.zeitreihen/default/19001231/3857/${z}/${x}/${y}.png`,
+            attr: '© swisstopo', ...SWISS},
+        {key: 'swisstopo_1950', cat: 'libres_ch', label: 'Carte de la Suisse vers 1950 (swisstopo, voyage dans le temps)', where: 'Suisse', preview: [46.95, 7.45, 12], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z > 18 || !inBox(x, y, z, CH) ? '' : `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.zeitreihen/default/19501231/3857/${z}/${x}/${y}.png`,
+            attr: '© swisstopo', ...SWISS},
+        {key: 'swisstopo_relief', cat: 'calques', label: 'Relief ombré de la Suisse (swisstopo, à superposer)', overlay: true, where: 'Suisse', preview: [46.6, 8.0, 10], read: '2026-12-18', tested: true,
+            url: (z, x, y) => ov(z <= 18 && inBox(x, y, z, CH), `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissalti3d-reliefschattierung/default/current/3857/${z}/${x}/${y}.png`),
+            attr: '© swisstopo', ...SWISS},
+        // Espagne : photos aériennes anciennes de l'IGN (WMS pnoa-historico ; AccessConstraints « CC BY 4.0 scne.es », Fees « No se aplican condiciones »)
+        {key: 'ign_es_1956', cat: 'ign_es', label: 'Photos aériennes 1956-1957, « vol américain » (Espagne, IGN)', where: 'Espagne', preview: [40.42, -3.70, 13], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 6 || z > 19 || !inBox(x, y, z, ES) ? '' : wms13('https://www.ign.es/wms/pnoa-historico', 'AMS_1956-1957', 'image/jpeg', z, x, y),
+            attr: 'PNOA histórico (vuelo americano serie B, 1956-1957) cedido por © Instituto Geográfico Nacional de España — CC BY 4.0', ...IGNES,
+            source: 'https://www.ign.es/wms/pnoa-historico?request=GetCapabilities&service=WMS', sourceLabel: 'IGN — GetCapabilities du WMS pnoa-historico'},
+        {key: 'ign_es_1973', cat: 'ign_es', label: 'Photos aériennes 1973-1986, vol interministériel (Espagne, IGN)', where: 'Espagne', preview: [40.42, -3.70, 13], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 6 || z > 19 || !inBox(x, y, z, ES) ? '' : wms13('https://www.ign.es/wms/pnoa-historico', 'Interministerial_1973-1986', 'image/jpeg', z, x, y),
+            attr: 'PNOA histórico (vuelo interministerial 1973-1986) cedido por © Instituto Geográfico Nacional de España — CC BY 4.0', ...IGNES,
+            source: 'https://www.ign.es/wms/pnoa-historico?request=GetCapabilities&service=WMS', sourceLabel: 'IGN — GetCapabilities du WMS pnoa-historico'},
+        {key: 'ign_es_1981', cat: 'ign_es', label: 'Photos aériennes 1981-1986, vol national (Espagne, IGN)', where: 'Espagne', preview: [40.42, -3.70, 13], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 6 || z > 19 || !inBox(x, y, z, ES) ? '' : wms13('https://www.ign.es/wms/pnoa-historico', 'Nacional_1981-1986', 'image/jpeg', z, x, y),
+            attr: 'PNOA histórico (vuelo nacional 1981-1986) cedido por © Instituto Geográfico Nacional de España — CC BY 4.0', ...IGNES,
+            source: 'https://www.ign.es/wms/pnoa-historico?request=GetCapabilities&service=WMS', sourceLabel: 'IGN — GetCapabilities du WMS pnoa-historico'},
+        // Andalousie : WMS de l'IECA (Fees : CC BY 4.0 « incluso con finalidad comercial citando la autoría »)
+        {key: 'anda_1956', cat: 'ign_es', label: 'Andalousie — photos aériennes 1956-1957 (IECA)', where: 'Andalousie', preview: [37.39, -5.99, 13], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 7 || z > 18 || !inBox(x, y, z, ANDA) ? '' : wms13('https://www.ideandalucia.es/wms/ortofoto_1956-1957', 'ortofotografia_1956-1957_pancromatico', 'image/jpeg', z, x, y),
+            attr: 'Ortofotografía de Andalucía 1956-1957 © Instituto de Estadística y Cartografía de Andalucía (IECA), Junta de Andalucía — CC BY 4.0', attrUrl: 'https://www.juntadeandalucia.es/institutodeestadisticaycartografia/',
+            licence: 'CC BY 4.0 (IECA, Junta de Andalucía)', licenceUrl: 'https://www.juntadeandalucia.es/institutodeestadisticaycartografia/ieagen/avisoLegal/index.htm',
+            source: 'https://www.ideandalucia.es/wms/ortofoto_1956-1957?request=GetCapabilities&service=WMS', sourceLabel: 'IDEAndalucía — GetCapabilities du WMS'},
+        // Monde et thèmes : géologie (Macrostrat), occupation du sol (CORINE, Agence européenne de l'environnement), Afrique vue du ciel (Digital Earth Africa)
+        {key: 'macrostrat', cat: 'libres_monde', label: 'Carte géologique du monde (Macrostrat)', where: 'Monde (détail variable selon les pays)', preview: [45.75, 4.85, 6], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z > 16 ? '' : `https://tiles.macrostrat.org/carto/${z}/${x}/${y}.png`,
+            attr: '© Macrostrat (CC BY 4.0) et les auteurs des cartes géologiques sources', attrUrl: 'https://macrostrat.org/api/v2/defs/sources',
+            licence: 'CC BY 4.0 (Macrostrat, en citant aussi les cartes sources)', licenceUrl: 'https://tiles.macrostrat.org/#terms',
+            source: 'https://tiles.macrostrat.org/', sourceLabel: 'tiles.macrostrat.org — couche « carto »'},
+        {key: 'corine_2018', cat: 'libres_monde', label: 'Occupation du sol en Europe 2018 (CORINE Land Cover)', where: 'Europe', preview: [45.75, 4.85, 9], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 4 || z > 16 || !inBox(x, y, z, EUR) ? '' : wms13('https://image.discomap.eea.europa.eu/arcgis/services/Corine/CLC2018_WM/MapServer/WMSServer', '12,13', 'image/png', z, x, y),
+            attr: '© Union européenne, Copernicus Land Monitoring Service, Agence européenne pour l’environnement (EEA) — CORINE Land Cover 2018', attrUrl: 'https://land.copernicus.eu/en/products/corine-land-cover',
+            licence: 'Données Copernicus : accès libre et gratuit, même commercial, en citant la source (EEA)', licenceUrl: 'https://land.copernicus.eu/en/data-policy',
+            source: 'https://image.discomap.eea.europa.eu/arcgis/services/Corine/CLC2018_WM/MapServer/WMSServer?request=GetCapabilities&service=WMS', sourceLabel: 'EEA — GetCapabilities CLC2018 (Web Mercator)'},
+        {key: 'corine_1990', cat: 'libres_monde', label: 'Occupation du sol en Europe 1990 (CORINE Land Cover)', where: 'Europe (pays relevés en 1990)', preview: [45.75, 4.85, 9], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 4 || z > 16 || !inBox(x, y, z, EUR) ? '' : wms13('https://image.discomap.eea.europa.eu/arcgis/services/Corine/CLC1990_WM/MapServer/WMSServer', 'Corine_Land_Cover_1990_raster17001,Corine_Land_Cover_1990_vector1555', 'image/png', z, x, y),
+            attr: '© Union européenne, Copernicus Land Monitoring Service, Agence européenne pour l’environnement (EEA) — CORINE Land Cover 1990', attrUrl: 'https://land.copernicus.eu/en/products/corine-land-cover',
+            licence: 'Données Copernicus : accès libre et gratuit, même commercial, en citant la source (EEA)', licenceUrl: 'https://land.copernicus.eu/en/data-policy',
+            source: 'https://image.discomap.eea.europa.eu/arcgis/services/Corine/CLC1990_WM/MapServer/WMSServer?request=GetCapabilities&service=WMS', sourceLabel: 'EEA — GetCapabilities CLC1990 (Web Mercator)'},
+        {key: 'dea_geomad', cat: 'libres_monde', label: 'L’Afrique vue du ciel (Digital Earth Africa, Sentinel-2)', where: 'Afrique', preview: [-1.29, 36.82, 9], read: '2026-12-18', tested: true,
+            url: (z, x, y) => z < 4 || z > 16 || !inBox(x, y, z, AFR) ? '' : wms13('https://ows.digitalearth.africa/wms', 'gm_s2_annual', 'image/png', z, x, y, 'simple_rgb'),
+            attr: '© Digital Earth Africa (CC BY 4.0) — contient des données Copernicus Sentinel-2', attrUrl: 'https://www.digitalearthafrica.org/',
+            licence: 'CC BY 4.0 (Digital Earth Africa, GeoMAD)', licenceUrl: 'https://registry.opendata.aws/deafrica-geomad/',
+            source: 'https://ows.digitalearth.africa/wms?request=GetCapabilities&service=WMS&version=1.3.0', sourceLabel: 'Digital Earth Africa — GetCapabilities (gm_s2_annual)'},
     ];
     const CATS = [
         {id: 'calques', label: 'Couches à superposer (mode Superposition)'},
@@ -166,6 +308,9 @@
         {id: 'libres_ch', label: 'Suisse — swisstopo (géodonnées gratuites)'},
         {id: 'libres_no', label: 'Norvège — Kartverket (CC BY 4.0)'},
         {id: 'libres_jp', label: 'Japon — GSI (tuiles du GSI)'},
+        {id: 'libres_nl', label: 'Pays-Bas — PDOK (CC BY 4.0)'},
+        {id: 'libres_de', label: 'Allemagne — basemap.de (CC BY 4.0)'},
+        {id: 'libres_monde', label: 'Monde et thèmes — géologie, occupation du sol, Afrique'},
     ];
     // déjà dans l'app : on ne fait qu'ajouter leur attribution et leur licence (lues aussi le 2026-11-25)
     const EXISTING = [
@@ -183,12 +328,18 @@
     // refusés comme fonds (licence pas assez claire, service non officiel ou adresse invérifiable) : un lien seulement
     const LINKS_ONLY = [
         {label: 'Topotijdreis — 200 ans de cartes des Pays-Bas (Kadaster)', url: 'https://www.topotijdreis.nl/', why: 'aucune licence ouverte trouvée pour ces tuiles (servies par Esri/ArcGIS Online) : lien seulement'},
-        {label: 'Geoportail Luxembourg — cartes et photos anciennes', url: 'https://map.geoportail.lu/', why: 'le service « opendata » est en CC0, mais le nom des couches anciennes n’a pas pu être vérifié (site non joignable d’ici) : lien seulement'},
+        {label: 'Geoportail Luxembourg — cartes et photos anciennes', url: 'https://map.geoportail.lu/', why: 'le service « opendata » est en CC0, mais aucune licence n’est indiquée pour les cartes anciennes (fiches du géocatalogue sans licence) : lien seulement'},
         {label: 'USGS topoView — cartes topographiques anciennes des États-Unis (1884-2006)', url: 'https://ngmdb.usgs.gov/topoview/', why: 'domaine public, mais pas de service de tuiles officiel de l’USGS (celui qui existe est hébergé par Esri) : lien seulement'},
         {label: 'Sentinel-2 cloudless (EOX)', url: 'https://s2maps.eu/', why: 'l’image 2016 est en CC BY 4.0, mais le service de tuiles d’EOX n’est gratuit que pour un usage non commercial et le nom de la couche 2016 n’a pas pu être vérifié : pas ajouté'},
-        {label: 'PDOK — cartes et photos aériennes des Pays-Bas', url: 'https://www.pdok.nl/', why: 'en CC BY 4.0, mais l’adresse exacte des tuiles n’a pas pu être confirmée dans la documentation officielle : lien seulement'},
         {label: 'David Rumsey Map Collection — cartes anciennes du monde', url: 'https://www.davidrumsey.com/', why: 'licence non commerciale (CC BY-NC-SA) : pas assez libre pour un fond, lien seulement'},
         {label: 'LINZ Basemaps — Nouvelle-Zélande', url: 'https://basemaps.linz.govt.nz/', why: 'données en CC BY 4.0, mais les tuiles demandent une clé : pas ajouté'},
+        {label: 'Lantmäteriet — cartes de la Suède', url: 'https://www.lantmateriet.se/en/geodata/geodata-products/product-list/topographic-web-map-view-service/', why: 'données ouvertes, mais il faut un compte et une clé pour les tuiles : pas ajouté'},
+        {label: 'Maanmittauslaitos — cartes de la Finlande', url: 'https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/general-information-about-interface-services', why: 'données ouvertes, mais les tuiles demandent une clé (api-key) : pas ajouté'},
+        {label: 'Dataforsyningen — cartes du Danemark', url: 'https://dataforsyningen.dk/', why: 'données ouvertes, mais il faut un compte et un jeton (token) : pas ajouté'},
+        {label: 'Cartes prussiennes et carte Tranchot de Rhénanie-du-Nord-Westphalie (Geobasis NRW)', url: 'https://www.bezreg-koeln.nrw.de/geobasis-nrw', why: 'licence libre (dl-de/zero-2-0), mais le service ne répondait pas pendant l’ajout : couches et projection pas vérifiées, lien seulement'},
+        {label: 'Communauté valencienne — photos aériennes anciennes (ICV)', url: 'https://idev.gva.es/servicios-web', why: 'le service de tuiles marche en Web Mercator, mais aucune licence n’est indiquée dans sa fiche : lien seulement'},
+        {label: 'Argenmap — carte de l’Argentine (IGN Argentine)', url: 'https://www.ign.gob.ar/', why: 'le service de tuiles marche en Web Mercator, mais sa licence n’a pas été trouvée (d’autres cartes de l’IGN sont non commerciales) : lien seulement'},
+        {label: 'OpenSeaMap — balises et phares en mer', url: 'https://map.openseamap.org/', why: 'adresse des tuiles connue (code officiel), mais leurs conditions d’usage des tuiles n’ont pas pu être lues : lien seulement'},
     ];
 
     /* ───── esri : masqué au départ ───── */
@@ -217,6 +368,15 @@
     const SOURCES = [
         [/data\.geopf\.fr\/wmts\?.*LAYER=BRGM_/, 'brgm_geol'], [/LAYER=IGNF_LIDAR-HD_MNT_/, 'ign_lidar'], [/LAYER=ELEVATION\.CONTOUR\.LINE&/, 'ign_courbes'], [/LAYER=IGNF_FORETS-ANCIENNES&/, 'ign_forets'],
         [/LAYER=ORTHOIMAGERY\.ORTHOPHOTOS\.1965-1980&/, 'ign_ortho_1965'], [/LAYER=ORTHOIMAGERY\.ORTHOPHOTOS2011-2015&/, 'ign_ortho_2011'], [/LAYER=ORTHOIMAGERY\.ORTHOPHOTOS2016-2020&/, 'ign_ortho_2016'], [/LAYER=GEOGRAPHICALGRIDSYSTEMS\.ETATMAJOR10&/, 'ign_em10'],
+        [/service\.pdok\.nl\/hwh\/luchtfotorgb\//, 'pdok_luchtfoto'], [/service\.pdok\.nl\//, 'pdok_brt'], [/sgx\.geodatenzentrum\.de\/wmts_basemapde\//, 'basemapde'],
+        [/mapsneu\.wien\.gv\.at\/basemap\/bmaporthofoto30cm\//, 'basemap_at_ortho'], [/cyberjapandata\.gsi\.go\.jp\/xyz\/gazo1\//, 'gsi_photo_1974'], [/cyberjapandata\.gsi\.go\.jp\/xyz\/ort_old10\//, 'gsi_photo_1961'],
+        [/cyberjapandata\.gsi\.go\.jp\/xyz\/ort_USA10\//, 'gsi_photo_1945'], [/cyberjapandata\.gsi\.go\.jp\/xyz\/pale\//, 'gsi_pale'], [/gibs\.earthdata\.nasa\.gov\/.*VIIRS_CityLights/, 'nasa_citylights'],
+        [/gibs\.earthdata\.nasa\.gov\/.*BlueMarble_NextGeneration/, 'nasa_bluemarble_ng'], [/ows\.emodnet-bathymetry\.eu\//, 'emodnet_bathy'],
+        [/gibs\.earthdata\.nasa\.gov\/.*VIIRS_Black_Marble/, 'nasa_blackmarble'], [/mapsneu\.wien\.gv\.at\/basemap\/bmapgelaende\//, 'basemap_at_relief'], [/mapsneu\.wien\.gv\.at\/basemap\/bmapoverlay\//, 'basemap_at_noms'],
+        [/wmts\.geo\.admin\.ch\/.*zeitreihen\/default\/1900/, 'swisstopo_1900'], [/wmts\.geo\.admin\.ch\/.*zeitreihen\/default\/1950/, 'swisstopo_1950'], [/wmts\.geo\.admin\.ch\/.*swissalti3d-reliefschattierung/, 'swisstopo_relief'],
+        [/www\.ign\.es\/wms\/pnoa-historico.*LAYERS=AMS_/, 'ign_es_1956'], [/www\.ign\.es\/wms\/pnoa-historico.*LAYERS=Interministerial_/, 'ign_es_1973'], [/www\.ign\.es\/wms\/pnoa-historico.*LAYERS=Nacional_/, 'ign_es_1981'],
+        [/www\.ideandalucia\.es\/wms\/ortofoto_1956/, 'anda_1956'], [/tiles\.macrostrat\.org\//, 'macrostrat'], [/discomap\.eea\.europa\.eu\/.*CLC2018/, 'corine_2018'], [/discomap\.eea\.europa\.eu\/.*CLC1990/, 'corine_1990'],
+        [/ows\.digitalearth\.africa\//, 'dea_geomad'], [/basemap\.nationalmap\.gov\/.*USGSShadedReliefOnly/, 'usgs_relief'],
         [/cache\.kartverket\.no\//, 'kartverket_topo'], [/geoserveis\.icgc\.cat\//, 'icgc_topo'], [/cyberjapandata\.gsi\.go\.jp\/xyz\/seamlessphoto\//, 'gsi_photo'], [/cyberjapandata\.gsi\.go\.jp\//, 'gsi_std'],
         [/basemap\.nationalmap\.gov\/.*USGSHydroCached/, 'usgs_hydro'], [/LAYER=ELEVATION\.ELEVATIONGRIDCOVERAGE\.SHADOW/, 'ign_relief'], [/LAYER=LIMITES_ADMINISTRATIVES/, 'ign_limites'],
         [/LAYER=ORTHOIMAGERY\.ORTHOPHOTOS2000-2005/, 'ign_ortho_2000'], [/LAYER=ORTHOIMAGERY\.ORTHOPHOTOS2006-2010/, 'ign_ortho_2006'],
