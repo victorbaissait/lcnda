@@ -333,8 +333,11 @@ function cx_person_investigations(PDO $pdo, array $q): array
         $s = $pdo->query("SELECT i.id, i.title, COALESCE(i.status,'open') AS status, i.updated_at, i.person_id, 'main' AS role FROM investigations i ORDER BY COALESCE(i.status,'open')<>'open', i.updated_at DESC, i.id DESC LIMIT 60");
     }
     $rows = $s->fetchAll(PDO::FETCH_ASSOC);
+    // 🔐 confidentielle : absente en consultation ; protégée par un mot de passe pas encore donné : son titre, sans ses pistes (lib/enquete_modeles.php)
+    $hide = function_exists('enqm_sealed_ids') ? enqm_sealed_ids($pdo, false) : []; $locked = function_exists('enqm_sealed_ids') ? enqm_sealed_ids($pdo) : [];
+    if ($hide) { $rows = array_values(array_filter($rows, static fn($r) => !isset($hide[(int) $r['id']]))); }
     $it = $pdo->prepare('SELECT id, title, status FROM investigation_items WHERE investigation_id=? ORDER BY CASE status WHEN \'to_explore_priority\' THEN 0 WHEN \'to_explore\' THEN 1 WHEN \'promising\' THEN 2 ELSE 3 END, id DESC LIMIT 80');
-    foreach ($rows as &$r) { $r['id'] = (int) $r['id']; $it->execute([$r['id']]); $r['items'] = $it->fetchAll(PDO::FETCH_ASSOC); }
+    foreach ($rows as &$r) { $r['id'] = (int) $r['id']; if (isset($locked[$r['id']])) { $r['items'] = []; $r['locked'] = 1; continue; } $it->execute([$r['id']]); $r['items'] = $it->fetchAll(PDO::FETCH_ASSOC); }
     unset($r);
     return ['investigations' => $rows];
 }

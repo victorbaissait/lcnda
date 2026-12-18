@@ -643,7 +643,8 @@ function enqp_kinv(PDO $pdo, array $q): array
     $s = $pdo->prepare('SELECT id, title, status, person_id FROM investigations WHERE id=?'); $s->execute([$iid]); $r = $s->fetch(PDO::FETCH_ASSOC);
     if (!$r) { throw new RuntimeException('Enquête introuvable.'); }
     $m = (int) $r['person_id'] ? enqb_mini($pdo, (int) $r['person_id']) : null;
-    if ($m && (int) $m['id'] === 0) { return ['hidden' => 1, 'title' => '', 'status' => '', 'person' => '', 'done' => 0, 'total' => 0, 'conclusion' => '']; }
+    // 🔐 aussi une enquête confidentielle en consultation, ou protégée sans son mot de passe (lib/enquete_modeles.php)
+    if (($m && (int) $m['id'] === 0) || (function_exists('enqm_sealed_ids') && isset(enqm_sealed_ids($pdo)[$iid]))) { return ['hidden' => 1, 'title' => '', 'status' => '', 'person' => '', 'done' => 0, 'total' => 0, 'conclusion' => '']; }
     $c = $pdo->prepare("SELECT count(*) AS n, sum(CASE WHEN status IN ('explored','closed') THEN 1 ELSE 0 END) AS d FROM investigation_items WHERE investigation_id=?"); $c->execute([$iid]); $n = $c->fetch(PDO::FETCH_ASSOC) ?: [];
     $ex = enqp_extras($pdo, $iid);
     return ['hidden' => 0, 'title' => (string) $r['title'], 'status' => (string) $r['status'], 'person' => $m ? trim($m['name'] . ($m['years'] !== '' ? ' (' . $m['years'] . ')' : '')) : '',
@@ -832,6 +833,9 @@ function enqp_pistes(PDO $pdo, array $q): array
     $done = "ii.status IN ('explored','closed')";
     $where = []; $params = [];
     if ($kiosk) { $where[] = 'NOT ' . $hidden('p'); }
+    $sealed = function_exists('enqm_sealed_ids') ? array_keys(enqm_sealed_ids($pdo)) : []; // 🔐 confidentielle en consultation, protégée sans son mot de passe : ni ses pistes, ni son titre
+    $sealedSql = $sealed ? 'i.id NOT IN (' . implode(',', array_map('intval', $sealed)) . ')' : '';
+    if ($sealedSql !== '') { $where[] = $sealedSql; }
     $state = (string) ($q['state'] ?? '');
     if ($state === 'todo') { $where[] = "NOT $done"; } elseif ($state === 'done') { $where[] = $done; }
     $kind = (string) ($q['kind'] ?? '');
@@ -874,7 +878,7 @@ function enqp_pistes(PDO $pdo, array $q): array
     }
     // les enquêtes (pour le filtre « Enquête ») : celles qui ont au moins une piste
     $invs = $pdo->query('SELECT i.id, i.title, COUNT(ii.id) AS n FROM investigations i JOIN investigation_items ii ON ii.investigation_id=i.id JOIN persons p ON p.id=i.person_id'
-        . ($kiosk ? ' WHERE NOT ' . $hidden('p') : '') . ' GROUP BY i.id ORDER BY i.title COLLATE NOCASE')->fetchAll(PDO::FETCH_ASSOC);
+        . ($kiosk || $sealedSql !== '' ? ' WHERE ' . implode(' AND ', array_filter([$kiosk ? 'NOT ' . $hidden('p') : '', $sealedSql])) : '') . ' GROUP BY i.id ORDER BY i.title COLLATE NOCASE')->fetchAll(PDO::FETCH_ASSOC);
     return ['pistes' => $rows, 'total' => (int) $cnt['n'], 'todo' => (int) $cnt['todo'], 'investigations' => array_map(static fn($x) => ['id' => (int) $x['id'], 'title' => (string) $x['title'], 'n' => (int) $x['n']], $invs), 'limit' => $limit];
 }
 

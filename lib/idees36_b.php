@@ -45,7 +45,9 @@ function i36b_cold(PDO $pdo): array
             CAST(julianday('now') - julianday(i.updated_at) AS INTEGER) AS days
         FROM investigations i LEFT JOIN persons p ON p.id=i.person_id
         WHERE i.status='paused' AND julianday('now') - julianday(i.updated_at) >= " . (int) I36B_COLD_DAYS . " ORDER BY i.updated_at ASC LIMIT 50");
-    $s->execute(); $rows = $s->fetchAll(PDO::FETCH_ASSOC); $s->closeCursor(); // (le nombre est écrit tel quel : lié, il serait du texte, et SQLite le comparerait mal)
+    $s->execute(); $rows = $s->fetchAll(PDO::FETCH_ASSOC); $s->closeCursor();
+    if (function_exists('enqm_sealed_ids') && ($sealed = enqm_sealed_ids($pdo))) { $rows = array_values(array_filter($rows, static fn($r) => !isset($sealed[(int) $r['id']]))); } // 🔐 dossier protégé sans son mot de passe : ni sa question, ni sa dernière piste
+    // (le nombre est écrit tel quel : lié, il serait du texte, et SQLite le comparerait mal)
     $lead = $pdo->prepare("SELECT title, status FROM investigation_items WHERE investigation_id=? ORDER BY CASE WHEN status IN ('explored','closed') THEN 1 ELSE 0 END, created_at DESC, id DESC LIMIT 1");
     foreach ($rows as &$r) {
         $lead->execute([(int) $r['id']]); $l = $lead->fetch(PDO::FETCH_ASSOC); $lead->closeCursor();
@@ -80,6 +82,7 @@ function i36b_dormant(PDO $pdo): array
             WHERE ii.status NOT IN ('explored','closed') AND i.status<>'closed') x
         WHERE julianday('now') - julianday(x.touched) >= " . (int) I36B_SLEEP_DAYS . " ORDER BY x.touched ASC LIMIT 30");
     $s->execute(); $rows = $s->fetchAll(PDO::FETCH_ASSOC); $s->closeCursor();
+    if (function_exists('enqm_sealed_ids') && ($sealed = enqm_sealed_ids($pdo))) { $rows = array_values(array_filter($rows, static fn($r) => !isset($sealed[(int) $r['investigation_id']]))); } // 🔐 dossier protégé sans son mot de passe
     foreach ($rows as &$r) {
         $r['id'] = (int) $r['id']; $r['investigation_id'] = (int) $r['investigation_id'];
         $r['months'] = max(1, (int) floor((time() - (int) strtotime((string) $r['touched'] . ' UTC')) / (30.44 * 86400)));

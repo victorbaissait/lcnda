@@ -690,7 +690,7 @@ function tc_kinds(PDO $pdo, array $o): array
             'select' => 'i.id, i.title, i.question, i.known_facts, i.status, i.person_id, i.created_at, i.updated_at',
             'order' => 'i.updated_at DESC, i.id DESC',
             'f' => ['who' => 'i.person_id IN (SELECT id FROM temp.tc_who)', 'when_added' => 'i.created_at', 'when_modified' => 'i.updated_at',
-                'kiosk' => 'i.person_id NOT IN (SELECT id FROM temp.tc_hide)']];
+                'kiosk' => 'i.person_id NOT IN (SELECT id FROM temp.tc_hide)' . (tc_has_table($pdo, 'investigation_conf') ? ' AND i.id NOT IN (SELECT investigation_id FROM investigation_conf WHERE conf=1)' : '')]]; // 🔐 enquête confidentielle : introuvable en consultation (lib/enquete_modeles.php)
     }
     /* 📍 Lieux cités (pas les 80 000 lieux du répertoire) */
     $K['place'] = ['part' => 'places', 'label' => 'Lieux', 'from' => 'places pl', 'id' => 'pl.id',

@@ -117,7 +117,7 @@ function bpa_get(PDO $pdo, array $q): array
     if ($op === 'search') { return bpa_search($pdo, (string) ($q['q'] ?? '')); }
     if ($op === 'history') {
         $id = safe_int($q['id'] ?? 0);
-        if (!$id || !bpa_table_exists($pdo)) { return ['base' => null, 'steps' => [], 'days' => BPA_HISTORY_DAYS]; }
+        if (!$id || !bpa_table_exists($pdo) || (function_exists('board_id_sealed') && board_id_sealed($pdo, $id))) { return ['base' => null, 'steps' => [], 'days' => BPA_HISTORY_DAYS]; }
         $s = $pdo->prepare('SELECT kind, at, data FROM board_history WHERE board_id=? ORDER BY id'); $s->execute([$id]);
         $base = null; $steps = [];
         foreach ($s->fetchAll() as $r) {
@@ -138,6 +138,7 @@ function bpa_search(PDO $pdo, string $query): array
     if (mb_strlen($needle) < 2) { return ['hits' => [], 'boards' => 0, 'total' => 0]; }
     $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
     $rows = $pdo->query('SELECT id, title, icon, parent_id, owner_type, owner_id, part, data_json FROM boards ORDER BY updated_at DESC, id DESC')->fetchAll();
+    if (function_exists('enqm_sealed_ids') && ($sealed = enqm_sealed_ids($pdo))) { $rows = array_values(array_filter($rows, static fn($r) => !($r['owner_type'] === 'investigation' && isset($sealed[(int) $r['owner_id']])))); } // 🔐 enquête confidentielle (consultation) ou protégée sans son mot de passe
     $pids = [];
     foreach ($rows as $r) { if (str_contains((string) $r['data_json'], '"person_id"')) { foreach (json_decode((string) $r['data_json'], true)['items'] ?? [] as $it) { if (($it['type'] ?? '') === 'person' && (int) ($it['person_id'] ?? 0) > 0) { $pids[(int) $it['person_id']] = true; } } } }
     $people = [];

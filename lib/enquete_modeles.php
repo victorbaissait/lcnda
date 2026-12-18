@@ -278,6 +278,22 @@ function enqm_unlock_mark(int $id): void
 {
     if (function_exists('glock_session_write')) { glock_session_write(static function () use ($id): void { $_SESSION['lcnda_enq_unlocked'][$id] = true; }); }
 }
+/** 🔐 les enquêtes dont rien ne doit sortir ici : les confidentielles en consultation (borne, invité du réseau local) ;
+ *  $locked : aussi les dossiers protégés par un mot de passe pas encore donné pendant cette séance. Renvoie [id => true].
+ *  Sert à tout ce qui montre le contenu d'une enquête ailleurs que sa page : recherche, panier, pistes, tableaux, lien vers une autre enquête. */
+function enqm_sealed_ids(PDO $pdo, bool $locked = true): array
+{
+    try { $map = enqm_conf_map($pdo); } catch (Throwable $_) { return []; }
+    if (!$map) { return []; }
+    $k = enqm_kiosk_on(); $out = [];
+    foreach ($map as $id => $c) { if (($c['conf'] && $k) || ($locked && $c['lock'] && !enqm_unlocked((int) $id))) { $out[(int) $id] = true; } }
+    return $out;
+}
+/** un tableau rangé dans une telle enquête ? */
+function enqm_board_sealed(PDO $pdo, string $ownerType, int $ownerId, bool $locked = true): bool
+{
+    return $ownerType === 'investigation' && $ownerId > 0 && isset(enqm_sealed_ids($pdo, $locked)[$ownerId]);
+}
 /** une liste d'enquêtes : en consultation, les confidentielles disparaissent (même le titre) ; ailleurs, elles portent 🔐 */
 function enqm_filter_rows(PDO $pdo, array $rows): array
 {

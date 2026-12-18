@@ -348,6 +348,10 @@ function bpb_tpl_edit(PDO $pdo, array $d): array
 {
     bpb_schema($pdo);
     $tkey = (string) ($d['tkey'] ?? ''); $board = safe_int($d['board_id'] ?? 0); $op = (string) ($d['op'] ?? '');
+    // un vrai tableau, et seulement lui : « annuler » ou « enregistrer » le supprime ensuite (un numéro nul toucherait tous les modèles)
+    if ($board <= 0) { throw new LcndaBadInput('Tableau introuvable.'); }
+    $b = $pdo->prepare('SELECT 1 FROM boards WHERE id=?'); $b->execute([$board]);
+    if ($op === 'start' && !$b->fetchColumn()) { throw new LcndaBadInput('Tableau introuvable.'); }
     if ($op === 'start') {
         $s = $pdo->prepare('SELECT id FROM board_templates WHERE tkey=?'); $s->execute([$tkey]);
         if (!$s->fetchColumn()) { if (!in_array($tkey, BPB_BUILTIN, true)) { throw new LcndaBadInput('Modèle introuvable.'); } $pdo->prepare("INSERT INTO board_templates(tkey, kind) VALUES(?, 'builtin')")->execute([$tkey]); }

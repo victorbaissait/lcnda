@@ -32,6 +32,7 @@ function boards_list(PDO $pdo, array $q): array
         (SELECT count(*) FROM boards c WHERE c.parent_id=boards.id) AS sub_count FROM boards WHERE ' . implode(' AND ', $where) . ' ORDER BY updated_at DESC, id DESC');
     $s->execute($params);
     $rows = $s->fetchAll();
+    if (function_exists('enqm_sealed_ids') && ($sealed = enqm_sealed_ids($pdo, false))) { $rows = array_values(array_filter($rows, static fn($r) => !($r['owner_type'] === 'investigation' && isset($sealed[(int) $r['owner_id']])))); } // 🔐 enquête confidentielle : ses tableaux absents en consultation
     foreach ($rows as &$r) { $r['id'] = (int) $r['id']; $r['owner_id'] = (int) $r['owner_id']; $r['item_count'] = (int) $r['item_count']; $r['owner_label'] = board_owner_label($pdo, (string) $r['owner_type'], (int) $r['owner_id']); $r['owner_kind'] = BOARD_OWNERS[$r['owner_type']] ?? ''; }
     unset($r);
     return $rows;
@@ -42,6 +43,9 @@ function board_detail(PDO $pdo, int $id): array
     $s = $pdo->prepare('SELECT * FROM boards WHERE id=?'); $s->execute([$id]);
     $b = $s->fetch();
     if (!$b) { throw new RuntimeException('Tableau introuvable.'); }
+    if (function_exists('enqm_board_sealed') && enqm_board_sealed($pdo, (string) $b['owner_type'], (int) $b['owner_id'])) { // 🔐 enquête confidentielle (consultation) ou protégée sans son mot de passe (lib/enquete_modeles.php)
+        throw new RuntimeException(enqm_kiosk_on() ? 'Tableau introuvable.' : '🔐 Dossier protégé : ouvre d’abord l’enquête avec son mot de passe.');
+    }
     $data = board_clean_read((string) $b['data_json']);
     // médias posés sur le tableau : leurs fichiers et leur sorte
     $mids = [];
@@ -320,7 +324,9 @@ function boards_linked(PDO $pdo, string $kind, int $id): array
     $s = $pdo->prepare('SELECT id, parent_id, title, icon, owner_type, owner_id, part, status, thumb, item_count, updated_at, data_json FROM boards
         WHERE (parent_id IS NULL AND owner_type=? AND owner_id=?) OR data_json LIKE ? ORDER BY updated_at DESC');
     $s->execute([$kind, $id, '%"kind":"' . $kind . '","id":' . $id . ',%']);
+    $sealed = function_exists('enqm_sealed_ids') ? enqm_sealed_ids($pdo, false) : []; // 🔐 enquête confidentielle : ses tableaux absents en consultation
     foreach ($s->fetchAll() as $r) {
+        if ($r['owner_type'] === 'investigation' && isset($sealed[(int) $r['owner_id']])) { continue; }
         $parts = [];
         if ($r['parent_id'] === null && $r['owner_type'] === $kind && (int) $r['owner_id'] === $id) { $parts[] = (string) $r['part']; }
         if (str_contains((string) $r['data_json'], '"links"')) {
@@ -336,15 +342,23 @@ function boards_linked(PDO $pdo, string $kind, int $id): array
 }
 
 /* ── Instantanés ── */
+/** 🔐 ce tableau est-il rangé dans une enquête confidentielle (en consultation) ou protégée sans son mot de passe ? (lib/enquete_modeles.php) */
+function board_id_sealed(PDO $pdo, int $boardId): bool
+{
+    if (!$boardId || !function_exists('enqm_board_sealed')) { return false; }
+    $s = $pdo->prepare('SELECT owner_type, owner_id FROM boards WHERE id=?'); $s->execute([$boardId]); $r = $s->fetch();
+    return $r ? enqm_board_sealed($pdo, (string) $r['owner_type'], (int) $r['owner_id']) : false;
+}
 function board_snapshots(PDO $pdo, int $boardId): array
 {
+    if (board_id_sealed($pdo, $boardId)) { return []; }
     $s = $pdo->prepare('SELECT id, board_id, label, thumb, item_count, created_at FROM board_snapshots WHERE board_id=? ORDER BY id DESC'); $s->execute([$boardId]);
     return array_map(static fn($r) => ['id' => (int) $r['id'], 'board_id' => (int) $r['board_id'], 'label' => (string) $r['label'], 'thumb' => (string) $r['thumb'], 'item_count' => (int) $r['item_count'], 'created_at' => (string) $r['created_at']], $s->fetchAll());
 }
 function board_snapshot_detail(PDO $pdo, int $id): array
 {
     $s = $pdo->prepare('SELECT * FROM board_snapshots WHERE id=?'); $s->execute([$id]); $r = $s->fetch();
-    if (!$r) { throw new RuntimeException('Instantané introuvable.'); }
+    if (!$r || board_id_sealed($pdo, (int) $r['board_id'])) { throw new RuntimeException('Instantané introuvable.'); }
     return ['id' => (int) $r['id'], 'board_id' => (int) $r['board_id'], 'label' => (string) $r['label'], 'created_at' => (string) $r['created_at'], 'data' => board_clean_read((string) $r['data_json'])];
 }
 function save_board_snapshot(PDO $pdo, array $data): array
