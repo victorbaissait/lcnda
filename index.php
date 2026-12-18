@@ -1337,7 +1337,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=236"></script>
+<script src="assets/js/app-i18n.js?v=237"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=16" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1510,7 +1510,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=31" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=467" defer></script>
+<script src="assets/js/heritage-more.js?v=468" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -1979,7 +1979,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-fonds-carte.js?v=1" defer></script>
 <script src="assets/js/heritage-fonds-libres.js?v=4" defer></script>
 <script src="assets/js/heritage-house-dxf.js?v=2" defer></script>
-<script src="assets/js/heritage-house.js?v=50" defer></script>
+<script src="assets/js/heritage-house.js?v=51" defer></script>
 <script src="assets/js/heritage-house3d.js?v=20" defer></script>
 <script src="assets/js/heritage-house-lib.js?v=15" defer></script>
 <script src="assets/js/heritage-house-more.js?v=2" defer></script>
@@ -2002,8 +2002,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-gif-simple.js?v=4" defer></script><!-- 🎞 GIF simple du Montage -->
 <script src="assets/js/heritage-dna.js?v=30" defer></script>
 <script src="assets/js/heritage-press-ads.js?v=11" defer></script>
-<script src="assets/js/museum-viewer.js?v=12" defer></script>
-<script src="assets/js/heritage-museum.js?v=21" defer></script>
+<script src="assets/js/museum-viewer.js?v=13" defer></script>
+<script src="assets/js/heritage-museum.js?v=22" defer></script>
 <script src="assets/js/heritage-questions.js?v=5" defer></script>
 <script src="assets/js/heritage-photo-ask.js?v=3" defer></script>
 <script src="assets/js/heritage-courriers-actes.js?v=5" defer></script>

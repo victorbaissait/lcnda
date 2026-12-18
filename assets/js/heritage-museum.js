@@ -67,16 +67,17 @@
 
     /* ───────── Aménagement ───────── */
 
-    async function openEditor(id = current.id, roomIndex = 0) {
+    async function openEditor(id = current.id, roomIndex = 0, roomId = 0) {
         let data, museums;
         try { [data, museums] = await Promise.all([api('museum', {id}).then(r => r.museum), api('museums').then(r => r.museums)]); } catch (error) { return toast(error.message, 'error'); }
         current.id = data.id;
+        if (roomId) { const k = data.rooms.findIndex(r => r.id === Number(roomId)); if (k >= 0) roomIndex = k; } // 🏠 le musée tout juste bâti s'ouvre sur sa première salle
         const room = data.rooms[Math.max(0, Math.min(data.rooms.length - 1, roomIndex))];
         document.getElementById('h-museum-editor')?.remove();
         const dlg = document.createElement('dialog');
         dlg.className = 'modal h-modal h-modal-wide h-museum-editor'; dlg.id = 'h-museum-editor';
         const readOnly = Number(data.imported) === 1;
-        const levels = Number(data.settings?.levels) || 1, floor = levelOf(room), today = new Date().toISOString().slice(0, 10);
+        const floorList = floorsOf(data), levels = floorList.length, floor = levelOf(room), today = new Date().toISOString().slice(0, 10); // 🪜 de la cave au 5e étage
         const roomReserve = r => V().expoState?.(r, today) === 'ended' && (r.settings.expo.after || 'reserve') === 'reserve';
         const expoTag = r => { const st = V().expoState?.(r, today); return st ? ` <small class="h-me-tag">🗓 ${esc(st === 'open' ? i18n('exposition en cours') : st === 'soon' ? i18n('exposition à venir') : i18n('exposition finie'))}</small>` : ''; };
         const thumb = it => it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy">` : `<span>${esc((KINDS[it.kind] || '').split(' ')[0] || '•')}</span>`;
@@ -87,10 +88,10 @@
                     <label>Nom<input name="title" value="${esc(data.title)}" maxlength="120"></label><label>Sous-titre<input name="subtitle" value="${esc(data.subtitle)}" maxlength="200"></label>
                     <label>Mot d’accueil<textarea name="intro" rows="3">${esc(data.intro)}</textarea></label><label>Conçu par<input name="author" value="${esc(data.author)}" maxlength="120" placeholder="Ton nom (affiché dans le catalogue et quand tu partages)"></label>
                     <label class="checkbox-line"><input type="checkbox" name="guestbook" ${data.settings.guestbook === false ? '' : 'checked'}> Livre d’or à l’entrée</label>
-                    <label>🪜 ${esc(i18n('Étages'))}<select name="levels">${[1, 2, 3].map(n => `<option value="${n}" ${(Number(data.settings.levels) || 1) === n ? 'selected' : ''}>${n === 1 ? esc(i18n('Un seul niveau')) : esc(A().plural(n, 'niveau', 'niveaux'))}</option>`).join('')}</select></label>
+                    ${levelsField(data.settings)}
                     ${musicField('museum', data.settings, data.music)}
                     <span class="h-me-buttons"><button type="button" class="button small secondary" data-me-hunt>🧒 ${esc(i18n('Chasse aux objets'))}${(data.settings.hunt?.items || []).length ? ` (${data.settings.hunt.items.length})` : ''}</button></span>
-                    <button class="button small" type="submit">Enregistrer</button></form>`}</section>
+                    <button class="button small" type="submit">Enregistrer</button></form>`}${houseLinkBox(data, readOnly)}</section>
                 <section><h3>Les salles</h3><ol class="h-me-rooms">${data.rooms.map((r, i) => `<li class="${r.id === room?.id ? 'is-active' : ''}${roomReserve(r) ? ' is-reserve' : ''}"><button type="button" class="link-button" data-me-room="${i}">${r.settings?.garden ? '🌿 ' : r.settings?.corridor ? '⏳ ' : ''}${esc(r.name)}</button> <small>${r.items.length}${levels > 1 ? ` · ${esc(V().draw ? levelLabel(r) : '')}` : ''}</small>${roomReserve(r) ? ` <small class="h-me-tag">${esc(i18n('Réserve'))}</small>${readOnly ? '' : `<button type="button" class="link-button" data-me-reopen="${i}">${esc(i18n('Rouvrir'))}</button>`}` : expoTag(r)}${readOnly ? '' : `<span><button type="button" class="icon-button" data-me-room-up="${i}" title="Monter" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon-button" data-me-room-down="${i}" title="Descendre" ${i < data.rooms.length - 1 ? '' : 'disabled'}>↓</button></span>`}</li>`).join('')}</ol>
                     ${readOnly ? '' : `<span class="h-me-buttons"><button type="button" class="button small secondary" data-me-room-add>＋ Nouvelle salle</button><button type="button" class="button small secondary" data-me-room-add="corridor">＋ ⏳ ${esc(i18n('Couloir du temps'))}</button><button type="button" class="button small secondary" data-me-room-add="garden">＋ 🌿 ${esc(i18n('Jardin'))}</button></span>`}</section>
                 <section><h3>Partager</h3><p class="muted">Un <b>site web</b> s’ouvre d’un double-clic sur n’importe quel ordinateur (ou se met en ligne) ; un <b>fichier LCNDA</b> s’importe dans LCNDA par un proche.</p>
@@ -100,13 +101,13 @@
                     <button type="button" class="button small secondary" data-me-import>⤒ Importer un musée reçu…</button></section>
                 ${data.guestbook.length ? `<section><h3>Livre d’or</h3><ul class="h-me-book">${data.guestbook.map(g => `<li><p>${esc(g.message)}</p><small>${esc(g.name)} · ${esc(g.date)}</small>${readOnly ? '' : `<button type="button" class="icon-button danger" data-me-book-del="${g.id}" title="Supprimer ce message">🗑</button>`}</li>`).join('')}</ul></section>` : ''}
             </aside>
-            <section class="h-me-main"><section class="h-me-mplan"><div class="h-me-plan-head"><h3>🗺️ Plan du musée</h3>${levels > 1 ? `<span class="h-me-floors" role="tablist">${[0, 1, 2].slice(0, levels).map(l => `<button type="button" role="tab" class="button small ${l === floor ? '' : 'secondary'}" aria-selected="${l === floor}" data-me-floor="${l}">${esc(levelLabel({settings: {level: l}}))}</button>`).join('')}</span>` : ''}<small class="muted">${readOnly ? 'Vu de dessus : les salles et leurs portes.' : 'Vu de dessus, comme un plan de maison : glisse une salle pour la placer, tire un de ses bords ou un coin pour l’agrandir (⇧ Maj sur un coin : garder les proportions). Deux salles collées par un mur sont reliées par une porte ; clic sur une porte pour la fermer ou la rouvrir. Clic sur une salle pour l’aménager.'}</small></div>
+            <section class="h-me-main"><section class="h-me-mplan"><div class="h-me-plan-head"><h3>🗺️ Plan du musée</h3>${levels > 1 ? `<span class="h-me-floors" role="tablist">${floorList.map(l => `<button type="button" role="tab" class="button small ${l === floor ? '' : 'secondary'}" aria-selected="${l === floor}" data-me-floor="${l}">${esc(levelLabel({settings: {level: l}}))}</button>`).join('')}</span>` : ''}<small class="muted">${readOnly ? 'Vu de dessus : les salles et leurs portes.' : 'Vu de dessus, comme un plan de maison : glisse une salle pour la placer, tire un de ses bords ou un coin pour l’agrandir (⇧ Maj sur un coin : garder les proportions). Deux salles collées par un mur sont reliées par une porte ; clic sur une porte pour la fermer ou la rouvrir. Clic sur une salle pour l’aménager.'}</small></div>
                 <svg data-me-mplan aria-label="Plan du musée" preserveAspectRatio="xMidYMid meet"></svg>${data.settings?.plan ? '' : `<p class="muted h-me-mplan-note">${readOnly ? '' : 'Pour l’instant, les salles s’enchaînent l’une après l’autre (portes sur le mur d’entrée). Dès que tu déplaces une salle, la visite suit ce plan.'}</p>`}</section>
                 ${room ? `
                 ${readOnly ? `<h3>${esc(room.name)}</h3>${room.intro ? `<p>${esc(room.intro)}</p>` : ''}` : `<form data-me-roomform class="h-me-form h-me-roomform"><label class="span-2">Nom de la salle<input name="name" value="${esc(room.name)}" maxlength="120"></label>
                     <label class="span-2">Texte d’accueil de la salle <small>(lu au début de la visite guidée)</small><textarea name="intro" rows="2">${esc(room.intro)}</textarea></label>
                     <label>Taille<select name="size">${[['small', 'Petite (10 × 8 m)'], ['medium', 'Moyenne (14 × 10 m)'], ['large', 'Grande (18 × 12 m)'], ['custom', 'Sur mesure…']].map(([v, l]) => `<option value="${v}" ${(room.settings.size || 'medium') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-                    <span class="h-me-size-custom" data-me-size-custom ${room.settings.size === 'custom' ? '' : 'hidden'}><label>Largeur<input data-unit="m" type="number" name="width" min="8" max="40" step="0.5" value="${esc(room.settings.width ?? 14)}"></label><label>Profondeur<input data-unit="m" type="number" name="depth" min="8" max="40" step="0.5" value="${esc(room.settings.depth ?? 10)}"></label></span>
+                    <span class="h-me-size-custom" data-me-size-custom ${room.settings.size === 'custom' ? '' : 'hidden'}><label>Largeur<input data-unit="m" type="number" name="width" min="2" max="40" step="0.1" value="${esc(room.settings.width ?? 14)}"></label><label>Profondeur<input data-unit="m" type="number" name="depth" min="2" max="40" step="0.1" value="${esc(room.settings.depth ?? 10)}"></label></span>
                     <label>Sol<select name="floor">${[['light', 'Clair'], ['wood', 'Parquet'], ['stone', 'Pierre'], ['dark', 'Sombre'], ['grass', i18n('Herbe')]].map(([v, l]) => `<option value="${v}" ${(room.settings.floor || 'light') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                     <label>Couleur des murs<input type="color" name="wall" value="${esc(room.settings.wall || '#ffffff')}"></label>
                     <div class="h-me-audio">${audioField('room', room)}</div>
@@ -151,10 +152,11 @@
             input.click();
         });
         dlg.querySelectorAll('[data-me-book-del]').forEach(b => b.addEventListener('click', () => A().deleteWithUndo({action: 'delete_museum_guestbook', body: {id: b.dataset.meBookDel}, type: 'museum_guestbook', id: b.dataset.meBookDel, message: i18n('Message du livre d’or supprimé'), after: () => again()}))); // H7 : ↶ Annuler au lieu de demander
+        bindHouseLink(dlg, data, readOnly, again); // 🏠 « Bâti dans 🏠 … ↗ », ⟳ Reprendre les changements, Bâtir le musée dans une maison
         if (readOnly) return;
         dlg.querySelector('[data-me-museum]')?.addEventListener('submit', guard(async e => {
             e.preventDefault(); const f = e.target;
-            await post('save_museum', {id: data.id, title: f.title.value, subtitle: f.subtitle.value, intro: f.intro.value, author: f.author.value, settings: {...data.settings, guestbook: f.guestbook.checked, levels: Number(f.levels.value), ...musicValues(f)}}); // le plan du musée reste
+            await post('save_museum', {id: data.id, title: f.title.value, subtitle: f.subtitle.value, intro: f.intro.value, author: f.author.value, settings: {...data.settings, guestbook: f.guestbook.checked, levels: Number(f.levels.value), cave: f.cave.checked, ...musicValues(f)}}); // le plan du musée reste
             toast('Musée enregistré.'); again();
         }));
         async function addRoom(extra = {}) {
@@ -275,12 +277,12 @@
             if (drag.handle) {
                 const k = drag.handle, ex = k.includes('e') ? dx : k.includes('w') ? -dx : null, ez = k.includes('s') ? dz : k.includes('n') ? -dz : null;
                 if (e.shiftKey && ex !== null && ez !== null) { // proportions gardées : la plus grande des deux poussées l'emporte
-                    const lo = Math.max(8 / drag.W0, 8 / drag.D0), hi = Math.min(40 / drag.W0, 40 / drag.D0);
+                    const lo = Math.max(2 / drag.W0, 2 / drag.D0), hi = Math.min(40 / drag.W0, 40 / drag.D0);
                     const f = clamp(Math.max((drag.W0 + ex) / drag.W0, (drag.D0 + ez) / drag.D0), lo, hi);
-                    r.W = clamp(snap(drag.W0 * f), 8, 40); r.D = clamp(snap(drag.D0 * f), 8, 40); // au demi-mètre, comme l'enregistrement
+                    r.W = clamp(snap(drag.W0 * f), 2, 40); r.D = clamp(snap(drag.D0 * f), 2, 40); // au demi-mètre, comme l'enregistrement
                 } else {
-                    if (ex !== null) r.W = clamp(snap(drag.W0 + ex), 8, 40);
-                    if (ez !== null) r.D = clamp(snap(drag.D0 + ez), 8, 40);
+                    if (ex !== null) r.W = clamp(snap(drag.W0 + ex), 2, 40); // 🏠 2 m au moins (une pièce de maison)
+                    if (ez !== null) r.D = clamp(snap(drag.D0 + ez), 2, 40);
                 }
                 r.x = k.includes('w') ? drag.x0 + drag.W0 - r.W : drag.x0; // tirer à gauche ou en haut : le côté opposé reste en place
                 r.z = k.includes('n') ? drag.z0 + drag.D0 - r.D : drag.z0;
@@ -494,7 +496,9 @@
 
     /* ───────── Musée+ : étages, musique, exposition, décor, jardin, couloir du temps (maquette musee-plus-20) ───────── */
     const levelOf = r => (V()?.levelOf ? V().levelOf(r || {}) : 0);
-    const levelLabel = r => { const l = levelOf(r); return l === 0 ? i18n('Rez-de-chaussée') : l === 1 ? i18n('1er étage') : i18n('2e étage'); };
+    const levelLabel = r => { const l = levelOf(r); return V()?.levelName ? V().levelName(l) : l < 0 ? i18n('Cave') : l === 0 ? i18n('Rez-de-chaussée') : l === 1 ? i18n('1er étage') : l === 2 ? i18n('2e étage') : i18n('{level}e étage', {level: String(l)}); };
+    /** 🪜 les étages du musée, du bas vers le haut : la cave (si cochée), le rez-de-chaussée, puis jusqu'au 5e étage — et ceux où une salle se trouve déjà */
+    const floorsOf = data => { const n = Math.max(1, Math.min(6, Number(data.settings?.levels) || 1)), set = new Set(Array.from({length: n}, (_, l) => l)); if (data.settings?.cave) set.add(-1); (data.rooms || []).forEach(r => set.add(levelOf(r))); return [...set].sort((a, b) => a - b); };
     const DECORS = () => [['none', i18n('Aucun (murs unis)')], ['1900', i18n('Salon 1900')], ['artdeco', i18n('Art déco')], ['50s', i18n('Années 50')], ['70s', i18n('Années 70')]];
     const fmtDay = iso => V()?.fmtDay?.(iso) || iso || '';
     const imgPrint = (title, src, landscape = false) => window.LCNDA_UI.openPrintDialog({title, orientation: landscape ? 'landscape' : 'portrait', photos: false,
@@ -523,8 +527,8 @@
         });
     }
     function roomExtras(room, data) {
-        const st = room.settings || {}, levels = Number(data.settings?.levels) || 1, e = st.expo || {}, P = window.LCNDA_PICKER;
-        return `${levels > 1 ? `<label>🪜 ${esc(i18n('Étage'))}<select name="level">${[0, 1, 2].slice(0, levels).map(l => `<option value="${l}" ${levelOf(room) === l ? 'selected' : ''}>${esc(levelLabel({settings: {level: l}}))}</option>`).join('')}</select></label>` : ''}
+        const st = room.settings || {}, floorList = floorsOf(data), e = st.expo || {}, P = window.LCNDA_PICKER;
+        return `${floorList.length > 1 ? `<label>🪜 ${esc(i18n('Étage'))}<select name="level">${floorList.map(l => `<option value="${l}" ${levelOf(room) === l ? 'selected' : ''}>${esc(levelLabel({settings: {level: l}}))}</option>`).join('')}</select></label>` : ''}
             <label>🏛 ${esc(i18n('Décor d’époque'))}<select name="decor">${DECORS().map(([k, l]) => `<option value="${k}" ${(st.decor || 'none') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
             <span class="h-me-buttons span-2" data-me-decor-tools ${st.decor && st.decor !== 'none' ? '' : 'hidden'}><small class="muted">${esc(i18n('Papier peint, moulures et lustre, aux couleurs des murs.'))}</small>${layoutBtn('data-me-wallpaper')}</span>
             ${musicField('room', st, room.music)}
@@ -790,6 +794,181 @@
             ml.addEventListener('click', e => { const b = e.target.closest('[data-mem-del]'); if (!b) return; const li = b.closest('li'), next = li.nextSibling; li.remove(); A().undoToast(i18n('Souvenir retiré'), {undo: () => { ml.insertBefore(li, next && next.parentNode === ml ? next : null); }}); });
         }
     }
+
+    /* ───────── 🏠 Un musée sur plusieurs étages, bâti dans une maison (maquette docs/design/musee-maison.html ; serveur : museum_from_house…) ───────── */
+    const MH_CSS = `.h-mh-dialog{width:min(780px,calc(100vw - 16px));max-width:calc(100vw - 16px)}.h-mh-dialog *{min-width:0}.h-mh-body{display:grid;gap:12px;padding:2px 0 6px;overflow-wrap:anywhere}
+.h-mh-f{display:grid;gap:4px;font-weight:700}.h-mh-f select{min-height:44px;width:100%;border-radius:0;font-size:16px}.h-mh-lab{font-weight:700;margin:2px 0 -4px}
+.h-mh-tabs{display:flex;flex-wrap:wrap;gap:6px}.h-mh-tab{border:var(--line);background:var(--card-bg);color:var(--ink);padding:6px 10px;font-weight:700;min-height:40px;border-radius:0;cursor:pointer;font:inherit;font-weight:700}
+.h-mh-tab.is-on{background:var(--ink);color:var(--paper)}.h-mh-tab small{font-weight:400;opacity:.8}
+.h-mh-arrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}.h-mh-arrow>b{font-size:26px;text-align:center}
+@media (max-width:620px){.h-mh-arrow{grid-template-columns:minmax(0,1fr)}.h-mh-arrow>b{transform:rotate(90deg)}}
+.h-mh-arrow svg{width:100%;height:auto;max-height:230px;display:block;border:var(--line);background:var(--card-bg)}.h-mh-cap{font-size:13px;color:var(--muted);text-align:center;margin:3px 0 0}
+.h-mh-hroom{fill:#fbf6ea;stroke:var(--ink)}.h-mh-mroom{fill:#e9f1ff;stroke:var(--ink)}.h-mh-dialog svg text{fill:var(--ink);font-family:system-ui,sans-serif;font-weight:600}
+:root[data-theme="dark"] .h-mh-hroom{fill:#2b2a24}:root[data-theme="dark"] .h-mh-mroom{fill:#22304d}
+.h-mh-chk{display:flex;gap:8px;align-items:flex-start;font-weight:400}.h-mh-chk input{margin-top:4px;flex:none}
+.h-mh-opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line-color);padding:10px 12px;cursor:pointer;font-weight:400}.h-mh-opt input{margin-top:4px;flex:none}
+.h-mh-opt:has(input:checked){border-color:var(--blue);background:var(--blue-soft)}.h-mh-opt small{display:block;color:var(--muted)}.h-mh-opt select{margin-top:6px;width:100%;min-height:40px;border-radius:0}
+.h-mh-pro{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.h-mh-warn{border-left:4px solid #9a5b00;background:#fff7e6;color:var(--ink);padding:8px 12px;font-size:15px;display:grid;gap:4px}:root[data-theme="dark"] .h-mh-warn{background:#2d2616;border-left-color:#ffc46b}
+.h-mh-link{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:10px 0 4px;padding-top:8px;border-top:1px solid var(--line-color)}.h-mh-link .link-button{text-align:left}
+.h-mh-levels{display:grid;gap:6px}.h-mh-levels .h-mh-chk small{display:block;color:var(--muted)}
+.h-mh-hp{display:grid;gap:6px}.h-mh-hp .link-button{text-align:left}`;
+    const mhCss = () => { if (document.getElementById('h-mh-css')) return; const st = document.createElement('style'); st.id = 'h-mh-css'; st.textContent = MH_CSS; document.head.appendChild(st); };
+    /** la ligne « ✓ avantage · ✗ inconvénient » de chaque choix */
+    const pro = (yes, no) => `<span class="h-mh-pro">✓ ${esc(i18n(yes))} · ✗ ${esc(i18n(no))}</span>`;
+    /** 🪜 Réglages du musée : combien d'étages, et une cave */
+    function levelsField(st) {
+        const n = Math.max(1, Math.min(6, Number(st.levels) || 1));
+        const label = k => (k === 1 ? i18n('Rez-de-chaussée seul') : i18n('Jusqu’au {level}', {level: levelLabel({settings: {level: k - 1}})}));
+        return `<fieldset class="h-me-fs h-mh-levels span-2"><legend>🪜 ${esc(i18n('Étages'))}</legend>
+            <label>${esc(i18n('Niveaux au-dessus du sol'))}<select name="levels" data-mh-levels>${[1, 2, 3, 4, 5, 6].map(k => `<option value="${k}" ${k === n ? 'selected' : ''}>${esc(label(k))}</option>`).join('')}</select></label>
+            <label class="h-mh-chk"><input type="checkbox" name="cave" ${st.cave ? 'checked' : ''}><span><b>${esc(i18n('Avec une cave'))}</b><small>${esc(i18n('Voûtes de pierre, lumière plus basse : bien pour les objets et les vieux papiers.'))}</small></span></label>
+            <small class="muted" data-mh-total>${esc(A().plural(n + (st.cave ? 1 : 0), 'niveau', 'niveaux'))}</small>
+            ${pro('autant d’étages qu’une vraie maison', 'la visite est plus longue à parcourir')}</fieldset>`;
+    }
+    /** « Bâti dans 🏠 … ↗ », ⟳ Reprendre les changements de la maison, et 🏠 Bâtir le musée dans une maison */
+    function houseLinkBox(data, readOnly) {
+        const h = data.settings?.house;
+        let out = '';
+        if (h?.id) out += `<div class="h-mh-link"><button type="button" class="link-button" data-mh-house="${Number(h.id)}">${esc(i18n('Bâti dans 🏠 {name}', {name: h.name || i18n('Maison de famille')}))} ↗</button><small class="muted">${esc(h.mode === 'link' ? i18n('Lié à la maison') : i18n('Une copie'))}</small>${!readOnly && h.mode === 'link' ? `<button type="button" class="button small secondary" data-mh-sync>⟳ ${esc(i18n('Reprendre les changements de la maison'))}</button>` : ''}</div>`;
+        if (!readOnly && !inKiosk()) out += `<div class="h-mh-link"><button type="button" class="button small secondary" data-mh-build>🏠 ${esc(i18n('Bâtir le musée dans une maison…'))}</button></div>`;
+        return out;
+    }
+    function bindHouseLink(dlg, data, readOnly, again) {
+        dlg.querySelector('[data-mh-house]')?.addEventListener('click', e => { if (!ext.openHouse) return toast(i18n('Le Plan de maison n’est pas disponible ici.'), 'error'); ext.openHouse({id: Number(e.currentTarget.dataset.mhHouse)}); });
+        const f = dlg.querySelector('[data-me-museum]');
+        const total = () => { const t = f?.querySelector('[data-mh-total]'); if (t) t.textContent = A().plural(Number(f.levels.value) + (f.cave.checked ? 1 : 0), 'niveau', 'niveaux'); };
+        f?.levels?.addEventListener('change', total); f?.cave?.addEventListener('change', total);
+        if (readOnly) return;
+        dlg.querySelector('[data-mh-build]')?.addEventListener('click', () => openHouseBuilder({museumId: data.id}));
+        dlg.querySelector('[data-mh-sync]')?.addEventListener('click', async e => {
+            const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
+            try {
+                const r = (await post('museum_house_sync', {museum_id: data.id})).result; houseCache.clear();
+                again();
+                A().undoToast(i18n('Changements de la maison repris : salles nouvelles {added}, salles retirées {removed}, éléments rangés dans la Réserve {moved}.', {added: r.added, removed: r.removed, moved: r.moved}),
+                    {undo: async () => { await post('museum_house_undo', {undo: r.undo}); houseCache.clear(); if (document.getElementById('h-museum-editor')) { document.getElementById('h-museum-editor').close(); openEditor(data.id, 0); } }});
+            } catch (error) { b.disabled = false; toast(error.message, 'error'); }
+        });
+    }
+    /** les musées bâtis dans chaque maison (pour le lien ↗ du Plan de maison) */
+    const houseCache = new Map();
+    /** l'aperçu : la maison (formes des pièces) → les salles du musée (rectangles), pour un étage */
+    function mhSvgs(rooms) {
+        if (!rooms.length) return '';
+        const xs = rooms.flatMap(r => [r.x, r.x + r.w, ...(r.poly || []).map(p => p[0])]), zs = rooms.flatMap(r => [r.z, r.z + r.d, ...(r.poly || []).map(p => p[1])]);
+        const x0 = Math.min(...xs) - 0.5, z0 = Math.min(...zs) - 0.5, W = Math.max(...xs) - x0 + 0.5, D = Math.max(...zs) - z0 + 0.5, fs = Math.max(0.35, Math.min(0.8, Math.max(W, D) / 26));
+        const label = r => `<text x="${r.x + r.w / 2}" y="${r.z + r.d / 2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle">${esc(String(r.name || '').slice(0, 18))}</text>`;
+        const box = (body, aria) => `<svg viewBox="${x0} ${z0} ${W} ${D}" role="img" aria-label="${esc(aria)}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
+        const house = rooms.map(r => `<path class="h-mh-hroom" stroke-width="${fs / 5}" d="M${(r.poly || []).map(p => `${p[0]} ${p[1]}`).join('L')}Z"/>${label(r)}`).join('');
+        const museum = rooms.map(r => `<rect class="h-mh-mroom" stroke-width="${fs / 6}" x="${r.x}" y="${r.z}" width="${r.w}" height="${r.d}"/>${r.stairs ? `<text x="${r.x + r.w - fs}" y="${r.z + fs * 1.3}" font-size="${fs * 1.2}" text-anchor="middle">🪜</text>` : ''}${label(r)}`).join('');
+        return `<div class="h-mh-arrow"><div>${box(house, i18n('La maison (Plan de maison)'))}<p class="h-mh-cap">${esc(i18n('la maison (Plan de maison)'))}</p></div><b aria-hidden="true">→</b><div>${box(museum, i18n('Les salles du musée'))}<p class="h-mh-cap">${esc(i18n('les salles du musée (mêmes tailles, mêmes portes)'))}</p></div></div>`;
+    }
+    /** les avertissements du serveur, en phrases (les noms des pièces sont échappés) */
+    function mhWarnings(list) {
+        if (!list?.length) return '';
+        const lines = list.map(w => w.kind === 'shape' ? i18n('« {name} » n’a pas une forme rectangulaire : elle devient un rectangle de {w} × {d} m. Tu pourras la redimensionner sur le plan du musée.', {name: esc(w.name), w: Number(w.w), d: Number(w.d)})
+            : w.kind === 'tiny' ? i18n('« {name} » est très petite : elle est agrandie à {w} × {d} m.', {name: esc(w.name), w: Number(w.w), d: Number(w.d)})
+            : w.kind === 'big' ? i18n('« {name} » est très grande : elle est ramenée à {w} × {d} m (40 m au plus).', {name: esc(w.name), w: Number(w.w), d: Number(w.d)})
+            : w.kind === 'floor' ? i18n('L’étage « {name} » n’est pas repris : un musée a 7 niveaux au plus (cave, rez-de-chaussée, 1er… 5e étage).', {name: esc(w.name)})
+            : i18n('Plus de {n} pièces : seules les {n} premières deviennent des salles.', {n: Number(w.n)}));
+        return `<div class="h-mh-warn" role="note">${list.some(w => w.kind === 'shape') ? `<b>⚠️ ${esc(i18n('Les salles du musée sont rectangulaires.'))}</b>` : ''}${lines.map(l => `<span>${list.some(w => w.kind === 'shape') ? '' : '⚠️ '}${l}</span>`).join('')}</div>`;
+    }
+    /** 🏠 la fenêtre « Bâtir le musée dans une maison » : depuis le musée (museumId) ou depuis le Plan de maison (houseId) */
+    async function openHouseBuilder(o = {}) {
+        if (inKiosk()) return toast(i18n('En consultation, on visite : on ne bâtit rien.'), 'error');
+        mhCss();
+        let list;
+        try { list = await api('museum_houses'); } catch (error) { return toast(error.message, 'error'); }
+        const houses = list.houses || [], mine = list.museums || [];
+        houses.forEach(h => houseCache.set(h.id, h.museums || []));
+        const st = {house: houses.some(h => h.id === Number(o.houseId)) ? Number(o.houseId) : houses[0]?.id || 0, floors: null, names: true, doors: true, stairs: true, colors: false, mode: 'copy', where: 'new', target: Number(o.museumId) || mine[0]?.id || 0, preview: null, seq: 0};
+        document.getElementById('h-mh-dialog')?.remove();
+        const dlg = document.createElement('dialog');
+        dlg.className = 'modal h-modal h-mh-dialog'; dlg.id = 'h-mh-dialog';
+        const houseLabel = h => `🏠 ${h.name || i18n('Maison de famille')}${[h.place, h.period].filter(Boolean).length ? ' — ' + [h.place, h.period].filter(Boolean).join(', ') : ''} (${A().plural(h.floors, 'niveau', 'niveaux')}, ${i18n(Number(h.rooms) < 2 ? '{n} pièce' : '{n} pièces', {n: Number(h.rooms) || 0})})`;
+        const chk = (k, label) => `<label class="h-mh-chk"><input type="checkbox" data-mh-opt="${k}" ${st[k] ? 'checked' : ''}><span>${label}</span></label>`;
+        const opt = (name, value, title, desc, proLine, extra = '') => `<label class="h-mh-opt"><input type="radio" name="${name}" value="${value}" ${st[name] === value ? 'checked' : ''}><span><b>${esc(i18n(title))}</b>${desc ? `<small>${desc}</small>` : ''}${proLine}${extra}</span></label>`;
+        dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">${esc(i18n('MUSÉE DE FAMILLE'))}</span><h2>🏠 ${esc(i18n('Bâtir le musée dans une maison'))}</h2></div><button class="icon-button" type="button" data-mh-close aria-label="${esc(i18n('Fermer'))}">×</button></div>
+            ${houses.length ? `<form class="h-mh-body" data-mh-form>
+                <label class="h-mh-f">${esc(i18n('La maison'))}<select data-mh-house-pick>${houses.map(h => `<option value="${h.id}" ${h.id === st.house ? 'selected' : ''}>${esc(houseLabel(h))}</option>`).join('')}</select></label>
+                <small class="muted">${esc(i18n('Seuls tes plans de maison sont proposés. Les meubles, les personnes liées et les notes de la maison ne sont pas repris.'))}</small>
+                <div data-mh-preview aria-live="polite"><p class="muted">${esc(i18n('Chargement…'))}</p></div>
+                ${chk('names', esc(i18n('Garder les noms des pièces (Cuisine, Atelier…)')))}
+                ${chk('doors', esc(i18n('Les portes deviennent des passages entre salles')))}
+                ${chk('stairs', esc(i18n('Poser un 🪜 escalier là où la maison en a un')))}
+                ${chk('colors', esc(i18n('Reprendre aussi la couleur des murs et le sol (parquet, tomettes, pierre)')))}
+                <p class="h-mh-lab">${esc(i18n('Ensuite'))}</p>
+                ${opt('mode', 'copy', 'Une copie', esc(i18n('Le musée garde son plan, même si la maison change.')), pro('rien ne bouge sans toi', 'un changement de la maison n’arrive pas dans le musée'))}
+                ${opt('mode', 'link', 'Lié à la maison', esc(i18n('« ⟳ Reprendre les changements de la maison » quand tu veux : les salles nouvelles arrivent, tes objets restent à leur place.')), pro('maison et musée restent pareils', 'une pièce supprimée dans la maison vide sa salle (ses objets vont dans la Réserve)'))}
+                <p class="h-mh-lab">${esc(i18n('Où ?'))}</p>
+                ${opt('where', 'new', 'Un nouveau musée', '<span data-mh-newtitle></span>', pro('ton musée actuel ne change pas', 'un musée de plus à tenir à jour'))}
+                ${opt('where', 'here', 'Dans ce musée', esc(i18n('Les salles s’ajoutent ; les salles déjà là restent.')), pro('tout au même endroit', 'les salles de la maison se posent à côté des salles déjà là'),
+                    mine.length > 1 ? `<select data-mh-target aria-label="${esc(i18n('Le musée'))}">${mine.map(m => `<option value="${m.id}" ${m.id === st.target ? 'selected' : ''}>${esc(m.title)}</option>`).join('')}</select>` : '')}
+            </form>` : `<div class="h-mh-body">${A().emptyState ? A().emptyState({icon: '🏠', text: i18n('Aucun plan de maison pour l’instant : dessine ta maison dans 🏠 Plan de maison, puis reviens ici.'), action: ext.openHouse ? {label: '🏠 ' + i18n('Ouvrir le Plan de maison'), attrs: 'data-mh-newhouse'} : null}) : `<p>${esc(i18n('Aucun plan de maison pour l’instant : dessine ta maison dans 🏠 Plan de maison, puis reviens ici.'))}</p>`}</div>`}
+            <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-mh-close>${esc(i18n('Annuler'))}</button>${houses.length ? `<button type="button" class="button" data-mh-go>🏛️ ${esc(i18n('Bâtir le musée'))}</button>` : ''}</div>`;
+        document.body.appendChild(dlg);
+        dlg.addEventListener('close', () => dlg.remove());
+        dlg.showModal();
+        dlg.querySelectorAll('[data-mh-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
+        dlg.querySelector('[data-mh-newhouse]')?.addEventListener('click', () => { dlg.close(); ext.openHouse?.({}); });
+        if (!houses.length) return;
+        const form = dlg.querySelector('[data-mh-form]'), box = dlg.querySelector('[data-mh-preview]');
+        form.addEventListener('submit', e => e.preventDefault());
+        const newTitle = () => { const h = houses.find(x => x.id === st.house), n = String(h?.name || '').trim(), m = n.match(/^maison\s+(.+)$/i); dlg.querySelector('[data-mh-newtitle]').textContent = '« ' + (m ? i18n('Musée de la maison {name}', {name: m[1]}) : i18n('Musée — {name}', {name: n || i18n('Maison de famille')})) + ' »'; };
+        const floorName = f => f.name || levelLabel({settings: {level: f.level}});
+        async function refresh() {
+            const seq = ++st.seq;
+            let p;
+            try { p = await api('museum_house_preview', {house_id: st.house, floors: (st.floors || []).join(','), names: st.names ? 1 : 0, doors: st.doors ? 1 : 0, stairs: st.stairs ? 1 : 0, colors: st.colors ? 1 : 0}); }
+            catch (error) { if (seq === st.seq) box.innerHTML = `<p class="h-mh-warn">${esc(error.message)}</p>`; return; }
+            if (seq !== st.seq || !dlg.isConnected) return;
+            if (st.floors === null) { st.floors = p.floors.filter(f => f.rooms > 0).map(f => f.id); if (st.floors.length && st.floors.length < p.floors.length) return refresh(); }
+            st.preview = p;
+            const show = p.rooms.some(r => r.level === 0) ? 0 : p.rooms[0]?.level ?? 0;
+            box.innerHTML = `${mhSvgs(p.rooms.filter(r => r.level === show))}
+                <p class="h-mh-lab">${esc(i18n('Les étages à reprendre'))}</p>
+                <div class="h-mh-tabs" role="group" aria-label="${esc(i18n('Les étages à reprendre'))}">${p.floors.map(f => { const on = st.floors.includes(f.id); return `<button type="button" class="h-mh-tab ${on ? 'is-on' : ''}" aria-pressed="${on}" data-mh-floor="${esc(f.id)}">${on ? '✓ ' : ''}${esc(floorName(f))}${on && f.mlevel !== null && f.mlevel !== undefined ? ` <small>→ ${esc(levelLabel({settings: {level: f.mlevel}}))}</small>` : ''}</button>`; }).join('')}</div>
+                <small class="muted">${esc(A().plural(p.rooms.length, 'salle', 'salles'))}${p.rooms.some(r => r.stairs) ? ' · 🪜 ' + esc(i18n('escalier')) : ''}</small>
+                ${mhWarnings(p.warnings)}
+                ${p.museums?.length ? `<p class="muted">${esc(i18n('Déjà bâti dans cette maison :'))} ${p.museums.map(m => `<button type="button" class="link-button" data-mh-museum="${m.id}">↗ ${esc(m.title)}</button>`).join(' ')}</p>` : ''}`;
+            box.querySelectorAll('[data-mh-floor]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.mhFloor; st.floors = st.floors.includes(id) ? st.floors.filter(x => x !== id) : [...st.floors, id]; refresh(); }));
+            dlg.querySelector('[data-mh-go]').disabled = !p.rooms.length;
+        }
+        dlg.querySelector('[data-mh-house-pick]').addEventListener('change', e => { st.house = Number(e.target.value); st.floors = null; newTitle(); refresh(); });
+        form.querySelectorAll('[data-mh-opt]').forEach(c => c.addEventListener('change', () => { st[c.dataset.mhOpt] = c.checked; refresh(); }));
+        form.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => { if (r.checked) st[r.name] = r.value; }));
+        dlg.querySelector('[data-mh-target]')?.addEventListener('change', e => { st.target = Number(e.target.value); });
+        newTitle(); refresh();
+        dlg.querySelector('[data-mh-go]').addEventListener('click', async e => {
+            const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
+            try {
+                if (!st.floors?.length) throw new Error(i18n('Choisis au moins un étage.'));
+                const r = (await post('museum_from_house', {house_id: st.house, floors: st.floors, names: st.names, doors: st.doors, stairs: st.stairs, colors: st.colors, mode: st.mode, where: st.where, museum_id: st.where === 'here' ? st.target : 0})).result;
+                houseCache.clear(); dlg.close(); o.onDone?.(r);
+                document.getElementById('h-museum-editor')?.close();
+                await openEditor(r.id, 0, r.room_id);
+                A().undoToast(i18n('Musée bâti dans la maison : {rooms}.', {rooms: A().plural(r.added, 'salle', 'salles')}), {undo: async () => {
+                    await post('museum_house_undo', {undo: r.undo}); houseCache.clear();
+                    const ed = document.getElementById('h-museum-editor'); if (ed) { ed.close(); if (st.where === 'here') openEditor(r.id, 0); }
+                }});
+            } catch (error) { b.disabled = false; toast(error.message, 'error'); }
+        });
+    }
+    ext.openMuseumFromHouse = openHouseBuilder;
+    // 🏠 dans le Plan de maison, onglet « Maison » : « 🏛️ En faire un musée… » et le lien ↗ vers le musée bâti dans cette maison
+    (ext.housePaneExtras = ext.housePaneExtras || []).push(ctx => {
+        if (inKiosk()) return '';
+        const hid = Number(ctx?.houseId) || 0, known = hid ? houseCache.get(hid) : [];
+        if (hid && known === undefined) { houseCache.set(hid, null); api('museum_houses').then(r => { (r.houses || []).forEach(h => houseCache.set(h.id, h.museums || [])); if (!houseCache.get(hid)) houseCache.set(hid, []); ctx.paint?.(); }).catch(() => houseCache.set(hid, [])); }
+        const body = `<div class="h-mh-hp"><button type="button" class="button small secondary" data-mh-fromhouse="${hid}">🏛️ ${esc(i18n('En faire un musée…'))}</button><small class="muted">${esc(i18n('Chaque pièce devient une salle où exposer photos, papiers et objets.'))}</small>${(known || []).map(m => `<button type="button" class="link-button" data-mh-museum="${Number(m.id)}">↗ ${esc(m.title)}</button>`).join('')}</div>`;
+        return ctx?.sec ? ctx.sec('🏛️ ' + i18n('Musée de famille'), 'h-museum', body, false) : body;
+    });
+    document.addEventListener('click', e => {
+        const fh = e.target.closest?.('[data-mh-fromhouse]'), mm = e.target.closest?.('[data-mh-museum]');
+        if (fh) { const hid = Number(fh.dataset.mhFromhouse); if (!hid) return toast(i18n('Enregistre d’abord la maison (💾), puis fais-en un musée.'), 'error'); openHouseBuilder({houseId: hid}); }
+        else if (mm) { document.getElementById('h-mh-dialog')?.close(); openEditor(Number(mm.dataset.mhMuseum), 0); }
+    });
 
     // La porte « Musée » de la pièce d'archives (version sans 3D) ouvre la visite
     document.addEventListener('click', e => { if (e.target.closest('[data-room-museum]')) { document.getElementById('archive-room-dialog')?.close(); openMuseum(0, 0); } });

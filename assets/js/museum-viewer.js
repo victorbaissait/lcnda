@@ -14,7 +14,7 @@
     'use strict';
     const SIZES = {small: [10, 8], medium: [14, 10], large: [18, 12]};
     // Taille d'une salle : petite, moyenne, grande, ou sur mesure (largeur × profondeur en mètres)
-    const clampM = (v, def) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.max(8, Math.min(40, n)) : def; };
+    const clampM = (v, def) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.max(2, Math.min(40, n)) : def; }; // 🏠 2 m au moins : une pièce d'une maison
     function roomSize(st = {}) {
         if (st.size === 'custom') return [clampM(st.width, 14), clampM(st.depth, 10)];
         return SIZES[st.size] || SIZES.medium;
@@ -29,8 +29,8 @@
     const fold = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); // 🔎 accents et majuscules ignorés
     const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     const fmtDay = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return ''; const [y, m, d] = iso.split('-').map(Number); try { return new Date(y, m - 1, d).toLocaleDateString(LANG(), {day: 'numeric', month: 'long', year: 'numeric'}); } catch (_) { return iso; } };
-    /** 🪜 l'étage d'une salle (0 = rez-de-chaussée, 3 étages au plus) */
-    const levelOf = r => Math.max(0, Math.min(2, Number(r?.settings?.level) || 0));
+    /** 🪜 l'étage d'une salle : -1 = cave, 0 = rez-de-chaussée, jusqu'au 5e étage (7 niveaux au plus) */
+    const levelOf = r => Math.max(-1, Math.min(5, Math.trunc(Number(r?.settings?.level)) || 0));
     /** 🗓 une exposition temporaire : « soon » avant, « open » pendant, « ended » après (horloge du visiteur) ; null sans exposition */
     function expoState(room, today = todayIso()) {
         const e = room?.settings?.expo; if (!e || (!e.from && !e.to)) return null;
@@ -269,10 +269,10 @@
         if (level === 0 && idx.includes(0)) { const r = rects[0]; h += `<text x="${r.x + r.W / 2}" y="${r.z + r.D + 1.2}" font-size="0.9" text-anchor="middle">▲ ${esc(T('Entrée'))}</text>`; }
         return h + '</svg>';
     }
-    const levelName = l => (l === 0 ? T('Rez-de-chaussée') : l === 1 ? T('1er étage') : T('2e étage'));
+    const levelName = l => (l < 0 ? T('Cave') : l === 0 ? T('Rez-de-chaussée') : l === 1 ? T('1er étage') : l === 2 ? T('2e étage') : T('{level}e étage', {level: String(l)}));
     /** 🎟 la feuille A4 : deux billets à découper (sans numéro) et le plan des salles, avec les étages et le jardin */
     function ticketHtml(data, rooms) {
-        const levels = [...new Set(rooms.map(levelOf))].sort(), name = esc(data.title || T('Musée de famille'));
+        const levels = [...new Set(rooms.map(levelOf))].sort((a, b) => a - b), name = esc(data.title || T('Musée de famille'));
         const ticket = `<div class="tk"><div class="tk-h">${name}</div><p>${esc(T('Visite du'))} ____ / ____ / ______</p><p>${esc(T('Visiteur :'))} ______________________</p><p>${esc(T('Ma salle préférée :'))} ${rooms.slice(0, 8).map((r, i) => `☐ ${r.settings?.garden ? esc(T('Jardin')) : i + 1}`).join(' ')}</p><div class="tk-f"><b>${esc(T('ENTRÉE'))}</b> ${esc(T('gratuite'))}</div></div>`;
         return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${name} — ${esc(T('Billet et plan'))}</title><style>@page{size:A4;margin:12mm}body{font-family:Georgia,serif;color:#111;margin:0}
             .tks{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.tk{border:1.2mm solid #111;padding:5mm;border-style:solid;position:relative}.tk-h{font-weight:800;font-size:14pt;letter-spacing:.06em;text-transform:uppercase;border-bottom:.6mm solid #111;padding-bottom:2mm;margin-bottom:3mm}
@@ -411,19 +411,20 @@
             [W, D] = roomSize(st);
             scene = new THREE.Scene();
             const garden = !!st.garden, decor = !garden && st.decor && st.decor !== 'none' ? st.decor : '';
-            const wallHex = garden ? '#cfe3b5' : (st.wall || data.settings?.wall || '#ffffff');
+            const cave = !garden && levelOf(room) < 0; // 🕯 la cave : murs de pierre, lumière plus basse
+            const wallHex = garden ? '#cfe3b5' : cave ? shade(st.wall || data.settings?.wall || '#d8cfbd', -0.22) : (st.wall || data.settings?.wall || '#ffffff');
             const wallColor = new THREE.Color(wallHex);
-            scene.background = new THREE.Color(garden ? 0xdcefff : 0xffffff); scene.userData.bg = scene.background.clone(); // 🌿 le jardin : ciel clair, sans plafond
+            scene.background = new THREE.Color(garden ? 0xdcefff : cave ? 0x8f8678 : 0xffffff); scene.userData.bg = scene.background.clone(); // 🌿 le jardin : ciel clair, sans plafond
             targets = []; spinners = []; videoScreens = [];
             const paper = decor ? wallpaperTile(decor, wallHex) : null; // 🏛 décor d'époque : papier peint dessiné, couleurs tirées des murs
             const wallMat = len => { if (!paper) return new THREE.MeshBasicMaterial({color: wallColor, side: THREE.DoubleSide}); const t = new THREE.CanvasTexture(paper); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(len, HEIGHT); return new THREE.MeshBasicMaterial({map: t, side: THREE.DoubleSide}); };
             const addWall = (w, h, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat(w)); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); outline(m); return m; };
             addWall(W, HEIGHT, 0, HEIGHT / 2, -D / 2, 0); addWall(W, HEIGHT, 0, HEIGHT / 2, D / 2, Math.PI);
             addWall(D, HEIGHT, -W / 2, HEIGHT / 2, 0, Math.PI / 2); addWall(D, HEIGHT, W / 2, HEIGHT / 2, 0, -Math.PI / 2);
-            const floorColor = garden || st.floor === 'grass' ? 0xcfe8b8 : st.floor === 'wood' ? 0xefe6d8 : st.floor === 'dark' ? 0x2b2b2b : st.floor === 'stone' ? 0xe8e8e3 : 0xfafafa;
+            const floorColor = garden || st.floor === 'grass' ? 0xcfe8b8 : st.floor === 'wood' ? (cave ? 0xb9ad98 : 0xefe6d8) : st.floor === 'dark' ? 0x2b2b2b : st.floor === 'stone' || cave ? (cave ? 0xa9a091 : 0xe8e8e3) : 0xfafafa;
             const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshBasicMaterial({color: floorColor, side: THREE.DoubleSide}));
             floor.rotation.x = -Math.PI / 2; floor.userData.floor = true; scene.add(floor); targets.push(floor);
-            if (!garden) { const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshBasicMaterial({color: 0xf3f3f3, side: THREE.DoubleSide})); ceil.rotation.x = Math.PI / 2; ceil.position.y = HEIGHT; scene.add(ceil); }
+            if (!garden) { const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshBasicMaterial({color: cave ? 0x8a806f : 0xf3f3f3, side: THREE.DoubleSide})); ceil.rotation.x = Math.PI / 2; ceil.position.y = HEIGHT; scene.add(ceil); }
             const grid = new THREE.GridHelper(Math.max(W, D), Math.round(Math.max(W, D) / (st.floor === 'wood' ? 0.5 : 1)), garden ? 0xb9d6a0 : st.floor === 'dark' ? 0x444444 : 0xd8d8d8, garden ? 0xc4dfae : st.floor === 'dark' ? 0x3a3a3a : 0xececec);
             grid.position.y = 0.006; grid.scale.set(W / Math.max(W, D), 1, D / Math.max(W, D)); scene.add(grid);
             if (garden) gardenPaths();
@@ -630,7 +631,7 @@
             const to = stairsTarget(roomIndex), up = to >= 0 && levelOf(rooms[to]) > levelOf(rooms[roomIndex]);
             for (let k = 0; k < 8; k++) box(1.2, 0.18 * (k + 1), 0.32, 0, 0.09 * (k + 1), 1.1 - k * 0.32);
             [-0.62, 0.62].forEach(dx => { const r = box(0.05, 0.05, 2.7, dx, 1.25, 0); r.rotation.x = -0.52; });
-            const label = to < 0 ? [T('🪜 Escalier'), T('Aucun étage relié')] : [`🪜 ${up ? T('Monter au {level}', {level: levelName(levelOf(rooms[to]))}) : T('Descendre au {level}', {level: levelName(levelOf(rooms[to]))})}`, `${T('Salle {n}', {n: to + 1})} · ${rooms[to].name || ''}`];
+            const label = to < 0 ? [T('🪜 Escalier'), T('Aucun étage relié')] : [`🪜 ${up ? T('Monter au {level}', {level: levelName(levelOf(rooms[to]))}) : levelOf(rooms[to]) < 0 ? T('Descendre à la cave') : T('Descendre au {level}', {level: levelName(levelOf(rooms[to]))})}`, `${T('Salle {n}', {n: to + 1})} · ${rooms[to].name || ''}`];
             const t = textTexture(label, {width: 760, sizes: [44, 32], border: 8}), sign = plane(t.tex, 1.3, 1.3 / t.aspect); sign.position.set(0, 2.0, 1.3); put(sign);
             sign.userData.action = {type: 'stairs', to}; targets.push(sign);
             const step = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.5, 2.6), new THREE.MeshBasicMaterial({visible: false})); step.position.set(0, 0.75, 0); step.userData.action = {type: 'stairs', to}; put(step); targets.push(step);
@@ -1337,5 +1338,5 @@
         return handle;
     }
     window.LCNDA_MUSEUM_VIEWER = {mount, MODELS, layoutRoom, SIZES, roomSize, alongOf, wallLimit, halfWidth, museumDoors, museumRects, roomKey,
-        levelOf, expoState, roomOpen, fmtDay, draw: {tree: drawTree, frieze: drawFrieze, poster: drawPoster, wallpaper: wallpaperTile, plan: planSvg, ticket: ticketHtml, postcards: postcardsHtml, diploma: drawDiploma, souvenir: drawSouvenir}};
+        levelOf, levelName, expoState, roomOpen, fmtDay, draw: {tree: drawTree, frieze: drawFrieze, poster: drawPoster, wallpaper: wallpaperTile, plan: planSvg, ticket: ticketHtml, postcards: postcardsHtml, diploma: drawDiploma, souvenir: drawSouvenir}};
 })();

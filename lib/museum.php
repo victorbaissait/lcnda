@@ -302,16 +302,18 @@ function museum_clean_settings(mixed $raw, array $allowed): string
         if (!array_key_exists($k, $raw)) { continue; }
         $v = $raw[$k];
         if ($type === 'color') { if (is_string($v) && preg_match('/^#[0-9a-f]{6}$/i', $v)) { $out[$k] = $v; } }
-        elseif ($type === 'meters') { if (is_numeric($v)) { $out[$k] = max(8, min(40, round((float) $v * 2) / 2)); } } // taille d'une salle sur mesure
+        elseif ($type === 'meters') { if (is_numeric($v)) { $out[$k] = max(2, min(40, round((float) $v, 1))); } } // taille d'une salle sur mesure (🏠 2 m au moins : une pièce d'une maison)
         elseif ($type === 'bool') { $out[$k] = !empty($v) && $v !== '0'; }
-        elseif ($type === 'pos') { if ($v !== '' && $v !== null && is_numeric($v)) { $out[$k] = max(-400, min(400, round((float) $v * 2) / 2)); } } // place d'une salle sur le plan du musée (m)
+        elseif ($type === 'pos') { if ($v !== '' && $v !== null && is_numeric($v)) { $out[$k] = max(-400, min(400, round((float) $v, 1))); } } // place d'une salle sur le plan du musée (m, au décimètre : les pièces d'une maison)
         elseif ($type === 'keys') { if (is_array($v)) { $out[$k] = array_values(array_slice(array_unique(array_filter(array_map('strval', $v), static fn($x) => (bool) preg_match('/^[a-z0-9]{1,12}-[a-z0-9]{1,12}$/i', $x))), 0, 400)); } } // portes fermées « id-id »
         elseif ($type === 'num') { if ($v !== '' && $v !== null && is_numeric($v)) { $out[$k] = max(-1, min(3.4, round((float) $v, 3))); } }
         elseif ($type === 'deg') { if ($v !== '' && $v !== null && is_numeric($v)) { $d = fmod((float) $v + 180, 360); if ($d < 0) { $d += 360; } $out[$k] = (int) round($d - 180); } }
         elseif ($type === 'file') { if (is_string($v) && ($v === '' || (str_starts_with($v, 'musee/') && !str_contains($v, '..') && mb_strlen($v) < 200))) { $out[$k] = $v; } } // 🎵 un son du musée
         elseif ($type === 'vol') { if (is_numeric($v)) { $out[$k] = max(0, min(1, round((float) $v, 2))); } }
-        elseif ($type === 'level') { if (is_numeric($v)) { $out[$k] = max(0, min(2, (int) $v)); } } // 🪜 3 étages au plus
-        elseif ($type === 'levels') { if (is_numeric($v)) { $out[$k] = max(1, min(3, (int) $v)); } }
+        elseif ($type === 'level') { if (is_numeric($v)) { $out[$k] = max(-1, min(5, (int) $v)); } } // 🪜 de la cave (-1) au 5e étage
+        elseif ($type === 'levels') { if (is_numeric($v)) { $out[$k] = max(1, min(6, (int) $v)); } } // du rez-de-chaussée seul au 5e étage (+ la cave : settings.cave)
+        elseif ($type === 'hkey') { if (is_string($v) && preg_match('/^[\w.:-]{1,60}$/', $v)) { $out[$k] = $v; } } // 🏠 la pièce, l'étage de la maison d'où vient une salle
+        elseif ($type === 'hlink') { $h = museum_house_clean_link($v); if ($h) { $out[$k] = $h; } } // 🏠 le musée bâti dans une maison
         elseif ($type === 'pid') { if (is_numeric($v) && (int) $v > 0) { $out[$k] = (int) $v; } }
         elseif ($type === 'gens') { if (is_numeric($v)) { $out[$k] = max(2, min(8, (int) $v)); } }
         elseif ($type === 'secs') { if ($v !== '' && $v !== null && is_numeric($v)) { $out[$k] = max(0, min(86400, round((float) $v, 1))); } }
@@ -346,9 +348,10 @@ function museum_clean_settings(mixed $raw, array $allowed): string
 }
 
 /** Les réglages acceptés : du musée, d'une salle, d'un élément (les nouveautés de la maquette musee-plus-20 comprises) */
-const MUSEUM_SET_MUSEUM = ['guestbook' => 'bool', 'wall' => 'color', 'plan' => 'bool', 'closed' => 'keys', 'music' => 'file', 'music_vol' => 'vol', 'music_duck' => 'bool', 'music_loop' => 'bool', 'levels' => 'levels', 'hunt' => 'hunt'];
+const MUSEUM_SET_MUSEUM = ['guestbook' => 'bool', 'wall' => 'color', 'plan' => 'bool', 'closed' => 'keys', 'music' => 'file', 'music_vol' => 'vol', 'music_duck' => 'bool', 'music_loop' => 'bool', 'levels' => 'levels', 'cave' => 'bool', 'hunt' => 'hunt', 'house' => 'hlink'];
 const MUSEUM_SET_ROOM = ['size' => ['small', 'medium', 'large', 'custom'], 'width' => 'meters', 'depth' => 'meters', 'wall' => 'color', 'floor' => ['light', 'wood', 'stone', 'dark', 'grass'], 'mx' => 'pos', 'mz' => 'pos',
-    'music' => 'file', 'music_vol' => 'vol', 'music_duck' => 'bool', 'music_loop' => 'bool', 'level' => 'level', 'garden' => 'bool', 'corridor' => 'bool', 'decor' => MUSEUM_DECORS, 'expo' => 'expo', 'tree_person' => 'pid', 'tree_plain' => 'bool', 'tree' => 'nodes'];
+    'music' => 'file', 'music_vol' => 'vol', 'music_duck' => 'bool', 'music_loop' => 'bool', 'level' => 'level', 'garden' => 'bool', 'corridor' => 'bool', 'decor' => MUSEUM_DECORS, 'expo' => 'expo', 'tree_person' => 'pid', 'tree_plain' => 'bool', 'tree' => 'nodes',
+    'hid' => 'pid', 'hroom' => 'hkey', 'hfloor' => 'hkey', 'hname' => 'text', 'reserve' => 'bool']; // 🏠 bâti dans une maison : la pièce d'origine ; la Réserve
 const MUSEUM_SET_ITEM = ['scale' => 'num', 'px' => 'num', 'pz' => 'num', 'along' => 'num', 'y' => 'num', 'rot' => 'deg', 'model' => MUSEUM_MODELS, 'spot' => 'bool', 't0' => 'secs', 't1' => 'secs',
     'person' => 'pid', 'dir' => ['anc', 'desc'], 'gens' => 'gens', 'accent' => 'color', 'font' => 'text', 'diagram' => 'pid', 'snap' => 'text', 'memories' => 'memories', 'points' => 'points', 'who' => ['anc', 'all'], 'tree' => 'nodes'];
 
@@ -806,6 +809,8 @@ function museum_package(PDO $pdo, int $id, string $format, ZipArchive $zip): arr
     }
     if (!empty($settings['hunt']['items'])) { $settings['hunt']['items'] = array_values(array_filter($settings['hunt']['items'], static fn($h) => isset($itemIds[$h['id']]))); } // 🧒 seulement les objets copiés
     $music = $add((string) ($settings['music'] ?? ''), false); unset($settings['music']);
+    unset($settings['house']); // 🏠 le lien vers la maison reste ici (rien de la maison ne part avec le musée)
+    foreach ($rooms as &$rr) { unset($rr['settings']['hid'], $rr['settings']['hroom'], $rr['settings']['hfloor'], $rr['settings']['hname']); } unset($rr);
     return ['type' => 'lcnda-musee', 'version' => 2, 'title' => $m['title'], 'subtitle' => $m['subtitle'], 'intro' => $m['intro'], 'author' => $m['author'], 'settings' => $settings, 'music' => $music,
         'rooms' => $rooms, 'guestbook' => array_map(static fn($g) => ['name' => $g['name'], 'message' => $g['message'], 'date' => $g['date']], $m['guestbook'])];
 }
@@ -942,4 +947,471 @@ function museum_import(PDO $pdo, ?array $file): never
     }
     $zip->close();
     json_response(['ok' => true, 'id' => $mid]);
+}
+
+/* ═════════ 🏠 Bâtir le musée dans une maison (maquette docs/design/musee-maison.html) ═════════
+ * Chaque étage choisi du Plan de maison devient un étage du musée (cave → -1, puis rez-de-chaussée, 1er… 5e étage), chaque pièce
+ * une salle rectangulaire à sa taille (la boîte qui l'entoure, en mètres, 2 m au moins), les portes entre deux pièces des
+ * passages, un escalier de la maison un 🪜 escalier du musée. Les meubles ne sont pas repris ; rien de privé de la maison
+ * (personnes liées, souvenirs, notes) n'est copié : seulement les noms des pièces, leurs mesures et, si on veut, leurs couleurs.
+ * « Lié à la maison » : settings.house.mode = 'link' et « ⟳ Reprendre les changements de la maison » (museum_house_sync).
+ * Les salles venues de la maison gardent hid (la maison), hfloor et hroom (l'étage et la pièce d'origine), hname (son nom).
+ * Toute écriture est un POST (CSRF, refusé en consultation par kiosk_guard) ; les lectures n'écrivent rien (pas même une table).
+ */
+const MUSEUM_HOUSE_STAIRS = ['escalier' => 1, 'meunier' => 1, 'escaliert' => 1, 'colimacon' => 1, 'echelle' => 1];
+const MUSEUM_HOUSE_STAIR_S2 = ['stairs' => 1, 'stairsL' => 1, 'spiral' => 1, 'ladder' => 1];
+const MUSEUM_HOUSE_WALLS = ['platre' => '#f2efe8', 'chaux' => '#e9e1cf', 'pierre' => '#b9ac97', 'brique' => '#a9583e', 'colombage' => '#efe6cf', 'lambris' => '#b88a5a', 'papier' => '#c9b6a0',
+    'carrelage' => '#e6e9ea', 'beton' => '#a7a7a7', 'torchis' => '#c9ad84', 'crepi' => '#e3dccb', 'pierretaille' => '#d8cfbd', 'rayures' => '#d9c9a8', 'fleurs' => '#ece2cf', 'jouy' => '#f1ebdd'];
+const MUSEUM_HOUSE_FLOORS = ['parquet' => 'wood', 'point' => 'wood', 'tomettes' => 'stone', 'carreaux' => 'light', 'damier' => 'light', 'dalles' => 'stone', 'terre' => 'stone', 'tapis' => 'dark',
+    'beton' => 'stone', 'herbe' => 'grass', 'gravier' => 'stone'];
+const MUSEUM_HOUSE_MAX_ROOMS = 120;
+
+/** le lien « bâti dans une maison » gardé dans les réglages du musée (tout est vérifié : numéro, mots-clés, nom en texte simple) */
+function museum_house_clean_link(mixed $v): ?array
+{
+    if (!is_array($v)) { return null; }
+    $id = is_numeric($v['id'] ?? null) ? (int) $v['id'] : 0;
+    if ($id <= 0) { return null; }
+    $yes = static fn($x) => !empty($x) && $x !== '0' && $x !== 'false';
+    $floors = array_values(array_slice(array_unique(array_filter(array_map(static fn($f) => is_scalar($f) ? (string) $f : '', is_array($v['floors'] ?? null) ? $v['floors'] : []), static fn($f) => (bool) preg_match('/^[\w.:-]{1,60}$/', $f))), 0, 40));
+    $pos = static fn($x) => is_numeric($x) ? max(-400, min(400, round((float) $x, 1))) : 0;
+    return ['id' => $id, 'mode' => ($v['mode'] ?? '') === 'link' ? 'link' : 'copy', 'floors' => $floors, 'names' => $yes($v['names'] ?? true), 'doors' => $yes($v['doors'] ?? true),
+        'stairs' => $yes($v['stairs'] ?? true), 'colors' => $yes($v['colors'] ?? false), 'name' => mb_substr(trim(safe_text(is_scalar($v['name'] ?? null) ? (string) $v['name'] : '')), 0, 200), 'ox' => $pos($v['ox'] ?? 0), 'oz' => $pos($v['oz'] ?? 0)];
+}
+
+/** les choix envoyés par la fenêtre « Bâtir le musée dans une maison » */
+function museum_house_opts(array $data): array
+{
+    $floors = $data['floors'] ?? [];
+    if (is_string($floors)) { $floors = $floors === '' ? [] : explode(',', $floors); }
+    return museum_house_clean_link(['id' => 1, 'mode' => $data['mode'] ?? 'copy', 'floors' => is_array($floors) ? $floors : [], 'names' => $data['names'] ?? true, 'doors' => $data['doors'] ?? true,
+        'stairs' => $data['stairs'] ?? true, 'colors' => $data['colors'] ?? false]);
+}
+
+/** une maison, lue sans rien écrire (pas encore de maison : la table n'existe pas, et on ne la crée pas ici) */
+function museum_house_row(PDO $pdo, int $hid): array
+{
+    if ($hid <= 0 || (int) $pdo->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='houses'")->fetchColumn() === 0) { throw new RuntimeException('Maison introuvable.'); }
+    $s = $pdo->prepare('SELECT id, name, place_text, period, data_json FROM houses WHERE id=?'); $s->execute([$hid]); $r = $s->fetch(); $s->closeCursor();
+    if (!$r) { throw new RuntimeException('Maison introuvable.'); }
+    $d = json_decode((string) $r['data_json'], true);
+    return ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'place' => (string) $r['place_text'], 'period' => (string) $r['period'], 'd' => is_array($d) ? $d : []];
+}
+
+/** les étages d'une maison, du plus bas au plus haut : [{id, name, level, k, f, rooms}] (les vides et les pièces sans forme sont laissés de côté) */
+function museum_house_floors(array $d): array
+{
+    $out = []; $seen = [];
+    foreach (array_values(is_array($d['floors'] ?? null) ? $d['floors'] : []) as $k => $f) {
+        if (!is_array($f)) { continue; }
+        $fid = is_scalar($f['id'] ?? null) ? (string) $f['id'] : '';
+        if (!preg_match('/^[\w.:-]{1,60}$/', $fid) || isset($seen[$fid])) { $fid = 'f' . $k; }
+        $seen[$fid] = true;
+        $rooms = [];
+        foreach (array_values(is_array($f['rooms'] ?? null) ? $f['rooms'] : []) as $j => $r) {
+            if (!is_array($r) || !empty($r['void']) || !is_array($r['pts'] ?? null)) { continue; }
+            $pts = array_values(array_filter(array_map(static fn($p) => is_array($p) && is_numeric($p[0] ?? null) && is_numeric($p[1] ?? null) ? [(float) $p[0], (float) $p[1]] : null, $r['pts'])));
+            if (count($pts) < 3) { continue; }
+            $rid = is_scalar($r['id'] ?? null) ? (string) $r['id'] : '';
+            if (!preg_match('/^[\w.:-]{1,60}$/', $rid)) { $rid = 'r' . $j; }
+            $rooms[] = ['id' => $rid, 'name' => mb_substr(trim(safe_text(is_scalar($r['name'] ?? null) ? (string) $r['name'] : '')), 0, 120), 'pts' => $pts, 'floor' => is_string($r['floor'] ?? null) ? $r['floor'] : ''];
+        }
+        $out[] = ['id' => $fid, 'name' => mb_substr(trim(safe_text(is_scalar($f['name'] ?? null) ? (string) $f['name'] : '')), 0, 80), 'level' => is_numeric($f['level'] ?? null) ? (int) $f['level'] : 0, 'k' => $k, 'f' => $f, 'rooms' => $rooms];
+    }
+    usort($out, static fn($a, $b) => [$a['level'], $a['k']] <=> [$b['level'], $b['k']]);
+    return $out;
+}
+
+/** l'étage du musée de chaque étage choisi : la cave (-1), puis le niveau de la maison (au moins le suivant), jusqu'au 5e étage */
+function museum_house_levels(array $floors, array $chosen): array
+{
+    $map = []; $skip = []; $cave = false; $prev = -1;
+    foreach ($floors as $f) {
+        if ($chosen && !in_array($f['id'], $chosen, true)) { continue; }
+        if ($f['level'] < 0) { if ($cave) { $skip[] = $f['name']; continue; } $cave = true; $map[$f['id']] = -1; continue; }
+        $l = max($f['level'], $prev + 1);
+        if ($l > 5) { $skip[] = $f['name']; continue; }
+        $map[$f['id']] = $l; $prev = $l;
+    }
+    return [$map, $skip];
+}
+
+/** La taille d'une salle (comme roomSize() de museum-viewer.js) */
+function museum_room_size(array $st): array
+{
+    $m = static fn($v, $def) => is_numeric($v) && (float) $v > 0 ? max(2.0, min(40.0, (float) $v)) : $def;
+    if (($st['size'] ?? '') === 'custom') { return [$m($st['width'] ?? null, 14.0), $m($st['depth'] ?? null, 10.0)]; }
+    return ['small' => [10.0, 8.0], 'large' => [18.0, 12.0]][$st['size'] ?? ''] ?? [14.0, 10.0];
+}
+
+/** La place de chaque salle sur le plan du musée (comme museumRects() de museum-viewer.js) : [{x, z, W, D}] */
+function museum_room_rects(array $settingsList): array
+{
+    $rects = []; $right = 0.0;
+    foreach ($settingsList as $st) { [$w, $d] = museum_room_size($st); $rects[] = ['W' => $w, 'D' => $d, 'x' => is_numeric($st['mx'] ?? null) ? (float) $st['mx'] : null, 'z' => is_numeric($st['mz'] ?? null) ? (float) $st['mz'] : null]; }
+    foreach ($rects as $r) { if ($r['x'] !== null && $r['z'] !== null) { $right = max($right, $r['x'] + $r['W']); } }
+    $maxD = max(10.0, ...array_map(static fn($r) => $r['D'], $rects ?: [['D' => 10.0]]));
+    foreach ($rects as &$r) { if ($r['x'] === null || $r['z'] === null) { $r['x'] = $right; $r['z'] = $maxD - $r['D']; $right += $r['W']; } }
+    unset($r);
+    return $rects;
+}
+
+/** deux salles du même étage collées par un mur sur au moins 1,6 m (le visiteur y trouve une porte : museumDoors()) */
+function museum_rects_touch(array $a, array $b): bool
+{
+    $near = static fn($p, $q) => abs($p - $q) < 0.05;
+    $zo = min($a['z'] + $a['D'], $b['z'] + $b['D']) - max($a['z'], $b['z']); $xo = min($a['x'] + $a['W'], $b['x'] + $b['W']) - max($a['x'], $b['x']);
+    return ($zo >= 1.6 && ($near($a['x'] + $a['W'], $b['x']) || $near($b['x'] + $b['W'], $a['x']))) || ($xo >= 1.6 && ($near($a['z'] + $a['D'], $b['z']) || $near($b['z'] + $b['D'], $a['z'])));
+}
+
+/**
+ * Le plan du musée tiré d'une maison (rien n'est écrit) : les salles (nom, étage, place et taille en mètres, depuis le coin de la
+ * maison), les passages (portes entre deux pièces), les escaliers, et ce qui mérite d'être dit (forme en L, pièce minuscule…).
+ */
+function museum_house_plan(array $d, array $opts): array
+{
+    $floors = museum_house_floors($d);
+    [$levels, $skipped] = museum_house_levels($floors, $opts['floors']);
+    $rooms = []; $warn = []; $doors = []; $stairs = [];
+    foreach ($skipped as $n) { $warn[] = ['kind' => 'floor', 'name' => $n]; }
+    $byFloor = [];
+    foreach ($floors as $f) {
+        if (!isset($levels[$f['id']])) { continue; }
+        $list = [];
+        foreach ($f['rooms'] as $r) {
+            if (count($rooms) + count($list) >= MUSEUM_HOUSE_MAX_ROOMS) { $warn[] = ['kind' => 'many', 'n' => MUSEUM_HOUSE_MAX_ROOMS]; break 2; }
+            $xs = array_column($r['pts'], 0); $ys = array_column($r['pts'], 1);
+            $b = [min($xs) / 100, min($ys) / 100, max($xs) / 100, max($ys) / 100];
+            $area = 0.0; $n = count($r['pts']);
+            for ($i = 0; $i < $n; $i++) { [$x1, $y1] = $r['pts'][$i]; [$x2, $y2] = $r['pts'][($i + 1) % $n]; $area += $x1 * $y2 - $x2 * $y1; }
+            $boxArea = max(1e-6, ($b[2] - $b[0]) * ($b[3] - $b[1]) * 10000);
+            $list[] = ['hroom' => $r['id'], 'hfloor' => $f['id'], 'hname' => $r['name'], 'level' => $levels[$f['id']], 'b' => $b, 'poly' => array_map(static fn($p) => [$p[0] / 100, $p[1] / 100], array_slice($r['pts'], 0, 200)), 'odd' => abs($area) / 2 / $boxArea < 0.95, 'hfl' => $r['floor'], 'ext' => false];
+        }
+        // les bords des pièces voisines (séparées par l'épaisseur d'un mur) se rejoignent : les salles se touchent, la porte peut s'y ouvrir
+        foreach ([[0, 2], [1, 3]] as [$lo, $hi]) {
+            $vals = []; foreach ($list as $r) { $vals[] = $r['b'][$lo]; $vals[] = $r['b'][$hi]; }
+            sort($vals); $groups = [];
+            foreach ($vals as $v) { $g = count($groups) - 1; if ($g >= 0 && $v - end($groups[$g]) <= 0.45) { $groups[$g][] = $v; } else { $groups[] = [$v]; } }
+            $snap = static function (float $v) use ($groups): float { foreach ($groups as $g) { if ($v >= $g[0] - 1e-9 && $v <= end($g) + 1e-9) { return round(array_sum($g) / count($g), 1); } } return round($v, 1); };
+            foreach ($list as &$r) { $r[$lo === 0 ? 'x' : 'z'] = $snap($r['b'][$lo]); $r[$lo === 0 ? 'W' : 'D'] = round($snap($r['b'][$hi]) - $r[$lo === 0 ? 'x' : 'z'], 1); }
+            unset($r);
+        }
+        foreach ($list as &$r) {
+            $tiny = $r['W'] < 2 || $r['D'] < 2; $big = $r['W'] > 40 || $r['D'] > 40;
+            $r['W'] = max(2.0, min(40.0, $r['W'])); $r['D'] = max(2.0, min(40.0, $r['D']));
+            if ($r['odd']) { $warn[] = ['kind' => 'shape', 'name' => $r['hname'], 'w' => $r['W'], 'd' => $r['D']]; }
+            if ($tiny) { $warn[] = ['kind' => 'tiny', 'name' => $r['hname'], 'w' => $r['W'], 'd' => $r['D']]; }
+            if ($big) { $warn[] = ['kind' => 'big', 'name' => $r['hname'], 'w' => $r['W'], 'd' => $r['D']]; }
+        }
+        unset($r);
+        $base = count($rooms);
+        foreach ($list as $r) { $rooms[] = $r; }
+        $byFloor[$f['id']] = ['from' => $base, 'to' => count($rooms), 'level' => $levels[$f['id']], 'f' => $f['f']];
+    }
+    // ce qui touche un point (x, y en m) : les pièces de l'étage dont la boîte (agrandie d'un mur) le contient, la plus proche d'abord
+    $at = static function (array $bf, float $x, float $y, float $pad) use (&$rooms): array {
+        $hits = [];
+        for ($i = $bf['from']; $i < $bf['to']; $i++) {
+            $b = $rooms[$i]['b'];
+            if ($x < $b[0] - $pad || $x > $b[2] + $pad || $y < $b[1] - $pad || $y > $b[3] + $pad) { continue; }
+            $dx = max($b[0] - $x, 0, $x - $b[2]); $dy = max($b[1] - $y, 0, $y - $b[3]);
+            $hits[$i] = hypot($dx, $dy) - ($dx == 0 && $dy == 0 ? min($x - $b[0], $b[2] - $x, $y - $b[1], $b[3] - $y) * 0.001 : 0);
+        }
+        asort($hits);
+        return array_keys($hits);
+    };
+    $pt = static fn($p) => is_array($p) && is_numeric($p[0] ?? null) && is_numeric($p[1] ?? null) ? [(float) $p[0] / 100, (float) $p[1] / 100] : null;
+    foreach ($byFloor as $fid => $bf) {
+        $f = $bf['f']; $walls = [];
+        foreach ((array) ($f['walls'] ?? []) as $w) { if (is_array($w) && is_scalar($w['id'] ?? null) && $pt($w['a'] ?? null) && $pt($w['b'] ?? null)) { $walls[(string) $w['id']] = $w; } }
+        // 🚪 les portes : entre deux pièces, un passage ; vers dehors, l'entrée
+        foreach ((array) ($f['openings'] ?? []) as $o) {
+            if (!is_array($o) || ($o['type'] ?? 'door') === 'window' || !is_scalar($o['wall'] ?? null) || !isset($walls[(string) $o['wall']])) { continue; }
+            $w = $walls[(string) $o['wall']]; $a = $pt($w['a']); $b = $pt($w['b']); $t = is_numeric($o['pos'] ?? null) ? max(0, min(1, (float) $o['pos'])) : 0.5;
+            $hits = $at($bf, $a[0] + ($b[0] - $a[0]) * $t, $a[1] + ($b[1] - $a[1]) * $t, 0.4);
+            if (count($hits) === 1) { $rooms[$hits[0]]['ext'] = true; }
+            elseif (count($hits) >= 2) { $k = [$hits[0], $hits[1]]; sort($k); $doors[$k[0] . '-' . $k[1]] = true; }
+        }
+        // 🧱 la couleur des murs de chaque pièce : le revêtement le plus fréquent de son côté
+        for ($i = $bf['from']; $i < $bf['to']; $i++) {
+            $b = $rooms[$i]['b']; $cx = ($b[0] + $b[2]) / 2; $cy = ($b[1] + $b[3]) / 2; $count = [];
+            foreach ($walls as $w) {
+                $a = $pt($w['a']); $c = $pt($w['b']); $mx = ($a[0] + $c[0]) / 2; $my = ($a[1] + $c[1]) / 2;
+                if ($mx < $b[0] - 0.35 || $mx > $b[2] + 0.35 || $my < $b[1] - 0.35 || $my > $b[3] + 0.35) { continue; }
+                if (min($mx - $b[0], $b[2] - $mx, $my - $b[1], $b[3] - $my) > 0.35) { continue; } // au milieu de la pièce : pas un de ses murs
+                $left = (($c[0] - $a[0]) * ($cy - $a[1]) - ($c[1] - $a[1]) * ($cx - $a[0])) < 0; // côté de la pièce (repère du plan : y vers le bas)
+                $mat = (string) (($left ? ($w['lMat'] ?? null) : ($w['rMat'] ?? null)) ?? ($w['mat'] ?? 'platre'));
+                $col = is_string($w['color'] ?? null) && preg_match('/^#[0-9a-f]{6}$/i', $w['color']) ? strtolower($w['color']) : (MUSEUM_HOUSE_WALLS[$mat] ?? null);
+                if ($col) { $count[$col] = ($count[$col] ?? 0) + 1; }
+            }
+            arsort($count); $rooms[$i]['wall'] = $count ? (string) array_key_first($count) : '#ffffff';
+            $rooms[$i]['mfloor'] = MUSEUM_HOUSE_FLOORS[$rooms[$i]['hfl']] ?? 'light';
+        }
+        // 🪜 les escaliers : dans la pièce où il est, et dans celle de l'étage du dessus où il arrive
+        foreach ((array) ($f['items'] ?? []) as $it) {
+            if (!is_array($it) || !(isset(MUSEUM_HOUSE_STAIRS[(string) ($it['kind'] ?? '')]) || isset(MUSEUM_HOUSE_STAIR_S2[(string) ($it['s2'] ?? '')])) || !is_numeric($it['x'] ?? null) || !is_numeric($it['y'] ?? null)) { continue; }
+            $x = (float) $it['x'] / 100; $y = (float) $it['y'] / 100;
+            $here = $at($bf, $x, $y, 0.3) ?: $at($bf, $x, $y, 400);
+            if ($here) { $stairs[$here[0]] = [$x, $y]; }
+            foreach ($byFloor as $bf2) {
+                if ($bf2['level'] !== $bf['level'] + 1) { continue; }
+                $up = $at($bf2, $x, $y, 0.3) ?: $at($bf2, $x, $y, 400);
+                if ($up && !isset($stairs[$up[0]])) { $stairs[$up[0]] = [$x, $y]; }
+            }
+        }
+    }
+    // la place de chaque salle, depuis le coin de la maison ; l'escalier au même endroit que dans la pièce
+    $ox = $rooms ? min(array_column($rooms, 'x')) : 0; $oz = $rooms ? min(array_column($rooms, 'z')) : 0;
+    foreach ($rooms as $i => &$r) {
+        if (isset($stairs[$i])) { [$sx, $sy] = $stairs[$i]; $hw = $r['W'] / 2 - 1; $hd = $r['D'] / 2 - 1; $r['stairs'] = ['px' => $hw > 0.05 ? max(-1, min(1, round(($sx - $r['x'] - $r['W'] / 2) / $hw, 3))) : 0, 'pz' => $hd > 0.05 ? max(-1, min(1, round(($sy - $r['z'] - $r['D'] / 2) / $hd, 3))) : 0]; }
+        $r['x'] = round($r['x'] - $ox, 1); $r['z'] = round($r['z'] - $oz, 1);
+        $r['poly'] = array_map(static fn($p) => [round($p[0] - $ox, 2), round($p[1] - $oz, 2)], $r['poly']); // la forme de la pièce (aperçu « la maison → les salles »)
+        unset($r['b'], $r['hfl']);
+    }
+    unset($r);
+    $levelsUsed = array_values(array_unique(array_values($levels)));
+    return ['rooms' => $rooms, 'doors' => $doors, 'warnings' => $warn, 'levels' => $levelsUsed, 'floors' => array_map(static fn($f) => ['id' => $f['id'], 'name' => $f['name'], 'level' => $f['level'], 'rooms' => count($f['rooms']), 'mlevel' => $levels[$f['id']] ?? null], $floors)];
+}
+
+/** les musées bâtis dans une maison [{id, title, mode}] */
+function museum_house_museums(PDO $pdo, int $hid): array
+{
+    $s = $pdo->prepare('SELECT id, title, settings_json FROM museums WHERE imported=0 AND instr(settings_json, ?) > 0 ORDER BY id'); $s->execute(['"house":{"id":' . $hid . ',']);
+    $out = [];
+    foreach ($s->fetchAll() as $m) { $h = museum_settings((string) $m['settings_json'])['house'] ?? null; if (is_array($h) && (int) ($h['id'] ?? 0) === $hid) { $out[] = ['id' => (int) $m['id'], 'title' => (string) $m['title'], 'mode' => ($h['mode'] ?? '') === 'link' ? 'link' : 'copy']; } }
+    return $out;
+}
+
+/** les musées de l'utilisateur (pas les musées reçus), lus sans en créer : « Dans ce musée » */
+function museum_own_list(PDO $pdo): array
+{
+    return array_map(static fn($m) => ['id' => (int) $m['id'], 'title' => (string) $m['title']], $pdo->query('SELECT id, title FROM museums WHERE imported=0 ORDER BY id')->fetchAll());
+}
+
+/** GET : les maisons qu'on peut choisir (lecture seule ; pas encore de maison : une liste vide) */
+function museum_houses(PDO $pdo): array
+{
+    if ((int) $pdo->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='houses'")->fetchColumn() === 0) { return ['houses' => [], 'museums' => museum_own_list($pdo)]; }
+    $out = [];
+    foreach ($pdo->query('SELECT id, name, place_text, period, data_json FROM houses ORDER BY updated_at DESC, id DESC')->fetchAll() as $r) {
+        $fl = museum_house_floors(json_decode((string) $r['data_json'], true) ?: []);
+        $out[] = ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'place' => (string) $r['place_text'], 'period' => (string) $r['period'], 'floors' => count($fl), 'rooms' => array_sum(array_map(static fn($f) => count($f['rooms']), $fl)), 'museums' => museum_house_museums($pdo, (int) $r['id'])];
+    }
+    return ['houses' => $out, 'museums' => museum_own_list($pdo)];
+}
+
+/** GET : ce que donnerait le musée (étages, salles, avertissements), et les musées déjà bâtis dans cette maison — rien n'est écrit */
+function museum_house_preview(PDO $pdo, array $q): array
+{
+    $h = museum_house_row($pdo, safe_int($q['house_id'] ?? 0));
+    $opts = museum_house_opts($q);
+    $plan = museum_house_plan($h['d'], $opts);
+    return ['house' => ['id' => $h['id'], 'name' => $h['name'], 'place' => $h['place'], 'period' => $h['period']], 'floors' => $plan['floors'], 'warnings' => $plan['warnings'],
+        'rooms' => array_map(static fn($r) => ['name' => $r['hname'], 'level' => $r['level'], 'x' => $r['x'], 'z' => $r['z'], 'w' => $r['W'], 'd' => $r['D'], 'odd' => $r['odd'], 'stairs' => isset($r['stairs']), 'poly' => $r['poly']], $plan['rooms']),
+        'doors' => count($plan['doors']), 'museums' => museum_house_museums($pdo, $h['id'])];
+}
+
+/** pour « ↶ Annuler » : le musée tel qu'il est (réglages, salles, place des éléments) */
+function museum_house_snapshot(PDO $pdo, int $mid): array
+{
+    $s = $pdo->prepare('SELECT settings_json FROM museums WHERE id=?'); $s->execute([$mid]); $set = (string) $s->fetchColumn(); $s->closeCursor();
+    $r = $pdo->prepare('SELECT * FROM museum_rooms WHERE museum_id=?'); $r->execute([$mid]); $rooms = $r->fetchAll(PDO::FETCH_ASSOC);
+    $i = $pdo->prepare('SELECT i.id, i.room_id FROM museum_items i JOIN museum_rooms r ON r.id=i.room_id WHERE r.museum_id=?'); $i->execute([$mid]); $items = $i->fetchAll(PDO::FETCH_NUM);
+    return ['settings' => $set, 'rooms' => $rooms, 'items' => array_map(static fn($x) => [(int) $x[0], (int) $x[1]], $items)];
+}
+
+/** écrit le plan dans le musée : salles ajoutées ou mises à jour (⟳), escaliers, passages ; une pièce disparue vide sa salle dans la Réserve */
+function museum_house_apply(PDO $pdo, int $mid, array $h, array $link, array $plan, bool $sync): array
+{
+    $mrow = $pdo->prepare('SELECT settings_json FROM museums WHERE id=?'); $mrow->execute([$mid]); $ms = museum_settings((string) $mrow->fetchColumn()); $mrow->closeCursor();
+    $q = $pdo->prepare('SELECT id, name, intro, settings_json FROM museum_rooms WHERE museum_id=? ORDER BY position, id'); $q->execute([$mid]);
+    $existing = array_map(static fn($r) => ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'intro' => (string) $r['intro'], 'st' => museum_settings((string) $r['settings_json'])], $q->fetchAll());
+    $mine = []; // les salles déjà venues de cette maison : « étage/pièce » → salle
+    foreach ($existing as $k => $e) { if ((int) ($e['st']['hid'] ?? 0) === $h['id'] && isset($e['st']['hroom'])) { $mine[($e['st']['hfloor'] ?? '') . '/' . $e['st']['hroom']] = $k; } }
+    if (!$sync && $mine) { throw new RuntimeException('Ce musée est déjà bâti dans cette maison : utilise « ⟳ Reprendre les changements de la maison ».'); }
+    // le plan du musée se fige (comme au premier déplacement d'une salle) : chaque salle déjà là garde sa place
+    $rects = museum_room_rects(array_map(static fn($e) => $e['st'], $existing));
+    $others = array_values(array_filter(array_keys($existing), static fn($k) => !in_array($k, $mine, true)));
+    if ($sync) { $ox = (float) ($link['ox'] ?? 0); $oz = (float) ($link['oz'] ?? 0); }
+    else {
+        $right = 0.0; $top = 0.0; $any = false;
+        foreach ($others as $k) { $right = max($right, $rects[$k]['x'] + $rects[$k]['W']); $top = $any ? min($top, $rects[$k]['z']) : $rects[$k]['z']; $any = true; }
+        $ox = $any ? round($right + 2, 1) : 0.0; $oz = $any ? round($top, 1) : 0.0;
+    }
+    $save = static fn(array $data) => museum_save_room($pdo, $data)['id'];
+    if (empty($ms['plan'])) { foreach ($existing as $k => $e) { $save(['id' => $e['id'], 'name' => $e['name'], 'intro' => $e['intro'], 'settings' => $e['st'] + ['mx' => $rects[$k]['x'], 'mz' => $rects[$k]['z']]]); $existing[$k]['st'] += ['mx' => $rects[$k]['x'], 'mz' => $rects[$k]['z']]; } }
+    $ids = []; $added = 0; $updated = 0; $n = 0;
+    // l'ordre des salles (celui de la visite) : le rez-de-chaussée d'abord, en commençant par la pièce de la porte d'entrée, puis les étages, la cave à la fin
+    $order = array_keys($plan['rooms']);
+    $rank = static fn($r) => $r['level'] === 0 ? 0 : ($r['level'] > 0 ? $r['level'] : 99);
+    usort($order, static fn($a, $b) => [$rank($plan['rooms'][$a]), $plan['rooms'][$a]['level'] === 0 && $plan['rooms'][$a]['ext'] ? 0 : 1, $a] <=> [$rank($plan['rooms'][$b]), $plan['rooms'][$b]['level'] === 0 && $plan['rooms'][$b]['ext'] ? 0 : 1, $b]);
+    foreach ($order as $i) {
+        $r = $plan['rooms'][$i]; $n++;
+        $geo = ['size' => 'custom', 'width' => $r['W'], 'depth' => $r['D'], 'mx' => round($r['x'] + $ox, 1), 'mz' => round($r['z'] + $oz, 1), 'level' => $r['level'], 'hid' => $h['id'], 'hfloor' => $r['hfloor'], 'hroom' => $r['hroom'], 'hname' => $r['hname']];
+        if ($link['colors']) { $geo['wall'] = $r['wall']; $geo['floor'] = $r['mfloor']; }
+        $name = $link['names'] && $r['hname'] !== '' ? $r['hname'] : i18n_t('Salle {n}', ['n' => (string) $n]);
+        $key = $r['hfloor'] . '/' . $r['hroom'];
+        if (isset($mine[$key])) {
+            $e = $existing[$mine[$key]];
+            $keepName = !$link['names'] || $e['name'] !== ($e['st']['hname'] ?? null); // renommée dans le musée : son nom reste
+            $ids[$i] = $save(['id' => $e['id'], 'name' => $keepName ? $e['name'] : $name, 'intro' => $e['intro'], 'settings' => array_merge($e['st'], $geo)]); $updated++;
+            unset($mine[$key]);
+        } else {
+            $ids[$i] = $save(['museum_id' => $mid, 'name' => $name, 'intro' => '', 'settings' => array_merge(['floor' => 'light', 'wall' => '#ffffff'], $geo)]); $added++;
+        }
+    }
+    // 🪜 un escalier dans chaque salle qui en a un (celui de la maison, ou celui de l'étage du dessous qui y arrive)
+    $hasStairs = $pdo->prepare("SELECT 1 FROM museum_items WHERE room_id=? AND kind='stairs' LIMIT 1");
+    if ($link['stairs']) {
+        foreach ($plan['rooms'] as $i => $r) {
+            if (!isset($r['stairs'], $ids[$i])) { continue; }
+            $hasStairs->execute([$ids[$i]]); $already = (bool) $hasStairs->fetchColumn(); $hasStairs->closeCursor();
+            if (!$already) { museum_save_item($pdo, ['room_id' => $ids[$i], 'kind' => 'stairs', 'wall' => 'center', 'title' => i18n_t('Escalier'), 'in_tour' => 0, 'settings' => $r['stairs']]); }
+        }
+    }
+    // une pièce supprimée dans la maison : ses éléments vont dans la Réserve, puis la salle est retirée (↶ Annuler la remet)
+    $moved = 0; $removed = 0;
+    if ($sync && $mine) {
+        $reserve = 0;
+        foreach ($existing as $e) { if (!empty($e['st']['reserve'])) { $reserve = $e['id']; break; } }
+        $cnt = $pdo->prepare('SELECT count(*) FROM museum_items WHERE room_id=?');
+        foreach ($mine as $k) {
+            $rid = $existing[$k]['id'];
+            $cnt->execute([$rid]); $has = (int) $cnt->fetchColumn(); $cnt->closeCursor();
+            if ($has) {
+                if (!$reserve) {
+                    $all = museum_room_rects(array_map(static fn($e) => $e['st'], $existing)); $rx = 0.0; foreach ($all as $a) { $rx = max($rx, $a['x'] + $a['W']); }
+                    $reserve = $save(['museum_id' => $mid, 'name' => i18n_t('Réserve'), 'intro' => '', 'settings' => ['size' => 'small', 'floor' => 'light', 'wall' => '#ffffff', 'level' => 0, 'mx' => round($rx + 2, 1), 'mz' => 0, 'reserve' => true,
+                        'expo' => ['title' => i18n_t('Réserve'), 'from' => '2000-01-01', 'to' => '2000-01-02', 'after' => 'reserve']]]); // une « exposition finie » : hors de la visite, marquée « Réserve » dans l'aménagement
+                }
+                $pdo->prepare('UPDATE museum_items SET room_id=?, position=position+10000 WHERE room_id=?')->execute([$reserve, $rid]); $moved += $has;
+            }
+            museum_delete_room($pdo, ['id' => $rid]); $removed++;
+        }
+    }
+    // les passages : deux salles de la maison collées par un mur s'ouvrent seulement là où la maison a une porte
+    $q->execute([$mid]); $all = $q->fetchAll(); $q->closeCursor();
+    $sts = array_map(static fn($r) => museum_settings((string) $r['settings_json']), $all); $rects = museum_room_rects($sts);
+    $fromHouse = []; foreach ($all as $k => $r) { if ((int) ($sts[$k]['hid'] ?? 0) === $h['id']) { $fromHouse[$k] = true; } }
+    $idx = []; foreach ($ids as $i => $id) { $idx[$id] = $i; }
+    $closed = array_values(array_filter(is_array($ms['closed'] ?? null) ? $ms['closed'] : [], static function ($key) use ($all, $fromHouse) { $p = explode('-', (string) $key); foreach ($all as $k => $r) { if (isset($fromHouse[$k]) && in_array((string) $r['id'], $p, true)) { return false; } } return true; }));
+    if ($link['doors']) {
+        $keys = array_keys($fromHouse);
+        foreach ($keys as $a) { foreach ($keys as $b) {
+            if ($b <= $a || (int) ($sts[$a]['level'] ?? 0) !== (int) ($sts[$b]['level'] ?? 0) || !museum_rects_touch($rects[$a], $rects[$b])) { continue; }
+            $ia = $idx[(int) $all[$a]['id']] ?? null; $ib = $idx[(int) $all[$b]['id']] ?? null;
+            $pair = $ia !== null && $ib !== null ? min($ia, $ib) . '-' . max($ia, $ib) : '';
+            if ($pair === '' || !isset($plan['doors'][$pair])) { $kk = [(string) $all[$a]['id'], (string) $all[$b]['id']]; sort($kk, SORT_STRING); $closed[] = implode('-', $kk); }
+        } }
+    }
+    $levels = $plan['levels'];
+    foreach ($sts as $st) { if (is_numeric($st['level'] ?? null)) { $levels[] = (int) $st['level']; } }
+    $ms['plan'] = true; $ms['closed'] = array_values(array_unique($closed));
+    $ms['levels'] = max((int) ($ms['levels'] ?? 1), max(0, ...($levels ?: [0])) + 1);
+    if (in_array(-1, $levels, true)) { $ms['cave'] = true; }
+    $ms['house'] = array_merge($link, ['id' => $h['id'], 'name' => $h['name'], 'ox' => $ox, 'oz' => $oz]);
+    $pdo->prepare('UPDATE museums SET settings_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([museum_clean_settings($ms, MUSEUM_SET_MUSEUM), $mid]);
+    // la première salle du rez-de-chaussée (celle de la porte d'entrée de la maison d'abord) : là où le musée s'ouvre
+    $first = null; foreach ($plan['rooms'] as $i => $r) { if ($r['level'] === 0 && ($first === null || ($r['ext'] && !$plan['rooms'][$first]['ext']))) { $first = $i; } }
+    return ['added' => $added, 'updated' => $updated, 'removed' => $removed, 'moved' => $moved, 'room_id' => $first !== null ? ($ids[$first] ?? 0) : (reset($ids) ?: 0)];
+}
+
+/** POST : 🏛️ Bâtir le musée (un nouveau musée, ou dans ce musée) ; « ↶ Annuler » le défait */
+function museum_from_house(PDO $pdo, array $data): array
+{
+    $h = museum_house_row($pdo, safe_int($data['house_id'] ?? 0));
+    $link = museum_house_opts($data);
+    $plan = museum_house_plan($h['d'], $link);
+    if (!$plan['rooms']) { throw new RuntimeException('Aucune pièce dessinée dans les étages choisis : dessine les pièces dans le Plan de maison.'); }
+    $link['floors'] = array_values(array_filter(array_map(static fn($f) => $f['mlevel'] !== null ? $f['id'] : '', $plan['floors'])));
+    $own = !$pdo->inTransaction();
+    if ($own) { $pdo->beginTransaction(); }
+    try {
+        if (($data['where'] ?? 'new') === 'here') {
+            $mid = safe_int($data['museum_id'] ?? 0) ?: museum_own_id($pdo);
+            museum_writable($pdo, $mid);
+            $snap = ['created' => false] + museum_house_snapshot($pdo, $mid);
+        } else {
+            $hn = trim($h['name']);
+            $title = preg_match('/^maison\s+(.+)$/iu', $hn, $mm) ? i18n_t('Musée de la maison {name}', ['name' => $mm[1]]) : i18n_t('Musée — {name}', ['name' => $hn !== '' ? $hn : i18n_t('Maison de famille')]);
+            $pdo->prepare('INSERT INTO museums(title, subtitle, intro, author, settings_json) VALUES(?,?,?,?,?)')->execute([mb_substr(safe_text($title), 0, 120), '', '', '', json_encode(['guestbook' => true])]);
+            $mid = (int) $pdo->lastInsertId();
+            $snap = ['created' => true];
+        }
+        $res = museum_house_apply($pdo, $mid, $h, $link, $plan, false);
+        log_change($pdo, 'museum_house', $mid, 'update', 'Musée bâti dans une maison : ' . $h['name'], ['_mh' => 1, 'museum' => $mid] + $snap);
+        $token = (int) $pdo->lastInsertId();
+        if ($own) { $pdo->commit(); }
+    } catch (Throwable $e) { if ($own && $pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
+    return ['id' => $mid, 'undo' => $token, 'warnings' => $plan['warnings']] + $res;
+}
+
+/** POST : ⟳ Reprendre les changements de la maison (musée « Lié à la maison ») */
+function museum_house_sync(PDO $pdo, array $data): array
+{
+    $mid = safe_int($data['museum_id'] ?? 0);
+    museum_writable($pdo, $mid);
+    $s = $pdo->prepare('SELECT settings_json FROM museums WHERE id=?'); $s->execute([$mid]); $link = museum_house_clean_link(museum_settings((string) $s->fetchColumn())['house'] ?? null); $s->closeCursor();
+    if (!$link) { throw new RuntimeException('Ce musée n’est pas bâti dans une maison.'); }
+    if ($link['mode'] !== 'link') { throw new RuntimeException('Ce musée est une copie de la maison : il ne suit pas ses changements.'); }
+    $h = museum_house_row($pdo, $link['id']);
+    $plan = museum_house_plan($h['d'], $link);
+    $own = !$pdo->inTransaction();
+    if ($own) { $pdo->beginTransaction(); }
+    try {
+        $snap = ['created' => false] + museum_house_snapshot($pdo, $mid);
+        $res = museum_house_apply($pdo, $mid, $h, $link, $plan, true);
+        log_change($pdo, 'museum_house', $mid, 'update', 'Musée : changements de la maison repris (' . $h['name'] . ')', ['_mh' => 1, 'museum' => $mid] + $snap);
+        $token = (int) $pdo->lastInsertId();
+        if ($own) { $pdo->commit(); }
+    } catch (Throwable $e) { if ($own && $pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
+    return ['id' => $mid, 'undo' => $token, 'warnings' => $plan['warnings']] + $res;
+}
+
+/** POST : « ↶ Annuler » après « Bâtir » ou « ⟳ Reprendre » : le musée revient tel qu'il était (l'instantané est gardé côté serveur) */
+function museum_house_undo(PDO $pdo, array $data): array
+{
+    $token = safe_int($data['undo'] ?? 0);
+    $s = $pdo->prepare("SELECT entity_id, before_json FROM change_log WHERE id=? AND entity_type='museum_house'"); $s->execute([$token]); $row = $s->fetch(); $s->closeCursor();
+    $snap = $row ? json_decode((string) $row['before_json'], true) : null;
+    if (!is_array($snap) || empty($snap['_mh']) || (int) ($snap['museum'] ?? 0) !== (int) $row['entity_id']) { throw new RuntimeException('Plus rien à annuler.'); }
+    $mid = (int) $snap['museum'];
+    museum_writable($pdo, $mid);
+    $own = !$pdo->inTransaction();
+    if ($own) { $pdo->beginTransaction(); }
+    try {
+        $roomIds = $pdo->prepare('SELECT id FROM museum_rooms WHERE museum_id=?'); $roomIds->execute([$mid]); $now = array_map('intval', $roomIds->fetchAll(PDO::FETCH_COLUMN));
+        if (!empty($snap['created'])) {
+            foreach ($now as $rid) { $pdo->prepare('DELETE FROM museum_items WHERE room_id=?')->execute([$rid]); }
+            $pdo->prepare('DELETE FROM museum_rooms WHERE museum_id=?')->execute([$mid]);
+            $pdo->prepare('DELETE FROM museum_guestbook WHERE museum_id=?')->execute([$mid]);
+            $pdo->prepare('DELETE FROM museums WHERE id=? AND imported=0')->execute([$mid]);
+        } else {
+            $cols = array_column($pdo->query("SELECT name FROM pragma_table_info('museum_rooms')")->fetchAll(), 'name');
+            $was = []; foreach ((array) ($snap['rooms'] ?? []) as $r) { if (is_array($r) && (int) ($r['id'] ?? 0) > 0) { $was[(int) $r['id']] = $r; } }
+            foreach ($was as $rid => $r) {
+                if (in_array($rid, $now, true)) {
+                    $pdo->prepare('UPDATE museum_rooms SET name=?, intro=?, position=?, settings_json=? WHERE id=? AND museum_id=?')->execute([(string) $r['name'], (string) $r['intro'], (int) $r['position'], (string) $r['settings_json'], $rid, $mid]);
+                } else { // une salle retirée par « ⟳ » : remise telle quelle (mêmes colonnes)
+                    $r['museum_id'] = $mid; $keep = array_values(array_filter($cols, static fn($c) => array_key_exists($c, $r)));
+                    $pdo->prepare('INSERT INTO museum_rooms(' . implode(',', array_map(static fn($c) => '"' . $c . '"', $keep)) . ') VALUES(' . implode(',', array_fill(0, count($keep), '?')) . ')')->execute(array_map(static fn($c) => $r[$c], $keep));
+                }
+            }
+            $back = $pdo->prepare('UPDATE museum_items SET room_id=? WHERE id=?'); $known = [];
+            foreach ((array) ($snap['items'] ?? []) as $it) { if (is_array($it) && count($it) === 2 && isset($was[(int) $it[1]])) { $back->execute([(int) $it[1], (int) $it[0]]); $known[(int) $it[0]] = true; } }
+            foreach ($now as $rid) {
+                if (isset($was[$rid])) { // les éléments ajoutés (escaliers) dans une salle qui était déjà là
+                    $q = $pdo->prepare('SELECT id FROM museum_items WHERE room_id=?'); $q->execute([$rid]);
+                    foreach (array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN)) as $iid) { if (!isset($known[$iid])) { $pdo->prepare('DELETE FROM museum_items WHERE id=?')->execute([$iid]); } }
+                    continue;
+                }
+                $pdo->prepare('DELETE FROM museum_items WHERE room_id=?')->execute([$rid]); // une salle ajoutée : retirée avec ce qu'elle a reçu
+                $pdo->prepare('DELETE FROM museum_rooms WHERE id=?')->execute([$rid]);
+            }
+            $pdo->prepare('UPDATE museums SET settings_json=? WHERE id=?')->execute([(string) ($snap['settings'] ?? '{}'), $mid]);
+        }
+        $pdo->prepare("UPDATE change_log SET entity_type='museum_house_undone' WHERE id=?")->execute([$token]);
+        if ($own) { $pdo->commit(); }
+    } catch (Throwable $e) { if ($own && $pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
+    return ['ok' => true, 'id' => !empty($snap['created']) ? 0 : $mid];
 }
