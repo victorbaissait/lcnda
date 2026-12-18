@@ -2124,7 +2124,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-carres-plus.js?v=5" defer></script><!-- 🌓 🔖 💾 … ☕ ◎ ⏰ 🎙 les autres carrés, cachés au départ -->
 <script src="assets/js/app-carres-perso.js?v=1" defer></script><!-- ＋ Créer un carré · Mes carrés (partage fichier, code, QR) -->
 <script src="assets/js/app-carres-suite.js?v=1" defer></script><!-- 💾 🔎 👶 🔤 ◔ 📎 📊 ⌨ ▤ 🎂 la suite des carrés (maquette carres-plus, lib/carres_suite.php) -->
-<script src="assets/js/app-carres-suite2.js?v=1" defer></script><!-- ⏮ 📌 🙈 🌙 💬 № 🗑 📛 -->
+<script src="assets/js/app-carres-suite2.js?v=2" defer></script><!-- ⏮ 📌 🙈 🌙 💬 № 🗑 📛 -->
 <script src="assets/js/app-petits-outils.js?v=1" defer></script><!-- 🧰 Petits outils : la page (recherche, ⭐ favoris), le registre ext.petitsOutils.add, le carré 🧰 -->
 <script src="assets/js/app-petits-outils-gif.js?v=1" defer></script><!-- 🎞 Faiseur de GIF (encodeur commun ext.animExport.gif ; WebP animé, APNG, MP4/WebM) -->
 <script src="assets/js/app-petits-outils-memes.js?v=1" defer></script><!-- 😂 Mèmes (police Anton, SIL OFL, assets/fonts/anton) -->

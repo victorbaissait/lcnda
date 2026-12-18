@@ -39,16 +39,28 @@
     // le dernier de chaque sorte, dans genealogie-carres-donnees (suit la base, comme le reste des carrés) ; en consultation : à part, et seulement la fiche
     const OU_KINDS = [['enquete', '🔍', 'Enquête'], ['tableau', '🧩', 'Tableau'], ['piste', '📌', 'Piste'], ['fiche', '👤', 'Fiche'], ['atelier', '📚', 'Projet d’atelier'], ['transcription', '✍', 'Transcription']];
     const OU_RO_KEY = 'lcnda-carres-ou-consultation';
-    const ouAll = () => (readOnly() ? {fiche: lsGet(OU_RO_KEY, null)} : (data().ou || {}));
+    // une fiche vivante ou confidentielle : son nom reste sur cet ordinateur (OU_PRIV_KEY) ; le réglage partagé (lu aussi par la page
+    // d'un invité du réseau ou en consultation) ne garde que son numéro, sans nom
+    const OU_PRIV_KEY = 'lcnda-carres-ou-prive';
+    const ouAll = () => {
+        if (readOnly()) return {fiche: lsGet(OU_RO_KEY, null)};
+        const all = {...(data().ou || {})}, f = all.fiche;
+        if (f && (f.priv || f.living)) { const loc = lsGet(OU_PRIV_KEY, null); all.fiche = loc && Number(loc.id) === Number(f.id) && loc.title ? {...f, title: String(loc.title)} : (f.priv ? null : f); }
+        return all;
+    };
     function ouNote(kind, v) {
         if (!v || !v.title) return;
         if (readOnly()) { if (kind === 'fiche' && !v.living) lsSet(OU_RO_KEY, {...v, at: Date.now()}); return; }
+        if (kind === 'fiche' && v.living) { const loc = lsGet(OU_PRIV_KEY, null); if (!loc || Number(loc.id) !== Number(v.id) || loc.title !== v.title) lsSet(OU_PRIV_KEY, {id: v.id, title: v.title}); v = {id: v.id, title: '', priv: 1}; }
         const cur = data().ou || {}, old = cur[kind];
+        if (kind === 'fiche' && v.priv) { if (old && old.priv && Number(old.id) === Number(v.id) && Date.now() - old.at < 300000) return; setData('ou', {...cur, fiche: {...v, at: Date.now()}}); return; }
         if (old && old.id === v.id && old.title === v.title && Date.now() - old.at < 300000) return; // pas plus d'une écriture toutes les 5 min pour la même chose
         setData('ou', {...cur, [kind]: {...v, at: Date.now()}});
     }
     function ouWatch() {
         const st = S(), mod = st.module;
+        const of = !readOnly() && data().ou?.fiche; // une ancienne fiche vivante / confidentielle notée avec son nom : le nom part du réglage partagé
+        if (of && of.living && of.title) { lsSet(OU_PRIV_KEY, {id: of.id, title: of.title}); setData('ou', {...data().ou, fiche: {id: of.id, title: '', priv: 1, at: of.at || Date.now()}}); }
         if (mod === 'personnes' && st.currentPerson?.person?.id) { const p = st.currentPerson.person; ouNote('fiche', {id: Number(p.id), title: A().personName ? A().personName(p) : `${p.first_name || ''} ${p.last_name || ''}`.trim(), living: p.living_status === 'living' || Number(p.is_private) === 1}); }
         if (mod !== 'enquetes') return;
         const t = wsTitle();

@@ -141,6 +141,7 @@ function lio_out(PDO $pdo, array $r): ?array
 {
     $extra = is_array($r['extra']) ? $r['extra'] : (json_decode((string) $r['extra'], true) ?: []);
     $did = (int) $r['dst_id'];
+    if ((string) $r['dst_kind'] === 'person' && $did > 0 && isset(lio_hidden_people($pdo)[$did])) { return null; } // jamais le nom d'une fiche confidentielle (ni d'un vivant en consultation)
     $title = $did > 0 ? lio_title($pdo, (string) $r['dst_kind'], $did) : '';
     if ($title === null) { return null; } // la cible a été supprimée ailleurs : le lien ne se montre plus
     return ['link_id' => (int) $r['id'], 'src' => (string) $r['src_kind'], 'key' => (string) $r['src_key'], 'kind' => (string) $r['dst_kind'], 'id' => $did, 'title' => $title, 'extra' => $extra] + lio_target_more($pdo, (string) $r['dst_kind'], $did);

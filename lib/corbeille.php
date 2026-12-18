@@ -120,13 +120,17 @@ function corbeille_list(PDO $pdo): array
 function corbeille_set(PDO $pdo, array $d, bool $back): array
 {
     if (corb_kiosk()) { throw new LcndaBadInput('Mode consultation : rien ne se remet.'); }
-    $t = (string) ($d['table'] ?? ''); $id = (int) ($d['id'] ?? 0);
+    $t = is_string($d['table'] ?? null) ? $d['table'] : ''; $id = is_numeric($d['id'] ?? null) ? (int) $d['id'] : 0; // seulement une table de la liste (corb_cols), un numéro entier
     $cols = corb_cols($pdo, $t);
     if (!$id || !isset($cols['deleted_at'])) { throw new LcndaBadInput('Cet élément n’est plus dans la corbeille.'); }
     $s = $pdo->prepare("SELECT deleted_at FROM main.$t WHERE rowid=?"); $s->execute([$id]); $was = $s->fetchColumn(); $s->closeCursor();
     if ($was === false) { throw new LcndaBadInput('Cet élément n’est plus dans la corbeille.'); }
     if ($back) {
-        $at = trim((string) ($d['at'] ?? '')) ?: gmdate('Y-m-d H:i:s');
+        // la date d'avant « Remettre » : une vraie date des 30 derniers jours, sinon maintenant (une date inventée ferait sortir
+        // l'élément de la corbeille, ou l'y garderait pour toujours)
+        $at = is_string($d['at'] ?? null) ? trim($d['at']) : '';
+        $ts = preg_match('/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d\d:?\d\d)?$/', $at) ? strtotime($at . (preg_match('/(Z|[+-]\d\d:?\d\d)$/', $at) ? '' : ' UTC')) : false;
+        if (!$ts || $ts > time() + 60 || $ts < time() - CORB_DAYS * 86400) { $at = gmdate('Y-m-d H:i:s'); }
         $pdo->prepare("UPDATE main.$t SET deleted_at=? WHERE rowid=?")->execute([mb_substr($at, 0, 40), $id]);
     } else {
         if ($was === null || $was === '') { return ['ok' => true, 'id' => $id, 'table' => $t, 'at' => '']; }

@@ -827,6 +827,8 @@ try {
         'museum_export' => museum_export($pdo, safe_int($_GET['id'] ?? 0), (string) ($_GET['format'] ?? 'lcnda')),
         'museum_origins' => json_response(museum_origins($pdo, $_GET)), // 🗺 carte des origines du musée (sans vivants ni fiches confidentielles)
         'museum_export_size' => json_response(museum_export_size($pdo, safe_int($_GET['id'] ?? 0))), // 🎬 le site exporté dépasse-t-il 500 Mo ?
+        'museum_houses' => json_response(museum_houses($pdo)), // 🏠 bâtir le musée dans une maison : les maisons (lecture seule, lib/museum.php)
+        'museum_house_preview' => json_response(museum_house_preview($pdo, $_GET)), // 🏠 ce que donnerait le musée (étages, salles, avertissements), sans rien écrire
         'media_versions' => json_response(['versions' => retouch_versions($pdo, safe_int($_GET['id'] ?? 0))]),
         // 🐘 les actes récents à demander (liste des courriers : 4 s à 200 000 fiches) : gardés pour la journée tant que la base ne change pas
         'recent_acts' => json_response(isset($_GET['succ_cases']) || !function_exists('ad_config_path') ? recent_acts_page($pdo, $_GET) : calc_cached($pdo, 'recent_acts_' . substr(md5(json_encode([$_GET['all'] ?? null, $_GET['kind'] ?? null, $_GET['limit'] ?? null])), 0, 12), ['courriers', 'events', 'event_types', 'places', 'families', 'persons', 'media', 'media_links', 'source_links', 'archives_dispo_corr', 'surname_groups'], [date('Y-m-d'), $_GET['all'] ?? null, $_GET['kind'] ?? null, $_GET['limit'] ?? null, is_file(ad_config_path()) ? filemtime(ad_config_path()) . ':' . filesize(ad_config_path()) : '-'], static fn() => recent_acts_page($pdo, $_GET))),
@@ -1526,7 +1528,7 @@ function site_defaults_read(): array
     $settings=[];
     $allowed=site_defaults_allowed_keys();
     foreach(($json['settings']??[]) as $key=>$value){
-        if((in_array($key,$allowed,true)||str_starts_with((string)$key,'genealogie-tile-items-'))&&is_string($value)&&($value=site_default_value_clean((string)$key,$value))!==null)$settings[$key]=$value;
+        if((in_array($key,$allowed,true)||preg_match('/^genealogie-tile-items-[A-Za-z0-9_-]{1,69}$/',(string)$key))&&is_string($value)&&($value=site_default_value_clean((string)$key,$value))!==null)$settings[$key]=$value;
     }
     return ['settings'=>$settings,'updated_at'=>(string)($json['updated_at']??'')];
 }
@@ -1539,7 +1541,7 @@ function save_site_defaults(PDO $pdo,array $data): array
     $settings=[];
     foreach($raw as $key=>$value){
         $key=(string)$key;
-        if(!in_array($key,$allowed,true)&&!str_starts_with($key,'genealogie-tile-items-'))continue;
+        if(!in_array($key,$allowed,true)&&!preg_match('/^genealogie-tile-items-[A-Za-z0-9_-]{1,69}$/',$key))continue; // une catégorie de tuiles : la même forme de clé que les réglages de la base (app_setting_key_allowed), jamais une clé énorme
         if(!is_string($value))$value=json_encode($value,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
         $value=site_default_value_clean($key,(string)$value);
         if($value===null)continue;
@@ -11237,6 +11239,9 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'delete_museum' => museum_delete($pdo,$data),
             'museum_fill' => museum_fill($pdo,$data), // ✨ remplir une salle d'un coup
             'museum_unfill' => museum_unfill($pdo,$data), // ↶ Annuler le remplissage
+            'museum_from_house' => museum_from_house($pdo,$data), // 🏠 🏛️ Bâtir le musée dans une maison (lib/museum.php)
+            'museum_house_sync' => museum_house_sync($pdo,$data), // 🏠 ⟳ Reprendre les changements de la maison
+            'museum_house_undo' => museum_house_undo($pdo,$data), // ↶ Annuler « Bâtir » ou « ⟳ Reprendre »
             'create_act_request' => create_act_request($pdo,$data),
             'act_open_reminder' => act_open_reminder($pdo,$data),
             'vault_delete' => vault_delete($pdo,$data),
