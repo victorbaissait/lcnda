@@ -899,7 +899,10 @@ async function boot() {
   });
   // Nouvelle version de l'app : les fichiers gardés par la fenêtre (cache) sont oubliés, au cas où un fichier aurait changé
   // sans changer de numéro (?v=). Une fois par version, pendant que PHP prépare la base.
-  const cacheKey = app.getVersion() + (app.isPackaged ? '' : '-dev');
+  // En développement (git pull + npm start), la version ne bouge pas : on suit index.php, qui change à chaque nouveau ?v=.
+  let devStamp = '';
+  if (!app.isPackaged) { try { const st = fs.statSync(path.join(APP_ROOT, 'index.php')); devStamp = `-${st.size}-${Math.floor(st.mtimeMs)}`; } catch { devStamp = '-?'; } }
+  const cacheKey = app.getVersion() + (app.isPackaged ? '' : '-dev' + devStamp);
   const cacheCleared = config.cacheVersion === cacheKey ? Promise.resolve()
     : session.defaultSession.clearCache().catch(() => {}).then(() => writeConfig(p.configFile, { ...readConfig(p.configFile), cacheVersion: cacheKey }));
   // Permissions : l'application n'obtient que ce dont elle se sert (micro et caméra pour enregistrer et dicter,

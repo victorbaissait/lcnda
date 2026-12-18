@@ -52,7 +52,10 @@ const get = (url, headers = {}, method = 'GET') => new Promise((res, rej) => { c
         const r = read('router.php');
         assert.match(r, /function router_serve_static\(/);
         assert.match(r, /Cache-Control: no-cache/);
+        assert.match(r, /Cache-Control: private, max-age=31536000, immutable/);
         assert.match(r, /http_response_code\(304\)/);
+        // ⚡ la fenêtre oublie ses fichiers gardés quand index.php change (développement) ou que la version change
+        assert.match(read('electron/main.js'), /devStamp = `-\$\{st\.size\}-/);
     });
     await t('app-i18n : {n} écrit comme toLocaleString("fr-FR") (un seul Intl.NumberFormat)', () => {
         const I = require('../assets/js/app-i18n.js');
@@ -80,7 +83,10 @@ const get = (url, headers = {}, method = 'GET') => new Promise((res, rej) => { c
         const a = await get(base + 'assets/js/app-observateurs.js?v=1');
         assert.equal(a.status, 200);
         assert.match(String(a.headers['content-type']), /^text\/javascript/);
-        assert.equal(a.headers['cache-control'], 'no-cache');
+        // ⚡ avec son numéro ?v= : gardé sans redemander ; sans numéro : revérifié à chaque fois
+        assert.equal(a.headers['cache-control'], 'private, max-age=31536000, immutable');
+        assert.equal((await get(base + 'assets/js/app-observateurs.js')).headers['cache-control'], 'no-cache');
+        assert.equal((await get(base + 'assets/js/app-observateurs.js?x=1&v=')).headers['cache-control'], 'no-cache');
         assert.equal(a.headers['x-content-type-options'], 'nosniff');
         assert.ok(a.headers.etag && a.headers['last-modified']);
         assert.equal(a.headers['x-powered-by'], undefined);

@@ -145,7 +145,10 @@ function router_serve_static(string $path, string $ext): bool
     header_remove('X-Powered-By');
     header('Content-Type: ' . ($ext === 'css' ? 'text/css; charset=UTF-8' : 'text/javascript; charset=UTF-8'));
     header('X-Content-Type-Options: nosniff');
-    header('Cache-Control: no-cache');
+    // ⚡ Un fichier demandé avec son numéro (?v=…) ne change jamais sous ce numéro : la fenêtre le garde sans redemander
+    // (≈ 1 100 questions au serveur en moins à chaque ouverture). Sans numéro : on revérifie à chaque fois, comme avant.
+    $versioned = preg_match('/(?:^|&)v=[^&]+/', (string) ($_SERVER['QUERY_STRING'] ?? '')) === 1;
+    header($versioned ? 'Cache-Control: private, max-age=31536000, immutable' : 'Cache-Control: no-cache');
     header('ETag: ' . $etag);
     header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mtime) . ' GMT');
     $inm = trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
