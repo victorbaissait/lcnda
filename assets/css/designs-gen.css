@@ -4865,6 +4865,9 @@
 :root[data-lc-density] .dgtx-h{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .dgtx-rg{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .dgtx-col{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .h-dgp-bar{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .h-dgp-cp{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .h-dgp-cp{padding:calc(8px * var(--lc-sp))}
 /* heritage-diagram-donnees.css */
 :root[data-lc-density] .dgd{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .dgd{margin-bottom:calc(12px * var(--lc-sp))}
@@ -9205,6 +9208,63 @@
 :root[data-lc-density] .ar-list label{gap:calc(6px * var(--lc-sp))}
 :root .ar-prev:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ar-prev{padding:calc(8px * var(--lc-sp))}
+/* colis.css */
+:root[data-lc-density] .cl-modal .modal-head{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-modal .modal-head{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .cl-body{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .cl-body{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .cl-body>div,:root[data-lc-density] .cl-body [data-cl-main]{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .cl-acts{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-acts{padding:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .cl-f{gap:calc(3px * var(--lc-sp))}
+:root[data-lc-density] .cl-f input,:root[data-lc-density] .cl-f select,:root[data-lc-density] .cl-f textarea,:root[data-lc-density] .cl-search{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .cl-items:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cl-it{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-it{padding:calc(7px * var(--lc-sp)) calc(9px * var(--lc-sp))}
+:root .cl-ic:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .cl-pill:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cl-pill{padding:0 calc(5px * var(--lc-sp))}
+:root[data-lc-density] .cl-tot{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-tot{padding:calc(6px * var(--lc-sp)) calc(2px * var(--lc-sp)) 0}
+:root[data-lc-density] .cl-empty{padding:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-note{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-miss{gap:calc(4px * var(--lc-sp))}
+:root .cl-miss:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cl-miss{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .cl-viv .cl-ok{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cl-seg button,:root[data-lc-density] .cl-seg .button{padding:calc(5px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .cl-adv:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cl-adv{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .cl-adv>*+*{margin-top:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-row{gap:calc(5px * var(--lc-sp))}
+:root[data-lc-density] .cl-row label{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cl-grid{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-chk{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cl-prog{gap:calc(5px * var(--lc-sp))}
+:root .cl-made:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cl-made{padding:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .cl-made{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-parts{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cl-part{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .cl-code b:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cl-code b{padding:1px calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-btns,:root[data-lc-density] .cl-pbtns{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-types{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cl-type{padding:calc(5px * var(--lc-sp)) calc(9px * var(--lc-sp))}
+:root[data-lc-density] .cl-grid2{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .cl-cell{padding:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cl-cell{gap:calc(5px * var(--lc-sp))}
+:root .cl-veil:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cl-veil{padding:calc(16px * var(--lc-sp))}
+:root[data-lc-density] .cl-page{gap:calc(14px * var(--lc-sp))}
+:root .cl-stats:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cl-stats>div{padding:calc(8px * var(--lc-sp))}
+:root .cl-box:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cl-box{padding:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .cl-box{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cl-list li{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .cl-list li{padding:calc(6px * var(--lc-sp)) 0}
+:root[data-lc-density] .cl-lacts{gap:calc(6px * var(--lc-sp))}
 /* petits-outils.css */
 :root[data-lc-density] .po-head{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .po-head{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}

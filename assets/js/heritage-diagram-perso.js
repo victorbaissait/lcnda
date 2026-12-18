@@ -476,10 +476,12 @@
                 ${T ? sec('time', '▶ Lecture dans le temps', timeSec(s)) : ''}${extraSecs(s)}</div>`;
             el.scrollTop = y;
             const slot = el.querySelector('[data-dgp-presets]'); if (slot && UI()?.presetsFrame) slot.appendChild(presetsFrame(() => spec(), changed));
+            try { ext.diagramPersoTidy?.paint(el, {...api, changed, spec}); el.scrollTop = y; } catch (e) { console.error(e); } // 🔍 chercher, ● ↺, 📋 copier un style (heritage-diagram-perso-rangement.js)
         };
-        const changed = (repaint = true) => { api.changed(); if (repaint) paint(); };
+        const changed = (repaint = true) => { api.changed(); try { ext.diagramPersoTidy?.changed(el, {...api, changed, spec}); } catch (e) { console.error(e); } if (repaint) paint(); };
         (ext.diagramPersoExtra || []).forEach(x => { try { x.bind?.(el, {...api, changed, spec}, sig); } catch (e) { console.error(e); } }); // 🧩 sections en plus (heritage-diagram-donnees.js : format, note sur une colonne, ⭐ modèle)
         api.repaintPerso = () => { if (el.isConnected && el.querySelector('[data-dgp]')) paint(); };
+        try { ext.diagramPersoTidy?.bind(el, {...api, changed, spec}, sig); } catch (e) { console.error(e); } // 🔍 chercher, ● ↺, 📋 copier un style
         const o = () => { const s = spec(); s.o = s.o || {}; return s.o; };
         const ownColors = () => { const oo = o(); if (!Array.isArray(oo.colors) || !oo.colors.length) oo.colors = (defStyle?.v?.colors && !oo.style ? defStyle.v.colors : (R().PALETTES[oo.palette] || R().PALETTES.vive).slice(0, 8)).slice(); return oo.colors; };
         const mineStyle = () => { const oo = o(); if (!oo.style || oo.style === 'none' || oo.style === 'default') { const base = !oo.style && defStyle ? defStyle.v : {}; const kd = spec().kind; STYLE_KEYS.forEach(k => { if (base[k] === undefined) return; if ((k === 'bg' || k === 'bgColor') && owns(kd, 'bg')) return; const key = k === 'scale' && owns(kd, 'scale') ? 'fontScale' : k; if (oo[key] === undefined) oo[key] = clone(base[k]); }); oo.style = 'custom'; } else if (!String(oo.style).endsWith('*') && oo.style !== 'custom') oo.style = String(oo.style) + '*'; };

@@ -44,7 +44,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/heritage-diagram-cartes2.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-calques.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-options.css?v=11">
-    <link rel="stylesheet" href="assets/css/heritage-diagram-perso.css?v=7">
+    <link rel="stylesheet" href="assets/css/heritage-diagram-perso.css?v=8">
     <link rel="stylesheet" href="assets/css/heritage-diagram-donnees.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-ensembles.css?v=2"><!-- ⭐ Favoris et ensembles de la galerie des diagrammes -->
     <link rel="stylesheet" href="assets/css/onglets-organiser.css?v=1"><!-- 🗂 Organiser les onglets : au style de l’app -->
@@ -150,6 +150,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/glyphes.css?v=1"><!-- Ω Caractères spéciaux, le panneau commun (app-glyphes.js) -->
     <link rel="stylesheet" href="assets/css/carres-suite.css?v=1"><!-- 💾 🔎 👶 … 🙈 🌙 💬 № 🗑 📛 les carrés de la suite (maquette carres-plus) -->
     <link rel="stylesheet" href="assets/css/archives.css?v=1"><!-- 🗜 Compresser / 📂 Ouvrir une archive -->
+    <link rel="stylesheet" href="assets/css/colis.css?v=1"><!-- 📦 Colis (app-colis.js) -->
     <link rel="stylesheet" href="assets/css/petits-outils.css?v=1"><!-- 🧰 Petits outils, 🎞 Faiseur de GIF, 😂 Mèmes, 🔤 Outils texte -->
     <link rel="stylesheet" href="assets/css/outils-b.css?v=1"><link rel="stylesheet" href="assets/css/ranger-mail.css?v=1"><!-- 📧 Ranger un mail reçu --><link rel="stylesheet" href="assets/css/infos-fichier.css?v=1"><!-- ℹ️ Infos du fichier --><!-- 🧰 Petits outils, lot B : 👁 Regarder, ▦ QR, 📷 Lire, 🔢 Numéros, 🎨 Palette, ⏳ Compte à rebours, 🎙 Transcrire -->
     <link rel="stylesheet" href="assets/css/notes-rapides.css?v=1"><!-- 📝 Notes rapides (panneau flottant) -->
@@ -1337,7 +1338,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=241"></script>
+<script src="assets/js/app-i18n.js?v=242"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=16" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1345,12 +1346,14 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=15" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=766" defer></script>
+<script src="assets/js/app.js?v=768" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=14" defer></script>
 <script src="assets/js/app-visibilite.js?v=2" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
-<script src="assets/js/app-partager.js?v=1" defer></script><!-- 📤 Partager : les 5 façons, expliquées, et un bouton vers chacune (Réglages) -->
+<script src="assets/js/app-partager.js?v=2" defer></script><!-- 📤 Partager : les 6 façons, expliquées, et un bouton vers chacune (Réglages) -->
+<script src="assets/js/app-colis.js?v=1" defer></script><!-- 📦 Colis : envoyer recueils, photos, vidéos, textes, paniers… avec les vrais fichiers, en une ou plusieurs parts .lcnda-colis (lib/colis.php) -->
+<script src="assets/js/app-colis-types.js?v=1" defer></script><!-- 📦 Colis : tableaux, classeurs, fichiers d’outils (registre ext.colis) -->
 <script src="assets/js/app-corbeille.js?v=1" defer></script><!-- 🗑 Corbeille commune : 30 jours, filtre par sorte, ↶ Remettre (lib/corbeille.php) -->
 <script src="assets/js/app-ce-jour-la.js?v=1" defer></script><!-- 📅 Ce jour-là : une icône, « Voir aussi » entre les versions -->
 <script src="assets/js/app-indicateurs.js?v=2" defer></script>
@@ -1510,7 +1513,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=31" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=473" defer></script>
+<script src="assets/js/heritage-more.js?v=474" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -1799,7 +1802,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-diagram-plus-core.js?v=2" defer></script>
 <script src="assets/js/heritage-diagram-plus.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-lot-b.js?v=2" defer></script>
-<script src="assets/js/heritage-diagram-perso.js?v=12" defer></script>
+<script src="assets/js/heritage-diagram-perso.js?v=13" defer></script>
+<script src="assets/js/heritage-diagram-perso-rangement.js?v=2" defer></script><!-- ⚙️ Personnaliser : 🔍 chercher un réglage, ● sections changées et ↺, 📋 copier le style d’un autre diagramme -->
 <script src="assets/js/heritage-diagram-textes.js?v=3" defer></script><!-- 🔤 ⚙️ Personnaliser : textes autour du dessin (légende, groupes, note, source) -->
 <script src="assets/js/heritage-diagram-donnees.js?v=7" defer></script><!-- 📊 Partir des données : une liste, une question (maquette docs/design/diagrammes-donnees.html) -->
 <script src="assets/js/heritage-diagram-fond-carte.js?v=4" defer></script><!-- 🗺 le fond des cartes des diagrammes (⚙️ Personnaliser) : aucun, couleur, frontières, tuiles de l'app, opacité, filtre -->

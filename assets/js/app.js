@@ -378,6 +378,7 @@
     const SITE_DEFAULT_KEYS = [
         'genealogie-design','genealogie-design-presets','genealogie-menu-order','genealogie-menu-hidden','genealogie-menu-names','genealogie-menu-icons','genealogie-lightbox-sections','genealogie-calendar-choices','genealogie-diagram-kinds','genealogie-house-snap','genealogie-house-lib','genealogie-decor-tree','genealogie-decor-tree-formats','genealogie-decor-tree-styles','genealogie-edit-tools-order','genealogie-maintenance-groups','genealogie-list-groups','genealogie-mylists-order','genealogie-keynote-prefs','genealogie-vector-map-palette',
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
+        'genealogie-colis', // 📦 Colis : taille des parts, réglages, brouillon (app-colis.js ; jamais le mot de passe)
         'genealogie-corbeille-sorte', // 🗑 Corbeille commune : la sorte choisie dans le filtre (app-corbeille.js)
         'genealogie-convertir', // 🔄 Convertir, compresser : réglages avancés ouverts ou non, l’original, le dernier choix par sorte de fichier (app-convertir.js)
         'genealogie-outils-b', // 🧰 Petits outils, lot B : réglages du QR code, de la palette, du compte à rebours, de la transcription (app-outils-b*.js)
@@ -470,6 +471,7 @@
         'genealogie-diagram-grilles', // 🔲 Carte en grille : mes grilles à moi (« Ma propre grille », heritage-diagram-cartes-plus3.js)
         'genealogie-diagram-mesures', // 💾 « Ce qu’on compte » : mes données enregistrées (mesure, critères, séries, calculs ; heritage-diagram-options.js)
         'genealogie-diagram-ensembles', // ⭐ Favoris et ensembles de la galerie des diagrammes (heritage-diagram-ensembles.js)
+        'genealogie-diagram-perso-rangement', // ⚙️ Personnaliser des diagrammes : ce que règle chaque section, pour le ● et « ↺ Remettre cette section » (heritage-diagram-perso-rangement.js)
         'genealogie-succ-onglets', // 🗂 Successions : ordre des onglets, montrés, onglets à moi, Liste | Fiches (heritage-successoral-onglets.js)
         'genealogie-succ-blocs', // ⚙︎ Successions : disposition des blocs de chaque onglet d’un dossier (ordre, largeur, montrés ; ui-page-blocs.js)
         'genealogie-page-blocs', // ⚙︎ Disposition des blocs de chaque page et sous-onglet qui n’a pas déjà son rangement (ui-page-blocs.js)

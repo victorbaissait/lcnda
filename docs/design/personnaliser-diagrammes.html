@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personnaliser, en plus</title>
+<meta name="claude:search" content="Maquette : l’onglet « ⚙️ Personnaliser » des diagrammes, trois ajouts sans changer l’ordre des sections : chercher un réglage, ● sur les sections changées et « ↺ Remettre cette section », « Copier le style d’un autre diagramme ».">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#15171c);--card:light-dark(#fff,#1f232b);--ink:light-dark(#111,#eef0f4);--mut:light-dark(#646b78,#a2a9b6);--line:light-dark(#111,#e8eaf0);--sh:light-dark(#c9d2ff,#2c3a7a);--blue:light-dark(#2563eb,#7aa2ff);--soft:light-dark(#eef3ff,#1d2a4d);--mark:light-dark(#d97706,#fbbf24);--hit:light-dark(#fff3bf,#4a3d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:30px 0 12px}h3{font-size:16px;margin:0 0 10px}
+p{max-width:72ch}.mut{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:24px;align-items:start}
+.box{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:14px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.bar input{flex:1;font:inherit;padding:8px 10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0}
+.sec{border:2px solid var(--line);margin:0 0 -2px;background:var(--card)}
+.sum{display:flex;align-items:center;gap:6px;padding:8px 10px;font-weight:700}
+.sum .t{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{color:var(--mark);font-size:13px}
+.body{padding:0 10px 10px;display:grid;gap:8px;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(100px,38%) 1fr;gap:8px;align-items:center}
+.row>span:first-child{color:var(--mut)}
+.reset{justify-self:start;border:2px solid var(--line);padding:4px 10px;font-weight:700;font-size:13px;background:var(--card);box-shadow:3px 3px 0 var(--sh)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:2px solid var(--blue);background:var(--soft);padding:8px}
+.pick select{flex:1 1 180px;font:inherit;padding:5px;border:2px solid var(--line);border-radius:0;background:var(--card);color:var(--ink)}
+.btn{border:2px solid var(--line);padding:5px 10px;font-weight:700;background:var(--card);box-shadow:3px 3px 0 var(--sh);display:inline-block;font-size:14px}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+mark{background:var(--hit);color:inherit;padding:0 2px}
+.toast{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#111;color:#fff;padding:10px 12px;border:2px solid #111;box-shadow:4px 4px 0 var(--sh);font-size:14px;margin-top:12px}
+.toast b{color:#9cc0ff}
+.sw{display:inline-flex;gap:2px}.sw i{width:14px;height:14px;display:block;border:1px solid var(--line)}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--blue);padding:0 6px;margin-left:6px;vertical-align:2px}
+ul{padding-left:20px}li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>⚙️ Personnaliser : trois ajouts</h1>
+<p class="mut">Les ~40 sections restent les mêmes, dans le même ordre. On ajoute : chercher un réglage, voir ce qui a changé (et le remettre), copier le style d’un autre diagramme.</p>
+
+<div class="grid">
+<div class="box">
+<h3>Au départ</h3>
+<div class="bar"><input value="" placeholder="🔍 Chercher un réglage" aria-label="Chercher un réglage"></div>
+<div class="sec"><div class="sum"><span class="t">🏷 Légende</span><span class="dot" title="Changé">●</span></div>
+<div class="body"><span class="reset">↺ Remettre cette section</span><div class="row"><span>Place</span><span>À droite</span></div></div></div>
+<div class="sec"><div class="sum"><span class="t">🎨 Style</span><span class="dot">●</span></div>
+<div class="body"><div class="row"><span>Palette</span><span class="sw"><i style="background:#6f4e37"></i><i style="background:#a0522d"></i><i style="background:#556b2f"></i></span></div>
+<span class="btn">📋 Copier le style d’un autre diagramme</span></div></div>
+<div class="sec"><div class="sum"><span class="t">✏️ Annotations</span></div></div>
+<div class="sec"><div class="sum"><span class="t">🔤 Textes autour du dessin</span></div></div>
+<div class="sec"><div class="sum"><span class="t">🔢 Nombres</span></div></div>
+<p class="mut" style="font-size:14px;margin:8px 0 0">… les autres sections suivent, dans le même ordre qu’avant.</p>
+<div class="toast"><span>Section « Légende » remise comme au départ</span><b>↶ Annuler</b></div>
+</div>
+
+<div class="box">
+<h3>En cherchant « axe »</h3>
+<div class="bar"><input value="axe" aria-label="Chercher un réglage"></div>
+<p class="mut" style="margin:0 0 8px;font-size:14px">3 sections trouvées · Échap pour tout revoir</p>
+<div class="sec"><div class="sum"><span class="t">📏 Lignes de repère et <mark>axe</mark>s</span></div>
+<div class="body"><div class="row"><span>Deuxième <mark>axe</mark> (à droite)</span><span>Aucun</span></div></div></div>
+<div class="sec"><div class="sum"><span class="t">📐 <mark>Axe</mark>s et quadrillage</span></div>
+<div class="body"><div class="row"><span>Années sur l’<mark>axe</mark></span><span>En décennies</span></div></div></div>
+<div class="sec"><div class="sum"><span class="t">🪙 Monnaies et mesures anciennes</span></div>
+<div class="body"><div class="row"><span>Sur l’<mark>axe</mark></span><span>Livres, sous, deniers</span></div></div></div>
+</div>
+
+<div class="box">
+<h3>📋 Copier le style d’un autre diagramme</h3>
+<div class="pick"><select aria-label="Diagramme"><option>📊 Baptêmes MAZAUD 1750-1800</option><option>🥧 Branches LACOMBE</option><option>📈 Mariages DURAND</option><option>🗺 Les VALOMBRE en Corrèze</option></select><span class="btn pri">Copier</span><span class="btn">Annuler</span></div>
+<p class="mut" style="font-size:14px">Prend la palette, la police, le fond, les traits, les coins, la taille du texte, le quadrillage, les dégradés, les axes, les nombres, la légende, la signature et les effets. Jamais les chiffres, les titres ni les annotations.</p>
+<div class="toast"><span>Style de « Branches LACOMBE » copié</span><b>↶ Annuler</b></div>
+</div>
+</div>
+
+<h2>Ce qui change</h2>
+<ul>
+<li><b>🔍 Chercher un réglage</b> : filtre les sections par leur titre et par les réglages qu’elles contiennent ; les sections trouvées s’ouvrent.</li>
+<li><b>●</b> sur une section dont une valeur n’est plus celle de départ ; dedans, <b>↺ Remettre cette section</b>, avec « ↶ Annuler ».</li>
+<li><b>📋 Copier le style d’un autre diagramme</b> : dans « 🎨 Style », un choix parmi mes diagrammes ; ↶ Annuler.</li>
+<li>L’ordre des sections ne change pas.</li>
+</ul>
+</div>
+</body>
+</html>

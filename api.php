@@ -659,6 +659,7 @@ try {
     if (is_string($action) && str_starts_with($action, 'lio_')) { require_once __DIR__ . '/lib/liens_outils.php'; lio_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🔗 Liens entre outils : note → journal / rappel / piste, piste auto, budget, hypothèse → preuve… (lib/liens_outils.php)
     if (is_string($action) && str_starts_with($action, 'flieu_')) { require_once __DIR__ . '/lib/fiche_lieu.php'; flieu_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📍 Fiche d'un lieu : nés, mariés, morts ici + frise (lib/fiche_lieu.php)
     if ($action === 'arch_items') { require_once __DIR__ . '/lib/archives.php'; arch_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🗜 Compresser : quoi mettre dans l'archive, ce qui reste de côté pour partager (lib/archives.php)
+    if (is_string($action) && str_starts_with($action, 'colis_')) { require_once __DIR__ . '/lib/colis.php'; colis_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📦 Colis : envoyer un mélange avec les vrais fichiers à quelqu'un qui a l'app, le recevoir (lib/colis.php)
     // Fusion de l'arbre d'un cousin : hors de la transaction générale (copie de sécurité VACUUM INTO d'abord)
     if ($isWrite && $action === 'merge_gedcom_analyse') {
         merge_gedcom_analyse($pdo, $_FILES['file'] ?? null);
@@ -1330,6 +1331,7 @@ function site_defaults_allowed_keys(): array
 {
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
+        'genealogie-colis', // 📦 Colis : taille des parts, réglages, nom d’envoyeur, brouillon (assets/js/app-colis.js ; jamais le mot de passe)
         'genealogie-visibilite-raisons', // 🙈 les raisons proposées pour masquer une image (assets/js/app-visibilite.js)
         'genealogie-meteo', // 🌦 Météo d’autrefois
         'genealogie-corbeille-sorte', // 🗑 Corbeille commune : la sorte choisie dans le filtre (assets/js/app-corbeille.js)
@@ -1389,6 +1391,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-diagram-zoom-modeles', // ☆ Mes modèles de zoom des cartes colorées (heritage-diagram-cartes.js)
         'genealogie-diagram-grilles', // 🔲 Carte en grille : « Ma propre grille » (heritage-diagram-cartes-plus3.js)
         'genealogie-diagram-ensembles', // ⭐ Favoris et ensembles de la galerie des diagrammes, ordre et onglets (heritage-diagram-ensembles.js)
+        'genealogie-diagram-perso-rangement', // ⚙️ Personnaliser des diagrammes : ce que règle chaque section, pour le ● et « ↺ Remettre cette section » (assets/js/heritage-diagram-perso-rangement.js)
         'genealogie-diagram-mesures', // 💾 « Ce qu’on compte » : mes données enregistrées (mesure, critères, séries, calculs ; heritage-diagram-options.js)
         'genealogie-dashboard-blocks',
         'genealogie-animal-blocks', // 🗂 blocs et sections des fiches des animaux

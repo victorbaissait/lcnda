@@ -1,0 +1,207 @@
+<title>Colis LCNDA</title>
+<meta name="claude:search" content="Maquette d'un écran d'application de généalogie pour préparer et recevoir un colis : on coche des photos, vidéos, textes et un recueil, on choisit la confidentialité, un mot de passe et le découpage en plusieurs parts quand c'est lourd. Style à bordures noires nettes, coins carrés et ombre bleue décalée, en clair et en sombre.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#14161b);--card:light-dark(#fff,#1e2129);--ink:light-dark(#111,#eceef2);--mute:light-dark(#5a606b,#a3a9b5);--line:light-dark(#111,#d9dce3);--blue:#2f6fed;--sh:light-dark(#2f6fed,#4a82f0);--soft:light-dark(#eef3ff,#232c42);--ok:light-dark(#11733b,#5fd08f);--warn:light-dark(#9a5a00,#f0b45a);--no:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:auto;padding:28px max(4vw,16px,env(safe-area-inset-right,0px)) 48px max(4vw,16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:0 0 6px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px;align-items:start}
+.win{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh)}
+.win>header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:2px solid var(--line);font-weight:700;font-size:18px}
+.win>header span{font-weight:400;font-size:14px;color:var(--mute)}
+.body{padding:14px 16px;display:grid;gap:14px}
+.tag{font-size:13px;color:var(--mute);margin:0 0 4px;font-weight:600}
+.items{border:2px solid var(--line)}
+.it{display:flex;align-items:center;gap:10px;padding:9px 10px;border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
+.it:first-child{border-top:0}
+.it input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.it b{font-weight:600}.it small{display:block;color:var(--mute);font-size:13px}
+.it .sz{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-space:nowrap}
+.it.off{opacity:.55}
+.pill{display:inline-block;border:1.5px solid currentColor;padding:0 6px;font-size:12px;font-weight:600;margin-left:4px}
+.p-no{color:var(--no)}.p-ok{color:var(--ok)}.p-w{color:var(--warn)}
+.tot{display:flex;justify-content:space-between;font-weight:700;padding:8px 10px;background:var(--soft);border:2px solid var(--line);border-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.pc{font-size:13.5px;color:var(--mute);margin:6px 0 0}
+.pc .y{color:var(--ok)}.pc .n{color:var(--no)}
+.parts{display:grid;gap:6px}
+.part{display:flex;align-items:center;gap:10px;border:2px solid var(--line);padding:8px 10px}
+.bar{flex:1;height:10px;border:1.5px solid var(--line);background:var(--card)}
+.bar i{display:block;height:100%;background:var(--blue)}
+.part code{font-size:13px;white-space:nowrap}
+.part .sz{font-size:13px;color:var(--mute);white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:2px solid var(--line)}
+.b{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.b.pri{background:var(--blue);color:#fff;border-color:var(--line);box-shadow:3px 3px 0 var(--line)}
+.b.ter{border-color:transparent}
+details{border:2px dashed var(--blue);padding:8px 10px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}
+.row label{display:flex;align-items:center;gap:6px;font-size:14.5px}
+.row input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
+.f{display:grid;gap:4px;font-size:14px}
+.f input{font:inherit;font-size:16px;padding:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0}
+.note{font-size:13.5px;color:var(--mute);border-left:4px solid var(--blue);padding:4px 10px;margin:0}
+.miss{border:2px solid var(--warn);color:var(--warn);padding:8px 10px;font-weight:600;font-size:14.5px}
+.miss small{display:block;color:var(--mute);font-weight:400}
+.src{font-size:13px;color:var(--mute)}
+.sample{font-size:13px;color:var(--mute);margin-top:22px}
+.how{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.how div{border:2px solid var(--line);background:var(--card);padding:12px 14px}
+.how b{display:block;margin-bottom:4px}
+.how p{margin:0;font-size:14.5px;color:var(--mute)}
+</style>
+
+<div class="wrap">
+<h1>📦 Colis : envoyer un mélange à quelqu'un qui a l'app</h1>
+<p class="lead">On coche ce qu'on veut, avec les vrais fichiers. Si c'est lourd, l'app le découpe en plusieurs parts. L'autre ouvre la première part dans son app et choisit ce qu'il garde.</p>
+
+<div class="grid">
+  <!-- 1. Préparer -->
+  <section class="win" aria-label="Préparer un colis">
+    <header>📦 Préparer un colis <span>✕</span></header>
+    <div class="body">
+      <div>
+        <p class="tag">Dans le colis</p>
+        <div class="items">
+          <label class="it"><input type="checkbox" checked><span>📚 <b>Recueil « Les MAZAUD de Corrèze »</b><small>32 pages, avec ses 41 images</small></span><span class="sz">186 Mo</span></label>
+          <label class="it"><input type="checkbox" checked><span>🖼 <b>Photos du mariage LACOMBE–DURAND</b><small>64 photos (album)</small></span><span class="sz">412 Mo</span></label>
+          <label class="it"><input type="checkbox" checked><span>🎞 <b>2 vidéos</b><small>Fête de 1987 · Moisson à Valombre</small></span><span class="sz">1,3 Go</span></label>
+          <label class="it"><input type="checkbox" checked><span>📝 <b>Texte « Souvenirs de Jeanne »</b><small>avec 3 photos</small></span><span class="sz">9 Mo</span></label>
+          <label class="it"><input type="checkbox" checked><span>🧺 <b>Panier « À montrer à Paul »</b><small>18 éléments</small></span><span class="sz">54 Mo</span></label>
+          <label class="it"><input type="checkbox" checked><span>👤 <b>4 personnes vues sur les photos</b><small>Jeanne MAZAUD (1902-1987), Louis DURAND (1898-1971)… décédées, non confidentielles</small></span><span class="sz">&lt;1 Mo</span></label>
+          <label class="it"><input type="checkbox" data-viv><span>👤 <b>Élodie VALOMBRE</b><span class="pill p-w">vivante</span><small>pas cochée d'office : à cocher une par une</small></span><span class="sz">&lt;1 Mo</span></label>
+          <div class="miss" data-vivwarn hidden style="border-width:0 0 0 4px;border-style:solid">⚠️ Élodie VALOMBRE est vivante.<small>Ses nom, dates, lieux et photos partiront dans le colis. Une fois donné, on ne peut plus le reprendre : demande-lui son accord avant. Ses notes et sa vie privée (adresse, téléphone, santé) ne partent pas.</small><label style="display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--ink);font-weight:400"><input type="checkbox" style="width:18px;height:18px"> Elle est d'accord, je l'envoie</label></div>
+          <label class="it off"><input type="checkbox" disabled><span>🔒 <b>Dossier « Retrouver ses origines »</b><span class="pill p-no">confidentiel</span><small>ne part jamais</small></span><span class="sz">—</span></label>
+        </div>
+        <div class="seg" style="margin-top:6px"><button aria-pressed="false">＋ Ajouter autre chose…</button></div>
+        <p class="pc">N'importe quoi de l'app : textes, tableaux, tableurs, diagrammes, rapports, modèles, designs et traits, carrés, caractères spéciaux, enquêtes, plans de maison, musées et visites, cartes et lieux, frises, niveaux de jeux, souvenirs enregistrés, sources et scans…</p>
+        <div class="tot"><span>Total</span><span>≈ 1,96 Go</span></div>
+      </div>
+      <p class="note">📒 Déjà envoyé à Paul LACOMBE le 02/11/2026 : 12 de ces photos. <a href="#">Les retirer du colis</a></p>
+      <label class="it" style="border:2px solid var(--line)"><input type="checkbox"><span>🔁 <b>Colis de suite</b><small>seulement ce qui est nouveau depuis le dernier colis à Paul (02/11/2026) : 23 éléments</small></span></label>
+      <label class="f">✉️ Un petit mot (facultatif)<textarea rows="2" style="font:inherit;font-size:16px;padding:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0">Coucou Paul, voici les photos du mariage et le recueil des MAZAUD !</textarea></label>
+
+      <div>
+        <p class="tag">✂️ Découper le colis s'il est lourd</p>
+        <div class="seg" role="group" aria-label="Taille des parts">
+          <button aria-pressed="false">Pas de découpe</button>
+          <button aria-pressed="false">25 Mo</button>
+          <button aria-pressed="false">100 Mo</button>
+          <button aria-pressed="true">1 Go</button>
+          <button aria-pressed="false">4 Go</button>
+          <button aria-pressed="false">Autre…</button>
+        </div>
+        <p class="pc" data-pc><span class="y">✓ passe sur une petite clé USB et dans la plupart des transferts de gros fichiers</span> · <span class="n">✗ trop lourd pour un mail</span></p>
+      </div>
+
+      <div>
+        <p class="tag">Résultat : 2 parts</p>
+        <div class="parts" data-parts>
+          <div class="part"><code>colis-mazaud-1-sur-2.lcnda-colis</code><div class="bar"><i style="width:100%"></i></div><span class="sz">1 Go</span></div>
+          <div class="part"><code>colis-mazaud-2-sur-2.lcnda-colis</code><div class="bar"><i style="width:96%"></i></div><span class="sz">0,96 Go</span></div>
+        </div>
+        <p class="pc">Une photo ou une vidéo n'est jamais coupée en deux si elle tient dans une part : chaque part s'ouvre seule. 🛡️ Chaque part a son empreinte : une part abîmée en route est repérée.</p>
+      </div>
+
+      <details>
+        <summary>⚙️ Réglages avancés ▸</summary>
+        <div class="row">
+          <label><input type="checkbox" checked> Retirer la position GPS des photos</label>
+          <label><input type="checkbox"> Mettre aussi mes notes</label>
+          <label><input type="checkbox" checked> Écrire « envoyé par » dans le colis</label>
+          <label><input type="checkbox"> Réduire les photos (plus léger)</label>
+          <label><input type="checkbox" checked> ©️ Garder l'auteur et la licence de chaque photo</label>
+          <label><input type="checkbox"> 🚫 « Merci de ne pas diffuser ces photos »</label>
+          <label><input type="checkbox" checked> 📄 Mettre un LISEZ-MOI (lisible sans l'app)</label>
+        </div>
+        <div class="row" style="display:grid;gap:8px">
+          <label class="f">🔒 Mot de passe (facultatif)<input type="password" value="••••••••" autocomplete="new-password"></label>
+          <p class="pc"><span class="y">✓ illisible sans le mot de passe</span> · <span class="n">✗ perdu, il n'y a aucun moyen de rouvrir le colis</span></p>
+          <p class="note">Donne le mot de passe autrement que par le même mail : SMS ou téléphone.</p>
+        </div>
+      </details>
+      <p class="note">L'app n'envoie rien par Internet. Tu donnes les fichiers comme tu veux : clé USB, mail, ton propre cloud.</p>
+    </div>
+    <div class="btns"><span style="margin-right:auto;align-self:center;font-size:14px">🔑 Code à dire au téléphone : <b style="font-family:ui-monospace,monospace;font-size:16px">4F7-K2Q</b></span><button class="b ter">Annuler</button><button class="b pri">⤓ Fabriquer les 2 parts</button></div>
+  </section>
+
+  <!-- 2. Recevoir -->
+  <section class="win" aria-label="Ouvrir un colis reçu">
+    <header>📦 Colis reçu <span>de Paul LACOMBE · 18/12/2026</span></header>
+    <div class="body">
+      <p class="note" style="font-size:15px;color:var(--ink)">✉️ « Coucou Paul, voici les photos du mariage et le recueil des MAZAUD ! »</p>
+      <div class="miss">⚠️ Il manque la part 2 sur 2<small>Tu peux déjà prendre ce qui est dans la part 1, ou ajouter la part 2 et tout prendre d'un coup. 🛡️ Part 1 vérifiée : intacte. (Si une part arrive abîmée, l'app dit laquelle redemander.)</small></div>
+      <p class="note">🔑 Code de ce colis : <b style="font-family:ui-monospace,monospace;font-size:16px;color:var(--ink)">4F7-K2Q</b> — si Paul lit le même au téléphone, le colis vient bien de lui et n'a pas été modifié.</p>
+      <div class="seg"><button aria-pressed="false">⤒ Ajouter la part 2…</button><button aria-pressed="false">👀 Regarder sans ranger</button></div>
+      <div>
+        <p class="tag">Ce que tu veux garder</p>
+        <div class="items">
+          <label class="it"><input type="checkbox" checked><span>📚 <b>Recueil « Les MAZAUD de Corrèze »</b><small>part 1</small></span><span class="pill p-ok">nouveau</span></label>
+          <label class="it"><input type="checkbox"><span style="display:flex;gap:3px;flex:none" aria-hidden="true"><i style="width:34px;height:34px;background:linear-gradient(135deg,#c9b38f,#7d6a4f);border:1.5px solid var(--line)"></i><i style="width:34px;height:34px;background:linear-gradient(135deg,#9fb6c9,#4f657d);border:1.5px solid var(--line)"></i><i style="width:34px;height:34px;background:linear-gradient(135deg,#d8c7b0,#8b7660);border:1.5px solid var(--line)"></i></span><span>🖼 <b>Photos du mariage LACOMBE–DURAND</b><small>52 nouvelles · 12 déjà chez toi</small></span><span class="pill p-w">12 en double</span></label>
+          <label class="it off"><input type="checkbox" disabled><span>🎞 <b>2 vidéos</b><small>dans la part 2</small></span><span class="pill p-w">en attente</span></label>
+          <label class="it"><input type="checkbox" checked><span>📝 <b>Texte « Souvenirs de Jeanne »</b><small>part 1 · © Paul LACOMBE, CC BY · 🚫 à ne pas diffuser</small></span><span class="pill p-ok">nouveau</span></label>
+          <label class="it"><input type="checkbox" checked><span>🧺 <b>Panier « À montrer à Paul »</b><small>18 éléments, rangé comme nouveau panier</small></span><span class="pill p-ok">nouveau</span></label>
+        </div>
+      </div>
+      <div>
+        <p class="tag">👤 Les personnes des photos</p>
+        <div class="items">
+          <div class="it"><span><b>Jeanne MAZAUD (1902-1987)</b><small>c'est sans doute ta fiche Jeanne MAZAUD, née en 1902 à Valombre</small></span><span class="seg" style="margin-left:auto"><button aria-pressed="true">Relier</button><button aria-pressed="false">Nouvelle</button></span></div>
+          <div class="it"><span><b>Louis DURAND (1898-1971)</b><small>pas trouvé chez toi</small></span><span class="seg" style="margin-left:auto"><button aria-pressed="false">Relier…</button><button aria-pressed="true">Nouvelle</button></span></div>
+        </div>
+      </div>
+      <div>
+        <p class="tag">Les doublons</p>
+        <div class="seg" role="group" aria-label="Doublons">
+          <button aria-pressed="true">Ne pas les reprendre</button>
+          <button aria-pressed="false">Garder les deux</button>
+        </div>
+      </div>
+      <p class="note">Chaque chose gardée porte « 📦 reçu de Paul LACOMBE, le 18/12/2026 ». Après l'import, « ↶ Annuler » enlève tout ce qui vient du colis.</p>
+    </div>
+    <div class="btns"><button class="b ter">Fermer</button><button class="b">↩️ Répondre par un colis</button><button class="b pri">✓ Garder les 3 cochés</button></div>
+  </section>
+</div>
+
+<div class="how">
+  <div><b>Où le trouver</b><p>« 📦 Mettre dans un colis » dans les ⋯ d'un recueil, d'un album, d'un texte, d'un panier ; et Réglages → 📤 Partager → 📦 Colis.</p></div>
+  <div><b>Les vivants</b><p>Jamais cochés d'office. Si tu en coches un, un avertissement demande son accord ; le colis l'indique à celui qui reçoit (« contient 1 personne vivante »), et sa fiche reste marquée vivante chez lui.</p></div>
+  <div><b>Ce qui ne part jamais</b><p>Les fiches et dossiers confidentiels, les dossiers protégés. Les notes seulement si tu les coches.</p></div>
+  <div><b>Ouvrir</b><p>Double-clic sur une part, ou glisser-déposer dans l'app. N'importe quelle part peut être ouverte en premier.</p></div>
+  <div><b>📒 Le carnet des colis</b><p>Réglages → 📤 Partager → 📦 Colis : tout ce qui a été envoyé et reçu, à qui, quand, quoi.</p></div>
+  <div><b>↩️ Répondre</b><p>Celui qui reçoit renvoie en un clic ce qu'il a ajouté : des noms sous les photos, ses propres photos du même jour.</p></div>
+  <div><b>📄 LISEZ-MOI</b><p>Dans chaque part, une petite page lisible sans l'app : le mot, la liste du contenu, comment l'ouvrir, et que LCNDA est libre et gratuite.</p></div>
+  <div><b>🚫 Ne pas diffuser</b><p>Une demande affichée sur chaque photo chez celui qui reçoit. C'est une demande de confiance, pas un verrou.</p></div>
+  <div><b>Mode consultation</b><p>On peut regarder un colis, pas le ranger dans la base.</p></div>
+</div>
+<h2 style="font-size:24px;margin:34px 0 10px">📒 Le carnet des colis</h2>
+<section class="win" aria-label="Carnet des colis">
+  <header>📒 Carnet des colis <span>12 envoyés · 7 reçus · 318 photos partagées</span></header>
+  <div class="body">
+    <div class="seg"><button aria-pressed="false">📮 Demander un colis…</button><button aria-pressed="false">⤒ Ouvrir un colis</button><button aria-pressed="false">📂 Dossier qui reçoit : ~/Partage-famille</button></div>
+    <div class="items">
+      <div class="it"><span>↗ <b>Paul LACOMBE</b><small>3 colis · dernier le 18/12/2026 · 🗓 rappel tous les 3 mois</small></span><span class="seg" style="margin-left:auto"><button>Qui a quoi</button><button>🏷 Étiquette</button></span></div>
+      <div class="it"><span>↙ <b>Marie DURAND</b><small>reçu le 02/12/2026 : 41 photos, 1 enquête, 2 souvenirs enregistrés</small></span><span class="seg" style="margin-left:auto"><button>🧹 Tout ce qui vient de ce colis</button></span></div>
+      <div class="it"><span>📮 <b>Demande de Lucie VALOMBRE</b><small>« photos de Jeanne MAZAUD, son mariage de 1925 » · 14 trouvées chez toi</small></span><span class="seg" style="margin-left:auto"><button aria-pressed="true">Préparer le colis</button></span></div>
+    </div>
+    <p class="note">👥 Plusieurs destinataires en une fois : un colis par personne, l'accord des vivants demandé pour chacun. 🌍 LISEZ-MOI dans la langue de celui qui reçoit. Le rappel ne fait qu'ouvrir un « Colis de suite » : rien ne part tout seul.</p>
+  </div>
+</section>
+<p class="sample">Noms, tailles et dates : exemple fictif.</p>
+</div>
+
+<script>
+{
+document.querySelector('[data-viv]').addEventListener('change',e=>{document.querySelector('[data-vivwarn]').hidden=!e.target.checked});
+const info={'Pas de découpe':['un seul fichier, le plus simple','peut être trop gros pour une clé USB ou un mail',1],'25 Mo':['passe en pièce jointe de mail','beaucoup de parts (≈ 80)',80],'100 Mo':['passe sur la plupart des sites d’envoi gratuits','environ 20 parts',20],'1 Go':['passe sur une petite clé USB et dans la plupart des transferts de gros fichiers','trop lourd pour un mail',2],'4 Go':['une seule part ici, passe sur toute clé USB','trop lourd pour un mail et certains transferts',1],'Autre…':['tu choisis la taille','à toi de vérifier où ça passe',0]};
+const seg=document.querySelector('[aria-label="Taille des parts"]'),pc=document.querySelector('[data-pc]'),parts=document.querySelector('[data-parts]'),tag=parts.previousElementSibling;
+seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const [y,n,k]=info[b.textContent];pc.innerHTML=`<span class="y">✓ ${y}</span> · <span class="n">✗ ${n}</span>`;if(!k)return;tag.textContent=k===1?'Résultat : 1 seul fichier':`Résultat : ${k} parts`;const shown=Math.min(k,3);let h='';for(let i=1;i<=shown;i++)h+=`<div class="part"><code>colis-mazaud-${i}-sur-${k}.lcnda-colis</code><div class="bar"><i style="width:${i===k&&k>1?70:100}%"></i></div><span class="sz">${k===1?'1,96 Go':b.textContent.replace('Go',' Go').replace('Mo',' Mo')}</span></div>`;if(k>3)h+=`<div class="part" style="justify-content:center;color:var(--mute)">… et ${k-3} autres parts</div>`;parts.innerHTML=h;});
+}
+</script>

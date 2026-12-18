@@ -112,3 +112,16 @@ button.h-bl-it{cursor:pointer}button.h-bl-it:hover,button.h-bl-it:focus-visible{
 .dgtx-rg output{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dgtx-col{display:flex;align-items:center;gap:6px;min-width:0}
 .dgtx[inert]{opacity:.6}
+/* 🔍 ● 📋 « Personnaliser » (assets/js/heritage-diagram-perso-rangement.js) : chercher un réglage, sections changées (↺),
+ * copier le style d'un autre diagramme ; l'ordre des sections ne change pas */
+.h-dgp-bar{display:grid;gap:4px;min-width:0}
+.h-dgp-bar input[type=search]{width:100%;min-width:0;max-width:100%}
+.h-dgp-qn{margin:0}
+.h-dgp-sec>summary .h-dgp-st{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.h-dgp-mod{font-style:normal;font-size:12px;color:var(--orange,#d97706);flex:none}
+.h-dgp-reset{justify-self:start;font-size:13px}
+.h-dgp .is-dgp-hide{display:none!important}
+.h-dgp .is-dgp-hit{outline:2px solid var(--blue,#0066cc);outline-offset:2px}
+.h-dgp-cp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px solid var(--blue,#0066cc);background:var(--blue-soft,#dbe7ff);border-radius:8px;min-width:0}
+.h-dgp-cp select{flex:1 1 180px;min-width:0;max-width:100%}
+.h-dgp-cp .ui-hint{flex:1 1 100%;margin:0}

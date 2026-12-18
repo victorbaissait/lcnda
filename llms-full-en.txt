@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1115 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1123 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -618,6 +618,10 @@ For all charts, in the “⚙️ Customise” tab: “🔤 Texts around the draw
 
 “⚙️ Customise” tab → “🎨 Style”: a ready-made style (Plain, Archive, Bright colours, Printable black and white, Colour-blind) or your own (palette, font, background, line thickness, corners, text size, grid). “💾 My saved styles” keeps it under a name (and exports or imports it). “Apply to all diagrams” puts it on all of them (“↶ Undo” puts each one back as before); “⭐ Default style” gives it to new diagrams. “As before” removes the style.
 
+### How do I find a setting in a diagram’s “⚙️ Customise” tab?
+
+In the editor’s “⚙️ Customise” tab, type a few letters in “🔍 Search for a setting” (“axis”, “legend”, “font”…): only the matching sections and settings remain, opened (Esc to see everything again). A ● next to a section means one of its settings is no longer the starting one; inside, “↺ Reset this section” puts it back as at the start (“↶ Undo” to go back). In “🎨 Style”, “📋 Copy the style of another diagram” takes the look of one of your diagrams (palette, font, background, lines, legend, numbers, signature, effects), never its figures, titles or annotations; “↶ Undo” to go back. The sections stay in the same order.
+
 ### How do I compare side by side (small multiples), by sex, century, branch, place or generation?
 
 “⚙️ Customise” tab → “▦ Small multiples” → “Repeat the diagram by”: a small drawing per group, side by side, with the same scale. “The series in the table” works as soon as there are several columns of figures; for sex, century, branch, department, country or generation, first get your figures with “🧮 Count in my database” (“From the app” tab), ticking “Keep up to date”. For columns, bars, lines, areas, stacked and radar.
@@ -990,10 +994,6 @@ Draw each building as a house in the list (the barn, the bread oven, the house n
 
 🏠 House tab → “📤 Share the tour”: an .html file to send (e-mail, USB stick). It opens with a double-click in any browser, without the Internet: the house in 3D, its plans and the guided tour, read-only. It contains neither the inhabitants, nor the memories, nor the notes, nor the photos.
 
-### Can the house be shown in simple mode?
-
-Yes: Settings → Accessibility → 🧓 Simple mode → “The big buttons” → “＋ Add a tile” → “🏠 The house”, then choose the house. In simple mode, this big button shows the house in 3D turning slowly, with big buttons to turn, move closer, change floor and listen to the guided tour — without being able to change anything.
-
 ### How do I build a museum in a house plan?
 
 In the House plan: “🏛️ Make it a museum…” (top bar, or 🏠 House tab); or in the museum layout: “🏠 Build the museum in a house…”. Choose the house and the floors to take: each floor becomes a museum floor, each room a rectangular museum room of its size (an L-shaped room becomes the rectangle around it, a room under 2 m is enlarged to 2 m, and you are told), doors between two rooms become passages, and a 🪜 staircase is placed where the house has one. The furniture, linked people and notes of the house are not copied. “A copy” keeps its plan; “Linked to the house” updates with “⟳ Bring in the house’s changes”: new rooms arrive, items stay where they are, and those of a deleted room go to the Reserve. “↶ Undo” reverses everything. The museum keeps a ↗ link to its house, and the house a ↗ link to its museum. In view-only mode you can only visit.
@@ -1001,6 +1001,10 @@ In the House plan: “🏛️ Make it a museum…” (top bar, or 🏠 House tab
 ### How many floors can a museum have?
 
 Up to 7 levels: a cellar, the ground floor and up to the 5th floor. In the museum layout, “The museum” → 🪜 Floors (from ground floor only up to the 5th floor) and “With a cellar”. The museum plan has one tab per floor; in a room, “＋ 🪜 Staircase” leads to the next floor (the room just above or below): put one in each of the two rooms to go up and come back down.
+
+### Can the house be shown in simple mode?
+
+Yes: Settings → Accessibility → 🧓 Simple mode → “The big buttons” → “＋ Add a tile” → “🏠 The house”, then choose the house. In simple mode, this big button shows the house in 3D turning slowly, with big buttons to turn, move closer, change floor and listen to the guided tour — without being able to change anything.
 
 ### How do I make the video of the house’s guided tour?
 
@@ -2354,13 +2358,13 @@ The long Settings pages (Keyboard shortcuts, Event types, Appearance, Glossary�
 
 Map → map settings: Cassini, État-Major, IGN, satellite, old cadastre… A village record also has its own choice.
 
-### How long did it take to go from one village to another in the old days?
-
-Map → “🧭 Tools ▾” → “Distances and travel times”: choose the start and the destination (or a person, to follow their movements) and the year. You see the distance and the duration on foot, on horseback, by stagecoach, by boat and by train, with a sentence like “It took about 4 days to go from Tulle to Paris in 1820”. The speeds come from historians (Braudel, Arbellot, Studeny, Caron…): the sources are in “⚙️ Speeds and sources”, where you can also change them. On the record, the “🧭 Their journeys” block appears as soon as the person lived in two places placed on the map.
-
 ### What free map backgrounds are there?
 
 In the map background’s “✎ Change”, the grid sorts them by country and theme: France (IGN: aerial photos from 1950 to today, Staff map, Cassini, cadastre; BRGM: geology), Switzerland (swisstopo, with maps from 1900 and 1950), Austria (basemap.at, with its aerial photos), Germany (TopPlusOpen, basemap.de), the Netherlands (PDOK: map and aerial photos), Spain and Catalonia (IGN, ICGC, with aerial photos from 1956; Andalusia in 1956), Norway (Kartverket), Great Britain (old maps from the NLS), United States (USGS), Japan (GSI, with aerial photos from 1945-1950, 1961-1969 and 1974-1978), the world seen by satellite (NASA, also the Earth at night), world geology (Macrostrat), land cover in Europe in 1990 and 2018 (CORINE), Africa seen from the sky (Digital Earth Africa) and layers to overlay (relief, contour lines, ancient forests, depth of Europe’s seas, rivers, railways). All are under a free licence (Licence Ouverte, CC BY, public domain…) or terms that allow free use when the source is cited; the attribution is written on the map. Settings → Maps and map backgrounds → “Free map backgrounds” gives each one’s licence, a ↗ link to the source and a preview. Non-commercial maps or maps that need a key are not added (only a link).
+
+### How long did it take to go from one village to another in the old days?
+
+Map → “🧭 Tools ▾” → “Distances and travel times”: choose the start and the destination (or a person, to follow their movements) and the year. You see the distance and the duration on foot, on horseback, by stagecoach, by boat and by train, with a sentence like “It took about 4 days to go from Tulle to Paris in 1820”. The speeds come from historians (Braudel, Arbellot, Studeny, Caron…): the sources are in “⚙️ Speeds and sources”, where you can also change them. On the record, the “🧭 Their journeys” block appears as soon as the person lived in two places placed on the map.
 
 ### How do I print a large family map (A3, A2, A1, A0)?
 
@@ -3753,6 +3757,34 @@ Another program is holding your family tree’s file: another copy of the app, s
 ### How do I send the tree to the family without risk of it being changed (Share with the family)?
 
 Settings → Export → “📤 Share with the family…”: choose the branches (nothing = the whole database), what happens to living people (hidden, or first name only) and what is shown (photos, records, notes). The summary “Here is what goes out” updates before the .zip file is made. The family unzips it and opens index.html with a double-click: the tree, the records, the photos and the search, without the app or the Internet, and nothing can be changed. Confidential records never go out, nor a photo showing a living person; the full name of a living person written in a note is replaced by “[name removed]”.
+
+### How do I send a collection, photos, videos or a basket to someone who also has the app (📦 Parcel)?
+
+In the ⋯ of a collection, album, text, basket, investigation or record: “📦 Put in a parcel”, or Settings → 📤 Share → 📦 Parcel → “Prepare a parcel”. “＋ Add something else…” adds other things (boards, workbooks, tool files). The real files go along, in one or more .lcnda-colis files. The app sends nothing over the Internet: you hand them over by USB stick, email or your own cloud. The recipient drags the file into their app window (or “⤒ Open a parcel”), looks, ticks what to keep; “↶ Undo” removes everything that came from the parcel.
+
+### My parcel is too heavy for an email or a USB stick: how do I split it?
+
+In the parcel window, “✂️ Split the parcel if it is heavy”: no splitting, 25 MB (email attachment), 100 MB, 1 GB, 4 GB or another size, with what each choice allows and doesn’t. A photo is never cut if it fits in one part, and each part opens on its own. A very large video is cut into pieces, put back together once all its parts are there. Any part can be opened first: the app says “Part 2 of 3 is missing” and you can already take the rest. A part damaged on the way is detected and named: you only ask for that one again.
+
+### Can a living person go in a parcel?
+
+Yes, but never by default: they are not ticked. When you tick them, a warning reminds you that their name, dates, places and photos will go and cannot be taken back; you must tick “They agree, I’ll send it” (for each recipient). Their notes and private life (address, phone, health) are not sent. The recipient sees “contains 1 living person” and the record stays marked as living. Confidential records and case files, password-protected investigations and the “Finding your origins” file never go.
+
+### What are a parcel’s verification code and password for?
+
+After making it, the app shows a code like “4F7-K2Q”; the recipient sees the same code when opening it. If you compare it by phone and it matches, the parcel really comes from you and was not changed on the way. Comparing it through the same email as the parcel proves nothing. In “⚙️ Advanced settings”, a password makes the parcel unreadable without it: give it another way (text message, phone). If it is lost, there is no way to reopen the parcel.
+
+### What does “🚫 please do not share” on a received photo mean?
+
+The sender ticked “Please do not share these photos”: the notice is written on each kept photo, with their name. It is a request based on trust, not a lock: the app cannot prevent a copy. The author and licence of each photo (©️) also travel and stay on the photo.
+
+### What is in a parcel’s README file?
+
+Each part contains a LISEZ-MOI.html (README) readable without the app: the note, what is in the parcel and in which part, the verification code and how to open it. Its language is chosen in “⚙️ Advanced settings”. It never names a living person without their consent, nor anything confidential.
+
+### How do I ask a cousin for a parcel, and see what I have already sent?
+
+Settings → 📤 Share → 📦 Parcel → “📮 Ask for a parcel”: write the people you want (name, dates) and what you want (photos, records…); the small file is sent as you like and, when your cousin opens it, their app prepares the parcel. The log on the same page keeps every parcel sent and received (to whom, when, what), “🔁 Follow-up parcel” (only what’s new), “🧭 Who has what”, the figures, and “🧹 What came from it” to remove a whole received parcel.
 
 ### How do I have a cousin review a branch?
 

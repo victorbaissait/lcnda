@@ -1,5 +1,5 @@
 /**
- * 📤 Partager (Réglages → 📤 Partager) : une page qui explique les 5 façons de montrer sa généalogie et mène à chacune.
+ * 📤 Partager (Réglages → 📤 Partager) : une page qui explique les 6 façons (📦 Colis : app-colis.js) de montrer sa généalogie et mène à chacune.
  * Elle ne remplace rien : les 5 portes restent où elles sont (👪 Site familial, 📤 Partager avec la famille, 🌐 Mon site web,
  * 🖧 Plusieurs ordinateurs, 🧺 Paniers). Mode consultation et appareils invités : la page explique, sans boutons.
  */
@@ -22,7 +22,7 @@
         if (tabs && !tabs.some(t => t[0] === TAB)) tabs.push([TAB, '14d', '📤 Partager']);
     }
     /* « Chercher un réglage… » et 🧭 Je veux… trouvent la page par ces mots (app-maintenance.js MAINT_KEYWORDS) */
-    const addWords = () => { const k = ext.maintKeywords; if (k && !k[TAB]) k[TAB] = 'partager montrer envoyer famille cousins site familial comptes de la famille lien à envoyer partager avec la famille mon site web mon site internet réseau de la maison plusieurs ordinateurs wifi panier envoyer un panier'; };
+    const addWords = () => { const k = ext.maintKeywords; if (k && !k[TAB]) k[TAB] = 'partager montrer envoyer famille cousins site familial comptes de la famille lien à envoyer partager avec la famille mon site web mon site internet réseau de la maison plusieurs ordinateurs wifi panier envoyer un panier colis lcnda-colis cle usb'; };
     registerTab(); addWords(); document.addEventListener('DOMContentLoaded', () => { registerTab(); addWords(); }, {once: true});
     ext.openPartager = () => tab(TAB);
 
@@ -43,24 +43,27 @@
         ['panier', '🧺', 'Envoyer un panier', 'à un compte de l’app',
             'Tu mets des fiches, des photos ou des sources dans un panier, puis tu l’envoies à un compte du site familial.',
             '🧺 Paniers → ⇪ Partager → Envoyer à un compte du site familial', () => (ext.connexions?.openBasketView ? ext.connexions.openBasketView() : A().setModule('paniers'))],
+        ['colis', '📦', 'Un colis', 'à quelqu’un qui a l’app',
+            'Un recueil, des photos, des vidéos, des textes, un panier… avec les vrais fichiers, dans un ou plusieurs fichiers .lcnda-colis à donner par clé USB ou par mail. Rien ne part par Internet.',
+            'Réglages → 📤 Partager → 📦 Colis', () => (ext.colis?.openPage ? ext.colis.openPage() : tab('colis'))],
     ];
 
     ext.maintenance[TAB] = async () => {
         const ws = A().$('#workspace');
         const ro = readOnly();
-        const help = esc(i18n('Cinq façons de montrer ta généalogie : choisis celle qui convient, le bouton t’y mène. Chacune garde sa place habituelle.'));
+        const help = esc(i18n('Six façons de montrer ta généalogie : choisis celle qui convient, le bouton t’y mène. Chacune garde sa place habituelle.'));
         const head = UI().pageHeader ? UI().pageHeader({icon: '📤', title: i18n('Partager'), help}) : `<h2>📤 ${esc(i18n('Partager'))}</h2>`;
         const cards = WAYS.map(([key, icon, name, who, what, where]) => `<article class="pt-card" data-pt-way="${key}">
             <div class="pt-head"><span class="pt-ic" aria-hidden="true">${icon}</span><div><h3>${esc(i18n(name))}</h3><p class="pt-who">${esc(i18n(who))}</p></div></div>
             <p class="pt-what">${esc(i18n(what))}</p>
             <p class="pt-where muted"><small>${esc(i18n(where))}</small></p>
-            ${ro ? '' : `<button type="button" class="button secondary pt-go" data-pt-go="${key}">${esc(i18n('↗ Ouvrir'))}</button>`}
+            ${ro && key !== 'colis' ? '' : `<button type="button" class="button secondary pt-go" data-pt-go="${key}">${esc(i18n('↗ Ouvrir'))}</button>`}
         </article>`).join('');
         ws.innerHTML = `<section class="page pt-page" data-pt-page>${head}
             ${ro && UI().notice ? UI().notice('info', i18n('Mode consultation : on peut lire ces explications, mais rien ne se partage depuis cet appareil.')) : ''}
             <div class="pt-grid">${cards}</div></section>`;
         ws.querySelector('[data-pt-page]').addEventListener('click', e => {
-            const b = e.target.closest('[data-pt-go]'); if (!b || ro) return;
+            const b = e.target.closest('[data-pt-go]'); if (!b || (ro && b.dataset.ptGo !== 'colis')) return; // 📦 un colis se regarde aussi en consultation
             const w = WAYS.find(x => x[0] === b.dataset.ptGo);
             try { w?.[6](); } catch (err) { toast(err.message, 'error'); }
         });
