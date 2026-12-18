@@ -7753,6 +7753,8 @@
 :root .blk-pick-grid > .blk-pick-card > .fbd-tag:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .fbd-scope{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] dialog.fbd-add-dlg .modal-actions{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .fbd-ws{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .fbd-w{padding:calc(8px * var(--lc-sp))}
 /* blocs-fenetres.css */
 :root[data-lc-density] dialog.blk-pick .blk-lib-grp{padding-top:calc(6px * var(--lc-sp))}
 :root[data-lc-density] dialog.blk-pick .blk-lib-grp > summary{padding:calc(6px * var(--lc-sp)) 0}

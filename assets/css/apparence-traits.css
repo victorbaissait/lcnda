@@ -4479,6 +4479,10 @@ html[data-theme="dark"].lc-frame .tds-pv, html[data-theme="dark"] .tds-pv:is([da
 :root[data-theme="dark"].lc-frame .fbd-add, :root[data-theme="dark"] .fbd-add:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .fbd-opt, :root[data-theme="dark"] .fbd-opt:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root[data-theme="dark"].lc-frame .fbd-opt.is-on, :root[data-theme="dark"] .fbd-opt.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue-bright)}
 :root[data-theme="dark"].lc-frame .fbd-opt small, :root[data-theme="dark"] .fbd-opt small:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .blk-pick-grid > .blk-pick-card > .fbd-tag, :root[data-theme="dark"] .blk-pick-grid > .blk-pick-card > .fbd-tag:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root.lc-frame .fbd-w, :root .fbd-w:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .fbd-w.is-on, :root .fbd-w.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue)}
+:root[data-theme="dark"].lc-frame .fbd-w, :root[data-theme="dark"] .fbd-w:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+:root[data-theme="dark"].lc-frame .fbd-w.is-on, :root[data-theme="dark"] .fbd-w.is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue-bright)}
 /* blocs-fenetres.css */
 :root.lc-frame dialog.blk-pick .blk-lib-search, :root dialog.blk-pick .blk-lib-search:is([data-lc-lines], [data-lc-lines] *) {border-bottom:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame dialog.blk-pick .blk-lib-grp, :root dialog.blk-pick .blk-lib-grp:is([data-lc-lines], [data-lc-lines] *) {border-top:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}

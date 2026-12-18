@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1110 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1111 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -3347,6 +3347,10 @@ Sur la fiche : ⋯ → « ⚙️ Ranger les sections… » → « Pour cette fic
 ### Comment ne plus afficher un bloc de la fiche sans passer par les Réglages ?
 
 Sur la fiche, ⋯ du bloc → « 👁 Ne plus afficher ce bloc… », puis choisis « Sur toutes les fiches » (proposé en premier) ou « Sur la fiche de … seulement ». Le bloc disparaît tout de suite, « ↶ Annuler » le remet. Ton dernier choix est retenu pour la fois suivante. « Seulement ici » crée un rangement propre à cette fiche : la fiche le dit avec un point bleu, et « ↺ Reprendre celui de toutes les fiches » efface l’exception. Fiches d’animaux : pareil. Réglages → Apparence → « Ordre et visibilité des blocs » montre le même changement. En consultation (kiosque) et pour les invités, la ligne n’apparaît pas.
+
+### Comment changer la taille d’un bloc de la fiche sans passer par les Réglages ?
+
+Sur la fiche, ⋯ du bloc → « 📏 Taille de ce bloc… » : choisis la largeur (toute, ¾, ⅔, ½, ⅓, ¼) ; la fiche change tout de suite pour voir. Puis « Sur toutes les fiches » ou « Sur la fiche de … seulement » (un point bleu le rappelle), et « Appliquer ». « ↶ Annuler » remet la taille d’avant ; ton dernier choix est retenu. C’est la même largeur que dans Réglages → Apparence et « ⚙️ Ranger les sections ». Sur téléphone, les blocs restent en pleine largeur. En consultation (kiosque) et pour les invités, la ligne n’apparaît pas.
 
 ### Comment remettre un bloc caché, ou ajouter un bloc à une fiche ?
 

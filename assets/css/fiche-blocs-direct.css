@@ -23,3 +23,17 @@ dialog.fbd-add-dlg .modal-actions { flex-wrap: wrap; gap: 12px; }
 :root[data-theme="dark"] .fbd-add, :root[data-theme="dark"] .fbd-opt { background: #242424; color: #e8e8e8; border-color: #e8e8e8; }
 :root[data-theme="dark"] .fbd-opt.is-on { background: #1d2a44; border-color: var(--blue-bright); }
 :root[data-theme="dark"] .fbd-opt small, :root[data-theme="dark"] .blk-pick-grid > .blk-pick-card > .fbd-tag { color: #b4b4b4; border-color: #b4b4b4; }
+
+/* « 📏 Taille de ce bloc… » : les 6 largeurs, dessinées en barres */
+.fbd-lab { margin: 4px 0 6px; }
+.fbd-ws { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.fbd-w { border: 2px solid var(--ink); background: var(--card-bg, #fff); color: inherit; padding: 8px; min-height: 44px; text-align: center; cursor: pointer; border-radius: 0; font: inherit; }
+.fbd-w b { display: block; font-size: 14px; }
+.fbd-w i { display: block; height: 8px; margin: 6px auto 0; background: #cfd5df; }
+.fbd-w.is-on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.fbd-w.is-on i { background: #fff; }
+.fbd-w:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+:root[data-theme="dark"] .fbd-w { background: #242424; color: #e8e8e8; border-color: #e8e8e8; }
+:root[data-theme="dark"] .fbd-w i { background: #555; }
+:root[data-theme="dark"] .fbd-w.is-on { background: var(--blue-bright); border-color: var(--blue-bright); color: #111; }
+:root[data-theme="dark"] .fbd-w.is-on i { background: #111; }

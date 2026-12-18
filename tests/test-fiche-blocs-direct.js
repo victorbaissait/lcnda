@@ -189,6 +189,46 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             assert.ok(await has(p, 'sources'));
         });
 
+        await t('📏 « Taille de ce bloc… » : juste avant « Ne plus afficher », aperçu sur la fiche, Annuler remet, toutes les fiches / seulement ici, ↶ Annuler', async () => {
+            await openPerson(p, ID.jean);
+            const span = k => p.evaluate(x => (document.querySelector(`#workspace [data-pblock="${x}"]`).className.match(/\bspan-(\d+)\b/) || [])[1], k);
+            const rows = await menuOf(p, 'notes');
+            const iz = rows.findIndex(r => /Taille de ce bloc…/.test(r)), ih = rows.findIndex(r => /Ne plus afficher ce bloc…/.test(r));
+            assert.ok(iz >= 0 && ih === iz + 1, 'juste avant « Ne plus afficher » : ' + rows.join(' | '));
+            const was = await span('notes'), before = await p.evaluate(() => localStorage.getItem('genealogie-person-blocks') || '{}');
+            await clickMenu(p, 'Taille de ce bloc'); await p.waitForSelector('dialog[open].fbd-dlg [data-fbd-w]', {timeout: 5000});
+            assert.match(await p.textContent('dialog[open] h2'), /Taille de « Notes »/);
+            assert.strictEqual(await p.$$eval('dialog[open] [data-fbd-w]', b => b.length), 6, '6 largeurs');
+            assert.ok(await p.$eval(`dialog[open] [data-fbd-w="${was}"]`, b => b.getAttribute('aria-pressed') === 'true'), 'la largeur actuelle est choisie');
+            // aperçu tout de suite, puis Annuler : la fiche reprend sa taille, rien n'est gardé
+            await p.click('dialog[open] [data-fbd-w="4"]'); assert.strictEqual(await span('notes'), '4', 'aperçu ⅓');
+            await p.click('dialog[open] .modal-actions [data-h-close]'); await sleep(300);
+            assert.strictEqual(await span('notes'), was, 'Annuler : taille d’avant');
+            assert.ok(!((await ls(p, 'genealogie-person-blocks'))?.widths || {}).notes || ((await ls(p, 'genealogie-person-blocks')).widths.notes === was), 'rien de gardé');
+            // toutes les fiches (premier choix) : ½ ; Marie aussi ; ↶ Annuler remet
+            await menuOf(p, 'notes'); await clickMenu(p, 'Taille de ce bloc'); await p.waitForSelector('dialog[open].fbd-dlg [data-fbd-w]');
+            assert.ok(await p.$eval('dialog[open] .fbd-opt input[value="all"]', i => i.checked), 'toutes les fiches, coché d’abord');
+            await p.click('dialog[open] [data-fbd-w="6"]'); await p.click('dialog[open] button[type=submit]'); await sleep(600);
+            assert.strictEqual((await ls(p, 'genealogie-person-blocks')).widths.notes, '6', 'gardé pour toutes les fiches');
+            assert.strictEqual(await span('notes'), '6');
+            assert.match(await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].map(x => x.textContent).join(' ')), /½ largeur sur toutes les fiches/);
+            await openPerson(p, ID.marie); assert.strictEqual(await span('notes'), '6', 'Marie aussi');
+            await openPerson(p, ID.jean);
+            await menuOf(p, 'notes'); await clickMenu(p, 'Taille de ce bloc'); await p.waitForSelector('dialog[open].fbd-dlg [data-fbd-w]');
+            await p.check('dialog[open] .fbd-opt input[value="here"]'); await p.click('dialog[open] [data-fbd-w="3"]'); await p.click('dialog[open] button[type=submit]'); await sleep(600);
+            assert.strictEqual((await ls(p, `genealogie-person-blocks-${ID.jean}`)).widths.notes, '3', 'exception de Jean');
+            assert.strictEqual((await ls(p, 'genealogie-person-blocks')).widths.notes, '6', 'toutes les fiches inchangé');
+            assert.ok(await p.$('#workspace .fsec-own .fsec-own-dot'), 'le point bleu');
+            await toastUndo(p, 'sur la fiche de Jean MAZAUD'); await sleep(300);
+            assert.strictEqual(await span('notes'), '6', '↶ Annuler : ½ revient');
+            // le choix « seulement ici » est retenu
+            await menuOf(p, 'notes'); await clickMenu(p, 'Taille de ce bloc'); await p.waitForSelector('dialog[open].fbd-dlg [data-fbd-w]');
+            assert.ok(await p.$eval('dialog[open] .fbd-opt input[value="here"]', i => i.checked), 'dernier choix retenu');
+            await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await sleep(200);
+            await p.evaluate(([i, v]) => { localStorage.setItem('genealogie-person-blocks', v); localStorage.removeItem('genealogie-fiche-blocs-portee'); localStorage.removeItem(`genealogie-person-blocks-${i}`); }, [ID.jean, before]); // les réglages comme avant cette étape
+            await openPerson(p, ID.jean);
+        });
+
         await t('fiche d’animal : un ⋯ sur chaque bloc, « Ne plus afficher » et « ＋ Ajouter un bloc » avec les réglages des animaux', async () => {
             const pid = await p.evaluate(async () => { const A = window.LCNDA_APP; const r = await A.api('save_pet', {}, {method: 'POST', body: {id: 0, data: {name: 'Pacha', species: 'chat', sex: 'M', owners: [], titles: [], vaccines: [], tests: [], measures: [], events: []}}});
                 const id = Number(r?.id || r?.result?.id); const pet = await A.api('pet', {id}); return Number(pet.person_id || pet.result?.person_id); });

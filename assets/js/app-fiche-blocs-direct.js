@@ -4,6 +4,8 @@
  *     « 👁 Ne plus afficher ce bloc… » juste avant « ⚙ Réorganiser ce menu… » (ligne rangeable comme les autres, app-menus.js, clé « fbd-hide »).
  *     Elle ouvre un petit choix : « Sur toutes les fiches » (proposé en premier) / « Sur la fiche de <nom> seulement » ; le dernier choix est
  *     retenu (« genealogie-fiche-blocs-portee ») ; le bloc disparaît, « ↶ Annuler » le remet.
+ *  1 bis. Juste avant : « 📏 Taille de ce bloc… » (clé « fbd-size ») : la largeur 1, ¾, ⅔, ½, ⅓, ¼ (les « widths » des réglages des fiches,
+ *     qui existaient déjà), aperçu sur la fiche même, « Sur toutes les fiches » / « Sur la fiche de <nom> seulement » (choix retenu), « ↶ Annuler ».
  *  2. En bas de la fiche : « ＋ Ajouter un bloc » → la fenêtre commune des blocs (dialog.blk-pick, la 🔍 de heritage-blocs-communs.js) :
  *     « Cachés sur cette fiche » (caché partout / caché ici seulement), « Pas encore utilisés » (et ⭐ Mes blocs de l'Éditeur de blocs
  *     pour une personne) ; en bas « Ajouter : sur toutes les fiches | sur cette fiche seulement ». Un clic remet le bloc à sa place d'avant
@@ -21,7 +23,7 @@
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const RO = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || !!window.LCNDA_GUEST;
-    const PREF = 'genealogie-fiche-blocs-portee'; // {hide: 'all' | 'here', add: 'all' | 'here'}
+    const PREF = 'genealogie-fiche-blocs-portee'; // {hide: 'all' | 'here', add: 'all' | 'here', size: 'all' | 'here'}
     const EXC = pid => `genealogie-person-blocks-${Number(pid)}`;
     const EMOJI = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:[️‍⃣]|\p{Extended_Pictographic}|\p{Emoji_Modifier})*)\s*/u;
     // les blocs cachés au départ (app.js : personBlockSettings ; ANIMAL_BLOCKS0.hidden) : tant qu'ils sont cachés, ils sont « pas encore utilisés »
@@ -90,6 +92,42 @@
             onOpen: d => { d.classList.add('fbd-dlg'); d.dataset.fbdHide = key; d.addEventListener('change', e => { if (e.target.name === 'fbd-scope') d.querySelectorAll('.fbd-opt').forEach(l => l.classList.toggle('is-on', l.contains(e.target))); }); },
             onSubmit: form => { const scope = form.querySelector('[name="fbd-scope"]:checked')?.value === 'here' ? 'here' : 'all'; setPref('hide', scope); const c2 = cur(); if (c2 && c2.pid === c.pid) hide(c2, key, scope); return true; }});
     }
+    /* ═════════ 1 bis. « 📏 Taille de ce bloc… » : la largeur qui existait déjà (Réglages → Apparence, ⚙️ Ranger les sections), depuis la fiche ═════════ */
+    const SIZES = [['12', '1', 'toute'], ['9', '¾', ''], ['8', '⅔', ''], ['6', '½', ''], ['4', '⅓', ''], ['3', '¼', '']];
+    const sizeName = v => ({12: T('toute la largeur'), 9: T('¾ largeur'), 8: T('⅔ largeur'), 6: T('½ largeur'), 4: T('⅓ largeur'), 3: T('¼ largeur')})[v] || v;
+    const blockEl = key => document.querySelector(`#workspace .person-page [data-pblock="${CSS.escape(key)}"]`);
+    const spanOf = el => (String(el?.className || '').match(/\bspan-(\d+)\b/) || [])[1] || '12';
+    const setSpan = (el, v) => { if (el) el.className = String(el.className).replace(/\bspan-\d+\b/, `span-${v}`); };
+    function resize(c, key, v, scope) {
+        const {name} = info(key, c.kind);
+        undoable(c, () => {
+            const one = pid => { const s = settings(pid, c.kind); s.widths = {...(s.widths || {}), [key]: v}; save(s, pid, c.kind); };
+            if (scope === 'here') one(c.pid); else { one(0); if (hasExc(c.pid)) one(c.pid); }
+        }, scope === 'here' ? T('📏 « {b} » : {w} sur la fiche de {name}.', {b: name, w: sizeName(v), name: c.name}) : T('📏 « {b} » : {w} sur toutes les fiches.', {b: name, w: sizeName(v)}));
+    }
+    function askSize(key) {
+        const c = cur(); if (!c || RO() || !ext.openDialog) return;
+        const {name} = info(key, c.kind), here = pref('size') === 'here', el = blockEl(key), was = spanOf(el);
+        let pick = was, done = false;
+        const wbtn = ([v, nu, sub]) => `<button type="button" class="fbd-w${v === was ? ' is-on' : ''}" data-fbd-w="${v}" aria-pressed="${v === was}" title="${esc(sizeName(v))}"><b>${esc(nu)}${sub ? ` · ${esc(T(sub))}` : ''}</b><i style="width:${Math.round(Number(v) / 12 * 100)}%"></i></button>`;
+        ext.openDialog({eyebrow: T('BLOC DE LA FICHE'), title: T('📏 Taille de « {b} »', {b: name}), submitLabel: T('Appliquer'),
+            body: `<p class="fbd-lab"><b>${esc(T('Largeur'))}</b> <small class="muted">${esc(T('(la fiche change tout de suite, pour voir)'))}</small></p><div class="fbd-ws" role="group" aria-label="${esc(T('Largeur'))}">${SIZES.map(wbtn).join('')}</div>
+                <p class="fbd-lab"><b>${esc(T('Où ?'))}</b></p><div class="fbd-opts" role="radiogroup" aria-label="${esc(T('Où ?'))}">${opt('all', !here, T('Sur toutes les fiches'), (c.kind === 'animal' ? T('Le bloc a cette taille sur toutes les fiches d’animaux.') : T('Le bloc a cette taille sur toutes les fiches de personnes.')) + ' ' + T('✓ une seule fois pour tout · ✗ change aussi les fiches bien rangées'))}${opt('here', here, T('Sur la fiche de {name} seulement', {name: c.name}), T('Les autres fiches gardent leur taille. Un point bleu le rappelle.') + ' ' + T('✓ une fiche à part, sans rien toucher ailleurs · ✗ à refaire fiche par fiche'))}</div>`,
+            onOpen: d => {
+                d.classList.add('fbd-dlg'); d.dataset.fbdSize = key;
+                d.addEventListener('change', e => { if (e.target.name === 'fbd-scope') d.querySelectorAll('.fbd-opt').forEach(l => l.classList.toggle('is-on', l.contains(e.target))); });
+                d.querySelectorAll('[data-fbd-w]').forEach(b => b.addEventListener('click', () => {
+                    pick = b.dataset.fbdW; d.querySelectorAll('[data-fbd-w]').forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+                    setSpan(blockEl(key), pick); // l'aperçu, sur la fiche même
+                }));
+                d.addEventListener('close', () => { if (!done) setSpan(blockEl(key), was); }); // Annuler : la fiche reprend sa taille
+            },
+            onSubmit: form => {
+                const scope = form.querySelector('[name="fbd-scope"]:checked')?.value === 'here' ? 'here' : 'all'; setPref('size', scope); done = true;
+                const c2 = cur(); if (c2 && c2.pid === c.pid) { if (pick === was && scope === 'all' && !hasExc(c.pid)) return true; resize(c2, key, pick, scope); }
+                return true;
+            }});
+    }
     // la ligne, dans le ⋯ d'un bloc : posée au dernier moment (après « Cadre… »), juste avant « ⚙ Réorganiser ce menu… » (UI.menus.apply)
     let pending = null;
     const MORE = '[data-pin-block], [data-fbd-more]';
@@ -102,7 +140,7 @@
             try {
                 if (b && b.isConnected && Array.isArray(rows) && !RO() && cur()) {
                     const key = b.closest('[data-pblock]')?.dataset.pblock;
-                    if (key) rows = [...rows, {icon: '👁', label: T('Ne plus afficher ce bloc…'), help: T('Sur toutes les fiches ou seulement sur celle-ci'), key: 'fbd-hide', run: () => askHide(key)}];
+                    if (key) rows = [...rows, {icon: '📏', label: T('Taille de ce bloc…'), help: T('Toute la largeur, la moitié, un tiers… · sur toutes les fiches ou seulement celle-ci'), key: 'fbd-size', run: () => askSize(key)}, {icon: '👁', label: T('Ne plus afficher ce bloc…'), help: T('Sur toutes les fiches ou seulement sur celle-ci'), key: 'fbd-hide', run: () => askHide(key)}];
                 }
             } catch (e) { console.error(e); }
             return orig.call(this, rows, o);
