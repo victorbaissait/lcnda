@@ -10,6 +10,8 @@
  *         box {shape (les 5 d'avant + ceux de la boîte à formes, 'custom', 'mine:<id>'), mk, …}
  *         ns {style (les 7 d'avant, relu aussi par app-graphiques.js), kind ('' = style ; sinon un dessin de la boîte, 'custom', 'mine:<id>'), mk, …}
  *         bg {kind (plain|grad|paper|grid, ceux de la boîte, 'fond:<k>' de LCNDA_FOND, 'perso:<id>', 'custom', 'mine:<id>'), c1, c2, layers, img {media, id, fit, pos, opacity}}
+ *         border {width, style (solid|dashed|dotted|double|none), color, trait ('' = le style ; sinon un trait dessiné des 🖌 Cadres
+ *                 (LCNDA_EXT.cadres.DRAWN) ou 'perso:<id>' = un de « Mes traits » ; inconnu ou supprimé : le style simple)}
  *         font {name, dates, title, band} : chacun {f (clé de LCNDA_FONTS, '' = comme avant), w (0 = comme avant), size (0 = comme avant), ls (centièmes d'em), case}
  *       Les dessins nouveaux viennent de window.LCNDA_EXT.treeDesignShapes (app-arbre-design-formes.js, appelé avec ?.) ; sans lui,
  *       seuls les choix d'avant sont proposés et dessinés.
@@ -149,7 +151,7 @@
         layout: {orient: 'up', gapX: 16, gapY: 46, band: {on: false, kind: 'band', names: 'word', custom: ['', '', '', '', ''], num: 'none', numPos: 'before', color: '', mk: {}}},
         link: {shape: 'elbow', curve: 50, width: 2, dash: 'solid', style: '', color: '', bySex: false, mk: {}, shapeMk: {}},
         box: {shape: 'rect', mk: {}, radius: 0, radiusExact: false, radiusAll: 8, radiusEach: false, rTL: 8, rTR: 8, rBR: 8, rBL: 8, width: 150, minH: 0, pad: 7, fill: 'one', male: '#ffffff', female: '#ffffff', other: '#ffffff', text: '#111111', shadow: false, lineGap: 2},
-        border: {width: 2, style: 'solid', color: ''},
+        border: {width: 2, style: 'solid', color: '', trait: ''},
         rules: {sex: false, male: '#1c7ed6', female: '#d6336c', gen: false, genStep: 0.5, genColor: '', branch: false, pat: '#1971c2', mat: '#c2255c', status: false, deadStyle: 'solid', deadColor: '', checkStyle: 'dotted', checkColor: '', root: false, rootWidth: 4, rootColor: ''},
         fields: withRest(CONTENT.mini()),
         ns: {style: 'dashed', kind: '', mk: {}, color: '#d6336c', opacity: 45, text: 'sans source', width: 3, legend: true, crit: {person: true, event: true, family: false, media: false, census: false, need: 'any', livingSkip: false}},
@@ -204,6 +206,7 @@
     };
     const COLOR_KEYS = new Set(['color', 'male', 'female', 'other', 'text', 'pat', 'mat', 'c1', 'c2', 'genColor', 'deadColor', 'checkColor', 'rootColor', 'legendColor']);
     const COLOR_NONE = new Set(['link.color', 'border.color', 'box.text', 'bg.c1', 'rules.genColor', 'rules.deadColor', 'rules.checkColor', 'rules.rootColor', 'title.color', 'title.legendColor', 'layout.band.color']); // '' = comme l'app (suit le thème clair ou sombre)
+    const TRAIT_RE = /^(?:perso:)?[a-z0-9]{1,24}$/;
     const TEXT_MAX = {name: 60, 'title.text': 120, 'ns.text': 40};
     const cleanText = (v, max) => String(v).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
     /** sans la boîte à formes, ses réglages « à moi » sont gardés tels quels mais réduits au sûr (nombres, oui/non, couleurs, mots courts ; 16 Ko) */
@@ -241,6 +244,7 @@
             if (p === 'layout.band.custom') { const a = Array.isArray(v) ? v : []; out[k] = Array.from({length: 5}, (_, i) => (typeof a[i] === 'string' ? cleanText(a[i], 40) : '')); return; }
             if (p === 'bg.layers') { const o = cleanMk('bg', {layers: v, img: null}); out[k] = Array.isArray(o.layers) ? o.layers.slice(0, 12) : []; return; }
             if (p === 'bg.img') { out[k] = cleanImg(v); return; }
+            if (p === 'border.trait') { out[k] = typeof v === 'string' && TRAIT_RE.test(v) ? v : ''; return; } // (un trait des 🖌 Cadres)
             if (KINDS[p]) { const [cat, empty] = KINDS[p]; out[k] = empty && v === '' ? '' : kindOk(cat, v) ? v : def; return; }
             if (def && typeof def === 'object') { out[k] = cleanNode(def, v && typeof v === 'object' && !Array.isArray(v) ? v : {}, p); return; }
             if (typeof def === 'boolean') { out[k] = typeof v === 'boolean' ? v : def; return; }
@@ -516,7 +520,27 @@
         if (r.gen) { w = Math.max(0.5, w - c.gen * r.genStep); if (r.genColor && c.gen) color = mix(r.genColor, '#ffffff', Math.min(.7, (c.gen - 1) * .2)); }
         if (r.status && style !== 'none') { const chk = p.living_status === 'unknown' || p.to_check, dead = p.living_status === 'deceased'; style = chk ? r.checkStyle : dead ? r.deadStyle : style; if (chk && r.checkColor) color = r.checkColor; else if (dead && !chk && r.deadColor) color = r.deadColor; }
         if (r.root && c.isRoot) { w = r.rootWidth; if (style === 'none') style = 'solid'; if (r.rootColor) color = r.rootColor; }
-        return {w: Math.round(w * 10) / 10, style, color};
+        return {w: Math.round(w * 10) / 10, style, color, trait: d.border.trait || ''};
+    }
+    /** 🖌 un trait dessiné des Cadres autour de la case : la valeur de border-image ('' : inconnu, supprimé ou Cadres absent → le style simple) */
+    const CAD = () => W.LCNDA_EXT?.cadres || null;
+    const traitMemo = new Map();
+    function traitImg(bd) {
+        if (!bd.trait || !bd.w || bd.style === 'none' || !CAD()?.drawnCss) return '';
+        const col = /^#[0-9a-f]{3,8}$/i.test(bd.color) ? bd.color : shTry(() => CAD().liveColor?.('encre'), '#080808') || '#080808'; // var(--ink) : la couleur du thème, en vrai
+        const make = () => String(shTry(() => CAD().drawnCss(bd.trait, col), '') || '').replace(/["<>]/g, '');
+        if (/^perso:/.test(bd.trait)) return make(); // (Mes traits : relus à chaque fois, ils peuvent changer)
+        const k = `${bd.trait}|${col}`;
+        if (!traitMemo.has(k)) { if (traitMemo.size > 200) traitMemo.clear(); traitMemo.set(k, make()); }
+        return traitMemo.get(k);
+    }
+    /** le nom d'un trait des Cadres et sa famille (Lignes, Motifs, Ornements, Mes traits), ou null s'il n'existe pas (plus) */
+    function traitInfo(key) {
+        const C = CAD(); if (!key || !C) return null;
+        if (/^perso:/.test(key)) { const x = shTry(() => C.traits?.get?.(key), null); return x ? {name: String(x.nom || '') || t('Mon trait'), group: t('Mes traits'), raw: true} : null; }
+        const x = (C.DRAWN || []).find(y => y.k === key); if (!x) return null;
+        const g = (C.DRAWN_GROUPS || []).find(y => y.k === x.group);
+        return {name: t(x.label), group: g ? t(g.label) : ''};
     }
     const GEN_FILL = ['#ffffff', '#eef4ff', '#e3fafc', '#fff9db', '#f3f0ff', '#ebfbee', '#fff0f6', '#f8f9fa'];
     function fillFor(d, p, c) {
@@ -548,7 +572,8 @@
             s = `width:${b.width}px;${b.minH ? `min-height:${b.minH}px;` : ''}padding:${b.pad}px;border:0;border-radius:0;background:transparent;${b.text ? `color:${b.text};` : ''}box-shadow:none;`
                 + `--td-fill:${fill};--td-line:${bd.style === 'none' || !bd.w ? 'transparent' : bd.color};isolation:isolate;${b.shadow ? 'filter:drop-shadow(4px 4px 0 rgba(5,93,255,.28));' : ''}${/^[\d.]+px( [\d.]+px){0,3}$/.test(sh.pad || '') ? `padding:${sh.pad};` : ''}`;
         } else {
-            s = `width:${b.width}px;${b.minH ? `min-height:${b.minH}px;` : ''}padding:${b.pad}px;border:${bd.style === 'none' || !bd.w ? '0' : `${bd.w}px ${bd.style} ${bd.color}`};border-radius:${radius};`
+            const bi = traitImg(bd); // 🖌 un trait des Cadres : posé en border-image (coins carrés), sinon le style simple comme avant
+            s = `width:${b.width}px;${b.minH ? `min-height:${b.minH}px;` : ''}padding:${b.pad}px;border:${bd.style === 'none' || !bd.w ? '0' : `${bd.w}px ${bi ? 'solid' : bd.style} ${bd.color}`};${bi ? `border-image:${bi};` : ''}border-radius:${radius};`
                 + `background:${fill};${b.text ? `color:${b.text};` : ''}box-shadow:${b.shadow ? 'var(--shadow-small, 4px 4px 0 rgba(5,93,255,.28))' : 'none'};`;
         }
         const ff = fontStack(d.font.name.f);
@@ -771,7 +796,8 @@
     const freshId = st => { let n = Date.now(); while (st[String(n)]) n++; return String(n); };
     const fileName = name => `${(String(name || 'design').normalize('NFC').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-') || 'design').slice(0, 60)}.lcnda-arbre.json`;
     function download(design) {
-        const d = clean(design), blob = new Blob([JSON.stringify({lcnda: 'design-arbre', version: VER, design: d}, null, 2)], {type: 'application/json'});
+        const d = clean(design), tr = /^perso:/.test(d.border.trait) ? shTry(() => CAD()?.traits?.get?.(d.border.trait), null) : null; // ✏️ un de « Mes traits » part avec le design
+        const blob = new Blob([JSON.stringify({lcnda: 'design-arbre', version: VER, design: d, ...(tr ? {traits: [tr]} : {})}, null, 2)], {type: 'application/json'});
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(d.name || t('Mon design')); document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 3000);
     }
@@ -782,7 +808,14 @@
         if (!j || typeof j !== 'object' || j.lcnda !== 'design-arbre' || !j.design || typeof j.design !== 'object' || Array.isArray(j.design)) throw new Error(t('Ce fichier n’est pas un design d’arbre LCNDA.'));
         if (Number(j.version) > VER || Number(j.design.v) > VER) throw new Error(t('Ce design vient d’une version plus récente de l’application.'));
         const d = clean(j.design); if (!d.name) d.name = t('Design importé');
+        if (Array.isArray(j.traits) && j.traits.length) Object.defineProperty(d, 'traits', {value: j.traits.slice(0, 4), enumerable: false}); // (ajoutés à « Mes traits » à l'import)
         return d;
+    }
+    /** ✏️ le trait à moi venu avec un design (fichier) : ajouté à « Mes traits » s'il n'y est pas (validé par les 🖌 Cadres) */
+    function addTraits(list) {
+        const T = CAD()?.traits; if (!Array.isArray(list) || !list.length || !T?.read || !T?.write || !T?.cleanList) return;
+        const have = T.read(), ids = new Set(have.map(x => x.id)), add = shTry(() => T.cleanList(list), []).filter(x => !ids.has(x.id));
+        if (add.length) shTry(() => T.write([...have, ...add]));
     }
     const pickFile = () => new Promise(res => {
         const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.hidden = true; document.body.appendChild(inp);
@@ -854,8 +887,9 @@
             {k: 'box.shadow', type: 'toggle', label: N('Ombre décalée bleue')},
             {type: 'head', label: N('Le trait autour d’une personne')},
             {k: 'border.width', type: 'range', label: N('Épaisseur'), min: 0, max: 10, step: 0.5, unit: 'px'},
-            {k: 'border.style', type: 'seg', label: N('Style'), opts: [...STYLE_OPTS, ['none', N('Aucun')]]},
+            {k: 'border.style', type: 'borderStyle', label: N('Style'), opts: [...STYLE_OPTS, ['none', N('Aucun')]]},
             {k: 'border.color', type: 'color', label: N('Couleur'), none: true},
+            {type: 'traitHint', show: d => !!d.border.trait},
             {type: 'head', label: N('Règles (la dernière qui s’applique gagne)')},
             {k: 'rules.sex', type: 'toggle', label: N('Par sexe')},
             {k: 'rules.male', type: 'color', label: N('Homme'), show: d => d.rules.sex},
@@ -1090,9 +1124,20 @@
                     <div class="td-row"><span class="td-lab">${esc(t('Espacement des lettres'))}</span><span class="td-mount" data-td-mount="fls"></span></div>
                     <div class="td-row td-row-wide"><span class="td-lab">${esc(t('Casse'))}</span>${segHtml(`data-seg="font.${fontRole}.case"`, CASES, r.case)}</div>`;
             }
+            if (c.type === 'traitHint') return `<p class="muted td-help">${esc(t('Les traits dessinés prennent la couleur choisie ici. Les règles « Par statut » gardent leurs styles simples ; un trait dessiné va sur toutes les cases, avec les couleurs des règles.'))}</p>`;
             const v = getP(cfg, c.k);
             if (c.type === 'toggle') return `<div class="td-row"><label class="ui-toggle"><input type="checkbox" data-k="${c.k}"${v ? ' checked' : ''}><i></i><span>${label}</span></label></div>`;
             if (c.type === 'seg') return `<div class="td-row td-row-wide"><span class="td-lab">${label}</span>${segHtml(`data-seg="${c.k}"`, c.opts, v, t(c.label))}</div>`;
+            if (c.type === 'borderStyle') { // Plein, Tirets… comme avant, et « 🖌 Plus de traits… » : le choix « Style du trait » des 🖌 Cadres (heritage-cadres.js)
+                const tr = cfg.border.trait, info = traitInfo(tr), canMore = !!CAD()?.pickTrait;
+                const items = c.opts.map(([x, l]) => ({on: !(tr && info) && String(x) === String(v), attrs: `data-seg="${c.k}" data-v="${esc(String(x))}"`, html: esc(t(l))}));
+                if (canMore) items.push({on: !!(tr && info), attrs: 'data-td-trait="more"', html: esc(t('🖌 Plus de traits…'))});
+                const seg = UI().segmented ? UI().segmented({items, label: t(c.label), cls: 'td-seg'}) : `<span class="segmented td-seg" role="group">${items.map(x => `<button type="button"${x.on ? ' class="is-active"' : ''} ${x.attrs} aria-pressed="${x.on}">${x.html}</button>`).join('')}</span>`;
+                const bi = tr && info ? traitImg({trait: tr, w: 6, style: 'solid', color: cfg.border.color || ''}) : '';
+                const chip = !tr ? '' : info ? `<button type="button" class="td-trait-chip" data-td-trait="chip" title="${esc(t('Changer de trait'))}"><i class="td-trait-sw" style="border-image:${bi}" aria-hidden="true"></i><b>${esc(info.name)}</b>${info.group ? `<small>· ${esc(info.group)}</small>` : ''}</button>`
+                    : `<p class="muted td-help">${esc(t('Ce trait n’existe plus : un trait simple le remplace.'))}</p>`;
+                return `<div class="td-row td-row-wide td-trait-row"><span class="td-lab">${label}</span>${seg}${chip}</div>`;
+            }
             if (c.type === 'text') return `<div class="td-row"><label class="td-lab-col"><span class="td-lab">${label}</span><input type="text" maxlength="${c.max || 60}" data-k="${c.k}" value="${esc(c.k === 'ns.text' ? nsText(cfg) : v)}"${c.placeholder ? ` placeholder="${esc(t(c.placeholder))}"` : ''}></label></div>`;
             return `<div class="td-row"><span class="td-lab">${label}</span><span class="td-mount" data-td-mount="${i}"></span></div>`;
         };
@@ -1203,7 +1248,8 @@
             if (b.dataset.tdTheme) { const th = THEMES[b.dataset.tdTheme], n = clone(cfg); Object.assign(n.bg, th.bg); Object.assign(n.box, th.box); if (n.box.fill === 'one') n.box.fill = 'sex'; Object.assign(n.border, th.border); Object.assign(n.link, th.link); n.theme = b.dataset.tdTheme; replaceCfg(n, t('Thème : {what}', {what: t(th.label)}), {toastUndo: true}); return; }
             if (b.matches('[data-td-fondcat]')) { openFondCat(b); return; }
             if (b.dataset.tile) { pickTile(b.dataset.tile, b.dataset.tv); return; }
-            if (b.dataset.seg) { const k = b.dataset.seg, old = getP(cfg, k), raw = b.dataset.v; snapshot(); setP(cfg, k, typeof old === 'number' ? Number(raw) : typeof old === 'boolean' ? raw === 'true' : raw); commit(t('Réglage')); paintPane(); schedule(); return; }
+            if (b.dataset.seg) { const k = b.dataset.seg, old = getP(cfg, k), raw = b.dataset.v; snapshot(); setP(cfg, k, typeof old === 'number' ? Number(raw) : typeof old === 'boolean' ? raw === 'true' : raw); if (k === 'border.style') cfg.border.trait = ''; commit(t('Réglage')); paintPane(); schedule(); return; }
+            if (b.dataset.tdTrait !== undefined) { pickTrait(b); return; }
             if (b.dataset.fseg) { const f = cfg.fields[Number(b.dataset.fi)]; if (!f) return; snapshot(); f[b.dataset.fseg] = b.dataset.v; commit(t('Mise en forme')); paintPane(); schedule(); return; }
             if (b.dataset.tdRole !== undefined) { fontRole = FONT_ROLES.some(x => x[0] === b.dataset.v) ? b.dataset.v : 'name'; paintPane(); return; }
             if (b.dataset.tdFont) { await pickFont(b.dataset.tdFont); return; }
@@ -1243,6 +1289,16 @@
             else if (cat === 'ns') { if (OLD.ns.includes(k)) { cfg.ns.style = k; cfg.ns.kind = ''; } else cfg.ns.kind = k; }
             else setP(cfg, TILES[cat].path, k);
             commit(cat === 'ns' ? t('Dessin « sans source »') : t('Réglage')); paintPane(); schedule();
+        }
+        /** 🖌 Plus de traits… : le choix « Style du trait » des Cadres (traits dessinés, Mes traits, ✏️ Créer mon trait), avec « ↶ Annuler » */
+        function pickTrait(anchor) {
+            const C = CAD(); if (!C?.pickTrait) return;
+            const col = cfg.border.color && HEX.test(cfg.border.color) ? cfg.border.color : '';
+            C.pickTrait(anchor, {value: cfg.border.trait, color: col, title: t('Le trait autour d’une personne'), onPick: v => {
+                if (!dlg.isConnected || !TRAIT_RE.test(v)) return;
+                const n = clone(cfg); n.border.trait = v; if (n.border.style === 'none') n.border.style = 'solid'; if (!n.border.width) n.border.width = 2;
+                replaceCfg(n, t('Trait : {what}', {what: traitInfo(v)?.name || v}), {toastUndo: true});
+            }});
         }
         /** 🔤 la fenêtre commune des polices (LCNDA_FONTS.open), pour un texte */
         async function pickFont(role) {
@@ -1377,6 +1433,7 @@
         const takeImported = d => {
             const names = rows().map(([, x]) => x.name), nm = names.includes(d.name) && UI().freeName ? UI().freeName(d.name, names) : d.name; d.name = nm;
             undoKey(t('⤒ Design « {nm} » ouvert et gardé', {nm}), () => { const s = readList(), id = freshId(s); s[id] = {name: nm, date: new Date().toISOString().slice(0, 10), design: d}; writeList(s); savedId = id; });
+            addTraits(d.traits);
             replaceCfg(d, t('Ouvrir un fichier'));
         };
         async function importFile() {

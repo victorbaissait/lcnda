@@ -54,6 +54,11 @@ button.td-card:has(> svg.td-shape):hover { background: transparent !important; -
 .td-pv-plus { font-size: 22px; }
 .td-tile-l { overflow-wrap: anywhere; max-width: 100%; }
 .td-tile-x { position: absolute; top: 1px; right: 1px; border: 1px solid var(--ink); background: var(--white); color: var(--ink); font-size: 11px; line-height: 1; padding: 2px 3px; cursor: pointer; border-radius: 0; }
+.td-seg [data-td-trait="more"] { border-style: dashed; color: var(--blue); }
+.td-seg [data-td-trait="more"].is-active { color: #fff; }
+.td-trait-chip { display: inline-flex; justify-self: start; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; margin-top: 8px; padding: 6px 10px; border: 2px solid var(--blue); background: var(--soft, #eef4ff); color: var(--ink); font: 700 13px/1.2 inherit; border-radius: 0; cursor: pointer; text-align: left; }
+.td-trait-chip small { font-weight: 400; color: var(--muted); }
+.td-trait-sw { display: inline-block; width: 46px; height: 18px; flex: none; border: 6px solid; box-sizing: border-box; background: #fff; }
 .td-tile-x:hover { background: var(--danger, #c92a2a); color: #fff; }
 .td-pvbox { width: 46px; height: 26px; display: grid; place-items: center; box-sizing: border-box; border: 2px solid #080808; background: #fff; position: relative; font-size: 8px; }
 .td-pvns { border-width: 1px; }

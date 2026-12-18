@@ -7054,6 +7054,9 @@
 /* arbre-design.css */
 :root[data-lc-density] .td-legend{gap:calc(6px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .td-leg-it{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .td-trait-chip{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .td-trait-chip{margin-top:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .td-trait-chip{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .td-pvbands i{padding-left:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .td-pvnames{padding:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .td-maker{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}

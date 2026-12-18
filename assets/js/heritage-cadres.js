@@ -39,6 +39,8 @@
  *          {el, close(), get()} ; onChange(style) à chaque changement gardé ; preview = élément(s) qui suivent en direct ;
  *          base = le style commun de la page (pour l'aperçu d'un bloc) ; all(style) = « Pour tous les blocs de cette page » ;
  *          sides: false = pas de « chaque côté à part ».
+ *   pickTrait(anchor, {value, color, title, onPick(clé), onClose}) → le choix « Style du trait » seul (traits dessinés, Mes traits,
+ *          ✏️ Créer mon trait) ; sert au design des arbres (« 🖌 Plus de traits… »)
  *   toAttr(style) / fromAttr(texte) → « bw:5;bc:rouge;br:12;sh:4,4,0,0,bleu,28 » (un attribut data-cadre, Mon site web) ; cleanMap(table) → {clé: style} validée
  *   blocks({root, sel, key, get, set, …}) → 🖌 sur chaque bloc d'un écran, « Cadre de tous les blocs… », ↶ Annuler (voir plus bas)
  *   app : {FAMS, KEY, read(), write(table), clean(table), apply({themeFrame}), mount(el)} — « Cadres de l'app »
@@ -457,6 +459,35 @@
         return clean(out);
     }
 
+    /** le choix « Style du trait » : Classiques, Lignes, Motifs, Ornements, Mes traits et ✏️ Créer mon trait ; k = la clé réglée
+     *  (data-cadre-set), val = le style choisi, col = la couleur des dessins, folds = les groupes ouverts à la main ;
+     *  classic: false = sans les classiques (Plein, Tirets… : l'écran les a déjà, ex. le design des arbres) */
+    function stylesHtml(k, val, col, folds = {}, {classic: withClassic = true} = {}) {
+        const one = (v, l, look, raw) => { const lab = raw ? l : T(l); return `<button type="button" data-cadre-set="${esc(k)}" data-v="${esc(v)}" aria-pressed="${val === v}" title="${esc(lab)}"><i style="${esc(look)}"></i><small>${esc(lab)}</small></button>`; };
+        const classic = `<button type="button" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><i class="is-def"></i><small>${esc(T('Par défaut'))}</small></button>${BS.map(([v, l]) => one(v, l, `border-style:${v}`)).join('')}`;
+        if (k.startsWith('sides.')) return `<div class="cadre-bsx" role="group" aria-label="${esc(T('Style du trait'))}">${classic}</div><p class="cadre-hint muted">${esc(T('Les traits dessinés vont sur les 4 côtés ensemble.'))}</p>`;
+        // un groupe repliable : fermé au départ, ouvert d'office s'il a le style choisi (ou s'il a été ouvert à la main dans ce panneau)
+        const grp = (g, lab, items, more = '') => {
+            const on = g in folds ? folds[g] : items.some(x => x[0] === val);
+            return `<button type="button" class="cadre-bsg cadre-fold" data-cadre-grp="${g}" aria-expanded="${on}" aria-controls="cadre-grp-${g}"><span aria-hidden="true">${on ? '▾' : '▸'}</span> ${esc(T(lab))} <em>${items.length}</em></button><div class="cadre-bsgi" id="cadre-grp-${g}" data-cadre-grpbox="${g}" role="group" aria-label="${esc(T(lab))}"${on ? '' : ' hidden'}>${items.map(([v, l, , raw]) => one(v, l, `border:6px solid;border-image:${drawnCss(v, col)}`, raw === true)).join('')}${more}</div>`;
+        };
+        const mine = traitsRead().map(t => ['perso:' + t.id, t.nom, 'mine', true]);
+        const make = `<button type="button" class="cadre-trait-new" data-cadre-trait="new" title="${esc(T('Dessiner un trait à moi, vierge ou à partir d’un trait existant'))}"><i aria-hidden="true">✏️</i><small>${esc(T('Créer mon trait'))}</small></button>`;
+        return `<div class="cadre-bsx" role="group" aria-label="${esc(T('Style du trait'))}">${withClassic ? `<small class="cadre-bsg">${esc(T('Classiques'))}</small>${classic}` : ''}${DRAWN_GROUPS.map(([g, lab]) => grp(g, lab, DRAWN.filter(x => x[2] === g))).join('')}${grp('mine', 'Mes traits', mine, make)}</div>${isDrawn(val) ? `<p class="cadre-hint muted">${esc(T('Ce trait dessiné va sur les 4 côtés ensemble, avec des coins carrés.'))}</p>` : ''}`;
+    }
+    /** une fenêtre (popover) près de anchor : sous lui, sinon au-dessus ; en feuille en bas sur un petit écran */
+    function placePop(pop, anchor) {
+        const narrow = window.innerWidth < 560;
+        pop.classList.toggle('is-sheet', narrow);
+        if (narrow) { Object.assign(pop.style, {left: '8px', right: '8px', top: 'auto', bottom: '8px'}); return; }
+        const r = anchor?.getBoundingClientRect?.() || {left: 40, bottom: 80, top: 80, right: 40};
+        const w = pop.offsetWidth || 360, h = pop.offsetHeight || 420;
+        const left = Math.min(window.innerWidth - w - 8, Math.max(8, r.right - w));
+        let top = r.bottom + 6; if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+        if (top + h > window.innerHeight - 8) top = Math.max(8, window.innerHeight - h - 8);
+        Object.assign(pop.style, {left: `${left}px`, top: `${top}px`, right: 'auto', bottom: 'auto'});
+    }
+
     /* ═════════════ Le petit panneau de réglage ═════════════ */
     let open = null;
     function editor(anchor, style, onChange, opts = {}) {
@@ -486,21 +517,8 @@
             const shown = on ? v : def;
             return `<div class="cadre-row${compact ? ' is-compact' : ''}"><span class="cadre-lab">${esc(T(lab))}</span>${canDefault && !compact ? `<button type="button" class="cadre-def${on ? '' : ' is-on'}" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!on}" title="${esc(T('Revenir à la valeur par défaut'))}">${esc(T('Par défaut'))}</button>` : ''}<input type="range" min="${min}" max="${max}" step="${isHalf(k) ? 0.5 : 1}" value="${shown}" data-cadre-range="${esc(k)}" aria-label="${esc(T(lab))}" class="${on ? '' : 'is-default'}"><label class="cadre-num"><input type="number" min="${min}" max="${max}" step="${isHalf(k) ? 0.5 : 1}" value="${on ? v : ''}" placeholder="${shown}" data-cadre-num="${esc(k)}" aria-label="${esc(T(lab))}" class="${on ? '' : 'is-default'}"><small>${esc(unit)}</small></label></div>`; };
         const swatches = (k, val, {small = false, none = true} = {}) => `<div class="cadre-sws${small ? ' is-small' : ''}" role="group" aria-label="${esc(T('Couleur'))}">${none ? `<button type="button" class="cadre-sw is-def" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><span>${esc(T('Par défaut'))}</span></button>` : ''}${PALETTE.map(([n, c, l]) => `<button type="button" class="cadre-sw" data-cadre-set="${esc(k)}" data-v="${n}" aria-pressed="${val === n}" title="${esc(T(l))}" aria-label="${esc(T(l))}"><i style="background:${c}"></i></button>`).join('')}<button type="button" class="cadre-sw is-other" data-cadre-other="${esc(k)}" aria-pressed="${!!val && val.startsWith('#')}" title="${esc(T('Autre couleur…'))}" aria-label="${esc(T('Autre couleur…'))}"><i style="background:${val && val.startsWith('#') ? val : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)'}"></i></button></div>`;
-        /** les styles du trait, chacun avec son petit dessin */
-        const styles = (k, val) => {
-            const one = (v, l, look, raw) => { const lab = raw ? l : T(l); return `<button type="button" data-cadre-set="${esc(k)}" data-v="${esc(v)}" aria-pressed="${val === v}" title="${esc(lab)}"><i style="${esc(look)}"></i><small>${esc(lab)}</small></button>`; };
-            const col = liveColor(cur.bc || 'encre');
-            const classic = `<button type="button" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><i class="is-def"></i><small>${esc(T('Par défaut'))}</small></button>${BS.map(([v, l]) => one(v, l, `border-style:${v}`)).join('')}`;
-            if (k.startsWith('sides.')) return `<div class="cadre-bsx" role="group" aria-label="${esc(T('Style du trait'))}">${classic}</div><p class="cadre-hint muted">${esc(T('Les traits dessinés vont sur les 4 côtés ensemble.'))}</p>`;
-            // un groupe repliable : fermé au départ, ouvert d'office s'il a le style choisi (ou s'il a été ouvert à la main dans ce panneau)
-            const grp = (g, lab, items, more = '') => {
-                const on = g in folds ? folds[g] : items.some(x => x[0] === val);
-                return `<button type="button" class="cadre-bsg cadre-fold" data-cadre-grp="${g}" aria-expanded="${on}" aria-controls="cadre-grp-${g}"><span aria-hidden="true">${on ? '▾' : '▸'}</span> ${esc(T(lab))} <em>${items.length}</em></button><div class="cadre-bsgi" id="cadre-grp-${g}" data-cadre-grpbox="${g}" role="group" aria-label="${esc(T(lab))}"${on ? '' : ' hidden'}>${items.map(([v, l, , raw]) => one(v, l, `border:6px solid;border-image:${drawnCss(v, col)}`, raw === true)).join('')}${more}</div>`;
-            };
-            const mine = traitsRead().map(t => ['perso:' + t.id, t.nom, 'mine', true]);
-            const make = `<button type="button" class="cadre-trait-new" data-cadre-trait="new" title="${esc(T('Dessiner un trait à moi, vierge ou à partir d’un trait existant'))}"><i aria-hidden="true">✏️</i><small>${esc(T('Créer mon trait'))}</small></button>`;
-            return `<div class="cadre-bsx" role="group" aria-label="${esc(T('Style du trait'))}"><small class="cadre-bsg">${esc(T('Classiques'))}</small>${classic}${DRAWN_GROUPS.map(([g, lab]) => grp(g, lab, DRAWN.filter(x => x[2] === g))).join('')}${grp('mine', 'Mes traits', mine, make)}</div>${isDrawn(val) ? `<p class="cadre-hint muted">${esc(T('Ce trait dessiné va sur les 4 côtés ensemble, avec des coins carrés.'))}</p>` : ''}`;
-        };
+        /** les styles du trait, chacun avec son petit dessin (stylesHtml, plus bas : le même choix sert au design des arbres) */
+        const styles = (k, val) => stylesHtml(k, val, liveColor(cur.bc || 'encre'), folds);
         const shBox = (h, i, n) => `<div class="cadre-shbox" data-cadre-shbox="${i}"><div class="cadre-shbox-head"><b>${esc(n > 1 ? T('Ombre {n}', {n: i + 1}) : T('Ton ombre'))}</b><button type="button" class="button small secondary cadre-shreset" data-cadre-shreset="${i}" title="${esc(T('Remettre cette ombre comme au départ (l’ombre décalée de l’app)'))}">${esc(T('↺ Remettre comme au départ'))}</button><button type="button" class="icon-button small" data-cadre-shdel="${i}" title="${esc(T('Retirer cette ombre'))}" aria-label="${esc(T('Retirer cette ombre'))}">×</button></div>
                 ${SH_NUM.map(([k, , , d, lab, unit]) => slider(`sh.${i}.${k}`, lab, {def: d, unit, compact: true})).join('')}
                 <div class="cadre-row is-col is-compact"><span class="cadre-lab">${esc(T('Couleur de l’ombre'))}</span>${swatches(`sh.${i}.c`, h.c, {small: true, none: false})}</div>
@@ -627,17 +645,7 @@
             if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.matches('input[type=number]')) { e.preventDefault(); pop.querySelector('[data-cadre-undo]')?.click(); }
         });
         const outside = e => { if (pop.contains(e.target) || e.target.closest?.('.ui-pop, .ui-colorbox, [class*="ui-color"], .cadre-btn, .cadre-tr-dlg') || (anchor && anchor.contains?.(e.target))) return; close(); };
-        function place() {
-            const narrow = window.innerWidth < 560;
-            pop.classList.toggle('is-sheet', narrow);
-            if (narrow) { Object.assign(pop.style, {left: '8px', right: '8px', top: 'auto', bottom: '8px'}); return; }
-            const r = anchor?.getBoundingClientRect?.() || {left: 40, bottom: 80, top: 80, right: 40};
-            const w = pop.offsetWidth || 360, h = pop.offsetHeight || 420;
-            let left = Math.min(window.innerWidth - w - 8, Math.max(8, r.right - w));
-            let top = r.bottom + 6; if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
-            if (top + h > window.innerHeight - 8) top = Math.max(8, window.innerHeight - h - 8);
-            Object.assign(pop.style, {left: `${left}px`, top: `${top}px`, right: 'auto', bottom: 'auto'});
-        }
+        const place = () => placePop(pop, anchor);
         function close() {
             if (!pop.isConnected) return;
             pop.remove(); document.removeEventListener('pointerdown', outside, true); window.removeEventListener('resize', place);
@@ -656,6 +664,56 @@
         try { pop.querySelector('[data-cadre-range="bw"]')?.focus({preventScroll: true}); } catch (_) {}
         open = {el: pop, close, get: () => ({...cur})};
         return open;
+    }
+
+    /* ═════════════ Le choix « Style du trait » seul (Lignes, Motifs, Ornements, Mes traits, ✏️ Créer mon trait) ═════════════
+     * pickTrait(anchor, {value, color, title, onPick(clé), onClose()}) → {el, close()} : le même choix que le panneau des cadres,
+     * pour un autre écran (le design des arbres : « 🖌 Plus de traits… »). clé = un trait dessiné (DRAWN) ou 'perso:<id>'. */
+    let openPick = null;
+    function pickTrait(anchor, o = {}) {
+        openPick?.close();
+        const col = /^#[0-9a-f]{6}$/i.test(String(o.color || '')) ? o.color : liveColor('encre');
+        const folds = {}, host = anchor?.closest?.('dialog[open]') || document.body;
+        let val = isDrawn(o.value) ? o.value : '', done = false;
+        const pop = document.createElement('div');
+        pop.className = 'cadre-pop cadre-pick';
+        pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', T('Style du trait')); pop.setAttribute('data-ui-off', '1'); pop.tabIndex = -1;
+        const draw = () => {
+            pop.innerHTML = `<div class="cadre-pop-head"><b>🖌 ${esc(o.title || T('Style du trait'))}</b><button type="button" class="icon-button small" data-cadre-close title="${esc(T('Fermer'))}" aria-label="${esc(T('Fermer'))}">×</button></div>
+                <div class="cadre-grp">${stylesHtml('bs', val, col, folds, {classic: false})}</div>
+                <div class="cadre-foot"><button type="button" class="button small" data-cadre-close>${esc(T('Fermer'))}</button></div>`;
+        };
+        const pick = v => { if (!isDrawn(v)) return; val = v; try { o.onPick?.(v); } catch (e) { console.error(e); } close(); };
+        pop.addEventListener('click', e => {
+            const b = e.target.closest('button'); if (!b || !pop.contains(b)) return;
+            if (b.matches('[data-cadre-close]')) { close(); return; }
+            if (b.matches('[data-cadre-grp]')) { const g = b.dataset.cadreGrp, on = b.getAttribute('aria-expanded') !== 'true', box = pop.querySelector(`[data-cadre-grpbox="${g}"]`); folds[g] = on; b.setAttribute('aria-expanded', String(on)); b.firstElementChild.textContent = on ? '▾' : '▸'; if (box) box.hidden = !on; return; }
+            if (b.matches('[data-cadre-trait]')) { // ✏️ Créer mon trait (heritage-cadres-traits.js) : le trait créé est choisi tout de suite
+                ext.cadresTraits?.open({color: col, from: val, onUse: id => pick('perso:' + id), onClose: () => { if (pop.isConnected) { folds.mine = true; draw(); } }});
+                return;
+            }
+            if (b.matches('[data-cadre-set]')) pick(b.dataset.v);
+        });
+        pop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
+        const outside = e => { if (pop.contains(e.target) || e.target.closest?.('.cadre-tr-dlg, .ui-pop') || (anchor && anchor.contains?.(e.target))) return; close(); };
+        const place = () => placePop(pop, anchor);
+        function close() {
+            if (done) return; done = true;
+            pop.remove(); document.removeEventListener('pointerdown', outside, true); window.removeEventListener('resize', place);
+            if (openPick?.el === pop) openPick = null;
+            try { o.onClose?.(); } catch (e) { console.error(e); }
+            try { anchor?.focus?.({preventScroll: true}); } catch (_) {}
+        }
+        draw();
+        if (typeof pop.showPopover === 'function') pop.setAttribute('popover', 'manual');
+        host.appendChild(pop);
+        if (typeof pop.showPopover === 'function') { try { pop.showPopover(); } catch (_) {} }
+        place();
+        setTimeout(() => { if (!done) document.addEventListener('pointerdown', outside, true); }, 0);
+        window.addEventListener('resize', place);
+        try { (pop.querySelector('[data-cadre-set][aria-pressed="true"]') || pop.querySelector('[data-cadre-grp]'))?.focus({preventScroll: true}); } catch (_) {}
+        openPick = {el: pop, close};
+        return openPick;
     }
 
     /* ═════════════ Un style écrit dans un attribut (« bw:5;bc:rouge;br:12 ») : Mon site web (data-cadre d'un bloc) ═════════════
@@ -854,7 +912,7 @@
     }
 
     // (ext.cadres.on / set : « Un cadre par personne » des listes de recherche, heritage-research-gaps.js ; gardés)
-    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, shadowCss, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, STYLES, DRAWN: DRAWN.map(([k, l, g]) => ({k, label: l, group: g})), DRAWN_GROUPS: DRAWN_GROUPS.map(([k, l]) => ({k, label: l})), drawnSvg, drawnCss, isDrawn, liveColor,
+    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, shadowCss, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, STYLES, DRAWN: DRAWN.map(([k, l, g]) => ({k, label: l, group: g})), DRAWN_GROUPS: DRAWN_GROUPS.map(([k, l]) => ({k, label: l})), drawnSvg, drawnCss, isDrawn, liveColor, pickTrait,
         traits: {KEY: TRAITS_KEY, MAX: TRAIT_MAX, cleanSvg, clean: cleanTrait, cleanList: cleanTraits, read: traitsRead, write: traitsWrite, get: traitOf, css: traitCss, tile: drawnTile, size: svgSize, isPerso}, PRESETS: PRESETS.map(([k, l, v]) => ({k, label: l, sh: J(v)})),
         app: Object.assign(ext.cadres?.app || {}, {KEY: APP_KEY, FAMS, read: appRead, write: appWrite, clean: appClean, apply: appApply, mount: appMount, edit: appEdit, draw: () => document.querySelectorAll('[data-cadres-app]').forEach(appDraw)}), close: () => open?.close()});
     // au lancement (une fois ext.cadres.app en place : applyDesign d'app.js l'appelle, puis à chacun de ses appels)

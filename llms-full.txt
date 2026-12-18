@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1113 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1114 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -465,6 +465,10 @@ Oui : Graphiques → 🎨 Couleurs des statistiques. La palette a 100 couleurs, 
 ### Quels designs de cases pour les arbres ?
 
 Graphiques → « 🎨 Design » (🎨 Créer mon design d’arbre) : pars d’un modèle (Comme l’application, Blanches, Couleurs homme / femme, Avec photo, Mini, Parchemin, Moderne pastel, Éventail, Noir et blanc), puis règle la disposition, les liens, les cases, leur contenu, les fiches sans source, le fond, le titre et la police. Tes anciens choix de cases sont repris.
+
+### Comment mettre un trait dessiné (feuillage, perles, mon propre trait) autour des personnes de l’arbre ?
+
+Graphiques → « 🎨 Design » → onglet Cases → « Le trait autour d’une personne » → Style : à côté de Plein, Tirets, Pointillé, Double et Aucun, « 🖌 Plus de traits… » ouvre le même choix que les 🖌 Cadres : Lignes, Motifs, Ornements et « Mes traits ». « ✏️ Créer mon trait » ouvre l’éditeur de traits ; le trait créé est choisi tout de suite et sert aussi aux Cadres. Le trait prend la couleur choisie juste en dessous (ou celle des règles par sexe, par branche…) ; les coins restent carrés. « ↶ Annuler » remet le trait d’avant ; Plein (ou un autre style simple) l’enlève. Il suit l’arbre à l’impression et dans les exports (PDF, PNG, SVG). Un design envoyé en fichier emporte ton propre trait ; si ce trait a été supprimé, un trait simple le remplace.
 
 ### Comment voir qui se cache derrière une barre d’une statistique ?
 

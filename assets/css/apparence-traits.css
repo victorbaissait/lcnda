@@ -4094,6 +4094,9 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .td-tile-pv, :root .td-tile-pv:is([data-lc-lines], [data-lc-lines] *) {border:1px solid rgba(128,128,128,.35)}
 :root.lc-frame .td-tile-new .td-tile-pv, :root .td-tile-new .td-tile-pv:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .td-tile-x, :root .td-tile-x:is([data-lc-lines], [data-lc-lines] *) {border:calc(1px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .td-seg [data-td-trait="more"], :root .td-seg [data-td-trait="more"]:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
+:root.lc-frame .td-trait-chip, :root .td-trait-chip:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--blue)}
+:root.lc-frame .td-trait-sw, :root .td-trait-sw:is([data-lc-lines], [data-lc-lines] *) {border:6px solid}
 :root.lc-frame .td-pvbox, :root .td-pvbox:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #080808}
 :root.lc-frame .td-pvns, :root .td-pvns:is([data-lc-lines], [data-lc-lines] *) {border-width:1px}
 :root.lc-frame .td-pvns-dot, :root .td-pvns-dot:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #000}

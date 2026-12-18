@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1113 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1114 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -465,6 +465,10 @@ Yes: Charts → 🎨 Statistics colours. The palette has 100 colours, all differ
 ### Which box designs are there for trees?
 
 Charts → “🎨 Design” (🎨 Create my tree design): start from a template (Like the app, White, Male / female colours, With photo, Mini, Parchment, Modern pastel, Fan, Black and white), then set the layout, the links, the boxes, their content, records without a source, the background, the title and the font. Your previous box choices are carried over.
+
+### How do I put a drawn line (foliage, pearls, my own line) around the people in the tree?
+
+Charts → “🎨 Design” → Boxes tab → “The line around a person” → Style: next to Solid, Dashes, Dotted, Double and None, “🖌 More lines…” opens the same choice as the 🖌 Frames: Lines, Patterns, Ornaments and “My lines”. “✏️ Create my line” opens the line editor; the line you create is chosen right away and also works for Frames. The line takes the colour chosen just below (or that of the rules by sex, by branch…); corners stay square. “↶ Undo” brings back the previous line; Solid (or another simple style) removes it. It follows the tree when printing and in exports (PDF, PNG, SVG). A design sent as a file carries your own line with it; if that line was deleted, a simple line replaces it.
 
 ### How do I see who is hidden behind a bar in a statistic?
 
