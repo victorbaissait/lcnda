@@ -1,0 +1,168 @@
+<title>Recueil et dépouillements liés</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Maquette d'une application de généalogie : un recueil de pages d'archives relié à un ou plusieurs dépouillements par plages de pages. Une bande colorée montre quelles pages sont dépouillées, un bouton crée un dépouillement à partir des pages choisies, et la carte du dépouillement rappelle de quel recueil il vient. Style à bordures noires nettes et ombre bleue décalée.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#15171c);--card:light-dark(#fff,#1e2128);--ink:light-dark(#111,#eef0f4);--mute:light-dark(#5b6070,#a4abba);--line:light-dark(#111,#d9dde6);--sh:light-dark(#c9d6ff,#2b47b8);--blue:#1463ff;--soft:light-dark(#eaf0ff,#1d2a4d);--hair:light-dark(#dcdfe6,#363b47);--a:#2f7d4f;--b:#b7791f;--c:light-dark(#c9ccd4,#4a4f5c);--paper:light-dark(#efe6d2,#3a3428)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:auto}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}h2{font-size:21px;margin:0 0 4px}h3{font-size:17px;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 6px;max-width:70ch}
+.stage{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:18px;margin-top:26px}
+.step{font-weight:700;font-size:14px;color:var(--blue);margin-bottom:8px}
+.kicker{font-size:12px;letter-spacing:.12em;color:var(--blue);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;font:600 15px/1.2 inherit;box-shadow:4px 4px 0 var(--sh);cursor:pointer;min-height:44px}
+.btn.p{background:var(--blue);color:#fff;border-color:var(--blue)}
+.strip{display:flex;height:34px;border:2px solid var(--line);margin:10px 0 6px}
+.strip div{display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;cursor:pointer}
+.strip .x{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.legend b{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;margin-top:14px}
+.pg{border:2px solid var(--line);background:var(--paper);aspect-ratio:3/4;position:relative;cursor:pointer}
+.pg i{position:absolute;inset:14% 14% 26%;background:repeating-linear-gradient(transparent 0 7px,light-dark(#b9ab8c,#6d6250) 7px 8px)}
+.pg span{position:absolute;left:4px;bottom:3px;font-size:12px;font-weight:700}
+.pg em{position:absolute;right:4px;top:4px;font-style:normal;font-size:11px;font-weight:700;color:#fff;padding:0 5px}
+.pg.sel{outline:3px solid var(--blue);outline-offset:2px}
+.pg.sel::after{content:"✓";position:absolute;left:4px;top:2px;color:var(--blue);font-weight:900}
+.dlg{max-width:560px;border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh);background:var(--card);margin-top:14px}
+.dlg header{padding:14px 16px;border-bottom:2px solid var(--line)}
+.dlg .bd{padding:14px 16px;display:grid;gap:12px}
+.dlg footer{padding:12px 16px;border-top:2px solid var(--line);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input,select{font:16px inherit;padding:8px 10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:2px solid var(--hair);padding:10px 12px;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.opt.on{border-color:var(--blue);background:var(--soft)}
+.opt small{display:block;color:var(--mute);font-weight:400}
+.note{font-size:14px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:12px}
+.card{border:2px solid var(--line);box-shadow:5px 5px 0 var(--blue);background:var(--card)}
+.card .im{height:120px;background:var(--paper);border-bottom:2px solid var(--line);display:grid;place-items:center;font-size:40px}
+.card .tx{padding:10px 12px;display:grid;gap:6px}
+.card a{color:var(--blue);font-weight:700;text-decoration:none}
+.from{border:1.5px solid var(--ink);padding:3px 8px;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;width:max-content;max-width:100%;cursor:pointer;background:var(--soft)}
+.chip{border:1.5px solid var(--blue);color:var(--blue);font-size:12px;font-weight:700;padding:1px 7px;letter-spacing:.04em}
+.chip.g{border-color:var(--mute);color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--hair);padding:8px;text-align:left}
+.wrap{overflow-x:auto}
+.toast{display:none;margin-top:12px;background:#111;color:#fff;padding:10px 14px;border:2px solid #111;box-shadow:4px 4px 0 var(--sh);max-width:520px}
+.toast.on{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.toast button{border:1.5px solid #fff;background:none;color:#fff;font-weight:700;padding:4px 10px;min-height:36px}
+.why{font-size:14px;margin:8px 0 0}
+@media(max-width:600px){.two{grid-template-columns:1fr}h1{font-size:28px}}
+</style>
+
+<div class="band">
+<div class="kicker">MAQUETTE</div>
+<h1>📚 Recueil ↔ 📑 Dépouillements</h1>
+<p class="lead">Un recueil peut être dépouillé en entier, en partie, ou en plusieurs morceaux. Les photos restent les mêmes : rien n'est recopié. Les écrans ci-dessous montrent où le lien apparaît.</p>
+
+<section class="stage">
+<div class="step">① Dans le recueil : la bande des pages dépouillées</div>
+<div class="kicker">RECUEILS</div>
+<h2>📚 Registre de Vulaines-sur-Seine (1921-1930)</h2>
+<p class="note">120 pages · AD de Seine-et-Marne · cote 10M 412 (exemple)</p>
+<div class="strip" id="strip"></div>
+<div class="legend" id="legend"></div>
+<p class="why">Un clic sur un morceau ouvre le dépouillement. Un clic sur le gris sélectionne ces pages, prêtes à être dépouillées.</p>
+<div class="row" style="margin-top:12px">
+<button class="btn p" id="go">📑 Dépouiller ces pages…</button>
+<button class="btn" id="lk">🔗 Relier un dépouillement existant…</button>
+<span class="note" id="selc">Sélection : aucune page</span>
+</div>
+<div class="pages" id="pages"></div>
+<p class="note" style="margin-top:8px">Clique sur des pages pour les sélectionner. Une pastille de couleur ↗ veut dire que la page est déjà dans un dépouillement : un clic dessus ouvre ce dépouillement à cette page.</p>
+</section>
+
+<section class="stage">
+<div class="step">② « 📑 Dépouiller ces pages… » : le dépouillement se crée avec les mêmes photos</div>
+<div class="dlg">
+<header><b>📑 Nouveau dépouillement depuis ce recueil</b></header>
+<div class="bd">
+<div class="two"><label>De la page<input id="f" type="number" value="81" min="1" max="120"></label><label>À la page<input id="t" type="number" value="120" min="1" max="120"></label></div>
+<label>Type<select><option>Naissances</option><option>Recensement</option><option>Mariages</option><option>Décès</option></select></label>
+<label>Années<input value="1930"></label>
+<div class="opt on" data-o><input type="radio" name="m" checked> <div><b>Nouveau dépouillement</b><small>✓ simple, un registre = un dépouillement · ✗ un de plus dans la liste</small></div></div>
+<div class="opt" data-o><input type="radio" name="m"> <div><b>Ajouter à « Naissance · 1930 »</b><small>✓ tout au même endroit · ✗ il faut qu'il parle bien des mêmes années</small></div></div>
+<p class="note">La commune, le service d'archives et la cote viennent du recueil. Les 40 photos sont reliées, pas copiées.</p>
+</div>
+<footer><button class="btn">Annuler</button><button class="btn p" id="mk">Créer</button></footer>
+</div>
+<div class="toast" id="toast"><span>📑 Dépouillement créé : pages 81–120</span><button>↶ Annuler</button></div>
+</section>
+
+<section class="stage">
+<div class="step">③ Dans Dépouillements : la carte dit d'où elle vient</div>
+<div class="cards">
+<div class="card"><div class="im">📜</div><div class="tx"><a href="#">Recensement · 1921</a><span class="note">AD de Seine-et-Marne</span><span class="from">📚 Registre de Vulaines · p. 1–40 ↗</span><div class="row"><span class="chip">À FAIRE</span><span class="chip g">50 % DÉPOUILLÉ</span></div></div></div>
+<div class="card"><div class="im">📜</div><div class="tx"><a href="#">Recensement · 1926</a><span class="note">AD de Seine-et-Marne</span><span class="from">📚 Registre de Vulaines · p. 41–80 ↗</span><div class="row"><span class="chip">À FAIRE</span><span class="chip g">0 % DÉPOUILLÉ</span></div></div></div>
+<div class="card"><div class="im">📜</div><div class="tx"><a href="#">Naissance · 1930</a><span class="note">Pas encore relié à un recueil</span><span class="from" style="background:none">🔗 Relier à un recueil…</span><div class="row"><span class="chip">À FAIRE</span><span class="chip g">0 % DÉPOUILLÉ</span></div></div></div>
+</div>
+<p class="why">Dans le dépouillement ouvert, chaque page garde son vrai numéro du recueil (page 12 = page 12), avec « 📚 Voir dans le recueil ↗ ».</p>
+</section>
+
+<section class="stage">
+<div class="step">④ Un dépouillement qui couvre plusieurs recueils (le cas inverse)</div>
+<p class="note">Par exemple, le recensement de 1936 est réparti sur deux registres photographiés à part.</p>
+<div class="wrap"><table>
+<thead><tr><th>Recueil</th><th>Pages</th><th>Dans ce dépouillement</th></tr></thead>
+<tbody>
+<tr><td>📚 Registre de Vulaines, tome 1</td><td>201–240</td><td>pages 1 à 40</td></tr>
+<tr><td>📚 Registre de Vulaines, tome 2</td><td>1–18</td><td>pages 41 à 58</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:10px">Deux pages ne peuvent pas être dépouillées deux fois dans le même type d'acte par erreur : l'app prévient (« Les pages 30–40 sont déjà dans Recensement · 1921 »), sans rien bloquer.</p>
+</section>
+
+<section class="stage">
+<div class="step">⑤ Une page ouverte : des liens dans les deux sens</div>
+<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+<div class="card"><div class="im" style="height:150px">📄</div><div class="tx">
+<b>📚 Recueil · page 12</b>
+<a href="#" class="from">📑 Relevée dans Recensement 1921 · page 12 ↗</a>
+<span class="note">Sur cette page, déjà relevés :</span>
+<a href="#">👤 Jean MAZAUD, 42 ans, cultivateur ↗</a>
+<a href="#">👤 Marie LACOMBE, 38 ans ↗</a>
+<a href="#">🏠 Foyer n° 3, rue de la Fontaine ↗</a>
+<a href="#">✍️ La transcription de la page (14 lignes) ↗</a>
+<span class="row"><a href="#">◀ page 11</a><a href="#">page 13 ▶</a></span>
+</div></div>
+<div class="card"><div class="im" style="height:150px">📜</div><div class="tx">
+<b>📑 Recensement 1921 · page 12</b>
+<a href="#" class="from">📚 Voir dans le recueil, page 12 ↗</a>
+<span class="note">Chaque photo de la page :</span>
+<a href="#">🖼 Photo 1/2 → dans le recueil ↗</a>
+<a href="#">🖼 Photo 2/2 → dans le recueil ↗</a>
+<span class="note">Chaque personne relevée :</span>
+<a href="#">👤 Jean MAZAUD → sa fiche ↗ · 📚 la page du recueil ↗</a>
+<a href="#">👤 Pierre DURAND → pas encore de fiche : ＋ Créer</a>
+</div></div>
+</div>
+<p class="why">Et aussi : depuis la <b>fiche d'une personne</b>, sa source « Recensement 1921, page 12 » mène au dépouillement <i>et</i> à la page du recueil. Depuis la <b>Fiche d'un village</b>, Vulaines montre ses recueils et ses dépouillements, avec la bande des pages. Le panier 🧺, les étiquettes et « 🔗 Aller vers… » marchent sur les deux.</p>
+</section>
+
+<section class="stage">
+<h3>Ce qui ne change pas</h3>
+<p class="note" style="margin:0">Les recueils et les dépouillements qui existent restent comme ils sont : le lien est facultatif. Dans l'onglet ou dans Listes, c'est le même écran. En consultation et pour les invités, tout est en lecture seule. Et chaque écran garde « 📐 Améliorer dans l'atelier de mise en page ».</p>
+</section>
+</div>
+
+<script>
+{
+const parts=[{f:1,t:40,c:'var(--a)',n:'Recensement 1921 · 50 %'},{f:41,t:80,c:'var(--b)',n:'Recensement 1926 · 0 %'}];
+const N=120,sel=new Set();
+const strip=document.getElementById('strip'),leg=document.getElementById('legend'),pages=document.getElementById('pages'),selc=document.getElementById('selc');
+const segs=[...parts,{f:81,t:120,c:'var(--c)',n:'pas encore dépouillées',x:1}];
+strip.innerHTML=segs.map((s,i)=>`<div class="${s.x?'x':''}" data-s="${i}" style="flex:${s.t-s.f+1};background:${s.c}">p. ${s.f}–${s.t}</div>`).join('');
+leg.innerHTML=segs.map(s=>`<span><b style="background:${s.c}"></b>p. ${s.f}–${s.t} : ${s.n}</span>`).join('');
+const of=p=>parts.find(s=>p>=s.f&&p<=s.t);
+const draw=()=>{pages.innerHTML=Array.from({length:24},(_,k)=>{const p=k*5+1,s=of(p);return `<div class="pg ${sel.has(p)?'sel':''}" data-p="${p}"><i></i><span>${p}</span>${s?`<em title="Ouvrir ${s.n.split(' · ')[0]}, page ${p} ↗" style="background:${s.c};cursor:pointer">${s===parts[0]?'1921':'1926'} ↗</em>`:''}</div>`}).join('');selc.textContent=sel.size?`Sélection : ${sel.size} page${sel.size>1?'s':''}`:'Sélection : aucune page'};
+pages.onclick=e=>{const d=e.target.closest('[data-p]');if(!d)return;const p=+d.dataset.p;sel.has(p)?sel.delete(p):sel.add(p);draw()};
+strip.onclick=e=>{const d=e.target.closest('[data-s]');if(!d)return;const s=segs[+d.dataset.s];if(s.x){sel.clear();for(let p=1;p<=120;p+=5)if(p>=81)sel.add(p);draw()}};
+document.querySelectorAll('[data-o]').forEach(o=>o.onclick=()=>{document.querySelectorAll('[data-o]').forEach(x=>{x.classList.toggle('on',x===o);x.querySelector('input').checked=x===o})});
+document.getElementById('mk').onclick=()=>{const t=document.getElementById('toast');t.querySelector('span').textContent=`📑 Dépouillement créé : pages ${document.getElementById('f').value}–${document.getElementById('t').value}`;t.classList.add('on')};
+draw();
+}
+</script>
