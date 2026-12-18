@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1114 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1115 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -2357,6 +2357,10 @@ Map → map settings: Cassini, État-Major, IGN, satellite, old cadastre… A vi
 ### How long did it take to go from one village to another in the old days?
 
 Map → “🧭 Tools ▾” → “Distances and travel times”: choose the start and the destination (or a person, to follow their movements) and the year. You see the distance and the duration on foot, on horseback, by stagecoach, by boat and by train, with a sentence like “It took about 4 days to go from Tulle to Paris in 1820”. The speeds come from historians (Braudel, Arbellot, Studeny, Caron…): the sources are in “⚙️ Speeds and sources”, where you can also change them. On the record, the “🧭 Their journeys” block appears as soon as the person lived in two places placed on the map.
+
+### What free map backgrounds are there?
+
+In the map background’s “✎ Change”, the grid sorts them by country and theme: France (IGN: aerial photos from 1950 to today, Staff map, Cassini, cadastre; BRGM: geology), Switzerland (swisstopo), Austria (basemap.at), Germany (TopPlusOpen), Spain and Catalonia (IGN, ICGC), Norway (Kartverket), Great Britain (old maps from the NLS), United States (USGS), Japan (GSI), the world seen by satellite (NASA) and layers to overlay (relief, contour lines, ancient forests, rivers, railways). All are under a free licence (Licence Ouverte, CC BY, public domain…) or terms that allow free use when the source is cited; the attribution is written on the map. Settings → Maps and map backgrounds → “Free map backgrounds” gives each one’s licence, a ↗ link to the source and a preview. Non-commercial maps or maps that need a key are not added (only a link).
 
 ### How do I print a large family map (A3, A2, A1, A0)?
 

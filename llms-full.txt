@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1114 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1115 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2357,6 +2357,10 @@ Carte → réglages de la carte : Cassini, État-major, IGN, satellite, cadastre
 ### Combien de temps fallait-il pour aller d’un village à un autre autrefois ?
 
 Carte → « 🧭 Outils ▾ » → « Distances et temps de trajet » : choisis le départ et l’arrivée (ou une personne, pour suivre ses déplacements) et l’année. Tu vois la distance et la durée à pied, à cheval, en diligence, en bateau et en train, avec une phrase comme « Il fallait environ 4 jours pour aller de Tulle à Paris en 1820 ». Les vitesses viennent d’historiens (Braudel, Arbellot, Studeny, Caron…) : les sources sont dans « ⚙️ Vitesses et sources », où tu peux aussi les changer. Sur la fiche, le bloc « 🧭 Ses déplacements » apparaît dès que la personne a vécu dans deux lieux placés sur la carte.
+
+### Quels fonds de carte libres y a-t-il ?
+
+Dans « ✎ Changer » du fond de carte, la grille les range par pays et par thème : France (IGN : photos aériennes de 1950 à aujourd’hui, État-major, Cassini, cadastre ; BRGM : géologie), Suisse (swisstopo), Autriche (basemap.at), Allemagne (TopPlusOpen), Espagne et Catalogne (IGN, ICGC), Norvège (Kartverket), Grande-Bretagne (cartes anciennes de la NLS), États-Unis (USGS), Japon (GSI), le monde vu par satellite (NASA) et des couches à superposer (relief, courbes de niveau, forêts anciennes, rivières, chemins de fer). Tous sont sous une licence libre (Licence Ouverte, CC BY, domaine public…) ou des conditions qui permettent l’usage gratuit en citant la source ; l’attribution est écrite sur la carte. Réglages → Cartes et fonds de carte → « Fonds de carte libres » donne pour chacun sa licence, un lien ↗ vers la source et un aperçu. Les cartes non commerciales ou qui demandent une clé ne sont pas ajoutées (seulement un lien).
 
 ### Comment imprimer une grande carte de la famille (A3, A2, A1, A0) ?
 

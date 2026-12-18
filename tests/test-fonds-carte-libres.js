@@ -53,7 +53,8 @@ const fond = k => F.FONDS.find(f => f.key === k);
         for (const f of F.FONDS) {
             const [txt, url] = F.attributionOf(f.key); assert.ok(txt && /^https:\/\//.test(url), f.key);
             assert.ok(/^https:\/\//.test(f.source) && /^https:\/\//.test(f.licenceUrl) && f.licence, f.key);
-            assert.match(f.licence, /Licence Ouverte|CC BY|dl-de\/by-2-0|ODbL|Domaine public/, f.key);
+            assert.match(f.licence, /Licence Ouverte|CC BY|dl-de\/by-2-0|ODbL|Domaine public|OGD swisstopo|Conditions du GSI/, f.key);
+            assert.doesNotMatch(f.licence, /\bNC\b|non commercial|clé/i, f.key);
         }
         assert.match(F.attributionOf('topplus')[0], new RegExp(`^© BKG \\(${new Date().getFullYear()}\\) dl-de\\/by-2-0`));
         assert.strictEqual(F.attributionOf('basemap_at')[0], 'Datenquelle : basemap.at (CC BY 4.0)');
@@ -61,6 +62,59 @@ const fond = k => F.FONDS.find(f => f.key === k);
         assert.deepStrictEqual(F.sourcesOf(['https://data.geopf.fr/wmts?SERVICE=WMTS&LAYER=BRGM_SCAN_D_GEOL50', 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/1/0/0', 'api.php?action=offline_tile&z=1&x=0&y=0', 'https://tile.openstreetmap.org/1/0/0.png']), ['brgm_geol', 'esri', 'offline', 'osm']);
         assert.deepStrictEqual(F.ESRI_KEYS.sort(), ['dark', 'esri_natgeo', 'esri_ocean', 'esri_physical', 'esri_relief', 'esri_street', 'esri_topo', 'light', 'minimal', 'roads', 'satellite']);
         assert.ok(F.LINKS_ONLY.length >= 4 && F.LINKS_ONLY.every(l => /^https:\/\//.test(l.url) && l.why), 'les refusés : un lien et la raison');
+    });
+
+    // 🌍 les fonds du monde ajoutés le 2026-12-18 (Suisse, Autriche, Catalogne, Norvège, Espagne, États-Unis, Japon, France en plus)
+    const MONDE = {
+        ign_ortho_1965: /^https:\/\/data\.geopf\.fr\/wmts\?.*LAYER=ORTHOIMAGERY\.ORTHOPHOTOS\.1965-1980&STYLE=BDORTHOHISTORIQUE&TILEMATRIXSET=PM_3_18&.*FORMAT=image\/png$/,
+        ign_ortho_2011: /LAYER=ORTHOIMAGERY\.ORTHOPHOTOS2011-2015&STYLE=normal&TILEMATRIXSET=PM_6_18&.*FORMAT=image\/jpeg$/,
+        ign_ortho_2016: /LAYER=ORTHOIMAGERY\.ORTHOPHOTOS2016-2020&STYLE=normal&TILEMATRIXSET=PM_6_19&.*FORMAT=image\/jpeg$/,
+        ign_em10: /LAYER=GEOGRAPHICALGRIDSYSTEMS\.ETATMAJOR10&STYLE=normal&TILEMATRIXSET=PM_6_16&.*FORMAT=image\/jpeg$/,
+        ign_lidar: /LAYER=IGNF_LIDAR-HD_MNT_ELEVATION\.ELEVATIONGRIDCOVERAGE\.SHADOW&STYLE=normal&TILEMATRIXSET=PM_0_18&/,
+        ign_courbes: /LAYER=ELEVATION\.CONTOUR\.LINE&STYLE=normal&TILEMATRIXSET=PM_6_18&/,
+        ign_forets: /LAYER=IGNF_FORETS-ANCIENNES&STYLE=normal&TILEMATRIXSET=PM_6_16&/,
+        swisstopo_image: /^https:\/\/wmts\.geo\.admin\.ch\/1\.0\.0\/ch\.swisstopo\.swissimage\/default\/current\/3857\/13\/\d+\/\d+\.jpeg$/,
+        swisstopo_gris: /^https:\/\/wmts\.geo\.admin\.ch\/1\.0\.0\/ch\.swisstopo\.pixelkarte-grau\/default\/current\/3857\/11\/\d+\/\d+\.jpeg$/,
+        basemap_at_gris: /^https:\/\/mapsneu\.wien\.gv\.at\/basemap\/bmapgrau\/normal\/google3857\/12\/\d+\/\d+\.png$/,
+        icgc_topo: /^https:\/\/geoserveis\.icgc\.cat\/servei\/catalunya\/mapa-base\/wmts\/topografic\/MON3857NW\/12\/\d+\/\d+\.png$/,
+        kartverket_topo: /^https:\/\/cache\.kartverket\.no\/v1\/wmts\/1\.0\.0\/topo\/default\/webmercator\/11\/\d+\/\d+\.png$/,
+        kartverket_gris: /^https:\/\/cache\.kartverket\.no\/v1\/wmts\/1\.0\.0\/topograatone\/default\/webmercator\/11\/\d+\/\d+\.png$/,
+        ign_es_base: /^https:\/\/www\.ign\.es\/wmts\/ign-base\?SERVICE=WMTS&REQUEST=GetTile&VERSION=1\.0\.0&LAYER=IGNBaseTodo&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX=12&TILEROW=\d+&TILECOL=\d+&FORMAT=image\/png$/,
+        ign_es_mtn: /^https:\/\/www\.ign\.es\/wmts\/mapa-raster\?.*LAYER=MTN&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX=11&.*FORMAT=image\/jpeg$/,
+        usgs_imagery_topo: /^https:\/\/basemap\.nationalmap\.gov\/arcgis\/rest\/services\/USGSImageryTopo\/MapServer\/tile\/12\/\d+\/\d+$/,
+        usgs_hydro: /^https:\/\/basemap\.nationalmap\.gov\/arcgis\/rest\/services\/USGSHydroCached\/MapServer\/tile\/9\/\d+\/\d+$/,
+        gsi_std: /^https:\/\/cyberjapandata\.gsi\.go\.jp\/xyz\/std\/12\/\d+\/\d+\.png$/,
+        gsi_photo: /^https:\/\/cyberjapandata\.gsi\.go\.jp\/xyz\/seamlessphoto\/14\/\d+\/\d+\.jpg$/,
+    };
+    const tileAt = ([lat, lon, z]) => { const n = 2 ** z, r = lat * Math.PI / 180; return [z, Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; };
+    await t('fonds du monde : chacun a sa catégorie, sa licence ouverte, son attribution exacte, un lien ↗ source, sa vignette et le bon service officiel', async () => {
+        const added = F.FONDS.filter(f => f.read === '2026-12-18');
+        assert.deepStrictEqual(added.map(f => f.key).sort(), Object.keys(MONDE).sort(), 'la liste des fonds ajoutés');
+        const cats = new Set([...F.CATS.map(c => c.id), 'ign_es', 'usgs', 'nasa']);
+        for (const f of added) {
+            assert.ok(cats.has(f.cat), f.key + ' : catégorie ' + f.cat);
+            assert.ok(f.label && f.where && typeof f.tested === 'boolean', f.key);
+            assert.ok(Array.isArray(f.preview) && f.preview.length === 3, f.key + ' : vignette centrée sur sa région');
+            const [txt, url] = F.attributionOf(f.key); assert.ok(txt && txt.length > 5 && /^https:\/\//.test(url), f.key + ' : attribution');
+            assert.ok(/^https:\/\//.test(f.source) && /^https:\/\//.test(f.licenceUrl), f.key + ' : ↗ source et licence');
+            const u = f.url(...tileAt(f.preview)); assert.match(u, MONDE[f.key], f.key);
+            assert.deepStrictEqual(F.sourcesOf([u]).length, 1, f.key + ' : attribution reconnue d’après l’adresse');
+            assert.ok(!/[?&](api|key|apikey|token)=/i.test(u), f.key + ' : aucune clé');
+            if (f.overlay) assert.match(f.url(...tileAt([-45, -150, 12])) || 'data:', /^data:image\/gif|^https:/, f.key);
+        }
+        // hors de leur pays : le fond de secours (pas de tuile demandée pour rien)
+        for (const k of ['swisstopo_image', 'kartverket_topo', 'gsi_std', 'icgc_topo', 'basemap_at_gris', 'ign_es_base', 'usgs_imagery_topo', 'ign_em10']) assert.strictEqual(fond(k).url(...tileAt([-33.9, 18.4, 12])), '', k + ' au Cap');
+        assert.match(fond('usgs_hydro').url(...tileAt([48.85, 2.35, 9])), /^data:image\/gif/, 'rivières des USA : vide à Paris');
+        // z/x/y dans le bon ordre : Kartverket et basemap.at en z/y/x, swisstopo, GSI et ICGC en z/x/y
+        assert.strictEqual(fond('kartverket_topo').url(11, 1085, 592), 'https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/11/592/1085.png');
+        assert.strictEqual(fond('gsi_std').url(12, 3638, 1612), 'https://cyberjapandata.gsi.go.jp/xyz/std/12/3638/1612.png');
+        assert.strictEqual(fond('icgc_topo').url(12, 2072, 1530), 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic/MON3857NW/12/2072/1530.png');
+        assert.strictEqual(F.attributionOf('swisstopo_image')[0], '© swisstopo');
+        assert.strictEqual(F.attributionOf('kartverket_topo')[0], '© Kartverket (CC BY 4.0)');
+        assert.match(F.attributionOf('gsi_std')[0], /^出典：国土地理院/);
+        assert.match(F.attributionOf('icgc_topo')[0], /ICGC.*CC BY 4\.0.*OpenStreetMap \(ODbL\)/);
+        assert.deepStrictEqual(F.sourcesOf([fond('ign_lidar').url(12, 2072, 1409), fond('ign_relief').url(12, 2072, 1409)]), ['ign_lidar', 'ign_relief'], 'LiDAR HD n’est pas pris pour le relief ombré');
+        for (const k of ['PDOK', 'David Rumsey', 'LINZ']) assert.ok(F.LINKS_ONLY.some(l => l.label.includes(k)), 'refusé avec sa raison : ' + k);
     });
 
     /* ═════════ 2. la carte du monde hors ligne ═════════ */
@@ -128,6 +182,43 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.match(await p.evaluate(() => window.LCNDA_APP.mapTileUrl('basemap_at', 12, 2072, 1409)), /^https:\/\/tile\.openstreetmap\.org\/12\/2072\/1409\.png$/, 'hors d’Autriche : OSM');
             assert.match(await p.evaluate(() => window.LCNDA_APP.mapTileUrl('satellite', 3, 4, 2)), /server\.arcgisonline\.com/, 'Esri marche encore pour qui l’a choisi');
         });
+        await t('fonds du monde : dans les menus, rangés par pays (Suisse, Norvège, Japon) et dans Espagne, États-Unis, France, couches', async () => {
+            const h = await menu('bw');
+            for (const k of Object.keys(MONDE)) assert.ok(h.includes(`value="${k}"`), k);
+            for (const c of ['Suisse — swisstopo (géodonnées gratuites)', 'Norvège — Kartverket (CC BY 4.0)', 'Japon — GSI (tuiles du GSI)']) assert.ok(h.includes(`— ${c} —`), c);
+            const inCat = (cat, k) => new RegExp(`<optgroup label="— ${cat} —">(?:(?!</optgroup>).)*value="${k}"`, 's').test(h);
+            assert.ok(inCat('Espagne \\(IGN España\\)', 'ign_es_base') && inCat('États-Unis \\(USGS\\)', 'usgs_imagery_topo'), 'dans les catégories de l’app');
+            assert.ok(inCat('Couches à superposer \\(mode Superposition\\)', 'ign_lidar') && inCat('Couches à superposer \\(mode Superposition\\)', 'usgs_hydro'));
+            assert.strictEqual(await p.evaluate(() => window.LCNDA_APP.mapTileUrl('kartverket_topo', 11, 1085, 592)), 'https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/11/592/1085.png');
+            assert.match(await p.evaluate(() => window.LCNDA_APP.mapTileUrl('gsi_std', 12, 2072, 1409)), /^https:\/\/tile\.openstreetmap\.org\//, 'hors du Japon : le fond de secours');
+        });
+        await t('choix du fond sur un téléphone (390 px) : les rubriques avec leur drapeau, les vignettes sur leur pays, rien ne dépasse', async () => {
+            // une fenêtre à part (son propre cache), sans Internet non plus : chaque tuile est notée et reçoit une petite image
+            const ctx2 = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true}), net2 = [];
+            await ctx2.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { net2.push(r.request().url()); return r.fulfill({status: 200, contentType: 'image/png', body: PNG}); });
+            const q = await ctx2.newPage(); q.on('pageerror', e => errs.push(e.message));
+            try {
+                await q.goto(base); await q.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.mapBackgroundSelectHtml, null, {timeout: 30000});
+                if (!(await q.evaluate(() => !!window.LCNDA_EXT?.fondsLibres))) await q.addScriptTag({url: base + 'assets/js/heritage-fonds-libres.js'});
+                await q.evaluate(() => { window.LCNDA_APP.state.mapMode = 'standard'; window.LCNDA_APP.setModule('carte'); });
+                await q.waitForSelector('#map-background + .ui-icf-host [data-icf=change]', {state: 'attached', timeout: 20000});
+                await q.evaluate(() => document.querySelector('#map-background + .ui-icf-host [data-icf=change]').scrollIntoView({block: 'center'}));
+                await q.click('#map-background + .ui-icf-host [data-icf=change]'); await q.waitForSelector('.ui-ig.is-bg', {timeout: 8000}); await sleep(600);
+                const g = await q.evaluate(() => { const pk = document.querySelector('.ui-ig.is-bg'), r = pk.getBoundingClientRect();
+                    // un élément qui dépasse l'écran sans être dans une bande qui défile (overflow-x auto/scroll)
+                    const scrolls = el => { for (let e = el.parentElement; e && e !== pk.parentElement; e = e.parentElement) { const o = getComputedStyle(e).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; };
+                    return {chips: [...pk.querySelectorAll('[data-ig-chip]')].map(b => b.textContent), left: r.left, right: r.right, sw: document.documentElement.scrollWidth,
+                        over: [...pk.querySelectorAll('.ui-ig-tile, [data-ig-chip]')].filter(el => { const b = el.getBoundingClientRect(); return b.width && (b.left < -1 || b.right > 391) && !scrolls(el); }).map(el => el.textContent),
+                        imgs: Object.fromEntries([...pk.querySelectorAll('.ui-ig-tile')].map(t => [t.title, t.querySelector('img')?.getAttribute('src') || ''])) }; });
+                for (const [flag, c] of [['🇨🇭', 'Suisse — swisstopo'], ['🇳🇴', 'Norvège — Kartverket'], ['🇯🇵', 'Japon — GSI']]) assert.ok(g.chips.some(x => x.startsWith(flag) && x.includes(c)), c + ' : ' + g.chips.join(' | '));
+                assert.ok(g.left >= 0 && g.right <= 390 && g.sw <= 390 && !g.over.length, JSON.stringify({l: g.left, r: g.right, sw: g.sw, over: g.over}));
+                const img = label => Object.entries(g.imgs).find(([t]) => t.startsWith(label))?.[1] || '';
+                assert.match(img('Carte standard du Japon'), /^https:\/\/cyberjapandata\.gsi\.go\.jp\/xyz\/std\/12\//, 'vignette sur Tokyo');
+                assert.match(img('Carte topographique de Norvège'), /^https:\/\/cache\.kartverket\.no\//, 'vignette sur Oslo');
+                assert.match(img('SWISSIMAGE'), /^https:\/\/wmts\.geo\.admin\.ch\/1\.0\.0\/ch\.swisstopo\.swissimage\//, 'vignette sur Berne');
+                assert.ok(net2.every(u => !/MAZAUD|LACOMBE|DURAND/i.test(decodeURIComponent(u))), 'aucun nom envoyé');
+            } finally { await ctx2.close(); }
+        });
         await t('Carte avec TopPlusOpen : les tuiles demandées au BKG, l’attribution exacte sur la carte (liens externes)', async () => {
             await setBg('topplus'); const n0 = net0.length; await openMap();
             assert.strictEqual(await p.$eval('#map-background', s => s.value), 'topplus');
@@ -194,7 +285,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         });
         await t('Paul DURAND (vivant) et les autres fiches : seules des tuiles de carte sont parties, sans aucun nom', async () => {
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 3; A.setModule('personnes'); }); await sleep(1500);
-            const bad = net0.filter(u => /MAZAUD|LACOMBE|DURAND|Lyon|Vienne/i.test(decodeURIComponent(u)) || !/(geopf\.fr\/wmts|geodatenzentrum\.de\/wmts_topplus_open|mapsneu\.wien\.gv\.at\/basemap|ign\.es\/wms|openrailwaymap\.org|gibs\.earthdata\.nasa\.gov|arcgisonline\.com\/ArcGIS\/rest\/services\/[\w/]+\/MapServer\/tile|openstreetmap\.(org|fr|de)\/|opentopomap\.org|wmts\.geo\.admin\.ch|mapseries-tilesets|nationalmap\.gov)/.test(u));
+            const bad = net0.filter(u => /MAZAUD|LACOMBE|DURAND|Lyon|Vienne/i.test(decodeURIComponent(u)) || !/(geopf\.fr\/wmts|geodatenzentrum\.de\/wmts_topplus_open|mapsneu\.wien\.gv\.at\/basemap|ign\.es\/wms|openrailwaymap\.org|gibs\.earthdata\.nasa\.gov|arcgisonline\.com\/ArcGIS\/rest\/services\/[\w/]+\/MapServer\/tile|openstreetmap\.(org|fr|de)\/|opentopomap\.org|wmts\.geo\.admin\.ch|mapseries-tilesets|nationalmap\.gov|cache\.kartverket\.no\/v1\/wmts|cyberjapandata\.gsi\.go\.jp\/xyz|geoserveis\.icgc\.cat\/servei)/.test(u));
             assert.deepStrictEqual(bad.filter(u => !/(fonts\.|cdn|jsdelivr|unpkg|wikimedia|wikipedia|wikidata)/.test(u)), []);
         });
         await t('aucune erreur JavaScript', async () => { assert.deepStrictEqual(errs, []); });

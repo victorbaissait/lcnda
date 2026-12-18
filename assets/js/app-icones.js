@@ -110,13 +110,14 @@
     const tileFor = (lat, lon, z) => { const n = 2 ** z, r = lat * Math.PI / 180; return [z, Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; };
     function mapThumb(bg) {
         const f = A().mapTileUrl; if (typeof f !== 'function') return '';
-        const m = REG.find(([re]) => re.test(bg)), [lat, lon, z] = m ? m.slice(1) : [48.6, 2.4, 8];
+        const xp = window.LCNDA_EXT?.mapBackgrounds?.[bg]?.preview; // 🌍 un fond des extensions donne lui-même où centrer sa vignette (heritage-fonds-libres.js)
+        const m = REG.find(([re]) => re.test(bg)), [lat, lon, z] = Array.isArray(xp) && xp.length === 3 ? xp : m ? m.slice(1) : [48.6, 2.4, 8];
         try { return f(bg, ...tileFor(lat, lon, z)) || ''; } catch (_) { return ''; }
     }
     const MAP_GROUP_ICONS = {standard: '🗺', historical: '📜', ign_fr: '🇫🇷', nls_gb: '🇬🇧', usgs: '🇺🇸', nasa: '🛰', ign_es: '🇪🇸'};
     SETS.mapbg = {what: 'fond', kind: 'bg', get title() { return i18n('Choisir un fond de carte'); },
         fromOption: (o, it) => { const m = it.l.match(/^(.*?)\s*\(([^)]+)\)\s*$/); return {...it, g: '', l: m ? m[1] : it.l, sub: m ? m[2] : '', k: it.l + ' ' + it.v.replace(/_/g, ' ') + (/(satellite|ortho|photo|landsat|modis|imagery)/i.test(it.l + it.v) ? ' satellite photo aérienne' : '') + (/(relief|topo|physique)/i.test(it.l) ? ' relief montagne' : ''), img: mapThumb(it.v)}; },
-        groupIcon: label => { const s = fold(label); return /histor/.test(s) ? '📜' : /ign/.test(s) && /france/.test(s) ? '🇫🇷' : /bretagne|nls/.test(s) ? '🇬🇧' : /usgs|etats/.test(s) ? '🇺🇸' : /nasa/.test(s) ? '🛰' : /espagne/.test(s) ? '🇪🇸' : '🗺'; }};
+        groupIcon: label => { const s = fold(label); return /histor/.test(s) ? '📜' : /ign/.test(s) && /france/.test(s) ? '🇫🇷' : /bretagne|nls/.test(s) ? '🇬🇧' : /usgs|etats/.test(s) ? '🇺🇸' : /nasa/.test(s) ? '🛰' : /espagne/.test(s) ? '🇪🇸' : /suisse|swisstopo/.test(s) ? '🇨🇭' : /norvege|kartverket/.test(s) ? '🇳🇴' : /japon|gsi/.test(s) ? '🇯🇵' : '🗺'; }};
     UI._mapGroupIcons = MAP_GROUP_ICONS;
     SETS.emoji = {what: 'icône', emoji: true, items: [], groups: []};
 
