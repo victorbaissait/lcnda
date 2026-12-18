@@ -183,7 +183,7 @@
 
     /* ═════════ Le contexte : de qui parle le trésor, qui est montré ═════════ */
     let openSeed = Math.floor(Math.random() * 1e9);
-    const isHidden = (p, ctx) => !!p && ctx.out && (p.living || p.priv);
+    const isHidden = (p, ctx) => !!p && ctx.out && (p.living || p.priv || p.sh); // sh : vivant probable, caché au partage (lib/tresors.php)
     /**
      * ctx : {T, tr, item, d, subject, place, scopeIds, out (partagé, imprimé, exporté, consultation : sans vivants ni confidentiels),
      *        edit (l'atelier : marques 🔒, {mots}), vars ({ } Variables), today (Date), seed, depth}
@@ -225,7 +225,7 @@
             default: ids = ctx.scopeIds;
         }
         let l = [...new Set(ids)].map(id => tr.byId.get(id)).filter(Boolean).filter(x => shown(ctx, x));
-        if (games) l = l.filter(x => !x.mem && !x.living && !x.priv); // 🕯 jamais dans un jeu (comme les jeux des Trésors) ; ni les vivants
+        if (games) l = l.filter(x => !x.mem && !x.living && !x.priv && !x.sh); // 🕯 jamais dans un jeu (comme les jeux des Trésors, H.play) ; ni les vivants, déclarés ou probables
         const placeIs = (id, v) => { if (!id) return false; const n = fold(tr.places[id]?.name || ''); const w = fold(v); return !!w && (n === w || n.startsWith(w + ' ') || n.startsWith(w + ',') || n.includes(w)); };
         arr(src.filters).forEach(f => {
             const v = String(f.v ?? '');
@@ -585,14 +585,16 @@
     /** 🔒 le filet : dans ce qui sort (partage, impression, export, consultation), les noms des vivants et des fiches confidentielles
      *  qui seraient venus d'un trésor de l'app posé tel quel deviennent « Personne vivante », leurs portraits disparaissent */
     function scrub(root, ctx) {
-        const hid = ctx.tr.people.filter(p => p.living || p.priv); if (!hid.length) return;
-        const names = [...new Set(hid.flatMap(p => [ctx.T.name(p), [p.first, p.last].filter(Boolean).join(' ')]).filter(n => n && n.length > 3))].sort((a, b) => b.length - a.length);
-        const re = names.length ? new RegExp(names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g') : null;
+        const hid = ctx.tr.people.filter(p => p.living || p.priv || p.sh); if (!hid.length) return;
+        const names = [...new Set(hid.flatMap(p => [ctx.T.name(p), [p.first, p.last].filter(Boolean).join(' '), [p.last, p.first].filter(Boolean).join(' ')]).filter(n => n && n.length > 3))].sort((a, b) => b.length - a.length); // « VALOMBRE Catherine » aussi
+        const re = names.length ? new RegExp(names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi') : null;
         const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
         if (re) nodes.forEach(n => { if (re.test(n.nodeValue)) { re.lastIndex = 0; n.nodeValue = n.nodeValue.replace(re, i18n('Personne vivante')); } re.lastIndex = 0; });
+        // les attributs aussi (alt, title, aria-label, data-… d'un trésor de l'app posé tel quel) : ils partent dans l'export HTML
+        if (re) root.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => { if (a.name === 'src' || a.name === 'href' || a.name === 'class' || a.name === 'style') return; re.lastIndex = 0; if (re.test(a.value)) { re.lastIndex = 0; el.setAttribute(a.name, a.value.replace(re, i18n('Personne vivante'))); } re.lastIndex = 0; }));
         const pics = new Set(hid.map(p => p.portrait).filter(Boolean).map(f => `media/${encodeURIComponent(f)}`));
         root.querySelectorAll('img').forEach(img => { if (pics.has(img.getAttribute('src'))) img.remove(); });
-        root.querySelectorAll('[data-h-person]').forEach(b => { const q = ctx.tr.byId.get(Number(b.dataset.hPerson)); if (q && (q.living || q.priv)) b.replaceWith(document.createTextNode(i18n('Personne vivante'))); });
+        root.querySelectorAll('[data-h-person]').forEach(b => { const q = ctx.tr.byId.get(Number(b.dataset.hPerson)); if (q && (q.living || q.priv || q.sh)) b.replaceWith(document.createTextNode(i18n('Personne vivante'))); });
     }
     /** dessiner un trésor dans un élément ; o : {subjectId, out, edit, vars, sel, seed, noHead} → ctx */
     async function renderInto(host, item, o = {}) {

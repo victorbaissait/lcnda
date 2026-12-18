@@ -10,7 +10,11 @@
  *    🕘 versions (« ↺ Revenir » ; rien ne se perd).
  *  - 🔗 Partager, 🖨 imprimer (format, une page par morceau long, quiz cachés avec les réponses à la fin), ⤓ HTML / PNG, 📐 mise en page.
  *  🔒 Ce qui sort (impression, export, lien, consultation) : jamais de vivants ni de fiches confidentielles (ext.tresorMes, out).
- * API : LCNDA_EXT.tresorMesAtelier = {start, open, route, createFrom, share, exportHtml, exportPng, exportFile, importFile, toLayout, RECIPES, DECOMP}
+ *  - 🧩 « Piocher des morceaux… » (famille « ✨ Un morceau d'un autre trésor ») : on ouvre un de ses trésors ou un trésor de l'app
+ *    refait en morceaux (DECOMP), on coche des morceaux, on en ouvre un autre, on coche encore ; « Ajouter N morceaux » pose des
+ *    COPIES (nouveaux numéros) après le morceau choisi, un seul « ↶ Annuler » pour tout ; chaque copie garde ses réglages, se change
+ *    seule, et « Ce morceau » dit d'où elle vient (« venu de : … »). Les trésors d'où on pioche ne bougent pas.
+ * API : LCNDA_EXT.tresorMesAtelier = {start, open, route, createFrom, share, exportHtml, exportPng, exportFile, importFile, toLayout, RECIPES, DECOMP, pickPieces}
  */
 (() => {
     'use strict';
@@ -181,7 +185,7 @@
             Object.entries(K).filter(([k, v]) => v.fam === fam && k !== 'mybloc' && k !== 'mine').forEach(([k, v]) => l.push({add: k, icon: v.icon, label: i18n(v.label)}));
             arr(M().LIB_FEATURES[fam]).filter(([k]) => has(k)).forEach(([k, icn, lab]) => l.push({add: 'feature', icon: icn, label: i18n(lab), opts: {key: k}, title: i18n(lab)}));
             if (fam === 'blocs') { const defs = ext.mesBlocs?.defs?.() || []; defs.forEach(d => l.push({add: 'mybloc', icon: d.icon || '⭐', label: d.name, opts: {def: d.id}, title: d.name})); if (!defs.length) l.push({add: 'mybloc', icon: '⭐', label: i18n('Un de mes blocs')}); }
-            if (fam === 'autre') M().list().filter(x => x.id !== S.item.id).forEach(x => l.push({add: 'mine', icon: x.icon, label: x.name, opts: {id: x.id}, title: x.name}));
+            if (fam === 'autre') { l.unshift({pick: true, icon: '🧩', label: i18n('Piocher des morceaux…')}); M().list().filter(x => x.id !== S.item.id).forEach(x => l.push({add: 'mine', icon: x.icon, label: x.name, opts: {id: x.id}, title: x.name})); }
             out.push([fam, ic, i18n(label), l]);
         });
         return out;
@@ -190,7 +194,7 @@
         const box = S.root.querySelector('[data-tm-libbody]'), q = fold(S.root.querySelector('[data-tm-lfind]')?.value || '');
         if (ext.mesBlocs && !ext.mesBlocs.loaded()) ext.mesBlocs.load().then(() => S?.root?.isConnected && drawLib()).catch(() => {});
         box.innerHTML = libItems().map(([fam, ic, label, l]) => { const v = l.filter(x => !q || fold(x.label).includes(q) || fold(label).includes(q)); if (!v.length) return '';
-            return `<details open data-tm-fam="${fam}"><summary>${esc(ic)} ${esc(label)}</summary><div class="tm-pieces">${v.map(x => `<button type="button" class="tm-piece" draggable="true" data-tm-add="${esc(x.add)}"${x.opts ? ` data-tm-opts="${esc(JSON.stringify(x.opts))}"` : ''}${x.title ? ` data-tm-ptitle="${esc(x.title)}"` : ''}><b aria-hidden="true">${esc(x.icon)}</b>${esc(x.label)}</button>`).join('')}</div></details>`; }).join('') || `<p class="tm-muted tm-pad">${esc(i18n('Aucun morceau ne correspond.'))}</p>`;
+            return `<details open data-tm-fam="${fam}"><summary>${esc(ic)} ${esc(label)}</summary><div class="tm-pieces">${v.map(x => `<button type="button" class="tm-piece" ${x.pick ? `data-tm-pickfrom title="${esc(i18n('Des copies de morceaux pris dans un ou plusieurs trésors'))}"` : `draggable="true" data-tm-add="${esc(x.add)}"`}${x.opts ? ` data-tm-opts="${esc(JSON.stringify(x.opts))}"` : ''}${x.title ? ` data-tm-ptitle="${esc(x.title)}"` : ''}><b aria-hidden="true">${esc(x.icon)}</b>${esc(x.label)}</button>`).join('')}</div></details>`; }).join('') || `<p class="tm-muted tm-pad">${esc(i18n('Aucun morceau ne correspond.'))}</p>`;
     }
 
     /* ── l'aperçu ── */
@@ -260,6 +264,97 @@
             A().undoToast?.(i18n('« {what} » effacé.', {what: p.title || M().kindLabel(p.kind)}), {undo: () => { if (S !== mine || !mine.root.isConnected) return; S.fut = []; S.hist.push(snap()); S.label = i18n('↶ Remis'); restore(before); }});
         }
     }
+    /* ── 🧩 Piocher des morceaux… (dans plusieurs trésors d'un coup) ──
+     * Les trésors où piocher : mes trésors (sauf celui-ci) et les trésors de l'app qui se refont en morceaux (DECOMP).
+     * Ce sont des trésors de CETTE base : les numéros de personnes, lieux, médias des morceaux sont gardés tels quels (l'export, lui,
+     * les retire toujours : shapeOnly). L'aperçu est dessiné comme pour un partage (out : ni vivants ni fiches confidentielles). */
+    function pickSources() {
+        const box = k => !!M().KINDS[k]?.box, me = S.item.id;
+        const keep = p => !(p.kind === 'mine' && Number(p.opts?.id) === me); // un morceau « un de mes trésors » qui serait ce trésor-ci : jamais
+        const prep = l => arr(l).filter(p => M().KINDS[p?.kind] && keep(p)).map(p => (box(p.kind) ? {...p, children: arr(p.children).filter(c => M().KINDS[c?.kind] && !box(c.kind) && keep(c))} : p));
+        return [
+            ...M().list().filter(x => x.id !== me && arr(x.data.pieces).length).map(x => ({id: 'mine:' + x.id, icon: x.icon || '🪄', title: x.name, sub: i18n('Mon trésor · {n} morceaux', {n: arr(x.data.pieces).length}), item: x, make: () => prep(clone(x.data.pieces))})),
+            ...(ext.tresorFeatures || []).filter(f => !f.mine && DECOMP[f.key]).map(f => ({id: 'app:' + f.key, icon: f.icon, title: i18n(f.title), sub: i18n('Trésor de l’app · refait en morceaux'), make: () => prep(tidy(DECOMP[f.key]()))})),
+        ];
+    }
+    async function pickPieces() {
+        if (RO() || !S || !ext.openDialog) return;
+        await M().ready();
+        const mine = S, srcs = pickSources(), cache = new Map(), picked = []; // picked : [{src, piece}] dans l'ordre où on les coche
+        if (!srcs.length) { toast(i18n('Aucun autre trésor où piocher pour l’instant.'), 'error'); return; }
+        let openId = '', dlg = null, drawN = 0;
+        const MAXP = 40, keyOf = (src, p) => `${src.id}|${p.id}`;
+        const piecesOf = src => { if (!cache.has(src.id)) cache.set(src.id, src.make()); return cache.get(src.id); };
+        const pTitle = p => p.title || `${M().KINDS[p.kind].icon} ${M().kindLabel(p.kind)}`;
+        const body = `<div class="tm-pk" data-tm-pk>
+            <div class="tm-pk-srcs"><input type="search" data-tm-pkfind placeholder="${esc(i18n('Chercher un trésor…'))}" aria-label="${esc(i18n('Chercher un trésor'))}" autocomplete="off">
+              <div class="tm-pk-srclist">${srcs.map(x => `<button type="button" class="tm-pk-src" data-tm-pksrc="${esc(x.id)}" data-w="${esc(fold(x.title))}" aria-pressed="false"><span class="tm-pk-ic" aria-hidden="true">${esc(x.icon)}</span><span class="tm-pk-st"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span><span class="tm-pk-cnt" data-tm-pkcnt="${esc(x.id)}"></span></button>`).join('')}</div></div>
+            <div class="tm-pk-pieces" data-tm-pkpieces><p class="tm-muted">${esc(i18n('Ouvre un trésor pour voir ses morceaux, coche ceux que tu veux, puis ouvre-en un autre : tu peux piocher dans plusieurs trésors d’un coup.'))}</p></div>
+            <div class="tm-pk-basket"><b>${esc(i18n('Tes morceaux'))}</b> <span data-tm-pkn></span><div class="tm-row" data-tm-pkbasket></div></div>
+            <p class="tm-muted tm-small">🔒 ${esc(i18n('Ce sont des copies : les trésors d’où tu pioches ne changent pas. Les personnes vivantes et les fiches confidentielles ne se montrent jamais quand le trésor est partagé ou imprimé.'))}</p></div>`;
+        const paintBasket = () => {
+            if (!dlg) return;
+            dlg.querySelector('[data-tm-pkn]').textContent = picked.length ? `(${picked.length})` : '';
+            dlg.querySelector('[data-tm-pkbasket]').innerHTML = picked.length ? picked.map(x => `<span class="tm-pill">${esc(x.src.icon)} ${esc(pTitle(x.piece))} <button type="button" data-tm-pkun="${esc(keyOf(x.src, x.piece))}" aria-label="${esc(i18n('Retirer'))}">✕</button></span>`).join('') : `<span class="tm-muted">${esc(i18n('Rien de choisi pour l’instant.'))}</span>`;
+            srcs.forEach(x => { const n = picked.filter(y => y.src === x).length, c = dlg.querySelector(`[data-tm-pkcnt="${CSS.escape(x.id)}"]`); if (c) c.textContent = n ? `✓ ${n}` : ''; });
+            dlg.querySelectorAll('[data-tm-pkp]').forEach(c => { c.checked = picked.some(y => keyOf(y.src, y.piece) === c.dataset.tmPkp); });
+            const sub = dlg.querySelector('[type=submit]'); if (sub) sub.textContent = picked.length > 1 ? i18n('Ajouter {n} morceaux', {n: picked.length}) : picked.length ? i18n('Ajouter un morceau') : i18n('Ajouter les morceaux');
+        };
+        async function openSrc(id) {
+            const src = srcs.find(x => x.id === id); if (!src || !dlg) return; openId = id; const n = ++drawN;
+            dlg.querySelectorAll('[data-tm-pksrc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tmPksrc === id)));
+            const ps = piecesOf(src), box = dlg.querySelector('[data-tm-pkpieces]');
+            box.innerHTML = `<h4 class="tm-pk-h">${esc(src.icon)} ${esc(src.title)}</h4>` + (ps.length ? ps.map(p => `<div class="tm-pk-row"><label class="tm-pk-lab"><input type="checkbox" data-tm-pkp="${esc(keyOf(src, p))}"> <span class="tm-pk-ic" aria-hidden="true">${esc(M().KINDS[p.kind].icon)}</span><span class="tm-pk-st"><b>${esc(pTitle(p))}</b><small>${esc(M().kindLabel(p.kind))}${arr(p.children).length ? ` · ${esc(i18n('{n} morceaux dedans', {n: p.children.length}))}` : ''}</small></span></label><div class="tm-pk-prev" data-tm-pkprev="${esc(p.id)}" inert aria-hidden="true">…</div></div>`).join('') : `<p class="tm-muted">${esc(i18n('Ce trésor n’a encore aucun morceau.'))}</p>`);
+            paintBasket();
+            for (const p of ps) { // un petit aperçu de chaque morceau, l'un après l'autre (avec la base, sans vivants ni fiches confidentielles)
+                if (n !== drawN || !dlg?.isConnected) return;
+                const tmp = document.createElement('div');
+                try { await M().renderInto(tmp, {id: src.item?.id || 0, name: src.title, icon: src.icon, data: {...(src.item ? src.item.data : M().blank()), pieces: [p]}}, {out: true, noHead: true}); } catch (_) { tmp.textContent = ''; }
+                const el = n === drawN && dlg?.isConnected && dlg.querySelector(`[data-tm-pkprev="${CSS.escape(p.id)}"]`); if (el) el.replaceChildren(...tmp.childNodes);
+            }
+        }
+        dlg = ext.openDialog({eyebrow: i18n('CRÉER SON TRÉSOR'), title: i18n('🧩 Piocher des morceaux dans d’autres trésors'), wide: true, body, submitLabel: i18n('Ajouter les morceaux'),
+            onOpen: d => {
+                dlg = d; d.classList.add('tm-pkdialog');
+                d.addEventListener('click', e => {
+                    const b = e.target.closest('[data-tm-pksrc]'); if (b) { openSrc(b.dataset.tmPksrc); return; }
+                    const u = e.target.closest('[data-tm-pkun]'); if (u) { const i = picked.findIndex(y => keyOf(y.src, y.piece) === u.dataset.tmPkun); if (i >= 0) picked.splice(i, 1); paintBasket(); }
+                });
+                d.addEventListener('change', e => {
+                    const c = e.target.closest('[data-tm-pkp]'); if (!c) return;
+                    const src = srcs.find(x => x.id === openId), p = src && piecesOf(src).find(q => keyOf(src, q) === c.dataset.tmPkp); if (!p) return;
+                    const i = picked.findIndex(y => keyOf(y.src, y.piece) === c.dataset.tmPkp);
+                    if (c.checked && i < 0) { if (picked.length >= MAXP) { c.checked = false; toast(i18n('{n} morceaux au plus d’un coup.', {n: MAXP}), 'error'); return; } picked.push({src, piece: p}); }
+                    if (!c.checked && i >= 0) picked.splice(i, 1);
+                    paintBasket();
+                });
+                d.querySelector('[data-tm-pkfind]').addEventListener('input', e => { const w = fold(e.target.value).split(/\s+/).filter(Boolean); d.querySelectorAll('[data-tm-pksrc]').forEach(b => { b.hidden = !w.every(x => b.dataset.w.includes(x)); }); });
+                paintBasket(); setTimeout(() => d.querySelector('[data-tm-pkfind]')?.focus(), 30);
+            },
+            onSubmit: () => {
+                if (!picked.length) { toast(i18n('Coche au moins un morceau.'), 'error'); return false; }
+                if (S !== mine || !mine.root?.isConnected) return true;
+                insertPicked(picked); return true;
+            }});
+        if (dlg && !dlg.classList.contains('tm-pkdialog')) dlg.classList.add('tm-pkdialog');
+    }
+    /** pose les copies (nouveaux numéros) après le morceau choisi, en un seul changement (un seul ↶) */
+    function insertPicked(list) {
+        if (RO() || !S || !list.length) return [];
+        const re = x => { x.id = M().uid(); arr(x.children).forEach(re); };
+        const copies = list.map(({src, piece: p}) => { const c = clone(p); re(c); c.from = {k: src.id, t: `${src.icon} ${src.title}`.slice(0, 140)}; return c; });
+        const hasBox = copies.some(c => M().KINDS[c.kind]?.box), n = copies.length, before = snap();
+        change(n > 1 ? i18n('Ajouté {n} morceaux pris dans d’autres trésors', {n}) : i18n('Ajouté un morceau pris dans un autre trésor'), it => {
+            const s = S.sel && piece(S.sel); let w = s ? where(s.id) : null;
+            if (w && w[0] !== it.data.pieces && hasBox) { const top = it.data.pieces.findIndex(q => M().findPiece([q], s.id)); w = top >= 0 ? [it.data.pieces, top] : null; } // une boîte ne va pas dans une boîte
+            if (w) w[0].splice(w[1] + 1, 0, ...copies); else it.data.pieces.push(...copies);
+        }, {panel: false});
+        S.sel = copies[0].id; S.rtab = 'piece'; drawPreview.scroll = true; drawPanel(); drawPreview();
+        if (S.root.querySelector('[data-tm-ed]').dataset.tab === 'lib') setTab('prev');
+        const mine = S;
+        A().undoToast?.(n > 1 ? i18n('🧩 {n} morceaux ajoutés (des copies).', {n}) : i18n('🧩 Un morceau ajouté (une copie).'), {undo: () => { if (S !== mine || !mine.root.isConnected) return; S.fut = []; S.hist.push(snap()); S.label = i18n('↶ Remis'); restore(before); }});
+        return copies.map(c => c.id);
+    }
     function moveBefore(id, beforeId, into = '') {
         if (id === beforeId || id === into) return; const w = where(id); if (!w) return; const p = w[0][w[1]];
         if (into && M().findPiece([p], into)) return; if (beforeId && M().findPiece([p], beforeId)) return;
@@ -318,7 +413,8 @@
     function pieceHtml(p) {
         const K = M().KINDS[p.kind], src = p.src || {}, sh = p.show || {}, st = p.style || {};
         const head = `<div class="tm-phead"><b>${esc(K.icon)} ${esc(M().kindLabel(p.kind))}</b>${K.src ? `<button type="button" class="button small secondary" data-tm-convert>${esc(i18n('⇄ Changer en…'))}</button>` : ''}</div>`;
-        const title = fld('Titre du morceau', `<input type="text" data-tm-title value="${esc(p.title || '')}" maxlength="120">`) + ck('data-tm-hidetitle', 'Cacher le titre', p.hideTitle);
+        const from = p.from?.t ? `<p class="tm-from">🧩 ${esc(i18n('venu de : {name}', {name: p.from.t}))}</p>` : ''; // 🧩 une copie piochée dans un autre trésor
+        const title = from + fld('Titre du morceau', `<input type="text" data-tm-title value="${esc(p.title || '')}" maxlength="120">`) + ck('data-tm-hidetitle', 'Cacher le titre', p.hideTitle);
         const opts = optsHtml(p);
         const fl = arr(src.filters).map((f, i) => { const def = M().FILTERS.find(x => x[0] === f.k) || ['', '•', f.k]; return `<span class="tm-pill">${esc(def[1])} ${esc(i18n(def[2]))}${f.v !== undefined && f.v !== '' ? ` ${esc(f.k === 'gender' ? i18n(f.v === 'male' ? 'homme' : 'femme') : f.v)}` : ''} <button type="button" data-tm-unfilter="${i}" aria-label="${esc(i18n('Retirer ce filtre'))}">✕</button></span>`; }).join('');
         const data = K.src ? sect('🗂', 'D’où viennent les noms', fld('Qui', sel('data-tm-src="who"', M().WHO, src.who || 'scope')) + (['anc', 'desc'].includes(src.who) ? fld('Jusqu’à combien de générations', `<input type="number" min="1" max="40" data-tm-src="gens" value="${esc(src.gens || '')}" placeholder="${esc(i18n('toutes'))}">`) : '')
@@ -370,6 +466,7 @@
         const upd = (label, fn, o) => change(label, fn, o);
         root.addEventListener('click', async e => {
             const t = e.target;
+            if (t.closest('[data-tm-pickfrom]')) { pickPieces(); return; }
             const add = t.closest('[data-tm-add]'); if (add) { addPiece(add.dataset.tmAdd, add.dataset.tmOpts ? JSON.parse(add.dataset.tmOpts) : null, null, add.dataset.tmPtitle || ''); return; }
             const tool = t.closest('[data-tm-up], [data-tm-down], [data-tm-dup], [data-tm-del]');
             if (tool) { e.stopPropagation(); const id = tool.closest('[data-tm-p]').dataset.tmP; act(tool.hasAttribute('data-tm-up') ? 'up' : tool.hasAttribute('data-tm-down') ? 'down' : tool.hasAttribute('data-tm-dup') ? 'dup' : 'del', id); return; }
@@ -670,5 +767,5 @@
             }, onSubmit: () => true});
     }
 
-    ext.tresorMesAtelier = {start, open, route, createFrom, share, exportHtml, exportPng, exportFile, importFile, toLayout, doPrint, outNode, RECIPES, DECOMP, begin, draftFrom, state: () => S, flush};
+    ext.tresorMesAtelier = {start, open, route, createFrom, share, exportHtml, exportPng, exportFile, importFile, toLayout, doPrint, outNode, RECIPES, DECOMP, begin, draftFrom, state: () => S, flush, pickPieces};
 })();

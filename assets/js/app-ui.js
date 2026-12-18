@@ -273,6 +273,8 @@
         const list = (items || []).filter(it => it !== undefined && it !== false);
         const plain = [], danger = []; list.forEach(it => (it && it !== '-' && it.danger ? danger : plain).push(it));
         let rows = [...plain, ...(danger.length && plain.some(x => x && x !== '-') ? ['-'] : []), ...danger].filter((it, i, arr) => !((it === '-' || it === null) && (i === 0 || i === arr.length - 1 || arr[i - 1] === '-' || arr[i - 1] === null)));
+        // 🔗 « Aller vers… » dans le ⋯ d'une liste (app-aller-vers.js), posée avant le rangement : elle se range et se cache comme les autres
+        try { if (UI.allerVers?.rows && reorder !== false) rows = UI.allerVers.rows(rows, {anchor, id}); } catch (err) { console.warn(err); }
         // ⚙ le menu à la carte (app-menus.js) : l'ordre et les lignes masquées gardés pour ce menu, puis « ⚙ Réorganiser ce menu… » au bout
         try { if (UI.menus?.apply) rows = UI.menus.apply(rows, {id, title, reorder}); } catch (err) { console.warn(err); }
         const keysHtml = k => (k ? `<span class="ui-actmenu-k">${A().keys ? A().keys.html(k) : esc(k)}</span>` : '');

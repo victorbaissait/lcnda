@@ -1,0 +1,76 @@
+/* 🌈 Dégradé derrière le motif (✏️ Nouveau fond, app-fond-degrade.js) et 📑 fonds par onglet (app-fond.js)
+ * Maquette validée : docs/design/fond-degrade.html — traits noirs nets, coins carrés, ombre bleue décalée, mode sombre. */
+
+/* ── posé dans la page ── */
+:root[data-lc-grad] .workspace { background-attachment: var(--lc-bg-att, scroll); background-blend-mode: var(--lc-bg-blend, normal); }
+/* « Dans chaque carte » : un voile plus léger dans les blocs, par-dessus leur propre couleur (le texte reste lisible) */
+:root[data-lc-grad="cartes"] .workspace .card { background-image: var(--lc-grad-card); }
+/* 🗺 la Carte : autour de la carte (barre d'outils, filtres), jamais sur la carte elle-même (#map-stage, ses tuiles) */
+:root[data-lc-grad][data-page-ouverte="carte"] .map-layout > .tool-strip,
+:root[data-lc-grad][data-page-ouverte="carte"] .map-layout > .map-filter-panel { background-image: var(--lc-grad-img); background-attachment: scroll; }
+:root[data-lc-grad][data-page-ouverte="carte"] .map-layout > .map-stage { background-blend-mode: normal; }
+@media print { :root[data-lc-grad] .workspace .card, :root[data-lc-grad] .map-layout > .tool-strip { background-image: none !important; } }
+
+/* ── l'éditeur ── */
+.lcf-dlg:has(.lgd) { width: var(--modal-m); } /* l'éditeur avec le dégradé : un peu plus large (deux colonnes lisibles) */
+.lgd { width: 100%; box-sizing: border-box; margin-top: 18px; border: 2px solid var(--ink); box-shadow: 5px 5px 0 rgba(5, 93, 255, .34); padding: 14px 16px; background: var(--card-bg, #fff); color: var(--ink); min-width: 0; font-size: 13.5px; }
+.lgd-h { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.lgd-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 2px solid var(--ink); margin-top: 10px; }
+.lgd-seg.is-2 { grid-template-columns: 1fr 1fr; margin-bottom: 6px; }
+.lgd-seg button { font: inherit; font-weight: 700; font-size: 13.5px; padding: 8px 4px; border: 0; border-radius: 0; background: var(--card-bg, #fff); color: var(--ink); cursor: pointer; min-height: 44px; min-width: 0; overflow-wrap: anywhere; }
+.lgd-seg button + button { border-left: 2px solid var(--ink); }
+.lgd-seg button.is-on { background: var(--blue); color: var(--on-blue, #fff); }
+.lgd-seg button:focus-visible, .lgd-stop:focus-visible, .lgd-pl button:focus-visible, .lgd-adv summary:focus-visible, .lgd-radio input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.lgd-pro { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+.lgd-body[hidden] { display: none; }
+.lgd-barwrap { margin: 14px 22px 0; position: relative; padding-bottom: 46px; } /* les poignées (44 px) aux deux bouts restent dans le cadre */
+.lgd-bar { height: 34px; border: 2px solid var(--ink); position: relative; cursor: copy; background-image: linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%), linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%); background-size: 12px 12px; background-position: 0 0, 6px 6px; background-color: #fff; }
+.lgd-bar i { position: absolute; inset: 0; pointer-events: none; }
+.lgd-stops { position: absolute; left: 0; right: 0; top: 34px; height: 46px; }
+.lgd-stop { position: absolute; top: 0; width: 44px; height: 44px; transform: translateX(-50%); cursor: grab; touch-action: none; display: grid; justify-items: center; align-content: start; }
+.lgd-stop::before { content: ""; width: 0; height: 0; border: 6px solid transparent; border-bottom-color: var(--ink); margin-top: 2px; }
+.lgd-stop b { display: block; width: 22px; height: 20px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 rgba(5, 93, 255, .34); }
+.lgd-stop.is-sel b { outline: 3px solid var(--blue); outline-offset: 1px; }
+.lgd-stopedit, .lgd-row, .lgd-btns { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: flex-end; margin-top: 8px; }
+.lgd-f { display: grid; gap: 3px; flex: 1 1 110px; min-width: 0; font-weight: 600; }
+.lgd-f[hidden] { display: none; }
+.lgd-f input[type="number"], .lgd-f select { width: 100%; min-height: 44px; border: 2px solid var(--ink); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink); font: inherit; padding: 4px 8px; box-sizing: border-box; }
+.lgd-f input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--blue); }
+.lgd-stopedit .button, .lgd-btns .button { min-height: 44px; border-radius: 0; }
+.lgd-del { min-width: 44px; }
+.lgd-msg { min-height: 1.2em; margin: 4px 0 0; font-weight: 700; font-size: 12.5px; }
+.lgd-k { font-weight: 800; margin-top: 14px; }
+.lgd-presets { display: grid; gap: 10px; margin-top: 6px; }
+.lgd-pgl { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.lgd-pl { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.lgd-pl button { display: grid; gap: 3px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; min-width: 0; font: inherit; }
+.lgd-pl button i { display: block; height: 40px; border: 2px solid var(--ink); background-color: #fff; }
+.lgd-pl button span { font-size: 11.5px; line-height: 1.2; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+.lgd-pl button:hover i { box-shadow: 3px 3px 0 rgba(5, 93, 255, .34); }
+.lgd-adv { margin-top: 12px; }
+.lgd-adv summary { cursor: pointer; font-weight: 800; min-height: 44px; display: flex; align-items: center; gap: 6px; list-style: none; }
+.lgd-adv summary::-webkit-details-marker { display: none; }
+.lgd-adv[open] summary span { display: inline-block; transform: rotate(90deg); }
+.lgd-force { margin-top: 12px; }
+[data-mk-pv-ws].is-picking { cursor: crosshair; outline: 3px dashed var(--blue); outline-offset: -3px; }
+.lcf-mk-mini .lcf-c { background-image: var(--lgd-card, none); }
+
+/* ── « Où l'appliquer » et « Fonds par onglet » ── */
+.lgd-scope { margin: 10px 0 12px; }
+.lgd-scope[hidden] { display: none; }
+.lcf-mk-scope { padding: 0 20px; margin-top: 12px; }
+.lgd-scoperow { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; border: 2px solid var(--ink); box-shadow: 4px 4px 0 rgba(5, 93, 255, .28); padding: 6px 10px; background: var(--card-bg, #fff); }
+.lgd-radio { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.lgd-radio input { width: 20px; height: 20px; accent-color: var(--blue); margin: 0; }
+.lgd-scoperow select { min-height: 44px; border: 2px solid var(--ink); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink); font: inherit; max-width: 100%; min-width: 0; flex: 1 1 140px; }
+.lgd-tabs { margin-top: 14px; }
+.lgd-tablist { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.lgd-tablist li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; border: 1.5px solid var(--ink); padding: 4px 8px; }
+.lgd-tablist li .button { margin-left: auto; min-height: 44px; border-radius: 0; }
+.lgd-tabnone { margin: 6px 0 0; }
+
+:root[data-theme="dark"] .lgd { box-shadow: 5px 5px 0 rgba(77, 159, 255, .25); }
+:root[data-theme="dark"] .lgd-scoperow { box-shadow: 4px 4px 0 rgba(77, 159, 255, .2); }
+:root[data-theme="dark"] .lgd-bar, :root[data-theme="dark"] .lgd-pl button i { background-color: #2a2a2a; }
+@media (max-width: 480px) { .lgd { padding: 12px 10px; } .lgd-row .lgd-f { flex-basis: 100%; } .lgd-seg button { font-size: 12.5px; } .lcf-mk-scope { padding: 0 12px; } }
+@media (prefers-reduced-motion: reduce) { .lgd *, .lgd-scope * { transition: none !important; animation: none !important; } }

@@ -312,3 +312,31 @@
 .tm-at, .tm-manage { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .tm-at > *, .tm-ed > *, .tm-two > * { min-width: 0; }
 .tm-top .tm-grp { min-width: 0; }
+
+/* ── 🧩 Piocher des morceaux… (heritage-tresors-mes-atelier.js : pickPieces) ── */
+.tm-from { margin: 0 0 8px; padding: 4px 8px; border: 2px solid var(--ink); background: var(--blue-soft, #eef4ff); color: var(--ink); font-size: 12px; overflow-wrap: anywhere; }
+.tm-pk { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.tm-pk-srcs { display: grid; gap: 6px; min-width: 0; }
+.tm-pk-srcs > input[type="search"] { width: 100%; box-sizing: border-box; }
+.tm-pk-srclist { display: grid; gap: 4px; max-height: min(52vh, 460px); overflow: auto; }
+.tm-pk-src { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 6px; width: 100%; padding: 6px 8px; border: 2px solid var(--ink); background: var(--card-bg); color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.tm-pk-src[hidden] { display: none; }
+.tm-pk-src[aria-pressed="true"] { box-shadow: 3px 3px 0 var(--blue); border-color: var(--blue); }
+.tm-pk-src:hover, .tm-pk-src:focus-visible { box-shadow: 3px 3px 0 var(--blue); outline: none; }
+.tm-pk-ic { font-size: 18px; line-height: 1; }
+.tm-pk-st { display: grid; gap: 1px; min-width: 0; }
+.tm-pk-st b { overflow-wrap: anywhere; }
+.tm-pk-st small { color: var(--muted); font-size: 11px; }
+.tm-pk-cnt { font-size: 12px; font-weight: 800; color: var(--blue); }
+.tm-pk-pieces { display: grid; gap: 8px; min-width: 0; max-height: min(52vh, 460px); overflow: auto; padding-right: 4px; }
+.tm-pk-h { margin: 0; font-size: 15px; }
+.tm-pk-row { display: grid; gap: 4px; padding: 6px; border: 2px solid var(--ink); background: var(--card-bg); }
+.tm-pk-lab { display: grid; grid-template-columns: auto 26px minmax(0, 1fr); align-items: center; gap: 6px; cursor: pointer; }
+.tm-pk-prev { max-height: 120px; overflow: hidden; font-size: 11px; pointer-events: none; border-top: 1px dashed var(--line-color); padding-top: 4px; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
+.tm-pk-prev .tm-blk { margin: 0; box-shadow: none; }
+.tm-pk-basket { grid-column: 1 / -1; display: grid; gap: 6px; padding: 8px; border: 2px solid var(--ink); background: var(--soft-bg, #eef0f4); box-shadow: 3px 3px 0 var(--blue); }
+.tm-pk ~ .tm-small, .tm-pk > .tm-small { grid-column: 1 / -1; }
+@media (max-width: 720px) {
+    .tm-pk { grid-template-columns: minmax(0, 1fr); }
+    .tm-pk-srclist { max-height: 220px; }
+}

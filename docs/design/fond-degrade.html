@@ -1,0 +1,172 @@
+<title>Fond en dégradé</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Maquette de l'éditeur « Nouveau fond » d'une application de généalogie, avec un dégradé à plusieurs couleurs réglable : type linéaire, radial ou conique, angle, points de couleur déplaçables, modèles tout prêts et aperçu en direct. Style à bordures noires nettes et ombre bleue décalée.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#15171c);--card:light-dark(#fff,#1e2128);--ink:light-dark(#111,#eef0f4);--mute:light-dark(#5b6070,#a4abba);--line:light-dark(#111,#d9dde6);--sh:light-dark(#c9d6ff,#2b47b8);--blue:#1463ff;--soft:light-dark(#eaf0ff,#1d2a4d);--hair:light-dark(#dcdfe6,#363b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1100px;margin:auto;padding-block:24px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.dlg{background:var(--card);border:3px solid var(--line);box-shadow:10px 10px 0 var(--sh)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 22px;border-bottom:3px solid var(--line)}
+.eb{color:var(--blue);font-weight:700;font-size:14px;letter-spacing:.06em}
+h1{margin:2px 0 0;font-size:32px;line-height:1.1}
+.x{width:44px;height:44px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;box-shadow:3px 3px 0 var(--sh)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:22px}
+@media(max-width:760px){.body{grid-template-columns:1fr}}
+.tile{aspect-ratio:1;border:3px solid var(--line);background-image:linear-gradient(#c9d6ff 1px,transparent 1px),linear-gradient(90deg,#c9d6ff 1px,transparent 1px);background-size:9% 9%;background-color:light-dark(#fbfbfd,#23262e)}
+.small{color:var(--mute);font-size:14px;margin:6px 0 0}
+label{display:block;font-weight:600;margin-top:12px}
+select,input[type=text],input[type=number]{font:inherit;font-size:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 8px;width:100%}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+.sec{border:2px solid var(--line);box-shadow:5px 5px 0 var(--sh);margin-top:18px;padding:14px 16px;position:relative}
+.sec h2{margin:0;font-size:19px;display:flex;align-items:center;gap:8px}
+.new{font-size:12px;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:0 7px;font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--line);margin-top:10px}
+.seg button{font:inherit;font-weight:700;font-size:14px;padding:9px 4px;border:0;background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button.on{background:var(--blue);color:#fff}
+.pro{font-size:13px;color:var(--mute);margin:6px 0 0}
+.barwrap{margin-top:16px;position:relative;padding-bottom:30px}
+.bar{height:34px;border:2px solid var(--line);background-image:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%);background-size:12px 12px;background-position:0 0,6px 6px;position:relative}
+.bar i{position:absolute;inset:0}
+.stop{position:absolute;top:36px;width:22px;height:26px;transform:translateX(-50%);cursor:grab;touch-action:none}
+.stop::before{content:"";position:absolute;left:5px;top:-6px;border:6px solid transparent;border-bottom-color:var(--line)}
+.stop b{display:block;width:22px;height:20px;border:2px solid var(--line);margin-top:6px}
+.stop.sel b{outline:3px solid var(--blue);outline-offset:1px}
+.stopedit{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:4px}
+.stopedit>div{flex:1 1 110px}
+.sw{height:38px;border:2px solid var(--line);width:100%;padding:0;background:none}
+.btn{font:inherit;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;font-weight:700;box-shadow:3px 3px 0 var(--sh);cursor:pointer;font-size:15px;min-height:44px}
+.btn.pri{background:var(--blue);color:#fff}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:10px}
+.presets button{height:44px;border:2px solid var(--line);cursor:pointer;position:relative}
+.presets span{position:absolute;bottom:-18px;left:0;right:0;font-size:11px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden}
+.presets{margin-bottom:18px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.adv summary{cursor:pointer;font-weight:700;margin-top:14px}
+.prev{margin-top:16px;border:2px solid var(--hair);padding:20px;min-height:250px;position:relative;overflow:hidden}
+.prev .bg{position:absolute;inset:0}
+.prev .cnt{position:relative}
+.prev h3{margin:0 0 12px;font-size:24px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cards div{background:var(--card);border:2px solid var(--line);box-shadow:4px 4px 0 var(--sh);padding:10px;min-height:96px}
+.cards p{margin:0 0 10px}.cards em{display:block;height:8px;background:var(--hair);margin-bottom:8px}
+.foot{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;padding:16px 22px;border-top:2px solid var(--hair)}
+.note{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.note div{border-left:4px solid var(--blue);padding:2px 12px;font-size:15px;color:var(--mute)}.note b{color:var(--ink);display:block}
+.toast{margin-top:16px;display:flex;justify-content:space-between;gap:10px;background:#111;color:#fff;padding:10px 14px;box-shadow:4px 4px 0 var(--sh);flex-wrap:wrap}.toast b{color:#9db8ff}
+</style>
+
+<div class="wrap">
+<div class="dlg">
+  <div class="top"><div><div class="eb">Mes fonds</div><h1>✏️ Nouveau fond</h1></div><div class="x">×</div></div>
+  <div class="body">
+    <div>
+      <div class="tile" aria-label="Tuile du motif"></div>
+      <p class="small">La tuile se répète tout autour (outils de dessin inchangés : Rectangle, Cercle, Ellipse, Ligne, Tracé, Point).</p>
+
+      <div class="sec">
+        <h2>🌈 Dégradé derrière le motif <span class="new">nouveau</span></h2>
+        <div class="seg" id="kind">
+          <button data-k="none">Aucun</button><button data-k="linear" class="on">Linéaire</button><button data-k="radial">Radial</button><button data-k="conic">Conique</button>
+        </div>
+        <p class="pro" id="kpro">✓ simple, de haut en bas ou en biais · ✗ un seul sens.</p>
+
+        <div class="barwrap"><div class="bar" id="bar"><i id="bari"></i></div><div id="stops"></div></div>
+        <p class="pro" style="margin-top:-18px">Glisse les petits carrés pour déplacer une couleur · clique sur la barre pour en ajouter une (jusqu'à 8).</p>
+        <div class="stopedit">
+          <div><label for="sc">Couleur</label><input type="color" class="sw" id="sc"></div>
+          <div><label for="sp">Position %</label><input type="number" id="sp" min="0" max="100"></div>
+          <div><label for="so">Opacité %</label><input type="number" id="so" min="0" max="100"></div>
+          <button class="btn" id="del" title="Enlever cette couleur">🗑</button>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <div><label for="ang">Angle <output id="angv">135°</output></label><input type="range" id="ang" min="0" max="360" value="135"></div>
+          <div><label for="pos">Centre</label><select id="pos"><option>Milieu</option><option>En haut</option><option>En haut à gauche</option><option>En bas</option><option>Choisir sur l'aperçu…</option></select></div>
+        </div>
+        <div class="row"><button class="btn" id="rev" style="flex:0 0 auto">⇄ Inverser</button><button class="btn" id="even" style="flex:0 0 auto">⇹ Espacer régulièrement</button></div>
+
+        <label>Modèles tout prêts</label>
+        <div class="presets" id="pre"></div>
+
+        <details class="adv"><summary>⚙️ Réglages avancés ▸</summary>
+          <div class="row">
+            <div><label for="rep">Répéter</label><select id="rep"><option value="0">Non</option><option value="1">Oui, en bandes</option></select></div>
+            <div><label for="blend">Mélange avec le motif</label><select><option>Normal</option><option>Produit</option><option>Superposition</option><option>Lumière douce</option></select></div>
+          </div>
+          <div class="row">
+            <div><label>Douceur (lisser les passages)</label><input type="range" min="0" max="100" value="40"></div>
+            <div><label>Grain léger</label><input type="range" min="0" max="30" value="0"></div>
+          </div>
+          <div class="row">
+            <div><label>Où le poser</label><select><option>Sur toute la page (fixe)</option><option>Défile avec la page</option><option>Dans chaque carte</option></select></div>
+            <div><label>En sombre</label><select><option>Assombrir automatiquement</option><option>Un autre dégradé pour le sombre…</option><option>Le même</option></select></div>
+          </div>
+          <p class="pro">✓ « Assombrir automatiquement » garde le texte lisible · ✗ les couleurs vives deviennent plus ternes.</p>
+        </details>
+      </div>
+    </div>
+
+    <div>
+      <label for="nm" style="margin-top:0">Nom du fond</label><input type="text" id="nm" value="Aube sur Valombre">
+      <div class="row"><div><label>Largeur de la tuile</label><select><option>32</option></select></div><div><label>Hauteur</label><select><option>32</option></select></div></div>
+      <div class="row"><div><label>Échelle</label><select><option>× 1</option></select></div><div><label>Rotation</label><select><option>0°</option></select></div></div>
+      <label>Opacité du motif 12 %</label><input type="range" value="12" max="25">
+      <label>Force du dégradé <output id="fv">35 %</output></label><input type="range" id="force" min="5" max="60" value="35">
+      <p class="pro">Plafonnée à 60 % et éclaircie derrière le texte : les cartes restent toujours lisibles.</p>
+      <div class="row" style="align-items:center;margin-top:14px"><b>👁 Aperçu</b><div class="seg" style="grid-template-columns:1fr 1fr;margin:0"><button class="on" id="lt">☀ Clair</button><button id="dk">☾ Sombre</button></div></div>
+      <div class="prev" id="prev"><div class="bg" id="pbg"></div><div class="cnt"><h3>Louise MAZAUD</h3><div class="cards"><div><p>Identité</p><em></em><em></em></div><div><p>Événements</p><em></em><em></em></div></div></div></div>
+      <p class="pro">0,3 Ko sur 16 · le dégradé ne pèse presque rien.</p>
+    </div>
+  </div>
+  <div class="foot"><button class="btn">← Mes fonds</button><button class="btn">💾 Enregistrer</button><button class="btn pri">Enregistrer et utiliser</button></div>
+</div>
+
+<div class="toast"><span>Couleur enlevée du dégradé.</span><b>↶ Annuler</b></div>
+
+<div class="note">
+  <div><b>Déjà dans l'app, repris</b>Le dégradé à plusieurs couleurs du design de l'arbre (jusqu'à 8 couleurs, linéaire ou radial) : même moteur, même enregistrement.</div>
+  <div><b>Nouveau ici</b>Conique, glisser les couleurs sur la barre, opacité par couleur, modèles tout prêts, version sombre.</div>
+  <div><b>Toujours lisible</b>La force est plafonnée et les cartes gardent leur fond : le texte ne se perd jamais.</div>
+  <div><b>Partout</b>Le fond enregistré se choisit comme les autres dans Mes fonds, et suit l'export du thème.</div>
+</div>
+<p class="pro">📐 Améliorer dans l'atelier de mise en page · Maquette : noms et couleurs d'exemple.</p>
+</div>
+
+<script>
+{
+const P=[['Aube',[['#ffd6a5',0],['#fdffb6',45],['#a0c4ff',100]]],['Parchemin',[['#f5ecd7',0],['#e3cfa3',100]]],['Lavande',[['#e0c3fc',0],['#8ec5fc',100]]],['Forêt',[['#d4fc79',0],['#96e6a1',100]]],['Coucher',[['#fa709a',0],['#fee140',100]]],['Océan',[['#a1c4fd',0],['#c2e9fb',50],['#e0f7ff',100]]],['Arc-en-ciel',[['#ff9a9e',0],['#fad0c4',20],['#fbc2eb',40],['#a6c1ee',60],['#c2e9fb',80],['#d4fc79',100]]]];
+let st={k:'linear',a:135,s:P[0][1].map(([c,p])=>({c,p,o:100})),sel:0,f:35,dark:false};
+const $=i=>document.getElementById(i);
+const hexA=(h,o)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${o/100})`};
+const css=(forBar)=>{const s=[...st.s].sort((a,b)=>a.p-b.p).map(x=>`${hexA(x.c,x.o)} ${x.p}%`).join(',');if(forBar)return `linear-gradient(90deg,${s})`;if(st.k==='none')return 'none';const r=$('rep').value==='1'?'repeating-':'';return st.k==='linear'?`${r}linear-gradient(${st.a}deg,${s})`:st.k==='radial'?`${r}radial-gradient(circle at 50% 40%,${s})`:`${r}conic-gradient(from ${st.a}deg at 50% 50%,${s})`};
+const pro={none:'✓ juste le motif · ✗ pas de couleur de fond.',linear:'✓ simple, de haut en bas ou en biais · ✗ un seul sens.',radial:'✓ un halo doux autour du centre · ✗ les coins plus marqués.',conic:'✓ original, tourne autour d’un point · ✗ vite chargé : garder la force basse.'};
+function draw(){
+  $('bari').style.background=css(true);
+  $('stops').innerHTML=st.s.map((x,i)=>`<div class="stop${i===st.sel?' sel':''}" data-i="${i}" style="left:${x.p}%" role="slider" tabindex="0" aria-label="Couleur ${i+1}" aria-valuenow="${x.p}"><b style="background:${x.c}"></b></div>`).join('');
+  const x=st.s[st.sel];$('sc').value=x.c;$('sp').value=x.p;$('so').value=x.o;
+  $('angv').textContent=st.a+'°';$('fv').textContent=st.f+' %';$('kpro').textContent=pro[st.k];
+  document.querySelectorAll('#kind button').forEach(b=>b.classList.toggle('on',b.dataset.k===st.k));
+  const pb=$('pbg');pb.style.background=css();pb.style.opacity=(st.dark?st.f*.7:st.f)/100*1.6;
+  $('prev').style.background=st.dark?'#15171c':'#fafafa';$('prev').style.color=st.dark?'#eef0f4':'#111';
+}
+$('pre').innerHTML=P.map(([n,s],i)=>`<button data-p="${i}" style="background:linear-gradient(90deg,${s.map(([c,p])=>c+' '+p+'%').join(',')})" aria-label="${n}"><span>${n}</span></button>`).join('');
+$('pre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;st.s=P[b.dataset.p][1].map(([c,p])=>({c,p,o:100}));st.sel=0;draw()};
+$('kind').onclick=e=>{const b=e.target.closest('button');if(b){st.k=b.dataset.k;draw()}};
+$('ang').oninput=e=>{st.a=+e.target.value;draw()};$('force').oninput=e=>{st.f=+e.target.value;draw()};$('rep').onchange=draw;
+$('sc').oninput=e=>{st.s[st.sel].c=e.target.value;draw()};$('sp').oninput=e=>{st.s[st.sel].p=Math.max(0,Math.min(100,+e.target.value||0));draw()};$('so').oninput=e=>{st.s[st.sel].o=Math.max(0,Math.min(100,+e.target.value||0));draw()};
+$('del').onclick=()=>{if(st.s.length>2){st.s.splice(st.sel,1);st.sel=0;draw()}};
+$('rev').onclick=()=>{st.s.forEach(x=>x.p=100-x.p);draw()};
+$('even').onclick=()=>{const s=[...st.s].sort((a,b)=>a.p-b.p);s.forEach((x,i)=>x.p=Math.round(i*100/(s.length-1)));draw()};
+$('lt').onclick=()=>{st.dark=false;$('lt').classList.add('on');$('dk').classList.remove('on');draw()};
+$('dk').onclick=()=>{st.dark=true;$('dk').classList.add('on');$('lt').classList.remove('on');draw()};
+const bar=$('bar');let drag=null;
+bar.onclick=e=>{if(st.s.length>=8)return;const r=bar.getBoundingClientRect(),p=Math.round((e.clientX-r.left)/r.width*100);st.s.push({c:'#ffffff',p,o:100});st.sel=st.s.length-1;draw()};
+$('stops').addEventListener('pointerdown',e=>{const s=e.target.closest('.stop');if(!s)return;st.sel=+s.dataset.i;drag=st.sel;draw();e.preventDefault()});
+addEventListener('pointermove',e=>{if(drag===null)return;const r=bar.getBoundingClientRect();st.s[drag].p=Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*100)));draw()});
+addEventListener('pointerup',()=>drag=null);
+$('stops').addEventListener('keydown',e=>{const s=e.target.closest('.stop');if(!s)return;const i=+s.dataset.i,d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){st.s[i].p=Math.max(0,Math.min(100,st.s[i].p+d));st.sel=i;draw();document.querySelector(`.stop[data-i="${i}"]`).focus()}});
+draw();
+}
+</script>

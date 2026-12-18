@@ -24,6 +24,11 @@
  * Le SVG est assaini par liste blanche (cleanSvg ; même règle côté serveur : lib/fonds_perso.php), 16 Ko au plus.
  * Pose sur <html> : data-lc-bg + --lc-bg-img / --lc-bg-size (designs.css), data-lc-bgoff (pages décochées) ;
  * app.js pose data-page-ouverte (la page ouverte).
+ * 🌈 Dégradé derrière le motif (✏️ Nouveau fond ; maquette docs/design/fond-degrade.html) : le champ g d'un fond à moi, dessiné et revérifié
+ *   par le moteur commun app-fond-degrade.js (window.LCNDA_GRAD, le même que le design des arbres) ; posé derrière la tuile.
+ * 📑 Fonds par onglet : 'genealogie-fonds-onglets' = {module: fond} ; le fond d'un onglet passe devant le fond général
+ *   (« 🌍 Appliquer partout » ou « 📑 Seulement sur cet onglet : … » au-dessus de la grille et dans ✏️ Mes fonds ; ✕ Retirer, ↶ Annuler).
+ *   La Carte aussi : autour de la carte (barre d'outils, filtres), jamais sur les tuiles (fond-degrade.css).
  * Priorités (validées) : Accessibilité → Contraste élevé et « Une chose à la fois » mettent un fond uni ; sur une fiche,
  * le grain du style « Papier ancien » passe devant. Le cadre le dit.
  */
@@ -312,7 +317,8 @@
         const id = String(o.id || ''), svg = cleanSvg(o.svg); if (!/^[a-z0-9]{4,24}$/.test(id) || !svg) return null;
         const nom = String(o.nom ?? '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 60) || T('Mon fond'), r = o.r && typeof o.r === 'object' ? o.r : {};
         const sc = Math.round(Number(r.sc) * 20) / 20, op = Math.round(Number(r.op) * 100) / 100, rot = Math.round(Number(r.rot));
-        return {id, nom, svg, r: {sc: sc >= .25 && sc <= 4 ? sc : 1, rot: ROTS.includes(rot) ? rot : 0, dec: !!r.dec, op: op >= .02 && op <= OP_MAX ? op : .12}};
+        const g = window.LCNDA_GRAD?.cleanFondGrad(o.g) || null; // 🌈 le dégradé derrière le motif (app-fond-degrade.js) : revérifié, ou rien
+        return {id, nom, svg, r: {sc: sc >= .25 && sc <= 4 ? sc : 1, rot: ROTS.includes(rot) ? rot : 0, dec: !!r.dec, op: op >= .02 && op <= OP_MAX ? op : .12}, ...(g ? {g} : {})};
     }
     function cleanList(list) { const out = [], ids = new Set(); for (const o of Array.isArray(list) ? list.slice(0, PERSO_MAX) : []) { const f = cleanFond(o); if (f && !ids.has(f.id)) { ids.add(f.id); out.push(f); } } return out; }
     const persoCache = {raw: undefined, list: []};
@@ -343,7 +349,15 @@
         else if (rot % 90) { const a = Math.round(W * 10), b = Math.round(H2 * 10), L = a / gcd(a, b) * b / 10; PW = PH = r1(L * Math.SQRT2); if (PW > 1600) { rot = 0; PW = W; PH = H2; } }
         const g = `<g color='rgb(${c})' opacity='${op.toFixed(3)}'>${body}</g>`;
         const svg = rot ? `<defs><pattern id='lcfT' width='${W}' height='${H2}' patternUnits='userSpaceOnUse' patternTransform='rotate(${rot})'>${g}</pattern></defs><rect width='${PW}' height='${PH}' fill='url(#lcfT)'/>` : g;
-        return {img: svgUrl(PW, PH, svg), size: `${r1(PW * k)}px ${r1(PH * k)}px`};
+        const tile = {img: svgUrl(PW, PH, svg), size: `${r1(PW * k)}px ${r1(PH * k)}px`};
+        // 🌈 le dégradé derrière le motif (app-fond-degrade.js) : [grain], la tuile, [le dégradé] ; « Dans chaque carte » : le dégradé va dans les cartes (--lc-grad-card)
+        const gr = p.g && window.LCNDA_GRAD ? window.LCNDA_GRAD.layers(p.g, {dark: !!ctx.dark}) : null;
+        if (!gr) return tile;
+        const L = [];
+        if (gr.grain) L.push([gr.grain, '160px 160px', 'scroll', 'normal']);
+        L.push([tile.img, tile.size, 'scroll', gr.blend]);
+        if (gr.where !== 'cartes') L.push([gr.img, '100% 100%', gr.att, 'normal']);
+        return {img: L.map(x => x[0]).join(', '), size: L.map(x => x[1]).join(', '), att: L.map(x => x[2]).join(', '), blend: L.map(x => x[3]).join(', '), grad: gr};
     }
     /** la tuile d'un fond existant, en currentColor (« À partir de… ») : '' si ce fond n'est pas une tuile */
     function tileSvg(kind) {
@@ -367,11 +381,16 @@
     }
 
     /** pose le fond sur <html> ; ctx = {dark, blue, line} (app.js applyDesign) */
-    let lastCtx = {dark: false, blue: '#0066cc', line: ''};
+    let lastCtx = {dark: false, blue: '#0066cc', line: ''}, lastDesign = null;
     function apply(design = readDesign(), ctx = lastCtx) {
-        lastCtx = ctx; const root = document.documentElement, F = read(design);
+        lastCtx = ctx; lastDesign = design; const root = document.documentElement;
+        // 📑 un fond à part pour l'onglet ouvert (genealogie-fonds-onglets) : il passe devant le fond général, même sur une page décochée
+        const mod = root.getAttribute('data-page-ouverte') || '', own = tabsRead()[mod], F0 = read(design);
+        const F = own ? {...F0, kind: own, off: F0.off.filter(a => !(AREAS.find(x => x[0] === a)?.[2] || []).includes(mod))} : F0;
         root.setAttribute('data-lc-bgoff', F.off.join(' ')); if (!F.off.length) root.removeAttribute('data-lc-bgoff');
-        const clear = () => { root.removeAttribute('data-lc-bg'); root.style.removeProperty('--lc-bg-img'); root.style.removeProperty('--lc-bg-size'); };
+        if (own) root.setAttribute('data-lc-bgtab', mod); else root.removeAttribute('data-lc-bgtab');
+        const gradOff = () => { root.removeAttribute('data-lc-grad'); ['--lc-bg-att', '--lc-bg-blend', '--lc-grad-img', '--lc-grad-card'].forEach(v => root.style.removeProperty(v)); };
+        const clear = () => { root.removeAttribute('data-lc-bg'); root.style.removeProperty('--lc-bg-img'); root.style.removeProperty('--lc-bg-size'); gradOff(); };
         if (F.kind === 'uni' || (F.kind === 'carreaux' && isDefault(F) && !ctx.dark)) { clear(); if (F.kind === 'uni') root.setAttribute('data-lc-grid', 'off'); else root.removeAttribute('data-lc-grid'); return F; }
         root.removeAttribute('data-lc-grid');
         if (F.kind === 'photo') {
@@ -383,8 +402,74 @@
         if (F.kind === 'carreaux' && isDefault(F) && ctx.dark) { clear(); return F; } // le départ, en sombre : comme avant
         const b = bgOf(F, ctx);
         root.setAttribute('data-lc-bg', F.kind); root.style.setProperty('--lc-bg-img', b.img); root.style.setProperty('--lc-bg-size', b.size);
+        // 🌈 un dégradé (un fond à moi) : où le poser, mélange, et la Carte (autour de la carte seulement, jamais sur les tuiles : fond-degrade.css)
+        const offHere = F.off.some(a => (AREAS.find(x => x[0] === a)?.[2] || []).includes(mod));
+        if (b.grad && !offHere) { root.setAttribute('data-lc-grad', b.grad.where); root.style.setProperty('--lc-bg-att', b.att); root.style.setProperty('--lc-bg-blend', b.blend);
+            root.style.setProperty('--lc-grad-img', b.grad.img); root.style.setProperty('--lc-grad-card', b.grad.card); } else gradOff();
         return F;
     }
+    /* ═════════ 📑 Fonds par onglet : 'genealogie-fonds-onglets' = {module: fond} (le fond d'un onglet passe devant le fond général) ═════════ */
+    const TABS_KEY = 'genealogie-fonds-onglets', TABS_MAX = 60;
+    const kindOk = k => typeof k === 'string' && ((KINDS.some(x => x[0] === k)) || (/^perso:[a-z0-9]{4,24}$/.test(k) && !!persoGet(k)));
+    /** les fonds par onglet, nettoyés : noms d'onglet connus en forme (a-z, _), fonds qui existent ; le reste est oublié */
+    function tabsRead() {
+        let o = null; try { o = JSON.parse(localStorage.getItem(TABS_KEY) || '{}'); } catch (_) { o = null; }
+        if (!o || typeof o !== 'object' || Array.isArray(o)) return {};
+        return Object.fromEntries(Object.entries(o).slice(0, TABS_MAX).filter(([m, k]) => /^[a-z_]{2,30}$/.test(m) && kindOk(k)));
+    }
+    function tabsWrite(map) {
+        if (ro()) return false;
+        const o = Object.fromEntries(Object.entries(map || {}).slice(0, TABS_MAX).filter(([m, k]) => /^[a-z_]{2,30}$/.test(m) && kindOk(k)));
+        try { if (Object.keys(o).length) localStorage.setItem(TABS_KEY, JSON.stringify(o)); else localStorage.removeItem(TABS_KEY); } catch (_) { A().toast?.(T('Réglage impossible à enregistrer dans ce navigateur.'), 'error'); return false; }
+        if (lastDesign) apply(lastDesign, lastCtx);
+        return true;
+    }
+    /** les onglets du menu : [module, nom affiché] (le nom renommé, sans le numéro) */
+    function tabList() {
+        const out = [], seen = new Set();
+        document.querySelectorAll('.nav-item[data-module]').forEach(b => { const m = b.dataset.module; if (!/^[a-z_]{2,30}$/.test(m) || seen.has(m)) return; seen.add(m);
+            const c = b.cloneNode(true); c.querySelectorAll('span').forEach(x => { if (/^\s*\d+\s*$/.test(x.textContent)) x.remove(); }); out.push([m, c.textContent.replace(/\s+/g, ' ').trim() || m]); });
+        if (!seen.has('carte')) out.push(['carte', T('Carte')]);
+        return out;
+    }
+    const tabName = m => tabList().find(x => x[0] === m)?.[1] || m;
+    /** le dernier onglet ouvert avant les Réglages (le choix de départ de « Seulement sur cet onglet ») */
+    let lastTab = '';
+    const tabDefault = () => lastTab || 'dashboard';
+    function tabSelectHtml(attr, cur = tabDefault()) {
+        return `<select ${attr} aria-label="${esc(T('Quel onglet'))}">${tabList().map(([m, l]) => `<option value="${esc(m)}"${m === cur ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+    }
+    function tabsListHtml() {
+        const o = tabsRead(), rows = Object.entries(o);
+        if (!rows.length) return `<p class="muted lgd-tabnone">${esc(T('Aucun : tous les onglets ont le fond général.'))}</p>`;
+        return `<ul class="lgd-tablist">${rows.map(([m, k]) => `<li><b>${esc(tabName(m))}</b><span class="muted">→ ${esc(T(kindLabel(k)) || k)}</span>${ro() ? '' : `<button type="button" class="button small secondary" data-lgd-tabclear="${esc(m)}" aria-label="${esc(T('Retirer le fond de l’onglet « {t} »', {t: tabName(m)}))}">✕ ${esc(T('Retirer'))}</button>`}</li>`).join('')}</ul>`;
+    }
+    /** « 🌍 Appliquer partout » ou « 📑 Seulement sur cet onglet : … » (sc = {mode: 'all'|'tab', tab}) */
+    function scopeHtml(sc, name) {
+        return `<div class="lgd-scoperow" role="radiogroup" aria-label="${esc(T('Où l’appliquer'))}">
+            <label class="lgd-radio"><input type="radio" name="${name}" value="all" data-lgd-scopev${sc.mode !== 'tab' ? ' checked' : ''}> 🌍 ${esc(T('Appliquer partout'))}</label>
+            <label class="lgd-radio"><input type="radio" name="${name}" value="tab" data-lgd-scopev${sc.mode === 'tab' ? ' checked' : ''}> 📑 ${esc(T('Seulement sur cet onglet :'))}</label>
+            ${tabSelectHtml('data-lgd-scopetab', sc.tab)}</div>`;
+    }
+    /** une case « Où l'appliquer » a changé : true si c'en était une */
+    function scopeChange(e, sc) {
+        const x = e.target; if (x.matches?.('[data-lgd-scopev]')) { sc.mode = x.value === 'tab' ? 'tab' : 'all'; return true; }
+        if (x.matches?.('[data-lgd-scopetab]')) { if (/^[a-z_]{2,30}$/.test(x.value)) { sc.tab = x.value; sc.mode = 'tab'; const r = x.closest('.lgd-scoperow')?.querySelector('[data-lgd-scopev][value="tab"]'); if (r) r.checked = true; } return true; }
+        return false;
+    }
+    /** poser (ou retirer, kind = '') le fond d'un onglet ; « ↶ Annuler » dans le petit message noir */
+    function tabSet(mod, kind, after = () => {}) {
+        if (ro() || !/^[a-z_]{2,30}$/.test(mod || '')) return false;
+        const before = tabsRead(), next = {...before}; if (kind) next[mod] = kind; else delete next[mod];
+        if (!tabsWrite(next)) return false;
+        const msg = kind ? T('Fond « {f} » posé seulement sur l’onglet « {t} ».', {f: T(kindLabel(kind)) || kind, t: tabName(mod)}) : T('Fond de l’onglet « {t} » retiré : il reprend le fond général.', {t: tabName(mod)});
+        const undo = () => { tabsWrite(before); after(); };
+        if (A().undoToast) A().undoToast(msg, {undo}); else A().toast?.(msg);
+        after(); return true;
+    }
+    // l'onglet change : son fond à lui (ou le fond général)
+    try { new MutationObserver(() => { const m = document.documentElement.getAttribute('data-page-ouverte') || ''; if (m && m !== 'maintenance') lastTab = m; if (lastDesign) apply(lastDesign, lastCtx); })
+        .observe(document.documentElement, {attributes: true, attributeFilter: ['data-page-ouverte']}); } catch (_) {}
     /** la page ouverte (pour « Sur quelles pages ») */
     function setModule(mod) { document.documentElement.setAttribute('data-page-ouverte', mod || ''); }
 
@@ -397,7 +482,8 @@
             <p class="muted">Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du Preset (ou de ton thème).</p>
             ${FIELDS.map(n => `<input type="hidden" name="${n}" value="${esc(V[n])}" form="design-form" data-lcf-f="${n}">`).join('')}
             <p class="ui-notice ui-notice-info lcf-prio" data-lcf-prio hidden></p>
-            <div class="lcf-lab"><span>1</span> Le fond</div><p class="muted lcf-gintro">Une soixantaine de fonds très pâles, rangés en groupes : clique un groupe (▸/▾) pour l’ouvrir.</p><div class="lcf-groups" data-lcf-choices></div>
+            <div class="lcf-lab"><span>1</span> Le fond</div><p class="muted lcf-gintro">Une soixantaine de fonds très pâles, rangés en groupes : clique un groupe (▸/▾) pour l’ouvrir.</p>
+            <div class="lgd-scope" data-lgd-scope></div><div class="lcf-groups" data-lcf-choices></div>
             <div class="lcf-mine-bar" data-lcf-minebar><button type="button" class="button small" data-lcf-create>✏️ Créer mon fond</button><span class="muted">Vierge, ou à partir d’un fond ci-dessus : une petite tuile qui se répète.</span></div>
             <div class="lcf-grid"><div>
                 <div class="lcf-lab"><span>2</span> Réglages en plus</div>
@@ -410,6 +496,8 @@
                     <p class="muted">Pâlie par l’intensité et floutée, pour rester derrière sans gêner. Elle reste sur cet ordinateur (pas dans le défaut du site : là-bas, fond uni).</p></div>
                 <div class="lcf-set"><div class="lcf-k">Sur quelles pages</div><div class="lcf-where">${AREAS.map(([k, l]) => `<label><input type="checkbox" data-lcf-area="${k}"> ${l}</label>`).join('')}</div>
                     <p class="muted">Décoché : fond uni sur ces pages. La carte et les éditeurs plein écran gardent toujours le leur.</p></div>
+                <div class="lcf-set lgd-tabs" data-lcf-set="tabs"><div class="lcf-k">📑 ${esc(T('Fonds par onglet'))}</div><div data-lgd-tabs></div>
+                    <p class="muted">${esc(T('✓ un fond à part pour un onglet (la Carte aussi : autour de la carte, jamais sur la carte) ; il passe devant le fond général · ✗ il ne suit pas « Sur quelles pages ».'))}</p></div>
                 <div class="lcf-actions"><button type="button" class="button secondary" data-lcf-reset>↺ Remettre comme au départ</button></div>
             </div><div>
                 <div class="lcf-lab"><span>3</span> Aperçu vivant</div>
@@ -471,11 +559,14 @@
         if (!box || box.dataset.lcfBound) return; box.dataset.lcfBound = '1';
         const $ = s => box.querySelector(s), field = n => box.querySelector(`[data-lcf-f="${n}"]`);
         let pv = {dark: !!lastCtx.dark, page: 'fiche'};
+        const sc = {mode: 'all', tab: tabDefault()}; // 📑 où poser le fond choisi : partout, ou un seul onglet
         const cur = () => read(Object.fromEntries(FIELDS.map(n => [n, field(n).value])));
+        $('[data-lgd-scope]').innerHTML = scopeHtml(sc, 'lgd-scope-p');
         const draw = () => {
             const F = cur(), ctx = ctxNow();
-            $('[data-lcf-choices]').innerHTML = pickerHtml({kind: F.kind, open: openG});
+            $('[data-lcf-choices]').innerHTML = pickerHtml({kind: sc.mode === 'tab' ? tabsRead()[sc.tab] || '' : F.kind, open: openG});
             $('[data-lcf-minebar]').hidden = ro();
+            $('[data-lgd-scope]').hidden = ro(); $('[data-lgd-tabs]').innerHTML = tabsListHtml();
             paintThumbs(box, k => bgOf({...F, int: Math.max(F.int, 7)}, {...ctx, dark: false}, k, true)); // les vignettes un peu plus marquées, pour qu'on voie le motif
             box.querySelectorAll('[data-lcf-seg="size"] button').forEach(b => b.classList.toggle('is-active', b.dataset.v === F.size));
             box.querySelectorAll('[data-lcf-seg="pvmode"] button').forEach(b => b.classList.toggle('is-active', (b.dataset.v === 'sombre') === pv.dark));
@@ -514,8 +605,9 @@
             field('bgKind').dispatchEvent(new Event('change', {bubbles: true})); draw(); };
         box.addEventListener('click', e => {
             const gh = e.target.closest('[data-lcf-group]'); if (gh) { const g = gh.dataset.lcfGroup; openG[g] = gh.getAttribute('aria-expanded') !== 'true'; draw(); box.querySelector(`[data-lcf-group="${g}"]`)?.focus({preventScroll: true}); return; }
-            if (e.target.closest('[data-lcf-create]')) { if (!ro()) openMaker({from: cur().kind, onUse: id => { const g = 'mes'; openG[g] = true; set({bgKind: 'perso:' + id}); }, onChange: () => { apply(readDesign(), lastCtx); draw(); }}); return; }
-            const k = e.target.closest('[data-lcf-kind]'); if (k) { set({bgKind: k.dataset.lcfKind}); if (k.dataset.lcfKind === 'photo' && !photo()) $('[data-lcf-file]').click(); return; }
+            if (e.target.closest('[data-lcf-create]')) { if (!ro()) openMaker({from: cur().kind, pages: true, scope: sc, onTab: () => { openG.mes = true; draw(); }, onUse: id => { const g = 'mes'; openG[g] = true; set({bgKind: 'perso:' + id}); }, onChange: () => { apply(lastDesign || readDesign(), lastCtx); draw(); }}); return; }
+            const tc = e.target.closest('[data-lgd-tabclear]'); if (tc) { tabSet(tc.dataset.lgdTabclear, '', draw); return; }
+            const k = e.target.closest('[data-lcf-kind]'); if (k) { if (sc.mode === 'tab' && !ro()) { tabSet(sc.tab, k.dataset.lcfKind, draw); return; } set({bgKind: k.dataset.lcfKind}); if (k.dataset.lcfKind === 'photo' && !photo()) $('[data-lcf-file]').click(); return; }
             const sb = e.target.closest('[data-lcf-seg] button'); if (sb) { const g = sb.parentElement.dataset.lcfSeg;
                 if (g === 'size') set({bgSize: sb.dataset.v}); else { if (g === 'pvmode') pv.dark = sb.dataset.v === 'sombre'; if (g === 'pvpage') pv.page = sb.dataset.v; draw(); } return; }
             const c = e.target.closest('[data-lcf-color]'); if (c && !c.disabled) { set({bgColor: c.dataset.lcfColor}); return; }
@@ -528,7 +620,7 @@
         $('[data-lcf-int]').addEventListener('input', e => { field('bgInt').value = e.target.value; draw(); });
         $('[data-lcf-blur]').addEventListener('change', e => set({bgBlur: e.target.value}));
         $('[data-lcf-own]').addEventListener('change', e => { if (HEX.test(e.target.value)) set({bgColor: e.target.value.toLowerCase()}); });
-        box.addEventListener('change', e => { const a = e.target.closest('[data-lcf-area]'); if (!a) return; e.stopPropagation(); const off = [...box.querySelectorAll('[data-lcf-area]')].filter(x => !x.checked).map(x => x.dataset.lcfArea); set({bgWhere: off.join(' ')}); });
+        box.addEventListener('change', e => { if (scopeChange(e, sc)) { e.stopPropagation(); draw(); return; } const a = e.target.closest('[data-lcf-area]'); if (!a) return; e.stopPropagation(); const off = [...box.querySelectorAll('[data-lcf-area]')].filter(x => !x.checked).map(x => x.dataset.lcfArea); set({bgWhere: off.join(' ')}); });
         $('[data-lcf-file]').addEventListener('change', e => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; if (!/^image\//.test(f.type)) { A().toast?.('Ce fichier n’est pas une image.', 'error'); return; }
             const img = new Image(), url = URL.createObjectURL(f);
             img.onload = () => { URL.revokeObjectURL(url); try { const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
@@ -555,7 +647,7 @@
     function fromFile(text, name) {
         const t = String(text || '').trim();
         if (t.startsWith('{') || t.startsWith('[')) { let o = null; try { o = JSON.parse(t); } catch (_) { return null; } if (Array.isArray(o)) o = o[0];
-            return o && typeof o === 'object' ? cleanFond({id: uid(), nom: o.nom ?? o.name ?? '', svg: o.svg, r: o.r}) : null; }
+            return o && typeof o === 'object' ? cleanFond({id: uid(), nom: o.nom ?? o.name ?? '', svg: o.svg, r: o.r, g: o.g}) : null; }
         if (t.includes('<svg')) return cleanFond({id: uid(), nom: String(name || '').replace(/\.[a-z0-9]+$/i, ''), svg: t, r: {}});
         return null;
     }
@@ -568,6 +660,10 @@
         el.className = 'modal lcf-dlg'; el.setAttribute('aria-labelledby', 'lcf-dlg-title'); el.setAttribute('data-ui-off', '1');
         document.body.appendChild(el);
         let view = 'home', ed = null, msg = '', pvDark = !!lastCtx.dark;
+        const sc = o.scope || {mode: 'all', tab: tabDefault()}, scoped = !!o.pages && !ro(); // 📑 partout, ou un seul onglet (depuis le Fond des pages)
+        const scopeBox = n => (scoped ? `<div class="lgd-scope lcf-mk-scope">${scopeHtml(sc, n)}</div>` : '');
+        /** « Utiliser » : partout (o.onUse), ou seulement sur l'onglet choisi */
+        const useIt = id => { if (scoped && sc.mode === 'tab') { tabSet(sc.tab, 'perso:' + id, () => { try { o.onTab?.(); } catch (e) { console.error(e); } }); changed(); return; } try { o.onUse?.(id); } catch (e) { console.error(e); } };
         const hist = []; // ↶ Annuler de la liste (renommer, dupliquer, supprimer, importer)
         const changed = () => { try { o.onChange?.(); } catch (e) { console.error(e); } };
         const listChange = (next, text) => { hist.push(persoRead()); persoWrite(next); msg = text || ''; changed(); draw(); };
@@ -601,6 +697,8 @@
                             <button type="button" class="icon-button small" data-mk-export="${esc(f.id)}" title="${esc(T('⤓ Exporter en fichier'))}" aria-label="${esc(T('⤓ Exporter en fichier'))}">⤓</button>
                             <button type="button" class="icon-button small" data-mk-del="${esc(f.id)}" title="${esc(T('🗑 Supprimer'))}" aria-label="${esc(T('🗑 Supprimer'))}">🗑</button>
                         </span></li>`).join('')}</ul>` : `<p class="muted">${esc(T('Tu n’as pas encore de fond à toi.'))}</p>`}
+                    ${scopeBox('lgd-scope-h')}
+                    ${scoped ? `<div class="lgd-tabs"><h3 class="lgd-h">📑 ${esc(T('Fonds par onglet'))}</h3>${tabsListHtml()}</div>` : ''}
                 </div>
                 <div class="modal-actions"><button type="button" class="button small secondary" data-mk-undo ${hist.length ? '' : 'disabled'}>${esc(T('↶ Annuler'))}</button><span class="spacer"></span><button type="button" class="button small" data-mk-x>${esc(T('Fermer'))}</button></div>`;
         }
@@ -608,11 +706,11 @@
         function startEdit(f, fromName, svg) {
             const base = svg || f?.svg || '', [w, h] = base ? svgSize(base) : [32, 32];
             ed = {id: f?.id || null, nom: f?.nom || (fromName ? T('{nm} (à moi)', {nm: fromName}) : T('Mon fond')), w: w || 32, h: h || 32, fond: base ? innerOf(base) : '', shapes: [],
-                tool: 'circle', fill: true, sw: 1, color: '', r: f ? {...f.r} : {sc: 1, rot: 0, dec: false, op: .12}, hist: [], draft: ''};
+                tool: 'circle', fill: true, sw: 1, color: '', r: f ? {...f.r} : {sc: 1, rot: 0, dec: false, op: .12}, hist: [], draft: '', g: f?.g || null, gst: null};
             view = 'edit'; msg = ''; draw();
         }
         const edSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" width="${ed.w}" height="${ed.h}" viewBox="0 0 ${ed.w} ${ed.h}">${ed.fond}${ed.shapes.join('')}</svg>`;
-        const edFond = () => cleanFond({id: ed.id || 'apercu', nom: ed.nom, svg: edSvg(), r: ed.r});
+        const edFond = () => cleanFond({id: ed.id || 'apercu', nom: ed.nom, svg: edSvg(), r: ed.r, g: ed.g});
         function grid() {
             const {w, h} = ed, step = Math.max(w, h) <= 40 ? 2 : Math.max(w, h) <= 96 ? 4 : 8, out = [];
             for (let x = step; x < w; x += step) out.push(`<line x1="${x}" y1="0" x2="${x}" y2="${h}"/>`);
@@ -620,7 +718,8 @@
             return `<g class="lcf-mk-grid">${out.join('')}</g><rect class="lcf-mk-edge" x="0" y="0" width="${w}" height="${h}"/>`;
         }
         const kb = () => String(Math.round(new Blob([edSvg()]).size / 102.4) / 10).replace('.', ',');
-        const pvStyle = () => { const f = edFond(); if (!f) return ''; const b = persoBg(f, Fnow(), {...lastCtx, dark: pvDark}); return `background-image:${b.img};background-size:${b.size}`; };
+        const pvStyle = () => { const f = edFond(); if (!f) return ''; const b = persoBg(f, Fnow(), {...lastCtx, dark: pvDark});
+            return `background-image:${b.img};background-size:${b.size}${b.blend ? `;background-blend-mode:${b.blend}` : ''}${b.grad?.where === 'cartes' ? `;--lgd-card:${b.grad.card}` : ''}`; };
         function edit() {
             const {w, h} = ed, colorOwn = /^#[0-9a-f]{6}$/i.test(ed.color);
             const sel = (attr, vals, cur, fmt = v => v) => `<select ${attr}>${vals.map(v => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${esc(fmt(v))}</option>`).join('')}</select>`;
@@ -637,6 +736,7 @@
                             <input type="color" data-mk-own value="${colorOwn ? ed.color : '#8b5a2b'}" ${colorOwn ? '' : 'hidden'} aria-label="${esc(T('Une couleur à moi'))}">
                         </div>
                         <div class="lcf-mk-row"><button type="button" class="button small secondary" data-mk-eundo ${ed.hist.length ? '' : 'disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-mk-clear ${ed.fond || ed.shapes.length ? '' : 'disabled'}>${esc(T('🗑 Tout effacer'))}</button></div>
+                        ${window.LCNDA_GRAD ? '<section data-mk-grad></section>' : ''}
                     </div>
                     <div class="lcf-mk-side">
                         <label class="lcf-mk-f"><span>${esc(T('Nom du fond'))}</span><input type="text" maxlength="60" value="${esc(ed.nom)}" data-mk-nom></label>
@@ -657,6 +757,7 @@
                     </div>
                 </div>
                 ${msg ? `<p class="lcf-mk-msg is-err" role="alert">${esc(msg)}</p>` : ''}
+                ${scopeBox('lgd-scope-e')}
                 <div class="modal-actions"><button type="button" class="button small secondary" data-mk-back>${esc(T('← Mes fonds'))}</button><span class="spacer"></span><button type="button" class="button small secondary" data-mk-save>${esc(T('💾 Enregistrer'))}</button><button type="button" class="button small" data-mk-saveuse>${esc(T('Enregistrer et utiliser'))}</button></div>`;
         }
         /* ── 📚 depuis la bibliothèque de formes : la forme devient le motif de la tuile ── */
@@ -725,7 +826,7 @@
             hist.push(persoRead());
             if (!f || !persoWrite([...list, f])) { const m0 = el.querySelector('[data-mkl-msg]'); if (m0) m0.textContent = '⚠️ ' + T('Ce dessin ne peut pas être gardé.'); return; }
             changed(); libClose();
-            if (use) { try { o.onUse?.(id); } catch (e) { console.error(e); } el.close(); return; }
+            if (use) { useIt(id); el.close(); return; }
             view = 'home'; msg = T('Fond « {nm} » enregistré.', {nm: f.nom}); draw();
         }
         const libInput = x => {
@@ -744,6 +845,8 @@
             const all = () => [...el.querySelectorAll('button, input, select')];
             const focus = document.activeElement && el.contains(document.activeElement) ? all().indexOf(document.activeElement) : -1;
             el.innerHTML = view === 'edit' ? edit() : home();
+            const gh = view === 'edit' && el.querySelector('[data-mk-grad]'); // 🌈 le dégradé derrière le motif (app-fond-degrade.js)
+            if (gh) { const m = window.LCNDA_GRAD.mount(gh, ed.g, {state: ed.gst, onChange: g => { ed.g = g; refresh(); }, preview: () => el.querySelector('[data-mk-pv-ws]')}); ed.gst = m.state; }
             if (focus >= 0) { try { all()[focus]?.focus({preventScroll: true}); } catch (_) {} }
         }
         function refresh() {
@@ -754,7 +857,7 @@
         }
         const push = () => ed.hist.push({fond: ed.fond, shapes: [...ed.shapes]});
         function save(use) {
-            const id = ed.id || uid(), f = cleanFond({id, nom: ed.nom, svg: edSvg(), r: ed.r});
+            const id = ed.id || uid(), f = cleanFond({id, nom: ed.nom, svg: edSvg(), r: ed.r, g: ed.g});
             if (!f) { msg = new Blob([edSvg()]).size > SVG_MAX ? T('Le dessin est trop grand (16 Ko au plus) : retire quelques formes.') : T('Ce dessin ne peut pas être gardé.'); draw(); return; }
             const list = persoRead(), i = list.findIndex(x => x.id === id);
             if (i < 0 && list.length >= PERSO_MAX) { msg = T('{n} fonds au plus : supprime-en un d’abord.', {n: PERSO_MAX}); draw(); return; }
@@ -762,7 +865,7 @@
             if (i >= 0) list[i] = f; else list.push(f);
             if (!persoWrite(list)) { msg = T('Ce dessin ne peut pas être gardé.'); draw(); return; }
             changed();
-            if (use) { try { o.onUse?.(id); } catch (e) { console.error(e); } el.close(); return; }
+            if (use) { useIt(id); el.close(); return; }
             view = 'home'; ed = null; msg = T('Fond « {nm} » enregistré.', {nm: f.nom}); draw();
         }
         /* ── le dessin à la souris (ou au doigt) ── */
@@ -802,7 +905,7 @@
             if ('mkBlank' in d) { startEdit(null); return; }
             if ('mkFromgo' in d) { const k = el.querySelector('[data-mk-from]')?.value, svg = k ? tileSvg(k) : '';
                 if (!svg) { msg = T('Choisis d’abord un fond dans la liste.'); draw(); return; }
-                const base = k.startsWith('perso:') ? persoGet(k) : null; startEdit(null, kindLabel(k), svg); if (base) { ed.r = {...base.r}; draw(); } return; }
+                const base = k.startsWith('perso:') ? persoGet(k) : null; startEdit(null, kindLabel(k), svg); if (base) { ed.r = {...base.r}; ed.g = base.g || null; draw(); } return; }
             if ('mkImport' in d) { el.querySelector('[data-mk-file]')?.click(); return; }
             if ('mkLib' in d) { openLib(); return; }
             if (d.mklFill && lb) { lb.fill = d.mklFill === '1'; libRefresh(); return; }
@@ -810,12 +913,13 @@
             if ('mklSave' in d) { libSave(false); return; }
             if ('mklSaveuse' in d) { libSave(true); return; }
             if ('mkUndo' in d) { if (!hist.length) return; persoWrite(hist.pop()); msg = T('Annulé.'); changed(); draw(); return; }
-            if (d.mkUse) { try { o.onUse?.(d.mkUse); } catch (err) { console.error(err); } el.close(); return; }
+            if (d.mkUse) { useIt(d.mkUse); el.close(); return; }
+            if (d.lgdTabclear) { tabSet(d.lgdTabclear, '', () => { changed(); if (view === 'home') draw(); }); return; }
             if (d.mkEdit) { const f = persoGet('perso:' + d.mkEdit); if (f) startEdit(f); return; }
             if (d.mkDup) { const list = persoRead(), f = list.find(x => x.id === d.mkDup); if (!f) return; if (list.length >= PERSO_MAX) { msg = T('{n} fonds au plus : supprime-en un d’abord.', {n: PERSO_MAX}); draw(); return; }
                 list.splice(list.indexOf(f) + 1, 0, {...f, id: uid(), nom: T('{nm} (copie)', {nm: f.nom})}); listChange(list, T('Fond « {nm} » dupliqué.', {nm: f.nom})); return; }
             if (d.mkDel) { const list = persoRead(), f = list.find(x => x.id === d.mkDel); if (!f) return; listChange(list.filter(x => x.id !== f.id), T('Fond « {nm} » supprimé. « ↶ Annuler » le remet.', {nm: f.nom})); return; }
-            if (d.mkExport) { const f = persoGet('perso:' + d.mkExport); if (f) download(fileName(f.nom), JSON.stringify({format: 'lcnda-fond', v: 1, nom: f.nom, svg: f.svg, r: f.r}, null, 1)); return; }
+            if (d.mkExport) { const f = persoGet('perso:' + d.mkExport); if (f) download(fileName(f.nom), JSON.stringify({format: 'lcnda-fond', v: 1, nom: f.nom, svg: f.svg, r: f.r, ...(f.g ? {g: f.g} : {})}, null, 1)); return; }
             if (d.mkTool) { ed.tool = d.mkTool; draw(); return; }
             if (d.mkPv) { pvDark = d.mkPv === 'sombre'; draw(); return; }
             if ('mkEundo' in d) { const h = ed.hist.pop(); if (h) { ed.fond = h.fond; ed.shapes = h.shapes; } draw(); return; }
@@ -826,6 +930,8 @@
         });
         el.addEventListener('change', async e => {
             const x = e.target, d = x.dataset || {};
+            if (scopeChange(e, sc)) return;
+            if (x.closest?.('[data-mk-grad]')) return; // (le dégradé a son propre suivi)
             if (view === 'lib') { if (lb) libInput(x); return; }
             if (d.mkName) { const list = persoRead(), f = list.find(y => y.id === d.mkName), v = x.value.trim(); if (!f || !v || v === f.nom) return; const before = f.nom; f.nom = v; listChange(list, T('Fond « {a} » renommé « {b} ».', {a: before, b: cleanFond(f)?.nom || v})); return; }
             if ('mkFile' in d) { const file = x.files?.[0]; x.value = ''; if (!file) return;
@@ -845,6 +951,7 @@
             if ('mkOp' in d) { draw(); }
         });
         el.addEventListener('input', e => {
+            if (e.target.closest?.('[data-mk-grad]')) return;
             if (view === 'lib' && lb && e.target.matches('input[type=range]')) { libInput(e.target); return; }
             if (!ed) return;
             if (e.target.matches('[data-mk-nom]')) { ed.nom = e.target.value; return; }
@@ -859,7 +966,8 @@
         return {el, close: () => el.close()};
     }
 
-    window.LCNDA_FOND = {BOARD_BASE, BOARD_DARK, pickerHtml, paintThumbs, pickerKeys, mineMenu, persoGet, KINDS, GROUPS, AREAS, PHOTO_KEY, PERSO_KEY, OP_MAX, SVG_MAX, read, apply, setModule, panelHtml, bind, bgOf, cleanSvg, cleanFond, persoRead, persoWrite, persoBg, tileSvg, TILES, openMaker: o => openMaker(o)};
+    window.LCNDA_FOND = {BOARD_BASE, BOARD_DARK, pickerHtml, paintThumbs, pickerKeys, mineMenu, persoGet, KINDS, GROUPS, AREAS, PHOTO_KEY, PERSO_KEY, OP_MAX, SVG_MAX, read, apply, setModule, panelHtml, bind, bgOf, cleanSvg, cleanFond, persoRead, persoWrite, persoBg, tileSvg, TILES, openMaker: o => openMaker(o),
+        TABS_KEY, tabsRead, tabsWrite, tabSet, tabList}; // 📑 fonds par onglet
     // le cadre, une fois la page de Thème et couleurs dessinée (et à chaque fois qu'elle se redessine)
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.afterDesign = ext.afterDesign || [];

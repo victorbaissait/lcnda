@@ -378,9 +378,11 @@
     const SITE_DEFAULT_KEYS = [
         'genealogie-design','genealogie-design-presets','genealogie-menu-order','genealogie-menu-hidden','genealogie-menu-names','genealogie-menu-icons','genealogie-menu-recueils','genealogie-menu-villages','genealogie-menu-depouillements','genealogie-menu-agenda','genealogie-menu-calendrier',/* 📚 🏘️ 📑 🗓 📜 onglets montrés (app-onglets-listes.js) */'genealogie-lightbox-sections','genealogie-calendar-choices','genealogie-diagram-kinds','genealogie-house-snap','genealogie-house-lib','genealogie-decor-tree','genealogie-decor-tree-formats','genealogie-decor-tree-styles','genealogie-edit-tools-order','genealogie-maintenance-groups','genealogie-list-groups','genealogie-mylists-order','genealogie-keynote-prefs','genealogie-vector-map-palette',
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
+        'genealogie-aller-vers', // 🔗 « Aller vers… » dans le ⋯ des listes : les raccourcis, pour tous les ⋯ ou un seul (app-aller-vers.js)
+        'genealogie-menu-affichage', // 👁 Affichage de la barre de menu : toujours visible, se cache toute seule, se cache quand on fait défiler (app-menu-cache.js)
         'genealogie-colis', // 📦 Colis : taille des parts, réglages, brouillon (app-colis.js ; jamais le mot de passe)
-        'genealogie-corbeille-sorte', // 🗑 Corbeille commune : la sorte choisie dans le filtre (app-corbeille.js)
         'genealogie-tournee-animee', // 🚗 « ▶ Rejouer la tournée » : lieux choisis, vitesse, heures par jour, essence, couleur du trait (heritage-tournee-animee.js)
+        'genealogie-corbeille-sorte', // 🗑 Corbeille commune : la sorte choisie dans le filtre (app-corbeille.js)
         'genealogie-convertir', // 🔄 Convertir, compresser : réglages avancés ouverts ou non, l’original, le dernier choix par sorte de fichier (app-convertir.js)
         'genealogie-outils-b', // 🧰 Petits outils, lot B : réglages du QR code, de la palette, du compte à rebours, de la transcription (app-outils-b*.js)
         'genealogie-ranger-mail', // 📧 Ranger un mail reçu : la messagerie choisie dans « Comment faire avec ma messagerie » (app-ranger-mail.js)
@@ -424,9 +426,9 @@
         'genealogie-recherche-boutons', // 🔎 Recherche : « 🗺 Carte » et « ⤓ Exporter » d’abord, ou les boutons de l’écran (heritage-research-gaps.js, app-pages.js)
         'genealogie-person-blocks','genealogie-animal-blocks','genealogie-sheet-sections','genealogie-sheet-head', // 🗂 sections des fiches, blocs des animaux, éléments de l’en-tête (app-sections.js, app-apparence.js)
         'genealogie-fiche-blocs-portee', // 👁 ＋ cacher / ajouter un bloc depuis la fiche : le dernier choix « toutes les fiches » ou « cette fiche » (app-fiche-blocs-direct.js)
+        'genealogie-village-fiches', 'genealogie-village-blocs-portee', // ⋯ d’un bloc de la fiche d’un village : le rangement propre à une commune, le dernier choix « toutes les fiches de village » ou « celle-ci » (village-blocs-menu.js)
         'genealogie-dashboard-blocks','genealogie-dashboard-widget-catalog-order','genealogie-dashboard-widget-catalog-hidden','genealogie-events-filter','genealogie-stats-colors','genealogie-stats-colors-presets',
         'genealogie-meteo', // 🌦 Météo d’autrefois (heritage-meteo.js)
-        'genealogie-village-fiches', 'genealogie-village-blocs-portee', // ⋯ d’un bloc de la fiche d’un village : le rangement propre à une commune, le dernier choix « toutes les fiches de village » ou « celle-ci » (village-blocs-menu.js)
         'genealogie-champs-rangement', // 🧩 Éditeur de blocs : rangement de la palette des sortes de champs (catégories, ordre, masquées ; heritage-champs-registre.js)
         'genealogie-champs-toutfaits', // 📦 Éditeur de blocs : « Mes tout faits » (heritage-champs-toutfaits.js)
         'genealogie-elections', // 🗳 Élections d’autrefois (heritage-elections.js)
@@ -464,6 +466,7 @@
         'genealogie-enquete-photo-onglets', // 🔎 Enquête photo : l’ordre des onglets du panneau de droite, ceux « Dans ⋯ » et ceux masqués (heritage-enquete-photo-onglets.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js)
+        'genealogie-fonds-onglets', // 📑 Fonds par onglet : le fond à part d’un onglet, la Carte aussi (app-fond.js)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js)
         'genealogie-design-custom-presets','genealogie-avatar-shapes','genealogie-person-header','genealogie-topbar-buttons', // ✎ Mes thèmes (qu’un design peut choisir), formes des avatars, en-tête des fiches
         'genealogie-hypo-pour', // 🤔 « Montrée aussi dans » / « Voir aussi » : compter aussi les tableaux « 👍 pour / 👎 contre » ('0' : non ; app-liens-outils.js)
@@ -2788,9 +2791,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             if (module === 'fiches') await window.LCNDA_EXT?.fiches?.render?.(renderToken);
             if (module === 'paniers') await window.LCNDA_EXT?.paniers?.render?.(renderToken); // 🧺 l'onglet Paniers (app-paniers.js)
             if (module === 'diagrammes') await window.LCNDA_EXT?.diagrammesOnglet?.render?.(renderToken); // 📈 l'onglet Diagrammes (app-diagrammes-onglet.js)
+            if (window.LCNDA_EXT?.listeOnglets?.MODS?.[module]) await window.LCNDA_EXT.listeOnglets.render(module, renderToken); // 📚 🏘️ 📑 🗓 📜 le même écran que Listes (app-onglets-listes.js)
             if (module === 'donnees') await window.LCNDA_EXT?.dataHome?.render?.(renderToken); // 📊 l'onglet Données : le même écran que Listes → 🧰 Données (app-donnees-accueil.js)
             if (module === 'tresors') await window.LCNDA_EXT?.tresors?.render?.(renderToken); // ✨ trésors de famille (heritage-tresors.js)
-            if (window.LCNDA_EXT?.listeOnglets?.MODS?.[module]) await window.LCNDA_EXT.listeOnglets.render(module, renderToken); // 📚 🏘️ 📑 🗓 📜 le même écran que Listes (app-onglets-listes.js)
             if (module === 'adn') await window.LCNDA_EXT?.adn?.render?.(renderToken);
             if (module === 'successoral') await window.LCNDA_EXT?.successoral?.render?.(renderToken); // ⚖️ dossiers de succession (heritage-successoral.js)
             if (module === 'documents' || module === 'catalogue') await window.LCNDA_EXT?.onglets?.[module]?.render?.(renderToken); // 📄 Documents, 🎨 Catalogue raisonné (heritage-onglets-*.js)
@@ -2850,9 +2853,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(module==='dashboard'&&state.dashboardBoard)return `#dashboard/${encodeURIComponent(state.dashboardBoard)}`;
         if(module==='documents'||module==='catalogue'){const h=window.LCNDA_EXT?.onglets?.[module]?.hash?.();if(h)return h;}
         if(module==='diagrammes'){const h=window.LCNDA_EXT?.diagrammesOnglet?.hash?.()||(/^#diagrammes\/[\w%-]{1,160}$/.test(location.hash)?location.hash:'');if(h)return h;} // 📈 « #diagrammes/12 » (app-diagrammes-onglet.js)
+        if(['recueils','villages','depouillements','agenda','calendrier'].includes(module)){const h=window.LCNDA_EXT?.listeOnglets?.hash?.(module)||(new RegExp(`^#${module}/[^/?#]{1,300}$`).test(location.hash)?location.hash:'');if(h)return h;} // 📚 « #recueils/12 », 🏘️ « #villages/<commune> » (app-onglets-listes.js)
         if(module==='donnees'){const h=window.LCNDA_EXT?.donneesOnglet?.hash?.()||(/^#donnees\/[\w%-]{1,160}$/.test(location.hash)?location.hash:'');if(h)return h;} // 📊 « #donnees/data_theme_guerres » (app-donnees-onglet.js) // 📄 « #documents/12 », 🎨 « #catalogue/45/301 »
         if(module==='personnes'&&Number(state.currentPersonId)){const id=Number(state.currentPersonId),sh=state.sheetHash;return `#personnes/${id}${sh&&Number(sh.id)===id&&sh.slug?`/${encodeURIComponent(sh.slug)}`:''}`;}
-        if(['recueils','villages','depouillements','agenda','calendrier'].includes(module)){const h=window.LCNDA_EXT?.listeOnglets?.hash?.(module)||(new RegExp(`^#${module}/[^/?#]{1,300}$`).test(location.hash)?location.hash:'');if(h)return h;} // 📚 « #recueils/12 », 🏘️ « #villages/<commune> » (app-onglets-listes.js)
         return `#${module}`;
     }
 
@@ -7031,7 +7034,7 @@ ${backupSectionHtml()}
         look_msgs:[[null,[['q','.toast-prefs'],['q','#lc-a6-host'],['q','#lc-k16-host']]]],
         look_layouts:[[null,[['t',/Réglages enregistrés : l’Apparence/],['t',/Réglages enregistrés : toute l’app/]]]],
         // noms courts, sur une seule ligne (le nom complet est dans la bulle)
-        nav_menus:[['Menu',[['q','#lc-usage'],['t',/^Ordre et noms du menu principal/],['f','navPosition','sidebarPosition','brandDisplay']],'Ordre et noms du menu principal'],['Colonne',[['t',/^Colonne de gauche/],['t',/Lignes cachées/]],'La colonne de gauche : où, son dessin, les lignes cachées'],['Listes',[['q','#lc-a8-host']],'La forme des listes (les lignes, la colonne des personnes, les tableaux)'],['Icônes',[['q','#lc-a3-host']],'Les icônes : émojis, traits, pictogrammes'],['Densité',[['q','#lc-a2-host']],'La densité : l’espace autour des choses'],
+        nav_menus:[['Menu',[['q','#lc-usage'],['t',/^Ordre et noms du menu principal/],['q','#lc-mcache-host'],['f','navPosition','sidebarPosition','brandDisplay']],'Ordre et noms du menu principal'],['Colonne',[['t',/^Colonne de gauche/],['t',/Lignes cachées/]],'La colonne de gauche : où, son dessin, les lignes cachées'],['Listes',[['q','#lc-a8-host']],'La forme des listes (les lignes, la colonne des personnes, les tableaux)'],['Icônes',[['q','#lc-a3-host']],'Les icônes : émojis, traits, pictogrammes'],['Densité',[['q','#lc-a2-host']],'La densité : l’espace autour des choses'],
             ['Boutons du haut',[['t',/^Boutons en haut à droite/]],'Boutons en haut à droite']],
         // les types de recherche se rangent dans Recherche → « Réordonner » : leur cadre n'a plus de page ici (pris, et jamais montré)
         _ailleurs:[[null,[['t',/^Ordre des listes/],['t',/^Ordre des pages des Réglages/],['t',/Types de recherche/],['t',/^Graphiques — Diagrammes/],['t',/^Graphiques — Statistiques/]]]],

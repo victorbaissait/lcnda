@@ -107,6 +107,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-addrmap-*` | local | heritage-addrmap.js | oui |  |
 | `genealogie-adn-livres` | local | heritage-adn-livres.js | oui |  |
 | `genealogie-adn-prefs` | local | heritage-dna.js | oui |  |
+| `genealogie-aller-vers` | local | app-aller-vers.js | oui | « 🔗 Aller vers… » dans le ⋯ des listes : les raccourcis de tous les ⋯, les exceptions par barre, la ligne dans les blocs et la fiche ; suit la base |
 | `genealogie-anim-defaults` | local | heritage-anim-studio.js | oui |  |
 | `genealogie-archive-digest-category-order` | local | app-recherche.js | oui |  |
 | `genealogie-archive-room` | local | app-piece-archives.js | oui |  |
@@ -226,6 +227,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-fiches-edifices` | local | heritage-fiche-edifice.js | oui |  |
 | `genealogie-fonds-esri` | local | heritage-fonds-libres.js | oui |  |
 | `genealogie-fonds-perso` | local | app-fond.js | oui |  |
+| `genealogie-fonds-onglets` | local | app-fond.js | oui | 📑 le fond à part d’un onglet (la Carte aussi) ; revérifié par fonds_onglets_clean_value |
 | `genealogie-formats` | local | app-formats.js | oui |  |
 | `genealogie-gabarits-perso` | local | heritage-transcribe-gabarit.js | oui |  |
 | `genealogie-gaps-gen` | local | heritage-research-gaps.js | oui |  |
@@ -504,7 +506,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-tresors-mes-pour` | session | heritage-tresors-mes.js, heritage-tresors-mes-atelier.js | non | sessionStorage : passager (cet onglet) — 🪄 « Pour qui ? » choisi à l’ouverture d’un trésor à moi |
 | `genealogie-tresors-design` | local | heritage-tresors-design.js | oui | 🎨 « Design de ce trésor… » : `{_tous: design commun, clé du trésor: design}` (police, tailles, couleurs, mise en page des listes, cadre des blocs, espace, largeur) ; aussi dans le défaut du site (`SITE_DEFAULT_KEYS`) |
 | `genealogie-tresors-apparence` | local | heritage-tresors-t2.js | oui | 🖼 portraits (forme, sépia / noir et blanc, silhouette ou initiales) et 🖨 impression (papier, sens, marges, en-tête, pied, numéros, page de garde) : `{_tous: communs, clé du trésor: les siens}` ; aussi dans le défaut du site |
-| `genealogie-tresors-accueil` | local | heritage-tresors-t2-accueil.js | oui | l’accueil des Trésors : tri, affichage, descriptions, badge « nouveau », 🎁 trésor du jour, 📌 épinglés, trésors déjà vus, nombre d’ouvertures ; aussi dans le défaut du site |
+| `genealogie-tresors-accueil` | local | heritage-tresors-t2-accueil.js | oui | l’accueil des Trésors : tri, affichage, descriptions, 🏷 mes étiquettes (labels : définitions et cartes, heritage-tresors-etiquettes.js), 🎁 trésor du jour, 📌 épinglés, trésors déjà vus, nombre d’ouvertures ; aussi dans le défaut du site |
 | `genealogie-tresors-livret` | local | heritage-tresors-t2-livret.js | oui | 📚 le dernier livret de plusieurs trésors : titre, sous-titre, page de garde, sommaire, trésors choisis |
 | `genealogie-tresors-reglages` | local | heritage-tresors-t1-reglages.js | oui | ⚙ « Réglages de ce trésor… » : `{_tous: réglages communs, clé du trésor: réglages}` (personne de départ, famille, côté, générations, période, région, qui on montre, sujets délicats, dates, lieux, noms, version enfants, langue, figé le…, ce qui part au partage) ; la copie figée de l’arbre est dans IndexedDB `lcnda-tresors-figes` (cet ordinateur) ; aussi dans le défaut du site (`SITE_DEFAULT_KEYS`) |
 | `genealogie-tresors-profils` | local | heritage-tresors-t1-reglages.js | oui | ⚙ « Mes réglages tout prêts » : `[{name, p}]` (ensembles nommés de réglages des trésors) ; aussi dans le défaut du site |

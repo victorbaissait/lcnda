@@ -1,0 +1,126 @@
+<title>Aller vers… dans les ⋯</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Maquette d'une application de généalogie : une ligne « Aller vers… » ajoutée dans chaque menu ⋯ d'une liste, qui ouvre des raccourcis vers d'autres outils et listes. Une fenêtre permet de cocher les raccourcis voulus, pour tous les menus ou pour un seul. Style à bordures noires nettes et ombre bleue décalée.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#15171c);--card:light-dark(#fff,#1e2128);--ink:light-dark(#111,#eef0f4);--mute:light-dark(#5b6070,#a4abba);--line:light-dark(#111,#d9dde6);--sh:light-dark(#c9d6ff,#2b47b8);--blue:#1463ff;--soft:light-dark(#eaf0ff,#1d2a4d);--hair:light-dark(#dcdfe6,#363b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:auto}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}h2{font-size:21px;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 6px;max-width:70ch}
+.tag{display:inline-block;border:1.5px solid var(--blue);color:var(--blue);border-radius:99px;padding:0 9px;font-size:13px;margin-left:6px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin-top:22px;align-items:start}
+.stage{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:18px;position:relative;min-height:440px}
+.step{font-weight:700;font-size:14px;color:var(--blue);margin-bottom:10px}
+.bar{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.sq{width:56px;height:46px;border:2px solid var(--line);background:var(--card);box-shadow:4px 4px 0 var(--sh);display:grid;place-items:center;font-size:20px;font-weight:800;cursor:pointer}
+.sq.on{background:var(--soft)}
+.menu{position:absolute;right:18px;top:84px;width:min(330px,calc(100% - 36px));background:var(--card);border:2px solid var(--line);box-shadow:5px 5px 0 var(--sh);z-index:2}
+.menu button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;padding:12px 14px;font-weight:600;cursor:pointer;border-top:1px solid var(--hair);min-height:44px}
+.menu button:first-child{border-top:0}
+.menu button:hover,.menu button:focus-visible,.menu button.hl{background:var(--soft);outline:none}
+.menu .ar{margin-left:auto;color:var(--mute)}
+.new{background:var(--soft)!important;position:relative}
+.new::after{content:"nouveau";position:absolute;right:38px;font-size:11px;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:0 6px;font-weight:500}
+.sub{position:absolute;right:18px;top:250px;width:min(300px,calc(100% - 36px));z-index:3}
+.sub .hd{padding:8px 14px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--hair)}
+.sub .set{color:var(--blue)}
+.dlg{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh)}
+.dlg .top{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px;border-bottom:2px solid var(--line)}
+.dlg .x{width:40px;height:40px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;box-shadow:3px 3px 0 var(--sh)}
+.dlg .bd{padding:16px 18px}
+.eyebrow{font-size:13px;color:var(--blue);font-weight:700}
+.scope{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--line);margin:4px 0 14px}
+.scope label{padding:10px;text-align:center;font-weight:700;cursor:pointer;font-size:15px}
+.scope input{position:absolute;opacity:0}
+.scope label:has(input:checked){background:var(--blue);color:#fff}
+.scope label+label{border-left:2px solid var(--line)}
+.search{width:100%;border:2px solid var(--line);padding:10px 12px;font-size:16px;background:var(--card);color:var(--ink);margin-bottom:12px}
+.cat{font-size:13px;font-weight:800;letter-spacing:.02em;margin:14px 0 6px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}
+.it{display:flex;gap:8px;align-items:center;border:2px solid var(--line);padding:8px 10px;cursor:pointer;min-height:44px;font-size:15px}
+.it:has(input:checked){border-color:var(--blue);background:var(--soft)}
+.it input{width:18px;height:18px;accent-color:var(--blue)}
+.foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;border-top:2px solid var(--line);padding:12px 18px}
+.btn{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;font-weight:700;box-shadow:3px 3px 0 var(--sh);font-size:15px;cursor:pointer}
+.btn.pri{background:var(--blue);color:#fff}
+.adv{color:var(--mute);font-size:14px;margin-top:12px}
+.pro{font-size:14px;color:var(--mute);margin:6px 0 0}
+.toast{margin-top:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#111;color:#fff;padding:10px 14px;border:2px solid #111;box-shadow:4px 4px 0 var(--sh);font-size:15px;flex-wrap:wrap}
+.toast b{color:#9db8ff;cursor:pointer}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:8px}
+.note{border-left:4px solid var(--blue);padding:4px 12px}
+.note h3{margin:0 0 2px;font-size:16px}.note p{margin:0;color:var(--mute);font-size:15px}
+.atelier{margin-top:14px;font-size:14px;color:var(--blue);font-weight:600}
+</style>
+
+<div class="band">
+  <h1>« 🔗 Aller vers… » dans chaque ⋯</h1>
+  <p class="lead">Une nouvelle ligne dans le menu ⋯ de chaque liste. Elle ouvre tes raccourcis vers les autres outils, listes et écrans de l'app. Tu choisis lesquels, pour tous les ⋯ ou pour celui-là seulement.</p>
+
+  <div class="grid">
+    <section class="stage">
+      <div class="step">1 · Le ⋯ d'une liste, avec la nouvelle ligne</div>
+      <div class="bar"><div class="sq on" id="dots" role="button" tabindex="0" aria-label="Plus d'actions">•••</div><div class="sq" aria-hidden="true">⭐</div></div>
+      <div class="menu" role="menu">
+        <button>🖼️ <span>Cadres…</span></button>
+        <button class="new hl" id="go" aria-haspopup="true">🔗 <span>Aller vers…</span><span class="ar">▸</span></button>
+        <button>⚙️ <span>Réorganiser cette barre…</span></button>
+      </div>
+      <div class="menu sub" id="sub" role="menu">
+        <div class="hd">Tes raccourcis · liste des naissances</div>
+        <button>📅 <span>Agenda</span></button>
+        <button>🗺️ <span>Carte</span></button>
+        <button>📚 <span>Recueils</span></button>
+        <button>🧺 <span>Paniers</span></button>
+        <button>🔎 <span>Recherche avancée</span></button>
+        <button class="set" id="openset">⚙ <span>Choisir mes raccourcis…</span></button>
+      </div>
+    </section>
+
+    <section class="dlg" aria-label="Choisir mes raccourcis">
+      <div class="top"><div><div class="eyebrow">MENU ⋯</div><h2>🔗 Choisir mes raccourcis</h2></div><div class="x" aria-hidden="true">×</div></div>
+      <div class="bd">
+        <div class="scope" role="radiogroup">
+          <label><input type="radio" name="sc" checked>Pour tous les ⋯</label>
+          <label><input type="radio" name="sc">Pour ce ⋯ seulement</label>
+        </div>
+        <p class="pro" style="margin:-6px 0 12px">✓ un seul réglage partout · ✗ la même chose dans chaque liste.</p>
+        <input class="search" placeholder="🔍 Chercher… (carte, agenda, recensement)" aria-label="Chercher un raccourci">
+        <div class="cat">ONGLETS</div>
+        <div class="items" id="i1"></div>
+        <div class="cat">LISTES</div>
+        <div class="items" id="i2"></div>
+        <div class="cat">OUTILS ET DIAGRAMMES</div>
+        <div class="items" id="i3"></div>
+        <div class="adv">⚙️ Réglages avancés ▸ (l'ordre des raccourcis, un séparateur, montrer la ligne aussi dans les ⋯ des blocs et des fiches)</div>
+      </div>
+      <div class="foot"><button class="btn">↺ Comme au départ</button><button class="btn pri">Enregistrer</button></div>
+    </section>
+  </div>
+
+  <div class="toast"><span>Raccourcis enregistrés pour tous les ⋯.</span><b>↶ Annuler</b></div>
+
+  <h2 style="margin-top:30px">Comment ça marche</h2>
+  <div class="notes">
+    <div class="note"><h3>Simple au départ</h3><p>4 raccourcis proches de la liste où tu es. La ligne peut se cacher comme les autres, avec « Réorganiser ce menu… ».</p></div>
+    <div class="note"><h3>Tout est dedans</h3><p>On coche parmi ce qui existe déjà dans l'app : onglets, listes, outils, diagrammes, jeux, réglages. Rien n'est recréé.</p></div>
+    <div class="note"><h3>Pour tous ou un seul</h3><p>Comme pour la taille des blocs : le même réglage partout, ou une exception pour un ⋯ précis (marquée d'un point bleu).</p></div>
+    <div class="note"><h3>Lecture seule</h3><p>En mode kiosque ou pour un invité, la ligne n'affiche que des écrans en lecture seule, sans « Choisir mes raccourcis… ».</p></div>
+  </div>
+  <div class="atelier">📐 Améliorer dans l'atelier de mise en page</div>
+  <p class="pro">Maquette : les noms et les listes sont des exemples.</p>
+</div>
+
+<script>
+{
+const S=[['i1',[['📅 Agenda',1],['📆 Calendrier de la famille',0],['📚 Recueils',1],['🏘️ Fiche d’un village',0],['🧺 Paniers',1],['🗺️ Carte',1]]],
+['i2',[['👶 Naissances',0],['💍 Mariages',0],['⚱️ Décès',0],['📜 Dépouillement',0],['🏷️ Étiquettes',0]]],
+['i3',[['🔎 Recherche avancée',1],['📈 Frise de vies',0],['🧩 Jeux',0],['🖼️ Cadres',0]]]];
+for(const[id,l]of S)document.getElementById(id).innerHTML=l.map(([n,c])=>`<label class="it"><input type="checkbox"${c?' checked':''}>${n}</label>`).join('');
+const sub=document.getElementById('sub'),go=document.getElementById('go');
+go.onclick=()=>{sub.hidden=!sub.hidden;go.classList.toggle('hl',!sub.hidden)};
+document.getElementById('openset').onclick=()=>document.querySelector('.dlg').scrollIntoView({behavior:'smooth'});
+}
+</script>

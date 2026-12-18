@@ -6,7 +6,7 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *  - 🖼 portraits : forme, sépia, silhouette quand il n'y a pas de portrait ; sections dans le panneau « ⚙ Réglages de ce trésor » ;
  *  - 🎨 styles tout prêts dans « Design de ce trésor… » (preset, ↶ Annuler) ;
  *  - 🖨 impression : papier, numéros, en-tête, page de garde (la fenêtre « Imprimer » reçoit les choix) ;
- *  - l'accueil : badge « NOUVEAU », 📌 épingler (menu de la carte, ×, ↶ Annuler), 📑 en onglet du menu, tri A → Z, affichage, 🎁 trésor du jour ;
+ *  - l'accueil : plus de badge « NOUVEAU » (retiré), 📌 épingler (menu de la carte, ×, ↶ Annuler), 📑 en onglet du menu, tri A → Z, affichage, 🎁 trésor du jour ;
  *  - 📚 livret : chapitres, sommaire, impression, atelier de mise en page (sommaire automatique) ;
  *  - 390 px clair et sombre (rien ne déborde), en anglais, en consultation (rien pour changer), aucune erreur.
  * T2_SHOTS=dossier : des captures.
@@ -72,12 +72,24 @@ const T0 = Date.now(); const t = async (name, fn) => { try { await fn(); count++
             const a = await acc(); assert.ok(Array.isArray(a.seen) && a.seen.length > 20, 'tout est « vu » au départ');
             await shot('accueil');
         });
-        await t('badge « NOUVEAU » : un trésor arrivé ensuite ; ouvert, il ne l’est plus (et il est compté)', async () => {
+        await t('plus de badge « NOUVEAU » (retiré) : un trésor arrivé ensuite n’en a pas ; ouvert, il est « vu » (et compté)', async () => {
             await addFake(); await redraw(); await page.waitForTimeout(200);
-            assert.ok(await page.$('#workspace [data-tr-cell="t2-essai"].t2-is-new .t2-new'));
+            assert.ok(await page.$('#workspace [data-tr-cell="t2-essai"]'), 'la carte arrivée ensuite');
+            assert.equal(await page.$$eval('#workspace .t2-new, #workspace .t2-is-new', l => l.length), 0, 'aucun badge « nouveau »');
+            assert.equal(await page.$$eval('#workspace [data-tr-cell]', l => l.filter(c => /^\s*NOUVEAU\s*$/.test(c.lastElementChild?.textContent || '')).length), 0);
+            assert.equal((await acc()).seen.includes('t2-essai'), false, 'pas encore vu (le tri « Les nouveaux d’abord » le sait)');
             await page.click('#workspace [data-tr-cell="t2-essai"] .h-tr-card'); await page.waitForSelector('[data-tr-page="t2-essai"] [data-t2e-img]');
             const a = await acc(); assert.ok(a.seen.includes('t2-essai')); assert.equal(a.uses['t2-essai'][0], 1);
             await hub(); assert.equal(await page.$('#workspace [data-tr-cell="t2-essai"] .t2-new'), null);
+            // un ancien réglage badge:'off' reste sans effet (et n'est plus gardé) ; le ⋯ n'a plus « Le badge « nouveau » »
+            await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('genealogie-tresors-accueil') || '{}'); a.badge = 'off'; localStorage.setItem('genealogie-tresors-accueil', JSON.stringify(a)); window.LCNDA_EXT.tresors.refreshMine(); });
+            await page.waitForSelector('#workspace [data-t2-bar]');
+            assert.equal(await page.$$eval('#workspace .t2-new', l => l.length), 0);
+            assert.equal(await page.evaluate(() => 'badge' in window.LCNDA_EXT.tresorAccueil.prefs()), false, 'badge:off oublié');
+            await page.click('#workspace [data-t2-hubmore]'); await page.waitForSelector('.ui-actmenu');
+            const items = await page.$$eval('.ui-actmenu button', l => l.map(b => b.textContent));
+            assert.ok(!items.some(x => /badge/i.test(x)), JSON.stringify(items)); assert.ok(items.some(x => /Mes étiquettes/.test(x)), 'remplacé par « 🏷 Mes étiquettes… »');
+            await page.keyboard.press('Escape'); await page.waitForTimeout(100);
         });
         await t('📌 épingler depuis le menu de la carte, la tuile en haut, × pour retirer, ↶ Annuler', async () => {
             await page.click('#workspace [data-tr-cell="t2-essai"] .h-tr-card', { button: 'right' });

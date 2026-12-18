@@ -1,0 +1,80 @@
+/* LCNDA — 👁 Affichage de la barre de menu (assets/js/app-menu-cache.js, maquette docs/design/menu-cache-auto.html).
+   html.mc-on : la barre se cache (« Se cache toute seule » ou « … quand on fait défiler ») ; elle passe au-dessus de la page (fixe).
+   html.mc-hidden : elle est partie (glissée hors de l'écran, jamais display:none : le clavier et les lecteurs d'écran la trouvent).
+   html.mc-flow : « quand on fait défiler », montrée à sa place (la page lui laisse sa hauteur).
+   --mc-row : la hauteur que la page laisse à la barre (0 quand elle est cachée ou qu'elle passe par-dessus) ; --mc-bar-h : sa vraie hauteur. */
+html.mc-on { --mc-row: 0px; --mc-sh: rgba(5, 93, 255, .34); }
+html.mc-on.mc-flow { --mc-row: var(--mc-bar-h, 76px); }
+:root[data-theme="dark"].mc-on { --mc-sh: rgba(77, 159, 255, .35); }
+
+html.mc-on .topbar { position: fixed; left: 0; right: 0; top: 0; z-index: 120; transition: transform .22s ease, box-shadow .22s ease; }
+html.mc-on.mc-hidden .topbar { transform: translateY(calc(-100% - 8px)); box-shadow: none; }
+/* revenue par-dessus la page : l'ombre bleue décalée de l'app */
+html.mc-on:not(.mc-hidden):not(.mc-flow) .topbar { box-shadow: 0 6px 0 var(--mc-sh); }
+
+@media (min-width: 851px) {
+    html.mc-on .topbar { height: var(--header, 76px); }
+    html.mc-on .app-shell { grid-template-rows: var(--mc-row) 1fr; transition: grid-template-columns .25s ease, grid-template-rows .22s ease; }
+    /* les pages qui comptent la hauteur de la barre (Graphiques, Carte, tableaux blancs…) suivent la place libérée */
+    html.mc-on .workspace, html.mc-on .sidebar { --header: var(--mc-row); }
+    html.mc-on .sidebar-reopen { top: calc(42px + var(--mc-row)); transition: top .22s ease; }
+    /* le menu des onglets en bas (Apparence → Menu des onglets) : la barre part vers le bas */
+    html.nav-bottom:not(.is-screen-embed).mc-on .app-shell { grid-template-rows: 1fr var(--mc-row); }
+    html.nav-bottom:not(.is-screen-embed).mc-on .topbar { top: auto; bottom: 0; }
+    html.nav-bottom:not(.is-screen-embed).mc-on.mc-hidden .topbar { transform: translateY(calc(100% + 8px)); }
+    html.nav-bottom:not(.is-screen-embed).mc-on:not(.mc-hidden):not(.mc-flow) .topbar { box-shadow: 0 -6px 0 var(--mc-sh); }
+    html.nav-bottom:not(.is-screen-embed).mc-on .sidebar-reopen { top: 42px; }
+    html.nav-bottom:not(.is-screen-embed) .mc-zone { top: auto; bottom: 0; }
+    html.nav-bottom:not(.is-screen-embed) .mc-tab { top: auto; bottom: 0; border-top: 2px solid var(--ink, #080808); border-bottom: 0; }
+    html.nav-bottom:not(.is-screen-embed) .mc-tab::after { top: auto; bottom: 0; }
+}
+@media (max-width: 850px) {
+    html.mc-on .app-shell { padding-top: var(--mc-row); transition: padding-top .22s ease; }
+    html.mc-on .sidebar-collapsed .sidebar-reopen { top: calc(10px + var(--mc-row)); }
+}
+
+/* la zone sensible, en haut de l'écran */
+.mc-zone { position: fixed; left: 0; right: 0; top: 0; height: var(--mc-zone, 14px); z-index: 119; display: none; }
+html.mc-on.mc-hidden .mc-zone { display: block; }
+html.mc-on.mc-showzone .mc-zone { background: repeating-linear-gradient(90deg, rgba(20, 99, 255, .35) 0 6px, transparent 6px 12px); }
+
+/* la petite languette « ▾ menu » */
+.mc-tab { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 121; display: none; margin: 0; min-width: 88px; padding: 1px 12px 2px;
+    font: 700 12px/1.3 inherit; background: var(--blue, #0066cc); color: var(--on-blue, #fff); border: 2px solid var(--ink, #080808); border-top: 0; border-radius: 0; cursor: pointer; }
+.mc-tab::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 44px; } /* 44 px pour le doigt */
+.mc-tab:focus-visible { outline: 3px solid var(--blue, #0066cc); outline-offset: 2px; }
+html.mc-on.mc-hidden.mc-tabon .mc-tab { display: block; }
+:root[data-theme="dark"] .mc-tab { border-color: #e8e8e8; }
+
+/* « Avec Réduire les animations, elle apparaît d'un coup » */
+@media (prefers-reduced-motion: reduce) {
+    html.mc-on .topbar, html.mc-on .app-shell, html.mc-on .sidebar-reopen { transition: none !important; }
+}
+html.a11y-calm.mc-on .topbar, html.a11y-calm.mc-on .app-shell, html.a11y-calm.mc-on .sidebar-reopen { transition: none !important; }
+
+/* à l'impression, la barre n'a rien à faire */
+@media print {
+    .mc-zone, .mc-tab, html.mc-on .topbar { display: none !important; }
+    html.mc-on .app-shell { padding-top: 0 !important; }
+}
+
+/* ── Réglages → Menus : « 👁 Affichage de la barre » ── */
+.mc-set .mc-opts { display: grid; gap: 8px; margin: 4px 0 8px; }
+.mc-set .mc-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 2px solid var(--ink, #080808); border-radius: 0; cursor: pointer; min-height: 44px; background: var(--card-bg, #fff); }
+.mc-set .mc-opt:has(input:checked) { border-color: var(--blue, #0066cc); background: var(--blue-soft, #eaf2ff); box-shadow: var(--shadow-small); }
+.mc-set .mc-opt input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--blue, #0066cc); }
+.mc-set .mc-opt b { display: block; }
+.mc-set .mc-pro { display: block; font-size: 13px; color: var(--muted, #5b6070); overflow-wrap: anywhere; }
+.mc-set .mc-new { font-size: 11px; color: var(--blue, #0066cc); border: 1px solid var(--blue, #0066cc); padding: 0 6px; font-weight: 500; margin-left: 6px; }
+.mc-set details > summary { cursor: pointer; font-weight: 700; margin: 12px 0 6px; min-height: 44px; display: flex; align-items: center; }
+.mc-set .mc-f { display: block; font-weight: 600; margin-top: 10px; }
+.mc-set .mc-f output { font-weight: 400; margin-left: 6px; }
+.mc-set input[type=range], .mc-set select { width: 100%; max-width: 420px; min-height: 44px; display: block; accent-color: var(--blue, #0066cc); }
+.mc-set select { border: 2px solid var(--ink, #080808); border-radius: 0; padding: 6px; background: var(--card-bg, #fff); color: inherit; font: inherit; }
+.mc-set .mc-chks { display: grid; gap: 2px; margin-top: 10px; }
+.mc-set .mc-chks label { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+.mc-set .mc-chks input { width: 18px; height: 18px; flex: none; accent-color: var(--blue, #0066cc); }
+.mc-set .mc-note { font-size: 13px; color: var(--muted, #5b6070); margin: 8px 0 0; }
+:root[data-theme="dark"] .mc-set .mc-opt, :root[data-theme="dark"] .mc-set select { border-color: #888; background: #1e1e1e; }
+:root[data-theme="dark"] .mc-set .mc-opt:has(input:checked) { border-color: #7aa7ff; background: #1d2a44; }
+:root[data-theme="dark"] .mc-set .mc-new { color: #7aa7ff; border-color: #7aa7ff; }

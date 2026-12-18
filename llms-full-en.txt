@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1131 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1138 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -288,6 +288,10 @@ All the “⤒ Import…” buttons open the same 3-step window: 1. drag the fil
 
 Yes: Settings → Appearance → “Tab menu” (top or bottom) and “Side column” (left or right), then Save.
 
+### Can the menu bar hide like a Mac’s Dock?
+
+Yes: Settings → Menus, column and lists → “Menu” tab → “👁 Bar display”. “Hides by itself”: the top bar slides away to leave all the room; move the mouse to the top edge of the screen and it comes back, then it leaves again when the mouse goes away. “Hides when scrolling”: it leaves when you scroll down the page and comes back as soon as you scroll up a little. “⚙️ Advanced settings”: the two delays, the height of the top zone, the small “▾ menu” tab, Esc or Alt, always visible on the home page, touching the top of the screen on tablet and phone. It also comes back with Tab on the keyboard and stays while a menu or window opened from it is open. In browse-only mode, it always stays visible.
+
 ### What do the colours of the badges (In progress, Done, Sosa…) mean?
 
 Everywhere in the app, the same colour means the same thing: blue = in progress, green = done or certain, yellow = to check, red = problem, grey = closed or archived, black = death. The Sosa number is always solid blue, on the record as in the picker. The record’s colours can still be set in Settings → Appearance → “Badge colours”.
@@ -340,13 +344,13 @@ Settings → Block editor → “＋ New block”. Start from a template, an app
 
 In almost every form, the “🏷️ Labels” line: click “＋”, type the beginning of the name or create a new label. The list of all labels is in Lists → Labels.
 
-### How do I spot a generation mistake (a father confused with his son of the same name)?
-
-Settings → ✅ Database check (🎂 Ages badge): besides ages at marriage and parents who are too young or too old, a set of siblings spread over two generations, a Sosa ancestor too young or too old for their place in the line, a death before birth or a marriage after death.
-
 ### What can I put a label on?
 
 On almost anything, just like the 🧺 basket: a person, a family, an event, a place, a photo or document, a source, a note, an investigation, a record transcription, a letter, a reminder, an album, a register, a text, a board, a workbook, a page layout, a diagram, one of your maps, a museum, a treasure of your own, a photo investigation, a list, a Workshop item or project… Right-click (or ⋯) on the item → “🏷 Labels…”: pick a label or type a new name; to remove one, click × (with “↶ Undo”). If a screen does not offer the entry yet: Lists → 👥 Labels → “🏷 Label an item…” (choose the kind, search, pick). Lists → 👥 Labels sorts what carries each label by kind; clicking a card opens it. In view-only mode and for network guests, labels are visible but cannot be changed, and neither living people nor confidential items appear. “Search everything” still filters by label for people only.
+
+### How do I spot a generation mistake (a father confused with his son of the same name)?
+
+Settings → ✅ Database check (🎂 Ages badge): besides ages at marriage and parents who are too young or too old, a set of siblings spread over two generations, a Sosa ancestor too young or too old for their place in the line, a death before birth or a marriage after death.
 
 ### How do I protect a record against changes?
 
@@ -384,9 +388,17 @@ Yes. The order chosen in Settings → Maps and map backgrounds → “Map backgr
 
 Settings → Tab editor → “＋ New tab”. Start from an empty composed page, an app screen, a copy of the dashboard, one of your tabs or a template (My research desk, My village, Tree and map…). In the page, place whatever you want: any app screen (a list, a diagram, a statistic, a person’s record, the map, one of your lists, a Settings tool), with its height and its menus if you like, widgets, your charts, free texts. “↗ Full size” opens the screen. A tab can also be a simple shortcut to a screen. Choose its name and icon; arrange or hide it in Settings → Appearance → “Order of the main menu”, with the other tabs; “Share” turns it into a file.
 
+### How do I jump quickly from a list to another tool with the ⋯ menu?
+
+In the ⋯ of a list’s toolbar, “🔗 Go to…” opens your shortcuts: at first, 4 screens close to the list you are in (for example 🗓 My diary, 🗺️ Map, 📚 Registers, 🔎 Search); one click takes you there. “⚙ Choose my shortcuts…”: tick what you want among the tabs, lists, tools and diagrams, games and settings (the search helps you find them), choose “For every ⋯” or “For this ⋯ only” (a blue dot then marks the line), then “Save” (“↶ Undo” right after). “⚙️ Advanced settings”: the order (↑ ↓), a separator line, and the line also in the ⋯ of blocks and of the record. “↺ As at the start” brings back the starting ones. With the keyboard: → opens the shortcuts, ← or Esc closes them. In viewing mode, only screens to look at are offered.
+
 ### How do I add a tab to the menu?
 
 The small grey “＋” at the end of the menu (or Settings → Menus, column and lists → “Menu” tab → “＋ Add a tab…”): tick a card and the tab arrives at the end of the menu, before Settings (“↶ Undo” in the message). The cards “recommended for you” follow how you use the app. Unticking hides the tab; a shortcut is “Removed” in “Order and names of the main menu”. A tab added by hand is never hidden by a change of use. The box “Show the ＋ at the end of the menu” removes it; no ＋ in viewing mode or simple mode.
+
+### Can I have the collections or a village record in the top menu?
+
+Yes: the “＋” at the end of the menu → “Parts of the app, hidden at first” → tick 📚 Collections, 🏘️ Village record, 📑 Record indexes, 🗓 My diary or 📜 Family calendar. It is the same screen as in Lists, not a copy: what you change there shows in both places. What you open in the tab (a collection, a town) stays there, and Lists keeps its own. The address follows (“#recueils/12”), the browser’s ← → arrows work. Unticking hides the tab (“↶ Undo” in the message).
 
 ### How do I change the order of the menu tabs, or add any list or tool to it?
 
@@ -403,10 +415,6 @@ The PDO and PGI products of their municipality (when their trade relates to them
 ### What does the “🪨 Land and words of their country” block show?
 
 The soil of their village (the rock, the altitude), the village’s name in the regional language and the name of its inhabitants, vanished villages, old fruit varieties of their region, sundials, a few words of the French of their area, old measures, legends and great fears of their lifetime, the great criminal cases of the region (never linked to your family), festivals, their name given to an asteroid or a rose, and their famous namesakes (online, never merged). Each part is set in Settings → “🪨 Land and words of the village”.
-
-### Can I have the collections or a village record in the top menu?
-
-Yes: the “＋” at the end of the menu → “Parts of the app, hidden at first” → tick 📚 Collections, 🏘️ Village record, 📑 Record indexes, 🗓 My diary or 📜 Family calendar. It is the same screen as in Lists, not a copy: what you change there shows in both places. What you open in the tab (a collection, a town) stays there, and Lists keeps its own. The address follows (“#recueils/12”), the browser’s ← → arrows work. Unticking hides the tab (“↶ Undo” in the message).
 
 ### What does the “🎡 The world of their village” block show?
 
@@ -2350,6 +2358,10 @@ Yes: “🗺 All my maps” (in Lists → Photo maps, or in Maps). Each map has 
 
 Widget editor (kind “App screen”) or Tab editor: “Village record…” or “Municipality monograph…” screen, then the commune. Tick the parts to show and arrange them (⠿ or ↑ ↓): this organisation only applies there, the village record in Lists keeps its own.
 
+### How do I hide, enlarge or put in the basket a block of a village record?
+
+Lists → Village record: each block has two small buttons at its top right, inside the block: 🖌 for its frame and ⋯ for the rest. ⋯ → “📏 Size of this block…” (full width, ¾, ⅔, ½, ⅓ or ¼; the record changes straight away so you can see) or “👁 Stop showing this block…”, then “On all village records” or “On the record of … only”; your last choice is remembered and “↶ Undo” reverts it. “Only here” gives this municipality its own layout: a blue dot “Layout specific to this record” reminds you, and “↺ Go back to the one of all records” removes it. “🧺 Add to basket” puts the municipality and the text of the block in your basket; “🏷 Labels…” (once the village record has been saved) labels the municipality. “⚙️ Organise the record” arranges all the parts at once and brings back a block hidden everywhere. In viewing mode (kiosk), for guests and on a read-only database, there is neither 🖌 nor ⋯.
+
 ### A place is in the wrong spot on the map, what should I do?
 
 Settings → ✅ Database check, “📍 Places” badge: the app spots unlikely coordinates (0, 0, outside the country, latitude and longitude swapped, namesake in another department), shows the map above the list and offers “✎ Fix” in one click (with “↶ Undo”).
@@ -2357,10 +2369,6 @@ Settings → ✅ Database check, “📍 Places” badge: the app spots unlikely
 ### How do I choose an icon or a base map when there are lots of choices?
 
 Click “✎ Change” next to the icon (or the background): a grid opens. Type a word in the 🔍 box (“church”, “boat”, “heart”, “Cassini”…), or click a section at the top; your recent icons come first. The keyboard arrows move around the grid, Enter chooses, Esc closes. For base maps, each thumbnail shows a piece of the background. The “×” of the badge removes the icon when you can do without it. It is the same grid everywhere: event types, base maps, icons of sections, tabs, widgets, the big buttons of simple mode, notes…
-
-### How do I hide, enlarge or put in the basket a block of a village record?
-
-Lists → Village record: each block has two small buttons at its top right, inside the block: 🖌 for its frame and ⋯ for the rest. ⋯ → “📏 Size of this block…” (full width, ¾, ⅔, ½, ⅓ or ¼; the record changes straight away so you can see) or “👁 Stop showing this block…”, then “On all village records” or “On the record of … only”; your last choice is remembered and “↶ Undo” reverts it. “Only here” gives this municipality its own layout: a blue dot “Layout specific to this record” reminds you, and “↺ Go back to the one of all records” removes it. “🧺 Add to basket” puts the municipality and the text of the block in your basket; “🏷 Labels…” (once the village record has been saved) labels the municipality. “⚙️ Organise the record” arranges all the parts at once and brings back a block hidden everywhere. In viewing mode (kiosk), for guests and on a read-only database, there is neither 🖌 nor ⋯.
 
 ### How do I find a setting in a long Settings page?
 
@@ -2382,6 +2390,22 @@ The National Library of Scotland puts its old maps online, but its official page
 
 Map → “🧭 Tools ▾” → “Distances and travel times”: choose the start and the destination (or a person, to follow their movements) and the year. You see the distance and the duration on foot, on horseback, by stagecoach, by boat and by train, with a sentence like “It took about 4 days to go from Tulle to Paris in 1820”. The speeds come from historians (Braudel, Arbellot, Studeny, Caron…): the sources are in “⚙️ Speeds and sources”, where you can also change them. On the record, the “🧭 Their journeys” block appears as soon as the person lived in two places placed on the map.
 
+### How do I replay my ancestors’ tour on the map, like in road-trip videos?
+
+Map → “🧭 Tools ▾” → “🚗 Replay the tour…”: a red route goes through every place in the shortest order and draws itself step by step, with a dashboard (kilometres, stop n / N, next place, days and hours on the road, ancestors born at each place, fuel cost). ▶ and ⏸ start and stop, ⏮ starts again, the slider moves by hand, and the speed goes from ×0.5 to ×8. It is also in Diagrams → “＋ New” → Places group → “🚗 Animated tour”, and the “▶ Replay the tour” button under the “🚗 Visiting tour”. If the computer asks to “Reduce motion”, nothing starts by itself: press ▶.
+
+### Which places can go into the animated tour?
+
+In “Which places to visit?”: all the ancestors’ villages, the places of a single branch (father’s side, mother’s side or one grandparent), the town halls and archives marked “to visit” in a 🚗 Field trip, the family cemeteries (🪦 Graves with a GPS position, or burial places), the war memorials naming an ancestor who “died for France”, or your own list (the stops of “🚗 Plan a genealogy trip…”). A living person or a confidential record is never used. In “⚙️ Advanced settings ▸”: the start (first place, my home or the family’s cradle), the return, the speed, driving hours per day, the stop at each place, consumption, price per litre, km or miles and the line colour.
+
+### How do I export the animated tour as a GIF or a video?
+
+Under the tour map: “🎞 Export as GIF” (plays everywhere, but heavier and with fewer colours), “🎬 Export as video (WebM)” (light and sharp; if the browser can’t make one, a message suggests the GIF), “🖨 Print the list” (the itinerary in order) and “📐 Improve in the layout workshop” (title, text and photos around a still image). In Diagrams, the “🚗 Animated tour” also exports like the other drawings.
+
+### Why does the animated tour count kilometres “as the crow flies”?
+
+The route is computed on the computer, without any online service: nothing about your family goes onto the Internet. Distances are therefore straight lines between places; by road, real distances are often 20 to 40% longer. Driving time and fuel cost follow your settings (average speed, hours per day, consumption, price per litre): it is an estimate for dreaming and planning, not a GPS.
+
 ### How do I print a large family map (A3, A2, A1, A0)?
 
 Map → “🧭 Tools ▾” → “Large map to print”: format A3 to A0, portrait or landscape, 5 styles (old, État-Major, modern, black and white, midnight blue and gold), cartouche (title, family, dates), legend, compass rose, scale, places of birth, marriage and death, migrations, a single branch, portraits in medallions. “⤓ Export…” gives a PDF, a PNG, a JPG or an SVG; “🖨 Print” opens the print window. Living people and confidential records are never on it. The background is drawn by the app (Natural Earth, IGN), without Internet tiles: their terms of use forbid downloading them in bulk for printing, and a drawing stays sharp at every size.
@@ -2401,22 +2425,6 @@ Map → “🗺 My maps” → “＋ New map”: give it a name, tick the first
 ### How do I run time on one of my maps, and share it?
 
 At the top of one of my maps: ▶ runs through the years (everything up to the year, or a window of N years: ⚙️ Layers → “Time”), the slider chooses a year, “All” brings back all the years. “⤓ Export ▾”: image or PDF, GeoJSON, KML; 🖨 prints it; “⋯” puts it on the dashboard, in a layout book or tells you where to find it in My website (“🗺 One of my maps” block). What leaves the app never shows a living person or a confidential record. “💾 Share the definition” gives a file with the settings only (layers, filters, styles), never the data.
-
-### How do I replay my ancestors’ tour on the map, like in road-trip videos?
-
-Map → “🧭 Tools ▾” → “🚗 Replay the tour…”: a red route goes through every place in the shortest order and draws itself step by step, with a dashboard (kilometres, stop n / N, next place, days and hours on the road, ancestors born at each place, fuel cost). ▶ and ⏸ start and stop, ⏮ starts again, the slider moves by hand, and the speed goes from ×0.5 to ×8. It is also in Diagrams → “＋ New” → Places group → “🚗 Animated tour”, and the “▶ Replay the tour” button under the “🚗 Visiting tour”. If the computer asks to “Reduce motion”, nothing starts by itself: press ▶.
-
-### Which places can go into the animated tour?
-
-In “Which places to visit?”: all the ancestors’ villages, the places of a single branch (father’s side, mother’s side or one grandparent), the town halls and archives marked “to visit” in a 🚗 Field trip, the family cemeteries (🪦 Graves with a GPS position, or burial places), the war memorials naming an ancestor who “died for France”, or your own list (the stops of “🚗 Plan a genealogy trip…”). A living person or a confidential record is never used. In “⚙️ Advanced settings ▸”: the start (first place, my home or the family’s cradle), the return, the speed, driving hours per day, the stop at each place, consumption, price per litre, km or miles and the line colour.
-
-### How do I export the animated tour as a GIF or a video?
-
-Under the tour map: “🎞 Export as GIF” (plays everywhere, but heavier and with fewer colours), “🎬 Export as video (WebM)” (light and sharp; if the browser can’t make one, a message suggests the GIF), “🖨 Print the list” (the itinerary in order) and “📐 Improve in the layout workshop” (title, text and photos around a still image). In Diagrams, the “🚗 Animated tour” also exports like the other drawings.
-
-### Why does the animated tour count kilometres “as the crow flies”?
-
-The route is computed on the computer, without any online service: nothing about your family goes onto the Internet. Distances are therefore straight lines between places; by road, real distances are often 20 to 40% longer. Driving time and fuel cost follow your settings (average speed, hours per day, consumption, price per litre): it is an estimate for dreaming and planning, not a GPS.
 
 ### How do I find my ancestors in the 1836 to 1936 censuses (SocFace)?
 
@@ -3050,7 +3058,19 @@ Right-click (or ⋯) on its card on the Treasures home page, or ⋯ in the open 
 
 ### Treasures: how do I sort the home page, change the display or choose the treasure of the day?
 
-✨ Treasures → below the search: “Sort” (by folder, A to Z, most opened, recently opened, newest first) and “Display” (large cards, small cards, compact list, icons only). “⋯”: descriptions, “NEW” badge (a treasure that has arrived and that you have not opened yet), “Mark all as seen”. The “🎁 Treasure of the day” changes every day: “⚙ Choose” sets where it comes from: at random, from your favourites or your pinned ones, from a folder, always the same one, or none; “🎲 Another one” draws another.
+✨ Treasures → below the search: “Sort” (by folder, A to Z, most opened, recently opened, newest first) and “Display” (large cards, small cards, compact list, icons only). “⋯”: descriptions, “🏷 My labels…”, “Mark all as seen”. The “🎁 Treasure of the day” changes every day: “⚙ Choose” sets where it comes from: at random, from your favourites or your pinned ones, from a folder, always the same one, or none; “🎲 Another one” draws another.
+
+### Treasures: how do I put a label on a treasure (“To show Grandma”, “Done!”)?
+
+✨ Treasures → “⋯” (to the right of “Sort” and “Display”) → “🏷 My labels…”: write a word or a phrase (40 characters at most), choose the colour, the size and the place on the card (top, bottom, banner, slanted in the corner); “⚙️ Advanced settings ▸” for the font, the text colour, capitals, the line (or “🖌 More lines…”), the corners and the shadow. The preview follows live. “Put on”: the chosen cards, a whole folder or all treasures. Quicker: right-click (or ⋯) on a card → “🏷 Label ▸”. In “My labels”, ✎ edits, ⧉ duplicates, 🗑 deletes with “↶ Undo”. In view-only mode, labels are shown but nothing can be changed.
+
+### Treasures: where has the “NEW” badge on the cards gone?
+
+It has been removed: it appeared on its own and was not much use. The “Newest first” sort stays (✨ Treasures → “Sort”), as does “⋯” → “Mark all as seen”. To flag a treasure yourself, put your own label on it: “⋯” → “🏷 My labels…”, or right-click the card → “🏷 Label ▸”.
+
+### Treasures: how do I take pieces from several treasures to make a new one?
+
+In the “🪄 Create your treasure” workshop, on the left, family “✨ A piece of another treasure” → “🧩 Pick pieces…”: open one of your treasures (or an app treasure that can be remade as pieces), tick the pieces you want (each has a small preview), open another treasure and tick more, then “Add N pieces”. They are copies, placed after the chosen piece: each keeps its settings and can be changed on its own; “This piece” says where it came from (“came from: …”). A single “↶ Undo” removes the whole addition, and the original treasures do not change. As everywhere, no living people or confidential records when the treasure is shared or printed.
 
 ### How do I make this month’s family letter (💌 Family letter)?
 
@@ -3431,6 +3451,14 @@ In French, these words agree with the sex. On records of men and women (and of m
 ### How do I change the page background (squares, dots, lined paper, my photo…)?
 
 Settings → Theme and colours → “🧩 Page background”: some forty very pale backgrounds, sorted into groups you open with a click (▸/▾): Papers (plain, grain, laid, kraft, parchment, Japanese paper, linen, canvas, marbled, watercolour…), Lines and grids (small squares at first, dots, dot-grid notebook, lined exercise book, ledger, music paper, graph paper, isometric, architect’s plan, stripes), Patterns (terracotta tiles, chequerboard, polka dots, chevrons, harlequin, scales, Japanese waves, stars, toile de Jouy, scrolls, lace, cement tiles, parquet) and Images (tree, herbarium, old maps, compass rose, constellation, your photo). “✏️ Create my background”: blank or starting from a background, you draw a small tile that repeats (size, colour, opacity capped so it stays pale, scale, rotation, staggered); your backgrounds can be renamed, duplicated, deleted (“↶ Undo”) and exported as a file. Then the size of the pattern, its intensity, its colour (pale blue, grey, main colour, sepia, your theme’s lines, a colour of your own) and the pages concerned (unticked: plain background). The preview follows straight away. Your photo stays on this computer (not in the database nor in the site default: there, plain background). These take priority: Accessibility → High contrast and “One thing at a time” (plain background), and on a record the grain of the “Old paper” style. The background is never printed.
+
+### How do I make a gradient background with several colours?
+
+Settings → Theme and colours → “🧩 Page background” → “✏️ Create my background” → “＋ Blank” (or “Starting from…”), then the “🌈 Gradient behind the pattern” box: choose Linear, Radial or Conic; drag the small squares under the bar to move a colour (← → on the keyboard), click the bar to add one (8 at most), and set each one’s colour, position and opacity; 🗑 removes one (at least 2 are needed, “↶ Undo” brings it back). “⇄ Reverse”, “⇹ Space evenly”, the angle and the centre, and 24 ready-made presets (Soft, Seasons, Old papers, Sky, Nature, Bright). “⚙️ Advanced settings”: repeat in bands, blend with the pattern, softness, light grain, where to put it (the whole page, scrolling, or in each card) and dark mode (darken automatically, another gradient, or the same). “Gradient strength” is capped at 60%: cards keep their background, text stays readable. The preview shows Light and Dark; “Save and use” applies it. It is the same engine as the gradient of the tree design.
+
+### Can I put a different background on just one tab, or on the Map?
+
+Yes. Settings → Theme and colours → “🧩 Page background”: above the grid, choose “📑 Only on this tab:” and the tab (Map, Dashboard, Diary…), then click a background; in “✏️ My backgrounds”, the same box works for “Use” and “Save and use”. A tab’s background wins over the general background; the other tabs keep the general one. On the Map it goes around the map (toolbar, filters), never on the map itself, which stays readable. The “📑 Backgrounds per tab” list shows these separate backgrounds: “✕ Remove” gives the tab back the general background, “↶ Undo” puts it back. In view-only mode you see the background but cannot change it.
 
 ### How do I put a background (paper, kraft, squares…) behind a photo collage?
 

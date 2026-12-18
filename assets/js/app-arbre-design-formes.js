@@ -452,6 +452,7 @@
     /** les virgules du premier niveau seulement (hors parenthèses) */
     const splitTop = s => { const out = []; let d = 0, cur = ''; for (const ch of String(s)) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; };
     const FOND = () => W.LCNDA_FOND || null;
+    const GRAD = () => W.LCNDA_GRAD || null; // 🌈 le moteur commun des dégradés (app-fond-degrade.js)
     function bgAll() {
         const F = FOND(), list = BG_KINDS.map(x => ({...x}));
         if (F?.KINDS) F.KINDS.filter(k => k[0] !== 'photo' && k[0] !== 'uni').forEach(([k, label]) => list.push({k: 'fond:' + k, label, group: 'fond'}));
@@ -471,7 +472,7 @@
         m.layers.forEach(l => {
             const op = l.op / 100;
             if (l.t === 'color') parts.push(`linear-gradient(${rgba(l.c, op)},${rgba(l.c, op)})`);
-            if (l.t === 'grad') { const st = l.stops.map(([c, p]) => `${rgba(c, op)} ${p}%`).join(','); parts.push(l.type === 'radial' ? `radial-gradient(circle at 50% 45%,${st})` : `linear-gradient(${l.angle}deg,${st})`); }
+            if (l.t === 'grad') parts.push(GRAD() ? GRAD().layerCss(l) : `${l.type === 'radial' ? 'radial-gradient(circle at 50% 45%' : `linear-gradient(${l.angle}deg`},${l.stops.map(([c, p]) => `${rgba(c, op)} ${p}%`).join(',')})`); // 🌈 le moteur commun des dégradés (app-fond-degrade.js) : mêmes chaînes qu'avant, + conique et opacité par couleur ; sans lui (essais isolés) : le dessin d'avant
             if (l.t === 'pattern') parts.push(PATTERN_CSS(l.m, rgba(l.c, op), l.size));
         });
         return parts.join(',') || '#ffffff';
@@ -576,7 +577,8 @@
         const l = obj(x), op = Math.round(num(l.op, 0, 100, 100));
         if (l.t === 'color') return HEX.test(l.c || '') ? {t: 'color', c: l.c.toLowerCase(), op} : null;
         if (l.t === 'pattern') return HEX.test(l.c || '') ? {t: 'pattern', m: pick(l.m, PATTERNS.slice(1), 'points'), c: l.c.toLowerCase(), op, size: Math.round(num(l.size, 6, 40, 14))} : null;
-        if (l.t === 'grad') {
+        if (l.t === 'grad') { // 🌈 la règle commune (app-fond-degrade.js) : 8 couleurs au plus, #rrggbb, [hex, pos, opacité ?], droit, rond ou conique ; sans elle (essais isolés) : la règle d'avant
+            if (GRAD()) return GRAD().cleanLayer(l);
             const stops = (Array.isArray(l.stops) ? l.stops : []).slice(0, 8).filter(s => Array.isArray(s) && HEX.test(s[0] || '')).map(([c, p]) => [c.toLowerCase(), Math.round(num(p, 0, 100, 0))]);
             return stops.length >= 2 ? {t: 'grad', type: pick(l.type, ['linear', 'radial'], 'linear'), angle: Math.round(num(l.angle, 0, 360, 180)), op, stops} : null;
         }
@@ -966,7 +968,7 @@
             const LT = {color: N('■ Couleur'), grad: N('◐ Dégradé'), pattern: N('▦ Motif')};
             const layer = (l, i, n) => `<li class="tds-layer"><div class="tds-lh"><b>${esc(t(LT[l.t]))}</b><span class="tds-lbtns"><button type="button" class="button small" data-tds-layer="up:${i}" aria-label="${esc(t('Monter'))}"${i ? '' : ' disabled'}>▲</button><button type="button" class="button small" data-tds-layer="down:${i}" aria-label="${esc(t('Descendre'))}"${i < n - 1 ? '' : ' disabled'}>▼</button><button type="button" class="button small" data-tds-layer="del:${i}" aria-label="${esc(t('Supprimer'))}">🗑</button></span></div>`
                 + (l.t === 'color' ? row(N('Couleur'), cf(`layers.${i}.c`)) : '')
-                + (l.t === 'grad' ? row(N('Sorte'), segH(`layers.${i}.type`, l.type, [['linear', N('Droit')], ['radial', N('Rond')]])) + (l.type === 'linear' ? row(N('Angle'), rg(`layers.${i}.angle`, 0, 360, 15, '°', N('Angle'))) : '')
+                + (l.t === 'grad' ? row(N('Sorte'), segH(`layers.${i}.type`, l.type, [['linear', N('Droit')], ['radial', N('Rond')], ['conic', N('Conique')]])) + (l.type !== 'radial' ? row(N('Angle'), rg(`layers.${i}.angle`, 0, 360, 15, '°', N('Angle'))) : '')
                     + `<div class="tds-stops">${l.stops.map((s, j) => `<span class="tds-stop">${cf(`layers.${i}.stops.${j}.0`, true)}<input type="number" min="0" max="100" step="1" value="${s[1]}" data-unit="%" data-tds-txt="stop:${i}:${j}" aria-label="${esc(t('Position en %'))}"></span>`).join('')}${l.stops.length < 8 ? `<button type="button" class="button small" data-tds-layer="stop:${i}">${esc(t('＋ Couleur'))}</button>` : ''}</div>` : '')
                 + (l.t === 'pattern' ? row(N('Motif'), segH(`layers.${i}.m`, l.m, [['points', N('Points')], ['quadrillage', N('Carreaux')], ['lignes', N('Lignes')], ['rayures', N('Rayures')], ['toile', N('Toile')], ['losanges', N('Losanges')]])) + row(N('Couleur'), cf(`layers.${i}.c`)) + row(N('Taille'), rg(`layers.${i}.size`, 6, 40, 1, 'px', N('Taille'))) : '')
                 + row(N('Opacité'), rg(`layers.${i}.op`, 0, 100, 5, '%', N('Opacité'))) + '</li>';

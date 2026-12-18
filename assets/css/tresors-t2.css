@@ -1,5 +1,5 @@
 /* ✨ Trésors — personnalisation T2 (heritage-tresors-t2*.js) : 🖼 portraits, 🎨 styles tout prêts, 🖨 impression,
-   l'accueil (📌 épinglés, 🎁 trésor du jour, tri et affichage, badge « nouveau ») et 📚 le livret. */
+   l'accueil (📌 épinglés, 🎁 trésor du jour, tri et affichage, 🏷 mes étiquettes — le badge « nouveau » n'existe plus) et 📚 le livret. */
 
 /* ── 🖼 les portraits et les photos d'un trésor (classes posées sur section[data-tr-page]) ── */
 :is(.t2-pt-round, .t2-pt-oval, .t2-pt-square, .t2-pt-frame) [data-tr-body] :is(img[src^="media/"], img[src*="data-t2pt"]) { object-fit: cover; }
@@ -67,7 +67,6 @@
 .t2-pin-card { padding-right: 40px; }
 .t2-unpin { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: 0; background: transparent; color: var(--muted, #777); font-size: 18px; cursor: pointer; }
 .t2-unpin:hover, .t2-unpin:focus-visible { background: var(--soft-bg, #eef0f4); color: var(--ink, #080808); }
-.t2-new { position: absolute; left: 10px; top: -8px; padding: 1px 6px; border: 2px solid var(--ink, #080808); background: #c2255c; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .06em; pointer-events: none; }
 .t2-sorted h2 small { font-weight: 400; font-size: .7em; }
 /* l'affichage */
 .t2-nodesc .h-tr-card small { display: none; }
@@ -91,6 +90,83 @@
     .t2-daily { grid-template-columns: minmax(0, 1fr); }
     .t2-daily-acts { justify-content: flex-start; }
     .t2-hb select { max-width: 150px; }
+}
+
+/* ── 🏷 mes étiquettes sur les cartes (heritage-tresors-etiquettes.js) : jamais sur le ⋯ ni le ☆ (en haut à droite de la carte) ── */
+.t2et { position: absolute; z-index: 2; display: block; box-sizing: border-box; max-width: calc(100% - 20px); padding: 1px 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--t2et-bg, #c2255c); color: var(--t2et-fg, #fff); font-weight: 700; line-height: 1.3; letter-spacing: .01em; pointer-events: none; }
+.t2et-s { font-size: 11px; } .t2et-m { font-size: 13px; } .t2et-l { font-size: 16px; }
+.t2et-tl { left: 10px; bottom: calc(100% - 6px); }
+.t2et-tr { right: 10px; bottom: calc(100% - 6px); }
+.t2et-bl { left: 10px; top: calc(100% - 6px); }
+.t2et-br { right: 10px; top: calc(100% - 6px); }
+.t2et-band { left: 0; right: 0; bottom: 0; max-width: none; text-align: center; }
+.t2et-clip { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.t2et-clip > .t2et-diag { right: -34px; bottom: 6px; width: 124px; max-width: none; padding: 1px 22px; text-align: center; transform: rotate(-28deg); }
+.h-tr-grid:has(> .h-tr-cell:is(.has-t2et-tl, .has-t2et-tr, .has-t2et-bl, .has-t2et-br)) { row-gap: 26px; padding-top: 12px; padding-bottom: 12px; }
+.t2-view-icons .t2et-tl, .t2-view-icons .t2et-tr { bottom: calc(100% - 1px); }
+.t2-view-icons .t2et { max-width: calc(100% - 8px); } .t2-view-icons .t2et-tl, .t2-view-icons .t2et-bl { left: 4px; } .t2-view-icons .t2et-tr, .t2-view-icons .t2et-br { right: 4px; }
+/* petites cartes et liste : le ⋯ et le ☆ prennent la droite de la carte, le bandeau et le coin s'arrêtent avant */
+:is(.t2-view-list, .t2-view-small) .t2et-band { right: 72px; }
+:is(.t2-view-list, .t2-view-small) .t2et-clip > .t2et-diag { right: 72px; bottom: 0; width: auto; max-width: calc(100% - 82px); transform: none; padding: 1px 7px; }
+/* le panneau « 🏷 Mes étiquettes » */
+.t2et-dlg { width: min(860px, calc(100vw - 24px)); }
+.t2et-dlg .modal-head small { display: block; color: var(--muted, #667); }
+.t2et-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; padding: 12px; max-height: min(72vh, 780px); overflow: auto; }
+.t2et-prevbox { grid-column: 1; align-self: start; position: sticky; top: 0; z-index: 3; display: grid; gap: 6px; padding: 10px; border: var(--line, 2px solid #080808); background: var(--soft-bg, #eef0f4); box-shadow: 4px 4px 0 var(--blue, #0066cc); }
+.t2et-prevlab { font-size: 12px; font-weight: 700; color: var(--muted, #667); }
+.t2et-prevgrid { padding: 22px 4px 20px; }
+.t2et-prevcell { min-height: 96px; }
+.t2et-prevcard { cursor: default; }
+.t2et-prevcell .t2et-fake { display: grid; place-items: center; opacity: 1; pointer-events: none; }
+.t2et-form { grid-column: 2; grid-row: span 2; display: grid; gap: 10px; align-content: start; }
+.t2et-form h3, .t2et-mine h3 { margin: 0; font-size: 15px; }
+.t2et-mine { grid-column: 1; display: grid; gap: 6px; align-content: start; }
+.t2et-f { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.t2et-f > span small { font-weight: 400; color: var(--muted, #667); }
+.t2et-f input[type="text"], .t2et-f input[type="search"], .t2et-f select { width: 100%; box-sizing: border-box; font-weight: 400; }
+.t2et-ck { display: flex; align-items: center; gap: 6px; align-self: end; }
+.t2et-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.t2et-sw { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.t2et-sw [data-t2et-col] { width: 32px; height: 32px; padding: 0; border: 2px solid var(--ink, #080808); border-radius: 0; cursor: pointer; }
+.t2et-sw [data-t2et-col][aria-pressed="true"] { outline: 3px solid var(--blue, #0066cc); outline-offset: 2px; }
+.t2et-pos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.t2et-pos button { min-width: 0; overflow-wrap: anywhere; }
+.t2et-traitrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.t2et-traitrow [data-t2et-more][aria-pressed="true"] { background: var(--blue, #0066cc); color: var(--on-blue, #fff); }
+.t2et-traitname { font-size: 12px; font-weight: 400; color: var(--muted, #667); }
+.t2et-pc { margin: 0; font-size: 12px; font-weight: 400; color: var(--muted, #667); }
+.t2et-pc .is-y { color: var(--success, #2b8a3e); } .t2et-pc .is-n { color: var(--danger, #b3261e); }
+.t2et-adv { border-top: var(--line, 2px solid #080808); padding-top: 8px; }
+.t2et-adv summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.t2et-advbody { display: grid; gap: 8px; margin-top: 6px; }
+.t2et-target { display: grid; gap: 6px; }
+.t2et-pickh { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.t2et-pickh input { flex: 1 1 160px; min-width: 0; }
+.t2et-n { font-size: 12px; color: var(--muted, #667); }
+.t2et-cards { list-style: none; margin: 0; padding: 0; max-height: 210px; overflow: auto; border: var(--line, 2px solid #080808); }
+.t2et-cards li { padding: 3px 10px; border-bottom: 1px solid var(--border, #ddd); font-weight: 400; }
+.t2et-cards li[hidden] { display: none; }
+.t2et-cards label { display: flex; gap: 6px; align-items: center; cursor: pointer; overflow-wrap: anywhere; }
+.t2et-mine-tag { padding: 0 4px; border: 1px solid var(--ink, #080808); font-size: 9px; font-weight: 800; letter-spacing: .06em; }
+.t2et-status { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--muted, #667); }
+.t2et-status.is-err { color: var(--danger, #b3261e); }
+.t2et-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.t2et-acts .button { max-width: 100%; overflow-wrap: anywhere; white-space: normal; text-align: left; }
+.t2et-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.t2et-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; padding: 6px 8px; border: var(--line, 2px solid #080808); background: var(--card-bg, #fff); }
+.t2et-list li.is-edit { box-shadow: 3px 3px 0 var(--blue, #0066cc); }
+.t2et-list li.t2et-empty { display: block; color: var(--muted, #667); }
+.t2et-chiphost { min-width: 0; display: flex; }
+.t2et-chip { position: static; max-width: 100%; }
+.t2et-cnt { font-size: 12px; color: var(--muted, #667); white-space: nowrap; }
+.t2et-rowacts { display: flex; gap: 4px; }
+.t2et-note { margin: 0; font-size: 12px; color: var(--muted, #667); }
+@media (max-width: 720px) {
+    .t2et-body { grid-template-columns: minmax(0, 1fr); }
+    .t2et-prevbox, .t2et-form, .t2et-mine { grid-column: 1; grid-row: auto; }
+    .t2et-pos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .t2et-list li { grid-template-columns: minmax(0, 1fr) auto; }
+    .t2et-rowacts { grid-column: 1 / -1; justify-content: flex-end; }
 }
 
 /* ── 📚 le livret ── */

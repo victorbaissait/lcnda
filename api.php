@@ -1335,6 +1335,8 @@ function site_defaults_allowed_keys(): array
     return [
         'genealogie-village-fiches', 'genealogie-village-blocs-portee', // ⋯ d’un bloc de la fiche d’un village : rangement propre à une commune, dernier choix de portée (assets/js/village-blocs-menu.js)
         'genealogie-colis', // 📦 Colis : taille des parts, réglages, nom d’envoyeur, brouillon (assets/js/app-colis.js ; jamais le mot de passe)
+        'genealogie-aller-vers', // 🔗 « Aller vers… » dans le ⋯ des listes : les raccourcis, pour tous les ⋯ ou un seul (assets/js/app-aller-vers.js)
+        'genealogie-menu-affichage', // 👁 Affichage de la barre de menu : toujours visible, se cache toute seule, quand on fait défiler (assets/js/app-menu-cache.js)
         'genealogie-tournee-animee', // 🚗 « ▶ Rejouer la tournée » : lieux choisis, vitesse, heures par jour, essence, couleur du trait (assets/js/heritage-tournee-animee.js)
         'genealogie-visibilite-raisons', // 🙈 les raisons proposées pour masquer une image (assets/js/app-visibilite.js)
         'genealogie-meteo', // 🌦 Météo d’autrefois
@@ -1474,6 +1476,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-enquete-photo-onglets', // 🔎 Enquête photo : l’ordre des onglets du panneau de droite, ceux « Dans ⋯ » et ceux masqués (heritage-enquete-photo-onglets.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js ; SVG assaini par fonds_perso_clean_value)
+        'genealogie-fonds-onglets', // 📑 Fonds par onglet : le fond à part d’un onglet, la Carte aussi (app-fond.js ; revérifié par fonds_onglets_clean_value)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js ; SVG assaini par cadre_traits_clean)
         'genealogie-avatar-shapes', // formes des avatars (app-apparence.js)
         'genealogie-person-header', // en-tête des fiches (app-apparence.js)
@@ -1514,6 +1517,7 @@ function site_defaults_allowed_keys(): array
 function site_default_value_clean(string $key, string $value): ?string
 {
     if ($key === 'genealogie-fonds-perso') { return fonds_perso_clean_value($value); } // 🧩 ✏️ Mes fonds : chaque SVG repassé par la liste blanche (lib/fonds_perso.php)
+    if ($key === 'genealogie-fonds-onglets') { return fonds_onglets_clean_value($value); } // 📑 Fonds par onglet (lib/fonds_perso.php)
     if ($key === 'genealogie-cadres-traits') { // ✏️ Mes traits : chaque SVG repassé par la liste blanche (lib/cadres.php)
         $t = cadre_traits_clean(json_decode($value, true));
         return $t ? (json_encode($t, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: null) : null;

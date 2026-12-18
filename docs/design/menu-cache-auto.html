@@ -1,0 +1,116 @@
+<title>Menu qui se cache</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Maquette d'une option pour la barre de menu d'une application de généalogie : elle se cache toute seule et réapparaît quand la souris s'approche du haut de l'écran, comme un dock. Réglages simples et avancés, démonstration interactive.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#15171c);--card:light-dark(#fff,#1e2128);--ink:light-dark(#111,#eef0f4);--mute:light-dark(#5b6070,#a4abba);--line:light-dark(#111,#d9dde6);--sh:light-dark(#c9d6ff,#2b47b8);--blue:#1463ff;--soft:light-dark(#eaf0ff,#1d2a4d);--hair:light-dark(#dcdfe6,#363b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1150px;margin:auto;padding-block:24px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:32px;line-height:1.1;margin:0 0 6px}.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.demo{border:3px solid var(--line);box-shadow:8px 8px 0 var(--sh);height:380px;position:relative;overflow:hidden;background:var(--card)}
+.zone{position:absolute;left:0;right:0;top:0;height:14px;z-index:3}
+.zone.show{background:repeating-linear-gradient(90deg,rgba(20,99,255,.25) 0 6px,transparent 6px 12px)}
+.nav{position:absolute;left:0;right:0;top:0;display:flex;gap:4px;padding:8px;background:light-dark(#f7f8fb,#23262e);border-bottom:2px solid var(--line);transition:transform .22s ease;z-index:2;overflow:hidden}
+.nav span{border:2px solid var(--line);padding:6px 10px;font-weight:700;font-size:14px;white-space:nowrap;background:var(--card)}
+.nav span.on{background:var(--blue);color:#fff}
+.demo.hid .nav{transform:translateY(-100%)}
+.demo.hid.peek .nav{transform:translateY(0);box-shadow:0 6px 0 var(--sh)}
+.page{position:absolute;inset:0;padding:66px 18px 18px;transition:padding .22s}
+.demo.hid .page{padding-top:22px}
+.page h2{margin:0 0 10px;font-size:22px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cards div{border:2px solid var(--line);box-shadow:4px 4px 0 var(--sh);padding:10px;min-height:90px}
+.cards em{display:block;height:8px;background:var(--hair);margin:8px 0}
+.hint{position:absolute;bottom:10px;left:10px;right:10px;font-size:13px;color:var(--mute);text-align:center}
+.tab{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;font-size:12px;padding:0 10px;z-index:1;border:2px solid var(--line);border-top:0;display:none}
+.demo.hid.tabon .tab{display:block}
+@media(prefers-reduced-motion:reduce){.nav,.page{transition:none}}
+.set{background:var(--card);border:3px solid var(--line);box-shadow:8px 8px 0 var(--sh)}
+.set .hd{padding:14px 16px;border-bottom:3px solid var(--line)}
+.eb{color:var(--blue);font-weight:700;font-size:13px;letter-spacing:.06em}.set h2{margin:2px 0 0;font-size:22px}
+.set .bd{padding:14px 16px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border:2px solid var(--line);margin-bottom:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--blue);background:var(--soft)}
+.opt input{width:20px;height:20px;accent-color:var(--blue);margin-top:2px;flex:none}
+.opt b{display:block}.pro{font-size:13px;color:var(--mute)}
+.new{font-size:11px;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:0 6px;font-weight:500;margin-left:6px}
+details summary{cursor:pointer;font-weight:700;margin:12px 0 6px}
+label.f{display:block;font-weight:600;margin-top:10px;font-size:15px}
+select,input[type=range]{width:100%;font:inherit;font-size:16px}
+select{border:2px solid var(--line);padding:6px;background:var(--card);color:var(--ink)}
+input[type=range]{accent-color:var(--blue)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:15px}.chk input{width:18px;height:18px;accent-color:var(--blue)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:24px}
+.notes div{border-left:4px solid var(--blue);padding:2px 12px;font-size:15px;color:var(--mute)}.notes b{color:var(--ink);display:block}
+.toast{margin-top:16px;display:flex;justify-content:space-between;gap:10px;background:#111;color:#fff;padding:10px 14px;box-shadow:4px 4px 0 var(--sh);flex-wrap:wrap}.toast b{color:#9db8ff}
+</style>
+
+<div class="wrap">
+<h1>Une barre de menu qui se cache toute seule</h1>
+<p class="lead">Comme le dock d'un Mac : la barre disparaît pour laisser toute la place, et revient dès que la souris touche le haut de l'écran. Essaie dans le cadre de gauche.</p>
+
+<div class="grid">
+  <div>
+    <div class="demo hid tabon" id="demo">
+      <div class="zone" id="zone"></div>
+      <div class="tab">▾ menu</div>
+      <div class="nav" id="nav"><span>Graphiques</span><span>Carte</span><span class="on">Listes</span><span>Documents</span><span>Recherche</span><span>Fiches</span><span>Diagrammes</span><span>Réglages</span></div>
+      <div class="page"><h2>Louise MAZAUD</h2><div class="cards"><div>Identité<em></em><em></em></div><div>Événements<em></em><em></em></div></div></div>
+      <div class="hint" id="hint">Approche la souris du bord du haut pour faire revenir le menu.</div>
+    </div>
+  </div>
+
+  <div class="set">
+    <div class="hd"><div class="eb">RÉGLAGES · BARRE DE MENU</div><h2>👁 Affichage de la barre</h2></div>
+    <div class="bd">
+      <label class="opt"><input type="radio" name="m" value="fixe"><span><b>Toujours visible</b><span class="pro">✓ on voit tout de suite les onglets · ✗ prend un peu de place.</span></span></label>
+      <label class="opt"><input type="radio" name="m" value="auto" checked><span><b>Se cache toute seule <span class="new">nouveau</span></b><span class="pro">✓ toute la place pour la fiche, comme le dock d'un Mac · ✗ il faut aller en haut pour la retrouver.</span></span></label>
+      <label class="opt"><input type="radio" name="m" value="scroll"><span><b>Se cache quand on fait défiler</b><span class="pro">✓ revient dès qu'on remonte un peu · ✗ bouge souvent sur les longues pages.</span></span></label>
+
+      <details><summary>⚙️ Réglages avancés ▸</summary>
+        <label class="f" for="dl">Délai avant de revenir <output id="dlv">0,2 s</output></label><input type="range" id="dl" min="0" max="10" value="2">
+        <label class="f" for="hd">Délai avant de repartir <output id="hdv">0,8 s</output></label><input type="range" id="hd" min="2" max="30" value="8">
+        <label class="f" for="zh">Hauteur de la zone qui la fait revenir</label><select id="zh"><option value="6">Fine (6 px)</option><option value="14" selected>Normale (14 px)</option><option value="30">Large (30 px)</option></select>
+        <label class="chk"><input type="checkbox" id="tabc" checked>Laisser une petite languette « ▾ menu » visible</label>
+        <label class="chk"><input type="checkbox" checked>Revenir aussi avec la touche Échap ou Alt</label>
+        <label class="chk"><input type="checkbox">Toujours visible sur l'accueil</label>
+        <label class="chk"><input type="checkbox" checked>Sur tablette et téléphone : toucher le haut de l'écran</label>
+        <label class="chk"><input type="checkbox" id="zs">Montrer la zone sensible (pour essayer)</label>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div class="toast"><span>La barre de menu se cache toute seule.</span><b>↶ Annuler</b></div>
+
+<div class="notes">
+  <div><b>Jamais perdue</b>Elle revient aussi au clavier (Tab, Échap, Alt), quand une fenêtre s'ouvre depuis le menu, et tant qu'un sous-menu est ouvert.</div>
+  <div><b>Accessible</b>Avec « Réduire les animations », elle apparaît d'un coup, sans glisser. Les lecteurs d'écran la trouvent toujours.</div>
+  <div><b>Pas de piège</b>Elle ne repart pas pendant qu'on tape ou qu'on choisit dans un menu déroulant.</div>
+  <div><b>Partout pareil</b>Le réglage suit l'export de l'apparence et les réglages du site.</div>
+</div>
+<p class="pro">📐 Améliorer dans l'atelier de mise en page · Maquette : noms d'exemple.</p>
+</div>
+
+<script>
+{
+const d=document.getElementById('demo'),z=document.getElementById('zone'),nav=document.getElementById('nav');
+let mode='auto',inT,outT,delayIn=200,delayOut=800,last=0;
+const peek=on=>{clearTimeout(inT);clearTimeout(outT);if(on)inT=setTimeout(()=>d.classList.add('peek'),delayIn);else outT=setTimeout(()=>d.classList.remove('peek'),delayOut)};
+z.addEventListener('pointerenter',()=>mode==='auto'&&peek(true));
+nav.addEventListener('pointerenter',()=>clearTimeout(outT));
+nav.addEventListener('pointerleave',()=>mode==='auto'&&peek(false));
+z.addEventListener('pointerleave',e=>{if(mode==='auto'&&!nav.contains(e.relatedTarget))peek(false)});
+d.addEventListener('click',e=>{if(mode==='auto'&&e.clientY-d.getBoundingClientRect().top<30)d.classList.toggle('peek')});
+document.querySelectorAll('input[name=m]').forEach(r=>r.onchange=()=>{mode=r.value;d.classList.toggle('hid',mode!=='fixe');d.classList.remove('peek');document.getElementById('hint').textContent=mode==='fixe'?'La barre reste toujours là.':mode==='auto'?'Approche la souris du bord du haut pour faire revenir le menu.':'Fais défiler : la barre se cache, et revient quand on remonte.'});
+const fmt=v=>(v/10).toFixed(1).replace('.',',')+' s';
+document.getElementById('dl').oninput=e=>{delayIn=e.target.value*100;document.getElementById('dlv').textContent=fmt(e.target.value)};
+document.getElementById('hd').oninput=e=>{delayOut=e.target.value*100;document.getElementById('hdv').textContent=fmt(e.target.value)};
+document.getElementById('zh').onchange=e=>z.style.height=e.target.value+'px';
+document.getElementById('tabc').onchange=e=>d.classList.toggle('tabon',e.target.checked);
+document.getElementById('zs').onchange=e=>z.classList.toggle('show',e.target.checked);
+}
+</script>

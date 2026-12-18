@@ -165,7 +165,7 @@
         const ro = readOnly();
         let cfg = menu?.querySelector(':scope > [data-bar-cfg]') || null;
         const menuVisible = [...over, ...rest].some(el => !pageHidden(el));
-        const needMore = menuVisible || !ro;
+        const needMore = menuVisible || !ro || !!UI.allerVers?.inBar?.(row); // (en consultation, le ⋯ reste pour « 🔗 Aller vers… », app-aller-vers.js)
         if (needMore && !more) { more = document.createElement('details'); more.className = 'ui-ph-more'; more.innerHTML = moreHtml(); menu = more.querySelector('.ui-ph-menu'); }
         if (!ro && menu && !cfg) { const t = document.createElement('div'); t.innerHTML = cfgHtml(); cfg = t.firstElementChild; }
         if (ro && cfg) { cfg.remove(); cfg = null; }

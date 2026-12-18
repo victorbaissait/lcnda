@@ -1,14 +1,17 @@
 /**
- * ✨ Trésors — l'accueil à sa façon (T2) : 📌 épingler, 📑 en onglet du menu, tri et affichage, badge « nouveau », 🎁 le trésor du jour.
+ * ✨ Trésors — l'accueil à sa façon (T2) : 📌 épingler, 📑 en onglet du menu, tri et affichage, 🏷 mes étiquettes, 🎁 le trésor du jour.
  *  - 📌 Épingler : les trésors épinglés en haut de l'accueil (grandes tuiles), depuis le ⋯ / clic droit d'une carte ou le ⋯ de la page.
  *  - 📑 En onglet : un raccourci dans le menu du haut (un « onglet à soi » de sorte raccourci, genealogie-custom-tabs,
  *    cible « tresor:<clé> » ouverte par openCustomScreen d'app.js) ; le retirer de la même façon, ↶ Annuler.
  *  - Trier : par dossier (comme avant), de A à Z, les plus ouverts, ouverts récemment, les nouveaux d'abord ;
  *    Affichage : grandes cartes (comme avant), petites cartes, liste compacte, icônes seules ; descriptions oui / non.
- *  - Badge « NOUVEAU » : un trésor arrivé depuis ta première visite, tant que tu ne l'as pas ouvert (« Tout marquer comme vu »).
+ *  - Le badge automatique « NOUVEAU » est retiré (« ça sert à rien ») : restent le tri « Les nouveaux d'abord » et « Tout marquer comme vu »
+ *    (seen). À la place, 🏷 « Mes étiquettes » (heritage-tresors-etiquettes.js) : un mot ou une phrase posé à la main sur les cartes.
+ *    Un ancien réglage badge:'off' est simplement oublié.
  *  - 🎁 Le trésor du jour : au hasard (le même toute la journée), parmi les favoris, les épinglés, dans un dossier, toujours le même, ou aucun.
  *  - Rien n'est changé dans la page d'accueil elle-même (heritage-tresors.js) : elle est complétée juste après avoir été dessinée.
- *  - Réglages : localStorage « genealogie-tresors-accueil » = {sort, view, desc, badge, daily: {mode, folder, key}, pins, seen, uses}.
+ *  - Réglages : localStorage « genealogie-tresors-accueil » = {sort, view, desc, daily: {mode, folder, key}, pins, seen, uses,
+ *    labels: {defs: [{id, text, color, size, pos, font, fg, caps, trait, bw, rad, sh}], on: {clé du trésor: id de l'étiquette}}}.
  *  - En consultation : épinglés et trésor du jour se voient, rien pour les changer.
  * Essai : tests/test-tresors-t2.js
  */
@@ -33,12 +36,30 @@
         if (SORTS.some(s => s[0] && s[0] === p.sort)) out.sort = p.sort;
         if (VIEWS.some(s => s[0] && s[0] === p.view)) out.view = p.view;
         if (p.desc === 'off') out.desc = 'off';
-        if (p.badge === 'off') out.badge = 'off';
+        const lb = cleanLabels(p.labels); if (lb) out.labels = lb; // (badge:'off' d'avant : oublié, le badge n'existe plus)
         if (isObj(p.daily)) { const d = {}; if (DAILY.some(x => x[0] === p.daily.mode)) d.mode = p.daily.mode; if (typeof p.daily.folder === 'string') d.folder = p.daily.folder.slice(0, 80); if (okKey(p.daily.key)) d.key = p.daily.key; if (Object.keys(d).length) out.daily = d; }
         if (Array.isArray(p.pins)) out.pins = [...new Set(p.pins.filter(okKey))].slice(0, 40);
         if (Array.isArray(p.seen)) out.seen = [...new Set(p.seen.filter(okKey))].slice(0, 5000);
         if (isObj(p.uses)) { out.uses = {}; Object.entries(p.uses).slice(0, 2000).forEach(([k, v]) => { if (okKey(k) && Array.isArray(v)) out.uses[k] = [Math.max(0, Math.round(Number(v[0]) || 0)), Math.max(0, Math.round(Number(v[1]) || 0))]; }); }
         return out;
+    }
+    /* 🏷 mes étiquettes (dessinées et réglées par heritage-tresors-etiquettes.js) : validées ici pour que rien ne se perde en route */
+    const L_SIZES = ['s', 'm', 'l'], L_POS = ['tl', 'tr', 'bl', 'br', 'band', 'diag'], L_FONTS = ['', 'serif', 'mono', 'hand', 'poster'], L_FG = ['auto', 'white', 'black'],
+        L_TRAITS = ['solid', 'dashed', 'dotted', 'double', 'none'], L_BW = [1, 2, 3], L_RAD = [0, 6, 20], L_SH = ['none', 'blue'];
+    const pick = (v, l, d) => (l.includes(v) ? v : d);
+    function cleanLabel(d) {
+        if (!isObj(d) || typeof d.id !== 'string' || !/^l[a-z0-9]{2,20}$/.test(d.id)) return null;
+        const text = String(d.text ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); if (!text) return null;
+        return {id: d.id, text, color: /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color.toLowerCase() : '#c2255c', size: pick(d.size, L_SIZES, 'm'), pos: pick(d.pos, L_POS, 'tl'), font: pick(d.font, L_FONTS, ''),
+            fg: pick(d.fg, L_FG, 'auto'), caps: d.caps === true, trait: L_TRAITS.includes(d.trait) || /^(?:perso:)?[a-z0-9]{1,24}$/.test(String(d.trait || '')) ? d.trait : 'solid',
+            bw: pick(Number(d.bw), L_BW, 2), rad: pick(Number(d.rad), L_RAD, 0), sh: pick(d.sh, L_SH, 'blue')};
+    }
+    function cleanLabels(v) {
+        if (!isObj(v)) return null;
+        const seen = new Set(), defs = (Array.isArray(v.defs) ? v.defs : []).map(cleanLabel).filter(d => d && !seen.has(d.id) && seen.add(d.id)).slice(0, 60);
+        if (!defs.length) return null;
+        const on = {}; if (isObj(v.on)) Object.entries(v.on).slice(0, 5000).forEach(([k, id]) => { if (okKey(k) && seen.has(id)) on[k] = id; });
+        return {defs, on};
     }
     const prefs = () => { try { return clean(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) { return {}; } };
     const save = p => { try { const c = clean(p); if (Object.keys(c).length) localStorage.setItem(KEY, JSON.stringify(c)); else localStorage.removeItem(KEY); } catch (_) {} };
@@ -104,7 +125,7 @@
         if (mode === 'pins') l = pool.filter(k => (p.pins || []).includes(k));
         if (mode === 'folder') l = (folders.find(x => x[0] === d.folder)?.[1] || []).filter(k => pool.includes(k));
         if (!l.length) l = pool;
-        return l[(hash(`${dayStr()}:${dailyShift}`) + dailyShift) % l.length];
+        return l[(hash(dayStr()) + dailyShift) % l.length]; // 🎲 un autre = le suivant (l'ancien « hash(jour:n) + n » pouvait retomber sur le même certains jours)
     }
     function enhance(root) {
         if (!root || root.__t2) return; root.__t2 = true;
@@ -112,13 +133,13 @@
         const cells = [...root.querySelectorAll('[data-tr-cell]')], pool = [...new Set(cells.map(c => c.dataset.trCell))];
         const folders = [...root.querySelectorAll('.h-tr-sec')].map(s => [folderName(s), [...s.querySelectorAll('[data-tr-cell]')].map(c => c.dataset.trCell)]).filter(x => x[0]);
         root.__t2folders = folders;
-        // le badge « nouveau »
-        if (p.badge !== 'off') cells.forEach(c => { if (isNew(p, c.dataset.trCell)) { c.classList.add('t2-is-new'); c.insertAdjacentHTML('beforeend', `<span class="t2-new">${esc(i18n('NOUVEAU'))}</span>`); } });
+        // 🏷 mes étiquettes sur les cartes (le badge automatique « nouveau » n'existe plus)
+        try { ext.tresorEtiquettes?.paint(root, p); } catch (err) { console.error(err); }
         // la barre : trier, affichage, ⋯, livret
         if (!R) root.querySelector('.h-tr-find')?.insertAdjacentHTML('afterend', `<div class="t2-hubbar" data-t2-bar>
             <label class="t2-hb"><span>${esc(i18n('Trier'))}</span><select data-t2-sort aria-label="${esc(i18n('Trier les trésors'))}">${SORTS.map(([v, l]) => `<option value="${v}"${(p.sort || '') === v ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>
             <label class="t2-hb"><span>${esc(i18n('Affichage'))}</span><select data-t2-view aria-label="${esc(i18n('Affichage des trésors'))}">${VIEWS.map(([v, l]) => `<option value="${v}"${(p.view || '') === v ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>
-            <button type="button" class="button small secondary" data-t2-hubmore aria-haspopup="menu" title="${esc(i18n('Descriptions, badge « nouveau », trésor du jour, portraits et impression pour tous'))}" aria-label="${esc(i18n('Plus'))}">⋯</button>
+            <button type="button" class="button small secondary" data-t2-hubmore aria-haspopup="menu" title="${esc(i18n('Descriptions, mes étiquettes, trésor du jour, portraits et impression pour tous'))}" aria-label="${esc(i18n('Plus'))}">⋯</button>
             ${ext.tresorLivret ? `<button type="button" class="button small secondary" data-t2-livret title="${esc(i18n('Plusieurs trésors dans un seul livret, avec un sommaire'))}">${esc(i18n('📚 Faire un livret…'))}</button>` : ''}</div>`);
         // 📌 épinglés et 🎁 trésor du jour, au-dessus des favoris
         const pins = (p.pins || []).filter(k => pool.includes(k)).map(fOf).filter(Boolean), dk = dailyKey(p, pool, folders), df = dk ? fOf(dk) : null;
@@ -182,12 +203,12 @@
         const p = prefs(), anyNew = (ext.tresorFeatures || []).some(f => isNew(p, f.key));
         UI.menuAt(anchor, [
             {icon: p.desc === 'off' ? '☐' : '☑', label: i18n('Les descriptions sous le titre'), run: () => { patch(q => { if (q.desc === 'off') delete q.desc; else q.desc = 'off'; }); redraw(); }},
-            {icon: p.badge === 'off' ? '☐' : '☑', label: i18n('Le badge « nouveau »'), run: () => { patch(q => { if (q.badge === 'off') delete q.badge; else q.badge = 'off'; }); redraw(); }},
+            ...(ext.tresorEtiquettes ? [{icon: '🏷', label: i18n('Mes étiquettes…'), help: i18n('Un mot ou une phrase sur les cartes, à ta façon'), run: () => ext.tresorEtiquettes.open()}] : []),
             ...(anyNew ? [{icon: '👁', label: i18n('Tout marquer comme vu'), run: () => { const before = localStorage.getItem(KEY); patch(q => { q.seen = (ext.tresorFeatures || []).map(f => f.key); }); redraw(); A().undoToast?.(i18n('Plus aucun trésor marqué « nouveau ».'), {undo: () => { try { if (before == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, before); } catch (_) {} redraw(); }}); }}] : []),
             '-',
             {icon: '🎁', label: i18n('Le trésor du jour…'), run: () => dailyMenu(anchor)},
             ...(ext.tresorT2 ? [{icon: '🖼', label: i18n('Portraits, styles et impression pour tous…'), help: i18n('Les réglages communs à tous les trésors'), run: () => ext.tresorT2.openDialog(ext.tresorT2.ALL)}] : []),
-            ...(Object.keys(p).some(k => ['sort', 'view', 'desc', 'badge', 'daily'].includes(k)) ? ['-', {icon: '↺', label: i18n('L’accueil comme au départ'), run: () => { const before = localStorage.getItem(KEY); patch(q => { ['sort', 'view', 'desc', 'badge', 'daily'].forEach(k => delete q[k]); }); redraw(); A().undoToast?.(i18n('L’accueil des trésors est revenu comme au départ.'), {undo: () => { try { if (before == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, before); } catch (_) {} redraw(); }}); }}] : []),
+            ...(Object.keys(p).some(k => ['sort', 'view', 'desc', 'daily'].includes(k)) ? ['-', {icon: '↺', label: i18n('L’accueil comme au départ'), run: () => { const before = localStorage.getItem(KEY); patch(q => { ['sort', 'view', 'desc', 'daily'].forEach(k => delete q[k]); }); redraw(); A().undoToast?.(i18n('L’accueil des trésors est revenu comme au départ.'), {undo: () => { try { if (before == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, before); } catch (_) {} redraw(); }}); }}] : []),
         ], {title: i18n('✨ L’accueil des trésors'), id: 'tresors:accueil'});
     }
 
@@ -224,5 +245,5 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once: true}); else init();
     window.addEventListener('load', init, {once: true});
 
-    ext.tresorAccueil = {KEY, prefs, save, clean, togglePin, toggleTab, tabId, isPinned, hasTab, SORTS, VIEWS, DAILY};
+    ext.tresorAccueil = {KEY, prefs, save, clean, cleanLabels, togglePin, toggleTab, tabId, isPinned, hasTab, SORTS, VIEWS, DAILY};
 })();

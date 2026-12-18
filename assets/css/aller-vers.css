@@ -1,0 +1,62 @@
+/* LCNDA — 🔗 « Aller vers… » dans le ⋯ des listes (app-aller-vers.js ; maquette docs/design/menu-aller-vers.html) */
+
+/* la ligne du menu ⋯ : ▸ au bout, le point bleu d'une exception */
+.ui-actmenu-i.av-line { grid-template-columns: 22px 1fr auto auto; align-items: center; min-height: 44px; }
+.ui-actmenu-i.av-line small { grid-column: 2 / 5; }
+.ui-actmenu-i.av-line.is-sub-open { background: #eaf0ff; }
+.av-ar { color: #5b6070; font-weight: 700; grid-row: 1; grid-column: 4; }
+.av-dot { width: 9px; height: 9px; border-radius: 50%; background: #1463ff; grid-row: 1; grid-column: 3; margin-right: 2px; }
+
+/* le petit menu des raccourcis : à côté du menu (grand écran), dessous (écran étroit ou pas la place) */
+.ui-actmenu.av-sub { position: fixed; z-index: 1; min-width: 240px; max-width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow-y: auto; }
+.ui-actmenu.av-sub.is-inline { position: static; min-width: 0; max-width: none; max-height: none; border-width: 0; border-top: 2px solid #111; border-bottom: 2px solid #111; box-shadow: none; margin: 0; padding-left: 14px; background: #f6f8ff; }
+.av-sub .ui-actmenu-i { min-height: 44px; align-items: center; }
+.av-sub .ui-actmenu-i:focus-visible, .ui-actmenu-i.av-line:focus-visible { outline: 3px solid #1463ff; outline-offset: -3px; }
+.av-sub .av-set b, .av-sub .av-set .ui-actmenu-ico { color: #1463ff; }
+.av-sub .av-empty { margin: 0; padding: 10px 12px; color: #5b6070; font-size: 13px; }
+
+/* la fenêtre « Choisir mes raccourcis » */
+.av-dlg { display: grid; gap: 10px; }
+.av-scope { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid #111; }
+.av-scope label { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; padding: 8px 10px; font-weight: 700; cursor: pointer; }
+.av-scope label + label { border-left: 2px solid #111; }
+.av-scope input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.av-scope label:has(input:checked) { background: #1463ff; color: #fff; }
+.av-scope label:has(input:focus-visible) { outline: 3px solid #1463ff; outline-offset: 2px; }
+.av-pro { margin: -2px 0 0; font-size: 14px; }
+.av-search { width: 100%; box-sizing: border-box; min-height: 44px; border: 2px solid #111; border-radius: 0; padding: 8px 12px; font-size: 16px; }
+.av-groups { display: grid; gap: 4px; }
+.av-cat { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; margin: 10px 0 6px; }
+.av-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 8px; }
+.av-it { display: flex; gap: 8px; align-items: center; min-height: 44px; border: 2px solid #111; padding: 6px 10px; cursor: pointer; font-size: 15px; min-width: 0; box-sizing: border-box; }
+.av-it[hidden], .av-grp[hidden] { display: none; }
+.av-it:has(input:checked) { border-color: #1463ff; background: #eaf0ff; box-shadow: 3px 3px 0 #c9d6ff; }
+.av-it:has(input:focus-visible) { outline: 3px solid #1463ff; outline-offset: 2px; }
+.av-it input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #1463ff; }
+.av-it-ico { flex: none; }
+.av-it-l { overflow-wrap: anywhere; min-width: 0; }
+.av-adv { border-top: 2px solid #111; padding-top: 10px; margin-top: 6px; }
+.av-adv > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: 6px; list-style: none; }
+.av-adv > summary::-webkit-details-marker { display: none; }
+.av-adv > summary::after { content: '▸'; color: #5b6070; }
+.av-adv[open] > summary::after { content: '▾'; }
+.av-order { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; }
+.av-ord { display: flex; align-items: center; gap: 8px; border: 2px solid #111; padding: 2px 2px 2px 8px; min-height: 48px; box-sizing: border-box; }
+.av-ord.is-sep { border-style: dashed; }
+.av-ord b { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.av-ord-n { font-variant-numeric: tabular-nums; color: #5b6070; min-width: 1.5em; }
+.av-ord-mv { display: flex; gap: 2px; }
+.av-ord-mv .icon-button { min-width: 44px; min-height: 44px; }
+/* ↑ ↓ toujours là (pas seulement ⠿ glisser, heritage-dnd.js), et des cibles de 44 px */
+dialog.av-dialog .av-order .ord-row .ord-arrow { display: inline-flex !important; width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.av-chk { min-height: 44px; display: flex; align-items: center; gap: 8px; }
+.av-dialog.av-dialog .modal-actions > [data-av-reset] { margin-right: auto !important; }
+
+:root[data-theme="dark"] .ui-actmenu-i.av-line.is-sub-open { background: #1d2a4d; }
+:root[data-theme="dark"] .av-ar, :root[data-theme="dark"] .av-sub .av-empty, :root[data-theme="dark"] .av-ord-n, :root[data-theme="dark"] .av-adv > summary::after { color: #a4abba; }
+:root[data-theme="dark"] .ui-actmenu.av-sub.is-inline { background: #1d2230; border-color: #666; }
+:root[data-theme="dark"] .av-sub .av-set b, :root[data-theme="dark"] .av-sub .av-set .ui-actmenu-ico { color: #9db8ff; }
+:root[data-theme="dark"] .av-scope, :root[data-theme="dark"] .av-scope label + label, :root[data-theme="dark"] .av-search, :root[data-theme="dark"] .av-it,
+:root[data-theme="dark"] .av-adv, :root[data-theme="dark"] .av-ord { border-color: #d9dde6; }
+:root[data-theme="dark"] .av-search { background: #1e2128; color: #eef0f4; }
+:root[data-theme="dark"] .av-it:has(input:checked) { background: #1d2a4d; border-color: #6f97ff; box-shadow: 3px 3px 0 #2b47b8; }

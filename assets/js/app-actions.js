@@ -68,7 +68,7 @@
         return itemsOf([...menu.querySelectorAll('button, a[href], label.button, label[for], label:has(input[type=file])')].filter(b => !b.closest('summary') && b.closest('details') === d && !b.closest('[hidden], [data-bar-hidden]') && b.style.display !== 'none')); // (« Masqué » d'une barre à la carte, app-barres.js : nulle part)
     }
     function openDetailsMenu(d, at = null) {
-        const sum = d.querySelector(':scope > summary'), items = detailsItems(d); if (!items.length) return false;
+        const sum = d.querySelector(':scope > summary'), items = detailsItems(d); if (!items.length && !UI.allerVers?.inMore?.(d)) return false; // (un ⋯ vide en consultation : seulement « 🔗 Aller vers… »)
         d.removeAttribute('open');
         UI.menuAt(at ? {x: at.x, y: at.y} : sum, items, {id: 'more:' + menuSig(d.parentElement || d)});
         return true;
@@ -76,7 +76,7 @@
     document.addEventListener('click', e => {
         const sum = e.target.closest?.('summary'); if (!sum) return;
         const d = sum.parentElement; if (!d?.matches?.(MORE_DETAILS) || d.closest('[data-ctx-off]')) return;
-        if (!detailsItems(d).length) return;
+        if (!detailsItems(d).length && !UI.allerVers?.inMore?.(d)) return;
         if (UI.bars?.rich?.(d)) return; // (une barre à la carte dont le ⋯ a un champ — liste, case, curseur : il s'ouvre tel quel, app-barres.js)
         e.preventDefault(); e.stopPropagation();
         openDetailsMenu(d);

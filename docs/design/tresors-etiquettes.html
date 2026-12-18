@@ -1,0 +1,133 @@
+<title>Étiquettes des trésors</title>
+<meta name="claude:search" content="Maquette pour une application de généalogie : sur l'accueil des Trésors, le badge « NOUVEAU » disparaît et chacun peut poser sa propre étiquette sur une carte, avec un mot ou une phrase, la couleur, la police, la taille, l'emplacement et le style du trait. Aperçu en direct, mode simple et réglages avancés.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:dark;--bg:#14161b;--card:#1d2028;--ink:#eef0f4;--mut:#a4abb8;--blue:#3d7bff}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px,env(safe-area-inset-left,0px)) 48px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px}
+.box{background:var(--card);border:2px solid #000;box-shadow:5px 5px 0 var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid #000;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;padding:22px 14px 16px}
+.tile{position:relative;background:#262b37;border:2px solid #000;box-shadow:3px 3px 0 var(--blue);padding:14px 10px 12px;min-height:118px}
+.tile .ic{font-size:30px}.tile b{display:block;font-size:14px;margin-top:4px}.tile small{color:var(--mut);font-size:12px}
+.tile.sel{outline:3px dashed #ffd34d;outline-offset:3px}
+.lab{position:absolute;padding:1px 7px;font-weight:700;line-height:1.3;white-space:nowrap;max-width:calc(100% + 10px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.lab.tl{left:10px;top:-10px}.lab.tr{right:10px;top:-10px}.lab.bl{left:10px;bottom:-10px}.lab.br{right:10px;bottom:-10px}
+.lab.band{left:-2px;right:-2px;top:auto;bottom:36%;text-align:center;max-width:none}
+.lab.diag{right:-14px;top:14px;transform:rotate(35deg);transform-origin:center;padding:1px 22px}
+.gone{display:flex;gap:10px;align-items:center;padding:8px 12px;border-top:2px solid #000;font-size:13px;color:var(--mut)}
+.gone s{background:#c2255c;color:#fff;padding:0 6px;border:2px solid #000;font-size:10px;font-weight:800}
+.side{padding:14px;display:grid;gap:12px}
+.side h2{font-size:17px;margin:0}
+.f{display:grid;gap:4px}
+.f>span{font-size:13px;color:var(--mut)}
+input[type=text],select{font:inherit;font-size:16px;color:var(--ink);background:#2a2f3b;border:2px solid #000;border-radius:0;min-height:42px;padding:6px 10px;width:100%}
+button{font:inherit;font-size:15px;color:var(--ink);background:#2a2f3b;border:2px solid #000;border-radius:0;min-height:40px;padding:6px 10px;cursor:pointer}
+button.pri{background:var(--blue);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffd34d;outline-offset:1px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:36px;height:36px;min-height:36px;padding:0;border:2px solid #000}
+.sw button[aria-pressed=true]{outline:3px solid #ffd34d;outline-offset:1px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font-size:14px;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.pos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pos button{font-size:13px;min-height:38px;padding:4px}
+.pos button[aria-pressed=true]{background:var(--blue);color:#fff}
+.pc{font-size:12px;color:var(--mut)}.pc .y{color:#3fb37f}.pc .n{color:#ff8a8a}
+details{border-top:2px solid #000;padding-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.adv{display:grid;gap:10px;margin-top:8px}
+.mine{display:grid;gap:6px}
+.mine div{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid #000;background:#262b37;padding:4px 8px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.menu{border:2px solid #000;background:#fff;color:#111;box-shadow:4px 4px 0 var(--blue);max-width:300px}
+.menu div{padding:8px 12px;border-bottom:1px solid #ddd;font-size:14px}.menu div.on{background:#e8efff;font-weight:600}
+.mock{font-size:12px;color:var(--mut);margin-top:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+</style>
+
+<div class="wrap">
+<h1>🏷 Mes étiquettes sur les trésors</h1>
+<p class="sub">Le badge « NOUVEAU » s'en va. À la place, chacun pose sa propre étiquette sur les trésors qu'il veut : un mot ou une phrase, sa couleur, sa police, sa taille, sa place et son trait.</p>
+
+<div class="grid">
+<section class="box">
+  <div class="head"><b>✨ Trésors</b><span class="pc">Clique sur une carte pour lui poser l'étiquette</span></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="gone"><s>NOUVEAU</s><span>Retiré : le badge automatique n'apparaît plus. Le tri « Les nouveaux d'abord » reste.</span></div>
+</section>
+
+<aside class="box side">
+  <h2>🏷 Créer une étiquette</h2>
+  <label class="f"><span>Le mot ou la phrase</span><input type="text" id="txt" value="À montrer à Mamie" maxlength="40"></label>
+  <div class="f"><span>Couleur</span><div class="sw" id="col"></div></div>
+  <div class="f"><span>Taille</span><div class="seg" id="size"><button data-v="11">Petite</button><button data-v="13" aria-pressed="true">Moyenne</button><button data-v="16">Grande</button></div></div>
+  <div class="f"><span>Où sur la carte</span><div class="pos" id="pos">
+    <button data-v="tl" aria-pressed="true">↖ En haut à gauche</button><button data-v="diag">↗ En coin, en biais</button><button data-v="tr">↗ En haut à droite</button>
+    <button data-v="bl">↙ En bas à gauche</button><button data-v="band">▬ Bandeau</button><button data-v="br">↘ En bas à droite</button></div>
+    <span class="pc"><span class="y">✓ en biais : se voit de loin</span> · <span class="n">✗ texte court seulement</span></span></div>
+
+  <details>
+    <summary>⚙️ Réglages avancés ▸</summary>
+    <div class="adv">
+      <label class="f"><span>Police</span><select id="font">
+        <option value="system-ui" selected>Celle de l'app</option><option value="Georgia,serif">Classique (avec empattements)</option><option value="'Courier New',monospace">Machine à écrire</option><option value="'Brush Script MT','Segoe Script',cursive">Écriture à la main</option><option value="Impact,'Arial Black',sans-serif">Affiche (grasse)</option></select></label>
+      <div class="two">
+        <label class="f"><span>Couleur du texte</span><select id="fg"><option value="#fff">Blanc</option><option value="#080808">Noir</option><option value="auto" selected>Automatique (lisible)</option></select></label>
+        <label class="f"><span>Majuscules</span><select id="caps"><option value="">Comme écrit</option><option value="u">TOUT EN MAJUSCULES</option></select></label>
+      </div>
+      <div class="f"><span>Le trait autour</span><div class="seg" id="trait"><button data-v="solid" aria-pressed="true">━ Plein</button><button data-v="dashed">┅ Tirets</button><button data-v="dotted">⋯ Points</button><button data-v="double">═ Double</button><button data-v="none">Aucun</button><button data-v="drawn">🖌 Plus de traits…</button></div>
+        <span class="pc">« Plus de traits… » ouvre le même choix que les cadres : traits dessinés et ceux que tu as créés.</span></div>
+      <div class="two">
+        <label class="f"><span>Épaisseur du trait</span><select id="bw"><option value="1">Fine</option><option value="2" selected>Normale</option><option value="3">Épaisse</option></select></label>
+        <label class="f"><span>Coins</span><select id="rad"><option value="0" selected>Carrés</option><option value="6">Arrondis</option><option value="20">Pilule</option></select></label>
+      </div>
+      <label class="f"><span>Ombre</span><select id="sh"><option value="none">Aucune</option><option value="blue" selected>Décalée bleue (comme l'app)</option></select></label>
+    </div>
+  </details>
+
+  <div class="f"><span>Mettre sur</span><div class="seg" id="on"><button data-v="sel" aria-pressed="true">Les cartes choisies</button><button data-v="folder">Tout un dossier…</button><button data-v="all">Tous les trésors</button></div></div>
+  <div class="acts"><button class="pri" id="save">✓ Enregistrer « <span id="nm">À montrer à Mamie</span> »</button><button>📐 Améliorer dans l'atelier de mise en page</button></div>
+
+  <h2>Mes étiquettes</h2>
+  <div class="mine">
+    <div><span>🟥 À montrer à Mamie</span><span class="pc">2 trésors · ✎ · ⧉ · 🗑</span></div>
+    <div><span>🟩 Fini !</span><span class="pc">1 trésor · ✎ · ⧉ · 🗑</span></div>
+    <div><span>🟦 Pour Noël</span><span class="pc">1 trésor · ✎ · ⧉ · 🗑</span></div>
+  </div>
+  <p class="pc">Supprimer une étiquette se rattrape avec « ↶ Annuler ». Mode consultation : les étiquettes se voient, rien ne se change.</p>
+
+  <h2>Et depuis une carte</h2>
+  <div class="menu"><div>📌 Épingler</div><div class="on">🏷 Étiquette ▸ À montrer à Mamie · Fini ! · Pour Noël · ＋ Nouvelle…</div><div>📑 En onglet du menu</div></div>
+  <p class="pc">Dans le ⋯ (ou clic droit) d'un trésor. Réglages : ✨ Trésors → ⋯ → « 🏷 Mes étiquettes ».</p>
+</aside>
+</div>
+<p class="mock">Maquette : les noms et étiquettes sont des exemples.</p>
+</div>
+
+<script>
+{
+const T=[['🌳','L’arbre vivant','Dessins'],['🎂','À ton âge…','Histoires'],['📍','Le passeport des lieux','Voyages'],['🕰','Une journée en 1900','Époque'],['🎲','Le jeu des familles','Jeux'],['🗺','Le tour du monde','Voyages'],['📜','Le livret de famille','À imprimer'],['🎨','Le blason inventé','Créer']];
+const COLS=['#c2255c','#e03131','#f08c00','#2f9e44','#1971c2','#7048e8','#080808','#f8f9fa'];
+const S={txt:'À montrer à Mamie',col:'#c2255c',size:13,pos:'tl',font:'system-ui',fg:'auto',caps:'',trait:'solid',bw:2,rad:0,sh:'blue',sel:new Set([0,3])};
+const others={2:{txt:'Fini !',col:'#2f9e44',pos:'br',size:13,font:'system-ui',fg:'auto',caps:'',trait:'solid',bw:2,rad:20,sh:'none'},6:{txt:'Pour Noël',col:'#1971c2',pos:'diag',size:11,font:'system-ui',fg:'auto',caps:'u',trait:'dashed',bw:2,rad:0,sh:'none'}};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lum=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return .299*r+.587*g+.114*b};
+function lab(L){const fg=L.fg==='auto'?(lum(L.col)>150?'#080808':'#fff'):L.fg;const tr=L.trait==='drawn'?'solid':L.trait;
+ return `<span class="lab ${L.pos}" style="background:${L.col};color:${fg};font-family:${L.font};font-size:${L.size}px;border:${L.trait==='none'?0:L.bw+'px'} ${tr} #080808;border-radius:${L.rad}px;box-shadow:${L.sh==='blue'?'2px 2px 0 #3d7bff':'none'};text-transform:${L.caps?'uppercase':'none'}">${esc(L.txt||'…')}</span>`}
+function draw(){$('tiles').innerHTML=T.map((t,i)=>`<button type="button" class="tile${S.sel.has(i)?' sel':''}" data-i="${i}" aria-pressed="${S.sel.has(i)}" style="text-align:left"><span class="ic">${t[0]}</span><b>${esc(t[1])}</b><small>${esc(t[2])}</small>${S.sel.has(i)?lab(S):others[i]?lab(others[i]):''}</button>`).join('');$('nm').textContent=S.txt||'…'}
+$('col').innerHTML=COLS.map(c=>`<button type="button" data-v="${c}" style="background:${c}" aria-label="Couleur ${c}" aria-pressed="${c===S.col}"></button>`).join('')+`<button type="button" data-v="#8f5c2c" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)" aria-label="Autre couleur…" aria-pressed="false"></button>`;
+const group=(id,key,num)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(key)S[key]=num?+b.dataset.v:b.dataset.v;draw()});
+group('col','col');group('size','size',1);group('pos','pos');group('trait','trait');group('on',null);
+['font','fg','caps','sh'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.value;draw()});['bw','rad'].forEach(k=>$(k).onchange=e=>{S[k]=+e.target.value;draw()});
+$('txt').oninput=e=>{S.txt=e.target.value;draw()};
+$('tiles').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;const i=+b.dataset.i;S.sel.has(i)?S.sel.delete(i):S.sel.add(i);draw()};
+draw();
+}
+</script>

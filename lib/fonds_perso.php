@@ -87,6 +87,60 @@ function fonds_perso_clean_svg(mixed $src): string
     return strlen($out) > FONDS_PERSO_SVG_MAX ? '' : $out;
 }
 
+/** Un nombre borné ; sinon la valeur par défaut (même règle que num() d'app-fond-degrade.js). */
+function fonds_perso_num(mixed $v, float $lo, float $hi, float $d): float
+{
+    if (is_bool($v) || $v === null || $v === '' || !is_numeric($v)) { return $d; }
+    $n = (float) $v;
+    return is_finite($n) ? min($hi, max($lo, $n)) : $d;
+}
+
+/** 🌈 Les couleurs d'un dégradé : [[#rrggbb, 0-100, opacité 0-100 gardée si < 100]], 8 au plus. */
+function fonds_perso_clean_stops(mixed $list): array
+{
+    $out = [];
+    foreach (array_slice(is_array($list) && array_is_list($list) ? $list : [], 0, 8) as $s) {
+        if (!is_array($s) || !is_string($s[0] ?? null) || !preg_match('/^#[0-9a-f]{6}$/i', $s[0])) { continue; }
+        $p = (int) round(fonds_perso_num($s[1] ?? null, 0, 100, 0)); $o = (int) round(fonds_perso_num($s[2] ?? null, 0, 100, 100));
+        $out[] = $o < 100 ? [strtolower($s[0]), $p, $o] : [strtolower($s[0]), $p];
+    }
+    return $out;
+}
+
+/** 🌈 Le dégradé derrière le motif (champ g ; même règle que cleanFondGrad d'app-fond-degrade.js) : null si aucun. */
+function fonds_perso_clean_grad(mixed $g): ?array
+{
+    if (!is_array($g)) { return null; }
+    $type = $g['type'] ?? '';
+    if (!in_array($type, ['linear', 'radial', 'conic'], true)) { return null; }
+    $stops = fonds_perso_clean_stops($g['stops'] ?? null);
+    if (count($stops) < 2) { return null; }
+    $dstops = fonds_perso_clean_stops($g['dstops'] ?? null);
+    $pick = static fn($v, array $list, string $d): string => in_array($v, $list, true) ? $v : $d;
+    $dark = $pick($g['dark'] ?? '', ['auto', 'autre', 'meme'], 'auto');
+    $out = ['type' => $type, 'angle' => (int) round(fonds_perso_num($g['angle'] ?? null, 0, 360, 135)),
+        'cx' => (int) round(fonds_perso_num($g['cx'] ?? null, 0, 100, 50)), 'cy' => (int) round(fonds_perso_num($g['cy'] ?? null, 0, 100, 50)), 'stops' => $stops,
+        'force' => (int) round(fonds_perso_num($g['force'] ?? null, 5, 60, 35)), 'rep' => ($g['rep'] ?? false) === true,
+        'blend' => $pick($g['blend'] ?? '', ['normal', 'multiply', 'overlay', 'soft-light'], 'normal'),
+        'soft' => (int) round(fonds_perso_num($g['soft'] ?? null, 0, 100, 40)), 'grain' => (int) round(fonds_perso_num($g['grain'] ?? null, 0, 30, 0)),
+        'where' => $pick($g['where'] ?? '', ['fixe', 'defile', 'cartes'], 'fixe'),
+        'dark' => $dark === 'autre' && count($dstops) < 2 ? 'auto' : $dark];
+    if ($dark === 'autre' && count($dstops) >= 2) { $out['dstops'] = $dstops; }
+    return $out;
+}
+
+/** 📑 Fonds par onglet (genealogie-fonds-onglets) : {onglet: fond}, noms en a-z et _, fonds connus en forme ; null si rien n'en reste. */
+function fonds_onglets_clean_value(string $value): ?string
+{
+    $o = json_decode($value, true);
+    if (!is_array($o) || ($o && array_is_list($o))) { return null; }
+    $out = [];
+    foreach (array_slice($o, 0, 60, true) as $m => $k) {
+        if (is_string($m) && preg_match('/^[a-z_]{2,30}$/', $m) && is_string($k) && preg_match('/^([a-z]{2,20}|perso:[a-z0-9]{4,24})$/', $k)) { $out[$m] = $k; }
+    }
+    return $out ? (json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: null) : null;
+}
+
 /** Un fond à moi vérifié ; null si refusé. */
 function fonds_perso_clean_one(mixed $o): ?array
 {
@@ -97,12 +151,15 @@ function fonds_perso_clean_one(mixed $o): ?array
     $nom = mb_substr($nom, 0, 60) ?: 'Mon fond';
     $r = is_array($o['r'] ?? null) ? $o['r'] : [];
     $sc = round(((float) ($r['sc'] ?? 1)) * 20) / 20; $op = round((float) ($r['op'] ?? 0.12), 2); $rot = (int) round((float) ($r['rot'] ?? 0));
-    return ['id' => $id, 'nom' => $nom, 'svg' => $svg, 'r' => [
+    $out = ['id' => $id, 'nom' => $nom, 'svg' => $svg, 'r' => [
         'sc' => $sc >= 0.25 && $sc <= 4 ? $sc : 1,
         'rot' => in_array($rot, [0, 45, 90, 135, 180, 225, 270, 315], true) ? $rot : 0,
         'dec' => !empty($r['dec']),
         'op' => $op >= 0.02 && $op <= FONDS_PERSO_OP_MAX ? $op : 0.12,
     ]];
+    $g = fonds_perso_clean_grad($o['g'] ?? null); // 🌈 le dégradé derrière le motif
+    if ($g !== null) { $out['g'] = $g; }
+    return $out;
 }
 
 /** La valeur de la clé (texte JSON) → la même, nettoyée ; null si rien n'en reste. */
