@@ -1,8 +1,10 @@
 /* 🧩 Les fonds partout (app-fond-partout.js) : le panneau des fonds des tableaux (boards-fonds.css, classes h-bd-fond* et lcf-*)
    au-dessus de tout (liseuse, présentation, mise en page) ; le bouton « Fond » de chaque outil : bords noirs, coins carrés, ombre bleue. */
 .lcf-pop { z-index: 10200; }
-/* le menu du clic droit sur une vignette (Prendre ce fond, Renommer…) : par-dessus la grille */
-body:has(.lcf-pop) .ui-actmenu { z-index: 100020; }
+/* le menu du clic droit sur une vignette (Prendre ce fond, Renommer…) : par-dessus la grille. Le panneau et le menu sont posés dans le même
+   parent (body, ou la fenêtre ouverte), le menu après : « ~ » suffit. Jamais « body:has(.lcf-pop) … » : Chrome revérifiait alors toute la page
+   à chaque changement (une grande page comme l'Apparence se figeait une seconde à chaque fois, et les ⋯ ne répondaient plus). */
+.lcf-pop ~ .ui-actmenu { z-index: 100020; }
 .lcp-btn { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; text-align: left; }
 .lcp-btn > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .lcp-sw { display: inline-block; width: 20px; height: 20px; flex: 0 0 20px; border: 2px solid var(--ink, #111); border-radius: 0; background-color: #fff; background-position: 0 0; }

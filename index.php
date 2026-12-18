@@ -65,7 +65,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/boards-plus-b.css?v=2">
     <link rel="stylesheet" href="assets/css/boards-plus-a.css?v=1">
     <link rel="stylesheet" href="assets/css/boards-fonds.css?v=2">
-    <link rel="stylesheet" href="assets/css/fonds-partout.css?v=2">
+    <link rel="stylesheet" href="assets/css/fonds-partout.css?v=3">
     <link rel="stylesheet" href="assets/css/fond-degrade.css?v=1"><!-- 🌈 dégradé derrière le motif, 📑 fonds par onglet, la Carte autour de la carte (app-fond-degrade.js, app-fond.js) --><!-- 🧩 la grille commune des fonds dans les autres outils (app-fond-partout.js) -->
     <link rel="stylesheet" href="assets/css/shape-picker.css?v=1"><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
     <link rel="stylesheet" href="assets/css/ui-objets.css?v=2"><!-- 🗂 Calques et éléments (panneau commun des éditeurs) -->
