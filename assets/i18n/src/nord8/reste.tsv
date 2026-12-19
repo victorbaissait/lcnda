@@ -418,7 +418,6 @@ Gabarit « {name} » gardé. ¦ Şablon saklandı: “{name}”.
 Le lecteur d’écriture manuscrite (HTR) n’est pas installé sur cet ordinateur : la saisie se fait à la main, dans une grille rapide, la bande de chaque ligne sous les yeux. (Pour l’installer : Réglages → Reconnaissance d’écriture.) ¦ El yazısı okuyucu (HTR) bu bilgisayarda kurulu değil: giriş, her satırın şeridi gözünün önünde, hızlı bir tabloda elle yapılır. (Kurmak için: Ayarlar → El yazısı tanıma.)
 {lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement. ¦ El yazısı okuyucuyla (HTR) okunacak: {lines}. Her hücre bu bilgisayarda kurulu okuyucuya gönderilir. Daha yavaştır ve dikkatle gözden geçirilmelidir.
 ▶ Lire les lignes ¦ ▶ Satırları oku
-{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié). ¦ Okunacak: {lines}, {cols}. Okuma bu bilgisayarda yapılır (motor bir kez indirilir ve kontrol edilir).
 Chargement du moteur de lecture… ¦ Okuma motoru yükleniyor…
 Lecture de la table… ¦ Dizin okunuyor…
 {lines} sur {n} : relis et corrige. ¦ {lines} / {n}: gözden geçir ve düzelt.

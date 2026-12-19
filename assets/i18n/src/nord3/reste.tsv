@@ -418,7 +418,6 @@ Gabarit « {name} » gardé. ¦ Șablonul „{name}” a fost păstrat.
 Le lecteur d’écriture manuscrite (HTR) n’est pas installé sur cet ordinateur : la saisie se fait à la main, dans une grille rapide, la bande de chaque ligne sous les yeux. (Pour l’installer : Réglages → Reconnaissance d’écriture.) ¦ Cititorul de scris de mână (HTR) nu este instalat pe acest calculator: introducerea se face de mână, într-o grilă rapidă, cu banda fiecărui rând sub ochi. (Ca să-l instalezi: Setări → Recunoașterea scrisului.)
 {lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement. ¦ {lines} de citit cu cititorul de scris de mână (HTR): fiecare celulă este trimisă cititorului instalat pe acest calculator. Este mai lent și trebuie recitit cu atenție.
 ▶ Lire les lignes ¦ ▶ Citește rândurile
-{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié). ¦ {lines} de citit, {cols}. Citirea se face pe acest calculator (motorul se descarcă o singură dată și este verificat).
 Chargement du moteur de lecture… ¦ Se încarcă motorul de citire…
 Lecture de la table… ¦ Se citește indexul…
 {lines} sur {n} : relis et corrige. ¦ {lines} din {n}: recitește și corectează.

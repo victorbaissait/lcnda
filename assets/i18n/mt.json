@@ -1163,7 +1163,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: għaddi għar-reviżjoni, jew erġa’ aqra l-istampa.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: iċċekkja li jaqgħu sew fuq il-kitba.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} li jridu jinqraw bil-qarrej tal-kitba bl-idejn (HTR): kull kaxxa tintbagħat lill-qarrej installat fuq dan il-kompjuter. Huwa aktar bil-mod, u jrid jiġi rivedut b’attenzjoni.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} li jridu jinqraw, {cols}. Il-qari jsir fuq dan il-kompjuter (il-magna titniżżel darba, u tiġi ċċekkjata).",
  "{lines} à sa fiche": "{lines} mal-iskeda tagħha",
  "{lines} et {texts}.": "{lines} u {texts}.",
  "{lines} sur {n}": "{lines} minn {n}",

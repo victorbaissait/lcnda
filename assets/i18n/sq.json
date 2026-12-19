@@ -1157,7 +1157,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: kalo te rileximi, ose rilexo imazhin.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: kontrollo që bien mirë mbi shkrimin.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} për t’u lexuar me lexuesin e shkrimit të dorës (HTR): çdo kuti i dërgohet lexuesit të instaluar në këtë kompjuter. Është më e ngadaltë, dhe duhet rilexuar me kujdes.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} për t’u lexuar, {cols}. Leximi bëhet në këtë kompjuter (motori shkarkohet një herë, dhe kontrollohet).",
  "{lines} à sa fiche": "{lines} me kartelën e tij",
  "{lines} et {texts}.": "{lines} dhe {texts}.",
  "{lines} sur {n}": "{lines} nga {n}",

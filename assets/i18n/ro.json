@@ -1159,7 +1159,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: treci la recitire sau citește din nou imaginea.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: verifică dacă se potrivesc pe scris.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} de citit cu cititorul de scris de mână (HTR): fiecare celulă este trimisă cititorului instalat pe acest calculator. Este mai lent și trebuie recitit cu atenție.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} de citit, {cols}. Citirea se face pe acest calculator (motorul se descarcă o singură dată și este verificat).",
  "{lines} à sa fiche": "{lines} de fișa lor",
  "{lines} et {texts}.": "{lines} și {texts}.",
  "{lines} sur {n}": "{lines} din {n}",

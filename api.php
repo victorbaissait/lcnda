@@ -1380,6 +1380,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-autour-lieu', // 🗺 Tout autour d’un lieu : rayon, quoi, vue, réglages (app-autour-lieu.js)
         'genealogie-liseuse', // 📖 la Liseuse d’un recueil : fond, police, filtres, transcription, page retenue ; 🖼 « Voir la ligne de l’image » (heritage-liseuse.js)
         'genealogie-carte-libre', // 🖌 Carte à dessiner : mes styles, sections ouvertes (heritage-carte-libre.js) ; .envoi : derniers choix de « 📤 Envoyer vers… » ; .planche : réglages de la planche (heritage-carte-libre-export.js, -planche.js)
+        'genealogie-carte-libre-dock-place', // 🖌 Carte à dessiner : où s’ouvre la table des entités et les autres panneaux d’outil (automatique, à côté, en dessous, tiroir ; heritage-carte-libre-sig-ui.js)
         'genealogie-elections', // 🗳 Élections d’autrefois
         'genealogie-gov', // 🏰 Lieux anciens GOV
         'genealogie-menu-names',

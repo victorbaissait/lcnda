@@ -351,7 +351,9 @@ dialog.modal.sw-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 /* ═════ </> L'éditeur de code sur CodeMirror 6 (heritage-site-web-cm.js) ═════ */
 .swc-cm { grid-template-columns: minmax(0, 1fr) auto; font-size: var(--swc-fs, 13px); }
 .swc-cm .swc-cmhost { grid-column: 1; grid-row: 2; position: relative; min-width: 0; min-height: 0; }
-.swc-cm .cm-editor { position: absolute; inset: 0; background: var(--sw-code-bg); color: var(--sw-code-ink); font-size: var(--swc-fs, 13px); }
+/* CodeMirror impose « position: relative !important » à .cm-editor : sans hauteur, l'éditeur prenait toute la hauteur du texte
+   (400 000 px pour 20 000 lignes) et chaque touche relançait la mise en page de tout ; ici il remplit sa case et défile dedans */
+.swc-cm .cm-editor { position: absolute; inset: 0; height: 100%; background: var(--sw-code-bg); color: var(--sw-code-ink); font-size: var(--swc-fs, 13px); }
 .swc-cm .cm-editor.cm-focused { outline: 0; box-shadow: inset 0 0 0 2px var(--sw-blue); }
 .swc-cm .cm-scroller { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; line-height: 1.54; }
 .swc-cm .cm-content { padding: 10px 0 40px; caret-color: var(--sw-code-ink); }

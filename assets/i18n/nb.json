@@ -1157,7 +1157,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: gå videre til gjennomlesingen, eller les bildet på nytt.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: sjekk at de treffer skriften riktig.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} som skal leses med håndskriftleseren (HTR): hver celle sendes til leseren som er installert på denne datamaskinen. Det går tregere og må leses nøye gjennom.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} som skal leses, {cols}. Lesingen skjer på denne datamaskinen (motoren lastes ned én gang og kontrolleres).",
  "{lines} à sa fiche": "{lines} til oppføringen sin",
  "{lines} et {texts}.": "{lines} og {texts}.",
  "{lines} sur {n}": "{lines} av {n}",

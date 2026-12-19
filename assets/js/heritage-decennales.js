@@ -2,7 +2,7 @@
  * (Listes → Dépouillements, Recherche → Dépouillement d'archive), ligne par ligne, avec les fiches proposées.
  * Construit sur ce qui existe :
  *  - l'image : la fenêtre unique des médias (mediaField / openMediaPicker) ;
- *  - la lecture : Tesseract (A().loadOcrEngine, moteur vérifié par son empreinte) pour une table imprimée, le lecteur
+ *  - la lecture : Tesseract (A().loadOcrEngine, livré avec l’app, rien n’est téléchargé) pour une table imprimée, le lecteur
  *    d'écriture manuscrite (HTR, api htr_recognize avec la bande de la case) s'il est installé ; sinon la saisie se fait à
  *    la main, dans une grille rapide, la bande de la ligne sous les yeux ;
  *  - les dates : comprises comme dans un champ de date (C4, UI.readDate), l'année prise dans la table quand elle manque ;
@@ -300,7 +300,7 @@
                 if (!ready) { say('info', i18n('Le lecteur d’écriture manuscrite (HTR) n’est pas installé sur cet ordinateur : la saisie se fait à la main, dans une grille rapide, la bande de chaque ligne sous les yeux. (Pour l’installer : Réglages → Reconnaissance d’écriture.)'), manualBtn); return; }
                 say('info', i18n('{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.', {lines: plural(td.rows.length, 'ligne', 'lignes')}), `<button type="button" class="button" data-td-run>${i18n('▶ Lire les lignes')}</button>${manualBtn}`); return;
             }
-            say('info', i18n('{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).', {lines: plural(td.rows.length, 'ligne', 'lignes'), cols: plural(roleCols().length, 'colonne', 'colonnes')}), `<button type="button" class="button" data-td-run>${i18n('▶ Lire les lignes')}</button>${manualBtn}`);
+            say('info', i18n('{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le lecteur est livré avec l’app : rien n’est téléchargé).', {lines: plural(td.rows.length, 'ligne', 'lignes'), cols: plural(roleCols().length, 'colonne', 'colonnes')}), `<button type="button" class="button" data-td-run>${i18n('▶ Lire les lignes')}</button>${manualBtn}`);
             runRead();
         }
         const progress = (i, n, what) => { const box = body.querySelector('[data-td-read]'); if (!box) return; box.innerHTML = `<div class="h-td-prog"><div>${UI().spinner ? UI().spinner(what) : esc(what)}</div><div class="h-pc-meter"><i style="width:${n ? Math.round(i / n * 100) : 0}%"></i></div><small class="muted">${i} / ${n}</small> <button type="button" class="button small secondary" data-td-stop>■ Arrêter</button></div>`; };

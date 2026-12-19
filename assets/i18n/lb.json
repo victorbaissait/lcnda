@@ -1157,7 +1157,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: géi weider bei d’Iwwerliesen, oder lies d’Bild nach eng Kéier.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: kontrolléier, ob se gutt op der Schrëft leien.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} fir mam Handschrëftlieser (HTR) ze liesen: all Feld gëtt un de Lieser geschéckt, deen op dësem Computer installéiert ass. Dat ass méi lues, a muss suergfälteg iwwerliest ginn.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} fir ze liesen, {cols}. D’Liese geschitt op dësem Computer (de Moteur gëtt eemol erofgelueden, a kontrolléiert).",
  "{lines} à sa fiche": "{lines} mat hirer Fiche",
  "{lines} et {texts}.": "{lines} an {texts}.",
  "{lines} sur {n}": "{lines} vun {n}",

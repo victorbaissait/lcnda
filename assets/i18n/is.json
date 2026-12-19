@@ -1157,7 +1157,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: farðu í yfirlesturinn eða lestu myndina aftur.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: athugaðu hvort þær falla vel á skriftina.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} til að lesa með handskriftarlesaranum (HTR): hver reitur er sendur til lesarans sem er uppsettur á þessari tölvu. Það er hægara og þarf að lesa vandlega yfir.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} til að lesa, {cols}. Lesturinn fer fram á þessari tölvu (vélin er sótt einu sinni og yfirfarin).",
  "{lines} à sa fiche": "{lines} við spjald sitt",
  "{lines} et {texts}.": "{lines} og {texts}.",
  "{lines} sur {n}": "{lines} af {n}",

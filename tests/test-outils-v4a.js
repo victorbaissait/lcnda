@@ -136,10 +136,10 @@ function wav(sr = 8000, sec = 2) {
             assert.doesNotMatch(line.split('//')[1] || '', /'/, `${f} : pas d’apostrophe droite dans le commentaire`); }
         assert.match(src('lib/boards.php'), /votes/);
     });
-    await t('rien vers Internet, pas de confirm() ni prompt(), 📐 atelier de mise en page proposé, l’OCR dit qu’il se télécharge', () => {
+    await t('rien vers Internet, pas de confirm() ni prompt(), 📐 atelier de mise en page proposé, l’OCR dit qu’il est livré (rien n’est téléchargé)', () => {
         for (const f of FILES) { const s = src(f); assert.doesNotMatch(s, /fetch\(\s*['"`]https?:/, f); assert.doesNotMatch(s, /\b(confirm|prompt)\(/, f); }
         assert.match(src('assets/js/heritage-rapports.js'), /📐 Améliorer dans l’atelier de mise en page/);
-        assert.match(src('assets/js/heritage-lot.js'), /Tesseract/);
+        assert.match(src('assets/js/heritage-lot.js'), /Tesseract\) et le français sont livrés avec l’app : rien n’est téléchargé/);
     });
     await t('textes traduits : chaque T(\'…\') / i18n(\'…\') des nouveaux fichiers est dans en.json ; TSV outils-v4a à 8 langues', () => {
         const en = JSON.parse(src('assets/i18n/en.json')), miss = [];
@@ -191,7 +191,7 @@ echo json_encode($m);`));
         const shot = async n => { if (process.env.SHOTS) { fs.mkdirSync(process.env.SHOTS, { recursive: true }); await page.screenshot({ path: path.join(process.env.SHOTS, n) }); } };
         await page.goto(base);
         await page.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.rapports && window.LCNDA_EXT?.rapportsV4a && window.LCNDA_EXT?.openBatch && window.LCNDA_LOT_V4A && window.LCNDA_EXT?.boardsV4a && window.LCNDA_EXT?.openBoardById, null, { timeout: 60000 });
-        // le lecteur de texte : remplacé par un faux (le vrai se télécharge la 1re fois ; aucune requête ici)
+        // le lecteur de texte : remplacé par un faux (le vrai est livré avec l’app ; pas lancé ici)
         await page.evaluate(() => { window.__ocrCalls = 0; window.LCNDA_APP.loadOcrEngine = async () => ({ recognize: async () => { window.__ocrCalls++; return { data: { text: 'Baptême de Anne DURAND\nle 2 mai 1838 ' } }; } }); });
         const api = (a, qq = {}) => page.evaluate(([x, y]) => window.LCNDA_APP.api(x, y).catch(e => ({ error: e.message })), [a, qq]);
         const post = (a, body) => page.evaluate(([x, b]) => window.LCNDA_APP.api(x, {}, { method: 'POST', body: b }).then(r => r.result ?? r).catch(e => ({ error: e.message })), [a, body]);
@@ -368,12 +368,12 @@ echo json_encode($m);`));
             assert.equal(q(`SELECT transcription FROM media WHERE id=${seedIds.acte}`)[0].transcription, before, '↶ : la transcription comme avant');
             await closeLot(); await clearToasts();
         });
-        await t('⚙️ les cartes v4a dans le menu « ＋ » et leurs réglages (l’OCR dit qu’il se télécharge la 1re fois)', async () => {
+        await t('⚙️ les cartes v4a dans le menu « ＋ » et leurs réglages (l’OCR dit qu’il est livré avec l’app)', async () => {
             await closeLot(); await page.evaluate(() => window.LCNDA_EXT.openBatch({})); await page.waitForSelector(L);
             await page.evaluate(() => { document.querySelector('dialog.h-lot[open]')._lot.recipe.cards.length = 0; });
             for (const lab of ['Repérer les doublons', 'Redresser et niveaux', 'Couper les doubles pages', 'Netteté', 'Lire le texte (OCR)', 'Arranger les sons']) { await page.click(`${L} [data-lot-add]`); await page.locator('.ui-actmenu button').filter({ hasText: lab }).first().click(); await sleep(150); }
             assert.deepEqual(await page.$$eval(`${L} .h-lot-card`, l => l.map(c => c.dataset.type)).then(x => x.sort()), ['autofix', 'dupes', 'ocr', 'sharpen', 'sound', 'split']);
-            assert.match(await page.textContent(`${L} .h-lot-card[data-type="ocr"]`), /Tesseract/);
+            assert.match(await page.textContent(`${L} .h-lot-card[data-type="ocr"]`), /Tesseract.*rien n’est téléchargé/);
             await shot('v4a-lot.png');
         });
         await t('390 px clair et sombre : la fenêtre du lot ne déborde pas', async () => {

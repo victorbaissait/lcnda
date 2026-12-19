@@ -1161,7 +1161,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: переходь до перевірки або прочитай зображення заново.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: перевір, що вони потрапляють на текст.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} для читання розпізнавачем рукописного тексту (HTR): кожна клітинка надсилається розпізнавачеві, встановленому на цьому комп’ютері. Це повільніше, і результат треба уважно перевірити.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} для читання, {cols}. Читання відбувається на цьому комп’ютері (рушій завантажується один раз і перевіряється).",
  "{lines} à sa fiche": "{lines} — зі своєю карткою",
  "{lines} et {texts}.": "{lines} і {texts}.",
  "{lines} sur {n}": "{lines} з {n}",

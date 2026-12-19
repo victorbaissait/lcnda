@@ -7,10 +7,10 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *     forgées ou disparues écartées, réglages bornés, mode forgé → côte à côte, liste filtrée par média et par personne,
  *     renommer, supprimer puis « ↶ Annuler » par restore_last_delete), empreintes de visages des deux photos, jeton CSRF ;
  *  2. navigateur (Playwright ; sinon sauté) :
- *     - F13 : une table décennale synthétique fabriquée pour le test (canevas). Si le moteur Tesseract est disponible hors
- *       ligne (LCNDA_TESS_DIR : le dossier qui contient core/package/tesseract-core-lstm.wasm.js et
- *       eng/package/4.0.0_best_int/eng.traineddata.gz), il est servi au navigateur à la place d'internet et la table est lue
- *       pour de vrai ; sinon le parcours manuel est testé (moteur introuvable → message clair, saisie à la main). Toujours :
+ *     - F13 : une table décennale synthétique fabriquée pour le test (canevas). Le lecteur Tesseract est livré avec l'app
+ *       (assets/vendor/tesseract : script, worker, moteur et français) : la table est lue pour de vrai, sans aucune requête
+ *       vers Internet (vérifié), et une langue non livrée (« eng ») est refusée avec un message clair ; si ces fichiers
+ *       manquent, le parcours manuel est testé (moteur introuvable → message clair, saisie à la main). Toujours :
  *       table « à la main » sans HTR installé → message et grille rapide ; dates comprises (C4, année de la table) ; création
  *       du dépouillement « Table décennale » (lignes, zones, photo reliée), « ↶ Annuler » puis « ↷ Rétablir » ; fiche créée
  *       avec sa naissance puis annulée ; fiche reliée par le menu de choix ;
@@ -36,9 +36,9 @@ const dir = path.join(root, 'data');
 fs.rmSync(dir, { recursive: true, force: true });
 fs.mkdirSync(path.join(dir, 'media'), { recursive: true });
 const env = { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1' };
-const TESS = process.env.LCNDA_TESS_DIR || '';
-const tessFiles = TESS ? { core: path.join(TESS, 'core/package/tesseract-core-lstm.wasm.js'), eng: path.join(TESS, 'eng/package/4.0.0_best_int/eng.traineddata.gz') } : null;
-const hasTess = !!tessFiles && fs.existsSync(tessFiles.core) && fs.existsSync(tessFiles.eng);
+// le lecteur de texte livré avec l'app (rien n'est pris sur Internet)
+const hasTess = ['tesseract.min.js', 'worker.min.js', 'core/tesseract-core-lstm.wasm.js', 'lang/fra.traineddata.gz'].every(f => fs.existsSync(path.join(appRoot, 'assets/vendor/tesseract', f)));
+const outside = []; // requêtes vers l'extérieur (toutes refusées) : aucune ne doit concerner le lecteur
 
 // deux empreintes de visage proches (même personne ?) et une lointaine, en base64 (128 nombres flottants)
 const vec = seed => { const a = new Float32Array(128); let x = seed; for (let i = 0; i < 128; i++) { x = (x * 9301 + 49297) % 233280; a[i] = (x / 233280 - .5) * .18; } return a; };
@@ -126,13 +126,11 @@ const ROWS = [['MARTIN', 'Jean Pierre', '12 mars 1855'], ['DUPONT', 'Marie Louis
             const page = await ctx.newPage();
             page.on('pageerror', e => errors.push(`${width}${dark ? ' sombre' : ''} : ${e.message}`));
             page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push(`${width} console : ${m.text()}`); });
-            // rien ne sort vers internet ; le moteur de lecture, s'il est là, vient du disque (mêmes fichiers, même empreinte)
-            await page.route(u => !u.toString().startsWith(base) && !/^(data|blob):/.test(u.toString()), async r => {
-                const u = r.request().url();
-                if (tess && hasTess && u.includes('tesseract-core-lstm.wasm.js')) return r.fulfill({ body: fs.readFileSync(tessFiles.core), contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' } });
-                if (tess && hasTess && /@tesseract\.js-data\/\w+\/4\.0\.0_best_int\/\w+\.traineddata\.gz/.test(u)) return r.fulfill({ body: fs.readFileSync(tessFiles.eng), contentType: 'application/octet-stream', headers: { 'access-control-allow-origin': '*' } });
-                return r.abort();
-            });
+            // rien ne sort vers internet : le lecteur de texte vient de assets/vendor/tesseract (sur le serveur de l'app)
+            const isOut = u => !u.startsWith(base) && !/^(data|blob):/.test(u);
+            ctx.on('request', q => { if (isOut(q.url())) outside.push(q.url()); }); // toutes les pages du contexte, workers compris
+            await page.route(u => isOut(u.toString()), r => r.abort());
+            if (!tess) await page.route(u => u.toString().includes('/assets/vendor/tesseract/'), r => r.abort());
             await page.goto(base, { waitUntil: 'domcontentloaded' });
             await page.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_EXT?.openDecennale && window.LCNDA_EXT?.openPhotoCompare, null, { timeout: 30000 });
             if (dark) await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
@@ -206,6 +204,9 @@ const ROWS = [['MARTIN', 'Jean Pierre', '12 mars 1855'], ['DUPONT', 'Marie Louis
                 const vals = await page.$$eval('[data-td-i]', trs => trs.map(tr => ['nom', 'prenoms', 'date'].map(k => tr.querySelector(`[data-td-k="${k}"]`).value)));
                 const exact = vals.filter((v, i) => ROWS[i] && v[0] === ROWS[i][0] && v[1] === ROWS[i][1]).length;
                 assert.ok(exact >= 4, `noms lus : ${JSON.stringify(vals)}`);
+                // une langue non livrée : refusée, message clair, rien de téléchargé
+                const eng = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 20; try { await (await window.LCNDA_APP.loadOcrEngine()).recognize(c, 'eng'); return 'lu'; } catch (e) { return String(e.message); } });
+                assert.match(eng, /« eng » n’est pas installée.*rien n’est téléchargé/, eng);
             } else {
                 await page.waitForSelector('[data-td-read] [data-td-manual]', { timeout: 30000 });
                 assert.match(await page.locator('[data-td-read]').innerText(), /saisie à la main reste possible/);
@@ -374,7 +375,8 @@ const ROWS = [['MARTIN', 'Jean Pierre', '12 mars 1855'], ['DUPONT', 'Marie Louis
             }
         });
         assert.deepEqual(errors, [], 'erreurs JavaScript : ' + errors.join('\n'));
-        console.log(hasTess ? '  (lecture Tesseract hors ligne testée)' : '  (Tesseract absent hors ligne : parcours manuel testé)');
+        assert.deepEqual(outside.filter(u => /jsdelivr|unpkg|tessdata|naptha|tesseract|traineddata/i.test(u)), [], 'le lecteur de texte : rien demandé à Internet');
+        console.log(hasTess ? '  (lecture Tesseract livrée, hors ligne, testée)' : '  (lecteur livré absent : parcours manuel testé)');
         await browser.close();
     } catch (e) { failed++; console.error(e); }
     finally { proc.kill(); if (!process.env.F13_DIR) fs.rmSync(root, { recursive: true, force: true }); }

@@ -1157,7 +1157,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: siirry tarkistukseen tai lue kuva uudelleen.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: tarkista, että ne osuvat kirjoitukseen.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} luettavana käsialan lukijalla (HTR): jokainen ruutu lähetetään tälle tietokoneelle asennettuun lukijaan. Se on hitaampaa, ja tulos on tarkistettava huolella.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} luettavana, {cols}. Lukeminen tehdään tällä tietokoneella (moottori ladataan kerran ja tarkistetaan).",
  "{lines} à sa fiche": "{lines} korttiinsa",
  "{lines} et {texts}.": "{lines} ja {texts}.",
  "{lines} sur {n}": "{lines} / {n}",

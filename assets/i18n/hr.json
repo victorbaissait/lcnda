@@ -1159,7 +1159,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: prijeđi na provjeru ili ponovno pročitaj sliku.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: provjeri padaju li točno na pismo.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} za čitanje čitačem rukopisa (HTR): svako se polje šalje čitaču instaliranom na ovom računalu. To je sporije i treba pažljivo provjeriti.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} za čitanje, {cols}. Čitanje se radi na ovom računalu (pogon se preuzima jednom i provjerava).",
  "{lines} à sa fiche": "{lines} uz svoj zapis",
  "{lines} et {texts}.": "{lines} i {texts}.",
  "{lines} sur {n}": "{lines} od {n}",

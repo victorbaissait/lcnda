@@ -1157,7 +1157,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: lépj tovább az ellenőrzésre, vagy olvasd be újra a képet.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: ellenőrizd, hogy az írásra esnek-e.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} olvasandó a kézírás-olvasóval (HTR): minden cellát elküldünk az ezen a számítógépen telepített olvasónak. Ez lassabb, és alaposan át kell nézni.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} olvasandó, {cols}. Az olvasás ezen a számítógépen történik (a motort egyszer töltjük le, és ellenőrizzük).",
  "{lines} à sa fiche": "{lines} a saját adatlapjához",
  "{lines} et {texts}.": "{lines} és {texts}.",
  "{lines} sur {n}": "{lines} / {n}",

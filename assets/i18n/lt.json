@@ -1161,7 +1161,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: pereik prie peržiūros arba perskaityk vaizdą iš naujo.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: patikrink, ar jos gerai sutampa su raštu.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} skaityti rankraščio skaitytuvu (HTR): kiekvienas langelis siunčiamas šiame kompiuteryje įdiegtam skaitytuvui. Tai lėčiau, ir reikia atidžiai perskaityti.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} skaityti, {cols}. Skaitoma šiame kompiuteryje (variklis atsiunčiamas vieną kartą ir patikrinamas).",
  "{lines} à sa fiche": "{lines} su savo kortele",
  "{lines} et {texts}.": "{lines} ir {texts}.",
  "{lines} sur {n}": "{lines} iš {n}",

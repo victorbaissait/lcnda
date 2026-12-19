@@ -212,7 +212,7 @@
             S('q', 'Qualité des images', 'JPEG des pages : 60 très léger, 85 très propre.', 'range', {min: 30, max: 95, step: 1, def: 75, unit: '%'}),
             S('gray', 'En noir et blanc', 'Les pages en gris : souvent deux fois plus léger pour un acte ou une lettre.', 'check', {def: false}),
             S('pdfa', 'PDF/A (archivage)', 'Le PDF fait pour durer (norme ISO) : profil de couleur et informations dans le fichier.', 'check', {def: false}),
-            S('ocr', 'Lire les pages scannées (OCR)', 'Pour « Texte » : une page sans texte est lue automatiquement (le lecteur se télécharge la première fois).', 'check', {def: true}),
+            S('ocr', 'Lire les pages scannées (OCR)', 'Pour « Texte » : une page sans texte est lue automatiquement (lecteur livré avec l’app, en français : rien n’est téléchargé).', 'check', {def: true}),
         ],
     };
     const advFor = kind => ADV[kind] || [];

@@ -1157,7 +1157,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: mine ülelugemise juurde või loe pilt uuesti.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: kontrolli, et need langevad kirjale.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} lugeda käekirja lugejaga (HTR): iga lahter saadetakse selles arvutis paigaldatud lugejale. See on aeglasem ja tuleb hoolega üle lugeda.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} lugeda, {cols}. Lugemine toimub selles arvutis (mootor laaditakse alla üks kord ja kontrollitakse).",
  "{lines} à sa fiche": "{lines} oma kaardiga",
  "{lines} et {texts}.": "{lines} ja {texts}.",
  "{lines} sur {n}": "{lines} / {n}",

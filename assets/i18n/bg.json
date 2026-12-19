@@ -1157,7 +1157,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: премини към прегледа или прочети отново изображението.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: провери дали попадат точно върху писмото.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} за четене с четеца на ръкописен текст (HTR): всяка клетка се изпраща към четеца, инсталиран на този компютър. По-бавно е и трябва да се прегледа внимателно.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} за четене, {cols}. Четенето става на този компютър (модулът се изтегля веднъж и се проверява).",
  "{lines} à sa fiche": "{lines} към картона си",
  "{lines} et {texts}.": "{lines} и {texts}.",
  "{lines} sur {n}": "{lines} от {n}",

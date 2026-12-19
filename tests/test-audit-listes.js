@@ -202,7 +202,8 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForSelector('.ui-actmenu');
             const m = await p.$$eval('.ui-actmenu .ui-actmenu-i b', bs => bs.map(b => b.textContent));
             // + 🔌 Connexions : le clic droit sur une info précise (l'année) propose de la prendre ou de la ranger
-            assert.deepStrictEqual(m, ['Ouvrir', 'Modifier', 'Étiqueter', 'Ajouter à Mes listes', 'Verrouiller', 'Déverrouiller', 'Exporter', 'Prendre « 1870 »', 'Mettre « 1870 » dans…', 'Supprimer']);
+            // + 📦 Colis (app-colis.js) : « Mettre dans un colis » pour la personne de la ligne ; Supprimer reste en bas
+            assert.deepStrictEqual(m, ['Ouvrir', 'Modifier', 'Étiqueter', 'Ajouter à Mes listes', 'Verrouiller', 'Déverrouiller', 'Exporter', 'Prendre « 1870 »', 'Mettre « 1870 » dans…', 'Mettre dans un colis', 'Supprimer']);
             await p.keyboard.press('Escape');
         });
         await t('écran 📅 Événements : ✎ double-clic sur la date, Entrée, ↶ Annuler', async () => {

@@ -327,16 +327,71 @@
     async function fcOf(tool, lid) { let fc = tool.dataOf(lid); if (!fc) fc = await tool.load(lid).catch(() => null); return fc && Array.isArray(fc.features) ? fc : FC([]); }
     const geomKinds = fc => ({pts: fc.features.some(f => /Point$/.test(f.geometry?.type || '')), lines: fc.features.some(f => /LineString$/.test(f.geometry?.type || '')), polys: fc.features.some(f => /Polygon$/.test(f.geometry?.type || ''))});
     const layerOpts = (list, cur0) => list.map(L => `<option value="${esc(L.id)}"${L.id === cur0 ? ' selected' : ''}>${esc(layerName(L))}</option>`).join('');
-    /** le panneau d'un mode, sous la carte (pas une fenêtre : la carte reste cliquable) */
+    /** le panneau d'un mode, sous la carte, à côté ou en tiroir (pas une fenêtre : la carte reste cliquable) */
     function dock(tool, title, html, {onClose = null, wide = false} = {}) {
         const st = stOf(tool); closeDock(tool, true);
         const d = document.createElement('section'); d.className = `sig-dock${wide ? ' is-wide' : ''}`; d.setAttribute('aria-label', title);
-        d.innerHTML = `<header class="sig-dock-h"><h4>${esc(title)}</h4><button type="button" class="cl-tb cl-x" data-sig-close aria-label="${esc(T('Fermer'))}">×</button></header><div class="sig-dock-b">${html}</div>`;
+        d.innerHTML = `<button type="button" class="sig-grip" data-sig-grip aria-expanded="true" aria-label="${esc(T('Replier le panneau'))}" title="${esc(T('Cliquer pour replier ou ouvrir ; glisser (ou ↑ ↓) pour changer la hauteur'))}"><span aria-hidden="true"></span></button>
+            <header class="sig-dock-h"><h4>${esc(title)}</h4>${placeHtml(placePref())}<button type="button" class="cl-tb cl-x" data-sig-close aria-label="${esc(T('Fermer'))}">×</button></header><div class="sig-dock-b">${html}</div>`;
         const host = tool.el.querySelector('main.cl-canvas') || tool.el; host.appendChild(d);
         d.querySelector('[data-sig-close]').addEventListener('click', () => closeDock(tool));
-        st.dock = d; st.onClose = onClose; return d;
+        d.querySelector('[data-sig-place]').addEventListener('change', e => { placeSave(e.target.value); layoutDock(tool); });
+        gripOn(tool, d);
+        st.dock = d; st.onClose = onClose; layoutDock(tool); watchLayout(tool); return d;
     }
-    function closeDock(tool, silent = false) { const st = stOf(tool); const fn = st.onClose; st.onClose = null; st.dock?.remove(); st.dock = null; st.mode = null; st.clicks = false; tool.el.classList.remove('sig-picking'); if (fn) fn(); if (!silent) redrawOver(tool); }
+    function closeDock(tool, silent = false) { const st = stOf(tool); const fn = st.onClose; st.onClose = null; st.dock?.remove(); st.dock = null; st.mode = null; st.clicks = false; tool.el.classList.remove('sig-picking'); layoutDock(tool); if (fn) fn(); if (!silent) redrawOver(tool); }
+    /* la place du panneau (« Place : ▾ », retenue) : à côté de la carte, en dessous, en tiroir par-dessus le bas de la carte ;
+       « Automatique » = à côté sur un grand écran, en tiroir sur un téléphone ou quand la carte n’a pas la place */
+    const PLACE_KEY = 'genealogie-carte-libre-dock-place', PLACES = ['auto', 'cote', 'dessous', 'tiroir'], SIDE_W = 340;
+    const placePref = () => { try { const v = localStorage.getItem(PLACE_KEY); return PLACES.includes(v) ? v : 'auto'; } catch (_) { return 'auto'; } };
+    const placeSave = v => { try { if (PLACES.includes(v)) localStorage.setItem(PLACE_KEY, v); } catch (_) {} };
+    const placeHtml = cur0 => `<label class="sig-place">${esc(T('Place :'))} <select data-sig-place>${[['auto', 'Automatique'], ['cote', 'À côté de la carte'], ['dessous', 'En dessous'], ['tiroir', 'Tiroir']].map(([v, l]) => `<option value="${v}"${v === cur0 ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>`;
+    function placeOf(tool) {
+        const p = placePref(); if (p !== 'auto') return p;
+        const cv = tool.el.querySelector('main.cl-canvas'), w = cv ? cv.clientWidth : root.innerWidth;
+        return root.innerWidth <= 760 || w < SIDE_W + 340 ? 'tiroir' : 'cote';
+    }
+    const scroller = tool => { const cv = tool.el.querySelector('main.cl-canvas'); return cv && /auto|scroll/.test(getComputedStyle(cv).overflowY) ? cv : (tool.el.querySelector('.cl-body') || cv); };
+    /** pose le panneau à sa place ; à côté, la carte se réduit pour tenir en hauteur (le SVG suit sa boîte : les clics restent justes) */
+    function layoutDock(tool) {
+        const st = stOf(tool), d = st.dock, el = tool.el, stick = el.querySelector('.cl-stick');
+        const pl = d && d.isConnected ? placeOf(tool) : '';
+        ['cote', 'dessous', 'tiroir'].forEach(k => el.classList.toggle('sig-place-' + k, k === pl));
+        if (stick) stick.style.maxWidth = '';
+        el.style.removeProperty('--sig-pad');
+        if (!pl) return;
+        d.dataset.place = pl;
+        if (pl === 'cote') {
+            const sc = scroller(tool), cs = sc ? getComputedStyle(sc) : null, avail = sc ? sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) : root.innerHeight - 80;
+            d.style.setProperty('--sig-avail', Math.max(240, Math.floor(avail)) + 'px');
+            const s = tool.spec(), map = el.querySelector('[data-cl-map]');
+            if (stick && map && s?.view?.width && s?.view?.height) { const extra = Math.max(0, stick.offsetHeight - map.offsetHeight); stick.style.maxWidth = Math.max(260, Math.floor((avail - extra - 8) * s.view.width / s.view.height)) + 'px'; }
+        }
+        if (pl === 'tiroir') {
+            const r = (el.querySelector('main.cl-canvas') || el).getBoundingClientRect();
+            d.style.setProperty('--sig-dl', Math.max(0, Math.round(r.left)) + 'px'); d.style.setProperty('--sig-dw', Math.round(Math.min(r.width, root.innerWidth - Math.max(0, r.left))) + 'px');
+            if (st.drawerH) d.style.setProperty('--sig-dh', st.drawerH + 'px'); else d.style.removeProperty('--sig-dh');
+            el.style.setProperty('--sig-pad', d.offsetHeight + 'px');
+        }
+    }
+    /** suit les changements de taille de la fenêtre (une seule fois par outil) */
+    function watchLayout(tool) {
+        const st = stOf(tool); if (st.resizeObs || typeof ResizeObserver === 'undefined') return;
+        let raf = 0; st.resizeObs = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (stOf(tool).dock) layoutDock(tool); }); });
+        st.resizeObs.observe(tool.el); const cv = tool.el.querySelector('main.cl-canvas'); if (cv) st.resizeObs.observe(cv);
+    }
+    /** la poignée du tiroir : un clic (ou Entrée) replie / ouvre, un glisser (ou ↑ ↓) change la hauteur */
+    function gripOn(tool, d) {
+        const g = d.querySelector('[data-sig-grip]'), st = stOf(tool); let y0 = 0, h0 = 0, moved = false, down = false;
+        const setH = h => { st.drawerH = Math.round(clamp(h, 90, root.innerHeight - 70)); d.classList.remove('is-folded'); g.setAttribute('aria-expanded', 'true'); g.setAttribute('aria-label', T('Replier le panneau')); layoutDock(tool); };
+        const toggle = () => { const f = d.classList.toggle('is-folded'); g.setAttribute('aria-expanded', String(!f)); g.setAttribute('aria-label', T(f ? 'Ouvrir le panneau' : 'Replier le panneau')); layoutDock(tool); };
+        g.addEventListener('pointerdown', e => { if (e.button !== 0) return; down = true; moved = false; y0 = e.clientY; h0 = d.offsetHeight; try { g.setPointerCapture(e.pointerId); } catch (_) {} });
+        g.addEventListener('pointermove', e => { if (!down) return; const dy = y0 - e.clientY; if (!moved && Math.abs(dy) < 5) return; moved = true; setH(h0 + dy); });
+        g.addEventListener('pointerup', () => { down = false; });
+        g.addEventListener('pointercancel', () => { down = false; moved = false; });
+        g.addEventListener('click', e => { e.preventDefault(); if (moved) { moved = false; return; } toggle(); });
+        g.addEventListener('keydown', e => { if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault(); setH((d.classList.contains('is-folded') ? 90 : d.offsetHeight) + (e.key === 'ArrowUp' ? 40 : -40)); });
+    }
     /** le calque d'aide par-dessus la carte (dessin en cours, règle, sélection, poignée du rideau) : refait après chaque dessin du moteur */
     function redrawOver(tool) {
         const svg = svgOf(tool); if (!svg) return; svg.querySelector('g.sig-over')?.remove();
@@ -799,13 +854,13 @@
         CL.addHook('command', ['sig-table', tool => openTable(tool)]);
         CL.addHook('layerAction', {key: 'sig-table', icon: '🧾', label: 'Table des entités'});
         CL.hooks.filter.unshift(calcFilter);
-        CL.addHook('draw', tool => { redrawOver(tool); decorateGroups(tool); });
+        CL.addHook('draw', tool => { redrawOver(tool); decorateGroups(tool); if (stOf(tool).dock) layoutDock(tool); });
         document.addEventListener('change', onPanelChange); document.addEventListener('click', onPanelCmd); document.addEventListener('click', onGroupEye);
         extra.forEach(fn => { try { fn(CL); } catch (e) { console.error(e); } });
         return true;
     }
     const api = {openExtract, openCity, openContours, openDraw, openMeasure, openTable, analysis, openGeoref, openRelief, openCadastre, openCurtain, openViews, exportData, calcFilter, classRules, places, findPlaces, zoneGeom, addLayers, install, state: stOf, _extra: extra,
-        dock, closeDock, startMode, redrawOver, fcOf, layerOpts, dataLayers, geomKinds};
+        dock, closeDock, layoutDock, startMode, redrawOver, fcOf, layerOpts, dataLayers, geomKinds};
     ext.carteLibreSigUi = api;
     if (!install()) { document.addEventListener('lcnda:carte-libre-ready', install, {once: true}); document.addEventListener('DOMContentLoaded', () => install()); }
 })();

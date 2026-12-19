@@ -1,0 +1,62 @@
+<title>Table et carte côte à côte</title>
+<meta name="claude:search" content="Maquette d'une application de généalogie : dans l'outil Carte à dessiner, où placer la table des entités pour garder la carte visible. Trois placements comparés en vignettes, ordinateur et téléphone, avec avantages et inconvénients. Style à bordures noires, angles droits et ombre bleue décalée.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121212);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#080808,#f2f2f2);--mute:light-dark(#555,#aaa);--blue:light-dark(rgba(5,93,255,.28),rgba(90,150,255,.35));--map:light-dark(#dfe9d4,#26331f);--water:light-dark(#bcd5ee,#1d3348);--sel:light-dark(#fff1a8,#4a3e0a);--acc:#055dff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 8px}
+p.lead{color:var(--mute);margin:0 0 20px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px}
+.opt{background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--blue);padding:14px;display:flex;flex-direction:column;gap:10px}
+.opt.rec{outline:3px solid var(--acc);outline-offset:3px}
+.opt h2{font-size:18px;margin:0}
+.tag{display:inline-block;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.pm{font-size:14px;border-top:1px solid var(--ink);padding-top:8px}
+.screens{display:flex;gap:10px;align-items:flex-start}
+.pc{flex:1 1 auto;aspect-ratio:16/10;border:2px solid var(--ink);display:flex;flex-direction:column;background:var(--card);position:relative;overflow:hidden}
+.ph{flex:0 0 74px;height:140px;border:2px solid var(--ink);border-radius:0;display:flex;flex-direction:column;background:var(--card);position:relative;overflow:hidden}
+.bar{height:10px;border-bottom:1.5px solid var(--ink);background:var(--bg);flex:none}
+.map{flex:1 1 auto;background:radial-gradient(circle at 70% 30%,var(--water) 0 18%,transparent 19%),var(--map);position:relative}
+.map::after{content:"";position:absolute;left:30%;top:45%;width:7px;height:7px;background:#d33;border:1.5px solid var(--ink);border-radius:50%}
+.tbl{background:repeating-linear-gradient(var(--card) 0 8px,light-dark(#e5e5e5,#333) 8px 9px);border-top:1.5px solid var(--ink);flex:none}
+.tbl .hl{height:9px;background:var(--sel);margin-top:9px}
+.row{display:flex;flex:1 1 auto}
+.row .tbl{border-top:0;border-left:1.5px solid var(--ink);width:36%}
+.drawer{position:absolute;left:0;right:0;bottom:0;height:38%;border-top:2px solid var(--ink);box-shadow:0 -4px 0 var(--blue)}
+.drawer::before{content:"";display:block;width:24px;height:3px;background:var(--ink);margin:3px auto}
+.lab{font-size:11px;color:var(--mute);text-align:center;margin-top:3px}
+.note{margin-top:26px;background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--blue);padding:14px}
+.note b{color:var(--acc)}
+.sim{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+
+<div class="band">
+<h1>🧾 Table des entités : garder la carte visible</h1>
+<p class="lead">Aujourd’hui la table s’ouvre sous la carte et pousse la carte vers le haut : il faut défiler pour la revoir. Trois placements, au choix dans la table elle-même (petit menu « Place : ▾ »), le dernier choix retenu.</p>
+
+<div class="grid">
+  <section class="opt">
+    <h2>⬇ En dessous (actuel)</h2>
+    <div class="screens"><div><div class="pc"><div class="bar"></div><div class="map" style="flex:0 0 45%"></div><div class="tbl" style="flex:1"><div class="hl"></div></div></div><div class="lab">ordinateur</div></div><div><div class="ph"><div class="bar"></div><div class="map" style="flex:0 0 30%"></div><div class="tbl" style="flex:1"><div class="hl"></div></div></div><div class="lab">téléphone</div></div></div>
+    <p class="pm">✓ beaucoup de colonnes visibles · ✗ la carte remonte, il faut défiler</p>
+  </section>
+
+  <section class="opt rec">
+    <h2>➡ À côté de la carte <span class="tag">conseillé sur ordinateur</span></h2>
+    <div class="screens"><div><div class="pc"><div class="bar"></div><div class="row"><div class="map"></div><div class="tbl"><div class="hl"></div></div></div></div><div class="lab">ordinateur</div></div><div><div class="ph"><div class="bar"></div><div class="map"></div><div class="drawer tbl"><div class="hl"></div></div></div><div class="lab">téléphone → tiroir</div></div></div>
+    <p class="pm">✓ carte et table toujours visibles ensemble, clic sur la carte = ligne en jaune · ✗ moins de colonnes à la fois (défilement de la table seule)</p>
+  </section>
+
+  <section class="opt">
+    <h2>⬆ Tiroir repliable <span class="tag">conseillé sur téléphone</span></h2>
+    <div class="screens"><div><div class="pc"><div class="bar"></div><div class="map"></div><div class="drawer tbl"><div class="hl"></div></div></div><div class="lab">ordinateur</div></div><div><div class="ph"><div class="bar"></div><div class="map"></div><div class="drawer tbl"><div class="hl"></div></div></div><div class="lab">téléphone</div></div></div>
+    <p class="pm">✓ la carte garde toute la place, on tire la poignée pour agrandir ou replier · ✗ le tiroir cache le bas de la carte</p>
+  </section>
+</div>
+
+<div class="note"><b>Proposition :</b> par défaut « Automatique » — à côté sur un grand écran, en tiroir sur téléphone. Les autres outils qui s’ouvrent sous la carte (tableau des distances, jointure, tampon…) suivent la même règle. Rien d’autre ne change : tri, recherche, export, « ↶ Annuler ».
+<p class="sim">Vignettes schématiques, pas de vraies données.</p></div>
+</div>

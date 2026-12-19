@@ -1159,7 +1159,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: pārej pie pārlasīšanas vai nolasi attēlu vēlreiz.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: pārbaudi, vai tās labi sakrīt ar rakstu.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} jānolasa ar rokraksta lasītāju (HTR): katra šūna tiek nosūtīta šajā datorā uzstādītajam lasītājam. Tas ir lēnāk, un rūpīgi jāpārlasa.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} jānolasa, {cols}. Nolasīšana notiek šajā datorā (dzinējs tiek lejupielādēts vienreiz un pārbaudīts).",
  "{lines} à sa fiche": "{lines} ar savu kartīti",
  "{lines} et {texts}.": "{lines} un {texts}.",
  "{lines} sur {n}": "{lines} no {n}",

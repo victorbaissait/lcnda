@@ -226,6 +226,9 @@ reply({hello:true});})();`;
                     if (!last.svg || last.src !== ta.value || last.lang !== lang) await form.closest('dialog')._cdgDraw();
                     if (!last.svg) { toast(i18n('Le diagramme ne se dessine pas encore.'), 'error'); return false; }
                     done = {lang: last.lang, src: last.src, svg: last.svg, caption: form.querySelector('[data-cdg-cap]').value.trim().slice(0, 200)};
+                    // dans la page tout de suite : l'événement « close » d'une <dialog> arrive plus tard (une tâche après close()),
+                    // la page restait un instant sans le diagramme alors que la fenêtre était déjà fermée
+                    resolve(done);
                     return true;
                 }});
             dlg.addEventListener('close', () => resolve(done));

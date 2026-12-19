@@ -1157,7 +1157,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: gözden geçirmeye geç ya da görüntüyü yeniden oku.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: yazının üzerine iyi denk geldiklerini kontrol et.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "El yazısı okuyucuyla (HTR) okunacak: {lines}. Her hücre bu bilgisayarda kurulu okuyucuya gönderilir. Daha yavaştır ve dikkatle gözden geçirilmelidir.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "Okunacak: {lines}, {cols}. Okuma bu bilgisayarda yapılır (motor bir kez indirilir ve kontrol edilir).",
  "{lines} à sa fiche": "Kartına bağlanan: {lines}",
  "{lines} et {texts}.": "{lines} ve {texts}.",
  "{lines} sur {n}": "{lines} / {n}",

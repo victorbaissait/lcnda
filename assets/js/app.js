@@ -408,6 +408,7 @@
         'genealogie-notes-rapides', // 📝 Notes rapides : place et taille du panneau, tri, dossier ouvert (app-notes-rapides.js ; les notes sont dans la base)
         'genealogie-liseuse', // 📖 la Liseuse d’un recueil : fond, police, filtres, transcription, page retenue ; 🖼 « Voir la ligne de l’image » (heritage-liseuse.js)
         'genealogie-carte-libre', // 🖌 Carte à dessiner : mes styles, sections ouvertes (heritage-carte-libre.js) ; .envoi : derniers choix de « 📤 Envoyer vers… » ; .planche : réglages de la planche (heritage-carte-libre-export.js, -planche.js)
+        'genealogie-carte-libre-dock-place', // 🖌 Carte à dessiner : où s’ouvre la table des entités et les autres panneaux d’outil (automatique, à côté, en dessous, tiroir ; heritage-carte-libre-sig-ui.js)
         'genealogie-lot-n', // 🏛 Archives et mémoire : sujets affichés (app-lot-n-archives.js)
         'genealogie-outils-scan', // 📠 🔦 📏 Scanner (rendu), Révélateur (loupe), Mesure (unités, région) (heritage-outils-scan.js)
         'genealogie-lot-n2', // 📊 Chiffres d’époque et mots des actes : sujets affichés (app-lot-n2-chiffres.js)
@@ -9176,29 +9177,47 @@ ${backupSectionHtml()}
     // OCR tapuscrit : Tesseract dans le navigateur.
     // HTR manuscrit : service local côté serveur, branchable sur Kraken + modèles .mlmodel.
     // Le texte détecté est toujours AJOUTÉ À LA FIN de la transcription existante, jamais en remplacement.
-    // Le lecteur (Tesseract.js) est livré avec l'app (assets/vendor/tesseract) ; seul son moteur, trop lourd, vient
-    // d'internet : il n'est exécuté que si son empreinte est exactement celle attendue (sinon refusé).
-    const OCR_CORE={url:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-lstm.wasm.js',integrity:'sha384-EKWY5JDwphQoyxhvYU7eaCcyQ0EdV6fZK3L2vzfZcv2ichRdNd6pSnyWPNv6fMuR'};
+    // Le lecteur (Tesseract.js) est livré EN ENTIER avec l'app (assets/vendor/tesseract) : script, worker, moteur
+    // (core/tesseract-core-lstm.wasm.js) et langue (lang/<code>.traineddata.gz, le français seulement) — comme
+    // lieux-carte-libre.js. Rien n'est téléchargé : une langue absente de lang/ est refusée avec un message clair.
+    const OCR_VENDOR='assets/vendor/tesseract/';
+    const ocrAbs=p=>new URL(p,location.href).href;
     let ocrEnginePromise=null;
+    const ocrLangOk=new Map();
+    /** les codes de langue demandés ('fra+lat', ['fra','eng']…) → ['fra','lat'] */
+    function ocrLangList(langs){return (Array.isArray(langs)?langs:String(langs||'fra').split('+')).map(l=>String(l).trim()).filter(Boolean);}
+    /** chaque langue doit être sur l'ordinateur (lang/<code>.traineddata.gz) ; sinon une erreur, rien n'est téléchargé */
+    async function ocrCheckLangs(langs){
+        const list=ocrLangList(langs);
+        for(const code of list.length?list:['fra']){
+            if(!ocrLangOk.has(code))ocrLangOk.set(code,!/^[a-z_]{3,16}$/i.test(code)?Promise.resolve(false):fetch(`${OCR_VENDOR}lang/${code}.traineddata.gz`,{method:'HEAD',credentials:'same-origin'}).then(r=>r.ok,()=>false));
+            if(!await ocrLangOk.get(code)){ocrLangOk.delete(code);throw new Error(i18n('La langue « {lang} » n’est pas installée sur cet ordinateur (seul le français est livré avec l’app) : rien n’est lu, rien n’est téléchargé.',{lang:code}));}
+        }
+        return list.length?list:['fra'];
+    }
     function loadOcrEngine(){
         if(ocrEnginePromise)return ocrEnginePromise;
-        const script=new Promise((resolve,reject)=>{
-            if(window.Tesseract)return resolve(window.Tesseract);
-            const el=document.createElement('script');
-            el.src='assets/vendor/tesseract/tesseract.min.js';
-            el.async=true;
-            el.onload=()=>{window.Tesseract?resolve(window.Tesseract):reject(new Error('Moteur OCR indisponible après chargement.'));};
-            el.onerror=()=>reject(new Error('Impossible de charger le lecteur de texte.'));
-            document.head.appendChild(el);
-        });
-        const core=fetch(OCR_CORE.url,{integrity:OCR_CORE.integrity,credentials:'omit'}).then(r=>{if(!r.ok)throw new Error();return r.blob();})
-            // « #.js » : Tesseract n'utilise tel quel qu'un chemin finissant par .js
-            .then(b=>URL.createObjectURL(new Blob([b],{type:'application/javascript'}))+'#.js')
-            .catch(()=>{throw new Error('Impossible de charger le moteur OCR (connexion internet requise, ou fichier modifié refusé).');});
-        ocrEnginePromise=Promise.all([script,core]).then(([T,corePath])=>{
-            const base={workerPath:'assets/vendor/tesseract/worker.min.js',workerBlobURL:false,corePath};
-            return {...T,recognize:(image,langs,options={})=>T.recognize(image,langs,{...options,...base}),createWorker:(langs,oem,options={},config)=>T.createWorker(langs,oem,{...options,...base},config)};
-        }).catch(error=>{ocrEnginePromise=null;throw error;});
+        ocrEnginePromise=(async()=>{
+            for(const f of ['core/tesseract-core-lstm.wasm.js','worker.min.js']){
+                const r=await fetch(OCR_VENDOR+f,{method:'HEAD',credentials:'same-origin'}).catch(()=>null);
+                if(!r?.ok)throw new Error(i18n('Le lecteur de texte n’est pas complet sur cet ordinateur ({f} manque) : rien n’est lu, rien n’est téléchargé.',{f}));
+            }
+            if(!window.Tesseract)await new Promise((resolve,reject)=>{
+                const el=document.createElement('script');
+                el.src=OCR_VENDOR+'tesseract.min.js';
+                el.async=true;
+                el.onload=resolve;
+                el.onerror=()=>reject(new Error(i18n('Impossible de charger le lecteur de texte.')));
+                document.head.appendChild(el);
+            });
+            const T=window.Tesseract;
+            if(!T)throw new Error(i18n('Impossible de charger le lecteur de texte.'));
+            // tous les chemins sur l'ordinateur ; cacheMethod 'none' : la langue est relue dans lang/, jamais ailleurs
+            const base={workerPath:ocrAbs(OCR_VENDOR+'worker.min.js'),corePath:ocrAbs(OCR_VENDOR+'core/tesseract-core-lstm.wasm.js'),langPath:ocrAbs(OCR_VENDOR+'lang'),workerBlobURL:false,gzip:true,cacheMethod:'none'};
+            return {...T,
+                recognize:async(image,langs='fra',options={})=>T.recognize(image,await ocrCheckLangs(langs),{...options,...base}),
+                createWorker:async(langs='fra',oem,options={},config)=>T.createWorker(await ocrCheckLangs(langs),oem,{...options,...base},config)};
+        })().catch(error=>{ocrEnginePromise=null;throw error;});
         return ocrEnginePromise;
     }
     /** La visionneuse montre-t-elle encore ce média ? (une réponse lente ne doit pas toucher la page suivante) */

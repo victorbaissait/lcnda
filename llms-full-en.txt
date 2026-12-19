@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1200 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1201 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -2913,6 +2913,10 @@ Map to draw → “🧰 Tools” → “✂️ Operations between two layers…�
 ### How do I see slopes, which way hillsides face, or know whether a house was in shade in winter?
 
 Map to draw → “🧰 Tools”. “⛰ Slopes and facing of hillsides…”: with the relief installed in the app (Weather of the past, about 100 m) or an elevation file (.asc or GeoTIFF, down to the metre), a preview then a layer of slopes in % (from 0–5 % up to over 60 %) and/or of facing (north, south…, flat places in grey), with their legend. “☀️ Sunshine and relief shade…”: choose a day and a time (solar time, right for every period, or today’s French clock time); the app computes the Sun’s position and the shade cast by the hills. “▶ The whole day” runs through the hours; “The hours of sun that day, at one point” tells how many hours a house or a field had sun, relief included.
+
+### In the Map to draw, how do I keep the map visible when the table is open?
+
+At the top of the “🧾 Attribute table” (and of the other tool panels that open below the map: drawing, ruler, distance table…), the small “Position: ▾” menu chooses where the panel goes: “Automatic” (beside the map on a large screen, as a drawer on a phone), “Beside the map” (the map and the table stay visible together, only the table scrolls), “Below” (as before) or “Drawer” (over the bottom of the map; a click on the handle folds or opens it, dragging it or the ↑ ↓ arrows change its height). The last choice is remembered. Sorting, search, export, “↶ Undo” and the click on the map that highlights the row work the same everywhere.
 
 ### How do I make a continuous map from numbered measurements, or a grid of squares or hexagons?
 

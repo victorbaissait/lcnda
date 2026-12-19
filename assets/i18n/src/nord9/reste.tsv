@@ -418,7 +418,6 @@ Gabarit « {name} » gardé. ¦ Schabloun „{name}“ gehal.
 Le lecteur d’écriture manuscrite (HTR) n’est pas installé sur cet ordinateur : la saisie se fait à la main, dans une grille rapide, la bande de chaque ligne sous les yeux. (Pour l’installer : Réglages → Reconnaissance d’écriture.) ¦ Den Handschrëftlieser (HTR) ass net op dësem Computer installéiert: d’Antippe geschitt mat der Hand, an engem séiere Gitter, mat der Bande vun all Linn virun den Aen. (Fir en ze installéieren: Astellungen → Handschrëfterkennung.)
 {lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement. ¦ {lines} fir mam Handschrëftlieser (HTR) ze liesen: all Feld gëtt un de Lieser geschéckt, deen op dësem Computer installéiert ass. Dat ass méi lues, a muss suergfälteg iwwerliest ginn.
 ▶ Lire les lignes ¦ ▶ D’Linnen liesen
-{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié). ¦ {lines} fir ze liesen, {cols}. D’Liese geschitt op dësem Computer (de Moteur gëtt eemol erofgelueden, a kontrolléiert).
 Chargement du moteur de lecture… ¦ De Lies-Moteur gëtt gelueden…
 Lecture de la table… ¦ D’Tabell gëtt gelies…
 {lines} sur {n} : relis et corrige. ¦ {lines} vun {n}: lies iwwer a korrigéier.

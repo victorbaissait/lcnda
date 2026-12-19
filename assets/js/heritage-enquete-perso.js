@@ -142,6 +142,7 @@
         ['edit', '✎', 'Modifier', '#edit-investigation', 'menu'], ['chrono', '⏱', 'Chronomètre', '[data-enq-chrono]', 'menu'],
         ['m:org', '✏️', 'Organiser la page', '.ui-ph-menu > [data-enq-org], [data-enq-hk="m:org"]', 'menu'], ['m:printblocks', '🖨', 'Blocs du rapport…', '.ui-ph-menu > [data-enq-print-blocks], [data-enq-hk="m:printblocks"]', 'menu'],
         ['m:report', '⤓', 'Exporter le rapport…', '[data-enq-report-export]', 'menu'], ['m:dup', '⧉', 'Dupliquer l’enquête', '[data-enq-dup]', 'menu'],
+        ['m:models', '🗂', 'Modèles d’enquête…', '.ui-ph-menu > [data-enqm-manager]', 'menu'], // 🗂 heritage-enquete-modeles.js : rangé comme les autres (sinon il restait en tête du ⋯, devant ✎ et ⏱)
         ['m:chronoreset', '⏱', 'Remettre le temps à zéro', '[data-enq-chrono-reset]', 'menu'], ['m:delete', '🗑', 'Supprimer l’enquête', '#delete-investigation', 'menu'],
         ['annonce', '📣', 'Préparer une annonce', '[data-enq-annonce]', 'menu']]; // 📣 heritage-annonce.js
     const HEAD_STATES = [['button', 'Bouton'], ['menu', 'Dans ⋯'], ['hidden', 'Caché']];

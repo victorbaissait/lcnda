@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1200 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1201 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2913,6 +2913,10 @@ Carte à dessiner → « 🧰 Outils » → « ✂️ Opérations entre deux cal
 ### Comment voir les pentes, l’orientation des versants, ou savoir si une maison était à l’ombre l’hiver ?
 
 Carte à dessiner → « 🧰 Outils ». « ⛰ Pentes et orientation des versants… » : avec le relief installé dans l’app (Météo d’autrefois, environ 100 m) ou un fichier d’altitude (.asc ou GeoTIFF, jusqu’au mètre), un aperçu puis un calque des pentes en % (de 0 à 5 % jusqu’à plus de 60 %) et/ou de l’orientation (nord, sud…, les endroits plats en gris), avec leur légende. « ☀️ Ensoleillement et ombre du relief… » : choisis un jour et une heure (heure solaire, juste pour toutes les époques, ou heure de France d’aujourd’hui) ; l’app calcule la position du Soleil et l’ombre portée par les collines. « ▶ La journée » fait défiler les heures ; « Les heures de soleil ce jour-là, en un point » donne combien d’heures une maison ou un champ avait le soleil, relief compris.
+
+### Dans Carte à dessiner, comment garder la carte visible quand la table est ouverte ?
+
+Dans le haut de la « 🧾 Table des entités » (et des autres panneaux d’outil qui s’ouvrent sous la carte : dessin, règle, tableau des distances…), le petit menu « Place : ▾ » choisit où le panneau se met : « Automatique » (à côté de la carte sur un grand écran, en tiroir sur un téléphone), « À côté de la carte » (la carte et la table restent visibles ensemble, la table défile seule), « En dessous » (comme avant) ou « Tiroir » (par-dessus le bas de la carte ; un clic sur la poignée le replie ou l’ouvre, la glisser ou les flèches ↑ ↓ changent sa hauteur). Le dernier choix est retenu. Tri, recherche, export, « ↶ Annuler » et le clic sur la carte qui surligne la ligne marchent pareil partout.
 
 ### Comment faire une carte continue à partir de relevés chiffrés, ou une grille de carrés ou d’hexagones ?
 

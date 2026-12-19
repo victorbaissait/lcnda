@@ -1157,7 +1157,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: πέρασε στον έλεγχο, ή ξαναδιάβασε την εικόνα.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: έλεγξε ότι πέφτουν σωστά πάνω στη γραφή.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} για ανάγνωση με τον αναγνώστη χειρόγραφης γραφής (HTR): κάθε κελί στέλνεται στον αναγνώστη που είναι εγκατεστημένος σε αυτόν τον υπολογιστή. Είναι πιο αργό, και θέλει προσεκτικό έλεγχο.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} για ανάγνωση, {cols}. Η ανάγνωση γίνεται σε αυτόν τον υπολογιστή (η μηχανή κατεβαίνει μία φορά, και ελέγχεται).",
  "{lines} à sa fiche": "{lines} με την καρτέλα τους",
  "{lines} et {texts}.": "{lines} και {texts}.",
  "{lines} sur {n}": "{lines} από {n}",

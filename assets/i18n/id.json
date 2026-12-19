@@ -1155,7 +1155,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: lanjut ke pemeriksaan ulang, atau baca ulang gambarnya.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: periksa apakah barisnya tepat di atas tulisan.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} untuk dibaca dengan pembaca tulisan tangan (HTR): setiap sel dikirim ke pembaca yang terpasang di komputer ini. Lebih lambat, dan perlu diperiksa dengan teliti.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} untuk dibaca, {cols}. Pembacaan dilakukan di komputer ini (mesinnya diunduh sekali, lalu diperiksa).",
  "{lines} à sa fiche": "{lines} ke profilnya",
  "{lines} et {texts}.": "{lines} dan {texts}.",
  "{lines} sur {n}": "{lines} dari {n}",

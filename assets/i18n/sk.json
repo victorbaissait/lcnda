@@ -1161,7 +1161,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: prejdi ku kontrole alebo obrázok prečítaj znova.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: over, že sedia presne na písme.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} na čítanie čítačkou rukopisu (HTR): každé políčko sa pošle čítačke nainštalovanej na tomto počítači. Je to pomalšie a treba to starostlivo skontrolovať.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} na čítanie, {cols}. Číta sa na tomto počítači (modul sa stiahne raz a overí).",
  "{lines} à sa fiche": "{lines} k jej karte",
  "{lines} et {texts}.": "{lines} a {texts}.",
  "{lines} sur {n}": "{lines} z {n}",

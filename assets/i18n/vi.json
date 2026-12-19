@@ -1155,7 +1155,6 @@
  "{lines} : passe à la relecture, ou relis l’image.": "{lines}: chuyển sang đọc lại, hoặc đọc lại hình ảnh.",
  "{lines} : vérifie qu’elles tombent bien sur l’écriture.": "{lines}: hãy kiểm tra xem chúng có nằm đúng trên chữ viết không.",
  "{lines} à lire avec le lecteur d’écriture manuscrite (HTR) : chaque case est envoyée au lecteur installé sur cet ordinateur. C’est plus lent, et à relire attentivement.": "{lines} cần đọc bằng trình đọc chữ viết tay (HTR): mỗi ô được gửi đến trình đọc cài trên máy tính này. Cách này chậm hơn và cần đọc lại cẩn thận.",
- "{lines} à lire, {cols}. La lecture se fait sur cet ordinateur (le moteur est téléchargé une fois, et vérifié).": "{lines} cần đọc, {cols}. Việc đọc diễn ra trên máy tính này (bộ máy được tải về một lần và được kiểm tra).",
  "{lines} à sa fiche": "{lines} với hồ sơ của mình",
  "{lines} et {texts}.": "{lines} và {texts}.",
  "{lines} sur {n}": "{lines} trên {n}",

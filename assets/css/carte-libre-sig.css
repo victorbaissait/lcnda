@@ -33,6 +33,31 @@
 .cl-tool.sig-picking [data-cl-map] { cursor: crosshair; }
 .sig-dock [aria-pressed="true"] { background: var(--ink, #080808); color: var(--white, #fff); }
 
+/* « Place : ▾ » : à côté de la carte, en dessous, en tiroir (heritage-carte-libre-sig-ui.js, layoutDock) */
+.sig-dock { container-type: inline-size; }
+.sig-dock-h { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+@container (max-width: 470px) { .sig-dock-h { grid-template-columns: minmax(0, 1fr) auto; } .sig-place { grid-column: 1 / -1; grid-row: 2; } }
+.sig-place { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.sig-place select { font-size: 12px; padding: 2px 4px; }
+.sig-grip { display: none; }
+/* à côté : la carte et le panneau tiennent ensemble dans la hauteur ; le panneau défile seul */
+.cl-tool.sig-place-cote main.cl-canvas { display: flex; align-items: flex-start; gap: 16px; }
+.cl-tool.sig-place-cote .cl-stick { flex: 1 1 0; min-width: 0; margin: 0 auto 0 0; }
+.cl-tool.sig-place-cote .sig-dock { flex: 0 0 auto; width: var(--sig-side, 340px); margin: 0 6px 0 0; position: sticky; top: 0; display: flex; flex-direction: column; max-height: var(--sig-avail, calc(100dvh - 90px)); resize: horizontal; overflow: hidden; min-width: 280px; max-width: 60%; }
+.cl-tool.sig-place-cote .sig-dock-b, .cl-tool.sig-place-tiroir .sig-dock-b { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.cl-tool.sig-place-cote .sig-twrap { max-height: none; }
+@media (max-width: 1100px) { .cl-tool.sig-place-cote main.cl-canvas { min-height: auto; } } /* la page défile : la case de la carte grandit avec le panneau, qui ne passe pas sur le style */
+/* tiroir : par-dessus le bas de la carte, une poignée pour replier, ouvrir, agrandir */
+.cl-tool.sig-place-tiroir .sig-dock { position: fixed; z-index: 40; left: var(--sig-dl, 0px); width: var(--sig-dw, 100%); bottom: 0; margin: 0; height: var(--sig-dh, 40dvh); max-height: calc(100dvh - 70px); display: flex; flex-direction: column; box-shadow: 0 -6px 0 rgba(5, 93, 255, .28); }
+.cl-tool.sig-place-tiroir .sig-dock.is-folded { height: auto; }
+.cl-tool.sig-place-tiroir .sig-dock.is-folded .sig-dock-b { display: none; }
+.cl-tool.sig-place-tiroir .sig-grip { display: block; flex: none; width: 100%; height: 18px; padding: 0; border: 0; border-bottom: 1px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); cursor: ns-resize; touch-action: none; }
+.cl-tool.sig-place-tiroir .sig-grip span { display: block; width: 44px; height: 4px; margin: 0 auto; background: var(--ink, #080808); }
+.cl-tool.sig-place-tiroir .sig-grip:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: -3px; }
+.cl-tool.sig-place-tiroir .sig-twrap { max-height: none; }
+@media (min-width: 1101px) { .cl-tool.sig-place-tiroir main.cl-canvas { padding-bottom: calc(18px + var(--sig-pad, 0px)); } }
+@media (max-width: 1100px) { .cl-tool.sig-place-tiroir .cl-body { padding-bottom: var(--sig-pad, 0px); } }
+
 /* la table des entités */
 .sig-twrap { max-height: 320px; overflow: auto; border: 2px solid var(--ink, #080808); margin: 6px 0; max-width: 100%; }
 .sig-table { border-collapse: collapse; font-size: 12.5px; width: max-content; min-width: 100%; }
@@ -85,6 +110,9 @@ li.sig-in-grp { margin-left: 10px; }
 .sig-ares { font-size: 12.5px; }
 
 :root[data-theme="dark"] .sig-dock { box-shadow: 6px 6px 0 rgba(90, 150, 255, .35); }
+:root[data-theme="dark"] .cl-tool.sig-place-tiroir .sig-dock { box-shadow: 0 -6px 0 rgba(90, 150, 255, .35); }
+:root[data-theme="dark"] .cl-tool.sig-place-tiroir .sig-grip { background: var(--white, #161616); border-color: #f2f2f2; }
+:root[data-theme="dark"] .cl-tool.sig-place-tiroir .sig-grip span { background: #f2f2f2; }
 :root[data-theme="dark"] .sig-table thead th { background: var(--white, #161616); }
 :root[data-theme="dark"] .sig-table tr.is-sel { background: #5a4a00; }
 :root[data-theme="dark"] .sig-curtain rect { fill: #161616; stroke: #f2f2f2; }
