@@ -1115,6 +1115,7 @@
             <label class="span-2">Description<textarea name="description" rows="2">${f('description')}</textarea></label></div>
             <h4>Personnes concernées</h4>${pfLocal({name: 'paper_people', kind: 'person', multiple: true, value: (p.people || []).map(x => Number(x?.id || x)).filter(Boolean)})}
             <h4>Scan dans l’application</h4>${mediaEditorHtml('family_paper', p.id, p.media, [['', 'Scan (ou photo) du document']])}
+            ${p.id ? `<div class="lio2-host" data-lio2-host="family_paper:${Number(p.id)}"></div>` : ''}
             ${LP('family_paper', p.labels)}<div class="page-actions action-zone"><button class="button" type="submit">Enregistrer</button><button class="button secondary" type="button" data-h-paper-cancel>Annuler</button>${p.id ? '<button class="button secondary danger" type="button" data-h-paper-delete>Supprimer</button>' : ''}</div></form>`;
     }
     function bindPaperForm(p) {
@@ -1361,13 +1362,14 @@
         };
         const stopHtml = s => { k++; return `<li class="h-stop ${Number(s.done) ? 'is-done' : ''}"><label class="h-stop-check"><input type="checkbox" data-h-stop-done="${s.id}" ${Number(s.done) ? 'checked' : ''}><span class="h-stop-n">${k}</span></label>
             <div class="h-stop-body"><strong>${tripIcons[s.kind] || '📍'} ${esc(s.title || tripKinds[s.kind])}</strong> <small class="muted">${esc(s.place_text)}${s.address ? ' · ' + esc(s.address) : ''}${finite(s.lat) ? '' : ' · ⚠ ' + i18n('pas de coordonnées')}</small>
-            ${s.people_text ? `<div class="h-stop-people">${nl(s.people_text)}</div>` : ''}${s.to_photograph ? `<div class="h-stop-photo">📷 ${nl(s.to_photograph)}</div>` : ''}${s.opening_hours ? `<div class="h-stop-hours">🕘 ${nl(s.opening_hours)}</div>` : ''}${stopExtraHtml(s)}${s.notes ? `<div class="muted">${nl(s.notes)}</div>` : ''}</div>
+            ${s.people_text ? `<div class="h-stop-people">${nl(s.people_text)}</div>` : ''}${s.to_photograph ? `<div class="h-stop-photo">📷 ${nl(s.to_photograph)}</div>` : ''}${s.opening_hours ? `<div class="h-stop-hours">🕘 ${nl(s.opening_hours)}</div>` : ''}${stopExtraHtml(s)}${s.notes ? `<div class="muted">${nl(s.notes)}</div>` : ''}<div class="lio2-host" data-lio2-host="trip_stop:${Number(s.id)}"></div></div>
             <div class="h-stop-tools"><button type="button" class="icon-button" data-h-stop-move="${s.id}" data-dir="-1" title="Monter">↑</button><button type="button" class="icon-button" data-h-stop-move="${s.id}" data-dir="1" title="Descendre">↓</button><select data-h-stop-day="${s.id}" title="Jour">${[...dayNums, maxDay + 1].map(d => `<option value="${d}" ${d === Number(s.day) ? 'selected' : ''}>Jour ${d}</option>`).join('')}</select>${tools(`data-h-stop-edit="${s.id}"`, `data-h-stop-delete="${s.id}"`, 'cette étape')}</div></li>`; };
         A().$('#workspace').innerHTML = `<section class="page collection-page h-trip-page">${pageHeader(t.status === 'done' ? 'CIRCUIT FAIT' : 'CIRCUIT', t.title, `${esc([t.date_start ? dateFr(t.date_start) : '', t.date_end && t.date_end !== t.date_start ? '→ ' + dateFr(t.date_end) : ''].join(' '))}${t.start_place ? ` · ${i18n('départ de {nm}', {nm: esc(t.start_place)})}` : ''} · ${i18n('{a} sur {b}', {a: plural(t.stops.length, 'étape', 'étapes'), b: plural(dayNums.length, 'jour', 'jours')})} · ${i18n('pour {list}', {list: (t.people_rows || []).map(p => esc(A().personName(p))).join(', ') || '—'})}`,
             `<button type="button" class="button secondary" data-h-trip-back>← Tous les circuits</button><button type="button" class="button secondary" data-h-trip-edit>Modifier</button><button type="button" class="button secondary" data-h-trip-regen>Préparer à nouveau</button><button type="button" class="button" data-h-trip-print>Carnet de route à imprimer</button><button type="button" class="button secondary" data-h-trip-done>${t.status === 'done' ? 'Remettre à faire' : 'Marquer fait'}</button><button type="button" class="button secondary danger" data-h-trip-delete>Supprimer</button>`)}
             ${t.stops.length ? miniMap(points, paths) : ''}
             ${dayNums.map((d, i) => `<section class="h-day"><header class="h-day-head"><h3><span class="h-day-dot" style="background:${dayColors[i % dayColors.length]}"></span>Jour ${d}${dayDate(d) ? ` — ${esc(dayDate(d))}` : ''}</h3>${dayRouteLinks(days[d], i === 0 ? t.start_place : '')}</header><ol class="h-stops">${days[d].map(stopHtml).join('')}</ol></section>`).join('') || A().emptyState({text: 'Aucune étape pour l’instant', icon: '📍', hint: '« Préparer à nouveau » (il faut des événements avec un lieu), ou ajoute une étape à la main.', action: {label: '＋ Étape', attrs: 'data-h-stop-edit="0"'}})}
             <p><button type="button" class="button small secondary" data-h-stop-edit="0">＋ Étape</button></p>
+            <div class="lio2-graves" data-lio2-graves="${Number(t.id)}" data-lio2-days="${esc(JSON.stringify(dayNums))}"></div>
             ${t.notes ? `<div class="maintenance-panel"><h4>Notes</h4><p>${nl(t.notes)}</p></div>` : ''}</section>`;
         const ws = A().$('#workspace');
         const reload = () => renderTrip(++S().workspaceToken, id);
@@ -1497,6 +1499,7 @@
         return {draw, state: st, center(la, lo, z) { st.lat = la; st.lon = lo; if (z) st.zoom = z; draw(); }};
     }
     ext.lists.old_maps = async (token, editId = null) => {
+        if (editId === null && S().hEdit?.list === 'old_maps') { editId = Number(S().hEdit.id) || 0; S().hEdit = null; } // ↗ ouverte depuis un lieu, un village (app-liens-outils2.js)
         const maps = await loadOldMaps(true);
         if (!isCurrent(token)) return;
         if (editId !== null) return renderOldMapEditor(token, editId ? maps.find(m => Number(m.id) === Number(editId)) : null);
@@ -1561,6 +1564,7 @@
             <form class="maintenance-panel collection-form" id="h-oldmap-form"><div class="form-grid"><label>Nom<input name="title" required value="${esc(ed.title)}" placeholder="Cadastre napoléonien de Saint-Yrieix, section B"></label><label>Date<input name="year_text" value="${esc(ed.year_text)}" placeholder="1834"></label>
             <label>Image (photo ou scan du plan)<input type="file" name="image" accept="image/*"></label><label>Transparence sur la carte<input type="range" name="opacity" min="10" max="100" value="${Number(ed.opacity) || 70}"></label>
             <label class="span-2">Notes, cote<input name="notes" value="${esc(ed.notes)}" placeholder="AD87, 3 P 1234"></label></div>
+            ${ed.id ? `<div class="lio2-host" data-lio2-host="old_map:${Number(ed.id)}"></div>` : ''}
             ${LP('old_map', ed.labels)}<div class="page-actions action-zone"><button class="button" type="submit">Enregistrer</button>${ed.id ? `<button class="button secondary" type="button" data-h-oldmap-show>Voir sur la carte</button><button class="button secondary danger" type="button" data-h-oldmap-delete>Supprimer</button>` : ''}</div></form>
             ${ed.filename ? `<div class="h-calib-help maintenance-panel"><p>${i18n('<b>Caler la carte :</b> 1. choisis un point ci-dessous ; 2. clique sur ce point dans <b>ton image</b> (à gauche) ; 3. clique au même endroit sur <b>la carte d’aujourd’hui</b> (à droite). Trois points bien écartés suffisent (plus, c’est encore mieux).<br><b>Placer une maison :</b> clique « Placer une maison », puis sur l’image.')}</p>
                 <div class="h-calib-tools"><span data-h-calib-points></span><button type="button" class="button small secondary" data-h-calib-add>＋ Point</button><button type="button" class="button small secondary" data-h-house-mode>🏠 Placer une maison</button><label class="ui-toggle h-inline"><input type="checkbox" data-h-calib-preview checked><i></i><label class="ui-toggle h-inline"><input type="checkbox" data-h-calib-preview checked><i></i><label class="ui-toggle h-inline"><input type="checkbox" data-h-calib-preview checked><i></i>Aperçu superposé</label><span data-h-calib-quality class="muted"></span></div></div>

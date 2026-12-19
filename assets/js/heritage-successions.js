@@ -426,6 +426,7 @@
             more: ro() ? [] : ['<button type="button" class="danger" data-sc-delme>🗑 Supprimer</button>']})}${sheetHtml(a)}</section>`;
         const page = ws.querySelector('.sc-page');
         try { ext.liensOutils?.succAct?.(page, a.id); } catch (_) {} // ⚖️ un dossier d'héritiers pour la même personne (app-liens-outils.js)
+        page.insertAdjacentHTML('beforeend', `<div class="lio2-host" data-lio2-host="succ_act:${Number(a.id)}"></div>`); // 🏛 l'étude de notaire, 📜 la transcription (app-liens-outils2.js)
         const again = () => renderSheet(++S().workspaceToken, id);
         bindSheet(page, a, {reload: again});
         page.querySelector('[data-sc-back]').addEventListener('click', () => { S().succId = 0; refresh(); });

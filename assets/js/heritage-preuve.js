@@ -98,8 +98,9 @@
         const person = p => p ? `<button type="button" class="pv-person" data-pv-person="${p.id}">${UI().avatarOn?.() && UI().avatar ? UI().avatar({id: p.id, first_name: p.first_name, last_name: p.last_name, gender: p.gender}, 22) : ''}<b>${esc(nm(p))}</b>${p.years ? ` <small>${esc(p.years)}</small>` : ''}</button>` : '';
         const refHtml = it => {
             if (!it.ref) return '';
-            const ic = {source: '📚', citation: '🔖', digest: '📜'}[it.ref.kind] || '🔗';
-            return `<span class="pv-ref" title="${esc(it.ref.meta || '')}"><span aria-hidden="true">${ic}</span> ${esc(it.ref.title)}${it.ref.kind === 'digest' && it.ref.result ? ' ' + badge(it.ref.result, /trouv/i.test(it.ref.result) && !/rien/i.test(it.ref.result) ? 'green' : 'grey') : ''}${it.ref.quay ? ` <small class="pv-quay">qualité ${esc(it.ref.quay)}</small>` : ''}</span>`;
+            const ic = {source: '📚', citation: '🔖', digest: '📜', act_transcription: '📜', recueil_page: '📚', media: '🖼', investigation_item: '🔎'}[it.ref.kind] || '🔗';
+            const more = ['act_transcription', 'recueil_page', 'media', 'investigation_item'].includes(it.ref.kind) ? ` <button type="button" class="link-button" data-lio2-open="${esc(it.ref.kind)}:${Number(it.ref.id)}" data-lio2-recueil="${Number(it.ref.recueil_id) || 0}" data-lio2-pos="${Number(it.ref.position) || 0}" data-lio2-inv="${Number(it.ref.investigation_id) || 0}">${esc(i18n('Ouvrir'))} ↗</button>` : ''; // 🔗 app-liens-outils2.js
+            return `<span class="pv-ref" title="${esc(it.ref.meta || '')}"><span aria-hidden="true">${ic}</span> ${esc(it.ref.title)}${more}${it.ref.kind === 'digest' && it.ref.result ? ' ' + badge(it.ref.result, /trouv/i.test(it.ref.result) && !/rien/i.test(it.ref.result) ? 'green' : 'grey') : ''}${it.ref.quay ? ` <small class="pv-quay">qualité ${esc(it.ref.quay)}</small>` : ''}</span>`;
         };
         const itemHtml = it => `<li class="pv-item is-${esc(it.kind)}" data-pv-item="${it.id}">
             <div class="pv-item-main">${it.text ? `<p class="pv-item-text">${esc(it.text)}</p>` : ''}${refHtml(it)}
@@ -129,6 +130,7 @@
                 <p class="ui-hint">Un indice <b>direct</b> : ${esc(EVID.direct[1])} ; <b>indirect</b> : ${esc(EVID.indirect[1])} ; <b>négatif</b> : ${esc(EVID.negative[1])}. Une source <b>originale</b> : ${esc(QUAL.original[1])} ; <b>dérivée</b> : ${esc(QUAL.derived[1])} ; <b>écrite par un auteur</b> : ${esc(QUAL.authored[1])}.</p></details>`;
             UI().scan?.(box);
             try { ext.liensOutils?.proofSlot?.(box, c.id); } catch (_) {} // 🤔 venu d'une hypothèse (app-liens-outils.js)
+            box.insertAdjacentHTML('beforeend', `<div class="lio2-host" data-lio2-host="proof:${Number(c.id)}"></div>`); // 🔎 les enquêtes reliées à ce dossier (app-liens-outils2.js)
         };
         try { await load(); paint(); } catch (e) { box.innerHTML = UI().notice ? UI().notice('error', e.message) : esc(e.message); return; }
         const reload = async () => { await load(); paint(); };
@@ -172,7 +174,9 @@
     /** ajouter ou modifier une ligne : indice (pour / contre), recherche, désaccord */
     function itemDialog(c, kind, it, after) {
         const isEv = kind === 'for' || kind === 'against';
-        const val = it?.ref ? {id: it.ref.id, title: it.ref.title, meta: it.ref.meta, kind: it.ref.kind} : null;
+        const MORE = ['act_transcription', 'recueil_page', 'media', 'investigation_item']; // 🔗 les autres pièces (app-liens-outils2.js)
+        const more0 = it?.ref && MORE.includes(it.ref.kind) ? {id: it.ref.id, title: it.ref.title, kind: it.ref.kind} : null;
+        const val = it?.ref && !more0 ? {id: it.ref.id, title: it.ref.title, meta: it.ref.meta, kind: it.ref.kind} : null;
         const radios = (name, map, cur) => `<div class="pv-radios" role="radiogroup">${Object.entries(map).map(([k, [l, d]]) => `<label class="pv-radio"><input type="radio" name="${name}" value="${k}" ${cur === k ? 'checked' : ''}><span><b>${esc(l)}</b><small>${esc(d)}</small></span></label>`).join('')}<label class="pv-radio"><input type="radio" name="${name}" value="" ${!cur ? 'checked' : ''}><span><b>Je ne sais pas</b></span></label></div>`;
         const pkKind = kind === 'research' ? 'digest' : 'citation,source';
         const field = PK().pickerField ? PK().pickerField({name: 'pv_ref', hiddenName: false, kind: pkKind, inline: true, value: val, allowCreate: false}) : '';
@@ -181,13 +185,21 @@
             body: `<div class="pv-form">
                 ${isEv ? `<div class="segmented pv-side" role="radiogroup" aria-label="Pour ou contre"><button type="button" data-pv-side="for" class="${kind === 'for' ? 'is-active' : ''}">👍 Pour</button><button type="button" data-pv-side="against" class="${kind === 'against' ? 'is-active' : ''}">👎 Contre</button></div><input type="hidden" name="kind" value="${kind}">` : `<input type="hidden" name="kind" value="${kind}">`}
                 <label><span class="pk-lab">${kind === 'research' ? 'Ce qui a été cherché, et le résultat' : kind === 'conflict' ? 'Le désaccord' : 'L’indice'}</span><textarea name="text" rows="3" maxlength="4000" placeholder="${kind === 'research' ? 'Registres de Naves 1780-1790 : pas de baptême de Jean' : kind === 'conflict' ? 'Le baptême dit 1784, le décès donne 70 ans en 1850' : 'Le baptême nomme « Pierre Martin, laboureur » comme père'}">${esc(it?.text || '')}</textarea></label>
-                <div><span class="pk-lab">${kind === 'research' ? 'Dépouillement du Journal des recherches (facultatif)' : 'Source ou citation (facultatif)'}</span><div data-pv-ref>${field}</div></div>
+                <div><span class="pk-lab">${kind === 'research' ? 'Dépouillement du Journal des recherches (facultatif)' : 'Source ou citation (facultatif)'}</span><div data-pv-ref>${field}</div>
+                  ${ext.liensOutils2?.choose ? `<div class="lio2-pv-more"><span class="ui-hint">${esc(i18n('Ou une autre pièce :'))}</span> ${[['act_transcription', '📜', 'Acte transcrit'], ['recueil_page', '📚', 'Page de recueil'], ['media', '🖼', 'Média'], ['investigation_item', '🔎', 'Piste d’enquête']].map(([k, ic, l]) => `<button type="button" class="button small secondary" data-pv-more="${k}">${ic} ${esc(i18n(l))}</button>`).join('')}<span data-pv-more-chosen></span></div>` : ''}</div>
                 ${isEv ? `<fieldset class="pv-fs"><legend>Sorte d’indice</legend>${radios('evidence', EVID, it?.evidence || '')}</fieldset><fieldset class="pv-fs"><legend>Qualité de la source</legend>${radios('quality', QUAL, it?.quality || '')}</fieldset>` : ''}
                 ${kind === 'conflict' ? `<label><span class="pk-lab">Comment il se résout</span><textarea name="resolution" rows="3" maxlength="4000" placeholder="L’âge au décès est souvent arrondi : le baptême, écrit le jour même, est plus sûr.">${esc(it?.resolution || '')}</textarea></label>` : ''}
               </div>`,
             onOpen: d => {
                 d.addEventListener('click', e => { const s = e.target.closest('[data-pv-side]'); if (!s) return; d.querySelectorAll('[data-pv-side]').forEach(x => x.classList.toggle('is-active', x === s)); d.querySelector('[name=kind]').value = s.dataset.pvSide; });
                 d.addEventListener('picker-change', e => { d._pvRef = e.detail.item || null; });
+                const showMore = () => { const z = d.querySelector('[data-pv-more-chosen]'); if (z) z.innerHTML = d._lio2Ref ? ` <span class="lio2-chip"><span aria-hidden="true">${{act_transcription: '📜', recueil_page: '📚', media: '🖼', investigation_item: '🔎'}[d._lio2Ref.kind] || '🔗'}</span> ${esc(d._lio2Ref.title)} <button type="button" class="icon-button" data-pv-more-clear title="${esc(i18n('Retirer'))}" aria-label="${esc(i18n('Retirer'))}">×</button></span>` : ''; };
+                d._lio2Ref = more0; showMore();
+                d.addEventListener('click', async e => { // 🔗 acte transcrit, page de recueil, média, piste d'enquête (app-liens-outils2.js)
+                    if (e.target.closest('[data-pv-more-clear]')) { d._lio2Ref = null; showMore(); return; }
+                    const m = e.target.closest('[data-pv-more]'); if (!m) return;
+                    const got = await ext.liensOutils2.choose(m.dataset.pvMore); if (got) { d._lio2Ref = {kind: m.dataset.pvMore, id: got.id, title: got.title}; showMore(); }
+                });
                 d.addEventListener('picker-open', e => { e.preventDefault(); });
             },
             onSubmit: async form => {
@@ -195,8 +207,10 @@
                 const fieldEl = form.querySelector('[data-pv-ref] .pk');
                 const v = fieldEl && PK().pickerValue ? PK().pickerValue(fieldEl) : null;
                 const refItem = form.closest('dialog')._pvRef !== undefined ? form.closest('dialog')._pvRef : val;
-                const refId = Number(v) || 0;
-                const refKind = refId ? (kind === 'research' ? 'digest' : (refItem?.kind === 'source' ? 'source' : 'citation')) : '';
+                const dl = form.closest('dialog');
+                let refId = Number(v) || 0;
+                let refKind = refId ? (kind === 'research' ? 'digest' : (refItem?.kind === 'source' ? 'source' : 'citation')) : '';
+                if (!refId && dl?._lio2Ref) { refId = Number(dl._lio2Ref.id) || 0; refKind = refId ? dl._lio2Ref.kind : ''; } // 🔗 une autre pièce choisie
                 if (!String(fd.text || '').trim() && !refId) return UI().fail ? UI().fail(form.elements.text, kind === 'research' ? 'Écris ce qui a été cherché, ou choisis un dépouillement.' : kind === 'conflict' ? 'Écris le désaccord.' : 'Écris l’indice, ou choisis sa source.') : false;
                 const body = {case_id: c.id, kind: fd.kind || kind, text: fd.text || '', ref_kind: refKind, ref_id: refId, evidence: fd.evidence || '', quality: fd.quality || '', resolution: fd.resolution || ''};
                 if (it) body.id = it.id;

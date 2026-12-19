@@ -31,7 +31,7 @@
     let bust = Date.now();
     const thumbUrl = i => i ? `media/${encodeURIComponent(i.thumbnail || i.filename)}?v=${bust}` : '';
     const fullUrl = i => i ? `media/${encodeURIComponent(i.filename)}?v=${bust}` : '';
-    const LINK_TYPES = {person: ['👤', 'Fiche'], village: ['🏘️', 'Village'], investigation: ['🔍', 'Enquête'], atelier_project: ['📚', 'Projet de l’Atelier'], battue: ['🔦', 'Battue']};
+    const LINK_TYPES = {person: ['👤', 'Fiche'], village: ['🏘️', 'Village'], investigation: ['🔍', 'Enquête'], atelier_project: ['📚', 'Projet de l’Atelier'], battue: ['🔦', 'Battue'], family_paper: ['🗂', 'Papier de famille']}; // family_paper : lib/liens_outils2.php
     const pageName = p => p ? (p.label ? i18n('p. {num} — {label}', {num: String(p.num), label: p.label}) : ['liasse', 'archives'].includes(D?.recueil?.numbering) ? i18n('Pièce {n}', {n: String(p.num)}) : i18n('Page {num}', {num: String(p.num)})) : ''; // 🗃 une liasse : « pièce »
     /** le nom court d'une page : son nom, sinon « Page 3 » (« Pièce 3 » dans une liasse) */
     const pageShort = p => (p.label || (['liasse', 'archives'].includes(D?.recueil?.numbering) ? i18n('Pièce {n}', {n: String(p.num)}) : 'Page ' + p.num));
@@ -630,7 +630,7 @@
     }
 
     /* ─── Rattacher une page (ou juste une image) à une fiche, un bloc, une enquête, une battue, l'Atelier, un village ─── */
-    const LINK_KINDS = [['person', '👤 Une fiche (ses médias ou un de ses blocs)'], ['investigation', '🔍 Une enquête'], ['battue', '🔦 Une battue'], ['atelier_project', '📚 Un projet de l’Atelier'], ['village', '🏘️ Un village'], ['family_booklet', '📘 Un livret de famille'], ['pet', '🐾 Un animal']];
+    const LINK_KINDS = [['person', '👤 Une fiche (ses médias ou un de ses blocs)'], ['investigation', '🔍 Une enquête'], ['battue', '🔦 Une battue'], ['atelier_project', '📚 Un projet de l’Atelier'], ['village', '🏘️ Un village'], ['family_booklet', '📘 Un livret de famille'], ['pet', '🐾 Un animal'], ['family_paper', '🗂 Un papier de famille']];
     function pageLinkDialog({page, image, scope = 'page'}) {
         let pkItem = null; // la chose choisie dans le menu de choix unique
         dialog({eyebrow: 'RATTACHER', title: `${D.recueil.title} — ${pageName(page)}`, wide: true, submitLabel: 'Relier',
@@ -807,6 +807,7 @@
             if (type === 'village') { s.listType = 'villages'; s.hVillage = key; A().setModule('listes'); }
             if (type === 'family_booklet') { s.listType = 'family_booklets'; s.hBooklet = Number(key); A().setModule('listes'); }
             if (type === 'pet') { s.listType = 'pets'; s.hPet = Number(key); A().setModule('listes'); }
+            if (type === 'family_paper') { s.listType = 'family_papers'; s.hEdit = {list: 'family_papers', id: Number(key)}; A().setModule('listes'); } // 🗂 un papier de famille
             if (type === 'battue') { s.enquetesTab = 'battue'; s.currentInvestigationId = 0; s.currentBattueId = Number(key); A().setModule('enquetes'); }
             if (type === 'atelier_project') { s.atelier = {...(s.atelier || {}), project: Number(key), sel: []}; s.enquetesTab = 'atelier'; s.currentBattueId = 0; s.currentInvestigationId = 0; A().setModule('enquetes'); }
         }));

@@ -27,7 +27,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/connexions_besoins.php'; // 🧩 les besoins (étapes 3 et 4) et 🗺 « Mettre dans… » une carte
 
 const CX_KINDS = ['person', 'event', 'source', 'media', 'note', 'place', 'investigation', 'act', 'datum', 'text', 'row', 'data', 'set', 'citation', 'digest', 'courrier', 'reminder', 'atelier'];
-const CX_LINK_TYPES = ['courrier', 'reminder', 'investigation', 'investigation_item', 'atelier_item', 'note', 'media'];
+const CX_LINK_TYPES = ['courrier', 'reminder', 'investigation', 'investigation_item', 'atelier_item', 'note', 'media', 'request']; // 'request' : ⏰ rappel → 🏛 demande d'archives (lib/liens_outils2.php relie les autres paires)
 /** 🧺 l'onglet « Paniers » : les colonnes ajoutées à cx_baskets (migration rejouable, cx_schema) */
 const PN_BASKET_COLS = ['query_json' => "TEXT NOT NULL DEFAULT ''", 'sort_json' => "TEXT NOT NULL DEFAULT ''", 'labels_json' => "TEXT NOT NULL DEFAULT ''", 'cover' => "TEXT NOT NULL DEFAULT ''",
     'pinned' => 'INTEGER NOT NULL DEFAULT 0', 'archived' => 'INTEGER NOT NULL DEFAULT 0', 'due' => "TEXT NOT NULL DEFAULT ''", 'remind' => 'INTEGER NOT NULL DEFAULT 0', 'reminder_id' => 'INTEGER NOT NULL DEFAULT 0',
@@ -552,7 +552,7 @@ function cx_reminder_add(PDO $pdo, array $d): array
     if ($due !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $due)) { throw new LcndaBadInput('Date du rappel incorrecte.'); }
     $pdo->prepare("INSERT INTO standalone_reminders(title, notes, reminder_mode, reminder_due_at) VALUES(?,?,'on',?)")->execute([$title, cx_str($d['notes'] ?? '', 20000), $due ?: date('Y-m-d', strtotime('+7 days'))]);
     $rid = (int) $pdo->lastInsertId(); $link = 0;
-    foreach (['investigation_item', 'investigation'] as $t) {
+    foreach (['investigation_item', 'investigation', 'request'] as $t) { // request : un rappel pour une demande d'archives (lib/liens_outils2.php)
         $b = safe_int($d[$t . '_id'] ?? 0);
         if ($b) { $link = cx_link_add($pdo, ['a_type' => 'reminder', 'a_id' => $rid, 'b_type' => $t, 'b_id' => $b])['id']; break; }
     }

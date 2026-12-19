@@ -341,7 +341,7 @@
                 <label>Arbre en ligne (adresse)<input name="tree_url" value="${esc(d.tree_url || '')}" placeholder="https://…"></label><label>Taille de son arbre<input name="tree_size" value="${esc(d.tree_size || '')}"></label>
                 <label>Contact<input name="contact" value="${esc(d.contact || '')}"></label><label>Pays<input name="country" value="${esc(d.country || '')}"></label>
                 <label class="span-2">Correspondances en commun <small>(une par ligne ou séparées par ; — sert à la méthode de Leeds)</small><textarea name="shared_matches" rows="3">${esc((d.shared_matches || []).join('\n'))}</textarea></label>
-                <label class="span-2">Notes<textarea name="notes" rows="3">${esc(d.notes || '')}</textarea></label></div>`,
+                <label class="span-2">Notes<textarea name="notes" rows="3">${esc(d.notes || '')}</textarea></label>${m.id ? `<div class="span-2 lio2-host" data-lio2-host="dna_match:${Number(m.id)}"></div>` : ''}</div>`,
             onOpen: dlg => { const box = dlg.querySelector('[data-dna-guess]'), inp = dlg.querySelector('[data-dna-cm]');
                 dlg.querySelectorAll('[data-dna-follow-days]').forEach(b => b.addEventListener('click', () => { const n = Number(b.dataset.dnaFollowDays), f = dlg.querySelector('[data-dna-follow]'); if (!n) { f.value = ''; return; } const dt = new Date(Date.now() + n * 864e5); f.value = dt.toISOString().slice(0, 10); const st = dlg.querySelector('[name=status]'); if (st && ['', 'todo'].includes(st.value)) st.value = 'contacted'; }));
                 if (kiosk()) { dlg.querySelectorAll('input, select, textarea, [data-dna-follow-days]').forEach(el => { el.disabled = true; }); dlg.querySelectorAll('[data-h-delete]').forEach(el => { el.hidden = true; }); }

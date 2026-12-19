@@ -14,7 +14,7 @@ declare(strict_types=1);
  * Écran : assets/js/heritage-recueils.js.
  */
 
-const RECUEIL_LINK_TYPES = ['person' => 'Fiche', 'village' => 'Village', 'investigation' => 'Enquête', 'atelier_project' => 'Projet de l’Atelier', 'battue' => 'Battue', 'family_booklet' => 'Livret de famille', 'pet' => 'Animal'];
+const RECUEIL_LINK_TYPES = ['person' => 'Fiche', 'village' => 'Village', 'investigation' => 'Enquête', 'atelier_project' => 'Projet de l’Atelier', 'battue' => 'Battue', 'family_booklet' => 'Livret de famille', 'pet' => 'Animal', 'family_paper' => 'Papier de famille']; // family_paper : 🗂 papiers de famille (lib/liens_outils2.php)
 const RECUEIL_ROLES = ['page', 'detail'];
 const RECUEIL_PERSON_YEARS = "(SELECT e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag='BIRT' ORDER BY e.id LIMIT 1) AS birth_year,
     (SELECT e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag='DEAT' ORDER BY e.id LIMIT 1) AS death_year";
@@ -459,6 +459,7 @@ function recueil_entity_label(PDO $pdo, string $type, string $key): ?array
             case 'battue': $s = $pdo->prepare('SELECT title FROM battues WHERE id=?'); $s->execute([(int) $key]); $t = $s->fetchColumn(); return $t !== false ? ['label' => (string) $t, 'extra' => ''] : null;
             case 'village': return ['label' => '', 'extra' => ''];
             case 'pet': $s = $pdo->prepare('SELECT data_json FROM pets WHERE id=?'); $s->execute([(int) $key]); $j = $s->fetchColumn(); return $j !== false ? ['label' => pet_title(json_decode((string) $j, true) ?: []), 'extra' => ''] : null;
+            case 'family_paper': $s = $pdo->prepare('SELECT class_number, title FROM family_papers WHERE id=?'); $s->execute([(int) $key]); $r = $s->fetch(); return $r ? ['label' => trim((string) $r['title']) ?: 'Papier de famille', 'extra' => (string) $r['class_number']] : null;
             case 'family_booklet': $s = $pdo->prepare('SELECT data_json FROM family_booklets WHERE id=?'); $s->execute([(int) $key]); $j = $s->fetchColumn(); return $j !== false ? ['label' => booklet_title(json_decode((string) $j, true) ?: []), 'extra' => ''] : null;
         }
     } catch (Throwable $_) {}
@@ -559,6 +560,9 @@ function recueil_search_entities(PDO $pdo, string $type, string $q): array
             foreach ($s as $r) { $out[] = ['key' => (string) $r['id'], 'label' => (string) $r['title'], 'extra' => '']; }
         } elseif ($type === 'pet' && function_exists('pets_list')) {
             foreach (array_slice(pets_list($pdo, ['q' => $q]), 0, 30) as $b) { $out[] = ['key' => (string) $b['id'], 'label' => (string) $b['title'], 'extra' => trim($b['species_label'] . ' ' . $b['breed'])]; }
+        } elseif ($type === 'family_paper') { // 🗂 papiers de famille
+            $s = $pdo->prepare("SELECT id, class_number, title FROM family_papers WHERE title LIKE ? OR class_number LIKE ? ORDER BY class_number COLLATE NOCASE, title COLLATE NOCASE LIMIT 30"); $s->execute([$like, $like]);
+            foreach ($s as $r) { $out[] = ['key' => (string) $r['id'], 'label' => (string) $r['title'], 'extra' => (string) $r['class_number']]; }
         } elseif ($type === 'family_booklet' && function_exists('booklets_list')) {
             foreach (array_slice(booklets_list($pdo, $q), 0, 30) as $b) { $out[] = ['key' => (string) $b['id'], 'label' => (string) $b['title'], 'extra' => (string) $b['commune']]; }
         } elseif ($type === 'village' && function_exists('villages_list')) {

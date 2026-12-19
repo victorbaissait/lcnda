@@ -121,6 +121,7 @@ function semaine_rappels(PDO $pdo): array
     }
     if (function_exists('succ_semaine_items')) { try { $out = array_merge($out, succ_semaine_items($pdo)); } catch (Throwable $_) {} } // ⚖️ échéances des dossiers de succession (lib/successoral.php)
     if (function_exists('dna_semaine_items')) { try { $out = array_merge($out, dna_semaine_items($pdo)); } catch (Throwable $_) {} } // 🧬 correspondances ADN à relancer (lib/dna.php)
+    try { require_once __DIR__ . '/liens_outils2.php'; $out = array_merge($out, lio2_semaine_items($pdo)); } catch (Throwable $_) {} // 🏛 demandes d'archives attendues pour une date (lib/liens_outils2.php)
     return $out;
 }
 
@@ -371,6 +372,7 @@ function semaine_parse_key(string $key): array
     if (preg_match('/^(courrier|visite|piste|hypo|socface|entraide):(\d{1,10})$/', $key, $m)) { return [$m[1], (int) $m[2], '']; }
     if (preg_match('/^manque:\d{1,10}:[a-z]{2,20}:\d{1,4}$/', $key)) { return ['manque', 0, '']; }
     if (preg_match('/^succ:(\d{1,10})$/', $key, $m)) { return ['succ', (int) $m[1], '']; } // ⚖️ échéance d'un dossier de succession
+    if (preg_match('/^demande:(\d{1,10})$/', $key, $m)) { return ['demande', (int) $m[1], '']; } // 🏛 demande d'archives attendue (lib/liens_outils2.php)
     if (preg_match('/^mur:\d{1,10}:\d{6}$/', $key)) { return ['mur', 0, '']; } // 🧩 mur de la semaine : une marque « fait »
     if (preg_match('/^ouplan:\d{1,10}:[a-z0-9_]{2,40}$/', $key)) { return ['ouplan', 0, '']; } // 🧭 une étape du plan de recherche (lib/ou_chercher.php) : une marque « fait »
     if (preg_match('/^solidite:\d{1,10}:\d{1,10}:\d{6}$/', $key)) { return ['solidite', 0, '']; } // 🛡 lien fragile de la semaine : une marque « fait »
@@ -421,6 +423,14 @@ function semaine_mark(PDO $pdo, array $data): array
                 if (function_exists('compl_courrier_received')) { compl_courrier_received($pdo, $id); $prev['recu_le_set'] = 1; } // 📮 la date de réponse, pour le ⏳ délai constaté (lib/complements.php)
                 if (function_exists('log_change')) { log_change($pdo, 'courrier', $id, 'update', 'Courrier : réponse reçue', $r, ['statut' => 'reponse_recue']); }
                 $prev += ['statut' => (string) $r['statut'], 'relance_date' => (string) $r['relance_date']]; $label = 'Réponse reçue';
+                require_once __DIR__ . '/liens_outils2.php'; $lp = lio2_after_courrier($pdo, $id, 'reponse_recue', (string) $r['statut']); if ($lp) { $prev['lio2'] = $lp; } // 🔗 la demande, la lacune, le cousin ADN reliés suivent
+                break;
+            case 'demande':
+                $s = $pdo->prepare('SELECT status FROM archive_digest_requests WHERE id=?'); $s->execute([$id]); $r = $s->fetch(); $s->closeCursor();
+                if (!$r) { throw new RuntimeException('Demande introuvable.'); }
+                $pdo->prepare("UPDATE archive_digest_requests SET status='received', updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$id]);
+                $prev['status'] = (string) $r['status']; $label = 'Reçu';
+                require_once __DIR__ . '/liens_outils2.php'; $lp = lio2_after_request($pdo, $id, 'received', (string) $r['status']); if ($lp) { $prev['lio2'] = $lp; } // 🔗 la lacune reliée se ferme
                 break;
             case 'visite':
                 $r = archive_visit_plan_row($pdo, $id);
@@ -517,5 +527,10 @@ function semaine_restore_real(PDO $pdo, string $sort, int $id, string $sub, arra
             $st = (string) ($p['status'] ?? '');
             if (defined('HELP_STATUSES') && array_key_exists($st, HELP_STATUSES)) { $pdo->prepare('UPDATE help_requests SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$st, $id]); }
             break;
+        case 'demande':
+            $st = (string) ($p['status'] ?? '');
+            if (in_array($st, ['todo', 'ordered', 'waiting', 'received', 'done', 'cancelled'], true)) { $pdo->prepare('UPDATE archive_digest_requests SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$st, $id]); }
+            break;
     }
+    if (is_array($p['lio2'] ?? null)) { require_once __DIR__ . '/liens_outils2.php'; lio2_restore_prev($pdo, $p['lio2']); } // 🔗 ce qui avait suivi revient aussi
 }

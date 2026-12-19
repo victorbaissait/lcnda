@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1152 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1161 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2371,6 +2371,42 @@ Le total du jour additionne ton chronomètre, le temps passé sur les enquêtes 
 ### Pourquoi le Minuteur du carré et celui de l’Atelier montrent le même temps ?
 
 Il n’y a qu’un Pomodoro (25 min de travail, 5 min de pause, en boucle) : le carré « ⏱ Minuteur de recherche » (aussi dans les 🧰 Petits outils) et le widget « ⏳ Minuteur » de l’Atelier en mode Pomodoro montrent le même compte à rebours. Démarrer, mettre en pause ou changer la durée à un endroit le change aussi à l’autre. Un minuteur de l’Atelier sans Pomodoro reste à part.
+
+### Comment relier un courrier à une demande d’archives ou à une lacune ?
+
+Listes → Courriers → « 🔗 Liens ▾ » de la ligne : « 🏛 En faire une demande d’archives » crée la demande, reliée au courrier, ou « Relier : Demande d’archives » choisit une demande déjà là. Chacun garde un « ↗ » vers l’autre. Quand la réponse arrive (« 📬 Réponse reçue », ou le statut « réponse reçue » du courrier), la demande passe « reçue » et la lacune reliée se ferme ; « ↶ Annuler » remet tout comme avant. Depuis une lacune (Recherche → Dépouillements → Lacunes) : « Demander ce qui manque » crée la demande ou le courrier.
+
+### Où voir les demandes d’archives attendues pour une date ?
+
+Une demande d’archives avec une date « pour le » apparaît dans 🗓 Mon agenda (sorte « 🏛 Demandes d’archives ») et, à l’approche de la date, dans 🗓 Ma semaine : « ✓ Reçu » la marque reçue (la lacune reliée se ferme), « ↶ Annuler » la remet. Depuis la demande, « ⏰ Un rappel pour cette demande » crée un rappel relié.
+
+### Comment choisir le service d’archives d’une visite, d’une demande, d’un dépouillement ou d’un courrier ?
+
+Le texte tapé (« AD Valombre ») reste tel quel. Sous la feuille de visite, la demande, le dépouillement ou le courrier, l’app propose « C’est « Archives départementales… » ? » quand le nom ressemble à un service de l’annuaire : rien n’est choisi sans ton clic. Une fois choisi, le service montre son adresse et ses horaires, avec un « ↗ » vers sa fiche. Pour un acte de succession, ce sont les études de notaire.
+
+### Comment contacter un cousin ADN trouvé dans mes correspondances ?
+
+ADN → Correspondances → ouvre la correspondance → « 📇 Contacter ce cousin ADN » : une fiche du répertoire des vivants est créée (🔒 confidentielle, jamais publiée), et un courrier si tu choisis « avec un courrier ». La correspondance passe « contacté » ; quand le courrier a sa réponse, elle passe « a répondu ». « ↶ Annuler » retire ce qui a été créé.
+
+### Quelles pièces peut-on mettre dans un dossier de preuve ?
+
+Une source, une citation, un dépouillement du Journal… et aussi un 📜 acte transcrit, une 📚 page de recueil, un 🖼 média ou une 🔎 piste d’enquête : dans la fenêtre d’un indice, « Ou une autre pièce : ». Chaque pièce a son « Ouvrir ↗ ». Le dossier peut aussi être relié à une enquête (« Relier… ▾ ») : chacun montre l’autre.
+
+### Comment rattacher une fiche thématique à une fiche, un lieu ou une enquête ?
+
+Ouvre la fiche thématique → « 🔗 Relier… ▾ » sous ses blocs → Fiche, Lieu ou Enquête. Le rattachement se voit des deux côtés : sur la fiche de la personne, dans la fiche du village (avec les cartes anciennes du lieu) et dans l’enquête, chacun avec un « ↗ ». « × » le retire, « ↶ Annuler » le remet.
+
+### Que veut dire « ❓ n doutes ouverts » en haut d’une fiche ?
+
+C’est le nombre de doutes de cette personne pas encore marqués vus dans « ❓ Tous les doutes » (hypothèses ouvertes, liens fragiles, désaccords de preuve, naissances sans source…). Un clic ouvre la liste filtrée sur elle. Dans la liste, ⋯ → « 🏛 Demander l’acte qui trancherait » crée une demande d’archives reliée au doute : la ligne montre « 🏛 Demande d’archives ↗ », et la demande dit pour quel doute elle a été faite. « ↶ Annuler » retire la demande.
+
+### Comment me rappeler de refaire une recherche plus tard ?
+
+Listes → Journal des recherches : chaque ligne a « ⏰ Refaire dans 6 mois ». Un rappel est posé six mois plus tard (Listes → Rappels, Mon agenda) ; la ligne montre alors « ⏰ Rappel posé ↗ » et le rappel dit qu’il vient du journal. « ↶ Annuler » retire le rappel. Un rappel peut aussi être relié à une fiche (« 🔗 Liens ▾ » → Relier : Fiche) : la fiche le montre.
+
+### Qu’est-ce que la fiche montre de plus dans « Liens avec les autres outils » ?
+
+Ce qui est déjà dans ta base, sans rien recopier : ✨ les trésors qui parlent d’elle, 🏘 ses voisins de recensement (même commune, même année, même rue), 🔨 les gens du même métier, du même village, à la même époque, ⏰ les rappels et 🧬 les cousins ADN reliés (ancêtre commun supposé). Dans la fiche du village : 🏛 les services d’archives de la commune. Dans le répertoire des vivants : 🎉 les cousinades où le contact est invité et 📦 les colis qu’on lui a envoyés. Chaque pastille a son « ↗ ». En mode consultation : ni vivant, ni fiche confidentielle, ni cousin ADN.
 
 ## Lieux et cartes
 

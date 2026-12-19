@@ -89,8 +89,20 @@
         if (view === 'list') { if (r.result) lines.push({html: badge(r.result)}); if (who) lines.push(`👤 ${who}`); if (r.note) lines.push(r.note.length > 140 ? r.note.slice(0, 140) + '…' : r.note); }
         return {thumb: `<span class="ui-card-ico" aria-hidden="true">${k[0]}</span>`, name: r.title, open: openAttr(r.open), lines,
             badges: view === 'list' ? [] : [r.result ? {text: RESULTS[r.result]?.[0] || r.result_label, kind: RESULTS[r.result]?.[1] || 'grey'} : null, ...(r.people || []).slice(0, 2).map(p => ({text: p.title, kind: 'blue'}))].filter(Boolean),
-            when: r.date, whenLabel: r.date_label || '', attrs: `data-rj-key="${esc(r.key)}"`};
+            when: r.date, whenLabel: r.date_label || '', attrs: `data-rj-key="${esc(r.key)}"`, actions: redoHtml(r)};
     }
+    /* ⏰ « Refaire dans 6 mois » : un rappel relié à la ligne (lib/liens_outils3.php) ; posé : « ⏰ le … ↗ » ouvre le rappel */
+    const roNow = () => !!(document.body?.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || window.LCNDA_GUEST);
+    const redoChip = it => `<button type="button" class="button small secondary" data-lio2-open="reminder:${Number(it.id)}" title="${esc(it.title)}">⏰ ${esc(i18n('Rappel posé'))} ↗</button>`;
+    const redoHtml = r => (r.redo ? redoChip(r.redo) : roNow() || !ext.liensOutils2?.redo ? '' : `<button type="button" class="button small secondary" data-rj-redo="${esc(r.key)}" data-rj-redo-title="${esc(r.title)}">⏰ ${esc(i18n('Refaire dans 6 mois'))}</button>`);
+    document.addEventListener('click', e => {
+        const b = e.target.closest?.('[data-rj-redo]'); if (!b) return;
+        e.preventDefault(); e.stopPropagation();
+        const key = b.dataset.rjRedo, title = b.dataset.rjRedoTitle || '';
+        const swap = made => { const cur = document.querySelector(`[data-rj-key="${CSS.escape(key)}"] [data-rj-redo], [data-rj-key="${CSS.escape(key)}"] [data-lio2-open^="reminder:"]`); if (!cur) return;
+            cur.outerHTML = made ? redoChip(made) : `<button type="button" class="button small secondary" data-rj-redo="${esc(key)}" data-rj-redo-title="${esc(title)}">⏰ ${esc(i18n('Refaire dans 6 mois'))}</button>`; };
+        ext.liensOutils2?.redo?.(key, title, swap);
+    }, true);
 
     function csvExport(rows) {
         const cell = v => (A().csvCell ? A().csvCell(v, {sep: ';'}) : `"${String(v ?? '').replace(/"/g, '""')}"`);

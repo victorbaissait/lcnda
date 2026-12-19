@@ -1,0 +1,52 @@
+/* 🔗 Liens entre outils, 2e lot (app-liens-outils2.js) : le panneau « Liens avec les autres outils », les pastilles « ↗ », le service d'archives,
+   les tombes à ajouter au circuit, « 📜 Voir l'acte transcrit ». Traits noirs nets, coins carrés, ombre bleue décalée ; couleurs par les jetons
+   de l'app (--card-bg, --ink, --blue-soft…), donc le thème sombre suit tout seul ; rien ne dépasse à 390 px (tout passe à la ligne). */
+.lio2-host:empty, .lio2-graves:empty { display: none; }
+.lio2-village:has(.lio2-host:empty) { display: none; }
+.lio2-panel { box-sizing: border-box; max-width: 100%; margin: 10px 0; padding: 10px 12px; background: var(--card-bg, #fff); color: var(--ink, #080808);
+    border: 2px solid var(--ink, #080808); border-radius: 0; box-shadow: 4px 4px 0 rgba(5, 93, 255, .34); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.lio2-panel h4 { margin: 0 0 6px; font-size: 14px; }
+.lio2-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 4px 0; min-width: 0; }
+.lio2-line > b { margin-right: 4px; }
+.lio2-chip { display: inline-flex; align-items: stretch; max-width: 100%; min-width: 0; border: 1.5px solid var(--ink, #080808); border-radius: 0; background: var(--blue-soft, #eaf2ff); }
+.lio2-open, .lio2-x { border: 0; border-radius: 0; background: none; box-shadow: none; min-height: 0; margin: 0; padding: 2px 6px; font: inherit; font-size: 13px; color: var(--ink, #080808); cursor: pointer; text-align: left; }
+.lio2-open { font-weight: 700; color: var(--blue-bright, #055dff); min-width: 0; overflow-wrap: anywhere; }
+.lio2-open:hover, .lio2-open:focus-visible { text-decoration: underline; }
+.lio2-x { border-left: 1.5px solid var(--ink, #080808); font-weight: 900; }
+.lio2-x:hover, .lio2-x:focus-visible { background: var(--ink, #080808); color: var(--card-bg, #fff); }
+.lio2-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.lio2-acts .button, .lio2-more, .lio2-service .button { border-radius: 0; }
+.lio2-more { margin-top: 6px; }
+.lio2-compact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 6px; min-width: 0; }
+.lio2-compact .lio2-more { margin-top: 0; }
+.lio2-service { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0; min-width: 0; }
+.lio2-service small { overflow-wrap: anywhere; }
+.lio2-choose .lio2-results { list-style: none; margin: 10px 0 0; padding: 0; max-height: 50vh; overflow: auto; }
+.lio2-choose .lio2-results li { margin: 0 0 4px; }
+.lio2-pick { display: block; width: 100%; box-sizing: border-box; text-align: left; padding: 6px 10px; border: 1.5px solid var(--ink, #080808); border-radius: 0;
+    background: var(--card-bg, #fff); color: var(--ink, #080808); font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.lio2-pick:hover, .lio2-pick:focus-visible { background: var(--blue-soft, #eaf2ff); box-shadow: 3px 3px 0 rgba(5, 93, 255, .34); }
+.lio2-pv-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.lio2-pv-more .button { border-radius: 0; }
+.lio2-graves-box { margin: 10px 0; padding: 8px 12px; border: 2px solid var(--ink, #080808); border-radius: 0; box-shadow: 4px 4px 0 rgba(5, 93, 255, .34); background: var(--card-bg, #fff); }
+.lio2-graves-box summary { font-weight: 800; cursor: pointer; }
+.lio2-graves-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.lio2-graves-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 0; border-top: 1px solid var(--line, #ccc); overflow-wrap: anywhere; }
+.lio2-graves-add { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.lio2-graves-add select { border-radius: 0; }
+.lio2-txcite { display: inline-block; margin-left: 6px; font-weight: 700; }
+.lio2-focus { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 2px; }
+.lio2-host.is-tx .lio2-panel { margin: 6px 10px; }
+@media (max-width: 480px) {
+    .lio2-panel { padding: 8px 10px; font-size: 13.5px; }
+    .lio2-graves-list li { flex-direction: column; align-items: flex-start; }
+}
+/* 3e lot (lib/liens_outils3.php) : ❓ bandeau des doutes de la fiche, le petit détail d'une pastille, les lignes en mode compact */
+.lio2-doubts { margin: 8px 0; }
+.lio2-doubts[hidden] { display: none; }
+.lio2-doubts-btn { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box; padding: 6px 12px; border: 2px solid var(--ink, #080808); border-radius: 0;
+    background: #fff4d6; color: #5a3d00; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 4px 4px 0 rgba(5, 93, 255, .34); overflow-wrap: anywhere; text-align: left; }
+.lio2-doubts-btn:hover, .lio2-doubts-btn:focus-visible { text-decoration: underline; }
+.lio2-sub { font-weight: 400; color: var(--muted, #555); }
+.lio2-compact .lio2-line { flex-basis: 100%; margin: 2px 0; font-size: 13px; }
+html[data-theme="dark"] .lio2-doubts-btn { background: #3a2c08; color: #ffe08a; }

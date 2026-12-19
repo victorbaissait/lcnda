@@ -100,7 +100,7 @@
         const menuHtml = r => {
             const p = (r.people || [])[0], pn = p && !r.masked ? names[p] : '';
             return `<details class="ui-more ui-card-more compl-dt-more"><summary class="icon-button small" title="${esc(i18n('Plus d’actions'))}" aria-label="${esc(i18n('Plus d’actions'))}">⋯</summary><div class="ui-ph-menu" role="menu">
-                <button type="button" data-dt-go>${esc(i18n('↗ Ouvrir dans l’outil'))}</button>${ro ? '' : `<button type="button" data-dt-seen>${esc(r.seen ? i18n('👁 Ne plus marquer vu') : i18n('👁 Marquer vu'))}</button>`}
+                <button type="button" data-dt-go>${esc(i18n('↗ Ouvrir dans l’outil'))}</button>${ro ? '' : `<button type="button" data-dt-seen>${esc(r.seen ? i18n('👁 Ne plus marquer vu') : i18n('👁 Marquer vu'))}</button>`}${ro || r.request || r.masked || !ext.liensOutils2?.askForDoubt ? '' : `<button type="button" data-dt-ask>${esc(i18n('🏛 Demander l’acte qui trancherait'))}</button>`}
                 ${pn ? `<button type="button" data-dt-person="${p}">${esc(i18n('👤 Ouvrir la fiche de {name}', {name: pn}))}</button><button type="button" data-dt-only="${p}">${esc(i18n('🔍 Seulement les doutes de cette personne'))}</button>` : ''}</div></details>`;
         };
         function paint() {
@@ -116,7 +116,7 @@
                 return {thumb: `<span class="ui-card-ico" aria-hidden="true">${s[0]}</span>`, name: r.title, cls: r.seen && pale ? 'compl-dt-seen' : '', attrs: `data-dt-key="${esc(r.key)}"`,
                     lines: [[i18n(s[1]), r.detail, r.sosa ? `Sosa ${r.sosa}` : ''].filter(Boolean).join(' · '), r.seen ? i18n('vu le {d}', {d: fmtDate(r.seen_at)}) : r.returned ? i18n('revenu : la chose a changé') : ''],
                     badges: [{text: `${lv[0]} ${i18n(lv[1])}`, kind: lv[2]}],
-                    actions: `${badge(`${lv[0]} ${i18n(lv[1])}`, lv[2])}<button type="button" class="button small secondary" data-dt-go>${esc(i18n(s[2]))}</button>${menuHtml(r)}`};
+                    actions: `${badge(`${lv[0]} ${i18n(lv[1])}`, lv[2])}${r.request ? `<button type="button" class="button small secondary" data-lio2-open="request:${Number(r.request.id)}" title="${esc(r.request.title)}">🏛 ${esc(i18n('Demande d’archives'))} ↗</button>` : ''}<button type="button" class="button small secondary" data-dt-go>${esc(i18n(s[2]))}</button>${menuHtml(r)}`};
             };
             const page = list.slice(0, shown);
             // 🗂 un cadre par personne (réglage genealogie-cadres) : les doutes d'une même personne ensemble, dans l'ordre du tri
@@ -143,6 +143,7 @@
             const r = rowOf(t); if (!r) return;
             if (t.closest('[data-dt-go]') || (t.closest('.ui-row-name, .ui-card-name') && !t.closest('details'))) { t.closest('details')?.removeAttribute('open'); return openTarget(r.open); }
             if (t.closest('[data-dt-seen]')) { t.closest('details')?.removeAttribute('open'); return markSeen(r); }
+            if (t.closest('[data-dt-ask]')) { t.closest('details')?.removeAttribute('open'); return ext.liensOutils2?.askForDoubt?.(r, made => { if (made) r.request = made; else delete r.request; paint(); }); } // 🏛 lib/liens_outils3.php
             const pp = t.closest('[data-dt-person]'); if (pp) { S().currentPersonId = Number(pp.dataset.dtPerson); return A().setModule('personnes'); }
             const on = t.closest('[data-dt-only]'); if (on) { t.closest('details')?.removeAttribute('open'); bar.setFilter('person', {id: Number(on.dataset.dtOnly), title: names[on.dataset.dtOnly] || ''}); }
         }, {signal: A().listControllerSignal?.()});

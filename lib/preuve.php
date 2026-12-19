@@ -175,6 +175,8 @@ function preuve_item_view(PDO $pdo, array $r): array
         $keep = picker_ids(); picker_ids([$rid]); // le même titre que dans le menu de choix et le Journal des recherches
         try { $d = picker_digests($pdo, '', 0, 1); } finally { picker_ids($keep); }
         if ($d['items']) { $it = $d['items'][0]; $ref = ['kind' => 'digest', 'id' => $rid, 'title' => $it['title'], 'meta' => $it['meta'], 'result' => $it['badge']]; }
+    } elseif ($rid > 0 && in_array($kind, PREUVE_REF_MORE, true)) { // 🔗 acte transcrit, page de recueil, média, piste d'enquête (lib/liens_outils2.php)
+        $ref = preuve_ref_more($pdo, $kind, $rid);
     }
     return ['id' => (int) $r['id'], 'kind' => (string) $r['kind'], 'text' => (string) $r['text'], 'ref_kind' => $ref ? $kind : '', 'ref_id' => $ref ? $rid : 0, 'ref' => $ref,
         'evidence' => (string) $r['evidence'], 'quality' => (string) $r['quality'], 'resolution' => (string) $r['resolution'], 'position' => (int) $r['position'],
@@ -315,9 +317,36 @@ function preuve_delete_case(PDO $pdo, array $d, bool $restore = false): array
     return ['ok' => true, 'id' => (int) $c['id'], 'question' => (string) $c['question']];
 }
 
+/** 🔗 les autres pièces possibles d'un dossier (liens entre outils, 2e lot) */
+const PREUVE_REF_MORE = ['act_transcription', 'recueil_page', 'media', 'investigation_item'];
+
+/** le titre d'une de ces pièces ; null : elle n'existe plus */
+function preuve_ref_more(PDO $pdo, string $kind, int $id): ?array
+{
+    $one = static function (string $sql) use ($pdo, $id): ?array { try { $s = $pdo->prepare($sql); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC) ?: null; $s->closeCursor(); return $r; } catch (Throwable $_) { return null; } };
+    if ($kind === 'act_transcription' && preuve_table($pdo, 'act_transcriptions')) {
+        $r = $one('SELECT id, title, kind FROM act_transcriptions WHERE id=?');
+        return $r ? ['kind' => $kind, 'id' => $id, 'title' => trim((string) $r['title']) ?: i18n_t('Acte transcrit'), 'meta' => i18n_t('Acte transcrit')] : null;
+    }
+    if ($kind === 'recueil_page' && preuve_table($pdo, 'recueil_pages') && preuve_table($pdo, 'recueils')) {
+        $r = $one('SELECT p.id, p.position, p.label, p.recueil_id, r.title FROM recueil_pages p JOIN recueils r ON r.id=p.recueil_id WHERE p.id=?');
+        return $r ? ['kind' => $kind, 'id' => $id, 'title' => trim((string) $r['title']) . ' — ' . ((string) $r['label'] !== '' ? 'p. ' . $r['label'] : i18n_t('vue {n}', ['n' => (int) $r['position']])), 'meta' => i18n_t('Page de recueil'), 'recueil_id' => (int) $r['recueil_id'], 'position' => (int) $r['position']] : null;
+    }
+    if ($kind === 'media' && preuve_table($pdo, 'media')) {
+        $r = $one('SELECT id, title, filename FROM media WHERE id=?');
+        return $r ? ['kind' => $kind, 'id' => $id, 'title' => trim((string) $r['title']) ?: (string) $r['filename'], 'meta' => i18n_t('Média')] : null;
+    }
+    if ($kind === 'investigation_item' && preuve_table($pdo, 'investigation_items')) {
+        $r = $one('SELECT ii.id, ii.title, ii.investigation_id, v.title AS inv FROM investigation_items ii JOIN investigations v ON v.id=ii.investigation_id WHERE ii.id=?');
+        return $r ? ['kind' => $kind, 'id' => $id, 'title' => trim((string) $r['title']) ?: i18n_t('Piste'), 'meta' => i18n_t('Enquête « {title} »', ['title' => (string) $r['inv']]), 'investigation_id' => (int) $r['investigation_id']] : null;
+    }
+    return null;
+}
+
 function preuve_ref_ok(PDO $pdo, string $kind, int $id): bool
 {
     if (!$id) { return true; }
+    if (in_array($kind, PREUVE_REF_MORE, true)) { return preuve_ref_more($pdo, $kind, $id) !== null; }
     return match ($kind) {
         'source' => (bool) $pdo->query('SELECT 1 FROM sources WHERE id=' . $id)->fetchColumn(),
         'citation' => (bool) $pdo->query('SELECT 1 FROM source_links WHERE id=' . $id)->fetchColumn(),
@@ -339,7 +368,7 @@ function preuve_save_item(PDO $pdo, array $d): array
     $text = array_key_exists('text', $d) ? preuve_text($d['text'], 4000) : (string) ($old['text'] ?? '');
     $refKind = array_key_exists('ref_kind', $d) ? preuve_text($d['ref_kind'], 20) : (string) ($old['ref_kind'] ?? '');
     $refId = array_key_exists('ref_id', $d) ? safe_int($d['ref_id']) : (int) ($old['ref_id'] ?? 0);
-    if (!in_array($refKind, ['', 'source', 'citation', 'digest'], true) || ($refKind === '' && $refId) || ($refKind !== '' && !$refId)) { $refKind = ''; $refId = 0; }
+    if (!in_array($refKind, ['', 'source', 'citation', 'digest', ...PREUVE_REF_MORE], true) || ($refKind === '' && $refId) || ($refKind !== '' && !$refId)) { $refKind = ''; $refId = 0; }
     if (!preuve_ref_ok($pdo, $refKind, $refId)) { throw new LcndaBadInput('La source ou la citation choisie n’existe plus.'); }
     $evidence = in_array(($d['evidence'] ?? ($old['evidence'] ?? '')), PREUVE_EVIDENCE, true) ? (string) ($d['evidence'] ?? $old['evidence'] ?? '') : '';
     $quality = in_array(($d['quality'] ?? ($old['quality'] ?? '')), PREUVE_QUALITY, true) ? (string) ($d['quality'] ?? $old['quality'] ?? '') : '';

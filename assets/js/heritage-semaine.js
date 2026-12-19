@@ -247,6 +247,7 @@
         if (o.kind === 'ou_chercher') return ext.ouChercher?.openPerson ? ext.ouChercher.openPerson(Number(o.id) || 0, 'ou_chercher') : (st.researchKind = 'ou_chercher', app.setModule('recherche')); // 🧭 une étape du plan de recherche
         if (o.kind === 'murs') return ext.ouChercher?.openPerson ? ext.ouChercher.openPerson(Number(o.id) || 0, 'murs') : (st.researchKind = 'murs', app.setModule('recherche')); // 🧩 heritage-ou-chercher.js
         if (o.kind === 'socface') { st.researchKind = 'socface'; return app.setModule('recherche'); }
+        if (o.kind === 'demande') return ext.liensOutils2?.open ? ext.liensOutils2.open('request', Number(o.id)) : (Object.assign(st, {researchKind: 'archive_digest', archiveDigestOpenRequests: true}), app.setModule('recherche')); // 🏛 une demande d'archives (app-liens-outils2.js)
         if (o.kind === 'controle') return ext.openControle ? ext.openControle({level: o.level || ''}) : (st.maintenanceTab = 'controle', app.setModule('maintenance'));
     }
     const post = async body => { const r = await A().api('semaine_mark', {}, {method: 'POST', body}); return r?.result || r; };

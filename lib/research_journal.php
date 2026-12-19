@@ -272,6 +272,12 @@ function research_journal_data(PDO $pdo, array $q = []): array
 
     if ($personId) { $rows = array_values(array_filter($rows, static fn($r) => in_array($personId, array_column($r['people'], 'id'), true))); }
     usort($rows, static fn($a, $b) => [$b['date'], $b['key']] <=> [$a['date'], $a['key']]);
+    // ⏰ « Refaire dans 6 mois » (lib/liens_outils3.php) : le rappel déjà posé pour cette recherche
+    if ($pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tool_links'")->fetchColumn()) {
+        require_once __DIR__ . '/liens_outils2.php';
+        $made = lio3_made_map($pdo, 'lio2:journal', 'reminder');
+        if ($made) { foreach ($rows as &$r) { if (isset($made[$r['key']])) { $r['redo'] = $made[$r['key']]; } } unset($r); }
+    }
     $total = count($rows);
     return ['rows' => array_slice($rows, 0, $limit), 'total' => $total, 'results' => $results,
         'kinds' => ['digest' => '📜 Dépouillements', 'visit' => '🗄️ Visites faites', 'lead' => '🔍 Pistes d’enquête', 'battue' => '🔦 Battues', 'request' => '📮 Demandes', 'note' => '📒 Pages du carnet']];

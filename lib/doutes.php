@@ -186,6 +186,12 @@ function doutes_data(PDO $pdo, array $q): array
     }
     unset($r);
     usort($rows, static fn($a, $b) => ($rank[$a['level']] <=> $rank[$b['level']]) ?: ($a['sosa'] ?: PHP_INT_MAX) <=> ($b['sosa'] ?: PHP_INT_MAX) ?: strcmp($a['key'], $b['key']));
+    // 🏛 « Demander l'acte qui trancherait » (lib/liens_outils3.php) : la demande déjà faite pour ce doute
+    if ($pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tool_links'")->fetchColumn()) {
+        require_once __DIR__ . '/liens_outils2.php';
+        $made = lio3_made_map($pdo, 'lio2:doubt', 'request');
+        if ($made) { foreach ($rows as &$r) { if (isset($made[$r['key']])) { $r['request'] = $made[$r['key']]; } } unset($r); }
+    }
     $counts = array_fill_keys(DOUTES_SORTS, 0);
     foreach ($rows as $r) { $counts[$r['sort']] = ($counts[$r['sort']] ?? 0) + 1; }
     $names = [];

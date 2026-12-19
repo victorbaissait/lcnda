@@ -725,6 +725,7 @@ function act_import_apply(PDO $pdo, array $d): array
     [$people, $rels, $event, $source] = act_import_plan($pdo, $d);
     $tid = safe_int($d['transcription_id'] ?? 0); $mediaId = safe_int($d['media_id'] ?? 0);
     if ($mediaId && !record_exists($pdo, 'media', $mediaId)) { $mediaId = 0; }
+    require_once __DIR__ . '/liens_outils2.php'; $lio2Snap = lio2_tx_snapshot($pdo); // 📜 citations et événements gardent l'acte transcrit d'où ils viennent
     $text = mb_substr((string) ($d['text'] ?? ''), 0, 20000);
     foreach ($people as $p) { if ($p['action'] === 'link') { assert_person_unlocked($pdo, $p['person_id']); } }
     $before = import_receipt_begin($pdo);
@@ -811,6 +812,7 @@ function act_import_apply(PDO $pdo, array $d): array
     }
     if (function_exists('gedimport_rebuild_search')) { gedimport_rebuild_search($pdo); }
     $label = $source['c_act'] !== '' ? $source['c_act'] : 'acte transcrit';
+    if ($tid && $source['_id']) { lio2_tx_mark($pdo, $tid, $lio2Snap, (int) $source['_id']); }
     $undo = import_receipt_save($pdo, 'tree', $before, ['label' => $label, 'act' => ['occupations' => $occBefore, 'transcription_id' => $tid]]);
     log_change($pdo, 'meta', 0, 'create', 'Acte ajouté à la généalogie : ' . $label . ' (' . ip_plural($count['created'], 'fiche créée', 'fiches créées') . ', ' . ip_plural($count['linked'], 'fiche reliée', 'fiches reliées') . ')');
     return $count + ['map' => $map, 'event_id' => $mainId, 'source_id' => $source['_id'], 'undo' => $undo];
@@ -917,6 +919,7 @@ function act_item_add(PDO $pdo, array $d): array
     $pid = safe_int($d['person_id'] ?? 0);
     if (!$pid || !person_exists($pdo, $pid)) { throw new LcndaBadInput('Choisis la fiche où ajouter cet élément.'); }
     assert_person_unlocked($pdo, $pid);
+    require_once __DIR__ . '/liens_outils2.php'; $lio2Snap = lio2_tx_snapshot($pdo); // 📜 l'acte transcrit d'où vient l'élément
     $as = in_array($d['as'] ?? '', ACT_ITEM_AS, true) ? (string) $d['as'] : '';
     if ($as === '') { throw new LcndaBadInput('Choisis comment ajouter cet élément.'); }
     $title = ip_txt($d['title'] ?? '', 200); $date = ip_txt($d['date'] ?? '', 120); $place = ip_txt($d['place'] ?? '', 200);
@@ -977,6 +980,7 @@ function act_item_add(PDO $pdo, array $d): array
         }
     }
     if (function_exists('gedimport_rebuild_search')) { gedimport_rebuild_search($pdo); }
+    if (safe_int($d['transcription_id'] ?? 0) && $source['_id']) { lio2_tx_mark($pdo, safe_int($d['transcription_id'] ?? 0), $lio2Snap, (int) $source['_id']); }
     $label = ($title !== '' ? $title : mb_substr($quote, 0, 60)) . ' → ' . person_label_by_id($pdo, $pid);
     $undo = import_receipt_save($pdo, 'tree', $before, ['label' => $label, 'act' => ['occupations' => $occBefore, 'transcription_id' => safe_int($d['transcription_id'] ?? 0)]]);
     log_change($pdo, 'meta', 0, 'create', 'Élément d’un acte ajouté à une fiche : ' . $label);
