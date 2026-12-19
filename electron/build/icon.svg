@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- Icône LCNDA : deux parents, le trait de filiation, l'enfant. Grille Apple : carré arrondi 824 px, marge 100 px. -->
-  <defs>
-    <filter id="ombre" x="-10%" y="-10%" width="120%" height="125%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.22"/>
-    </filter>
-  </defs>
-  <rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="#ffffff" filter="url(#ombre)"/>
+  <!-- Icône LCNDA : deux parents, le trait de filiation, l'enfant. Grille Apple : carré arrondi 824 px, marge 100 px. Sans ombre portée. -->
+  <rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="#ffffff"/>
   <g fill="#000000">
     <!-- parents -->
     <rect x="217" y="300" width="250" height="78"/>
