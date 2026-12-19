@@ -320,7 +320,7 @@
             const id = Number(b.dataset.rcdpMaybe), pid = Number(b.dataset.rcdpMaybeP);
             let res; try { res = await post('rcdp_person_link', {id, person_id: pid}); } catch (err) { b.disabled = false; return toast(err.message, 'error'); }
             DG = {id: 0, p: null, v: null}; await after?.();
-            undoToast(T('👤 Reliée à sa fiche.'), {undo: async () => { await post('rcdp_person_link', {id, person_id: res.old_person_id || 0}); DG = {id: 0, p: null, v: null}; await after?.(); }});
+            undoToast(T('👤 Reliée à sa fiche.'), {undo: async () => { if ((res.cite?.links || []).length) await post('rcdp_cite_undo', {undo: res.cite}); await post('rcdp_person_link', {id, person_id: res.old_person_id || 0, no_cite: 1}); DG = {id: 0, p: null, v: null}; await after?.(); }});
         }));
     }
     const personLine = x => x.hidden ? `<li>👤 ${esc(T('Personne confidentielle'))}</li>` : `<li>${x.person_id ? `<button type="button" class="link-button" data-rcdp-person="${x.person_id}">👤 ${esc([x.name, x.age && T('{n} ans', {n: x.age}), x.occupation].filter(Boolean).join(', '))} ↗</button>` : `👤 ${esc([x.name || T('Sans nom'), x.age && T('{n} ans', {n: x.age}), x.occupation].filter(Boolean).join(', '))} <small class="muted">${esc(T('pas encore de fiche'))}</small>${maybeHtml(x.id, x.maybe)}`}</li>`;
@@ -526,6 +526,13 @@
                 </div></div></section>`;
         const root = ws.querySelector('[data-rcdp-sbsroot]');
         root.querySelectorAll('[data-rcdp-sbsgo]').forEach(b => b.addEventListener('click', () => { if (b.dataset.rcdpSbsgo) sideBySide(did, b.dataset.rcdpSbsgo); }));
+        // ⌨ Page↓ / Page↑ : la page suivante / précédente (pas dans un texte long, ni quand une fenêtre est ouverte)
+        const keys = e => {
+            if (!root.isConnected) return document.removeEventListener('keydown', keys);
+            if ((e.key !== 'PageDown' && e.key !== 'PageUp') || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+            const to = e.key === 'PageDown' ? d.next : d.prev; if (to) { e.preventDefault(); sideBySide(did, to); }
+        };
+        document.removeEventListener('keydown', ext._rcdpSbsKeys || (() => {})); ext._rcdpSbsKeys = keys; document.addEventListener('keydown', keys);
         bindMaybe(root, again);
         const form = root.querySelector('[data-rcdp-sbsadd]');
         if (form) {

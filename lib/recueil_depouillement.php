@@ -20,6 +20,10 @@ declare(strict_types=1);
 
 function rcdp_dispatch(PDO $pdo, string $action, bool $isWrite, array $data): never
 {
+    if (in_array($action, ['rcdp_suggest', 'rcdp_checks', 'rcdp_streets', 'rcdp_csv', 'rcdp_colis_people', 'rcdp_colis_export', 'rcdp_cite_preview', 'rcdp_meta', 'rcdp_meta_undo', 'rcdp_hh_fiches', 'rcdp_hh_undo', 'rcdp_cite', 'rcdp_cite_undo', 'rcdp_colis_import', 'rcdp_colis_undo'], true)) {
+        require_once __DIR__ . '/recueil_depouillement2.php'; // 22–34 : colis, saisie, vérifications, fiches d'un foyer, citations, rues, CSV
+        rcdp2_dispatch($pdo, $action, $isWrite, $data);
+    }
     try {
         if (!$isWrite) {
             json_response(match ($action) {
@@ -694,7 +698,15 @@ function rcdp_person_link(PDO $pdo, array $data): array
     if ($pid) { $c = $pdo->prepare('SELECT 1 FROM persons WHERE id=?'); $c->execute([$pid]); $ok = $c->fetchColumn(); $c->closeCursor(); if (!$ok) { throw new LcndaBadInput('Fiche introuvable.'); } }
     $pdo->prepare('UPDATE archive_digest_people SET person_id=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$pid ?: null, $id]);
     log_change($pdo, 'archive_digest', (int) $row['archive_digest_id'], 'update-member', $pid ? 'Personne relevée reliée à une fiche' : 'Personne relevée déliée de sa fiche', ['person_id' => $row['person_id']], ['person_id' => $pid ?: null]);
-    return ['id' => $id, 'old_person_id' => (int) ($row['person_id'] ?? 0)];
+    // ❝ la citation du dépouillement sur la fiche (« Recensement 1921, Vulaines, cote…, vue 12 ») : ↶ Annuler la retire (rcdp_cite_undo)
+    $cite = ['links' => [], 'sources' => []];
+    if ($pid && empty($data['no_cite'])) {
+        require_once __DIR__ . '/recueil_depouillement2.php';
+        $s = $pdo->prepare('SELECT * FROM archive_digest_people WHERE id=?'); $s->execute([$id]); $x = $s->fetch(PDO::FETCH_ASSOC) ?: []; $s->closeCursor();
+        $d = rcdp_digest_row($pdo, (int) $row['archive_digest_id']);
+        if ($d && $x && ($r = rcdp2_cite_one($pdo, $d, $x, rcdp2_vues($pdo, (int) $d['id'])))) { $cite['links'][] = $r[0]; if ($r[1]) { $cite['sources'][] = $r[1]; } }
+    }
+    return ['id' => $id, 'old_person_id' => (int) ($row['person_id'] ?? 0), 'cite' => $cite];
 }
 
 /** 🏠 les pages d'un dépouillement où le même foyer (household_uid) a des personnes : un foyer qui continue sur la page suivante reste un foyer */

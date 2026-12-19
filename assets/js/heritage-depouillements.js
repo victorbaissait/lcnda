@@ -149,7 +149,7 @@
             <div class="h-dp-counts"><label title="Le nombre de vues (images) du registre sur le site des archives">📷 Le scan en ligne fait <input type="number" min="0" data-dp-count="page_total" value="${esc(r.page_total ?? '')}" placeholder="?"> vues</label>
                 <label title="Le nombre de pages du document lui-même (un scan peut avoir des vues de couverture, de mire, ou deux pages par vue)">📄 Le document fait <input type="number" min="0" data-dp-count="doc_pages" value="${esc(r.doc_pages ?? '')}" placeholder="?"> pages</label>
                 <span class="muted">${(() => { const done = pages.filter(p => ['checked', 'empty'].includes(p.status)).length; return `${plural(done, 'page dépouillée', 'pages dépouillées')}${r.page_total ? ` sur ${r.page_total} vues (${Math.min(100, Math.round(done / r.page_total * 100))} %)` : ''}`; })()}</span><span class="muted" data-dp-countsaved></span></div>
-            <div class="rcdp-dhost" data-rcdp-dhead></div>
+            <div class="rcdp-dhost" data-rcdp-dhead></div><div class="rcdp2-host" data-rcdp2-head></div>
             <div class="h-rc-tabs segmented">${tabs.map(([k, icon, label, n]) => `<button type="button" class="${s.tab === k ? 'is-active' : ''}" data-dp-tab="${k}">${icon} ${label}${n !== '' ? ` <small>${n}</small>` : ''}</button>`).join('')}
                 <span class="h-rc-tabs-info muted">${plural(pages.length, 'page', 'pages')} · ${plural(households(ppl), 'foyer', 'foyers')}${loose(r).length ? ` · <button type="button" class="link-button h-rc-warn" data-dp-goloose>${plural(loose(r).length, 'photo à ranger', 'photos à ranger')}</button>` : ''}</span></div>
             <div class="h-rc-body"></div></section>`;
@@ -166,6 +166,7 @@
         sec.querySelectorAll('[data-dp-tab]').forEach(b => b.addEventListener('click', () => { s.tab = b.dataset.dpTab; s.page = ''; paint(); }));
         sec.querySelector('[data-dp-goloose]')?.addEventListener('click', () => { s.tab = 'pages'; s.page = ''; paint(); sec.querySelector('.h-rc-loose')?.scrollIntoView({block: 'center'}); });
         ext.recueilDepouillement?.digestHead(sec.querySelector('[data-rcdp-dhead]'), r, {reload, title: titleOf(r, D.types)}); // 📚 les recueils de ce dépouillement
+        ext.recueilDepouillement2?.headTools(sec.querySelector('[data-rcdp2-head]'), r, {reload, title: titleOf(r, D.types)}); // ✓ vérifier, vues sautées, 🗺 rues, ❝ citer, ⤓ CSV, 📦 colis (heritage-recueil-depouillement2.js)
         const body = sec.querySelector('.h-rc-body');
         if (s.tab === 'people') return paintPeople(body);
         if (s.tab === 'info') return paintInfo(body);
@@ -254,6 +255,7 @@
                 <p class="muted h-dp-hint">Rangées par rue › n° › foyer, dans l’ordre du document. Un foyer a un numéro et une adresse (n° et rue sur sa ligne), que partagent ses personnes. « ＋ Foyer » propose le numéro suivant ; tu peux en mettre un autre (12 bis, numéro sauté…). Coller depuis un tableur remplit les lignes.</p>
                 <div class="h-dp-tablewrap" data-dp-table></div></section>`;
         ext.recueilDepouillement?.digestPage(body.querySelector('[data-rcdp-dpage]'), r, p.number, ms, {reload, picked: !!s.image, repaint: () => { if (st().page === p.number && !st().image) paint(); }}); // 📚 la page du recueil, chaque photo, chaque personne, la transcription
+        ext.recueilDepouillement2?.pageTools(body, {r, p, img: body.querySelector('.h-rc-figure img'), reload}); // 🔍 loupe, ⌨, 📏 lignes sur la photo, ✍ relevée par
         const go = n => { if (n === '' || n == null) return; st().page = String(n); st().image = 0; paint(); };
         body.querySelector('[data-dp-allpages]').addEventListener('click', () => { st().page = ''; paint(); });
         body.querySelectorAll('[data-dp-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.dpGo)));
@@ -312,6 +314,10 @@
         body.querySelector('[data-dp-sheet]')?.addEventListener('click', () => ext.sheetBase.openFilled({src: {source: 'digest', filters: {digest_id: r.id, page: p.number}}, cols: ['street', 'house', 'household', 'last_name', 'first_name', 'age', 'occupation', 'position', 'person'], name: `${r.city_name || 'Relevé'} — page ${p.number}`, sheetName: `Page ${p.number}`})); // 🧾 heritage-tableur-base.js
         const keys = e => {
             if (!body.isConnected) return document.removeEventListener('keydown', keys);
+            // ⌨ Page↓ / Page↑ : la vue suivante / précédente, même en remplissant une case (pas dans un texte long, ni quand une fenêtre est ouverte)
+            if ((e.key === 'PageDown' || e.key === 'PageUp') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.closest('textarea, select, [contenteditable]') && !document.querySelector('dialog[open]')) {
+                const to = e.key === 'PageDown' ? next : prev; if (to) { e.preventDefault(); go(to.number); } return;
+            }
             if (e.target.closest('textarea, input, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
             if (!e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); return; }
             if (e.altKey && e.key === 'ArrowLeft' && prev) { e.preventDefault(); go(prev.number); }
@@ -370,9 +376,10 @@
                     lastUid = uid;
                 }
                 const fiche = `<td class="h-dp-fiche">${x.person_id ? `<button type="button" class="link-button h-dp-plink" data-open-person="${x.person_id}" title="Ouvrir la fiche de ${esc(x.person_name || '')}">👤 ${esc(x.person_name || 'la fiche')}</button>${locked ? '' : '<button type="button" class="h-dp-mini" data-dp-unp title="Ne plus rattacher à la fiche">✕</button>'}` : locked ? '' : `<button type="button" class="h-dp-mini is-faint" data-dp-p title="Relier à une fiche existante, ou créer la fiche">＋ fiche</button>`}</td>`;
-                return `${bands}<tr data-dp-i="${i}" class="${x.id ? '' : 'is-draft'}">${COLS2.map(([c], j) => `${j === FICHE_AT ? fiche : ''}<td><input data-dp-k="${c}" value="${esc(x[c] || '')}" ${locked ? 'readonly tabindex="-1"' : ''}></td>`).join('')}
+                return `${bands}<tr data-dp-i="${i}" class="${x.id ? '' : 'is-draft'}">${COLS2.map(([c], j) => `${j === FICHE_AT ? fiche : ''}<td><input data-dp-k="${c}" value="${esc(x[c] || '')}" ${x._ditto?.has(c) && !x.id ? `class="is-ditto" title="${esc(i18n('Repris de la ligne d’avant'))}"` : ''} ${locked ? 'readonly tabindex="-1"' : ''}></td>`).join('')}
                     <td>${locked ? '' : '<button type="button" class="h-dp-mini is-danger is-faint" data-dp-del title="Supprimer cette personne relevée">🗑</button>'}</td></tr>`; }).join('') || `<tr><td colspan="${span}" class="muted">Personne relevée sur cette page : « ＋ Foyer », puis les noms ; ou colle des lignes depuis un tableur.</td></tr>`}</tbody></table>`;
             bind();
+            ext.recueilDepouillement2?.tableTools(box, {r, pageNumber, locked, members, reload}); // 👪 fiches d'un foyer, valeurs déjà relevées
             if (focus) box.querySelector(focus)?.focus();
             else if (keep) { const inp = box.querySelector(keep.sel); if (inp) { inp.focus(); try { inp.setSelectionRange(keep.a, keep.b); } catch (_) {} } }
         };
@@ -386,6 +393,7 @@
                 x.page_number = pageNumber;
                 if (!x.id) { x.id = out.id; const k = draft.indexOf(x); if (k >= 0) draft.splice(k, 1); if (!x._gone) { rows.push(x); (r.people ||= []).push(x); } }
                 if (out.person_id) x.person_id = out.person_id;
+                ext.recueilDepouillement2?.touched(r.id, pageNumber); // ✍ qui a relevé la page, et quand
                 return true;
             };
             const p = (x._saving || Promise.resolve()).catch(() => {}).then(run);
@@ -404,7 +412,7 @@
                 const x = all()[Number(tr.dataset.dpI)];
                 tr.querySelectorAll('[data-dp-k]').forEach(inp => {
                     const k = inp.dataset.dpK;
-                    inp.addEventListener('input', () => { x[k] = inp.value; clearTimeout(timers.get(x)); timers.set(x, setTimeout(() => save(x).catch(e => toast(e.message, 'error')), 700)); });
+                    inp.addEventListener('input', () => { x[k] = inp.value; x._ditto?.delete(k); clearTimeout(timers.get(x)); timers.set(x, setTimeout(() => save(x).catch(e => toast(e.message, 'error')), 700)); });
                     inp.addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); let n = tr.nextElementSibling; while (n && !n.matches('tr[data-dp-i]')) n = n.nextElementSibling; const t = n?.querySelector(`[data-dp-k="${k}"]`); if (t && uidOf(all()[Number(n.dataset.dpI)]) === uidOf(x)) t.focus(); else addTo(uidOf(x), k); });
                     inp.addEventListener('paste', e => {
                         const txt = e.clipboardData?.getData('text/plain') || '';
@@ -452,6 +460,14 @@
         function addTo(uid, focusCol = 'last_name') {
             const base = members(uid)[0];
             const x = {household_uid: uid, household_key: base ? keyOf(base) : '', address: base?.address || ''}; draft.push(x);
+            // ditto : ce qui ne change pas d'une ligne à l'autre (nom dans le foyer, lieu de naissance, nationalité ; date et sorte d'acte d'une table) vient de la ligne d'avant
+            const prevRow = members(uid).filter(y => y !== x).pop() || sorted().filter(y => y !== x).pop();
+            (ext.recueilDepouillement2?.repeatCols?.(isTable) || []).forEach(c => {
+                if (!prevRow) return;
+                let v = String(prevRow[c] || '').trim(); if (isTable && c === 'extra_info') v = (v.match(/\b(1[5-9]\d\d|20\d\d)\b/) || [''])[0];
+                if (c === 'last_name' && uidOf(prevRow) !== uid) return;
+                if (v) { x[c] = v; (x._ditto ||= new Set()).add(c); }
+            });
             render(`tr[data-dp-i="${all().indexOf(x)}"] [data-dp-k="${focusCol}"]`);
         }
         /** « ＋ Foyer » : un nouveau foyer, avec le numéro qu'on dit (le suivant est proposé ; le document peut sauter ou répéter des numéros). */

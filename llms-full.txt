@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1145 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1152 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -1877,6 +1877,34 @@ Sur la page du recueil : « 📑 Relevée dans … · page 3 ↗ », les personn
 ### Comment relever un recueil côte à côte, et que propose l’app en plus (fiches, foyers, cote, village) ?
 
 Sur une page du recueil reliée (ou une page du dépouillement) : « ⇆ Côte à côte » montre la photo de la page du recueil à gauche et le relevé à droite (l’un sous l’autre sur un petit écran). « Page suivante » tourne les deux ensemble ; ‹ vue › avance dans le recueil et le dépouillement suit. Quand un nom relevé ressemble à une fiche : « Jean MAZAUD ? peut-être ta fiche ↗ » ; rien ne se relie tout seul, « ✓ C’est sa fiche » le fait (↶ Annuler). Un foyer qui continue sur la page suivante : coche « 🏠 Suite du foyer n° 12 de la page 2 », il reste un seul foyer, avec un lien vers chaque page. Si tu changes la cote ou le service d’archives du recueil, un bandeau propose de les mettre aussi dans ses dépouillements (↶ Annuler). La fiche d’un village dit « 3 recueils · 5 dépouillements · 62 % dépouillé », avec les liens.
+
+### Que me dit un recueil sur ses dépouillements (pages à revoir, années, doublons, chiffres) ?
+
+Recueil → onglet 📄 Pages, sous la bande « 📑 Dépouillements de ce recueil » : « 🔁 Pages à revoir » liste les pages marquées « À revoir » ou « Incomplète » dans un dépouillement, ou « Photo à refaire » dans le recueil, avec un lien vers chacune. « 🗓 Les années du recueil » colore les années déjà dans un dépouillement. « ⚠ Peut-être relevé deux fois » montre une même personne relevée à deux endroits (à vérifier, rien n’est bloqué). « 📊 Ce que disent les dépouillements » : les âges, les métiers les plus cités et les plus grands foyers. Une page sans numéro se nomme toujours par sa vue (« vue 12 »).
+
+### Comment comparer deux recensements, imprimer une feuille vierge ou le relevé avec ses photos ?
+
+Recueil → 📄 Pages : « ⚖ Comparer deux recensements… » (quand le recueil en a au moins deux) montre qui est parti, qui est arrivé et qui a changé de métier, avec un lien vers les fiches. « 🖨 Feuille vierge pour les archives » imprime une feuille par vue pas encore dépouillée (ou par vue sélectionnée) : cote, date, foyer, nom, prénom, âge, métier, à remplir au crayon. Dans un dépouillement relié, « ⤓ Le relevé avec les photos (PDF) » met chaque page à côté de la photo du recueil, prêt à imprimer ou à enregistrer en PDF ; une fiche confidentielle reste sans nom.
+
+### Comment relever plus vite un recensement (ligne reprise, mots proposés, loupe, clavier) ?
+
+Dans un dépouillement, une ligne nouvelle reprend le nom, le lieu de naissance et la nationalité de la ligne d’avant (en gris clair : on ne tape que ce qui change ; le nom n’est repris que dans le même foyer). Les cases nom, prénom, métier, lieu de naissance et rue proposent les mots déjà relevés dans tes dépouillements. « 🔍 Loupe » (au-dessus de la photo) montre en grand la ligne que tu remplis, avec une règle horizontale ; « ⚙️ Réglages avancés ▸ » règle la première et la dernière ligne et le grossissement. Au clavier : Entrée passe à la ligne suivante, Page↓ / Page↑ à la vue suivante ou précédente ; « ⌨ » rappelle les touches. Elles ne marchent pas dans un texte long ni quand une fenêtre est ouverte.
+
+### Comment vérifier un relevé avant de dire « fini » (vue sautée, âge impossible, lignes oubliées) ?
+
+En haut d’un dépouillement : « ✓ Vérifier avant « fini » » liste ce qui vaut un coup d’œil, avec un lien vers la page : un âge impossible (plus de 115 ans, ou illisible), un foyer de recensement sans chef de ménage, une personne sans nom ou sans prénom, et une vue sans rien de relevé entre deux vues relevées (« vue 23 : rien de relevé, oubli ? » ; ✕ « C’est normal » ne la signale plus, ↶ Annuler). Sur chaque page, tape le nombre de lignes de la photo : « 12 lignes sur la photo, 11 relevées — il en manque 1 ? ». Quand tu choisis l’état « Dépouillée », les points de la page s’affichent. Rien n’est jamais bloqué. « Relevée par … le … » dit qui a relevé la page (le nom de ton profil, sur cet appareil).
+
+### Comment créer les fiches d’un foyer relevé, avec la source ?
+
+Dans un dépouillement, « 👪 Fiches » sur un foyer : chaque personne relevée a sa ligne, son lien proposé (Père, Mère, Enfant, Sans lien, d’après la place dans le foyer) et son sexe. Rien n’est créé sans ta coche ; une personne déjà reliée à une fiche sert pour les liens sans rien créer. « Mettre la source sur chaque fiche » ajoute la citation (« Recensement 1921, Valombre, cote…, vue 12 ↗ »). « ↶ Annuler » retire tout : fiches, liens et citations. Relier une personne à sa fiche (« ✓ C’est sa fiche ») ajoute aussi la citation ; « ❝ Citer sur les fiches reliées » la met sur toutes les fiches déjà reliées, sans doublon.
+
+### Comment voir les rues d’un recensement et donner le relevé à un cercle généalogique ?
+
+« 🗺 Les rues » (en haut d’un dépouillement, ou sur la fiche d’un village) : les rues relevées, placées sur un petit plan avec les points déjà dans l’app (plan des adresses, adresses lues en local, tracés) ; une rue sans point reste dans la liste. Rien n’est cherché sur Internet. « ⤓ CSV pour un cercle » enregistre le relevé (commune, année, cote, page, vue, foyer, adresse, nom, prénom, âge, métier…), une ligne par personne, avec point-virgule ou virgule ; les personnes vivantes ou peut-être vivantes (relevées il y a moins de 100 ans) et les fiches confidentielles sont laissées de côté. Le fichier reste sur cet appareil.
+
+### Peut-on envoyer un dépouillement dans un colis, avec les pages du recueil ?
+
+Oui : « 📦 Mettre dans un colis » en haut d’un dépouillement, ou la sorte « 📑 Dépouillements » quand tu prépares un colis. Le relevé part avec ses personnes, ses lignes et les photos des pages du recueil reliées. Une personne vivante ou peut-être vivante ne part qu’avec son accord : l’app la montre et rien ne part sans ta coche. Les fiches confidentielles, les dossiers protégés, les mots de passe et les comptes ne partent jamais. À l’arrivée, le dépouillement est ajouté comme nouveau (« ↶ Annuler »).
 
 ### Comment se répartir un registre, suivre l’avancement et partager l’état d’un recueil ?
 
