@@ -321,7 +321,27 @@ function parishes_data(PDO $pdo, string $q = ''): array
     if ($q !== '') { $sql .= ' WHERE p.name LIKE ? OR pp.place_text LIKE ? OR pp.parish_name LIKE ? OR pr.name LIKE ?'; $params = array_fill(0, 4, "%{$q}%"); }
     $stmt = $pdo->prepare($sql . ' ORDER BY COALESCE(p.name, pp.place_text) COLLATE NOCASE');
     $stmt->execute($params);
-    return with_labels($pdo, 'parish', $stmt->fetchAll());
+    $rows = $stmt->fetchAll();
+    // 31 ⛪ les années couvertes : celles des événements d'avant le rattachement (au lieu ou à la paroisse), et les dépouillements de ces registres ↗
+    $ev = $pdo->prepare('SELECT min(year), max(year) FROM events WHERE place_id IN (?,?) AND year IS NOT NULL AND year > 0 AND year < ?');
+    $hasDg = (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='archive_digest_entries'")->fetchColumn();
+    $dg = $hasDg ? $pdo->prepare("SELECT id, record_type, year_text FROM archive_digest_entries WHERE place_id IN (?,?) ORDER BY year_text, id LIMIT 12") : null;
+    foreach ($rows as &$r) {
+        $a = (int) ($r['place_id'] ?? 0); $b = (int) ($r['parish_place_id'] ?? 0) ?: $a;
+        $r['years_from'] = null; $r['years_to'] = null; $r['digests'] = [];
+        if (!$a && !$b) { continue; }
+        $ev->execute([$a ?: $b, $b, (int) $r['until_year']]); [$y0, $y1] = $ev->fetch(PDO::FETCH_NUM) ?: [null, null]; $ev->closeCursor();
+        $r['years_from'] = $y0 !== null ? (int) $y0 : null; $r['years_to'] = $y1 !== null ? (int) $y1 : null;
+        if ($dg) {
+            $dg->execute([$a ?: $b, $b]);
+            foreach ($dg->fetchAll(PDO::FETCH_ASSOC) as $d) {
+                $ys = preg_match_all('/\b(1[0-9]{3})\b/', (string) $d['year_text'], $m) ? array_map('intval', $m[1]) : [];
+                $r['digests'][] = ['id' => (int) $d['id'], 'title' => trim((string) $d['record_type'] . ' ' . (string) $d['year_text']), 'y0' => $ys ? min($ys) : null, 'y1' => $ys ? max($ys) : null];
+            }
+        }
+    }
+    unset($r);
+    return with_labels($pdo, 'parish', $rows);
 }
 
 function save_parish(PDO $pdo, array $data): array

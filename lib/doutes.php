@@ -40,8 +40,10 @@ function doutes_branch(int $sosa): string
     return $bits[1] === '0' ? 'p' : 'm';
 }
 
-/** Toutes les lignes (non filtrées), avec leur empreinte. */
-function doutes_rows(PDO $pdo): array
+/** Toutes les lignes (non filtrées), avec leur empreinte. $only : 🐘 seulement les lignes où paraît cette personne (le bandeau de la fiche) ;
+ *  mêmes lectures, mêmes bornes (2000 hypothèses, 3000 liens, 1000 désaccords, 3000 sans source, 300 foyers) : le résultat est
+ *  exactement celui de la liste complète filtrée sur la personne, sans calculer les noms et les « pourquoi » des autres lignes. */
+function doutes_rows(PDO $pdo, int $only = 0): array
 {
     $set = compl_settings($pdo);
     $rows = [];
@@ -52,9 +54,10 @@ function doutes_rows(PDO $pdo): array
         try { $positions = sosa_positions($pdo, $root, 20000)['positions'] ?? []; } catch (Throwable $_) {}
         foreach ($positions as $n => $pid) { $pid = (int) $pid; if (!isset($sosaOf[$pid]) || (int) $n < $sosaOf[$pid]) { $sosaOf[$pid] = (int) $n; } }
     }
-    $add = static function (array $r) use (&$rows, $sosaOf): void {
+    $add = static function (array $r) use (&$rows, $sosaOf, $only): void {
         $people = array_values(array_unique(array_filter(array_map('intval', $r['people'] ?? []))));
         $sosas = array_values(array_filter(array_map(static fn($p) => $sosaOf[$p] ?? 0, $people)));
+        if ($only && !in_array($only, $people, true)) { return; }
         $r['people'] = $people;
         $r['sosa'] = $sosas ? min($sosas) : 0;
         $r['branches'] = array_values(array_unique(array_filter(array_map('doutes_branch', $sosas))));
@@ -75,6 +78,7 @@ function doutes_rows(PDO $pdo): array
         $hasOpt = compl_has($pdo, 'hypothesis_options');
         $concl = compl_has($pdo, 'hypotheses', 'concluded_at') ? " AND COALESCE(h.concluded_at,'')=''" : '';
         foreach ($pdo->query("SELECT h.id, h.title, h.person_id, h.related_person_id, h.updated_at, p.first_name, p.last_name FROM hypotheses h LEFT JOIN persons p ON p.id=h.person_id WHERE h.status='open'{$concl} ORDER BY h.updated_at DESC LIMIT 2000")->fetchAll(PDO::FETCH_ASSOC) as $h) {
+            if ($only && (int) $h['person_id'] !== $only && (int) $h['related_person_id'] !== $only) { continue; }
             $opts = []; $proofs = 0;
             if ($hasOpt) {
                 $s = $pdo->prepare("SELECT o.id, o.label, (SELECT count(*) FROM hypothesis_proofs pr WHERE pr.option_id=o.id AND pr.stance='for') AS n FROM hypothesis_options o WHERE o.hypothesis_id=? ORDER BY o.sort_order, o.id");
@@ -90,7 +94,7 @@ function doutes_rows(PDO $pdo): array
     // 🛡 Liens fragiles des ancêtres Sosa
     if (function_exists('solidite_fragiles')) {
         try {
-            foreach (solidite_fragiles($pdo)['items'] as $it) {
+            foreach (solidite_fragiles($pdo, $only ? ['_only_person' => $only] : [])['items'] as $it) {
                 if (!in_array($it['level'], ['supposed', 'unsourced'], true)) { continue; }
                 $c = (string) ($it['child']['name'] ?? ''); $p = (string) ($it['parent']['name'] ?? '');
                 $add(['key' => 'lien:' . (int) $it['child_id'] . ':' . (int) $it['parent_id'], 'sort' => 'lien', 'level' => 'orange',
@@ -119,6 +123,12 @@ function doutes_rows(PDO $pdo): array
             if ($ids === null) { $found = $pdo->query($base . ' ORDER BY e.id LIMIT 3000')->fetchAll(PDO::FETCH_ASSOC); }
             elseif ($ids) {
                 foreach (array_chunk($ids, 400) as $chunk) { $in = implode(',', array_map('intval', $chunk)); $found = array_merge($found, $pdo->query($base . " AND (e.person_id IN ($in) OR e.family_id IN (SELECT id FROM families WHERE partner1_id IN ($in) OR partner2_id IN ($in))) ORDER BY e.id")->fetchAll(PDO::FETCH_ASSOC)); /* 🐘 le couple par l'index des familles (les mêmes lignes) : plus un parcours de tous les événements par paquet */ if (count($found) > 3000) { break; } }
+            }
+            if ($only) {
+                // les 3000 premiers événements distincts, comme la boucle plus bas, puis seulement ceux de la personne
+                $keep = []; $k = 0;
+                foreach ($found as $e) { $id = (int) $e['id']; if (isset($keep[$id])) { continue; } if ($k++ >= 3000) { break; } $ppl = $e['person_id'] ? [(int) $e['person_id']] : [(int) $e['partner1_id'], (int) $e['partner2_id']]; $keep[$id] = in_array($only, $ppl, true) ? $e : false; }
+                $found = array_values(array_filter($keep));
             }
             $names = hom_people($pdo, array_merge(array_column($found, 'person_id'), array_column($found, 'partner1_id'), array_column($found, 'partner2_id')));
             $seen = [];
@@ -162,9 +172,9 @@ function doutes_rows(PDO $pdo): array
 function doutes_data(PDO $pdo, array $q): array
 {
     $set = compl_settings($pdo);
-    $rows = doutes_rows($pdo);
-    $marks = doutes_marks($pdo);
     $person = safe_int($q['person'] ?? 0);
+    $rows = doutes_rows($pdo, $person && empty($q['anc']) ? $person : 0);
+    $marks = doutes_marks($pdo);
     if ($person) {
         $want = [$person => true];
         if (!empty($q['anc'])) { foreach (doutes_ancestors($pdo, $person) as $a) { $want[$a] = true; } }
@@ -207,6 +217,19 @@ function doutes_ancestors(PDO $pdo, int $pid): array
         foreach ($s->fetchAll(PDO::FETCH_NUM) as $r) { foreach ($r as $p) { $p = (int) $p; if ($p && !isset($out[$p])) { $out[$p] = true; $todo[] = $p; } } }
     }
     return array_keys($out);
+}
+/** GET compl&op=doutes_person&person= : 🐘 le bandeau de la fiche, juste les nombres de ses doutes (pas encore vus / tous).
+ *  Les mêmes lignes et la même règle « vu » que la liste ; ne lit que ce qui touche la personne ; n'écrit rien. */
+function doutes_person_count(PDO $pdo, array $q): array
+{
+    $person = safe_int($q['person'] ?? 0);
+    if (!$person) { return ['open' => 0, 'total' => 0]; }
+    $set = compl_settings($pdo);
+    $marks = doutes_marks($pdo);
+    $rows = doutes_rows($pdo, $person);
+    $open = 0;
+    foreach ($rows as $r) { $m = $marks[$r['key']] ?? null; if (!(is_array($m) && ($set['doutes_seen_back'] === 'never' || (string) ($m['fp'] ?? '') === $r['fp']))) { $open++; } }
+    return ['person' => $person, 'open' => $open, 'total' => count($rows)];
 }
 /** Le widget : les trois nombres (pas encore vus), le plus grave, et les 5 premières lignes. */
 function doutes_summary(PDO $pdo): array

@@ -617,7 +617,7 @@
             if (v == null) types.push(0);
             else if (typeof v === 'number' && Number.isInteger(v) && Math.abs(v) < 2 ** 47) { types.push(6); const b = new Uint8Array(8); new DataView(b.buffer).setBigInt64(0, BigInt(v)); body.push(b); }
             else if (typeof v === 'number') { types.push(7); const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, v); body.push(b); }
-            else if (v instanceof Uint8Array) { types.push(12 + v.length * 2); body.push(v); }
+            else if (ArrayBuffer.isView(v)) { types.push(12 + v.length * 2); body.push(v); }
             else { const b = enc8(v); types.push(13 + b.length * 2); body.push(b); }
         }
         const th = types.flatMap(varint); let hl = th.length + 1; if (varint(hl).length > 1) hl = th.length + varint(th.length + 2).length;
@@ -661,11 +661,10 @@
     }
     /** layers = [{name, fc}] → un GeoPackage (Uint8Array) : une table par calque (fid, geom, les champs en TEXT / REAL / INTEGER) */
     function toGPKG(layers) {
-        const pages = new Map(); let next = 1; const alloc = () => next++;
-        alloc(); // page 1 : sqlite_master (posée à la fin, elle doit être la n° 1)
+        const tables = [];
         const tname = (s, used) => { let b = String(s || 'calque').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase().slice(0, 40) || 'calque'; if (/^(gpkg|sqlite|rtree)/.test(b) || /^\d/.test(b)) b = 't_' + b; let n = b, k = 2; while (used.has(n)) n = `${b}_${k++}`; used.add(n); return n; };
         const q = s => `"${String(s).replace(/"/g, '""')}"`, used = new Set(), master = [], now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-        const mk = (name, sql, rows) => { const root2 = tablePages(rows, alloc, pages); master.push(['table', name, name, root2, sql]); };
+        const mk = (name, sql, rows) => { tables.push({name, sql, rows}); };
         mk('gpkg_spatial_ref_sys', 'CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT NOT NULL, srs_id INTEGER NOT NULL PRIMARY KEY, organization TEXT NOT NULL, organization_coordsys_id INTEGER NOT NULL, definition TEXT NOT NULL, description TEXT)',
             [[-1, record(['Undefined cartesian SRS', -1, 'NONE', -1, 'undefined', null])], [0, record(['Undefined geographic SRS', 0, 'NONE', 0, 'undefined', null])],
                 [4326, record(['WGS 84 geodetic', 4326, 'EPSG', 4326, 'GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]]', 'longitude/latitude coordinates in decimal degrees on the WGS 84 spheroid'])]].sort((a, b) => a[0] - b[0]));
@@ -684,13 +683,21 @@
         // (sans PRIMARY KEY ni UNIQUE sur du texte : pas d'index automatique à écrire ; les lecteurs — QGIS, GDAL — n'en ont pas besoin)
         mk('gpkg_contents', 'CREATE TABLE gpkg_contents (table_name TEXT NOT NULL, data_type TEXT NOT NULL, identifier TEXT, description TEXT DEFAULT \'\', last_change DATETIME NOT NULL DEFAULT (strftime(\'%Y-%m-%dT%H:%M:%fZ\',\'now\')), min_x DOUBLE, min_y DOUBLE, max_x DOUBLE, max_y DOUBLE, srs_id INTEGER)', contents.map((c, i) => [i + 1, c[1]]));
         mk('gpkg_geometry_columns', 'CREATE TABLE gpkg_geometry_columns (table_name TEXT NOT NULL, column_name TEXT NOT NULL, geometry_type_name TEXT NOT NULL, srs_id INTEGER NOT NULL, z TINYINT NOT NULL, m TINYINT NOT NULL)', geomcols.map((r, i) => [i + 1, r]));
+        return sqliteDb(tables, {appId: 0x47504b47, userVersion: 10300});
+    }
+    /** 🗃 un vrai fichier SQLite (sans bibliothèque) : tables = [{name, sql, rows: [[rowid, record(…) | [valeurs]]]} | {name, sql, view: true}]
+     *  (rowid croissants ; une vue n'a pas de pages) ; appId / userVersion : l'en-tête (GeoPackage : « GPKG », 10300). Sert aussi aux MBTiles. */
+    function sqliteDb(tables, {appId = 0, userVersion = 0} = {}) {
+        const pages = new Map(); let next = 1; const alloc = () => next++;
+        alloc(); // page 1 : sqlite_master (posée à la fin, elle doit être la n° 1)
+        const master = tables.map(t => (t.view ? ['view', t.name, t.name, 0, t.sql] : ['table', t.name, t.name, tablePages((t.rows || []).map(([id, v]) => [id, v instanceof Uint8Array ? v : record(v)]), alloc, pages), t.sql]));
         // page 1 : sqlite_master (doit tenir dans une page : peu de tables)
         const mrows = master.map((m, i) => [i + 1, record(m)]);
         const total = mrows.reduce((s, r) => s + r[1].length + 12, 0); if (total > PAGE - 200) throw new Error(T('Trop de calques pour un GeoPackage (une vingtaine au plus).'));
         const p1 = new Uint8Array(PAGE), d1 = new DataView(p1.buffer); p1[100] = 0x0d; d1.setUint16(103, mrows.length); let top = PAGE;
         mrows.forEach(([rowid, rec], i) => { const c = new Uint8Array([...varint(rec.length), ...varint(rowid), ...rec]); top -= c.length; p1.set(c, top); d1.setUint16(108 + i * 2, top); }); d1.setUint16(105, top);
         p1.set(enc8('SQLite format 3\u0000'), 0); d1.setUint16(16, PAGE); p1[18] = 1; p1[19] = 1; p1[20] = 0; p1[21] = 64; p1[22] = 32; p1[23] = 32;
-        d1.setUint32(24, 1); d1.setUint32(28, next - 1); d1.setUint32(40, 1); d1.setUint32(44, 4); d1.setUint32(56, 1); d1.setUint32(60, 10300); d1.setUint32(68, 0x47504b47); d1.setUint32(92, 1); d1.setUint32(96, 3045000);
+        d1.setUint32(24, 1); d1.setUint32(28, next - 1); d1.setUint32(40, 1); d1.setUint32(44, 4); d1.setUint32(56, 1); d1.setUint32(60, userVersion); d1.setUint32(68, appId); d1.setUint32(92, 1); d1.setUint32(96, 3045000);
         pages.set(1, p1);
         const out = new Uint8Array((next - 1) * PAGE); for (let k = 1; k < next; k++) out.set(pages.get(k) || new Uint8Array(PAGE), (k - 1) * PAGE);
         return out;
@@ -793,7 +800,7 @@
 
     const api = {tokenize, parse, compile, checkExpr, fieldOf, kmBetween, lineKm, ringKm2, geomAreaKm2, geomLengthKm, fmtLen, fmtArea, inGeom, boxOf, centreOf, pointsInZones, nearest, convexHull, hullsAndCentres, voronoi,
         clipHalf, clipByConvex, clipRect, segInRect, affineFit, applyAffine, georefBox, parseASC, parseGeoTIFF, gridGeoref, downsample, gridRange, hillshade, contours, niceStep, toLL, zoomOf, dms, graticule,
-        toGeoJSON, toKML, toGPX, toCSV, toWKT, toGPKG, rulesStyler, rulesFilter, zoomHidden, rulesOf, models, saveModel, dropModel, restoreModels, styleForModel, projList, install, EX, local};
+        toGeoJSON, toKML, toGPX, toCSV, toWKT, toGPKG, sqliteDb, rulesStyler, rulesFilter, zoomHidden, rulesOf, models, saveModel, dropModel, restoreModels, styleForModel, projList, install, EX, local};
     ext.carteLibreSig = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

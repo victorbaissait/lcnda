@@ -375,7 +375,9 @@ const browserPart = async () => {
         const setBase = (p, extra = {}) => p.evaluate(([b, x]) => { const T = window.LCNDA_EXT.carteLibre.current(); T.set({...T.spec(), ...b, ...x, view: {...T.spec().view, ...b.view}}); T.select('pp'); }, [BASE, extra]);
         /** l'endroit [lon, lat] de la carte → l'écran */
         const scr = (p, ll) => p.evaluate(([lon, lat]) => { const C = window.LCNDA_EXT.carteLibre, s = C.current().spec(), q = C.project(s.view.bbox, s.view.width, s.view.height, s.view.projection).p(lon, lat), svg = document.querySelector('dialog.cl-tool [data-cl-map] svg'), m = svg.getScreenCTM(), r = new DOMPoint(q[0], q[1]).matrixTransform(m); return [r.x, r.y]; }, ll);
-        const clickMap = async (p, ll, o) => { const [x, y] = await scr(p, ll); await p.mouse.click(x, y, o); };
+        /** comme quelqu’un qui fait défiler pour voir la carte : un panneau ouvert dessous (table…) peut l’avoir poussée hors de la vue */
+        const seeMap = (p, ll) => scr(p, ll).then(([x, y]) => p.evaluate(([x, y]) => { const m = document.querySelector('dialog.cl-tool main.cl-canvas'); if (!m) return; const b = m.getBoundingClientRect(); if (y < b.top + 8 || y > b.bottom - 8) m.scrollTop += y - (b.top + b.height / 2); }, [x, y]));
+        const clickMap = async (p, ll, o) => { await seeMap(p, ll); const [x, y] = await scr(p, ll); await p.mouse.click(x, y, o); };
         const tool = async (p, label) => { await p.click('.cl-tool [data-cl-cmd="tools"]'); await p.getByText(label, {exact: true}).first().click(); };
         const sec = async (p, key) => { const d = `.cl-tool details[data-cl-sec="${key}"]`; await p.waitForSelector(d); if (await p.getAttribute(d, 'open') === null) await p.click(d + ' > summary'); };
         const nLayers = p => p.evaluate(() => window.LCNDA_EXT.carteLibre.current().spec().layers.length);

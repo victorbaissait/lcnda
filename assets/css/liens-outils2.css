@@ -50,3 +50,9 @@
 .lio2-sub { font-weight: 400; color: var(--muted, #555); }
 .lio2-compact .lio2-line { flex-basis: 100%; margin: 2px 0; font-size: 13px; }
 html[data-theme="dark"] .lio2-doubts-btn { background: #3a2c08; color: #ffe08a; }
+/* 4e lot (lib/liens_outils4.php) : fiches d'un livre repliées, dates à vérifier d'un livret de famille */
+.lio2-fold > summary { cursor: pointer; font-weight: 800; }
+.lio2-fold[open] > summary { margin-bottom: 4px; }
+.lio4-bk-checks { border: 2px solid var(--ink, #080808); border-radius: 0; box-shadow: 4px 4px 0 rgba(5, 93, 255, .34); margin: 10px 0; }
+.lio4-bk-checks ul { margin: 6px 0; padding-left: 0; list-style: none; }
+.lio4-bk-checks li { margin: 4px 0; overflow-wrap: anywhere; }

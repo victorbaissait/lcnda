@@ -555,6 +555,7 @@
                 +(label.description?'<span class="label-list-desc">'+escapeHtml(label.description)+'</span>':'')
                 +'<span class="label-list-count">'+count.toLocaleString('fr-FR')+' '+'\xe9l\xe9ment'+(count!==1?'s':'')+'</span>'
                 +'<button type="button" class="button small secondary label-list-toggle" data-label-toggle="'+label.id+'">Masquer les '+'\xe9l\xe9ments'+'</button>'
+                +(document.body.classList.contains('is-kiosk')||document.documentElement.classList.contains('base-readonly')||window.LCNDA_GUEST?'':'<button type="button" class="button small secondary" data-lio4-label-tile="'+label.id+'" data-lio4-label-name="'+escapeHtml(label.name||'')+'" title="'+escapeHtml(i18n('Une tuile du tableau de bord avec les fiches qui portent cette étiquette'))+'">📊 '+escapeHtml(i18n('Tuile au tableau de bord'))+'</button>')
                 +'</div>'
                 +'<div class="label-list-body">'+linked+'</div>'
                 +'</article>';

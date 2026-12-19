@@ -183,6 +183,8 @@
     const mercToWgs84 = (x, y) => [x / 6378137 * 180 / Math.PI, (2 * Math.atan(Math.exp(y / 6378137)) - Math.PI / 2) * 180 / Math.PI];
     /** les coordonnées sont-elles en degrés ? sinon : Lambert-93 ou Web Mercator (reconnus), ou une erreur claire */
     function fixCrs(features, hint = '') {
+        // 🧭 plus de systèmes (Lambert II étendu, zones I à IV, UTM…), devinés d'après le .prj et les nombres : heritage-carte-libre-qgis2.js
+        try { const r = ext.carteLibreQgis2?.crsFix?.(features, hint); if (r) return r; } catch (_) {}
         let bad = 0, n = 0, minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         for (const f of features) { eachCoord(f.geometry, c => { n++; if (Math.abs(c[0]) > 180 || Math.abs(c[1]) > 90) bad++; if (c[0] < minX) minX = c[0]; if (c[0] > maxX) maxX = c[0]; if (c[1] < minY) minY = c[1]; if (c[1] > maxY) maxY = c[1]; }); if (n > 5000) break; }
         const h = String(hint || '');
@@ -204,7 +206,7 @@
         const out = []; for (const f of list) { if (!f || typeof f !== 'object') continue; const props = cleanProps(f.properties); cleanGeom(f.geometry || (f.type !== 'Feature' ? f : null)).forEach(g => out.push(feat(g, {...props}))); }
         const crsName = j?.crs?.properties?.name || '';
         const r = fixCrs(out, crsName);
-        return {fc: FC(r.features), crs: r.crs};
+        return {fc: FC(r.features), crs: r.crs, crsKey: r.crsKey || '', crsWhy: r.crsWhy || ''};
     }
     /* XML (GPX, KML) : le lecteur sûr de LCNDA_SHEET (pas de DOCTYPE / ENTITY, taille bornée) */
     const lname = n => String(n || '').slice(String(n || '').indexOf(':') + 1);
@@ -309,7 +311,7 @@
             const enc = cpgN ? (await z.text(cpgN)).trim() : '', rows = dbfN ? readDbf(u8of(await z.read(dbfN)), enc) : [], prj = prjN ? await z.text(prjN) : '';
             const feats = []; geoms.forEach((g, i) => { if (!g) return; cleanGeom(g).forEach(gg => feats.push(feat(gg, cleanProps(rows[i] || {})))); });
             const r = fixCrs(feats, prj);
-            out.push({name: baseName(shp), format: 'Shapefile', fc: FC(r.features), crs: r.crs});
+            out.push({name: baseName(shp), format: 'Shapefile', fc: FC(r.features), crs: r.crs, crsKey: r.crsKey || '', crsWhy: r.crsWhy || ''});
         }
         return out;
     }
@@ -423,7 +425,7 @@
             const style = kind === 'points' ? {role: 'none', strokeWidth: 0, pointSize: 4, shape: 'rond', color, labels: false} : kind === 'lines' ? {role: 'line', strokeWidth: 1.6, stroke: color, labels: false} : {role: 'land', strokeWidth: .8, fill: color, fillOpacity: .5, labels: false};
             if (g.zone) Object.assign(style, {role: 'land', strokeWidth: .6, fill: color, fillOpacity: .7, asZones: true});
             return {id: uid('d'), type: 'source', name: String(g.name).slice(0, 80), visible: true, locked: false, opacity: 1, blend: 'normal', style, data,
-                meta: {origin: 'fichier', files: g.files, format: g.format, count: fit.fc.features.length, kind, zone: !!g.zone, crs: g.crs || '', cal: g.cal || 'gregorian', simplified: fit.simplified, dropped: fit.dropped, fields: fieldsOf(fit.fc)}};
+                meta: {origin: 'fichier', files: g.files, format: g.format, count: fit.fc.features.length, kind, zone: !!g.zone, crs: g.crs || '', crsKey: g.crsKey || '', crsWhy: g.crsWhy || '', cal: g.cal || 'gregorian', simplified: fit.simplified, dropped: fit.dropped, fields: fieldsOf(fit.fc)}};
         });
     }
     /** les entités sans date lue (GeoJSON, GPX, KML, Shapefile) : la première colonne de date reconnue → _year, _date, _dateText (en grégorien) */

@@ -1,0 +1,96 @@
+<title>Douze animations nouvelles</title>
+<meta name="claude:search" content="Maquette animée de douze scènes pour le studio d'animation d'une app de généalogie : éventail d'ascendance qui s'ouvre, vies qui s'allument, points qui se rangent, flux qui coule, nom qui change d'orthographe, calendrier des anniversaires, acte qui se lit, lettre qui s'écrit, zoom du monde au village, deux familles qui se rejoignent, chiffres qui montent, bandeau d'histoire. Données fictives.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#121417);--card:light-dark(#fff,#1c1f24);--ink:light-dark(#111,#eee);--mut:light-dark(#555,#aaa);--bd:light-dark(#111,#ddd);--sh:#2f6fed}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:24px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:auto}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 6px}
+h2{font-size:18px;line-height:1.2;margin:10px 0 4px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px;margin-top:18px}
+.box{background:var(--card);border:2px solid var(--bd);box-shadow:5px 5px 0 var(--sh);padding:12px}
+.box p{font-size:14px;margin:0}
+canvas{width:100%;height:auto;display:block;background:#10131a;border:2px solid #000}
+.tag{display:inline-block;border:2px solid var(--bd);padding:2px 8px;font-size:13px;margin:2px 4px 2px 0}
+.foot{margin-top:22px}
+</style>
+
+<div class="band">
+<h1>Douze animations nouvelles</h1>
+<p class="mut">Maquette animée, qui tourne en boucle. Les données sont fictives (MAZAUD, LACOMBE, DURAND, VALOMBRE). Chaque animation serait une scène du Studio d’animation, modifiable puis envoyée au Montage vidéo.</p>
+<div class="grid" id="g"></div>
+<div class="box foot">
+ <p>Pour toutes, on peut changer la couleur, la taille, la police et le style de chaque élément, ainsi que la caméra (◆), la durée, la vitesse et la musique. Elles restent liées aux données : si la base change, on les refait en un clic et les réglages sont gardés.</p>
+ <p class="small" style="margin-top:8px"><span class="tag">⚙️ Réglages avancés ▸</span><span class="tag">MP4 · WebM · GIF</span> Jamais un vivant ni une fiche confidentielle. En consultation, on regarde seulement. Rien ne part sur Internet.</p>
+</div>
+</div>
+
+<script>
+{
+const W=360,H=240,red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const L=[
+ ["🪭 L’éventail qui s’ouvre","De toi vers tes ancêtres, une génération à la fois. Un compteur suit le nombre d’ancêtres, et les cases fusionnent quand un ancêtre revient."],
+ ["🕯 Les vies côte à côte","La frise avance année par année. Chaque vie s’allume à sa naissance et s’éteint à son décès ; le compteur donne les vivants de l’année."],
+ ["🔢 Les points qui se rangent","Un point par personne. Les points se regroupent par siècle, puis par métier, puis par lieu."],
+ ["🌊 Le flux qui coule","Des particules coulent dans les rubans : où on est né → le métier → où on est mort."],
+ ["🔤 Le nom qui change","Les lettres glissent d’une orthographe à l’autre, avec l’année et l’acte où chaque forme apparaît."],
+ ["📅 L’année des anniversaires","Les naissances, mariages et décès de la famille s’allument jour après jour dans le calendrier."],
+ ["📜 L’acte qui se lit","La caméra suit l’acte ligne par ligne, et la transcription s’écrit en dessous en même temps."],
+ ["✉️ La lettre qui s’écrit","La lettre scannée apparaît comme sous la plume, ligne après ligne."],
+ ["🔍 Du monde au village","Un seul zoom continu : le monde, la France, le département, le village, la maison, la photo."],
+ ["🧶 Deux familles se rejoignent","Les deux arbres se dessinent chacun de son côté, puis le mariage les relie par un fil."],
+ ["🧮 Les chiffres qui montent","Les chiffres défilent jusqu’à leur valeur, et la grille d’icônes se remplit."],
+ ["📰 Le bandeau d’histoire","Pendant qu’une vie avance, un bandeau en bas fait défiler les grands événements de l’époque."]];
+const g=document.getElementById('g');
+g.innerHTML=L.map((x,i)=>`<div class="box"><canvas id="c${i}" width="${W}" height="${H}"></canvas><h2>${x[0]}</h2><p>${x[1]}</p></div>`).join('');
+const C=[...Array(12)].map((_,i)=>document.getElementById('c'+i).getContext('2d'));
+let s=9;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
+const txt=(c,t,x,y,sz=12,col='#e9eef7',al='left',w='400',f='system-ui')=>{c.font=`${w} ${sz}px ${f}`;c.fillStyle=col;c.textAlign=al;c.fillText(t,x,y);c.textAlign='left'};
+const PAL=['#f0a830','#78a6d8','#6dd07a','#e86a8a','#c9a0f0','#e8e2d6'];
+// données fixes
+const LIVES=[...Array(26)].map(()=>{const b=1700+rnd()*180;return[b,b+20+rnd()*70]});
+const DOTS=[...Array(90)].map(()=>({a:Math.floor(rnd()*3),b:Math.floor(rnd()*4),c:Math.floor(rnd()*3)}));
+const DAYS=[...Array(70)].map(()=>({d:Math.floor(rnd()*365),k:Math.floor(rnd()*3)}));
+const PART=[...Array(120)].map(()=>({o:rnd(),a:Math.floor(rnd()*2),b:Math.floor(rnd()*3),c:Math.floor(rnd()*2)}));
+const draw=[
+ (c,t)=>{const gen=Math.min(6,Math.floor(t*7)),cx=180,cy=225;for(let g=1;g<=gen;g++){const n=2**g,r0=g*30,r1=r0+28,col=g%2?'#2f4a7a':'#3d5c90';for(let k=0;k<n;k++){const a0=Math.PI+k/n*Math.PI,a1=a0+Math.PI/n;const dup=g>=4&&(k%7===3);c.beginPath();c.arc(cx,cy,r1,a0,a1);c.arc(cx,cy,r0,a1,a0,true);c.closePath();c.fillStyle=dup?'#c0392b':col;c.fill();c.strokeStyle='#10131a';c.stroke()}}
+  c.beginPath();c.arc(cx,cy,26,Math.PI,0);c.fillStyle='#f0a830';c.fill();txt(c,'Moi',cx,cy-8,12,'#111','center','700');txt(c,`${2**(gen+1)-2} ancêtres`,10,22,16,'#fff','left','700');txt(c,'rouge : le même ancêtre deux fois',10,40,11,'#e9a0a0')},
+ (c,t)=>{const yr=1700+t*250;let n=0;LIVES.forEach(([b,d],i)=>{const y=14+i*8.4,x0=20+(b-1700)/250*320,x1=20+(Math.min(d,yr)-1700)/250*320;if(yr<b)return;const alive=yr<d;if(alive)n++;c.fillStyle=alive?'#f5c860':'#5a5a66';c.fillRect(x0,y,Math.max(1,x1-x0),5)});
+  const xl=20+t*320;c.strokeStyle='#fff';c.beginPath();c.moveTo(xl,8);c.lineTo(xl,232);c.stroke();txt(c,String(Math.floor(yr)),xl+4,232,13,'#fff','left','700');txt(c,`${n} vivants`,350,22,16,'#f5c860','right','700')},
+ (c,t)=>{const ph=Math.floor(t*3)%3,u=ease((t*3)%1*1.6),keys=['a','b','c'],labs=[['1700','1800','1900'],['terre','artisan','commerce','service'],['Limousin','Paris','Lyon']];
+  const pos=(d,p)=>{const k=keys[p],g=d[k],m=labs[p].length,idx=DOTS.filter((e,j)=>e[k]===g&&DOTS.indexOf(e)<DOTS.indexOf(d)).length;return[30+g*(300/m)+(idx%6)*9,200-Math.floor(idx/6)*9]};
+  DOTS.forEach(d=>{const p0=pos(d,(ph+2)%3),p1=pos(d,ph);c.fillStyle=PAL[d.b];c.beginPath();c.arc(p0[0]+(p1[0]-p0[0])*u,p0[1]+(p1[1]-p0[1])*u,3.2,0,7);c.fill()});
+  labs[ph].forEach((l,k)=>txt(c,l,30+k*(300/labs[ph].length),222,12,'#fff'));txt(c,['par siècle','par métier','par lieu'][ph],10,20,15,'#fff','left','700')},
+ (c,t)=>{const X=[40,180,320],Y=[[70,170],[50,120,190],[80,170]],labs=[['campagne','ville'],['terre','artisan','commerce'],['campagne','ville']];
+  labs.forEach((ls,k)=>ls.forEach((l,j)=>{c.fillStyle='#2a3550';c.fillRect(X[k]-6,Y[k][j]-22,12,44);txt(c,l,X[k]+(k===2?-10:10),Y[k][j]+4,11,'#cfd8ea',k===2?'right':'left')}));
+  PART.forEach(p=>{const u=((t*2+p.o)%1)*2,seg=u<1?0:1,v=u%1;const a=[X[seg],Y[seg][seg?p.b:p.a]],b=[X[seg+1],Y[seg+1][seg?p.c:p.b]];const e=ease(v),x=a[0]+(b[0]-a[0])*v,y=a[1]+(b[1]-a[1])*e;c.fillStyle=PAL[p.b];c.globalAlpha=.8;c.fillRect(x-1.5,y-1.5,3,3);c.globalAlpha=1})},
+ (c,t)=>{const F=[['MAZAUD',1702,'baptême'],['MAZEAU',1760,'mariage'],['MAZAUT',1803,'recensement'],['MAZAUD',1850,'décès']],k=Math.floor(t*4)%4,u=ease((t*4)%1*2),A=F[k][0],B=F[(k+1)%4][0];
+  for(let i=0;i<6;i++){const ch=u<.5?A[i]:B[i],ch2=A[i]!==B[i];const y=120-(ch2?Math.sin(u*Math.PI)*24:0);txt(c,ch,60+i*42,y,44,ch2?'#f0a830':'#fff','center','700','Georgia,serif')}
+  const f=u<.5?F[k]:F[(k+1)%4];txt(c,`${f[1]} · ${f[2]}`,180,180,15,'#cfd8ea','center')},
+ (c,t)=>{const day=t*365;for(let m=0;m<12;m++){txt(c,'JFMAMJJASOND'[m],14,24+m*18,11,'#889')}DAYS.forEach(d=>{const m=Math.floor(d.d/30.5),dd=d.d%30.5;const on=d.d<=day;c.fillStyle=on?PAL[d.k]:'#232a38';c.fillRect(30+dd*10.3,14+m*18,8,12)});
+  c.fillStyle='#fff';const m=Math.floor(day/30.5);c.fillRect(30+(day%30.5)*10.3,14+m*18,2,12)},
+ (c,t)=>{c.fillStyle='#e8dcc0';c.fillRect(20,14,320,130);for(let l=0;l<7;l++){c.strokeStyle='#5b4a33';c.beginPath();for(let x=30;x<330;x+=6)c.lineTo(x,30+l*17+Math.sin(x*.4+l)*2);c.stroke()}
+  const line=Math.floor(t*7);c.strokeStyle='#c0392b';c.lineWidth=2;c.strokeRect(24,20+line*17,312,18);c.lineWidth=1;
+  const T=["L’an mil sept cent quatre vingt","le douze mars a été baptisé","Jean fils de Pierre MAZAUD","laboureur et d’Anne DURAND","son épouse, parrain Jean","LACOMBE, marraine Marie","VALOMBRE, qui ont signé"];
+  const sh=T[Math.min(6,line)],n=Math.floor(((t*7)%1)*sh.length*1.4);txt(c,sh.slice(0,n),20,178,14,'#fff');txt(c,`ligne ${Math.min(7,line+1)} sur 7`,20,206,11,'#889')},
+ (c,t)=>{c.fillStyle='#f1e7d0';c.fillRect(20,12,320,216);const tot=t*1.15;for(let l=0;l<9;l++){const p=Math.max(0,Math.min(1,tot*9-l));if(!p)continue;c.strokeStyle='#26324a';c.lineWidth=1.4;c.beginPath();let x0=40;for(let x=x0;x<40+270*p;x+=3)c.lineTo(x,36+l*22+Math.sin(x*.7+l*2)*3+Math.sin(x*.13)*2);c.stroke();
+   if(p<1){c.fillStyle='#26324a';c.save();c.translate(40+270*p,36+l*22);c.rotate(-.6);c.fillRect(0,-16,3,22);c.restore()}}c.lineWidth=1},
+ (c,t)=>{const z=Math.pow(60,t),labs=['le monde','la France','la Creuse','le village','la maison','la photo'],k=Math.min(5,Math.floor(Math.log(z)/Math.log(60)*6));
+  c.save();c.translate(180,120);c.scale(z/6,z/6);c.fillStyle='#2b4f7a';c.fillRect(-1000,-1000,2000,2000);c.fillStyle='#d8cfa8';c.beginPath();c.arc(0,0,90,0,7);c.fill();c.fillStyle='#b8a874';c.fillRect(-12,-12,24,24);c.fillStyle='#8a7a50';c.fillRect(-3,-3,6,6);c.fillStyle='#6b3';c.fillRect(-.8,-.8,1.6,1.6);c.fillStyle='#f0a830';c.fillRect(-.2,-.2,.4,.4);c.restore();
+  txt(c,labs[k],12,26,18,'#fff','left','700')},
+ (c,t)=>{const u=Math.min(1,t*1.6),v=ease((t-.6)*3);const tree=(x,col,nm)=>{const n=[[x,30],[x-30,80],[x+30,80],[x-45,130],[x-15,130],[x+15,130],[x+45,130]];const e=[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]];e.forEach(([a,b],i)=>{if(u*6<i)return;c.strokeStyle=col;c.beginPath();c.moveTo(n[a][0],n[a][1]);c.lineTo(n[b][0],n[b][1]);c.stroke()});n.forEach((p,i)=>{if(u*7<i)return;c.fillStyle=col;c.beginPath();c.arc(p[0],p[1],6,0,7);c.fill()});txt(c,nm,x,20,12,col,'center','700')};
+  tree(90,'#78a6d8','MAZAUD');tree(270,'#f0a830','LACOMBE');if(v>0){c.strokeStyle='#e86a8a';c.lineWidth=3;c.beginPath();c.moveTo(105,130);c.quadraticCurveTo(180,130+60*v,105+(150*v),130);c.stroke();c.lineWidth=1;if(v>=.99){c.fillStyle='#e86a8a';c.beginPath();c.arc(180,175,10,0,7);c.fill();txt(c,'mariage 1802',180,205,13,'#fff','center','700')}}},
+ (c,t)=>{const u=ease(t*1.3),v=Math.round(312*u);txt(c,String(v),20,60,44,'#fff','left','700','Georgia,serif');txt(c,'ancêtres trouvés sur 1 024',20,82,13,'#cfd8ea');
+  for(let i=0;i<128;i++){const on=i<v/8;c.fillStyle=on?'#f0a830':'#2a3550';c.fillRect(20+(i%32)*10,100+Math.floor(i/32)*12,8,9)}txt(c,`${Math.round(30*u)} %`,340,60,28,'#f0a830','right','700')},
+ (c,t)=>{const yr=1790+t*70;txt(c,'Jean MAZAUD',20,40,20,'#fff','left','700','Georgia,serif');txt(c,`${Math.floor(yr)} · ${Math.floor(yr-1790)} ans`,20,64,14,'#cfd8ea');c.fillStyle='#2a3550';c.fillRect(20,90,320,8);c.fillStyle='#f0a830';c.fillRect(20,90,320*t,8);
+  const E=[[1793,'la Terreur'],[1804,'Napoléon empereur'],[1812,'retraite de Russie'],[1816,'l’année sans été'],[1832,'choléra'],[1848,'IIe République'],[1854,'choléra'],[1870,'guerre franco-prussienne']];
+  c.fillStyle='#c0392b';c.fillRect(0,196,360,30);let x=360-((t*900)%1400);E.forEach(([y,n])=>{const s=`${y} · ${n}   ▪   `;txt(c,s,x,216,13,'#fff','left','700');c.font='700 13px system-ui';x+=c.measureText(s).width})}];
+let t0=performance.now();const D=8000;
+function loop(now){const t=red?.99:(((now-t0)%D+D)%D)/D;C.forEach((c,i)=>{c.fillStyle='#10131a';c.fillRect(0,0,W,H);draw[i](c,t)});if(!red)requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>

@@ -37,11 +37,14 @@
 
     const ICON = {courrier: '✉️', request: '🏛', gap: '🕳', reminder: '⏰', proof: '🔬', investigation: '🔎', visit: '🏛', trip_stop: '🚗', grave: '🪦', house: '🏠', budget: '💶', succ_act: '📜',
         transcription: '📜', act_transcription: '📜', digest: '📑', dna_match: '🧬', contact: '📇', family_paper: '🗂', recueil: '📚', recueil_page: '📚', media: '🖼', old_map: '🗺', place: '📍',
-        topic_sheet: '📒', person: '👤', service: '🏛', investigation_item: '🔎', tresor: '✨', cousinade: '🎉', colis: '📦'};
+        topic_sheet: '📒', person: '👤', service: '🏛', investigation_item: '🔎', tresor: '✨', cousinade: '🎉', colis: '📦',
+        museum: '🏛', crisis: '🦠', movement: '🌍', family_object: '🏺', family_memory: '📜', source: '📚', layout_doc: '📐', questionnaire: '💬', change: '🕘'};
     const NAME = {courrier: 'Courrier', request: 'Demande d’archives', gap: 'Lacune d’archives', reminder: 'Rappel', proof: 'Dossier de preuve', investigation: 'Enquête', visit: 'Visite aux archives',
         trip_stop: 'Étape de circuit', grave: 'Tombe', house: 'Maison', budget: 'Budget', succ_act: 'Acte de succession', transcription: 'Transcription d’acte', act_transcription: 'Acte transcrit',
         digest: 'Dépouillement', dna_match: 'Correspondance ADN', contact: 'Contact', family_paper: 'Papier de famille', recueil: 'Recueil', recueil_page: 'Page de recueil', media: 'Média',
-        old_map: 'Carte ancienne', place: 'Lieu', topic_sheet: 'Fiche thématique', person: 'Fiche', service: 'Service d’archives', investigation_item: 'Piste d’enquête', tresor: 'Trésor', cousinade: 'Cousinade', colis: 'Colis'};
+        old_map: 'Carte ancienne', place: 'Lieu', topic_sheet: 'Fiche thématique', person: 'Fiche', service: 'Service d’archives', investigation_item: 'Piste d’enquête', tresor: 'Trésor', cousinade: 'Cousinade', colis: 'Colis',
+        museum: 'Musée de famille', crisis: 'Épidémies, guerres, hivers', movement: 'Grands mouvements', family_object: 'Objet de famille', family_memory: 'Souvenir de famille', source: 'Source',
+        layout_doc: 'Livre de famille', questionnaire: 'Questions aux proches', change: 'Journal des modifications'};
     /** ce qu'on peut relier à la main depuis chaque sorte (« 🔗 Relier… ») — le serveur vérifie la même liste (LIO2_PAIRS) */
     const PAIRS = {courrier: ['request', 'gap', 'budget', 'dna_match'], request: ['courrier', 'reminder', 'gap', 'budget'], gap: ['request', 'courrier'], reminder: ['request', 'person'], proof: ['investigation'],
         investigation: ['proof', 'topic_sheet'], trip_stop: ['visit', 'grave', 'house'], visit: ['trip_stop', 'budget'], grave: ['trip_stop'], house: ['trip_stop'], budget: ['courrier', 'request', 'visit'],
@@ -56,6 +59,8 @@
         if (el) { const row = el.closest('tr, article, li, .card') || el; row.scrollIntoView({block: 'center', behavior: 'smooth'}); row.classList.add('lio2-focus'); setTimeout(() => row.classList.remove('lio2-focus'), 2400); return; }
         if (tries > 0) setTimeout(() => focusLater(sel, tries - 1), 120);
     }
+    /** la liste ouverte : on ouvre l'élément (son bouton ✎), puis on le montre */
+    function clickLater(sel, then, tries = 40) { const el = document.querySelector(sel); if (el) { el.click(); return focusLater(then); } if (tries > 0) setTimeout(() => clickLater(sel, then, tries - 1), 120); }
     const goList = (type, more = {}) => { closeDialogs(); Object.assign(S(), {listType: type}, more); A().setModule?.('listes'); };
     async function open(kind, id, x = {}) {
         id = Number(id) || 0; if (!id) return; if (id < 0) id = 0;
@@ -95,16 +100,26 @@
             case 'colis': closeDialogs(); return ext.colis?.openPage ? ext.colis.openPage() : null;
             case 'doubt': closeDialogs(); return ext.doutes?.open ? ext.doutes.open(Number(x.person_id) || 0) : null;
             case 'journal': return goList('research_journal');
+            // 4e lot (lib/liens_outils4.php)
+            case 'museum': closeDialogs(); return ext.openMuseum ? ext.openMuseum(id, Number(x.room) || 0) : null;
+            case 'crisis': return goList('historical_context');
+            case 'movement': return goList('grands_mouvements');
+            case 'family_object': goList('family_objects'); return clickLater(`#workspace [data-edit-object="${id}"]`, `[data-lio2-host="family_object:${id}"]`);
+            case 'family_memory': goList('family_memories'); return clickLater(`#workspace [data-edit-memory="${id}"]`, `[data-lio2-host="family_memory:${id}"]`);
+            case 'source': closeDialogs(); Object.assign(st, {listType: 'sources_list', currentSourceId: id}); return ext.openSource ? ext.openSource(id) : app.setModule?.('listes');
+            case 'layout_doc': closeDialogs(); return ext.openLayoutDoc ? ext.openLayoutDoc(id) : null;
+            case 'questionnaire': closeDialogs(); Object.assign(st, {qpEdit: {id}, listType: 'family_questions'}); return app.setModule?.('listes');
+            case 'change': closeDialogs(); Object.assign(st, {maintenanceTab: 'changes'}); return app.setModule?.('maintenance');
         }
     }
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-lio2-open]'); if (!b) return;
         e.preventDefault(); e.stopPropagation();
         const [k, id] = String(b.dataset.lio2Open).split(':');
-        open(k, Number(id) || (['doubt', 'journal'].includes(k) ? -1 : 0), {trip_id: b.dataset.lio2Trip, person_id: b.dataset.lio2Person, page: b.dataset.lio2Page, recueil: b.dataset.lio2Recueil, inv: b.dataset.lio2Inv, tkind: b.dataset.lio2Tkind})?.catch?.(err);
+        open(k, Number(id) || (['doubt', 'journal'].includes(k) ? -1 : 0), {trip_id: b.dataset.lio2Trip, person_id: b.dataset.lio2Person, page: b.dataset.lio2Page, recueil: b.dataset.lio2Recueil, inv: b.dataset.lio2Inv, tkind: b.dataset.lio2Tkind, room: b.dataset.lio2Room})?.catch?.(err);
     }, true);
 
-    const chip = (it, {unlink = true} = {}) => `<span class="lio2-chip"><button type="button" class="lio2-open" data-lio2-open="${esc(it.kind)}:${Number(it.id)}" data-lio2-trip="${Number(it.trip_id) || 0}" data-lio2-person="${Number(it.person_id) || 0}" data-lio2-page="${esc(it.page || '')}"${it.tkind ? ` data-lio2-tkind="${esc(it.tkind)}"` : ''} title="${esc(T(NAME[it.kind] || it.label || ''))}"><span aria-hidden="true">${ICON[it.kind] || '🔗'}</span> ${esc(it.title)}${it.page ? ` <small>${esc(T('p. {p}', {p: it.page}))}</small>` : ''}${it.sub ? ` <small class="lio2-sub">${esc(it.sub)}</small>` : ''} ↗</button>${unlink && it.link_id && !ro() ? `<button type="button" class="lio2-x" data-lio2-unlink="${Number(it.link_id)}" title="${esc(T('Délier'))}" aria-label="${esc(T('Délier'))}">×</button>` : ''}</span>`;
+    const chip = (it, {unlink = true} = {}) => `<span class="lio2-chip"><button type="button" class="lio2-open" data-lio2-open="${esc(it.kind)}:${Number(it.id)}" data-lio2-trip="${Number(it.trip_id) || 0}" data-lio2-person="${Number(it.person_id) || 0}" data-lio2-page="${esc(it.page || '')}"${it.room != null ? ` data-lio2-room="${Number(it.room) || 0}"` : ''}${it.tkind ? ` data-lio2-tkind="${esc(it.tkind)}"` : ''} title="${esc(T(NAME[it.kind] || it.label || ''))}"><span aria-hidden="true">${ICON[it.kind] || '🔗'}</span> ${esc(it.title)}${it.page ? ` <small>${esc(T('p. {p}', {p: it.page}))}</small>` : ''}${it.sub ? ` <small class="lio2-sub">${esc(it.sub)}</small>` : ''} ↗</button>${unlink && it.link_id && !ro() ? `<button type="button" class="lio2-x" data-lio2-unlink="${Number(it.link_id)}" title="${esc(T('Délier'))}" aria-label="${esc(T('Délier'))}">×</button>` : ''}</span>`;
 
     /* ═════════════ choisir une chose (« 🔗 Relier… », pièces d'un dossier, service, lieu, recueil) ═════════════ */
     function choose(kind, {title = '', sort = ''} = {}) {
@@ -242,15 +257,25 @@
             line('✨', info.tresors?.length === 1 ? T('Dans 1 trésor') : T('Dans {n} trésors', {n: info.tresors?.length || 0}), info.tresors);
             line('🏘', T('Voisins de recensement (même rue)'), info.neighbours);
             line('🔨', T('Même métier, même village, même époque'), info.same_job);
+            // 4e lot
+            const nMus = (info.museum || []).reduce((a, x) => a + (Number(x.n) || 0), 0);
+            line('🏛', nMus === 1 ? T('Au musée : 1 objet') : T('Au musée : {n} objets', {n: nMus}), info.museum);
+            line('📐', T('Dans le livre de famille'), info.books);
+            if (info.maybe_same?.length) { line('📦', T('Arrivée par un colis — peut-être la même personne que…'), info.maybe_same); extra.push(`<p class="ui-hint">${esc(T('Rien n’est fusionné : ouvre les deux fiches pour comparer.'))}</p>`); }
         }
         if (kind === 'place') line('🏛', T('Services d’archives de la commune'), info.services);
+        if (kind === 'place') { line('🦠', T('Épidémies, guerres, grands hivers du département'), info.crises); line('🌍', T('Grands mouvements'), info.movements); }
+        if (kind === 'investigation') line('✏️', T('Fiches changées pendant l’enquête (chronomètre)'), info.changed);
+        if (kind === 'family_object' || kind === 'family_memory') { line('🏠', T('Dans la maison'), info.houses); line('💬', T('Vient du questionnaire'), info.questionnaires); }
+        if (kind === 'source') line('🕘', T('Journal des modifications de cette source'), info.history);
+        if (kind === 'layout_doc' && info.people?.length) extra.push(`<details class="lio2-line lio2-fold"><summary>👤 ${esc(info.people.length === 1 ? T('1 fiche dans ce livre') : T('{n} fiches dans ce livre', {n: info.people.length}))}</summary>${info.people.map(x => chip(x, {unlink: false})).join('')}</details>`);
         if (kind === 'contact') { line('🎉', T('Cousinades'), info.cousinades); line('📦', T('Colis envoyés'), info.colis); }
         if (kind === 'request' && info.doubt) extra.push(`<div class="lio2-line"><b>❓ ${esc(T('Pour trancher le doute'))}</b> <span class="lio2-chip"><button type="button" class="lio2-open" data-lio2-open="doubt:0" data-lio2-person="${Number(info.doubt.person_id) || 0}">❓ ${esc(info.doubt.title)} ↗</button></span></div>`);
         if (kind === 'reminder' && info.journal) extra.push(`<div class="lio2-line"><b>🗓 ${esc(T('Vient du journal des recherches'))}</b> <span class="lio2-chip"><button type="button" class="lio2-open" data-lio2-open="journal:0">🗓 ${esc(info.journal.title)} ↗</button></span></div>`);
         if (kind === 'dna_match' && L.some(x => x.kind === 'contact')) extra.push(`<p class="ui-hint">🔒 ${esc(T('Personne vivante : sa fiche du répertoire reste confidentielle, jamais publiée.'))}</p>`);
         const acts = actionsOf(kind, id, info);
         const sv = serviceHtml(kind, id, info.service);
-        const quiet = ['person', 'place', 'reminder', 'budget', 'proof', 'investigation', 'topic_sheet'].includes(kind) || compact;
+        const quiet = ['person', 'place', 'reminder', 'budget', 'proof', 'investigation', 'topic_sheet', 'family_object', 'family_memory', 'source', 'layout_doc'].includes(kind) || compact;
         if (!L.length && !extra.length && !sv && (!acts.length || ro())) return '';
         if (['person', 'place'].includes(kind) && !L.length && !extra.length) return ''; // une fiche, un lieu : rien tant qu'il n'y a rien de relié (on relie depuis la fiche thématique)
         const chips = L.length ? `<div class="lio2-line">${quiet ? `<b>🔗 ${esc(T('Relié à'))}</b> ` : ''}${L.map(x => chip(x)).join('')}</div>` : '';
@@ -366,21 +391,34 @@
         box.innerHTML = `<div class="lio2-host" data-lio2-host="place:${pid}"></div>`;
         (v.querySelector('.h-village-grid') ? v.querySelector('.h-village-grid').after(box) : v.appendChild(box));
     }
-    /* ═════════════ 22 ❓ bandeau « n doutes ouverts ↗ » en haut de la fiche (lu dans « Tous les doutes ») ═════════════ */
-    const DOUBTS = new Map();
+    /* ═════════════ 22 ❓ « n doutes ouverts ↗ » : un bloc de la fiche (lu dans « Tous les doutes »)
+     *  Caché par défaut (app.js personBlockSettings : bloc jamais réglé = masqué). On l’affiche et on le place comme les autres blocs :
+     *  Réglages → Apparence → blocs de la fiche (afficher / masquer, ordre), ou « ＋ Ajouter un bloc » en bas de la fiche. ═════════════ */
+    const DOUBTS = new Map(), DBLOCK = 'doubts_open';
+    ext.personBlocks = ext.personBlocks || {};
+    ext.personBlocks[DBLOCK] = (index, detail) => {
+        const p = detail?.person; if (!p?.id || p.kind === 'animal' || !A().card) return '';
+        return A().card(index, T('❓ Doutes ouverts'), '', `<div class="lio2-doubts" data-lio2-doubts="${Number(p.id)}"><p class="muted">…</p></div>`, 'span-12');
+    };
+    (function registerDoubts() {
+        const app = A(), B = app.defaultPersonBlocks;
+        if (!Array.isArray(B)) { document.addEventListener('DOMContentLoaded', registerDoubts, {once: true}); return; }
+        if (!B.some(b => b[0] === DBLOCK)) { const i = B.findIndex(b => b[0] === 'identity'); B.splice(i < 0 ? 0 : i + 1, 0, [DBLOCK, '❓ Doutes ouverts']); }
+        if (app.defaultPersonBlockSpans) app.defaultPersonBlockSpans[DBLOCK] ||= '12';
+        window.LCNDA_SHEET_LAZY?.eager?.(DBLOCK); // une ligne : jamais mise en attente
+    })();
     async function doubtBanner() {
         const page = document.querySelector('#workspace .person-page'); if (!page) return;
-        const id = Number(S().currentPersonId) || 0; if (!id || page.querySelector(`[data-lio2-doubts="${id}"]`)) return;
-        page.querySelectorAll('[data-lio2-doubts]').forEach(x => x.remove());
-        const box = document.createElement('div'); box.className = 'lio2-doubts'; box.dataset.lio2Doubts = String(id); box.hidden = true;
-        const hero = page.querySelector('.person-hero'); if (hero) hero.after(box); else page.prepend(box);
+        const id = Number(S().currentPersonId) || 0, box = page.querySelector(`[data-lio2-doubts="${id}"]`);
+        if (!id || !box || box.dataset.lio2Done) return; box.dataset.lio2Done = '1';
         let n = DOUBTS.get(id);
         if (!n || n.at < Date.now() - 60000) {
-            try { const r = await A().api('compl', {op: 'doutes', person: id}); n = {c: (r.rows || []).filter(x => !x.seen).length, at: Date.now()}; DOUBTS.set(id, n); } catch (_) { return; }
+            try { const r = await A().api('compl', {op: 'doutes_person', person: id}); n = {c: Number(r.open) || 0, at: Date.now()}; DOUBTS.set(id, n); } catch (_) { box.innerHTML = ''; return; }
         }
-        if (!box.isConnected || !n.c) return;
-        box.hidden = false;
-        box.innerHTML = `<button type="button" class="lio2-doubts-btn" data-lio2-open="doubt:0" data-lio2-person="${id}" title="${esc(T('❓ Tous les doutes'))}">❓ ${esc(n.c === 1 ? T('1 doute ouvert') : T('{n} doutes ouverts', {n: n.c}))} ↗</button>`;
+        if (!box.isConnected) return;
+        box.innerHTML = n.c
+            ? `<button type="button" class="lio2-doubts-btn" data-lio2-open="doubt:0" data-lio2-person="${id}" title="${esc(T('❓ Tous les doutes'))}">❓ ${esc(n.c === 1 ? T('1 doute ouvert') : T('{n} doutes ouverts', {n: n.c}))} ↗</button>`
+            : `<p class="muted">${esc(T('✓ Aucun doute ouvert pour cette personne.'))}</p>`;
     }
     document.addEventListener('lcnda:lio2-changed', () => DOUBTS.clear());
     (ext.afterPerson = ext.afterPerson || []).push(() => { setTimeout(() => { hostPerson(); cites(); load(); doubtBanner(); }, 0); });
@@ -388,7 +426,7 @@
     let pending = 0;
     new MutationObserver(() => {
         if (pending) return;
-        pending = setTimeout(() => { pending = 0; try { hostTranscriber(); hostVillage(); } catch (_) {} load(); graves(); cites(); }, 60);
+        pending = setTimeout(() => { pending = 0; try { hostTranscriber(); hostVillage(); } catch (_) {} load(); graves(); cites(); doubtBanner(); }, 60);
     }).observe(document.documentElement, {childList: true, subtree: true});
 
     /* ═════════════ 25 ❓ doute → « 🏛 Demander l’acte qui trancherait » ; 27 🗓 journal → « ⏰ Refaire dans 6 mois » ═════════════ */

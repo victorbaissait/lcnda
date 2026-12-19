@@ -336,7 +336,7 @@
         d.querySelector('[data-sig-close]').addEventListener('click', () => closeDock(tool));
         st.dock = d; st.onClose = onClose; return d;
     }
-    function closeDock(tool, silent = false) { const st = stOf(tool); const fn = st.onClose; st.onClose = null; st.dock?.remove(); st.dock = null; st.mode = null; tool.el.classList.remove('sig-picking'); if (fn) fn(); if (!silent) redrawOver(tool); }
+    function closeDock(tool, silent = false) { const st = stOf(tool); const fn = st.onClose; st.onClose = null; st.dock?.remove(); st.dock = null; st.mode = null; st.clicks = false; tool.el.classList.remove('sig-picking'); if (fn) fn(); if (!silent) redrawOver(tool); }
     /** le calque d'aide par-dessus la carte (dessin en cours, règle, sélection, poignée du rideau) : refait après chaque dessin du moteur */
     function redrawOver(tool) {
         const svg = svgOf(tool); if (!svg) return; svg.querySelector('g.sig-over')?.remove();
@@ -380,7 +380,7 @@
             const xy = svgPt(tool, e); if (!xy) return;
             if (st.curtain && e.target.closest('[data-sig-curtain]')) { e.stopPropagation(); e.preventDefault(); st.dragCurtain = true; try { e.target.setPointerCapture?.(e.pointerId); } catch (_) {} return; }
             if (st.mode === 'pick') { st.down = [e.clientX, e.clientY, xy]; return; } // la table : un clic choisit, un glisser déplace la carte
-            if (!['draw', 'measure', 'georef'].includes(st.mode)) return;
+            if (!['draw', 'measure', 'georef'].includes(st.mode) && !(st.mode === 'q2' && st.clicks)) return; // st.clicks : les modes des autres outils (heritage-carte-libre-qgis2-ui.js)
             e.stopPropagation(); e.preventDefault();
             let ll = prOf(tool).inv(xy[0], xy[1]); if (st.snap) { const sn = snapTo(tool, xy); if (sn) ll = sn; }
             st.onMap?.(ll.map(v => Math.round(v * 1e7) / 1e7), e);
@@ -391,7 +391,7 @@
         tool.el.addEventListener('dblclick', e => { const st = stOf(tool); if (st.mode === 'draw' && e.target.closest('[data-cl-map]')) { e.stopPropagation(); e.preventDefault(); st.finish?.(); } }, true);
         tool.el.addEventListener('keydown', e => { const st = stOf(tool); if (!st.mode) return; if (e.key === 'Escape' && st.pts?.length) { e.stopPropagation(); e.preventDefault(); st.pts = []; st.update?.(); redrawOver(tool); } if (e.key === 'Enter' && st.mode === 'draw' && st.pts?.length) { e.preventDefault(); st.finish?.(); } }, true);
     }
-    const startMode = (tool, mode, extra = {}) => { const st = stOf(tool); Object.assign(st, {mode, pts: [], onMap: null, finish: null, update: null, snap: false, closed: false}, extra); tool.el.classList.add('sig-picking'); mapClicks(tool); redrawOver(tool); return st; };
+    const startMode = (tool, mode, extra = {}) => { const st = stOf(tool); Object.assign(st, {mode, pts: [], onMap: null, finish: null, update: null, snap: false, closed: false, clicks: false}, extra); tool.el.classList.add('sig-picking'); mapClicks(tool); redrawOver(tool); return st; };
 
     /* ═════════════ ✏ dessiner à la main : points, traits, zones, avec leurs champs ; aimantation ═════════════ */
     const DRAWN = 'sig-dessins';
@@ -412,7 +412,7 @@
         st.finish = () => {
             const need = st.geom === 'point' ? 1 : st.geom === 'trait' ? 2 : 3; if (st.pts.length < need) { info.textContent = T('Pose encore des sommets ({n} au moins).', {n: need}); return; }
             const g = st.geom === 'point' ? {type: 'Point', coordinates: st.pts[0]} : st.geom === 'trait' ? {type: 'LineString', coordinates: st.pts.slice()} : {type: 'Polygon', coordinates: [[...st.pts, st.pts[0]]]};
-            const s = tool.spec(); let L = s.layers.find(x => x.meta?.drawn);
+            const s = tool.spec(); let L = s.layers.find(x => x.meta?.drawn && x.id === tool.sel?.()) || s.layers.find(x => x.meta?.drawn); // le calque de dessin choisi d'abord (🖍 tracé d'une couleur à retoucher)
             if (!L) { L = layer('source', {id: uid(DRAWN), name: T('Mes dessins'), source: null, data: FC([]), style: {role: 'land', strokeWidth: 2, pointSize: 5, labels: true}, meta: {drawn: true}}); s.layers.push(L); }
             L.data = FC([...(L.data?.features || []), {type: 'Feature', geometry: g, properties: props()}]);
             st.pts = []; tool.set(s); info.textContent = T('✓ Forme ajoutée à « Mes dessins » (↶ pour la retirer).'); redrawOver(tool);
@@ -445,7 +445,8 @@
 
     /* ═════════════ 🧾 table des entités, ❓ sélection par question, colonnes calculées ═════════════ */
     /** colonnes calculées d'un calque (L.calc = [{name, expr}]) : ajoutées à chaque entité avant le reste (filtres, règles) */
-    function calcFilter(fc, L) {
+    function calcFilter(fc, L, ctx) {
+        if (ext.carteLibreQgis2?.joinFilter) fc = ext.carteLibreQgis2.joinFilter(fc, L, ctx); // 🏷 jointure par lieu : sa colonne d'abord (questions, couleurs, table)
         const calc = (Array.isArray(L.calc) ? L.calc : []).filter(c => c && c.name && c.expr); if (!calc.length) return fc;
         const cs = calc.map(c => { try { return {name: String(c.name), x: S().compile(c.expr)}; } catch (_) { return null; } }).filter(Boolean); if (!cs.length) return fc;
         return {...fc, features: fc.features.map((f, i) => { const p = {...(f.properties || {})}; cs.forEach(c => { try { p[c.name] = c.x.value({...f, properties: p}, i); } catch (_) { p[c.name] = null; } }); return {...f, properties: p}; })};
@@ -580,7 +581,7 @@
         const imgs = tool.spec().layers.filter(L => L.type === 'image' && L.style?.href);
         if (!imgs.length) { toast(T('Ajoute d’abord l’image de la vieille carte : « ＋ Calque ▾ » → « Image (vieille carte scannée…) ».')); return; }
         lid = lid || (imgs.some(L => L.id === tool.sel?.()) ? tool.sel() : imgs[imgs.length - 1].id);
-        const L0 = imgs.find(L => L.id === lid), href = L0.style.href;
+        const L0 = imgs.find(L => L.id === lid), href = L0.style.georef?.src || L0.style.href; // calée « souple » : les repères sont sur l'image d'origine (heritage-carte-libre-qgis2-ui.js)
         const d = dock(tool, T('🗺 Caler une vieille carte'), `<div class="clo-row"><label class="sig-inl">${esc(T('Image'))} <select data-sig-glay>${layerOpts(imgs, lid)}</select></label>
                 <label class="sig-inl">${esc(T('Transparence'))} <input type="range" min="10" max="100" step="5" value="${Math.round(num(L0.opacity, 1) * 100)}" data-sig-gop aria-label="${esc(T('Opacité de l’image'))}"></label></div>
             <div class="sig-gimg"><img src="${esc(href)}" alt="${esc(T('La vieille carte : clique un repère'))}" data-sig-gimg draggable="false"><svg class="sig-gmarks" data-sig-gmarks aria-hidden="true"></svg></div>
@@ -608,7 +609,7 @@
             if (b.dataset.sigGdel != null) { st.pairs.splice(Number(b.dataset.sigGdel), 1); st.waitMap = st.pairs.some(q => !Number.isFinite(q.lon)); draw(); }
             if (b.hasAttribute('data-sig-gclear')) { st.pairs = []; st.waitMap = false; draw(); }
             if (b.hasAttribute('data-sig-gok') && st.fit) { const [w, h] = nat(), ok = st.pairs.filter(q => Number.isFinite(q.lon)), s = tool.spec(), L = s.layers.find(x => x.id === lid); if (!L) return;
-                L.style = {...L.style, georef: {w, h, m: st.fit.m.map(v => +v.toPrecision(12)), rms: Math.round(st.fit.rms * 10) / 10, pts: ok.map(q => ({px: q.px, py: q.py, lon: q.lon, lat: q.lat}))}};
+                L.style = {...L.style, ...(L.style.georef?.src ? {href: L.style.georef.src} : {}), georef: {w, h, m: st.fit.m.map(v => +v.toPrecision(12)), rms: Math.round(st.fit.rms * 10) / 10, pts: ok.map(q => ({px: q.px, py: q.py, lon: q.lon, lat: q.lat}))}};
                 tool.set(s); toast(T('✓ Vieille carte calée (↶ pour revenir)')); closeDock(tool); } });
         d.querySelector('[data-sig-gop]').addEventListener('change', e => { const s = tool.spec(), L = s.layers.find(x => x.id === lid); if (!L) return; L.opacity = clamp(e.target.value, 10, 100) / 100; tool.set(s); });
         d.querySelector('[data-sig-glay]').addEventListener('change', e => openGeoref(tool, e.target.value));
@@ -803,7 +804,8 @@
         extra.forEach(fn => { try { fn(CL); } catch (e) { console.error(e); } });
         return true;
     }
-    const api = {openExtract, openCity, openContours, openDraw, openMeasure, openTable, analysis, openGeoref, openRelief, openCadastre, openCurtain, openViews, exportData, calcFilter, classRules, places, findPlaces, zoneGeom, addLayers, install, state: stOf, _extra: extra};
+    const api = {openExtract, openCity, openContours, openDraw, openMeasure, openTable, analysis, openGeoref, openRelief, openCadastre, openCurtain, openViews, exportData, calcFilter, classRules, places, findPlaces, zoneGeom, addLayers, install, state: stOf, _extra: extra,
+        dock, closeDock, startMode, redrawOver, fcOf, layerOpts, dataLayers, geomKinds};
     ext.carteLibreSigUi = api;
     if (!install()) { document.addEventListener('lcnda:carte-libre-ready', install, {once: true}); document.addEventListener('DOMContentLoaded', () => install()); }
 })();

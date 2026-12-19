@@ -694,6 +694,8 @@ function solidite_fragiles(PDO $pdo, array $q = []): array
     }
     usort($items, static fn($a, $b) => [$a['generation'], $a['sosa']] <=> [$b['generation'], $b['sosa']]);
     $items = array_slice($items, 0, 3000);
+    $only = (int) ($q['_only_person'] ?? 0);
+    if ($only) { $items = array_values(array_filter($items, static fn($it) => $it['parent_id'] === $only || $it['child_id'] === $only)); } // 🐘 bandeau de la fiche : après la même borne
     foreach ($items as &$it) {
         $people[$it['parent_id']] ??= preuve_person($pdo, $it['parent_id']);
         $people[$it['child_id']] ??= preuve_person($pdo, $it['child_id']);

@@ -119,7 +119,7 @@
         const out = [];
         (Array.isArray(spec.rows) ? spec.rows : []).slice(0, MAX_PTS).forEach(r => { if (!r || typeof r !== 'object') return; const lat = num(r.lat), lon = num(r.lon);
             if (String(r.lat ?? '').trim() === '' || String(r.lon ?? '').trim() === '' || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180 || (lat === 0 && lon === 0)) return;
-            out.push({lat, lon, name: str(r.name, 120), from: yr(r.from), to: yr(r.to)}); });
+            out.push({lat, lon, name: str(r.name, 120), from: yr(r.from), to: yr(r.to), prec: Number(r.prec) > 0 ? Math.min(50, Number(r.prec)) : 0}); }); // prec : 📍 rayon d'incertitude du lieu (km, lieux-precision.js)
         return out;
     }
     const famPl = spec => (Array.isArray(spec.famPl) ? spec.famPl : []).filter(p => Array.isArray(p) && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1]))).slice(0, 5000);
@@ -206,6 +206,17 @@
     }
     const nearList = (P, lon, lat, k) => P.map(p => ({p, d: hav(lon, lat, p.lon, p.lat)})).sort((a, b) => a.d - b.d).slice(0, k);
 
+    /* 📍 la précision des lieux (lieux-precision.js) : zones en pointillés, « à N km près », la liste de ceux qui ne sont pas des points */
+    function precZones(P, pr, w, h) {
+        const Z = P.filter(p => p.prec > 0); if (!Z.length) return '';
+        return '<g class="ld-prec">' + Z.slice(0, 3000).map(p => { const [x, y] = pr.p(p.lon, p.lat), [x1, y1] = pr.p(p.lon, p.lat + 1 / KMD), r = Math.max(4, p.prec * Math.hypot(x1 - x, y1 - y));
+            return Number.isFinite(x) && x > -r && y > -r && x < w + r && y < h + r ? `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="#2f6bff" fill-opacity=".12" stroke="#1b1b4b" stroke-width="1.2" stroke-dasharray="4 3"><title>${esc(p.name)} — ${esc(ext.lieuxPrecision?.nearText(p.prec) || '')}</title></circle>` : ''; }).join('') + '</g>';
+    }
+    const precNote = (P, mode) => { const m = Math.max(0, ...P.map(p => p.prec || 0)); return m > 0 && !mode ? ' ' + i18n('Distances {near} pour les lieux imprécis (en pointillés).', {near: ext.lieuxPrecision?.nearText(m) || ''}) : ''; };
+    function precListed(spec, fs) {
+        const L = (Array.isArray(spec.lprListed) ? spec.lprListed : []).map(x => str(x, 60)).filter(Boolean).slice(0, 12); if (!L.length) return '';
+        return `<text class="ld-prec-listed" x="4" y="${r1(clamp(fs * .6, 7, 11) + 3)}" font-size="${r2(clamp(fs * .6, 7, 11))}" fill="#ffffff" stroke="rgba(0,0,0,.6)" stroke-width="2" paint-order="stroke">${esc(i18n('Pas dessinés (connus seulement au département ou au pays) : {l}', {l: L.join(', ')}))}</text>`;
+    }
     function loindist(spec, W, fs) {
         const o = spec.o || {}, all = ptsOf(spec), Y = yearOfSpec(spec), P = Y === null ? all : all.filter(p => existsIn(p, Y));
         const ref = zoneRef(o); if (ref) { const w0 = GC.needBases(spec, W, [ref.baseId]); if (w0) return w0; }
@@ -232,7 +243,8 @@
         svg += '</g>';
         if (z) svg += `<path d="${clipD}" fill="none" stroke="#000000" stroke-width="1.2" fill-rule="evenodd"/>`;
         if (o.showPts !== false && P.length) { const s = P.length > 3000 ? 1 : clamp(w / 420, 1.2, 2.6); let d = ''; P.forEach(p => { const [x, y] = pr.p(p.lon, p.lat); if (Number.isFinite(x) && x >= -2 && y >= -2 && x <= w + 2 && y <= h + 2) d += `M${r1(x - s / 2)} ${r1(y - s / 2)}h${r2(s)}v${r2(s)}h${r2(-s)}z`; }); svg += `<path class="ld-pts" d="${d}" fill="${color(o.ptColor, '#cfd3ff')}" stroke="#1b1b4b" stroke-width=".25"/>`; }
-        svg += F.close + `<text x="${r1(w - 4)}" y="${r1(h - 4)}" font-size="${r2(clamp(fs * .62, 7, 12))}" text-anchor="end" fill="#ffffff" fill-opacity=".85" stroke="rgba(0,0,0,.6)" stroke-width="2" paint-order="stroke">${esc(GC.attrOf(F.base, F.ctx))}</text>`;
+        svg += precZones(P, pr, w, h); // 📍 un lieu connu seulement à la paroisse, à la commune… : sa zone d'incertitude en pointillés (lieux-precision.js)
+        svg += F.close + precListed(spec, fs) + `<text x="${r1(w - 4)}" y="${r1(h - 4)}" font-size="${r2(clamp(fs * .62, 7, 12))}" text-anchor="end" fill="#ffffff" fill-opacity=".85" stroke="rgba(0,0,0,.6)" stroke-width="2" paint-order="stroke">${esc(GC.attrOf(F.base, F.ctx))}</text>`;
         if (!P.length) svg += emptyMsg(w, h, fs, all.length ? 'Aucun lieu n’existait cette année-là.' : 'Choisis « Loin de quoi ? » dans « Depuis l’app ».');
         // ce qu'on montre autour : le classement, la loupe, la phrase, l'échelle, l'affiche
         const sep = Math.max(6, Math.round(Gd.cols * .09)), N = Math.round(clamp(num(o.hbTopN) || 5, 3, 10));
@@ -241,7 +253,7 @@
         const steps = parseSteps(o.hbSteps, mode ? [15, 30, 60] : [1, 5, 15]), sh = shares(Gc, steps), what = str(o.dsLabel, 80) || i18n('ces lieux');
         const pc = v => fmt(v >= 99.5 && v < 100 ? Math.floor(v * 10) / 10 : Math.round(v)), wd = t => (mode ? fmtMin(t) : fmtKm(t));
         const phrase = P.length && sh.n ? i18n('{p0} % de la zone est à moins de {t0} du plus proche ({what})', {p0: pc(sh.pct[0]), t0: wd(steps[0]), what}) + steps.slice(1).map((t, i) => i18n(', {p} % à moins de {t}', {p: pc(sh.pct[i + 1]), t: wd(t)})).join('') + '.'
-            + (items[0] ? ' ' + i18n('Le point le plus loin : {v}, {name}.', {v: fV(items[0].v), name: items[0].name}) : '') : '';
+            + (items[0] ? ' ' + i18n('Le point le plus loin : {v}, {name}.', {v: fV(items[0].v), name: items[0].name}) : '') + precNote(P, mode) : '';
         const scale = {h: clamp(fs * 2.6, 26, 40), svg: (x, y, sw, dark) => { const gid = F.uid + 'G', bw = Math.min(sw, 520), hgt = clamp(fs * .9, 8, 12), tc = dark ? '#aab0c0' : '#444444';
             let s = `<g class="ld-scale" data-ld-top="${r2(top)}"><defs><linearGradient id="${gid}">${Array.from({length: 11}, (_, i) => `<stop offset="${i * 10}%" stop-color="rgb(${ramp(st, i / 10).join(',')})"/>`).join('')}</linearGradient></defs><rect x="${r1(x)}" y="${r1(y)}" width="${r1(bw)}" height="${r1(hgt)}" fill="url(#${gid})" stroke="#333333" stroke-width=".8"/>`;
             [0, .2, .4, .6, .8, 1].forEach((t, i) => { s += T(x + bw * t, y + hgt + fs * .75, (mode ? fmtMin(top * t) : fmt(Math.round(top * t * 10) / 10)) + (i === 5 && !mode ? ' km' : ''), {size: clamp(fs * .72, 8, 11), anchor: i === 0 ? 'start' : i === 5 ? 'end' : 'middle', fill: tc}); });
@@ -252,7 +264,7 @@
         const sub = i18n('{how} de chaque point au plus proche des {n} lieux ({what}){year}.', {how: howW, n: fmt(P.length), what, year: Y !== null ? ' ' + i18n('existant en {y}', {y: String(Y)}) : ''});
         const kpx = (lon, lat) => { const [x0, y0] = pr.p(lon, lat), [x1, y1] = pr.p(lon, lat + 1 / KMD); return Math.hypot(x1 - x0, y1 - y0); };
         const res = {h, svg, geo: F.geo};
-        HB.register(F.uid, {pr, w, h, info: (lon, lat) => { const v = exact(lon, lat), nn = nearList(P, lon, lat, 1)[0]; return {title: nameAt(spec, lon, lat, P), lines: [Number.isFinite(v) ? i18n('{v} du plus proche : {name}', {v: fV(v), name: nn?.p.name || '—'}) : i18n('Hors de la zone calculée.')]}; }});
+        HB.register(F.uid, {pr, w, h, info: (lon, lat) => { const v = exact(lon, lat), nn = nearList(P, lon, lat, 1)[0]; return {title: nameAt(spec, lon, lat, P), lines: [Number.isFinite(v) ? i18n('{v} du plus proche : {name}', {v: fV(v), name: nn?.p.name || '—'}) + (!mode && nn?.p.prec > 0 ? ` (${ext.lieuxPrecision?.nearText(nn.p.prec) || ''})` : '') : i18n('Hors de la zone calculée.')]}; }});
         const out = HB.decorate({spec, fs, res, items, fmtV: fV, rankTitle: i18n('Les {n} coins les plus loin', {n: String(N)}), phrase, scale, sources: srcs, defs: DEFS,
             title: i18n('Le plus loin que l’on puisse être : {what}', {what}), sub,
             near: tg => nearList(P, tg.lon, tg.lat, 6).map(x => { const [px, py] = pr.p(x.p.lon, x.p.lat); return {x: px, y: py, name: x.p.name || '—'}; }),
@@ -303,8 +315,11 @@
         const r = await A().api('cartes_plus7', {what: 'events', ev: q.ev || 'births,marriages,deaths,residences', pop: q.pop || 'all', root: startId()}); if (r.error) throw new Error(r.error);
         const by = new Map();
         (r.rows || []).forEach(([, plc, d]) => { const p = r.places?.[plc]; if (!p || !Number.isFinite(Number(p[2])) || !Number.isFinite(Number(p[3]))) return; const y = yearOf(d), e = by.get(plc) || {name: String(p[0] || ''), lat: Number(p[2]), lon: Number(p[3]), from: null, n: 0}; e.n++; if (y !== null) e.from = e.from === null ? y : Math.min(e.from, y); by.set(plc, e); });
-        return [...by.values()].map(e => ({name: e.name, lat: e.lat, lon: e.lon, from: e.from ?? '', to: ''}));
+        const LP = ext.lieuxPrecision, lv = LP ? await LP.levels([...by.keys()].map(Number)).catch(() => new Map()) : new Map(); // 📍 précision enregistrée : zone (km) ; département / pays : pas un point
+        const out = []; by.forEach((e, plc) => { const l = lv.get(Number(plc)) || ''; if (LP?.isListed(l)) { famRows.listed.push(e.name); return; } out.push({name: e.name, lat: e.lat, lon: e.lon, from: e.from ?? '', to: '', ...(LP?.isZone(l) ? {prec: LP.radiusKm(l)} : {})}); });
+        return out;
     }
+    famRows.listed = [];
     async function personRows(pid) {
         const r = await A().api('cartes_plus9', {what: 'life', root: pid}); if (r.error) throw new Error(r.error);
         const by = new Map(); (r.steps || []).forEach(([, , y, , plc]) => { const p = r.places?.[plc]; if (!p || !Number.isFinite(Number(p[1])) || !Number.isFinite(Number(p[2])) || p[1] === null) return; const e = by.get(plc) || {name: String(p[0] || ''), lat: Number(p[1]), lon: Number(p[2]), from: null}; if (y) e.from = e.from === null ? y : Math.min(e.from, y); by.set(plc, e); });
@@ -333,14 +348,14 @@
     }
     /** une source → {rows, label, srcs} */
     async function loadSource(src) {
-        let rows = [], label = '', srcs = [];
-        if (src.kind === 'fam') { rows = await famRows(src); const evs = String(src.ev || '').split(',').filter(Boolean); label = evs.length === 1 ? i18n((EVS.find(e => e[0] === evs[0]) || EVS[0])[1]) + ' ' + i18n('de la famille') : i18n('Lieux de la famille'); srcs = [{label: i18n('ta généalogie (LCNDA)'), url: ''}]; }
+        let rows = [], label = '', srcs = [], listed = [];
+        if (src.kind === 'fam') { famRows.listed = []; rows = await famRows(src); listed = famRows.listed.slice(0, 40); const evs = String(src.ev || '').split(',').filter(Boolean); label = evs.length === 1 ? i18n((EVS.find(e => e[0] === evs[0]) || EVS[0])[1]) + ' ' + i18n('de la famille') : i18n('Lieux de la famille'); srcs = [{label: i18n('ta généalogie (LCNDA)'), url: ''}]; }
         else if (src.kind === 'pers') { const r = await personRows(src.pid); rows = r.rows; label = i18n('les lieux de {name}', {name: r.name}); srcs = [{label: i18n('ta généalogie (LCNDA)'), url: ''}]; }
         else if (src.kind === 'list') { const d = geoLists().find(x => x.id === src.id); if (!d) throw new Error(i18n('Cette liste n’existe plus.'));
             const st = await (E().installState ? E().installState(d) : {ok: true}); if (st.err) throw new Error(st.err); if (!st.ok) throw new Error(i18n('« {name} » n’est pas installée : installe-la d’abord (📦).', {name: i18n(d.label)}));
             rows = await listRows(d); label = i18n(d.label); srcs = [{label: `${i18n(d.label)}${d.source ? ' — ' + d.source : ''}`, url: d.sourceUrl || ''}]; }
         else if (src.kind === 'basket') { const r = await basketRows(src.id); rows = r.rows; label = i18n('le panier « {name} »', {name: r.name}); srcs = [{label: i18n('ta généalogie (LCNDA)'), url: ''}]; }
-        return {rows: rows.filter(r => Number.isFinite(r.lat) && Number.isFinite(r.lon)).slice(0, MAX_PTS), label, srcs};
+        return {rows: rows.filter(r => Number.isFinite(r.lat) && Number.isFinite(r.lon)).slice(0, MAX_PTS), label, srcs, listed};
     }
 
     const fromApp = {
@@ -375,7 +390,7 @@
                 else { const id = Number(box.querySelector('[data-ld-basket]')?.value) || 0; if (!id) throw new Error(i18n('Choisis d’abord un panier.')); src = {kind, id}; }
                 const [r, fc] = await Promise.all([loadSource(src), famContext()]);
                 if (!r.rows.length) throw new Error(i18n('Aucun lieu avec une position pour ce choix.'));
-                const s = io.spec(); s.rows = r.rows; s.srcs = r.srcs; s.famPl = fc.famPl; s.famBox = fc.famBox;
+                const s = io.spec(); s.rows = r.rows; s.srcs = r.srcs; s.famPl = fc.famPl; s.famBox = fc.famBox; s.lprListed = r.listed || []; // 📍 pas dessinés (département, pays)
                 s.o = {...(s.o || {}), ds: `${src.kind}:${src.id || src.pid || src.pop || ''}`, dsLabel: r.label, year: '', hbLoupeAt: '', hbPins: []};
                 io.apply(s); return pl(r.rows.length, 'lieu', 'lieux');
             });
@@ -432,7 +447,7 @@
         if (document.head) put(); else document.addEventListener?.('DOMContentLoaded', put);
     }
     // les outils du dessin, repris par les cartes complexes (heritage-diagram-cartes-plus10.js) : fond, zone, toile, relief, couleurs
-    const kit = {frame, maskOf, rasterHref, rasterRects, ringsPath, zoneRef, zoneObj, zoneBox, padBox, bboxOf, inFrance, groupsZone, reliefState, reliefFor, reliefKey, RELIEF, stopsOf, hexRgb, nameAt, famContext, fmtKm, fmtMin, listRows, E};
+    const kit = {precZones, precNote, precListed, frame, maskOf, rasterHref, rasterRects, ringsPath, zoneRef, zoneObj, zoneBox, padBox, bboxOf, inFrance, groupsZone, reliefState, reliefFor, reliefKey, RELIEF, stopsOf, hexRgb, nameAt, famContext, fmtKm, fmtMin, listRows, E};
     // « Graphique » : des points de départ tout prêts dans « Depuis l'app » (heritage-diagram-graphique.js), comme les autres cartes
     const PRESETS = [['Loin des lieux de toute ma base', {'[data-ld-kind]': ['fam'], '[data-cq="pop"]': 'all'}], ['Loin des lieux de mes ancêtres', {'[data-ld-kind]': ['fam'], '[data-cq="pop"]': 'anc'}],
         ['Loin des naissances de mes ancêtres', {'[data-ld-kind]': ['fam'], '[data-cq="pop"]': 'anc', '[data-cq="ev"]': ['births']}],

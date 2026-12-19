@@ -444,7 +444,7 @@
     async function renderView(ws, d, crumb) {
         const s = await I().resolveLive(I().specOf(d)), fid = followId(d);
         ws.innerHTML = `<section class="page dgo-page" data-dgo-page="view"><header class="page-header" data-bar-key="diagramme"><div>${crumb}<h2>${esc(d.name)}</h2>${fid ? `<p>${esc(T('📈 Ce diagramme montre un de tes graphiques : il se modifie dans l’Éditeur de graphiques.'))}</p>` : ''}</div>
-            <div class="page-actions"><button type="button" class="button secondary" data-dgo-nav="all">${esc(T('← Mes diagrammes'))}</button><button type="button" class="button secondary" data-dgo-export="${d.id}">⤓ ${esc(T('Exporter'))}</button>${fid && !kiosk() ? `<button type="button" class="button" data-dgo-editgraph="${esc(fid)}">↗ ${esc(T('Ouvrir dans l’Éditeur de graphiques'))}</button>` : ''}</div></header>
+            <div class="page-actions"><button type="button" class="button secondary" data-dgo-nav="all">${esc(T('← Mes diagrammes'))}</button><button type="button" class="button secondary" data-dgo-export="${d.id}">⤓ ${esc(T('Exporter'))}</button>${!fid && ext.diagramRecit && d.spec?.story?.steps?.length ? `<button type="button" class="button secondary" data-dgr-open="${d.id}">📖 ${esc(T('Lire le récit défilant'))}</button>` : ''}${fid && !kiosk() ? `<button type="button" class="button" data-dgo-editgraph="${esc(fid)}">↗ ${esc(T('Ouvrir dans l’Éditeur de graphiques'))}</button>` : ''}</div></header>
             ${kioskLine()}<div class="card h-dg-big"><div class="h-dg-svg" data-dgo-svg>${I().drawSpec(s)}</div></div><p class="dgo-usedline">${usedHtml(d)}</p></section>`;
         ext.diagramPerso?.mount?.(ws.querySelector('[data-dgo-svg]'), s);
     }
@@ -613,6 +613,7 @@
         if (!ro) items.push({icon: '⧉', label: T('Dupliquer'), run: run(() => duplicate(d))}, {icon: '✎', label: T('Renommer'), run: run(() => rename(d))},
             {icon: '📁', label: T('Déplacer dans un dossier…'), help: folderOf(d) ? fById(folderOf(d))?.name : T('sans dossier'), run: () => folderPick(btn, [d.id])}, '-');
         items.push({icon: '⤓', label: T('Exporter'), help: 'PNG · SVG · PDF', run: () => I().exportDialog(d.name, () => I().specOf(d))});
+        if (ext.diagramRecit?.menuItems) items.push(...ext.diagramRecit.menuItems(d)); // 📖 récit défilant (heritage-diagram-recit.js) ; en consultation : le lire seulement
         if (!ro && !d.spec?.live && ext.diagDiff) items.push({icon: '🔀', label: T('Comparer avec une autre version'), help: T('Avant / après'), run: () => ext.diagDiff.open(d)}); // 🔀 💡 idées par onglet (heritage-idees36-c.js)
         if (!ro) {
             if (ext.sendTo) items.push({icon: '📤', label: T('Envoyer vers…'), help: T('Studio, Présentation'), run: run(async () => ext.sendTo('image', {blob: await pngBlob(d)}, {anchor: btn, title: d.name}))});
@@ -639,7 +640,7 @@
         const zipOf = async fmt => {
             const SH = window.LCNDA_SHEET, files = [], used = new Set();
             for (const d of list) { let base = A().safeExportFilename ? A().safeExportFilename(d.name, 'diagramme') : 'diagramme'; let n = base, k = 2; while (used.has(n)) n = `${base}-${k++}`; used.add(n);
-                if (fmt === 'svg') files.push({name: n + '.svg', data: I().drawSpec(await shareSpec(d))}); else files.push({name: n + '.png', data: new Uint8Array(await (await pngBlob(d)).arrayBuffer()), store: true}); }
+                if (fmt === 'svg') files.push({name: n + '.svg', data: I().drawSpec(await shareSpec(d), {exp: true})}); else files.push({name: n + '.png', data: new Uint8Array(await (await pngBlob(d)).arrayBuffer()), store: true}); }
             if (!SH?.makeZip) { files.forEach(f => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.data], {type: fmt === 'svg' ? 'image/svg+xml' : 'image/png'})); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }); return; }
             const blob = await SH.makeZip(files), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `diagrammes-${new Date().toISOString().slice(0, 10)}.zip`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
             toast(T('⤓ {n} diagrammes exportés (sans les personnes vivantes)', {n: list.length}));

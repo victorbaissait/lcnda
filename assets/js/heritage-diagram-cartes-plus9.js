@@ -641,21 +641,10 @@
         }
         // le profil d'altitude : distance en bas, altitude à gauche, mêmes couleurs
         const withEle = TR.filter(t => !t.life && t.segs.some(s => s.some(p => p[2] !== null)));
-        if (withEle.length && o.profile !== false) {
+        if (withEle.length && o.profile !== false && ext.profilAltitude?.svg) { // le dessin du profil : commun avec 📈 Profil du relief de la Carte à dessiner (heritage-profil-altitude.js, chargé avant ; absent → pas de profil, jamais d’erreur)
             const ph = clamp(w * .2, 90, 220), pad = fs * 3, x0 = pad, pw = w - pad - fs, y0 = H + fs * 2.2, prof = withEle.map(t => { let acc = 0; const out = []; t.segs.forEach((s, j) => s.forEach((p, i) => { if (i) acc += hav(s[i - 1], p); out.push({d: acc, e: p[2], v: by ? VAL[TR.indexOf(t)]?.[j]?.[i] : null}); })); return {t, out}; });
-            const all = prof.flatMap(p => p.out.map(x => x.e)).filter(Number.isFinite), eLo = Math.min(...all), eHi = Math.max(...all), dMax = Math.max(...prof.map(p => p.out[p.out.length - 1]?.d || 0)) || 1;
-            const es = niceStep(Math.max(10, eHi - eLo), 4), yLo = Math.floor(eLo / es) * es, yHi = Math.max(yLo + es, Math.ceil(eHi / es) * es), X = d => x0 + d / dMax * pw, Y = e => y0 + ph - (e - yLo) / (yHi - yLo) * ph;
-            svg += `<g data-p9-profile="${withEle.length}">${T(0, y0 - fs * 1.1, i18n('Profil d’altitude'), {size: fs * .85, weight: 700})}<rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(pw)}" height="${r1(ph)}" fill="#f6f7f9" stroke="#c8cdd3" stroke-width=".6"/>`;
-            for (let e = yLo; e <= yHi + 1e-9; e += es) svg += `<line x1="${r1(x0)}" x2="${r1(x0 + pw)}" y1="${r1(Y(e))}" y2="${r1(Y(e))}" stroke="#dde1e6" stroke-width=".6"/>${T(x0 - 4, Y(e), `${fmt(e)} m`, {size: fs * .62, anchor: 'end', fill: '#555'})}`;
-            const ds = niceStep(dMax, 6); for (let d = 0; d <= dMax + 1e-9; d += ds) svg += `<line x1="${r1(X(d))}" x2="${r1(X(d))}" y1="${r1(y0 + ph)}" y2="${r1(y0 + ph + 3)}" stroke="#888"/>${T(X(d), y0 + ph + fs * .8, `${fmt(d)} km`, {size: fs * .62, anchor: 'middle', fill: '#555'})}`;
-            prof.forEach(({t, out}) => {
-                const pts = out.filter(x => Number.isFinite(x.e)); if (pts.length < 2) return;
-                svg += `<path d="M${r1(X(pts[0].d))},${r1(y0 + ph)}${pts.map(x => `L${r1(X(x.d))},${r1(Y(x.e))}`).join('')}L${r1(X(pts[pts.length - 1].d))},${r1(y0 + ph)}Z" fill="${t.color}" fill-opacity=".14"/>`;
-                let run = '', cur = null; const flush = () => { if (run) svg += `<path data-p9-prof="${t.i}" d="${run}" fill="none" stroke="${cur}" stroke-width="${r2(clamp(lw * .7, 1.2, 3))}" stroke-linejoin="round"/>`; };
-                pts.forEach((x, i) => { const c = colAt(t, x.v), q = `${r1(X(x.d))},${r1(Y(x.e))}`; if (c !== cur) { if (run) { run += 'L' + q; flush(); } cur = c; run = 'M' + q; } else run += (i ? 'L' : 'M') + q; }); flush();
-            });
-            if (CUT) prof.forEach(({t}) => { const c = CUT[TR.indexOf(t)]; if (!c) return; const x = X(Math.min(dMax, c.km)); svg += `<line data-p9-pcursor="${t.i}" x1="${r1(x)}" x2="${r1(x)}" y1="${r1(y0)}" y2="${r1(y0 + ph)}" stroke="${t.color}" stroke-width="1.6" stroke-dasharray="3 2"/>`; });
-            svg += '</g>'; H = y0 + ph + fs * 1.6;
+            svg += ext.profilAltitude.svg(prof, {x0, y0, pw, ph, fs, lw, text: T, title: i18n('Profil d’altitude'), fmt, colAt, r1, r2, clamp, cursor: CUT ? t => CUT[TR.indexOf(t)]?.km ?? null : null});
+            H = y0 + ph + fs * 1.6;
         }
         // les chiffres de chaque parcours
         const lines = [];

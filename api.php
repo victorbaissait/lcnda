@@ -733,6 +733,8 @@ try {
     if ($isWrite && in_array($action, ['pm_cache_clear', 'pm_cache_restore'], true)) { require_once __DIR__ . '/lib/pays_memoire.php'; try { json_response(pm_api_post($pdo, (string) $action, $payload)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 502); } } // 🏡 Pays et mémoire (lib/pays_memoire.php) : réponses gardées
     if ($isWrite && preg_match('/^lp_(dl|pack)_/', (string) $action)) { require_once __DIR__ . '/lib/lieux_patrimoine.php'; try { json_response(lp_api_post((string) $action, $payload)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } } // 🏘️⛪ Lieux-dits et patrimoine : installer / retirer un pack (lib/lieux_patrimoine.php)
     if ($isWrite && str_starts_with((string) $action, 'lieux_')) { require_once __DIR__ . '/lib/lieux_a_placer.php'; } // 📍 Lieux à placer (écritures dans handle_write)
+    if ($isWrite && str_starts_with((string) $action, 'lieux_precision_')) { require_once __DIR__ . '/lib/lieux_precision.php'; } // 📍 Précision d'un lieu, 🔎 vieille carte (écritures dans handle_write)
+    if (!$isWrite && in_array($action, ['lieux_precision', 'lieux_homonymes'], true)) { require_once __DIR__ . '/lib/lieux_precision.php'; lpr_api_get($pdo, (string) $action, $_GET); } // 📍 précision des lieux ; 📍 Quel « Saint-Martin » ? (lib/lieux_precision.php ; un GET n'écrit rien)
     if ($isWrite && !in_array($action, $uploadActions, true)) {
         handle_write($pdo, $action, $payload);
     }
@@ -946,6 +948,7 @@ try {
         'diagram_adn_numbers' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_adn_chiffres.php'; json_response(diagram_adn_numbers($pdo, $_GET)); })(), // 📊 diagrammes ADN et Chiffres (mobilité, mois, âges moyens) : lib/diagram_adn_chiffres.php
         'diagram_lot17' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_lot17.php'; json_response(diagram_lot17_data($pdo, $_GET)); })(), // 📊 lot 17 : vivants et fiches confidentielles, sources (UpSet), contradictions, visages, tailles des conscrits, successions (lib/diagram_lot17.php) ; lot 17 ter : dates, maisonnées, terres, dots, carrières, familles recomposées, météo des naissances (lib/diagram_lot17ter.php)
         'diagram_nouveaux2' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_nouveaux2.php'; json_response(diagram_nouveaux2_data($pdo, $_GET)); })(), // 📊 impasses, types de sources par génération, progression, correspondances ADN, infographie d'une vie (lib/diagram_nouveaux2.php)
+        'diagram_tableau' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_tableau.php'; json_response(diagram_tableau_data($pdo, $_GET)); })(), // 📊 cercle en alvéoles, spirale au jour/à l'heure, classement strié, forme et chute, affiche de données (lib/diagram_tableau.php) — lecture seule
         'diagram_app_count' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_appcount.php'; json_response(diagram_app_count($pdo, $_GET)); })(), // 📊 « Depuis l'app → Graphique » : compter dans ma base, avec les options communes (lib/diagram_appcount.php, lib/diagram_options.php)
         'person_names' => json_response(person_names($pdo)),
         'picker_search' => json_response(picker_search($pdo, $_GET)),
@@ -1108,7 +1111,11 @@ try {
         'cartes_plus8' => (static function () use ($pdo) { require_once __DIR__ . '/lib/cartes_plus8.php'; try { json_response(cp8_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺️ vague 8 : précision des lieux, variantes d'un nom, archives disponibles, documents et photos, carte en 3D, flux animés (lib/cartes_plus8.php)
         'cartes_plus7' => (static function () use ($pdo) { require_once __DIR__ . '/lib/cartes_plus7.php'; try { json_response(cp7_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺️ vague 7 : semis de points, courbes de niveau, surface lissée, petits graphiques, trois chiffres, zones d'influence, plus présent qu'attendu (lib/cartes_plus7.php)
         'cartes_plus9' => (static function () use ($pdo) { require_once __DIR__ . '/lib/cartes_plus9.php'; try { json_response(cp9_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺️ vague 9 : carte aux drapeaux, parcours GPS (lib/cartes_plus9.php)
+        'carte_voyage' => (static function () use ($pdo) { require_once __DIR__ . '/lib/carte_voyage.php'; try { json_response(cv_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🧭 Carte de voyage : les trajets d'une ou deux personnes, les lieux d'une tournée (lecture seule, sans vivant ni fiche confidentielle)
         'cartes_plus10' => (static function () use ($pdo) { require_once __DIR__ . '/lib/cartes_plus10.php'; try { json_response(cp10_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺️ vague 10 : cartes complexes (lib/cartes_plus10.php)
+        'anim_cartes' => (static function () use ($pdo) { require_once __DIR__ . '/lib/anim_cartes.php'; try { json_response(acm_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🎞 trois cartes animées : traînées, foyers, carte → barre (lib/anim_cartes.php)
+        'as12_data', 'as12_ver' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/anim_scenes12.php'; try { json_response($action === 'as12_ver' ? as12_ver($pdo) : as12_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🎞 douze scènes du Studio d'animation : éventail, vies, points, flux, nom, calendrier, acte, lettre, zoom, deux familles, chiffres, bandeau (lib/anim_scenes12.php)
+        'as16_data', 'as16_pick' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/anim_scenes16.php'; try { json_response($action === 'as16_pick' ? as16_pick($pdo, $_GET) : as16_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🎞 32 scènes du Studio d’animation (lib/anim_scenes16.php : lecture seule, sans vivants)
         'quick_search' => json_response(quick_search_data($pdo, safe_text($_GET['q'] ?? ''))),
         'tout_chercher', 'tout_chercher_explain', 'tout_chercher_choices', 'tout_chercher_ver', 'tout_chercher_suggest', 'tout_chercher_data_build', 'tout_chercher_data_fed' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/tout_chercher.php'; // 🔎 Recherche › Tout chercher (++ : index, version des données, propositions, 🧰 Données)
             json_response(match ($action) { 'tout_chercher' => tc_search_data($pdo, $_GET), 'tout_chercher_explain' => tc_explain_data($pdo, $_GET), 'tout_chercher_ver' => tc_ver_data($pdo),
@@ -1400,7 +1407,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-diagram-zoom-modeles', // ☆ Mes modèles de zoom des cartes colorées (heritage-diagram-cartes.js)
         'genealogie-diagram-grilles', // 🔲 Carte en grille : « Ma propre grille » (heritage-diagram-cartes-plus3.js)
         'genealogie-diagram-ensembles', // ⭐ Favoris et ensembles de la galerie des diagrammes, ordre et onglets (heritage-diagram-ensembles.js)
-        'genealogie-diagram-perso-rangement', // ⚙️ Personnaliser des diagrammes : ce que règle chaque section, pour le ● et « ↺ Remettre cette section » (assets/js/heritage-diagram-perso-rangement.js)
+        'genealogie-diagram-perso-rangement', // ⚙️ Personnaliser des diagrammes : ce que règle chaque section (● et « ↺ Remettre cette section »), et « ✎ Ranger la liste » : l’ordre, les ★ favoris, les sections masquées, pour tous ou par sorte (assets/js/heritage-diagram-perso-rangement.js)
         'genealogie-diagram-mesures', // 💾 « Ce qu’on compte » : mes données enregistrées (mesure, critères, séries, calculs ; heritage-diagram-options.js)
         'genealogie-dashboard-blocks',
         'genealogie-animal-blocks', // 🗂 blocs et sections des fiches des animaux
@@ -11268,6 +11275,9 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'lieux_place' => lap_place($pdo,$data), // 📍 Lieux à placer : un lieu ou un lot (lib/lieux_a_placer.php)
             'lieux_undo' => lap_undo($pdo,$data), // 📍 ↶ Annuler : les anciennes valeurs
             'lieux_online' => lap_online($pdo,$data), // 📍 🌐 seulement sur demande, lieu par lieu : le nom du lieu seul
+            'lieux_precision_set' => lpr_set($pdo,$data), // 📍 précision d'un lieu (lib/lieux_precision.php)
+            'lieux_precision_place' => lpr_place($pdo,$data), // 🔎 « Utiliser cet endroit » (vieille carte calée) : un lieu sans position
+            'lieux_precision_undo' => lpr_undo($pdo,$data), // ↶ Annuler
             'save_resistance' => save_resistance($pdo,$data),
             'clear_resistance' => clear_resistance($pdo,$data),
             'save_voter_cards' => save_voter_cards($pdo,$data),

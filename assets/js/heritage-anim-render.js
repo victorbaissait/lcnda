@@ -47,6 +47,9 @@
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const lerp = (a, b, k) => a + (b - a) * k;
     const num = v => (v === null || v === undefined || v === '' ? NaN : Number(v));
+    /** 🧩 les sortes de scènes ajoutées par d'autres fichiers (ext.animSceneTypes[type] = {prepare, draw, over, elements, animParams, dated, ownTitle…} ;
+     *  ex. heritage-anim-cartes.js : traînées lumineuses, la famille s'installe, de la carte à la barre) */
+    const XT = type => { const x = ext.animSceneTypes?.[type]; return x && typeof x === 'object' ? x : null; };
 
     /* ═════ formats ═════ */
     const FORMATS = {'16:9': [16, 9], '1:1': [1, 1], '9:16': [9, 16], '4:3': [4, 3]};
@@ -240,6 +243,7 @@
             if (scene.type === 'pyramid') { st.P = pyramidData(st.D, scene); fillRange(scene, st.P); }
             if (scene.type === 'line') { st.L = lineData(st.D, scene); fillRange(scene, st.L); }
             if (scene.type === 'tree') st.F = fanData(st.D, scene.root, scene.gens);
+            if (XT(scene.type)?.prepare) await XT(scene.type).prepare(scene, st, W, H, {onStep});
             if (scene.type === 'borders') { onStep?.(T('Lecture des frontières…')); try { st.geo = await ext.frontieres?.ready(); } catch (_) { st.geo = null; } scene._from = 1760; scene._to = 1925; }
             st.pics = new Map(); for (const pc of scene.pics || []) st.pics.set(mid(pc.media), await mediaImg(pc.media));
             return st;
@@ -267,6 +271,12 @@
     function animParamsOf(spec) {
         const L = ext.diagramRender?.KINDS?.[spec?.kind]?.animParams;
         return Array.isArray(L) ? L.map(normParam).filter(Boolean) : [];
+    }
+    /** les réglages qui bougent d'une scène : ceux de son diagramme, ou ceux que déclare sa sorte ajoutée (XT) — la valeur de départ : celle de la scène */
+    function sceneParamsOf(s) {
+        if (s?.type === 'diagram') return s.spec ? animParamsOf(s.spec) : [];
+        const L = XT(s?.type)?.animParams;
+        return Array.isArray(L) ? L.map(q => normParam({...q, get: () => num(s[q.key])})).filter(Boolean) : [];
     }
     /** la valeur des points ◆ keys = [{t, v, e}] à l'avancement p (0..1) ; def sans point */
     function paramAt(keys, p, def = 0) {
@@ -670,6 +680,8 @@
         const out = [], add = (key, d, extra = {}) => out.push({key, ...d, ...extra});
         if (s.type === 'title') { add('heading', EL_CANVAS.heading); add('subtitle', EL_CANVAS.subtitle); add('caption', EL_CANVAS.caption); return out; }
         if (s.type === 'image') { add('imgtext', EL_CANVAS.imgtext); add('caption', EL_CANVAS.caption); return out; }
+        const xt = XT(s.type);
+        if (xt?.elements) { xt.elements(s, st).forEach(e => out.push(e)); add('caption', EL_CANVAS.caption); return out; } // 🧩 ses éléments à elle (titre, cadran, compteur, barre…)
         add('title', EL_CANVAS.title);
         if (DATED.has(s.type) && !(s.type === 'diagram' && st && !st.time)) add('year', EL_CANVAS.year);
         if (['diagram', 'vectormap', 'house'].includes(s.type)) add('picture', EL_CANVAS.picture, {label: s.type === 'diagram' ? 'Le diagramme entier' : s.type === 'vectormap' ? 'La carte entière' : 'Le plan entier'});
@@ -883,7 +895,8 @@
         const st = await prepare(s0, W, H), F = FXL(), dur = durOf(s0), s = F ? F.applyKf(s0, p, dur) : s0;
         const R = range(s0), font = fontOf(proj), ov = {...(proj.overlays || {}), ...(s.overlays || {})};
         const cp = s0.reverse ? 1 - p : p, cl = s0.reverse ? dur - local : local; // ⏪ à l'envers : le contenu recule (les éléments ajoutés, eux, suivent le temps)
-        let year = ['diagram', 'migrations', 'race', 'pyramid', 'line', 'borders', 'vectormap'].includes(s.type) ? yearAt(R, cp, st.warp) : NaN;
+        const xt = XT(s.type);
+        let year = ['diagram', 'migrations', 'race', 'pyramid', 'line', 'borders', 'vectormap'].includes(s.type) || xt?.dated ? yearAt(R, cp, st.warp) : NaN;
         let legend = [], epochCap = '';
         const boxes = [];
         /** un élément : ses effets de l'instant (rotation, flou, ombre, masque…) ; geo : sa place et sa taille aussi par le calque */
@@ -905,6 +918,7 @@
             else if (s.type === 'pyramid') drawPyramid(gx, s, st, year, W, H, font, proj);
             else if (s.type === 'line') drawLine(gx, s, st, year, W, H, font, proj);
             else if (s.type === 'tree') drawTree(gx, s, st, cp, W, H, font, proj);
+            else if (xt?.draw) legend = xt.draw(gx, s, st, cp, year, W, H, font, cl) || [];
             else if (s.type === 'borders') { if (st.geo && ext.frontieres) ext.frontieres.draw(gx, Number.isFinite(year) ? year : num(R.from), W, H, {geo: st.geo, view: s.view, color: s.color, sea: s.sea, land: s.land, year: false, labels: s.events !== false}); }
             return s.type === 'diagram' && st.lastPut ? {x: st.lastPut.x, y: st.lastPut.y, w: st.lastPut.w, h: st.lastPut.h} : PICT_IN.has(s.type) && st.pictBox ? {...st.pictBox} : {x: 0, y: 0, w: W, h: H};
         };
@@ -940,7 +954,8 @@
         // titre, grande année, légende des couleurs, légendes de texte (✎ chacun réglable : scene.els ; ◆ animable)
         const light = isLight(s);
         const tc = elc(s, 'title');
-        if (s.showTitle !== false && !tc.hide && s.title && s.type !== 'title') await fx('title', async gx => { // le titre dans un cartouche, lisible sur tous les fonds
+        if (xt?.over) await xt.over({g, s, st, p: cp, year, W, H, font, local: cl, fx, ov}); // 🧩 ses éléments à elle, chacun par fx (◆ animable)
+        if (s.showTitle !== false && !tc.hide && s.title && s.type !== 'title' && !xt?.ownTitle) await fx('title', async gx => { // le titre dans un cartouche, lisible sur tous les fonds
             const k = elSize(tc), sz = Math.round(H * (Number(ov.titleSize) || .042) * k), f2 = elFont(tc, font), wt = elWeight(tc, 700), max = Math.min(W * .94, W * .62 * Math.max(1, k));
             gx.font = `${wt} ${sz}px ${f2}`; const tw = Math.min(max, gx.measureText(s.title).width), bw = tw + sz * .8, bh = sz * 1.45;
             let [bx, by] = hasPos(tc) ? placeBox(tc.pos, bw, bh, W, H, W * .02) : [W * .03 - sz * .4, H * .075 - sz * 1.05];
@@ -951,7 +966,7 @@
             gx.globalAlpha = a0; return {x: bx, y: by, w: bw, h: bh};
         });
         const yc = elc(s, 'year');
-        if (Number.isFinite(year) && ov.year !== 'off' && !yc.hide) await fx('year', async gx => {
+        if (Number.isFinite(year) && ov.year !== 'off' && !yc.hide && !xt?.ownYear) await fx('year', async gx => {
             const pos = ov.year || 'tr', sz = Math.round(H * .11 * (Number(ov.yearSize) || 1) * elSize(yc)), f2 = elFont(yc, font), wt = elWeight(yc, 800), label = String(Math.floor(year + 1e-6));
             gx.font = `${wt} ${sz}px ${f2}`; const tw = gx.measureText(label).width;
             let [bx, by] = hasPos(yc) ? placeBox(yc.pos, tw, sz, W, H, W * .03) : [pos.includes('l') ? W * .03 : W * .97 - tw, pos.includes('b') ? H * .95 - sz * .85 : H * .03];
@@ -960,7 +975,7 @@
             text(gx, label, bx, by + sz * .85, {size: sz, weight: wt, color: elCol(yc, ov.yearColor || (light ? 'rgba(20,20,20,.32)' : 'rgba(255,255,255,.9)')), align: 'left', font: f2, shadow: !light});
             gx.globalAlpha = a0; return {x: bx, y: by, w: tw, h: sz};
         });
-        if (legend.length && ov.legend !== 'off' && !elc(s, 'legend').hide) await fx('legend', async gx => drawLegend(gx, legend, W, H, font, ov.legend || 'br', elc(s, 'legend')));
+        if (legend.length && ov.legend !== 'off' && !elc(s, 'legend').hide && !xt?.ownLegend) await fx('legend', async gx => drawLegend(gx, legend, W, H, font, ov.legend || 'br', elc(s, 'legend')));
         const caps = [...(s.captions || []).map(c => ({...c})), ...((st.caps || []).filter(c => !(s.hiddenAuto || []).includes(c.text)))];
         const cur = caps.map(c => { const start = Number.isFinite(c.year) && Number.isFinite(year) ? null : Number(c.t) || 0; return {c, start}; })
             .find(({c, start}) => { if (start === null) { const yd = (Number(c.dur) || 3.5) / dur * ((R.to - R.from) || 1); return year >= c.year && year < c.year + yd; } const d = (Number(c.dur) || 3.5) / dur; return p >= start && p < start + d; });
@@ -1164,6 +1179,6 @@
         });
     }
 
-    ext.animRender = {elementsOf, LAYER_EL, drawTextLayer, drawShapeLayer, videoTime, kindElements, svgBoxes, dgElsSig, EL_SVG, POS9, animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, subProject, clearCache: (all = true) => { cache.clear(); subCache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
+    ext.animRender = {sceneParamsOf, normParam, basemap, merc, makeCanvas, XT, elementsOf, LAYER_EL, drawTextLayer, drawShapeLayer, videoTime, kindElements, svgBoxes, dgElsSig, EL_SVG, POS9, animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, subProject, clearCache: (all = true) => { cache.clear(); subCache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
     if (typeof module === 'object' && module.exports) module.exports = ext.animRender;
 })();

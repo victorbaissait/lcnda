@@ -1477,6 +1477,21 @@
         const d = {...baseDef({kind: 'diagram', icon: '📊', name: dg.name, width: '12'}), diagramId: dg.id};
         saveDefs([...defs(), d]); addToDashboard(d.id);
     };
+    /** 55 🏷 une étiquette → une tuile du tableau de bord (la liste des fiches qui la portent) ; rend de quoi « ↶ Annuler » */
+    ext.addLabelWidget = label => {
+        const lid = Number(label?.id) || 0; if (!lid) return null;
+        const has = defs().find(x => x.kind === 'list' && (x.src?.definition?.rules || []).some(r => r.field === 'label' && (r.values || []).map(Number).includes(lid)) && (x.src.definition.rules || []).length === 1);
+        if (has) return {already: has.id};
+        const d = {...baseDef({kind: 'list', icon: '🏷️', name: String(label.name || '').slice(0, 80) || 'Étiquette', width: '6', src: P([{field: 'label', values: [lid]}]), columns: ['name', 'birth', 'death'], limit: 8})};
+        saveDefs([...defs(), d]);
+        A().syncCustomDashboardWidgets();
+        const settings = A().dashboardBlockSettings();
+        if (!settings.widgets.some(w => w.type === d.id)) { settings.widgets.push(A().dashboardNewWidget(d.id, {width: '6'})); A().saveDashboardBlockSettings(settings); } // la synchro l'a peut-être déjà posée
+        return {id: d.id, undo: () => {
+            const st = A().dashboardBlockSettings(); st.widgets = st.widgets.filter(w => w.type !== d.id); A().saveDashboardBlockSettings(st);
+            saveDefs(defs().filter(x => x.id !== d.id));
+        }};
+    };
     /* 📊 Mes diagrammes : leurs chiffres peuvent venir de l'app (exemples, statistiques de l'app, mes graphiques) */
     async function diagramSourceDef(key) {
         const t = String(key).slice(0, String(key).indexOf(':')), k = String(key).slice(String(key).indexOf(':') + 1);

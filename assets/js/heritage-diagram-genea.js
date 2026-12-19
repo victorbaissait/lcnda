@@ -756,6 +756,8 @@
 
     /* ═════════ 🌀 Spirale du temps ═════════ */
     function spiral(spec, W, fs) {
+        // 🌀 un tour par jour, par semaine ou par an, ou le mode « points » (taille et couleur selon une valeur, ★) : heritage-diagram-tableau.js
+        if ((['day', 'week', 'year'].includes(spec.o?.turn) || spec.o?.mode === 'points') && ext.diagramSpiralCycle) return ext.diagramSpiralCycle(spec, W, fs);
         const o = spec.o || {}, list = [], ser = serOf(spec), sIdx = new Map((ser || []).slice(1).map((x, j) => [fold(x.name), j + 1])), sj = r => sIdx.get(fold(str(r.kind, 60))) || 0;
         const src = ser ? [...rows(spec).filter(r => !sj(r)).slice(0, 3000), ...rows(spec).filter(r => sj(r)).slice(0, 4000)] : rows(spec).slice(0, 3000); // ＋ les données en plus : à part, sans pousser les autres dehors
         for (const r of src) { const a = yearDec(parseDay(r.start)) ?? (r.start !== '' && r.start != null && isNumText(r.start) ? num(r.start) : null); if (a == null) continue; let b = yearDec(parseDay(r.end)); if (b != null && b < a) b = null; list.push({a, b, label: str(r.label, 100), kind: str(r.kind, 60), color: color(r.color, ''), ...(ser ? {j: sj(r), v: Math.max(0, num(r.value)) || 1} : {})}); }
@@ -800,11 +802,15 @@
         ['1742', '1801', 'Jean MARTIN', i18n('Vie')], ['1768', '1832', 'Pierre MARTIN', i18n('Vie')], ['1801', '1867', 'Louis MARTIN', i18n('Vie')], ['1830', '1899', 'Rose MARTIN', i18n('Vie')], ['1862', '1931', 'Joseph MARTIN', i18n('Vie')], ['1895', '1972', 'Marie MARTIN', i18n('Vie')], ['1921', '2004', 'René MARTIN', i18n('Vie')],
         ['1792', '', i18n('Mariage à Rennes'), i18n('Famille')], ['1846', '', i18n('Départ pour Nantes'), i18n('Famille')], ['1903', '', i18n('Achat de la ferme'), i18n('Famille')], ['1956', '', i18n('Arrivée à Paris'), i18n('Famille')]].map(([start, end, label, kind]) => ({start, end, label, kind}));
     const spiralApp = {
-        html: () => `<div class="h-dg-app gn-app"><h4>🌀 Des vies et des événements de l’app</h4><label>Quoi<select data-gn="what"><option value="lives">Les vies (de la naissance au décès)</option><option value="events">Des événements (points)</option></select></label>${TYPES_HTML(['birth', 'marriage', 'death'])}${SCOPE_HTML()}
+        html: () => `<div class="h-dg-app gn-app"><h4>🌀 Des vies et des événements de l’app</h4><label>Quoi<select data-gn="what"><option value="lives">Les vies (de la naissance au décès)</option><option value="events">Des événements (points)</option><option value="doy">Les naissances au jour près (un tour par an)</option><option value="photohour">Mes photos, heure par heure (dates EXIF, un tour par jour)</option><option value="workhour">Mes séances de recherche, heure par heure (un tour par jour)</option></select></label>${TYPES_HTML(['birth', 'marriage', 'death'])}${SCOPE_HTML()}
             <button type="button" class="button small" data-gn-go>Prendre ces dates</button><p class="muted" data-gn-msg aria-live="polite"></p></div>`,
         bind: (pane, io) => bindApp(pane, async () => {
+            // 🌀 au jour, à l'heure : les données de heritage-diagram-tableau.js (K.spiral.app, « tenues à jour »)
+            const cyc = {doy: 'births', photohour: 'photos', workhour: 'work'}[val(pane, 'what')];
+            if (cyc && K.spiral?.app?.fill) { const s = await K.spiral.app.fill(io.spec(), cyc); s.live = {...(io.spec().live || {}), tree: cyc}; io.apply(s); return i18n(s.rows.length > 1 ? '{n} lignes prises dans l’app.' : '{n} ligne prise dans l’app.', {n: s.rows.length}); }
             const what = val(pane, 'what') === 'events' ? 'events' : 'lives', types = typesOf(pane);
             const r = await get({what, types: types.join(','), scope: val(pane, 'scope'), root: rootOf(pane)}), s = io.spec();
+            if (s.live?.tree) { const {tree, ...rest} = s.live; void tree; if (Object.keys(rest).length) s.live = rest; else delete s.live; } // plus « au jour, à l'heure »
             if (what === 'lives') { if (!r.people?.length) throw new Error('Aucune personne avec une date de naissance ou de décès.'); s.rows = r.people.map(p => ({start: p.birth || p.death, end: p.birth && p.death ? p.death : '', label: p.name, kind: {male: 'Homme', female: 'Femme'}[p.gender] || 'Personne'})); s.o = {...s.o, title: 'Vies de la famille'}; }
             else { if (!r.events?.length) throw new Error(i18n('Aucun événement daté.')); s.rows = r.events.map(e => ({start: e.date, end: '', label: e.label, kind: e.kind})); s.o = {...s.o, title: i18n('Les événements de la famille')}; }
             // ＋ des données en plus : une piste de plus chacune (un point par année, plus gros quand plus nombreux)
@@ -882,8 +888,12 @@
                 C('hole', 'Trou au centre', 'range', {unit: '%', min: 0, max: 60, def: 10}), C('values', 'Écrire les nombres (une seule série)', 'check'), C('short', 'Mois en abrégé', 'check', {def: true}), H_OPT],
             sample: () => ({o: {title: i18n('Naissances, mariages et décès par mois')}, ...sampleRose()})},
         spiral: {icon: '🌀', label: 'Spirale du temps (une spire par siècle)', group: 'Frises', render: spiral, legend: 'bottom', fromApp: spiralApp,
-            grids: [{key: 'rows', label: 'Les événements (une date = un point ; un début et une fin = un trait)', cols: [C('start', 'Date ou début', 'text', {ph: '1789, 7 mai 1925'}), C('end', 'Fin (facultatif)'), C('label', 'Nom'), C('kind', 'Sorte (couleur)'), C('color', 'Couleur', 'color')]}],
-            options: [C('turn', 'Un tour de spirale', 'select', {choices: [['', 'Un siècle'], ['decade', 'Une décennie'], ['custom', 'Autant d’années que…']]}), C('years', 'Années par tour', 'number', {min: 1, max: 1000, def: 50, when: s => s.o?.turn === 'custom'}),
+            grids: [{key: 'rows', label: 'Les événements (une date = un point ; un début et une fin = un trait)', cols: [C('start', 'Date ou début', 'text', {ph: '1789, 7 mai 1925'}), C('end', 'Fin (facultatif)'), C('label', 'Nom'), C('kind', 'Sorte (couleur)'), C('color', 'Couleur', 'color'), C('value', 'Valeur (taille et couleur des points)', 'number')]}],
+            options: [C('turn', 'Un tour de spirale', 'select', {choices: [['', 'Un siècle'], ['decade', 'Une décennie'], ['custom', 'Autant d’années que…'], ['year', 'Un an (le jour de l’année)'], ['week', 'Une semaine'], ['day', 'Un jour (l’heure)']]}),
+                C('mode', 'Dessin', 'select', {choices: [['', 'Traits et points'], ['points', 'Points (taille et couleur selon la valeur)']], when: s => !['day', 'week', 'year'].includes(s.o?.turn)}),
+                C('colorBy', 'Couleur des points', 'select', {choices: [['', 'Automatique'], ['value', 'Selon la valeur'], ['kind', 'Selon la sorte'], ['one', 'Une seule']], when: s => ['day', 'week', 'year'].includes(s.o?.turn) || s.o?.mode === 'points'}),
+                C('star', '★ à partir de la valeur', 'number', {when: s => ['day', 'week', 'year'].includes(s.o?.turn) || s.o?.mode === 'points'}), C('valueLabel', 'Nom de la valeur', 'text', {when: s => ['day', 'week', 'year'].includes(s.o?.turn) || s.o?.mode === 'points'}),
+                C('lowColor', 'Couleur : petite valeur', 'color', {def: '#ffe08a', when: s => ['day', 'week', 'year'].includes(s.o?.turn) || s.o?.mode === 'points'}), C('highColor', 'Couleur : grande valeur', 'color', {def: '#b2182b', when: s => ['day', 'week', 'year'].includes(s.o?.turn) || s.o?.mode === 'points'}), C('years', 'Années par tour', 'number', {min: 1, max: 1000, def: 50, when: s => s.o?.turn === 'custom'}),
                 C('from', 'Début (année, vide = auto)', 'number'), C('to', 'Fin (année, vide = auto)', 'number'), C('labels', 'Noms', 'select', {choices: [['', 'Quelques-uns (sans chevauchement)'], ['all', 'Tous (sans chevauchement)'], ['none', 'Aucun']]}),
                 C('segWidth', 'Épaisseur des traits', 'range', {min: 1, max: 30, def: 6}), C('dot', 'Taille des points', 'range', {min: 1.5, max: 14, step: .5, def: 4.5}), H_OPT],
             sample: () => ({o: {title: i18n('Trois siècles de la famille Martin')}, rows: sampleSpiral()})},

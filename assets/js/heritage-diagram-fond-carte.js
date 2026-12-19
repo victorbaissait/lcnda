@@ -249,6 +249,14 @@
         if (b.tile && !all.has(b.mode)) html += `<optgroup label="${esc(i18n('Choisi avant'))}">${opt(b.mode, b.tile)}</optgroup>`;
         return html;
     }
+    /** 🧭 le même choix en menu groupé (Carte de voyage : « Fond de carte » dans les réglages simples) : [[groupe, [[valeur, nom]]]] ; label(o) : le nom du fond choisi */
+    function menu(o = {}) {
+        try { osmState(); } catch (_) {}
+        const b = read(o), cats = appTileCats(), out = [[i18n('Simple'), SIMPLE.map(([v, l]) => [v, i18n(l)])], [i18n('Fonds de carte de l’app'), tileChoices()], ...cats.map(c => [i18n(c.label), c.items.map(([k, l]) => [`tile:${k}`, i18n(l)])])];
+        if (b.tile && !out.some(g => g[1].some(([v]) => v === b.mode))) out.push([i18n('Choisi avant'), [[b.mode, b.tile]]]);
+        return out.filter(g => g[1].length);
+    }
+    const label = o => { const m = read(o || {}).mode; for (const [, items] of menu(o)) { const it = items.find(([v]) => v === m); if (it) return it[1]; } return ''; };
     function html(s) {
         osmState();
         const b = read(s.o || {}), ro = kiosk() ? ' disabled' : '';
@@ -295,5 +303,5 @@
         hint: i18n('Le fond sous la carte : aucun, une couleur, un dégradé, vieux papier, nuit, mer et terres, frontières ou méridiens seuls, ou n’importe quel fond de carte de l’onglet Carte (relief, satellite, cartes anciennes, OpenStreetMap…) ; un effet (noir et blanc, sépia, pâli…) et un quadrillage. Gardé avec ce diagramme, et dans ses exports.'),
         html, bind,
     });
-    ext.diagramFondCarte = {read, active, under, chrome, prefetch, tilesFor, isMap, TILE_KEYS, cache, _boundsOf: boundsOf};
+    ext.diagramFondCarte = {read, active, under, chrome, prefetch, tilesFor, isMap, TILE_KEYS, cache, menu, label, _boundsOf: boundsOf};
 })();

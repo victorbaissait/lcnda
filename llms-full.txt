@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1161 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1200 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -454,6 +454,14 @@ Sur la fiche d’un village ou dans la monographie : « 🏰⛪ Les édifices de
 
 ## Graphiques et statistiques
 
+### Comment faire un récit défilant avec mes diagrammes ?
+
+Sur un diagramme : ⋯ → « 📖 Faire un récit défilant » (ou le bouton « 📖 Récit défilant » dans son éditeur). Une étape = un titre, un texte, et ce que fait le diagramme : tout montrer, mettre en avant des lignes (le reste en gris), zoomer sur une partie, filtrer sur une série ou un mot, ou changer de diagramme pour mélanger plusieurs diagrammes. « ＋ Ajouter une étape », ↑ ↓ pour l’ordre, 🗑 pour retirer (avec « ↶ Annuler »). À droite, fais défiler le cadre : le diagramme suit le texte. « ▶ Lire en plein écran » pour le montrer ; « ⤓ Page HTML à part » pour l’envoyer (elle se lit sans l’app, sur téléphone, mais elle est figée et ne contient jamais de personne vivante ni confidentielle) ; « 📐 Améliorer dans l’atelier de mise en page » pour en faire un livret. « ⚙️ Réglages avancés » : vitesse, place du texte, police, couleurs. Le récit est gardé avec le diagramme ; dans l’app, il suit les données quand elles changent. En mode consultation, on le lit seulement.
+
+### Qu’est-ce que la phrase qui décrit un diagramme, et comment la réécrire ?
+
+Chaque diagramme a une phrase calculée depuis ses chiffres (« Janvier arrive en tête (38), août en dernier (14). »). Elle est lue par les lecteurs d’écran, mise dans les exports (SVG, PDF, et dans les informations du PNG) et, si tu veux, affichée sous le diagramme. Réglages : dans l’éditeur, ⚙️ Personnaliser → « ♿ Accessibilité » : l’afficher sous le diagramme, la mettre dans les exports, la recalculer quand les données changent, courte (une phrase) ou détaillée (trois phrases). « ✎ Réécrire moi-même » pour écrire la tienne ; « ↻ Revenir à la phrase calculée » pour la retrouver. Elle ne nomme jamais une personne vivante ou confidentielle.
+
 ### Comment imprimer ou exporter un arbre sans son fond ?
 
 Quand l’arbre a un fond de la grille commune (🎨 design de l’arbre → « Les fonds de l’application »), la fenêtre « ⤓ Exporter » des Graphiques (PDF, PNG, JPG, SVG, impression), « 🖨 Imprimer » et « 🧩 Grand arbre à assembler » proposent la case « Sans le fond (moins d’encre) » : l’arbre sort sur du blanc, son design ne change pas.
@@ -465,6 +473,46 @@ Dans l’outil de dessin vectoriel ou dans la retouche photo : Fichier → « �
 ### Comment animer une carte ou un graphique à travers le temps (Studio d’animation) ?
 
 Outils de modification → « 🎞 Studio d’animation », ou « 🎞 Animer » sous un diagramme daté. Un film est fait de scènes (titre, diagramme, migrations de la famille, course des noms, pyramide qui vit, courbe qui se dessine, arbre qui pousse, frontières qui changent) posées sur une ligne de temps : la caméra, les légendes, la musique et ta voix se règlent scène par scène. « ⤓ Exporter » fabrique une vidéo (WebM ou MP4), un GIF, des images ou des sous-titres ; « 🎬 Continuer dans le Montage vidéo » envoie le film au montage.
+
+### Comment faire une carte animée où les déplacements de la famille brillent comme des traînées ?
+
+Studio d’animation → « ＋ Scène » → « 🌠 Traînées lumineuses » (ou Graphiques → Diagrammes → Cartes → « Traînées lumineuses », puis « 🎞 Animer »). Chaque déplacement (naissance → résidences → décès, ou du lieu d’un parent à celui de l’enfant) devient un trait courbe qui brille et s’efface, avec un cadran des années et un titre de période. La source peut aussi être une trace GPS ou une tournée enregistrée. Au plus 3 000 traînées sont dessinées, prises régulièrement sur toute la période ; jamais un vivant ni une fiche confidentielle.
+
+### Comment montrer la famille qui s’installe, foyer par foyer, ou des points qui se rangent dans une barre ?
+
+Studio d’animation → « ＋ Scène » → « 🏡 La famille s’installe » : chaque foyer apparaît l’année où il se forme, coloré selon qu’il a des enfants, est un couple ou une personne seule, avec un trait depuis le lieu de naissance d’un parent et un grand compteur d’années. « 📊 De la carte à la barre » : les points quittent la carte catégorie par catégorie (métier du père, sorte d’événement, côté, nom) et remplissent une barre avec les pourcentages. Les deux existent aussi en diagrammes, avec « ▶ Aperçu » et « 🎞 Animer ».
+
+### Si je change les couleurs ou la police d’une carte animée, sont-elles gardées quand les données changent ?
+
+Oui. La scène garde sa recette (la base, un diagramme enregistré ou l’exemple) et tes réglages à part : « ↻ Refaire avec les données » ou la réouverture du Studio relisent la base sans toucher aux couleurs, polices, tailles, textes, caméra ◆ ni à l’ordre des catégories. Dans la scène : une allure en un clic (Sombre lumineux, Clair sobre, Ancien), puis « ⚙️ Réglages avancés ▸ » et « ✎ Personnaliser chaque élément » pour la police, la taille, la graisse, la couleur et la place de chaque texte.
+
+### Quelles scènes de « vies » et de familles le Studio d’animation sait-il faire ?
+
+Studio d’animation → « ＋ Scène » : 🪭 l’éventail qui s’ouvre (avec le compteur d’ancêtres et l’implexe), 🕯 les vies côte à côte (avec « n vivants »), 🔢 les points qui se rangent (par siècle, métier, lieu, nom… enchaînés), 🌊 le flux d’où, quoi, où (avec des particules), 🔤 le nom qui change (année et sorte d’acte pour chaque orthographe), 📅 l’année des anniversaires, 📜 l’acte qui se lit, ✉️ la lettre qui s’écrit, 🔍 du monde au village, 🧶 deux familles se rejoignent, 🧮 les chiffres qui montent et 📰 le bandeau d’histoire. Chacune part de ta base, sans rien chercher sur Internet ; jamais un vivant ni une fiche confidentielle (un vivant ne peut être que nommé dans un bandeau-titre).
+
+### Comment changer la police, la couleur, la taille ou la forme d’un élément d’une scène animée ?
+
+Dans la scène, commence par un des trois looks (Sombre lumineux, Clair sobre, Ancien), puis « ✎ Personnaliser chaque élément » : chaque élément (titre, noms, points, barres, compteur, plume…) a sa police, sa taille, sa graisse, l’italique, sa couleur, sa place, son alignement, la forme des points (rond, carré, losange, étoile, icône), le trait (plein ou pointillé), les coins, l’opacité, et s’anime avec des points ◆ (lueur, ombre, mouvement). Les durées, la vitesse, la façon d’avancer, les couleurs par catégorie et l’ordre des étapes sont dans « ⚙️ Réglages avancés ▸ ».
+
+### Que veulent dire « ⛓ à jour » et « ↻ à refaire » sous une scène animée ?
+
+La scène garde sa recette (qui, quoi, comment regrouper), pas une copie des données. « données du jj/mm » dit quand elle les a lues ; « ↻ à refaire » paraît quand la base a changé depuis. « ↻ Refaire avec les données » relit la base : les couleurs, polices, tailles, formes et points ◆ sont gardés. Le Studio relit aussi les scènes à son ouverture.
+
+### Quelles autres scènes le Studio d’animation propose-t-il (voyage, cortège, ciel de naissance, album…) ?
+
+Studio d’animation → « ＋ Scène » : 🚂 le voyage en diligence, train ou bateau (le compteur dit « 3 jours en diligence »), 🚶 le cortège des générations, 🏘 le village qui change (recensements), 🌗 le jour de la naissance (lever, coucher, Lune, météo d’autrefois si elle est connue), 🕰 la machine à remonter le temps, 🧩 le puzzle de la preuve, 📖 l’album qui se feuillette, 🖼 la photo de groupe qui se présente (seulement les visages déjà nommés), 📮 la carte postale qui se retourne, 🎙 la voix sur la photo, 💰 le prix qui monte, 🧬 l’ADN qui se dilue, 🌳 l’arbre en 3D, 🎞 le générique de fin, 🧭 le sommaire animé et le carton de film muet.
+
+### Et pour un film d’hommage ou une fête de famille ?
+
+Studio d’animation → « ＋ Scène » : ⏩ ma recherche en accéléré, 🏛 la visite du musée, 📋 le recensement qui se remplit, 🔤 les prénoms qui pleuvent, 🛡 le blason qui se construit, ⚔️ le parcours du soldat, ⚖️ la succession qui se partage, 🧩 le portrait en mosaïque, 💒 le jour du mariage (témoins, signatures), 🕯 la veillée de la Toussaint, 🎀 le prénom transmis, 🧳 la valise de l’émigrant, 🎁 mes trouvailles de l’année, 🕵️ le mur d’enquête, 💌 le faire-part animé et 📚 la bande-annonce du livre de famille. Le modèle « 📺 Le film muet » met des cartons entre des scènes en noir et blanc avec du grain ; la musique (un piano, par exemple) est celle que tu choisis.
+
+### Ces scènes montrent-elles les vivants ou les fiches confidentielles ?
+
+Non. Les personnes, photos, sons et lettres viennent de ta base, sans Internet, et jamais d’un vivant ni d’une fiche confidentielle : ils sont seulement comptés. Une exception, comme pour les bandeaux nom : dans la photo de groupe, un vivant peut être nommé (son nom seul), sauf en mode consultation où la photo n’est pas montrée. Aucun visage n’est cherché ni détecté : seuls les visages déjà nommés dans le média sont visités.
+
+### Si je règle les couleurs d’une de ces scènes, sont-elles gardées quand la base change ?
+
+Oui. La scène garde sa recette (la personne, l’album, le dossier, le lieu…), pas une copie des données : à l’ouverture du Studio et avec « ↻ Refaire avec les données », elle relit la base et garde l’allure, les couleurs, les polices, la caméra et les points ◆. Chaque élément (titre, noms, silhouettes, véhicule, cadres…) se règle dans « ✎ Personnaliser chaque élément » : police, taille, graisse, italique, couleur, place, alignement, forme, lueur, ombre.
 
 ### Comment montrer les frontières de la France qui changent au fil du temps ?
 
@@ -636,7 +684,11 @@ Onglet « ⚙️ Personnaliser » → « 🎨 Style » : un style prêt (Sobre, 
 
 ### Comment retrouver un réglage dans « ⚙️ Personnaliser » d’un diagramme ?
 
-Onglet « ⚙️ Personnaliser » de l’éditeur : tape quelques lettres dans « 🔍 Chercher un réglage » (« axe », « légende », « police »…) ; seules les sections et les réglages qui correspondent restent, ouverts (Échap pour tout revoir). Un ● à côté d’une section dit qu’un de ses réglages n’est plus celui de départ ; dedans, « ↺ Remettre cette section » la remet comme au départ (« ↶ Annuler » pour revenir). Dans « 🎨 Style », « 📋 Copier le style d’un autre diagramme » reprend l’allure d’un de tes diagrammes (palette, police, fond, traits, légende, nombres, signature, effets), jamais ses chiffres, ses titres ni ses annotations ; « ↶ Annuler » pour revenir. Les sections restent dans le même ordre.
+Onglet « ⚙️ Personnaliser » de l’éditeur : tape quelques lettres dans « 🔍 Chercher un réglage » (« axe », « légende », « police »…) ; seules les sections et les réglages qui correspondent restent, ouverts (Échap pour tout revoir). Un ● à côté d’une section dit qu’un de ses réglages n’est plus celui de départ ; dedans, « ↺ Remettre cette section » la remet comme au départ (« ↶ Annuler » pour revenir). Dans « 🎨 Style », « 📋 Copier le style d’un autre diagramme » reprend l’allure d’un de tes diagrammes (palette, police, fond, traits, légende, nombres, signature, effets), jamais ses chiffres, ses titres ni ses annotations ; « ↶ Annuler » pour revenir. La recherche trouve aussi les sections masquées avec « ✎ Ranger la liste ».
+
+### Comment ranger, mettre en favori ou masquer les sections de Personnaliser ?
+
+Onglet « ⚙️ Personnaliser » de l’éditeur du diagramme → « ✎ Ranger la liste » : glisse une section avec ⠿ (ou ⠿ puis les flèches ↑ ↓ du clavier, ou les boutons ↑ ↓), ★ la met tout en haut avec tes favoris, 👁 la masque. Choisis « Pour tous les diagrammes » (un seul rangement, partout) ou « Pour cette sorte de diagramme seulement » (sur mesure, à refaire pour chaque sorte). « ✓ Terminé » garde le rangement (« ↶ Annuler » juste après pour revenir), « ↺ Ordre de départ » remet tout comme au début, « 👁 Tout réafficher » montre de nouveau les sections masquées. Rien n’est supprimé : les sections masquées sont rangées en bas dans « Masquées (n) ▸ » et « 🔍 Chercher un réglage » les trouve toujours. Une section nouvelle prend sa place de départ. Le rangement fait partie des « Réglages par défaut du site » ; en consultation, la liste ne se range pas.
 
 ### Comment comparer côte à côte (petits multiples), par sexe, siècle, branche, lieu ou génération ?
 
@@ -681,6 +733,30 @@ Graphiques → Mes diagrammes → ＋ Nouveau. 🔤 Combien de prénoms ? (group
 ### Diagrammes : comment faire la bibliothèque des sources, la toile de tout, la rue des ancêtres, un tournesol des ancêtres, des visages de données, le banquet des ancêtres, la palette des photos, une échelle d’accord, un arbre radial ou une matrice de bulles ?
 
 Graphiques → Mes diagrammes → ＋ Nouveau. 📚 La bibliothèque des sources (« Ma recherche ») : chaque source est un livre, d’autant plus épais qu’elle appuie de faits, coloré selon sa sorte et rangé par date. 🧠 La toile de tout (« Liens ») : personnes, lieux, sources, médias, enquêtes et objets reliés, une couleur par sorte de fiche. 🏙 La rue des ancêtres (« Généalogie ») : un immeuble par ancêtre, haut comme sa vie, un étage par enfant, une fenêtre allumée par source. 🌻 Tournesol des ancêtres (« Généalogie ») : les numéros Sosa en graines sur la spirale d’or ; une graine vide est un ancêtre à trouver. 🙂 Visages de données (« Chiffres ») : un visage dessiné par ancêtre (bouche = âge au décès, yeux = enfants, sourcils = kilomètres à vol d’oiseau, nez = âge au mariage) ; ce sont des dessins, jamais des photos. 🍽 Le banquet des ancêtres (« Généalogie ») : les ancêtres disparus à table près de leurs contemporains, un fil entre ceux qui se sont probablement connus. 🎨 Palette des photos par décennie (« Frises ») : les couleurs dominantes de tes photos datées, calculées sur ton ordinateur, sans chercher aucun visage. 📋 Barres divergentes empilées (« Chiffres ») : les réponses de « pas du tout » à « tout à fait » centrées sur le neutre (questionnaires aux proches, ou la qualité 0 à 3 de tes sources). 🌐 Arbre radial (« Liens ») : une hiérarchie en cercle (ancêtres, descendance, lieux de naissance). ⚪ Matrice de bulles (« Chiffres ») : un tableau croisé où la taille du rond donne le nombre (métier × siècle, lieu × siècle…). « 🌳 Des données de mon arbre » remplit le tableau sans jamais montrer un vivant ni une fiche confidentielle ; tout reste modifiable.
+
+### Comment voir sur une carte quelle part de ma famille vivait plus près de chaque ville, gare, église ou capitale ?
+
+Graphiques → Mes diagrammes → ＋ Nouveau → Cartes → « 🗺 Le plus proche de… ». La carte est coupée en zones : chaque zone est la partie plus proche d’un point que de tous les autres, à son nom. Dans « Depuis l’app », « Le plus proche de quoi ? » prend n’importe quelle liste de 🧰 Données qui a des coordonnées (gares, églises, cimetières, archives, moulins…), les lieux de la famille ou d’une personne, un panier 🧺, tes propres points (nom ; latitude ; longitude, un par ligne), ou les exemples (capitales, grandes villes). Jusqu’à 2 000 points ; au-delà, choisis une zone (un département, une région) ou une année. « Les pourcentages comptent » : la famille (naissances, mariages, décès, résidences), seulement tes ancêtres, ou les habitants des recensements de 1801 à 1921 (par département). La légende donne la part de chaque zone et une phrase s’écrit toute seule (« Seulement 18 % de la famille vivait plus près de Paris que de Limoges »). « Mesurer » : à vol d’oiseau, ou à pied avec la pente si la carte du relief est installée. Un clic sur une zone donne son nom et sa part. Jamais un vivant ni une fiche confidentielle ; rien ne part sur Internet.
+
+### Comment dessiner le voyage d’un ancêtre sur une carte ancienne, avec ses escales et ses dates ?
+
+Graphiques → Mes diagrammes → ＋ Nouveau → Cartes → « 🧭 Carte de voyage ». Une ligne par étape : le trajet, la date, le lieu (nom de l’époque, ou « Nom 48.11, -1.68 »), le nom actuel et la sorte (⚓ départ, ★ escale, ▲ passage, ✝ décès, ⌂ installation, ou point de passage sans arrêt pour contourner une côte). Chaque trajet a sa couleur et ses flèches de sens ; la date s’écrit en italique, l’ancien nom avec le nom actuel entre parenthèses (pris dans les anciens noms du lieu et l’historique des communes). « Fond de carte » prend tous les fonds de l’app, avec leur source ↗. En plus : un encart zoomé, les noms des mers, un cartouche titre et dates, la légende ; « ⚙️ Réglages avancés » règle les flèches, les tailles, la police du titre et la ▶ lecture étape par étape. « Depuis l’app » : les voyages d’une personne (sortes devinées d’après les événements), deux personnes, une tournée, une trace GPS ou à la main. Export PNG, SVG, PDF ou « 📐 Améliorer dans l’atelier de mise en page ». Jamais une personne vivante ni une fiche confidentielle ; rien ne part sur Internet, sauf le fond en tuiles que tu choisis.
+
+### Comment voir sur une carte la ligne qui coupe ma famille en deux, un taux qui pâlit quand il y a peu de personnes, ou les zones que la famille quitte d’une période à l’autre ?
+
+Graphiques → Mes diagrammes → ＋ Nouveau → Cartes. « ➗ Les lignes de partage » : une ligne nord–sud et une ligne est–ouest coupent les événements situés de la famille en deux moitiés (ou en tiers, en quarts), avec deux profils en bordure et une phrase (« La moitié de la famille vivait au sud d’une ligne passant par 46,1° de latitude, à peu près à la hauteur de… ») ; siècle par siècle avec ▶ ; toute la famille, les ancêtres, un côté ou un nom. « 🌫 Chiffre et confiance » : par département, région, pays ou carré, la couleur suit un chiffre (mortalité avant 1 an, savait signer, âge moyen au mariage, longévité) et la force de la couleur suit le nombre de personnes derrière ; légende en carré 3 × 3. « ↗ Les glissements » : deux périodes, une flèche par zone, vers le haut en vert s’il y a plus d’événements de la famille, vers le bas en rouge s’il y en a moins, en nombre ou en part de la famille (« De 1750–1800 à 1850–1900 : la famille quitte… pour… »). Un clic sur une zone montre ses chiffres ; « ⚙️ Réglages avancés ▸ » pour le reste ; export PNG, SVG, PDF et « 📐 Améliorer dans l’atelier de mise en page ». Jamais un vivant ni une fiche confidentielle ; rien ne part sur Internet.
+
+### Comment faire un cercle en alvéoles, un classement strié, une forme qui se vide en tombant, ou une spirale au jour ou à l’heure ?
+
+Graphiques → Mes diagrammes → ＋ Nouveau. ⬡ « Le cercle en alvéoles » : un cercle (ou un carré, un hexagone) découpé en alvéoles, par groupe puis sous-groupe ; la surface de chaque alvéole suit son nombre et un trait épais sépare les groupes (noms et prénoms, métiers par sorte, lieux par pays et département, sources par sorte). 🏁 « Classement strié » : une ligne par personne avec son portrait rond (ou son initiale), des rayures colorées selon un second chiffre et un trait d’étendue avec la moyenne en point rouge ; 25 lignes au plus (plus longues vies, plus de descendants, plus documentés). 🎄 « Forme et chute » : une forme remplie d’une unité par personne (sapin, arbre, cœur, maison, silhouette ou ton propre tracé), qui tombe en courbes dans des cases dont les nombres font le total ; 3 000 unités au plus. 🌀 La spirale fait maintenant un tour par jour, par semaine ou par an, avec des points dont la taille et la couleur suivent un chiffre (★ au-dessus d’un seuil) : naissances au jour de l’année, photos à l’heure de la prise de vue, séances de recherche à l’heure. « ⚙️ Réglages avancés ▸ » pour le reste ; un clic sur une personne ouvre sa fiche ; export PNG, SVG, PDF et « 📐 Améliorer dans l’atelier de mise en page ». Jamais un vivant ni une fiche confidentielle.
+
+### Comment faire une affiche de données avec plusieurs diagrammes, des chiffres clés et une phrase-titre ?
+
+Mise en page → « 🧩 Affiche de données ». « De quoi as-tu besoin ? » : « 🧩 Un sujet tout prêt » (hivers des naissances, plus longues vies, mariages par saison, Noëls, mes diagrammes enregistrés) compose seul une phrase-titre, 4 chiffres clés, 1 grand diagramme et 2 petits, « Et ensuite ? » et la source ; « ✎ Je compose moi-même » laisse choisir la mise en page (1 grand + 2 petits, 2 côte à côte, 3 en colonnes, 4 en grille, 1 grand + 4 petits, ou libre), puis pour chaque case un diagramme enregistré, un nouveau diagramme, des chiffres clés ou un texte ; un titre et 0 à 4 chiffres clés en option ; les cases s’ajoutent, s’enlèvent et s’échangent. Thème sombre ou clair. « 👁 Affiche vivante » montre les diagrammes dessinés en direct et, si tu veux, liés entre eux : un clic sur un élément filtre les autres. Tout s’ouvre ensuite dans l’atelier, où chaque pièce se modifie ou se remplace (choisis un cadre, puis insère un autre diagramme).
+
+### Si mes données changent, mon affiche, mon dessin vectoriel ou mon animation suivent-ils ?
+
+Oui, sauf la retouche en image. Dans l’affiche, chaque diagramme est un cadre LIÉ à un diagramme de Mes diagrammes (les nouveaux y sont enregistrés pour toi), et la phrase-titre, les chiffres clés et la source sont des textes qui se recalculent : à l’ouverture de l’atelier ou avec « ↻ Mettre à jour ». Une case figée porte la mention « ⚠ Copie figée ». Sur un cadre de diagramme, trois suites : « ✒️ Retoucher dans le Dessin vectoriel (reste lié) » : à la mise à jour, tes retouches à la main sont gardées ou remplacées, au choix ; « 🖼 Retoucher en image » : la retouche photo reçoit une copie figée, qui ne suit plus les données (pour qu’elle suive, garde tes ajouts dans l’atelier par-dessus le cadre lié ; les calques par-dessus une image liée n’existent pas encore) ; « 🎞 Animer » : dans le Studio d’animation, « ⛓ Suit les données » relit le diagramme enregistré à chaque ouverture.
 
 ### Diagrammes : comment faire un calendrier cosmique de la famille, la courbe des joies et des peines, l’âge à la perte des parents, le destin selon le rang de naissance, les destins d’une génération, les noms d’une femme, les institutions d’une vie, l’échelle des qualités, un portrait-robot de la lignée ou le fil improbable ?
 
@@ -2396,9 +2472,9 @@ Une source, une citation, un dépouillement du Journal… et aussi un 📜 acte 
 
 Ouvre la fiche thématique → « 🔗 Relier… ▾ » sous ses blocs → Fiche, Lieu ou Enquête. Le rattachement se voit des deux côtés : sur la fiche de la personne, dans la fiche du village (avec les cartes anciennes du lieu) et dans l’enquête, chacun avec un « ↗ ». « × » le retire, « ↶ Annuler » le remet.
 
-### Que veut dire « ❓ n doutes ouverts » en haut d’une fiche ?
+### Que veut dire « ❓ n doutes ouverts » sur une fiche ?
 
-C’est le nombre de doutes de cette personne pas encore marqués vus dans « ❓ Tous les doutes » (hypothèses ouvertes, liens fragiles, désaccords de preuve, naissances sans source…). Un clic ouvre la liste filtrée sur elle. Dans la liste, ⋯ → « 🏛 Demander l’acte qui trancherait » crée une demande d’archives reliée au doute : la ligne montre « 🏛 Demande d’archives ↗ », et la demande dit pour quel doute elle a été faite. « ↶ Annuler » retire la demande.
+Ce bloc est caché par défaut. Pour l’afficher et choisir sa place : Réglages → Apparence → blocs de la fiche (afficher / masquer, puis le ranger où tu veux), ou « ＋ Ajouter un bloc » en bas d’une fiche ; son ⋯ → « 👁 Ne plus afficher ce bloc… » le recache. C’est le nombre de doutes de cette personne pas encore marqués vus dans « ❓ Tous les doutes » (hypothèses ouvertes, liens fragiles, désaccords de preuve, naissances sans source…). Un clic ouvre la liste filtrée sur elle. Dans la liste, ⋯ → « 🏛 Demander l’acte qui trancherait » crée une demande d’archives reliée au doute : la ligne montre « 🏛 Demande d’archives ↗ », et la demande dit pour quel doute elle a été faite. « ↶ Annuler » retire la demande.
 
 ### Comment me rappeler de refaire une recherche plus tard ?
 
@@ -2407,6 +2483,26 @@ Listes → Journal des recherches : chaque ligne a « ⏰ Refaire dans 6 mois »
 ### Qu’est-ce que la fiche montre de plus dans « Liens avec les autres outils » ?
 
 Ce qui est déjà dans ta base, sans rien recopier : ✨ les trésors qui parlent d’elle, 🏘 ses voisins de recensement (même commune, même année, même rue), 🔨 les gens du même métier, du même village, à la même époque, ⏰ les rappels et 🧬 les cousins ADN reliés (ancêtre commun supposé). Dans la fiche du village : 🏛 les services d’archives de la commune. Dans le répertoire des vivants : 🎉 les cousinades où le contact est invité et 📦 les colis qu’on lui a envoyés. Chaque pastille a son « ↗ ». En mode consultation : ni vivant, ni fiche confidentielle, ni cousin ADN.
+
+### Que montrent encore la fiche, le lieu et l’enquête dans « Liens avec les autres outils » ?
+
+Toujours ce qui est déjà dans ta base, sans rien recopier. Sur la fiche : 🏛 « Au musée : n objets ↗ » (ouvre la salle du musée de famille), 📐 les livres de famille de la mise en page où elle paraît, ✨ les lettres aux descendants qu’elle a écrites ou qui lui sont destinées, et, pour une fiche arrivée par un 📦 colis, « Peut-être la même personne que… ↗ » : rien n’est fusionné, ouvre les deux fiches pour comparer. Sur le lieu : 🦠 les épidémies, guerres et grands hivers de son département aux années où la famille y était (avec le nombre de décès de la famille sur place), et 🌍 les grands mouvements qui en partaient ou y arrivaient. Sur l’enquête : ✏️ les fiches changées pendant ses séances de ⏱ chronomètre. En mode consultation, ni vivant, ni fiche confidentielle, ni colis, ni livre en cours.
+
+### Où voir dans quelle maison est posé un objet de famille, ou d’où vient un souvenir ?
+
+Listes → Objets de famille (ou Mémoire familiale) → ✎ l’objet ou le souvenir : « 🏠 Dans la maison ↗ » donne la maison et la pièce ou le meuble où il est rattaché (Maison → un meuble ou une pièce → « 🔗 Relier un souvenir »), et « 💬 Vient du questionnaire ↗ » le questionnaire des Questions aux proches d’où vient la réponse. Le questionnaire, lui, montre déjà les souvenirs qu’il a créés.
+
+### Comment retrouver les modifications d’une source, et la source d’une ligne du journal ?
+
+Ouvre la source (Listes → Sources) : sous « 📍 Où est-elle citée ? », « 🕘 Journal des modifications de cette source » donne ses dernières modifications ; chacune ↗ ouvre le Journal des modifications. Dans le journal (Réglages → Journal des modifications), une ligne qui parle d’une source a « 📚 Ouvrir la source ↗ ».
+
+### Le livret de famille peut-il repérer des dates qui ne vont pas ensemble ?
+
+Oui : en ouvrant un livret (Listes → Livrets de famille), « ⚠ Dates à vérifier » liste ce qui étonne : un enfant né avant le mariage (reconnu, légitimé ?), après le décès de sa mère ou plus de neuf mois après celui de son père, un décès ou un divorce écrit avant le mariage, un époux très jeune, une mère de moins de 13 ou de plus de 50 ans, des enfants pas dans l’ordre, un écart de 8 ans ou plus entre deux enfants, et une année différente entre le livret et la fiche reliée. 🔴 impossible, 🟠 à vérifier, 🟡 curieux. Rien n’est changé : corrige le livret (✎ Modifier) ou la fiche.
+
+### Comment mettre une étiquette en tuile du tableau de bord, et que fait un clic sur une personne d’un diagramme ?
+
+Listes → Étiquettes → « 📊 Tuile au tableau de bord » sur l’étiquette : une tuile à toi (un widget liste) montre les fiches qui la portent ; « ↶ Annuler » la retire, et une étiquette n’a qu’une tuile. Dans les diagrammes, un clic sur une personne (point, portrait, repère d’un plan) ouvre sa fiche ; dans l’éditeur du diagramme, le clic garde son rôle (choisir, déplacer). Listes → Paroisses d’Ancien Régime montre aussi les « Années couvertes » par les événements de ces registres et les dépouillements ↗ de la paroisse.
 
 ## Lieux et cartes
 
@@ -2777,6 +2873,62 @@ Les villes du monde sont préparées une fois au premier lancement (quelques min
 ### Comment placer d’un coup les lieux qui n’ont pas de position sur la carte ?
 
 Carte → « 📍 Lieux à placer » (ou le tableau de bord → « Communes à compléter » → 📍 Placer…, ou Listes → Lieux) : les lieux sans position, regroupés par commune probable grâce au référentiel des communes livré avec l’app. « ✓ Placer ici » pour un lieu, « ☑ Revoir et placer en lot… » pour plusieurs (seuls les « sûrs » sont cochés) ; « ↶ Annuler » remet tout. Rien n’est placé sans ton clic, et rien n’est cherché en ligne sauf si tu l’autorises dans ⚙️ Réglages, lieu par lieu.
+
+### Comment dire qu’un lieu n’est connu qu’à la paroisse ou à la commune (précision d’un lieu) ?
+
+Sur la fiche du lieu (Monographie de commune), partie « 📍 Ce qu’on sait de ce lieu », ou dans la fenêtre d’un événement, sous le lieu : choisis l’endroit exact, le hameau ou lieu-dit, la paroisse, la commune, le canton, le département ou le pays. L’app propose une valeur d’après la façon dont le lieu est écrit, mais n’enregistre rien toute seule (« ↶ Annuler » après chaque choix). Sur la Carte, la Carte à dessiner et les cartes « Loin de… » / « Le plus proche de… », un lieu imprécis est dessiné dans une zone en pointillés et les distances disent « à N km près » ; un lieu connu seulement au département ou au pays n’est pas dessiné comme un point, il est listé sous la carte. Sans précision choisie, le lieu est dessiné comme avant.
+
+### Comment retrouver un lieu-dit disparu sur une vieille carte scannée ?
+
+Carte à dessiner : cale d’abord la vieille carte (« 🧰 Outils » → « 🗺 Caler une vieille carte scannée… »), puis « 🔎 Lire les noms de la carte ». Les noms écrits sur l’image sont lus sur l’ordinateur, avec l’outil de lecture livré avec l’app : rien n’est envoyé ni téléchargé ; une grande image est lue par morceaux (barre d’avancement, « ✕ Arrêter ») et les mots lus sont gardés avec la carte. Cherche un nom : les noms approchants sont aussi proposés (accents, vieilles écritures, lettres qui se confondent), avec le pourcentage de lecture. Un clic surligne le mot sur la carte ; si un lieu de ta base porte ce nom sans position, « ✓ Utiliser cet endroit » lui donne celle du mot (précision : hameau), avec « ↶ Annuler ». En mode consultation, on peut seulement chercher.
+
+### Comment faire un tampon autour d’une rivière ou savoir dans quelle paroisse tombe chaque acte ?
+
+Carte à dessiner → « 🧰 Outils ». « ⭕ Tampon autour d’un trait ou d’une zone… » : choisis la rivière, la route ou la zone, une largeur en km, et (si tu veux) le calque de points à compter ; une zone « À moins de N km » est ajoutée, avec le nombre de villages ou d’actes dedans. Le calcul se fait sur la Terre ronde. « 🏷 Le nom de la zone où tombe chaque point… » ajoute à un calque de points une colonne (paroisse, canton…) prise dans un calque de contours ; elle sert ensuite aux ❓ questions, aux 🎨 couleurs et à la 🧾 table. « ↶ Annuler » défait chaque étape ; en mode consultation, rien ne change.
+
+### Mon vieux fichier IGN (Lambert II, NTF) ou UTM s’ouvre au mauvais endroit ?
+
+À l’ajout d’un fichier (Shapefile, GeoJSON…), l’app devine le système de coordonnées d’après le fichier .prj ou la taille des nombres : Lambert-93, Lambert II étendu, Lambert zones I à IV (NTF), UTM Nord, Web Mercator, degrés GPS. Si c’est faux, choisis le bon dans le panneau du calque (« 🧭 Système de coordonnées ») ou dans « 🧰 Outils » → « 🧭 Système de coordonnées d’un calque… » : la carte se replace. Les fichiers NTF passent en GPS par la translation officielle de l’IGN, à 1 ou 2 m près. Tout est calculé sur l’ordinateur.
+
+### Comment caler plus juste une vieille carte déformée (Cassini, cadastre) ?
+
+Après « 🗺 Caler une vieille carte scannée… », « 🧰 Outils » → « 🗺 Calage souple d’une vieille carte… » compare les façons de caler : « D’un bloc » (par défaut), polynôme doux (6 repères ou plus), polynôme d’ordre 3 (10 repères) et « colle à chaque repère ». Pour chacune, l’écart moyen en mètres et un contrôle (chaque repère retiré tour à tour) aident à choisir. L’image est déformée par petits triangles, pour l’écran et pour l’export ; « ↶ Annuler » revient au calage d’avant. Ensuite « 🖍 Tracer une couleur d’une vieille carte… » transforme une couleur (forêts, étangs) en zones, avec la surface en hectares et l’évolution par rapport à un autre calque.
+
+### Comment savoir le chemin le plus facile à pied, ce qu’on voyait d’un clocher ou le profil d’un trajet ?
+
+Carte à dessiner → « 🧰 Outils » : « 🥾 Chemin le plus facile à pied… » (clique le départ puis l’arrivée : temps de marche selon la pente, distance, montée, comparés à la ligne droite), « 👁 Ce qu’on voyait depuis un point… » (hauteur de l’œil 1,6 m, clocher 18 m ou à choisir, portée 5 à 30 km, rotondité de la Terre) et « 📈 Profil du relief le long d’un trait… » (D+, D−, altitudes ; le point survolé se montre sur la carte). Il faut le relief : la carte du relief installée avec la Météo d’autrefois, ou une grille d’altitude (.asc, GeoTIFF) que tu choisis. Sans relief, l’outil dit pourquoi. Rien n’est cherché sur Internet.
+
+### Comment avoir le tableau des distances entre tous mes villages ?
+
+Carte à dessiner → « 🧰 Outils » → « 🔢 Tableau des distances… » : choisis un calque de lieux (60 au plus ; au-delà, coche ceux à garder). Mesure à vol d’oiseau, en chemin (× 1,3, à 5 km/h, comme « 🚶 Distances entre les lieux » des enquêtes) ou à pied avec le relief (loi de Tobler). Un clic sur un nom range les lignes du plus près au plus loin ; le plus proche de chaque lieu est en gras. Export CSV ou Excel. Les lieux des personnes vivantes ou confidentielles ne sont jamais montrés.
+
+### Comment rejouer la même suite d’outils sur une autre branche ou un autre village ?
+
+Carte à dessiner → « 🧰 Outils » → « ⚙️ Réglages avancés ▸ » → « 🧪 Suite d’outils rejouable… ». Appuie sur « ● Enregistrer ce que je fais » puis travaille sur la carte : la source, les questions « ne garder que », les couleurs par règles, les comptes dans des zones, les tampons et les jointures deviennent des étapes, que tu peux ranger ou retirer. « 💾 Garder la suite » la met dans tes réglages et dans la carte ; « ▶ Rejouer » l’applique à une autre branche, un autre nom, un calque ou autour d’un autre village, chaque étape restant annulable. Une suite importée (.json) est vérifiée strictement : aucun code n’est exécuté. Dans « 🧰 Outils », « 🕸 Écarter les points superposés au clic » écarte en couronne les actes posés au même endroit.
+
+### Comment trouver ce qui est commun à deux calques (un bois dans une commune) ou ce qui a changé entre deux époques ?
+
+Carte à dessiner → « 🧰 Outils » → « ✂️ Opérations entre deux calques… ». Choisis le premier calque, le second (des zones) et l’opération : « ∩ Commun » (ce qui est dans les deux, avec les champs des deux), « ∪ Réunir » (une seule zone sans frontières intérieures), « ∖ Dans le premier, pas dans le second » (retirer une zone d’une autre) ou « ⊕ L’un ou l’autre, pas les deux » (ce qui a changé entre la forêt de 1760 et celle de 1850, par exemple). Les zones à trous et en plusieurs morceaux sont comprises ; le nouveau calque donne la surface de chaque morceau en hectares. Avec des points ou des traits et des zones : les points dedans (∩) ou dehors (∖), les chemins coupés au bord avec leur longueur en km. Trop lourd ? L’app le dit et propose de découper d’abord ; « ■ Arrêter » interrompt un long calcul, « ↶ Annuler » retire le calque.
+
+### Comment voir les pentes, l’orientation des versants, ou savoir si une maison était à l’ombre l’hiver ?
+
+Carte à dessiner → « 🧰 Outils ». « ⛰ Pentes et orientation des versants… » : avec le relief installé dans l’app (Météo d’autrefois, environ 100 m) ou un fichier d’altitude (.asc ou GeoTIFF, jusqu’au mètre), un aperçu puis un calque des pentes en % (de 0 à 5 % jusqu’à plus de 60 %) et/ou de l’orientation (nord, sud…, les endroits plats en gris), avec leur légende. « ☀️ Ensoleillement et ombre du relief… » : choisis un jour et une heure (heure solaire, juste pour toutes les époques, ou heure de France d’aujourd’hui) ; l’app calcule la position du Soleil et l’ombre portée par les collines. « ▶ La journée » fait défiler les heures ; « Les heures de soleil ce jour-là, en un point » donne combien d’heures une maison ou un champ avait le soleil, relief compris.
+
+### Comment faire une carte continue à partir de relevés chiffrés, ou une grille de carrés ou d’hexagones ?
+
+Carte à dessiner → « 🧰 Outils » → « 🌡 Surface à partir de points chiffrés… » : choisis un calque de points et sa colonne chiffrée (températures, prix du blé, nombre d’actes…). « Doux (moyenne pondérée) », « Net (le point le plus proche compte plus) » ou « Triangulation (en ligne droite entre les points) » ; dans « ⚙️ Réglages avancés ▸ » : la puissance, la zone où découper, le nombre de classes, la finesse et les deux couleurs. C’est une estimation entre les points : elle ne remplace pas un relevé. « ▦ Grille régulière en calque… » pose des carrés ou des hexagones de N km sur la vue ou sur une zone, en vrai calque (surface de chaque case), et peut compter les points de chaque case pour une carte de densité.
+
+### Comment changer la projection de la carte (Lambert-93, surfaces justes, globe) ?
+
+Carte à dessiner → « 🧰 Outils » → « 🌍 Choix de la projection… » : « Projection du web (comme avant) », « Lambert-93 (France officielle) », « Surfaces justes (Europe) », « Surfaces justes (monde entier) » ou « Globe vu de l’espace » centré sur le lieu choisi. Chaque choix dit son avantage et son inconvénient. Les calques, la grille de méridiens et la flèche du nord suivent ; la barre d’échelle n’est juste qu’au centre de la carte (une petite note le rappelle). Les fonds en ligne faits de tuiles ne suivent que la projection du web : ailleurs, ils sont cachés (la raison s’affiche) et les contours de l’app restent. Revenir à la projection du web rend le cadre d’avant ; « ↶ Annuler » marche aussi. Les cartes déjà faites ne changent pas.
+
+### Comment emporter ma carte sur le téléphone pour la voir sur place, même sans réseau ?
+
+Carte à dessiner → « 🧰 Outils » → « 📱 Emporter sur le téléphone… » (ou « 📤 Exporter »). « 📄 PDF géolocalisé » : un seul fichier ; ouvert dans une appli de carte libre qui lit les PDF géolocalisés, le point bleu du GPS montre où tu es sur ta propre carte. « 🗺 Carte hors ligne (MBTiles) » : plusieurs niveaux de zoom pour les applis de randonnée libres qui lisent ce format ; l’app estime avant le nombre de tuiles, la taille et le temps, et refuse au-delà de 3 000 tuiles. Les personnes vivantes ou confidentielles ne sont jamais dans le fichier, et ces exports ne sont pas proposés en consultation. Copie le fichier sur le téléphone (câble, clé, partage) puis ouvre-le avec l’appli de ton choix.
+
+### Il y a plusieurs « Saint-Martin » : comment savoir lequel est le bon ?
+
+Dans la fenêtre d’un événement, sous le lieu, « 📍 N lieux s’appellent « … » : lequel ? » (et dans 📍 Lieux à placer, le bouton « 📍 Quel « … » ? » des lieux à plusieurs communes) : une petite carte montre les communes de ce nom (numérotées) et les autres lieux de la famille. La liste les classe d’après la distance aux autres actes de la personne, de ses parents, conjoints et enfants, à 30 ans près, avec un pourcentage. Ce n’est qu’une probabilité : c’est toi qui choisis (« ✓ Choisir ce lieu », puis « ↶ Annuler » si besoin). Tout est calculé sur l’ordinateur ; en mode consultation, les personnes vivantes et les fiches confidentielles ne comptent pas.
 
 ### Comment faire des chandeliers avec les naissances, les décès ou les mariages de ma base ?
 
@@ -4494,7 +4646,11 @@ Dans « 🌐 Mon site web » : « 📤 Publier ». Netlify : crée un compte gra
 
 ### Comment écrire un diagramme en texte dans mon site ?
 
-Dans « 🌐 Mon site web » : ＋ Blocs → « 📈 Diagramme en code ». Choisis le langage : Mermaid (schémas, organigrammes, frises, étapes), Vega-Lite (graphiques de données) ou Graphviz DOT (graphes et arbres). Écris à gauche, le dessin se fait à droite. « ⤓ Insérer mes données » remplit un graphique Vega-Lite avec les naissances ou les décès par décennie, ou les prénoms les plus portés, sans les personnes vivantes ni les fiches confidentielles. Le diagramme est figé en image (SVG nettoyé) dans la page : le visiteur n’a rien à charger et rien ne s’exécute. Pour le changer, choisis-le dans l’aperçu → « ✎ Modifier le diagramme » ; « 📐 Améliorer dans l’atelier de mise en page » l’envoie à l’atelier.
+Dans « 🌐 Mon site web » : ＋ Blocs → « 📈 Diagramme en code ». Choisis le langage : Mermaid (schémas, organigrammes, frises, étapes), Vega-Lite (graphiques de données) ou Graphviz DOT (graphes et arbres). Écris à gauche, le dessin se fait à droite. « ⤓ Insérer mes données » remplit un graphique Vega-Lite avec les naissances ou les décès par décennie, ou les prénoms les plus portés, sans les personnes vivantes ni les fiches confidentielles. Le diagramme est figé en image (SVG nettoyé) dans la page : le visiteur n’a rien à charger et rien ne s’exécute. Pour le changer, choisis-le dans l’aperçu → « ✎ Modifier le diagramme » ; « 📐 Améliorer dans l’atelier de mise en page » l’envoie à l’atelier. Le même diagramme existe aussi dans l’onglet 📈 Diagrammes (groupe « Schémas »), pour l’exporter ou le poser ailleurs.
+
+### Comment écrire un diagramme en code dans Diagrammes ?
+
+Dans 📈 Diagrammes : ＋ Nouveau diagramme → « 📈 Diagramme en code » (groupe « Schémas »). Dans l’onglet Données, choisis le langage — Mermaid (schémas, frises, étapes ; très répandu, peu fait pour les chiffres), Vega-Lite (graphiques de données ; s’écrit en JSON) ou Graphviz DOT (graphes et arbres ; plus austère) — puis écris : le dessin se fait à droite. Si le code a une faute, un message en français dit où. « ⤓ Insérer mes données » met des nombres de ta base (naissances, décès, prénoms), jamais les personnes vivantes ni les fiches confidentielles ; avec « Suivre les données », ils sont relus à chaque affichage (aussi dans l’atelier de mise en page, le Dessin vectoriel « ⛓ Rester lié » et le Studio d’animation). « ⚙️ Réglages avancés » : thème, taille, couleurs, police. Le code ne s’exécute jamais : il est dessiné à part, puis nettoyé. Et pour tous les diagrammes, l’onglet « Code » montre le diagramme entier en JSON : change le code, les autres onglets suivent (et l’inverse) ; ↶ Annuler défait.
 
 ### Quels sont les raccourcis de l’éditeur de code de mon site ?
 

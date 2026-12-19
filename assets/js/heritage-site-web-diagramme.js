@@ -48,7 +48,8 @@ els.forEach(function(el,i){PROPS.forEach(function(p,j){var v=vals[i][j];if(v&&v!
 [].slice.call(svg.querySelectorAll('style')).forEach(function(s){s.remove();});
 [].slice.call(svg.querySelectorAll('[class]')).forEach(function(el){el.removeAttribute('class');});
 var out=new XMLSerializer().serializeToString(svg);host.remove();return out;}
-function mermaidSvg(src,id){var M=window.mermaid;M.initialize({startOnLoad:false,securityLevel:'strict',htmlLabels:false,flowchart:{htmlLabels:false},class:{htmlLabels:false},state:{htmlLabels:false},theme:'default',fontFamily:'system-ui, sans-serif'});
+function mermaidSvg(src,id,c){var M=window.mermaid;c=c&&typeof c==='object'?c:{};var tv={},hx=/^#[0-9a-fA-F]{6}$/;['primaryColor','lineColor','primaryTextColor','primaryBorderColor'].forEach(function(k){if(hx.test(c[k]||''))tv[k]=c[k];});var ff=/^[\w ,"-]{1,80}$/.test(c.font||'')?c.font:'system-ui, sans-serif';if(c.font)tv.fontFamily=ff;
+M.initialize({startOnLoad:false,securityLevel:'strict',htmlLabels:false,flowchart:{htmlLabels:false},class:{htmlLabels:false},state:{htmlLabels:false},theme:/^(default|neutral|forest|dark|base)$/.test(c.theme||'')?c.theme:'default',themeVariables:tv,fontFamily:ff});
 return M.render('lcdg'+id,src).then(function(r){var s=inline(r.svg);var junk=document.getElementById('dlcdg'+id);if(junk)junk.remove();return s;},function(e){var junk=document.getElementById('dlcdg'+id);if(junk)junk.remove();throw e;});}
 function vegaSvg(src){var spec;try{spec=JSON.parse(src);}catch(e){throw new Error('JSON : '+msg(e));}
 if(hasUrl(spec,0))throw new Error('URL');
@@ -57,7 +58,7 @@ var vg=window.vegaLite.compile(spec).spec;if(hasUrl(vg.data||[],0))throw new Err
 var view=new window.vega.View(window.vega.parse(vg),{renderer:'none',loader:loader});
 return view.toSVG().then(function(s){view.finalize();return s;});}
 function dotSvg(src){return (viz?Promise.resolve(viz):window.Viz.instance().then(function(v){viz=v;return v;})).then(function(v){return v.renderString(src,{format:'svg'});});}
-function render(m){var src=String(m.src||'');try{if(m.lang==='mermaid')return mermaidSvg(src,m.id);if(m.lang==='vegalite')return vegaSvg(src);if(m.lang==='dot')return dotSvg(src);}catch(e){return Promise.reject(e);}return Promise.reject(new Error('?'));}
+function render(m){var src=String(m.src||'');try{if(m.lang==='mermaid')return mermaidSvg(src,m.id,m.cfg);if(m.lang==='vegalite')return vegaSvg(src);if(m.lang==='dot')return dotSvg(src);}catch(e){return Promise.reject(e);}return Promise.reject(new Error('?'));}
 addEventListener('message',function(e){if(e.source!==P)return;var m=e.data;if(!m||typeof m!=='object'||m.lcDg!==1)return;
 if(Array.isArray(m.lib)){if(loaded)return;loaded=true;try{m.lib.forEach(function(t){var s=document.createElement('script');s.textContent=String(t);document.head.appendChild(s);});reply({ready:true});}catch(err){reply({ready:false,err:msg(err)});}return;}
 if(typeof m.id==='number'){var p;try{p=render(m);}catch(err){p=Promise.reject(err);}Promise.resolve(p).then(function(svg){reply({id:m.id,ok:true,svg:String(svg)});},function(err){reply({id:m.id,ok:false,err:msg(err)});});}});
@@ -103,11 +104,12 @@ reply({hello:true});})();`;
         return m.replace(/\s+at\s[\s\S]*$/, '').slice(0, 500) || i18n('Ce texte ne se dessine pas.');
     }
     /** texte → SVG nettoyé (sans script, sans style, sans lien vers l'extérieur) */
-    async function render(lang, src) {
+    // cfg (facultatif, Mermaid seulement) : {theme, primaryColor, lineColor, primaryTextColor, primaryBorderColor, font} — 📈 Diagrammes (heritage-diagram-code.js) ; le site web n'en passe pas
+    async function render(lang, src, cfg = null) {
         const text = String(src || ''); if (!text.trim()) throw new Error(i18n('Écris le diagramme à gauche.'));
         if (text.length > MAX_SRC) throw new Error(i18n('Ce diagramme est trop long.'));
         const e = await engine(lang), id = ++seq;
-        const raw = await new Promise((ok, ko) => { const t = setTimeout(() => { e.pend.delete(id); ko(new Error(i18n('Trop long à dessiner.'))); }, 30000); e.pend.set(id, {ok, ko, t}); e.send({id, lang, src: text}); })
+        const raw = await new Promise((ok, ko) => { const t = setTimeout(() => { e.pend.delete(id); ko(new Error(i18n('Trop long à dessiner.'))); }, 30000); e.pend.set(id, {ok, ko, t}); e.send({id, lang, src: text, ...(cfg && typeof cfg === 'object' ? {cfg: JSON.parse(JSON.stringify(cfg))} : {})}); })
             .catch(err => { throw new Error(niceErr(lang, err)); });
         const svg = K()?.cleanSvg ? K().cleanSvg(raw, {name: i18n('Diagramme en code'), prefix: `cd${id.toString(36)}`}) : '';
         if (!svg) throw new Error(i18n('Ce texte ne se dessine pas.'));

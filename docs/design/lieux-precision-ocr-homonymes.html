@@ -1,0 +1,110 @@
+<title>Lieux flous et homonymes</title>
+<meta name="claude:search" content="Maquette de trois outils sur les lieux pour une application de généalogie : la précision d'un lieu dessinée en zone d'incertitude, la lecture des noms écrits sur une vieille carte calée pour retrouver un lieu-dit, et le choix entre plusieurs communes du même nom classées par probabilité.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#14161b);--card:light-dark(#fff,#1d2027);--ink:light-dark(#111,#eef0f4);--mut:light-dark(#555,#a4a9b4);--line:light-dark(#111,#e6e8ee);--blue:#2f6bff;--land:light-dark(#efe9dc,#2a2a26);--soft:light-dark(#dde3ef,#2c3240)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:24px;padding-left:max(4vw,16px);padding-right:max(4vw,16px);max-width:1240px;margin:auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.box{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:16px;margin-top:20px}
+.box h2{font-size:21px;margin:0 0 8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block;border:2px solid var(--line);background:var(--land)}
+svg text{font:11px system-ui;fill:var(--ink)}
+label{display:block;font-size:14px;font-weight:600;margin-top:8px}
+select,button,input[type=search]{font:16px system-ui;min-height:40px;padding:4px 10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0}
+input[type=search]{width:100%}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.pc{font-size:14px;margin:8px 0 0}.pc b{color:#1a9b4b}.pc i{color:#d0402a;font-style:normal}
+.note{border-left:4px solid var(--blue);padding:8px 12px;margin-top:10px;font-size:14px;background:light-dark(#eef3ff,#1f2738)}
+.res{list-style:none;padding:0;margin:8px 0 0}
+.res li{border:2px solid var(--line);padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center;cursor:pointer;font-size:15px}
+.res li.on{box-shadow:4px 4px 0 var(--blue)}
+.res .bar{height:8px;background:var(--blue);flex:none}
+.res .n{flex:1}
+.res small{color:var(--mut)}
+</style>
+<div class="band">
+<h1>Lieux : précision, vieilles cartes, homonymes</h1>
+<p class="mut">Maquette · lieux et familles fictifs (MAZAUD, LACOMBE, DURAND, VALOMBRE) · rien ne part en ligne</p>
+
+<!-- 1 -->
+<div class="box"><h2>📍 1. La précision d'un lieu</h2>
+<div class="two">
+<div>
+<p class="mut" style="margin:0">Dans la fiche du lieu, ou directement dans l'événement :</p>
+<label for="pr">Ce qu'on sait de ce lieu</label>
+<select id="pr"><option value="0">📌 L'endroit exact</option><option value="1">🏘 Le hameau ou le lieu-dit</option><option value="2" selected>⛪ La paroisse seulement</option><option value="3">🏛 La commune seulement</option><option value="4">🗂 Le canton seulement</option><option value="5">🗺 Le département seulement</option><option value="6">🌍 Le pays seulement</option></select>
+<div class="note" id="prn"></div>
+<p class="pc"><b>✓</b> la carte ne ment plus sur ce qu'on sait · <i>✗</i> à renseigner pour les anciens lieux (l'app propose une valeur d'après la façon dont le lieu est écrit)</p>
+</div>
+<svg viewBox="0 0 360 220" id="pm"><path d="M20 30 L170 15 L300 50 L340 160 L200 205 L40 180Z" fill="#e6dcc4" stroke="var(--mut)" stroke-dasharray="3 3"/>
+<text x="210" y="40">Paroisse de Valombre</text><g id="pz"></g>
+<circle cx="90" cy="120" r="5" fill="#111"/><text x="40" y="140">Naves (exact)</text></svg>
+</div></div>
+
+<!-- 2 -->
+<div class="box"><h2>🔎 2. Lire les noms écrits sur une vieille carte</h2>
+<div class="two">
+<div>
+<p class="mut" style="margin:0">Sur une vieille carte calée (Cassini, État-major…) : « 🔎 Lire les noms de la carte ». La lecture se fait sur l'ordinateur, avec l'outil de lecture de texte déjà dans l'app.</p>
+<label for="q">Chercher un nom</label>
+<input type="search" id="q" value="Borie" aria-describedby="qh">
+<p id="qh" class="mut">Les noms lus approchants sont aussi proposés (vieilles écritures).</p>
+<ul class="res" id="ocr"></ul>
+<div class="note" id="use"></div>
+<p class="pc"><b>✓</b> retrouver des lieux-dits disparus · <i>✗</i> la lecture des vieilles écritures se trompe : à vérifier d'un coup d'œil</p>
+</div>
+<svg viewBox="0 0 360 230" id="om"><rect width="360" height="230" fill="#efe3c2"/>
+<path d="M0 160 C80 120 160 190 240 140 S330 90 360 110" fill="none" stroke="#7fa7c9" stroke-width="3"/>
+<g fill="#5a4630" font-style="italic"><text x="40" y="60" style="font:italic 12px Georgia,serif;fill:#5a4630">la Borie</text><text x="200" y="70" style="font:italic 12px Georgia,serif;fill:#5a4630">Valombre</text><text x="250" y="190" style="font:italic 12px Georgia,serif;fill:#5a4630">la Borie haute</text><text x="110" y="120" style="font:italic 12px Georgia,serif;fill:#5a4630">Moulin du Mas</text></g>
+<rect id="hl" x="36" y="47" width="58" height="18" fill="none" stroke="#2f6bff" stroke-width="3"/></svg>
+</div></div>
+
+<!-- 3 -->
+<div class="box"><h2>📍 3. Quel « Saint-Martin » ?</h2>
+<div class="two">
+<div>
+<p class="mut" style="margin:0">Quand on tape un nom de lieu qui existe plusieurs fois (acte de mariage MAZAUD × LACOMBE, 1779) :</p>
+<ul class="res" id="hom"></ul>
+<p class="mut">Classés d'après la distance aux autres lieux de la famille entre 1750 et 1810 (12 actes). C'est toi qui choisis.</p>
+<div class="btns"><button class="pri" id="ch">✓ Choisir ce lieu</button></div>
+<p class="pc"><b>✓</b> évite de placer un ancêtre dans le mauvais village · <i>✗</i> une probabilité, pas une preuve</p>
+</div>
+<svg viewBox="0 0 360 260" id="hm"><path d="M30 20 L320 10 L345 240 L20 250Z" fill="#e8e0cc" stroke="var(--mut)"/>
+<g id="fam" fill="#111"></g><g id="hp"></g><text x="40" y="240" style="fill:var(--mut)">● lieux de la famille 1750–1810</text></svg>
+</div></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* 1 */
+const PR=[[0,'Un point précis.'],[14,'Un petit rond : quelques centaines de mètres.'],[60,'La zone de la paroisse, en pointillés. Les distances disent « à 4 km près ».'],[60,'La zone de la commune, en pointillés.'],[95,'La zone du canton.'],[130,'Tout le département : la carte le montre à part, sans faux point.'],[150,'Le pays : listé sous la carte, pas dessiné.']];
+const pz=$('pz');
+const dp=()=>{const v=+$('pr').value,[r,t]=PR[v];$('prn').textContent=t;
+ pz.innerHTML=r?`<ellipse cx="210" cy="110" rx="${r*1.4}" ry="${r}" fill="#2f6bff" fill-opacity=".15" stroke="#2f6bff" stroke-dasharray="6 4" stroke-width="2"/><text x="160" y="${110+r+16}">Mariage MAZAUD × LACOMBE, 1779</text>`:'<circle cx="210" cy="110" r="5" fill="#2f6bff"/><text x="150" y="128">Mariage MAZAUD × LACOMBE, 1779</text>'};
+$('pr').addEventListener('change',dp);dp();
+/* 2 */
+const OCR=[['la Borie',36,47,58,'lu à 94 %'],['la Borie haute',246,177,96,'lu à 88 %'],['la Bonie',150,20,52,'lu à 61 % — peut-être « la Borie »']];
+const ocr=$('ocr');let sel=0;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const dr=()=>{const q=$('q').value.trim().toLowerCase().replace(/n/g,'r');
+ const L=OCR.map((o,i)=>[o,i]).filter(([o])=>!q||o[0].toLowerCase().replace(/n/g,'r').includes(q));
+ ocr.innerHTML=L.map(([o,i])=>`<li data-i="${i}" class="${i===sel?'on':''}"><span class="n">${esc(o[0])}</span><small>${o[4]}</small></li>`).join('')||'<li>Aucun nom lu ne ressemble.</li>';
+ const o=OCR[sel];const h=$('hl');h.setAttribute('x',o[1]);h.setAttribute('y',o[2]);h.setAttribute('width',o[3]);
+ $('use').innerHTML=`« ${esc(o[0])} » n'a pas de coordonnées dans ta base. <button class="pri" style="margin-top:6px">✓ Utiliser cet endroit</button> <span class="mut">(avec « ↶ Annuler », précision : hameau)</span>`};
+$('q').addEventListener('input',dr);ocr.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li){sel=+li.dataset.i;dr()}});dr();
+/* 3 */
+const F=[[120,150],[140,170],[105,180],[160,140],[130,200],[150,160]];
+$('fam').innerHTML=F.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4"/>`).join('');
+const H=[['Saint-Martin-la-Méanne','Corrèze',145,120,12,82],['Saint-Martin-Sepert','Corrèze',90,60,41,11],['Saint-Martin-Château','Creuse',250,70,96,5],['Saint-Martin-de-Ré','Charente-Maritime',40,220,240,2]];
+let hs=0;const hom=$('hom'),hp=$('hp');
+const dh=()=>{hom.innerHTML=H.map((h,i)=>`<li data-i="${i}" class="${i===hs?'on':''}"><span class="bar" style="width:${h[5]*.6}px"></span><span class="n">${h[0]} <small>(${h[1]}) · à ${h[4]} km des autres actes</small></span><b>${h[5]} %</b></li>`).join('');
+ hp.innerHTML=H.map((h,i)=>`<circle cx="${h[2]}" cy="${h[3]}" r="${i===hs?9:6}" fill="${i===hs?'#2f6bff':'#fff'}" stroke="#2f6bff" stroke-width="3"/>`).join('')+`<text x="${H[hs][2]+12}" y="${H[hs][3]+4}" style="font-weight:700">${H[hs][0]}</text>`};
+hom.addEventListener('click',e=>{const li=e.target.closest('li');if(li){hs=+li.dataset.i;dh()}});dh();
+}
+</script>

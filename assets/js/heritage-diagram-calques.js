@@ -393,7 +393,8 @@
     /* ═════════ B : ✏ dans le Dessin vectoriel, ⛓ lié ═════════ */
     const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + s.length; };
     /** l'empreinte des chiffres d'un diagramme (après relecture : les données de l'app comptent aussi) */
-    const dataSig = s => { const {o, ...rest} = s || {}; const oo = {...(o || {})}; delete oo.cq; delete oo.title; delete oo.subtitle; delete oo.source; return hash(JSON.stringify({rest: {kind: rest.kind, rows: rest.rows, series: rest.series, places: rest.places, sets: rest.sets, events: rest.events}, o: oo})); };
+    const dataSig = s => { const {o, ...rest} = s || {}; const oo = {...(o || {})}; delete oo.cq; delete oo.title; delete oo.subtitle; delete oo.source; let own = ''; try { own = String(R()?.KINDS?.[rest.kind]?.dataSig?.(s) || ''); } catch (_) {} // kind.dataSig(spec) : une sorte dont les données ne sont pas dans rows (📈 Diagramme en code : le texte dessiné)
+        return hash(JSON.stringify({rest: {kind: rest.kind, rows: rest.rows, series: rest.series, places: rest.places, sets: rest.sets, events: rest.events}, o: oo, ...(own ? {own} : {})})); };
     /** l'empreinte d'un groupe tel qu'il est dans le dessin, ramené à sa place d'origine (déplacer ou agrandir le tout n'est pas une retouche) */
     function sigOf(g, fr = {x: 0, y: 0}, k = 1) {
         const VI = ext.vectorInternals, c = clone(g);

@@ -1,0 +1,110 @@
+<title>Carte à dessiner, 7 outils SIG</title>
+<meta name="claude:search" content="Maquette de sept outils de cartographie avancés façon logiciel SIG : opérations entre calques, carte des pentes et de l'orientation, ensoleillement selon le relief, surface interpolée à partir de points, choix de la projection, export vers le téléphone en PDF géolocalisé ou carte hors ligne, grille régulière en calque.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#14161b);--card:light-dark(#fff,#1d2027);--ink:light-dark(#111,#eef0f4);--mut:light-dark(#555,#a4a9b4);--line:light-dark(#111,#e6e8ee);--blue:#2f6bff;--land:light-dark(#efe9dc,#2a2a26);--soft:light-dark(#dde3ef,#2c3240)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:24px;padding-left:max(4vw,16px);padding-right:max(4vw,16px);max-width:1240px;margin:auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;margin-top:16px}
+.box{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:14px}
+.box h2{font-size:19px;margin:0 0 8px}
+svg,canvas{width:100%;height:auto;display:block;border:2px solid var(--line);background:var(--land)}
+svg text{font:11px system-ui;fill:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+select,button{font:14px system-ui;min-height:36px;padding:4px 10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0}
+button.on,button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+input[type=range]{min-height:36px}
+button:focus-visible,select:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.pc{font-size:14px;margin:8px 0 0}.pc b{color:#1a9b4b}.pc i{color:#d0402a;font-style:normal}
+.fmt{border:2px solid var(--line);padding:8px 10px;margin-top:8px;font-size:14px}
+</style>
+<div class="band">
+<h1>Carte à dessiner : 7 outils SIG avancés</h1>
+<p class="mut">Maquette · dans 🖌 Carte à dessiner → 🧰 Outils · « ↶ Annuler » partout · rien ne part en ligne · en consultation, on regarde seulement</p>
+<div class="grid">
+
+<div class="box"><h2>✂️ 1. Opérations entre deux calques</h2>
+<svg viewBox="0 0 330 170"><defs><clipPath id="ca"><circle cx="130" cy="85" r="60"/></clipPath><clipPath id="cb"><rect x="140" y="35" width="130" height="100"/></clipPath>
+<mask id="ma"><rect width="330" height="170" fill="#fff"/><rect x="140" y="35" width="130" height="100" fill="#000"/></mask></defs>
+<g id="op"></g><circle cx="130" cy="85" r="60" fill="none" stroke="var(--line)"/><rect x="140" y="35" width="130" height="100" fill="none" stroke="var(--line)"/>
+<text x="50" y="160">Forêts 1760</text><text x="215" y="160">Commune</text></svg>
+<div class="ctl" id="ops"><button data-o="i" class="on">∩ Commun</button><button data-o="u">∪ Réunir</button><button data-o="d">∖ Dans l'un, pas l'autre</button><button data-o="x">⊕ L'un ou l'autre, pas les deux</button></div>
+<p class="pc"><b>✓</b> croiser deux cartes, mesurer en hectares · <i>✗</i> lent sur les très grosses zones</p></div>
+
+<div class="box"><h2>⛰ 2. Pentes et orientation des versants</h2>
+<canvas id="sl" width="330" height="170"></canvas>
+<div class="ctl"><select id="slm" aria-label="Ce qu'on montre"><option value="s">Pentes (%)</option><option value="a">Orientation (vers où regarde le versant)</option></select></div>
+<p class="pc"><b>✓</b> voir où c'est raide, où c'est au sud · <i>✗</i> il faut le relief du coin (.asc ou GeoTIFF, ou le relief déjà installé)</p></div>
+
+<div class="box"><h2>☀️ 3. Ensoleillement et ombre du relief</h2>
+<canvas id="sun" width="330" height="170"></canvas>
+<div class="ctl"><select id="sd" aria-label="Jour"><option value="0">21 décembre</option><option value="1" selected>21 mars</option><option value="2">21 juin</option></select> à <input type="range" id="sh" min="8" max="17" value="10" aria-label="Heure"> <b id="sht">10 h</b> · <span class="mut">⌂ la maison : <b id="shs">au soleil</b></span></div>
+<p class="pc"><b>✓</b> la maison était-elle à l'ombre l'hiver ? · <i>✗</i> calcul long, relief du coin nécessaire</p></div>
+
+<div class="box"><h2>🌡 4. Remplir une surface à partir de points chiffrés</h2>
+<canvas id="idw" width="330" height="170"></canvas>
+<div class="ctl">Méthode <select id="im" aria-label="Méthode"><option value="2">Doux (moyenne pondérée)</option><option value="6">Net (le point le plus proche compte plus)</option></select></div>
+<p class="pc"><b>✓</b> une carte continue à partir de relevés · <i>✗</i> une estimation entre les points</p></div>
+
+<div class="box"><h2>🌍 5. Le choix de la projection</h2>
+<svg viewBox="0 0 330 170" id="pj"></svg>
+<div class="ctl"><select id="pjs" aria-label="Projection"><option value="m">Projection du web (actuelle)</option><option value="l" selected>Lambert-93 (France officielle)</option><option value="e">Surfaces justes (Europe, monde)</option><option value="o">Globe vu de l'espace</option></select></div>
+<p class="pc"><b>✓</b> des surfaces justes · <i>✗</i> les fonds en ligne en tuiles ne suivent que la projection du web</p></div>
+
+<div class="box"><h2>📱 6. Emporter sa carte sur le téléphone</h2>
+<div class="fmt"><b>📄 PDF géolocalisé</b><br><span class="mut">s'ouvre dans les applis de carte libres : le point bleu montre où tu es sur ta carte</span><p class="pc" style="margin-top:4px"><b>✓</b> un seul fichier, simple · <i>✗</i> zoom limité à celui de l'export</p></div>
+<div class="fmt"><b>🗺 Carte hors ligne (MBTiles)</b><br><span class="mut">pour les applis de randonnée libres, plusieurs niveaux de zoom</span><p class="pc" style="margin-top:4px"><b>✓</b> on zoome librement sur place · <i>✗</i> fichier plus lourd, plus long à préparer</p></div>
+<p class="mut">Jamais de personne vivante ni confidentielle dans le fichier exporté.</p></div>
+
+<div class="box"><h2>▦ 7. Une grille régulière en vrai calque</h2>
+<svg viewBox="0 0 330 170" id="gr"></svg>
+<div class="ctl"><button data-g="s" class="on">▦ Carrés</button><button data-g="h">⬡ Hexagones</button> taille <select aria-label="Taille"><option>1 km</option><option selected>5 km</option><option>10 km</option></select></div>
+<p class="pc"><b>✓</b> comparer des zones de même taille, exporter, joindre · <i>✗</i> surtout pour les passionnés</p></div>
+
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* 1 */
+const OP={i:'<circle cx="130" cy="85" r="60" fill="#2f6bff" clip-path="url(#cb)"/>',u:'<circle cx="130" cy="85" r="60" fill="#2f6bff"/><rect x="140" y="35" width="130" height="100" fill="#2f6bff"/>',d:'<circle cx="130" cy="85" r="60" fill="#2f6bff" mask="url(#ma)"/>',x:'<circle cx="130" cy="85" r="60" fill="#2f6bff" mask="url(#ma)"/><rect x="140" y="35" width="130" height="100" fill="#2f6bff"/><circle cx="130" cy="85" r="60" fill="var(--land)" clip-path="url(#cb)"/>'};
+const ops=$('ops');const so=o=>{$('op').innerHTML=OP[o];[...ops.children].forEach(b=>b.classList.toggle('on',b.dataset.o===o))};
+ops.addEventListener('click',e=>{const b=e.target.closest('button');if(b)so(b.dataset.o)});so('i');
+/* relief synthétique */
+const W=110,H=57,z=(x,y)=>60*Math.exp(-((x-40)**2+(y-25)**2)/300)+35*Math.exp(-((x-80)**2+(y-35)**2)/200)+5*Math.sin(x/9);
+const paint=(id,f)=>{const c=$(id),g=c.getContext('2d'),im=g.createImageData(W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const [r,gg,b]=f(x,y),i=(y*W+x)*4;im.data.set([r,gg,b,255],i)}
+ const t=document.createElement('canvas');t.width=W;t.height=H;t.getContext('2d').putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(t,0,0,c.width,c.height)};
+const grad=(x,y)=>[(z(x+1,y)-z(x-1,y))/2,(z(x,y+1)-z(x,y-1))/2];
+/* 2 */
+const ds=()=>{const m=$('slm').value;paint('sl',(x,y)=>{const [dx,dy]=grad(x,y);if(m==='s'){const s=Math.min(1,Math.hypot(dx,dy)/6);return [255,Math.round(255*(1-s)),Math.round(200*(1-s))]}
+ const a=(Math.atan2(dy,-dx)+Math.PI)/(2*Math.PI);const h=a*360;const C=[[255,90,54],[255,200,60],[80,180,90],[47,107,255],[160,80,200],[255,90,54]];const k=a*5,i=Math.floor(k),f=k-i;return C[i].map((v,j)=>Math.round(v+(C[i+1][j]-v)*f))})};
+$('slm').addEventListener('change',ds);ds();
+/* 3 */
+const dsun=()=>{const d=+$('sd').value,h=+$('sh').value;$('sht').textContent=h+' h';const dec=[-23.4,0,23.4][d]*Math.PI/180,lat=45.3*Math.PI/180,ha=(h-12)*15*Math.PI/180;
+ const alt=Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(ha)),az=Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(lat)-Math.tan(dec)*Math.cos(lat));
+ const sx=Math.sin(az),sy=Math.cos(az),tn=Math.tan(Math.max(alt,0.01));
+ const shade=(x,y)=>{if(alt<=0)return true;const z0=z(x,y);for(let s=1;s<60;s++){const xx=x-sx*s,yy=y+sy*s;if(xx<0||yy<0||xx>=W||yy>=H)break;if(z(xx,yy)>z0+s*tn*3)return true}return false};
+ paint('sun',(x,y)=>shade(x,y)?[70,80,110]:[255,226,140]);
+ const g=$('sun').getContext('2d');g.font='18px system-ui';g.fillText('⌂',3*95-8,3*44);$('shs').textContent=shade(95,44)?'à l’ombre':'au soleil'};
+['sd','sh'].forEach(i=>$(i).addEventListener('input',dsun));dsun();
+/* 4 */
+const P=[[15,10,4],[90,12,9],[50,30,14],[20,48,11],[95,50,6],[70,40,12]];
+const di=()=>{const p=+$('im').value;paint('idw',(x,y)=>{let s=0,w=0;for(const [a,b,v] of P){const d=Math.hypot(x-a,y-b)+.5,k=1/d**p;s+=k*v;w+=k}const t=(s/w-4)/10;return [Math.round(47+208*t),Math.round(107+60*(1-Math.abs(t-.5)*2)),Math.round(255-200*t)]});
+ const g=$('idw').getContext('2d');g.fillStyle='#111';g.font='11px system-ui';P.forEach(([a,b,v])=>{g.beginPath();g.arc(a*3,b*3,4,0,7);g.fill();g.fillText(v+'°',a*3+6,b*3-4)})};
+$('im').addEventListener('change',di);di();
+/* 5 */
+const FR=[[-4.5,48.4],[-1.5,49.6],[2.5,51],[8.2,49],[7.5,43.8],[3,42.5],[-1.7,43.4],[-1.2,46.2],[-4.5,48.4]];
+const pr={m:([l,p])=>[l,-Math.log(Math.tan(Math.PI/4+p*Math.PI/360))*57.3],l:([l,p])=>{const n=.725,r=1.9-((p-40)/40);const t=(l-3)*n*Math.PI/180;return [r*Math.sin(t)*57.3*.55,-(1.25-r*Math.cos(t))*57.3*.55]},e:([l,p])=>[l*Math.cos(p*Math.PI/180)*1.15,-p],o:([l,p])=>{const L=(l-3)*Math.PI/180,Q=p*Math.PI/180,Q0=46*Math.PI/180;return [Math.cos(Q)*Math.sin(L)*57.3,-(Math.cos(Q0)*Math.sin(Q)-Math.sin(Q0)*Math.cos(Q)*Math.cos(L))*57.3]}};
+const dp=()=>{const f=pr[$('pjs').value],q=FR.map(f),xs=q.map(a=>a[0]),ys=q.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),s=Math.min(280/(x1-x0),140/(y1-y0));
+ $('pj').innerHTML=`<path d="${q.map((a,i)=>(i?'L':'M')+(25+(a[0]-x0)*s).toFixed(1)+' '+(15+(a[1]-y0)*s).toFixed(1)).join('')}Z" fill="#d9e5ff" stroke="var(--line)" stroke-width="2"/><text x="10" y="165">France (contour simplifié)</text>`};
+$('pjs').addEventListener('change',dp);dp();
+/* 7 */
+const gr=$('gr');const dg=t=>{let h='<path d="M30 30 C100 5 250 20 300 60 C320 120 220 160 120 150 C40 145 10 90 30 30Z" fill="#e6dcc4" stroke="var(--line)"/>';
+ if(t==='s'){for(let x=0;x<330;x+=30)for(let y=0;y<170;y+=30){const v=Math.abs(Math.sin(x*y/900));h+=`<rect x="${x}" y="${y}" width="30" height="30" fill="#2f6bff" fill-opacity="${(v*.6).toFixed(2)}" stroke="var(--mut)" stroke-width=".5"/>`}}
+ else{const r=17;for(let j=0,y=0;y<190;j++,y+=r*1.5)for(let x=(j%2)*r*.866;x<350;x+=r*1.732){const v=Math.abs(Math.sin(x*y/900));h+=`<polygon points="${[0,1,2,3,4,5].map(k=>{const a=Math.PI/3*k+Math.PI/6;return (x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}).join(' ')}" fill="#2f6bff" fill-opacity="${(v*.6).toFixed(2)}" stroke="var(--mut)" stroke-width=".5"/>`}}
+ gr.innerHTML=h;[...gr.nextElementSibling.querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.g===t))};
+gr.nextElementSibling.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(b)dg(b.dataset.g)});dg('s');
+}
+</script>

@@ -1,0 +1,122 @@
+<title>Récit défilant et description</title>
+<meta name="claude:search" content="Maquette de deux ajouts pour une application de généalogie : un récit défilant où un diagramme change à chaque étape du texte, et une phrase qui décrit automatiquement chaque diagramme pour l'accessibilité. Style à bordures noires nettes, coins carrés et ombre bleue décalée.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#14161b);--card:light-dark(#fff,#1d2027);--ink:light-dark(#111,#eef0f4);--mut:light-dark(#555,#a4a9b4);--line:light-dark(#111,#e6e8ee);--blue:#2f6bff;--hi:#ff5a36;--soft:light-dark(#c9d3e6,#3a4152)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px}
+h2{font-size:24px;margin:0 0 4px}
+.mut{color:var(--mut);font-size:14px}
+.box{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:16px;margin-top:16px}
+.pc{font-size:14px;margin:4px 0}.pc b{color:#1a9b4b}.pc i{color:#d0402a;font-style:normal}
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+.steps{display:flex;flex-direction:column;gap:46vh;padding-block:20vh 30vh}
+.step{border:2px solid var(--line);background:var(--card);padding:14px;opacity:.45;transition:opacity .3s}
+.step.on{opacity:1;box-shadow:5px 5px 0 var(--blue)}
+.step small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.stick{position:sticky;top:12px;align-self:start;border:2px solid var(--line);background:var(--card);padding:10px}
+.scroller{height:70vh;overflow-y:auto;border:2px dashed var(--soft);padding:0 12px;margin-top:12px}
+svg text{fill:var(--ink);font:11px system-ui}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,select{font:15px system-ui;min-height:40px;padding:6px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0;cursor:pointer}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.edit{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,190px);gap:8px;align-items:center;border-top:1px solid var(--soft);padding:8px 0;font-size:14px}
+.desc{border-left:4px solid var(--blue);padding:8px 12px;margin-top:8px;background:light-dark(#eef3ff,#1f2738);font-size:15px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+label{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.adv{color:var(--blue);font-size:14px;margin-top:8px}
+@media(max-width:700px){.story{grid-template-columns:1fr}.stick{top:0;z-index:2}.edit{grid-template-columns:24px minmax(0,1fr)}.edit select{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="band">
+<h1>Deux manques trouvés sur datavizindex</h1>
+<p class="mut">Maquette · familles fictives MAZAUD, LACOMBE, DURAND, VALOMBRE</p>
+
+<!-- ═══ 1. RÉCIT DÉFILANT ═══ -->
+<div class="box">
+<h2>📖 1. Récit défilant avec des diagrammes</h2>
+<p class="mut">Existait déjà pour les cartes (« Carte-récit »). Ici, pour n'importe quel diagramme ou affiche de données. Fais défiler le cadre en pointillés :</p>
+<p class="pc"><b>✓</b> raconter une histoire de famille avec ses chiffres · <i>✗</i> plus long à préparer qu'un diagramme seul</p>
+
+<div class="scroller" id="sc">
+<div class="story">
+<div class="steps" id="steps">
+<div class="step" data-s="0"><b>Les naissances de la famille, mois par mois</b><br>312 naissances, de 1690 à 1910.<small>Le diagramme : tout montrer</small></div>
+<div class="step" data-s="1"><b>L'hiver, saison des naissances</b><br>Janvier, février et mars rassemblent près d'un tiers des naissances.<small>Le diagramme : mettre en avant janv.–mars</small></div>
+<div class="step" data-s="2"><b>Le creux de l'été</b><br>En août, les moissons : peu de mariages neuf mois plus tôt, peu de naissances.<small>Le diagramme : mettre en avant août</small></div>
+<div class="step" data-s="3"><b>Seulement les MAZAUD</b><br>Chez eux, le pic arrive plutôt en mars.<small>Le diagramme : filtrer sur un nom</small></div>
+</div>
+<div class="stick"><svg id="ch" viewBox="0 0 320 220" width="100%" role="img" aria-labelledby="chd"><desc id="chd">Naissances par mois</desc></svg>
+<div class="mut" id="cap" style="font-size:13px">Étape 1 sur 4</div></div>
+</div>
+</div>
+
+<h3 style="margin:18px 0 4px">Préparer le récit</h3>
+<p class="mut">Dans un diagramme : <b>⋯ → 📖 Faire un récit défilant</b>. Une étape = un texte + ce que fait le diagramme.</p>
+<div id="ed"></div>
+<div class="btns"><button>＋ Ajouter une étape</button><button class="pri">▶ Lire en plein écran</button><button>⤓ Page HTML à part</button><button>📐 Améliorer dans l'atelier de mise en page</button></div>
+<p class="pc"><b>✓</b> page HTML à part : se lit sans l'app, sur téléphone · <i>✗</i> figée : ne suit plus les données</p>
+<p class="pc"><b>✓</b> dans l'app : suit les données quand elles changent · <i>✗</i> il faut l'app pour le lire</p>
+<div class="adv">⚙️ Réglages avancés ▸ <span class="mut">(vitesse des transitions, position du texte, police, couleurs, mélanger plusieurs diagrammes dans un même récit)</span></div>
+<p class="mut" style="margin-top:8px">Les personnes vivantes et confidentielles n'apparaissent jamais dans la page exportée.</p>
+</div>
+
+<!-- ═══ 2. DESCRIPTION AUTOMATIQUE ═══ -->
+<div class="box">
+<h2>♿ 2. La phrase qui décrit chaque diagramme</h2>
+<p class="mut">Calculée depuis les données, lue par les lecteurs d'écran, ajoutée aux exports et au besoin sous le diagramme. Recalculée quand les données changent.</p>
+<p class="pc"><b>✓</b> accessible aux malvoyants, et légende toute prête · <i>✗</i> une phrase simple, à relire</p>
+<div class="grid3" id="ex"></div>
+
+<h3 style="margin:18px 0 4px">Les réglages (dans Personnaliser)</h3>
+<label><input type="checkbox" checked> Afficher la phrase sous le diagramme</label>
+<label><input type="checkbox" checked> La mettre dans les exports (texte alternatif des images, PDF)</label>
+<label><input type="checkbox" checked> La recalculer quand les données changent (sauf si je l'ai réécrite)</label>
+<label>Longueur <select id="len"><option>Courte (une phrase)</option><option>Détaillée (3 phrases)</option></select></label>
+<p class="pc"><b>✓</b> courte : se lit d'un coup · <i>✗</i> moins de chiffres</p>
+<p class="pc"><b>✓</b> détaillée : plus complète · <i>✗</i> plus longue à écouter</p>
+<div class="btns"><button>✎ Réécrire moi-même</button><button>↻ Revenir à la phrase calculée</button></div>
+</div>
+</div>
+
+<script>
+{
+const M=['J','F','M','A','M','J','J','A','S','O','N','D'];
+const ALL=[38,34,31,27,25,22,21,14,24,26,23,27], MAZ=[7,9,12,8,6,5,4,2,5,6,5,6];
+const svg=document.getElementById('ch'), cap=document.getElementById('cap');
+const draw=s=>{
+ const d=s===3?MAZ:ALL, mx=Math.max(...d), hi=s===1?[0,1,2]:s===2?[7]:[];
+ let h='<desc id="chd">Naissances par mois</desc>';
+ d.forEach((v,i)=>{const bh=v/mx*170,x=14+i*25,y=190-bh,c=hi.length?(hi.includes(i)?'#ff5a36':'var(--soft)'):'#2f6bff';
+  h+=`<rect x="${x}" y="${y}" width="19" height="${bh}" fill="${c}" stroke="var(--line)" stroke-width="1.5" style="transition:all .5s"/><text x="${x+9.5}" y="206" text-anchor="middle">${M[i]}</text><text x="${x+9.5}" y="${y-4}" text-anchor="middle">${v}</text>`});
+ h+=`<text x="4" y="12" style="font-weight:700">${s===3?'Naissances MAZAUD':'Naissances de la famille'}</text>`;
+ svg.innerHTML=h; cap.textContent='Étape '+(s+1)+' sur 4';
+};
+draw(0);
+const steps=[...document.querySelectorAll('.step')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){steps.forEach(x=>x.classList.remove('on'));e.target.classList.add('on');draw(+e.target.dataset.s)}}),{root:document.getElementById('sc'),rootMargin:'-45% 0px -45% 0px'});
+steps.forEach(x=>io.observe(x)); steps[0].classList.add('on');
+
+const ACT=['Tout montrer','Mettre en avant…','Zoomer sur…','Filtrer sur…','Changer de diagramme…'];
+const rows=[['Les naissances de la famille, mois par mois',0],['L\'hiver, saison des naissances',1],['Le creux de l\'été',1],['Seulement les MAZAUD',3]];
+document.getElementById('ed').innerHTML=rows.map((r,i)=>`<div class="edit"><b>${i+1}</b><span>${r[0]}</span><select aria-label="Action de l'étape ${i+1}">${ACT.map((a,j)=>`<option${j===r[1]?' selected':''}>${a}</option>`).join('')}</select></div>`).join('');
+
+const EX=[
+ ['Naissances par mois','<svg viewBox="0 0 120 50" width="100%">'+ALL.map((v,i)=>`<rect x="${4+i*9.5}" y="${46-v}" width="7" height="${v}" fill="#2f6bff"/>`).join('')+'</svg>',
+  'La plupart des naissances ont lieu en hiver : janvier arrive en tête (38), août en dernier (14).',
+  'Ce diagramme en colonnes compte 312 naissances, de 1690 à 1910. Janvier arrive en tête (38), août en dernier (14). Les trois mois d\'hiver rassemblent 33 % des naissances.'],
+ ['Âge au décès, par siècle','<svg viewBox="0 0 120 50" width="100%"><polyline points="5,40 35,36 65,30 95,16 115,8" fill="none" stroke="#2f6bff" stroke-width="3"/></svg>',
+  'L\'âge moyen au décès monte de 31 ans (XVIIe) à 68 ans (XXe).',
+  'Cette courbe suit l\'âge moyen au décès sur cinq siècles. Il passe de 31 ans au XVIIe siècle à 68 ans au XXe. La plus forte hausse a lieu entre le XIXe et le XXe siècle.'],
+ ['Noms de famille','<svg viewBox="0 0 120 50" width="100%"><circle cx="25" cy="25" r="22" fill="none" stroke="#2f6bff" stroke-width="10" stroke-dasharray="60 200"/><circle cx="25" cy="25" r="22" fill="none" stroke="#ff5a36" stroke-width="10" stroke-dasharray="30 200" stroke-dashoffset="-60"/><text x="55" y="22">MAZAUD 43 %</text><text x="55" y="38">LACOMBE 22 %</text></svg>',
+  'MAZAUD est le nom le plus porté (43 %), devant LACOMBE (22 %).',
+  'Ce camembert répartit 412 personnes entre 9 noms. MAZAUD vient en tête (43 %), devant LACOMBE (22 %) et DURAND (14 %). Les 6 autres noms font 21 %.']];
+const len=document.getElementById('len'), ex=document.getElementById('ex');
+const rend=()=>{const k=len.selectedIndex?3:2; ex.innerHTML=EX.map(e=>`<div style="border:2px solid var(--line);padding:10px"><b style="font-size:14px">${e[0]}</b>${e[1]}<div class="desc">♿ ${e[k]}</div></div>`).join('')};
+len.addEventListener('change',rend); rend();
+}
+</script>

@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1161 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1200 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -454,6 +454,14 @@ On a village’s record or in the monograph: “🏰⛪ The buildings of the mun
 
 ## Charts and statistics
 
+### How do I make a scrolling story with my diagrams?
+
+On a diagram: ⋯ → “📖 Make a scrolling story” (or the “📖 Scrolling story” button in its editor). A step = a title, a text, and what the diagram does: show everything, highlight rows (the rest in grey), zoom into a part, filter on a series or a word, or switch diagram to mix several diagrams. “＋ Add a step”, ↑ ↓ for the order, 🗑 to remove (with “↶ Undo”). On the right, scroll the frame: the diagram follows the text. “▶ Read full screen” to show it; “⤓ Separate HTML page” to send it (it reads without the app, on a phone, but it is frozen and never contains a living or confidential person); “📐 Improve in the page layout workshop” to make a booklet of it. “⚙️ Advanced settings”: speed, text position, font, colours. The story is kept with the diagram; in the app it follows the data when it changes. In view-only mode, you can only read it.
+
+### What is the sentence that describes a diagram, and how do I rewrite it?
+
+Each diagram has a sentence calculated from its figures (“January comes first (38), August last (14).”). It is read by screen readers, put in exports (SVG, PDF, and in the PNG information) and, if you wish, shown under the diagram. Settings: in the editor, ⚙️ Customise → “♿ Accessibility”: show it under the diagram, put it in exports, recalculate it when the data changes, short (one sentence) or detailed (three sentences). “✎ Rewrite it myself” to write your own; “↻ Back to the calculated sentence” to get it back. It never names a living or confidential person.
+
 ### How do I print or export a tree without its background?
 
 When the tree has a background from the shared grid (🎨 tree design → “The app’s backgrounds”), the Charts “⤓ Export” window (PDF, PNG, JPG, SVG, print), “🖨 Print” and “🧩 Large tree to assemble” offer the “No background (less ink)” box: the tree comes out on white, its design does not change.
@@ -465,6 +473,46 @@ In the vector drawing tool or in photo retouching: File → “📤 Send to Vide
 ### How do I animate a map or a chart through time (Animation studio)?
 
 Editing tools → “🎞 Animation studio”, or “🎞 Animate” under a dated diagram. A film is made of scenes (title, diagram, family migrations, name race, living pyramid, self-drawing curve, growing tree, changing borders) laid out on a timeline: the camera, captions, music and your voice are set scene by scene. “⤓ Export” makes a video (WebM or MP4), a GIF, images or subtitles; “🎬 Continue in Video editing” sends the film to editing.
+
+### How do I make an animated map where the family’s moves glow like trails?
+
+Animation studio → “＋ Scene” → “🌠 Glowing trails” (or Charts → Diagrams → Maps → “Glowing trails”, then “🎞 Animate”). Each move (birth → residences → death, or from a parent’s place to the child’s) becomes a curved line that glows and fades, with a year dial and a period title. The source can also be a saved GPS track or tour. At most 3,000 trails are drawn, sampled evenly over the whole period; never a living person or a confidential record.
+
+### How do I show the family settling, household by household, or points sorting themselves into a bar?
+
+Animation studio → “＋ Scene” → “🏡 The family settles”: each household appears in the year it forms, coloured by whether it has children, is a couple or a person alone, with a line from a parent’s birthplace and a large year counter. “📊 From map to bar”: points leave the map category by category (father’s occupation, kind of event, side, surname) and fill a bar with the percentages. Both also exist as diagrams, with “▶ Preview” and “🎞 Animate”.
+
+### If I change the colours or font of an animated map, are they kept when the data changes?
+
+Yes. The scene keeps its recipe (the database, a saved diagram or the example) separate from your settings: “↻ Redo with the data” or reopening the Studio rereads the database without touching colours, fonts, sizes, texts, camera ◆ or category order. In the scene: a look in one click (Dark and glowing, Light and plain, Old), then “⚙️ Advanced settings ▸” and “✎ Customise each element” for the font, size, weight, colour and position of each text.
+
+### Which “lives” and family scenes can the Animation studio make?
+
+Animation studio → “＋ Scene”: 🪭 the fan that opens (with the ancestor counter and pedigree collapse), 🕯 lives side by side (with “n alive”), 🔢 dots that line up (by century, occupation, place, surname… chained), 🌊 the from-where, what, to-where flow (with particles), 🔤 the changing name (year and record type for each spelling), 📅 the year of anniversaries, 📜 the record being read, ✉️ the letter writing itself, 🔍 from the world to the village, 🧶 two families meet, 🧮 figures counting up and 📰 the history banner. Each one starts from your database, without fetching anything online; never a living person or a confidential record (a living person can only be named in a lower third).
+
+### How do I change the font, colour, size or shape of an element in an animated scene?
+
+In the scene, start with one of the three looks (Dark and glowing, Light and plain, Old), then “✎ Customise each element”: each element (title, names, dots, bars, counter, quill…) has its font, size, weight, italic, colour, position, alignment, dot shape (round, square, diamond, star, icon), line (solid or dotted), corners and opacity, and can be animated with ◆ points (glow, shadow, motion). Durations, speed, easing, colours per category and the order of steps are under “⚙️ Advanced settings ▸”.
+
+### What do “⛓ up to date” and “↻ needs redoing” mean under an animated scene?
+
+The scene keeps its recipe (who, what, how to group), not a copy of the data. “data from dd/mm” tells when it read them; “↻ needs redoing” appears when the database has changed since. “↻ Redo with the data” reads the database again: colours, fonts, sizes, shapes and ◆ points are kept. The Studio also rereads the scenes when it opens.
+
+### What other scenes does the Animation Studio offer (journey, procession, birth sky, album…)?
+
+Animation Studio → “＋ Scene”: 🚂 the journey by stagecoach, train or boat (the counter says “3 days by stagecoach”), 🚶 the procession of generations, 🏘 the changing village (censuses), 🌗 the day of birth (sunrise, sunset, Moon, historical weather when known), 🕰 the time machine, 🧩 the proof puzzle, 📖 the album turning its pages, 🖼 the group photo introducing itself (only faces already named), 📮 the postcard that turns over, 🎙 the voice over the photo, 💰 the rising price, 🧬 DNA being diluted, 🌳 the 3D tree, 🎞 the end credits, 🧭 the animated contents and the silent-film title card.
+
+### And for a tribute film or a family celebration?
+
+Animation Studio → “＋ Scene”: ⏩ my research fast-forward, 🏛 the museum tour, 📋 the census filling itself in, 🔤 raining first names, 🛡 the coat of arms taking shape, ⚔️ the soldier’s path, ⚖️ the estate being shared out, 🧩 the mosaic portrait, 💒 the wedding day (witnesses, signatures), 🕯 the All Saints’ vigil, 🎀 the passed-on first name, 🧳 the emigrant’s suitcase, 🎁 my finds of the year, 🕵️ the investigation wall, 💌 the animated announcement and 📚 the family book trailer. The “📺 Silent film” template puts title cards between black-and-white, grainy scenes; the music (a piano, for example) is whatever you choose.
+
+### Do these scenes show living people or confidential records?
+
+No. People, photos, sounds and letters come from your database, without the Internet, and never from a living person or a confidential record: they are only counted. One exception, as for name straps: in the group photo, a living person may be named (name only), except in viewing mode where the photo is not shown. No face is searched for or detected: only faces already named in the media are visited.
+
+### If I set the colours of one of these scenes, are they kept when the database changes?
+
+Yes. The scene keeps its recipe (the person, album, file, place…), not a copy of the data: when the Studio opens and with “↻ Redo with the data”, it rereads the database and keeps the look, colours, fonts, camera and ◆ points. Each element (title, names, silhouettes, vehicle, frames…) is set in “✎ Customise each element”: font, size, weight, italic, colour, position, alignment, shape, glow, shadow.
 
 ### How do I show France’s borders changing over time?
 
@@ -636,7 +684,11 @@ For all charts, in the “⚙️ Customise” tab: “🔤 Texts around the draw
 
 ### How do I find a setting in a diagram’s “⚙️ Customise” tab?
 
-In the editor’s “⚙️ Customise” tab, type a few letters in “🔍 Search for a setting” (“axis”, “legend”, “font”…): only the matching sections and settings remain, opened (Esc to see everything again). A ● next to a section means one of its settings is no longer the starting one; inside, “↺ Reset this section” puts it back as at the start (“↶ Undo” to go back). In “🎨 Style”, “📋 Copy the style of another diagram” takes the look of one of your diagrams (palette, font, background, lines, legend, numbers, signature, effects), never its figures, titles or annotations; “↶ Undo” to go back. The sections stay in the same order.
+In the editor’s “⚙️ Customise” tab, type a few letters in “🔍 Search for a setting” (“axis”, “legend”, “font”…): only the matching sections and settings remain, opened (Esc to see everything again). A ● next to a section means one of its settings is no longer the starting one; inside, “↺ Reset this section” puts it back as at the start (“↶ Undo” to go back). In “🎨 Style”, “📋 Copy the style of another diagram” takes the look of one of your diagrams (palette, font, background, lines, legend, numbers, signature, effects), never its figures, titles or annotations; “↶ Undo” to go back. Search also finds the sections hidden with “✎ Arrange the list”.
+
+### How do I arrange, favourite or hide the sections of Customise?
+
+In the diagram editor’s “⚙️ Customise” tab → “✎ Arrange the list”: drag a section with ⠿ (or ⠿ then the ↑ ↓ arrow keys, or the ↑ ↓ buttons), ★ puts it at the very top with your favourites, 👁 hides it. Choose “For all diagrams” (one arrangement, everywhere) or “For this kind of diagram only” (made to measure, to be redone for each kind). “✓ Done” keeps the arrangement (“↶ Undo” right after to go back), “↺ Original order” puts everything back as at the start, “👁 Show all again” shows the hidden sections again. Nothing is deleted: hidden sections are kept at the bottom in “Hidden (n) ▸” and “🔍 Search for a setting” always finds them. A new section takes its starting place. The arrangement is part of the “Site default settings”; in view-only mode, the list cannot be arranged.
 
 ### How do I compare side by side (small multiples), by sex, century, branch, place or generation?
 
@@ -681,6 +733,30 @@ Charts → My diagrams → ＋ New. 🔤 How many first names? (group “Genealo
 ### Diagrams: how do I make the library of sources, the web of everything, the ancestors’ street, an ancestor sunflower, data faces, the ancestors’ banquet, the photo palette, an agreement scale, a radial tree or a bubble matrix?
 
 Charts → My diagrams → ＋ New. 📚 The library of sources (“My research”): each source is a book, thicker the more facts it supports, coloured by kind and shelved by date. 🧠 The web of everything (“Links”): people, places, sources, media, investigations and objects linked together, one colour per kind of record. 🏙 The ancestors’ street (“Genealogy”): one building per ancestor, as tall as their life, one floor per child, one lit window per source. 🌻 Ancestor sunflower (“Genealogy”): Sosa numbers as seeds on the golden spiral; an empty seed is an ancestor still to find. 🙂 Data faces (“Figures”): one drawn face per ancestor (mouth = age at death, eyes = children, eyebrows = kilometres as the crow flies, nose = age at marriage); they are drawings, never photos. 🍽 The ancestors’ banquet (“Genealogy”): deceased ancestors at table next to their contemporaries, a thread between those who probably knew each other. 🎨 Photo palette by decade (“Timelines”): the dominant colours of your dated photos, worked out on your computer, without looking for any face. 📋 Diverging stacked bars (“Figures”): answers from “not at all” to “completely” centred on neutral (questionnaires for relatives, or the 0 to 3 quality of your sources). 🌐 Radial tree (“Links”): a hierarchy in a circle (ancestors, descendants, birthplaces). ⚪ Bubble matrix (“Figures”): a cross-table where the size of the circle gives the number (trade × century, place × century…). “🌳 Data from my tree” fills the table without ever showing a living person or a confidential record; everything stays editable.
+
+### How do I see on a map what share of my family lived closer to each city, station, church or capital?
+
+Charts → My diagrams → ＋ New → Maps → “🗺 Nearest to…”. The map is cut into zones: each zone is the area closer to one point than to all the others, under its name. In “From the app”, “Nearest to what?” takes any 🧰 Data list that has coordinates (stations, churches, cemeteries, archives, mills…), the places of the family or of one person, a basket 🧺, your own points (name; latitude; longitude, one per line), or the examples (capitals, big cities). Up to 2,000 points; beyond that, choose an area (a département, a region) or a year. “The percentages count”: the family (births, marriages, deaths, residences), only your ancestors, or the inhabitants from the 1801–1921 censuses (by département). The legend gives each zone’s share and a sentence writes itself (“Only 18% of the family lived closer to Paris than to Limoges”). “Measure”: as the crow flies, or on foot with the slope if the relief map is installed. A click on a zone gives its name and its share. Never a living person nor a confidential record; nothing goes online.
+
+### How do I draw an ancestor’s voyage on an old-style map, with stops and dates?
+
+Charts → My diagrams → ＋ New → Maps → “🧭 Voyage map”. One row per stop: the route, the date, the place (name at the time, or “Name 48.11, -1.68”), the current name and the kind (⚓ departure, ★ stopover, ▲ passing through, ✝ death, ⌂ settling, or a waypoint without a stop to go round a coast). Each route has its colour and direction arrows; the date is written in italics, the old name with the current name in brackets (taken from the place’s former names and the history of communes). “Base map” offers all the app’s base maps, with their source ↗. Also: a zoomed inset, the names of the seas, a title-and-dates cartouche, the legend; “⚙️ Advanced settings” adjusts the arrows, sizes, title font and ▶ stop-by-stop playback. “From the app”: a person’s voyages (kinds guessed from the events), two people, a tour, a GPS track or by hand. Export as PNG, SVG, PDF or “📐 Improve in the layout workshop”. Never a living person or a confidential record; nothing goes online, except the tiled base map you choose.
+
+### How can I see on a map the line that splits my family in two, a rate that fades when few people are behind it, or the zones the family leaves from one period to the next?
+
+Charts → My diagrams → ＋ New → Maps. “➗ Dividing lines”: a north–south line and an east–west line split the family’s located events into two halves (or thirds, or quarters), with two edge profiles and a sentence (“Half the family lived south of a line at 46.1° latitude, roughly level with…”); century by century with ▶; the whole family, the ancestors, one side or one name. “🌫 Value and confidence”: by département, region, country or square, the colour follows a value (deaths before age 1, could sign, average age at marriage, longevity) and the strength of the colour follows the number of people behind it; a 3 × 3 square legend. “↗ Shifts”: two periods, one arrow per zone, pointing up in green when there are more family events, down in red when there are fewer, as a number or as a share of the family (“From 1750–1800 to 1850–1900: the family leaves… for…”). Clicking a zone shows its figures; “⚙️ Advanced settings ▸” for the rest; PNG, SVG, PDF export and “📐 Improve in the layout studio”. Never a living person or a confidential record; nothing goes online.
+
+### How do I make a circle of cells, a striped ranking, a shape that falls apart, or a spiral by day or by hour?
+
+Charts → My diagrams → ＋ New. ⬡ “The circle of cells”: a circle (or a square, a hexagon) split into cells, by group then subgroup; each cell’s area follows its count and a thick line separates the groups (surnames and first names, trades by kind, places by country and département, sources by kind). 🏁 “Striped ranking”: one row per person with their round portrait (or initial), stripes coloured by a second figure and a range line with the mean as a red dot; at most 25 rows (longest lives, most descendants, best documented). 🎄 “Shape and fall”: a shape filled with one unit per person (fir tree, tree, heart, house, silhouette or your own path), falling along curves into bins whose counts add up to the total; at most 3,000 units. 🌀 The spiral now makes one turn per day, per week or per year, with dots whose size and colour follow a figure (★ above a threshold): births by day of the year, photos by the hour they were taken, research sessions by hour. “⚙️ Advanced settings ▸” for the rest; clicking a person opens their record; export PNG, SVG, PDF and “📐 Improve in the layout studio”. Never a living person or a confidential record.
+
+### How do I make a data poster with several diagrams, key figures and a title sentence?
+
+Layout → “🧩 Data poster”. “What do you need?”: “🧩 A ready-made subject” (winters of births, longest lives, marriages by season, Christmases, my saved diagrams) builds on its own a title sentence, 4 key figures, 1 large diagram and 2 small ones, “What next?” and the source; “✎ I’ll compose it myself” lets you choose the layout (1 large + 2 small, 2 side by side, 3 in columns, 4 in a grid, 1 large + 4 small, or free), then for each box a saved diagram, a new diagram, key figures or a text; a title and 0 to 4 key figures are optional; boxes can be added, removed and swapped. Dark or light theme. “👁 Live poster” shows the diagrams drawn live and, if you wish, linked together: clicking an item filters the others. Everything then opens in the layout studio, where each piece can be edited or replaced (select a frame, then insert another diagram).
+
+### If my data changes, do my poster, my vector drawing or my animation follow?
+
+Yes, except image retouching. In the poster, each diagram is a frame LINKED to a diagram in My diagrams (new ones are saved there for you), and the title sentence, key figures and source are texts that are recalculated: when the layout studio opens or with “↻ Update”. A frozen box carries the note “⚠ Frozen copy”. On a diagram frame, three follow-ups: “✒️ Retouch in Vector drawing (stays linked)”: on update, your hand-made edits are kept or replaced, your choice; “🖼 Retouch as an image”: photo retouching receives a frozen copy that no longer follows the data (to keep it following, put your additions in the layout studio on top of the linked frame; layers on top of a linked image do not exist yet); “🎞 Animate”: in the Animation studio, “⛓ Follows the data” re-reads the saved diagram each time it opens.
 
 ### Diagrams: how do I make a family cosmic calendar, the curve of joys and sorrows, the age at the loss of parents, fate by birth order, the fates of a generation, a woman’s names, the institutions of a life, the ladder of social titles, a lineage identikit or the improbable thread?
 
@@ -2396,9 +2472,9 @@ A source, a citation, an extraction from the Journal… and also a 📜 transcri
 
 Open the topic sheet → “🔗 Link… ▾” under its blocks → Record, Place or Investigation. The attachment shows on both sides: on the person’s record, in the village sheet (with the place’s old maps) and in the investigation, each with a “↗”. “×” removes it, “↶ Undo” puts it back.
 
-### What does “❓ n open doubts” at the top of a record mean?
+### What does “❓ n open doubts” on a record mean?
 
-It is the number of this person’s doubts not yet marked seen in “❓ All doubts” (open hypotheses, weak links, proof disagreements, births without a source…). One click opens the list filtered on them. In the list, ⋯ → “🏛 Request the record that would settle it” creates an archive request linked to the doubt: the row shows “🏛 Archive request ↗”, and the request says which doubt it was made for. “↶ Undo” removes the request.
+This block is hidden by default. To show it and choose where it goes: Settings → Appearance → record blocks (show / hide, then place it wherever you like), or “＋ Add a block” at the bottom of a record; its ⋯ → “👁 Stop showing this block…” hides it again. It is the number of this person’s doubts not yet marked seen in “❓ All doubts” (open hypotheses, weak links, proof disagreements, births without a source…). One click opens the list filtered on them. In the list, ⋯ → “🏛 Request the record that would settle it” creates an archive request linked to the doubt: the row shows “🏛 Archive request ↗”, and the request says which doubt it was made for. “↶ Undo” removes the request.
 
 ### How do I remind myself to redo a search later?
 
@@ -2407,6 +2483,26 @@ Lists → Research log: each row has “⏰ Redo in 6 months”. A reminder is s
 ### What more does a record show in “Links with the other tools”?
 
 What is already in your database, without copying anything: ✨ the treasures about them, 🏘 their census neighbours (same municipality, same year, same street), 🔨 people with the same trade, in the same village, at the same time, ⏰ the reminders and 🧬 the DNA cousins linked (presumed common ancestor). In the village sheet: 🏛 the archive services of the municipality. In the directory of living people: 🎉 the family reunions the contact is invited to and 📦 the parcels sent to them. Each chip has its “↗”. In viewing mode: no living person, no confidential record, no DNA cousin.
+
+### What else do the record, the place and the investigation show in “Links with the other tools”?
+
+Still what is already in your database, without copying anything. On the record: 🏛 “In the museum: n objects ↗” (opens the room of the family museum), 📐 the family books of the layout studio where the person appears, ✨ the letters to descendants they wrote or that are meant for them, and, for a record that came in a 📦 parcel, “Maybe the same person as… ↗”: nothing is merged, open both records to compare. On the place: 🦠 the epidemics, wars and great winters of its département in the years the family lived there (with the number of family deaths there), and 🌍 the great migrations that left from it or arrived there. On the investigation: ✏️ the records changed during its ⏱ stopwatch sessions. In viewing mode: no living person, no confidential record, no parcel, no book in progress.
+
+### Where can I see in which house a family object is placed, or where a memory comes from?
+
+Lists → Family objects (or Family memory) → ✎ the object or memory: “🏠 In the house ↗” gives the house and the room or piece of furniture it is attached to (House → a piece of furniture or a room → “🔗 Link a memory”), and “💬 Comes from the questionnaire ↗” the Questions to relatives questionnaire the answer came from. The questionnaire itself already shows the memories it created.
+
+### How do I find the changes made to a source, and the source of a change log line?
+
+Open the source (Lists → Sources): under “📍 Where is it cited?”, “🕘 Change log of this source” gives its latest changes; each one ↗ opens the change log. In the change log (Settings → Change log), a line about a source has “📚 Open the source ↗”.
+
+### Can the family booklet spot dates that do not fit together?
+
+Yes: when you open a booklet (Lists → Family booklets), “⚠ Dates to check” lists what is surprising: a child born before the marriage (acknowledged, legitimated?), after the mother’s death or more than nine months after the father’s, a death or divorce written before the marriage, a very young spouse, a mother younger than 13 or older than 50, children out of order, a gap of 8 years or more between two children, and a different year between the booklet and the linked record. 🔴 impossible, 🟠 to check, 🟡 curious. Nothing is changed: correct the booklet (✎ Edit) or the record.
+
+### How do I turn a label into a dashboard tile, and what does a click on a person in a diagram do?
+
+Lists → Labels → “📊 Dashboard tile” on the label: a tile of your own (a list widget) shows the records that carry it; “↶ Undo” removes it, and a label has only one tile. In diagrams, a click on a person (dot, portrait, marker of a plan) opens their record; in the diagram editor, the click keeps its role (select, move). Lists → Old Regime parishes also shows the “Years covered” by the events of these registers and the extractions ↗ of the parish.
 
 ## Places and maps
 
@@ -2777,6 +2873,62 @@ The cities of the world are prepared once at first launch (a few minutes). A pla
 ### How do I locate at once the places that have no position on the map?
 
 Map → “📍 Places to locate” (or the dashboard → “Municipalities to complete” → 📍 Locate…, or Lists → Places): the places without a position, grouped by likely municipality thanks to the municipality reference shipped with the app. “✓ Locate here” for one place, “☑ Review and locate in a batch…” for several (only the “sure” ones are ticked); “↶ Undo” puts everything back. Nothing is located without your click, and nothing is searched online unless you allow it in ⚙️ Settings, place by place.
+
+### How do I say a place is only known at parish or commune level (place precision)?
+
+On the place’s page (Commune monograph), section “📍 What we know about this place”, or in an event’s window, under the place: choose the exact spot, the hamlet or locality, the parish, the commune, the canton, the département or the country. The app suggests a value based on how the place is written, but never saves anything on its own (“↶ Undo” after each choice). On the Map, the Map to draw and the “Far from…” / “Closest to…” maps, an imprecise place is drawn inside a dashed zone and distances say “within N km”; a place only known at département or country level is not drawn as a point, it is listed under the map. Without a chosen precision, the place is drawn as before.
+
+### How do I find a vanished locality on a scanned old map?
+
+Map to draw: first georeference the old map (“🧰 Tools” → “🗺 Georeference a scanned old map…”), then “🔎 Read the names on the map”. The names written on the image are read on this computer, with the reading tool bundled with the app: nothing is sent or downloaded; a large image is read in pieces (progress bar, “✕ Stop”) and the words read are kept with the map. Search for a name: similar names are suggested too (accents, old spellings, letters that look alike), with the reading percentage. A click highlights the word on the map; if a place in your database has this name but no position, “✓ Use this spot” gives it the word’s position (precision: hamlet), with “↶ Undo”. In view-only mode, you can only search.
+
+### How do I draw a buffer around a river, or know which parish each record falls in?
+
+Map to draw → “🧰 Tools”. “⭕ Buffer around a line or a zone…”: choose the river, road or zone, a width in km and (if you like) the point layer to count; a “Within N km” zone is added, with the number of villages or records inside. The computation is done on the round Earth. “🏷 The name of the zone each point falls in…” adds to a point layer a column (parish, canton…) taken from an outline layer; it then works for ❓ questions, 🎨 colours and the 🧾 table. “↶ Undo” reverts each step; in view-only mode nothing changes.
+
+### My old IGN file (Lambert II, NTF) or UTM file opens in the wrong place?
+
+When a file is added (Shapefile, GeoJSON…), the app guesses the coordinate system from the .prj file or the size of the numbers: Lambert-93, extended Lambert II, Lambert zones I to IV (NTF), UTM North, Web Mercator, GPS degrees. If it is wrong, choose the right one in the layer panel (“🧭 Coordinate system”) or in “🧰 Tools” → “🧭 Coordinate system of a layer…”: the map places it again. NTF files go to GPS through IGN’s official shift, within 1 or 2 m. Everything is computed on the computer.
+
+### How do I fit a distorted old map (Cassini, cadastre) more accurately?
+
+After “🗺 Fit an old scanned map…”, “🧰 Tools” → “🗺 Flexible fitting of an old map…” compares the ways of fitting: “In one piece” (default), gentle polynomial (6 control points or more), 3rd-order polynomial (10 points) and “sticks to each point”. For each, the average gap in metres and a check (each point left out in turn) help you choose. The image is warped in small triangles, for the screen and for export; “↶ Undo” goes back to the previous fit. Then “🖍 Trace a colour from an old map…” turns a colour (forests, ponds) into zones, with the area in hectares and the change compared with another layer.
+
+### How do I find the easiest path on foot, what could be seen from a bell tower, or the profile of a route?
+
+Map to draw → “🧰 Tools”: “🥾 Easiest path on foot…” (click the start then the end: walking time by the slope, distance, climb, compared with the straight line), “👁 What could be seen from a point…” (eye height 1.6 m, bell tower 18 m or your choice, range 5 to 30 km, Earth curvature) and “📈 Relief profile along a line…” (D+, D−, altitudes; the hovered point shows on the map). Relief is needed: the relief map installed with Weather of the past, or an elevation grid (.asc, GeoTIFF) you choose. Without relief, the tool says why. Nothing is fetched from the Internet.
+
+### How do I get the table of distances between all my villages?
+
+Map to draw → “🧰 Tools” → “🔢 Distance table…”: choose a layer of places (60 at most; beyond that, tick the ones to keep). Measure as the crow flies, by path (× 1.3, at 5 km/h, like “🚶 Distances between places” in the investigations) or on foot with the relief (Tobler’s law). A click on a name sorts the rows from nearest to farthest; the nearest to each place is in bold. Export to CSV or Excel. Places of living or confidential people are never shown.
+
+### How do I replay the same sequence of tools on another branch or village?
+
+Map to draw → “🧰 Tools” → “⚙️ Advanced settings ▸” → “🧪 Replayable tool sequence…”. Press “● Record what I do” then work on the map: the source, “keep only” questions, colours by rules, counts in zones, buffers and joins become steps, which you can reorder or remove. “💾 Keep the sequence” stores it in your settings and in the map; “▶ Replay” applies it to another branch, another surname, a layer or around another village, each step staying undoable. An imported sequence (.json) is strictly checked: no code is run. In “🧰 Tools”, “🕸 Spread overlapping points on click” spreads records placed at the same spot into a ring.
+
+### How do I find what two layers have in common (a wood inside a commune) or what changed between two periods?
+
+Map to draw → “🧰 Tools” → “✂️ Operations between two layers…”. Choose the first layer, the second (areas) and the operation: “∩ Common” (what is in both, with the fields of both), “∪ Merge” (a single area without inner borders), “∖ In the first, not in the second” (remove one area from another) or “⊕ One or the other, not both” (what changed between the forest of 1760 and that of 1850, for example). Areas with holes and in several pieces are handled; the new layer gives the area of each piece in hectares. With points or lines and areas: the points inside (∩) or outside (∖), paths cut at the edge with their length in km. Too heavy? The app says so and suggests cutting first; “■ Stop” interrupts a long computation, “↶ Undo” removes the layer.
+
+### How do I see slopes, which way hillsides face, or know whether a house was in shade in winter?
+
+Map to draw → “🧰 Tools”. “⛰ Slopes and facing of hillsides…”: with the relief installed in the app (Weather of the past, about 100 m) or an elevation file (.asc or GeoTIFF, down to the metre), a preview then a layer of slopes in % (from 0–5 % up to over 60 %) and/or of facing (north, south…, flat places in grey), with their legend. “☀️ Sunshine and relief shade…”: choose a day and a time (solar time, right for every period, or today’s French clock time); the app computes the Sun’s position and the shade cast by the hills. “▶ The whole day” runs through the hours; “The hours of sun that day, at one point” tells how many hours a house or a field had sun, relief included.
+
+### How do I make a continuous map from numbered measurements, or a grid of squares or hexagons?
+
+Map to draw → “🧰 Tools” → “🌡 Surface from numbered points…”: choose a point layer and its numeric column (temperatures, wheat prices, number of records…). “Smooth (weighted average)”, “Sharp (the nearest point counts more)” or “Triangulation (straight lines between points)”; in “⚙️ Advanced settings ▸”: the power, the area to clip to, the number of classes, the fineness and the two colours. It is an estimate between the points: it does not replace a measurement. “▦ Regular grid as a layer…” lays squares or hexagons of N km over the view or an area, as a real layer (area of each cell), and can count the points in each cell for a density map.
+
+### How do I change the map projection (Lambert-93, true areas, globe)?
+
+Map to draw → “🧰 Tools” → “🌍 Choose the projection…”: “Web projection (as before)”, “Lambert-93 (official France)”, “True areas (Europe)”, “True areas (whole world)” or “Globe seen from space” centred on the chosen place. Each choice states its advantage and its drawback. Layers, the meridian grid and the north arrow follow; the scale bar is only right at the map centre (a small note says so). Online tiled backgrounds only follow the web projection: elsewhere they are hidden (the reason is shown) and the app’s outlines stay. Going back to the web projection restores the previous frame; “↶ Undo” works too. Maps already made do not change.
+
+### How do I take my map on my phone to see it on the spot, even without a network?
+
+Map to draw → “🧰 Tools” → “📱 Take on the phone…” (or “📤 Export”). “📄 Geolocated PDF”: a single file; opened in a free map app that reads geolocated PDFs, the blue GPS dot shows where you are on your own map. “🗺 Offline map (MBTiles)”: several zoom levels for free hiking apps that read this format; the app first estimates the number of tiles, the size and the time, and refuses beyond 3,000 tiles. Living or confidential people are never in the file, and these exports are not offered in viewing mode. Copy the file to the phone (cable, USB stick, sharing) then open it with the app of your choice.
+
+### There are several “Saint-Martin”: how do I know which is the right one?
+
+In an event’s window, under the place, “📍 N places are called “…”: which one?” (and in 📍 Places to locate, the “📍 Which “…”?” button for places with several communes): a small map shows the communes with this name (numbered) and the family’s other places. The list ranks them by distance to the other records of the person, their parents, spouses and children, within 30 years, with a percentage. It is only a probability: you choose (“✓ Choose this place”, then “↶ Undo” if needed). Everything is computed on this computer; in view-only mode, living people and confidential records are not counted.
 
 ### How do I make candlesticks with the births, deaths or marriages in my database?
 
@@ -4494,7 +4646,11 @@ In “🌐 My website”: “📤 Publish”. Netlify: create a free account, th
 
 ### How do I write a diagram as text in my site?
 
-In “🌐 My website”: ＋ Blocks → “📈 Diagram as code”. Choose the language: Mermaid (diagrams, org charts, timelines, steps), Vega-Lite (data charts) or Graphviz DOT (graphs and trees). Write on the left, the drawing appears on the right. “⤓ Insert my data” fills a Vega-Lite chart with births or deaths per decade, or the most common first names, without living people or confidential records. The diagram is frozen as an image (cleaned SVG) in the page: the visitor has nothing to load and nothing runs. To change it, select it in the preview → “✎ Edit the diagram”; “📐 Improve in the layout studio” sends it to the studio.
+In “🌐 My website”: ＋ Blocks → “📈 Diagram as code”. Choose the language: Mermaid (diagrams, org charts, timelines, steps), Vega-Lite (data charts) or Graphviz DOT (graphs and trees). Write on the left, the drawing appears on the right. “⤓ Insert my data” fills a Vega-Lite chart with births or deaths per decade, or the most common first names, without living people or confidential records. The diagram is frozen as an image (cleaned SVG) in the page: the visitor has nothing to load and nothing runs. To change it, select it in the preview → “✎ Edit the diagram”; “📐 Improve in the layout studio” sends it to the studio. The same diagram also exists in the 📈 Diagrams tab (“Schematics” group), to export it or place it elsewhere.
+
+### How do I write a diagram as code in Diagrams?
+
+In 📈 Diagrams: ＋ New diagram → “📈 Diagram as code” (“Schematics” group). In the Data tab, choose the language — Mermaid (diagrams, timelines, steps; very widespread, not made for numbers), Vega-Lite (data charts; written in JSON) or Graphviz DOT (graphs and trees; more austere) — then write: the drawing appears on the right. If the code has a mistake, a message in plain words says where. “⤓ Insert my data” adds numbers from your database (births, deaths, first names), never living people or confidential records; with “Follow the data”, they are re-read every time it is shown (also in the layout studio, the Vector drawing “⛓ Stay linked” and the Animation studio). “⚙️ Advanced settings”: theme, size, colours, font. The code never runs: it is drawn separately, then cleaned. And for every diagram, the “ Code” tab shows the whole diagram as JSON: change the code and the other tabs follow (and the other way round); ↶ Undo reverts.
 
 ### What are the shortcuts of my site’s code editor?
 

@@ -1,0 +1,67 @@
+/* 📍 Lieux : précision, vieilles cartes, homonymes (assets/js/lieux-precision.js, assets/js/lieux-carte-libre.js).
+   Style de l'app : bords noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; 390 px sans débordement. */
+.lpr-chooser, .lpr-ev, .lpr-homo, .lpr-listed, .lpr-ocr-dock { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.lpr-chooser *, .lpr-homo *, .lpr-listed * { box-sizing: border-box; min-width: 0; }
+.lpr-lab { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 700; font-size: 14px; }
+.lpr-lab select { max-width: 100%; min-height: 36px; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #080808); font: inherit; font-weight: 400; }
+.lpr-guess { margin: 6px 0 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.lpr-pc { font-size: 13px; margin: 8px 0 0; overflow-wrap: anywhere; }
+.lpr-pc b { color: #1a7f3f; } .lpr-pc i { color: #c0392b; font-style: normal; font-weight: 700; }
+.lpr-ev { grid-column: 1 / -1; margin-top: 6px; }
+.lpr-ev .lpr-chooser.is-compact { border-left: 4px solid var(--blue-bright, #055dff); padding: 4px 8px; }
+.lpr-hask { margin: 6px 0 0; font-size: 13.5px; overflow-wrap: anywhere; }
+
+/* 📍 Quel « Saint-Martin » ? */
+.lpr-homo { border: 2px solid var(--ink, #080808); background: var(--card-bg, #fff); color: var(--ink, #080808); box-shadow: 6px 6px 0 var(--blue-bright, #055dff); padding: 10px; margin: 10px 6px 10px 0; }
+.lpr-hh { display: flex; align-items: center; gap: 8px; }
+.lpr-hh h4 { margin: 0; flex: 1 1 auto; font-size: 16px; overflow-wrap: anywhere; }
+.lpr-hwhy { font-size: 13px; margin: 6px 0; border-left: 4px solid var(--blue-bright, #055dff); padding: 4px 8px; background: var(--blue-soft, #eaf2ff); }
+.lpr-htwo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; }
+@media (max-width: 760px) { .lpr-htwo { grid-template-columns: minmax(0, 1fr); } }
+.lpr-hmap { width: 100%; height: auto; display: block; border: 2px solid var(--ink, #080808); background: #efe9dc; }
+.lpr-hfam { fill: #555; fill-opacity: .7; }
+.lpr-hc rect { fill: #fff; stroke: #080808; stroke-width: 1.5; }
+.lpr-hc text { font: 700 11px system-ui, sans-serif; fill: #080808; }
+.lpr-hc.is-on rect { fill: var(--blue-bright, #055dff); } .lpr-hc.is-on text { fill: #fff; }
+.lpr-hc { cursor: pointer; }
+.lpr-hleg { font-size: 12px; margin: 4px 0 0; }
+.lpr-hdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #555; }
+.lpr-hres { list-style: none; padding: 0; margin: 0; }
+.lpr-hres li { border: 2px solid var(--ink, #080808); padding: 6px 8px; margin-bottom: 6px; display: flex; gap: 8px; align-items: center; cursor: pointer; font-size: 14px; }
+.lpr-hres li.is-on { box-shadow: 4px 4px 0 var(--blue-bright, #055dff); }
+.lpr-hres li:focus-visible { outline: 3px solid #ff5a36; outline-offset: 2px; }
+.lpr-hbar { height: 8px; background: var(--blue-bright, #055dff); flex: none; }
+.lpr-hn { flex: 1 1 auto; overflow-wrap: anywhere; }
+.lpr-hp { flex: none; font-weight: 700; }
+
+/* 🗺 la Carte : zones d'incertitude, marqueurs flous, liste sous la carte */
+#map-stage svg.lpr-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--blue-bright, #055dff); z-index: 1; }
+#map-stage .map-marker.lpr-vague { opacity: .55; outline: 2px dashed currentColor; outline-offset: 2px; }
+#map-stage .map-marker.lpr-hidden { display: none; }
+.lpr-listed { border: 2px solid var(--ink, #080808); background: var(--card-bg, #fff); color: var(--ink, #080808); box-shadow: 4px 4px 0 var(--blue-bright, #055dff); padding: 8px 10px; margin: 10px 6px 4px 0; font-size: 13.5px; }
+.lpr-listed ul { margin: 4px 0 0; padding-left: 18px; columns: 2 220px; }
+.lpr-listed li { overflow-wrap: anywhere; }
+
+/* 🔎 vieille carte */
+.lpr-oq { display: block; font-weight: 700; font-size: 13px; margin-top: 6px; }
+.lpr-oq input { display: block; width: 100%; margin-top: 4px; }
+.lpr-ores { list-style: none; padding: 0; margin: 6px 0 0; max-height: 260px; overflow: auto; }
+.lpr-ores li { border: 2px solid var(--ink, #080808); padding: 5px 8px; margin-bottom: 5px; cursor: pointer; font-size: 13.5px; overflow-wrap: anywhere; }
+.lpr-ores li.is-on { box-shadow: 4px 4px 0 var(--blue-bright, #055dff); }
+.lpr-ores li.is-none { cursor: default; border-style: dashed; }
+.lpr-ores li:focus-visible { outline: 3px solid #ff5a36; outline-offset: 2px; }
+.lpr-oprog { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lpr-oprog progress { flex: 1 1 140px; min-width: 0; height: 14px; }
+.lpr-ouse { font-size: 13.5px; overflow-wrap: anywhere; border-left: 4px solid var(--blue-bright, #055dff); padding: 4px 8px; }
+
+:root[data-theme="dark"] .lpr-homo, :root[data-theme="dark"] .lpr-listed { background: #1d2027; color: #eef0f4; border-color: #e6e8ee; box-shadow: 6px 6px 0 #2f6bff; }
+:root[data-theme="dark"] .lpr-hwhy { background: #1f2738; }
+:root[data-theme="dark"] .lpr-hres li, :root[data-theme="dark"] .lpr-ores li { border-color: #e6e8ee; }
+:root[data-theme="dark"] .lpr-hmap { background: #2a2a26; border-color: #e6e8ee; }
+:root[data-theme="dark"] .lpr-hfam { fill: #c8c8c8; }
+:root[data-theme="dark"] .lpr-lab select { background: #1d2027; color: #eef0f4; border-color: #e6e8ee; }
+:root[data-theme="dark"] .lpr-pc b { color: #4cd182; } :root[data-theme="dark"] .lpr-pc i { color: #ff8a7a; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .lpr-homo, :root:not([data-theme="light"]) .lpr-listed { background: #1d2027; color: #eef0f4; border-color: #e6e8ee; }
+    :root:not([data-theme="light"]) .lpr-hmap { background: #2a2a26; }
+}

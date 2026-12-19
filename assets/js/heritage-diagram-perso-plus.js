@@ -251,7 +251,7 @@
         if (o.source) parts.push(String(o.source).slice(0, 160));
         return parts.join(' ');
     }
-    const altOf = spec => { const pp = ppOf(spec.o); return String(pp.alt || '').trim().slice(0, 800) || describe(spec); };
+    const altOf = spec => { const pp = ppOf(spec.o); return String(pp.alt || pp.dsc?.fix || '').trim().slice(0, 800) || describe(spec); }; // ♿ pp.dsc.fix : la phrase réécrite à la main (heritage-diagram-description.js)
     function a11y(svg, spec) {
         const t = altOf(spec), ttl = String(spec.o?.title || kindOf(spec.kind)?.label || '').slice(0, 160);
         let out = svg.replace(/<desc>[\s\S]*?<\/desc>/, '');
@@ -407,12 +407,13 @@
             <p class="ui-hint">${esc(i18n('Les textes du diagramme (mois, libellés, « Source »…) et l’écriture des nombres. Les noms, les lieux et tes notes ne sont jamais traduits.'))}</p></div>`;
     }
     function a11yHtml(s) {
-        const pp = ppOf(s.o), auto = describe(s); let issues = []; try { issues = contrastIssues(s, R().svg(s)); } catch (_) {}
-        return `<div class="dgpp" data-dgpp-pane>
+        const pp = ppOf(s.o), DD = ext.diagramDescribe, auto = DD ? '' : describe(s); let issues = []; try { issues = contrastIssues(s, R().svg(s)); } catch (_) {}
+        // ♿ la phrase qui décrit le diagramme (heritage-diagram-description.js) : sous le diagramme, exports, recalculée, courte / détaillée
+        return `<div class="dgpp" data-dgpp-pane>${DD ? DD.paneHtml(s) : `
             <p class="dgpp-auto"><b>${esc(i18n('Description écrite toute seule :'))}</b> <span data-dgpp-autotext>${esc(auto)}</span></p>
             <p><button type="button" class="button small secondary" data-dgpp-copy>${esc(i18n('⧉ Copier la description'))}</button></p>
             ${row('Ma description (à la place)', `<textarea rows="3" maxlength="800" data-dgpp="alt" placeholder="${esc(i18n('Vide : la description écrite toute seule'))}"${ro()}>${esc(pp.alt || '')}</textarea>`)}
-            ${tog(`data-dgpp="desc" data-dgpp-inv${ro()}`, pp.desc === false, 'Ne pas mettre la description dans l’image')}
+            ${tog(`data-dgpp="desc" data-dgpp-inv${ro()}`, pp.desc === false, 'Ne pas mettre la description dans l’image')}`}
             <div class="dgpp-contrast" data-dgpp-contrast>${issues.length ? `<p class="dgpp-warn">⚠ ${esc(i18n('Contraste faible :'))}</p><ul>${issues.map(x => `<li><i class="dgpp-sw" style="background:${esc(x.c)}"></i>${esc(x.what)} — ${esc(r1(x.r).toLocaleString(localeOf(I()?.getLang?.() || 'fr')))} : 1</li>`).join('')}</ul><p class="ui-hint">${esc(i18n('Il faut au moins 4,5 : 1 pour un texte. Change la couleur des textes ou du fond dans « 🎨 Style ».'))}</p>` : `<p class="dgpp-ok">✓ ${esc(i18n('Contraste suffisant pour les textes.'))}</p>`}</div></div>`;
     }
 

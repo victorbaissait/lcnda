@@ -1,0 +1,43 @@
+/* 🖌 Carte à dessiner — sept outils « façon QGIS 3 » (assets/js/heritage-carte-libre-qgis3.js) : opérations entre deux calques, pentes et
+   orientation, ensoleillement et ombre, surface à partir de points, choix de la projection, emporter sur le téléphone, grille régulière.
+   Style de l'app : bords noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; 390 px sans débordement. */
+.q3-opts { margin: 8px 0; padding: 6px 8px 8px; border: 2px solid var(--ink, #080808); border-radius: 0; display: grid; gap: 4px; min-width: 0; }
+.q3-opts > legend { padding: 0 4px; font-weight: 700; font-size: 13px; }
+.q3-opts.q3-row { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.q3-opts.q3-row > legend { grid-column: 1 / -1; }
+.q3-opt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; align-items: start; padding: 4px 6px; border: 1px solid transparent; cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.q3-opt > input { grid-row: 1 / span 2; margin: 3px 0 0; }
+.q3-opt > b { font-size: 13.5px; }
+.q3-opt:hover { border-color: var(--ink, #080808); }
+.q3-opt:has(input:checked) { border: 2px solid var(--ink, #080808); box-shadow: 3px 3px 0 rgba(5, 93, 255, .35); background: var(--blue-soft, #eaf2ff); padding: 3px 5px; }
+.q3-opt:has(input:disabled) { opacity: .6; cursor: default; }
+.q3-opt > .cl-mini { grid-column: 2; }
+.q3-pc { display: block; font-size: 12.5px; margin: 1px 0; overflow-wrap: anywhere; }
+.q3-pc b { color: #0a7a2f; }
+.q3-pc i { color: #b3261e; font-style: normal; font-weight: 700; }
+.q3-rel { margin: 8px 0; padding: 6px 8px 8px; border: 2px solid var(--ink, #080808); border-radius: 0; display: grid; gap: 4px; min-width: 0; }
+.q3-rel > legend { padding: 0 4px; font-weight: 700; font-size: 13px; }
+.q3-rel input[type="file"] { max-width: 100%; font-size: 12.5px; }
+.q3-adv { margin: 8px 0; border: 2px solid var(--ink, #080808); border-radius: 0; }
+.q3-adv > summary { cursor: pointer; padding: 5px 8px; font-weight: 700; font-size: 13px; }
+.q3-adv[open] > summary { border-bottom: 2px solid var(--ink, #080808); }
+.q3-adv > :not(summary) { margin: 6px 8px; }
+.q3-prev { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 330 / 170; margin: 6px 0; border: 2px solid var(--ink, #080808); background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 14px 14px; image-rendering: pixelated; }
+.q3-fmt { margin: 8px 0; padding: 6px 10px 8px; border: 2px solid var(--ink, #080808); box-shadow: 4px 4px 0 rgba(5, 93, 255, .28); min-width: 0; }
+.q3-fmt h4 { margin: 2px 0 4px; font-size: 14px; }
+.q3-color { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
+.clo-dlg .clo-row input[type="range"] { flex: 1 1 140px; min-width: 0; max-width: 100%; }
+.clo-dlg [data-q3-hour] { display: inline-block; min-width: 5.5ch; font-variant-numeric: tabular-nums; }
+.clo-dlg [data-q3-sunres] { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.clo-dlg [data-q3-play][aria-pressed="true"] { background: var(--ink, #080808); color: var(--white, #fff); }
+.clo-dlg [data-q3-stop] { margin-left: 6px; }
+.clo-dlg .q3-opts input[type="text"] { width: 100%; min-width: 0; }
+
+:root[data-theme="dark"] .q3-pc b { color: #6fdc8c; }
+:root[data-theme="dark"] .q3-pc i { color: #ff9b8f; }
+:root[data-theme="dark"] .q3-opt:has(input:checked) { background: #10203d; }
+:root[data-theme="dark"] .q3-prev { background: repeating-conic-gradient(#2a2a2a 0 25%, #1a1a1a 0 50%) 0 0 / 14px 14px; }
+@media (max-width: 480px) {
+    .q3-opts.q3-row { grid-template-columns: minmax(0, 1fr); }
+    .q3-fmt { padding: 6px 8px 8px; box-shadow: 3px 3px 0 rgba(5, 93, 255, .28); }
+}

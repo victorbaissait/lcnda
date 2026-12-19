@@ -1,0 +1,66 @@
+/* 🖌 Carte à dessiner — vague « façon QGIS 2 » (assets/js/heritage-carte-libre-qgis2-ui.js) : tampon, jointure par lieu, systèmes de
+   coordonnées, calage souple, chemin à pied, ce qu'on voyait, tracer une couleur, profil du relief, tableau des distances, suites, points écartés.
+   Style de l'app : bords noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; 390 px sans débordement. */
+.q2-pc { font-size: 12.5px; margin: 4px 0; overflow-wrap: anywhere; }
+.q2-pc b { color: #0a7a2f; }
+.q2-pc i { color: #b3261e; font-style: normal; font-weight: 700; }
+.q2-adv { margin: 8px 0; border: 2px solid var(--ink, #080808); border-radius: 0; }
+.q2-adv > summary { cursor: pointer; padding: 5px 8px; font-weight: 700; font-size: 13px; }
+.q2-adv-b { padding: 6px 8px 8px; border-top: 2px solid var(--ink, #080808); display: grid; gap: 6px; min-width: 0; }
+.q2-scroll { max-width: 100%; overflow-x: auto; margin: 6px 0; }
+.q2-tab { border-collapse: collapse; font-size: 12.5px; min-width: 100%; }
+.q2-tab th, .q2-tab td { border: 1px solid var(--ink, #080808); padding: 3px 6px; text-align: left; vertical-align: top; }
+.q2-tab thead th { background: var(--blue-soft, #eaf2ff); }
+.q2-tab tr.is-off { opacity: .55; }
+.q2-dist td { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.q2-dist td.is-near { font-weight: 800; background: #fff1b8; }
+.q2-th { border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; padding: 0; text-align: left; }
+.q2-th.is-on { text-decoration: underline; }
+.q2-dpick { display: flex; flex-wrap: wrap; gap: 2px 12px; max-height: 160px; overflow: auto; border: 2px solid var(--ink, #080808); padding: 4px 6px; }
+.q2-swatch { display: inline-block; width: 22px; height: 22px; border: 2px solid var(--ink, #080808); vertical-align: middle; background: transparent; }
+.q2-relief { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 6px; }
+.q2-relief .cl-mini { flex: 1 1 220px; margin: 0; }
+.cl-mini.is-bad, .q2-relief .is-bad { color: #9a4a00; font-weight: 700; }
+.q2-prof { border: 2px solid var(--ink, #080808); margin: 6px 0; min-height: 40px; background: var(--white, #fff); }
+.q2-prof svg { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; color: var(--ink, #080808); }
+.q2-pcur { stroke: #055dff; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.q2-steps { margin: 6px 0; padding-left: 22px; display: grid; gap: 4px; }
+.q2-steps li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid var(--ink, #080808); padding: 3px 6px; overflow-wrap: anywhere; }
+.q2-steps li > span:first-child { flex: 1 1 160px; min-width: 0; }
+.q2-steps li.is-empty, .q2-slist li.is-empty { border: 0; font-size: 12.5px; opacity: .8; }
+.q2-sbtn { display: inline-flex; gap: 2px; }
+.q2-slist { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
+.q2-slist li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.q2-h { margin: 10px 0 2px; font-size: 13px; }
+.q2-replay input[type="number"] { width: 70px; }
+.sig-dock input[type="number"] { min-width: 0; max-width: 100%; padding: 4px 6px; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); font: inherit; font-size: 13px; }
+.sig-dock input[type="range"] { max-width: 140px; }
+
+/* par-dessus la carte */
+.q2-over { pointer-events: none; }
+.q2-over .q2-vis { fill: rgba(5, 93, 255, .28); stroke: #055dff; stroke-width: 1; }
+.q2-over .q2-line { fill: none; stroke: #055dff; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.q2-over .q2-line.is-straight { stroke: #444; stroke-width: 1.5; stroke-dasharray: 6 5; }
+.q2-over .q2-mark circle { fill: #fff; stroke: #080808; stroke-width: 2.5; }
+.q2-over .q2-mark.is-start circle, .q2-over .q2-mark.is-obs circle { fill: #055dff; }
+.q2-over .q2-mark.is-end circle { fill: #d7301f; }
+.q2-over .q2-mark.is-hover circle { fill: #ffd400; }
+.q2-over text { font: 700 13px system-ui, sans-serif; fill: #080808; stroke: #fff; stroke-width: 3; paint-order: stroke; }
+.q2-spider line { stroke: #080808; stroke-width: 1.2; stroke-dasharray: 3 2; }
+.q2-sp-it { pointer-events: all; cursor: pointer; }
+.q2-sp-it circle { stroke: #080808; stroke-width: 1.8; }
+.q2-sp-it.is-sel circle { stroke-width: 3.5; }
+.q2-sp-bubble rect { fill: #fff; stroke: #080808; stroke-width: 1.5; }
+.q2-sp-bubble text { stroke: none; font-weight: 600; font-size: 12px; }
+
+:root[data-theme="dark"] .q2-pc b { color: #6fdc8c; }
+:root[data-theme="dark"] .q2-pc i { color: #ff9b8f; }
+:root[data-theme="dark"] .q2-tab thead th { background: #10203d; }
+:root[data-theme="dark"] .q2-dist td.is-near { background: #5a4a00; }
+:root[data-theme="dark"] .cl-mini.is-bad, :root[data-theme="dark"] .q2-relief .is-bad { color: #ffb86b; }
+:root[data-theme="dark"] .q2-prof { background: #161616; }
+:root[data-theme="dark"] .q2-prof svg { color: #f2f2f2; }
+@media (max-width: 480px) {
+    .q2-dist td { font-size: 11.5px; }
+    .sig-dock input[type="range"] { max-width: 110px; }
+}

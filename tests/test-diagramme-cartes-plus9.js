@@ -130,7 +130,7 @@ sb.window.LCNDA_EXT = {enquetePhotoGalleries: {load: async () => ({rows: [ // un
     {id: 'Q2-2', q: 'Q2', name: 'Flag of Louisiana', place: '', cc: 'us', cat: 'historique', from: 1912, to: 2006, src: PACK_SVG},
     {id: 'Q3-3', q: 'Q3', name: 'Drapeau de Valombre', place: 'Valombre', cc: 'us', cat: 'ville', from: null, to: null, src: PACK_SVG},
     {id: 'fi-fr', name: 'France', src: 'assets/vendor/flag-icons/4x3/fr.svg'}]})}};
-for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-diagram-cartes-plus2.js', 'heritage-diagram-fond-carte.js', 'heritage-diagram-cartes-plus9.js']) vm.runInContext(src('assets/js/' + f), sb, {filename: f});
+for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-diagram-cartes-plus2.js', 'heritage-diagram-fond-carte.js', 'heritage-profil-altitude.js', 'heritage-diagram-cartes-plus9.js']) vm.runInContext(src('assets/js/' + f), sb, {filename: f});
 const ext = sb.window.LCNDA_EXT, R = ext.diagramRender, P9 = ext.diagramCartesPlus9, G = P9.G9, F9 = P9.F9, K = R.KINDS;
 const draw = async (kind, spec, W = 900) => R.svg(await K[kind].resolve({kind, ...spec}), W);
 const attrs = (svg, re) => [...svg.matchAll(re)].map(m => m[1]);

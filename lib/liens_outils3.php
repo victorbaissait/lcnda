@@ -45,7 +45,9 @@ function lio3_person(PDO $pdo, int $pid, array $more = []): ?array
 function lio3_tresors(PDO $pdo, int $pid): array
 {
     if (!lio2_tbl($pdo, 'tresor_items')) { return []; }
-    $s = $pdo->prepare('SELECT id, kind, title, open_at FROM tresor_items WHERE person_id=? ORDER BY updated_at DESC, id DESC LIMIT 40'); $s->execute([$pid]);
+    // 64 ✉️ une lettre aux descendants compte aussi pour celle qui l'écrit (data.from) et pour celle à qui elle est destinée (data.for_person)
+    $s = $pdo->prepare("SELECT id, kind, title, open_at FROM tresor_items WHERE person_id=? OR (kind='letter' AND json_valid(data_json) AND (CAST(json_extract(data_json,'$.for_person') AS INTEGER)=? OR CAST(json_extract(data_json,'$.from') AS TEXT)=?)) ORDER BY updated_at DESC, id DESC LIMIT 40");
+    $s->execute([$pid, $pid, (string) $pid]);
     $rows = $s->fetchAll(PDO::FETCH_ASSOC); $s->closeCursor();
     $hide = lio2_kiosk() && defined('TRESOR_KIOSK_HIDDEN') ? TRESOR_KIOSK_HIDDEN : [];
     $out = [];
@@ -53,7 +55,7 @@ function lio3_tresors(PDO $pdo, int $pid): array
         if (in_array($r['kind'], $hide, true) || in_array($r['kind'], ['secret', 'object_to'], true) && lio2_kiosk()) { continue; }
         // une lettre scellée : en consultation, seulement qu'elle existe (pas son titre)
         $sealed = $r['kind'] === 'letter' && (string) $r['open_at'] !== '' && (string) $r['open_at'] > date('Y-m-d');
-        $out[] = ['kind' => 'tresor', 'id' => (int) $r['id'], 'tkind' => (string) $r['kind'], 'title' => $sealed && lio2_kiosk() ? 'Lettre scellée' : (trim((string) $r['title']) ?: 'Trésor'), 'icon' => '✨', 'label' => 'Trésor'];
+        $out[] = ['kind' => 'tresor', 'id' => (int) $r['id'], 'tkind' => (string) $r['kind'], 'title' => $sealed && lio2_kiosk() ? i18n_t('Lettre scellée') : (trim((string) $r['title']) ?: i18n_t('Trésor')), 'icon' => '✨', 'label' => 'Trésor'];
     }
     return $out;
 }
@@ -131,7 +133,7 @@ function lio3_place_services(PDO $pdo, int $placeId): array
     $s = $pdo->prepare("SELECT id FROM archive_services WHERE lower(trim(COALESCE(city,'')))=lower(?) ORDER BY name COLLATE NOCASE LIMIT 8"); $s->execute([$city]);
     $ids = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN)); $s->closeCursor();
     $out = [];
-    foreach ($ids as $sid) { if (!in_array($sid, $linked, true) && ($it = lio2_item($pdo, 'service', $sid, ['sub' => 'dans la commune']))) { $out[] = $it; } }
+    foreach ($ids as $sid) { if (!in_array($sid, $linked, true) && ($it = lio2_item($pdo, 'service', $sid, ['sub' => i18n_t('dans la commune')]))) { $out[] = $it; } }
     return $out;
 }
 
@@ -150,8 +152,8 @@ function lio3_contact_cousinades(PDO $pdo, int $cid): array
         $same = ($pid && (int) $r['person_id'] === $pid) || ($first !== '' && lio3_fold((string) $r['first_name']) === $first && lio3_fold((string) $r['last_name']) === $last);
         if (!$same || isset($seen[(int) $r['cousinade_id']])) { continue; }
         $seen[(int) $r['cousinade_id']] = true;
-        $out[] = ['kind' => 'cousinade', 'id' => (int) $r['cousinade_id'], 'title' => trim((string) $r['title']) ?: 'Cousinade', 'icon' => '🎉', 'label' => 'Cousinade',
-            'sub' => trim(implode(' · ', array_filter([(string) $r['date_text'], ['yes' => 'vient', 'no' => 'ne vient pas', 'maybe' => 'peut-être'][(string) $r['answer']] ?? ''])))];
+        $out[] = ['kind' => 'cousinade', 'id' => (int) $r['cousinade_id'], 'title' => trim((string) $r['title']) ?: i18n_t('Cousinade'), 'icon' => '🎉', 'label' => 'Cousinade',
+            'sub' => trim(implode(' · ', array_filter([(string) $r['date_text'], i18n_t(['yes' => 'vient', 'no' => 'ne vient pas', 'maybe' => 'peut-être'][(string) $r['answer']] ?? '')])))];
     }
     return $out;
 }
@@ -166,7 +168,7 @@ function lio3_contact_colis(PDO $pdo, int $cid): array
     if (!$keys) { return []; }
     $s = $pdo->prepare("SELECT id, at, summary FROM colis_log WHERE dir='sent' AND state<>'undone' AND peer_key IN (" . implode(',', array_fill(0, count($keys), '?')) . ') ORDER BY at DESC, id DESC LIMIT 12');
     $s->execute($keys); $rows = $s->fetchAll(PDO::FETCH_ASSOC); $s->closeCursor();
-    return array_map(static fn($r) => ['kind' => 'colis', 'id' => (int) $r['id'], 'title' => 'Colis du ' . substr((string) $r['at'], 0, 10), 'icon' => '📦', 'label' => 'Colis', 'sub' => mb_substr((string) $r['summary'], 0, 120)], $rows);
+    return array_map(static fn($r) => ['kind' => 'colis', 'id' => (int) $r['id'], 'title' => i18n_t('Colis du {d}', ['d' => substr((string) $r['at'], 0, 10)]), 'icon' => '📦', 'label' => 'Colis', 'sub' => mb_substr((string) $r['summary'], 0, 120)], $rows);
 }
 
 /* ═════════════ 25 ❓ doute → demande ; 27 🗓 journal → rappel ═════════════ */
@@ -180,7 +182,7 @@ function lio3_made_from(PDO $pdo, string $src, string $dstKind, int $id): ?array
     if (!$r) { return null; }
     $x = json_decode((string) $r['extra'], true) ?: [];
     $p = (int) ($x['person_id'] ?? 0);
-    if ($p && isset(lio2_hidden_people($pdo)[$p])) { return ['key' => (string) $r['src_key'], 'title' => 'Personne vivante', 'person_id' => 0]; }
+    if ($p && isset(lio2_hidden_people($pdo)[$p])) { return ['key' => (string) $r['src_key'], 'title' => i18n_t('Personne vivante'), 'person_id' => 0]; }
     return ['key' => (string) $r['src_key'], 'title' => (string) ($x['title'] ?? ''), 'person_id' => $p];
 }
 

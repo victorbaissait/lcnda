@@ -64,13 +64,18 @@
         life: () => [newScene('migrations', {who: 'desc', title: T('Une vie en 60 secondes'), dur: 60})],
         grandfilm: () => [newScene('title', {title: T('Le grand film de la famille'), subtitle: '', dur: 5}), newScene('migrations'), newScene('race', {trans: 'black'}), newScene('pyramid'), newScene('tree'), newScene('title', {title: T('Fin'), subtitle: T('Sources : les actes et les archives de la famille'), dur: 5, trans: 'black'})],
     };
+    // 🧩 les sortes de scènes ajoutées par d'autres fichiers (ext.animSceneTypes, ex. heritage-anim-cartes.js) : dans « ＋ Scène » et les modèles
+    const addXT = () => Object.entries(ext.animSceneTypes || {}).forEach(([k, v]) => { if (!v?.make) return; if (!TYPES[k]) TYPES[k] = v; if (!TEMPLATES[k]) TEMPLATES[k] = () => [newScene(k)]; }) || Object.entries(ext.animSceneTemplates || {}).forEach(([k, v]) => { if (v?.make && !TEMPLATES[k]) TEMPLATES[k] = () => v.make(newScene); }); // 🧩 + les modèles ajoutés (ext.animSceneTemplates, ex. 📺 le film muet)
+    addXT();
 
     /* ═════ ouvrir le Studio ═════ */
-    async function open({id = 0, diagram = null, template = '', onClose = null, toMontage = null, remake = false, image = null, audio = null, vectormap = null, house = null, recit = null} = {}) {
+    async function open({id = 0, diagram = null, template = '', onClose = null, toMontage = null, remake = false, image = null, audio = null, vectormap = null, house = null, recit = null, scene = null} = {}) {
+        addXT();
         if (!RN() || !EX()) return A().toast(T('Le Studio d’animation n’est pas encore chargé : réessaie dans un instant.'), 'error');
         let P = {id: 0, title: T('Mon film'), data: newProject()};
         if (id) { try { const r = await A().api('anim_project', {id}); P = {id: r.project.id, title: r.project.title, data: {...newProject(), ...(r.project.data || {})}}; } catch (e) { return A().toast(e.message, 'error'); } }
-        else if (diagram?.spec) { P.title = diagram.name || T('Mon diagramme animé'); P.data.scenes = [newScene('diagram', {spec: diagram.spec, name: diagram.name || T('Diagramme'), title: diagram.name || ''})]; }
+        else if (diagram?.spec) { P.title = diagram.name || T('Mon diagramme animé'); P.data.scenes = [newScene('diagram', {spec: diagram.spec, name: diagram.name || T('Diagramme'), title: diagram.name || '', ...(Number(diagram.id) > 0 ? {dgId: Number(diagram.id), follow: true} : {})})]; }
+        else if (scene?.type && TYPES[scene.type]) { P.title = scene.title || T(TYPES[scene.type].label); P.data.scenes = [newScene(scene.type, scene)]; } // 🧩 une scène toute faite (« 🎞 Animer » d'un diagramme de heritage-diagram-cartes-anim.js)
         else if (template && TEMPLATES[template]) { P.data.scenes = TEMPLATES[template](); P.title = P.data.scenes.find(s => s.title)?.title || P.title; }
         else if (image?.filename) { P.title = image.title || T('Mon film'); P.data.scenes = []; }
         else if (vectormap && (vectormap.docId || vectormap.doc)) { P.title = vectormap.name || T('Ma carte animée'); P.data.scenes = []; }
@@ -89,9 +94,25 @@
         if (house?.id) { P.data.scenes.push(await houseScene(house)); P.dirtyFromSend = 'scene'; }
         // 🎧 un son envoyé par le Studio son (heritage-envoyer.js) : la voix du film, dès le début (« 🎵 En faire la musique » dans l'onglet Film)
         if (audio?.filename) { P.data.voices = [...(P.data.voices || []), {media: {id: Number(audio.id), filename: audio.filename, title: audio.title || ''}, at: 0, vol: 1, len: Math.round((await audioLen(audio)) * 10) / 10}]; P.dirtyFromSend = P.dirtyFromSend || 'audio'; }
+        // ⛓ « Suit les données » : une scène tirée d'un diagramme enregistré relit ce diagramme à chaque ouverture (ses données et ses réglages du jour)
+        Object.values(ext.animSceneTypes || {}).forEach(x => { try { x.refresh?.(P.data.scenes); } catch (_) {} }); // 🧩 relues d'après la base à chaque ouverture (leurs réglages gardés)
+        try { const n = await followScenes(P.data.scenes); if (n && id) A().toast?.(T('⛓ {n} scène(s) remise(s) à jour d’après les diagrammes enregistrés.', {n: String(n)})); } catch (_) {}
         studio(P, onClose, toMontage, remake);
     }
     ext.openAnimStudio = open;
+    /** ⛓ les scènes « diagramme » qui suivent les données (follow, vrai par défaut) reprennent le diagramme enregistré dgId tel qu'il est aujourd'hui ;
+     *  un diagramme supprimé laisse la scène telle quelle (sa dernière copie). → le nombre de scènes remises à jour */
+    async function followScenes(scenes) {
+        const I = ext.diagramsInternals; if (!I?.get || !Array.isArray(scenes)) return 0;
+        if (scenes.some(s => s?.type === 'diagram' && Number(s.dgId) > 0 && s.follow !== false)) { try { await I.list?.(true); } catch (_) {} } // relire, pas le cache
+        let n = 0;
+        for (const s of scenes) {
+            if (s?.type !== 'diagram' || !(Number(s.dgId) > 0) || s.follow === false) continue;
+            try { const d = await I.get(Number(s.dgId)); if (!d) continue; const spec = I.specOf ? I.specOf(d) : {...JSON.parse(JSON.stringify(d.spec || {})), kind: d.kind}; if (JSON.stringify(spec) !== JSON.stringify(s.spec)) { s.spec = spec; n++; } } catch (_) {}
+        }
+        return n;
+    }
+    ext.animFollow = followScenes;
     /** la durée d'un son des médias (secondes ; 5 si on ne sait pas) */
     function audioLen(m) {
         return new Promise(res => { try { const a = new Audio(); let done = false; const end = v => { if (!done) { done = true; res(v); } }; a.preload = 'metadata'; a.onloadedmetadata = () => end(Number.isFinite(a.duration) && a.duration > 0 ? a.duration : 5); a.onerror = () => end(5); setTimeout(() => end(5), 4000); a.src = `media/${encodeURIComponent(m.filename)}`; } catch (_) { res(5); } });
@@ -224,6 +245,7 @@
             const items = Object.entries(TYPES).filter(([k]) => k !== 'image').map(([k, v]) => ({icon: v.icon, label: T(v.label), run: () => addScene(k)}));
             if (ext.openAvEditor) items.push('-', {icon: '🎬', label: T('Photos et vidéos : dans le Montage vidéo (⤓ Exporter → Continuer dans le Montage)'), run: () => exportDialog()});
             items.push('-', {icon: '🎬', label: T('Modèle : le grand film de la famille'), run: () => { const list = TEMPLATES.grandfilm(); D().scenes.splice(sel + 1, 0, ...list); sel = sel + 1; changed({pane: true}); }});
+            Object.entries(ext.animSceneTemplates || {}).forEach(([k, v]) => { if (TEMPLATES[k]) items.push({icon: v.icon || '🎬', label: T(v.label || k), run: () => { const list = TEMPLATES[k](); D().scenes.splice(sel + 1, 0, ...list); sel = sel + 1; changed({pane: true}); }}); }); // 🧩 les modèles ajoutés
             UI().menuAt?.(btn, items, {title: T('Ajouter une scène')});
         }
         async function addScene(type) {
@@ -291,7 +313,7 @@
                 dg.querySelector('[data-q]').addEventListener('input', e => paint(e.target.value));
                 dg.querySelector('[data-x]').addEventListener('click', () => done(null));
                 dg.addEventListener('cancel', () => done(null));
-                dg.querySelector('[data-l]').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const d = list.find(x => x.id === Number(b.dataset.id)); done({spec: {...(d.spec || {}), kind: d.kind}, name: d.name, title: d.name}); });
+                dg.querySelector('[data-l]').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const d = list.find(x => x.id === Number(b.dataset.id)); done({spec: {...(d.spec || {}), kind: d.kind}, name: d.name, title: d.name, dgId: d.id, follow: true}); });
             });
         }
         function sceneMenu(btn, i) {
@@ -317,7 +339,7 @@
             const by = {
                 title: [['Titre', TXT('title')], ['Sous-titre', TXT('subtitle')], ['Couleur du fond', COL('bg')], ['Couleur du texte', COL('color')], ['Taille du titre', NUM('size', .4, 2.5, .1)], ['Alignement', SEL('align', [['center', 'Centré'], ['left', 'À gauche']])]],
                 image: [['Texte sous la photo', TXT('text')], ['Zoom au début', NUM('z0', 1, 4, .05)], ['Zoom à la fin', NUM('z1', 1, 4, .05)], ['Remplir l’image', SEL('fit', [['cover', 'Oui (bords coupés)'], ['contain', 'Non (photo entière)']])]],
-                diagram: [...titled, ...timeF, ['Passer d’une année à l’autre', SEL('smooth', [[true, 'En douceur (fondu)'], [false, 'Par sauts']])], ['Petits textes (légende, note, source) : au moins', SEL('minText', [['', '2,2 % de la hauteur (conseillé)'], ['0.03', '3 % (gros)'], ['0.016', '1,6 % (petit)'], ['0', 'Comme dans le diagramme']])], ['Caméra', SEL('cam.mode', [['fit', 'Tout le diagramme'], ['keys', 'Points de caméra ◆'], ['kenburns', 'Avance doucement']])], ['Fond', COL('bg')]],
+                diagram: [...titled, ...(Number(s.dgId) > 0 ? [['⛓ Suit les données (relit le diagramme enregistré à chaque ouverture)', TOG('follow', true)]] : []), ...timeF, ['Passer d’une année à l’autre', SEL('smooth', [[true, 'En douceur (fondu)'], [false, 'Par sauts']])], ['Petits textes (légende, note, source) : au moins', SEL('minText', [['', '2,2 % de la hauteur (conseillé)'], ['0.03', '3 % (gros)'], ['0.016', '1,6 % (petit)'], ['0', 'Comme dans le diagramme']])], ['Caméra', SEL('cam.mode', [['fit', 'Tout le diagramme'], ['keys', 'Points de caméra ◆'], ['kenburns', 'Avance doucement']])], ['Fond', COL('bg')]],
                 migrations: [...titled, ...timeF, ['Qui', SEL('who', [['all', 'Toute la base'], ['desc', 'Descendants de la personne de départ'], ['asc', 'Ancêtres de la personne de départ']])], ['Personne de départ (n° de fiche, vide : celle de la base)', NUM('root', 0, 1e9)], ['Un seul nom de famille (facultatif)', TXT('surname')],
                     ['Couleurs selon', SEL('colorBy', [['surname', 'Le nom de famille'], ['event', 'La sorte d’événement'], ['gender', 'Homme ou femme'], ['one', 'Une seule couleur']])], ['Nombre de couleurs', NUM('maxKeys', 1, 16)], ['Couleur des autres', COL('otherColor')],
                     ['Fond de carte', SEL('basemap', BASEMAPS())], ['Éclaircir le fond (0 à 0,9)', NUM('dim', 0, .9, .05)], ['Teinte du fond', SEL('tone', [['', 'Naturelle'], ['sepia', 'Sépia'], ['grey', 'Noir et blanc']])], ['Couleur de la mer (sans fond)', COL('sea')],
@@ -332,7 +354,7 @@
                 house: [...titled, ...(s.floors?.length > 1 ? [['Étage', SEL('level', s.floors.map(([l, n]) => [l, n || String(l)]))]] : []), ['Fondu d’une époque à l’autre (0 à 0,9)', NUM('fade', 0, .9, .05)], ['L’année et le nom de l’époque en légende', TOG('labels', true)], ['Fond', COL('bg')]],
                 tree: [...titled, ['Personne de départ (n° de fiche, vide : celle de la base)', NUM('root', 0, 1e9)], ['Générations', NUM('gens', 2, 10)], ['Couleurs', SEL('colorBy', [['branch', 'Côté du père / de la mère'], ['gen', 'Par génération'], ['one', 'Une seule']])], ['Couleur (une seule)', COL('color')], ['Noms', TOG('names', true)], ['Fond', COL('bg')]],
             };
-            return [...common, ...(by[s.type] || [])];
+            return [...common, ...(by[s.type] || TYPES[s.type]?.fields?.(s, {SEL, NUM, TOG, COL, TXT, BASEMAPS}) || [])];
         }
         const filmFields = () => [['Police', {k: 'font', type: 'font'}], ['Fond entre les scènes', COL('bg')], ['Signature en bas à droite', TXT('watermark')],
             ['Grande année', SEL('overlays.year', [['tr', 'En haut à droite'], ['tl', 'En haut à gauche'], ['br', 'En bas à droite'], ['bl', 'En bas à gauche'], ['off', 'Cachée']])], ['Taille de l’année', NUM('overlays.yearSize', .3, 3, .1)], ['Couleur de l’année', COL('overlays.yearColor')],
@@ -371,12 +393,13 @@
             const mapRow = s.type === 'vectormap' ? `<p class="an-media">🗺️ ${esc(s.docName || s.name || '')}${!s.docId && s.doc ? ` <small class="muted">${esc(T('(une copie de la carte)'))}</small>` : ''} ${ro ? '' : `<button type="button" class="link-button" data-an="mappick">${esc(T('Changer…'))}</button>`}</p>` : '';
             const houseRow = s.type === 'house' ? `<p class="an-media">🏠 ${esc(s.houseName || s.name || '')} ${ro ? '' : `<button type="button" class="link-button" data-an="housepick">${esc(T('Changer…'))}</button>`}${s.houseId && ext.openHouse ? ` <button type="button" class="link-button" data-an="houseopen">${esc(T('Ouvrir la maison'))}</button>` : ''}</p>` : '';
             const diaRow = s.type === 'diagram' ? `<p class="an-media">📊 ${esc(s.title || s.name || '')} ${ro ? '' : `<button type="button" class="link-button" data-an="diapick">${esc(T('Changer…'))}</button>`}</p>` : '';
-            const colorRows = (s.type === 'migrations' && (s.colorBy || 'surname') !== 'one') || s.type === 'race' ? `<h4>🎨 ${esc(T('Couleurs'))}</h4><div class="an-colors" data-an-colors></div>` : '';
+            const colorRows = (s.type === 'migrations' && (s.colorBy || 'surname') !== 'one') || s.type === 'race' || TYPES[s.type]?.colorKeys ? `<h4>🎨 ${esc(T('Couleurs'))}</h4><div class="an-colors" data-an-colors></div>` : '';
             const prm = paramsOf(s), prmRows = prm.length ? `<h4>🎚 ${esc(T('Réglages qui bougent'))}</h4><p class="muted">${esc(T('Mets le curseur du temps où tu veux, puis règle la valeur : un point ◆ se pose à ce moment. Entre deux points, la valeur glisse.'))}</p>
                 ${prm.map(P => { const v = pvNow(s, P), id = 'an-pv-' + P.key.replace(/\W/g, '-'); return `<label class="an-f an-pf" for="${id}"><span>${esc(T(P.label))}</span><span class="an-pv"><input id="${id}" type="range" data-an-pv="${esc(P.key)}" min="${P.min}" max="${P.max}" step="${P.step}" value="${v}" ${ro ? 'disabled' : ''}><output data-an-pvo="${esc(P.key)}">${esc(fmtPv(P, v))}</output></span></label>`; }).join('')}` : '';
-            pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(T(TYPES[s.type]?.label || ''))}</h4><button type="button" class="button small secondary an-elbtn" data-an="els" title="${esc(T('Régler à part le titre, l’année, la légende, les textes du dessin… : taille, couleur, police, place'))}">✎ ${esc(T('Personnaliser chaque élément'))}${(RN().elementsOf(s, null) || []).some(el => elMod(s, el)) ? ' ●' : ''}</button>${mediaRow}${diaRow}${mapRow}${houseRow}${fieldsFor(s).map(x => fieldHtml(s, x)).join('')}${sceneFxHtml(s)}${ro ? '' : `<button type="button" class="button small secondary an-elbtn" data-an="layeradd">＋ ${esc(T('Élément : texte, forme, film, ajustement'))}</button>`}${['migrations', 'race', 'pyramid', 'line'].includes(s.type) && ext.criteria ? `<h4>${esc(T('Seulement les personnes…'))}</h4><div data-an-crit></div>` : ''}${colorRows}${prmRows}
-                ${['migrations', 'diagram', 'image', 'vectormap'].includes(s.type) ? `<h4>📷 ${esc(T('Caméra'))}</h4><p class="muted">${esc(T('« Points de caméra ◆ » : sur l’aperçu, glisse pour déplacer, molette pour zoomer, puis « 📷 Garder ce cadrage ici ». Entre deux points, la caméra glisse.'))}</p>` : ''}`;
+            pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(T(TYPES[s.type]?.label || ''))}</h4><button type="button" class="button small secondary an-elbtn" data-an="els" title="${esc(T('Régler à part le titre, l’année, la légende, les textes du dessin… : taille, couleur, police, place'))}">✎ ${esc(T('Personnaliser chaque élément'))}${(RN().elementsOf(s, null) || []).some(el => elMod(s, el)) ? ' ●' : ''}</button>${mediaRow}${diaRow}${mapRow}${houseRow}${fieldsFor(s).map(x => fieldHtml(s, x)).join('')}${TYPES[s.type]?.pane ? '<div class="an-xt" data-an-xt></div>' : ''}${sceneFxHtml(s)}${ro ? '' : `<button type="button" class="button small secondary an-elbtn" data-an="layeradd">＋ ${esc(T('Élément : texte, forme, film, ajustement'))}</button>`}${['migrations', 'race', 'pyramid', 'line'].includes(s.type) && ext.criteria ? `<h4>${esc(T('Seulement les personnes…'))}</h4><div data-an-crit></div>` : ''}${colorRows}${prmRows}
+                ${['migrations', 'diagram', 'image', 'vectormap'].includes(s.type) || TYPES[s.type]?.cam ? `<h4>📷 ${esc(T('Caméra'))}</h4><p class="muted">${esc(T('« Points de caméra ◆ » : sur l’aperçu, glisse pour déplacer, molette pour zoomer, puis « 📷 Garder ce cadrage ici ». Entre deux points, la caméra glisse.'))}</p>` : ''}`;
             if (colorRows) paintColors();
+            if (TYPES[s.type]?.pane && $('[data-an-xt]')) TYPES[s.type].pane($('[data-an-xt]'), s, {fieldHtml: x => fieldHtml(s, x), ro, changed, draw, proj: D, H: {SEL, NUM, TOG, COL, TXT, BASEMAPS}}); // 🧩 réglages simples, ⚙️ avancés, ↻ refaire
             // « ＋ Ajouter un critère » : les personnes de la scène (course, pyramide, courbe, migrations) ; ↶ : l'historique du film
             const ch = $('[data-an-crit]');
             if (ch && ext.criteria) ext.criteria.mount(ch, {value: s.crit || {match: 'all', rules: []}, onChange: v => { if (ro) return; s.crit = v.rules.some(r => ext.criteria.useful(r)) ? v : undefined; clearTimeout(critT); critT = setTimeout(() => changed({list: false, tl: false}), 400); }});
@@ -387,7 +410,7 @@
             const [W, H] = RN().sizeOf(D().format, pq), st = await RN().prepare(s, W, H);
             const keys = s.type === 'race' ? (st.R ? st.R.keys.slice(0, 30) : []) : st.keys || [];
             if (!$('[data-an-colors]')) return;
-            box.innerHTML = keys.map((k, i) => `<label class="an-col"><input type="color" value="${esc(s.colors?.[k] || RN().PALETTE[i % RN().PALETTE.length])}" data-an-color="${esc(k)}" ${ro ? 'disabled' : ''}><span>${esc(k)}</span></label>`).join('') || `<p class="muted">${esc(T('Les couleurs apparaissent quand les données sont lues.'))}</p>`;
+            box.innerHTML = keys.map((k, i) => `<label class="an-col"><input type="color" value="${esc(s.colors?.[k] || st.colOf?.(k) || RN().PALETTE[i % RN().PALETTE.length])}" data-an-color="${esc(k)}" ${ro ? 'disabled' : ''}><span>${esc(st.keyLabel?.(k) || k)}</span></label>`).join('') || `<p class="muted">${esc(T('Les couleurs apparaissent quand les données sont lues.'))}</p>`;
         }
 
         /* ── ✎ personnaliser chaque élément (scene.els, contrat elementsOf en tête de heritage-anim-render.js) : replié, s'ouvre sur demande ── */
@@ -431,6 +454,7 @@
             if (P.includes('weight')) out.push(row('weight', 'Graisse', `<select id="${id('weight')}" data-an-ep="weight" ${dis}>${WEIGHTS_EL.map(([k, l]) => `<option value="${k}" ${String(c.weight || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`));
             if (P.includes('fpos')) out.push(row('fpos', 'Place (groupes, note et source)', `<select id="${id('fpos')}" data-an-ep="fpos" ${dis}>${[['', 'Comme au départ'], ['below', 'Sous le dessin'], ['above', 'Au-dessus du dessin'], ['left', 'À gauche du dessin'], ['right', 'À droite du dessin']].map(([k, l]) => `<option value="${k}" ${String(s.footPos || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`));
             if (P.includes('align')) out.push(row('align', 'Alignement', `<select id="${id('align')}" data-an-ep="align" ${dis}>${[['', 'Comme au départ'], ['center', 'Centré'], ['left', 'À gauche'], ...(el.tx ? [['right', 'À droite']] : [])].map(([k, l]) => `<option value="${k}" ${String(c.align || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`));
+            (Array.isArray(el.opts) ? el.opts : []).forEach(o => { if (o && /^\w{1,20}$/.test(o.p || '') && Array.isArray(o.list)) out.push(row(o.p, o.label || o.p, `<select id="${id(o.p)}" data-an-ep="${o.p}" ${dis}>${o.list.map(([k, l]) => `<option value="${esc(k)}" ${String(c[o.p] ?? '') === String(k) ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`)); }); // 🧩 les choix propres d'un élément (forme, trait, coins, italique, alignement : heritage-anim-scenes12.js)
             if (P.includes('pos')) out.push(`<div class="an-f an-el-posrow"><span>${esc(T('Place'))}</span><span class="an-el-pos" role="group" aria-label="${esc(T('Place'))}">${POS_EL.map(([k, l]) => `<button type="button" data-an-epos="${k}" class="${c.pos === k ? 'is-on' : ''}" title="${esc(T(l))}" aria-label="${esc(T(l))}" aria-pressed="${c.pos === k}" ${dis}></button>`).join('')}</span><button type="button" class="link-button an-el-posdef" data-an-epos="" ${dis} aria-pressed="${!c.pos}">${esc(T('Comme au départ'))}</button></div>`);
             if (P.includes('move')) {
                 const dx = Number(c.dx) || 0, dy = Number(c.dy) || 0;
@@ -493,7 +517,7 @@
         /* ── la ligne de temps ── */
         const pOfScene = () => { const s = S(); if (!s) return 0; const d = RN().durOf(s); return clamp((t - sceneStart(sel)) / d, 0, 1); };
         /* ── 🎚 les réglages qui bougent (diagramme dont la sorte déclare animParams) ── */
-        const paramsOf = s => (s?.type === 'diagram' && s.spec && RN().animParamsOf ? RN().animParamsOf(s.spec) : []);
+        const paramsOf = s => (RN().sceneParamsOf ? RN().sceneParamsOf(s) : s?.type === 'diagram' && s.spec && RN().animParamsOf ? RN().animParamsOf(s.spec) : []);
         const localOf = () => { const s = S(); return s ? clamp(t - sceneStart(sel), 0, RN().durOf(s)) : 0; };
         /** la valeur d'un réglage maintenant : celle des points ◆, sinon celle du diagramme, sinon sa valeur de départ */
         const pvNow = (s, P) => { const v = RN().paramValue(P, s.params?.[P.key], pOfScene(), localOf()); if (Number.isFinite(v)) return v; const g0 = Number(P.get(s.spec)); return Number.isFinite(g0) ? clamp(g0, P.min, P.max) : P.default; };
@@ -532,7 +556,7 @@
                 const pics = (s.pics || []).map((pc, i) => `<span class="an-blk g" style="left:${(Number(pc.t) || 0) * 100}%;width:${Math.max(4, (Number(pc.dur) || 3) / RN().durOf(s) * 100)}%" data-an-pic="${i}" title="${esc(T('Glisser : changer le moment · clic : réglages'))}">🖼 ${esc(pc.media?.title || '')}</span>`).join('');
                 scene = `<div class="an-tl-head"><b>${TYPES[s.type]?.icon || ''} ${esc(s.name || '')}</b><span class="an-ticks">${ticks.map(x => `<span>${esc(String(x))}</span>`).join('')}</span></div>
                     ${dated ? `<div class="an-trk-row"><b>📅 ${esc(T('Temps'))}</b><div class="an-trk"><span class="an-blk" style="left:0;width:100%">${esc(String(rg.from))} → ${esc(String(rg.to))}${s.slow !== false && s.type === 'migrations' ? ` · ${esc(T('ralenti là où il se passe beaucoup'))}` : ''}</span><span class="an-head" data-an-shead></span></div></div>` : ''}
-                    ${['migrations', 'diagram', 'vectormap'].includes(s.type) ? `<div class="an-trk-row"><b>📷 ${esc(T('Caméra'))}</b><div class="an-trk" data-an-keys>${keys}<span class="an-head" data-an-shead></span></div>${ro ? '' : `<button type="button" class="link-button" data-an="camkey">📷 ${esc(T('Garder ce cadrage ici'))}</button>`}</div>` : ''}
+                    ${['migrations', 'diagram', 'vectormap'].includes(s.type) || TYPES[s.type]?.cam ? `<div class="an-trk-row"><b>📷 ${esc(T('Caméra'))}</b><div class="an-trk" data-an-keys>${keys}<span class="an-head" data-an-shead></span></div>${ro ? '' : `<button type="button" class="link-button" data-an="camkey">📷 ${esc(T('Garder ce cadrage ici'))}</button>`}</div>` : ''}
                     ${paramsOf(s).map(P => `<div class="an-trk-row an-prow"><b title="${esc(T(P.label))}">🎚 ${esc(T(P.label))}</b><div class="an-trk" data-an-ptrk="${esc(P.key)}">${(s.params?.[P.key] || []).map((k, i) => `<span class="an-key an-pkey${k.e === 'ease' ? ' is-ease' : ''}" style="left:${clamp(Number(k.t) || 0, 0, 1) * 100}%" data-an-pkey="${esc(P.key)}|${i}" title="${esc(`${T(P.label)} : ${fmtPv(P, Number(k.v))} — ${T('clic : réglages · glisser : déplacer · double-clic : enlever')}`)}"></span>`).join('')}<span class="an-head" data-an-shead></span></div><span class="an-pact"><output data-an-pvo="${esc(P.key)}">${esc(fmtPv(P, pvNow(s, P)))}</output>${ro ? '' : `<button type="button" class="link-button" data-an="pkey" data-an-k="${esc(P.key)}">◆ ${esc(T('Point ici'))}</button>`}</span></div>`).join('')}
                     <div class="an-trk-row"><b>💬 ${esc(T('Légendes'))}</b><div class="an-trk" data-an-caps>${autos.join('')}${caps.join('')}<span class="an-head" data-an-shead></span></div>${ro ? '' : `<button type="button" class="link-button" data-an="capadd">＋ ${esc(T('Légende ici'))}</button>`}</div>
                     ${s.type !== 'title' ? `<div class="an-trk-row"><b>🖼 ${esc(T('Images'))}</b><div class="an-trk" data-an-pics>${pics}<span class="an-head" data-an-shead></span></div>${ro ? '' : `<button type="button" class="link-button" data-an="picadd">＋ ${esc(T('Image ici'))}</button>`}</div>` : ''}`;

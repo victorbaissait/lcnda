@@ -112,8 +112,8 @@ button.h-bl-it{cursor:pointer}button.h-bl-it:hover,button.h-bl-it:focus-visible{
 .dgtx-rg output{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dgtx-col{display:flex;align-items:center;gap:6px;min-width:0}
 .dgtx[inert]{opacity:.6}
-/* 🔍 ● 📋 « Personnaliser » (assets/js/heritage-diagram-perso-rangement.js) : chercher un réglage, sections changées (↺),
- * copier le style d'un autre diagramme ; l'ordre des sections ne change pas */
+/* 🔍 ● 📋 ✎ « Personnaliser » (assets/js/heritage-diagram-perso-rangement.js) : chercher un réglage, sections changées (↺),
+ * copier le style d'un autre diagramme, ranger la liste des sections (ordre, ★ favoris, 👁 masquées) */
 .h-dgp-bar{display:grid;gap:4px;min-width:0}
 .h-dgp-bar input[type=search]{width:100%;min-width:0;max-width:100%}
 .h-dgp-qn{margin:0}
@@ -125,3 +125,37 @@ button.h-bl-it{cursor:pointer}button.h-bl-it:hover,button.h-bl-it:focus-visible{
 .h-dgp-cp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px solid var(--blue,#0066cc);background:var(--blue-soft,#dbe7ff);border-radius:8px;min-width:0}
 .h-dgp-cp select{flex:1 1 180px;min-width:0;max-width:100%}
 .h-dgp-cp .ui-hint{flex:1 1 100%;margin:0}
+/* ✎ Ranger la liste (maquette docs/design/personnaliser-ranger.html) : bords noirs nets, coins carrés, ombre bleue décalée */
+.h-dgr-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.h-dgr-top>:first-child{flex:1 1 180px;min-width:0}
+.h-dgr-go{flex:0 0 auto;min-height:40px;border-radius:0}
+.h-dgp.is-dgr-edit>.h-dgp-bar,.h-dgp.is-dgr-edit>details,.h-dgp.is-dgr-edit>.h-dgr-hidbtn{display:none!important}
+.h-dgp:not(.is-search):not(.is-dgr-showhid)>.is-dgr-off{display:none}
+.h-dgp.is-dgr-showhid>.is-dgr-off>summary{opacity:.6}
+.h-dgp.is-search>.h-dgr-hidbtn{display:none}
+.h-dgr-hidbtn{justify-self:start;min-height:40px;padding:6px 12px;font:inherit;font-size:14px;color:var(--muted,#555);background:var(--white,#fff);border:2px solid var(--ink,#111);border-radius:0;cursor:pointer}
+.h-dgr-star{color:var(--orange,#d97706);flex:none}
+.h-dgr{display:grid;gap:10px;padding:10px 12px;border:2px solid var(--ink,#111);border-radius:0;background:var(--white,#fff);box-shadow:5px 5px 0 var(--blue,#0066cc);min-width:0}
+.h-dgr-help{margin:0}
+.h-dgr-scope{margin:0;padding:6px 10px;border:1.5px solid var(--ink,#111);border-radius:0;min-width:0}
+.h-dgr-scope legend{font-weight:700;font-size:13px;padding:0 4px}
+.h-dgr-scope label{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:600;overflow-wrap:anywhere}
+.h-dgr-scope input{width:20px;height:20px;flex:none;margin:0}
+.h-dgr-pc{margin:0 0 4px 28px;font-size:13px;color:var(--muted,#555)}
+.h-dgr-pc b{color:#1a9b4b}.h-dgr-pc i{color:#d0402a;font-style:normal;font-weight:700}
+.h-dgr-list{list-style:none;margin:0;padding:0;min-width:0}
+.h-dgr-li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line,#d9dde3);background:var(--white,#fff);min-width:0}
+.h-dgr-li.is-drag{opacity:.45;outline:2px dashed var(--blue,#0066cc)}
+.h-dgr-li.is-off .h-dgr-t{opacity:.5;text-decoration:line-through}
+.h-dgr-t{flex:1 1 auto;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.h-dgr-t small{font-weight:400}
+.h-dgr-ctl{display:flex;flex:none;gap:2px}
+.h-dgr-li button{min-width:40px;min-height:44px;padding:2px 6px;font:inherit;font-size:16px;line-height:1;color:var(--ink,#111);background:var(--white,#fff);border:1.5px solid var(--ink,#111);border-radius:0;cursor:pointer}
+.h-dgr-li button:disabled{opacity:.3;cursor:default}
+.h-dgr-li button[aria-pressed=true]{background:var(--blue-soft,#dbe7ff)}
+.h-dgr-grip{cursor:grab!important;touch-action:none;border-style:dashed!important;color:var(--muted,#555)!important}
+.h-dgr-li button:focus-visible,.h-dgr-hidbtn:focus-visible,.h-dgr-go:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.h-dgr-acts{display:flex;flex-wrap:wrap;gap:6px}
+.h-dgr-acts .button{min-height:44px;border-radius:0}
+.h-dgr-say{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+@media (max-width:420px){.h-dgr-li{flex-wrap:wrap}.h-dgr-t{flex-basis:calc(100% - 52px)}.h-dgr-ctl{margin-left:auto}}

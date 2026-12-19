@@ -719,5 +719,6 @@
         dnaorigin: [['Le premier test ADN', {'[data-cx-kit]': kitAt(0)}], ['Le deuxième test ADN', {'[data-cx-kit]': kitAt(1)}]]};
     const presets = () => { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v.map(([l, set]) => [i18n(l), set]); }); };
     presets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', presets); // déjà chargé, ou à la fin du chargement de la page
-    ext.diagramCartesComplexes = {core, KINDS: Object.keys(KINDS), ptsOf, exportAnim, animFrames, trainState, TRAIN};
+    // kit : les outils communs, repris par d'autres cartes (heritage-diagram-cartes-plus11.js : lignes de partage, chiffre et confiance, glissements)
+    ext.diagramCartesComplexes = {core, KINDS: Object.keys(KINDS), ptsOf, exportAnim, animFrames, trainState, TRAIN, kit: {finish, empty, boxFor, frameFor, credit, scaleOf, stops, group, dots, nameAt, okLL, NN, resolve, bar, saveBlob, fmtPct, withCtx, placesRows, SC, colors, ZONE, tail, rnd0, SP, DEFS}};
 })();

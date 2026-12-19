@@ -140,18 +140,30 @@
     }
     /** ⌗ une autre projection de l'app (Lambert-93, Lambert conique, Cassini, Bonne…), celles des cartes des diagrammes (makeProj) */
     function projectOther(bb, W, H, type, pad) {
-        const P = ext.diagramCartes.makeProj({kind: type}, bb), R = Math.PI / 180; if (!P?.f || !P?.inv) return null;
+        // « ortho@3,46 » : le globe centré sur 3° E, 46° N (🌍 Choix de la projection, heritage-carte-libre-qgis3.js)
+        const m = /^([a-z0-9]+)@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/i.exec(String(type)), kind = m ? m[1] : type;
+        const P = ext.diagramCartes.makeProj(m ? {kind, lon: +m[2], lat: +m[3]} : {kind: type}, bb), R = Math.PI / 180; if (!P?.f || !P?.inv) return null;
+        const lam0 = (m ? +m[2] : (bb[0] + bb[2]) / 2) * R, phi0 = (m ? +m[3] : Math.max(-89, Math.min(89, (bb[1] + bb[3]) / 2))) * R;
+        const ok2 = q => Number.isFinite(q[0]) && Number.isFinite(q[1]);
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-        for (let i = 0; i <= 16; i++) for (const [lo, la] of [[bb[0] + (bb[2] - bb[0]) * i / 16, bb[1]], [bb[0] + (bb[2] - bb[0]) * i / 16, bb[3]], [bb[0], bb[1] + (bb[3] - bb[1]) * i / 16], [bb[2], bb[1] + (bb[3] - bb[1]) * i / 16]]) {
-            const q = P.f(lo * R, la * R); if (!Number.isFinite(q[0]) || !Number.isFinite(q[1])) continue; x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+        const grow = q => { if (!ok2(q)) return; x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); };
+        if (P.outline && bb[2] - bb[0] >= 359) P.outline().forEach(grow); // tout le globe : le disque entier
+        else for (let i = 0; i <= 16; i++) for (const [lo, la] of [[bb[0] + (bb[2] - bb[0]) * i / 16, bb[1]], [bb[0] + (bb[2] - bb[0]) * i / 16, bb[3]], [bb[0], bb[1] + (bb[3] - bb[1]) * i / 16], [bb[2], bb[1] + (bb[3] - bb[1]) * i / 16]]) grow(P.f(lo * R, la * R));
         if (!(x1 > x0) || !(y1 > y0)) return null;
         const k = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0)), ox = W / 2 - k * (x0 + x1) / 2, oy = H / 2 + k * (y0 + y1) / 2;
-        const p = (lon, lat) => { const q = P.f(lon * R, lat * R); return [ox + k * q[0], oy - k * q[1]]; };
-        const inv = (x, y) => { const q = P.inv((x - ox) / k, (oy - y) / k); return [q[0] / R, q[1] / R]; };
+        // un globe : ce qui est derrière l'horizon est posé sur le bord du disque (jamais de NaN dans le dessin)
+        const onLimb = (l, f) => { const dl = l - lam0, th = Math.atan2(Math.sin(dl) * Math.cos(f), Math.cos(phi0) * Math.sin(f) - Math.sin(phi0) * Math.cos(f) * Math.cos(dl)), d = 89.9 * R;
+            const fd = Math.asin(Math.sin(phi0) * Math.cos(d) + Math.cos(phi0) * Math.sin(d) * Math.cos(th)); return P.f(lam0 + Math.atan2(Math.sin(th) * Math.sin(d) * Math.cos(phi0), Math.cos(d) - Math.sin(phi0) * Math.sin(fd)), fd); };
+        const p = (lon, lat) => { let q = P.f(lon * R, lat * R); if (P.globe && !ok2(q)) q = onLimb(lon * R, lat * R); return [ox + k * q[0], oy - k * q[1]]; };
+        const inv0 = (x, y) => { const q = P.inv((x - ox) / k, (oy - y) / k); return [q[0] / R, q[1] / R]; };
+        // hors de la carte (un coin autour d'un globe ou d'un planisphère) : le point du bord le plus proche, vers le centre
+        const inv = (x, y) => { const q = inv0(x, y); if (ok2(q)) return q; let lo = 0, hi = 1, best = inv0(W / 2, H / 2);
+            for (let i = 0; i < 24; i++) { const t = (lo + hi) / 2, q2 = inv0(W / 2 + (x - W / 2) * t, H / 2 + (y - H / 2) * t); if (ok2(q2)) { lo = t; best = q2; } else hi = t; } return best; };
         const c = inv(W / 2, H / 2), c2 = inv(W / 2 + 10, H / 2), r = Math.PI / 180, hv = Math.sin((c2[1] - c[1]) * r / 2) ** 2 + Math.cos(c[1] * r) * Math.cos(c2[1] * r) * Math.sin((c2[0] - c[0]) * r / 2) ** 2;
         const mpp = 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(hv))) / 10 || 1;
-        const cs = [inv(0, 0), inv(W, 0), inv(0, H), inv(W, H), inv(W / 2, 0), inv(W / 2, H), inv(0, H / 2), inv(W, H / 2)].filter(q => q.every(Number.isFinite));
-        const view = cs.length ? [Math.min(...cs.map(q => q[0])), Math.min(...cs.map(q => q[1])), Math.max(...cs.map(q => q[0])), Math.max(...cs.map(q => q[1]))] : bb.slice();
+        const cs = [inv(0, 0), inv(W, 0), inv(0, H), inv(W, H), inv(W / 2, 0), inv(W / 2, H), inv(0, H / 2), inv(W, H / 2)].filter(ok2);
+        let view = cs.length ? [Math.min(...cs.map(q => q[0])), Math.min(...cs.map(q => q[1])), Math.max(...cs.map(q => q[0])), Math.max(...cs.map(q => q[1]))] : bb.slice();
+        if (!(view[2] - view[0] > 1e-9 && view[3] - view[1] > 1e-9) || (P.outline && bb[2] - bb[0] >= 359)) view = bb.slice(); // tout le globe : tout peut se voir
         return {p, inv, k, mpp, W, H, view, merc: false, type};
     }
     const NICE = [1, 2, 5];
@@ -644,7 +656,9 @@
             if (D.scale.show) { const sb = scaleBar(pr.mpp, W), x = num(D.scale.x, 24), y = num(D.scale.y, H - 34), hw = sb.px / 2;
                 deco += `<g data-cl-drag="scale" data-cl-scale="${sb.m}" transform="translate(${f1(x)} ${f1(y)})"><rect x="-6" y="-6" width="${f1(sb.px + 12 + textW(sb.label, 10) / 2)}" height="30" fill="transparent"/><rect width="${f1(hw)}" height="5" fill="${esc(th.ink)}"/><rect x="${f1(hw)}" width="${f1(hw)}" height="5" fill="${esc(th.bg)}" stroke="${esc(th.ink)}" stroke-width=".8"/><text y="18" ${fs} font-size="10" fill="${esc(th.ink)}">0</text><text x="${f1(sb.px)}" y="18" text-anchor="middle" ${fs} font-size="10" fill="${esc(th.ink)}">${esc(sb.label)}</text></g>`; }
             if (D.north.show) { const x = num(D.north.x, W - 40), y = num(D.north.y, 48);
-                deco += `<g data-cl-drag="north" transform="translate(${f1(x)} ${f1(y)})"><rect x="-12" y="-20" width="24" height="46" fill="transparent"/><path d="M0 -16L7 8L0 3L-7 8Z" fill="${esc(th.ink)}"/><text y="22" text-anchor="middle" ${fs} font-size="11" font-weight="700" fill="${esc(th.ink)}">N</text></g>`; }
+                // le nord vrai à l'endroit de la flèche (Lambert, globe : il penche ; Mercator et carte plate : tout droit, comme avant)
+                const nl = pr.inv(x, y), n0 = nl.every(Number.isFinite) ? pr.p(nl[0], nl[1]) : null, n1 = n0 ? pr.p(nl[0], Math.min(89.9, nl[1] + .05)) : null, nr = n0 && n1.every(Number.isFinite) ? Math.atan2(n1[0] - n0[0], n0[1] - n1[1]) * 180 / Math.PI : 0;
+                deco += `<g data-cl-drag="north" transform="translate(${f1(x)} ${f1(y)})${Math.abs(nr) > .5 && Math.abs(nr) < 179 ? ` rotate(${f1(nr)})` : ''}"><rect x="-12" y="-20" width="24" height="46" fill="transparent"/><path d="M0 -16L7 8L0 3L-7 8Z" fill="${esc(th.ink)}"/><text y="22" text-anchor="middle" ${fs} font-size="11" font-weight="700" fill="${esc(th.ink)}">N</text></g>`; }
             deco = `<g data-cl-deco="1"${D.opacity < 1 ? ` opacity="${f2(D.opacity)}"` : ''}>${deco}</g>`;
         }
         hooks.overlay.forEach(fn => { try { deco += fn(spec, {W, H, pr, th, tool, esc, fontStack}) || ''; } catch (e) { console.error(e); } });

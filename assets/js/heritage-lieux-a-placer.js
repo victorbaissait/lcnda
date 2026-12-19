@@ -108,7 +108,7 @@
             return `<article class="lap-item" data-lap-id="${it.id}" tabindex="0"><header><b>${esc(it.name)}</b>${sub ? ` <small class="muted">${esc(sub)}</small>` : ''} ${badge(it.status)}<small class="lap-ev">${esc(pl(it.events, 'événement'))}${esc(years)}</small></header>
                 <p class="muted lap-why">${esc(whyText(it, s))}</p>${warn}
                 ${ro ? '' : `<div class="lap-btns">${props}${g && g.length > 1 && p0 ? `<button type="button" class="button small secondary" data-lap-group="${esc(it.group)}">🧩 ${esc(i18n('Placer les {n} ensemble', {n: String(g.length)}))}</button>` : ''}
-                    <button type="button" class="button small secondary" data-lap-choose="${it.id}">${esc(i18n('Choisir…'))}</button><button type="button" class="button small secondary" data-lap-map="${it.id}">📍 ${esc(i18n('Sur la carte'))}</button>
+                    ${it.status === 'several' ? `<button type="button" class="button small" data-lpr-homo="${it.id}" data-lpr-name="${esc(it.name)}">📍 ${esc(i18n('Quel « {n} » ?', {n: it.name}))}</button>` : ''}<button type="button" class="button small secondary" data-lap-choose="${it.id}">${esc(i18n('Choisir…'))}</button><button type="button" class="button small secondary" data-lap-map="${it.id}">📍 ${esc(i18n('Sur la carte'))}</button>
                     ${s.online === 'on' ? `<button type="button" class="button small secondary" data-lap-online="${it.id}">🌐 ${esc(i18n('En ligne…'))}</button>` : ''}<button type="button" class="button small secondary" data-lap-ignore="${it.id}">✕ ${esc(i18n('Pas un lieu'))}</button></div>`}</article>`;
         }).join('') + (list.length > 300 ? `<p class="muted">${esc(i18n('Les 300 premiers ; cherche un nom pour voir les autres.'))}</p>` : '');
     }
@@ -248,5 +248,5 @@
     }
     ext.mapDraw.push(({left, top, z, width, height}) => { last = {left, top, z, width, height}; redraw(); });
 
-    ext.lieuxAPlacer = {open, close, settings, DEF, CHOICES, get state() { return D; }};
+    ext.lieuxAPlacer = {open, close, settings, DEF, CHOICES, reload: after, get state() { return D; }}; // reload : après un choix fait ailleurs (📍 Quel « … » ?, lieux-precision.js)
 })();

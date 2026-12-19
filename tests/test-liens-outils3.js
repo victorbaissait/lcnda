@@ -116,7 +116,12 @@ echo json_encode($o);`], {cwd: root, encoding: 'utf8', env});
                 await page.waitForSelector('#workspace [data-lio2-host="person:5"] [data-lio2-open="person:1"]', {timeout: 30000}); // et dans l’autre sens
             });
 
-            await t('22 · ❓ bandeau « 1 doute ouvert ↗ » en haut de la fiche ; le clic ouvre la liste des doutes de la personne', async () => {
+            await t('22 · ❓ bloc « 1 doute ouvert ↗ » : caché par défaut ; affiché dans les réglages des blocs, le clic ouvre la liste des doutes de la personne', async () => {
+                await page.evaluate(() => window.LCNDA_APP.openPersonById(1));
+                await page.waitForFunction(() => Number(window.LCNDA_APP.state.currentPersonId) === 1 && document.querySelector('#workspace .person-page'), null, {timeout: 20000});
+                await page.waitForTimeout(800);
+                assert.equal(await page.locator('#workspace [data-lio2-doubts]').count(), 0, 'caché par défaut');
+                await page.evaluate(() => { const A = window.LCNDA_APP, s = A.personBlockSettings(0); s.hidden = s.hidden.filter(k => k !== 'doubts_open'); if (!s.order.includes('doubts_open')) s.order.splice(1, 0, 'doubts_open'); A.savePersonBlockSettings(s, 0); });
                 await page.evaluate(() => window.LCNDA_APP.openPersonById(1));
                 await page.waitForSelector('#workspace [data-lio2-doubts="1"] .lio2-doubts-btn', {timeout: 30000});
                 const n = (await api('compl', {op: 'doutes', person: 1})).rows.filter(x => !x.seen).length;

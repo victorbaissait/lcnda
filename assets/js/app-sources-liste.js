@@ -147,6 +147,7 @@
             <section class="maintenance-panel"><h3>❝ ${esc(T('La citation, prête à coller'))}</h3>${eeHtml}${stylesHtml ? `<details class="lp-styles"><summary>${esc(T('Autres styles (classique, Chicago, forum…)'))}</summary><ul class="lp-ee">${stylesHtml}</ul></details>` : ''}</section>
             <section class="maintenance-panel" data-lp-where><h3>📍 ${esc(T('Où est-elle citée ?'))}</h3>${d.links.length ? `<div class="data-table-wrap"><table class="data-table lp-table"><thead><tr><th>${esc(T('Sorte'))}</th><th>${esc(T('Où'))}</th><th>${esc(T('Page'))}</th><th>${esc(T('Note'))}</th></tr></thead><tbody>${d.links.map(l => `<tr><td>${esc(kinds[l.entity_type] || l.kind)}</td><td>${l.person_id ? `<button type="button" class="table-link" data-lp-person="${l.person_id}">${esc(l.label)}</button>` : esc(l.label)}</td><td>${esc(l.page)}</td><td>${esc(l.note)}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(T('Citée nulle part pour l’instant.'))}</p>`}
                 ${d.media.length ? `<p><b>${esc(T('Médias rattachés'))}</b> : ${d.media.map(m => esc(m.title || '#' + m.id)).join(' · ')}</p>` : ''}</section>
+            <div class="lio2-host" data-lio2-host="source:${Number(s.id)}"></div>
             ${d.dupes.length ? `<section class="maintenance-panel lp-dupes"><h3>⇄ ${esc(T('Doublons possibles'))}</h3><ul>${d.dupes.map(x => `<li><button type="button" class="table-link" data-lp-src-open="${x.id}">${esc(x.title)}</button> <small class="muted">${esc([x.author, x.depot, plural(x.citations, T('citation'))].filter(Boolean).join(' · '))}</small>${ro ? '' : ` <button type="button" class="button small secondary" data-lp-merge-into="${x.id}">⇄ ${esc(T('Fusionner dans celle-ci'))}</button>`}</li>`).join('')}</ul></section>` : ''}</section>`;
         const form = w.querySelector('[data-lp-src-form]');
         form.querySelector('[data-lp-model]')?.addEventListener('change', e => { w.querySelector('[data-lp-model-fields]').innerHTML = modelFields(e.target.value); });
@@ -325,4 +326,6 @@
     };
     if (!boot()) document.addEventListener('DOMContentLoaded', boot, {once: true});
     ext.listesPlus = {LISTS, view: () => view, open: (kind, v) => { view[kind] = v; }, personMenu};
+    /** 58 ↗ ouvrir une source (le journal des modifications, les liens entre outils, les cotes) */
+    ext.openSource = async id => { view.source = Number(id) || 0; S().listType = 'sources_list'; if (S().module === 'listes') { A().renderSidebar?.(); await reload(); } else await A().setModule?.('listes'); };
 })();

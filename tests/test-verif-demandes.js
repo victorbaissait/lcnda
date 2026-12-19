@@ -126,6 +126,9 @@ const STATS_KINDS = ['columns', 'bars', 'stacked', 'stacked100', 'line', 'area',
 
             /* 2 */
             await t(`[${tag}] 2. ordre des « Fonds de cartes » changé à la souris : boutons, plan des adresses, Carte`, async () => {
+                // 🇬🇧 Les cartes NLS (catégorie « Grande-Bretagne ») sont masquées au départ depuis c1bded9f (usage à confirmer avec la NLS) :
+                // on les montre comme l'utilisateur le ferait (Fonds de carte libres → « Montrer les cartes anciennes d’Écosse »), pour vérifier l'ordre.
+                const undoNls = await p.evaluate(() => { window.__lcndaUndoNls = window.LCNDA_EXT.fondsLibres.setNlsShown(true); return true; }); void undoNls;
                 await maint('design_maps'); await p.waitForSelector('#tile-cat-order .tile-cat-block'); await p.waitForTimeout(800);
                 const drag = async (from, to) => { await p.locator(from).first().scrollIntoViewIfNeeded(); const g = await p.locator(from).first().boundingBox(); await p.locator(to).first().scrollIntoViewIfNeeded(); const g2 = await p.locator(from).first().boundingBox(), t2 = await p.locator(to).first().boundingBox();
                     await p.mouse.move(g2.x + g2.width / 2, g2.y + g2.height / 2); await p.mouse.down(); await p.mouse.move(g2.x + 4, g2.y - 10, { steps: 4 }); await p.mouse.move(t2.x + 20, t2.y + 3, { steps: 15 }); await p.mouse.up(); await p.waitForTimeout(400); void g; };
@@ -147,6 +150,7 @@ const STATS_KINDS = ['columns', 'bars', 'stacked', 'stacked100', 'line', 'area',
                 await p.waitForSelector('#map-background');
                 const groups = await p.$$eval('#map-background optgroup', g => g.map(x => x.label));
                 assert.ok(groups.findIndex(x => /États-Unis/.test(x)) < groups.findIndex(x => /Grande-Bretagne/.test(x)), groups.join());
+                await p.evaluate(() => { window.__lcndaUndoNls?.(); });
             });
 
             /* 3 */

@@ -1,0 +1,109 @@
+<title>Carte de voyage</title>
+<meta name="claude:search" content="Maquette d'une carte de voyage pour une app de généalogie, façon carte historique d'expédition : plusieurs trajets de couleur avec flèches de direction, escales marquées par des symboles, dates à côté des lieux, ancien et nouveau nom, encart zoomé, légende et cartouche, fond de carte au choix. Données fictives.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#121417);--card:light-dark(#fff,#1c1f24);--ink:light-dark(#111,#eee);--mut:light-dark(#555,#aaa);--bd:light-dark(#111,#ddd);--sh:#2f6fed}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:24px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:auto}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 6px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.box{background:var(--card);border:2px solid var(--bd);box-shadow:5px 5px 0 var(--sh);padding:16px;margin-top:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;display:block}
+label{display:block;font-weight:600;margin:12px 0 4px}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;border:2px solid var(--bd);background:var(--card);color:var(--ink);padding:6px 8px;border-radius:0}
+.pro{font-size:14px;margin:4px 0 0}
+.tag{display:inline-block;border:2px solid var(--bd);padding:2px 8px;font-size:13px;margin:2px 4px 2px 0}
+ul{padding-left:18px;margin:6px 0}
+</style>
+
+<div class="band">
+<h1>🧭 Carte de voyage</h1>
+<p class="mut">Maquette. Ce serait un nouveau choix dans Graphiques → Diagrammes → Cartes, fait à partir de « 📖 Carte qui raconte » qui existe déjà. Les données sont fictives. Les côtes sont dessinées à la main pour la maquette ; dans l’app, ce sera le vrai fond choisi.</p>
+
+<div class="grid">
+ <div class="box" style="padding:8px"><svg id="m" viewBox="0 0 900 640" role="img" aria-label="Carte de voyage d’exemple"></svg></div>
+ <div class="box">
+  <label for="fond">Fond de carte</label>
+  <select id="fond">
+   <option value="old">Carte ancienne (mer bleue, terres crème)</option>
+   <option value="plain">Simple (blanc et gris)</option>
+   <option value="dark">Nuit</option>
+   <option value="relief">Relief (si installé)</option>
+  </select>
+  <p class="pro">✓ tous les fonds libres déjà dans l’app, avec leur source ↗ · ✗ les fonds en tuiles demandent Internet à l’ouverture</p>
+
+  <label for="src">Les trajets</label>
+  <select id="src">
+   <option>Les voyages d’une personne (émigration, armée, résidences)</option>
+   <option>Deux personnes côte à côte</option>
+   <option>Une tournée de visites</option>
+   <option>Une trace GPS importée</option>
+   <option>À la main (un tableau d’étapes)</option>
+  </select>
+
+  <label>Ce qu’on voit</label>
+  <ul class="small">
+   <li>Une couleur par trajet, des petites flèches de sens</li>
+   <li>Un symbole par sorte d’étape : ★ escale, ▲ passage, ✝ décès, ⚓ départ…</li>
+   <li>La date à côté du lieu, en italique</li>
+   <li>L’ancien nom, et le nom actuel entre parenthèses</li>
+   <li>Un encart zoomé sur un endroit chargé</li>
+   <li>Le nom des mers et océans</li>
+   <li>Un cartouche titre et dates, et la légende</li>
+   <li>Des points de passage sans arrêt, pour que la ligne contourne les côtes</li>
+  </ul>
+  <p class="small mut">⚙️ Réglages avancés ▸ : couleurs par UI.colorField, police du titre, place de la légende, flèches, ▶ animation étape par étape (déjà dans la Carte qui raconte).</p>
+  <p class="small"><span class="tag">📐 Améliorer dans l’atelier de mise en page</span><span class="tag">PNG · SVG · PDF</span></p>
+  <p class="small mut">Jamais un vivant ni une fiche confidentielle. En consultation, on regarde seulement.</p>
+ </div>
+</div>
+</div>
+
+<script>
+{
+const W=900,H=640,L0=-85,L1=25,B0=-48,B1=58,X=l=>(l-L0)/(L1-L0)*W,Y=b=>(B1-b)/(B1-B0)*H;
+const P=a=>'M'+a.map(([l,b])=>X(l).toFixed(1)+' '+Y(b).toFixed(1)).join(' L')+'Z';
+const LAND=[
+ [[-80,58],[-60,58],[-55,50],[-66,45],[-70,42],[-76,38],[-76,35],[-81,31],[-80,25],[-83,29],[-90,30],[-97,27],[-97,22],[-92,18],[-87,21],[-88,15],[-83,10],[-85,58]],
+ [[-78,9],[-72,12],[-62,11],[-52,5],[-50,0],[-35,-5],[-39,-15],[-41,-22],[-48,-26],[-53,-33],[-58,-38],[-62,-41],[-65,-45],[-67,-48],[-75,-48],[-74,-40],[-72,-30],[-71,-18],[-76,-12],[-81,-5],[-80,1]],
+ [[-10,58],[-5,58],[-2,52],[-5,48],[-1,46],[-2,43],[-9,43],[-9,37],[-6,36],[-2,37],[3,42],[5,43],[10,44],[12,42],[16,38],[18,40],[25,40],[25,58]],
+ [[-6,36],[-17,21],[-17,15],[-12,8],[-5,5],[5,5],[9,4],[10,-2],[13,-10],[12,-18],[15,-27],[18,-35],[22,-34],[25,-34],[25,36],[10,37]]];
+const R=[
+ {n:"Jean MAZAUD",c:"#b3122e",pts:[["Bordeaux",-0.58,44.84,"⚓","3 mars 1852"],["",-12,38],["Funchal",-16.9,32.65,"▲","15 mars 1852"],["",-25,10],["",-32,-5],["Rio de Janeiro",-43.2,-22.9,"★","2 mai 1852"],["",-48,-31],["Montevideo",-56.2,-34.9,"★","20 mai 1852"],["Buenos Aires",-58.4,-34.6,"★","24 mai 1852"]]},
+ {n:"Marie LACOMBE",c:"#e8838d",pts:[["Buenos Aires",-58.4,-34.6,"★","9 janvier 1856"],["",-45,-28],["",-30,-8],["",-24,12],["Las Palmas (Grande Canarie)",-15.4,28.1,"▲","27 février 1856"],["",-11,38],["Le Havre",0.1,49.5,"✝","14 mars 1856"]]}];
+function draw(){
+ const f=document.getElementById('fond').value,TH={old:["#cfe8f7","#f7efd9","#3c78b5","#6b5b3e"],plain:["#ffffff","#e8e8e8","#7a8794","#555"],dark:["#0f1c2b","#2b3340","#7fb1e0","#9aa"],relief:["#cfe2ee","#d9d2b8","#3c78b5","#6b5b3e"]}[f];
+ let h=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1L9 5L0 9Z" fill="context-stroke"/></marker><clipPath id="ins"><rect x="600" y="330" width="280" height="200"/></clipPath></defs>`;
+ h+=`<rect width="${W}" height="${H}" fill="${TH[0]}"/>`+LAND.map(a=>`<path d="${P(a)}" fill="${TH[1]}" stroke="${TH[3]}" stroke-width="1"/>`).join('');
+ const OC=[["OCÉAN",-40,30],["ATLANTIQUE",-40,26.5],["OCÉAN",-30,-30],["ATLANTIQUE SUD",-30,-33.5]];
+ OC.forEach(([t,l,b])=>h+=`<text x="${X(l)}" y="${Y(b)}" text-anchor="middle" font-family="EB Garamond,serif" font-style="italic" font-size="24" fill="${TH[2]}">${t}</text>`);
+ const curve=pts=>{const q=pts.map(p=>[X(p[1]),Y(p[2])]);let d=`M${q[0][0]} ${q[0][1]}`;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];d+=` Q${a[0]} ${a[1]} ${m[0]} ${m[1]}`}return d+` L${q[q.length-1][0]} ${q[q.length-1][1]}`};
+ R.forEach(r=>{h+=`<path d="${curve(r.pts)}" fill="none" stroke="${r.c}" stroke-width="3"/>`;
+  for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],mx=(X(a[1])+X(b[1]))/2,my=(Y(a[2])+Y(b[2]))/2;h+=`<path d="M${mx-.01*(X(b[1])-X(a[1]))} ${my-.01*(Y(b[2])-Y(a[2]))}L${mx} ${my}" stroke="${r.c}" stroke-width="3" marker-end="url(#ar)"/>`}});
+ const sym=(s,x,y,c)=>`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="700" fill="${f==='dark'?'#fff':'#111'}" stroke="${TH[0]}" stroke-width="3" paint-order="stroke">${s}</text>`;
+ const ink=f==='dark'?'#fff':'#111',halo=f==='dark'?'#0f1c2b':'#fff';
+ R.forEach((r,k)=>r.pts.filter(p=>p[0]).forEach(p=>{const x=X(p[1]),y=Y(p[2]);h+=sym(p[3],x,y);
+  if(p[0]==='Buenos Aires'&&k===1)return;const left=p[1]<-50,tx=left?x-12:x+12,an=left?'end':'start';
+  const nm=p[0].replace(/ \((.*)\)/,''),now=(p[0].match(/\((.*)\)/)||[])[1];
+  h+=`<text x="${tx}" y="${y-4}" text-anchor="${an}" font-weight="700" font-size="16" fill="${ink}" stroke="${halo}" stroke-width="3" paint-order="stroke">${nm}${now?` (${now})`:''}</text><text x="${tx}" y="${y+14}" text-anchor="${an}" font-family="EB Garamond,serif" font-style="italic" font-size="15" fill="${ink}" stroke="${halo}" stroke-width="3" paint-order="stroke">${p[4]}</text>`}));
+ // encart : le Rio de la Plata
+ const ix=600,iy=330,iw=280,ih=200,Z=(l,b)=>[ix+(l+60)/6*iw,iy+(-33-b)/3.5*ih];
+ const zx0=X(-60),zy0=Y(-33),zx1=X(-54),zy1=Y(-36.5);
+ h+=`<rect x="${zx0}" y="${zy0}" width="${zx1-zx0}" height="${zy1-zy0}" fill="none" stroke="${ink}" stroke-width="1.5"/><line x1="${zx1}" y1="${zy0}" x2="${ix}" y2="${iy}" stroke="${ink}"/><line x1="${zx1}" y1="${zy1}" x2="${ix}" y2="${iy+ih}" stroke="${ink}"/>`;
+ h+=`<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="${TH[0]}" stroke="${ink}" stroke-width="3"/><g clip-path="url(#ins)"><path d="M${Z(-60,-33)} L${Z(-58.4,-34.3)} L${Z(-57,-34.5)} L${Z(-56.2,-34.9)} L${Z(-54,-34.9)} L${Z(-54,-33)}Z" fill="${TH[1]}" stroke="${TH[3]}"/><path d="M${Z(-60,-34.4)} L${Z(-58.5,-34.6)} L${Z(-57.5,-35.4)} L${Z(-57,-36.5)} L${Z(-60,-36.5)}Z" fill="${TH[1]}" stroke="${TH[3]}"/>`;
+ const ba=Z(-58.4,-34.6),mv=Z(-56.2,-34.9);h+=`<path d="M${Z(-54,-35.6)} Q${Z(-55.5,-35.3)} ${mv}" fill="none" stroke="#b3122e" stroke-width="3"/><path d="M${mv} Q${Z(-57.4,-35)} ${ba}" fill="none" stroke="#b3122e" stroke-width="3" marker-end="url(#ar)"/>`;
+ h+=sym('★',mv[0],mv[1])+sym('★',ba[0],ba[1])+`<text x="${mv[0]+8}" y="${mv[1]-10}" font-weight="700" font-size="14" fill="${ink}">Montevideo</text><text x="${ba[0]-6}" y="${ba[1]+26}" text-anchor="middle" font-weight="700" font-size="14" fill="${ink}">Buenos Aires</text><text x="${ix+iw/2}" y="${iy+ih-12}" text-anchor="middle" font-family="EB Garamond,serif" font-style="italic" font-size="16" fill="${TH[2]}">Río de la Plata</text></g>`;
+ // cartouches
+ h+=`<text x="16" y="38" font-family="EB Garamond,serif" font-style="italic" font-size="30" fill="${ink}">Le voyage de Jean MAZAUD</text><text x="16" y="70" font-family="EB Garamond,serif" font-style="italic" font-size="30" fill="${ink}">et le retour de Marie LACOMBE</text><text x="${W-16}" y="38" text-anchor="end" font-family="EB Garamond,serif" font-style="italic" font-size="26" fill="${ink}">1852 – 1856</text>`;
+ const lx=14,ly=H-160;h+=`<rect x="${lx}" y="${ly}" width="250" height="148" fill="${halo}" stroke="${ink}" stroke-width="2"/>`;
+ [[R[0].c,'Jean MAZAUD','line'],[R[1].c,'Marie LACOMBE','line'],['⚓','Départ'],['★','Escale'],['▲','Passage'],['✝','Décès']].forEach((e,i)=>{const y=ly+22+i*21;h+=e[2]?`<line x1="${lx+14}" x2="${lx+50}" y1="${y-5}" y2="${y-5}" stroke="${e[0]}" stroke-width="3"/>`:`<text x="${lx+32}" y="${y}" text-anchor="middle" font-size="17" fill="${ink}">${e[0]}</text>`;h+=`<text x="${lx+64}" y="${y}" font-size="15" fill="${ink}">${e[1]}</text>`});
+ h+=`<text x="${W-10}" y="${H-8}" text-anchor="end" font-size="11" fill="${ink}" opacity=".7">Fond : exemple dessiné pour la maquette ↗</text>`;
+ document.getElementById('m').innerHTML=h}
+document.getElementById('fond').addEventListener('change',draw);draw();
+}
+</script>

@@ -120,7 +120,17 @@ function booklet_detail(PDO $pdo, int $id): array
     $people = $ids ? collection_people($pdo, $ids) : [];
     $brief = static fn($p) => $p ? ['id' => (int) $p['id'], 'name' => full_name($p), 'birth' => (string) (($p['birth_date'] ?? '') ?: ($p['birth_year'] ?? '')), 'death' => (string) (($p['death_date'] ?? '') ?: ($p['death_year'] ?? '')), 'gender' => (string) $p['gender']] : null;
     return ['id' => $id, 'title' => booklet_title($d), 'data' => $d, 'people' => array_map($brief, $people), 'media' => heritage_media($pdo, 'family_booklet', [$id])[$id] ?? [],
-        'labels' => function_exists('collection_labels') ? (collection_labels($pdo, 'family_booklet', [$id])[$id] ?? []) : [], 'roles' => BOOKLET_ROLES, 'updated_at' => $r['updated_at']];
+        'labels' => function_exists('collection_labels') ? (collection_labels($pdo, 'family_booklet', [$id])[$id] ?? []) : [], 'roles' => BOOKLET_ROLES, 'updated_at' => $r['updated_at'],
+        'checks' => booklet_checks($d, array_map($brief, $people))]; // 38 ⚠ les dates qui ne vont pas ensemble (lib/liens_outils4.php)
+}
+
+function booklet_checks(array $d, array $people): array
+{
+    try {
+        if (!function_exists('lio4_booklet_checks')) { require_once __DIR__ . '/liens_outils4.php'; }
+        $byId = []; foreach ($people as $p) { if (is_array($p) && isset($p['id'])) { $byId[(int) $p['id']] = $p; } }
+        return lio4_booklet_checks($d, $byId);
+    } catch (Throwable $_) { return []; }
 }
 
 function save_booklet(PDO $pdo, array $data): array

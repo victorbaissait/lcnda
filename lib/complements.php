@@ -173,6 +173,7 @@ function compl_get(PDO $pdo, string $action): never
             'etude_case' => etude_case_info($pdo, safe_int($_GET['case_id'] ?? 0)),
             'homonym_check' => homonym_check($pdo, safe_int($_GET['case_id'] ?? 0), compl_ids($_GET['person_ids'] ?? '', 40), (string) ($_GET['where'] ?? 'letter')),
             'doutes' => doutes_data($pdo, $_GET),
+            'doutes_person' => doutes_person_count($pdo, $_GET),
             'doutes_summary' => doutes_summary($pdo),
             'visite' => visite_get($pdo, safe_int($_GET['id'] ?? 0)),
             default => throw new LcndaBadInput('Opération inconnue.'),

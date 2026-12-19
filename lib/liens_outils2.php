@@ -22,7 +22,8 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/liens_outils.php';
-require_once __DIR__ . '/liens_outils3.php'; // 3e lot : doutes, journal, trésors, voisins, même métier, contacts, services du lieu
+require_once __DIR__ . '/liens_outils3.php';
+require_once __DIR__ . '/liens_outils4.php'; // 4e lot : musée, colis, livre de famille, crises et mouvements du lieu, enquête, maison des objets, source // 3e lot : doutes, journal, trésors, voisins, même métier, contacts, services du lieu
 
 /** kind => [table, colonne ou expression du titre, condition en plus, icône, nom] */
 const LIO2_KINDS = [
@@ -50,6 +51,11 @@ const LIO2_KINDS = [
     'topic_sheet' => ['topic_sheets', 'title', '', '📒', 'Fiche thématique'],
     'person' => ['persons', "trim(COALESCE(first_name,'')||' '||upper(COALESCE(last_name,'')))", '', '👤', 'Fiche'],
     'service' => ['archive_services', 'name', '', '🏛', 'Service d’archives'],
+    // 4e lot (lib/liens_outils4.php) : seulement montrés (pas de « Relier… » à la main)
+    'family_object' => ['family_objects', 'title', '', '🏺', 'Objet de famille'],
+    'family_memory' => ['family_memories', 'title', '', '📜', 'Souvenir de famille'],
+    'source' => ['sources', 'title', '', '📚', 'Source'],
+    'layout_doc' => ['layout_documents', 'name', ' AND is_design=0', '📐', 'Livre de famille'],
 ];
 
 /** ce qui peut être relié à quoi (dans les deux sens) */
@@ -116,7 +122,7 @@ function lio2_title(PDO $pdo, string $kind, int $id): ?string
     if ($kind === 'proof' && !lio2_proof_visible($pdo, $id)) { return null; }
     if ($kind === 'digest') { $v = lio2_digest_title($pdo, $id); }
     $v = trim((string) $v);
-    return $v !== '' ? $v : LIO2_KINDS[$kind][4];
+    return $v !== '' ? $v : i18n_t(LIO2_KINDS[$kind][4]);
 }
 /** « Décès · Valombre · 1922 · 3 E 12 » : la sorte d'acte en mots */
 function lio2_digest_title(PDO $pdo, int $id): string
@@ -297,7 +303,7 @@ function lio2_tx_of_digest(PDO $pdo, int $did): array
     $deleted = lio2_tbl($pdo, 'act_transcription_deleted') ? ' AND id NOT IN (SELECT act_id FROM act_transcription_deleted)' : '';
     foreach ($pdo->query("SELECT id, title, kind, media_id, data_json FROM act_transcriptions WHERE 1=1{$deleted} ORDER BY id")->fetchAll(PDO::FETCH_ASSOC) as $t) {
         foreach (lio2_tx_media($t) as $m) {
-            if (isset($media[$m])) { $out[] = ['kind' => 'transcription', 'id' => (int) $t['id'], 'title' => trim((string) $t['title']) ?: 'Acte transcrit', 'icon' => '📜', 'label' => 'Transcription d’acte', 'page' => $media[$m], 'sort' => (string) $t['kind']]; break; }
+            if (isset($media[$m])) { $out[] = ['kind' => 'transcription', 'id' => (int) $t['id'], 'title' => trim((string) $t['title']) ?: i18n_t('Acte transcrit'), 'icon' => '📜', 'label' => 'Transcription d’acte', 'page' => $media[$m], 'sort' => (string) $t['kind']]; break; }
         }
         if (count($out) >= 60) { break; }
     }
@@ -340,6 +346,7 @@ function lio2_info(PDO $pdo, array $q): array
             case 'dna_match': $r = lio2_row($pdo, 'dna_matches', $id); $one['dna_status'] = (string) ($r['status'] ?? ''); $one['cm'] = (float) ($r['shared_cm'] ?? 0); break;
         }
         $one += lio3_extra($pdo, $kind, $id); // lot 3 (lib/liens_outils3.php)
+        $one += lio4_extra($pdo, $kind, $id); // lot 4 (lib/liens_outils4.php)
         $out[$key] = $one;
     }
     return ['items' => $out ?: (object) [], 'ro' => lio2_kiosk()];
@@ -359,7 +366,7 @@ function lio2_maps_of_place(PDO $pdo, int $pid): array
     $s = $pdo->prepare('SELECT id FROM old_maps WHERE place_id=? ORDER BY year_text, id LIMIT 40'); $s->execute([$pid]);
     $ids = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN)); $s->closeCursor();
     return array_values(array_filter(array_map(static function ($i) use ($pdo) {
-        $r = lio2_row($pdo, 'old_maps', $i); return $r ? ['kind' => 'old_map', 'id' => $i, 'title' => (string) $r['title'] ?: 'Carte ancienne', 'icon' => '🗺', 'label' => 'Carte ancienne', 'year' => (string) $r['year_text']] : null;
+        $r = lio2_row($pdo, 'old_maps', $i); return $r ? ['kind' => 'old_map', 'id' => $i, 'title' => (string) $r['title'] ?: i18n_t('Carte ancienne'), 'icon' => '🗺', 'label' => 'Carte ancienne', 'year' => (string) $r['year_text']] : null;
     }, $ids)));
 }
 
@@ -392,7 +399,7 @@ function lio2_search(PDO $pdo, array $q): array
     if ($kind === 'investigation_item') {
         if (!lio2_tbl($pdo, 'investigation_items')) { return ['items' => []]; }
         $run("SELECT ii.id, ii.title, v.title AS sub FROM investigation_items ii JOIN investigations v ON v.id=ii.investigation_id WHERE ii.title LIKE ? ESCAPE '\\' OR v.title LIKE ? ESCAPE '\\' ORDER BY ii.id DESC LIMIT 30", [$like, $like]);
-        return ['items' => array_map(static fn($r) => ['kind' => 'investigation_item', 'id' => (int) $r['id'], 'title' => (string) $r['title'] ?: 'Piste', 'sub' => 'Enquête « ' . $r['sub'] . ' »'], $rows)];
+        return ['items' => array_map(static fn($r) => ['kind' => 'investigation_item', 'id' => (int) $r['id'], 'title' => (string) $r['title'] ?: i18n_t('Piste'), 'sub' => i18n_t('Enquête « {t} »', ['t' => (string) $r['sub']])], $rows)];
     }
     if ($kind === 'recueil_page') {
         if (!lio2_tbl($pdo, 'recueil_pages')) { return ['items' => []]; }

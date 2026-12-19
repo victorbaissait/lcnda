@@ -310,33 +310,17 @@
             onSubmit: f => { readBack(f.closest('dialog') || f); save(); toast(T('Récit enregistré : {n} étape(s).', {n: steps.length})); }});
     }
     const stepSpec = (spec, st) => ({...spec, view: {...spec.view, bbox: st.bbox.slice()}, v2bStory: undefined});
+    /* la lecture (▶ plein écran) et la page HTML à part sont communes avec les récits des diagrammes : ext.storyKit (heritage-diagram-recit.js) */
+    const SK = () => { if (!ext.storyKit) throw new Error(T('La lecture des récits n’est pas chargée.')); return ext.storyKit; };
     function playStory(spec) {
         const CL = ext.carteLibre, steps = stepsOf(spec); if (!steps.length) return toast(T('Ajoute d’abord une étape.'), 'error');
-        const dg = document.createElement('dialog'); dg.className = 'modal v2b-story-dlg'; document.body.appendChild(dg);
-        dg.innerHTML = `<div class="v2b-story"><div class="v2b-story-map" data-v2b-map aria-live="polite"></div><div class="v2b-story-text">${steps.map((s, i) => `<section class="v2b-story-step" data-i="${i}"><h3>${i + 1}. ${esc(s.title)}</h3>${String(s.text || '').split(/\n+/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</section>`).join('')}<p class="muted small">${esc(T('Fin du récit.'))}</p></div>
-            <div class="v2b-story-bar"><button type="button" class="button small secondary" data-v2b-prev>◀</button><span data-v2b-pos>1 / ${steps.length}</span><button type="button" class="button small secondary" data-v2b-next>▶</button><span class="spacer"></span><button type="button" class="button small" data-v2b-close>${esc(T('Fermer'))}</button></div></div>`;
-        dg.showModal(); let at = -1;
-        const show = async i => { if (i === at || i < 0 || i >= steps.length) return; at = i; dg.querySelector('[data-v2b-pos]').textContent = `${i + 1} / ${steps.length}`; dg.querySelectorAll('.v2b-story-step').forEach(x => x.classList.toggle('is-on', +x.dataset.i === i));
-            try { const r = await CL.render(stepSpec(spec, steps[i]), {}); if (at === i) dg.querySelector('[data-v2b-map]').innerHTML = r.svg; } catch (e) { console.error(e); } };
-        const box = dg.querySelector('.v2b-story-text');
-        const io = new IntersectionObserver(es => { const v = es.filter(x => x.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]; if (v) show(+v.target.dataset.i); }, {root: box, threshold: [.35, .6, .9]});
-        dg.querySelectorAll('.v2b-story-step').forEach(x => io.observe(x));
-        const go = i => { const el = dg.querySelector(`.v2b-story-step[data-i="${clamp(i, 0, steps.length - 1)}"]`); el?.scrollIntoView({block: 'start'}); show(clamp(i, 0, steps.length - 1)); };
-        dg.addEventListener('click', e => { if (e.target.closest('[data-v2b-close]')) dg.close(); if (e.target.closest('[data-v2b-prev]')) go(at - 1); if (e.target.closest('[data-v2b-next]')) go(at + 1); });
-        dg.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(at + 1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(at - 1); } });
-        dg.addEventListener('close', () => { io.disconnect(); dg.remove(); });
-        show(0); return dg;
+        return SK().play({title: spec.title || T('Carte-récit'), steps, cls: 'v2b-story-dlg', render: async i => (await CL.render(stepSpec(spec, steps[i]), {})).svg});
     }
     async function storyHtml(spec) {
         const CL = ext.carteLibre, steps = stepsOf(spec); if (!steps.length) throw new Error(T('Ajoute d’abord une étape.'));
-        const parts = []; for (const s of steps) { const r = await CL.render(stepSpec(spec, s), {}); parts.push({s, svg: r.svg}); }
-        const title = esc(spec.title || T('Carte-récit'));
-        const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>
-body{margin:0;font:17px/1.55 Georgia,serif;background:#fff;color:#111}h1{margin:0;padding:24px 16px;border-bottom:2px solid #111}section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;padding:24px 16px;border-bottom:1px solid #ccc;min-height:80vh}
-.t{align-self:start;position:sticky;top:16px}.m svg{width:100%;height:auto;border:2px solid #111;box-shadow:4px 4px 0 #055dff}@media (max-width:700px){section{grid-template-columns:1fr}.t{position:static}}
-@media (prefers-color-scheme:dark){body{background:#16181d;color:#f3f4f6}h1{border-color:#f3f4f6}}</style></head><body><h1>${title}</h1>
-${parts.map(({s, svg}, i) => `<section><div class="t"><h2>${i + 1}. ${esc(s.title)}</h2>${String(s.text || '').split(/\n+/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div><div class="m">${svg}</div></section>`).join('\n')}</body></html>`;
-        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type: 'text/html'})); a.download = `${(A()?.safeExportFilename ? A().safeExportFilename(spec.title || 'carte-recit', 'carte-recit') : 'carte-recit')}.html`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        const parts = []; for (const s of steps) { const r = await CL.render(stepSpec(spec, s), {}); parts.push({title: s.title, text: s.text, svg: r.svg}); }
+        const html = SK().pageHtml({title: spec.title || T('Carte-récit'), parts, lang: window.LCNDA_I18N?.getLang?.() || 'fr'});
+        SK().download(html, spec.title || 'carte-recit');
         return html;
     }
 
@@ -365,9 +349,5 @@ ${parts.map(({s, svg}, i) => `<section><div class="t"><h2>${i + 1}. ${esc(s.titl
 .v2b-warn{border:2px solid #b45309;padding:8px 12px;margin:0;background:color-mix(in srgb,#f59e0b 12%,transparent)}.v2b-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .v2b-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;border:2px solid var(--line,#c9ced8);padding:8px 12px}.v2b-list li small{grid-column:1}.v2b-list li button{grid-column:2;grid-row:1/span 3;align-self:center}.v2b-url{overflow-wrap:anywhere}
 .v2b-cols{border:2px solid var(--line,#c9ced8);padding:8px 12px;min-width:0}.v2b-steps{margin:0;padding-left:0;list-style:none;display:grid;gap:8px}.v2b-step{border:2px solid var(--ink,#111);padding:8px 12px;display:grid;gap:6px;box-shadow:3px 3px 0 #055dff}
-.v2b-step-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.v2b-step-head input{flex:1 1 140px;min-width:0}.v2b-step-acts{display:flex;gap:4px;flex-wrap:wrap}.v2b-step textarea{width:100%;box-sizing:border-box}
-.v2b-story-dlg{width:min(1200px,98vw);max-width:98vw;height:min(860px,96vh);padding:0}.v2b-story{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:100%}
-.v2b-story-map{border-right:2px solid var(--ink,#111);overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--panel,#fff)}.v2b-story-map svg{width:100%;height:100%}
-.v2b-story-text{overflow-y:auto;padding:12px 16px}.v2b-story-step{min-height:70%;padding:12px;border-left:4px solid transparent}.v2b-story-step.is-on{border-left-color:#055dff}.v2b-story-bar{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:2px solid var(--ink,#111)}
-@media (max-width:700px){.v2b-story{grid-template-columns:1fr;grid-template-rows:45% minmax(0,1fr) auto}.v2b-story-map{border-right:0;border-bottom:2px solid var(--ink,#111)}}`; document.head.appendChild(st); }
+.v2b-step-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.v2b-step-head input{flex:1 1 140px;min-width:0}.v2b-step-acts{display:flex;gap:4px;flex-wrap:wrap}.v2b-step textarea{width:100%;box-sizing:border-box}`; document.head.appendChild(st); }
 })();
