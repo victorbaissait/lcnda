@@ -364,6 +364,8 @@
         for (const t of (manifest.thumbs || []).slice(0, 400)) { const e = byName.get(t.path); if (e && e.uncompressedSize < 300000) { try { thumbs[t.f] = URL.createObjectURL(new Blob([await e.getData(new z.Uint8ArrayWriter(), opt)], {type: 'image/jpeg'})); } catch (_) {} } }
         return {manifest, global, code, thumbs, reader, byName};
     }
+    /** une part relue : les vignettes (blob:) de l’ancienne lecture sont libérées */
+    const dropThumbs = (old, now) => { if (!old || old === now) return; Object.values(old.thumbs || {}).forEach(u => { try { URL.revokeObjectURL(u); } catch (_) {} }); };
     const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
     function codeOf(hex) { const bits = hex.slice(0, 8).split('').map(c => parseInt(c, 16).toString(2).padStart(4, '0')).join(''); let s = ''; for (let i = 0; i < 6; i++) s += ALPHA[parseInt(bits.slice(i * 5, i * 5 + 5), 2) % ALPHA.length]; return `${s.slice(0, 3)}-${s.slice(3)}`; }
 
@@ -398,7 +400,7 @@
             }
             const id = local?.manifest.id;
             if (k) { // consultation : regarder seulement, rien n'est envoyé au serveur
-                const rx = RX.get(id) || {files: {}, password: pw, local: {}}; rx.files[local.manifest.part] = file; rx.local[local.manifest.part] = local; rx.password = pw || rx.password; RX.set(id, rx);
+                const rx = RX.get(id) || {files: {}, password: pw, local: {}}; rx.files[local.manifest.part] = file; dropThumbs(rx.local[local.manifest.part], local); rx.local[local.manifest.part] = local; rx.password = pw || rx.password; RX.set(id, rx);
                 box.close(); return showReceived(id);
             }
             let r;
@@ -413,7 +415,7 @@
             box.close();
             if (r.damaged) { damagedNotice(r); return; }
             const rx = RX.get(r.colis_id) || {files: {}, password: pw, local: {}};
-            if (file) { rx.files[r.part] = file; if (local) rx.local[r.part] = local; }
+            if (file) { rx.files[r.part] = file; if (local) { dropThumbs(rx.local[r.part], local); rx.local[r.part] = local; } }
             rx.password = pw || rx.password; rx.verified = {...(rx.verified || {}), [r.part]: true}; RX.set(r.colis_id, rx);
             await showReceived(r.colis_id);
         } catch (e) { box.close(); toast(e.message, 'error'); }

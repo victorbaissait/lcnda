@@ -89,18 +89,23 @@
     function loadImg(href) { return new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ko(new Error(T('L’image de la carte ne s’ouvre pas.'))); im.src = href; }); }
     /** lit l'image par morceaux → {w, h, words: [[texte, confiance, x0, y0, x1, y1, ligne]]} ; onProgress(0…1) ; job.cancel() */
     async function readImage(href, {onProgress = () => {}, job = {}} = {}) {
+        // « ✕ Arrêter » à tout moment (même pendant le chargement) ; terminate() du lecteur ne rend jamais la main à un recognize() en cours :
+        // on n'attend donc pas sa réponse (sinon la lecture restait « en cours » pour toujours et on ne pouvait plus relire)
+        let worker = null, stopNow; const stopped = new Promise(ok => { stopNow = ok; });
+        job.cancel = async () => { job.cancelled = true; stopNow(); try { await worker?.terminate(); } catch (_) {} };
         const Tess = await engine(), im = await loadImg(href), w = im.naturalWidth, h = im.naturalHeight;
+        if (job.cancelled) return {w, h, words: [], cancelled: true};
         const tiles = []; for (let y = 0; y < h; y += TILE - OVER) { for (let x = 0; x < w; x += TILE - OVER) { tiles.push([x, y, Math.min(TILE, w - x), Math.min(TILE, h - y)]); if (x + TILE >= w) break; } if (y + TILE >= h) break; }
         let cur = 0;
-        const worker = await Tess.createWorker('fra', 1, {workerPath: abs(VENDOR + 'worker.min.js'), corePath: abs(VENDOR + 'core/tesseract-core-lstm.wasm.js'), langPath: abs(VENDOR + 'lang'), workerBlobURL: false, gzip: true, cacheMethod: 'none',
+        worker = await Tess.createWorker('fra', 1, {workerPath: abs(VENDOR + 'worker.min.js'), corePath: abs(VENDOR + 'core/tesseract-core-lstm.wasm.js'), langPath: abs(VENDOR + 'lang'), workerBlobURL: false, gzip: true, cacheMethod: 'none',
             logger: m => { if (m?.status === 'recognizing text') onProgress((cur + (Number(m.progress) || 0)) / tiles.length); }});
-        job.cancel = async () => { job.cancelled = true; try { await worker.terminate(); } catch (_) {} };
+        if (job.cancelled) { try { await worker.terminate(); } catch (_) {} return {w, h, words: [], cancelled: true}; }
         const words = []; let line = 0;
         try {
             for (cur = 0; cur < tiles.length; cur++) {
                 if (job.cancelled) break;
                 const [tx, ty, tw, th] = tiles[cur], cv = document.createElement('canvas'); cv.width = tw; cv.height = th; cv.getContext('2d').drawImage(im, tx, ty, tw, th, 0, 0, tw, th);
-                const {data} = await worker.recognize(cv);
+                const res = await Promise.race([worker.recognize(cv), stopped]); if (job.cancelled || !res) break; const {data} = res;
                 (data?.lines || []).forEach(ln => { line++; (ln.words || []).forEach(wd => { const t = String(wd.text || '').replace(/[|_]+/g, '').trim(); if (t.length < 2 || !/\p{L}/u.test(t)) return; const b = wd.bbox || {};
                     const box = [b.x0 + tx, b.y0 + ty, b.x1 + tx, b.y1 + ty];
                     // un mot lu deux fois (dans le recouvrement de deux morceaux) : gardé une fois, le plus sûr
@@ -126,7 +131,8 @@
     const sim = (a, b) => { if (!a || !b) return 0; if (a === b) return 1; return Math.max(0, 1 - wdist(a, b) / Math.max(a.length, b.length)); };
     /** les noms lus qui ressemblent à q : [{text, conf, score, box: [x0, y0, x1, y1], exact}] (plusieurs mots d'une même ligne mis bout à bout) */
     function search(ocr, q) {
-        const W = Array.isArray(ocr?.words) ? ocr.words : [], fq = fold(q), nq = fq ? fq.split(' ').length : 0, out = [];
+        // les mots gardés dans le fichier de la carte : on ne croit que ceux de la bonne forme (texte court, cadre en nombres), 4 000 au plus
+        const W = (Array.isArray(ocr?.words) ? ocr.words : []).filter(w => Array.isArray(w) && typeof w[0] === 'string' && w[0].length <= 60 && [1, 2, 3, 4, 5].every(k => Number.isFinite(w[k]))).slice(0, 4000), fq = fold(String(q ?? '').slice(0, 80)), nq = fq ? fq.split(' ').length : 0, out = [];
         const byLine = new Map(); W.forEach(w => { const k = w[6]; (byLine.get(k) || byLine.set(k, []).get(k)).push(w); });
         byLine.forEach(list => { list.sort((a, b) => a[2] - b[2]);
             for (let i = 0; i < list.length; i++) for (let k = 1; k <= Math.min(list.length - i, Math.max(1, nq + 1)); k++) {
@@ -141,7 +147,7 @@
     }
     /** pixel de l'image lue → [lon, lat] par le calage (l'image calée peut avoir une autre taille que celle lue) */
     function toLL(L, ocr, x, y) { const g = L.style?.georef; if (!g?.m) return null; const sx = (g.w || ocr.w) / (ocr.w || g.w), sy = (g.h || ocr.h) / (ocr.h || g.h), px = x * sx, py = y * sy; return [g.m[0] * px + g.m[1] * py + g.m[2], g.m[3] * px + g.m[4] * py + g.m[5]]; }
-    const ringOf = (L, ocr, b) => [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(([x, y]) => toLL(L, ocr, x, y));
+    const ringOf = (L, ocr, b) => [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(([x, y]) => { const c = toLL(L, ocr, x, y); return c && Number.isFinite(c[0]) && Number.isFinite(c[1]) ? c : null; });
 
     /* ═════════════ Le panneau « 🔎 Lire les noms de la carte » ═════════════ */
     const calees = spec => (spec.layers || []).filter(L => L.type === 'image' && L.style?.href && Array.isArray(L.style?.georef?.m));
@@ -170,13 +176,13 @@
         const paintState = () => {
             const L = L0(), o = L?.ocr, run = OCR.run && OCR.run.lid === st.lid;
             if (run) { stateBox.innerHTML = `<div class="lpr-oprog"><progress max="100" value="${Math.round(OCR.run.p * 100)}" data-lpr-oprog></progress> <span data-lpr-opct>${Math.round(OCR.run.p * 100)} %</span> <button type="button" class="cl-tb" data-lpr-ostop>✕ ${esc(T('Arrêter'))}</button></div><p class="cl-mini">${esc(T('Lecture sur l’ordinateur, morceau par morceau…'))}</p>`; return; }
-            stateBox.innerHTML = o?.words ? `<p class="cl-mini" data-lpr-ocount="${o.words.length}">${esc(T('{n} noms lus sur cette carte (gardés avec elle).', {n: o.words.length}))}${tool.ro ? '' : ` <button type="button" class="cl-tb" data-lpr-orun>↻ ${esc(T('Relire'))}</button>`}</p>`
+            stateBox.innerHTML = Array.isArray(o?.words) ? `<p class="cl-mini" data-lpr-ocount="${o.words.length}">${esc(T('{n} noms lus sur cette carte (gardés avec elle).', {n: o.words.length}))}${tool.ro ? '' : ` <button type="button" class="cl-tb" data-lpr-orun>↻ ${esc(T('Relire'))}</button>`}</p>`
                 : tool.ro ? `<p class="cl-mini">${esc(T('Mode consultation : cette carte n’a pas encore été lue.'))}</p>`
                 : `<p><button type="button" class="cl-tb cl-pri" data-lpr-orun>🔎 ${esc(T('Lire les noms de la carte'))}</button></p><p class="cl-mini">${esc(T('La lecture se fait sur l’ordinateur, avec l’outil de lecture de texte déjà dans l’app. Rien n’est envoyé.'))}</p>`;
         };
         const paintRes = () => {
             const L = L0(), o = L?.ocr, ul = d.querySelector('[data-lpr-ores]');
-            if (!o?.words) { ul.innerHTML = ''; return; }
+            if (!Array.isArray(o?.words)) { ul.innerHTML = ''; return; }
             st.res = search(o, st.q);
             ul.innerHTML = st.res.length ? st.res.map((r, i) => `<li class="${i === st.sel ? 'is-on' : ''}" data-lpr-oi="${i}" tabindex="0" role="button"><b>${esc(r.text)}</b> <small>${esc(T('lu à {p} %', {p: r.conf}))}${!r.exact && st.q ? ' · ' + esc(T('peut-être « {q} »', {q: st.q})) : ''}</small></li>`).join('')
                 : `<li class="is-none">${esc(T('Aucun nom lu ne ressemble.'))}</li>`;
@@ -192,7 +198,7 @@
             const use = d.querySelector('[data-lpr-ouse]'); use.innerHTML = '';
             if (tool.ro) return;
             try { const q = (st.q || r.text).trim(); const res = await A().api('lieux_precision', {unplaced: 1, q}); st.places = res.places || [];
-                use.innerHTML = st.places.length ? st.places.map(p => `<p class="lpr-ouse">${esc(T('« {n} » n’a pas de coordonnées dans ta base.', {n: p.name}))} <button type="button" class="cl-tb cl-pri" data-lpr-ouse="${p.id}">✓ ${esc(T('Utiliser cet endroit'))}</button> <small>${esc(T('(avec « ↶ Annuler », précision : hameau)'))}</small></p>`).join('')
+                use.innerHTML = st.places.length ? st.places.map(p => `<p class="lpr-ouse">${esc(T('« {n} » n’a pas de coordonnées dans ta base.', {n: p.name}))} <button type="button" class="cl-tb cl-pri" data-lpr-ouse="${Number(p.id) || 0}">✓ ${esc(T('Utiliser cet endroit'))}</button> <small>${esc(T('(avec « ↶ Annuler », précision : hameau)'))}</small></p>`).join('')
                     : `<p class="cl-mini">${esc(T('Aucun lieu sans position de ce nom dans ta base.'))}</p>`; } catch (_) {}
         };
         const runOcr = async () => {
@@ -237,7 +243,7 @@
         CL.addHook('filter', filter);
         CL.addHook('overlay', overlay);
         CL.addHook('panel', ({L, sec}) => (L?.type === 'image' && Array.isArray(L.style?.georef?.m) ? sec('lpr-ocr', '🔎 Lire les noms de la carte',
-            `<p class="cl-mini">${L.ocr?.words ? esc(T('{n} noms lus sur cette carte (gardés avec elle).', {n: L.ocr.words.length})) : esc(T('Les noms écrits sur la vieille carte (hameaux, moulins, lieux-dits), lus sur l’ordinateur.'))}</p><div class="cl-row"><button type="button" class="cl-tb" data-lpr-ocr="${esc(L.id)}">🔎 ${esc(T(L.ocr?.words ? 'Chercher un nom' : 'Lire les noms de la carte'))}</button></div>`) : ''));
+            `<p class="cl-mini">${Array.isArray(L.ocr?.words) ? esc(T('{n} noms lus sur cette carte (gardés avec elle).', {n: L.ocr.words.length})) : esc(T('Les noms écrits sur la vieille carte (hameaux, moulins, lieux-dits), lus sur l’ordinateur.'))}</p><div class="cl-row"><button type="button" class="cl-tb" data-lpr-ocr="${esc(L.id)}">🔎 ${esc(T(L.ocr?.words ? 'Chercher un nom' : 'Lire les noms de la carte'))}</button></div>`) : ''));
         CL.registerTool('lpr-ocr', {label: 'Lire les noms d’une vieille carte…', icon: '🔎', hint: 'les noms écrits sur une vieille carte calée, lus sur l’ordinateur', run: (spec, {tool} = {}) => { if (tool) openOcr(tool); return null; }});
         document.addEventListener('click', e => { const b = e.target.closest?.('[data-lpr-ocr]'); if (!b) return; const tool = C()?.current?.(); if (!tool || !tool.el.contains(b)) return; e.preventDefault(); openOcr(tool, b.dataset.lprOcr); });
         return true;

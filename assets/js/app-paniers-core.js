@@ -26,7 +26,7 @@
     /* ═════ ce qu'on sait d'un élément ═════ */
     const CATS = [['fiche', '📒', 'Fiches'], ['evt', '📅', 'Événements'], ['acte', '📜', 'Actes'], ['pers', '👤', 'Personnes'], ['media', '🖼', 'Médias'], ['lieu', '📍', 'Lieux et édifices'], ['donnee', '📋', 'Données'], ['note', '📝', 'Notes']];
     const KIND_CAT = {person: 'pers', event: 'evt', act: 'acte', source: 'acte', citation: 'acte', courrier: 'acte', media: 'media', place: 'lieu', note: 'note', text: 'note', reminder: 'note',
-        investigation: 'fiche', atelier: 'fiche', digest: 'fiche', row: 'donnee', set: 'donnee', data: 'donnee', datum: 'donnee'};
+        investigation: 'fiche', atelier: 'fiche', digest: 'fiche', row: 'donnee', set: 'donnee', data: 'donnee', datum: 'donnee', web: 'media'}; // web : 🔗 un lien, une vidéo en ligne (app-paniers-liens.js)
     const catOf = it => it?.data?.cat && CATS.some(c => c[0] === it.data.cat) ? it.data.cat : KIND_CAT[it?.kind] || 'donnee';
     const YEAR = /(?:^|[^\d])(1[0-9]\d\d|20[0-4]\d)(?!\d)/;
     function yearOf(it) {

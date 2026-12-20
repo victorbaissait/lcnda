@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1201 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1205 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -576,7 +576,11 @@ Everything is done in Settings → Chart editor (formerly called “Statistics e
 
 ### How do I sort My diagrams and My charts into folders?
 
-In Charts, left column: “＋ 📁 Folder” to the right of “My diagrams” or “My charts”. A click on a folder opens or closes it (▸ / ▾), and the app remembers; the number on the right says how many items are inside, sub-folders included. On hover: ✎ to rename it, 🗑 to delete it (nothing is lost: what it contains moves up one level). To file a diagram, drag it onto a folder (it lights up in blue) or out of the folders to take it out; drag a folder onto another to make it a sub-folder, or between two folders to change the order (three levels at most). You would rather not drag, or it is one of My charts? Open it and click “📁 File”. After each filing, “↶ Undo” undoes it. The numbers D1, D2… and M1, M2… do not change.
+In Charts, left column: “＋ 📁 Folder” to the right of “My diagrams” or “My charts”. A click on a folder opens or closes it (▸ / ▾), and the app remembers; the number on the right says how many items are inside, sub-folders included. On hover: ✎ to rename it, 🗑 to delete it (nothing is lost: what it contains moves up one level). To file a diagram, drag it onto a folder (it lights up in blue) or out of the folders to take it out; drag a folder onto another to make it a sub-folder, or between two folders to change the order (up to twelve levels for My diagrams, three for My charts). You would rather not drag, or it is one of My charts? Open it and click “📁 File”. After each filing, “↶ Undo” undoes it. The numbers D1, D2… and M1, M2… do not change.
+
+### How do I sort my diagrams into folders and subfolders?
+
+In the 📈 Diagrams tab, left column, “📁 Folders” group: “＋ New folder”. Click a folder to open it: at the top, the breadcrumb (Diagrams › 📁 Families › 📁 MAZAUD) takes you back to each level, and the column expands the open folder. On the page, its subfolders come before its diagrams, as ▦ Thumbnails or as a ≡ List (the sort applies to both). “＋ New folder here” and “＋ New diagram here” file straight into the open folder. Drag a diagram or a folder onto a folder (thumbnail, row, column or breadcrumb) to file it there; without dragging: ⋯ → “Move…”. A folder’s ⋯ also lets you rename it, give it a colour, create a subfolder or delete it (its content moves up one level). Every action can be undone with “↶ Undo”. Up to 12 levels and 500 folders. In the tab’s ⚙ Settings, “In “All”: also show the folders?” puts the folders first in “All my diagrams” (recommended) or hides them. In read-only mode, you can open folders but not file anything.
 
 ### Where are my charts stored, and how do I find one again?
 
@@ -2503,6 +2507,18 @@ Yes: when you open a booklet (Lists → Family booklets), “⚠ Dates to check�
 ### How do I turn a label into a dashboard tile, and what does a click on a person in a diagram do?
 
 Lists → Labels → “📊 Dashboard tile” on the label: a tile of your own (a list widget) shows the records that carry it; “↶ Undo” removes it, and a label has only one tile. In diagrams, a click on a person (dot, portrait, marker of a plan) opens their record; in the diagram editor, the click keeps its role (select, move). Lists → Old Regime parishes also shows the “Years covered” by the events of these registers and the extractions ↗ of the parish.
+
+### How do I put a YouTube or PeerTube video (or a web link) in a basket?
+
+In a 🧺 basket (the Baskets tab, the 🧺 badge, or “Take from…” → From outside): “＋ Paste a link”. Paste the address: the app recognises the platform (YouTube, PeerTube from any instance, Vimeo, Dailymotion, INA, Gallica, an archives website…) and takes the moment written in the address (t=, start=). Type the title, choose the basket and, if you like, link the video to people, places or investigations: it then shows in “🔎 What concerns them” on their page. Note moments (“03:12 we see the church square”): a click opens the video at that moment. “▶ Watch one after another” opens the links one by one, with “Watched ✓” and “Next”. Everything can be undone with “↶ Undo”, and the ⤓ export (spreadsheet, PDF) keeps the platform, the link and the moments.
+
+### How do I add my own fields when I paste a link into a basket?
+
+In the “＋ Paste a link” window: “⚙️ Advanced settings” → “⚙️ Fields…” (or Settings → “🧺 Basket and connections” → “🔗 Paste a link: the fields”). Add a field (text, long text, number, date, choice list, yes/no, link, person), rename it, reorder it with ↑ ↓, show or hide it. The 5 built-in fields (address, title, moments, basket, link to) can be hidden or reordered but not deleted. Your fields show on the link’s card and go into the export. Every change can be undone with “↶ Undo”.
+
+### Why do videos in a basket open in the browser and not in the app?
+
+For your privacy: the YouTube player is proprietary software that tracks who watches, and a built-in player would load as soon as the basket opens. So the app loads no player, no thumbnail and nothing from the platform: the video opens in your browser ↗, only when you click. Even the title is asked from the platform only if you click “🔎 Look up the title on the platform” (Advanced settings), through its official service with no key. A video you have yourself as a file goes into 🎬 Videos instead.
 
 ## Places and maps
 

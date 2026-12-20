@@ -1,0 +1,86 @@
+<title>Vidéos et liens dans les paniers</title>
+<meta name="claude:search" content="Maquette d'une application de généalogie : ranger des vidéos en ligne et des liens web dans des paniers et des dossiers, avec moments repérés, personnes liées et lecture en liste. Arbre de dossiers à gauche, panier ouvert à droite, fenêtre pour coller un lien. Style à bordures noires, angles droits et ombre bleue décalée.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121212);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#080808,#f2f2f2);--mute:light-dark(#5a5a5a,#a8a8a8);--blue:light-dark(rgba(5,93,255,.28),rgba(90,150,255,.35));--acc:#055dff;--sel:light-dark(#eaf1ff,#1d2a44);--line:light-dark(#d6d6d6,#3a3a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:26px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:72ch}
+.box{background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--blue)}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr)}
+@media(max-width:720px){.app{grid-template-columns:1fr}.tree{border-right:0!important;border-bottom:2px solid var(--ink)}}
+.tree{border-right:2px solid var(--ink);padding:10px;font-size:14px}
+.tree div{padding:5px 6px}.tree .on{background:var(--sel);font-weight:700}.tree .in{padding-left:22px}
+.main{padding:14px}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.head h2{margin:0;font-size:20px;flex:1 1 200px}
+button{font:inherit;min-height:38px;padding:6px 12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--card)}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.ico{font-size:20px}
+.t{font-weight:700}.t a{color:var(--acc)}
+.meta{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.chip{font-size:12.5px;border:1.5px solid var(--ink);padding:1px 7px;background:var(--bg)}
+.mom{font-size:13px;margin-top:4px}.mom b{font-variant-numeric:tabular-nums;color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;margin-top:26px}
+.dlg{padding:14px}
+.dlg h3{margin:0 0 10px;font-size:17px}
+label{display:block;font-size:13px;font-weight:600;margin:8px 0 3px}
+input,select{font:inherit;font-size:16px;width:100%;padding:7px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.found{margin-top:8px;padding:8px;background:var(--sel);border:1.5px solid var(--ink);font-size:13.5px}
+.pm{font-size:13.5px;border-top:1px solid var(--ink);padding-top:8px;margin-top:10px}
+.q{font-size:14px}.q li{margin:5px 0}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+</style>
+
+<div class="band">
+<h1>🎬 Vidéos et liens dans les paniers</h1>
+<p class="lead">Les 🧺 Paniers ont déjà des dossiers, des étiquettes, la recherche, le partage et « ↶ Annuler ». On y ajoute une sorte d’élément : <b>🔗 un lien web ou une vidéo</b> (YouTube, PeerTube, Vimeo, Dailymotion, INA, Archives, Gallica, un site…). Pas de nouvel onglet.</p>
+
+<div class="box app">
+  <nav class="tree" aria-label="Dossiers">
+    <div>📁 Recherches</div>
+    <div class="in">🧺 Famille MAZAUD</div>
+    <div>📁 Vidéos</div>
+    <div class="in on">🧺 La vallée autrefois</div>
+    <div class="in">🧺 Tutos paléographie</div>
+    <div class="in">🧺 À regarder plus tard</div>
+  </nav>
+  <section class="main">
+    <div class="head"><h2>🧺 La vallée autrefois</h2><button class="pri">＋ Coller un lien</button><button>▶ Regarder à la suite</button><button>⋯</button></div>
+    <div class="it"><span class="ico">▶️</span><div><div class="t"><a href="#">La foire aux bestiaux de Valombre, 1962 ↗</a></div><div class="meta">YouTube · 12:48 · ajouté le 12 déc.</div><div class="mom">⏱ <b>03:12</b> on voit la place de l’église · <b>07:40</b> le moulin LACOMBE</div><div class="chips"><span class="chip">👤 Jean LACOMBE</span><span class="chip">📍 Valombre</span><span class="chip">🏷 métiers</span></div></div><span class="chip">À voir</span></div>
+    <div class="it"><span class="ico">🎞</span><div><div class="t"><a href="#">Les moissons à la main ↗</a></div><div class="meta">PeerTube · 8:05</div><div class="chips"><span class="chip">🔎 Enquête : la ferme DURAND</span></div></div><span class="chip">Vu ✓</span></div>
+    <div class="it"><span class="ico">🔗</span><div><div class="t"><a href="#">Plan cadastral napoléonien, section B ↗</a></div><div class="meta">Archives départementales · page web</div></div><span class="chip">Utile</span></div>
+    <p class="note">Exemples fictifs.</p>
+  </section>
+</div>
+
+<div class="grid2">
+  <section class="box dlg">
+    <h3>＋ Coller un lien</h3>
+    <label for="u">Adresse</label><input id="u" value="https://www.youtube.com/watch?v=…&t=192">
+    <div class="found">▶️ YouTube reconnu · moment <b>03:12</b> repris de l’adresse</div>
+    <label for="ti">Titre</label><input id="ti" value="La foire aux bestiaux de Valombre, 1962">
+    <label for="pa">Panier</label><select id="pa"><option>📁 Vidéos › 🧺 La vallée autrefois</option></select>
+    <label for="li">Lier à (facultatif)</label><input id="li" value="Jean LACOMBE, Valombre">
+    <div class="pm">✓ rien n’est envoyé à la plateforme : tu écris le titre toi-même<br>⚙️ Réglages avancés ▸ « 🔎 Chercher le titre sur la plateforme » (seulement si tu cliques, par l’API officielle sans clé) · ✗ la plateforme sait qu’on a demandé ce lien</div>
+  </section>
+
+  <section class="box dlg">
+    <h3>Ce que ça fait</h3>
+    <ul class="q">
+      <li>📁 Dossiers et paniers : ceux qui existent déjà (glisser, épingler, archiver, partager).</li>
+      <li>⏱ Moments : « 03:12 on voit… » ; un clic ouvre la vidéo à ce moment ↗.</li>
+      <li>👤 Lié à des personnes, lieux, enquêtes ; la fiche de la personne le montre dans « Ce qui le concerne ».</li>
+      <li>▶ Regarder à la suite : ouvre les liens un par un dans le navigateur, « Suivant » / « Vu ✓ ».</li>
+      <li>⤓ Export tableur / PDF : titre, plateforme, lien, moments.</li>
+      <li>🔒 Consultation et invités : on regarde, on n’ajoute rien.</li>
+    </ul>
+    <div class="pm"><b>Lecture dans l’app ?</b> Non par défaut : le lecteur YouTube est propriétaire et suit qui regarde. Les liens s’ouvrent dans le navigateur ↗. Une vidéo qu’on a soi-même (fichier) va, elle, dans 🎬 Vidéos, qui existe déjà.</div>
+  </section>
+</div>
+</div>

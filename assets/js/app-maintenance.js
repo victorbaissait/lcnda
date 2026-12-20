@@ -405,7 +405,7 @@
         const usageBadge=n=>n>0?`<span class="event-type-usage">${Number(n).toLocaleString('fr-FR')} evt</span>`:`<span class="event-type-usage is-zero">0 evt</span>`;
 
         const rows=types.map(t=>`<tr class="event-type-row">
-          <td><span class="event-icon" style="--event-color:${escapeHtml(t.color||'#0066cc')}">${typeGlyph(t.icon,t.gedcom_tag)}</span></td>
+          <td><span class="event-icon" style="--event-color:${escapeHtml(/^#[0-9a-f]{6}$/i.test(String(t.color||''))?t.color:'#0066cc')}">${typeGlyph(t.icon,t.gedcom_tag)}</span></td>
           <td><strong class="event-type-label">${escapeHtml(t.label)}</strong></td>
           <td>${escapeHtml(scopeLabel(t.scope))}</td>
           <td>${escapeHtml(t.gedcom_tag||'—')}</td>

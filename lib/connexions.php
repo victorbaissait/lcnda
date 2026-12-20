@@ -10,7 +10,7 @@ declare(strict_types=1);
  *  - cx_baskets(id, name)                                  un ou plusieurs paniers (réglage « genealogie-connexions »)
  *  - cx_basket_items(id, basket_id, kind, ref_id, title, value, data_json, origin_json, position)
  *      kind : person, event, source, media, note, place, investigation, act, datum (une info précise : une date, un lieu,
- *      un champ, une phrase), text (un passage), row (une ligne de liste), data (un résultat de « Données »),
+ *      un champ, une phrase), text (un passage), row (une ligne de liste), data (un résultat de « Données »), web (🔗 un lien web / une vidéo : lib/paniers.php),
  *      set (un ensemble : un tableau avec sa source et ses critères ; data_json = {columns, rows, source, url, criteria, refresh}).
  *  - investigation_item_links(id, investigation_item_id, entity_type, entity_id, label, value, data_json, origin_json)
  *      les pièces d'une piste (plusieurs événements, sources, médias, notes, lieux, infos précises, ensembles…).
@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/connexions_besoins.php'; // 🧩 les besoins (étapes 3 et 4) et 🗺 « Mettre dans… » une carte
 
-const CX_KINDS = ['person', 'event', 'source', 'media', 'note', 'place', 'investigation', 'act', 'datum', 'text', 'row', 'data', 'set', 'citation', 'digest', 'courrier', 'reminder', 'atelier'];
+const CX_KINDS = ['person', 'event', 'source', 'media', 'note', 'place', 'investigation', 'act', 'datum', 'text', 'row', 'data', 'set', 'citation', 'digest', 'courrier', 'reminder', 'atelier', 'web'];
 const CX_LINK_TYPES = ['courrier', 'reminder', 'investigation', 'investigation_item', 'atelier_item', 'note', 'media', 'request']; // 'request' : ⏰ rappel → 🏛 demande d'archives (lib/liens_outils2.php relie les autres paires)
 /** 🧺 l'onglet « Paniers » : les colonnes ajoutées à cx_baskets (migration rejouable, cx_schema) */
 const PN_BASKET_COLS = ['query_json' => "TEXT NOT NULL DEFAULT ''", 'sort_json' => "TEXT NOT NULL DEFAULT ''", 'labels_json' => "TEXT NOT NULL DEFAULT ''", 'cover' => "TEXT NOT NULL DEFAULT ''",
@@ -62,7 +62,8 @@ function cx_schema(PDO $pdo): void
     $pdo->exec("CREATE TABLE IF NOT EXISTS investigation_item_links (id INTEGER PRIMARY KEY AUTOINCREMENT, investigation_item_id INTEGER NOT NULL, entity_type TEXT NOT NULL DEFAULT 'datum', entity_id INTEGER NOT NULL DEFAULT 0,
         label TEXT NOT NULL DEFAULT '', value TEXT NOT NULL DEFAULT '', data_json TEXT NOT NULL DEFAULT '', origin_json TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (investigation_item_id) REFERENCES investigation_items(id) ON DELETE CASCADE)");
-    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_inv_item_links_item ON investigation_item_links(investigation_item_id)');
+    // main. : en consultation, une vue temporaire du même nom cache les pièces d'un événement confidentiel (private_events_shadow) ; sans lui, « views may not be indexed » (500 à l'ouverture d'une enquête)
+    $pdo->exec('CREATE INDEX IF NOT EXISTS main.idx_inv_item_links_item ON investigation_item_links(investigation_item_id)');
     $pdo->exec("CREATE TABLE IF NOT EXISTS cx_links (id INTEGER PRIMARY KEY AUTOINCREMENT, a_type TEXT NOT NULL, a_id INTEGER NOT NULL, b_type TEXT NOT NULL, b_id INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(a_type, a_id, b_type, b_id))");
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_cx_links_b ON cx_links(b_type, b_id)');
     $done = true;
@@ -111,11 +112,13 @@ function cx_clean_item(array $it): array
     $title = cx_str($it['title'] ?? '', 500);
     $value = cx_str($it['value'] ?? '', 20000);
     if ($title === '' && $value === '') { throw new LcndaBadInput('Un élément sans rien dedans.'); }
+    $data = $it['data'] ?? null;
+    if ($kind === 'web') { require_once __DIR__ . '/paniers.php'; [$value, $data] = pn_web_clean($data, $value); if ($title === '') { $title = $value; } } // 🔗 un lien : http(s) seulement, le reste borné
     $origin = is_array($it['origin'] ?? null) ? array_intersect_key($it['origin'], array_flip(['kind', 'id', 'label', 'url', 'field', 'person_id', 'screen', 'open'])) : [];
     foreach ($origin as $k => $v) { if (is_string($v)) { $origin[$k] = mb_substr($v, 0, $k === 'url' ? 2000 : 300); } elseif (!is_scalar($v) && $k !== 'open') { unset($origin[$k]); } }
     if (isset($origin['url']) && !preg_match('#^https?://#i', (string) $origin['url'])) { unset($origin['url']); }
     return ['kind' => $kind, 'ref_id' => max(0, safe_int($it['ref_id'] ?? 0)), 'title' => $title, 'value' => $value,
-        'data_json' => cx_json($it['data'] ?? null), 'origin_json' => cx_json($origin, 8000)];
+        'data_json' => cx_json($data), 'origin_json' => cx_json($origin, 8000)];
 }
 
 function cx_row_out(array $r): array
@@ -250,6 +253,13 @@ function cx_count(PDO $pdo, array $q): array
 
 function cx_basket(PDO $pdo, array $q): array
 {
+    // 🔒 une lecture (GET) n'écrit rien : sans panier encore, un « Mon panier » virtuel (id 0) ; le vrai est créé au premier POST (cx_basket_id)
+    $ready = true; foreach (['cx_baskets', 'cx_basket_items', 'cx_folders', 'cx_basket_log'] as $t) { $ready = $ready && db_table_exists($pdo, $t); }
+    if (!$ready || !(int) $pdo->query('SELECT count(*) FROM cx_baskets')->fetchColumn()) {
+        $name = cx_t('Mon panier');
+        return ['basket_id' => 0, 'folders' => [], 'items' => [], 'baskets' => [['id' => 0, 'name' => $name, 'count' => 0, 'done' => 0, 'icon' => '', 'color' => '', 'note' => '', 'updated_at' => '', 'folder_id' => 0, 'path' => [$name], 'depth' => 0,
+            'dests' => [], 'query' => null, 'sort' => null, 'labels' => [], 'cover' => '', 'pinned' => 0, 'archived' => 0, 'due' => '', 'remind' => 0, 'live' => null, 'view' => '', 'created_at' => '']]] + (cx_str($q['log'] ?? '', 2) === '1' ? ['log' => []] : []);
+    }
     $bid = cx_basket_id($pdo, $q['basket_id'] ?? 0);
     // all=1 : les éléments de TOUS les paniers (chacun avec son basket_id), pour l'arbre 📁 › 🧺 › éléments
     if (cx_str($q['all'] ?? '', 2) === '1') { $s = $pdo->query('SELECT * FROM cx_basket_items ORDER BY basket_id, position, id'); }
@@ -750,6 +760,7 @@ function cx_api_get(PDO $pdo, string $action, array $q): array
         'cx_notes' => cx_notes($pdo, $q),
         'cx_used' => cx_used($pdo, $q),
         'cx_search' => cx_search($pdo, $q),
+        'pn_person_web' => (static function () use ($pdo, $q) { require_once __DIR__ . '/paniers.php'; return pn_person_web($pdo, $q); })(), // 🔗 les liens d'un panier reliés à une personne
         default => cxn_api_get($pdo, $action, $q) ?? throw new LcndaBadInput('Action inconnue.'), // 🧩 les besoins (lib/connexions_besoins.php)
     };
 }
@@ -761,7 +772,7 @@ function cx_api_post(PDO $pdo, array $d): array
     // 🔒 toute l'opération dans UNE transaction qui prend le verrou d'écriture tout de suite : sans elle, une lecture (SELECT … fetch() sans
     // fin de curseur) puis une écriture pendant qu'une autre requête écrit → « database is locked » tout de suite (double clic, deux onglets).
     // Pas pour fetch_url (le réseau : jamais la base verrouillée pendant un téléchargement).
-    if ($op !== 'fetch_url' && !$pdo->inTransaction()) {
+    if ($op !== 'fetch_url' && $op !== 'pn_oembed' && !$pdo->inTransaction()) { // (ni pn_oembed : le titre d'une vidéo, demandé à la plateforme)
         cx_begin($pdo);
         try { $r = cx_api_post_op($pdo, $op, $d); $pdo->commit(); return $r; }
         catch (Throwable $e) { if ($pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
@@ -771,6 +782,8 @@ function cx_api_post(PDO $pdo, array $d): array
 
 function cx_api_post_op(PDO $pdo, string $op, array $d): array
 {
+    // le « Mon panier » virtuel d'une lecture (id 0, cx_basket) : le vrai est créé ici, à la première écriture qui le vise
+    if (array_key_exists('basket_id', $d) && is_scalar($d['basket_id']) && (string) $d['basket_id'] === '0') { $d['basket_id'] = cx_default_basket($pdo); }
     if (str_starts_with($op, 'pn_')) { require_once __DIR__ . '/paniers.php'; return pn_api_post($pdo, $op, $d); } // 🧺 l'onglet « Paniers »
     return match ($op) {
         'basket_add' => cx_basket_add($pdo, $d),

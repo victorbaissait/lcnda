@@ -9,9 +9,10 @@ declare(strict_types=1);
  * view (☰ Liste · 🗺 Carte · ⏳ Frise) ; cx_basket_items.status (à chercher · à demander · trouvé · vérifié · utilisé · à revoir) ;
  * cx_basket_log (l'historique, avec de quoi faire ↶) ; cx_shares (un panier envoyé à un compte du site familial).
  *
- * POST cx_write {op: pn_meta | pn_status | pn_log | pn_undo | pn_create | pn_dup | pn_to_investigation
+ * POST cx_write {op: pn_meta | pn_status | pn_log | pn_undo | pn_create | pn_dup | pn_to_investigation | pn_web_edit | pn_oembed
  *      | pn_share_build | pn_share_preview | pn_share_import | pn_share_accounts | pn_share_send | pn_share_sent}
  * Écrire passe par api.php (jeton CSRF, refusé en mode consultation : kiosk_guard).
+ * 🔗 kind 'web' : un lien web / une vidéo (maquette docs/design/paniers-videos-liens.html ; app-paniers-liens.js) ; GET pn_person_web&person_id= (Ce qui le concerne).
  * Partager : seulement les données publiques par défaut ; ce qui vient de l'arbre, une case à la fois ; jamais une personne vivante,
  * peut-être vivante ou confidentielle ; jamais les notes, ni les numéros de la base. Récupérer : fichier de 2 Mo au plus, schéma vérifié,
  * aucun HTML ni script (tout est texte), liens http(s) seulement, doublons sautés.
@@ -19,9 +20,14 @@ declare(strict_types=1);
 
 const PN_SHARE_MAX = 2000000;
 const PN_SHARE_ITEMS = 2000;
-const PN_PUBLIC_KINDS = ['row', 'set', 'data'];
-const PN_DATA_KEYS = ['columns', 'row', 'rows', 'source', 'url', 'list', 'icon', 'licence', 'criteria', 'taken', 'y', 'place', 'lat', 'lon', 'km', 'cat'];
-const PN_UNDO_OPS = ['basket_restore', 'basket_remove', 'item_set', 'item_order', 'item_unmove', 'pn_meta', 'basket_edit', 'basket_undelete', 'basket_delete', 'basket_move', 'pn_status_set'];
+const PN_PUBLIC_KINDS = ['row', 'set', 'data', 'web'];
+const PN_DATA_KEYS = ['columns', 'row', 'rows', 'source', 'url', 'list', 'icon', 'licence', 'criteria', 'taken', 'y', 'place', 'lat', 'lon', 'km', 'cat', 'platform', 'moments'];
+const PN_UNDO_OPS = ['basket_restore', 'basket_remove', 'item_set', 'item_order', 'item_unmove', 'pn_meta', 'basket_edit', 'basket_undelete', 'basket_delete', 'basket_move', 'pn_status_set', 'pn_web_edit'];
+/** 🔗 un lien web / une vidéo (kind 'web', maquette docs/design/paniers-videos-liens.html) : ses bornes */
+const PN_WEB_PLATFORMS = ['youtube' => '▶️', 'peertube' => '🎞', 'vimeo' => '🎬', 'dailymotion' => '📺', 'ina' => '📼', 'gallica' => '📚', 'archives' => '🏛', 'web' => '🔗'];
+const PN_WEB_MOMENTS = 100;
+const PN_WEB_LINKS = 50;
+const PN_WEB_FIELDS = 40;
 
 function pn_basket(PDO $pdo, int $id): array
 {
@@ -221,6 +227,8 @@ function pn_clean_data(mixed $d): ?array
         if ($k === 'url') { $u = pn_url($v); if ($u !== '') { $out[$k] = $u; } continue; }
         if (in_array($k, ['y', 'lat', 'lon', 'km'], true)) { if (is_numeric($v)) { $out[$k] = (float) $v; } continue; }
         if ($k === 'columns' || $k === 'row') { if (is_array($v)) { $out[$k] = array_map(static fn($x) => pn_txt($x, 500), array_slice(array_values($v), 0, 60)); } continue; }
+        if ($k === 'moments') { $m = pn_web_moments($v); if ($m) { $out[$k] = $m; } continue; } // 🔗 les moments d'une vidéo (jamais ses personnes liées ni ses champs à soi)
+        if ($k === 'platform') { if (is_string($v) && isset(PN_WEB_PLATFORMS[$v])) { $out[$k] = $v; } continue; }
         if ($k === 'rows') { if (is_array($v)) { $out[$k] = array_map(static fn($r) => is_array($r) ? array_map(static fn($x) => pn_txt($x, 500), array_slice(array_values($r), 0, 60)) : [], array_slice(array_values($v), 0, 5000)); } continue; }
         $out[$k] = pn_txt($v, 400);
     }
@@ -335,9 +343,10 @@ function pn_share_read(mixed $body): array
     $items = [];
     foreach ($j['items'] as $it) {
         if (!is_array($it)) { continue; }
-        $kind = in_array($it['kind'] ?? '', ['row', 'set', 'data', 'datum', 'place', 'text'], true) ? (string) $it['kind'] : 'datum';
+        $kind = in_array($it['kind'] ?? '', ['row', 'set', 'data', 'datum', 'place', 'text', 'web'], true) ? (string) $it['kind'] : 'datum';
         $title = pn_txt($it['title'] ?? '', 500); $value = pn_txt($it['value'] ?? '', 4000);
         if ($title === '' && $value === '') { continue; }
+        if ($kind === 'web' && pn_url($it['data']['url'] ?? $value) === '') { $kind = 'datum'; } // 🔗 un lien sans adresse http(s) : une simple info
         $url = pn_url($it['url'] ?? '');
         $items[] = ['kind' => $kind, 'ref_id' => 0, 'title' => $title, 'value' => $value, 'data' => pn_clean_data($it['data'] ?? null),
             'origin' => array_filter(['kind' => 'shared', 'label' => pn_txt($it['source'] ?? '', 300) ?: cx_t('Panier partagé'), 'url' => $url]),
@@ -395,6 +404,126 @@ function pn_share_send(PDO $pdo, array $d): array
     return pf_send($pdo, $d);
 }
 
+/* ═════════════ 🔗 un lien web / une vidéo dans un panier (kind 'web') ═════════════
+ * data_json = {url, platform, icon, moments: [{s, t}], links: [{type: person|place|investigation, id, label}], fields: {c_…: valeur}, seen, author}.
+ * Rien n'est lu sur la plateforme sans un clic (pn_oembed, « 🔎 Chercher le titre sur la plateforme ») ; aucun lecteur intégré. */
+
+/** les moments : 100 au plus, des secondes et une phrase courte (du texte) */
+function pn_web_moments(mixed $v): array
+{
+    $out = [];
+    foreach (array_slice(is_array($v) ? array_values($v) : [], 0, PN_WEB_MOMENTS) as $m) {
+        if (!is_array($m) || !is_numeric($m['s'] ?? null)) { continue; }
+        $out[] = ['s' => max(0, min(359999, (int) $m['s'])), 't' => pn_txt($m['t'] ?? '', 300)];
+    }
+    usort($out, static fn($a, $b) => $a['s'] <=> $b['s']);
+    return $out;
+}
+
+/** les données d'un lien, vérifiées (adresse http(s) seulement, tout le reste borné) → [adresse, données] ; une autre adresse est refusée */
+function pn_web_clean(mixed $data, string $fallback = ''): array
+{
+    $d = is_array($data) ? $data : [];
+    $url = pn_url($d['url'] ?? $fallback);
+    if ($url === '') { throw new LcndaBadInput('Adresse refusée : seulement un lien qui commence par http:// ou https://.'); }
+    $p = is_string($d['platform'] ?? null) && isset(PN_WEB_PLATFORMS[$d['platform']]) ? (string) $d['platform'] : 'web';
+    $out = ['url' => $url, 'platform' => $p, 'icon' => PN_WEB_PLATFORMS[$p]];
+    $m = pn_web_moments($d['moments'] ?? null); if ($m) { $out['moments'] = $m; }
+    $links = [];
+    foreach (array_slice(is_array($d['links'] ?? null) ? array_values($d['links']) : [], 0, PN_WEB_LINKS) as $l) {
+        if (!is_array($l) || !in_array($l['type'] ?? '', ['person', 'place', 'investigation'], true)) { continue; }
+        $id = max(0, safe_int($l['id'] ?? 0)); $label = pn_txt($l['label'] ?? '', 200);
+        if ($id || $label !== '') { $links[] = ['type' => (string) $l['type'], 'id' => $id, 'label' => $label]; }
+    }
+    if ($links) { $out['links'] = $links; }
+    $fields = [];
+    foreach (is_array($d['fields'] ?? null) ? $d['fields'] : [] as $k => $v) {
+        if (count($fields) >= PN_WEB_FIELDS) { throw new LcndaBadInput('Trop de champs pour ce lien (40 au plus).'); }
+        if (!is_string($k) || !preg_match('/^c_[a-z0-9_]{1,30}$/', $k)) { continue; }
+        if (is_bool($v) || is_int($v) || is_float($v)) { $fields[$k] = is_float($v) && !is_finite($v) ? 0 : $v; continue; }
+        if (is_array($v)) { $t = pn_txt($v['title'] ?? '', 200); $id = max(0, safe_int($v['id'] ?? 0)); if ($id || $t !== '') { $fields[$k] = ['id' => $id, 'title' => $t]; } continue; } // une personne
+        $s = mb_substr((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', is_scalar($v) ? (string) $v : ''), 0, 4000);
+        if ($s !== '') { $fields[$k] = $s; }
+    }
+    if ($fields) { $out['fields'] = $fields; }
+    $seen = cx_str($d['seen'] ?? '', 10); if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $seen)) { $out['seen'] = $seen; }
+    $author = pn_txt($d['author'] ?? '', 200); if ($author !== '') { $out['author'] = $author; }
+    return [$url, $out];
+}
+
+/** ✎ modifier un lien (titre, adresse, moments, liens, champs, vu) → l'avant (pour ↶) */
+function pn_web_edit(PDO $pdo, array $d): array
+{
+    $id = safe_int($d['id'] ?? 0);
+    $s = $pdo->prepare('SELECT id, basket_id, kind, title, value, data_json FROM cx_basket_items WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC);
+    if (!$r || $r['kind'] !== 'web') { throw new LcndaBadInput('Lien introuvable.'); }
+    $before = ['id' => $id, 'title' => (string) $r['title'], 'data' => json_decode((string) $r['data_json'], true) ?: ['url' => (string) $r['value']]];
+    [$url, $data] = pn_web_clean(is_array($d['data'] ?? null) ? $d['data'] : $before['data']);
+    $title = cx_str($d['title'] ?? $r['title'], 500); if ($title === '') { $title = $url; }
+    $pdo->prepare('UPDATE cx_basket_items SET title=?, value=?, data_json=? WHERE id=?')->execute([$title, $url, cx_json($data, 200000), $id]);
+    $pdo->prepare('UPDATE cx_baskets SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([(int) $r['basket_id']]);
+    return ['before' => $before, 'id' => $id, 'basket_id' => (int) $r['basket_id']];
+}
+
+/** 👤 les liens d'un panier reliés à une personne (« 🔎 Ce qui le concerne ») : GET, rien n'est écrit (pas même les tables) */
+function pn_person_web(PDO $pdo, array $q): array
+{
+    $pid = safe_int($q['person_id'] ?? 0);
+    $has = (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='cx_basket_items'")->fetchColumn();
+    if (!$pid || !$has) { return ['items' => []]; }
+    if (cx_kiosk() && isset(cx_kiosk_hidden($pdo)['person'][$pid])) { return ['items' => []]; } // 🔐 consultation : une personne cachée ne montre rien
+    $s = $pdo->query("SELECT i.*, b.name AS basket_name FROM cx_basket_items i JOIN cx_baskets b ON b.id=i.basket_id WHERE i.kind='web' ORDER BY i.id DESC LIMIT 2000");
+    $out = [];
+    foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $r = cx_row_out($r);
+        foreach ($r['data']['links'] ?? [] as $l) { if (($l['type'] ?? '') === 'person' && (int) ($l['id'] ?? 0) === $pid) { $out[] = ['id' => $r['id'], 'basket_id' => (int) $r['basket_id'], 'basket' => (string) $r['basket_name'], 'title' => (string) $r['title'],
+            'url' => pn_url($r['data']['url'] ?? $r['value']), 'platform' => (string) ($r['data']['platform'] ?? 'web'), 'moments' => $r['data']['moments'] ?? [], 'seen' => (string) ($r['data']['seen'] ?? '')]; break; } }
+        if (count($out) >= 200) { break; }
+    }
+    return ['items' => $out];
+}
+
+/** 🔎 le titre d'une vidéo, demandé à la plateforme SEULEMENT après un clic, par son service officiel sans clé (oEmbed) :
+ *  YouTube (www.youtube.com/oembed), Vimeo (vimeo.com/api/oembed.json), PeerTube (l'instance : /services/oembed). Une autre adresse : refusée
+ *  honnêtement. Adresse publique seulement (link_safe_resolve), https, pas de redirection suivie, 200 Ko au plus. Essai sans réseau :
+ *  GENEALOGY_TEST=1 + LCNDA_TEST_CX_DIR (le fichier oembed.json). Jamais dans une transaction (cx_api_post). */
+function pn_oembed(array $d): array
+{
+    $url = pn_url($d['url'] ?? '');
+    if ($url === '') { throw new LcndaBadInput('Adresse refusée : seulement un lien qui commence par http:// ou https://.'); }
+    $u = parse_url($url); $host = strtolower((string) ($u['host'] ?? '')); $path = (string) ($u['path'] ?? '');
+    if (preg_match('/(^|\.)(youtube\.com|youtube-nocookie\.com)$/', $host) || $host === 'youtu.be') { $ep = 'https://www.youtube.com/oembed?format=json&url=' . rawurlencode($url); $who = 'YouTube'; }
+    elseif (preg_match('/(^|\.)vimeo\.com$/', $host)) { $ep = 'https://vimeo.com/api/oembed.json?url=' . rawurlencode($url); $who = 'Vimeo'; }
+    elseif (preg_match('#^/(w|videos/watch)/[\w-]+#', $path) && preg_match('/^[a-z0-9.-]+$/', $host)) { $ep = 'https://' . $host . (isset($u['port']) ? ':' . (int) $u['port'] : '') . '/services/oembed?format=json&url=' . rawurlencode($url); $who = 'PeerTube'; }
+    else { throw new LcndaBadInput('Pas de recherche de titre pour ce site : seulement YouTube, Vimeo et PeerTube (leur service officiel, sans clé). Écris le titre toi-même.'); }
+    $dir = (string) getenv('LCNDA_TEST_CX_DIR');
+    if (getenv('GENEALOGY_TEST') === '1' && $dir !== '') {
+        $f = $dir . '/oembed.json';
+        if (!is_file($f)) { throw new RuntimeException('La plateforme n’a pas répondu : écris le titre toi-même.'); }
+        $body = (string) file_get_contents($f); $code = 200;
+    } else {
+        if (!function_exists('link_safe_resolve')) { require_once __DIR__ . '/collections.php'; }
+        if (!function_exists('curl_init')) { throw new RuntimeException('Recherche impossible : PHP n’a pas l’extension curl.'); }
+        $resolve = link_safe_resolve($ep);
+        if ($resolve === null) { throw new LcndaBadInput('Adresse refusée : seulement une plateforme publique.'); }
+        $body = ''; $too = false; $max = 200000;
+        $ch = curl_init($ep);
+        curl_setopt_array($ch, ($resolve !== '' ? [CURLOPT_RESOLVE => [$resolve]] : []) + [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 15,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'LCNDA (logiciel de genealogie libre ; titre d une video, a la demande)', CURLOPT_HTTPHEADER => ['Accept: application/json'],
+            CURLOPT_PROXY => '', CURLOPT_NOPROXY => '*',
+            CURLOPT_WRITEFUNCTION => function ($c, $chunk) use (&$body, &$too, $max) { $body .= $chunk; if (strlen($body) > $max) { $too = true; return 0; } return strlen($chunk); }] + (function_exists('lcnda_curl_tls') ? lcnda_curl_tls() : []));
+        curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $err = curl_errno($ch) ? curl_strerror(curl_errno($ch)) : '';
+        unset($ch);
+        if ($too) { throw new RuntimeException('Réponse trop grosse : écris le titre toi-même.'); }
+        if ($code !== 200) { throw new RuntimeException($err !== '' ? 'Pas de connexion à ' . $who . ' (' . $err . ') : écris le titre toi-même.' : $who . ' ne donne pas de titre pour ce lien (code ' . $code . ') : écris le titre toi-même.'); }
+    }
+    $j = json_decode($body, true);
+    $title = is_array($j) ? pn_txt($j['title'] ?? '', 300) : '';
+    if ($title === '') { throw new RuntimeException($who . ' ne donne pas de titre pour ce lien : écris le titre toi-même.'); }
+    return ['title' => $title, 'author' => pn_txt($j['author_name'] ?? '', 200), 'provider' => $who, 'endpoint' => preg_replace('/\?.*$/', '', $ep)];
+}
+
 function pn_api_post(PDO $pdo, string $op, array $d): array
 {
     cx_schema($pdo);
@@ -419,6 +548,8 @@ function pn_api_post(PDO $pdo, string $op, array $d): array
         'pn_share_import' => pn_share_import($pdo, $d),
         'pn_share_accounts' => pn_share_accounts($pdo),
         'pn_share_send' => pn_share_send($pdo, $d),
+        'pn_web_edit' => pn_web_edit($pdo, $d), // 🔗 un lien web / une vidéo : titre, moments, liens, champs, vu (↶)
+        'pn_oembed' => pn_oembed($d), // 🔎 le titre sur la plateforme, seulement après un clic
         'pn_share_sent' => (static function () use ($pdo, $d) { require_once __DIR__ . '/partages_famille.php'; return pf_sent($pdo, $d); })(), // ✉ envoyé · lu · retiré
         default => throw new LcndaBadInput('Opération inconnue.'),
     };

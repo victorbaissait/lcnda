@@ -1,0 +1,106 @@
+<title>Dossiers des diagrammes</title>
+<meta name="claude:search" content="Maquette d'une application de généalogie : ranger ses diagrammes dans des dossiers et sous-dossiers sans limite de profondeur, avec un fil d'Ariane et les sous-dossiers affichés en vignettes ou en liste. Arbre à gauche, page du dossier à droite. Style à bordures noires, angles droits et ombre bleue décalée.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121212);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#080808,#f2f2f2);--mute:light-dark(#5a5a5a,#a8a8a8);--blue:light-dark(rgba(5,93,255,.28),rgba(90,150,255,.35));--acc:#055dff;--sel:light-dark(#eaf1ff,#1d2a44);--line:light-dark(#d6d6d6,#3a3a3a);--fold:light-dark(#f3d38a,#6b5320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:26px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1280px;margin:auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:74ch}
+.box{background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--blue)}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr)}
+@media(max-width:760px){.app{grid-template-columns:1fr}.side{border-right:0!important;border-bottom:2px solid var(--ink)}}
+.side{border-right:2px solid var(--ink);padding:12px;font-size:14px}
+.side .r{padding:4px 6px;display:flex;gap:6px}.side .on{background:var(--sel);font-weight:700}
+.side .n{margin-left:auto;color:var(--mute)}
+.main{padding:16px}
+.crumb{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--acc)}
+.crumb span{color:var(--mute);font-weight:400}
+h2{font-size:26px;margin:4px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+button{font:inherit;min-height:38px;padding:6px 12px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.seg button.on{background:var(--acc);color:#fff;border-color:var(--ink)}
+.seg{display:inline-flex}.seg button+button{border-left:0}
+.lbl{font-size:12px;font-weight:700;color:var(--mute);margin:6px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.f{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--blue);padding:10px;background:var(--card)}
+.f .ic{height:54px;background:var(--fold);border:1.5px solid var(--ink);position:relative;margin-bottom:8px}
+.f .ic::before{content:"";position:absolute;left:-1.5px;top:-9px;width:45%;height:9px;background:var(--fold);border:1.5px solid var(--ink);border-bottom:0}
+.f b{display:block}.f small{color:var(--mute)}
+.d{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--blue);background:var(--card)}
+.d .th{height:84px;border-bottom:1.5px solid var(--ink);background:linear-gradient(90deg,#3f74c9 0 70%,transparent 70%) 12px 18px/80% 8px no-repeat,linear-gradient(90deg,#f08b2b 0 50%,transparent 50%) 12px 34px/80% 8px no-repeat,linear-gradient(90deg,#e24a4a 0 35%,transparent 35%) 12px 50px/80% 8px no-repeat,var(--card)}
+.d div.tx{padding:8px 10px}.d small{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:22px}
+th{background:var(--acc);color:#fff;text-align:left;padding:8px}
+td{border-bottom:1px solid var(--line);padding:8px}
+.tw{overflow-x:auto}
+.drop{outline:3px dashed var(--acc);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;margin-top:26px}
+.card{padding:14px}.card h3{margin:0 0 8px;font-size:17px}
+.card li{margin:5px 0}
+.pm{font-size:13.5px;border-top:1px solid var(--ink);padding-top:8px;margin-top:10px}
+.note{font-size:12.5px;color:var(--mute);margin-top:10px}
+</style>
+
+<div class="band">
+<h1>📁 Dossiers et sous-dossiers de diagrammes</h1>
+<p class="lead">Les dossiers existent déjà dans la colonne, mais sur 3 niveaux et seulement à gauche. On les ouvre à toutes les profondeurs, et chaque dossier montre ses sous-dossiers <b>dans la page</b>, en ▦ Vignettes comme en ≡ Liste.</p>
+
+<div class="box app">
+  <nav class="side" aria-label="Dossiers">
+    <div class="r">🗂 Tous mes diagrammes <span class="n">8</span></div>
+    <div class="r">📁 Dossiers <span class="n">5</span></div>
+    <div class="r" style="padding-left:20px">▾ 📁 Familles</div>
+    <div class="r on" style="padding-left:36px">▾ 📁 MAZAUD <span class="n">3</span></div>
+    <div class="r" style="padding-left:52px">▸ 📁 Naissances <span class="n">2</span></div>
+    <div class="r" style="padding-left:52px">📁 Métiers <span class="n">1</span></div>
+    <div class="r" style="padding-left:36px">📁 LACOMBE <span class="n">2</span></div>
+    <div class="r" style="padding-left:20px">📁 Cartes à imprimer</div>
+  </nav>
+  <section class="main">
+    <div class="crumb">DIAGRAMMES › <span>📁 Familles ›</span> 📁 MAZAUD</div>
+    <h2>📁 MAZAUD</h2>
+    <div class="bar"><div class="seg"><button class="on">▦ Vignettes</button><button>≡ Liste</button></div><button>＋ Nouveau dossier ici</button><button>＋ Nouveau diagramme ici</button><button>⋯</button></div>
+    <div class="lbl">SOUS-DOSSIERS</div>
+    <div class="tiles">
+      <div class="f drop"><div class="ic"></div><b>Naissances</b><small>2 diagrammes · 1 dossier</small></div>
+      <div class="f"><div class="ic"></div><b>Métiers</b><small>1 diagramme</small></div>
+    </div>
+    <div class="lbl" style="margin-top:16px">DIAGRAMMES</div>
+    <div class="tiles">
+      <div class="d"><div class="th"></div><div class="tx"><b>Où sont nés les MAZAUD</b><br><small>Carte colorée · figé</small></div></div>
+      <div class="d"><div class="th"></div><div class="tx"><b>Les MAZAUD en chiffres</b><br><small>Chiffres clés · à jour</small></div></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>Nom</th><th>Type</th><th>Contenu</th><th>Modifié</th></tr></thead><tbody>
+      <tr><td>📁 <b>Naissances</b></td><td>Dossier</td><td>2 diagrammes · 1 dossier</td><td>7 déc.</td></tr>
+      <tr><td>📁 <b>Métiers</b></td><td>Dossier</td><td>1 diagramme</td><td>5 déc.</td></tr>
+      <tr><td>Où sont nés les MAZAUD</td><td>Carte colorée</td><td>—</td><td>5 déc.</td></tr>
+      <tr><td>Les MAZAUD en chiffres</td><td>Chiffres clés</td><td>—</td><td>2 déc.</td></tr>
+    </tbody></table></div>
+    <p class="note">En haut la vue ▦ Vignettes, en dessous la même chose en ≡ Liste (les dossiers d’abord). Exemples fictifs.</p>
+  </section>
+</div>
+
+<div class="grid2">
+  <section class="box card">
+    <h3>Ce qui change</h3>
+    <ul>
+      <li>📁 Profondeur : plus de limite à 3 (garde-fou à 12 niveaux, 500 dossiers).</li>
+      <li>🧭 Fil d’Ariane cliquable en haut de chaque dossier.</li>
+      <li>▦ / ≡ Les sous-dossiers en vignettes ou en lignes, avant les diagrammes ; le tri s’applique aux deux.</li>
+      <li>✋ Glisser un diagramme (ou un dossier) sur une vignette de dossier ou une ligne : il y va, « ↶ Annuler ».</li>
+      <li>＋ « Nouveau dossier ici » et « Nouveau diagramme ici » dans la page.</li>
+      <li>⋯ d’un dossier : renommer, couleur (UI.colorField), déplacer, supprimer (le contenu remonte), ↶.</li>
+      <li>🗂 « Tous mes diagrammes » reste la liste complète, avec une colonne « Dossier ».</li>
+    </ul>
+  </section>
+  <section class="box card">
+    <h3>Un réglage</h3>
+    <p><b>Dans « Tous » : afficher aussi les dossiers ?</b></p>
+    <div class="pm">○ Non (comme aujourd’hui) — ✓ tout d’un coup d’œil · ✗ pas de rangement visible<br>● Oui, dossiers en premier <b>(conseillé)</b> — ✓ on navigue comme dans un explorateur · ✗ un clic de plus pour voir un diagramme rangé</div>
+    <p class="note">Consultation et invités : on ouvre les dossiers, on ne range rien.</p>
+  </section>
+</div>
+</div>

@@ -103,8 +103,8 @@
     const paras = t => String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
     /** un dessin SVG sûr pour une page à part : ni script, ni gestionnaire d'événement, ni adresse extérieure */
     function clean(svg) {
-        return String(svg || '').replace(/<script\b[\s\S]*?<\/script\s*>/gi, '').replace(/<foreignObject\b[\s\S]*?<\/foreignObject\s*>/gi, '')
-            .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '').replace(/\s(?:xlink:)?href\s*=\s*"(?!data:|#)[^"]*"/gi, '').replace(/\s(?:xlink:)?href\s*=\s*'(?!data:|#)[^']*'/gi, '')
+        return String(svg || '').replace(/<(script|foreignObject|iframe|object|embed|noscript|template)\b[\s\S]*?<\/\1\s*>/gi, '').replace(/<\/?(?:script|foreignObject|iframe|object|embed|meta|link|base|frame|frameset|noscript|template)\b[^>]*>/gi, '')
+            .replace(/[\s/]on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, ' ').replace(/\s(?:srcdoc|src|data|action|formaction)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '').replace(/@import\b[^;]*;?/gi, '').replace(/\s(?:xlink:)?href\s*=\s*"(?!data:|#)[^"]*"/gi, '').replace(/\s(?:xlink:)?href\s*=\s*'(?!data:|#)[^']*'/gi, '')
             .replace(/url\((?!["']?(?:#|data:))[^)]*\)/gi, 'none').replace(/javascript:/gi, '');
     }
     const cssVars = o => `--st-bg:${o.bg || 'var(--card-bg,#fff)'};--st-fg:${o.fg || 'var(--ink,#111)'};--st-acc:${o.acc || 'var(--blue,#2f6bff)'};--st-font:${FONTS[o.font] || FONTS['']};--st-ms:${SPEEDS[o.speed] ?? 450}ms`;
@@ -155,7 +155,7 @@
     }
     /** ⤓ la page HTML à part : sans aucun script, un dessin figé par étape ; le dessin reste collé pendant qu'on lit son texte */
     function pageHtml({title = '', parts = [], o = {}, lang = 'fr', note = ''} = {}) {
-        const O = {...optsOf({o}), ...o}, bg = O.bg || '#ffffff', fg = O.fg || '#111111', acc = O.acc || '#2f6bff', font = FONTS[O.font] || FONTS[''];
+        const O = optsOf({o}), bg = O.bg || '#ffffff', fg = O.fg || '#111111', acc = O.acc || '#2f6bff', font = FONTS[O.font] || FONTS[''];
         const dark = !O.bg && !O.fg ? '@media (prefers-color-scheme:dark){body{background:#16181d;color:#f1f3f6}.t{background:#1f232b;border-color:#f1f3f6}h1{border-color:#f1f3f6}.m svg{background:#fff}}' : '';
         const grid = O.pos === 'over' ? 'section{display:grid;grid-template-columns:minmax(0,1fr)}.m{grid-row:1;grid-column:1}.t{grid-row:1;grid-column:1;align-self:end;z-index:1;margin:40vh 8px 8px;opacity:.97}'
             : `section{display:grid;grid-template-columns:${O.pos === 'right' ? 'minmax(0,1.4fr) minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1.4fr)'};gap:24px}${O.pos === 'right' ? '.t{order:2}' : ''}`;

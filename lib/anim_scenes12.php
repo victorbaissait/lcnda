@@ -342,7 +342,7 @@ function as12_couple(PDO $pdo, array $q): array
     $kids = $pdo->prepare('SELECT COUNT(*) FROM family_children WHERE family_id=?'); $kids->execute([$fid]);
     return ['a' => $a ? as12_tree($pdo, $a, $gens) : [], 'b' => $b ? as12_tree($pdo, $b, $gens) : [], 'gens' => $gens,
         'year' => $d && !$hid ? $d[0] : null, 'place' => $mr && !$hid ? mb_substr(trim((string) $mr['name']), 0, 80) : '', 'kids' => (int) $kids->fetchColumn(),
-        'surnames' => [mb_strtoupper(trim((string) (as12_rows($pdo)[$a]['last_name'] ?? ''))), mb_strtoupper(trim((string) (as12_rows($pdo)[$b]['last_name'] ?? '')))]];
+        'surnames' => array_map(static fn(int $x) => $x > 0 && !isset($hidden[$x]) ? mb_strtoupper(trim((string) (as12_rows($pdo)[$x]['last_name'] ?? ''))) : '', [$a, $b])]; // un vivant, une fiche confidentielle : pas son nom
 }
 
 /** 🧮 les chiffres de la base (sans les vivants ni les fiches confidentielles) */

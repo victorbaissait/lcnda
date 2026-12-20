@@ -204,9 +204,12 @@ function as16_meteo(?float $lat, ?float $lon, string $date): ?array
 /** les étapes d'une vie : naissance → résidences, mariages, migrations → décès, avec leur lieu placé */
 function as16_life_stops(PDO $pdo, int $pid): array
 {
+    // les événements du couple : pas avec un conjoint vivant ou à la fiche confidentielle (ses lieux ne sortent pas)
+    $fams = $pdo->prepare('SELECT id, partner1_id, partner2_id FROM families WHERE partner1_id=? OR partner2_id=?'); $fams->execute([$pid, $pid]); $famIds = [];
+    foreach ($fams->fetchAll(PDO::FETCH_ASSOC) as $f) { $o = (int) $f['partner1_id'] === $pid ? (int) $f['partner2_id'] : (int) $f['partner1_id']; if ($o > 0 && isset(as16_hidden($pdo)[$o])) { continue; } $famIds[] = (int) $f['id']; }
     $rows = $pdo->prepare("SELECT e.year, COALESCE(e.date_text,'') AS dt, e.place_id, t.gedcom_tag AS tag FROM events e JOIN event_types t ON t.id=e.event_type_id
-        WHERE e.place_id IS NOT NULL AND (e.person_id=? OR e.family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?)) ORDER BY COALESCE(e.year,9999), COALESCE(e.sort_date,''), e.id");
-    $rows->execute([$pid, $pid, $pid]); $rows = $rows->fetchAll(PDO::FETCH_ASSOC);
+        WHERE e.place_id IS NOT NULL AND (e.person_id=? OR e.family_id IN (" . (implode(',', $famIds) ?: '0') . ")) ORDER BY COALESCE(e.year,9999), COALESCE(e.sort_date,''), e.id");
+    $rows->execute([$pid]); $rows = $rows->fetchAll(PDO::FETCH_ASSOC);
     $P = as16_places($pdo, array_column($rows, 'place_id')); $out = [];
     foreach ($rows as $r) {
         $p = $P[(int) $r['place_id']] ?? null; if (!$p || $p[1] === null) { continue; }

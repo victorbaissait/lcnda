@@ -1067,7 +1067,7 @@ try {
         'dp_places' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/droit_pouvoir.php'; try { json_response(dp_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // ⚖️🎩🏛️ Droit et pouvoir : code INSEE des lieux (lib/droit_pouvoir.php)
         'vd_status', 'vd_list', 'vd_dismissed' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/veille_deces.php'; try { json_response(vd_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // ⚰️ Veille des décès
         'enligne_status', 'enligne_changes', 'enligne_lines' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/arbres_en_ligne.php'; try { json_response(ael_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🌐 Mes arbres en ligne
-        'cx_count', 'cx_basket', 'cx_person_investigations', 'cx_links', 'cx_item_links', 'cx_notes', 'cx_used', 'cx_search', 'cx_needs', 'cx_needs_all', 'cx_hints', 'cx_map' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/connexions.php'; try { json_response(cx_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🧺 Panier et connexions (lib/connexions.php)
+        'cx_count', 'cx_basket', 'cx_person_investigations', 'cx_links', 'cx_item_links', 'cx_notes', 'cx_used', 'cx_search', 'cx_needs', 'cx_needs_all', 'cx_hints', 'cx_map', 'pn_person_web' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/connexions.php'; try { json_response(cx_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🧺 Panier et connexions (lib/connexions.php)
         'tm_place', 'tm_person', 'tm_homonymes', 'tm_asteroid', 'tm_list', 'tm_about' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/terre_mots.php'; try { json_response(tm_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🪨🗣️💬 Terre et mots du village (lib/terre_mots.php) : données livrées + homonymes en ligne, gardé
         'cc_place', 'cc_wiki', 'cc_person', 'cc_rues', 'cc_credit', 'cc_list', 'cc_about' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/commune_culture.php'; try { json_response(cc_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🎬📜🛡️🏷️🍲 Le village dans la culture (lib/commune_culture.php) : données livrées + en ligne à la demande, gardé
         'l9b_person', 'l9b_place', 'l9b_these', 'l9b_langues', 'l9b_about' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/lot9_monde_coutumes.php'; try { json_response(l9b_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🌍 Monde et coutumes (lot 9) : contexte d'une fiche, 🎓 thèse (Sudoc, theses.fr) et 🌐 noms en toutes langues (Wikidata), en ligne et gardés
@@ -1369,6 +1369,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-tout-chercher', // 🔎 Tout chercher : recherches enregistrées (déjà dans SITE_DEFAULT_KEYS)
         'genealogie-fiches-ouvertes', // 👁 historique des fiches ouvertes : noté ou pas (app-tout-chercher-vues.js)
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
+        'genealogie-paniers-liens', // 🔗 Paniers : les champs du formulaire « Coller un lien » (app-paniers-liens.js)
         'genealogie-polices-favorites', // 🔤 ★ les polices favorites (app-fonts.js)
         'genealogie-jeux-memory-records', // 🏆 meilleurs scores du Memory (app-jeu-memory.js, trésor « 🗺️ Le mémory des lieux »)
         'genealogie-jeux-quel-jeu', // 🎲 « Quel jeu ce soir ? » (heritage-idees36-c2.js)
@@ -8882,7 +8883,7 @@ function import_zip_package_into_db(PDO $pdo, string $zipPath): array
             $za = new ZipArchive();
             $za->open($zipPath);
             import_zip_guard($za, $tmpDir);
-            $za->extractTo($tmpDir);
+            import_zip_extract($za, $tmpDir);
             $za->close();
             $found = null;
             foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmpDir, FilesystemIterator::SKIP_DOTS)) as $f) {
@@ -8896,6 +8897,27 @@ function import_zip_package_into_db(PDO $pdo, string $zipPath): array
     if ($hasGed) { return import_gedzip_into_db($pdo, $zipPath); }
     if ($hasDatabase) { return import_mftpkg_into_db($pdo, $zipPath); }
     throw new RuntimeException("Format d'archive non reconnu : ni fichier GEDCOM (.ged), ni base MacFamilyTree ('database'), ni fichier Hérédis (.heredis) dans le paquet.");
+}
+
+/**
+ * Ouvre une archive reçue dans $dest, fichier par fichier, sans jamais écrire plus que la taille annoncée par l'archive
+ * (ZipArchive::extractTo écrit tout ce qui sort, même si l'en-tête ment : 300 Mo pour « 1 000 octets »). Appeler après
+ * import_zip_guard (chemins « ../ », absolus, taille totale annoncée déjà vérifiés).
+ */
+function import_zip_extract(ZipArchive $za, string $dest): void
+{
+    for ($i = 0; $i < $za->numFiles; $i++) {
+        $st = $za->statIndex($i); if (!$st) { continue; }
+        $name = trim((string) preg_replace('#(^|/)\.(?=/|$)#', '', str_replace('\\', '/', (string) $st['name'])), '/'); // « ./a.ged » → « a.ged »
+        if ($name === '' || str_contains($name, "\0") || preg_match('#(^|/)\.\.(/|$)#', $name)) { continue; }
+        $target = $dest . '/' . $name;
+        if (str_ends_with((string) $st['name'], '/')) { if (!is_dir($target)) { @mkdir($target, 0700, true); } continue; }
+        if (!is_dir(dirname($target)) && !@mkdir(dirname($target), 0700, true) && !is_dir(dirname($target))) { throw new RuntimeException('Impossible d’ouvrir l’archive (dossier temporaire).'); }
+        $in = $za->getStream((string) $st['name']); $out = @fopen($target, 'wb'); // dossier temporaire neuf : aucun lien n'y est créé
+        $copied = ($in && $out) ? backup_bounded_copy($in, $out, (int) ($st['size'] ?? 0)) : false;
+        if ($in) { fclose($in); } if ($out) { fclose($out); }
+        if ($copied === false || $copied > (int) ($st['size'] ?? 0)) { throw new RuntimeException('Cette archive contient un fichier abîmé ou plus gros qu’annoncé (« ' . mb_substr(basename($name), 0, 80) . ' ») : elle n’est pas ouverte.'); }
+    }
 }
 
 /** Avant d'ouvrir une archive reçue (GedZip, Hérédis, MacFamilyTree zippés) : pas de bombe zip ni d'archive démesurée */
@@ -8934,7 +8956,7 @@ function import_gedzip_into_db(PDO $pdo, string $zipPath): array
             throw new RuntimeException("Impossible d'ouvrir l'archive GedZip (format inattendu)");
         }
         import_zip_guard($za, $tmpDir);
-            $za->extractTo($tmpDir);
+            import_zip_extract($za, $tmpDir);
         $za->close();
 
         $gedPath = null;
@@ -8975,7 +8997,7 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
                 throw new RuntimeException("Impossible d'ouvrir le paquet .mftpkg (format inattendu)");
             }
             import_zip_guard($za, $tmpDir);
-            $za->extractTo($tmpDir);
+            import_zip_extract($za, $tmpDir);
             $za->close();
         }
 
@@ -9485,7 +9507,7 @@ function save_event_type(PDO $pdo, array $data): array
         $label = array_key_exists('label', $data) ? safe_text($data['label']) : $existing['label'];
         if ($label === '') throw new RuntimeException('Le nom du type est obligatoire');
         $scope = array_key_exists('scope', $data) ? (($data['scope'] ?? 'person') === 'family' ? 'family' : 'person') : $existing['scope'];
-        $color = array_key_exists('color', $data) ? safe_text($data['color']) : $existing['color'];
+        $color = array_key_exists('color', $data) ? normalize_label_color(safe_text($data['color'])) : $existing['color']; // 🔒 une couleur #rrggbb, rien d'autre (elle part dans un style="")
         $icon = array_key_exists('icon', $data) ? safe_text($data['icon']) : $existing['icon'];
         $isArtistic = array_key_exists('is_artistic', $data) ? (int)(bool)$data['is_artistic'] : (int)$existing['is_artistic'];
         $customFields = array_key_exists('custom_fields', $data) ? $parseCustomFields($data['custom_fields']) : (string)$existing['custom_fields'];
@@ -9499,7 +9521,7 @@ function save_event_type(PDO $pdo, array $data): array
         $label = safe_text($data['label'] ?? '');
         if ($label === '') throw new RuntimeException('Le nom du type est obligatoire');
         $scope = ($data['scope'] ?? 'person') === 'family' ? 'family' : 'person';
-        $color = safe_text($data['color'] ?? '#0066cc');
+        $color = normalize_label_color(safe_text($data['color'] ?? '#0066cc'));
         $icon = safe_text($data['icon'] ?? 'diamond');
         $isArtistic = (int)(bool)($data['is_artistic'] ?? 0);
         $customFields = $isArtistic ? $parseCustomFields($data['custom_fields'] ?? '') : '';
@@ -14024,7 +14046,7 @@ function add_event_type(PDO $pdo,array $data): array
 {
     $label=safe_text($data['label']??'');if($label==='')throw new RuntimeException('Le nom du type est obligatoire');
     $scope=($data['scope']??'person')==='family'?'family':'person';$slug=slug_local($label).'-'.bin2hex(random_bytes(3));
-    $stmt=$pdo->prepare('INSERT INTO event_types(scope,slug,label,icon,color,is_custom) VALUES(?,?,?,?,?,1)');$stmt->execute([$scope,$slug,$label,safe_text($data['icon']??'diamond'),safe_text($data['color']??'#0066cc')]);
+    $stmt=$pdo->prepare('INSERT INTO event_types(scope,slug,label,icon,color,is_custom) VALUES(?,?,?,?,?,1)');$stmt->execute([$scope,$slug,$label,safe_text($data['icon']??'diamond'),normalize_label_color(safe_text($data['color']??'#0066cc'))]);
     return ['id'=>(int)$pdo->lastInsertId(),'label'=>$label,'scope'=>$scope];
 }
 

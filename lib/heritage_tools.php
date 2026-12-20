@@ -48,7 +48,8 @@ function kiosk_path(): string { return DATA_DIR . '/consultation.json'; }
 const PRIVATE_EVENT_EXPORT_ACTIONS = ['export_gedcom', 'gedcom_rapport_export', 'export_json', 'export_plus', 'export_csv', 'export_csv_global', 'export_family_book', 'sources_export', // ⤓ RIS / BibTeX : pas une source jointe seulement à un événement confidentiel
     'export_research_report', 'museum_export', 'export_my_list', 'compl_export', 'family_share_preview', 'family_share_export',
     'website_preview', 'website_export', 'website_export_check', 'website_render', 'website_map_points', 'website_publish',
-    'website_live', 'website_php_run', 'layout_family_data', 'layout_tree_data']; // 📐 la mise en page : un livre qui s'imprime et s'exporte
+    'website_live', 'website_php_run', 'layout_family_data', 'layout_tree_data', // 📐 la mise en page : un livre qui s'imprime et s'exporte
+    'layout_index_terms', 'layout_captions']; // 📐 ses index (lieux, métiers : jamais le titre ou le lieu d'un événement confidentiel) et les légendes des photos
 
 /** La requête doit-elle se faire sans les événements confidentiels ? Les exports pour d'autres toujours ; tout ce qui se lit en consultation. */
 function private_events_hidden_for(string $action, bool $isWrite): bool
@@ -166,6 +167,7 @@ function kiosk_enter(array $data): array
     if (file_put_contents(kiosk_path(), json_encode(['hash' => password_hash($password, PASSWORD_DEFAULT), 'since' => date('c')])) === false) {
         throw new RuntimeException('Impossible d’activer le mode consultation (dossier des données en lecture seule ?).');
     }
+    @unlink(DATA_DIR . '/consultation-essais.json'); // un nouveau mot de passe : le compteur d'essais repart de zéro
     return kiosk_state();
 }
 
@@ -173,9 +175,25 @@ function kiosk_exit(array $data): never
 {
     $raw = is_file(kiosk_path()) ? json_decode((string) file_get_contents(kiosk_path()), true) : null;
     if (!is_array($raw) || empty($raw['hash'])) { json_response(['ok' => true, 'on' => false]); }
-    usleep(400000); // freine les essais au hasard
-    if (!password_verify((string) ($data['password'] ?? ''), (string) $raw['hash'])) { json_response(['error' => 'Mot de passe incorrect.'], 403); }
+    // 🛡 essais freinés comme le mot de passe de la généalogie (glock_try, lib/verrou.php) : un seul à la fois, puis 1, 2, 4… 60 s
+    // d'attente après chaque échec, compteur gardé sur le disque (avant : 400 ms seulement, ≈ 6 essais / s en parallèle)
+    $f = DATA_DIR . '/consultation-essais.json';
+    $fh = @fopen($f, 'c+');
+    if ($fh === false) { json_response(['error' => 'Impossible de vérifier le mot de passe (dossier des données en lecture seule ?).'], 500); }
+    $wait = static function (int $s): never { header('Retry-After: ' . $s); json_response(['error' => i18n_t('Patiente {n} s avant de réessayer.', ['n' => $s]), 'wait' => $s, 'kiosk' => true], 429); };
+    if (!flock($fh, LOCK_EX | LOCK_NB)) { fclose($fh); $wait(1); }
+    $t = json_decode((string) stream_get_contents($fh), true);
+    $fails = max(0, (int) ($t['fails'] ?? 0)); $next = (float) ($t['next'] ?? 0);
+    if (microtime(true) < $next) { flock($fh, LOCK_UN); fclose($fh); $wait(max(1, (int) ceil($next - microtime(true)))); }
+    usleep(400000);
+    $ok = password_verify((string) ($data['password'] ?? ''), (string) $raw['hash']);
+    $fails = $ok ? 0 : $fails + 1;
+    ftruncate($fh, 0); rewind($fh);
+    fwrite($fh, json_encode(['fails' => $fails, 'next' => $ok ? 0 : microtime(true) + min(60, 2 ** min(10, $fails - 1))]));
+    fflush($fh); flock($fh, LOCK_UN); fclose($fh);
+    if (!$ok) { json_response(['error' => 'Mot de passe incorrect.'], 403); }
     @unlink(kiosk_path());
+    @unlink($f);
     json_response(['ok' => true, 'on' => false]);
 }
 

@@ -1458,7 +1458,7 @@
     function dateEventHtml(event){
         const people=(event.participants||[]).map(person=>`<button class="table-link" data-open-person="${person.id}">${escapeHtml(person.name||'Personne sans nom')}</button>`).join('<span class="date-person-separator"> + </span>')||'<span>Personne non rattachée</span>';
         const place=placeDisplay(event);
-        return `<article class="date-result" data-rk-row="${Number(event.id)}"><span class="event-icon" style="--event-color:${escapeHtml(event.color||'#0066cc')}">${typeGlyph(event.icon,event.gedcom_tag)}</span><div><span class="eyebrow">${escapeHtml(event.date_text||event.year||'Date inconnue')}</span><h3>${escapeHtml(event.type)}</h3><div class="date-people">${people}</div>${place?`<p>${escapeHtml(place)}</p>`:''}</div></article>`;
+        return `<article class="date-result" data-rk-row="${Number(event.id)}"><span class="event-icon" style="--event-color:${escapeHtml(/^#[0-9a-f]{6}$/i.test(String(event.color||''))?event.color:'#0066cc')}">${typeGlyph(event.icon,event.gedcom_tag)}</span><div><span class="eyebrow">${escapeHtml(event.date_text||event.year||'Date inconnue')}</span><h3>${escapeHtml(event.type)}</h3><div class="date-people">${people}</div>${place?`<p>${escapeHtml(place)}</p>`:''}</div></article>`;
     }
 
     // --- Recherche par proximité géographique et temporelle : « qui d'autre était dans cette commune à cette date ? » ---

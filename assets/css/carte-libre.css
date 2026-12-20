@@ -134,6 +134,9 @@ dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
 @media (pointer: coarse) { .cl-ud { display: inline-flex; } }
 
 /* thème sombre : l'interface suit ; la carte garde les couleurs de son style */
+/* le tour de la carte (.cl-canvas) et les cases suivent --paper : un thème sombre peut le laisser clair (un « Mes thèmes » sombre sans fond des panneaux,
+   le seul data-theme="dark" des essais) → fond sombre de l'app (app.css), sauf en contraste élevé (access.css). Le papier de la carte, lui, vient de son style. */
+:root[data-theme="dark"]:not(.a11y-contrast) .cl-tool { --paper: #1a1a1a; }
 :root[data-theme="dark"] .cl-presets button { border-color: #666; }
 :root[data-theme="dark"] .cl-sw > button { border-color: #666; }
 :root[data-theme="dark"] .cl-tb { border-color: #666; }

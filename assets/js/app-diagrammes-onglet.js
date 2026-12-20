@@ -24,6 +24,12 @@
  *  « Diagrammes, infographies et cartes » (app-premier.js). En consultation, il ramène à la liste.
  *  API : LCNDA_EXT.diagrammesOnglet = {on, setOn, open, edit, create, trash, restore, render, sidebar, hash, refresh, saved, prefs, current}
  *  Essai : tests/test-onglet-diagrammes.js
+ *  📁 Dossiers et sous-dossiers (maquette VALIDÉE docs/design/diagrammes-dossiers.html) : 12 niveaux, 500 dossiers (app-side-folders.js) ;
+ *  dans un dossier : fil d'Ariane cliquable, les sous-dossiers AVANT les diagrammes (▦ vignettes ou ≡ lignes « Dossier » + « Contenu »,
+ *  le tri vaut pour les deux), « ＋ Nouveau dossier ici », « ＋ Nouveau diagramme ici » ; glisser un diagramme ou un dossier sur un
+ *  dossier (vignette, ligne, colonne, fil d'Ariane) avec ↶ ; ⋯ d'un dossier : renommer, 🎨 couleur (UI.colorField), déplacer, sous-dossier,
+ *  supprimer (le contenu remonte). « Tous » : réglage tousFolders ('first' conseillé | 'no') et une colonne « Dossier » en liste.
+ *  Essai : tests/test-diagrammes-dossiers.js
  *  ⚙ La barre du haut d'un diagramme ouvert : clé « diagramme » (app-barres.js : « ⚙ Réorganiser cette barre… » dans ⋯, une ligne, le reste dans ⋯).
  */
 (() => {
@@ -39,6 +45,7 @@
     const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const nf = n => Number(n || 0).toLocaleString('fr-FR');
     const kiosk = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly');
+    const fro = () => kiosk() || !!window.LCNDA_GUEST; // 📁 les dossiers : en consultation et pour un invité, on ouvre, on ne range rien
     const readLS = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } };
     const writeLS = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, String(v)); } catch (_) {} };
     const readJ = (k, d) => { try { const v = JSON.parse(readLS(k, 'null')); return v ?? d; } catch (_) { return d; } };
@@ -73,13 +80,14 @@
     }
 
     /* ═════════════ réglages de l'onglet (un seul réglage, qui suit la base) ═════════════ */
-    const DEF = {view: 'grid', start: 'all', folder: 'open', thumbs: true, ask: false, graphs: false, groups: [], hidden: [], trashFolder: {}};
+    const DEF = {view: 'grid', start: 'all', folder: 'open', thumbs: true, ask: false, graphs: false, groups: [], hidden: [], trashFolder: {}, tousFolders: 'first'};
     function prefs() {
         const p = readJ(K_SET, {}) || {}, o = {...DEF};
         if (['grid', 'list'].includes(p.view)) o.view = p.view;
         if (['all', 'recent', 'last'].includes(p.start)) o.start = p.start;
         if (typeof p.folder === 'string' && (p.folder === 'open' || p.folder === '' || /^f_[a-z0-9]{1,16}$/.test(p.folder))) o.folder = p.folder;
         ['thumbs', 'ask', 'graphs'].forEach(k => { if (typeof p[k] === 'boolean') o[k] = p[k]; });
+        if (['first', 'no'].includes(p.tousFolders)) o.tousFolders = p.tousFolders; // 📁 « Tous » : les dossiers en premier (conseillé) ou non
         const ids = GROUPS.map(g => g[0]);
         o.groups = Array.isArray(p.groups) ? p.groups.filter((x, i, a) => ids.includes(x) && a.indexOf(x) === i) : [];
         o.hidden = Array.isArray(p.hidden) ? p.hidden.filter(x => ids.includes(x)) : [];
@@ -117,6 +125,12 @@
     const fChildren = (data, parent) => data.folders.filter(f => (f.parent || null) === (parent || null));
     const fDepth = (data, id) => { let n = 0, f = data.folders.find(x => x.id === id); while (f) { n++; f = f.parent ? data.folders.find(x => x.id === f.parent) : null; } return n; };
     const fInside = (data, id, anc) => { let f = data.folders.find(x => x.id === id); while (f) { if (f.id === anc) return true; f = f.parent ? data.folders.find(x => x.id === f.parent) : null; } return false; };
+    const fLim = () => SF()?.limits?.('diagram') || {depth: SF()?.MAX_DEPTH || 3, folders: SF()?.MAX_FOLDERS || 200};
+    const FCOLOR = /^#[0-9a-f]{6}$/i;
+    let hereFolder = ''; // « ＋ Nouveau diagramme ici » : le dossier de la page, quel que soit le « Dossier par défaut »
+    const memClosed = new Set(); // en consultation : les dossiers repliés de la colonne, pour cette visite seulement
+    /** l'icône d'un dossier : 📁, ou un petit dossier teinté de sa couleur */
+    const fIcon = f => (f && FCOLOR.test(f.color || '') ? `<span class="dgo-fsm" style="--dgo-fc:${f.color}" aria-hidden="true"></span>` : '<span aria-hidden="true">📁</span>');
     const fPath = id => { const d = fdata(), out = []; let f = d.folders.find(x => x.id === id); while (f) { out.unshift(f); f = f.parent ? d.folders.find(x => x.id === f.parent) : null; } return out; };
     const when = s => { if (!s) return ''; const t = Date.parse(String(s).replace(' ', 'T') + (/Z|[+-]\d\d:?\d\d$/.test(s) ? '' : 'Z')); if (!Number.isFinite(t)) return ''; return UI().when ? UI().when(new Date(t).toISOString()) : new Date(t).toLocaleDateString('fr-FR'); };
     const time = s => { const t = Date.parse(String(s || '').replace(' ', 'T') + 'Z'); return Number.isFinite(t) ? t : 0; };
@@ -171,6 +185,8 @@
         if (kiosk() && (r.view === 'new' || r.view === 'create' || r.view === 'trash')) r = {view: 'home', nav: 'all', id: 0, door: 'ask', model: -1};
         if (r.view !== 'home') { S.multi = false; S.sel.clear(); }
         if (r.view === 'home' && r.nav !== cur.nav) S.sel.clear();
+        if (r.view === 'home') hereFolder = '';
+        if (r.view === 'home' && /^f_/.test(r.nav || '')) openPath(r.nav); // la colonne suit : le dossier ouvert et ses parents se déplient
         cur = {...cur, ...r};
     }
     if (/^#diagrammes(\/|$)/.test(location.hash)) hash(); // un lien direct, au démarrage
@@ -245,7 +261,7 @@
             if (nav === 'rec' && !recents().includes(d)) return false;
             if (nav === 'live' && !isLive(d)) return false; if (nav === 'frozen' && isLive(d)) return false;
             if (nav === 'nofold' && data.of[String(d.id)]) return false;
-            if (/^f_/.test(nav) && !inFold(d, nav)) return false;
+            if (/^f_/.test(nav) && !((q || nF()) ? inFold(d, nav) : data.of[String(d.id)] === nav)) return false;
             if (S.F.type.size && !S.F.type.has(kindOf(d)?.group || '')) return false;
             if (S.F.src.size && !S.F.src.has(srcOf(d))) return false;
             if (S.F.st.size && !S.F.st.has(isLive(d) ? 'live' : 'frozen')) return false;
@@ -259,6 +275,41 @@
         else if (S.sort === 'type') l.sort((a, b) => String(kindOf(a)?.label || '').localeCompare(String(kindOf(b)?.label || ''), 'fr') || time(b.updated_at) - time(a.updated_at));
         else l.sort((a, b) => time(b.updated_at) - time(a.updated_at) || b.id - a.id);
         return l;
+    }
+    /* ═════════════ 📁 les dossiers dans la page (maquette docs/design/diagrammes-dossiers.html) ═════════════ */
+    /** pour chaque dossier : n diagrammes (avec ses sous-dossiers), m sous-dossiers, t la dernière modification dedans */
+    function fStats() {
+        const data = fdata(), direct = new Map(), kids = new Map(), memo = new Map();
+        dlist.forEach(d => { const f = data.of[String(d.id)]; if (f) { if (!direct.has(f)) direct.set(f, []); direct.get(f).push(d); } });
+        data.folders.forEach(f => { const k = f.parent || ''; if (!kids.has(k)) kids.set(k, []); kids.get(k).push(f); });
+        const st = id => {
+            if (memo.has(id)) return memo.get(id);
+            memo.set(id, {n: 0, m: 0, t: 0});
+            const mine = direct.get(id) || [], ks = kids.get(id) || [];
+            let n = mine.length, t = mine.reduce((a, d) => Math.max(a, time(d.updated_at)), 0);
+            ks.forEach(k => { const s = st(k.id); n += s.n; t = Math.max(t, s.t); });
+            const r = {n, m: ks.length, t}; memo.set(id, r); return r;
+        };
+        return st;
+    }
+    /** les dossiers à montrer avant les diagrammes : les sous-dossiers du dossier ouvert ; dans « Tous » ceux du premier niveau (réglage) */
+    function shownFolders(stat) {
+        const nav = cur.nav, data = fdata(), q = fold(S.q.trim());
+        if (nF()) return [];
+        let l = /^f_/.test(nav) ? fChildren(data, nav) : nav === 'all' && prefs().tousFolders === 'first' ? fChildren(data, null) : [];
+        if (q) l = l.filter(f => fold(f.name).includes(q));
+        const byName = (a, b) => a.name.localeCompare(b.name, 'fr');
+        if (S.sort === 'recent') l = [...l].sort((a, b) => stat(b.id).t - stat(a.id).t || byName(a, b)); else l = [...l].sort(byName);
+        return l;
+    }
+    const fContent = s => `${plural(s.n, 'diagramme', 'diagrammes')}${s.m ? ' · ' + plural(s.m, 'dossier', 'dossiers') : ''}`;
+    const fWhen = s => (s.t ? when(new Date(s.t).toISOString().slice(0, 19).replace('T', ' ')) : '—');
+    function folderTile(f, stat) {
+        const ro = fro(), s = stat(f.id), c = FCOLOR.test(f.color || '') ? f.color : '';
+        // (une <div>, pas un <article> : ce n'est pas un bloc de page que ⚙︎ « Disposition des blocs » (ui-page-blocs.js) viendrait coiffer de son ⋯)
+        return `<div class="dgo-ftile" data-dgo-ftile="${esc(f.id)}" data-dgo-drop="${esc(f.id)}"${ro ? '' : ` draggable="true" data-dgo-fdrag="${esc(f.id)}"`}>
+            <button type="button" class="dgo-fopen" data-dgo-fopen="${esc(f.id)}"><span class="dgo-fshape"${c ? ` style="--dgo-fc:${c}"` : ''} aria-hidden="true"></span><b class="dgo-fname">${esc(f.name)}</b><small class="dgo-fcount">${esc(fContent(s))}</small></button>
+            ${ro ? '' : `<button type="button" class="ib dgo-fmore2" data-dgo-fmore="${esc(f.id)}" aria-haspopup="menu" aria-label="${esc(T('Le dossier « {f} »', {f: f.name}))}">⋯</button>`}</div>`;
     }
     const usedHtml = d => ((d.links || []).length ? `${esc(T('Utilisé dans :'))} ${d.links.map(x => `<a href="#" data-dgo-golink="${esc(x.type)}:${Number(x.id)}:${Number(x.inv) || 0}">${LINK_IC[x.type] || '🔗'} ${esc(x.name)}</a>`).join(', ')}` : esc(T('Posé nulle part')));
     const stateBadge = d => (isLive(d) ? `<span class="ui-badge is-green">🔄 ${esc(T('À jour'))}</span>` : `<span class="ui-badge is-grey">📌 ${esc(T('Figé'))}</span>`);
@@ -276,14 +327,19 @@
                 <span class="dgo-used">${usedHtml(d)}</span>
                 <button type="button" class="ib dgo-more" data-dgo-more="${d.id}" aria-haspopup="menu" aria-label="${esc(T('Plus d’actions pour « {n} »', {n: d.name}))}">⋯</button></div></article>`;
     }
-    function listHtml(l) {
-        const ro = kiosk();
-        return `<div class="tw"><table class="data-table dgo-lt"><thead><tr>${S.multi ? `<th><span class="sr">${esc(T('Choisir'))}</span></th>` : ''}<th><span class="sr">${esc(T('Favori'))}</span>⭐</th><th>${esc(T('Nom'))}</th><th>${esc(T('Type'))}</th><th>${esc(T('Source'))}</th><th>${esc(T('État'))}</th><th>${esc(T('Utilisé dans'))}</th><th>${esc(T('Modifié'))}</th><th><span class="sr">${esc(T('Actions'))}</span></th></tr></thead><tbody>
-            ${l.map(d => d.graph ? `<tr data-dgo-card="${esc(d.id)}">${S.multi ? '<td></td>' : ''}<td></td><td><button type="button" class="dgo-nm" data-dgo-graph="${esc(d.gid)}">${esc(d.icon)} ${esc(d.name)}</button></td><td>📈 ${esc(T('Graphique'))}</td><td colspan="5"></td></tr>`
+    function listHtml(l, fl = [], stat = null) {
+        const ro = kiosk(), fr = fro(), withF = cur.nav === 'all', withC = fl.length > 0 || /^f_/.test(cur.nav);
+        const fcell = d => { if (!withF) return ''; const f = d.graph ? null : fById(folderOf(d)); return `<td class="dgo-fcol">${f ? `<button type="button" class="dgo-nm dgo-fin" data-dgo-fopen="${esc(f.id)}">${fIcon(f)} ${esc(f.name)}</button>` : '<span class="muted">—</span>'}</td>`; };
+        const ccell = () => (withC ? '<td class="muted">—</td>' : '');
+        const frow = f => { const s = stat(f.id); return `<tr class="dgo-frow2" data-dgo-frow="${esc(f.id)}" data-dgo-drop="${esc(f.id)}"${fr ? '' : ` draggable="true" data-dgo-fdrag="${esc(f.id)}"`}>${S.multi ? '<td></td>' : ''}<td></td>
+                <td><button type="button" class="dgo-nm" data-dgo-fopen="${esc(f.id)}">${fIcon(f)} ${esc(f.name)}</button></td>${withF ? '<td></td>' : ''}<td>📁 ${esc(T('Dossier'))}</td><td>${esc(fContent(s))}</td><td colspan="3"></td><td>${esc(fWhen(s))}</td>
+                <td>${fr ? '' : `<button type="button" class="ib" data-dgo-fmore="${esc(f.id)}" aria-haspopup="menu" aria-label="${esc(T('Le dossier « {f} »', {f: f.name}))}">⋯</button>`}</td></tr>`; };
+        return `<div class="tw"><table class="data-table dgo-lt"><thead><tr>${S.multi ? `<th><span class="sr">${esc(T('Choisir'))}</span></th>` : ''}<th><span class="sr">${esc(T('Favori'))}</span>⭐</th><th>${esc(T('Nom'))}</th>${withF ? `<th>${esc(T('Dossier'))}</th>` : ''}<th>${esc(T('Type'))}</th>${withC ? `<th>${esc(T('Contenu'))}</th>` : ''}<th>${esc(T('Source'))}</th><th>${esc(T('État'))}</th><th>${esc(T('Utilisé dans'))}</th><th>${esc(T('Modifié'))}</th><th><span class="sr">${esc(T('Actions'))}</span></th></tr></thead><tbody>
+            ${fl.map(frow).join('')}${l.map(d => d.graph ? `<tr data-dgo-card="${esc(d.id)}">${S.multi ? '<td></td>' : ''}<td></td><td><button type="button" class="dgo-nm" data-dgo-graph="${esc(d.gid)}">${esc(d.icon)} ${esc(d.name)}</button></td>${fcell(d)}<td>📈 ${esc(T('Graphique'))}</td>${ccell()}<td colspan="5"></td></tr>`
                 : `<tr data-dgo-card="${d.id}" class="${S.sel.has(d.id) ? 'is-sel' : ''}" ${ro ? '' : 'draggable="true"'}>${S.multi ? `<td><input type="checkbox" data-dgo-ck="${d.id}" ${S.sel.has(d.id) ? 'checked' : ''} aria-label="${esc(T('Choisir « {n} »', {n: d.name}))}"></td>` : ''}
                 <td><button type="button" class="dgo-st${Number(d.favorite) ? ' on' : ''}" data-dgo-star="${d.id}" ${ro ? 'disabled' : ''} aria-pressed="${!!Number(d.favorite)}" aria-label="${esc(Number(d.favorite) ? T('Retirer des favoris') : T('Mettre dans les favoris'))}">${Number(d.favorite) ? '★' : '☆'}</button></td>
-                <td>${prefs().thumbs ? `<span class="dgo-mini">${thumbHtml(d, true)}</span>` : ''}<button type="button" class="dgo-nm" data-dgo-open="${d.id}">${esc(d.name)}</button></td>
-                <td>${esc(icon(d))} ${esc(T(kindOf(d)?.label || d.kind))}</td><td>${esc(T(SRC[srcOf(d)]))}</td><td>${stateBadge(d)}</td><td class="dgo-used">${usedHtml(d)}</td><td>${when(d.updated_at)}</td>
+                <td>${prefs().thumbs ? `<span class="dgo-mini">${thumbHtml(d, true)}</span>` : ''}<button type="button" class="dgo-nm" data-dgo-open="${d.id}">${esc(d.name)}</button></td>${fcell(d)}
+                <td>${esc(icon(d))} ${esc(T(kindOf(d)?.label || d.kind))}</td>${ccell()}<td>${esc(T(SRC[srcOf(d)]))}</td><td>${stateBadge(d)}</td><td class="dgo-used">${usedHtml(d)}</td><td>${when(d.updated_at)}</td>
                 <td><button type="button" class="ib" data-dgo-more="${d.id}" aria-haspopup="menu" aria-label="${esc(T('Plus d’actions pour « {n} »', {n: d.name}))}">⋯</button></td></tr>`).join('')}</tbody></table></div>`;
     }
     const chip = (key, v, label) => { const onv = key === 'who' ? S.F.who === v : S.F[key].has(v); return `<button type="button" class="dgo-k" data-dgo-f="${key}" data-v="${esc(v)}" aria-pressed="${onv}">${esc(label)}</button>`; };
@@ -302,7 +358,7 @@
         S.F.use.forEach(v => out.push(['use', v, T(USE[v])])); if (S.F.who) out.push(['who', S.F.who, '👤 ' + (people.get(S.F.who) || S.F.who)]);
         return out.length ? `<div class="ld-chips dgo-on">${out.map(([k, v, l]) => `<button type="button" class="ui-listbar-chip" data-dgo-f="${k}" data-v="${esc(v)}">${esc(l)} <span aria-hidden="true">×</span><span class="sr">${esc(T('Retirer'))}</span></button>`).join('')}<button type="button" class="link-button" data-dgo-fclear>${esc(T('Tout effacer'))}</button></div>` : '';
     };
-    const crumbHtml = parts => `<nav class="dgo-crumb eyebrow" aria-label="${esc(T('Fil d’Ariane'))}"><a href="#diagrammes" data-dgo-nav="all">${esc(T('Diagrammes'))}</a>${parts.map(([lab, nav]) => ` <i aria-hidden="true">›</i> ${nav ? `<a href="${esc(hashFor({view: 'home', nav}))}" data-dgo-nav="${esc(nav)}">${esc(lab)}</a>` : `<span>${esc(lab)}</span>`}`).join('')}</nav>`;
+    const crumbHtml = (parts, drop = false) => `<nav class="dgo-crumb eyebrow" aria-label="${esc(T('Fil d’Ariane'))}"><a href="#diagrammes" data-dgo-nav="all"${drop ? ' data-dgo-drop=""' : ''}>${esc(T('Diagrammes'))}</a>${parts.map(([lab, nav]) => ` <i aria-hidden="true">›</i> ${nav ? `<a href="${esc(hashFor({view: 'home', nav}))}" data-dgo-nav="${esc(nav)}"${drop && /^f_/.test(nav) ? ` data-dgo-drop="${esc(nav)}"` : ''}>${esc(lab)}</a>` : `<span aria-current="page">${esc(lab)}</span>`}`).join('')}</nav>`;
     const navTitle = nav => {
         if (/^f_/.test(nav)) return ['📁', fById(nav)?.name || T('Dossier')];
         return {all: ['🗂', T('Tous mes diagrammes')], fav: ['⭐', T('Favoris')], rec: ['🕘', T('Récents')], live: ['🔄', T('À jour')], frozen: ['📌', T('Figés')], nofold: ['··', T('Sans dossier')]}[nav] || ['🗂', T('Tous mes diagrammes')];
@@ -312,22 +368,25 @@
     /* ═════════════ l'accueil « Tous mes diagrammes » (et les dossiers, favoris, récents, à jour, figés) ═════════════ */
     function renderHome(ws) {
         const nav = cur.nav, [ic, title] = navTitle(nav), l = shown(), ro = kiosk(), p = prefs(), isF = /^f_/.test(nav);
-        const crumb = nav === 'all' ? [[T('Tous')]] : isF ? fPath(nav).map((f, i, a) => [f.name, i < a.length - 1 ? f.id : '']) : [[title]];
+        const crumb = nav === 'all' ? [[T('Tous')]] : isF ? fPath(nav).map((f, i, a) => ['📁 ' + f.name, i < a.length - 1 ? f.id : '']) : [[title]];
+        const stat = fStats(), fl = nav === 'rec' ? [] : shownFolders(stat);
         const intro = {all: T('Tous tes diagrammes, du plus récent au plus ancien. Chacun dit d’où viennent ses chiffres et où il est posé.'), live: T('Ils relisent tes données à chaque affichage.'), frozen: T('Leurs chiffres ne bougent plus : ceux du jour où ils ont été figés.'), fav: T('Ceux que tu ouvres souvent : clique ☆ sur un diagramme.'), rec: T('Les derniers que tu as ouverts.')}[nav] || (isF ? T('Un dossier. Glisse un diagramme ici, ou « 📁 Déplacer » dans son ⋯.') : '');
-        ws.innerHTML = `<section class="page dgo-page" data-dgo-page="home"><header class="page-header"><div>${crumbHtml(crumb)}<h2><span class="ph-ico" aria-hidden="true">${esc(ic)}</span>${esc(title)}</h2>${intro ? `<p>${esc(intro)}</p>` : ''}</div>
-            <div class="page-actions">${ro ? '' : `<button type="button" class="button" data-dgo-new>＋ ${esc(T('Nouveau diagramme'))}</button>`}${isF && !ro ? `<button type="button" class="button secondary icon" data-dgo-fmore="${esc(nav)}" aria-label="${esc(T('Le dossier'))}" aria-haspopup="menu">⋯</button>` : ''}<button type="button" class="button secondary icon" data-dgo-settings aria-label="${esc(T('Réglages de l’onglet'))}" title="${esc(T('Réglages de l’onglet'))}">⚙</button></div></header>
+        const fc = isF && FCOLOR.test(fById(nav)?.color || '') ? fById(nav).color : '';
+        const fgrid = fl.length && p.view === 'grid' ? `<h3 class="dgo-sech">${esc(isF ? T('Sous-dossiers') : T('Dossiers'))}</h3><div class="dgo-fgrid" data-dgo-flist>${fl.map(f => folderTile(f, stat)).join('')}</div>${l.length ? `<h3 class="dgo-sech">${esc(T('Diagrammes'))}</h3>` : ''}` : '';
+        ws.innerHTML = `<section class="page dgo-page${isF ? ' dgo-infolder' : ''}" data-dgo-page="home"><header class="page-header"><div>${crumbHtml(crumb, isF && !fro())}<h2>${isF ? `<span class="ph-ico dgo-fh" aria-hidden="true">${fc ? `<span class="dgo-fsm is-big" style="--dgo-fc:${fc}"></span>` : '📁'}</span>` : `<span class="ph-ico" aria-hidden="true">${esc(ic)}</span>`}${esc(title)}</h2>${intro ? `<p>${esc(intro)}</p>` : ''}</div>
+            <div class="page-actions">${ro ? '' : isF ? `${fro() ? '' : `<button type="button" class="button secondary" data-dgo-newhere>＋ ${esc(T('Nouveau dossier ici'))}</button>`}<button type="button" class="button" data-dgo-new data-dgo-here>＋ ${esc(T('Nouveau diagramme ici'))}</button>` : `<button type="button" class="button" data-dgo-new>＋ ${esc(T('Nouveau diagramme'))}</button>`}${isF && !fro() ? `<button type="button" class="button secondary icon" data-dgo-fmore="${esc(nav)}" aria-label="${esc(T('Le dossier'))}" aria-haspopup="menu">⋯</button>` : ''}<button type="button" class="button secondary icon" data-dgo-settings aria-label="${esc(T('Réglages de l’onglet'))}" title="${esc(T('Réglages de l’onglet'))}">⚙</button></div></header>
             ${kioskLine()}
-            <div class="dgo-bar"><span class="ld-count" data-dgo-count>${esc(plural(l.length, 'diagramme', 'diagrammes'))}</span>
+            <div class="dgo-bar"><span class="ld-count" data-dgo-count>${esc(plural(l.length, 'diagramme', 'diagrammes'))}${fl.length ? ` · ${esc(plural(fl.length, 'dossier', 'dossiers'))}` : ''}</span>
                 ${window.LCNDA_UI.segmented({cls: 'sm', label: T('Affichage'), items: [{on: p.view === 'grid', attrs: 'data-dgo-view="grid"', html: `▦ ${esc(T('Vignettes'))}`}, {on: p.view === 'list', attrs: 'data-dgo-view="list"', html: `☰ ${esc(T('Liste'))}`}]})}
                 <span class="dgo-sp"></span>
                 ${nav === 'rec' ? '' : `<label class="sr" for="dgo-sort">${esc(T('Trier'))}</label><select id="dgo-sort" class="ui-select" data-dgo-sort><option value="recent"${S.sort === 'recent' ? ' selected' : ''}>${esc(T('Trier : les plus récents'))}</option><option value="name"${S.sort === 'name' ? ' selected' : ''}>${esc(T('Trier : par nom'))}</option><option value="type"${S.sort === 'type' ? ' selected' : ''}>${esc(T('Trier : par type'))}</option></select>`}
                 <button type="button" class="ui-listbar-btn" data-dgo-fpanel aria-pressed="${S.fpanel || nF() > 0}" aria-expanded="${S.fpanel}">${esc(T('Filtrer'))}${nF() ? ` (${nF()})` : ''} ▾</button>
                 ${ro ? '' : `<button type="button" class="ui-listbar-btn" data-dgo-multi aria-pressed="${S.multi}">☑ ${esc(T('Choisir'))}</button>`}</div>
             ${S.fpanel ? filterPanel() : activeChips()}
-            ${l.length ? (p.view === 'grid' ? `<div class="dgo-grid" data-dgo-list>${l.map(cardHtml).join('')}</div>` : listHtml(l))
+            ${fgrid}${l.length || fl.length ? (p.view === 'grid' ? (l.length ? `<div class="dgo-grid" data-dgo-list>${l.map(cardHtml).join('')}</div>` : `<p class="dgo-hint dgo-nodiag">${esc(T('Aucun diagramme directement dans ce dossier.'))}</p>`) : listHtml(l, fl, stat))
                 // K10 : la grande boîte commune (liste vide : « ＋ Nouveau diagramme » ; filtrée jusqu'à zéro : 🔍 « Tout effacer »)
                 : A().emptyState({icon: nF() ? '🔍' : '📈', text: dlist.length ? T('Aucun diagramme ici.') : T('Pas encore de diagramme.'), hint: nF() ? T('Retire un filtre.') : '',
-                    action: nF() ? {label: T('Tout effacer'), attrs: 'data-dgo-fclear'} : ro ? null : {label: `＋ ${T('Nouveau diagramme')}`, attrs: 'data-dgo-new'}})}
+                    action: nF() ? {label: T('Tout effacer'), attrs: 'data-dgo-fclear'} : ro ? null : isF ? {label: `＋ ${T('Nouveau diagramme ici')}`, attrs: 'data-dgo-new data-dgo-here'} : {label: `＋ ${T('Nouveau diagramme')}`, attrs: 'data-dgo-new'}})}
             ${S.multi ? `<div class="dgo-selbar" role="region" aria-label="${esc(T('Diagrammes choisis'))}"><b data-dgo-seln>${esc(plural(S.sel.size, 'choisi', 'choisis'))}</b><button type="button" class="link-button" data-dgo-selall>${esc(T('Tout choisir'))}</button><span class="dgo-sp"></span>
                 <button type="button" class="button small secondary" data-dgo-bulk="fav" ${S.sel.size ? '' : 'disabled'}>⭐ ${esc(T('Favori'))}</button><button type="button" class="button small secondary" data-dgo-bulk="move" ${S.sel.size ? '' : 'disabled'}>📁 ${esc(T('Déplacer'))}</button><button type="button" class="button small secondary" data-dgo-bulk="exp" ${S.sel.size ? '' : 'disabled'}>⤓ ${esc(T('Exporter'))}</button><button type="button" class="button small secondary" data-dgo-bulk="del" ${S.sel.size ? '' : 'disabled'}>🗑 ${esc(T('Supprimer'))}</button><button type="button" class="button small secondary icon" data-dgo-multi aria-label="${esc(T('Fermer le choix'))}">×</button></div>` : ''}</section>`;
     }
@@ -405,7 +464,7 @@
         UI().menuAt?.(btn, items, {title: T('Les façons de commencer')});
     }
     function folderNote() { const f = defaultFolder(); return `<p class="dgo-where muted">${esc(T('Il sera rangé dans :'))} ${f ? `📁 ${esc(fById(f)?.name || '')}` : esc(T('sans dossier'))} · <button type="button" class="link-button" data-dgo-settings>${esc(T('changer'))}</button></p>`; }
-    const defaultFolder = () => { const p = prefs(); const f = p.folder === 'open' ? (/^f_/.test(cur.nav) ? cur.nav : '') : p.folder; return f && fById(f) ? f : ''; };
+    const defaultFolder = () => { if (hereFolder && fById(hereFolder)) return hereFolder; const p = prefs(); const f = p.folder === 'open' ? (/^f_/.test(cur.nav) ? cur.nav : '') : p.folder; return f && fById(f) ? f : ''; };
     /** un départ choisi (un dessin, une proposition de 💬, un modèle, des données) → l'éditeur, ici */
     function startNew(t) {
         const P = I().presetSpec; if (!t) return;
@@ -435,7 +494,7 @@
         ws.firstElementChild.appendChild(host);
         const rec = await I().openEditor(d ? d.id : null, {...opts, host, crumb: crumb(d ? d.name : (opts.name || '')),
             onBack: () => go({view: 'home'}), onRename: n => { const c = host.querySelector('[data-dg-crumb] span:last-child'); if (c) c.textContent = n; },
-            onCreated: id => { const f = defaultFolder(); if (f && SF()) { const x = fdata(); x.of[String(id)] = f; SF().write('diagram', x); }
+            onCreated: id => { const f = defaultFolder(); hereFolder = ''; if (f && SF()) { const x = fdata(); x.of[String(id)] = f; SF().write('diagram', x); }
                 cur = {...cur, view: 'edit', id}; const h = hashFor(); try { history.replaceState(null, '', location.pathname + location.search + h); } catch (_) {} lastHash = h; writeLS(K_OPEN, id);
                 post('diagram_meta', {ids: [id], opened: 1}).catch(() => {}); }});
         if (token === st.workspaceToken) editor = rec;
@@ -550,7 +609,7 @@
         toast(ids.length > 1 ? T('⭐ {n} dans les favoris', {n: ids.length}) : v ? T('⭐ « {name} » dans les favoris', {name: n}) : T('« {name} » retiré des favoris', {name: n}));
     }
     function moveTo(ids, folder) {
-        if (kiosk() || !SF()) return; ids = ids.map(String);
+        if (fro() || !SF()) return; ids = ids.map(String);
         const f = folder ? fById(folder) : null; if (folder && !f) return;
         const msg = ids.length > 1 ? (f ? T('📁 {n} diagrammes rangés dans « {f} »', {n: ids.length, f: f.name}) : T('{n} diagrammes sortis des dossiers', {n: ids.length})) : (f ? T('📁 « {name} » rangé dans « {f} »', {name: byId(ids[0])?.name || '', f: f.name}) : T('« {name} » sorti des dossiers', {name: byId(ids[0])?.name || ''}));
         fcommit(msg, d => { ids.forEach(id => { if (folder) d.of[id] = folder; else delete d.of[id]; }); });
@@ -562,21 +621,78 @@
         rerender();
     }
     async function askName(o) { if (A().askText) return String(await A().askText(o) || '').trim(); const v = window.prompt(o.title, o.value || ''); return String(v || '').trim(); }
+    const depthErr = () => T('{n} niveaux de dossiers au plus : choisis un dossier moins profond.', {n: fLim().depth});
     async function newFolder(parent = null) {
-        if (kiosk() || !SF()) return; const data = fdata();
-        if (parent && fDepth(data, parent) >= SF().MAX_DEPTH) return toast(T('Trois niveaux de dossiers au plus : choisis un dossier moins profond.'), 'error');
+        if (fro() || !SF()) return; const data = fdata();
+        if (data.folders.length >= fLim().folders) return toast(T('{n} dossiers au plus.', {n: fLim().folders}), 'error');
+        if (parent && fDepth(data, parent) >= fLim().depth) return toast(depthErr(), 'error');
         const name = (await askName({title: T('＋ Nouveau dossier'), message: T('Le nom du dossier, pour ranger tes diagrammes.'), placeholder: T('Ex. Famille MAZAUD'), okLabel: T('Créer le dossier')})).slice(0, 60); if (!name) return;
         const f = {id: 'f_' + Math.random().toString(36).slice(2, 12), name, parent: parent || null};
         fcommit(T('Dossier « {f} » créé', {f: name}), d => { d.folders.push(f); });
         return f.id;
     }
-    async function renameFolder(id) { const f = fById(id); if (!f || kiosk()) return; const name = (await askName({title: T('✎ Renommer le dossier'), value: f.name, okLabel: T('Renommer')})).slice(0, 60); if (!name || name === f.name) return; fcommit(T('Dossier renommé « {f} »', {f: name}), d => { const x = d.folders.find(y => y.id === id); if (x) x.name = name; }); }
+    async function renameFolder(id) { const f = fById(id); if (!f || fro()) return; const name = (await askName({title: T('✎ Renommer le dossier'), value: f.name, okLabel: T('Renommer')})).slice(0, 60); if (!name || name === f.name) return; fcommit(T('Dossier renommé « {f} »', {f: name}), d => { const x = d.folders.find(y => y.id === id); if (x) x.name = name; }); }
     function deleteFolder(id) {
-        const f = fById(id); if (!f || kiosk()) return;
-        fcommit(T('Dossier « {f} » supprimé : ses diagrammes remontent d’un niveau', {f: f.name}), d => { const x = d.folders.find(y => y.id === id); if (!x) return; const parent = x.parent || null;
+        const f = fById(id); if (!f || fro()) return;
+        const back = /^f_/.test(cur.nav) && (cur.nav === id || fInside(fdata(), cur.nav, id)) ? (cur.nav === id ? (f.parent || 'all') : cur.nav) : '';
+        fcommit(T('Dossier « {f} » supprimé : ses diagrammes remontent d’un niveau', {f: f.name}), d => { if (SF()?.tree?.removeFolder) return SF().tree.removeFolder(d, id); const x = d.folders.find(y => y.id === id); if (!x) return; const parent = x.parent || null;
             d.folders.forEach(y => { if (y.parent === id) y.parent = parent; }); d.folders = d.folders.filter(y => y.id !== id);
             Object.keys(d.of).forEach(k => { if (d.of[k] === id) { if (parent) d.of[k] = parent; else delete d.of[k]; } }); d.closed = d.closed.filter(y => y !== id); });
-        if (cur.nav === id) go({view: 'home', nav: 'all'}, {push: false});
+        if (back && back !== cur.nav) go({view: 'home', nav: back}, {push: false});
+    }
+    /** un dossier va dans un autre (null : au premier niveau) ; jamais dans lui-même ni dans un de ses sous-dossiers */
+    function moveFolderTo(id, parent) {
+        if (fro() || !SF()) return false; const data = fdata(), f = fById(id); parent = parent || null; if (!f) return false;
+        if ((f.parent || null) === parent) return false;
+        if (parent === id) { toast(T('Un dossier ne peut pas aller dans lui-même.'), 'error'); return false; }
+        if (parent && fInside(data, parent, id)) { toast(T('Un dossier ne peut pas aller dans un de ses propres sous-dossiers.'), 'error'); return false; }
+        if (parent && !fById(parent)) return false;
+        if (SF().moveFolderError(data, id, parent, fLim().depth)) { toast(depthErr(), 'error'); return false; }
+        const pn = parent ? fById(parent).name : '';
+        fcommit(parent ? T('Dossier « {f} » rangé dans « {p} »', {f: f.name, p: pn}) : T('Dossier « {f} » remis au premier niveau', {f: f.name}), d => { const y = d.folders.find(x => x.id === id); if (y) y.parent = parent; });
+        return true;
+    }
+    /** ⌨ « Déplacer… » : l'autre façon que glisser */
+    function folderMovePick(btn, id) {
+        const data = fdata(), f = fById(id); if (!f) return; const out = [], h = SF()?.tree?.heightOf ? SF().tree.heightOf(data, id) : 1;
+        const walk = (p, dep) => fChildren(data, p).forEach(x => { const bad = x.id === id || fInside(data, x.id, id);
+            out.push({icon: '📁', label: `${'  '.repeat(Math.min(dep, 8))}${x.name}`, disabled: bad || fDepth(data, x.id) + h > fLim().depth || (f.parent || null) === x.id, run: () => moveFolderTo(id, x.id)}); if (!bad) walk(x.id, dep + 1); });
+        walk(null, 0);
+        UI().menuAt?.(btn, [{icon: '⤒', label: T('Au premier niveau'), disabled: !f.parent, run: () => moveFolderTo(id, null)}, '-', ...out], {title: T('Déplacer « {f} » dans…', {f: f.name})});
+    }
+    /** 🎨 la couleur d'un dossier (UI.colorField) : elle teinte son icône */
+    function folderColor(id) {
+        const f = fById(id); if (!f || fro()) return;
+        const dlg = document.createElement('dialog'); dlg.className = 'modal small-modal dgo-fcolor';
+        dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">📁 ${esc(f.name)}</span><h2>🎨 ${esc(T('Couleur du dossier'))}</h2></div><button class="icon-button" type="button" data-close aria-label="${esc(T('Fermer'))}">×</button></div>
+            <div class="modal-body"><p class="muted">${esc(T('Elle teinte l’icône du dossier, dans la colonne et dans la page.'))}</p><div class="dgo-fcf" data-dgo-fcf></div></div>
+            <div class="modal-actions"><button type="button" class="button secondary" data-dgo-fcnone>${esc(T('Sans couleur'))}</button><span class="spacer"></span><button type="button" class="button secondary" data-close>${esc(T('Annuler'))}</button><button type="button" class="button" data-dgo-fcok>${esc(T('Appliquer'))}</button></div>`;
+        const host = dlg.querySelector('[data-dgo-fcf]');
+        let field = null;
+        if (UI().colorField) { field = UI().colorField({value: f.color || '#e0a526', allowNone: false}); field.input.setAttribute('data-dgo-fcval', ''); field.setAttribute('aria-label', T('Couleur du dossier')); host.appendChild(field); }
+        else { host.innerHTML = `<input type="color" data-dgo-fcval value="${esc(f.color || '#e0a526')}" aria-label="${esc(T('Couleur du dossier'))}">`; }
+        const close = () => { try { dlg.close(); } catch (_) {} dlg.remove(); };
+        const apply = c => { close(); c = FCOLOR.test(c || '') ? c.toLowerCase() : ''; if ((f.color || '') === c) return;
+            fcommit(c ? T('Couleur du dossier « {f} » changée', {f: f.name}) : T('Dossier « {f} » sans couleur', {f: f.name}), d => { const x = d.folders.find(y => y.id === id); if (!x) return; if (c) x.color = c; else delete x.color; }); };
+        dlg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !dlg.contains(b)) return;
+            if (b.hasAttribute('data-close')) return close();
+            if (b.hasAttribute('data-dgo-fcnone')) return apply('');
+            if (b.hasAttribute('data-dgo-fcok')) return apply(field ? field.value : dlg.querySelector('[data-dgo-fcval]')?.value); });
+        dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+        document.body.appendChild(dlg); dlg.showModal();
+    }
+    /* ▾ ▸ un dossier de la colonne se replie (le même « closed » que Graphiques) ; en consultation : seulement pour cette visite */
+    const closedSet = () => (fro() ? memClosed : new Set(fdata().closed || []));
+    function toggleTree(id) {
+        if (fro()) { if (memClosed.has(id)) memClosed.delete(id); else memClosed.add(id); A().renderSidebar?.(); return; }
+        const d = fdata(); if (!d.folders.some(f => f.id === id)) return;
+        d.closed = d.closed.includes(id) ? d.closed.filter(x => x !== id) : [...d.closed, id]; SF().write('diagram', d); A().renderSidebar?.();
+        requestAnimationFrame(() => document.querySelector(`#sidebar-content [data-dgo-ftog="${CSS.escape(id)}"]`)?.focus());
+    }
+    function openPath(id) {
+        if (!SF()) return; const d = fdata(), path = fPath(id).map(f => f.id);
+        path.forEach(x => memClosed.delete(x));
+        if (!fro() && path.some(x => d.closed.includes(x))) { d.closed = d.closed.filter(x => !path.includes(x)); SF().write('diagram', d); }
     }
     function moveFolder(id, dir) {
         const data = fdata(), f = fById(id); if (!f) return; const sib = fChildren(data, f.parent), i = sib.findIndex(x => x.id === id), j = i + dir; if (j < 0 || j >= sib.length) return;
@@ -584,7 +700,10 @@
     }
     function folderMenu(btn, id) {
         const f = fById(id); if (!f) return; const data = fdata(), sib = fChildren(data, f.parent), i = sib.findIndex(x => x.id === id);
-        UI().menuAt?.(btn, [{icon: '✎', label: T('Renommer le dossier'), run: () => renameFolder(id)}, {icon: '＋', label: T('Nouveau sous-dossier'), disabled: fDepth(data, id) >= (SF()?.MAX_DEPTH || 3), run: () => newFolder(id)},
+        if (fro()) return;
+        UI().menuAt?.(btn, [{icon: '↗', label: T('Ouvrir le dossier'), run: () => go({view: 'home', nav: id})}, {icon: '✎', label: T('Renommer le dossier'), run: () => renameFolder(id)}, {icon: '🎨', label: T('Couleur…'), run: () => folderColor(id)},
+            {icon: '📁', label: T('Déplacer…'), help: f.parent ? fById(f.parent)?.name : T('premier niveau'), run: () => folderMovePick(btn, id)},
+            {icon: '＋', label: T('Nouveau sous-dossier'), disabled: fDepth(data, id) >= fLim().depth || data.folders.length >= fLim().folders, run: () => newFolder(id)},
             {icon: '↑', label: T('Monter'), disabled: i <= 0, run: () => moveFolder(id, -1)}, {icon: '↓', label: T('Descendre'), disabled: i >= sib.length - 1, run: () => moveFolder(id, 1)},
             {icon: '🗑', label: T('Supprimer le dossier'), help: T('garde les diagrammes'), danger: true, run: () => deleteFolder(id)}], {title: `📁 ${f.name}`});
     }
@@ -660,6 +779,7 @@
                 row(T('En ouvrant l’onglet'), T('Ce qu’on voit en arrivant.'), `<select class="ui-select" data-dgo-sel="start">${[['all', T('Tous mes diagrammes')], ['recent', T('Les récents')], ['last', T('Le dernier ouvert')]].map(([x, l]) => `<option value="${x}"${p.start === x ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`),
                 row(T('Types conseillés'), T('Combien de dessins marqués ✨ dans « 📊 Partir des données ». Tes ⭐ favoris et tes ensembles : ⚙ Onglets, dans la galerie.'), `<select class="ui-select" data-dgo-sel="n">${[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 'all'].map(x => `<option value="${x}"${String(suggestN()) === String(x) ? ' selected' : ''}>${x === 'all' ? esc(T('Tous')) : x}</option>`).join('')}</select>`),
                 row(T('Dossier par défaut'), T('Où se range un nouveau diagramme.'), `<select class="ui-select" data-dgo-sel="folder"><option value="open"${p.folder === 'open' ? ' selected' : ''}>${esc(T('Le dossier ouvert (sinon : sans dossier)'))}</option><option value=""${p.folder === '' ? ' selected' : ''}>${esc(T('Sans dossier'))}</option>${out.map(([id, l]) => `<option value="${esc(id)}"${p.folder === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`),
+                row(T('Dans « Tous » : afficher aussi les dossiers ?'), T('Les dossiers du premier niveau, avant la liste complète des diagrammes.'), `<div class="dgo-choice" role="radiogroup" aria-label="${esc(T('Dans « Tous » : afficher aussi les dossiers ?'))}">${[['no', T('Non (comme avant)'), T('✓ tout d’un coup d’œil · ✗ pas de rangement visible')], ['first', T('Oui, dossiers en premier (conseillé)'), T('✓ on navigue comme dans un explorateur · ✗ un clic de plus pour voir un diagramme rangé')]].map(([v, l, h]) => `<button type="button" role="radio" class="dgo-chopt" aria-checked="${p.tousFolders === v}" data-dgo-set="tousFolders" data-v="${v}"><b>${p.tousFolders === v ? '●' : '○'} ${esc(l)}</b><small>${esc(h)}</small></button>`).join('')}</div>`),
                 row(T('Montrer les vignettes'), T('Éteint : une icône à la place du dessin (plus rapide sur un vieil ordinateur).'), tog('thumbs', T('Montrer les vignettes'), p.thumbs)),
                 row(T('Demander avant de supprimer'), T('Éteint au départ : un diagramme supprimé va à la 🗑 Corbeille (30 jours) et « ↶ Annuler » le remet.'), tog('ask', T('Demander avant de supprimer'), p.ask)),
                 row(T('Montrer aussi mes graphiques'), T('Ceux de l’Éditeur de graphiques (Réglages), mêlés aux diagrammes, avec 📈.'), tog('graphs', T('Montrer aussi mes graphiques'), p.graphs))].join(''); };
@@ -712,14 +832,16 @@
         const cnt = n => ` <small class="dgo-n">${nf(n)}</small>`;
         const dItem = (d, i) => sb(`d:${d.id}`, num(i), `<span class="dgo-lb">${esc(d.name)}</span>`, active);
         const count = f => dlist.filter(d => { const x = data.of[String(d.id)]; return x === f || (x && fInside(data, x, f)); }).length;
-        const folderRows = (parent, dep) => fChildren(data, parent).map(f => `<div class="dgo-frow" data-dgo-drop="${esc(f.id)}" style="--dgo-dep:${dep}">${sb(`nav:${f.id}`, '📁', `<span class="dgo-lb">${esc(f.name)}</span>${cnt(count(f.id))}`, active)}${ro ? '' : `<button type="button" class="dgo-fmore" data-dgo-fmore="${esc(f.id)}" aria-label="${esc(T('Le dossier « {f} »', {f: f.name}))}" aria-haspopup="menu">⋯</button>`}</div>${folderRows(f.id, dep + 1)}`).join('');
+        const shutS = closedSet();
+        const folderRows = (parent, dep) => fChildren(data, parent).map(f => { const kids = fChildren(data, f.id).length, shut = kids > 0 && shutS.has(f.id);
+            return `<div class="dgo-frow" data-dgo-drop="${esc(f.id)}"${fro() ? '' : ` draggable="true" data-dgo-fdrag="${esc(f.id)}"`} style="--dgo-dep:${dep}">${kids ? `<button type="button" class="dgo-fcar" data-dgo-ftog="${esc(f.id)}" aria-expanded="${!shut}" aria-label="${esc(shut ? T('Déplier « {f} »', {f: f.name}) : T('Replier « {f} »', {f: f.name}))}">${shut ? '▸' : '▾'}</button>` : '<span class="dgo-fcar is-none" aria-hidden="true"></span>'}${sb(`nav:${f.id}`, fIcon(f), `<span class="dgo-lb">${esc(f.name)}</span>${cnt(count(f.id))}`, active)}${fro() ? '' : `<button type="button" class="dgo-fmore" data-dgo-fmore="${esc(f.id)}" aria-label="${esc(T('Le dossier « {f} »', {f: f.name}))}" aria-haspopup="menu">⋯</button>`}</div>${shut ? '' : folderRows(f.id, dep + 1)}`; }).join('');
         const favs = dlist.filter(d => Number(d.favorite)), recs = recents(), ms = models();
         const grp = (k, ic, label, n, items, more = '') => { const open = go0[k] ?? (k === 'fav' || k === 'fold' || (k === 'tr' && cur.view === 'trash') || (k === 'mod' && cur.view === 'model') || (k === 'st' && ['live', 'frozen'].includes(cur.nav)) || (k === 'rec' && cur.nav === 'rec'));
             return `<details class="mt-group dgo-grp" data-dgo-grp="${k}" ${open ? 'open' : ''}><summary><span class="mt-gicon" aria-hidden="true">${ic}</span><span class="mt-glabel">${esc(T(label))}</span><small>${nf(n)}</small>${more}</summary><div class="mt-gitems">${items}</div></details>`; };
         const G = {
             fav: () => grp('fav', '⭐', 'Favoris', favs.length, favs.map(dItem).join('') || `<p class="dgo-hint">${esc(T('Clique ☆ sur un diagramme.'))}</p>`),
             rec: () => grp('rec', '🕘', 'Récents', recs.length, recs.map(dItem).join('') || `<p class="dgo-hint">${esc(T('Les derniers ouverts arrivent ici.'))}</p>`),
-            fold: () => grp('fold', '📁', 'Dossiers', data.folders.length, `${folderRows(null, 0)}<div class="dgo-frow" data-dgo-drop="">${sb('nav:nofold', '··', `<span class="dgo-lb">${esc(T('Sans dossier'))}</span>${cnt(dlist.filter(d => !data.of[String(d.id)]).length)}`, active)}</div>${ro ? '' : `<button type="button" class="link-button dgo-addf" data-dgo-newfolder>＋ ${esc(T('Nouveau dossier'))}</button>`}`),
+            fold: () => grp('fold', '📁', 'Dossiers', data.folders.length, `${folderRows(null, 0)}<div class="dgo-frow" data-dgo-drop="">${sb('nav:nofold', '··', `<span class="dgo-lb">${esc(T('Sans dossier'))}</span>${cnt(dlist.filter(d => !data.of[String(d.id)]).length)}`, active)}</div>${fro() ? '' : `<button type="button" class="link-button dgo-addf" data-dgo-newfolder>＋ ${esc(T('Nouveau dossier'))}</button>`}`),
             st: () => grp('st', '🔄', 'À jour · 📌 Figés', dlist.length, sb('nav:live', '🔄', `<span class="dgo-lb">${esc(T('À jour'))}</span>${cnt(dlist.filter(isLive).length)}`, active) + sb('nav:frozen', '📌', `<span class="dgo-lb">${esc(T('Figés'))}</span>${cnt(dlist.filter(d => !isLive(d)).length)}`, active)),
             mod: () => grp('mod', '🧩', 'Modèles', ms.length, ms.map((m, i) => sb(`model:${i}`, num(i), `<span class="dgo-lb">${esc(R()?.KINDS?.[m.kind]?.icon || '📊')} ${esc(m.name || T('Modèle'))}</span>`, active)).join('') || `<p class="dgo-hint">${esc(T('« ⭐ Enregistrer comme modèle » dans ⚙️ Personnaliser.'))}</p>`),
             tr: () => (ro ? '' : grp('tr', '🗑', 'Corbeille', tlist ? tlist.length : 0, sb('trash', '🗑', `<span class="dgo-lb">${esc(T('Voir la corbeille'))}</span>${tlist ? cnt(tlist.length) : ''}`, active)))};
@@ -737,9 +859,10 @@
         on2(content, 'click', e => {
             const fm = e.target.closest('[data-dgo-fmore]'); if (fm) { e.preventDefault(); e.stopPropagation(); return folderMenu(fm, fm.dataset.dgoFmore); }
             if (e.target.closest('[data-dgo-newfolder]')) return newFolder();
+            const tg = e.target.closest('[data-dgo-ftog]'); if (tg) { e.preventDefault(); e.stopPropagation(); return toggleTree(tg.dataset.dgoFtog); }
             const b = e.target.closest('[data-side-value]'); if (!b) return; e.preventDefault();
             const v = b.dataset.sideValue;
-            if (v === 'new') return go({view: 'new', door: defDoor()});
+            if (v === 'new') { hereFolder = ''; return go({view: 'new', door: defDoor()}); }
             if (v === 'trash') return go({view: 'trash'});
             if (v.startsWith('d:')) return open(Number(v.slice(2)));
             if (v.startsWith('model:')) return go({view: 'model', model: Number(v.slice(6))});
@@ -750,13 +873,10 @@
         on2(q, 'input', () => { S.q = q.value; const v = fold(q.value.trim());
             content.querySelectorAll('[data-dgo-grp] [data-side-value^="d:"]').forEach(b => { b.hidden = !!v && !fold(b.textContent).includes(v); });
             if (cur.view === 'home') { const ws = document.getElementById('workspace'); renderHome(ws); } else if (v) go({view: 'home', nav: 'all'}).then(() => { const x = document.querySelector('#sidebar-content [data-dgo-q]'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }); });
-        // glisser une carte sur un 📁 (ou « Sans dossier ») : rangée
-        on2(content, 'dragover', e => { const r = e.target.closest?.('[data-dgo-drop]'); if (!r || !dragIds.length) return; e.preventDefault(); content.querySelectorAll('.is-drop').forEach(x => x !== r && x.classList.remove('is-drop')); r.classList.add('is-drop'); });
-        on2(content, 'dragleave', e => { const r = e.target.closest?.('[data-dgo-drop]'); if (r && !r.contains(e.relatedTarget)) r.classList.remove('is-drop'); });
-        on2(content, 'drop', e => { const r = e.target.closest?.('[data-dgo-drop]'); if (!r || !dragIds.length) return; e.preventDefault(); r.classList.remove('is-drop'); const ids = dragIds; dragIds = []; moveTo(ids, r.dataset.dgoDrop); });
+        // glisser une carte ou un dossier sur un 📁 (ou « Sans dossier ») : plus bas, au niveau du document (la page et la colonne)
         on2(footer, 'click', e => { if (e.target.closest('[data-dgo-reorder]')) openReorder(); });
     }
-    let dragIds = [];
+    let dragIds = [], dragFolder = '';
 
     /* ═════════════ les clics dans la page ═════════════ */
     const inPage = e => A().state?.module === MOD && e.target.closest?.('#workspace [data-dgo-page]');
@@ -764,7 +884,9 @@
         const page = inPage(e); if (!page) return;
         const t = e.target;
         const nav = t.closest('[data-dgo-nav]'); if (nav) { e.preventDefault(); return go({view: 'home', nav: nav.dataset.dgoNav}); }
-        if (t.closest('[data-dgo-new]')) return go({view: 'new', door: cur.view === 'new' ? cur.door : defDoor()});
+        const fo = t.closest('[data-dgo-fopen]'); if (fo) { e.preventDefault(); return go({view: 'home', nav: fo.dataset.dgoFopen}); }
+        if (t.closest('[data-dgo-newhere]')) { if (!fro() && /^f_/.test(cur.nav)) newFolder(cur.nav); return; }
+        const nw = t.closest('[data-dgo-new]'); if (nw) { hereFolder = nw.hasAttribute('data-dgo-here') && /^f_/.test(cur.nav) && !kiosk() ? cur.nav : ''; return go({view: 'new', door: cur.view === 'new' ? cur.door : defDoor()}); }
         const door = t.closest('[data-dgo-door]'); if (door) return go({view: 'new', door: door.dataset.dgoDoor}, {push: cur.view === 'create'});
         const fd = t.closest('[data-dgo-fromdata]'); if (fd) return create({spec: I().presetSpec({kind: 'stacked'}), name: T('Mon diagramme'), data: {src: fd.dataset.dgoFromdata}});
         const um = t.closest('[data-dgo-usemodel]'); if (um) return useModel(Number(um.dataset.dgoUsemodel));
@@ -804,8 +926,27 @@
         try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(id)); } catch (_) {}
         c.classList.add('is-drag');
     });
-    document.addEventListener('dragend', e => { e.target.closest?.('[data-dgo-card]')?.classList.remove('is-drag'); setTimeout(() => { dragIds = []; }, 50); document.querySelectorAll('#sidebar-content .is-drop').forEach(x => x.classList.remove('is-drop')); });
+    document.addEventListener('dragstart', e => {
+        if (A().state?.module !== MOD || fro()) return; const f = e.target.closest?.('[data-dgo-fdrag]'); if (!f || !e.target.closest('#workspace, #sidebar-content')) return;
+        if (e.target.closest('[data-dgo-card]')) return;
+        dragFolder = f.dataset.dgoFdrag; dragIds = [];
+        try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragFolder); } catch (_) {}
+        f.classList.add('is-drag');
+    });
+    const dropTarget = e => (A().state?.module === MOD && (dragIds.length || dragFolder) ? e.target.closest?.('#workspace [data-dgo-drop], #sidebar-content [data-dgo-drop]') : null);
+    document.addEventListener('dragover', e => { const r = dropTarget(e); if (!r) return; if (dragFolder && r.dataset.dgoDrop === dragFolder) return; e.preventDefault();
+        document.querySelectorAll('.is-drop').forEach(x => x !== r && x.classList.remove('is-drop')); r.classList.add('is-drop'); });
+    document.addEventListener('dragleave', e => { const r = e.target.closest?.('[data-dgo-drop]'); if (r && !r.contains(e.relatedTarget)) r.classList.remove('is-drop'); });
+    document.addEventListener('drop', e => {
+        const r = dropTarget(e); if (!r) return; e.preventDefault(); r.classList.remove('is-drop');
+        const to = r.dataset.dgoDrop || '', ids = dragIds, fid = dragFolder; dragIds = []; dragFolder = '';
+        if (fid) { if (fid !== to) moveFolderTo(fid, to || null); return; }
+        const data = fdata(); if (ids.every(id => (data.of[String(id)] || '') === to)) return;
+        moveTo(ids, to);
+    });
+    document.addEventListener('dragend', e => { e.target.closest?.('[data-dgo-card], [data-dgo-fdrag]')?.classList.remove('is-drag'); setTimeout(() => { dragIds = []; dragFolder = ''; }, 50); document.querySelectorAll('.is-drop').forEach(x => x.classList.remove('is-drop')); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.multi && A().state?.module === MOD && cur.view === 'home' && !document.querySelector('dialog[open], .ui-actmenu')) { S.multi = false; S.sel.clear(); rerender(); } });
 
-    ext.diagrammesOnglet = {on, setOn, open, edit, create, trash, restore, emptyTrash, render, sidebar, hash, refresh, saved, prefs, savePrefs, current: () => ({...cur}), go, openSettings, openReorder, commitEmpty, K_SET};
+    ext.diagrammesOnglet = {on, setOn, open, edit, create, trash, restore, emptyTrash, render, sidebar, hash, refresh, saved, prefs, savePrefs, current: () => ({...cur}), go, openSettings, openReorder, commitEmpty, K_SET,
+        folders: {newFolder, moveFolderTo, deleteFolder, folderColor, folderMovePick, toggleTree}};
 })();

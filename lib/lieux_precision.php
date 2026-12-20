@@ -231,6 +231,10 @@ function lpr_family_points(PDO $pdo, array $persons, ?int $year, int $skipEvent)
     if (!$persons) { return []; }
     $in = implode(',', array_map('intval', array_slice($persons, 0, 400)));
     $priv = in_array('is_private', lpr_cols($pdo, 'events'), true) ? ($kiosk ? ' AND COALESCE(e.is_private,0)=0' : '') : '';
+    if ($kiosk && $hidden) { // ni l'événement d'un couple avec un vivant ou une fiche confidentielle (son mariage, son lieu)
+        $hid = implode(',', array_map('intval', array_keys($hidden)));
+        $priv .= " AND (e.family_id IS NULL OR e.family_id NOT IN (SELECT id FROM families WHERE partner1_id IN ($hid) OR partner2_id IN ($hid)))";
+    }
     $sql = "SELECT e.id, e.year, p.latitude AS lat, p.longitude AS lon FROM events e JOIN places p ON p.id=e.place_id
         WHERE (e.person_id IN ($in) OR e.family_id IN (SELECT id FROM families WHERE partner1_id IN ($in) OR partner2_id IN ($in)))
           AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL AND NOT (p.latitude=0 AND p.longitude=0){$priv} LIMIT 5000";

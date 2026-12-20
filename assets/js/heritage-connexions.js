@@ -244,7 +244,7 @@
                 <div class="cx-panel-acts"><button type="button" class="button small" data-cx-put>📍 ${esc(T('Mettre dans…'))}</button><button type="button" class="button small secondary" data-cx-keep>⭐ ${esc(T('Garder comme liste'))}</button><button type="button" class="button small secondary danger" data-cx-clear>${esc(T('Tout retirer'))}</button></div>
                 ${settings().dnd ? `<p class="cx-hint muted">${esc(T('…ou glisse une ligne (ou tout le panier) sur l’écran ouvert.'))}</p>` : ''}`
             : `<p class="muted cx-empty">${esc(T('Le panier est vide. Coche des choses n’importe où (« 🧺 Au panier »), ou clic droit sur une date, un lieu, une phrase : « 🧺 Prendre… ».'))}</p>`}
-            <div class="cx-panel-foot">${basketMeta(b)}<span class="cx-sp"></span><button type="button" class="link-button" data-cx-bfull>⛶ ${esc(T('Ouvrir en grand'))}</button> · <button type="button" class="link-button" data-cx-brename>✎ ${esc(T('Modifier'))}</button> · <button type="button" class="link-button" data-cx-bdup>⧉ ${esc(T('Dupliquer'))}</button>${(b.baskets || []).length > 1 ? ` · <button type="button" class="link-button" data-cx-bdel>🗑 ${esc(T('Supprimer ce panier'))}</button>` : ''}</div>`;
+            <div class="cx-panel-foot">${basketMeta(b)}<span class="cx-sp"></span>${ext.paniersLiens && !kiosk() ? `<button type="button" class="link-button" data-cx-blink>＋ ${esc(T('Coller un lien'))}</button> · ` : ''}<button type="button" class="link-button" data-cx-bfull>⛶ ${esc(T('Ouvrir en grand'))}</button> · <button type="button" class="link-button" data-cx-brename>✎ ${esc(T('Modifier'))}</button> · <button type="button" class="link-button" data-cx-bdup>⧉ ${esc(T('Dupliquer'))}</button>${(b.baskets || []).length > 1 ? ` · <button type="button" class="link-button" data-cx-bdel>🗑 ${esc(T('Supprimer ce panier'))}</button>` : ''}</div>`;
         bindPanel(items, b);
     }
     function bindPanel(items, b) {
@@ -262,6 +262,7 @@
         panel.querySelector('[data-cx-brename]')?.addEventListener('click', async () => { await editBasket(b.basket_id); drawPanel(true); });
         panel.querySelector('[data-cx-bdup]')?.addEventListener('click', async () => { await dupBasket(b.basket_id); drawPanel(true); });
         panel.querySelector('[data-cx-bfull]')?.addEventListener('click', () => { panel.remove(); panel = null; openBasketView(); });
+        panel.querySelector('[data-cx-blink]')?.addEventListener('click', () => ext.paniersLiens?.open({basketId: b.basket_id, baskets: b.baskets, onDone: () => { if (panel) drawPanel(true); }})); // 🔗 un lien web / une vidéo (app-paniers-liens.js)
         panel.querySelector('[data-cx-bdel]')?.addEventListener('click', async () => { await delBasket(b.basket_id); drawPanel(true); });
         panel.querySelectorAll('li[draggable="true"]').forEach(li => li.addEventListener('dragstart', e => {
             const one = byId(li.dataset.cxBi), list = e.altKey ? items : [one];
@@ -1864,9 +1865,12 @@
             <div class="cx-card"><h6>🖼 ${esc(T('Une image ou un PDF'))}</h6><p>${esc(T('Une photo, un acte scanné, un document.'))}</p><p class="cx-gives">${esc(T('Ça donne : un média de ta base, déjà coché'))}</p>
                 <label class="button small secondary cx-b is-sec is-sm cx-file">${esc(T('Choisir une image ou un PDF…'))}<input type="file" data-cx-media accept="image/*,application/pdf" hidden></label></div>
             <div class="cx-card"><details><summary><h6>📋 ${esc(T('Coller un tableau (copié d’un site, d’un PDF, d’Excel)'))}</h6></summary><textarea data-cx-paste rows="5" aria-label="${esc(T('Le tableau collé'))}" placeholder="${esc(T('Colle ici les lignes, la première avec les titres des colonnes'))}"></textarea><button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-pastego>${esc(T('Lire le tableau'))}</button></details><p class="cx-gives">${esc(T('Ça donne : un tableau, avec ses colonnes reconnues'))}</p></div>
+            ${ext.paniersLiens ? `<div class="cx-card"><h6>🔗 ${esc(T('Un lien web ou une vidéo'))}</h6><p>${esc(T('YouTube, PeerTube, Vimeo, INA, Gallica, un site d’archives…'))}</p><p class="cx-gives">${esc(T('Ça donne : un lien dans un panier, avec ses moments'))}</p>
+                <button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-weblink>＋ ${esc(T('Coller un lien'))}</button></div>` : ''}
             <div class="cx-card"><details><summary><h6>🌐 ${esc(T('L’adresse d’un fichier de données (CSV, JSON)'))}</h6></summary><input type="url" data-cx-url aria-label="${esc(T('L’adresse du fichier'))}" placeholder="https://…/donnees.csv"><button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-urlgo>⤓ ${esc(T('Télécharger ce fichier'))}</button></details><p class="cx-gives">${esc(T('Seulement un fichier de données (pas une page web) ; téléchargé une fois, quand tu cliques.'))}</p></div>
             </div><div data-cx-imp aria-live="polite"></div></div>`;
         const imp = res.querySelector('[data-cx-imp]');
+        res.querySelector('[data-cx-weblink]')?.addEventListener('click', () => ext.paniersLiens?.open({basketId: Number(readJ(CUR, 0)) || 0})); // 🔗 dans le panier en cours
         const fromRows = (rows, prov) => showImport(st, imp, rows, prov);
         res.querySelector('[data-cx-file]').addEventListener('change', async e => {
             const file = e.target.files?.[0]; if (!file) return;

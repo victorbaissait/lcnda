@@ -566,7 +566,7 @@
             if(!person.id) return '';
             const labels=person.labels||[];
             const chips=labels.map(l=>{
-                const color=l.color||'#0066cc';
+                const color=/^#[0-9a-f]{6}$/i.test(String(l.color||''))?l.color:'#0066cc';
                 return `<span class="label-chip removable" style="--label-bg:${escapeHtml(color)};--label-fg:${escapeHtml(labelTextColor(color))}" data-label-chip="${l.id}" data-person-id="${person.id}"><span>${escapeHtml(l.name||'')}</span><button type="button" class="label-chip-remove" data-remove-label="${l.id}" aria-label="Retirer">&times;</button></span>`;
             }).join('');
             const addBtn=`<button type="button" class="icon-action icon-add labels-add-btn" data-labels-add aria-label="Ajouter une étiquette"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;

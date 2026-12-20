@@ -98,7 +98,7 @@
     }
     function download(name, text, type = 'text/csv;charset=utf-8') { const a = root.document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], {type})); a.download = name; root.document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
     const fileBase = d => (A().safeExportFilename ? A().safeExportFilename(d.title, 'cousinade') : 'cousinade');
-    const csvOf = rows => rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const csvOf = rows => rows.map(r => r.map(c => `"${String(root.LCNDA_APP?.csvSafe ? root.LCNDA_APP.csvSafe(c ?? '') : (/^[=+\-@\t\r]/.test(String(c ?? '')) ? "'" + (c ?? '') : (c ?? ''))).replace(/"/g, '""')}"`).join(';')).join('\r\n');
 
     /* ── enregistrer, supprimer, ↶ ── */
     async function saveItem(d, kind, data, id = 0, {msg = '', quiet = false} = {}) {

@@ -924,7 +924,7 @@
         return card(index,'Doublons probables',items.length,body,spanClass,`<button class="button small secondary" data-dashboard-maintenance="duplicates">Doublons</button>`);
     }
     function dashboardLabelsCard(index,items,spanClass){
-        const body=items.length?`<div class="dashboard-labels">${items.map(label=>`<button type="button" class="dashboard-label-chip" data-dashboard-list="labels" style="--label-color:${escapeHtml(label.color||'#f1c36d')}"><span></span><strong>${escapeHtml(label.name)}</strong><small>${plural(Number(label.link_count||0),'lien')}</small></button>`).join('')}</div>`:empty('Aucune étiquette.',{icon:'🏷️'});
+        const body=items.length?`<div class="dashboard-labels">${items.map(label=>`<button type="button" class="dashboard-label-chip" data-dashboard-list="labels" style="--label-color:${escapeHtml(/^#[0-9a-f]{6}$/i.test(String(label.color||''))?label.color:'#f1c36d')}"><span></span><strong>${escapeHtml(label.name)}</strong><small>${plural(Number(label.link_count||0),'lien')}</small></button>`).join('')}</div>`:empty('Aucune étiquette.',{icon:'🏷️'});
         return card(index,'Étiquettes',items.length,body,spanClass,`<button class="button small secondary" data-dashboard-list="labels">Toutes</button>`);
     }
     function dashboardMiniMapSvg(points,limit=80){

@@ -63,7 +63,7 @@
         return saved;
     };
     X.first = p => String(p?.first || '').split(/[\s-]/)[0] || '';
-    X.csv = rows => new Blob(['﻿' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'});
+    X.csv = rows => new Blob(['﻿' + rows.map(r => r.map(c => `"${String(window.LCNDA_APP?.csvSafe ? window.LCNDA_APP.csvSafe(c ?? '') : (/^[=+\-@\t\r]/.test(String(c ?? '')) ? "'" + (c ?? '') : (c ?? ''))).replace(/"/g, '""')}"`).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'});
     /** les boutons d'une page de création (comme H.creation), avec des exports en plus */
     X.acts = (host, T, c, extra = []) => {
         const name = e => `${H().slug(c.last?.name || c.last?.title || 'tresor')}${e}`;

@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1201 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1205 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -576,7 +576,11 @@ Tout se fait dans Réglages → Éditeur de graphiques (qui s’appelait avant �
 
 ### Comment ranger Mes diagrammes et Mes graphiques dans des dossiers ?
 
-Dans Graphiques, colonne de gauche : « ＋ 📁 Dossier » à droite de « Mes diagrammes » ou de « Mes graphiques ». Un clic sur un dossier l’ouvre ou le ferme (▸ / ▾), et l’app s’en souvient ; le nombre à droite dit combien il y a d’éléments dedans, sous-dossiers compris. Au survol : ✎ pour le renommer, 🗑 pour le supprimer (rien n’est perdu : ce qu’il contient remonte d’un niveau). Pour ranger un diagramme, glisse-le sur un dossier (il s’allume en bleu) ou hors des dossiers pour l’en sortir ; glisse un dossier sur un autre pour en faire un sous-dossier, ou entre deux dossiers pour changer l’ordre (trois niveaux au plus). Tu préfères ne pas glisser, ou c’est un de Mes graphiques ? Ouvre-le et clique « 📁 Ranger ». Après chaque rangement, « ↶ Annuler » le défait. Les numéros D1, D2… et M1, M2… ne changent pas.
+Dans Graphiques, colonne de gauche : « ＋ 📁 Dossier » à droite de « Mes diagrammes » ou de « Mes graphiques ». Un clic sur un dossier l’ouvre ou le ferme (▸ / ▾), et l’app s’en souvient ; le nombre à droite dit combien il y a d’éléments dedans, sous-dossiers compris. Au survol : ✎ pour le renommer, 🗑 pour le supprimer (rien n’est perdu : ce qu’il contient remonte d’un niveau). Pour ranger un diagramme, glisse-le sur un dossier (il s’allume en bleu) ou hors des dossiers pour l’en sortir ; glisse un dossier sur un autre pour en faire un sous-dossier, ou entre deux dossiers pour changer l’ordre (douze niveaux au plus pour Mes diagrammes, trois pour Mes graphiques). Tu préfères ne pas glisser, ou c’est un de Mes graphiques ? Ouvre-le et clique « 📁 Ranger ». Après chaque rangement, « ↶ Annuler » le défait. Les numéros D1, D2… et M1, M2… ne changent pas.
+
+### Comment ranger mes diagrammes dans des dossiers et sous-dossiers ?
+
+Dans l’onglet 📈 Diagrammes, colonne de gauche, groupe « 📁 Dossiers » : « ＋ Nouveau dossier ». Clique un dossier pour l’ouvrir : en haut, le fil d’Ariane (Diagrammes › 📁 Familles › 📁 MAZAUD) ramène à chaque niveau, et la colonne déplie le dossier ouvert. Dans la page, ses sous-dossiers viennent avant ses diagrammes, en ▦ Vignettes ou en ≡ Liste (le tri vaut pour les deux). « ＋ Nouveau dossier ici » et « ＋ Nouveau diagramme ici » rangent directement dans le dossier ouvert. Glisse un diagramme ou un dossier sur un dossier (vignette, ligne, colonne ou fil d’Ariane) pour l’y ranger ; sans glisser : ⋯ → « Déplacer… ». Le ⋯ d’un dossier sert aussi à le renommer, à lui donner une couleur, à créer un sous-dossier ou à le supprimer (son contenu remonte d’un niveau). Chaque geste se défait avec « ↶ Annuler ». Jusqu’à 12 niveaux et 500 dossiers. Dans ⚙ Réglages de l’onglet, « Dans « Tous » : afficher aussi les dossiers ? » met les dossiers en premier dans « Tous mes diagrammes » (conseillé) ou les cache. En mode consultation, on ouvre les dossiers sans rien ranger.
 
 ### Où sont rangés mes graphiques, et comment en retrouver un ?
 
@@ -2503,6 +2507,18 @@ Oui : en ouvrant un livret (Listes → Livrets de famille), « ⚠ Dates à vér
 ### Comment mettre une étiquette en tuile du tableau de bord, et que fait un clic sur une personne d’un diagramme ?
 
 Listes → Étiquettes → « 📊 Tuile au tableau de bord » sur l’étiquette : une tuile à toi (un widget liste) montre les fiches qui la portent ; « ↶ Annuler » la retire, et une étiquette n’a qu’une tuile. Dans les diagrammes, un clic sur une personne (point, portrait, repère d’un plan) ouvre sa fiche ; dans l’éditeur du diagramme, le clic garde son rôle (choisir, déplacer). Listes → Paroisses d’Ancien Régime montre aussi les « Années couvertes » par les événements de ces registres et les dépouillements ↗ de la paroisse.
+
+### Comment mettre une vidéo YouTube ou PeerTube (ou un lien web) dans un panier ?
+
+Dans un 🧺 panier (l’onglet Paniers, la pastille 🧺, ou « Prendre depuis… » → De l’extérieur) : « ＋ Coller un lien ». Colle l’adresse : l’app reconnaît la plateforme (YouTube, PeerTube de n’importe quelle instance, Vimeo, Dailymotion, INA, Gallica, un site d’archives…) et reprend le moment écrit dans l’adresse (t=, start=). Écris le titre, choisis le panier, et si tu veux, lie la vidéo à des personnes, des lieux ou des enquêtes : elle apparaît alors dans « 🔎 Ce qui le concerne » sur leur fiche. Note des moments (« 03:12 on voit la place de l’église ») : un clic ouvre la vidéo à ce moment. « ▶ Regarder à la suite » ouvre les liens un par un, avec « Vu ✓ » et « Suivant ». Tout se défait avec « ↶ Annuler », et l’export ⤓ (tableur, PDF) garde la plateforme, le lien et les moments.
+
+### Comment ajouter mes propres champs quand je colle un lien dans un panier ?
+
+Dans la fenêtre « ＋ Coller un lien » : « ⚙️ Réglages avancés » → « ⚙️ Champs… » (ou Réglages → « 🧺 Panier et connexions » → « 🔗 Coller un lien : les champs »). Ajoute un champ (texte, texte long, nombre, date, liste de choix, oui/non, lien, personne), renomme-le, range-le avec ↑ ↓, montre-le ou cache-le. Les 5 champs intégrés (adresse, titre, moments, panier, lier à) se cachent ou se rangent mais ne se suppriment pas. Tes champs s’affichent sur la carte du lien et partent dans l’export. Chaque changement se défait avec « ↶ Annuler ».
+
+### Pourquoi les vidéos d’un panier s’ouvrent-elles dans le navigateur et pas dans l’app ?
+
+Pour ta vie privée : le lecteur YouTube est un logiciel propriétaire qui suit qui regarde, et un lecteur intégré se chargerait dès l’ouverture du panier. L’app ne charge donc ni lecteur, ni vignette, ni rien venant de la plateforme : la vidéo s’ouvre dans ton navigateur ↗, seulement quand tu cliques. Même le titre n’est demandé à la plateforme que si tu cliques « 🔎 Chercher le titre sur la plateforme » (Réglages avancés), par son service officiel sans clé. Une vidéo que tu as toi-même en fichier va, elle, dans 🎬 Vidéos.
 
 ## Lieux et cartes
 

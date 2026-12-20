@@ -398,7 +398,7 @@
         const s = String(text ?? ''), head = {}; let pos = 0;
         for (let k = 0; k < 8; k++) { const m = /^[ \t]*([A-Za-z_]+)[ \t]+(-?[\d.eE+-]+)[ \t]*\r?\n/.exec(s.slice(pos, pos + 200)); if (!m) break; head[m[1].toLowerCase()] = Number(m[2]); pos += m[0].length; }
         const w = Math.round(head.ncols), h = Math.round(head.nrows), cell = head.cellsize ?? head.dx, cy = head.cellsize ?? head.dy ?? cell;
-        if (!(w > 1 && h > 1 && cell > 0) || !Number.isFinite(head.xllcorner ?? head.xllcenter) || !Number.isFinite(head.yllcorner ?? head.yllcenter)) throw new Error(T('Ce n’est pas une grille ASCII (.asc) : en-tête ncols, nrows, xllcorner, yllcorner, cellsize attendu.'));
+        if (!(w > 1 && h > 1 && cell > 0 && cy > 0) || !Number.isFinite(head.xllcorner ?? head.xllcenter) || !Number.isFinite(head.yllcorner ?? head.yllcenter)) throw new Error(T('Ce n’est pas une grille ASCII (.asc) : en-tête ncols, nrows, xllcorner, yllcorner, cellsize attendu.'));
         if (w * h > GRID_MAX) throw new Error(T('Grille trop grande ({n} millions de cases au plus) : découpe-la ou prends une résolution plus grossière.', {n: GRID_MAX / 1e6}));
         const x0 = head.xllcorner ?? head.xllcenter - cell / 2, y0 = head.yllcorner ?? head.yllcenter - cy / 2, nodata = head.nodata_value ?? -9999;
         const z = new Float32Array(w * h); let i = 0, j = pos; const L = s.length;
@@ -409,6 +409,9 @@
     const guessCrs = (x, y) => (Math.abs(x) <= 180 && Math.abs(y) <= 90 ? 'wgs84' : x > -400000 && x < 1400000 && y > 5900000 && y < 7300000 ? 'l93' : 'webmerc');
     /** un GeoTIFF simple (sans bibliothèque) → la même grille ; async (Deflate par DecompressionStream) */
     async function parseGeoTIFF(bytes) {
+        try { return await parseTiff(bytes); } catch (e) { if (e instanceof RangeError) throw new Error(T('Fichier TIFF abîmé ou incomplet.')); throw e; } // un fichier coupé : un message, pas « Offset is outside… »
+    }
+    async function parseTiff(bytes) {
         const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
         const le = u8[0] === 0x49 && u8[1] === 0x49; if (!(le || (u8[0] === 0x4d && u8[1] === 0x4d))) throw new Error(T('Ce n’est pas un fichier TIFF.'));
         const g16 = o => dv.getUint16(o, le), g32 = o => dv.getUint32(o, le), magic = g16(2);
@@ -444,7 +447,7 @@
                 blk = o2; }
             const d = new DataView(blk.buffer, blk.byteOffset, blk.byteLength);
             const ox = tiled ? (b % across) * tw : 0, oy = tiled ? Math.floor(b / across) * th : b * th;
-            for (let y = 0; y < th; y++) { const gy = oy + y; if (gy >= h) break; for (let x = 0; x < bw; x++) { const gx = ox + x; if (gx >= w) continue; const o = (y * bw + x) * spp * bpsB; if (o + bpsB > blk.length) continue; const v = readV(o, d); z[gy * w + gx] = Number.isFinite(v) && v !== nodataTag && v > -1e30 ? v : NaN; } }
+            for (let y = 0; y < th; y++) { const gy = oy + y; if (gy >= h) break; for (let x = 0; x < bw; x++) { const gx = ox + x; if (gx >= w) break; const o = (y * bw + x) * spp * bpsB; if (o + bpsB > blk.length) continue; const v = readV(o, d); z[gy * w + gx] = Number.isFinite(v) && v !== nodataTag && v > -1e30 ? v : NaN; } }
         }
         const sc = arr(tags[33550]), tp = arr(tags[33922]);
         if (sc.length < 2 || tp.length < 6) throw new Error(T('TIFF sans géoréférence (pas un GeoTIFF) : utilise une grille ASCII (.asc) ou un GeoTIFF.'));
@@ -596,7 +599,7 @@
     /** CSV (point-virgule, pour les tableurs en français) : calque, les champs, longitude, latitude (centre), WKT */
     function toCSV(layers) {
         const keys = [...new Set(layers.flatMap(L => (L.fc?.features || []).flatMap(f => Object.keys(propsOut(f.properties)))))].slice(0, 200);
-        const cell = v => { const s = v == null ? '' : String(v); const s2 = /^[=+\-@\t\r]/.test(s) && !/^-?\d/.test(s) ? `'${s}` : s; return /[;"\n\r]/.test(s2) ? `"${s2.replace(/"/g, '""')}"` : s2; }; // pas de formule glissée dans le tableur
+        const cell = v => { const s = v == null ? '' : String(v); const s2 = /^[=+\-@\t\r]/.test(s) && !/^[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?$/.test(s) ? `'${s}` : s; return /[;"\n\r]/.test(s2) ? `"${s2.replace(/"/g, '""')}"` : s2; }; // pas de formule glissée dans le tableur
         const rows = [['calque', ...keys, 'longitude', 'latitude', 'wkt'].map(cell).join(';')];
         layers.forEach(L => (L.fc?.features || []).forEach(f => { const p = propsOut(f.properties), c = f.geometry ? centreOf(f.geometry) : null; rows.push([L.name, ...keys.map(k => p[k]), c ? +c[0].toFixed(7) : '', c ? +c[1].toFixed(7) : '', toWKT(f.geometry)].map(cell).join(';')); }));
         return '﻿' + rows.join('\r\n') + '\r\n';

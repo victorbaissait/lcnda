@@ -5292,9 +5292,9 @@ html.nav-bottom:not(.is-screen-embed).lc-frame .mc-tab, html.nav-bottom:not(.is-
 :root.lc-frame .cl-pill.is-ok, :root .cl-pill.is-ok:is([data-lc-lines], [data-lc-lines] *) {border-color:#111}
 :root.lc-frame .cl-note, :root .cl-note:is([data-lc-lines], [data-lc-lines] *) {border-left:4px solid var(--blue,#2f6fde)}
 :root.lc-frame .cl-miss, :root .cl-miss:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
-:root.lc-frame .cl-seg, :root .cl-seg:is([data-lc-lines], [data-lc-lines] *) {border:2px solid currentColor}
-:root.lc-frame .cl-seg button, :root .cl-seg button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .cl-seg .button, :root .cl-seg .button:is([data-lc-lines], [data-lc-lines] *) {border:0;border-right:2px solid currentColor}
-:root.lc-frame .cl-seg>:last-child, :root .cl-seg>:last-child:is([data-lc-lines], [data-lc-lines] *) {border-right:0}
+:root.lc-frame .cl-modal .cl-seg, :root .cl-modal .cl-seg:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .cl-page .cl-seg, :root .cl-page .cl-seg:is([data-lc-lines], [data-lc-lines] *) {border:2px solid currentColor}
+:root.lc-frame .cl-modal .cl-seg button, :root .cl-modal .cl-seg button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .cl-page .cl-seg button, :root .cl-page .cl-seg button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .cl-modal .cl-seg .button, :root .cl-modal .cl-seg .button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .cl-page .cl-seg .button, :root .cl-page .cl-seg .button:is([data-lc-lines], [data-lc-lines] *) {border:0;border-right:2px solid currentColor}
+:root.lc-frame .cl-modal .cl-seg>:last-child, :root .cl-modal .cl-seg>:last-child:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .cl-page .cl-seg>:last-child, :root .cl-page .cl-seg>:last-child:is([data-lc-lines], [data-lc-lines] *) {border-right:0}
 :root.lc-frame .cl-adv, :root .cl-adv:is([data-lc-lines], [data-lc-lines] *) {border:2px solid currentColor}
 :root.lc-frame .cl-bar, :root .cl-bar:is([data-lc-lines], [data-lc-lines] *) {border:2px solid currentColor}
 :root.lc-frame .cl-made, :root .cl-made:is([data-lc-lines], [data-lc-lines] *) {border:2px solid currentColor}

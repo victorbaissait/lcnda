@@ -1,0 +1,64 @@
+/* LCNDA — 📁 Dossiers et sous-dossiers de l'onglet 📈 Diagrammes (assets/js/app-diagrammes-onglet.js ;
+ * maquette validée docs/design/diagrammes-dossiers.html). Bordures noires, angles droits, ombre bleue décalée ;
+ * la couleur d'un dossier (UI.colorField) teinte son icône (--dgo-fc). Sombre : variables de l'app. 390 px : rien ne déborde. */
+:root { --dgo-fold: #f3d38a; --dgo-fshadow: rgba(5, 93, 255, .3); }
+:root[data-theme="dark"] { --dgo-fold: #8a6a24; --dgo-fshadow: rgba(90, 150, 255, .35); }
+
+/* le fil d'Ariane passe à la ligne */
+.dgo-infolder .dgo-crumb { row-gap: 2px; }
+.dgo-crumb a, .dgo-crumb span { min-width: 0; overflow-wrap: anywhere; }
+.dgo-crumb a.is-drop { outline: 3px dashed var(--blue-bright, #055dff); outline-offset: 2px; }
+.dgo-page h2 { overflow-wrap: anywhere; }
+
+/* « SOUS-DOSSIERS » / « DIAGRAMMES » */
+.dgo-sech { margin: 18px 0 0; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted, #6d6d6d); }
+.dgo-nodiag { margin: 14px 0 0; }
+
+/* ▦ les vignettes de dossiers */
+.dgo-fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 14px; margin: 10px 0 0; }
+.dgo-ftile { position: relative; min-width: 0; border: 2px solid var(--card-line, var(--ink, #111)); border-radius: 0; background: var(--card-bg, #fff); box-shadow: 5px 5px 0 var(--dgo-fshadow); }
+.dgo-ftile:hover { background: var(--ui-soft, #eaf1ff); }
+.dgo-ftile.is-drop { outline: 3px dashed var(--blue-bright, #055dff); outline-offset: 2px; background: var(--ui-soft, #eaf1ff); }
+.dgo-ftile.is-drag, .dgo-frow.is-drag, .dgo-frow2.is-drag { opacity: .5; }
+.dgo-fopen { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; min-width: 0; padding: 20px 40px 12px 14px; border: 0; background: none; font: inherit; color: var(--ink, #111); text-align: left; cursor: pointer; }
+.dgo-fopen:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: -3px; }
+.dgo-fname { font-size: 14.5px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; max-width: 100%; }
+.dgo-fcount { font-size: 12px; color: var(--muted, #6d6d6d); }
+.dgo-fmore2 { position: absolute; right: 6px; top: 6px; }
+/* le dessin d'un dossier : un onglet et une boîte, teintés de sa couleur */
+.dgo-fshape { position: relative; display: block; width: 56px; height: 36px; margin: 8px 0 8px; background: var(--dgo-fc, var(--dgo-fold)); border: 1.5px solid var(--ink, #111); border-radius: 0; }
+.dgo-fshape::before { content: ""; position: absolute; left: -1.5px; top: -9px; width: 45%; height: 9px; background: var(--dgo-fc, var(--dgo-fold)); border: 1.5px solid var(--ink, #111); border-bottom: 0; }
+.dgo-fsm { position: relative; display: inline-block; width: 16px; height: 11px; margin-top: 3px; vertical-align: -1px; background: var(--dgo-fc, var(--dgo-fold)); border: 1.2px solid var(--ink, #111); }
+.dgo-fsm::before { content: ""; position: absolute; left: -1.2px; top: -4px; width: 45%; height: 4px; background: var(--dgo-fc, var(--dgo-fold)); border: 1.2px solid var(--ink, #111); border-bottom: 0; }
+.dgo-fsm.is-big { width: 26px; height: 18px; margin-top: 6px; }
+.dgo-fsm.is-big::before { top: -6px; height: 6px; }
+
+/* ≡ les lignes de dossiers */
+.dgo-lt tr.dgo-frow2 td { background: var(--ui-soft, #f5f8ff); font-weight: 600; }
+.dgo-lt tr.dgo-frow2.is-drop td { outline: 2px dashed var(--blue-bright, #055dff); outline-offset: -2px; }
+.dgo-lt .dgo-fin { font-weight: 600; font-size: 13px; }
+
+/* la colonne : un arbre qui se replie, à toutes les profondeurs (le retrait s'arrête après 6 niveaux) */
+.dgo-side .dgo-frow { padding-left: calc(min(var(--dgo-dep, 0), 6) * 12px); gap: 2px; }
+.dgo-fcar { flex: none; width: 20px; height: 24px; padding: 0; border: 0; background: none; color: var(--muted, #6d6d6d); font: inherit; font-size: 12px; cursor: pointer; }
+.dgo-fcar.is-none { display: inline-block; }
+.dgo-fcar:hover, .dgo-fcar:focus-visible { color: var(--ink, #111); }
+.dgo-frow[draggable="true"] { cursor: grab; }
+
+/* ⚙ « Dans Tous : afficher aussi les dossiers ? » */
+.dgo-choice { display: grid; gap: 8px; min-width: 0; }
+.dgo-chopt { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 11px; border: 2px solid var(--card-line, var(--ink, #111)); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #111); font: inherit; cursor: pointer; min-width: 0; }
+.dgo-chopt small { color: var(--muted, #6d6d6d); font-size: 12px; overflow-wrap: anywhere; }
+.dgo-chopt[aria-checked="true"] { border-color: var(--blue-bright, #055dff); box-shadow: 4px 4px 0 var(--dgo-fshadow); background: var(--ui-soft, #eaf1ff); }
+
+/* 🎨 la couleur d'un dossier */
+.dgo-fcolor .dgo-fcf { margin: 10px 0 0; }
+
+/* Graphiques → « Mes diagrammes » : les dossiers profonds restent dans la colonne */
+.sf .sf .sf .sf .sf-body { margin-left: 4px; padding-left: 5px; }
+.sf-range-dialog .sf-opt { margin-left: calc(min(var(--sf-depth, 0), 6) * 18px); }
+
+@media (max-width: 520px) {
+    .dgo-fgrid { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+    .dgo-infolder .page-actions { flex-wrap: wrap; }
+}

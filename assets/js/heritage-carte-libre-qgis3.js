@@ -571,7 +571,7 @@
             return {rows: r.rows, cols: r.cols, z: r.z, s: r.s, w: r.w, n: r.n, e: r.e, covered: r.covered};
         }
         const f = getFile();
-        if (f && (!lastFile || lastFile.file !== f)) { const buf = new Uint8Array(await f.arrayBuffer()), tif = (buf[0] === 0x49 && buf[1] === 0x49) || (buf[0] === 0x4d && buf[1] === 0x4d);
+        if (f && (!lastFile || lastFile.file !== f)) { if (f.size > 150 * 1048576) throw new Error(T('Fichier trop gros ({n} Mo au plus).', {n: 150})); const buf = new Uint8Array(await f.arrayBuffer()), tif = (buf[0] === 0x49 && buf[1] === 0x49) || (buf[0] === 0x4d && buf[1] === 0x4d);
             const g = tif ? await S().parseGeoTIFF(buf) : S().parseASC(new TextDecoder().decode(buf)); lastFile = {file: f, name: f.name, g: {...S().downsample(g, 900), crs: g.crs}}; }
         if (!lastFile) throw new Error(T('Choisis d’abord le fichier d’altitude.'));
         const R = gridToR(lastFile.g, bbox, size); if (!R || !(R.covered > .02)) throw new Error(T('Le fichier d’altitude ne couvre pas la vue : déplace la carte dessus.'));

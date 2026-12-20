@@ -84,7 +84,7 @@
     /** les mots comparés sans accents, sans espaces ni tirets */
     X.norm = s => H().fold(s).replace(/[^a-z0-9]/g, '');
     /** un tableau → un fichier CSV (séparateur « ; », pour un tableur) */
-    X.csv = rows => new Blob(['﻿' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'});
+    X.csv = rows => new Blob(['﻿' + rows.map(r => r.map(c => `"${String(window.LCNDA_APP?.csvSafe ? window.LCNDA_APP.csvSafe(c ?? '') : (/^[=+\-@\t\r]/.test(String(c ?? '')) ? "'" + (c ?? '') : (c ?? ''))).replace(/"/g, '""')}"`).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'});
     /** une feuille A4 de cartes : cards = [(x, y) => svg] (w × h mm, cols × rows par page) → [svg] */
     X.sheet = (cards, cols, rows, w, h, gap = 4) => { const pages = [], per = cols * rows, ox = (210 - cols * w - (cols - 1) * gap) / 2, oy = (297 - rows * h - (rows - 1) * gap) / 2;
         for (let i = 0; i < cards.length; i += per) pages.push(H().a4(cards.slice(i, i + per).map((c, k) => c(H().r(ox + (k % cols) * (w + gap)), H().r(oy + Math.floor(k / cols) * (h + gap)))).join(''))); return pages; };

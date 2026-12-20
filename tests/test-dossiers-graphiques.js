@@ -6,7 +6,7 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  * Un vrai « php -S » sur une base neuve (6 diagrammes, 3 graphiques perso), puis un navigateur (Playwright ; sinon sauté) :
  *  créer un dossier, l'ouvrir / le fermer (retenu, clavier Entrée / Espace), ranger en glissant (diagrammes) et par
  *  « 📁 Ranger » (diagrammes et graphiques, « ＋ Nouveau dossier… » dans le dossier coché), sous-dossier, boucle
- *  refusée, 3 niveaux au plus, ordre des dossiers, sortir d'un dossier, supprimer + « ↶ Annuler », noms piégés,
+ *  refusée, 12 niveaux au plus (diagrammes ; 3 pour Mes graphiques), ordre des dossiers, sortir d'un dossier, supprimer + « ↶ Annuler », noms piégés,
  *  rangement forgé nettoyé à la lecture, la clé revient de la base (autre navigateur), mode consultation, 390 px,
  *  aucune erreur JavaScript.
  */
@@ -231,34 +231,58 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
             assert.equal(JSON.stringify(await data(p)), before);
             assert.match(await p.evaluate(([a]) => window.LCNDA_SIDE_FOLDERS.moveFolderError(window.LCNDA_SIDE_FOLDERS.read('diagram'), a, a), [fAss]), /lui-même/);
         });
-        await t('trois niveaux au plus (glisser, nouveau dossier, et rangement forgé)', async () => {
+        await t('profondeur : 12 niveaux pour Mes diagrammes (plus 3 : maquette diagrammes-dossiers.html), 3 pour Mes graphiques (glisser, nouveau dossier, rangement forgé)', async () => {
             // Assemblées > Musique > Fond : 3 niveaux, permis
             await newFolder(p, 'Fond'); const fFond = await fid(p, 'Fond');
             await drag(p, head(fFond), head(fMus));
             assert.equal((await data(p)).folders.find(f => f.id === fFond).parent, fMus);
-            // un 4e niveau : refusé
+            // un 4e niveau : permis pour les diagrammes (12 au plus), puis ↶
             await newFolder(p, 'Trop'); const fTrop = await fid(p, 'Trop');
             await drag(p, head(fTrop), head(fFond));
-            assert.match(await lastToast(p), /Trois niveaux/);
+            assert.equal((await data(p)).folders.find(f => f.id === fTrop).parent, fFond, '4e niveau permis pour les diagrammes');
+            await clickUndo(p);
             assert.equal((await data(p)).folders.find(f => f.id === fTrop).parent, null);
-            // un dossier qui a des sous-dossiers ne descend pas trop bas : Musique (2 niveaux) dans Conseils (niveau 2) → 4
-            await drag(p, head(fMus), head(fSub));
-            assert.match(await lastToast(p), /Trois niveaux/);
-            // « ＋ Nouveau dossier… » dans un dossier du 3e niveau : refusé
+            // la règle elle-même : 3 niveaux (Mes graphiques) refuse Musique (2 niveaux) dans Conseils (niveau 2) ; 12 (diagrammes) l'accepte
+            const errs = await p.evaluate(([m, s]) => { const S = window.LCNDA_SIDE_FOLDERS, d = S.read('diagram'); return [S.moveFolderError(d, m, s, S.limits('graph').depth), S.moveFolderError(d, m, s, S.limits('diagram').depth)]; }, [fMus, fSub]);
+            assert.match(errs[0], /Trois niveaux/); assert.equal(errs[1], '');
+            // le 13e niveau des diagrammes : refusé en glissant
+            const chain = await p.evaluate(top => { const S = window.LCNDA_SIDE_FOLDERS, d = S.read('diagram'), ids = []; let par = top;
+                for (let i = 0; i < 9; i++) { const id = 'f_prof' + i; d.folders.push({ id, name: 'Prof ' + i, parent: par }); ids.push(id); par = id; } S.write('diagram', d); window.LCNDA_APP.renderSidebar(); return ids; }, fFond);
+            assert.equal(await p.evaluate(id => window.LCNDA_SIDE_FOLDERS.tree.depthOf(window.LCNDA_SIDE_FOLDERS.read('diagram'), id), chain[8]), 12);
+            await drag(p, head(fTrop), head(chain[8]));
+            assert.match(await lastToast(p), /12 niveaux de dossiers au plus/);
+            assert.equal((await data(p)).folders.find(f => f.id === fTrop).parent, null);
+            await p.evaluate(() => { const S = window.LCNDA_SIDE_FOLDERS, d = S.read('diagram'); d.folders = d.folders.filter(f => !/^f_prof/.test(f.id)); S.write('diagram', d); window.LCNDA_APP.renderSidebar(); });
+            // « ＋ Nouveau dossier… » dans un dossier du 3e niveau : permis pour un diagramme…
             await p.evaluate(id => { const A = window.LCNDA_APP; A.state.graphMode = 'diagram'; A.state.graphDiagramId = id; A.setModule('graphiques'); }, dg[4]);
             await p.click('#workspace [data-sf-range="diagram"]');
             await p.check(`dialog.sf-range-dialog input[value="${fFond}"]`);
             assert.equal(await p.$eval(`dialog.sf-range-dialog input[value="${fFond}"]`, e => getComputedStyle(e.closest('.sf-opt')).getPropertyValue('--sf-depth').trim()), '2');
             await p.click('dialog.sf-range-dialog [data-sf-new]');
+            assert.ok(await p.waitForSelector('dialog.ask-text-dialog[open]', { timeout: 5000 }), 'diagrammes : le nom est demandé');
+            await p.click('dialog.ask-text-dialog[open] .button.secondary[data-ask-cancel]');
+            await p.waitForSelector('dialog.ask-text-dialog[open]', { state: 'detached', timeout: 5000 }).catch(() => {});
+            await p.click('dialog.sf-range-dialog .button.secondary[data-sf-cancel]');
+            // … refusé pour un graphique (3 niveaux)
+            const keepG = await p.evaluate(() => JSON.stringify(window.LCNDA_SIDE_FOLDERS.read('graph')));
+            await p.evaluate(() => window.LCNDA_SIDE_FOLDERS.write('graph', { folders: [{ id: 'f_g1', name: 'G1', parent: null }, { id: 'f_g2', name: 'G2', parent: 'f_g1' }, { id: 'f_g3', name: 'G3', parent: 'f_g2' }], of: {}, closed: [] }));
+            await p.evaluate(() => window.LCNDA_SIDE_FOLDERS.openRange('graph', 'cw_dos00001', 'Habitants'));
+            await p.check('dialog.sf-range-dialog input[value="f_g3"]');
+            await p.click('dialog.sf-range-dialog [data-sf-new]');
             assert.equal(await p.$('dialog.ask-text-dialog[open]'), null);
             assert.match(await lastToast(p), /Trois niveaux/);
             await p.click('dialog.sf-range-dialog .button.secondary[data-sf-cancel]');
+            await p.evaluate(v => window.LCNDA_SIDE_FOLDERS.write('graph', JSON.parse(v)), keepG);
             await open(p, 'ancestors');
-            // forgé : 5 niveaux, une boucle → remis à 3 niveaux, sans boucle
-            const cleaned = await p.evaluate(() => window.LCNDA_SIDE_FOLDERS.clean({ folders: [{ id: 'f_a', name: 'a' }, { id: 'f_b', name: 'b', parent: 'f_a' }, { id: 'f_c', name: 'c', parent: 'f_b' }, { id: 'f_d', name: 'd', parent: 'f_c' }, { id: 'f_e', name: 'e', parent: 'f_d' }, { id: 'f_x', name: 'x', parent: 'f_y' }, { id: 'f_y', name: 'y', parent: 'f_x' }] }, 'diagram'));
-            const depth = id => { let d = 0, f = cleaned.folders.find(x => x.id === id); while (f) { d++; f = cleaned.folders.find(x => x.id === f.parent); } return d; };
-            assert.ok(cleaned.folders.every(f => depth(f.id) <= 3), JSON.stringify(cleaned.folders));
-            assert.ok(cleaned.folders.filter(f => ['f_x', 'f_y'].includes(f.id)).some(f => f.parent === null));
+            // forgé : 15 niveaux, une boucle → remis à 12 niveaux (diagrammes) ou 3 (graphiques), sans boucle
+            const forged = { folders: [...Array.from({ length: 15 }, (_, i) => ({ id: 'f_c' + i, name: 'c' + i, parent: i ? 'f_c' + (i - 1) : null })), { id: 'f_x', name: 'x', parent: 'f_y' }, { id: 'f_y', name: 'y', parent: 'f_x' }] };
+            for (const [kind, max] of [['diagram', 12], ['graph', 3]]) {
+                const cleaned = await p.evaluate(([f, k]) => window.LCNDA_SIDE_FOLDERS.clean(f, k), [forged, kind]);
+                const depth = id => { let d = 0, f = cleaned.folders.find(x => x.id === id); while (f) { d++; f = cleaned.folders.find(x => x.id === f.parent); } return d; };
+                assert.ok(cleaned.folders.every(f => depth(f.id) <= max), kind + ' ' + JSON.stringify(cleaned.folders));
+                assert.equal(Math.max(...cleaned.folders.map(f => depth(f.id))), max, kind);
+                assert.ok(cleaned.folders.filter(f => ['f_x', 'f_y'].includes(f.id)).some(f => f.parent === null));
+            }
         });
         await t('sortir d’un dossier : glisser hors des dossiers', async () => {
             if (await p.$eval(head(fAss), e => e.getAttribute('aria-expanded')) !== 'true') await p.click(head(fAss));
@@ -304,15 +328,17 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
             const keep = await p.evaluate(k => localStorage.getItem(k), KEY);
             const r = await p.evaluate(([k, trap]) => {
                 const folders = [{ id: 'f_ok1', name: trap + 'y'.repeat(200), parent: null }, { id: '../x', name: 'mauvais id' }, { id: 'F_MAJ', name: 'majuscules' }, { id: 'f_ok1', name: 'doublon' }, { id: 'f_ok2', name: { a: 1 }, parent: 'f_absent' }, { id: 'f_ok3', name: 'lui-même', parent: 'f_ok3' }, null, 'texte'];
-                for (let i = 0; i < 300; i++) folders.push({ id: 'f_n' + i, name: 'n' + i });
+                for (let i = 0; i < 600; i++) folders.push({ id: 'f_n' + i, name: 'n' + i });
                 localStorage.setItem(k, JSON.stringify({ diagram: { folders, of: { '1': 'f_ok1', '999999': 'f_ok1', 'abc': 'f_ok1', '2': 'f_absent', '3': 42 }, closed: ['f_ok1', 'f_absent', 7] }, graph: 'pas un objet', evil: { x: 1 } }));
                 const d = window.LCNDA_SIDE_FOLDERS.read('diagram'), g = window.LCNDA_SIDE_FOLDERS.read('graph');
+                const g2 = window.LCNDA_SIDE_FOLDERS.clean({ folders }, 'graph');
                 window.LCNDA_APP.renderSidebar();
-                return { d, g, items: document.querySelectorAll('#sidebar-content [data-sf-kind="diagram"] [data-sf-item]').length };
+                return { d, g, g2: g2.folders.length, items: document.querySelectorAll('#sidebar-content [data-sf-kind="diagram"] [data-sf-item]').length };
             }, [KEY, TRAP]);
-            assert.equal(r.d.folders.length, 200);
+            assert.equal(r.d.folders.length, 500, 'diagrammes : 500 dossiers au plus');
+            assert.equal(r.g2, 200, 'graphiques : 200 dossiers au plus');
             assert.ok(r.d.folders.every(f => /^f_[a-z0-9]{1,16}$/.test(f.id)));
-            assert.equal(new Set(r.d.folders.map(f => f.id)).size, 200);
+            assert.equal(new Set(r.d.folders.map(f => f.id)).size, 500);
             assert.equal(r.d.folders[0].name.length, 60);
             assert.equal(r.d.folders.find(f => f.id === 'f_ok2').name, 'Dossier');
             assert.equal(r.d.folders.find(f => f.id === 'f_ok2').parent, null);

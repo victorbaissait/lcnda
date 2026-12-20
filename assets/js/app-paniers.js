@@ -33,7 +33,7 @@
     const SET = 'genealogie-paniers', NOPE = 'genealogie-paniers-idees-non', CLOSED = 'genealogie-paniers-fermes', SEL = 'genealogie-paniers-ouvert';
     const settings = () => ({ideas: true, top: true, inside: true, ...readJ(SET, {})});
     const tabOn = () => { try { return !(A().menuHiddenKeys?.() || ['paniers']).includes('paniers'); } catch (_) { return false; } };
-    const ICON = {person: '👤', event: '📅', act: '📜', source: '📚', citation: '📚', media: '🖼', note: '📝', text: '📝', place: '📍', investigation: '🔎', row: '📋', set: '📋', data: '📋', datum: '📌', courrier: '📮', reminder: '⏰', atelier: '📚', digest: '📒'};
+    const ICON = {person: '👤', event: '📅', act: '📜', source: '📚', citation: '📚', media: '🖼', note: '📝', text: '📝', place: '📍', investigation: '🔎', row: '📋', set: '📋', data: '📋', datum: '📌', courrier: '📮', reminder: '⏰', atelier: '📚', digest: '📒', web: '🔗'};
     const COVERS = {g1: 'linear-gradient(135deg,#e9dcc3,#c8b79a)', g2: 'linear-gradient(160deg,#a8c3d8,#d9cfb5)', g3: 'linear-gradient(135deg,#c9e4c5,#7fb77e)', g4: 'linear-gradient(135deg,#f3c7c7,#d98c8c)',
         g5: 'linear-gradient(135deg,#d7c9f0,#9c84d4)', g6: 'linear-gradient(135deg,#ffe9a8,#e0b93a)', g7: 'linear-gradient(135deg,#cfd8e3,#7d8ea3)', g8: 'linear-gradient(135deg,#bfe3ea,#4aa3b5)'};
     const LCOLORS = ['#1a7f37', '#d4a800', '#6929c4', '#c62828', '#055dff', '#777777'];
@@ -210,7 +210,7 @@
             ${manual ? `<span class="pn-grip dnd-grip" aria-hidden="true" title="${esc(T('Glisser pour changer l’ordre'))}">⋮⋮</span>` : ''}
             ${st.pick || st.find ? `<span class="pn-pk"><input type="checkbox" data-pn-pick="${it.id}" data-sel-check ${on ? 'checked' : ''} aria-label="${esc(T('Cocher'))}"></span>` : ''}
             <span class="pn-ico" aria-hidden="true">${esc(icoOf(it))}</span>
-            <div class="pn-itx"><b>${esc(it.title)}</b>${it.value ? `<small>${esc(String(it.value).slice(0, 300))}</small>` : ''}${srcHtml(it)}
+            <div class="pn-itx">${it.kind === 'web' && ext.paniersLiens ? ext.paniersLiens.cardHtml(it) : `<b>${esc(it.title)}</b>${it.value ? `<small>${esc(String(it.value).slice(0, 300))}</small>` : ''}${srcHtml(it)}`}
                 ${d ? `<span class="pn-dup">⧉ ${esc(T('aussi dans « {b} »', {b: d.slice(0, 2).join(' », « ')}))}</span>` : ''}
                 <input class="pn-note" type="text" value="${esc(it.note || '')}" placeholder="${esc(T('une note…'))}" data-pn-note="${it.id}" aria-label="${esc(T('Note'))}"></div>
             <div class="pn-ir"><button type="button" class="pn-stt is-${s}" data-pn-stt="${it.id}" title="${esc(T('Un clic : le statut suivant'))}">${S[1]} ${esc(T(S[2]))}</button>
@@ -245,6 +245,7 @@
             <div class="pn-dests"><span class="pn-lab">${esc(T('Va d’habitude vers'))}</span>${(b.dests || []).length ? b.dests.map(d => `<span class="pn-dest">→ ${esc(d.label)}</span>`).join('') : `<span class="pn-mini">${esc(T('nulle part encore'))}</span>`}<button type="button" class="pn-b is-ter is-sm" data-pn-a="dests">✎ ${esc((b.dests || []).length ? T('changer') : T('choisir'))}</button></div>
             ${liveHtml(b)}
             <div class="pn-acts"><button type="button" class="button small pn-b is-pri is-sm" data-pn-a="putall">📍 ${esc(T('Mettre tout dans…'))}</button><button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="pick" aria-pressed="${st.pick}">☑ ${esc(T('Choisir des lignes'))}</button>
+                ${ext.paniersLiens ? `<button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="link-add">＋ ${esc(T('Coller un lien'))}</button>${all.some(x => x.kind === 'web') ? `<button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="link-watch">▶ ${esc(T('Regarder à la suite'))}</button>` : ''}` : ''}
                 <button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="rename">✎ ${esc(T('Renommer'))}</button><button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="dup">⧉ ${esc(T('Dupliquer'))}</button><button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="share">⇪ ${esc(T('Partager'))}</button><button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="more" aria-label="${esc(T('Toutes les autres actions'))}">⋯</button></div></div>
             ${sIdeas.length ? `<div class="pn-bs"><h5>💡 ${esc(T('Des idées pour ce panier'))}<span class="pn-sp"></span><button type="button" class="pn-b is-ter is-sm" data-pn-a="ideas-off">${esc(T('Masquer les suggestions'))}</button></h5>${sIdeas.map(s => `<div class="pn-bsr"><span class="pn-ico" aria-hidden="true">${esc(s.icon)}</span><div class="pn-t"><b>${esc(s.t)}</b><small>${esc(s.s)}</small><small class="pn-why">${esc(T('Pourquoi : {w}', {w: s.why}))}</small></div><span class="pn-sga"><button type="button" class="button small pn-b is-pri is-sm" data-pn-sadd="${esc(s.id)}">＋ ${esc(T('Ajouter'))}</button><button type="button" class="pn-b is-ter is-sm" data-pn-sno="${esc(s.id)}">✕ ${esc(T('Pas utile'))}</button></span></div>`).join('')}</div>` : ''}
             <div class="pn-ltools"><label class="pn-srch"><span class="pn-sr">${esc(T('Chercher dans ce panier'))}</span><input type="search" data-pn-find value="${esc(st.find)}" placeholder="${esc(T('Chercher dans ce panier…'))}"></label>
@@ -584,7 +585,9 @@
             .then(r => { if (r.key === 'reg') { A().state.listType = 'courriers'; A().setModule('listes'); } });
     }
     /* ─── ⤓ exporter (les moteurs déjà là : tableur, impression, Word) ─── */
-    const matrix = b => [[T('Titre'), T('Détail'), T('Statut'), T('Date'), T('Lieu'), T('Source'), T('Lien'), T('Note')], ...itemsOf(b.id).map(it => [it.title, it.value || '', T(C().STATUSES.find(x => x[0] === C().statusOf(it))[2]), C().yearOf(it) ?? '', C().placeOf(it), C().sourceOf(it), it.origin?.url || '', it.note || ''])];
+    const noFormula = v => (ext.paniersLiensCore ? ext.paniersLiensCore.formulaSafe(v) : v); // « =… », « +… », « @… » : du texte dans le tableur, jamais une formule
+    const matrix = b => { const W = ext.paniersLiens ? ext.paniersLiens.exportCols(itemsOf(b.id)) : {head: [], row: () => []}; // 🔗 les liens : plateforme, moments, champs à soi
+        return [[T('Titre'), T('Détail'), T('Statut'), T('Date'), T('Lieu'), T('Source'), T('Lien'), T('Note'), ...W.head], ...itemsOf(b.id).map(it => [it.title, it.kind === 'web' ? '' : it.value || '', T(C().STATUSES.find(x => x[0] === C().statusOf(it))[2]), C().yearOf(it) ?? '', C().placeOf(it), C().sourceOf(it), it.kind === 'web' ? it.data?.url || it.value || '' : it.origin?.url || '', it.note || '', ...W.row(it)].map(noFormula))]; };
     const fileName = (b, e) => `${String(b.name || 'panier').replace(/[^\p{L}\p{N}]+/gu, '-')}.${e}`;
     const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '-').replace(/^-+/, '') || 'panier'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); };
     function exportSheet(b, anchor) {
@@ -885,6 +888,7 @@
                 if (d.pnSadd) { if (write()) await ideaAdd(d.pnSadd); return; }
                 if (d.pnSno) { ideaNo(d.pnSno); return; }
                 if (d.pnStt) { if (write()) await cycleStatus(d.pnStt); return; }
+                if (d.plEdit) { if (write()) { const it = itemsOf(st.sel?.id).find(x => Number(x.id) === Number(d.plEdit)); if (it) await ext.paniersLiens?.open({item: it, baskets: st.baskets}); } return; } // 🔗 app-paniers-liens.js
                 if (d.pnX) { if (write()) await removeItems([Number(d.pnX)]); return; }
                 if (d.pnUp || d.pnDown) { if (!write()) return; const ids = C().arrange(itemsOf(b.id), {k: 'main'})[0].items.map(x => Number(x.id)), id = Number(d.pnUp || d.pnDown), i = ids.indexOf(id), j = i + (d.pnUp ? -1 : 1); if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; await reorder(b, ids); return; }
                 if (d.pnFpick) { folderPickSync(t); return; }
@@ -908,6 +912,7 @@
                 if (a === 'search-close') { st.view = 'basket'; paint(); return; }
                 if (a === 'import') { if (write()) R.querySelector('[data-pn-file]').click(); return; }
                 if (a === 'pick') { st.pick = !st.pick; st.picked = new Set(); paintMain(); return; }
+                if (a === 'link-watch' && b) { ext.paniersLiens?.watch(itemsOf(b.id), {basketId: b.id}); return; } // ▶ (Vu ✓ refusé en consultation)
                 if (!write()) return;
                 if (a === 'newf') return newFolder(f ? f.id : 0);
                 if (a === 'newb') return newBasket(f ? f.id : Number(b?.folder_id || 0));
@@ -925,6 +930,7 @@
                 if (a === 'rename') { const n = await askText(T('Renommer le panier'), b.name); if (!n || n === b.name) return; const r = await post('basket_edit', {basket_id: b.id, name: n, icon: b.icon, color: b.color, note: b.note, folder_id: b.folder_id, dests: b.dests});
                     await post('pn_log', {basket_id: b.id, label: T('Renommé (« {a} » → « {b} »)', {a: b.name, b: n}), undo: {op: 'basket_edit', body: {basket_id: b.id, ...r.before}}}); await refresh(); undoToast(T('Panier renommé'), {undo: async () => { await post('basket_edit', {basket_id: b.id, ...r.before}); await refresh(); }}); return; }
                 if (a === 'dup') return duplicate(b, null, t);
+                if (a === 'link-add') return ext.paniersLiens?.open({basketId: b.id, baskets: st.baskets}); // 🔗 « ＋ Coller un lien »
                 if (a === 'share') return shareDlg(b);
                 if (a === 'more') return moreMenu(b, t);
                 if (a === 'sort') return sortMenu(b, t);
@@ -997,12 +1003,13 @@
         const tg = (k, label, sub) => (K ? `<div class="cx-tg">${K(T(label), {checked: !!s[k], attrs: `data-pn-set="${k}"`, sub: T(sub)})}</div>` : `<label class="checkbox-line"><input type="checkbox" data-pn-set="${k}" ${s[k] ? 'checked' : ''}> ${esc(T(label))}</label>`);
         return `<div class="maintenance-panel pn-settings"><h3>🧺 ${esc(T('Paniers'))}</h3>${tg('ideas', '💡 Montrer des idées de choses à mettre dans mes paniers', 'Les idées ne sont que des propositions : rien n’entre dans un panier sans ton clic.')}
             ${tg('top', 'en haut de l’onglet Paniers', 'toutes les idées, repliables')}${tg('inside', 'dans chaque panier ouvert', 'les siennes')}
-            <p class="muted"><small>${esc(T('Jamais dans la pastille 🧺. Une idée écartée par « ✕ Pas utile » ne revient pas.'))} <button type="button" class="link-button" data-pn-set-reset>${esc(T('Revoir les idées écartées'))}</button></small></p></div>`;
+            <p class="muted"><small>${esc(T('Jamais dans la pastille 🧺. Une idée écartée par « ✕ Pas utile » ne revient pas.'))} <button type="button" class="link-button" data-pn-set-reset>${esc(T('Revoir les idées écartées'))}</button></small></p></div>${ext.paniersLiens?.settingsHtml?.() || ''}`;
     }
     function bindSettings(host) {
         host.querySelectorAll('[data-pn-set]').forEach(el => { const inp = el.matches('input') ? el : el.querySelector('input'); (inp || el).addEventListener('change', e => { const k = el.dataset.pnSet, v = !!(e.target.checked ?? inp?.checked); const before = readJ(SET, {}); writeJ(SET, {...settings(), [k]: v});
             undoToast(v ? T('Activé') : T('Éteint'), {undo: () => { writeJ(SET, before); ext.connexions?.redrawSettings?.(); }}); }); });
         host.querySelector('[data-pn-set-reset]')?.addEventListener('click', () => { writeJ(NOPE, []); toast(T('Les idées écartées pourront revenir.')); });
+        ext.paniersLiens?.bindSettings?.(host); // 🔗 les champs de « Coller un lien » (app-paniers-liens.js)
     }
 
     /* l'onglet allumé : « ⛶ en grand » du panier ouvre l'onglet (la pastille 🧺 et « Prendre depuis… » restent) */
@@ -1015,5 +1022,5 @@
     if (!hookBasketView()) document.addEventListener('DOMContentLoaded', () => setTimeout(hookBasketView, 0), {once: true});
 
     ext.paniers = {render, settingsHtml, bindSettings, refresh: () => (root() ? refresh() : null), openSearch: q => { if (A().state?.module !== 'paniers') { A().setModule?.('paniers'); setTimeout(() => openSearch(null, q), 600); } else openSearch(null, q); },
-        importText, sheetHtml: id => sheetHtml(bOf(id)), _st: st};
+        importText, sheetHtml: id => sheetHtml(bOf(id)), matrix: id => matrix(bOf(id)), _st: st}; // matrix : les lignes de l’export ⤓ (tableur, PDF)
 })();

@@ -5,8 +5,8 @@
 .cl-modal *{box-sizing:border-box}
 .cl-modal .modal-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:12px 14px;border-bottom:2px solid currentColor}
 .cl-modal .modal-head h2{margin:2px 0 0;font-size:18px;overflow-wrap:anywhere}
-.cl-body{display:flex;flex-direction:column;gap:12px;padding:12px 14px;min-width:0;max-height:min(70vh,760px);overflow:auto}
-.cl-body>div,.cl-body [data-cl-main]{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cl-modal .cl-body,.cl-page .cl-body{display:flex;flex-direction:column;gap:12px;padding:12px 14px;min-width:0;max-height:min(70vh,760px);overflow:auto}
+.cl-modal .cl-body>div,.cl-page .cl-body>div,.cl-modal .cl-body [data-cl-main],.cl-page .cl-body [data-cl-main]{display:flex;flex-direction:column;gap:12px;min-width:0}
 .cl-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:2px solid currentColor}
 .cl-acts .is-ter{margin-right:auto}
 .cl-tag{margin:0 0 4px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
@@ -33,7 +33,7 @@
 .cl-pill.is-ok{background:#c8f2cf;color:#111;border-color:#111}
 .cl-tot{display:flex;justify-content:space-between;gap:8px;font-weight:800;padding:6px 2px 0}
 .cl-add{align-self:flex-start;margin-top:4px}
-.cl-empty{margin:0;padding:8px;opacity:.8}
+.cl-modal .cl-empty,.cl-page .cl-empty{margin:0;padding:8px;opacity:.8}
 .cl-note{margin:0;font-size:13px;border-left:4px solid var(--blue,#2f6fde);padding:4px 8px;overflow-wrap:anywhere}
 .cl-note.cl-msg{font-style:italic}
 .cl-pc{margin:0;font-size:12.5px;opacity:.9;overflow-wrap:anywhere}
@@ -42,19 +42,19 @@
 .cl-miss small{font-weight:400;font-size:12.5px}
 .cl-viv .cl-ok{display:flex;gap:6px;align-items:center;font-weight:700;font-size:13px;margin-top:4px}
 .cl-bad{color:#b3261e;font-weight:700;margin:0}
-.cl-seg{display:flex;flex-wrap:wrap;gap:0;max-width:100%;border:2px solid currentColor;width:max-content}
-.cl-seg button,.cl-seg .button{border:0;border-right:2px solid currentColor;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer;box-shadow:none}
-.cl-seg>:last-child{border-right:0}
-.cl-seg button[aria-pressed="true"]{background:var(--ink,#111);color:var(--card-bg,#fff)}
-.cl-it .cl-seg{flex:none}
+.cl-modal .cl-seg,.cl-page .cl-seg{display:flex;flex-wrap:wrap;gap:0;max-width:100%;border:2px solid currentColor;width:max-content}
+.cl-modal .cl-seg button,.cl-page .cl-seg button,.cl-modal .cl-seg .button,.cl-page .cl-seg .button{border:0;border-right:2px solid currentColor;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer;box-shadow:none}
+.cl-modal .cl-seg>:last-child,.cl-page .cl-seg>:last-child{border-right:0}
+.cl-modal .cl-seg button[aria-pressed="true"],.cl-page .cl-seg button[aria-pressed="true"]{background:var(--ink,#111);color:var(--card-bg,#fff)}
+.cl-modal .cl-it .cl-seg,.cl-page .cl-it .cl-seg{flex:none}
 .cl-custom{max-width:220px}
 .cl-adv{border:2px solid currentColor;padding:6px 10px}
 .cl-adv>summary{cursor:pointer;font-weight:700}
 .cl-adv>*+*{margin-top:8px}
-.cl-row{display:flex;flex-direction:column;gap:5px;font-size:13.5px}
-.cl-row label{display:flex;gap:6px;align-items:baseline;overflow-wrap:anywhere}
+.cl-modal .cl-row,.cl-page .cl-row{display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.cl-modal .cl-row label,.cl-page .cl-row label{display:flex;gap:6px;align-items:baseline;overflow-wrap:anywhere}
 .cl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;min-width:0}
-.cl-chk{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.cl-modal .cl-chk,.cl-page .cl-chk{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700}
 .cl-prog{display:flex;flex-direction:column;gap:5px}
 .cl-bar{height:14px;border:2px solid currentColor}
 .cl-bar i{display:block;height:100%;background:var(--blue,#2f6fde);transition:width .2s}
@@ -101,12 +101,12 @@
     .cl-stats>div:nth-child(2){border-right:0}
     .cl-stats>div:nth-child(-n+2){border-bottom:2px solid currentColor}
     .cl-it{flex-wrap:wrap}
-    .cl-it .cl-seg{width:100%}
-    .cl-seg{width:100%}
-    .cl-seg button{flex:1 1 auto}
+    .cl-modal .cl-it .cl-seg,.cl-page .cl-it .cl-seg{width:100%}
+    .cl-modal .cl-seg,.cl-page .cl-seg{width:100%}
+    .cl-modal .cl-seg button,.cl-page .cl-seg button{flex:1 1 auto}
 }
 :root[data-theme="dark"] .cl-modal,.theme-dark .cl-modal{border-color:#e8e8e8}
 :root[data-theme="dark"] .cl-pc .y{color:#7fdc92}:root[data-theme="dark"] .cl-pc .n{color:#ff9a90}:root[data-theme="dark"] .cl-ok2{color:#7fdc92}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cl-pc .y{color:#7fdc92}:root:not([data-theme="light"]) .cl-pc .n{color:#ff9a90}}
-:root[data-theme="dark"] .cl-seg button[aria-pressed="true"]{background:#f2f2f2;color:#111}
+:root[data-theme="dark"] .cl-modal .cl-seg button[aria-pressed="true"],:root[data-theme="dark"] .cl-page .cl-seg button[aria-pressed="true"]{background:#f2f2f2;color:#111}
 :root[data-theme="dark"] .cl-f select option{color:#f2f2f2;background:#1d2027}

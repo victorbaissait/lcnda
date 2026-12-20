@@ -1,0 +1,8 @@
+/* LCNDA — ♿ Accessibilité : la police choisie (html.a11y-font) sur tous les éléments, sauf ceux qui ont leur propre police en ligne
+ * (aperçus de polices…), ce qu'on modifie (contenteditable), le code et les dessins.
+ * Feuille à part, chargée par app-access.js avec media="not all" tant que la police de l'app est gardée : une feuille dont le media ne
+ * correspond pas ne compte pas du tout pour le navigateur. Dans access.css, le sélecteur « [style*="font-family"] * » ferait
+ * recalculer, à chaque changement d'attribut style d'un élément (le curseur, la hauteur de l'éditeur de code…), tout ce qu'il
+ * contient, même sans la classe a11y-font. */
+html.a11y-font :is(.app-shell, dialog.modal, .toast-region, .ui-pop, .a11y-dock) *:not(svg *):not([style*="font-family"]):not([style*="font-family"] *):not([contenteditable]):not([contenteditable] *):not(.vx-svg *):not(code):not(kbd):not(pre)
+    { font-family: var(--a11y-font) !important; }

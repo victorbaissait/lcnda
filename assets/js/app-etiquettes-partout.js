@@ -162,7 +162,7 @@
 
     /* ═══════════ La fenêtre « 🏷 Étiquettes… » ═══════════ */
     const chipsHtml = (labels, locked) => (labels || []).map(l => {
-        const color = l?.color || '#0066cc', fg = A().labelTextColor ? A().labelTextColor(color) : '#fff';
+        const color = /^#[0-9a-f]{6}$/i.test(String(l?.color || '')) ? l.color : '#0066cc', fg = A().labelTextColor ? A().labelTextColor(color) : '#fff';
         const rm = locked ? '' : `<button type="button" class="label-chip-remove" data-etq-remove="${Number(l.id)}" aria-label="${esc(T('Retirer l’étiquette {nm}', {nm: l.name || ''}))}" title="${esc(T('Retirer cette étiquette'))}">&times;</button>`;
         return `<span class="label-chip removable" style="--label-bg:${esc(color)};--label-fg:${esc(fg)}" data-label-chip="${Number(l.id)}"><span>${esc(l.name || T('Étiquette'))}</span>${rm}</span>`;
     }).join('');

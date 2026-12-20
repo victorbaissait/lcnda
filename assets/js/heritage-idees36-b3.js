@@ -25,7 +25,7 @@
     const ws = () => document.getElementById('workspace');
     const dlg = o => ext.idees36bDlg(o);
     const textColor = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '')); if (!m) return '#fff'; const n = parseInt(m[1], 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 140 ? '#111' : '#fff'; };
-    const chip = l => `<span class="label-chip" style="--label-bg:${esc(l.color || '#0066cc')};--label-fg:${textColor(l.color)}">${esc(l.name)}</span>`;
+    const chip = l => `<span class="label-chip" style="--label-bg:${esc(/^#[0-9a-f]{6}$/i.test(String(l.color || '')) ? l.color : '#0066cc')};--label-fg:${textColor(l.color)}">${esc(l.name)}</span>`;
 
     /* ═════════ 34 🗂 Des groupes d'étiquettes ═════════ */
     let tg = null, tgShow = 0;

@@ -105,7 +105,7 @@
     const utmCrs = z => { const k = `utm${z}`; if (!CRS[k] && z >= 1 && z <= 60) { const U = utm(z); addCrs(k, `UTM ${z} Nord (WGS84)`, 32600 + z, (x, y) => { const [l, p] = U.inv(x, y); return [deg(l), deg(p)]; }, (lon, lat) => U.fwd(lon * RAD, lat * RAD)); } return CRS[k] || null; };
     for (let z = 28; z <= 33; z++) utmCrs(z);
     addCrs('webmerc', 'Mercator du web (EPSG:3857)', 3857, (x, y) => [x / 6378137 / RAD, (2 * Math.atan(Math.exp(y / 6378137)) - Math.PI / 2) / RAD], (lon, lat) => [lon * RAD * 6378137, Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, lat)) * RAD / 2)) * 6378137]);
-    const crsOf = key => CRS[key] || (/^utm(\d{1,2})$/.test(String(key)) ? utmCrs(Number(String(key).slice(3))) : null);
+    const crsOf = key => (own(CRS, key) ? CRS[key] : null) || (/^utm(\d{1,2})$/.test(String(key)) ? utmCrs(Number(String(key).slice(3))) : null);
     /** la liste du choix (l'ordre du menu) */
     const crsList = () => ['l2e', 'l93', 'lz1', 'lz2', 'lz3', 'lz4', 'lc1', 'lc3', 'lc4', 'utm28', 'utm29', 'utm30', 'utm31', 'utm32', 'utm33', 'wgs84', 'webmerc'].map(k => CRS[k]);
     /** les constantes de projection publiées par l'IGN (NTG_71 / Lambert-93) : n, c, Xs, Ys */
@@ -198,7 +198,10 @@
     const inRingXY = (pt, ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
     /** Douglas–Peucker (plan), anneau fermé gardé fermé */
     function simplifyLine(pts, tol) {
-        if (pts.length < 3 || !(tol > 0)) return pts.slice(); const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const st = [[0, pts.length - 1]];
+        if (pts.length < 3 || !(tol > 0)) return pts.slice();
+        // un très long trait : par morceaux de 500 points (Douglas–Peucker coûte n² sur un trait en dents de scie : la page ne fige plus)
+        if (pts.length > 5000) { const out = [pts[0]]; for (let a = 0; a < pts.length - 1; a += 500) out.push(...simplifyLine(pts.slice(a, Math.min(pts.length, a + 501)), tol).slice(1)); return out; }
+        const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const st = [[0, pts.length - 1]];
         while (st.length) { const [a, b] = st.pop(); let md = -1, mi = -1; const [x1, y1] = pts[a], [x2, y2] = pts[b], dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy;
             for (let i = a + 1; i < b; i++) { const [x, y] = pts[i]; let t = L2 ? ((x - x1) * dx + (y - y1) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t)); const ex = x1 + t * dx - x, ey = y1 + t * dy - y, d = ex * ex + ey * ey; if (d > md) { md = d; mi = i; } }
             if (md > tol * tol) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
@@ -219,7 +222,7 @@
     }
 
     /* ═════════════ ⭕ Tampon autour de traits, de zones, de points ═════════════ */
-    const KX = lat => 111.32 * Math.cos(lat * RAD), KY = 110.574;
+    const KX = lat => 111.32 * Math.cos(lat * RAD), KY = 110.574, MAX_SEGS = 100000, MAX_VERTS = 500000;
     const partsOf = g => { const L = [], P = [], Pt = []; const w = gg => { if (!gg) return; switch (gg.type) { case 'Point': Pt.push(gg.coordinates); break; case 'MultiPoint': gg.coordinates.forEach(c => Pt.push(c)); break; case 'LineString': L.push(gg.coordinates); break; case 'MultiLineString': gg.coordinates.forEach(l => L.push(l)); break; case 'Polygon': P.push(gg.coordinates); break; case 'MultiPolygon': gg.coordinates.forEach(p => P.push(p)); break; case 'GeometryCollection': (gg.geometries || []).forEach(w); break; default: } }; w(g); return {L, P, Pt}; };
     /** les segments (plan local, km) d'un ensemble de géométries, simplifiés à tol km, et les zones (pour « dedans ») */
     function segmentsOf(geoms, pl, tol) {
@@ -249,17 +252,21 @@
      *  maxCells : cases au plus de côté (la précision : ≈ un dixième de case grâce à l'interpolation des distances) */
     function bufferGeoms(geoms, km, {maxCells = 700} = {}) {
         km = Math.max(.001, Math.min(500, Number(km) || 0)); let b = [Infinity, Infinity, -Infinity, -Infinity];
-        geoms.forEach(g => eachC(g, c => { if (c[0] < b[0]) b[0] = c[0]; if (c[1] < b[1]) b[1] = c[1]; if (c[0] > b[2]) b[2] = c[0]; if (c[1] > b[3]) b[3] = c[1]; }));
+        let nv = 0; geoms.forEach(g => eachC(g, c => { nv++; if (c[0] < b[0]) b[0] = c[0]; if (c[1] < b[1]) b[1] = c[1]; if (c[0] > b[2]) b[2] = c[0]; if (c[1] > b[3]) b[3] = c[1]; }));
+        if (nv > MAX_VERTS) throw new Error(T('Trop de points dans ce calque pour un tampon ({n} au plus) : simplifie-le d’abord.', {n: MAX_VERTS.toLocaleString('fr-FR')}));
         if (!b.every(Number.isFinite)) return {polys: [], cell: 0, inside: () => false, dist: () => Infinity};
         const lat0 = (b[1] + b[3]) / 2, lon0 = (b[0] + b[2]) / 2, kx = KX(lat0), pl = c => [(c[0] - lon0) * kx, (c[1] - lat0) * KY], inv = (x, y) => [r6(x / kx + lon0), r6(y / KY + lat0)];
         const spanX = (b[2] - b[0]) * kx + 2 * km, spanY = (b[3] - b[1]) * KY + 2 * km, cell = Math.max(km / 12, Math.max(spanX, spanY) / maxCells, 1e-4);
-        const {segs, polys} = segmentsOf(geoms, pl, Math.min(km / 20, cell / 2)); const set = {segs, polys, bk: bucketsOf(segs, Math.max(cell * 4, km))};
+        const {segs, polys} = segmentsOf(geoms, pl, Math.min(km / 20, cell / 2)); if (segs.length > MAX_SEGS) throw new Error(T('Trop de points dans ce calque pour un tampon ({n} au plus) : simplifie-le d’abord.', {n: MAX_SEGS.toLocaleString('fr-FR')}));
+        const bc = Math.max(cell * 4, km), set = {segs, polys, bk: bucketsOf(segs, bc)};
+        // les segments proches, cherchés une fois par seau (pas une fois par case) : un trait très dense ne fige plus la page
+        const memo = new Map(), cand = (x, y) => { const bi = Math.floor(x / bc), bj = Math.floor(y / bc), kk = bi * 100003 + bj; let a = memo.get(kk); if (!a) { a = [...set.bk.near((bi + .5) * bc, (bj + .5) * bc, lim + bc * .7072)]; memo.set(kk, a); } return a; };
         const x0 = (b[0] - lon0) * kx - km - 2 * cell, y1 = (b[3] - lat0) * KY + km + 2 * cell, w = Math.ceil(spanX / cell) + 5, h = Math.ceil(spanY / cell) + 5, v = new Float32Array(w * h), lim = km + 2 * cell;
         // les zones : remplies ligne par ligne (dedans : distance 0)
         const inPoly = new Uint8Array(w * h);
         polys.forEach(rings => { for (let j = 0; j < h; j++) { const y = y1 - j * cell, xs = []; rings.forEach(r => { for (let i = 1; i < r.length; i++) { const a = r[i - 1], c = r[i]; if ((a[1] > y) !== (c[1] > y)) xs.push(a[0] + (y - a[1]) * (c[0] - a[0]) / (c[1] - a[1])); } }); xs.sort((p, q) => p - q);
             for (let k = 0; k + 1 < xs.length; k += 2) { const i0 = Math.max(0, Math.ceil((xs[k] - x0) / cell)), i1 = Math.min(w - 1, Math.floor((xs[k + 1] - x0) / cell)); for (let i = i0; i <= i1; i++) inPoly[j * w + i] = 1; } } });
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i; if (inPoly[k]) { v[k] = km; continue; } const x = x0 + i * cell, y = y1 - j * cell; let best = Infinity; for (const n of set.bk.near(x, y, lim)) { const d = segD2(x, y, segs[n]); if (d < best) best = d; } v[k] = km - Math.sqrt(best); }
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i; if (inPoly[k]) { v[k] = km; continue; } const x = x0 + i * cell, y = y1 - j * cell; let best = Infinity; for (const n of cand(x, y)) { const d = segD2(x, y, segs[n]); if (d < best) best = d; } v[k] = km - Math.sqrt(best); }
         const pp = ringsToPolys(contourField(v, w, h, 0).map(r => simplifyRing(r, .25))).map(p => p.map(r => r.map(([i, j]) => inv(x0 + i * cell, y1 - j * cell))));
         return {polys: pp.map(p => ({type: 'Polygon', coordinates: p})), cell, km, dist: (lon, lat) => distanceTo(set, (lon - lon0) * kx, (lat - lat0) * KY, Math.max(km * 4, 50)), inside: (lon, lat) => distanceTo(set, (lon - lon0) * kx, (lat - lat0) * KY, km + 1e-9) <= km + 1e-9};
     }
@@ -512,7 +519,7 @@
     const vRef = (r, where) => { onlyKeys(r, ['name'], where); return {name: vStr(r.name, SUITE.name, where)}; };
     /** les sortes d'étapes : la seule liste reconnue (ni code, ni nom de fonction : des données) */
     const STEP_KINDS = {
-        source: s => { onlyKeys(s, ['k', 'source', 'type', 'name', 'params'], 'source'); return {k: 'source', source: vStr(s.source, 40, 'source', {re: /^[a-z][\w-]{0,39}$/i}), type: vStr(s.type ?? 'points', 10, 'type', {re: /^(points|source|heat|hex)$/}), name: vStr(s.name ?? '', SUITE.name, 'name'), params: vParams(s.params, 'params')}; },
+        source: s => { onlyKeys(s, ['k', 'source', 'type', 'name', 'params'], 'source'); const src = vStr(s.source, 40, 'source', {re: /^[a-z][\w-]{0,39}$/i}); if (src in Object.prototype) throw sErr(T('nom interdit « {k} »', {k: src})); return {k: 'source', source: src, type: vStr(s.type ?? 'points', 10, 'type', {re: /^(points|source|heat|hex)$/}), name: vStr(s.name ?? '', SUITE.name, 'name'), params: vParams(s.params, 'params')}; },
         filter: s => { onlyKeys(s, ['k', 'expr', 'keep'], 'filter'); return {k: 'filter', expr: vExpr(s.expr, 'filter'), keep: vBool(s.keep, 'keep') !== false}; },
         rules: s => { onlyKeys(s, ['k', 'rules'], 'rules'); if (!Array.isArray(s.rules) || !s.rules.length || s.rules.length > SUITE.rules) throw sErr(T('règles attendues')); return {k: 'rules', rules: s.rules.map(r => { onlyKeys(r, ['when', 'color', 'label', 'size'], 'rules'); return {when: vExpr(r.when, 'rules'), color: vStr(r.color, 7, 'color', {re: HEX}), ...(r.label !== undefined ? {label: vStr(r.label, 50, 'label')} : {}), ...(r.size !== undefined ? {size: vNum(r.size, 0, 60, 'size')} : {})}; })}; },
         count: s => { onlyKeys(s, ['k', 'zones', 'field', 'cat', 'color'], 'count'); return {k: 'count', zones: vRef(s.zones, 'zones'), field: vStr(s.field ?? '', 40, 'field', {re: /^$|^[^\u0000-\u001f]{1,40}$/}), cat: vStr(s.cat ?? '', 40, 'cat', {re: /^$|^[^\u0000-\u001f]{1,40}$/}), color: vBool(s.color, 'color') !== false}; },

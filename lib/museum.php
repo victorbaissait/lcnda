@@ -991,9 +991,9 @@ function museum_house_opts(array $data): array
 /** une maison, lue sans rien écrire (pas encore de maison : la table n'existe pas, et on ne la crée pas ici) */
 function museum_house_row(PDO $pdo, int $hid): array
 {
-    if ($hid <= 0 || (int) $pdo->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='houses'")->fetchColumn() === 0) { throw new RuntimeException('Maison introuvable.'); }
+    if ($hid <= 0 || (int) $pdo->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='houses'")->fetchColumn() === 0) { throw new LcndaBadInput('Maison introuvable.'); }
     $s = $pdo->prepare('SELECT id, name, place_text, period, data_json FROM houses WHERE id=?'); $s->execute([$hid]); $r = $s->fetch(); $s->closeCursor();
-    if (!$r) { throw new RuntimeException('Maison introuvable.'); }
+    if (!$r) { throw new LcndaBadInput('Maison introuvable.'); }
     $d = json_decode((string) $r['data_json'], true);
     return ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'place' => (string) $r['place_text'], 'period' => (string) $r['period'], 'd' => is_array($d) ? $d : []];
 }

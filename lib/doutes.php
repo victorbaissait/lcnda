@@ -184,7 +184,8 @@ function doutes_data(PDO $pdo, array $q): array
     $living = [];
     if ($kiosk) {
         $all = array_values(array_unique(array_merge(...array_map(static fn($r) => $r['people'], $rows ?: [['people' => []]]))));
-        foreach (array_chunk($all, 400) as $chunk) { foreach ($pdo->query('SELECT id FROM persons WHERE living_status=\'living\' AND id IN (' . implode(',', array_map('intval', $chunk)) . ')')->fetchAll(PDO::FETCH_COLUMN) as $id) { $living[(int) $id] = true; } }
+        // 🔒 une fiche vivante ou confidentielle : ni son nom, ni le titre du doute (« Personne vivante » / « Fiche confidentielle »)
+        foreach (array_chunk($all, 400) as $chunk) { foreach ($pdo->query('SELECT id, COALESCE(is_private,0) AS pv FROM persons WHERE (living_status=\'living\' OR COALESCE(is_private,0)=1) AND id IN (' . implode(',', array_map('intval', $chunk)) . ')')->fetchAll(PDO::FETCH_ASSOC) as $x) { $living[(int) $x['id']] = (int) $x['pv'] === 1 ? 'Fiche confidentielle' : 'Personne vivante'; } }
     }
     $rank = ['red' => 0, 'orange' => 1, 'yellow' => 2];
     foreach ($rows as &$r) {
@@ -192,7 +193,7 @@ function doutes_data(PDO $pdo, array $q): array
         $r['seen'] = is_array($m) && ($set['doutes_seen_back'] === 'never' || (string) ($m['fp'] ?? '') === $r['fp']);
         $r['seen_at'] = $r['seen'] ? (string) ($m['at'] ?? '') : '';
         $r['returned'] = is_array($m) && !$r['seen'];
-        if ($kiosk && array_intersect_key(array_flip($r['people']), $living)) { $r['title'] = i18n_t('Personne vivante'); $r['detail'] = ''; $r['masked'] = true; }
+        if ($kiosk && ($hit = array_intersect_key($living, array_flip($r['people'])))) { $r['title'] = i18n_t(in_array('Fiche confidentielle', $hit, true) ? 'Fiche confidentielle' : 'Personne vivante'); $r['detail'] = ''; $r['masked'] = true; }
     }
     unset($r);
     usort($rows, static fn($a, $b) => ($rank[$a['level']] <=> $rank[$b['level']]) ?: ($a['sosa'] ?: PHP_INT_MAX) <=> ($b['sosa'] ?: PHP_INT_MAX) ?: strcmp($a['key'], $b['key']));
@@ -200,7 +201,7 @@ function doutes_data(PDO $pdo, array $q): array
     if ($pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tool_links'")->fetchColumn()) {
         require_once __DIR__ . '/liens_outils2.php';
         $made = lio3_made_map($pdo, 'lio2:doubt', 'request');
-        if ($made) { foreach ($rows as &$r) { if (isset($made[$r['key']])) { $r['request'] = $made[$r['key']]; } } unset($r); }
+        if ($made) { foreach ($rows as &$r) { if (isset($made[$r['key']]) && empty($r['masked'])) { $r['request'] = $made[$r['key']]; } } unset($r); }
     }
     $counts = array_fill_keys(DOUTES_SORTS, 0);
     foreach ($rows as $r) { $counts[$r['sort']] = ($counts[$r['sort']] ?? 0) + 1; }

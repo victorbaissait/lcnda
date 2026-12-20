@@ -961,6 +961,15 @@ function colis_zip_open(string $path, string $pw): array
     if (!preg_match('/^[a-f0-9]{32}$/', (string) ($m['id'] ?? '')) || ($g['id'] ?? '') !== $m['id']) { throw new ColisRefuse('Ce fichier n’est pas un colis LCNDA.'); }
     $N = (int) ($m['parts'] ?? 0); $k = (int) ($m['part'] ?? 0);
     if ($N < 1 || $N > 100000 || $k < 1 || $k > $N || !is_array($m['parts_digest'] ?? null) || count($m['parts_digest']) !== $N || !is_array($m['entries'] ?? null) || !is_array($m['thumbs'] ?? null)) { throw new ColisRefuse('Ce fichier n’est pas un colis LCNDA.'); }
+    // chaque entrée du manifeste : un objet, un chemin de la liste blanche, une seule fois, et pas plus que les fichiers du zip
+    // (sinon un manifeste qui répète 100 000 fois le même gros fichier ferait hacher des centaines de gigaoctets)
+    $paths = [];
+    foreach (array_merge($m['entries'], $m['thumbs']) as $e) {
+        $p = is_array($e) && is_string($e['path'] ?? null) ? $e['path'] : '';
+        if (!preg_match(COLIS_ENTRY_RX, $p) || isset($paths[$p])) { throw new ColisRefuse('Ce fichier n’est pas un colis LCNDA.'); }
+        $paths[$p] = true;
+    }
+    if (count($paths) > $n) { throw new ColisRefuse('Ce fichier n’est pas un colis LCNDA.'); }
     if (count(is_array($g['files'] ?? null) ? $g['files'] : []) > COLIS_MAX_FILES || count(is_array($g['persons'] ?? null) ? $g['persons'] : []) > COLIS_MAX_PERSONS || count(is_array($g['groups'] ?? null) ? $g['groups'] : []) > COLIS_MAX_GROUPS + 10 || count(is_array($g['tags'] ?? null) ? $g['tags'] : []) > 200000) { throw new ColisRefuse('Colis refusé : beaucoup trop d’éléments.'); }
     return ['zip' => $z, 'manifest' => $m, 'global' => $g, 'global_sha' => hash('sha256', $graw), 'encrypted' => $encrypted];
 }
@@ -985,11 +994,11 @@ function colis_verify(array $o): array
     return ['ok' => !$bad, 'bad' => array_slice($bad, 0, 20), 'code' => colis_code($m['id'], array_map('strval', $m['parts_digest']), $o['global_sha'])];
 }
 
-function colis_rx_dir(string $cid): string
+function colis_rx_dir(string $cid, bool $create = false): string
 {
     if (!preg_match('/^[a-f0-9]{32}$/', $cid)) { throw new ColisRefuse('Colis inconnu.'); }
     $d = colis_dir('colis-recus') . '/' . $cid;
-    if (!is_dir($d)) { @mkdir($d, 0700, true); }
+    if ($create && !is_dir($d)) { @mkdir($d, 0700, true); } // seulement pour ranger une part reçue (une lecture ne crée rien)
     return $d;
 }
 
@@ -1010,7 +1019,7 @@ function colis_recv_open(array $d): array
     $m = $o['manifest'];
     if (!$v['ok']) { @unlink($path); @unlink(substr($path, 0, -5) . '.json'); return ['damaged' => true, 'colis_id' => $m['id'], 'part' => (int) $m['part'], 'parts' => (int) $m['parts'], 'bad' => $v['bad'],
         'why' => i18n_t('La part {n} sur {N} est abîmée : redemande seulement celle-là.', ['n' => (int) $m['part'], 'N' => (int) $m['parts']])]; }
-    $dir = colis_rx_dir($m['id']);
+    $dir = colis_rx_dir($m['id'], true);
     rename($path, $dir . '/part-' . (int) $m['part'] . '.zip'); @unlink(substr($path, 0, -5) . '.json');
     return ['colis_id' => $m['id'], 'part' => (int) $m['part'], 'parts' => (int) $m['parts'], 'ok' => true, 'code' => $v['code'], 'encrypted' => $o['encrypted']];
 }
@@ -1133,6 +1142,8 @@ function colis_import(PDO $pdo, array $d): array
     $files = is_array($g['files'] ?? null) ? $g['files'] : [];
     $groups = array_values(array_filter(is_array($g['groups'] ?? null) ? $g['groups'] : [], static fn($x) => is_array($x) && isset($keep[(string) ($x['key'] ?? '')])));
     if (!$groups) { throw new ColisRefuse('Coche au moins une chose à garder.'); }
+    // un groupe reçu : sa liste de fichiers est une liste de noms (sinon count(), array_map() casseraient l'import)
+    $groups = array_map(static fn(array $x) => ['files' => is_array($x['files'] ?? null) ? array_values(array_map('strval', array_filter($x['files'], 'is_scalar'))) : [], 'icon' => is_scalar($x['icon'] ?? null) ? colis_txt($x['icon'], 16) : null] + $x, $groups);
     $dups = (array) colis_recv_preview($pdo, ['colis_id' => $cid, 'password' => $pw])['dups'];
     colis_schema($pdo);
     if (!function_exists('albums_install')) { require_once __DIR__ . '/albums.php'; }
@@ -1433,7 +1444,7 @@ function colis_inbox_open(PDO $pdo, array $d): array
     $s = colis_inbox_settings($pdo);
     $dir = function_exists('offsite_expand') ? offsite_expand((string) $s['dir']) : (string) $s['dir'];
     $name = basename(str_replace('\\', '/', (string) ($d['name'] ?? '')));
-    if ($dir === '' || !is_dir($dir) || $name === '' || $name[0] === '.' || !str_ends_with(strtolower($name), '.lcnda-colis')) { throw new ColisRefuse('Fichier introuvable.'); }
+    if ($dir === '' || !is_dir($dir) || $name === '' || $name[0] === '.' || str_contains($name, "\0") || !str_ends_with(strtolower($name), '.lcnda-colis')) { throw new ColisRefuse('Fichier introuvable.'); }
     $src = $dir . '/' . $name;
     if (!is_file($src) || is_link($src)) { throw new ColisRefuse('Fichier introuvable.'); }
     $size = (int) filesize($src);

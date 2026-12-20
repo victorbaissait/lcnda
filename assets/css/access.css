@@ -98,9 +98,10 @@ html.a11y-spacing :is(.app-shell, dialog.modal:not(.is-full), .toast-region),
 html.a11y-spacing :is(.app-shell, dialog.modal:not(.is-full), .toast-region) *:not(svg *)
     { letter-spacing: var(--a11y-ls, normal) !important; word-spacing: var(--a11y-ws, normal) !important; }
 html.a11y-font { --font-family: var(--a11y-font) !important; }
-html.a11y-font body,
-html.a11y-font :is(.app-shell, dialog.modal, .toast-region, .ui-pop, .a11y-dock) *:not(svg *):not([style*="font-family"]):not([style*="font-family"] *):not([contenteditable]):not([contenteditable] *):not(.vx-svg *):not(code):not(kbd):not(pre)
-    { font-family: var(--a11y-font) !important; }
+html.a11y-font body { font-family: var(--a11y-font) !important; }
+/* la même police sur tous les éléments : dans access-police.css, qui ne compte que si la police est choisie (app-access.js : media) —
+   son « [style*="font-family"] * » ferait recalculer, à chaque changement de style d'un élément, tout ce qu'il contient (≈ 1 600
+   éléments par touche dans l'éditeur de code d'un gros fichier), même quand la règle ne s'applique pas */
 html.a11y-underline :is(a[href], .link-button, .stats-chart-link, .back-link) { text-decoration: underline !important; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 
 /* ═════ Contraste élevé ═════ */

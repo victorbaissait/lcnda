@@ -88,7 +88,9 @@
     const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
     /** le cadran à aiguilles, en SVG (100 × 100) ; o = les réglages du style */
     function clockSvg(p, o = {}) {
-        const c = {face: '#ffffff', ring: '#111111', hands: '#111111', second: '#c0392b', text: '#111111', shape: 'round', numbers: 'arabic', seconds: true, ...o};
+        const D0 = {face: '#ffffff', ring: '#111111', hands: '#111111', second: '#c0392b', text: '#111111'};
+        const c = {...D0, shape: 'round', numbers: 'arabic', seconds: true, ...o};
+        Object.keys(D0).forEach(k => { if (!/^#[0-9a-f]{3,8}$/i.test(String(c[k] || ''))) c[k] = D0[k]; }); // 🔒 un réglage (base, widget) recopié dans fill="" : une couleur, rien d'autre
         const shapeEl = {round: '<circle cx="50" cy="50" r="47"', square: '<rect x="3" y="3" width="94" height="94"', rounded: '<rect x="3" y="3" width="94" height="94" rx="18"',
             hexagon: '<polygon points="50,3 91,26.5 91,73.5 50,97 9,73.5 9,26.5"'}[c.shape] || '<circle cx="50" cy="50" r="47"';
         let marks = '';
@@ -178,7 +180,7 @@
     function clockHtml(c, st, t = Date.now()) {
         const p = partsAt(c.tz, t), here = partsAt(HERE, t), off = offsetOf(c.tz, t) - offsetOf(HERE, t), up = sunUp(c.lat, c.lon, t);
         const sameDay = p.d === here.d && p.mo === here.mo, day = `${T(DAYS[p.wd])} ${p.d} ${T(MONTHS[p.mo - 1])}`;
-        return `<div class="hz-clock" data-hz-tz="${esc(c.tz)}" data-hz-lat="${c.lat ?? ''}" data-hz-lon="${c.lon ?? ''}" style="--hz-size:${Number(st.size) || 120}px;--hz-text:${esc(st.text)};font-family:${esc(FONTS[st.font] || window.LCNDA_FONTS?.stack?.(st.font) || FONTS.system)}">
+        return `<div class="hz-clock" data-hz-tz="${esc(c.tz)}" data-hz-lat="${Number.isFinite(Number(c.lat)) && c.lat !== null && c.lat !== '' ? Number(c.lat) : ''}" data-hz-lon="${Number.isFinite(Number(c.lon)) && c.lon !== null && c.lon !== '' ? Number(c.lon) : ''}" style="--hz-size:${Number(st.size) || 120}px;--hz-text:${esc(/^#[0-9a-f]{3,8}$/i.test(String(st.text || '')) ? st.text : '#111111')};font-family:${esc(FONTS[st.font] || window.LCNDA_FONTS?.stack?.(st.font) || FONTS.system)}">
             ${st.kind !== 'digital' ? `<div class="hz-dial">${clockSvg(p, st)}</div>` : ''}
             ${st.kind !== 'analog' ? `<div class="hz-digi" data-hz-digi>${esc(timeTxt(p, st))}</div>` : ''}
             <div class="hz-name">${st.daynight && up !== null ? `<span title="${esc(up ? T('Il fait jour') : T('Il fait nuit'))}">${up ? '☀️' : '🌙'}</span> ` : ''}${esc(c.name)}</div>
@@ -197,7 +199,7 @@
         }, 1000);
     }
     /** un ensemble d'horloges (widget, liste) ; data-hz-style garde le style pour la mise à jour */
-    function clocksHtml(cities, st) { setTimeout(startTick, 0); return `<div class="hz-set hz-${esc(st.layout)}" data-hz-style="${esc(JSON.stringify(st))}" style="--hz-bg:${esc(st.bg)}">${cities.map(c => clockHtml(c, st)).join('')}</div>`; }
+    function clocksHtml(cities, st) { setTimeout(startTick, 0); return `<div class="hz-set hz-${esc(st.layout)}" data-hz-style="${esc(JSON.stringify(st))}" style="--hz-bg:${esc(/^#[0-9a-f]{3,8}$/i.test(String(st.bg || '')) ? st.bg : '#ffffff')}">${cities.map(c => clockHtml(c, st)).join('')}</div>`; }
 
 
     /* ── 🗺 l'heure légale de chaque pays (et des régions des grands pays à plusieurs fuseaux) ── */

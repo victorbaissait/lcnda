@@ -356,8 +356,9 @@
         prev.addEventListener('click', e => { if (prev._cqMask || Date.now() - (prev._cqSwallow || 0) < 600) { e.stopPropagation(); e.preventDefault(); } }, true);
         prev.addEventListener('pointercancel', () => { if (drag?.el) drag.el.setAttribute('transform', drag.t0); drag = null; prev.querySelectorAll('[data-cq-draft]').forEach(n => n.remove()); }, true);
         prev.addEventListener('dblclick', e => { const M = prev._cqMask; if (!M || M.mode !== 'p') return; e.stopPropagation(); e.preventDefault(); const pts = M.pts.filter((p, i, arr) => !i || Math.hypot(p[0] - arr[i - 1][0], p[1] - arr[i - 1][1]) > .002); if (pts.length >= 3) addMask(prev, {t: 'p', p: pts.map(p => p.map(v => Math.round(v * 1e4) / 1e4))}); }, true);
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && prev._cqMask && prev.isConnected) { e.stopPropagation(); stopMask(prev); } }, true);
     }
+    // Échap arrête un tracé : UNE seule écoute pour toute l'app (une par aperçu ouvert gardait chaque éditeur fermé en mémoire)
+    if (hasDoc) document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const prev = [...document.querySelectorAll('.h-cq-tracing')].find(p => p._cqMask && p.isConnected); if (prev) { e.stopPropagation(); stopMask(prev); } }, true);
     const hookAfterDraw = () => { const P = ext.diagramPerso; if (!P?.afterDraw || P.afterDraw.__cq) return !!P; const before = P.afterDraw;
         P.afterDraw = function (prev, s, api) { const r = before.call(this, prev, s, api); try { if (isMap(api?.spec?.() || s)) afterDraw(prev, s, api); } catch (e) { console.error(e); } return r; }; P.afterDraw.__cq = true; return true; };
 

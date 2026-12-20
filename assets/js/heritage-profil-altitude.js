@@ -15,6 +15,8 @@
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const R1 = v => Math.round((Number.isFinite(v) ? v : 0) * 10) / 10, R2 = v => Math.round((Number.isFinite(v) ? v : 0) * 100) / 100;
     const CLAMP = (v, a, b) => Math.max(a, Math.min(b, v));
+    /** une couleur sûre dans un attribut (#hex, nom, rgb()) : jamais de guillemet venu d'un réglage */
+    const COL = c => (/^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgba?\([\d.,\s%]+\))$/i.test(String(c ?? '')) ? String(c) : '#2f6bff');
     /** un pas « rond » (1, 2, 2,5, 5 × 10ⁿ) pour n graduations environ */
     const niceStep = (span, n) => { const raw = span / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw || 1))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= raw) || 10 * p; };
     /** les chiffres d'un profil : longueur, D+ et D−, altitudes la plus basse et la plus haute */
@@ -37,11 +39,11 @@
         const ds = niceStep(dMax, 6); for (let d = 0; d <= dMax + 1e-9; d += ds) s += `<line x1="${r1(X(d))}" x2="${r1(X(d))}" y1="${r1(y0 + ph)}" y2="${r1(y0 + ph + 3)}" stroke="#888"/>${T(X(d), y0 + ph + fs * .8, `${fmt(d)} km`, {size: fs * .62, anchor: 'middle', fill: '#555'})}`;
         prof.forEach(({t, out}) => {
             const pts = out.filter(x => Number.isFinite(x.e)); if (pts.length < 2) return;
-            s += `<path d="M${r1(X(pts[0].d))},${r1(y0 + ph)}${pts.map(x => `L${r1(X(x.d))},${r1(Y(x.e))}`).join('')}L${r1(X(pts[pts.length - 1].d))},${r1(y0 + ph)}Z" fill="${t.color}" fill-opacity=".14"/>`;
-            let run = '', cur = null; const flush = () => { if (run) s += `<path ${lineAttr}="${t.i}" d="${run}" fill="none" stroke="${cur}" stroke-width="${r2(clamp(lw * .7, 1.2, 3))}" stroke-linejoin="round"/>`; };
+            s += `<path d="M${r1(X(pts[0].d))},${r1(y0 + ph)}${pts.map(x => `L${r1(X(x.d))},${r1(Y(x.e))}`).join('')}L${r1(X(pts[pts.length - 1].d))},${r1(y0 + ph)}Z" fill="${COL(t.color)}" fill-opacity=".14"/>`;
+            let run = '', cur = null; const flush = () => { if (run) s += `<path ${lineAttr}="${t.i}" d="${run}" fill="none" stroke="${COL(cur)}" stroke-width="${r2(clamp(lw * .7, 1.2, 3))}" stroke-linejoin="round"/>`; };
             pts.forEach((x, i) => { const c = colAt(t, x.v), q = `${r1(X(x.d))},${r1(Y(x.e))}`; if (c !== cur) { if (run) { run += 'L' + q; flush(); } cur = c; run = 'M' + q; } else run += (i ? 'L' : 'M') + q; }); flush();
         });
-        if (o.cursor) prof.forEach(({t}) => { const km = o.cursor(t); if (km === null || km === undefined || !Number.isFinite(km)) return; const x = X(Math.min(dMax, km)); s += `<line ${cursorAttr}="${t.i}" x1="${r1(x)}" x2="${r1(x)}" y1="${r1(y0)}" y2="${r1(y0 + ph)}" stroke="${t.color}" stroke-width="1.6" stroke-dasharray="3 2"/>`; });
+        if (o.cursor) prof.forEach(({t}) => { const km = o.cursor(t); if (km === null || km === undefined || !Number.isFinite(km)) return; const x = X(Math.min(dMax, km)); s += `<line ${cursorAttr}="${t.i}" x1="${r1(x)}" x2="${r1(x)}" y1="${r1(y0)}" y2="${r1(y0 + ph)}" stroke="${COL(t.color)}" stroke-width="1.6" stroke-dasharray="3 2"/>`; });
         return s + '</g>';
     }
     const api = {niceStep, stats, svg};

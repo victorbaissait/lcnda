@@ -21,6 +21,32 @@ const path = require('node:path');
 const SECRET_HEADER = 'x-carnet-secret';
 const MAX_LOG_BYTES = 5 * 1024 * 1024;
 
+/**
+ * 🛡 Journal de PHP (logs/php.log) : « php -S » y note chaque requête avec son adresse complète. Les paramètres (nom cherché, numéro
+ * de fiche, jeton d'un aperçu ou d'un téléchargement…) et le nom des médias n'y sont jamais écrits : seule l'action reste (« /api.php?action=people&… »).
+ * Le journal peut être joint à un signalement ; une généalogie protégée par un mot de passe n'y laisse ainsi aucun nom en clair.
+ */
+function scrubLogLine(line) {
+  return String(line).replace(/(\s(?:GET|POST|HEAD|PUT|PATCH|DELETE|OPTIONS|PROPFIND)\s+\/media\/)[^\s?]+/g, '$1…') // le nom d'un média (souvent un nom de famille)
+    .replace(/(\s(?:GET|POST|HEAD|PUT|PATCH|DELETE|OPTIONS|PROPFIND)\s+[^\s?]*)\?(\S*)/g, (_m, head, q) => {
+    const a = /(?:^|&)action=([A-Za-z0-9_]{1,60})(?:&|$)/.exec(q);
+    return head + '?' + (a ? 'action=' + a[1] + (q.replace(a[0], '') ? '&…' : '') : '…');
+  });
+}
+
+/** Un flux de sortie de PHP vers le journal, ligne par ligne, passé par scrubLogLine. */
+function pipeScrubbed(stream, log) {
+  let rest = '';
+  stream.setEncoding('utf8');
+  stream.on('data', (chunk) => {
+    const lines = (rest + chunk).split('\n');
+    rest = lines.pop();
+    if (rest.length > 65536) { lines.push(rest); rest = ''; }
+    if (lines.length && log && !log.destroyed) log.write(lines.map(scrubLogLine).join('\n') + '\n');
+  });
+  stream.on('end', () => { if (rest && log && !log.destroyed) log.write(scrubLogLine(rest) + '\n'); rest = ''; });
+}
+
 function isFile(p) {
   try { return fs.statSync(p).isFile(); } catch { return false; }
 }
@@ -447,7 +473,7 @@ class PhpServer extends EventEmitter {
     } catch (err) { this._logLine('villes du monde : ' + err.message); return null; }
     this._world = child;
     try { require('node:os').setPriority(child.pid, 10); } catch { /* priorité inchangée */ }
-    if (this._log) { child.stdout.pipe(this._log, { end: false }); child.stderr.pipe(this._log, { end: false }); }
+    if (this._log) { pipeScrubbed(child.stdout, this._log); pipeScrubbed(child.stderr, this._log); }
     child.on('error', (err) => this._logLine('villes du monde : ' + err.message));
     child.on('exit', () => { this._world = null; });
     return child;
@@ -472,8 +498,8 @@ class PhpServer extends EventEmitter {
     this._savePids();
     b.ready = false;
     b.active = 0;
-    child.stdout.pipe(this._log, { end: false });
-    child.stderr.pipe(this._log, { end: false });
+    pipeScrubbed(child.stdout, this._log); // 🛡 sans les paramètres des adresses (scrubLogLine)
+    pipeScrubbed(child.stderr, this._log);
     child.once('error', (err) => { this._logLine('erreur de lancement : ' + err.message); this.emit('error', err); });
     child.once('exit', (code, signal) => {
       b.ready = false;
@@ -709,4 +735,4 @@ class PhpServer extends EventEmitter {
   }
 }
 
-module.exports = { isPackagedApp, PhpServer, findPhp, checkPhp, checkPhpAsync, explainPhpFailure, isVcRuntimeMissing, ensureWritableDir, killStalePhp, isVersionedAsset, validPort, phpRuntimeArgs, runtimeKey, phpRuntimeKey, devBundledPhp, SECRET_HEADER, isLiveSiteRequest };
+module.exports = { scrubLogLine, isPackagedApp, PhpServer, findPhp, checkPhp, checkPhpAsync, explainPhpFailure, isVcRuntimeMissing, ensureWritableDir, killStalePhp, isVersionedAsset, validPort, phpRuntimeArgs, runtimeKey, phpRuntimeKey, devBundledPhp, SECRET_HEADER, isLiveSiteRequest };

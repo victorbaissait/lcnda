@@ -1179,7 +1179,8 @@
     const STATUS = {saved: ['is-saved', '✓ Enregistré'], dirty: ['is-dirty', '• modifié'], saving: ['is-saving', 'Enregistrement…'], error: ['is-error', '⚠️ Pas enregistré']};
     const statusHtml = st => { const s = STATUS[st] || [`is-${st}`, st]; return `<span class="ui-status-txt ${s[0]}">${st === 'saving' ? '<span class="ui-spin" aria-hidden="true"></span>' : ''}${esc(s[1])}</span>`; };
     /** E1 — savedStatus(el, 'saved'|'dirty'|'saving'|'error') : « ✓ Enregistré » toujours au même endroit, sans toast */
-    UI.savedStatus = (el, st = 'saved') => { const t = el?.matches?.('[data-ui-status]') ? el : el?.querySelector?.('[data-ui-status]') || el; if (t) { t.classList.add('ui-status'); t.innerHTML = statusHtml(st); } };
+    // rien n'est réécrit quand l'état est déjà le bon (appelé à chaque touche par les éditeurs : sinon la barre et la page se recalculent)
+    UI.savedStatus = (el, st = 'saved') => { const t = el?.matches?.('[data-ui-status]') ? el : el?.querySelector?.('[data-ui-status]') || el; if (t) { if (!t.classList.contains('ui-status')) t.classList.add('ui-status'); const html = statusHtml(st); if (t.innerHTML !== html) t.innerHTML = html; } };
     /** E1 — harmonizeTopbar(bar) : remet dans l'ordre validé ✓ Enregistré · ⚙️ · ⤓ Exporter · 💾 Enregistrer · ⛶ · × (les boutons gardent leurs écouteurs) */
     UI.harmonizeTopbar = bar => {
         if (!bar || isOff(bar)) return [];

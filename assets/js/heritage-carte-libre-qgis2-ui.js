@@ -553,7 +553,7 @@
             const s = tool.spec();
             if (st.k === 'source') {
                 if (tg.kind === 'layer') { if (!s.layers.some(L => L.id === tg.lid)) throw new Error(T('Calque introuvable.')); input = tg.lid; continue; }
-                if (!C().sources[st.source]) throw new Error(T('Source introuvable : {s}', {s: st.source}));
+                if (!Object.prototype.hasOwnProperty.call(C().sources, st.source)) throw new Error(T('Source introuvable : {s}', {s: st.source}));
                 const params = clone(st.params); let suffix = '';
                 if (tg.kind === 'branch') { params.branch = Number(tg.branch) || 0; suffix = tg.label || ''; }
                 if (tg.kind === 'family') { params.families = [String(tg.family).trim().slice(0, 60)]; suffix = String(tg.family).trim(); }

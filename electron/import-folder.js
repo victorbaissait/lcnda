@@ -58,4 +58,14 @@ function readInside(root, rel) {
   return fs.readFileSync(real);
 }
 
-module.exports = { scanFolder, readInside, EXT, MAX_FILES };
+/**
+ * 📁 « Ouvrir ce dossier » (main.js, lcnda:open-folder) : sur macOS, une application (.app) ou un autre « paquet » est un dossier
+ * pour le système de fichiers, mais shell.openPath le LANCE au lieu de le montrer. Ces dossiers-là sont refusés.
+ */
+const MAC_BUNDLES = /\.(app|bundle|plugin|prefpane|kext|framework|appex|xpc|workflow|action|saver|qlgenerator|mdimporter|osax|service|terminal|wdgt|mpkg|pkg|component|systemextension|dext)$/i;
+function isPlainFolderName(dir, platform = process.platform) {
+  const name = path.basename(String(dir || '').replace(/[\\/]+$/, ''));
+  return !(platform === 'darwin' && MAC_BUNDLES.test(name));
+}
+
+module.exports = { scanFolder, readInside, isPlainFolderName, EXT, MAX_FILES };

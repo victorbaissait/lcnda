@@ -540,6 +540,7 @@ ipcMain.handle('lcnda:open-folder', async (event, dir) => {
   let st = null; try { st = fs.statSync(d); } catch { /* absent */ }
   if (!st) return { ok: false, error: 'Ce dossier n’existe plus.' };
   if (!st.isDirectory()) return { ok: false, error: 'Ce n’est pas un dossier.' }; // jamais un fichier ni un programme
+  if (!importFolder.isPlainFolderName(d)) return { ok: false, error: 'Ce n’est pas un dossier.' }; // macOS : une application .app est un dossier que openPath lancerait
   const err = await shell.openPath(d);
   return err ? { ok: false, error: err } : { ok: true };
 });

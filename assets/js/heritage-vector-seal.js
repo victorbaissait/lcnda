@@ -537,7 +537,7 @@
                 dg.addEventListener('change', paint); paint();
                 dg.addEventListener('click', async e => { const b = e.target.closest('[data-x]'); if (!b) return; const l = list();
                     try {
-                        if (b.dataset.x === 'csv') download(new Blob(['﻿' + [[i18n('Groupe'), i18n('Ont signé'), i18n('N’ont pas signé'), i18n('Personnes'), '%'], ...l.map(r => [r.k, r.yes, r.no, r.n, r.pct])].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\r\n')], {type: 'text/csv'}), `${fileName(title(), 'savait-signer')}.csv`);
+                        if (b.dataset.x === 'csv') download(new Blob(['﻿' + [[i18n('Groupe'), i18n('Ont signé'), i18n('N’ont pas signé'), i18n('Personnes'), '%'], ...l.map(r => [r.k, r.yes, r.no, r.n, r.pct])].map(r => r.map(x => `"${String(A()?.csvSafe ? A().csvSafe(x) : x).replace(/"/g, '""')}"`).join(';')).join('\r\n')], {type: 'text/csv'}), `${fileName(title(), 'savait-signer')}.csv`);
                         else if (b.dataset.x === 'print') { const html = `<div style="padding:8mm">${statsSvg(l, title()).replace(/width="\d+" height="\d+"/, 'width="100%"')}</div>`; if (U().openPrintDialog) U().openPrintDialog({title: title(), key: 'sceau-stats', paper: 'A4', photos: false, html}); else toast(i18n('L’impression n’est pas encore prête.'), 'error'); }
                         else if (b.dataset.x === 'layout') { const svg = statsSvg(l, title()), [, , w, h] = svgSize(svg); await toLayout(title(), [{src: svgSrc(svg), ar: w / h}]); dg.close(); }
                     } catch (err) { toast(err.message || String(err), 'error'); } }); },

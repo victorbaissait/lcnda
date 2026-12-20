@@ -687,7 +687,7 @@
             <p class="cl-mini">${esc(T('Où trouver une grille d’altitude :'))}</p><ul class="sig-links">${DEM_SOURCES.map(([l, u, lic]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ ${esc(T(l))}</a> — ${esc(T(lic))}</li>`).join('')}</ul>`;
         let file = null;
         const D = dlg(T('⛰ Relief ombré et courbes de niveau'), body, {wide: true, ok: T('Ajouter le relief'), onOk: async el => {
-            if (!file) throw new Error(T('Choisis d’abord le fichier.'));
+            if (!file) throw new Error(T('Choisis d’abord le fichier.')); if (file.size > 150 * 1048576) throw new Error(T('Fichier trop gros ({n} Mo au plus).', {n: 150}));
             const f = Object.fromEntries(new FormData(el.querySelector('form')).entries()); msg(el, T('Lecture de la grille…'));
             const buf = new Uint8Array(await file.arrayBuffer()), tif = buf[0] === 0x49 && buf[1] === 0x49 || buf[0] === 0x4d && buf[1] === 0x4d;
             let g = tif ? await S().parseGeoTIFF(buf) : S().parseASC(new TextDecoder().decode(buf));

@@ -54,6 +54,13 @@ const BASE = {view: {bbox: [1.18, 45.76, 1.42, 45.92], width: 900, height: 620, 
         const cv = document.querySelector('dialog.cl-tool main.cl-canvas'), d = document.querySelector('.sig-dock');
         return {map: R(document.querySelector('dialog.cl-tool [data-cl-map]')), dock: R(d), W: innerWidth, H: innerHeight, place: d.dataset.place, sel: d.querySelector('[data-sig-place]').value,
             pos: getComputedStyle(d).position, canvasScroll: cv.scrollHeight - cv.clientHeight, pageX: document.documentElement.scrollWidth - innerWidth}; });
+    /** le tour de la carte et le bas de la fenêtre : luminance (0 à 1) du fond de main.cl-canvas (le premier fond non transparent en remontant),
+     *  et l'écart entre le bas de .cl-body et le bas du contenu de la fenêtre (une « bande vide » dessous : .cl-body de colis.css, max-height 70vh) */
+    const chrome = p => p.evaluate(() => { const d = document.querySelector('dialog.cl-tool'), body = d.querySelector('.cl-body');
+        let e = d.querySelector('main.cl-canvas'), c = 'rgba(0, 0, 0, 0)'; while (e) { c = getComputedStyle(e).backgroundColor; if (!/^rgba\(.*,\s*0\)$|^transparent$/.test(c)) break; e = e.parentElement; }
+        const [r, g, b] = (c.match(/[\d.]+/g) || [255, 255, 255]).slice(0, 3).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+        const dr = d.getBoundingClientRect(), contentBottom = dr.top + d.clientTop + d.clientHeight;
+        return {bg: c, lum: .2126 * r + .7152 * g + .0722 * b, band: contentBottom - body.getBoundingClientRect().bottom}; });
     /** l'endroit [lon, lat] de la carte → l'écran, par le SVG tel qu'il est dessiné maintenant */
     const scr = (p, ll) => p.evaluate(([lon, lat]) => { const C = window.LCNDA_EXT.carteLibre, s = C.current().spec(), q = C.project(s.view.bbox, s.view.width, s.view.height, s.view.projection).p(lon, lat), m = document.querySelector('dialog.cl-tool [data-cl-map] svg').getScreenCTM(), r = new DOMPoint(q[0], q[1]).matrixTransform(m); return [r.x, r.y]; }, ll);
     try {
@@ -69,6 +76,7 @@ const BASE = {view: {bbox: [1.18, 45.76, 1.42, 45.92], width: 900, height: 620, 
             for (const [k, x] of [['carte', b.map], ['table', b.dock]]) assert.ok(x.t >= 0 && x.b <= b.H + 1 && x.l >= 0 && x.r <= b.W + 1, `${k} dans l’écran : ${JSON.stringify(x)}`);
             assert.ok(b.canvasScroll <= 2, 'rien à faire défiler pour voir la carte : ' + b.canvasScroll); assert.ok(b.pageX <= 1, 'pas de défilement en largeur');
             assert.ok(b.map.w > 300, 'la carte garde de la place : ' + Math.round(b.map.w));
+            const ch = await chrome(p); assert.ok(Math.abs(ch.band) <= 3, 'pas de bande vide sous la carte (bas de .cl-body = bas de la fenêtre) : ' + ch.band);
         });
         await t('1440 px, à côté : un clic sur la carte choisit la bonne ligne (coordonnées justes après le changement de taille) ; tri et recherche', async () => {
             const b = await boxes(p), [x, y] = await scr(p, [1.33, 45.84]);
@@ -84,12 +92,14 @@ const BASE = {view: {bbox: [1.18, 45.76, 1.42, 45.92], width: 900, height: 620, 
         await t('« En dessous » : comme avant ; le choix est retenu (fermer, rouvrir, nouvelle page) ; « Tiroir » par-dessus le bas de la carte', async () => {
             await p.selectOption('.sig-dock [data-sig-place]', 'dessous'); await p.waitForTimeout(150);
             let b = await boxes(p); assert.equal(b.place, 'dessous'); assert.ok(b.dock.t >= b.map.b - 1, 'le panneau est sous la carte'); assert.equal(b.pos, 'static');
+            let ch = await chrome(p); assert.ok(Math.abs(ch.band) <= 3, 'en dessous : pas de bande vide sous .cl-body : ' + ch.band);
             assert.equal(await p.evaluate(() => localStorage.getItem('genealogie-carte-libre-dock-place')), 'dessous', 'retenu');
             await p.click('.sig-dock [data-sig-close]'); assert.equal(await p.evaluate(() => document.querySelector('dialog.cl-tool').className.includes('sig-place-')), false, 'plus de place une fois fermé');
             await openTable(p); b = await boxes(p); assert.equal(b.sel, 'dessous'); assert.equal(b.place, 'dessous');
             p = await ctx.newPage(); watch(p); await ready(p); await openBase(p); await openTable(p); b = await boxes(p); assert.equal(b.sel, 'dessous', 'retenu dans une nouvelle page (même navigateur)');
             await p.selectOption('.sig-dock [data-sig-place]', 'tiroir'); await p.waitForTimeout(150); b = await boxes(p);
             assert.equal(b.place, 'tiroir'); assert.equal(b.pos, 'fixed'); assert.ok(Math.abs(b.dock.b - b.H) <= 1, 'collé en bas');
+            ch = await chrome(p); assert.ok(Math.abs(ch.band) <= 3, 'tiroir : pas de bande vide sous .cl-body : ' + ch.band);
             assert.ok(b.dock.t < b.map.b, 'par-dessus le bas de la carte'); assert.ok(b.dock.h > b.H * .3 && b.dock.h < b.H * .5, 'environ 40 % de haut : ' + Math.round(b.dock.h));
             const [x, y] = await scr(p, [1.27, 45.85]); await p.mouse.click(x, y); await until(p, () => /Marie LACOMBE/.test(document.querySelector('.sig-dock tbody tr.is-sel')?.textContent || ''), null, 'tiroir : clic sur la carte → ligne');
             await p.selectOption('.sig-dock [data-sig-place]', 'auto'); await p.waitForTimeout(150); assert.equal((await boxes(p)).place, 'cote', 'retour à Automatique');
@@ -100,8 +110,12 @@ const BASE = {view: {bbox: [1.18, 45.76, 1.42, 45.92], width: 900, height: 620, 
             const c3 = await newCtx({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, colorScheme: 'dark'}), q = await c3.newPage(); watch(q); await ready(q);
             try {
                 await q.evaluate(() => { document.documentElement.dataset.theme = 'dark'; try { localStorage.removeItem('genealogie-carte-libre-dock-place'); } catch (_) {} });
-                await openBase(q); await openTable(q); let b = await boxes(q);
-                assert.equal(b.sel, 'auto'); assert.equal(b.place, 'tiroir', 'tiroir sur téléphone'); assert.equal(b.pos, 'fixed');
+                await openBase(q);
+                const ch = await chrome(q); assert.ok(ch.lum < .1, 'thème sombre : le tour de la carte est sombre (' + ch.bg + ', luminance ' + ch.lum.toFixed(3) + ')');
+                assert.ok(Math.abs(ch.band) <= 3, '390 px : pas de bande vide sous .cl-body : ' + ch.band);
+                await openTable(q); let b = await boxes(q);
+                assert.equal(b.sel, 'auto'); assert.equal(b.place, 'tiroir', 'tiroir sur téléphone');
+                const ch2 = await chrome(q); assert.ok(ch2.lum < .1 && Math.abs(ch2.band) <= 3, 'tiroir sombre : tour sombre, pas de bande : ' + JSON.stringify(ch2)); assert.equal(b.pos, 'fixed');
                 assert.ok(b.dock.l >= -1 && b.dock.r <= b.W + 1, 'le tiroir tient en largeur : ' + JSON.stringify(b.dock)); assert.ok(b.pageX <= 1, 'pas de défilement en largeur');
                 const over = await q.evaluate(() => [...document.querySelectorAll('.sig-dock, .sig-dock-h, .sig-dock-b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.className));
                 assert.deepEqual(over, [], 'rien ne déborde dans le tiroir');

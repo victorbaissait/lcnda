@@ -2,7 +2,8 @@
  * aussi l'onglet « 📄 Documents » (kind 'document', les médias rangés en dossiers).
  * Rangement gardé dans la clé « genealogie-side-folders » (suit la base comme les autres réglages « genealogie-* ») :
  *   {diagram:{folders:[{id,name,parent}], of:{<id élément>:<id dossier>}, closed:[ids]}, graph:{…}}
- * Tout est nettoyé à la lecture (noms bornés, ids f_…, parents qui existent, pas de boucle, 3 niveaux, 200 dossiers).
+ * Tout est nettoyé à la lecture (noms bornés, ids f_…, parents qui existent, pas de boucle, 3 niveaux, 200 dossiers ;
+ * 📈 « diagram » : 12 niveaux, 500 dossiers — maquette docs/design/diagrammes-dossiers.html ; couleur #rrggbb facultative).
  * Ranger : en glissant (seulement « Mes diagrammes ») ou par le bouton « 📁 Ranger » de la page d'un élément.
  * Chaque rangement se défait (« ↶ Annuler »). En mode consultation : on voit et on ouvre les dossiers, rien d'autre.
  * 🌳 La logique de l'arbre (nettoyer, enfants, profondeur, chemin, déplacer un dossier, supprimer un dossier en faisant remonter
@@ -15,6 +16,11 @@
     const KINDS = ['diagram', 'graph', 'document']; // 📄 document : l'onglet « Documents » (heritage-onglets-documents.js)
     const MAX_FOLDERS = 200, MAX_DEPTH = 3, MAX_NAME = 60, MAX_ENTRIES = 5000;
     const FID = /^f_[a-z0-9]{1,16}$/;
+    /* 📈 les dossiers des diagrammes vont plus loin (garde-fou : 12 niveaux, 500 dossiers) ; graphiques et documents gardent 3 / 200 */
+    const LIMITS = {diagram: {depth: 12, folders: 500}, graph: {depth: MAX_DEPTH, folders: MAX_FOLDERS}, document: {depth: MAX_DEPTH, folders: MAX_FOLDERS}};
+    const lim = kind => LIMITS[kind] || {depth: MAX_DEPTH, folders: MAX_FOLDERS};
+    const depthMsg = n => (n === 3 ? 'Trois niveaux de dossiers au plus : choisis un dossier moins profond.' : `${n} niveaux de dossiers au plus : choisis un dossier moins profond.`);
+    const COLOR = /^#[0-9a-f]{6}$/i;
     const ITEM_ID = {diagram: /^\d{1,12}$/, graph: /^[A-Za-z0-9_-]{1,64}$/, document: /^\d{1,12}$/};
     const WORD = {diagram: ['diagramme', 'diagrammes'], graph: ['graphique', 'graphiques'], document: ['document', 'documents']};
     const DRAG = new Set(['diagram', 'document']); // on range en glissant (Mes graphiques : par « 📁 Ranger » seulement)
@@ -35,7 +41,9 @@
             if (!f || typeof f !== 'object') continue;
             const id = String(f.id ?? ''); if (!FID.test(id) || seen.has(id)) continue;
             seen.add(id);
-            folders.push({id, name: (typeof f.name === 'string' ? cleanName(f.name) : '') || 'Dossier', parent: typeof f.parent === 'string' && FID.test(f.parent) && f.parent !== id ? f.parent : null});
+            const x = {id, name: (typeof f.name === 'string' ? cleanName(f.name) : '') || 'Dossier', parent: typeof f.parent === 'string' && FID.test(f.parent) && f.parent !== id ? f.parent : null};
+            if (typeof f.color === 'string' && COLOR.test(f.color)) x.color = f.color.toLowerCase(); // 🎨 la couleur du dossier (teinte l'icône)
+            folders.push(x);
         }
         const byId = new Map(folders.map(f => [f.id, f]));
         folders.forEach(f => { if (f.parent && !byId.has(f.parent)) f.parent = null; });
@@ -65,7 +73,7 @@
         const closed = [...new Set((Array.isArray(r.closed) ? r.closed : []).filter(id => typeof id === 'string' && byId.has(id)))];
         return {folders, of, closed};
     }
-    const cleanKind = (raw, kind) => cleanTree(raw, {itemId: ITEM_ID[kind]});
+    const cleanKind = (raw, kind) => cleanTree(raw, {itemId: ITEM_ID[kind], maxDepth: lim(kind).depth, maxFolders: lim(kind).folders});
     function readAll() {
         let raw = null;
         try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { raw = null; }
@@ -90,7 +98,7 @@
         if (!parent) return '';
         if (parent === id) return 'Un dossier ne peut pas aller dans lui-même.';
         if (isInside(data, parent, id)) return 'Un dossier ne peut pas aller dans un de ses propres sous-dossiers.';
-        if (depthOf(data, parent) + heightOf(data, id) > maxDepth) return 'Trois niveaux de dossiers au plus : choisis un dossier moins profond.';
+        if (depthOf(data, parent) + heightOf(data, id) > maxDepth) return depthMsg(maxDepth);
         return '';
     }
     /** supprimer un dossier dans l'arbre d (changé sur place) : ses sous-dossiers prennent sa place, ses éléments remontent d'un niveau */
@@ -179,8 +187,8 @@
     async function createFolder(kind, parent = null) {
         if (kiosk()) return null;
         const data = read(kind);
-        if (data.folders.length >= MAX_FOLDERS) { toast(`${MAX_FOLDERS} dossiers au plus.`, 'error'); return null; }
-        if (parent && depthOf(data, parent) >= MAX_DEPTH) { toast('Trois niveaux de dossiers au plus : choisis un dossier moins profond.', 'error'); return null; }
+        if (data.folders.length >= lim(kind).folders) { toast(`${lim(kind).folders} dossiers au plus.`, 'error'); return null; }
+        if (parent && depthOf(data, parent) >= lim(kind).depth) { toast(depthMsg(lim(kind).depth), 'error'); return null; }
         const name = cleanName(await A().askText({title: '＋ Nouveau dossier', message: `Le nom du dossier, pour ranger tes ${WORD[kind][1]}.`, placeholder: 'Ex. Assemblées', okLabel: 'Créer le dossier'}));
         if (!name) return null;
         return {id: newId(), name, parent: parent || null};
@@ -230,8 +238,8 @@
         draw();
         dialog.addEventListener('change', e => { if (e.target.name === 'sf-folder') { chosen = e.target.value; dialog.querySelectorAll('.sf-opt').forEach(l => l.classList.toggle('is-on', l.querySelector('input').checked)); } });
         dialog.querySelector('[data-sf-new]').addEventListener('click', async () => {
-            if (work.folders.length >= MAX_FOLDERS) return toast(`${MAX_FOLDERS} dossiers au plus.`, 'error');
-            if (chosen && depthOf(work, chosen) >= MAX_DEPTH) return toast('Trois niveaux de dossiers au plus : le nouveau dossier ne peut pas aller dans celui-ci.', 'error');
+            if (work.folders.length >= lim(kind).folders) return toast(`${lim(kind).folders} dossiers au plus.`, 'error');
+            if (chosen && depthOf(work, chosen) >= lim(kind).depth) return toast(lim(kind).depth === 3 ? 'Trois niveaux de dossiers au plus : le nouveau dossier ne peut pas aller dans celui-ci.' : `${lim(kind).depth} niveaux de dossiers au plus : le nouveau dossier ne peut pas aller dans celui-ci.`, 'error');
             const name = cleanName(await A().askText({title: '＋ Nouveau dossier', message: chosen ? `Il sera rangé dans « ${folderById(work, chosen)?.name || ''} ».` : 'Il sera au premier niveau.', placeholder: 'Ex. Assemblées', okLabel: 'Créer le dossier'}));
             if (!name) return;
             const f = {id: newId(), name, parent: chosen || null};
@@ -377,7 +385,7 @@
         if (d.mode === 'into' || d.mode === 'out') {
             const parent = d.mode === 'into' ? d.folder : null;
             if ((f.parent || null) === parent) return;
-            const err = moveFolderError(data, f.id, parent); if (err) { toast(err, 'error'); return; }
+            const err = moveFolderError(data, f.id, parent, lim(kind).depth); if (err) { toast(err, 'error'); return; }
             const pname = parent ? folderById(data, parent)?.name : '';
             commit(kind, parent ? `Dossier « ${f.name} » rangé dans « ${pname} »` : `Dossier « ${f.name} » remis au premier niveau`, x => { const y = folderById(x, f.id); if (y) y.parent = parent; if (parent) x.closed = x.closed.filter(c => !pathOf(x, parent).includes(c)); });
             return;
@@ -385,7 +393,7 @@
         // avant / après un autre dossier : même niveau que lui, et l'ordre change
         const ref = folderById(data, d.folder); if (!ref) return;
         const parent = ref.parent || null;
-        const err = moveFolderError(data, f.id, parent); if (err) { toast(err, 'error'); return; }
+        const err = moveFolderError(data, f.id, parent, lim(kind).depth); if (err) { toast(err, 'error'); return; }
         commit(kind, `Dossier « ${f.name} » déplacé`, x => {
             const at = x.folders.findIndex(y => y.id === f.id); if (at < 0) return;
             const [moved] = x.folders.splice(at, 1); moved.parent = parent;
@@ -396,5 +404,5 @@
 
     /** 🌳 la logique de l'arbre, sans stockage ni dessin : partagée avec les 📁 Dossiers de « Mes fiches » (heritage-fiches.js) */
     const tree = {clean: cleanTree, childrenOf, folderById, depthOf, heightOf, isInside, pathOf, moveFolderError, removeFolder, countIn, newId, cleanName, FID};
-    window.LCNDA_SIDE_FOLDERS = {KEY, read, readAll, write: writeKind, clean: cleanKind, sectionHtml, bind, openRange, rangeButtonHtml, forget, moveFolderError, MAX_DEPTH, MAX_FOLDERS, tree};
+    window.LCNDA_SIDE_FOLDERS = {KEY, read, readAll, write: writeKind, clean: cleanKind, sectionHtml, bind, openRange, rangeButtonHtml, forget, moveFolderError, MAX_DEPTH, MAX_FOLDERS, LIMITS, limits: lim, depthMsg, tree};
 })();

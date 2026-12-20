@@ -82,7 +82,7 @@
             const top=positions.map[group.year]??0;
             const lines=group.events.map(event=>`<div class="timeline-card-line${event._anomaly?' is-anomaly':''}" ${eventAttrs(event)}>${eventInnerHtml(event)}</div>`).join('');
             const first=group.events[0];
-            return `<article class="timeline-aligned-row${group.events.some(e=>e._anomaly)?' is-anomaly':''}" style="--timeline-top:${top}px;--event-color:${escapeHtml(first.color)}"><div class="timeline-year">${group.year}</div><span class="timeline-node"></span><div class="timeline-card">${lines}</div></article>`;
+            return `<article class="timeline-aligned-row${group.events.some(e=>e._anomaly)?' is-anomaly':''}" style="--timeline-top:${top}px;--event-color:${escapeHtml(/^#[0-9a-f]{6}$/i.test(String(first.color||''))?first.color:'#0066cc')}"><div class="timeline-year">${group.year}</div><span class="timeline-node"></span><div class="timeline-card">${lines}</div></article>`;
         }).join('');
         const personLane=`<section class="timeline-aligned-lane"><header><span class="eyebrow">${escapeHtml(T('FRISE PERSONNELLE'))}</span><h3>${escapeHtml(T('Événements'))}</h3></header><div class="timeline-aligned-stage" style="--timeline-stage-height:${positions.height}px">${personRows}</div></section>`;
         if(!includeHistorical)return personLane;
@@ -173,7 +173,7 @@
         return `<strong>${escapeHtml(event.type)} · <button class="table-link" data-open-person="${Number(event.person_id) || ''}">${escapeHtml(eventName(event))}</button>${age}</strong>${lock}<p>${escapeHtml([event.date_text, event.place].filter(Boolean).join(' — '))}</p>${warn}<button type="button" class="chrono-more icon-button" data-chrono-more title="${escapeHtml(T('Plus d’actions'))}" aria-label="${escapeHtml(T('Plus d’actions'))}">⋯</button>`;
     }
     function timelineRowsHtml(events) {
-        return events.length ? `<div class="timeline">${events.map(event => `<article class="timeline-row${event._anomaly ? ' is-anomaly' : ''}" ${eventAttrs(event)}><div class="timeline-year">${event.year}</div><span class="timeline-node" style="--event-color:${escapeHtml(event.color)}"></span><div class="timeline-card">${eventInnerHtml(event)}</div></article>`).join('')}</div>` : emptyState({text: T('Aucun événement daté dans cette sélection.'), icon: '🕰️', hint: T('Ajoute des dates aux événements des fiches, ou montre d’autres sortes d’événements.')});
+        return events.length ? `<div class="timeline">${events.map(event => `<article class="timeline-row${event._anomaly ? ' is-anomaly' : ''}" ${eventAttrs(event)}><div class="timeline-year">${event.year}</div><span class="timeline-node" style="--event-color:${escapeHtml(/^#[0-9a-f]{6}$/i.test(String(event.color||''))?event.color:'#0066cc')}"></span><div class="timeline-card">${eventInnerHtml(event)}</div></article>`).join('')}</div>` : emptyState({text: T('Aucun événement daté dans cette sélection.'), icon: '🕰️', hint: T('Ajoute des dates aux événements des fiches, ou montre d’autres sortes d’événements.')});
     }
 
     /* ═════ 📏 Barres de vie : une ligne par personne, sur une échelle horizontale qu'on agrandit ═════ */

@@ -120,7 +120,7 @@
     /* ─── Petits morceaux d'affichage ─── */
     const chip = (t, cls = '') => `<span class="h-pr-chip ${cls}">${esc(t)}</span>`;
     const statusChip = s => chip(D.statuses[s || ''] || 'Pas précisé', STATUS_CLS[s] || '');
-    const labelChips = ls0 => (ls0 || []).map(l => `<span class="label-chip" style="--label-bg:${esc(l.color || '#0066cc')};--label-fg:#fff">${esc(l.name)}</span>`).join('');
+    const labelChips = ls0 => (ls0 || []).map(l => `<span class="label-chip" style="--label-bg:${esc(/^#[0-9a-f]{6}$/i.test(String(l.color || '')) ? l.color : '#0066cc')};--label-fg:#fff">${esc(l.name)}</span>`).join('');
     const LINK_IC = {person: '👤', investigation: '🔎', investigation_item: '🧩'};
     const linkChips = ls0 => (ls0 || []).map(l => l.type === 'person' ? `<button type="button" class="link-button" data-pr-person="${l.id}">👤 ${esc(l.name)}</button>`
         : `<button type="button" class="link-button" data-pr-inv="${l.type === 'investigation' ? l.id : l.inv}">${LINK_IC[l.type]} ${esc(l.name)}</button>`).join(' ');

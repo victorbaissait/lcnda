@@ -21,11 +21,13 @@
     const toast = (m, k) => (A().toast ? A().toast(m, k) : console.info(m));
 
     /* la feuille de style va avec le script : une seule ligne à ajouter dans index.php */
-    (() => {
-        if (document.querySelector('link[href*="assets/css/access.css"]')) return;
+    /* access-police.css (la police choisie sur tous les éléments) : media="not all" tant qu'elle ne sert pas (apply), sinon elle coûte
+     * à chaque changement de style de la page, même sans la classe a11y-font */
+    const fontSheet = (() => {
         const src = document.currentScript?.src || '', v = (src.match(/[?&]v=([^&]+)/) || [])[1];
-        const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `assets/css/access.css${v ? `?v=${v}` : ''}`;
-        document.head.appendChild(l);
+        const add = (f, media) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `assets/css/${f}${v ? `?v=${v}` : ''}`; if (media) l.media = media; document.head.appendChild(l); return l; };
+        if (!document.querySelector('link[href*="assets/css/access.css"]')) add('access.css');
+        return document.querySelector('link[href*="assets/css/access-police.css"]') || add('access-police.css', 'not all');
     })();
 
     /* ═════ Réglages ═════ */
@@ -159,6 +161,7 @@
         if (sim) { ensureSvg(); filters.push(`url(#a11y-sim-${sim})`); }
         on['a11y-filter'] = filters.length > 0;
         CLASSES.forEach(c => root.classList.toggle(c, !!on[c]));
+        const fm = on['a11y-font'] ? 'all' : 'not all'; if (fontSheet.media !== fm) fontSheet.media = fm;
         const set = (k, v) => (v == null ? root.style.removeProperty(k) : root.style.setProperty(k, v));
         set('--a11y-filter', filters.length ? filters.join(' ') : null);
         set('--a11y-zoom', P.size !== 100 ? String(P.size / 100) : null);
