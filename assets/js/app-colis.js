@@ -699,7 +699,16 @@
         return null;
     }
     const menuItem = sc => ({icon: '📦', label: T('Mettre dans un colis'), help: T('avec les vrais fichiers, pour quelqu’un qui a l’app'), run: () => colis.add(sc.kind, sc.id), _colis: true});
-    function ctxColis(e) { if (ro()) return []; const sc = scopeAt(e.target); return sc ? [menuItem(sc)] : []; }
+    function ctxColis(e) {
+        if (ro()) return [];
+        let sc = scopeAt(e.target);
+        if (!sc && e.target instanceof Element) { // clic droit sur un coin de la ligne : on la reconnaît par son ⋯, comme au clic
+            const row = e.target.closest('[data-ctx-menu], .ui-row, .ui-card, tr, li, article');
+            const more = row && [...row.querySelectorAll('button')].find(b => b.matches('[data-ps-more], .ui-presets-more, button[data-more], [aria-label="Plus d’actions"], [aria-label="Plus d\'actions"]') || (b.textContent || '').trim() === '⋯');
+            if (more) sc = scopeAt(more);
+        }
+        return sc ? [menuItem(sc)] : [];
+    }
     ctxColis._colis = true;
     function wire() {
         const U = UI(); if (!U.menuAt) return false;
@@ -708,7 +717,7 @@
             const orig = U.menuAt;
             U.menuAt = function (anchor, items, opts) {
                 try {
-                    const viaCtx = U._menuPoint && Date.now() - (U._menuPoint.t || 0) < 1500;
+                    const viaCtx = U._menuPoint && Date.now() - (U._menuPoint.t || 0) < 1500 && (U._menuPoint.extras || []).some(it => it && it._colis); // clic droit : seulement si ses extras ont déjà le colis (sinon on le prend du ⋯, comme au clic)
                     if (anchor instanceof Element && Array.isArray(items) && !viaCtx && !ro() && !anchor.closest('.ui-actmenu, .cl-modal') && !items.some(it => it && it._colis)) {
                         const sc = scopeAt(anchor); if (sc) items = [...items, '-', menuItem(sc)];
                     }
@@ -717,6 +726,15 @@
             };
             Object.keys(orig).forEach(k => { U.menuAt[k] = orig[k]; });
             U.menuAt._colis = true;
+        }
+        // un clic droit qui ouvre le menu propre de la ligne (UI.contextMenu, ex. un dépouillement) : la même entrée que son ⋯
+        if (U.contextMenu && !U.contextMenu._colis) {
+            const origC = U.contextMenu;
+            U.contextMenu = function (e, items, o) {
+                try { if (e && Array.isArray(items) && !items.some(it => it && it._colis)) { const add = ctxColis(e); if (add.length) items = [...items, '-', ...add]; } } catch (_) {}
+                return origC.call(this, e, items, o);
+            };
+            U.contextMenu._colis = true;
         }
         return true;
     }
