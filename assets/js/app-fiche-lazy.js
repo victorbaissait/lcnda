@@ -171,6 +171,7 @@
             if (!rides.has(nb)) rides.set(nb, []); rides.get(nb).push(sec);
         });
         batch = null;
+        idleAll();
         // les blocs cachés près de l'écran : quand les lectures de ce qui se voit sont finies (0,5 s sans lecture), au plus 4 s après
         if (soon.length) { const list = soon.splice(0), t0 = performance.now(); let calm = 0;
             const tick = () => { if (!list.some(x => x.isConnected && held.has(x))) return; const busy = window.LCNDA_READS_BUSY?.() || 0; calm = busy ? 0 : calm || performance.now();
@@ -183,6 +184,27 @@
     // un clic (ou une touche) dans un bloc dont les décorations attendent la fin du défilement : elles d'abord (ses boutons branchés)
     ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, e => { if (afterT && batch?.size && [...batch].some(sec => sec.contains(e.target))) flushAfter(); }, {capture: true, passive: true}));
     document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.altKey && String(e.key).toLowerCase() === 'f' && held.size) [...held.keys()].forEach(restore); }, true);
+
+    /* ♿ lecteurs d'écran et clavier : un bloc en attente ne reste pas « occupé » (aria-busy) pour qui ne défile pas.
+     *  - un bloc qui reçoit le focus (Tab, ou le lecteur d'écran qui y entre) revient aussitôt ;
+     *  - au clavier (Tab déjà utilisé) ou avec « 🦮 Lecteur d'écran → Décrire les images » (Réglages → Accessibilité) : une fois la fiche
+     *    calme (plus de lecture au serveur, pas de défilement), les blocs en attente reviennent l'un après l'autre, un toutes les 150 ms.
+     *  À la souris seule, rien ne change (les blocs arrivent en défilant, autant de demandes au serveur qu'avant). */
+    let kb = false, idleT = 0;
+    const a11yWants = () => kb || document.documentElement.classList.contains('a11y-alt');
+    function idleAll(wait = 2500) {
+        if (idleT || !held.size || !a11yWants()) return;
+        idleT = setTimeout(function go() {
+            idleT = 0; [...held.keys()].forEach(sec => { if (!sec.isConnected) { held.delete(sec); io?.unobserve(sec); } });
+            if (!held.size) return;
+            if (moving()) { idleT = setTimeout(go, 400); return; }
+            if ((window.LCNDA_READS_BUSY?.() || 0) > 2) { idleT = setTimeout(go, 250); return; } // au plus 2 lectures au serveur à la fois
+            const list = [...held.keys()], next = list.find(x => !x.hidden) || list[0];
+            restore(next); idleT = setTimeout(go, 120);
+        }, wait);
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Tab' && !kb) { kb = true; idleAll(600); } }, {capture: true, passive: true});
+    document.addEventListener('focusin', e => { const sec = e.target.closest?.('[data-pblock].is-lazy'); if (sec && held.has(sec)) restore(sec); }, true);
 
     // un élément mis de côté avec son bloc (le temps qu'il arrive à l'écran) est toujours là : ce qui le remplit après une lecture le remplit quand même
     const holds = el => !!el && [...held.values()].some(f => f.contains(el));

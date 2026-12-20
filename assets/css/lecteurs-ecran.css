@@ -46,3 +46,46 @@
 :root[data-theme="dark"] .ui-actmenu-t { color: #b4bac3; } /* titre du menu ⋯ : gris lisible sur le fond sombre */
 :root[data-theme="dark"] :is(.ui-presets-n, .ui-presets-car) { color: #b4bac3; } /* compteur « (0) » des réglages enregistrés */
 :root:not([data-theme="dark"]) .i36b-prof-btn.is-on { background: #2f62e0; } /* profil choisi (Réglages → Accessibilité) : blanc sur bleu à 5,3:1 au lieu de 3,9:1 */
+
+/* ═════ Cibles du doigt et de la souris : au moins 24 × 24 px (WCAG 2.5.8), sans rien changer au dessin ═════
+   Une zone de clic invisible (::after) déborde autour des petits boutons, cases, poignées et liens-boutons, juste ce qu'il faut
+   pour atteindre 24 px (rien de plus quand l'élément est déjà assez grand). :where() : spécificité nulle, un élément déjà placé
+   (position: absolute…) par sa propre feuille le reste. Vérifié sans chevauchement d'un voisin (zone de clic mesurée). */
+:where(.ui-help, .order-grip, .map-legend-sw, .src-toggle, .pn-pinb, .pb-more, .link-button, .table-link, button.ad-badge, .dr-link, .h-cal-leg,
+    .ouc-chip, .map-sec-tool, .map-legend-head, .map-legend-cfg, .pn-b, summary.section-label, .section-label[role="button"], .dashboard-media-title, .ctl-widget-line button,
+    .order-visible > input, .web-search-site > input, #workspace label > input:is([type="checkbox"], [type="radio"]),
+    dialog label > input:is([type="checkbox"], [type="radio"]), .lc-hit) { position: relative; }
+:where(.ui-help, .order-grip, .map-legend-sw, .src-toggle, .pn-pinb, .pb-more, .link-button, .table-link, button.ad-badge, .dr-link, .h-cal-leg,
+    .ouc-chip, .map-sec-tool, .map-legend-head, .map-legend-cfg, .pn-b, summary.section-label, .section-label[role="button"], .dashboard-media-title, .ctl-widget-line button,
+    .order-visible > input, .web-search-site > input, #workspace label > input:is([type="checkbox"], [type="radio"]),
+    dialog label > input:is([type="checkbox"], [type="radio"]), .lc-hit)::after {
+    content: ""; position: absolute; inset: min(0px, calc(50% - 13px)); }
+/* jours du petit calendrier : 2 px entre deux jours ; la zone de clic comble l'écart (jamais sur le jour voisin) */
+:where(.h-cal-miniday) { position: relative; }
+:where(.h-cal-miniday)::after { content: ""; position: absolute; inset: -1px; }
+/* interrupteurs (☐ / ◉ dessinés par <i>) : la case est cachée, c'est l'étiquette entière qui se clique ; 24 px de haut au moins */
+:where(.ui-toggle)::before { content: ""; position: absolute; inset: min(0px, calc(50% - 13px)) 0; }
+/* légende de la carte : « ⚙️ Couleurs… » prend le bas de la légende */
+.map-legend .map-legend-sw::after { inset: 0 -3px; } /* (les pastilles de deux lignes se touchent déjà : rien en hauteur) */
+.map-legend .map-legend-cfg::after { inset: -1px -10px -7px; }
+/* liens empilés à 4 px d'écart (tableau de bord « dans la famille, dans le monde… ») ; case à côté d'un ↺ (Style des liens) */
+.cjl-also .link-button::after { inset: -2px 0; }
+.lks-chk > input::after { inset: -3px 0; }
+
+/* ═════ 320 px de large (zoom à 400 %, WCAG 1.4.10) : la barre d'outils de Graphiques et de la Carte passe à la ligne au lieu de
+   partir sur le côté (au-dessus de 320 px, rien ne change : elle défile de côté, comme avant) ═════ */
+@media (max-width: 359px) {
+    :is(.graph-layout, .map-layout) > .tool-strip.tool-strip { flex-wrap: wrap; overflow-x: visible; position: relative; } /* (plus collée en haut : trop haute à cette largeur) */
+    :is(.graph-layout, .map-layout) > .tool-strip.tool-strip > * { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+    :is(.graph-layout, .map-layout) > .tool-strip.tool-strip :is(.gp-depth, label, .ui-icf-host, .ui-icf-box, .pk-chip) { flex-wrap: wrap; white-space: normal; min-width: 0; max-width: 100%; }
+}
+
+/* Visionneuse : « 📝 Transcription » d'un son ou d'une vidéo (app-access.js) */
+.a11y-lb-tr { margin: 0 0 12px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--white, #fff); box-shadow: 3px 3px 0 var(--blue, #0066cc); }
+.a11y-lb-tr > summary { cursor: pointer; padding: 8px 10px; font-weight: 800; }
+.a11y-lb-tr > summary small { font-weight: 400; color: var(--muted, #6d6d6d); }
+.a11y-lb-tr-l { margin: 0; padding: 4px 10px 10px; list-style: none; max-height: 40vh; overflow: auto; font-size: 13px; line-height: 1.45; }
+.a11y-lb-tr-l li { margin: 0 0 6px; overflow-wrap: anywhere; }
+.a11y-lb-tr-t { border: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: 700 11px/1.6 ui-monospace, Menlo, monospace; padding: 0 4px; margin-right: 4px; cursor: pointer; }
+:root[data-theme="dark"] .a11y-lb-tr { background: #1e1e1e; border-color: #e6e6e6; }
+:root[data-theme="dark"] .a11y-lb-tr > summary small { color: #b4bac3; }

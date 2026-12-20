@@ -1,12 +1,15 @@
 /* LCNDA — 🧭 La projection des cartes des diagrammes, choisie dans « ⚙️ Personnaliser » (toutes les cartes géographiques de
  * Graphiques → Cartes : carte colorée, migrations, ronds, points, hexagones, cartogramme, carte qui raconte, patronymes, ADN,
  * métiers, lignées, mariages, frontières, anamorphoses…).
- *  · 32 projections rangées en 4 groupes (Monde, Pays et régions, Globe et vues, Historiques), chacune avec une phrase simple :
+ *  · 52 projections rangées en 5 groupes (Monde, Pays et régions, Globe et vues, Historiques, ✨ Surprenantes), chacune avec une phrase simple :
  *    ce qu'elle garde juste (surfaces, angles, distances…) et quand la prendre. Les calculs (aller et retour, coupure à la ligne
  *    opposée au centre, face cachée du globe) sont dans heritage-diagram-cartes.js (makeProj, fitProj, projOf) ;
  *  · le centre de la carte : automatique (le milieu du cadrage), sur un lieu (« Tulle », « Tulle 45.27, 1.77 », un lieu de
  *    l'arbre déjà placé), ou des valeurs (longitude, latitude) ; la rotation des vues de globe ;
- *  · gardé DANS le diagramme (spec.o.proj, projCentre, projLon, projLat, projPlace, projRot) : chaque diagramme a la sienne.
+ *  · ✨ Surprenantes (maquette docs/design/projections-fleuves.html) : Spilhaus (Adams), Fuller, Waterman, Goode, Berghaus, Peirce,
+ *    Bertin 1953, Nicolosi, Lee — calculées par d3 (assets/vendor/d3-geo), chargé seulement quand on en choisit une ;
+ *  · ⬆ Nord en haut / ⬇ Sud en haut (o.projSouth) pour toutes : la carte tournée de 180°, les textes droits, une rose des vents ;
+ *  · gardé DANS le diagramme (spec.o.proj, projCentre, projLon, projLat, projPlace, projRot, projSouth) : chaque diagramme a la sienne.
  *    « Automatique » = comme avant (rien ne change pour les diagrammes déjà faits).
  * La carte en grille (tilegrid) n'a pas de projection : ses carrés sont abstraits. Les anamorphoses partent des formes projetées :
  * elles suivent la projection choisie. Mode consultation : le panneau se lit, rien ne se change.
@@ -24,7 +27,7 @@
     const kiosk = () => typeof document !== 'undefined' && !!document.body?.classList.contains('is-kiosk');
     const NO_PROJ = new Set(['tilegrid', 'azimuthal', 'globe']); // la carte en grille : des carrés abstraits, sans fond ni projection ; le monde vu de mon village et le globe : leur projection est la leur (heritage-diagram-plus40b.js)
     const isGeo = s => R()?.KINDS?.[s?.kind]?.group === 'Cartes' && !NO_PROJ.has(s?.kind) && !!GC()?.PROJS;
-    const KEYS = ['proj', 'projCentre', 'projLon', 'projLat', 'projPlace', 'projRot'];
+    const KEYS = ['proj', 'projCentre', 'projLon', 'projLat', 'projPlace', 'projRot', 'projSouth', 'projPts', 'projThree', 'projTilt', 'projAlt', 'projZoom', 'projRoute', 'projWidth', 'projTo', 'projMix'];
     const fmt = v => (Math.round(v * 100) / 100).toLocaleString('fr-FR');
     const numOf = v => { if (v === '' || v == null) return NaN; const x = Number(String(v).replace(',', '.').trim()); return Number.isFinite(x) ? x : NaN; };
 
@@ -34,20 +37,105 @@
         const opt = (v, l, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(l)}</option>`;
         const menu = G.projChoices().map(([g, ch]) => `<optgroup label="${esc(g)}">${ch.map(([k, l]) => opt(k, l, (cur ? cur[0] : '') === k)).join('')}</optgroup>`).join('');
         const hint = cur ? i18n(cur[3]) : i18n('Automatique : Equal Earth pour le monde, Lambert pour un pays, une région ou l’Europe (comme avant).');
+        const hintHtml = cur && G.projHintHtml ? G.projHintHtml(cur[0]) : `<small class="ui-hint">${esc(hint)}</small>`;
+        const south = G.isSouth ? G.isSouth(o) : !!o.projSouth;
+        const segBtn = (v, on, label) => `<button type="button" data-prj-south="${v}" aria-pressed="${on}"${on ? ' class="is-active"' : ''}${ro}>${esc(i18n(label))}</button>`;
+        const orient = `<div class="h-dgp-row h-prj-orient"><span>${esc(i18n('Orientation'))}</span><span class="segmented" role="group" aria-label="${esc(i18n('Orientation'))}">${segBtn('', !south, '⬆ Nord en haut')}${segBtn('1', south, '⬇ Sud en haut')}</span></div>
+            <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(south ? 'un autre regard sur le monde, comme certaines cartes anciennes' : 'la carte comme on a l’habitude de la lire'))} · <b class="h-prj-ko">✗</b> ${esc(i18n(south ? 'déroutant au premier coup d’œil ; les textes restent droits' : 'une habitude, pas une vérité : la Terre n’a pas de haut'))}</p>`;
         const fixed = cur && cur[0] === 'lambert93', globe = cur && G.GLOBE.has(cur[0]);
         const lon = numOf(o.projLon), lat = numOf(o.projLat), rot = numOf(o.projRot);
         const at = Number.isFinite(lon) && Number.isFinite(lat) ? i18n('Centre : {place}{lat} N, {lon} E', {place: o.projPlace ? `${o.projPlace} · ` : '', lat: fmt(lat), lon: fmt(lon)}) : '';
         return `<div class="h-prj" data-prj>
             <label class="h-dgp-row"><span>${esc(i18n('Projection'))}</span><select data-prj-proj data-i18n-off${ro}>${menu}</select></label>
-            <p class="ui-hint" data-prj-hint>${esc(hint)}</p>
+            <div data-prj-hint>${hintHtml}</div>
+            ${orient}
             ${fixed ? '' : `<label class="h-dgp-row"><span>${esc(i18n('Centre de la carte'))}</span><select data-prj-centre${ro}>${[['', 'Automatique (le milieu du cadrage)'], ['place', 'Sur un lieu'], ['values', 'Des valeurs (longitude, latitude)']].map(([k, l]) => opt(k, i18n(l), mode === k)).join('')}</select></label>`}
             ${!fixed && mode === 'place' ? `<div class="h-dgp-row h-prj-place"><input type="text" data-prj-place maxlength="80" value="${esc(o.projPlace || '')}" placeholder="${esc(i18n('Un lieu : Tulle, ou Tulle 45.27, 1.77'))}" aria-label="${esc(i18n('Lieu au centre de la carte'))}"${ro}><button type="button" class="button small secondary" data-prj-go${ro}>${esc(i18n('Centrer ici'))}</button></div>
                 <p class="ui-hint" data-prj-msg>${esc(at)}</p>` : ''}
             ${!fixed && mode === 'values' ? `<div class="h-dgp-row h-prj-xy"><label><span>${esc(i18n('Longitude'))}</span><input type="number" min="-180" max="180" step="0.01" inputmode="decimal" data-prj-lon value="${Number.isFinite(lon) ? esc(lon) : ''}" placeholder="2.35"${ro}></label><label><span>${esc(i18n('Latitude'))}</span><input type="number" min="-90" max="90" step="0.01" inputmode="decimal" data-prj-lat value="${Number.isFinite(lat) ? esc(lat) : ''}" placeholder="48.85"${ro}></label></div>
                 <p class="ui-hint">${esc(i18n('En degrés : longitude de -180 (ouest) à 180 (est), latitude de -90 (sud) à 90 (nord).'))}</p>` : ''}
+            ${cur ? extraHtml(cur[0], o, ro, mode) : ''}
+            ${cur && G.MORPH?.has(cur[0]) ? morphHtml(cur[0], o, ro) : ''}
             ${globe ? `<label class="h-dgp-row"><span>${esc(i18n('Rotation du globe'))}</span><span class="h-fdc-op"><input type="range" min="-180" max="180" step="5" data-prj-rot value="${Number.isFinite(rot) ? rot : 0}"${ro}><output>${Number.isFinite(rot) ? rot : 0}°</output></span></label>` : ''}
+            ${ext.carteOutils ? ext.carteOutils.html(o, ro) : ''}
             ${KEYS.some(k => o[k] !== undefined && o[k] !== '') && !ro ? `<p><button type="button" class="link-button" data-prj-reset>${esc(i18n('↺ Projection automatique'))}</button></p>` : ''}
         </div>`;
+    }
+    /* ✨ les réglages en plus de quelques projections surprenantes : les lieux (équidistante à deux points, Chamberlin à trois),
+     *    la vue de satellite (altitude, pente, cap), le grossissement du village ; le centre : « Centre de la carte » → Sur un lieu */
+    const ALTS = [[500, '500 km (très bas)'], [1500, '1 500 km'], [2500, '2 500 km'], [6000, '6 000 km'], [20000, '20 000 km (très haut)']];
+    const ptsOf = o => (Array.isArray(o.projPts) ? o.projPts : []).slice(0, 3);
+    function extraHtml(k, o, ro, mode) {
+        const needCtr = ['village', 'satellite', 'loximuthal', 'planet'].includes(k) && mode !== 'place' && mode !== 'values'
+            ? `<p class="ui-hint">${esc(i18n('Choisis le lieu au centre : « Centre de la carte » → « Sur un lieu ».'))}</p>` : '';
+        if (k === 'twopoint') {
+            const P = ptsOf(o), n = o.projThree ? 3 : 2;
+            const row = i => `<div class="h-dgp-row h-prj-place"><input type="text" data-prj-pt="${i}" maxlength="80" value="${esc(P[i]?.name || '')}" placeholder="${esc(i18n(i === 0 ? 'Premier lieu : Tulle' : i === 1 ? 'Deuxième lieu : Montréal' : 'Troisième lieu : Alger'))}" aria-label="${esc(i18n('Lieu n° {n}', {n: String(i + 1)}))}"${ro}><button type="button" class="button small secondary" data-prj-ptgo="${i}"${ro}>${esc(i18n('Prendre ce lieu'))}</button></div>`;
+            return `<fieldset class="h-prj-extra"><legend>${esc(i18n('Les lieux'))}</legend>${Array.from({length: n}, (_, i) => row(i)).join('')}
+                <label class="checkbox-line"><input type="checkbox" data-prj-three${o.projThree ? ' checked' : ''}${ro}> ${esc(i18n('À trois lieux (Chamberlin)'))}</label>
+                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(o.projThree ? 'les distances à peu près justes depuis trois lieux' : 'les distances justes depuis les deux lieux'))} · <b class="h-prj-ko">✗</b> ${esc(i18n(o.projThree ? 'plus aucune distance tout à fait exacte' : 'un seul trajet à la fois'))}</p>
+                <p><button type="button" class="button small secondary" data-prj-fam${ro}>👪 ${esc(i18n('Mes lieux : la première naissance et le lieu le plus loin'))}</button></p>
+                <p class="ui-hint" data-prj-ptmsg role="status"></p></fieldset>`;
+        }
+        if (k === 'satellite') {
+            const alt = Number(o.projAlt) || 2500, tilt = Number.isFinite(numOf(o.projTilt)) ? numOf(o.projTilt) : 25, rot = Number.isFinite(numOf(o.projRot)) ? numOf(o.projRot) : 0;
+            return `${needCtr}<fieldset class="h-prj-extra"><legend>${esc(i18n('La vue'))}</legend>
+                <label class="h-dgp-row"><span>${esc(i18n('Altitude'))}</span><select data-prj-alt${ro}>${ALTS.map(([v, l]) => `<option value="${v}"${v === alt ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>
+                <label class="h-dgp-row"><span>${esc(i18n('Pente de la vue'))}</span><span class="h-fdc-op"><input type="range" min="0" max="60" step="5" data-prj-tilt value="${tilt}"${ro}><output>${tilt}°</output></span></label>
+                <label class="h-dgp-row"><span>${esc(i18n('Direction regardée (cap)'))}</span><span class="h-fdc-op"><input type="range" min="-180" max="180" step="5" data-prj-rot value="${rot}"${ro}><output>${rot}°</output></span></label>
+                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('plus bas et plus penché : comme depuis un hublot'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('on voit moins de pays ; la pente est réduite si le satellite est très bas'))}</p></fieldset>`;
+        }
+        if (k === 'village') {
+            const z = Number.isFinite(numOf(o.projZoom)) ? numOf(o.projZoom) : 30;
+            return `${needCtr}<label class="h-dgp-row"><span>${esc(i18n('Grossissement du centre'))}</span><span class="h-fdc-op"><input type="range" min="5" max="200" step="5" data-prj-zoom value="${z}"${ro}><output>× ${z}</output></span></label>
+                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('fort : les hameaux autour du village se lisent'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('le reste du monde devient un mince anneau'))}</p>`;
+        }
+        if (k === 'ribbon') {
+            const R = Array.isArray(o.projRoute) ? o.projRoute.slice(0, 30) : [], w = Number.isFinite(numOf(o.projWidth)) ? numOf(o.projWidth) : 300;
+            const list = R.length ? `<ol class="h-prj-route">${R.map((p, i) => `<li>${esc(p?.name || '')}${ro ? '' : ` <button type="button" class="link-button" data-prj-rdel="${i}" aria-label="${esc(i18n('Retirer {place} du trajet', {place: String(p?.name || '')}))}">✕</button>`}</li>`).join('')}</ol>`
+                : `<p class="ui-hint">${esc(i18n('Pas encore de trajet : la bande suit le centre de la carte.'))}</p>`;
+            return `<fieldset class="h-prj-extra"><legend>${esc(i18n('Le trajet'))}</legend>${list}
+                <div class="h-dgp-row h-prj-place"><input type="text" data-prj-radd maxlength="80" placeholder="${esc(i18n('Ajouter une étape : Tulle'))}" aria-label="${esc(i18n('Ajouter une étape au trajet'))}"${ro}><button type="button" class="button small secondary" data-prj-raddgo${ro}>${esc(i18n('Ajouter'))}</button></div>
+                <p><button type="button" class="button small secondary" data-prj-life${ro}>👤 ${esc(i18n('La vie de la personne de départ'))}</button>${R.length && !ro ? ` <button type="button" class="link-button" data-prj-rclear>${esc(i18n('Vider le trajet'))}</button>` : ''}</p>
+                <p class="ui-hint" data-prj-ptmsg role="status"></p>
+                <details class="h-prj-adv"><summary>⚙️ ${esc(i18n('Réglages avancés'))}</summary>
+                <label class="h-dgp-row"><span>${esc(i18n('Largeur de la bande'))}</span><span class="h-fdc-op"><input type="range" min="40" max="3000" step="20" data-prj-width value="${w}"${ro}><output>${w} km</output></span></label>
+                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('étroite : on suit le chemin de près'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('les détours sortent de la bande'))}</p></details></fieldset>`;
+        }
+        return needCtr;
+    }
+    /** 🎞 passer en douceur de la projection choisie à une autre (projections du monde) : l'aperçu, ▶ Voir le passage, et le film dans le Studio d'animation */
+    function morphHtml(k, o, ro) {
+        const G = GC(), to = G.MORPH.has(String(o.projTo || '')) && o.projTo !== k ? o.projTo : '', m = Number.isFinite(numOf(o.projMix)) ? Math.max(0, Math.min(100, numOf(o.projMix))) : 0;
+        const opts = [['', i18n('— (aucune)')], ...G.PROJS.filter(p => G.MORPH.has(p[0]) && p[0] !== k).map(p => [p[0], i18n(p[1])])];
+        return `<details class="h-prj-adv h-prj-morph"${to ? ' open' : ''}><summary>🎞 ${esc(i18n('Passer d’une projection à l’autre en douceur'))}</summary>
+            <label class="h-dgp-row"><span>${esc(i18n('Vers'))}</span><select data-prj-to${ro}>${opts.map(([v, l]) => `<option value="${esc(v)}"${v === to ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+            ${to ? `<label class="h-dgp-row"><span>${esc(i18n('Passage'))}</span><span class="h-fdc-op"><input type="range" min="0" max="100" step="1" data-prj-mix value="${m}"${ro}><output>${m} %</output></span></label>
+            <p><button type="button" class="button small secondary" data-prj-play${ro}>▶ ${esc(i18n('Voir le passage'))}</button></p>
+            <p class="ui-hint">${esc(i18n('Pour un film (GIF, vidéo) : 🎞 Studio d’animation → cette carte → le réglage « Passage d’une projection à l’autre » ◆.'))}</p>` : ''}
+            <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('magnifique en présentation'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('surtout pour montrer'))}</p>
+            <p class="ui-hint" data-prj-playmsg role="status"></p></details>`;
+    }
+    /** 👤 le trajet de la vie d'une personne : ses lieux dans l'ordre des dates (jamais un vivant ni une fiche confidentielle : filtré par le serveur) */
+    async function lifeRoute() {
+        const root = Number(A()?.state?.bootstrap?.startPersonId) || 0; if (!root) return null;
+        const r = await A().api('cartes_plus9', {what: 'life', root}); if (r?.error) throw new Error(r.error);
+        const st = (r.steps || []).map((q, i) => ({y: Number(q[2]) || 0, plc: q[4], i})).filter(q => q.plc != null).sort((a, b) => (a.y || 99999) - (b.y || 99999) || a.i - b.i);
+        const out = []; st.forEach(q => { const p = r.places?.[q.plc]; if (!p || p[1] === null || !Number.isFinite(Number(p[1])) || !Number.isFinite(Number(p[2]))) return;
+            const e = {lon: Math.round(Number(p[2]) * 1e4) / 1e4, lat: Math.round(Number(p[1]) * 1e4) / 1e4, name: String(p[0] || '').slice(0, 80)}; const l = out[out.length - 1];
+            if (!l || l.lon !== e.lon || l.lat !== e.lat) out.push(e); });
+        return out.length >= 2 ? {name: String(r.name || ''), pts: out.slice(0, 30)} : null;
+    }
+    /** 👪 les lieux par défaut : la première naissance datée et le lieu de la famille le plus loin d'elle (jamais un vivant : filtré par le serveur) */
+    async function famPair() {
+        const r = await A().api('cartes_plus7', {what: 'events', ev: 'births,marriages,deaths,residences'}); if (r?.error) throw new Error(r.error);
+        const P = r.places || {}, ll = id => { const p = P[id]; return p && Number.isFinite(Number(p[2])) && Number.isFinite(Number(p[3])) && !(Number(p[2]) === 0 && Number(p[3]) === 0) ? {lon: Number(p[3]), lat: Number(p[2]), name: String(p[0] || '').slice(0, 80)} : null; };
+        let first = null, fy = Infinity;
+        (r.rows || []).forEach(([, plc, d, tag]) => { if (!/^(BIRT|CHR|BAPM)$/.test(String(tag))) return; const y = parseInt(String(d || '').match(/\d{4}/)?.[0] || '', 10), p = ll(plc); if (p && Number.isFinite(y) && y < fy) { fy = y; first = p; } });
+        if (!first) first = Object.keys(P).map(ll).find(Boolean) || null; if (!first) return null;
+        const R0 = Math.PI / 180, dist = q => Math.acos(Math.max(-1, Math.min(1, Math.sin(first.lat * R0) * Math.sin(q.lat * R0) + Math.cos(first.lat * R0) * Math.cos(q.lat * R0) * Math.cos((q.lon - first.lon) * R0))));
+        let far = null, fd = 0; Object.keys(P).forEach(id => { const q = ll(id); if (q) { const d = dist(q); if (d > fd) { fd = d; far = q; } } });
+        return far && fd > 1e-4 ? [first, far] : null;
     }
     /** un lieu → [longitude, latitude, nom] : coordonnées tapées, lieux déjà placés du diagramme, communes, départements, pays */
     async function findPlace(spec, text) {
@@ -67,6 +155,16 @@
             api.changed();
             if (msg) A()?.undoToast?.(msg, {undo: () => { const o = api.spec().o = api.spec().o || {}; KEYS.forEach(k => { if (before[k] === undefined) delete o[k]; else o[k] = before[k]; }); api.changed(); }});
         };
+        // 🧰 les outils de la carte (heritage-carte-outils.js) : leurs clés à eux, le même ↶ Annuler
+        const TK = ext.carteOutils?.KEYS || [];
+        const editT = (fn, msg) => {
+            if (kiosk()) return;
+            const s = api.spec(); s.o = s.o || {}; const before = Object.fromEntries(TK.map(k => [k, s.o[k]]));
+            fn(s.o); TK.forEach(k => { if (s.o[k] === '' || s.o[k] == null) delete s.o[k]; });
+            api.changed();
+            if (msg) A()?.undoToast?.(msg, {undo: () => { const o = api.spec().o = api.spec().o || {}; TK.forEach(k => { if (before[k] === undefined) delete o[k]; else o[k] = before[k]; }); api.changed(); }});
+        };
+        if (ext.carteOutils) ext.carteOutils.bind(el, api, sig, editT, findPlace);
         const go = async () => {
             const box = el.querySelector('[data-prj]'), inp = box?.querySelector('[data-prj-place]'), msg = box?.querySelector('[data-prj-msg]'); if (!inp || kiosk()) return;
             const text = String(inp.value || '').trim().slice(0, 80); if (!text) return;
@@ -77,18 +175,81 @@
         };
         el.addEventListener('change', e => {
             const t = e.target; if (!t.closest?.('[data-prj]')) return;
-            if (t.matches('[data-prj-proj]')) return edit(o => { o.proj = t.value; if (!GC().GLOBE.has(t.value)) delete o.projRot; }, i18n('Projection changée'));
+            if (t.matches('[data-prj-proj]')) { if (GC().D3P?.has(t.value)) GC().loadD3Proj?.().catch(() => {}); return edit(o => { o.proj = t.value; if (!GC().GLOBE.has(t.value) && t.value !== 'satellite') delete o.projRot; }, i18n('Projection changée')); } // ✨ d3 se charge pendant que l'aperçu attend
             if (t.matches('[data-prj-centre]')) return edit(o => { o.projCentre = t.value; if (!t.value) { delete o.projLon; delete o.projLat; delete o.projPlace; } });
             if (t.matches('[data-prj-lon], [data-prj-lat]')) return edit(o => {
                 const box = t.closest('[data-prj]'), lo = numOf(box.querySelector('[data-prj-lon]')?.value), la = numOf(box.querySelector('[data-prj-lat]')?.value);
                 o.projCentre = 'values'; o.projLon = Number.isFinite(lo) ? Math.max(-180, Math.min(180, lo)) : ''; o.projLat = Number.isFinite(la) ? Math.max(-90, Math.min(90, la)) : ''; delete o.projPlace;
             });
             if (t.matches('[data-prj-rot]')) return edit(o => { const r = numOf(t.value); o.projRot = Number.isFinite(r) && r !== 0 ? Math.max(-180, Math.min(180, r)) : ''; });
+            if (t.matches('[data-prj-three]')) return edit(o => { o.projThree = t.checked ? 1 : ''; }, i18n(t.checked ? 'À trois lieux (Chamberlin)' : 'À deux lieux'));
+            if (t.matches('[data-prj-alt]')) return edit(o => { o.projAlt = Math.max(200, Math.min(60000, Number(t.value) || 2500)); });
+            if (t.matches('[data-prj-tilt]')) return edit(o => { const v = numOf(t.value); o.projTilt = Number.isFinite(v) ? Math.max(0, Math.min(60, v)) : ''; });
+            if (t.matches('[data-prj-zoom]')) return edit(o => { const v = numOf(t.value); o.projZoom = Number.isFinite(v) ? Math.max(2, Math.min(400, v)) : ''; });
+            if (t.matches('[data-prj-to]')) { if (t.value) GC().loadD3Proj?.().catch(() => {}); return edit(o => { o.projTo = t.value; if (!t.value) o.projMix = ''; else if (!Number.isFinite(numOf(o.projMix))) o.projMix = 50; }, i18n(t.value ? 'Projection d’arrivée choisie' : 'Plus de passage d’une projection à l’autre')); }
+            if (t.matches('[data-prj-mix]')) return edit(o => { const v = numOf(t.value); o.projMix = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : ''; });
+            if (t.matches('[data-prj-width]')) return edit(o => { const v = numOf(t.value); o.projWidth = Number.isFinite(v) ? Math.max(40, Math.min(3000, v)) : ''; });
         }, sig);
+        const ptMsg = m => { const x = el.querySelector('[data-prj-ptmsg]'); if (x) x.textContent = m; };
+        const takePt = async i => {
+            const inp = el.querySelector(`[data-prj-pt="${i}"]`); if (!inp || kiosk()) return;
+            const text = String(inp.value || '').trim().slice(0, 80); if (!text) return;
+            ptMsg(i18n('Je cherche ce lieu…'));
+            let hit = null; try { hit = await findPlace(api.spec(), text); } catch (_) { hit = null; }
+            if (!hit) { ptMsg(i18n('Lieu introuvable : écris par exemple « Tulle » ou « Tulle 45.27, 1.77 ».')); return; }
+            const name = String(hit[2] || text).slice(0, 80);
+            edit(o => { const P = ptsOf(o).slice(); while (P.length < i) P.push(null); P[i] = {lon: Math.round(hit[0] * 1e4) / 1e4, lat: Math.round(hit[1] * 1e4) / 1e4, name}; o.projPts = P; }, i18n('Lieu n° {n} : {place}', {n: String(i + 1), place: name}));
+        };
+        const famPts = async () => {
+            if (kiosk()) return; ptMsg(i18n('Je cherche les lieux de la famille…'));
+            let pair = null; try { pair = await famPair(); } catch (e) { ptMsg('⚠ ' + (e?.message || e)); return; }
+            if (!pair) { ptMsg(i18n('Pas assez de lieux placés dans la base pour choisir.')); return; }
+            edit(o => { const P = ptsOf(o).slice(); P[0] = pair[0]; P[1] = pair[1]; o.projPts = P.filter(Boolean); }, i18n('{a} ↔ {b}', {a: pair[0].name, b: pair[1].name}));
+        };
+        const routeOf = o => (Array.isArray(o.projRoute) ? o.projRoute : []).slice(0, 30);
+        const addStep = async () => {
+            const inp = el.querySelector('[data-prj-radd]'); if (!inp || kiosk()) return;
+            const text = String(inp.value || '').trim().slice(0, 80); if (!text) return;
+            ptMsg(i18n('Je cherche ce lieu…'));
+            let hit = null; try { hit = await findPlace(api.spec(), text); } catch (_) { hit = null; }
+            if (!hit) { ptMsg(i18n('Lieu introuvable : écris par exemple « Tulle » ou « Tulle 45.27, 1.77 ».')); return; }
+            const name = String(hit[2] || text).slice(0, 80);
+            if (routeOf(api.spec().o || {}).length >= 30) { ptMsg(i18n('30 étapes au plus.')); return; }
+            edit(o => { o.projRoute = routeOf(o).concat({lon: Math.round(hit[0] * 1e4) / 1e4, lat: Math.round(hit[1] * 1e4) / 1e4, name}); }, i18n('Étape ajoutée : {place}', {place: name}));
+        };
+        const lifePts = async () => {
+            if (kiosk()) return; ptMsg(i18n('Je cherche les lieux de la famille…'));
+            let L = null; try { L = await lifeRoute(); } catch (e) { ptMsg('⚠ ' + (e?.message || e)); return; }
+            if (!L) { ptMsg(i18n('Pas assez de lieux placés dans la vie de cette personne.')); return; }
+            edit(o => { o.projRoute = L.pts; }, i18n('Le trajet de {name}', {name: L.name || i18n('la personne de départ')}));
+        };
+        // ▶ Voir le passage : de 0 à 100 % en deux secondes environ ; avec « animations réduites » (réglage de l'appareil) : d'un coup
+        let playing = false;
+        const play = async () => {
+            if (kiosk() || playing) return; const s = api.spec(); s.o = s.o || {}; const before = s.o.projMix, msg = m => { const x = el.querySelector('[data-prj-playmsg]'); if (x) x.textContent = m; };
+            const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            playing = true;
+            try {
+                if (reduce) { s.o.projMix = 100; api.changed(); msg(i18n('Animations réduites sur cet appareil : le passage est montré d’un coup.')); }
+                else { for (let v = 0; v <= 100; v += 5) { api.spec().o.projMix = v; api.changed(); await new Promise(r => setTimeout(r, 90)); } }
+            } finally { playing = false; }
+            A()?.undoToast?.(i18n('Passage montré'), {undo: () => { const o = api.spec().o = api.spec().o || {}; if (before === undefined) delete o.projMix; else o.projMix = before; api.changed(); }});
+        };
+        el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-mix]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value} %`; } }, sig);
+        el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-width]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value} km`; } }, sig);
+        el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-tilt], [data-prj-zoom]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = t.matches('[data-prj-zoom]') ? `× ${t.value}` : `${t.value}°`; } }, sig);
         el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-rot]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value}°`; } }, sig);
-        el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('[data-prj-place]')) { e.preventDefault(); go(); } }, sig);
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('[data-prj-place]')) { e.preventDefault(); go(); } if (e.key === 'Enter' && e.target.matches?.('[data-prj-pt]')) { e.preventDefault(); takePt(Number(e.target.dataset.prjPt) || 0); } if (e.key === 'Enter' && e.target.matches?.('[data-prj-radd]')) { e.preventDefault(); addStep(); } }, sig);
         el.addEventListener('click', e => {
             if (e.target.closest?.('[data-prj-go]')) return go();
+            const pg = e.target.closest?.('[data-prj-ptgo]'); if (pg) return takePt(Number(pg.dataset.prjPtgo) || 0);
+            if (e.target.closest?.('[data-prj-fam]')) return famPts();
+            if (e.target.closest?.('[data-prj-play]')) return play();
+            if (e.target.closest?.('[data-prj-raddgo]')) return addStep();
+            if (e.target.closest?.('[data-prj-life]')) return lifePts();
+            if (e.target.closest?.('[data-prj-rclear]')) return edit(o => { delete o.projRoute; }, i18n('Trajet vidé'));
+            const rd = e.target.closest?.('[data-prj-rdel]'); if (rd) { const i = Number(rd.dataset.prjRdel); return edit(o => { const R = routeOf(o).slice(); R.splice(i, 1); o.projRoute = R.length ? R : ''; }, i18n('Étape retirée')); }
+            const sb = e.target.closest?.('[data-prj-south]'); if (sb && sb.closest('[data-prj]')) { const v = sb.dataset.prjSouth === '1'; return edit(o => { o.projSouth = v ? '1' : ''; }, i18n(v ? '⬇ Sud en haut' : '⬆ Nord en haut')); }
             if (e.target.closest?.('[data-prj-reset]')) return edit(o => { KEYS.forEach(k => delete o[k]); }, i18n('Projection remise en automatique'));
         }, sig);
     }

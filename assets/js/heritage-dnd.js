@@ -165,6 +165,8 @@
         fire(src, 'dragstart'); fire(sib, 'dragenter'); fire(sib, 'dragover'); fire(sib, 'drop'); fire(src, 'dragend');
         return !row.isConnected || [...row.parentElement.children].indexOf(row) !== before;
     }
+    /** ♿ la nouvelle place, lue par le lecteur d'écran (app-lecteurs-ecran.js) : « Déplacé : 3 sur 7 » */
+    const say = (i, n) => { if (i < 0 || !n) return; const T = window.LCNDA_I18N ? window.LCNDA_I18N.t : (x, v) => x.replace(/\{(\w+)\}/g, (m, k) => v[k]); window.LCNDA_EXT?.lecteurs?.announce?.(T('Déplacé : {n} sur {total}', {n: i + 1, total: n})); };
     document.addEventListener('keydown', async e => {
         if (!e.altKey || e.metaKey || e.ctrlKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
         const t = e.target; if (!(t instanceof Element) || t.closest('textarea, [contenteditable="true"], select, input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=button])')) return;
@@ -180,6 +182,7 @@
             await press(b, sig, from);
             const moved = sameList(sig, group.isConnected ? group : null)[from + dir];
             if (moved) { const f = moved.querySelector(focusSel) || moved.querySelector(GRIPS); f?.focus({preventScroll: false}); moved.classList.add('is-alt-moved'); setTimeout(() => moved.classList.remove('is-alt-moved'), 700); }
+            const now = sameList(sig, group.isConnected ? group : null); say(from + dir, now.length);
             return;
         }
         // 2. une ligne qui n'a que sa poignée ⠿ (glisser-déposer)
@@ -190,6 +193,7 @@
         if (dragOneStep(r2, grip, dir)) {
             const now = r2.isConnected ? r2 : (parent.isConnected ? parent.children[idx + dir] : null);
             now?.querySelector(GRIPS)?.focus();
+            const sibs = now?.parentElement ? [...now.parentElement.children].filter(x => sameKind(x, now)) : []; if (now) say(sibs.indexOf(now), sibs.length);
         }
     }, true);
 

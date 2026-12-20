@@ -529,6 +529,10 @@
             {icon: '🐾', label: 'Changer l’icône', run: async () => { const n = await A().askText({title: 'Icône de la page', message: 'Un émoji : 🐦 🦔 🐈 🐬 🐺…', value: p.icon || '🐾', okLabel: 'Enregistrer'}); if (n == null) return; p.icon = n.trim().slice(0, 8) || '🐾'; savePages(W.pages, W.defaultPage, 'Icône changée.'); }},
             {icon: '🐾', label: 'Espèce et site par défaut…', run: () => pageDialog(p)},
             '-',
+            // ♿ ranger sans glisser (aussi : Alt + ← / → sur l'onglet de la page)
+            {icon: '←', label: i18n('Déplacer vers la gauche'), disabled: W.pages.indexOf(p) <= 0, run: () => movePage(pageId, -1)},
+            {icon: '→', label: i18n('Déplacer vers la droite'), disabled: W.pages.indexOf(p) >= W.pages.length - 1, run: () => movePage(pageId, 1)},
+            '-',
             {icon: '⧉', label: 'Dupliquer la page', run: () => { const id = 'pg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); W.pages.splice(W.pages.indexOf(p) + 1, 0, {...clone(p), id, name: `${p.name} (copie)`.slice(0, 40), widgets: (p.widgets || []).map(w => ({...clone(w), id: `${w.type}-${Math.random().toString(36).slice(2, 10)}`}))}); savePages(W.pages, W.defaultPage, 'Page dupliquée.'); }},
             {icon: '⭐', label: 'Page affichée à l’ouverture', disabled: W.defaultPage === pageId, run: () => savePages(W.pages, pageId, `« ${p.name} » s’affichera à l’ouverture.`)},
             '-',
@@ -569,8 +573,17 @@
         UI().menuAt(document.querySelector(`[data-dashboard-widget="${CSS.escape(w.id)}"] [data-dash-widget-more]`) || document.body, others.map(p => ({icon: p.icon || '🐾', label: p.name, run: () => { p.widgets = [...(Array.isArray(p.widgets) ? p.widgets : []), A().dashboardNewWidget(w.type, {...clone(w), id: undefined})]; savePages(W.pages, W.defaultPage, i18n('Bloc copié vers « {name} ».', {name: p.name})); }})), {title: 'Copier vers la page…'});
         void box;
     }
+    /** une page d'un cran à gauche (-1) ou à droite (1), le focus et le lecteur d'écran suivent */
+    function movePage(id, dir) {
+        const W = pagesWork(), i = W.pages.findIndex(p => p.id === id), j = i + dir; if (i < 0 || j < 0 || j >= W.pages.length) return;
+        const [m] = W.pages.splice(i, 1); W.pages.splice(j, 0, m);
+        savePages(W.pages, W.defaultPage, 'Pages rangées.');
+        let n = 0; const back = () => { const b = document.querySelector(`.sv-pages [data-sv-page="${CSS.escape(id)}"]`); if (b && [...b.parentElement.querySelectorAll('[data-sv-page]')].indexOf(b) === j) { b.focus(); ext.lecteurs?.announce?.(i18n('Déplacé : {n} sur {total}', {n: j + 1, total: W.pages.length})); } else if (n++ < 30) setTimeout(back, 100); };
+        setTimeout(back, 50);
+    }
     function bindPageBar(ws) {
         const bar = ws.querySelector('.sv-pages'); if (!bar || RO()) return;
+        bar.addEventListener('keydown', e => { const b = e.target.closest?.('[data-sv-page]'); if (!b || !e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; e.preventDefault(); e.stopPropagation(); movePage(b.dataset.svPage, e.key === 'ArrowLeft' ? -1 : 1); });
         let from = null;
         bar.addEventListener('contextmenu', e => { const b = e.target.closest('[data-sv-page]'); if (!b) return; pageMenu(null, b.dataset.svPage, e); }); // K14 : UI.contextMenu
         bar.addEventListener('dragstart', e => { from = e.target.closest('[data-sv-page]')?.dataset.svPage || null; try { e.dataTransfer.setData('text/plain', 'p'); } catch (_) {} });

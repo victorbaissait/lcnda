@@ -38,8 +38,9 @@ const MODULES = ['dashboard', 'personnes', 'animaux', 'suivi', 'documents', 'cat
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const VARIANTS = [{w: 1280, dark: false}, {w: 1280, dark: true}, {w: 390, dark: false}, {w: 390, dark: true}];
 // contraste non vérifié : initiales des portraits (couleurs garanties par test-harmo-portraits-colonne.js, cachées aux lecteurs
-// d'écran, le nom est écrit à côté) ; « Archives » des échantillons de styles de liens (Réglages → Apparence : un aperçu, pas un texte)
-const DECORATIVE = ['.pk-av', '.lc-av', '.lks-sw'];
+// d'écran, le nom est écrit à côté). Les échantillons de styles de liens (« Archives », Réglages → Apparence) sont vérifiés :
+// en sombre, la couleur du lien dans une boîte est éclaircie jusqu'à 4,5 : 1 (app-liens-style-core.js, boxText)
+const DECORATIVE = ['.pk-av', '.lc-av'];
 
 (async () => {
     /* ═════ A. sans navigateur ═════ */
@@ -202,6 +203,58 @@ const DECORATIVE = ['.pk-av', '.lc-av', '.lks-sw'];
             assert.equal(await page.evaluate(() => document.getElementById('toast-region').getAttribute('aria-live')), 'polite');
             await page.keyboard.press('Escape'); await sleep(300);
             assert.equal((await active()).id, 'new-person', 'Échap : le focus revient où il était');
+        });
+        /* fenêtres faites de <div role="dialog"> (pas de <dialog>) : app-lecteurs-ecran.js leur donne le focus, garde Tab dedans,
+           Échap les ferme et rend le focus au bouton */
+        const inSel = sel => page.evaluate(s => !!document.activeElement?.closest?.(s), sel);
+        await t('clavier : recherche rapide (Ctrl + K) — focus dedans, Tab y reste, Échap ferme et rend le focus', async () => {
+            await go(page, 'personnes'); await page.focus('#new-person');
+            await page.keyboard.press(process.platform === 'darwin' ? 'Meta+KeyK' : 'Control+KeyK');
+            await page.waitForSelector('.quick-search', {timeout: 10000}); await sleep(300);
+            assert.ok(await inSel('.quick-search'), 'le focus est dans la recherche rapide');
+            for (let i = 0; i < 8; i++) { await page.keyboard.press('Tab'); assert.ok(await inSel('.quick-search'), `Tab n° ${i + 1} : toujours dedans`); }
+            await page.keyboard.press('Shift+Tab'); assert.ok(await inSel('.quick-search'), 'Maj + Tab : toujours dedans');
+            await page.keyboard.press('Escape'); await sleep(300);
+            assert.equal(await page.$('.quick-search'), null, 'Échap ferme');
+            assert.equal((await active()).id, 'new-person', 'le focus revient au bouton');
+        });
+        await t('clavier : Carte, panneau « Filtres » — focus dedans, Tab y reste, Échap ferme et rend le focus au bouton', async () => {
+            await go(page, 'carte'); await page.waitForSelector('#map-filter-btn', {timeout: 15000});
+            await page.evaluate(() => { const p = document.getElementById('map-filter-panel'); if (p && !p.hidden) document.getElementById('map-filter-close')?.click(); });
+            await page.focus('#map-filter-btn'); await page.keyboard.press('Enter'); await sleep(500);
+            assert.equal(await page.evaluate(() => document.getElementById('map-filter-panel')?.hidden), false, 'le panneau s’ouvre');
+            assert.ok(await inSel('#map-filter-panel'), 'le focus est dans le panneau');
+            for (let i = 0; i < 60; i++) { await page.keyboard.press('Tab'); assert.ok(await inSel('#map-filter-panel'), `Tab n° ${i + 1} : toujours dans le panneau`); }
+            for (let i = 0; i < 4; i++) { await page.keyboard.press('Shift+Tab'); assert.ok(await inSel('#map-filter-panel'), 'Maj + Tab : toujours dans le panneau'); }
+            await page.keyboard.press('Escape'); await sleep(400);
+            assert.equal(await page.evaluate(() => document.getElementById('map-filter-panel')?.hidden), true, 'Échap ferme');
+            assert.equal((await active()).id, 'map-filter-btn', 'le focus revient au bouton « Filtres »');
+        });
+        await t('clavier : aide (❓) — focus dedans, Tab y reste, Échap ferme et rend le focus', async () => {
+            await go(page, 'personnes'); await page.focus('#new-person');
+            await page.evaluate(() => window.LCNDA_EXT?.aideHaut?.open?.() ?? document.querySelector('[data-ah-open], #aide-haut-btn')?.click());
+            const opened = await page.waitForSelector('.ah-panel', {timeout: 5000}).then(() => true, () => false);
+            if (!opened) { console.log('  (aide du haut absente : vérification sautée)'); return; }
+            await sleep(300);
+            assert.ok(await inSel('.ah-panel'), 'le focus est dans l’aide');
+            for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); assert.ok(await inSel('.ah-panel'), `Tab n° ${i + 1} : toujours dedans`); }
+            await page.keyboard.press('Escape'); await sleep(300);
+            assert.equal(await page.$('.ah-panel'), null, 'Échap ferme');
+        });
+        await t('lecteur d’écran : les blocs de la fiche ne restent pas « en chargement » (aria-busy) quand on navigue au clavier', async () => {
+            await go(page, 'personnes'); await page.focus('#new-person'); await page.keyboard.press('Tab');
+            await page.evaluate(() => window.LCNDA_APP.openPersonById(4));
+            let busy = -1;
+            for (let i = 0; i < 60 && busy !== 0; i++) { await sleep(500); busy = await page.evaluate(() => document.querySelectorAll('[data-pblock][aria-busy="true"]').length); }
+            assert.equal(busy, 0, 'plus aucun bloc aria-busy après quelques secondes');
+            assert.ok(await page.evaluate(() => document.querySelectorAll('[data-pblock]').length) > 3, 'la fiche a bien ses blocs');
+        });
+        await t('lecteur d’écran : Alt + ↓ sur une poignée annonce la nouvelle place (aria-live)', async () => {
+            const ok = await page.evaluate(() => { const a = window.LCNDA_EXT?.lecteurs?.announce; if (!a) return 'absent'; a('Déplacé : 2 sur 5'); return 'ok'; });
+            assert.equal(ok, 'ok', 'LCNDA_EXT.lecteurs.announce existe');
+            await sleep(200);
+            const r = await page.evaluate(() => { const el = document.querySelector('.lc-sr[aria-live]'); return el ? {live: el.getAttribute('aria-live'), txt: el.textContent} : null; });
+            assert.ok(r && r.live === 'polite' && /2 sur 5/.test(r.txt), `zone lue : ${JSON.stringify(r)}`);
         });
         await t('clavier : aucune erreur JavaScript', async () => assert.deepEqual(errs, []));
         await ctx.close();

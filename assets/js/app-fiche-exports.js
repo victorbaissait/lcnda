@@ -31,6 +31,8 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const xe = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const num = v => Number(v) || 0;
+    /** ♿ le texte « alt » d'une image : la description écrite pour les lecteurs d'écran (app-access.js ; filtrée pour un invité), sinon son titre */
+    const altOf = x => String(G.LCNDA_EXT?.access?.mediaAlt?.(x?.id) || x?.title || '');
     const clean = v => String(v ?? '').replace(/\r\n?/g, '\n').trim();
 
     /* ─────────── vie privée ─────────── */
@@ -223,7 +225,7 @@
         const parts = [`<h1>${esc(m.name)}</h1>`, m.life ? `<p class="life">${esc(m.life)}</p>` : ''];
         const S = {
             identity: () => { if (m.facts.length) parts.push(`<h2>${esc(T('Identité'))}</h2><dl>${m.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`); },
-            photo: () => { if (!m.photo) return; const h = !noImg && mediaHref ? mediaHref(m.photo) : ''; parts.push(`<h2>${esc(T('Photo'))}</h2><figure class="photo">${h ? `<img src="${esc(h)}" alt="${esc(m.photo.title)}"${xhtml ? '/' : ''}>` : ''}<figcaption>${esc(m.photo.title)}</figcaption></figure>`); },
+            photo: () => { if (!m.photo) return; const h = !noImg && mediaHref ? mediaHref(m.photo) : ''; parts.push(`<h2>${esc(T('Photo'))}</h2><figure class="photo">${h ? `<img src="${esc(h)}" alt="${esc(altOf(m.photo))}"${xhtml ? '/' : ''}>` : ''}<figcaption>${esc(m.photo.title)}</figcaption></figure>`); },
             bio: () => { if (m.bio) parts.push(`<h2>${esc(T('Biographie'))}</h2>${para(m.bio)}`); },
             events: () => { if (m.events.length) parts.push(`<h2>${esc(T('Événements'))}</h2><table><thead><tr><th>${esc(T('Événement'))}</th><th>${esc(T('Date'))}</th><th>${esc(T('Lieu'))}</th><th>${esc(T('Précisions'))}</th></tr></thead><tbody>${m.events.map(e => `<tr><td>${esc(e.type)}</td><td>${esc(e.date)}</td><td>${esc(e.place)}</td><td>${esc([e.with ? T('avec {x}', {x: e.with}) : '', e.description].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table>`); },
             chronology: () => { if (m.chronology?.length) parts.push(`<h2>${esc(T('Chronologie'))}</h2>${list(m.chronology, c => `<b>${c.year}</b> — ${esc(c.type)}${c.place ? ` — ${esc(c.place)}` : ''}${c.age != null ? ` <small>(${esc(T('{n} ans', {n: String(c.age)}))})</small>` : ''}`)}`); },
@@ -240,7 +242,7 @@
             },
             notes: () => { if (m.notes.length) parts.push(`<h2>${esc(T('Notes'))}</h2>${m.notes.map(n => `${n.title ? `<h3>${esc(n.title)}</h3>` : ''}${para(n.body)}`).join('')}`); },
             sources: () => { if (m.sources.length) parts.push(`<h2>${esc(T('Sources'))}</h2><ol>${m.sources.map(s => `<li>${citation(s, esc).replace(/\*\*(.+?)\*\*/, '<b>$1</b>')}${s.note ? `${br}<small>${esc(s.note)}</small>` : ''}</li>`).join('')}</ol>`); },
-            media: () => { if (m.media.length) parts.push(`<h2>${esc(T('Médias'))}</h2>${mediaHref && !noImg ? `<div class="media">${m.media.map(x => { const h = mediaHref(x); return `<figure>${h && x.type === 'image' ? `<img src="${esc(h)}" alt="${esc(x.title)}"${xhtml ? '/' : ''}>` : h ? `<a href="${esc(h)}">📄 ${esc(x.title)}</a>` : ''}<figcaption>${esc(x.title)}${x.date ? ` (${esc(x.date)})` : ''}</figcaption></figure>`; }).join('')}</div>` : list(m.media, x => `${esc(x.title)}${x.date ? ` <small>(${esc(x.date)})</small>` : ''}`)}`); },
+            media: () => { if (m.media.length) parts.push(`<h2>${esc(T('Médias'))}</h2>${mediaHref && !noImg ? `<div class="media">${m.media.map(x => { const h = mediaHref(x); return `<figure>${h && x.type === 'image' ? `<img src="${esc(h)}" alt="${esc(altOf(x))}"${xhtml ? '/' : ''}>` : h ? `<a href="${esc(h)}">📄 ${esc(x.title)}</a>` : ''}<figcaption>${esc(x.title)}${x.date ? ` (${esc(x.date)})` : ''}</figcaption></figure>`; }).join('')}</div>` : list(m.media, x => `${esc(x.title)}${x.date ? ` <small>(${esc(x.date)})</small>` : ''}`)}`); },
             census: () => { if (m.census?.length) parts.push(`<h2>${esc(T('Recensements'))}</h2><table><thead><tr><th>${esc(T('Année'))}</th><th>${esc(T('Lieu'))}</th><th>${esc(T('Âge'))}</th><th>${esc(T('Profession'))}</th></tr></thead><tbody>${m.census.map(c => `<tr><td>${esc(c.year || '')}</td><td>${esc(c.place)}</td><td>${esc(c.age)}</td><td>${esc([c.occupation, c.position].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table>`); },
             investigations: () => { if (m.investigations?.length) parts.push(`<h2>${esc(T('Enquêtes liées'))}</h2>${list(m.investigations, i => `<b>${esc(i.title)}</b>${i.status ? ` <small>(${esc(T(STATUS_INV[i.status] || i.status))})</small>` : ''}${i.question ? `${br}${esc(i.question)}` : ''}`)}`); },
         };

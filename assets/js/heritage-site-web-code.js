@@ -504,7 +504,10 @@
             const w = v.slice(s, e2); let i = v.indexOf(w, e2); if (i < 0) i = v.indexOf(w); if (i >= 0) { api.reveal(i, i + w.length); say(i <= s ? i18n('Retour au début.') : ''); } };
         const say = t => { if (!t) return; posEl.dataset.msg = t; status(); clearTimeout(say.t); say.t = setTimeout(() => { delete posEl.dataset.msg; status(); }, 1800); };
         let keysOff = null;
-        const showKeys = () => { const h = `<div class="swc-keys" role="dialog" aria-label="Raccourcis du code"><b>⌨ Raccourcis</b><dl>${KEYS_HELP.map(([k, l]) => `<dt>${esc(k)}</dt><dd>${esc(i18n(l))}</dd>`).join('')}</dl><small>${i18n('Sur PC et Linux : Ctrl au lieu de ⌘, Alt au lieu de ⌥.')}</small></div>`; const old = el.querySelector('.swc-keys'); if (old) { old.remove(); keysOff?.(); return; } el.insertAdjacentHTML('beforeend', h);
+        const showKeys = () => { const h = `<div class="swc-keys" role="dialog" aria-label="Raccourcis du code"><b>⌨ Raccourcis</b><dl>${KEYS_HELP.map(([k, l]) => `<dt>${esc(k)}</dt><dd>${esc(i18n(l))}</dd>`).join('')}</dl><small>${i18n('Sur PC et Linux : Ctrl au lieu de ⌘, Alt au lieu de ⌥.')}</small></div>`; const old = el.querySelector('.swc-keys'); if (old) { old.remove(); keysOff?.(); return; } const back = document.activeElement; el.insertAdjacentHTML('beforeend', h);
+            // ♿ au clavier : le focus dans la liste, Échap la ferme et rend le focus (au bouton ⌨ ou au code)
+            const pn = el.querySelector('.swc-keys'); pn.tabIndex = -1; pn.focus({preventScroll: true});
+            pn.addEventListener('keydown', ev => { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopPropagation(); showKeys(); (back?.isConnected ? back : ta).focus({preventScroll: true}); });
             // un clic ailleurs ferme : écouté tout de suite (on est dans le clic qui l'ouvre, son « pointerdown » est passé), sinon un clic rapide, sur une machine chargée, ne fermait rien
             const off = ev => { if (ev.target.closest?.('.swc-keys, [data-swc-act="keys"]')) return; /* le bouton ⌨ lui-même : son clic referme */ el.querySelector('.swc-keys')?.remove(); keysOff(); };
             keysOff = () => { document.removeEventListener('pointerdown', off, true); keysOff = null; };
@@ -826,7 +829,7 @@
     }
 
     /* ═════ CodeMirror 6 (assets/vendor/codemirror, MIT) : chargé quand l'éditeur de code se montre ; s'il ne se charge pas, l'éditeur ci-dessus reste ═════ */
-    const CM_FILES = ['assets/vendor/codemirror/codemirror.min.js?v=1', 'assets/js/heritage-site-web-cm.js?v=1'];
+    const CM_FILES = ['assets/vendor/codemirror/codemirror.min.js?v=1', 'assets/js/heritage-site-web-cm.js?v=2'];
     let cmLoad = null;
     function loadCM() {
         if (root.LCNDA_CM && root.LCNDA_EXT?.siteCodeCM) return Promise.resolve(true);

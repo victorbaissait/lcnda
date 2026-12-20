@@ -1,0 +1,157 @@
+<title>Infos de la barre du haut</title>
+<meta name="claude:search" content="Maquette d'une application de généalogie : le petit bloc d'infos de la barre du haut (nombre de personnes, d'animaux, date et heure) devient réglable : quoi montrer, comment, où le placer, et seulement en plein écran si on veut. Aperçu vivant de la barre, cadres noirs carrés, ombre bleue.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#14161c);--card:light-dark(#fff,#1d2029);--ink:light-dark(#111,#eef0f5);--mute:light-dark(#5b616c,#a8afbd);--line:light-dark(#111,#000);--sh:light-dark(#2c66c9,#3a77e0);--blue:light-dark(#2c66c9,#7aa5f5);--ok:light-dark(#17703a,#6fd394);--ko:light-dark(#b3261e,#ff8f86);--dot:#3a9b6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05;margin:0 0 10px}
+h2{font-size:21px;margin:0 0 8px}h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}.mute{color:var(--mute)}.small{font-size:13.5px}
+.where{font-size:13px;color:var(--mute);margin-bottom:6px}
+.card{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:16px}
+/* la barre */
+.bar{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap;margin-top:14px}
+.bar .tit{font-weight:800;font-size:17px;margin-right:auto}
+.tb{width:44px;height:44px;border:2px solid var(--line);display:grid;place-items:center;font-size:18px;background:var(--card)}
+.info{display:flex;align-items:center;gap:8px;color:var(--mute);line-height:1.2;font-size:15px}
+.info .lines{display:flex;flex-direction:column}
+.info.one .lines{flex-direction:row;gap:10px}
+.info.one .lines>span+span::before{content:"·";margin-right:10px}
+.info .grp{display:block;white-space:nowrap}
+.info .grp i{font-style:normal}
+.info .grp i+i::before{content:" · "}
+.info .time{margin-top:2px}
+.info .dot{width:12px;height:12px;border-radius:50%;background:var(--dot);border:2px solid var(--line);flex:none}
+.info b{color:var(--ink);font-weight:700}
+.info.big{font-size:18px}.info.small{font-size:13px}
+.info.boxed{border:2px solid var(--line);padding:6px 10px;box-shadow:3px 3px 0 var(--sh);background:var(--bg)}
+.full{position:relative;background:#0e1320;border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh);height:230px;margin-top:16px;overflow:hidden}
+.full .tree{position:absolute;inset:0;display:grid;place-items:center;color:#8fa0c4;font-size:14px}
+.full .float{position:absolute;color:#fff}
+.full .info{color:#dfe6f5}.full .info b{color:#fff}
+/* réglages */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:20px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1.5px solid light-dark(#dde2ea,#2c3140)}
+.opt:last-child{border-bottom:0}
+.opt input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.opt label{flex:1}.opt .pc{display:block;font-size:13px;color:var(--mute)}
+.pc b.ok{color:var(--ok)}.pc b.ko{color:var(--ko)}
+.grip{font-size:18px;color:var(--mute);cursor:grab;width:22px;text-align:center}
+.arr{display:flex;gap:4px}.arr button{width:34px;height:34px;min-height:34px;padding:0;box-shadow:none}
+select{font:inherit;font-size:16px;min-height:40px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px;max-width:100%}
+button{font:inherit;font-size:15px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;min-height:44px;cursor:pointer;box-shadow:3px 3px 0 var(--sh)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);box-shadow:3px 3px 0 var(--sh)}
+.seg button{border:0;box-shadow:none;border-right:2px solid var(--line);min-height:40px}.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+details.adv{margin-top:14px;border-top:2px dashed var(--line);padding-top:10px}
+details.adv summary{cursor:pointer;font-weight:700;min-height:36px}
+.advg{display:grid;gap:12px;margin-top:8px}
+.advg label{display:flex;flex-direction:column;gap:4px;font-size:14.5px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+fieldset.lay{border:0;padding:0;margin:12px 0 4px;display:grid;gap:8px}
+fieldset.lay legend{padding:0;margin-bottom:6px}
+.lay-o{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--card)}
+.lay-o:has(input:checked){box-shadow:3px 3px 0 var(--sh);outline:2px solid var(--blue);outline-offset:-4px}
+.lay-o input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.lay-o .pc{display:block;font-size:13px;color:var(--mute)}
+.tag{font-size:11.5px;border:1.5px solid var(--line);padding:0 5px;margin-left:4px;font-weight:600}
+.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+</style>
+
+<section class="band"><div class="wrap">
+<div class="where">Réglages → Navigation → Barre du haut (la page « Ordre et visibilité des boutons », qui existe déjà)</div>
+<h1>L'heure et la date dans la barre du haut</h1>
+<p>Le petit bloc « 3 861 personnes · 4 animaux » devient réglable : tu choisis ce qu'il montre, comment, et où il se place dans la barre. Il peut aussi rester visible en plein écran, pour ne pas perdre la notion du temps.</p>
+
+<div class="bar" id="bar" aria-label="Aperçu de la barre du haut"></div>
+<p class="note">Aperçu vivant : il change quand tu touches aux réglages ci-dessous. Exemples fictifs.</p>
+
+<div class="two">
+<div class="card">
+<h2>Ce qui s'affiche</h2>
+<p class="small mute">Coche, puis range avec ⠿ ou ↑ ↓. Simple d'abord.</p>
+<div id="items"></div>
+<fieldset class="lay"><legend class="small">Disposition</legend>
+<label class="lay-o"><input type="radio" name="lay" value="two" checked><span><b>Nombres, puis heure</b> <span class="tag">conseillé</span><span class="pc"><b class="ok">✓</b> lisible d'un coup d'œil · <b class="ko">✗</b> deux lignes de haut</span></span></label>
+<label class="lay-o"><input type="radio" name="lay" value="one"><span><b>Tout sur une ligne</b><span class="pc"><b class="ok">✓</b> très fin · <b class="ko">✗</b> long, peut manquer de place</span></span></label>
+<label class="lay-o"><input type="radio" name="lay" value="each"><span><b>Une chose par ligne</b><span class="pc"><b class="ok">✓</b> chaque chose bien séparée · <b class="ko">✗</b> haut et chargé</span></span></label>
+</fieldset>
+<div class="row"><span class="small">Place dans la barre :</span>
+<select id="place" aria-label="Place dans la barre"><option value="end">Tout à droite (comme aujourd'hui)</option><option value="start">Avant les boutons</option><option value="title">Juste après le titre</option></select></div>
+<p class="note">La place se règle aussi dans la liste des boutons : le bloc y apparaît comme une ligne « 🕘 Infos (heure, nombre de personnes) », qu'on monte ou descend comme les autres.</p>
+</div>
+
+<div class="card">
+<h2>Comment</h2>
+<div class="row"><span class="small">Heure :</span>
+<div class="seg" role="group" aria-label="Format de l'heure"><button data-h="24" aria-pressed="true">14:05</button><button data-h="12" aria-pressed="false">2:05 PM</button></div></div>
+<div class="row"><span class="small">Date :</span>
+<select id="dfmt" aria-label="Format de la date"><option value="short">dim. 20 déc.</option><option value="long">dimanche 20 décembre 2026</option><option value="num">20/12/2026</option><option value="nd">Comme mon réglage des dates</option></select></div>
+<details class="adv"><summary>⚙️ Réglages avancés ▸</summary>
+<div class="advg">
+ <div class="opt"><input type="checkbox" id="sec"><label for="sec">Les secondes<span class="pc"><b class="ok">✓</b> précis · <b class="ko">✗</b> ça bouge sans arrêt</span></label></div>
+ <div class="opt"><input type="checkbox" id="dot" checked><label for="dot">La pastille verte (base ouverte)<span class="pc"><b class="ok">✓</b> rassurante · <b class="ko">✗</b> un point de plus</span></label></div>
+ <div class="opt"><input type="checkbox" id="box"><label for="box">Dans un cadre<span class="pc"><b class="ok">✓</b> se repère d'un coup d'œil · <b class="ko">✗</b> plus voyant</span></label></div>
+ <label>Taille <select id="size"><option value="">Normale</option><option value="small">Petite</option><option value="big">Grande</option></select></label>
+ <label>Couleur du texte <select><option>Comme le thème</option><option>Choisir… (sélecteur de couleur de l'app)</option></select></label>
+ <label>En plein écran <select id="fs"><option value="keep">Garder le bloc (dans un coin)</option><option value="time">Garder seulement l'heure</option><option value="hide">Cacher</option></select></label>
+ <label>Coin en plein écran <select id="corner"><option value="tr">En haut à droite</option><option value="tl">En haut à gauche</option><option value="br">En bas à droite</option><option value="bl">En bas à gauche</option></select></label>
+ <label>Au clic sur l'heure <select><option>Rien</option><option>Ouvrir 🕰 Heures du monde</option><option>Ouvrir l'agenda du jour</option></select></label>
+</div>
+<p class="note">L'heure vient de l'ordinateur, rien ne part sur Internet. En mode consultation, la famille voit le bloc tel que tu l'as réglé.</p>
+</details>
+</div>
+</div>
+
+<h2 style="margin-top:26px">En plein écran</h2>
+<p class="small mute">L'arbre prend tout l'écran ; le bloc reste dans le coin choisi, discret.</p>
+<div class="full" id="full"><div class="tree">🌳 L'arbre en plein écran</div><div class="float" id="float"></div></div>
+<div class="row" style="margin-top:20px"><button>↺ Remettre comme au départ</button><button>↶ Annuler</button></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap card">
+<h3>En résumé</h3>
+<div class="sum">
+<p class="small">🕘 <b>Heure et date</b> en plus du nombre de personnes et d'animaux, chacun montré ou caché.</p>
+<p class="small">↕ <b>L'ordre et la place</b> se choisissent, dans la liste des boutons qui existe déjà.</p>
+<p class="small">🖥 <b>Plein écran</b> : garder le bloc, seulement l'heure, ou rien.</p>
+<p class="small">❓ Expliqué dans la FAQ. Caché ou montré au départ : comme aujourd'hui, seulement les nombres.</p>
+</div></div></section>
+
+<script>{
+const IT=[['pers','👤 Nombre de personnes','toujours à jour','une ligne de plus',true],['anim','🐾 Nombre d’animaux','seulement s’il y en a','',true],['heure','🕘 L’heure','on ne perd pas la notion du temps','prend un peu de place',false],['date','📅 La date','utile en plein écran','redit ce que l’ordinateur affiche',false],['gen','🌳 Le nom de la généalogie','on sait laquelle est ouverte','utile seulement avec plusieurs',false],['jour','🎂 Les anniversaires du jour','un petit rappel','seulement s’il y en a',false]];
+const st={on:Object.fromEntries(IT.map(i=>[i[0],i[4]])),order:IT.map(i=>i[0]),lay:'two',h:'24',dfmt:'short',sec:false,dot:true,box:false,size:'',place:'end',fs:'keep',corner:'tr'};
+st.on.heure=true;st.on.date=true;
+const $=s=>document.querySelector(s);
+const now=()=>new Date(2026,11,20,14,5,32);
+const pad=n=>String(n).padStart(2,'0');
+function tTxt(){const d=now();let h=d.getHours(),s=st.sec?':'+pad(d.getSeconds()):'';if(st.h==='12'){const ap=h<12?'AM':'PM';h=h%12||12;return `${h}:${pad(d.getMinutes())}${s} ${ap}`}return `${pad(h)}:${pad(d.getMinutes())}${s}`}
+function dTxt(){const d=now();if(st.dfmt==='num'||st.dfmt==='nd')return '20/12/2026';if(st.dfmt==='long')return 'dimanche 20 décembre 2026';return 'dim. 20 déc.'}
+const VAL={pers:()=>'<b>3 861</b> personnes',anim:()=>'<b>4</b> animaux',heure:()=>`<b>${tTxt()}</b>`,date:()=>dTxt(),gen:()=>'Famille MAZAUD',jour:()=>'🎂 Marie DURAND, 93 ans'};
+function info(only){const keys=only?['heure']:st.order.filter(k=>st.on[k]);if(!keys.length)return '';
+ let inner;
+ if(st.lay==='two'&&!only){const T=['heure','date'],a=keys.filter(k=>!T.includes(k)),b=keys.filter(k=>T.includes(k));inner=[a,b].filter(g=>g.length).map((g,i)=>`<span class="grp${i&&a.length?' time':''}">${g.map(k=>`<i>${VAL[k]()}</i>`).join('')}</span>`).join('')}
+ else inner=keys.map(k=>`<span>${VAL[k]()}</span>`).join('');
+ return `<div class="info ${st.lay==='one'?'one':''} ${st.size} ${st.box?'boxed':''}">${st.dot&&!only?'<span class="dot" aria-hidden="true"></span>':''}<span class="lines">${inner}</span></div>`}
+function paint(){
+ const btns=['◫','⧉','⚇','🤖','📝','?'].map(b=>`<span class="tb" aria-hidden="true">${b}</span>`).join('');
+ const inf=info(false);
+ $('#bar').innerHTML=st.place==='title'?`<span class="tit" style="margin-right:0">Personnes</span>${inf}<span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap">${btns}</span>`:st.place==='start'?`<span class="tit">Personnes</span>${inf}${btns}`:`<span class="tit">Personnes</span>${btns}${inf}`;
+ const f=$('#float');const pos={tr:'top:12px;right:14px',tl:'top:12px;left:14px',br:'bottom:12px;right:14px',bl:'bottom:12px;left:14px'}[st.corner];
+ f.style.cssText=pos;f.innerHTML=st.fs==='hide'?'':info(st.fs==='time');
+ $('#items').innerHTML=st.order.map((k,i)=>{const it=IT.find(x=>x[0]===k);return `<div class="opt"><span class="grip" aria-hidden="true">⠿</span><input type="checkbox" id="c-${k}" data-k="${k}" ${st.on[k]?'checked':''}><label for="c-${k}">${it[1]}<span class="pc"><b class="ok">✓</b> ${it[2]}${it[3]?` · <b class="ko">✗</b> ${it[3]}`:''}</span></label><span class="arr"><button data-up="${i}" aria-label="Monter ${it[1]}" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Descendre ${it[1]}" ${i<st.order.length-1?'':'disabled'}>↓</button></span></div>`}).join('');
+}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.up){const i=+t.dataset.up;[st.order[i-1],st.order[i]]=[st.order[i],st.order[i-1]];paint();$(`[data-up="${i-1}"]`)?.focus()}
+ else if(t.dataset.dn){const i=+t.dataset.dn;[st.order[i+1],st.order[i]]=[st.order[i],st.order[i+1]];paint();$(`[data-dn="${i+1}"]`)?.focus()}
+ else if(t.dataset.lay||t.dataset.h){const g=t.parentElement;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));if(t.dataset.lay)st.lay=t.dataset.lay;else st.h=t.dataset.h;paint()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='lay')st.lay=t.value;else if(t.dataset.k)st.on[t.dataset.k]=t.checked;else if(t.id==='dfmt')st.dfmt=t.value;else if(t.id==='sec')st.sec=t.checked;else if(t.id==='dot')st.dot=t.checked;else if(t.id==='box')st.box=t.checked;else if(t.id==='size')st.size=t.value;else if(t.id==='place')st.place=t.value;else if(t.id==='fs')st.fs=t.value;else if(t.id==='corner')st.corner=t.value;paint()});
+paint();
+}</script>

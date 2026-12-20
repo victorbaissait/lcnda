@@ -37,6 +37,9 @@ const sb = {window: {}, console, setTimeout, clearTimeout, performance, Intl, Ma
 sb.window.LCNDA_APP = {mapTileUrl: (k, z, x, y) => `tile/${k}/${z}/${x}/${y}.png`};
 vm.createContext(sb);
 for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-diagram-fond-carte.js']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js', f), 'utf8'), sb, {filename: f});
+// ✨ les projections surprenantes : d3-geo (assets/vendor/d3-geo) et le pont, chargés comme le ferait l'app à la demande
+for (const f of ['internmap', 'd3-array', 'd3-geo', 'd3-geo-projection', 'd3-geo-polygon']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/vendor/d3-geo', f + '.min.js'), 'utf8'), sb, {filename: f});
+sb.window.d3 = sb.d3; vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js/heritage-projections-surprenantes.js'), 'utf8'), sb, {filename: 'heritage-projections-surprenantes.js'});
 const ext = sb.window.LCNDA_EXT, GC = ext.diagramCartes, F = ext.diagramFondCarte, R = ext.diagramRender;
 const RAD = Math.PI / 180, WORLD_V = [-180, -60, 180, 85], EU_V = [-10, 35, 30, 70];
 const KEYS = GC.PROJS.map(p => p[0]);
@@ -72,12 +75,12 @@ const pathsIn = svg => [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map(m => m[
 const subpaths = d => d.split(/(?=M)/).map(sp => [...sp.matchAll(/(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g)].map(m => [Number(m[1]), Number(m[2])]));
 
 const sandbox = async () => {
-    await t(`la liste : ${KEYS.length} projections en 4 groupes, chacune avec son explication ; les anciennes clés restent`, () => {
+    await t(`la liste : ${KEYS.length} projections en 5 groupes, chacune avec son explication ; les anciennes clés restent`, () => {
         assert.ok(KEYS.length >= 30, KEYS.length); assert.equal(new Set(KEYS).size, KEYS.length);
         for (const k of ['equalearth', 'robinson', 'laea', 'lambert', 'mercator', 'naturalearth', 'winkel3', 'mollweide', 'hammer', 'aitoff', 'eckert4', 'eckert6', 'kavrayskiy7', 'wagner6', 'sinusoidal', 'equirect', 'miller', 'gallpeters', 'vandergrinten', 'patterson', 'lambert93', 'albers', 'conic', 'tmerc', 'polyconic', 'ortho', 'stereo', 'azeq', 'gnomonic', 'perspective', 'cassini', 'bonne']) assert.ok(KEYS.includes(k), k);
-        assert.equal(GC.PROJ_GROUPS.length, 4);
-        GC.PROJS.forEach(([k, name, g, hint]) => { assert.ok(name && hint.length > 30, k); assert.ok(g >= 0 && g < 4, k); assert.doesNotMatch(hint, /[<>]/, k); });
-        const menu = GC.projChoices(); assert.equal(menu.length, 5, 'Automatique + 4 groupes'); assert.equal(menu[0][1][0][0], '');
+        assert.equal(GC.PROJ_GROUPS.length, 5, 'Monde, Pays et régions, Globe et vues, Historiques, ✨ Surprenantes');
+        GC.PROJS.forEach(([k, name, g, hint]) => { assert.ok(name && hint.length > 30, k); assert.ok(g >= 0 && g < 5, k); assert.doesNotMatch(hint, /[<>]/, k); });
+        const menu = GC.projChoices(); assert.equal(menu.length, 6, 'Automatique + 5 groupes'); assert.equal(menu[0][1][0][0], '');
         assert.equal(menu.slice(1).reduce((a, g) => a + g[1].length, 0), KEYS.length);
     });
     await t('aller et retour : chaque projection, écart < 1e-6 radian sur toute une grille', () => {

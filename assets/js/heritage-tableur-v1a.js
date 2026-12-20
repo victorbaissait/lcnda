@@ -71,7 +71,7 @@
     ext.sheetCellExtra = (v, w, h, ed, r, c) => {
         const S = X(); let out = null;
         if (S.SLink && v instanceof S.SLink) out = {html: `<span class="xl-link" title="${esc(v.url)}">${esc(v.label)}</span><button type="button" class="xl-link-go" data-xl-go="${esc(v.url)}" title="${esc(i18n('Ouvrir le lien'))}" aria-label="${esc(i18n('Ouvrir le lien'))}">↗</button>`, txt: '', cls: 'has-link'};
-        else if (S.SImage && v instanceof S.SImage) out = {html: `<img class="xl-img" src="${esc(v.src)}" alt="${esc(v.alt)}" style="object-fit:${v.fit === 'cover' ? 'cover' : v.fit === 'fill' ? 'fill' : 'contain'}" loading="lazy" draggable="false">`, txt: '', cls: 'has-img'};
+        else if (S.SImage && v instanceof S.SImage) out = {html: `<img class="xl-img" src="${esc(v.src)}" alt="${esc(v.alt || window.LCNDA_EXT?.access?.altForSrc?.(v.src) || '')}" style="object-fit:${v.fit === 'cover' ? 'cover' : v.fit === 'fill' ? 'fill' : 'contain'}" loading="lazy" draggable="false">`, txt: '', cls: 'has-img'};
         const sh = ed?.S?.(); if (sh?.protect?.on) { const free = isOpen(sh, r, c); out = out ? {...out, cls: `${out.cls} ${free ? 'xl-free' : 'xl-locked'}`} : {cls: free ? 'xl-free' : 'xl-locked'}; }
         return out;
     };

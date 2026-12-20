@@ -1404,6 +1404,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-vector-map-palette',
         'genealogie-lot-n', 'genealogie-lot-n2', // 🏛 Archives et mémoire, 📊 Chiffres d’époque : sujets affichés (app-lot-n-archives.js, app-lot-n2-chiffres.js)
         'genealogie-ouc-ukus', 'genealogie-sources-ouvertes-27-sites', // 🇬🇧🇺🇸 Où chercher ? ; 🔗 adresses des sites (sources ouvertes)
+        'genealogie-carte-fleuves', // 🌊 Fleuves et bassins : les derniers choix d’allure (heritage-diagram-fleuves.js)
         'genealogie-carte-couleurs', 'genealogie-recherche-icones', 'genealogie-recherche-boutons', // 🎨 couleurs des cartes ; 🔎 icônes et boutons de la Recherche
         'genealogie-arbre-dit', // 🌳 Ce que dit l’arbre (app-lot-o-arbre.js)
         'genealogie-carte-plus', 'genealogie-map-options', // 🗺 Carte : calques, couleurs, rayon, petites cartes, voyage (heritage-carte-ajouts.js) ; options d’Affichage (app-carte.js)

@@ -167,6 +167,9 @@
         const move = (id, k) => {
             if (!canWrite(c)) return; const col = V.byId(kb.colId), it = V.byId(id); if (!col || !it) return;
             const snap = snapPos([it, col]); moveTo(c, col, it, k); V.render(); V.commit(); paint();
+            // ♿ le focus reste sur la carte déplacée (sa flèche ← ou →), le lecteur d'écran dit sa nouvelle colonne
+            const li = el.querySelector(`[data-bv4-id="${CSS.escape(String(id))}"]`); (li?.querySelector('[data-bv4-kbmove]') || li?.querySelector('[data-bv4-kbsee]'))?.focus();
+            ext.lecteurs?.announce?.(i18n('« {t} » → {c}', {t: labelOf(c, it), c: colsOf(col)[k]}));
             A().undoToast?.(i18n('« {t} » → {c}', {t: labelOf(c, it), c: colsOf(col)[k]}), {undo: () => { if (cur() === c) { restorePos(c, snap); kb?.paint(); } }});
         };
         el.addEventListener('click', e => {

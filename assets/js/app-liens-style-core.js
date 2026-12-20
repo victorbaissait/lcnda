@@ -120,6 +120,17 @@
     const fgDark = h => { let t = 0, out = h; while (lum(out) < .3 && t < 1) { t += .1; out = mix(h, '#ffffff', t); } return out; };
     /** un fond en thème sombre : un clair devient sombre (la teinte reste) */
     const bgDark = h => (lum(h) > .2 ? mix(h, '#242424', .78) : h);
+    /** ♿ un texte posé sur un fond (thème sombre) : éclairci, même teinte, jusqu'à 4,5:1 au moins (WCAG AA) */
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+    const fgOn = (h, bg) => { let t = 0, out = h; while (ratio(out, bg) < 4.6 && t < 1) { t += .05; out = mix(h, '#ffffff', t); } return out; };
+    /** ♿ un cadre à fond (pastille, bouton, étiquette, autocollant…) : en sombre, le lien éclairci pour se lire sur le fond assombri */
+    function boxText(ctx, bgLight) {
+        const bgD = bgDark(bgLight), c = ctx.hexC || '#2f5bea', d = fgOn(fgDark(c), bgD);
+        let r = '';
+        ctx.dark.forEach(x => { r += rule(`${x} ${ctx.sel}`, `color:${d}`); if (ctx.hexH) r += rule(`${x} ${ctx.hov}`, `color:${fgOn(fgDark(ctx.hexH), bgD)}`); });
+        (ctx.light || []).forEach(l => { r += rule(`${l} ${ctx.sel}`, `color:${c}`); if (ctx.hexH) r += rule(`${l} ${ctx.hov}`, `color:${ctx.hexH}`); });
+        return r;
+    }
     function Pal(prefix) {
         const L = [], D = []; let n = 0;
         const add = (h, dark, nm) => { const v = `--${prefix}${nm ?? n++}`; L.push(`${v}:${h}`); D.push(`${v}:${dark}`); return `var(${v})`; };
@@ -200,7 +211,7 @@
         if (b.p) r += `padding:0 ${b.p}px;`; if (b.r) r += `border-radius:${b.r}px;`; if (b.rot) r += 'display:inline-block;transform:rotate(-1.5deg);';
         if (b.hl) r += `background-image:linear-gradient(transparent 55%,${P.bg(b.hl)} 55%);`;
         if (b.inv) h = `background:${ctx.hexC ? ctx.c : 'var(--ink, #111)'};color:var(--white, #fff)`;
-        return rule(ctx.sel, r) + rule(ctx.hov, h);
+        return rule(ctx.sel, r) + rule(ctx.hov, h) + (b.bg ? boxText(ctx, b.bg) : '');
     }
     function custBx(c, ctx) {
         c = cleanBx(c); if (!c) return '';
@@ -213,14 +224,14 @@
         if (c.hov === 'inv') h = `background:${bc};color:${bg || 'var(--white, #fff)'}`;
         if (c.hov === 'lift') h = `transform:translate(-2px,-2px);box-shadow:${c.sx + 2}px ${c.sy + 2}px 0 ${sc};display:inline-block`;
         if (c.hov === 'fill') h = `background-color:${P.bg(c.sc)}`;
-        return rule(ctx.sel, r) + rule(ctx.hov, h);
+        return rule(ctx.sel, r) + rule(ctx.hov, h) + (bg && c.hov !== 'inv' ? boxText(ctx, c.bg) : '');
     }
 
     /* ═════ L'icône ═════ */
     function icoCss(s, ctx) {
         if (!s.ip || s.ip === 'none' || !s.ico) return '';
         const q = JSON.stringify(s.ico), isz = s.isz ?? 90, gap = s.igap ?? 3;
-        const st = `font-size:${isz}%;display:inline-block;text-decoration:none;${s.ihov ? 'opacity:0;transition:opacity .15s;' : ''}`;
+        const st = `font-size:${isz}%;display:inline-block;text-decoration:none;position:static;inset:auto;${s.ihov ? 'opacity:0;transition:opacity .15s;' : ''}`;
         let r = '';
         if (s.ip === 'before' || s.ip === 'both') r += rule(`${ctx.base}::before`, `content:${q};margin-right:${gap}px;${st}`);
         if (s.ip === 'after' || s.ip === 'both') r += rule(`${ctx.base}::after`, `content:${q};margin-left:${gap}px;${st}`);
@@ -233,7 +244,7 @@
         s = cleanSide(s); if (isEmpty(s)) return '';
         const P = o.P, base = `:is(${o.sel})`, hov = `${base}:is(:hover, :focus-visible)`;
         const c = s.c ? P.fg(s.c, 'c') : 'currentColor';
-        const ctx = {sel: base, hov, base, P, c, hexC: s.c, dark: o.dark, light: o.light};
+        const ctx = {sel: base, hov, base, P, c, hexC: s.c, hexH: s.h, dark: o.dark, light: o.light};
         let r = '';
         let txt = '';
         if (s.c) txt += `color:${c};`;

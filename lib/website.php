@@ -634,6 +634,44 @@ function website_redact(PDO $pdo, string $html): array
     return [$html, $n];
 }
 
+/**
+ * ♿ Les sous-titres d'une vidéo ou d'un son (WebVTT) : sa transcription avec l'heure de chaque ligne (🎧 studio du son, table
+ * audio_transcripts), noms cachés retirés comme dans les pages. '' s'il n'y en a pas. Appelée seulement pour un média qui part déjà
+ * (website_media_ok : jamais un média confidentiel ou d'une personne vivante cachée). Lecture seule.
+ */
+function website_vtt(PDO $pdo, array $m): string
+{
+    try {
+        $s = $pdo->prepare('SELECT lines_json FROM audio_transcripts WHERE media_id=? AND filename=?'); $s->execute([(int) $m['id'], (string) $m['filename']]);
+        $lines = json_decode((string) ($s->fetchColumn() ?: '[]'), true);
+    } catch (Throwable $_) { return ''; }
+    if (!is_array($lines)) { return ''; }
+    $lines = array_values(array_filter($lines, static fn($l) => is_array($l) && trim((string) ($l['text'] ?? '')) !== ''));
+    if (!$lines) { return ''; }
+    $tm = static function (float $t): string { $t = max(0.0, $t); $h = (int) floor($t / 3600); $mi = (int) floor(fmod($t, 3600) / 60); return sprintf('%02d:%02d:%06.3f', $h, $mi, fmod($t, 60)); };
+    $clean = static fn(string $x): string => str_replace(['&', '<', '>', '-->'], ['&amp;', '&lt;', '&gt;', '→'], trim((string) preg_replace('/\s+/u', ' ', $x)));
+    $out = "WEBVTT\n";
+    foreach ($lines as $i => $l) {
+        $t = (float) ($l['t'] ?? 0); $end = isset($lines[$i + 1]) ? (float) ($lines[$i + 1]['t'] ?? 0) : $t + 6; $end = max($end, $t + 0.5);
+        $who = $clean((string) ($l['who'] ?? ''));
+        $out .= "\n" . ($i + 1) . "\n" . $tm($t) . ' --> ' . $tm($end) . "\n" . ($who !== '' ? '<v ' . $who . '>' : '') . $clean((string) $l['text']) . "\n";
+    }
+    return website_redact($pdo, $out)[0];
+}
+
+/** ♿ chaque <video> ou <audio> d'une page dont le fichier a ses sous-titres ($vtt : « mK » → adresse du .vtt, à côté) reçoit son <track kind="captions"> */
+function website_add_tracks(string $html, array $vtt): string
+{
+    if (!$vtt || stripos($html, 'medias/m') === false && stripos($html, 'data:') === false) { return $html; }
+    return (string) preg_replace_callback('#<(video|audio)\b([^>]*?)\ssrc\s*=\s*"([^"]*)"([^>]*)>(?!\s*<track)#i', static function ($m) use ($vtt) {
+        $key = null;
+        if (preg_match('#(?:^|/)medias/(m\d+)\.[a-z0-9]+$#i', $m[3], $k)) { $key = $k[1]; $src = isset($vtt[$key]) && !str_starts_with($vtt[$key], 'data:') ? substr($m[3], 0, -strlen(basename($m[3]))) . basename($vtt[$key]) : ($vtt[$key] ?? ''); }
+        else { $src = $vtt['@' . md5($m[3])] ?? ''; }
+        if ($src === '') { return $m[0]; }
+        return $m[0] . '<track kind="captions" src="' . htmlspecialchars($src, ENT_QUOTES) . '" srclang="fr" label="Transcription">';
+    }, $html);
+}
+
 /* ═════════ Les blocs de la généalogie ═════════ */
 
 function website_e(mixed $s): string
@@ -1370,9 +1408,9 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
     website_privacy_guard($pdo); // 🔒 rien ne sort si la vérification des personnes cachées (partage + peut-être vivantes) ne répond pas
     $files = []; $assets = []; $k = 0; $sum = ['pages' => 0, 'images' => 0, 'refused' => 0, 'names' => 0, 'missing' => 0, 'bytes' => 0, 'refused_titles' => [], 'av' => 0, 'av_big' => 0,
         'av_clean' => 0, 'av_kept' => 0, 'av_ffmpeg' => false, 'av_note' => ''];
-    $avBytes = 0;
+    $avBytes = 0; $vtt = []; // ♿ « mK » (ou « @md5 » de l'adresse « data: » d'un aperçu) → les sous-titres (.vtt) d'une vidéo ou d'un son
     $ff = website_av_ffmpeg(); $sum['av_ffmpeg'] = $ff !== null; // 🎬 🎧 FFmpeg déjà installé ? (sinon les vidéos et les sons partent tels quels, et on le dit)
-    $img = static function (string $file) use ($pdo, &$assets, &$k, &$files, &$sum, &$avBytes, $mode, $ff): string {
+    $img = static function (string $file) use ($pdo, &$assets, &$k, &$files, &$sum, &$avBytes, &$vtt, $mode, $ff): string {
         $file = ltrim(str_replace('\\', '/', $file), '/');
         if (isset($assets[$file])) { return $assets[$file]; }
         $m = website_media_by_file($pdo, $file);
@@ -1394,8 +1432,10 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
                 if ($bytes === '') { $sum['av']--; $sum['missing']++; return $assets[$file] = ''; }
                 $sum['av_kept']++;
             }
-            if ($mode === 'inline') { return $assets[$file] = 'data:' . SITE_AV_EXT[$ext] . ';base64,' . base64_encode($bytes); }
+            $cap = website_vtt($pdo, $m); // ♿ ses sous-titres, s'il a une transcription avec les heures
+            if ($mode === 'inline') { $u = 'data:' . SITE_AV_EXT[$ext] . ';base64,' . base64_encode($bytes); if ($cap !== '') { $vtt['@' . md5($u)] = 'data:text/vtt;base64,' . base64_encode($cap); } return $assets[$file] = $u; }
             $name = "medias/m{$k}.{$ext}"; $files[$name] = $bytes; $sum['bytes'] += strlen($bytes);
+            if ($cap !== '') { $files["medias/m{$k}.vtt"] = $cap; $vtt["m{$k}"] = "medias/m{$k}.vtt"; $sum['captions'] = ($sum['captions'] ?? 0) + 1; }
             return $assets[$file] = $name;
         }
         if ($mode === 'check') { if (!$path) { $sum['missing']++; return $assets[$file] = ''; } $k++; $sum['images']++; return $assets[$file] = "images/m{$k}.jpg"; } // le résumé : sans refaire les images
@@ -1447,6 +1487,10 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
         foreach ($extra as $p => $c) { if (!isset($imgs[$p])) { $extra[$p] = website_inline_images($c, $imgs); } }
     }
     $sum['files'] = count($extra);
+    if ($vtt) { // ♿ les sous-titres à côté de chaque vidéo, de chaque son
+        foreach ($pages as $i => $body) { $pages[$i] = website_add_tracks($body, $vtt); }
+        foreach ($extra as $p => $c) { if (!isset($imgs[$p]) && preg_match('/\.(html?|php)$/i', (string) $p)) { $extra[$p] = website_add_tracks($c, $vtt); } }
+    }
     foreach ($pages as $i => $body) {
         $slug = $site['pages'][$i]['slug'];
         $x = ['slider' => website_has_slider($body)];

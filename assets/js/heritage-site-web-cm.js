@@ -267,7 +267,11 @@
             el.insertAdjacentHTML('beforeend', `<div class="swc-keys" role="dialog" aria-label="${esc(i18n('Raccourcis du code'))}"><b>⌨ ${esc(i18n('Raccourcis'))}</b><dl>${list.map(([k, l]) => `<dt>${esc(k)}</dt><dd>${esc(i18n(l))}</dd>`).join('')}</dl><small>${i18n('Sur PC et Linux : Ctrl au lieu de ⌘, Alt au lieu de ⌥.')}</small>${ext.editorKeysPanel ? `<p><button type="button" class="swc-fb" data-swc-act="mykeys">⌨️ ${esc(i18n('Mes raccourcis…'))}</button></p>` : ''}</div>`);
             const off = ev => { if (ev.target.closest?.('.swc-keys, [data-swc-act="keys"]')) return; el.querySelector('.swc-keys')?.remove(); keysOff(); };
             keysOff = () => { document.removeEventListener('pointerdown', off, true); keysOff = null; };
-            document.addEventListener('pointerdown', off, true); return true;
+            document.addEventListener('pointerdown', off, true);
+            // ♿ au clavier : le focus dans la liste, Tab y reste (app-lecteurs-ecran.js), Échap la ferme et rend le focus (au bouton ⌨ ou au code)
+            const pn = el.querySelector('.swc-keys'), back = document.activeElement; pn.tabIndex = -1; pn.focus({preventScroll: true});
+            pn.addEventListener('keydown', ev => { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopPropagation(); showKeys(); (back?.isConnected && back !== document.body ? back : view.contentDOM).focus({preventScroll: true}); });
+            return true;
         };
         /** ⌨️ ses raccourcis à soi : le réglage de l'app (heritage-editorkeys.js), onglet « Mon site web » */
         const myKeys = () => {

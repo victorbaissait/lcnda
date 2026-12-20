@@ -32,6 +32,7 @@
  *     apply(spec, value) → spec'  — une COPIE du spec avec ce réglage : pure (pas de DOM, pas de réseau), rapide, sans toucher au spec reçu.
  *                Forme courte : sans apply, la valeur va dans spec.o[key] (une liste de clés de spec.o avec leurs bornes suffit donc).
  *   Sans point ◆ (et sans auto), le réglage ne change rien : le diagramme reste comme il est enregistré.
+ *   En plus, pour toute carte qui a une projection d'arrivée (spec.o.projTo, ext.diagramCartes.morphParam) : « Passage d'une projection à l'autre » (projMix, %).
  *   Le dessin : année (timeInfo, fondu d'une année à l'autre) PUIS les réglages, dans l'ordre de la liste ; une image par
  *   (année, valeurs arrondies), gardée (les 64 dernières) ; l'aperçu et l'export passent par le même chemin (image par image).
  *   Avant le premier dessin, le diagramme est préparé comme dans Graphiques (ext.diagramsInternals.resolveLive : fonds de carte,
@@ -270,7 +271,11 @@
     /** les réglages qui bougent d'un diagramme (selon sa sorte) : [] s'il n'en déclare pas */
     function animParamsOf(spec) {
         const L = ext.diagramRender?.KINDS?.[spec?.kind]?.animParams;
-        return Array.isArray(L) ? L.map(normParam).filter(Boolean) : [];
+        const out = Array.isArray(L) ? L.map(normParam).filter(Boolean) : [];
+        // 🎞 une carte qui a une projection d'arrivée (🧭 Projection → « Passer d'une projection à l'autre en douceur ») : le passage, de 0 à 100 %
+        const mp = ext.diagramRender?.KINDS?.[spec?.kind]?.group === 'Cartes' ? ext.diagramCartes?.morphParam?.(spec) : null;
+        if (mp && !out.some(q => q.key === mp.key)) { const q = normParam(mp); if (q) out.push(q); }
+        return out;
     }
     /** les réglages qui bougent d'une scène : ceux de son diagramme, ou ceux que déclare sa sorte ajoutée (XT) — la valeur de départ : celle de la scène */
     function sceneParamsOf(s) {

@@ -172,6 +172,9 @@ function audio_regions_for_person(PDO $pdo, int $personId): array
 function audio_transcript_get(PDO $pdo, int $mediaId, string $file): array
 {
     if (!audio_studio_ready($pdo)) { return ['lines' => []]; }
+    // ♿ invité (mode consultation, appareil du réseau local) : jamais la transcription d'un média confidentiel ou d'une personne cachée
+    if (function_exists('app_settings_viewer_is_guest') && function_exists('app_settings_media_alt_for_guest') && app_settings_viewer_is_guest()
+        && app_settings_media_alt_for_guest($pdo, (string) json_encode([(string) $mediaId => '1'])) === '{}') { return ['lines' => []]; }
     $file = audio_studio_file($pdo, $mediaId, $file);
     $s = $pdo->prepare('SELECT lines_json, updated_at FROM audio_transcripts WHERE media_id=? AND filename=?'); $s->execute([$mediaId, $file]);
     $r = $s->fetch();

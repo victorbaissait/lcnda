@@ -462,8 +462,30 @@
     }
 
     /* ── les gestes ── */
+    /** ♿ sans glisser : Alt + → met le morceau dans la boîte juste au-dessus de lui (colonnes, groupe…), Alt + ← l'en sort (juste après
+     *  sa boîte) ; Alt + ↑ / ↓ le monte ou le descend (heritage-dnd.js, ses boutons ↑ ↓). Le focus suit le morceau, le lecteur d'écran dit où. */
+    function keyNest(e) {
+        if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || RO() || !S) return;
+        const blk = e.target.closest?.('[data-tm-preview] .tm-blk'); if (!blk || e.target.closest('input, textarea, select, [contenteditable]')) return;
+        const id = blk.dataset.tmP, w = where(id); if (!w) return;
+        e.preventDefault(); e.stopPropagation();
+        const [list, i] = w, p = list[i], isBox = k => !!M().KINDS[k]?.box; let msg = '';
+        if (e.key === 'ArrowRight') {
+            const box = list.slice(0, i).reverse().find(q => isBox(q.kind)); if (!box || isBox(p.kind)) return;
+            change(i18n('Déplacé « {what} »', {what: M().kindLabel(p.kind)}), () => { list.splice(i, 1); (box.children = Array.isArray(box.children) ? box.children : []).push(p); });
+            msg = i18n('Mis dans « {what} »', {what: box.title || M().kindLabel(box.kind)});
+        } else {
+            const parentOf = (l, pa = null) => { for (const q of l) { if (q.id === id) return pa; const r = Array.isArray(q.children) ? parentOf(q.children, q) : null; if (r) return r; } return null; };
+            const par = parentOf(S.item.data.pieces); if (!par) return; const pw = where(par.id); if (!pw) return;
+            change(i18n('Déplacé « {what} »', {what: M().kindLabel(p.kind)}), () => { list.splice(i, 1); pw[0].splice(pw[1] + 1, 0, p); });
+            msg = i18n('Sorti de « {what} »', {what: par.title || M().kindLabel(par.kind)});
+        }
+        let n = 0; const back = () => { const b = S?.root?.querySelector(`[data-tm-preview] [data-tm-p="${CSS.escape(id)}"] :is([data-tm-up], [data-tm-down], button)`); if (b && !blk.isConnected) { b.focus(); ext.lecteurs?.announce?.(msg); } else if (n++ < 30) setTimeout(back, 80); };
+        setTimeout(back, 30);
+    }
     function bind(root) {
         const upd = (label, fn, o) => change(label, fn, o);
+        root.addEventListener('keydown', keyNest);
         root.addEventListener('click', async e => {
             const t = e.target;
             if (t.closest('[data-tm-pickfrom]')) { pickPieces(); return; }

@@ -7,6 +7,7 @@
  * regarder s’il existe une nouvelle version, la télécharger (vérifiée par empreinte) et l’ouvrir ; 🖧 ouvrir ou couper la porte du
  * wifi, accepter ou refuser un appareil, le retirer (seulement des identifiants : ni jeton, ni empreinte, ni adresse choisie).
  * 📁 Importer un dossier : elle ne reçoit que des chemins relatifs au dossier choisi et un jeton (electron/import-folder.js).
+ * ♿📄 Enregistrer en PDF accessible : elle donne le document imprimé (HTML) et son format ; le chemin vient de la fenêtre système.
  * Elle ne voit jamais de chemin et ne peut pas en désigner un elle-même, sauf 📁 le dossier qu'on vient de choisir dans la
  * fenêtre système pour une recherche sans résultat (Enquêtes) : elle le garde comme texte et demande ensuite à l'ouvrir ;
  * l'ouverture vérifie que c'est bien un dossier existant (jamais un fichier ni un programme).
@@ -47,6 +48,9 @@ contextBridge.exposeInMainWorld('lcnda', {
   },
   /** 📁 Ouvrir ce dossier dans l'explorateur de fichiers (seulement un dossier existant) : {ok, error?} */
   openFolder: (dir) => ipcRenderer.invoke('lcnda:open-folder', String(dir || '').slice(0, 1000)),
+  /** ♿📄 Enregistrer en PDF accessible (balisé : titres, descriptions des images, langue, sommaire) : le document à imprimer (HTML)
+   *  et son format seulement ; le chemin est choisi dans la fenêtre système. → {ok, name, size} | {canceled} | {ok: false, error} */
+  savePdf: (html, o) => ipcRenderer.invoke('lcnda:save-pdf', typeof html === 'string' ? html : '', o && typeof o === 'object' ? { title: String(o.title || '').slice(0, 150), paper: String(o.paper || '').slice(0, 10), orientation: o.orientation === 'landscape' ? 'landscape' : 'portrait', size: Array.isArray(o.size) ? o.size.slice(0, 2).map(Number) : null } : {}),
   /** 🌐 Navigateurs installés : [{id: 'safari'|'chrome'|'firefox'|'edge'|'brave'|'opera'|'chromium', name, installed}] */
   listBrowsers: () => ipcRenderer.invoke('lcnda:browsers'),
   /** Ouvre une page de l'application (http://127.0.0.1:port/… : l'aperçu en direct) dans ce navigateur ('default' : celui du système).

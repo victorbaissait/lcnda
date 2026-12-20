@@ -53,6 +53,8 @@ html.a11y-safe .issue.warning { border-color: var(--a11y-warn) !important; }
 html.a11y-safe .pk-av.m, html.a11y-safe .label-linked-icon.gender-male, html.a11y-safe .label-list-icon.gender-male { background-color: #0072B2 !important; }
 html.a11y-safe .pk-av.f, html.a11y-safe .label-linked-icon.gender-female, html.a11y-safe .label-list-icon.gender-female { background-color: #CC79A7 !important; color: #111 !important; }
 html.a11y-safe .pk-av.a { background-color: #E69F00 !important; color: #111 !important; }
+/* ♿ initiales « genre inconnu » : texte foncé sur le gris (5,8 : 1 au lieu de 3,3 : 1) */
+html.a11y-safe .pk-av.u:not(.photo) { color: #111 !important; }
 html.a11y-safe .investigation-media.interesting { box-shadow: 5px 5px 0 #8fd6c0 !important; }
 html.a11y-safe .investigation-media.rejected { box-shadow: 5px 5px 0 #f0b98f !important; }
 
@@ -297,10 +299,10 @@ html.side-right .a11y-dock, .app-shell.sidebar-collapsed ~ .a11y-dock { left: 16
 .a11y-size-preview small { color: var(--muted, #666); font-size: 12px; }
 
 /* ═════ Description des images : le champ dans la fenêtre d'un média ═════ */
-.a11y-lb-alt { display: grid; gap: 4px; margin: 4px 0 10px; }
-.a11y-lb-alt label { font-weight: 700; }
-.a11y-lb-alt label small { font-weight: 400; color: var(--muted); }
-.a11y-lb-alt textarea { width: 100%; box-sizing: border-box; font: inherit; min-height: 52px; resize: vertical; }
+:is(.a11y-lb-alt, .a11y-alt-field) { display: grid; gap: 4px; margin: 4px 0 10px; }
+:is(.a11y-lb-alt, .a11y-alt-field) label { font-weight: 700; }
+:is(.a11y-lb-alt, .a11y-alt-field) label small { font-weight: 400; color: var(--muted); }
+:is(.a11y-lb-alt, .a11y-alt-field) textarea { width: 100%; box-sizing: border-box; font: inherit; min-height: 52px; resize: vertical; }
 .a11y-lb-hint { color: var(--muted); font-size: 12px; line-height: 1.4; }
 
 /* ═════ Dictée vocale ═════ */

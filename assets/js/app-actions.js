@@ -191,7 +191,7 @@
         return out.join('\n');
     }
     /** l'écran affiché, copié pour l'aperçu (sans fenêtres, scripts ni bulles ; les dessins <canvas> deviennent des images) */
-    function pageSnapshot(bodyClass = '', element = null) {
+    function pageSnapshot(bodyClass = '', element = null, title = '') {
         const root = (typeof element === 'string' ? document.querySelector(element) : element) || document.querySelector('#workspace') || document.body;
         const body = root.cloneNode(true), src = [...root.querySelectorAll('canvas')], dst = [...body.querySelectorAll('canvas')];
         dst.forEach((c, i) => { try { const im = document.createElement('img'); im.src = src[i].toDataURL(); im.style.cssText = c.style.cssText; im.className = c.className; im.width = src[i].width; c.replaceWith(im); } catch (_) {} });
@@ -200,13 +200,17 @@
         body.querySelectorAll('[onerror], [onload], [onclick]').forEach(el => ['onerror', 'onload', 'onclick'].forEach(n => el.removeAttribute(n))); // « onerror=… » d'une image : bloqué (et signalé en rouge dans la console) dans l'aperçu sans script
         const links = [...document.querySelectorAll('link[rel="stylesheet"], style')].filter(l => !l.media || l.media !== 'not all').map(l => l.outerHTML).join('');
         const html = document.documentElement, cls = [...html.classList].join(' ');
-        return `<!doctype html><html lang="fr" class="${esc(cls)}" data-theme="light"><head><meta charset="utf-8"><base href="${esc(location.href)}">${links}<style>${printRules()}</style></head><body class="${esc(document.body.className)} ${esc(bodyClass)} k-print-doc">${root === document.body ? body.innerHTML : body.outerHTML}</body></html>`;
+        return `<!doctype html><html lang="fr" class="${esc(cls)}" data-theme="light"><head><meta charset="utf-8"><title>${esc(title || document.title)}</title><base href="${esc(location.href)}">${links}<style>${printRules()}</style></head><body class="${esc(document.body.className)} ${esc(bodyClass)} k-print-doc">${root === document.body ? body.innerHTML : body.outerHTML}</body></html>`;
     }
     /** 📐 un format libre (« ✎ Autre format… », liste commune app-formats.js) : [largeur, hauteur] en mm, en portrait */
     const paperMm = o => (o.paper === 'custom' && Array.isArray(o.size) ? [Math.min(...o.size), Math.max(...o.size)] : PAPER[o.paper] || PAPER.A4);
     const pageSize = o => { if (o.paper !== 'custom') return `${o.paper === 'Lettre' ? 'letter' : o.paper} ${o.orientation === 'landscape' ? 'landscape' : 'portrait'}`; const [w, h] = paperMm(o), land = o.orientation === 'landscape'; return `${Math.round((land ? h : w) * 10) / 10}mm ${Math.round((land ? w : h) * 10) / 10}mm`; };
     const pageCss = o => `${o.locked ? '' : `@page{size:${pageSize(o)}}`}${Number.isFinite(o.margin) ? `@page{margin:${o.margin}mm}` : ''}${o.photos === false ? 'img,picture,svg image,.media-thumb,.person-photo,[class*="photo"] img{display:none!important}' : ''}`;
     const withPageCss = (doc, o) => { const css = `<style data-k-print>${pageCss(o)}@media screen{html{background:#fff}body{margin:0}}</style>`; return /<\/head>/i.test(doc) ? doc.replace(/<\/head>/i, css + '</head>') : /^\s*<!doctype[^>]*>/i.test(doc) ? doc.replace(/^\s*<!doctype[^>]*>/i, m => m + css) : `<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${esc(location.href)}">${css}</head><body>${doc}</body></html>`; };
+    /** ♿ un <title> au document qui n'en a pas : le titre du PDF (lu par les lecteurs d'écran) et le nom proposé du fichier */
+    const withTitle = (doc, title) => (!title || /<title[^>]*>\s*[^<\s]/i.test(doc) ? doc : /<title[^>]*>\s*<\/title>/i.test(doc) ? doc.replace(/<title[^>]*>\s*<\/title>/i, `<title>${esc(title)}</title>`) : /<head[^>]*>/i.test(doc) ? doc.replace(/<head[^>]*>/i, m => `${m}<title>${esc(title)}</title>`) : doc);
+    /** ♿📄 l'application de bureau : « Enregistrer en PDF accessible » (PDF balisé par Chromium, electron/pdf-balise.js) */
+    const deskPdf = () => typeof window.lcnda?.savePdf === 'function';
     const imagesReady = doc => Promise.all([...(doc?.images || [])].map(im => (im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 4000); }))));
     /** la page imprimée d'un document (dans un cadre caché, sans scripts) */
     // 🔤 les polices importées (📥 fichiers) et embarquées qu'emploie la page : mises dedans (@font-face en data:), le cadre ne voit pas celles de l'app
@@ -308,10 +312,11 @@
                 <div class="k-print-row k-print-more">${'' /* exemplaires (plusieurs pages) et photos */}<label class="k-print-copies" data-k-copiesrow hidden><span>Exemplaires</span><input type="number" data-k-copies min="1" max="50" step="1" value="1"></label>${o.photos === false ? '' : `<label class="checkbox-line ui-export-check"><input type="checkbox" data-k-photos${st.photos ? ' checked' : ''}> Photos</label>`}</div>
                 ${o.info ? `<small class="ui-export-info">${esc(o.info)}</small>` : ''}
                 <small class="ui-export-info" data-k-pdfhint hidden>Dans la fenêtre qui s’ouvre, choisis « Enregistrer au format PDF » comme imprimante.</small>
+                ${o.pdf === false || deskPdf() ? '' : '<small class="ui-export-info" data-k-pdfnote>♿ Chrome et Edge font un PDF accessible (titres, descriptions des images) avec « Enregistrer au format PDF ».</small>'}
             </div><div class="ui-export-side k-print-side"><div class="k-print-prev" data-k-prev aria-label="Aperçu">${UI.spinner ? UI.spinner('Aperçu…') : 'Aperçu…'}</div>
                 <div class="k-print-nav" data-k-nav hidden><button type="button" class="icon-button" data-k-step="-1" aria-label="Page précédente">‹</button><span data-k-pgtxt aria-live="polite"></span><button type="button" class="icon-button" data-k-step="1" aria-label="Page suivante">›</button></div>
                 <small class="ui-export-info k-print-sum" data-k-sum></small></div></div>
-            <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-k-x>Annuler</button>${o.pdf === false ? '' : '<button type="button" class="button secondary" data-k-pdf>⤓ PDF</button>'}<button type="submit" class="button" data-k-go>🖨 Imprimer</button></div></form>`;
+            <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-k-x>Annuler</button>${o.pdf === false ? '' : deskPdf() ? '<button type="button" class="button secondary" data-k-pdf data-k-pdfdesk>📄 Enregistrer en PDF accessible</button>' : '<button type="button" class="button secondary" data-k-pdf>⤓ PDF</button>'}<button type="submit" class="button" data-k-go>🖨 Imprimer</button></div></form>`;
         document.body.appendChild(dlg);
         const $ = s => dlg.querySelector(s), prev = $('[data-k-prev]');
         const cbox = F() ? F().bindBox(dlg.querySelector('[data-k-custom] [data-fmt-box]'), {onChange: v => { const [w, h] = F().inMm(v); st.size = [Math.min(w, h), Math.max(w, h)]; if (st.paper === 'custom') { remember(); later(); } }}) : null;
@@ -327,7 +332,7 @@
             const c = choix(); opts.forEach(x => { const row = dlg.querySelector(`[data-k-q="${CSS.escape(x.key)}"]`); if (row) { const off = typeof x.show === 'function' ? !x.show(c) : false; row.hidden = off; row.style.display = off ? 'none' : ''; } });
         };
         let snap = null, t = 0, gen = 0, frame = null, rects = [];
-        const docFor = async () => (o.page ? (snap = snap || pageSnapshot(o.bodyClass, o.element)) : typeof o.html === 'function' ? await o.html(choix()) : String(o.html || ''));
+        const docFor = async () => (o.page ? (snap = snap || pageSnapshot(o.bodyClass, o.element, o.title)) : typeof o.html === 'function' ? await o.html(choix()) : String(o.html || ''));
         /** les pages marquées du document (sans celles rangées dans une autre) */
         const topPages = d => [...d.querySelectorAll('[data-k-page]')].filter(el => !el.parentElement?.closest('[data-k-page]'));
         const currentPage = n => { const c = typeof o.current === 'function' ? o.current(choix()) : o.current; return Math.min(n, Math.max(1, Number(c) || pg.at + 1 || 1)); };
@@ -397,7 +402,7 @@
         };
         const checkPick = () => { const inp = $('[data-k-pick]'), m = pickProblem(); if (m && pg.pick.trim()) UI.fieldError?.(inp, m); else UI.clearFieldError?.(inp); return m; };
         const copiesProblem = v => (v > MAXCOPIES ? `${MAXCOPIES} exemplaires au plus.` : v < 1 ? 'Un exemplaire au moins.' : '');
-        const build = async () => { const doc = await embedFonts(withPageCss(await docFor(), {...st, margin: o.margin, locked: !!o.sizeLocked})); try { pg.marked = topPages(new DOMParser().parseFromString(doc, 'text/html')).length; } catch (_) { pg.marked = 0; } return doc; };
+        const build = async () => { const doc = await embedFonts(withTitle(withPageCss(await docFor(), {...st, margin: o.margin, locked: !!o.sizeLocked}), o.title)); try { pg.marked = topPages(new DOMParser().parseFromString(doc, 'text/html')).length; } catch (_) { pg.marked = 0; } return doc; };
         const paintPages = () => {
             const n = nPages(), multi = n >= 2; $('[data-k-pages]').hidden = !multi; $('[data-k-copiesrow]').hidden = !multi;
             const all = dlg.querySelector('[data-k-pg="all"]'); if (all) all.textContent = multi ? `Toutes (${n})` : 'Toutes';
@@ -451,7 +456,7 @@
             if (b.dataset.kOr) { st.orientation = b.dataset.kOr; paint(); remember(); later(); }
             if (b.dataset.kPg) { pg.mode = b.dataset.kPg; if (pg.mode === 'current') pg.cur = currentPage(nPages()); paint(); if (pg.mode === 'pick') $('[data-k-pick]').focus(); later(); }
             if (b.dataset.kStep) show(pg.at + Number(b.dataset.kStep));
-            if (b.matches('[data-k-pdf]')) { st.pdf = true; $('[data-k-pdfhint]').hidden = false; go(); }
+            if (b.matches('[data-k-pdf]')) { st.pdf = true; if (!deskPdf()) $('[data-k-pdfhint]').hidden = false; go(); }
         });
         const onOpt = e => {
             const c = e.target.closest('[data-k-opt]'); if (c) { const x = opts.find(y => y.key === c.dataset.kOpt); if (!x) return; st[x.key] = x.type === 'check' ? c.checked : x.type === 'number' ? Number(c.value) : x.choices.find(z => String(z.value) === c.value)?.value ?? c.value; paint(); remember(); later(); return; }
@@ -476,11 +481,21 @@
             }
             btn.disabled = true;
             try {
-                if (st.pdf) toast('Dans la fenêtre d’impression, choisis « Enregistrer au format PDF ».');
+                const desk = st.pdf && deskPdf();
+                if (st.pdf && !desk) toast(i18n('Dans la fenêtre d’impression, choisis « Enregistrer au format PDF ». Avec Chrome ou Edge, le PDF est accessible (balisé).'));
                 result = {...choix(), pages: nPages() >= 2 ? wanted(nPages()) : null, copies: pg.copies};
                 if (st.paper === 'custom' && cbox) F().use('impression', cbox.get());
                 remember();
                 const built = await build(); if (pg.marked < 2 && (pg.mode !== 'all' || pg.copies > 1)) { const br = await measureFlow(built); pg.flow = Math.max(1, br.length - 1); }
+                if (desk) { // ♿📄 un PDF balisé fait par l'application elle-même (une seule fois, même si plusieurs exemplaires sont demandés)
+                    const c0 = pg.copies; pg.copies = 1; const doc = pick(built); pg.copies = c0;
+                    const pb = $('[data-k-pdf]'); if (pb) pb.disabled = true;
+                    const r = await window.lcnda.savePdf(doc, {title: o.title || docTitle(doc), paper: st.paper, orientation: st.orientation, size: st.size || null}).catch(e => ({ok: false, error: e?.message || String(e)}));
+                    if (pb) pb.disabled = false; btn.disabled = false; st.pdf = false;
+                    if (r?.canceled) return; // la fenêtre « Imprimer » reste ouverte
+                    if (!r?.ok) { toast(i18n('Le PDF n’a pas pu être enregistré : {e}', {e: r?.error || '?'}), 'error'); return; }
+                    dlg.close(); toast(i18n('📄 PDF accessible enregistré : {name}', {name: r.name || ''}), 'success'); o.onPrint?.({...result, pdf: true}); return;
+                }
                 const doc = pick(built); dlg.close(); await printDoc(doc); // dans un cadre caché : ni onglet, ni fenêtre bloquée
                 o.onPrint?.(result);
             } catch (e) { btn.disabled = false; toast(`Impression impossible : ${e?.message || e}`, 'error'); }

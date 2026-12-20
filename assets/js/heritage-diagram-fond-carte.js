@@ -73,7 +73,7 @@
         const [W, S, E, N] = boundsOf(pr, w, h), out = [];
         // 🧭 un point caché (face cachée du globe) ou un saut (ligne opposée au centre) : la ligne reprend plus loin
         const jump = Math.max(w, h) * .55;
-        const line = pts => { let d = '', on = false, lx = 0, ly = 0; pts.forEach(([lo, la]) => { let p; try { p = pr.p(lo, la); } catch (_) { p = null; } if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) { on = false; return; } if (on && Math.hypot(p[0] - lx, p[1] - ly) > jump) on = false; d += `${on ? 'L' : 'M'}${r1(p[0])},${r1(p[1])}`; on = true; lx = p[0]; ly = p[1]; }); return d; };
+        const line = pr.cutLine && pr.lineD ? pts => pr.lineD(pts) : pts => { let d = '', on = false, lx = 0, ly = 0; pts.forEach(([lo, la]) => { let p; try { p = pr.p(lo, la); } catch (_) { p = null; } if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) { on = false; return; } if (on && Math.hypot(p[0] - lx, p[1] - ly) > jump) on = false; d += `${on ? 'L' : 'M'}${r1(p[0])},${r1(p[1])}`; on = true; lx = p[0]; ly = p[1]; }); return d; };
         const n = 60, a0 = Math.floor(W / step) * step, b0 = Math.floor(S / step) * step;
         if ((E - W) / step > 400 || (N - S) / step > 400) return '';
         for (let lo = a0; lo <= E + 1e-9; lo += step) out.push(line(Array.from({length: n + 1}, (_, i) => [lo, S + (N - S) * i / n])));

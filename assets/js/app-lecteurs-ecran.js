@@ -74,6 +74,82 @@
         else if (!e.shiftKey && (!inside || a === last)) { e.preventDefault(); first.focus(); }
     });
 
+    /* ═════ Fenêtres qui ne sont pas des <dialog> (un <div role="dialog"> : recherche rapide, ❓ Aide, visite guidée, pause d'un jeu,
+       filtre de la carte, « Mieux voir » et « Plus de caractères » de la transcription, raccourcis du code, « ＋ Ajouter un critère »…) :
+       le focus y entre à l'ouverture (si elle vient d'un geste), Tab tourne dedans, Échap la ferme (son bouton « Fermer »), et le focus
+       revient à ce qui l'a ouverte. Les fenêtres qui font déjà tout cela elles-mêmes gardent leur façon (on n'agit que si besoin). */
+    const NN = '.quick-search, .ah-panel, .h-crit-sheet, .vg-bubble, .jp-pause, #map-filter-panel, .h-tx-better, .h-tx-cpanel, .swc-keys, .bv4-kanban, :is([role="dialog"], [role="alertdialog"])[aria-modal="true"]:not(dialog)';
+    const nn = new Map(); // fenêtre ouverte → {opener, sig}
+    let lastOut = null, lastGesture = 0;
+    const sigOf = el => { if (!el || el === document.body) return ''; if (el.id) return `#${CSS.escape(el.id)}`; const a = [...el.attributes].find(x => x.name.startsWith('data-') && !/^data-(ia|grip|lc)-/.test(x.name)); return a ? `${el.tagName.toLowerCase()}[${a.name}${a.value ? `="${CSS.escape(a.value)}"` : ''}]` : ''; };
+    document.addEventListener('focusin', e => { if (!e.target.closest?.(NN)) lastOut = e.target; }, true);
+    document.addEventListener('pointerdown', e => { lastGesture = performance.now(); const f = e.target.closest?.(FOCUSABLE); if (f && !f.closest(NN)) lastOut = f; }, true);
+    document.addEventListener('keydown', e => { if (!e.repeat) lastGesture = performance.now(); }, true);
+    const firstIn = d => [...d.querySelectorAll(FOCUSABLE)].filter(el => visible(el) && el.tabIndex >= 0 && !el.closest('details:not([open]) > :not(summary)'));
+    function nnOpened(d) {
+        const opener = lastOut && lastOut.isConnected && !d.contains(lastOut) ? lastOut : null;
+        nn.set(d, {opener, sig: sigOf(opener)});
+        if (performance.now() - lastGesture > 1500) return; // ouverte toute seule (proposition de visite…) : on ne prend pas le focus
+        // ouverte par son bouton (☰ Filtrer, ⌨…), ou une fenêtre modale : oui ; redessinée avec l'écran (déjà ouverte avant) : non
+        if (!d.matches('[aria-modal="true"]') && !(opener && opener.matches('[aria-haspopup], [aria-expanded], [data-lc-opens]'))) return;
+        setTimeout(() => {
+            if (!d.isConnected || d.contains(document.activeElement) || document.querySelector('dialog[open]:modal')) return;
+            const f = firstIn(d)[0];
+            if (f) f.focus({preventScroll: true}); else { if (!d.hasAttribute('tabindex')) d.setAttribute('tabindex', '-1'); d.focus({preventScroll: true}); }
+        }, 40);
+    }
+    function nnClosed(d, st) {
+        nn.delete(d);
+        setTimeout(() => {
+            const a = document.activeElement;
+            if (a && a !== document.body && a !== document.documentElement && a.isConnected && visible(a) && !d.contains(a)) return; // le focus est déjà ailleurs
+            if (document.querySelector('dialog[open]') && !document.querySelector('dialog[open]')?.contains(st.opener)) return;
+            let back = st.opener && st.opener.isConnected && visible(st.opener) ? st.opener : null;
+            if (!back && st.sig) { try { back = [...document.querySelectorAll(st.sig)].find(visible) || null; } catch (_) {} } // le bouton a été redessiné
+            back?.focus({preventScroll: true});
+        }, 0);
+    }
+    const nnOpen = d => d.isConnected && visible(d) && getComputedStyle(d).visibility !== 'hidden';
+    let nnT = 0;
+    const nnSync = () => {
+        nnT = 0;
+        for (const [d, st] of [...nn]) if (!nnOpen(d)) nnClosed(d, st);
+        document.querySelectorAll(NN).forEach(d => { if (!nn.has(d) && nnOpen(d)) nnOpened(d); });
+    };
+    const nnSoon = () => { if (!nnT) nnT = setTimeout(nnSync, 0); };
+    const nnWatch = () => new MutationObserver(muts => {
+        for (const m of muts) {
+            if (m.type === 'attributes') { if (m.target.matches?.(NN) || nn.size) { nnSoon(); return; } continue; }
+            if (nn.size && m.removedNodes.length) { nnSoon(); return; }
+            for (const n of m.addedNodes) if (n.nodeType === 1 && (n.matches(NN) || n.querySelector(NN))) { nnSoon(); return; }
+        }
+    }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-hidden']});
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nnWatch); else nnWatch();
+    const nnOf = el => { let best = null; for (const d of nn.keys()) if (d.contains(el) && (!best || best.contains(d))) best = d; return best; };
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || topModal()) return;
+        const d = nnOf(document.activeElement); if (!d || !nnOpen(d)) return;
+        const list = firstIn(d).filter(el => nnOf(el) === d); if (!list.length) { e.preventDefault(); return; }
+        const first = list[0], last = list.at(-1), a = document.activeElement;
+        if (e.shiftKey && (a === first || a === d)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (a === last || a === d)) { e.preventDefault(); first.focus(); }
+    });
+    // Échap : si la fenêtre ne l'a pas déjà pris (la plupart le font), son bouton « Fermer »
+    const CLOSERS = '[data-x], [data-close], [data-ah-close], [id$="-close"], [data-tx-carclose], [data-bv4-kbclose], [data-jp-resume], .ah-x';
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || e.defaultPrevented || topModal()) return;
+        const d = nnOf(document.activeElement); if (!d) return;
+        const b = [...d.querySelectorAll(CLOSERS)].find(x => nnOf(x) === d) || [...d.querySelectorAll('button')].find(x => nnOf(x) === d && (/^(×|✕|Fermer)$/.test(clean(x.getAttribute('aria-label') || x.textContent)) || x.getAttribute('aria-label') === T('Fermer')));
+        if (b) { e.preventDefault(); b.click(); nnSoon(); }
+    });
+
+    /* ═════ Une phrase lue par le lecteur d'écran, sans rien montrer (« Déplacé : 3 sur 7 »…) ═════ */
+    let liveEl = null;
+    function announce(msg) {
+        if (!liveEl || !liveEl.isConnected) { liveEl = document.createElement('div'); liveEl.className = 'lc-sr'; liveEl.setAttribute('aria-live', 'polite'); liveEl.setAttribute('role', 'status'); document.body.appendChild(liveEl); }
+        liveEl.textContent = ''; setTimeout(() => { liveEl.textContent = String(msg || ''); }, 30);
+    }
+
     /* Menu ⋯ au clavier (touche menu, Maj + F10) : dans app-ui.js, avec les menus de l'app */
 
     /* ═════ Messages en bas de l'écran ═════ */
@@ -155,5 +231,5 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 
-    ext.lecteurs = {scan, labelOf: el => el?.getAttribute?.('aria-label') || '', goToContent};
+    ext.lecteurs = {scan, labelOf: el => el?.getAttribute?.('aria-label') || '', goToContent, announce};
 })();

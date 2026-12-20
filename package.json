@@ -80,6 +80,7 @@
       "electron/import-folder.js",
       "electron/ffmpeg.js",
       "electron/app-icon.js",
+      "electron/pdf-balise.js",
       "electron/build/icon.png",
       "electron/loading.html"
     ],

@@ -146,7 +146,7 @@
         // 2. la projection et la taille, une seule fois
         let ps = G.projOf(o, view); if (typeof ps === 'string') ps = {kind: ps};
         const fin = v => (Number.isFinite(v) ? v : null);
-        const proj = {kind: ps.kind, lon: fin(ps.lon), lat: fin(ps.lat), rot: fin(ps.rot), explicit: !!ps.explicit};
+        const proj = {kind: ps.kind, lon: fin(ps.lon), lat: fin(ps.lat), rot: fin(ps.rot), explicit: !!ps.explicit, south: !!ps.south, ...(ps.x ? {x: ps.x} : {})}; // ⬇ Sud en haut : toutes les couches tournées ensemble
         const pr = G.fitProj(proj, view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
         return {view, pr, F: {view: view.slice(), proj, w: W, h: pr.h}};
     }
@@ -401,6 +401,8 @@
         C('frame', 'Cadrage commun', 'select', {choices: [['', 'Tout ce que montrent les couches'], ['first', 'Celui de la couche du bas'], ['custom', '✋ Mon cadrage (souris ou cadre tracé)']]}),
         C('view', 'Mon cadrage : ouest, sud, est, nord (degrés)', 'text', {when: s => s.o?.frame === 'custom'}),
         C('proj', 'Projection', 'select', {choices: [['', 'Automatique'], ...G.PROJS.map(p => [p[0], p[1]])], groups: G.projChoices}),
+        ...(G.projHintHtml ? [C('projHint', '', 'html', {html: s => G.projHintHtml(s.o?.proj)})] : []), // ✓ · ✗ de la projection choisie
+        C('projSouth', 'Orientation', 'select', {choices: [['', '⬆ Nord en haut'], ['1', '⬇ Sud en haut']]}), // ⬇ toutes les couches tournées de 180°
         C('context', 'Pays voisins en gris', 'check', {def: true}),
         C('sea', 'Mer en couleur', 'check', {def: true}), C('seaColor', 'Couleur de la mer', 'color', {def: G.SEA, when: s => s.o?.sea !== false}),
         C('zoneColor', 'Couleur des terres (fond commun)', 'color', {def: G.LAND}), C('borderColor', 'Couleur des limites (fond commun)', 'color', {def: '#cfcabe'}),

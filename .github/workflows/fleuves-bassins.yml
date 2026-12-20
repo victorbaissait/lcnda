@@ -1,0 +1,72 @@
+# 🌊 Fleuves et bassins : fabriquer les deux grands packs du lot L, installés à la demande par l'app (jamais livrés) :
+#  - tl-fleuves_fr    : BD TOPAGE® (IGN, OFB) par le service WFS du Sandre, Licence Ouverte Etalab 2.0 ; les six grands bassins.
+#  - tl-fleuves_monde : Natural Earth 1:10 m (rivières et lignes des lacs + supplément Europe), domaine public (naciscdn.org).
+# Script : scripts/fleuves-bassins/build.py ; le sommaire de la version : scripts/fleuves-bassins/manifest.js.
+# Les packs vont dans la version GitHub « telech-l-donnees » (avec telech-l-manifest.json, complété) : l'app les propose
+# avec « 📦 Installer » (Diagrammes → 🗺 Cartes → 🌊 Fleuves et bassins, Réglages → 🗂 Données).
+#
+# Lancer : onglet « Actions » → « Fleuves et bassins » → « Run workflow » (quoi : tout, fr ou monde).
+
+name: Fleuves et bassins
+
+on:
+  workflow_dispatch:
+    inputs:
+      quoi:
+        description: 'Ce qu’il faut refaire'
+        type: choice
+        options: [tout, fr, monde]
+        default: tout
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/fleuves-bassins.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telech-l-donnees
+  cancel-in-progress: false
+
+jobs:
+  packs:
+    # le « push » sert seulement à faire connaître ce travail à GitHub : il ne fabrique rien
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: "Préférer IPv4 (pas d’IPv6 sur la machine GitHub)"
+        run: echo 'precedence ::ffff:0:0/96 100' | sudo tee -a /etc/gai.conf
+      - name: Outils
+        run: python3 -m pip install --quiet 'pyshp==2.3.1'
+      - name: Fabriquer
+        env:
+          QUOI: ${{ inputs.quoi }}
+        run: |
+          set -e
+          mkdir -p gp-sortie
+          if [ "$QUOI" = tout ] || [ "$QUOI" = fr ]; then python3 scripts/fleuves-bassins/build.py fr --sortie gp-sortie/tl-fleuves_fr.json.gz; fi
+          if [ "$QUOI" = tout ] || [ "$QUOI" = monde ]; then python3 scripts/fleuves-bassins/build.py monde --sortie gp-sortie/tl-fleuves_monde.json.gz --cache "$RUNNER_TEMP/ne"; fi
+          ls -la gp-sortie
+      - name: Déposer dans la version « telech-l-donnees »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          R=telech-l-donnees
+          gh release download $R --repo "$GITHUB_REPOSITORY" --dir gp-sortie --pattern 'telech-l-manifest.json' 2>/dev/null || echo "pas encore de version"
+          node scripts/fleuves-bassins/manifest.js gp-sortie
+          gh release view $R --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create $R --repo "$GITHUB_REPOSITORY" --title "Les équivalents d'ailleurs (lot L)" --prerelease \
+              --notes "Packs installés à la demande par l'app. Licence et source dans chaque fichier."
+          gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber gp-sortie/tl-fleuves_*.json.gz
+          # le sommaire en dernier : l'app ne voit un pack qu'une fois son fichier en ligne
+          gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber gp-sortie/telech-l-manifest.json
+          cat gp-sortie/telech-l-manifest.json

@@ -148,6 +148,13 @@
         body.querySelectorAll('[data-sd-stage]').forEach(el => el.addEventListener('change', () => setH(el.dataset.sdStage, {stage: el.value}, T('{n} : {s}', {n: nameOf(D, el.dataset.sdStage), s: T(STAGES.find(s => s[0] === el.value)[2])}))));
         let drag = null;
         body.querySelectorAll('[data-sd-card]').forEach(c => { c.addEventListener('dragstart', e => { drag = c.dataset.sdCard; e.dataTransfer.setData('text/plain', drag); c.classList.add('is-drag'); }); c.addEventListener('dragend', () => c.classList.remove('is-drag')); });
+        // ♿ au clavier : Alt + ← / → sur une carte la passe à l'étape d'avant / d'après (comme la glisser d'une colonne à l'autre)
+        if (!ro) body.querySelectorAll('[data-sd-card]').forEach(c => c.addEventListener('keydown', e => {
+            if (!e.altKey || e.ctrlKey || e.metaKey || e.target !== c || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+            const id = c.dataset.sdCard, k = STAGES.findIndex(s => s[0] === stageOf(Number(id))), to = STAGES[k + (e.key === 'ArrowLeft' ? -1 : 1)]; e.preventDefault(); if (!to) return;
+            setH(id, {stage: to[0]}, T('{n} : {s}', {n: nameOf(D, id), s: T(to[2])}));
+            let n = 0; const back = () => { const el = body.querySelector(`[data-sd-card="${CSS.escape(id)}"]`); if (el && el !== c) { el.focus(); ext.lecteurs?.announce?.(T('{n} : {s}', {n: nameOf(D, id), s: T(to[2])})); } else if (n++ < 40) setTimeout(back, 100); }; setTimeout(back, 60); // (la colonne est redessinée après l'enregistrement)
+        }));
         body.querySelectorAll('[data-sd-col]').forEach(col => { col.addEventListener('dragover', e => { if (drag) { e.preventDefault(); col.classList.add('is-over'); } }); col.addEventListener('dragleave', () => col.classList.remove('is-over'));
             col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('is-over'); const id = drag || e.dataTransfer.getData('text/plain'); drag = null; if (id && stageOf(Number(id)) !== col.dataset.sdCol) setH(id, {stage: col.dataset.sdCol}, T('{n} : {s}', {n: nameOf(D, id), s: T(STAGES.find(s => s[0] === col.dataset.sdCol)[2])})); }); });
         body.querySelectorAll('[data-sd-edit]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.sdEdit, x = suiviOf(D)[id] || {};

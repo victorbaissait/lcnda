@@ -68,8 +68,8 @@
                     ${ext.openSheetEditor ? '<button type="button" class="button small secondary" data-rt-sheet title="Le tableur en grand : formules, tri, filtres, coller depuis Excel… puis « ✓ Enregistrer et revenir » (les lignes reliées à une fiche le restent)">🧾 Ouvrir dans le tableur</button>' : ''}
                     <button type="button" class="button small secondary" data-rt-csv title="Télécharger le tableau (s’ouvre dans Excel, Numbers, LibreOffice)">⤓ Exporter en CSV</button>
                     <span class="muted h-rt-hint">Coller depuis un tableur (ou glisser un fichier .csv) remplit les cellules · Entrée : cellule du dessous · Maj + Entrée : à la ligne</span></div>
-                <div class="h-rt-wrap"><table class="h-rt ${free ? 'is-free' : ''}"><thead><tr><th class="h-rt-corner">#</th>${t.cols.map((c, ci) => `<th data-rt-col="${ci}">${free ? '<span class="h-rt-grip" draggable="true" title="Glisser pour déplacer la colonne">⠿</span>' : ''}<input data-rt-colname="${ci}" value="${esc(c.name)}" placeholder="Colonne ${ci + 1}"></th>`).join('')}</tr></thead>
-                <tbody>${t.rows.map((r, ri) => `<tr data-rt-row="${ri}"><th class="h-rt-rowhead"><span class="h-rt-num" ${free ? 'draggable="true" title="Glisser pour déplacer la ligne"' : ''}>${free ? '⠿ ' : ''}${ri + 1}</span>
+                <div class="h-rt-wrap"><table class="h-rt ${free ? 'is-free' : ''}"><thead><tr><th class="h-rt-corner">#</th>${t.cols.map((c, ci) => `<th data-rt-col="${ci}">${free ? `<span class="h-rt-grip" draggable="true" title="Glisser pour déplacer la colonne" tabindex="0" role="button" data-grip-done="1" aria-label="${esc(i18n('Colonne {n} : Alt + ← ou → pour la déplacer', {n: ci + 1}))}">⠿</span>` : ''}<input data-rt-colname="${ci}" value="${esc(c.name)}" placeholder="Colonne ${ci + 1}"></th>`).join('')}</tr></thead>
+                <tbody>${t.rows.map((r, ri) => `<tr data-rt-row="${ri}"><th class="h-rt-rowhead"><span class="h-rt-num" ${free ? `draggable="true" title="Glisser pour déplacer la ligne" tabindex="0" role="button" aria-label="${esc(i18n('Ligne {n} : Alt + ↑ ou ↓ pour la déplacer', {n: ri + 1}))}"` : ''}>${free ? '⠿ ' : ''}${ri + 1}</span>
                         ${r.person ? `<span class="h-rt-person"><button type="button" class="link-button" data-rt-openp="${ri}" title="Ouvrir la fiche">👤 ${esc(r.person.name)}</button><button type="button" class="icon-button" data-rt-unp="${ri}" title="Ne plus rattacher cette ligne à la fiche">✕</button></span>` : `<button type="button" class="icon-button h-rt-addp" data-rt-person="${ri}" title="Cette ligne parle de quelqu’un : la rattacher à sa fiche (bloc « Recueils » de la personne)">👤</button>`}</th>
                     ${t.cols.map((c, ci) => { const k = ri + ':' + ci; if (covered.has(k)) return ''; const a = anchor.get(k);
                         return `<td ${a ? `rowspan="${a.r1 - a.r + 1}" colspan="${a.c1 - a.c + 1}" class="is-merged ${inSel(ri, ci) ? 'is-sel' : ''}"` : inSel(ri, ci) ? 'class="is-sel"' : ''} data-rt-cell="${ri}:${ci}"><div contenteditable="plaintext-only" spellcheck="false" data-rt-text>${esc(r.c[c.id] || '')}</div></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -178,6 +178,12 @@
         function dragging() {
             let drag = null;
             const move = (list, from, to) => { const [x] = list.splice(from, 1); list.splice(to, 0, x); };
+            const keyMove = (kind, i, dir) => {
+                if (t.locked) return; const list = kind === 'col' ? t.cols : t.rows, to = i + dir; if (to < 0 || to >= list.length) return;
+                mergesMove(kind === 'col' ? 'c' : 'r', i, to); move(list, i, to); sel = null; changed(); paint();
+                box.querySelector(kind === 'col' ? `th[data-rt-col="${to}"] .h-rt-grip` : `tr[data-rt-row="${to}"] .h-rt-num`)?.focus();
+                ext.lecteurs?.announce?.(i18n('Déplacé : {n} sur {total}', {n: to + 1, total: list.length}));
+            };
             box.querySelectorAll('th[data-rt-col]').forEach(th => {
                 const grip = th.querySelector('.h-rt-grip');
                 grip?.addEventListener('dragstart', e => { drag = {kind: 'col', i: Number(th.dataset.rtCol)}; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'col'); th.classList.add('is-dragging'); });
@@ -185,6 +191,8 @@
                 th.addEventListener('dragover', e => { if (drag?.kind === 'col') { e.preventDefault(); th.classList.add('is-drop'); } });
                 th.addEventListener('dragleave', () => th.classList.remove('is-drop'));
                 th.addEventListener('drop', e => { e.preventDefault(); th.classList.remove('is-drop'); if (drag?.kind !== 'col') return; const to = Number(th.dataset.rtCol); if (to !== drag.i) { mergesMove("c", drag.i, to); move(t.cols, drag.i, to); sel = null; changed(); paint(); } drag = null; });
+                // ♿ au clavier : Alt + ← / → sur la poignée de la colonne
+                grip?.addEventListener('keydown', e => { if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; e.preventDefault(); e.stopPropagation(); keyMove('col', Number(th.dataset.rtCol), e.key === 'ArrowLeft' ? -1 : 1); });
             });
             box.querySelectorAll('tr[data-rt-row]').forEach(tr => {
                 const head = tr.querySelector('.h-rt-num');
@@ -193,6 +201,8 @@
                 tr.addEventListener('dragover', e => { if (drag?.kind === 'row') { e.preventDefault(); tr.classList.add('is-drop'); } });
                 tr.addEventListener('dragleave', () => tr.classList.remove('is-drop'));
                 tr.addEventListener('drop', e => { e.preventDefault(); tr.classList.remove('is-drop'); if (drag?.kind !== 'row') return; const to = Number(tr.dataset.rtRow); if (to !== drag.i) { mergesMove("r", drag.i, to); move(t.rows, drag.i, to); sel = null; changed(); paint(); } drag = null; });
+                // ♿ au clavier : Alt + ↑ / ↓ sur le numéro de la ligne
+                head.addEventListener('keydown', e => { if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return; e.preventDefault(); e.stopPropagation(); keyMove('row', Number(tr.dataset.rtRow), e.key === 'ArrowUp' ? -1 : 1); });
             });
         }
         // E4 : un fichier de tableur (.csv, .tsv, .txt) glissé sur le tableau remplit les cellules, comme un collage

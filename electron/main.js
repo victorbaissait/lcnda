@@ -18,6 +18,7 @@ const updates = require('./updates'); // 🔄 mises à jour (dernière version p
 const { LanGate } = require('./lan-gate'); // 🖧 plusieurs ordinateurs : la porte du wifi (coupée au départ)
 const importFolder = require('./import-folder'); // 📁 Documents → importer un dossier (sans suivre de lien, rien hors du dossier)
 const ffmpeg = require('./ffmpeg'); // 🔄 Convertir : FFmpeg s'il est déjà installé (jamais livré)
+const pdfBalise = require('./pdf-balise'); // ♿📄 PDF accessible (balisé) d'un document imprimé
 const appIcon = require('./app-icon'); // 🎨 couleurs de l'icône : redessinée pendant que l'app est ouverte (jamais les fichiers de l'app)
 
 const APP_TITLE = 'Carnet numérique des ancêtres';
@@ -576,6 +577,23 @@ ipcMain.handle('lcnda:ffmpeg', async (event, cmd, data, opts) => {
   if (cmd === 'detect' || cmd === 'again') { const f = await ffmpeg.detect({ again: cmd === 'again' }); return { found: !!f.found, version: f.version || '', h264: !!f.h264 }; } // jamais le chemin
   if (cmd === 'mp4') return ffmpeg.toMp4(data instanceof Uint8Array ? data : new Uint8Array(0), opts && typeof opts === 'object' ? opts : {});
   return { ok: false, error: 'Commande inconnue' };
+});
+// ♿📄 « Enregistrer en PDF accessible » (fenêtre « Imprimer », app-actions.js) : un PDF BALISÉ par Chromium (electron/pdf-balise.js).
+// La page donne le document et le format ; le chemin vient seulement de la fenêtre système « Enregistrer », revérifié (absolu, .pdf).
+ipcMain.handle('lcnda:save-pdf', async (event, html, opts) => {
+  if (!fromApp(event)) return { ok: false, error: 'Refusé' };
+  const req = pdfBalise.cleanRequest(html, opts);
+  if (req.error) return { ok: false, error: req.error };
+  const result = await dialog.showSaveDialog(win, { title: 'Enregistrer en PDF accessible', buttonLabel: 'Enregistrer',
+    defaultPath: path.join(app.getPath('documents'), pdfBalise.safeFileName(req.title)), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+  if (result.canceled || !result.filePath) return { canceled: true };
+  const file = pdfBalise.pdfTarget(result.filePath);
+  if (!file) return { ok: false, error: 'Ce chemin ne convient pas pour un PDF.' };
+  try {
+    const pdf = await pdfBalise.renderTaggedPdf(req, { BrowserWindow, tmpDir: app.getPath('temp'), baseUrl: server.origin + '/' });
+    fs.writeFileSync(file, pdf);
+    return { ok: true, name: path.basename(file), size: pdf.length };
+  } catch (err) { appLog('PDF accessible : ' + err.message); return { ok: false, error: 'Le PDF n’a pas pu être fait : ' + err.message }; }
 });
 ipcMain.handle('lcnda:browsers', (event) => (fromApp(event) ? browsers.listBrowsers() : []));
 ipcMain.handle('lcnda:open-in-browser', (event, id, url) => {

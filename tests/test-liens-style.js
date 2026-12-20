@@ -42,9 +42,9 @@ function engine(stored = null) {
         assert.deepEqual([...new Set(ui.match(/genealogie-[a-z-]+/g))], [KEY], 'aucune autre clé');
         assert.doesNotMatch(ui, /\bconfirm\(|\bprompt\(/, 'jamais confirm() / prompt()');
     });
-    await t('index.php : le moteur sans defer dans <head>, le réglage en ?v=1 et sa feuille en ?v=2', () => {
+    await t('index.php : le moteur sans defer dans <head> (?v=2), le réglage en ?v=3 et sa feuille en ?v=2', () => {
         const ix = read('index.php'), head = ix.slice(0, ix.indexOf('</head>'));
-        assert.match(head, /<script src="assets\/js\/app-liens-style-core\.js\?v=1"><\/script>/);
+        assert.match(head, /<script src="assets\/js\/app-liens-style-core\.js\?v=2"><\/script>/);
         assert.match(head, /assets\/css\/liens-style\.css\?v=2/); // ?v=2 : la feuille a changé (l'aperçu ne colle plus, test-rien-de-colle-3.js)
         assert.match(ix, /<script src="assets\/js\/app-liens-style\.js\?v=3" defer><\/script>/); // ?v=2 : le bouton « ↺ Remettre comme au départ » (K3) ; ?v=3 : onglets sans aria-pressed (♿ axe)
     });

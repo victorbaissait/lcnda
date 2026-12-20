@@ -141,9 +141,10 @@
     }
     /** ⌗ une autre projection de l'app (Lambert-93, Lambert conique, Cassini, Bonne…), celles des cartes des diagrammes (makeProj) */
     function projectOther(bb, W, H, type, pad) {
-        // « ortho@3,46 » : le globe centré sur 3° E, 46° N (🌍 Choix de la projection, heritage-carte-libre-qgis3.js)
-        const m = /^([a-z0-9]+)@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/i.exec(String(type)), kind = m ? m[1] : type;
-        const P = ext.diagramCartes.makeProj(m ? {kind, lon: +m[2], lat: +m[3]} : {kind: type}, bb), R = Math.PI / 180; if (!P?.f || !P?.inv) return null;
+        // « ortho@3,46 » : le globe centré sur 3° E, 46° N (🌍 Choix de la projection, heritage-carte-libre-qgis3.js) ; « …/sud » : ⬇ Sud en haut
+        const south = /\/sud$/.test(String(type)), t0 = String(type).replace(/\/sud$/, '');
+        const m = /^([a-z0-9]+)@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/i.exec(t0), kind0 = m ? m[1] : t0, kind = kind0 === 'auto' || !kind0 ? 'equirect' : kind0;
+        const P = ext.diagramCartes.makeProj(m ? {kind, lon: +m[2], lat: +m[3], south} : {kind, south}, bb), R = Math.PI / 180; if (!P?.f || !P?.inv) return null;
         const lam0 = (m ? +m[2] : (bb[0] + bb[2]) / 2) * R, phi0 = (m ? +m[3] : Math.max(-89, Math.min(89, (bb[1] + bb[3]) / 2))) * R;
         const ok2 = q => Number.isFinite(q[0]) && Number.isFinite(q[1]);
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -165,7 +166,11 @@
         const cs = [inv(0, 0), inv(W, 0), inv(0, H), inv(W, H), inv(W / 2, 0), inv(W / 2, H), inv(0, H / 2), inv(W, H / 2)].filter(ok2);
         let view = cs.length ? [Math.min(...cs.map(q => q[0])), Math.min(...cs.map(q => q[1])), Math.max(...cs.map(q => q[0])), Math.max(...cs.map(q => q[1]))] : bb.slice();
         if (!(view[2] - view[0] > 1e-9 && view[3] - view[1] > 1e-9) || (P.outline && bb[2] - bb[0] >= 359)) view = bb.slice(); // tout le globe : tout peut se voir
-        return {p, inv, k, mpp, W, H, view, merc: false, type};
+        // ✨ une projection de d3 (interrompue, en solide) : les contours et les traits coupés aux interruptions (jamais un trait à travers le vide)
+        const toFlat = c => { const a = new Float64Array(c.length * 2); c.forEach((q, i) => { a[2 * i] = +q[0]; a[2 * i + 1] = +q[1]; }); return a; };
+        const piece = (a, close) => { let d = ''; for (let i = 0; i + 1 < a.length; i += 2) d += (i ? 'L' : 'M') + f1(ox + k * a[i]) + ' ' + f1(oy - k * a[i + 1]); return d && close ? d + 'Z' : d; };
+        const cutD = P.d3 && P.cut ? {ring: c => P.cut(toFlat(c)).map(a => piece(a, true)).join(''), line: c => (P.cutLine ? P.cutLine(toFlat(c)).map(a => piece(a, false)).join('') : '')} : null;
+        return {p, inv, k, mpp, W, H, view, merc: false, type, south, cutD};
     }
     const NICE = [1, 2, 5];
     /** l'échelle graphique : une longueur ronde (1, 2, 5 × 10ⁿ m) d'environ un cinquième de la largeur */
@@ -175,8 +180,8 @@
         const px = best / mpp, label = best >= 1000 ? `${f2(best / 1000).toLocaleString('fr-FR')} km` : `${best} m`;
         return {m: best, px, label, half: best / 2 >= 1000 ? `${f2(best / 2000).toLocaleString('fr-FR')} km` : `${best / 2} m`};
     }
-    const ringD = (ring, pr) => { let d = ''; for (let i = 0; i < ring.length; i++) { const q = pr.p(ring[i][0], ring[i][1]); d += (i ? 'L' : 'M') + f1(q[0]) + ' ' + f1(q[1]); } return d; };
-    const lineD = (coords, pr) => ringD(coords, pr);
+    const ringD = (ring, pr) => { if (pr.cutD) return pr.cutD.ring(ring).replace(/Z$/, ''); let d = ''; for (let i = 0; i < ring.length; i++) { const q = pr.p(ring[i][0], ring[i][1]); d += (i ? 'L' : 'M') + f1(q[0]) + ' ' + f1(q[1]); } return d; };
+    const lineD = (coords, pr) => (pr.cutD ? pr.cutD.line(coords) : ringD(coords, pr));
     const geomBox = g => { let b = [Infinity, Infinity, -Infinity, -Infinity]; const walk = c => { if (typeof c[0] === 'number') { if (c[0] < b[0]) b[0] = c[0]; if (c[0] > b[2]) b[2] = c[0]; if (c[1] < b[1]) b[1] = c[1]; if (c[1] > b[3]) b[3] = c[1]; } else c.forEach(walk); }; if (g?.coordinates) walk(g.coordinates); return b; };
     const boxHit = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
     const inRing = (pt, ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };

@@ -575,7 +575,8 @@
     async function syncLightboxTrack(item) {
         const el = ['lightbox-video', 'lightbox-audio'].map(i => document.getElementById(i)).find(x => x && !x.hidden && x.getAttribute('src'));
         document.querySelectorAll('#lightbox track[data-a11y-track]').forEach(t => { if (!el || t.parentElement !== el || t.dataset.a11yTrack !== String(item?.id)) t.remove(); });
-        if (!el || !item?.id || !/^(video|audio)$/i.test(String(item.media_type || '')) || el.querySelector('track[data-a11y-track]')) return;
+        const trBox = document.getElementById('a11y-lb-tr'); if (trBox && (!el || trBox.dataset.id !== String(item?.id))) trBox.remove();
+        if (!el || !item?.id || !/^(video|audio)$/i.test(String(item.media_type || ''))) return;
         const key = `${item.id}|${item.filename || ''}`;
         let lines = trackDone.get(key);
         if (lines === undefined) {
@@ -583,11 +584,24 @@
             try { const r = A().api ? await A().api('audio_transcript', {media_id: item.id, filename: item.filename || ''}) : null; lines = Array.isArray(r?.lines) ? r.lines.filter(l => l && String(l.text || '').trim()) : []; } catch (_) { lines = []; }
             trackDone.set(key, lines);
         }
+        if (lines?.length && el.getAttribute('src')) paintTranscript(el, item, lines);
         if (!lines?.length || el.querySelector('track[data-a11y-track]') || !el.getAttribute('src')) return;
         const cue = lines.map((l, i) => { const end = lines[i + 1] ? Number(lines[i + 1].t) : Number(l.t) + 6; return `${i + 1}\n${vttTime(l.t)} --> ${vttTime(Math.max(end, Number(l.t) + 0.5))}\n${l.who ? `<v ${String(l.who).replace(/[<>\n]/g, ' ')}>` : ''}${String(l.text).replace(/-->/g, '→').replace(/\n+/g, ' ')}`; }).join('\n\n');
         const t = document.createElement('track'); t.kind = 'captions'; t.label = i18n('Transcription'); t.srclang = (window.LCNDA_I18N?.lang || 'fr'); t.dataset.a11yTrack = String(item.id);
         t.src = URL.createObjectURL(new Blob([`WEBVTT\n\n${cue}\n`], {type: 'text/vtt'}));
         el.appendChild(t);
+    }
+    /* ♿ la transcription d'un son ou d'une vidéo (🎧 studio du son, Whisper) lisible en entier dans la visionneuse : « 📝 Transcription »
+       (un <details> fermé au départ), chaque ligne avec son heure ; un clic sur l'heure y amène le son. Pour qui n'entend pas, ou préfère lire. */
+    const mmss = t => { const s = Math.max(0, Math.floor(Number(t) || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+    function paintTranscript(el, item, lines) {
+        let box = document.getElementById('a11y-lb-tr'); if (box && box.dataset.id === String(item.id)) return; box?.remove();
+        const aside = document.querySelector('#lightbox .lightbox-details'); if (!aside) return;
+        box = document.createElement('details'); box.id = 'a11y-lb-tr'; box.className = 'a11y-lb-tr'; box.dataset.id = String(item.id);
+        box.innerHTML = `<summary>📝 ${esc(i18n('Transcription'))} <small>${esc(i18n('{n} lignes', {n: lines.length}))}</small></summary>
+            <ol class="a11y-lb-tr-l">${lines.slice(0, 2000).map(l => `<li><button type="button" class="a11y-lb-tr-t" data-a11y-seek="${Number(l.t) || 0}" aria-label="${esc(i18n('Écouter à {t}', {t: mmss(l.t)}))}">${mmss(l.t)}</button> ${l.who ? `<b>${esc(String(l.who))} :</b> ` : ''}${esc(String(l.text || ''))}</li>`).join('')}</ol>`;
+        box.addEventListener('click', e => { const b = e.target.closest('[data-a11y-seek]'); if (!b) return; const m = ['lightbox-video', 'lightbox-audio'].map(i => document.getElementById(i)).find(x => x && !x.hidden); if (!m) return; try { m.currentTime = Number(b.dataset.a11ySeek) || 0; m.play?.()?.catch?.(() => {}); } catch (_) {} });
+        aside.prepend(box);
     }
     /* un seul observateur pour les images et les vidéos ajoutées ou changées */
     let mediaQueue = new Set(), mediaTimer = 0;
@@ -1022,8 +1036,29 @@
     function reset() { P = DEFAULTS(); try { localStorage.removeItem(KEY); } catch (_) {} stop(); sim = ''; try { sessionStorage.removeItem(SIM_KEY); } catch (_) {} apply(); refreshPage(); }
     function set(k, v) { if (typeof k === 'object') Object.assign(P, k); else P[k] = v; save(); apply(); }
 
+    /* ♿ le même champ « Description (lue par les lecteurs d'écran) » là où l'on pose un média : albums, tableaux, cartes perso.
+       Un seul écouteur (délégué) garde le texte 350 ms après la frappe ; jamais en kiosque, pour un invité ou en lecture seule. */
+    const altRO = () => document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST || document.documentElement.classList.contains('base-readonly');
+    function altFieldHtml(id, opts = {}) {
+        const mid = Number(id); if (!(mid > 0) || altRO()) return '';
+        const uid = `a11y-alt-${mid}-${Math.random().toString(36).slice(2, 7)}`;
+        const ph = (() => { const own = readAlts()[mid]; if (own) return ''; const a = altFor(mid); return a || ''; })();
+        return `<div class="a11y-alt-field${opts.cls ? ' ' + esc(opts.cls) : ''}"><label for="${uid}">${esc(i18n('Description'))} <small>${esc(i18n('(lue par les lecteurs d’écran)'))}</small></label>
+            <textarea id="${uid}" rows="${opts.rows || 2}" maxlength="600" data-a11y-alt-for="${mid}" placeholder="${esc(ph)}">${esc(readAlts()[mid] || '')}</textarea></div>`;
+    }
+    function editAlt(id, title) {
+        const mid = Number(id); if (!(mid > 0) || altRO() || !ext.openDialog) return;
+        if (!byId.has(mid)) wantIds.add(mid);
+        ext.openDialog({title: `♿ ${i18n('Description')}${title ? ' — ' + title : ''}`, body: `${altFieldHtml(mid, {rows: 4})}
+            <p class="hint">${esc(i18n('Pour qui ne voit pas l’écran : son lecteur d’écran lira ce texte à la place de la photo, de la vidéo, du son ou du document. Dis ce qu’on voit ou ce qu’on entend, en une ou deux phrases. Gardé tout de suite, sans « Enregistrer ».'))}</p>`});
+    }
+    const altTimers = new Map();
+    const altSave = ta => { const id = ta.dataset.a11yAltFor; clearTimeout(altTimers.get(id)); altTimers.delete(id); if (!altRO() && !ta.readOnly && !ta.disabled) writeAlt(id, ta.value); };
+    document.addEventListener('input', e => { const ta = e.target.closest?.('textarea[data-a11y-alt-for]'); if (!ta) return; const id = ta.dataset.a11yAltFor; clearTimeout(altTimers.get(id)); altTimers.set(id, setTimeout(() => altSave(ta), 350)); });
+    document.addEventListener('change', e => { const ta = e.target.closest?.('textarea[data-a11y-alt-for]'); if (ta) altSave(ta); });
+
     ext.access = {get: () => ({...P}), mediaAlt: id => readAlts()[Number(id)] || readAlts()[String(id)] || "", set, reset, apply, clean: cleanPrefs, reload: () => { load(); apply(); }, simulate, speak, stop, personPageText, fixMatrix, OI, KEY,
-        punctuate, insertDictated, dictationWhy, altFor, mediaAlts: readAlts, setMediaAlt: writeAlt, simpleOff};
+        punctuate, insertDictated, dictationWhy, altFor, mediaAlts: readAlts, setMediaAlt: writeAlt, simpleOff, altFieldHtml, editAlt, altEditable: () => !altRO(), altForSrc: src => { const f = String(src || '').replace(/^\.?\/?media\//, ''); let d = f; try { d = decodeURIComponent(f); } catch (_) {} const id = byFile.get(f) || byFile.get(d); return id ? (readAlts()[id] || '') : ''; }};
 
     /* ═════ Démarrage : appliqué tout de suite, avant même l'app ═════ */
     load();

@@ -437,8 +437,10 @@
 
     /* ═════════════ 🌍 Projections : « ortho@lon,lat » ; les fonds en tuiles seulement dans celle du web ═════════════ */
     const WEB = new Set(['auto', 'mercator', 'equirect', '']);
-    const parseProj = s => { const m = /^([a-z0-9]+)@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/i.exec(String(s || '')); return m ? {kind: m[1], lon: +m[2], lat: +m[3]} : {kind: String(s || 'auto')}; };
-    const isWeb = spec => WEB.has(parseProj(spec?.view?.projection).kind);
+    // « …/sud » : ⬇ Sud en haut (la carte tournée d'un demi-tour, les textes restent droits)
+    const parseProj = s => { const t = String(s || ''), south = /\/sud$/.test(t), u = t.replace(/\/sud$/, ''), m = /^([a-z0-9]+)@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/i.exec(u);
+        return m ? {kind: m[1], lon: +m[2], lat: +m[3], south} : {kind: u || 'auto', south}; };
+    const isWeb = spec => { const p = parseProj(spec?.view?.projection); return WEB.has(p.kind) && !p.south; };
     const isTiled = L => L?.type === 'source' && C()?.sources?.[L.source]?.kind === 'image';
     const hideTiles = (L, spec) => !isWeb(spec) && isTiled(L);
     /** le centre du globe (ou null) */
@@ -702,25 +704,37 @@
     /* ── 🌍 projection ── */
     const PROJS = [['auto', 'Projection du web (comme avant)', 'les fonds en ligne s’affichent', 'les surfaces grossissent vers le nord'], ['lambert93', 'Lambert-93 (France officielle)', 'la carte de France officielle', 'faite pour la France seulement'],
         ['laea', 'Surfaces justes (Europe)', 'des surfaces comparables', 'les formes s’étirent sur les bords'], ['equalearth', 'Surfaces justes (monde entier)', 'un planisphère honnête', 'les pays du bord penchent'], ['ortho', 'Globe vu de l’espace', 'beau pour situer un pays', 'on ne voit qu’une moitié de la Terre']];
+    /** ✨ les projections surprenantes (celles des cartes des diagrammes, chargées à la demande) : [clé, nom, ✓, ✗] */
+    const surprenantes = () => { const G = ext.diagramCartes; if (!G?.PROJS || !G.D3P) return [];
+        return G.PROJS.filter(x => G.D3P.has(x[0])).map(x => { const m = /^✓\s*(.*?)\s*·\s*✗\s*(.*)$/.exec(String(x[3] || '')); return [x[0], x[1], m ? m[1] : '', m ? m[2] : '']; }); };
+    const allProjs = () => PROJS.concat(surprenantes());
+    /** celles qui se posent sur un lieu (le centre se choisit ici) : le globe, ✨ le village à la loupe, la vue de satellite, la loxodromique */
+    const CENTRED = new Set(['ortho', 'village', 'satellite', 'loximuthal', 'planet', 'ribbon', 'twopoint']);
     function openProj(tool) {
         if (roStop(tool)) return null;
-        const s0 = tool.spec(), cur = parseProj(s0.view.projection), curK = WEB.has(cur.kind) ? 'auto' : cur.kind;
-        const body = `<fieldset class="q3-opts"><legend>${esc(T('Projection'))}</legend>${PROJS.map(([k, l, p, m]) => `<label class="q3-opt"><input type="radio" name="pj" value="${k}"${k === curK ? ' checked' : ''}><b>${esc(T(l))}</b>${pc(p, m)}</label>`).join('')}</fieldset>
-            <div class="clo-row" data-q3-ortho${curK === 'ortho' ? '' : ' hidden'}><label>${esc(T('Centre du globe'))} <input type="text" name="ctr" list="q3-places2" autocomplete="off" value="${cur.kind === 'ortho' && Number.isFinite(cur.lat) ? esc(`${cur.lat}, ${cur.lon}`) : ''}" placeholder="${esc(T('Un lieu, « centre » ou « 45,83, 1,26 »'))}"></label><datalist id="q3-places2"></datalist></div>
+        const s0 = tool.spec(), cur = parseProj(s0.view.projection), curK = WEB.has(cur.kind) ? 'auto' : cur.kind, sur = surprenantes();
+        const radio = ([k, l, p, m]) => `<label class="q3-opt"><input type="radio" name="pj" value="${k}"${k === curK ? ' checked' : ''}><b>${esc(T(l))}</b>${pc(p, m)}</label>`;
+        const body = `<fieldset class="q3-opts"><legend>${esc(T('Projection'))}</legend>${PROJS.map(radio).join('')}</fieldset>
+            ${sur.length ? `<fieldset class="q3-opts"><legend>${esc(T('✨ Surprenantes'))}</legend>${sur.map(radio).join('')}</fieldset>` : ''}
+            <fieldset class="q3-opts"><legend>${esc(T('Orientation'))}</legend><label class="q3-opt"><input type="radio" name="pjs" value=""${cur.south ? '' : ' checked'}><b>${esc(T('⬆ Nord en haut'))}</b>${pc('la carte comme on a l’habitude de la lire', 'une habitude, pas une vérité : la Terre n’a pas de haut')}</label>
+            <label class="q3-opt"><input type="radio" name="pjs" value="1"${cur.south ? ' checked' : ''}><b>${esc(T('⬇ Sud en haut'))}</b>${pc('un autre regard sur le monde, comme certaines cartes anciennes', 'déroutant au premier coup d’œil ; les textes restent droits')}</label></fieldset>
+            <div class="clo-row" data-q3-ortho${CENTRED.has(curK) ? '' : ' hidden'}><label>${esc(T('Centre du globe'))} <input type="text" name="ctr" list="q3-places2" autocomplete="off" value="${CENTRED.has(cur.kind) && Number.isFinite(cur.lat) ? esc(`${cur.lat}, ${cur.lon}`) : ''}" placeholder="${esc(T('Un lieu, « centre » ou « 45,83, 1,26 »'))}"></label><datalist id="q3-places2"></datalist></div>
             <p class="cl-mini">${esc(T('Les fonds en ligne en tuiles ne suivent que la projection du web : ailleurs, ils sont cachés (les contours de l’app restent).'))}</p>`;
         const D = dlg(T('🌍 Le choix de la projection'), body, {ok: T('Appliquer'), onOk: async el => {
-            const k = el.querySelector('[name="pj"]:checked')?.value || 'auto', s = tool.spec(), prev = s.view.q3prev || null;
-            if (k === 'ortho') { const t = fval(el, 'ctr').trim(), b = s.view.bbox; let c = {lon: (b[0] + b[2]) / 2, lat: (b[1] + b[3]) / 2};
+            const k = el.querySelector('[name="pj"]:checked')?.value || 'auto', south = el.querySelector('[name="pjs"]:checked')?.value === '1', s = tool.spec(), prev = s.view.q3prev || null;
+            const G = ext.diagramCartes; if (G?.D3P?.has(k) && G.loadD3Proj && !G.d3Ready?.()) { try { await G.loadD3Proj(); } catch (_) { toast(T('Les projections surprenantes n’ont pas pu être chargées.')); return false; } }
+            if (CENTRED.has(k)) { const t = fval(el, 'ctr').trim(), b = s.view.bbox; let c = {lon: (b[0] + b[2]) / 2, lat: (b[1] + b[3]) / 2};
                 if (t && O()?.resolvePlace) c = await O().resolvePlace(t, s);
                 if (!prev) s.view.q3prev = {bbox: s.view.bbox.slice(), lock: !!s.view.lock, projection: s.view.projection || 'auto'};
-                s.view.projection = `ortho@${r2(Math.max(-180, Math.min(180, c.lon)))},${r2(Math.max(-89, Math.min(89, c.lat)))}`; s.view.bbox = [-180, -85, 180, 85]; s.view.lock = true;
+                s.view.projection = `${k}@${r2(Math.max(-180, Math.min(180, c.lon)))},${r2(Math.max(-89, Math.min(89, c.lat)))}`; s.view.bbox = [-180, -85, 180, 85]; s.view.lock = true;
             } else { if (prev) { s.view.bbox = prev.bbox; s.view.lock = prev.lock; delete s.view.q3prev; } s.view.projection = k; }
+            if (south) s.view.projection += '/sud';
             tool.set(s);
-            const L = PROJS.find(x => x[0] === k); if (A().undoToast) A().undoToast(T('🌍 Projection : {p}', {p: T(L[1])}), {undo: () => tool.el.querySelector('[data-cl-cmd="undo"]')?.click()});
+            const L = allProjs().find(x => x[0] === k) || PROJS[0]; if (A().undoToast) A().undoToast(T('🌍 Projection : {p}', {p: T(L[1])}), {undo: () => tool.el.querySelector('[data-cl-cmd="undo"]')?.click()});
             return true;
         }});
         if (!D) return null;
-        D.el.querySelectorAll('[name="pj"]').forEach(x => x.addEventListener('change', () => { D.el.querySelector('[data-q3-ortho]').hidden = D.el.querySelector('[name="pj"]:checked')?.value !== 'ortho'; }));
+        D.el.querySelectorAll('[name="pj"]').forEach(x => x.addEventListener('change', () => { D.el.querySelector('[data-q3-ortho]').hidden = !CENTRED.has(D.el.querySelector('[name="pj"]:checked')?.value); }));
         O()?.familyPlaces?.().then(list => { const d = D.el.querySelector('#q3-places2'); if (d) d.innerHTML = list.slice(0, 2000).map(p => `<option value="${esc(p.name)}">`).join(''); }).catch(() => {});
         return D;
     }
@@ -840,6 +854,11 @@
     function install() {
         const CL = C(); if (!CL?.addHook || install.done) return !!install.done; install.done = true;
         CL.addHook('hide', hideTiles); CL.addHook('filter', globeFilter); CL.addHook('overlay', overlayHook);
+        // ✨ une carte enregistrée avec une projection surprenante : on charge ses outils (d3) puis on redessine ; ⬇ Sud en haut : la rose des vents
+        const needD3 = spec => { const G = ext.diagramCartes; return !!(G?.D3P?.has(parseProj(spec?.view?.projection).kind) && G.loadD3Proj && !G.d3Ready?.()); };
+        CL.addHook('prepare', spec => (needD3(spec) ? ext.diagramCartes.loadD3Proj() : null));
+        CL.addHook('draw', api => { const s = api?.spec?.(); if (needD3(s) && !api.__d3wait) { api.__d3wait = 1; ext.diagramCartes.loadD3Proj().then(() => { if (api.el?.isConnected) api.drawMap(); }).catch(() => {}); } });
+        CL.addHook('overlay', (spec, {W, H}) => (parseProj(spec?.view?.projection).south && ext.diagramCartes?.compassRose ? ext.diagramCartes.compassRose(W, H) : ''));
         if (hasDoc()) {
             TOOLS.forEach(([k, icon, label, hint, fn]) => CL.registerTool(k, {label, icon, hint, run: (spec, {tool} = {}) => { if (tool) fn(tool); return null; }}));
             CL.registerExporter('q3-geopdf', {label: 'PDF géolocalisé (téléphone)…', icon: '📱', hint: 'le point bleu du GPS sur ta carte', run: (spec, o = {}) => { if (o.tool) openPhone(o.tool, 'pdf'); else toast(T('Ouvre la carte pour l’exporter.')); return null; }});

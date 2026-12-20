@@ -32,6 +32,9 @@
     const SIZE = {ad: 3772, at: 1094138, be: 214082, bg: 6546, ch: 580016, cz: 1417818, de: 10077769, dk: 451860, ee: 173314, es: 1793916, fi: 306587, gb: 16193959, gr: 120645, hr: 24315,
         hu: 8400, ie: 19208, is: 991, it: 1469981, li: 2147, lt: 1558, lu: 4345, lv: 49834, mc: 661, mt: 17248, nl: 1647793, no: 352386, pl: 2255011, pt: 393550, ro: 85426, se: 5756362,
         si: 73909, sk: 57539, 'tl-cimetieres': 4279325, 'tl-mines': 3590188,
+        // 🌊 estimés (pas encore fabriqués, décembre 2026 : essai de scripts/fleuves-bassins/build.py sur un coin de Corrèze, ≈ 500 cours d'eau
+        //    pour 53 Ko, × ≈ 60 000 cours d'eau de 2 km et plus en France ; Natural Earth 1:10 m, rivières + Europe ≈ 1,5 Mo)
+        'tl-fleuves_fr': 8e6, 'tl-fleuves_monde': 1.5e6,
         // 🚩 lot V : tv-flags mesuré (novembre 2026) ; les packs par partie du monde estimés (fichiers Commons distincts des éléments avec un drapeau
         //    sur Wikidata, novembre 2026, × ≈ 5,6 Ko par image dans tv-flags)
         'tv-flags': 49471713, 'tv-flags_europe_west': 47e6, 'tv-flags_europe_north': 32e6, 'tv-flags_europe_central': 67e6, 'tv-flags_europe_south': 16e6,
@@ -48,6 +51,8 @@
         //    d'après la fabrication de décembre 2026 : 62 820 espèces de 9 articles ou plus = 2,4 Mo)
         'tv-especes_monde': 3.5e6};
     const OTHER = {'tl-cimetieres': '✝️ Cimetières du monde (Wikidata)', 'tl-mines': '⛏ Mines du monde (USGS MRDS)',
+        // 🌊 Fleuves et bassins (heritage-diagram-fleuves.js ; .github/workflows/fleuves-bassins.yml)
+        'tl-fleuves_fr': '🌊 Rivières de France et leurs six bassins (BD TOPAGE, IGN, OFB)', 'tl-fleuves_monde': '🌊 Grands fleuves du monde (Natural Earth)',
         // 🖼 lot V : une galerie d'images par famille (Wikidata CC0 + Wikimedia Commons, licence de chaque image dans le pack)
         'tv-flags': '🚩 Galerie : drapeaux', 'tv-decorations': '🎖 Galerie : décorations', 'tv-processes': '🖼 Galerie : procédés photo', 'tv-vehicles': '🚲 Galerie : véhicules',
         'tv-coiffes': '👒 Galerie : coiffes et costumes', 'tv-uniforms': '🎩 Galerie : uniformes et grades', 'tv-churches': '⛪ Galerie : églises et calvaires', 'tv-buildings': '🏛 Galerie : bâtiments',
@@ -190,7 +195,7 @@
 
     /* ─────────── 🗂 Réglages → Données : la famille « gp » (app-listes-maj.js : file, pause, ↶, 🗑) ─────────── */
     const FAMILY = {id: 'gp', icon: '📦', theme: 'Lieux et histoire', tab: '', status: 'gp_status', info: 'gp_dl_info', pre: 'gp', finish: 'gp_dl_finish', body: k => ({id: k}), multi: true,
-        source: 'Wikidata ; USGS (voir chaque pack)', licence: 'CC0 1.0, domaine public', url: 'https://github.com/victorbaissait/lcnda/releases',
+        source: 'Wikidata ; USGS ; BD TOPAGE (IGN, OFB) ; Natural Earth (voir chaque pack)', licence: 'CC0 1.0, domaine public, Licence Ouverte 2.0', url: 'https://github.com/victorbaissait/lcnda/releases',
         installed: (s, k) => !!s?.packs?.[k], built: (s, k) => s?.packs?.[k]?.built || '', size: (s, k) => s?.packs?.[k]?.size || 0, online: (i, k) => i?.packs?.[k],
         // 🏘 les communes du monde (des centaines de packs) : seulement celles qui sont installées ; les autres se choisissent dans « 🌍 Tous les pays… »
         itemsOf: (s, i) => [...new Set([...KNOWN, ...Object.keys(s?.packs || {}), ...Object.keys(i?.packs || {})])].filter(id => ID_RE.test(id) && (!/^tw-/.test(id) || !!s?.packs?.[id]))
