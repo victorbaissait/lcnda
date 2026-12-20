@@ -114,7 +114,7 @@
     function panePockets(pane, T) {
         const isRo = ro(), list = {rows: []};
         pane.innerHTML = `<p class="h-l21-note">${esc(i18n('Une étiquette par papier (son numéro, son titre, sa date, sa boîte) : elle se glisse dans la pochette. La fiche dedans ajoute le papier à la liste Papiers de famille.'))}</p>
-            ${isRo ? '' : `<form class="h-l21-panel h-l32-form h-tr-noprint" data-cp-form onsubmit="return false"><label class="is-wide">${esc(i18n('Le papier'))}<input name="title" maxlength="200" required placeholder="${esc(i18n('ex. Livret de famille de Jean et Marie'))}"></label>
+            ${isRo ? '' : `<form class="h-l21-panel h-l32-form h-tr-noprint" data-cp-form data-lc-nosubmit><label class="is-wide">${esc(i18n('Le papier'))}<input name="title" maxlength="200" required placeholder="${esc(i18n('ex. Livret de famille de Jean et Marie'))}"></label>
                 <label>${esc(i18n('Sa date'))}<input name="date_text" maxlength="40" placeholder="1885"></label><label>${esc(i18n('La boîte'))}<select name="box">${BOXES.map((b, i) => `<option value="${i}">${esc(boxName(i))}</option>`).join('')}</select></label>
                 <label>${esc(i18n('Son état'))}<input name="condition_text" maxlength="80" placeholder="${esc(i18n('ex. bon, déchiré au pli'))}"></label><button type="submit" class="button">${esc(i18n('＋ Ranger ce papier'))}</button></form>`}
             <div data-cp-out></div>`;
@@ -146,7 +146,7 @@
         css(); host.classList.add('h-l24'); const isRo = ro(); let rows = [], tr = await T.tree();
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Un album à la fois : compte ses pages, numérise-les dans l’ordre, coche au fur et à mesure. Chaque album est une ligne de la liste Papiers de famille, avec où il en est.'))}</p>
             <div class="h-l32-card h-tr-noprint"><h4>${esc(i18n('Les bons réglages'))}</h4><p>${esc(i18n('600 points par pouce pour les photos, 300 pour les pages de texte ; en couleur, même le noir et blanc ; un fichier par page, nommé avec le numéro de l’album et de la page (ex. P-0007-p012) ; une copie ailleurs le jour même.'))}</p></div>
-            ${isRo ? '' : `<form class="h-l21-panel h-l32-form h-tr-noprint" data-al-form onsubmit="return false"><label class="is-wide">${esc(i18n('L’album'))}<input name="title" maxlength="200" placeholder="${esc(i18n('ex. Album rouge de la maison de Naves'))}"></label>
+            ${isRo ? '' : `<form class="h-l21-panel h-l32-form h-tr-noprint" data-al-form data-lc-nosubmit><label class="is-wide">${esc(i18n('L’album'))}<input name="title" maxlength="200" placeholder="${esc(i18n('ex. Album rouge de la maison de Naves'))}"></label>
                 <label>${esc(i18n('Nombre de pages'))}<input name="total" type="number" min="1" max="999" value="24"></label><label>${esc(i18n('Où il est rangé'))}<input name="where" maxlength="120"></label><button type="submit" class="button">${esc(i18n('＋ Ajouter l’album'))}</button></form>`}
             <div data-al-out></div>`;
         const out = host.querySelector('[data-al-out]'), form = host.querySelector('[data-al-form]');
@@ -198,7 +198,7 @@
         const days = vault?.last_sent_days, save = days == null ? i18n('Aucune copie n’a encore été envoyée à un cousin (🏦 coffre des cousins).') : i18n('La dernière copie envoyée à un cousin date de {n} jour(s).', {n: String(days)});
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Une lettre simple pour celui ou celle qui reprendra ta recherche : où sont les fichiers, où sont les copies, ce qui est en cours, ce que tu souhaites. Elle reste sur cet ordinateur et s’imprime.'))}</p>
             <div class="h-l32-warn" role="note">🔒 ${esc(i18n('Jamais de mot de passe ici : ni sur l’écran, ni sur le papier. Dis seulement où les trouver (une enveloppe chez le notaire, un carnet rangé…).'))}</div>
-            <form class="h-l21-panel h-l32-form h-tr-noprint" data-sj-form onsubmit="return false">
+            <form class="h-l21-panel h-l32-form h-tr-noprint" data-sj-form data-lc-nosubmit>
                 <label class="is-wide">${esc(i18n('Où sont mes fichiers'))}<textarea name="files" rows="2" maxlength="600" placeholder="${esc(i18n('ex. l’ordinateur du bureau, dossier « Généalogie » ; un disque dur bleu dans le tiroir'))}">${esc(mine.files || '')}</textarea></label>
                 <label class="is-wide">${esc(i18n('Où sont les papiers et les photos'))}<textarea name="papers" rows="2" maxlength="600">${esc(mine.papers || '')}</textarea></label>
                 <div class="is-wide"><span class="pk-lab">${esc(i18n('Ce que je souhaite pour ma recherche'))}</span>${H().seg('wish', WISH.map(([k, l]) => [k, i18n(l)]), mine.wish || 'keep')}</div>
@@ -229,11 +229,11 @@
     async function renderCarnet(host, T) {
         css(); host.classList.add('h-l24'); const isRo = ro(); let rows = [], tr = await T.tree(), edit = null;
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le carnet de bord de ta recherche : une page par séance, avec ou sans fiche. Chaque page est aussi dans la liste Journal des recherches, et s’imprime en format carnet (A5).'))}</p>
-            ${isRo ? '' : `<form class="h-l21-panel h-l32-form h-tr-noprint" data-cg-form onsubmit="return false"><label class="is-wide">${esc(i18n('Le titre'))}<input name="title" maxlength="300" placeholder="${esc(i18n('ex. Registres de Naves, 1840-1850'))}"></label>
+            ${isRo ? '' : `<form class="h-l21-panel h-l32-form h-tr-noprint" data-cg-form data-lc-nosubmit><label class="is-wide">${esc(i18n('Le titre'))}<input name="title" maxlength="300" placeholder="${esc(i18n('ex. Registres de Naves, 1840-1850'))}"></label>
                 <div class="is-wide"><span class="pk-lab">${esc(i18n('La fiche (ou aucune)'))}</span><span data-cg-person></span></div>
                 <label class="is-wide">${esc(i18n('Ce que j’ai cherché'))}<textarea name="body" rows="3" maxlength="20000"></textarea></label><label>${esc(i18n('Ce que j’ai trouvé'))}<textarea name="result" rows="2" maxlength="4000"></textarea></label>
                 <label>${esc(i18n('La prochaine étape'))}<textarea name="next_step" rows="2" maxlength="4000"></textarea></label><div class="h-l32-row is-wide" style="margin:0"><button type="submit" class="button" data-cg-save>${esc(i18n('＋ Ajouter la page'))}</button><button type="button" class="button secondary" data-cg-cancel hidden>${esc(i18n('Annuler la modification'))}</button></div></form>`}
-            <form class="h-tr-noprint" data-cg-opts onsubmit="return false"><span class="pk-lab">${esc(i18n('À imprimer'))}</span>${H().seg('what', [['notes', i18n('Mes pages')], ['blank', i18n('Des pages vierges')]], W.pref('carnet-genealogiste').what || 'notes')}</form>
+            <form class="h-tr-noprint" data-cg-opts data-lc-nosubmit><span class="pk-lab">${esc(i18n('À imprimer'))}</span>${H().seg('what', [['notes', i18n('Mes pages')], ['blank', i18n('Des pages vierges')]], W.pref('carnet-genealogiste').what || 'notes')}</form>
             <div data-cg-out></div>`;
         const form = host.querySelector('[data-cg-form]'), out = host.querySelector('[data-cg-out]'), opts = host.querySelector('[data-cg-opts]');
         W.setup(opts, 'carnet-genealogiste');
@@ -292,8 +292,8 @@
         if (!list.length) { host.innerHTML = T.empty(i18n('Aucune cousinade pour l’instant : crée-la dans la liste Cousinades, son budget viendra ici.'), {icon: '💶'}) + `<div class="h-l32-row"><button type="button" class="button" data-tl-list="cousinades">${esc(i18n('🎉 Ouvrir les cousinades'))}</button></div>`; return; }
         const isRo = ro(), pr = W.pref('budget-cousinade'); let cid = list.some(c => c.id === Number(pr.id)) ? Number(pr.id) : list[0].id, lines = [];
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le même budget que celui de la cousinade (liste Cousinades › Budget) : les recettes, les dépenses, ce qui reste, et qui rembourse qui. Les noms de ceux qui ont payé restent à l’écran, jamais sur le papier.'))}</p>
-            <form class="h-l21-panel h-l32-form h-tr-noprint" data-bc-pick onsubmit="return false"><label class="is-wide">${esc(i18n('La cousinade'))}<select name="cid">${list.map(c => `<option value="${c.id}" ${c.id === cid ? 'selected' : ''}>${esc(c.title || i18n('Cousinade'))}</option>`).join('')}</select></label></form>
-            ${isRo ? '' : `<form class="h-l21-panel h-l32-form h-tr-noprint" data-bc-form onsubmit="return false"><label class="is-wide">${esc(i18n('La ligne'))}<input name="label" maxlength="160" placeholder="${esc(i18n('ex. Location de la salle'))}"></label>
+            <form class="h-l21-panel h-l32-form h-tr-noprint" data-bc-pick data-lc-nosubmit><label class="is-wide">${esc(i18n('La cousinade'))}<select name="cid">${list.map(c => `<option value="${c.id}" ${c.id === cid ? 'selected' : ''}>${esc(c.title || i18n('Cousinade'))}</option>`).join('')}</select></label></form>
+            ${isRo ? '' : `<form class="h-l21-panel h-l32-form h-tr-noprint" data-bc-form data-lc-nosubmit><label class="is-wide">${esc(i18n('La ligne'))}<input name="label" maxlength="160" placeholder="${esc(i18n('ex. Location de la salle'))}"></label>
                 <div><span class="pk-lab">${esc(i18n('Sens'))}</span>${H().seg('dir', [['out', i18n('Dépense')], ['in', i18n('Recette')]], 'out')}</div><label>${esc(i18n('Montant (€)'))}<input name="amount" type="number" min="0" step="0.01"></label>
                 <label>${esc(i18n('Catégorie'))}<input name="cat" maxlength="60" placeholder="${esc(i18n('ex. repas'))}"></label><label>${esc(i18n('Qui a payé'))}<input name="who" maxlength="120" data-nosave></label>
                 <button type="submit" class="button">${esc(i18n('＋ Ajouter au budget'))}</button></form>`}

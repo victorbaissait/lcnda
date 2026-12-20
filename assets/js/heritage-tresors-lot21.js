@@ -86,7 +86,7 @@
      */
     H.creation = (host, T, {controls, draw, intro = '', primary = null, more = [], one = false, after = null, noMedia = false}) => {
         injectCss();
-        host.innerHTML = `${intro}<form class="h-l21-panel h-l21-form h-tr-noprint" data-l21-form onsubmit="return false">${controls}</form><div class="h-l21-out${one ? ' is-one' : ''}" data-l21-out></div>`;
+        host.innerHTML = `${intro}<form class="h-l21-panel h-l21-form h-tr-noprint" data-l21-form data-lc-nosubmit>${controls}</form><div class="h-l21-out${one ? ' is-one' : ''}" data-l21-out></div>`;
         const form = host.querySelector('[data-l21-form]'), out = host.querySelector('[data-l21-out]'); let last = null, busy = 0;
         const redraw = async () => { const my = ++busy; let r; try { r = await draw(form); } catch (err) { console.error(err); out.innerHTML = T.empty(i18n('Impossible de dessiner : {err}', {err: err.message || err}), {icon: '⛔'}); return; } if (my !== busy) return;
             last = r; if (!r || !r.pages?.length) { out.innerHTML = r?.empty || T.empty(i18n('Rien à dessiner avec ces réglages.'), {icon: '🫙'}); return; }

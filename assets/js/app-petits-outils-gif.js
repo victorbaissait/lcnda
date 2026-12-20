@@ -182,7 +182,7 @@
             <ol class="po-strip" data-gf-strip aria-label="${esc(T('Les images du GIF'))}"></ol>
             <p class="muted small">${esc(T('⠿ Glisser pour ranger (ou ← →), une durée par image, ⧉ dupliquer, × enlever (↶).'))}</p>
             <div class="po-gif-grid"><div class="po-gif-prev"><div data-gf-prev class="po-prev"></div><p class="muted small" data-gf-info aria-live="polite"></p><button type="button" class="button small secondary" data-gf="preview">▶ ${esc(T('Aperçu'))}</button></div>
-            <form class="po-side" data-gf-form onsubmit="return false">
+            <form class="po-side" data-gf-form data-lc-nosubmit>
                 <label class="po-f"><span class="po-lab">${esc(T('Vitesse'))} <output data-gf-speedv></output></span><input type="range" name="speed" min="0.25" max="4" step="0.25"></label>
                 <div class="po-f"><span class="po-lab">${esc(T('Effets'))}</span>${segH('effect', EFFECTS, G.effect)}</div>
                 <div class="po-f"><span class="po-lab">${esc(T('Texte'))}</span><div>${segH('tmode', TEXTS, G.text.mode)}<div class="po-row" data-gf-texts><input type="text" name="ttop" maxlength="120" placeholder="${esc(T('Texte en haut'))}" aria-label="${esc(T('Texte en haut'))}"><input type="text" name="tbottom" maxlength="120" placeholder="${esc(T('Texte en bas'))}" aria-label="${esc(T('Texte en bas'))}"></div></div></div>

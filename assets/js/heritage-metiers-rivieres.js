@@ -179,7 +179,7 @@
     const popCache = new Map();
     function popCard(it, key, i) {
         const cap = [it.when, it.author].filter(Boolean).join(' · ');
-        return `<figure class="cplus-img mr-img"><a href="${esc(it.page)}" target="_blank" rel="noopener noreferrer" title="${esc(T('Voir sur POP'))}"><img loading="lazy" alt="${esc(it.title)}" src="${esc(it.thumb)}" onerror="this.closest('figure').classList.add('is-noimg')"></a>
+        return `<figure class="cplus-img mr-img"><a href="${esc(it.page)}" target="_blank" rel="noopener noreferrer" title="${esc(T('Voir sur POP'))}"><img loading="lazy" alt="${esc(it.title)}" src="${esc(it.thumb)}" data-lc-imgfail="fig-class:is-noimg"></a>
             <figcaption><b>${esc(it.kind === 'photo' ? T('📷 Photo') : it.held ? T('🏛 Au musée de la commune') : T('🏛 Musée'))}${it.where ? ` — ${esc(it.where)}` : ''}</b><span class="cplus-img-t">${esc(it.title)}</span><small>${cap ? esc(cap) + ' · ' : ''}${esc(it.copy || T('droits non précisés'))}</small>
             ${it.free && !kiosk() ? `<button type="button" class="button small secondary" data-mr-keep="${i}" data-mr-key="${esc(key)}">${esc(T('＋ Garder dans les médias'))}</button>` : ''}</figcaption></figure>`;
     }

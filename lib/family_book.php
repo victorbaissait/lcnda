@@ -102,7 +102,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
         }
     }
     // Ordre des fiches
-    if ($o['order'] === 'birth') { usort($people, static fn($a, $b) => [(int) ($a['birth_year'] ?: 9999), full_name($a)] <=> [(int) ($b['birth_year'] ?: 9999), full_name($b)]); }
+    if ($o['order'] === 'birth') { usort($people, static fn($a, $b) => [(int) ($a['birth_year'] ?: 9999), full_name_plain($a)] <=> [(int) ($b['birth_year'] ?: 9999), full_name_plain($b)]); /* le tri ne suit pas l’écriture des noms */ }
     elseif ($o['order'] === 'name') { usort($people, static fn($a, $b) => strcoll(mb_strtolower(($a['last_name'] ?? '') . ' ' . ($a['first_name'] ?? '')), mb_strtolower(($b['last_name'] ?? '') . ' ' . ($b['first_name'] ?? '')))); }
     elseif ($o['order'] === 'generation' && $numbers) { usort($people, static function ($a, $b) use ($numbers) { $g = static fn($p) => ($s = $numbers[(int) $p['id']]['sosa'][0] ?? null) ? (int) floor(log((float) $s, 2)) : (($d = $numbers[(int) $p['id']]['daboville'][0] ?? null) ? substr_count((string) $d, '.') : 99); return [$g($a), (int) ($a['birth_year'] ?: 9999)] <=> [$g($b), (int) ($b['birth_year'] ?: 9999)]; }); }
 

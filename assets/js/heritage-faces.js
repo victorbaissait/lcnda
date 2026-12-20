@@ -59,7 +59,7 @@
         if (ready) return ready;
         ready = (async () => {
             onStep(i18n('Bibliothèque…'));
-            if (!window.faceapi) { const code = await (await getFile(FILES.lib)).text(); await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = URL.createObjectURL(new Blob([code], {type: 'application/javascript'})); s.onload = ok; s.onerror = () => ko(new Error(i18n('Bibliothèque illisible.'))); document.head.appendChild(s); }); }
+            if (!window.faceapi) { const code = await (await getFile(FILES.lib)).text(); await new Promise((ok, ko) => { const s = document.createElement('script'); if (window.LCNDA_CSP?.nonce) s.nonce = window.LCNDA_CSP.nonce; /* 🛡 fichier vérifié (sha384) : il porte le jeton de la page (lib/csp.php) */ s.src = URL.createObjectURL(new Blob([code], {type: 'application/javascript'})); s.onload = ok; s.onerror = () => ko(new Error(i18n('Bibliothèque illisible.'))); document.head.appendChild(s); }); }
             const F = window.faceapi; if (!F) throw new Error(i18n('Bibliothèque de reconnaissance indisponible.'));
             try { await F.tf.setBackend('webgl'); await F.tf.ready(); } catch (_) { await F.tf.setBackend('cpu'); await F.tf.ready(); }
             const net = async (n, files, label) => { onStep(label); const man = await (await getFile(files[0])).json(), bin = await (await getFile(files[1])).arrayBuffer(); n.loadFromWeightMap(F.tf.io.decodeWeights(bin, man.flatMap(g => g.weights))); };

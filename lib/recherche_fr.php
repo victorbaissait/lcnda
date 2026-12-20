@@ -817,6 +817,8 @@ function rfr_person_run(PDO $pdo, array $P, array $o, array $set, bool $withPhon
     if (($o['kind'] ?? '') === 'animal') { $where[] = "p.kind='animal'"; }
     elseif (($o['kind'] ?? '') === 'human') { $where[] = "COALESCE(p.kind,'human')<>'animal'"; }
     if (!empty($o['where'])) { $where[] = '(' . $o['where'] . ')'; $params += $o['params'] ?? []; }
+    // 👀 invité, réglage « Masquer les personnes vivantes et confidentielles » (lib/visibilite.php) : rfr_names garde les vrais noms, on ne les trouve pas
+    if (function_exists('vis_guests_masking') && vis_guests_masking()) { $where[] = 'NOT ' . vis_guest_hidden_sql($pdo, 'p'); }
     $order = $o['order'] ?? ("CASE WHEN trim(COALESCE(p.last_name,''))='' THEN 1 WHEN p.last_name GLOB '[?X]*' OR lower(p.last_name)='inconnu' THEN 2 ELSE 0 END," . fold_sort_sql('p.last_name') . ',' . fold_sort_sql('p.first_name') . ',p.id');
     $limit = max(1, (int) ($o['limit'] ?? 120));
     $offset = max(0, (int) ($o['offset'] ?? 0));

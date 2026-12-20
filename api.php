@@ -1495,6 +1495,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-notes-rapides', 'genealogie-side-sections', 'genealogie-map-sections', 'genealogie-map-opt-order', 'genealogie-map-opt-hidden', 'genealogie-map-custom-options', 'genealogie-fiche-blocs-portee', // clés déjà dans SITE_DEFAULT_KEYS (app.js) mais oubliées ici : elles étaient jetées sans rien dire
         'genealogie-hypo-pour', // 🤔 « Montrée aussi dans » / « Voir aussi » : compter aussi les tableaux « 👍 pour / 👎 contre » ('0' : non ; app-liens-outils.js)
         'genealogie-liens-style', // 🔗 Style des liens (app-liens-style-core.js ; tout est revérifié au chargement : couleurs, nombres, clés connues)
+        'genealogie-noms', 'genealogie-dates', // ✍️ 📅 Noms et dates (app-noms-dates.js ; full_name() lit « genealogie-noms » ; tout est revérifié à la lecture)
         'genealogie-collage', 'genealogie-ecriture', 'genealogie-gif-simple', 'genealogie-outils-scan', 'genealogie-pdf-editeur', 'genealogie-caviardage', 'genealogie-meta-ecrire', // 🛠️ Outils : collage, écriture d’un ancêtre, GIF simple, scanner/révélateur/mesure, PDF, caviardage, infos dans le fichier
         'genealogie-audio-quick-design', // 🎧 ⚡ Son rapide : « Comme avant » ou le nouveau design (heritage-audio-quick.js)
         'genealogie-audio-fx-presets', // 🎧 réglages du son enregistrés (Son rapide et Studio son)
@@ -1520,6 +1521,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-pomodoro', // 🍅 UN seul Pomodoro : durées, séance en cours, travail du jour (app-pomodoro.js ; le carré ⏱ Minuteur et le widget de l’Atelier)
         'genealogie-succ-chrono', // ⏱ le chronomètre des Successions (heritage-successoral-outils.js ; avant : « lcnda-succ-chrono », sur cet ordinateur seulement)
         'genealogie-glyphes', // Ω Caractères spéciaux : Simple (comme avant) ou Complet, récents, ⭐ favoris, ✏️ mes familles, familles montrées (app-glyphes.js)
+        'genealogie-start-screen', // 🚪 Écran d’ouverture : là où j’en étais, ou toujours sur le tableau de bord, ma fiche, l’arbre, la carte, une fiche, un de mes onglets (app-ouverture.js)
     ];
 }
 

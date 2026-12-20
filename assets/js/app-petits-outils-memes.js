@@ -123,7 +123,7 @@
             <button type="button" class="icon-button" data-mm="close" aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></div>
             <div class="po-body po-meme-body"><div class="po-meme-stage"><div class="po-meme-empty" data-mm-empty></div><canvas data-mm-cv hidden aria-label="${esc(T('Aperçu du mème'))}" role="img"></canvas>
                 <p class="muted small">${esc(T('Les textes en plus se glissent sur l’image. Aucun modèle célèbre : tes propres photos seulement.'))}</p></div>
-            <form class="po-side" data-mm-form onsubmit="return false">
+            <form class="po-side" data-mm-form data-lc-nosubmit>
                 <div class="po-box"><h3>${esc(T('Photo'))}</h3><div class="po-row"><button type="button" class="button small secondary" data-mm="pick">🖼 ${esc(T('De l’app…'))}</button><button type="button" class="button small secondary" data-mm="file">📁 ${esc(T('De l’ordinateur…'))}</button><input type="file" accept="image/*" hidden data-mm-file></div></div>
                 <div class="po-box"><h3>${esc(T('Textes'))}</h3>
                     <label>${esc(T('Texte en haut'))}<input type="text" name="top" maxlength="160"></label>

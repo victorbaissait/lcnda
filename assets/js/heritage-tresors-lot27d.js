@@ -39,12 +39,12 @@
         const edges = (list, print) => { const lab = new Map(); const e = list.map(r => { const a = key(r.from_id, r.from_text), b = key(r.to_id, r.to_text); lab.set(a, label(r, 'from', print)); lab.set(b, label(r, 'to', print)); return {a, b, r}; }); return {e, lab}; };
         const skills = () => [...new Map(rows.map(r => [H().fold(r.skill), r.skill])).values()].sort((a, b) => a.localeCompare(b, 'fr'));
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Qui a appris quoi à qui : le tricot de la grand-mère, la pêche du grand-père, la menuiserie de l’oncle… Chaque maillon s’ajoute ici, et la chaîne se dessine comme un arbre. Les personnes d’aujourd’hui ne sont pas nommées sur ce qui s’imprime.'))}</p>
-            ${ro ? '' : `<form class="h-l21-panel h-tr-noprint" data-sk-form onsubmit="return false"><div class="h-l26-row"><label>${esc(i18n('Le savoir-faire'))}<input name="skill" maxlength="80" list="l27b-savoirs" autocomplete="off" required></label><datalist id="l27b-savoirs">${SAVOIRS.map(s => `<option value="${esc(i18n(s))}">`).join('')}</datalist>
+            ${ro ? '' : `<form class="h-l21-panel h-tr-noprint" data-sk-form data-lc-nosubmit><div class="h-l26-row"><label>${esc(i18n('Le savoir-faire'))}<input name="skill" maxlength="80" list="l27b-savoirs" autocomplete="off" required></label><datalist id="l27b-savoirs">${SAVOIRS.map(s => `<option value="${esc(i18n(s))}">`).join('')}</datalist>
                 <div style="min-width:min(100%,240px)"><span class="pk-lab">${esc(i18n('Qui l’a appris (une fiche, ou un nom)'))}</span>${P ? P.pickerField({name: 'from', kind: 'person', allowFree: true}) : '<input name="from">'}</div>
                 <div style="min-width:min(100%,240px)"><span class="pk-lab">${esc(i18n('À qui (une fiche, ou un nom)'))}</span>${P ? P.pickerField({name: 'to', kind: 'person', allowFree: true}) : '<input name="to">'}</div>
                 <label>${esc(i18n('Vers l’année'))}<input type="number" name="year" min="1000" max="2100" style="width:6em"></label><label style="flex:1 1 220px">${esc(i18n('Un souvenir'))}<input name="note" maxlength="300"></label></div>
                 <button type="submit" class="button" data-sk-add>${esc(i18n('＋ Ajouter ce maillon'))}</button></form>`}
-            <form class="h-l26-row h-tr-noprint" data-sk-pf onsubmit="return false"><label>${esc(i18n('Le savoir-faire à dessiner'))}<select data-sk-which></select></label>${Y.colorSlot('ink', i18n('La couleur'), '#2d6a4f')}</form>
+            <form class="h-l26-row h-tr-noprint" data-sk-pf data-lc-nosubmit><label>${esc(i18n('Le savoir-faire à dessiner'))}<select data-sk-which></select></label>${Y.colorSlot('ink', i18n('La couleur'), '#2d6a4f')}</form>
             <div data-sk-out></div>`;
         const pf = host.querySelector('[data-sk-pf]'); Y.setup(pf, 'savoir-faire'); const ink = () => Y.color(pf, 'ink', '#2d6a4f');
         const draw = () => { const sel = host.querySelector('[data-sk-which]'), cur = sel.value || Y.pref('savoir-faire').which || '', list = skills();
@@ -212,7 +212,7 @@
         if (!st || !starts.length) { host.innerHTML = T.empty(i18n('Il faut au moins un ancêtre disparu dont les parents sont connus.'), {icon: '🏃'}); return; }
         const def = starts.includes(st) ? st : starts[0]; let game = null, timer = 0;
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Un jeu d’équipe : en partant d’une personne, chaque joueur de l’équipe doit trouver un parent de la personne d’avant, le plus vite possible, pour remonter le plus loin dans l’arbre. Une erreur ou le temps écoulé, et c’est au tour de l’équipe suivante.'))}</p>
-            <form class="h-l21-panel h-l21-form h-tr-noprint" data-rl-form onsubmit="return false"><label>${esc(i18n('On part de'))}<select name="who">${H().personOptions(T, starts, def.id)}</select></label>
+            <form class="h-l21-panel h-l21-form h-tr-noprint" data-rl-form data-lc-nosubmit><label>${esc(i18n('On part de'))}<select name="who">${H().personOptions(T, starts, def.id)}</select></label>
                 <div><span class="pk-lab">${esc(i18n('Les équipes'))}</span>${H().seg('n', [['2', '2'], ['3', '3'], ['4', '4']], '2')}</div>
                 <div><span class="pk-lab">${esc(i18n('Temps par joueur'))}</span>${H().seg('sec', [['10', i18n('10 s')], ['20', i18n('20 s')], ['30', i18n('30 s')]], '20')}</div>
                 ${[0, 1, 2, 3].map(k => `<label data-rl-team="${k}">${esc(i18n('Équipe {n}', {n: String(k + 1)}))}<input name="t${k}" maxlength="30" value="${esc(i18n('Équipe {n}', {n: String(k + 1)}))}"></label>`).join('')}

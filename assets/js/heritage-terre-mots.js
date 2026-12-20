@@ -74,7 +74,7 @@
     const placeQuery = p => qs({place_id: Number(p?.id || p?.place_id) || '', name: p?.name || p?.place_name || '', lat: p?.lat ?? p?.latitude, lon: p?.lon ?? p?.longitude, insee: p?.insee || p?.admin4_code || '', country: p?.country || '', county: p?.county || ''});
     const WD = ['Wikidata', 'CC0 1.0', 'https://www.wikidata.org/'];
     const wdLinks = r => [r.wp_url ? link(r.wp_url, T('Wikipédia ↗')) : '', link(r.url, T('Wikidata ↗'))].filter(Boolean).join(' · ');
-    const thumb = r => (r.thumb ? `<a class="tm-thumb" href="${esc(r.image_page || r.url)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(r.thumb)}" onerror="this.parentNode.remove()"></a>` : '');
+    const thumb = r => (r.thumb ? `<a class="tm-thumb" href="${esc(r.image_page || r.url)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(r.thumb)}" data-lc-imgfail="parent-remove"></a>` : '');
     const row = (r, main, sub) => `<li class="tm-row">${thumb(r)}<div><span>${main}</span>${sub ? `<small>${sub}</small>` : ''}<small>${wdLinks(r)}</small></div></li>`;
     const list = (items, fn, N = 3) => (items.length ? `<ul class="tm-rows">${items.slice(0, N).map(fn).join('')}</ul>${items.length > N ? more(`<ul class="tm-rows">${items.slice(N).map(fn).join('')}</ul>`, items.length - N) : ''}` : '');
     const kmTxt = k => (k < 1 ? T('dans la commune') : T('à {n} km', {n: String(Math.round(k))}));

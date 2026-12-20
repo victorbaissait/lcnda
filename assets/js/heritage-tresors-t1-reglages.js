@@ -69,13 +69,15 @@
     /** les réglages d'un trésor : les réglages communs, puis les siens par-dessus ; la version enfants en impose quelques-uns */
     function effective(key, t = read()) {
         const base = clean(t[ALL]), own = key && key !== ALL ? clean(t[key]) : {};
-        const out = {...DEFAULTS, ...base, ...own};
+        const out = {...DEFAULTS, ...globalDefaults(), ...base, ...own}; // ✍️ 📅 le réglage commun « Noms et dates » d'abord : le trésor garde son choix seulement s'il a été changé ici
         out._figeFrom = own.fige ? key : base.fige ? ALL : '';
         if (out.kids) Object.assign(out, {kidsDead: true, wars: true, ills: true, dates: 'year', first: 'usual'});
         return out;
     }
-    const memo = {ver: -1, map: new Map()};
-    const prefsOf = key => { if (memo.ver !== ver) { memo.ver = ver; memo.map.clear(); } if (!memo.map.has(key)) memo.map.set(key, effective(key)); return memo.map.get(key); };
+    /** ✍️ 📅 Réglages → Apparence → « Noms et dates » (app-noms-dates.js) : noms, dates et âge de départ de chaque trésor */
+    const globalDefaults = () => { try { return clean(window.LCNDA_NOMS_DATES?.tresorDefaults?.() || {}); } catch (_) { return {}; } };
+    const memo = {ver: -1, g: '', map: new Map()};
+    const prefsOf = key => { const g = JSON.stringify(globalDefaults()); if (memo.ver !== ver || memo.g !== g) { memo.ver = ver; memo.g = g; memo.map.clear(); } if (!memo.map.has(key)) memo.map.set(key, effective(key)); return memo.map.get(key); };
     /** la clé du trésor ouvert (rien hors de l'onglet ✨ Trésors) */
     const curKey = () => (A()?.state?.module === 'tresors' ? document.querySelector('#workspace section[data-tr-page]')?.dataset.trPage || '' : '');
     const curPrefs = () => { const k = curKey(); return k ? prefsOf(k) : null; };

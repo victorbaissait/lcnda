@@ -1,0 +1,155 @@
+<title>Noms, dates, thème, ouverture</title>
+<meta name="claude:search" content="Maquette de cinq réglages d'une application de généalogie : écriture des noms et des dates dans toute l'application, thème clair ou sombre qui suit l'ordinateur, écran d'ouverture, et confort de lecture (A+, contraste) pour l'espace famille. Chaque choix montre un aperçu en direct et une ligne avantage / inconvénient.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121212);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#080808,#f2f2f2);--mute:light-dark(#5a5a5a,#a8a8a8);--blue:light-dark(rgba(5,93,255,.28),rgba(90,150,255,.35));--acc:#055dff;--sel:light-dark(#eaf1ff,#1d2a44);--line:light-dark(#d6d6d6,#3a3a3a);--ok:light-dark(#11713a,#6fd08c);--ko:light-dark(#a3261b,#ff8b7e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:26px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1180px;margin:auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:74ch}
+.box{background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--blue);padding:16px;margin-bottom:26px}
+h2{font-size:20px;margin:0 0 4px}
+.where{font-size:13px;color:var(--mute);margin:0 0 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:720px){.row{grid-template-columns:1fr}}
+label.o{display:flex;gap:8px;align-items:flex-start;padding:8px;border:2px solid transparent;cursor:pointer}
+label.o:has(input:checked){border-color:var(--ink);background:var(--sel)}
+label.o input{margin-top:4px;accent-color:var(--acc);width:18px;height:18px;flex:none}
+.pm{display:block;font-size:13px;margin-top:2px}.pm .y{color:var(--ok)}.pm .n{color:var(--ko)}
+.prev{border:2px solid var(--ink);padding:12px;background:var(--bg)}
+.prev .t{font-size:12px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.prev .p{padding:6px 0;border-bottom:1px solid var(--line)}.prev .p:last-child{border:0}
+.prev b{font-size:16px}
+select,button{font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.adv{margin-top:10px;border-top:1px solid var(--ink);padding-top:8px}
+.adv summary{cursor:pointer;font-weight:700;min-height:32px}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0}.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.note{font-size:12.5px;color:var(--mute);margin-top:10px}
+.fam{border:2px solid var(--ink);background:var(--card);max-width:420px}
+.fam .bar{display:flex;gap:6px;justify-content:flex-end;padding:8px;border-bottom:2px solid var(--ink)}
+.fam .bar button{min-height:40px;min-width:44px;font-weight:800}
+.fam .bar button[aria-pressed=true]{background:var(--acc);color:#fff}
+.fam .in{padding:12px}
+.fam.hc{--card:#000;--ink:#fff;--mute:#fff;background:#000;color:#fff}
+.fam.hc .in b{color:#ffe14d}
+.badge{display:inline-block;font-size:12px;border:1.5px solid var(--ink);padding:0 6px;margin-left:6px}
+.sun{display:flex;gap:10px;align-items:center;margin-top:10px}
+.sun div{flex:1;height:54px;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700}
+.sun .d{background:#fff;color:#080808}.sun .nn{background:#121212;color:#f2f2f2}
+.atelier{display:inline-block;margin-top:12px;font-size:13.5px;font-weight:700;color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+
+<div class="band">
+<h1>Réglages : noms, dates, thème, ouverture, confort</h1>
+<p class="lead">Cinq réglages qui manquaient. Chacun se règle une seule fois et vaut partout dans l'app. Le mode simple vient d'abord, le reste est dans « ⚙️ Réglages avancés ▸ ». Les exemples utilisent des noms fictifs. Les cases et listes ci-dessous marchent : l'aperçu change en direct.</p>
+
+<!-- 1 Noms -->
+<section class="box" aria-labelledby="h1n">
+<h2 id="h1n">1. ✍️ Écriture des noms</h2>
+<p class="where">Réglages → 🎨 Apparence → « Noms et dates ». Vaut pour les listes, les fiches, l'arbre, la carte, les recherches et les exports. Le trésor qui avait déjà ce réglage suit celui-ci (il garde son propre choix seulement si tu l'as changé là-bas).</p>
+<div class="row">
+<div>
+ <label class="o"><input type="radio" name="nm" value="pn" checked><span><b>Prénom NOM</b> — Jeanne MAZAUD<span class="pm"><span class="y">✓ naturel à lire</span> · <span class="n">✗ moins pratique pour trier à l'œil</span></span></span></label>
+ <label class="o"><input type="radio" name="nm" value="np"><span><b>NOM Prénom</b> — MAZAUD Jeanne<span class="pm"><span class="y">✓ comme les registres et les tables</span> · <span class="n">✗ moins naturel dans une phrase</span></span></span></label>
+ <details class="adv"><summary>⚙️ Réglages avancés ▸</summary>
+  <label class="chk"><input type="checkbox" id="caps" checked> Nom de famille en capitales</label>
+  <label class="chk"><input type="checkbox" id="allfn"> Tous les prénoms (sinon le prénom usuel seulement)</label>
+  <label class="chk"><input type="checkbox" id="maiden" checked> Femmes mariées : nom de naissance, et « ép. » + nom d'épouse sur la fiche</label>
+ </details>
+</div>
+<div class="prev" aria-live="polite"><div class="t">Aperçu</div><div id="pvN"></div></div>
+</div>
+</section>
+
+<!-- 2 Dates -->
+<section class="box" aria-labelledby="h2d">
+<h2 id="h2d">2. 📅 Écriture des dates</h2>
+<p class="where">Même endroit, « Noms et dates ». La date reste <b>enregistrée telle que tu l'as tapée</b> (« vers 1890 », « avant 1702 ») : seul l'affichage change. Une date incomplète reste incomplète.</p>
+<div class="row">
+<div>
+ <label class="o"><input type="radio" name="dt" value="auto" checked><span><b>Selon la langue de l'app</b> — comme dans le pays de la langue choisie<span class="pm"><span class="y">✓ chacun lit les dates comme chez lui, rien à régler</span> · <span class="n">✗ deux proches dans deux langues ne voient pas la même chose</span></span></span></label>
+ <label class="o"><input type="radio" name="dt" value="long"><span><b>12 mars 1890</b><span class="pm"><span class="y">✓ le plus lisible</span> · <span class="n">✗ plus long dans les colonnes</span></span></span></label>
+ <label class="o"><input type="radio" name="dt" value="num"><span><b>12/03/1890</b><span class="pm"><span class="y">✓ compact, aligné</span> · <span class="n">✗ jour et mois se confondent pour un lecteur anglais</span></span></span></label>
+ <label class="o"><input type="radio" name="dt" value="year"><span><b>1890</b> (l'année seule)<span class="pm"><span class="y">✓ très court, idéal à l'écran</span> · <span class="n">✗ le jour se voit seulement en ouvrant la fiche</span></span></span></label>
+ <details class="adv" open><summary>⚙️ Réglages avancés ▸</summary>
+  <p style="margin:6px 0">Façon d'un pays : <select id="ctry" aria-label="Façon d'écrire les dates"><option value="fr">🇫🇷 France, Belgique, Suisse : 12/03/1890</option><option value="us">🇺🇸 États-Unis : 03/12/1890 (mois d'abord)</option><option value="gb">🇬🇧 Royaume-Uni : 12/03/1890</option><option value="de">🇩🇪 Allemagne, Pologne : 12.03.1890</option><option value="nl">🇳🇱 Pays-Bas : 12-03-1890</option><option value="iso">🌐 International (ISO) : 1890-03-12</option><option value="gen">📜 Généalogistes : 12 MAR 1890</option></select></p>
+  <p class="note" style="margin:0 0 6px">Le mois s'écrit dans la langue de l'app (« 12 March 1890 », « 12. März 1890 »). Le format « Généalogistes » est celui des fichiers GEDCOM : il ne se trompe jamais entre jour et mois.</p>
+  <label class="chk"><input type="checkbox" id="age"> L'âge à côté du décès et du mariage (« à 71 ans »)</label>
+  <label class="chk"><input type="checkbox" id="rep" > Calendrier républicain à côté, quand la date a été saisie ainsi</label>
+ </details>
+</div>
+<div class="prev" aria-live="polite"><div class="t">Aperçu</div><div id="pvD"></div></div>
+</div>
+</section>
+
+<!-- 3 Thème -->
+<section class="box" aria-labelledby="h3t">
+<h2 id="h3t">3. 🌗 Thème qui suit l'ordinateur</h2>
+<p class="where">Réglages → 🎨 Apparence → Thème. Une nouvelle entrée en haut de la liste des thèmes, à côté de tes 15 thèmes et de « Mes thèmes », qui restent tels quels.</p>
+<div class="row">
+<div>
+ <label class="o"><input type="radio" name="th" value="fixe" checked><span><b>Mon thème, toujours</b> (comme aujourd'hui)<span class="pm"><span class="y">✓ rien ne change sans toi</span> · <span class="n">✗ clair même tard le soir</span></span></span></label>
+ <label class="o"><input type="radio" name="th" value="auto"><span><b>Suivre l'ordinateur</b> (Mac, Windows, Linux)<span class="pm"><span class="y">✓ sombre le soir tout seul, comme tes autres apps</span> · <span class="n">✗ l'écran change sans que tu touches à rien</span></span></span></label>
+ <details class="adv"><summary>⚙️ Réglages avancés ▸</summary>
+  <p style="margin:6px 0">De jour : <select aria-label="Thème de jour"><option>Clair (actuel)</option><option>Papier</option><option>Mon thème « Archives »</option></select></p>
+  <p style="margin:6px 0">De nuit : <select aria-label="Thème de nuit"><option>Sombre</option><option>Nuit bleue</option></select></p>
+ </details>
+</div>
+<div><div class="sun"><div class="d">☀️ jour : clair</div><div class="nn">🌙 soir : sombre</div></div><p class="note">L'app change au moment où l'ordinateur change, sans recharger la page.</p></div>
+</div>
+</section>
+
+<!-- 4 Ouverture -->
+<section class="box" aria-labelledby="h4o">
+<h2 id="h4o">4. 🚪 Écran d'ouverture</h2>
+<p class="where">Réglages → 🧭 Général. Un lien direct (un favori, un QR code) ouvre toujours sa page, quel que soit ce réglage.</p>
+<div class="row">
+<div>
+ <label class="o"><input type="radio" name="op" checked><span><b>Là où j'en étais</b> (comme aujourd'hui)<span class="pm"><span class="y">✓ tu reprends tout de suite</span> · <span class="n">✗ parfois une page oubliée</span></span></span></label>
+ <label class="o"><input type="radio" name="op"><span><b>Toujours sur :</b> <select aria-label="Écran d'ouverture"><option>📊 Tableau de bord</option><option>👤 Ma fiche</option><option>🌳 L'arbre</option><option>🗺 La carte</option><option>📝 Une fiche précise…</option><option>⭐ Un onglet de « Mes onglets »…</option></select><span class="pm"><span class="y">✓ toujours le même point de départ</span> · <span class="n">✗ un clic de plus pour reprendre</span></span></span></label>
+</div>
+<div class="prev"><div class="t">À l'ouverture</div><div class="p">🌳 L'arbre de <b>Jeanne MAZAUD</b>, centré sur elle</div></div>
+</div>
+</section>
+
+<!-- 5 Famille -->
+<section class="box" aria-labelledby="h5f">
+<h2 id="h5f">5. 👓 Confort de lecture dans l'espace famille</h2>
+<p class="where">Dans la page des comptes famille (ce que voient tes proches), deux boutons en haut. Chaque proche choisit pour lui-même, et c'est retenu sur son appareil. Rien ne change pour toi.</p>
+<div class="row">
+<div class="fam" id="fam">
+ <div class="bar" role="toolbar" aria-label="Confort de lecture"><button type="button" id="am" aria-label="Texte plus petit">A−</button><button type="button" id="ap" aria-label="Texte plus grand">A+</button><button type="button" id="hc" aria-pressed="false">◐ Contraste</button></div>
+ <div class="in" id="famIn"><b>Bienvenue, Paul</b><p style="margin:6px 0">L'arbre de la famille LACOMBE · 214 personnes</p><p style="margin:0">📷 3 nouvelles photos de la cousinade VALOMBRE</p></div>
+</div>
+<div><p class="pm" style="font-size:14px"><span class="y">✓ lisible pour les plus âgés, sans régler leur ordinateur</span> · <span class="n">✗ deux boutons de plus en haut de la page</span></p><p class="note">Le texte va de 100 % à 200 %. Le contraste met du blanc sur noir et du jaune pour les titres.</p></div>
+</div>
+</section>
+
+<section class="box" aria-labelledby="h6"><h2 id="h6">6. 🔧 Correction (sans maquette)</h2><p style="margin:0">L'ordre des listes de la colonne de gauche suivra ta base, comme tous les autres ordres, au lieu de rester sur un seul ordinateur.</p></section>
+
+<a class="atelier" href="#h1n">📐 Améliorer dans l'atelier de mise en page</a>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), v=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const P=[{f:'Jeanne',o:'Marie Louise',l:'Mazaud',ep:'Lacombe',b:[1890,3,12],d:[1961,11,2],m:[1912,4,20]},{f:'Pierre',o:'Auguste',l:'Durand',b:[1887,7,1],d:[1944,8,25],m:[1912,4,20]}];
+const M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const G=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const p2=n=>String(n).padStart(2,'0');
+const num=a=>{const c=$('#ctry').value,d=p2(a[2]),m=p2(a[1]),y=a[0];return c==='us'?`${m}/${d}/${y}`:c==='de'?`${d}.${m}.${y}`:c==='nl'?`${d}-${m}-${y}`:c==='iso'?`${y}-${m}-${d}`:c==='gen'?`${a[2]} ${G[a[1]-1]} ${y}`:`${d}/${m}/${y}`};
+const fd=a=>{const t=v('dt');return t==='year'?String(a[0]):t==='num'||t==='auto'?num(a):`${a[2]} ${M[a[1]-1]} ${a[0]}`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function draw(){
+ $('#pvN').innerHTML=P.map(p=>{const fn=$('#allfn').checked?`${p.f} ${p.o}`:p.f, ln=$('#caps').checked?p.l.toUpperCase():p.l, ep=p.ep&&$('#maiden').checked?` <span class="badge">ép. ${esc($('#caps').checked?p.ep.toUpperCase():p.ep)}</span>`:'';return `<div class="p"><b>${esc(v('nm')==='np'?`${ln} ${fn}`:`${fn} ${ln}`)}</b>${ep}</div>`}).join('');
+ $('#pvD').innerHTML=P.map(p=>{const age=$('#age').checked?` (à ${p.d[0]-p.b[0]-(p.d[1]<p.b[1]?1:0)} ans)`:'', am=$('#age').checked?` (à ${p.m[0]-p.b[0]} ans)`:'';return `<div class="p">° ${esc(fd(p.b))} · x ${esc(fd(p.m))}${am} · † ${esc(fd(p.d))}${age}</div>`}).join('')+($('#rep').checked?'<div class="p">° 22 ventôse an IX <small>(13 mars 1801)</small></div>':'');
+}
+document.addEventListener('change',draw);draw();
+let z=100;const fam=$('#famIn');const sz=d=>{z=Math.max(100,Math.min(200,z+d));fam.style.fontSize=z+'%'};
+$('#ap').onclick=()=>sz(20);$('#am').onclick=()=>sz(-20);
+$('#hc').onclick=e=>{const on=$('#fam').classList.toggle('hc');e.currentTarget.setAttribute('aria-pressed',on)};
+}
+</script>

@@ -159,7 +159,10 @@ function l9b_person(PDO $pdo, array $q): array
     $rel('SELECT fc.child_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE f.partner1_id=? OR f.partner2_id=?', [$pid, $pid], 'child');
     $rel('SELECT fc2.child_id FROM family_children fc1 JOIN family_children fc2 ON fc2.family_id=fc1.family_id WHERE fc1.child_id=?', [$pid], 'sibling');
     $living = (string) ($p['living_status'] ?? '') === 'living';
-    return ['ok' => true, 'id' => $pid, 'first' => trim((string) $p['first_name']), 'last' => trim((string) $p['last_name']), 'gender' => (string) ($p['gender'] ?? ''), 'kind' => (string) ($p['kind'] ?? 'human'),
+    // 🔒 en consultation, le prénom d'une fiche confidentielle n'est pas donné (comme l10t_person) ; 👀 avec le réglage « Masquer les personnes
+    // vivantes et confidentielles », la fiche arrive déjà sans nom, sans notes ni dates (vis_guests_shadow, lib/visibilite.php)
+    $hideFirst = (int) ($p['is_private'] ?? 0) === 1 && function_exists('kiosk_state') && kiosk_state()['on'];
+    return ['ok' => true, 'id' => $pid, 'first' => $hideFirst ? '' : trim((string) $p['first_name']), 'last' => trim((string) $p['last_name']), 'gender' => (string) ($p['gender'] ?? ''), 'kind' => (string) ($p['kind'] ?? 'human'),
         'living' => $living, 'private' => (int) ($p['is_private'] ?? 0) === 1, 'places' => (object) $places, 'events' => $events, 'jobs' => $jobs, 'texts' => $texts, 'family' => $fam];
 }
 

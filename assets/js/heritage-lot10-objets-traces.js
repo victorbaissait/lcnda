@@ -222,7 +222,7 @@
         const it = res.items, first = it[0];
         const kinds = [...new Set(it.map(x => (x.deno || '').split(',')[0].trim()).filter(Boolean))].slice(0, 4);
         const lead = T('{n} objet(s) de {p} dans les musées de France{k}.', {n: String(it.length), p: esc(res.place?.name || ''), k: kinds.length ? ` (${esc(kinds.join(', '))}…)` : ''});
-        const li = x => `<li>${x.thumb ? `<img class="l10o-mini" loading="lazy" alt="" src="${esc(x.thumb)}" onerror="this.remove()"> ` : ''}<b>${esc(x.title)}</b>${x.when ? ` <small class="muted">(${esc(x.when)})</small>` : ''}${x.role ? ` — ${esc(x.role)}` : ''}${x.museum ? `<br><small>${esc(x.museum)}</small>` : ''}
+        const li = x => `<li>${x.thumb ? `<img class="l10o-mini" loading="lazy" alt="" src="${esc(x.thumb)}" data-lc-imgfail="remove"> ` : ''}<b>${esc(x.title)}</b>${x.when ? ` <small class="muted">(${esc(x.when)})</small>` : ''}${x.role ? ` — ${esc(x.role)}` : ''}${x.museum ? `<br><small>${esc(x.museum)}</small>` : ''}
             <br><small class="muted">${esc(x.free ? T('image sous licence libre') : T('image : droits du musée (seulement la notice ici)'))}</small> ${link(x.url, T('↗ notice POP'))}</li>`;
         return row('🧺', `${lead} ${srcLink(first.url)}`, SRC.joconde(), more(`<ul class="hist-ul l10o-ul">${it.map(li).join('')}</ul><p class="muted">${link(res.search, T('Chercher d’autres objets sur POP ↗'))}</p>${hyp(T('Les tableaux et photos de la commune sont dans « Ton village au musée » et « Voir son village » ; ici, les objets de la vie de tous les jours.'))}`, it.length));
     }

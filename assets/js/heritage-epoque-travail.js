@@ -340,7 +340,7 @@
             <small class="muted hist-hyp">${esc(T('L’année est celle de l’arrivée en France ou de l’invention dans le monde : dans les campagnes, beaucoup de choses sont arrivées bien plus tard.'))}</small>`;
         return row('💡', parts.join(' '), SRC.nouveautes(), more(det, nv.during.length || null));
     }
-    const thumb = g => `<figure class="et-fig"><a href="${esc(g.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(g.title)}" src="${esc(g.t)}" onerror="this.closest('figure').classList.add('et-off')"></a><figcaption>${esc(g.title)}<br><small>${esc([g.artist, g.date].filter(Boolean).join(', '))} · ${g.licurl ? link(g.licurl, g.lic) : esc(g.lic)} · ${link(g.page, '↗ Commons')}</small></figcaption></figure>`;
+    const thumb = g => `<figure class="et-fig"><a href="${esc(g.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(g.title)}" src="${esc(g.t)}" data-lc-imgfail="fig-class:et-off"></a><figcaption>${esc(g.title)}<br><small>${esc([g.artist, g.date].filter(Boolean).join(', '))} · ${g.licurl ? link(g.licurl, g.lic) : esc(g.lic)} · ${link(g.page, '↗ Commons')}</small></figcaption></figure>`;
     function fashionHtml(mode, life) {
         const dec = mode?.raw?.decades; if (!dec) return '';
         const b = num(life.person?.birth), m = marriageYear(life), y20 = b !== null ? b + 20 : null;

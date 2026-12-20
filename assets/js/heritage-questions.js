@@ -231,7 +231,7 @@
             clearTimeout(timer);
             timer = setTimeout(async () => {
                 const my = ++seq, fr = ws.querySelector('[data-qp-frame]'); if (!fr) return;
-                try { const r = await write('preview', payload(ed)); if (my !== seq || !fr.isConnected) return; fr.srcdoc = r.html; if (!ed.id) ed.email = r.email; }
+                try { const r = await write('preview', payload(ed)); if (my !== seq || !fr.isConnected) return; fr.srcdoc = (window.LCNDA_CSP?.withNonce || String)(r.html); /* 🛡 page faite par l'app (lib/questions_proches.php) : ses scripts portent le jeton de la fenêtre (lib/csp.php) */ if (!ed.id) ed.email = r.email; }
                 catch (x) { if (my === seq && fr.isConnected) fr.srcdoc = `<p style="font:16px Arial;padding:16px">${esc(x.message)}</p>`; }
             }, delay);
         };

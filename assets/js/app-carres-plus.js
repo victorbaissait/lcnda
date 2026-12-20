@@ -57,8 +57,9 @@
     reg({id: 'theme', icon: '🌓', label: 'Clair / sombre', tip: 'Thème clair ou sombre (le même réglage que Réglages → Thème et couleurs ; existait déjà)', group: 'Affichage', mobile: true,
         mount: () => setTimeout(paintTheme, 0),
         go: () => { const before = design(), dark = isDark();
-            if (dark) setDesign({...before, preset: data().lightPreset && data().lightPreset !== 'dark' ? data().lightPreset : 'portfolio'});
-            else { setData('lightPreset', before.preset || 'portfolio'); setDesign({...before, preset: 'dark'}); }
+            // 🌗 « Suivre l'ordinateur » : un clic ici choisit à la main (Mon thème, toujours), sinon l'ordinateur reprendrait la main
+            if (dark) setDesign({...before, themeMode: 'fixe', preset: data().lightPreset && data().lightPreset !== 'dark' ? data().lightPreset : (before.preset && before.preset !== 'dark' && before.themeMode === 'auto' ? before.preset : 'portfolio')});
+            else { setData('lightPreset', before.preset || 'portfolio'); setDesign({...before, themeMode: 'fixe', preset: 'dark'}); }
             paintTheme(); undoToast(dark ? T('☀️ Thème clair') : T('🌙 Thème sombre'), () => { setDesign(before); paintTheme(); }, '🌓'); }});
     new MutationObserver(paintTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     const SCALES = ['0.82', '0.88', '0.94', '1', '1.06', '1.13', '1.19', '1.25', '1.38', '1.5', '1.63', '1.75', '2'];

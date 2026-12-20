@@ -15,6 +15,7 @@ declare(strict_types=1);
  *    confidentielle ; une image n'y part que si personne de caché n'y est relié ou repéré ; le nom complet d'une personne
  *    cachée écrit à la main dans un texte est remplacé par « [nom retiré] » à l'export ;
  *  - les images sont réenregistrées (sans EXIF), réduites à 1600 px, avec des noms fabriqués (images/m1.jpg) ;
+ *  - les vidéos et les sons gardent leur image et leur son (copie de flux), sans GPS ni appareil si FFmpeg est installé (website_av_clean) ;
  *  - le site exporté a une politique de sécurité (CSP) : scripts seulement depuis ses propres fichiers, rien d'autre.
  * 📁 Fichiers en plus (site.files : css/…, js/…, includes/….php, data/….json ; chemins vérifiés par website_file_path) : écrits à
  * leur chemin dans le .zip, vérifiés comme le reste (noms cachés, images) ; css et js liés après style.css / script.js sur les
@@ -42,7 +43,8 @@ const SITE_IMG_MAX = 1600;
 const SITE_REDACTED = '[nom retiré]';
 const SITE_BLOCK_KINDS = ['menu', 'person', 'tree', 'timeline', 'map', 'chart', 'photos', 'place', 'diagram'];
 const SITE_FROZEN_MAX = 3500000;
-/** 🎬 🎧 Les vidéos et les sons du site (blocs « Vidéo », « Son ») : copiés tels quels (pas réencodés) dans medias/ */
+/** 🎬 🎧 Les vidéos et les sons du site (blocs « Vidéo », « Son ») : copiés dans medias/ sans être réencodés ; leurs infos cachées
+ *  (GPS, appareil, dates, ID3) retirées par FFmpeg s'il est déjà installé (website_av_clean), sinon tels quels, et l'export le dit */
 const SITE_AV_EXT = ['mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg', 'mov' => 'video/quicktime',
     'mp3' => 'audio/mpeg', 'm4a' => 'audio/mp4', 'aac' => 'audio/aac', 'wav' => 'audio/wav', 'ogg' => 'audio/ogg', 'oga' => 'audio/ogg', 'opus' => 'audio/ogg', 'flac' => 'audio/flac'];
 const SITE_AV_MAX = 90000000;       // un fichier (les hébergeurs gratuits refusent souvent plus de 100 Mo)
@@ -1101,6 +1103,79 @@ function website_image_bytes(string $path, int $max = SITE_IMG_MAX): ?array
     return [$bytes, $ext];
 }
 
+/** 🎬 🎧 Le format de sortie de FFmpeg pour chaque sorte de vidéo ou de son du site (le même que l'original : rien n'est réencodé) */
+const SITE_AV_MUX = ['mp4' => 'mp4', 'm4v' => 'mp4', 'mov' => 'mov', 'webm' => 'webm', 'ogv' => 'ogg', 'ogg' => 'ogg', 'oga' => 'ogg', 'opus' => 'ogg',
+    'mp3' => 'mp3', 'm4a' => 'mp4', 'aac' => 'adts', 'wav' => 'wav', 'flac' => 'flac'];
+const SITE_AV_CLEAN_SECONDS = 300; // un fichier : 5 min au plus (une copie de flux prend quelques secondes)
+/** la phrase dite quand les infos cachées des vidéos et des sons restent (traduite : assets/i18n) */
+const SITE_AV_KEPT_NOTE = 'Vidéos et sons : leurs infos cachées (lieu GPS, appareil) sont restées, car FFmpeg n’est pas installé sur cet ordinateur.';
+const SITE_AV_FAILED_NOTE = 'Vidéos et sons : FFmpeg n’a pas réussi à retirer les infos cachées (lieu GPS, appareil) de certains fichiers ; ils sont partis tels quels.';
+
+/** FFmpeg, s'il est DÉJÀ installé sur cet ordinateur (l'appli ne le livre jamais : brevets du H.264) — la recherche de lib/outils_v3a.php */
+function website_av_ffmpeg(): ?string
+{
+    if (getenv('LCNDA_TEST_NO_FFMPEG') === '1') { return null; } // essais : faire comme si FFmpeg manquait
+    if (!function_exists('ov3a_ffmpeg')) { require_once __DIR__ . '/outils_v3a.php'; }
+    return function_exists('proc_open') ? ov3a_ffmpeg() : null;
+}
+
+/**
+ * 🎬 🎧 Une vidéo ou un son pour le site, sans ses infos cachées : lieu GPS (©xyz, loci, piste de données des téléphones),
+ * appareil, dates, étiquettes (ID3, Vorbis, INFO), chapitres, pochette. FFmpeg en copie de flux (« -c copy ») : l'image et le
+ * son ne sont pas réencodés. Lancé sans shell (proc_open, tableau d'arguments), borné dans le temps, fichier temporaire
+ * effacé. Les octets nettoyés, ou null (FFmpeg absent ou en échec : l'appelant garde le fichier tel quel et le dit).
+ */
+function website_av_clean(string $path, string $ext, ?string $ff): ?string
+{
+    $fmt = SITE_AV_MUX[strtolower($ext)] ?? null;
+    if ($ff === null || $ff === '' || $fmt === null || !is_file($path)) { return null; }
+    $out = tempnam(sys_get_temp_dir(), 'lcav');
+    $err = tempnam(sys_get_temp_dir(), 'lcae');
+    if ($out === false || $err === false) { if ($out) { @unlink($out); } if ($err) { @unlink($err); } return null; }
+    $args = [$ff, '-hide_banner', '-nostdin', '-v', 'error', '-y', '-i', $path,
+        '-map', '0:V?', '-map', '0:a?', // l'image et le son seulement : ni pochette (une photo, avec son EXIF), ni piste de données (GPS des téléphones, GoPro), ni sous-titres
+        '-map_metadata', '-1', '-map_metadata:s:v', '-1', '-map_metadata:s:a', '-1', '-map_chapters', '-1',
+        '-c', 'copy', '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact'];
+    if ($fmt === 'mp4' || $fmt === 'mov') { array_push($args, '-movflags', '+faststart'); } // la lecture en ligne commence tout de suite
+    if ($fmt === 'mp3') { array_push($args, '-id3v2_version', '0', '-write_id3v1', '0'); } // ni ID3v2 ni ID3v1
+    array_push($args, '-f', $fmt, $out);
+    $null = DIRECTORY_SEPARATOR === '\\' ? 'NUL' : '/dev/null';
+    $bytes = null;
+    try {
+        $proc = @proc_open($args, [0 => ['file', $null, 'r'], 1 => ['file', $null, 'w'], 2 => ['file', $err, 'w']], $pipes, null, null, ['bypass_shell' => true]);
+        if (!is_resource($proc)) { return null; }
+        $end = microtime(true) + SITE_AV_CLEAN_SECONDS;
+        $code = -1;
+        while (true) {
+            $st = proc_get_status($proc);
+            if (!$st['running']) { $code = (int) $st['exitcode']; break; }
+            if (microtime(true) > $end) { proc_terminate($proc, 9); break; } // trop long : arrêté, le fichier part tel quel
+            usleep(50000);
+        }
+        $c2 = proc_close($proc);
+        if ($code === -1 && $c2 >= 0) { $code = $c2; }
+        clearstatcache(true, $out);
+        if ($code === 0 && is_file($out) && filesize($out) > 0) { $b = (string) file_get_contents($out); $bytes = $b !== '' ? $b : null; }
+    } finally {
+        @unlink($out); @unlink($err);
+    }
+    return $bytes;
+}
+
+/** 🎬 🎧 La phrase à dire quand des vidéos ou des sons partent avec leurs infos cachées ('' si tout est propre) */
+function website_av_note(array $sum): string
+{
+    if (empty($sum['av_kept'])) { return ''; }
+    return empty($sum['av_ffmpeg']) ? SITE_AV_KEPT_NOTE : SITE_AV_FAILED_NOTE;
+}
+
+/** 🎬 🎧 Le fichier téléchargé (.zip, .html) dit à la page combien de vidéos ou de sons gardent leurs infos cachées, et pourquoi */
+function website_av_headers(array $sum): void
+{
+    header('X-Lcnda-Av-Kept: ' . (int) ($sum['av_kept'] ?? 0));
+    header('X-Lcnda-Av-Ffmpeg: ' . (empty($sum['av_ffmpeg']) ? '0' : '1'));
+}
+
 /** Le fichier d'un média, s'il est bien dans le dossier des médias */
 function website_media_path(string $file): ?string
 {
@@ -1205,8 +1280,9 @@ function website_load(PDO $pdo, int $id): array
 }
 
 /** 📦 Le mode d'emploi rangé dans le .zip (texte et page) : double-clic, MAMP, WAMP / XAMPP, autre serveur, hébergeur. */
-function website_readme(array $site, array $files, bool $live): array
+function website_readme(array $site, array $files, bool $live, array $sum = []): array
 {
+    $av = count(array_filter(array_keys($files), static fn($f) => str_starts_with((string) $f, 'medias/')));
     $title = trim((string) ($site['settings']['title'] ?? '')) ?: 'Mon site';
     $pageFiles = array_map(static fn($p, $i) => website_page_file($p, $i), $site['pages'], array_keys($site['pages']));
     $pages = array_values(array_filter($pageFiles, static fn($f) => isset($files[$f])));
@@ -1217,6 +1293,7 @@ function website_readme(array $site, array $files, bool $live): array
     $parts = [
         ['Ce qu’il y a dans ce dossier', [
             count($pages) . ' page' . (count($pages) > 1 ? 's' : '') . ' (' . $home . ' est l’accueil), le dossier css/ (les styles), js/ (les scripts), images/ (les photos, réduites et sans données GPS).',
+            $av ? $av . ' vidéo' . ($av > 1 ? 's' : '') . ' ou son' . ($av > 1 ? 's' : '') . ' dans medias/' . (!empty($sum['av_note']) ? '. ⚠️ ' . $sum['av_note'] : ' (sans données GPS ni appareil ; ni réduits ni réencodés).') : '',
             $extra ? count($extra) . ' fichier' . (count($extra) > 1 ? 's' : '') . ' en plus, rangé' . (count($extra) > 1 ? 's' : '') . ' à leur place : ' . implode(', ', array_slice($extra, 0, 12)) . (count($extra) > 12 ? '…' : '') . '.' : '',
             'Tout est rangé avec des adresses relatives : le dossier marche tel quel, où que tu le poses, même dans un sous-dossier (par exemple http://localhost/mon-site/).',
             $php ? 'Attention : ' . count($php) . ' page' . (count($php) > 1 ? 's sont' : ' est') . ' en PHP (' . implode(', ', array_slice($php, 0, 8)) . (count($php) > 8 ? '…' : '') . '). Une page .php a besoin d’un serveur PHP pour s’afficher : MAMP (Mac), WAMP ou XAMPP (Windows), « php -S », ou un hébergeur qui accepte le PHP (presque tous). En double-cliquant dessus, le navigateur montrerait le code au lieu de la page.'
@@ -1267,25 +1344,32 @@ function website_readme(array $site, array $files, bool $live): array
 function website_build(PDO $pdo, array $site, string $mode = 'export'): array
 {
     website_privacy_guard($pdo); // 🔒 rien ne sort si la vérification des personnes cachées (partage + peut-être vivantes) ne répond pas
-    $files = []; $assets = []; $k = 0; $sum = ['pages' => 0, 'images' => 0, 'refused' => 0, 'names' => 0, 'missing' => 0, 'bytes' => 0, 'refused_titles' => [], 'av' => 0, 'av_big' => 0];
+    $files = []; $assets = []; $k = 0; $sum = ['pages' => 0, 'images' => 0, 'refused' => 0, 'names' => 0, 'missing' => 0, 'bytes' => 0, 'refused_titles' => [], 'av' => 0, 'av_big' => 0,
+        'av_clean' => 0, 'av_kept' => 0, 'av_ffmpeg' => false, 'av_note' => ''];
     $avBytes = 0;
-    $img = static function (string $file) use ($pdo, &$assets, &$k, &$files, &$sum, &$avBytes, $mode): string {
+    $ff = website_av_ffmpeg(); $sum['av_ffmpeg'] = $ff !== null; // 🎬 🎧 FFmpeg déjà installé ? (sinon les vidéos et les sons partent tels quels, et on le dit)
+    $img = static function (string $file) use ($pdo, &$assets, &$k, &$files, &$sum, &$avBytes, $mode, $ff): string {
         $file = ltrim(str_replace('\\', '/', $file), '/');
         if (isset($assets[$file])) { return $assets[$file]; }
         $m = website_media_by_file($pdo, $file);
         if (!$m) { $sum['missing']++; return $assets[$file] = ''; } // un fichier qui n'est pas un média de la base : il ne part pas
         if (!website_media_ok($pdo, (int) $m['id'])) { $sum['refused']++; if (count($sum['refused_titles']) < 8) { $sum['refused_titles'][] = (string) ($m['title'] ?: 'image'); } return $assets[$file] = ''; }
         $path = website_media_path((string) $m['filename']);
-        // 🎬 🎧 une vidéo ou un son : le fichier tel quel, dans medias/ (pas réencodé)
+        // 🎬 🎧 une vidéo ou un son, dans medias/ : pas réencodé ; ses infos cachées (GPS, appareil, dates, ID3) retirées par FFmpeg s'il est là
         $ext = strtolower(pathinfo((string) $m['filename'], PATHINFO_EXTENSION));
         if (isset(SITE_AV_EXT[$ext])) {
             if (!$path) { $sum['missing']++; return $assets[$file] = ''; }
             $size = (int) @filesize($path);
             if ($size > SITE_AV_MAX || $avBytes + $size > SITE_AV_TOTAL || ($mode === 'inline' && $size > SITE_AV_INLINE_MAX)) { $sum['av_big']++; return $assets[$file] = ''; }
             $avBytes += $size; $k++; $sum['av']++;
-            if ($mode === 'check') { return $assets[$file] = "medias/m{$k}.{$ext}"; }
-            $bytes = (string) @file_get_contents($path);
-            if ($bytes === '') { $sum['av']--; $sum['missing']++; return $assets[$file] = ''; }
+            if ($mode === 'check') { if ($ff === null) { $sum['av_kept']++; } return $assets[$file] = "medias/m{$k}.{$ext}"; } // le résumé : sans lancer FFmpeg
+            $bytes = website_av_clean($path, $ext, $ff);
+            if ($bytes !== null) { $sum['av_clean']++; }
+            else {
+                $bytes = (string) @file_get_contents($path);
+                if ($bytes === '') { $sum['av']--; $sum['missing']++; return $assets[$file] = ''; }
+                $sum['av_kept']++;
+            }
             if ($mode === 'inline') { return $assets[$file] = 'data:' . SITE_AV_EXT[$ext] . ';base64,' . base64_encode($bytes); }
             $name = "medias/m{$k}.{$ext}"; $files[$name] = $bytes; $sum['bytes'] += strlen($bytes);
             return $assets[$file] = $name;
@@ -1351,15 +1435,17 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
     foreach ($site['pages'] as $p) { if (preg_match_all('#\shref\s*=\s*["\']([a-z0-9\-]+\.(?:html|php))(?:[?\#][^"\']*)?["\']#i', website_page_links($site, (string) $p['html']), $mm)) { foreach ($mm[1] as $f) { if (!isset($files[strtolower($f)]) && !isset($extra[strtolower($f)])) { $sum['broken']++; } } } }
     if ($livePages && $mode !== 'inline') { $files['js/carte-lcnda.js'] = website_live_map_js(); }
     if ($mode !== 'inline' && array_filter($pages, 'website_has_slider')) { $files['js/diaporama-lcnda.js'] = website_slider_js(); } // 🎞️ le diaporama : ses boutons ‹ › // la carte interactive : notre petit script, pas de bibliothèque
+    $sum['av_note'] = website_av_note($sum);
     if ($mode !== 'inline') {
         $files['css/style.css'] = $cssRed;
         if (trim($js) !== '') { $files['js/script.js'] = $js; }
         foreach ($extra as $p => $c) { $files[$p] = isset($imgs[$p]) ? (string) base64_decode(substr($c, (int) strpos($c, ',') + 1), true) : $c; } // les chemins ont été vérifiés par website_check (ni réservés, ni en double) ; une image : ses octets
-        [$txt, $htm] = website_readme($site, $files, (bool) $livePages);
+        [$txt, $htm] = website_readme($site, $files, (bool) $livePages, $sum);
         $files['LISEZ-MOI.txt'] = $txt;
         $files['LISEZ-MOI.html'] = $htm;
     }
     if (function_exists('website_v5a_extend') && website_v5a_state()) { website_v5a_extend($pdo, $site, $files, $sum, $img, $mode); } // 🌳 v5a : le site familial complet (lib/website_v5a.php)
+    $sum['av_note'] = website_av_note($sum); // (les pages de personnes du v5a peuvent avoir ajouté des vidéos ou des sons)
     return ['files' => $files, 'summary' => $sum, 'extra' => $extra];
 }
 
@@ -1473,6 +1559,7 @@ function website_dispatch(PDO $pdo, string $action, array $q): never
             }
             header('Content-Type: text/html; charset=utf-8');
             header('Content-Disposition: attachment; filename="' . website_slug($row['name']) . '-' . $site['pages'][$idx]['slug'] . '.html"');
+            website_av_headers($r['summary'] ?? []);
             header('X-Content-Type-Options: nosniff');
             header('Cache-Control: no-store, private');
             echo $html;
@@ -1492,6 +1579,7 @@ function website_dispatch(PDO $pdo, string $action, array $q): never
         header('Content-Length: ' . filesize($tmp));
         header('Cache-Control: no-store, private');
         header('X-Content-Type-Options: nosniff');
+        website_av_headers($b['summary']);
         readfile($tmp); @unlink($tmp);
         exit;
     } catch (LcndaBadInput $e) {

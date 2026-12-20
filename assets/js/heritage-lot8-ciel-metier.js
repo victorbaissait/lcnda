@@ -340,7 +340,7 @@
             more(`${out.length > 1 ? `<ul class="hist-ul">${out.slice(1).map(x => `<li>${one(x)}</li>`).join('')}</ul>` : ''}<small class="muted hist-hyp">${esc(T('Marée calculée avec les mesures horaires du port (University of Hawaii Sea Level Center) : la marée astronomique, sans le vent ni la pression, qui pouvaient la décaler. Un autre port, même proche, peut avoir sa mer haute une heure plus tôt ou plus tard.'))} ${esc(acc)}</small>`, out.length > 1 ? out.length : null));
     }
     const artName = x => x.n || x.title || String(x.img || '').replace(/\.\w+$/, '');
-    const thumbFig = (x, cls = '') => `<figure class="l8a-fig ${cls}"><a href="${esc(x.page)}" target="_blank" rel="noopener noreferrer" title="${esc(T('Voir sur Wikimedia Commons'))}"><img loading="lazy" alt="${esc(artName(x))}" src="${esc(x.thumb)}" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('l8a-off')"></a><figcaption>${esc(artName(x))}${x.y ? ` (${esc(String(x.y))})` : ''}<br><small class="muted">${esc(x.artist || '')}${x.artist ? ' · ' : ''}${link(x.lic_url || x.page, x.lic || x.licence || '')}</small></figcaption></figure>`;
+    const thumbFig = (x, cls = '') => `<figure class="l8a-fig ${cls}"><a href="${esc(x.page)}" target="_blank" rel="noopener noreferrer" title="${esc(T('Voir sur Wikimedia Commons'))}"><img loading="lazy" alt="${esc(artName(x))}" src="${esc(x.thumb)}" referrerpolicy="no-referrer" data-lc-imgfail="fig-class:l8a-off"></a><figcaption>${esc(artName(x))}${x.y ? ` (${esc(String(x.y))})` : ''}<br><small class="muted">${esc(x.artist || '')}${x.artist ? ' · ' : ''}${link(x.lic_url || x.page, x.lic || x.licence || '')}</small></figcaption></figure>`;
     function metierHtml(jobs, parts) {
         const html = [];
         const withOcc = jobs.filter(j => j.occ);
@@ -456,7 +456,7 @@
         if (!r.items?.length) return '';
         const key = 'm' + (mapCache.size);
         mapItems.set(key, {items: r.items, place: placeName(place)});
-        const card = (it, i) => `<figure class="l8a-fig l8a-map"><a href="${esc(it.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(it.title)}" src="${esc(it.thumb)}" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('l8a-off')"></a>
+        const card = (it, i) => `<figure class="l8a-fig l8a-map"><a href="${esc(it.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(it.title)}" src="${esc(it.thumb)}" referrerpolicy="no-referrer" data-lc-imgfail="fig-class:l8a-off"></a>
             <figcaption>${esc(it.title)}${it.year ? ` (${it.year})` : ''}<br><small class="muted">${esc(it.author || '')}${it.author ? ' · ' : ''}${link(it.licence_url || it.page, it.licence)}</small>
             ${it.free ? `<br><button type="button" class="link-button" data-l8a-keep="${i}" data-l8a-key="${key}">${esc(T('＋ Garder dans les médias'))}</button>` : ''}</figcaption></figure>`;
         const cards = r.items.map(card);

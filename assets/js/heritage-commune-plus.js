@@ -104,7 +104,7 @@
     const imgCache = new Map();
     function imageCard(it, i, key) {
         const when = it.year ? T('Le village en {y}', {y: String(it.year)}) : T('Carte postale ancienne (sans date)');
-        return `<figure class="cplus-img"><a href="${esc(it.page)}" target="_blank" rel="noopener noreferrer" title="${esc(T('Voir sur Wikimedia Commons'))}"><img loading="lazy" alt="${esc(it.title)}" src="${esc(it.thumb)}" onerror="this.closest('figure').classList.add('is-noimg')"></a>
+        return `<figure class="cplus-img"><a href="${esc(it.page)}" target="_blank" rel="noopener noreferrer" title="${esc(T('Voir sur Wikimedia Commons'))}"><img loading="lazy" alt="${esc(it.title)}" src="${esc(it.thumb)}" data-lc-imgfail="fig-class:is-noimg"></a>
             <figcaption><b>${esc(when)}</b><span class="cplus-img-t">${esc(it.title)}</span><small>${it.author ? `${esc(it.author)} · ` : ''}${it.licence_url ? ext_link(it.licence_url, it.licence) : esc(it.licence)}</small>
             ${kiosk() ? '' : `<button type="button" class="button small secondary" data-cplus-keep="${i}" data-cplus-key="${esc(key)}">${esc(T('＋ Garder dans les médias'))}</button>`}</figcaption></figure>`;
     }
@@ -143,7 +143,7 @@
         if (!r.ok) return r.offline ? failHtml(r, T('l’église et son saint patron')) : '';
         if (!r.churches?.length) return '';
         const [first, ...rest] = r.churches;
-        const row = (c, big) => `<div class="cplus-church${big ? ' is-main' : ''}">${big && c.thumb ? `<a href="${esc(c.image_page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(c.thumb)}" onerror="this.remove()"></a>` : ''}
+        const row = (c, big) => `<div class="cplus-church${big ? ' is-main' : ''}">${big && c.thumb ? `<a href="${esc(c.image_page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(c.thumb)}" data-lc-imgfail="remove"></a>` : ''}
             <p>${esc(churchLine(c))} <small>${ext_link(c.url, T('Wikidata ↗'))}</small></p></div>`;
         return row(first, true) + more((rest.length ? `<p class="muted">${esc(T('Les autres églises et chapelles :'))}</p>${rest.map(c => row(c, false)).join('')}` : '') + sourceLine(r), rest.length);
     }

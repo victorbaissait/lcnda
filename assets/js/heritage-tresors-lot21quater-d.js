@@ -139,7 +139,7 @@
     async function renderBirthday(host, T) {
         Q().css(); const tr = await T.tree(), fam = Q().fam(T, tr);
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Une carte qui bouge (ballons, confettis), faite ici : « ⤓ Exporter » donne un fichier SVG animé à envoyer, qui s’ouvre dans n’importe quel navigateur. Le prénom tapé n’est gardé nulle part.'))}</p>
-            <form class="h-l21-panel h-l21-form h-tr-noprint" data-bd-form onsubmit="return false"><label>${esc(i18n('Pour'))}<input name="name" maxlength="30" value="${esc(i18n('Mamie'))}"></label><label>${esc(i18n('L’âge (facultatif)'))}<input type="number" name="age" min="1" max="120" style="width:5em"></label>
+            <form class="h-l21-panel h-l21-form h-tr-noprint" data-bd-form data-lc-nosubmit><label>${esc(i18n('Pour'))}<input name="name" maxlength="30" value="${esc(i18n('Mamie'))}"></label><label>${esc(i18n('L’âge (facultatif)'))}<input type="number" name="age" min="1" max="120" style="width:5em"></label>
             <label class="h-l21t-wide">${esc(i18n('Le message'))}<input name="msg" maxlength="80" value="${esc(i18n('Toute la famille t’embrasse !'))}"></label><label>${esc(i18n('Signé'))}<input name="from" maxlength="50" value="${esc(i18n('La famille {name}', {name: fam}))}"></label>${Q().palSeg('rouge')}</form>
             <div class="h-l21t-svgbox" data-bd-out></div>`;
         const form = host.querySelector('[data-bd-form]'), out = host.querySelector('[data-bd-out]');
@@ -196,7 +196,7 @@
     async function renderChores(host, T) {
         Q().css(); let res = [];
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Écris les prénoms et les corvées, puis tire au sort : chacun a sa part, à tour de rôle. Rien n’est gardé.'))}</p>
-            <form class="h-l21-panel h-l21-form" data-ch-form onsubmit="return false"><label class="h-l21t-wide">${esc(i18n('Les prénoms (un par ligne)'))}<textarea name="names" rows="4" maxlength="1200" placeholder="Paul&#10;Lucie&#10;Nina"></textarea></label>
+            <form class="h-l21-panel h-l21-form" data-ch-form data-lc-nosubmit><label class="h-l21t-wide">${esc(i18n('Les prénoms (un par ligne)'))}<textarea name="names" rows="4" maxlength="1200" placeholder="Paul&#10;Lucie&#10;Nina"></textarea></label>
             <label class="h-l21t-wide">${esc(i18n('Les corvées (une par ligne)'))}<textarea name="chores" rows="5" maxlength="1500">${esc(CHORES.map(c => i18n(c)).join('\n'))}</textarea></label><button type="button" class="button" data-ch-go>${esc(i18n('🎲 Tirer au sort'))}</button></form><div data-ch-out></div>`;
         const form = host.querySelector('[data-ch-form]'), out = host.querySelector('[data-ch-out]');
         host.addEventListener('click', e => { if (!e.target.closest('[data-ch-go]')) return; const names = Q().lines(form.elements.names.value), chores = Q().lines(form.elements.chores.value);

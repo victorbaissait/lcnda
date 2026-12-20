@@ -27,7 +27,7 @@
     }
     function hitHtml(h, i) {
         const meta = [KL[h.kind] ? i18n(KL[h.kind]) : '', h.date_text, h.place, i18n('ligne {n}', {n: h.line})].filter(Boolean).join(' · ');
-        const th = h.zone?.id ? `<img src="api.php?action=atelier_idees&op=thumb&act=${h.act_id}&zone=${encodeURIComponent(h.zone.id)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'air-noimg',textContent:'📜'}))">` : '<span class="air-noimg" aria-hidden="true">📜</span>';
+        const th = h.zone?.id ? `<img src="api.php?action=atelier_idees&op=thumb&act=${h.act_id}&zone=${encodeURIComponent(h.zone.id)}" alt="" loading="lazy" data-lc-imgfail="span:air-noimg" data-lc-imgfail-text="📜">` : '<span class="air-noimg" aria-hidden="true">📜</span>';
         return `<li><button type="button" class="air-hit${h.variant ? ' is-var' : ''}" data-air-hit="${i}">
             <span class="air-th">${th}</span><span class="air-txt"><b data-i18n-off>${esc(h.title || i18n('Acte'))}</b> <small class="muted" data-i18n-off>${esc(meta)}</small>
             <q data-i18n-off>${markLine(h.text, h.words)}</q>${h.variant ? ` <span class="air-var" title="${esc(i18n('Orthographe voisine'))}">≈ <span data-i18n-off>${esc(h.variant)}</span></span>` : ''}${h.layer === 'm' ? ` <span class="air-layer">🔤 ${esc(i18n('modernisé'))}</span>` : ''}</span></button></li>`;

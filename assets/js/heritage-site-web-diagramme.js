@@ -24,7 +24,7 @@
             libs: ['assets/vendor/mermaid/mermaid.min.js?v=1'],
             example: 'flowchart TD\n  A[Jean VALOMBRE] --> B[Marie VALOMBRE]\n  A --> C[Paul VALOMBRE]\n  C --> D[Louise DURAND]\n'},
         {key: 'vegalite', name: 'Vega-Lite', lic: 'BSD-3', what: 'graphiques de données', plus: 'la référence en dataviz (Altair en Python, Jupyter)', minus: 's’écrit en JSON, moins lisible',
-            libs: ['assets/vendor/vega/vega.min.js?v=1', 'assets/vendor/vega/vega-lite.min.js?v=1'],
+            libs: ['assets/vendor/vega/vega.min.js?v=1', 'assets/vendor/vega/vega-lite.min.js?v=1', 'assets/vendor/vega/vega-interpreter.js?v=1'],
             example: JSON.stringify({title: 'Naissances par décennie', data: {values: [{decennie: '1850', nombre: 4}, {decennie: '1860', nombre: 7}, {decennie: '1870', nombre: 5}, {decennie: '1880', nombre: 9}]}, mark: 'bar', encoding: {x: {field: 'decennie', type: 'ordinal', title: 'Décennie'}, y: {field: 'nombre', type: 'quantitative', title: 'Naissances'}}}, null, 2) + '\n'},
         {key: 'dot', name: 'Graphviz (DOT)', lic: 'EPL-2.0 · MIT', what: 'graphes et arbres', plus: 'très ancien et solide, bon pour les grands réseaux', minus: 'plus austère, plus lourd (WebAssembly)',
             libs: ['assets/vendor/viz/viz-global.js?v=1'],
@@ -34,8 +34,10 @@
 
     /* ═════ La petite page isolée qui dessine ═════ */
     // Elle reçoit le texte des bibliothèques (lu à la même origine par l'app), puis des demandes {id, lang, src} ; elle répond {id, ok, svg|err}.
+    // 🛡 la petite page (srcdoc) hérite de la protection de la fenêtre (lib/csp.php) : ses scripts portent le jeton de la page, et Vega
+    // dessine sans eval (vega-interpreter : parse(…, {ast: true}), expr: expressionInterpreter)
     // Vega : le « sanitize » d'un lien (href) répond « # » (le lien est retiré ensuite par cleanSvg) ; un refus y faisait planter Vega (« null.href »)
-    const FRAME_JS = String.raw`(function(){'use strict';var P=parent,loaded=false,viz=null;
+    const FRAME_JS = String.raw`(function(){'use strict';var P=parent,loaded=false,viz=null,NONCE=(document.currentScript&&document.currentScript.nonce)||'';
 function reply(m){m.lcDg=1;try{P.postMessage(m,'*');}catch(e){}}
 function msg(e){return String(e&&e.message||e||'?').slice(0,600);}
 function hasUrl(o,d){if(d>80)return true;if(Array.isArray(o)){for(var i=0;i<o.length;i++)if(hasUrl(o[i],d+1))return true;return false;}if(o&&typeof o==='object'){for(var k in o){if(k==='url'||hasUrl(o[k],d+1))return true;}}return false;}
@@ -55,16 +57,16 @@ function vegaSvg(src){var spec;try{spec=JSON.parse(src);}catch(e){throw new Erro
 if(hasUrl(spec,0))throw new Error('URL');
 var no=function(){return Promise.reject(new Error('URL'));};var loader={load:no,sanitize:function(u,o){return o&&o.context==='href'?Promise.resolve({href:'#'}):no();},http:no,file:no};
 var vg=window.vegaLite.compile(spec).spec;if(hasUrl(vg.data||[],0))throw new Error('URL');
-var view=new window.vega.View(window.vega.parse(vg),{renderer:'none',loader:loader});
+var V=window.vega,view=new V.View(V.parse(vg,null,{ast:true}),{renderer:'none',loader:loader,expr:V.expressionInterpreter});
 return view.toSVG().then(function(s){view.finalize();return s;});}
 function dotSvg(src){return (viz?Promise.resolve(viz):window.Viz.instance().then(function(v){viz=v;return v;})).then(function(v){return v.renderString(src,{format:'svg'});});}
 function render(m){var src=String(m.src||'');try{if(m.lang==='mermaid')return mermaidSvg(src,m.id,m.cfg);if(m.lang==='vegalite')return vegaSvg(src);if(m.lang==='dot')return dotSvg(src);}catch(e){return Promise.reject(e);}return Promise.reject(new Error('?'));}
 addEventListener('message',function(e){if(e.source!==P)return;var m=e.data;if(!m||typeof m!=='object'||m.lcDg!==1)return;
-if(Array.isArray(m.lib)){if(loaded)return;loaded=true;try{m.lib.forEach(function(t){var s=document.createElement('script');s.textContent=String(t);document.head.appendChild(s);});reply({ready:true});}catch(err){reply({ready:false,err:msg(err)});}return;}
+if(Array.isArray(m.lib)){if(loaded)return;loaded=true;try{m.lib.forEach(function(t){var s=document.createElement('script');if(NONCE)s.nonce=NONCE;s.textContent=String(t);document.head.appendChild(s);});reply({ready:true});}catch(err){reply({ready:false,err:msg(err)});}return;}
 if(typeof m.id==='number'){var p;try{p=render(m);}catch(err){p=Promise.reject(err);}Promise.resolve(p).then(function(svg){reply({id:m.id,ok:true,svg:String(svg)});},function(err){reply({id:m.id,ok:false,err:msg(err)});});}});
 reply({hello:true});})();`;
     const FRAME_CSP = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
-    const frameDoc = () => `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${esc(FRAME_CSP)}"><style>body{margin:0;font:14px system-ui,sans-serif;background:#fff;color:#111}</style></head><body><script>${FRAME_JS}<\/script></body></html>`;
+    const frameDoc = () => `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${esc(FRAME_CSP)}"><style>body{margin:0;font:14px system-ui,sans-serif;background:#fff;color:#111}</style></head><body><script${window.LCNDA_CSP?.nonce ? ` nonce="${esc(window.LCNDA_CSP.nonce)}"` : ''}>${FRAME_JS}<\/script></body></html>`;
 
     const engines = {}; let seq = 0;
     const libText = {};

@@ -189,7 +189,7 @@
         try {
             const r = await write('preview', {id});
             const d = ext.openDialog({eyebrow: i18n('APERÇU'), title: i18n('Ce que verra ton cousin'), wide: true, submitLabel: i18n('Fermer'), body: `<div class="qp-prev pa-prev"><iframe sandbox="allow-scripts" title="${esc(i18n('Aperçu du fichier'))}"></iframe></div>`, onSubmit: () => true});
-            d.querySelector('iframe').srcdoc = r.html;
+            d.querySelector('iframe').srcdoc = (window.LCNDA_CSP?.withNonce || String)(r.html); // 🛡 page faite par l'app (lib/photo_ask.php) : ses scripts portent le jeton de la fenêtre (lib/csp.php)
         } catch (e) { toast(e.message, 'error'); }
     }
 

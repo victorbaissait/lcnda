@@ -74,7 +74,7 @@
     async function renderSudoku(host, T) {
         Q().css(); const tr = await T.tree(), pool = players(tr).sort((a, b) => (b.portrait ? 1 : 0) - (a.portrait ? 1 : 0));
         if (pool.length < 4) { host.innerHTML = T.empty(i18n('Il faut au moins quatre ancêtres pour le sudoku.'), {icon: '🔢'}); return; }
-        host.innerHTML = `<form class="h-l21-panel h-l21-form h-tr-noprint" data-sd-form onsubmit="return false"><div><span class="pk-lab">${esc(i18n('La grille'))}</span>${H().seg('n', [['4', i18n('4 × 4 (petits)')], ...(pool.length >= 6 ? [['6', i18n('6 × 6')]] : [])], '4')}</div>
+        host.innerHTML = `<form class="h-l21-panel h-l21-form h-tr-noprint" data-sd-form data-lc-nosubmit><div><span class="pk-lab">${esc(i18n('La grille'))}</span>${H().seg('n', [['4', i18n('4 × 4 (petits)')], ...(pool.length >= 6 ? [['6', i18n('6 × 6')]] : [])], '4')}</div>
             <button type="button" class="button secondary" data-sd-new>${esc(i18n('🔄 Une autre grille'))}</button><button type="button" class="button secondary" data-sd-check>${esc(i18n('✓ Vérifier'))}</button></form>
             <p class="h-l21-note">${esc(i18n('Chaque portrait une seule fois par ligne, par colonne et par case épaisse. Clique sur une case vide pour changer de portrait.'))}</p><div class="h-l21q-row" data-sd-legend></div><div data-sd-grid></div><p data-sd-msg></p>`;
         const form = host.querySelector('[data-sd-form]'); let n = 4, seed = 1 + Date.now() % 9999, S = null, cur = null, who = [];
@@ -185,7 +185,7 @@
         Q().css(); const tr = await T.tree(), done = []; let k = 0, cur = [];
         const draw = () => { const p = PARTS[k];
             host.innerHTML = `<div class="h-l21q-stage" data-cx><p class="h-l21-note">${esc(i18n('Chacun écrit à son tour un morceau de phrase sans voir ce que les autres ont écrit, puis passe l’ordinateur. À la fin, on lit la phrase : rien n’est gardé.'))}</p>
-                ${p ? `<p class="h-l21t-q">${esc(i18n('Joueur {n} : {q}', {n: String(k + 1), q: i18n(p[1])}))}</p><form class="h-l21-form" data-cx-form onsubmit="return false"><label class="h-l21t-wide">${esc(i18n('Ton morceau'))}<input name="w" maxlength="80" placeholder="${esc(i18n(p[2]))}" autocomplete="off"></label>
+                ${p ? `<p class="h-l21t-q">${esc(i18n('Joueur {n} : {q}', {n: String(k + 1), q: i18n(p[1])}))}</p><form class="h-l21-form" data-cx-form data-lc-nosubmit><label class="h-l21t-wide">${esc(i18n('Ton morceau'))}<input name="w" maxlength="80" placeholder="${esc(i18n(p[2]))}" autocomplete="off"></label>
                     <div class="h-l21t-btns"><button type="button" class="button secondary" data-cx-idea>${esc(i18n('💡 Une idée tirée de l’arbre'))}</button><button type="submit" class="button" data-cx-next>${esc(i18n('Plier et passer →'))}</button></div></form><p class="h-l21-note">${esc(i18n('{n} morceau(x) déjà pliés.', {n: String(k)}))}</p>`
                 : `<p class="h-l21t-q" data-cx-sentence>${esc(cur.join(' '))}.</p><button type="button" class="button" data-cx-again>${esc(i18n('🔄 Une autre phrase'))}</button>`}
                 ${done.length ? `<h3>${esc(i18n('Les phrases de la partie'))}</h3><ol data-cx-done>${done.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}</div>`; host.querySelector('[name=w]')?.focus(); };

@@ -87,7 +87,7 @@
         if (!list.length) { host.innerHTML = T.empty(i18n('Il faut un ancêtre disparu avec au moins deux choses connues sur sa vie.'), {icon: '📞'}); return; }
         let p = list[0];
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le premier lit la phrase en secret et la chuchote à son voisin, et ainsi de suite. Le dernier dit à voix haute ce qu’il a entendu : on compare avec la vraie histoire.'))}</p>
-            <form class="h-l21-panel h-l32-form h-tr-noprint" onsubmit="return false" data-tg-form><label>${esc(i18n('L’ancêtre'))}<select name="who">${H().personOptions(T, list, p.id)}</select></label></form>
+            <form class="h-l21-panel h-l32-form h-tr-noprint" data-lc-nosubmit data-tg-form><label>${esc(i18n('L’ancêtre'))}<select name="who">${H().personOptions(T, list, p.id)}</select></label></form>
             <div class="h-l32-card"><p class="h-l32-muted">${esc(i18n('La phrase (à lire en secret)'))}</p><p class="h-l32-q" data-tg-say hidden></p><button type="button" class="button secondary h-tr-noprint" data-tg-show>${esc(i18n('👀 Montrer la phrase'))}</button></div>
             <div class="h-l32-card h-tr-noprint"><label>${esc(i18n('Ce que le dernier a entendu'))}<textarea rows="2" maxlength="600" data-nosave data-tg-heard></textarea></label><div class="h-l32-row" style="margin-top:8px"><button type="button" class="button" data-tg-cmp>${esc(i18n('Comparer'))}</button></div><div class="h-l32-diff" data-tg-out></div></div>`;
         const say = () => W.story(T, tr, p).slice(0, 3).join(' '), el = host.querySelector('[data-tg-say]');
@@ -109,7 +109,7 @@
         if (!list.length) { host.innerHTML = T.empty(i18n('Aucun ancêtre né entre 1798 et 1884 : le tirage au sort a existé de 1818 à 1905.'), {icon: '🎖'}); return; }
         let p = list[0], real = null, num = null;
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('De 1818 à 1905, les garçons de vingt ans tiraient un numéro dans une urne, à la mairie du canton : un « bon numéro » dispensait du service, un « mauvais » envoyait à l’armée pour des années.'))}</p>
-            <form class="h-l21-panel h-l32-form h-tr-noprint" onsubmit="return false" data-tc-form><label>${esc(i18n('Le conscrit'))}<select name="who">${H().personOptions(T, list, p.id)}</select></label></form>
+            <form class="h-l21-panel h-l32-form h-tr-noprint" data-lc-nosubmit data-tc-form><label>${esc(i18n('Le conscrit'))}<select name="who">${H().personOptions(T, list, p.id)}</select></label></form>
             <div class="h-l32-card" data-tc-card></div><div class="h-l32-row h-tr-noprint"><button type="button" class="button" data-tc-draw>${esc(i18n('🎖 Tirer le numéro'))}</button></div>`;
         const card = host.querySelector('[data-tc-card]');
         const load = async () => { real = null; num = null; try { const d = await T.api('military', {id: p.id}); real = W.drawNumber(d?.data || {}); } catch (_) {} show(); };
@@ -189,7 +189,7 @@
         W.css(); host.classList.add('h-l24'); const tr = await T.tree(), isRo = ro(); let trips = [], trip = null;
         const stopSafe = s => (s.extra?.person_ids || []).every(id => H().safe(tr.byId.get(Number(id))));
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le voyage sur les lieux des ancêtres : les étapes (église, mairie, tombe, maison), les kilomètres, ce qu’il faut photographier, et qui prévenir avant de partir. C’est le même circuit que dans la liste Circuits sur le terrain.'))}</p>
-            <form class="h-l21-panel h-l32-form h-tr-noprint" onsubmit="return false" data-vs-form><label class="is-wide">${esc(i18n('Le voyage'))}<select name="trip" data-vs-trip></select></label>
+            <form class="h-l21-panel h-l32-form h-tr-noprint" data-lc-nosubmit data-vs-form><label class="is-wide">${esc(i18n('Le voyage'))}<select name="trip" data-vs-trip></select></label>
                 ${isRo ? '' : `<button type="button" class="button" data-vs-new>${esc(i18n('＋ Préparer un voyage aux sources'))}</button>`}</form><div data-vs-out></div>`;
         const sel = host.querySelector('[data-vs-trip]'), out = host.querySelector('[data-vs-out]');
         const loadTrips = async keep => { trips = (await W.api('field_trips', {status: 'all'}).catch(() => ({}))).trips || []; const pr = W.pref('voyage-sources'), cur = keep || Number(pr.id);

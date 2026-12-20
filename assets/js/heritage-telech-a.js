@@ -126,7 +126,7 @@
         const L = LAYERS[key], zz = Math.max(L.z[0], Math.min(L.z[1], z));
         // au-delà du zoom de la couche (État-major : 15), on agrandit les tuiles du dernier zoom
         const f = 2 ** (z - zz), tl = mosaic(ll.lat, ll.lon, zz, SW / f, SH / f);
-        return tl.map(t => `<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(wmts(key, zz, t.x, t.y))}" style="left:${t.left * f}px;top:${t.top * f}px;width:${256 * f}px;height:${256 * f}px" onerror="this.style.visibility='hidden'">`).join('');
+        return tl.map(t => `<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(wmts(key, zz, t.x, t.y))}" style="left:${t.left * f}px;top:${t.top * f}px;width:${256 * f}px;height:${256 * f}px" data-lc-imgfail="hide">`).join('');
     }
     function swipeHtml(ll, pair = 'avion', z = null, pos = 50) {
         const P = PAIRS[pair] || PAIRS.avion, zoom = z ?? P[2];

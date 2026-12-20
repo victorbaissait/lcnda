@@ -168,9 +168,9 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         const page = await ctx.newPage(); const errors = [];
         page.on('pageerror', e => errors.push('pageerror ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push('console ' + m.text()); });
         await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.setModule && window.LCNDA_EXT?.outilsScan && window.LCNDA_SCAN && window.LCNDA_EXT?.rtImportImage && window.LCNDA_APP.state.csrf, null, { timeout: 60000 });
-        await page.addScriptTag({ content: `window.__SYN = (${makeSynth.toString()})(window.LCNDA_SCAN);
+        await page.evaluate(`window.__SYN = (${makeSynth.toString()})(window.LCNDA_SCAN);
             window.__toMedia = async (img, name) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
-                const b = await new Promise(r => c.toBlob(r, 'image/png')); const res = await window.LCNDA_EXT.rtImportImage(new File([b], name + '.png', {type: 'image/png'})); return {id: Number(res.media_id), filename: res.filename, title: name}; };` });
+                const b = await new Promise(r => c.toBlob(r, 'image/png')); const res = await window.LCNDA_EXT.rtImportImage(new File([b], name + '.png', {type: 'image/png'})); return {id: Number(res.media_id), filename: res.filename, title: name}; };`); // (un <script> ajouté sans le jeton de la page serait refusé : lib/csp.php)
         const post = (action, body) => page.evaluate(async ({ action, body }) => { try { return { ok: true, r: await window.LCNDA_APP.api(action, {}, { method: 'POST', body }) }; } catch (e) { return { ok: false, e: e.message }; } }, { action, body });
         const get = (action, q) => page.evaluate(async ({ action, q }) => window.LCNDA_APP.api(action, q), { action, q });
         const open = sel => page.waitForSelector(sel, { state: 'visible', timeout: 20000 });

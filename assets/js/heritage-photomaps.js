@@ -87,7 +87,7 @@
         }
         function markerHtml(c) {
             const it = c.rep.it, n = c.list.length, vid = it.kind === 'video';
-            return `<img src="${esc(thumbUrl(it))}" alt="" loading="lazy" draggable="false" onerror="this.classList.add('is-broken')">${vid ? `<span class="pm-play" aria-hidden="true">▶</span>${it.dur ? `<span class="pm-dur">${esc(dur(it.dur))}</span>` : ''}` : ''}${n > 1 ? `<span class="pm-count">${n.toLocaleString('fr-FR')}</span>` : ''}`;
+            return `<img src="${esc(thumbUrl(it))}" alt="" loading="lazy" draggable="false" data-lc-imgfail="class:is-broken">${vid ? `<span class="pm-play" aria-hidden="true">▶</span>${it.dur ? `<span class="pm-dur">${esc(dur(it.dur))}</span>` : ''}` : ''}${n > 1 ? `<span class="pm-count">${n.toLocaleString('fr-FR')}</span>` : ''}`;
         }
         function draw() {
             const {left, top, w, h} = origin();
@@ -438,7 +438,7 @@
             side.innerHTML = `${legend}<div class="segmented pm-sidetabs"><button type="button" data-pm-tab="todo" class="${sideTab === 'todo' ? 'is-active' : ''}">${i18n('À placer ({n})', {n: todo.length})}</button><button type="button" data-pm-tab="all" class="${sideTab === 'all' ? 'is-active' : ''}">${i18n('Affichés ({n})', {n: shownList.length})}</button></div>
                 ${sideTab === 'todo' && todo.length && editable ? '<p class="pm-hint">Glisse une vignette sur la carte, ou 📍 pour choisir un lieu de ta base.</p>' : ''}
                 <ol class="pm-drawer">${list.slice(0, 300).map(it => `<li class="pm-row" data-pm-item="${it.id}">
-                    <span class="pm-rthumb${it.kind === 'video' ? ' is-video' : ''}${editable && it.lat == null ? ' is-grab' : ''}" data-pm-grab="${it.id}" title="${editable && it.lat == null ? 'Glisse-moi sur la carte' : 'Ouvrir'}"><img src="${esc(thumbUrl(it))}" alt="" loading="lazy" draggable="false" onerror="this.classList.add('is-broken')">${it.kind === 'video' ? `<i>▶</i>` : ''}</span>
+                    <span class="pm-rthumb${it.kind === 'video' ? ' is-video' : ''}${editable && it.lat == null ? ' is-grab' : ''}" data-pm-grab="${it.id}" title="${editable && it.lat == null ? 'Glisse-moi sur la carte' : 'Ouvrir'}"><img src="${esc(thumbUrl(it))}" alt="" loading="lazy" draggable="false" data-lc-imgfail="class:is-broken">${it.kind === 'video' ? `<i>▶</i>` : ''}</span>
                     <span class="pm-rtxt"><button type="button" class="link-button" data-pm-open="${it.id}">${esc(it.title || it.caption || 'Sans titre')}</button><small>${esc(it.date_text || 'sans date')}${it._t != null && !it._exact && it.date_text ? ' · sans heure' : ''}${data.all ? ` · ${esc(data.maps.find(m2 => m2.id === it.map_id)?.name || '')}` : ''}</small></span>
                     ${editable ? `<span class="pm-ract">${it.lat == null ? `<button type="button" class="icon-button" data-pm-place="${it.id}" title="Choisir un lieu de la base" aria-label="Choisir un lieu">📍</button>` : `<button type="button" class="icon-button" data-pm-goto="${it.id}" title="Voir sur la carte" aria-label="Voir sur la carte">🎯</button>`}<button type="button" class="icon-button" data-pm-edit="${it.id}" title="Modifier : date, légende, personnes, lieu" aria-label="Modifier">✎</button></span>` : (it.lat != null ? `<span class="pm-ract"><button type="button" class="icon-button" data-pm-goto="${it.id}" title="Voir sur la carte" aria-label="Voir sur la carte">🎯</button></span>` : '')}
                 </li>`).join('')}</ol>${list.length > 300 ? `<p class="muted">${i18n('… et {n} autres (choisis une période sur la frise pour les voir).', {n: list.length - 300})}</p>` : ''}
@@ -775,7 +775,7 @@
     /* ═════════════════ Listes → « Cartes de photos » (barre H10) ═════════════════ */
     const LIST_KEY = 'listes:photo_maps';
     const SORTS = [['recent', 'Les plus récentes'], ['old', 'Les plus anciennes'], ['az', 'A → Z'], ['za', 'Z → A'], ['count', 'Le plus de photos'], ['period', 'Par période']];
-    const mosaic = m => (m.thumbs?.length ? `<span class="pm-mosaic n${Math.min(4, m.thumbs.length)}">${m.thumbs.slice(0, 4).map(t => `<img src="api.php?action=photomap_thumb&m=${Number(t.media_id)}&v=${esc(t.tv)}" alt="" loading="lazy" onerror="this.classList.add('is-broken')">`).join('')}</span>` : '<span class="pm-mosaic is-empty">📸</span>');
+    const mosaic = m => (m.thumbs?.length ? `<span class="pm-mosaic n${Math.min(4, m.thumbs.length)}">${m.thumbs.slice(0, 4).map(t => `<img src="api.php?action=photomap_thumb&m=${Number(t.media_id)}&v=${esc(t.tv)}" alt="" loading="lazy" data-lc-imgfail="class:is-broken">`).join('')}</span>` : '<span class="pm-mosaic is-empty">📸</span>');
     const periodOf = m => m.period_text || (m.from ? (m.from.slice(0, 4) === m.to.slice(0, 4) ? m.from.slice(0, 4) : `${m.from.slice(0, 4)} – ${m.to.slice(0, 4)}`) : '');
     ext.lists.photo_maps = async token => {
         const ws = A().$('#workspace'), cur = () => token === undefined || token === S().workspaceToken;

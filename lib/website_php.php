@@ -267,7 +267,7 @@ function website_php_run(array $site, string $slug, array $query = []): array
 
 /**
  * Une page du site, complète et toute dans un fichier (comme website_preview : styles, scripts, images en data:, rien de
- * caché), puis exécutée si c'est une page PHP. Rend ['html', 'errors', 'ms', 'php' => bool, 'idx'].
+ * caché), puis exécutée si c'est une page PHP. Rend ['html', 'errors', 'ms', 'php' => bool, 'idx', 'summary' (celui de website_build)].
  */
 function website_php_page(PDO $pdo, array $site, string $slug, array $query = []): array
 {
@@ -277,13 +277,13 @@ function website_php_page(PDO $pdo, array $site, string $slug, array $query = []
     $b = website_build($pdo, $site, 'inline');
     $page = $site['pages'][$idx];
     $name = website_page_file($page, $idx);
-    if (($page['ext'] ?? 'html') !== 'php') { return ['html' => $b['files'][$name], 'errors' => [], 'ms' => 0, 'php' => false, 'idx' => $idx]; }
+    if (($page['ext'] ?? 'html') !== 'php') { return ['html' => $b['files'][$name], 'errors' => [], 'ms' => 0, 'php' => false, 'idx' => $idx, 'summary' => $b['summary']]; }
     // le site prêt : chaque page complète, les fichiers en plus vérifiés (noms cachés retirés, images de la base en data:)
     $ready = $site;
     foreach ($ready['pages'] as $i => $p) { $ready['pages'][$i]['html'] = $b['files'][website_page_file($p, $i)] ?? ''; }
     foreach ($ready['files'] as $k => $f) { $ready['files'][$k]['content'] = $b['extra'][$f['path']] ?? ''; }
     $r = website_php_run($ready, $page['slug'], $query);
-    return $r + ['php' => true, 'idx' => $idx];
+    return $r + ['php' => true, 'idx' => $idx, 'summary' => $b['summary']];
 }
 
 /** Les paramètres d'une adresse « ?a=1&b=2 » (ou un tableau) → tableau simple pour $_GET, borné */

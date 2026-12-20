@@ -120,7 +120,7 @@
     const SUGG = ['s', 'ſ', 'd', 'r', 'e', 'c', 't', 'st', 'ct', 'ss', 'll', 'p', 'q', 'h', 'x', '&', 'M', 'L', 'P'];
     function letterFig(plug, l, act, here) {
         const canLocal = here && (!l.p || Number(l.p) === Number(plug.t.media_id)) && plug.t.filename;
-        return `<figure class="ap2-letter${here ? ' is-here' : ''}" data-ap2-letter="${esc(l.id)}" data-act="${esc(act || '')}">${canLocal ? `<canvas data-ap2-lc="${esc(l.id)}" aria-label="${esc(l.label)}"></canvas>` : `<img src="${thumbUrl(act, l.id)}" alt="${esc(l.label)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('—'))">`}<figcaption data-i18n-off>${esc(l.label)}</figcaption>${here ? `<button type="button" class="ap2-x" data-ap2-ldel="${esc(l.id)}" title="${esc(i18n('Retirer'))}" aria-label="${esc(i18n('Retirer'))}">×</button>` : ''}</figure>`;
+        return `<figure class="ap2-letter${here ? ' is-here' : ''}" data-ap2-letter="${esc(l.id)}" data-act="${esc(act || '')}">${canLocal ? `<canvas data-ap2-lc="${esc(l.id)}" aria-label="${esc(l.label)}"></canvas>` : `<img src="${thumbUrl(act, l.id)}" alt="${esc(l.label)}" loading="lazy" data-lc-imgfail="dash">`}<figcaption data-i18n-off>${esc(l.label)}</figcaption>${here ? `<button type="button" class="ap2-x" data-ap2-ldel="${esc(l.id)}" title="${esc(i18n('Retirer'))}" aria-label="${esc(i18n('Retirer'))}">×</button>` : ''}</figure>`;
     }
     /** les lettres de l'acte ouvert, dessinées depuis l'image (même pas encore enregistrées) */
     function drawLocal(plug, host) {

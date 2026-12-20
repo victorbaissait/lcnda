@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1205 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1212 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -1485,6 +1485,22 @@ En haut de la liste : « N éléments · Trier : » et le menu (plus récents, p
 ### Comment créer mon propre thème (design de couleurs) ?
 
 Réglages → Apparence → « ✎ Mes thèmes » → « ＋ Nouveau thème… » (ou « Dupliquer » sur un thème existant). Choisis en voyant l’aperçu : la couleur principale (boutons, liens), le fond de la page, des panneaux et des cartes, le texte, la couleur des traits qui entourent les cadres et leur épaisseur (de 0 à 8 px ; 0 = sans traits). Coche « Thème sombre » pour un fond foncé : l’app passe en mode sombre. Si le texte se lit mal sur un fond, un message jaune le dit. Enregistre : il s’ajoute à la liste « Preset », dans « ✎ Mes thèmes » ; choisis-le puis « Appliquer ». « ⚙️ Gérer les presets » range, montre ou cache les thèmes, et pour les tiens : modifier, renommer, dupliquer, exporter, supprimer (avec « ↶ Annuler »).
+
+### Comment passer en thème sombre le soir, tout seul, comme mon ordinateur ?
+
+Réglages → Apparence → « Thème et couleurs » → « 🌗 Thème » → « Suivre l’ordinateur ». L’app passe en sombre quand le Mac, Windows ou Linux passe en sombre, et revient en clair avec lui, sans recharger la page. Dans « ⚙️ Réglages avancés ▸ », choisis le thème de jour (au départ, celui de « Preset ») et le thème de nuit (au départ, « Sombre ») : n’importe lequel, « ✎ Mes thèmes » compris. « Mon thème, toujours » remet le même thème jour et nuit, comme avant.
+
+### Comment écrire les noms « NOM Prénom » ou les dates « 03/12/1890 » partout dans l’app ?
+
+Réglages → Apparence (« Thème et couleurs ») → cadre « ✍️ Noms et dates ». Noms : « Prénom NOM » (comme au départ) ou « NOM Prénom » ; dans « ⚙️ Réglages avancés ▸ » : le nom de famille en capitales, tous les prénoms ou le prénom usuel, et « ép. » + le nom de l’époux en haut de la fiche d’une femme mariée. Dates : « Selon la langue de l’app » (au départ ; en français, la date reste comme tu l’as tapée), « 12 mars 1890 », « 12/03/1890 » ou l’année seule ; dans les réglages avancés, la façon d’un pays (France, États-Unis, Royaume-Uni, Allemagne et Pologne, Pays-Bas, ISO, Généalogistes « 12 MAR 1890 ») et l’âge à côté du décès. Seul l’affichage change : la date enregistrée ne bouge pas, une date incomplète (« vers 1890 », « mars 1890 ») reste incomplète, et le tri reste le même. « ↶ Annuler » revient en arrière. Un trésor dont tu as changé les noms ou les dates dans ses propres réglages garde son choix.
+
+### Comment choisir la page qui s’ouvre au démarrage de l’app ?
+
+Réglages → Navigation → « Menus, colonne et listes » → onglet « Ouverture ». « Là où j’en étais » (au départ) rouvre la dernière page. « Toujours sur : » ouvre le tableau de bord, ta fiche (la personne de départ ⭐), l’arbre centré sur elle, la carte, une fiche précise ou un de tes onglets. Un lien direct (un favori, un QR code) ouvre toujours sa page. En mode consultation et pour les appareils invités, rien ne change. « ↶ Annuler » revient en arrière.
+
+### Mes proches voient mal la page de la famille : comment grossir le texte ?
+
+En haut de la page de la famille (celle des comptes de la famille), trois boutons : « A− » et « A+ » règlent le texte de 100 % à 200 %, « ◐ Contraste » met du blanc sur noir avec les titres en jaune. Chaque proche choisit pour lui-même : c’est retenu sur son appareil, sans régler son ordinateur. Rien ne change pour toi dans l’app.
 
 ### Pourquoi « ⚠️ Sur ce fond, cette couleur se lit mal » sous « Couleur principale » ?
 
@@ -4474,6 +4490,10 @@ Réglages → Apparence → « 💾 Réglages enregistrés : l’Apparence » : 
 
 Le mode consultation (cadenas en haut à droite) bloque toute modification ; il se quitte avec ton mot de passe.
 
+### Les invités (mode consultation, appareils du réseau) voient-ils les personnes vivantes et les fiches confidentielles ?
+
+Oui au départ, comme avant : dans Personnes, la fiche, la carte, la recherche et l’arbre (beaucoup d’outils les cachent déjà d’eux-mêmes). Pour les cacher là aussi : Réglages → 🔒 Confidentialité → « 👀 Ce que voient les invités » → « Masquer les personnes vivantes et confidentielles ». Elles restent à leur place dans l’arbre, sous « Personne vivante » ou « Fiche confidentielle », sans nom, ni notes, ni dates, et la recherche ne les trouve pas. Rien ne change pour toi, et un invité ne peut pas changer ce réglage.
+
 ### Comment savoir s’il existe une nouvelle version de LCNDA ?
 
 Dans l’application de bureau, LCNDA regarde tout seul au démarrage (une fois par jour au plus) la dernière version publiée sur GitHub. S’il y en a une plus récente, un message en bas à gauche le dit : « ⤓ Télécharger », « Voir les nouveautés », « Plus tard » ou « Ne plus me prévenir pour cette version ». Pour regarder tout de suite : Réglages → Aide → « 🔄 Mises à jour » → « 🔍 Rechercher une mise à jour » (ou le menu de l’application : LCNDA sur Mac, Aide sur Windows et Linux). Seule la question « quelle est la dernière version ? » part vers GitHub : rien de ta généalogie, aucun identifiant. Pour ne jamais regarder : « Vérifier les mises à jour : Jamais » sur la même page. Rien ne s’affiche en mode simple ni en mode consultation.
@@ -4489,6 +4509,10 @@ Réglages → Apparence (« Thème et couleurs »), tout en haut : « 🌐 Langu
 ### Dans quelle langue l’app s’ouvre-t-elle la toute première fois ?
 
 Dans la langue de ton ordinateur, si l’app la connaît (par exemple en allemand sur un ordinateur réglé en allemand) ; sinon en anglais, et en français sur un ordinateur en français. Sur ce premier écran, le menu « 🌐 » donne toutes les langues, et deux boutons « 🇫🇷 Français » et « 🇬🇧 English » changent d’un clic. Ton choix est gardé ensuite. Une généalogie déjà commencée ne change jamais de langue toute seule.
+
+### L’app est-elle protégée contre du code malveillant venu d’ailleurs ?
+
+Oui. La fenêtre principale n’exécute que le code livré avec l’app : un script venu d’une autre adresse (internet), ou glissé dans un texte, une note ou un fichier importé (une balise script, un « onclick=… »), est refusé par le navigateur lui-même. Cette protection (une règle « Content-Security-Policy ») est toujours active, il n’y a rien à régler, et elle ne gêne ni les fonds de carte, ni les images, ni les outils fournis (lecture du texte, archives, diagrammes). Seule exception : le modèle de reconnaissance des visages, téléchargé une fois et vérifié par son empreinte. Le JavaScript de « 🌐 Mon site web » ne tourne que dans « ▶ Tester », un aperçu isolé de l’app.
 
 ### Comment signaler un problème (un bug) ?
 
@@ -4631,6 +4655,10 @@ Non. Les blocs de la généalogie (arbre, fiche, frise, carte, chiffres, photos)
 ### Comment mettre mon site web en ligne ?
 
 Dans « 🌐 Mon site web » : « ⤓ Exporter ▾ » → « 📦 Tout le site en .zip » donne un .zip (index.html, les pages, css/, js/, images/ réduites et sans données GPS, et un LISEZ-MOI). Décompresse-le et ouvre index.html pour le voir ; pour le mettre en ligne, envoie tout le dossier chez ton hébergeur (OVH, o2switch, Netlify, GitHub Pages…). « 🌐 Cette page seule » donne un seul fichier .html, tout dedans. « ↗ Aperçu » l’ouvre dans un onglet du navigateur, comme un visiteur.
+
+### Les vidéos et les sons de mon site web gardent-ils le lieu GPS et l’appareil ?
+
+Non, si FFmpeg (un logiciel libre et gratuit) est installé sur cet ordinateur : à l’export ou à la publication de « 🌐 Mon site web », les vidéos et les sons sont recopiés sans leurs infos cachées (lieu GPS, appareil, dates, titre et artiste, pochette). Rien n’est réencodé : l’image et le son restent les mêmes, et tes médias ne changent pas. L’appli ne livre pas FFmpeg : sans lui, les fichiers partent tels quels et la fenêtre d’export le dit, avec « Comment installer FFmpeg ». Les photos, elles, sont toujours réenregistrées sans GPS.
 
 ### Où mettre mon JavaScript dans Mon site web, et est-ce sans danger ?
 

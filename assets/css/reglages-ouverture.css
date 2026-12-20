@@ -1,0 +1,30 @@
+/* LCNDA — 🌗 Thème qui suit l’ordinateur (Réglages → Thème et couleurs) et 🚪 Écran d’ouverture (Réglages → Menus, colonne et listes → Ouverture).
+ * Maquette : docs/design/reglages-noms-dates-theme.html (3 et 4). Traits noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; rien ne dépasse à 390 px. */
+.lc-theme-follow, .lc-start-screen { --lc-ok: #11713a; --lc-ko: #a3261b; --lc-sel: #eaf1ff; box-sizing: border-box; max-width: 100%; min-width: 0; }
+:root[data-theme="dark"] .lc-theme-follow, :root[data-theme="dark"] .lc-start-screen { --lc-ok: #6fd08c; --lc-ko: #ff8b7e; --lc-sel: #1d2a44; }
+.lc-theme-follow { border: var(--line); background: var(--card-bg); box-shadow: var(--shadow-small); padding: 12px 14px; margin: 0 0 16px; }
+.lc-theme-follow h4, .lc-start-screen h3 { margin: 0 0 8px; }
+.lc-tf-grid, .lc-ss-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 720px) { .lc-tf-grid, .lc-ss-grid { grid-template-columns: minmax(0, 1fr); } }
+.lc-tf-o { display: flex !important; flex-direction: row !important; gap: 8px; align-items: flex-start; padding: 8px; border: 2px solid transparent; cursor: pointer; font-weight: 400; min-width: 0; overflow-wrap: anywhere; }
+.lc-tf-o:has(input:checked) { border-color: var(--ink); background: var(--lc-sel); }
+.lc-tf-o > input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--blue); }
+.lc-tf-o > span { min-width: 0; }
+.lc-tf-pm { display: block; font-size: 13px; margin-top: 2px; }
+.lc-tf-pm .is-y { color: var(--lc-ok); }
+.lc-tf-pm .is-n { color: var(--lc-ko); }
+.lc-tf-adv { margin-top: 10px; border-top: 1px solid var(--ink); padding-top: 8px; }
+.lc-tf-adv > summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.lc-tf-adv label { display: grid; gap: 4px; margin: 8px 0; }
+.lc-tf-adv select { max-width: 100%; }
+.lc-tf-sun { display: flex; gap: 10px; }
+.lc-tf-sun > div { flex: 1 1 0; min-width: 0; min-height: 54px; border: 2px solid var(--ink); display: grid; place-items: center; padding: 6px; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
+.lc-tf-note { font-size: 13px; margin: 8px 0 0; }
+/* 🚪 Écran d’ouverture */
+.lc-ss-choice select { max-width: 100%; margin: 4px 0 0; min-height: 40px; }
+.lc-ss-extra { margin: 6px 0 0 36px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.lc-ss-extra select { max-width: 100%; min-height: 40px; }
+.lc-ss-prev { border: var(--line); padding: 12px; background: var(--paper); min-width: 0; overflow-wrap: anywhere; }
+.lc-ss-prev .t { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+.lc-ss-prev .p { font-size: 15px; }
+.lc-ss-note { font-size: 13px; }

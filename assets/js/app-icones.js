@@ -216,7 +216,7 @@
         const hl = (txt, words) => { let h = esc(txt); if (!words.length) return h; const f = fold(txt); const marks = []; words.forEach(w => { let i = f.indexOf(w); if (i >= 0) marks.push([i, i + w.length]); }); if (!marks.length) return h; marks.sort((a, b) => a[0] - b[0]); let out = '', p = 0; marks.forEach(([a, b]) => { if (a < p) return; out += esc(txt.slice(p, a)) + '<mark>' + esc(txt.slice(a, b)) + '</mark>'; p = b; }); return out + esc(txt.slice(p)); };
         function tile(x, i, words) {
             const on = String(o.value ?? '') === String(x.v);
-            const pic = kind === 'bg' ? `<i class="ui-ig-img">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</i>` : `<i aria-hidden="true">${esc(x.g || '')}</i>`;
+            const pic = kind === 'bg' ? `<i class="ui-ig-img">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-lc-imgfail="remove">` : ''}</i>` : `<i aria-hidden="true">${esc(x.g || '')}</i>`;
             return `<button type="button" class="ui-ig-tile${on ? ' is-active' : ''}${x.l ? '' : ' is-bare'}" role="option" aria-selected="${on}" data-ig-i="${i}" tabindex="-1" title="${esc(x.l || x.v)}">${pic}${x.l ? `<span>${hl(x.l, words)}</span>` : ''}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</button>`;
         }
         function drawChips() {
@@ -304,7 +304,7 @@
     function chipHtml(it, {kind, allowNone, what, label}) {
         const fem = (what || 'icône') === 'icône';
         if (!it) return `<button type="button" class="button small secondary ui-icf-empty" data-icf="change">${kind === 'bg' ? '🗺 ' + i18n('Choisir un fond…') : fem ? '🔣 ' + i18n('Choisir une icône…') : `🔣 Choisir un ${esc(what)}…`}</button>`;
-        const pic = kind === 'bg' ? `<span class="pk-ic ui-icf-img">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>` : `<span class="pk-ic ui-icf-ic" aria-hidden="true">${esc(it.g || it.v)}</span>`;
+        const pic = kind === 'bg' ? `<span class="pk-ic ui-icf-img">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-lc-imgfail="remove">` : ''}</span>` : `<span class="pk-ic ui-icf-ic" aria-hidden="true">${esc(it.g || it.v)}</span>`;
         return `<span class="pk-chip ui-icf-chip">${pic}<span><b>${esc(it.l || nameOf(it.g || it.v) || label || it.v)}</b>${it.sub || it.grpLabel ? ` <small>${esc(it.sub || it.grpLabel)}</small>` : ''}</span><button type="button" class="go" data-icf="change" data-ia-done="1">✎ ${i18n('Changer')}</button>${allowNone ? `<button type="button" class="x" data-icf="clear" data-ia-done="1" title="${esc(i18n('Retirer'))}" aria-label="${esc(fem ? i18n('Retirer l’icône') : what === 'fond' ? i18n('Retirer le fond') : 'Retirer le ' + what)}">×</button>` : ''}</span>`;
     }
     /** m : {get(), set(v), list() → {items, groups, none}, kind, what, emoji, set, allowNone, title} */

@@ -117,7 +117,7 @@
         css(); const tr = await T.tree(), fam = (T.start(tr)?.last || '').toUpperCase() || 'MAZAUD';
         host.classList.add('h-l22');
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Des énigmes en chaîne sur les vrais ancêtres : chaque bonne réponse ouvre la suivante. À l’écran, ou à imprimer : chaque carte va dans une enveloppe, et la réponse est le mot écrit sur la prochaine enveloppe.'))}</p>
-            <form class="h-l21-panel h-l21-form h-tr-noprint" data-esc-form onsubmit="return false">
+            <form class="h-l21-panel h-l21-form h-tr-noprint" data-esc-form data-lc-nosubmit>
                 <label>${esc(i18n('Le titre'))}<input name="title" maxlength="60" value="${esc(i18n('L’escape game de la famille {name}', {name: fam}))}"></label>
                 <label>${esc(i18n('Nombre d’énigmes'))}<input type="number" name="n" min="3" max="10" value="5" style="width:5em"></label>
                 <div><span class="pk-lab">${esc(i18n('Difficulté'))}</span>${H().seg('level', [['facile', i18n('Facile (indice montré)')], ['normal', i18n('Normal (indice sur demande)')], ['difficile', i18n('Difficile (sans indice)')]], 'normal')}</div>

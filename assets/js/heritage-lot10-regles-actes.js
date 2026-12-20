@@ -132,7 +132,7 @@
         const part = c.named?.partage ? c.named : (C.partage[c.regime === 'ecrit' ? 'ecrit' : 'coutume'] || [])[0];
         const fin = C.partage.fin?.[0];
         const succBtn = person && ext.successions?.edit ? `<p><button type="button" class="link-button" data-l10r-succ="${Number(person.id)}" data-title="${esc(person.title || '')}">${esc(T('🏠 Noter un partage ou un testament (Héritages des ancêtres)'))}</button></p>` : '';
-        const maps = (C.maps || []).filter(m => m.thumb).map(m => `<figure class="tr-photo is-small l10r-map"><a href="${esc(m.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(m.title)}" src="${esc(m.thumb)}" onerror="this.closest('figure').remove()"></a>
+        const maps = (C.maps || []).filter(m => m.thumb).map(m => `<figure class="tr-photo is-small l10r-map"><a href="${esc(m.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(m.title)}" src="${esc(m.thumb)}" data-lc-imgfail="fig-remove"></a>
             <figcaption>${esc(T(m.title))} · ${m.licence_url ? link(m.licence_url, m.licence) : esc(m.licence)} · ${link(m.page, T('Commons ↗'))}</figcaption></figure>`).join('');
         return `<p class="cplus-lead">⚖️ ${esc(lead)} ${esc(T(rg.rule))}</p>${part ? quoteBox(part.q, part.url, part.title) : ''}
             ${more(`${c.named && c.named.q !== part?.q ? `<p>${esc(T(c.named.n))} : ${quoteBox(c.named.q, c.named.url, c.named.title)}</p>` : ''}
@@ -367,7 +367,7 @@
     function ecrituresHtml(R, year) {
         const L = ecrituresFor(R, year);
         const lead = year ? (L.length ? T('Les modèles d’écriture proches de {y} : regarde les lettres qui te bloquent.', {y: year}) : T('Pas de modèle d’écriture à moins de 60 ans de {y}.', {y: year})) : T('Tous les modèles, du plus ancien au plus récent :');
-        return `<p class="cplus-lead">🖋️ ${esc(lead)}</p><div class="tr-gallery l10r-ecr">${L.map(e => `<figure class="tr-photo"><a href="${esc(e.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(`${e.who}, ${e.what}`)}" src="${esc(e.thumb)}" onerror="this.closest('figure').remove()"></a>
+        return `<p class="cplus-lead">🖋️ ${esc(lead)}</p><div class="tr-gallery l10r-ecr">${L.map(e => `<figure class="tr-photo"><a href="${esc(e.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(`${e.who}, ${e.what}`)}" src="${esc(e.thumb)}" data-lc-imgfail="fig-remove"></a>
             <figcaption><b>${esc(String(e.y))}</b> · ${esc(e.who)} — ${esc(T(e.what))}<br>${e.licence_url ? link(e.licence_url, e.licence) : esc(e.licence)} · ${link(e.page, T('Commons ↗'))}</figcaption></figure>`).join('')}</div>
             <p class="muted"><small>${esc(T('Ce sont les modèles des maîtres écrivains : le curé ou le notaire écrivait plus vite et moins bien, mais les formes des lettres sont les mêmes.'))}</small></p>
             ${srcLine('Wikimedia Commons', T('domaine public ou licence de chaque image'), 'https://commons.wikimedia.org/wiki/Category:Calligraphers_from_France')}`;
@@ -519,7 +519,7 @@
             if (p) {
                 e.preventDefault(); const C = await tryLoad('cappelli'); const box = p.closest('.l10r-capp')?.parentElement?.querySelector('[data-l10r-capp-img]'); if (!C || !box) return;
                 const n = p.dataset.l10rCappPage;
-                box.innerHTML = `<figure class="tr-photo l10r-capp-page"><a href="${esc(C.page_url.replace('{p}', n))}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(T('Cappelli, page {n}', {n}))}" src="${esc(C.thumb.replace(/\{p\}/g, n))}" onerror="this.closest('figure').innerHTML='${esc(T('Image indisponible (hors ligne ?)'))}'"></a><figcaption>${esc(T('Cappelli, 1901, page {n} du fichier — domaine public', {n}))} · ${link(C.page_url.replace('{p}', n), T('Commons ↗'))}</figcaption></figure>`;
+                box.innerHTML = `<figure class="tr-photo l10r-capp-page"><a href="${esc(C.page_url.replace('{p}', n))}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(T('Cappelli, page {n}', {n}))}" src="${esc(C.thumb.replace(/\{p\}/g, n))}" data-lc-imgfail="fig-text" data-lc-imgfail-text="${esc(T('Image indisponible (hors ligne ?)'))}"></a><figcaption>${esc(T('Cappelli, 1901, page {n} du fichier — domaine public', {n}))} · ${link(C.page_url.replace('{p}', n), T('Commons ↗'))}</figcaption></figure>`;
                 return;
             }
             const u = e.target.closest?.('[data-l10r-use-date]');

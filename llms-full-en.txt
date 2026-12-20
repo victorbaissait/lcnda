@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1205 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1212 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -1485,6 +1485,22 @@ At the top of the list: “N items · Sort:” and the menu (newest, oldest, A �
 ### How do I create my own theme (colour design)?
 
 Settings → Appearance → “✎ My themes” → “＋ New theme…” (or “Duplicate” on an existing theme). Choose while looking at the preview: the main colour (buttons, links), the background of the page, of panels and of cards, the text, the colour of the lines around frames and their thickness (from 0 to 8 px; 0 = no lines). Tick “Dark theme” for a dark background: the app switches to dark mode. If the text is hard to read on a background, a yellow message says so. Save: it is added to the “Preset” list, in “✎ My themes”; choose it then “Apply”. “⚙️ Manage the presets” arranges, shows or hides themes, and for yours: edit, rename, duplicate, export, delete (with “↶ Undo”).
+
+### How do I switch to a dark theme in the evening, on its own, like my computer?
+
+Settings → Appearance → “Theme and colours” → “🌗 Theme” → “Follow the computer”. The app turns dark when your Mac, Windows or Linux turns dark, and back to light with it, without reloading the page. In “⚙️ Advanced settings ▸”, choose the day theme (by default, the one in “Preset”) and the night theme (by default, “Dark”): any of them, “✎ My themes” included. “My theme, always” keeps the same theme day and night, as before.
+
+### How do I write names as “SURNAME First name” or dates as “03/12/1890” everywhere in the app?
+
+Settings → Appearance (“Theme and colours”) → “✍️ Names and dates” card. Names: “First name SURNAME” (the default) or “SURNAME First name”; under “⚙️ Advanced settings ▸”: surname in capitals, all first names or only the usual one, and “m.” + the husband’s surname at the top of a married woman’s record. Dates: “Based on the app language” (the default; in French the date stays as you typed it), “12 March 1890”, “12/03/1890” or the year only; in the advanced settings, a country’s style (France, United States, United Kingdom, Germany and Poland, Netherlands, ISO, Genealogists “12 MAR 1890”) and the age next to death. Only the display changes: the saved date does not move, an incomplete date (“about 1890”, “March 1890”) stays incomplete, and sorting stays the same. “↶ Undo” goes back. A treasure whose names or dates you changed in its own settings keeps its choice.
+
+### How do I choose the page that opens when the app starts?
+
+Settings → Navigation → “Menus, column and lists” → “Startup” tab. “Where I left off” (the default) reopens the last page. “Always on:” opens the dashboard, your record (the starting person ⭐), the tree centred on them, the map, a specific record or one of your tabs. A direct link (a bookmark, a QR code) always opens its own page. In browse-only mode and on guest devices, nothing changes. “↶ Undo” goes back.
+
+### My relatives struggle to read the family page: how do I make the text bigger?
+
+At the top of the family page (the one for family accounts), three buttons: “A−” and “A+” set the text from 100% to 200%, “◐ Contrast” shows white on black with yellow headings. Each relative chooses for themselves: it is remembered on their device, without changing their computer settings. Nothing changes for you in the app.
 
 ### Why “⚠️ On this background, this colour is hard to read” under “Main colour”?
 
@@ -4474,6 +4490,10 @@ Settings → Appearance → “💾 Saved settings: Appearance”: give a name t
 
 View-only mode (padlock at the top right) blocks any change; you leave it with your password.
 
+### Do guests (browse-only mode, devices on the network) see living people and confidential records?
+
+Yes by default, as before: in People, the record, the map, the search and the tree (many tools already hide them on their own). To hide them there too: Settings → 🔒 Privacy → “👀 What guests see” → “Hide living and confidential people”. They stay in their place in the tree, as “Living person” or “Confidential record”, with no name, notes or dates, and the search does not find them. Nothing changes for you, and a guest cannot change this setting.
+
 ### How do I know if there is a new version of LCNDA?
 
 In the desktop app, LCNDA checks on its own at start-up (at most once a day) the latest version published on GitHub. If there is a newer one, a message at the bottom left says so: “⤓ Download”, “See what’s new”, “Later” or “Don’t tell me about this version again”. To check right away: Settings → Help → “🔄 Updates” → “🔍 Check for an update” (or the application menu: LCNDA on Mac, Help on Windows and Linux). Only the question “what is the latest version?” goes to GitHub: nothing from your genealogy, no identifier. To never check: “Check for updates: Never” on the same page. Nothing is shown in Simple mode or in View-only mode.
@@ -4489,6 +4509,10 @@ Settings → Appearance (“Theme and colours”), at the very top: “🌐 App 
 ### Which language does the app open in the very first time?
 
 In your computer’s language, if the app knows it (for example in German on a computer set to German); otherwise in English, and in French on a computer set to French. On this first screen, the “🌐” menu lists every language, and two buttons “🇫🇷 Français” and “🇬🇧 English” switch with one click. Your choice is kept afterwards. A genealogy you have already started never changes language on its own.
+
+### Is the app protected against malicious code from elsewhere?
+
+Yes. The main window only runs the code shipped with the app: a script coming from another address (the internet), or slipped into a text, a note or an imported file (a script tag, an “onclick=…”), is refused by the browser itself. This protection (a “Content-Security-Policy” rule) is always on, there is nothing to set, and it does not get in the way of map backgrounds, images or the bundled tools (text reading, archives, diagrams). Only exception: the face recognition model, downloaded once and checked against its fingerprint. The JavaScript of “🌐 My website” only runs in “▶ Test”, a preview isolated from the app.
 
 ### How do I report a problem (a bug)?
 
@@ -4631,6 +4655,10 @@ No. The genealogy blocks (tree, record, timeline, map, figures, photos) follow t
 ### How do I put my website online?
 
 In “🌐 My website”: “⤓ Export ▾” → “📦 The whole site as .zip” gives a .zip (index.html, the pages, css/, js/, images/ reduced and without GPS data, and a README). Unzip it and open index.html to see it; to put it online, send the whole folder to your web host (OVH, o2switch, Netlify, GitHub Pages…). “🌐 This page only” gives a single .html file, everything inside. “↗ Preview” opens it in a browser tab, like a visitor.
+
+### Do the videos and sounds on my website keep the GPS location and the device?
+
+No, if FFmpeg (free and open-source software) is installed on this computer: when “🌐 My website” is exported or published, videos and sounds are copied without their hidden details (GPS location, device, dates, title and artist, cover). Nothing is re-encoded: picture and sound stay the same, and your media do not change. The app does not ship FFmpeg: without it, the files go out as they are and the export window says so, with “How to install FFmpeg”. Photos, for their part, are always saved again without GPS.
 
 ### Where do I put my JavaScript in My website, and is it safe?
 

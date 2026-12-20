@@ -188,3 +188,8 @@ Maquette : `docs/design/premier-lancement.html`. Code : `lib/premier.php`, `lib/
 - Après une modif d'un asset, monter son `?v=N` dans `index.php`.
 - Nouveau CSS : avant le bloc « Mode sombre automatique » de `app.css` / `heritage.css`, puis `python3 scripts/build-dark-css.py`.
 - Ajouter une entrée à la FAQ (`assets/js/heritage-more.js`) pour chaque nouveauté visible.
+- 🛡 La fenêtre principale refuse le code venu d'ailleurs (`lib/csp.php`) : pas de `onclick=…`, `onerror=…`, `onsubmit=…` dans le HTML
+  (passer par `addEventListener`, ou les attributs communs de `assets/js/app-csp.js` : `data-lc-nosubmit`, `data-lc-imgfail`,
+  `data-lc-click`), pas d'`eval` / `new Function`, pas de script d'une autre adresse. Un `<script>` écrit dans `index.php` porte
+  `<?= csp_nonce_attr() ?>` ; une page faite par l'app dans un cadre `srcdoc` ou une fenêtre `about:blank` hérite de la règle :
+  ses scripts passent par `window.LCNDA_CSP.withNonce(html)` (jamais pour du HTML venu d'un fichier ou d'internet). `tests/test-csp.js`.

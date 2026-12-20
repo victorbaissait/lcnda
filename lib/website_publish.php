@@ -147,7 +147,7 @@ function website_publish(PDO $pdo, array $d): array
     $c = array_replace(pub_read(), ['sites' => array_replace(pub_read()['sites'] ?? [], [(string) $id => $mine])]);
     pub_write($c);
     log_change($pdo, 'meta', 0, 'update', 'Site web publié (' . $p . ') : ' . $row['name']);
-    return ['ok' => true, 'url' => $url, 'provider' => $p, 'files' => count($files)];
+    return ['ok' => true, 'url' => $url, 'provider' => $p, 'files' => count($files), 'av_note' => (string) ($b['summary']['av_note'] ?? ''), 'av_ffmpeg' => !empty($b['summary']['av_ffmpeg'])]; // 🎬 🎧 vidéos et sons partis avec leurs infos cachées : dit
 }
 
 function pub_netlify(array $c, array &$mine, array $files, string $name): string

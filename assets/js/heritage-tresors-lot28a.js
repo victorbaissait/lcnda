@@ -324,7 +324,7 @@
         let {known, unknown} = await Q.voices(T, tr), game = null, audio = null, stopT = 0;
         const prefs = Q.pref('qui-parle'), opt = {n: prefs.n || '5', len: prefs.len || '8', k: prefs.k || '4'};
         const hush = () => { clearTimeout(stopT); if (audio) { audio.pause(); audio = null; } };
-        const setup = () => `<form class="h-l21-panel h-l21-form h-tr-noprint" data-qp-opts onsubmit="return false">
+        const setup = () => `<form class="h-l21-panel h-l21-form h-tr-noprint" data-qp-opts data-lc-nosubmit>
                 <div><span class="pk-lab">${esc(i18n('Questions'))}</span>${H().seg('n', [['5', '5'], ['10', '10']], opt.n)}</div>
                 <div><span class="pk-lab">${esc(i18n('L’extrait'))}</span>${H().seg('len', [['5', i18n('5 secondes')], ['8', i18n('8 secondes')], ['15', i18n('15 secondes')]], opt.len)}</div>
                 <div><span class="pk-lab">${esc(i18n('Réponses proposées'))}</span>${H().seg('k', [['3', '3'], ['4', '4'], ['6', '6']], opt.k)}</div></form>`;

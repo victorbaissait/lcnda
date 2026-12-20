@@ -137,7 +137,7 @@
         css(); host.classList.add('h-l24'); const tr = await T.tree(), all = C.acts(T, tr);
         if (!all.length) { host.innerHTML = T.empty(i18n('Il faut au moins une naissance, un mariage ou un décès avec sa date et son lieu, chez un ancêtre disparu.'), {icon: '🔎'}); return; }
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Un acte de la famille, écrit à la manière des registres d’autrefois d’après ce que disent les fiches. Lis-le comme un archiviste : trouve le nom, l’année, le lieu, puis vérifie.'))}</p>
-            <form class="h-l21-panel h-l21-form h-tr-noprint" data-ar-form onsubmit="return false"><div><span class="pk-lab">${esc(i18n('Le niveau'))}</span>${H().seg('lvl', [['facile', i18n('🌱 Facile (dates en chiffres)')], ['ancien', i18n('📜 À l’ancienne (en toutes lettres)')]], 'facile')}</div>
+            <form class="h-l21-panel h-l21-form h-tr-noprint" data-ar-form data-lc-nosubmit><div><span class="pk-lab">${esc(i18n('Le niveau'))}</span>${H().seg('lvl', [['facile', i18n('🌱 Facile (dates en chiffres)')], ['ancien', i18n('📜 À l’ancienne (en toutes lettres)')]], 'facile')}</div>
                 <div><span class="pk-lab">${esc(i18n('Les actes'))}</span>${H().seg('kind', [['tout', i18n('Tous')], ['BIRT', i18n('Naissances')], ['MARR', i18n('Mariages')], ['DEAT', i18n('Décès')]], 'tout')}</div></form>
             <div data-ar-out></div>`;
         const form = host.querySelector('[data-ar-form]'), out = host.querySelector('[data-ar-out]'); C.setup(form, 'apprenti-archiviste'); let n = Math.floor(Math.random() * all.length), cur = null;
@@ -145,7 +145,7 @@
         const draw = () => { const l = list(), a = l[((n % l.length) + l.length) % l.length], old = H().segVal(form, 'lvl') === 'ancien'; cur = {a, ...C.actText(T, tr, a, old)}; C.cur = cur;
             out.innerHTML = `<h3 style="margin:0 0 6px">${esc(i18n(KIND_LABEL[a.kind]))}</h3><div class="h-l28c-act${old ? ' is-old' : ''}" data-ar-act>${cur.parts.map(s => (typeof s === 'string' ? esc(s) : `<mark data-ar-k="${s.k}">${esc(s.t)}</mark>`)).join('')}</div>
                 <div class="h-l28c-acts h-tr-noprint"><button type="button" class="button secondary" data-ar-say>${esc(i18n('🔊 Lire l’acte à voix haute'))}</button><button type="button" class="button secondary" data-ar-next>${esc(i18n('🔀 Un autre acte'))}</button></div>
-                <form class="h-l21-panel h-l28c-qs" data-ar-qs onsubmit="return false">${cur.qs.map((q, i) => `<label data-ar-q="${i}">${esc(q.label)}<input name="q${i}" autocomplete="off" data-nosave></label>`).join('')}
+                <form class="h-l21-panel h-l28c-qs" data-ar-qs data-lc-nosubmit>${cur.qs.map((q, i) => `<label data-ar-q="${i}">${esc(q.label)}<input name="q${i}" autocomplete="off" data-nosave></label>`).join('')}
                 <div class="h-l28c-acts"><button type="submit" class="button" data-ar-check>${esc(i18n('✔ Vérifier'))}</button><button type="button" class="button secondary" data-ar-hint>${esc(i18n('💡 Un indice'))}</button><button type="button" class="button secondary" data-ar-show>${esc(i18n('👁 Montrer les réponses'))}</button></div>
                 <p data-ar-score aria-live="polite"></p></form>`; };
         form.addEventListener('click', e => { const b = e.target.closest('[data-seg] [data-v]'); if (!b) return; b.parentElement.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
@@ -251,7 +251,7 @@
         css(); host.classList.add('h-l24'); const tr = await T.tree(), qs = C.questions(T, tr), cells = C.board(T, tr, qs);
         if (cells.length < 4 || !qs.length) { host.innerHTML = T.empty(i18n('Il faut quelques ancêtres disparus avec leur année de naissance.'), {icon: '🏁'}); return; }
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le plateau suit la frise des années de la famille. Lance le dé et avance ; sur une case « ? », réponds à la question : juste, tu avances encore de 2 cases ; faux, tu recules d’une case. La première équipe arrivée à aujourd’hui a gagné.'))}</p>
-            <form class="h-l21-panel h-l21-form h-tr-noprint" data-cg-form onsubmit="return false"><label>${esc(i18n('Nombre d’équipes'))}<input type="number" name="n" min="2" max="4" value="2" style="width:5em"></label>
+            <form class="h-l21-panel h-l21-form h-tr-noprint" data-cg-form data-lc-nosubmit><label>${esc(i18n('Nombre d’équipes'))}<input type="number" name="n" min="2" max="4" value="2" style="width:5em"></label>
                 ${[0, 1, 2, 3].map(k => `<label data-cg-tn="${k}"><span><span class="h-l28c-team" style="background:${TEAM_COLORS[k]}"></span>${esc(i18n('Équipe {n}', {n: String(k + 1)}))}</span><input name="t${k}" maxlength="24" data-nosave placeholder="${esc(i18n('Équipe {n}', {n: String(k + 1)}))}"></label>`).join('')}
                 <button type="button" class="button secondary" data-cg-new>${esc(i18n('↺ Nouvelle partie'))}</button></form>
             <div class="h-l28c-board" data-cg-board></div><div class="h-l28c-turn" data-cg-turn></div><div data-cg-q></div>`;
@@ -303,9 +303,9 @@
         let d = C.poll(); const save = () => C.setData('sondage', d);
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Des questions pour rire, des voix à donner d’un clic, et l’affiche des résultats à la fin de la journée. Tout reste sur cet ordinateur.'))}</p>
             ${isRo ? `<p class="h-l21-warn">${esc(i18n('En consultation, le sondage ne se modifie pas et ses réponses ne se montrent pas : seul le bulletin vide s’imprime.'))}</p>` : ''}
-            <form class="h-l21-panel h-l21-form h-tr-noprint" data-sd-pf onsubmit="return false"><label style="flex:1 1 240px">${esc(i18n('Le titre de l’affiche'))}<input name="title" maxlength="80" value="${esc(i18n('Le grand sondage de la famille {name}', {name: sur}).trim())}"></label>${C.colorSlot('ink', i18n('La couleur'), '#c0392b')}</form>
+            <form class="h-l21-panel h-l21-form h-tr-noprint" data-sd-pf data-lc-nosubmit><label style="flex:1 1 240px">${esc(i18n('Le titre de l’affiche'))}<input name="title" maxlength="80" value="${esc(i18n('Le grand sondage de la famille {name}', {name: sur}).trim())}"></label>${C.colorSlot('ink', i18n('La couleur'), '#c0392b')}</form>
             <div class="h-l26-cards" data-sd-list></div>
-            ${isRo ? '' : `<form class="h-l21-panel h-l26-row h-tr-noprint" data-sd-newq onsubmit="return false"><label style="flex:1 1 260px">${esc(i18n('Une nouvelle question'))}<input name="q" maxlength="120" placeholder="${esc(i18n('Qui fait les meilleures crêpes ?'))}"></label><button type="submit" class="button">${esc(i18n('＋ Ajouter la question'))}</button></form>`}`;
+            ${isRo ? '' : `<form class="h-l21-panel h-l26-row h-tr-noprint" data-sd-newq data-lc-nosubmit><label style="flex:1 1 260px">${esc(i18n('Une nouvelle question'))}<input name="q" maxlength="120" placeholder="${esc(i18n('Qui fait les meilleures crêpes ?'))}"></label><button type="submit" class="button">${esc(i18n('＋ Ajouter la question'))}</button></form>`}`;
         const pf = host.querySelector('[data-sd-pf]'); C.setup(pf, 'sondage-famille');
         const draw = () => { host.querySelector('[data-sd-list]').innerHTML = d.qs.map(q => { const tot = q.opts.reduce((a, o) => a + o.n, 0);
             return `<article class="h-l26-card" data-sd-q="${q.id}"><h4>${esc(q.q)}</h4>${isRo ? '' : `<div class="h-l28c-vote">${q.opts.map((o, i) => `<button type="button" class="button secondary" data-sd-vote="${i}">${esc(o.t)} <b>${o.n}</b></button>`).join('')}</div>

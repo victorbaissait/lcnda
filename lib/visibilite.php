@@ -205,9 +205,135 @@ function vis_shadow(PDO $pdo, bool $conf = true, bool $masked = true): bool
 /** Les vues pour cette requête (api.php, juste après private_events_shadow). false : refuser la requête. */
 function vis_shadow_for(PDO $pdo, string $action, bool $isWrite): bool
 {
-    if (function_exists('private_events_hidden_for') && private_events_hidden_for($action, $isWrite)) { return vis_shadow($pdo, true, true); }
-    if (!$isWrite && vis_no_masked_action($action)) { return vis_shadow($pdo, false, true); }
-    return true;
+    $ok = true;
+    if (function_exists('private_events_hidden_for') && private_events_hidden_for($action, $isWrite)) { $ok = vis_shadow($pdo, true, true); }
+    elseif (!$isWrite && vis_no_masked_action($action)) { $ok = vis_shadow($pdo, false, true); }
+    // 👀 réglage du propriétaire « Masquer les personnes vivantes et confidentielles » : toute lecture d'un invité (consultation, réseau)
+    if ($ok && !$isWrite && vis_kiosk() && vis_guests_hide($pdo)) { $ok = vis_guests_shadow($pdo); }
+    return $ok;
+}
+
+/* ═══════════ 👀 Ce que voient les invités (consultation / kiosque et appareils invités du réseau) ═══════════
+ * Au départ (comme avant) : les invités voient les personnes vivantes et les fiches confidentielles dans Personnes, la fiche, la
+ * carte, la recherche et l'arbre (beaucoup de modules les cachent déjà d'eux-mêmes). Réglage du propriétaire, rangé dans la base
+ * (app_settings « lcnda-vis-guests », hors « genealogie-… » : save_settings ne peut pas l'écrire ; un invité n'écrit rien :
+ * kiosk_guard, lan_guest_route) : {"hide": true} → le temps d'une lecture d'invité, des vues temporaires (rien n'est écrit) :
+ *  - persons : une fiche vivante (sauf un animal) ou confidentielle reste à sa place dans l'arbre, mais devient « Personne vivante »
+ *    ou « Fiche confidentielle » (même texte que les modules, cpl_person…) : ni nom, ni autre prénom, ni portrait, ni métier, ni
+ *    description ; son sexe, son statut et ses liens de famille restent (l'arbre garde sa forme) ;
+ *  - ses événements, autres noms et témoignages : absents ; les événements d'un couple dont l'un est caché aussi (pas de date de mariage) ;
+ *  - notes, médias liés, sources liées (entity_type / entity_id) : sans ce qui est joint à elle, à ses événements, à sa famille ; une
+ *    image jointe seulement à elle part aussi ;
+ *  - la recherche (rfr_person_run, lib/recherche_fr.php) ne la trouve pas par son vrai nom.
+ * Le propriétaire (fenêtre principale hors consultation) n'est jamais concerné. */
+const VIS_GUESTS_KEY = 'lcnda-vis-guests';
+
+function vis_guests_hide(PDO $pdo): bool
+{
+    static $memo = [];
+    $k = spl_object_id($pdo);
+    if (isset($memo[$k])) { return $memo[$k]; }
+    try {
+        if (!vis_table_exists($pdo, 'app_settings')) { return $memo[$k] = false; }
+        $s = $pdo->prepare('SELECT value FROM main.app_settings WHERE key=?'); $s->execute([VIS_GUESTS_KEY]);
+        $v = json_decode((string) ($s->fetchColumn() ?: ''), true); $s->closeCursor();
+        return $memo[$k] = is_array($v) && !empty($v['hide']);
+    } catch (Throwable $_) { return $memo[$k] = false; }
+}
+
+/** Les vues de vis_guests_shadow sont-elles posées pour cette requête ? (la recherche s'en sert) */
+function vis_guests_masking(?bool $set = null): bool
+{
+    static $on = false;
+    if ($set !== null) { $on = $set; }
+    return $on;
+}
+
+/** La condition SQL « cette fiche est cachée aux invités » sur l'alias $a de persons (is_private, living_status, kind restent vrais dans la vue) */
+function vis_guest_hidden_sql(PDO $pdo, string $a = 'p'): string
+{
+    $kind = vis_has_col($pdo, 'persons', 'kind') ? " AND COALESCE($a.kind,'')<>'animal'" : '';
+    return "(COALESCE($a.is_private,0)=1 OR ($a.living_status='living'$kind))";
+}
+
+/** POST vis_guests {hide: 0|1} : seulement le propriétaire (un invité ne peut rien écrire : kiosk_guard / lan_guest_route ; revérifié ici) */
+function vis_guests_set(PDO $pdo, array $d): array
+{
+    if (vis_kiosk() || (function_exists('lan_device') && lan_device())) { throw new LcndaBadInput(i18n_t('Mode consultation : rien ne peut être modifié.')); }
+    $before = vis_guests_hide($pdo);
+    $hide = !empty($d['hide']) && $d['hide'] !== '0' && $d['hide'] !== 'false';
+    $pdo->prepare('INSERT OR REPLACE INTO app_settings(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP)')->execute([VIS_GUESTS_KEY, json_encode(['hide' => $hide])]);
+    return ['hide' => $hide, 'before' => $before];
+}
+
+function vis_guests_shadow(PDO $pdo): bool
+{
+    static $done = [];
+    $k = spl_object_id($pdo);
+    if (isset($done[$k])) { return $done[$k]; }
+    try {
+        if (!vis_table_exists($pdo, 'persons')) { return $done[$k] = true; }
+        $pc = array_column($pdo->query('PRAGMA main.table_info(persons)')->fetchAll(PDO::FETCH_ASSOC), null, 'name');
+        if (!isset($pc['is_private'], $pc['living_status'])) { return $done[$k] = true; }
+        $hidOf = static fn(string $a): string => "(COALESCE($a.is_private,0)=1 OR ($a.living_status='living'" . (isset($pc['kind']) ? " AND COALESCE($a.kind,'')<>'animal'" : '') . '))';
+        $HID = '(SELECT hp.id FROM main.persons hp WHERE ' . $hidOf('hp') . ')';
+        if (!$pdo->query("SELECT 1 FROM $HID LIMIT 1")->fetchColumn()) { vis_guests_masking(true); return $done[$k] = true; } // personne à cacher
+        $HF = vis_table_exists($pdo, 'families') ? "(SELECT id FROM main.families WHERE partner1_id IN $HID OR partner2_id IN $HID)" : '(SELECT NULL WHERE 0)';
+        $HE = "(SELECT id FROM main.events WHERE COALESCE(person_id,0) IN $HID" . (vis_has_col($pdo, 'events', 'family_id') ? " OR COALESCE(family_id,0) IN $HF" : '') . ')';
+        $temp = [];
+        foreach ($pdo->query("SELECT name, type, sql FROM temp.sqlite_master WHERE type IN ('table','view')")->fetchAll(PDO::FETCH_ASSOC) as $r) { $temp[$r['name']] = $r; }
+        $old = static function (string $t) use ($temp): string { // la requête d'une vue déjà posée (événements confidentiels, éléments confidentiels)
+            $sql = (string) $temp[$t]['sql'];
+            $o = preg_replace('/^\s*CREATE\s+(TEMP\s+|TEMPORARY\s+)?VIEW\s+("?[\w]+"?\s+)AS\s+/is', '', $sql);
+            if ($o === null || $o === $sql) { throw new RuntimeException("vue $t illisible"); }
+            return $o;
+        };
+        $filter = static function (string $t, string $where) use ($pdo, $temp, $old): void {
+            if (isset($temp[$t]) && $temp[$t]['type'] === 'table') { $pdo->exec("DELETE FROM temp.\"$t\" WHERE NOT ($where)"); return; } // ⚖️ une copie filtrée
+            if (isset($temp[$t])) { $o = $old($t); $pdo->exec("DROP VIEW temp.\"$t\""); $pdo->exec("CREATE TEMP VIEW \"$t\" AS SELECT * FROM ($o) WHERE $where"); return; }
+            $pdo->exec("CREATE TEMP VIEW \"$t\" AS SELECT * FROM main.\"$t\" WHERE $where");
+        };
+        // 1. la fiche elle-même : à sa place, sans rien qui la nomme ou la décrive
+        $keep = ['id', 'gender', 'living_status', 'is_private', 'kind', 'is_start', 'is_locked', 'is_bookmarked', 'spouse_status', 'children_status', 'created_at', 'updated_at', 'outside_genealogy', 'uid'];
+        $lab = 'CASE WHEN COALESCE(is_private,0)=1 THEN ' . $pdo->quote(i18n_t('Fiche confidentielle')) . ' ELSE ' . $pdo->quote(i18n_t('Personne vivante')) . ' END';
+        $cols = []; $sets = [];
+        foreach ($pc as $name => $c) {
+            $q = '"' . str_replace('"', '""', (string) $name) . '"';
+            if (in_array($name, $keep, true) || preg_match('/^(show_|no_)/', (string) $name)) { $cols[] = $q; continue; }
+            $type = strtoupper((string) $c['type']);
+            $blank = $name === 'first_name' ? $lab : ($c['dflt_value'] !== null && $name !== 'surname_group_id' && $name !== 'portrait_media_id' ? (string) $c['dflt_value'] : (preg_match('/INT|REAL|NUM|FLOA|DOUB/', $type) ? 'NULL' : "''"));
+            $cols[] = "CASE WHEN " . $hidOf('persons_') . " THEN $blank ELSE $q END AS $q";
+            $sets[] = "$q = $blank";
+        }
+        if (isset($temp['persons']) && $temp['persons']['type'] === 'table') {
+            $pdo->exec('UPDATE temp.persons SET ' . implode(', ', $sets) . ' WHERE ' . $hidOf('persons'));
+        } else {
+            $from = isset($temp['persons']) ? '(' . $old('persons') . ')' : 'main.persons';
+            if (isset($temp['persons'])) { $pdo->exec('DROP VIEW temp.persons'); }
+            $pdo->exec('CREATE TEMP VIEW persons AS SELECT ' . implode(', ', $cols) . " FROM $from AS persons_");
+        }
+        // 2. ce qui la touche, dans les tables lues par les écrans principaux (les mêmes que private_events_shadow, plus les autres
+        //    noms) : pas une vue sur toute table à person_id — beaucoup de modules y posent un index à la lecture (« views may not be
+        //    indexed ») ; ceux-là cachent déjà eux-mêmes les vivants et les fiches confidentielles en consultation.
+        if (vis_table_exists($pdo, 'events')) { $filter('events', "id NOT IN $HE"); } // $HE se lit dans main, pas dans la vue
+        if (vis_table_exists($pdo, 'name_variants')) { $filter('name_variants', "COALESCE(person_id,0) NOT IN $HID"); }
+        if (vis_table_exists($pdo, 'event_witnesses')) { $filter('event_witnesses', "COALESCE(person_id,0) NOT IN $HID" . (vis_has_col($pdo, 'event_witnesses', 'event_id') ? " AND COALESCE(event_id,0) NOT IN $HE" : '')); }
+        // 3. ce qui lui est joint (entity_type / entity_id) : notes, médias liés, sources liées
+        $ent = "(entity_type='person' AND COALESCE(entity_id,0) IN $HID) OR (entity_type='event' AND COALESCE(entity_id,0) IN $HE) OR (entity_type='family' AND COALESCE(entity_id,0) IN $HF)";
+        foreach (['notes', 'media_links', 'source_links'] as $t) {
+            if (vis_table_exists($pdo, $t) && vis_has_col($pdo, $t, 'entity_type') && vis_has_col($pdo, $t, 'entity_id')) { $filter($t, "NOT (COALESCE($ent, 0))"); }
+        }
+        // une image jointe seulement à une fiche cachée (ou à ses événements, à sa famille) part aussi ; son portrait aussi
+        if (vis_table_exists($pdo, 'media') && vis_table_exists($pdo, 'media_links')) {
+            $portrait = isset($pc['portrait_media_id']) ? " OR id IN (SELECT portrait_media_id FROM main.persons hp WHERE portrait_media_id IS NOT NULL AND {$hidOf('hp')} AND portrait_media_id NOT IN (SELECT portrait_media_id FROM main.persons hq WHERE portrait_media_id IS NOT NULL AND NOT {$hidOf('hq')}))" : '';
+            $filter('media', "NOT ((id IN (SELECT media_id FROM main.media_links WHERE $ent) AND id NOT IN (SELECT media_id FROM main.media_links WHERE NOT (COALESCE($ent, 0))))$portrait)");
+        }
+        vis_guests_masking(true);
+        return $done[$k] = true;
+    } catch (Throwable $e) {
+        error_log('LCNDA : personnes vivantes et confidentielles non masquées pour un invité : ' . $e->getMessage());
+        return $done[$k] = false;
+    }
 }
 
 function vis_no_masked_action(string $action): bool
@@ -578,7 +704,7 @@ function vis_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): void
             $out = match ($action) {
                 'vis_state' => vis_state($pdo),
                 'vis_get' => vis_get($pdo, (string) ($_GET['kind'] ?? ''), (int) ($_GET['id'] ?? 0)),
-                'vis_list' => vis_kiosk() ? ['groups' => [], 'masked' => [], 'ro' => true, 'mode' => vis_mode($pdo), 'effective' => vis_effective_mode($pdo), 'has_code' => vis_code_exists()] : vis_list($pdo),
+                'vis_list' => (vis_kiosk() ? ['groups' => [], 'masked' => [], 'ro' => true, 'mode' => vis_mode($pdo), 'effective' => vis_effective_mode($pdo), 'has_code' => vis_code_exists()] : vis_list($pdo)) + ['guests_hide' => vis_guests_hide($pdo)],
                 'vis_export_summary' => vis_export_summary($pdo),
                 default => null,
             };
@@ -589,6 +715,7 @@ function vis_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): void
         $out = match ($action) {
             'vis_set' => vis_set($pdo, $d),
             'vis_mode' => vis_set_mode($pdo, $d),
+            'vis_guests' => vis_guests_set($pdo, $d), // 👀 ce que voient les invités (le propriétaire seulement)
             'vis_reason_rename' => vis_reason_rename($pdo, $d),
             default => null,
         };

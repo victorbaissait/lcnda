@@ -126,7 +126,7 @@
                 try { await metaOf(el, 'loadedmetadata'); it.info = {dur: Number.isFinite(el.duration) ? el.duration : 0, w: el.videoWidth || 0, h: el.videoHeight || 0, ext: it.ext, channels: 2}; } finally { URL.revokeObjectURL(url); }
                 if (it.kind === 'video' && !it.info.w) it.bad = T('Cette vidéo ne se lit pas dans l’appli (format ou codec inconnu).');
             } else if (it.kind === 'pdf') {
-                try { const {pdfjs} = await ext.loadPdfLibs(); const d = await pdfjs.getDocument({data: await u8of(b)}).promise; it.info = {pages: d.numPages, ext: 'pdf'}; d.destroy?.(); } catch (_) { it.info = {pages: 1, ext: 'pdf'}; }
+                try { const {pdfjs} = await ext.loadPdfLibs(); const d = await pdfjs.getDocument({data: await u8of(b), isEvalSupported: false}).promise; it.info = {pages: d.numPages, ext: 'pdf'}; d.destroy?.(); } catch (_) { it.info = {pages: 1, ext: 'pdf'}; }
             } else it.info = {ext: it.ext};
             it.info.bytes = it.bytes;
         } catch (err) { it.bad = it.kind === 'image' ? T('Image illisible : {e}', {e: err.message}) : err.message; }
@@ -305,7 +305,7 @@
 
     /** le PDF : chaque page dessinée (pdf.js), puis un PDF plus léger, un PDF/A, des images, ou le texte (OCR si besoin) */
     async function runPdf(it, s, notes, ctl) {
-        const {pdfjs} = await ext.loadPdfLibs(), doc = await pdfjs.getDocument({data: await u8of(await blobOf(it))}).promise;
+        const {pdfjs} = await ext.loadPdfLibs(), doc = await pdfjs.getDocument({data: await u8of(await blobOf(it)), isEvalSupported: false}).promise;
         try {
             const n = doc.numPages, base = C().baseOf(it.name);
             if (s.out === 'pdf-txt') {
@@ -601,10 +601,17 @@
         return dlg;
     }
 
-    /** FFmpeg absent : ce que c'est et comment l'installer (Mac, Windows, Linux) ; « ↻ Chercher FFmpeg » une fois installé */
-    function ffmpegHelp() {
+    /** FFmpeg absent : ce que c'est et comment l'installer (Mac, Windows, Linux) ; « ↻ Chercher FFmpeg » une fois installé.
+     *  o.why (texte déjà traduit) : une autre raison de l'installer (🌐 export du site web : retirer le GPS des vidéos et des sons,
+     *  fait par le serveur de l'appli : on garde alors les étapes, sans le « ↻ Chercher » de l'application de bureau) */
+    function ffmpegHelp(o = {}) {
         const os = /Mac/i.test(navigator.platform) ? 'mac' : /Win/i.test(navigator.platform) ? 'windows' : 'linux', S = C().FFMPEG_STEPS;
-        const tab = k => `<section class="cv-ff ${k === os ? 'is-mine' : ''}"><h4>${{mac: 'Mac', windows: 'Windows', linux: 'Linux'}[k]}${k === os ? ` <small>(${esc(T('cet ordinateur'))})</small>` : ''}</h4><ol>${S[k].map(x => `<li>${esc(T(x))}</li>`).join('')}</ol></section>`;
+        const tab = k => `<section class="cv-ff ${k === os ? 'is-mine' : ''}"><h4>${{mac: 'Mac', windows: 'Windows', linux: 'Linux'}[k]}${k === os ? ` <small>(${esc(T('cet ordinateur'))})</small>` : ''}</h4><ol>${S[k].filter(x => !o.why || !/Chercher FFmpeg/.test(x)).map(x => `<li>${esc(T(x))}</li>`).join('')}</ol></section>`;
+        if (o.why) {
+            return ext.openDialog({eyebrow: 'FFmpeg', title: `🎬 ${T('Installer FFmpeg')}`, submitLabel: T('Fermer'),
+                body: `<p>${esc(o.why)}</p><p class="cv-note">${esc(T('FFmpeg est un logiciel libre et gratuit. L’appli ne le livre pas, mais une fois installé, elle le trouve toute seule.'))}</p>${['mac', 'windows', 'linux'].sort((a, b) => (b === os) - (a === os)).map(tab).join('')}`,
+                onSubmit: () => true, onOpen: dg => dg.classList.add('cv-ffdlg')});
+        }
         const d = ext.openDialog({eyebrow: T('MP4 (H.264)'), title: `🎬 ${T('Fabriquer des MP4 : installer FFmpeg')}`, submitLabel: T('Fermer'),
             body: `<p>${esc(T('Le MP4 (H.264) est lu partout, mais il est protégé par des brevets : l’appli ne peut pas le livrer. FFmpeg est un logiciel libre et gratuit qui sait le faire ; une fois installé, l’appli le trouve toute seule.'))}</p><p class="cv-note">${esc(T('En attendant : le WebM (VP9) est libre, plus léger, et se lit dans les navigateurs et VLC.'))}</p>${['mac', 'windows', 'linux'].sort((a, b) => (b === os) - (a === os)).map(tab).join('')}
                 ${window.lcnda?.ffmpeg ? `<button type="button" class="button small secondary" data-cv-ffagain>↻ ${esc(T('Chercher FFmpeg'))}</button> <span data-cv-ffstate class="muted small"></span>` : `<p class="cv-note">${esc(T('Ici, dans le navigateur, FFmpeg ne peut pas servir : c’est l’application de bureau qui s’en sert.'))}</p>`}`,

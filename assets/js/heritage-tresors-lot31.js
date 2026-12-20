@@ -108,7 +108,7 @@
      *  🖨 (aperçu A4, ⤓ PDF), ⤓ SVG / PNG, 📐 (le dessin choisi, ou la 1re feuille) ; rend {form, out, redraw, last} */
     Z.creation = (host, T, o) => {
         css(); host.classList.add('h-l24');
-        host.innerHTML = `${o.intro || ''}<form class="h-l21-panel h-l21-form h-tr-noprint" data-l21-form onsubmit="return false">${o.controls || ''}</form><div data-l31-out></div>`;
+        host.innerHTML = `${o.intro || ''}<form class="h-l21-panel h-l21-form h-tr-noprint" data-l21-form data-lc-nosubmit>${o.controls || ''}</form><div data-l31-out></div>`;
         const form = host.querySelector('[data-l21-form]'), out = host.querySelector('[data-l31-out]'); let last = null, busy = 0;
         const redraw = async () => { const my = ++busy; let r; try { r = await o.draw(form); } catch (err) { console.error(err); out.innerHTML = T.empty(i18n('Impossible de dessiner : {err}', {err: err.message || err}), {icon: '⛔'}); return; }
             if (my !== busy) return; last = r;
@@ -251,7 +251,7 @@
                 const draw = () => { const q = quiz();
                     pane.innerHTML = `<p class="h-l21-note">${esc(i18n('Un mélange de jeux d’autrefois et d’épreuves tirées de l’arbre. Ajoute les tiennes ; 🗑 retire une épreuve (↶ Annuler la rend).'))}</p>
                         <ul class="h-l31-list" data-ol-events>${s.events.map((e, k) => `<li><span>${esc(`${e.ic} ${e.l}`)}</span>${ro ? '' : `<button type="button" class="button small secondary" data-ol-del="${k}" aria-label="${esc(i18n('Retirer {x}', {x: e.l}))}">🗑</button>`}</li>`).join('')}</ul>
-                        ${ro ? '' : `<form class="h-l31-add" data-ol-add onsubmit="return false"><input name="l" maxlength="40" placeholder="${esc(i18n('ex. Course de brouettes'))}" aria-label="${esc(i18n('Une épreuve'))}"><button type="submit" class="button">${esc(i18n('＋ Une épreuve'))}</button></form>`}
+                        ${ro ? '' : `<form class="h-l31-add" data-ol-add data-lc-nosubmit><input name="l" maxlength="40" placeholder="${esc(i18n('ex. Course de brouettes'))}" aria-label="${esc(i18n('Une épreuve'))}"><button type="submit" class="button">${esc(i18n('＋ Une épreuve'))}</button></form>`}
                         ${q.length ? `<div class="h-l31-card" data-ol-quiz><h4>🧠 ${esc(i18n('Le quiz des ancêtres'))}</h4><ol>${q.map(([a, b]) => `<li>${esc(a)} <span class="h-l31-muted">→ ${esc(b)}</span></li>`).join('')}</ol></div>` : ''}`; };
                 draw();
                 pane.addEventListener('click', e => { const d = e.target.closest('[data-ol-del]'); if (!d || ro) return; const k = Number(d.dataset.olDel), gone = s.events[k], sc = s.scores; s.events.splice(k, 1);
@@ -275,7 +275,7 @@
     Z.awards = async (host, T) => {
         css(); host.classList.add('h-l24'); const ro = Z.kiosk(); let drawn = [], cur = -1;
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le déroulé de la remise des prix, à lire au micro : l’ordre d’appel, la phrase du présentateur, le tirage au sort et le roulement de tambour joué à l’écran. Les prénoms tapés ici ne sont gardés nulle part (comme les diplômes).'))}</p>
-            <form class="h-l21-panel h-l21-form h-tr-noprint" data-aw-form onsubmit="return false"><label style="flex:1 1 100%">${esc(i18n('Les prix (une ligne : le prix = le prénom ; sans prénom, il est tiré au sort)'))}<textarea name="list" rows="5" maxlength="2000" data-nosave>${esc(PRIZES.map(([p]) => `${i18n(p)} = `).join('\n'))}</textarea></label>
+            <form class="h-l21-panel h-l21-form h-tr-noprint" data-aw-form data-lc-nosubmit><label style="flex:1 1 100%">${esc(i18n('Les prix (une ligne : le prix = le prénom ; sans prénom, il est tiré au sort)'))}<textarea name="list" rows="5" maxlength="2000" data-nosave>${esc(PRIZES.map(([p]) => `${i18n(p)} = `).join('\n'))}</textarea></label>
                 ${ro ? '' : `<label style="flex:1 1 100%">${esc(i18n('Les participants pour le tirage au sort (un par ligne)'))}<textarea name="who" rows="2" maxlength="1500" data-nosave></textarea></label>`}</form>
             <div class="h-l31-card"><h4>${esc(i18n('Le déroulé (à lire au micro)'))}</h4><ol class="h-l31-list" data-aw-list></ol>
                 <div class="h-l31-bar"><button type="button" class="button" data-aw-next>${esc(i18n('🎲 Tirer le prochain prix'))}</button><button type="button" class="button secondary" data-aw-drum>${esc(i18n('🥁 Roulement de tambour'))}</button></div><p class="h-l31-q" data-aw-say aria-live="polite"></p></div>

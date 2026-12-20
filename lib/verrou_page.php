@@ -7,9 +7,10 @@ declare(strict_types=1);
  * le jeton CSRF de la séance et les textes de l'app. Le reste (essai, autre généalogie) : assets/js/app-verrou-ecran.js.
  */
 require_once __DIR__ . '/i18n.php';
+require_once __DIR__ . '/csp.php'; // 🛡 la même protection que la fenêtre principale (scripts de l'app et ceux qui portent le jeton de la page)
 header('Cache-Control: no-store, private');
 header('X-Frame-Options: SAMEORIGIN');
-header("Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");
+header('Content-Security-Policy: ' . csp_main_policy() . "; form-action 'self'");
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
 header('X-LCNDA-Glock: 1');
@@ -34,7 +35,7 @@ $lang = i18n_page_lang();
      *  - l'état de l'écran (dernière page, recherche tapée…), les réglages pas encore envoyés ; sessionStorage en entier.
      * Pas d'app.js ici : removeItem ne prévient pas la base (rien n'y est effacé). Les autres onglets de l'app sont prévenus
      * (« lcnda-glock-ping », app-verrou.js) : ils redemandent l'état et se verrouillent aussitôt. */ ?>
-    <script>
+    <script<?= csp_nonce_attr() ?>>
     (function () {
         var KEEP = {'genealogie-design': 1, 'genealogie-bg-photo': 1, 'genealogie-artist-keys': 1, 'genealogie-auto-backup-lock': 1};
         var SCREEN = {'genealogie-last-route': 1, 'genealogie-baissait-ui-v2': 1, 'genealogie-settings-unsent': 1};
@@ -46,7 +47,7 @@ $lang = i18n_page_lang();
         } catch (_) {}
         try { window.sessionStorage.clear(); } catch (_) {}
     })();</script>
-    <script>try { var d = JSON.parse(localStorage.getItem('genealogie-design') || 'null'); if ((d && d.preset === 'dark') || (!d && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'; } catch (_) {}</script>
+    <script<?= csp_nonce_attr() ?>>try { var d = JSON.parse(localStorage.getItem('genealogie-design') || 'null'); if ((d && d.preset === 'dark') || (!d && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'; } catch (_) {}</script>
 </head>
 <body class="gl-body">
 <main class="gl-screen" id="glock-screen" data-glock-screen>
@@ -78,8 +79,8 @@ $lang = i18n_page_lang();
         </div>
     </section>
 </main>
-<script>window.LCNDA_GENEALOGY = <?= json_encode(glock_key()) ?>; window.INSTALL_CSRF = <?= json_encode(csrf_token()) ?>; window.LCNDA_GLOCK_SCREEN = true;</script>
-<?= i18n_page_script() ?>
+<script<?= csp_nonce_attr() ?>>window.LCNDA_GENEALOGY = <?= json_encode(glock_key()) ?>; window.INSTALL_CSRF = <?= json_encode(csrf_token()) ?>; window.LCNDA_GLOCK_SCREEN = true;</script>
+<?= i18n_page_script(csp_nonce()) ?>
 <script src="assets/js/app-i18n.js?v=48"></script>
 <script src="assets/js/app-verrou-ecran.js?v=2"></script>
 </body>

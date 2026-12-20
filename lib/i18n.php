@@ -160,12 +160,14 @@ function i18n_page_lang(?bool $firstRun = null): string
     return 'fr';
 }
 
-/** le dictionnaire écrit dans la page (sans aller le chercher ensuite) ; '' en français */
-function i18n_page_script(): string
+/** le dictionnaire écrit dans la page (sans aller le chercher ensuite) ; '' en français
+ *  $nonce : le jeton de la page (lib/csp.php) quand elle n'accepte que les scripts qui le portent */
+function i18n_page_script(string $nonce = ''): string
 {
     $lang = i18n_page_lang();
+    $na = $nonce !== '' ? ' nonce="' . htmlspecialchars($nonce, ENT_QUOTES) . '"' : '';
     // langue devinée au premier lancement : l'app la garde (localStorage) comme si on l'avait choisie
-    $guess = !isset($_COOKIE['lcnda_lang']) && $lang !== 'fr' ? '<script>window.LCNDA_I18N_FIRST=' . json_encode($lang) . ';</script>' : '';
+    $guess = !isset($_COOKIE['lcnda_lang']) && $lang !== 'fr' ? '<script' . $na . '>window.LCNDA_I18N_FIRST=' . json_encode($lang) . ';</script>' : '';
     if ($lang === 'fr') { return ''; }
     // App de bureau (electron/php-server.js, cacheAssets) : le dictionnaire (3 à 5 Mo) n'est plus recopié dans chaque page ;
     // assets/js/app-i18n.js le lit lui-même (assets/i18n/<code>.json?v=…, avant le premier dessin), et la fenêtre le garde d'un
@@ -175,5 +177,5 @@ function i18n_page_script(): string
     if (!is_file($file)) { return ''; }
     $data = json_decode((string) file_get_contents($file), true);
     if (!is_array($data)) { return ''; }
-    return $guess . '<script>window.LCNDA_I18N_DATA=' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';</script>';
+    return $guess . '<script' . $na . '>window.LCNDA_I18N_DATA=' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';</script>';
 }

@@ -51,6 +51,7 @@
         'genealogie-village-maps', 'genealogie-transcription-layout',
         'genealogie-design-custom-presets', 'genealogie-avatar-shapes', 'genealogie-person-header', 'genealogie-topbar-buttons', // ✎ Mes thèmes, formes des avatars, en-tête des fiches (app-apparence.js)
         'genealogie-liens-style', // 🔗 Style des liens (app-liens-style.js)
+        'genealogie-noms', 'genealogie-dates', // ✍️ 📅 Noms et dates : l’écriture des noms et des dates dans toute l’app (app-noms-dates.js)
         'genealogie-portraits', 'genealogie-left-column', // K7 portraits, K15 colonne de gauche (app-portraits.js, app-colonne.js)
         'genealogie-accord', // ✍️ Accord des mots (app-accord.js)
         'genealogie-designs', // 🎨 Designs au choix A1–A8 (app-designs.js)
@@ -225,6 +226,7 @@
     // « lcnda-… » : gardé aussi (Réordonner, groupes des Trésors, panneau de côté, cartes et calques, calculette, Atelier…), sauf :
     const LCNDA_SKIP = [
         'lcnda-settings-renamed-v1', 'lcnda-settings-renamed-v2', // marques internes de la reprise des anciens noms (app.js)
+        'lcnda-famille-lecture-ici', // 👓 A− / A+ et ◐ Contraste de la page de la famille (app-famille.js) : propre à l’appareil d’un proche, pas un réglage de l’app
         'lcnda-designs-ui-v2', // copie des designs au choix pour index.php : refaite à partir de « genealogie-designs »
         'lcnda-designs-ui-v1', 'lcnda-designs-open', 'lcnda-designs-prev-tab', // anciennes clés, retirées au démarrage
         'lcnda-langue', 'lcnda-i18n-banner-closed', // la langue de CET ordinateur (avec le cookie lcnda_lang lu par le serveur) ; un ensemble reçu d'un cousin ne la change pas
@@ -3676,7 +3678,7 @@
             const l = target(id); if (!l) return; const before = JSON.stringify({lfx: l.lfx || null, fill: l.fill ?? null}), fx = rtLfx(l);
             const sl = (g, k, label, mn, mx, unit = '') => `<label class="h-rt-slider"><span>${label} <output>${fx[g][k]}${unit}</output></span><input type="range" min="${mn}" max="${mx}" value="${fx[g][k]}" data-ls="${g}.${k}"></label>`;
             const col = (g, label = 'Couleur') => `<label class="h-rt-lscol">${label} <input type="color" value="${fx[g].color}" data-ls="${g}.color"></label>`;
-            const sec = (g, title, body) => `<details class="h-rt-lsec" ${fx[g].on ? 'open' : ''}><summary><label class="checkbox-line" onclick="event.stopPropagation()"><input type="checkbox" data-ls="${g}.on" ${fx[g].on ? 'checked' : ''}> <b>${title}</b></label></summary>${body}</details>`;
+            const sec = (g, title, body) => `<details class="h-rt-lsec" ${fx[g].on ? 'open' : ''}><summary><label class="checkbox-line"><input type="checkbox" data-ls="${g}.on" ${fx[g].on ? 'checked' : ''}> <b>${title}</b></label></summary>${body}</details>`;
             const pn = panel('h-rt-lstyle', `<header><b>fx Effets du calque</b><small>${i18n('« {name} » · comme le style de calque de Photoshop', {name: esc(l.name)})}</small></header>
                 <label class="h-rt-slider"><span>Fond (le contenu seulement, pas les effets) <output>${Math.round((l.fill ?? 1) * 100)} %</output></span><input type="range" min="0" max="100" value="${Math.round((l.fill ?? 1) * 100)}" data-ls="fill"></label>
                 ${sec('shadow', 'Ombre portée', col('shadow') + sl('shadow', 'opacity', 'Opacité', 0, 100, ' %') + sl('shadow', 'angle', 'Angle', 0, 360, '°') + sl('shadow', 'dist', 'Distance', 0, 120, ' px') + sl('shadow', 'blur', 'Flou', 0, 80, ' px'))}
@@ -3685,6 +3687,7 @@
                 ${sec('overlay', 'Incrustation de couleur', col('overlay') + sl('overlay', 'opacity', 'Opacité', 0, 100, ' %'))}
                 <div class="h-rt-fxbtns"><button type="button" class="button small secondary" data-ls-reset>Tout enlever</button><span class="spacer"></span><button type="button" class="button small secondary" data-ls-cancel>Annuler</button><button type="button" class="button small" data-ls-ok>OK</button></div>`);
             const set = (path, v) => { if (path === 'fill') { l.fill = v / 100; if (l.fill >= 1) delete l.fill; return; } const [g, k] = path.split('.'); l.lfx = l.lfx || {}; l.lfx[g] = {...(l.lfx[g] || {}), [k]: v}; if (k !== 'on' && !l.lfx[g].on && pn.querySelector(`[data-ls="${g}.on"]`)) { l.lfx[g].on = true; pn.querySelector(`[data-ls="${g}.on"]`).checked = true; } };
+            pn.querySelectorAll('.h-rt-lsec > summary > label').forEach(lb => lb.addEventListener('click', e => e.stopPropagation())); // (avant : onclick=… dans le HTML, refusé par la protection de la page, lib/csp.php)
             pn.addEventListener('input', e => { const el = e.target.closest('[data-ls]'); if (!el) return; const v = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value; set(el.dataset.ls, v); const out = el.parentElement.querySelector('output'); if (out) out.textContent = el.value + (out.textContent.match(/[^\d.-]+$/)?.[0] || ''); draw(); });
             pn.addEventListener('change', e => { if (e.target.matches('select[data-ls]')) { set(e.target.dataset.ls, e.target.value); draw(); } });
             pn.querySelector('[data-ls-reset]').addEventListener('click', () => { delete l.lfx; delete l.fill; pn.remove(); refreshLayers(); draw(); commit(i18n('Effets de {layer} enlevés', {layer: l.name})); });

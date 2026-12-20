@@ -1,0 +1,103 @@
+<title>Couleurs des lignes et distances</title>
+<meta name="claude:search" content="Maquette de deux réglages d'une application de généalogie : colorer les lignes de la liste des personnes selon des règles (branche paternelle ou maternelle, vivant, Sosa, étiquette) et choisir l'unité des distances (kilomètres ou miles). Aperçu en direct, une ligne avantage / inconvénient par choix.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121212);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#080808,#f2f2f2);--mute:light-dark(#5a5a5a,#a8a8a8);--blue:light-dark(rgba(5,93,255,.28),rgba(90,150,255,.35));--acc:#055dff;--sel:light-dark(#eaf1ff,#1d2a44);--line:light-dark(#d6d6d6,#3a3a3a);--ok:light-dark(#11713a,#6fd08c);--ko:light-dark(#a3261b,#ff8b7e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:26px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1180px;margin:auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:74ch}
+.box{background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--blue);padding:16px;margin-bottom:26px}
+h2{font-size:20px;margin:0 0 4px}
+.where{font-size:13px;color:var(--mute);margin:0 0 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+label.o{display:flex;gap:8px;align-items:flex-start;padding:8px;border:2px solid transparent;cursor:pointer}
+label.o:has(input:checked){border-color:var(--ink);background:var(--sel)}
+label.o input{margin-top:4px;accent-color:var(--acc);width:18px;height:18px;flex:none}
+.pm{display:block;font-size:13px;margin-top:2px}.pm .y{color:var(--ok)}.pm .n{color:var(--ko)}
+select,button{font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.rule .sw{width:30px;height:30px;border:2px solid var(--ink)}
+.rule select{min-height:38px;font-size:15px}
+.rule .x{min-height:38px;min-width:38px;padding:0}
+.grip{cursor:grab;color:var(--mute);font-size:18px}
+.list{border:2px solid var(--ink)}
+.list .p{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);border-left:8px solid transparent}
+.list .p:last-child{border-bottom:0}
+.list .p small{color:var(--mute);margin-left:auto;white-space:nowrap}
+.adv{margin-top:10px;border-top:1px solid var(--ink);padding-top:8px}
+.adv summary{cursor:pointer;font-weight:700;min-height:32px}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0}.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.note{font-size:12.5px;color:var(--mute);margin-top:10px}
+.add{margin-top:8px}
+.dist{border:2px solid var(--ink);padding:12px;background:var(--bg)}
+.dist .p{padding:5px 0;border-bottom:1px solid var(--line)}.dist .p:last-child{border:0}
+.atelier{display:inline-block;margin-top:4px;font-size:13.5px;font-weight:700;color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+
+<div class="band">
+<h1>Couleurs des lignes, distances</h1>
+<p class="lead">Deux petits réglages, pas plus. Les couleurs <b>réutilisent les couleurs déjà réglées</b> (branches, badges) : on ne crée pas une nouvelle palette. Noms fictifs. Les choix ci-dessous marchent : l'aperçu change en direct.</p>
+
+<section class="box" aria-labelledby="hc">
+<h2 id="hc">🎨 Colorer les lignes de la liste Personnes</h2>
+<p class="where">Dans la liste Personnes : ⋯ → « Colorer les lignes… », et la colonne de gauche suit. Une bande de couleur à gauche de chaque ligne : le texte reste lisible, en clair comme en sombre.</p>
+<div class="row">
+<div>
+ <label class="o"><input type="radio" name="m" value="none"><span><b>Pas de couleur</b> (comme aujourd'hui)<span class="pm"><span class="y">✓ liste calme</span> · <span class="n">✗ rien ne se repère d'un coup d'œil</span></span></span></label>
+ <label class="o"><input type="radio" name="m" value="br" checked><span><b>Selon la branche</b> : paternelle / maternelle<span class="pm"><span class="y">✓ on voit tout de suite de quel côté est chacun</span> · <span class="n">✗ les personnes hors de tes ancêtres restent sans couleur</span></span></span></label>
+ <details class="adv"><summary>⚙️ Réglages avancés ▸ — mes propres règles</summary>
+  <p class="note" style="margin-top:4px">La première règle vraie colore la ligne. Glisser ⠿ pour changer l'ordre.</p>
+  <div id="rules"></div>
+  <button type="button" class="add" id="add">＋ Ajouter une règle</button>
+  <label class="chk"><input type="checkbox" id="bg"> Teinter aussi le fond de la ligne (léger)</label>
+ </details>
+</div>
+<div><div class="list" id="list" aria-live="polite"></div><p class="note">Le tri et les filtres ne changent pas. Les invités voient les mêmes couleurs, sans les personnes masquées.</p></div>
+</div>
+</section>
+
+<section class="box" aria-labelledby="hd">
+<h2 id="hd">📏 Unité des distances</h2>
+<p class="where">Réglages → 🧭 Général. Vaut pour l'outil de mesure de la carte, les distances entre lieux, les « à … de la maison » et les diagrammes qui en montrent.</p>
+<div class="row">
+<div>
+ <label class="o"><input type="radio" name="u" value="auto" checked><span><b>Selon la langue de l'app</b><span class="pm"><span class="y">✓ miles pour l'anglais américain, km ailleurs, rien à régler</span> · <span class="n">✗ un Anglais du Royaume-Uni voit aussi des miles</span></span></span></label>
+ <label class="o"><input type="radio" name="u" value="km"><span><b>Kilomètres</b><span class="pm"><span class="y">✓ comme en France et presque partout</span> · <span class="n">✗ moins parlant pour un proche américain</span></span></span></label>
+ <label class="o"><input type="radio" name="u" value="mi"><span><b>Miles</b><span class="pm"><span class="y">✓ comme aux États-Unis et au Royaume-Uni</span> · <span class="n">✗ peu habituel en France</span></span></span></label>
+ <details class="adv"><summary>⚙️ Réglages avancés ▸</summary>
+  <label class="chk"><input type="checkbox" id="both"> Montrer les deux (« 512 km · 318 mi »)</label>
+ </details>
+</div>
+<div class="dist" aria-live="polite" id="dist"></div>
+</div>
+</section>
+
+<a class="atelier" href="#hc">📐 Améliorer dans l'atelier de mise en page</a>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), v=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=[{n:'Jean MAZAUD',y:'1890–1961',br:'p',liv:0,sosa:1,tag:''},{n:'Louise LACOMBE',y:'1894–1970',br:'m',liv:0,sosa:1,tag:'Militaire'},{n:'Paul MAZAUD',y:'né en 1951',br:'p',liv:1,sosa:0,tag:''},{n:'Rose DURAND',y:'1921–2004',br:'m',liv:0,sosa:1,tag:''},{n:'Henri VALOMBRE',y:'1870–1932',br:'',liv:0,sosa:0,tag:'Militaire'}];
+const C={p:'#2f6fe0',m:'#d6336c',liv:'#1f9d55',sosa:'#e0a100',tag:'#7a4fd6'};
+const KINDS=[['p','Branche paternelle'],['m','Branche maternelle'],['liv','Personne vivante'],['sosa','Ancêtre (numéro Sosa)'],['tag','Étiquette « Militaire »']];
+let rules=[['liv',C.liv],['p',C.p],['m',C.m]];
+const test=(k,p)=>k==='p'?p.br==='p':k==='m'?p.br==='m':k==='liv'?!!p.liv:k==='sosa'?!!p.sosa:k==='tag'?!!p.tag:false;
+function col(p){const m=v('m');if(m==='none')return'';if(m==='br'&&!$('.adv[open]'))return p.br?C[p.br]:'';for(const[k,c]of rules)if(test(k,p))return c;return''}
+function drawRules(){$('#rules').innerHTML=rules.map(([k,c],i)=>`<div class="rule"><span class="grip" aria-hidden="true">⠿</span><select data-i="${i}" aria-label="Règle ${i+1}">${KINDS.map(([kk,l])=>`<option value="${kk}"${kk===k?' selected':''}>${esc(l)}</option>`).join('')}</select><span class="sw" style="background:${c}" title="Couleur (choisie dans le cadre des couleurs de l'app)"></span><button type="button" class="x" data-del="${i}" aria-label="Retirer la règle">✕</button></div>`).join('')}
+function draw(){const bg=$('#bg').checked;$('#list').innerHTML=P.map(p=>{const c=col(p);return `<div class="p" style="border-left-color:${c||'transparent'};${bg&&c?`background:color-mix(in srgb, ${c} 12%, transparent)`:''}"><b>${esc(p.n)}</b><small>${esc(p.y)}</small></div>`}).join('');
+ const u=v('u'),mi=u==='mi',both=$('#both').checked,f=k=>{const a=`${Math.round(k)} km`,b=`${Math.round(k/1.609344)} mi`;return both?`${mi?b:a} · ${mi?a:b}`:mi?b:a};
+ $('#dist').innerHTML=[['Limoges → Bordeaux',181],['La maison → l’église de Saint-Léonard',21],['Plus grande migration : Tulle → Paris',412]].map(([t,k])=>`<div class="p">${esc(t)} : <b>${esc(f(k))}</b></div>`).join('')+(u==='auto'?'<div class="p" style="color:var(--mute);font-size:13px">App en français → km</div>':'')}
+document.addEventListener('change',e=>{if(e.target.dataset.i){rules[+e.target.dataset.i][0]=e.target.value;rules[+e.target.dataset.i][1]=C[e.target.value]}draw()});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){rules.splice(+d.dataset.del,1);drawRules();draw()}});
+$('#add').onclick=()=>{rules.push(['sosa',C.sosa]);drawRules();draw()};
+document.querySelector('.adv').addEventListener('toggle',draw);
+drawRules();draw();
+}
+</script>

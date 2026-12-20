@@ -578,6 +578,7 @@ function website_v5a_dispatch(PDO $pdo, array $q): never
         if (isset($st['ogBytes']) && $mode === 'export') { $b['files'][$ogImg] = $st['ogBytes']; }
         website_v5a_state(null, true);
         $sum = $b['summary']; if (isset($qrNote)) { $sum['v5a']['notes'][] = $qrNote; }
+        if (!empty($sum['av_note'])) { $sum['v5a']['notes'][] = $sum['av_note']; } // 🎬 🎧 vidéos et sons partis avec leurs infos cachées (FFmpeg absent ou en échec)
         if ($mode === 'check') { json_response(['ok' => true, 'summary' => $sum, 'files' => array_keys($b['files'])]); }
         if (!class_exists('ZipArchive')) { json_response(['error' => 'Export impossible : l’extension PHP zip manque.'], 500); }
         $tmp = tempnam(sys_get_temp_dir(), 'site');
@@ -587,6 +588,7 @@ function website_v5a_dispatch(PDO $pdo, array $q): never
         $zip->close();
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . website_slug($row['name']) . '-familial-' . date('Y-m-d') . '.zip"');
+        website_av_headers($sum);
         header('Content-Length: ' . filesize($tmp));
         header('Cache-Control: no-store, private');
         header('X-Content-Type-Options: nosniff');

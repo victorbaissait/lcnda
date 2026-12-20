@@ -179,7 +179,7 @@
     I36.launch = launch;
     I36.openQuelJeu = () => {
         const q = {n: 4, young: 7, old: 75, time: 30, ...lastQ()};
-        const dlg = dialog('i36-quel-dlg', `🎲 ${i18n('JEUX')}`, i18n('🎲 Quel jeu ce soir ?'), `<form class="i36-quel-form" data-i36-quel onsubmit="return false">
+        const dlg = dialog('i36-quel-dlg', `🎲 ${i18n('JEUX')}`, i18n('🎲 Quel jeu ce soir ?'), `<form class="i36-quel-form" data-i36-quel data-lc-nosubmit>
             <label>👥 ${esc(i18n('Joueurs'))}<input type="number" name="n" min="1" max="10" value="${q.n}"></label>
             <label>🧒 ${esc(i18n('Le plus jeune (ans)'))}<input type="number" name="young" min="3" max="99" value="${q.young}"></label>
             <label>👵 ${esc(i18n('Le plus âgé (ans)'))}<input type="number" name="old" min="3" max="110" value="${q.old}"></label>

@@ -347,5 +347,36 @@
     });
     root.addEventListener('click', e => { const a = e.target.closest('a[data-fam-go]'); if (a) { e.preventDefault(); location.hash = `#p=${Number(a.dataset.famGo)}`; } });
 
+    /* ═════ 👓 Confort de lecture (maquette docs/design/reglages-noms-dates-theme.html, 5) ═════
+     * A− / A+ : le texte de 100 % à 200 % (pas de 20) ; ◐ Contraste : blanc sur noir, titres en jaune. Chaque proche choisit pour
+     * lui-même : retenu sur SON appareil (localStorage « lcnda-famille-lecture-ici », jamais envoyé à l'ordinateur principal).
+     * Rien ne change pour le propriétaire : cette page n'existe que pour les comptes de la famille. Classes seulement (CSP : pas de style en ligne). */
+    const READ_KEY = 'lcnda-famille-lecture-ici', SIZES = [100, 120, 140, 160, 180, 200];
+    const readPref = () => { try { const v = JSON.parse(localStorage.getItem(READ_KEY) || '{}') || {}; return {fs: SIZES.includes(Number(v.fs)) ? Number(v.fs) : 100, hc: v.hc === true}; } catch (_) { return {fs: 100, hc: false}; } };
+    const writePref = p => { try { if (p.fs === 100 && !p.hc) localStorage.removeItem(READ_KEY); else localStorage.setItem(READ_KEY, JSON.stringify(p)); } catch (_) {} };
+    const readBar = document.createElement('div');
+    readBar.className = 'fam-read'; readBar.setAttribute('role', 'toolbar'); readBar.setAttribute('aria-label', t('Confort de lecture'));
+    readBar.innerHTML = `<button type="button" data-fam-fs="-1" aria-label="${esc(t('Texte plus petit'))}" title="${esc(t('Texte plus petit'))}">A−</button><button type="button" data-fam-fs="1" aria-label="${esc(t('Texte plus grand'))}" title="${esc(t('Texte plus grand'))}">A+</button><button type="button" data-fam-hc aria-pressed="false" title="${esc(t('Blanc sur noir, titres en jaune'))}">${esc(t('◐ Contraste'))}</button>`;
+    root.before(readBar);
+    function applyRead(p = readPref()) {
+        const h = document.documentElement;
+        SIZES.forEach(n => h.classList.toggle(`fam-fs-${n}`, n === p.fs && n !== 100));
+        h.classList.toggle('fam-hc', p.hc);
+        readBar.querySelector('[data-fam-fs="-1"]').setAttribute('aria-disabled', String(p.fs <= SIZES[0])); // (aria-disabled : le bouton garde le focus au bout de la plage)
+        readBar.querySelector('[data-fam-fs="1"]').setAttribute('aria-disabled', String(p.fs >= SIZES[SIZES.length - 1]));
+        readBar.querySelector('[data-fam-hc]').setAttribute('aria-pressed', String(p.hc));
+    }
+    readBar.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
+        const before = readPref(), next = {...before};
+        if (b.dataset.famFs) next.fs = SIZES[Math.max(0, Math.min(SIZES.length - 1, SIZES.indexOf(before.fs) + Number(b.dataset.famFs)))];
+        else next.hc = !before.hc;
+        if (next.fs === before.fs && next.hc === before.hc) return;
+        writePref(next); applyRead(next);
+        const msg = b.dataset.famFs ? t('Texte à {n} %', {n: next.fs}) : (next.hc ? t('◐ Contraste renforcé') : t('◐ Contraste normal'));
+        toast(msg, {undo: () => { writePref(before); applyRead(before); }});
+    });
+    applyRead();
+
     start();
 })();

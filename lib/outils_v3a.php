@@ -40,6 +40,16 @@ function ov3a_ffmpeg(): ?string
 {
     if (!function_exists('exec')) { return null; }
     foreach (['/usr/bin/ffmpeg', '/usr/local/bin/ffmpeg', '/opt/homebrew/bin/ffmpeg', '/opt/local/bin/ffmpeg'] as $b) { if (is_executable($b)) { return $b; } }
+    // 🪟 Windows (winget, Chocolatey, Scoop, C:\ffmpeg\bin) et le PATH : aussi servi à l'export du site web (website_av_clean, lib/website.php)
+    $win = DIRECTORY_SEPARATOR === '\\';
+    $dirs = $win ? ['C:\\ffmpeg\\bin', (getenv('ProgramFiles') ?: 'C:\\Program Files') . '\\ffmpeg\\bin', (string) getenv('LOCALAPPDATA') . '\\Microsoft\\WinGet\\Links',
+        (getenv('ProgramData') ?: 'C:\\ProgramData') . '\\chocolatey\\bin', (string) getenv('USERPROFILE') . '\\scoop\\shims'] : ['/snap/bin'];
+    foreach (array_merge($dirs, explode(PATH_SEPARATOR, (string) getenv('PATH'))) as $d) {
+        $d = rtrim(trim($d), '\\/');
+        if ($d === '' || !($win ? preg_match('#^[A-Za-z]:\\\\#', $d . '\\') : str_starts_with($d, '/'))) { continue; } // des dossiers complets seulement (jamais « . »)
+        $b = $d . DIRECTORY_SEPARATOR . ($win ? 'ffmpeg.exe' : 'ffmpeg');
+        if (is_file($b) && ($win || is_executable($b))) { return $b; }
+    }
     return null;
 }
 

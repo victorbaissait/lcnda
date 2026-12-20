@@ -1507,19 +1507,59 @@ function name_prefix_is_particle(string $prefix): bool
     return (bool) preg_match("/^(?:de|d['’]|du|des|de la|de l['’]|le|la|les|l['’]|van|van der|van den|van de|von|von der|von und zu|zu|di|da|del|della|dello|dos|das|do|ter|ten|af|av|y)$/iu", trim($prefix));
 }
 
-/** « Jean de LACOMBE », « Jeanne d'ARC », mais « Dr Jean LACOMBE » : la particule va devant le nom, un titre devant le prénom. */
-function full_name(array $person): string
+/** « Jean de LACOMBE », « Jeanne d'ARC », mais « Dr Jean LACOMBE » : la particule va devant le nom, un titre devant le prénom.
+ *  Le nom tel qu'il est rangé, sans le réglage « ✍️ Noms et dates » : pour trier et comparer. */
+function full_name_plain(array $person): string
 {
+    return full_name($person, ['order' => 'fl', 'caps' => false, 'first' => 'all']);
+}
+
+/** ✍️ Réglages → Apparence → « Noms et dates » (clé « genealogie-noms » de app_settings, la même que assets/js/app-noms-dates.js) :
+ *  ordre Prénom NOM / NOM Prénom, nom en capitales, tous les prénoms ou le prénom usuel. Lu une fois par requête ; sans réglage : comme avant. */
+function name_display_settings(?array $set = null): array
+{
+    static $cached = null;
+    if ($set !== null) { $cached = $set; return $cached; } // (pour les essais)
+    if ($cached !== null) { return $cached; }
+    $cached = ['order' => 'fl', 'caps' => false, 'first' => 'all'];
+    try {
+        if (function_exists('db')) {
+            $st = db()->prepare("SELECT value FROM app_settings WHERE key='genealogie-noms'");
+            $st->execute(); $raw = $st->fetchColumn();
+            $d = is_string($raw) ? json_decode($raw, true) : null;
+            if (is_array($d)) {
+                if (in_array($d['order'] ?? null, ['fl', 'lf'], true)) { $cached['order'] = $d['order']; }
+                if (is_bool($d['caps'] ?? null)) { $cached['caps'] = $d['caps']; }
+                if (in_array($d['first'] ?? null, ['all', 'usual'], true)) { $cached['first'] = $d['first']; }
+            }
+        }
+    } catch (Throwable) { /* pas encore de table : comme avant */ }
+    return $cached;
+}
+
+/** le prénom usuel : celui entre guillemets ou marqué d'une étoile, sinon le premier (« Jean-Pierre » reste entier) */
+function usual_first_name(string $first, string $middle = ''): string
+{
+    $s = trim($first) !== '' ? trim($first) : trim($middle);
+    if (preg_match('/["«“]\s*([^"»”]+?)\s*["»”]/u', $s, $m)) { return $m[1]; }
+    if (preg_match('/(\S+)\*/u', $s, $m)) { return $m[1]; }
+    return preg_split('/\s+/u', $s)[0] ?? '';
+}
+
+/** « Jean de LACOMBE », « Jeanne d'ARC », mais « Dr Jean LACOMBE » : la particule va devant le nom, un titre devant le prénom.
+ *  Suit le réglage « ✍️ Noms et dates » (name_display_settings) pour le texte montré ou exporté ; pour trier : full_name_plain(). */
+function full_name(array $person, ?array $opts = null): string
+{
+    $o = $opts ?? name_display_settings();
     $pre = trim((string) ($person['prefix'] ?? '')); $last = trim((string) ($person['last_name'] ?? ''));
+    $first = trim((string) ($person['first_name'] ?? '')); $middle = trim((string) ($person['middle_name'] ?? ''));
+    if (($o['first'] ?? 'all') === 'usual') { $first = usual_first_name($first, $middle); $middle = ''; }
+    if (!empty($o['caps']) && $last !== '') { $last = mb_strtoupper($last, 'UTF-8'); }
     $part = $pre !== '' && name_prefix_is_particle($pre);
     $lastFull = $part ? ($last === '' ? $pre : (preg_match("/['’]$/u", $pre) ? $pre . $last : $pre . ' ' . $last)) : $last;
-    return trim(preg_replace('/\s+/u', ' ', implode(' ', array_filter([
-        $part ? '' : $pre,
-        $person['first_name'] ?? '',
-        $person['middle_name'] ?? '',
-        $lastFull,
-        $person['suffix'] ?? '',
-    ]))));
+    $suffix = (string) ($person['suffix'] ?? '');
+    $parts = ($o['order'] ?? 'fl') === 'lf' ? [$part ? '' : $pre, $lastFull, $first, $middle, $suffix] : [$part ? '' : $pre, $first, $middle, $lastFull, $suffix];
+    return trim(preg_replace('/\s+/u', ' ', implode(' ', array_filter($parts, static fn($x) => (string) $x !== ''))));
 }
 
 function log_change(PDO $pdo, string $entityType, ?int $entityId, string $action, string $summary, ?array $before = null, ?array $after = null): void

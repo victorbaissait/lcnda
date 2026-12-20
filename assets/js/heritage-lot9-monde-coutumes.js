@@ -279,7 +279,7 @@
         const D = Cc?.decorations || []; const f = ' ' + fold(allText(P)) + ' ';
         return D.filter(d => d.match.some(m => f.includes(` ${m} `)) && !(d.not || []).some(m => f.includes(` ${m} `)));
     }
-    const decoFig = d => (d.image ? `<figure class="tr-photo is-small"><a href="${esc(d.image.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(T(d.n))}" src="${esc(d.image.thumb)}" onerror="this.closest('figure').remove()"></a>
+    const decoFig = d => (d.image ? `<figure class="tr-photo is-small"><a href="${esc(d.image.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(T(d.n))}" src="${esc(d.image.thumb)}" data-lc-imgfail="fig-remove"></a>
         <figcaption>${d.image.author ? `${esc(d.image.author)} · ` : ''}${d.image.licence_url ? link(d.image.licence_url, d.image.licence) : esc(d.image.licence || '')} · ${link(d.image.page, T('Commons ↗'))}</figcaption></figure>` : '');
     const decoCard = d => `<div class="tr-coiffe l9-deco">${decoFig(d)}<div><p><b>${esc(T(d.n))}</b> <small class="muted">${esc(T('depuis {y}', {y: d.y}))}</small></p><p>${esc(T(d.who))}</p>${quoteBox(d.q, d.url, d.title)}</div></div>`;
     function decorationsHtml(Cc, P) {
@@ -401,7 +401,7 @@
         let list = near.filter(r => s.arm && r.arm === s.arm); if (list.length < 3) list = list.concat(near.filter(r => !list.includes(r) && (!s.arm || r.arm === '' || r.arm === s.arm)));
         list = list.slice(0, 8); if (!list.length) return '';
         const lead = s.arm ? T('Les uniformes de son époque ({y}, {a}) :', {y: s.year, a: T(s.arm)}) : T('Les uniformes de son époque ({y}) :', {y: s.year});
-        return `<p class="cplus-lead">👕 ${esc(lead)}</p><div class="tr-gallery l9-strip">${list.map(r => `<figure class="tr-photo is-small"><a href="${esc(r.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(r.title)}" src="${esc(r.thumb)}" onerror="this.closest('figure').remove()"></a>
+        return `<p class="cplus-lead">👕 ${esc(lead)}</p><div class="tr-gallery l9-strip">${list.map(r => `<figure class="tr-photo is-small"><a href="${esc(r.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(r.title)}" src="${esc(r.thumb)}" data-lc-imgfail="fig-remove"></a>
             <figcaption>${esc(r.title)}<br>${r.author ? `${esc(r.author)} · ` : ''}${r.licence_url ? link(r.licence_url, r.licence) : esc(r.licence)} · ${link(r.page, T('Commons ↗'))}</figcaption></figure>`).join('')}</div>
             <p class="muted"><small>${esc(T('Compare avec une photo de famille : la coupe de la veste, le képi ou le shako, les boutons aident à la dater.'))}</small></p>${srcLine(U.src.label, U.src.licence, U.src.url)}`;
     }

@@ -295,7 +295,7 @@
     async function renderKaleido(host, T) {
         css(); const tr = await T.tree(), pics = await Q.pics(T, tr);
         if (!pics.length) { host.innerHTML = T.empty(i18n('Aucune photo de famille à utiliser pour l’instant'), {icon: '🔮', hint: i18n('Rattache des photos aux fiches des personnes disparues (Médias) : elles viendront ici.')}); return; }
-        host.innerHTML = `<form class="h-l21-panel h-l21-form h-tr-noprint" data-kal-form onsubmit="return false">${Q.picSelect(pics)}<div><span class="pk-lab">${esc(i18n('Les miroirs'))}</span>${H().seg('n', [['6', '6'], ['8', '8'], ['12', '12']], '8')}</div>
+        host.innerHTML = `<form class="h-l21-panel h-l21-form h-tr-noprint" data-kal-form data-lc-nosubmit>${Q.picSelect(pics)}<div><span class="pk-lab">${esc(i18n('Les miroirs'))}</span>${H().seg('n', [['6', '6'], ['8', '8'], ['12', '12']], '8')}</div>
             <label>${esc(i18n('Le zoom'))}<input type="range" name="zoom" min="0.6" max="2.5" step="0.05" value="1.2"></label><label class="checkbox-line"><input type="checkbox" name="anim" checked> ${esc(i18n('Tourner tout seul'))}</label></form>
             <canvas class="h-l21q-canvas" width="720" height="720" data-kal style="width:min(100%,520px)"></canvas><p class="h-l21-note">${esc(i18n('Tout est dessiné ici, sur l’ordinateur : la photo ne part nulle part.'))}</p>`;
         const form = host.querySelector('[data-kal-form]'), cv = host.querySelector('[data-kal]'), ctx = cv.getContext('2d'); let img = null, rot = 0, last = 0;

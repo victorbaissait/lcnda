@@ -1,0 +1,32 @@
+/* LCNDA — ✍️ 📅 Noms et dates : le cadre de réglage (assets/js/app-noms-dates.js ; maquette docs/design/reglages-noms-dates-theme.html).
+ * Bordures noires nettes, coins carrés, ombre bleue décalée ; clair, sombre, téléphone (rien ne déborde à 390 px). */
+.nd { min-width: 0; --nd-ok: #11713a; --nd-ko: #a3261b; --nd-sel: var(--blue-soft, #eaf1ff); }
+:root[data-theme="dark"] .nd { --nd-ok: #6fd08c; --nd-ko: #ff8b7e; --nd-sel: #1d2a44; }
+.nd *, .nd *::before, .nd *::after { box-sizing: border-box; min-width: 0; }
+.nd .nd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.nd .nd-card { background: var(--white, #fff); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); padding: 12px; }
+.nd .nd-card > h4 { margin: 0 0 10px; font-size: 16px; }
+.nd .nd-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 720px) { .nd .nd-row { grid-template-columns: minmax(0, 1fr); } }
+.nd .nd-o { display: flex; gap: 8px; align-items: flex-start; padding: 8px; border: 2px solid transparent; border-radius: 0; cursor: pointer; overflow-wrap: anywhere; }
+.nd .nd-o:has(input:checked) { border-color: var(--ink); background: var(--nd-sel); }
+.nd .nd-o input, .nd .nd-chk input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--blue-bright, #055dff); }
+.nd .nd-pm { display: block; font-size: 13px; margin-top: 2px; font-weight: 400; }
+.nd .nd-y { color: var(--nd-ok); }
+.nd .nd-n { color: var(--nd-ko); }
+.nd .nd-adv { margin-top: 10px; border-top: 1px solid var(--ink); padding-top: 8px; }
+.nd .nd-adv > summary { cursor: pointer; font-weight: 700; min-height: 32px; padding: 4px 0; }
+.nd .nd-chk { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; overflow-wrap: anywhere; }
+.nd .nd-sel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.nd .nd-sel select { max-width: 100%; min-height: 40px; border: 2px solid var(--ink); border-radius: 0; background: var(--white, #fff); color: var(--ink); font: inherit; }
+.nd .nd-note { font-size: 13px; color: var(--muted, #5a5a5a); margin: 6px 0 0; overflow-wrap: anywhere; }
+.nd .nd-prev { border: 2px solid var(--ink); border-radius: 0; padding: 12px; background: var(--paper, transparent); overflow-wrap: anywhere; }
+.nd .nd-prev .nd-t { font-size: 12px; font-weight: 700; color: var(--muted, #5a5a5a); margin-bottom: 6px; }
+.nd .nd-prev .nd-p { padding: 6px 0; border-bottom: 1px solid var(--line, rgba(127, 127, 127, .35)); }
+.nd .nd-prev .nd-p:last-child { border-bottom: 0; }
+.nd .nd-prev b { font-size: 16px; }
+.nd .nd-partial { font-size: 13px; color: var(--muted, #5a5a5a); }
+.nd .nd-badge, .person-hero .nd-ep { display: inline-block; font-size: 12px; border: 1.5px solid var(--ink); border-radius: 0; padding: 0 6px; }
+.person-hero .nd-ep { margin: 2px 0 4px; font-size: 13px; font-weight: 600; }
+.nd .nd-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.nd :focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 2px; }

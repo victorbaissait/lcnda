@@ -220,7 +220,7 @@
     const W = 340, H = 230;
     function tilesBox(key, ll, z, under = '') {
         const tl = mosaic(ll.lat, ll.lon, z, W, H);
-        const img = k => tl.map(t => `<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(wmts(k, z, t.x, t.y))}" style="left:${t.left}px;top:${t.top}px" onerror="this.style.visibility='hidden'">`).join('');
+        const img = k => tl.map(t => `<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(wmts(k, z, t.x, t.y))}" style="left:${t.left}px;top:${t.top}px" data-lc-imgfail="hide">`).join('');
         return `<div class="l10v-map" style="width:${W}px;height:${H}px">${under ? `<div class="l10v-under">${img(under)}</div>` : ''}${img(key)}<span class="l10v-pin" aria-hidden="true">＋</span></div>`;
     }
     const figure = (cap, body) => `<figure class="l10v-fig">${body}<figcaption>${cap}</figcaption></figure>`;

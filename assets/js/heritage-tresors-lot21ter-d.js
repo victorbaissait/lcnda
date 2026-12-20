@@ -121,7 +121,7 @@
     async function renderAcrostic(host, T) {
         L().injectCss(); const tr = await T.tree(), sur = H().surname(T, tr) || 'MAZAUD', words = (H().words(T, tr) || []).map(x => x.w);
         const sugg = ch => words.filter(w => w[0] === ch).slice(0, 3).join(', ');
-        host.innerHTML = `<form class="h-l21-panel h-l21-form h-tr-noprint" data-acro-form onsubmit="return false"><label>${esc(i18n('Le nom ou le prénom'))}<input name="word" maxlength="16" value="${esc(sur)}"></label></form><div data-acro-lines></div><div data-acro-out></div>`;
+        host.innerHTML = `<form class="h-l21-panel h-l21-form h-tr-noprint" data-acro-form data-lc-nosubmit><label>${esc(i18n('Le nom ou le prénom'))}<input name="word" maxlength="16" value="${esc(sur)}"></label></form><div data-acro-lines></div><div data-acro-out></div>`;
         const form = host.querySelector('[data-acro-form]'), lines = host.querySelector('[data-acro-lines]'), out = host.querySelector('[data-acro-out]');
         const letters = () => H().up(form.elements.word.value).slice(0, 16).split('');
         const build = () => { lines.innerHTML = `<div class="h-l21-panel h-l21-form h-tr-noprint">${letters().map((ch, i) => `<label class="h-l21t-wide">${esc(i18n('{ch} comme…', {ch}))}${sugg(ch) ? ` <small>(${esc(i18n('idées : {list}', {list: sugg(ch)}))})</small>` : ''}<input data-acro-i="${i}" maxlength="70" placeholder="${esc(ch)}…"></label>`).join('')}</div>`; paint(); };
@@ -151,7 +151,7 @@
     async function renderNameLangs(host, T) {
         L().injectCss(); const tr = await T.tree(), st = H().startSafe(T, tr), inTree = [...new Set(tr.people.filter(H().safe).map(p => (p.first || '').split(/[\s-]/)[0]))].filter(f => D.equivalents(f));
         const lname = c => { try { return new Intl.DisplayNames([loc()], {type: 'language'}).of(c); } catch (_) { return c; } };
-        host.innerHTML = `<form class="h-l21-panel h-l21-form" data-nl-form onsubmit="return false"><label>${esc(i18n('Le prénom'))}<input name="first" maxlength="30" list="h-l21t-nl" value="${esc(D.equivalents(st?.first?.split(/[\s-]/)[0] || '') ? st.first.split(/[\s-]/)[0] : inTree[0] || 'Jean')}"><datalist id="h-l21t-nl">${Object.keys(NAMES).map(n => `<option>${esc(n)}</option>`).join('')}</datalist></label></form><div data-nl-out></div>
+        host.innerHTML = `<form class="h-l21-panel h-l21-form" data-nl-form data-lc-nosubmit><label>${esc(i18n('Le prénom'))}<input name="first" maxlength="30" list="h-l21t-nl" value="${esc(D.equivalents(st?.first?.split(/[\s-]/)[0] || '') ? st.first.split(/[\s-]/)[0] : inTree[0] || 'Jean')}"><datalist id="h-l21t-nl">${Object.keys(NAMES).map(n => `<option>${esc(n)}</option>`).join('')}</datalist></label></form><div data-nl-out></div>
             ${inTree.length ? `<p class="h-l21-note">${esc(i18n('Les prénoms des ancêtres qu’on sait traduire : {list}', {list: inTree.join(', ')}))}</p>` : ''}`;
         const form = host.querySelector('[data-nl-form]'), out = host.querySelector('[data-nl-out]');
         const draw = () => { const e = D.equivalents(form.elements.first.value.trim());

@@ -396,7 +396,12 @@
             <section class="maintenance-panel vis-card" aria-labelledby="vis-h-conf"><h3 id="vis-h-conf">🔒 ${esc(i18n('Ce qui est confidentiel'))}</h3>
                 <p class="muted">${esc(i18n('Ça ne sort jamais : partages, exports, livres, site web, copie pour la famille, consultation et invités du réseau. Une sauvegarde à toi garde tout.'))}</p>
                 ${groups.length ? `<div class="vis-rows" role="list">${confRows}</div>` : `<p class="vis-empty">${esc(i18n('Rien de confidentiel pour l’instant. Clic droit sur un élément → « 🔒 Visibilité… ».'))}</p>`}
-                <p class="muted vis-small">${esc(i18n('Et toujours : les personnes vivantes.'))}</p></section>
+                <p class="muted vis-small">${esc(i18n('Et toujours : les personnes vivantes.'))}</p>
+                <fieldset class="vis-fs vis-guests" data-vis-guestsfs><legend>👀 ${esc(i18n('Ce que voient les invités'))}</legend>
+                    <label class="checkbox-line"><input type="checkbox" data-vis-guests ${d.guests_hide ? 'checked' : ''} ${ro ? 'disabled' : ''}> ${esc(i18n('Masquer les personnes vivantes et confidentielles'))}</label>
+                    <small class="muted vis-sub">${esc(i18n('✓ plus discret pour la famille vivante · ✗ dans l’arbre, ces fiches deviennent « Personne vivante » ou « Fiche confidentielle »'))}</small>
+                    <small class="muted vis-sub">${esc(i18n('Invités : le mode consultation et les appareils du réseau. Rien ne change pour toi.'))}</small>
+                </fieldset></section>
             <section class="maintenance-panel vis-card" aria-labelledby="vis-h-mask"><h3 id="vis-h-mask">🙈 ${esc(i18n('Images masquées'))}</h3>
                 <fieldset class="vis-fs" data-vis-modefs><legend>${esc(i18n('Qui peut les afficher ?'))}</legend>
                     ${modeRow('all', esc(i18n('Tout le monde, en cliquant « Afficher cette fois »')))}
@@ -481,6 +486,16 @@
             } catch (err) { code.hidden = false; code.querySelector('[data-vis-err]').textContent = err.message; const back = fs.querySelector(`input[value="${mode}"]`); if (back) back.checked = true; }
         }
         root.querySelectorAll('input[name="vis-mode"]').forEach(x => x.addEventListener('change', () => changeMode(x.value)));
+        // 👀 ce que voient les invités (serveur : vis_guests, lib/visibilite.php ; un invité ne peut pas le changer)
+        root.querySelector('[data-vis-guests]')?.addEventListener('change', async e => {
+            const hide = e.target.checked;
+            try {
+                const r = await post('vis_guests', {hide: hide ? 1 : 0});
+                const back = !!r.before;
+                undo(hide ? i18n('Les invités ne voient plus les personnes vivantes et confidentielles.') : i18n('Les invités voient de nouveau les personnes vivantes et confidentielles.'),
+                    async () => { await post('vis_guests', {hide: back ? 1 : 0}); renderPage(++S().workspaceToken); });
+            } catch (err) { e.target.checked = !hide; toast(err.message, 'error'); }
+        });
     }
     ext.maintenance.confidentialite = token => renderPage(token);
 

@@ -1139,8 +1139,8 @@
         if (window.LCNDA_UI?.openPrintDialog) return window.LCNDA_UI.openPrintDialog({title, photos: false, html: `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0}${css}</style></head><body>${html}</body></html>`});
         const win = window.open('', '_blank', 'width=900,height=1000');
         if (!win) { toast('Fenêtre d’impression bloquée.', 'error'); return; }
-        win.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0}${css}.noprint{margin:12px}@media print{.noprint{display:none}}</style></head><body><div class="noprint"><button onclick="window.print()">Imprimer</button></div>${html}</body></html>`); // secours (sans la fenêtre commune)
-        win.document.close();
+        win.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0}${css}.noprint{margin:12px}@media print{.noprint{display:none}}</style></head><body><div class="noprint"><button type="button" data-print>Imprimer</button></div>${html}</body></html>`); // secours (sans la fenêtre commune)
+        win.document.close(); win.document.querySelector('[data-print]')?.addEventListener('click', () => win.print()); // (pas de onclick=… : la fenêtre hérite de la protection de la page, lib/csp.php)
     }
     function printPaperLabels(rows) {
         // Planche de 24 étiquettes (3 × 8, environ 70 × 37 mm)

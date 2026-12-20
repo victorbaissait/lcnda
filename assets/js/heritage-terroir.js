@@ -48,7 +48,7 @@
     const placeQuery = p => qs({place_id: Number(p?.id || p?.place_id) || '', name: p?.name || p?.place_name || '', lat: p?.lat ?? p?.latitude, lon: p?.lon ?? p?.longitude, insee: p?.insee || p?.admin4_code || '', country: p?.country || '', county: p?.county || ''});
     const srcLine = (label, licence, url, extra = '') => `<p class="cplus-src tr-src">${esc(T('Source :'))} ${url ? link(url, label) : esc(label)}${licence ? ` — ${esc(licence)}` : ''}${extra}</p>`;
     const listFr = arr => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).join(', ')} ${T('et')} ${arr[arr.length - 1]}`);
-    const thumb = (src, href, alt = '') => (src ? `<a class="tr-thumb" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(alt)}" src="${esc(src)}" onerror="this.parentNode.remove()"></a>` : '');
+    const thumb = (src, href, alt = '') => (src ? `<a class="tr-thumb" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(alt)}" src="${esc(src)}" data-lc-imgfail="parent-remove"></a>` : '');
     const INAO_SRC = () => srcLine('INAO — Institut national de l’origine et de la qualité, data.gouv.fr', T('Licence Ouverte'), 'https://www.data.gouv.fr/datasets/aires-geographiques-des-aoc-aop', ` · <small>${link('https://www.data.gouv.fr/datasets/aire-geographique-des-igp-et-des-ig', T('aires des IGP ↗'))}</small>`);
 
     /** l'auteur et la licence d'une image Wikidata (lus en ligne sur Commons, gardés, quand l'image s'affiche) */
@@ -68,7 +68,7 @@
         }
     }
     /** une photo de Commons dont l'auteur et la licence sont livrés avec l'app */
-    const photoFig = (p, cls = '') => (p ? `<figure class="tr-photo ${cls}"><a href="${esc(p.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(p.thumb)}" onerror="this.closest('figure').remove()"></a>
+    const photoFig = (p, cls = '') => (p ? `<figure class="tr-photo ${cls}"><a href="${esc(p.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(p.thumb)}" data-lc-imgfail="fig-remove"></a>
         <figcaption>${p.author ? `${esc(p.author)} · ` : ''}${p.licence_url ? link(p.licence_url, p.licence) : esc(p.licence)}${p.date ? ` · ${esc(p.date)}` : ''} · ${link(p.page, T('Commons ↗'))}</figcaption></figure>` : '');
 
     /* ═════════ 🍷 AOC, AOP, IGP ═════════ */

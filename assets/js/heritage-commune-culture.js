@@ -58,7 +58,7 @@
     const workLine = w => `${w.icon} <b>${esc(w.title)}</b>${w.year ? ` (${esc(w.year)})` : ''}${w.by ? ` — ${esc(w.by)}` : ''}`;
     function workRow(w) {
         const where = w.where ? ` · ${esc(T('lieu : {w}', {w: w.where}))}` : '';
-        return `<li class="cc-work">${w.thumb ? `<a class="cc-thumb" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(w.thumb)}" onerror="this.parentNode.remove()"></a>` : ''}
+        return `<li class="cc-work">${w.thumb ? `<a class="cc-thumb" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(w.thumb)}" data-lc-imgfail="parent-remove"></a>` : ''}
             <div><span>${workLine(w)}</span><small>${esc(T(w.kind_label))} · ${esc(T(w.rel_label))}${where} · ${w.wp ? `${link(w.wp, T('Wikipédia ↗'))} · ` : ''}${link(w.url, T('Wikidata ↗'))}</small></div></li>`;
     }
     function worksSentence(works, commune) {
@@ -93,7 +93,7 @@
     }
     function armsHtml(a, {small = false} = {}) {
         if (!a || (!a.image && !a.blazon)) return '';
-        return `<div class="cc-arms${small ? ' is-small' : ''}">${a.image ? `<figure><a href="${esc(a.image_page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(T('Armoiries de {c}', {c: a.commune}))}" src="${esc(a.thumb)}" onerror="this.closest('figure').remove()"></a><figcaption>${credit(a)}</figcaption></figure>` : ''}
+        return `<div class="cc-arms${small ? ' is-small' : ''}">${a.image ? `<figure><a href="${esc(a.image_page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(T('Armoiries de {c}', {c: a.commune}))}" src="${esc(a.thumb)}" data-lc-imgfail="fig-remove"></a><figcaption>${credit(a)}</figcaption></figure>` : ''}
             <div><p class="cplus-lead">🛡️ ${esc(T('Les armoiries de {c}', {c: a.commune}))}${a.blazon ? ` : <i class="cc-blazon">${esc(a.blazon)}</i>` : ''}</p>
             ${a.blazon ? srcLine(T('Wikipédia, « {p} »', {p: a.blazon_page}), 'CC BY-SA 4.0', a.blazon_url, ` · <small>${esc(T('les contributeurs de Wikipédia'))}</small>`) : ''}</div></div>`;
     }
@@ -101,7 +101,7 @@
     /* ═════════ 🍲 le plat de la région ═════════ */
     const dishWhere = d => (d.level === 'commune' ? T('de la commune') : d.origin ? d.origin : '');
     function dishRow(d, pid) {
-        return `<li class="cc-dish">${d.thumb ? `<a class="cc-thumb" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(d.thumb)}" onerror="this.parentNode.remove()"></a>` : ''}
+        return `<li class="cc-dish">${d.thumb ? `<a class="cc-thumb" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(d.thumb)}" data-lc-imgfail="parent-remove"></a>` : ''}
             <div><span>🍲 <b>${esc(d.name)}</b>${d.origin ? ` <small class="muted">(${esc(d.cuisine || d.origin)})</small>` : ''}</span>${d.desc ? `<small>${esc(d.desc)}</small>` : ''}
             <small>${d.wp ? `${link(d.wp, T('Wikipédia ↗'))} · ` : ''}${link(d.url, T('Wikidata ↗'))}${pid && !kiosk() ? ` · <button type="button" class="h-tr-link cc-linkbtn" data-cc-recipe="${esc(d.qid)}" data-cc-pid="${Number(pid)}">${esc(T('＋ Ajouter au livre de recettes'))}</button>` : ''}</small></div></li>`;
     }

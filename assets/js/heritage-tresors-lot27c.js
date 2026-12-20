@@ -71,7 +71,7 @@
     /** une page « à côté » : le formulaire, puis ce que draw(form) rend ({html, pages, title, name, …}) ; rend {form, out, redraw, last} */
     Y.page = (host, T, {intro = '', controls = '', draw, key = ''}) => {
         css(); H().injectCss(); host.classList.add('h-l24');
-        host.innerHTML = `${intro}<form class="h-l21-panel h-l21-form h-tr-noprint" data-l21-form onsubmit="return false">${controls}</form><div data-l27b-out></div>`;
+        host.innerHTML = `${intro}<form class="h-l21-panel h-l21-form h-tr-noprint" data-l21-form data-lc-nosubmit>${controls}</form><div data-l27b-out></div>`;
         const form = host.querySelector('[data-l21-form]'), out = host.querySelector('[data-l27b-out]'); let last = null, busy = 0;
         const redraw = async () => { const my = ++busy; let r; try { r = await draw(form); } catch (err) { console.error(err); out.innerHTML = T.empty(i18n('Impossible de dessiner : {err}', {err: err.message || err}), {icon: '⛔'}); return; }
             if (my !== busy) return; last = r; out.innerHTML = r?.html ?? ''; r?.after?.(out); };

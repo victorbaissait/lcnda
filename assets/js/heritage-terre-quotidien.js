@@ -316,7 +316,7 @@
         const extra = [r.row[6], plantedTxt(r.row) && T('planté ou né : {p}', {p: plantedTxt(r.row)})].filter(Boolean).join(' · ');
         return row('🌳', esc(treeText(r, life)), `${link(wd(r.row[0]), 'Wikidata')}${r.row[8] ? ` · ${link(wp(r.row[8]), 'Wikipédia')}` : ''} (CC0)`, extra ? `<p class="muted"><small>${esc(extra)}</small></p>` : '');
     }
-    const coinImg = c => (!c.img ? '' : offline() ? `<span class="tq-coin tq-coin-off" aria-hidden="true" title="${esc(T('Image : {c}', {c: c.credit || 'Wikimedia Commons'}))}">🪙</span>` : `<a class="tq-coin" href="${esc(commonsPage(c.img))}" target="_blank" rel="noopener noreferrer" title="${esc(T('Image : {c}', {c: c.credit || 'Wikimedia Commons'}))}"><img src="${esc(commonsThumb(c.img))}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('a').remove()"></a>`);
+    const coinImg = c => (!c.img ? '' : offline() ? `<span class="tq-coin tq-coin-off" aria-hidden="true" title="${esc(T('Image : {c}', {c: c.credit || 'Wikimedia Commons'}))}">🪙</span>` : `<a class="tq-coin" href="${esc(commonsPage(c.img))}" target="_blank" rel="noopener noreferrer" title="${esc(T('Image : {c}', {c: c.credit || 'Wikimedia Commons'}))}"><img src="${esc(commonsThumb(c.img))}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer" data-lc-imgfail="a-remove"></a>`);
     const coinSrc = c => `${link(c.url, c.src || 'Wikipédia')}${c.img ? ` · ${esc(T('image'))} ${link(commonsPage(c.img), c.credit || 'Wikimedia Commons')}${c.licence ? ` (${esc(c.licence)})` : ''}` : ''}`;
     async function pocheHtml(life) {
         if (!life?.by) return ''; const y = life.by + 20; if (y > life.end) return '';

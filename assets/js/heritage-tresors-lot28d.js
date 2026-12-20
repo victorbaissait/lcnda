@@ -260,7 +260,7 @@
         if (!pics.length && ro) { host.innerHTML = T.empty(i18n('Aucune photo de famille à utiliser pour l’instant'), {icon: '🎞'}); return; }
         let local = null, cur = null; const pref = Z.pref('photo-ancienne');
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Une photo de famille (ou une image de cet ordinateur) refaite comme autrefois : tirage sépia, cyanotype bleu, plaque de verre, daguerréotype argenté ou autochrome, avec un cadre d’époque. Tout se fait ici, sur l’ordinateur ; l’original n’est pas modifié.'))}</p>
-            <form class="h-l21-panel h-l21-form h-tr-noprint" data-op-form onsubmit="return false">
+            <form class="h-l21-panel h-l21-form h-tr-noprint" data-op-form data-lc-nosubmit>
                 <label>${esc(i18n('La photo'))}<select name="pic" data-nosave>${pics.map(p => `<option value="${esc(p.v)}">${esc(p.l)}</option>`).join('')}${ro ? '' : `<option value="local">${esc(i18n('📁 Une image de cet ordinateur…'))}</option>`}</select></label>
                 ${ro ? '' : `<label data-op-filel hidden>${esc(i18n('L’image (elle reste sur cet ordinateur)'))}<input type="file" accept="image/*" class="h-l28d-file" data-op-file data-nosave></label>`}
                 <div><span class="pk-lab">${esc(i18n('Le procédé'))}</span>${H().seg('proc', Object.entries(PROC).map(([k, v]) => [k, i18n(v[0])]), pref.proc || 'sepia')}</div>

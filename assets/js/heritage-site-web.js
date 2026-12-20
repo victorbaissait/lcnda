@@ -26,6 +26,13 @@
     /** un champ de l'aide-mémoire fait de morceaux « a; b*; c » : chaque morceau traduit (les noms de balises restent tels quels) */
     const i18nList = v => String(v ?? '').split(/;\s*/).map(x => { const star = /\*$/.test(x), core = x.replace(/\*$/, '').trim(); return i18n(core) + (star ? '*' : ''); }).join('; ');
     const trVal = v => (i18n(v) === v ? i18nList(v) : i18n(v)); // une valeur entière connue, sinon morceau par morceau
+    /** 🎬 🎧 vidéos et sons du site : leurs infos cachées restent si FFmpeg manque (mêmes phrases que lib/website.php SITE_AV_KEPT_NOTE / SITE_AV_FAILED_NOTE) */
+    const AV_KEPT_NOTE = 'Vidéos et sons : leurs infos cachées (lieu GPS, appareil) sont restées, car FFmpeg n’est pas installé sur cet ordinateur.';
+    const AV_FAILED_NOTE = 'Vidéos et sons : FFmpeg n’a pas réussi à retirer les infos cachées (lieu GPS, appareil) de certains fichiers ; ils sont partis tels quels.';
+    /** l'aide « installer FFmpeg » du convertisseur (app-convertir.js ext.convert.help), avec la raison du site ; false si elle n'est pas chargée */
+    const ffHelpOk = () => !!ext.convert?.help;
+    const ffHelp = () => ext.convert?.help?.({why: i18n('Pour retirer le lieu GPS et l’appareil des vidéos et des sons de ton site, l’appli se sert de FFmpeg, s’il est installé sur cet ordinateur. Rien n’est réencodé : l’image et le son restent les mêmes.')});
+    const ffHelpButton = () => `<button type="button" class="link-button" data-sw-ffhelp>${esc(i18n('Comment installer FFmpeg'))}</button>`;
     const plural = (n, w, m) => (A()?.plural ? A().plural(n, w, m) : `${n} ${w}${n > 1 ? 's' : ''}`);
     const clamp = (v, a, b) => Math.max(a, Math.min(b, Number(v) || 0));
     const PREF_KEY = 'genealogie-site-web';
@@ -520,15 +527,17 @@
         srcdoc() {
             const k = K(), origin = location.origin, play = this.mode === 'play';
             const csp = `default-src 'none'; img-src data: blob: https: ${origin}; media-src data: blob: https: ${origin}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'`;
+            // 🛡 l'aperçu (srcdoc) hérite de la protection de la fenêtre (lib/csp.php) : ses scripts portent le jeton de la page
+            const NS = window.LCNDA_CSP?.nonce ? ` nonce="${window.LCNDA_CSP.nonce}"` : '';
             const safe = s => String(s).replace(/<\/(style|script)/gi, '<\\/$1');
             const users = play ? [['js', this.site.js], ...this.filesFor('js').map(f => [`f:${f.id}`, f.content])].filter(([, x]) => String(x).trim()) : [];
             const out = `<!doctype html><html lang="${esc(this.site.settings.lang || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${esc(csp)}">`
-                + (this.imitate && ext.siteCompat ? `<script data-lcb>try{Object.defineProperty(navigator,'userAgent',{get:function(){return ${JSON.stringify(ext.siteCompat.ua(this.imitate)).replace(/</g, '\\u003c')};}});}catch(e){}<\/script>` : '')
+                + (this.imitate && ext.siteCompat ? `<script data-lcb${NS}>try{Object.defineProperty(navigator,'userAgent',{get:function(){return ${JSON.stringify(ext.siteCompat.ua(this.imitate)).replace(/</g, '\\u003c')};}});}catch(e){}<\/script>` : '')
                 + `<style id="lcb-theme">${safe(this.themeFull())}</style><style id="lcb-user">${safe(this.cssFor())}</style><style id="lcb-bridge">${k.BRIDGE_CSS}</style></head><body>${this.fillBlocks(this.pageSrc())}`
-                + `<script data-lcb>${k.BRIDGE}<\/script>${this.carteJs ? `<script data-lcb>${safe(this.carteJs)}<\/script>` : ''}${play && this.diapoJs ? `<script data-lcb>${safe(this.diapoJs)}<\/script>` : ''}${play ? `<script data-lcb>${k.CONSOLE_HOOK || ''}<\/script>` : ''}`;
+                + `<script data-lcb${NS}>${k.BRIDGE}<\/script>${this.carteJs ? `<script data-lcb${NS}>${safe(this.carteJs)}<\/script>` : ''}${play && this.diapoJs ? `<script data-lcb${NS}>${safe(this.diapoJs)}<\/script>` : ''}${play ? `<script data-lcb${NS}>${k.CONSOLE_HOOK || ''}<\/script>` : ''}`;
             // 🧾 la console : où commence chacun de tes scripts dans la page de l'aperçu (une erreur « ligne 40 » → script.js ligne 3)
             let all = out; this.consoleMap = [];
-            users.forEach(([key, x]) => { const tag = '<script data-lcb>', body = safe(x); this.consoleMap.push({key, start: all.length + tag.length, end: all.length + tag.length + body.length}); all += `${tag}${body}<\/script>`; });
+            users.forEach(([key, x]) => { const tag = `<script data-lcb${NS}>`, body = safe(x); this.consoleMap.push({key, start: all.length + tag.length, end: all.length + tag.length + body.length}); all += `${tag}${body}<\/script>`; });
             all += '</body></html>'; this.lastSrc = all;
             return all;
         }
@@ -1855,6 +1864,8 @@
             const blob = await r.blob(), a = document.createElement('a');
             a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
             setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+            const kept = Number(r.headers.get('x-lcnda-av-kept')) || 0; // 🎬 🎧 vidéos ou sons partis avec leurs infos cachées (FFmpeg absent ou en échec)
+            if (kept) toast(`⚠️ ${i18n(r.headers.get('x-lcnda-av-ffmpeg') === '1' ? AV_FAILED_NOTE : AV_KEPT_NOTE)}`, 'warning', {duration: 12000, ...(ffHelpOk() ? {action: {label: i18n('Comment installer FFmpeg'), run: () => ffHelp()}} : {})});
             toast(format === 'zip' ? i18n('Site prêt : {name}. Décompresse-le et ouvre index.html (ou pose le dossier dans MAMP, WAMP, chez ton hébergeur) : le mode d’emploi est dans LISEZ-MOI.html.', {name}) : i18n('Page prête : {name} (tout est dedans, à ouvrir d’un double-clic).', {name}), 'success');
         }
         async exportDialog() {
@@ -1867,9 +1878,13 @@
             if (s.missing) bits.push(i18n('{what} dans tes médias', {what: plural(s.missing, 'image introuvable', 'images introuvables')}));
             if (s.av) bits.push(i18n('{what} (dossier medias/)', {what: plural(s.av, 'vidéo ou son', 'vidéos ou sons')}));
             if (s.av_big) bits.push(`⚠️ ${i18n('{what} : trop lourd pour un site (90 Mo au plus par fichier, 300 Mo en tout)', {what: plural(s.av_big, 'vidéo ou son pas mis', 'vidéos ou sons pas mis')})}`);
-            await UI().openExportDialog({visNote: true /* 🔒 « N éléments confidentiels ne partiront pas » (app-visibilite.js) */, title: 'Exporter le site', defaultName: `${this.name}-${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, quality: false, info: bits.join(' · ') + '. ' + i18n('Le site a sa politique de sécurité (CSP) : ses scripts viennent seulement de ses fichiers.'),
+            if (s.av && !s.av_kept) bits.push(i18n('vidéos et sons sans GPS ni appareil (FFmpeg)'));
+            if (s.av_note) bits.push(`⚠️ ${i18n(s.av_note)}`); // 🎬 🎧 FFmpeg absent : leurs infos cachées restent (lib/website.php website_av_clean)
+            const shown = UI().openExportDialog({visNote: true /* 🔒 « N éléments confidentiels ne partiront pas » (app-visibilite.js) */, title: 'Exporter le site', defaultName: `${this.name}-${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, quality: false, info: bits.join(' · ') + '. ' + i18n('Le site a sa politique de sécurité (CSP) : ses scripts viennent seulement de ses fichiers.'),
                 formats: [{id: 'zip', label: '📦 Tout le site en .zip', hint: 'à ouvrir partout : double-clic, MAMP, WAMP, hébergeur', ext: 'zip', run: o => this.download('zip', o?.filename), goLabel: '⤓ Exporter tout le site (.zip)'},
                     {id: 'html', label: '🌐 Cette page seule', hint: 'un seul fichier .html', ext: 'html', run: o => this.download('html', o?.filename), goLabel: '⤓ Exporter la page (.html)'}]});
+            if (s.av_note) { const infos = document.querySelectorAll('.ui-export-info'), box = infos[infos.length - 1]; if (box && ffHelpOk()) { box.insertAdjacentHTML('beforeend', ` ${ffHelpButton()}`); box.querySelector('[data-sw-ffhelp]')?.addEventListener('click', e => { e.preventDefault(); ffHelp(); }); } }
+            await shown;
         }
         /** 📤 Publier en ligne : Netlify, GitHub Pages ou FTP sécurisé ; tout passe par le serveur, les jetons ne reviennent jamais ici */
         async publishDialog() {
@@ -1900,6 +1915,7 @@
                     show(tabs.some(([k]) => k === tab) ? tab : 'netlify');
                     d.addEventListener('click', async e => {
                         const t = e.target.closest('[data-pub-tab]'); if (t) { e.preventDefault(); show(t.dataset.pubTab); setPref('publish', t.dataset.pubTab); return; }
+                        if (e.target.closest('[data-sw-ffhelp]')) { e.preventDefault(); ffHelp(); return; } // 🎬 🎧 installer FFmpeg (vidéos et sons avec leurs infos cachées)
                         const f = e.target.closest('[data-pub-forget]'); if (!f) return; e.preventDefault();
                         try { await post('website_publish_settings', {provider: f.dataset.pubForget, forget: true}); f.remove(); toast('Oublié : il faudra le coller de nouveau pour publier.', 'success'); } catch (err) { toast(err.message, 'error'); }
                     });
@@ -1921,7 +1937,8 @@
                     try {
                         const r = await post('website_publish', body2), res = r.result || r;
                         ['token_netlify', 'token_github', 'pass'].forEach(n => { if (form.elements[n]) form.elements[n].value = ''; });
-                        out.innerHTML = U.notice('ok', res.url ? i18n('Ton site est en ligne ({n} fichiers). Il peut falloir une minute avant qu’il s’affiche.', {n: res.files}) : i18n('Ton site est envoyé ({n} fichiers).', {n: res.files})) + (res.url ? `<p><a class="button small" href="${esc(res.url)}" target="_blank" rel="noopener noreferrer">${i18n('↗ Ouvrir {url}', {url: esc(res.url)})}</a></p>` : '');
+                        const avWarn = res.av_note ? U.notice('warn', i18n(res.av_note)) + (!res.av_ffmpeg && ffHelpOk() ? `<p>${ffHelpButton()}</p>` : '') : ''; // 🎬 🎧 vidéos et sons partis avec leurs infos cachées
+                        out.innerHTML = avWarn + U.notice('ok', res.url ? i18n('Ton site est en ligne ({n} fichiers). Il peut falloir une minute avant qu’il s’affiche.', {n: res.files}) : i18n('Ton site est envoyé ({n} fichiers).', {n: res.files})) + (res.url ? `<p><a class="button small" href="${esc(res.url)}" target="_blank" rel="noopener noreferrer">${i18n('↗ Ouvrir {url}', {url: esc(res.url)})}</a></p>` : '');
                         const cancel = form.querySelector('.modal-actions [data-h-close]'); if (cancel) cancel.textContent = i18n('Fermer');
                         toast('📤 Site publié.', 'success');
                     } catch (e) {

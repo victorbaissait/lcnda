@@ -214,7 +214,7 @@
                 ${ext.tbButton ? ext.tbButton('collage') : ''}</div>
             <span class="spacer"></span>${ext.fullButton ? ext.fullButton('collage') : ''}<button type="button" class="icon-button" data-cl-cmd="close" aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></div>
             <div class="h-cl-body"><div class="h-cl-stage"><canvas data-cl-canvas aria-label="${esc(T('Aperçu du collage : clique une case pour la choisir, glisse pour cadrer la photo'))}"></canvas></div>
-            <form class="h-cl-side" data-cl-form onsubmit="return false">
+            <form class="h-cl-side" data-cl-form data-lc-nosubmit>
                 <div class="h-cl-box"><h4>${esc(T('Modèle'))}</h4><div class="h-cl-tpls" role="radiogroup">${TEMPLATES.map(t => `<button type="button" role="radio" data-cl-tpl="${t.key}"><span aria-hidden="true">${t.icon}</span>${esc(T(t.label))}</button>`).join('')}</div>
                     <div class="h-cl-row" data-cl-gridrow><label>${esc(T('Colonnes'))}<input type="number" name="cols" min="1" max="6"></label><label>${esc(T('Rangées'))}<input type="number" name="rows" min="1" max="6"></label></div>
                     <div data-cl-famrow><button type="button" class="button small secondary" data-cl-cmd="person">👤 ${esc(T('Choisir la personne…'))}</button>

@@ -90,7 +90,7 @@
         X.css(); host.classList.add('h-l24'); const tr = await T.tree(), st = H().startSafe(T, tr), S = sizes();
         if (!st) { host.innerHTML = T.empty(i18n('Il faut au moins un ancêtre disparu dans l’arbre.'), {icon: '🖼'}); return; }
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('L’arbre des ancêtres disparus en fond d’écran, aux dimensions exactes de ton téléphone ou de ton ordinateur : ⤓ Exporter ▾ donne l’image PNG. Sur un téléphone, le haut reste libre pour l’heure.'))}</p>
-            <form class="h-l21-panel h-l21-form h-tr-noprint" data-wt-form onsubmit="return false">
+            <form class="h-l21-panel h-l21-form h-tr-noprint" data-wt-form data-lc-nosubmit>
                 <label>${esc(i18n('Pour'))}<select name="size">${WP.filter(k => S[k]).map(k => `<option value="${k}">${esc(`${i18n(S[k][0])} — ${S[k][1]} × ${S[k][2]}`)}</option>`).join('')}</select></label>
                 <label>${esc(i18n('À partir de'))}<select name="who">${H().personOptions(T, tr.people.filter(H().safe), st.id)}</select></label>
                 <div><span class="pk-lab">${esc(i18n('Le dessin'))}</span>${H().seg('style', [['tree', i18n('Un arbre')], ['fan', i18n('Un éventail')]], 'tree')}</div>
@@ -243,7 +243,7 @@
         const fams = tr.families.filter(f => /^\d{4}-\d\d-\d\d$/.test(f.md || '') && [f.a, f.b].every(id => H().safe(tr.byId.get(id))) && tr.places[f.mplace]?.lat != null).sort((a, b) => a.md.localeCompare(b.md)).slice(0, 12);
         const places = Object.entries(tr.places).filter(([, p]) => p.lat != null && p.lng != null).sort((a, b) => a[1].name.localeCompare(b[1].name, 'fr'));
         m.innerHTML = `<div class="h-l24-card" data-wxm><h3>💍 ${esc(i18n('Mon mariage et ceux des ancêtres'))}</h3><p class="h-l21-note">${esc(i18n('Le temps qu’il faisait le jour des mariages de la famille, d’après les relevés installés. Pour ton mariage, la date et le lieu ne sont gardés nulle part.'))}</p>
-            ${kiosk ? '' : `<form class="h-l24-row h-tr-noprint" data-wxm-form onsubmit="return false"><label>${esc(i18n('Le jour de mon mariage'))}<input type="date" name="d"></label><label>${esc(i18n('Le lieu'))}<select name="pl"><option value="">${esc(i18n('(lieu)'))}</option>${places.map(([id, p]) => `<option value="${id}">${esc(p.name)}</option>`).join('')}</select></label><button type="submit" class="button secondary">${esc(i18n('Comparer'))}</button></form>`}
+            ${kiosk ? '' : `<form class="h-l24-row h-tr-noprint" data-wxm-form data-lc-nosubmit><label>${esc(i18n('Le jour de mon mariage'))}<input type="date" name="d"></label><label>${esc(i18n('Le lieu'))}<select name="pl"><option value="">${esc(i18n('(lieu)'))}</option>${places.map(([id, p]) => `<option value="${id}">${esc(p.name)}</option>`).join('')}</select></label><button type="submit" class="button secondary">${esc(i18n('Comparer'))}</button></form>`}
             <div data-wxm-out></div></div>`;
         const run = async () => {
             const out = m.querySelector('[data-wxm-out]'), f = m.querySelector('[data-wxm-form]'); out.innerHTML = `<p class="h-tr-muted">${esc(i18n('Lecture des relevés…'))}</p>`;

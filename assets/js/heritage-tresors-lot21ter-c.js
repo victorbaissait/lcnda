@@ -142,7 +142,7 @@
     async function renderJob1850(host, T) {
         L().injectCss(); const tr = await T.tree(), M = await L().data('metiers-anciens.json'), E = ext.tresorEpoque, B = ext.L21tb, idx = B && M ? B.tradeIndex(M) : [];
         const D = E?.prixData ? await E.prixData(T, 1850, '').catch(() => null) : null;
-        host.innerHTML = `<form class="h-l21-panel h-l21-form" data-job-form onsubmit="return false"><label>${esc(i18n('Ton métier aujourd’hui'))}<select name="job">${JOBS.map(([k, l]) => `<option value="${k}">${esc(i18n(l))}</option>`).join('')}</select></label></form><div data-job-out></div>`;
+        host.innerHTML = `<form class="h-l21-panel h-l21-form" data-job-form data-lc-nosubmit><label>${esc(i18n('Ton métier aujourd’hui'))}<select name="job">${JOBS.map(([k, l]) => `<option value="${k}">${esc(i18n(l))}</option>`).join('')}</select></label></form><div data-job-out></div>`;
         const out = host.querySelector('[data-job-out]'), form = host.querySelector('[data-job-form]');
         const draw = () => { const j = JOBS.find(x => x[0] === form.elements.job.value) || JOBS[0], ts = j[2].map(k => M?.trades.find(t => t.key === k) || M?.trades.find(t => H().fold(t.name) === k.replace(/-/g, ' '))).filter(Boolean);
             const anc = tr.people.filter(p => H().safe(p) && p.occ && ts.some(t => B?.classify(idx, p.occ)?.key === t.key));

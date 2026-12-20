@@ -219,10 +219,10 @@
         async function compareSign(zoneId) {
             let r; try { r = await api('txaid_signs', {act_id: plug.t.id || 0}); } catch (_) { r = {signs: []}; }
             const signs = r.signs || [];
-            const mine = `<figure class="txh-sig"><img src="${thumb(plug.t.id, zoneId)}" alt="${esc(i18n('Signature de cet acte'))}" onerror="this.replaceWith(document.createTextNode('—'))"><figcaption>${esc(i18n('Cet acte'))}</figcaption></figure>`;
+            const mine = `<figure class="txh-sig"><img src="${thumb(plug.t.id, zoneId)}" alt="${esc(i18n('Signature de cet acte'))}" data-lc-imgfail="dash"><figcaption>${esc(i18n('Cet acte'))}</figcaption></figure>`;
             const d = ext.openDialog?.({eyebrow: i18n('SIGNATURES'), title: `✍️ ${i18n('Comparer deux signatures')}`, closeLabel: i18n('Fermer'),
                 body: `<div class="txh-pair" data-txh-pair>${mine}<figure class="txh-sig" data-txh-other><figcaption>${esc(i18n('Choisis une signature ci-dessous'))}</figcaption></figure></div>
-                    ${signs.length ? `<ul class="txh-signlist">${signs.map((s, i) => `<li><button type="button" class="txh-signpick" data-txh-pick="${i}"><img src="${thumb(s.act_id, s.zone_id)}" alt="" loading="lazy" onerror="this.remove()"><span>${esc([s.text, s.title, s.date, s.place].filter(Boolean).join(' · ') || i18n('Acte {n}', {n: s.act_id}))}</span></button></li>`).join('')}</ul>`
+                    ${signs.length ? `<ul class="txh-signlist">${signs.map((s, i) => `<li><button type="button" class="txh-signpick" data-txh-pick="${i}"><img src="${thumb(s.act_id, s.zone_id)}" alt="" loading="lazy" data-lc-imgfail="remove"><span>${esc([s.text, s.title, s.date, s.place].filter(Boolean).join(' · ') || i18n('Acte {n}', {n: s.act_id}))}</span></button></li>`).join('')}</ul>`
                         : `<p class="ui-hint">${esc(i18n('Aucune autre zone « signature » dans tes actes pour l’instant.'))}</p>`}`});
             d?.addEventListener('click', e => {
                 const p = e.target.closest('[data-txh-pick]'); if (!p) return; const s = signs[Number(p.dataset.txhPick)];

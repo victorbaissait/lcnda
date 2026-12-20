@@ -34,6 +34,7 @@ La table en bas est produite par le crible du test (toutes les clés de `localSt
 - **Les réglages de chaque liste** : `lcnda-sort:…`, `lcnda-view:…`, `lcnda-listbar:…`, `lcnda-ld:…` (tri, Liste | Fiches, filtres, colonnes) —
   même règle des deux côtés (`LIST_KEY` dans `app.js`, `app_setting_key_allowed` dans `lib/settings.php`). La recherche tapée (`q`) n’y part
   pas : elle reste sur cet ordinateur (retirée de ce qui est envoyé, gardée quand la valeur de la base est remise). La page verrouillée les efface aussi.
+- 🚪 L’écran d’ouverture : `genealogie-start-screen` (aussi un défaut du site). ↕ L’ordre des listes de la colonne de gauche (« Réordonner ») : `genealogie-side-order` (avant `lcnda-side-order`, sur un seul ordinateur ; repris une fois au démarrage). 🌗 Le thème qui suit l’ordinateur est rangé dans `genealogie-design` (`themeMode`, `themeDay`, `themeNight`).
 - Les barres d’actions : `genealogie-barres` (avant `lcnda-barres`, repris une fois au démarrage) ; les dossiers des Trésors : `genealogie-tresors-groups` (avant `lcnda-tresors-groups`).
 - Les autres `lcnda-…` restent sur cet ordinateur (un ensemble « toute l’app » les garde quand même).
 
@@ -188,6 +189,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-dashboard-recent-people` | local | app.js | non | fiches récentes de cette base |
 | `genealogie-dashboard-widget-catalog-hidden` | local | app.js | oui |  |
 | `genealogie-dashboard-widget-catalog-order` | local | app.js | oui |  |
+| `genealogie-dates` | local | app-noms-dates.js | oui | 📅 écriture des dates dans toute l’app (format, façon d’un pays, l’âge) ; suit la base |
 | `genealogie-decor-tree-formats` | local | heritage-vector-tree.js | oui |  |
 | `genealogie-decor-tree-styles` | local | heritage-vector-tree.js | oui |  |
 | `genealogie-design` | local | app-access.js (+12) | oui |  |
@@ -355,6 +357,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-montage-panel` | local | heritage-studio-av.js | oui |  |
 | `genealogie-montage-prefs` | local | heritage-studio-av.js | oui |  |
 | `genealogie-mouvements` | local | heritage-mouvements.js | oui |  |
+| `genealogie-noms` | local | app-noms-dates.js | oui | ✍️ écriture des noms dans toute l’app (ordre, capitales, prénoms, « ép. ») ; suit la base, lu aussi par full_name() (lib/bootstrap.php) |
 | `genealogie-occtree` | local | heritage-metiers-arbre.js | oui |  |
 | `genealogie-oeuvres-prefs` | local | heritage-oeuvres.js | oui |  |
 | `genealogie-online-sheet-side` | local | app.js | oui |  |
@@ -425,6 +428,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-shortcut-widget-presets` | local | heritage-shortcuts.js | oui |  |
 | `genealogie-shortcuts` | local | app.js (+1) | oui |  |
 | `genealogie-side-folders` | local | app-side-folders.js | oui |  |
+| `genealogie-side-order` | local | app-reordonner.js | oui |  |
 | `genealogie-site-defaults-applied` | local | app.js | non | marque « défauts du site déjà appliqués » |
 | `genealogie-site-familial` | local | heritage-comptes-famille.js | oui |  |
 | `genealogie-site-web` | local | heritage-site-web.js | oui |  |
@@ -443,6 +447,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-sources-ouvertes-5-sites` | local | heritage-sources-ouvertes-5.js | oui |  |
 | `genealogie-sources-ouvertes-6-sites` | local | heritage-sources-ouvertes-6.js | oui |  |
 | `genealogie-sources-ouvertes-7-sites` | local | heritage-sources-ouvertes-7.js | oui |  |
+| `genealogie-start-screen` | local | app.js, app-ouverture.js | oui |  |
 | `genealogie-stats-colors` | local | app.js | oui |  |
 | `genealogie-stats-colors-presets` | local | app.js | oui |  |
 | `genealogie-stats-defaults` | local | app.js | oui |  |
@@ -603,6 +608,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `lcnda-designs-ui-v2` | local | app-designs.js | non | copie des designs au choix pour index.php : refaite à partir de « genealogie-designs » |
 | `lcnda-faces-job` | local | heritage-faces.js | non | tâche en cours |
 | `lcnda-faces-speed` | local | heritage-faces.js | oui |  |
+| `lcnda-famille-lecture-ici` | local | app-famille.js | non | 👓 confort de lecture de la page de la famille : propre à l’appareil d’un proche |
 | `lcnda-family-share` | local | heritage-partage.js | oui |  |
 | `lcnda-find` | local | app.js | oui |  |
 | `lcnda-find-current` | local | app.js | oui |  |
@@ -672,7 +678,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `lcnda-sheet-edit-tab` | local | app-sections.js | oui |  |
 | `lcnda-sheet-sections-open` | local | app-sections.js | oui |  |
 | `lcnda-sheet-tab` | local | app-sections.js | oui |  |
-| `lcnda-side-order` | local | app-reordonner.js | oui |  |
+| `lcnda-side-order` | local | app.js (ancien nom, repris en `genealogie-side-order`), heritage-studio.js | oui |  |
 | `lcnda-side-panel-height` | local | app.js | oui |  |
 | `lcnda-side-panel-orientation` | local | app.js | oui |  |
 | `lcnda-side-panel-width` | local | app.js | oui |  |

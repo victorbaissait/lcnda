@@ -1,13 +1,15 @@
 /* LCNDA — ⠿ « Réordonner » partout : en bas de chaque colonne de gauche qui montre une liste (Graphiques, Carte, Personnes,
  * Enquêtes, Fiches, Chronologie, ADN…), le même bouton que dans Listes et Réglages : ranger, cacher, montrer.
  * Les onglets qui ont déjà leur propre « Réordonner » (Listes, Réglages, Recherche, Tableau de bord, Trésors, Graphiques) le gardent.
- * Retenu sur cet ordinateur, par onglet : localStorage['lcnda-side-order'] = {module: {order: [clés], hidden: [clés]}}.
+ * Par onglet : localStorage['genealogie-side-order'] = {module: {order: [clés], hidden: [clés]}} ; suit la base (app_settings), comme les
+ * autres réglages d'ordre, donc la sauvegarde et un autre ordinateur. L'ancien nom « lcnda-side-order » (sur un seul ordinateur) est repris
+ * une fois au démarrage (app.js, SETTING_RENAMES) ; le lire rend encore la valeur du nouveau.
  * Seul l'affichage change (ordre des boutons, boutons cachés) : chaque outil garde ses propres réglages.
  */
 (() => {
     'use strict';
     const A = () => window.LCNDA_APP;
-    const KEY = 'lcnda-side-order';
+    const KEY = 'genealogie-side-order';
     const ITEM = '.side-menu-item';
     const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } };
     const write = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) { A()?.toast?.('Enregistrement impossible : la place du navigateur est pleine ?', 'error'); } };

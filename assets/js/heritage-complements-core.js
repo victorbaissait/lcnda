@@ -91,16 +91,18 @@
     }
 
     /* ═════ la somme et le .zip (mêmes calculs dans la page du téléphone) ═════ */
-    const FNV_SRC = "function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000000'+h.toString(16)).slice(-8);}";
-    const ZIP_SRC = "var CRC=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();"
-        + "function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}"
-        + "function zip(files){var parts=[],dir=[],off=0,d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&65535,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&65535;"
-        + "function u16(a,v){a.push(v&255,(v>>>8)&255);}function u32(a,v){a.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255);}"
-        + "files.forEach(function(f){var name=[],i;for(i=0;i<f.name.length;i++)name.push(f.name.charCodeAt(i)&127);var c=crc32(f.data),h=[];u32(h,0x04034b50);u16(h,20);u16(h,0);u16(h,0);u16(h,dt);u16(h,dd);u32(h,c);u32(h,f.data.length);u32(h,f.data.length);u16(h,name.length);u16(h,0);"
-        + "var hd=new Uint8Array(h.concat(name));parts.push(hd,f.data);var e=[];u32(e,0x02014b50);u16(e,20);u16(e,20);u16(e,0);u16(e,0);u16(e,dt);u16(e,dd);u32(e,c);u32(e,f.data.length);u32(e,f.data.length);u16(e,name.length);u16(e,0);u16(e,0);u16(e,0);u16(e,0);u32(e,0);u32(e,off);dir.push(new Uint8Array(e.concat(name)));off+=hd.length+f.data.length;});"
-        + "var size=0;dir.forEach(function(x){size+=x.length;});var end=[];u32(end,0x06054b50);u16(end,0);u16(end,0);u16(end,files.length);u16(end,files.length);u32(end,size);u32(end,off);u16(end,0);return parts.concat(dir,[new Uint8Array(end)]);}";
-    // eslint-disable-next-line no-new-func
-    const lib = new Function(`${FNV_SRC}${ZIP_SRC}return {fnv:fnv,crc32:crc32,zip:zip};`)();
+    // (écrits ici en vrai code, pas dans une chaîne lue par new Function : la page n'accepte pas eval, lib/csp.php ; le texte mis dans la
+    //  page du téléphone est relu sur ces fonctions mêmes, Function.prototype.toString)
+    const lib = (function () {
+        function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000000'+h.toString(16)).slice(-8);}
+        var makeCrc = function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;};
+        var CRC = makeCrc();
+        function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+        function zip(files){var parts=[],dir=[],off=0,d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&65535,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&65535;function u16(a,v){a.push(v&255,(v>>>8)&255);}function u32(a,v){a.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255);}files.forEach(function(f){var name=[],i;for(i=0;i<f.name.length;i++)name.push(f.name.charCodeAt(i)&127);var c=crc32(f.data),h=[];u32(h,0x04034b50);u16(h,20);u16(h,0);u16(h,0);u16(h,dt);u16(h,dd);u32(h,c);u32(h,f.data.length);u32(h,f.data.length);u16(h,name.length);u16(h,0);var hd=new Uint8Array(h.concat(name));parts.push(hd,f.data);var e=[];u32(e,0x02014b50);u16(e,20);u16(e,20);u16(e,0);u16(e,0);u16(e,dt);u16(e,dd);u32(e,c);u32(e,f.data.length);u32(e,f.data.length);u16(e,name.length);u16(e,0);u16(e,0);u16(e,0);u16(e,0);u32(e,0);u32(e,off);dir.push(new Uint8Array(e.concat(name)));off+=hd.length+f.data.length;});var size=0;dir.forEach(function(x){size+=x.length;});var end=[];u32(end,0x06054b50);u16(end,0);u16(end,0);u16(end,files.length);u16(end,files.length);u32(end,size);u32(end,off);u16(end,0);return parts.concat(dir,[new Uint8Array(end)]);}
+        return {fnv: fnv, crc32: crc32, zip: zip, makeCrc: makeCrc};
+    })();
+    const FNV_SRC = lib.fnv.toString();
+    const ZIP_SRC = `var CRC=(${lib.makeCrc.toString()})();${lib.crc32.toString()}${lib.zip.toString()}`;
 
     /* ═════ 📱 la page à emporter ═════ */
     const PAGE_CSS = `:root{color-scheme:light dark;--ink:#1d1d1f;--paper:#f7f6f2;--card:#fff;--line:#d3cfc6;--muted:#5f5b55;--blue:#0a5bd8;--ok:#1f7a3a;--warn:#8a5a00;--soft:#e8f0ff}

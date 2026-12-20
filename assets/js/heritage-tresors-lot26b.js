@@ -33,7 +33,7 @@
         if (!root) { host.innerHTML = T.empty(i18n('Il faut au moins un ancêtre disparu dans l’arbre.'), {icon: '⏳'}); return; }
         const pref = X.pref('vies-de'), PRESETS = [1500, 1610, 1715, 1789, 1870, 1914];
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Combien de vies, mises bout à bout, te séparent d’une date ? On remonte de parent en parent, avec les vraies dates de l’arbre, jusqu’au premier ancêtre qui était en vie cette année-là.'))}</p>
-            <form class="h-l26-row h-l21-panel h-tr-noprint" data-lv-form onsubmit="return false"><label>${esc(i18n('L’année'))}<input type="number" name="y" min="1000" max="${yearNow()}" value="${esc(pref.y || 1789)}" style="width:6em"></label>
+            <form class="h-l26-row h-l21-panel h-tr-noprint" data-lv-form data-lc-nosubmit><label>${esc(i18n('L’année'))}<input type="number" name="y" min="1000" max="${yearNow()}" value="${esc(pref.y || 1789)}" style="width:6em"></label>
             <div class="h-l21-seg" role="group">${PRESETS.map(y => `<button type="button" data-lv-y="${y}" aria-pressed="false">${y}</button>`).join('')}</div></form><div data-lv-out></div><div data-lv-table></div>`;
         const form = host.querySelector('[data-lv-form]'), out = host.querySelector('[data-lv-out]');
         const draw = () => { const y = Math.max(1000, Math.min(yearNow(), Number(form.elements.y.value) || 1789)); X.setPref('vies-de', {y}); const ch = X.livesTo(tr, root, y);

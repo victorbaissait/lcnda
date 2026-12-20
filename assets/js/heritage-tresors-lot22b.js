@@ -68,7 +68,7 @@
         const people = [...new Set(all.map(r => r.p))];
         const pr = X().pref('atlas-ecoles');
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Où chacun est allé à l’école, d’après le bloc « 🎓 Diplômes et formation » des fiches et les événements Formation et Diplôme : sur une carte, puis dans le temps.'))}</p>
-            <form class="h-l21-panel h-l21-form h-tr-noprint" data-sc-form onsubmit="return false"><label>${esc(i18n('Qui'))}<select name="who"><option value="">${esc(i18n('Toute la famille'))}</option>${H().personOptions(T, people, pr.who)}</select></label>
+            <form class="h-l21-panel h-l21-form h-tr-noprint" data-sc-form data-lc-nosubmit><label>${esc(i18n('Qui'))}<select name="who"><option value="">${esc(i18n('Toute la famille'))}</option>${H().personOptions(T, people, pr.who)}</select></label>
                 <div><span class="pk-lab">${esc(i18n('Quoi'))}</span>${H().seg('kind', [['all', i18n('Tout')], ['school_step', i18n('🏫 Les écoles')], ['diploma', i18n('🎓 Les diplômes')]], pr.kind || 'all')}</div></form><div data-sc-out></div>`;
         const form = host.querySelector('[data-sc-form]'), out = host.querySelector('[data-sc-out]');
         const pick = () => { const who = Number(form.elements.who.value) || 0, k = H().segVal(form, 'kind') || 'all'; X().setPref('atlas-ecoles', {who, kind: k}); return all.filter(r => (!who || r.pid === who) && (k === 'all' || r.kind === k)); };

@@ -202,7 +202,7 @@
         if (!host.isConnected && !host.dataset.pmDetached) return false;
         if (!r?.ok) { if (r?.offline) { host.innerHTML = `<p class="cplus-off">📴 ${esc(T('Pas de connexion à Internet : les films s’afficheront quand tu seras connecté.'))}</p>`; return true; } host.innerHTML = ''; return false; }
         if (!r.items?.length) { host.innerHTML = ''; return false; }
-        const card = (it, i) => `<figure class="cplus-img pm-film" data-pm-film="${i}"><button type="button" class="pm-film-play" data-pm-play="${i}" title="${esc(T('Regarder'))}">${it.thumb ? `<img loading="lazy" alt="" src="${esc(it.thumb)}" onerror="this.remove()">` : ''}<span>▶</span></button>
+        const card = (it, i) => `<figure class="cplus-img pm-film" data-pm-film="${i}"><button type="button" class="pm-film-play" data-pm-play="${i}" title="${esc(T('Regarder'))}">${it.thumb ? `<img loading="lazy" alt="" src="${esc(it.thumb)}" data-lc-imgfail="remove">` : ''}<span>▶</span></button>
             <figcaption><b>${esc(it.year)}</b><span class="cplus-img-t">${esc(it.title)}</span><small>${esc(it.licence)}${it.by ? ` · ${esc(it.by)}` : ''}</small><small>${link(it.page, it.src === 'commons' ? T('Wikimedia Commons ↗') : T('Internet Archive ↗'))}</small></figcaption></figure>`;
         host.innerHTML = `<p>${esc(T('{n} films libres où paraît {p} (jusqu’en 1970).', {n: r.items.length, p: r.name}))}</p><div class="cplus-strip pm-films">${r.items.map(card).join('')}</div>
             <p class="cplus-src pm-src">${esc(T('Source :'))} ${r.sources.map(s => link(s.url, s.mention)).join(' · ')} — ${esc(T('seulement les films du domaine public ou sous licence libre ; la licence est écrite sous chacun.'))}${r.cached ? ` · <small>${esc(T('gardé sur l’ordinateur'))}</small>` : ''}${r.stale ? ` · <small class="cplus-stale">${esc(T('hors ligne : réponse gardée'))}</small>` : ''}</p>`;
@@ -230,7 +230,7 @@
         if (!pl.insee) return false;
         const MO = await data('monuments'); const rows = monumentsOf(MO, pl.insee); if (!rows.length) return false;
         const lille = id => (MO.lille_url && id ? MO.lille_url.replace('$1', encodeURIComponent(id)) : '');
-        const fig = m => `<figure class="cplus-img pm-mon">${m.img && !offline() ? `<a href="${esc(COMMONS(m.img))}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(m.name || T('Monument aux morts'))}" src="${esc(FILEPATH(m.img, 320))}" onerror="this.closest('figure').classList.add('is-noimg')"></a>` : ''}
+        const fig = m => `<figure class="cplus-img pm-mon">${m.img && !offline() ? `<a href="${esc(COMMONS(m.img))}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(m.name || T('Monument aux morts'))}" src="${esc(FILEPATH(m.img, 320))}" data-lc-imgfail="fig-class:is-noimg"></a>` : ''}
             <figcaption><b>${esc(m.name || T('Monument aux morts de {p}', {p: pl.name}))}</b>${m.year ? `<span>${esc(T('élevé en {y}', {y: m.year}))}</span>` : ''}${m.creators.length ? `<span>${esc(T('par {c}', {c: m.creators.join(', ')}))}</span>` : ''}
             <small>${srcLink(WD(m.q), T('↗ Wikidata'))}${lille(m.lille) ? ` · ${link(lille(m.lille), T('base de Lille ↗'))}` : ''}${m.img ? ` · ${esc(T('photo : Wikimedia Commons'))}` : ''}</small></figcaption></figure>`;
         const m0 = rows[0];
@@ -362,7 +362,7 @@
             const cand = [L.birthPlace, ...L.places].filter(x => x?.insee).filter((x, i, a) => a.findIndex(y => y.insee === x.insee) === i);
             const hit = cand.map(pl => ({pl, m: monumentsOf(MO, pl.insee)[0]})).find(x => x.m); if (!hit) return '';
             return row('🪦', T('Mort pendant la guerre : son nom est peut-être gravé sur le monument aux morts de {p}{y}.', {p: `<b>${esc(hit.pl.name)}</b>`, y: hit.m.year ? ` (${esc(T('élevé en {y}', {y: hit.m.year}))})` : ''}), T('Wikidata (CC0)'), WD(hit.m.q),
-                hit.m.img && !offline() ? `<a href="${esc(COMMONS(hit.m.img))}" target="_blank" rel="noopener noreferrer"><img class="pm-thumb" loading="lazy" alt="" src="${esc(FILEPATH(hit.m.img, 240))}" onerror="this.remove()"></a>` : '');
+                hit.m.img && !offline() ? `<a href="${esc(COMMONS(hit.m.img))}" target="_blank" rel="noopener noreferrer"><img class="pm-thumb" loading="lazy" alt="" src="${esc(FILEPATH(hit.m.img, 240))}" data-lc-imgfail="remove"></a>` : '');
         });
         await safe(async () => { // 🎓
             if (!L.birth || L.birth > 1960) return '';

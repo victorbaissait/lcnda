@@ -130,7 +130,7 @@
         css(); host.classList.add('h-l22'); const tr = await T.tree(), L31 = ext.L31; // 🧠 lot 31 : le mode « voix » (les sons du 🎧 mur des voix, ext.L31.voices)
         let voices = null; const loadVoices = async () => { if (!voices) voices = L31 ? await L31.voices(T, tr) : []; return voices; };
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le memory existait déjà à l’écran (🎲 Jeux) : ici, une partie rapide avec les ancêtres disparus, et les cartes à imprimer et découper (le dos aussi).'))}</p>
-            <form class="h-l21-panel h-l23-form h-tr-noprint" data-mem-form onsubmit="return false"><label>${esc(i18n('Nombre de paires'))}<input type="number" name="n" min="3" max="12" value="6" style="width:5em"></label>
+            <form class="h-l21-panel h-l23-form h-tr-noprint" data-mem-form data-lc-nosubmit><label>${esc(i18n('Nombre de paires'))}<input type="number" name="n" min="3" max="12" value="6" style="width:5em"></label>
                 <div><span class="pk-lab">${esc(i18n('Les paires'))}</span>${H().seg('kind', [['nom', i18n('Portrait et nom')], ['double', i18n('Deux fois le portrait')], ['annee', i18n('Portrait et année de naissance')], ...(L31 ? [['voix', i18n('La voix et le portrait')]] : [])], opt.kind || 'nom')}</div>
                 ${X.colorSlot('back', i18n('Le dos des cartes'), '#1f4e9a')}<input type="hidden" name="seed" value="${Date.now() % 100000}"></form>
             <p data-mem-score aria-live="polite"></p><div class="h-l23-mem" data-mem-grid></div>`;
@@ -236,7 +236,7 @@
         if (!people.length) { host.innerHTML = T.empty(i18n('Il faut un ancêtre disparu avec une date de naissance.'), {icon: '📆'}); return; }
         const pr = X.pref('annee-vie'), st = H().startSafe(T, tr), def = tr.byId.get(Number(pr.who)) && H().safe(tr.byId.get(Number(pr.who))) ? tr.byId.get(Number(pr.who)) : (st && st.by ? st : people[0]);
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le récit d’une année, tiré seulement des faits datés des fiches : son âge, ce qui arrive à ses proches, mois après mois. Seulement des personnes disparues.'))}</p>
-            <form class="h-l21-panel h-l23-form h-tr-noprint" data-yr-form onsubmit="return false"><label>${esc(i18n('Qui'))}<select name="who">${H().personOptions(T, people, def.id)}</select></label><label>${esc(i18n('L’année'))}<select name="year"></select></label></form><div class="h-l23-story" data-yr-out></div>`;
+            <form class="h-l21-panel h-l23-form h-tr-noprint" data-yr-form data-lc-nosubmit><label>${esc(i18n('Qui'))}<select name="who">${H().personOptions(T, people, def.id)}</select></label><label>${esc(i18n('L’année'))}<select name="year"></select></label></form><div class="h-l23-story" data-yr-out></div>`;
         const form = host.querySelector('[data-yr-form]'), out = host.querySelector('[data-yr-out]'); let text = '';
         const years = p => { const end = p.dy || Math.min(new Date().getFullYear(), p.by + 100), l = []; for (let y = p.by; y <= end; y++) { const n = X.yearFacts(T, tr, p, y).length; if (n) l.push([y, n]); } return l; };
         const fillYears = keep => { const p = tr.byId.get(Number(form.elements.who.value)) || def, l = years(p), best = l.slice().sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
@@ -276,7 +276,7 @@
         const heads = X.lineage(T, tr, 8).map(x => x.p).filter(p => p.by).sort((a, b) => a.by - b.by);
         const pr = X.pref('plan-table'), sample = [i18n('Camille ; branche Jean'), i18n('Hugo ; branche Jean'), i18n('Lina ; branche Louise'), i18n('Noé ; branche Louise'), i18n('Rose ; branche Paul'), i18n('Malo ; branche Paul')].join('\n');
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le plan de table par branche existait déjà dans la Cousinade (Jour J). Ici, on mélange les branches pour que les cousins fassent connaissance, et chaque table porte le nom d’un ancêtre disparu. Les invités sont tapés ici, gardés sur cet ordinateur seulement, jamais lus dans les fiches.'))}</p>
-            <form class="h-l21-panel h-l23-form h-tr-noprint" data-pt-form onsubmit="return false">
+            <form class="h-l21-panel h-l23-form h-tr-noprint" data-pt-form data-lc-nosubmit>
                 ${ro ? `<p class="h-l21-note">${esc(i18n('En consultation : seulement les noms des tables.'))}</p>` : `<label style="flex:1 1 260px">${esc(i18n('Les invités (un par ligne : prénom ; branche)'))}<textarea name="guests" rows="7" maxlength="9000">${esc(pr.guests ?? sample)}</textarea></label>`}
                 <label>${esc(i18n('Places par table'))}<select name="size">${[6, 8, 10, 12].map(n => `<option ${n === (Number(pr.size) || 8) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
                 <div><span class="pk-lab">${esc(i18n('Les branches'))}</span>${H().seg('mix', [['1', i18n('Mélangées')], ['0', i18n('Ensemble')]], pr.mix ?? '1')}</div>

@@ -2,22 +2,22 @@
 :root { --fam-bg: #f4f5f7; --fam-paper: #fff; --fam-ink: #111; --fam-muted: #555; --fam-line: #d9dde4; --fam-blue: #055dff; --fam-blue-bg: #eef4ff; --fam-red: #c62828; --fam-yel-bg: #fff8d6; --fam-yel-ink: #7a5d00; --fam-green: #1a7f37; }
 @media (prefers-color-scheme: dark) { :root { --fam-bg: #121417; --fam-paper: #1c1f24; --fam-ink: #eceef2; --fam-muted: #b4b9c3; --fam-line: #3a3f48; --fam-blue: #5b93ff; --fam-blue-bg: #18233a; --fam-red: #ff6b6b; --fam-yel-bg: #2c2612; --fam-yel-ink: #f0d276; --fam-green: #4cc070; } }
 * { box-sizing: border-box; }
-.fam-body { margin: 0; background: var(--fam-bg); color: var(--fam-ink); font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.fam-body { margin: 0; background: var(--fam-bg); color: var(--fam-ink); font: 1rem/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .fam { max-width: 980px; margin: 0 auto; padding: 12px 16px 80px; }
 .fam-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0 12px; border-bottom: 2px solid var(--fam-ink); margin-bottom: 16px; }
-.fam-brand { color: inherit; text-decoration: none; font-size: 18px; }
+.fam-brand { color: inherit; text-decoration: none; font-size: 1.125rem; }
 .fam-search { display: flex; gap: 6px; flex: 1 1 260px; min-width: 0; }
 .fam-search input { flex: 1; min-width: 0; }
-.fam-me { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; }
+.fam-me { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: .875rem; }
 .fam-who { color: var(--fam-muted); }
 .fam-card { background: var(--fam-paper); border: 2px solid var(--fam-ink); padding: 16px 18px; margin: 0 0 16px; max-width: 100%; overflow-wrap: anywhere; }
-.fam-card h1 { font-size: 24px; margin: 0 0 4px; }
-.fam-card h2 { font-size: 17px; margin: 20px 0 8px; }
-.fam-card h3 { font-size: 16px; margin: 0 0 8px; }
+.fam-card h1 { font-size: 1.5rem; margin: 0 0 4px; }
+.fam-card h2 { font-size: 1.0625rem; margin: 20px 0 8px; }
+.fam-card h3 { font-size: 1rem; margin: 0 0 8px; }
 .fam-lead, .fam-muted, .fam-years, .fam-sum { color: var(--fam-muted); }
 .fam-years { margin: 0 0 12px; }
 .fam-form { display: grid; gap: 10px; max-width: 520px; }
-.fam-form label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.fam-form label { display: grid; gap: 4px; font-weight: 600; font-size: .875rem; }
 input, textarea, select, button { font: inherit; color: inherit; }
 input, textarea, select { width: 100%; padding: 9px 10px; border: 1.5px solid var(--fam-line); background: var(--fam-paper); border-radius: 4px; min-height: 44px; }
 textarea { min-height: 70px; }
@@ -28,8 +28,8 @@ button { cursor: pointer; }
 .fam-link { background: none; border: 0; color: var(--fam-blue); text-decoration: underline; padding: 6px 2px; min-height: 36px; }
 .fam-msg { color: var(--fam-red); min-height: 1.2em; margin: 0; }
 .fam-err { color: var(--fam-red); }
-.fam-hint { background: var(--fam-blue-bg); padding: 8px 10px; font-size: 14px; margin: 8px 0; }
-.fam-warn { background: var(--fam-yel-bg); color: var(--fam-yel-ink); padding: 8px 10px; font-size: 14px; }
+.fam-hint { background: var(--fam-blue-bg); padding: 8px 10px; font-size: .875rem; margin: 8px 0; }
+.fam-warn { background: var(--fam-yel-bg); color: var(--fam-yel-ink); padding: 8px 10px; font-size: .875rem; }
 .fam-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; margin: 8px 0; }
 .fam-person .fam-actions { justify-content: flex-start; }
 .fam-facts { width: 100%; border-collapse: collapse; margin: 8px 0; }
@@ -42,7 +42,7 @@ button { cursor: pointer; }
 .fam-choices button { border: 1.5px solid var(--fam-ink); background: var(--fam-paper); padding: 8px 12px; border-radius: 999px; min-height: 40px; }
 .fam-choices button.is-on { background: var(--fam-ink); color: var(--fam-paper); }
 .fam-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.fam-k { display: inline-block; min-width: 88px; color: var(--fam-muted); font-size: 14px; }
+.fam-k { display: inline-block; min-width: 88px; color: var(--fam-muted); font-size: .875rem; }
 .fam-couple { padding: 6px 0; border-bottom: 1px solid var(--fam-line); }
 .fam-chip { display: inline-block; margin: 2px 4px 2px 0; padding: 3px 8px; border: 1.5px solid var(--fam-line); border-radius: 999px; color: inherit; text-decoration: none; }
 a.fam-chip:hover { border-color: var(--fam-blue); }
@@ -50,7 +50,7 @@ a.fam-chip:hover { border-color: var(--fam-blue); }
 .fam-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .fam-photos figure { margin: 0; }
 .fam-photos img { width: 100%; height: 140px; object-fit: cover; border: 1px solid var(--fam-line); background: var(--fam-bg); }
-.fam-photos figcaption { font-size: 13px; color: var(--fam-muted); }
+.fam-photos figcaption { font-size: .8125rem; color: var(--fam-muted); }
 .fam-note { background: var(--fam-bg); padding: 8px 10px; border-left: 3px solid var(--fam-line); white-space: normal; }
 .fam-results, .fam-mine, .fam-ev { list-style: none; padding: 0; margin: 0; }
 .fam-results li, .fam-ev li { padding: 4px 0; }
@@ -72,14 +72,32 @@ a.fam-chip:hover { border-color: var(--fam-blue); }
 
 /* 📊 Listes partagées depuis l'ordinateur (lib/donnees_plus.php) */
 .fam-list { margin: 0 0 18px; }
-.fam-list h2 { font-size: 17px; margin: 0 0 4px; }
+.fam-list h2 { font-size: 1.0625rem; margin: 0 0 4px; }
 .fam-tw { max-width: 100%; overflow-x: auto; }
-.fam-tw table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.fam-tw table { border-collapse: collapse; width: 100%; font-size: .875rem; }
 .fam-tw th, .fam-tw td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--fam-line); vertical-align: top; }
 
 /* 📥 Ce qu'on m'a partagé : 🧺 paniers reçus (lib/partages_famille.php) */
-.fam-shared h2 { font-size: 18px; margin: 18px 0 8px; }
-.fam-list h3 { font-size: 16px; margin: 0 0 4px; }
+.fam-shared h2 { font-size: 1.125rem; margin: 18px 0 8px; }
+.fam-list h3 { font-size: 1rem; margin: 0 0 4px; }
 .fam-bitems { margin: 6px 0 8px; padding-left: 20px; }
 .fam-bitems li { margin: 0 0 4px; }
 .fam-new { background: var(--fam-yel-bg); color: var(--fam-yel-ink); padding: 0 6px; border-radius: 3px; font-weight: 600; }
+
+/* 👓 Confort de lecture (maquette docs/design/reglages-noms-dates-theme.html, 5) : A− / A+ (100 à 200 %) et ◐ Contraste (blanc sur noir,
+   titres en jaune). Chaque proche choisit pour lui-même, retenu sur son appareil (app-famille.js, lcnda-famille-lecture-ici).
+   Les tailles de texte sont en rem : elles suivent toutes la taille choisie ; rien ne dépasse à 390 px, même à 200 %. */
+html.fam-fs-120 { font-size: 120%; } html.fam-fs-140 { font-size: 140%; } html.fam-fs-160 { font-size: 160%; } html.fam-fs-180 { font-size: 180%; } html.fam-fs-200 { font-size: 200%; }
+.fam-body { overflow-x: clip; }
+.fam-card, .fam-top, .fam-page { min-width: 0; overflow-wrap: anywhere; }
+.fam-read { max-width: 980px; margin: 0 auto; padding: 8px 16px 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.fam-read button { min-width: 44px; min-height: 44px; padding: 4px 10px; border: 2px solid var(--fam-ink); background: var(--fam-paper); color: var(--fam-ink); font-weight: 800; border-radius: 0; box-shadow: 3px 3px 0 rgba(5, 93, 255, .28); }
+.fam-read button[aria-pressed="true"] { background: var(--fam-blue); border-color: var(--fam-blue); color: #fff; }
+.fam-read button[aria-disabled="true"] { opacity: .45; cursor: default; }
+html.fam-hc { --fam-bg: #000; --fam-paper: #000; --fam-ink: #fff; --fam-muted: #fff; --fam-line: #fff; --fam-blue: #7fd4ff; --fam-blue-bg: #000; --fam-red: #ff8b7e; --fam-yel-bg: #000; --fam-yel-ink: #ffe14d; --fam-green: #8df0a8; color-scheme: dark; }
+html.fam-hc .fam-card h1, html.fam-hc .fam-card h2, html.fam-hc .fam-card h3, html.fam-hc .fam-brand b, html.fam-hc .fam-list h2, html.fam-hc .fam-shared h2 { color: #ffe14d; }
+html.fam-hc .fam-button { background: #ffe14d; color: #000; }
+html.fam-hc .fam-read button[aria-pressed="true"] { background: #ffe14d; border-color: #ffe14d; color: #000; }
+html.fam-hc .fam-hint, html.fam-hc .fam-warn, html.fam-hc .fam-note { border: 1.5px solid #fff; }
+html.fam-hc a, html.fam-hc .fam-link { color: #7fd4ff; }
+html.fam-hc .fam-chip.is-living, html.fam-hc .fam-lead, html.fam-hc .fam-muted, html.fam-hc .fam-years, html.fam-hc .fam-sum, html.fam-hc .fam-who { color: #fff; }

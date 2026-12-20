@@ -106,7 +106,7 @@
                 ${ext.tbButton ? ext.tbButton('gif') : ''}</div>
             <span class="spacer"></span><button type="button" class="icon-button" data-gif-cmd="close" aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></div>
             <div class="h-gif-body"><div><div class="h-gif-prev" data-gif-prev></div><p class="muted small" data-gif-info></p></div>
-            <form class="h-gif-side" data-gif-form onsubmit="return false">
+            <form class="h-gif-side" data-gif-form data-lc-nosubmit>
                 <div class="h-gif-box"><h4>${esc(T('Les photos'))}</h4><ol class="h-gif-list" data-gif-list></ol><button type="button" class="button small secondary" data-gif-cmd="add">＋ ${esc(T('Ajouter des photos…'))}</button></div>
                 <div class="h-gif-box"><h4>${esc(T('Animation'))}</h4>
                     <label>${esc(T('Durée de chaque photo'))} <output data-gif-durv></output><input type="range" name="dur" min="0.1" max="4" step="0.1"></label>

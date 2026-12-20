@@ -32,7 +32,7 @@
             if (!info) return; const N = info.count; n = Math.max(1, Math.min(N, n));
             $('[data-aii-n]').value = String(n); $('[data-aii-lab]').textContent = info.labels[n - 1] && info.labels[n - 1] !== String(n) ? `« ${info.labels[n - 1]} »` : '';
             const around = []; for (let k = Math.max(1, n - 3); k <= Math.min(N, n + 3); k++) around.push(k);
-            $('[data-aii-thumbs]').innerHTML = around.map(k => `<button type="button" class="aii-th${k === n ? ' is-on' : ''}" data-aii-pick="${k}" aria-pressed="${k === n}" title="${esc(i18n('Vue {n}', {n: k}))}"><img src="${esc(thumbUrl(info.url, k))}" alt="" loading="lazy" onerror="this.remove()"><small>${k}</small></button>`).join('');
+            $('[data-aii-thumbs]').innerHTML = around.map(k => `<button type="button" class="aii-th${k === n ? ' is-on' : ''}" data-aii-pick="${k}" aria-pressed="${k === n}" title="${esc(i18n('Vue {n}', {n: k}))}"><img src="${esc(thumbUrl(info.url, k))}" alt="" loading="lazy" data-lc-imgfail="remove"><small>${k}</small></button>`).join('');
         };
         const look = async () => {
             const u = $('[data-aii-url]').value.trim(); if (!u) return;
