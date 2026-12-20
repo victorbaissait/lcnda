@@ -22,6 +22,7 @@
  * Essais : tests/test-blocs-personne-plus.js */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.personBlocks = ext.personBlocks || {};
@@ -153,7 +154,7 @@
     /* ═════════ les champs « 🤖 Calculé par l'app » ═════════ */
     const UI = () => window.LCNDA_UI || {};
     const yearOf = v => { const m = String(v ?? '').match(/\b(1[0-9]{3}|20[0-9]{2})\b/); return m ? Number(m[1]) : null; };
-    const pname = p => [p?.first_name, String(p?.last_name || '').toLocaleUpperCase('fr-FR')].filter(Boolean).join(' ') || p?.owner_name || '';
+    const pname = p => ndName(p || {}, [p?.first_name, String(p?.last_name || '').toLocaleUpperCase('fr-FR')].filter(Boolean).join(' '), {caps: true}) || p?.owner_name || '';
     const personBtn = (id, label) => id ? `<button type="button" class="link-button bpp-plink" data-bpp-person="${Number(id)}">${esc(label)}</button>` : esc(label);
     const evYear = e => Number(e.year) || yearOf(e.date_text) || null;
     const empty = t => `<p class="bpp-none muted">${esc(t)}</p>`;

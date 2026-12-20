@@ -61,7 +61,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
     $related = family_book_person_set($allowed);
     $byId = [];
     foreach ($allowed as $p) { $byId[(int) $p['id']] = $p; }
-    $life = static fn(array $p) => (($p['birth_date'] ?? '') ?: ($p['birth_year'] ?? '') ?: '?') . ' – ' . (($p['living_status'] ?? '') === 'living' ? '' : ((($p['death_date'] ?? '') ?: ($p['death_year'] ?? '')) ?: '?'));
+    $life = static fn(array $p) => (display_date($p['birth_date'] ?? '') ?: ($p['birth_year'] ?? '') ?: '?') . ' – ' . (($p['living_status'] ?? '') === 'living' ? '' : (((display_date($p['death_date'] ?? '')) ?: ($p['death_year'] ?? '')) ?: '?'));
     $numberLabel = static function (int $id) use ($numbers): string {
         $parts = [];
         if (!empty($numbers[$id]['sosa'])) $parts[] = 'Sosa ' . implode(', ', $numbers[$id]['sosa']);
@@ -92,7 +92,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
         foreach ($pdo->query("SELECT ml.entity_id AS person_id,m.id,m.title,m.filename,m.thumbnail FROM media_links ml JOIN media m ON m.id=ml.media_id
             WHERE ml.entity_type='person' AND COALESCE(m.media_type,'image')='image' ORDER BY ml.position,m.id") as $m) {
             $pid = (int) $m['person_id'];
-            if (isset($visible[$pid]) && count($photosBy[$pid] ?? []) < $o['photos']) { $photosBy[$pid][] = ['id' => (int) $m['id'], 'file' => ($m['thumbnail'] ?? '') ?: (string) $m['filename'], 'full' => (string) $m['filename'], 'title' => ($m['title'] ?? '') ?: (string) $m['filename']]; }
+            if (isset($visible[$pid]) && count($photosBy[$pid] ?? []) < $o['photos']) { $photosBy[$pid][] = ['id' => (int) $m['id'], 'file' => ($m['thumbnail'] ?? '') ?: (string) $m['filename'], 'full' => (string) $m['filename'], 'title' => ($m['title'] ?? '') ?: (string) $m['filename'], 'alt' => function_exists('website_media_alt') && !(function_exists('app_settings_viewer_is_guest') && app_settings_viewer_is_guest()) ? website_media_alt($pdo, (int) $m['id'], '') : '']; } // ♿ alt : la description écrite pour les lecteurs d'écran
         }
     }
     $notesBy = [];
@@ -119,12 +119,12 @@ function family_book_model(PDO $pdo, array $o, array $q): array
         $persons[] = [
             'id' => $id, 'name' => full_name($p) ?: 'Personne sans nom', 'number' => $numberLabel($id), 'life' => $life($p),
             'first_name' => (string) ($p['first_name'] ?? ''), 'last_name' => (string) ($p['last_name'] ?? ''), 'gender' => (string) ($p['gender'] ?? 'unknown'),
-            'birth' => (string) (($p['birth_date'] ?? '') ?: ($p['birth_year'] ?? '')), 'death' => (string) (($p['death_date'] ?? '') ?: ($p['death_year'] ?? '')),
+            'birth' => (string) (display_date($p['birth_date'] ?? '') ?: ($p['birth_year'] ?? '')), 'death' => (string) (display_date($p['death_date'] ?? '') ?: ($p['death_year'] ?? '')),
             'status' => family_book_life_label($p['living_status'] ?? 'unknown'), 'group' => (string) ($p['surname_group'] ?? ''),
             'portrait' => (string) ($p['portrait'] ?? ''),
             'bio' => automatic_biography($p, $evs, $parents, $partners, $children),
             'parents' => array_map(static fn($x) => full_name($x), $parents), 'partners' => array_map(static fn($x) => full_name($x), $partners), 'children' => array_map(static fn($x) => full_name($x), $children),
-            'events' => array_map(static fn($e) => ['date' => (string) (($e['date_text'] ?? '') ?: ($e['year'] ?? '')), 'type' => (string) ($e['type_label'] ?? 'Événement'), 'place' => trim(implode(', ', array_filter([$e['place_name'] ?? '', $e['country'] ?? ''])))], array_slice($evs, 0, $o['events'] ?: 0)),
+            'events' => array_map(static fn($e) => ['date' => (string) (display_date($e['date_text'] ?? '', (string) ($e['date_calendar'] ?? '')) ?: ($e['year'] ?? '')), 'type' => (string) ($e['type_label'] ?? 'Événement'), 'place' => trim(implode(', ', array_filter([$e['place_name'] ?? '', $e['country'] ?? ''])))], array_slice($evs, 0, $o['events'] ?: 0)),
             'photos' => $photosBy[$id] ?? [], 'notes' => $notesBy[$id] ?? [],
             'occupation' => trim((string) ($p['occupation'] ?? '')), 'birth_place' => $placeOf(['BIRT', 'CHR', 'BAPM']), 'death_place' => $placeOf(['DEAT', 'BURI']),
             'sosa' => (string) ($numbers[$id]['sosa'][0] ?? ''), 'portrait_id' => (int) ($p['portrait_media_id'] ?? 0), 'portrait_full' => $portraitFull,
@@ -146,7 +146,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
             $seen[(int) $e['id']] = true;
             $who = ($e['scope'] ?? '') === 'family' ? implode(' et ', array_map('full_name', array_values(array_filter([$byId[(int) ($e['partner1_id'] ?? 0)] ?? null, $byId[(int) ($e['partner2_id'] ?? 0)] ?? null])))) : full_name($p);
             $place = trim(implode(', ', array_filter([$e['place_name'] ?? '', $e['country'] ?? ''])));
-            $chrono[] = ['y' => (int) ($e['year'] ?? 0) ?: 9999, 'date' => (string) ((($e['date_text'] ?? '') ?: ($e['year'] ?? '')) ?: '?'), 'type' => (string) ($e['type_label'] ?? 'Événement'), 'who' => $who, 'place' => $place];
+            $chrono[] = ['y' => (int) ($e['year'] ?? 0) ?: 9999, 'date' => (string) ((display_date($e['date_text'] ?? '', (string) ($e['date_calendar'] ?? '')) ?: ($e['year'] ?? '')) ?: '?'), 'type' => (string) ($e['type_label'] ?? 'Événement'), 'who' => $who, 'place' => $place];
             if (($e['place_name'] ?? '') !== '') {
                 $k = (string) $e['place_name'] . (($e['county'] ?? '') ? ' (' . $e['county'] . ')' : '');
                 $places[$k] ??= ['place' => $k, 'events' => 0, 'from' => null, 'to' => null, 'people' => []];
@@ -283,7 +283,7 @@ function family_book_html(array $m, array $o, string $mode = 'html'): string
                         if ($part === 'events' && $p['events']) { $out .= '<div class="box"><h3>Repères chronologiques</h3><table>' . implode('', array_map(static fn($x) => '<tr><td class="d">' . $e($x['date']) . '</td><td><strong>' . $e($x['type']) . '</strong>' . ($x['place'] !== '' ? ' — ' . $e($x['place']) : '') . '</td></tr>', $p['events'])) . '</table></div>'; }
                         if ($part === 'photos' && $p['photos']) {
                             $figs = '';
-                            foreach ($p['photos'] as $ph) { $src = $img($ph['file']); if ($src !== '') { $figs .= '<figure><img src="' . $e($src) . '" alt=""><figcaption>' . $e($ph['title']) . '</figcaption></figure>'; } }
+                            foreach ($p['photos'] as $ph) { $src = $img($ph['file']); if ($src !== '') { $figs .= '<figure><img src="' . $e($src) . '" alt="' . $e($ph['alt'] ?? '') . '"><figcaption>' . $e($ph['title']) . '</figcaption></figure>'; } }
                             if ($figs !== '') { $out .= '<div class="box"><h3>Photos</h3><div class="photos">' . $figs . '</div></div>'; }
                         }
                         if ($part === 'notes' && $p['notes']) { $out .= '<div class="box"><h3>Notes</h3>' . implode('', array_map(static fn($n) => ($n['title'] !== '' ? '<p><strong>' . $e($n['title']) . '</strong></p>' : '') . '<div class="bio">' . $e($n['body']) . '</div>', $p['notes'])) . '</div>'; }
@@ -383,7 +383,7 @@ function family_book_epub(array $m, array $o): string
                     if ($part === 'bio' && $p['bio'] !== '') $body .= '<div class="box"><p>' . nl2br($x($p['bio']), true) . '</p></div>';
                     if ($part === 'family') $body .= '<table><tr><td>Parents</td><td>' . $x(implode(' · ', $p['parents']) ?: '—') . '</td></tr><tr><td>Conjoint(s)</td><td>' . $x(implode(' · ', $p['partners']) ?: '—') . '</td></tr><tr><td>Enfant(s)</td><td>' . $x(implode(' · ', $p['children']) ?: '—') . '</td></tr></table>';
                     if ($part === 'events' && $p['events']) $body .= '<h3>Repères</h3><table>' . implode('', array_map(static fn($ev) => '<tr><td>' . $x($ev['date']) . '</td><td>' . $x($ev['type']) . ($ev['place'] !== '' ? ' — ' . $x($ev['place']) : '') . '</td></tr>', $p['events'])) . '</table>';
-                    if ($part === 'photos') foreach ($p['photos'] as $ph) { if ($im = $addImg($ph['full'] ?: $ph['file'])) $body .= '<p><img src="' . $im . '" alt=""/><br/><small>' . $x($ph['title']) . '</small></p>'; }
+                    if ($part === 'photos') foreach ($p['photos'] as $ph) { if ($im = $addImg($ph['full'] ?: $ph['file'])) $body .= '<p><img src="' . $im . '" alt="' . $x($ph['alt'] ?? '') . '"/><br/><small>' . $x($ph['title']) . '</small></p>'; }
                     if ($part === 'notes') foreach ($p['notes'] as $nt) { $body .= '<div class="box">' . ($nt['title'] !== '' ? '<p><strong>' . $x($nt['title']) . '</strong></p>' : '') . '<p>' . nl2br($x($nt['body']), true) . '</p></div>'; }
                 }
                 $chapters[] = ['f' => 'c' . (++$n) . '.xhtml', 't' => $p['name'], 'b' => $body];

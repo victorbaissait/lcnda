@@ -13,6 +13,7 @@
  */
 (function () {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
@@ -267,7 +268,7 @@
             if (b.type === 'divider') { head(b.title); continue; }
             if (b.type === 'text' && b.text) { head(b.title); body(plainMd(b.text)); }
             else if (b.type === 'quote' && b.text) { body(`« ${b.text} »${b.source ? ` — ${b.source}` : ''}`, 46, 'italic'); }
-            else if (b.type === 'people') { const ps = (b.ids || []).map(i => c.people?.[i]).filter(ok); if (ps.length) { head(b.title); body(ps.map(p => [p.name || [p.first_name, p.last_name].filter(Boolean).join(' '), p.years || ''].filter(Boolean).join(' ')).join(' · ')); } }
+            else if (b.type === 'people') { const ps = (b.ids || []).map(i => c.people?.[i]).filter(ok); if (ps.length) { head(b.title); body(ps.map(p => [p.name || ndName(p, [p.first_name, p.last_name].filter(Boolean).join(' ')), p.years || ''].filter(Boolean).join(' ')).join(' · ')); } }
             else if (b.type === 'dates' && (b.rows || []).length) { head(b.title); body(b.rows.map(r => `${r.date} — ${r.text}`).join('\n')); }
         }
         return cv;

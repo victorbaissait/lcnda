@@ -71,6 +71,11 @@ contextBridge.exposeInMainWorld('lcnda', {
     detect: (again) => ipcRenderer.invoke('lcnda:ffmpeg', again === true ? 'again' : 'detect', null, {}),
     toMp4: (data, o) => ipcRenderer.invoke('lcnda:ffmpeg', 'mp4', data instanceof Uint8Array ? data : new Uint8Array(data || []), o && typeof o === 'object' ? { ext: String(o.ext || '').slice(0, 8), height: Number(o.height) || 0, quality: Number(o.quality) || 5, akbps: Number(o.akbps) || 0, start: Number(o.start) || 0, end: Number(o.end) || 0, fps: Number(o.fps) || 0 } : {}),
   },
+  /** 🎨 Couleurs de l'icône (electron/app-icon.js) : trois couleurs « #rrggbb », rien d'autre ; les couleurs de départ remettent l'icône
+   *  d'origine. setColors({bg, box, line}) → {ok, reset?} | {ok: false, error}. */
+  appIcon: {
+    setColors: (c) => ipcRenderer.invoke('lcnda:app-icon', c && typeof c === 'object' ? { bg: String(c.bg || '').slice(0, 7), box: String(c.box || '').slice(0, 7), line: String(c.line || '').slice(0, 7) } : {}),
+  },
   /** 🖧 Plusieurs ordinateurs (electron/lan-gate.js) : la porte du wifi de cet ordinateur. */
   reseau: {
     status: () => ipcRenderer.invoke('lcnda:reseau', 'status', {}),

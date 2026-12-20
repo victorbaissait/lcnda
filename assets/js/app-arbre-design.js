@@ -46,6 +46,7 @@
  */
 (() => {
     'use strict';
+    const ndDate = (t, cal) => (globalThis.LCNDA_NOMS_DATES?.formatDate && t ? globalThis.LCNDA_NOMS_DATES.formatDate(t, {calendar: cal || ''}) : (t ?? '')); // 📅 Noms et dates : sans réglage (en français), la date comme tapée
     const W = window;
     const ext = W.LCNDA_EXT = W.LCNDA_EXT || {};
     const t = (s, v) => (W.LCNDA_I18N ? W.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 docs/I18N.md
@@ -380,7 +381,7 @@
     function fmtDate(text, year, f) {
         const s = String(text || '').trim() || (year ? String(year) : '');
         if (!s) return '';
-        if (f === 'asis') return s;
+        if (f === 'asis') return ndDate(s); // « comme tapée » : suit Réglages → « Noms et dates » (sans réglage : comme tapée)
         const p = parseDate(s);
         if (f === 'year' || !p) return f === 'year' ? (yearOf(s, year) || s) : s;
         if (!p.m) return String(p.y);
@@ -416,7 +417,7 @@
             case 'sosa': return c.sosa ? (a === 'word' ? t('Sosa {n}', {n: c.sosa}) : a === 'sym' ? `n° ${c.sosa}` : String(c.sosa)) : '';
             case 'years': {
                 const living = p.living_status === 'living';
-                if (f.date === 'asis') { const b = String(p.birth_date || p.birth_year || '').trim(), dd = String(p.death_date || '').trim() || (living ? t('aujourd’hui') : String(p.death_year || '').trim()); return b || dd ? `${b || '?'} — ${dd || '?'}` : ''; }
+                if (f.date === 'asis') { const b = String(ndDate(p.birth_date) || p.birth_year || '').trim(), dd = String(ndDate(p.death_date) || '').trim() || (living ? t('aujourd’hui') : String(p.death_year || '').trim()); return b || dd ? `${b || '?'} — ${dd || '?'}` : ''; }
                 const b = fmtDate(p.birth_date, p.birth_year, f.date), dd = fmtDate(p.death_date, p.death_year, f.date);
                 return b || dd ? `${b || '?'}–${dd || (living ? '' : '?')}` : '';
             }

@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const UIL = () => (window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? window.LCNDA_I18N.locale() : 'fr-FR'); // 🌐 nombres selon la langue
     const A = () => window.LCNDA_APP;
@@ -1946,7 +1947,7 @@
                 onSubmit: async form => { chosen = Number(form.elements.av_tpl?.value) || 0;
                     if (!chosen) return window.LCNDA_UI.fail(form.elements.av_tpl, 'Choisis une personne.');
                     const f = Object.fromEntries(new FormData(form)), dur = Number(f.dur) || 5, trType = f.tr || 'cross', btn = form.querySelector('[type=submit]'); btn.textContent = 'Préparation…';
-                    const nm = x => [x?.first_name, x?.last_name].filter(Boolean).join(' ') || x?.name || '';
+                    const nm = x => ndName(x || {}, [x?.first_name, x?.last_name].filter(Boolean).join(' ')) || x?.name || '';
                     const isPic = m => (m.media_type || 'image') === 'image' && /\.(jpe?g|png|webp|gif)$/i.test(m.filename || '');
                     const yr = v => { const m = String(v || '').match(/(1[5-9]\d\d|20\d\d)/); return m ? Number(m[1]) : null; };
                     const evText = e => [e?.date_text || e?.year, e?.place_name || e?.place].filter(Boolean).join(', ');

@@ -20,6 +20,7 @@
  * 109 génération et côté (🔢 Numéro Sosa / d'Aboville). 🔒 En consultation : jamais un vivant ni une fiche confidentielle nommés. */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const F = window.LCNDA_FIELDS; if (!F) return;
     const {esc, T, obj, arr, nf, parseDate, dateText, durationText} = F;
     const A = () => window.LCNDA_APP || {};
@@ -34,7 +35,7 @@
     function extend(type, over) { const old = F.get(type); if (!old || old.cpe) return; const d = {}; Object.keys(old).forEach(k => { d[k] = old[k]; }); F.register(Object.assign(d, over(old), {cpe: true})); }
     const isDead = p => !!p && (p.living_status === 'deceased' || !!p.death_year || !!p.death_date);
     const hiddenP = p => ro() && (!isDead(p) || Number(p?.is_private)); // 🔒 consultation : ni vivant ni fiche confidentielle
-    const pname = p => [p?.first_name, p?.last_name].filter(Boolean).join(' ').trim() || T('Sans nom');
+    const pname = p => ndName(p || {}, [p?.first_name, p?.last_name].filter(Boolean).join(' ').trim()) || T('Sans nom');
 
     if (!document.getElementById('h-fxe-css')) {
         const st = document.createElement('style'); st.id = 'h-fxe-css';

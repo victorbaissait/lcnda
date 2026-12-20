@@ -18,6 +18,7 @@
  * 🔒 Consultation : jamais un vivant ni une fiche confidentielle nommés (calculs vides pour eux). */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const F = window.LCNDA_FIELDS; if (!F) return;
     const {esc, T, obj, arr, parseDate, fold} = F;
     const ext = () => window.LCNDA_EXT || {};
@@ -30,7 +31,7 @@
     const nf1 = (n, d = 1) => Number(n).toLocaleString(document.documentElement.lang || 'fr-FR', {maximumFractionDigits: d});
     const isDead = p => !!p && (p.living_status === 'deceased' || !!p.death_year || !!p.death_date);
     const hiddenP = p => ro() && (!isDead(p) || Number(p?.is_private)); // 🔒 consultation : ni vivant ni fiche confidentielle
-    const pname = p => [p?.first_name, p?.last_name].filter(Boolean).join(' ').trim() || p?.person_name || T('Sans nom');
+    const pname = p => ndName(p || {}, [p?.first_name, p?.last_name].filter(Boolean).join(' ').trim()) || p?.person_name || T('Sans nom');
     const none = t => `<p class="bpp-none muted">${esc(T(t))}</p>`;
     const by = p => num(p?.birth_year) || num(parseDate(p?.birth_date)?.y);
     const dy = p => num(p?.death_year) || num(parseDate(p?.death_date)?.y);
@@ -381,7 +382,7 @@
     const lineage = {};
     function quartersHtml(L, rootId) {
         const P = obj(L.people), live = p => !p || p.living_status === 'living' || (!num(p.death_year) && p.living_status !== 'deceased');
-        const nm = id => { const p = P[id]; if (!p) return '?'; if (ro() && live(p)) return T('Personne vivante'); const yrs = [p.birth_year, p.death_year].some(Boolean) ? ` (${p.birth_year || '?'}–${p.death_year || ''})` : ''; return `${[p.first_name, p.last_name].filter(Boolean).join(' ')}${yrs}`; };
+        const nm = id => { const p = P[id]; if (!p) return '?'; if (ro() && live(p)) return T('Personne vivante'); const yrs = [p.birth_year, p.death_year].some(Boolean) ? ` (${p.birth_year || '?'}–${p.death_year || ''})` : ''; return `${ndName(p, [p.first_name, p.last_name].filter(Boolean).join(' '))}${yrs}`; };
         const box = (id, root) => `<span class="h-fxf-p${root ? ' is-root' : ''}">${id ? (ro() && live(P[id]) ? esc(nm(id)) : `<button type="button" class="link-button" data-fxf-open="${id}">${esc(nm(id))}</button>`) : '<span class="muted">?</span>'}</span>`;
         const two = n => { const p = arr(n?.parents).slice(0, 2); while (p.length < 2) p.push({id: 0}); return p; };
         const g2 = two(L.ascendants), g3 = g2.flatMap(two), g4 = g3.flatMap(two);

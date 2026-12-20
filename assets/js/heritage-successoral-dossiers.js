@@ -18,6 +18,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI, P = () => window.LCNDA_PICKER || window.LCNDA_APP, S = () => window.LCNDA_SUCC_CORE;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const k of ['dashboard', 'dashboardConfig']) ext[k] = ext[k] || {};
@@ -448,7 +449,7 @@
     /* ── fiche ⋯ → « ⚖️ Dossiers… » ── */
     ext.personMoreItems.push(detail => {
         const p = detail?.person; if (!p?.id || p.kind === 'animal' || !active()) return null;
-        return {key: 'succ-dossiers', icon: '⚖️', label: i18n('Dossiers…'), run: () => personCasesDialog(Number(p.id), [p.first_name, String(p.last_name || '').toLocaleUpperCase('fr')].filter(Boolean).join(' '))};
+        return {key: 'succ-dossiers', icon: '⚖️', label: i18n('Dossiers…'), run: () => personCasesDialog(Number(p.id), ndName(p, [p.first_name, String(p.last_name || '').toLocaleUpperCase('fr')].filter(Boolean).join(' '), {caps: true}))};
     });
     async function personCasesDialog(pid, name) {
         let r; try { r = await get('person_cases', {person_id: pid}); } catch (e) { return toast(e.message, 'error'); }

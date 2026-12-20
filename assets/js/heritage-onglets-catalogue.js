@@ -383,7 +383,7 @@
     function paintHome0(ws) {
         const music = store.of('release').length > 0, works = store.of('work'), main = homeMain();
         const a = (artists || []).find(x => x.id === store.pid), v = homeView();
-        const seg = `<div class="ong-wsview segmented" role="tablist" aria-label="${esc(T('Montrer le catalogue'))}">${HOME_VIEWS.map(([k, l]) => `<button type="button" class="${v === k ? 'is-active' : ''}" data-ong-homeview="${k}" aria-pressed="${v === k}">${esc(T(l))}</button>`).join('')}</div>`;
+        const seg = `<div class="ong-wsview segmented" role="group" aria-label="${esc(T('Montrer le catalogue'))}">${HOME_VIEWS.map(([k, l]) => `<button type="button" class="${v === k ? 'is-active' : ''}" data-ong-homeview="${k}" aria-pressed="${v === k}">${esc(T(l))}</button>`).join('')}</div>`;
         const body = !main.length && v !== 'stats' ? A().emptyState({icon: '🎨', text: `Le catalogue de ${store.name} est vide pour l’instant`, hint: 'Ajoute ses œuvres, ses disques, ses livres dans son catalogue.', action: ro() ? null : {label: '＋ Ajouter une œuvre', attrs: 'data-empty-click="[data-ong-open-cat]"'}})
             : v === 'wall' ? wallHtml(main) : v === 'stats' ? statsHtml() : v === 'time' ? timeHtml() : v === 'map' ? (ext.catPlus?.mapHtml?.(store, main) || '') : UI().cardsHtml(main.map(it => ({thumb: U().cover(it), name: it.title, open: `data-ong-item="${it.id}"`, lines: [lineOf(it)].filter(Boolean), badges: badgeOf(it) ? [{text: badgeOf(it), kind: 'grey'}] : []})));
         ws.innerHTML = `<section class="page ong-page" data-ong-page="catalogue">

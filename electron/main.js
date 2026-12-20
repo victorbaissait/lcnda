@@ -7,7 +7,7 @@
  *   npm run start:local     données = dossiers data/ et media/ du projet (pour tester avec tes copies)
  *   GENEALOGY_DATA_DIR=… GENEALOGY_MEDIA_DIR=… npm start     dossiers de ton choix
  */
-const { app, BrowserWindow, Menu, Notification, dialog, ipcMain, net, powerMonitor, powerSaveBlocker, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, Notification, dialog, ipcMain, nativeImage, net, powerMonitor, powerSaveBlocker, session, shell } = require('electron');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -18,6 +18,7 @@ const updates = require('./updates'); // 🔄 mises à jour (dernière version p
 const { LanGate } = require('./lan-gate'); // 🖧 plusieurs ordinateurs : la porte du wifi (coupée au départ)
 const importFolder = require('./import-folder'); // 📁 Documents → importer un dossier (sans suivre de lien, rien hors du dossier)
 const ffmpeg = require('./ffmpeg'); // 🔄 Convertir : FFmpeg s'il est déjà installé (jamais livré)
+const appIcon = require('./app-icon'); // 🎨 couleurs de l'icône : redessinée pendant que l'app est ouverte (jamais les fichiers de l'app)
 
 const APP_TITLE = 'Carnet numérique des ancêtres';
 app.setName(APP_TITLE);
@@ -544,6 +545,31 @@ ipcMain.handle('lcnda:open-folder', async (event, dir) => {
   const err = await shell.openPath(d);
   return err ? { ok: false, error: err } : { ok: true };
 });
+// 🎨 Couleurs de l'icône (app-icone-app.js, Réglages → 🎨 Apparence → « Icône de l'app ») : seulement {bg, box, line} en « #rrggbb ».
+// Redessinée ici (electron/app-icon.js) : Dock du Mac (app.dock.setIcon), ou chaque fenêtre (BrowserWindow.setIcon) sous Windows et
+// Linux ; gardée dans config.json (« appIcon ») pour revenir dès l'ouverture suivante. Les couleurs de départ = l'icône d'origine.
+let iconApplier = null;
+function icons() {
+  if (!iconApplier) iconApplier = appIcon.createIconApplier({ app, BrowserWindow, nativeImage, platform: process.platform,
+    defaultIconPath: path.join(__dirname, 'build', 'icon.png'), exists: (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } }, log: appLog });
+  return iconApplier;
+}
+function applyStoredIcon() {
+  const c = appIcon.cleanColors(readConfig(paths().configFile).appIcon);
+  if (c && !appIcon.isDefault(c)) icons().apply(c);
+}
+ipcMain.handle('lcnda:app-icon', (event, colors) => {
+  if (!fromApp(event)) return { ok: false, error: 'Refusé' };
+  const c = appIcon.cleanColors(colors);
+  if (!c) return { ok: false, error: 'Couleurs invalides.' };
+  const r = icons().apply(c);
+  if (r.ok) {
+    const file = paths().configFile, cfg = readConfig(file), had = appIcon.cleanColors(cfg.appIcon);
+    if (appIcon.isDefault(c)) { if ('appIcon' in cfg) { delete cfg.appIcon; writeConfig(file, cfg); } }
+    else if (!had || ['bg', 'box', 'line'].some((k) => had[k] !== c[k])) writeConfig(file, { ...cfg, appIcon: c });
+  }
+  return r;
+});
 // 🔄 Convertir, compresser (app-convertir.js) : FFmpeg déjà installé ? une vidéo en MP4 (arguments fixés dans electron/ffmpeg.js)
 ipcMain.handle('lcnda:ffmpeg', async (event, cmd, data, opts) => {
   if (!fromApp(event)) return { ok: false, error: 'Refusé' };
@@ -829,6 +855,9 @@ async function boot() {
   const lap = {}; // chronomètre du lancement, écrit dans le journal
   buildMenu(p);
   createWindow();
+  // 🎨 les couleurs choisies pour l'icône : tout de suite (Dock, fenêtre), avant même que la page soit là ; chaque nouvelle fenêtre suit
+  app.on('browser-window-created', (_event, w) => icons().applyTo(w));
+  try { applyStoredIcon(); } catch (err) { appLog(`icône de l'app : ${err.message}`); }
   appLog(`lancement de LCNDA ${app.getVersion()} (${process.platform}-${process.arch}${app.runningUnderARM64Translation ? ', Rosetta' : ''}, Electron ${process.versions.electron}${app.isPackaged ? '' : ', développement'}) ; données : ${p.dataDir}`);
 
   const phpPath = findPhp(BUNDLED_PHP);

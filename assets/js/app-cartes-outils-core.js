@@ -23,7 +23,8 @@
         const h = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * Math.sin(dLo / 2) ** 2;
         return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
     }
-    const fmtKm = n => !isF(n) ? '' : n < 10 ? `${NF1.format(n)} km` : `${NF0.format(Math.round(n))} km`;
+    const fmtKmFr = n => !isF(n) ? '' : n < 10 ? `${NF1.format(n)} km` : `${NF0.format(Math.round(n))} km`;
+    const fmtKm = n => (root && root.LCNDA_DIST && isF(n) ? root.LCNDA_DIST.wrap(n, fmtKmFr(n)) : fmtKmFr(n)); // 📏 km, miles ou les deux (app-distances.js)
 
     /* ═════════ Les vitesses d'autrefois (ordres de grandeur, France et Europe de l'Ouest) ═════════ */
     const SOURCES = {

@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const UI = window.LCNDA_UI = window.LCNDA_UI || {};
     const A = () => window.LCNDA_APP || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -145,7 +146,7 @@
         const ini = p.free ? '?' : initialsOf(p, S.letters);
         const cls = `lc-av lc-av-${n} is-${p.free ? 'u' : g}${photo ? ' has-photo' : ''}${S.letters === 'une' ? ' is-one' : ''}`;
         const style = `--av:${n}px${photo ? `;background-image:url('${esc(photo)}')` : ''}${opts.settings ? ';' + styleOf(S) : ''}`;
-        const label = p.free ? '' : String(p.name || p.title || [p.first_name, p.last_name].filter(Boolean).join(' ')).trim();
+        const label = p.free ? '' : String(p.name || p.title || ndName(p, [p.first_name, p.last_name].filter(Boolean).join(' '))).trim();
         const av = `<span class="${cls}" style="${style}" aria-hidden="true"${label ? ` title="${esc(label)}"` : ''}>${photo ? '' : esc(ini)}</span>`;
         let sosa = 0;
         if (S.sosa && n >= 34 && g !== 'a' && !p.free && !opts.noSosa) {

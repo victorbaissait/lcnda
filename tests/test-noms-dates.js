@@ -6,7 +6,9 @@
  *  1. sans navigateur : chaque ordre, capitales, tous les prénoms / prénom usuel, particule ; chaque format de date (long, 12/03/1890,
  *     année seule, US, GB, DE, NL, ISO, Généalogistes) ; les dates incomplètes restent incomplètes, rien d'inventé, autres calendriers
  *     intacts ; l'âge ; le défaut ne change rien (en français : la date comme tapée) ; full_name() côté serveur ; les clés listées partout ;
+ *     partout : nameOr / ndName / ndDate (sans réglage : le texte d'avant), display_date() côté serveur = formatDate(), sélecteur, site web, lignes des listes, masques des invités ;
  *  2. le navigateur (base d'essai tests/prendre-depuis-seed.js) : la fiche et la liste suivent le réglage, le tri ne change pas,
+ *     le sélecteur, le livre de famille, le site web, l'export de la fiche et la carte suivent le réglage (et reviennent à l'identique),
  *     le cadre (aperçu en direct, ↶ Annuler), le trésor garde son propre choix, 390 px clair et sombre sans débordement, aucune erreur JS.
  */
 const assert = require('node:assert/strict');
@@ -120,6 +122,83 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
         assert.match(read('index.php'), /assets\/css\/noms-dates\.css\?v=\d+/);
     });
 
+    await t('partout : nameOr / ndName / ndDate rendent le texte d’avant sans réglage ; les masques « Personne vivante » gagnent toujours', () => {
+        const ls = {}; const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+        Object.defineProperty(globalThis, 'localStorage', {configurable: true, value: {getItem: k => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: k => { delete ls[k]; }}});
+        try {
+            const j = {first_name: 'Jeanne Marie', last_name: 'Mazaud'};
+            assert.equal(N.namesDefault(), true); assert.equal(N.datesDefault(), true);
+            assert.equal(N.nameOr(j, 'Jeanne Marie MAZAUD (écrit à la main)'), 'Jeanne Marie MAZAUD (écrit à la main)', 'sans réglage : la chaîne d’avant, à l’octet près');
+            assert.equal(N.formatDate('2 février 1747'), '2 février 1747');
+            ls['genealogie-noms'] = JSON.stringify({order: 'lf', caps: true, first: 'usual'}); ls['genealogie-dates'] = JSON.stringify({style: 'year'});
+            assert.equal(N.nameOr(j, 'x'), 'MAZAUD Jeanne');
+            assert.equal(N.nameOr({first_name: 'Jean', last_name: 'Lacombe'}, 'x', {caps: true}), 'LACOMBE Jean');
+            assert.equal(N.nameOr({first_name: '', last_name: ''}, 'Personne sans nom'), 'Personne sans nom', 'rien de connu : le texte d’avant');
+            for (const m of ['Personne vivante', 'Fiche confidentielle']) {
+                assert.equal(N.nameOr({first_name: m, last_name: ''}, m), m, `masque intact : ${m}`);
+                assert.equal(N.formatName({first_name: m, last_name: ''}), m, `masque intact (formatName) : ${m}`);
+            }
+            assert.equal(N.formatDate('2 février 1747'), '1747');
+            assert.equal(N.formatDate('22 ventôse an IX'), '22 ventôse an IX');
+        } finally { if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage; }
+        // les petits relais posés dans les modules : sans le module Noms et dates (ou dans Node), le texte d'avant
+        const helper = /const ndName = \(p, legacy, o\) => \(globalThis\.LCNDA_NOMS_DATES\?\.nameOr \? globalThis\.LCNDA_NOMS_DATES\.nameOr\(p, legacy, o\) : legacy\);/;
+        const files = fs.readdirSync(path.join(root, 'assets/js')).filter(f => f.endsWith('.js') && read('assets/js/' + f).includes('const ndName ='));
+        assert.ok(files.length >= 20, `des écrans convertis (${files.length})`);
+        for (const f of files) assert.match(read('assets/js/' + f), helper, f);
+    });
+    await t('serveur : display_date() = formatDate() du navigateur (mêmes réglages, mêmes dates)', () => {
+        const samples = ['12 mars 1890', '1er juillet 1887', '2 février 1747', 'vers 12 mars 1890', 'mars 1890', '1890', 'vers 1890', 'avant 1702', 'entre 1880 et 1885',
+            '12/03/1890', '1890-03-12', '3 JUL 1832', 'March 12, 1890', '31/02/1890', 'de 12 mars 1890 à 1895', '22 ventôse an IX', 'an II', '@#DJULIAN@ 12 MAR 1690', '', 'ABT 1890'];
+        const sets = [{}, {style: 'long'}, {style: 'num'}, {style: 'year'}, {style: 'num', country: 'us'}, {style: 'num', country: 'iso'}, {style: 'num', country: 'gen'}, {style: 'num', country: 'de'}, {style: 'long', country: 'gb'}];
+        const langs = ['fr', 'en', 'de'];
+        const cases = [];
+        for (const s of sets) for (const lang of langs) for (const x of samples) cases.push({s: {...N.D_DEF, ...s}, lang, x, cal: ''});
+        cases.push({s: {...N.D_DEF, style: 'num'}, lang: 'fr', x: '12 mars 1690', cal: 'julian'});
+        const dir = fs.mkdtempSync('/tmp/lcnda-nd-'), inp = path.join(dir, 'in.json'); fs.writeFileSync(inp, JSON.stringify(cases));
+        const php = String.raw`require 'lib/paths.php'; require 'lib/bootstrap.php';
+$o = []; foreach (json_decode(file_get_contents($argv[1]), true) as $c) { $o[] = display_date($c['x'], $c['cal'], $c['s'], $c['lang']); }
+echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
+        const r = spawnSync('php', ['-r', php, inp], {cwd: root, encoding: 'utf8', env: {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_SKIP_REFERENCE: '1'}});
+        if (r.error) { console.log('  (php absent : sauté)'); return; }
+        const out = JSON.parse(r.stdout.trim().split('\n').pop());
+        const diff = cases.map((c, i) => [c, N.formatDate(c.x, {s: c.s, lang: c.lang, calendar: c.cal}), out[i]]).filter(([, a, b]) => a !== b);
+        assert.deepEqual(diff.slice(0, 5), [], `${diff.length} écart(s)`);
+        assert.equal(out[cases.findIndex(c => c.x === '2 février 1747' && c.lang === 'fr')], '2 février 1747', 'défaut : comme tapée');
+    });
+    await t('serveur : sélecteur, site web, lignes des listes suivent le réglage ; sans réglage comme avant ; invités : les masques gagnent', () => {
+        const php = String.raw`require 'lib/paths.php';
+$p0 = new PDO('sqlite:' . DATA_DIR . '/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT . '/data/schema.sql')); $p0 = null;
+require 'lib/bootstrap.php'; $pdo = db();
+require_once 'lib/picker.php'; require_once 'lib/website.php'; require_once 'lib/visibilite.php';
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_private) VALUES(1,'Jeanne Marie','Mazaud','female','deceased',0),(2,'Pierre','Lacombe','male','living',0),(3,'Louise','Durand','female','deceased',1),(4,'Paul \"Popaul\"','Valombre','male','deceased',0)");
+$B = (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='BIRT'")->fetchColumn();
+$pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,year) VALUES('person',1,?,'12 mars 1890',1890),('person',4,?,'vers 1902',1902)")->execute([$B, $B]);
+$titles = fn() => array_map(fn($i) => [$i['title'], $i['meta']], picker_search($pdo, ['kind' => 'person', 'ids' => '1,2,3,4'])['groups'][0]['items'] ?? []);
+$jm = ['first_name' => 'Jeanne Marie', 'middle_name' => '', 'last_name' => 'Mazaud'];
+$rows = fn() => nd_names_rows($pdo, [['n' => 'Paul "Popaul" Valombre', 'id' => 4], ['n' => 'Pierre Lacombe et Paul "Popaul" Valombre', 'a' => 2, 'b' => 4], ['n' => 'Jeanne Marie Mazaud · recensement', 'id' => 1]], ['n' => ['id', 'a', 'b']]);
+$out = ['default' => $titles(), 'web_default' => website_name($jm), 'rows_default' => $rows()];
+name_display_settings(['order' => 'lf', 'caps' => true, 'first' => 'usual']);
+date_display_settings(['style' => 'year', 'country' => '', 'age' => false]);
+$out['set'] = $titles(); $out['web_set'] = website_name($jm); $out['rows_set'] = $rows();
+$pdo->exec("INSERT OR REPLACE INTO app_settings(key,value) VALUES('lcnda-vis-guests','{\"hide\":true}')");
+vis_guests_shadow($pdo);
+$out['guest'] = $titles();
+$out['guest_rows'] = nd_names_rows($pdo, [['n' => 'Personne vivante', 'id' => 2], ['n' => 'Fiche confidentielle', 'id' => 3]], ['n' => 'id']);
+echo json_encode($out, JSON_UNESCAPED_UNICODE);`;
+        const r = spawnSync('php', ['-r', php], {cwd: root, encoding: 'utf8', env: {...process.env, GENEALOGY_DATA_DIR: fs.mkdtempSync('/tmp/lcnda-nd-'), GENEALOGY_SKIP_REFERENCE: '1'}});
+        if (r.error) { console.log('  (php absent : sauté)'); return; }
+        const o = JSON.parse(r.stdout.trim().split('\n').pop());
+        assert.deepEqual(o.default, [['Louise DURAND', ''], ['Pierre LACOMBE', ''], ['Jeanne Marie MAZAUD', '° 12 mars 1890'], ['Paul "Popaul" VALOMBRE', '° vers 1902']], 'sans réglage : comme avant');
+        assert.equal(o.web_default, 'Jeanne Marie MAZAUD');
+        assert.deepEqual(o.rows_default.map(x => x.n), ['Paul "Popaul" Valombre', 'Pierre Lacombe et Paul "Popaul" Valombre', 'Jeanne Marie Mazaud · recensement'], 'sans réglage : les lignes intactes');
+        assert.deepEqual(o.set, [['DURAND Louise', ''], ['LACOMBE Pierre', ''], ['MAZAUD Jeanne', '° 1890'], ['VALOMBRE Popaul', '° vers 1902']]);
+        assert.equal(o.web_set, 'MAZAUD Jeanne');
+        assert.deepEqual(o.rows_set.map(x => x.n), ['VALOMBRE Popaul', 'LACOMBE Pierre et VALOMBRE Popaul', 'MAZAUD Jeanne · recensement']);
+        assert.deepEqual(o.guest.slice(0, 2), [['Fiche confidentielle', ''], ['Personne vivante', '']], 'invités : les masques gagnent');
+        assert.deepEqual(o.guest_rows.map(x => x.n), ['Personne vivante', 'Fiche confidentielle']);
+    });
+
     /* ═════ 2. le navigateur ═════ */
     let S;
     try { S = require('./prendre-depuis-seed.js'); } catch (e) { console.log('— navigateur : base d’essai absente, partie sautée'); finish(); return; }
@@ -159,6 +238,41 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
         await t('le tri des personnes ne suit pas l’ordre d’écriture (personNamePlain)', async () => {
             const r = await p.evaluate(() => { const A = window.LCNDA_APP, x = {first_name: 'Jeanne', last_name: 'Mazaud'}; return [A.personName(x), A.personNamePlain(x)]; });
             assert.deepEqual(r, ['MAZAUD Jeanne', 'Jeanne Mazaud']);
+        });
+        await t('partout : sélecteur, livre de famille, site web, export de la fiche, carte suivent NOM Prénom + année seule ; sans réglage comme avant', async () => {
+            const grab = () => p.evaluate(async () => {
+                const A = window.LCNDA_APP;
+                const pk = await A.api('picker_search', {kind: 'person', ids: '1'});
+                const it = pk.groups?.[0]?.items?.[0] || {};
+                const fb = await (await fetch('api.php?action=export_family_book&format=html')).text();
+                const wr = JSON.stringify(await A.api('website_render', {blocks: JSON.stringify([{kind: 'person', person: 1}])}));
+                const m = window.LCNDA_FICHE_EXPORTS.buildModel(await A.api('person', {id: 1}), {privacy: 'show'});
+                return {title: it.title, meta: it.meta, fb, wr, model: JSON.stringify(m), mname: m.name};
+            });
+            await setN(null, null); await sleep(1600); // (le réglage part dans la base en ~1 s)
+            const d = await grab();
+            assert.equal(d.title, 'Pierre LACOMBE'); assert.match(d.meta, /^° 2 février 1747\b/);
+            assert.match(d.fb, /<h2[^>]*>Pierre LACOMBE</); assert.match(d.fb, /class="d">2 février 1747</);
+            assert.match(d.wr, /Pierre LACOMBE/); assert.match(d.wr, /2 février 1747/);
+            assert.match(d.model, /2 février 1747/);
+            await setN({order: 'lf', caps: true, first: 'usual'}, {style: 'year'}); await sleep(1600);
+            const s = await grab();
+            assert.equal(s.title, 'LACOMBE Pierre', 'sélecteur'); assert.match(s.meta, /^° 1747 /, 'sélecteur : année seule');
+            assert.match(s.fb, /<h2[^>]*>LACOMBE Pierre</, 'livre de famille : le titre de la fiche'); assert.doesNotMatch(s.fb, /<h2[^>]*>Pierre LACOMBE</);
+            assert.doesNotMatch(s.fb, /class="d">2 février 1747</, 'livre de famille : repères en année seule'); assert.match(s.fb, /class="d">1747</); // (la biographie, un récit, garde ses propres phrases)
+            assert.match(s.wr, /LACOMBE Pierre/, 'site web'); assert.doesNotMatch(s.wr, /2 février 1747/, 'site web : année seule');
+            assert.equal(s.mname, 'LACOMBE Pierre', 'export de la fiche');
+            { const m = JSON.parse(s.model); delete m.bio; assert.doesNotMatch(JSON.stringify(m), /2 février 1747/, 'export de la fiche : année seule'); assert.equal(m.events.find(e => e.tag === 'BIRT')?.date, '1747'); }
+            // la carte : l'infobulle d'un lieu
+            await B.go('carte'); await p.waitForSelector('[data-map-group]', {timeout: 20000, state: 'attached'}); await sleep(400);
+            const tip = await p.evaluate(() => { const b = document.querySelector('[data-map-group]'); b.dispatchEvent(new MouseEvent('mouseenter', {bubbles: true})); const tp = document.getElementById('map-tooltip');
+                return tp ? {names: [...tp.querySelectorAll('button em')].map(e => e.textContent), dates: [...tp.querySelectorAll('button span')].map(e => e.textContent)} : null; });
+            assert.ok(tip && tip.names.length, 'infobulle de la carte');
+            assert.ok(tip.names.every(n => /^[A-ZÀ-Ý' -]+ \S+$/.test(n) || /^Personne|^Événement/.test(n)), `carte : NOM Prénom (${tip.names.slice(0, 3).join(' | ')})`);
+            assert.ok(tip.dates.every(x => !/\d{1,2} (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) \d{4}/.test(x)), `carte : année seule (${tip.dates.slice(0, 3).join(' | ')})`);
+            await p.evaluate(() => document.getElementById('map-tooltip')?.remove());
+            await setN(null, null); await sleep(1600);
+            const back = await grab(); assert.equal(back.title, 'Pierre LACOMBE', 'remis au défaut'); assert.equal(back.fb, d.fb, 'livre de famille : identique à l’octet près');
         });
         await t('le cadre : options ✓/✗, aperçu en direct, « ↶ Annuler »', async () => {
             await setN(null, null);

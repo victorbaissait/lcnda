@@ -16,6 +16,7 @@
  * jamais dans la page. Essais : tests/test-champs-plus-b.js */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const F = window.LCNDA_FIELDS; if (!F) return;
     const {esc, T, obj, arr} = F;
     const A = () => window.LCNDA_APP || {};
@@ -65,7 +66,7 @@
     const hidHtml = o => `<span class="h-fx-hid">${o.hid ? '🔒' : '⚠'} ${esc(T(o.n || 'Personne vivante'))}</span>`;
 
     /* ═════════ 15 👫 Couple / famille ═════════ */
-    const meName = d => [d?.person?.first_name, d?.person?.last_name].filter(Boolean).join(' ') || T('Sans nom');
+    const meName = d => ndName(d?.person || {}, [d?.person?.first_name, d?.person?.last_name].filter(Boolean).join(' ')) || T('Sans nom');
     const famOpts = d => arr(d?.families).map(f => [num(f.id), `${meName(d)} ${T('et')} ${f.other_partner_name || '?'}${f.marriage_year ? ` (${f.marriage_year})` : ''}`]);
     async function personFams(id) {
         const cur = A().state?.currentPerson; if (num(cur?.person?.id) === id) return famOpts(cur);

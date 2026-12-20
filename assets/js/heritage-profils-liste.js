@@ -14,6 +14,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART, PF = ART?.PF; if (!ART?.define || !PF) return;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -23,7 +24,8 @@
     const clone = o => JSON.parse(JSON.stringify(o ?? null));
     const toast = (...a) => A()?.toast?.(...a);
     const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-    const nameOf = p => `${p.first_name || ''} ${String(p.last_name || '').toLocaleUpperCase('fr-FR')}`.trim() || 'Sans nom';
+    const nameRaw = p => `${p.first_name || ''} ${String(p.last_name || '').toLocaleUpperCase('fr-FR')}`.trim() || 'Sans nom'; // (pour trier : sans le réglage des noms)
+    const nameOf = p => ndName(p, nameRaw(p), {caps: true}) || 'Sans nom';
     const life = p => (p.birth || p.death ? `${p.birth || '?'}–${p.death || ''}` : '');
     const known = k => ART.profiles[k] || null;
     const groupOf = k => PF.norm ? (PF.norm(ART.profiles[k] || {key: k}).group || 'autre') : (ART.profiles[k]?.group || 'autre');
@@ -78,8 +80,8 @@
                 if (f.locked && !p.is_locked) return false;
                 return true; });
             const s = st.sort;
-            if (s === 'most') l = [...l].sort((a, b) => b.profiles.length - a.profiles.length || a.name.localeCompare(b.name, 'fr'));
-            else if (s === 'items') l = [...l].sort((a, b) => b.items - a.items || a.name.localeCompare(b.name, 'fr'));
+            if (s === 'most') l = [...l].sort((a, b) => b.profiles.length - a.profiles.length || nameRaw(a).localeCompare(nameRaw(b), 'fr'));
+            else if (s === 'items') l = [...l].sort((a, b) => b.items - a.items || nameRaw(a).localeCompare(nameRaw(b), 'fr'));
             else l = UI().sortItems(l, s || 'az', {name: p => `${p.last_name} ${p.first_name}`, date: p => p.updated_at});
             return l;
         }

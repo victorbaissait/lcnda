@@ -1,0 +1,60 @@
+/* LCNDA — 🎨 Couleurs des lignes de la liste Personnes (app-couleurs-lignes.js) et 📏 Unité des distances (app-distances.js).
+ * Maquette validée : docs/design/couleurs-lignes-distances.html. Traits noirs nets, coins carrés, ombre bleue décalée ; clair, sombre ;
+ * rien ne déborde à 390 px. */
+
+/* ── les lignes colorées : une bande à gauche (le texte garde ses couleurs), et le fond teinté au choix (léger) ── */
+.person-list-item[data-lc-rowc], .ui-card[data-lc-rowc], .cd-list .cd-p[data-lc-rowc] { position: relative; }
+.person-list-item[data-lc-rowc]::before, .ui-card[data-lc-rowc]::before, .cd-list .cd-p[data-lc-rowc]::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: var(--lc-rowc); pointer-events: none; }
+table.data-table tr[data-lc-rowc] > td:first-child { box-shadow: inset 7px 0 0 var(--lc-rowc); }
+.person-list-item.lc-rowc-tint, .ui-card.lc-rowc-tint, .cd-list .cd-p.lc-rowc-tint, table.data-table tr.lc-rowc-tint > td {
+    background-image: linear-gradient(color-mix(in srgb, var(--lc-rowc) 13%, transparent), color-mix(in srgb, var(--lc-rowc) 13%, transparent)); }
+:root[data-theme="dark"] :is(.person-list-item, .ui-card, .cd-list .cd-p).lc-rowc-tint, :root[data-theme="dark"] table.data-table tr.lc-rowc-tint > td {
+    background-image: linear-gradient(color-mix(in srgb, var(--lc-rowc) 20%, transparent), color-mix(in srgb, var(--lc-rowc) 20%, transparent)); }
+
+/* ── les deux cadres de réglage ── */
+.cd { min-width: 0; --cd-ok: #11713a; --cd-ko: #a3261b; --cd-sel: var(--blue-soft, #eaf1ff); }
+:root[data-theme="dark"] .cd { --cd-ok: #6fd08c; --cd-ko: #ff8b7e; --cd-sel: #1d2a44; }
+.cd *, .cd *::before, .cd *::after { box-sizing: border-box; min-width: 0; }
+.cd .cd-card { background: var(--white, #fff); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); padding: 12px; }
+.cd .cd-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 720px) { .cd .cd-row { grid-template-columns: minmax(0, 1fr); } }
+.cd .cd-o { display: flex !important; flex-direction: row !important; gap: 8px; align-items: flex-start; padding: 8px; border: 2px solid transparent; border-radius: 0; cursor: pointer; font-weight: 400; overflow-wrap: anywhere; }
+.cd .cd-o:has(input:checked) { border-color: var(--ink); background: var(--cd-sel); }
+.cd .cd-o input, .cd .cd-chk input { margin-top: 3px; width: 18px !important; height: 18px !important; min-height: 0 !important; flex: none; accent-color: var(--blue-bright, #055dff); }
+.cd .cd-pm { display: block; font-size: 13px; margin-top: 2px; font-weight: 400; }
+.cd .cd-y { color: var(--cd-ok); }
+.cd .cd-n { color: var(--cd-ko); }
+.cd .cd-adv { margin-top: 10px; border-top: 1px solid var(--ink); padding-top: 8px; }
+.cd .cd-adv > summary { cursor: pointer; font-weight: 700; min-height: 32px; padding: 4px 0; }
+.cd .cd-chk { display: flex !important; flex-direction: row !important; gap: 8px; align-items: flex-start; margin: 8px 0; font-weight: 400; overflow-wrap: anywhere; }
+.cd .cd-note { font-size: 13px; color: var(--muted, #5a5a5a); margin: 6px 0 0; overflow-wrap: anywhere; }
+.cd .cd-prev { border: 2px solid var(--ink); border-radius: 0; padding: 12px; background: var(--paper, transparent); overflow-wrap: anywhere; }
+.cd .cd-prev .cd-t { font-size: 12px; font-weight: 700; color: var(--muted, #5a5a5a); margin-bottom: 6px; }
+.cd .cd-prev .cd-p { padding: 6px 0; border-bottom: 1px solid var(--line-soft, rgba(127, 127, 127, .35)); }
+.cd .cd-prev .cd-p:last-child { border-bottom: 0; }
+.cd .cd-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.cd :focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 2px; }
+
+/* ── la fenêtre « 🎨 Colorer les lignes » : les règles et l'aperçu ── */
+.cd-dlg .cd-rules { display: grid; gap: 6px; margin: 8px 0; }
+.cd-dlg .cd-rules .order-row.cd-rule { grid-template-columns: 18px 24px auto minmax(0, 1fr) auto; gap: 6px; padding: 6px; font-weight: 400; background: var(--white, #fff); color: var(--ink); }
+.cd-dlg .cd-rule select { min-height: 38px; width: 100%; max-width: 100%; border: 2px solid var(--ink); border-radius: 0; background: var(--white, #fff); color: var(--ink); font: inherit; font-size: 15px; }
+.cd-dlg .cd-rule-acts { display: flex; gap: 2px; }
+.cd-dlg .cd-rule-acts .icon-button { min-width: 34px; min-height: 34px; }
+.cd-dlg .cd-sw { display: inline-flex; align-items: center; }
+/* la ligne devient « .ord-row » (flex, heritage-dnd.js : poignée ⠿, Alt + ↑ / ↓) : le menu prend la place, pas la pastille */
+.cd-dlg .cd-rules .cd-rule.ord-row > .cd-sw { flex: 0 0 auto; }
+.cd-dlg .cd-rules .cd-rule.ord-row > select { flex: 1 1 150px; min-width: 0; width: auto; }
+.cd-dlg .cd-rules .cd-rule.ord-row > .cd-rule-acts { flex: 0 0 auto; margin-left: auto; }
+@media (max-width: 520px) {
+    .cd-dlg .cd-rules .order-row.cd-rule { grid-template-columns: 18px auto minmax(0, 1fr); }
+    .cd-dlg .cd-rules .order-row.cd-rule .order-number { display: none; }
+    .cd-dlg .cd-rule-acts { grid-column: 1 / -1; justify-content: flex-end; }
+    .cd-dlg .cd-rules .cd-rule.ord-row { flex-wrap: wrap !important; row-gap: 6px; }
+}
+.cd-dlg .cd-list { border: 2px solid var(--ink); background: var(--white, #fff); }
+.cd-dlg .cd-list .cd-p { display: flex; gap: 10px; align-items: center; padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--line-soft, rgba(127, 127, 127, .35)); color: var(--ink); overflow-wrap: anywhere; }
+.cd-dlg .cd-list .cd-p:last-child { border-bottom: 0; }
+.cd-dlg .cd-list .cd-p small { color: var(--muted, #5a5a5a); margin-left: auto; white-space: nowrap; }
+.cd-dlg .cd-add { margin-top: 4px; }

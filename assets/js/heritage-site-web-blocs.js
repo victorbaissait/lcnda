@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const PK = () => window.LCNDA_PICKER || A();
@@ -38,6 +39,9 @@
             }, onSubmit: () => {}});
     });
     const mediaSrc = m => `media/${encodeURIComponent(m.filename || m.file || '')}`;
+    // ♿ la description écrite pour les lecteurs d'écran (fenêtre du média, app-access.js), sinon l'intitulé
+    const mediaOwnAlt = m => String(window.LCNDA_EXT?.access?.mediaAlt?.(m?.id) || '');
+    const mediaAltOf = m => mediaOwnAlt(m) || m?.title || '';
     const pickImages = async (multiple, title) => { const r = await PK().openMediaPicker?.({types: ['image'], multiple, title, okLabel: multiple ? 'Utiliser ces images' : 'Utiliser cette image'}); if (!r) return null; return (Array.isArray(r) ? r : [r]).filter(m => m && (m.filename || m.file)); };
     /** une vidéo ou un son de tes médias (le choix permet aussi d'importer un fichier de l'ordinateur : 📁 Importer…) */
     const pickMedia = async (type, title) => { const r = await PK().openMediaPicker?.({types: [type], multiple: false, title}); const m = Array.isArray(r) ? r[0] : r; return m && (m.filename || m.file) ? m : null; };
@@ -203,18 +207,18 @@ a { color: var(--lc-principale); }
         {key: 'contact', group: 'page', icon: '✉', label: 'Contact', hint: 'Un bouton pour écrire un courriel', html: () => section('Contact', '    <h2>Nous écrire</h2>\n    <p>Une question, une photo, un souvenir à partager ?</p>\n    <p><a class="bouton" href="mailto:prenom.nom@exemple.fr">✉ Écrire un message</a></p>', 'section contact')},
         {key: 'footer', group: 'page', icon: '🔚', label: 'Pied de page', hint: 'En bas de chaque page', html: ctx => `<footer class="site-pied" data-lc-name="Pied de page">\n  <div class="conteneur">\n    <p>© ${year} ${esc(ctx.title || 'Mon site')} — fait avec LCNDA</p>\n  </div>\n</footer>`},
         {key: 'image', group: 'img', icon: '🖼', label: 'Image', hint: 'Une image de tes médias', ask: async () => { const l = await pickImages(false, 'L’image du site'); return l?.[0] ? {m: l[0]} : null; },
-            html: (ctx, o) => section('Image', `    <figure class="image" data-lc-name="Image">\n      <img src="${esc(mediaSrc(o.m))}" alt="${esc(o.m.title || '')}">\n      <figcaption>${esc(o.m.title || '')}</figcaption>\n    </figure>`)},
+            html: (ctx, o) => section('Image', `    <figure class="image" data-lc-name="Image">\n      <img src="${esc(mediaSrc(o.m))}" alt="${esc(mediaAltOf(o.m))}">\n      <figcaption>${esc(o.m.title || '')}</figcaption>\n    </figure>`)},
         {key: 'gallery', group: 'img', icon: '🗂', label: 'Galerie', hint: 'Plusieurs images en vignettes', ask: async () => { const l = await pickImages(true, 'Les images de la galerie'); return l?.length ? {list: l} : null; },
-            html: (ctx, o) => section('Galerie', `    <h2>Photos</h2>\n    <div class="galerie" data-lc-name="Galerie">\n${o.list.map(m => `      <figure>\n        <img src="${esc(mediaSrc(m))}" alt="${esc(m.title || '')}" loading="lazy">\n        <figcaption>${esc(m.title || '')}</figcaption>\n      </figure>`).join('\n')}\n    </div>`)},
+            html: (ctx, o) => section('Galerie', `    <h2>Photos</h2>\n    <div class="galerie" data-lc-name="Galerie">\n${o.list.map(m => `      <figure>\n        <img src="${esc(mediaSrc(m))}" alt="${esc(mediaAltOf(m))}" loading="lazy">\n        <figcaption>${esc(m.title || '')}</figcaption>\n      </figure>`).join('\n')}\n    </div>`)},
         {key: 'slides', group: 'img', icon: '🎞️', label: 'Diaporama', hint: 'Des images qui défilent (‹ ›) ; sans script, elles glissent au doigt', ask: async () => { const l = await pickImages(true, 'Les images du diaporama'); return l?.length ? {list: l} : null; },
-            html: (ctx, o) => section('Diaporama', `    <div class="lc-diaporama" data-lc-name="Diaporama" data-precedent="${esc(i18n('Image précédente'))}" data-suivant="${esc(i18n('Image suivante'))}">\n      <div class="lc-diapo-piste">\n${o.list.map(m => `        <figure class="lc-diapo">\n          <img src="${esc(mediaSrc(m))}" alt="${esc(m.title || '')}" loading="lazy">\n          <figcaption>${esc(m.title || '')}</figcaption>\n        </figure>`).join('\n')}\n      </div>\n    </div>`)},
+            html: (ctx, o) => section('Diaporama', `    <div class="lc-diaporama" data-lc-name="Diaporama" data-precedent="${esc(i18n('Image précédente'))}" data-suivant="${esc(i18n('Image suivante'))}">\n      <div class="lc-diapo-piste">\n${o.list.map(m => `        <figure class="lc-diapo">\n          <img src="${esc(mediaSrc(m))}" alt="${esc(mediaAltOf(m))}" loading="lazy">\n          <figcaption>${esc(m.title || '')}</figcaption>\n        </figure>`).join('\n')}\n      </div>\n    </div>`)},
         {key: 'video', group: 'media', icon: '🎬', label: 'Vidéo', hint: 'Une vidéo de tes médias (ou d’un fichier : 📁 Importer…), avec ses boutons lecture et plein écran', ask: async () => { const m = await pickMedia('video', 'La vidéo du site'); return m ? {m} : null; },
-            html: (ctx, o) => section('Vidéo', `    <figure class="lc-video" data-lc-name="Vidéo">\n      <video controls preload="metadata" playsinline src="${esc(mediaSrc(o.m))}" title="${esc(o.m.title || '')}">\n        <a href="${esc(mediaSrc(o.m))}">${esc(i18n('Télécharger la vidéo'))}</a>\n      </video>\n      <figcaption>${esc(o.m.title || '')}</figcaption>\n    </figure>`)},
+            html: (ctx, o) => section('Vidéo', `    <figure class="lc-video" data-lc-name="Vidéo">\n      <video controls preload="metadata" playsinline src="${esc(mediaSrc(o.m))}" title="${esc(o.m.title || '')}"${mediaOwnAlt(o.m) ? ` aria-label="${esc(mediaOwnAlt(o.m))}"` : ''}>\n        <a href="${esc(mediaSrc(o.m))}">${esc(i18n('Télécharger la vidéo'))}</a>\n      </video>\n      <figcaption>${esc(o.m.title || '')}</figcaption>\n    </figure>`)},
         {key: 'audio', group: 'media', icon: '🎧', label: 'Son', hint: 'Un son de tes médias (témoignage, chanson…), et ce qu’on y entend écrit dessous si tu veux', ask: async () => {
                 const m = await pickMedia('audio', 'Le son du site'); if (!m) return null;
                 const tr = await askLong({title: i18n('🎧 Ce qu’on entend (facultatif)'), message: i18n('Écris ou colle la transcription : elle sera sous le son, pour ceux qui ne peuvent pas l’écouter. Laisse vide si tu n’en veux pas.'), value: String(m.transcription || ''), okLabel: i18n('Ajouter le son')});
                 return tr === null ? null : {m, tr}; },
-            html: (ctx, o) => { const tr = o.trHtml || parasOf(o.tr); return section('Son', `    <figure class="lc-son" data-lc-name="Son">\n      <audio controls preload="metadata" src="${esc(mediaSrc(o.m))}" title="${esc(o.m.title || '')}">\n        <a href="${esc(mediaSrc(o.m))}">${esc(i18n('Télécharger le son'))}</a>\n      </audio>\n      <figcaption>${esc(o.m.title || '')}</figcaption>\n    </figure>${tr ? `\n    <details class="lc-transcription" data-lc-name="Transcription" open>\n      <summary>${esc(i18n('Ce qu’on entend'))}</summary>\n      ${tr}\n    </details>` : ''}`); }},
+            html: (ctx, o) => { const tr = o.trHtml || parasOf(o.tr); return section('Son', `    <figure class="lc-son" data-lc-name="Son">\n      <audio controls preload="metadata" src="${esc(mediaSrc(o.m))}" title="${esc(o.m.title || '')}"${mediaOwnAlt(o.m) ? ` aria-label="${esc(mediaOwnAlt(o.m))}"` : ''}>\n        <a href="${esc(mediaSrc(o.m))}">${esc(i18n('Télécharger le son'))}</a>\n      </audio>\n      <figcaption>${esc(o.m.title || '')}</figcaption>\n    </figure>${tr ? `\n    <details class="lc-transcription" data-lc-name="Transcription" open>\n      <summary>${esc(i18n('Ce qu’on entend'))}</summary>\n      ${tr}\n    </details>` : ''}`); }},
         {key: 'drawing', group: 'media', icon: '✒️', label: 'Dessin', hint: 'Un de tes dessins vectoriels, ou un SVG collé (sans script ni lien vers l’extérieur)', ask: async () => {
                 const way = await chooseWay(i18n('✒️ Quel dessin ?'), [{key: 'mine', icon: '✒️', label: i18n('Un de mes dessins'), hint: i18n('Dessin vectoriel → mes dessins enregistrés')}, {key: 'paste', icon: '📋', label: i18n('Coller un SVG'), hint: i18n('Le code <svg>…</svg> d’un dessin')}]);
                 if (!way) return null;
@@ -243,7 +247,7 @@ a { color: var(--lc-principale); }
         {key: 'mymap', group: 'genea', icon: '🗺', label: 'Une de mes cartes', hint: 'Une carte sur mesure (Carte → 🗺 Mes cartes), mise en image sans personne vivante ni fiche confidentielle', ask: async () => {
                 const mc = window.LCNDA_EXT?.mesCartes, it = mc && await PK().openPicker?.({kind: 'custommap', title: 'Quelle carte ?'}); if (!it?.id) return null;
                 const m = await mc.renderPng(it.id, {dpi: 150}); return m ? {m: {...m, title: String(it.title || m.title || 'Carte')}} : null; },
-            html: (ctx, o) => section('Carte', `    <figure class="image" data-lc-name="Carte">\n      <img src="${esc(mediaSrc(o.m))}" alt="${esc(o.m.title || '')}">\n      <figcaption>${esc(o.m.title || '')}</figcaption>\n    </figure>`)},
+            html: (ctx, o) => section('Carte', `    <figure class="image" data-lc-name="Carte">\n      <img src="${esc(mediaSrc(o.m))}" alt="${esc(mediaAltOf(o.m))}">\n      <figcaption>${esc(o.m.title || '')}</figcaption>\n    </figure>`)},
         {key: 'diagram', group: 'genea', icon: '🏛️', label: 'Diagramme', hint: 'Un de tes diagrammes (Graphiques → Mes diagrammes), ou un nouveau ; redessiné à chaque ouverture, figé à l’export', ask: async () => { const d = await pickDiagram(); return d && {d}; },
             html: (ctx, o) => geneaBlock('diagram', {diagram: o.d.id}, `Diagramme ${o.d.name}`, o.d.name)},
         {key: 'chart', group: 'genea', icon: '📊', label: 'Chiffres', hint: 'Naissances par décennie, prénoms les plus portés', html: () => geneaBlock('chart', {chart: 'naissances'}, 'Chiffres de la famille', 'La famille en chiffres')},
@@ -261,7 +265,7 @@ a { color: var(--lc-principale); }
     const H = (key, ctx, o) => B(key).html(ctx, o);
     const rootPerson = async () => {
         const id = Number(A()?.sosaRootId?.() || A()?.state?.bootstrap?.startPersonId || 0);
-        if (id) { try { const r = await A().api('person', {id}); const p = r.person || r; const name = [p.first_name, p.last_name].filter(Boolean).join(' ').trim(); if (name) return {id, name}; } catch (_) {} }
+        if (id) { try { const r = await A().api('person', {id}); const p = r.person || r; const name = ndName(p, [p.first_name, p.last_name].filter(Boolean).join(' ').trim()); if (name) return {id, name}; } catch (_) {} }
         return pickPerson('De quelle famille parle le site ? (la personne de départ)');
     };
     const TEMPLATES = [

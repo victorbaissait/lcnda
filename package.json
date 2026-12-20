@@ -51,6 +51,7 @@
     "test:website-php": "node tests/test-website-php.js"
   },
   "devDependencies": {
+    "axe-core": "^4.10.2",
     "electron": "^44.5.1",
     "electron-builder": "^26.15.3"
   },
@@ -78,6 +79,8 @@
       "electron/lan-gate.js",
       "electron/import-folder.js",
       "electron/ffmpeg.js",
+      "electron/app-icon.js",
+      "electron/build/icon.png",
       "electron/loading.html"
     ],
     "extraResources": [

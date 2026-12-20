@@ -1133,6 +1133,7 @@ try {
         'people_links' => (static function () use ($pdo) { require_once __DIR__ . '/lib/people_audit.php'; json_response(pa_people_links($pdo, explode(',', (string) ($_GET['ids'] ?? '')), safe_int($_GET['root'] ?? 0))); })(),
         'family_sheet' => (static function () use ($pdo) { require_once __DIR__ . '/lib/people_audit.php'; json_response(pa_family_sheet($pdo, safe_int($_GET['id'] ?? 0))); })(),
         'people_filter_choices' => (static function () use ($pdo) { require_once __DIR__ . '/lib/people_audit.php'; json_response(pa_filter_choices($pdo)); })(),
+        'row_colors' => (static function () use ($pdo) { require_once __DIR__ . '/lib/couleurs_lignes.php'; json_response(cl_row_flags($pdo, $_GET)); })(), // 🎨 couleurs des lignes de la liste Personnes (lecture seule ; invités : rien sur une fiche cachée)
         // 🐘 la carte de toute la base (2 s à 200 000 fiches) : gardée tant que la base ne change pas, pour les réglages
         // sans filtre de personne (sorte, limite, lieu précis) ; jamais avec le filtre des dossiers de succession
         'map' => !isset($_GET['succ_cases']) && !array_diff(array_keys($_GET), ['action', 'tag', 'limit', 'location_mode', 'surname_mode']) ? calc_cached_response($pdo, 'map_' . substr(md5(json_encode([$_GET['tag'] ?? '', $_GET['limit'] ?? '', $_GET['location_mode'] ?? '', $_GET['surname_mode'] ?? ''])), 0, 12), ['persons', 'events', 'event_types', 'families', 'places', 'surname_groups', 'census_records', 'census_members'], [$_GET['tag'] ?? '', $_GET['limit'] ?? '', $_GET['location_mode'] ?? '', $_GET['surname_mode'] ?? ''], static fn() => map_data($pdo)) : map_data($pdo),
@@ -1522,6 +1523,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-succ-chrono', // ⏱ le chronomètre des Successions (heritage-successoral-outils.js ; avant : « lcnda-succ-chrono », sur cet ordinateur seulement)
         'genealogie-glyphes', // Ω Caractères spéciaux : Simple (comme avant) ou Complet, récents, ⭐ favoris, ✏️ mes familles, familles montrées (app-glyphes.js)
         'genealogie-start-screen', // 🚪 Écran d’ouverture : là où j’en étais, ou toujours sur le tableau de bord, ma fiche, l’arbre, la carte, une fiche, un de mes onglets (app-ouverture.js)
+        'genealogie-row-colors', 'genealogie-distance-unit', // 🎨 couleurs des lignes de la liste Personnes (app-couleurs-lignes.js) ; 📏 unité des distances, km, miles ou les deux (app-distances.js)
+        'genealogie-icone-app', // 🎨 couleurs de l’icône de l’app : fond, rectangles, trait (app-icone-app.js ; l’app de bureau la redessine, electron/app-icon.js)
     ];
 }
 
@@ -1529,6 +1532,11 @@ function site_defaults_allowed_keys(): array
  *  ni les photos cachées (comme ext.modeSimple.portable, assets/js/app-mode-simple.js). */
 function site_default_value_clean(string $key, string $value): ?string
 {
+    if ($key === 'genealogie-icone-app') { // 🎨 l’icône de l’app : exactement {bg, box, line} en « #rrggbb », sinon rien (assets/js/app-icone-app.js)
+        $c = json_decode($value, true); $out = [];
+        foreach (['bg', 'box', 'line'] as $k) { $v = is_array($c) ? ($c[$k] ?? null) : null; if (!is_string($v) || !preg_match('/^#[0-9a-fA-F]{6}$/D', $v)) return null; $out[$k] = strtolower($v); }
+        return json_encode($out) ?: null;
+    }
     if ($key === 'genealogie-fonds-perso') { return fonds_perso_clean_value($value); } // 🧩 ✏️ Mes fonds : chaque SVG repassé par la liste blanche (lib/fonds_perso.php)
     if ($key === 'genealogie-fonds-onglets') { return fonds_onglets_clean_value($value); } // 📑 Fonds par onglet (lib/fonds_perso.php)
     if ($key === 'genealogie-cadres-traits') { // ✏️ Mes traits : chaque SVG repassé par la liste blanche (lib/cadres.php)
@@ -3041,6 +3049,11 @@ function person_detail(PDO $pdo, int $id): never
     // 🔒 lectures toutes terminées ici : les fonctions appelées plus bas (heritage_person_data…) peuvent créer une table ; avec une
     // lecture encore ouverte, SQLite refusait aussitôt cette écriture (« base occupée ») dès qu'un autre PHP du relais avait écrit entre-temps
     $variantRows = $variants->fetchAll(); $hypothesisRows = $hypotheses->fetchAll(); $journalRows = $journal->fetchAll();
+    // ✍️ Noms et dates : les noms écrits par les requêtes, pour l'affichage (sans réglage : rien ne bouge)
+    $witnessEventRows = nd_names_rows($pdo, $witnessEventRows, ['owner_name' => ['person_id', 'fam:family_id']]);
+    $familyRows = nd_names_rows($pdo, $familyRows, ['other_partner_name' => 'other_partner_id']);
+    $hypothesisRows = nd_names_rows($pdo, $hypothesisRows, ['related_name' => 'related_person_id']);
+    $investigationRows = nd_names_rows($pdo, $investigationRows, ['person_name' => 'person_id']);
 
     $onlineSheets = $pdo->prepare('SELECT s.*, m.filename AS screenshot_filename, m.thumbnail AS screenshot_thumbnail, m.title AS screenshot_title FROM person_online_sheets s LEFT JOIN media m ON m.id=s.screenshot_media_id WHERE s.person_id=? ORDER BY s.updated_at DESC,s.id DESC');
     $onlineSheets->execute([$id]);
@@ -3154,7 +3167,7 @@ function census_for_person(PDO $pdo, int $personId): array
             WHERE cm.census_id IN ($marks)
             ORDER BY cm.is_primary DESC,cm.id");
         $members->execute($ids);
-        foreach($members->fetchAll() as $member)$membersByCensus[(int)$member['census_id']][]=$member;
+        foreach(nd_names_rows($pdo,$members->fetchAll(),['person_name'=>'person_id']) as $member)$membersByCensus[(int)$member['census_id']][]=$member; // ✍️ Noms et dates
     }
     foreach($rows as &$row){
         $row['members']=$membersByCensus[(int)$row['id']]??[];
@@ -4017,6 +4030,7 @@ function list_data(PDO $pdo): never
         try { $relRun = pfam_rel_run($pdo); foreach ($data as &$relRow) { $relRow['reliability'] = $relRun['scores'][(int) $relRow['id']][0] ?? null; } unset($relRow); } catch (Throwable $_) {}
     }
     if ($type === 'occupations') $data = occupation_attach_people($pdo, $data, 'occupation');
+    if ($type === 'events') $data = nd_names_rows($pdo, $data, ['person' => ['person_id', 'partner1_id', 'partner2_id']]); // ✍️ Noms et dates (sans réglage : rien ne bouge)
     if ($type === 'employers') { $mentions = employer_block_mentions($pdo); foreach ($data as &$er) { $er['people'] = employer_people($pdo, (string) $er['id'], $mentions); $er['person_count'] = count($er['people']); } unset($er); }
     $remainingCount = $hasMore && $rfrList !== null ? max(1, $rfrList['total'] - $offset - count($data)) : ($hasMore ? max(1, count_list_remaining($pdo,$type,$like,$offset + count($data),$genderCond,$genderParams,safe_text($_GET['scope'] ?? ''),safe_int($_GET['person_id'] ?? 0),$reminderMode,$mediaCity,$mediaDateFrom,$mediaDateTo,$sosaRootId,$sosaSort,$sosaMissing,$sosaImpossible,$reminderCategory,$dabovilleSort,$courrierFilter)) : 0);
     $extra = $type === 'reminders' ? ['reminder_summary' => reminder_summary($pdo, $like, $reminderMode, $reminderCategory), 'reminder_categories' => standalone_reminder_categories()] : ($type === 'research_budget' ? ['research_budget_summary' => research_budget_summary($pdo, $like)] : ($type === 'courriers' ? ['courrier_summary' => courrier_summary($pdo, $like), 'courrier_organismes' => courrier_organismes(), 'courrier_statuts' => courrier_statuts()] : []));
@@ -4994,7 +5008,7 @@ function media_list_rows(PDO $pdo, string $like, int $limit=500, int $offset=0, 
     $people = $pdo->prepare($peopleSql);
     $people->execute(array_merge($ids,$ids,$ids,$ids,$ids,$ids,$ids));
     $peopleByMedia = [];
-    foreach ($people->fetchAll() as $person) {
+    foreach (nd_names_rows($pdo, $people->fetchAll(), ['name' => 'person_id']) as $person) { // ✍️ Noms et dates
         $peopleByMedia[(int) $person['media_id']][] = ['id'=>(int)$person['person_id'], 'name'=>$person['name'] ?: 'Personne sans nom'];
     }
     $originsByMedia = [];
@@ -5020,7 +5034,7 @@ function media_list_rows(PDO $pdo, string $like, int $limit=500, int $offset=0, 
         ORDER BY origin_label";
     $origins = $pdo->prepare($originSql);
     $origins->execute(array_merge($ids,$ids));
-    foreach ($origins->fetchAll() as $origin) {
+    foreach (nd_names_rows($pdo, $origins->fetchAll(), ['person_name' => 'person_id']) as $origin) {
         $mediaId=(int)$origin['media_id'];
         $originsByMedia[$mediaId][]=(string)$origin['origin_label'];
         if(!empty($origin['person_id'])){
@@ -5119,7 +5133,7 @@ function place_monograph_data(PDO $pdo): never
         ORDER BY CASE WHEN e.year IS NULL THEN 1 ELSE 0 END,e.year,e.id LIMIT 100";
     $eventStmt = $pdo->prepare($eventSql);
     $eventStmt->execute($eventParams);
-    $events = $showEvents ? $eventStmt->fetchAll() : [];
+    $events = $showEvents ? nd_names_rows($pdo, $eventStmt->fetchAll(), ['person_name' => 'person_id', 'partner1_name' => 'partner1_id', 'partner2_name' => 'partner2_id']) : []; // ✍️ Noms et dates
 
     $censusWhere = [$placeCensusCondition];
     $censusParams = [$placeId ?: $placeName];
@@ -6016,7 +6030,7 @@ function transcription_search_data(PDO $pdo): never
     $people = $pdo->prepare($peopleSql);
     $people->execute(array_merge($ids, $ids, $ids, $ids, $ids, $ids, $ids));
     $peopleByMedia = [];
-    foreach ($people->fetchAll() as $person) {
+    foreach (nd_names_rows($pdo, $people->fetchAll(), ['name' => 'person_id']) as $person) { // ✍️ Noms et dates
         $peopleByMedia[(int) $person['media_id']][] = ['id' => (int) $person['person_id'], 'name' => $person['name'] ?: 'Personne sans nom'];
     }
 
@@ -6918,6 +6932,8 @@ function compute_issues(PDO $pdo): array
         GROUP BY c.id HAVING count(DISTINCT fc.family_id)>1 LIMIT 300")->fetchAll();
     foreach(date_check_issues($pdo) as $issue)$issues[]=$issue;
     foreach($multipleParents as $r)$issues[]=['key'=>"multiple-parent-families:{$r['id']}",'severity'=>'warning','person_id'=>(int)$r['id'],'title'=>'Filiations multiples à vérifier','detail'=>trim((string)$r['person_name']).' est rattaché(e) à '.(int)$r['family_count'].' familles. Cela peut être voulu (adoption, recomposition) ou contradictoire.'];
+    // ✍️ Noms et dates : les noms dans les phrases, pour l'affichage (les numéros de fiche sont dans la clé ; sans réglage : rien ne bouge)
+    if(!names_default()){foreach($issues as &$ndIssue){preg_match_all('/:(\d+)/',(string)($ndIssue['key']??''),$ndM);$ndIssue['_nd']=array_values(array_unique(array_merge([(int)($ndIssue['person_id']??0)],array_map('intval',$ndM[1]))));foreach($ndIssue['_nd'] as $ndK=>$ndId)$ndIssue['_nd'.$ndK]=$ndId;$ndIssue=nd_names_rows($pdo,$ndIssue,['detail'=>array_map(static fn($k)=>'_nd'.$k,array_keys($ndIssue['_nd']))]);foreach(array_keys($ndIssue) as $ndK)if(str_starts_with((string)$ndK,'_nd'))unset($ndIssue[$ndK]);}unset($ndIssue);}
     return $issues;
 }
 
@@ -9915,7 +9931,7 @@ function hypotheses_data(PDO $pdo): never
         LEFT JOIN persons r ON r.id=h.related_person_id
         LEFT JOIN events e ON e.id=h.event_id
         LEFT JOIN event_types et ON et.id=e.event_type_id".($where?' WHERE '.implode(' AND ',$where):'')." ORDER BY CASE h.status WHEN 'open' THEN 0 WHEN 'confirmed' THEN 1 ELSE 2 END,h.updated_at DESC,h.id DESC LIMIT 300";
-    $stmt=$pdo->prepare($sql);$stmt->execute($params);$rows=$stmt->fetchAll();
+    $stmt=$pdo->prepare($sql);$stmt->execute($params);$rows=nd_names_rows($pdo,$stmt->fetchAll(),['person_name'=>'person_id','related_name'=>'related_person_id']); // ✍️ Noms et dates
     json_response(['hypotheses'=>$rows,'compare'=>(object)(function_exists('hypotheses_compare_summaries')?hypotheses_compare_summaries($pdo,array_column($rows,'id')):[])]); // ⚖️ réponses comparées (lib/hypothesis_compare.php)
 }
 
@@ -9927,7 +9943,7 @@ function branches_data(PDO $pdo): never
         LEFT JOIN branch_people bp ON bp.branch_id=b.id
         GROUP BY b.id
         ORDER BY b.updated_at DESC,b.name COLLATE NOCASE")->fetchAll();
-    json_response(['branches'=>$rows]);
+    json_response(['branches'=>nd_names_rows($pdo,$rows,['root_name'=>'root_person_id'])]); // ✍️ Noms et dates
 }
 
 function comparison_data(PDO $pdo): never
@@ -9952,7 +9968,7 @@ function comparison_person(PDO $pdo,int $id): ?array
         (SELECT count(*) FROM hypotheses h WHERE h.person_id=?) hypothesis_count,
         (SELECT count(*) FROM evidence_records er WHERE er.person_id=?) evidence_count");
     $counts->execute([$id,$id,$id,$id,$id,$id]);
-    return ['person'=>$person,'events'=>$events->fetchAll(),'relations'=>$rel->fetchAll(),'counts'=>$counts->fetch()];
+    return ['person'=>$person,'events'=>$events->fetchAll(),'relations'=>nd_names_rows($pdo,$rel->fetchAll(),['name'=>'id']),'counts'=>$counts->fetch()]; // ✍️ Noms et dates
 }
 
 function duplicate_candidates(PDO $pdo): never
@@ -10105,7 +10121,7 @@ function media_duplicates_data(PDO $pdo): never
     $people = $pdo->prepare($peopleSql);
     $people->execute(array_merge($allIds, $allIds, $allIds, $allIds, $allIds, $allIds, $allIds));
     $peopleByMedia = [];
-    foreach ($people->fetchAll() as $person) {
+    foreach (nd_names_rows($pdo, $people->fetchAll(), ['name' => 'person_id']) as $person) { // ✍️ Noms et dates
         $peopleByMedia[(int) $person['media_id']][] = ['id' => (int) $person['person_id'], 'name' => $person['name'] ?: 'Personne sans nom'];
     }
 

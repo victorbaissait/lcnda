@@ -11,6 +11,8 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
+    const ndDate = (t, cal) => (globalThis.LCNDA_NOMS_DATES?.formatDate && t ? globalThis.LCNDA_NOMS_DATES.formatDate(t, {calendar: cal || ''}) : (t ?? '')); // 📅 Noms et dates : sans réglage (en français), la date comme tapée
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const esc = v => A().escapeHtml(v ?? '');
@@ -705,7 +707,7 @@
             photoPages(photos, photosOf === 'family' ? `${p.name} et sa famille` : p.name);
         } else if (kind === 'chronicle') {
             let full = {}; try { full = await api('person', {id: p.id}); } catch (_) {}
-            const partners = (full.partners || []).filter(x => Number(x.id) > 0), children = (full.children || []).filter(x => Number(x.id) > 0), nm = x => [x.first_name, x.last_name].filter(Boolean).join(' ');
+            const partners = (full.partners || []).filter(x => Number(x.id) > 0), children = (full.children || []).filter(x => Number(x.id) > 0), nm = x => ndName(x, [x.first_name, x.last_name].filter(Boolean).join(' '));
             cover([p.name, ...partners.map(nm)].filter(Boolean).join(' et '));
             { const {pg, b} = page(); pg.items.push(head(b, partners.length ? 'Les époux' : 'Le chef de famille')); const fw = Math.min(42, b.w * 0.3), half = (b.h - 24) / 2;
                 pg.items.push(portrait(p, {x: b.x, y: b.y + 22, w: fw, h: r1(fw * 1.25)}), await dyn(p.id, ['name', 'life', 'occupation', 'parents'], {x: r1(b.x + fw + 6), y: b.y + 22, w: r1(b.w - fw - 6), h: r1(half - 4)}));
@@ -1450,7 +1452,7 @@
         }
         async function personQrChoices(id) {
             const r = await api('person', {id}), p = r.person || {}, nm = p.first_name || p.last_name ? A().personName(p) : 'Fiche';
-            const ev = (r.events || []).filter(e => !Number(e.is_private)), find = re => ev.find(e => re.test(String(e.type_label || e.type || e.event_type || ''))), when = e => String(e?.date_text || e?.year || ''); // 🔒 un événement confidentiel ne va pas dans un QR code
+            const ev = (r.events || []).filter(e => !Number(e.is_private)), find = re => ev.find(e => re.test(String(e.type_label || e.type || e.event_type || ''))), when = e => String(ndDate(e?.date_text, e?.date_calendar) || e?.year || ''); // 🔒 un événement confidentiel ne va pas dans un QR code
             const b = find(/naiss|birth|bapt/i), d = find(/décè|deces|death|inhum|sépult/i);
             const life = [b && `° ${[when(b), b.place_name || b.place].filter(Boolean).join(' ')}`, d && `† ${[when(d), d.place_name || d.place].filter(Boolean).join(' ')}`].filter(Boolean).join(' ');
             const ident = [nm, life, p.reference_number ? `réf. ${p.reference_number}` : ''].filter(Boolean).join(' — ');
@@ -2541,9 +2543,9 @@
     ext.layoutMerge = {mergeScan, mergeFill, MERGE_FIELDS};
     const DYN_FIELDS = [['name', 'Nom complet'], ['life', 'Naissance et décès (dates et lieux)'], ['parents', 'Parents'], ['partners', 'Conjoints'], ['children', 'Enfants'], ['occupation', 'Profession'], ['events', 'Tous les événements'], ['notes', 'Notes']];
     async function personDynHtml(id, fields) {
-        const r = await api('person', {id}), p = r.person || {}, nm = x => [x?.first_name, x?.last_name].filter(Boolean).join(' ') || x?.name || '';
+        const r = await api('person', {id}), p = r.person || {}, nm = x => ndName(x || {}, [x?.first_name, x?.last_name].filter(Boolean).join(' ')) || x?.name || '';
         const ev = (r.events || []).filter(e => !Number(e.is_private)), find = re => ev.find(e => re.test(String(e.type || e.type_label || e.event_type || ''))); // 🔒 un événement confidentiel n'entre pas dans un livre (il s'imprime, s'exporte)
-        const evTxt = e => e ? [e.date_text || e.year, e.place_name || e.place].filter(Boolean).join(', ') : '';
+        const evTxt = e => e ? [ndDate(e.date_text, e.date_calendar) || e.year, e.place_name || e.place].filter(Boolean).join(', ') : '';
         const out = [];
         if (fields.includes('name')) out.push(`<p data-ps="ps-name">${esc(nm(p))}</p>`);
         if (fields.includes('life')) { const b = find(/naiss|birth|bapt/i), d = find(/décè|deces|death|inhum|sépult/i); const t = [b && `° ${evTxt(b)}`, d && `† ${evTxt(d)}`].filter(Boolean).join(' — '); if (t) out.push(`<p data-ps="ps-dates">${esc(t)}</p>`); }

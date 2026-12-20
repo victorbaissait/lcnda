@@ -117,7 +117,7 @@
     function refresh() {
         const b = box(); if (!b) return;
         const E = L(), s = S(), cur = side();
-        b.querySelectorAll('[data-lks-tab]').forEach(x => { const on = x.dataset.lksTab === T; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); x.setAttribute('aria-pressed', String(on)); });
+        b.querySelectorAll('[data-lks-tab]').forEach(x => { const on = x.dataset.lksTab === T; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); x.removeAttribute('aria-pressed'); });
         q('[data-lks-tabnote]').textContent = T === 'int' ? t('Les liens qui restent dans l’app : un lieu (« Saint-Amand-Montrond… » sur une fiche), le nom d’une personne, une fiche, une source.') : t('Les liens qui ouvrent un site internet (↗), dans un nouvel onglet.');
         b.querySelectorAll('[data-lks-only]').forEach(x => { x.hidden = x.dataset.lksOnly !== T; });
         // tout prêts

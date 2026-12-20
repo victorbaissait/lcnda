@@ -299,17 +299,21 @@ function picker_events(PDO $pdo, string $q, int $offset, int $limit, array $opts
     if (!empty($opts['person_id'])) { $pid = (int) $opts['person_id']; $where = "({$where}) AND (e.person_id={$pid} OR f.partner1_id={$pid} OR f.partner2_id={$pid})"; }
     if (!empty($opts['year_from']) && !empty($opts['year_to'])) { $where = "({$where}) AND e.year BETWEEN " . (int) $opts['year_from'] . ' AND ' . (int) $opts['year_to']; } // « Treignac 1780-1800 »
     $src = picker_table_exists($pdo, 'source_links') ? "(SELECT count(*) FROM source_links sl WHERE sl.entity_type='event' AND sl.entity_id=e.id)" : '0'; // 📥 « Prendre depuis… » : nombre de sources
-    [$total, $rows] = picker_page($pdo, "SELECT e.id, e.title, e.date_text, e.year, t.label, t.gedcom_tag AS tag, pl.name AS place, e.scope, e.person_id, {$who} AS who, {$couple} AS couple, {$src} AS n_src",
+    [$total, $rows] = picker_page($pdo, "SELECT e.id, e.title, e.date_text, e.year, t.label, t.gedcom_tag AS tag, pl.name AS place, e.scope, e.person_id, {$who} AS who, {$couple} AS couple, {$src} AS n_src, f.partner1_id AS p1_id, f.partner2_id AS p2_id, trim(COALESCE(p1.first_name,'') || ' ' || COALESCE(p1.last_name,'')) AS p1n, trim(COALESCE(p2.first_name,'') || ' ' || COALESCE(p2.last_name,'')) AS p2n",
         "FROM events e LEFT JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id LEFT JOIN persons p ON p.id=e.person_id LEFT JOIN families f ON f.id=e.family_id LEFT JOIN persons p1 ON p1.id=f.partner1_id LEFT JOIN persons p2 ON p2.id=f.partner2_id WHERE {$where}",
         'e.year IS NULL, e.year, e.id', $params, $offset, $limit);
+    // ✍️ 📅 ce qui se lit (meta) suit Réglages → « Noms et dates » ; les morceaux à part (who, date_text) restent comme dans la base
+    $shown = names_default() ? $rows : nd_names_rows($pdo, array_map(static fn($r) => $r + ['who_shown' => trim((string) $r['who'])], $rows), ['who_shown' => 'person_id', 'p1n' => 'p1_id', 'p2n' => 'p2_id']);
+    $whoShown = static fn(array $r): string => names_default() ? trim((string) ($r['scope'] === 'family' ? $r['couple'] : $r['who']))
+        : ($r['scope'] === 'family' ? trim(implode(' et ', [(string) $r['p1n'], (string) $r['p2n']])) : (string) $r['who_shown']);
     return ['total' => $total, 'items' => array_map(static fn($r) => [
         'kind' => 'event', 'id' => (int) $r['id'], 'title' => trim((string) ($r['title'] ?: $r['label'] ?: 'Événement')),
-        'meta' => implode(' · ', array_filter([trim((string) ($r['scope'] === 'family' ? $r['couple'] : $r['who'])), trim((string) $r['date_text']), trim((string) $r['place'])])),
+        'meta' => implode(' · ', array_filter([$whoShown($r), trim(display_date(trim((string) $r['date_text']))), trim((string) $r['place'])])),
         'badge' => $r['year'] ? (string) $r['year'] : '', 'badge_style' => '', 'group' => 'event', 'icon' => '📅', 'short' => (string) ($r['year'] ?? ''),
         // 📥 « Prendre depuis… » : chaque morceau à part (qui, quand, où, sorte, sources)
         'who' => trim((string) ($r['scope'] === 'family' ? $r['couple'] : $r['who'])), 'date_text' => trim((string) $r['date_text']), 'place' => trim((string) $r['place']),
         'type' => trim((string) $r['label']), 'tag' => (string) ($r['tag'] ?? ''), 'person_id' => (int) ($r['person_id'] ?? 0), 'year' => $r['year'] ? (int) $r['year'] : null, 'sources' => (int) $r['n_src'],
-    ], $rows)];
+    ], $shown)];
 }
 
 // ─── 👤 Personnes ───────────────────────────────────────────────────────────
@@ -382,12 +386,12 @@ function picker_person_items(PDO $pdo, array $rows): array
         $id = (int) $r['id'];
         $first = trim(((string) $r['first_name']) . ' ' . ((string) ($r['middle_name'] ?? '')));
         $last = trim((string) $r['last_name']);
-        $title = trim($first . ' ' . mb_strtoupper($last)) ?: 'Personne sans nom';
+        $title = name_or($r, trim($first . ' ' . mb_strtoupper($last)), true) ?: 'Personne sans nom'; // ✍️ Noms et dates (sans réglage : comme avant)
         $b = $events[(int) $r['birth_id']] ?? null;
         $d = $events[(int) $r['death_id']] ?? null;
         $meta = [];
-        if ($b && (trim((string) $b['date_text']) !== '' || trim((string) $b['place']) !== '')) { $meta[] = trim('° ' . trim((string) $b['date_text']) . ' ' . trim((string) $b['place'])); }
-        if ($d && (trim((string) $d['date_text']) !== '' || trim((string) $d['place']) !== '')) { $meta[] = trim('† ' . trim((string) $d['date_text']) . ' ' . trim((string) $d['place'])); }
+        if ($b && (trim((string) $b['date_text']) !== '' || trim((string) $b['place']) !== '')) { $meta[] = trim('° ' . trim(display_date(trim((string) $b['date_text']))) . ' ' . trim((string) $b['place'])); }
+        if ($d && (trim((string) $d['date_text']) !== '' || trim((string) $d['place']) !== '')) { $meta[] = trim('† ' . trim(display_date(trim((string) $d['date_text']))) . ' ' . trim((string) $d['place'])); }
         $gender = in_array($r['gender'], ['male', 'female'], true) ? $r['gender'] : 'unknown';
         $key = mb_strtolower(trim((string) $r['first_name']) . '|' . $last);
         if (isset($dupes[$key]) && ($hint = picker_person_hint($pdo, $id, $gender)) !== '') { $meta[] = $hint; }
@@ -408,7 +412,7 @@ function picker_person_items(PDO $pdo, array $rows): array
 /** « fils de Jean », « fille de Pierre MARTIN », « épouse de Pierre PEYRE ». */
 function picker_person_hint(PDO $pdo, int $id, string $gender): string
 {
-    $name = static fn(array $p, bool $full): string => trim(((string) $p['first_name']) . ($full ? ' ' . mb_strtoupper((string) $p['last_name']) : ''));
+    $name = static fn(array $p, bool $full): string => $full ? name_or($p, trim(((string) $p['first_name']) . ' ' . mb_strtoupper((string) $p['last_name'])), true) : trim((string) $p['first_name']);
     $s = $pdo->prepare('SELECT a.first_name, a.last_name, a.gender FROM family_children fc JOIN families f ON f.id=fc.family_id
         JOIN persons a ON a.id IN (f.partner1_id, f.partner2_id) WHERE fc.child_id=? ORDER BY CASE a.gender WHEN \'male\' THEN 0 ELSE 1 END LIMIT 1');
     $s->execute([$id]);

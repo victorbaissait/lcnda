@@ -435,7 +435,8 @@
         draw();
     }
     const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = A().safeExportFilename ? A().safeExportFilename(name) : name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
-    const areaTxt = km2 => !km2 ? '—' : km2 < 1 ? `${(km2 * 100).toLocaleString('fr-FR', {maximumFractionDigits: 1})} ha` : `${km2.toLocaleString('fr-FR', {maximumFractionDigits: 1})} km²`;
+    const areaTxtKm = km2 => !km2 ? '—' : km2 < 1 ? `${(km2 * 100).toLocaleString('fr-FR', {maximumFractionDigits: 1})} ha` : `${km2.toLocaleString('fr-FR', {maximumFractionDigits: 1})} km²`;
+    const areaTxt = km2 => (km2 && globalThis.LCNDA_DIST ? globalThis.LCNDA_DIST.area(km2, areaTxtKm(km2)) : areaTxtKm(km2)); // 📏 km², ou sq mi / acres (app-distances.js)
     const durTxt = min => min < 60 ? `${Math.round(min)} min` : `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')}`;
     function tripName(t) {
         const a = new Date(t.t0 * 1000), b = new Date(t.t1 * 1000), M = U().MONTHS;

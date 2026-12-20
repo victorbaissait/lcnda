@@ -21,6 +21,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     /* un téléchargement coupé (page rechargée, application arrêtée, réseau perdu) n'est pas une erreur à montrer : la partie reste vide, sans rien dans la console */
     const cutOff = e => e?.name === 'AbortError' || e?.network === true || (e instanceof TypeError && /fetch|network|load failed/i.test(String(e.message || '')));
     const report = e => { if (!cutOff(e)) console.error(e); };
@@ -381,7 +382,7 @@
     add({id: 'surnames', icon: '🏷', label: 'Les noms de famille d’ici', group: 'Ta famille', render: async (place, host, ctx) => {
         const v = await ctx.village(); const fam = v?.families || []; if (!fam.length) return false;
         const chip = f => `<li><b>${esc(f.name)}</b> <small class="muted">${esc([A().plural ? A().plural(f.count, T('personne'), T('personnes')) : f.count, f.from ? (f.to && f.to !== f.from ? `${f.from}–${f.to}` : String(f.from)) : ''].filter(Boolean).join(' · '))}</small>
-            ${(f.people || []).length ? `<details class="mp-more"><summary>${esc(T('▸ qui'))}</summary>${f.people.slice(0, 30).map(p => `<button type="button" class="link-button" data-mp-person="${Number(p.id)}">${esc([p.first_name, p.last_name].filter(Boolean).join(' ') || '?')}</button>`).join(', ')}</details>` : ''}</li>`;
+            ${(f.people || []).length ? `<details class="mp-more"><summary>${esc(T('▸ qui'))}</summary>${f.people.slice(0, 30).map(p => `<button type="button" class="link-button" data-mp-person="${Number(p.id)}">${esc(ndName(p, [p.first_name, p.last_name].filter(Boolean).join(' ')) || '?')}</button>`).join(', ')}</details>` : ''}</li>`;
         ctx.count(fam.length);
         host.innerHTML = `<p>${esc(T('Les noms les plus portés ici : {l}.', {l: fam.slice(0, 3).map(f => f.name).join(', ')}))}</p><ul class="mp-names">${fam.slice(0, 8).map(chip).join('')}</ul>
             ${fam.length > 8 ? `<details class="mp-more"><summary>${esc(T('▸ plus ({n})', {n: fam.length - 8}))}</summary><ul class="mp-names">${fam.slice(8, 80).map(chip).join('')}</ul></details>` : ''}`;

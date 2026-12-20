@@ -222,7 +222,7 @@
                 <label class="pm-time-group"><span>Regrouper</span><select data-tl="group"><option value="auto">selon le zoom</option><option value="h">par heure</option><option value="d">par jour</option><option value="mo">par mois</option><option value="y">par année</option></select></label>`}
                 <span class="pm-time-info" data-tl="info"></span><button type="button" class="button small secondary" data-tl="clear" hidden>Tout effacer</button>
             </div>
-            <div class="pm-hist" data-tl="hist" tabindex="0" aria-label="Frise : glisse pour choisir une période, molette pour zoomer, double-clic pour tout voir"><svg></svg></div>`;
+            <div class="pm-hist" data-tl="hist" tabindex="0" role="group" aria-label="Frise : glisse pour choisir une période, molette pour zoomer, double-clic pour tout voir"><svg></svg></div>`;
         const $ = s => host.querySelector(s), svg = $('[data-tl=hist] svg'), hist = $('[data-tl=hist]');
         if (!compact) { $('[data-tl=win]').value = tl.win; $('[data-tl=group]').value = tl.group; }
         const domain = () => { if (!tl.times.length) return null; const a = tl.times[0], b = tl.times[tl.times.length - 1], pad = Math.max(T.HOUR, (b - a) * .03); return [a - pad, b + pad]; };

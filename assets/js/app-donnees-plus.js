@@ -26,6 +26,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -227,7 +228,7 @@
         const b = birth ? Number(birth.year || yr(birth.sort_date)) : null, dd = death ? Number(death.year) : null;
         const seen = new Set(), places = [];
         evs.forEach(e => { if (e.latitude == null || e.longitude == null || !e.place_name) return; const k = `${e.latitude},${e.longitude}`; if (seen.has(k)) return; seen.add(k); places.push({lat: Number(e.latitude), lon: Number(e.longitude), name: String(e.place_name)}); });
-        const name = `${P.first_name || ''} ${String(P.last_name || '').toUpperCase()}`.trim() || T('(sans nom)');
+        const name = ndName(P, `${P.first_name || ''} ${String(P.last_name || '').toUpperCase()}`.trim(), {caps: true}) || T('(sans nom)');
         return {id: Number(id), name, b, d: dd, living, places, end: dd || (b ? Math.min(new Date().getFullYear(), b + 90) : null), evs, parents: (det?.parents || []).map(x => Number(x.id)).filter(Boolean)};
     }
 
@@ -780,7 +781,7 @@
     }
 
     /* ═════════════ Réglages → 📊 Données ═════════════ */
-    const TAB = [SETTINGS_TAB, '25k4', '📊 Données'];
+    const TAB = [SETTINGS_TAB, '25k4', '📊 Données : options en plus']; // 🏷 distinct de « 🗂 Données : packs à installer » (app-listes-maj.js)
     function register() { const app = A(); if (!Array.isArray(app?.defaultMaintenanceTabs)) return false; if (!app.defaultMaintenanceTabs.some(x => x[0] === TAB[0])) app.defaultMaintenanceTabs.push(TAB); return true; }
     if (!register()) document.addEventListener('DOMContentLoaded', () => { if (!register()) setTimeout(register, 500); });
     const SUNDO = [];

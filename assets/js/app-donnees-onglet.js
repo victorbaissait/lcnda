@@ -152,7 +152,7 @@
                 ...mg.map(d => sb(esc(E().keyOf(d)), '🔀', esc(T(d.label)), active)),
                 ...plain.map(d => sb(esc(E().keyOf(d)), String(++n).padStart(2, '0'), `${esc(d.icon || '📋')} ${esc(T(d.label))}`, active))].join('');
             return `<details class="mt-group dno-group${hid.has(t.id) ? ' dno-is-hidden' : ''}${t.id === activeTheme ? ' is-current' : ''}" data-mt-group="${esc(t.id)}" data-dno-theme="${esc(t.id)}" ${open ? 'open' : ''}>
-                <summary draggable="${kiosk() ? 'false' : 'true'}" data-dno-sum="${esc(t.id)}" title="${esc(T('Glisser pour ranger, ou Alt + flèches'))}"><span class="mt-gicon" aria-hidden="true">${esc(t.icon)}</span><span class="mt-glabel">${esc(T(t.label))}</span>${hid.has(t.id) ? `<span class="ldt-tag dno-hid-tag">${esc(T('masqué'))}</span>` : ''}<small>${nf(ds.length)}</small>${kiosk() ? '' : `<button type="button" class="dno-more" data-dno-more="${esc(t.id)}" aria-label="${esc(T('Ranger ou masquer « {t} »', {t: T(t.label)}))}" aria-haspopup="menu">⋯</button>`}</summary>
+                <summary draggable="${kiosk() ? 'false' : 'true'}" data-dno-sum="${esc(t.id)}" title="${esc(T('Glisser pour ranger, ou Alt + flèches'))}"><span class="mt-gicon" aria-hidden="true">${esc(t.icon)}</span><span class="mt-glabel">${esc(T(t.label))}</span>${hid.has(t.id) ? `<span class="ldt-tag dno-hid-tag">${esc(T('masqué'))}</span>` : ''}<small>${nf(ds.length)}</small>${kiosk() ? '' : `<span class="dno-more" data-dno-more="${esc(t.id)}" aria-hidden="true" title="${esc(T('Ranger ou masquer « {t} »', {t: T(t.label)}))}">⋯</span>` /* ♿ pas un bouton dans le <summary> (élément interactif imbriqué) : au clavier, touche menu ou Maj + F10 sur le titre */}</summary>
                 <div class="mt-gitems" data-dno-keys="${esc(keys.join(' '))}">${items}</div></details>`;
         };
         content.innerHTML = `<div class="side-menu mt-groups dno-side" data-dno-side>
@@ -174,6 +174,7 @@
             if (sum) { const d = sum.parentElement, id = sum.dataset.dnoSum; const f = folds(); f[id] = !d.open; try { localStorage.setItem(K_FOLD, JSON.stringify(f)); } catch (_) {} return; } // le clic replie ou ouvre : retenu
             const b = e.target.closest('[data-side-value]'); if (b) { e.preventDefault(); open(b.dataset.sideValue); }
         });
+        on(content, 'contextmenu', e => { const sum = e.target.closest?.('[data-dno-sum]'); if (!sum || kiosk()) return; e.preventDefault(); themeMenu(sum, sum.dataset.dnoSum); }); // ♿ clic droit, touche menu, Maj + F10
         on(content, 'keydown', e => {
             const sum = e.target.closest?.('[data-dno-sum]'); if (!sum || !e.altKey || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
             e.preventDefault(); const id = sum.dataset.dnoSum, list = allThemes().map(t => t.id), i = list.indexOf(id);

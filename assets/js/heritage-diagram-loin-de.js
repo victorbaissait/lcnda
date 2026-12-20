@@ -158,7 +158,8 @@
     const measureOf = (o, box) => (SPEED[o.measure] && RELIEF.grids.get(reliefKey(box)) ? o.measure : '');
 
     /* ═════════ Les nombres en mots ═════════ */
-    const fmtKm = d => (!Number.isFinite(d) ? '—' : d < 10 ? `${fmt(Math.round(d * 10) / 10)} km` : `${fmt(Math.round(d))} km`);
+    const fmtKmOnly = d => (!Number.isFinite(d) ? '—' : d < 10 ? `${fmt(Math.round(d * 10) / 10)} km` : `${fmt(Math.round(d))} km`);
+    const fmtKm = d => (globalThis.LCNDA_DIST && Number.isFinite(d) ? globalThis.LCNDA_DIST.wrap(d, fmtKmOnly(d)) : fmtKmOnly(d)); // 📏 km, miles ou les deux (app-distances.js)
     const fmtMin = m => { if (!Number.isFinite(m)) return '—'; const t = Math.round(m); return t < 60 ? `${t} min` : `${Math.floor(t / 60)} h ${String(t % 60).padStart(2, '0')}`; };
 
     /* ═════════ Le fond (celui des cartes de Graphiques ; le 🗺 fond de ⚙️ Personnaliser passe par drawBase) ═════════ */

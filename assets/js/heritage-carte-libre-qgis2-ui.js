@@ -40,7 +40,8 @@
     const adv = inner => `<details class="q2-adv"><summary>${esc(T('⚙️ Réglages avancés ▸'))}</summary><div class="q2-adv-b">${inner}</div></details>`;
     const noEdit = () => toast(T('Mode consultation : rien ne peut être modifié.'));
     const fmtMin = m => { if (!Number.isFinite(m)) return '—'; const h = Math.floor(m / 60), mm = Math.round(m - h * 60); return h ? `${h} h ${String(mm === 60 ? 0 : mm).padStart(2, '0')}` : `${mm} min`; };
-    const fmtKm = km => (Number.isFinite(km) ? `${fr(km, km < 10 ? 1 : 0)} km` : '—');
+    const fmtKmOnly = km => (Number.isFinite(km) ? `${fr(km, km < 10 ? 1 : 0)} km` : '—');
+    const fmtKm = km => (globalThis.LCNDA_DIST && Number.isFinite(km) ? globalThis.LCNDA_DIST.wrap(km, fmtKmOnly(km)) : fmtKmOnly(km)); // 📏 km, miles ou les deux (app-distances.js)
     /** « ↶ Annuler » dans le message (le même bouton que la barre de l'outil) */
     const undoT = (tool, text) => { if (A().undoToast) A().undoToast(text, {undo: () => { const c = tool.el.querySelector('[data-cl-cmd="undo"]'); if (c && !c.disabled) c.click(); }}); else toast(text); };
     /** les couleurs : seulement le champ commun de l'app (UI.colorField) */

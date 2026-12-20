@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const ndDate = (t, cal) => (globalThis.LCNDA_NOMS_DATES?.formatDate && t ? globalThis.LCNDA_NOMS_DATES.formatDate(t, {calendar: cal || ''}) : (t ?? '')); // 📅 Noms et dates : sans réglage (en français), la date comme tapée
     const {$, $$, api, bindTableLinks, emptyState, escapeHtml, persistUiState, personName, plural, renderSidebar, setModule, state, summaryFromState, toast} = window.LCNDA_APP;
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
@@ -170,7 +171,7 @@
         const age = state.timeline.ages !== false && event._age ? ` <span class="chrono-age" title="${escapeHtml(T('Âge à cet événement'))}">🎂 ${escapeHtml(event._age)}</span>` : '';
         const warn = event._anomaly ? `<p class="chrono-anomaly" role="note">🚨 ${escapeHtml(event._anomaly.join(' · '))}</p>` : '';
         const lock = A().privateEventBadge?.(event) || ''; // 🔒 événement confidentiel : la pastille, pour le propriétaire
-        return `<strong>${escapeHtml(event.type)} · <button class="table-link" data-open-person="${Number(event.person_id) || ''}">${escapeHtml(eventName(event))}</button>${age}</strong>${lock}<p>${escapeHtml([event.date_text, event.place].filter(Boolean).join(' — '))}</p>${warn}<button type="button" class="chrono-more icon-button" data-chrono-more title="${escapeHtml(T('Plus d’actions'))}" aria-label="${escapeHtml(T('Plus d’actions'))}">⋯</button>`;
+        return `<strong>${escapeHtml(event.type)} · <button class="table-link" data-open-person="${Number(event.person_id) || ''}">${escapeHtml(eventName(event))}</button>${age}</strong>${lock}<p>${escapeHtml([ndDate(event.date_text), event.place].filter(Boolean).join(' — '))}</p>${warn}<button type="button" class="chrono-more icon-button" data-chrono-more title="${escapeHtml(T('Plus d’actions'))}" aria-label="${escapeHtml(T('Plus d’actions'))}">⋯</button>`;
     }
     function timelineRowsHtml(events) {
         return events.length ? `<div class="timeline">${events.map(event => `<article class="timeline-row${event._anomaly ? ' is-anomaly' : ''}" ${eventAttrs(event)}><div class="timeline-year">${event.year}</div><span class="timeline-node" style="--event-color:${escapeHtml(/^#[0-9a-f]{6}$/i.test(String(event.color||''))?event.color:'#0066cc')}"></span><div class="timeline-card">${eventInnerHtml(event)}</div></article>`).join('')}</div>` : emptyState({text: T('Aucun événement daté dans cette sélection.'), icon: '🕰️', hint: T('Ajoute des dates aux événements des fiches, ou montre d’autres sortes d’événements.')});

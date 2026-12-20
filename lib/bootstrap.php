@@ -1553,6 +1553,7 @@ function full_name(array $person, ?array $opts = null): string
     $o = $opts ?? name_display_settings();
     $pre = trim((string) ($person['prefix'] ?? '')); $last = trim((string) ($person['last_name'] ?? ''));
     $first = trim((string) ($person['first_name'] ?? '')); $middle = trim((string) ($person['middle_name'] ?? ''));
+    if (name_is_masked($person)) { return $first; } // 🔒 « Personne vivante » / « Fiche confidentielle » (invités) : tel quel, quel que soit le réglage
     if (($o['first'] ?? 'all') === 'usual') { $first = usual_first_name($first, $middle); $middle = ''; }
     if (!empty($o['caps']) && $last !== '') { $last = mb_strtoupper($last, 'UTF-8'); }
     $part = $pre !== '' && name_prefix_is_particle($pre);
@@ -1561,6 +1562,303 @@ function full_name(array $person, ?array $opts = null): string
     $parts = ($o['order'] ?? 'fl') === 'lf' ? [$part ? '' : $pre, $lastFull, $first, $middle, $suffix] : [$part ? '' : $pre, $first, $middle, $lastFull, $suffix];
     return trim(preg_replace('/\s+/u', ' ', implode(' ', array_filter($parts, static fn($x) => (string) $x !== ''))));
 }
+
+/* ═════ ✍️ Pour les écrans et les exports qui écrivaient le nom à leur façon ═════ */
+
+/** 🔒 une fiche masquée pour un invité (lib/visibilite.php : prénom « Personne vivante » ou « Fiche confidentielle », sans nom) */
+function name_is_masked(array $p): bool
+{
+    if (trim((string) ($p['last_name'] ?? '')) !== '' || trim((string) ($p['prefix'] ?? '')) !== '') { return false; }
+    $f = trim((string) ($p['first_name'] ?? ''));
+    if ($f === '') { return false; }
+    foreach (['Personne vivante', 'Fiche confidentielle'] as $m) { if ($f === $m || (function_exists('i18n_t') && $f === i18n_t($m))) { return true; } }
+    return false;
+}
+
+/** aucun réglage de nom changé (ordre, capitales, prénoms) : chaque écran écrit le nom exactement comme avant */
+function names_default(?array $o = null): bool
+{
+    $o = $o ?? name_display_settings();
+    return ($o['order'] ?? 'fl') === 'fl' && empty($o['caps']) && ($o['first'] ?? 'all') === 'all';
+}
+
+/** le nom d'un écran qui l'écrivait à sa façon ($legacy) : sans réglage, exactement comme avant ; sinon selon le réglage.
+ *  $caps : cet écran écrivait déjà le nom de famille en capitales, il le garde. Sans prénom ni nom connus : $legacy. */
+function name_or(array $p, string $legacy, bool $caps = false): string
+{
+    if (names_default()) { return $legacy; }
+    if (trim((string) ($p['first_name'] ?? '')) === '' && trim((string) ($p['last_name'] ?? '')) === '') { return $legacy; }
+    $o = name_display_settings();
+    if ($caps) { $o['caps'] = true; }
+    $n = full_name($p, $o);
+    return $n !== '' ? $n : $legacy;
+}
+
+/**
+ * Les noms déjà écrits par une requête (« prénom nom » fait en SQL, gardé tel quel pour chercher et trier) réécrits selon le réglage,
+ * pour l'affichage : $map = ['person_name' => 'person_id', 'owner_name' => ['p1_id', 'p2_id'], 'who' => 'fam:family_id', …]
+ * (colonne du nom => colonne(s) du n° de fiche ; « fam:col » : les deux conjoints de cette famille). Sans réglage : rien ne bouge
+ * (aucune requête). Seul le nom brut d'une fiche est réécrit, là où il se trouve dans le texte (« Jean Lacombe · recensement »,
+ * « Jean Lacombe et Marie Durand ») : un texte de remplacement (« Personne vivante », « Fiche confidentielle », un nom libre…)
+ * reste comme il est. $rows : une ligne ou une liste de lignes.
+ */
+function nd_names_rows(PDO $pdo, array $rows, array $map): array
+{
+    if (!$rows || names_default()) { return $rows; }
+    $single = !array_is_list($rows);
+    $list = $single ? [$rows] : $rows;
+    $fams = [];
+    foreach ($list as $r) { if (!is_array($r)) { continue; } foreach ($map as $keys) { foreach ((array) $keys as $k) { if (str_starts_with($k, 'fam:') && (int) ($r[substr($k, 4)] ?? 0) > 0) { $fams[(int) $r[substr($k, 4)]] = []; } } } }
+    if ($fams) {
+        try {
+            foreach (array_chunk(array_keys($fams), 400) as $chunk) {
+                $st = $pdo->prepare('SELECT id, partner1_id, partner2_id FROM families WHERE id IN (' . implode(',', array_fill(0, count($chunk), '?')) . ')'); $st->execute($chunk);
+                foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $f) { $fams[(int) $f['id']] = array_values(array_filter([(int) $f['partner1_id'], (int) $f['partner2_id']])); }
+            }
+        } catch (Throwable) { /* pas de familles : rien */ }
+    }
+    $idsOf = static function (array $r, $keys) use ($fams): array {
+        $out = [];
+        foreach ((array) $keys as $k) {
+            if (str_starts_with($k, 'fam:')) { foreach ($fams[(int) ($r[substr($k, 4)] ?? 0)] ?? [] as $id) { $out[] = $id; } }
+            elseif ((int) ($r[$k] ?? 0) > 0) { $out[] = (int) $r[$k]; }
+        }
+        return array_values(array_unique($out));
+    };
+    $ids = [];
+    foreach ($list as $r) { if (is_array($r)) { foreach ($map as $keys) { foreach ($idsOf($r, $keys) as $id) { $ids[$id] = true; } } } }
+    if (!$ids) { return $rows; }
+    $people = nd_name_parts($pdo, array_keys($ids));
+    foreach ($list as $i => $r) {
+        if (!is_array($r)) { continue; }
+        foreach ($map as $nameKey => $keys) {
+            if (!isset($r[$nameKey]) || !is_string($r[$nameKey]) || trim($r[$nameKey]) === '') { continue; }
+            $text = $r[$nameKey];
+            foreach ($idsOf($r, $keys) as $id) { if (isset($people[$id])) { $text = nd_replace_raw_name($text, $people[$id]); } }
+            $list[$i][$nameKey] = $text;
+        }
+    }
+    return $single ? $list[0] : $list;
+}
+
+/** un seul nom écrit par une requête ($raw, de la fiche $id), réécrit selon le réglage pour l'affichage (sans réglage : $raw tel quel) */
+function nd_name_of(PDO $pdo, int $id, string $raw): string
+{
+    if ($raw === '' || $id <= 0 || names_default()) { return $raw; }
+    return (string) (nd_names_rows($pdo, [['n' => $raw, 'id' => $id]], ['n' => 'id'])[0]['n'] ?? $raw);
+}
+
+/** le nom brut de la fiche (« prénom nom », avec ou sans les autres prénoms, la particule…) remplacé dans le texte par le nom selon le réglage */
+function nd_replace_raw_name(string $text, array $p): string
+{
+    $f = trim((string) ($p['first_name'] ?? '')); $m = trim((string) ($p['middle_name'] ?? '')); $l = trim((string) ($p['last_name'] ?? ''));
+    if ($f === '' && $l === '') { return $text; }
+    $norm = static fn(string $s) => trim((string) preg_replace('/\s+/u', ' ', $s));
+    $cands = array_values(array_unique(array_filter(array_map($norm, [$f . ' ' . $m . ' ' . $l, full_name_plain($p), $f . ' ' . $l, $f . ' ' . $m . ' ' . mb_strtoupper($l, 'UTF-8'), $f . ' ' . mb_strtoupper($l, 'UTF-8')]))));
+    usort($cands, static fn($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+    $shown = full_name($p);
+    if (in_array($norm($text), $cands, true)) { return $shown; }
+    foreach ($cands as $c) {
+        $out = preg_replace('/(?<![\p{L}\p{N}])' . preg_quote($c, '/') . '(?![\p{L}\p{N}])/u', str_replace(['\\', '$'], ['\\\\', '\\$'], $shown), $text, 1, $n);
+        if ($n && is_string($out)) { return $out; }
+    }
+    return $text;
+}
+
+/** les morceaux du nom de quelques fiches (lus une fois par requête) */
+function nd_name_parts(PDO $pdo, array $ids): array
+{
+    static $cache = [];
+    $want = array_values(array_filter(array_map('intval', $ids), static fn($id) => $id > 0 && !array_key_exists($id, $cache)));
+    foreach (array_chunk($want, 400) as $chunk) {
+        foreach ($chunk as $id) { $cache[$id] = null; }
+        try {
+            $st = $pdo->prepare('SELECT id, first_name, middle_name, last_name, prefix, suffix FROM persons WHERE id IN (' . implode(',', array_fill(0, count($chunk), '?')) . ')');
+            $st->execute($chunk);
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $p) { $cache[(int) $p['id']] = $p; }
+        } catch (Throwable) { /* table absente : rien */ }
+    }
+    $out = [];
+    foreach ($ids as $id) { $id = (int) $id; if (!empty($cache[$id])) { $out[$id] = $cache[$id]; } }
+    return $out;
+}
+
+/* ═════ 📅 L'écriture des dates (la même règle que assets/js/app-noms-dates.js → formatDate) ═════ */
+
+/** Réglages → Apparence → « Noms et dates » (clé « genealogie-dates ») ; sans réglage : la date comme tapée (en français) */
+function date_display_settings(?array $set = null): array
+{
+    static $cached = null;
+    if ($set !== null) { $cached = $set + ['style' => 'auto', 'country' => '', 'age' => false]; return $cached; } // (pour les essais)
+    if ($cached !== null) { return $cached; }
+    $cached = ['style' => 'auto', 'country' => '', 'age' => false];
+    try {
+        if (function_exists('db')) {
+            $st = db()->prepare("SELECT value FROM app_settings WHERE key='genealogie-dates'");
+            $st->execute(); $raw = $st->fetchColumn();
+            $d = is_string($raw) ? json_decode($raw, true) : null;
+            if (is_array($d)) {
+                if (in_array($d['style'] ?? null, ['auto', 'long', 'num', 'year'], true)) { $cached['style'] = $d['style']; }
+                if (in_array($d['country'] ?? null, ['', 'fr', 'us', 'gb', 'de', 'nl', 'iso', 'gen'], true)) { $cached['country'] = $d['country']; }
+                if (is_bool($d['age'] ?? null)) { $cached['age'] = $d['age']; }
+            }
+        }
+    } catch (Throwable) { /* pas encore de table : comme avant */ }
+    return $cached;
+}
+
+/** le réglage résolu (null : la date reste comme tapée) */
+function date_display_resolve(?array $s = null, ?string $lang = null): ?array
+{
+    $s = $s ?? date_display_settings();
+    $lang = $lang ?? (function_exists('i18n_lang') ? i18n_lang() : 'fr');
+    if (($s['style'] ?? 'auto') === 'auto' && ($s['country'] ?? '') === '' && $lang === 'fr') { return null; }
+    $country = (string) ($s['country'] ?? '');
+    if ($country === '') {
+        if (in_array($lang, ['fr', 'es', 'it', 'pt', 'ca', 'lb'], true)) { $country = 'fr'; }
+        elseif ($lang === 'en') { $country = preg_match('/\ben-(?!us\b)[a-z]{2}\b/i', (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')) && !preg_match('/^\s*en-us\b/i', (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')) ? 'gb' : 'us'; }
+        elseif (in_array($lang, ['de', 'pl'], true)) { $country = 'de'; }
+        elseif ($lang === 'nl') { $country = 'nl'; }
+        else { $country = 'intl'; }
+    }
+    return ['style' => ($s['style'] ?? 'auto') === 'auto' ? 'num' : $s['style'], 'country' => $country, 'lang' => $lang];
+}
+
+function nd_fold(string $t): string
+{
+    if (class_exists('Normalizer')) { $n = Normalizer::normalize($t, Normalizer::FORM_D); if (is_string($n)) { return mb_strtolower((string) preg_replace('/\p{Mn}+/u', '', $n), 'UTF-8'); } }
+    return mb_strtolower(strtr($t, ['é' => 'e', 'è' => 'e', 'ê' => 'e', 'É' => 'E', 'È' => 'E', 'û' => 'u', 'Û' => 'U', 'ä' => 'a', 'Ä' => 'A', 'ô' => 'o', 'Ô' => 'O', 'à' => 'a', 'î' => 'i']), 'UTF-8');
+}
+
+function nd_month_of(string $w): int
+{
+    static $m = ['janvier' => 1, 'janv' => 1, 'jan' => 1, 'january' => 1, 'januar' => 1, 'fevrier' => 2, 'fevr' => 2, 'fev' => 2, 'february' => 2, 'feb' => 2, 'februar' => 2, 'mars' => 3, 'mar' => 3, 'march' => 3, 'marz' => 3, 'maerz' => 3,
+        'avril' => 4, 'avr' => 4, 'april' => 4, 'apr' => 4, 'mai' => 5, 'may' => 5, 'juin' => 6, 'june' => 6, 'jun' => 6, 'juni' => 6, 'juillet' => 7, 'juil' => 7, 'july' => 7, 'jul' => 7, 'juli' => 7, 'aout' => 8, 'august' => 8, 'aug' => 8,
+        'septembre' => 9, 'sept' => 9, 'september' => 9, 'sep' => 9, '7bre' => 9, 'octobre' => 10, 'oct' => 10, 'october' => 10, 'oktober' => 10, 'okt' => 10, '8bre' => 10, 'novembre' => 11, 'nov' => 11, 'november' => 11, '9bre' => 11,
+        'decembre' => 12, 'dec' => 12, 'december' => 12, 'dezember' => 12, 'dez' => 12, 'xbre' => 12, '10bre' => 12];
+    return $m[(string) preg_replace('/\.$/', '', nd_fold($w))] ?? 0;
+}
+
+function nd_ok_day(int $y, int $mo, int $d): bool
+{
+    if ($mo < 1 || $mo > 12 || $d < 1) { return false; }
+    $dim = [31, ($y % 4 === 0 && ($y % 100 !== 0 || $y % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][$mo - 1];
+    return $d <= $dim;
+}
+
+/** les dates trouvées dans le texte (positions en octets) : [{at, len, y, m, d}] */
+function nd_find_dates(string $s): array
+{
+    $taken = []; $found = [];
+    $add = static function (int $at, int $len, int $y, int $m, int $d) use (&$taken, &$found): void {
+        $b = $at + $len;
+        foreach ($taken as [$x, $z]) { if ($at < $z && $b > $x) { return; } }
+        if (!$y || $y < 100 || $m < 1 || $m > 12 || ($d && !nd_ok_day($y, $m, $d))) { return; }
+        $taken[] = [$at, $b]; $found[] = ['at' => $at, 'len' => $len, 'y' => $y, 'm' => $m, 'd' => $d];
+    };
+    $each = static function (string $re, callable $fn) use ($s): void {
+        if (preg_match_all($re, $s, $all, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) { foreach ($all as $mt) { $fn($mt); } }
+    };
+    $each('/(?<![\p{L}\p{N}])(1er|[0-3]?\d)(?:er|e|ème|eme)?\s+(\p{L}{3,10}\.?|[789x]bre|10bre)\s*,?\s+(\d{3,4})(?!\p{N})/iu', static function ($mt) use ($add) {
+        $m = nd_month_of($mt[2][0]); if ($m) { $add($mt[0][1], strlen($mt[0][0]), (int) $mt[3][0], $m, strtolower($mt[1][0]) === '1er' ? 1 : (int) $mt[1][0]); } });
+    $each('/(?<![\p{L}\p{N}])(\p{L}{3,10})\.?\s+([0-3]?\d)(?:st|nd|rd|th)?,\s*(\d{3,4})(?!\p{N})/iu', static function ($mt) use ($add) {
+        $m = nd_month_of($mt[1][0]); if ($m) { $add($mt[0][1], strlen($mt[0][0]), (int) $mt[3][0], $m, (int) $mt[2][0]); } });
+    $each('/(?<![\p{N}\-\/.])(\d{4})-(\d{1,2})-(\d{1,2})(?![\p{N}\-\/])/u', static fn($mt) => $add($mt[0][1], strlen($mt[0][0]), (int) $mt[1][0], (int) $mt[2][0], (int) $mt[3][0]));
+    $each('/(?<![\p{N}\/.\-])([0-3]?\d)([\/.\-])([01]?\d)\2(\d{3,4})(?![\p{N}\/.\-])/u', static fn($mt) => $add($mt[0][1], strlen($mt[0][0]), (int) $mt[4][0], (int) $mt[3][0], (int) $mt[1][0]));
+    $each('/(?<![\p{L}\p{N}])(\p{L}{3,10}\.?|[789x]bre|10bre)\s+(\d{3,4})(?!\p{N})/iu', static function ($mt) use ($add) {
+        $m = nd_month_of($mt[1][0]); if ($m) { $add($mt[0][1], strlen($mt[0][0]), (int) $mt[2][0], $m, 0); } });
+    $each('/(?<![\p{N}\/.\-])([01]?\d)\/(\d{3,4})(?![\p{N}\/.\-])/u', static fn($mt) => $add($mt[0][1], strlen($mt[0][0]), (int) $mt[2][0], (int) $mt[1][0], 0));
+    usort($found, static fn($a, $b) => $a['at'] <=> $b['at']);
+    return $found;
+}
+
+/** un motif ICU (« d MMMM y ») rempli avec nos nombres (sans passer par le calendrier d'ICU, qui change de calendrier en 1582) */
+function nd_icu_fill(string $pattern, string $locale, int $y, int $m, int $d): ?string
+{
+    if (!class_exists('IntlDateFormatter')) { return null; }
+    try {
+        $monthName = static function (string $tok) use ($locale, $m): string {
+            $f = new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, 'UTC', IntlDateFormatter::GREGORIAN, $tok);
+            return (string) $f->format(gmmktime(12, 0, 0, $m, 15, 2000));
+        };
+        $out = '';
+        preg_match_all("/'(?:[^']|'')*'|([a-zA-Z])\\1*|./u", $pattern, $toks);
+        foreach ($toks[0] as $tok) {
+            $c = $tok[0];
+            if ($c === "'") { $out .= $tok === "''" ? "'" : str_replace("''", "'", substr($tok, 1, -1)); continue; }
+            $n = strlen($tok);
+            if ($c === 'd') { if (!$d) { return null; } $out .= $n >= 2 ? str_pad((string) $d, 2, '0', STR_PAD_LEFT) : (string) $d; }
+            elseif ($c === 'M' || $c === 'L') { $out .= $n >= 3 ? $monthName(str_repeat($c, $n)) : ($n === 2 ? str_pad((string) $m, 2, '0', STR_PAD_LEFT) : (string) $m); }
+            elseif ($c === 'y' || $c === 'Y' || $c === 'u') { $out .= (string) $y; }
+            elseif (ctype_alpha($c)) { return null; } // un champ inconnu (jour de la semaine…) : on laisse la date comme tapée
+            else { $out .= $tok; }
+        }
+        return trim($out);
+    } catch (Throwable) { return null; }
+}
+
+function nd_icu_pattern(string $locale, string $skeleton, int $fallbackStyle): ?string
+{
+    try {
+        if (class_exists('IntlDatePatternGenerator')) { $g = new IntlDatePatternGenerator($locale); $p = $g->getBestPattern($skeleton); if (is_string($p) && $p !== '') { return $p; } }
+        if (class_exists('IntlDateFormatter')) { return (new IntlDateFormatter($locale, $fallbackStyle, IntlDateFormatter::NONE, 'UTC'))->getPattern() ?: null; }
+    } catch (Throwable) {}
+    return null;
+}
+
+/** une date sûre écrite selon le réglage ; null : la laisser comme tapée */
+function nd_fmt_parts(array $x, array $cfg): ?string
+{
+    ['y' => $y, 'm' => $m, 'd' => $d] = $x;
+    $p2 = static fn(int $n) => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
+    static $GED = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    static $LOC = ['fr' => 'fr_FR', 'en' => 'en_GB', 'es' => 'es_ES', 'de' => 'de_DE', 'it' => 'it_IT', 'pt' => 'pt_PT', 'pl' => 'pl_PL', 'nl' => 'nl_NL'];
+    $lang = (string) $cfg['lang'];
+    if ($cfg['style'] === 'year') { return (string) $y; }
+    if ($cfg['style'] === 'long') {
+        $loc = $lang === 'en' ? ($cfg['country'] === 'gb' ? 'en_GB' : ($cfg['country'] === 'us' ? 'en_US' : 'en_GB')) : ($LOC[$lang] ?? $lang);
+        if ($lang === 'fr' && !class_exists('IntlDateFormatter')) {
+            $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][$m - 1];
+            return $d ? ($d === 1 ? '1er' : (string) $d) . ' ' . $mois . ' ' . $y : $mois . ' ' . $y;
+        }
+        $pat = nd_icu_pattern($loc, $d ? 'dMMMMy' : 'MMMMy', IntlDateFormatter::LONG);
+        $out = $pat !== null ? nd_icu_fill($pat, $loc, $y, $m, $d) : null;
+        if ($out === null || $out === '') { return null; }
+        return $d === 1 && str_starts_with($loc, 'fr') ? (string) preg_replace('/^1(?=\s)/u', '1er', $out) : $out;
+    }
+    switch ($cfg['country']) {
+        case 'gen': return $d ? "$d {$GED[$m - 1]} $y" : "{$GED[$m - 1]} $y";
+        case 'iso': return $d ? "$y-{$p2($m)}-{$p2($d)}" : "$y-{$p2($m)}";
+        case 'us': return $d ? "{$p2($m)}/{$p2($d)}/$y" : "{$p2($m)}/$y";
+        case 'de': return $d ? "{$p2($d)}.{$p2($m)}.$y" : "{$p2($m)}.$y";
+        case 'nl': return $d ? "{$p2($d)}-{$p2($m)}-$y" : "{$p2($m)}-$y";
+        case 'intl':
+            $loc = $LOC[$lang] ?? $lang; $pat = nd_icu_pattern($loc, $d ? 'ddMMyyyy' : 'MMyyyy', IntlDateFormatter::SHORT);
+            return $pat !== null ? nd_icu_fill($pat, $loc, $y, $m, $d) : null;
+    }
+    return $d ? "{$p2($d)}/{$p2($m)}/$y" : "{$p2($m)}/$y"; // fr, gb
+}
+
+/**
+ * 📅 Une date montrée ou exportée selon le réglage « Noms et dates » (la même règle que formatDate d'app-noms-dates.js) :
+ * sans réglage, en français, exactement comme tapée. Une date incomplète reste incomplète (rien d'inventé), les mots autour
+ * (vers, avant, entre…) restent, une date d'un autre calendrier (républicain, julien, hébreu…) reste comme tapée. Rien n'est enregistré.
+ */
+function display_date(mixed $text, string $calendar = '', ?array $s = null, ?string $lang = null): string
+{
+    $t = $text === null ? '' : (string) $text;
+    if (trim($t) === '' || !preg_match('/\d/', $t)) { return $t; }
+    if ($calendar !== '' && !preg_match('/^gr[ée]gorien|^gregorian$/iu', $calendar)) { return $t; }
+    if (preg_match('/@#|\ban\s+(?:[ivx]+|\d{1,2})\b|vend[ée]miaire|brumaire|frimaire|niv[ôo]se|pluvi[ôo]se|vent[ôo]se|germinal|flor[ée]al|prairial|messidor|thermidor|fructidor|sans-?culottides|\b(?:julian|french r|hebrew)\b/iu', $t)) { return $t; }
+    $cfg = date_display_resolve($s, $lang);
+    if ($cfg === null) { return $t; }
+    $list = nd_find_dates($t);
+    if (!$list) { return $t; }
+    $out = ''; $pos = 0;
+    foreach ($list as $x) { $f = nd_fmt_parts($x, $cfg); $out .= substr($t, $pos, $x['at'] - $pos) . ($f ?? substr($t, $x['at'], $x['len'])); $pos = $x['at'] + $x['len']; }
+    return $out . substr($t, $pos);
+}
+
 
 function log_change(PDO $pdo, string $entityType, ?int $entityId, string $action, string $summary, ?array $before = null, ?array $after = null): void
 {

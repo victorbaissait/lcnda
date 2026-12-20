@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1212 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1216 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -283,6 +283,10 @@ Lists → Media and documents → “⤒ Import photos”. Google Photos: the .z
 ### How do I import a file (GEDCOM, CSV table, setting, list…)?
 
 All the “⤒ Import…” buttons open the same 3-step window: 1. drag the file (or paste it, or choose it); 2. you see what will come in (“12 people”, “34 rows”, the name of the setting…); 3. “⤒ Import”. When possible, the message that follows offers “↶ Undo”.
+
+### I changed the icon colours, but when the app is closed I see the old one: is it a bug?
+
+No. The new icon applies while the app is open: in the Mac Dock, in the Windows or Linux taskbar, and in the browser tab. When the app is closed, the Dock, the Finder and the Start menu show the icon stored in the app’s files: changing it would break the app’s signature, and the Mac or Windows would block it. Your choice is kept: it comes back every time you open the app. To change the colours (the background, the three rectangles, the line) or go back to the original icon: Settings → 🎨 Appearance → “App icon”.
 
 ### Can the tab menu go at the bottom, or the column on the right?
 
@@ -1498,6 +1502,14 @@ Settings → Appearance (“Theme and colours”) → “✍️ Names and dates�
 
 Settings → Navigation → “Menus, column and lists” → “Startup” tab. “Where I left off” (the default) reopens the last page. “Always on:” opens the dashboard, your record (the starting person ⭐), the tree centred on them, the map, a specific record or one of your tabs. A direct link (a bookmark, a QR code) always opens its own page. In browse-only mode and on guest devices, nothing changes. “↶ Undo” goes back.
 
+### How do I colour the rows of the People list by branch?
+
+Lists → People → “⋯” → “🎨 Colour the rows…”. “No colour” (the default) or “By branch”: a blue band on the left for the father’s side, pink for the mother’s side (the branch colours of the tree design); someone outside your ancestors stays uncoloured. “⚙️ Advanced settings ▸”: your own rules (paternal branch, maternal branch, living person, Sosa ancestor, a label), each with its colour; the first true rule colours the row, ⠿ or ↑ ↓ for the order; “Also tint the row background” if you like. The left column follows. Sorting and filters do not change; every change has its “↶ Undo”. Guests see the same colours, never for a confidential record or a hidden person.
+
+### How do I show distances in miles for an American relative?
+
+Settings → Appearance (“Theme and colours”) → “📏 Distance unit” box. “By the app language” (the default: miles when the app is in English, kilometres otherwise), “Kilometres” or “Miles”; in “⚙️ Advanced settings ▸”, “Show both” (“512 km · 318 mi”). It applies to the map measuring tool, distances and travel times between places, the map radius and trip, “farthest from home” (animal tracking) and the diagrams that show distances. What you type and what is stored stays in kilometres.
+
 ### My relatives struggle to read the family page: how do I make the text bigger?
 
 At the top of the family page (the one for family accounts), three buttons: “A−” and “A+” set the text from 100% to 200%, “◐ Contrast” shows white on black with yellow headings. Each relative chooses for themselves: it is remembered on their device, without changing their computer settings. Nothing changes for you in the app.
@@ -1630,9 +1642,13 @@ The tree with the person in the middle, their spouse, their parents and their ch
 
 Settings → Accessibility → “🧩 One thing at a time”. The app hides the rarely used tools (DNA, comparison, split screen, dashboard settings, deleting or locking a record…) and enlarges the main buttons. Nothing is deleted: the “Simple mode — Show everything” banner, at the bottom right, brings everything back in one click.
 
-### How do I have a screen reader read the description of images?
+### How do I get a screen reader to read image descriptions?
 
-Settings → Accessibility → “Describe the images”. Each photo in your media is read with its description, otherwise its title, its date, its place and the people linked to it. To write it yourself, open a media item: “Image description (read aloud)” field.
+Open the media (photo, document, PDF, video or sound): field “Description (read by screen readers)”, under the note. Say what can be seen or heard, in one or two sentences; it is kept straight away. Your description is always used: text of the image, name of the video, sound or PDF, and also in the website you build. Settings → Accessibility → “Describe images” adds, for media without a description, a sentence made of their title, date, place and linked people. A video or sound transcribed in the sound studio (with the time of each line) gets its “Transcription” subtitles. In viewing mode and for guest devices, the description of a hidden media (confidential, masked, or linked to a hidden person) is never sent.
+
+### How do I use the app with a screen reader (VoiceOver, NVDA)?
+
+The app works with VoiceOver (Mac: ⌘ + F5), NVDA or JAWS (Windows). Tab and Shift + Tab move from one button to the next; the first one, “Skip to content”, skips the top bar and goes into the open screen. The top bar is the “Main navigation”, the open screen the main region (with NVDA, key D to move from one to the other; with VoiceOver, the rotor). On a list row, the menu key or Shift + F10 (VO + Shift + M with VoiceOver) opens the same menu as “⋯”; in a menu, up and down arrows, Enter chooses, Escape closes and goes back to the button. A window that opens receives the focus; Escape closes it and the focus goes back to the button that opened it. Messages at the bottom of the screen are read automatically; ⌘ or Ctrl + ⌥ or Alt + M goes into the latest message (its “↶ Undo” button), Escape leaves it; ⌘ or Ctrl + ⌥ or Alt + Z opens the history of actions to undo. Maps and trees are announced with their number of markers or people, diagrams with a sentence that describes them. F1: all shortcuts. Settings → Accessibility → “🦮 Screen reader”: have images described.
 
 ### How do I always show the subtitles of videos and montages?
 

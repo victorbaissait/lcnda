@@ -31,7 +31,8 @@
     const kiosk = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly');
     const link = (url, label) => (window.LCNDA_UI?.extLink ? window.LCNDA_UI.extLink(url, label) : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">↗ ${esc(label)}</a>`);
     const km = (a, b) => { const R = 6371, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dg = (b.lng - a.lng) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
-    const fmtKm = n => `${nf(n < 10 ? Math.round(n * 10) / 10 : Math.round(n), n < 10 ? 1 : 0)} km`;
+    const fmtKmOnly = n => `${nf(n < 10 ? Math.round(n * 10) / 10 : Math.round(n), n < 10 ? 1 : 0)} km`;
+    const fmtKm = n => (globalThis.LCNDA_DIST && Number.isFinite(n) ? globalThis.LCNDA_DIST.wrap(n, fmtKmOnly(n)) : fmtKmOnly(n)); // 📏 km, miles ou les deux (app-distances.js)
     const geo = (tr, id) => { const p = id && tr.places[id]; return p && p.lat != null && p.lng != null ? {lat: p.lat, lng: p.lng, name: p.name, id} : null; };
     const related = (key, list) => { ext.tresorRelated = ext.tresorRelated || {}; ext.tresorRelated[key] = list; };
     const relOpen = k => () => ext.tresors?.open(k);

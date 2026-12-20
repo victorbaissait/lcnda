@@ -23,6 +23,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -491,7 +492,7 @@
 
     /* ═════════════════════════ A4 : l'en-tête de la fiche, avec ses vraies données ═════════════════════════ */
     const fem = p => p?.gender === 'female';
-    const nameOf = p => [p?.first_name, p?.middle_name, p?.last_name].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || 'Sans nom';
+    const nameOf = p => ndName(p || {}, [p?.first_name, p?.middle_name, p?.last_name].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()) || 'Sans nom';
     const evOf = (detail, tags) => { for (const t of tags) { const e = (detail?.events || []).find(x => x.gedcom_tag === t && (x.date_text || x.place_name)); if (e) return e; } return null; };
     const placeLong = e => { if (!e?.place_name) return ''; const dep = e.county || e.state || ''; return dep && dep !== e.place_name ? `${e.place_name} (${dep})` : e.place_name; };
     const occOf = detail => String(detail?.person?.occupation || evOf(detail, ['OCCU'])?.description || evOf(detail, ['OCCU'])?.value || '').trim();
@@ -563,7 +564,7 @@
         }
         if (d.v === 'acte') {
             add('<div class="lc-acte-orn lc-dz" aria-hidden="true">— ❦ —</div>', 'afterbegin');
-            const grp = p.surname_group ? ` · Groupe ${esc(p.surname_group)}` : ''; const pn = [p.first_name, p.last_name].filter(Boolean).join(' ');
+            const grp = p.surname_group ? ` · Groupe ${esc(p.surname_group)}` : ''; const pn = ndName(p, [p.first_name, p.last_name].filter(Boolean).join(' '));
             nm?.querySelector('h2, h1')?.insertAdjacentHTML('beforebegin', `<div class="lc-acte-k lc-dz">Extrait de la fiche${pn ? ` de ${esc(pn)}` : ''}${grp}</div>`);
             add(`<p class="lc-acte-txt lc-dz">${acteText(detail, d.under)}</p>`);
             const sosa = hero.querySelector('.ui-badge.is-sosa');
@@ -708,7 +709,7 @@
         add: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
     };
     const iconAction = (k, label) => `<button type="button" class="icon-action icon-${k}${k === 'delete' ? ' is-danger' : ''}" aria-label="${esc(label)}" title="${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${PERSON_ICONS[k]}</svg></button>`;
-    const pName = p => esc([p.first_name, p.last_name].filter(Boolean).join(' ') || p.name || 'Sans nom');
+    const pName = p => esc(ndName(p, [p.first_name, p.last_name].filter(Boolean).join(' ')) || p.name || 'Sans nom');
     const yearsTxt = p => { const b = p.birth_date || p.birth_year || '', d = p.death_date || p.death_year || ''; return b || d ? `${b || '?'} — ${d || (p.living_status === 'living' ? '' : '?')}` : ''; };
     /** les années d'une pastille du menu de choix, écrites comme lib/picker.php (« 1894 – 1970 », « 1894 », « † 1970 ») */
     const pkShort = p => { const b = p.birth_year, d = p.death_year; return b && d ? `${b} – ${d}` : b ? String(b) : d ? `† ${d}` : ''; };

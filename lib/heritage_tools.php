@@ -437,7 +437,7 @@ function cited_names_data(PDO $pdo, string $q = ''): array
         FROM cited_names c LEFT JOIN media m ON m.id=c.media_id LEFT JOIN persons p ON p.id=c.person_id{$where} ORDER BY c.name_key, COALESCE(c.year, 9999)");
     $stmt->execute($params);
     $groups = [];
-    foreach (with_labels($pdo, 'cited_name', $stmt->fetchAll()) as $r) {
+    foreach (with_labels($pdo, 'cited_name', nd_names_rows($pdo, $stmt->fetchAll(), ['person_name' => 'person_id'])) as $r) { // ✍️ Noms et dates
         $g = &$groups[$r['name_key']];
         $g ??= ['key' => $r['name_key'], 'name' => $r['name'], 'items' => [], 'roles' => [], 'occupations' => [], 'places' => [], 'from' => null, 'to' => null, 'person_id' => null, 'person_name' => ''];
         $g['items'][] = $r;
@@ -497,7 +497,7 @@ function media_transcription_detail(PDO $pdo, int $id): array
     if (!$m) { throw new RuntimeException('Média introuvable'); }
     $c = $pdo->prepare("SELECT c.*, trim(p.first_name||' '||p.last_name) AS person_name FROM cited_names c LEFT JOIN persons p ON p.id=c.person_id WHERE c.media_id=? ORDER BY c.id");
     $c->execute([$id]);
-    $m['marks'] = $c->fetchAll();
+    $m['marks'] = nd_names_rows($pdo, $c->fetchAll(), ['person_name' => 'person_id']); // ✍️ Noms et dates
     $m['suggestions'] = cited_name_suggestions($pdo, (string) $m['transcription'], array_column($m['marks'], 'name_key'));
     $l = $pdo->prepare("SELECT e.id, e.date_text, e.year, t.label AS type_label, trim(p.first_name||' '||p.last_name) AS person_name FROM media_links ml JOIN events e ON e.id=ml.entity_id JOIN event_types t ON t.id=e.event_type_id LEFT JOIN persons p ON p.id=e.person_id WHERE ml.media_id=? AND ml.entity_type='event'");
     $l->execute([$id]);
@@ -621,7 +621,7 @@ function impossible_journeys(PDO $pdo, int $personId = 0): array
     $owners = [];
     foreach ($alerts as $a) { foreach (['a', 'b'] as $k) { if ($a[$k]['owner_id']) { $owners[(int) $a[$k]['owner_id']] = ''; } } }
     if ($owners) {
-        foreach ($pdo->query('SELECT id, trim(first_name||\' \'||last_name) AS n FROM persons WHERE id IN (' . implode(',', array_keys($owners)) . ')') as $o) { $owners[(int) $o['id']] = (string) $o['n']; }
+        foreach ($pdo->query('SELECT id, trim(first_name||\' \'||last_name) AS n FROM persons WHERE id IN (' . implode(',', array_keys($owners)) . ')') as $o) { $owners[(int) $o['id']] = nd_name_of($pdo, (int) $o['id'], (string) $o['n']); }
     }
     $people = collection_people($pdo, array_column($alerts, 'person_id'));
     foreach ($alerts as &$a) {

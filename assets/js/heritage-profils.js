@@ -25,6 +25,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART; if (!ART?.define) return;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -412,7 +413,7 @@
             : `<p class="muted pf-small">Artiste, sportif, élu, militaire, agriculteur, enseignant… : coche ce que cette personne était ; chaque profil ajoute ses sections à sa page.</p>${edit(`<div class="ar-row"><button type="button" class="button small secondary" data-pf-choose-pid="${p.id}">🧩 Choisir ses profils…</button></div>`)}`;
         return A().card(index, '🧩 Cette personne était…', known.length || '', `<div class="pf-block">${body}</div>`, 'span-12');
     };
-    const nameOf = p => `${p?.first_name || ''} ${String(p?.last_name || '').toLocaleUpperCase('fr-FR')}`.trim();
+    const nameOf = p => ndName(p || {}, `${p?.first_name || ''} ${String(p?.last_name || '').toLocaleUpperCase('fr-FR')}`.trim(), {caps: true});
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-pf-choose-pid],[data-pf-page-pid]'); if (!b || b.closest('.ar-dlg')) return;
         e.preventDefault();
@@ -531,7 +532,7 @@
     }};
     // 👤 Identité, famille (la fiche de toujours)
     const kin = (p, m, f, u) => p?.gender === 'female' ? f : p?.gender === 'male' ? m : u;
-    const pName = x => `${x?.first_name || ''} ${String(x?.last_name || '').toLocaleUpperCase('fr-FR')}`.trim() || '?';
+    const pName = x => ndName(x || {}, `${x?.first_name || ''} ${String(x?.last_name || '').toLocaleUpperCase('fr-FR')}`.trim(), {caps: true}) || '?';
     const pChip = x => x?.id ? `<button type="button" class="ar-linkbtn" data-ar-person="${Number(x.id)}">${esc(pName(x))}</button>` : esc(pName(x));
     ART.pageSections.pf_identity = {icon: '👤', label: 'Identité, famille', w: '½', profile: 'common', render: C => {
         const st = C.store, d = st._pfDetail;

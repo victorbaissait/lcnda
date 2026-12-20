@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -703,7 +704,7 @@
             const m = H.meta; m.census = m.census || []; let rows = [];
             const pids = new Set([...(m.people || []).map(p => +p.id), ...H.floors.flatMap(f => f.rooms.flatMap(r => (r.people || []).map(p => +p.id)))]);
             const lab = r => ({label: `Recensement ${r.year}${r.place ? ` · ${r.place}` : ''}${r.address ? ` · ${r.address}` : ''}`.slice(0, 200), short: `${r.year}${r.place || r.address ? ` · ${r.place || r.address}` : ''}`.slice(0, 120)});
-            const who = r => (r.members || []).map(x => [x.first_name, x.last_name].filter(Boolean).join(' ') || x.display_name).filter(Boolean);
+            const who = r => (r.members || []).map(x => ndName(x, [x.first_name, x.last_name].filter(Boolean).join(' ')) || x.display_name).filter(Boolean);
             const mineR = r => (r.members || []).some(x => pids.has(+x.person_id)), vl = verList(), picked = new Set();
             ext.openDialog({eyebrow: 'MAISON', title: '＋ Un recensement', submitLabel: 'Relier', wide: true,
                 body: `<span class="pk-lab">Recensements à rattacher</span><div class="h-pk-solo">${PK().pickerField({name: 'hs_census', kind: 'census', multiple: true})}</div><p class="muted small" data-hs-chint></p>

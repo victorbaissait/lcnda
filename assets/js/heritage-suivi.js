@@ -49,7 +49,8 @@
         const d = daysSince(iso); if (d == null) return iso ? dateFr(iso) : '';
         if (d < 1) return 'aujourd’hui'; if (d < 60) return plural(d, 'jour'); if (d < 730) return `${Math.round(d / 30.4)} mois`; return plural(Math.round(d / 365.25), 'an');
     }
-    const kmText = k => k == null ? '' : k < 1 ? `${Math.round(k * 1000)} m` : `${k.toLocaleString('fr-FR', {maximumFractionDigits: k < 10 ? 1 : 0})} km`;
+    const kmTextKm = k => k == null ? '' : k < 1 ? `${Math.round(k * 1000)} m` : `${k.toLocaleString('fr-FR', {maximumFractionDigits: k < 10 ? 1 : 0})} km`;
+    const kmText = k => (globalThis.LCNDA_DIST && Number.isFinite(k) ? globalThis.LCNDA_DIST.wrap(k, kmTextKm(k), {small: true}) : kmTextKm(k)); // 📏 km, miles ou les deux (app-distances.js)
     const COLORS = ['#055dff', '#e8590c', '#7b3fb5', '#1a8a3a', '#d7262e', '#0aa2a8', '#b8860b', '#c2185b', '#455a64', '#6d4c41'];
 
     /* ═════════ Les données (une seule demande pour tous les blocs, gardée 3 s) ═════════ */

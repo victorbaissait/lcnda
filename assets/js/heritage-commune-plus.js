@@ -39,7 +39,8 @@
     function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} }
     const on = k => settings()[k] !== false;
     const kiosk = () => document.body.classList.contains('is-kiosk') || document.body.classList.contains('ms-on');
-    const fmtKm = km => (km < 1 ? T('{n} m', {n: Math.round(km * 1000)}) : T('{n} km', {n: String(km).replace('.', ',')}));
+    const fmtKmOnly = km => (km < 1 ? T('{n} m', {n: Math.round(km * 1000)}) : T('{n} km', {n: String(km).replace('.', ',')}));
+    const fmtKm = km => (globalThis.LCNDA_DIST && Number.isFinite(km) ? globalThis.LCNDA_DIST.wrap(km, fmtKmOnly(km), {small: true}) : fmtKmOnly(km)); // 📏 km, miles ou les deux (app-distances.js)
     const fmtDate = ts => { try { return new Date(ts * 1000).toLocaleDateString('fr-FR'); } catch (_) { return ''; } };
     const ext_link = (url, label) => `${window.LCNDA_UI.extLink(url, label)}`;
 

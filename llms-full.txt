@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1212 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1216 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -283,6 +283,10 @@ Onglet « 🧬 ADN » → Correspondances (ou Chromosomes) → « ⤒ Importer (
 ### Comment importer un fichier (GEDCOM, tableau CSV, réglage, liste…) ?
 
 Tous les boutons « ⤒ Importer… » ouvrent la même fenêtre en 3 étapes : 1. glisse le fichier (ou colle-le, ou choisis-le) ; 2. tu vois ce qui va entrer (« 12 personnes », « 34 lignes », le nom du réglage…) ; 3. « ⤒ Importer ». Quand c’est possible, le message qui suit propose « ↶ Annuler ».
+
+### J’ai changé les couleurs de l’icône, mais quand l’app est fermée je vois l’ancienne : est-ce un bug ?
+
+Non. La nouvelle icône s’applique pendant que l’app est ouverte : dans le Dock du Mac, dans la barre des tâches de Windows ou de Linux, et dans l’onglet du navigateur. Quand l’app est fermée, le Dock, le Finder et le menu Démarrer montrent l’icône rangée dans les fichiers de l’app : la modifier abîmerait la signature de l’app, et le Mac ou Windows la bloquerait. Ton choix est bien gardé : il revient à chaque ouverture. Pour changer les couleurs (le fond, les trois rectangles, le trait) ou revenir à l’icône d’origine : Réglages → 🎨 Apparence → « Icône de l’app ».
 
 ### Peut-on mettre le menu des onglets en bas, ou la colonne à droite ?
 
@@ -1498,6 +1502,14 @@ Réglages → Apparence (« Thème et couleurs ») → cadre « ✍️ Noms et d
 
 Réglages → Navigation → « Menus, colonne et listes » → onglet « Ouverture ». « Là où j’en étais » (au départ) rouvre la dernière page. « Toujours sur : » ouvre le tableau de bord, ta fiche (la personne de départ ⭐), l’arbre centré sur elle, la carte, une fiche précise ou un de tes onglets. Un lien direct (un favori, un QR code) ouvre toujours sa page. En mode consultation et pour les appareils invités, rien ne change. « ↶ Annuler » revient en arrière.
 
+### Comment colorer les lignes de la liste Personnes selon la branche ?
+
+Listes → Personnes → « ⋯ » → « 🎨 Colorer les lignes… ». « Pas de couleur » (comme au départ) ou « Selon la branche » : une bande bleue à gauche pour le côté du père, rose pour le côté de la mère (les couleurs des branches du design de l’arbre) ; une personne hors de tes ancêtres reste sans couleur. « ⚙️ Réglages avancés ▸ » : tes propres règles (branche paternelle, branche maternelle, personne vivante, ancêtre Sosa, une étiquette), chacune avec sa couleur ; la première règle vraie colore la ligne, ⠿ ou ↑ ↓ pour l’ordre ; « Teinter aussi le fond de la ligne » au choix. La colonne de gauche suit. Le tri et les filtres ne changent pas ; chaque changement a son « ↶ Annuler ». Les invités voient les mêmes couleurs, jamais pour une fiche confidentielle ou une personne masquée.
+
+### Comment voir les distances en miles pour un proche américain ?
+
+Réglages → Apparence (« Thème et couleurs ») → cadre « 📏 Unité des distances ». « Selon la langue de l’app » (au départ : miles quand l’app est en anglais, kilomètres sinon), « Kilomètres » ou « Miles » ; dans « ⚙️ Réglages avancés ▸ », « Montrer les deux » (« 512 km · 318 mi »). Ça vaut pour l’outil de mesure de la carte, les distances et temps de trajet entre lieux, le rayon et le voyage de la carte, « plus loin de la maison » (suivi des animaux) et les diagrammes qui montrent des distances. Ce que tu tapes et ce qui est rangé reste en kilomètres.
+
 ### Mes proches voient mal la page de la famille : comment grossir le texte ?
 
 En haut de la page de la famille (celle des comptes de la famille), trois boutons : « A− » et « A+ » règlent le texte de 100 % à 200 %, « ◐ Contraste » met du blanc sur noir avec les titres en jaune. Chaque proche choisit pour lui-même : c’est retenu sur son appareil, sans régler son ordinateur. Rien ne change pour toi dans l’app.
@@ -1632,7 +1644,11 @@ Réglages → Accessibilité → « 🧩 Une chose à la fois ». L’app cache 
 
 ### Comment faire lire la description des images par un lecteur d’écran ?
 
-Réglages → Accessibilité → « Décrire les images ». Chaque photo de tes médias est lue avec sa description, sinon son titre, sa date, son lieu et les personnes rattachées. Pour l’écrire toi-même, ouvre un média : champ « Description de l’image (lue à voix haute) ».
+Ouvre le média (photo, document, PDF, vidéo ou son) : champ « Description (lue par les lecteurs d’écran) », sous la note. Dis ce qu’on voit ou ce qu’on entend, en une ou deux phrases ; c’est gardé tout de suite. Ta description sert toujours : texte de l’image, nom de la vidéo, du son ou du PDF, et aussi dans le site web que tu fabriques. Réglages → Accessibilité → « Décrire les images » ajoute, pour les médias sans description, une phrase faite de leur titre, leur date, leur lieu et les personnes rattachées. Une vidéo ou un son transcrit dans le studio du son (avec l’heure de chaque ligne) reçoit ses sous-titres « Transcription ». En consultation et pour les appareils invités, la description d’un média caché (confidentiel, masqué, ou joint à une personne masquée) n’est jamais envoyée.
+
+### Comment utiliser l’app avec un lecteur d’écran (VoiceOver, NVDA) ?
+
+L’app se lit avec VoiceOver (Mac : ⌘ + F5), NVDA ou JAWS (Windows). Tab et Maj + Tab passent d’un bouton à l’autre ; le premier, « Aller au contenu », saute la barre du haut et va dans l’écran ouvert. La barre du haut est la « Navigation principale », l’écran ouvert la zone principale (avec NVDA, touche D pour passer de l’une à l’autre ; avec VoiceOver, le rotor). Sur une ligne de liste, la touche menu ou Maj + F10 (VO + Maj + M avec VoiceOver) ouvre le même menu que « ⋯ » ; dans un menu, flèches haut et bas, Entrée choisit, Échap ferme et revient au bouton. Une fenêtre qui s’ouvre reçoit le focus ; Échap la ferme et le focus revient au bouton qui l’a ouverte. Les messages en bas de l’écran sont lus tout seuls ; ⌘ ou Ctrl + ⌥ ou Alt + M va dans le dernier message (son bouton « ↶ Annuler »), Échap en ressort ; ⌘ ou Ctrl + ⌥ ou Alt + Z ouvre l’historique des actions à annuler. Les cartes et les arbres sont annoncés avec leur nombre de repères ou de personnes, les diagrammes avec une phrase qui les décrit. F1 : tous les raccourcis. Réglages → Accessibilité → « 🦮 Lecteur d’écran » : faire décrire les images.
 
 ### Comment afficher toujours les sous-titres des vidéos et des montages ?
 

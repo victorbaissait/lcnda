@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
@@ -487,7 +488,7 @@
         const list = String(row.questionnaire_statuses || '').split(',').filter(Boolean);
         if (!list.length) return '<small class="muted">—</small>';
         const n = {}; list.forEach(s => { n[s] = (n[s] || 0) + 1; });
-        const name = [row.first_name, row.last_name].filter(Boolean).join(' ');
+        const name = ndName(row, [row.first_name, row.last_name].filter(Boolean).join(' '));
         return `<button type="button" class="table-link" data-qp-contact-list="${Number(row.id)}" data-qp-contact-name="${esc(name)}">${esc(plural(list.length, 'questionnaire'))}</button> <span class="qp-cell-badges">${Object.keys(STATUS).filter(k => n[k]).map(k => UI().badge(`${n[k]} ${STATUS[k][0].toLowerCase()}`, STATUS[k][1])).join(' ')}</span>`;
     };
     // ↗ Ouvrir d'un contact (menu de choix) : le Répertoire des vivants

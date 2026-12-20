@@ -212,16 +212,16 @@
     const isBook = m => m === 'recueils' || m === 'albums';
     const bookOf = mode => (isBook(mode) ? mode : (readPref().lastBook === 'albums' && ext.albums ? 'albums' : 'recueils'));
     const bookBtn = (k, l, mode) => (k === 'recueils' ? [bookOf(mode), bookOf(mode) === 'albums' ? '📒 Albums' : l] : [k, l]);
-    const bookToggle = mode => (isBook(mode) && ext.albums ? `<div class="segmented ong-submode ong-booktoggle" role="tablist" aria-label="${esc(T('Recueils ou albums'))}">${BOOKS.map(([k, l]) => `<button type="button" class="${mode === k ? 'is-active' : ''}" data-ong-mode="${k}" aria-pressed="${mode === k}">${esc(T(l))}</button>`).join('')}</div>` : '');
+    const bookToggle = mode => (isBook(mode) && ext.albums ? `<div class="segmented ong-submode ong-booktoggle" role="group" aria-label="${esc(T('Recueils ou albums'))}">${BOOKS.map(([k, l]) => `<button type="button" class="${mode === k ? 'is-active' : ''}" data-ong-mode="${k}" aria-pressed="${mode === k}">${esc(T(l))}</button>`).join('')}</div>` : '');
     const CO = () => window.LCNDA_CORRESP;
     const gapMonths = () => { const n = Number(readPref().gapMonths); return n >= 1 && n <= 24 ? n : 2; };
     function modeBarHtml(mode) {
         const cell = ([k0, l0]) => { const [k, l] = bookBtn(k0, l0, mode), on = mode === k0 || (k0 === 'recueils' && isBook(mode)); return `<button type="button" class="${on ? 'is-active' : ''}" data-ong-mode="${k}" aria-pressed="${on}">${esc(T(l))}</button>`; };
-        if (layout() === 'A') return `<div class="segmented ong-mode is-grid is-3" role="tablist" aria-label="${esc(T('Façon de ranger'))}">${MODES.map(cell).join('')}</div>${bookToggle(mode)}`;
+        if (layout() === 'A') return `<div class="segmented ong-mode is-grid is-3" role="group" aria-label="${esc(T('Façon de ranger'))}">${MODES.map(cell).join('')}</div>${bookToggle(mode)}`;
         const four = [['az', 'A → Z'], ['people', '👤 Par personne'], ['sets', '📚 Ensembles'], ['folders', '📁 Dossiers']];
         const on = k => (k === 'sets' ? isSet(mode) : mode === k);
-        return `<div class="segmented ong-mode is-grid" role="tablist" aria-label="${esc(T('Façon de ranger'))}">${four.map(([k, l]) => `<button type="button" class="${on(k) ? 'is-active' : ''}" data-ong-mode="${k === 'sets' ? (isSet(mode) ? mode : (readPref().lastSet || 'recueils')) : k}" data-ong-sets="${k === 'sets' ? 1 : ''}" aria-pressed="${on(k)}">${esc(T(l))}</button>`).join('')}</div>`
-            + (isSet(mode) ? `<div class="segmented ong-submode" role="tablist" aria-label="${esc(T('Ensembles'))}">${SETS.map(cell).join('')}</div>${bookToggle(mode)}` : '');
+        return `<div class="segmented ong-mode is-grid" role="group" aria-label="${esc(T('Façon de ranger'))}">${four.map(([k, l]) => `<button type="button" class="${on(k) ? 'is-active' : ''}" data-ong-mode="${k === 'sets' ? (isSet(mode) ? mode : (readPref().lastSet || 'recueils')) : k}" data-ong-sets="${k === 'sets' ? 1 : ''}" aria-pressed="${on(k)}">${esc(T(l))}</button>`).join('')}</div>`
+            + (isSet(mode) ? `<div class="segmented ong-submode" role="group" aria-label="${esc(T('Ensembles'))}">${SETS.map(cell).join('')}</div>${bookToggle(mode)}` : '');
     }
     /* 📚 Recueils : les groupes repliés (0 = « Dans aucun recueil ») ; tout ouvert au départ */
     const foldedRecs = () => (Array.isArray(readPref().recFold) ? readPref().recFold.map(Number) : []);
@@ -738,7 +738,7 @@
         const back = `<div class="ong-recbar"><button type="button" class="button small secondary" data-ong-wsex="">← ${esc(T('Toutes les correspondances'))}</button>`;
         if (!x) { box.innerHTML = back + '</div>' + A().emptyState({icon: '🔎', text: T('Rien ne correspond'), hint: T('Change les mots cherchés ou retire un filtre dans la colonne de gauche.')}); return; }
         const v = EX_VIEWS.some(e => e[0] === readPref().exView) ? readPref().exView : 'fil';
-        const seg = `<div class="ong-wsview segmented" role="tablist">${EX_VIEWS.map(([k, l]) => `<button type="button" class="${v === k ? 'is-active' : ''}" data-ong-exview="${k}" aria-pressed="${v === k}">${esc(T(l))}</button>`).join('')}</div>`;
+        const seg = `<div class="ong-wsview segmented" role="group">${EX_VIEWS.map(([k, l]) => `<button type="button" class="${v === k ? 'is-active' : ''}" data-ong-exview="${k}" aria-pressed="${v === k}">${esc(T(l))}</button>`).join('')}</div>`;
         const docsOf = x.pieces.map(d => byId(d.id) || d);
         box.innerHTML = `${back}<strong>✉️ ${esc(x.title || T('Correspondant inconnu'))}</strong><small class="muted">${esc(yrs(x))} · ${esc(plural(x.pieces.length, 'pièce', 'pièces'))}</small>${kiosk() ? '' : `<span class="spacer"></span><button type="button" class="button small secondary" data-ong-missadd>${esc(T('✉️ Noter une pièce manquante'))}</button>`}</div>${seg}`
             + (v === 'map' ? docsMapHtml(docsOf) : v === 'time' ? docsTimeHtml(docsOf) : exFilHtml(x));
@@ -762,7 +762,7 @@
         if (!pcData) { loadPostcards(); return UI().skeleton ? UI().skeleton(4) : ''; }
         const keep = new Set(list.map(d => d.id)), cards = pcData.filter(c => keep.has(c.media_id));
         const v = PC_VIEWS.some(x => x[0] === readPref().pcView) ? readPref().pcView : 'cards';
-        const seg = `<div class="ong-wsview segmented" role="tablist">${PC_VIEWS.map(([k, l]) => `<button type="button" class="${v === k ? 'is-active' : ''}" data-ong-pcview="${k}" aria-pressed="${v === k}">${esc(T(l))}</button>`).join('')}</div>`;
+        const seg = `<div class="ong-wsview segmented" role="group">${PC_VIEWS.map(([k, l]) => `<button type="button" class="${v === k ? 'is-active' : ''}" data-ong-pcview="${k}" aria-pressed="${v === k}">${esc(T(l))}</button>`).join('')}</div>`;
         if (!cards.length) return seg + A().emptyState({icon: '🏞', text: T('Aucune fiche de carte postale pour l’instant'), hint: T('Listes → 🏞 Cartes postales : donne à chaque carte son éditeur, son numéro, son lieu, son recto et son verso.')});
         const group = (key, label) => { const by = new Map(); cards.forEach(c => { const k = key(c) || ''; if (!by.has(k)) by.set(k, []); by.get(k).push(c); });
             return [...by.entries()].sort((a, b) => (a[0] === '') - (b[0] === '') || a[0].localeCompare(b[0], 'fr')).map(([k, cs]) => ({name: k || label, cards: cs})); };
@@ -833,7 +833,7 @@
         if (!list.length && rec && !ws0 && !(recOf(rec.id)?.pages)) { // 📚 un recueil encore vide (« ＋ Nouveau recueil ») : on y met des documents
             box.innerHTML = head + A().emptyState({icon: '📚', text: T('Ce recueil est encore vide'), hint: T('« ＋ Ajouter des documents » : choisis-les dans l’ordre des pages, puis « 📚 Ajouter au recueil ».'), action: kiosk() ? null : {label: T('＋ Ajouter des documents'), attrs: `data-empty-click="[data-ong-recfill='${rec.id}']"`}}); return; }
         if (!list.length) { box.innerHTML = head + A().emptyState({icon: '🔎', text: 'Rien ne correspond', hint: 'Change les mots cherchés ou retire un filtre dans la colonne de gauche.'}); return; }
-        const vw = wsView(), seg = `<div class="ong-wsview segmented" role="tablist" aria-label="${esc(T('Montrer les documents'))}">${WS_VIEWS.map(([k, l]) => `<button type="button" class="${vw === k ? 'is-active' : ''}" data-ong-wsview="${k}" aria-pressed="${vw === k}">${esc(T(l))}</button>`).join('')}</div>`;
+        const vw = wsView(), seg = `<div class="ong-wsview segmented" role="group" aria-label="${esc(T('Montrer les documents'))}">${WS_VIEWS.map(([k, l]) => `<button type="button" class="${vw === k ? 'is-active' : ''}" data-ong-wsview="${k}" aria-pressed="${vw === k}">${esc(T(l))}</button>`).join('')}</div>`;
         if (vw === 'map') { box.innerHTML = head + seg + docsMapHtml(list); bindDocsMap(box, list); paintPick(); return; }
         if (vw === 'time') { box.innerHTML = head + seg + docsTimeHtml(list); paintPick(); return; }
         box.innerHTML = head + seg + (UI().cardsHtml ? UI().cardsHtml(list.slice(0, wsShown).map(d => ({thumb: thumbOf(d), name: rec && d._num ? `${T('p. {n}', {n: String(d._num)})} · ${d.title}` : d.title, open: `data-ong-doc="${d.id}"`, attrs: `data-ong-card="${d.id}"`, lines: cardLines(d),

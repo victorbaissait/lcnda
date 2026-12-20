@@ -28,7 +28,7 @@
     const isFr = () => !window.LCNDA_I18N || window.LCNDA_I18N.lang === 'fr';
     const nf = (n, d) => window.LCNDA_I18N.fmtNumber(n, {maximumFractionDigits: d});
     // 🌐 les textes du moteur (app-cartes-outils-core.js, en français) refaits dans la langue choisie ; en français, ceux du moteur tels quels
-    const kmT = n => (isFr() || !isF(n) ? C().fmtKm(n) : n < 10 ? `${nf(n, 1)} km` : `${nf(Math.round(n), 0)} km`);
+    const kmT = n => (isFr() || !isF(n) ? C().fmtKm(n) : (globalThis.LCNDA_DIST ? globalThis.LCNDA_DIST.wrap(n, n < 10 ? `${nf(n, 1)} km` : `${nf(Math.round(n), 0)} km`) : n < 10 ? `${nf(n, 1)} km` : `${nf(Math.round(n), 0)} km`)); // 📏 km, miles ou les deux
     const durT = t => {
         if (!t) return ''; if (isFr()) return t.text; const {hours, days} = t; if (!isF(hours) || !isF(days)) return '';
         if (days < 0.8) { if (hours < 1) return `≈ ${Math.max(5, Math.round(hours * 60 / 5) * 5)} min`; return `≈ ${nf(Math.round(hours * 2) / 2, 1)} h`; }

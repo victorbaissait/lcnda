@@ -22,6 +22,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const k of ['mapSetup', 'mapDraw', 'mapAfterDraw', 'mapToolsMenu', 'mapLegendRows']) ext[k] = ext[k] || [];
     const A = () => window.LCNDA_APP || {}, UI = () => window.LCNDA_UI || {}, S = () => A().state || {}, DC = () => ext.diagramCartes;
@@ -42,7 +43,7 @@
     const rgba = (c, a) => { const h = hex(c); return `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`; };
     const redraw = () => { if (S().module === 'carte' && document.getElementById('map-stage')) (window.LCNDA_PARTS?.drawMap || A().drawMap)?.(); };
     const rerender = () => { A().persistUiState?.(); A().renderSidebar?.(); (window.LCNDA_PARTS?.renderMap)?.(); };
-    const nameOf = p => { const n = [p.first_name, p.middle_name, p.last_name].filter(x => String(x || '').trim()).join(' ').trim(); return p.route_person_name || n || T('Personne sans nom'); };
+    const nameOf = p => { const n = ndName(p, [p.first_name, p.middle_name, p.last_name].filter(x => String(x || '').trim()).join(' ').trim()); return p.route_person_name || n || T('Personne sans nom'); };
     const placeOf = p => (A().placeDisplay ? A().placeDisplay(p) : String(p.name || ''));
     const isF = Number.isFinite;
 
@@ -399,7 +400,9 @@
         return `<path d="${sel.poly.map((p, i) => { const [x, y] = xy(...p); return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; }).join('')}Z" fill="rgba(43,89,195,.12)" stroke="#2b59c3" stroke-width="2" stroke-dasharray="6 4"></path>`;
     }
     const peopleOf = pts => { const m = new Map(); pts.forEach(p => { const id = Number(p.person_id); if (!id) return; const o = m.get(id) || {id, name: nameOf(p), ev: []}; o.ev.push(p); m.set(id, o); }); return [...m.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr')); };
-    const selTitle = () => (sel.kind === 'rayon' ? T('⭕ {k} km autour de {p}', {k: nf(sel.km), p: sel.label || ''}) : T('➰ La zone choisie au lasso'));
+    /** 📏 une distance (km) écrite en km, en miles ou les deux (app-distances.js) ; sans réglage, comme avant */
+    const dk = (k, txt) => (globalThis.LCNDA_DIST ? globalThis.LCNDA_DIST.wrap(k, txt) : txt);
+    const selTitle = () => (sel.kind === 'rayon' ? T('⭕ {d} autour de {p}', {d: dk(sel.km, `${nf(sel.km)} km`), p: sel.label || ''}) : T('➰ La zone choisie au lasso'));
     function selItems(origin) {
         const ppl = peopleOf(selPoints()).slice(0, 500);
         return ppl.map(p => ({kind: 'person', ref_id: p.id, title: p.name, value: selTitle().replace(/^\S+\s/, ''), origin}));
@@ -510,8 +513,8 @@
         const {st, legs, tot, days, day} = voyageSummary(), U = UI(), cand = candidates().filter(c => !st.some(s => s.key === c.key)).slice(0, 40);
         const links = s => { const ad = adOf(s), a = []; if (U.extLink) { a.push(U.extLink(`https://lannuaire.service-public.fr/recherche?whoWhat=${encodeURIComponent('mairie')}&where=${encodeURIComponent(s.name)}`, T('Mairie'), {title: T('L’annuaire de Service-Public : adresse et horaires')})); if (ad?.url) a.push(U.extLink(ad.url, T('Archives'), {title: ad.name})); } return a.join(' '); };
         return `<section class="cpl-card" data-cpl-card="voyage"><header><b>🚗 ${esc(T('Voyage généalogique — {n}', {n: pl(days, 'jour')}))}</b><button type="button" class="icon-button" data-cpl-act="voyage-x" aria-label="${esc(T('Fermer'))}">×</button></header>
-            <ol class="cpl-stops">${st.map((s, i) => `<li><span class="cpl-stop-n">${i + 1}.</span><span class="cpl-stop-t"><b>${esc(s.name)}</b>${s.county ? ` <small>(${esc(s.county)})</small>` : ''}<span class="cpl-stop-l">${links(s)}</span></span><span class="cpl-stop-k">${i ? esc(`${nf(legs[i], 0)} km`) : '—'}</span><button type="button" class="icon-button" data-cpl-act="stop-rm" data-i="${i}" aria-label="${esc(T('Retirer « {x} »', {x: s.name}))}">✕</button></li>`).join('')}</ol>
-            <p class="cpl-tot"><b>${esc(T('Total'))}</b> <b>${esc(T('{k} km · ordre conseillé', {k: nf(tot, 0)}))}</b></p>
+            <ol class="cpl-stops">${st.map((s, i) => `<li><span class="cpl-stop-n">${i + 1}.</span><span class="cpl-stop-t"><b>${esc(s.name)}</b>${s.county ? ` <small>(${esc(s.county)})</small>` : ''}<span class="cpl-stop-l">${links(s)}</span></span><span class="cpl-stop-k">${i ? esc(dk(legs[i], `${nf(legs[i], 0)} km`)) : '—'}</span><button type="button" class="icon-button" data-cpl-act="stop-rm" data-i="${i}" aria-label="${esc(T('Retirer « {x} »', {x: s.name}))}">✕</button></li>`).join('')}</ol>
+            <p class="cpl-tot"><b>${esc(T('Total'))}</b> <b>${esc(T('{d} · ordre conseillé', {d: dk(tot, `${nf(tot, 0)} km`)}))}</b></p>
             <div class="cpl-row">${cand.length ? `<select data-cpl-add aria-label="${esc(T('Ajouter un lieu'))}"><option value="">${esc(T('＋ Ajouter un lieu…'))}</option>${cand.map(c => `<option value="${esc(c.key)}">${esc(c.name)} (${esc(pl(c.n, 'événement'))})</option>`).join('')}</select>` : ''}<label class="cpl-inline">${esc(T('km par jour'))} <input type="number" min="10" max="800" step="10" value="${day}" data-cpl-kmday></label></div>
             <div class="cpl-row"><button type="button" class="button small secondary" data-cpl-act="v-gpx">⤓ GPX</button><button type="button" class="button small secondary" data-cpl-act="v-kml">⤓ KML</button><button type="button" class="button small secondary" data-cpl-act="v-print">🖨 ${esc(T('Feuille de route'))}</button><button type="button" class="button small secondary" data-cpl-act="v-redo">↺ ${esc(T('Recommencer ici'))}</button></div>
             <p class="muted cpl-note">${esc(T('Horaires d’ouverture : lien ↗ vers chaque service, rien n’est récupéré tout seul.'))}</p></section>`;
@@ -527,7 +530,7 @@
     }
     function voyagePrint() {
         const {st, legs, tot, days} = voyageSummary();
-        const rows = st.map((s, i) => { const ad = adOf(s); return `<tr><td>${i + 1}</td><td><b>${esc(s.name)}</b>${s.county ? ` (${esc(s.county)})` : ''}</td><td>${i ? esc(`${nf(legs[i], 0)} km`) : '—'}</td><td>${esc(pl(s.n || 0, 'événement'))}</td><td>${ad ? esc(ad.name) : ''}</td></tr>`; }).join('');
+        const rows = st.map((s, i) => { const ad = adOf(s); return `<tr><td>${i + 1}</td><td><b>${esc(s.name)}</b>${s.county ? ` (${esc(s.county)})` : ''}</td><td>${i ? esc(dk(legs[i], `${nf(legs[i], 0)} km`)) : '—'}</td><td>${esc(pl(s.n || 0, 'événement'))}</td><td>${ad ? esc(ad.name) : ''}</td></tr>`; }).join('');
         const doc = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(T('Voyage généalogique'))}</title><style>@page{size:A4;margin:14mm}body{font:12px system-ui,sans-serif;color:#111}h1{font-size:18px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{border:1px solid #111;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eee}</style></head><body><h1>🚗 ${esc(T('Voyage généalogique — {n}', {n: pl(days, 'jour')}))}</h1><p>${esc(T('{k} km · ordre conseillé', {k: nf(tot, 0)}))}</p><table><thead><tr><th>#</th><th>${esc(T('Lieu'))}</th><th>${esc(T('Depuis l’étape d’avant'))}</th><th>${esc(T('Événements'))}</th><th>${esc(T('Archives'))}</th></tr></thead><tbody>${rows}</tbody></table><p>${esc(T('Horaires d’ouverture : à vérifier auprès de chaque service avant de partir.'))}</p></body></html>`;
         const U = UI(); if (U.printDocument) U.printDocument(doc, {orientation: 'portrait'}); else { const w = window.open('', '_blank'); if (w) { w.document.write(doc); w.document.close(); w.print(); } }
     }
@@ -584,7 +587,7 @@
         if (!sel) return '';
         const pts = selPoints(), ppl = peopleOf(pts), ys = pts.map(p => Number(p.year)).filter(y => y > 0), ro = kiosk();
         return `<section class="cpl-card" data-cpl-card="sel"><header><b>${esc(selTitle())}</b><button type="button" class="icon-button" data-cpl-act="sel-x" aria-label="${esc(T('Fermer'))}">×</button></header>
-            ${sel.kind === 'rayon' ? `<label class="cpl-inline">${esc(T('Rayon'))} <input type="range" min="1" max="200" step="1" value="${sel.km}" data-cpl-km aria-label="${esc(T('Rayon en km'))}"> <b data-cpl-kmv>${nf(sel.km)} km</b></label>` : ''}
+            ${sel.kind === 'rayon' ? `<label class="cpl-inline">${esc(T('Rayon'))} <input type="range" min="1" max="200" step="1" value="${sel.km}" data-cpl-km aria-label="${esc(T('Rayon en km'))}"> <b data-cpl-kmv>${esc(dk(sel.km, `${nf(sel.km)} km`))}</b></label>` : ''}
             <div class="cpl-kv"><span>${esc(T('Personnes'))}</span><b>${nf(ppl.length)}</b></div><div class="cpl-kv"><span>${esc(T('Événements'))}</span><b>${nf(pts.length)}</b></div>${ys.length ? `<div class="cpl-kv"><span>${Math.min(...ys)} – ${Math.max(...ys)}</span><span></span></div>` : ''}
             <div class="cpl-row">${ro ? '' : `<button type="button" class="button small secondary" data-cpl-act="sel-basket">🧺 ${esc(T('Envoyer vers un panier'))}</button>`}<button type="button" class="button small secondary" data-cpl-act="sel-list">📋 ${esc(T('Liste'))}</button>${ro ? '' : `<button type="button" class="button small secondary" data-cpl-act="sel-inv">🔎 ${esc(T('Enquête'))}</button>`}<button type="button" class="button small secondary" data-cpl-act="sel-voyage">🚗 ${esc(T('Voyage'))}</button>${ext.toutChercher ? `<button type="button" class="button small secondary" data-cpl-act="sel-tc">🔎 ${esc(T('Tout chercher dans cette zone'))}</button>` : ''}</div></section>`;
     }
@@ -635,7 +638,7 @@
         const kd = e.target.closest('[data-cpl-kmday]'); if (kd) { const p = prefs(); setPrefs({voyage: {...p.voyage, kmDay: Math.max(10, Math.min(800, Number(kd.value) || 80))}}); sideHtml = ''; redraw(); return; }
         const r = e.target.closest('[data-cpl-km]'); if (r && sel) { sel.km = Number(r.value) || 20; setPrefs({rayon: sel.km}); sideHtml = ''; redraw(); }
     }
-    function sideInput(e) { const r = e.target.closest('[data-cpl-km]'); if (r) { const v = r.closest('.cpl-card')?.querySelector('[data-cpl-kmv]'); if (v) v.textContent = `${nf(Number(r.value))} km`; } }
+    function sideInput(e) { const r = e.target.closest('[data-cpl-km]'); if (r) { const v = r.closest('.cpl-card')?.querySelector('[data-cpl-kmv]'); if (v) v.textContent = dk(Number(r.value), `${nf(Number(r.value))} km`); } }
 
     /* ═════ branchement dans la Carte ═════ */
     ext.mapSetup.push(() => {

@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
@@ -72,7 +73,8 @@
     };
 
     /* ─── petits morceaux ─── */
-    const nm = p => p ? (`${p.first_name || ''} ${String(p.last_name || '').toUpperCase()}`.trim() || 'Personne sans nom') : '?';
+    const nmRaw = p => p ? (`${p.first_name || ''} ${String(p.last_name || '').toUpperCase()}`.trim() || 'Personne sans nom') : '?'; // (pour chercher : sans le réglage des noms)
+    const nm = p => p ? (ndName(p, nmRaw(p), {caps: true}) || 'Personne sans nom') : '?';
     const yrs = p => p && (p.birth_year || p.death_year) ? `${p.birth_year || ''}–${p.death_year || ''}` : '';
     const ini = p => (String(p.first_name || '').trim()[0] || '') + (String(p.last_name || '').trim()[0] || '') || '?';
     const av = p => { const old = `<span class="pk-av ${p.gender === 'male' ? 'm' : p.gender === 'female' ? 'f' : 'u'}" aria-hidden="true">${esc(ini(p).toUpperCase())}</span>`; return UI()?.avatarOr ? UI().avatarOr({...p, name: nm(p)}, 22, old) : old; };
@@ -544,7 +546,7 @@
             if (b.dataset.ctlBCustom !== undefined) { const a = list[Number(b.dataset.ctlBCustom)]; return customAct(a)?.run(a, rerender); }
             if (b.dataset.ctlBCmp !== undefined) { const a = list[Number(b.dataset.ctlBCmp)]; return compare(a.people[0], a.people[1]); }
             if (b.dataset.ctlBDis !== undefined) return dismiss(list[Number(b.dataset.ctlBDis)], rerender);
-            if (b.dataset.ctlBAll !== undefined) { try { const k = 'lcnda-listbar:maintenance:controle', st = ls(k, {}) || {}; lsSet(k, {...st, q: nm(d.people[pid] || detail.person)}); } catch (_) {} goControle({sort: 'all'}); }
+            if (b.dataset.ctlBAll !== undefined) { try { const k = 'lcnda-listbar:maintenance:controle', st = ls(k, {}) || {}; lsSet(k, {...st, q: nmRaw(d.people[pid] || detail.person)}); } catch (_) {} goControle({sort: 'all'}); }
         });
     });
 

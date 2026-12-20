@@ -69,8 +69,13 @@
         return s.split(/\s+/)[0] || '';
     }
     /** les morceaux du nom, dans l'ordre choisi : [titre, prénom(s), …, NOM avec sa particule, suffixe] */
+    // 🔒 une fiche masquée pour un invité (lib/visibilite.php : le prénom devient « Personne vivante » ou « Fiche confidentielle », sans nom) :
+    // son texte reste tel quel, quel que soit le réglage (jamais « Personne » seul, ni en capitales)
+    const MASKS = ['Personne vivante', 'Fiche confidentielle'];
+    const isMasked = p => !String(p.last_name || '').trim() && !String(p.prefix || '').trim() && (() => { const f = String(p.first_name || '').trim(); return !!f && MASKS.some(m => f === m || f === i18n(m)); })();
     function nameParts(person, s = names()) {
         const p = person || {}, pre = String(p.prefix || '').trim(), part = !!pre && NAME_PARTICLE.test(pre);
+        if (isMasked(p)) return ['', String(p.first_name).trim(), '', '', ''];
         let last = String(p.last_name || '').trim(), first = String(p.first_name || '').trim(), middle = String(p.middle_name || '').trim();
         if (s.first === 'usual') { first = usualFirst(first, middle); middle = ''; }
         if (s.caps && last) last = upper(last);
@@ -197,8 +202,20 @@
         return {order: n.order, last: n.caps ? 'upper' : 'asis', first: n.first, dates: d.style === 'num' ? 'short' : d.style === 'year' ? 'year' : 'long', age: !!d.age};
     }
 
+    /* ═════ Pour les écrans qui écrivaient le nom à leur façon ═════ */
+    /** aucun réglage de nom changé (l'ordre, les capitales, les prénoms) : chaque écran écrit le nom exactement comme avant */
+    const namesDefault = (s = names()) => s.order === 'fl' && !s.caps && s.first === 'all';
+    /** aucun réglage de date qui change l'écriture (en français, par défaut : la date comme tapée) */
+    const datesDefault = (s = dates(), lg = langCode()) => !resolve(s, lg);
+    /** le nom d'un écran qui l'écrivait à sa façon (legacy) : sans réglage, exactement comme avant ; sinon selon le réglage.
+     *  {caps: true} : cet écran écrivait déjà le nom de famille en capitales, il le garde. Sans prénom ni nom connus : legacy. */
+    function nameOr(person, legacy, o = {}) {
+        const s = names(); if (namesDefault(s) || !person || !(String(person.first_name || '').trim() || String(person.last_name || '').trim())) return legacy;
+        return formatName(person, o.caps ? {...s, caps: true} : s) || legacy;
+    }
+
     const API = {KEY_N, KEY_D, N_DEF, D_DEF, COUNTRIES, names, dates, cleanN, cleanD, writeSettings, nameParts, formatName, usualFirst, spouseNote,
-        formatDate, findDates, resolve, countryOfLang, fmtParts, ageText, ageYears, tresorDefaults, NAME_PARTICLE};
+        formatDate, findDates, resolve, countryOfLang, fmtParts, ageText, ageYears, tresorDefaults, NAME_PARTICLE, namesDefault, datesDefault, nameOr, isMasked};
     if (typeof module !== 'undefined' && module.exports) module.exports = API;
     root.LCNDA_NOMS_DATES = API;
 

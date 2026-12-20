@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const UPL = () => (window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? undefined : 'fr-FR'); // 🌐 capitales selon la langue
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -137,7 +138,7 @@
             this.readonly = !!Number(this.person.is_locked) || !!this.person.kiosk || !!document.body?.classList?.contains('is-kiosk');
             return this;
         }
-        get name() { const p = this.person; return `${p.first_name || ''} ${String(p.last_name || '').toLocaleUpperCase('fr-FR')}`.trim() || 'Artiste'; }
+        get name() { const p = this.person; return ndName(p, `${p.first_name || ''} ${String(p.last_name || '').toLocaleUpperCase('fr-FR')}`.trim(), {caps: true}) || 'Artiste'; }
         of(kind) { return this.items.filter(i => i.kind === kind).sort((a, b) => (a.sort - b.sort) || ((Number(a.year) || 9999) - (Number(b.year) || 9999))); }
         get(id) { return this.byId.get(Number(id)) || this.extra.get(Number(id)) || null; }
         /** une fiche d'un autre artiste (ouverte depuis un lien) */

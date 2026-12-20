@@ -25,6 +25,7 @@
     if (typeof module === 'object' && module.exports) module.exports = M;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (G) {
     'use strict';
+    const ndDate = (t, cal) => (globalThis.LCNDA_NOMS_DATES?.formatDate && t ? globalThis.LCNDA_NOMS_DATES.formatDate(t, {calendar: cal || ''}) : (t ?? '')); // 📅 Noms et dates : sans réglage (en français), la date comme tapée
     const T = (k, v) => (G.LCNDA_I18N?.t ? G.LCNDA_I18N.t(k, v) : String(k).replace(/\{(\w+)\}/g, (_, x) => (v && x in v ? v[x] : `{${x}}`)));
     const A = () => G.LCNDA_APP || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -97,7 +98,7 @@
         const privEv = new Set((detail?.events || []).filter(e => num(e.is_private)).map(e => num(e.id)));
         const rel = r => (isHidden(r, privacy, now) ? {id: 0, name: num(r.is_private) === 1 || r.private ? T('Fiche confidentielle') : T('Personne vivante'), life: '', hidden: true} : {id: num(r.id), name: nameOf(r) || T('(sans nom)'), life: lifeOf(r), hidden: false});
         const partnerOf = e => { const other = [num(e.partner1_id), num(e.partner2_id)].find(x => x && x !== num(p.id)); const r = other ? (detail.partners || []).find(x => num(x.id) === other) : null; return r ? rel(r).name : ''; };
-        const evs = events.map(e => ({id: num(e.id), tag: String(e.gedcom_tag || ''), type: String(e.type_label || e.title || T('Événement')), date: String(e.date_text || (e.year ? String(e.year) : '')), year: e.year ? num(e.year) : null,
+        const evs = events.map(e => ({id: num(e.id), tag: String(e.gedcom_tag || ''), type: String(e.type_label || e.title || T('Événement')), date: String(ndDate(e.date_text, e.date_calendar) || (e.year ? String(e.year) : '')), year: e.year ? num(e.year) : null,
             place: placeOf(e), description: clean(e.description), with: e.scope === 'family' ? partnerOf(e) : ''}));
         const first = tags => evs.find(e => tags.includes(e.tag));
         const evText = e => (e ? [e.date, e.place ? T('à {x}', {x: e.place}) : ''].filter(Boolean).join(' ') : '');
@@ -113,7 +114,7 @@
         const media = (detail?.media || []).filter(m => {
             const evIds = String(m.event_ids || '').split(',').map(num).filter(Boolean);
             return !(evIds.length && !num(m.direct_person_link) && !num(m.census_ids) && evIds.every(id => privEv.has(id)));
-        }).map(m => ({id: num(m.id), title: String(m.title || m.filename || T('Média')), filename: String(m.filename || '').split(/[\\/]/).pop(), type: String(m.media_type || 'image'), date: String(m.date_text || ''), reference: String(m.document_reference || '')}));
+        }).map(m => ({id: num(m.id), title: String(m.title || m.filename || T('Média')), filename: String(m.filename || '').split(/[\\/]/).pop(), type: String(m.media_type || 'image'), date: String(ndDate(m.date_text) || ''), reference: String(m.document_reference || '')}));
         const notes = (detail?.notes || []).map(n => ({title: String(n.title || ''), body: plain(n.body)})).filter(n => n.title || n.body);
         // la biographie automatique nomme les proches : ceux qui sont masqués n'y sont plus nommés (nom complet, puis prénom seul)
         const hiddenRel = ['parents', 'partners', 'children', 'siblings'].flatMap(k => detail?.[k] || []).filter(r => isHidden(r, privacy, now));

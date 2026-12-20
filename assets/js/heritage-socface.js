@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
@@ -63,7 +64,7 @@
             const cands = pv?.members?.[mi]?.candidates || [];
             const ds = (state.doubts[hi] || []).filter(d => d.row === mi);
             const already = (pv?.already?.[mi] || []);
-            const sel = `<select data-sf-link="${hi}:${mi}" aria-label="C’est la même personne ?"><option value="">— Ne pas relier (personne sans fiche)</option>${cands.map(c => `<option value="${c.id}">Relier à ${esc(c.first_name)} ${esc(String(c.last_name || '').toUpperCase())}${c.birth_year || c.death_year ? ` (${c.birth_year || '?'}–${c.death_year || ''})` : ''} · ${c.score} % · ${esc(c.why)}</option>`).join('')}</select>`;
+            const sel = `<select data-sf-link="${hi}:${mi}" aria-label="C’est la même personne ?"><option value="">— Ne pas relier (personne sans fiche)</option>${cands.map(c => `<option value="${c.id}">Relier à ${esc(ndName(c, `${c.first_name} ${String(c.last_name || '').toUpperCase()}`, {caps: true}))}${c.birth_year || c.death_year ? ` (${c.birth_year || '?'}–${c.death_year || ''})` : ''} · ${c.score} % · ${esc(c.why)}</option>`).join('')}</select>`;
             const ec = cands.flatMap(c => (c.ecarts || []).map(e => `<li class="sf-ecart is-${esc(e.level)}" data-sf-ec-for="${hi}:${mi}:${c.id}" hidden>${LEVEL[e.level]?.[0] || '🟡'} ${esc(e.text)}</li>`)).join('');
             return `<tr data-sf-row="${hi}:${mi}">
                 <td><input type="checkbox" data-sf-keep="${hi}:${mi}" ${m.skip ? '' : 'checked'} aria-label="Importer cette ligne"></td>

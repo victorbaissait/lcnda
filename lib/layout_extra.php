@@ -46,8 +46,8 @@ function layout_tree_person(PDO $pdo, int $id): ?array
         'last' => $private ? 'Personne privée' : (string) $p['last_name'],
         'name' => $private ? 'Personne privée' : (full_name($p) ?: 'Personne sans nom'),
         'gender' => in_array($p['gender'], ['male', 'female'], true) ? $p['gender'] : 'unknown',
-        'by' => $private ? 0 : $yr($birth), 'bd' => $private || !$birth ? '' : (string) $birth['date_text'], 'bp' => $private || !$birth ? '' : (string) $birth['place'],
-        'dy' => $private ? 0 : $yr($death), 'dd' => $private || !$death ? '' : (string) $death['date_text'], 'dp' => $private || !$death ? '' : (string) $death['place'],
+        'by' => $private ? 0 : $yr($birth), 'bd' => $private || !$birth ? '' : display_date((string) $birth['date_text']), 'bp' => $private || !$birth ? '' : (string) $birth['place'],
+        'dy' => $private ? 0 : $yr($death), 'dd' => $private || !$death ? '' : display_date((string) $death['date_text']), 'dp' => $private || !$death ? '' : (string) $death['place'],
         'job' => $private ? '' : (string) $p['occupation'],
         'photo' => $private || !preg_match('/^[A-Za-z0-9._%\-\/]{1,240}$/', $photo) ? '' : $photo,
     ];

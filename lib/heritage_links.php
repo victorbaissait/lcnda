@@ -404,7 +404,7 @@ function question_find_person(PDO $pdo, string $text): int
 function question_person_name(PDO $pdo, int $id): string
 {
     $s = $pdo->prepare("SELECT trim(first_name||' '||last_name) FROM persons WHERE id=?"); $s->execute([$id]);
-    return (string) $s->fetchColumn() ?: 'Personne sans nom'; // (jamais « #N » pour une personne)
+    return nd_name_of($pdo, $id, (string) $s->fetchColumn()) ?: 'Personne sans nom'; // (jamais « #N » pour une personne) ; ✍️ Noms et dates
 }
 
 function question_is_name(PDO $pdo, string $word): bool
@@ -764,7 +764,7 @@ function record_languages_for(PDO $pdo, string $type, array $ids): array
  */
 function languages_overview(PDO $pdo): array
 {
-    $declared = $pdo->query("SELECT l.*, trim(p.first_name||' '||p.last_name) AS person_name FROM person_languages l JOIN persons p ON p.id=l.person_id ORDER BY l.language")->fetchAll();
+    $declared = nd_names_rows($pdo, $pdo->query("SELECT l.*, trim(p.first_name||' '||p.last_name) AS person_name FROM person_languages l JOIN persons p ON p.id=l.person_id ORDER BY l.language")->fetchAll(), ['person_name' => 'person_id']); // ✍️ Noms et dates
     $speakers = [];
     $blocked = array_fill_keys(array_map('intval', $pdo->query('SELECT id FROM persons WHERE no_inherited_language=1')->fetchAll(PDO::FETCH_COLUMN)), true);
     $own = [];
@@ -962,7 +962,7 @@ function help_request_message(PDO $pdo, int $personId, string $target, string $q
 function help_requests_data(PDO $pdo, string $status = 'open'): array
 {
     $where = match ($status) { 'closed' => "WHERE h.status IN ('solved','abandoned')", 'all' => '', default => "WHERE h.status NOT IN ('solved','abandoned')" };
-    $rows = $pdo->query("SELECT h.*, trim(p.first_name||' '||p.last_name) AS person_name FROM help_requests h LEFT JOIN persons p ON p.id=h.person_id {$where} ORDER BY h.updated_at DESC")->fetchAll();
+    $rows = nd_names_rows($pdo, $pdo->query("SELECT h.*, trim(p.first_name||' '||p.last_name) AS person_name FROM help_requests h LEFT JOIN persons p ON p.id=h.person_id {$where} ORDER BY h.updated_at DESC")->fetchAll(), ['person_name' => 'person_id']); // ✍️ Noms et dates
     $counts = $pdo->query("SELECT sum(CASE WHEN status IN ('solved','abandoned') THEN 0 ELSE 1 END) AS open, sum(CASE WHEN status IN ('solved','abandoned') THEN 1 ELSE 0 END) AS closed FROM help_requests")->fetch();
     $rows = with_labels($pdo, 'help_request', $rows);
     $media = heritage_media($pdo, 'help_request', array_column($rows, 'id')); // 📍 la photo d'une demande « où a été prise cette image ? » (lib/place_photos.php)

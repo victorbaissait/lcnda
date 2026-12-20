@@ -34,6 +34,8 @@ La table en bas est produite par le crible du test (toutes les clés de `localSt
 - **Les réglages de chaque liste** : `lcnda-sort:…`, `lcnda-view:…`, `lcnda-listbar:…`, `lcnda-ld:…` (tri, Liste | Fiches, filtres, colonnes) —
   même règle des deux côtés (`LIST_KEY` dans `app.js`, `app_setting_key_allowed` dans `lib/settings.php`). La recherche tapée (`q`) n’y part
   pas : elle reste sur cet ordinateur (retirée de ce qui est envoyé, gardée quand la valeur de la base est remise). La page verrouillée les efface aussi.
+- 🎨 Les couleurs des lignes de la liste Personnes : `genealogie-row-colors` ; 📏 l’unité des distances : `genealogie-distance-unit` (les deux aussi des défauts du site).
+- 🎨 Les couleurs de l’icône de l’app : `genealogie-icone-app` (aussi un défaut du site ; l’app de bureau en garde une copie dans config.json, `appIcon`, pour la redessiner avant même que la page soit là).
 - 🚪 L’écran d’ouverture : `genealogie-start-screen` (aussi un défaut du site). ↕ L’ordre des listes de la colonne de gauche (« Réordonner ») : `genealogie-side-order` (avant `lcnda-side-order`, sur un seul ordinateur ; repris une fois au démarrage). 🌗 Le thème qui suit l’ordinateur est rangé dans `genealogie-design` (`themeMode`, `themeDay`, `themeNight`).
 - Les barres d’actions : `genealogie-barres` (avant `lcnda-barres`, repris une fois au démarrage) ; les dossiers des Trésors : `genealogie-tresors-groups` (avant `lcnda-tresors-groups`).
 - Les autres `lcnda-…` restent sur cet ordinateur (un ensemble « toute l’app » les garde quand même).
@@ -201,6 +203,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-diagram-style-default` | local | heritage-diagram-perso.js | oui |  |
 | `genealogie-diagram-styles` | local | heritage-diagram-perso.js | oui |  |
 | `genealogie-diagram-zoom-modeles` | local | heritage-diagram-cartes.js | oui |  |
+| `genealogie-distance-unit` | local | app-distances.js | oui | 📏 unité des distances (selon la langue, km, miles, les deux) ; suit la base, aussi un défaut du site |
 | `genealogie-documents-tab` | local | heritage-onglets-documents.js | oui |  |
 | `genealogie-donnees-file` | local | app-listes-maj.js | non | la date de la dernière mise à jour des données, la file des téléchargements : passager |
 | `genealogie-donnees-filtre` | local | app-listes-maj.js | oui |  |
@@ -273,6 +276,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-htr-word-color` | local | heritage-transcribe-contexte.js | oui |  |
 | `genealogie-identity-empty-*` | local | app.js | oui |  |
 | `genealogie-identity-name-variants-display` | local | app.js | oui |  |
+| `genealogie-icone-app` | local | app-icone-app.js | oui | 🎨 couleurs de l’icône de l’app ({bg, box, line} en #rrggbb) ; suit la base, aussi un défaut du site ; l’app de bureau la garde aussi dans config.json (`appIcon`) pour la redessiner dès l’ouverture |
 | `genealogie-idphoto` | local | heritage-studio.js | oui |  |
 | `genealogie-insee-auto` | local | app.js | oui |  |
 | `genealogie-inserer` | local | app-inserer.js | oui |  |
@@ -420,6 +424,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-retouch-rotate` | local | heritage-studio.js | oui |  |
 | `genealogie-retouch-side-closed` | local | heritage-studio.js | oui |  |
 | `genealogie-retouch-tip` | local | heritage-studio.js | non | « déjà montré » (un ensemble ne les fait pas revenir) |
+| `genealogie-row-colors` | local | app-couleurs-lignes.js | oui | 🎨 couleurs des lignes de la liste Personnes et de la colonne de gauche (branche, mes règles, fond teinté) ; suit la base, aussi un défaut du site |
 | `genealogie-sante` | local | heritage-sante.js | oui |  |
 | `genealogie-settings-profiles` | local | heritage-studio.js | non | les ensembles eux-mêmes |
 | `genealogie-sheet-head` | local | app-apparence.js (+1) | oui |  |

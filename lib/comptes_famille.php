@@ -176,6 +176,8 @@ function fc_pw_check_new(string $pw, string $again): void
     if ($again !== $pw) { throw new FcRefuse('Les deux mots de passe ne sont pas les mêmes.'); }
 }
 function fc_person_name(array $p): string { return trim(trim((string) ($p['first_name'] ?? '')) . ' ' . mb_strtoupper(trim((string) ($p['last_name'] ?? '')))); }
+/** ✍️ le nom montré (Réglages → « Noms et dates » ; sans réglage : fc_person_name) ; le journal garde fc_person_name */
+function fc_person_shown(array $p): string { return name_or($p, fc_person_name($p), true); }
 function fc_first(string $first): string { return trim(preg_split('/\s+/u', trim($first))[0] ?? ''); }
 function fc_year_of(string $date): ?int
 {
@@ -452,7 +454,7 @@ function fc_rel(PDO $pdo, array $a, int $id, ?array $scope): ?array
     if ($m === 'living') { return ['living' => true]; }
     $s = $pdo->prepare('SELECT first_name, last_name FROM persons WHERE id=?'); $s->execute([$id]); $p = $s->fetch(PDO::FETCH_ASSOC) ?: [];
     if ($m === 'first') { $f = fc_first((string) ($p['first_name'] ?? '')); return ['first' => $f !== '' ? $f : '?', 'living' => true]; }
-    return ['id' => $id, 'name' => fc_person_name($p), 'years' => fc_years($pdo, $id)];
+    return ['id' => $id, 'name' => fc_person_shown($p), 'years' => fc_years($pdo, $id)];
 }
 
 /* ═════════════════ la séance d'un invité ═════════════════ */
@@ -767,7 +769,7 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
     }
     $mine = $pdo->prepare("SELECT count(*) FROM fc_proposals WHERE account_id=? AND person_id=? AND status='attente'"); $mine->execute([(int) $a['id'], $id]);
     fc_visit($pdo, $a);
-    fc_json(['person' => ['id' => $id, 'name' => fc_person_name($p), 'first_name' => (string) $p['first_name'], 'last_name' => (string) $p['last_name'], 'gender' => (string) $p['gender'],
+    fc_json(['person' => ['id' => $id, 'name' => fc_person_shown($p), 'first_name' => (string) $p['first_name'], 'last_name' => (string) $p['last_name'], 'gender' => (string) $p['gender'],
         'years' => fc_years($pdo, $id), 'facts' => $facts, 'events' => $events, 'parents' => $parents, 'couples' => $couples, 'photos' => $photos, 'notes' => $notes,
         'locked' => (int) ($p['is_locked'] ?? 0) === 1, 'pending' => (int) $mine->fetchColumn()],
         'can' => ['propose' => fc_can($a, 'proposer'), 'edit' => fc_in_branch($pdo, $a, $id) && (int) ($p['is_locked'] ?? 0) !== 1, 'attach' => (int) $a['can_attach'] === 1]]);
@@ -805,7 +807,7 @@ function fc_similar(PDO $pdo, string $first, string $last, ?int $year, ?array $a
         $y = fc_years($pdo, $id);
         if ($year !== null && preg_match('/^(\d{3,4})/', $y, $m) && abs((int) $m[1] - $year) > 5) { continue; }
         $p = $pdo->prepare('SELECT first_name, last_name FROM main.persons WHERE id=?'); $p->execute([$id]);
-        $out[] = ['id' => $id, 'name' => fc_person_name($p->fetch(PDO::FETCH_ASSOC) ?: []), 'years' => $y];
+        $out[] = ['id' => $id, 'name' => fc_person_shown($p->fetch(PDO::FETCH_ASSOC) ?: []), 'years' => $y];
         if (count($out) >= 5) { break; }
     }
     return $out;
@@ -963,11 +965,11 @@ function fc_guest_propose(PDO $pdo, array $a, array $dev, array $p, bool $direct
 }
 function begin_fc_tx(PDO $pdo): void { if (function_exists('begin_write_transaction')) { begin_write_transaction($pdo); return; } $pdo->beginTransaction(); try { $pdo->exec('DELETE FROM persons WHERE 0'); } catch (Throwable $e) { $pdo->rollBack(); throw $e; } } // le verrou d'écriture tout de suite (comme api.php)
 
-function fc_label(PDO $pdo, int $pid): string
+function fc_label(PDO $pdo, int $pid, bool $shown = false): string
 {
     $s = $pdo->prepare('SELECT first_name, last_name FROM main.persons WHERE id=?'); $s->execute([$pid]);
     $p = $s->fetch(PDO::FETCH_ASSOC);
-    return $p ? fc_person_name($p) : '';
+    return $p ? ($shown ? fc_person_shown($p) : fc_person_name($p)) : ''; // $shown : pour l'affichage (✍️ Noms et dates), sinon comme dans le journal
 }
 function fc_prop(PDO $pdo, int $id): ?array
 {
@@ -997,7 +999,7 @@ function fc_guest_mine(PDO $pdo, array $a): never
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $visible = fc_mode($pdo, $a, (int) $r['person_id'], $scope, true) === 'full';
         $out[] = ['id' => (int) $r['id'], 'status' => (string) $r['status'], 'direct' => (int) $r['direct'] === 1, 'kind' => (string) $r['kind'], 'person' => $visible ? (int) $r['person_id'] : 0,
-            'label' => $visible ? fc_label($pdo, (int) $r['person_id']) : '', 'what' => fc_prop_summary((string) $r['kind'], (string) $r['field'], json_decode((string) $r['old_json'], true), json_decode((string) $r['new_json'], true)),
+            'label' => $visible ? fc_label($pdo, (int) $r['person_id'], true) : '', 'what' => fc_prop_summary((string) $r['kind'], (string) $r['field'], json_decode((string) $r['old_json'], true), json_decode((string) $r['new_json'], true)),
             'note' => (string) $r['decision_note'], 'at' => (int) $r['created_ts']];
     }
     $count = ['attente' => 0, 'acceptee' => 0, 'refusee' => 0];
@@ -1376,7 +1378,7 @@ function fc_owner_props(PDO $pdo, string $status): array
     foreach ($rows as $r) {
         $old = json_decode((string) $r['old_json'], true); $new = json_decode((string) $r['new_json'], true);
         $o = ['id' => (int) $r['id'], 'account_id' => (int) $r['account_id'], 'account' => (string) $r['account_name'], 'origin' => (string) $r['origin'], 'device' => (string) $r['device_name'],
-            'at' => (int) $r['created_ts'], 'kind' => (string) $r['kind'], 'field' => (string) $r['field'], 'person' => (int) $r['person_id'], 'label' => fc_label($pdo, (int) $r['person_id']),
+            'at' => (int) $r['created_ts'], 'kind' => (string) $r['kind'], 'field' => (string) $r['field'], 'person' => (int) $r['person_id'], 'label' => fc_label($pdo, (int) $r['person_id'], true),
             'old' => $old, 'new' => $new, 'comment' => (string) $r['comment'], 'file' => (string) $r['file'] !== '', 'status' => (string) $r['status'], 'direct' => (int) $r['direct'] === 1,
             'note' => (string) $r['decision_note'], 'decided' => (int) $r['decided_ts'], 'what' => fc_prop_summary((string) $r['kind'], (string) $r['field'], $old, $new)];
         if ($r['status'] === 'attente' && $r['kind'] === 'fait') {

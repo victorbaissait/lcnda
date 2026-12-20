@@ -1,0 +1,43 @@
+/* LCNDA — 🎨 Couleurs de l'icône de l'app (app-icone-app.js ; maquette validée docs/design/icone-couleurs.html).
+ * Traits noirs nets, coins carrés, ombre bleue décalée ; clair, sombre ; rien ne déborde à 390 px. */
+.ia { min-width: 0; --ia-ok: #11713a; --ia-ko: #a3261b; --ia-sel: var(--blue-soft, #eaf1ff); }
+:root[data-theme="dark"] .ia { --ia-ok: #6fd08c; --ia-ko: #ff8b7e; --ia-sel: #1d2a44; }
+.ia *, .ia *::before, .ia *::after { box-sizing: border-box; min-width: 0; }
+.ia .ia-pm { font-size: 13px; margin: 4px 0 0; overflow-wrap: anywhere; }
+.ia .ia-y { color: var(--ia-ok); }
+.ia .ia-n { color: var(--ia-ko); }
+.ia .ia-card { background: var(--white, #fff); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); padding: 14px; }
+.ia .ia-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .ia .ia-row { grid-template-columns: minmax(0, 1fr); } }
+.ia .ia-big { display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 9%, var(--paper, #fbfbfb)); border: 2px solid var(--ink); border-radius: 0; padding: 18px; }
+.ia .ia-big svg { width: min(220px, 60vw); height: auto; display: block; }
+.ia .ia-info { margin: 10px 0 0; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 0; font-size: 14px; overflow-wrap: anywhere; }
+.ia .ia-note { font-size: 12.5px; color: var(--muted, #5a5a5a); margin: 10px 0 0; overflow-wrap: anywhere; }
+.ia .ia-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; margin-top: 14px; }
+.ia .ia-pl { border: 2px solid var(--ink); border-radius: 0; padding: 10px; background: var(--paper, #fbfbfb); }
+.ia .ia-pl > b { display: block; font-size: 13px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.ia .ia-pl i { display: block; font-style: normal; line-height: 0; flex: none; }
+.ia .ia-dock { display: flex; gap: 10px; justify-content: center; padding: 8px; background: rgba(127, 127, 127, .25); border-radius: 16px; }
+.ia .ia-dock span { width: 44px; height: 44px; border-radius: 10px; background: #9aa; display: block; flex: none; }
+.ia .ia-dock svg { width: 44px; height: 44px; }
+.ia .ia-task { display: flex; gap: 8px; align-items: center; background: #1f2430; padding: 6px; color: #fff; }
+.ia .ia-task span { width: 28px; height: 28px; background: #556; display: block; flex: none; }
+.ia .ia-task svg { width: 28px; height: 28px; }
+.ia .ia-tab { display: flex; gap: 8px; align-items: center; background: var(--white, #fff); border: 1.5px solid var(--ink); padding: 6px 10px; font-size: 13px; overflow: hidden; }
+.ia .ia-tab > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ia .ia-tab svg { width: 18px; height: 18px; }
+.ia .ia-f { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line-soft, rgba(127, 127, 127, .35)); }
+.ia .ia-lab { font-weight: 700; overflow-wrap: anywhere; }
+.ia .ia-lab small { display: block; font-weight: 400; color: var(--muted, #5a5a5a); }
+.ia .ia-sw { display: flex; justify-content: flex-end; }
+.ia .ia-sw .ui-color { max-width: 100%; }
+.ia .ia-warn { margin-top: 10px; padding: 8px 10px; border: 2px solid var(--ia-ko); border-radius: 0; color: var(--ia-ko); font-size: 14px; overflow-wrap: anywhere; }
+.ia .ia-ok { margin-top: 10px; font-size: 14px; color: var(--ia-ok); }
+.ia .ia-pt { margin: 16px 0 0; font-weight: 700; }
+.ia .ia-pre { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.ia .ia-p { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 0; background: var(--white, #fff); color: var(--ink); font: inherit; cursor: pointer; }
+.ia .ia-p svg { width: 28px; height: 28px; flex: none; }
+.ia .ia-p[aria-pressed="true"] { background: var(--ia-sel); box-shadow: 3px 3px 0 var(--blue-bright, #055dff); }
+.ia .ia-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ia .ia-btns .button { min-height: 44px; }
+.ia :focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 2px; }

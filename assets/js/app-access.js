@@ -392,12 +392,17 @@
         try { const o = JSON.parse(localStorage.getItem(ALT_KEY) || '{}'); altCache = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (_) { altCache = {}; }
         return altCache;
     };
+    /* ♿ une description écrite à la main sert toujours (même réglage « Décrire les images » coupé) : images, vidéos, sons, PDF ;
+       le texte fabriqué (titre, date, lieu, personnes) seulement avec le réglage */
+    const hasOwnAlts = () => Object.keys(readAlts()).length > 0;
+    const altActive = () => P.alt || hasOwnAlts();
     function writeAlt(id, text) {
         const o = {...readAlts()}, t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 600);
         if (t) o[id] = t; else delete o[id];
         altCache = o;
         try { if (Object.keys(o).length) localStorage.setItem(ALT_KEY, JSON.stringify(o)); else localStorage.removeItem(ALT_KEY); } catch (_) {}
-        if (P.alt) scanAlt(document);
+        if (altActive()) scanAlt(document);
+        if (!t) document.querySelectorAll(`[data-a11y-mid="${CSS.escape(String(id))}"]`).forEach(restoreEl);
     }
     const byFile = new Map(), byId = new Map(), names = new Map(), missing = new Set();
     const wantFiles = new Set(), wantIds = new Set();
@@ -413,7 +418,7 @@
         [it.filename, it.thumbnail].forEach(f => { if (f) { byFile.set(f, it.id); missing.delete(f); } });
     }
     function mediaFile(img) {
-        const src = img.getAttribute('src') || ''; if (!src || /^(data|blob|about):/i.test(src)) return '';
+        const src = img.getAttribute('src') || img.querySelector?.('source[src]')?.getAttribute('src') || ''; if (!src || /^(data|blob|about):/i.test(src)) return '';
         let u; try { u = new URL(src, location.href); } catch (_) { return ''; }
         if (u.origin !== location.origin) return '';
         const m = u.pathname.match(/\/media\/(.+)$/); if (!m) return '';
@@ -449,12 +454,42 @@
         if (img.getAttribute('alt') !== text) img.setAttribute('alt', text);
         img.dataset.a11yAlt = text;
     }
+    /* vidéo, son, PDF (cadre) : le nom lu (aria-label, ou title pour un cadre) ; le nom d'avant est gardé pour être remis */
+    const AV_ATTR = el => (el.tagName === 'IFRAME' ? 'title' : 'aria-label');
+    function markAv(el, text) {
+        const at = AV_ATTR(el);
+        if (!el.hasAttribute('data-a11y-alt-orig')) el.setAttribute('data-a11y-alt-orig', el.hasAttribute(at) ? el.getAttribute(at) : '\u0001');
+        if (el.getAttribute(at) !== text) el.setAttribute(at, text);
+        el.dataset.a11yAlt = text;
+    }
+    function restoreEl(el) {
+        if (!el.hasAttribute('data-a11y-alt-orig')) return;
+        const at = el.tagName === 'IMG' ? 'alt' : AV_ATTR(el), o = el.getAttribute('data-a11y-alt-orig');
+        if (o === '\u0001') el.removeAttribute(at); else el.setAttribute(at, o);
+        el.removeAttribute('data-a11y-alt-orig'); el.removeAttribute('data-a11y-mid'); delete el.dataset.a11yAlt;
+    }
+    function processAv(el) {
+        const file = mediaFile(el); if (!file) return;
+        const id = byFile.get(file);
+        if (id == null) { if (!missing.has(file)) { wantFiles.add(file); scheduleResolve(); } return; }
+        el.dataset.a11yMid = String(id);
+        const own = readAlts()[id];
+        if (own) { markAv(el, own); return; }
+        if (!P.alt) { if (el.dataset.a11yAlt != null) restoreEl(el); return; }
+        const at = AV_ATTR(el), cur = el.getAttribute(at), mine = el.dataset.a11yAlt != null && cur === el.dataset.a11yAlt;
+        if (!byId.get(id)?.full) { wantIds.add(id); scheduleResolve(); }
+        if (cur && !mine && goodAlt(cur) && cur !== 'Document PDF') return; // déjà bien nommé par l'app
+        const text = altFor(id); if (text != null) markAv(el, text);
+    }
     function processImg(img) {
+        if (img.tagName !== 'IMG') { processAv(img); return; }
         const cur = img.getAttribute('alt'), mine = img.dataset.a11yAlt != null && cur === img.dataset.a11yAlt;
         const file = mediaFile(img);
-        if (!file) { if (cur == null) markAlt(img, img.getAttribute('title') || ''); return; } // pas un média : décoration (ou son titre)
+        if (!file) { if (P.alt && cur == null) markAlt(img, img.getAttribute('title') || ''); return; } // pas un média : décoration (ou son titre)
         const id = byFile.get(file);
-        if (id == null) { if (!missing.has(file)) { wantFiles.add(file); scheduleResolve(); } else if (cur == null) markAlt(img, ''); return; }
+        if (id == null) { if (!missing.has(file)) { wantFiles.add(file); scheduleResolve(); } else if (P.alt && cur == null) markAlt(img, ''); return; }
+        img.dataset.a11yMid = String(id);
+        if (!P.alt) { const own = readAlts()[id]; if (own && !tinyBesideText(img)) markAlt(img, own); else if (mine) restoreEl(img); return; } // réglage coupé : seulement ma description
         const m = byId.get(id);
         if (!m?.full || m.people.some(i => !names.has(i))) { wantIds.add(id); scheduleResolve(); }
         if (tinyBesideText(img)) { if (cur == null || mine || !goodAlt(cur)) markAlt(img, ''); return; }
@@ -462,17 +497,14 @@
         if (!own && cur != null && !mine && goodAlt(cur)) return; // déjà bien décrite par l'app
         const text = altFor(id); if (text != null) markAlt(img, text);
     }
+    const MEDIA_SEL = 'img, video, audio, iframe[src*="media/"]';
     function scanAlt(root) {
-        if (!P.alt || !root) return;
-        if (root.tagName === 'IMG') processImg(root); else root.querySelectorAll?.('img').forEach(processImg);
+        if (!altActive() || !root) return;
+        if (root.matches?.(MEDIA_SEL)) processImg(root); else root.querySelectorAll?.(MEDIA_SEL).forEach(processImg);
     }
     function applyAlt() {
-        if (P.alt) { scanAlt(document); syncLightboxField(); return; }
-        document.querySelectorAll('img[data-a11y-alt-orig]').forEach(img => {
-            const o = img.getAttribute('data-a11y-alt-orig');
-            if (o === '\u0001') img.removeAttribute('alt'); else img.setAttribute('alt', o);
-            img.removeAttribute('data-a11y-alt-orig'); delete img.dataset.a11yAlt;
-        });
+        document.querySelectorAll('[data-a11y-alt-orig]').forEach(restoreEl);
+        if (altActive()) scanAlt(document);
         syncLightboxField();
     }
     let resolveTimer = 0, resolving = false, again = false;
@@ -508,18 +540,19 @@
         } catch (e) { console.warn('[accessibilité] description des images :', e); }
         finally { resolving = false; if (again) { again = false; scheduleResolve(); } }
     }
-    /* la fenêtre d'un média : un champ « Description de l'image (lue à voix haute) » sous la note */
+    /* la fenêtre d'un média (photo, document, PDF, vidéo, son…) : un champ « Description (lue par les lecteurs d'écran) » sous la note,
+       toujours là quand on peut modifier le média (pas seulement avec le réglage « Décrire les images ») */
     let lbTimer = 0;
     function syncLightboxField() {
         const desc = document.getElementById('lightbox-description'); let box = document.getElementById('a11y-lb-alt');
         const st = A().state, item = st?.lightboxMedia?.[st.lightboxIndex];
-        const isImg = item && (/^(image|document)$/i.test(String(item.media_type || '')) && /\.(jpe?g|png|gif|webp|tiff?|bmp|heic|avif)$/i.test(item.filename || ''));
-        if (!P.alt || !desc || !isImg || !item.id || !document.getElementById('lightbox')?.open) { box?.remove(); return; }
+        const ro = !!st?.lightboxReadOnly || document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST;
+        if (!desc || !item || !item.id || ro || !document.getElementById('lightbox')?.open) { box?.remove(); syncLightboxTrack(item); return; }
         if (!box) {
             box = document.createElement('div'); box.id = 'a11y-lb-alt'; box.className = 'a11y-lb-alt';
-            box.innerHTML = `<label for="a11y-lb-alt-text">Description de l’image <small>(lue à voix haute)</small></label>
-                <textarea id="a11y-lb-alt-text" rows="2" maxlength="600"></textarea>
-                <small class="a11y-lb-hint">Pour qui ne voit pas l’écran : son lecteur d’écran lira ce texte. Dis ce qu’on voit, en une ou deux phrases. Gardé tout de suite, sans « Enregistrer ».</small>`;
+            box.innerHTML = `<label for="a11y-lb-alt-text">${esc(i18n('Description'))} <small>${esc(i18n('(lue par les lecteurs d’écran)'))}</small></label>
+                <textarea id="a11y-lb-alt-text" rows="2" maxlength="600" aria-describedby="a11y-lb-alt-hint"></textarea>
+                <small class="a11y-lb-hint" id="a11y-lb-alt-hint">${esc(i18n('Pour qui ne voit pas l’écran : son lecteur d’écran lira ce texte à la place de la photo, de la vidéo, du son ou du document. Dis ce qu’on voit ou ce qu’on entend, en une ou deux phrases. Gardé tout de suite, sans « Enregistrer ».'))}</small>`;
             const ta = box.querySelector('textarea');
             ta.addEventListener('input', () => { clearTimeout(lbTimer); const id = box.dataset.id; lbTimer = setTimeout(() => writeAlt(id, ta.value), 350); });
             ta.addEventListener('blur', () => { clearTimeout(lbTimer); writeAlt(box.dataset.id, ta.value); });
@@ -532,7 +565,29 @@
             if (!byId.has(Number(item.id))) remember({id: Number(item.id), title: item.title, filename: item.filename, thumbnail: item.thumbnail, media_type: item.media_type, date_text: item.date_text}, false);
         }
         const auto = (() => { const own = readAlts()[item.id]; if (!own) return altFor(item.id); const keep = altCache; altCache = {...keep}; delete altCache[item.id]; const a = altFor(item.id); altCache = keep; return a; })();
-        ta.placeholder = auto ? i18n('Sinon, on lira : « {text} »', {text: auto}) : 'Ce qu’on voit : « Joseph et Louise devant la ferme, en habits de fête »';
+        ta.placeholder = auto ? i18n('Sinon, on lira : « {text} »', {text: auto}) : i18n('Ce qu’on voit : « Joseph et Louise devant la ferme, en habits de fête »');
+        syncLightboxTrack(item);
+    }
+    /* une vidéo ou un son qui a sa transcription avec l'heure de chaque ligne (🎧 studio du son, audio_transcripts) : des sous-titres
+       (<track kind="captions">) fabriqués ici, sans rien écrire ; la transcription sans heures reste dans « Transcription du document » */
+    const trackDone = new Map();
+    const vttTime = t => { const s = Math.max(0, Number(t) || 0), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = (s % 60).toFixed(3).padStart(6, '0'); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${r}`; };
+    async function syncLightboxTrack(item) {
+        const el = ['lightbox-video', 'lightbox-audio'].map(i => document.getElementById(i)).find(x => x && !x.hidden && x.getAttribute('src'));
+        document.querySelectorAll('#lightbox track[data-a11y-track]').forEach(t => { if (!el || t.parentElement !== el || t.dataset.a11yTrack !== String(item?.id)) t.remove(); });
+        if (!el || !item?.id || !/^(video|audio)$/i.test(String(item.media_type || '')) || el.querySelector('track[data-a11y-track]')) return;
+        const key = `${item.id}|${item.filename || ''}`;
+        let lines = trackDone.get(key);
+        if (lines === undefined) {
+            trackDone.set(key, null);
+            try { const r = A().api ? await A().api('audio_transcript', {media_id: item.id, filename: item.filename || ''}) : null; lines = Array.isArray(r?.lines) ? r.lines.filter(l => l && String(l.text || '').trim()) : []; } catch (_) { lines = []; }
+            trackDone.set(key, lines);
+        }
+        if (!lines?.length || el.querySelector('track[data-a11y-track]') || !el.getAttribute('src')) return;
+        const cue = lines.map((l, i) => { const end = lines[i + 1] ? Number(lines[i + 1].t) : Number(l.t) + 6; return `${i + 1}\n${vttTime(l.t)} --> ${vttTime(Math.max(end, Number(l.t) + 0.5))}\n${l.who ? `<v ${String(l.who).replace(/[<>\n]/g, ' ')}>` : ''}${String(l.text).replace(/-->/g, '→').replace(/\n+/g, ' ')}`; }).join('\n\n');
+        const t = document.createElement('track'); t.kind = 'captions'; t.label = i18n('Transcription'); t.srclang = (window.LCNDA_I18N?.lang || 'fr'); t.dataset.a11yTrack = String(item.id);
+        t.src = URL.createObjectURL(new Blob([`WEBVTT\n\n${cue}\n`], {type: 'text/vtt'}));
+        el.appendChild(t);
     }
     /* un seul observateur pour les images et les vidéos ajoutées ou changées */
     let mediaQueue = new Set(), mediaTimer = 0;
@@ -540,18 +595,18 @@
         mediaTimer = 0; const list = [...mediaQueue]; mediaQueue.clear();
         list.forEach(n => {
             if (!n.isConnected) return;
-            if (P.alt) scanAlt(n);
+            if (altActive()) scanAlt(n);
             if (P.subs) { if (n.tagName === 'VIDEO') hookVideo(n); else n.querySelectorAll?.('video').forEach(hookVideo); }
-            if (n.id === 'lightbox-image') syncLightboxField();
+            if (/^lightbox-(image|video|audio|pdf)$/.test(n.id || '')) syncLightboxField();
         });
     }
     function watchMedia() {
         new MutationObserver(muts => {
-            if (!P.alt && !P.subs) return;
-            muts.forEach(m => { if (m.type === 'attributes') mediaQueue.add(m.target); else m.addedNodes.forEach(n => { if (n.nodeType === 1 && (n.tagName === 'IMG' || n.tagName === 'VIDEO' || n.firstElementChild)) mediaQueue.add(n); }); });
+            muts.forEach(m => { if (m.type === 'attributes') { if (altActive() || P.subs || /^lightbox-/.test(m.target.id || '')) mediaQueue.add(m.target); } else if (altActive() || P.subs) m.addedNodes.forEach(n => { if (n.nodeType === 1 && (/^(IMG|VIDEO|AUDIO|IFRAME)$/.test(n.tagName) || n.firstElementChild)) mediaQueue.add(n); }); });
             if (mediaQueue.size && !mediaTimer) mediaTimer = setTimeout(flushMedia, 80);
         }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['src']});
-        document.addEventListener('keydown', e => { if (P.alt && /^Arrow(Left|Right)$/.test(e.key) && document.getElementById('lightbox')?.open) setTimeout(syncLightboxField, 60); });
+        document.addEventListener('keydown', e => { if (/^Arrow(Left|Right)$/.test(e.key) && document.getElementById('lightbox')?.open) setTimeout(syncLightboxField, 60); });
+        document.addEventListener('click', e => { if (e.target.closest?.('#lightbox-prev, #lightbox-next')) setTimeout(syncLightboxField, 60); });
     }
 
     /* ═════ Mode « une chose à la fois » ═════ */
@@ -830,7 +885,7 @@
 
         <section class="maintenance-panel a11y-sec" id="a11y-reader"><h3>🦮 Lecteur d’écran</h3>
             <p class="muted">Pour les personnes qui ne voient pas l’écran et l’écoutent avec un lecteur d’écran (VoiceOver sur Mac, NVDA ou JAWS sur Windows).</p>
-            <div class="a11y-toggles">${toggle('alt', 'Décrire les images', 'Chaque photo ou document de tes médias est décrit à voix haute : la « Description de l’image » écrite dans la fenêtre du média, sinon son titre, sa date, son lieu et les personnes rattachées. Les petites images à côté d’un nom et les décorations sont passées sous silence.', {help: 'Le lecteur d’écran lit un texte à la place de chaque image. Pour l’écrire toi-même : ouvre un média, champ « Description de l’image (lue à voix haute) ».', faq: 'Comment faire lire la description des images par un lecteur d’écran ?'})}</div>
+            <div class="a11y-toggles">${toggle('alt', 'Décrire les images', 'Chaque photo ou document de tes médias est décrit à voix haute : la « Description de l’image » écrite dans la fenêtre du média, sinon son titre, sa date, son lieu et les personnes rattachées. Les petites images à côté d’un nom et les décorations sont passées sous silence.', {help: 'Le lecteur d’écran lit un texte à la place de chaque image. Pour l’écrire toi-même (photo, document, vidéo, son) : ouvre le média, champ « Description (lue par les lecteurs d’écran) » ; ta description sert même sans ce réglage.', faq: 'Comment faire lire la description des images par un lecteur d’écran ?'})}</div>
         </section>
 
         <section class="maintenance-panel a11y-sec" id="a11y-video"><h3>🎬 Vidéos et montages</h3>
@@ -901,10 +956,10 @@
         const page = document.querySelector('.a11y-page'); if (!page) return;
         if (k === 'cb') {
             page.querySelectorAll('.a11y-cb').forEach(c => c.classList.toggle('is-on', c.querySelector('input').checked));
-            const fx = page.querySelector('[data-a11y-range="fix"]'); fx?.classList.toggle('is-disabled', P.cb === 'none'); fx?.querySelectorAll('input').forEach(i => { i.disabled = P.cb === 'none'; });
+            const fx = page.querySelector('[data-a11y-range="fix"]'); fx?.classList.toggle('is-disabled', P.cb === 'none'); if (fx) { if (P.cb === 'none') fx.setAttribute('aria-disabled', 'true'); else fx.removeAttribute('aria-disabled'); } fx?.querySelectorAll('input').forEach(i => { i.disabled = P.cb === 'none'; });
         }
         if (k === 'font') page.querySelectorAll('.a11y-font-card').forEach(c => c.classList.toggle('is-on', c.querySelector('input').checked));
-        if (k === 'tts') { const r = page.querySelector('[data-a11y-range="rate"]'); r?.classList.toggle('is-disabled', !P.tts); }
+        if (k === 'tts') { const r = page.querySelector('[data-a11y-range="rate"]'); r?.classList.toggle('is-disabled', !P.tts); if (r) { if (P.tts) r.removeAttribute('aria-disabled'); else r.setAttribute('aria-disabled', 'true'); } r?.querySelectorAll('input').forEach(i => { i.disabled = !P.tts; }); } // ♿ grisé = vraiment désactivé (lu « estompé »)
         if (k === 'dictate') { const t = page.querySelector('[data-a11y-dict-try]'); if (t) t.hidden = !(P.dictate && !dictationWhy()); }
     }
     function refreshPage() { const page = document.querySelector('.a11y-page'); if (page && ext.maintenance?.accessibilite) { const st = A().state; ext.maintenance.accessibilite(st ? st.workspaceToken : 0, true); } }
@@ -967,12 +1022,12 @@
     function reset() { P = DEFAULTS(); try { localStorage.removeItem(KEY); } catch (_) {} stop(); sim = ''; try { sessionStorage.removeItem(SIM_KEY); } catch (_) {} apply(); refreshPage(); }
     function set(k, v) { if (typeof k === 'object') Object.assign(P, k); else P[k] = v; save(); apply(); }
 
-    ext.access = {get: () => ({...P}), set, reset, apply, clean: cleanPrefs, reload: () => { load(); apply(); }, simulate, speak, stop, personPageText, fixMatrix, OI, KEY,
+    ext.access = {get: () => ({...P}), mediaAlt: id => readAlts()[Number(id)] || readAlts()[String(id)] || "", set, reset, apply, clean: cleanPrefs, reload: () => { load(); apply(); }, simulate, speak, stop, personPageText, fixMatrix, OI, KEY,
         punctuate, insertDictated, dictationWhy, altFor, mediaAlts: readAlts, setMediaAlt: writeAlt, simpleOff};
 
     /* ═════ Démarrage : appliqué tout de suite, avant même l'app ═════ */
     load();
     const start = () => { ensureSvg(); apply(); watchToasts(); watchWorkspace(); watchCharts(); watchMedia(); watchNav(); if (TTS) try { speechSynthesis.addEventListener?.('voiceschanged', () => { if (document.querySelector('.a11y-page #a11y-voice-sel option:only-child')) refreshPage(); }); } catch (_) {} };
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-    addEventListener('storage', e => { if (e.key === KEY) { load(); apply(); } if (e.key === ALT_KEY) { altCache = null; if (P.alt) scanAlt(document); } }); // un autre onglet a changé les réglages
+    addEventListener('storage', e => { if (e.key === KEY) { load(); apply(); } if (e.key === ALT_KEY) { altCache = null; if (altActive()) scanAlt(document); } }); // un autre onglet a changé les réglages
 })();

@@ -190,7 +190,7 @@ function website_v5a_events(PDO $pdo, int $pid, array $open): array
     $out = [];
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $e) {
         foreach ([(int) $e['partner1_id'], (int) $e['partner2_id']] as $other) { if ($other && $other !== $pid && !isset($open[$other])) { continue 2; } } // un événement de couple : l'autre doit paraître aussi
-        $out[] = ['tag' => (string) $e['gedcom_tag'], 'label' => (string) ($e['type_label'] ?? ''), 'y' => $e['year'] !== null ? (int) $e['year'] : null, 'd' => trim((string) $e['date_text']), 'p' => implode(', ', array_values(array_filter([trim((string) $e['place']), trim((string) $e['county'])])))];
+        $out[] = ['tag' => (string) $e['gedcom_tag'], 'label' => (string) ($e['type_label'] ?? ''), 'y' => $e['year'] !== null ? (int) $e['year'] : null, 'd' => trim(display_date(trim((string) $e['date_text']))), 'p' => implode(', ', array_values(array_filter([trim((string) $e['place']), trim((string) $e['county'])])))];
     }
     return $out;
 }
@@ -226,7 +226,7 @@ function website_v5a_portrait(PDO $pdo, array $p, array $open, callable $url): s
     if (!website_v5a_media_ok($pdo, $mid, $open)) { return ''; }
     $s = $pdo->prepare('SELECT filename FROM media WHERE id=?'); $s->execute([$mid]); $f = (string) $s->fetchColumn();
     $u = $f !== '' ? $url($f) : '';
-    return $u !== '' ? '<img class="lc-portrait" src="' . website_e($u) . '" alt="' . website_e(website_name($p)) . '">' : '';
+    return $u !== '' ? '<img class="lc-portrait" src="' . website_e($u) . '" alt="' . website_e(function_exists('website_media_alt') ? website_media_alt($pdo, $mid, website_name($p)) : website_name($p)) . '">' : '';
 }
 
 /* ═════════ 🔒 141 le verrou : chiffrer un morceau de HTML ═════════ */

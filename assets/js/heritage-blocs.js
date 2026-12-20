@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ART = window.LCNDA_ART; if (!ART?.define) return;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const k of ['personBlocks', 'lists']) ext[k] = ext[k] || {};
@@ -107,7 +108,7 @@
             this.byId = new Map(this.items.map(i => [i.id, i])); this.settings = this.global;
             return this;
         }
-        get name() { const p = this.person; return p?.id ? `${p.first_name || ''} ${String(p.last_name || '').toLocaleUpperCase('fr-FR')}`.trim() : 'toutes les personnes'; }
+        get name() { const p = this.person; return p?.id ? ndName(p, `${p.first_name || ''} ${String(p.last_name || '').toLocaleUpperCase('fr-FR')}`.trim(), {caps: true}) : 'toutes les personnes'; }
         genderOf(pid) { pid = Number(pid); const p = this.people.find(x => x.person_id === pid); const g = p?.gender || this.items.find(i => i.person_id === pid)?.owner_gender || (pid === Number(this.person?.id) ? this.person.gender : ''); return {male: 'm', female: 'f'}[g] || 'u'; }
         personTitle(pid) { pid = Number(pid); return this.people.find(x => x.person_id === pid)?.name || this.items.find(i => i.person_id === pid)?.owner || (pid && pid === Number(this.person?.id) ? this.name : '') || this.extraNames?.[pid] || ''; }
         locked(it) { return this.readonly || !!it?.owner_locked; }

@@ -40,7 +40,8 @@
     const dayTxt = (d, m, y) => `${d ? (d === 1 ? '1er ' : d + ' ') : ''}${m ? T(MONTHS[m - 1]) + ' ' : ''}${y}`;
     const ymTxt = ym => { const [y, m] = String(ym).split('-').map(Number); return dayTxt(0, m, y); };
     const num = (n, d = 1) => String(Math.round(n * 10 ** d) / 10 ** d).replace('.', ',');
-    const fmtKm = km => (km == null ? '' : km < 1 ? T('{n} m', {n: Math.max(50, Math.round(km * 1000 / 50) * 50)}) : T('{n} km', {n: num(km)}));
+    const fmtKmOnly = km => (km == null ? '' : km < 1 ? T('{n} m', {n: Math.max(50, Math.round(km * 1000 / 50) * 50)}) : T('{n} km', {n: num(km)}));
+    const fmtKm = km => (globalThis.LCNDA_DIST && Number.isFinite(km) ? globalThis.LCNDA_DIST.wrap(km, fmtKmOnly(km), {small: true}) : fmtKmOnly(km)); // 📏 km, miles ou les deux (app-distances.js)
     const fmtDate = ts => { try { return new Date(ts * 1000).toLocaleDateString('fr-FR'); } catch (_) { return ''; } };
     const link = (url, label) => (url ? `${window.LCNDA_UI.extLink(url, label)}` : esc(label));
     const emptyLine = (t, icon = 'ℹ️') => (A().emptyState ? A().emptyState({text: t, icon, size: 'small'}) : `<p class="muted">${esc(t)}</p>`);

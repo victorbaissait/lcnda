@@ -7,6 +7,7 @@
  */
 (function (root) {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const T = (s, v) => { const w = v && Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'number' ? String(x) : x]));
         return root.LCNDA_I18N ? root.LCNDA_I18N.t(s, w) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (w && w[k] != null ? w[k] : m)); };
     const A = () => root.LCNDA_APP || {};
@@ -18,7 +19,7 @@
     const KEY = 'genealogie-branches-isolees';
     const on = () => { try { return (JSON.parse(localStorage.getItem(KEY) || '{}') || {}).panel !== false; } catch (_) { return true; } };
     const frDate = d => (/^\d{4}-\d\d-\d\d/.test(d || '') ? new Date(d.slice(0, 10) + 'T12:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}) : d || '');
-    const nm = p => `${p.first_name || ''} ${String(p.last_name || '').toUpperCase()}`.trim() || T('Personne sans nom');
+    const nm = p => ndName(p, `${p.first_name || ''} ${String(p.last_name || '').toUpperCase()}`.trim(), {caps: true}) || T('Personne sans nom');
     const yrs = p => (p.birth_year || p.death_year ? `${p.birth_year || ''}–${p.death_year || ''}` : '');
 
     function originText(g) {

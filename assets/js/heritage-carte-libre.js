@@ -33,6 +33,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const root = typeof window !== 'undefined' ? window : globalThis;
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : m)));
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
@@ -310,7 +311,7 @@
             const lat = Number(pre ? r.precise_lat : r.latitude), lon = Number(pre ? r.precise_lon : r.longitude); if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
             const tg = String(r.gedcom_tag || ''), cat = catOfTag(tg), year = Number(r.year) || null;
             return feat({type: 'Point', coordinates: [lon, lat]}, {id: Number(r.id) || 0, tag: tg, cat, label: r.type_label || '', year, date: r.date_text || '', person_id: Number(r.person_id) || 0,
-                person: [r.first_name, r.last_name].filter(Boolean).join(' '), family: String(r.last_name || '').split(' / ')[0], place: r.name || '', place_id: Number(r.place_id) || 0, address: r.address || '',
+                person: ndName(r, [r.first_name, r.last_name].filter(Boolean).join(' ')), family: String(r.last_name || '').split(' / ')[0], place: r.name || '', place_id: Number(r.place_id) || 0, address: r.address || '',
                 precise: pre, private: !!Number(r.is_private), approx: false, country: r.country || ''});
         }).filter(f => f && !(ro && f.properties.private));
         out = out.filter(f => { const p = f.properties;

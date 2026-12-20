@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const key of ['personBlocks', 'dashboard', 'lists', 'graphStats']) ext[key] = ext[key] || {};
@@ -522,7 +523,7 @@
         const submit = form.querySelector('[type=submit]'); submit.disabled = true;
         try {
             const data = await api('map', {tag: 'all', limit: 20000, surname: v.surname || undefined, surname_mode: 'last_name'});
-            let pts = (data.points || []).filter(p => Number.isFinite(Number(p.latitude)) && Number.isFinite(Number(p.longitude)) && Number(p.year) > 0 && !(Number(p.latitude) === 0 && Number(p.longitude) === 0)).map(p => ({lat: Number(p.latitude), lon: Number(p.longitude), year: Number(p.year), pid: Number(p.person_id) || 0, name: [p.first_name, p.last_name].filter(Boolean).join(' '), surname: String(p.last_name || '').split(/[ /&]/)[0]}));
+            let pts = (data.points || []).filter(p => Number.isFinite(Number(p.latitude)) && Number.isFinite(Number(p.longitude)) && Number(p.year) > 0 && !(Number(p.latitude) === 0 && Number(p.longitude) === 0)).map(p => ({lat: Number(p.latitude), lon: Number(p.longitude), year: Number(p.year), pid: Number(p.person_id) || 0, name: ndName(p, [p.first_name, p.last_name].filter(Boolean).join(' ')), surname: String(p.last_name || '').split(/[ /&]/)[0]}));
             const from = Number(v.from) || Math.min(...pts.map(p => p.year)), to = Number(v.to) || Math.max(...pts.map(p => p.year));
             pts = pts.filter(p => p.year >= from && p.year <= to);
             if (pts.length < 2) throw new Error('Pas assez d’événements datés et placés sur la carte pour faire un film.');

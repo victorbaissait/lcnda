@@ -331,7 +331,7 @@
     }
 
     /* ═════════════ Réglages → 🗂 Données ═════════════ */
-    const TAB = ['donnees_installees', '25k2', '🗂 Données'];
+    const TAB = ['donnees_installees', '25k2', '🗂 Données : packs à installer']; // 🏷 distinct de « 📊 Données : options en plus » (app-donnees-plus.js)
     function register() {
         const app = A(); if (!Array.isArray(app?.defaultMaintenanceTabs)) return false;
         if (!app.defaultMaintenanceTabs.some(t => t[0] === TAB[0])) app.defaultMaintenanceTabs.push(TAB);

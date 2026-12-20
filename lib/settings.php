@@ -52,8 +52,45 @@ function app_settings_for_page(): ?array
         foreach (db()->query('SELECT key, value FROM app_settings') as $row) {
             if (app_setting_key_allowed((string) $row['key'])) { $out[(string) $row['key']] = (string) $row['value']; }
         }
+        if (isset($out['genealogie-media-alt']) && app_settings_viewer_is_guest()) { $out['genealogie-media-alt'] = app_settings_media_alt_for_guest(db(), $out['genealogie-media-alt']); }
         return $out;
     } catch (Throwable) {
         return null;
+    }
+}
+
+/** ♿ 👀 Consultation (kiosque) ou appareil invité du réseau : la page ne reçoit pas tout ce que voit le propriétaire */
+function app_settings_viewer_is_guest(): bool
+{
+    return (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) || (function_exists('lan_device') && lan_device() !== null);
+}
+
+/**
+ * ♿ Les descriptions des médias écrites pour les lecteurs d'écran (« genealogie-media-alt », {n° du média: texte}) montrées à un invité :
+ * jamais celle d'un média confidentiel ou d'une image masquée (lib/visibilite.php), ni d'un média joint à une fiche confidentielle,
+ * à un événement confidentiel, ou (réglage « Masquer les personnes vivantes et confidentielles ») à une personne vivante ou à ses
+ * événements. Lecture seule : rien n'est écrit. En cas de doute (erreur), rien ne part.
+ */
+function app_settings_media_alt_for_guest(PDO $pdo, string $json): string
+{
+    $map = json_decode($json, true);
+    if (!is_array($map) || !$map) { return '{}'; }
+    try {
+        $hidden = [];
+        $has = static fn(string $t): bool => (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type IN ('table','view') AND name=" . $pdo->quote($t))->fetchColumn();
+        if ($has('element_visibility')) {
+            foreach ($pdo->query("SELECT entity_id FROM element_visibility WHERE entity_type='media' AND (confidential=1 OR masked=1)")->fetchAll(PDO::FETCH_COLUMN) as $id) { $hidden[(int) $id] = true; }
+        }
+        $guestsHide = function_exists('vis_guests_hide') && vis_guests_hide($pdo);
+        $personHidden = $guestsHide && function_exists('vis_guest_hidden_sql') ? vis_guest_hidden_sql($pdo, 'p') : 'COALESCE(p.is_private,0)=1';
+        $sql = "SELECT ml.media_id FROM media_links ml JOIN persons p ON p.id=ml.entity_id WHERE ml.entity_type='person' AND $personHidden
+            UNION SELECT ml.media_id FROM media_links ml JOIN events e ON e.id=ml.entity_id WHERE ml.entity_type='event' AND (COALESCE(e.is_private,0)=1
+                OR e.person_id IN (SELECT p.id FROM persons p WHERE $personHidden))";
+        foreach ($pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN) as $id) { $hidden[(int) $id] = true; }
+        $out = [];
+        foreach ($map as $id => $text) { if (!isset($hidden[(int) $id]) && is_string($text)) { $out[(string) (int) $id] = $text; } }
+        return $out ? (string) json_encode($out, JSON_UNESCAPED_UNICODE) : '{}';
+    } catch (Throwable $_) {
+        return '{}';
     }
 }

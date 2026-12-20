@@ -13,6 +13,8 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
+    const ndDate = (t, cal) => (globalThis.LCNDA_NOMS_DATES?.formatDate && t ? globalThis.LCNDA_NOMS_DATES.formatDate(t, {calendar: cal || ''}) : (t ?? '')); // 📅 Noms et dates : sans réglage (en français), la date comme tapée
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
     const S = () => A().state || {};
@@ -220,7 +222,7 @@
         if (!live(token, 'surnames_list')) return;
         const body = w.querySelector('[data-lp-body]');
         const paint = () => {
-            body.innerHTML = d.rows.length ? `<div class="data-table-wrap"><table class="data-table sortable-table lp-table"><thead><tr><th>${esc(T('Personne'))}</th><th>${esc(T('Naissance'))}</th><th>${esc(T('Décès'))}</th><th></th></tr></thead><tbody>${d.rows.map(p => `<tr data-sel-id="${p.id}"><td><button type="button" class="table-link" data-lp-person="${p.id}">${esc(`${p.first_name || ''} ${p.last_name || ''}`.trim())}</button>${Number(p.is_locked) ? ' 🔒' : ''}</td><td>${esc(p.birth_date ?? '')}</td><td>${esc(p.death_date ?? '')}</td><td>${more(`data-lp-p-more="${p.id}"`, `${p.first_name} ${p.last_name}`)}</td></tr>`).join('')}</tbody></table></div>` : A().emptyState({icon: '👤', text: T('Personne ne porte ce nom')});
+            body.innerHTML = d.rows.length ? `<div class="data-table-wrap"><table class="data-table sortable-table lp-table"><thead><tr><th>${esc(T('Personne'))}</th><th>${esc(T('Naissance'))}</th><th>${esc(T('Décès'))}</th><th></th></tr></thead><tbody>${d.rows.map(p => `<tr data-sel-id="${p.id}"><td><button type="button" class="table-link" data-lp-person="${p.id}">${esc(ndName(p, `${p.first_name || ''} ${p.last_name || ''}`.trim()))}</button>${Number(p.is_locked) ? ' 🔒' : ''}</td><td>${esc(ndDate(p.birth_date))}</td><td>${esc(p.death_date ?? '')}</td><td>${more(`data-lp-p-more="${p.id}"`, `${p.first_name} ${p.last_name}`)}</td></tr>`).join('')}</tbody></table></div>` : A().emptyState({icon: '👤', text: T('Personne ne porte ce nom')});
             const h = w.querySelector('.ui-ph-text p') || null; if (h) h.textContent = plural(d.rows.length, T('personne'));
         };
         paint();

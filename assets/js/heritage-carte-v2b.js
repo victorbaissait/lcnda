@@ -41,8 +41,11 @@
     const latOfY = y => (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180 / Math.PI;
     const projOf = (g, W, H) => { const yn = mercY(g.n), ys = mercY(g.s); return (lat, lon) => [(lon - g.w) / (g.e - g.w) * W, (yn - mercY(lat)) / (yn - ys) * H]; };
     const mppOf = d => { const g = d?.map?.geo; if (g && num(g.e) !== num(g.w)) { const lat = (num(g.n) + num(g.s)) / 2; return (num(g.e) - num(g.w)) * 111320 * Math.cos(lat * Math.PI / 180) / (d.w || 1); } return clamp(num(d?.map?.scale, 1), 0.001, 1e6); };
-    const fmtM = m => m >= 1000 ? `${String(+(m / 1000).toFixed(m >= 10000 ? 1 : 2)).replace('.', ',')} km` : `${Math.round(m)} m`;
-    const fmtA = a => a >= 1e6 ? `${String(+(a / 1e6).toFixed(2)).replace('.', ',')} km²` : a >= 1e4 ? `${String(+(a / 1e4).toFixed(2)).replace('.', ',')} ha` : `${Math.round(a)} m²`;
+    const fmtMKm = m => m >= 1000 ? `${String(+(m / 1000).toFixed(m >= 10000 ? 1 : 2)).replace('.', ',')} km` : `${Math.round(m)} m`;
+    const fmtAKm = a => a >= 1e6 ? `${String(+(a / 1e6).toFixed(2)).replace('.', ',')} km²` : a >= 1e4 ? `${String(+(a / 1e4).toFixed(2)).replace('.', ',')} ha` : `${Math.round(a)} m²`;
+    // 📏 km, miles ou les deux (app-distances.js) ; sans réglage, comme avant (les entrées restent en mètres)
+    const fmtM = m => (globalThis.LCNDA_DIST && Number.isFinite(m) ? globalThis.LCNDA_DIST.wrap(m / 1000, fmtMKm(m), {small: true}) : fmtMKm(m));
+    const fmtA = a => (globalThis.LCNDA_DIST && Number.isFinite(a) ? globalThis.LCNDA_DIST.area(a / 1e6, fmtAKm(a)) : fmtAKm(a));
     /** l'emprise centrée sur (lat, lon), large de km, aux proportions W × H */
     function boxAround(lat, lon, km, W, H) {
         const dLon = km / (111.32 * Math.cos(lat * Math.PI / 180)), x0 = (lon - dLon / 2 + 180) / 360, x1 = (lon + dLon / 2 + 180) / 360;

@@ -19,6 +19,7 @@
  * 🔒 Consultation : jamais un vivant ni une fiche confidentielle (calculs vides pour eux, noms masqués par le serveur). */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const F = window.LCNDA_FIELDS; if (!F) return;
     const {esc, T, obj, arr, parseDate} = F;
     const ext = () => window.LCNDA_EXT || {};
@@ -34,7 +35,7 @@
     const link = (url, txt) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(txt)} ↗</a>`;
     const isDead = p => !!p && (p.living_status === 'deceased' || !!p.death_year || !!p.death_date);
     const hiddenP = p => ro() && (!isDead(p) || Number(p?.is_private)); // 🔒 consultation : ni vivant ni fiche confidentielle
-    const pname = p => [p?.first_name, p?.last_name].filter(Boolean).join(' ').trim() || T('Sans nom');
+    const pname = p => ndName(p || {}, [p?.first_name, p?.last_name].filter(Boolean).join(' ').trim()) || T('Sans nom');
     const none = t => `<p class="bpp-none muted">${esc(T(t))}</p>`;
     const by = p => num(p?.birth_year) || num(parseDate(p?.birth_date)?.y);
     const personBtn = (id, name) => (num(id) > 0 ? `<button type="button" class="table-link" data-bpp-person="${num(id)}">${esc(name)}</button>` : `<b>${esc(name)}</b>`);

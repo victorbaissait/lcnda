@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender; if (!R?.KINDS) return;
@@ -389,7 +390,7 @@
     /* ═════ « Depuis l'app » des trois sortes à écrire : un modèle vide à remplir (dit tel quel), ou les vrais faits d'une fiche ═════ */
     const startPid = () => Number(A()?.state?.currentPersonId) || Number(A()?.state?.bootstrap?.startPersonId) || 0;
     const personOf = async () => { const id = startPid(); if (!id) throw new Error(i18n('Ouvre d’abord la fiche d’une personne (ou choisis la personne de départ).')); const d = await A().api('person', {id}); if (!d?.person) throw new Error(i18n('Fiche introuvable.')); return d; };
-    const whoOf = P => [P.first_name, P.last_name].filter(Boolean).join(' ') || i18n('Personne sans nom');
+    const whoOf = P => ndName(P, [P.first_name, P.last_name].filter(Boolean).join(' ')) || i18n('Personne sans nom');
     const evLabel = e => String(e.type_label || e.custom_type || e.gedcom_tag || i18n('Événement'));
     const TPL = '(' + i18n('à écrire') + ')';
     const tplBox = (title, intro, choices, extra = '') => `<div class="h-dg-app dmo-app"><h4>${esc(i18n(title))}</h4><p class="muted">${esc(i18n(intro))}</p><label>${esc(i18n('Point de départ'))}${sel('tpl', choices, choices[0][0])}</label>${extra}<button type="button" class="button small" data-dgm-go>${esc(i18n('Prendre'))}</button><p class="muted" data-dgm-msg aria-live="polite"></p></div>`;

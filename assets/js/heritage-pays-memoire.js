@@ -131,7 +131,8 @@
     const srcLine = (txt, url) => `<p class="cplus-src pm-src">${esc(T('Source :'))} ${esc(txt)}${srcLink(url)}</p>`;
     const emptyLine = (t, icon = 'ℹ️') => (A().emptyState ? A().emptyState({text: t, icon, size: 'small'}) : `<p class="muted">${esc(t)}</p>`);
     const wait = t => (UI().spinner ? UI().spinner(t) : `<p class="muted">${esc(t)}</p>`);
-    const fmtKm = d => (d < 1 ? T('moins d’1 km') : T('{n} km', {n: String(Math.round(d))}));
+    const fmtKmOnly = d => (d < 1 ? T('moins d’1 km') : T('{n} km', {n: String(Math.round(d))}));
+    const fmtKm = d => (globalThis.LCNDA_DIST && Number.isFinite(d) ? globalThis.LCNDA_DIST.wrap(d, fmtKmOnly(d)) : fmtKmOnly(d)); // 📏 km, miles ou les deux (app-distances.js)
     const more = (n, body) => `<details class="pm-more"><summary>${esc(T('plus ({n})', {n}))}</summary>${body}</details>`;
     const he = P => (P.gender === 'female' ? T('Elle') : P.gender === 'male' ? T('Il') : esc(P.first || T('Cette personne')));
     const listJoin = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' ' + T('et') + ' ' + a[a.length - 1] : a[0] || '');

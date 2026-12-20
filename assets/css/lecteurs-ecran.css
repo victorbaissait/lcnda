@@ -1,0 +1,48 @@
+/* LCNDA — ♿ Lecteurs d'écran et clavier (VoiceOver, NVDA) : le lien « Aller au contenu », le texte caché lu par les lecteurs d'écran,
+ * et quelques contrastes trop faibles relevés par axe-core (tests/test-accessibilite-axe.js). Rien d'autre ne change à l'écran. */
+
+/* « Aller au contenu » : premier élément du clavier, invisible tant qu'il n'a pas le focus (Tab) */
+.lc-skip-link { position: fixed; left: 12px; top: 10px; z-index: 2147483000; transform: translateY(-200%); padding: 10px 16px;
+    background: #fff; color: #080808; border: 2px solid #080808; border-radius: 0; box-shadow: 4px 4px 0 var(--blue, #0066cc);
+    font: 800 15px/1.2 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; text-decoration: none; }
+.lc-skip-link:focus, .lc-skip-link:focus-visible { transform: none; outline: 3px solid var(--blue, #0066cc); outline-offset: 2px; }
+:root[data-theme="dark"] .lc-skip-link { background: #111; color: #f2f2f2; border-color: #f2f2f2; }
+
+/* texte lu par les lecteurs d'écran, jamais affiché */
+.lc-sr { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+    clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
+
+/* la zone principale reçoit le focus (lien « Aller au contenu ») : pas de cadre autour de tout l'écran */
+#workspace:focus { outline: none; }
+#workspace:focus-visible { outline: 3px solid var(--blue, #0066cc); outline-offset: -3px; }
+
+/* Contrastes (WCAG AA, 4,5:1) */
+/* calendrier : la case d'un jour avec des éléments ; texte noir sur le bleu clair, blanc sur le bleu foncé (seuil calculé sur --h) */
+:root:not([data-theme="dark"]) :is(.h-cal-miniday, .h-cal-hcell).has { color: hsl(0 0% calc((var(--h, .3) - .88) * 10000%)); }
+/* trophées pas encore gagnés : grisés par la bordure en tirets et l'icône pâle, plus par un texte trop clair */
+.dashboard-achievements article:not(.is-earned) { opacity: 1; border-style: dashed; }
+.dashboard-achievements article:not(.is-earned) > span { opacity: .45; filter: grayscale(1); }
+.dashboard-achievements article:not(.is-earned) :is(strong, small) { color: var(--muted, #6d6d6d); }
+:root[data-theme="dark"] .dashboard-achievements article:not(.is-earned) :is(strong, small) { color: #bdbdbd; }
+
+/* Thème sombre : le bleu principal y est clair (#4d9fff) ; le texte posé dessus prend --on-blue (noir ou blanc, calculé par
+   applyDesign selon le bleu choisi) au lieu d'un blanc écrit en dur */
+:root[data-theme="dark"] .nav-item.is-active span,
+:root[data-theme="dark"] .side-menu-item.is-active .side-number,
+:root[data-theme="dark"] .data-table th > button { color: var(--on-blue, #111); }
+:root[data-theme="dark"] .segmented.ui-viewtoggle > button.is-active { color: #111; }
+/* jeux : les boutons de la colonne n'ont pas de fond à eux (gris du navigateur en sombre, #6b6b6b) */
+:root[data-theme="dark"] .goose-side-menu button.side-button:not(.is-active) { background: #2a2a2a; color: #ececec; }
+/* texte d'aide d'une case vide de la colonne des jeux : pas de transparence sur un texte déjà gris */
+.goose-side-menu .empty-box small { opacity: 1; }
+:root[data-theme="dark"] .empty-box small { color: #b5b5b5; }
+/* arbres : une case de couleur « homme / femme / inconnu » garde le texte de sa couleur (le thème sombre mettait un texte clair
+   sur le fond clair de la case) */
+:root[data-theme="dark"] .tree-card.gender-male { color: var(--gender-male-text, #000); }
+:root[data-theme="dark"] .tree-card.gender-female { color: var(--gender-female-text, #000); }
+:root[data-theme="dark"] .tree-card.gender-unknown { color: var(--gender-unknown-text, #000); }
+/* trophées gagnés (fond doré foncé) */
+:root[data-theme="dark"] .dashboard-achievements article.is-earned small { color: #e2d6a8; }
+:root[data-theme="dark"] .ui-actmenu-t { color: #b4bac3; } /* titre du menu ⋯ : gris lisible sur le fond sombre */
+:root[data-theme="dark"] :is(.ui-presets-n, .ui-presets-car) { color: #b4bac3; } /* compteur « (0) » des réglages enregistrés */
+:root:not([data-theme="dark"]) .i36b-prof-btn.is-on { background: #2f62e0; } /* profil choisi (Réglages → Accessibilité) : blanc sur bleu à 5,3:1 au lieu de 3,9:1 */

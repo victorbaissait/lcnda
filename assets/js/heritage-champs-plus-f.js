@@ -18,6 +18,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const F = window.LCNDA_FIELDS; if (!F) return;
     const {esc, T, fold, obj, arr, nf, parseDate, dateText} = F;
     const ext = () => window.LCNDA_EXT || {};
@@ -38,7 +39,7 @@
     const mediaSrc = f => (K().mediaSrc ? K().mediaSrc(f) : `media/${encodeURIComponent(f || '')}`);
     const pickMedia = (id, type) => (K().pickMedia ? K().pickMedia(id, type) : '');
     const pickPerson = (id, title) => (window.LCNDA_PICKER?.pickerField ? window.LCNDA_PICKER.pickerField({name: '', hiddenName: false, kind: 'person', value: Number(id) > 0 ? {id: Number(id), kind: 'person', title: title || ''} : null, allowCreate: false}) : '');
-    const itemName = it => String(it?.title || it?.label || [it?.first_name, it?.last_name].filter(Boolean).join(' ') || '').trim();
+    const itemName = it => String(it?.title || it?.label || ndName(it || {}, [it?.first_name, it?.last_name].filter(Boolean).join(' ')) || '').trim();
     const num = v => { const s = String(v ?? '').replace(/[\s  ]/g, '').replace(',', '.'); const n = Number(s); return s !== '' && Number.isFinite(n) ? n : ''; };
     const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
     const DATA_V = 1, memo = {};
@@ -143,7 +144,7 @@
     /* ═════════════════════════ 76 🧾 Texte à trous (+ 75 résumé des autres champs) ═════════════════════════ */
     const TPL0 = '{prénom} {nom}, {métier}, est né(e) le {naissance} à {lieu de naissance}. Fils ou fille de {père} et de {mère}.';
     const evOf = (d, tags) => arr(d?.events).find(e => tags.includes(e.gedcom_tag)) || null;
-    const nameOf = p => [p?.first_name, p?.last_name].filter(Boolean).join(' ');
+    const nameOf = p => ndName(p || {}, [p?.first_name, p?.last_name].filter(Boolean).join(' '));
     /** les trous que la fiche sait remplir (mots simples, sans accents ni majuscules) */
     function fromFiche(d, word) {
         const p = d?.person || {}, w = fold(word), dt = tags => evOf(d, tags)?.date_text || '', pl = tags => evOf(d, tags)?.place_name || '';
@@ -558,7 +559,7 @@
     const lineage = {};
     const lifeOf = p => [p.birth_year, p.death_year].some(Boolean) ? ` (${p.birth_year || '?'}–${p.death_year || ''})` : '';
     function treeHtml(L, rootId) {
-        const P = obj(L.people), kiosk = ro(), nm = id => { const p = P[id]; if (!p) return '?'; if (kiosk && p.living_status === 'living') return T('Personne vivante'); return `${[p.first_name, p.last_name].filter(Boolean).join(' ')}${lifeOf(p)}`; };
+        const P = obj(L.people), kiosk = ro(), nm = id => { const p = P[id]; if (!p) return '?'; if (kiosk && p.living_status === 'living') return T('Personne vivante'); return `${ndName(p, [p.first_name, p.last_name].filter(Boolean).join(' '))}${lifeOf(p)}`; };
         const box = (id, root) => `<span class="h-fxf-p${root ? ' is-root' : ''}">${id ? (kiosk && P[id]?.living_status === 'living' ? esc(nm(id)) : `<button type="button" class="link-button" data-fxf-open="${id}">${esc(nm(id))}</button>`) : '<span class="muted">?</span>'}</span>`;
         const asc = obj(L.ascendants), par = arr(asc.parents).slice(0, 2), gp = par.flatMap(x => { const g = arr(x.parents).slice(0, 2); while (g.length < 2) g.push({id: 0}); return g; });
         while (par.length < 2) par.push({id: 0});

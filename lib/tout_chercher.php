@@ -1177,6 +1177,7 @@ function tc_media_size_filter(PDO $pdo, array $rows, array $d): array
 function tc_name(array $r, string $p = ''): string
 {
     $n = trim(trim((string) ($r[$p . 'first_name'] ?? '')) . ' ' . mb_strtoupper(trim((string) ($r[$p . 'last_name'] ?? ''))));
+    if ($n !== '' && !names_default()) { $n = name_or(['first_name' => $r[$p . 'first_name'] ?? '', 'middle_name' => $r[$p . 'middle_name'] ?? '', 'last_name' => $r[$p . 'last_name'] ?? '', 'prefix' => $r[$p . 'prefix'] ?? '', 'suffix' => $r[$p . 'suffix'] ?? ''], $n, true); } // ✍️ Noms et dates
     return $n !== '' ? $n : tc_t('Personne sans nom');
 }
 
@@ -1224,7 +1225,7 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
                     elseif ($ev !== '' && tc_hits($ev, $rx)) { $lbl = tc_t('événement'); $x = tc_excerpt($ev, $rx); }
                     else { $lbl = $o['phon'] ? tc_t('son proche') : tc_t('autre nom'); }
                 }
-                $items[] = $mk(['k' => 'person', 'id' => $id, 't' => $name, 's' => $yrs, 'x' => $x, 'l' => $lbl, 'y' => $r['y_birth'] ? (int) $r['y_birth'] : null,
+                $items[] = $mk(['k' => 'person', 'id' => $id, 't' => name_or($r, $name, true), 's' => $yrs, 'x' => $x, 'l' => $lbl, 'y' => $r['y_birth'] ? (int) $r['y_birth'] : null,
                     'm' => $occ, 'ln' => mb_strtoupper(trim((string) $r['last_name'])), 'pl' => $born[$id] ?? ''], $name, $occ . ' ' . $note . ' ' . $ev);
             }
             break;
@@ -1245,7 +1246,7 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
             foreach ($rows as $r) {
                 $title = trim((string) $r['title']) !== '' ? trim((string) $r['title']) : tc_t('Acte sans titre');
                 $text = trim((string) $r['place'] . ' · ' . $r['source'] . ' · ' . $r['body'], ' ·');
-                $items[] = $mk(['k' => 'act', 'id' => (int) $r['id'], 't' => $title, 's' => trim((string) $r['date_text']), 'x' => tc_excerpt((string) $r['body'] !== '' ? (string) $r['body'] : $text, $rx), 'l' => tc_t('transcription'), 'y' => $r['y'] ? (int) $r['y'] : null, 'pl' => trim((string) $r['place'])], $title, $text);
+                $items[] = $mk(['k' => 'act', 'id' => (int) $r['id'], 't' => $title, 's' => trim(display_date(trim((string) $r['date_text']))), 'x' => tc_excerpt((string) $r['body'] !== '' ? (string) $r['body'] : $text, $rx), 'l' => tc_t('transcription'), 'y' => $r['y'] ? (int) $r['y'] : null, 'pl' => trim((string) $r['place'])], $title, $text);
             }
             break;
         case 'media':
@@ -1260,7 +1261,7 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
                 if ($m['bytes'] > 0) { $bits[] = $m['bytes'] >= 1048576 ? str_replace('.', ',', (string) round($m['bytes'] / 1048576, 1)) . ' ' . tc_t('Mo') : max(1, (int) round($m['bytes'] / 1024)) . ' ' . tc_t('ko'); }
                 if ($m['w'] > 0) { $bits[] = $m['w'] . '×' . $m['h']; }
                 $text = trim((string) $r['description'] . ' · ' . $r['transcription'], ' ·');
-                $items[] = $mk(['k' => 'media', 'id' => $id, 't' => $title, 's' => trim((string) $r['date_text']), 'x' => tc_excerpt($text, $rx), 'l' => implode(' · ', $bits), 'y' => $r['y'] ? (int) $r['y'] : null], $title, $text);
+                $items[] = $mk(['k' => 'media', 'id' => $id, 't' => $title, 's' => trim(display_date(trim((string) $r['date_text']))), 'x' => tc_excerpt($text, $rx), 'l' => implode(' · ', $bits), 'y' => $r['y'] ? (int) $r['y'] : null], $title, $text);
             }
             break;
         case 'investigation':
@@ -1313,13 +1314,13 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
         case 'succ_act':
             foreach ($rows as $r) {
                 $title = trim((string) $r['title']) ?: tc_t('Acte sans titre');
-                $items[] = $mk(['k' => 'succ_act', 'id' => (int) $r['id'], 't' => $title, 's' => trim((string) $r['date_text'] . ' ' . $r['place_text']), 'x' => tc_excerpt((string) $r['notes'], $rx), 'l' => tc_t('héritage'), 'y' => $r['y'] ? (int) $r['y'] : null], $title, (string) $r['notes']);
+                $items[] = $mk(['k' => 'succ_act', 'id' => (int) $r['id'], 't' => $title, 's' => trim(display_date((string) $r['date_text']) . ' ' . $r['place_text']), 'x' => tc_excerpt((string) $r['notes'], $rx), 'l' => tc_t('héritage'), 'y' => $r['y'] ? (int) $r['y'] : null], $title, (string) $r['notes']);
             }
             break;
         case 'succ_case':
             foreach ($rows as $r) {
                 $title = trim((string) $r['title']) ?: tc_t('Dossier sans titre');
-                $items[] = $mk(['k' => 'succ_case', 'id' => (int) $r['id'], 't' => $title, 's' => trim((string) $r['death_date_text']), 'x' => tc_excerpt((string) $r['situation'], $rx), 'l' => tc_t('dossier de succession'), 'y' => $r['y'] ? (int) $r['y'] : null], $title, (string) $r['situation']);
+                $items[] = $mk(['k' => 'succ_case', 'id' => (int) $r['id'], 't' => $title, 's' => trim(display_date(trim((string) $r['death_date_text']))), 'x' => tc_excerpt((string) $r['situation'], $rx), 'l' => tc_t('dossier de succession'), 'y' => $r['y'] ? (int) $r['y'] : null], $title, (string) $r['situation']);
             }
             break;
         default:

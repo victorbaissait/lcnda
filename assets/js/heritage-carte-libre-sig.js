@@ -212,8 +212,11 @@
     const geomAreaKm2 = g => polysOf(g).reduce((s, p) => s + Math.max(0, ringKm2(openRing(p[0])) - p.slice(1).reduce((h, r) => h + ringKm2(openRing(r)), 0)), 0);
     const geomLengthKm = g => linesOf(g).reduce((s, l) => s + lineKm(l), 0) + polysOf(g).reduce((s, p) => s + lineKm(p[0]), 0);
     /** « 850 m », « 12,4 km » ; « 35 ha », « 4,2 km² », « 120 m² » */
-    const fmtLen = km => (km < 1 ? `${fr(Math.round(km * 1000), 0)} m` : `${fr(km, km < 10 ? 2 : 1)} km`);
-    const fmtArea = km2 => (km2 < .0001 ? `${fr(Math.round(km2 * 1e6), 0)} m²` : km2 < 1 ? `${fr(km2 * 100, km2 < .01 ? 2 : 1)} ha` : `${fr(km2, 2)} km² (${fr(Math.round(km2 * 100), 0)} ha)`);
+    const fmtLenKm = km => (km < 1 ? `${fr(Math.round(km * 1000), 0)} m` : `${fr(km, km < 10 ? 2 : 1)} km`);
+    const fmtAreaKm = km2 => (km2 < .0001 ? `${fr(Math.round(km2 * 1e6), 0)} m²` : km2 < 1 ? `${fr(km2 * 100, km2 < .01 ? 2 : 1)} ha` : `${fr(km2, 2)} km² (${fr(Math.round(km2 * 100), 0)} ha)`);
+    // 📏 km, miles ou les deux (app-distances.js) ; sans réglage, comme avant
+    const fmtLen = km => (root.LCNDA_DIST && Number.isFinite(km) ? root.LCNDA_DIST.wrap(km, fmtLenKm(km), {small: true}) : fmtLenKm(km));
+    const fmtArea = km2 => (root.LCNDA_DIST && Number.isFinite(km2) ? root.LCNDA_DIST.area(km2, fmtAreaKm(km2)) : fmtAreaKm(km2));
     const inRing = (pt, ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
     const inGeom = (pt, g) => polysOf(g).some(p => inRing(pt, p[0]) && !p.slice(1).some(h => inRing(pt, h)));
     const eachCoord = (g, fn) => { const w = c => { if (typeof c?.[0] === 'number') fn(c); else if (Array.isArray(c)) c.forEach(w); }; if (g?.coordinates) w(g.coordinates); if (g?.type === 'GeometryCollection') (g.geometries || []).forEach(x => eachCoord(x, fn)); };

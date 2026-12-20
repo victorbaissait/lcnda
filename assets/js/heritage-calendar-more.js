@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const key of ['calendarPanels', 'afterCalendar']) ext[key] = ext[key] || [];
@@ -455,7 +456,7 @@
             const r = await A().api('saint_of_day', {month, day});
             if (seq !== saintSeq) return;
             const people = (r.people || []).slice(0, 6);
-            target.innerHTML = `<div class="h-cm-result"><strong>${esc(r.day_label)} : ${esc((r.saints || []).join(', ') || '—')}</strong>${people.length ? `<span>${i18n('Dans ta base, nés ou baptisés ce jour :')} ${people.map(x => `<button type="button" class="table-link" data-h-person="${Number(x.person.id)}">${esc([x.person.first_name, x.person.last_name].filter(Boolean).join(' '))}</button>${x.named_after ? ' ✶' : ''}`).join(', ')}${r.people_total > people.length ? ` … (${r.people_total})` : ''}</span>${r.named_after ? `<small>✶ ${i18n('porte le prénom du saint du jour')}</small>` : ''}` : ''}</div>`;
+            target.innerHTML = `<div class="h-cm-result"><strong>${esc(r.day_label)} : ${esc((r.saints || []).join(', ') || '—')}</strong>${people.length ? `<span>${i18n('Dans ta base, nés ou baptisés ce jour :')} ${people.map(x => `<button type="button" class="table-link" data-h-person="${Number(x.person.id)}">${esc(ndName(x.person, [x.person.first_name, x.person.last_name].filter(Boolean).join(' ')))}</button>${x.named_after ? ' ✶' : ''}`).join(', ')}${r.people_total > people.length ? ` … (${r.people_total})` : ''}</span>${r.named_after ? `<small>✶ ${i18n('porte le prénom du saint du jour')}</small>` : ''}` : ''}</div>`;
         } catch (_) { if (seq === saintSeq) target.textContent = i18n('Saint du jour indisponible.'); }
     }
 

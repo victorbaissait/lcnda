@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const ndDate = (t, cal) => (globalThis.LCNDA_NOMS_DATES?.formatDate && t ? globalThis.LCNDA_NOMS_DATES.formatDate(t, {calendar: cal || ''}) : (t ?? '')); // 📅 Noms et dates : sans réglage (en français), la date comme tapée
     const {$, $$, api, dataRow, empty, escapeHtml, fetchMediaCompareInfo, genderText, mediaCompareLinkInfo, normalizedMediaType, persistUiState, personName, placeDisplay, renderSidebar, setModule, sidebarSignal, state, toast, years} = window.LCNDA_APP;
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
@@ -58,7 +59,7 @@
             api('act_transcriptions').then(d => {
                 const sel = $('#cmp-act-select'); if (!sel) return;
                 const items = d.items || [], cur = Number(state.actCompare?.id) || 0;
-                sel.innerHTML = `<option value="0">${escapeHtml(items.length ? T('Choisir un acte…') : T('Aucun acte transcrit pour l’instant.'))}</option>${items.map(it => `<option value="${Number(it.id)}" ${Number(it.id) === cur ? 'selected' : ''}>${escapeHtml([it.title || T('Acte'), it.date_text, it.place].filter(Boolean).join(' · '))}</option>`).join('')}`;
+                sel.innerHTML = `<option value="0">${escapeHtml(items.length ? T('Choisir un acte…') : T('Aucun acte transcrit pour l’instant.'))}</option>${items.map(it => `<option value="${Number(it.id)}" ${Number(it.id) === cur ? 'selected' : ''}>${escapeHtml([it.title || T('Acte'), ndDate(it.date_text), it.place].filter(Boolean).join(' · '))}</option>`).join('')}`;
             }).catch(() => {});
             content.addEventListener('change', async e => { if (e.target.id !== 'cmp-act-select') return; state.actCompare = {id: Number(e.target.value) || 0}; persistUiState(); await renderComparison(); }, sig);
         } else {
@@ -182,7 +183,7 @@
         const relText = item => item.relations.reduce((acc, row) => { (acc[row.role] ??= []).push(row.name); return acc; }, {});
         return `<section class="card span-12 comparison-table"><header class="card-head"><div class="card-title"><span class="card-index">Δ</span><h3>${escapeHtml(T('Différences visibles'))}</h3></div><small class="muted">${escapeHtml(T('Naissance en face de naissance, décès en face de décès ; les lignes différentes sont marquées.'))}</small></header><div class="card-body cmp-table-wrap"><table><thead><tr><th>${escapeHtml(T('Sorte'))}</th>${items.map((it, i) => (it ? `<th>${LETTERS[i]} · ${escapeHtml(personName(it.person))}</th>` : '')).join('')}</tr></thead><tbody><tr><th scope="row">${escapeHtml(T('Relations'))}</th>${items.map(it => (it ? `<td>${compareRelations(relText(it))}</td>` : '')).join('')}</tr>${rows}</tbody></table></div></section>`;
     }
-    function compareEvent(event) { return event ? `<strong>${escapeHtml(event.type)}</strong><br><small>${escapeHtml(event.date_text || event.year || '?')} · ${escapeHtml(placeDisplay(event) || T('lieu inconnu'))}</small>` : '—'; }
+    function compareEvent(event) { return event ? `<strong>${escapeHtml(event.type)}</strong><br><small>${escapeHtml(ndDate(event.date_text) || event.year || '?')} · ${escapeHtml(placeDisplay(event) || T('lieu inconnu'))}</small>` : '—'; }
     function compareRelations(rel) { return `<small>${escapeHtml(T('Parents : {x}', {x: (rel.parent || []).join(', ') || '—'}))}</small><br><small>${escapeHtml(T('Conjoints : {x}', {x: (rel.spouse || []).join(', ') || '—'}))}</small><br><small>${escapeHtml(T('Enfants : {x}', {x: (rel.child || []).join(', ') || '—'}))}</small>`; }
 
     /* ═════ 🔀 Fusionner depuis la comparaison (merge_people) ═════ */
@@ -196,7 +197,7 @@
         });
         const evRows = alignedRows([left, right]).filter(r => r.cells[0] && r.cells[1]).map((r, i) => {
             const [a, b] = r.cells, def = sameEvent(a, b) ? 'a' : 'both';
-            return `<tr data-merge-event data-ev-a="${Number(a.id)}" data-ev-b="${Number(b.id)}"><th scope="row">${escapeHtml(r.label)}</th><td><label class="checkbox-line"><input type="radio" name="me-${i}" value="a" ${def === 'a' ? 'checked' : ''}> ${escapeHtml([a.date_text || a.year, placeDisplay(a)].filter(Boolean).join(' · ') || '?')}</label></td><td><label class="checkbox-line"><input type="radio" name="me-${i}" value="b"> ${escapeHtml([b.date_text || b.year, placeDisplay(b)].filter(Boolean).join(' · ') || '?')}</label></td><td><label class="checkbox-line"><input type="radio" name="me-${i}" value="both" ${def === 'both' ? 'checked' : ''}> ${escapeHtml(T('Les deux'))}</label></td></tr>`;
+            return `<tr data-merge-event data-ev-a="${Number(a.id)}" data-ev-b="${Number(b.id)}"><th scope="row">${escapeHtml(r.label)}</th><td><label class="checkbox-line"><input type="radio" name="me-${i}" value="a" ${def === 'a' ? 'checked' : ''}> ${escapeHtml([ndDate(a.date_text) || a.year, placeDisplay(a)].filter(Boolean).join(' · ') || '?')}</label></td><td><label class="checkbox-line"><input type="radio" name="me-${i}" value="b"> ${escapeHtml([ndDate(b.date_text) || b.year, placeDisplay(b)].filter(Boolean).join(' · ') || '?')}</label></td><td><label class="checkbox-line"><input type="radio" name="me-${i}" value="both" ${def === 'both' ? 'checked' : ''}> ${escapeHtml(T('Les deux'))}</label></td></tr>`;
         });
         const alone = alignedRows([left, right]).filter(r => !r.cells[0] || !r.cells[1]).length;
         return `<section class="card span-12 cmp-merge" id="cmp-merge"><header class="card-head"><div class="card-title"><span class="card-index">🔀</span><h3>${escapeHtml(T('Fusionner ces deux fiches'))}</h3></div></header><div class="card-body">
@@ -429,7 +430,7 @@
         const items = lastData?.items || [];
         const live = items.map((it, i) => [it, i]).filter(([it]) => it);
         const head = [T('Ligne'), ...live.map(([it, i]) => `${LETTERS[i]} · ${personName(it.person)}`)];
-        const ev = e => (e ? [e.date_text || e.year || '?', placeDisplay(e)].filter(Boolean).join(' · ') : '');
+        const ev = e => (e ? [ndDate(e.date_text) || e.year || '?', placeDisplay(e)].filter(Boolean).join(' · ') : '');
         const rows = [
             [T('Dates'), ...live.map(([it]) => years(it.person))],
             [T('Genre'), ...live.map(([it]) => genderText(it.person.gender))],

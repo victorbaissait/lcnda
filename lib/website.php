@@ -641,7 +641,14 @@ function website_e(mixed $s): string
     return htmlspecialchars((string) $s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 }
 
+/** le nom tel qu'il s'écrit sur le site (nom de famille en capitales) ; ✍️ suit Réglages → « Noms et dates » (l'ordre, le prénom usuel) ; sans réglage : comme avant */
 function website_name(array $p): string
+{
+    return name_or($p, website_name_plain($p), true) ?: 'Sans nom';
+}
+
+/** le nom comme avant, sans le réglage : pour trier */
+function website_name_plain(array $p): string
 {
     return trim(trim((string) $p['first_name'] . ' ' . (string) ($p['middle_name'] ?? '')) . ' ' . mb_strtoupper(trim((string) $p['last_name']))) ?: 'Sans nom';
 }
@@ -666,7 +673,7 @@ function website_events(PDO $pdo, int $pid): array
         $other = (int) $e['partner1_id'] === $pid ? (int) $e['partner2_id'] : (int) $e['partner1_id'];
         if ($e['partner1_id'] !== null && $other && !website_open($pdo, $other)) { continue; } // mariage avec une personne cachée : il ne paraît pas
         $place = implode(', ', array_values(array_filter([trim((string) $e['place']), trim((string) $e['county'])])));
-        $out[] = ['t' => (string) ($e['type_label'] ?: 'Événement'), 'tag' => (string) $e['gedcom_tag'], 'd' => trim((string) $e['date_text']), 'y' => $e['year'] !== null ? (int) $e['year'] : null, 'p' => $place,
+        $out[] = ['t' => (string) ($e['type_label'] ?: 'Événement'), 'tag' => (string) $e['gedcom_tag'], 'd' => trim(display_date(trim((string) $e['date_text']))), 'y' => $e['year'] !== null ? (int) $e['year'] : null, 'p' => $place,
             'lat' => is_numeric($e['latitude']) ? (float) $e['latitude'] : null, 'lng' => is_numeric($e['longitude']) ? (float) $e['longitude'] : null];
     }
     // 👥 les événements partagés où elle participe (si la personne principale paraît aussi) et 🏠 ses recensements du foyer
@@ -685,7 +692,7 @@ function website_events(PDO $pdo, int $pid): array
     } catch (Throwable) { /* colonne role absente : pas encore de foyer */ }
     foreach ($more as $e) {
         $role = trim((string) $e['role_label']) !== '' ? trim((string) $e['role_label']) : ((string) ($e['role'] ?? '') !== '' && function_exists('evp_role_label') ? evp_role_label((string) $e['role']) : '');
-        $out[] = ['t' => (string) ($e['type_label'] ?: 'Événement') . ($role !== '' ? ' (' . $role . ')' : ''), 'tag' => (string) $e['gedcom_tag'], 'd' => trim((string) $e['date_text']), 'y' => $e['year'] !== null ? (int) $e['year'] : null,
+        $out[] = ['t' => (string) ($e['type_label'] ?: 'Événement') . ($role !== '' ? ' (' . $role . ')' : ''), 'tag' => (string) $e['gedcom_tag'], 'd' => trim(display_date(trim((string) $e['date_text']))), 'y' => $e['year'] !== null ? (int) $e['year'] : null,
             'p' => implode(', ', array_values(array_filter([trim((string) $e['place']), trim((string) $e['county'])]))), 'lat' => is_numeric($e['latitude']) ? (float) $e['latitude'] : null, 'lng' => is_numeric($e['longitude']) ? (float) $e['longitude'] : null];
     }
     if ($more) { usort($out, static fn($a, $b) => ($a['y'] ?? 9999) <=> ($b['y'] ?? 9999)); }
@@ -716,6 +723,23 @@ function website_parents(PDO $pdo, int $pid): array
     return $out;
 }
 
+/** ♿ la description d'un média écrite pour les lecteurs d'écran (réglage « genealogie-media-alt », fenêtre du média) ; sinon $fallback.
+ *  Seulement pour un média déjà publiable (website_media_ok vérifié par l'appelant) : rien d'une image cachée ne sort. */
+function website_media_alt(PDO $pdo, int $mid, string $fallback): string
+{
+    static $memo = [];
+    $k = spl_object_id($pdo);
+    if (!isset($memo[$k])) {
+        $memo[$k] = [];
+        try {
+            $s = $pdo->prepare("SELECT value FROM app_settings WHERE key='genealogie-media-alt'"); $s->execute();
+            $v = json_decode((string) ($s->fetchColumn() ?: ''), true); $s->closeCursor();
+            if (is_array($v)) { foreach ($v as $id => $t) { if (is_string($t) && trim($t) !== '') { $memo[$k][(int) $id] = mb_substr(trim(preg_replace('/\s+/u', ' ', $t) ?? ''), 0, 600); } } }
+        } catch (Throwable $_) { $memo[$k] = []; }
+    }
+    return $memo[$k][$mid] ?? $fallback;
+}
+
 function website_portrait(PDO $pdo, int $pid, callable $img): string
 {
     $p = website_privacy($pdo)['persons'][$pid] ?? null;
@@ -723,7 +747,7 @@ function website_portrait(PDO $pdo, int $pid, callable $img): string
     if (!$mid || !website_media_ok($pdo, $mid)) { return ''; }
     $s = $pdo->prepare('SELECT filename FROM media WHERE id=?'); $s->execute([$mid]); $f = (string) $s->fetchColumn();
     $url = $f !== '' ? $img($f) : '';
-    return $url !== '' ? '<img class="lc-portrait" src="' . website_e($url) . '" alt="' . website_e(website_name($p)) . '">' : '';
+    return $url !== '' ? '<img class="lc-portrait" src="' . website_e($url) . '" alt="' . website_e(website_media_alt($pdo, $mid, website_name($p))) . '">' : '';
 }
 
 function website_hidden_note(string $what = 'Cette fiche'): string
@@ -746,7 +770,7 @@ function website_block_html(PDO $pdo, array $a, callable $img, array $ctx = []):
             if (!website_open($pdo, $pid)) { return website_hidden_note(); }
             $p = $pv['persons'][$pid];
             $ev = website_events($pdo, $pid);
-            $life = static function (string $sign, ?string $d, array $ev, array $tags) { foreach ($ev as $e) { if (in_array($e['tag'], $tags, true)) { return $sign . ' ' . trim($e['d'] . ($e['p'] !== '' ? ', ' . $e['p'] : '')); } } return $d ? $sign . ' ' . $d : ''; };
+            $life = static function (string $sign, ?string $d, array $ev, array $tags) { foreach ($ev as $e) { if (in_array($e['tag'], $tags, true)) { return $sign . ' ' . trim($e['d'] . ($e['p'] !== '' ? ', ' . $e['p'] : '')); } } return $d ? $sign . ' ' . display_date($d) : ''; };
             $lines = array_filter([$life('°', $p['birth_date'] ?? null, $ev, ['BIRT', 'CHR', 'BAPM']), $life('†', $p['death_date'] ?? null, $ev, ['DEAT', 'BURI'])]);
             $par = website_parents($pdo, $pid); $parTxt = [];
             foreach (['father', 'mother'] as $k) { if ($par[$k] && website_open($pdo, $par[$k])) { $parTxt[] = website_name($pv['persons'][$par[$k]]); } }
@@ -875,7 +899,7 @@ function website_block_html(PDO $pdo, array $a, callable $img, array $ctx = []):
                     if (substr_count($figs, '<figure') >= $max) { break; }
                     if (!website_media_ok($pdo, (int) $m['id'])) { continue; }
                     $url = $img((string) $m['filename']); if ($url === '') { continue; }
-                    $figs .= '<figure><img src="' . website_e($url) . '" alt="' . website_e($m['title']) . '" loading="lazy"><figcaption>' . website_e(trim($m['title'] . ($m['date_text'] ? ' · ' . $m['date_text'] : ''))) . '</figcaption></figure>';
+                    $figs .= '<figure><img src="' . website_e($url) . '" alt="' . website_e(website_media_alt($pdo, (int) $m['id'], (string) $m['title'])) . '" loading="lazy"><figcaption>' . website_e(trim($m['title'] . ($m['date_text'] ? ' · ' . display_date($m['date_text']) : ''))) . '</figcaption></figure>';
                 }
             }
             return $figs !== '' ? '<div class="lc-galerie">' . $figs . '</div>' : '<p class="lc-note">Pas encore de photo publiable pour cette personne.</p>';
@@ -891,7 +915,7 @@ function website_block_html(PDO $pdo, array $a, callable $img, array $ctx = []):
                 foreach ($ids as $id) { $who[$id][] = mb_strtolower((string) $r['label']); }
             }
             if (!$who) { return '<p class="lc-note">Personne de publiable n’est encore liée à ' . website_e($pl['name']) . '.</p>'; }
-            uksort($who, static fn($x, $y) => strcmp(website_name($pv['persons'][$x]), website_name($pv['persons'][$y])));
+            uksort($who, static fn($x, $y) => strcmp(website_name_plain($pv['persons'][$x]), website_name_plain($pv['persons'][$y]))); // (le tri ne suit pas le réglage des noms)
             $li = '';
             foreach (array_slice($who, 0, 300, true) as $id => $what) { $li .= '<li><b>' . website_e(website_name($pv['persons'][$id])) . '</b> ' . website_e(website_years($pv['persons'][$id])) . ' <small>' . website_e(implode(', ', array_unique($what))) . '</small></li>'; }
             return '<div class="lc-lieu"><p class="lc-lieu-tete">' . website_e(count($who) . (count($who) > 1 ? ' personnes liées à ' : ' personne liée à ') . trim($pl['name'] . ($pl['county'] ? ' (' . $pl['county'] . ')' : ''))) . '</p><ul>' . $li . '</ul></div>';

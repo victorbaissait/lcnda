@@ -283,7 +283,10 @@
         m.innerHTML = (title ? `<div class="ui-actmenu-t">${esc(title)}</div>` : '') + rows.map((it, i) => (it === '-' || it === null ? '<hr class="ui-actmenu-sep">' : it.cfg ? `<button type="button" role="menuitem" class="ui-actmenu-cfg" data-menu-cfg data-i="${i}" title="${esc(i18n('L’ordre des lignes de ce menu, et celles à montrer ou à masquer'))}"><span class="ui-actmenu-ico" aria-hidden="true">${esc(it.icon || '')}</span><b>${esc(it.label)}</b></button>` : `<button type="button" role="menuitem" class="ui-actmenu-i${it.danger ? ' is-danger' : ''}${it.shortcut ? ' has-k' : ''}" data-i="${i}"${it._menuKey ? ` data-menu-key="${esc(it._menuKey)}"` : ''}${it.disabled ? ' disabled' : ''}><span class="ui-actmenu-ico" aria-hidden="true">${esc(it.icon || '')}</span><b>${esc(it.label)}</b>${keysHtml(it.shortcut)}${it.help ? `<small>${esc(it.help)}</small>` : ''}</button>`)).join('');
         const own = anchor || ghost;
         if (anchor) { anchor.classList.add('is-open'); anchor.setAttribute('aria-expanded', 'true'); }
-        const pop = popup(own, m, {align: at ? 'left' : 'right', onClose: () => { if (anchor) { anchor.classList.remove('is-open'); anchor.setAttribute('aria-expanded', 'false'); } ghost?.remove(); onClose?.(); }});
+        const before = document.activeElement; // ♿ ouvert au clavier (touche menu, Maj + F10) : le focus revient là en fermant (Échap)
+        const pop = popup(own, m, {align: at ? 'left' : 'right', onClose: () => { if (anchor) { anchor.classList.remove('is-open'); anchor.setAttribute('aria-expanded', 'false'); } ghost?.remove();
+            const a = document.activeElement; if (!anchor && before && before !== document.body && before.isConnected && (!a || a === document.body || m.contains(a))) { try { before.focus({preventScroll: true}); } catch (_) {} }
+            onClose?.(); }});
         m.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || b.disabled) return; const it = rows[Number(b.dataset.i)]; pop.close(); it?.run?.(); });
         m.addEventListener('contextmenu', e => e.preventDefault());
         m.querySelector('button:not([disabled])')?.focus({preventScroll: true});
@@ -1735,4 +1738,29 @@
     document.addEventListener('DOMContentLoaded', () => { attach(); scan(document); });
     addEventListener('load', attach);
     if (document.readyState !== 'loading') scan(document);
+})();
+
+/* ♿ Lecteurs d’écran et clavier (le reste : app-lecteurs-ecran.js) */
+(() => {
+    'use strict';
+    /* ═════ Menu ⋯ au clavier : touche menu ou Maj + F10 ═════
+       Les navigateurs envoient d'habitude eux-mêmes « contextmenu » pour ces touches (à l'appui sous macOS/Linux, au relâché sous
+       Windows) ; quand rien n'est venu (Mac sans touche menu, certains navigateurs), on l'envoie sur l'élément qui a le focus, au
+       même endroit qu'un clic droit sur lui : les menus des lignes (Personnes, Données…) s'ouvrent alors au clavier aussi. */
+    let menuKeyAt = 0, nativeMenuAt = 0;
+    const isMenuKey = e => e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey);
+    document.addEventListener('contextmenu', e => { if (e.isTrusted) nativeMenuAt = performance.now(); }, true);
+    document.addEventListener('keydown', e => { if (isMenuKey(e)) menuKeyAt = performance.now(); }, true);
+    document.addEventListener('keyup', e => {
+        if (!isMenuKey(e) && !(e.key === 'Shift' && menuKeyAt && performance.now() - menuKeyAt < 600)) return;
+        if (!menuKeyAt) return;
+        const at = menuKeyAt; menuKeyAt = 0;
+        setTimeout(() => {
+            if (nativeMenuAt >= at) return; // le navigateur l'a déjà envoyé
+            const el = document.activeElement; if (!el || el === document.body || el === document.documentElement) return;
+            if (el.matches('input, textarea, select, [contenteditable="true"]')) return; // le menu du navigateur (copier, coller…)
+            const b = el.getBoundingClientRect();
+            el.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: b.left + Math.min(20, b.width / 2), clientY: b.top + Math.min(12, b.height / 2), button: 2}));
+        }, 60);
+    }, true);
 })();

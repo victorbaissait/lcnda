@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
@@ -42,7 +43,7 @@
     const roman = n => { const R = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let o = ''; R.forEach(([v, r]) => { while (n >= v) { o += r; n -= v; } }); return o; };
     function labelFor(crit, k, people) {
         if (crit === 'century') return T('{s}ᵉ siècle', {s: roman(Number(k))});
-        if (crit === 'quarter') { const p = people.get(Number(k)), nm = p && !(people._hideLiving && maybeLiving(p)) && Number(p.is_private) !== 1 ? `${String(p.first_name || '').trim()} ${String(p.last_name || '').trim().toLocaleUpperCase('fr-FR')}`.trim() : ''; return [T('Grand-père paternel'), T('Grand-mère paternelle'), T('Grand-père maternel'), T('Grand-mère maternelle')][Number(k) - 4] + (nm ? ` (${nm})` : ''); }
+        if (crit === 'quarter') { const p = people.get(Number(k)), nm = p && !(people._hideLiving && maybeLiving(p)) && Number(p.is_private) !== 1 ? ndName(p, `${String(p.first_name || '').trim()} ${String(p.last_name || '').trim().toLocaleUpperCase('fr-FR')}`.trim(), {caps: true}) : ''; return [T('Grand-père paternel'), T('Grand-mère paternelle'), T('Grand-père maternel'), T('Grand-mère maternelle')][Number(k) - 4] + (nm ? ` (${nm})` : ''); }
         if (crit === 'job') return k.charAt(0).toLocaleUpperCase('fr-FR') + k.slice(1);
         return k;
     }
