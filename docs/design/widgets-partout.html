@@ -1,5 +1,5 @@
 <title>Widgets partout</title>
-<meta name="claude:search" content="Maquette cliquable pour poser des widgets là où l’app de généalogie n’en permet pas encore : sur le bureau de l’ordinateur, sur la page d’une personne ou d’une enquête, dans l’Atelier, avec une hauteur réglable, une seule fenêtre pour choisir un widget, et dix idées de nouveaux widgets à cocher (records de la famille, nom du jour, ancêtres près d’ici…). Cartes à bord noir et ombre bleue, choix avec avantage et inconvénient.">
+<meta name="claude:search" content="Maquette cliquable pour poser des widgets là où l’app de généalogie n’en permet pas encore : sur le bureau de l’ordinateur, sur la page d’une personne ou d’une enquête, dans l’Atelier, avec une hauteur réglable, une seule fenêtre pour choisir un widget, et 34 idées de nouveaux widgets à cocher (records de la famille, nom du jour, ancêtres près d’ici…). Cartes à bord noir et ombre bleue, choix avec avantage et inconvénient.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270}
@@ -68,7 +68,7 @@ th,td{border:2px solid var(--line);padding:7px 9px;text-align:left;vertical-alig
 <p style="margin-top:8px"><span class="tag t-new">Nouveau</span> ce qui serait fabriqué · <span class="tag t-same">Existe déjà</span> ce qui ne change pas</p>
 </header>
 <nav class="scroll" aria-label="Sections">
-<a href="#choisir">1 · Choisir un widget</a><a href="#bureau">2 · Bureau</a><a href="#personne">3 · Personne et enquête</a><a href="#atelier">4 · Atelier</a><a href="#hauteur">5 · Hauteur</a><a href="#simple">6 · Mode grand-parent</a><a href="#nouveaux">7 · Nouveaux widgets</a><a href="#bilan">Bilan</a>
+<a href="#choisir">1 · Choisir un widget</a><a href="#bureau">2 · Bureau</a><a href="#personne">3 · Personne et enquête</a><a href="#atelier">4 · Atelier</a><a href="#hauteur">5 · Hauteur</a><a href="#simple">6 · Mode grand-parent</a><a href="#nouveaux">7 · Nouveaux widgets</a><a href="#encore">8 · Encore 24</a><a href="#bilan">Bilan</a>
 </nav>
 
 <main id="m"></main>
@@ -177,6 +177,38 @@ S.push(`<section class="card" id="nouveaux"><h2>7 · Des widgets qui n’existen
 <div class="grid">${IDEAS.map(([ic,n,d,ex,pc],i)=>`<label class="w" style="cursor:pointer"><input type="checkbox" checked style="width:18px;height:18px;float:right"> <b>${ic} ${n}</b><small>${d}</small><div style="border:2px dashed var(--mut);padding:6px 8px;margin:8px 0;font-size:13px">${ex}</div><span class="pc">${pc}</span></label>`).join('')}</div>
 <details><summary>Idées écartées, et pourquoi ▸</summary><ul class="items"><li>Noces d’or et anniversaires ronds : déjà dans « 🎂 Dates à fêter »</li><li>Implexe : déjà un diagramme, qu’on pose avec « Écran de l’app »</li><li>Date du jour dans les calendriers anciens : déjà dans le rectangle « Heure et date » de la barre du haut</li><li>L’ancêtre le plus lointain : déjà « 🌍 Le tour du monde des ancêtres »</li><li>Défi du jour : déjà « 🧭 Prochaine action »</li><li>Mini-arbre : déjà « Ascendants / descendants »</li></ul></details>
 ${ATELIER}</section>`);
+
+const MORE=[
+['🏘','Le village du jour','Une commune de ton arbre chaque jour : combien d’ancêtres y ont vécu, de quand à quand, et « ↗ Fiche d’un village ».','Orval (Cher) · 23 ancêtres · 1688 – 1921'],
+['✍️','La signature du jour','La signature d’un ancêtre, prise dans tes Signatures, avec l’acte où elle se trouve.','Jean MAZAUD, mariage de 1866'],
+['💌','Une lettre de famille au hasard','Une lettre de tes Lettres de famille : la date, qui écrit à qui, les premières lignes.','1916 · Paul DURAND à sa mère'],
+['🎙','La question à poser aux proches','La prochaine question pas encore posée de « Questions aux proches », et « ✎ Noter la réponse ».','« Où se sont rencontrés tes parents ? »'],
+['🔗','Partages qui expirent bientôt','Tes partages temporaires encore ouverts, et quand ils se ferment.','2 partages · le premier se ferme dans 3 jours'],
+['🕵️','Mes enquêtes en cours','Chaque enquête ouverte avec sa prochaine étape (« Travail à suivre » ne donne que leur nombre).','L’origine des VALOMBRE · écrire aux AD 18'],
+['🏠','Une maison de famille','Une de tes Maisons de famille : la photo, l’adresse d’autrefois, qui y a vécu.','La ferme des Bordes · 4 générations'],
+['⛪','Un édifice de la famille','Une église, une mairie, un château de tes Fiches des édifices, et les actes qui s’y sont passés.','Église d’Orval · 12 baptêmes'],
+['🌾','Ce mois-ci, autrefois','Les travaux, les fêtes et les foires de ce mois, d’après « Vie de tous les jours » (si le pack est installé).','Décembre : battage, veillées, foire de la Saint-Nicolas'],
+['📚','À lire, à voir','Le prochain livre, la prochaine revue ou le prochain documentaire de ta liste « Revues, livres et documentaires ».','« Les paysans du Berry » · pas encore lu'],
+['🪦','Sépultures à visiter','Les tombes notées dans Sépultures, avec la Toussaint ou un anniversaire qui approche.','Cimetière d’Orval · Toussaint dans 9 jours'],
+['🖼','Portraits manquants','Tes ancêtres directs les plus proches qui n’ont pas encore de photo.','Sosa 6 · Marie LACOMBE · pas de portrait'],
+['📷','Lieux à photographier','Les lieux de tes ancêtres sans image, du plus proche de chez toi au plus loin.','3 lieux à moins de 20 km'],
+['🧾','Transcription à reprendre','La dernière transcription d’acte laissée en cours, et « ▶ Reprendre ».','Mariage 1782 · 2 lignes sur 14'],
+['📬','Réponses attendues','Les courriers envoyés (Registre de courriers) qui n’ont pas eu de réponse, avec le nombre de jours.','Mairie de Bourges · 41 jours'],
+['🏛','Ma prochaine visite aux archives','La date, le service et les cotes à voir, pris dans le Planificateur de visite d’archives.','AD du Cher, 9 janvier · 6 cotes'],
+['🛠','Le métier d’un ancêtre','Un métier de ton arbre et ce qu’il voulait dire, d’après « Métiers anciens ».','Tisserand de chanvre · 7 personnes'],
+['🎨','Une œuvre de la famille','Une création au hasard : un tableau, un morceau, un livre, une recette… (Tout ce qui a été créé ou vécu).','Aquarelle de 1932 · Louise VALOMBRE'],
+['🔓','Fiches bientôt montrables','Les fiches qui vont sortir de la règle « peut-être vivant » et pourront être montrées aux invités, avec la date.','4 fiches en 2027'],
+['📂','Actes qui s’ouvrent cette année','Les actes de ta famille qui deviennent consultables cette année (délais légaux : 75 ans pour une naissance…).','Naissance d’André DURAND (1951) : consultable en 2026'],
+['🧺','Mon panier','Ce qu’il y a dans ton panier, et « ↗ Ouvrir le panier ».','5 fiches · 2 actes · 1 photo'],
+['🔀','Variantes à harmoniser','Les noms et les lieux écrits de plusieurs façons, à réunir avec « Harmoniser les variantes ».','MAZAUD / MAZEAU / MAZAU · 31 fiches'],
+['🧑‍🤝‍🧑','Le cousin du jour','Une personne éloignée de ton arbre et votre lien de parenté, expliqué en une phrase.','Ton cousin issu de germain, par les LACOMBE'],
+['🌍','Ce jour-là dans l’histoire','Un grand événement de ce jour, pris dans les données installées « Grands événements et dates », et qui de ta famille vivait alors.','21 décembre 1968 : départ d’Apollo 8 vers la Lune']];
+S.push(`<section class="card" id="encore"><h2>8 · Encore 24 idées ${T('new','Nouveau')}</h2>
+<div class="why">Tu en demandais 30 : j’en garde 24. Les autres existaient déjà ou n’avaient pas de données dans l’app (voir plus bas). Chacune reprend un outil qui existe déjà : le widget n’en est qu’une fenêtre sur le tableau de bord. Rien sur internet, fiches confidentielles jamais montrées, vivants masqués pour les invités.</div>
+<p class="pc">Laisse cochés ceux que tu veux. Exemples avec des noms inventés.</p>
+<div class="grid">${MORE.map(([ic,n,d,ex])=>`<label class="w" style="cursor:pointer"><input type="checkbox" checked style="width:18px;height:18px;float:right"> <b>${ic} ${n}</b><small>${d}</small><div style="border:2px dashed var(--mut);padding:6px 8px;margin:8px 0 0;font-size:13px">${ex}</div></label>`).join('')}</div>
+<details><summary>Idées écartées, et pourquoi ▸</summary><ul class="items"><li>Cousins à recontacter : l’app ne note pas la date du dernier contact</li><li>Papiers à renouveler (passeport…) : l’app ne note pas les dates d’expiration</li><li>Recette de famille : déjà dans « Une œuvre de la famille »</li><li>Le plus ancien ancêtre : déjà dans « Records de la famille »</li><li>Un soldat de la famille : déjà « Poilus 14-18 »</li><li>Résultats ADN : jamais, les tests ADN de loisir sont interdits en France</li><li>Santé de la famille : trop personnel pour un tableau de bord</li><li>Il y a 100 ans pile : déjà dans « 🎂 Dates à fêter » et « La gazette de l’année »</li></ul></details>
+${ATELIER}</section>`);
 S.push(`<section class="card" id="bilan"><h2>Bilan</h2>
 <div class="tw"><table><thead><tr><th>Où</th><th>Aujourd’hui</th><th>Avec la maquette</th></tr></thead><tbody>
 <tr><td>Partout</td><td>Une façon d’ajouter par endroit</td><td>Une seule fenêtre « Choisir un widget »</td></tr>
@@ -184,7 +216,7 @@ S.push(`<section class="card" id="bilan"><h2>Bilan</h2>
 <tr><td>Personne, enquête</td><td>Graphiques à moi seulement</td><td>Tous les widgets, réglés sur la personne</td></tr>
 <tr><td>Atelier</td><td>9 sortes + détour</td><td>Tous, les 9 en premier</td></tr>
 <tr><td>Taille</td><td>Largeur seulement</td><td>Largeur et hauteur</td></tr>
-<tr><td>Nouveaux widgets</td><td>—</td><td>Jusqu’à 10, ceux que tu laisses cochés</td></tr>
+<tr><td>Nouveaux widgets</td><td>—</td><td>Les 10 (en fabrication) et jusqu’à 24 de plus, ceux que tu laisses cochés</td></tr>
 <tr><td>Tableau de bord, onglets, Fiches, Éditeur de widgets</td><td colspan="2">Rien ne change ${T('same','Existe déjà')}</td></tr>
 <tr><td>Mode grand-parent, consultation, invités</td><td colspan="2">Toujours sans widgets à ajouter</td></tr>
 </tbody></table></div>
