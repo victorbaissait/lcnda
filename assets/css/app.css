@@ -1630,6 +1630,7 @@ dialog .h-dk-group header > span { display: inline-flex; flex-wrap: wrap; gap: 4
 .design-order-grid-three .order-editor.compact{padding:18px}
 .design-order-grid-three .order-editor.compact h3{font-size:19px}
 #design-form{max-width:1120px;padding:30px}
+#design-form .my-presets{max-width:none} /* ✎ Mes thèmes (et 🖌 Cadres de l’app dedans) : toute la largeur, comme les autres blocs d’Apparence */
 #design-form .design-primary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 24px;padding:0}
 #design-form .design-primary-grid label{gap:8px;align-content:start}
 #design-form .design-primary-grid input,

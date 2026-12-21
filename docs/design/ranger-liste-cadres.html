@@ -1,0 +1,141 @@
+<title>Cadres des sections</title>
+<meta name="claude:search" content="Maquette d'une application de généalogie : dans « Ranger la liste » des réglages d'un diagramme, choisir de mettre ou non un cadre autour de chaque section. Choix empilés avec avantages et inconvénients, aperçu en direct, réglages avancés. Cadres noirs carrés, ombre bleue.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#14161c);--card:light-dark(#fff,#1d2029);--ink:light-dark(#111,#eef0f5);--mute:light-dark(#5b616c,#a8afbd);--line:light-dark(#111,#000);--sh:light-dark(#2c66c9,#3a77e0);--blue:light-dark(#2c66c9,#7aa5f5);--ok:light-dark(#17703a,#6fd394);--ko:light-dark(#b3261e,#ff8f86);--soft:light-dark(#dde2ea,#2c3140)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05;margin:0 0 10px}h2{font-size:20px;margin:0 0 8px}
+p{margin:0 0 10px;max-width:70ch}.mute{color:var(--mute)}.small{font-size:13.5px}.where{font-size:13px;color:var(--mute);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px;margin-top:18px;align-items:start}
+.card{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:16px}
+.pc{font-size:13px;color:var(--mute);display:block}.pc b.ok{color:var(--ok)}.pc b.ko{color:var(--ko)}
+.lay-o{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--card);margin-top:8px}
+.lay-o:has(input:checked){box-shadow:3px 3px 0 var(--sh);outline:2px solid var(--blue);outline-offset:-4px}
+.lay-o input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+button{font:inherit;font-size:15px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;min-height:44px;cursor:pointer;box-shadow:3px 3px 0 var(--sh)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select{font:inherit;font-size:16px;min-height:40px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px;max-width:100%}
+details.adv{margin-top:14px;border-top:2px dashed var(--line);padding-top:8px}
+details.adv summary{cursor:pointer;font-weight:700;min-height:34px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.lbl{font-size:14px;font-weight:600;margin-top:12px;display:block}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+/* aperçu */
+input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
+input[type=color]{width:52px;height:40px;border:2px solid var(--line);padding:2px;background:var(--card)}
+.chips button{min-height:38px;padding:4px 10px;font-size:14px}
+.pv{border:2px solid var(--line);background:var(--card);padding:10px;--gap:0px;--bw:2px;--br:0px;--bs:solid;--bc:var(--line);--pd:11px;--shd:3px 3px 0 var(--sh);display:grid;gap:var(--gap)}
+.pv .s{display:flex;align-items:center;gap:8px;padding:var(--pd) 12px;font-weight:700;font-size:16px;transition:background .15s}
+.pv .s .ar{margin-left:auto;font-size:11px;color:var(--mute)}
+.pv[data-m=line] .s{border-bottom:var(--bw) var(--bs) var(--bc)}.pv[data-m=line] .s:last-child{border-bottom:0}
+.pv[data-m=box] .s,.pv[data-m=card] .s{border:var(--bw) var(--bs) var(--bc);border-radius:var(--br)}
+.pv[data-m=box][data-g="0"] .s+.s{margin-top:calc(-1*var(--bw))}
+.pv[data-m=card]{gap:max(var(--gap),10px)}
+.pv[data-m=card] .s{box-shadow:var(--shd)}
+.pv[data-bg=soft] .s{background:light-dark(#f2f5fa,#232838)}
+.pv[data-bg=alt] .s:nth-child(even){background:light-dark(#f2f5fa,#232838)}
+.pv.favx .s.fav{border-color:var(--blue)!important;border-width:calc(var(--bw) + 1px)!important;border-style:solid!important}
+.pv.openx .s.open{background:light-dark(#eaf0fb,#202a3d)}
+.pv.hovx .s:hover{background:light-dark(#e3ebf9,#26324a)}
+.pv .s i{font-style:normal;font-size:calc(1em*var(--ic,1));display:var(--icd,inline)}
+.pv .s{font-size:calc(16px*var(--fs,1))}
+.pv.famx .s[data-f]{box-shadow:inset 6px 0 0 var(--fc)}.pv.famx .s[data-f=a]{--fc:#2c66c9}.pv.famx .s[data-f=b]{--fc:#d9822b}.pv.famx .s[data-f=c]{--fc:#3f8f5e}
+.pv[data-m=card].famx .s[data-f]{box-shadow:inset 6px 0 0 var(--fc),var(--shd)}
+.pv.sepx .s.fav{margin-bottom:12px;border-bottom:3px solid var(--blue)!important}
+.pv.drawn .s{border-style:solid!important;border-image:var(--bimg) 12 / var(--biw) round}
+@media(prefers-reduced-motion:reduce){.pv .s{transition:none}}
+</style>
+
+<section class="band"><div class="wrap">
+<div class="where">Diagrammes → ⚙️ Personnaliser → ✎ Ranger la liste</div>
+<h1>Un cadre autour de chaque section, ou pas</h1>
+<p>Dans « ✎ Ranger la liste », en plus de l'ordre, des ★ et des 👁 : l'allure de la liste. Comme le rangement, c'est pour tous les diagrammes ou pour cette sorte seulement.</p>
+
+<div class="grid">
+<div class="card">
+<h2>🖼 Allure de la liste</h2>
+<label class="lay-o"><input type="radio" name="m" value="none" checked><span><b>Sans cadre</b> (comme maintenant)<span class="pc"><b class="ok">✓</b> léger, rien ne change · <b class="ko">✗</b> les sections se distinguent moins</span></span></label>
+<label class="lay-o"><input type="radio" name="m" value="line"><span><b>Un trait fin entre les sections</b><span class="pc"><b class="ok">✓</b> discret et lisible · <b class="ko">✗</b> moins marqué qu'un cadre</span></span></label>
+<label class="lay-o"><input type="radio" name="m" value="box"><span><b>Un cadre autour de chaque section</b><span class="pc"><b class="ok">✓</b> chaque section bien à part · <b class="ko">✗</b> plus chargé</span></span></label>
+<label class="lay-o"><input type="radio" name="m" value="card"><span><b>Des cartes espacées avec ombre</b><span class="pc"><b class="ok">✓</b> comme les cartes de l'app · <b class="ko">✗</b> la liste est plus longue</span></span></label>
+
+<details class="adv"><summary>⚙️ Réglages avancés ▸</summary>
+<span class="lbl">Épaisseur du trait : <output id="bwo">2 px</output></span>
+<input type="range" id="bw" min="0.5" max="8" step="0.5" value="2" aria-label="Épaisseur du trait">
+<div class="row chips"><button type="button" data-bw="1">Fin</button><button type="button" data-bw="2">Normal</button><button type="button" data-bw="4">Épais</button><button type="button" data-bw="6">Très épais</button></div>
+<span class="lbl">Style du trait</span>
+<select id="bs"><optgroup label="Simples"><option value="solid" selected>Plein</option><option value="dashed">Tirets</option><option value="dotted">Pointillés</option><option value="double">Double</option></optgroup><optgroup label="Dessinés"><option value="d:wave">Vague</option><option value="d:zig">Zigzag</option><option value="d:pearl">Perles</option></optgroup><optgroup label="✏️ Mes traits"><option value="d:mine">Mon trait « Feuillage »</option></optgroup></select>
+<div class="row"><button type="button">✏️ Créer mon trait…</button></div>
+<p class="note" style="margin-top:4px">L'éditeur qui existe déjà : dessiner à la grille (rectangle, cercle, ligne, tracé, symétrie aux 4 coins), partir d'un trait existant, ou d'une forme de la bibliothèque. Ton trait sert ensuite partout où il y a un cadre.</p>
+<span class="lbl">Couleur du trait</span>
+<div class="row" style="margin-top:4px"><input type="color" id="bc" value="#111111" aria-label="Couleur du trait"><span class="small mute">Comme le thème, ou une couleur de ta palette</span></div>
+<span class="lbl">Fond des sections</span>
+<select id="bg"><option value="none" selected>Aucun</option><option value="soft">Léger</option><option value="alt">Une section sur deux</option></select>
+<span class="lbl">Ombre</span>
+<select id="sh"><option value="none">Aucune</option><option value="off" selected>Décalée bleue (comme l'app)</option><option value="soft">Douce</option></select>
+<span class="lbl">Coins : <output id="bro">0 px</output></span>
+<input type="range" id="br" min="0" max="24" step="1" value="0" aria-label="Rondeur des coins">
+<span class="lbl">Espace dans chaque section</span>
+<select id="pd"><option value="6">Serré</option><option value="11" selected>Normal</option><option value="18">Aéré</option></select>
+<span class="lbl">Espace entre les sections : <output id="gapo">0 px</output></span>
+<input type="range" id="gap" min="0" max="30" step="1" value="0" aria-label="Espace entre les sections">
+<label class="lay-o"><input type="checkbox" id="favx"><span>Les ★ favoris avec un cadre à part (couleur d'accent)<span class="pc"><b class="ok">✓</b> on les voit tout de suite · <b class="ko">✗</b> une couleur de plus</span></span></label>
+<label class="lay-o"><input type="checkbox" id="openx" checked><span>La section ouverte mise en valeur<span class="pc"><b class="ok">✓</b> on sait où on est · <b class="ko">✗</b> un fond de plus</span></span></label>
+<label class="lay-o"><input type="checkbox" id="hovx" checked><span>La section sous la souris mise en valeur<span class="pc"><b class="ok">✓</b> on vise mieux · <b class="ko">✗</b> ça bouge un peu</span></span></label>
+<span class="lbl">Icônes des sections</span>
+<select id="ic"><option value="1" selected>Normales</option><option value="1.35">Grandes</option><option value="0">Cachées</option></select>
+<span class="lbl">Taille des titres : <output id="fso">100 %</output></span>
+<input type="range" id="fs" min="85" max="130" step="5" value="100" aria-label="Taille des titres">
+<label class="lay-o"><input type="checkbox" id="famx"><span>Une couleur par famille de sections (style, textes, carte…)<span class="pc"><b class="ok">✓</b> on s'y retrouve d'un coup d'œil · <b class="ko">✗</b> plus coloré</span></span></label>
+<label class="lay-o"><input type="checkbox" id="sepx"><span>Un trait entre les ★ favoris et le reste<span class="pc"><b class="ok">✓</b> les favoris à part · <b class="ko">✗</b> un trait de plus</span></span></label>
+<div class="row"><button type="button">🖌 Tout régler en détail…</button></div>
+<p class="note">Ouvre l'éditeur 🖌 Cadres qui existe déjà : chaque côté ou chaque coin à part, jusqu'à 3 ombres sur mesure, traits dessinés (vague, zigzag, perles, frise…).</p>
+</details>
+<span class="lbl">💾 Mes allures</span>
+<div class="row" style="margin-top:4px"><select aria-label="Mes allures"><option>— Choisir une allure gardée —</option><option>Cartes aérées</option><option>Sobre trait fin</option></select><button type="button">💾 Garder cette allure</button></div>
+<p class="pc" style="margin-top:6px"><b class="ok">✓</b> on passe d'une allure à l'autre en un clic · <b class="ko">✗</b> une petite liste de plus</p>
+<div class="row"><button type="button">↺ Comme au départ</button></div>
+</div>
+
+<div class="card">
+<h2>Aperçu en direct</h2>
+<p class="small mute">Change un choix à gauche et regarde.</p>
+<div class="pv openx" id="pv" data-m="none" data-g="0">
+<div class="s fav" data-f="a">★ <i>🎨</i> Style<span class="ar">▸</span></div>
+<div class="s open" data-f="b"><i>✏️</i> Annotations<span class="ar">▾</span></div>
+<div class="s" data-f="c"><i>▶</i> Lecture dans le temps<span class="ar">▸</span></div>
+<div class="s" data-f="b"><i>🔤</i> Textes autour du dessin<span class="ar">▸</span></div>
+<div class="s" data-f="a"><i>🖼</i> Format, note, modèle<span class="ar">▸</span></div>
+<div class="s" data-f="c"><i>🔢</i> Nombres<span class="ar">▸</span></div>
+</div>
+<p class="note">Les couleurs suivent le thème (clair ou sombre). Pas de débordement sur téléphone. Rien ne se range en consultation.</p>
+</div>
+</div>
+<p class="note" style="margin-top:20px">Tout est expliqué dans la FAQ. Le réglage fait partie des « Réglages par défaut du site », comme le rangement.</p>
+</div></section>
+
+<script>{
+const pv=document.getElementById('pv'),$=id=>document.getElementById(id);
+const SH={none:'none',off:'3px 3px 0 var(--sh)',soft:'0 3px 10px rgba(0,0,0,.25)'};
+function up(){const m=document.querySelector('input[name=m]:checked').value;pv.dataset.m=m;
+const set=(k,v)=>pv.style.setProperty(k,v);
+set('--bw',$('bw').value+'px');$('bwo').textContent=String($('bw').value).replace('.',',')+' px';
+set('--br',$('br').value+'px');$('bro').textContent=$('br').value+' px';
+set('--gap',$('gap').value+'px');$('gapo').textContent=$('gap').value+' px';pv.dataset.g=$('gap').value;
+const bs=$('bs').value,col=($('bc').dataset.touched?$('bc').value:(matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'?'#e6e9f0':'#111111')).replace('#','%23');
+const T={wave:`<path d='M0 6 Q3 0 6 6 T12 6' fill='none' stroke='${col}' stroke-width='2'/>`,zig:`<path d='M0 9 L3 3 L6 9 L9 3 L12 9' fill='none' stroke='${col}' stroke-width='2'/>`,pearl:`<circle cx='6' cy='6' r='3.5' fill='${col}'/>`,mine:`<path d='M6 1 C9 4 9 8 6 11 C3 8 3 4 6 1Z' fill='${col}'/>`};
+const dk=bs.startsWith('d:')?bs.slice(2):'';pv.classList.toggle('drawn',!!dk);
+if(dk){const t=T[dk],svg=`<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'>`+[0,12,24].flatMap(x=>[0,24].map(y=>`<g transform='translate(${x} ${y})'>${t}</g>`)).join('')+[12].flatMap(y=>[0,24].map(x=>`<g transform='translate(${x} ${y})'>${t}</g>`)).join('')+`</svg>`;set('--bimg',`url("data:image/svg+xml,${svg}")`);set('--biw',Math.max(6,+$('bw').value*3)+'px')}
+set('--bs',dk?'solid':bs);
+set('--ic',$('ic').value==='0'?1:$('ic').value);set('--icd',$('ic').value==='0'?'none':'inline');set('--fs',$('fs').value/100);$('fso').textContent=$('fs').value+' %';
+pv.classList.toggle('famx',$('famx').checked);pv.classList.toggle('sepx',$('sepx').checked);set('--bc',$('bc').dataset.touched?$('bc').value:'var(--line)');set('--pd',$('pd').value+'px');
+set('--shd',SH[$('sh').value]);pv.dataset.bg=$('bg').value;
+pv.classList.toggle('favx',$('favx').checked);pv.classList.toggle('openx',$('openx').checked);pv.classList.toggle('hovx',$('hovx').checked)}
+$('bc').addEventListener('input',()=>{$('bc').dataset.touched=1;up()});
+document.querySelectorAll('[data-bw]').forEach(b=>b.addEventListener('click',()=>{$('bw').value=b.dataset.bw;up()}));
+document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('change',up);e.addEventListener('input',up)});up();
+}</script>

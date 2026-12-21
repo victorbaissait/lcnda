@@ -1,0 +1,122 @@
+<title>Diagrammes : thème et survol</title>
+<meta name="claude:search" content="Maquette d'une application de généalogie : quatre ajouts aux diagrammes. Le diagramme suit le thème clair ou sombre, un style par défaut pour chaque sorte de diagramme, des infos au survol sur toutes les barres et parts, et l'export en page web interactive. Cadres noirs carrés, ombre bleue.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#14161c);--card:light-dark(#fff,#1d2029);--ink:light-dark(#111,#eef0f5);--mute:light-dark(#5b616c,#a8afbd);--line:light-dark(#111,#000);--sh:light-dark(#2c66c9,#3a77e0);--blue:light-dark(#2c66c9,#7aa5f5);--ok:light-dark(#17703a,#6fd394);--ko:light-dark(#b3261e,#ff8f86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05;margin:0 0 10px}
+h2{font-size:21px;margin:0 0 6px}h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}.mute{color:var(--mute)}.small{font-size:13.5px}
+.where{font-size:13px;color:var(--mute);margin-bottom:6px}
+.card{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:24px;margin-top:18px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid var(--line);background:var(--blue);color:#fff;font-weight:800;margin-right:8px}
+.pc{font-size:13px;color:var(--mute)}.pc b.ok{color:var(--ok)}.pc b.ko{color:var(--ko)}
+.lay-o{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--card);margin-top:8px}
+.lay-o:has(input:checked){box-shadow:3px 3px 0 var(--sh);outline:2px solid var(--blue);outline-offset:-4px}
+.lay-o input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.lay-o .pc{display:block}
+button{font:inherit;font-size:15px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;min-height:44px;cursor:pointer;box-shadow:3px 3px 0 var(--sh)}
+button:focus-visible,input:focus-visible,select:focus-visible,rect:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select{font:inherit;font-size:16px;min-height:40px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px;max-width:100%}
+.chart{border:2px solid var(--line);margin-top:10px;position:relative;transition:background .2s}
+.chart svg{display:block;width:100%;height:auto}
+.chart.light{background:#fff;color:#111}.chart.dark{background:#171a22;color:#e9edf5}
+.tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:3px 3px 0 var(--sh);padding:6px 9px;font-size:13.5px;line-height:1.35;white-space:nowrap}
+.kinds{display:grid;gap:8px;margin-top:10px}
+.kinds div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center;border-bottom:1.5px solid light-dark(#dde2ea,#2c3140);padding-bottom:8px}
+.file{display:flex;gap:12px;align-items:center;border:2px dashed var(--line);padding:12px;margin-top:10px;background:var(--bg)}
+.file .ic{font-size:30px}
+ul.ch{margin:8px 0 0;padding-left:20px;font-size:14px}
+details.adv{margin-top:12px;border-top:2px dashed var(--line);padding-top:8px}
+details.adv summary{cursor:pointer;font-weight:700;min-height:34px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+
+<section class="band"><div class="wrap">
+<div class="where">Diagrammes → ⚙️ Personnaliser (et Réglages → Écrans → Diagrammes pour les styles par sorte)</div>
+<h1>Quatre ajouts aux diagrammes</h1>
+<p>Tout le reste existe déjà. Ces quatre-là manquaient : un diagramme qui suit le thème, un style de départ par sorte, les chiffres au survol partout, et une page web à envoyer à la famille.</p>
+
+<div class="grid">
+
+<div class="card">
+<h2><span class="num">1</span>Suivre le thème clair ou sombre</h2>
+<p class="small mute">Dans 🎨 Style. L'export garde les couleurs que tu choisis ici.</p>
+<label class="lay-o"><input type="radio" name="th" value="auto" checked><span><b>Comme l'app</b> (conseillé)<span class="pc"><b class="ok">✓</b> jamais de diagramme blanc éblouissant le soir · <b class="ko">✗</b> l'aperçu change avec le thème</span></span></label>
+<label class="lay-o"><input type="radio" name="th" value="light"><span><b>Toujours clair</b><span class="pc"><b class="ok">✓</b> comme sur papier · <b class="ko">✗</b> vif en thème sombre</span></span></label>
+<label class="lay-o"><input type="radio" name="th" value="dark"><span><b>Toujours sombre</b><span class="pc"><b class="ok">✓</b> pour projeter dans le noir · <b class="ko">✗</b> mal imprimé</span></span></label>
+<div class="row"><span class="small">À l'export :</span><select><option>Clair (pour imprimer)</option><option>Comme à l'écran</option></select></div>
+<div class="chart" id="c1"></div>
+<p class="note">Les couleurs des barres restent les mêmes ; seuls le fond, les textes et le quadrillage s'adaptent. Contraste vérifié tout seul.</p>
+</div>
+
+<div class="card">
+<h2><span class="num">2</span>Un style de départ pour chaque sorte</h2>
+<p class="small mute">Un nouveau diagramme prend le style de sa sorte. On peut toujours le changer ensuite.</p>
+<div class="kinds">
+<div><span>📊 Colonnes et barres</span><select><option>Comme tous (Sobre)</option><option>Couleurs vives</option><option>Archive</option></select></div>
+<div><span>🥧 Camemberts et anneaux</span><select><option>Pastel (le mien)</option><option>Comme tous (Sobre)</option></select></div>
+<div><span>🗺 Cartes</span><select><option>Vieux papier (le mien)</option><option>Comme tous (Sobre)</option></select></div>
+<div><span>🌳 Arbres et éventails</span><select><option>Comme tous (Sobre)</option><option>Noir et blanc imprimable</option></select></div>
+<div><span>📈 Courbes</span><select><option>Comme tous (Sobre)</option><option>Daltonien</option></select></div>
+</div>
+<p class="pc" style="margin-top:8px"><b class="ok">✓</b> moins de réglages à refaire · <b class="ko">✗</b> une petite liste de plus</p>
+<div class="row"><button>💾 Ce style pour cette sorte</button><button>↺ Tout comme au départ</button></div>
+</div>
+
+<div class="card">
+<h2><span class="num">3</span>Les chiffres au survol, partout</h2>
+<p class="small mute">Passe la souris (ou le doigt, ou Tab au clavier) sur une barre.</p>
+<div class="chart light" id="c3"><div class="tip" id="tip" hidden></div></div>
+<details class="adv"><summary>⚙️ Réglages avancés ▸</summary>
+<label class="lay-o"><input type="checkbox" checked><span>Le pourcentage<span class="pc"><b class="ok">✓</b> situe la valeur · <b class="ko">✗</b> une ligne de plus</span></span></label>
+<label class="lay-o"><input type="checkbox" checked><span>Les personnes derrière (3 au plus, puis « et 12 autres »)<span class="pc"><b class="ok">✓</b> on sait qui · <b class="ko">✗</b> jamais les vivants ni les confidentiels</span></span></label>
+<label class="lay-o"><input type="checkbox"><span>Un clic ouvre la liste complète<span class="pc"><b class="ok">✓</b> on va plus loin · <b class="ko">✗</b> pas en consultation</span></span></label>
+</details>
+<p class="note">Rien à l'impression : c'est normal. Au clavier, chaque barre se sélectionne avec Tab et le lecteur d'écran lit la même info.</p>
+</div>
+
+<div class="card">
+<h2><span class="num">4</span>Exporter en page web interactive</h2>
+<p class="small mute">Dans ⤓ Exporter, à côté de SVG, PNG et PDF.</p>
+<div class="file"><span class="ic" aria-hidden="true">🌐</span><div><b>Naissances-par-decennie.html</b><br><span class="small mute">Un seul fichier · 180 Ko · s'ouvre dans n'importe quel navigateur, même sans Internet</span></div></div>
+<ul class="ch">
+<li>Les chiffres au survol, le zoom, la légende qui cache ou montre une série.</li>
+<li>Le titre, la source et la description pour les lecteurs d'écran.</li>
+<li>Rien sur une personne vivante ou confidentielle : seulement les nombres.</li>
+<li>Aucun lien vers Internet, aucun suivi : le fichier se suffit.</li>
+</ul>
+<p class="pc" style="margin-top:8px"><b class="ok">✓</b> plus vivant qu'une image, à envoyer par courriel · <b class="ko">✗</b> un format de plus</p>
+<div class="row"><button>⤓ Page web (.html)</button><button>📐 Améliorer dans l'atelier de mise en page</button></div>
+</div>
+
+</div>
+<p class="note" style="margin-top:20px">Exemples fictifs. Tout est expliqué dans la FAQ.</p>
+</div></section>
+
+<script>{
+const D=[['1800',42,'Jean MAZAUD, Pierre LACOMBE, Marie DURAND'],['1810',55,'Louis DURAND, Anne VALOMBRE, Jacques MAZAUD'],['1820',61,'Jeanne LACOMBE, Paul DURAND, Rose MAZAUD'],['1830',48,'Henri VALOMBRE, Marie LACOMBE, Jean DURAND'],['1840',37,'Pierre MAZAUD, Louise VALOMBRE, Jean LACOMBE']];
+const tot=D.reduce((a,b)=>a+b[1],0);
+function chart(el,mode,tips){const W=520,H=230,p=36,bw=(W-p*2)/D.length,mx=70,dark=mode==='dark';
+ const ink=dark?'#e9edf5':'#111',grid=dark?'#2e3442':'#e3e7ee',col=['#2c66c9','#3f8f5e','#d9822b','#8a4fc6','#c2414b'];
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Naissances par décennie, exemple"><text x="${p}" y="22" font-size="15" font-weight="700" fill="${ink}">Naissances par décennie</text>`;
+ for(let v=0;v<=60;v+=20){const y=H-p-v/mx*(H-p*2);s+=`<line x1="${p}" x2="${W-p/2}" y1="${y}" y2="${y}" stroke="${grid}"/><text x="${p-6}" y="${y+4}" font-size="11" text-anchor="end" fill="${ink}">${v}</text>`}
+ D.forEach(([k,v],i)=>{const h=v/mx*(H-p*2),x=p+i*bw+8,y=H-p-h;s+=`<rect x="${x}" y="${y}" width="${bw-16}" height="${h}" fill="${col[i]}" stroke="${ink}" stroke-width="1.5" ${tips?`tabindex="0" data-i="${i}" aria-label="${k} : ${v} naissances"`:''}/><text x="${x+(bw-16)/2}" y="${H-p+16}" font-size="12" text-anchor="middle" fill="${ink}">${k}</text>`});
+ s+='</svg>';el.insertAdjacentHTML('afterbegin',s);}
+const c1=document.getElementById('c1');
+const prefers=()=>{const t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')};
+function p1(){const m=document.querySelector('input[name=th]:checked').value,mode=m==='auto'?prefers():m;c1.className='chart '+mode;c1.innerHTML='';chart(c1,mode,false)}
+document.querySelectorAll('input[name=th]').forEach(r=>r.addEventListener('change',p1));p1();
+const c3=document.getElementById('c3'),tip=document.getElementById('tip');chart(c3,'light',true);
+function show(r,x,y){const i=+r.dataset.i,[k,v,who]=D[i];tip.innerHTML=`<b>${k} : ${v} naissances</b><br>${Math.round(v/tot*100)} % du total<br><span style="color:var(--mute)">${who}, et ${v-3} autres</span>`;tip.hidden=false;const b=c3.getBoundingClientRect();tip.style.left=Math.max(4,Math.min(x-b.left+10,b.width-tip.offsetWidth-4))+'px';tip.style.top=Math.max(4,y-b.top-tip.offsetHeight-8)+'px'}
+c3.addEventListener('pointermove',e=>{const r=e.target.closest('rect[data-i]');if(r)show(r,e.clientX,e.clientY);else tip.hidden=true});
+c3.addEventListener('pointerleave',()=>tip.hidden=true);
+c3.addEventListener('focusin',e=>{const r=e.target.closest('rect[data-i]');if(!r)return;const b=r.getBoundingClientRect();show(r,b.left+b.width/2,b.top)});
+c3.addEventListener('focusout',()=>tip.hidden=true);
+}</script>
