@@ -1,5 +1,5 @@
 <title>Widgets partout</title>
-<meta name="claude:search" content="Maquette cliquable pour poser des widgets là où l’app de généalogie n’en permet pas encore : sur le bureau de l’ordinateur, sur la page d’une personne ou d’une enquête, dans l’Atelier, avec une hauteur réglable et une seule fenêtre pour choisir un widget. Cartes à bord noir et ombre bleue, choix avec avantage et inconvénient.">
+<meta name="claude:search" content="Maquette cliquable pour poser des widgets là où l’app de généalogie n’en permet pas encore : sur le bureau de l’ordinateur, sur la page d’une personne ou d’une enquête, dans l’Atelier, avec une hauteur réglable, une seule fenêtre pour choisir un widget, et dix idées de nouveaux widgets à cocher (records de la famille, nom du jour, ancêtres près d’ici…). Cartes à bord noir et ombre bleue, choix avec avantage et inconvénient.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270}
@@ -68,7 +68,7 @@ th,td{border:2px solid var(--line);padding:7px 9px;text-align:left;vertical-alig
 <p style="margin-top:8px"><span class="tag t-new">Nouveau</span> ce qui serait fabriqué · <span class="tag t-same">Existe déjà</span> ce qui ne change pas</p>
 </header>
 <nav class="scroll" aria-label="Sections">
-<a href="#choisir">1 · Choisir un widget</a><a href="#bureau">2 · Bureau</a><a href="#personne">3 · Personne et enquête</a><a href="#atelier">4 · Atelier</a><a href="#hauteur">5 · Hauteur</a><a href="#simple">6 · Mode grand-parent</a><a href="#bilan">Bilan</a>
+<a href="#choisir">1 · Choisir un widget</a><a href="#bureau">2 · Bureau</a><a href="#personne">3 · Personne et enquête</a><a href="#atelier">4 · Atelier</a><a href="#hauteur">5 · Hauteur</a><a href="#simple">6 · Mode grand-parent</a><a href="#nouveaux">7 · Nouveaux widgets</a><a href="#bilan">Bilan</a>
 </nav>
 
 <main id="m"></main>
@@ -159,6 +159,24 @@ ${ATELIER}</section>`);
 S.push(`<section class="card" id="simple"><h2>6 · Mode grand-parent : on n’y met pas de widgets ${T('same','Existe déjà')}</h2>
 <div class="why">Le mode grand-parent garde ses 4 gros boutons et ses écrans fixes, en lecture seule. Des widgets y ajouteraient de petits textes et des réglages : exactement ce qu’il évite. Le mode consultation et les invités n’ont pas non plus de « ＋ Widget », comme aujourd’hui.</div></section>`);
 
+
+const IDEAS=[
+['🏆','Records de la famille','La plus longue vie, la plus grande fratrie, le plus jeune marié, la plus âgée au mariage, le plus grand écart d’âge dans un couple.','Marguerite LACOMBE · 97 ans · 1812 – 1909','✓ amusant, se lit d’un coup d’œil · ✗ un record faux si une date est fausse (lien « vérifier » sur chaque ligne)'],
+['🔤','Le nom de famille du jour','Un nom de ton arbre chaque jour : combien le portent, où, de quand à quand, ses variantes.','DURAND · 42 personnes · Cher, Indre · 1641 – 1958','✓ fait redécouvrir des branches oubliées · ✗ les petits noms reviennent vite (on peut en exclure)'],
+['📍','Ancêtres près d’ici','Un lieu (ou « ma commune »), un rayon : ceux qui y sont nés, mariés ou morts, du plus proche au plus loin.','Autour de Bourges, 20 km : 18 ancêtres','✓ prépare une sortie sur le terrain · ✗ ne marche que pour les lieux placés sur la carte'],
+['🎞','Un souvenir au hasard : son, vidéo ou document','Comme « Image au hasard », mais pour tes enregistrements, tes films et tes papiers scannés.','🎧 Grand-mère raconte la moisson (2 min)','✓ fait réécouter ce qu’on oublie · ✗ la lecture du son ou de la vidéo se fait sur un clic'],
+['🧾','Journal des recherches : dernières notes','Les 5 dernières entrées du Journal des recherches, et « ＋ Noter » sans quitter le tableau de bord.','12/12 · AD du Cher, 3E 1782 : rien trouvé','✓ on reprend où on s’était arrêté · ✗ un widget de plus qui ressemble à « Rappels »'],
+['🎉','Prochaine cousinade','Le compte à rebours, les réponses reçues et les tâches qui restent, pris dans l’outil Cousinade.','Dans 54 jours · 31 oui · 4 tâches','✓ tout au même endroit · ✗ utile seulement si une cousinade est en préparation (sinon le widget le dit)'],
+['💶','Budget de recherche du mois','Ce qui est dépensé et ce qui reste, par catégorie, depuis le Budget de recherche.','38 € sur 60 € · copies d’actes 24 €','✓ évite les mauvaises surprises · ✗ seulement si tu notes tes dépenses'],
+['📦','Colis en cours','Les colis préparés pour des personnes vivantes : à envoyer, envoyés, reçus.','2 à envoyer · 1 reçu','✓ rien n’est oublié · ✗ jamais montré aux invités ni sur un appareil partagé'],
+['⏳','Compte à rebours','Les jours avant une date : une cousinade, un anniversaire, une visite aux archives. Existe déjà sur le bureau, pas encore sur le tableau de bord.','Archives de Bourges : dans 9 jours','✓ réutilise celui du bureau · ✗ fait un peu doublon avec « Mon agenda » (on peut n’en garder qu’un)'],
+['📖','Mon livre de famille : où j’en suis','Les pages faites, les chapitres vides et les photos manquantes d’un livre de famille (mise en page).','48 pages · 2 chapitres vides · 5 photos à trouver','✓ donne envie de finir le livre · ✗ utile seulement si tu en fais un']];
+S.push(`<section class="card" id="nouveaux"><h2>7 · Des widgets qui n’existent pas encore ${T('new','Nouveau')}</h2>
+<div class="why">J’ai vérifié chacun dans la liste de l’app (environ 136 widgets) et dans l’Éditeur de widgets : aucun n’existe déjà, et aucun ne peut se faire avec « Graphique d’une statistique de l’app » ou « Écran de l’app ». Les données viennent de ce que tu as déjà dans l’app, rien sur internet. Les fiches confidentielles n’y sont jamais, et les vivants sont masqués pour les invités, comme partout.</div>
+<p class="pc">Laisse cochés ceux que tu veux. Exemples avec des noms inventés.</p>
+<div class="grid">${IDEAS.map(([ic,n,d,ex,pc],i)=>`<label class="w" style="cursor:pointer"><input type="checkbox" checked style="width:18px;height:18px;float:right"> <b>${ic} ${n}</b><small>${d}</small><div style="border:2px dashed var(--mut);padding:6px 8px;margin:8px 0;font-size:13px">${ex}</div><span class="pc">${pc}</span></label>`).join('')}</div>
+<details><summary>Idées écartées, et pourquoi ▸</summary><ul class="items"><li>Noces d’or et anniversaires ronds : déjà dans « 🎂 Dates à fêter »</li><li>Implexe : déjà un diagramme, qu’on pose avec « Écran de l’app »</li><li>Date du jour dans les calendriers anciens : déjà dans le rectangle « Heure et date » de la barre du haut</li><li>L’ancêtre le plus lointain : déjà « 🌍 Le tour du monde des ancêtres »</li><li>Défi du jour : déjà « 🧭 Prochaine action »</li><li>Mini-arbre : déjà « Ascendants / descendants »</li></ul></details>
+${ATELIER}</section>`);
 S.push(`<section class="card" id="bilan"><h2>Bilan</h2>
 <div class="tw"><table><thead><tr><th>Où</th><th>Aujourd’hui</th><th>Avec la maquette</th></tr></thead><tbody>
 <tr><td>Partout</td><td>Une façon d’ajouter par endroit</td><td>Une seule fenêtre « Choisir un widget »</td></tr>
@@ -166,6 +184,7 @@ S.push(`<section class="card" id="bilan"><h2>Bilan</h2>
 <tr><td>Personne, enquête</td><td>Graphiques à moi seulement</td><td>Tous les widgets, réglés sur la personne</td></tr>
 <tr><td>Atelier</td><td>9 sortes + détour</td><td>Tous, les 9 en premier</td></tr>
 <tr><td>Taille</td><td>Largeur seulement</td><td>Largeur et hauteur</td></tr>
+<tr><td>Nouveaux widgets</td><td>—</td><td>Jusqu’à 10, ceux que tu laisses cochés</td></tr>
 <tr><td>Tableau de bord, onglets, Fiches, Éditeur de widgets</td><td colspan="2">Rien ne change ${T('same','Existe déjà')}</td></tr>
 <tr><td>Mode grand-parent, consultation, invités</td><td colspan="2">Toujours sans widgets à ajouter</td></tr>
 </tbody></table></div>
