@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1221 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1227 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -690,13 +690,33 @@ For all charts, in the “⚙️ Customise” tab: “🔤 Texts around the draw
 
 “⚙️ Customise” tab → “🎨 Style”: a ready-made style (Plain, Archive, Bright colours, Printable black and white, Colour-blind) or your own (palette, font, background, line thickness, corners, text size, grid). “💾 My saved styles” keeps it under a name (and exports or imports it). “Apply to all diagrams” puts it on all of them (“↶ Undo” puts each one back as before); “⭐ Default style” gives it to new diagrams. “As before” removes the style.
 
+### Can my charts follow the app’s light or dark theme?
+
+Settings → Screens → “📊 Charts” → “🌗 Follow the light or dark theme”: “Like the app” (recommended: the chart turns dark with the app, right away), “Always light” or “Always dark”. Only the background, the texts and the grid change; series colours stay the same, and a text that would be hard to read is made readable automatically. For export (PNG, JPG, SVG, web page): “Light (for printing)”, recommended, or “As on screen”. This setting is part of the “Site default settings”.
+
+### How do I give a default style to each kind of chart?
+
+Settings → Screens → “📊 Charts” → “🎨 A starting style for each kind”: one style for columns and bars, one for pies and doughnuts, one for maps, one for trees and fans, one for line charts. A new chart takes its kind’s style; a style chosen in its “⚙️ Customise” always comes first. In “⚙️ Customise” → “🎨 Style”, “💾 This style for this kind” gives it to the whole kind of the open chart; “↺ Everything as at the start” puts every kind back to the default style (“↶ Undo” right after to go back).
+
+### How do I see the figures by hovering over a chart?
+
+Put the mouse (or your finger) on a column, a slice, a region or a point: a small bubble shows the value, the percentage of the total and up to 3 people, then “and N others”. With the keyboard, Tab moves from one element to the next and a screen reader reads the same information. None of this is printed. By default, living people and confidential records are not named there (neither in the 💬 bubble nor in the list of people behind a bar). “⚙️ Advanced settings ▸” (Settings → Screens → “📊 Charts”, or “🖱 Figures on hover” in “⚙️ Customise”): show or hide the percentage, the people behind the figure, “A click opens the full list” (not in read-only viewing), and “Also show living people (only on your own device)” (off by default): on your own device, living people are then named too — not something to do on screen in front of others. Confidential records always stay hidden; in read-only viewing, on a guest device, in exports and in the web page, living people are never shown, whatever this setting says.
+
+### How do I put a chart on a website, with figures on hover?
+
+“⤓ Export” → “🌐 Web page (.html)”: a single file that works without the Internet and asks nothing of any site (no tracking). The drawing stays sharp at every size, with figures on hover, a zoom, a legend that hides or shows a series, and the title, the source and a description for screen readers. It contains only figures: no names, no lists of people. Right next to it, “📐 Layout workshop” opens the chart in the workshop to improve it before publishing.
+
 ### How do I find a setting in a diagram’s “⚙️ Customise” tab?
 
 In the editor’s “⚙️ Customise” tab, type a few letters in “🔍 Search for a setting” (“axis”, “legend”, “font”…): only the matching sections and settings remain, opened (Esc to see everything again). A ● next to a section means one of its settings is no longer the starting one; inside, “↺ Reset this section” puts it back as at the start (“↶ Undo” to go back). In “🎨 Style”, “📋 Copy the style of another diagram” takes the look of one of your diagrams (palette, font, background, lines, legend, numbers, signature, effects), never its figures, titles or annotations; “↶ Undo” to go back. Search also finds the sections hidden with “✎ Arrange the list”.
 
 ### How do I arrange, favourite or hide the sections of Customise?
 
-In the diagram editor’s “⚙️ Customise” tab → “✎ Arrange the list”: drag a section with ⠿ (or ⠿ then the ↑ ↓ arrow keys, or the ↑ ↓ buttons), ★ puts it at the very top with your favourites, 👁 hides it. Choose “For all diagrams” (one arrangement, everywhere) or “For this kind of diagram only” (made to measure, to be redone for each kind). “✓ Done” keeps the arrangement (“↶ Undo” right after to go back), “↺ Original order” puts everything back as at the start, “👁 Show all again” shows the hidden sections again. Nothing is deleted: hidden sections are kept at the bottom in “Hidden (n) ▸” and “🔍 Search for a setting” always finds them. A new section takes its starting place. The arrangement is part of the “Site default settings”; in view-only mode, the list cannot be arranged.
+In the diagram editor’s “⚙️ Customise” tab → “✎ Arrange the list”: drag a section with ⠿ (or ⠿ then the ↑ ↓ arrow keys, or the ↑ ↓ buttons), ★ puts it at the very top with your favourites, 👁 hides it. Choose “For all diagrams” (one arrangement, everywhere) or “For this kind of diagram only” (made to measure, to be redone for each kind). “✓ Done” keeps the arrangement (“↶ Undo” right after to go back), “↺ Original order” puts everything back as at the start, “👁 Show all again” shows the hidden sections again. Nothing is deleted: hidden sections are kept at the bottom in “Hidden (n) ▸” and “🔍 Search for a setting” always finds them. A new section takes its starting place. In the same panel, the “🖼 Look of the list” tab puts, or not, a line or a frame around each section. The arrangement and the look are part of the “Site default settings”; in view-only mode, the list cannot be arranged.
+
+### How do I put a frame around each section of Customise (the look of the list)?
+
+In the diagram editor’s “⚙️ Customise” tab → “✎ Arrange the list” → “🖼 Look of the list”. Choose “Without frame” (as before), “A thin line between the sections”, “A frame around each section” or “Spaced cards with a shadow”: each choice gives its advantage ✓ and its drawback ✗, and the real sections, just below, change right away. “⚙️ Advanced settings ▸”: the line thickness (from 0.5 to 8 px, or Thin, Normal, Thick, Very thick), its style (solid, dashes, dots, double, a drawn line such as the wave or the pearls, or one of your ✏️ lines; “✏️ Create my line…” opens the line editor), its colour, the background of the sections, the shadow of the cards, the corners, the space inside and between the sections, the ★ favourites with their own frame or set apart by a line, the open section and the one under the mouse highlighted, one colour per family of sections, the icons and the size of the titles; “🖌 Fine-tune everything…” opens the frame editor (each side, each corner, up to 3 shadows), laid on top. “💾 Save this look” keeps it under a name, to be taken back in one click from “My looks” (✎ Rename, 🗑 Delete, “↶ Undo” right after); “↺ As at the start” puts the list back as before. Like the arrangement: for all diagrams or for this kind only, part of the “Site default settings”, and nothing changes in view-only mode.
 
 ### How do I compare side by side (small multiples), by sex, century, branch, place or generation?
 
@@ -1540,7 +1560,11 @@ There is no longer a “Designs to choose from” page: each shape is stored whe
 
 ### Where have some settings gone (order of lists, of charts, widget library, language, DNA)?
 
-They are now where you use them. The order of the lists: Lists → “Reorder” (a window). The order of diagrams and statistics: Charts → “⠿ Reorder the charts” (under the colours). The widget library: Dashboard → “🧩 Widget library”; the widgets in place: “Reorder the widgets” and the ✎ of each widget. The language, the default calendar and the player: Settings → “Theme and colours”, after “Displayed name”. The DNA display: DNA → ⚙️ Settings. The order of the Settings pages: “Reorder” at the bottom of the Settings column.
+They are now where you use them. The order of the lists: Lists → “Reorder” (a window). The order of diagrams and statistics: Charts → “⠿ Reorder the charts” (under the colours). The widget library: Dashboard → “🧩 Widget library”; the widgets in place: “Reorder the widgets” and the ✎ of each widget. The language and the default calendar: Settings → “Theme and colours” → “Language” tab; the player: same page, “The rest” tab. The DNA display: DNA → ⚙️ Settings. The order of the Settings pages: “Reorder” at the bottom of the Settings column.
+
+### How is the “Theme and colours” page organised?
+
+In tabs, one per topic, like “Menus, column and lists”: “Theme” (light or dark, the preset, the main colour, the record block background, and “✎ My themes”), “Frames” (🖌 App frames and 🖼 All frames), “Backgrounds” (🧩 Page background), “Text and links” (the font, the text size and 🔗 Link style), “Names, dates, units” (✍️ Names and dates, 📏 Distance unit, ✍️ Word agreement), “Language” (🌐 App language and the default calendar), “App icon” and “The rest” (the first name and surname shown, the audio and video player, the “This person was…” list, and any setting that has no tab yet: nothing gets lost). The buttons at the bottom (“↺ Reset to default”, “Set as site default”, “Apply site defaults” and “💾 Saved settings”) apply to the whole page: they stay under every tab. ← → on the keyboard moves from one tab to the next; the chosen tab is remembered. A word typed in “Search a setting…”, in the column, opens the tab that contains it.
 
 ### Where do I set the tree boxes (white, male / female colours, with photo, mini)?
 
@@ -4540,7 +4564,7 @@ In the desktop app, LCNDA checks on its own at start-up (at most once a day) the
 
 ### Change the app language
 
-Settings → Appearance (“Theme and colours”), at the very top: “🌐 App language”. Thirty-two languages: français, English, Español, Deutsch, Italiano, Português, Polski, Nederlands, Čeština, Svenska, Dansk, Slovenčina, Norsk (bokmål), Română, Suomi, Magyar, Hrvatski, Slovenščina, Lietuvių, Latviešu, Eesti, Íslenska, Türkçe, Lëtzebuergesch, Shqip, Malti, Tiếng Việt, Bahasa Indonesia, Русский, Українська, Ελληνικά, Български; the choice is kept straight away on this computer (“↶ Undo” to go back), and can also be made on the first-launch screen. French remains the reference language: the other translations are made by an AI, not by a person. A banner reminds you of this at the bottom right, with “Report a mistake” (it opens “🐞 Report a problem”, already filled in with “translation”); it closes with a click on × and comes back with “Show the banner again”. The whole app is translated: menus, records, tools, Settings and this FAQ. Your data (names, notes, places) is never translated.
+Settings → Appearance (“Theme and colours”) → “Language” tab: “🌐 App language”. Thirty-two languages: français, English, Español, Deutsch, Italiano, Português, Polski, Nederlands, Čeština, Svenska, Dansk, Slovenčina, Norsk (bokmål), Română, Suomi, Magyar, Hrvatski, Slovenščina, Lietuvių, Latviešu, Eesti, Íslenska, Türkçe, Lëtzebuergesch, Shqip, Malti, Tiếng Việt, Bahasa Indonesia, Русский, Українська, Ελληνικά, Български; the choice is kept straight away on this computer (“↶ Undo” to go back), and can also be made on the first-launch screen. French remains the reference language: the other translations are made by an AI, not by a person. A banner reminds you of this at the bottom right, with “Report a mistake” (it opens “🐞 Report a problem”, already filled in with “translation”); it closes with a click on × and comes back with “Show the banner again”. The whole app is translated: menus, records, tools, Settings and this FAQ. Your data (names, notes, places) is never translated.
 
 ### Which language does the app open in the very first time?
 

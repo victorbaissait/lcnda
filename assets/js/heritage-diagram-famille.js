@@ -803,9 +803,12 @@
         });
         dlg.showModal();
         try {
-            const r = await A().api('diagram_people', {ids: ids.slice(0, 400).join(',')});
+            // 🔒 vivants et fiches confidentielles : ôtés par le serveur et seulement comptés (👁 « Montrer aussi les vivants » : propriétaire seulement)
+            const r = await A().api('diagram_people', {ids: ids.slice(0, 400).join(','), ...(ext.diagramLiving?.() || {})});
             const yr = v => (String(v || '').match(/\d{3,4}/) || [''])[0];
-            dlg.querySelector('[data-dfa-list]').innerHTML = (r.people || []).map(p => `<button type="button" class="choose-list-item" data-dfa-open="${Number(p.id) || 0}"><b>${esc(p.name || 'Sans nom')}</b> <small>${esc([yr(p.birth) && '° ' + yr(p.birth), yr(p.death) && '† ' + yr(p.death)].filter(Boolean).join(' · '))}</small></button>`).join('') || '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">👤</span><span class="empty-line-text">Aucune fiche trouvée.</span></p>';
+            const hid = Number(r.masked?.living || 0) + Number(r.masked?.private || 0), S = '{n} personnes vivantes ou confidentielles, non nommées.';
+            const hidLine = hid ? `<p class="muted" data-dfa-masked>🔒 ${esc(window.LCNDA_I18N ? window.LCNDA_I18N.t(S, {n: fmt(hid, 0)}) : S.replace('{n}', fmt(hid, 0)))}</p>` : '';
+            dlg.querySelector('[data-dfa-list]').innerHTML = ((r.people || []).map(p => `<button type="button" class="choose-list-item" data-dfa-open="${Number(p.id) || 0}"><b>${esc(p.name || 'Sans nom')}</b> <small>${esc([yr(p.birth) && '° ' + yr(p.birth), yr(p.death) && '† ' + yr(p.death)].filter(Boolean).join(' · '))}</small></button>`).join('') || (hid ? '' : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">👤</span><span class="empty-line-text">Aucune fiche trouvée.</span></p>')) + hidLine;
         } catch (e) { dlg.querySelector('[data-dfa-list]').innerHTML = `<p class="muted">⚠️ ${esc(e.message || e)}</p>`; }
     }
     ext.diagramPeopleDialog = peopleDialog; // 💬 « Voir en liste » de la bulle (heritage-diagram-bulle.js)

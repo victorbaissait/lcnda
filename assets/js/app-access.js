@@ -1023,7 +1023,7 @@
             if (b.hasAttribute('data-a11y-font-pick')) { e.preventDefault(); pickOtherFont(page); return; }
             if (b.dataset.a11ySim != null) { simulate(b.dataset.a11ySim); return; }
             if (b.dataset.a11yToastx) { P.toastX = Number(b.dataset.a11yToastx); save(); apply(); page.querySelectorAll('[data-a11y-toastx]').forEach(x => { const on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-pressed', String(on)); }); return; }
-            if (b.hasAttribute('data-a11y-go-theme')) { const st = A().state; if (st) st.maintenanceTab = 'look_theme'; await A().setModule?.('maintenance');
+            if (b.hasAttribute('data-a11y-go-theme')) { const st = A().state; if (st) { st.maintenanceTab = 'look_theme'; st.regATab = {...(st.regATab || {}), look_theme: 'Texte et liens'}; } await A().setModule?.('maintenance'); // « Taille typographique » est dans l’onglet « Texte et liens »
                 const f = document.querySelector('#design-form [name="fontScale"]'); if (f) { f.scrollIntoView({block: 'center'}); f.focus({preventScroll: true}); } return; }
             if (b.hasAttribute('data-a11y-trytoast')) { toast(i18n('Voici un message : il reste {n} secondes environ.', {n: P.toastX === 1 ? 6 : P.toastX === 2 ? 12 : 18})); return; }
             if (b.hasAttribute('data-a11y-try')) { speak('Bonjour ! Voici la voix qui lira tes textes. Jean-Baptiste Martin, né le 7 mai 1784 à Figeac, dans le Lot.'); return; }

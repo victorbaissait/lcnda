@@ -607,9 +607,11 @@
         dlg.addEventListener('click', e => { if (e.target.closest('[data-x]')) return dlg.close(); const b = e.target.closest('[data-open]'); if (b) { dlg.close(); document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (_) {} }); A()?.openPersonById?.(Number(b.dataset.open)); } });
         dlg.showModal();
         try {
-            const r = ids.length ? await api('diagram_people', {ids: ids.join(',')}) : {people: []}, list = r.people || [];
-            dlg.querySelector('[data-list]').innerHTML = list.length ? `<p class="muted">${esc(plural(list.length, 'personne'))}${ids.length >= 300 ? ' ' + esc(i18n('(les 300 premières)')) : ''} — ${esc(i18n('clic : la fiche.'))}</p><ul>${list.map(p => `<li><button type="button" class="dac-person" data-open="${Number(p.id)}">${ava(p)}<span class="dac-pname">${esc(p.name || '?')}</span><span class="dac-years">${esc([yearOf(p.birth) && '° ' + yearOf(p.birth), yearOf(p.death) && '† ' + yearOf(p.death)].filter(Boolean).join(' · '))}</span><span class="dac-go" aria-hidden="true">↗</span></button></li>`).join('')}</ul>`
-                : (A()?.emptyState ? A().emptyState({icon: '👥', text: 'Ces personnes ne sont plus dans la base.'}) : '<p class="muted">Ces personnes ne sont plus dans la base.</p>');
+            // 🔒 vivants et fiches confidentielles : ôtés par le serveur et seulement comptés (👁 « Montrer aussi les vivants » : propriétaire seulement)
+            const r = ids.length ? await api('diagram_people', {ids: ids.join(','), ...(ext.diagramLiving?.() || {})}) : {people: []}, list = r.people || [];
+            const hid = Number(r.masked?.living || 0) + Number(r.masked?.private || 0), hidLine = hid ? `<p class="muted" data-dac-masked>🔒 ${esc(i18n('{n} personnes vivantes ou confidentielles, non nommées.', {n: fmt(hid, 0)}))}</p>` : '';
+            dlg.querySelector('[data-list]').innerHTML = list.length ? `<p class="muted">${esc(plural(list.length, 'personne'))}${ids.length >= 300 ? ' ' + esc(i18n('(les 300 premières)')) : ''} — ${esc(i18n('clic : la fiche.'))}</p><ul>${list.map(p => `<li><button type="button" class="dac-person" data-open="${Number(p.id)}">${ava(p)}<span class="dac-pname">${esc(p.name || '?')}</span><span class="dac-years">${esc([yearOf(p.birth) && '° ' + yearOf(p.birth), yearOf(p.death) && '† ' + yearOf(p.death)].filter(Boolean).join(' · '))}</span><span class="dac-go" aria-hidden="true">↗</span></button></li>`).join('')}</ul>${hidLine}`
+                : hid ? hidLine : (A()?.emptyState ? A().emptyState({icon: '👥', text: 'Ces personnes ne sont plus dans la base.'}) : '<p class="muted">Ces personnes ne sont plus dans la base.</p>');
         } catch (e) { dlg.querySelector('[data-list]').innerHTML = `<p class="ui-msg is-error">⛔ ${esc(e.message || e)}</p>`; }
     }
     if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {

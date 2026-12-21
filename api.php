@@ -927,7 +927,7 @@ try {
         'act_people_details' => json_response(['people' => act_people_details($pdo, array_map('intval', explode(',', (string) ($_GET['ids'] ?? ''))))]), // 📜 ⇆ Comparer
         'vector_map_places' => json_response(vector_map_places($pdo, (float) ($_GET['n'] ?? 0), (float) ($_GET['s'] ?? 0), (float) ($_GET['w'] ?? 0), (float) ($_GET['e'] ?? 0))),
         'diagram_genea' => json_response(diagram_genea_data($pdo, $_GET)), // 📊 lib/diagram_genea.php
-        'diagram_people' => json_response(diagram_people($pdo, array_map('intval', explode(',', (string) ($_GET['ids'] ?? ''))))),
+        'diagram_people' => json_response(diagram_people($pdo, array_map('intval', explode(',', (string) ($_GET['ids'] ?? ''))), $_GET)), // 🔒 vivants et fiches confidentielles ôtés et comptés (?vivants=1 / ?for=edit : propriétaire seulement, lib/diagrams.php)
         'diagram_bulle' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_bulle.php'; json_response(diagram_bulle($pdo, $_GET)); })(), // 💬 la bulle des diagrammes : les personnes derrière un chiffre (vivants et fiches confidentielles masqués)
         'diagram_numbers' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_chiffres.php'; json_response(diagram_numbers($pdo, $_GET)); })(), // 📊 diagrammes « Chiffres » (lib/diagram_chiffres.php)
         'diagram_more' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_more.php'; json_response(diagram_more_data($pdo, $_GET)); })(), // 📊 arbre en frise, crises, fratrie, pyramide, accordéon, cousinages, matrice, patronymes, accord (lib/diagram_more.php)
@@ -1411,6 +1411,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-diagram-zoom-modeles', // ☆ Mes modèles de zoom des cartes colorées (heritage-diagram-cartes.js)
         'genealogie-diagram-grilles', // 🔲 Carte en grille : « Ma propre grille » (heritage-diagram-cartes-plus3.js)
         'genealogie-diagram-ensembles', // ⭐ Favoris et ensembles de la galerie des diagrammes, ordre et onglets (heritage-diagram-ensembles.js)
+        'genealogie-diagrammes-affichage', // 🌗 Diagrammes : clair ou sombre, à l’export, 🖱 chiffres au survol (assets/js/heritage-diagram-theme-survol.js ; nettoyé : lib/settings.php)
+        'genealogie-diagrammes-styles-sortes', // 🎨 Diagrammes : le style de départ de chaque sorte (assets/js/heritage-diagram-theme-survol.js ; nettoyé : lib/settings.php)
         'genealogie-diagram-perso-rangement', // ⚙️ Personnaliser des diagrammes : ce que règle chaque section (● et « ↺ Remettre cette section »), et « ✎ Ranger la liste » : l’ordre, les ★ favoris, les sections masquées, pour tous ou par sorte (assets/js/heritage-diagram-perso-rangement.js)
         'genealogie-diagram-mesures', // 💾 « Ce qu’on compte » : mes données enregistrées (mesure, critères, séries, calculs ; heritage-diagram-options.js)
         'genealogie-dashboard-blocks',

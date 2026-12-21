@@ -204,7 +204,7 @@ const serve = async (dir, port) => {
         const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 }, acceptDownloads: true });
         const p = await ctx.newPage(); watch(p, '1440'); await ready(p);
         const api = q => p.evaluate(q => window.LCNDA_APP.api('diagram_plus', q), q);
-        const nameOf = id => p.evaluate(id => window.LCNDA_APP.api('diagram_people', { ids: String(id) }).then(r => r.people[0]?.name), id);
+        const nameOf = id => p.evaluate(id => window.LCNDA_APP.api('diagram_people', { ids: String(id), for: 'edit' }).then(r => r.people[0]?.name), id);
         const auntName = await nameOf(ids.aunt), privName = await nameOf(ids.priv);
         await tt('serveur : les données, bornées ; fiche confidentielle jamais nommée ; « pour partager » sans les vivants', async () => {
             const k = await api({ what: 'kinpath', a: ids.root, b: ids.cousin }); assert.ok(k.found && k.nodes[ids.root] && k.nodes[ids.cousin]);

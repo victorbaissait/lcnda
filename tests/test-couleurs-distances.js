@@ -313,6 +313,7 @@ echo json_encode($I);`], {cwd: root, encoding: 'utf8', env});
         await t('C4. Réglages → Thème et couleurs : « 📏 Unité des distances », « Selon la langue de l’app » coché, km en français', async () => {
             await closeDlg(page);
             await page.goto(base + '#maintenance/look_theme'); await ready(page);
+            await page.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Noms, dates, unités'}).first().click(); // l’onglet du cadre
             await page.waitForSelector('#lc-distances', {state: 'visible', timeout: 15000});
             const info = await page.$eval('#lc-distances', el => ({checked: el.querySelector('[name="cd_unit"]:checked')?.value, n: el.querySelectorAll('[name="cd_unit"]').length, adv: el.querySelector('details.cd-adv')?.open, both: el.querySelector('[data-cd="both"]')?.checked, pm: [...el.querySelectorAll('.cd-pm')].map(x => x.textContent)}));
             assert.deepEqual({checked: info.checked, n: info.n, adv: info.adv, both: info.both}, {checked: 'auto', n: 3, adv: false, both: false});
@@ -351,6 +352,7 @@ echo json_encode($I);`], {cwd: root, encoding: 'utf8', env});
             const mp = await m.newPage(); watch(mp, '390');
             try {
                 await mp.goto(base + '#maintenance/look_theme', {waitUntil: 'load'}); await ready(mp);
+                await mp.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Noms, dates, unités'}).first().click(); // l’onglet du cadre
                 assert.equal(await mp.evaluate(() => { const A = window.LCNDA_APP; localStorage.setItem('genealogie-design', JSON.stringify({...A.readDesignSettings(), preset: 'dark'})); A.applyDesign(); return document.documentElement.dataset.theme; }), 'dark');
                 await setRC(mp, {mode: 'rules', rules: [{k: 'pat', c: '#1971c2'}, {k: 'mat', c: '#c2255c'}], tint: true});
                 await mp.waitForSelector('#lc-distances', {state: 'attached', timeout: 15000});

@@ -299,7 +299,7 @@ $pdo->exec('UPDATE persons SET is_start=1'); echo 'ok';`], {cwd: root, encoding:
         // l'app de bureau, simulée : le pont window.lcnda.appIcon (comme electron/preload.js) note ce qu'il reçoit
         await ctx.addInitScript(() => { window.__icon = []; window.lcnda = {appIcon: {setColors: c => { window.__icon.push(JSON.parse(JSON.stringify(c))); return Promise.resolve({ok: true}); }}}; });
         const page = await ctx.newPage(); watch(page, '1440');
-        await page.goto(base + '#maintenance/look_theme', {waitUntil: 'load'}); await ready(page);
+        await page.goto(base + '#maintenance/look_theme', {waitUntil: 'load'}); await ready(page); await page.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Icône de l’app'}).first().click(); // l’onglet du cadre
 
         await t('C1. au départ : icône de l’onglet d’origine ; l’app de bureau reçoit les couleurs d’origine (trois, rien d’autre)', async () => {
             const f = await favicon(page);
@@ -374,7 +374,7 @@ $pdo->exec('UPDATE persons SET is_start=1'); echo 'ok';`], {cwd: root, encoding:
             await page.click(`${P} [data-ia-p="4"]`); await page.click(`${P} [data-ia-use]`); await page.waitForTimeout(300); // Forêt
             assert.deepEqual(JSON.parse(await stored(page)), {bg: '#1f5f3a', box: '#f4f1e8', line: '#f2c14e'});
             await page.waitForTimeout(1600); // la base reçoit le réglage
-            await page.reload({waitUntil: 'load'}); await ready(page);
+            await page.reload({waitUntil: 'load'}); await ready(page); await page.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Icône de l’app'}).first().click(); // l’onglet du cadre
             assert.ok((await favicon(page)).includes('fill="#1f5f3a"'), 'au rechargement, l’onglet a la couleur gardée');
             assert.deepEqual((await page.evaluate(() => window.__icon)).slice(-1)[0], {bg: '#1f5f3a', box: '#f4f1e8', line: '#f2c14e'}, 'l’app de bureau la reçoit à chaque ouverture');
             await page.waitForSelector(P, {state: 'visible', timeout: 15000});
@@ -397,7 +397,7 @@ $pdo->exec('UPDATE persons SET is_start=1'); echo 'ok';`], {cwd: root, encoding:
             const c = await browser.newContext({viewport: {width: 1280, height: 860}}); await cspWatch(c);
             const p = await c.newPage(); watch(p, 'navigateur');
             try {
-                await p.goto(base + '#maintenance/look_theme', {waitUntil: 'load'}); await ready(p);
+                await p.goto(base + '#maintenance/look_theme', {waitUntil: 'load'}); await ready(p); await p.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Icône de l’app'}).first().click(); // l’onglet du cadre
                 await p.waitForSelector(P, {state: 'visible', timeout: 15000});
                 assert.match(await p.textContent(P), /Ici, dans le navigateur, l’icône change dans l’onglet\./);
                 await p.click(`${P} [data-ia-p="15"]`); await p.click(`${P} [data-ia-use]`); await p.waitForTimeout(300); // Contraste
@@ -427,7 +427,7 @@ $pdo->exec('UPDATE persons SET is_start=1'); echo 'ok';`], {cwd: root, encoding:
                 await mp.goto(base + '#maintenance/look_theme', {waitUntil: 'load'}); await ready(mp);
                 // le thème sombre gardé, puis la page rouverte : sombre dès le départ
                 await mp.evaluate(() => { const A = window.LCNDA_APP; localStorage.setItem('genealogie-design', JSON.stringify({...A.readDesignSettings(), preset: 'dark'})); A.applyDesign(); });
-                await mp.waitForTimeout(1600); await mp.reload({waitUntil: 'load'}); await ready(mp);
+                await mp.waitForTimeout(1600); await mp.reload({waitUntil: 'load'}); await ready(mp); await mp.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Icône de l’app'}).first().click(); // l’onglet du cadre
                 assert.equal(await mp.evaluate(() => document.documentElement.dataset.theme), 'dark');
                 await mp.waitForSelector(P, {state: 'attached', timeout: 15000});
                 await mp.$eval(P, el => el.scrollIntoView());

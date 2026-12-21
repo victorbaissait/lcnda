@@ -9,7 +9,12 @@
  *     ne sont jamais supprimées : rangées dans « Masquées (n) ▸ » en bas, et la recherche 🔍 les trouve toujours.
  *     Pour tous les diagrammes (« all », par défaut) ou pour cette sorte de diagramme seulement (« kinds[sorte] », sinon « all »).
  *     Une section qui n'est pas dans l'ordre gardé (nouvelle, ou d'une autre sorte) reste à sa place de départ. Rien en consultation.
- *  Ce qui est gardé : localStorage « genealogie-diagram-perso-rangement » = {learn, all: {order, hide, fav}, kinds: {sorte: {order, hide, fav}}}
+ *  🖼 « Allure de la liste » (onglet du panneau ✎) : sans cadre (comme avant), un trait fin entre les sections, un cadre autour de chacune,
+ *     des cartes espacées avec ombre ; ⚙️ Réglages avancés (épaisseur 0,5 à 8 px, trait simple, dessiné ou ✏️ à moi, couleur, fond, ombre,
+ *     coins, espaces, ★ à part, section ouverte / sous la souris, couleur par famille, icônes, taille des titres, 🖌 tout régler en détail) ;
+ *     💾 Mes allures (gardées sous un nom) ; ↺ Comme au départ. Même portée que le rangement (pour tous / pour cette sorte). Rien de réglé =
+ *     la liste exactement comme avant. Maquette : docs/design/ranger-liste-cadres.html. Essai : tests/test-ranger-allure.js.
+ *  Ce qui est gardé : localStorage « genealogie-diagram-perso-rangement » = {learn, all: {order, hide, fav, look}, kinds: {sorte: {order, hide, fav, look}}, looks: [{name, look}]}
  *     (Réglages par défaut du site : SITE_DEFAULT_KEYS d'app.js et site_defaults_allowed_keys() d'api.php).
  * Branché sur heritage-diagram-perso.js : pane() appelle ext.diagramPersoTidy.bind (une fois), .paint (après chaque dessin du
  * panneau) et .changed (à chaque réglage). Textes : assets/i18n/src/personnaliser-diagrammes.tsv.
@@ -36,17 +41,48 @@
     const secList = v => [...new Set(idList(v).filter(x => SEC_RE.test(x)))];
     function layOf(v) {
         if (!plain(v)) return null;
-        const x = {order: secList(v.order), hide: secList(v.hide), fav: secList(v.fav)};
-        return x.order.length || x.hide.length || x.fav.length ? x : null;
+        const x = {order: secList(v.order), hide: secList(v.hide), fav: secList(v.fav)}, look = cleanLook(v.look);
+        if (look) x.look = look; // 🖼 l'allure de la liste (plus bas)
+        return x.order.length || x.hide.length || x.fav.length || look ? x : null;
+    }
+    /* ── 🖼 Allure de la liste : {m, bw, bs, bc, bg, sh, br, pd, gap, favx, openx, hovx, famx, sepx, ic, fs, cadre} ; seul ce qui diffère
+     * du départ est gardé (LOOK_DEF) ; rien de gardé = la liste comme avant (aucune classe, aucune variable posée). Liste fermée, nombres bornés,
+     * couleur « #rrggbb » seulement, trait = simple, dessiné (ext.cadres.DRAWN) ou à moi (perso:<id>), cadre = ext.cadres.clean. ── */
+    const LOOK_DEF = {m: 'none', bw: 2, bs: 'solid', bc: '', bg: 'none', sh: 'off', br: 0, pd: 'n', gap: 0, favx: false, openx: true, hovx: true, famx: false, sepx: false, ic: 'n', fs: 100};
+    const LOOK_ENUM = {m: ['none', 'line', 'box', 'card'], bg: ['none', 'soft', 'alt'], sh: ['none', 'off', 'soft'], pd: ['s', 'n', 'a'], ic: ['n', 'g', 'h']};
+    const LOOK_BOOL = ['favx', 'openx', 'hovx', 'famx', 'sepx'];
+    const LOOK_NUM = {bw: [0.5, 8, 0.5], br: [0, 24, 1], gap: [0, 30, 1], fs: [85, 130, 5]};
+    const SIMPLE_BS = ['solid', 'dashed', 'dotted', 'double'];
+    const CAD = () => ext.cadres;
+    const okBs = v => typeof v === 'string' && (SIMPLE_BS.includes(v) || /^perso:[a-z0-9]{1,24}$/.test(v) || !!(CAD()?.isDrawn?.(v)));
+    const numIn = (v, [lo, hi, st]) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi && Math.abs(v / st - Math.round(v / st)) < 1e-9 ? v : null);
+    function cleanLook(v) {
+        if (!plain(v)) return null;
+        const o = {};
+        Object.entries(LOOK_ENUM).forEach(([k, l]) => { if (l.includes(v[k]) && v[k] !== LOOK_DEF[k]) o[k] = v[k]; });
+        LOOK_BOOL.forEach(k => { if (typeof v[k] === 'boolean' && v[k] !== LOOK_DEF[k]) o[k] = v[k]; });
+        Object.entries(LOOK_NUM).forEach(([k, r]) => { const n = numIn(v[k], r); if (n !== null && n !== LOOK_DEF[k]) o[k] = n; });
+        if (okBs(v.bs) && v.bs !== 'solid') o.bs = v.bs;
+        if (typeof v.bc === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.bc)) o.bc = v.bc.toLowerCase();
+        if (plain(v.cadre) && CAD()?.clean) { const c = CAD().clean(v.cadre); delete c.head; if (Object.keys(c).length) o.cadre = c; }
+        return Object.keys(o).length ? o : null;
+    }
+    const fullLook = l => ({...LOOK_DEF, ...(l || {})});
+    /** 💾 Mes allures : [{name, look}] (30 au plus, noms de 60 caractères, sans double) */
+    const cleanName = v => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) : '');
+    function cleanLooks(v) {
+        const out = [], seen = new Set();
+        (Array.isArray(v) ? v : []).slice(0, 30).forEach(x => { if (!plain(x)) return; const name = cleanName(x.name); if (!name || seen.has(name)) return; seen.add(name); out.push({name, look: cleanLook(x.look) || {}}); });
+        return out;
     }
     function prefs() {
         const v = ls.get(KEY, {}), learn = {};
         if (plain(v.learn)) Object.entries(v.learn).slice(0, 100).forEach(([k, l]) => { const p = idList(l).filter(x => /^[A-Za-z0-9_$]+(\.[A-Za-z0-9_$]+)?$/.test(x)).slice(0, 30); if (p.length) learn[k] = p; });
         const kinds = {};
         if (plain(v.kinds)) Object.entries(v.kinds).slice(0, 80).forEach(([k, l]) => { const x = layOf(l); if (KIND_RE.test(k) && x) kinds[k] = x; });
-        return {learn, all: layOf(v.all), kinds};
+        return {learn, all: layOf(v.all), kinds, looks: cleanLooks(v.looks)};
     }
-    const putPrefs = p => { const v = {learn: p.learn || {}}; if (p.all) v.all = p.all; if (p.kinds && Object.keys(p.kinds).length) v.kinds = p.kinds; ls.set(KEY, v); };
+    const putPrefs = p => { const v = {learn: p.learn || {}}; if (p.all) v.all = p.all; if (p.kinds && Object.keys(p.kinds).length) v.kinds = p.kinds; if (p.looks?.length) v.looks = p.looks; ls.set(KEY, v); };
     /** ce que règle chaque section (chemins dans spec.o ; [] : rien à remettre, comme les versions ou l'avant / après) */
     const STYLE_TOP = ['style', 'colors', 'font', 'bg', 'bgColor', 'fg', 'lineW', 'radius', 'scale', 'fontScale', 'grid'];
     const KEYS = {
@@ -111,6 +147,9 @@
         const sum = d.querySelector(':scope > summary'); if (!sum || sum.querySelector('.h-dgp-st')) return;
         const id = idOf(d);
         const st = document.createElement('span'); st.className = 'h-dgp-st'; while (sum.firstChild) st.appendChild(sum.firstChild); sum.appendChild(st);
+        // 🖼 l'icône du titre à part (agrandie ou cachée par l'allure de la liste) ; le texte reste le même
+        const f0 = st.firstChild, m0 = f0 && f0.nodeType === 3 ? /^\s*([^\p{L}\p{N}\s]+)(?=\s)/u.exec(f0.nodeValue) : null;
+        if (m0) { const ic = document.createElement('span'); ic.className = 'h-dgl-ic'; ic.setAttribute('aria-hidden', 'true'); ic.textContent = m0[1]; f0.nodeValue = f0.nodeValue.slice(m0[0].length); st.insertBefore(ic, f0); }
         sum.insertAdjacentHTML('beforeend', `<i class="h-dgp-mod" data-dgp-mod title="${esc(i18n('Changé depuis le départ'))}" aria-label="${esc(i18n('Changé depuis le départ'))}" hidden>●</i>`);
         const body = d.querySelector(':scope > .h-dgp-body');
         if (body && (KEYS[id]?.length || !KEYS[id])) body.insertAdjacentHTML('afterbegin', `<button type="button" class="link-button h-dgp-reset" data-dgp-reset hidden>↺ ${esc(i18n('Remettre cette section'))}</button>`);
@@ -249,7 +288,7 @@
     function saveLayout(kind, scope, draft, present, pf = prefs()) {
         const per = scope === 'kind' && okKind(kind), old = (per ? pf.kinds[kind] || pf.all : pf.all) || {}, here = new Set(present);
         const keep = l => (l || []).filter(x => !here.has(x));
-        const lay = layOf({order: mergeOrder(old.order, draft.order), hide: [...keep(old.hide), ...draft.hide], fav: [...keep(old.fav), ...draft.fav]});
+        const lay = layOf({order: mergeOrder(old.order, draft.order), hide: [...keep(old.hide), ...draft.hide], fav: [...keep(old.fav), ...draft.fav], look: old.look}); // (🖼 l'allure suit le rangement)
         if (per) { if (lay) pf.kinds[kind] = lay; else delete pf.kinds[kind]; } else { pf.all = lay; if (okKind(kind)) delete pf.kinds[kind]; }
         putPrefs(pf); return pf;
     }
@@ -269,6 +308,7 @@
             if (!f) st?.remove();
         });
         box.classList.toggle('is-dgr-showhid', !!el._dgrShowHid && A0.hidden.length > 0);
+        applyLook(box);
     }
     /** le brouillon du rangement, depuis ce qui est gardé : [{id, title, off, fav}] dans l'ordre (★ d'abord, masquées à leur place) */
     function draftList(box) {
@@ -309,22 +349,25 @@
                 + `<button type="button" data-dgr-a="fav" aria-pressed="${x.fav}" aria-label="${esc(i18n('Favori : « {name} » tout en haut', {name: x.title}))}" title="${esc(x.fav ? i18n('Retirer des favoris') : i18n('Mettre en favori'))}">${x.fav ? '★' : '☆'}</button>`
                 + `<button type="button" data-dgr-a="eye" aria-pressed="${x.off}" aria-label="${esc(x.off ? i18n('Réafficher « {name} »', {name: x.title}) : i18n('Masquer « {name} »', {name: x.title}))}" title="${esc(x.off ? i18n('Réafficher') : i18n('Masquer'))}">${x.off ? '🚫' : '👁'}</button></span></li>`;
         };
-        const nh = L.filter(x => x.off).length;
-        w.innerHTML = `<p class="ui-hint h-dgr-help">${esc(i18n('Glisse avec ⠿ ou utilise ↑ ↓. 👁 masque une section. ★ la met tout en haut.'))}</p>`
+        const nh = L.filter(x => x.off).length, look = E.tab === 'look';
+        box.classList.toggle('is-dgl-live', look); // 🖼 les vraies sections restent visibles sous le panneau : l'aperçu en direct
+        w.innerHTML = `<div class="h-dgr-tabs" role="group" aria-label="${esc(i18n('Ranger la liste'))}"><button type="button" data-dgr-tab="order" aria-pressed="${!look}">↕ ${esc(i18n('Ordre des sections'))}</button><button type="button" data-dgr-tab="look" aria-pressed="${look}">🖼 ${esc(i18n('Allure de la liste'))}</button></div>`
+            + (look ? '' : `<p class="ui-hint h-dgr-help">${esc(i18n('Glisse avec ⠿ ou utilise ↑ ↓. 👁 masque une section. ★ la met tout en haut.'))}</p>`)
             + (per ? `<fieldset class="h-dgr-scope"><legend>${esc(i18n('Ce rangement vaut'))}</legend>`
                 + `<label><input type="radio" name="${nm}" value="all" data-dgr-scope${E.scope === 'all' ? ' checked' : ''}> ${esc(i18n('Pour tous les diagrammes'))}</label>`
                 + `<p class="h-dgr-pc"><b>✓</b> ${esc(i18n('un seul rangement, partout'))} · <i>✗</i> ${esc(i18n('une section utile pour une sorte reste là pour les autres'))}</p>`
                 + `<label><input type="radio" name="${nm}" value="kind" data-dgr-scope${E.scope === 'kind' ? ' checked' : ''}> ${esc(i18n('Pour cette sorte de diagramme seulement'))}</label>`
                 + `<p class="h-dgr-pc"><b>✓</b> ${esc(i18n('sur mesure'))} · <i>✗</i> ${esc(i18n('à refaire pour chaque sorte'))}</p></fieldset>` : '')
-            + `<ol class="h-dgr-list" data-dgr-list data-dnd-off data-ord-off>${L.map(row).join('')}</ol>`
-            + `<div class="h-dgr-acts"><button type="button" class="button small" data-dgr-ok>✓ ${esc(i18n('Terminé', {ctx: 'bouton'}))}</button><button type="button" class="button small secondary" data-dgr-reset>↺ ${esc(i18n('Ordre de départ'))}</button>`
-            + `<button type="button" class="button small secondary" data-dgr-all${nh ? '' : ' disabled'}>👁 ${esc(i18n('Tout réafficher'))}</button></div>`
+            + (look ? lookHtml(el, box, E) : `<ol class="h-dgr-list" data-dgr-list data-dnd-off data-ord-off>${L.map(row).join('')}</ol>`)
+            + `<div class="h-dgr-acts"><button type="button" class="button small" data-dgr-ok>✓ ${esc(i18n('Terminé', {ctx: 'bouton'}))}</button>${look ? '' : `<button type="button" class="button small secondary" data-dgr-reset>↺ ${esc(i18n('Ordre de départ'))}</button>`
+            + `<button type="button" class="button small secondary" data-dgr-all${nh ? '' : ' disabled'}>👁 ${esc(i18n('Tout réafficher'))}</button>`}</div>`
             + '<p class="h-dgr-say" data-dgr-say role="status" aria-live="polite"></p>';
+        if (look) { applyLook(box); mountLook(el, w, box); } // (un trait à moi effacé entre-temps : redessiné en trait plein)
         if (focus) { const li = w.querySelector(`[data-dgr-id="${CSS.escape(focus.id)}"]`); const b = li?.querySelector(focus.sel); (b && !b.disabled ? b : li?.querySelector('[data-dgr-grip]'))?.focus({preventScroll: true}); }
     }
     function endEdit(el) {
         const box = el.querySelector('[data-dgp]'), E = el._dgrEdit; if (!box || !E) return;
-        el._dgrEdit = null; box.classList.remove('is-dgr-edit'); box.querySelector(':scope > [data-dgr]')?.remove();
+        el._dgrEdit = null; box.classList.remove('is-dgr-edit', 'is-dgl-live'); box.querySelector(':scope > [data-dgr]')?.remove(); try { CAD()?.close?.(); } catch (_) {}
         const go = box.querySelector('[data-dgr-go]'); if (go) { go.setAttribute('aria-expanded', 'false'); go.focus({preventScroll: true}); }
         const kind = box._dgrKind, before = E.before, after = snapLay(kind);
         if (JSON.stringify(before) === JSON.stringify(after)) return;
@@ -384,6 +427,216 @@
         root.addEventListener('pointermove', move, true); root.addEventListener('pointerup', up, true); root.addEventListener('pointercancel', up, true);
     }
 
+    /* ═════════ 🖼 Allure de la liste : trait, cadre ou cartes autour des sections (pour tous, ou pour cette sorte comme le rangement) ═════════
+     * Posé sur la liste (.h-dgp) par des attributs data-dgl… et des variables CSS --dgl-… (heritage-diagram-perso.css) ; jamais de CSS écrit
+     * par l'utilisateur. Les traits dessinés et ✏️ Mes traits viennent de heritage-cadres.js (drawnCss) ; « 🖌 Tout régler en détail… »
+     * ouvre le panneau 🖌 Cadres (ext.cadres.editor) et son style est posé par-dessus sur chaque section (ext.cadres.apply). */
+    /** une couleur par famille de sections : a style et couleurs, b textes et annotations, c nombres et axes, d carte, e temps et outils */
+    const FAM = {style: 'a', 'x:pp-colors': 'a', 'x:p2-grad': 'a', 'x:p2-image': 'a', 'x:p2-fonts': 'a', 'x:pp-fx': 'a', 'x:p3-bg': 'a', 'x:motifs': 'a',
+        notes: 'b', 'x:dgtx': 'b', 'x:pp-legend': 'b', 'x:pp-sig': 'b', 'x:pp-lang': 'b', 'x:pp-a11y': 'b', 'x:p3-title': 'b', 'x:bulle': 'b', 'x:dgd-format': 'b',
+        refs: 'c', facet: 'c', 'x:pp-num': 'c', 'x:p2-values': 'c', 'x:p2-axes': 'c', 'x:p2-bars': 'c', 'x:p3-unit': 'c', 'x:p3-cats': 'c', 'x:p3-shapes': 'c',
+        'x:pp-map': 'd', 'x:fond-carte': 'd', 'x:projection': 'd', 'x:calques': 'd', 'x:zooms-iles': 'd', 'x:p3-smooth': 'd', 'x:p3-people': 'd',
+        time: 'e', 'x:p3-time': 'e', 'x:p3-print': 'e', 'x:p3-link': 'e', 'x:p2-versions': 'e', 'x:p3-cmp': 'e'};
+    const FAM_NAMES = [['a', 'Style et couleurs'], ['b', 'Textes et annotations'], ['c', 'Nombres et axes'], ['d', 'Carte'], ['e', 'Temps et outils']];
+    const famOf = id => FAM[id] || (/carte|map|proj|calque|fond|zoom/.test(id) ? 'd' : '');
+    const lookFor = (kind, pf = prefs()) => { const k = okKind(kind) && pf.kinds[kind]; return (k ? k.look : pf.all?.look) || null; };
+    /** l'allure posée pour tous (« all ») ou pour la sorte ; null = comme au départ */
+    function setLook(kind, scope, look, pf = prefs()) {
+        const per = scope === 'kind' && okKind(kind), c = cleanLook(look);
+        const cur = clone((per ? pf.kinds[kind] || pf.all : pf.all) || {order: [], hide: [], fav: []});
+        if (c) cur.look = c; else delete cur.look;
+        const lay = layOf(cur);
+        if (per) { if (lay) pf.kinds[kind] = lay; else delete pf.kinds[kind]; } else pf.all = lay;
+        putPrefs(pf); return pf;
+    }
+    const DGL_ATTR = ['data-dgl', 'data-dgl-bg', 'data-dgl-sh', 'data-dgl-pd', 'data-dgl-ic', 'data-dgl-g0'];
+    const DGL_VARS = ['--dgl-bw', '--dgl-bwr', '--dgl-bs', '--dgl-bc', '--dgl-br', '--dgl-gap', '--dgl-fs', '--dgl-bi'];
+    const DGL_CLS = ['is-dgl-favx', 'is-dgl-openx', 'is-dgl-hovx', 'is-dgl-famx', 'is-dgl-drawn'];
+    /** le trait dessiné (ou à moi) en border-image, de la couleur choisie ('' : pas dessiné, ou un trait à moi effacé depuis) */
+    function drawnOf(L) {
+        const C = CAD(); if (!C?.drawnCss || SIMPLE_BS.includes(L.bs) || !C.isDrawn?.(L.bs)) return '';
+        if (/^perso:/.test(L.bs) && !C.traits?.get?.(L.bs)) return '';
+        try { return C.drawnCss(L.bs, L.bc || C.liveColor('encre')) || ''; } catch (_) { return ''; }
+    }
+    function applyLook(box) {
+        if (!box?.classList) return;
+        const raw = lookFor(box._dgrKind), secs = allSecs(box);
+        box.querySelectorAll(':scope > .h-dgl-sep').forEach(x => x.remove());
+        secs.forEach(d => { const f = raw && fullLook(raw).famx ? famOf(idOf(d)) : ''; if (f) d.setAttribute('data-dgl-f', f); else d.removeAttribute('data-dgl-f'); });
+        const cad = raw?.cadre || null;
+        secs.forEach(d => { if (cad) { CAD()?.apply?.(d, cad); d._dglCadre = true; } else if (d._dglCadre) { CAD()?.apply?.(d, null); d._dglCadre = false; } });
+        if (!raw) { DGL_ATTR.forEach(a => box.removeAttribute(a)); DGL_VARS.forEach(v => box.style.removeProperty(v)); box.classList.remove(...DGL_CLS); return; }
+        const L = fullLook(raw), bi = L.m !== 'none' ? drawnOf(L) : '';
+        box.setAttribute('data-dgl', L.m); box.setAttribute('data-dgl-bg', L.bg); box.setAttribute('data-dgl-sh', L.sh); box.setAttribute('data-dgl-pd', L.pd); box.setAttribute('data-dgl-ic', L.ic);
+        if (L.gap) box.removeAttribute('data-dgl-g0'); else box.setAttribute('data-dgl-g0', '');
+        const S = (k, v) => box.style.setProperty(k, v);
+        S('--dgl-bw', (bi ? Math.max(6, L.bw * 3) : L.bw) + 'px'); S('--dgl-bwr', L.bw + 'px'); S('--dgl-bs', bi ? 'solid' : SIMPLE_BS.includes(L.bs) ? L.bs : 'solid');
+        S('--dgl-bc', L.bc || 'var(--ink, #111)'); S('--dgl-br', L.br + 'px'); S('--dgl-gap', L.gap + 'px'); S('--dgl-fs', String(L.fs / 100));
+        if (bi) S('--dgl-bi', bi); else box.style.removeProperty('--dgl-bi');
+        box.classList.toggle('is-dgl-drawn', !!bi);
+        LOOK_BOOL.filter(k => k !== 'sepx').forEach(k => box.classList.toggle('is-dgl-' + k, !!L[k]));
+        if (L.sepx) { // ★ un trait entre les favoris et le reste : un vrai filet posé après le dernier favori (visible quel que soit le trait des sections)
+            const shown = secs.filter(d => !d.classList.contains('is-dgr-off')), favs = shown.filter(d => d.classList.contains('is-dgr-fav'));
+            if (favs.length && favs.length < shown.length) { const hr = document.createElement('hr'); hr.className = 'h-dgl-sep'; hr.setAttribute('aria-hidden', 'true'); favs[favs.length - 1].after(hr); }
+        }
+    }
+    const fmtN = v => String(v).replace('.', ',');
+    function lookHtml(el, box, E) {
+        const raw = lookFor(box._dgrKind), L = fullLook(raw), uid = el._dgrUid || 'x', t = s => esc(i18n(s));
+        const pc = (ok, ko) => `<span class="h-dgl-pc"><b>✓</b> ${t(ok)} · <i>✗</i> ${t(ko)}</span>`;
+        const MODES = [['none', 'Sans cadre', 'comme avant', 'léger, rien ne change', 'les sections se distinguent moins'],
+            ['line', 'Un trait fin entre les sections', '', 'discret et lisible', 'moins marqué qu’un cadre'],
+            ['box', 'Un cadre autour de chaque section', '', 'chaque section bien à part', 'plus chargé'],
+            ['card', 'Des cartes espacées avec ombre', '', 'comme les cartes de l’app', 'la liste est plus longue']];
+        const radio = ([v, title, extra, ok, ko]) => `<label class="h-dgl-opt"><input type="radio" name="dgl-m-${uid}" value="${v}" data-dgl="m"${L.m === v ? ' checked' : ''}><span><b>${t(title)}</b>${extra ? ` (${t(extra)})` : ''}${pc(ok, ko)}</span></label>`;
+        const check = (k, title, ok, ko) => `<label class="h-dgl-opt"><input type="checkbox" data-dgl="${k}"${L[k] ? ' checked' : ''}><span>${t(title)}${pc(ok, ko)}</span></label>`;
+        const sel = (k, lab, items) => `<label class="h-dgl-f"><span class="h-dgl-lab">${t(lab)}</span><select data-dgl="${k}">${items.map(([v, l]) => `<option value="${v}"${String(L[k]) === v ? ' selected' : ''}>${t(l)}</option>`).join('')}</select></label>`;
+        const rng = (k, lab, unit) => { const [lo, hi, st] = LOOK_NUM[k]; return `<div class="h-dgl-f"><span class="h-dgl-lab">${t(lab)} : <output data-dgl-out="${k}">${fmtN(L[k])} ${unit}</output></span><input type="range" min="${lo}" max="${hi}" step="${st}" value="${L[k]}" data-dgl="${k}" aria-label="${t(lab)}"></div>`; };
+        const C = CAD(), D = C?.DRAWN || [], mine = (() => { try { return C?.traits?.read?.() || []; } catch (_) { return []; } })();
+        const opt = (v, l, raw2) => `<option value="${esc(v)}"${L.bs === v ? ' selected' : ''}>${raw2 ? esc(l) : t(l)}</option>`;
+        const bsSel = `<label class="h-dgl-f"><span class="h-dgl-lab">${t('Style du trait')}</span><select data-dgl="bs">`
+            + `<optgroup label="${t('Simples')}">${[['solid', 'Plein'], ['dashed', 'Tirets'], ['dotted', 'Pointillés'], ['double', 'Double']].map(([v, l]) => opt(v, l)).join('')}</optgroup>`
+            + (D.length ? `<optgroup label="${t('Dessinés')}">${D.map(d => opt(d.k, d.label)).join('')}</optgroup>` : '')
+            + `<optgroup label="✏️ ${t('Mes traits')}">${mine.length ? mine.map(x => opt('perso:' + x.id, x.nom, true)).join('') : `<option value="" disabled>${t('(aucun pour l’instant)')}</option>`}</optgroup></select></label>`;
+        const chips = [['1', 'Fin'], ['2', 'Normal'], ['4', 'Épais'], ['6', 'Très épais']].map(([v, l]) => `<button type="button" data-dgl-set="bw" data-v="${v}" aria-pressed="${String(L.bw) === v}">${t(l)}</button>`).join('');
+        const looks = prefs().looks, pi = looks.findIndex(x => x.name === E.preset), N = E.naming;
+        const mineHtml = N
+            ? `<div class="h-dgl-row"><input type="text" maxlength="60" data-dgl-name value="${esc(N.v)}" aria-label="${t('Nom de l’allure')}"><button type="button" class="button small" data-dgl-nameok>✓ ${t(N.i >= 0 ? 'Renommer' : 'Garder')}</button><button type="button" class="button small secondary" data-dgl-nameno>${t('Annuler')}</button></div>`
+            : `<div class="h-dgl-row"><select data-dgl-preset aria-label="${t('Mes allures')}"><option value="">${t('— Choisir une allure gardée —')}</option>${looks.map((x, i) => `<option value="${i}"${i === pi ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`
+                + `<button type="button" class="button small secondary" data-dgl-save>💾 ${t('Garder cette allure')}</button>`
+                + (pi >= 0 ? `<button type="button" class="button small secondary" data-dgl-ren>✎ ${t('Renommer')}</button><button type="button" class="button small secondary" data-dgl-del>🗑 ${t('Supprimer')}</button>` : '') + '</div>';
+        return `<section class="h-dgl" data-dgl-panel aria-label="${t('Allure de la liste')}">`
+            + `<p class="ui-hint h-dgl-help">${t('Les sections sous ce cadre changent tout de suite : regarde-les.')}</p>`
+            + `<fieldset class="h-dgl-modes"><legend>${t('Autour de chaque section')}</legend>${MODES.map(radio).join('')}</fieldset>`
+            + `<details class="h-dgl-adv" data-dgl-adv${E.adv ? ' open' : ''}><summary>⚙️ ${t('Réglages avancés')}</summary><div class="h-dgl-advb">`
+            + rng('bw', 'Épaisseur du trait', 'px') + `<div class="h-dgl-chips" role="group" aria-label="${t('Épaisseur du trait')}">${chips}</div>`
+            + bsSel + `<div class="h-dgl-row"><button type="button" class="button small secondary" data-dgl-trait>✏️ ${t('Créer mon trait…')}</button></div>`
+            + `<p class="ui-hint">${t('L’éditeur des traits : dessiner à la grille, partir d’un trait existant ou d’une forme. Ton trait sert ensuite partout où il y a un cadre.')}</p>`
+            + `<div class="h-dgl-f"><span class="h-dgl-lab">${t('Couleur du trait')}</span><span class="h-dgl-col" data-dgl-color></span><small class="ui-hint">${t('Vide : la couleur du thème.')}</small></div>`
+            + sel('bg', 'Fond des sections', [['none', 'Aucun'], ['soft', 'Léger'], ['alt', 'Une section sur deux']])
+            + sel('sh', 'Ombre des cartes', [['none', 'Aucune'], ['off', 'Décalée bleue (comme l’app)'], ['soft', 'Douce']])
+            + rng('br', 'Coins', 'px')
+            + sel('pd', 'Espace dans chaque section', [['s', 'Serré'], ['n', 'Normal'], ['a', 'Aéré']])
+            + rng('gap', 'Espace entre les sections', 'px')
+            + check('favx', 'Les ★ favoris avec un cadre à part (couleur d’accent)', 'on les voit tout de suite', 'une couleur de plus')
+            + check('sepx', 'Un trait entre les ★ favoris et le reste', 'les favoris à part', 'un trait de plus')
+            + check('openx', 'La section ouverte mise en valeur', 'on sait où on est', 'un fond de plus')
+            + check('hovx', 'La section sous la souris mise en valeur', 'on vise mieux', 'ça bouge un peu')
+            + check('famx', 'Une couleur par famille de sections (style, textes, carte…)', 'on s’y retrouve d’un coup d’œil', 'plus coloré')
+            + `<p class="h-dgl-fams" data-dgl-fams${L.famx ? '' : ' hidden'}>${FAM_NAMES.map(([k, l]) => `<span><i class="h-dgl-fam-${k}"></i>${t(l)}</span>`).join('')}</p>`
+            + sel('ic', 'Icônes des sections', [['n', 'Normales'], ['g', 'Grandes'], ['h', 'Cachées']])
+            + rng('fs', 'Taille des titres', '%')
+            + `<div class="h-dgl-row"><button type="button" class="button small secondary" data-dgl-detail>🖌 ${t('Tout régler en détail…')}</button>${L.cadre ? `<button type="button" class="button small secondary" data-dgl-nodetail>✕ ${t('Retirer le réglage en détail')}</button>` : ''}</div>`
+            + `<p class="ui-hint">${t('Ouvre l’éditeur 🖌 Cadres : chaque côté ou chaque coin à part, jusqu’à 3 ombres sur mesure, traits dessinés. Posé par-dessus l’allure choisie.')}</p>`
+            + '</div></details>'
+            + `<div class="h-dgl-mine"><span class="h-dgl-lab">💾 ${t('Mes allures')}</span>${mineHtml}${pc('on passe d’une allure à l’autre en un clic', 'une petite liste de plus')}</div>`
+            + `<div class="h-dgl-row"><button type="button" class="button small secondary" data-dgl-reset${raw ? '' : ' disabled'}>↺ ${t('Comme au départ')}</button></div></section>`;
+    }
+    /** après le dessin du panneau : la couleur (UI.colorField), le focus */
+    function mountLook(el, w, box) {
+        const slot = w.querySelector('[data-dgl-color]'), U = root.LCNDA_UI, L = fullLook(lookFor(box._dgrKind));
+        if (slot && U?.colorField) { const f = U.colorField({value: L.bc || '', allowNone: true}); f.input.setAttribute('data-dgl', 'bc'); f.setAttribute('aria-label', i18n('Couleur du trait')); slot.appendChild(f); }
+        const E = el._dgrEdit;
+        if (E?.naming) { const i = w.querySelector('[data-dgl-name]'); i?.focus({preventScroll: true}); try { i?.select(); } catch (_) {} }
+        else if (E?.lookFocus) { w.querySelector(E.lookFocus)?.focus({preventScroll: true}); }
+        if (E) E.lookFocus = '';
+    }
+    /** après un changement sans redessin : les nombres affichés, les curseurs, les puces, ↺ */
+    function syncLook(el) {
+        const box = el.querySelector('[data-dgp]'), w = box?.querySelector(':scope > [data-dgr] [data-dgl-panel]'); if (!w) return;
+        const raw = lookFor(box._dgrKind), L = fullLook(raw);
+        Object.keys(LOOK_NUM).forEach(k => { const o = w.querySelector(`[data-dgl-out="${k}"]`); if (o) o.textContent = `${fmtN(L[k])} ${k === 'fs' ? '%' : 'px'}`; const r = w.querySelector(`input[type=range][data-dgl="${k}"]`); if (r && Number(r.value) !== L[k]) r.value = String(L[k]); });
+        w.querySelectorAll('[data-dgl-set="bw"]').forEach(b => b.setAttribute('aria-pressed', String(String(L.bw) === b.dataset.v)));
+        const fams = w.querySelector('[data-dgl-fams]'); if (fams) fams.hidden = !L.famx;
+        const rs = w.querySelector('[data-dgl-reset]'); if (rs) rs.disabled = !raw;
+    }
+    function patchLook(el, patch, redraw = false) {
+        const box = el.querySelector('[data-dgp]'), E = el._dgrEdit; if (!box || !E || readOnly()) return;
+        setLook(box._dgrKind, E.scope, {...fullLook(lookFor(box._dgrKind)), ...patch});
+        applyLook(box);
+        if (redraw) drawEdit(el); else syncLook(el);
+    }
+    function lookInput(el, t) {
+        const k = t.dataset.dgl; if (!(k in LOOK_DEF)) return;
+        let v = t.type === 'checkbox' ? t.checked : t.value;
+        if (t.type === 'range' || k in LOOK_NUM) v = Number(v);
+        if (k === 'bc') v = /^#[0-9a-f]{6}$/i.test(String(v)) ? String(v).toLowerCase() : '';
+        patchLook(el, {[k]: v});
+        if (k === 'famx') say(el, v ? i18n('Une couleur par famille de sections.') : i18n('Sans couleur par famille.'));
+    }
+    /** ↶ Annuler : l'état gardé (all, sorte) et la liste des allures remis tels quels */
+    const lookSnap = kind => ({...snapLay(kind), looks: clone(prefs().looks)});
+    function lookPut(el, kind, v) {
+        putSnap(kind, v); const pf = prefs(); pf.looks = cleanLooks(v.looks); putPrefs(pf);
+        const b = el.querySelector('[data-dgp]'); if (!b) return;
+        arrangeBox(el, b);
+        if (el._dgrEdit) { el._dgrEdit.scope = scopeFor(kind); el._dgrEdit.naming = null; drawEdit(el); }
+    }
+    function lookUndo(el, msg, fn) {
+        const box = el.querySelector('[data-dgp]'), E = el._dgrEdit; if (!box || !E || readOnly()) return;
+        const kind = box._dgrKind, before = lookSnap(kind);
+        if (fn() === false) return;
+        const after = lookSnap(kind);
+        arrangeBox(el, box); drawEdit(el); say(el, msg);
+        A()?.undoToast?.(msg, {undo: () => lookPut(el, kind, before), redo: () => lookPut(el, kind, after)});
+    }
+    function lookClick(el, b) {
+        const box = el.querySelector('[data-dgp]'), E = el._dgrEdit; if (!box || !E) return;
+        const kind = box._dgrKind;
+        if (b.dataset.dglSet === 'bw') return patchLook(el, {bw: Number(b.dataset.v)});
+        if (b.hasAttribute('data-dgl-trait')) {
+            const L = fullLook(lookFor(kind));
+            ext.cadresTraits?.open?.({color: L.bc || CAD()?.liveColor?.('encre') || '#111111', from: SIMPLE_BS.includes(L.bs) ? '' : L.bs,
+                onUse: id => { if (el._dgrEdit) { el._dgrEdit.lookFocus = '[data-dgl="bs"]'; patchLook(el, {bs: 'perso:' + id}, true); } },
+                onClose: () => { if (el._dgrEdit && el._dgrEdit.tab === 'look') { el._dgrEdit.lookFocus = '[data-dgl-trait]'; drawEdit(el); } }});
+            return;
+        }
+        if (b.hasAttribute('data-dgl-detail')) {
+            const C = CAD(); if (!C?.editor) return;
+            const L = fullLook(lookFor(kind));
+            C.editor(b, L.cadre || {}, st => patchLook(el, {cadre: st}), {title: i18n('Cadre de chaque section'), head: false, preview: () => allSecs(el.querySelector('[data-dgp]') || box),
+                onClose: () => { const bx = el.querySelector('[data-dgp]'); if (bx) applyLook(bx); if (el._dgrEdit?.tab === 'look') { el._dgrEdit.lookFocus = '[data-dgl-detail]'; drawEdit(el); } }});
+            return;
+        }
+        if (b.hasAttribute('data-dgl-nodetail')) return lookUndo(el, i18n('Réglage en détail retiré.'), () => { setLook(kind, E.scope, {...fullLook(lookFor(kind)), cadre: undefined}); E.lookFocus = '[data-dgl-detail]'; });
+        if (b.hasAttribute('data-dgl-reset')) return lookUndo(el, i18n('Allure de la liste remise comme au départ.'), () => { if (!lookFor(kind)) return false; setLook(kind, E.scope, null); E.preset = ''; E.lookFocus = '[data-dgl="m"]:checked'; });
+        if (b.hasAttribute('data-dgl-save')) { const names = prefs().looks.map(x => x.name), base = i18n('Mon allure'); E.naming = {i: -1, v: names.includes(base) && root.LCNDA_UI?.freeName ? root.LCNDA_UI.freeName(base, names) : base}; return drawEdit(el); }
+        if (b.hasAttribute('data-dgl-ren')) { const i = prefs().looks.findIndex(x => x.name === E.preset); if (i < 0) return; E.naming = {i, v: E.preset}; return drawEdit(el); }
+        if (b.hasAttribute('data-dgl-nameno')) { E.naming = null; E.lookFocus = '[data-dgl-save]'; return drawEdit(el); }
+        if (b.hasAttribute('data-dgl-nameok')) return nameOk(el);
+        if (b.hasAttribute('data-dgl-del')) {
+            const name = E.preset;
+            return lookUndo(el, i18n('Allure « {name} » supprimée.', {name}), () => { const pf = prefs(), i = pf.looks.findIndex(x => x.name === name); if (i < 0) return false; pf.looks.splice(i, 1); putPrefs(pf); E.preset = ''; E.lookFocus = '[data-dgl-preset]'; });
+        }
+    }
+    function nameOk(el) {
+        const E = el._dgrEdit, N = E?.naming, box = el.querySelector('[data-dgp]'); if (!N || !box) return;
+        const name = cleanName(el.querySelector('[data-dgl-name]')?.value);
+        if (!name) { say(el, i18n('Donne un nom à cette allure.')); el.querySelector('[data-dgl-name]')?.focus(); return; }
+        E.naming = null; E.lookFocus = '[data-dgl-preset]';
+        if (N.i >= 0) {
+            const old = prefs().looks[N.i]?.name; if (!old) return drawEdit(el);
+            return lookUndo(el, i18n('Allure « {old} » renommée « {name} ».', {old, name}), () => { const pf = prefs(), x = pf.looks.find(y => y.name === old); if (!x) return false; pf.looks = pf.looks.filter(y => y === x || y.name !== name); x.name = name; putPrefs(pf); E.preset = name; });
+        }
+        lookUndo(el, i18n('Allure « {name} » gardée.', {name}), () => {
+            const pf = prefs(), look = lookFor(box._dgrKind, pf) || {}, i = pf.looks.findIndex(y => y.name === name);
+            if (i >= 0) pf.looks[i].look = clone(look); else if (pf.looks.length < 30) pf.looks.push({name, look: clone(look)}); else { say(el, i18n('30 allures au plus : supprime-en une d’abord.')); return false; }
+            putPrefs(pf); E.preset = name;
+        });
+    }
+    function pickPreset(el, v) {
+        const E = el._dgrEdit, box = el.querySelector('[data-dgp]'); if (!E || !box || v === '') return;
+        const x = prefs().looks[Number(v)]; if (!x) return;
+        E.lookFocus = '[data-dgl-preset]';
+        lookUndo(el, i18n('Allure « {name} » posée.', {name: x.name}), () => { setLook(box._dgrKind, E.scope, x.look); E.preset = x.name; });
+    }
+    // un trait dessiné suit le thème (clair, sombre) : redessiné quand il change
+    try {
+        if (typeof document !== 'undefined' && document.documentElement?.nodeType === 1 && typeof MutationObserver === 'function') {
+            let tq = 0; new MutationObserver(() => { clearTimeout(tq); tq = setTimeout(() => document.querySelectorAll('.h-dgp.is-dgl-drawn').forEach(applyLook), 80); }).observe(document.documentElement, {attributes: true, attributeFilter: ['class', 'data-theme', 'data-design']});
+        }
+    } catch (_) {}
+
     /* ═════════ Les écouteurs (une fois par panneau) ═════════ */
     function bind(el, api, sig) {
         el._dgpTidyApi = api; // le diagramme du panneau (essais : tests/test-personnaliser-diagrammes.js)
@@ -392,6 +645,12 @@
         // ✎ ranger : ⠿ puis ↑ ↓ au clavier ; Échap = « ✓ Terminé »
         el.addEventListener('keydown', e => {
             if (!el._dgrEdit || !e.target.closest?.('[data-dgr]')) return;
+            if (e.target.matches('[data-dgl-name]') && (e.key === 'Enter' || e.key === 'Escape')) { // 💾 le nom d'une allure : Entrée garde, Échap renonce
+                e.preventDefault(); e.stopPropagation();
+                if (e.key === 'Enter') return nameOk(el);
+                el._dgrEdit.naming = null; el._dgrEdit.lookFocus = '[data-dgl-save]'; return drawEdit(el);
+            }
+            if (e.key === 'Escape' && e.target.closest('.ui-color, .ui-pop')) return; // (la fenêtre des couleurs se ferme d'abord)
             if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return endEdit(el); }
             if (!e.target.matches('[data-dgr-grip]') || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.altKey || e.ctrlKey || e.metaKey) return;
             e.preventDefault(); e.stopPropagation();
@@ -400,7 +659,15 @@
             saveDraft(el); drawEdit(el, {id, sel: '[data-dgr-grip]'}); say(el, i18n('« {name} » : place {i} sur {n}', {name: x.title, i: el._dgrEdit.L.indexOf(x) + 1, n: el._dgrEdit.L.length}));
         }, {capture: true, signal: sig.signal});
         el.addEventListener('pointerdown', e => { const g = e.target.closest?.('[data-dgr-grip]'); if (g && el.contains(g)) dragStart(el, g, e); }, sig);
-        el.addEventListener('change', e => { if (e.target.matches?.('[data-dgr-scope]')) setScope(el, e.target.value); }, sig);
+        el.addEventListener('change', e => {
+            const t = e.target; if (!t.matches || !el._dgrEdit || readOnly()) return;
+            if (t.matches('[data-dgr-scope]')) return setScope(el, t.value);
+            if (t.matches('[data-dgl-preset]')) return pickPreset(el, t.value);
+            if (t.matches('[data-dgl]') && t.closest('[data-dgr]') && t.type !== 'range') lookInput(el, t); // 🖼 choix, cases, listes (et la couleur, au « OK »)
+        }, sig);
+        // 🖼 curseurs et couleur : l'aperçu suit pendant qu'on règle
+        el.addEventListener('input', e => { const t = e.target; if (el._dgrEdit && !readOnly() && t.matches?.('[data-dgl]') && t.closest('[data-dgr]') && (t.type === 'range' || t.type === 'hidden')) lookInput(el, t); }, sig);
+        el.addEventListener('toggle', e => { if (el._dgrEdit && e.target.matches?.('[data-dgl-adv]')) el._dgrEdit.adv = e.target.open; }, {capture: true, signal: sig.signal});
         el.addEventListener('focusin', e => { el._dgpQFocus = !!e.target.matches?.('[data-dgp-q]'); }, sig);
         // ce qu'on règle dans une section : noté avant, comparé à chaque changement (seulement pour les sections pas dans KEYS)
         const note = e => { const d = e.target.closest?.(SECSEL); if (!d || !el.contains(d) || e.target.closest('[data-dgp-reset]')) return; const id = idOf(d); if (KEYS[id]) return;
@@ -419,10 +686,13 @@
             if (b.hasAttribute('data-dgr-go')) return startEdit(el);
             if (b.hasAttribute('data-dgr-ok')) return endEdit(el);
             if (b.hasAttribute('data-dgr-reset')) return resetOrder(el);
+            if (b.dataset.dgrTab && el._dgrEdit) { el._dgrEdit.tab = b.dataset.dgrTab === 'look' ? 'look' : 'order'; el._dgrEdit.naming = null; drawEdit(el); el.querySelector(`[data-dgr-tab="${el._dgrEdit.tab}"]`)?.focus({preventScroll: true}); return; }
+            if (el._dgrEdit && b.closest('[data-dgl-panel]')) return lookClick(el, b);
             if (b.hasAttribute('data-dgr-all') && el._dgrEdit) { el._dgrEdit.L.forEach(x => { x.off = false; }); saveDraft(el); drawEdit(el); say(el, i18n('Tout est réaffiché.')); el.querySelector('[data-dgr-ok]')?.focus({preventScroll: true}); return; }
             if (b.dataset.dgrA) return act(el, b);
         }, {capture: true, signal: sig.signal});
     }
 
-    ext.diagramPersoTidy = {bind, paint, changed: (el, api) => { learn(el, api); refresh(el, api); }, search, keysFor, changedSec, copyStyle, diff, prefs, KEY, KEYS, arrange, mergeOrder, saveLayout, layoutFor, scopeFor};
+    ext.diagramPersoTidy = {bind, paint, changed: (el, api) => { learn(el, api); refresh(el, api); }, search, keysFor, changedSec, copyStyle, diff, prefs, KEY, KEYS, arrange, mergeOrder, saveLayout, layoutFor, scopeFor,
+        look: {DEF: LOOK_DEF, clean: cleanLook, cleanList: cleanLooks, full: fullLook, of: lookFor, set: setLook, apply: applyLook, FAM, famOf}};
 })();

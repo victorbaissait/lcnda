@@ -185,7 +185,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding: 'utf8', e
         });
         await t('Réglages → Apparence : choisir la langue (tout en haut), K2 « ↶ Annuler » remet le français à l’identique', async () => {
             const page = await open();
-            await go(page, 'maint', 'look_theme'); await page.waitForTimeout(1200);
+            await page.evaluate(() => { window.LCNDA_APP.state.regATab = {...(window.LCNDA_APP.state.regATab || {}), look_theme: 'Langue'}; }); /* la langue : son onglet */ await go(page, 'maint', 'look_theme'); await page.waitForTimeout(1200);
             const frBefore = await page.evaluate(() => ({nav: document.querySelector('.main-nav').innerText, side: document.querySelector('#sidebar-content').innerText, head: document.querySelector('#workspace .page-header').innerText}));
             const first = await page.evaluate(() => { const g = document.querySelector('#workspace .design-primary-grid'); const l = g && [...g.children].find(c => c.offsetParent); return l ? l.hasAttribute('data-lc-lang-field') : false; });
             assert.ok(first, 'la langue est le premier réglage du premier cadre');
@@ -225,7 +225,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding: 'utf8', e
             assert.equal(await page.$('#lc-i18n-banner'), null, '× referme le bandeau');
             await page.reload({waitUntil: 'load'}); await page.waitForTimeout(1300);
             assert.equal(await page.$('#lc-i18n-banner'), null, 'reste fermé');
-            await go(page, 'maint', 'look_theme'); await page.waitForTimeout(1200);
+            await page.evaluate(() => { window.LCNDA_APP.state.regATab = {...(window.LCNDA_APP.state.regATab || {}), look_theme: 'Langue'}; }); /* la langue : son onglet */ await go(page, 'maint', 'look_theme'); await page.waitForTimeout(1200);
             await page.click('[data-lc-lang-banner]'); await page.waitForTimeout(200);
             assert.ok(await page.$('#lc-i18n-banner'), '« Remontrer le bandeau »');
             const r2 = await page.evaluate(async () => { try { await window.LCNDA_APP.api('action_qui_n_existe_pas'); return ''; } catch (e) { return e.message; } });

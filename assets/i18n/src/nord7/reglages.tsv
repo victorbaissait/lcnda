@@ -125,3 +125,17 @@ Chercher dans cette page ¦ Leita á þessari síðu
 Tout montrer ¦ Sýna allt
 Widgets et bibliothèque ¦ Græjur og safn
 Widgets posés sur le tableau de bord ¦ Græjur á stjórnborðinu
+# « Thème et couleurs » en onglets (app.js REGLAGES_A_PIECES.look_theme)
+Le thème et tes thèmes, les cadres, les fonds, le texte et les liens, les noms et les dates, la langue, l’icône. Un onglet par sujet. ¦ Þemað og þemun þín, rammar, bakgrunnar, texti og tenglar, nöfn og dagsetningar, tungumál, tákn. Einn flipi fyrir hvert efni.
+reglages-onglet|Cadres ¦ Rammar
+reglages-onglet|Fonds ¦ Bakgrunnar
+Texte et liens ¦ Texti og tenglar
+Noms, dates, unités ¦ Nöfn, dagsetningar, einingar
+Le thème : clair ou sombre, le preset et tes thèmes, la couleur principale, le fond des blocs de fiche ¦ Þemað: ljóst eða dökkt, forstillingin og þemun þín, aðalliturinn, bakgrunnur færslublokkanna
+Les cadres de l’app et tous les cadres ¦ Rammar appsins og allir rammar
+Le fond des pages ¦ Bakgrunnur síðnanna
+La police, la taille du texte et le style des liens ¦ Leturgerðin, textastærðin og stíll tengla
+L’écriture des noms et des dates, l’unité des distances, l’accord des mots ¦ Ritháttur nafna og dagsetninga, fjarlægðareiningin, samræmi orða
+La langue de l’app et le calendrier par défaut ¦ Tungumál appsins og sjálfgefna dagatalið
+L’icône de l’app : Dock, barre des tâches, onglet du navigateur ¦ Tákn appsins: Dock, verkstika, flipi vafrans
+Le nom affiché en haut, le lecteur de sons et de vidéos, et ce qui n’a pas encore d’onglet ¦ Nafnið efst, hljóð- og myndspilarinn og það sem hefur ekki enn flipa

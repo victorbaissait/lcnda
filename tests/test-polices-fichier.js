@@ -183,7 +183,7 @@ function systemTtf() {
             const o = await page.evaluate(i => { const h = window.LCNDA_FONTS.options('file:' + i); return { sel: /<option value="file:[a-f0-9]+"[^>]*selected/.test(h), g: /data-lcf-g="file"/.test(h), all: window.LCNDA_FONTS.all().some(r => r[0] === 'file:' + i), name: window.LCNDA_FONTS.options('Police Essai LCNDA', { format: 'name' }).includes('selected') }; }, id);
             assert.deepEqual(o, { sel: true, g: true, all: true, name: true });
             // Réglages → Apparence : le menu de la police de l'app la propose
-            await page.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_theme'; A.setModule('maintenance'); });
+            await page.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_theme'; (A.state.regATab ||= {}).look_theme = 'Texte et liens'; A.setModule('maintenance'); });
             await page.waitForSelector('#font-family-select', { state: 'attached', timeout: 20000 });
             assert.ok(await page.$eval('#font-family-select', (s, i) => !!s.querySelector(`option[value="file:${i}"]`), id), 'Apparence → police de l’app');
         });

@@ -57,6 +57,9 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             const walk = el => { if (!v(el)) return; if (el.matches('.design-primary-grid > label')) { out.push('f:' + (el.querySelector('[name]')?.name || '')); return; } if (el.matches('section, .local-lock-inline, .ui-presets, .design-actions')) { out.push(name(el) || el.className); return; } [...el.children].forEach(walk); };
             [...pg.children].forEach(walk); return out; });
         const has = (list, re) => list.some(x => re.test(x));
+        // une page en onglets : ce qui se voit sous l'un ou l'autre
+        const seenAllTabs = async () => { const all = new Set(), n = await page.locator('[data-reg-a-tab]').count(); for (let i = 0; i < Math.max(1, n); i++) { if (n) { await page.click(`[data-reg-a-tab="${i}"]`); await page.waitForTimeout(150); } (await seen()).forEach(x => all.add(x)); } return [...all]; };
+        const tabFields = async label => { await page.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: label}).first().click(); await page.waitForTimeout(200); return (await seen()).filter(x => x.startsWith('f:')); };
 
         await t('par défaut : trois groupes Look, Navigation, Écrans, sans la page « Apparence » d’avant', async () => {
             const g = await page.evaluate(() => [...document.querySelectorAll('.mt-group .mt-glabel')].map(x => x.textContent));
@@ -65,7 +68,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             assert.ok(await page.locator('[data-side-value="look_theme"]').count());
         });
         await t('Thème et couleurs : les champs du look (dont prénom et nom du logo), Mes thèmes, et pas les menus ni les fiches', async () => {
-            await go('look_theme'); const s = await seen();
+            await go('look_theme'); const s = await seenAllTabs(); // en onglets (Thème, Cadres, Fonds, Texte et liens…) : tout ce qu'ils montrent
             for (const f of ['f:preset', 'f:blue', 'f:fontFamily', 'f:fontScale', 'f:cardBackground', 'f:ownerFirst', 'f:ownerLast', 'f:interfaceLanguage', 'f:defaultCalendar', 'f:avSkipSeconds']) assert.ok(s.includes(f), f);
             assert.ok(has(s, /Mes thèmes/));
             for (const f of ['f:navPosition', 'f:avatarShape', 'f:eventDisplayMode']) assert.ok(!s.includes(f), f);
@@ -102,9 +105,9 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             const s = await seen(); assert.ok(has(s, /Messages après une action/)); assert.ok(has(s, /Forme des boutons/)); assert.ok(!has(s, /Mes thèmes/));
         });
         await t('Langue, dates et lecteur : un réglage changé ici est enregistré', async () => {
-            await go('look_theme'); const s = await seen(); // dans Thème et couleurs : 🌐 la langue tout en haut ; le calendrier et le lecteur après « Nom affiché »
-            const fs = s.filter(x => x.startsWith('f:')); assert.equal(fs[0], 'f:interfaceLanguage', 'la langue en premier');
-            assert.deepEqual(fs.slice(fs.indexOf('f:ownerLast'), fs.indexOf('f:ownerLast') + 3), ['f:ownerLast', 'f:defaultCalendar', 'f:avSkipSeconds']);
+            await go('look_theme'); // dans Thème et couleurs, en onglets : 🌐 la langue puis le calendrier dans « Langue » ; le lecteur après « Nom affiché », dans « Le reste »
+            assert.deepEqual(await tabFields('Le reste'), ['f:ownerFirst', 'f:ownerLast', 'f:avSkipSeconds']);
+            assert.deepEqual(await tabFields('Langue'), ['f:interfaceLanguage', 'f:defaultCalendar'], 'la langue en premier');
             const v = await page.evaluate(() => { const sel = document.querySelector('select[name="defaultCalendar"]'); return [...sel.options].map(o => o.value).find(x => x !== sel.value); });
             await page.selectOption('select[name="defaultCalendar"]', v); await page.waitForTimeout(900);
             assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-design') || '{}').defaultCalendar), v);

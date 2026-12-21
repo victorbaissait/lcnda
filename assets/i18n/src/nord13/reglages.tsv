@@ -125,3 +125,17 @@ Chercher dans cette page ¦ Αναζήτηση σε αυτή τη σελίδα �
 Tout montrer ¦ Εμφάνιση όλων ¦ Покажи всичко
 Widgets et bibliothèque ¦ Widget και βιβλιοθήκη ¦ Уиджети и библиотека
 Widgets posés sur le tableau de bord ¦ Widget στον πίνακα ελέγχου ¦ Уиджети на таблото
+# « Thème et couleurs » en onglets (app.js REGLAGES_A_PIECES.look_theme)
+Le thème et tes thèmes, les cadres, les fonds, le texte et les liens, les noms et les dates, la langue, l’icône. Un onglet par sujet. ¦ Το θέμα και τα θέματά σου, τα πλαίσια, τα φόντα, το κείμενο και οι σύνδεσμοι, τα ονόματα και οι ημερομηνίες, η γλώσσα, το εικονίδιο. Μία καρτέλα ανά θέμα. ¦ Темата и твоите теми, рамките, фоновете, текстът и връзките, имената и датите, езикът, иконата. По един раздел за всяка тема.
+reglages-onglet|Cadres ¦ Πλαίσια ¦ Рамки
+reglages-onglet|Fonds ¦ Φόντα ¦ Фонове
+Texte et liens ¦ Κείμενο και σύνδεσμοι ¦ Текст и връзки
+Noms, dates, unités ¦ Ονόματα, ημερομηνίες, μονάδες ¦ Имена, дати, единици
+Le thème : clair ou sombre, le preset et tes thèmes, la couleur principale, le fond des blocs de fiche ¦ Το θέμα: ανοιχτό ή σκούρο, η προρύθμιση και τα θέματά σου, το κύριο χρώμα, το φόντο των μπλοκ της καρτέλας ¦ Темата: светла или тъмна, готовата настройка и твоите теми, основният цвят, фонът на блоковете на записа
+Les cadres de l’app et tous les cadres ¦ Τα πλαίσια της εφαρμογής και όλα τα πλαίσια ¦ Рамките на приложението и всички рамки
+Le fond des pages ¦ Το φόντο των σελίδων ¦ Фонът на страниците
+La police, la taille du texte et le style des liens ¦ Η γραμματοσειρά, το μέγεθος του κειμένου και το στιλ των συνδέσμων ¦ Шрифтът, размерът на текста и стилът на връзките
+L’écriture des noms et des dates, l’unité des distances, l’accord des mots ¦ Η γραφή των ονομάτων και των ημερομηνιών, η μονάδα απόστασης, η συμφωνία των λέξεων ¦ Изписването на имената и датите, мерната единица за разстояние, съгласуването на думите
+La langue de l’app et le calendrier par défaut ¦ Η γλώσσα της εφαρμογής και το προεπιλεγμένο ημερολόγιο ¦ Езикът на приложението и календарът по подразбиране
+L’icône de l’app : Dock, barre des tâches, onglet du navigateur ¦ Το εικονίδιο της εφαρμογής: Dock, γραμμή εργασιών, καρτέλα του προγράμματος περιήγησης ¦ Иконата на приложението: Dock, лента на задачите, раздел на браузъра
+Le nom affiché en haut, le lecteur de sons et de vidéos, et ce qui n’a pas encore d’onglet ¦ Το όνομα στο πάνω μέρος, το πρόγραμμα αναπαραγωγής ήχου και βίντεο και ό,τι δεν έχει ακόμη καρτέλα ¦ Името горе, плейърът за звук и видео и това, което още няма раздел

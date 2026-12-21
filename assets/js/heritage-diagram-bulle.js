@@ -8,7 +8,8 @@
  *     data-bl-ids (personnes) ;
  *   sinon un élément qui a une info-bulle <title> (« Étiquette : valeur ») : la ligne du tableau qui porte cette étiquette, ses personnes (ids, ids0…) et sa note.
  *   Les éléments qui ont déjà leur action au clic (liste des personnes d'un point, fenêtre de détail, étape d'un récit…) la gardent.
- * Confidentialité : les personnes sont relues par le serveur (api diagram_bulle) : vivants et fiches confidentielles jamais nommés, en consultation aussi.
+ * Confidentialité : les personnes sont relues par le serveur (api diagram_bulle) : vivants et fiches confidentielles jamais nommés, en consultation aussi
+ * (le propriétaire peut demander les vivants chez lui : « Montrer aussi les vivants », ext.diagramLiving ; jamais un invité ni le mode consultation).
  * La bulle est posée par-dessus la page : elle ne part jamais à l'export (on peut la « figer » en annotation, qui, elle, part).
  * Réglages (⚙️ Personnaliser → « 💬 Bulle ») gardés dans spec.o.bulle ; « ⭐ Bulle par défaut » dans le style par défaut des diagrammes
  * (heritage-diagram-perso.js : cleanStyle garde « bulle »). Cadre : LCNDA_EXT.cadres (editor, apply).
@@ -119,8 +120,8 @@
     const peopleMemo = new Map();
     async function people(ids) {
         if (!ids.length) return new Map();
-        const k = ids.join(','); if (peopleMemo.has(k)) return peopleMemo.get(k);
-        const pr = A().api('diagram_bulle', {ids: k}).then(r => new Map((r.people || []).map(p => [Number(p.ask), p]))).catch(e => { peopleMemo.delete(k); throw e; });
+        const lp = ext.diagramLiving?.() || {}, k = ids.join(',') + (lp.vivants ? '|v' : ''); if (peopleMemo.has(k)) return peopleMemo.get(k); // 👁 « Montrer aussi les vivants » (heritage-diagram-theme-survol.js ; propriétaire seulement, vérifié par le serveur)
+        const pr = A().api('diagram_bulle', {ids: ids.join(','), ...lp}).then(r => new Map((r.people || []).map(p => [Number(p.ask), p]))).catch(e => { peopleMemo.delete(k); throw e; });
         peopleMemo.set(k, pr); if (peopleMemo.size > 40) peopleMemo.delete(peopleMemo.keys().next().value);
         return pr;
     }

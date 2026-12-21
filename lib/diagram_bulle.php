@@ -6,6 +6,8 @@ declare(strict_types=1);
  *   api.php?action=diagram_bulle&ids=1,2,3 → {people: [{ask (le numéro demandé), id (0 si masquée), name, gender, birth: {date, year, place}, death: {…}, photo, hidden}]}
  * Confidentialité, comme les cartes et les autres diagrammes : une fiche confidentielle n'est jamais nommée (« Fiche confidentielle »),
  * une personne vivante non plus (« Personne vivante ») ; ni dates, ni lieux, ni photo, ni numéro de fiche pour elles.
+ * Seule exception : le propriétaire qui a coché « Montrer aussi les vivants (seulement chez toi) » (?vivants=1, voir dbl_show_living) ;
+ * jamais en consultation ni pour un invité du réseau.
  * Lecture seule ; au plus 500 personnes par appel, dans l'ordre demandé.
  */
 
@@ -24,11 +26,38 @@ function dbl_ids(string $raw, int $max = 500): array
     return array_keys($out);
 }
 
+/**
+ * 👁 « Montrer aussi les vivants (seulement chez toi) » (⚙️ Réglages avancés des 🖱 Chiffres au survol, réglage
+ * « genealogie-diagrammes-affichage ».vivants, envoyé par l'écran en ?vivants=1) : écouté SEULEMENT pour le propriétaire.
+ * En consultation (kiosque), pour un appareil invité du réseau (lib/reseau_local.php), ou si l'on ne sait pas dire qui regarde :
+ * jamais — les vivants restent masqués quoi que dise le réglage. Les fiches confidentielles, elles, restent toujours masquées.
+ */
+function dbl_viewer_is_owner(): bool
+{
+    if (!function_exists('kiosk_state')) { return false; } // on ne sait pas : on masque
+    if (!empty(kiosk_state()['on'])) { return false; }
+    if (function_exists('lan_device') && lan_device() !== null) { return false; }
+    return true;
+}
+
+function dbl_show_living(array $q): bool
+{
+    return is_scalar($q['vivants'] ?? null) && (string) $q['vivants'] === '1' && dbl_viewer_is_owner();
+}
+
+/** id => 'living' | 'private' : ce qu'il faut masquer pour ce lecteur (les vivants ôtés si le propriétaire a choisi de les voir) */
+function dbl_hidden_for(PDO $pdo, array $q): array
+{
+    $hidden = df_hidden_people($pdo);
+    if (dbl_show_living($q)) { $hidden = array_filter($hidden, static fn($h) => $h !== 'living'); }
+    return $hidden;
+}
+
 function diagram_bulle(PDO $pdo, array $q): array
 {
     $ids = dbl_ids(is_scalar($q['ids'] ?? '') ? (string) ($q['ids'] ?? '') : '');
     if (!$ids) { return ['people' => []]; }
-    $hidden = df_hidden_people($pdo);
+    $hidden = dbl_hidden_for($pdo, $q);
     $in = implode(',', $ids);
     $people = [];
     foreach ($pdo->query("SELECT p.id, p.first_name, p.last_name, p.gender, p.portrait_media_id, m.filename AS photo FROM persons p LEFT JOIN media m ON m.id = p.portrait_media_id WHERE p.id IN ($in)") as $r) {

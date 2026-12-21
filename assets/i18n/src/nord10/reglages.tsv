@@ -125,3 +125,17 @@ Chercher dans cette page ¦ Kërko në këtë faqe ¦ Fittex f’din il-paġna
 Tout montrer ¦ Shfaqi të gjitha ¦ Uri kollox
 Widgets et bibliothèque ¦ Widget-e dhe bibliotekë ¦ Widgets u librerija
 Widgets posés sur le tableau de bord ¦ Widget-et e vendosura në panel ¦ Widgets imqiegħda fuq il-pannell
+# « Thème et couleurs » en onglets (app.js REGLAGES_A_PIECES.look_theme)
+Le thème et tes thèmes, les cadres, les fonds, le texte et les liens, les noms et les dates, la langue, l’icône. Un onglet par sujet. ¦ Tema dhe temat e tua, kornizat, sfondet, teksti dhe lidhjet, emrat dhe datat, gjuha, ikona. Një skedë për çdo temë. ¦ It-tema u t-temi tiegħek, il-kwadri, l-isfondi, it-test u l-links, l-ismijiet u d-dati, il-lingwa, l-ikona. Tab wieħed għal kull suġġett.
+reglages-onglet|Cadres ¦ Korniza ¦ Kwadri
+reglages-onglet|Fonds ¦ Sfonde ¦ Sfondi
+Texte et liens ¦ Tekst dhe lidhje ¦ Test u links
+Noms, dates, unités ¦ Emra, data, njësi ¦ Ismijiet, dati, unitajiet
+Le thème : clair ou sombre, le preset et tes thèmes, la couleur principale, le fond des blocs de fiche ¦ Tema: e çelët apo e errët, paracaktimi dhe temat e tua, ngjyra kryesore, sfondi i blloqeve të skedës ¦ It-tema: ċara jew skura, il-preset u t-temi tiegħek, il-kulur ewlieni, l-isfond tal-blokki tar-rekord
+Les cadres de l’app et tous les cadres ¦ Kornizat e aplikacionit dhe të gjitha kornizat ¦ Il-kwadri tal-app u l-kwadri kollha
+Le fond des pages ¦ Sfondi i faqeve ¦ L-isfond tal-paġni
+La police, la taille du texte et le style des liens ¦ Shkronja, madhësia e tekstit dhe stili i lidhjeve ¦ It-tipa, id-daqs tat-test u l-istil tal-links
+L’écriture des noms et des dates, l’unité des distances, l’accord des mots ¦ Shkrimi i emrave dhe i datave, njësia e largësisë, përshtatja e fjalëve ¦ Kif jinkitbu l-ismijiet u d-dati, l-unità tad-distanza, il-qbil tal-kliem
+La langue de l’app et le calendrier par défaut ¦ Gjuha e aplikacionit dhe kalendari i paracaktuar ¦ Il-lingwa tal-app u l-kalendarju awtomatiku
+L’icône de l’app : Dock, barre des tâches, onglet du navigateur ¦ Ikona e aplikacionit: Dock, shiriti i detyrave, skeda e shfletuesit ¦ L-ikona tal-app: Dock, taskbar, tab tal-browser
+Le nom affiché en haut, le lecteur de sons et de vidéos, et ce qui n’a pas encore d’onglet ¦ Emri që shfaqet lart, luajtësi i zërit dhe i videos, dhe ajo që s’ka ende skedë ¦ L-isem muri fuq, il-plejer tal-ħoss u tal-vidjo, u dak li għad m’għandux tab

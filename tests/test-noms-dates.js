@@ -212,7 +212,7 @@ echo json_encode($out, JSON_UNESCAPED_UNICODE);`;
         const openPerson = async () => { await B.go('personnes', {currentPersonId: 3}); await p.waitForSelector('#workspace .person-hero h2', {timeout: 20000}); await sleep(300); };
         const hero = () => p.evaluate(() => ({name: document.querySelector('#workspace .person-hero h2').textContent.trim(), years: document.querySelector('#workspace .person-meta span').textContent.trim(),
             dates: [...document.querySelectorAll('#workspace .event-row .event-date')].map(e => e.firstChild?.textContent?.trim() || '').filter(Boolean), ep: document.querySelector('#workspace .person-hero .nd-ep')?.textContent || ''}));
-        const openSettings = async () => { await B.go('maintenance', {maintenanceTab: 'look_theme'}); await p.waitForSelector('#lc-noms-dates input[name="nd_order"]', {timeout: 20000, state: 'attached'}); await sleep(300); };
+        const openSettings = async () => { await B.go('maintenance', {maintenanceTab: 'look_theme', regATab: {look_theme: 'Noms, dates, unités'}}); /* l’onglet du cadre */ await p.waitForSelector('#lc-noms-dates input[name="nd_order"]', {timeout: 20000, state: 'attached'}); await sleep(300); };
 
         await setN(null, null);
         await openPerson();

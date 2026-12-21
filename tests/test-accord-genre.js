@@ -67,7 +67,7 @@ const t = async (name, fn) => { await fn(); n++; console.log('✓', name); };
         const app = read('assets/js/app.js');
         assert.match(app, /const lifeText = \(status, gender\) => \{ if \(window\.LCNDA_ACCORD\) return window\.LCNDA_ACCORD\.life\(status, gender\);/);
         assert.match(app, /lifeText,accord,listControllerSignal/);
-        assert.match(app, /look_theme:\[\[null,\[[^\]]*\]*.*\['q','#lc-accord'\]/);
+        assert.match(app, /look_theme:\[\['Thème'[\s\S]*?\['Noms, dates, unités',\[\['q',[^\]]*'#lc-accord'\]/); // dans l’onglet « Noms, dates, unités »
         const idx = read('index.php');
         assert.match(idx, /app-accord\.js\?v=\d+/); assert.ok(idx.indexOf('app-accord.js') < idx.indexOf('assets/js/app.js'), 'chargé avant app.js');
     });
@@ -123,6 +123,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         const NAMES = {1: 'Jean', 2: 'Marie', 3: 'Camille', 4: 'Dominique'};
         await page.waitForFunction(([i, nm]) => window.LCNDA_APP.state.currentPersonId === i && document.querySelector('#workspace .status-badge') && (document.querySelector('#workspace .person-hero')?.textContent || '').includes(nm), [id, NAMES[id]]); await page.waitForTimeout(150); return (await page.locator('#workspace .status-badge').first().textContent()).trim(); };
     const goTheme = async page => { await page.evaluate(() => { location.hash = '#maintenance'; }); await page.waitForTimeout(900);
+        await page.evaluate(() => { const st = window.LCNDA_APP.state; st.regATab = {...(st.regATab || {}), look_theme: 'Noms, dates, unités'}; }); // l’onglet du cadre
         await page.locator('[data-side-value="look_theme"]').first().click(); await page.waitForSelector('#lc-accord', {state: 'visible'}); await page.waitForTimeout(500); };
     try {
         const page = await open();

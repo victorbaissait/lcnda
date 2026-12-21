@@ -357,7 +357,7 @@
         const st = A().state; st.maintenanceTab = 'design'; await A().setModule('maintenance');
         for (let i = 0; i < 60; i++) {
             const el = document.getElementById(which === 'private' ? 'succ-set-private' : String(which).startsWith('sp2-') ? which : 'succ-reglages'); // « sp2-… » : un outil de plus
-            if (el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.add('succ-flash'); setTimeout(() => el.classList.remove('succ-flash'), 2400); el.querySelector('input')?.focus({preventScroll: true}); return; }
+            if (el) { A().regAReveal?.(el); el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.add('succ-flash'); /* (présentation A : l’onglet qui le contient) */ setTimeout(() => el.classList.remove('succ-flash'), 2400); el.querySelector('input')?.focus({preventScroll: true}); return; }
             await new Promise(r => setTimeout(r, 120));
         }
     }

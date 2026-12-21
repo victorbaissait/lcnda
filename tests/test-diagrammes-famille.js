@@ -247,11 +247,14 @@ const serve = async (dir, port) => {
             await p.evaluate(ids => { const R = window.LCNDA_EXT.diagramRender; const d = document.createElement('div'); d.id = 'dfa-two'; d.innerHTML = R.svg({ kind: 'faimplexe', rows: [{ gen: '1', found: '1', distinct: '1', ids: ids.join(',') }] }, 600); document.body.prepend(d); }, ids);
             await p.$eval('#dfa-two [data-dfa-pids]', e => e.dispatchEvent(new MouseEvent('click', { bubbles: true })));
             await p.waitForSelector('dialog.dfa-people .choose-list-item');
-            assert.equal((await p.$$('dialog.dfa-people .choose-list-item')).length, 3);
+            // 🔒 les vivants et les fiches confidentielles ne sont pas nommés (« Montrer aussi les vivants » coupé au départ) : seulement comptés
+            const shown = await p.$$eval('dialog.dfa-people .choose-list-item', l => l.map(b => Number(b.dataset.dfaOpen)));
+            const masked = Number((await p.$eval('dialog.dfa-people', d => (d.querySelector('[data-dfa-masked]')?.textContent || '').match(/\d+/)?.[0] || '0')));
+            assert.equal(shown.length + masked, 3, `${shown.length} nommées + ${masked} masquées`); assert.ok(shown.every(id => ids.includes(id)));
             assert.equal(await p.evaluate(() => window.__xss), undefined, 'aucun nom piégé exécuté');
             await shot(p, 'liste-personnes', 'dialog.dfa-people');
-            await p.click(`dialog.dfa-people [data-dfa-open="${ids[1]}"]`);
-            await p.waitForFunction(id => window.LCNDA_APP.state.currentPersonId === id && !document.querySelector('dialog.dfa-people'), ids[1], { timeout: 8000 });
+            await p.click(`dialog.dfa-people [data-dfa-open="${shown[shown.length - 1]}"]`);
+            await p.waitForFunction(id => window.LCNDA_APP.state.currentPersonId === id && !document.querySelector('dialog.dfa-people'), shown[shown.length - 1], { timeout: 8000 });
             await p.evaluate(() => ['dfa-test', 'dfa-one', 'dfa-two'].forEach(i => document.getElementById(i)?.remove()));
         });
         await t('exports : SVG et PNG non vides pour les 8 sortes (fenêtre commune)', async () => {

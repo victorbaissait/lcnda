@@ -258,7 +258,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         });
         await t('✏️ Créer mon fond → 📚 Depuis la bibliothèque de formes : motif répété, opacité plafonnée ; appliqué puis rechargé', async () => {
             await page.evaluate(() => { location.hash = '#maintenance'; }); await page.waitForTimeout(900);
-            await page.locator('[data-side-value="look_theme"]').first().click(); await page.waitForSelector('#lc-fond', {state: 'visible'}); await page.waitForTimeout(400);
+            await page.evaluate(() => { const st = window.LCNDA_APP.state; st.regATab = {...(st.regATab || {}), look_theme: 'Fonds'}; }); /* l’onglet « Fonds » de Thème et couleurs */ await page.locator('[data-side-value="look_theme"]').first().click(); await page.waitForSelector('#lc-fond', {state: 'visible'}); await page.waitForTimeout(400);
             await page.locator('#lc-fond [data-lcf-create]').click(); await page.waitForSelector('.lcf-dlg[open]');
             await page.click('.lcf-dlg [data-mk-lib]');
             await pickShape(page, '.lcf-dlg', 'fleur', 'ph_flower');

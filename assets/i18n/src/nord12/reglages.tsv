@@ -125,3 +125,17 @@ Chercher dans cette page ¦ Искать на этой странице ¦ Шу�
 Tout montrer ¦ Показать всё ¦ Показати все
 Widgets et bibliothèque ¦ Виджеты и библиотека ¦ Віджети та бібліотека
 Widgets posés sur le tableau de bord ¦ Виджеты на панели ¦ Віджети на панелі
+# « Thème et couleurs » en onglets (app.js REGLAGES_A_PIECES.look_theme)
+Le thème et tes thèmes, les cadres, les fonds, le texte et les liens, les noms et les dates, la langue, l’icône. Un onglet par sujet. ¦ Тема и твои темы, рамки, фоны, текст и ссылки, имена и даты, язык, значок. Одна вкладка на тему. ¦ Тема й твої теми, рамки, тла, текст і посилання, імена й дати, мова, значок. Одна вкладка на тему.
+reglages-onglet|Cadres ¦ Рамки ¦ Рамки
+reglages-onglet|Fonds ¦ Фоны ¦ Тла
+Texte et liens ¦ Текст и ссылки ¦ Текст і посилання
+Noms, dates, unités ¦ Имена, даты, единицы ¦ Імена, дати, одиниці
+Le thème : clair ou sombre, le preset et tes thèmes, la couleur principale, le fond des blocs de fiche ¦ Тема: светлая или тёмная, предустановка и твои темы, основной цвет, фон блоков карточки ¦ Тема: світла чи темна, передналаштування й твої теми, основний колір, тло блоків картки
+Les cadres de l’app et tous les cadres ¦ Рамки приложения и все рамки ¦ Рамки застосунку й усі рамки
+Le fond des pages ¦ Фон страниц ¦ Тло сторінок
+La police, la taille du texte et le style des liens ¦ Шрифт, размер текста и стиль ссылок ¦ Шрифт, розмір тексту й стиль посилань
+L’écriture des noms et des dates, l’unité des distances, l’accord des mots ¦ Написание имён и дат, единица расстояния, согласование слов ¦ Написання імен і дат, одиниця відстані, узгодження слів
+La langue de l’app et le calendrier par défaut ¦ Язык приложения и календарь по умолчанию ¦ Мова застосунку й типовий календар
+L’icône de l’app : Dock, barre des tâches, onglet du navigateur ¦ Значок приложения: Dock, панель задач, вкладка браузера ¦ Значок застосунку: Dock, панель завдань, вкладка браузера
+Le nom affiché en haut, le lecteur de sons et de vidéos, et ce qui n’a pas encore d’onglet ¦ Имя вверху, проигрыватель звука и видео и то, у чего ещё нет вкладки ¦ Ім’я вгорі, програвач звуку й відео та те, що ще не має вкладки

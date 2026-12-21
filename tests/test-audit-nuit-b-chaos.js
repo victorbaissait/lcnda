@@ -141,7 +141,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             for (const [l, v] of Object.entries(tr)) assert.ok(v[0] !== 'Carte et détails de cette éclipse (NASA)' && v[1] !== 'Catalogue NASA des éclipses de lune de ce siècle' && v[2] !== 'Part cachée' && !/consultation : rien/.test(v[3]), `${l} : ${v.join(' | ')}`);
         });
         await t('langue changée vite (anglais, allemand) puis ↶ Annuler : l’en-tête de « Thème et couleurs » garde son 🎨', async () => {
-            await p.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_theme'; await A.setModule('maintenance'); }); await p.waitForTimeout(1200);
+            await p.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_theme'; A.state.regATab = {...(A.state.regATab || {}), look_theme: 'Langue'}; /* la langue : son onglet */ await A.setModule('maintenance'); }); await p.waitForTimeout(1200);
             const ico = () => p.evaluate(() => document.querySelector('#workspace .page-header h2 .ui-ph-ico')?.textContent || '');
             assert.strictEqual(await ico(), '🎨');
             await p.selectOption('select[data-lc-lang]', 'en'); await p.waitForTimeout(300);

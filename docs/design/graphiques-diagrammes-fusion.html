@@ -1,0 +1,157 @@
+<title>Graphiques et diagrammes réunis</title>
+<meta name="claude:search" content="Maquette cliquable d'une application de généalogie : les écrans Graphiques et Diagrammes réunis sous une seule entrée « Graphiques » du menu, avec trois onglets dans la colonne de gauche (Graphiques, Diagrammes, Enregistrées). Arbres, statistiques, diagrammes en vignettes, dossiers. Cadres noirs carrés, ombre bleue.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#14161c);--card:light-dark(#fff,#1d2029);--ink:light-dark(#111,#eef0f5);--mute:light-dark(#5b616c,#a8afbd);--line:light-dark(#111,#000);--sh:light-dark(#a9c1f5,#3a77e0);--blue:light-dark(#1d5fe8,#7aa5f5);--blueb:#1d5fe8;--soft:light-dark(#e3e7ee,#2c3140);--pink:light-dark(#fbe3ee,#3a2430)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.intro{padding:20px max(4vw,16px) 6px}
+.intro h1{font-size:clamp(24px,3.6vw,34px);margin:0 0 6px;line-height:1.1}
+.intro p{margin:0;color:var(--mute);max-width:80ch}
+.app{margin:14px max(2vw,16px) 0;border:2px solid var(--line);background:var(--card);box-shadow:6px 6px 0 var(--sh);overflow:hidden}
+.nav{display:flex;gap:2px;overflow-x:auto;border-bottom:2px solid var(--line);padding:8px 10px;align-items:stretch}
+.nav button{flex:none;border:2px solid transparent;background:none;padding:4px 10px;text-align:left;min-height:44px}
+.nav button small{display:block;font-size:10px;color:var(--blue);font-weight:800}
+.nav button b{font-size:15px}
+.nav button.on{background:var(--blueb);color:#fff;border-color:var(--line)}.nav button.on small{color:#fff}
+.nav button.ghost{opacity:.45;border:2px dashed var(--mute)}
+.body{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);min-height:640px}
+@media(max-width:760px){.body{grid-template-columns:1fr}}
+.side{border-right:2px solid var(--line);display:flex;flex-direction:column;min-height:0}
+@media(max-width:760px){.side{border-right:0;border-bottom:2px solid var(--line)}}
+.sh{padding:14px 16px 10px;border-bottom:2px solid var(--line)}
+.sh small{font-size:11px;font-weight:800;color:var(--blue);letter-spacing:.1em}
+.sh h2{margin:2px 0 0;font-size:24px}
+.stabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 14px 6px}
+.stabs button{border:2px solid var(--line);margin-left:-2px;background:var(--card);padding:8px 4px;font-weight:700;font-size:13.5px;min-height:42px}
+.stabs button:first-child{margin-left:0}
+.stabs button[aria-selected=true]{background:var(--blueb);color:#fff;position:relative;z-index:1}
+.slist{overflow:auto;max-height:470px;padding:6px 14px;display:grid;gap:7px;align-content:start}
+.it{display:flex;gap:10px;align-items:center;border:2px solid var(--line);padding:8px 10px;background:var(--card);text-align:left;width:100%}
+.it .n{font-size:11px;font-weight:800;color:var(--blue);min-width:24px}
+.it.on{background:var(--blueb);color:#fff}.it.on .n{color:#fff}
+.it .c{margin-left:auto;font-size:12px;color:var(--mute)}.it.on .c{color:#fff}
+.grp{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--mute);margin:8px 0 0}
+.row2{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--soft);padding:9px 2px;font-weight:700}
+.row2 span{color:var(--mute);font-weight:400;font-size:13px}
+.sfoot{border-top:2px solid var(--line);padding:10px 14px;display:grid;gap:7px;margin-top:auto}
+.btn{border:2px solid var(--line);background:var(--card);padding:7px 11px;font-weight:700;font-size:13.5px;box-shadow:3px 3px 0 var(--sh);min-height:38px}
+.btn.pri{background:var(--blueb);color:#fff}
+.main{padding:14px 18px;min-width:0}
+.eb{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--blue)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.tree{border:1.5px dashed var(--soft);min-height:360px;position:relative;display:grid;place-items:center;padding:20px;background-image:linear-gradient(var(--soft) 1px,transparent 1px),linear-gradient(90deg,var(--soft) 1px,transparent 1px);background-size:24px 24px}
+.tn{border:2px solid var(--blue);background:light-dark(#e7eefc,#1f2a40);padding:8px 12px;font-weight:700;box-shadow:3px 3px 0 var(--sh);text-align:center}
+.tn.f{border-color:#d94f8b;background:var(--pink)}
+.tn small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.tr{display:flex;gap:30px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+.also{position:absolute;right:10px;top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{border:2px solid var(--line);background:var(--card);box-shadow:3px 3px 0 var(--sh);display:flex;flex-direction:column}
+.card .th{height:96px;border-bottom:2px solid var(--line);position:relative}
+.card .th i{position:absolute;top:6px;right:6px;font-style:normal;border:1.5px solid var(--line);background:var(--card);width:26px;height:26px;display:grid;place-items:center;font-size:13px}
+.card .bd{padding:8px 10px;font-size:13px;display:grid;gap:4px}
+.card .bd b{font-size:14.5px}
+.fig{display:inline-block;border:1.5px solid var(--line);padding:0 6px;font-size:11px;font-weight:800;width:max-content}
+.card .ft{border-top:1.5px solid var(--soft);padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);margin-top:auto}
+.folder{border:2px solid var(--line);padding:12px;width:200px;box-shadow:3px 3px 0 var(--sh);margin-bottom:16px}
+.folder .ic{width:56px;height:40px;background:#f2cf7a;border:2px solid var(--line);margin-bottom:6px}
+.h3{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--mute);margin:6px 0 8px}
+.empty{border:2px dashed var(--line);padding:28px;text-align:center;color:var(--mute)}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;padding:22px max(4vw,16px) 40px}
+.chk section{border:2px solid var(--line);background:var(--card);padding:16px;box-shadow:4px 4px 0 var(--sh)}
+.chk h2{font-size:18px;margin:0 0 8px}
+.chk ul{margin:0;padding-left:18px;font-size:14px}.chk li{margin:3px 0}
+.chk li b{color:var(--blue)}
+.muted{color:var(--mute);font-size:13px}
+</style>
+
+<div class="intro">
+<h1>Graphiques et Diagrammes réunis</h1>
+<p>Maquette cliquable. Une seule entrée « Graphiques » dans le menu du haut ; dans sa colonne, trois onglets : Graphiques, Diagrammes, Enregistrées. Clique sur les onglets et sur les éléments. Exemples fictifs.</p>
+</div>
+
+<div class="app">
+<div class="nav" aria-label="Menu du haut">
+<button><small>01</small><b>Tableau de bord</b></button><button><small>02</small><b>Personnes</b></button><button class="on"><small>03</small><b>Graphiques</b></button><button><small>04</small><b>Carte</b></button><button><small>05</small><b>Listes</b></button><button><small>06</small><b>Documents</b></button><button><small>07</small><b>Recherche</b></button><button><small>08</small><b>Enquêtes</b></button><button><small>09</small><b>Fiches</b></button><button class="ghost" title="Caché au départ, réaffichable dans Réglages → Menus, colonne et listes"><small>—</small><b>Diagrammes</b></button><button><small>10</small><b>Données</b></button><button><small>11</small><b>Réglages</b></button>
+</div>
+<div class="body">
+<aside class="side">
+<div class="sh"><small>03 — VISUALISER</small><h2>Graphiques</h2></div>
+<div class="stabs" role="tablist" aria-label="Graphiques">
+<button role="tab" id="st-g" aria-selected="true">Graphiques</button><button role="tab" id="st-d" aria-selected="false">Diagrammes</button><button role="tab" id="st-e" aria-selected="false">Enregistrées</button>
+</div>
+<div id="side-g">
+<div class="slist" id="glist"></div>
+<div class="sfoot"><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn">＋ 📁 Dossier</button><button class="btn">＋ Créer un graphique</button><button class="btn" data-go="d">＋ Créer un diagramme</button></div><button class="btn">🌳 Arbre décoratif à imprimer</button><button class="btn">🎨 Couleurs des statistiques</button><button class="btn">⠿ Réordonner les graphiques</button></div>
+</div>
+<div id="side-d" hidden>
+<div class="slist">
+<button class="it" style="font-weight:700">＋ Nouveau diagramme</button>
+<button class="it on">🗂 Tous mes diagrammes<span class="c">8</span></button>
+<div class="row2">⭐ Favoris <span>0 ⌄</span></div><p class="muted" style="margin:0">Clique ☆ sur un diagramme.</p>
+<div class="row2">🕘 Récents <span>5 ›</span></div>
+<div class="row2">📁 Dossiers <span>3 ›</span></div>
+<div class="muted" style="padding-left:10px">·· Sans dossier · ＋ Nouveau dossier</div>
+<div class="row2">🔄 À jour · 📌 Figés <span>8 ›</span></div>
+<div class="row2">🧩 Modèles <span>0 ›</span></div>
+<div class="row2">🗑 Corbeille <span>16 ›</span></div>
+</div>
+<div class="sfoot"><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn">Réordonner</button><button class="btn">📄 Widgets sur le bureau…</button></div><span class="muted">Glisse un diagramme sur un 📁 pour le ranger.</span></div>
+</div>
+<div id="side-e" hidden>
+<div class="slist"><div class="empty" style="padding:16px">Tes vues gardées avec « 💾 Enregistrer la vue » : une personne, un graphique et ses réglages.</div>
+<button class="it">🌳 Arbre des ascendants — Gaspard MAZAUD<span class="c">20 gén.</span></button>
+<button class="it">🌀 Éventail — Jeanne LACOMBE<span class="c">8 gén.</span></button></div>
+</div>
+</aside>
+
+<main class="main" id="main"></main>
+</div>
+</div>
+
+<div class="chk">
+<section><h2>✓ Ce qui change</h2><ul>
+<li>Le menu du haut n’a plus qu’une entrée, <b>Graphiques</b>. « Diagrammes » est <b>caché au départ</b>, jamais supprimé : on le réaffiche dans Réglages → Menus, colonne et listes.</li>
+<li>Dans la colonne, l’onglet « Diagrammes » d’aujourd’hui s’appelle <b>Graphiques</b> ; un nouvel onglet <b>Diagrammes</b> ouvre tout l’écran Diagrammes.</li>
+<li>Les doublons sont <b>reliés</b>, pas supprimés : « 📊 Aussi en diagramme » sur un graphique qui existe des deux côtés (éventail, métiers, réseaux, statistiques), et « 🌳 Aussi en graphique » en face.</li>
+<li>« ＋ Créer un diagramme » du pied de colonne ouvre directement l’onglet Diagrammes.</li>
+</ul></section>
+<section><h2>= Ce qui ne bouge pas</h2><ul>
+<li>Les 19 graphiques (01 à 19) et les 39 statistiques (S1 à S39), dans ton ordre et tes dossiers.</li>
+<li>Toute la barre d’un graphique : générations, animaux, zoom, portraits, repères, aperçu allégé, design, vue solidité, exporter, grand format, imprimer, enregistrer la vue, plein écran, choisir dans Personnes, comparer deux arbres, ⋯.</li>
+<li>Tout l’écran Diagrammes : nouveau, tous mes diagrammes, favoris, récents, dossiers et sans dossier, à jour et figés, modèles, corbeille, réordonner, widgets sur le bureau, chercher, vignettes ou liste, trier, filtrer, choisir, ⚙ et ⋯.</li>
+<li>Tes diagrammes enregistrés, tes vues enregistrées, les raccourcis clavier, les liens depuis « Je veux… », la FAQ et les « posés » sur les pages.</li>
+</ul></section>
+<section><h2>? Plus tard, si tu veux</h2><ul>
+<li>Réunir « Enregistrées » (vues de graphiques) et les diagrammes enregistrés dans une seule liste. Plus délicat : on regarde d’abord ce que donnent les onglets.</li>
+<li>Le numéro des pages suivantes du menu (10 Données, 11 Réglages) se décale d’un cran ; tes raccourcis suivent.</li>
+</ul></section>
+</div>
+
+<script>{
+const G=[['01','Arbre des ascendants'],['02','Arbre des descendants'],['03','Sablier familial'],['04','Éventail des générations',1],['05','Liens de parenté'],['06','Implexe (ancêtres répétés)'],['07','Ascendants et descendants (liste)'],['08','Réseau : témoins et voisins',1],['09','Transmission des métiers',1],['10','Arbre des métiers'],['11','Migrations d’une branche'],['12','Maisonnée et recensements'],['13','Carré'],['14','Circulaire'],['15','Symétrique'],['16','Arbre fractal'],['17','Génogramme détaillé'],['18','Distribution'],['19','Monographie de commune']];
+const S=['Noms','Prénoms','Prénom et saint du jour','Prénoms : la famille et la France','Richesse d’après les inventaires après décès','Taille des ancêtres','Distribution des prénoms par génération','Lieux de naissance','Lieux de mariage','Lieux de décès','Pays de naissance','Pays de décès','Sexes','Âge au décès','Pyramide des âges complète','Âge au décès par génération','Espérance de vie génération/siècle','Espérance de vie dans ta lignée','Espérance de vie siècle/branche','Âge mariage / naissances','Intervalle des fratries','Mortalité infantile par période','Remariage, veuvage, célibat','Causes de décès','Complétude des données','Migration — centre familial','Lieux les plus éloignés','Durée de résidence','Mobilité par génération','Années de naissance','Années de décès','Enfants par famille','Métiers dans le temps','Métiers par génération','Métiers par branche','Endogamie / consanguinité','Moyennes de la famille (mariage, naissances)','Transmission des prénoms','Ta famille et l’histoire de France'];
+const $=id=>document.getElementById(id),main=$('main');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('glist').innerHTML=G.map(([n,l,a],i)=>`<button class="it${i?'':' on'}" data-g="${i}"><span class="n">${n}</span>${esc(l)}</button>`).join('')+'<p class="grp">STATISTIQUES</p>'+S.map((l,i)=>`<button class="it" data-s="${i}"><span class="n">S${i+1}</span>${esc(l)}</button>`).join('');
+function graph(title,also){main.innerHTML=`<div class="eb">GRAPHIQUES · ${esc(title)}</div>
+<div class="tools"><b>Gaspard MAZAUD</b><span>Générations</span><button class="btn">−</button><button class="btn">20</button><button class="btn">＋</button><button class="btn">🐾 avec les animaux</button><button class="btn">Zoom 100 %</button><button class="btn">🖼 Portraits</button><button class="btn">🧷 Repères</button><button class="btn">🪶 Aperçu allégé</button><button class="btn">🎨 Design</button><button class="btn">🛡 Vue solidité</button><button class="btn">⤓ Exporter</button><button class="btn">🧩 Grand format à assembler</button><button class="btn">🖨 Imprimer</button><button class="btn">💾 Enregistrer la vue</button><button class="btn">⛶</button><button class="btn pri">Choisir dans Personnes</button><button class="btn">Comparer deux arbres</button><button class="btn">⋯</button></div>
+<div class="tree">${also?'<button class="btn also" data-go="d">📊 Aussi en diagramme</button>':''}<div><div class="tn">Gaspard MAZAUD<small>1777 — 03/06/1822</small></div><div class="tr"><div class="tn">Pierre MAZAUD<small>? — avant 1807</small></div><div class="tn f">Jeanne LACOMBE<small>? — avant 1807</small></div></div></div></div>`}
+function stat(title){main.innerHTML=`<div class="eb">GRAPHIQUES · STATISTIQUES</div><h2 style="margin:4px 0 10px">${esc(title)}</h2><div class="tools"><button class="btn">⤓ Exporter</button><button class="btn">🖨 Imprimer</button><button class="btn" data-go="d">📊 Aussi en diagramme</button></div><div class="tree" style="place-items:end center">${[60,85,40,70,30,55].map(h=>`<span style="display:inline-block;width:34px;height:${h*2.4}px;background:var(--blueb);border:2px solid var(--line);margin:0 6px"></span>`).join('')}</div>`}
+const cards=[['Carte en grille (copie)','▦ Carte en grille · ✍ À la main','7 déc. 2026','#e9a36b'],['Carte en grille','▦ Carte en grille · ✍ À la main','6 déc. 2026','#e9a36b'],['Où sont nés les MAZAUD et les LACOMBE','🌀 Anamorphose · ✍ À la main','5 déc. 2026','#d9cfc0'],['Où sont nés mes ancêtres','🗺 Carte colorée par zones · ✍ À la main','5 déc. 2026','#cfd6de'],['Métiers les plus fréquents','📊 Barres horizontales · ✍ À la main','2 déc. 2026','#7aa5f5'],['Avec les frontières de l’époque','🏛 Frontières de l’époque · ✍ À la main','2 déc. 2026','#d5dbe0'],['Où sont nés mes ancêtres','🗺 Carte colorée par zones · ✍ À la main','2 déc. 2026','#b4562a'],['Ma généalogie en chiffres','🔢 Cartes de chiffres (KPI) · ✍ À la main','21 oct. 2026','#e7eefc']];
+function diagrams(){main.innerHTML=`<div class="eb">DIAGRAMMES › TOUS</div><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h2 style="margin:4px 0">🗂 Tous mes diagrammes</h2><p class="muted" style="margin:0">Tous tes diagrammes, du plus récent au plus ancien. Chacun dit d’où viennent ses chiffres et où il est posé.</p></div><div style="display:flex;gap:7px"><button class="btn pri">＋ Nouveau diagramme</button><button class="btn">⚙</button><button class="btn">⋯</button></div></div>
+<div class="tools"><input aria-label="Chercher un diagramme" placeholder="🔍 Chercher un diagramme…" style="font:inherit;font-size:16px;border:2px solid var(--line);padding:6px 8px;min-height:38px;background:var(--card);color:var(--ink)"><b>8 diagrammes · 1 dossier</b><button class="btn pri">▦ Vignettes</button><button class="btn">☰ Liste</button><button class="btn">Trier : les plus récents ⌄</button><button class="btn">Filtrer ▾</button><button class="btn">☑ Choisir</button><button class="btn">⋯</button></div>
+<div class="h3">DOSSIERS</div><div class="folder"><div class="ic"></div><b>carte test</b><div class="muted">2 diagrammes · 1 dossier</div></div>
+<div class="h3">DIAGRAMMES</div><div class="cards">${cards.map(([t,k,d,c])=>`<div class="card"><div class="th" style="background:${c}"><i>☆</i></div><div class="bd"><b>${esc(t)}</b><span class="muted">${esc(k)}</span><span><span class="fig">📌 FIGÉ</span> <span class="muted">${d}</span></span></div><div class="ft">Posé nulle part<button class="btn" style="min-height:28px;padding:0 8px;box-shadow:none">⋯</button></div></div>`).join('')}</div>`}
+function saved(){main.innerHTML=`<div class="eb">GRAPHIQUES · ENREGISTRÉES</div><h2 style="margin:4px 0 10px">💾 Mes vues enregistrées</h2><p class="muted">Une vue garde la personne, le graphique et ses réglages. Clique pour la rouvrir telle quelle.</p><div class="cards" style="margin-top:12px"><div class="card"><div class="th" style="background:var(--soft)"></div><div class="bd"><b>Arbre des ascendants — Gaspard MAZAUD</b><span class="muted">20 générations · portraits</span></div></div><div class="card"><div class="th" style="background:var(--soft)"></div><div class="bd"><b>Éventail — Jeanne LACOMBE</b><span class="muted">8 générations</span></div></div></div>`}
+function tab(k,focus){['g','d','e'].forEach(x=>{const on=x===k;$('st-'+x).setAttribute('aria-selected',on);$('st-'+x).tabIndex=on?0:-1;$('side-'+x).hidden=!on;if(on&&focus)$('st-'+x).focus()});k==='g'?graph(G[+(document.querySelector('[data-g].on')?.dataset.g||0)][1],0):k==='d'?diagrams():saved()}
+document.querySelector('.stabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.id.slice(3))});
+document.querySelector('.stabs').addEventListener('keydown',e=>{const o=['g','d','e'],i=o.findIndex(x=>$('st-'+x).getAttribute('aria-selected')==='true');const j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-9;if(j===-9)return;e.preventDefault();tab(o[(j+3)%3],true)});
+$('glist').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;$('glist').querySelectorAll('.it').forEach(x=>x.classList.toggle('on',x===b));if(b.dataset.g!=null){const [,l,a]=G[+b.dataset.g];graph(l,a)}else stat(S[+b.dataset.s])});
+document.addEventListener('click',e=>{if(e.target.closest('[data-go="d"]'))tab('d')});
+graph(G[0][1],0);
+}</script>

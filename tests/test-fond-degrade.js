@@ -107,7 +107,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: appRoot, encod
         return p;
     };
     const goTheme = async p => { await p.evaluate(() => { location.hash = '#maintenance'; }); await p.waitForTimeout(900);
-        await p.locator('[data-side-value="look_theme"]').first().click(); await p.waitForSelector('#lc-fond', {state: 'visible'}); await p.waitForTimeout(400); };
+        await p.evaluate(() => { const st = window.LCNDA_APP.state; st.regATab = {...(st.regATab || {}), look_theme: 'Fonds'}; }); /* l’onglet « Fonds » de Thème et couleurs */ await p.locator('[data-side-value="look_theme"]').first().click(); await p.waitForSelector('#lc-fond', {state: 'visible'}); await p.waitForTimeout(400); };
     const goTab = async (p, mod) => { await p.evaluate(m => window.LCNDA_APP.setModule(m), mod); await p.waitForFunction(m => document.documentElement.getAttribute('data-page-ouverte') === m, mod); await p.waitForTimeout(500); };
     const shot = async (p, name, loc) => { if (SHOTS) await (loc || p).screenshot({path: path.join(SHOTS, name)}); };
     const pvStyle = p => p.locator('.lcf-dlg [data-mk-pv-ws]').getAttribute('style');

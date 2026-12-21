@@ -78,6 +78,8 @@
     let defStyle = null; // le style par défaut (appliqué aux diagrammes sans style à eux)
     const loadDefault = () => { const d = ls.get(DEF_KEY, null); defStyle = d && typeof d === 'object' && d.v ? {id: String(d.id || ''), name: String(d.name || 'Mon style').slice(0, 60), v: cleanStyle(d.v)} : null; };
     function setDefault(st) { defStyle = st ? {id: st.id || '', name: st.name || 'Mon style', v: cleanStyle(st.v)} : null; if (hasDom) ls.set(DEF_KEY, defStyle); }
+    /** 🎨 le style de départ d'un diagramme sans style à lui : celui de sa sorte (Réglages → Écrans → Diagrammes, heritage-diagram-theme-survol.js), sinon le style par défaut */
+    const defFor = kind => { try { const k = ext.diagramKindStyle?.(kind); if (k && k.v) return {id: String(k.id || ''), name: String(k.name || 'Mon style'), v: cleanStyle(k.v)}; } catch (_) {} return defStyle; };
     /** les valeurs d'un style posées sur un diagramme (o.style = son nom ; « Comme avant » = 'none') */
     /** une sorte qui se sert elle-même d'une clé du style (o.scale : échelle, dégradé… ; o.bg : la couleur du fond d'un arbre décoratif) :
      *  le style ne l'écrase pas ; la taille du texte va dans o.fontScale */
@@ -148,7 +150,8 @@
     }
     /** le dessin commun appelle prepare avant d'assembler : style par défaut, petits multiples */
     function prepare(s, kind) {
-        if (!s.o.style && defStyle) { const v = defStyle.v; STYLE_KEYS.forEach(k => { if (v[k] === undefined) return; let key = k; if (k === 'scale' && owns(s.kind, 'scale')) key = 'fontScale'; else if ((k === 'bg' || k === 'bgColor') && owns(s.kind, 'bg')) return; if (s.o[key] === undefined || s.o[key] === '') s.o[key] = v[k]; }); if (v.colors && !s.o.colors && !owns(s.kind, 'palette')) delete s.o.palette; }
+        const dfs = s.o.style ? null : defFor(s.kind);
+        if (!s.o.style && dfs) { const v = dfs.v; STYLE_KEYS.forEach(k => { if (v[k] === undefined) return; let key = k; if (k === 'scale' && owns(s.kind, 'scale')) key = 'fontScale'; else if ((k === 'bg' || k === 'bgColor') && owns(s.kind, 'bg')) return; if (s.o[key] === undefined || s.o[key] === '') s.o[key] = v[k]; }); if (v.colors && !s.o.colors && !owns(s.kind, 'palette')) delete s.o.palette; }
         if (s.o.facet && canFacet(s.kind) && seriesOf(s).length >= 2) return {spec: s, kind: facetKind(kind, s)};
         return null;
     }
@@ -403,10 +406,10 @@
     const sel = (attr, choices, v) => `<select ${attr}>${choices.map(([k, l]) => `<option value="${esc(k)}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     const swatches = c => `<span class="h-dgp-sw">${(c || []).slice(0, 8).map(x => `<i style="background:${esc(col(x, '#888'))}"></i>`).join('')}</span>`;
     function styleSec(spec) {
-        const o = spec.o || {}, cur = o.style || (defStyle ? 'default' : ''), pal = Array.isArray(o.colors) && o.colors.length ? o.colors : (defStyle?.v?.colors && !o.style ? defStyle.v.colors : (R().PALETTES[o.palette] || R().PALETTES.vive).slice(0, 8));
+        const dfs = defFor(spec.kind), o = spec.o || {}, cur = o.style || (dfs ? 'default' : ''), pal = Array.isArray(o.colors) && o.colors.length ? o.colors : (dfs?.v?.colors && !o.style ? dfs.v.colors : (R().PALETTES[o.palette] || R().PALETTES.vive).slice(0, 8));
         const all = styles();
         const cards = all.map(s => `<button type="button" class="h-dgp-card${cur === s.id ? ' is-active' : ''}" data-dgp-style="${esc(s.id)}" title="${esc(s.help || 'Mon style')}">${swatches(s.v.colors)}<b${s.v.font ? ` style="font-family:'${esc(s.v.font)}'"` : ''}>${esc(s.ready ? i18n(s.name) : s.name)}</b>${defStyle && defStyle.id === s.id ? '<small>⭐ par défaut</small>' : ''}</button>`).join('');
-        const v = k => o[k] ?? (!o.style && defStyle ? defStyle.v[k] : undefined);
+        const v = k => o[k] ?? (!o.style && dfs ? dfs.v[k] : undefined);
         return `<div class="h-dgp-cards">${cards}<button type="button" class="h-dgp-card${cur === 'none' ? ' is-active' : ''}" data-dgp-style="none" title="Les couleurs et réglages du type, comme avant"><span class="h-dgp-sw"></span><b>Comme avant</b></button></div>
             <div class="h-dgp-grid">
                 <div class="h-dgp-row"><span>Palette</span><span class="h-dgp-pal">${pal.map((c, j) => `<span class="h-dgp-pc"><input type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888')}" data-dgp-pc="${j}" aria-label="Couleur ${j + 1}"><button type="button" class="h-dg-x" data-dgp-pcdel="${j}" aria-label="Retirer cette couleur" title="Retirer">×</button></span>`).join('')}<button type="button" class="link-button" data-dgp-pcadd>＋ Couleur</button></span></div>
@@ -415,11 +418,11 @@
                 <label class="h-dgp-row"><span>Couleur des textes</span><input type="color" data-dgp-k="fg" value="${esc(/^#[0-9a-f]{6}$/i.test(v('fg') || '') ? v('fg') : '#1d1d1f')}"></label>
                 <label class="h-dgp-row"><span>Épaisseur des traits</span><input type="range" min="0.5" max="8" step="0.5" value="${esc(v('lineW') ?? 2.5)}" data-dgp-k="lineW" data-unit="px"></label>
                 <label class="h-dgp-row"><span>Coins arrondis</span><input type="range" min="0" max="16" step="1" value="${esc(v('radius') ?? 2)}" data-dgp-k="radius" data-unit="px"></label>
-                ${owns(spec.kind, 'scale') ? `<label class="h-dgp-row"><span>Taille du texte</span><input type="range" min="0.6" max="2.5" step="0.1" value="${esc(o.fontScale ?? (!o.style && defStyle ? defStyle.v.scale : undefined) ?? 1)}" data-dgp-k="fontScale" data-unit="×"></label>` : `<label class="h-dgp-row"><span>Taille du texte</span><input type="range" min="0.6" max="2.5" step="0.1" value="${esc(v('scale') ?? 1)}" data-dgp-k="scale" data-unit="×"></label>`}
+                ${owns(spec.kind, 'scale') ? `<label class="h-dgp-row"><span>Taille du texte</span><input type="range" min="0.6" max="2.5" step="0.1" value="${esc(o.fontScale ?? (!o.style && dfs ? dfs.v.scale : undefined) ?? 1)}" data-dgp-k="fontScale" data-unit="×"></label>` : `<label class="h-dgp-row"><span>Taille du texte</span><input type="range" min="0.6" max="2.5" step="0.1" value="${esc(v('scale') ?? 1)}" data-dgp-k="scale" data-unit="×"></label>`}
                 <label class="h-dgp-row"><span>Quadrillage</span>${sel('data-dgp-k="grid"', [['', 'Selon le type'], ['light', 'Léger'], ['strong', 'Marqué'], ['none', 'Aucun']], v('grid'))}</label>
             </div>
             <div class="h-dgp-acts"><button type="button" class="button small secondary" data-dgp-all title="Tous mes diagrammes prennent ce style (même ceux qui avaient le leur)">Appliquer à tous les diagrammes</button><button type="button" class="button small secondary" data-dgp-def title="Les nouveaux diagrammes, et ceux sans style à eux, le prennent">⭐ Style par défaut</button>${defStyle ? '<button type="button" class="link-button" data-dgp-nodef>Plus de style par défaut</button>' : ''}</div>
-            <div data-dgp-presets></div>`;
+            ${ext.diagramStyleExtra?.html ? (() => { try { return ext.diagramStyleExtra.html(spec); } catch (e) { console.error(e); return ''; } })() : ''}<div data-dgp-presets></div>`; // 🌗 clair ou sombre, 💾 ce style pour cette sorte (heritage-diagram-theme-survol.js)
     }
     function notesSec(spec) {
         const notes = Array.isArray(spec.o?.notes) ? spec.o.notes : [];
@@ -483,8 +486,8 @@
         api.repaintPerso = () => { if (el.isConnected && el.querySelector('[data-dgp]')) paint(); };
         try { ext.diagramPersoTidy?.bind(el, {...api, changed, spec}, sig); } catch (e) { console.error(e); } // 🔍 chercher, ● ↺, 📋 copier un style
         const o = () => { const s = spec(); s.o = s.o || {}; return s.o; };
-        const ownColors = () => { const oo = o(); if (!Array.isArray(oo.colors) || !oo.colors.length) oo.colors = (defStyle?.v?.colors && !oo.style ? defStyle.v.colors : (R().PALETTES[oo.palette] || R().PALETTES.vive).slice(0, 8)).slice(); return oo.colors; };
-        const mineStyle = () => { const oo = o(); if (!oo.style || oo.style === 'none' || oo.style === 'default') { const base = !oo.style && defStyle ? defStyle.v : {}; const kd = spec().kind; STYLE_KEYS.forEach(k => { if (base[k] === undefined) return; if ((k === 'bg' || k === 'bgColor') && owns(kd, 'bg')) return; const key = k === 'scale' && owns(kd, 'scale') ? 'fontScale' : k; if (oo[key] === undefined) oo[key] = clone(base[k]); }); oo.style = 'custom'; } else if (!String(oo.style).endsWith('*') && oo.style !== 'custom') oo.style = String(oo.style) + '*'; };
+        const ownColors = () => { const oo = o(), dfs = defFor(spec().kind); if (!Array.isArray(oo.colors) || !oo.colors.length) oo.colors = (dfs?.v?.colors && !oo.style ? dfs.v.colors : (R().PALETTES[oo.palette] || R().PALETTES.vive).slice(0, 8)).slice(); return oo.colors; };
+        const mineStyle = () => { const oo = o(); if (!oo.style || oo.style === 'none' || oo.style === 'default') { const kd = spec().kind, dfs = defFor(kd), base = !oo.style && dfs ? dfs.v : {}; STYLE_KEYS.forEach(k => { if (base[k] === undefined) return; if ((k === 'bg' || k === 'bgColor') && owns(kd, 'bg')) return; const key = k === 'scale' && owns(kd, 'scale') ? 'fontScale' : k; if (oo[key] === undefined) oo[key] = clone(base[k]); }); oo.style = 'custom'; } else if (!String(oo.style).endsWith('*') && oo.style !== 'custom') oo.style = String(oo.style) + '*'; };
         el.addEventListener('toggle', e => { const d = e.target.closest?.('[data-dgp-sec], [data-dgp-xsec]'); if (!d) return; const v = openSecs(), id = d.dataset.dgpSec || 'x:' + d.dataset.dgpXsec; if (d.open) v[id] = 1; else delete v[id]; ls.set(OPEN_KEY, v); }, {capture: true, signal: ac.signal});
         el.addEventListener('input', e => {
             const t = e.target;
@@ -545,7 +548,7 @@
     /** le style tel qu'il est sur ce diagramme (prêt, à moi, ou retouché) */
     function currentStyle(s) {
         const o = s.o || {}, id = String(o.style || '').replace(/\*$/, ''), base = styleById(id);
-        const v = cleanStyle({...(!o.style && defStyle ? defStyle.v : {}), ...ownStyle(o)});
+        const dfs = defFor(s.kind), v = cleanStyle({...(!o.style && dfs ? dfs.v : {}), ...ownStyle(o)});
         return {id: base && !String(o.style).endsWith('*') ? base.id : 'custom', name: base ? base.name + (String(o.style).endsWith('*') ? ' ' + i18n('(retouché)') : '') : 'Mon style', v};
     }
     /** « Appliquer à tous » : chaque diagramme enregistré prend ce style (↶ Annuler remet le style d'avant de chacun) */
@@ -665,9 +668,9 @@
     // 🔢 le choix libre du nombre de générations et 💬 la bulle des données : deux fichiers chargés après celui-ci
     if (hasDom && document.head && typeof document.createElement === 'function' && !root.__lcndaDgpMore) {
         root.__lcndaDgpMore = 1;
-        try { ['assets/js/heritage-diagram-gens.js?v=1', 'assets/js/heritage-diagram-bulle.js?v=2'].forEach(src => { if (document.querySelector(`script[src^="${src.split('?')[0]}"]`)) return; const sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); }); } catch (_) {}
+        try { ['assets/js/heritage-diagram-gens.js?v=1', 'assets/js/heritage-diagram-bulle.js?v=3'].forEach(src => { if (document.querySelector(`script[src^="${src.split('?')[0]}"]`)) return; const sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); }); } catch (_) {}
     }
     if (!hook() && hasDom) document.addEventListener('DOMContentLoaded', hook);
     ext.diagramPerso = {pane, afterDraw, mount, player, recordSvgs, timeInfo, frameSpec, refValue, median, mean, applyStyle, currentStyle, styles, READY, STYLE_KEYS, cleanStyle, setDefault, getDefault: () => defStyle,
-        canFacet, hasAxis, xOfYear, NOTE_KINDS, REF_KINDS, styleCss, overlay, prepare, hook};
+        canFacet, hasAxis, xOfYear, NOTE_KINDS, REF_KINDS, styleCss, overlay, prepare, hook, defFor, styleById};
 })();

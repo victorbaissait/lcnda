@@ -125,3 +125,17 @@ Chercher dans cette page ¦ Traži na ovoj stranici ¦ Išči na tej strani
 Tout montrer ¦ Prikaži sve ¦ Prikaži vse
 Widgets et bibliothèque ¦ Widgeti i knjižnica ¦ Gradniki in knjižnica
 Widgets posés sur le tableau de bord ¦ Widgeti postavljeni na nadzornu ploču ¦ Gradniki na nadzorni plošči
+# « Thème et couleurs » en onglets (app.js REGLAGES_A_PIECES.look_theme)
+Le thème et tes thèmes, les cadres, les fonds, le texte et les liens, les noms et les dates, la langue, l’icône. Un onglet par sujet. ¦ Tema i tvoje teme, okviri, pozadine, tekst i poveznice, imena i datumi, jezik, ikona. Jedna kartica po temi. ¦ Tema in tvoje teme, okvirji, ozadja, besedilo in povezave, imena in datumi, jezik, ikona. En zavihek na temo.
+reglages-onglet|Cadres ¦ Okviri ¦ Okvirji
+reglages-onglet|Fonds ¦ Pozadine ¦ Ozadja
+Texte et liens ¦ Tekst i poveznice ¦ Besedilo in povezave
+Noms, dates, unités ¦ Imena, datumi, jedinice ¦ Imena, datumi, enote
+Le thème : clair ou sombre, le preset et tes thèmes, la couleur principale, le fond des blocs de fiche ¦ Tema: svijetla ili tamna, predložak i tvoje teme, glavna boja, pozadina blokova zapisa ¦ Tema: svetla ali temna, prednastavitev in tvoje teme, glavna barva, ozadje blokov zapisa
+Les cadres de l’app et tous les cadres ¦ Okviri aplikacije i svi okviri ¦ Okvirji aplikacije in vsi okvirji
+Le fond des pages ¦ Pozadina stranica ¦ Ozadje strani
+La police, la taille du texte et le style des liens ¦ Font, veličina teksta i stil poveznica ¦ Pisava, velikost besedila in slog povezav
+L’écriture des noms et des dates, l’unité des distances, l’accord des mots ¦ Pisanje imena i datuma, jedinica udaljenosti, slaganje riječi ¦ Zapis imen in datumov, enota razdalje, ujemanje besed
+La langue de l’app et le calendrier par défaut ¦ Jezik aplikacije i zadani kalendar ¦ Jezik aplikacije in privzeti koledar
+L’icône de l’app : Dock, barre des tâches, onglet du navigateur ¦ Ikona aplikacije: Dock, programska traka, kartica preglednika ¦ Ikona aplikacije: Dock, opravilna vrstica, zavihek brskalnika
+Le nom affiché en haut, le lecteur de sons et de vidéos, et ce qui n’a pas encore d’onglet ¦ Ime prikazano gore, reproduktor zvuka i videa te ono što još nema karticu ¦ Ime, prikazano zgoraj, predvajalnik zvoka in videa ter tisto, kar še nima zavihka

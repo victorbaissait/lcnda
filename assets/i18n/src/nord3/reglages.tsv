@@ -125,3 +125,17 @@ Chercher dans cette page ¦ Caută în această pagină
 Tout montrer ¦ Arată tot
 Widgets et bibliothèque ¦ Widgeturi și bibliotecă
 Widgets posés sur le tableau de bord ¦ Widgeturi puse pe tabloul de bord
+# « Thème et couleurs » en onglets (app.js REGLAGES_A_PIECES.look_theme)
+Le thème et tes thèmes, les cadres, les fonds, le texte et les liens, les noms et les dates, la langue, l’icône. Un onglet par sujet. ¦ Tema și temele tale, cadrele, fundalurile, textul și linkurile, numele și datele, limba, pictograma. O filă pentru fiecare subiect.
+reglages-onglet|Cadres ¦ Cadre
+reglages-onglet|Fonds ¦ Fundaluri
+Texte et liens ¦ Text și linkuri
+Noms, dates, unités ¦ Nume, date, unități
+Le thème : clair ou sombre, le preset et tes thèmes, la couleur principale, le fond des blocs de fiche ¦ Tema: luminoasă sau întunecată, presetarea și temele tale, culoarea principală, fundalul blocurilor fișei
+Les cadres de l’app et tous les cadres ¦ Cadrele aplicației și toate cadrele
+Le fond des pages ¦ Fundalul paginilor
+La police, la taille du texte et le style des liens ¦ Fontul, mărimea textului și stilul linkurilor
+L’écriture des noms et des dates, l’unité des distances, l’accord des mots ¦ Scrierea numelor și a datelor, unitatea de distanță, acordul cuvintelor
+La langue de l’app et le calendrier par défaut ¦ Limba aplicației și calendarul implicit
+L’icône de l’app : Dock, barre des tâches, onglet du navigateur ¦ Pictograma aplicației: Dock, bara de activități, fila browserului
+Le nom affiché en haut, le lecteur de sons et de vidéos, et ce qui n’a pas encore d’onglet ¦ Numele afișat sus, playerul audio și video și ce nu are încă o filă

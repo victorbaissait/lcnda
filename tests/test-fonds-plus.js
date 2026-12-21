@@ -131,7 +131,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         return page;
     };
     const goTheme = async page => { await page.evaluate(() => { location.hash = '#maintenance'; }); await page.waitForTimeout(900);
-        await page.locator('[data-side-value="look_theme"]').first().click(); await page.waitForSelector('#lc-fond', {state: 'visible'}); await page.waitForTimeout(400); };
+        await page.evaluate(() => { const st = window.LCNDA_APP.state; st.regATab = {...(st.regATab || {}), look_theme: 'Fonds'}; }); /* l’onglet « Fonds » de Thème et couleurs */ await page.locator('[data-side-value="look_theme"]').first().click(); await page.waitForSelector('#lc-fond', {state: 'visible'}); await page.waitForTimeout(400); };
     const groupsState = page => page.$$eval('#lc-fond .lcf-gh', bs => bs.map(b => [b.dataset.lcfGroup, b.getAttribute('aria-expanded')]));
     const drag = async (page, from, to) => { const box = await page.locator('[data-mk-canvas]').boundingBox();
         await page.mouse.move(box.x + box.width * from[0], box.y + box.height * from[1]); await page.mouse.down();

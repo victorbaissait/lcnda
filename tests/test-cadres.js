@@ -828,7 +828,7 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
 
         /* ── 🖌 Cadres de l'app (Réglages → Apparence) ── */
         const appStore = () => p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-app') || 'null'));
-        const toLook = async () => { await closeAll(); await p.evaluate(() => { location.hash = '#maintenance/look_theme'; }); await p.waitForSelector('#workspace [data-cadres-app]', {timeout: 20000}); await sleep(400); };
+        const toLook = async () => { await closeAll(); await p.evaluate(() => { const st = window.LCNDA_APP.state; st.regATab = {...(st.regATab || {}), look_theme: 'Cadres'}; /* l’onglet « Cadres » de Thème et couleurs */ location.hash = '#maintenance/look_theme'; }); await p.waitForSelector('#workspace [data-cadres-app]', {timeout: 20000}); await sleep(400); };
         const cardSel = '#workspace .cadres-app-pv .card';
         await t('🖌 Cadres de l’app : tous les cadres (tirets, coins 8 px, ombre douce), aperçu sur de vrais morceaux de l’app ; gardé ; ↶', async () => {
             await toLook();

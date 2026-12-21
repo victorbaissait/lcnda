@@ -721,7 +721,7 @@
         if (st.s !== s) return;
         s.groups = s.groups.filter(g => g.key !== 'crit');
         if (ids) {
-            const list = [...ids].slice(0, 300), pp = list.length ? await api('diagram_people', {ids: list.join(',')}).catch(() => ({people: []})) : {people: []};
+            const list = [...ids].slice(0, 300), pp = list.length ? await api('diagram_people', {ids: list.join(','), for: 'edit'}).catch(() => ({people: []})) : {people: []};
             const inTarget = new Set(s.target ? itemsOf(s.target).map(x => C().sameKey(x)) : []);
             const rows = (pp.people || []).map(p => pickToItem('person', {id: p.id, title: p.name, meta: [p.birth, p.death].filter(Boolean).map(x => String(x).slice(0, 4)).join('–')})).filter(Boolean).map(it => ({it, on: true, dup: inTarget.has(C().sameKey(it))}));
             s.groups.unshift({key: 'crit', label: `👤 ${T('Les personnes qui répondent aux critères')}`, src: ext.criteria.text(s.crit), rows, empty: T('Personne ne répond à ces critères.')});

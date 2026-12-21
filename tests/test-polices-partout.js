@@ -101,7 +101,7 @@ const finish = () => { console.log(`${failed ? '✗' : '✓'} polices partout : 
         });
 
         await t('Réglages → Apparence : toute la liste, la police d’avant (Palatino) gardée ; « Aa » ouvre la fenêtre commune', async () => {
-            await page.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_theme'; A.setModule('maintenance'); });
+            await page.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_theme'; (A.state.regATab ||= {}).look_theme = 'Texte et liens'; A.setModule('maintenance'); });
             await page.waitForSelector('#font-family-select', { state: 'attached', timeout: 20000 });
             const m = await menu(page, '#font-family-select'); full(m, 'apparence'); assert.equal(m.value, 'palatino');
             await page.click('#detect-local-fonts'); await page.waitForSelector('dialog.lcf-dlg[open] .lcf-row');

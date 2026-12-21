@@ -227,11 +227,20 @@ function diagram_links_person(PDO $pdo, int $from, int $to): void
     $pdo->prepare("DELETE FROM diagram_links WHERE entity_type='person' AND entity_id=?")->execute([$from]);
 }
 
-/** Des personnes pour une frise : naissance, décès (années décimales si la date est précise), sexe */
-function diagram_people(PDO $pdo, array $ids): array
+/**
+ * Des personnes pour une frise ou derrière une marque de diagramme (liste data-dfa-pids, ADN en chiffres…) : {people: [{id, name, gender, birth, death}], masked: {living, private}}.
+ * 🔒 Vivants et fiches confidentielles : ôtés de la liste et seulement comptés (masked), comme la 💬 bulle (lib/diagram_bulle.php).
+ *   ?vivants=1 : « Montrer aussi les vivants (seulement chez toi) » — écouté pour le propriétaire seulement (dbl_show_living) ; les confidentielles restent ôtées.
+ *   ?for=edit : un outil où le propriétaire construit ses propres données (🧺 panier par critères, frise « Sa descendance », choix d'une
+ *   personne dans l'éditeur) : tout, comme avant. En consultation ou pour un invité du réseau, ces deux demandes sont ignorées : tout reste masqué.
+ */
+function diagram_people(PDO $pdo, array $ids, array $q = []): array
 {
     $ids = array_values(array_unique(array_filter(array_map('intval', array_slice($ids, 0, 500)))));
-    if (!$ids) { return ['people' => []]; }
+    if (!$ids) { return ['people' => [], 'masked' => ['living' => 0, 'private' => 0]]; }
+    require_once __DIR__ . '/diagram_bulle.php';
+    $edit = is_scalar($q['for'] ?? null) && (string) $q['for'] === 'edit' && dbl_viewer_is_owner();
+    $hidden = $edit ? [] : dbl_hidden_for($pdo, $q);
     $in = implode(',', $ids);
     $rows = $pdo->query("SELECT p.id, p.first_name, p.last_name, p.gender,
             (SELECT COALESCE(NULLIF(e.sort_date,''), CAST(e.year AS TEXT), e.date_text) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('BIRT','CHR','BAPM') AND (COALESCE(e.sort_date,'')<>'' OR e.year IS NOT NULL OR COALESCE(e.date_text,'')<>'') ORDER BY t.gedcom_tag='BIRT' DESC, e.sort_date LIMIT 1) AS birth,
@@ -239,6 +248,12 @@ function diagram_people(PDO $pdo, array $ids): array
         FROM persons p WHERE p.id IN ($in)")->fetchAll();
     $order = array_flip($ids);
     usort($rows, static fn($a, $b) => $order[(int) $a['id']] <=> $order[(int) $b['id']]);
+    $masked = ['living' => 0, 'private' => 0];
+    $rows = array_values(array_filter($rows, static function ($r) use ($hidden, &$masked) {
+        $h = $hidden[(int) $r['id']] ?? '';
+        if ($h === 'living' || $h === 'private') { $masked[$h]++; return false; }
+        return true;
+    }));
     return ['people' => array_map(static fn($r) => ['id' => (int) $r['id'], 'name' => trim($r['first_name'] . ' ' . $r['last_name']), 'gender' => (string) $r['gender'],
-        'birth' => (string) ($r['birth'] ?? ''), 'death' => (string) ($r['death'] ?? '')], $rows)];
+        'birth' => (string) ($r['birth'] ?? ''), 'death' => (string) ($r['death'] ?? '')], $rows), 'masked' => $masked];
 }

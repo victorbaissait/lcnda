@@ -78,7 +78,7 @@ function engine(stored = null) {
     const consoleErrs = [];
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|tile\.openstreetmap|net::/i.test(m.text())) consoleErrs.push(m.text()); });
     try {
-        const openSettings = async () => { await B.go('maintenance', {maintenanceTab: 'look_theme'}); await p.waitForSelector('#lc-liens-panel [data-lks-pre="classique"]', {timeout: 20000}); await p.click('#lc-liens-panel [data-lks-tab="int"]'); await sleep(300); };
+        const openSettings = async () => { await B.go('maintenance', {maintenanceTab: 'look_theme', regATab: {look_theme: 'Texte et liens'}}); /* l’onglet du cadre */ await p.waitForSelector('#lc-liens-panel [data-lks-pre="classique"]', {timeout: 20000}); await p.click('#lc-liens-panel [data-lks-tab="int"]'); await sleep(300); };
         const openPerson = async () => { await B.go('personnes', {currentPersonId: 3}); await p.waitForSelector('#workspace .fl-place-link', {timeout: 20000}); await sleep(300); };
         const openPlace = async () => { await openPerson(); await p.click('#workspace .fl-place-link'); await p.waitForSelector('#workspace a.ui-ext-link:not(.button)', {timeout: 20000, state: 'attached'}); await sleep(300); };
         const openList = async () => { await B.go('listes', {listType: 'persons'}); await p.waitForSelector('#workspace .table-link', {timeout: 20000}); await sleep(300); };
@@ -195,6 +195,7 @@ function engine(stored = null) {
             await p.click('#lc-liens-panel [data-lks-pick]');
             await p.waitForSelector('.ui-ig', {timeout: 5000});
             await p.fill('.ui-ig .ui-ig-q', 'maison');
+            await p.mouse.move(2, 2); // (la souris restée sur une case de la grille : sa bulle K12 retire son title pendant le survol)
             await sleep(200);
             await p.click('.ui-ig .ui-ig-tile[title="maison"] >> nth=0');
             await sleep(200);

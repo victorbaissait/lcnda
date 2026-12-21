@@ -35,6 +35,8 @@ function save_app_settings(PDO $pdo, array $data): never
         if ($key === 'genealogie-fonds-perso' && function_exists('fonds_perso_clean_value')) { $value = fonds_perso_clean_value($value) ?? '[]'; } // 🧩 ✏️ Mes fonds : SVG assaini (lib/fonds_perso.php)
         if ($key === 'genealogie-fonds-onglets' && function_exists('fonds_onglets_clean_value')) { $value = fonds_onglets_clean_value($value) ?? '{}'; } // 📑 Fonds par onglet (lib/fonds_perso.php)
         if ($key === 'genealogie-topbar-infos') { $value = topbar_infos_clean_value($value) ?? '{}'; } // 🕘 infos de la barre du haut : seulement les clés et valeurs connues
+        if ($key === 'genealogie-diagrammes-affichage') { $value = diagrammes_affichage_clean_value($value) ?? '{}'; } // 🌗 🖱 diagrammes : thème, export, survol (clés et valeurs connues)
+        if ($key === 'genealogie-diagrammes-styles-sortes') { $value = diagrammes_styles_sortes_clean_value($value) ?? '{}'; } // 🎨 diagrammes : le style de départ de chaque sorte
         $upsert->execute([$key, $value]);
         $saved++;
     }
@@ -70,6 +72,55 @@ function topbar_infos_clean_value(string $value): ?string
     }
     if (isset($d['color']) && is_string($d['color']) && preg_match('/^(#[0-9a-fA-F]{6})?$/D', $d['color'])) { $out['color'] = strtolower($d['color']); }
     return json_encode($out ?: new stdClass(), JSON_UNESCAPED_SLASHES) ?: null;
+}
+
+/**
+ * 🌗 🖱 Les diagrammes (« genealogie-diagrammes-affichage », assets/js/heritage-diagram-theme-survol.js) : le thème (auto, light, dark),
+ * l’export (light, screen) et le survol (pct, people, click, vivants : vrai ou faux) ; le reste est jeté (même règle que clean() du fichier JS).
+ */
+function diagrammes_affichage_clean_value(string $value): ?string
+{
+    $d = json_decode($value, true);
+    if (!is_array($d) || ($d !== [] && array_is_list($d))) { return null; }
+    $out = [];
+    foreach (['theme' => ['auto', 'light', 'dark'], 'exp' => ['light', 'screen']] as $k => $ok) {
+        if (isset($d[$k]) && is_string($d[$k]) && in_array($d[$k], $ok, true)) { $out[$k] = $d[$k]; }
+    }
+    foreach (['pct', 'people', 'click', 'vivants'] as $k) { // vivants : « Montrer aussi les vivants (seulement chez toi) » (écouté pour le propriétaire seulement : lib/diagram_bulle.php)
+        if (isset($d[$k]) && is_bool($d[$k])) { $out[$k] = $d[$k]; }
+    }
+    return json_encode($out ?: new stdClass(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: null;
+}
+
+/**
+ * 🎨 Le style de départ de chaque sorte de diagramme (« genealogie-diagrammes-styles-sortes ») : seulement les cinq sortes connues
+ * (bars, parts, maps, trees, lines) ; chacune le nom court d’un style (« sobre », « mine:Mon style ») ou un style à soi {name, v}
+ * dont les valeurs sont des textes courts, des nombres ou des listes de couleurs (le fichier JS les relit avec cleanStyle).
+ */
+function diagrammes_styles_sortes_clean_value(string $value): ?string
+{
+    $d = json_decode($value, true);
+    if (!is_array($d) || ($d !== [] && array_is_list($d))) { return null; }
+    $scalar = static function ($x, int $depth = 0) use (&$scalar) {
+        if (is_bool($x) || is_int($x) || is_float($x)) { return $x; }
+        if (is_string($x)) { return mb_substr(str_replace(['<', '>'], '', $x), 0, 200); }
+        if (is_array($x) && $depth < 4) {
+            $o = [];
+            foreach (array_slice($x, 0, 60, true) as $k => $v) { $c = $scalar($v, $depth + 1); if ($c !== null && (is_int($k) || preg_match('/^[A-Za-z0-9_]{1,40}$/', (string) $k))) { $o[$k] = $c; } }
+            return $o;
+        }
+        return null;
+    };
+    $out = [];
+    foreach (['bars', 'parts', 'maps', 'trees', 'lines'] as $f) {
+        $x = $d[$f] ?? null;
+        if (is_string($x) && $x !== '' && mb_strlen($x) <= 80 && !preg_match('/[<>"]/', $x)) { $out[$f] = $x; }
+        elseif (is_array($x) && !array_is_list($x) && is_array($x['v'] ?? null)) {
+            $out[$f] = ['name' => mb_substr(str_replace(['<', '>'], '', (string) ($x['name'] ?? '')), 0, 60), 'v' => $scalar($x['v']) ?: new stdClass()];
+        }
+    }
+    $json = json_encode($out ?: new stdClass(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    return $json !== false && strlen($json) <= 200000 ? $json : null;
 }
 
 /** Pour index.php : les réglages de la base, injectés dans la page avant le démarrage de l'interface. */

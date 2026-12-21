@@ -242,6 +242,7 @@
     async function exportAs(fmt, name, spec, o = {}) {
         if (R().KINDS[spec.kind]?.logExport) post('access_note', {what: 'map_export', kind: spec.kind, format: fmt}).catch(() => {}); // 📜 Qui a vu quoi : une carte exportée (lib/verrou.php)
         const shared = await resolveLive(spec, {share: true}); let svg = drawSpec(shared, {exp: true}); // ce qui sort de l'app : figé, sans les vivants (♿ avec la phrase, si elle va dans les exports)
+        if (o.fields?.theme === 'screen' && ext.diagramTheme?.exportSvg) { try { svg = ext.diagramTheme.exportSvg(svg); } catch (e) { console.error(e); } } // 🌗 « À l’export : comme à l’écran » (heritage-diagram-theme-survol.js) ; sinon clair, pour imprimer
         if (window.LCNDA_FONTS?.embedSvg) svg = await window.LCNDA_FONTS.embedSvg(svg); // 🔤 une police embarquée (Très lisible, OpenDyslexic) mise dans le fichier
         if (fmt === 'svg') return download(new Blob([svg], {type: 'image/svg+xml'}), o.filename || fileName(name) + '.svg');
         if (fmt === 'csv') return download(new Blob(['﻿' + specCsv(spec.live?.follow ? await resolveLive(spec) : spec)], {type: 'text/csv;charset=utf-8'}), o.filename || fileName(name) + '.csv');
@@ -257,14 +258,16 @@
     function exportDialog(name, getSpec) {
         const UI = window.LCNDA_UI; if (!UI?.openExportDialog) return exportAs('png', name, getSpec()).catch(e => toast(e.message, 'error'));
         const run = fmt => o => exportAs(fmt, name, getSpec(), o);
-        UI.openExportDialog({title: name || 'Diagramme', defaultName: fileName(name), quality: 192, saveCopy: !!A().importMediaFile,
+        // 🌐 Page web (.html), 📐 atelier de mise en page, 🌗 « À l’export : clair / comme à l’écran » (heritage-diagram-theme-survol.js)
+        let more = null; try { more = ext.diagramExportExtra ? ext.diagramExportExtra({name, getSpec, fileName: fileName(name)}) : null; } catch (e) { console.error(e); }
+        UI.openExportDialog({title: name || 'Diagramme', defaultName: fileName(name), quality: 192, saveCopy: !!A().importMediaFile, fields: more?.fields || [],
             preview: async () => { const box = document.createElement('div'); box.className = 'h-dg-svg'; box.innerHTML = drawSpec(await resolveLive(getSpec(), {share: true})); return box; },
             formats: [{id: 'png', run: run('png')}, {id: 'jpg', run: run('jpg')}, {id: 'svg', hint: 'net à toutes les tailles', run: run('svg')},
                 {id: 'pdf', hint: i18n('par l’impression : « Enregistrer en PDF »'), ext: '', quality: false, run: run('print')}, {id: 'print', quality: false, run: run('print')},
                 {id: 'csv', label: '📄 CSV', hint: 'les chiffres, pour un tableur', ext: 'csv', quality: false, run: run('csv')},
                 ...(ext.openSheetEditor ? [{id: 'sheet', label: '🧾 Tableur', hint: 'ouvrir les chiffres dans le tableur', ext: '', quality: false, copy: false, goLabel: '🧾 Ouvrir dans le tableur', run: async () => { const sp = await resolveLive(getSpec()); setTimeout(() => ext.openRowsInSheet ? (() => { const t = ext.sheetTargets?.diagram?.fromData(sp); const sh = t?.sheets?.[0]; if (sh) ext.openRowsInSheet({name: name || 'Diagramme', rows: [sh.header, ...sh.rows]}); })() : null, 30); }}] : []),
                 {id: 'file', label: '💾 Fichier', hint: 'du diagramme, à réimporter', ext: 'diagramme.json', run: run('json')},
-                {id: 'copy', label: '📋 Copier l’image', hint: 'à coller ailleurs (⌘V)', ext: '', run: run('copy')}],
+                {id: 'copy', label: '📋 Copier l’image', hint: 'à coller ailleurs (⌘V)', ext: '', run: run('copy')}, ...(more?.formats || [])],
             content: diagramContent(name, getSpec)});
     }
     /** 📄 la fenêtre d'export commune (app-fiche-exports.js) : les formats d'un document (le diagramme, puis le tableau des données), WebP, Excel,
@@ -682,7 +685,7 @@
             // une personne choisie avec le menu de choix unique : ses dates entrent dans le diagramme
             box.addEventListener('picker-change', async e => { const pid = Number(e.detail.value) || 0; if (!pid) return;
                 window.LCNDA_PICKER.pickerSet(box.querySelector('.pk'), null); // le champ se vide pour la suivante
-                const r = await api('diagram_people', {ids: String(pid)}).catch(err => { toast(err.message, 'error'); return null; }); const p = r?.people?.[0]; if (!p) return;
+                const r = await api('diagram_people', {ids: String(pid), for: 'edit'}).catch(err => { toast(err.message, 'error'); return null; }); const p = r?.people?.[0]; if (!p) return;
                 const y = v => String(v || '').replace(/-00/g, '').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1').replace(/^(\d{4})-(\d{2})$/, '$2/$1');
                 if (spec.kind === 'timeline') {
                     if (!p.birth) return toast(i18n('{name} : pas de date de naissance dans sa fiche.', {name: p.name}), 'error');

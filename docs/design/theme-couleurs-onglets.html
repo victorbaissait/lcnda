@@ -1,0 +1,247 @@
+<title>Thème et couleurs en onglets</title>
+<meta name="claude:search" content="Maquette cliquable d'une application de généalogie : la page de réglages « Thème et couleurs » rangée en onglets, un par sujet (thème, mes thèmes, cadres, fonds, texte et liens, noms et dates, langue, icône de l'app, le reste), comme la page « Menus, colonne et listes ». Cadres noirs carrés, ombre bleue, onglets en ligne.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#14161c);--card:light-dark(#fff,#1d2029);--ink:light-dark(#111,#eef0f5);--mute:light-dark(#5b616c,#a8afbd);--line:light-dark(#111,#000);--sh:light-dark(#a9c1f5,#3a77e0);--blue:light-dark(#1d5fe8,#7aa5f5);--blueb:#1d5fe8;--soft:light-dark(#e3e7ee,#2c3140)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--blue)}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:6px 0 8px;letter-spacing:-.02em}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px;margin-bottom:18px}
+.tabs button{flex:none;font:inherit;font-weight:700;font-size:15px;border:2px solid var(--line);margin-left:-2px;background:var(--card);color:var(--ink);padding:10px 16px;min-height:48px;cursor:pointer}
+.tabs button:first-child{margin-left:0}
+.tabs button[aria-selected=true]{background:var(--blueb);color:#fff;position:relative;z-index:1}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.panel{background:var(--card);border:2px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:clamp(16px,3vw,28px)}
+.panel h2{font-size:22px;margin:0 0 4px}
+.panel h3{font-size:17px;margin:22px 0 4px;padding-top:16px;border-top:1.5px solid var(--soft)}
+.panel h3:first-of-type{border-top:0;padding-top:0;margin-top:14px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14.5px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 18px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14.5px}
+select,input[type=text]{font:inherit;font-size:16px;min-height:46px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;width:100%}
+input[type=color]{width:100%;height:46px;border:2px solid var(--line);padding:3px;background:var(--card)}
+input[type=range]{width:100%;accent-color:var(--blueb)}
+.btn{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;min-height:44px;cursor:pointer;box-shadow:3px 3px 0 var(--sh)}
+.btn.pri{background:var(--blueb);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lay-o{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--card);margin-top:8px}
+.lay-o:has(input:checked){box-shadow:3px 3px 0 var(--sh);outline:2px solid var(--blue);outline-offset:-4px}
+.lay-o input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--blueb)}
+.pc{display:block;font-size:13px;color:var(--mute)}
+.sw{display:flex;gap:4px}.sw i{width:22px;height:22px;border:1.5px solid var(--line);display:block}
+.list{display:grid;gap:8px}
+.item{display:flex;gap:12px;align-items:center;border:2px solid var(--line);padding:8px 12px;flex-wrap:wrap}
+.item b{flex:1 1 160px}
+.demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;border:1.5px dashed var(--soft);padding:14px;margin-bottom:14px}
+.demo>div{border:2px solid var(--line);padding:10px 12px;box-shadow:3px 3px 0 var(--sh);background:var(--card)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.tiles button{min-height:64px;border:2px solid var(--line);cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:flex-end;padding:6px;background:var(--card);text-align:left}
+.tiles button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:2px}
+details.fam{border:2px solid var(--line);margin-top:8px}
+details.fam>summary{cursor:pointer;font-weight:700;padding:10px 12px;min-height:44px}
+details.fam>div{padding:0 12px 12px}
+details.adv{margin-top:10px}details.adv>summary{cursor:pointer;font-weight:700;min-height:36px}
+.sample{border:2px solid var(--line);padding:14px;margin-top:12px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:36px}
+.chk input{width:20px;height:20px;accent-color:var(--blueb)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;padding-top:16px;border-top:2px solid var(--line)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border:1.5px solid var(--line);padding:1px 6px;margin-left:6px;vertical-align:2px}
+.icwrap{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:520px){.icwrap{grid-template-columns:1fr}.icbig{max-width:150px}}
+.icbig svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.icplaces{display:grid;gap:10px}
+.dock,.task,.tabn{display:flex;gap:8px;align-items:center;margin-top:4px;padding:6px 10px;border:1.5px solid var(--line)}
+.dock{background:light-dark(rgba(230,232,238,.9),#2a2d36);border-radius:12px;width:max-content;max-width:100%}
+.dock i{width:34px;height:34px;border-radius:9px;background:var(--soft);display:block}.dock span svg{width:38px;height:38px;display:block}
+.task{background:light-dark(#dfe3ea,#202228);width:max-content;max-width:100%}.task i{width:22px;height:22px;background:var(--soft);display:block}.task span svg{width:24px;height:24px;display:block}
+.tabn{background:var(--card);font-size:13px;width:max-content;max-width:100%;border-bottom:0}.tabn span svg{width:16px;height:16px;display:block}
+.icn button{flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}.icn button svg{width:40px;height:40px}
+.warn{border:2px solid var(--line);background:light-dark(#fff4d6,#3a3216);padding:8px 10px;font-size:14px;margin-top:10px}
+.seg2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+</style>
+
+<section class="band"><div class="wrap">
+<div class="top"><div><div class="eyebrow">RÉGLAGES · APPARENCE</div><h1>🎨 Thème et couleurs</h1></div><button class="btn" type="button" aria-label="Plus d’actions">⋯</button></div>
+<p class="lead">Le thème et tes thèmes, les cadres, les fonds, le texte et les liens, les noms et les dates, la langue, l’icône. Un onglet par sujet.</p>
+
+<div class="tabs" role="tablist" aria-label="Thème et couleurs" id="tabs"></div>
+<div id="panels"></div>
+
+<div class="foot">
+<button class="btn" type="button">↺ Remettre comme au départ</button>
+<button class="btn" type="button">Définir comme défaut du site</button>
+<button class="btn" type="button">Appliquer les défauts du site</button>
+<button class="btn" type="button">💾 Réglages enregistrés (0) ▸ ouvrir</button>
+</div>
+<p class="note">Ces quatre boutons restent en bas de chaque onglet : ils valent pour toute la page. Maquette : rien n'est enregistré. Clique sur les onglets ; ← → au clavier passe de l'un à l'autre.</p>
+</div></section>
+
+<template id="t-theme"><h2>Thème</h2><p class="sub">Le clair et le sombre, le preset et tes thèmes, la couleur principale, le fond des blocs de fiche.</p>
+<h3>🌗 Clair ou sombre</h3>
+<label class="lay-o"><input type="radio" name="th" checked><span>Mon thème, toujours (comme aujourd’hui)<span class="pc">✓ rien ne change sans toi · ✗ clair même le soir</span></span></label>
+<label class="lay-o"><input type="radio" name="th"><span>Suivre l’ordinateur (Mac, Windows, Linux)<span class="pc">✓ sombre le soir tout seul · ✗ l’app change d’allure</span></span></label>
+<details class="adv"><summary>⚙️ Réglages avancés ▸</summary><div class="g" style="margin-top:8px"><label class="f">De jour<select><option>Bleu net</option><option>Archives bleues</option></select></label><label class="f">De nuit<select><option>Nuit au grenier</option></select></label></div></details>
+<h3>Couleurs et thèmes</h3>
+<div class="g">
+<label class="f">Preset<select id="preset"><option value="#0066cc">Bleu net (de départ)</option><option value="#17703a">Forêt</option><option value="#9a3b1d">Terre cuite</option><option value="#5b3fb0">Encre violette</option><optgroup label="✎ Mes thèmes"><option value="#1d5fe8">Archives bleues</option><option value="#9a3b1d">Vieux registre</option></optgroup></select></label>
+<label class="f">Couleur principale<input type="color" id="blue" value="#0066cc"></label>
+<label class="f">Fond des blocs de fiche<select><option>Blanc</option><option>Papier</option><option>Gris très léger</option></select></label>
+</div>
+<div class="row" style="margin-top:14px"><b>✎ Mes thèmes <span class="tag">?</span></b><span style="flex:1"></span><button class="btn pri" type="button">＋ Nouveau thème…</button><button class="btn" type="button">⤒ Importer un réglage</button></div>
+<p class="pc" style="margin-top:4px">Tes thèmes à toi s’ajoutent à la liste « Preset » juste au-dessus, dans « ✎ Mes thèmes ».</p>
+<div class="list" style="margin-top:8px">
+<div class="item"><span class="sw"><i style="background:#1d5fe8"></i><i style="background:#f6f7f9"></i><i style="background:#111"></i></span><b>Archives bleues</b><button class="btn" type="button" data-use="#1d5fe8">Utiliser</button><button class="btn" type="button">✎</button></div>
+<div class="item"><span class="sw"><i style="background:#9a3b1d"></i><i style="background:#f4ecdf"></i><i style="background:#2a1d14"></i></span><b>Vieux registre</b><button class="btn" type="button" data-use="#9a3b1d">Utiliser</button><button class="btn" type="button">✎</button></div>
+</div>
+<details class="fam"><summary>⚙️ Gérer les presets (15)</summary><div><p class="pc">L’ordre et les designs montrés dans la liste « Preset ».</p><div class="row" style="margin-top:8px"><button class="btn" type="button">Dupliquer</button><button class="btn" type="button">⤓ Exporter</button><button class="btn pri" type="button">Enregistrer l’ordre et les designs montrés</button></div></div></details>
+<div class="sample"><b>Aperçu</b> — <button class="btn pri" type="button">Un bouton</button> <span style="margin-left:8px">et un <a href="#" style="color:var(--blueb)">lien</a></span></div>
+</template>
+
+
+<template id="t-cadres"><div class="row" style="justify-content:space-between"><h2>🖌 Cadres de l'app</h2><button class="btn" type="button">↺ Comme avant</button></div>
+<p class="sub">Le trait, les coins et l'ombre de tous les cadres, puis de chaque famille. Un bloc réglé avec son 🖌 garde son propre cadre.</p>
+<div class="demo"><div><b>Une carte</b><br><span class="pc">Les blocs des fiches et du tableau de bord</span></div><div style="background:var(--blueb);color:#fff;text-align:center;font-weight:700">Un bouton</div><div><b>Une fenêtre</b><br><span class="pc">par-dessus</span></div><div>Un champ</div><div><b>Onglet</b> · Autre</div><div>Un menu<br>Un autre choix</div><div><b>MAZAUD Jean</b><br><span class="pc">Un élément de liste</span></div></div>
+<div class="list" id="cadres-list"></div>
+<h3>🖼 Tous les cadres</h3>
+<p class="pc">Les cadres de chaque page, de chaque onglet et de chaque carte, et leurs noms.</p>
+<div class="row" style="margin-top:8px"><button class="btn" type="button">✏️ Modifier</button></div>
+</template>
+
+<template id="t-fonds"><h2>🧩 Fond des pages</h2><p class="sub">61 fonds en 5 familles, pour toute l’app ou seulement un onglet, et par zone.</p>
+<div class="row"><label class="lay-o" style="margin:0"><input type="radio" name="fz" checked><span>🌍 Appliquer partout</span></label><label class="lay-o" style="margin:0"><input type="radio" name="fz"><span>📑 Seulement sur cet onglet</span></label></div>
+<div id="fonds-fams"></div>
+<div class="row" style="margin-top:12px"><button class="btn" type="button">✏️ Créer mon fond</button></div>
+<h3>Réglage du fond</h3>
+<div class="g"><div><span class="pc" style="font-weight:700;color:var(--ink)">Taille du motif</span><div class="row" style="margin-top:6px"><button class="btn" type="button">Petit</button><button class="btn pri" type="button">Moyen</button><button class="btn" type="button">Grand</button></div></div>
+<label class="f">Intensité<input type="range" min="0" max="100" value="50"></label>
+<label class="f">Couleur du motif<select><option>Comme le thème</option></select></label></div>
+<h3>Où le montrer</h3>
+<div class="g" id="zones"></div>
+<h3>Aperçu</h3>
+<div class="row"><button class="btn pri" type="button">☀︎ Clair</button><button class="btn" type="button">☾ Sombre</button><span class="pc">sur</span><button class="btn pri" type="button">une fiche</button><button class="btn" type="button">le tableau de bord</button><button class="btn" type="button">les Réglages</button></div>
+</template>
+
+<template id="t-texte"><h2>Texte et liens</h2><p class="sub">La police, la taille du texte, et l’allure des liens.</p>
+<h3>Texte</h3>
+<div class="g">
+<label class="f">Police de caractères<select id="font"><option value="system-ui">Aa Police système (auto)</option><option value="Georgia,serif">Classique à empattements</option><option value="'Trebuchet MS',sans-serif">Ronde</option><option value="ui-monospace,monospace">Machine à écrire</option></select></label>
+<label class="f">Taille typographique : <output id="fso">100 %</output><input type="range" id="fs" min="85" max="140" step="5" value="100"></label>
+</div>
+<div class="sample" id="tsample"><b>Jean MAZAUD</b>, né le 12 mars 1874 à Valombre. Fils de Pierre MAZAUD et de Marie DURAND.</div>
+<h3>🔗 Style des liens <span class="tag">?</span></h3>
+<div class="sample" style="margin-top:6px"><a href="#" style="color:var(--blueb)">Saint-Amand-Montrond, Cher, Centre-Val de Loire, France</a> · <a href="#" style="color:var(--blueb)">Jean MAZAUD</a></div>
+<div class="seg2" style="margin-top:10px"><button class="btn pri" type="button">🔗 Liens dans l’app</button><button class="btn" type="button">Liens externes ↗</button></div>
+<p style="font-weight:700;margin:10px 0 6px">⭐ Tout prêts et mes styles <button class="btn" type="button" style="margin-left:6px">💾 Enregistrer ce style…</button></p>
+<div class="tiles" id="l-ready"></div>
+<details class="fam"><summary>🎨 Couleurs et texte</summary><div><div class="row"><label class="f" style="flex:1 1 160px">Couleur<select><option>Aucune ▾</option></select></label></div><div class="row" style="margin-top:6px"><label class="chk"><input type="checkbox">Gras</label><label class="chk"><input type="checkbox">Italique</label><label class="chk"><input type="checkbox">Petites capitales</label><button class="btn" type="button">↺</button></div></div></details>
+<details class="fam"><summary>〰 Trait dessous</summary><div><div class="tiles" id="l-under"></div><div class="row" style="margin-top:8px"><button class="btn" type="button">✏️ Créer le mien</button><button class="btn" type="button">↺</button></div></div></details>
+<details class="fam"><summary>🔲 Cadre</summary><div><div class="tiles" id="l-frame"></div><div class="row" style="margin-top:8px"><button class="btn" type="button">✏️ Créer le mien</button><button class="btn" type="button">↺</button></div></div></details>
+<details class="fam"><summary>🔣 Icône</summary><div><div class="g"><label class="f">Icône choisie<button class="btn" type="button">🔣 Choisir…</button></label><label class="f">Place<select><option>Avant</option><option>Après</option></select></label><label class="f">Taille<input type="range"></label><label class="f">Écart<input type="range"></label></div><label class="chk" style="margin-top:8px"><input type="checkbox">Seulement au survol</label><div class="row"><button class="btn" type="button">↺</button></div></div></details>
+</template>
+
+<template id="t-noms"><h2>✍️ Noms, dates, unités</h2><p class="sub">Comment s’écrivent les noms, les dates et les distances partout, et l’accord des mots.</p>
+<h3>✍️ Écriture des noms</h3>
+<label class="lay-o"><input type="radio" name="nm" checked><span>Prénom NOM — Jeanne MAZAUD<span class="pc">✓ naturel à lire · ✗ moins pratique pour trier</span></span></label>
+<label class="lay-o"><input type="radio" name="nm"><span>NOM Prénom — MAZAUD Jeanne<span class="pc">✓ comme les registres et les tables · ✗ moins naturel</span></span></label>
+<label class="lay-o"><input type="checkbox" checked><span>Nom de famille en capitales<span class="pc">✓ le nom se repère tout de suite · ✗ un nom long prend de la place</span></span></label>
+<label class="lay-o"><input type="checkbox"><span>Tous les prénoms (sinon le prénom usuel seulement)<span class="pc">✓ rien n’est caché · ✗ plus long</span></span></label>
+<label class="lay-o"><input type="checkbox"><span>Femmes mariées : nom de naissance, et « ép. » + nom d’épouse sur la fiche<span class="pc">✓ comme les actes · ✗ un peu plus long</span></span></label>
+<h3>📅 Écriture des dates</h3>
+<label class="lay-o"><input type="radio" name="dt" checked><span>Selon la langue de l’app — comme tapée<span class="pc">✓ chacun lit à sa façon · ✗ change avec la langue</span></span></label>
+<label class="lay-o"><input type="radio" name="dt"><span>12 mars 1890<span class="pc">✓ le plus lisible · ✗ plus long dans les colonnes</span></span></label>
+<label class="lay-o"><input type="radio" name="dt"><span>12/03/1890<span class="pc">✓ compact, aligné · ✗ jour et mois se confondent pour un lecteur étranger</span></span></label>
+<label class="lay-o"><input type="radio" name="dt"><span>1890 (l’année seule)<span class="pc">✓ très court · ✗ le jour se voit seulement sur la fiche</span></span></label>
+<label class="lay-o"><input type="radio" name="dt"><span>Façon d’un pays : <select style="width:auto;min-height:36px"><option>Royaume-Uni</option><option>États-Unis</option></select></span></label>
+<label class="lay-o"><input type="checkbox"><span>L’âge à côté du décès et du mariage (« à 71 ans »)<span class="pc">✓ on voit l’âge sans calculer · ✗ un peu plus long</span></span></label>
+<h3>📏 Unité des distances</h3>
+<label class="lay-o"><input type="radio" name="km" checked><span>Selon la langue de l’app<span class="pc">✓ miles pour l’anglais américain, km ailleurs · ✗ change avec la langue</span></span></label>
+<label class="lay-o"><input type="radio" name="km"><span>Kilomètres<span class="pc">✓ comme en France et presque partout · ✗ moins parlant pour un Américain</span></span></label>
+<label class="lay-o"><input type="radio" name="km"><span>Miles<span class="pc">✓ comme aux États-Unis et au Royaume-Uni · ✗ peu habituel en France</span></span></label>
+<label class="lay-o"><input type="radio" name="km"><span>Montrer les deux (« 512 km · 318 mi »)<span class="pc">✓ chacun lit son unité · ✗ plus long</span></span></label>
+<h3>✍️ Accord des mots</h3>
+<p style="font-weight:700;margin:6px 0 0">Sexe « Autre / non binaire »</p><div id="ac1"></div>
+<p style="font-weight:700;margin:14px 0 0">Sexe « Non renseigné » (et les animaux dont on ne connaît pas le sexe)</p><div id="ac2"></div>
+</template>
+
+<template id="t-langue"><h2>Langue</h2><p class="sub">La langue de l’app et le calendrier proposé pour les dates.</p>
+<div class="g">
+<label class="f">🌐 Langue de l’app<select><option>Français</option><option>English</option><option>Español</option><option>Deutsch</option><option>Italiano</option><option>Português</option><option>Polski</option><option>Nederlands</option></select></label>
+<label class="f">Calendrier par défaut<select><option>Grégorien</option><option>Républicain</option><option>Julien</option></select></label>
+</div></template>
+
+<template id="t-icone"><div class="row" style="justify-content:space-between"><h2>Icône de l’app</h2><button class="btn" type="button" id="ic-reset">↺ Remettre comme au départ</button></div>
+<p class="sub">L’icône dans le Dock, la barre des tâches et l’onglet du navigateur. Les fichiers de l’app ne sont jamais touchés : app fermée, le système montre l’icône d’origine.</p>
+<div class="icwrap">
+<div class="icbig" id="ic-big" aria-label="Aperçu de l’icône" role="img"></div>
+<div class="icplaces">
+<div><span class="pc">Dock</span><div class="dock"><i></i><i></i><span id="ic-dock"></span><i></i></div></div>
+<div><span class="pc">Barre des tâches</span><div class="task"><i></i><span id="ic-task"></span><i></i><i></i></div></div>
+<div><span class="pc">Onglet du navigateur</span><div class="tabn"><span id="ic-fav"></span> Ma généalogie</div></div>
+</div></div>
+<p class="warn" id="ic-warn" hidden>⚠️ Peu de contraste (moins de 3 : 1) : l’icône se verra mal.</p>
+<div class="g" style="margin:14px 0 12px"><label class="f">Fond<input type="color" id="ic-bg" value="#ffffff"></label><label class="f">Les trois rectangles<input type="color" id="ic-box" value="#000000"></label><label class="f">Le trait de filiation<input type="color" id="ic-line" value="#000000"></label></div>
+<p style="font-weight:700;margin:6px 0">18 idées toutes prêtes</p>
+<div class="tiles icn" id="icons"></div>
+<div class="row" style="margin-top:14px"><button class="btn pri" type="button">✓ Utiliser cette icône</button></div></template>
+
+<template id="t-reste"><h2>Le reste</h2><p class="sub">Le nom affiché en haut, le lecteur de sons et de vidéos, et ce qui n'a pas encore d'onglet : rien ne se perd.</p>
+<div class="g">
+<label class="f">Prénom affiché<input type="text" value="Jean"></label>
+<label class="f">Nom affiché<input type="text" value="MAZAUD"></label>
+<label class="f">Lecteur audio / vidéo : avancer et reculer de<select><option>5 s</option><option selected>10 s</option><option>30 s</option></select></label>
+</div>
+<h3>Liste « Cette personne était… » (profils et blocs proposés) <span class="tag">à déplacer ?</span></h3>
+<p class="pc">Elle est ici par hasard : sa vraie place serait « Fiches personnes et animaux » → Sections et blocs.</p>
+<p style="font-weight:700;margin:10px 0 4px">Ordre et choix</p>
+<div class="item"><button class="btn" type="button">☆</button><label class="chk"><input type="checkbox" checked>Nouvelle fiche</label><span style="flex:1"></span><button class="btn" type="button">↑</button><button class="btn" type="button">↓</button></div>
+<p style="font-weight:700;margin:12px 0 4px">Ajouter à la liste</p>
+<div class="row"><label class="f" style="flex:1 1 200px">Bloc<select><option>Militaire</option></select></label><button class="btn" type="button">＋ Ajouter</button><button class="btn" type="button">＋ Créer un profil…</button></div>
+<div class="row" style="margin-top:10px"><button class="btn" type="button">↺ Revenir au réglage d’origine</button></div>
+<p class="note">Un réglage nouveau qui n'a pas d'onglet arrive ici tout seul.</p></template>
+
+<script>{
+const T=[['theme','Thème'],['cadres','Cadres'],['fonds','Fonds'],['texte','Texte et liens'],['noms','Noms, dates, unités'],['langue','Langue'],['icone','Icône de l’app'],['reste','Le reste']];
+const tabs=document.getElementById('tabs'),panels=document.getElementById('panels');
+tabs.innerHTML=T.map(([k,l],i)=>`<button type="button" role="tab" id="tab-${k}" aria-controls="p-${k}" aria-selected="${i?'false':'true'}" tabindex="${i?-1:0}">${l}</button>`).join('');
+panels.innerHTML=T.map(([k],i)=>`<section class="panel" role="tabpanel" id="p-${k}" aria-labelledby="tab-${k}"${i?' hidden':''}>${document.getElementById('t-'+k).innerHTML}</section>`).join('');
+const $=id=>document.getElementById(id);
+const tile=(n,st='')=>`<button type="button" aria-pressed="false" style="${st}">${n}</button>`;
+$('cadres-list').innerHTML=[['Tous les cadres','Comme avant'],['Cartes et blocs','Comme les cadres'],['Boutons','Comme les cadres'],['Champs','Comme les cadres'],['Fenêtres','Comme les cadres'],['Menus','Comme les cadres'],['Listes','Comme les cadres'],['Onglets','Comme les cadres']].map(([a,b])=>`<div class="item"><b>${a}</b><span class="pc">${b}</span><button class="btn" type="button">🖌 Régler…</button></div>`).join('');
+const F=[['Papiers',15,'background:light-dark(#f4ecdf,#2a241d)'],['Lignes et grilles',14,'background-image:linear-gradient(var(--soft) 1px,transparent 1px),linear-gradient(90deg,var(--soft) 1px,transparent 1px);background-size:14px 14px'],['Motifs',18,'background:radial-gradient(var(--soft) 1.5px,transparent 2px) 0 0/12px 12px'],['Matières et ambiances',8,'background:linear-gradient(135deg,light-dark(#e9e2d4,#2a2a33),light-dark(#cfd8e3,#1a2230))'],['Images et filigranes',6,'background:var(--bg)']];
+const GR=['Petits carreaux','Pointillés','Lignes','Carnet à points','Cahier ligné','Cahier d’écolier','Registre','Papier à musique','Papier millimétré','Graphe isométrique','Plan d’architecte','Petites croix','Hachures','Rayures tennis'];
+$('fonds-fams').innerHTML=F.map(([n,c,st],i)=>`<details class="fam"${i===1?' open':''}><summary>${n} (${c})${i===1?' ✓ Petits carreaux':''}</summary><div><div class="tiles">${(i===1?GR:Array.from({length:Math.min(c,6)},(_,j)=>n.split(' ')[0]+' '+(j+1))).map((x,j)=>`<button type="button" aria-pressed="${i===1&&!j}" style="${st}">${x}</button>`).join('')}</div>${i!==1?`<p class="pc" style="margin-top:6px">… les ${c} comme aujourd’hui</p>`:''}</div></details>`).join('');
+$('zones').innerHTML=['Tableau de bord','Personnes et fiches','Graphiques et arbres','Listes et recherche','Enquêtes et tableaux','Réglages'].map(z=>`<label class="chk"><input type="checkbox" checked>${z}</label>`).join('');
+$('l-ready').innerHTML=['Comme aujourd’hui','Classique','Discret','Surligné','Pastille','Bouton','Pointillé','Feutre','Archive'].map(x=>tile(x)).join('');
+$('l-under').innerHTML=['Comme l’app','Classique','Aucun','Seulement au survol','Points','Tirets','Petits tirets','Point-tiret','Ondulé fin','Ondulé large','Double','Barre épaisse décalée','Feutre bas','Double 2 couleurs','Dégradé','Main levée','Se dessine au survol','Dessus et dessous'].map(x=>tile('<span><u>Archives</u><br><span class="pc">'+x+'</span></span>')).join('')+tile('＋ Créer le mien');
+$('l-frame').innerHTML=['Fin','Épais','Pastille','Bouton (ombre bleue)','Étiquette','Autocollant','Barre à gauche','Barre dessous','Surligneur','Inversé au survol'].map(x=>tile('<span>Archives<br><span class="pc">'+x+'</span></span>')).join('');
+const IP=[["Origine","#ffffff","#000000","#000000"],["Nuit","#111111","#ffffff","#ffffff"],["Bleu","#055dff","#ffffff","#ffffff"],["Papier","#f3ead7","#4a3420","#b0412e"],["Forêt","#1f5f3a","#f4f1e8","#f2c14e"],["Rouge","#ffffff","#c8102e","#000000"],["Encre","#14213d","#e5e5e5","#fca311"],["Sépia","#704214","#f5e6c8","#f5e6c8"],["Lavande","#e6e0f5","#4b3b8f","#8a6fd6"],["Océan","#0b4f6c","#f7f7f7","#7fd1e0"],["Brique","#a33a2b","#fff4ea","#ffd166"],["Menthe","#d7f2e3","#0f5132","#0f5132"],["Ardoise","#3d4451","#ffffff","#9bb0c9"],["Moutarde","#e9b824","#1b1b1b","#1b1b1b"],["Rose","#f7d6e0","#7a1f3d","#c2185b"],["Contraste","#000000","#ffe14d","#ffffff"],["Parchemin","#efe2c0","#2b2b2b","#8c1c13"],["Gris doux","#e9e9e6","#4a4a4a","#4a4a4a"]];
+const isvg=(bg,box,line)=>`<svg viewBox="100 100 824 824" aria-hidden="true"><rect x="100" y="100" width="824" height="824" rx="185" fill="${bg}" stroke="rgba(0,0,0,.18)" stroke-width="6"/><g fill="${box}"><rect x="217" y="300" width="250" height="78"/><rect x="557" y="300" width="250" height="78"/><rect x="262" y="610" width="500" height="122"/></g><g fill="${line}"><rect x="332" y="401" width="20" height="109"/><rect x="672" y="401" width="20" height="109"/><rect x="332" y="490" width="360" height="20"/><rect x="502" y="510" width="20" height="77"/></g></svg>`;
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+$('icons').innerHTML=IP.map(([n,b,x,l],i)=>`<button type="button" aria-pressed="${!i}" data-ic="${i}">${isvg(b,x,l)}<span>${n}</span></button>`).join('');
+function drawIc(){const b=$('ic-bg').value,x=$('ic-box').value,l=$('ic-line').value,v=isvg(b,x,l);['ic-big','ic-dock','ic-task','ic-fav'].forEach(id=>$(id).innerHTML=v);$('ic-warn').hidden=ratio(b,x)>=3}
+['ic-bg','ic-box','ic-line'].forEach(id=>$(id).addEventListener('input',()=>{$('icons').querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed','false'));drawIc()}));
+$('icons').addEventListener('click',e=>{const t=e.target.closest('[data-ic]');if(!t)return;const [,b,x,l]=IP[+t.dataset.ic];$('ic-bg').value=b;$('ic-box').value=x;$('ic-line').value=l;drawIc()});
+$('ic-reset').addEventListener('click',()=>{$('icons').querySelector('[data-ic="0"]').click();$('icons').querySelectorAll('button').forEach((z,i)=>z.setAttribute('aria-pressed',!i))});
+drawIc();
+const AC=[['Comme avant au départ','rien ne change : « né(e) »'],['Au féminin','comme on dit « la personne » : « née », « décédée »'],['Au masculin','« né », « décédé »'],['Avec un point médian','« né·e », « décédé·e »'],['Entre parenthèses','« né(e) », « décédé(e) », partout'],['Sans accord','une tournure neutre quand il y en a une (« Naissance le … »)']];
+['ac1','ac2'].forEach(id=>{$(id).innerHTML=AC.map(([a,b],i)=>`<label class="lay-o"><input type="radio" name="${id}"${i?'':' checked'}><span>${a}<span class="pc">${b}</span></span></label>`).join('')});
+function go(k,focus){T.forEach(([x])=>{const b=$('tab-'+x),on=x===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('p-'+x).hidden=!on;if(on&&focus)b.focus();if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})});try{history.replaceState(null,'','#'+k)}catch(_){}}
+tabs.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)go(b.id.slice(4))});
+tabs.addEventListener('keydown',e=>{const i=T.findIndex(([k])=>$('tab-'+k).getAttribute('aria-selected')==='true');let j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?T.length-1:-9;if(j===-9)return;e.preventDefault();go(T[(j+T.length)%T.length][0],true)});
+const h=location.hash.slice(1);if(T.some(([k])=>k===h))go(h);
+const setBlue=c=>document.documentElement.style.setProperty('--blueb',c);
+$('preset').addEventListener('change',e=>{$('blue').value=e.target.value;setBlue(e.target.value)});
+$('blue').addEventListener('input',e=>setBlue(e.target.value));
+panels.addEventListener('click',e=>{const u=e.target.closest('[data-use]');if(u){$('preset').value=u.dataset.use;$('blue').value=u.dataset.use;setBlue(u.dataset.use)}});
+$('font').addEventListener('change',e=>{$('tsample').style.fontFamily=e.target.value});
+$('fs').addEventListener('input',e=>{$('fso').textContent=e.target.value+' %';$('tsample').style.fontSize=e.target.value/100*16+'px'});
+panels.addEventListener('click',e=>{const b=e.target.closest('.tiles button');if(b){b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}if(e.target.closest('a[href="#"]'))e.preventDefault()});
+}</script>
