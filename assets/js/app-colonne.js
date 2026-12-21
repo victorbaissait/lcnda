@@ -54,7 +54,7 @@
     function write(s) { try { localStorage.setItem(KEY, JSON.stringify(clean(s))); } catch (_) { toast('Enregistrement impossible : la place du navigateur est pleine ?', 'error'); } apply(); }
 
     /** les onglets écrits sans icône : leur icône quand on choisit « icône + nom » */
-    const TAB_ICONS = {personnes: '👤', animaux: '🐾', signets: '🔖', diagrammes: '🌳', enregistres: '💾', enregistrees: '💾', cartes: '🗺', images: '🖼', graphiques: '📊', statistiques: '📊', tous: '☰', toutes: '☰', liste: '☰', fiches: '🗂', medias: '🖼', lieux: '📍', sources: '📚', evenements: '📅', notes: '📝', tableaux: '🧩'};
+    const TAB_ICONS = {personnes: '👤', animaux: '🐾', signets: '🔖', diagrammes: '📈', enregistres: '💾', enregistrees: '💾', cartes: '🗺', images: '🖼', graphiques: '📊', statistiques: '📊', tous: '☰', toutes: '☰', liste: '☰', fiches: '🗂', medias: '🖼', lieux: '📍', sources: '📚', evenements: '📅', notes: '📝', tableaux: '🧩'};
     const EMOJI_START = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍|\p{Extended_Pictographic}|\p{Emoji_Modifier})*)\s*(.*)$/u;
     const LF_SEL = '.segmented.investigation-display, .segmented.result-display';
     const NUM_SEL = '.side-number, .dashboard-widget-catalog-item > div:first-child > span';

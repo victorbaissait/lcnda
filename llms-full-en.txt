@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1227 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1229 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -581,6 +581,14 @@ Everything is done in Settings → Chart editor (formerly called “Statistics e
 ### How do I sort My diagrams and My charts into folders?
 
 In Charts, left column: “＋ 📁 Folder” to the right of “My diagrams” or “My charts”. A click on a folder opens or closes it (▸ / ▾), and the app remembers; the number on the right says how many items are inside, sub-folders included. On hover: ✎ to rename it, 🗑 to delete it (nothing is lost: what it contains moves up one level). To file a diagram, drag it onto a folder (it lights up in blue) or out of the folders to take it out; drag a folder onto another to make it a sub-folder, or between two folders to change the order (up to twelve levels for My diagrams, three for My charts). You would rather not drag, or it is one of My charts? Open it and click “📁 File”. After each filing, “↶ Undo” undoes it. The numbers D1, D2… and M1, M2… do not change.
+
+### Where are my diagrams now that Charts and Diagrams are together?
+
+In two places that open the same screen: the “📈 Diagrams” entry of the top menu, and Charts → the three tabs at the top of the left column. “Charts”: the 19 charts, the 39 statistics, My charts and My diagrams, as before. “Diagrams”: the whole Diagrams screen (＋ New diagram, All my diagrams, ⭐ Favourites, 🕘 Recent, 📁 Folders, Up to date and frozen, 🧩 Templates, 🗑 Bin). “Saved”: your saved views. With the keyboard, ← and → move from one tab to the next. “＋ Create a diagram”, at the bottom of the column, opens the Diagrams tab. A chart that also exists as a diagram (fan, witnesses network, trades from father to son, hourglass, kinship, pedigree collapse, genogram, and several statistics) shows “📊 Also as a diagram”: a new diagram of the same kind opens in the Diagrams tab. Opposite, “🌳 Also as a chart” takes you back to the chart.
+
+### How do I hide or bring back the “Diagrams” entry of the top menu?
+
+Settings → Menus, column and lists → “Order and names of the main menu”: untick or tick “📈 Diagrams”, then “Save”. It is visible at the start. When hidden, your diagrams stay in Charts → “Diagrams” tab, and “Charts” lights up in the menu while you are there. Nothing is deleted: diagrams, folders, favourites and bin stay.
 
 ### How do I sort my diagrams into folders and subfolders?
 
@@ -1564,7 +1572,7 @@ They are now where you use them. The order of the lists: Lists → “Reorder”
 
 ### How is the “Theme and colours” page organised?
 
-In tabs, one per topic, like “Menus, column and lists”: “Theme” (light or dark, the preset, the main colour, the record block background, and “✎ My themes”), “Frames” (🖌 App frames and 🖼 All frames), “Backgrounds” (🧩 Page background), “Text and links” (the font, the text size and 🔗 Link style), “Names, dates, units” (✍️ Names and dates, 📏 Distance unit, ✍️ Word agreement), “Language” (🌐 App language and the default calendar), “App icon” and “The rest” (the first name and surname shown, the audio and video player, the “This person was…” list, and any setting that has no tab yet: nothing gets lost). The buttons at the bottom (“↺ Reset to default”, “Set as site default”, “Apply site defaults” and “💾 Saved settings”) apply to the whole page: they stay under every tab. ← → on the keyboard moves from one tab to the next; the chosen tab is remembered. A word typed in “Search a setting…”, in the column, opens the tab that contains it.
+In tabs, one per topic, like “Menus, column and lists”: “Theme” (light or dark, the preset, the main colour, the record block background, and “✎ My themes”), “Frames” (🖌 App frames and 🖼 All frames), “Backgrounds” (🧩 Page background), “Text and links” (the font, the text size and 🔗 Link style), “Names, dates, units” (✍️ Names and dates, 📏 Distance unit, ✍️ Word agreement), “Language” (🌐 App language and the default calendar), “App icon” and “The rest” (the first name and surname shown, the audio and video player, and any setting that has no tab yet: nothing gets lost). The “This person was…” list is in Settings → Screens → “Person and animal records” → “Sections and blocks”. The buttons at the bottom (“↺ Reset to default”, “Set as site default”, “Apply site defaults” and “💾 Saved settings”) apply to the whole page: they stay under every tab. ← → on the keyboard moves from one tab to the next; the chosen tab is remembered. A word typed in “Search a setting…”, in the column, opens the tab that contains it.
 
 ### Where do I set the tree boxes (white, male / female colours, with photo, mini)?
 

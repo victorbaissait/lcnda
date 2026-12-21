@@ -149,6 +149,12 @@ button.pf-bar:hover { filter: brightness(1.12); z-index: 1; }
 
 /* — Réglages : « Liste « Cette personne était… » » (heritage-profils-choix.js) et la fenêtre qui la suit — */
 .pfc-grid .pfc-list { max-height: 560px; overflow: auto; padding-right: 2px; }
+/* une colonne étroite (deux cadres côte à côte) : les boutons ☆ · Nouvelle fiche · ↑ ↓ passent sous le nom, qui garde sa largeur */
+.pfc-grid .pfc-main { container-type: inline-size; }
+@container (max-width: 560px) {
+    .block-order-editor .pfc-list .order-row.has-visibility.pfc-row { grid-template-columns: 18px 26px 26px minmax(0, 1fr); }
+    .pfc-acts { grid-column: 3 / -1; justify-content: flex-start; }
+}
 .block-order-editor .pfc-list .order-row.has-visibility.pfc-row { grid-template-columns: 18px 26px 26px minmax(0, 1fr) auto; gap: 7px; padding: 7px 8px; }
 .pfc-row.is-off .pfc-name { opacity: .55; }
 .pfc-row:focus-within { outline: 2px solid var(--blue, #055dff); outline-offset: 1px; }

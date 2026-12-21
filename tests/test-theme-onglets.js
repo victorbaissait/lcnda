@@ -28,7 +28,7 @@ const WHERE = {
     'Noms, dates, unités': ['#lc-noms-dates', '#lc-distances', '#lc-accord'],
     'Langue': ['f:interfaceLanguage', 'f:defaultCalendar'],
     'Icône de l’app': ['#lc-icone-app'],
-    'Le reste': ['f:ownerFirst', 'f:ownerLast', 'f:avSkipSeconds', '#pf-picker-config'],
+    'Le reste': ['f:ownerFirst', 'f:ownerLast', 'f:avSkipSeconds'],
 };
 const FOOT = ['#reset-design', '#save-site-defaults', '#apply-site-defaults', '.lc-theme-foot > .ui-presets'];
 

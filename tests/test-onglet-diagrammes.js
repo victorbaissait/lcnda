@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* 📈 L'onglet Diagrammes (assets/js/app-diagrammes-onglet.js ; l'outil : heritage-diagrams.js ; serveur : lib/diagrams.php ;
  *   maquette validée docs/design/onglet-diagrammes.html, partie « Décisions »).
- *  1. caché au départ ; allumé par « ＋ Ajouter un onglet » (genealogie-menu-added), numéroté 03 à côté de Graphiques ;
+ *  1. visible au départ (fusion avec Graphiques), caché par Réglages → Menus ; allumé par « ＋ Ajouter un onglet » (genealogie-menu-added), numéroté 03 à côté de Graphiques ;
  *  2. ＋ Nouveau par les trois portes (🖼 un dessin, 💬 « Je veux représenter… », 📊 Partir des données), l'éditeur DANS la page
  *     (pas de fenêtre), enregistré tout seul (« ✓ Enregistré »), ↶ ↷, « ← Mes diagrammes » ;
  *  3. un diagramme posé sur une fiche : « ↗ Ouvrir » arrive dans l'onglet ; ← du navigateur ramène à la fiche ;
@@ -43,10 +43,16 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
         const pname = await DO(async id => (await window.LCNDA_APP.api('diagram_people', {ids: String(id)})).people[0]?.name || '', PID);
 
         /* ═════════ 1. caché au départ, puis allumé ═════════ */
-        await t('caché au départ : l’onglet n’est pas dans le menu, et un diagramme s’ouvre dans Graphiques comme avant', async () => {
+        // 📊 depuis la fusion Graphiques + Diagrammes (docs/design/graphiques-diagrammes-fusion.html) : l'entrée du haut est VISIBLE au départ,
+        //    mais rien ne s'ouvre « dedans » tant qu'on ne l'a pas allumée soi-même (on() = false) ; cachée dans Réglages → Menus, tout comme avant
+        await t('visible au départ (sans être « allumé ») ; caché par Réglages → Menus : l’onglet n’est plus dans le menu, et un diagramme s’ouvre dans Graphiques comme avant', async () => {
+            const s0 = await DO(() => ({on: window.LCNDA_EXT.diagrammesOnglet.on(), shown: !!document.querySelector('.main-nav .nav-item[data-module="diagrammes"]')?.getClientRects().length, hidden: window.LCNDA_APP.menuHiddenKeys?.() || JSON.parse(localStorage.getItem('genealogie-menu-hidden') || '[]')}));
+            assert.strictEqual(s0.on, false); assert.strictEqual(s0.shown, true, 'visible dans le menu au départ');
+            assert.ok(!s0.hidden.includes('diagrammes'), 'genealogie-menu-hidden ne le contient pas au départ');
+            await DO(() => window.LCNDA_EXT.diagrammesOnglet.setOn(false, {undo: false})); await sleep(300);
             const s = await DO(() => ({on: window.LCNDA_EXT.diagrammesOnglet.on(), shown: !!document.querySelector('.main-nav .nav-item[data-module="diagrammes"]')?.getClientRects().length, hidden: window.LCNDA_APP.menuHiddenKeys?.() || JSON.parse(localStorage.getItem('genealogie-menu-hidden') || '[]')}));
             assert.strictEqual(s.on, false); assert.strictEqual(s.shown, false, 'pas visible dans le menu');
-            assert.ok(s.hidden.includes('diagrammes'), 'genealogie-menu-hidden le contient au départ');
+            assert.ok(s.hidden.includes('diagrammes'), 'genealogie-menu-hidden le contient');
         });
         await t('« ＋ Ajouter un onglet » l’allume : 03 · 📈 Diagrammes, juste après Graphiques, gardé dans genealogie-menu-added', async () => {
             await DO(() => window.LCNDA_EXT.tabsPlus.open()); await p.waitForSelector('[data-tp-item="diagrammes"]', {timeout: 10000});

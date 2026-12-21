@@ -1,6 +1,8 @@
 /* LCNDA — 📈 L'onglet Diagrammes du haut (maquette VALIDÉE : docs/design/onglet-diagrammes.html, partie « Décisions »).
  *
- *  Caché au départ, il s'allume comme 📊 Données (Réglages → Menus, ou « ＋ Ajouter un onglet » : genealogie-menu-hidden / -added).
+ *  Visible au départ dans le menu du haut, et AUSSI dans Graphiques → onglet « Diagrammes » (maquette docs/design/graphiques-diagrammes-fusion.html,
+ *  app-graphiques-onglets.js : sa colonne commence par « Graphiques | Diagrammes | Enregistrées ») ; l'entrée du haut se cache dans Réglages → Menus.
+ *  « Allumé » (on) : genealogie-menu-diagrammes posé (＋ Ajouter un onglet, Réglages → Menus, usage) et montré, ou quand on est dedans.
  *  Allumé, TOUT s'ouvre ici : un diagramme posé sur une fiche, la liste de Graphiques → « Mes diagrammes », Listes → « Graphiques et
  *  diagrammes » (heritage-diagrams.js : ext.openDiagram(id) choisit l'onglet ou Graphiques). Éteint : rien ne change.
  *  C'est le MÊME outil (heritage-diagrams.js) : la même galerie (chooseType) et le même éditeur (openEditor), posés DANS la page
@@ -62,7 +64,12 @@
     /* ═════════════ allumé / éteint (comme 📊 Données) ═════════════ */
     const tabButton = () => document.querySelector(`.main-nav .nav-item[data-module="${MOD}"]`);
     const hiddenKeys = () => { try { return A().menuHiddenKeys ? A().menuHiddenKeys() : JSON.parse(localStorage.getItem('genealogie-menu-hidden') || '[]'); } catch (_) { return []; } };
-    const on = () => !!tabButton() && !hiddenKeys().includes(MOD);
+    /** l'entrée « Diagrammes » du menu du haut est-elle montrée ? (visible au départ depuis la fusion avec Graphiques ; à cacher dans Réglages → Menus) */
+    const topShown = () => !!tabButton() && !hiddenKeys().includes(MOD);
+    /** tout s'ouvre-t-il ici (un diagramme posé, « ＋ Nouveau » d'ailleurs) ? Oui quand on l'a allumé soi-même (repère genealogie-menu-diagrammes,
+     *  « ＋ Ajouter un onglet », Réglages → Menus, usage « Diagrammes et cartes ») et qu'il est montré, ou quand on est déjà dedans
+     *  (Graphiques → onglet « Diagrammes ») ; sinon comme avant : Graphiques → Mes diagrammes et la fenêtre de l'éditeur. */
+    const on = () => (topShown() && readLS(`genealogie-menu-${MOD}`, '') === '1') || A().state?.module === MOD;
     const KEYS = ['genealogie-menu-hidden', `genealogie-menu-${MOD}`, 'genealogie-menu-added', 'genealogie-menu-order'];
     function setOn(v, {undo = true} = {}) {
         if (kiosk()) return;
@@ -73,7 +80,7 @@
         writeLS('genealogie-menu-hidden', JSON.stringify(hidden)); writeLS(`genealogie-menu-${MOD}`, '1'); writeLS('genealogie-menu-added', JSON.stringify(added));
         const order = readJ('genealogie-menu-order', null); // un ordre du menu déjà rangé : l'onglet va juste après Graphiques (le même numéro, 03)
         if (v && Array.isArray(order) && order.includes('graphiques')) { const o = order.filter(k => k !== MOD); o.splice(o.indexOf('graphiques') + 1, 0, MOD); writeLS('genealogie-menu-order', JSON.stringify(o)); }
-        const after = () => { try { A().applyMenuOrder?.(); } catch (_) {} try { if (A().state?.module === 'graphiques') A().renderSidebar?.(); } catch (_) {} };
+        const after = () => { try { A().applyMenuOrder?.(); } catch (_) {} try { A().markNavActive?.(); if (['graphiques', MOD].includes(A().state?.module)) A().renderSidebar?.(); } catch (_) {} }; // (caché : « Graphiques » s'allume dans le menu quand on est ici)
         after();
         const msg = v ? T('L’onglet 📈 Diagrammes est dans le menu') : T('L’onglet 📈 Diagrammes est caché');
         if (undo && A().undoToast) A().undoToast(msg, {undo: () => { Object.entries(snap).forEach(([k, x]) => writeLS(k, x)); after(); }}); else if (undo) toast(msg);
@@ -497,7 +504,7 @@
             onCreated: id => { const f = defaultFolder(); hereFolder = ''; if (f && SF()) { const x = fdata(); x.of[String(id)] = f; SF().write('diagram', x); }
                 cur = {...cur, view: 'edit', id}; const h = hashFor(); try { history.replaceState(null, '', location.pathname + location.search + h); } catch (_) {} lastHash = h; writeLS(K_OPEN, id);
                 post('diagram_meta', {ids: [id], opened: 1}).catch(() => {}); }});
-        if (token === st.workspaceToken) editor = rec;
+        if (token === st.workspaceToken) { editor = rec; ext.graphTabs?.decorateDiagram?.(ws.querySelector('[data-dgo-page="edit"]'), d ? {...(d.spec || {}), kind: d.spec?.kind || d.kind} : opts.spec); } // 🌳 « Aussi en graphique »
     }
     /** en lecture (mode consultation, ou 📈 un graphique suivi) : le dessin, ⤓ Exporter */
     async function renderView(ws, d, crumb) {
@@ -506,6 +513,7 @@
             <div class="page-actions"><button type="button" class="button secondary" data-dgo-nav="all">${esc(T('← Mes diagrammes'))}</button><button type="button" class="button secondary" data-dgo-export="${d.id}">⤓ ${esc(T('Exporter'))}</button>${!fid && ext.diagramRecit && d.spec?.story?.steps?.length ? `<button type="button" class="button secondary" data-dgr-open="${d.id}">📖 ${esc(T('Lire le récit défilant'))}</button>` : ''}${fid && !kiosk() ? `<button type="button" class="button" data-dgo-editgraph="${esc(fid)}">↗ ${esc(T('Ouvrir dans l’Éditeur de graphiques'))}</button>` : ''}</div></header>
             ${kioskLine()}<div class="card h-dg-big"><div class="h-dg-svg" data-dgo-svg>${I().drawSpec(s)}</div></div><p class="dgo-usedline">${usedHtml(d)}</p></section>`;
         ext.diagramPerso?.mount?.(ws.querySelector('[data-dgo-svg]'), s);
+        ext.graphTabs?.decorateDiagram?.(ws.querySelector('[data-dgo-page="view"]'), {...(d.spec || {}), kind: d.spec?.kind || d.kind}); // 🌳 « Aussi en graphique »
     }
 
     /* ═════════════ 🗑 la corbeille ═════════════ */
@@ -845,7 +853,7 @@
             st: () => grp('st', '🔄', 'À jour · 📌 Figés', dlist.length, sb('nav:live', '🔄', `<span class="dgo-lb">${esc(T('À jour'))}</span>${cnt(dlist.filter(isLive).length)}`, active) + sb('nav:frozen', '📌', `<span class="dgo-lb">${esc(T('Figés'))}</span>${cnt(dlist.filter(d => !isLive(d)).length)}`, active)),
             mod: () => grp('mod', '🧩', 'Modèles', ms.length, ms.map((m, i) => sb(`model:${i}`, num(i), `<span class="dgo-lb">${esc(R()?.KINDS?.[m.kind]?.icon || '📊')} ${esc(m.name || T('Modèle'))}</span>`, active)).join('') || `<p class="dgo-hint">${esc(T('« ⭐ Enregistrer comme modèle » dans ⚙️ Personnaliser.'))}</p>`),
             tr: () => (ro ? '' : grp('tr', '🗑', 'Corbeille', tlist ? tlist.length : 0, sb('trash', '🗑', `<span class="dgo-lb">${esc(T('Voir la corbeille'))}</span>${tlist ? cnt(tlist.length) : ''}`, active)))};
-        content.innerHTML = `<div class="side-menu mt-groups dgo-side" data-dgo-side>
+        content.innerHTML = `${ext.graphTabs?.html?.('diagrams') || ''}<div class="side-menu mt-groups dgo-side" data-dgo-side>
             <input type="search" class="mt-search" data-dgo-q value="${esc(S.q)}" placeholder="${esc(T('Chercher un diagramme…'))}" aria-label="${esc(T('Chercher un diagramme'))}">
             <div class="mt-gitems dgo-top">${ro ? '' : sb('new', '＋', esc(T('Nouveau diagramme')), active)}${sb('nav:all', '🗂', `<span class="dgo-lb">${esc(T('Tous mes diagrammes'))}</span>${cnt(dlist.length)}`, active)}</div>
             ${orderedGroups().filter(g => !p.hidden.includes(g[0])).map(g => G[g[0]]()).join('')}</div>`;
@@ -853,6 +861,7 @@
         if (!tlist && !ro) loadTrash().then(() => { if (A().state?.module === MOD && content.isConnected) { const s = content.querySelector('[data-dgo-grp="tr"] summary small'); if (s) s.textContent = nf(tlist.length); const b = content.querySelector('[data-side-value="trash"]'); if (b && !b.querySelector('.dgo-n')) b.insertAdjacentHTML('beforeend', cnt(tlist.length)); } });
         if (!loaded) load().then(() => { if (A().state?.module === MOD) A().renderSidebar?.(); });
         bindSide(content, footer);
+        ext.graphTabs?.bind?.(content, {click: true}); // 📊 « Graphiques | Diagrammes | Enregistrées » en haut de la colonne (app-graphiques-onglets.js)
     }
     function bindSide(content, footer) {
         const signal = A().sidebarSignal?.(), on2 = (el, ev, fn) => el.addEventListener(ev, fn, signal ? {signal} : undefined);
@@ -947,6 +956,6 @@
     document.addEventListener('dragend', e => { e.target.closest?.('[data-dgo-card], [data-dgo-fdrag]')?.classList.remove('is-drag'); setTimeout(() => { dragIds = []; dragFolder = ''; }, 50); document.querySelectorAll('.is-drop').forEach(x => x.classList.remove('is-drop')); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.multi && A().state?.module === MOD && cur.view === 'home' && !document.querySelector('dialog[open], .ui-actmenu')) { S.multi = false; S.sel.clear(); rerender(); } });
 
-    ext.diagrammesOnglet = {on, setOn, open, edit, create, trash, restore, emptyTrash, render, sidebar, hash, refresh, saved, prefs, savePrefs, current: () => ({...cur}), go, openSettings, openReorder, commitEmpty, K_SET,
+    ext.diagrammesOnglet = {on, shown: topShown, setOn, open, edit, create, trash, restore, emptyTrash, render, sidebar, hash, refresh, saved, prefs, savePrefs, current: () => ({...cur}), go, openSettings, openReorder, commitEmpty, K_SET,
         folders: {newFolder, moveFolderTo, deleteFolder, folderColor, folderMovePick, toggleTree}};
 })();

@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1227 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1229 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -581,6 +581,14 @@ Tout se fait dans Réglages → Éditeur de graphiques (qui s’appelait avant �
 ### Comment ranger Mes diagrammes et Mes graphiques dans des dossiers ?
 
 Dans Graphiques, colonne de gauche : « ＋ 📁 Dossier » à droite de « Mes diagrammes » ou de « Mes graphiques ». Un clic sur un dossier l’ouvre ou le ferme (▸ / ▾), et l’app s’en souvient ; le nombre à droite dit combien il y a d’éléments dedans, sous-dossiers compris. Au survol : ✎ pour le renommer, 🗑 pour le supprimer (rien n’est perdu : ce qu’il contient remonte d’un niveau). Pour ranger un diagramme, glisse-le sur un dossier (il s’allume en bleu) ou hors des dossiers pour l’en sortir ; glisse un dossier sur un autre pour en faire un sous-dossier, ou entre deux dossiers pour changer l’ordre (douze niveaux au plus pour Mes diagrammes, trois pour Mes graphiques). Tu préfères ne pas glisser, ou c’est un de Mes graphiques ? Ouvre-le et clique « 📁 Ranger ». Après chaque rangement, « ↶ Annuler » le défait. Les numéros D1, D2… et M1, M2… ne changent pas.
+
+### Où sont mes diagrammes, maintenant que Graphiques et Diagrammes sont réunis ?
+
+À deux endroits qui ouvrent le même écran : l’entrée « 📈 Diagrammes » du menu du haut, et Graphiques → les trois onglets en haut de la colonne de gauche. « Graphiques » : les 19 graphiques, les 39 statistiques, Mes graphiques et Mes diagrammes, comme avant. « Diagrammes » : tout l’écran Diagrammes (＋ Nouveau diagramme, Tous mes diagrammes, ⭐ Favoris, 🕘 Récents, 📁 Dossiers, À jour et figés, 🧩 Modèles, 🗑 Corbeille). « Enregistrées » : tes vues enregistrées. Au clavier, ← et → passent d’un onglet à l’autre. « ＋ Créer un diagramme », en bas de la colonne, ouvre l’onglet Diagrammes. Un graphique qui existe aussi en diagramme (éventail, réseau des témoins, métiers de père en fils, sablier, liens de parenté, implexe, génogramme, et plusieurs statistiques) montre « 📊 Aussi en diagramme » : un nouveau diagramme de la même sorte s’ouvre dans l’onglet Diagrammes. En face, « 🌳 Aussi en graphique » ramène au graphique.
+
+### Comment cacher ou remettre l’entrée « Diagrammes » du menu du haut ?
+
+Réglages → Menus, colonne et listes → « Ordre et noms du menu principal » : décoche ou coche « 📈 Diagrammes », puis « Enregistrer ». Elle est visible au départ. Cachée, tes diagrammes restent dans Graphiques → onglet « Diagrammes », et c’est « Graphiques » qui s’allume dans le menu quand tu y es. Rien n’est effacé : diagrammes, dossiers, favoris et corbeille restent.
 
 ### Comment ranger mes diagrammes dans des dossiers et sous-dossiers ?
 
@@ -1564,7 +1572,7 @@ Ils sont maintenant là où on s’en sert. L’ordre des listes : Listes → «
 
 ### Comment est rangée la page « Thème et couleurs » ?
 
-En onglets, un par sujet, comme « Menus, colonne et listes » : « Thème » (clair ou sombre, le preset, la couleur principale, le fond des blocs de fiche, et « ✎ Mes thèmes »), « Cadres » (🖌 Cadres de l’app et 🖼 Tous les cadres), « Fonds » (🧩 Fond des pages), « Texte et liens » (la police, la taille typographique et 🔗 Style des liens), « Noms, dates, unités » (✍️ Noms et dates, 📏 Unité des distances, ✍️ Accord des mots), « Langue » (🌐 Langue de l’app et le calendrier par défaut), « Icône de l’app » et « Le reste » (le prénom et le nom affichés, le lecteur de sons et de vidéos, la liste « Cette personne était… », et tout réglage qui n’a pas encore d’onglet : rien ne se perd). Les boutons du bas (« ↺ Remettre comme au départ », « Définir comme défaut du site », « Appliquer les défauts du site » et « 💾 Réglages enregistrés ») valent pour toute la page : ils restent sous chaque onglet. ← → au clavier passe d’un onglet à l’autre ; l’onglet choisi est gardé. Un mot tapé dans « Chercher un réglage… », dans la colonne, ouvre l’onglet qui le contient.
+En onglets, un par sujet, comme « Menus, colonne et listes » : « Thème » (clair ou sombre, le preset, la couleur principale, le fond des blocs de fiche, et « ✎ Mes thèmes »), « Cadres » (🖌 Cadres de l’app et 🖼 Tous les cadres), « Fonds » (🧩 Fond des pages), « Texte et liens » (la police, la taille typographique et 🔗 Style des liens), « Noms, dates, unités » (✍️ Noms et dates, 📏 Unité des distances, ✍️ Accord des mots), « Langue » (🌐 Langue de l’app et le calendrier par défaut), « Icône de l’app » et « Le reste » (le prénom et le nom affichés, le lecteur de sons et de vidéos, et tout réglage qui n’a pas encore d’onglet : rien ne se perd). La liste « Cette personne était… » est dans Réglages → Écrans → « Fiches personnes et animaux » → « Sections et blocs ». Les boutons du bas (« ↺ Remettre comme au départ », « Définir comme défaut du site », « Appliquer les défauts du site » et « 💾 Réglages enregistrés ») valent pour toute la page : ils restent sous chaque onglet. ← → au clavier passe d’un onglet à l’autre ; l’onglet choisi est gardé. Un mot tapé dans « Chercher un réglage… », dans la colonne, ouvre l’onglet qui le contient.
 
 ### Où régler les cases des arbres (blanches, couleurs homme / femme, avec photo, mini) ?
 

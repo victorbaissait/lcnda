@@ -518,7 +518,7 @@
             case 'oldmap': S().listType = 'old_maps'; return app.setModule?.('listes');
             case 'tresor': return ext.tresors?.open?.(it.o?.kind || '');
             case 'tresormes': return ext.tresors?.open?.(`atelier-${id}`);
-            case 'tr_diagram': if (ext.diagrammesOnglet?.on?.()) return ext.diagrammesOnglet.go?.({view: 'trash', nav: 'trash', id: 0, door: 'ask', model: -1});
+            case 'tr_diagram': if (ext.diagrammesOnglet?.go) return ext.diagrammesOnglet.go( /* 📈 la corbeille de l'écran Diagrammes, toujours ouvrable (Graphiques → onglet « Diagrammes ») */{view: 'trash', nav: 'trash', id: 0, door: 'ask', model: -1});
                 return toast(T('« {x} » est dans la corbeille des diagrammes (onglet 📈 Diagrammes) : on peut l’y remettre pendant 30 jours.', {x: it.t}));
             case 'tr_atelier': return go('enquetes', {enquetesTab: 'atelier', currentInvestigationId: 0, atelier: {...(s.atelier || {}), project: Number(it.o?.project) || 0}});
             case 'tr_cmap': case 'tr_layer': case 'tr_succ': case 'tr_sacte': // 🗑 la corbeille commune (app-corbeille.js), sur cette ligne

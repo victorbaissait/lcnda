@@ -1,0 +1,11 @@
+/* LCNDA — 📊 Graphiques et 📈 Diagrammes réunis (app-graphiques-onglets.js ; maquette docs/design/graphiques-diagrammes-fusion.html) */
+/* « Graphiques | Diagrammes | Enregistrées » : trois cases égales, jamais sur deux lignes (390 px : le texte se coupe en …) */
+#sidebar-content .segmented.gd-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#sidebar-content .segmented.gd-tabs > button { min-width: 0; padding: 6px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#sidebar-content .segmented.gd-tabs > button:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; z-index: 2; }
+/* la colonne des diagrammes : les onglets au-dessus de sa recherche */
+#sidebar-content .segmented.gd-tabs + .dgo-side { margin-top: 8px; }
+/* « 📊 Aussi en diagramme » / « 🌳 Aussi en graphique » : une petite ligne sous la barre */
+.gd-also { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 6px 12px; min-width: 0; }
+.gd-also > .button { max-width: 100%; white-space: normal; }
+.dgo-page > .gd-also { margin: 0 0 8px; }
