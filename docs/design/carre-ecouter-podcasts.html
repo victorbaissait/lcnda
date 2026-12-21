@@ -1,0 +1,150 @@
+<title>Carré écouter et podcasts</title>
+<meta name="claude:search" content="Maquette pour l’app de généalogie : un carré pour écouter du son depuis la barre du haut, un outil pour importer des podcasts par leur flux RSS ou un fichier OPML, et une bibliothèque de podcasts rangée en dossiers et sous-dossiers.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px)}
+.top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
+.top p{margin:0;color:var(--mut);max-width:75ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.scroll a{flex:none;border:2px solid var(--line);padding:7px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
+.scroll a:hover{background:var(--blue);color:#fff}
+main{padding:22px max(4vw,16px) 60px;max-width:1100px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-same{color:var(--same)}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
+.card h2{margin:0 0 6px;font-size:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.15}
+.card h3{margin:16px 0 6px;font-size:16px}
+.why{font-size:13.5px;background:var(--pale);border-left:4px solid var(--blue);padding:8px 10px;margin:8px 0 12px}
+.was{border:2px dashed var(--mut);padding:10px;font-size:13.5px;color:var(--mut);margin:8px 0}
+.was b{color:var(--ink)}
+.radios{display:grid;gap:8px;margin:8px 0}
+.radios label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.radios input{margin-top:4px;flex:none;width:18px;height:18px}
+.pc{display:block;font-size:12.5px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:40px;box-shadow:3px 3px 0 var(--blue)}
+.btn.pri{background:var(--blue);color:#fff}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:800;padding:6px 0}
+.items{margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.w{border:2px solid var(--line);background:var(--paper);padding:10px 12px;position:relative}
+.w b{display:block;margin-bottom:4px}
+.w .menu{position:absolute;right:8px;top:6px;font-weight:900;color:var(--mut)}
+.w small{color:var(--mut)}
+.desk{background:linear-gradient(160deg,#3a5a8c,#1b2a44);padding:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;border:2px solid var(--line)}
+.desk .w{width:220px;max-width:100%;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.page{border:2px solid var(--line);background:var(--bg);padding:12px}
+.page .hd{font-weight:900;font-size:18px;margin-bottom:8px}
+.picker{border:2px solid var(--line);background:var(--paper);box-shadow:6px 6px 0 var(--blue);max-width:640px}
+.picker .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--line);padding:10px 12px;font-weight:900}
+.picker .pb{padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{border:2px solid var(--line);padding:3px 9px;font-weight:700;font-size:13px}
+.chips span.on{background:var(--blue);color:#fff}
+.pl{display:grid;gap:6px;margin-top:8px}
+.pl div{display:flex;gap:10px;align-items:center;border:2px solid var(--line);padding:7px 10px}
+.pl div em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+input[type=text]{border:2px solid var(--line);background:var(--paper);padding:8px;min-height:40px;font-size:16px;width:100%}
+.h-demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:start}
+.h-demo .w{overflow:hidden}
+.toast{display:inline-flex;gap:10px;align-items:center;background:var(--ink);color:var(--paper);padding:10px 14px;border:2px solid var(--line);box-shadow:4px 4px 0 var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:2px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}
+@media(max-width:600px){.top h1{font-size:24px}.card{padding:14px}}
+.ok{color:#1a7f37}.ko{color:#b42318}:root[data-theme=dark] .ok{color:#4ade80}:root[data-theme=dark] .ko{color:#f87171}
+.bar{display:flex;gap:6px;justify-content:flex-end;border:2px solid var(--line);padding:6px;background:var(--paper)}
+.sq{width:40px;height:40px;border:2px solid var(--line);display:grid;place-items:center;font-size:18px;background:var(--paper)}
+.sq.on{background:var(--blue);color:#fff}
+.pl2{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cover{width:72px;height:72px;border:2px solid var(--line);background:linear-gradient(135deg,var(--blue),#8f7aa8);display:grid;place-items:center;font-size:30px;flex:none}
+.prog{height:10px;border:2px solid var(--line);position:relative;margin:8px 0}.prog i{position:absolute;inset:0 auto 0 0;background:var(--blue)}
+.tree{list-style:none;margin:0;padding:0}.tree ul{list-style:none;margin:0;padding-left:22px;border-left:2px dashed var(--mut)}
+.tree li{margin:4px 0}.tree .it{display:flex;gap:8px;align-items:center;border:2px solid var(--line);padding:6px 9px;background:var(--paper);cursor:grab}
+.tree .it em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+.tree .it.dir{font-weight:800}
+.ctl{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+<header class="top"><h1>🎧 Écouter, et ranger ses podcasts</h1><p>Un petit lecteur toujours à portée de main, une façon d’importer des podcasts partout où c’est utile, et une bibliothèque rangée en dossiers.</p>
+<p style="margin-top:8px"><span class="tag t-new">Nouveau</span> ce qui serait fabriqué · <span class="tag t-same">Existe déjà</span> ce qui ne change pas</p></header>
+<nav class="scroll" aria-label="Sections"><a href="#carre">1 · Le carré</a><a href="#import">2 · Importer</a><a href="#biblio">3 · Mes podcasts</a><a href="#partout">4 · Partout</a><a href="#bilan">Bilan</a></nav>
+<main id="m">
+<section class="card"><h2>Ce qui existe déjà <span class="tag t-same">Existe déjà</span></h2>
+<div class="was"><b>Un podcast comme œuvre</b> dans le catalogue (avec ses saisons et ses épisodes) ; <b>« 📰 Dans les médias »</b> sur une fiche (un passage à la radio, dans un podcast) ; <b>le podcast de famille</b> qu’on fabrique soi-même (une musique sous la voix) ; les <b>sons des médias</b> avec ▶ ; le widget <b>🔊 L’ambiance d’époque</b>. Mais pas de lecteur qui reste ouvert pendant qu’on travaille, pas d’abonnement à un podcast, et pas de bibliothèque.</div></section>
+
+<section class="card" id="carre"><h2>1 · Le carré 🎧 Écouter <span class="tag t-new">Nouveau</span></h2>
+<p>Réglages → Apparence → « Boutons en haut à droite » → groupe <b>Outils</b> (caché au départ). Le son continue pendant que tu changes de page.</p>
+<div class="bar" aria-hidden="true"><span class="sq">🔎</span><span class="sq">💧</span><span class="sq on">🎧</span><span class="sq">?</span></div>
+<div class="picker" style="margin:10px 0 0 auto"><div class="ph"><span>🎧 Écouter</span><span aria-hidden="true">✕</span></div><div class="pb">
+<div class="pl2"><div class="cover" aria-hidden="true">📻</div><div style="flex:1"><b id="tt">Les métiers oubliés · épisode 12</b><span class="pc">Exemple inventé · 32 min · dans la maquette, ▶ joue juste une petite note</span></div></div>
+<div class="prog" aria-hidden="true"><i id="pg" style="width:28%"></i></div>
+<div class="ctl"><button class="btn" type="button">⏮</button><button class="btn" type="button">↺ 15 s</button><button class="btn pri" type="button" id="play">▶ Écouter</button><button class="btn" type="button">30 s ↻</button><button class="btn" type="button">⏭</button><button class="btn" type="button">1×</button><button class="btn" type="button">🌙 Arrêt dans 20 min</button></div>
+<h3>À écouter ensuite</h3>
+<div class="pl"><div>1. Archives à voix haute · ép. 4<em>45 min</em></div><div>2. 🎙 Mamie raconte (un son de tes médias)<em>6 min</em></div><div>3. 🔊 L’ambiance d’époque : la forge<em>en boucle</em></div></div>
+<div class="row"><button class="btn" type="button">🎧 Mes podcasts</button><button class="btn" type="button">🎵 Mes sons</button><button class="btn" type="button">＋ Importer un podcast…</button></div>
+</div></div>
+<p class="pc">Il lit : les épisodes de tes podcasts, n’importe quel son de tes médias (et le ▶ d’un son ailleurs dans l’app peut l’« Ajouter à la file »), l’ambiance d’époque, un fichier son glissé sur le carré.</p>
+<details><summary>⚙️ Réglages avancés ▸</summary><ul class="items"><li>Sauts : 10, 15 ou 30 s</li><li>Vitesse de 0,5× à 3×, gardée par podcast</li><li>Reprendre où on s’était arrêté (par épisode)</li><li>Touches du clavier et touches média de l’ordinateur (lecture, pause)</li><li>Baisser le son pendant la lecture à voix haute de l’app</li><li>Chapitres et transcription quand le podcast les donne ; sinon « 📝 Transcrire » avec l’outil local qui existe déjà (rien n’est envoyé)</li></ul></details>
+</section>
+
+<section class="card" id="import"><h2>2 · Importer un podcast <span class="tag t-new">Nouveau</span></h2>
+<div class="picker"><div class="ph"><span>＋ Importer un podcast</span><span aria-hidden="true">✕</span></div><div class="pb">
+<input type="text" placeholder="L’adresse du podcast (son flux RSS, ou la page de l’émission)" aria-label="Adresse du podcast">
+<p class="pc">Collée depuis le site de l’émission. Si c’est une page, l’app y cherche le flux annoncé.</p>
+<div class="row"><button class="btn pri" type="button">＋ Ajouter</button><button class="btn" type="button">📄 Importer une liste (OPML)</button><button class="btn" type="button">🎵 Des fichiers son de mon ordinateur</button></div>
+<h3>Ranger dans</h3><div class="pl"><div>📁 Histoire › Moyen Âge<em>changer</em></div></div>
+<h3>Les épisodes</h3>
+<div class="radios">
+<label><input type="radio" name="dl" checked><span><b>Les écouter en ligne</b><span class="pc">✓ ne prend pas de place · ✗ il faut internet pour écouter</span></span></label>
+<label><input type="radio" name="dl"><span><b>Télécharger les nouveaux</b><span class="pc">✓ écoute sans internet, gardés pour toujours · ✗ prend de la place (environ 30 Mo par heure)</span></span></label>
+<label><input type="radio" name="dl"><span><b>Télécharger seulement ceux que je choisis</b><span class="pc">✓ juste ce qui compte · ✗ un clic de plus</span></span></label></div>
+</div></div>
+<div class="why">Internet seulement quand tu ajoutes, actualises ou écoutes un podcast : l’app lit le flux que l’émission publie pour ça, avec un nom d’application clair. Pas d’annuaire de podcasts en ligne (ceux qui existent demandent une clé ou ne sont pas ouverts) : on colle l’adresse, ou on importe une liste OPML (format ouvert, exporté par toutes les applis de podcasts). Rien de ta généalogie n’est envoyé.</div>
+<h3>Quand chercher les nouveaux épisodes ?</h3>
+<div class="radios">
+<label><input type="radio" name="up" checked><span><b>Quand j’ouvre Mes podcasts</b><span class="pc">✓ à jour quand tu en as besoin · ✗ —</span></span></label>
+<label><input type="radio" name="up"><span><b>Seulement quand je clique ↻</b><span class="pc">✓ aucune connexion sans toi · ✗ il faut y penser</span></span></label>
+<label><input type="radio" name="up"><span><b>Une fois par jour, en arrière-plan</b><span class="pc">✓ toujours prêt · ✗ l’app se connecte toute seule</span></span></label></div>
+</section>
+
+<section class="card" id="biblio"><h2>3 · 🎧 Mes podcasts, en dossiers <span class="tag t-new">Nouveau</span></h2>
+<p>Comme pour Mes diagrammes : des dossiers, des sous-dossiers, autant de niveaux que tu veux. Glisser pour ranger.</p>
+<ul class="tree">
+<li><div class="it dir">📁 Généalogie<em>3 podcasts · 2 nouveaux</em></div><ul>
+<li><div class="it">📻 Archives à voix haute<em>48 ép. · 1 nouveau</em></div></li>
+<li><div class="it dir">📁 Méthode<em>2</em></div><ul><li><div class="it">📻 Lire les vieux actes<em>12 ép.</em></div></li><li><div class="it">📻 Le paléographe du dimanche<em>30 ép. · 1 nouveau</em></div></li></ul></li></ul></li>
+<li><div class="it dir">📁 Histoire<em>2</em></div><ul><li><div class="it dir">📁 Moyen Âge<em>1</em></div><ul><li><div class="it">📻 Les métiers oubliés<em>64 ép.</em></div></li></ul></li><li><div class="it">📻 La Grande Guerre au jour le jour<em>120 ép.</em></div></li></ul></li>
+<li><div class="it dir">📁 Famille<em>1</em></div><ul><li><div class="it">🎙 Mamie raconte (fichiers son)<em>9</em></div></li></ul></li></ul>
+<p class="pc">Noms inventés.</p>
+<ul class="items"><li>⋯ d’un dossier : ＋ Sous-dossier · ✎ Renommer · 🎨 Couleur · 🗑 Supprimer (↶ Annuler, les podcasts remontent d’un cran)</li><li>⋯ d’un podcast : ↻ Actualiser · ⤓ Télécharger tout · 📁 Ranger dans… · 🔕 Ne plus chercher de nouveaux · 🗑 Retirer (↶ Annuler)</li><li>Un épisode : ▶ · ⤓ · ✓ Écouté · ⭐ · « 📎 Rattacher à… » (une fiche, une enquête, une œuvre, un lieu)</li><li>Filtres : nouveaux, pas finis, téléchargés, ⭐ ; recherche dans les titres et les descriptions</li><li>⤓ Exporter ma liste en OPML (à reprendre dans une autre appli)</li></ul>
+<details><summary>⚙️ Réglages avancés ▸</summary><ul class="items"><li>Où ranger les épisodes téléchargés (avec les médias, ou dans un dossier à part)</li><li>Garder les épisodes écoutés, ou les effacer après 30 jours (pas les ⭐)</li><li>Ordre : du plus récent au plus ancien, ou l’inverse (pour les séries à suivre dans l’ordre)</li></ul></details>
+</section>
+
+<section class="card" id="partout"><h2>4 · « ＋ Importer un podcast… » partout où c’est utile <span class="tag t-new">Nouveau</span></h2>
+<p>La même fenêtre, appelée depuis :</p>
+<ul class="items"><li><b>🎧 le carré</b> et <b>Mes podcasts</b></li><li><b>Une fiche personne</b> → « 📰 Dans les médias » (existe) : « ＋ Un épisode de podcast » (grand-père interviewé, un épisode sur son village) ; l’épisode s’écoute dans le carré</li><li><b>Une enquête</b> : un épisode qui donne une piste, rangé dans ses documents</li><li><b>Le catalogue des œuvres</b> (le type « podcast » existe) : importer le flux remplit les saisons et les épisodes</li><li><b>Un lieu</b> : un épisode sur l’histoire du village</li><li><b>Les médias</b> : importer des fichiers son</li><li><b>Un widget</b> « 🎧 Nouveaux épisodes » sur le tableau de bord</li></ul>
+<p class="pc">Invités et mode consultation : ils écoutent ce qui est déjà là, mais n’importent ni ne rangent rien.</p>
+<div class="row"><button class="btn" type="button">📐 Améliorer dans l’atelier de mise en page</button></div></section>
+
+<section class="card" id="bilan"><h2>Bilan</h2><div class="tw"><table><tr><th>Quoi</th><th>Avant</th><th>Après</th></tr>
+<tr><td>Écouter</td><td>▶ sur chaque son, qui s’arrête si on change de page</td><td>Carré 🎧 : lecteur qui continue, file d’écoute, vitesse, minuterie</td></tr>
+<tr><td>Podcasts</td><td>Seulement décrits comme œuvres</td><td>Importés par leur flux ou un OPML, écoutés, téléchargés</td></tr>
+<tr><td>Rangement</td><td>—</td><td>🎧 Mes podcasts en dossiers et sous-dossiers, export OPML</td></tr>
+<tr><td>Partout</td><td>—</td><td>Fiche, enquête, œuvre, lieu, médias, widget</td></tr>
+<tr><td>FAQ</td><td>—</td><td>Questions sur le carré, l’import, le rangement</td></tr></table></div></section>
+</main>
+<script>
+{const b=document.getElementById('play');let on=false,ctx,osc,g,t,w=28;
+b.addEventListener('click',()=>{on=!on;b.textContent=on?'⏸ Pause':'▶ Écouter';
+if(on){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();osc=ctx.createOscillator();g=ctx.createGain();osc.type='sine';osc.frequency.value=330;g.gain.value=.03;osc.connect(g).connect(ctx.destination);osc.start();}catch(e){}
+t=setInterval(()=>{w=w>=100?0:w+.5;document.getElementById('pg').style.width=w+'%';},200);}
+else{try{osc&&osc.stop();}catch(e){}clearInterval(t);}});}
+</script>
