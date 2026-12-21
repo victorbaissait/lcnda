@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Look et navigation rangés</title>
+<meta name="claude:search" content="Maquette cliquable des Réglages « Look » et « Navigation » d’une app de généalogie, rangés de nouveau : doublons fusionnés, libellés éclaircis, réglages déplacés et nouvelles personnalisations. Une colonne de pages à gauche, des onglets, des cartes à bord noir et ombre bleue, et des pastilles qui disent ce qui a changé.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--ok:#0a7a3d;--new:#b54708;--mov:#6d28d9;--fus:#055dff;--ren:#0e7490}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--ok:#4ade80;--new:#fb923c;--mov:#c4b5fd;--fus:#7aa8ff;--ren:#67e8f9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--ok:#4ade80;--new:#fb923c;--mov:#c4b5fd;--fus:#7aa8ff;--ren:#67e8f9}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.top h1{font-size:22px;margin:0;line-height:1.1}
+.top p{margin:0;color:var(--mut);flex:1 1 320px}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-mov{color:var(--mov)}.t-fus{color:var(--fus)}.t-ren{color:var(--ren)}.t-same{color:var(--mut)}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 70px)}
+aside{background:var(--paper);border-right:2px solid var(--line);padding:16px}
+aside h2{font-size:12px;letter-spacing:.08em;color:var(--blue);margin:16px 0 8px}
+.nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--paper);border:2px solid var(--line);padding:9px 10px;margin:0 0 8px;cursor:pointer;font-weight:700;min-height:44px}
+.nav button b{color:var(--blue);font-size:12px;width:20px;flex:none}
+.nav button.on{background:var(--blue);color:#fff;box-shadow:4px 4px 0 var(--pale)}
+.nav button.on b{color:#fff}
+.nav button .tag{margin-left:auto;font-size:10px;white-space:normal;text-align:center;max-width:76px;flex:none}
+.nav button.on .tag{color:#fff}
+main{padding:22px max(3vw,16px) 60px}
+.eyebrow{font-size:12px;letter-spacing:.1em;color:var(--blue);font-weight:800}
+main h2{font-size:34px;line-height:1.05;margin:4px 0 6px}
+.lead{color:var(--mut);max-width:70ch;margin:0 0 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:0;margin:0 0 18px}
+.tabs button{border:2px solid var(--line);margin:0 -2px -2px 0;background:var(--paper);padding:9px 14px;font-weight:800;cursor:pointer;min-height:44px}
+.tabs button.on{background:var(--blue);color:#fff}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 22px}
+.card h3{margin:0 0 6px;font-size:19px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card h4{margin:14px 0 6px;font-size:15px}
+.why{font-size:13px;background:var(--pale);border-left:4px solid var(--blue);padding:8px 10px;margin:8px 0 12px}
+.same{border-style:dashed;box-shadow:none;padding:12px 16px}
+.same h3{font-size:16px}
+.items{margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+.items li{margin:1px 0}
+.radios{display:grid;gap:8px;margin:8px 0}
+.radios label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.radios input{margin-top:4px;flex:none;width:18px;height:18px}
+.pc{display:block;font-size:12.5px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:8px 0}
+.field{display:grid;gap:4px;font-weight:700;font-size:13px}
+select,input[type=time],input[type=text]{border:2px solid var(--line);background:var(--paper);padding:8px;min-height:40px;font-size:15px}
+input[type=range]{width:180px}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:800;padding:6px 0}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:40px;box-shadow:3px 3px 0 var(--blue)}
+.btn.pri{background:var(--blue);color:#fff}
+.foot{display:flex;flex-wrap:wrap;gap:10px;border-top:2px solid var(--line);padding-top:14px;margin-top:10px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.was{border:2px dashed var(--mut);padding:10px;font-size:13px;color:var(--mut)}
+.was b{color:var(--ink)}
+.toast{display:inline-flex;gap:10px;align-items:center;background:var(--ink);color:var(--paper);padding:10px 14px;border:2px solid var(--line);box-shadow:4px 4px 0 var(--blue)}
+.sw{display:inline-block;width:46px;height:26px;border:2px solid var(--line);border-radius:99px;position:relative;background:var(--blue);vertical-align:middle}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;border:1.5px solid var(--line)}
+.sample ::selection,.sample::selection{background:var(--selc,#ffe066);color:#111}
+.sample{border:2px solid var(--line);padding:10px;margin-top:8px}
+.focusdemo{outline:var(--fw,3px) solid var(--fc,#055dff);outline-offset:3px;padding:6px 12px;border:2px solid var(--line);display:inline-block;font-weight:800}
+.ico-demo{display:inline-grid;place-items:center;width:40px;height:40px;border:2px solid var(--line)}
+.ico-demo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--pale)}
+.bilan li{margin:6px 0}
+.bilan a{color:var(--blue);font-weight:700;cursor:pointer}
+.tb-list{display:grid;gap:6px}
+.tb-list div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1.5px solid var(--line);padding:6px 8px;font-size:13.5px}
+.tb-list div span{flex:1 1 160px}
+.hide{display:none}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}aside{border-right:0;border-bottom:2px solid var(--line)}main h2{font-size:28px}.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 8px}}
+@media(max-width:600px){table{font-size:12.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="top">
+  <h1>Réglages · Look et Navigation, rangés</h1>
+  <p>Maquette cliquable. Chaque page de gauche s’ouvre ; chaque changement porte une pastille. Rien n’est retiré : la page « 🧾 Où est passé… » montre l’ancienne et la nouvelle place de chaque réglage.</p>
+  <div class="legend"><span class="tag t-fus">Fusionné</span><span class="tag t-mov">Déplacé ici</span><span class="tag t-ren">Renommé / plus clair</span><span class="tag t-new">Nouveau</span><span class="tag t-same">Inchangé</span></div>
+  <button class="btn" id="theme">☾ Sombre</button>
+</div>
+<div class="wrap">
+<aside><div class="nav" id="nav"></div></aside>
+<main id="main"></main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const T=(k,t)=>`<span class="tag t-${k}">${t}</span>`;
+const same=(title,items)=>`<section class="card same"><h3>${title} ${T('same','Inchangé')}</h3><ul class="items">${items.map(i=>`<li>${i}</li>`).join('')}</ul></section>`;
+const radios=(name,opts,on=0)=>`<div class="radios">${opts.map((o,i)=>`<label><input type="radio" name="${name}" ${i===on?'checked':''}><span><b>${o[0]}</b>${o[1]?`<span class="pc">${o[1]}</span>`:''}</span></label>`).join('')}</div>`;
+const why=t=>`<p class="why">${t}</p>`;
+const FOOT=`<div class="foot"><button class="btn">↺ Remettre comme au départ</button><button class="btn" title="Avant : « Définir comme défaut du site »">📤 Proposer ces réglages aux autres appareils</button><button class="btn" title="Avant : « Appliquer les défauts du site »">📥 Reprendre les réglages proposés</button><button class="btn">💾 Réglages enregistrés (0) ▸ ouvrir</button></div>
+<p class="why">${T('ren','Plus clair')} « Définir comme défaut du site » → <b>« 📤 Proposer ces réglages aux autres appareils »</b> ; « Appliquer les défauts du site » → <b>« 📥 Reprendre les réglages proposés »</b> (le mot « site » ne parlait pas dans une app). Et un seul nom pour remettre à zéro, partout : <b>« ↺ Remettre comme au départ »</b> (au lieu de « Comme avant », « Revenir au réglage d’origine », « Comme avant au départ », « ↺ » seul).</p>`;
+
+const PAGES=[
+{g:'🎨 Look'},
+{id:'theme',n:'01',t:'Thème et couleurs',tag:['fus','Fusionné'],lead:'Le thème, les cadres, les fonds, le texte et les liens, la langue et l’écriture, l’icône. Un onglet par sujet. « Le reste » ne s’affiche plus que s’il reste quelque chose sans onglet (aujourd’hui : rien).',tabs:{
+'Thème':()=>`<section class="card"><h3>🌗 Thème</h3>${radios('th',[['Mon thème, toujours (comme aujourd’hui)','✓ rien ne change sans toi · ✗ clair même tard le soir'],['Suivre l’ordinateur (Mac, Windows, Linux)','✓ sombre le soir tout seul · ✗ l’écran change sans que tu touches à rien'],['À heures fixes '+T('new','Nouveau'),'✓ sombre à l’heure que tu choisis, même sur un ordinateur qui ne le fait pas · ✗ une heure à régler']],2)}
+<div class="row"><label class="field">Sombre à partir de<input type="time" value="20:00"></label><label class="field">Clair à partir de<input type="time" value="07:00"></label></div>
+<details><summary>⚙️ Réglages avancés ▸</summary><div class="row"><label class="field">De jour<select><option>Le thème choisi dans « Preset »</option><option>Portfolio actuel</option><option>Archive papier</option></select></label><label class="field">De nuit<select><option>Portfolio actuel</option><option>Plus doux</option></select></label></div></details>
+<div class="row"><label class="field">Preset<select><option>Portfolio actuel</option><option>Plus doux</option><option>Archive papier</option><option>Archive bleu</option><option>Turquoise</option><option>Rose poudré</option></select></label><label class="field">Couleur principale<input type="text" value="#0066CC" size="8"></label><label class="field">Fond des blocs de fiche<select><option>Selon le preset</option><option>Portfolio</option><option>Couleur bleutée</option><option>Noir et blanc</option><option>Papier archive</option><option>Vert doux</option></select></label></div></section>
+<section class="card"><h3>🖍 Texte sélectionné et barres de défilement ${T('new','Nouveau')}</h3>${why('Deux petites choses qu’on voit partout et qu’on ne pouvait pas régler.')}
+<div class="row"><label class="field">Couleur du texte sélectionné<select id="selc"><option value="#ffe066">Jaune surligneur</option><option value="#b9d3ff">Bleu (comme l’ordinateur)</option><option value="#bdf2c9">Vert doux</option><option value="#ffc9de">Rose</option></select></label></div>
+<p class="sample" id="selsample">Sélectionne ces mots avec la souris pour voir : Jeanne MAZAUD, née le 12 mars 1890 à Pernay.</p>
+<h4>Barres de défilement</h4>${radios('sb',[['Comme l’ordinateur (comme aujourd’hui)','✓ rien ne change · ✗ parfois très fines sur Mac'],['Fines, à la couleur principale','✓ discrètes et assorties · ✗ un peu plus dures à attraper'],['Épaisses, toujours visibles','✓ faciles à attraper · ✗ prennent un peu de place']])}</section>
+${same('✎ Mes thèmes',['＋ Nouveau thème… · ⤒ Importer un réglage','⚙️ Gérer les presets (15) : cocher, ranger ⠿, Dupliquer, ⤓ Exporter, Enregistrer l’ordre et les designs montrés'])}${FOOT}`,
+'Cadres':()=>same('🖌 Cadres de l’app et 🖼 Tous les cadres',['Le trait, les coins et l’ombre de tous les cadres, puis de chaque famille (Une carte, Un bouton, Onglet, Autre, Un élément de liste) · 🖌 Régler…','Tous les cadres : seulement ici › ce bloc partout › la page › la règle générale · ✏️ Modifier','« ↺ Comme avant » devient « ↺ Remettre comme au départ »'])+FOOT,
+'Fonds':()=>same('🧩 Fond des pages',['🌍 Appliquer partout · 📑 Seulement sur cet onglet','Papiers (15), Lignes et grilles (14 : Petits carreaux, Pointillés, Lignes, Carnet à points, Cahier ligné, Cahier d’écolier, Registre, Papier à musique, Papier millimétré, Graphe isométrique, Plan d’architecte, Petites croix, Hachures, Rayures tennis), Motifs (18), Matières et ambiances (8), Images et filigranes (6) · ✏️ Créer mon fond','Taille Petit / Moyen / Grand · Intensité · Couleur (bleu pâle, gris, couleur principale, sépia, à moi)','Sur quelles pages : Tableau de bord, Personnes et fiches, Graphiques et arbres, Listes et recherche, Enquêtes et tableaux, Réglages','Aperçu ☀︎ Clair / ☾ Sombre sur une fiche, le tableau de bord, les Réglages'])+FOOT,
+'Texte et liens':()=>`<section class="card"><h3>🔤 La police et la taille ${T('fus','Fusionné')}</h3>${why('Avant, la police se choisissait à deux endroits : ici (« Police de caractères ») et dans Accessibilité (« Police »). Maintenant, un seul choix, ici, avec les polices faciles à lire en tête. Accessibilité montre un raccourci vers ce choix.')}
+${radios('pol',[['Celle de l’app (Arial)','✓ comme d’habitude'],['Très lisible — Atkinson Hyperlegible','✓ lettres qu’on ne confond pas : I l 1, O 0 · toujours disponible'],['OpenDyslexic','✓ lettres alourdies en bas, pour la dyslexie · ✗ plus large'],['Une autre police… (Georgia, Garamond, Palatino… et celles de l’ordinateur)','✓ tout le choix · Aa… Toutes les polices']])}
+<div class="row"><label class="field">Taille typographique<select><option>Très compacte (13px)</option><option>Compacte (14px)</option><option>Resserrée (15px)</option><option selected>Normale (16px)</option><option>Confortable (17px)</option><option>Grande (18px)</option><option>Très grande (19px)</option><option>Large (20px)</option><option>Très large (22px)</option><option>Maximale</option></select></label></div>
+<p class="pc">« Comic Sans » reste proposé dans « Une autre police… » (avec l’avertissement s’il manque sur l’ordinateur).</p></section>
+<section class="card"><h3>🔗 Style des liens ${T('fus','Fusionné')}</h3>${why('« Liens toujours soulignés » (Accessibilité) et « Trait dessous » ne se contredisent plus : l’interrupteur est ici, en tête, et quand il est allumé il garde le trait choisi en dessous (ou « Classique » si « Aucun » était choisi).')}
+<label class="row"><span class="sw"></span><b>Liens toujours soulignés</b><span class="pc">pour reconnaître un lien sans compter sur sa couleur (aussi visible dans Accessibilité)</span></label>
+<ul class="items"><li>⭐ Tout prêts et mes styles (Comme aujourd’hui, Classique, Discret, Surligné, Pastille, Bouton, Pointillé, Feutre, Archive) · 💾 Enregistrer ce style…</li><li>🎨 Couleurs et texte (Gras, Italique, Petites capitales)</li><li>〰 Trait dessous (Comme l’app, Classique, Aucun, Seulement au survol, Points, Tirets, Petits tirets, Point-tiret, Ondulé fin, Ondulé large, Double, Barre épaisse décalée, Feutre bas, Double 2 couleurs, Dégradé, Main levée, Se dessine au survol, Dessus et dessous) · ✏️ Créer le mien · ＋ Créer le mien</li><li>🔲 Cadre (Fin, Épais, Pastille, Bouton (ombre bleue), Étiquette, Autocollant, Barre à gauche, Barre dessous, Surligneur, Inversé au survol) · ✏️ Créer le mien</li><li>🔣 Icône (Icône choisie : 🔣 Choisir… · Place : Aucune icône, Après, Avant, Avant et après · Taille · Écart · Seulement au survol) · aperçu clair et sombre (Saint-Amand-Montrond, Cher…, Jean MAZAUD) · 🔗 Liens dans l’app / Liens externes ↗</li></ul></section>${FOOT}`,
+'Langue, noms, dates, unités':()=>`<section class="card"><h3>🌐 Langue ${T('fus','Fusionné')}</h3>${why('« Langue » n’avait qu’une liste et le calendrier : il rejoint les noms et les dates, qui dépendent de la langue. Un onglet de moins.')}
+<div class="row"><label class="field">Langue de l’app<select><option>🇫🇷 Français (FR)</option><option>🇬🇧 English (EN)</option><option>🇪🇸 Español (ES)</option><option>🇩🇪 Deutsch (DE)</option></select></label>
+<label class="field">Langue des impressions et des exports ${T('new','Nouveau')}<select><option>Comme l’app</option><option>🇬🇧 English (EN)</option><option>🇪🇸 Español (ES)</option><option>🇩🇪 Deutsch (DE)</option></select></label></div>
+<p class="pc">✓ envoyer un PDF ou un livre en anglais à un cousin sans changer ta langue · ✗ un choix de plus. Les traductions sont faites par une IA : le français reste la langue de référence.</p></section>
+<section class="card"><h3>📅 Écriture des dates</h3><ul class="items"><li>Selon la langue de l’app — comme tapée · 12 mars 1890 · 12/03/1890 · 1890 (l’année seule) · Façon d’un pays : 🇫🇷 France, Belgique, Suisse, 🇺🇸 États-Unis, 🇬🇧 Royaume-Uni, 🇩🇪 Allemagne, Pologne…</li><li>L’âge à côté du décès et du mariage</li></ul>
+<div class="row"><label class="field">Calendrier par défaut ${T('mov','Déplacé ici')}<select><option>Grégorien</option><option>Julien</option><option>Républicain</option><option>Musulman civil</option><option>Juif</option><option>Éthiopien</option></select></label></div></section>
+${same('✍️ Noms et dates : écriture des noms · 📏 Unité des distances · ✍️ Accord des mots',['Prénom NOM — Jeanne MAZAUD / NOM Prénom — MAZAUD Jeanne · ⚙️ Nom de famille en capitales · Tous les prénoms (sinon le prénom usuel seulement) · Femmes mariées : nom de naissance, et « ép. » + nom d’épouse','Selon la langue de l’app / Kilomètres / Miles / Montrer les deux (« 512 km · 318 mi »)','Sexe « Autre / non binaire » et « Non renseigné » : Comme avant, Au féminin, Au masculin, Point médian, Parenthèses, Sans accord'])}${FOOT}`,
+'Icône de l’app':()=>same('Icône de l’app',['Aperçu Dock, barre des tâches, onglet du navigateur','3 couleurs : le carré, les deux parents et l’enfant, la filiation','18 modèles : Origine, Nuit, Bleu, Papier, Forêt, Rouge, Encre, Sépia, Lavande, Océan, Brique, Menthe, Ardoise, Moutarde, Rose, Contraste, Parchemin, Gris doux · couleurs Blanc #FFFFFF et #000000 · ✓ Utiliser cette icône · ↺'])+FOOT,
+'Le reste':()=>`<section class="card"><h3>« Le reste » est vide ${T('mov','Tout est rangé')}</h3>${why('Les trois réglages qui y restaient ont trouvé leur place. L’onglet ne s’affiche que si un réglage nouveau arrive sans onglet : rien ne se perd.')}
+<div class="cmp"><div class="was"><b>Prénom affiché · Nom affiché</b><br>→ Navigation → Menus et colonne → Boutons du haut → « Infos de la barre du haut » (c’est le nom montré là-haut)</div><div class="was"><b>Lecteur audio / vidéo : avancer et reculer de 15 s</b><br>→ Écrans → Visionneuse d’images (devient « Visionneuse et lecteur »)</div></div></section>`}},
+{id:'portraits',n:'02',t:'Portraits et avatars',tag:['same','Inchangé'],lead:'Le dessin des personnes partout dans l’app.',body:()=>same('1 La forme · 2 Le portrait',['Carré penché, Carré droit, Carré arrondi, Cercle, Pentagone, Hexagone, Losange · ＋ Créer une forme · ⤒ Importer · ⚙️ Gérer les formes (7)','Comme avant / Rond unique / Le carré de la fiche, partout','Arrondi des coins, Taille des initiales, Bord, Couleur du bord, Couleurs (Homme, Femme, Inconnu, 🐾 Animal)','Montrer la photo de la fiche quand elle existe, Photos en noir et blanc, Initiales (JM ou M), Mettre le numéro Sosa sur le portrait, aperçu (Joseph MARTIN…) et Mode sombre','Aperçus : Fiche, Listes et arbre, Pastilles, Carrés numérotés'])},
+{id:'formes',n:'03',t:'Formes et tailles',tag:['new','Nouvelle page'],lead:'Les boutons, les interrupteurs, les listes, les icônes et l’espace autour des choses : tout ce qui donne la forme de l’app, au même endroit et présenté de la même façon.',tabs:{
+'Boutons':()=>`${why(T('mov','Déplacé ici')+' depuis « Notifications et boutons ». Les quatre onglets suivants avaient déjà exactement la même présentation (3 cartes, « 2 Réglages en plus », aperçu ☀︎ ☾) : ils sont enfin ensemble.')}${same('🔘 Forme des boutons',['Pleins / Contour / Texte seul (les boutons secondaires ; le principal reste plein)','Hauteur : de Très petite (30 px) à Énorme · Une ombre sous les boutons · Coins : comme les blocs / bien ronds','Aperçu ☀︎ Clair / ☾ Sombre / Les deux'])}`,
+'Interrupteurs':()=>`<section class="card"><h3>🔁 Réglages qui agissent tout de suite ${T('mov','Déplacé ici')}</h3>${radios('int',[['Interrupteurs (conseillé)','✓ on voit d’un coup « allumé / éteint »'],['Cases à cocher','✓ plus compact · ✗ moins visible']])}
+<h4>Plus de choix ${T('new','Nouveau')}</h4><div class="row"><label class="field">Taille<select><option>Petite</option><option selected>Normale</option><option>Grande</option></select></label><label class="field">Couleur quand c’est allumé<select><option>La couleur principale</option><option>Vert « allumé »</option><option>Noir</option></select></label><label class="field">Écrire « Oui / Non » dedans<select><option>Non</option><option>Oui</option></select></label></div>
+<p class="row"><span class="sw"></span> Exemple : afficher les zones sur la photo</p></section>`,
+'Listes':()=>`${same('☰ Forme des listes',['Comme avant / Traits entre les lignes / Une ligne sur deux grisée / Cartes espacées','Ligne survolée, ligne choisie · Un petit portrait au début de chaque ligne · Les titres des colonnes restent en haut quand on fait défiler'])}
+<section class="card"><h3>👁 Lignes cachées dans les listes à ranger ${T('mov','Déplacé ici')}</h3>${why('Était dans l’onglet « Colonne », alors que ça concerne les listes.')}${radios('lc',[['Laisser telles quelles',''],['Les griser','Grisage 45 %']],1)}</section>`,
+'Icônes':()=>`${same('✏️ Icônes',['Émojis / Dessin au trait / Les deux','Taille (px) · La corbeille 🗑 toujours en rouge · Écrire le nom à côté des boutons de la fiche'])}
+<section class="card"><h3>Dessin au trait : plus de choix ${T('new','Nouveau')}</h3><div class="row"><span class="ico-demo"><svg viewBox="0 0 24 24" id="icodemo" stroke-width="2"><path d="M4 20h16M6 16l9-9 3 3-9 9H6z"/></svg></span><label class="field">Épaisseur du trait<input type="range" min="1" max="3.5" step=".5" value="2" id="icow"></label></div>
+<h4>Un style par endroit</h4><div class="row"><label class="field">Barres d’outils<select><option>Comme partout</option><option>Émojis</option><option>Trait</option></select></label><label class="field">Colonne de gauche<select><option>Comme partout</option><option>Émojis</option><option>Trait</option></select></label><label class="field">Fiche<select><option>Comme partout</option><option>Émojis</option><option>Trait</option></select></label></div></section>`,
+'Densité':()=>`${same('↕ Densité',['Normale / Aérée / Compacte · espace (%) · marge des boutons (px) · Passer en compact tout seul sur un petit écran'])}
+<section class="card"><h3>Une densité par page ${T('new','Nouveau')}</h3><p class="pc">✓ des listes serrées et des fiches aérées · ✗ chaque page à régler (au départ, toutes suivent le choix du dessus)</p>
+<div class="tb-list">${['Listes et recherche','Fiches','Tableau de bord','Graphiques et arbres','Réglages'].map(p=>`<div><span>${p}</span><select><option>Comme partout</option><option>Normale</option><option>Aérée</option><option>Compacte</option></select></div>`).join('')}</div></section>`}},
+{id:'notif',n:'04',t:'Notifications',tag:['ren','Renommé'],lead:'Les messages après une action. (Les boutons sont partis dans « Formes et tailles ».)',body:()=>`<section class="card"><h3>💬 Messages après une action</h3>
+<div class="row"><label class="field">Coin de l’écran<select><option>En bas à gauche</option><option>En bas à droite</option><option>En haut à droite</option><option>En haut, au milieu</option></select></label>
+<label class="field">Durée d’affichage ${T('fus','Fusionné')}<select>${[2,3,4,5,6,7,8,9,10,12,15,20,30].map(n=>`<option ${n===6?'selected':''}>${n} secondes${n===6?' (de départ)':''}</option>`).join('')}<option>Jusqu’à ce que je le ferme</option></select></label></div>
+${why('Avant, une durée ici et une autre dans Accessibilité qui « s’y ajoutait » : on ne savait jamais combien de temps le message restait. Maintenant, une seule durée, et Accessibilité montre le même réglage.')}
+<p class="pc">Le message reste tant que la souris est dessus.</p>
+<h4>Plus de choix ${T('new','Nouveau')}</h4>
+<div class="row"><label class="field">Taille<select id="tsz"><option value="13">Petite</option><option value="15" selected>Normale</option><option value="18">Grande</option></select></label>
+<label class="field">Icône au début<select id="tic"><option value="✓">✓ ⚠ ⛔</option><option value="">Aucune</option></select></label>
+<label class="field">Plusieurs messages<select><option>Empilés (3 au plus)</option><option>Un seul à la fois (le dernier)</option></select></label>
+<label class="field">Arrivée<select><option>Glisse</option><option>Apparaît doucement</option><option>Sans mouvement</option></select></label>
+<label class="field">Petit son<select><option>Aucun (de départ)</option><option>Un « tic » discret</option></select></label></div>
+<div class="row"><label class="field">Fond<input type="text" value="#111111" size="8"></label><label class="field">Texte<input type="text" value="#FFFFFF" size="8"></label><button class="btn" id="try">Essayer</button></div>
+<p id="toastbox"></p></section>`},
+{id:'access',n:'05',t:'Accessibilité',tag:['ren','Plus clair'],lead:'Les profils à basculer, les couleurs, le texte, le contraste, le clavier, la voix.',body:()=>`<section class="card"><h3>👵 Des profils à basculer</h3><ul class="items"><li>🙂 Moi · 👵 Invité · ＋ Un profil · ⋯ Ce profil</li><li>Onglets : ♿ Toute l’app · 🎞 Mouvement · <b>🧓 Mode grand-parent</b> ${T('ren','Renommé')} (avant « Mode simple »)</li></ul>
+${why('« Mode simple » et « Une chose à la fois » se ressemblaient trop. Le premier est l’écran à gros boutons pour montrer l’arbre à quelqu’un : il prend le nom de sa maquette, « Mode grand-parent ». Le second reste « 🧩 Une chose à la fois » (cacher les outils rares).')}</section>
+<section class="card"><h3>🔤 Texte ${T('fus','Raccourcis')}</h3><p class="pc">La police et la taille se règlent maintenant à un seul endroit. Ici, des raccourcis qui ouvrent le bon onglet :</p>
+<div class="row"><button class="btn">Aa Police (Atkinson, OpenDyslexic…) → Thème et couleurs › Texte et liens</button><button class="btn">Taille typographique → Thème et couleurs › Texte et liens</button><button class="btn">Mettre les espacements conseillés pour la dyslexie</button></div>
+<label class="row"><span class="sw"></span><b>Liens toujours soulignés</b><span class="pc">le même interrupteur que dans « Style des liens »</span></label></section>
+<section class="card"><h3>🖱 Clavier et souris</h3><ul class="items"><li>Contour bien visible autour de l’élément choisi au clavier · Grandes cibles (boutons, menus, champs, cases plus grands) · Grosse flèche de souris</li></ul>
+<h4>Le contour du clavier ${T('new','Nouveau')}</h4><div class="row"><label class="field">Couleur<select id="fc"><option value="#055dff">Bleu et jaune (comme aujourd’hui)</option><option value="#d00">Rouge</option><option value="#111">Noir</option><option value="#0a7a3d">Vert</option></select></label><label class="field">Épaisseur<input type="range" min="2" max="6" value="3" id="fw"></label><span class="focusdemo" id="fdemo">Bouton choisi au clavier</span></div></section>
+${same('Le reste d’Accessibilité',['🎨 Couleurs et daltonisme : Normal, Protanopie, Deutéranopie, Tritanopie, Achromatopsie ; Couleurs seulement affaiblies : Protanomalie, Deutéranomalie, Tritanomalie · Couleurs faciles à distinguer (Okabe-Ito) · Ajouter des formes en plus des couleurs','👁 Voir comme… pour vérifier un faire-part, un livre ou un graphique : Protanopie, Deutéranopie, Tritanopie, Achromatopsie, Protanomalie, Deutéranomalie, Tritanomalie','🌓 Contraste élevé · 🧩 Mode « une chose à la fois »','🔊 Lecture à voix haute : Lire à voix haute le texte que je sélectionne (Voix, 🔊 Essayer, ⏹ Arrêter) · 🦮 Lecteur d’écran : Décrire les images · 🎬 Vidéos et montages : Sous-titres toujours affichés · 🎤 Dictée vocale dans les champs texte · ℹ️ Aide','🎞 Mouvement : la durée des messages y montre le même réglage que Notifications'])}`},
+{id:'saved',n:'06',t:'Réglages enregistrés',tag:['new','Plus complet'],lead:'Garder ses réglages d’un coup et y revenir.',body:()=>`${same('💾 L’Apparence · Toute l’app',['Réglages enregistrés : l’Apparence (0) ▸ ouvrir','Réglages enregistrés : toute l’app · ⤓ Exporter les réglages actuels'])}
+<section class="card"><h3>🧭 Mes réglages de navigation ${T('new','Nouveau')}</h3>${why('Comme « Mes thèmes » pour les couleurs : garde l’ordre du menu, la colonne, les boutons du haut et l’écran d’ouverture sous un nom, et passe de l’un à l’autre (par exemple « Recherche » et « Présentation à la famille »).')}
+<div class="tb-list"><div><span>🔎 Recherche aux archives</span><button class="btn">Utiliser</button><button class="btn">⋯</button></div><div><span>👪 Présentation à la famille</span><button class="btn">Utiliser</button><button class="btn">⋯</button></div></div><div class="row"><button class="btn pri">＋ Garder la navigation actuelle…</button></div></section>`},
+{id:'changes',n:'07',t:'🔎 Ce que j’ai changé',tag:['ren','Plus clair'],lead:'Tout ce qui n’est plus comme au départ, avec de vrais noms.',body:()=>`<section class="card"><h3>Des noms qu’on comprend ${T('ren','Plus clair')}</h3>${why('Avant, la page montrait des noms techniques (« genealogie-design », « genealogie-sosa-map »…). Maintenant : le nom du réglage, sa page, et un bouton pour y aller. Le nom technique reste dans ⋯ pour qui le veut.')}
+<div class="cmp"><div class="was"><b>Avant</b><br>🎨 Apparence 1 · genealogie-design<br>🗺 Cartes 1 · genealogie-sosa-map<br>⚙️ Autres 7 · genealogie-toolbar-defs…</div>
+<div class="tb-list">${[['🎨 Thème et couleurs','Le preset et la couleur principale'],['🗺 Carte des Sosa','La personne de départ et les couleurs'],['🛠 Barre d’outils de l’éditeur','Les boutons montrés'],['🔤 Variantes des noms','Comment elles s’affichent sur la fiche']].map(r=>`<div><span><b>${r[0]}</b><br><span class="pc">${r[1]}</span></span><button class="btn">↗ Y aller</button><button class="btn">↺</button></div>`).join('')}</div></div>
+<div class="row"><label class="field">Chercher dans cette page<input type="text" placeholder="🔍"></label><button class="btn">↺ Remettre comme au départ</button><button class="btn">⟳ Recharger la page</button></div></section>`},
+{g:'🧭 Navigation'},
+{id:'menus',n:'08',t:'Menus et colonne',tag:['ren','Renommé'],lead:'L’ordre et les noms du menu, les écrans montrés, la colonne de gauche, les boutons du haut et l’écran d’ouverture. (Listes, icônes et densité sont parties dans « Formes et tailles ».)',tabs:{
+'Menu':()=>`<section class="card"><h3>Où est le menu ${T('ren','Plus clair')}</h3>${why('Les deux vieilles listes déroulantes en haut de l’onglet deviennent des cases avec avantage et inconvénient, comme partout.')}
+<h4>Menu des onglets</h4>${radios('mp',[['En haut (de départ)','✓ comme la plupart des apps'],['En bas de l’écran','✓ plus près du pouce sur tablette · ✗ inhabituel sur ordinateur']])}
+<h4>Logo « MA FAMILLE · GÉNÉALOGIE »</h4>${radios('lg',[['Afficher (de départ)','✓ on reconnaît l’app'],['Masquer','✓ des onglets plus larges']])}</section>
+${same('Ordre et noms du menu · 👁 Affichage de la barre',['Ordre et noms du menu principal · 😀 Un émoji conseillé à chaque onglet · ↺ Remettre les noms comme au départ','＋ Ajouter un onglet… · Montrer le ＋ au bout du menu · Mettre mes onglets à la fin du menu','👁 Affichage de la barre : Toujours visible / Se cache toute seule / Se cache quand on fait défiler','⚙️ Réglages avancés : Délai avant de revenir, Délai avant de repartir, Hauteur de la zone qui la fait revenir, Laisser une petite languette « ▾ menu » visible, Revenir aussi avec la touche Échap ou Alt, Toujours visible sur l’accueil, Sur tablette et téléphone : toucher le haut de l’écran, Montrer la zone sensible (pour essayer)'])}`,
+'Écrans montrés':()=>`<section class="card"><h3>🧭 Usage de l’app ${T('mov','Déplacé ici')}</h3>${why('Était perdu au milieu de l’onglet Menu. C’est ce qui décide quels grands écrans existent : il mérite son onglet.')}
+<div class="tb-list">${['Personnes, arbre, actes','🐾 Animaux, portées, pedigree','🐾 Suivi des animaux','🏠 Maisons et lieux','🎨 Catalogue raisonné','📄 Documents, ✨ Trésors','🔤 Le nom étudié','🏭 L’entreprise, 👥 Membres','✨ Trésors de famille','⚖️ Recherche d’héritiers','📈 Mes diagrammes, 📊 Données, cartes, dessin, tableaux'].map((x,i)=>`<div><span>${x}</span><span class="sw" style="${i===0||i===10?'':'background:var(--paper)'}"></span></div>`).join('')}</div><div class="row"><button class="btn">↺ Remettre comme au départ</button></div></section>`,
+'Colonne':()=>same('Colonne de gauche',['Où ? À gauche / À droite','Le dessin de la colonne : Comme avant / Nouveau · Boutons encadrés, Liste continue, Liste aérée, Boutons sans ombre, Barre de côté, Pastilles arrondies, Onglets de classeur, Cartes avec repère, Fond doux','Icônes : chaque outil le sien / Icône + nom / Icône au-dessus / Nom seul · Numéros : Qui se suivent / Lettres d’origine / Pas de numéros','Normale / Compacte · Liste | Fiches : dans la barre au-dessus / en bas de la colonne','Largeur de la colonne, Arrondi des coins, Épaisseur des traits, Ombres (Franches, Douces, Aucune) · aperçu Carte / Graphiques / Enquêtes','(« Lignes cachées dans les listes à ranger » est partie dans Formes et tailles › Listes)']),
+'Boutons du haut':()=>`<section class="card"><h3>Le clic sur un bouton d’outil ${T('ren','Plus simple')}</h3>${why('Avant : 22 listes l’une sous l’autre, « Le clic ouvre la liste des projets / nouveau montage », « … / nouveau son »… Maintenant, un seul choix pour tous, et les exceptions rangées dessous.')}
+${radios('clk',[['Ouvrir la liste des projets (de départ)','✓ on retrouve ce qu’on a déjà commencé'],['Créer tout de suite un nouveau','✓ un clic de moins · ✗ on repasse par le menu pour rouvrir un projet']])}
+<details><summary>⚙️ Exceptions, bouton par bouton (22) ▸</summary><div class="tb-list">${['🎬 Montage vidéo','🎧 Son','🖼 Retouche','✒️ Dessin','📖 Livre','📊 Rapport','📝 Traitement de texte','🧾 Tableau','🗺 Carte','🌳 Arbre décoratif','💌 Faire-part','🔏 Signature ou sceau','⚖️ Comparaison','📄 Ouvrir un PDF','👪 Cousinade','✍️ Transcription','📋 Nouveau','🗂 Classeur','📄 Document','🌐 Site','📷 Scan','🔍 Révéler un acte'].map(x=>`<div><span>${x}</span><select><option>Comme tous</option><option>la liste des projets</option><option>créer un nouveau</option></select></div>`).join('')}</div></details></section>
+<section class="card"><h3>Infos de la barre du haut</h3><h4>Le nom montré en haut ${T('mov','Déplacé ici')}</h4><div class="row"><label class="field">Prénom affiché<input type="text" value="Marie"></label><label class="field">Nom affiché<input type="text" value="Dupont"></label></div>
+<ul class="items"><li>Ce qui s’affiche : 👤 Nombre de personnes, 🐾 Nombre d’animaux, 🕘 L’heure, 📅 La date, 🌳 Le nom de la généalogie, 🎂 Les anniversaires du jour (ranger ⠿ ↑ ↓)</li><li>Disposition : Nombres, puis heure / Tout sur une ligne / Une chose par ligne · Place dans la barre</li><li>Comment : 24 h / 12 h · Date (Courte, Longue, En chiffres, Comme mon réglage des dates)</li><li>⚙️ Réglages avancés : Les secondes, La pastille verte (base ouverte), Dans un cadre, Taille, En plein écran, Coin en plein écran, Au clic sur l’heure · aperçu « En plein écran »</li></ul></section>
+${same('Ordre et visibilité des boutons',['Filtre par groupe · ☑ Tout cocher · ☐ Tout décocher · ranger ⠿ ↑ ↓','Mes carrés 0 / 20 · ＋ Créer un carré · ⇣ Importer un carré… · Aperçu'])}`,
+'Ouverture':()=>`<section class="card"><h3>🚪 Écran d’ouverture ${T('fus','Fusionné')}</h3>${why('Il y avait deux réglages séparés qui pouvaient se contredire : « Premier écran à l’ouverture » (onglet Menu) et « Écran d’ouverture » (ici). Il n’en reste qu’un, avec tous les choix des deux.')}
+${radios('op',[['Là où j’en étais (comme aujourd’hui)','✓ tu reprends tout de suite · ✗ parfois une page oubliée'],['Toujours sur…','✓ toujours le même départ']])}
+<label class="field">Toujours sur<select><option>📊 Tableau de bord</option><option>👤 Ma fiche</option><option>🌳 L’arbre</option><option>🗺 La carte</option><option>📈 Mes diagrammes</option><option>📝 Une fiche précise…</option><option>⭐ Un onglet de « Mes onglets »…</option></select></label>
+<p class="pc">En mode consultation et pour les appareils invités, rien ne change : ils rouvrent comme avant.</p>
+<h4>Recommencer ${T('mov','Déplacé ici')}</h4><div class="row"><button class="btn">🧭 Revoir le premier lancement</button><button class="btn">🧪 Essayer avec une base d’exemple</button></div></section>`}},
+{id:'keys',n:'09',t:'Raccourcis clavier',tag:['same','Inchangé'],body:()=>same('Raccourcis clavier',['Tous les raccourcis de l’app · Changer · ↺ · 💾 Réglages enregistrés','⌨️ Dans les outils de modification (Montage vidéo, Son, Son rapide, Studio son, Retouche des photos, Mise en page, Dessin vectoriel, Maison (plan et 3D), Arbre décoratif, Présentation (Keynote), Tableur, Traitement de texte, Mon site web) · Choisir · Touches déjà prévues dans cet outil'])},
+{id:'jeveux',n:'10',t:'🧭 Je veux…',tag:['same','Inchangé'],body:()=>same('Je veux…',['Allumer et où le montrer : 🧭 Je veux… (éteint, il disparaît de partout), Dans CtrlK en premier, Dans 🔍 Recherche, Bouton dans la barre du haut, Widget « Que veux-tu faire ? », Dans les bulles « ? » des titres','Les réponses : montrer les boutons (Jamais / La 1re fois / Toujours), 1 · 2 · 3, 🤖 Reformuler avec l’IA de l’ordinateur, Garder « Récemment demandé » (Vider maintenant), Montrer « Souvent fait ici »','Couverture (845 intentions) · 📑 Voir la liste · 🗂 Tout parcourir'])},
+{g:'🧾 Pour vérifier'},
+{id:'bilan',n:'✓',t:'Les 24 changements',body:()=>`<section class="card"><h3>Tout ce que propose cette maquette</h3><ol class="bilan">${BILAN.map(b=>`<li>${T(b[0],{fus:'Fusionné',ren:'Plus clair',mov:'Déplacé',new:'Nouveau'}[b[0]])} ${b[1]} — <a data-go="${b[2]}">voir</a></li>`).join('')}</ol></section>`},
+{id:'ou',n:'🧾',t:'Où est passé…',body:()=>`<section class="card"><h3>Chaque réglage qui bouge : avant → après</h3><p class="pc">Tout le reste ne bouge pas (pastille « Inchangé »).</p><div class="scroll"><table class="stack"><thead><tr><th>Réglage</th><th>Avant</th><th>Après</th></tr></thead><tbody>${MOVES.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('')}</tbody></table></div></section>`}
+];
+const BILAN=[
+['fus','Un seul écran d’ouverture (deux réglages qui se contredisaient)','menus/Ouverture'],
+['fus','Une seule police (Texte et liens + Accessibilité)','theme/Texte et liens'],
+['fus','Liens soulignés et style des liens ne se marchent plus dessus','theme/Texte et liens'],
+['fus','Une seule durée des messages','notif'],
+['ren','« Ce que j’ai changé » avec de vrais noms et ↗ Y aller','changes'],
+['ren','« Défaut du site » → « Proposer aux autres appareils » / « Reprendre les réglages proposés »','theme/Thème'],
+['ren','« Mode simple » → « 🧓 Mode grand-parent »','access'],
+['ren','Un seul nom pour remettre à zéro : « ↺ Remettre comme au départ »','theme/Cadres'],
+['ren','Boutons du haut : un choix pour tous + exceptions','menus/Boutons du haut'],
+['ren','Menu des onglets et Logo : cases avec ✓ · ✗','menus/Menu'],
+['mov','Nouvelle page « Formes et tailles » : Boutons, Interrupteurs, Listes, Icônes, Densité','formes/Boutons'],
+['mov','Calendrier par défaut avec les dates ; Langue fusionnée avec noms, dates, unités','theme/Langue, noms, dates, unités'],
+['mov','« Le reste » vidé : nom affiché → barre du haut, lecteur → Visionneuse','theme/Le reste'],
+['mov','Lignes cachées → Listes','formes/Listes'],
+['mov','Usage de l’app → son onglet « Écrans montrés »','menus/Écrans montrés'],
+['new','Thème à heures fixes','theme/Thème'],
+['new','Couleur du texte sélectionné et barres de défilement','theme/Thème'],
+['new','Couleur et épaisseur du contour du clavier','access'],
+['new','Messages : taille, icône, empilement, arrivée, petit son','notif'],
+['new','Interrupteurs : taille, couleur, Oui / Non','formes/Interrupteurs'],
+['new','Icônes au trait : épaisseur et style par endroit','formes/Icônes'],
+['new','Langue des impressions et des exports','theme/Langue, noms, dates, unités'],
+['new','Densité par page','formes/Densité'],
+['new','Mes réglages de navigation','saved']];
+const MOVES=[
+['Premier écran à l’ouverture','Menus › Menu','Menus et colonne › Ouverture (fusionné avec « Écran d’ouverture »)'],
+['🧭 Revoir le premier lancement · 🧪 Base d’exemple','Menus › Menu','Menus et colonne › Ouverture'],
+['🧭 Usage de l’app','Menus › Menu','Menus et colonne › Écrans montrés'],
+['Police (Celle de l’app, Très lisible, OpenDyslexic, Comic Sans, Une autre)','Accessibilité › Texte','Thème et couleurs › Texte et liens (raccourci dans Accessibilité)'],
+['Liens toujours soulignés','Accessibilité › Texte','Texte et liens › Style des liens (montré aussi dans Accessibilité)'],
+['Durée des messages (Accessibilité)','Accessibilité › Mouvement','Notifications (une seule durée, montrée aussi dans Mouvement)'],
+['Forme des boutons','Notifications et boutons','Formes et tailles › Boutons'],
+['Interrupteurs ou cases','Notifications et boutons','Formes et tailles › Interrupteurs'],
+['Forme des listes','Menus › Listes','Formes et tailles › Listes'],
+['Lignes cachées dans les listes à ranger','Menus › Colonne','Formes et tailles › Listes'],
+['Icônes','Menus › Icônes','Formes et tailles › Icônes'],
+['Densité','Menus › Densité','Formes et tailles › Densité'],
+['Calendrier par défaut','Thème et couleurs › Langue','Thème et couleurs › Langue, noms, dates, unités'],
+['Langue de l’app','Thème et couleurs › Langue','Thème et couleurs › Langue, noms, dates, unités'],
+['Prénom affiché · Nom affiché','Thème et couleurs › Le reste','Menus et colonne › Boutons du haut › Infos de la barre du haut'],
+['Lecteur audio / vidéo : avancer et reculer de','Thème et couleurs › Le reste','Écrans › Visionneuse et lecteur'],
+['« Le clic ouvre… » (22 listes)','Menus › Boutons du haut','Menus et colonne › Boutons du haut (un choix + ⚙️ Exceptions)'],
+['🧓 Mode simple','Accessibilité','Accessibilité, sous le nom « 🧓 Mode grand-parent »'],
+['Notifications et boutons (nom de page)','Look 03','Notifications (Look 04)'],
+['Menus, colonne et listes (nom de page)','Navigation 07','Menus et colonne (Navigation 08)']];
+
+let cur='theme',tab={};
+const nav=$('#nav');
+const drawNav=()=>{nav.innerHTML=PAGES.map(p=>p.g?`<h2>${p.g}</h2>`:`<button data-p="${p.id}" class="${p.id===cur?'on':''}"><b>${p.n}</b><span>${p.t}</span>${p.tag?T(p.tag[0],p.tag[1]):''}</button>`).join('')};
+const draw=()=>{const p=PAGES.find(x=>x.id===cur);const keys=p.tabs?Object.keys(p.tabs):[];const t=tab[cur]&&keys.includes(tab[cur])?tab[cur]:keys[0];
+$('#main').innerHTML=`<span class="eyebrow">RÉGLAGES · ${PAGES.slice(0,PAGES.indexOf(p)).filter(x=>x.g).pop()?.g.replace(/^\S+\s/,'').toUpperCase()||''}</span><h2>${p.t}</h2>${p.lead?`<p class="lead">${p.lead}</p>`:''}${keys.length?`<div class="tabs" role="tablist">${keys.map(k=>`<button role="tab" data-t="${k}" class="${k===t?'on':''}" aria-selected="${k===t}">${k}</button>`).join('')}</div>`:''}<div>${keys.length?p.tabs[t]():p.body()}</div>`;drawNav();wire();};
+const go=s=>{const [p,t]=s.split('/');cur=p;if(t)tab[p]=t;draw();window.scrollTo(0,0)};
+nav.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)});
+$('#main').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){tab[cur]=t.dataset.t;draw();return}const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);if(e.target.id==='try'){const ic=$('#tic')?.value??'✓';$('#toastbox').innerHTML=`<span class="toast" style="font-size:${$('#tsz').value}px">${ic?ic+' ':''}Enregistré <button class="btn" style="box-shadow:none">↶ Annuler</button></span>`}});
+function wire(){const s=$('#selc');if(s){const f=()=>$('#selsample').style.setProperty('--selc',s.value);s.onchange=f;f()}
+const w=$('#icow');if(w)w.oninput=()=>$('#icodemo').setAttribute('stroke-width',w.value);
+const fc=$('#fc'),fw=$('#fw');if(fc){const f=()=>{$('#fdemo').style.setProperty('--fc',fc.value);$('#fdemo').style.setProperty('--fw',fw.value+'px')};fc.onchange=f;fw.oninput=f;f()}}
+const th=$('#theme');th.onclick=()=>{const d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'light':'dark';th.textContent=d?'☾ Sombre':'☀︎ Clair'};
+draw();
+}
+</script>
+</body>
+</html>
