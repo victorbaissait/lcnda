@@ -120,6 +120,8 @@ def _get(url, dest=None, timeout=600):
                 return h.hexdigest()
         except Exception as e:  # noqa: BLE001
             log('  erreur', url[:160], e)
+            if getattr(e, 'code', None) == 404:
+                break  # absent : inutile d’insister, on passe à l’adresse suivante
             time.sleep(20 * (attempt + 1))
     raise RuntimeError('téléchargement impossible : ' + url[:160])
 
@@ -191,7 +193,10 @@ def download(path, dest):
     if not re.match(r'^[a-z0-9-]+(/[a-z0-9-]+)*$', path):
         raise ValueError('chemin d’extrait refusé : ' + path)
     last = None
-    for base in (GEOFABRIK, GWDG):
+    seg = path.split('/')
+    # Geofabrik range certains extraits en « …/yukon/yukon », d’autres en « …/yukon » : on essaie les deux formes
+    alts = [path] + (['/'.join(seg[:-1])] if len(seg) > 2 and seg[-1] == seg[-2] else ['/'.join(seg + [seg[-1]])] if len(seg) > 1 else [])
+    for base, path in [(b, p) for p in alts for b in (GEOFABRIK, GWDG)]:
         try:
             want = _get(base + path + '-latest.osm.pbf.md5', timeout=60).decode('ascii', 'replace').split()[0].lower()
             if not re.match(r'^[0-9a-f]{32}$', want):
