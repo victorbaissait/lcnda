@@ -1,0 +1,132 @@
+<title>Jeu des trois tuiles</title>
+<meta name="claude:search" content="Maquette jouable pour l’app de généalogie : un jeu de tuiles où l’on prend les tuiles libres d’un tas, et trois tuiles pareilles posées dans la barre s’effacent. Tuiles d’objets d’autrefois ou de portraits d’ancêtres, niveaux, annuler et mélanger.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px)}
+.top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
+.top p{margin:0;color:var(--mut);max-width:75ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.scroll a{flex:none;border:2px solid var(--line);padding:7px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
+.scroll a:hover{background:var(--blue);color:#fff}
+main{padding:22px max(4vw,16px) 60px;max-width:1100px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-same{color:var(--same)}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
+.card h2{margin:0 0 6px;font-size:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.15}
+.card h3{margin:16px 0 6px;font-size:16px}
+.why{font-size:13.5px;background:var(--pale);border-left:4px solid var(--blue);padding:8px 10px;margin:8px 0 12px}
+.was{border:2px dashed var(--mut);padding:10px;font-size:13.5px;color:var(--mut);margin:8px 0}
+.was b{color:var(--ink)}
+.radios{display:grid;gap:8px;margin:8px 0}
+.radios label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.radios input{margin-top:4px;flex:none;width:18px;height:18px}
+.pc{display:block;font-size:12.5px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:40px;box-shadow:3px 3px 0 var(--blue)}
+.btn.pri{background:var(--blue);color:#fff}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:800;padding:6px 0}
+.items{margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.w{border:2px solid var(--line);background:var(--paper);padding:10px 12px;position:relative}
+.w b{display:block;margin-bottom:4px}
+.w .menu{position:absolute;right:8px;top:6px;font-weight:900;color:var(--mut)}
+.w small{color:var(--mut)}
+.desk{background:linear-gradient(160deg,#3a5a8c,#1b2a44);padding:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;border:2px solid var(--line)}
+.desk .w{width:220px;max-width:100%;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.page{border:2px solid var(--line);background:var(--bg);padding:12px}
+.page .hd{font-weight:900;font-size:18px;margin-bottom:8px}
+.picker{border:2px solid var(--line);background:var(--paper);box-shadow:6px 6px 0 var(--blue);max-width:640px}
+.picker .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--line);padding:10px 12px;font-weight:900}
+.picker .pb{padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{border:2px solid var(--line);padding:3px 9px;font-weight:700;font-size:13px}
+.chips span.on{background:var(--blue);color:#fff}
+.pl{display:grid;gap:6px;margin-top:8px}
+.pl div{display:flex;gap:10px;align-items:center;border:2px solid var(--line);padding:7px 10px}
+.pl div em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+input[type=text]{border:2px solid var(--line);background:var(--paper);padding:8px;min-height:40px;font-size:16px;width:100%}
+.h-demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:start}
+.h-demo .w{overflow:hidden}
+.toast{display:inline-flex;gap:10px;align-items:center;background:var(--ink);color:var(--paper);padding:10px 14px;border:2px solid var(--line);box-shadow:4px 4px 0 var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:2px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}
+@media(max-width:600px){.top h1{font-size:24px}.card{padding:14px}}
+.ok{color:#1a7f37}.ko{color:#b42318}:root[data-theme=dark] .ok{color:#4ade80}:root[data-theme=dark] .ko{color:#f87171}
+.game{border:2px solid var(--line);background:linear-gradient(180deg,#e9e2cf,#d8cdb0);padding:14px;display:grid;gap:12px;justify-items:center}
+:root[data-theme=dark] .game{background:linear-gradient(180deg,#2b2618,#1d1a10)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .game{background:linear-gradient(180deg,#2b2618,#1d1a10)}}
+.pile{position:relative;width:min(100%,360px)}
+.t{position:absolute;width:13.5%;aspect-ratio:1/1.12;border:2px solid #2b2418;background:#fffaf0;display:grid;place-items:center;font-size:clamp(17px,5vw,24px);box-shadow:3px 4px 0 #8a7b55;cursor:pointer;padding:0;transition:transform .15s}
+.t:disabled{filter:brightness(.62) saturate(.5);cursor:default;box-shadow:2px 2px 0 #8a7b55}
+.t:not(:disabled):hover{transform:translateY(-2px)}
+.t:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tray{display:grid;gap:4px;width:min(100%,360px);border:2px solid var(--line);background:var(--paper);padding:5px}
+.tray span{aspect-ratio:1/1.12;border:2px dashed var(--mut);display:grid;place-items:center;font-size:clamp(16px,4.6vw,22px)}
+.tray span.f{border-style:solid;border-color:#2b2418;background:#fffaf0}
+.st{font-weight:800;min-height:1.4em;text-align:center}
+@media(prefers-reduced-motion:reduce){.t{transition:none}}
+</style><header class="top"><h1>🀄 Jeu des trois tuiles</h1><p>Prends une tuile libre (pas cachée par une autre) : elle va dans la barre. Trois pareilles dans la barre s’effacent. Si la barre est pleine, c’est perdu. Le nombre de cases de la barre, d’étages et de sortes de tuiles : comme tu veux. Vide tout le tas pour gagner.</p>
+<p style="margin-top:8px"><span class="tag t-new">Nouveau</span> ce qui serait fabriqué · <span class="tag t-same">Existe déjà</span> ce qui ne change pas</p></header>
+<main id="m">
+<section class="card"><h2>Ce qui existe déjà <span class="tag t-same">Existe déjà</span></h2>
+<div class="was">Dans le Jeu : <b>🀄 le Mahjong des ancêtres</b> (on retire les tuiles par paires), <b>le Taquin d’une photo de famille</b>, <b>2048</b>, le Memory des portraits, le puzzle, les patiences et plus de 40 jeux de plateau. Il manque le jeu « trois pareilles » avec sa barre de 7 cases.</div></section>
+<section class="card"><h2>Essaie <span class="tag t-new">Nouveau</span></h2>
+<div class="ctlz" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px">
+<label class="pc" for="nc"><b>Cases de la barre</b> : <output id="onc">7</output><input type="range" id="nc" min="3" max="12" value="7" style="width:100%"></label>
+<label class="pc" for="nz"><b>Étages du tas</b> : <output id="onz">4</output><input type="range" id="nz" min="1" max="6" value="4" style="width:100%"></label>
+<label class="pc" for="ns"><b>Sortes de tuiles</b> : <output id="ons">10</output><input type="range" id="ns" min="3" max="12" value="10" style="width:100%"></label></div>
+<div class="game"><div class="pile" id="pile" aria-label="Le tas de tuiles"></div>
+<div class="tray" id="tray" aria-label="La barre" aria-live="polite"></div>
+<p class="st" id="st" aria-live="polite"></p>
+<div class="row" style="justify-content:center"><button class="btn" type="button" id="undo">↶ Annuler</button><button class="btn" type="button" id="mix">🔀 Mélanger (<span id="nm">2</span>)</button><button class="btn" type="button" id="hint">💡 Indice</button><button class="btn pri" type="button" id="new">＋ Nouvelle partie</button></div></div>
+<p class="pc">Partie d’exemple : ici les tuiles sont tirées au hasard. La vraie version garantit toujours une partie faisable.</p></section>
+<section class="card"><h2>Les réglages</h2>
+<h3>Les tuiles</h3><div class="radios">
+<label><input type="radio" name="tu" checked><span><b>Objets d’autrefois</b> (horloge, clé, lettre, moulin, outils…)<span class="pc">✓ joli, et marche sans base · ✗ —</span></span></label>
+<label><input type="radio" name="tu"><span><b>Portraits de mes ancêtres</b><span class="pc">✓ on apprend leurs visages · ✗ il faut assez de photos (jamais un vivant ni une fiche confidentielle)</span></span></label>
+<label><input type="radio" name="tu"><span><b>Initiales et blasons de la famille</b><span class="pc">✓ joue avec les noms · ✗ moins varié</span></span></label>
+<label><input type="radio" name="tu"><span><b>Métiers ou lieux de la famille</b><span class="pc">✓ on découvre la famille en jouant · ✗ seulement si la base en a assez</span></span></label></div>
+<h3>La difficulté</h3><div class="radios">
+<label><input type="radio" name="di"><span><b>Facile</b> : 2 étages, peu de sortes<span class="pc">✓ pour les petits · ✗ vite fini</span></span></label>
+<label><input type="radio" name="di" checked><span><b>Moyen</b> : 4 étages, barre de 7 cases<span class="pc">✓ un bon défi · ✗ —</span></span></label>
+<label><input type="radio" name="di"><span><b>Difficile</b> : 6 étages, beaucoup de sortes<span class="pc">✓ pour les mordus · ✗ on perd souvent</span></span></label>
+<label><input type="radio" name="di"><span><b>Les niveaux</b> : 60 niveaux de plus en plus durs, avec des étoiles<span class="pc">✓ on progresse · ✗ —</span></span></label></div>
+<details><summary>⚙️ Réglages avancés ▸</summary><ul class="items"><li>Barre de 3 à 12 cases (7 au départ), étages de 1 à 6, sortes de tuiles de 3 à 12 : glissières visibles dès le simple ; « Autre… » pour aller au-delà</li><li>Taille du tas : largeur et hauteur de la grille de base (6 × 5 au départ, jusqu’à 12 × 10 sur grand écran)</li><li>Nombre d’annulations, de mélanges et d’indices (ou sans limite)</li><li>Chrono ou pas ; partie du jour (la même pour toute la famille ce jour-là)</li><li>Formes de tas : pyramide, arbre, maison, cœur, ou une forme tirée de l’arbre de la famille</li><li>Sons doux ou silence ; gros caractères ; couleurs pour daltoniens</li></ul></details>
+<ul class="items"><li>Au clavier : flèches pour choisir une tuile libre, Entrée pour la prendre ; au doigt sur téléphone</li><li>Partie gardée si on quitte ; records dans « 🏆 Palmarès des joueurs » (existe)</li><li>Invités, kiosque : ils jouent, rien n’est enregistré</li><li>FAQ : « Comment jouer au jeu des trois tuiles ? »</li></ul></section></main>
+<script>
+{const S=['🕰','🗝','📜','✉️','🧵','⚓','🌾','🎻','🏠','🐓','🕯','🧺'];
+const pile=document.getElementById('pile'),tray=document.getElementById('tray'),st=document.getElementById('st'),nm=document.getElementById('nm');
+let T=[],B=[],H=[],mix=2,N=7;
+const $=id=>document.getElementById(id);
+function deal(){N=+$('nc').value;const Z=+$('nz').value,K=+$('ns').value;$('onc').value=N;$('onz').value=Z;$('ons').value=K;
+const pos=[];for(let z=0;z<Z;z++){const c=Math.max(1,6-z),r=Math.max(1,5-z),o=z*.5;for(let y=0;y<r;y++)for(let x=0;x<c;x++)pos.push({x:x+o,y:y+o,z});}
+while(pos.length%3)pos.pop();
+const n=pos.length,sy=[];for(let i=0;i<n/3;i++){const s=S[i%K];sy.push(s,s,s);}
+for(let i=sy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sy[i],sy[j]]=[sy[j],sy[i]];}
+T=pos.map((p,i)=>({...p,s:sy[i],on:true,id:i}));B=[];H=[];mix=2;
+tray.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;draw();}
+['nc','nz','ns'].forEach(id=>$(id).addEventListener('input',deal));
+const free=t=>!T.some(u=>u.on&&u.z>t.z&&Math.abs(u.x-t.x)<1&&Math.abs(u.y-t.y)<1);
+function draw(){pile.innerHTML='';const W=pile.clientWidth||340,sy=W*.142*1.12,th=W*.135*1.12;let my=0;T.filter(t=>t.on).sort((a,b)=>a.z-b.z).forEach(t=>{const b=document.createElement('button');b.type='button';b.className='t';b.textContent=t.s;
+b.style.left=(t.x*14.2+1)+'%';b.style.top=(t.y*sy+2)+'px';b.dataset.id=t.id;my=Math.max(my,t.y);b.style.zIndex=t.z*10+1;b.disabled=!free(t);b.setAttribute('aria-label',t.s+(b.disabled?' (cachée)':''));
+b.addEventListener('click',()=>take(t));pile.appendChild(b);});pile.style.height=(my*sy+th+10)+'px';
+tray.innerHTML=Array.from({length:N},(_,i)=>B[i]?`<span class="f">${B[i].s}</span>`:'<span></span>').join('');nm.textContent=mix;
+const left=T.filter(t=>t.on).length;if(!left&&!B.length)st.textContent='🎉 Gagné !';else if(B.length>=N)st.textContent='La barre est pleine : ↶ Annuler ou ＋ Nouvelle partie';else st.textContent=left+' tuiles dans le tas';}
+function take(t){if(B.length>=N||!free(t))return;H.push({t,B:B.slice()});t.on=false;
+const k=B.map(b=>b.s).lastIndexOf(t.s);if(k>=0)B.splice(k+1,0,t);else B.push(t);
+const same=B.filter(b=>b.s===t.s);if(same.length===3)B=B.filter(b=>b.s!==t.s);draw();}
+document.getElementById('undo').addEventListener('click',()=>{const h=H.pop();if(!h)return;h.t.on=true;B=h.B;draw();});
+document.getElementById('mix').addEventListener('click',()=>{if(!mix)return;mix--;const on=T.filter(t=>t.on),s=on.map(t=>t.s);for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]];}on.forEach((t,i)=>t.s=s[i]);H=[];draw();});
+document.getElementById('hint').addEventListener('click',()=>{const fr=T.filter(t=>t.on&&free(t));const c={};B.forEach(b=>c[b.s]=(c[b.s]||0)+1);
+let best=fr.find(t=>c[t.s]===2)||fr.find(t=>c[t.s]===1)||fr[0];if(!best)return;const btn=pile.querySelector(`[data-id="${best.id}"]`);if(btn){btn.focus();btn.animate?.([{transform:'scale(1.15)'},{transform:'none'}],{duration:500});}});
+document.getElementById('new').addEventListener('click',deal);deal();new ResizeObserver(()=>draw()).observe(pile);}
+</script>
