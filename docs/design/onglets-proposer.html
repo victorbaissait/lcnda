@@ -93,6 +93,10 @@ th,td{border:2px solid var(--line);padding:7px 9px;text-align:left;vertical-alig
 #og .toast button{margin-left:8px;min-height:36px}
 .oghelp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
 </style>
+<div class="toast" style="border:2px solid var(--line);background:var(--pale);padding:12px;margin:10px 0" id="ogban">🆕 <b>La fenêtre peut maintenant se ranger par thèmes.</b> Tu préfères ?</div>
+<fieldset style="border:2px solid var(--line);padding:8px 12px;margin:8px 0"><legend>La fenêtre « Ajouter un onglet »</legend>
+<label style="display:block;padding:6px 0"><input type="radio" name="ogmode" value="old" checked> <b>Garder comme aujourd’hui</b> <small>✓ rien ne change, on retrouve tout à sa place · ✗ longue avec beaucoup d’onglets</small></label>
+<label style="display:block;padding:6px 0"><input type="radio" name="ogmode" value="new"> <b>La nouvelle fenêtre rangée</b> <small>✓ thèmes, groupes pliés, tri, masquer · ✗ il faut prendre l’habitude</small></label></fieldset>
 <div id="og">
 <input id="ogq" type="search" placeholder="Chercher un onglet…" style="width:100%;font-size:16px;padding:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink)">
 <div class="bar" id="ogth" role="group" aria-label="Thèmes"></div>
@@ -111,6 +115,7 @@ th,td{border:2px solid var(--line);padding:7px 9px;text-align:left;vertical-alig
 <div id="ogl"></div>
 </div>
 <ul class="items">
+<li><b>Le choix</b> : la question s’affiche une seule fois, en haut de la fenêtre. Sans réponse, rien ne change : <b>on garde l’écran actuel</b>. Pour une nouvelle installation, la nouvelle fenêtre est proposée d’abord (personne n’a encore d’habitude). On change d’avis à tout moment : lien « Revenir à l’ancienne fenêtre / Essayer la nouvelle » en bas de la fenêtre, et dans Réglages → Menus → ⚙️ Réglages avancés.</li>
 <li><b>Thèmes</b> : 👥 Famille · 📍 Lieux · 🏛 Archives et sources · 📜 Histoire · 🛠 Créer · 🔧 Outils · 🎲 Loisirs · 🐾 Animaux et métiers. Un clic sur un thème filtre ; chaque groupe se plie (▸) et le nombre « cochés / tous » est affiché.</li>
 <li><b>👁 Masquer</b> sur chaque onglet : « ne plus me le proposer » (il reste disponible, ↶ Annuler, et « Montrer aussi ceux que j’ai masqués » le fait revenir).</li>
 <li>Les groupes pliés, le rangement et l’affichage sont <b>gardés</b>. Au départ : les thèmes avec un onglet conseillé sont ouverts, les autres pliés.</li>
@@ -127,7 +132,7 @@ const $=s=>document.querySelector(s),st={th:"",s:"theme",v:"cards",hid:false,fol
 D.forEach(([g,xs])=>{if(!xs.some(x=>x[3]))st.fold[g]=1});
 const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function card(x){const k=x[1],h=st.gone.has(k);return `<div class="t${x[2]?" on":""}" style="${h?"opacity:.5":""}"><input type="checkbox" ${x[2]?"checked":""} aria-label="${esc(k)}" data-k="${esc(k)}"><div><b>${x[0]} ${esc(k)}</b>${x[3]?'<small style="color:#067647">conseillé pour toi</small>':"<small>&nbsp;</small>"}</div><button class="hide" data-h="${esc(k)}" title="${h?"Reproposer":"Ne plus me le proposer"}">${h?"↺":"👁"}</button></div>`}
-function draw(){$("#og").className=st.v==="compact"?"compact":"";
+function draw(){const nw=document.querySelector('input[name=ogmode]:checked').value==="new";document.querySelectorAll("#ogth,#og .oghelp").forEach(e=>e.hidden=!nw);if(!nw){$("#og").className="";$("#ogl").innerHTML=`<div class="grp"><div class="items2" style="padding-top:12px">${D.flatMap(d=>d[1]).filter(x=>!st.q||x[1].toLowerCase().includes(st.q)).map(x=>card(x).replace(/<button class="hide"[^]*?<\/button>/,"")).join("")}</div></div>`;return}$("#og").className=st.v==="compact"?"compact":"";
 $("#ogth").innerHTML=[["","Tous"],...D.map(d=>[d[0],d[0]])].map(([k,l])=>`<button class="chip" aria-pressed="${st.th===k}" data-th="${esc(k)}">${esc(l)}</button>`).join("");
 const ok=x=>(st.hid||!st.gone.has(x[1]))&&(!st.q||x[1].toLowerCase().includes(st.q));
 let h="";if(st.s==="theme"){h=D.filter(d=>!st.th||d[0]===st.th).map(([g,xs])=>{const v=xs.filter(ok);if(!v.length)return"";const f=st.fold[g]&&!st.q;return `<div class="grp"><button data-g="${esc(g)}" aria-expanded="${!f}"><span>${f?"▸":"▾"} ${esc(g)}</span><span>${v.filter(x=>x[2]).length} / ${v.length}</span></button>${f?"":`<div class="items2">${v.map(card).join("")}</div>`}</div>`}).join("")}
@@ -138,6 +143,7 @@ if(b.dataset.th!==undefined){st.th=b.dataset.th;draw()}
 else if(b.dataset.g){st.fold[b.dataset.g]=!st.fold[b.dataset.g];draw()}
 else if(b.dataset.h){const k=b.dataset.h;if(st.gone.has(k)){st.gone.delete(k);$("#ogt").innerHTML=""}else{st.gone.add(k);$("#ogt").innerHTML=`<div class="toast">« ${esc(k)} » n’est plus proposé.<button id="ogu">↶ Annuler</button></div>`;$("#ogu").onclick=()=>{st.gone.delete(k);$("#ogt").innerHTML="";draw()}}draw()}});
 $("#og").addEventListener("change",e=>{const t=e.target;if(t.name==="ogs")st.s=t.value;else if(t.name==="ogv")st.v=t.value;else if(t.id==="oghid")st.hid=t.checked;else if(t.dataset.k){D.forEach(d=>d[1].forEach(x=>{if(x[1]===t.dataset.k)x[2]=t.checked?1:0}))}draw()});
+document.querySelectorAll("input[name=ogmode]").forEach(r=>r.addEventListener("change",()=>{$("#ogban").hidden=true;draw()}));
 $("#ogq").addEventListener("input",e=>{st.q=e.target.value.trim().toLowerCase();draw()});
 draw()}</script></section>
 <section class="card"><h2>Pour toutes</h2><ul class="items"><li>Le même écran, pas une copie</li><li>Chacune « conseillée » selon ton usage (ex. Cousinades pour « Ma généalogie », Créations pour « Artiste »)</li><li>Recherche par mots dans la fenêtre</li><li>FAQ mise à jour</li></ul></section></main>
