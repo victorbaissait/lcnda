@@ -1,0 +1,178 @@
+<title>Widgets partout</title>
+<meta name="claude:search" content="Maquette cliquable pour poser des widgets là où l’app de généalogie n’en permet pas encore : sur le bureau de l’ordinateur, sur la page d’une personne ou d’une enquête, dans l’Atelier, avec une hauteur réglable et une seule fenêtre pour choisir un widget. Cartes à bord noir et ombre bleue, choix avec avantage et inconvénient.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px)}
+.top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
+.top p{margin:0;color:var(--mut);max-width:75ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.scroll a{flex:none;border:2px solid var(--line);padding:7px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
+.scroll a:hover{background:var(--blue);color:#fff}
+main{padding:22px max(4vw,16px) 60px;max-width:1100px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-same{color:var(--same)}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
+.card h2{margin:0 0 6px;font-size:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.15}
+.card h3{margin:16px 0 6px;font-size:16px}
+.why{font-size:13.5px;background:var(--pale);border-left:4px solid var(--blue);padding:8px 10px;margin:8px 0 12px}
+.was{border:2px dashed var(--mut);padding:10px;font-size:13.5px;color:var(--mut);margin:8px 0}
+.was b{color:var(--ink)}
+.radios{display:grid;gap:8px;margin:8px 0}
+.radios label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.radios input{margin-top:4px;flex:none;width:18px;height:18px}
+.pc{display:block;font-size:12.5px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:40px;box-shadow:3px 3px 0 var(--blue)}
+.btn.pri{background:var(--blue);color:#fff}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:800;padding:6px 0}
+.items{margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.w{border:2px solid var(--line);background:var(--paper);padding:10px 12px;position:relative}
+.w b{display:block;margin-bottom:4px}
+.w .menu{position:absolute;right:8px;top:6px;font-weight:900;color:var(--mut)}
+.w small{color:var(--mut)}
+.desk{background:linear-gradient(160deg,#3a5a8c,#1b2a44);padding:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;border:2px solid var(--line)}
+.desk .w{width:220px;max-width:100%;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.page{border:2px solid var(--line);background:var(--bg);padding:12px}
+.page .hd{font-weight:900;font-size:18px;margin-bottom:8px}
+.picker{border:2px solid var(--line);background:var(--paper);box-shadow:6px 6px 0 var(--blue);max-width:640px}
+.picker .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--line);padding:10px 12px;font-weight:900}
+.picker .pb{padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{border:2px solid var(--line);padding:3px 9px;font-weight:700;font-size:13px}
+.chips span.on{background:var(--blue);color:#fff}
+.pl{display:grid;gap:6px;margin-top:8px}
+.pl div{display:flex;gap:10px;align-items:center;border:2px solid var(--line);padding:7px 10px}
+.pl div em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+input[type=text]{border:2px solid var(--line);background:var(--paper);padding:8px;min-height:40px;font-size:16px;width:100%}
+.h-demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:start}
+.h-demo .w{overflow:hidden}
+.toast{display:inline-flex;gap:10px;align-items:center;background:var(--ink);color:var(--paper);padding:10px 14px;border:2px solid var(--line);box-shadow:4px 4px 0 var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:2px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}
+@media(max-width:600px){.top h1{font-size:24px}.card{padding:14px}}
+</style>
+
+<header class="top">
+<h1>🧩 Widgets partout</h1>
+<p>Ce qui existe déjà reste tel quel : environ 136 widgets tout faits, le tableau de bord, tes onglets, l’Atelier, l’Éditeur de widgets. La maquette ajoute seulement les endroits où on ne peut pas encore en mettre, et une seule fenêtre pour les choisir.</p>
+<p style="margin-top:8px"><span class="tag t-new">Nouveau</span> ce qui serait fabriqué · <span class="tag t-same">Existe déjà</span> ce qui ne change pas</p>
+</header>
+<nav class="scroll" aria-label="Sections">
+<a href="#choisir">1 · Choisir un widget</a><a href="#bureau">2 · Bureau</a><a href="#personne">3 · Personne et enquête</a><a href="#atelier">4 · Atelier</a><a href="#hauteur">5 · Hauteur</a><a href="#simple">6 · Mode grand-parent</a><a href="#bilan">Bilan</a>
+</nav>
+
+<main id="m"></main>
+
+<script>
+{
+const T=(k,t)=>`<span class="tag t-${k}">${t}</span>`;
+const radios=(name,opts,on=0)=>`<div class="radios">${opts.map(([l,p],i)=>`<label><input type="radio" name="${name}" ${i===on?'checked':''}><span><b>${l}</b><span class="pc">${p}</span></span></label>`).join('')}</div>`;
+const ATELIER=`<div class="row"><button class="btn" type="button">📐 Améliorer dans l’atelier de mise en page</button></div>`;
+const S=[];
+
+S.push(`<section class="card" id="choisir"><h2>1 · Une seule fenêtre « Choisir un widget » ${T('new','Nouveau')}</h2>
+<div class="was"><b>Aujourd’hui :</b> chaque endroit a sa façon d’ajouter un widget : le « + » de la colonne du tableau de bord, « ＋ Widget » dans l’Atelier (9 sortes seulement), « 📌 Le poser aussi sur… » pour les graphiques. Le bureau n’en propose que 5.</div>
+<div class="why">Partout où on peut ajouter un widget, le bouton « ＋ Widget » ouvre la même fenêtre. Elle ne propose que les widgets qui marchent à cet endroit.</div>
+<div class="picker" role="dialog" aria-label="Choisir un widget">
+ <div class="ph"><span>＋ Choisir un widget · pour : la page de Jean MAZAUD</span><button class="btn" type="button">Fermer</button></div>
+ <div class="pb">
+  <input type="text" id="wsearch" placeholder="🔍 Chercher un widget… (ex. anniversaire, carte, photo)">
+  <div class="chips"><span class="on">Tout</span><span>⭐ Conseillés ici</span><span>✏️ Les miens</span><span>🌳 Famille</span><span>📅 Dates</span><span>🗺 Lieux</span><span>📷 Médias</span><span>✨ Trésors</span><span>🛠 Outils</span></div>
+  <div class="pl">
+   <div>📅 <b>Ce jour-là</b> <em>cette personne et ses proches</em></div>
+   <div>🗺 <b>Carte des lieux</b> <em>les lieux de sa vie</em></div>
+   <div>📷 <b>Image au hasard</b> <em>parmi ses médias</em></div>
+   <div>🌌 <b>Le ciel de naissance</b> <em>Trésors</em></div>
+   <div>✏️ <b>Mes métiers du Berry</b> <em>un des miens</em></div>
+  </div>
+  <p class="pc" style="margin-top:8px">Un clic montre un aperçu à droite (sur téléphone : dessous), puis « ＋ Ajouter ici ». Les widgets qui ne peuvent pas marcher à cet endroit n’apparaissent pas : pas de liste trop longue.</p>
+ </div>
+</div>
+<h3>Qu’est-ce qui est proposé ?</h3>
+${radios('pk',[['Seulement ce qui marche ici (conseillé)','✓ liste courte, rien ne casse · ✗ un widget peut manquer : on le trouve alors en cochant « Tout montrer, même grisé »'],['Tout, et le reste grisé avec la raison','✓ on voit tout ce qui existe · ✗ longue liste']])}
+<details><summary>⚙️ Réglages avancés ▸</summary><ul class="items"><li>« ⭐ Conseillés ici » en premier, ou dans l’ordre de « 🧩 Bibliothèque des widgets »</li><li>Les widgets cachés dans la Bibliothèque restent cachés ici aussi</li><li>« ✏️ Créer un widget » en bas de la fenêtre (ouvre l’Éditeur de widgets) ${T('same','Existe déjà')}</li></ul></details>
+${ATELIER}</section>`);
+
+S.push(`<section class="card" id="bureau"><h2>2 · Sur le bureau de l’ordinateur : tous les widgets qui s’y prêtent ${T('new','Nouveau')}</h2>
+<div class="was"><b>Aujourd’hui :</b> 5 sortes (Ce jour-là, Un ancêtre, Photo du jour, Compte à rebours, Calculette). Seuls 7 widgets du tableau de bord ont le bouton 🪟, et tes widgets à toi ne peuvent pas y aller.</div>
+<div class="desk" aria-label="Exemple de bureau">
+ <div class="w"><span class="menu">⋯</span><b>📅 Ce jour-là</b><small>3 anniversaires cette semaine</small></div>
+ <div class="w"><span class="menu">⋯</span><b>🎯 Mes objectifs</b><small>12 actes trouvés sur 20 ce mois-ci</small></div>
+ <div class="w"><span class="menu">⋯</span><b>✏️ Mes métiers du Berry</b><small>un widget à moi · graphique en barres</small></div>
+ <div class="w"><span class="menu">⋯</span><b>🕰 Horloges du monde</b><small>Paris · Montréal</small></div>
+</div>
+<p class="pc">Exemple. Chaque petite fenêtre : ⋯ → ↻ Actualiser · 📌 Toujours au-dessus · Taille (petite, moyenne, grande) · ↗ Ouvrir dans l’app · ✕ Retirer du bureau.</p>
+<h3>Lesquels peuvent aller sur le bureau ?</h3>
+${radios('dk',[['Tous ceux qui se lisent sans rien modifier (conseillé)','✓ tes widgets à toi aussi, et ceux du tableau de bord qui affichent des choses · ✗ les widgets où l’on saisit (Bloc-notes, Rappels à cocher) restent dans l’app'],['Une liste choisie, comme aujourd’hui mais plus longue','✓ chaque widget vérifié un par un · ✗ il faut attendre qu’un widget soit ajouté à la liste']])}
+<h3>Les personnes vivantes</h3>
+${radios('dv',[['Comme dans l’app, pour toi seul (conseillé)','✓ le même widget que sur ton tableau de bord · ✗ visible par quelqu’un qui regarde ton écran'],['Toujours masquées sur le bureau','✓ rien de privé à l’écran · ✗ « Ce jour-là » perd les anniversaires des vivants']])}
+<p class="pc">Dans un navigateur, le fichier « ⤓ Télécharger le widget (.html) » reste sans aucune personne vivante, comme aujourd’hui ${T('same','Existe déjà')}. Les invités et le mode consultation n’ont pas le bouton 🪟.</p>
+<details><summary>⚙️ Réglages avancés ▸</summary><ul class="items"><li>Démarrer avec l’ordinateur ${T('same','Existe déjà')}</li><li>Actualiser toutes les 15 min / 1 h / chaque jour / seulement quand je clique ↻</li><li>Transparence de la petite fenêtre (0 à 40 %)</li><li>🖼 Cadre… : le même que sur le tableau de bord, ou un autre pour le bureau</li></ul></details>
+${ATELIER}</section>`);
+
+S.push(`<section class="card" id="personne"><h2>3 · Sur la page d’une personne et d’une enquête ${T('new','Nouveau')}</h2>
+<div class="was"><b>Aujourd’hui :</b> seuls les graphiques à toi s’y posent, avec « 📌 Le poser aussi sur… ». Aucun autre widget.</div>
+<div class="page"><div class="hd">👤 Jean MAZAUD (1842 – 1911)</div>
+<div class="grid">
+ <div class="w"><span class="menu">⋯</span><b>📅 Ce jour-là</b><small>Né il y a 184 ans, le 3 mars</small></div>
+ <div class="w"><span class="menu">⋯</span><b>🗺 Carte des lieux</b><small>Saint-Amand-Montrond · Bourges · Orval</small></div>
+ <div class="w"><span class="menu">⋯</span><b>🌦 Météo d’autrefois</b><small>Le jour de son mariage</small></div>
+ <div class="w" style="border-style:dashed;display:grid;place-items:center;min-height:70px"><button class="btn" type="button">＋ Widget</button></div>
+</div></div>
+<p class="pc">Exemple avec un nom inventé. Les widgets se règlent tout seuls sur la personne ou l’enquête ouverte : « Carte des lieux » montre ses lieux à elle.</p>
+<h3>Où se trouvent ces widgets ?</h3>
+${radios('pp',[['Un bloc « 🧩 Widgets » sur la page, rangé comme les autres blocs (conseillé)','✓ on le déplace, l’élargit ou le masque avec « Disposition des blocs… » · ✗ un bloc de plus sur une page déjà riche'],['Un onglet « 🧩 Widgets » à côté des autres onglets de la fiche','✓ la page reste comme avant · ✗ il faut cliquer pour les voir']])}
+<h3>Pour qui ?</h3>
+${radios('pq',[['Les mêmes widgets sur toutes les fiches (conseillé)','✓ réglé une fois, partout · ✗ toutes les fiches se ressemblent'],['Chaque fiche a les siens','✓ un widget juste pour l’ancêtre qu’on étudie · ✗ à refaire fiche par fiche'],['Les deux : les mêmes partout, et quelques-uns en plus sur une fiche','✓ le plus souple · ✗ un peu plus à comprendre']])}
+<p class="pc">Une fiche confidentielle reste masquée, et une personne vivante l’est aussi pour les invités, le kiosque et les exports, comme partout dans l’app. « 📌 Le poser aussi sur… » des graphiques reste ${T('same','Existe déjà')} et mène au même bloc.</p>
+${ATELIER}</section>`);
+
+S.push(`<section class="card" id="atelier"><h2>4 · Dans l’Atelier : tous les widgets, sans détour ${T('new','Nouveau')}</h2>
+<div class="was"><b>Aujourd’hui :</b> 9 sortes propres à l’Atelier (Chronomètre, Minuteur, Objectif de mots, À faire avant…, Rappels, Agenda du projet, Bloc-notes, Données téléchargées, Widget du tableau de bord). Un widget à toi n’y arrive qu’en passant par « Widget du tableau de bord ».</div>
+<div class="why">« ＋ Widget » ouvre la fenêtre « Choisir un widget » : les 9 de l’Atelier en premier (« ⭐ Conseillés ici »), puis tous les autres et les tiens, directement. « Widget du tableau de bord » reste pour ceux qui l’utilisent déjà ${T('same','Existe déjà')}.</div>
+${radios('at',[['Les 9 de l’Atelier d’abord, puis tout le reste (conseillé)','✓ rien ne change pour qui écrit · ✗ une liste plus longue en bas'],['Seulement les 9 de l’Atelier et les miens','✓ liste très courte · ✗ pas de Carte, de Ce jour-là…']])}
+${ATELIER}</section>`);
+
+S.push(`<section class="card" id="hauteur"><h2>5 · La hauteur d’un widget ${T('new','Nouveau')}</h2>
+<div class="was"><b>Aujourd’hui :</b> seule la largeur se règle (toute la largeur, ½, ⅓, ¼, ⅔, ¾). La hauteur suit le contenu.</div>
+<div class="h-demo">
+ <div class="w" style="height:auto"><b>Automatique</b><small>suit le contenu (comme avant)</small></div>
+ <div class="w" style="height:90px"><b>Petite</b><small>une ligne ou deux</small></div>
+ <div class="w" style="height:150px"><b>Moyenne</b><small>le reste défile dans le widget</small></div>
+ <div class="w" style="height:220px"><b>Grande</b><small>pour une carte ou un graphique</small></div>
+</div>
+<p class="pc">Dans ⋯ → « Régler » de chaque widget, à côté de la largeur. Partout : tableau de bord, tes onglets, fiches, Atelier, bureau.</p>
+${radios('hh',[['Automatique, Petite, Moyenne, Grande (conseillé)','✓ 4 choix simples, des rangées bien alignées · ✗ pas de hauteur au pixel près'],['Sur mesure, de 60 à 600 px','✓ exactement la taille voulue · ✗ plus long à régler']])}
+<details><summary>⚙️ Réglages avancés ▸</summary><ul class="items"><li>Sur mesure : 60 à 600 px, avec un curseur</li><li>« Même hauteur pour toute la rangée » : les widgets côte à côte s’alignent</li><li>Quand le contenu dépasse : il défile dans le widget, ou « … Voir tout » en bas</li></ul></details>
+${ATELIER}</section>`);
+
+S.push(`<section class="card" id="simple"><h2>6 · Mode grand-parent : on n’y met pas de widgets ${T('same','Existe déjà')}</h2>
+<div class="why">Le mode grand-parent garde ses 4 gros boutons et ses écrans fixes, en lecture seule. Des widgets y ajouteraient de petits textes et des réglages : exactement ce qu’il évite. Le mode consultation et les invités n’ont pas non plus de « ＋ Widget », comme aujourd’hui.</div></section>`);
+
+S.push(`<section class="card" id="bilan"><h2>Bilan</h2>
+<div class="tw"><table><thead><tr><th>Où</th><th>Aujourd’hui</th><th>Avec la maquette</th></tr></thead><tbody>
+<tr><td>Partout</td><td>Une façon d’ajouter par endroit</td><td>Une seule fenêtre « Choisir un widget »</td></tr>
+<tr><td>Bureau</td><td>5 sortes, 7 boutons 🪟</td><td>Tous ceux qui se lisent sans modifier, et les miens</td></tr>
+<tr><td>Personne, enquête</td><td>Graphiques à moi seulement</td><td>Tous les widgets, réglés sur la personne</td></tr>
+<tr><td>Atelier</td><td>9 sortes + détour</td><td>Tous, les 9 en premier</td></tr>
+<tr><td>Taille</td><td>Largeur seulement</td><td>Largeur et hauteur</td></tr>
+<tr><td>Tableau de bord, onglets, Fiches, Éditeur de widgets</td><td colspan="2">Rien ne change ${T('same','Existe déjà')}</td></tr>
+<tr><td>Mode grand-parent, consultation, invités</td><td colspan="2">Toujours sans widgets à ajouter</td></tr>
+</tbody></table></div>
+<p class="pc" style="margin-top:10px">Tout sera aussi expliqué dans la FAQ.</p>
+<div class="row"><span class="toast">✓ Widget ajouté <button class="btn" type="button" style="box-shadow:none">↶ Annuler</button></span></div></section>`);
+
+document.getElementById('m').innerHTML=S.join('');
+document.getElementById('m').addEventListener('input',e=>{if(e.target.id!=='wsearch')return;const q=e.target.value.toLowerCase();document.querySelectorAll('.pl div').forEach(d=>{d.hidden=q&&!d.textContent.toLowerCase().includes(q)})});
+}
+</script>
