@@ -9,7 +9,8 @@
  *   le sommaire en ligne a les grandes (« variants »: {"grand": …}, lib/grands_packs.php). Au clic sur « 📦 Installer », une petite fenêtre
  *   donne les deux choix avec leur poids (lu dans le sommaire, au clic) ; sans grandes en ligne : installé tout de suite, comme avant.
  *   Installé : un badge « Petites images » / « Grandes images » et « ↔ Changer la taille » (réinstaller dans l'autre taille ; ↶ possible).
- * window.LCNDA_EXT.grandsPacks = {status, info, installed, install, choose, remove, offerHtml, removeHtml, sizeHtml, nameOf, approx, approxRows, FAMILY}
+ * 🌊 Les rivières d'OpenStreetMap par pays (tl-fleuves_osm_<pays>, ODbL 1.0) : FLEUVES_OSM (nom du pays, poids estimé), lu par heritage-diagram-fleuves.js.
+ * window.LCNDA_EXT.grandsPacks = {status, info, installed, install, choose, remove, offerHtml, removeHtml, sizeHtml, nameOf, approx, approxRows, FAMILY, FLEUVES_OSM}
  */
 (function (root) {
     'use strict';
@@ -74,11 +75,27 @@
     // 🏘 lot W : les communes d'un pays (tw-communes_<pays>) — nom et poids lus dans le petit index livré (heritage-communes-monde.js)
     const CMW = () => ext.communesMonde || null;
     const nameOf = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return `🏛 ${T('Biens protégés')} · ${T(PAYS[m[1]] || m[1].toUpperCase())}`;
+        const cc = osmCc(id); if (cc) return `🌊 ${T('Rivières')} · ${T(FLEUVES_OSM[cc]?.[0] || cc.toUpperCase())} (OpenStreetMap)`; // 🌊 ODbL 1.0
         if (/^tu-/.test(String(id))) return `🚇 ${ext.metros?.packName?.(id) || String(id).slice(3)}`; // 🚇 lot U : le nom et le poids lus dans le petit index livré (heritage-metros.js)
         const w = String(id).match(/^tw-communes_([a-z]{2})(?:_([a-z]{2,8}))?$/); if (w) return `🏘 ${T('Communes')} · ${CMW()?.packName?.(id) || [w[1].toUpperCase(), w[2] ? w[2].toUpperCase() : ''].filter(Boolean).join(' · ')}`;
         return T(OTHER[id] || id); };
-    const approx = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return SIZE[m[1]] || 0; if (/^tw-/.test(String(id))) return CMW()?.approx?.(id) || 0; if (/^tu-/.test(String(id))) return ext.metros?.approx?.(id) || 0; return SIZE[id] || 0; };
-    const KNOWN = [...Object.keys(PAYS).map(c => `tk-patrimoine_${c}`), ...Object.keys(OTHER)];
+    const approx = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return SIZE[m[1]] || 0; if (osmCc(id)) return FLEUVES_OSM[osmCc(id)]?.[1] || 0; if (/^tw-/.test(String(id))) return CMW()?.approx?.(id) || 0; if (/^tu-/.test(String(id))) return ext.metros?.approx?.(id) || 0; return SIZE[id] || 0; };
+    /* 🌊 les rivières d'OpenStreetMap, un pack par pays (tl-fleuves_osm_<pays> ; ODbL 1.0 ; .github/workflows/fleuves-bassins.yml « quoi : osm »,
+     *  scripts/fleuves-bassins/osm.py) : le nom du pays et le poids estimé (décembre 2026, pas encore fabriqués : ≈ 5 octets par point gardé,
+     *  d'après la longueur des cours d'eau d'OSM ; les ruisseaux comptent ; sans eux pour us, ca, br, au, ru) — heritage-diagram-fleuves.js les propose */
+    const FLEUVES_OSM = {be: ['Belgique', 4e6], ch: ['Suisse', 6e6], lu: ['Luxembourg', 6e5], it: ['Italie', 24e6], es: ['Espagne', 24e6], de: ['Allemagne', 45e6],
+        pt: ['Portugal', 7e6], nl: ['Pays-Bas', 9e6], gb: ['Royaume-Uni', 24e6], ie: ['Irlande', 7e6], ca: ['Canada', 40e6], dz: ['Algérie', 5e6], ma: ['Maroc', 6e6],
+        tn: ['Tunisie', 2e6], ar: ['Argentine', 16e6], us: ['États-Unis', 45e6], pl: ['Pologne', 28e6], at: ['Autriche', 12e6], cz: ['Tchéquie', 16e6], hu: ['Hongrie', 7e6],
+        ro: ['Roumanie', 16e6], ua: ['Ukraine', 22e6], gr: ['Grèce', 7e6], tr: ['Turquie', 16e6], am: ['Arménie', 1.5e6], lb: ['Liban', 6e5], vn: ['Viêt Nam', 10e6],
+        sn: ['Sénégal', 2e6], mg: ['Madagascar', 7e6], br: ['Brésil', 40e6], cl: ['Chili', 12e6], mx: ['Mexique', 20e6], au: ['Australie', 35e6],
+        // toute l'Europe (Saint-Marin et le Vatican : dans le pack de l'Italie ; la Russie : seulement sa partie d'Europe, sans les ruisseaux)
+        al: ['Albanie', 2e6], ad: ['Andorre', 2e5], by: ['Biélorussie', 8e6], ba: ['Bosnie-Herzégovine', 3e6], bg: ['Bulgarie', 5e6], hr: ['Croatie', 4e6],
+        cy: ['Chypre', 1e6], dk: ['Danemark', 6e6], ee: ['Estonie', 3e6], fo: ['Îles Féroé', 3e5], fi: ['Finlande', 15e6], is: ['Islande', 3e6], im: ['Île de Man', 3e5],
+        xk: ['Kosovo', 1e6], lv: ['Lettonie', 4e6], li: ['Liechtenstein', 1e5], lt: ['Lituanie', 5e6], mt: ['Malte', 1e5], md: ['Moldavie', 2e6], mc: ['Monaco', 5e4],
+        me: ['Monténégro', 1.5e6], mk: ['Macédoine du Nord', 2e6], no: ['Norvège', 25e6], rs: ['Serbie', 6e6], sk: ['Slovaquie', 6e6], si: ['Slovénie', 5e6],
+        se: ['Suède', 25e6], ge: ['Géorgie', 3e6], az: ['Azerbaïdjan', 3e6], ru: ['Russie d’Europe', 45e6]};
+    const osmCc = id => (String(id).match(/^tl-fleuves_osm_([a-z]{2})$/) || [])[1] || '';
+    const KNOWN = [...Object.keys(PAYS).map(c => `tk-patrimoine_${c}`), ...Object.keys(OTHER), ...Object.keys(FLEUVES_OSM).map(c => `tl-fleuves_osm_${c}`)];
 
     /* ─────────── l'état (local) et le sommaire en ligne (au clic seulement) ─────────── */
     let statusP = null, infoP = null;
@@ -195,7 +212,7 @@
 
     /* ─────────── 🗂 Réglages → Données : la famille « gp » (app-listes-maj.js : file, pause, ↶, 🗑) ─────────── */
     const FAMILY = {id: 'gp', icon: '📦', theme: 'Lieux et histoire', tab: '', status: 'gp_status', info: 'gp_dl_info', pre: 'gp', finish: 'gp_dl_finish', body: k => ({id: k}), multi: true,
-        source: 'Wikidata ; USGS ; BD TOPAGE (IGN, OFB) ; Natural Earth (voir chaque pack)', licence: 'CC0 1.0, domaine public, Licence Ouverte 2.0', url: 'https://github.com/victorbaissait/lcnda/releases',
+        source: 'Wikidata ; USGS ; BD TOPAGE (IGN, OFB) ; Natural Earth ; © les contributeurs d’OpenStreetMap (voir chaque pack)', licence: 'CC0 1.0, domaine public, Licence Ouverte 2.0, ODbL 1.0', url: 'https://github.com/victorbaissait/lcnda/releases',
         installed: (s, k) => !!s?.packs?.[k], built: (s, k) => s?.packs?.[k]?.built || '', size: (s, k) => s?.packs?.[k]?.size || 0, online: (i, k) => i?.packs?.[k],
         // 🏘 les communes du monde (des centaines de packs) : seulement celles qui sont installées ; les autres se choisissent dans « 🌍 Tous les pays… »
         itemsOf: (s, i) => [...new Set([...KNOWN, ...Object.keys(s?.packs || {}), ...Object.keys(i?.packs || {})])].filter(id => ID_RE.test(id) && (!/^tw-/.test(id) || !!s?.packs?.[id]))
@@ -203,5 +220,5 @@
     function addFamily() { const M = ext.listesMaj; if (!M?.families || M.families.some(f => f.id === FAMILY.id)) return !!M?.families; M.families.push(FAMILY); return true; }
     if (root.document && !addFamily()) root.document.addEventListener('DOMContentLoaded', () => { if (!addFamily()) setTimeout(addFamily, 500); }, {once: true});
 
-    ext.grandsPacks = {status, info, installed, install, choose, remove, offerHtml, removeHtml, sizeHtml, nameOf, approx, approxRows, fmtSize, FAMILY, KNOWN, ID_RE};
+    ext.grandsPacks = {status, info, installed, install, choose, remove, offerHtml, removeHtml, sizeHtml, nameOf, approx, approxRows, fmtSize, FAMILY, KNOWN, ID_RE, FLEUVES_OSM};
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,11 +1,24 @@
 # 🌊 Fleuves et bassins : fabriquer les deux grands packs du lot L, installés à la demande par l'app (jamais livrés) :
 #  - tl-fleuves_fr    : BD TOPAGE® (IGN, OFB) par le service WFS du Sandre, Licence Ouverte Etalab 2.0 ; les six grands bassins.
 #  - tl-fleuves_monde : Natural Earth 1:10 m (rivières et lignes des lacs + supplément Europe), domaine public (naciscdn.org).
+#  - tl-fleuves_osm_<pays> : OpenStreetMap, un pack par pays (« quoi : osm », liste « pays »), extraits officiels de Geofabrik
+#    (download.geofabrik.de, empreinte .md5 vérifiée ; États-Unis et Canada : un extrait par État ou province, réunis), osmium-tool ;
+#    ODbL 1.0, « © les contributeurs d'OpenStreetMap » : les packs sont des bases dérivées, publiées sous ODbL 1.0 (partage à
+#    l'identique) avec le script qui les refait (scripts/fleuves-bassins/osm.py, LICENCES.txt). Un pays à la fois, l'extrait effacé
+#    aussitôt (disque de la machine ≈ 14 Go) ; chaque pack déposé dès qu'il est prêt ; plus rien de commencé après 5 h : lancer par
+#    lots (champ « pays » ; chaque lot ≤ ≈ 6 Go d'extraits, le plus gros extrait seul sur le disque à la fois), par exemple :
+#      1. de,nl,be,lu                            2. it,ch,at,li,mc,mt,si,hr
+#      3. gb,ie,im,fo,is,no                      4. pl,cz,sk,hu,ro,md,ua,by
+#      5. es,pt,ad,dk,se,fi,ee,lv,lt             6. ru (Russie d'Europe : districts fédéraux d'Europe, Oural, Kaliningrad)
+#      7. gr,cy,bg,al,ba,me,rs,mk,xk,tr,ge,am,az 8. us
+#      9. ca,mx,ar,cl                           10. br,au,dz,ma,tn,sn,mg,vn,lb
+#    (Saint-Marin, le Vatican : dans le pack de l'Italie ; la France : BD TOPAGE, « quoi : fr ».)
 # Script : scripts/fleuves-bassins/build.py ; le sommaire de la version : scripts/fleuves-bassins/manifest.js.
 # Les packs vont dans la version GitHub « telech-l-donnees » (avec telech-l-manifest.json, complété) : l'app les propose
 # avec « 📦 Installer » (Diagrammes → 🗺 Cartes → 🌊 Fleuves et bassins, Réglages → 🗂 Données).
 #
-# Lancer : onglet « Actions » → « Fleuves et bassins » → « Run workflow » (quoi : tout, fr ou monde).
+# Lancer : onglet « Actions » → « Fleuves et bassins » → « Run workflow » (quoi : tout, fr, monde ou osm ; pays : pour osm).
+# « tout » ne refait pas les pays OpenStreetMap (long) : « osm » à part ; un pays déjà fait et redemandé est refait (le plus récent).
 
 name: Fleuves et bassins
 
@@ -15,8 +28,21 @@ on:
       quoi:
         description: 'Ce qu’il faut refaire'
         type: choice
-        options: [tout, fr, monde]
+        options: [tout, fr, monde, osm]
         default: tout
+      pays:
+        description: 'osm : codes ISO des pays, séparés par des virgules (par lots : un lancement reste sous 6 h)'
+        type: string
+        default: 'be,ch,lu,it,es,de,pt,nl,gb,ie,pl,at,cz,hu,ro,ua,gr,tr,al,ad,by,ba,bg,hr,cy,dk,ee,fo,fi,is,im,xk,lv,li,lt,mt,md,mc,me,mk,no,rs,sk,si,se,ge,am,az,ru,dz,ma,tn,lb,vn,sn,mg,ca,us,ar,cl,mx,br,au'
+      ruisseaux:
+        description: 'osm : les ruisseaux (waterway=stream) — auto : oui sauf États-Unis, Canada, Brésil, Australie, Russie, et retirés si le pack dépasse max_mo'
+        type: choice
+        options: [auto, oui, non]
+        default: auto
+      max_mo:
+        description: 'osm : poids maximal d’un pack (Mo) avant de retirer les ruisseaux'
+        type: string
+        default: '50'
   push:
     branches: ['claude/**']
     paths: ['.github/workflows/fleuves-bassins.yml']
@@ -33,7 +59,7 @@ jobs:
     # le « push » sert seulement à faire connaître ce travail à GitHub : il ne fabrique rien
     if: github.event_name != 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,7 +72,81 @@ jobs:
         run: echo 'precedence ::ffff:0:0/96 100' | sudo tee -a /etc/gai.conf
       - name: Outils
         run: python3 -m pip install --quiet 'pyshp==2.3.1'
+      - name: "Outils OpenStreetMap (osmium-tool) et place sur le disque"
+        if: inputs.quoi == 'osm'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool
+          # de la place pour les grands extraits (Allemagne ≈ 4,5 Go) : les outils inutiles ici
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h "$RUNNER_TEMP"
+      - name: "OpenStreetMap : un pack par pays, déposé dès qu’il est prêt"
+        if: inputs.quoi == 'osm'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAYS: ${{ inputs.pays }}
+          RUISSEAUX: ${{ inputs.ruisseaux }}
+          MAX_MO: ${{ inputs.max_mo }}
+        run: |
+          set -euo pipefail
+          R=telech-l-donnees; T0=$(date +%s); W="$RUNNER_TEMP/osm"; mkdir -p "$W/un" gp-sortie
+          UA='LCNDA-fleuves-bassins/1.0 (+https://github.com/victorbaissait/lcnda)'
+          [[ "$MAX_MO" =~ ^[0-9]+([.][0-9]+)?$ ]] || MAX_MO=50
+          # l'index officiel des extraits (sans les contours) ; s'il manque : la liste écrite dans osm.py
+          curl -fsSL --retry 4 --retry-delay 20 -A "$UA" -o "$W/index.json" https://download.geofabrik.de/index-v1-nogeom.json || echo "::warning::index Geofabrik injoignable : liste écrite dans osm.py"
+          # les bassins Natural Earth (déjà en ligne) pour les petits réseaux isolés
+          gh release download $R --repo "$GITHUB_REPOSITORY" --dir "$W" --pattern 'tl-fleuves_monde.json.gz' 2>/dev/null || echo "pas de tl-fleuves_monde : les petits réseaux isolés iront dans « autre »"
+          FAITS=(); RATES=(); PASSES=()
+          for c in $(echo "$PAYS" | tr 'A-Z,' 'a-z '); do
+            [[ "$c" =~ ^[a-z]{2}$ ]] || { echo "::warning::code refusé : $c"; continue; }
+            if [ "$c" = fr ]; then echo "France : BD TOPAGE (quoi : fr), pas OpenStreetMap"; continue; fi
+            if [ "$c" = sm ] || [ "$c" = va ]; then echo "$c : dans le pack de l'Italie (it)"; continue; fi
+            if [ $(( $(date +%s) - T0 )) -gt 18000 ]; then PASSES+=("$c"); continue; fi
+            echo "::group::$c"
+            OK=1; OPLS=(); EXTS=(); D=""; GS=()
+            mapfile -t GS < <(python3 scripts/fleuves-bassins/build.py osm-extraits "$c" --index "$W/index.json") || OK=0
+            [ "${#GS[@]}" -gt 0 ] || OK=0
+            FILT='w/waterway=river,canal,stream'
+            case "$RUISSEAUX:$c" in non:*|auto:us|auto:ca|auto:br|auto:au|auto:ru) FILT='w/waterway=river,canal';; esac
+            i=0
+            for g in "${GS[@]}"; do
+              [ "$OK" = 1 ] || break
+              i=$((i + 1)); P="$W/x.osm.pbf"
+              if ! python3 scripts/fleuves-bassins/build.py osm-telecharger "$g" "$P"; then OK=0; break; fi
+              [ -n "$D" ] || D="$(osmium fileinfo -g header.option.osmosis_replication_timestamp "$P" 2>/dev/null || true)"
+              # un raté d'osmium ne fait rater que ce pays (les suivants continuent)
+              if ! { osmium tags-filter --overwrite "$P" "$FILT" r/type=waterway -o "$W/f.osm.pbf" && rm -f "$P" \
+                  && osmium add-locations-to-ways --overwrite "$W/f.osm.pbf" -o "$W/l.osm.pbf" \
+                  && osmium cat --overwrite "$W/l.osm.pbf" -f opl,add_metadata=false,locations_on_ways=true -o "$W/$c-$i.opl"; }; then OK=0; fi
+              rm -f "$P" "$W/f.osm.pbf" "$W/l.osm.pbf"
+              [ "$OK" = 1 ] || break
+              OPLS+=(--opl "$W/$c-$i.opl"); EXTS+=("$g")
+              echo "  $g : $(du -h "$W/$c-$i.opl" | cut -f1) · disque libre $(df -h "$W" | awk 'NR==2{print $4}')"
+            done
+            OUT="$W/un/tl-fleuves_osm_$c.json.gz"
+            rm -f "$W/un/telech-l-manifest.json" "$W"/un/tl-fleuves_osm_*.json.gz
+            if [ "$OK" = 1 ] && python3 scripts/fleuves-bassins/build.py osm "$c" "${OPLS[@]}" --sortie "$OUT" --ruisseaux "$RUISSEAUX" \
+                 --max-mo "$MAX_MO" --monde "$W/tl-fleuves_monde.json.gz" --osm-date "$D" --extraits "$(IFS=,; echo "${EXTS[*]}")"; then
+              # le sommaire du moment (d'autres pays déjà déposés), complété de ce pays ; le pack d'abord, le sommaire en dernier
+              gh release download $R --repo "$GITHUB_REPOSITORY" --dir "$W/un" --pattern 'telech-l-manifest.json' 2>/dev/null || echo "pas encore de sommaire"
+              node scripts/fleuves-bassins/manifest.js "$W/un"
+              gh release view $R --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+                gh release create $R --repo "$GITHUB_REPOSITORY" --title "Les équivalents d'ailleurs (lot L)" --prerelease \
+                  --notes "Packs installés à la demande par l'app. Licence et source dans chaque fichier."
+              gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber "$OUT"
+              gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber "$W/un/telech-l-manifest.json"
+              FAITS+=("$c ($(du -h "$OUT" | cut -f1))")
+            else
+              RATES+=("$c"); echo "::warning::pays raté : $c"
+            fi
+            rm -f "$W"/*.opl "$W"/*.osm.pbf
+            echo "::endgroup::"
+          done
+          echo "faits : ${FAITS[*]:-aucun}"; echo "ratés : ${RATES[*]:-aucun}"; echo "pas commencés (temps) : ${PASSES[*]:-aucun}"
+          { echo "### 🌊 Fleuves OpenStreetMap"; echo "- faits : ${FAITS[*]:-aucun}"; echo "- ratés : ${RATES[*]:-aucun}"; echo "- pas commencés (temps, à relancer) : ${PASSES[*]:-aucun}"; } >> "$GITHUB_STEP_SUMMARY"
+          [ "${#FAITS[@]}" -gt 0 ]
       - name: Fabriquer
+        if: inputs.quoi != 'osm'
         env:
           QUOI: ${{ inputs.quoi }}
         run: |
@@ -56,6 +156,7 @@ jobs:
           if [ "$QUOI" = tout ] || [ "$QUOI" = monde ]; then python3 scripts/fleuves-bassins/build.py monde --sortie gp-sortie/tl-fleuves_monde.json.gz --cache "$RUNNER_TEMP/ne"; fi
           ls -la gp-sortie
       - name: Déposer dans la version « telech-l-donnees »
+        if: inputs.quoi != 'osm'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

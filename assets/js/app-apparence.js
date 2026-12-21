@@ -809,6 +809,7 @@
         ['jeveux', '#jv-open', '🧭', 'Je veux… (dire ce qu’on veut faire, l’app y emmène)'], // 🧭 app-je-veux.js : son réglage à lui (Réglages → 🧭 Je veux…), caché au départ
         ['notes', '#notes-rapides-open', '📝', 'Notes rapides (un bloc-notes au-dessus de l’écran)'], // 📝 app-notes-rapides.js : montré au départ, jamais en consultation
         ['aide', '#aide-haut-open', '?', 'Aide : la FAQ et « Je veux faire »'], // ❓ app-aide-haut.js : montré au départ, le dernier avant le compteur
+        ['infos', '#lc-infos', '🕘', 'Infos (heure, nombre de personnes)'], // 🕘 le bloc d'infos (app-barre-infos.js) : tout à droite au départ ; caché = plus de compteur
     ];
     /** ⚖️ seulement en usage « Généalogiste successoral » : sinon la ligne n'apparaît pas dans la liste */
     const succUsage = () => { const c = lsGet('genealogie-usage', null); return Array.isArray(c?.usages) && c.usages.includes('successoral'); };
@@ -863,10 +864,12 @@
         applyTopbar();
     }
     function topbarSave(order, shown) {
-        const keys = tbKeys(), hidden = keys.filter(k => !TB_OWN.includes(k) && !isTool(k) && shown[k] === false);
+        const was = topbarCfg().order, keys = tbKeys(), hidden = keys.filter(k => !TB_OWN.includes(k) && !isTool(k) && shown[k] === false);
         const on = [...topbarCfg().on.filter(k => !(k in shown)), ...keys.filter(k => isTool(k) && shown[k] === true)];
         lsSet(TB_KEY, {order: order.filter(k => keys.includes(k)), hidden, on, mode: topbarCfg().mode});
         TB_OWN.forEach(k => { if (k in shown && shown[k] !== topbarShown(k)) topbarSetShown(k, shown[k]); });
+        const at = l => l.filter(k => keys.includes(k)).indexOf('infos'); // 🕘 la ligne des infos a changé de place : le bloc prend cette place (app-barre-infos.js)
+        if (order.includes('infos') && at(order) !== at(was)) ext.barreInfos?.movedInList?.();
         applyTopbar();
     }
     function topbarReset() {
@@ -893,6 +896,9 @@
             const items = tbItems();
             const els = cfg.order.map(k => { const d = items.find(b => b[0] === k); const el = meta.querySelector(`:scope > ${d[1]}`); if (el && !TB_OWN.includes(k)) el.toggleAttribute('data-tb-off', !topbarShown(k, cfg)); return el; }).filter(Boolean);
             const ah = els.findIndex(el => el.id === 'aide-haut-open'); if (ah >= 0) els.push(els.splice(ah, 1)[0]); // « ? » reste le dernier bouton, juste avant le compteur (les raccourcis et carrés cochés, rangés après lui dans la liste, s'affichent avant)
+            // 🕘 le bloc d'infos (app-barre-infos.js) : tout à droite (au départ), avant les boutons, ou à sa place dans la liste
+            const inf = els.findIndex(el => el.id === 'lc-infos'), pl = ext.barreInfos?.place?.() || 'end';
+            if (inf >= 0 && pl !== 'list') { const el = els.splice(inf, 1)[0]; if (pl === 'start') els.unshift(el); else els.push(el); }
             const cur = [...meta.children].filter(el => els.includes(el));
             if (cur.some((el, i) => el !== els[i])) { const anchor = meta.querySelector(':scope > .status-dot'); els.forEach(el => meta.insertBefore(el, anchor)); }
         } finally { tbBusy = false; }
@@ -905,15 +911,15 @@
     if (document.readyState !== 'complete') window.addEventListener('load', applyTopbar, {once: true}); // les outils ajoutés par les fichiers chargés après celui-ci
     const tbIcon = d => { const el = document.querySelector(`.topbar-meta > ${d[1]}`); if (!el) return `<span aria-hidden="true">${d[2]}</span>`; const c = el.cloneNode(true); return c.querySelector('svg') ? c.querySelector('svg').outerHTML : `<span aria-hidden="true">${d[2]}</span>`; };
     function topbarPreviewHtml(order, shown) {
-        const vis = order.filter(k => shown[k]);
+        const vis = order.filter(k => shown[k] && k !== 'infos');
         const st = document.getElementById('database-status'), lines = st ? [...st.querySelectorAll('.db-count-line')].map(x => x.textContent.trim()).filter(Boolean) : [];
-        const count = (lines.length ? lines.join(' · ') : st?.textContent?.trim()) || 'Base locale';
-        return `<div class="lc-tb-prev" aria-hidden="true">${vis.map(k => { const d = tbItems().find(b => b[0] === k); return `<span class="lc-tb-btn${k === 'simple' ? ' is-wide' : ''}" title="${esc(d[3])}">${tbIcon(d)}${k === 'simple' ? '<b>Mode simple</b>' : ''}</span>`; }).join('')}<span class="lc-tb-dot"></span><span class="lc-tb-count">${esc(count)}</span></div>${vis.length ? '' : (A().empty ? A().empty('Pas de bouton : seul le compteur reste en haut à droite.', {icon: '👁'}) : '')}`;
+        const count = shown.infos === false ? '' : (ext.barreInfos?.previewText?.() || (lines.length ? lines.join(' · ') : st?.textContent?.trim()) || 'Base locale'); // 🕘 le bloc tel qu'il est réglé (app-barre-infos.js)
+        return `<div class="lc-tb-prev" aria-hidden="true">${vis.map(k => { const d = tbItems().find(b => b[0] === k); return `<span class="lc-tb-btn${k === 'simple' ? ' is-wide' : ''}" title="${esc(d[3])}">${tbIcon(d)}${k === 'simple' ? '<b>Mode simple</b>' : ''}</span>`; }).join('')}${count ? `<span class="lc-tb-dot"></span><span class="lc-tb-count">${esc(count)}</span>` : ''}</div>${vis.length ? '' : (A().empty ? A().empty('Pas de bouton : seul le compteur reste en haut à droite.', {icon: '👁'}) : '')}`;
     }
     function topbarPanelHtml() {
         const cfg = topbarCfg(), items = tbItems(), tools = tbTools(), shown = Object.fromEntries(items.map(b => [b[0], topbarShown(b[0], cfg)]));
         const modeSel = k => { const t = tools.find(x => x.key === k); if (!t?.create) return ''; return `<label class="lc-tb-mode">Le clic ouvre <select data-tb-mode aria-label="${i18n('Ce qu’ouvre « {name} »', {name: esc(i18n(t.label))})}"><option value="list">la liste des projets</option><option value="new" ${cfg.mode[k] === 'new' ? 'selected' : ''}>${esc(t.newLabel.replace(/^[＋+]\s*/, '').replace(/^./, c => c.toLowerCase()))}</option></select></label>`; };
-        const note = {simple: 'Aussi dans Réglages → Accessibilité → 🧓 Mode simple (« Montrer le bouton »). Caché au départ.', calc: 'Aussi dans les réglages de la calculette (« Bouton 🧮 dans la barre du haut »).', split: 'Aussi : ⇧ + Entrée dans la recherche rapide.', report: 'Ouvre « 🐞 Signaler un problème » : un rapport technique, sans ta généalogie, est préparé.', notes: 'Aussi : ⌥⌘N (Ctrl+Alt+N sous Windows et Linux).'};
+        const note = {simple: 'Aussi dans Réglages → Accessibilité → 🧓 Mode simple (« Montrer le bouton »). Caché au départ.', calc: 'Aussi dans les réglages de la calculette (« Bouton 🧮 dans la barre du haut »).', split: 'Aussi : ⇧ + Entrée dans la recherche rapide.', report: 'Ouvre « 🐞 Signaler un problème » : un rapport technique, sans ta généalogie, est préparé.', notes: 'Aussi : ⌥⌘N (Ctrl+Alt+N sous Windows et Linux).', infos: 'Le nombre de personnes, et si tu veux l’heure, la date… : se règle juste en dessous, dans « Infos de la barre du haut ».'};
         const row = (k, i) => { const d = items.find(x => x[0] === k); if (!d) return ''; return `<div class="order-row has-visibility" data-order-key="${k}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><label class="order-visible" title="Afficher ce bouton"><input type="checkbox" data-tb-show aria-label="${i18n('Afficher « {nm} »', {nm: esc(i18n(d[3]))})}" ${shown[k] ? 'checked' : ''}></label><span class="lc-hh-ico" aria-hidden="true">${d[2]}</span><b>${esc(d[3])}${note[k] || d[4] ? `<small class="muted">${esc(i18n(note[k]) || (d[5] ? i18n(d[5]) : d[4] === 'Action' ? i18n('Ouvre la fenêtre « ＋ Nouvelle personne » (ou un nouvel animal sur la page des animaux). Caché au départ.') : d[4] === 'Enquêtes' ? i18n('Raccourci : Enquêtes, sur cet onglet. Caché au départ.') : i18n('Raccourci : Listes → 🛠️ Outils de modification, sur cet outil. Caché au départ.')))}</small>` : ''}${d[4] ? modeSel(k) : ''}</b><span class="page-actions"><button type="button" class="icon-button small" data-tb-move="-1" title="Monter" aria-label="Monter">↑</button><button type="button" class="icon-button small" data-tb-move="1" title="Descendre" aria-label="Descendre">↓</button></span></div>`; };
         return `<section class="person-block-config" id="lc-topbar-buttons"><header><span class="eyebrow">APPARENCE</span><h3 data-help="Les petits boutons carrés en haut à droite, à côté du nombre de personnes : écran en deux, nouvelle fenêtre, mode consultation, mode simple, calculette, Mes généalogies. Décoche pour cacher, glisse ⠿ pour changer l’ordre." data-help-faq="boutons en haut à droite">Boutons en haut à droite</h3><p>${i18n('Les boutons de la barre du haut, à côté du nombre de personnes. Glisse ⠿ (ou Alt + ↑ / ↓) pour changer leur ordre ; décoche un bouton pour le cacher. Plus bas, « 👤 Nouvelle personne » et un raccourci vers chaque outil de modification (tableur, montage, retouche…) et chaque partie d’Enquêtes : coche ceux que tu veux en haut, et choisis ce que le clic ouvre (la liste des projets ou un nouveau projet). C’est gardé tout de suite.')}</p></header>
             <div class="design-order-grid block-grid">

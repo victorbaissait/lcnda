@@ -1,0 +1,87 @@
+/* 🕘 Les infos de la barre du haut (assets/js/app-barre-infos.js ; maquette docs/design/barre-infos-heure.html).
+ * Au départ, rien ne change : la pastille et #database-status restent seuls. Réglé : #lc-infos les remplace. */
+
+/* ── dans la barre ── */
+.topbar-meta.lc-inf-custom > :is(.status-dot, #database-status),
+.topbar-meta.lc-inf-hidden > :is(.status-dot, #database-status) { display: none !important; }
+.lc-infos[hidden] { display: none !important; }
+.lc-infos { display: inline-flex; align-items: center; gap: 8px; color: var(--lc-inf-ink, var(--muted)); font-size: 11px; line-height: 1.15; white-space: nowrap; min-width: 0; flex: none; }
+.lc-infos .lc-inf-dot { width: 9px; height: 9px; background: #22aa66; border: 1.5px solid var(--ink); border-radius: 50%; flex: none; }
+.lc-infos .lc-inf-lines { display: inline-flex; flex-direction: column; text-align: left; min-width: 0; }
+.lc-infos .lc-inf-l { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 36vw; }
+.lc-infos .lc-inf-l.is-time { margin-top: 1px; }
+.lc-infos .lc-inf-i + .lc-inf-i::before { content: " · "; }
+.lc-infos b { color: var(--lc-inf-ink, var(--ink)); font-weight: 800; }
+.lc-infos time { font-variant-numeric: tabular-nums; }
+.lc-infos.is-small { font-size: 10px; }
+.lc-infos.is-big { font-size: 13.5px; }
+.lc-infos.is-big .lc-inf-dot { width: 11px; height: 11px; }
+.lc-infos.is-boxed { border: 2px solid var(--ink); padding: 4px 8px; box-shadow: 3px 3px 0 var(--blue); background: var(--paper, #fff); }
+.lc-infos .lc-inf-tbtn { all: unset; cursor: pointer; display: inline; }
+.lc-infos .lc-inf-tbtn:hover b { text-decoration: underline; text-underline-offset: 2px; }
+.lc-infos .lc-inf-tbtn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+/* « Juste après le titre » : au début de la barre des onglets, gardé visible quand on la fait défiler */
+.main-nav > .lc-infos { position: sticky; left: -16px; z-index: 2; align-self: stretch; margin: -6px 4px -14px -16px; padding: 0 12px; background: var(--white, #fff); border-right: var(--line); }
+:root[data-theme="dark"] .main-nav > .lc-infos { background: #1e1e1e; }
+.main-nav > .lc-infos[data-tb-off] { display: none !important; }
+@media (max-width: 1180px) { .main-nav > .lc-infos { display: none !important; } } /* comme le compteur : la rangée de droite est repliée */
+
+/* ── en plein écran : dans un coin, discret, lisible sur fond clair comme sombre ── */
+.lc-infos.lc-inf-float { position: fixed; z-index: 2147483000; gap: 7px; padding: 5px 10px; font-size: 13px; color: #e8edf7; background: rgba(10, 14, 24, .74); border: 2px solid #000; box-shadow: 3px 3px 0 var(--blue, #055dff); pointer-events: auto; max-width: calc(100vw - 32px); }
+.lc-infos.lc-inf-float b { color: #fff; }
+.lc-infos.lc-inf-float .lc-inf-dot { border-color: #000; }
+.lc-infos.lc-inf-float.is-small { font-size: 11.5px; }
+.lc-infos.lc-inf-float.is-big { font-size: 16px; }
+.lc-infos.lc-inf-float .lc-inf-l { max-width: calc(100vw - 60px); }
+.lc-inf-float.c-tr { top: 12px; right: 14px; } .lc-inf-float.c-tl { top: 12px; left: 14px; }
+.lc-inf-float.c-br { bottom: 12px; right: 14px; } .lc-inf-float.c-bl { bottom: 12px; left: 14px; }
+@media print { .lc-inf-float { display: none !important; } }
+
+/* ── Réglages : « Infos de la barre du haut » ── */
+.lc-inf-panel .lc-inf-pv { margin: 10px 0 4px; }
+.lc-inf-pvbar { gap: 8px; min-width: 0; overflow: hidden; }
+.lc-inf-pvbar .lc-inf-pv-brand { font-weight: 900; font-size: 12px; color: var(--ink); text-transform: uppercase; letter-spacing: .04em; border: 1px solid var(--ink); padding: 3px 6px; flex: none; }
+.lc-inf-pvbar .lc-inf-pv-nav { flex: 1 1 24px; min-width: 12px; height: 8px; background: repeating-linear-gradient(90deg, var(--muted, #888) 0 18px, transparent 18px 26px); opacity: .35; }
+.lc-inf-pvbar .lc-infos .lc-inf-l { max-width: 60vw; }
+.lc-inf-note { font-size: 12.5px; margin: 6px 0; }
+.lc-inf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px; align-items: start; margin-top: 10px; }
+.lc-inf-card { min-width: 0; }
+.lc-inf-items { display: grid; gap: 0; }
+.lc-inf-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent); min-width: 0; }
+.lc-inf-row:last-child { border-bottom: 0; }
+.lc-inf-row .order-grip { cursor: grab; width: 22px; text-align: center; color: var(--muted); font-size: 17px; flex: none; }
+.lc-inf-row .order-grip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.lc-inf-row input[type="checkbox"], .lc-inf-opt input[type="checkbox"] { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--blue); }
+.lc-inf-row label, .lc-inf-opt label { flex: 1; min-width: 0; cursor: pointer; }
+.lc-inf-nm { font-weight: 600; }
+.lc-inf-pc { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.lc-inf-pc b.is-ok { color: #17703a; } .lc-inf-pc b.is-ko { color: #b3261e; }
+:root[data-theme="dark"] .lc-inf-pc b.is-ok { color: #6fd394; } :root[data-theme="dark"] .lc-inf-pc b.is-ko { color: #ff8f86; }
+.lc-inf-arr { display: flex; gap: 4px; flex: none; }
+.lc-inf-arr .icon-button { width: 32px; height: 32px; }
+.lc-inf-lay { border: 0; padding: 0; margin: 12px 0 6px; display: grid; gap: 8px; min-width: 0; }
+.lc-inf-lay legend { padding: 0; margin-bottom: 6px; font-weight: 700; font-size: 13px; }
+.lc-inf-lay-o { display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--ink); padding: 8px 10px; cursor: pointer; background: var(--white, #fff); min-width: 0; }
+.lc-inf-lay-o:has(input:checked) { box-shadow: 3px 3px 0 var(--blue); outline: 2px solid var(--blue); outline-offset: -5px; }
+.lc-inf-lay-o input { width: 19px; height: 19px; margin: 1px 0 0; flex: none; accent-color: var(--blue); }
+.lc-inf-lay-o > span { min-width: 0; }
+.lc-inf-tag { font-size: 11px; border: 1.5px solid var(--ink); padding: 0 5px; margin-left: 4px; font-weight: 700; white-space: nowrap; }
+.lc-inf-field { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; min-width: 0; }
+.lc-inf-field select { max-width: 100%; }
+.lc-inf-seg { display: inline-flex; flex-wrap: wrap; align-self: flex-start; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--blue); }
+.lc-inf-seg button { font: inherit; font-size: 14px; border: 0; border-right: 2px solid var(--ink); background: var(--white, #fff); color: var(--ink); padding: 6px 14px; min-height: 36px; cursor: pointer; }
+.lc-inf-seg button:last-child { border-right: 0; }
+.lc-inf-seg button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue, #fff); }
+.lc-inf-seg button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.lc-inf-adv { margin-top: 12px; border-top: 2px dashed var(--ink); padding-top: 8px; }
+.lc-inf-adv > summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+.lc-inf-adv > summary::after { content: " ▸"; margin-left: 4px; }
+.lc-inf-adv[open] > summary::after { content: " ▾"; }
+.lc-inf-advg { display: grid; gap: 2px; }
+.lc-inf-opt { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; }
+.lc-inf-fsh { margin: 18px 0 6px; font-size: 15px; }
+.lc-inf-fs { position: relative; height: 150px; background: #0e1320; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--blue); overflow: hidden; }
+.lc-inf-fs-tree { position: absolute; inset: 0; display: grid; place-items: center; color: #8fa0c4; font-size: 13px; }
+.lc-inf-fs .lc-infos.lc-inf-float.is-pv { position: absolute; z-index: 1; max-width: calc(100% - 28px); }
+.lc-inf-fs .lc-infos.lc-inf-float.is-pv .lc-inf-l { max-width: 100%; }
+:root[data-theme="dark"] .lc-inf-lay-o, :root[data-theme="dark"] .lc-inf-seg button:not([aria-pressed="true"]) { background: #242424; color: var(--ink); }

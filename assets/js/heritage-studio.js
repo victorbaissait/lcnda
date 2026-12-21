@@ -50,6 +50,7 @@
         'genealogie-battue-level-colors', 'genealogie-person-badge-colors', 'genealogie-archive-digest-category-order', 'genealogie-heritage-flags',
         'genealogie-village-maps', 'genealogie-transcription-layout',
         'genealogie-design-custom-presets', 'genealogie-avatar-shapes', 'genealogie-person-header', 'genealogie-topbar-buttons', // ✎ Mes thèmes, formes des avatars, en-tête des fiches (app-apparence.js)
+        'genealogie-topbar-infos', // 🕘 Infos de la barre du haut (app-barre-infos.js)
         'genealogie-liens-style', // 🔗 Style des liens (app-liens-style.js)
         'genealogie-noms', 'genealogie-dates', // ✍️ 📅 Noms et dates : l’écriture des noms et des dates dans toute l’app (app-noms-dates.js)
         'genealogie-portraits', 'genealogie-left-column', // K7 portraits, K15 colonne de gauche (app-portraits.js, app-colonne.js)

@@ -1,0 +1,42 @@
+🌊 Fleuves et bassins — les sources des grands packs du lot L et leurs licences
+================================================================================
+Fabriqués par .github/workflows/fleuves-bassins.yml (build.py, osm.py, manifest.js), déposés dans la version GitHub
+« telech-l-donnees », installés à la demande par l'app (📦 Installer). Rien n'est livré avec l'app. Rien sur les personnes.
+
+1. tl-fleuves_fr — BD TOPAGE® (IGN, OFB), diffusée par le Sandre (service WFS services.sandre.eaufrance.fr/geo/topage).
+   Licence Ouverte Etalab 2.0. Mention : « BD TOPAGE® (IGN, OFB), Sandre — Licence Ouverte 2.0 ».
+
+2. tl-fleuves_monde — Natural Earth 1:10 m (Rivers + lake centerlines, Rivers Europe supplement), domaine public
+   (https://www.naturalearthdata.com/about/terms-of-use/).
+
+3. tl-fleuves_osm_<pays> — OpenStreetMap, un pack par pays (osm.py).
+   Source : extraits officiels de Geofabrik (https://download.geofabrik.de/<chemin>-latest.osm.pbf, empreinte .md5 vérifiée,
+   User-Agent qui dit qui télécharge ; en secours la copie complète de Geofabrik au GWDG, mêmes fichiers et même .md5).
+   Ni Overpass, ni serveur de tuiles, ni page lue. États-Unis et Canada : un extrait par État ou province, réunis.
+   Licence : Open Data Commons Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/ ;
+   conditions d'OpenStreetMap : https://www.openstreetmap.org/copyright.
+   (Ces deux pages n'étaient pas joignables depuis la machine où ce travail a été écrit, en décembre 2026 : les conditions
+   reprises ici sont celles déjà relevées dans assets/data/geo/LICENCES.txt pour les autres données OpenStreetMap de l'app —
+   communes, métros et gares — et elles sont les mêmes.)
+   Ce que cela demande, et ce qui est fait :
+   - l'attribution « © les contributeurs d’OpenStreetMap », avec le lien ↗ vers https://www.openstreetmap.org/copyright, partout
+     où ces rivières se voient : sous la carte 🌊 Fleuves et bassins, dans le dessin lui-même (donc dans l'export SVG / PNG / PDF
+     et dans l'atelier de mise en page), dans le calque de Carte libre, sur la ligne « 📦 Installer », dans Réglages →
+     📜 Crédits et licences ;
+   - la mention de la licence ODbL 1.0 (avec son lien) aux mêmes endroits ;
+   - partage à l'identique : chaque pack est une base de données dérivée d'OpenStreetMap ; il est publié sous ODbL 1.0,
+     tel quel, dans la version GitHub publique « telech-l-donnees » (le pack dit sa licence, son attribution et sa méthode :
+     champs licence, licence_url, attribution, share_alike, method ; le sommaire telech-l-manifest.json aussi), avec le script
+     libre qui le refait (scripts/fleuves-bassins/osm.py) ;
+   - une carte dessinée par l'app à partir de ces packs est une « œuvre produite » : elle porte l'attribution ci-dessus.
+
+   Méthode (le détail : en tête de osm.py) : waterway=river, canal, stream (les ruisseaux retirés si le pack dépasse 50 Mo, et
+   d'emblée pour les États-Unis, le Canada, le Brésil, l'Australie et la Russie d'Europe) ; nom : name:fr, sinon name ; tracé recousu puis simplifié
+   (Douglas-Peucker ≈ 60 à 150 m selon la sorte), coordonnées à 4 décimales.
+   Bassins : les cours d'eau qui se touchent dans OSM forment un réseau ; les relations type=waterway réunissent leurs membres,
+   et leur « destination » réunit deux réseaux ; les canaux ne réunissent jamais deux bassins ; un réseau de 25 km et plus est
+   un bassin (nommé d'après son plus long cours d'eau) ; un petit réseau rejoint le bassin qu'il touche presque (≈ 2 km), sinon
+   le bassin du grand fleuve Natural Earth le plus proche (25 km), sinon « autre ».
+
+Sources écartées (licence) : HydroRIVERS / HydroBASINS (licence propre du WWF, restrictive), GRIT (CC BY-NC, non commerciale),
+EU-Hydro (Copernicus : téléchargement réservé aux comptes inscrits ; licence pas vérifiée comme ouverte).

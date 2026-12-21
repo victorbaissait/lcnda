@@ -102,7 +102,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
             assert.equal(await page.$eval('#lc-topbar-buttons', e => e.previousElementSibling?.classList.contains('design-order-grid-four')), true, 'juste après l’ordre du menu');
         });
         await t('la liste : même modèle que les boutons de la fiche (⠿, numéro, case), aperçu', async () => {
-            assert.deepEqual(await rows(page), ['split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'genealogies', 'jeveux', 'notes', 'aide']);
+            assert.deepEqual(await rows(page), ['split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'genealogies', 'jeveux', 'notes', 'aide', 'infos']); // 🕘 la ligne du bloc d’infos (app-barre-infos.js), la dernière
             const r0 = await page.$eval('#lc-tb-order .order-row', e => ({grip: e.querySelector('.order-grip')?.textContent, n: e.querySelector('.order-number')?.textContent, box: !!e.querySelector('.order-visible input[type=checkbox]')}));
             assert.deepEqual(r0, {grip: '⠿', n: '01', box: true});
             assert.equal(await page.$eval('#lc-tb-order [data-order-key="simple"] [data-tb-show]', e => e.checked), false, '🧓 décoché au départ');
@@ -125,7 +125,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
         await t('changer l’ordre (Alt + ↑) : l’ordre suit dans la barre ; cacher 🔒', async () => {
             for (let i = 0; i < 7; i++) { await page.focus('#lc-tb-order [data-order-key="genealogies"] .order-grip'); await page.keyboard.press('Alt+ArrowUp'); await page.waitForTimeout(200); }
             await page.waitForTimeout(400);
-            assert.deepEqual(await rows(page), ['genealogies', 'split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'jeveux', 'notes', 'aide']);
+            assert.deepEqual(await rows(page), ['genealogies', 'split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'jeveux', 'notes', 'aide', 'infos']);
             assert.equal(await page.$eval('#lc-tb-order .order-row', e => e.querySelector('.order-number').textContent), '01', 'numéros refaits');
             await page.click('#lc-tb-order [data-order-key="kiosk"] [data-tb-show]'); await page.waitForTimeout(600);
             assert.deepEqual(await bar(page), ['genealogy-switch', 'side-panel-open', 'new-window-open', 'aia-open', 'report-problem-open', 'notes-rapides-open', 'aide-haut-open']);
@@ -145,7 +145,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
             await page.click('[data-tb-reset]'); await page.waitForTimeout(900);
             assert.equal(await page.evaluate(k => localStorage.getItem(k), KEY), null);
             assert.deepEqual(await bar(page), ['side-panel-open', 'new-window-open', 'kiosk-toggle', 'calculette-open', 'aia-open', 'report-problem-open', 'genealogy-switch', 'notes-rapides-open', 'aide-haut-open']);
-            assert.deepEqual(await rows(page), ['split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'genealogies', 'jeveux', 'notes', 'aide']);
+            assert.deepEqual(await rows(page), ['split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'genealogies', 'jeveux', 'notes', 'aide', 'infos']);
         });
         await t('raccourcis vers les outils : cachés au départ, un par outil de modification (Tableaux compris) et par partie d’Enquêtes', async () => {
             const all = await allRows(page);

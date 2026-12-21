@@ -11,6 +11,12 @@
  *   · Monde : Natural Earth 1:10 m, domaine public — le grand pack « tl-fleuves_monde » (un bassin = un réseau de rivières) ;
  *     les deux fabriqués par .github/workflows/fleuves-bassins.yml (scripts/fleuves-bassins/build.py), installés à la demande
  *     (📦 Installer, app-grands-packs.js ; lot L, version « telech-l-donnees »), puis servis à assets/data/<pack>.json.gz ;
+ *   · ailleurs, pays par pays : OpenStreetMap, « © les contributeurs d’OpenStreetMap », ODbL 1.0 — les grands packs
+ *     « tl-fleuves_osm_<pays> » (toute l'Europe, Maghreb, Amériques, Australie…), même fabrique (« quoi : osm », scripts/fleuves-bassins/osm.py) ;
+ *     bases dérivées, publiées elles aussi sous ODbL 1.0 ; plusieurs pays installés se dessinent ensemble (échelle « Ma région / un pays ») ;
+ *     les pays de la famille proposés d'abord (api gp_fleuves_family : calculé sur la base locale, sans vivants ni fiches confidentielles) ;
+ *     le dessin reste en SVG (export, 📐 atelier) : seulement les cours d'eau du cadre, la classe minimale selon l'étendue montrée
+ *     (les ruisseaux seulement de près), les points à moins d'un demi-pixel sautés ; les canaux en tirets ;
  *   · en attendant : une esquisse dessinée à la main (les grands fleuves de France, à peu près), dite comme telle sur la carte.
  *   (EU-Hydro, Copernicus : pas repris — sa licence n'a pas été vérifiée comme ouverte.)
  *  Les lieux et les métiers : api cartes_plus7 (events) et cartes_plus2 (trades), filtrés côté serveur : jamais un vivant ni une
@@ -27,7 +33,29 @@
     const fmt = n => Number(n || 0).toLocaleString('fr-FR');
     const LS_KEY = 'genealogie-carte-fleuves', KIND = 'fleuves', RAD = Math.PI / 180;
     const kiosk = () => typeof document !== 'undefined' && !!document.body?.classList.contains('is-kiosk');
-    const PACK = {fr: 'tl-fleuves_fr', monde: 'tl-fleuves_monde'};
+    const PACK = {fr: 'tl-fleuves_fr', monde: 'tl-fleuves_monde'}, FR_BOX = [-5.2, 41.3, 9.6, 51.15];
+    /* 🗺 OpenStreetMap, un pack par pays (tl-fleuves_osm_<pays>) : le nom et le cadre [o, s, e, n] de chaque pays (la Russie : sa partie d'Europe) ;
+     *  le poids estimé : ext.grandsPacks.approx (app-grands-packs.js, FLEUVES_OSM) */
+    const OSM = {be: ['Belgique', [2.5, 49.5, 6.4, 51.5]], ch: ['Suisse', [5.9, 45.8, 10.5, 47.8]], lu: ['Luxembourg', [5.7, 49.4, 6.5, 50.2]], it: ['Italie', [6.6, 36.6, 18.5, 47.1]],
+        es: ['Espagne', [-9.4, 35.9, 3.4, 43.8]], de: ['Allemagne', [5.9, 47.3, 15, 55.1]], pt: ['Portugal', [-9.6, 36.9, -6.2, 42.2]], nl: ['Pays-Bas', [3.3, 50.7, 7.2, 53.6]],
+        gb: ['Royaume-Uni', [-8.2, 49.9, 1.8, 60.9]], ie: ['Irlande', [-10.5, 51.4, -5.4, 55.4]], pl: ['Pologne', [14.1, 49, 24.2, 54.9]], at: ['Autriche', [9.5, 46.4, 17.2, 49]],
+        cz: ['Tchéquie', [12.1, 48.5, 18.9, 51.1]], hu: ['Hongrie', [16.1, 45.7, 22.9, 48.6]], ro: ['Roumanie', [20.2, 43.6, 29.7, 48.3]], ua: ['Ukraine', [22.1, 44.4, 40.2, 52.4]],
+        gr: ['Grèce', [19.4, 34.8, 28.3, 41.8]], tr: ['Turquie', [26, 35.8, 44.8, 42.1]], al: ['Albanie', [19.2, 39.6, 21.1, 42.7]], ad: ['Andorre', [1.4, 42.4, 1.8, 42.7]],
+        by: ['Biélorussie', [23.1, 51.2, 32.8, 56.2]], ba: ['Bosnie-Herzégovine', [15.7, 42.5, 19.7, 45.3]], bg: ['Bulgarie', [22.3, 41.2, 28.7, 44.3]], hr: ['Croatie', [13.4, 42.3, 19.5, 46.6]],
+        cy: ['Chypre', [32.2, 34.5, 34.7, 35.8]], dk: ['Danemark', [8, 54.5, 15.2, 57.8]], ee: ['Estonie', [21.7, 57.5, 28.3, 59.7]], fo: ['Îles Féroé', [-7.7, 61.3, -6.2, 62.5]],
+        fi: ['Finlande', [20.5, 59.7, 31.6, 70.1]], is: ['Islande', [-24.6, 63.3, -13.4, 66.6]], im: ['Île de Man', [-4.85, 54, -4.3, 54.45]], xk: ['Kosovo', [20, 41.8, 21.8, 43.3]],
+        lv: ['Lettonie', [20.9, 55.6, 28.3, 58.1]], li: ['Liechtenstein', [9.45, 47.04, 9.65, 47.28]], lt: ['Lituanie', [20.9, 53.9, 26.9, 56.5]], mt: ['Malte', [14.1, 35.8, 14.6, 36.1]],
+        md: ['Moldavie', [26.6, 45.4, 30.2, 48.5]], mc: ['Monaco', [7.4, 43.72, 7.45, 43.76]], me: ['Monténégro', [18.4, 41.8, 20.4, 43.6]], mk: ['Macédoine du Nord', [20.4, 40.8, 23.1, 42.4]],
+        no: ['Norvège', [4.5, 57.9, 31.2, 71.2]], rs: ['Serbie', [18.8, 42.2, 23.1, 46.2]], sk: ['Slovaquie', [16.8, 47.7, 22.6, 49.7]], si: ['Slovénie', [13.3, 45.4, 16.6, 46.9]],
+        se: ['Suède', [10.9, 55.3, 24.2, 69.1]], ge: ['Géorgie', [40, 41, 46.8, 43.6]], am: ['Arménie', [43.4, 38.8, 46.6, 41.3]], az: ['Azerbaïdjan', [44.7, 38.4, 50.4, 41.9]],
+        ru: ['Russie d’Europe', [19.6, 41.1, 66, 70]], dz: ['Algérie', [-8.7, 19, 12, 37.1]], ma: ['Maroc', [-13.2, 27.6, -1, 35.9]], tn: ['Tunisie', [7.5, 30.2, 11.6, 37.4]],
+        lb: ['Liban', [35.1, 33.05, 36.65, 34.7]], vn: ['Viêt Nam', [102.1, 8.4, 109.5, 23.4]], sn: ['Sénégal', [-17.6, 12.3, -11.3, 16.7]], mg: ['Madagascar', [43.2, -25.7, 50.5, -11.9]],
+        ca: ['Canada', [-141, 41.7, -52.6, 70]], us: ['États-Unis', [-125, 24.5, -66.9, 49.4]], ar: ['Argentine', [-73.6, -55.1, -53.6, -21.8]], cl: ['Chili', [-75.7, -56, -66.4, -17.5]],
+        mx: ['Mexique', [-117.2, 14.5, -86.7, 32.7]], br: ['Brésil', [-74, -33.8, -34.8, 5.3]], au: ['Australie', [113, -43.7, 153.7, -10.6]]};
+    const OSM_ALIAS = {sm: 'it', va: 'it'}; // Saint-Marin, le Vatican : dans le pack de l'Italie
+    const OSM_ID = cc => 'tl-fleuves_osm_' + cc;
+    const boxHit = (a, b) => !!a && !!b && a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+    const inBox = (b, x, y) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3];
 
     /* ═════════ Les six grands bassins de France (couleurs de la maquette) et l'esquisse ═════════ */
     const BASINS = {lb: ['Loire-Bretagne', '#5ec8f0'], sn: ['Seine-Normandie', '#f2c14e'], rm: ['Rhône-Méditerranée et Corse', '#f07c5e'], ag: ['Adour-Garonne', '#7be07b'], rh: ['Rhin-Meuse', '#c49bff'], ap: ['Artois-Picardie', '#ff8fc7']};
@@ -51,6 +79,7 @@
     const SRC = {
         fr: {label: 'Rivières : BD TOPAGE® (IGN, OFB), Sandre — Licence Ouverte 2.0', url: 'https://www.sandre.eaufrance.fr/'},
         monde: {label: 'Rivières : Natural Earth — domaine public', url: 'https://www.naturalearthdata.com/about/terms-of-use/'},
+        osm: {label: 'Rivières : © les contributeurs d’OpenStreetMap — ODbL 1.0', url: 'https://www.openstreetmap.org/copyright', lic: 'https://opendatacommons.org/licenses/odbl/1-0/'},
         esquisse: {label: 'Rivières : esquisse dessinée à la main, à peu près (installe la BD TOPAGE pour la vraie carte)', url: ''},
     };
 
@@ -112,9 +141,14 @@
     /** un pack lu et vérifié → {src, basins, rows, built, licence, source, url} */
     function normPack(j, scope) {
         if (!j || j.kind !== 'fleuves' || !Array.isArray(j.rows)) throw new Error(i18n('Ce pack de rivières est illisible.'));
-        const basins = {}; Object.entries(j.basins && typeof j.basins === 'object' ? j.basins : {}).forEach(([k, b]) => { if (/^[a-z0-9]{1,8}$/.test(k) && b && typeof b === 'object') basins[k] = {name: str(b.name, 80), km: Number(b.km) || 0, ...(Array.isArray(b.poly) ? {poly: b.poly} : {})}; });
-        const rows = j.rows.filter(r => Array.isArray(r) && basins[r[0]] !== undefined && Array.isArray(r[3])).map(r => [String(r[0]), clamp(Math.round(Number(r[1]) || 1), 1, 5), str(r[2], 80), r[3].filter(a => Array.isArray(a) && a.length >= 4)]);
-        return {src: scope, basins, rows, built: str(j.built, 10), licence: str(j.licence, 120), source: str(j.source, 160), url: /^https:\/\//.test(String(j.url || '')) ? String(j.url).slice(0, 200) : ''};
+        // 🗺 OpenStreetMap : les clés des bassins prennent le code du pays devant (beo0, deo3…), pour réunir plusieurs pays sans mélange
+        const cc = scope === 'osm' && /^[a-z]{2}$/.test(String(j.country || '')) ? String(j.country) : '', pre = k => cc + k;
+        const basins = {}; Object.entries(j.basins && typeof j.basins === 'object' ? j.basins : {}).forEach(([k, b]) => { if (/^[a-z0-9]{1,6}$/.test(k) && b && typeof b === 'object') basins[pre(k)] = {name: str(b.name, 80), km: Number(b.km) || 0, ...(Array.isArray(b.poly) ? {poly: b.poly} : {})}; });
+        const rows = j.rows.filter(r => Array.isArray(r) && basins[pre(String(r[0]))] !== undefined && Array.isArray(r[3]))
+            .map(r => [pre(String(r[0])), clamp(Math.round(Number(r[1]) || 1), 1, 5), str(r[2], 80), r[3].filter(a => Array.isArray(a) && a.length >= 4), ['r', 'c', 's'].includes(r[4]) ? r[4] : 'r', scope]);
+        const bb = Array.isArray(j.bbox) && j.bbox.length === 4 && j.bbox.every(Number.isFinite) ? j.bbox.map(Number) : null;
+        return {src: scope, cc, basins, rows, built: str(j.built, 10), licence: str(j.licence, 120), source: str(j.source, 160), url: /^https:\/\//.test(String(j.url || '')) ? String(j.url).slice(0, 200) : '',
+            ...(bb ? {bbox: bb} : {}), ...(scope === 'osm' ? {streams: j.streams !== false} : {})};
     }
     const installedList = () => want('inst', async () => (ext.grandsPacks?.installed ? await ext.grandsPacks.installed(/^tl-fleuves_/) : []));
     const packOf = scope => want('pack:' + scope, async () => {
@@ -122,20 +156,52 @@
         const r = await fetch(`assets/data/${PACK[scope]}.json.gz`, {credentials: 'same-origin'}); if (!r.ok) return null;
         return normPack(await readMaybeGz(r), scope);
     });
-    root.addEventListener?.('lcnda:installs-changed', () => { [...DATA.keys()].forEach(k => { if (k === 'inst' || k.startsWith('pack:')) DATA.delete(k); }); });
-    /** les rivières pour cette échelle : {R, wait?, missing: [packs à installer]} */
-    function riversOf(scale) {
+    const osmPack = cc => want('pack:osm_' + cc, async () => {
+        if (typeof fetch === 'undefined' || !/^[a-z]{2}$/.test(cc)) return null;
+        const r = await fetch(`assets/data/${OSM_ID(cc)}.json.gz`, {credentials: 'same-origin'}); if (!r.ok) return null;
+        return normPack(await readMaybeGz(r), 'osm');
+    });
+    /** les pays de la famille (le serveur, sur la base locale : jamais un vivant ni une fiche confidentielle ; rien pour les invités) */
+    const famCountries = () => want('famcc', async () => { if (kiosk() || !A()?.api) return []; const r = await A().api('gp_fleuves_family');
+        return (Array.isArray(r?.countries) ? r.countries : []).map(x => String(x?.cc || '').toLowerCase()).filter(cc => /^[a-z]{2}$/.test(cc)); });
+    const MIX = new Map();
+    root.addEventListener?.('lcnda:installs-changed', () => { [...DATA.keys()].forEach(k => { if (k === 'inst' || k.startsWith('pack:')) DATA.delete(k); }); MIX.clear(); });
+    /** les pays installés (OpenStreetMap) */
+    const osmInstalled = inst => Object.keys(OSM).filter(cc => (inst || []).includes(OSM_ID(cc)));
+    /** plusieurs packs réunis (France ou monde, puis les pays OpenStreetMap) : un seul jeu de rivières, gardé tant que ce sont les mêmes packs */
+    function mix(base, osm) {
+        const key = [base?.src || '', ...osm.map(p => p.cc)].join(','), hit = MIX.get(key);
+        if (hit && hit.base === base && hit.osm.length === osm.length && hit.osm.every((p, i) => p === osm[i])) return hit.R;
+        const boxes = osm.map(p => p.bbox || OSM[p.cc]?.[1]).filter(Boolean);
+        // Natural Earth sous un pays OpenStreetMap : retiré (le même fleuve deux fois) ; BD TOPAGE : gardée (la France)
+        const baseRows = !base ? [] : base.src === 'monde' ? base.rows.filter(r => { const b = boxOfRow(r), x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2; return !boxes.some(bx => inBox(bx, x, y)); }) : base.rows;
+        const R = {src: base ? 'mix' : 'osm', parts: [...(base ? [base] : []), ...osm], basins: Object.assign({}, base?.basins || {}, ...osm.map(p => p.basins)),
+            rows: [...baseRows.map(r => (r.length >= 6 ? r : [...r, 'r', base.src])), ...osm.flatMap(p => p.rows)].sort((a, b) => b[1] - a[1]),
+            built: [base?.built, ...osm.map(p => p.built)].filter(Boolean).sort().pop() || '', licence: [...new Set([base?.licence, ...osm.map(p => p.licence)].filter(Boolean))].join(' ; '), osm: osm.map(p => p.cc)};
+        MIX.set(key, {base, osm, R}); if (MIX.size > 20) MIX.delete(MIX.keys().next().value); return R;
+    }
+    /** les rivières pour cette échelle (et ce cadre, pour les pays OpenStreetMap) : {R, wait?, missing: [packs à installer]} */
+    function riversOf(scale, box = null) {
         const inst = installedList(); if (inst === undefined) return {wait: true};
         const has = id => (inst || []).includes(id), missing = [];
         const pick = scope => { if (!has(PACK[scope])) { missing.push(PACK[scope]); return null; } const p = packOf(scope); return p === undefined ? 'wait' : p; };
-        if (scale === 'monde') { const m = pick('monde'); if (m === 'wait') return {wait: true}; return {R: m || ESQUISSE, missing}; }
-        const f = pick('fr'); if (f === 'wait') return {wait: true}; if (f) return {R: f, missing};
-        const m = has(PACK.monde) ? packOf('monde') : null; if (m === undefined) return {wait: true}; // la France sans la BD TOPAGE : Natural Earth s'il est là
-        return {R: m || ESQUISSE, missing};
+        const frHit = !box || boxHit(FR_BOX, box); let base;
+        if (scale === 'monde' || (scale === 'region' && !frHit)) { const m = pick('monde'); if (m === 'wait') return {wait: true}; base = m || ESQUISSE; }
+        else { const f = pick('fr'); if (f === 'wait') return {wait: true};
+            if (f) base = f; else { const m = has(PACK.monde) ? packOf('monde') : null; if (m === undefined) return {wait: true}; base = m || ESQUISSE; } } // la France sans la BD TOPAGE : Natural Earth s'il est là
+        if (scale !== 'region') return {R: base, missing};
+        // 🗺 Ma région / un pays : les pays OpenStreetMap installés qui touchent le cadre, réunis avec le reste
+        const ccs = osmInstalled(inst).filter(cc => !box || boxHit(OSM[cc][1], box)); if (!ccs.length) return {R: base, missing};
+        const packs = ccs.map(osmPack); if (packs.some(p => p === undefined)) return {wait: true};
+        const ok = packs.filter(Boolean); if (!ok.length) return {R: base, missing};
+        const keep = base !== ESQUISSE ? base : (box && LD.kit.inFrance(box) ? base : null); // l'esquisse seulement si l'on regarde la France
+        return {R: mix(keep, ok), missing};
     }
+    /** attendre ce qui se lit encore (les packs, les pays de la famille), puis la réponse */
+    async function settle(fn) { for (let i = 0; i < 6; i++) { const r = fn(); if (!r?.wait) return r; await Promise.all([...DATA.values()].map(v => v.promise).filter(Boolean)); } return fn(); }
 
     /* ═════════ Le dessin ═════════ */
-    const FR_BOX = [-5.2, 41.3, 9.6, 51.15], WORLD_BOX = [-180, -58, 180, 84];
+    const WORLD_BOX = [-180, -58, 180, 84];
     const BG = {nuit: {sea: '#0b1020', land: '#141b30', line: '#3a4668', ink: '#ffffff', mute: '#aab0c0', halo: '#0b1020'}, papier: {sea: '#e9e1cf', land: '#f6f0e1', line: '#c9bda0', ink: '#1d1d1f', mute: '#5b5546', halo: '#f6f0e1'}};
     const basinColor = (o, R, k) => {
         if (BASINS[k]) return o.basinCols === 'perso' ? color(o['c_' + k], BASINS[k][1]) : BASINS[k][1];
@@ -145,14 +211,17 @@
     const WIDTH = [.35, .6, 1, 1.7, 2.6];
     const boxOf = (o, fam) => {
         if (o.scale === 'monde') return WORLD_BOX;
+        if (o.scale === 'region' && o.pays === 'fr') return FR_BOX;
+        if (o.scale === 'region' && OSM[o.pays]) return LD.kit.padBox(OSM[o.pays][1], .03); // 🗺 un pays choisi
         if (o.scale === 'region' && fam.length) { const L = LD.kit.bboxOf(fam.map(p => [p.lon, p.lat])); if (L) return LD.kit.padBox(L, .25); }
         return FR_BOX;
     };
     /** un trait [lon, lat, …] projeté : coupé aux interruptions (projections surprenantes), sans saut d'un bord à l'autre */
     function lineD(pr, a, w) {
         if (pr.lineD) { const pts = []; for (let k = 0; k + 1 < a.length; k += 2) pts.push([a[k], a[k + 1]]); return pr.lineD(pts); }
-        let d = '', px = NaN, py = NaN;
+        let d = '', px = NaN, py = NaN; const last = a.length - 2;
         for (let k = 0; k + 1 < a.length; k += 2) { const [x, y] = pr.p(a[k], a[k + 1]); if (!Number.isFinite(x) || !Number.isFinite(y)) { px = NaN; continue; }
+            if (k && k < last && Number.isFinite(px) && Math.abs(x - px) < .5 && Math.abs(y - py) < .5) continue; // moins d'un demi-pixel : sauté (plus rapide, même dessin)
             d += (Number.isFinite(px) && Math.abs(x - px) < w / 2 ? 'L' : 'M') + r1(x) + ' ' + r1(y); px = x; py = y; }
         return d;
     }
@@ -166,23 +235,25 @@
 
     function fleuves(spec, W, fs) {
         const o = spec.o || {}, fam = famOf(spec), jobs = jobsOf(spec), scale = ['region', 'monde'].includes(o.scale) ? o.scale : 'fr';
-        const RV = riversOf(scale); if (RV.wait) return waitSvg(spec, W, i18n('Je lis les rivières…'));
-        const R = RV.R, box = boxOf({...o, scale}, fam), inFr = LD.kit.inFrance(box);
+        const box = boxOf({...o, scale}, fam), inFr = LD.kit.inFrance(box);
+        const RV = riversOf(scale, box); if (RV.wait) return waitSvg(spec, W, i18n('Je lis les rivières…'));
+        const R = RV.R;
         const bg = BG[o.riverBg] || (o.riverBg === 'fond' ? null : BG.nuit), th = bg || {ink: '#1d1d1f', mute: '#555555', halo: '#ffffffcc'};
         const o2 = {...o, map: scale === 'monde' || !inFr ? 'monde' : 'fr', frame: '', insets: false, ...(bg ? {sea: true, seaColor: bg.sea, zoneColor: bg.land, landColor: bg.land, borderColor: bg.line} : {})};
         const F = LD.kit.frame({...spec, o: o2}, W, box); if (F.wait) return F.wait;
         const {pr, w, h} = F, k = clamp(w / 640, .6, 2.4);
         // les rivières : les grandes (ou jusqu'aux ruisseaux), dans le cadre, regroupées par couleur et épaisseur (un tracé par groupe)
-        const minCls = o.detail === 'all' ? 1 : R.src === 'fr' ? (scale === 'region' ? 2 : 3) : R.src === 'monde' ? (scale === 'monde' ? 3 : 2) : 1;
-        const view = pr.view || box, groups = new Map(); let n = 0;
+        const view = pr.view || box, groups = new Map(), drawn = new Set(), minOf = minClsOf(o, scale, view); let n = 0;
         for (const row of R.rows) {
-            if (row[1] < minCls) continue; const b = boxOfRow(row); if (b[2] < view[0] || b[0] > view[2] || b[3] < view[1] || b[1] > view[3]) continue;
-            const col = o.colors === 'one' ? color(o.cOne, '#5ec8f0') : o.colors === 'size' ? SIZE_RAMP[row[1] - 1] : basinColor(o, R, row[0]);
-            const key = col + '|' + row[1]; let g = groups.get(key); if (!g) groups.set(key, g = {col, cls: row[1], d: ''});
-            row[3].forEach(a => { g.d += lineD(pr, a, w); }); if (++n >= 60000) break;
+            if (row[1] < minOf(row[5] || R.src)) continue; const b = boxOfRow(row); if (b[2] < view[0] || b[0] > view[2] || b[3] < view[1] || b[1] > view[3]) continue;
+            const col = o.colors === 'one' ? color(o.cOne, '#5ec8f0') : o.colors === 'size' ? SIZE_RAMP[row[1] - 1] : basinColor(o, R, row[0]), canal = row[4] === 'c';
+            const key = col + '|' + row[1] + (canal ? '|c' : ''); let g = groups.get(key); if (!g) groups.set(key, g = {col, cls: row[1], canal, d: ''});
+            drawn.add(row[0]); row[3].forEach(a => { g.d += lineD(pr, a, w); }); if (++n >= 60000) break;
         }
-        let svg = `<g data-c2-total="${fam.length}" data-fb-src="${esc(R.src)}" data-fb-rivers="${n}"></g>` + F.open + '<g class="fb-rivers" fill="none" stroke-linecap="round" stroke-linejoin="round">';
-        [...groups.values()].sort((a, b) => a.cls - b.cls).forEach(g => { if (g.d) svg += `<path d="${g.d}" stroke="${esc(g.col)}" stroke-width="${r2(WIDTH[g.cls - 1] * k * (R.src === 'esquisse' ? 1.6 : 1))}" stroke-opacity=".95"/>`; });
+        let svg = `<g data-c2-total="${fam.length}" data-fb-src="${esc(R.src)}" data-fb-rivers="${n}"${R.osm?.length ? ` data-fb-osm="${esc(R.osm.join(','))}"` : ''}></g>` + F.open + '<g class="fb-rivers" fill="none" stroke-linecap="round" stroke-linejoin="round">';
+        // le trait grossit avec la taille ; les canaux : en tirets
+        [...groups.values()].sort((a, b) => a.cls - b.cls).forEach(g => { const sw = WIDTH[g.cls - 1] * k * (R.src === 'esquisse' ? 1.6 : 1);
+            if (g.d) svg += `<path d="${g.d}" stroke="${esc(g.col)}" stroke-width="${r2(sw)}" stroke-opacity=".95"${g.canal ? ` stroke-dasharray="${r2(sw * 4)} ${r2(sw * 2)}"` : ''}/>`; });
         svg += '</g>';
         // les lieux de la famille, par-dessus (le rond grossit avec le nombre d'événements)
         if (o.showFam !== false && fam.length) {
@@ -195,7 +266,9 @@
         svg += F.close;
         if (R.src === 'esquisse') svg += T(6, h - 8, i18n('Aperçu dessiné à la main, à peu près.'), {size: clamp(fs * .7, 8, 12), fill: '#ffffff', halo: '#000000aa'});
         // la légende des bassins
-        let y = h + 10; const basinKeys = R.src === 'monde' ? Object.keys(R.basins).slice(0, 10) : Object.keys(BASINS).filter(b => R.basins[b]);
+        let y = h + 10; const basinKeys = R.src === 'monde' ? Object.keys(R.basins).slice(0, 10)
+            : R.parts ? [...drawn].filter(b => R.basins[b]).sort((a, b) => (BASINS[b] ? 1e9 : R.basins[b].km || 0) - (BASINS[a] ? 1e9 : R.basins[a].km || 0)).slice(0, 10)
+            : Object.keys(BASINS).filter(b => R.basins[b]);
         const leg = o.colors === 'one' ? [[color(o.cOne, '#5ec8f0'), i18n('Rivières')]] : o.colors === 'size' ? [[SIZE_RAMP[4], i18n('Grands fleuves')], [SIZE_RAMP[2], i18n('Rivières moyennes')], [SIZE_RAMP[0], i18n('Petits cours d’eau')]]
             : basinKeys.map(b => [basinColor(o, R, b), i18n(R.basins[b]?.name || BASINS[b]?.[0] || b) || i18n('Bassin sans nom')]);
         let lx = 0; const ls = clamp(fs * .82, 9, 13), panelInk = 'currentColor';
@@ -226,9 +299,18 @@
             y += fs * .6;
         }
         // les sources (les liens ↗ sont sous l'aperçu)
-        const src = SRC[R.src] || SRC.esquisse; svg += T(0, y + fs * .8, i18n(src.label) + (R.built ? ` (${R.built})` : '') + ' · ' + GC.attrOf(F.base, F.ctx), {size: clamp(fs * .65, 8, 11), fill: panelInk}); y += fs * 1.5;
+        // (l'attribution d'OpenStreetMap et la licence ODbL : écrites DANS le dessin, donc dans chaque export et dans l'atelier)
+        const srcTxt = srcsOf(R).map(x => i18n(x.label)).join(' · '); svg += T(0, y + fs * .8, srcTxt + (R.built ? ` (${R.built})` : '') + ' · ' + GC.attrOf(F.base, F.ctx), {size: clamp(fs * .65, 8, 11), fill: panelInk}); y += fs * 1.5;
         const desc = i18n('Fleuves et bassins : {n} cours d’eau, {f} lieux de la famille.', {n: fmt(n), f: fmt(fam.length)});
         return {h: Math.ceil(y), svg: `<g class="fb-map" data-fb-scale="${scale}" data-fb-bg="${esc(o.riverBg || 'nuit')}">${svg}</g>`, geo: F.geo, legend: [], desc};
+    }
+
+    /** les sources d'un jeu de rivières (plusieurs une fois réunies) */
+    const srcsOf = R => [...new Set((R?.parts || [R]).map(p => p?.src || 'esquisse'))].map(k => SRC[k] || SRC.esquisse);
+    /** la plus petite classe dessinée, selon la source et l'étendue montrée (OpenStreetMap : les ruisseaux seulement de près) */
+    function minClsOf(o, scale, view) {
+        const span = Math.max(Math.abs(view[2] - view[0]), Math.abs(view[3] - view[1]) * 1.4), zoom = span > 25 ? 4 : span > 10 ? 3 : span > 2.5 ? 2 : 1;
+        return src => (o.detail === 'all' ? 1 : src === 'fr' ? (scale === 'region' ? 2 : 3) : src === 'monde' ? (scale === 'monde' ? 3 : 2) : src === 'osm' ? zoom : 1);
     }
 
     /* ═════════ Avant de dessiner : les fonds de carte ; après : les sources ↗, 📦 Installer, 📐 l'atelier ═════════ */
@@ -236,8 +318,9 @@
         const s = JSON.parse(JSON.stringify(spec || {}));
         await Promise.all(['monde-110m', 'monde-50m', 'fr-departements'].map(id => GC.load(id).catch(() => {})));
         const scale = s.o?.scale === 'monde' ? 'monde' : s.o?.scale === 'region' ? 'region' : 'fr';
-        installedList(); await DATA.get('inst')?.promise;
-        const RV = riversOf(scale); if (RV.wait) { for (const k of ['pack:fr', 'pack:monde']) await DATA.get(k)?.promise; }
+        if (scale === 'region') famCountries();
+        await settle(() => riversOf(scale, boxOf({...(s.o || {}), scale}, famOf(s))));
+        await DATA.get('famcc')?.promise;
         return s;
     }
     function layoutButton(prev, api) {
@@ -248,22 +331,50 @@
             if (!go) { A()?.toast?.(i18n('L’atelier de mise en page n’est pas disponible ici.'), 'error'); return; } go(svg, api.spec()).catch(e => A()?.toast?.(e?.message || String(e), 'error')); });
         exp.before(b);
     }
+    const link = (l, u) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(i18n(l))} ↗</a>` : esc(i18n(l)));
+    /** les pays de la famille, du plus fréquent au moins fréquent : le serveur (base locale) d'abord, puis les lieux de la carte (cadres des pays) */
+    function famCcOf(spec) {
+        const out = [], add = cc => { cc = OSM_ALIAS[cc] || cc; if ((OSM[cc] || cc === 'fr') && !out.includes(cc)) out.push(cc); };
+        (DATA.get('famcc')?.data || []).forEach(add);
+        // (sans le serveur : le plus petit cadre de pays qui contient le lieu — approché, la France n'y est pas)
+        const n = new Map(); famOf(spec).forEach(p => {
+            const hit = Object.keys(OSM).filter(cc => inBox(OSM[cc][1], p.lon, p.lat)).sort((a, b) => { const A_ = OSM[a][1], B_ = OSM[b][1]; return (A_[2] - A_[0]) * (A_[3] - A_[1]) - (B_[2] - B_[0]) * (B_[3] - B_[1]); })[0];
+            if (hit) n.set(hit, (n.get(hit) || 0) + p.b + p.m + p.d + 1); });
+        [...n.entries()].sort((a, b) => b[1] - a[1]).forEach(([cc]) => add(cc));
+        return out;
+    }
+    /** 🗺 les rivières de chaque pays (OpenStreetMap) : les pays de la famille d'abord, avec « 📦 Installer (≈ N Mo) » ; les autres repliés */
+    function osmOfferHtml(spec) {
+        const GP = ext.grandsPacks; if (kiosk() || !GP?.offerHtml) return '';
+        const inst = DATA.get('inst')?.data || [], fam = famCcOf(spec).filter(cc => OSM[cc]), name = cc => i18n(OSM[cc][0]);
+        const item = (cc, pc) => `<li data-fb-osm-cc="${cc}"><b>${esc(name(cc))}</b> ${inst.includes(OSM_ID(cc)) ? `<span class="ui-badge">✓ ${esc(i18n('installé'))}</span>` : GP.offerHtml([OSM_ID(cc)])}${pc ? pcLine('toutes les rivières du pays', 'fichier plus gros') : ''}</li>`;
+        const rest = Object.keys(OSM).filter(cc => !fam.includes(cc)).sort((a, b) => name(a).localeCompare(name(b), 'fr'));
+        return `<div class="fb-offer fb-osm" data-fb-osm-offer><b>🗺 ${esc(i18n('Les rivières de chaque pays (OpenStreetMap)'))}</b>`
+            + (famCcOf(spec).includes('fr') ? `<p class="muted"><small>${esc(i18n('La France garde la BD TOPAGE (plus précise).'))}</small></p>` : '')
+            + (fam.length ? `<p class="muted">${esc(i18n('Les pays de ta famille d’abord :'))}</p><ul class="fb-osm-list">${fam.map(cc => item(cc, true)).join('')}</ul>` : '')
+            + `<details class="fb-osm-more"><summary>🌍 ${esc(i18n('Autres pays ({n}) ▸', {n: rest.length}))}</summary>${pcLine('toutes les rivières du pays', 'fichier plus gros')}<ul class="fb-osm-list">${rest.map(cc => item(cc, false)).join('')}</ul></details>`
+            + `<p class="muted"><small>${link('© les contributeurs d’OpenStreetMap', SRC.osm.url)} · ${link('ODbL 1.0', SRC.osm.lic)} — ${esc(i18n('base dérivée, publiée sous la même licence ; plusieurs pays installés se dessinent ensemble.'))}</small></p></div>`;
+    }
     function noteHtml(spec) {
-        const o = spec.o || {}, scale = o.scale === 'monde' ? 'monde' : 'fr', RV = riversOf(o.scale || 'fr'), R = RV.R, src = SRC[R?.src] || SRC.esquisse;
-        const link = (l, u) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(i18n(l))} ↗</a>` : esc(i18n(l)));
+        const o = spec.o || {}, scale = o.scale === 'monde' ? 'monde' : o.scale === 'region' ? 'region' : 'fr', RV = riversOf(scale, boxOf({...o, scale}, famOf(spec))), R = RV.R;
+        const parts = R?.parts || (R ? [R] : []), srcs = srcsOf(R);
         const offer = !kiosk() && RV.missing?.length && ext.grandsPacks?.offerHtml ? ext.grandsPacks.offerHtml(RV.missing.filter(id => scale === 'monde' ? id === PACK.monde : true).slice(0, 1)) : '';
-        return `<p class="fb-src">${link(src.label, src.url)}${R?.licence && R.src !== 'esquisse' ? ` · ${esc(R.licence)}` : ''}${!R || R.src === 'esquisse' ? ` · ${esc(i18n('Les vraies données :'))} ${link('BD TOPAGE® (IGN, OFB), Sandre — Licence Ouverte 2.0', SRC.fr.url)} · ${link('Natural Earth — domaine public', SRC.monde.url)}` : ''}</p>`
-            + (offer ? `<p class="fb-offer"><b>${esc(i18n(scale === 'monde' ? 'Les grands fleuves du monde (Natural Earth)' : 'Les vraies rivières de France (BD TOPAGE, six bassins)'))}</b> — ${esc(i18n(R?.src === 'esquisse' ? 'en attendant, une esquisse à la main.' : 'en attendant, les grands fleuves de Natural Earth.'))} ${offer}</p>` : '');
+        const lic = parts.map(p => p.src !== 'esquisse' && p.licence ? p.licence : '').filter(Boolean), osm = parts.some(p => p.src === 'osm');
+        return `<p class="fb-src">${srcs.map(x => link(x.label, x.url)).join(' · ')}${lic.length ? ` · ${esc([...new Set(lic)].join(' ; '))}` : ''}${osm ? ` · ${link('ODbL 1.0', SRC.osm.lic)}` : ''}${!R || R.src === 'esquisse' ? ` · ${esc(i18n('Les vraies données :'))} ${link('BD TOPAGE® (IGN, OFB), Sandre — Licence Ouverte 2.0', SRC.fr.url)} · ${link('Natural Earth — domaine public', SRC.monde.url)} · ${link('© les contributeurs d’OpenStreetMap', SRC.osm.url)}` : ''}</p>`
+            + (offer ? `<p class="fb-offer"><b>${esc(i18n(scale === 'monde' ? 'Les grands fleuves du monde (Natural Earth)' : 'Les vraies rivières de France (BD TOPAGE, six bassins)'))}</b> — ${esc(i18n(R?.src === 'esquisse' ? 'en attendant, une esquisse à la main.' : 'en attendant, les grands fleuves de Natural Earth.'))} ${offer}</p>` : '')
+            + (scale === 'region' ? osmOfferHtml(spec) : '');
     }
     function afterDraw(prev, api) {
         P2.H.afterDraw(prev, api);
         try { if (api?.spec?.()?.kind !== KIND) return; layoutButton(prev, api);
-            const host = prev?.parentElement; if (host) { host.querySelector(':scope > [data-fb-note]')?.remove(); const d = document.createElement('div'); d.className = 'fb-note'; d.dataset.fbNote = '1'; d.innerHTML = noteHtml(api.spec()); prev.after(d); }
+            const host = prev?.parentElement; if (host) { host.querySelector(':scope > [data-fb-note]')?.remove(); const d = document.createElement('div'); d.className = 'fb-note'; d.dataset.fbNote = '1'; d.innerHTML = noteHtml(api.spec()); prev.after(d);
+                // 🗺 les pays de la famille pas encore lus (base locale) : la note est refaite dès qu'ils le sont
+                if (api.spec().o?.scale === 'region' && !kiosk() && !('data' in (DATA.get('famcc') || {}))) { famCountries(); DATA.get('famcc')?.promise?.then(() => { if (d.isConnected) d.innerHTML = noteHtml(api.spec()); }); } }
         } catch (_) {}
         if (kiosk()) return; // 💾 les derniers choix d'allure, pour les prochaines cartes
         try { const o = api.spec().o || {}, keep = {}; STYLE_KEYS.forEach(k => { if (o[k] !== undefined && o[k] !== '') keep[k] = o[k]; }); localStorage.setItem(LS_KEY, JSON.stringify(keep)); } catch (_) {}
     }
-    const STYLE_KEYS = ['colors', 'cOne', 'detail', 'basinCols', 'riverBg', 'scale', 'showFam', 'famColor', 'showPanel', 'showJobs', ...Object.keys(BASINS).map(k => 'c_' + k)];
+    const STYLE_KEYS = ['colors', 'cOne', 'detail', 'basinCols', 'riverBg', 'scale', 'pays', 'showFam', 'famColor', 'showPanel', 'showJobs', ...Object.keys(BASINS).map(k => 'c_' + k)];
     const saved = () => { try { const v = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } };
 
     /* ═════════ « Depuis l'app » : les lieux de la famille et les métiers de l'eau (jamais un vivant ni une fiche confidentielle) ═════════ */
@@ -324,8 +435,10 @@
             ...Object.entries(BASINS).map(([k, [n, c]]) => C('c_' + k, n, 'color', {def: c, when: s => !s.o?.colors && s.o?.basinCols === 'perso'})),
             C('riverBg', 'Fond', 'select', {choices: [['', 'Nuit'], ['papier', 'Papier'], ['fond', 'Fond de carte au choix (⚙️ Personnaliser → 🗺 Fond)']]}),
             PC('riverBg', {'': ['les couleurs des rivières brillent', 'gourmand en encre à l’impression'], papier: ['doux, se prête à l’impression', 'les rivières claires ressortent moins'], fond: ['le fond que tu as choisi pour tes cartes', 'les rivières claires peuvent se perdre sur un fond clair']}),
-            C('scale', 'Échelle', 'select', {choices: [['', 'France'], ['region', 'Ma région (autour des lieux de la famille)'], ['monde', 'Monde (grands bassins)']]}),
+            C('scale', 'Échelle', 'select', {choices: [['', 'France'], ['region', 'Ma région / un pays'], ['monde', 'Monde (grands bassins)']]}),
             PC('scale', {'': ['les six grands bassins', 'la famille partie au loin n’y est pas'], region: ['les rivières du coin, jusqu’aux affluents', 'les bassins voisins coupés au bord'], monde: ['les grands bassins de la Terre', 'seulement les grands fleuves']}),
+            // 🗺 un pays (ses rivières OpenStreetMap une fois installées ; la France : BD TOPAGE)
+            C('pays', 'Pays', 'select', {choices: [['', 'Autour des lieux de la famille'], ['fr', 'France'], ...Object.entries(OSM).sort((a, b) => a[1][0].localeCompare(b[1][0], 'fr')).map(([cc, [nm]]) => [cc, nm])], when: s => s.o?.scale === 'region'}),
             C('famColor', 'Couleur des lieux de la famille', 'color', {def: '#ffffff', when: s => s.o?.showFam !== false}),
             C('labelsN', 'Noms de lieux écrits', 'range', {min: 0, max: 30, step: 1, def: 8, when: s => s.o?.showFam !== false}),
             C('showPanel', '👪 Ma famille par bassin', 'check', {def: true}), C('showJobs', '🚣 Les métiers de l’eau', 'check', {def: true}),
@@ -338,23 +451,24 @@
 
     /* ═════════ 🗺 Carte libre : le calque « 🌊 Fleuves et bassins » (lignes colorées par bassin, épaisseur selon la taille) ═════════ */
     const SOURCE_KEY = 'fleuves_bassins';
-    async function readyRivers(scope) {
-        installedList(); await DATA.get('inst')?.promise;
-        let RV = riversOf(scope); if (RV.wait) { for (const k of ['pack:fr', 'pack:monde']) await DATA.get(k)?.promise; RV = riversOf(scope); }
-        return RV.R || ESQUISSE;
+    /** les rivières du cadre : la France (BD TOPAGE), sinon Natural Earth, et les pays OpenStreetMap installés qui touchent le cadre */
+    async function readyRivers(scope, box = null) {
+        const RV = await settle(() => riversOf(scope === 'monde' ? 'monde' : 'region', box));
+        return RV?.R || ESQUISSE;
     }
     const clSource = {label: '🌊 Fleuves et bassins', group: 'Fonds de carte', kind: 'lines', bbox: false, needsNet: false,
-        attribution: 'BD TOPAGE® (IGN, OFB), Sandre ; Natural Earth', licence: 'Licence Ouverte 2.0 ; domaine public', url: 'https://www.sandre.eaufrance.fr/',
-        help: 'Les rivières colorées par grand bassin ; la vraie carte une fois la BD TOPAGE installée (📦).',
+        attribution: 'BD TOPAGE® (IGN, OFB), Sandre ; Natural Earth ; © les contributeurs d’OpenStreetMap', licence: 'Licence Ouverte 2.0 ; domaine public ; ODbL 1.0', url: 'https://www.sandre.eaufrance.fr/',
+        help: 'Les rivières colorées par grand bassin ; la vraie carte une fois la BD TOPAGE installée (📦), et ailleurs les rivières OpenStreetMap de chaque pays installé.',
         load: async ctx => {
-            const p = ctx?.params || {}, b = ctx?.bbox || ctx?.spec?.view?.bbox || FR_BOX, scope = p.scope === 'monde' || !LD.kit.inFrance(b) ? 'monde' : 'fr', R = await readyRivers(scope);
-            const minCls = p.detail === 'all' ? 1 : R.src === 'esquisse' ? 1 : 2, feats = [];
-            for (const row of R.rows) { if (row[1] < minCls) continue; const rb = boxOfRow(row); if (rb[2] < b[0] || rb[0] > b[2] || rb[3] < b[1] || rb[1] > b[3]) continue;
+            const p = ctx?.params || {}, b = ctx?.bbox || ctx?.spec?.view?.bbox || FR_BOX, scope = p.scope === 'monde' ? 'monde' : 'region', R = await readyRivers(scope, b);
+            const span = Math.max(Math.abs(b[2] - b[0]), Math.abs(b[3] - b[1]) * 1.4), zoom = span > 25 ? 4 : span > 10 ? 3 : span > 2.5 ? 2 : 1; // OpenStreetMap : les ruisseaux seulement de près
+            const minOf = src => (p.detail === 'all' || src === 'esquisse' ? 1 : src === 'osm' ? zoom : 2), feats = [];
+            for (const row of R.rows) { if (row[1] < minOf(row[5] || R.src)) continue; const rb = boxOfRow(row); if (rb[2] < b[0] || rb[0] > b[2] || rb[3] < b[1] || rb[1] > b[3]) continue;
                 const lines = row[3].map(a => { const c = []; for (let k = 0; k + 1 < a.length; k += 2) c.push([a[k], a[k + 1]]); return c; }).filter(c => c.length >= 2); if (!lines.length) continue;
                 feats.push({type: 'Feature', geometry: lines.length === 1 ? {type: 'LineString', coordinates: lines[0]} : {type: 'MultiLineString', coordinates: lines},
                     properties: {name: row[2], basin: row[0], basinName: R.basins[row[0]]?.name || BASINS[row[0]]?.[0] || '', rank: row[1] >= 4 ? 3 : row[1] >= 3 ? 2 : 1, color: basinColor({}, R, row[0])}}); if (feats.length >= 40000) break; }
-            const src = SRC[R.src] || SRC.esquisse;
-            return {type: 'FeatureCollection', features: feats, attribution: i18n(src.label), licence: R.licence || '', url: src.url || '',
+            const srcs = srcsOf(R), osm = srcs.includes(SRC.osm);
+            return {type: 'FeatureCollection', features: feats, attribution: srcs.map(x => i18n(x.label)).join(' · '), licence: R.licence || '', url: (osm ? SRC.osm.url : srcs[0]?.url) || '',
                 ...(R.src === 'esquisse' ? {notice: {kind: 'offline', text: i18n('Esquisse à la main : installe la BD TOPAGE (Diagrammes → 🌊 Fleuves et bassins → 📦 Installer) pour les vraies rivières.')}} : {})};
         }};
     const clStyler = (L, feats) => {
@@ -371,10 +485,12 @@
     if (!registerCl() && typeof document !== 'undefined') { document.addEventListener('lcnda:carte-libre-ready', registerCl); root.addEventListener?.('load', registerCl); setTimeout(registerCl, 300); }
 
     if (typeof document !== 'undefined') {
-        const css = `.fb-note{margin:6px 0 0;overflow-wrap:anywhere}.fb-note .fb-src{font-size:.85em;margin:0 0 4px}.fb-note .fb-offer{border:2px solid var(--ink,#111);border-radius:0;padding:6px 8px;background:var(--white,#fff);box-shadow:3px 3px 0 var(--blue,#2b59c3);max-width:100%;margin:6px 0}
+        const css = `.fb-note{margin:6px 0 0;overflow-wrap:anywhere}.fb-note .fb-src{font-size:.85em;margin:0 0 4px}.fb-note .fb-offer{border:2px solid var(--ink,#111);border-radius:0;padding:6px 8px;background:var(--white,#fff);box-shadow:3px 3px 0 var(--blue,#2b59c3);max-width:100%;margin:6px 0;box-sizing:border-box}
+.fb-osm-list{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:4px}.fb-osm-list li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}.fb-osm-list li .fb-pc{flex-basis:100%}
+.fb-osm-more>summary{cursor:pointer;font-weight:700;margin:4px 0}.fb-osm-more .fb-osm-list{max-height:16em;overflow:auto}
 [data-theme="dark"] .fb-note .fb-offer{background:var(--card-bg,#1c1f24)}.fb-pc{display:block}`;
         const put = () => { if (document.getElementById('fb-css') || !document.head) return; const st = document.createElement('style'); st.id = 'fb-css'; st.textContent = css; document.head.appendChild(st); };
         if (document.head) put(); else document.addEventListener?.('DOMContentLoaded', put);
     }
-    ext.diagramFleuves = {core, sample, ESQUISSE, BASINS, riversOf, normPack, fleuves, KIND, SOURCE_KEY, clSource, PACK};
+    ext.diagramFleuves = {core, sample, ESQUISSE, BASINS, riversOf, normPack, fleuves, KIND, SOURCE_KEY, clSource, PACK, OSM, OSM_ID, famCcOf, osmOfferHtml, mix, minClsOf};
 })();

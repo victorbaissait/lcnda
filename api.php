@@ -1494,6 +1494,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-avatar-shapes', // formes des avatars (app-apparence.js)
         'genealogie-person-header', // en-tête des fiches (app-apparence.js)
         'genealogie-topbar-buttons', // boutons en haut à droite : ordre et boutons cachés (app-apparence.js)
+        'genealogie-topbar-infos', // 🕘 infos de la barre du haut : heure, date, nombres, place, plein écran (app-barre-infos.js ; revérifié par topbar_infos_clean_value)
         'genealogie-notes-rapides', 'genealogie-side-sections', 'genealogie-map-sections', 'genealogie-map-opt-order', 'genealogie-map-opt-hidden', 'genealogie-map-custom-options', 'genealogie-fiche-blocs-portee', // clés déjà dans SITE_DEFAULT_KEYS (app.js) mais oubliées ici : elles étaient jetées sans rien dire
         'genealogie-hypo-pour', // 🤔 « Montrée aussi dans » / « Voir aussi » : compter aussi les tableaux « 👍 pour / 👎 contre » ('0' : non ; app-liens-outils.js)
         'genealogie-liens-style', // 🔗 Style des liens (app-liens-style-core.js ; tout est revérifié au chargement : couleurs, nombres, clés connues)
@@ -1538,6 +1539,7 @@ function site_default_value_clean(string $key, string $value): ?string
         foreach (['bg', 'box', 'line'] as $k) { $v = is_array($c) ? ($c[$k] ?? null) : null; if (!is_string($v) || !preg_match('/^#[0-9a-fA-F]{6}$/D', $v)) return null; $out[$k] = strtolower($v); }
         return json_encode($out) ?: null;
     }
+    if ($key === 'genealogie-topbar-infos') { return topbar_infos_clean_value($value); } // 🕘 infos de la barre du haut : seulement les clés et valeurs connues (lib/settings.php)
     if ($key === 'genealogie-fonds-perso') { return fonds_perso_clean_value($value); } // 🧩 ✏️ Mes fonds : chaque SVG repassé par la liste blanche (lib/fonds_perso.php)
     if ($key === 'genealogie-fonds-onglets') { return fonds_onglets_clean_value($value); } // 📑 Fonds par onglet (lib/fonds_perso.php)
     if ($key === 'genealogie-cadres-traits') { // ✏️ Mes traits : chaque SVG repassé par la liste blanche (lib/cadres.php)

@@ -209,6 +209,11 @@
 
     /* ═════════════ 📜 crédits et licences (15) ═════════════ */
     const BASEMAPS = [['Natural Earth', 'domaine public', 'https://www.naturalearthdata.com/'], ['IGN Admin Express', 'Licence Ouverte 2.0', 'https://geoservices.ign.fr/adminexpress'], ['OpenStreetMap', 'ODbL · © les contributeurs', 'https://www.openstreetmap.org/copyright'], ['Eurostat GISCO (NUTS)', '© EuroGeographics', 'https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units'], ['U.S. Census Bureau (comtés)', 'domaine public', 'https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html']];
+    /* 🌊 Fleuves et bassins (heritage-diagram-fleuves.js ; packs à installer, scripts/fleuves-bassins/LICENCES.txt) : les rivières d'OpenStreetMap
+     *  par pays sont des bases dérivées, publiées sous ODbL 1.0 comme leur source */
+    const RIVERS = [['BD TOPAGE® (IGN, OFB), Sandre — rivières de France', 'Licence Ouverte 2.0', 'https://www.sandre.eaufrance.fr/'],
+        ['Natural Earth — grands fleuves du monde', 'domaine public', 'https://www.naturalearthdata.com/about/terms-of-use/'],
+        ['© les contributeurs d’OpenStreetMap — rivières de chaque pays (extraits Geofabrik)', 'ODbL 1.0 · base dérivée, publiée sous ODbL 1.0', 'https://www.openstreetmap.org/copyright']];
     async function creditsData() {
         let st = null; try { st = await M().status?.(); } catch (_) {}
         const packs = st?.packs || [], byTheme = new Map();
@@ -238,7 +243,8 @@
             <div class="data-table-wrap"><table class="data-table dp-cred" data-dp-credt><thead><tr><th>${esc(T('Source'))}</th><th>${esc(T('Licence'))}</th><th class="dp-hs">${esc(T('Données du'))}</th></tr></thead><tbody>
             ${tl.map(t => `<tr class="dp-thm"><td colspan="3">${esc(t.icon)} ${esc(T(t.label))}</td></tr>${[...c.byTheme.get(t.id).values()].map(row).join('')}`).join('')}
             ${c.fam.length ? `<tr class="dp-thm"><td colspan="3">⤓ ${esc(T('Packs à télécharger'))}</td></tr>${[...new Map(c.fam.map(x => [x.source, x])).values()].map(row).join('')}` : ''}
-            <tr class="dp-thm"><td colspan="3">🗺 ${esc(T('Fond des cartes'))}</td></tr>${BASEMAPS.map(([s, l, u]) => row({source: s, licence: T(l), url: u, shipped: true})).join('')}</tbody></table></div>
+            <tr class="dp-thm"><td colspan="3">🗺 ${esc(T('Fond des cartes'))}</td></tr>${BASEMAPS.map(([s, l, u]) => row({source: s, licence: T(l), url: u, shipped: true})).join('')}
+            <tr class="dp-thm" data-dp-cred-fleuves><td colspan="3">🌊 ${esc(T('Fleuves et bassins'))}</td></tr>${RIVERS.map(([s, l, u]) => row({source: T(s), licence: T(l), url: u, shipped: true})).join('')}</tbody></table></div>
             <details class="dp-packs"><summary>${esc(T('Les {n} packs livrés et installés, avec leur version', {n: nf(c.packs.length)}))}</summary><ul>${c.packs.map(p => `<li><b>${esc(p.id)}</b> · ${esc(fmtDate(p.version))}${p.state === 'updated' ? ` (${esc(T('mis à jour'))})` : ''}${p.licence ? ` · ${esc(p.licence)}` : ''}${p.source ? ` · <small class="muted">${esc(String(p.source).slice(0, 160))}</small>` : ''}</li>`).join('')}</ul></details>
             ${files.length ? `<details class="dp-licfiles" data-dp-licfiles><summary>📄 ${esc(T('Les {n} fichiers de licence livrés avec l’app', {n: nf(files.length)}))}</summary>${files.map(f => `<details class="dp-licf"><summary><b>${esc(f.title || f.file)}</b> <small class="muted">${esc(f.file)}</small></summary><pre class="dp-lictxt" data-i18n-off lang="fr">${esc(f.text)}</pre></details>`).join('')}</details>` : ''}
             <div class="dp-row"><button type="button" class="button small secondary" data-dp-credx>⤓ ${esc(T('Exporter les crédits'))}</button></div>`;

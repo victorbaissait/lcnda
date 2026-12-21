@@ -4,6 +4,9 @@
   python3 scripts/fleuves-bassins/build.py fr    --sortie gp-sortie/tl-fleuves_fr.json.gz    [--bbox o,s,e,n] [--min-km 2]
   python3 scripts/fleuves-bassins/build.py monde --sortie gp-sortie/tl-fleuves_monde.json.gz [--cache dossier]
 
+  python3 scripts/fleuves-bassins/build.py osm be --opl be.opl --sortie gp-sortie/tl-fleuves_osm_be.json.gz   (OpenStreetMap, un pays :
+         osm.py, avec osm-extraits et osm-telecharger ; ODbL 1.0)
+
 Lancé par .github/workflows/fleuves-bassins.yml (jamais depuis l'app) ; l'app les lit dans heritage-diagram-fleuves.js.
 
   · fr : BD TOPAGE® (IGN, OFB), diffusée par le Sandre (service WFS services.sandre.eaufrance.fr/geo/topage, couches
@@ -284,6 +287,33 @@ def build_monde(out, cache=None):
 
 
 def main():
+    # 🗺 OpenStreetMap, un pack par pays (ODbL 1.0) : scripts/fleuves-bassins/osm.py (le détail y est écrit)
+    if len(sys.argv) > 1 and sys.argv[1] in ('osm', 'osm-extraits', 'osm-telecharger'):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import osm as O
+        ap = argparse.ArgumentParser()
+        ap.add_argument('quoi')
+        ap.add_argument('pays')
+        ap.add_argument('dest', nargs='?', default='')
+        ap.add_argument('--index', default='')
+        ap.add_argument('--opl', action='append', default=[])
+        ap.add_argument('--sortie', default='')
+        ap.add_argument('--ruisseaux', choices=['auto', 'oui', 'non'], default='auto')
+        ap.add_argument('--max-mo', type=float, default=50.0)
+        ap.add_argument('--monde', default='')
+        ap.add_argument('--osm-date', default='')
+        ap.add_argument('--extraits', default='')
+        a = ap.parse_args()
+        if a.quoi == 'osm-extraits':
+            idx = json.load(open(a.index, encoding='utf-8')) if a.index and os.path.exists(a.index) else None
+            print('\n'.join(O.extracts_for(a.pays, idx)))
+        elif a.quoi == 'osm-telecharger':
+            O.download(a.pays, a.dest)  # ici « pays » est le chemin de l'extrait (europe/belgium)
+        else:
+            if not a.opl or not a.sortie:
+                ap.error('osm : --opl et --sortie sont demandés')
+            O.build_osm(a.pays, a.opl, a.sortie, a.ruisseaux, a.max_mo, a.monde, a.osm_date, [x for x in a.extraits.split(',') if x])
+        return
     ap = argparse.ArgumentParser()
     ap.add_argument('quoi', choices=['fr', 'monde'])
     ap.add_argument('--sortie', required=True)

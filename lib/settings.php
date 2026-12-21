@@ -34,6 +34,7 @@ function save_app_settings(PDO $pdo, array $data): never
         if (!app_setting_key_allowed($key) || !is_string($value) || strlen($value) > 2 * 1024 * 1024) { continue; }
         if ($key === 'genealogie-fonds-perso' && function_exists('fonds_perso_clean_value')) { $value = fonds_perso_clean_value($value) ?? '[]'; } // 🧩 ✏️ Mes fonds : SVG assaini (lib/fonds_perso.php)
         if ($key === 'genealogie-fonds-onglets' && function_exists('fonds_onglets_clean_value')) { $value = fonds_onglets_clean_value($value) ?? '{}'; } // 📑 Fonds par onglet (lib/fonds_perso.php)
+        if ($key === 'genealogie-topbar-infos') { $value = topbar_infos_clean_value($value) ?? '{}'; } // 🕘 infos de la barre du haut : seulement les clés et valeurs connues
         $upsert->execute([$key, $value]);
         $saved++;
     }
@@ -42,6 +43,33 @@ function save_app_settings(PDO $pdo, array $data): never
     }
     $pdo->commit();
     json_response(['ok' => true, 'saved' => $saved]);
+}
+
+/**
+ * 🕘 Les infos de la barre du haut (« genealogie-topbar-infos », assets/js/app-barre-infos.js) : seulement les clés connues,
+ * chacune avec une valeur permise (même règle que clean() du fichier JS) ; le reste est jeté. null : ce n’est pas un objet JSON.
+ */
+function topbar_infos_clean_value(string $value): ?string
+{
+    $d = json_decode($value, true);
+    if (!is_array($d) || ($d !== [] && array_is_list($d))) { return null; }
+    $items = ['pers', 'anim', 'heure', 'date', 'gen', 'jour'];
+    $enum = ['lay' => ['each', 'two', 'one'], 'h' => ['24', '12'], 'dfmt' => ['short', 'long', 'num', 'nd'], 'size' => ['', 'small', 'big'],
+        'place' => ['end', 'start', 'title', 'list'], 'fs' => ['keep', 'time', 'hide'], 'corner' => ['tr', 'tl', 'br', 'bl'], 'click' => ['none', 'clocks', 'agenda']];
+    $out = [];
+    foreach (['on', 'order'] as $k) {
+        if (isset($d[$k]) && is_array($d[$k])) {
+            $out[$k] = array_values(array_unique(array_filter($d[$k], static fn($x): bool => is_string($x) && in_array($x, $items, true))));
+        }
+    }
+    foreach ($enum as $k => $ok) {
+        if (isset($d[$k]) && (is_string($d[$k]) || is_int($d[$k])) && in_array((string) $d[$k], $ok, true)) { $out[$k] = (string) $d[$k]; }
+    }
+    foreach (['sec', 'dot', 'box'] as $k) {
+        if (isset($d[$k]) && is_bool($d[$k])) { $out[$k] = $d[$k]; }
+    }
+    if (isset($d['color']) && is_string($d['color']) && preg_match('/^(#[0-9a-fA-F]{6})?$/D', $d['color'])) { $out['color'] = strtolower($d['color']); }
+    return json_encode($out ?: new stdClass(), JSON_UNESCAPED_SLASHES) ?: null;
 }
 
 /** Pour index.php : les réglages de la base, injectés dans la page avant le démarrage de l'interface. */

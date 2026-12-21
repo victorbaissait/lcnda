@@ -20,6 +20,7 @@ declare(strict_types=1);
  *   choisie est gardée dans le .meta (« taille »: petit | grand) et rendue par gp_status. Changer de taille = réinstaller (↶ possible).
  *
  * GET  gp_status | gp_dl_info | gp_dl_resume&id= | gp_owc_info | gp_owc_where&lon=&lat= | gp_owc_family (🏘 fond hors ligne, pays de la famille)
+ *      | gp_fleuves_family (🌊 les pays de la famille pour les rivières OpenStreetMap : sans vivants ni fiches confidentielles)
  * POST gp_dl_start {id} | gp_dl_step {id} | gp_dl_cancel {id} | gp_dl_finish {id} | gp_pack_undo {id} | gp_pack_remove {id} | gp_pack_restore {id}
  */
 
@@ -260,6 +261,33 @@ function gp_status(): array
     return ['packs' => (object) $packs, 'removed' => $removed];
 }
 
+/**
+ * 🌊 GET gp_fleuves_family → {countries: [{cc, n}]} : les pays des lieux de la famille (naissances, mariages, décès, résidences), du plus
+ * fréquent au moins fréquent — pour proposer d'abord les rivières de ces pays (heritage-diagram-fleuves.js, packs tl-fleuves_osm_<pays>).
+ * Calculé ici, sur la base locale, jamais envoyé ailleurs ; jamais un vivant ni une fiche confidentielle (cp5_events → cp_hidden) ;
+ * rien en mode consultation (les invités n'installent rien).
+ */
+function gp_fleuves_family(PDO $pdo): array
+{
+    if (gp_kiosk()) { return ['countries' => []]; }
+    require_once __DIR__ . '/cartes_plus7.php';
+    require_once __DIR__ . '/offline_world_communes.php';
+    $n = [];
+    foreach (cp5_events($pdo, cp2_tags('births,marriages,deaths,residences')) as $e) { $n[(int) $e[1]] = ($n[(int) $e[1]] ?? 0) + 1; }
+    $count = [];
+    foreach (array_chunk(array_keys($n), 500) as $chunk) {
+        foreach ($pdo->query('SELECT id, latitude AS lat, longitude AS lon, country FROM places WHERE id IN (' . implode(',', array_map('intval', $chunk)) . ')') as $r) {
+            $cc = '';
+            if (is_numeric($r['lat']) && is_numeric($r['lon']) && ((float) $r['lat'] != 0.0 || (float) $r['lon'] != 0.0)) { $cc = owc_country_at((float) $r['lon'], (float) $r['lat']); }
+            if ($cc === '') { $cc = owc_country_of_name((string) $r['country']); }
+            if ($cc !== '') { $cc = strtolower($cc); $count[$cc] = ($count[$cc] ?? 0) + $n[(int) $r['id']]; }
+        }
+    }
+    arsort($count);
+    $out = []; foreach ($count as $cc => $k) { $out[] = ['cc' => (string) $cc, 'n' => $k]; }
+    return ['countries' => $out];
+}
+
 /** la route (api.php) : lecture et téléchargement, rien n'est écrit dans la généalogie */
 function gp_dispatch(string $action, bool $isWrite, array $payload): never
 {
@@ -274,6 +302,7 @@ function gp_dispatch(string $action, bool $isWrite, array $payload): never
                 'gp_owc_where' => (static function () { require_once __DIR__ . '/offline_world_communes.php'; $lon = (float) ($_GET['lon'] ?? 0); $lat = (float) ($_GET['lat'] ?? 0);
                     return ['cc' => is_finite($lon) && is_finite($lat) && abs($lat) <= 90 && abs($lon) <= 180 ? owc_country_at($lon, $lat) : '']; })(),
                 'gp_owc_family' => (static function () { require_once __DIR__ . '/offline_world_communes.php'; return owc_family(db()); })(),
+                'gp_fleuves_family' => gp_fleuves_family(db()), // 🌊 les pays de la famille, pour proposer d'abord leurs rivières (OpenStreetMap)
                 default => throw new RuntimeException('Action inconnue.'),
             });
         }

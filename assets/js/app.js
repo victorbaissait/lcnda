@@ -482,6 +482,7 @@
         'genealogie-fonds-onglets', // 📑 Fonds par onglet : le fond à part d’un onglet, la Carte aussi (app-fond.js)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js)
         'genealogie-design-custom-presets','genealogie-avatar-shapes','genealogie-person-header','genealogie-topbar-buttons', // ✎ Mes thèmes (qu’un design peut choisir), formes des avatars, en-tête des fiches
+        'genealogie-topbar-infos', // 🕘 Infos de la barre du haut : heure, date, nombres, place, plein écran (app-barre-infos.js)
         'genealogie-hypo-pour', // 🤔 « Montrée aussi dans » / « Voir aussi » : compter aussi les tableaux « 👍 pour / 👎 contre » ('0' : non ; app-liens-outils.js)
         'genealogie-liens-style', // 🔗 Style des liens : liens dans l’app et liens externes, mes traits, cadres et styles (app-liens-style.js)
         'genealogie-noms', 'genealogie-dates', // ✍️ 📅 Noms et dates : ordre, capitales, prénoms, « ép. » ; format des dates, façon d’un pays, l’âge (app-noms-dates.js)
@@ -7125,7 +7126,7 @@ ${backupSectionHtml()}
         look_layouts:[[null,[['t',/Réglages enregistrés : l’Apparence/],['t',/Réglages enregistrés : toute l’app/]]]],
         // noms courts, sur une seule ligne (le nom complet est dans la bulle)
         nav_menus:[['Menu',[['q','#lc-usage'],['t',/^Ordre et noms du menu principal/],['q','#lc-mcache-host'],['f','navPosition','sidebarPosition','brandDisplay']],'Ordre et noms du menu principal'],['Colonne',[['t',/^Colonne de gauche/],['t',/Lignes cachées/]],'La colonne de gauche : où, son dessin, les lignes cachées'],['Listes',[['q','#lc-a8-host']],'La forme des listes (les lignes, la colonne des personnes, les tableaux)'],['Icônes',[['q','#lc-a3-host']],'Les icônes : émojis, traits, pictogrammes'],['Densité',[['q','#lc-a2-host']],'La densité : l’espace autour des choses'],
-            ['Boutons du haut',[['t',/^Boutons en haut à droite/]],'Boutons en haut à droite'],['Ouverture',[['q','#lc-start-screen']],'🚪 L’écran qui s’ouvre quand tu lances l’app']],
+            ['Boutons du haut',[['t',/^Boutons en haut à droite/],['q','#lc-topbar-infos']],'Boutons en haut à droite, infos de la barre du haut'],['Ouverture',[['q','#lc-start-screen']],'🚪 L’écran qui s’ouvre quand tu lances l’app']],
         // les types de recherche se rangent dans Recherche → « Réordonner » : leur cadre n'a plus de page ici (pris, et jamais montré)
         _ailleurs:[[null,[['t',/^Ordre des listes/],['t',/^Ordre des pages des Réglages/],['t',/Types de recherche/],['t',/^Graphiques — Diagrammes/],['t',/^Graphiques — Statistiques/]]]],
         design_sheets:[['En-tête',[['t',/^Présentation de l’éditeur|^En-tête de la fiche|éléments de l’en-tête|Nouvelle observation/]]],['Sections et blocs',[['t',/^Sections des fiches|^Ordre et visibilité des blocs|^Blocs à afficher sur demande|profils/]]],
