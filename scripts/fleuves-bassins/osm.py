@@ -176,8 +176,13 @@ def extracts_for(cc, index=None):
     cands = [v[0] for v in ix.values() if cc in v[1]]
     exact = [v[0] for v in ix.values() if v[1] == [cc]]
     pick = sorted(exact or cands, key=lambda s: (s.count('/'), len(s)))
+    if not pick:  # pas de code ISO dans l'index (île de Man, Kosovo…) : par le nom de l'extrait
+        names = [p.split('/')[-1] for p in PREFERRED.get(cc, [])]
+        pick = sorted((v[0] for i, v in ix.items() if str(i).split('/')[-1] in names or v[0].split('/')[-1] in names),
+                      key=lambda s: (s.count('/'), len(s)))
     if not pick:
-        raise ValueError('aucun extrait Geofabrik pour ' + cc)
+        near = sorted(v[0] for v in ix.values() if any(n[:4] in v[0] for n in [p.split('/')[-1] for p in PREFERRED.get(cc, [])]))
+        raise ValueError('aucun extrait Geofabrik pour %s (proches : %s)' % (cc, ', '.join(near[:8]) or 'aucun'))
     return pick[:1]
 
 
