@@ -4478,6 +4478,7 @@ dialog .modal-actions > :is(.danger:not([type=submit]), [data-h-delete]) { margi
 .lck-preview.is-dark .lck-preview-body { background: #1a1a1a; color: #e8e8e8; }
 .lck-mini-tabs > button { padding: 5px 11px; font-size: 12.5px; }
 .lck-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px; border-top: 1px solid var(--line-color); padding-top: 14px; align-items: center; }
+.lck-preview > .lck-foot { margin-top: 0; padding: 14px; } /* 👁 Aperçu de la colonne : « ↺ Remettre comme au départ » ne touche plus le bord du cadre */
 .lck-legend { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
 /* faux écrans de l'aperçu (toujours « papier » : ils montrent le résultat) */
 .lck-place { display: grid; gap: 6px; min-width: 0; }
