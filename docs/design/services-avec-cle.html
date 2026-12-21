@@ -1,0 +1,107 @@
+<title>Services avec ma clé</title>
+<meta name="claude:search" content="Maquette pour l’app de généalogie : d’autres services qu’on peut brancher avec sa propre clé (lieux du monde, photos de rue, lecture d’écriture sur serveur, traduction, Zotero, copie de secours, messages sur le téléphone, agenda, envoi des invitations), tous rangés dans un seul endroit « Mes clés », à cocher.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px)}
+.top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
+.top p{margin:0;color:var(--mut);max-width:75ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.scroll a{flex:none;border:2px solid var(--line);padding:7px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
+.scroll a:hover{background:var(--blue);color:#fff}
+main{padding:22px max(4vw,16px) 60px;max-width:1100px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-same{color:var(--same)}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
+.card h2{margin:0 0 6px;font-size:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.15}
+.card h3{margin:16px 0 6px;font-size:16px}
+.why{font-size:13.5px;background:var(--pale);border-left:4px solid var(--blue);padding:8px 10px;margin:8px 0 12px}
+.was{border:2px dashed var(--mut);padding:10px;font-size:13.5px;color:var(--mut);margin:8px 0}
+.was b{color:var(--ink)}
+.radios{display:grid;gap:8px;margin:8px 0}
+.radios label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.radios input{margin-top:4px;flex:none;width:18px;height:18px}
+.pc{display:block;font-size:12.5px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:40px;box-shadow:3px 3px 0 var(--blue)}
+.btn.pri{background:var(--blue);color:#fff}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:800;padding:6px 0}
+.items{margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.w{border:2px solid var(--line);background:var(--paper);padding:10px 12px;position:relative}
+.w b{display:block;margin-bottom:4px}
+.w .menu{position:absolute;right:8px;top:6px;font-weight:900;color:var(--mut)}
+.w small{color:var(--mut)}
+.desk{background:linear-gradient(160deg,#3a5a8c,#1b2a44);padding:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;border:2px solid var(--line)}
+.desk .w{width:220px;max-width:100%;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.page{border:2px solid var(--line);background:var(--bg);padding:12px}
+.page .hd{font-weight:900;font-size:18px;margin-bottom:8px}
+.picker{border:2px solid var(--line);background:var(--paper);box-shadow:6px 6px 0 var(--blue);max-width:640px}
+.picker .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--line);padding:10px 12px;font-weight:900}
+.picker .pb{padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{border:2px solid var(--line);padding:3px 9px;font-weight:700;font-size:13px}
+.chips span.on{background:var(--blue);color:#fff}
+.pl{display:grid;gap:6px;margin-top:8px}
+.pl div{display:flex;gap:10px;align-items:center;border:2px solid var(--line);padding:7px 10px}
+.pl div em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+input[type=text]{border:2px solid var(--line);background:var(--paper);padding:8px;min-height:40px;font-size:16px;width:100%}
+.h-demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:start}
+.h-demo .w{overflow:hidden}
+.toast{display:inline-flex;gap:10px;align-items:center;background:var(--ink);color:var(--paper);padding:10px 14px;border:2px solid var(--line);box-shadow:4px 4px 0 var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:2px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}
+@media(max-width:600px){.top h1{font-size:24px}.card{padding:14px}}
+.ok{color:#1a7f37}.ko{color:#b42318}:root[data-theme=dark] .ok{color:#4ade80}:root[data-theme=dark] .ko{color:#f87171}
+.idea{border:2px solid var(--line);padding:12px 14px;margin:10px 0;background:var(--paper);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.idea input{width:22px;height:22px;margin-top:4px}.idea h3{margin:0;font-size:17px}.idea p{margin:2px 0}.idea .meta{font-size:13px;color:var(--mut)}
+.idea.off{border-style:dashed}
+</style><header class="top"><h1>🔑 Ce qu’une clé peut faciliter</h1><p>Des services qu’on branche avec <b>sa</b> clé (souvent gratuite), tous rangés dans un seul endroit : « 🔑 Mes clés ». Coche ce que tu veux.</p>
+<p style="margin-top:8px"><span class="tag t-new">Nouveau</span> ce qui serait fabriqué · <span class="tag t-same">Existe déjà</span> ce qui ne change pas</p></header>
+<nav class="scroll" aria-label="Sections"><a href="#deja">Existe déjà</a><a href="#idees">Les idées</a><a href="#regles">Les règles</a><a href="#ecarte">Écarté</a></nav><main id="m">
+<section class="card" id="deja"><h2>Ce qui existe déjà <span class="tag t-same">Existe déjà</span></h2>
+<ul class="items"><li><b>🔑 Clés personnelles</b> des imports : jeton Discogs (discographies) et clé TMDb (filmographies)</li><li>Une deuxième boîte à clés : <b>Europeana</b> (lettres de 14-18, photos anciennes de la commune) et <b>xeno-canto</b> (chants d’oiseaux)</li><li>En fabrication : fonds de carte et sources de vols et de trains avec ta clé</li></ul>
+<div class="why">⚠️ En regardant, j’ai trouvé un souci : les clés Europeana et xeno-canto ne sont pas protégées comme les autres. Elles sont copiées dans la base, donc sans doute dans les sauvegardes. C’est confié à l’aide qui fabrique « 🔑 Mes clés » : un seul endroit pour toutes les clés, chiffrées, jamais dans une sauvegarde, un colis ou un export.</div></section>
+<section class="card" id="idees"><h2>Les idées <span class="tag t-new">Nouveau</span></h2><div class="idea"><input type="checkbox" id="i0" checked aria-labelledby="h0"><div><h3 id="h0">🌍 Les lieux du monde entier</h3>
+<p>Aujourd’hui, les coordonnées se trouvent toutes seules seulement pour la France (Géoplateforme). Avec GeoNames : un village d’Italie, de Pologne, du Québec trouve sa position, sa région et ses anciens noms.</p><p class="meta"><b>Service :</b> GeoNames · <b>Clé :</b> Un nom d’utilisateur gratuit · <b>Licence :</b> Données CC BY 4.0 (usage commercial permis avec « © GeoNames ↗ »)</p>
+<p class="meta"><b>Ce qui part :</b> Le nom du lieu</p><p class="pc"><span class="ok">✓ plus de lieux à placer à la main</span> · <span class="ko">✗ un compte à créer ; 1 000 recherches par heure</span></p></div></div><div class="idea"><input type="checkbox" id="i1" checked aria-labelledby="h1"><div><h3 id="h1">📷 La maison de famille aujourd’hui</h3>
+<p>Sur la fiche d’un lieu ou d’une maison : les photos de la rue prises près de l’adresse, à comparer avec la photo ancienne. Aujourd’hui, le guide « Ce lieu aujourd’hui » ouvre seulement Panoramax dans le navigateur.</p><p class="meta"><b>Service :</b> Mapillary · <b>Clé :</b> Un jeton gratuit · <b>Licence :</b> Photos CC BY-SA 4.0, à relire avant de fabriquer ; visages et plaques déjà floutés par le service</p>
+<p class="meta"><b>Ce qui part :</b> Une position (latitude, longitude)</p><p class="pc"><span class="ok">✓ voir la rue sans sortir de l’app</span> · <span class="ko">✗ pas partout ; seulement à la campagne quand quelqu’un y est passé</span></p></div></div><div class="idea"><input type="checkbox" id="i2" checked aria-labelledby="h2"><div><h3 id="h2">✍️ Lire l’écriture sur un serveur</h3>
+<p>Aujourd’hui, l’écriture se lit avec l’IA de ton ordinateur (lente sur un petit ordinateur) ou s’exporte vers eScriptorium à la main. Avec le jeton : envoyer l’image, recevoir le texte ligne par ligne dans l’Atelier de transcription.</p><p class="meta"><b>Service :</b> eScriptorium (logiciel libre) · <b>Clé :</b> Le jeton d’un serveur : une université, une association, ou le tien · <b>Licence :</b> Logiciel libre ; tes images restent soumises aux règles du serveur choisi</p>
+<p class="meta"><b>Ce qui part :</b> Les images des actes choisis (jamais un acte d’une personne vivante ou confidentielle)</p><p class="pc"><span class="ok">✓ rapide, modèles entraînés sur de vieux actes</span> · <span class="ko">✗ il faut avoir accès à un serveur</span></p></div></div><div class="idea"><input type="checkbox" id="i3" checked aria-labelledby="h3"><div><h3 id="h3">🌐 Traduire une lettre (allemand, italien, polonais…)</h3>
+<p>Aujourd’hui, l’app traduit seulement le latin des actes. Avec LibreTranslate : une lettre, une carte postale, un acte étranger, traduits à côté du texte d’origine.</p><p class="meta"><b>Service :</b> LibreTranslate (logiciel libre) · <b>Clé :</b> La clé d’un serveur public, ou ton propre serveur sans clé · <b>Licence :</b> Logiciel libre (AGPL)</p>
+<p class="meta"><b>Ce qui part :</b> Le texte à traduire ; refusé s’il parle d’une personne vivante ou confidentielle</p><p class="pc"><span class="ok">✓ toutes les langues courantes</span> · <span class="ko">✗ moins fin qu’un traducteur humain pour les vieilles formules</span></p></div></div><div class="idea"><input type="checkbox" id="i4" checked aria-labelledby="h4"><div><h3 id="h4">📚 Mes références Zotero, toujours à jour</h3>
+<p>Aujourd’hui, on importe un fichier (RIS, BibTeX, CSL JSON). Avec la clé : la bibliothèque Zotero est relue d’un clic, les nouvelles références arrivent dans l’Atelier de recherche.</p><p class="meta"><b>Service :</b> Zotero (logiciel libre) · <b>Clé :</b> Une clé Zotero gratuite · <b>Licence :</b> Logiciel libre (AGPL)</p>
+<p class="meta"><b>Ce qui part :</b> Rien : l’app lit seulement ta bibliothèque</p><p class="pc"><span class="ok">✓ plus besoin d’exporter à chaque fois</span> · <span class="ko">✗ seulement utile si tu te sers de Zotero</span></p></div></div><div class="idea"><input type="checkbox" id="i5" checked aria-labelledby="h5"><div><h3 id="h5">☁️ Une copie de secours chez ton propre stockage</h3>
+<p>Aujourd’hui, la copie se fait dans un dossier (clé USB, iCloud, Dropbox). Avec un stockage à toi : la copie part toute seule, chiffrée avant de partir (le stockage ne peut pas la lire).</p><p class="meta"><b>Service :</b> WebDAV (Nextcloud…) ou un stockage compatible S3 · <b>Clé :</b> L’identifiant et le mot de passe d’application du stockage · <b>Licence :</b> Protocoles ouverts</p>
+<p class="meta"><b>Ce qui part :</b> La sauvegarde, chiffrée</p><p class="pc"><span class="ok">✓ copie hors de la maison sans logiciel de synchronisation</span> · <span class="ko">✗ un dossier synchronisé fait déjà presque pareil</span></p></div></div><div class="idea"><input type="checkbox" id="i6" checked aria-labelledby="h6"><div><h3 id="h6">📱 Recevoir un message sur ton téléphone</h3>
+<p>L’app te prévient sur le téléphone : « Le vol des cousins a atterri », « La sauvegarde a raté », « Anniversaire demain ».</p><p class="meta"><b>Service :</b> ntfy (logiciel libre) · <b>Clé :</b> Le jeton de ton serveur ntfy (ou le serveur public, sans compte) · <b>Licence :</b> Logiciel libre (Apache 2.0)</p>
+<p class="meta"><b>Ce qui part :</b> Le texte du message, sans nom au départ (« Le vol suivi a atterri ») ; les noms en option</p><p class="pc"><span class="ok">✓ prévenu même loin de l’ordinateur</span> · <span class="ko">✗ sur le serveur public, sans jeton, n’importe qui connaissant le nom du canal peut lire</span></p></div></div><div class="idea"><input type="checkbox" id="i7" checked aria-labelledby="h7"><div><h3 id="h7">📅 Mon agenda synchronisé</h3>
+<p>Aujourd’hui, on exporte un fichier .ics à refaire à chaque changement. Avec CalDAV : les anniversaires, les fêtes et les rendez-vous de la cousinade restent à jour tout seuls.</p><p class="meta"><b>Service :</b> CalDAV (Nextcloud, et la plupart des agendas) · <b>Clé :</b> L’identifiant et le mot de passe d’application de l’agenda · <b>Licence :</b> Protocole ouvert</p>
+<p class="meta"><b>Ce qui part :</b> Les dates choisies ; les vivants seulement si tu les coches (éteint au départ)</p><p class="pc"><span class="ok">✓ toujours à jour</span> · <span class="ko">✗ il faut un agenda qui parle CalDAV</span></p></div></div><div class="idea"><input type="checkbox" id="i8" checked aria-labelledby="h8"><div><h3 id="h8">✉️ Envoyer les invitations de la cousinade directement</h3>
+<p>Aujourd’hui, « ✉️ Courriel prêt » ouvre ta messagerie, un foyer à la fois. Avec ta boîte : toutes les invitations partent d’un clic, avec le suivi « envoyé ».</p><p class="meta"><b>Service :</b> Ta propre boîte mail (SMTP) · <b>Clé :</b> Un mot de passe d’application de ta boîte · <b>Licence :</b> Protocole ouvert</p>
+<p class="meta"><b>Ce qui part :</b> Les invitations, par ta boîte, comme si tu les écrivais</p><p class="pc"><span class="ok">✓ 40 foyers en une fois</span> · <span class="ko">✗ une erreur part à tout le monde : un aperçu et un test sur toi d’abord</span></p></div></div><div class="idea off"><input type="checkbox" id="i9"  aria-labelledby="h9"><div><h3 id="h9">🤖 Une IA en ligne avec ta propre clé</h3>
+<p>Aujourd’hui, l’IA est sur ton ordinateur (Ollama, logiciel libre). Une IA en ligne serait plus forte pour lire et résumer.</p><p class="meta"><b>Service :</b> Au choix (pas mis par défaut) · <b>Clé :</b> Ta clé · <b>Licence :</b> Services en général propriétaires</p>
+<p class="meta"><b>Ce qui part :</b> Le texte ou l’image envoyés</p><p class="pc"><span class="ok">✓ plus forte</span> · <span class="ko">✗ change tes règles : propriétaire, et tes documents partent chez une entreprise. Décoché, à toi de décider</span></p></div></div></section>
+<section class="card" id="regles"><h2>Les mêmes règles pour toutes</h2><ul class="items">
+<li>Tout est rangé dans <b>🔑 Mes clés</b> : chaque service dit à quoi il sert, où obtenir la clé (pas à pas), ce qui part, sa licence ↗ ; « 🧪 Tester la clé » ; 🗑 Oublier (↶ Annuler)</li>
+<li>Éteint tant que tu n’as pas mis de clé ; l’app marche comme avant sans</li>
+<li>Clé chiffrée sur l’ordinateur, jamais dans une sauvegarde, un colis, le site familial ou un export</li>
+<li>Rien ne part sur une personne vivante ou confidentielle, sauf si tu le coches pour ce service (et jamais pour les confidentielles)</li>
+<li>Invités, mode consultation, kiosque : jamais</li>
+<li>Ce qui vient du service garde sa source et sa licence, avec ↗</li></ul></section>
+<section class="card" id="ecarte"><h2>Écarté</h2><div class="tw"><table><tr><th>Quoi</th><th>Pourquoi</th></tr>
+<tr><td>Chercher dans les arbres de FamilySearch, Geneanet, Ancestry, MyHeritage</td><td>Pas d’accès ouvert : réservé à leurs partenaires, ou pas d’accès du tout. Les liens ↗ existent déjà.</td></tr>
+<tr><td>Transkribus</td><td>Service propriétaire ; eScriptorium fait pareil en libre</td></tr>
+<tr><td>DeepL, traducteurs des grandes marques</td><td>Propriétaires ; LibreTranslate à la place</td></tr>
+<tr><td>Cartes et adresses de Google</td><td>Les conditions interdisent de les mélanger à d’autres cartes</td></tr>
+<tr><td>Tests ADN, recherche de personnes, de visages</td><td>Interdits ou contraires à tes règles</td></tr>
+<tr><td>Météo, cadastre, Gallica, Wikidata</td><td>Déjà là, et sans clé</td></tr></table></div></section></main>
