@@ -1,5 +1,5 @@
 <title>Projections et villes</title>
-<meta name="claude:search" content="Maquette pour l’app de généalogie : des projections de carte en plus, classiques et surprenantes (monde sur un dé, en triangle, dans un cercle, en créneaux, moulinet…), à cocher, avec un aperçu de la forme de chacune ; et un outil pour choisir soi-même les villes affichées sur n’importe quelle carte, avec leur allure.">
+<meta name="claude:search" content="Maquette pour l’app de généalogie : des projections de carte en plus (deux séries à cocher), classiques et surprenantes (monde sur un dé, en triangle, dans un cercle, en créneaux, moulinet…), à cocher, avec un aperçu de la forme de chacune ; et un outil pour choisir soi-même les villes affichées sur n’importe quelle carte, avec leur allure.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270}
@@ -79,7 +79,7 @@ th,td{border:2px solid var(--line);padding:7px 9px;text-align:left;vertical-alig
 <p>L’app a déjà 53 projections (Equal Earth, Robinson, Lambert-93, Cassini, Bonne, façon Spilhaus, façon Fuller, papillon de Waterman, cœur de Werner, petite planète…). Voici celles qui manquent, puis un outil pour choisir les villes affichées.</p>
 <p style="margin-top:8px"><span class="tag t-new">Nouveau</span> ce qui serait fabriqué · <span class="tag t-same">Existe déjà</span> ce qui ne change pas</p>
 </header>
-<nav class="scroll" aria-label="Sections"><a href="#proj">1 · Projections en plus</a><a href="#villes">2 · Choisir ses villes</a><a href="#bilan">Bilan</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#proj">1 · Projections en plus</a><a href="#encore">1 bis · Encore 19</a><a href="#villes">2 · Choisir ses villes</a><a href="#bilan">Bilan</a></nav>
 <main id="m"></main>
 <script>
 // https://d3js.org/d3-array/ v3.2.4 Copyright 2010-2023 Mike Bostock
@@ -125,7 +125,7 @@ const G=[
 ['geoWagner7','Wagner VII','Surfaces justes, ovale doux','Pôles aplatis'],
 ['geoTimes','Times (atlas anglais)','Bonne lecture de l’Europe','Pôles étirés'],
 ['geoCraster','Craster parabolique','Surfaces justes, bords en arcs','Coins pincés'],
-['geoBoggs','Boggs (interrompue)','Surfaces justes, continents peu déformés','Océans coupés'],
+['geoInterruptedBoggs','Boggs (interrompue)','Surfaces justes, continents peu déformés','Océans coupés'],
 ['geoBaker','Baker dinomique','Bien pour les régions du milieu','Pôles en pointes'],
 ['geoHill','Hill eucyclique (en œuf)','Surfaces justes, en forme d’œuf','Peu connue'],
 ['geoVanDerGrinten4','Van der Grinten IV (en pomme)','Forme douce','Ni surfaces ni angles exacts'],
@@ -146,6 +146,35 @@ ${G.map(([g,l])=>`<h3>${g}</h3><div class="pj">${l.map(([f,nm,ok,ko])=>`<label><
 <h3>${T('same','Existe déjà')} Dans le choix de la projection</h3>
 <div class="was">Les groupes <b>Monde · Pays et régions · Globe et vues · Historiques · ✨ Surprenantes</b> restent. Les nouvelles s’y rangent, avec la petite phrase qui dit à quoi chacune ressemble (comme « Une peau d’orange ouverte » pour Goode). « 🎲 Le monde sur un dé » ajoute « 🖨 Planche à découper » dans ⋯.</div>
 <details><summary>Écartées, et pourquoi ▸</summary><ul class="items"><li>AuthaGraph : brevetée, on ne la copie pas</li><li>Craig : déjà écartée</li><li>Cahill-Keyes : licence pas claire ; le papillon de Waterman existe déjà</li><li>Logarithmique complexe : trop proche de « Mon village à la loupe »</li><li>Airocean : c’est « Icosaèdre façon Fuller », déjà là</li><li>Tétraèdre, Peirce, Berghaus, Bertin, Nicolosi… : déjà là</li></ul></details>
+${ATELIER}</section>`);
+
+const G2=[
+['✨ Encore plus surprenantes',[
+['geoPolyhedralButterfly','🦋 Papillon de Cahill (1909)','Huit triangles en ailes, très peu déformé (le brevet est tombé depuis longtemps)','Océans coupés'],
+['geoPolyhedralCollignon','🦋 Papillon en losanges (Collignon)','Surfaces justes, ailes pointues','Formes anguleuses'],
+['geoGingery','⭐ Étoile à branches (Gingery)','Centre juste, le monde finit en pointes','Bords très tordus'],
+['geoImago','🌼 Imago (récente, presque sans déformation)','Formes et surfaces presque justes partout','Quelques coupures discrètes'],
+['geoInterruptedSinusoidal','🍊 Pelure en pointes','Surfaces justes, continents entiers','Beaucoup de vide'],
+['geoCox','🔻 Triangle aux angles justes (Cox)','Le monde dans un triangle, formes fidèles','Bords agrandis'],
+['geoWagner','🎛 Fabrique ta projection (Wagner)','Des curseurs changent la forme : du rond au rectangle','Il faut jouer avec'],
+['geoChamberlin','📐 Trimétrique : tes 3 villages','Tu choisis 3 lieux de ta famille : les distances depuis eux sont presque justes','Pour une région, pas le monde (aperçu : le quadrillage autour de 3 villages d’exemple)','cham']]],
+['🌍 Encore des classiques',[
+['geoHomolosine','Goode non coupée','Le monde d’un seul tenant, surfaces justes','Bords pincés'],
+['geoCylindricalEqualArea','Cylindriques équivalentes : Lambert, Behrmann, Hobo-Dyer, Balthasart','Une famille, un choix : complète Gall-Peters déjà là','Formes étirées','{"parallel":30}'],
+['geoWagner4','Wagner IV','Surfaces justes, très utilisée en Allemagne','Pôles aplatis'],
+['geoLaskowski','Laskowski (tri-optimale)','Compromis très étudié','Peu connue'],
+['geoVanDerGrinten2','Van der Grinten II et III','Complète I (déjà là) et IV','Pôles agrandis'],
+['geoGinzburg4','Ginzburg IV, V, VI et IX','Les cartes des atlas d’Europe de l’Est','Se ressemblent entre elles'],
+['geoMtFlatPolarParabolic','McBryde-Thomas (parabolique et sinusoïdale)','Surfaces justes, pôles plats','Peu connue'],
+['geoFoucaut','Foucaut (et sinusoïdale)','Surfaces justes (1862)','Bords tirés']]],
+['🗺 Pour une région',[
+['geoModifiedStereographicMiller','Europe et Afrique (Miller 1953)','Angles justes, peu déformé sur les deux continents','Seulement cette zone'],
+['geoModifiedStereographicLee','Océan Pacifique (Lee)','Pour les branches parties vers le Pacifique','Seulement cette zone'],
+['geoAlbersUsa','États-Unis avec Alaska et Hawaï en encart','Pour les branches émigrées aux États-Unis','Seulement les États-Unis','usa']]]];
+S.push(`<section class="card" id="encore"><h2>1 bis · Encore 19 ${T('new','Nouveau')}</h2>
+<div class="why">Tu en demandais 50 : il en reste 19 vraiment différentes (28 projections en comptant les familles). Le reste de la réserve des bibliothèques, ce sont des variantes presque identiques à celles déjà là ou proposées plus haut. Toujours les mêmes bibliothèques libres de l’app, rien à télécharger.</div>
+${G2.map(([g,l])=>`<h3>${g}</h3><div class="pj">${l.map(([f,nm,ok,ko,a])=>`<label><input type="checkbox" checked><b>${nm}</b><svg data-f="${f}" ${a?`data-a='${a}'`:''} role="img" aria-label="Forme de ${nm}"></svg><span class="pc"><span class="ok">✓ ${ok}</span> · <span class="ko">✗ ${ko}</span></span></label>`).join('')}</div>`).join('')}
+<details><summary>Laissées de côté, et pourquoi ▸</summary><ul class="items"><li>Icosaèdre simple, Imago en blocs, Mollweide coupée, quartique coupée, Sinu-Mollweide : trop proches de Fuller, Goode ou Imago</li><li>Deux hémisphères ovales : déjà « Deux hémisphères, façon atlas ancien »</li><li>Airy, azimutale à deux points : presque comme les azimutales déjà là</li><li>Bromley, Fahey, Gringorten, hyperelliptique, Hufnagel : presque comme Mollweide ou « Fabrique ta projection »</li><li>Alaska seule, États-Unis à 48 États : couverts par « États-Unis avec encarts »</li><li>Polyconique rectangulaire : presque comme la Polyconique déjà là</li></ul></details>
 ${ATELIER}</section>`);
 S.push(`<section class="card" id="villes"><h2>2 · Choisir les villes affichées ${T('new','Nouveau')}</h2>
 <div class="was"><b>Existe déjà, en morceaux :</b> « Poser un repère » dans le widget 🗺 Une carte ; « tes propres points (nom ; latitude ; longitude) » dans le diagramme « Le plus proche de quoi ? » ; la liste de 562 grandes villes de l’app (avec leur nom en plusieurs langues) ; les communes installées. Mais aucune carte ne permet de dire « montre-moi Bourges, Tulle et Lisbonne, et rien d’autre ».</div>
@@ -175,7 +204,7 @@ ${radios('al',[['Un point et le nom à côté','✓ classique, précis · ✗ se
 <div class="why">Ce sont des lieux, pas des personnes : rien à masquer. Les cartes enregistrées, imprimées et exportées gardent les villes choisies.</div>
 ${ATELIER}</section>`);
 S.push(`<section class="card" id="bilan"><h2>Bilan</h2><div class="tw"><table><tr><th>Quoi</th><th>Avant</th><th>Après</th></tr>
-<tr><td>Projections</td><td>53</td><td>Jusqu’à 81 (celles que tu laisses cochées)</td></tr>
+<tr><td>Projections</td><td>53</td><td>Jusqu’à 81 (en fabrication), puis jusqu’à 109 avec « Encore 19 »</td></tr>
 <tr><td>Villes sur une carte</td><td>Repères dans un widget, points dans un diagramme</td><td>🏙 Villes affichées… sur toutes les cartes, listes enregistrées</td></tr>
 <tr><td>FAQ</td><td>—</td><td>Mise à jour (projections, villes)</td></tr></table></div></section>`);
 document.getElementById('m').innerHTML=S.join('');
@@ -188,7 +217,7 @@ const drawM=()=>{const s=document.getElementById('mp');const x=lo=>60+(lo+10)*22
 s.innerHTML=`<rect x="8" y="8" width="384" height="244" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text x="16" y="244" font-size="11" fill="var(--mut)">schéma, pas à l’échelle</text>`+ex.map(([v,b])=>{const p=pts[v];if(!p)return'';const cx=Math.max(14,Math.min(330,x(p[1]))),cy=Math.max(14,Math.min(240,y(p[0])));return `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--blue)" stroke="var(--ink)"/><text class="city" x="${cx+8}" y="${cy+4}" ${b?'style="font-weight:900;font-size:15px"':''}>${v}</text>`}).join('');};
 drawM();
 const draw=()=>{if(!window.d3)return;for(const svg of document.querySelectorAll('svg[data-f]')){const f=d3[svg.dataset.f];const w=svg.clientWidth||200,h=120;if(typeof f!=='function'){svg.outerHTML=`<div class="pc" style="height:120px;display:grid;place-items:center;background:var(--pale);margin:6px 0">aperçu indisponible</div>`;continue;}
-try{const p=f();p.fitExtent([[6,6],[w-6,h-6]],{type:'Sphere'});const pa=d3.geoPath(p);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=`<path class="s" d="${pa({type:'Sphere'})||''}"/><path class="g" d="${pa(d3.geoGraticule10())||''}"/>`;}catch(e){}}};
+try{const p=svg.dataset.a==='cham'?f([2.4,47.1],[1.8,45.3],[-0.6,44.8]):f();const A=svg.dataset.a;if(A&&A!=='usa'&&A!=='cham'){const o=JSON.parse(A);for(const k in o)p[k]&&p[k](o[k]);}const box=A==='cham'?{type:'MultiPoint',coordinates:[[-6,42],[9,51]]}:A==='usa'?{type:'MultiPoint',coordinates:[[-125,24],[-66,49],[-170,60],[-155,19]]}:{type:'Sphere'};p.fitExtent([[6,6],[w-6,h-6]],box);const pa=d3.geoPath(p);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=`<path class="s" d="${(A==='usa'||A==='cham'?'':pa({type:'Sphere'}))||''}"/><path class="g" d="${pa(d3.geoGraticule10())||''}"/>`;}catch(e){}}};
 draw();
 }
 </script>
