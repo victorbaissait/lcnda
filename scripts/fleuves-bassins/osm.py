@@ -46,8 +46,21 @@ import os
 import re
 import sys
 import time
+import socket
 import urllib.request
 from array import array
+
+# 🌐 les machines de GitHub n'ont pas toujours de route IPv6 (« Network is unreachable », errno 101) :
+# on essaie d'abord les adresses IPv4 du serveur, puis les autres
+_getaddrinfo = socket.getaddrinfo
+
+
+def _ipv4_first(*args, **kw):
+    res = _getaddrinfo(*args, **kw)
+    return sorted(res, key=lambda r: 0 if r[0] == socket.AF_INET else 1)
+
+
+socket.getaddrinfo = _ipv4_first
 
 UA = 'LCNDA-fleuves-bassins/1.0 (+https://github.com/victorbaissait/lcnda ; logiciel libre de généalogie)'
 GEOFABRIK = 'https://download.geofabrik.de/'
