@@ -1,0 +1,64 @@
+<title>Données ouvertes en plus</title>
+<meta name="claude:search" content="Maquette de neuf nouvelles sources de données ouvertes pour l'app de généalogie : livres libres, prononciation des lieux, presse étrangère, noms de lieux régionaux, lignes de train disparues, tempêtes, dirigeants à chaque date, classification des métiers, âge des maisons.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270;--land:#e9e4d6;--sea:#cfe0f5;--riv:#5b8fd6}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--land:#2a2f38;--sea:#162133;--riv:#4f7fc4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--land:#2a2f38;--sea:#162133;--riv:#4f7fc4}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px)}
+.top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
+.top p{margin:0;color:var(--mut);max-width:75ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.scroll a{flex:none;border:2px solid var(--line);padding:7px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
+.scroll a:hover{background:var(--blue);color:#fff}
+main{padding:22px max(4vw,16px) 60px;max-width:1150px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-same{color:var(--same)}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
+.card h2{margin:0 0 6px;font-size:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.15}
+.card h3{margin:16px 0 6px;font-size:16px}
+.why{font-size:13.5px;background:var(--pale);border-left:4px solid var(--blue);padding:8px 10px;margin:8px 0 12px}
+.was{border:2px dashed var(--mut);padding:10px;font-size:13.5px;color:var(--mut);margin:8px 0}
+.was b{color:var(--ink)}
+.radios{display:grid;gap:8px;margin:8px 0}
+.radios label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.radios input{margin-top:4px;flex:none;width:18px;height:18px}
+.pc{display:block;font-size:12.5px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:40px;box-shadow:3px 3px 0 var(--blue)}
+.btn.pri{background:var(--blue);color:#fff}
+.btn:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select{border:2px solid var(--line);background:var(--paper);padding:6px 8px;min-height:40px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:800;padding:6px 0}
+.items{margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+/* la planche */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:2px solid var(--line);padding:8px;background:var(--pale)}
+.bar .sep{flex:1}
+.board{display:grid;gap:8px;margin-top:10px}
+.cell{border:2px solid var(--line);background:var(--paper);position:relative}
+.cell.is-main{box-shadow:4px 4px 0 var(--blue)}
+.cell head,.cell .hd{display:flex;gap:6px;align-items:center;padding:5px 7px;border-bottom:2px solid var(--line);font-size:13px;font-weight:800}
+.cell .hd select{min-height:32px;padding:2px 4px;font-size:13px;flex:1}
+.cell .hd button{border:0;background:none;font-weight:900;cursor:pointer;min-width:32px;min-height:32px}
+.cell svg{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none;cursor:grab;background:var(--sea)}
+.cell .n{position:absolute;left:8px;bottom:6px;font-size:12px;font-weight:800;background:var(--paper);border:1.5px solid var(--line);padding:0 6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin-top:8px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--blue);vertical-align:-1px;margin-right:4px}
+.where{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.where div{border:2px solid var(--line);padding:9px 11px;font-size:13.5px}
+.where b{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.gh{font-size:15px;letter-spacing:.06em;color:var(--blue);margin:28px 0 10px}.card h3{margin:0 0 6px;font-size:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.num{display:inline-grid;place-items:center;min-width:28px;height:28px;border:2px solid var(--line);font-size:13px}.pick{display:inline-flex;gap:8px;align-items:center;font-weight:800;border:2px solid var(--line);padding:6px 10px;min-height:40px}.pick input{width:18px;height:18px}.card p{margin:0 0 8px}#n{font-weight:900}</style>
+<div class="top"><h1>Données ouvertes en plus</h1><p>J’ai passé en revue les sources de l’app : il y en a déjà plusieurs centaines (exemples en bas). J’ai cherché un maximum de nouvelles idées, mais je ne garde que les 9 qui manquent vraiment, sont ouvertes et utiles. Avant de fabriquer, je relirai la licence de chacune ; si elle n’est pas ouverte, ce sera un lien seulement.</p></div>
+<nav class="scroll"><a href="#g0">Lire et écouter</a><a href="#g1">Lieux</a><a href="#g2">Histoire</a><a href="#faq">FAQ</a><a href="#existe">Déjà là</a></nav>
+<main>
+<section class="card" id="faq"><h3>🧹 À corriger d’abord : la FAQ <span class="tag t-new">oubli</span></h3><p>Chaque source aura sa question dans la FAQ, traduite dans les 7 langues, avec la licence et le lien ↗.</p></section>
+<h2 class="gh" id="g0">Lire et écouter</h2><section class="card"><h3><span class="num">1</span> 📚 Livres libres pour la liseuse <span class="tag t-new">nouveau</span></h3><p>Une étagère de livres du domaine public à télécharger en un clic pour la nouvelle liseuse : romans, mémoires, monographies de villages, récits de métiers. Sources : Wikisource (export EPUB officiel, CC BY-SA ↗) et un catalogue de livres soignés en CC0 ↗.</p><p class="pc">✓ lire ce que lisaient les ancêtres · ✗ seulement des livres libres de droits</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><section class="card"><h3><span class="num">2</span> 🔊 Entendre prononcer les lieux et les prénoms <span class="tag t-new">nouveau</span></h3><p>La vraie prononciation d’un village, d’un prénom ou d’un mot ancien, enregistrée par des bénévoles : base Lingua Libre sur Wikimedia Commons (CC BY-SA ↗), téléchargée sur ton clic et gardée sur l’ordinateur.</p><p class="pc">✓ dire « Saint-Gaudens » ou « Ploërmel » comme sur place · ✗ tous les noms ne sont pas enregistrés</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><section class="card"><h3><span class="num">3</span> 📰 Presse ancienne de 6 pays de plus <span class="tag t-new">nouveau</span></h3><p>Liens ↗ pré-remplis (date + commune) vers les journaux anciens numérisés de Bavière, de Tchéquie, de Finlande, de Norvège, et des collections européennes de presse — en plus de ceux que l’app connaît déjà. Rien n’est copié.</p><p class="pc">✓ suivre les ancêtres partis à l’étranger · ✗ seulement des liens : la lecture se fait sur le site</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><h2 class="gh" id="g1">Lieux</h2><section class="card"><h3><span class="num">4</span> 🗣️ Les noms des lieux dans les langues régionales <span class="tag t-new">nouveau</span></h3><p>Pour chaque commune : son nom en breton, occitan, basque, alsacien, corse, catalan, flamand… Source : Wikidata (CC0 ↗), plus la base officielle des noms bretons si sa licence le permet (sinon lien ↗ seulement).</p><p class="pc">✓ « Kemper » sur l’acte en breton, c’est Quimper · ✗ certaines communes n’ont pas de nom régional</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><section class="card"><h3><span class="num">5</span> 🚂 Les lignes de chemin de fer disparues <span class="tag t-new">nouveau</span></h3><p>Les voies ferrées fermées ou démontées sur la carte, avec les gares d’autrefois : données OpenStreetMap par les extraits officiels déjà utilisés par l’app (ODbL ↗) et la liste des lignes de la compagnie nationale (ODbL ↗). Le train que prenait l’arrière-grand-père.</p><p class="pc">✓ comprendre comment on se déplaçait · ✗ les dates d’ouverture et de fermeture manquent parfois</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><section class="card"><h3><span class="num">6</span> 🌪️ Les grandes tempêtes <span class="tag t-new">nouveau</span></h3><p>Les tempêtes historiques (1703, 1910, 1999…) avec leur trajet et les régions touchées, à côté des crues, séismes et avalanches déjà dans l’app. Source : Wikidata (CC0 ↗) et catalogues scientifiques sous licence ouverte.</p><p class="pc">✓ « la tempête dont parlait grand-mère » · ✗ peu de détails avant 1850</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><h2 class="gh" id="g2">Histoire</h2><section class="card"><h3><span class="num">7</span> 👑 Qui gouvernait ? <span class="tag t-new">nouveau</span></h3><p>À chaque date d’une vie : le roi, l’empereur ou le président, le régime, le maire (déjà dans l’app) — en France et dans chaque pays de la famille. Frise des dirigeants depuis 1500. Source : Wikidata (CC0 ↗). Faits seulement, aucune opinion.</p><p class="pc">✓ dater « l’an 12 du règne de Louis XV » · ✗ —</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><section class="card"><h3><span class="num">8</span> 🧑‍🏭 Les métiers classés pour toute l’Europe <span class="tag t-new">nouveau</span></h3><p>Chaque métier relié à la classification internationale des métiers historiques (HISCO, licence ouverte ↗) : « laboureur », « Bauer », « boer » deviennent le même métier, avec le rang social de l’époque, et les statistiques fonctionnent entre pays.</p><p class="pc">✓ comparer des familles de pays différents · ✗ certains métiers rares restent sans code</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><section class="card"><h3><span class="num">9</span> 🏠 L’âge de la maison <span class="tag t-new">nouveau</span></h3><p>Pour une adresse : l’année de construction du bâtiment, sa surface, ses matériaux, depuis la base nationale des bâtiments (Licence Ouverte ↗), téléchargée par département. La maison existait-elle quand l’ancêtre y vivait ?</p><p class="pc">✓ vérifier un recensement d’un coup d’œil · ✗ année parfois estimée ; seulement en France</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section>
+<section class="card" id="existe"><h3>Déjà dans l’app (rien de recréé) <span class="tag t-same">existait déjà</span></h3><ul class="items"><li>Archives et index en ligne de 20 pays (liens)</li><li>Presse ancienne déjà connue : France, Allemagne, Autriche, Suisse, Pays-Bas, Luxembourg, Belgique, Espagne, Pologne, États-Unis, Australie, Nouvelle-Zélande</li><li>Wikidata, GeoNames, Pleiades, Natural Earth, OpenHistoricalMap</li><li>Cassini, état-major, cadastre napoléonien, photos aériennes anciennes, SCAN Histo</li><li>Géologie, occupation du sol, crues, séismes, avalanches, volcans, sites industriels</li><li>Population depuis 1793, anciens noms des communes, maires, députés, sénateurs, élections</li><li>Légion d’honneur, monuments historiques, objets, photos du patrimoine</li><li>Prénoms, espérance de vie, tables de mortalité, prix et pouvoir d’achat</li><li>Météo d’autrefois, vendanges, hivers, sécheresses</li><li>Espèces, arbres remarquables, races, fruits, cépages</li><li>Musées en CC0, bibliothèques ouvertes, thèses</li><li>Patrimoine immatériel, chansons, costumes, recettes, coutumes</li></ul></section>
+<p class="pc"><span id="n">9</span> idées cochées.</p>
+</main>
+<script>{const c=()=>document.getElementById('n').textContent=document.querySelectorAll('.pick input:checked').length;document.addEventListener('change',c);}</script>
